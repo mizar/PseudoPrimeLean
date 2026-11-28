@@ -81,8 +81,8 @@ private def nonresidueCoverageCheck (b : ℕ) (table : List (ℕ × ℕ)) (data 
     let q := 16 * b + k
     let e := data k
     (!(nonresidueNatLe 5 q && nonresidueNatLe (q + 1) 3000)) ||
-      table.any (nonresidueEntryEq (q, e.1)) ||
-      (nonresidueNatLe 2 e.2 && nonresidueNatLe (e.2 + 1) q && (q % e.2 == 0))
+      (nonresidueNatLe 2 e.2 && nonresidueNatLe (e.2 + 1) q && (q % e.2 == 0)) ||
+      table.any (nonresidueEntryEq (q, e.1))
 
 /-- A successful Boolean coverage check gives table membership or a proper divisor
 for each eligible modulus. This reflection lemma is shared by every finite block. -/
@@ -96,6 +96,7 @@ private theorem nonresidueCoverageCheck_sound {b : ℕ} {table : List (ℕ × �
             (data k.val).2 < 16 * b + k.val ∧ (data k.val).2 ∣ 16 * b + k.val) := by
   intro k h5 hlt
   have hk := List.all_eq_true.mp h k.val (List.mem_range.mpr k.isLt)
+  apply Or.symm
   simpa only [Nat.succ_le_iff, nonresidueNatLe_iff.mpr h5,
     nonresidueNatLe_iff.mpr (Nat.succ_le_of_lt hlt), Bool.and_true, Bool.not_true, Bool.false_or,
     Bool.or_eq_true, nonresidueEntryMem_iff, Bool.and_eq_true, nonresidueNatLe_iff, beq_iff_eq,
