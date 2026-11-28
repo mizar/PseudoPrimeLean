@@ -227,22 +227,68 @@ private theorem square_by_pairs_eq (f : ℕ → ℤ) (j : ℕ) :
       Finset.sum_range_add (fun i ↦ f i * f (j - i)) (m + 1) (m + 1),
       square_tail_eq f j (m + 1) (m + 1) h, two_mul]
 
+/-- The compact row vanishes beyond its degree by the support of the binomial coefficients. -/
+private theorem scaled_compact_zero (K : HighGaussianKernel) {i : ℕ} (hi : K.degree < i) :
+    scaledCompact K i = 0 := by
+  unfold scaledCompact
+  apply Finset.sum_eq_zero
+  intro j hj
+  have hd := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+  have hz : j < i - (K.degree - j) := by
+    apply Nat.lt_sub_iff_add_lt.mpr
+    rwa [Nat.add_comm, Nat.sub_add_cancel hd]
+  simp only [← Nat.choose_eq_fast_choose, Nat.choose_eq_zero_of_lt hz, Int.natCast_zero,
+    mul_zero, ite_self]
+
+/-- A supported summand can be visited directly without scanning the leading zeros. -/
+private theorem square_supported_sum (f : ℕ → ℤ) (d j m : ℕ)
+    (hf : ∀ i, d < i → f i = 0) :
+    (∑ i ∈ Finset.Ico (j - d) m, f i * f (j - i)) =
+      ∑ i ∈ Finset.range m, f i * f (j - i) := by
+  apply Finset.sum_subset (fun i hi ↦ Finset.mem_range.mpr (Finset.mem_Ico.mp hi).2)
+  intro i hi hn
+  have h : i < j - d :=
+    lt_of_not_ge (fun hle ↦ hn (Finset.mem_Ico.mpr ⟨hle, Finset.mem_range.mp hi⟩))
+  have hs := Nat.lt_sub_iff_add_lt.mp h
+  rw [hf _ (Nat.lt_sub_iff_add_lt.mpr (by rwa [Nat.add_comm])), mul_zero]
+
+/-- Compute the symmetric convolution without visiting indices below the support. -/
+private def squareOnSupport (f : ℕ → ℤ) (d j : ℕ) : ℤ :=
+  let m := j / 2
+  if j % 2 = 0 then 2 * (∑ i ∈ Finset.Ico (j - d) m, f i * f (j - i)) + f m ^ 2
+  else 2 * (∑ i ∈ Finset.Ico (j - d) (m + 1), f i * f (j - i))
+
+/-- Trimming the symmetric convolution preserves the ordered convolution. -/
+private theorem square_on_support_eq (f : ℕ → ℤ) (d j : ℕ) (hf : ∀ i, d < i → f i = 0) :
+    squareOnSupport f d j = ∑ ij ∈ Finset.antidiagonal j, f ij.1 * f ij.2 := by
+  rw [← square_by_pairs_eq]
+  simp only [squareOnSupport, squareByPairs, square_supported_sum f d j _ hf]
+
+/-- Store exactly the compact coefficients through the degree. -/
+private def compactRow (K : HighGaussianKernel) : Array ℤ :=
+  Array.ofFn (fun i : Fin (K.degree + 1) ↦ scaledCompact K i.val)
+
 /-- Build the integer convolution using a shared compact row. -/
 private def squareRow (K : HighGaussianKernel) : Array ℤ :=
-  let compact := Array.ofFn (fun i : Fin (2 * K.degree + 1) ↦ scaledCompact K i.val)
-  Array.ofFn fun j : Fin (2 * K.degree + 1) ↦ squareByPairs (fun i ↦ compact[i]?.getD 0) j.val
+  let compact := compactRow K
+  Array.ofFn fun j : Fin (2 * K.degree + 1) ↦
+    squareOnSupport (fun i ↦ compact[i]?.getD 0) K.degree j.val
+
+/-- A compact row with zero default agrees with the compact coefficient at every index. -/
+private theorem compact_row_get (K : HighGaussianKernel) (i : ℕ) :
+    (compactRow K)[i]?.getD 0 =
+      scaledCompact K i := by
+  by_cases hi : i < K.degree + 1
+  · simp only [compactRow, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some]
+  · simp only [compactRow, Array.getElem?_ofFn, dite_eq_right hi, Option.getD_none,
+      scaled_compact_zero K (Nat.lt_of_succ_le (Nat.le_of_not_gt hi))]
 
 /-- An in-range convolution entry agrees with the scalar specification. -/
 private theorem square_row_get (K : HighGaussianKernel) {j : ℕ} (hj : j < 2 * K.degree + 1) :
     (squareRow K)[j]?.getD 0 = scaledSquare K j := by
-  simp only [squareRow, scaledSquare, Array.getElem?_ofFn, dite_eq_left hj, Option.getD_some,
-    square_by_pairs_eq]
-  apply Finset.sum_congr rfl
-  intro ij hij
-  have h := Finset.mem_antidiagonal.mp hij
-  have h1 := (Nat.le_add_right ij.1 ij.2).trans_lt (h ▸ hj)
-  have h2 := (Nat.le_add_left ij.2 ij.1).trans_lt (h ▸ hj)
-  simp only [h1, h2, dite_eq_left, Option.getD_some]
+  simp only [squareRow, Array.getElem?_ofFn, dite_eq_left hj, Option.getD_some, compact_row_get,
+    square_on_support_eq (scaledCompact K) K.degree j (fun _ h ↦ scaled_compact_zero K h),
+    scaledSquare]
 
 /-- Generate descending factorial ratios, starting with the supplied top value. -/
 private def factorialRatioList : ℕ → ℕ → List ℕ
