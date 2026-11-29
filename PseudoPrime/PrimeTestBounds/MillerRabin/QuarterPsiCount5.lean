@@ -14,8 +14,6 @@ public import Mathlib.NumberTheory.Chebyshev
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 -- Kernel reduction checks the finite interval using the minimum-factor prime test.
 /-- The interval `(52047, 52559]` contains exactly 44 primes. The kernel checks
 all candidates using the minimum-factor primality test. -/
