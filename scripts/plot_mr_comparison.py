@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """Draw the current Miller-Rabin pointwise and cumulative witness bounds.
 
-The pointwise branches are the certified small-input bounds, the global 3/11
-bound, and the piecewise cutoff of refined_piecewise_witness. Cumulative
-histories retain each branch's preceding entrance bound. All coordinates are
-computed from L = ln(n); plotting is numerical, not a Lean proof. The
-quarter-square curve through L = 465 uses the proved least-witness theorem.
-The three-elevenths bound is Lean-proved for all odd composites under GRH.
+The curve combines the small-input, quarter-square and Gaussian bounds.
+It is nondecreasing before normalization, so it also bounds the cumulative
+maximum. The coordinates use L = ln(n) and are numerical.
 """
 
 from __future__ import annotations
@@ -23,64 +20,20 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 from plot_qne1_comparison import DATA_DIR, ROOT, power_ticks
 
 
-ENTRANCES = ((1000.0, 3.0), (3000.0, 1.0), (10000.0, 0.0))
-QUARTER_LOW = 200.0
-QUARTER_HIGH = (200.0, 465.0)
+QUADRATIC_COEFFICIENT = 9090 / 33659
+QUARTER_END = 663.0
 
 
-def quarter_interval(L: np.ndarray) -> np.ndarray:
-    """Identify the two proved pointwise quarter-bound intervals."""
-    return (L <= QUARTER_LOW) | ((QUARTER_HIGH[0] <= L) & (L <= QUARTER_HIGH[1]))
-
-
-def first_crossover() -> float:
-    """Solve paper_bound(L, 3) = (3/11) L² on the first paper branch."""
-    d, a, v = 24439 / 50000, 3 / (8 * (27 / 25)**5), 53 / 500
-    q = 3 / 11
-    slope = d * math.sqrt(q) - a
-    root = (v * q**.25 + math.sqrt(v*v * math.sqrt(q) + 12 * slope)) / (2 * slope)
-    return root**2
-
-
-def paper_bound(L: np.ndarray, allowance: float | np.ndarray) -> np.ndarray:
-    """Fourth power of the positive root in RefinedSixPolePaperRoot.lean."""
-    d, a, v = 24439 / 50000, 3 / (8 * (27 / 25)**5), 53 / 500
-    return ((v + np.sqrt(v*v + 4*d*(a*L + allowance))) / (2*d))**4
-
-
-def paper_piecewise_upper(L: np.ndarray) -> np.ndarray:
-    """Piecewise witness cutoff, certified for odd composites with L >= 8."""
-    allowance = np.where(L < 3000, 3.0, np.where(L < 10000, 1.0, 0.0))
-    return np.where(L < 1000, .3 * L**2, paper_bound(L, allowance))
+def gaussian_upper(L: np.ndarray) -> np.ndarray:
+    """Active term of the Gaussian criterion for L > 663."""
+    return QUADRATIC_COEFFICIENT * L**2 - (53 / 4) * L * np.exp(-(L / 11000)**2)
 
 
 def pointwise_upper(L: np.ndarray) -> np.ndarray:
-    """Combine the small-input, 3/11 and piecewise witness cutoffs."""
-    current = np.where(L < math.log(2047), 2.0,
-                       np.where(L < math.log(3000), 3.0,
-                                np.minimum(np.where(quarter_interval(L), .25, 3 / 11) * L**2,
-                                           paper_piecewise_upper(L))))
-    return np.minimum(current, np.maximum(2.0, (3 / 11) * L**2))
-
-
-def cumulative_upper(L: np.ndarray) -> np.ndarray:
-    """Cumulative bound on L >= ln(3000), retaining each entrance history."""
-    result = np.maximum(2.0, np.where(L <= QUARTER_LOW, .25, 3 / 11) * L**2)
-    high_quarter = np.maximum(.25 * QUARTER_HIGH[0]**2, .25 * L**2)
-    result = np.where((QUARTER_HIGH[0] <= L) & (L <= QUARTER_HIGH[1]),
-                      np.minimum(result, high_quarter), result)
-    caps: list[float] = []
-    for index, (entrance, allowance) in enumerate(ENTRANCES):
-        anchor = max(2.0, (3 / 11) * entrance**2)
-        for previous, (previous_entrance, previous_allowance) in enumerate(ENTRANCES[:index]):
-            if entrance >= previous_entrance:
-                old_branch = float(paper_bound(np.array([entrance]), previous_allowance)[0])
-                anchor = min(anchor, max(caps[previous], old_branch))
-        caps.append(anchor)
-        result = np.where(L >= entrance,
-                          np.minimum(result, np.maximum(anchor, paper_bound(L, allowance))),
-                          result)
-    return result
+    """Use the finite bounds, then the quarter-square and Gaussian cutoffs."""
+    analytic = np.where(L <= QUARTER_END, .25 * L**2, gaussian_upper(L))
+    return np.where(L < math.log(2047), 2.0,
+                    np.where(L < math.log(3000), 3.0, analytic))
 
 
 def load_records() -> tuple[list[int], list[int]]:
@@ -118,9 +71,7 @@ def load_records() -> tuple[list[int], list[int]]:
 
 def samples(lower: float, upper: float, count: int) -> np.ndarray:
     """Include both sides of every discontinuity inside the plotted interval."""
-    switches = np.array([math.log(2047), math.log(3000), QUARTER_LOW, *QUARTER_HIGH,
-                         1000.0, first_crossover(),
-                         3000.0, 10000.0])
+    switches = np.array([math.log(2047), math.log(3000), QUARTER_END])
     points = np.unique(np.concatenate((np.geomspace(lower, upper, count), switches,
                                       np.nextafter(switches, -np.inf),
                                       np.nextafter(switches, np.inf), [lower, upper])))
@@ -136,27 +87,28 @@ def save_figure(fig: plt.Figure, stem: Path) -> None:
     plt.close(fig)
 
 
+def plot_reference_bounds(
+    ax: plt.Axes, x: np.ndarray, L: np.ndarray, *, normalized: bool = False
+) -> None:
+    """Draw the two certified quadratic bounds on the selected axis."""
+    scale = L**2 if normalized else np.ones_like(L)
+    ax.plot(x, np.maximum(2.0, QUADRATIC_COEFFICIENT * L**2) / scale,
+            color="#333333", linestyle=":", linewidth=1.7, zorder=4,
+            label=r"$\max\{2,\frac{9090}{33659}L^2\}$")
+    quarter = L <= QUARTER_END
+    ax.plot(x[quarter], np.maximum(2.0, .25 * L[quarter]**2) / scale[quarter],
+            color="#8d48a3", linestyle="-.", linewidth=1.3, zorder=5,
+            label=r"$\max\{2,\frac{1}{4}L^2\}$, $L\leq663$")
+
+
 def plot_cumulative(output_dir: Path) -> None:
     L = samples(math.log(3000), 1e15, 6000)
-    cumulative, pointwise = cumulative_upper(L), pointwise_upper(L)
-    assert np.all(cumulative >= pointwise - 1e-12 * np.maximum(1, pointwise))
+    cumulative = pointwise_upper(L)
     assert np.all(np.diff(cumulative) >= -1e-13 * cumulative[1:])
-    for threshold, _ in ENTRANCES:
-        near = np.array([np.nextafter(threshold, -np.inf), threshold,
-                         np.nextafter(threshold, np.inf)])
-        assert pointwise_upper(near)[1] <= pointwise_upper(near)[0] * (1 + 1e-14)
-        assert np.all(np.diff(cumulative_upper(near)) >= -1e-7)
     fig, ax = plt.subplots(figsize=(10, 5.5))
     ax.semilogx(L, cumulative / L**2, color="#d55e00", linewidth=2.5,
-                label="Cumulative bound with piecewise cutoff")
-    ax.semilogx(L, pointwise / L**2, color="#3977a8", linestyle="--",
-                label="Pointwise bound with piecewise cutoff")
-    ax.plot(L, np.maximum(2.0, (3 / 11) * L**2) / L**2, color="#333333", linestyle=":",
-            linewidth=1.7, label=r"Lean theorem: $\max\{2,\frac{3}{11}(\ln N)^2\}$")
-    quarter = L <= QUARTER_HIGH[1]
-    ax.semilogx(L[quarter], np.maximum(2.0, .25 * L[quarter]**2) / L[quarter]**2,
-                color="#8d48a3", linestyle="-.", linewidth=1.7, zorder=5,
-                label=r"Lean theorem: $\max\{2,\frac{1}{4}L^2\}$, $L\leq465$")
+                label=r"Cumulative bound $H(L)/L^2$")
+    plot_reference_bounds(ax, L, L, normalized=True)
     ax.set(xlabel=r"$L=\ln N$", ylabel=r"Upper bound divided by $L^2$",
            title="Cumulative bounds at high scales")
     ax.set_xlim(math.log(3000), 1e15)
@@ -176,14 +128,7 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     fig.subplots_adjust(left=.09, right=.95, top=.87, bottom=.13)
     ax.plot(np.log(L), upper, color="#d55e00", linewidth=2.5,
             label=r"Pointwise bound $U_{\mathrm{new}}(n)$", zorder=3)
-    ax.plot(np.log(L), np.maximum(2.0, (3 / 11) * L**2), color="#333333", linewidth=1.7,
-            linestyle=":", label=r"Lean theorem: $\max\{2,\frac{3}{11}(\ln n)^2\}$", zorder=4)
-    for i, quarter in enumerate((L <= QUARTER_LOW,
-                                 (QUARTER_HIGH[0] <= L) & (L <= QUARTER_HIGH[1]))):
-        ax.plot(np.log(L[quarter]), np.maximum(2.0, .25 * L[quarter]**2),
-                color="#8d48a3", linestyle="-.", linewidth=1.7, zorder=5,
-                label=r"Lean theorem: $\max\{2,\frac{1}{4}L^2\}$, $L=\ln n\leq465$"
-                if i == 0 else None)
+    plot_reference_bounds(ax, np.log(L), L)
     ax.step(np.log(record_L), ps, where="post", color="#007f80", linewidth=2, zorder=5)
     ax.scatter(np.log(record_L), ps, s=27, color="#007f80", zorder=7,
                label=r"Record points $Q_{\mathrm{MR}}(N)$ (OEIS A006945; prime bases 2, 3, 5, …)")
@@ -208,11 +153,11 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     inset_L = samples(math.log(3000), 1e14, 10000)
     inset.plot(np.log(inset_L), pointwise_upper(inset_L) / inset_L**2,
                color="#d55e00", linewidth=2)
-    inset.axhline(3 / 11, color="#333333", linestyle=":", linewidth=1.3)
+    plot_reference_bounds(inset, np.log(inset_L), inset_L, normalized=True)
     inset.set_yscale("log")
     inset.set_xlim(math.log(math.log(3000)), math.log(1e14))
     inset.set_ylim(.247, .276)
-    inset.yaxis.set_major_locator(FixedLocator([.25, .26, .27, 3 / 11]))
+    inset.yaxis.set_major_locator(FixedLocator([.25, .26, QUADRATIC_COEFFICIENT]))
     inset.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:.4f}"))
     inset.yaxis.set_minor_locator(NullLocator())
     ticks = [(math.log(k * math.log(10)), rf"$10^{{{k}}}$") for k in (4, 64)]
@@ -234,7 +179,7 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "doc/figures")
-    parser.add_argument("--max-power", type=int, default=256)
+    parser.add_argument("--max-power", type=int, default=320)
     args = parser.parse_args()
     if not 1 <= args.max_power <= 8192:
         parser.error("--max-power must be between 1 and 8192")

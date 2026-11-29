@@ -1,6 +1,6 @@
 # Miller–Rabinの拒否素数上界
 
-GRHの下で、奇合成数を棄却する最小の素数底には、下記の点ごとの上界と累積上界がある。図は有限区間の底2・3、係数 $1/4$ と $3/11$、および区分上界を描く。図の選択式と累積履歴は、それぞれのLean定理から構成した値である。
+GRHの下で奇合成数を棄却する最小の素数底について、点ごとの上界と累積上界を示す。小入力の有限分類、 $L \le 663$ の四分の一上界、Gaussian補正付き上界を組み合わせる。
 
 ## 対象と記号
 
@@ -10,78 +10,57 @@ $n > 1$ を奇合成数、 $L = \ln n$ とし、 $q_{\mathrm{MR}}(n)$ を $n$ �
 
 ## 点ごとの包絡線
 
-GRHの下、全ての奇合成数 $n > 1$ について、最小拒否素数には次の上界がある。
+Gaussian補正付きの判定定理はGRHの下で $L > 663$ の奇合成数に次の上界を与える。 [GaussianWitnessCutoff.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/GaussianWitnessCutoff.lean)
 
 $$
-q_{\mathrm{MR}}(n) \le \max\lbrace2,(9090/33659)L^2\rbrace.
+G(L)=\frac{9090}{33659}L^2-\frac{53}{4}L\exp\left(-\left(\frac{L}{11000}\right)^2\right).
 $$
 
-この上界は係数 $9090/33659$ の `prime_millerRabin_027007_criterion` から従う。合成数が判定範囲内のすべての素数底を通過すると、判定定理から素数となって矛盾する。[Gaussian027007.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/Gaussian027007.lean)
+$L \ge 663$ では $(9090/33659-1/4)L > 53/4$ であり、指数因子は1以下なので、 $G(L) > L^2/4 > 2$ となる。この範囲では定理の最大値を取る式が $G(L)$ に一致する。
 
-高域の上界を表すため、 $D = 24439/50000$、 $A = 3/(8(27/25)^5)$、 $V = 53/500$ として、
-
-$$
-B_0(L)=\left(\frac{V+\sqrt{V^2+4DAL}}{2D}\right)^4
-$$
-
-とおく。[RefinedPiecewiseWitness.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedPiecewiseWitness.lean) の区分上界は $L \ge 10000$ で $B_0(L)$ に一致する。図の点ごとの上界は、 $c(L)=1/4$（ $L \le 465$ ）、それ以外では $c(L)=3/11$ として、次の枝で表せる。
+図の上界 $U_{\mathrm{new}}(n)$ は、小入力では有限分類を使い、 $3000 \le n$ では対数が663以下かどうかで四分の一上界とGaussian補正付き上界を切り替える。
 
 $$
 U_{\mathrm{new}}(n)=
 \begin{cases}
 2 & 9 \le n < 2047,\\
 3 & 2047 \le n < 3000,\\
-c(L)L^2 & 3000 \le n,\quad L < 10000,\\
-\min\lbrace(3/11)L^2,B_0(L)\rbrace & 10000 \le L.
+L^2/4 & 3000 \le n,\quad L \le 663,\\
+G(L) & L > 663.
 \end{cases}
 $$
-
-小入力の有限分類は [SmallPointwiseBounds.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean) にある。 $3000 \le n$ なら $8 \le L$ であり、後の枝には $1/4$ または $3/11$ の上界を使い、 $L \ge 10000$ では $B_0(L)$ との小さい方を使う。この簡略形と描画スクリプトの選択式の一致は、 $\ln 3000 \le L \le 10^{15}$ の標本点で数値確認した。全域での一致はLeanでは証明していない。
 
 ## 上界を与える定理と証明方法
 
 | 範囲・役割 | 主な定理 | 証明方法 |
 |---|---|---|
-| $9 \le n < 3000$ | `exists_primeWitness_lt_3000` | 小入力を有限分類し、底2または3の不合格を検証する。 |
-| 全域の係数 $9090/33659$ | `prime_millerRabin_027007_criterion` | 一様型のGaussian補正形と、それ以外の四分の一上界を接続する。 |
-| $L \le 465$ の係数 $1/4$ | `quarter_least_through465` | 一様型と非一様型の区間定理を統合する。 |
-| $L \ge 1000$、小さいFermat部分群指数 | `refined_index16_witness` | 局所部分群に対する証人と、一様Korselt三素数積の場合を分ける。後者は六次有理極核のEuler項・Gamma項・零点和と有限主和を評価し、端点の有理数計算で残差を抑える。 |
-| $L \ge 1000$、大きいFermat部分群指数 | `refined_24_inner_witness`、`refined_24_outer_witness` | 幅24の三角核について二尺度の明示公式と指標族平均を使う。内側ではAbel和とChebyshev関数の下界、外側では幅18の二つの支持和を使い、有限主和と数値ギャップから拒否素数を得る。 |
-| 高域の区分上界 | `refined_piecewise_witness` | $L \ge 10000$ では $B_0(L)$ 以下の拒否素数を与える。 |
-
-## RefinedSixPolePiecewise.lean：区分係数と証人の接続
-
-[RefinedSixPolePiecewise.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedSixPolePiecewise.lean) は区分係数を定め、 $L \ge 10000$ の式を与える。[RefinedPiecewiseWitness.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedPiecewiseWitness.lean) の `refined_piecewise_witness` は、GRHの下、 $L \ge 8$ の奇合成数に対して対応する拒否素数を与える。高域の証明では、Fermat部分群の指数に応じて六次有理極核または幅24の三角核による評価を使う。
-
-公開解答の `prime_millerRabin_027007_criterion` はGRHの下で奇数 $n > 1$ の素数性と、係数 $9090/33659$ で定めた範囲内のすべての素数底で合格することの同値を示す。[PrimeMillerRabinWitnessSolution.lean](../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean)
+| $9 \le n < 3000$ | `exists_least_smallPointwise` | 小入力を有限分類し、底2または3の不合格を検証する。 [SmallPointwiseBounds.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean) |
+| $3000 \le n$ 、 $L \le 663$ | `prime_millerRabin_025_L663_criterion` | 一様Korselt三素数積の区間評価と、それ以外の場合の四分の一上界を合わせる。 [QuarterCriterionTo663.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean) |
+| $L > 663$ | `prime_millerRabin_027007_gaussian_criterion` | 一様Korselt三素数積のGaussian評価と、それ以外の場合の四分の一上界を合わせる。 [Gaussian027007.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/Gaussian027007.lean) |
 
 ## 累積上界
 
-GRHの下、係数 $3/11$ のmax形は対数の単調性によって累積最大値の上界にもなる。図の範囲では、 $H_0(L)=\max\lbrace2,c(L)L^2\rbrace$ とし、 $T=10000$ として累積上界を次の形で表せる。
+点ごとの上界 $U_{\mathrm{new}}$ は非減少で、切替点でも値が下がらない。Gaussian補正を含む項の導関数は $L > 663$ で $2(9090/33659)L-53/4$ 以上なので、この枝も非減少である。累積最大値には同じ上界を使える。
 
 $$
-H(L)=
-\begin{cases}
-H_0(L) & L < T,\\
-\min\lbrace H_0(L),\max\lbrace H_0(T),B_0(L)\rbrace\rbrace & T \le L.
-\end{cases}
+Q_{\mathrm{MR}}(N)\le H(\ln N),\qquad H(L)=U_{\mathrm{new}}(e^L).
 $$
-
-入口以前の履歴と入口以降の $B_0$ 上界の大きい方で全入力を覆う。図の選択式との一致は同じ範囲の標本点で数値確認した。この簡略化の全域での一致はLeanでは証明していない。
 
 ## 比較グラフ
 
 ![Miller–Rabinの最小素数証人と上界式の比較](figures/mr_upper_bound_comparison.svg)
 
-橙線は $U_{\mathrm{new}}(n)$、黒点線は $\max\lbrace2,(3/11)(\ln n)^2\rbrace$、紫の一点鎖線は $L \le 465$ の係数 $1/4$ の上界を示す。横軸は $\ln(\ln n)$ に線形な尺度、縦軸は対数軸である。主図は $9 \le n \le 10^{256}$、挿入図は $3000 \le n \le e^{10^{14}}$ を対象とし、挿入図では上界を $(\ln n)^2$ で割る。
+橙線は $U_{\mathrm{new}}(n)$ を示す。横軸は $\ln(\ln n)$ に線形な尺度で、縦軸は対数軸である。主図は $9 \le n \le 10^{320}$ を表示する。挿入図では $3000 \le n \le e^{10^{14}}$ の上界を $(\ln n)^2$ で割って表示する。
+
+黒の点線は係数 $9090/33659$ の二次上界、紫の一点鎖線は $L \le 663$ の四分の一上界を示す。挿入図では両方を $L^2$ で割って表示する。
 
 青緑の点は [OEIS A006945](https://oeis.org/A006945) の記録となる奇合成数と、その最小拒否素数を示す。階段線は掲載した記録を結んだもので、未探索範囲への外挿ではない。[PNG版](figures/mr_upper_bound_comparison.png)
 
-### 累積上界と点ごとの上界
+### 累積上界の高域
 
-![MR累積上界と点ごとの上界](figures/mr_cumulative_high_comparison.svg)
+![MR累積上界の高域](figures/mr_cumulative_high_comparison.svg)
 
-橙線は $H(L)/L^2$、青い破線は点ごとの上界 $U_{\mathrm{new}}(n)/(\ln n)^2$、黒点線は係数 $3/11$ のmax形を $L^2$ で割った値を示す。切替点では以前の履歴を保持するため、累積上界は点ごとの上界と異なる場合がある。[PNG版](figures/mr_cumulative_high_comparison.png)
+橙線は $L=\ln N$ に対する $H(L)/L^2$ を示す。黒の点線と紫の一点鎖線は、主図と同じ上界を $L^2$ で割った値である。 [PNG版](figures/mr_cumulative_high_comparison.png)
 
 図は数値描画であり、Leanによる自然数入力の証明と区別する。生成方法は [図の一覧](figures/README.md) にある。
 
@@ -90,13 +69,12 @@ $$
 次の宣言について、`#print axioms` で推移的な依存を確認できる。
 
 ```lean
-import PseudoPrime
+import PseudoPrime.PrimeTestBounds.MillerRabin.SmallPointwiseBounds
 import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution
 
-#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.refined_piecewise_witness
-#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.refined_piecewise_branches
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_criterion
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_log_nine_criterion
+#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.exists_least_smallPointwise
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L663_criterion
 ```
 
 [構成全体へ](README.md) · [PrimeTest](PrimeTest.md) · [LLS](LLS.md)
