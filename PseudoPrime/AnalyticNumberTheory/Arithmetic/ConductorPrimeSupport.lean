@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimitiveComparison
+public import PseudoPrime.NumberTheory.QuadraticPrimePower
 
 /-! # Agreement of a character and its primitive source under equal prime support -/
 
@@ -19,6 +20,15 @@ The reverse containment follows from `χ.conductor ∣ q`, so this predicate exp
 of prime support. It ensures induction from the primitive source introduces no new zero values. -/
 def ConductorPrimeSupport {q : ℕ} (χ : DirichletCharacter ℂ q) : Prop :=
   ∀ p : ℕ, p.Prime → p ∣ q → p ∣ χ.conductor
+
+/-- A nonprincipal quadratic character at odd prime-power level has the
+same prime support as its conductor, since that conductor is the base prime.
+This supplies the input for correction-free primitive comparison. -/
+theorem primeSupport_quadratic_prime_power {p k : ℕ} {χ : DirichletCharacter ℂ (p ^ (k + 1))}
+    (hp : p.Prime) (ho : Odd p) (hχ : χ.IsQuadratic) (hn : χ ≠ 1) : ConductorPrimeSupport χ := by
+  intro r hr hd
+  rw [NumberTheory.quadratic_conductor_prime hp ho hχ hn]
+  exact hr.dvd_of_dvd_pow hd
 
 /-- If `χ` has the same prime support as its conductor, then for every natural `n` its value
 equals that of `χ.primitiveCharacter`. When `n` is coprime to the conductor, prime support
