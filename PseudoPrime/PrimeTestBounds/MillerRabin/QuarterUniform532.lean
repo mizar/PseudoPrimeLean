@@ -6,14 +6,12 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrincipalLower
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformFiniteBudget
 import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRecoveryGap
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformClosedNegative
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFiniteCell
-import PseudoPrime.Analysis.LogTaylorBounds
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates3
 import PseudoPrime.Analysis.NumericalLogBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrincipalWindow
+import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRadiusBoxes
 
 /-! # Uniform witnesses from the certified principal lower bound -/
 
@@ -136,29 +134,10 @@ theorem square_radius_266_268 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformK
   apply
     checked_radius hn ho hu hGRH (L := (1118199 / 100000)) (P := (57845 / 10000000000)) (Q :=
       (15386412 / 10000000000)) (V := (943403 / 10000000000)) (by linarith only [hl])
-      (by norm_num only) hl hh (by norm_num only) he
-  · have h :=
-      (Analysis.rationalLogIntervalCheck_sound (N := 71824) (j := 16) (n := 32) (lo := 0) (hi :=
-          (1118199 / 100000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 70756) (p := 27) (d :=
-          25) (lo := 0) (hi := (57845 / 10000000000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 70756) (p := 29) (d :=
-          50) (lo := 0) (hi := (15386412 / 10000000000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 70756) (p := 83) (d :=
-          100) (lo := 0) (hi := (943403 / 10000000000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · norm_num only [quarterMomentPolynomial, quarterEulerClosedUpper, quarterMomentClosedUpper,
-      Analysis.logPowerTailPoly]
+      (by norm_num only) hl hh (by norm_num only) he square_box_266.log_le square_box_266.pow27_le
+      square_box_266.pow29_le square_box_266.pow83_le
+  norm_num only [quarterMomentPolynomial, quarterEulerClosedUpper, quarterMomentClosedUpper,
+    Analysis.logPowerTailPoly]
 
 /-- Square recovery supplies a rejecting prime at radii between 268 and 270. -/
 theorem square_radius_268_270 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
@@ -171,29 +150,10 @@ theorem square_radius_268_270 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformK
   apply
     checked_radius hn ho hu hGRH (L := (1119686 / 100000)) (P := (56917 / 10000000000)) (Q :=
       (15253295 / 10000000000)) (V := (931745 / 10000000000)) (by linarith only [hl])
-      (by norm_num only) hl hh (by norm_num only) he
-  · have h :=
-      (Analysis.rationalLogIntervalCheck_sound (N := 72900) (j := 16) (n := 32) (lo := 0) (hi :=
-          (1119686 / 100000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 71824) (p := 27) (d :=
-          25) (lo := 0) (hi := (56917 / 10000000000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 71824) (p := 29) (d :=
-          50) (lo := 0) (hi := (15253295 / 10000000000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 71824) (p := 83) (d :=
-          100) (lo := 0) (hi := (931745 / 10000000000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · norm_num only [quarterMomentPolynomial, quarterEulerClosedUpper, quarterMomentClosedUpper,
-      Analysis.logPowerTailPoly]
+      (by norm_num only) hl hh (by norm_num only) he square_box_268.log_le square_box_268.pow27_le
+      square_box_268.pow29_le square_box_268.pow83_le
+  norm_num only [quarterMomentPolynomial, quarterEulerClosedUpper, quarterMomentClosedUpper,
+    Analysis.logPowerTailPoly]
 
 /-- Square recovery extends the uniform quarter-square rejecting bound from log 532 to 540. -/
 theorem quarter_uniform_532_540 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)

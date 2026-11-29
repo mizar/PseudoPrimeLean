@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRecoveryAbel
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSquarePrefix
+public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRecoveryWindow
 
 /-! # Six-pole square recovery by partial summation -/
 
