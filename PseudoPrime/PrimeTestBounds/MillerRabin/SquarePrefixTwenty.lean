@@ -28,6 +28,6 @@ theorem square_bound_1199_to_twenty : BoundOn SquareFactor (4 / 25) (1199 / 100)
 twenty-fifths for the entire closed logarithmic interval from eight to twenty.
 The first two cells overlap between 11.99 and twelve. -/
 theorem square_bound_eight_to_twenty : BoundOn SquareFactor (4 / 25) 8 20 := by
-  exact square_bound_eight_to_twelve.join square_bound_1199_to_twenty (by decide)
+  exact square_bound_eight_to_twelve.join square_bound_1199_to_twenty (by norm_num only)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
