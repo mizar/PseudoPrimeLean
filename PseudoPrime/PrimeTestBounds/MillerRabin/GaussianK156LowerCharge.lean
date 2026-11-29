@@ -164,6 +164,7 @@ private theorem tail_mass_le :
   simpa only [D, Polynomial.eval_map, Rat.cast_div, Rat.cast_ofNat, Rat.cast_intCast,
     Int.cast_ofNat] using hM
 
+set_option linter.style.longLine false in
 /- The physical K156 rational coefficient row. -/
 private def BData : MiddleIntRow :=
   ⟨8190354846268568671106472755054822087105573106428371252017419601 * 10 ^ 65 +

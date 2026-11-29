@@ -209,6 +209,7 @@ private theorem join_comp_cells {c : CompCellCap} {cs : List CompCellCap} {i : �
     CompCellCaps .k186 (c :: cs) i :=
   ⟨h.1, h.2.1, ht⟩
 
+set_option linter.style.longLine false in
 /-- Assemble the checked list with a proof at each consecutive cell. -/
 private theorem k186_cert_cells_valid : CompCellCaps .k186 k186CertCells 0 := by
   unfold k186CertCells
