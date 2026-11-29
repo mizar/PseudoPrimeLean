@@ -19,15 +19,11 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformCell499
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Under GRH, the cutoff-499 certificate proves coefficient 0.23 for uniform
-Korselt triples on this closed cell, with a prime witness at most 499. -/
-public theorem uniform_bound_466_to_514 :
-    BoundOn UniformKorseltTriple (23 / 100) (466 / 10) (514 / 10) := by
-  apply
-    BoundOn.uniform_of_cutoff (X := 499) (B := 499) (by norm_num only) (by norm_num only)
-      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
-  intro n hn ho hu hg hU
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
+/-- Under GRH, the certified cutoff 499 supplies a rejecting prime for an odd
+uniform Korselt triple up to log input 257 / 5, independently of a coefficient. -/
+public theorem uniform_raw_499 {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hU : Real.log n ≤ (257 / 5 : ℝ)) : HasRejectingPrime n 499 := by
   have hH :=
     uniform_reflected_upper499
       (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
@@ -45,5 +41,16 @@ public theorem uniform_bound_466_to_514 :
       (Finset.Ioc 0 31) ht (le_of_lt target028_cell12_principal) quarter_euler_cap499
       (uniform_abel_upper499 hg.riemann) hb
   simpa only [Nat.cast_ofNat] using hw
+
+/-- Under GRH, the cutoff-499 certificate proves coefficient 0.23 for uniform
+Korselt triples on this closed cell, with a prime witness at most 499. -/
+public theorem uniform_bound_466_to_514 :
+    BoundOn UniformKorseltTriple (23 / 100) (466 / 10) (514 / 10) := by
+  apply
+    BoundOn.uniform_of_cutoff (X := 499) (B := 499) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  intro n hn ho hu hg hU
+  norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
+  exact uniform_raw_499 hn ho hu hg hU
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
