@@ -264,9 +264,36 @@ private theorem square_on_support_eq (f : ℕ → ℤ) (d j : ℕ) (hf : ∀ i, 
   rw [← square_by_pairs_eq]
   simp only [squareOnSupport, squareByPairs, square_supported_sum f d j _ hf]
 
+/-- Within a compact coefficient, each contributing term has the same pole exponent. -/
+private theorem compact_exponent_eq (d j i : ℕ) (hj : j ≤ d) (hi : d - j ≤ i) :
+    j - (i - (d - j)) = d - i := by
+  calc
+    j - (i - (d - j)) = d - (d - j) - (i - (d - j)) :=
+      congrArg (· - (i - (d - j))) (Nat.sub_sub_self hj).symm
+    _ = d - i := by rw [Nat.sub_sub, Nat.add_sub_of_le hi]
+
+/-- Sum the integer binomial terms before multiplying by their common scale. -/
+private def scaledCompactFactored (K : HighGaussianKernel) (i : ℕ) : ℤ :=
+  (∑ j ∈ Finset.range (K.degree + 1),
+    if K.degree - j ≤ i then
+      (coefficientTicks K)[j]?.getD 0 * (Nat.fast_choose j (i - (K.degree - j)) : ℤ)
+    else 0) * ((-poleQuarter K) ^ (K.degree - i) * 2 ^ (K.degree - (K.degree - i)))
+
+/-- Factoring out the shared scale preserves the original coefficient at every index. -/
+private theorem scaled_compact_factored_eq (K : HighGaussianKernel) (i : ℕ) :
+    scaledCompactFactored K i = scaledCompact K i := by
+  rw [scaledCompactFactored, scaledCompact, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j hj
+  by_cases hi : K.degree - j ≤ i
+  · have he := compact_exponent_eq K.degree j i (Nat.le_of_lt_succ (Finset.mem_range.mp hj)) hi
+    simp only [ite_eq_left hi, he]
+    ring
+  · simp only [ite_eq_right hi, zero_mul]
+
 /-- Store exactly the compact coefficients through the degree. -/
 private def compactRow (K : HighGaussianKernel) : Array ℤ :=
-  Array.ofFn (fun i : Fin (K.degree + 1) ↦ scaledCompact K i.val)
+  Array.ofFn (fun i : Fin (K.degree + 1) ↦ scaledCompactFactored K i.val)
 
 /-- Build the integer convolution using a shared compact row. -/
 private def squareRow (K : HighGaussianKernel) : Array ℤ :=
@@ -279,7 +306,8 @@ private theorem compact_row_get (K : HighGaussianKernel) (i : ℕ) :
     (compactRow K)[i]?.getD 0 =
       scaledCompact K i := by
   by_cases hi : i < K.degree + 1
-  · simp only [compactRow, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some]
+  · simp only [compactRow, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some,
+      scaled_compact_factored_eq]
   · simp only [compactRow, Array.getElem?_ofFn, dite_eq_right hi, Option.getD_none,
       scaled_compact_zero K (Nat.lt_of_succ_le (Nat.le_of_not_gt hi))]
 
