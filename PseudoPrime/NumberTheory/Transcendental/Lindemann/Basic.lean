@@ -83,6 +83,11 @@ variable {ι : Type*}
 
 namespace Complex
 
+/-- The exponentials of a family of distinct complex numbers algebraic over `ℚ` are linearly
+independent over the algebraic numbers inside `ℂ`. The proof reduces a finite dependence to
+integer-weighted root sums, then uses polynomial approximation and a large prime to obtain an
+integer that is nonzero modulo that prime but has absolute value less than one. This is the
+Lindemann–Weierstrass theorem used in `transcendental_exp`. -/
 theorem linearIndependent_exp (u : ι → ℂ) (hu : ∀ i, IsAlgebraic ℚ (u i)) (u_inj : u.Injective) :
     LinearIndependent (integralClosure ℚ ℂ) fun i ↦ exp (u i) := by
   -- Start of proof of theorem 4.22 (Jacobson, p. 281).
@@ -226,6 +231,9 @@ theorem linearIndependent_exp (u : ι → ℂ) (hu : ∀ i, IsAlgebraic ℚ (u i
     contradiction
   · order [Nat.le_of_dvd (Int.natAbs_pos.mpr w0) H]
 
+/-- If the algebraic complex numbers `u` are linearly independent over `ℕ`, their exponentials
+are algebraically independent over the algebraic numbers inside `ℂ`. Distinct monomials give
+distinct sums of exponents, so `linearIndependent_exp` rules out any polynomial relation. -/
 theorem algebraicIndependent_exp (u : ι → integralClosure ℚ ℂ) (hu : LinearIndependent ℕ u) :
     AlgebraicIndependent (integralClosure ℚ ℂ) fun i ↦ exp (u i) := by
   rw [algebraicIndependent_iff]
@@ -240,6 +248,9 @@ theorem algebraicIndependent_exp (u : ι → integralClosure ℚ ℂ) (hu : Line
         (by simp [isAlgebraic_iff_isIntegral, ← mem_integralClosure_iff, SetLike.coe_mem]) _)
   exacts [hp, Subtype.val_injective.comp hu]
 
+/-- The complex exponential of a nonzero complex number algebraic over `ℤ` is transcendental
+over `ℤ`. Apply `linearIndependent_exp` at `a` and zero, where an algebraic value of
+`exp a` would give a nontrivial dependence. This is the Hermite–Lindemann theorem. -/
 theorem transcendental_exp {a : ℂ} (a0 : a ≠ 0) (ha : IsAlgebraic ℤ a) :
     Transcendental ℤ (exp a) := by
   intro h
@@ -251,9 +262,14 @@ theorem transcendental_exp {a : ℂ} (a0 : a ≠ 0) (ha : IsAlgebraic ℤ a) :
   have := Fintype.linearIndependent_iff.mp hli ![1, -expa] (by simp [expa, Algebra.smul_def])
   simp at this
 
+/-- The complex number `exp 1` is transcendental over `ℤ` by Hermite–Lindemann at the
+nonzero algebraic exponent one. -/
 theorem transcendental_e : Transcendental ℤ (exp 1) :=
   transcendental_exp one_ne_zero isAlgebraic_one
 
+/-- If `u` is algebraic over `ℤ` and its principal complex logarithm is nonzero, then that
+logarithm is transcendental over `ℤ`. An algebraic logarithm would have transcendental
+exponential by Hermite–Lindemann, whereas `Complex.exp_log` recovers the algebraic input. -/
 theorem transcendental_log {u : ℂ} (hu0 : Complex.log u ≠ 0) (hu : IsAlgebraic ℤ u) :
     Transcendental ℤ (Complex.log u) := by
   intro h
@@ -263,6 +279,9 @@ theorem transcendental_log {u : ℂ} (hu0 : Complex.log u ≠ 0) (hu : IsAlgebra
 
 end Complex
 
+/-- The real number `π` is transcendental over `ℤ`. If it were algebraic, so would be the
+nonzero complex number `π * I`. Hermite–Lindemann would then make its exponential
+transcendental, but Euler's identity gives `-1`. -/
 theorem Real.transcendental_pi : Transcendental ℤ Real.pi := by
   intro h
   have hpi : IsAlgebraic ℤ (Real.pi : ℂ) := by

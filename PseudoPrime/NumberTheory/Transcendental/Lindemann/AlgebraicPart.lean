@@ -50,6 +50,9 @@ variable {F R K : Type*} [Field F] [CommSemiring R] [Field K] [Algebra F K] [Fin
   [Normal F K]
 
 omit [FiniteDimensional F K] in
+/-- In a normal extension `K/F`, a group-algebra element is Galois invariant exactly when its
+coefficients are constant on conjugacy classes. This lets the coefficient function descend
+to `ConjRootClass F K`. -/
 theorem mem_fixedPoints_iff_forall_isConjRoot {x : R[K]} :
     x ∈ FixedPoints.subalgebra R R[K] Gal(K/F) ↔
       ∀ a b, IsConjRoot F a b → x.coeff a = x.coeff b := by
@@ -59,6 +62,9 @@ theorem mem_fixedPoints_iff_forall_isConjRoot {x : R[K]} :
     ⟨by
       rintro h _ b g rfl; simpa using (h g (g b)).symm, fun h g m ↦ h _ _ g⁻¹ rfl⟩
 
+/-- Identify a Galois-invariant element of the group algebra of a finite normal extension
+with a finitely supported coefficient function on conjugacy classes. Each class takes the
+coefficient of any representative. This equivalence defines the coordinates of `classSumBasis`. -/
 def classSumReprAux : FixedPoints.subalgebra R R[K] Gal(K/F) ≃ (ConjRootClass F K →₀ R) :=
   (AddMonoidAlgebra.coeffEquiv.subtypeEquiv (q := fun f : K →₀ R ↦
         ∀ a b, IsConjRoot F a b → f a = f b) fun _ ↦ mem_fixedPoints_iff_forall_isConjRoot).trans <|
@@ -68,6 +74,8 @@ def classSumReprAux : FixedPoints.subalgebra R R[K] Gal(K/F) ≃ (ConjRootClass 
         (ConjRootClass.mk F a).carrier.toFinite.subset fun b hb ↦
           ConjRootClass.mem_carrier.mpr (ConjRootClass.mk_eq_mk.mpr hb)
 
+/-- The coordinate of an invariant element at the conjugacy class of `i` is its coefficient
+at `i`. This is the representative rule for `classSumReprAux`. -/
 @[simp]
 theorem classSumReprAux_apply_mk (x : FixedPoints.subalgebra R R[K] Gal(K/F)) (i : K) :
     classSumReprAux x (ConjRootClass.mk F i) = x.val.coeff i :=
@@ -84,28 +92,39 @@ def classSumBasis : Module.Basis (ConjRootClass F K) R (FixedPoints.subalgebra R
       map_smul' r x := by
         ext i; induction i; simp }
 
+/-- The class-sum basis coordinate at the class of `i` equals the group-algebra coefficient
+at `i`. The basis inherits this identity from `classSumReprAux`. -/
 theorem classSumBasis_repr_apply_mk (x : FixedPoints.subalgebra R R[K] Gal(K/F)) (i : K) :
     (classSumBasis F R K).repr x (ConjRootClass.mk F i) = x.val.coeff i :=
   rfl
 
+/-- The coordinate at the class of zero is the constant coefficient of the invariant element.
+This is the term that maps to the unit under evaluation. -/
 @[simp]
 theorem classSumBasis_repr_apply_zero (x : FixedPoints.subalgebra R R[K] Gal(K/F)) :
     (classSumBasis F R K).repr x 0 = x.val.coeff 0 :=
   rfl
 
 open Classical in
+/-- The basis vector for `c` has coefficient one at each element of `c` and zero elsewhere.
+Apply the coordinate formula to the finitely supported representation of a basis vector. -/
 theorem coeff_classSumBasis (c : ConjRootClass F K) (i : K) :
     (classSumBasis F R K c : R[K]).coeff i = if ConjRootClass.mk F i = c then 1 else 0 := by
   rw [← classSumBasis_repr_apply_mk, Module.Basis.repr_self, Finsupp.single_apply]
   exact if_congr eq_comm rfl rfl
 
 open Classical in
+/-- The basis vector for a conjugacy class is the sum of the unit monomials indexed by its
+members. Coefficientwise equality gives the expansion used to multiply and evaluate class sums. -/
 theorem coe_classSumBasis (c : ConjRootClass F K) :
     (classSumBasis F R K c : R[K]) = ∑ i ∈ c.carrier.toFinset, AddMonoidAlgebra.single i 1 := by
   ext i
   simp [coeff_classSumBasis, AddMonoidAlgebra.coeff_sum, AddMonoidAlgebra.coeff_single,
     Finsupp.single_apply, ConjRootClass.mem_carrier]
 
+/-- Multiplying an invariant element by the class sum for `c` gives constant coefficient
+equal to the element's coordinate at `-c` times the size of `c`. Each monomial selects the
+coefficient at its negative. This lets the reduction produce a nonzero constant term. -/
 theorem coeff_coe_mul_classSumBasis_zero (x : FixedPoints.subalgebra R R[K] Gal(K/F))
     (c : ConjRootClass F K) :
     (x * classSumBasis F R K c : R[K]).coeff 0 =
@@ -122,6 +141,9 @@ theorem coeff_coe_mul_classSumBasis_zero (x : FixedPoints.subalgebra R R[K] Gal(
     _ = _ := by simp [nsmul_eq_mul, mul_comm]
 
 open Classical in
+/-- The group-algebra lift of `φ` evaluates an invariant element as a finite linear combination
+of sums of `φ` over conjugacy classes. Expand the element in the class-sum basis and apply the
+lift to each monomial to obtain the class sums weighted by their basis coordinates. -/
 theorem lift_eq_sum_classSumBasis_repr (A : Type*) [Semiring A] [Algebra R A]
     (φ : Multiplicative K →* A) (x : FixedPoints.subalgebra R R[K] Gal(K/F)) :
     AddMonoidAlgebra.lift R A K φ x =
@@ -133,6 +155,9 @@ end classSumBasis
 
 variable {ι : Type*} [Fintype ι]
 
+/-- For a finite family with distinct exponents `u'` and a nonzero coefficient vector `v'`,
+a vanishing weighted sum of `φ` yields a nonzero group-algebra element in the kernel of its lift.
+Push the coefficients along the injective exponent map to encode the original relation. -/
 theorem exists_ne_zero_lift_eq_zero {K S : Type*} [Field K] [Semiring S] [Algebra K S]
     (φ : Multiplicative K →* S) (u' : ι → K) (u'_inj : Function.Injective u') (v' : ι → K)
     (v0 : v' ≠ 0) (h : ∑ i : ι, algebraMap K S (v' i) * φ (.ofAdd (u' i)) = 0) :
@@ -145,6 +170,9 @@ theorem exists_ne_zero_lift_eq_zero {K S : Type*} [Field K] [Semiring S] [Algebr
     simp [Finsupp.sum_fintype, Algebra.smul_def]
 
 open Classical in
+/-- A nonzero invariant element killed by the lift gives a relation between conjugacy-class
+sums with a nonzero coefficient at zero. Multiply by the class sum for the negative of a class
+with nonzero coordinate, then evaluate in the class-sum basis. -/
 theorem exists_sum_conjRootClass_eq_zero {F K S : Type*} [Field F] [Field K] [Algebra F K]
     [FiniteDimensional F K] [Normal F K] [CharZero F] [Semiring S] [Algebra F S]
     (φ : Multiplicative K →* S) (x : FixedPoints.subalgebra F F[K] Gal(K/F)) (x0 : x ≠ 0)
@@ -165,6 +193,10 @@ theorem exists_sum_conjRootClass_eq_zero {F K S : Type*} [Field F] [Field K] [Al
 open Polynomial
 
 open Classical in
+/-- Over a domain `A` with fraction field `F`, express a finite weighted sum over conjugacy
+classes in the finite normal extension `K/F` using root sums of polynomials over `A`. The zero
+class contributes `v 0 • 1`. Integer normalization clears the denominators of the other classes'
+minimal polynomials and preserves their nonzero constant terms. -/
 theorem exists_sum_conjRootClass_eq_add_sum_map_aroots (A : Type*) {R F K S : Type*} [CommRing A]
     [IsDomain A] [Field F] [Algebra A F] [IsFractionRing A F] [Field K] [Algebra F K]
     [FiniteDimensional F K] [Normal F K] [CharZero F] [Field S] [Algebra K S] [Algebra F S]
