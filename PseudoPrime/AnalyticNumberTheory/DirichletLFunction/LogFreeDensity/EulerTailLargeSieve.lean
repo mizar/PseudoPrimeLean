@@ -3356,8 +3356,6 @@ theorem zeroWindow_log_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : Dirichlet
       _ ≤ localLogConstant * (1 + η * Real.log ((q : ℝ) * (|t| + 3))) :=
         rectMass_localLog_le hq hχ hprim hinv hη hη1 z w hbox)
 
-set_option maxHeartbeats 1000000 in
--- The local fiber estimate unfolds nested zero-occurrence finsets and needs the larger budget.
 open Classical in
 /--
 Inputs: a fixed primitive character, its zero-occurrence height window, and a detector that assigns
@@ -3477,8 +3475,6 @@ theorem zeroWindow_detector {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : DirichletC
   · have hcard : fiber.card = 0 := Nat.eq_zero_of_not_pos hpos
     simp only [hcard, Nat.zero_le]
 
-set_option maxHeartbeats 1000000 in
--- Incidence counting composes the local fiber estimate with the expanded grid bound.
 open Classical in
 /--
 Inputs: a primitive nonprincipal character, a bounded zero-occurrence window, a detector order
@@ -3547,8 +3543,6 @@ theorem zeroWindow_order_sum {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : Dirichlet
   have hcount := card_mul_fiber_le occ grid incidence (2 * K + 1) fiberBound hlower hupper
   simpa only [occ, grid, incidence, height, fiberBound] using hcount
 
-set_option maxHeartbeats 1000000 in
--- Summation over the family only unfolds finite sums and preserves each occurrence index.
 open Classical in
 /--
 Inputs: a shared detector on the primitive-family occurrence ledger and a height mesh of width at
@@ -4229,8 +4223,6 @@ Proof: choose the family-wide mesh once, then extract each character and zero, r
 rectangle bounds and height, establish nonvanishing at the shifted center, and apply the detector.
 Role: supplies common parameters for multiplicity-preserving incidence with the family large set.
 -/
-set_option maxHeartbeats 1000000 in
--- This wrapper unfolds a nested occurrence ledger and applies a uniform all-orders detector.
 theorem uniform_family_mesh {Q : ℕ} {σ η : ℝ} (hσ : σ ≤ 1) (hσeta : 1 - σ ≤ η) (hη : 0 < η)
     (hηsmall : η ≤ 1 / 1288) (Krequested : ℕ) (hKrequested : 2 ≤ Krequested) (T : ℕ)
     (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3) :
