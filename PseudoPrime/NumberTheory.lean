@@ -198,6 +198,7 @@ public import PseudoPrime.NumberTheory.QuadraticSignPatterns
 public import PseudoPrime.NumberTheory.CharacterTracePenalty
 public import PseudoPrime.NumberTheory.SmallIndexCharacters
 public import PseudoPrime.NumberTheory.SmallPrimeLogTail
+public import PseudoPrime.NumberTheory.Transcendental.Lindemann.RealLog
 
 /-!
 # General number theory umbrella
