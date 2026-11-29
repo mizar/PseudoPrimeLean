@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100FastArithmetic
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PrecisePhaseCheck
 
 /-! # Exact finite check for low-zero endpoint 06 lower -/
 
@@ -17,12 +18,13 @@ namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 -- The rational Taylor and finite-sum checks require a deeper reduction stack.
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 20000000 in
--- The kernel checks the phase interval and finite approximation at this endpoint.
+-- The kernel checks the signed finite approximation at this endpoint.
 /-- At endpoint 06 lower, the rational phase check succeeds and the
 Horner-based finite approximation has the stated strict signed margin. -/
 theorem endpoint_06_lower_check :
     endpointPrecisePhaseCheck (4811 / 128 : ℚ) = true ∧
       (913 / 10000000 : ℚ) < (endpointFastRotated (4811 / 128 : ℚ)).1 := by
+  refine ⟨endpoint_precise_phase_uniform (by norm_num only) (by norm_num only), ?_⟩
   decide +kernel
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

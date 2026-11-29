@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PreciseLogArithmetic
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PreciseLogUniform
 
 /-! # Precise logarithm checks for the terms 49 through 64 -/
 
@@ -14,13 +15,13 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
--- The 64-term exact rational Taylor checks require a deeper recursion stack.
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 12000000 in
--- Sixteen finite logarithm enclosures are checked by the kernel.
 /-- Every integer `49 ≤ n ≤ 64` passes the precise rational logarithm check.
 This block is reused at all low-zero endpoints. -/
 theorem endpoint_precise_log_block03 :
-    ∀ n : Fin 16, endpointPreciseLogCheck (n.val + 49) = true := by decide +kernel
+    ∀ n : Fin 16, endpointPreciseLogCheck (n.val + 49) = true := by
+  intro n
+  exact endpoint_precise_log_uniform
+    ((by decide : 1 ≤ 49).trans (Nat.le_add_left 49 n.val))
+    ((Nat.add_le_add_right (Nat.le_of_lt_succ n.isLt) 49).trans (by decide))
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
