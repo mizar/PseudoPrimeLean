@@ -68,6 +68,7 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100RH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaFiniteGridApprox
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCountBudgetRH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.OrdinateTailRH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.OrdinateTailLogBudget
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiSharpRH
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevWeakPNTRH
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevLinearBound
