@@ -6,11 +6,11 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelBudget
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelProfile
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelSquareInput
 
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelBudget
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelSquareInput
+import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLaplaceMoment
 
 /-! # Finite scalar formula for the squared K186 Abel derivative -/
 

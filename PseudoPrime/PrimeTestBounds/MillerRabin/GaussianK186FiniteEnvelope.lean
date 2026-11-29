@@ -6,13 +6,13 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186Assembly
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelSquare
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186Assembly
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186H30
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186XiBudget
 
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186FiniteLoss
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
 
 /-! # Scalar finite envelope of the K186 direct comparison -/
 
@@ -53,6 +53,26 @@ theorem k186_finite_loss_le_envelope (hRH : RiemannHypothesis) {C : ℝ}
 
 /-- After the H30 cap, positivity of the exponential-polynomial
 comparison on the finite log range closes the remaining budget. -/
+theorem k186_budget_of_sharp_envelope {C : ℝ} (hC : highH30Charge .k186 ≤ C)
+    (h :
+      ∀ x ∈ Set.Icc (30 : ℝ) 61,
+        let L := Real.exp (x / 2) / gaussianK186FarScale
+        3 / 8 * L + k186FiniteEnvelope C L x <
+          0.7216056623106 * Real.exp (x / 2) - 301 / 20000 * x ^ 2 - (x + 5) ^ 2 / 6000 -
+            k186ForwardEndpoint (x + 5) -
+            11 / 50) :
+    K186FiniteBudget := by
+  apply k186_finite_budget_of_abel
+  intro hRH x hx
+  dsimp only
+  have hh := h x hx
+  have hr := k186_abel_residual_sharp hRH hx.1 k186_abel_square_le
+  have hl := k186_finite_loss_le_envelope hRH hC (Real.exp (x / 2) / gaussianK186FarScale) x
+  dsimp only [k186FiniteForward]
+  linarith only [hh, hr, hl]
+
+/-- After the H30 cap, positivity of the exponential-polynomial
+comparison on the finite log range closes the remaining budget. -/
 theorem k186_budget_of_envelope {C : ℝ} (hC : highH30Charge .k186 ≤ C)
     (h :
       ∀ x ∈ Set.Icc (30 : ℝ) 61,
@@ -62,14 +82,11 @@ theorem k186_budget_of_envelope {C : ℝ} (hC : highH30Charge .k186 ≤ C)
             k186ForwardEndpoint (x + 5) -
             6 / 5) :
     K186FiniteBudget := by
-  apply k186_finite_budget_of_abel
-  intro hRH x hx
-  dsimp only
+  apply k186_budget_of_sharp_envelope hC
+  intro x hx
   have hh := h x hx
-  have hr := k186_abel_residual_of_square hRH hx.1 k186_abel_square_le
-  have hl := k186_finite_loss_le_envelope hRH hC (Real.exp (x / 2) / gaussianK186FarScale) x
-  dsimp only [k186FiniteForward]
-  linarith only [hh, hr, hl]
+  dsimp only at hh ⊢
+  linarith only [hh]
 
 /-- The certified negative-profile coefficient leaves only the finite
 range comparison to close the K186 budget. -/

@@ -6,9 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186FiniteEnvelope
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleResidual
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186FiniteCells
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186FiniteEnvelope
 
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186FiniteEnvelope
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
@@ -115,13 +115,30 @@ theorem k186_finite_gap_eq_residual :
     Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X, neg_zero, zero_mul, Real.exp_zero]
   ring
 
-/-- A positive finite margin supplies the K186 budget used by the uniform
-interval theorem and both primality criteria. -/
+/-- Replacing the Abel loss `6/5` by `11/50` adds exactly `49/50` to the
+finite comparison. The exponential and polynomial terms are unchanged. -/
+noncomputable def k186SharpFiniteGap (x : ℝ) : ℝ :=
+  k186FiniteGap x + 49 / 50
+
+/-- Positivity with the sharper Abel loss suffices for the K186 finite budget.
+The H30 coefficient comes from the original certified envelope. -/
+theorem k186_budget_of_sharp_gap (h : ∀ x ∈ Set.Icc (30 : ℝ) 61, 0 < k186SharpFiniteGap x) :
+    K186FiniteBudget := by
+  apply k186_budget_of_sharp_envelope k186_h30_charge_le
+  intro x hx
+  have hh := h x hx
+  dsimp only [k186SharpFiniteGap, k186FiniteGap] at hh ⊢
+  linarith only [hh]
+
+/-- The original positive-gap certificates also supply the sharper budget
+since the Abel improvement adds the positive constant `49/50`. -/
 theorem k186_budget_of_positive_gap (h : ∀ x ∈ Set.Icc (30 : ℝ) 61, 0 < k186FiniteGap x) :
     K186FiniteBudget := by
-  apply k186_budget_of_finite_check
+  apply k186_budget_of_sharp_gap
   intro x hx
-  exact sub_pos.mp (h x hx)
+  have hh := h x hx
+  dsimp only [k186SharpFiniteGap]
+  linarith only [hh]
 
 /-- The two endpoint inequalities and one signed curvature upper bound
 per cell suffice for the remaining K186 comparison. -/

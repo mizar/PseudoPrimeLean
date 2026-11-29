@@ -6,10 +6,11 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianAbelErrorBound
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelTail
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelCellCert
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelProfile
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelTail
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
 
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailBudget
@@ -213,12 +214,12 @@ theorem k186_abel_integral_log (z a b : ℝ) :
       simp only [mul_neg, intervalIntegral.integral_neg, neg_neg]
       exact intervalIntegral.integral_congr fun v _ ↦ k186_abel_weight_log z v
 
-/-- The remaining Abel endpoint is bounded using the value and first
-derivative at five in the already verified K186 integer profile row. -/
-theorem k186_abel_profile_endpoint :
+/-- The K186 profile endpoint is at most `25/32`. Multiply the bound on
+the profile and its first derivative at five by the certified exponential cap. -/
+theorem k186_abel_profile_endpoint_sharp :
     let B := HighGaussianKernel.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
-    Real.exp (-(55 / 4 : ℝ)) * |Q.eval 5| ≤ 5 := by
+    Real.exp (-(55 / 4 : ℝ)) * |Q.eval 5| ≤ 25 / 32 := by
   intro B Q
   have hB : 0 ≤ B.eval 5 := (high_real_profile_at_five_pos .k186).le
   have hQ : |Q.eval 5| ≤ 625000 := by
@@ -234,14 +235,15 @@ theorem k186_abel_profile_endpoint :
     exact k186_exp_neg_pole_le
   exact (mul_le_mul hE hQ (abs_nonneg _) (by norm_num only)).trans (by norm_num only)
 
-/-- The moving raw Abel endpoint always uses the fixed profile coordinate five. -/
-theorem k186_abel_endpoint_abs_le (x : ℝ) :
+/-- The bound `25/32` also holds in physical coordinates for every logarithmic
+anchor `x`. The exponential factors cancel, leaving the profile at five. -/
+theorem k186_abel_endpoint_abs_sharp (x : ℝ) :
     let W :=
       middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5)))
         (x + 5) (9 / 4)
-    Real.sqrt (Real.exp x) * |Real.exp x * deriv W (Real.exp x)| ≤ 5 := by
+    Real.sqrt (Real.exp x) * |Real.exp x * deriv W (Real.exp x)| ≤ 25 / 32 := by
   let B := HighGaussianKernel.k186.realProfile
-  have hp := k186_abel_profile_endpoint
+  have hp := k186_abel_profile_endpoint_sharp
   dsimp only at hp
   have he :=
     middle_principal_t_mul_deriv HighGaussianKernel.k186.realProfile
@@ -265,15 +267,21 @@ theorem k186_abel_endpoint_abs_le (x : ℝ) :
       congr 2
       ring
 
-/-- The polynomial multiplying the exponential in the second Abel derivative. -/
-noncomputable def k186AbelPoly : Polynomial ℝ :=
-  let B := HighGaussianKernel.k186.realProfile
-  let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
-  Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
+/-- The profile endpoint is at most five, by the sharper `25/32` bound. -/
+theorem k186_abel_profile_endpoint :
+    let B := HighGaussianKernel.k186.realProfile
+    let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
+    Real.exp (-(55 / 4 : ℝ)) * |Q.eval 5| ≤ 5 := by
+  exact k186_abel_profile_endpoint_sharp.trans (by norm_num only)
 
-/-- The weight of the absolute second Abel derivative after the logarithmic substitution. -/
-noncomputable def k186AbelWeight (v : ℝ) : ℝ :=
-  Real.exp (-(11 / 4 : ℝ) * v) * |k186AbelPoly.eval v|
+/-- The physical Abel endpoint is at most five for each `x`, by the
+sharper bound in the same coordinates. -/
+theorem k186_abel_endpoint_abs_le (x : ℝ) :
+    let W :=
+      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5)))
+        (x + 5) (9 / 4)
+    Real.sqrt (Real.exp x) * |Real.exp x * deriv W (Real.exp x)| ≤ 5 := by
+  exact (k186_abel_endpoint_abs_sharp x).trans (by norm_num only)
 
 /-- An exponential-polynomial square is integrable at positive Laplace rate. -/
 private theorem abel_square_integrable (P : Polynomial ℝ) :
@@ -289,12 +297,13 @@ private theorem abel_square_integrable (P : Polynomial ℝ) :
   simp only [Real.rpow_natCast, Real.rpow_one] at hi
   exact hi.const_mul _
 
-/-- Young's inequality bounds a finite weighted absolute integral using
-one full squared Laplace moment and the elementary exponential tail. -/
-theorem abel_abs_le_square_moment (P : Polynomial ℝ) {a b r M : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
-    (hr : 0 < r) (hm : (∫ v in Set.Ioi (0 : ℝ), P.eval v ^ 2 * Real.exp (-5 * v)) ≤ M) :
+/-- Young's inequality on a finite interval retains its local square moment.
+Keeping the integral endpoints allows adjacent intervals to share one budget. -/
+private theorem abel_abs_le_interval_moment (P : Polynomial ℝ) {a b r : ℝ} (hab : a ≤ b)
+    (hr : 0 < r) :
     (∫ v in a..b, Real.exp (-(11 / 4 : ℝ) * v) * |P.eval v|) ≤
-      r * Real.exp (-(1 / 2 : ℝ) * a) + M / (2 * r) := by
+      (r / 2) * (∫ v in a..b, Real.exp (-(1 / 2 : ℝ) * v)) +
+        (1 / (2 * r)) * (∫ v in a..b, P.eval v ^ 2 * Real.exp (-5 * v)) := by
   let F := fun v : ℝ ↦ Real.exp (-(1 / 2 : ℝ) * v)
   let G := fun v : ℝ ↦ P.eval v ^ 2 * Real.exp (-5 * v)
   have hF : Continuous F := Real.continuous_exp.comp (continuous_const.mul continuous_id)
@@ -332,6 +341,17 @@ theorem abel_abs_le_square_moment (P : Polynomial ℝ) {a b r M : ℝ} (ha : 0 �
   rw [intervalIntegral.integral_add ((hF.const_mul _).intervalIntegrable a b)
       ((hG.const_mul _).intervalIntegrable a b),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hI
+  exact hI
+
+/-- Young's inequality bounds a finite weighted absolute integral using
+one full squared Laplace moment and the elementary exponential tail. -/
+theorem abel_abs_le_square_moment (P : Polynomial ℝ) {a b r M : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hr : 0 < r) (hm : (∫ v in Set.Ioi (0 : ℝ), P.eval v ^ 2 * Real.exp (-5 * v)) ≤ M) :
+    (∫ v in a..b, Real.exp (-(11 / 4 : ℝ) * v) * |P.eval v|) ≤
+      r * Real.exp (-(1 / 2 : ℝ) * a) + M / (2 * r) := by
+  let F := fun v : ℝ ↦ Real.exp (-(1 / 2 : ℝ) * v)
+  let G := fun v : ℝ ↦ P.eval v ^ 2 * Real.exp (-5 * v)
+  have hI := abel_abs_le_interval_moment P hab hr
   have hf : (∫ v in a..b, F v) ≤ 2 * F a := by
     rw [intervalIntegral.integral_of_le hab]
     have hfi := integrableOn_exp_mul_Ioi (show (-(1 / 2) : ℝ) < 0 by norm_num only) a
@@ -359,6 +379,24 @@ theorem abel_abs_le_square_moment (P : Polynomial ℝ) {a b r M : ℝ} (ha : 0 �
         rw [show (r / 2) * (2 * F a) = r * F a by ring] at hf'
         exact (add_le_add hf' hg').trans_eq (by rw [one_div_mul_eq_div]))
 
+/-- The split estimate in profile coordinates retains the endpoint cap
+`25/32` when the split in the original coordinates is at least one million. -/
+private theorem k186_abel_split_profile_sharp (hRH : RiemannHypothesis) {x b A C₁ C₂ : ℝ}
+    (hb : 5 ≤ b) (hT : 10 ^ 6 ≤ Real.exp (x + 5 - b)) (ha : (∫ v in b..x + 5, k186AbelWeight v) ≤ A)
+    (h₁ : (∫ v in (5 : ℝ)..b, k186AbelWeight v) ≤ C₁)
+    (h₂ : (∫ v in (0 : ℝ)..5, k186AbelWeight v) ≤ C₂) :
+    -(3 * A + 51 / 1000 * (3 * C₁ + C₂ + 25 / 8)) ≤ k186AbelResidual x := by
+  have hTX := Real.exp_le_exp.mpr (show x + 5 - b ≤ x by linarith only [hb])
+  rw [show (25 / 8 : ℝ) = 4 * (25 / 32) by norm_num only]
+  apply k186_abel_residual_split_le hRH hT hTX (E := 25 / 32)
+  have e₀ := k186_abel_integral_log (x + 5) b (x + 5)
+  have e₁ := k186_abel_integral_log (x + 5) 5 b
+  have e₂ := k186_abel_integral_log (x + 5) 0 5
+  simp only [sub_self, Real.exp_zero] at e₀
+  simp only [add_sub_cancel_right] at e₁
+  simp only [sub_zero, add_sub_cancel_right] at e₂
+  exact ⟨e₀.trans_le ha, e₁.trans_le h₁, e₂.trans_le h₂, k186_abel_endpoint_abs_sharp x⟩
+
 /-- The split residual estimate can be evaluated directly in profile
 coordinates. The split is valid as soon as its original coordinate is at least one million. -/
 theorem k186_abel_split_profile (hRH : RiemannHypothesis) {x b A C₁ C₂ : ℝ} (hb : 5 ≤ b)
@@ -366,25 +404,64 @@ theorem k186_abel_split_profile (hRH : RiemannHypothesis) {x b A C₁ C₂ : ℝ
     (h₁ : (∫ v in (5 : ℝ)..b, k186AbelWeight v) ≤ C₁)
     (h₂ : (∫ v in (0 : ℝ)..5, k186AbelWeight v) ≤ C₂) :
     -(3 * A + 51 / 1000 * (3 * C₁ + C₂ + 20)) ≤ k186AbelResidual x := by
-  have hTX := Real.exp_le_exp.mpr (show x + 5 - b ≤ x by linarith only [hb])
-  rw [show (20 : ℝ) = 4 * 5 by norm_num only]
-  apply k186_abel_residual_split_le hRH hT hTX (E := 5)
-  have e₀ := k186_abel_integral_log (x + 5) b (x + 5)
-  have e₁ := k186_abel_integral_log (x + 5) 5 b
-  have e₂ := k186_abel_integral_log (x + 5) 0 5
-  simp only [sub_self, Real.exp_zero] at e₀
-  simp only [add_sub_cancel_right] at e₁
-  simp only [sub_zero, add_sub_cancel_right] at e₂
-  exact ⟨e₀.trans_le ha, e₁.trans_le h₁, e₂.trans_le h₂, k186_abel_endpoint_abs_le x⟩
+  have h := k186_abel_split_profile_sharp hRH hb hT ha h₁ h₂
+  linarith only [h]
 
-/-- The rate-five square moment of the K186 second Abel polynomial. -/
-noncomputable def k186AbelSquare : ℝ :=
-  ∫ v in Set.Ioi (0 : ℝ), k186AbelPoly.eval v ^ 2 * Real.exp (-5 * v)
+/-- The half-rate exponential integral keeps both endpoint terms. -/
+private theorem abel_half_exp_integral (a b : ℝ) :
+    (∫ v in a..b, Real.exp (-(1 / 2 : ℝ) * v)) =
+      2 * (Real.exp (-(1 / 2 : ℝ) * a) - Real.exp (-(1 / 2 : ℝ) * b)) := by
+  have h :=
+    intervalIntegral.mul_integral_comp_mul_left (a := a) (b := b) (f := Real.exp) (-(1 / 2 : ℝ))
+  rw [integral_exp] at h
+  linarith only [h]
 
-/-- A single square moment bounds the full K186 Abel residual for every
-cutoff logarithm at least 30, with the split fixed at the original coordinate exp(14). -/
-theorem k186_abel_residual_of_square (hRH : RiemannHypothesis) {x : ℝ} (hx : 30 ≤ x)
-    (hm : k186AbelSquare ≤ 11 / 50) : -(6 / 5 : ℝ) ≤ k186AbelResidual x := by
+/-- Seven terms of the exponential series give the split-coordinate cap. -/
+private theorem abel_exp_neg_five_half_le : Real.exp (-(5 / 2 : ℝ)) ≤ 1 / 12 := by
+  have hs := Real.sum_le_exp_of_nonneg (by norm_num only : (0 : ℝ) ≤ 5 / 2) 7
+  norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial_succ,
+    Nat.factorial_zero, Nat.cast_mul, Nat.cast_ofNat] at hs
+  rw [Real.exp_neg]
+  have h : (12 : ℝ) ≤ Real.exp (5 / 2) := by linarith only [hs]
+  simpa only [one_div] using one_div_le_one_div_of_le (by norm_num only : (0 : ℝ) < 12) h
+
+/-- For a split at five, the upper interval has weight three and the lower
+interval has weight one. Young's inequality sums their square integrals
+before charging the full Laplace moment. -/
+theorem k186_abel_weighted_moment_le {b M : ℝ} (hb : 5 ≤ b) (hm : k186AbelSquare ≤ M) :
+    3 * (∫ v in (5 : ℝ)..b, k186AbelWeight v) + (∫ v in (0 : ℝ)..5, k186AbelWeight v) ≤
+      5 / 12 + 2 * M := by
+  let G := fun v : ℝ ↦ k186AbelPoly.eval v ^ 2 * Real.exp (-5 * v)
+  have hG : Continuous G :=
+    (k186AbelPoly.continuous.pow 2).mul
+      (Real.continuous_exp.comp (continuous_const.mul continuous_id))
+  have hg : (∫ v in (0 : ℝ)..5, G v) + (∫ v in (5 : ℝ)..b, G v) ≤ M := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hG.intervalIntegrable 0 5)
+        (hG.intervalIntegrable 5 b),
+      intervalIntegral.integral_of_le ((by norm_num only : (0 : ℝ) ≤ 5).trans hb)]
+    exact
+      (MeasureTheory.setIntegral_mono_set (abel_square_integrable k186AbelPoly)
+            (Filter.Eventually.of_forall fun v ↦ mul_nonneg (sq_nonneg _) (Real.exp_nonneg _))
+            (Filter.Eventually.of_forall fun _ (hv : _ ∈ Set.Ioc (0 : ℝ) b) ↦ hv.1)).trans
+        hm
+  have h₁ := abel_abs_le_interval_moment k186AbelPoly hb (by norm_num only : (0 : ℝ) < 3 / 4)
+  have h₂ :=
+    abel_abs_le_interval_moment k186AbelPoly (by norm_num only : (0 : ℝ) ≤ 5)
+      (by norm_num only : (0 : ℝ) < 1 / 4)
+  change _ ≤ _ + _ * (∫ v in (5 : ℝ)..b, G v) at h₁
+  change _ ≤ _ + _ * (∫ v in (0 : ℝ)..5, G v) at h₂
+  rw [abel_half_exp_integral] at h₁ h₂
+  simp only [mul_zero, Real.exp_zero] at h₂
+  have he : Real.exp (-(1 / 2 : ℝ) * 5) ≤ 1 / 12 :=
+    (show -(1 / 2 : ℝ) * 5 = -(5 / 2) by ring).symm ▸ abel_exp_neg_five_half_le
+  simp only [k186AbelWeight]
+  linarith only [h₁, h₂, hg, he, Real.exp_nonneg (-(1 / 2 : ℝ) * b)]
+
+/-- Under RH, for a logarithmic cutoff at least thirty, the K186 Abel loss
+is bounded by an affine function of any certified rate-five square moment cap.
+The two adjacent profile intervals share that moment before the split terms are added. -/
+theorem k186_abel_residual_of_moment (hRH : RiemannHypothesis) {x M : ℝ} (hx : 30 ≤ x)
+    (hm : k186AbelSquare ≤ M) : -(1481 / 8000 + 33 / 250 * M) ≤ k186AbelResidual x := by
   let b := x + 5 - 14
   have hb : 21 ≤ b := by
     dsimp only [b]; linarith only [hx]
@@ -404,23 +481,35 @@ theorem k186_abel_residual_of_square (hRH : RiemannHypothesis) {x : ℝ} (hx : 3
         (Rat.cast_le.mpr (by decide +kernel : 1 / middleTailExpDen 840 ≤ 3 / 100000))
     norm_num only [Nat.cast_ofNat, Rat.cast_div, Rat.cast_ofNat] at h
     exact (Real.exp_le_exp.mpr (show -(1 / 2 : ℝ) * b ≤ -(21 / 2) by linarith only [hb])).trans h
-  have hf {a c : ℝ} (ha : 0 ≤ a) (hac : a ≤ c) : (∫ v in a..c, k186AbelWeight v) ≤ 2 / 3 := by
-    refine
-      (abel_abs_le_square_moment k186AbelPoly ha hac (show (0 : ℝ) < 1 / 3 by norm_num only)
-            hm).trans
-        ?_
-    have hE := Real.exp_le_one_iff.mpr (show -(1 / 2 : ℝ) * a ≤ 0 by linarith only [ha])
-    linarith only [hE]
-  have ha : (∫ v in b..x + 5, k186AbelWeight v) ≤ 1 / 250 := by
-    refine
-      (abel_abs_le_square_moment k186AbelPoly (by linarith only [hb])
-            (sub_le_self _ (by norm_num only)) (show (0 : ℝ) < 50 by norm_num only) hm).trans
-        ?_
-    linarith only [he]
-  have h :=
-    k186_abel_split_profile hRH h5 hT ha (hf (by norm_num only) h5)
-      (hf le_rfl (by norm_num only : (0 : ℝ) ≤ 5))
+  have ha : (∫ v in b..x + 5, k186AbelWeight v) ≤ 3 / 2000 + M / 100 := by
+    have h :=
+      abel_abs_le_square_moment k186AbelPoly (by linarith only [hb])
+        (sub_le_self (x + 5) (by norm_num only : (0 : ℝ) ≤ 14)) (by norm_num only : (0 : ℝ) < 50) hm
+    change (∫ v in b..x + 5, k186AbelWeight v) ≤ _ at h
+    linarith only [h, he]
+  have hc := k186_abel_weighted_moment_le h5 hm
+  have h := k186_abel_split_profile_sharp hRH h5 hT ha le_rfl le_rfl
+  linarith only [h, hc]
+
+/-- The certified square moment cap gives a uniform Abel loss of `11/50`
+for every logarithmic cutoff at least thirty. -/
+theorem k186_abel_residual_sharp (hRH : RiemannHypothesis) {x : ℝ} (hx : 30 ≤ x)
+    (hm : k186AbelSquare ≤ 11 / 50) : -(11 / 50 : ℝ) ≤ k186AbelResidual x := by
+  have h := k186_abel_residual_of_moment hRH hx hm
   linarith only [h]
+
+/-- A rate-five square moment at most seven suffices for the original
+uniform Abel loss of `6/5` at logarithmic cutoffs at least thirty. -/
+theorem k186_abel_residual_of_coarse_square (hRH : RiemannHypothesis) {x : ℝ} (hx : 30 ≤ x)
+    (hm : k186AbelSquare ≤ 7) : -(6 / 5 : ℝ) ≤ k186AbelResidual x := by
+  have h := k186_abel_residual_of_moment hRH hx hm
+  linarith only [h]
+
+/-- The original Abel loss cap still follows from the certified moment
+bound of `11/50`. -/
+theorem k186_abel_residual_of_square (hRH : RiemannHypothesis) {x : ℝ} (hx : 30 ≤ x)
+    (hm : k186AbelSquare ≤ 11 / 50) : -(6 / 5 : ℝ) ≤ k186AbelResidual x := by
+  exact (by norm_num only : -(6 / 5 : ℝ) ≤ -(11 / 50)).trans (k186_abel_residual_sharp hRH hx hm)
 
 /-- Three fixed profile-coordinate caps give the far Abel residual.
 The endpoint and the part beyond 65 are supplied by previously checked bounds. -/
