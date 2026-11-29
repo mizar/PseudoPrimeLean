@@ -83,7 +83,6 @@ private theorem log_sixty_bounds {N : ℚ} (hN : 0 < N) (j : ℕ) (hx : |1 - N /
     Analysis.rationalLogRemainder, Rat.cast_pow, Rat.cast_abs, Rat.cast_one]
   constructor <;> linarith only [ht.1, ht.2, hl, hu]
 
-set_option maxRecDepth 8192 in
 /-- The midpoint of the rational logarithm bounds has the uniform
 high-precision error required by the fixed grid. -/
 private theorem rational_log_midpoint_fifty {N : ℚ} (hN : 0 < N) (j : ℕ) (hj : j ≤ 6)
@@ -96,9 +95,11 @@ private theorem rational_log_midpoint_fifty {N : ℚ} (hN : 0 < N) (j : ℕ) (hj
   have hdlt : d < 1 := lt_of_le_of_lt hd1 (by norm_num only)
   have hp : d ^ 257 ≤ (1 / 2 : ℚ) ^ 257 := pow_le_pow_left₀ hd0 hd1 257
   have hr : d ^ 257 / (1 - d) ≤ 1 / 10 ^ 60 := by
-    apply (div_le_iff₀ (sub_pos.mpr hdlt)).2
-    norm_num only [pow_succ] at hp ⊢
-    linarith only [hp, hd1]
+    have hbound : (1 / 2 : ℚ) ^ 257 ≤ 1 / (2 * 10 ^ 60) := by decide +kernel
+    have hmargin : (1 / 2 : ℚ) ≤ 1 - d := by linarith only [hd1]
+    have hscaled := mul_le_mul_of_nonneg_left hmargin (by norm_num only : (0 : ℚ) ≤ 1 / 10 ^ 60)
+    have htail : (1 / (2 * 10 ^ 60) : ℚ) ≤ (1 / 10 ^ 60) * (1 - d) := by linarith only [hscaled]
+    exact (div_le_iff₀ (sub_pos.mpr hdlt)).2 ((hp.trans hbound).trans htail)
   have hjq : (j : ℚ) ≤ 6 := by exact_mod_cast hj
   have hw : logSixtyUpper N j - logSixtyLower N j ≤ 1 / 10 ^ 50 := by
     dsimp only [logSixtyUpper, logSixtyLower, Analysis.rationalLogRemainder]

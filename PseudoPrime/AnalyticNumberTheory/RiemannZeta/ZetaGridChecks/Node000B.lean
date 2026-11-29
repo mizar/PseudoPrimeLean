@@ -7,20 +7,18 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridSumArithmetic
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.GridCachedInputs
 
-/-! # Kernel-checked finite grid sum block -/
+/-! # Kernel-checked finite grid-sum block -/
 
 public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks
 
-set_option maxRecDepth 4096 in
--- The kernel evaluates a block of at most 128 rounded rational terms.
-set_option maxHeartbeats 0 in
--- Exact rational Taylor and rounding calculations are checked by the kernel.
 /-- The specified rational lower bound for this finite grid-sum block. -/
 theorem node000B :
     (1 / 25 : ℚ) ≤ ∑ n ∈ Finset.Ico (129 : ℕ) 257, (gridPowerApprox 0 (gridLogApprox n)).1 := by
+  rw [← grid_cached_block_eq 0 (a := 129) (b := 257) (by decide) (by decide)]
   decide +kernel
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks

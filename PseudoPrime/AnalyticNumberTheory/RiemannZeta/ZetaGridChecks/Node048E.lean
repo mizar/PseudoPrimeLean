@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridSumArithmetic
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.GridCachedInputs
 
 /-! # Kernel-checked finite grid endpoint correction -/
 
@@ -14,15 +15,12 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks
 
-set_option maxRecDepth 4096 in
--- The kernel checks the rounded rational endpoint correction.
-set_option maxHeartbeats 0 in
--- Exact rational Taylor and rounding calculations are checked by the kernel.
 /-- The specified rational lower bound for the endpoint correction. -/
 theorem node048E :
     (-11 / 500 : ℚ) ≤
       (Analysis.rationalComplexMul (gridEndpointCoeff 48)
           (gridPowerApprox 48 (gridLogApprox 512))).1 := by
+  rw [← grid_cached_power_eq 48 (n := 512) (by decide) (by decide)]
   decide +kernel
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks
