@@ -77,6 +77,7 @@ public import PseudoPrime.NumberTheory.QuadraticFieldArithmetic
 public import PseudoPrime.NumberTheory.QuadraticFieldDiscriminant
 public import PseudoPrime.NumberTheory.QuadraticCharacterConductor
 public import PseudoPrime.NumberTheory.QuadraticPrimePower
+public import PseudoPrime.NumberTheory.PrimeProductNondivisor
 public import PseudoPrime.NumberTheory.PrimeResidueCoverageBounds
 public import PseudoPrime.NumberTheory.QuadraticDiscriminantCharacter
 public import PseudoPrime.NumberTheory.PrimeIdealFactorization
