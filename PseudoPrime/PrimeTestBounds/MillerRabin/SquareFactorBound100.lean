@@ -15,10 +15,9 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareFactorStageLogs
 
 @[expose] public section
 
-set_option maxRecDepth 32768
-
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+set_option maxRecDepth 32768 in
 /-- Under RH, every odd input with a prime-square divisor and logarithm in
 `[8, 100]` has a 0.30 rejecting prime. Earlier square coverage handles the
 low range; successive weighted and grouped counts cover the remaining bases. -/

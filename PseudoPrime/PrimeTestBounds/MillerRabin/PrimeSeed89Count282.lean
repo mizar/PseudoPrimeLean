@@ -15,8 +15,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed89Weight
 
 @[expose] public section
 
-set_option maxRecDepth 32768
-
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The cumulative weighted counts through budget 282. -/
@@ -44,6 +42,7 @@ private def primeSeed89Row282 : Array ℕ :=
     35079106, 36566101, 38112853, 39721656, 41395005, 43135242, 44944909, 46826653, 48783130,
     50817337, 52931855, 55130102, 57414824, 59789534]
 
+set_option maxRecDepth 32768 in
 /-- The remaining count-table rows through budget 282. -/
 private def primeSeed89Tail282 : List (Array ℕ) :=
   [#[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 10,
@@ -424,6 +423,7 @@ private theorem primeSeed89_checked282 :
       true := by
   decide +kernel
 
+set_option maxRecDepth 32768 in
 /-- The weighted count through 89 at budget 282 is at least 59789534. -/
 theorem primeSeed89_count_282 : 59789534 ≤ weightedPrimeCount id primeSeed89Weights 282 := by
   have h :=
@@ -432,6 +432,7 @@ theorem primeSeed89_count_282 : 59789534 ≤ weightedPrimeCount id primeSeed89We
   change 59789534 = weightedPrimeCount id primeSeed89Weights 282 at h
   exact h.le
 
+set_option maxRecDepth 32768 in
 /-- The weighted family through 89 has 2121938 products at budget 206. -/
 theorem primeSeed89_family_206 :
     (weightedPrimeFamily primeSeed89Primes.toFinset primeSeed89Weight 206).card = 2121938 := by
@@ -443,6 +444,7 @@ theorem primeSeed89_family_206 :
   change (weightedPrimeFamily primeSeed89Primes.toFinset primeSeed89Weight 206).card = 2121938 at h
   exact h
 
+set_option maxRecDepth 32768 in
 /-- The weighted family through 89 has 4099597 products at budget 220. -/
 theorem primeSeed89_family_220 :
     (weightedPrimeFamily primeSeed89Primes.toFinset primeSeed89Weight 220).card = 4099597 := by
@@ -454,6 +456,7 @@ theorem primeSeed89_family_220 :
   change (weightedPrimeFamily primeSeed89Primes.toFinset primeSeed89Weight 220).card = 4099597 at h
   exact h
 
+set_option maxRecDepth 32768 in
 /-- The weighted family through 89 has 6775332 products at budget 231. -/
 theorem primeSeed89_family_231 :
     (weightedPrimeFamily primeSeed89Primes.toFinset primeSeed89Weight 231).card = 6775332 := by
