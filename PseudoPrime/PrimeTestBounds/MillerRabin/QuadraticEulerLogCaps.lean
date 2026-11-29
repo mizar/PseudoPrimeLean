@@ -15,8 +15,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerLogSum
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-set_option maxRecDepth 20000
-
 /-- Outward lower cap for the sum of prime-base logarithms in this block.
 Kernel arithmetic checks this scalar against the certified row endpoints. -/
 def centerRows0LogLower : ℚ :=

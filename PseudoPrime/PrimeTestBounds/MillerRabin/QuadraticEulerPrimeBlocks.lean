@@ -19,7 +19,6 @@ Partition lists to keep each reduction bounded, independently of higher powers.
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 -- List reductions cover 5000 inputs per block and require deeper recursion.
-set_option maxRecDepth 20000
 
 /-- Exact prime list on [0,5000). The following certificate checks
 both inclusion and completeness. This supplies one prime-only support block. -/

@@ -37,8 +37,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerRowSum
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-set_option maxRecDepth 40000
-
 /-- Concatenate the independently checked numerical blocks. The ordering is
 by the prime-power value; the support theorem below identifies it with the
 separate prime and higher-power payloads. -/
