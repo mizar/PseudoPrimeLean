@@ -14,9 +14,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028LogMoments
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
--- The rational checks evaluate logarithmic Taylor and power certificates.
-set_option maxRecDepth 1000000 in
--- Reduction checks both turning-point endpoints for this moment.
 /-- The 1th logarithmic moment is at most its Gamma integral plus the two
 certified turning-point bounds. -/
 theorem target028_log_moment_1_bound :
@@ -59,9 +56,6 @@ theorem target028_log_moment_1_bound :
   norm_num only [Nat.reduceAdd, Nat.factorial, Nat.cast_ofNat] at h ⊢
   exact h
 
--- The rational checks evaluate logarithmic Taylor and power certificates.
-set_option maxRecDepth 1000000 in
--- Reduction checks both turning-point endpoints for this moment.
 /-- The 2th logarithmic moment is at most its Gamma integral plus the two
 certified turning-point bounds. -/
 theorem target028_log_moment_2_bound :
@@ -105,9 +99,6 @@ theorem target028_log_moment_2_bound :
   norm_num only [Nat.reduceAdd, Nat.factorial, Nat.cast_ofNat] at h ⊢
   exact h
 
--- The rational checks evaluate logarithmic Taylor and power certificates.
-set_option maxRecDepth 1000000 in
--- Reduction checks both turning-point endpoints for this moment.
 /-- The 3th logarithmic moment is at most its Gamma integral plus the two
 certified turning-point bounds. -/
 theorem target028_log_moment_3_bound :
@@ -151,9 +142,6 @@ theorem target028_log_moment_3_bound :
   norm_num only [Nat.reduceAdd, Nat.factorial, Nat.cast_ofNat] at h ⊢
   exact h
 
--- The rational checks evaluate logarithmic Taylor and power certificates.
-set_option maxRecDepth 1000000 in
--- Reduction checks both turning-point endpoints for this moment.
 /-- The 4th logarithmic moment is at most its Gamma integral plus the two
 certified turning-point bounds. -/
 theorem target028_log_moment_4_bound :
@@ -197,9 +185,6 @@ theorem target028_log_moment_4_bound :
   norm_num only [Nat.reduceAdd, Nat.factorial, Nat.cast_ofNat] at h ⊢
   exact h
 
--- The rational checks evaluate logarithmic Taylor and power certificates.
-set_option maxRecDepth 1000000 in
--- Reduction checks both turning-point endpoints for this moment.
 /-- The 5th logarithmic moment is at most its Gamma integral plus the two
 certified turning-point bounds. -/
 theorem target028_log_moment_5_bound :
@@ -243,9 +228,6 @@ theorem target028_log_moment_5_bound :
   norm_num only [Nat.reduceAdd, Nat.factorial, Nat.cast_ofNat] at h ⊢
   exact h
 
--- The rational checks evaluate logarithmic Taylor and power certificates.
-set_option maxRecDepth 1000000 in
--- Reduction checks both turning-point endpoints for this moment.
 /-- The 6th logarithmic moment is at most its Gamma integral plus the two
 certified turning-point bounds. -/
 theorem target028_log_moment_6_bound :

@@ -11,7 +11,6 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.PrimorialSeedCount
 
 /-! # P2 primorial seed bridge -/
 
-set_option maxRecDepth 4096
 
 @[expose] public section
 

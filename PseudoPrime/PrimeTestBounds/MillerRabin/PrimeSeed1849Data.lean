@@ -12,7 +12,6 @@ public import Mathlib.Data.List.Basic
 
 @[expose] public section
 
-set_option maxRecDepth 32768
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
