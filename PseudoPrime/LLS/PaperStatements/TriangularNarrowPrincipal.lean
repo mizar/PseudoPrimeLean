@@ -26,17 +26,51 @@ private theorem term {a x : ℝ} (ha : 0 < a) (hx : 0 < x) {n : ℕ} (hn : n ≠
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   rw [triangular_transform_of_function _ ha rfl hp]
 
-/-- The width-eight profile is bounded by the width-eighteen profile at the shifted
-scale. The triangle inequality supplies the shift used in the principal sum comparison. -/
-private theorem prof {u : ℝ} (hu : 0 < u) :
-    triangularKernelProfile 8 u ≤ triangularKernelProfile 18 (Real.exp 20 * u) := by
+/-- At positive input, the width-`a` profile is bounded by the width-18 profile
+shifted by `2 * (18 - a)`, for `a ≤ 18`. The triangle inequality controls the shift. -/
+theorem profile_le_shift {a u : ℝ} (ha : a ≤ 18) (hu : 0 < u) :
+    triangularKernelProfile a u ≤ triangularKernelProfile 18 (Real.exp (2 * (18 - a)) * u) := by
   unfold triangularKernelProfile
-  rw [Real.log_mul (Real.exp_pos 20).ne' hu.ne', Real.log_exp]
+  rw [Real.log_mul (Real.exp_pos _).ne' hu.ne', Real.log_exp]
   apply max_le_max_left
-  have h := abs_add_le (20 : ℝ) (Real.log u)
-  have ha : |(20 : ℝ)| = 20 := abs_of_nonneg (by norm_num only)
-  rw [ha] at h
+  have h := abs_add_le (2 * (18 - a)) (Real.log u)
+  rw [abs_of_nonneg (mul_nonneg (by norm_num only) (sub_nonneg.mpr ha))] at h
   linarith only [h]
+
+/-- Compare the principal sums at width `0 < a ≤ 18` and width 18.
+At positive scale `x`, the shifted scale absorbs the profile translation. -/
+theorem triangular_principal_le_shift {a x : ℝ} (ha : 0 < a) (hcap : a ≤ 18) (hx : 0 < x) :
+    (∑' n : ℕ, (triangularMellinKernel ha).summand (1 : DirichletCharacter ℂ 1) x n).re ≤
+      (∑' n : ℕ,
+          (triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)).summand
+            (1 : DirichletCharacter ℂ 1) (Real.exp (-(2 * (18 - a))) * x) n).re := by
+  have hy : 0 < Real.exp (-(2 * (18 - a))) * x := mul_pos (Real.exp_pos _) hx
+  have haSum :=
+    Complex.hasSum_re
+      (MellinKernel.summable_summand (triangularMellinKernel ha)
+          (1 : DirichletCharacter ℂ 1) hx).hasSum
+  have h18 :=
+    Complex.hasSum_re
+      (MellinKernel.summable_summand (triangularMellinKernel (by norm_num only : (0 : ℝ) < 18))
+          (1 : DirichletCharacter ℂ 1) hy).hasSum
+  rw [← haSum.tsum_eq, ← h18.tsum_eq]
+  apply Summable.tsum_le_tsum
+  · intro n
+    by_cases hn : n = 0
+    · subst n
+      simp only [MellinKernel.summand, ite_true, Complex.zero_re, le_refl]
+    · rw [term ha hx hn, term (by norm_num only) hy hn]
+      apply mul_le_mul_of_nonneg_left
+      · have hu : 0 < (n : ℝ) / x := div_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hx
+        have h := profile_le_shift hcap hu
+        have he : (n : ℝ) / (Real.exp (-(2 * (18 - a))) * x) =
+            Real.exp (2 * (18 - a)) * ((n : ℝ) / x) := by
+          rw [Real.exp_neg, inv_mul_eq_div, div_div_eq_mul_div, ← mul_div_assoc, mul_comm (n : ℝ)]
+        rw [he]
+        exact h
+      · exact div_nonneg (ArithmeticFunction.vonMangoldt_nonneg) (Real.sqrt_nonneg _)
+  · exact haSum.summable
+  · exact h18.summable
 
 /-- At positive scale, the width-eight principal sum is at most the width-eighteen
 principal sum at scale `exp (-20) * x`. Compare nonnegative summands and sum the
@@ -48,33 +82,8 @@ theorem triangular8_principal_le_shift {x : ℝ} (hx : 0 < x) :
       (∑' n : ℕ,
           (triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)).summand
             (1 : DirichletCharacter ℂ 1) (Real.exp (-20) * x) n).re := by
-  have hy : 0 < Real.exp (-20) * x := mul_pos (Real.exp_pos _) hx
-  have h8 :=
-    Complex.hasSum_re
-      (MellinKernel.summable_summand (triangularMellinKernel (by norm_num only : (0 : ℝ) < 8))
-          (1 : DirichletCharacter ℂ 1) hx).hasSum
-  have h18 :=
-    Complex.hasSum_re
-      (MellinKernel.summable_summand (triangularMellinKernel (by norm_num only : (0 : ℝ) < 18))
-          (1 : DirichletCharacter ℂ 1) hy).hasSum
-  rw [← h8.tsum_eq, ← h18.tsum_eq]
-  apply Summable.tsum_le_tsum
-  · intro n
-    by_cases hn : n = 0
-    · subst n
-      simp only [MellinKernel.summand, ite_true, Complex.zero_re, le_refl]
-    · rw [term (by norm_num only) hx hn, term (by norm_num only) hy hn]
-      apply mul_le_mul_of_nonneg_left
-      · have hu : 0 < (n : ℝ) / x := div_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hx
-        have h := prof hu
-        have he : (n : ℝ) / (Real.exp (-20) * x) = Real.exp 20 * ((n : ℝ) / x) := by
-          rw [Real.exp_neg]
-          field_simp
-        rw [he]
-        exact h
-      · exact div_nonneg (ArithmeticFunction.vonMangoldt_nonneg) (Real.sqrt_nonneg _)
-  · exact h8.summable
-  · exact h18.summable
+  simpa only [show -(2 * (18 - (8 : ℝ))) = -20 by norm_num only] using
+    triangular_principal_le_shift (by norm_num only : (0 : ℝ) < 8) (by norm_num only) hx
 
 /-- Under RH and at positive scale, bound the width-eight principal sum by the
 existing width-eighteen arithmetic estimate at the shifted scale. This transfers the
@@ -88,5 +97,37 @@ theorem triangular8_principal_upper (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 
   exact
     (triangular8_principal_le_shift hx).trans
       (triangular18_level_one_arithmetic_upper_of_rh hRH (mul_pos (Real.exp_pos _) hx))
+
+/-- Under RH the principal sum at width `0 < a ≤ 18` and positive scale `x`
+has the explicit square-root and fourth-root bounds obtained by shifting the
+width-18 estimate. The square-root coefficient is relaxed to `4 * exp a`. -/
+theorem triangular_principal_upper_precise (hRH : RiemannHypothesis) {a x : ℝ}
+    (ha : 0 < a) (hcap : a ≤ 18) (hx : 0 < x) :
+    (∑' n : ℕ, (triangularMellinKernel ha).summand (1 : DirichletCharacter ℂ 1) x n).re ≤
+      4 * Real.exp a * Real.sqrt x +
+        (156 * Real.exp (a / 2) + 832 * Real.exp (a / 2 - 9)) * x ^ (1 / 4 : ℝ) := by
+  let t := -(2 * (18 - a))
+  have hs : Real.sqrt (Real.exp t * x) = Real.exp (a - 18) * Real.sqrt x := by
+    rw [Real.sqrt_mul (Real.exp_pos t).le, Real.sqrt_eq_rpow (Real.exp t), ← Real.exp_mul]
+    congr 2
+    dsimp only [t]
+    ring
+  have hq : (Real.exp t * x) ^ (1 / 4 : ℝ) =
+      Real.exp (a / 2 - 9) * x ^ (1 / 4 : ℝ) := by
+    rw [Real.mul_rpow (Real.exp_pos t).le hx.le, ← Real.exp_mul]
+    congr 2
+    dsimp only [t]
+    ring
+  have he : Real.exp (a - 18) * Real.exp 18 = Real.exp a := by
+    rw [← Real.exp_add, sub_add_cancel]
+  have hf : Real.exp (a / 2 - 9) * Real.exp 9 = Real.exp (a / 2) := by
+    rw [← Real.exp_add, sub_add_cancel]
+  have hc : Real.exp (-18) ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num only)
+  have hm := mul_le_mul_of_nonneg_right hc
+    (mul_nonneg (Real.exp_pos (a - 18)).le (Real.sqrt_nonneg x))
+  refine (triangular_principal_le_shift ha hcap hx).trans
+    ((triangular18_level_one_upper_precise_of_RH hRH (mul_pos (Real.exp_pos t) hx)).trans ?_)
+  rw [hs, hq, ← he, ← hf]
+  nlinarith only [hm, mul_nonneg (Real.exp_pos (a - 18)).le (Real.sqrt_nonneg x)]
 
 end PseudoPrime.LLS.PaperStatements
