@@ -41,8 +41,8 @@ style: |
   .divider { position: absolute; left: 520px; top: 256px; width: 1px; height: 400px; background: #dbe4e8; }
   .grh-math { margin-top: 15px; font-size: 21px; }
   .notation { margin-top: 12px; font-size: 14px; line-height: 1.3; color: #435969; }
-  .trivial { margin-top: 11px; font-size: 18px; }
   .modulus-one { margin-top: 12px; font-size: 15px; color: #435969; }
+  .modulus-one p + p { margin-top: 8px; }
   .full-math { margin-top: 15px; font-size: 21px; }
   .decomp-note { margin-top: 14px; font-size: 14px; line-height: 1.3; color: #435969; }
   .proof-note { font-size: 14px; color: #435969; }
@@ -86,7 +86,7 @@ $$
 <div class="divider"></div>
 <div class="left">
 
-## GRH — definition
+## GRH — DirichletLZerosOnLine
 
 <div class="grh-math">
 
@@ -94,10 +94,10 @@ $$
 \boxed{
 \begin{gathered}
 \mathrm{GRH} :\Longleftrightarrow\\[3pt]
-\forall q\in\mathbb Z_{\ge 1},\quad
-\forall\chi\in\mathcal X_{\mathrm{prim}}(q),\quad
+\forall N\in\mathbb N_{>0},\quad
+\forall\chi\in\mathcal X(N),\quad
 \forall z\in\mathbb C,\\[3pt]
-\bigl(L(z,\chi)=0 \land z\notin T_\chi\bigr)
+\bigl(0 < \mathrm{Re}(z) < 1 \land L(z,\chi)=0\bigr)
 \Longrightarrow\mathrm{Re}(z)=\frac12.
 \end{gathered}
 }
@@ -106,27 +106,15 @@ $$
 </div>
 <div class="notation">
 
-$\mathcal X_{\mathrm{prim}}(q)$: primitive complex Dirichlet characters modulo $q$.<br>
-$L(z,\chi)$: Mathlib's complex-valued Dirichlet $L$-function, defined at every $z$.
-At the pole $z=1$ for the trivial character, it has a formal complex value;
-the GRH statement above does not exclude that point.
-
-</div>
-<div class="trivial">
-
-$$
-T_\chi:=
-\begin{cases}
-\lbrace -2,-4,-6,\ldots\rbrace, & q=1,\\[2pt]
-\lbrace 0,-2,-4,\ldots\rbrace, & q > 1,\quad \chi(-1)=1,\\[2pt]
-\lbrace -1,-3,-5,\ldots\rbrace, & q > 1,\quad \chi(-1)=-1.
-\end{cases}
-$$
+$\mathcal X(N)$ consists of all complex Dirichlet characters modulo $N$.<br>
+$L(z,\chi)$ denotes Mathlib's `DirichletCharacter.LFunction χ z`.
 
 </div>
 <div class="modulus-one">
 
-For $q=1$, $L(z,\chi)=\zeta(z)$; thus GRH includes RH.
+For $N=1$, $L(z,\chi)=\zeta(z)$, and the open-strip hypothesis implies RH.
+
+GRH stands for the generalized Riemann hypothesis, and RH stands for the Riemann hypothesis.
 
 </div>
 </div>
@@ -220,7 +208,7 @@ $$
 <div class="divider"></div>
 <div class="left">
 
-## GRH — definition
+## GRH — DirichletLZerosOnLine
 
 <div class="grh-math">
 
@@ -228,10 +216,10 @@ $$
 \boxed{
 \begin{gathered}
 \mathrm{GRH} :\Longleftrightarrow\\[3pt]
-\forall q\in\mathbb Z_{\ge 1},\quad
-\forall\chi\in\mathcal X_{\mathrm{prim}}(q),\quad
+\forall N\in\mathbb N_{>0},\quad
+\forall\chi\in\mathcal X(N),\quad
 \forall z\in\mathbb C,\\[3pt]
-\bigl(L(z,\chi)=0 \land z\notin T_\chi\bigr)
+\bigl(0 < \mathrm{Re}(z) < 1 \land L(z,\chi)=0\bigr)
 \Longrightarrow\mathrm{Re}(z)=\frac12.
 \end{gathered}
 }
@@ -240,27 +228,15 @@ $$
 </div>
 <div class="notation">
 
-$\mathcal X_{\mathrm{prim}}(q)$: primitive complex Dirichlet characters modulo $q$.<br>
-$L(z,\chi)$: Mathlib's complex-valued Dirichlet $L$-function, defined at every $z$.
-At the pole $z=1$ for the trivial character, it has a formal complex value;
-the GRH statement above does not exclude that point.
-
-</div>
-<div class="trivial">
-
-$$
-T_\chi:=
-\begin{cases}
-\lbrace -2,-4,-6,\ldots\rbrace, & q=1,\\[2pt]
-\lbrace 0,-2,-4,\ldots\rbrace, & q > 1,\quad \chi(-1)=1,\\[2pt]
-\lbrace -1,-3,-5,\ldots\rbrace, & q > 1,\quad \chi(-1)=-1.
-\end{cases}
-$$
+$\mathcal X(N)$ consists of all complex Dirichlet characters modulo $N$.<br>
+$L(z,\chi)$ denotes Mathlib's `DirichletCharacter.LFunction χ z`.
 
 </div>
 <div class="modulus-one">
 
-For $q=1$, $L(z,\chi)=\zeta(z)$; thus GRH includes RH.
+For $N=1$, $L(z,\chi)=\zeta(z)$, and the open-strip hypothesis implies RH.
+
+GRH stands for the generalized Riemann hypothesis, and RH stands for the Riemann hypothesis.
 
 </div>
 </div>
