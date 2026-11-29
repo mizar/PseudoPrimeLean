@@ -23,6 +23,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix245
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix274
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix346
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix466
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix90
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix120
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix220
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix342
