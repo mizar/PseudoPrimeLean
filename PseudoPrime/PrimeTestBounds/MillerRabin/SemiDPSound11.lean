@@ -72,7 +72,8 @@ public theorem semi449_card_281_204 :
     [57, 57, 57, 56, 56, 56, 56, 55, 55, 55, 55, 55, 55, 54, 53,
       53, 53, 53, 52, 52, 52, 52, 51, 51, 51, 51, 50, 50, 49, 49,
       48, 47, 47, 47, 47, 46, 45, 45, 44, 43, 43, 43, 42, 41, 40,
-      39, 38, 38, 37, 35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7] (by decide +kernel) (by decide +kernel)
+      39, 38, 38, 37, 35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7]
+    (by decide +kernel) (by decide +kernel)
     (by decide +kernel)]
   exact (semi_dp_sound281 204 (by decide)).symm.trans (by decide +kernel)
 

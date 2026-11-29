@@ -28,7 +28,8 @@ public theorem semi449_card_101_130 :
     (weightedPrimeFamily (semiLabels449 101).toFinset semiWeight449 130).card = 42082 := by
   rw [← weightedPrimeCount_reverse_eq_card semiWeight449 130 (semiLabels449 101)
     [47, 46, 45, 45, 44, 43, 43, 43, 42, 41, 40, 39, 38, 38, 37,
-      35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7] (by decide +kernel) (by decide +kernel)
+      35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7]
+    (by decide +kernel) (by decide +kernel)
     (by decide +kernel)]
   exact (semi_dp_sound101 130 (by decide)).symm.trans (by decide +kernel)
 
@@ -53,7 +54,8 @@ public theorem semi449_card_107_134 :
     (weightedPrimeFamily (semiLabels449 107).toFinset semiWeight449 134).card = 58704 := by
   rw [← weightedPrimeCount_reverse_eq_card semiWeight449 134 (semiLabels449 107)
     [47, 47, 47, 46, 45, 45, 44, 43, 43, 43, 42, 41, 40, 39, 38,
-      38, 37, 35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7] (by decide +kernel) (by decide +kernel)
+      38, 37, 35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7]
+    (by decide +kernel) (by decide +kernel)
     (by decide +kernel)]
   exact (semi_dp_sound107 134 (by decide)).symm.trans (by decide +kernel)
 
@@ -70,7 +72,8 @@ public theorem semi449_card_109_136 :
     (weightedPrimeFamily (semiLabels449 109).toFinset semiWeight449 136).card = 69376 := by
   rw [← weightedPrimeCount_reverse_eq_card semiWeight449 136 (semiLabels449 109)
     [47, 47, 47, 47, 46, 45, 45, 44, 43, 43, 43, 42, 41, 40, 39,
-      38, 38, 37, 35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7] (by decide +kernel) (by decide +kernel)
+      38, 38, 37, 35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7]
+    (by decide +kernel) (by decide +kernel)
     (by decide +kernel)]
   exact (semi_dp_sound109 136 (by decide)).symm.trans (by decide +kernel)
 
@@ -87,7 +90,8 @@ public theorem semi449_card_113_143 :
     (weightedPrimeFamily (semiLabels449 113).toFinset semiWeight449 143).card = 110778 := by
   rw [← weightedPrimeCount_reverse_eq_card semiWeight449 143 (semiLabels449 113)
     [48, 47, 47, 47, 47, 46, 45, 45, 44, 43, 43, 43, 42, 41, 40,
-      39, 38, 38, 37, 35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7] (by decide +kernel) (by decide +kernel)
+      39, 38, 38, 37, 35, 34, 32, 30, 29, 26, 24, 20, 17, 11, 7]
+    (by decide +kernel) (by decide +kernel)
     (by decide +kernel)]
   exact (semi_dp_sound113 143 (by decide)).symm.trans (by decide +kernel)
 
