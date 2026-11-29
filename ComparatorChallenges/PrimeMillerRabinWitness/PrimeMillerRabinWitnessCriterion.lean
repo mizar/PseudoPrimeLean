@@ -63,20 +63,6 @@ theorem prime_millerRabin_log_nine_criterion (hG : DirichletLZerosOnLine) {n : �
       Nat.Prime n := by
   sorry
 
-/-- Under GRH, an odd natural number `n > 1` is prime if and only if it passes
-the strong Miller–Rabin test for every prime base at most
-`max 2 ((3 / 11) * (log n)^2)`. The composite direction uses the least
-rejecting-prime bound, and the prime direction uses base-two acceptance and
-the log-square bound. -/
-theorem prime_millerRabin_027273_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
-    (ho : Odd n) :
-    (∀ p : ℕ,
-        Nat.Prime p →
-          (p : ℝ) ≤ (max 2 ((3 / 11 : ℝ) * ((Real.log n) ^ 2))) →
-          IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
-  sorry
-
 /-- Assume GRH in the form `DirichletLZerosOnLine`. An odd natural number
 `n > 1` is prime exactly when it passes the strong Miller–Rabin test for every
 prime base at most `max 2 (max (L^2 / 4) ((9090 / 33659) * L^2 -

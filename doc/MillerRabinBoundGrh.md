@@ -13,10 +13,10 @@ $n > 1$ を奇合成数、 $L = \ln n$ とし、 $q_{\mathrm{MR}}(n)$ を $n$ �
 GRHの下、全ての奇合成数 $n > 1$ について、最小拒否素数には次の上界がある。
 
 $$
-q_{\mathrm{MR}}(n) \le \max\lbrace2,(3/11)L^2\rbrace.
+q_{\mathrm{MR}}(n) \le \max\lbrace2,(9090/33659)L^2\rbrace.
 $$
 
-[ThreeEleventhsGRH.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/ThreeEleventhsGRH.lean) の `three_eleven_least_of_grh` は、この範囲の拒否素数とその最小性を示す。`composite_least_prime_three_eleven_grh` は最小拒否素数について上式を直接示す。さらに [QuarterBridge465.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterBridge465.lean) の `quarter_least_through465` は、 $L \le 465$ で係数 $1/4$ のmax形を示す。
+この上界は係数 $9090/33659$ の `prime_millerRabin_027007_criterion` から従う。合成数が判定範囲内のすべての素数底を通過すると、判定定理から素数となって矛盾する。[Gaussian027007.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/Gaussian027007.lean)
 
 高域の上界を表すため、 $D = 24439/50000$、 $A = 3/(8(27/25)^5)$、 $V = 53/500$ として、
 
@@ -43,21 +43,17 @@ $$
 | 範囲・役割 | 主な定理 | 証明方法 |
 |---|---|---|
 | $9 \le n < 3000$ | `exists_primeWitness_lt_3000` | 小入力を有限分類し、底2または3の不合格を検証する。 |
-| 全域の係数 $3/11$ | `three_eleven_least_of_grh` | 対数の範囲と因数構造で場合分けし、一様型の中域と高域、非一様型を統合する。 |
+| 全域の係数 $9090/33659$ | `prime_millerRabin_027007_criterion` | 一様型のGaussian補正形と、それ以外の四分の一上界を接続する。 |
 | $L \le 465$ の係数 $1/4$ | `quarter_least_through465` | 一様型と非一様型の区間定理を統合する。 |
 | $L \ge 1000$、小さいFermat部分群指数 | `refined_index16_witness` | 局所部分群に対する証人と、一様Korselt三素数積の場合を分ける。後者は六次有理極核のEuler項・Gamma項・零点和と有限主和を評価し、端点の有理数計算で残差を抑える。 |
 | $L \ge 1000$、大きいFermat部分群指数 | `refined_24_inner_witness`、`refined_24_outer_witness` | 幅24の三角核について二尺度の明示公式と指標族平均を使う。内側ではAbel和とChebyshev関数の下界、外側では幅18の二つの支持和を使い、有限主和と数値ギャップから拒否素数を得る。 |
 | 高域の区分上界 | `refined_piecewise_witness` | $L \ge 10000$ では $B_0(L)$ 以下の拒否素数を与える。 |
 
-## 係数 $3/11$ の全域接続
-
-`three_eleven_least_of_grh` は $L \le 10300$ を先に扱い、それより大きい入力を一様Korselt型と非一様型に分ける。一様型は $L \le 4000000$ の累積区間定理と、それ以降の高域定理を使う。非一様型は $L \ge 8$ の係数 $1/4$ 定理を使う。これらを小入力の結果と統合し、最小拒否素数を選ぶ。
-
 ## RefinedSixPolePiecewise.lean：区分係数と証人の接続
 
 [RefinedSixPolePiecewise.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedSixPolePiecewise.lean) は区分係数を定め、 $L \ge 10000$ の式を与える。[RefinedPiecewiseWitness.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedPiecewiseWitness.lean) の `refined_piecewise_witness` は、GRHの下、 $L \ge 8$ の奇合成数に対して対応する拒否素数を与える。高域の証明では、Fermat部分群の指数に応じて六次有理極核または幅24の三角核による評価を使う。
 
-係数 $3/11$ の素数判定同値 `prime_millerRabin_027_criterion` は [PrimeMillerRabinWitnessSolution.lean](../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean) にある。奇数 $n > 1$ について、指定範囲内のすべての素数底で合格することと $n$ の素数性が同値である。合成数を排除する向きにGRHを使い、素数が対象の底で合格する向きには使わない。
+公開解答の `prime_millerRabin_027007_criterion` はGRHの下で奇数 $n > 1$ の素数性と、係数 $9090/33659$ で定めた範囲内のすべての素数底で合格することの同値を示す。[PrimeMillerRabinWitnessSolution.lean](../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean)
 
 ## 累積上界
 
@@ -99,8 +95,7 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.refined_piecewise_witness
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.refined_piecewise_branches
-#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.composite_least_prime_three_eleven_grh
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_log_nine_criterion
 ```
 

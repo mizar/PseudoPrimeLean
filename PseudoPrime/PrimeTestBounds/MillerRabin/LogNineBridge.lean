@@ -6,7 +6,8 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.PrimeTestBounds.MillerRabin.ThreeEleventhsBridge
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeLogSquareBounds
+import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineComparison
@@ -33,7 +34,7 @@ private theorem log_nine_cutoff_le (x : ℝ) : 2 * (Real.logb 9 x) ^ 2 ≤ (Real
   nlinarith only [hmul]
 
 /-- Under GRH, prime-base tests up to the base-nine cutoff characterize odd primes above one.
-The 3/11 criterion gives the composite direction via cutoff comparison; prime acceptance
+The 9090/33659 criterion gives the composite direction via cutoff comparison; prime acceptance
 follows from the log-square bound. Odd inputs below nine are checked separately. -/
 theorem prime_millerRabin_log_nine_criterion
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n : ℕ} (hn : 1 < n)
@@ -47,9 +48,9 @@ theorem prime_millerRabin_log_nine_criterion
   constructor
   · intro hpass
     by_cases h9 : 9 ≤ n
-    · apply (prime_millerRabin_027_criterion hGRH hn ho).mp
+    · apply (prime_millerRabin_027007_criterion hGRH hn ho).mp
       intro p hp hb
-      exact hpass p hp (hb.trans (max_027_le_logb_nine_sq (Nat.cast_le.mpr h9)))
+      exact hpass p hp (hb.trans (max_027007_le_logb_nine_sq (Nat.cast_le.mpr h9)))
     · have hsmall : ∀ k : Fin 9, 1 < k.val → Odd k.val → k.val.Prime := by decide +kernel
       exact hsmall ⟨n, Nat.lt_of_not_ge h9⟩ hn ho
   · intro hp p hprime hb
