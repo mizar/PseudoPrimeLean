@@ -7,6 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighKernel
+import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.EventReplay
+import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PackedEventReplay
+import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.ThetaLeeNosal.JointPackedMask
 
 /-! # Joint high batch from 186539 to 191539 -/
 
@@ -41,7 +44,7 @@ private def extra186539 : ℕ → ℕ
   | _ => 0
 
 private theorem part186539 : Segment Valid highEstimate e186539 e191539 := by
-  apply gcd_batch (by decide) (by decide) extra186539 17
+  apply packed_high_batch (w := 2500) (by decide) (by decide) (by decide) extra186539 17
   decide +kernel
 
 /-- The batch transports the prefix and proves both real bounds on [186539,191539). -/
