@@ -10,7 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltTriple
 public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFactorCases
-import PseudoPrime.NumberTheory.PrimeFactorPairClassification
+import PseudoPrime.PrimeTestBounds.MillerRabin.CompositeFactorPartition
 
 /-! # Factor classification for quarter-bound witnesses -/
 
@@ -41,39 +41,16 @@ theorem quarter_of_factor_cases {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
           ∃ r : ℕ, r.Prime ∧ (r : ℝ) ≤ X ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n))
     (hX : (1 / 4 : ℝ) * Real.log n ^ 2 ≤ X) :
     ∃ r : ℕ, r.Prime ∧ (r : ℝ) ≤ X ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  by_cases hu : UniformKorseltTriple n
-  · exact h_uniform hu
-  by_cases hsq : ∃ p : ℕ, p.Prime ∧ p ^ 2 ∣ n
+  rcases composite_factor_cases hn hc with hpair | hsq | h4 | h3 | hu
+  · obtain ⟨p, q, hp, hq, hpq, hprod⟩ := hpair
+    exact h_pair p q hp hq hpq hprod
   · obtain ⟨p, hp, hd⟩ := hsq
     exact h_square p hp hd
-  by_cases h4 : 4 ≤ ArithmeticFunction.cardFactors n
   · obtain ⟨r, hr, hb, hf⟩ := exists_prime_reject_quarter_four_factors hn ho hc h4 hGRH
     exact ⟨r, hr, hb.trans hX, hf⟩
-  have hsf : Squarefree n :=
-    Nat.squarefree_iff_prime_squarefree.mpr (fun p hp h ↦ hsq ⟨p, hp, (pow_two p).symm ▸ h⟩)
-  have hlist : n.primeFactorsList.Nodup :=
-    (Nat.squarefree_iff_nodup_primeFactorsList (Nat.ne_zero_of_lt hn)).mp hsf
-  have heq : n.primeFactors.card = ArithmeticFunction.cardFactors n := by
-    change n.primeFactorsList.toFinset.card = n.primeFactorsList.length
-    exact List.toFinset_card_of_nodup hlist
-  by_cases h3 : 3 ≤ ArithmeticFunction.cardFactors n
-  · have hk : n.primeFactors.card = 3 := by
-      rw [heq]
-      exact Nat.le_antisymm (Nat.lt_succ_iff.mp (Nat.lt_of_not_ge h4)) h3
-    obtain ⟨r, hr, hb, hf⟩ := exists_prime_reject_quarter_nonuniform_three hn ho hsf hk hu hGRH
+  · obtain ⟨hsf, hk, hnu⟩ := h3
+    obtain ⟨r, hr, hb, hf⟩ := exists_prime_reject_quarter_nonuniform_three hn ho hsf hk hnu hGRH
     exact ⟨r, hr, hb.trans hX, hf⟩
-  have hkpos := ArithmeticFunction.cardFactors_pos_iff_one_lt.mpr hn
-  have hkne : ArithmeticFunction.cardFactors n ≠ 1 := fun h ↦
-    hc (ArithmeticFunction.cardFactors_eq_one_iff_prime.mp h)
-  have hk2 : 2 ≤ ArithmeticFunction.cardFactors n :=
-    Nat.succ_le_of_lt (lt_of_le_of_ne (Nat.succ_le_of_lt hkpos) hkne.symm)
-  have hkeq : ArithmeticFunction.cardFactors n = 2 :=
-    Nat.le_antisymm (Nat.lt_succ_iff.mp (Nat.lt_of_not_ge h3)) hk2
-  obtain ⟨p, q, hp, hq, hpq, hprod⟩ :=
-    NumberTheory.exists_ordered_prime_pair_of_cardFactors_two hn hkeq
-  rcases hpq.eq_or_lt with heq' | hlt
-  · subst q
-    exact False.elim (hsq ⟨p, hp, by rw [hprod, pow_two]⟩)
-  exact h_pair p q hp hq hlt hprod
+  · exact h_uniform hu
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

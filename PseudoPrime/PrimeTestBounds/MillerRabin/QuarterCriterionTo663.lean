@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformTo663
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSmallInputs
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeLogSquareBounds
@@ -19,17 +20,6 @@ import Mathlib.Tactic.Ring
 public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
-
-/-- A prime Miller–Rabin rejecting base up to the given real cutoff. -/
-@[expose]
-def HasRejectingPrime (n : ℕ) (cutoff : ℝ) : Prop :=
-  ∃ p : ℕ, p.Prime ∧ (p : ℝ) ≤ cutoff ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n)
-
-/-- Increasing the cutoff preserves a prime rejecting witness. -/
-theorem HasRejectingPrime.mono {n : ℕ} {x y : ℝ} (h : HasRejectingPrime n x) (hxy : x ≤ y) :
-    HasRejectingPrime n y := by
-  obtain ⟨p, hp, hb, hf⟩ := h
-  exact ⟨p, hp, hb.trans hxy, hf⟩
 
 private theorem lt_3000_of_log_le_eight {n : ℕ} (hL : Real.log n ≤ 8) : n < 3000 := by
   by_contra h

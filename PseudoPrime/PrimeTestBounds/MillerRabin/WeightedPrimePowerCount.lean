@@ -6,7 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareSeed89Stage414
+public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedCountWitness
+public import PseudoPrime.NumberTheory.AmbientFermatKernel
+public import PseudoPrime.PrimeTest.MillerRabin.LocalFermatKernel
 
 /-! # Prime-power witnesses from numerical count lower bounds -/
 
