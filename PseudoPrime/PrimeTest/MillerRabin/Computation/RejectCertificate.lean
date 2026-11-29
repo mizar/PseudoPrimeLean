@@ -51,7 +51,8 @@ theorem mrCertificateRejectData_sound {n a s d : ℕ} (hn : 1 < n)
   have hdvd : ¬2 ∣ d := fun hd => (Nat.not_even_iff_odd.mpr hdOdd) (even_iff_two_dvd.mpr hd)
   have hmax := Nat.maxPowDvdDiv_of_pow_mul_eq (Nat.sub_ne_zero_of_lt hn) hdecomp.symm hdvd
   have hs : padicValNat 2 (n - 1) = s :=
-    (Nat.fst_maxPowDvdDiv 2 (n - 1)).symm.trans (congrArg Prod.fst hmax)
+    Nat.padicValNat_def.trans
+      ((Nat.fst_maxPowDvdDiv 2 (n - 1)).symm.trans (congrArg Prod.fst hmax))
   have hd : Nat.divMaxPow (n - 1) 2 = d :=
     (Nat.snd_maxPowDvdDiv 2 (n - 1)).symm.trans (congrArg Prod.snd hmax)
   apply not_strongMillerRabinPass_iff.mpr
