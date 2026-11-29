@@ -22,8 +22,14 @@ from plot_qne1_comparison import DATA_DIR, ROOT, power_ticks
 
 QUADRATIC_COEFFICIENT = 9090 / 33659
 QUARTER_END = 663.0
-PREFIX_ENDS = np.array([24.5, 27.4, 30.6, 34.6, 46.6, 120, 220, 342, 423, 513])
-PREFIX_COEFFICIENTS = np.array([.16, .17, .18, .20, .21, .23, .235, .24, .245, .249, .25])
+PREFIX_ENDS = np.array([
+    24.5, 27.4, 30.6, 34.6, 46.6, 65, 90, 130, 190, 280,
+    342, 423, 516.1, 543.3, 556.11,
+])
+PREFIX_COEFFICIENTS = np.array([
+    .16, .17, .18, .20, .21, .215, .22, .225, .23, .235,
+    .24, .245, .249, .2495, .2499, .25,
+])
 
 
 def gaussian_upper(L: np.ndarray) -> np.ndarray:
@@ -142,7 +148,7 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     ax.set_yscale("log")
     ax.set_xlim(math.log(math.log(9)), math.log(Lmax))
     ax.set_ylim(1, max(1e4, 1.1 * float(np.max(upper))))
-    powers = [2**k for k in range(14) if 2**k < max_power] + [max_power]
+    powers = [2**k for k in range(14) if 2**k <= max_power / 1.4] + [max_power]
     power_ticks(ax, powers)
     ax.set_xlabel(r"Odd composite integer $n$ / upper bound $N$", labelpad=10)
     ax.set_ylabel("Least prime witness / upper bound")
