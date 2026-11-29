@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
+
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
 
 import PseudoPrime.Analysis.LogTaylorBounds
@@ -108,21 +110,16 @@ private theorem family_card :
 
 set_option maxHeartbeats 800000 in
 -- The weighted nine-prime family exceeds the default heartbeat limit.
-/-- A prime square divisor on logarithmic scales 9.6 through 20 supplies a
-quarter-square rejecting prime. Factors through 2292 use the preceding bound;
-the remaining factors use a checked family of 11341 signed-product pairs. -/
-theorem quarter_square_fourth {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
-    (hL : (48 / 5 : ℝ) ≤ Real.log n) (hU : Real.log n ≤ 20) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
+/-- A prime-square divisor at input logarithm at most twenty gives a prime rejecting
+witness through 23. -/
+theorem square_witness_23_to_twenty {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) (hU : Real.log n ≤ 20) :
+    HasRejectingPrime n 23 := by
   by_cases hp390 : p ≤ 2292
-  · exact quarter_square_factor_le2292 hn ho hp hdiv hL hp390
+  · exact square_witness_23_le2292 hn ho hp hdiv hp390
   · have hp391 : 2293 ≤ p := Nat.succ_le_of_lt (Nat.lt_of_not_ge hp390)
     have hpn : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hdiv
     have hp2 : p ≠ 2 := ho.ne_two_of_dvd_nat hpn
-    have hB : (23 : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 := by nlinarith only [hL]
     have hcert :=
       (Analysis.rationalLogIntervalCheck_sound
           (show Analysis.rationalLogIntervalCheck 514473124 30 64 20 21 = true from by
@@ -170,6 +167,17 @@ theorem quarter_square_fourth {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prim
     obtain ⟨r, hr, hb, hf⟩ :=
       exists_prime_reject_prime_pow_signed hn ho hp hp2 (by decide : 0 < 2) hdiv S F 23 140 w 10
         (by norm_num only) hsub hprime hbound hw hcost hbudget hcount
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans hB, hf⟩
+    exact ⟨r, hr, Nat.cast_le.mpr hb, hf⟩
+
+/-- A prime square divisor on logarithmic scales 9.6 through 20 supplies a
+quarter-square rejecting prime. Factors through 2292 use the preceding bound;
+the remaining factors use a checked family of 11341 signed-product pairs. -/
+theorem quarter_square_fourth {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
+    (hL : (48 / 5 : ℝ) ≤ Real.log n) (hU : Real.log n ≤ 20) :
+    ∃ r : ℕ,
+      r.Prime ∧
+        (r : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
+  exact (square_witness_23_to_twenty hn ho hp hdiv hU).mono (by nlinarith only [hL])
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

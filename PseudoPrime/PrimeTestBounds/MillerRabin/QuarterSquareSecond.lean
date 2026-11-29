@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
+
 import PseudoPrime.Analysis.LogTaylorBounds
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SignedPrimeProductTransfer
@@ -19,21 +21,16 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 set_option maxHeartbeats 800000 in
 -- The nine-prime family exceeds the default heartbeat limit during elaboration.
-/-- For logarithmic scale at least 9.6, a prime square factor at most 390
-gives a quarter-square rejecting prime. The 195 weighted products and their
-negatives exceed the local Fermat kernel when the factor exceeds 23. -/
-theorem quarter_square_factor_le390 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hdiv : p ^ 2 ∣ n) (hL : (48 / 5 : ℝ) ≤ Real.log n) (hp390 : p ≤ 390) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
+/-- A prime-square divisor with base at most 390 gives a prime rejecting
+witness through 23. -/
+theorem square_witness_23_le390 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) (hp390 : p ≤ 390) :
+    HasRejectingPrime n 23 := by
   have hpn : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hdiv
   have hp2 : p ≠ 2 := ho.ne_two_of_dvd_nat hpn
-  have hB : (23 : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 := by nlinarith only [hL]
   by_cases hpSmall : p ≤ 23
   · exact
-      ⟨p, hp, (Nat.cast_le.mpr hpSmall).trans hB,
+      ⟨p, hp, Nat.cast_le.mpr hpSmall,
         PrimeTest.strongMillerRabinPass_not_of_prime_dvd hn ho hp hpn⟩
   · have hp29 : 29 ≤ p := by
       by_contra h
@@ -77,7 +74,18 @@ theorem quarter_square_factor_le390 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : 
     obtain ⟨r, hr, hb, hf⟩ :=
       exists_prime_reject_prime_pow_signed hn ho hp hp2 (by decide : 0 < 2) hdiv S F 23 60 w 10
         (by norm_num only) hsub hprime hbound hw hcost hbudget hcount
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans hB, hf⟩
+    exact ⟨r, hr, Nat.cast_le.mpr hb, hf⟩
+
+/-- For logarithmic scale at least 9.6, a prime square factor at most 390
+gives a quarter-square rejecting prime. The 195 weighted products and their
+negatives exceed the local Fermat kernel when the factor exceeds 23. -/
+theorem quarter_square_factor_le390 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) (hL : (48 / 5 : ℝ) ≤ Real.log n) (hp390 : p ≤ 390) :
+    ∃ r : ℕ,
+      r.Prime ∧
+        (r : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
+  exact (square_witness_23_le390 hn ho hp hdiv hp390).mono (by nlinarith only [hL])
 
 /-- A prime square divisor of an odd input with logarithm between 9.6 and
 11.93 yields a quarter-square rejecting prime. A rational logarithm
