@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleRoundGap
+import PseudoPrime.PrimeTestBounds.MillerRabin.LocalPointwiseWitness
 
 /-! # Local pointwise witnesses and prime rounding -/
 
@@ -28,22 +29,8 @@ theorem exists_prime_reject_local_round {n q : ℕ} [NeZero q] (hn : 1 < n) (ho 
     (hq : Real.log q ≤ lowRoundLevel) :
     ∃ p : ℕ,
       p.Prime ∧ (p : ℝ) ≤ lowRoundRadius ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  have : H.Normal := H.normal_of_isMulCommutative
-  have : Nontrivial ((ZMod q)ˣ ⧸ H) := QuotientGroup.nontrivial_iff.mpr hH
-  obtain ⟨x, hx⟩ := exists_ne (1 : (ZMod q)ˣ ⧸ H)
-  obtain ⟨χ, hχ⟩ := MulChar.exists_apply_ne_one_of_hasEnoughRootsOfUnity ((ZMod q)ˣ ⧸ H) ℂ hx
-  have he : (LLS.pullbackCharacter χ).Even := by
-    change (LLS.pullbackCharacter χ) (-1) = 1
-    simpa only [Units.val_neg, Units.val_one] using
-      LLS.pullbackCharacter_eq_one_of_mem χ (neg_one_mem_of_local_pass hn ho hqn H hpass)
-  obtain ⟨p, hp, hb, hv⟩ :=
-    LLS.PaperStatements.exists_prime_ne_one_pointwise (LLS.pullbackCharacter χ)
-      (LLS.pullbackCharacter_ne_one_of_ne_one χ hχ) he hGRH (by norm_num only [lowRoundRadius])
-      (lowRound_pointwise_gap hq)
-  refine ⟨p, hp, hb, ?_⟩
-  intro hpassing
-  obtain ⟨u, hu, heq⟩ := hpass p hpassing
-  exact hv (heq ▸ LLS.pullbackCharacter_eq_one_of_mem χ hu)
+  exact exists_prime_reject_local_pointwise hn ho hqn H hH hpass hGRH
+    (by norm_num only [lowRoundRadius]) (lowRound_pointwise_gap hq)
 
 /-- A two-prime divisor with bounded logarithm yields a rounded-radius rejecting
 prime under GRH. If three divides the input it is a direct witness; otherwise
