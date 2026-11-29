@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028GeneralWeightCertificate
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028EulerPrefix2701
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028FiniteRows
 
 /-! # Uniform analytic cell 21 -/
 
@@ -84,7 +84,29 @@ theorem target028_cell21_rows_check : ∀ r ∈ target028Cell21Rows, r.check = t
 
 /-- The checked prime-power prefix retained below the cutoff. -/
 def target028Cell21Prefix : Finset ℕ :=
-  target028EulerSet2701.filter (fun n ↦ n ≤ 1015)
+  refinedEulerPrefixSet ∪ {1009, 1013}
+
+/-- The cell uses the common prefix and the two further prime powers through 1015. -/
+def target028Cell21Data (n : ℕ) : RefinedEulerAtom :=
+  if n = 1009 then ⟨1009, 1, 6916713 / 1000000, 6916718 / 1000000, 0⟩
+  else if n = 1013 then ⟨1013, 1, 6920669 / 1000000, 6920674 / 1000000, 0⟩ else refinedEulerData n
+
+section
+
+attribute [local irreducible] refinedEulerPrefixSet refinedEulerData
+
+/-- The common prefix and the two additional rows pass the same Euler checker. -/
+private theorem target028_cell21_prefix_check (n : ℕ) (hn : n ∈ target028Cell21Prefix)
+    (hp : IsPrimePow n) : refinedEulerAtomCheck 24 n (target028Cell21Data n) = true := by
+  rcases Finset.mem_union.mp hn with hold | hnew
+  · have hle := refinedEulerPrefixSet_le n hold
+    rw [target028Cell21Data, ite_eq_right (ne_of_lt (Nat.lt_of_le_of_lt hle (by decide))),
+      ite_eq_right (ne_of_lt (Nat.lt_of_le_of_lt hle (by decide)))]
+    exact refined_euler_prefix_check n hold hp
+  · simp only [Finset.mem_insert, Finset.mem_singleton] at hnew
+    rcases hnew with rfl | rfl <;> decide +kernel
+
+end
 
 /-- Select the first certified weight endpoint at or above an index. -/
 def target028Cell21RowFor (n : ℕ) : Target028GeneralWeightRow :=
@@ -112,7 +134,7 @@ theorem target028_cell21_select :
 theorem target028_cell21_sum_check :
     (40643 / 5000 : ℚ) <
       ∑ n ∈ target028Cell21Prefix,
-        refinedPsiLower n (target028EulerData2701 n) * target028Cell21Weight n := by
+        refinedPsiLower n (target028Cell21Data n) * target028Cell21Weight n := by
   decide +kernel
 
 set_option maxRecDepth 2000 in
@@ -122,14 +144,15 @@ theorem target028_cell21_principal :
     (40643 / 5000 : ℝ) <
       ∑ n ∈ Finset.Ioc 0 ⌊(1015 : ℝ)⌋₊,
         (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 1015 n).re := by
-  have hs : target028Cell21Prefix ⊆ target028EulerSet2701 := by
-    intro n hn
-    exact (Finset.mem_filter.mp hn).1
   have ht : target028Cell21Prefix ⊆ Finset.Ioc 0 ⌊(1015 : ℝ)⌋₊ := by
     intro n hn
     have h := target028_cell21_select n hn
     simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨Nat.lt_of_lt_of_le (by decide) h.1, (Finset.mem_filter.mp hn).2⟩
+    refine ⟨Nat.lt_of_lt_of_le (by decide) h.1, ?_⟩
+    rcases Finset.mem_union.mp hn with hold | hnew
+    · exact (refinedEulerPrefixSet_le n hold).trans (by decide)
+    · simp only [Finset.mem_insert, Finset.mem_singleton] at hnew
+      rcases hnew with rfl | rfl <;> decide
   have hw0 : ∀ n ∈ target028Cell21Prefix, 0 ≤ target028Cell21Weight n := by
     intro n hn
     exact div_nonneg (Nat.cast_nonneg _) (by norm_num only)
@@ -156,12 +179,11 @@ theorem target028_cell21_principal :
       hrow.trans hweight
   have hl :=
     target028_principal_checked_rows (by norm_num only : (0 : ℝ) < 1015) target028Cell21Prefix
-      target028EulerData2701 target028Cell21Weight (fun n hn ↦ target028_euler2701_check n (hs hn))
-      ht hw0 hw
+      target028Cell21Data target028Cell21Weight target028_cell21_prefix_check ht hw0 hw
   have hr :
     ((40643 / 5000 : ℚ) : ℝ) <
       ((∑ n ∈ target028Cell21Prefix,
-            refinedPsiLower n (target028EulerData2701 n) * target028Cell21Weight n :
+            refinedPsiLower n (target028Cell21Data n) * target028Cell21Weight n :
           ℚ) :
         ℝ) :=
     Rat.cast_lt.mpr target028_cell21_sum_check

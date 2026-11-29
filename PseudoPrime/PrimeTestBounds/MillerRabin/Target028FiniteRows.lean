@@ -42,8 +42,10 @@ theorem target028_principal_checked_rows {X : ℝ} (hX : 0 < X) (s : Finset ℕ)
         (fun n hn _ ↦
           LLS.PaperStatements.MellinKernel.principal_summand_re_nonneg refinedSixPoleKernel hX n)
 
--- Applying the checked prime-power prefix reduces its 193-row definition.
-set_option maxRecDepth 1000000 in
+section
+
+attribute [local irreducible] refinedEulerPrefixSet refinedEulerData
+
 /-- For a positive cutoff, rational lower weights on a subset of the checked
 prime-power rows give a rational lower bound for the finite principal sum.
 Each row uses the certified logarithm bound, while the omitted summands are
@@ -57,6 +59,8 @@ theorem target028_principal_rows_lower {X : ℝ} (hX : 0 < X) (s : Finset ℕ) (
   exact
     target028_principal_checked_rows hX s refinedEulerData w
       (fun n hn ↦ refined_euler_prefix_check n (hs hn)) ht hw0 hw
+
+end
 
 /-- At the first cutoff, the scaled weight at an index in the support has a
 single square-root denominator. The square roots of the scale cancel after

@@ -19,17 +19,16 @@ at every cutoff in the paper's finite uniform-triple range. -/
 def target028EulerPrefix252 : Finset ℕ :=
   refinedEulerPrefixSet.filter (fun n ↦ n ≤ 252)
 
-set_option maxRecDepth 1000000 in
--- Kernel reduction evaluates the exact rational prefix of the existing certificate.
 /-- The rational Euler prefix through 252 exceeds the normalized lower bound
 `39/25`. Each row is taken from the previously checked prime-power table. -/
 theorem target028_euler_prefix252_rational :
     (39 / 25 : ℚ) * (27 / 25 : ℚ) ^ 5 <
-      ∑ n ∈ target028EulerPrefix252, refinedEulerAtomLower n (refinedEulerData n) := by
-  decide +kernel
+      ∑ n ∈ target028EulerPrefix252, refinedEulerAtomLower n (refinedEulerData n) :=
+  refined_euler_prefix252_rational
 
--- The filtered 193-row prefix is reduced when applying its checked row evidence.
-set_option maxRecDepth 1000000 in
+-- Keep the checked table abstract when applying the analytic bounds.
+attribute [local irreducible] refinedEulerPrefixSet
+
 /-- The actual Euler sum through 252 exceeds `39/25` times the kernel
 normalization. The checked rational prefix is transferred term by term. -/
 theorem target028_euler_prefix252_lower :
@@ -38,7 +37,9 @@ theorem target028_euler_prefix252_lower :
         ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n := by
   have hc :=
     refined_euler_prefix_sound target028EulerPrefix252 refinedEulerData
-      (fun n hn ↦ refined_euler_prefix_check n (Finset.mem_filter.mp hn).1)
+      (fun n hn ↦
+        refined_euler_prefix_check n
+          ((Finset.mem_filter (s := refinedEulerPrefixSet) (p := fun k ↦ k ≤ 252)).mp hn).1)
   have hl :
     ((39 / 25 : ℚ) * (27 / 25 : ℚ) ^ 5 : ℝ) <
       ((∑ n ∈ target028EulerPrefix252, refinedEulerAtomLower n (refinedEulerData n) : ℚ) : ℝ) := by
@@ -46,14 +47,10 @@ theorem target028_euler_prefix252_lower :
   norm_num only [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] at hl ⊢
   exact hl.trans_le hc
 
--- Membership reduction traverses the existing 193-row prime-power prefix.
-set_option maxRecDepth 1000000 in
 /-- Every index in the selected prefix is at most 252. -/
 theorem target028_euler_prefix252_le {n : ℕ} (hn : n ∈ target028EulerPrefix252) : n ≤ 252 := by
   exact (Finset.mem_filter.mp hn).2
 
--- Applying the finite-prefix theorem reduces the filtered 193-row table.
-set_option maxRecDepth 1000000 in
 /-- Under RH and the three even-character prefix conditions through a cutoff
 at least 252, their total zero mass has correction `547/100`. The certified
 252-prefix, the universal Euler upper bound, and the even Gamma bound supply

@@ -69,13 +69,15 @@ def refinedEulerAtomCheck (terms n : ℕ) (r : RefinedEulerAtom) : Bool :=
     (Analysis.rationalLogIntervalCheck r.p (Nat.log2 r.p + 1) terms r.lo r.hi &&
       AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck n r.v 1 79 50)
 
+/-- Evaluate the rational contribution of a checked prime-power row. -/
+def refinedEulerContribution (r : RefinedEulerAtom) : ℚ :=
+  r.lo * r.v * (3 + (81 / 25 : ℚ) * r.k * r.lo + (729 / 625 : ℚ) * ((r.k : ℚ) * r.lo) ^ 2) / 8
+
 /-- The rational lower Euler contribution represented by a row. It is zero
 when the index is not a prime power; on prime powers it evaluates the
 nonnegative logarithmic polynomial using the row''s lower endpoints. -/
 def refinedEulerAtomLower (n : ℕ) (r : RefinedEulerAtom) : ℚ :=
-  if IsPrimePow n then
-    r.lo * r.v * (3 + (81 / 25 : ℚ) * r.k * r.lo + (729 / 625 : ℚ) * ((r.k : ℚ) * r.lo) ^ 2) / 8
-  else 0
+  if IsPrimePow n then refinedEulerContribution r else 0
 
 /-- A checked row bounds the corresponding real refined Euler term from below.
 Soundness of the logarithm and power interval checkers supplies the analytic
@@ -94,8 +96,8 @@ theorem refined_euler_atom_sound {terms n : ℕ} {r : RefinedEulerAtom}
     have he :=
       refined_euler_primePower_lower h.1.1 h.1.2.1 h.1.2.2.1.symm (Rat.cast_nonneg.mpr h.1.2.2.2.1)
         hl.1 (Rat.cast_nonneg.mpr h.1.2.2.2.2) (by simpa only [neg_div] using hv.1)
-    simpa only [refinedEulerAtomLower, ite_eq_left hn, Rat.cast_mul, Rat.cast_add, Rat.cast_natCast,
-      Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] using he
+    simpa only [refinedEulerAtomLower, ite_eq_left hn, refinedEulerContribution, Rat.cast_mul,
+      Rat.cast_add, Rat.cast_natCast, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] using he
   · have hz := ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hn
     simp only [refinedEulerAtomLower, ite_eq_right hn, Rat.cast_zero, hz, zero_mul, le_refl]
 
@@ -108,5 +110,70 @@ theorem refined_euler_prefix_sound {terms : ℕ} (s : Finset ℕ) (r : ℕ → R
       ∑ n ∈ s, ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n := by
   rw [Rat.cast_sum]
   exact Finset.sum_le_sum (fun n hn ↦ refined_euler_atom_sound (hc n hn))
+
+/-- The index of a successfully checked atom is a prime power. -/
+theorem refined_euler_checked_prime_pow {terms n : ℕ} {r : RefinedEulerAtom}
+    (h : refinedEulerAtomCheck terms n r = true) : IsPrimePow n := by
+  have hc := (Bool.and_eq_true_iff.mp h).1
+  have hd : r.p.Prime ∧ r.k ≠ 0 ∧ r.p ^ r.k = n ∧ 0 ≤ r.lo ∧ 0 ≤ r.v := of_decide_eq_true hc
+  exact (isPrimePow_nat_iff n).mpr ⟨r.p, r.k, hd.1, Nat.pos_of_ne_zero hd.2.1, hd.2.2.1⟩
+
+/-- A checked row permits evaluating its contribution without a second prime-power test. -/
+theorem refined_euler_checked_eq {terms n : ℕ} {r : RefinedEulerAtom}
+    (h : refinedEulerAtomCheck terms n r = true) :
+    refinedEulerAtomLower n r = refinedEulerContribution r := by
+  exact ite_eq_left (refined_euler_checked_prime_pow h)
+
+/-- The direct row sum agrees with the indexed sum for checked, distinct keys. -/
+theorem refined_euler_direct_sum {terms : ℕ} (rows : List (ℕ × RefinedEulerAtom))
+    (data : ℕ → RefinedEulerAtom) (hn : (rows.map Prod.fst).Nodup)
+    (hc : ∀ row ∈ rows, refinedEulerAtomCheck terms row.1 row.2 = true)
+    (hd : ∀ row ∈ rows, data row.1 = row.2) :
+    (∑ n ∈ (rows.map Prod.fst).toFinset, refinedEulerAtomLower n (data n)) =
+      (rows.map fun row ↦ refinedEulerContribution row.2).sum := by
+  rw [List.sum_toFinset _ hn, List.map_map]
+  congr 1
+  apply List.map_congr_left
+  intro row hrow
+  change refinedEulerAtomLower row.1 (data row.1) = refinedEulerContribution row.2
+  rw [hd row hrow, refined_euler_checked_eq (hc row hrow)]
+
+/-- Direct certificates transfer to the keyed API over their exact support. -/
+theorem refined_euler_direct_check {terms : ℕ} (rows : List (ℕ × RefinedEulerAtom))
+    (data : ℕ → RefinedEulerAtom)
+    (hc : ∀ row ∈ rows, refinedEulerAtomCheck terms row.1 row.2 = true)
+    (hd : ∀ row ∈ rows, data row.1 = row.2) {n : ℕ} (hn : n ∈ (rows.map Prod.fst).toFinset) :
+    refinedEulerAtomCheck terms n (data n) = true := by
+  obtain ⟨row, hr, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hn)
+  rw [hd row hr]
+  exact hc row hr
+
+/-- Read one atom by key in a short block, with the existing out-of-range default. -/
+def refinedEulerLookup (rows : List (ℕ × RefinedEulerAtom)) (n : ℕ) (fallback : RefinedEulerAtom) :
+    RefinedEulerAtom :=
+  ((rows.find? (fun row ↦ row.1 == n)).map Prod.snd).getD fallback
+
+/-- A member with a distinct key is returned by the lookup. -/
+theorem refined_euler_lookup_mem {rows : List (ℕ × RefinedEulerAtom)} {row : ℕ × RefinedEulerAtom}
+    (hn : (rows.map Prod.fst).Nodup) (hr : row ∈ rows) (fallback : RefinedEulerAtom) :
+    refinedEulerLookup rows row.1 fallback = row.2 := by
+  have hfind : rows.find? (fun r ↦ r.1 == row.1) = some row := by
+    induction rows with
+    | nil => cases hr
+    | cons hd tl ih =>
+      rcases List.mem_cons.mp hr with h | h
+      · subst row
+        exact List.find?_cons_of_pos (beq_self_eq_true _)
+      · simp only [List.map_cons, List.nodup_cons] at hn
+        have hne : hd.1 ≠ row.1 := by
+          intro hkey
+          apply hn.1
+          rw [hkey]
+          exact List.mem_map_of_mem h
+        have hp : ¬(fun r : ℕ × RefinedEulerAtom ↦ r.1 == row.1) hd := fun he ↦
+          hne (beq_iff_eq.mp he)
+        rw [List.find?_cons_of_neg (p := fun r : ℕ × RefinedEulerAtom ↦ r.1 == row.1) (a := hd) hp]
+        exact ih hn.2 h
+  simp only [refinedEulerLookup, hfind, Option.map_some, Option.getD_some]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
