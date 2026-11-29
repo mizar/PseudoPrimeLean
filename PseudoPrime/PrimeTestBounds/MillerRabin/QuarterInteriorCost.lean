@@ -46,10 +46,9 @@ theorem quarter_interior_explicit_cost {n : ℕ} [NeZero n] (hn : 1 < n) (ho : O
 /-- Under GRH and the stated support and Gamma sign conditions, absence of
 a rejecting prime up to `r²` bounds the joint principal sum at width `a`.
 The explicit principal cost is divided by the actual Fermat subgroup index. -/
-theorem quarter_interior_width_cost {n : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd n)
-    {a r T A B : ℝ} (ha : 0 < a) (hcap : a ≤ 18) (hr : 1 ≤ r)
-    (hbound : Real.log (r ^ 2) ≤ 2 * a) (hT : 0 ≤ T) (hscale : Real.log n ≤ T)
-    (hgamma : -6 * a + (3 / 2 : ℝ) * Real.log (r ^ 2) + 18 ≤ 0)
+theorem quarter_interior_width_cost {n : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd n) {a r T A B : ℝ}
+    (ha : 0 < a) (hcap : a ≤ 18) (hr : 1 ≤ r) (hbound : Real.log (r ^ 2) ≤ 2 * a) (hT : 0 ≤ T)
+    (hscale : Real.log n ≤ T) (hgamma : -6 * a + (3 / 2 : ℝ) * Real.log (r ^ 2) + 18 ≤ 0)
     (hA : 4 * Real.exp a ≤ A) (hB : 156 * Real.exp (a / 2) + 832 * Real.exp (a / 2 - 9) ≤ B)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hnone :
@@ -64,8 +63,8 @@ theorem quarter_interior_width_cost {n : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd 
   have hX : (1 : ℝ) ≤ r ^ 2 := by nlinarith only [hr, sq_nonneg (r - 1)]
   have hmain := quarter_interior_divided hn ho ha hX hbound hT hscale hgamma hGRH hnone
   have hcost := LLS.PaperStatements.triangular_principal_sum_le hGRH.riemann ha hcap hr0 hA hB
-  have hc := div_le_div_of_nonneg_right hcost
-    (Nat.cast_nonneg (α := ℝ) (PrimeTest.fermatSubgroup n).index)
+  have hc :=
+    div_le_div_of_nonneg_right hcost (Nat.cast_nonneg (α := ℝ) (PrimeTest.fermatSubgroup n).index)
   dsimp only at hmain ⊢
   linarith only [hmain, hc]
 

@@ -7,9 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.FirstHighPrefix
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch6539
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch11539
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch16539
+import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch6539
 
 /-! # The four-fifths Chebyshev lower bound below 21539 -/
 

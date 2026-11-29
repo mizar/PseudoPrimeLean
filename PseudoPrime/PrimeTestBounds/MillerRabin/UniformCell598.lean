@@ -21,9 +21,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Under GRH, the certified cutoff 598 supplies a rejecting prime for an odd
 uniform Korselt triple up to log input 277 / 5, independently of a coefficient. -/
-public theorem uniform_raw_598 {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n) (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hU : Real.log n ≤ (277 / 5 : ℝ)) : HasRejectingPrime n 598 := by
+public theorem uniform_raw_598 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ (277 / 5 : ℝ)) :
+    HasRejectingPrime n 598 := by
   have hH :=
     uniform_reflected_upper598
       (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)

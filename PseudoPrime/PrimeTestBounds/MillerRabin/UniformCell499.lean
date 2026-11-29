@@ -21,9 +21,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Under GRH, the certified cutoff 499 supplies a rejecting prime for an odd
 uniform Korselt triple up to log input 257 / 5, independently of a coefficient. -/
-public theorem uniform_raw_499 {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n) (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hU : Real.log n ≤ (257 / 5 : ℝ)) : HasRejectingPrime n 499 := by
+public theorem uniform_raw_499 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ (257 / 5 : ℝ)) :
+    HasRejectingPrime n 499 := by
   have hH :=
     uniform_reflected_upper499
       (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)

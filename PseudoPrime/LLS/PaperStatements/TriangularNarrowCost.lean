@@ -46,19 +46,13 @@ theorem triangular8_principal_sum_le (hRH : RiemannHypothesis) {r : ℝ} (hr : 0
 /-- Under RH the principal sums at `r²`, its reciprocal and one are bounded
 by the supplied caps `A` and `B` on the square-root and fourth-root terms.
 The contribution at one is counted twice, giving the constant `2 * (A + B)`. -/
-theorem triangular_principal_sum_le (hRH : RiemannHypothesis) {a r A B : ℝ}
-    (ha : 0 < a) (hcap : a ≤ 18) (hr : 0 < r) (hA : 4 * Real.exp a ≤ A)
+theorem triangular_principal_sum_le (hRH : RiemannHypothesis) {a r A B : ℝ} (ha : 0 < a)
+    (hcap : a ≤ 18) (hr : 0 < r) (hA : 4 * Real.exp a ≤ A)
     (hB : 156 * Real.exp (a / 2) + 832 * Real.exp (a / 2 - 9) ≤ B) :
-    (∑' n : ℕ,
-            (triangularMellinKernel ha).summand
-              (1 : DirichletCharacter ℂ 1) (r ^ 2) n).re +
+    (∑' n : ℕ, (triangularMellinKernel ha).summand (1 : DirichletCharacter ℂ 1) (r ^ 2) n).re +
         (∑' n : ℕ,
-            (triangularMellinKernel ha).summand
-              (1 : DirichletCharacter ℂ 1) (r ^ 2)⁻¹ n).re +
-        2 *
-          (∑' n : ℕ,
-              (triangularMellinKernel ha).summand
-                (1 : DirichletCharacter ℂ 1) 1 n).re ≤
+            (triangularMellinKernel ha).summand (1 : DirichletCharacter ℂ 1) (r ^ 2)⁻¹ n).re +
+        2 * (∑' n : ℕ, (triangularMellinKernel ha).summand (1 : DirichletCharacter ℂ 1) 1 n).re ≤
       A * (r + r⁻¹) + B * (Real.sqrt r + (Real.sqrt r)⁻¹) + 2 * (A + B) := by
   have bound {x : ℝ} (hx : 0 < x) :=
     (triangular_principal_upper_precise hRH ha hcap hx).trans

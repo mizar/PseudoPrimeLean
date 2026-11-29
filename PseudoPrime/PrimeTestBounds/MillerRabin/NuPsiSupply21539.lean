@@ -6,13 +6,13 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.NuPsiSupply11539
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.FirstHighPrefix
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch6539
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch11539
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch16539
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch21539
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch26539
+import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch6539
+public import PseudoPrime.PrimeTestBounds.MillerRabin.NuPsiSupply11539
 
 /-! # Finite ψ supply below 21539 -/
 

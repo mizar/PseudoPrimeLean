@@ -72,10 +72,8 @@ public theorem interior_psi_integral_eq {z η u v : ℝ} (hu : 0 < u) (huv : u �
 /-- Evaluate the comparison integral for the width-`a` Abel weight on
 a positive interval. A translation of the log parameter gives the primitive. -/
 public theorem interior_width_integral_eq {a z η u v : ℝ} (hu : 0 < u) (huv : u ≤ v) :
-    (∫ t in u..v, (t ^ (-3 / 2 : ℝ) * (3 * a + 1 - z - Real.log t / 2)) *
-      (t - η * Real.sqrt t)) =
-      interiorPsiPrimitive (z + 24 - 3 * a) η v -
-        interiorPsiPrimitive (z + 24 - 3 * a) η u := by
+    (∫ t in u..v, (t ^ (-3 / 2 : ℝ) * (3 * a + 1 - z - Real.log t / 2)) * (t - η * Real.sqrt t)) =
+      interiorPsiPrimitive (z + 24 - 3 * a) η v - interiorPsiPrimitive (z + 24 - 3 * a) η u := by
   have he : (25 : ℝ) - (z + 24 - 3 * a) = 3 * a + 1 - z := by ring
   simpa only [he] using interior_psi_integral_eq (z := z + 24 - 3 * a) (η := η) hu huv
 

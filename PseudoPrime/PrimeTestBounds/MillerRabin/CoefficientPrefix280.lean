@@ -23,9 +23,9 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrefix220
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Join the checked small and large Fermat-index cases in this band. -/
-private theorem band_n235 :
-    BoundOn (fun n ↦ ¬UniformKorseltTriple n) (47 / 200) 190 280 := by
-  apply BoundOn.nonukt_of_index (s := 12119 / 25000) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+private theorem band_n235 : BoundOn (fun n ↦ ¬UniformKorseltTriple n) (47 / 200) 190 280 := by
+  apply
+    BoundOn.nonukt_of_index (s := 12119 / 25000) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   · simpa only [Rat.cast_div, Rat.cast_ofNat] using interior_n235_anchors
   · simpa only [HasRejectingPrime, Rat.cast_div, Rat.cast_ofNat] using @exists_reject_n235_large
 
@@ -33,31 +33,35 @@ private theorem band_n235 :
 Miller–Rabin rejection at coefficient `47 / 200`. -/
 public theorem bound_eight_to_280 : BoundOn (fun _ ↦ True) (47 / 200) 8 280 := by
   have h := band_n235
-  have hh := half_log_shift16 (c := 47 / 200) (u := 220) (v := 280)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
-  exact BoundOn.all_types
-    ((semi_bound_eight_to_220).join (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
-      (by norm_num only))
-    ((square_bound_eight_to_220).join (h.on_subclass fun _ ↦ SquareFactor.not_uniform)
-      (by norm_num only))
-    ((half_log_prefix_220.1).join hh.1 le_rfl)
-    ((half_log_prefix_220.2).join hh.2 le_rfl)
-    (uniform_bound_eight_to_220.join uniform_analytic_235 (by norm_num only))
+  have hh :=
+    half_log_shift16 (c := 47 / 200) (u := 220) (v := 280)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+  exact
+    BoundOn.all_types
+      ((semi_bound_eight_to_220).join (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
+        (by norm_num only))
+      ((square_bound_eight_to_220).join (h.on_subclass fun _ ↦ SquareFactor.not_uniform)
+        (by norm_num only))
+      ((half_log_prefix_220.1).join hh.1 le_rfl) ((half_log_prefix_220.2).join hh.2 le_rfl)
+      (uniform_bound_eight_to_220.join uniform_analytic_235 (by norm_num only))
 
 /-- Under GRH, the least prime rejecting an odd composite with log in
 `[8, 280]` is at most `(47/200) * (log n)^2`. -/
 public theorem least_rejecting_prime_le_280 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (ha : (8 : ℝ) ≤ Real.log n) (hb : Real.log n ≤ 280) :
-    ∃ p : ℕ, p.Prime ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) ∧
-      (p : ℝ) ≤ (47 / 200 : ℝ) * Real.log n ^ 2 ∧
-      ∀ r : ℕ, r.Prime → ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) → p ≤ r := by
-  have hw := bound_eight_to_280 n hn ho hc trivial hg
-    (by simpa only [Rat.cast_ofNat] using ha) (by simpa only [Rat.cast_ofNat] using hb)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (ha : (8 : ℝ) ≤ Real.log n)
+    (hb : Real.log n ≤ 280) :
+    ∃ p : ℕ,
+      p.Prime ∧
+        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) ∧
+        (p : ℝ) ≤ (47 / 200 : ℝ) * Real.log n ^ 2 ∧
+        ∀ r : ℕ, r.Prime → ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) → p ≤ r := by
+  have hw :=
+    bound_eight_to_280 n hn ho hc trivial hg (by simpa only [Rat.cast_ofNat] using ha)
+      (by simpa only [Rat.cast_ofNat] using hb)
   simpa only [Rat.cast_div, Rat.cast_ofNat] using hw.exists_least
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

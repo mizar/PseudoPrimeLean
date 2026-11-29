@@ -37,7 +37,7 @@ theorem interior_integral_keep_low {a u X : ℝ} {g : ℝ → ℝ} (hu : 1 ≤ u
     (hbound : Real.log X ≤ 2 * a) (hg : ContinuousOn g (Set.Icc u X))
     (hpsi : ∀ t ∈ Set.Icc u X, g t ≤ Chebyshev.psi t) :
     (∫ t in (1 : ℝ)..u, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * Chebyshev.psi t) +
-    (∫ t in u..X, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * g t) ≤
+        (∫ t in u..X, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * g t) ≤
       ∫ t in (1 : ℝ)..X, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * Chebyshev.psi t := by
   let d := fun t : ℝ ↦ t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)
   have ha : 0 ≤ a := by
@@ -69,7 +69,7 @@ theorem interior_integral_keep_low {a u X : ℝ} {g : ℝ → ℝ} (hu : 1 ≤ u
     exact mul_le_mul_of_nonneg_left (hpsi t ht) (hd0 (hu.trans ht.1) ht.2)
   have hsum := intervalIntegral.integral_add_adjacent_intervals (hint le_rfl hu) (hint hu hX)
   rw [← hsum]
-  exact add_le_add_left hhi _
+  exact add_le_add_right hhi _
 
 /-- A continuous lower bound on Chebyshev's psi from u to X gives a lower
 bound for the weighted Abel integral. The nonnegative part below u can be dropped. -/
@@ -82,8 +82,11 @@ theorem interior_integral_of_psi {a u X : ℝ} {g : ℝ → ℝ} (hu : 1 ≤ u) 
   have hlow {t : ℝ} (ht : t ∈ Set.Icc (1 : ℝ) u) : 0 ≤ d t * Chebyshev.psi t := by
     have hl := Real.log_le_log (zero_lt_one.trans_le ht.1) (ht.2.trans hX)
     have h0 := Real.log_nonneg (hu.trans hX)
-    exact mul_nonneg (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans ht.1) _)
-      (by dsimp only [d]; linarith only [hbound, hl, h0])) (Chebyshev.psi_nonneg t)
+    exact
+      mul_nonneg
+        (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans ht.1) _)
+          (by linarith only [hbound, hl, h0]))
+        (Chebyshev.psi_nonneg t)
   have hnonneg : 0 ≤ ∫ t in (1 : ℝ)..u, d t * Chebyshev.psi t :=
     intervalIntegral.integral_nonneg hu (fun _ ht ↦ hlow ht)
   have h := interior_integral_keep_low hu hX hbound hg hpsi

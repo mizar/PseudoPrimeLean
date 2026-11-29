@@ -19,36 +19,36 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The raw cutoff 453 supplies this logarithmic bridge cell. -/
 private theorem bridge_453 : BoundOn UniformKorseltTriple (43 / 200) (233 / 5) (241 / 5) := by
-  apply BoundOn.uniform_of_cutoff (X := 453) (B := 453)
-    (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  apply
+    BoundOn.uniform_of_cutoff (X := 453) (B := 453) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
   intro n hn ho hu hg hlog
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hlog
   exact uniform_raw_453 hn ho hu hg (hlog.trans (by norm_num only))
 
 /-- The raw cutoff 499 supplies this logarithmic bridge cell. -/
 private theorem bridge_499 : BoundOn UniformKorseltTriple (43 / 200) (241 / 5) (257 / 5) := by
-  apply BoundOn.uniform_of_cutoff (X := 499) (B := 499)
-    (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  apply
+    BoundOn.uniform_of_cutoff (X := 499) (B := 499) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
   intro n hn ho hu hg hlog
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hlog
   exact uniform_raw_499 hn ho hu hg (hlog.trans (by norm_num only))
 
 /-- The raw cutoff 547 supplies this logarithmic bridge cell. -/
 private theorem bridge_547 : BoundOn UniformKorseltTriple (43 / 200) (257 / 5) (263 / 5) := by
-  apply BoundOn.uniform_of_cutoff (X := 547) (B := 547)
-    (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  apply
+    BoundOn.uniform_of_cutoff (X := 547) (B := 547) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
   intro n hn ho hu hg hlog
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hlog
   exact uniform_raw_547 hn ho hu hg (hlog.trans (by norm_num only))
 
 /-- The raw cutoff 598 supplies this logarithmic bridge cell. -/
 private theorem bridge_598 : BoundOn UniformKorseltTriple (43 / 200) (263 / 5) (55) := by
-  apply BoundOn.uniform_of_cutoff (X := 598) (B := 593)
-    (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  apply
+    BoundOn.uniform_of_cutoff (X := 598) (B := 593) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
   intro n hn ho hu hg hlog
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hlog
   exact uniform_raw_598 hn ho hu hg (hlog.trans (by norm_num only))
