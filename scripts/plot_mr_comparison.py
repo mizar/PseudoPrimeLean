@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the current Miller-Rabin pointwise and cumulative witness bounds.
 
-The curve combines the small-input, quarter-square and Gaussian bounds.
+The curve combines the small-input, finite-prefix, quarter-square and Gaussian bounds.
 It is nondecreasing before normalization, so it also bounds the cumulative
 maximum. The coordinates use L = ln(n) and are numerical.
 """
@@ -22,6 +22,8 @@ from plot_qne1_comparison import DATA_DIR, ROOT, power_ticks
 
 QUADRATIC_COEFFICIENT = 9090 / 33659
 QUARTER_END = 663.0
+PREFIX_ENDS = np.array([24.5, 27.4, 30.6, 34.6, 46.6, 120, 220, 342, 423, 513])
+PREFIX_COEFFICIENTS = np.array([.16, .17, .18, .20, .21, .23, .235, .24, .245, .249, .25])
 
 
 def gaussian_upper(L: np.ndarray) -> np.ndarray:
@@ -30,8 +32,9 @@ def gaussian_upper(L: np.ndarray) -> np.ndarray:
 
 
 def pointwise_upper(L: np.ndarray) -> np.ndarray:
-    """Use the finite bounds, then the quarter-square and Gaussian cutoffs."""
-    analytic = np.where(L <= QUARTER_END, .25 * L**2, gaussian_upper(L))
+    """Use the smallest covering prefix, then the quarter-square and Gaussian cutoffs."""
+    coefficients = PREFIX_COEFFICIENTS[np.searchsorted(PREFIX_ENDS, L, side="left")]
+    analytic = np.where(L <= QUARTER_END, coefficients * L**2, gaussian_upper(L))
     return np.where(L < math.log(2047), 2.0,
                     np.where(L < math.log(3000), 3.0, analytic))
 
@@ -71,7 +74,7 @@ def load_records() -> tuple[list[int], list[int]]:
 
 def samples(lower: float, upper: float, count: int) -> np.ndarray:
     """Include both sides of every discontinuity inside the plotted interval."""
-    switches = np.array([math.log(2047), math.log(3000), QUARTER_END])
+    switches = np.r_[math.log(2047), math.log(3000), PREFIX_ENDS, QUARTER_END]
     points = np.unique(np.concatenate((np.geomspace(lower, upper, count), switches,
                                       np.nextafter(switches, -np.inf),
                                       np.nextafter(switches, np.inf), [lower, upper])))
@@ -92,13 +95,17 @@ def plot_reference_bounds(
 ) -> None:
     """Draw the two certified quadratic bounds on the selected axis."""
     scale = L**2 if normalized else np.ones_like(L)
+    quadratic_label = (r"$9090/33659$" if normalized
+                       else r"$\max\{2,\frac{9090}{33659}L^2\}$")
+    quarter_label = (r"$1/4$, $L\leq663$" if normalized
+                     else r"$\max\{2,\frac{1}{4}L^2\}$, $L\leq663$")
     ax.plot(x, np.maximum(2.0, QUADRATIC_COEFFICIENT * L**2) / scale,
             color="#333333", linestyle=":", linewidth=1.7, zorder=4,
-            label=r"$\max\{2,\frac{9090}{33659}L^2\}$")
+            label=quadratic_label)
     quarter = L <= QUARTER_END
     ax.plot(x[quarter], np.maximum(2.0, .25 * L[quarter]**2) / scale[quarter],
             color="#8d48a3", linestyle="-.", linewidth=1.3, zorder=5,
-            label=r"$\max\{2,\frac{1}{4}L^2\}$, $L\leq663$")
+            label=quarter_label)
 
 
 def plot_cumulative(output_dir: Path) -> None:
@@ -110,10 +117,10 @@ def plot_cumulative(output_dir: Path) -> None:
                 label=r"Cumulative bound $H(L)/L^2$")
     plot_reference_bounds(ax, L, L, normalized=True)
     ax.set(xlabel=r"$L=\ln N$", ylabel=r"Upper bound divided by $L^2$",
-           title="Cumulative bounds at high scales")
+           title="Cumulative bounds across logarithmic scales")
     ax.set_xlim(math.log(3000), 1e15)
     ax.grid(color="#e1e5e9", linewidth=.6)
-    ax.legend(loc="upper right", fontsize=8)
+    ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
     save_figure(fig, output_dir / "mr_cumulative_high_comparison")
 
@@ -149,29 +156,20 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     top.tick_params(axis="x", colors="#536780", labelsize=10, pad=5)
     ax.legend(loc="upper left", framealpha=.97, fontsize=10)
     ax.set_title("Miller–Rabin: least-prime witness bounds", pad=46)
-    inset = ax.inset_axes([.06, .44, .32, .28])
-    inset_L = samples(math.log(3000), 1e14, 10000)
-    inset.plot(np.log(inset_L), pointwise_upper(inset_L) / inset_L**2,
-               color="#d55e00", linewidth=2)
-    plot_reference_bounds(inset, np.log(inset_L), inset_L, normalized=True)
-    inset.set_yscale("log")
-    inset.set_xlim(math.log(math.log(3000)), math.log(1e14))
-    inset.set_ylim(.247, .276)
-    inset.yaxis.set_major_locator(FixedLocator([.25, .26, QUADRATIC_COEFFICIENT]))
-    inset.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:.4f}"))
-    inset.yaxis.set_minor_locator(NullLocator())
-    ticks = [(math.log(k * math.log(10)), rf"$10^{{{k}}}$") for k in (4, 64)]
-    ticks += [(k * math.log(10), rf"$e^{{10^{{{k}}}}}$") for k in (4, 6, 8, 10, 12, 14)]
-    ticks.sort()
-    inset.xaxis.set_major_locator(FixedLocator([position for position, _ in ticks]))
-    inset.xaxis.set_major_formatter(FuncFormatter(
-        lambda x, _: next((label for position, label in ticks if np.isclose(x, position)), "")))
+    inset = ax.inset_axes([.06, .49, .36, .28])
+    inset_L = samples(math.log(3000), QUARTER_END, 2000)
+    inset.semilogx(inset_L, pointwise_upper(inset_L) / inset_L**2,
+                  color="#d55e00", linewidth=2)
+    plot_reference_bounds(inset, inset_L, inset_L, normalized=True)
+    inset.set_xlim(math.log(3000), QUARTER_END)
+    inset.set_ylim(.15, .278)
+    inset.yaxis.set_major_locator(FixedLocator([.16, .20, .24, .27]))
+    inset.xaxis.set_major_locator(FixedLocator([10, 30, 100, 300, 663]))
+    inset.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}"))
     inset.xaxis.set_minor_locator(NullLocator())
     inset.tick_params(labelsize=9)
-    inset.set_title(r"Detail: $U_{\mathrm{new}}(n)/(\ln n)^2$", fontsize=10)
+    inset.set_title(r"Finite prefixes: $U_{\mathrm{new}}(n)/L^2$ vs. $L=\ln n$", fontsize=10)
     inset.grid(color="#e1e5e9", linewidth=.6)
-    for position in [math.log(k * math.log(2)) for k in [64, 80, 128]]:
-        inset.axvline(position, color="#7e91ac", linestyle="--", linewidth=.8, zorder=1)
     inset.set_facecolor("#fafbfd")
     save_figure(fig, output_dir / "mr_upper_bound_comparison")
 

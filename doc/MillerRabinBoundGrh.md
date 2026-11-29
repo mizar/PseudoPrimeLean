@@ -1,6 +1,6 @@
 # Miller–Rabinの拒否素数上界
 
-GRHの下で奇合成数を棄却する最小の素数底について、点ごとの上界と累積上界を示す。小入力の有限分類、 $L \le 663$ の四分の一上界、Gaussian補正付き上界を組み合わせる。
+奇合成数を棄却する最小の素数底について、点ごとの上界と累積上界を示す。小入力は有限分類で扱う。GRHの下では、対数が513以下の範囲に10段階の係数を使い、663までは四分の一上界、それ以降はGaussian補正付き上界を使う。
 
 ## 対象と記号
 
@@ -18,14 +18,30 @@ $$
 
 $L \ge 663$ では $(9090/33659-1/4)L > 53/4$ であり、指数因子は1以下なので、 $G(L) > L^2/4 > 2$ となる。この範囲では定理の最大値を取る式が $G(L)$ に一致する。
 
-図の上界 $U_{\mathrm{new}}(n)$ は、小入力では有限分類を使い、 $3000 \le n$ では対数が663以下かどうかで四分の一上界とGaussian補正付き上界を切り替える。
+GRHの下で、表の各組 $(c,U)$ について $8 \le L \le U$ なら $q_{\mathrm{MR}}(n) \le cL^2$ が成り立つ。Leanの各定理は奇合成数の全5型を扱い、拒否素数底の上界とその最小性を示す。
+
+| 上端 $U$ | 係数 $c$ | Leanの定理 |
+|---:|---:|---|
+| 24.5 | 0.16 | [`least_rejecting_prime_le_245`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix245.lean) |
+| 27.4 | 0.17 | [`least_rejecting_prime_le_274`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix274.lean) |
+| 30.6 | 0.18 | [`least_rejecting_prime_le_306`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix346.lean) |
+| 34.6 | 0.20 | [`least_rejecting_prime_le_346`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix346.lean) |
+| 46.6 | 0.21 | [`least_rejecting_prime_le_466`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix466.lean) |
+| 120 | 0.23 | [`least_rejecting_prime_le_120`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix120.lean) |
+| 220 | 0.235 | [`least_rejecting_prime_le_220`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix220.lean) |
+| 342 | 0.24 | [`least_rejecting_prime_le_342`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix342.lean) |
+| 423 | 0.245 | [`least_rejecting_prime_le_423`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix423.lean) |
+| 513 | 0.249 | [`least_rejecting_prime_le_513`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix513.lean) |
+
+図では $3000 \le n$ かつ $L \le 513$ のとき、表で $L \le U$ を満たす最小の係数を $c(L)$ とする。 $L = U$ のときはその上端に対応する係数を使う。
 
 $$
 U_{\mathrm{new}}(n)=
 \begin{cases}
 2 & 9 \le n < 2047,\\
 3 & 2047 \le n < 3000,\\
-L^2/4 & 3000 \le n,\quad L \le 663,\\
+c(L)L^2 & 3000 \le n,\quad L \le 513,\\
+L^2/4 & 513 < L \le 663,\\
 G(L) & L > 663.
 \end{cases}
 $$
@@ -35,12 +51,13 @@ $$
 | 範囲・役割 | 主な定理 | 証明方法 |
 |---|---|---|
 | $9 \le n < 3000$ | `exists_least_smallPointwise` | 小入力を有限分類し、底2または3の不合格を検証する。 [SmallPointwiseBounds.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean) |
-| $3000 \le n$ 、 $L \le 663$ | `prime_millerRabin_025_L663_criterion` | 一様Korselt三素数積の区間評価と、それ以外の場合の四分の一上界を合わせる。 [QuarterCriterionTo663.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean) |
+| $3000 \le n$ 、 $L \le 513$ | 上表の10定理 | 相異なる2素数の積、平方因子を持つ数、重複込みで素因子が4個以上の数、非一様な平方自由3素数積、一様Korselt三素数積の上界を合わせる。 [CoefficientFactorDispatch.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientFactorDispatch.lean) |
+| $513 < L \le 663$ | `prime_millerRabin_025_L663_criterion` | 一様Korselt三素数積の区間評価と、それ以外の場合の四分の一上界を合わせる。 [QuarterCriterionTo663.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean) |
 | $L > 663$ | `prime_millerRabin_027007_gaussian_criterion` | 一様Korselt三素数積のGaussian評価と、それ以外の場合の四分の一上界を合わせる。 [Gaussian027007.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/Gaussian027007.lean) |
 
 ## 累積上界
 
-点ごとの上界 $U_{\mathrm{new}}$ は非減少で、切替点でも値が下がらない。Gaussian補正を含む項の導関数は $L > 663$ で $2(9090/33659)L-53/4$ 以上なので、この枝も非減少である。累積最大値には同じ上界を使える。
+係数は切替点で増え、各係数の区間内では $L^2$ に比例して上界が増える。有限分類から係数0.16に切り替わる点でも上界は増える。Gaussian補正を含む項の導関数は $L > 663$ で $2(9090/33659)L-53/4$ 以上なので、この範囲でも上界は増える。したがって累積最大値にも同じ上界を使える。
 
 $$
 Q_{\mathrm{MR}}(N)\le H(\ln N),\qquad H(L)=U_{\mathrm{new}}(e^L).
@@ -50,17 +67,17 @@ $$
 
 ![Miller–Rabinの最小素数証人と上界式の比較](figures/mr_upper_bound_comparison.svg)
 
-橙線は $U_{\mathrm{new}}(n)$ を示す。横軸は $\ln(\ln n)$ に線形な尺度で、縦軸は対数軸である。主図は $9 \le n \le 10^{320}$ を表示する。挿入図では $3000 \le n \le e^{10^{14}}$ の上界を $(\ln n)^2$ で割って表示する。
+橙線は $U_{\mathrm{new}}(n)$ を示す。横軸は $\ln(\ln n)$ に線形な尺度で、縦軸は対数軸である。主図は $9 \le n \le 10^{320}$ を表示する。挿入図は $\ln 3000 \le L \le 663$ に絞り、横軸を $L$ の対数軸、縦軸を $U_{\mathrm{new}}(n)/L^2$ として係数の切替を示す。
 
 黒の点線は係数 $9090/33659$ の二次上界、紫の一点鎖線は $L \le 663$ の四分の一上界を示す。挿入図では両方を $L^2$ で割って表示する。
 
 青緑の点は [OEIS A006945](https://oeis.org/A006945) の記録となる奇合成数と、その最小拒否素数を示す。階段線は掲載した記録を結んだもので、未探索範囲への外挿ではない。[PNG版](figures/mr_upper_bound_comparison.png)
 
-### 累積上界の高域
+### 正規化した累積上界
 
-![MR累積上界の高域](figures/mr_cumulative_high_comparison.svg)
+![MRの正規化した累積上界](figures/mr_cumulative_high_comparison.svg)
 
-橙線は $L=\ln N$ に対する $H(L)/L^2$ を示す。黒の点線と紫の一点鎖線は、主図と同じ上界を $L^2$ で割った値である。 [PNG版](figures/mr_cumulative_high_comparison.png)
+橙線は $\ln 3000 \le L \le 10^{15}$ における $H(L)/L^2$ を示す。横軸は $L=\ln N$ の対数軸である。黒の点線と紫の一点鎖線は、主図と同じ上界を $L^2$ で割った値である。 [PNG版](figures/mr_cumulative_high_comparison.png)
 
 図は数値描画であり、Leanによる自然数入力の証明と区別する。生成方法は [図の一覧](figures/README.md) にある。
 
@@ -70,9 +87,12 @@ $$
 
 ```lean
 import PseudoPrime.PrimeTestBounds.MillerRabin.SmallPointwiseBounds
+import PseudoPrime.PrimeTestBounds
 import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution
 
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.exists_least_smallPointwise
+#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.least_rejecting_prime_le_245
+#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.least_rejecting_prime_le_513
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L663_criterion
 ```
