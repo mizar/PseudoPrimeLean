@@ -1,0 +1,72 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
+import PseudoPrime.PrimeTestBounds.MillerRabin.HalfLogPrefixes
+import PseudoPrime.PrimeTestBounds.MillerRabin.HalfLogShift16
+import PseudoPrime.PrimeTestBounds.MillerRabin.InteriorB225
+import PseudoPrime.PrimeTestBounds.MillerRabin.InteriorB225Anchors
+import PseudoPrime.PrimeTestBounds.MillerRabin.InteriorN225
+import PseudoPrime.PrimeTestBounds.MillerRabin.InteriorN225Anchors
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
+import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTIndexBand
+import PseudoPrime.PrimeTestBounds.MillerRabin.NonuniformLowFactors
+import PseudoPrime.PrimeTestBounds.MillerRabin.SemiPrefix466
+import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrefix466
+import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrefix130
+
+/-! # Coefficient 0.225 for all five factor classes -/
+
+namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- Join the checked small and large Fermat-index cases in this band. -/
+private theorem band_b225 :
+    BoundOn (fun n ↦ ¬UniformKorseltTriple n) (9 / 40) (233 / 5) 90 := by
+  apply BoundOn.nonukt_of_index (s := 23717 / 50000) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+  · simpa only [Rat.cast_div, Rat.cast_ofNat] using interior_b225_anchors
+  · simpa only [HasRejectingPrime, Rat.cast_div, Rat.cast_ofNat] using @exists_reject_b225_large
+
+/-- Join the checked small and large Fermat-index cases in this band. -/
+private theorem band_n225 :
+    BoundOn (fun n ↦ ¬UniformKorseltTriple n) (9 / 40) (90) 130 := by
+  apply BoundOn.nonukt_of_index (s := 23717 / 50000) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+  · simpa only [Rat.cast_div, Rat.cast_ofNat] using interior_n225_anchors
+  · simpa only [HasRejectingPrime, Rat.cast_div, Rat.cast_ofNat] using @exists_reject_n225_large
+
+/-- Under GRH, every odd composite with log in `[8, 130]` has a prime
+Miller–Rabin rejection at coefficient `9 / 40`. -/
+public theorem bound_eight_to_130 : BoundOn (fun _ ↦ True) (9 / 40) 8 130 := by
+  have hcoef : (21 / 100 : ℚ) ≤ 9 / 40 := by norm_num only
+  have h := band_b225.join band_n225 le_rfl
+  have hh := half_log_shift16 (c := 9 / 40) (u := 233 / 5) (v := 130)
+    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+  exact BoundOn.all_types
+    ((semi_bound_eight_to_466.weaken hcoef).join
+      (h.on_subclass fun _ ↦ SemiFactors.not_uniform) (by norm_num only))
+    ((square_bound_eight_to_466.weaken hcoef).join (h.on_subclass fun _ ↦ SquareFactor.not_uniform)
+      le_rfl)
+    ((half_log_prefix_466.1.weaken hcoef).join hh.1 le_rfl)
+    ((half_log_prefix_466.2.weaken hcoef).join hh.2 le_rfl) uniform_prefix_225
+
+/-- Under GRH, the least prime rejecting an odd composite with log in
+`[8, 130]` is at most `(9/40) * (log n)^2`. -/
+public theorem least_rejecting_prime_le_130 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (ha : (8 : ℝ) ≤ Real.log n) (hb : Real.log n ≤ 130) :
+    ∃ p : ℕ, p.Prime ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) ∧
+      (p : ℝ) ≤ (9 / 40 : ℝ) * Real.log n ^ 2 ∧
+      ∀ r : ℕ, r.Prime → ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) → p ≤ r := by
+  have hw := bound_eight_to_130 n hn ho hc trivial hg
+    (by simpa only [Rat.cast_ofNat] using ha) (by simpa only [Rat.cast_ofNat] using hb)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using hw.exists_least
+
+end PseudoPrime.PrimeTestBounds.MillerRabin
