@@ -54,4 +54,23 @@ theorem rational_horner_real_eq (G : ℕ) (v : ℚ) (k : ℕ) :
     rationalHornerRealExp16 G v k = rationalScaledRealExp G v 16 k := by
   rw [rationalHornerRealExp16, rationalScaledRealExp, rational_horner_real_poly]
 
+/-- Rounded squaring preserves a zero imaginary component. -/
+private theorem rounded_square_iter_imag_zero (G k : ℕ) {z : ℚ × ℚ} (hz : z.2 = 0) :
+    (rationalRoundedSquareIter G z k).2 = 0 := by
+  induction k with
+  | zero => exact hz
+  | succ k ih =>
+    simp only [rationalRoundedSquareIter, rationalRoundedSquare, rationalComplexRound,
+      rationalComplexMul, ih, mul_zero, zero_mul, add_zero, rationalGridFloor, Int.floor_zero,
+      Int.cast_zero, zero_div]
+
+/-- The rounded 16-term Horner real exponential has zero imaginary component
+for every grid, exponent and squaring count. -/
+theorem rational_horner_real_imag_zero (G : ℕ) (v : ℚ) (k : ℕ) :
+    (rationalHornerRealExp16 G v k).2 = 0 := by
+  rw [rational_horner_real_eq, rationalScaledRealExp]
+  apply rounded_square_iter_imag_zero
+  simp only [rationalComplexRound, rationalRealExpTaylor, rationalGridFloor, zero_mul,
+    Int.floor_zero, Int.cast_zero, zero_div]
+
 end PseudoPrime.Analysis
