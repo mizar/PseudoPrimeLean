@@ -13,6 +13,7 @@ import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighJoin41539To8153
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighJoin81539To121539
 import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.SignedWalk
 import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.GcdStep
+import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.SignedWalkChunks
 
 /-! # Signed Chebyshev bounds at the quarter-square and Gaussian join -/
 
@@ -35,9 +36,267 @@ private def bridgeLower (n : ℕ) : ℤ :=
       if 108242 ≤ n then -88894000000000
       else if 107585 ≤ n then -84645000000000 else -1000000000000000
 
-set_option maxRecDepth 16384 in
+/-- The checked cursor after block 1 of the bridgeStart walk. -/
+private def bridgeStartCursor1 : Edge :=
+  ⟨106795, 106850447736131209, 106851371795436483, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 2 of the bridgeStart walk. -/
+private def bridgeStartCursor2 : Edge :=
+  ⟨107051, 107082043856994745, 107082968075973639, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 3 of the bridgeStart walk. -/
+private def bridgeStartCursor3 : Edge :=
+  ⟨107307, 107336849367518476, 107337774018368600, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 4 of the bridgeStart walk. -/
+private def bridgeStartCursor4 : Edge :=
+  ⟨107563, 107499030727898741, 107499955894161676, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 5 of the bridgeStart walk. -/
+private def bridgeStartCursor5 : Edge :=
+  ⟨107819, 107742356693979657, 107743283169990717, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 6 of the bridgeStart walk. -/
+private def bridgeStartCursor6 : Edge :=
+  ⟨108075, 108020500144518484, 108021428826076412, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 7 of the bridgeStart walk. -/
+private def bridgeStartCursor7 : Edge :=
+  ⟨108331, 108298701140097793, 108299632888111626, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 8 of the bridgeStart walk. -/
+private def bridgeStartCursor8 : Edge :=
+  ⟨108587, 108553772473457249, 108554707410971455, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 9 of the bridgeStart walk. -/
+private def bridgeStartCursor9 : Edge :=
+  ⟨108843, 108774107856180702, 108775042824861413, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 10 of the bridgeStart walk. -/
+private def bridgeStartCursor10 : Edge :=
+  ⟨109099, 109075673980407404, 109076609141066463, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 11 of the bridgeStart walk. -/
+private def bridgeStartCursor11 : Edge :=
+  ⟨109355, 109330896386326561, 109331831964910867, 375783751498545, 375788393804346⟩
+
+/-- The checked cursor after block 12 of the bridgeStart walk. -/
+private def bridgeStartCursor12 : Edge :=
+  ⟨109611, 109649992869268955, 109650929500329275, 381585869620603, 381590553754195⟩
+
+/-- The checked cursor after block 13 of the bridgeStart walk. -/
+private def bridgeStartCursor13 : Edge :=
+  ⟨109867, 109893719505690821, 109894657455653095, 381585869620603, 381590553754195⟩
+
+/-- The checked cursor after block 14 of the bridgeStart walk. -/
+private def bridgeStartCursor14 : Edge :=
+  ⟨110123, 110125880834406254, 110126820543193357, 381585869620603, 381590553754195⟩
+
+/-- The checked cursor after block 15 of the bridgeStart walk. -/
+private def bridgeStartCursor15 : Edge :=
+  ⟨110125, 110125880834406254, 110126820543193357, 381585869620603, 381590553754195⟩
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block0 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor1)) 256
+        bridgeStart =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block1 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor2)) 256
+        bridgeStartCursor1 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block2 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor3)) 256
+        bridgeStartCursor2 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block3 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor4)) 256
+        bridgeStartCursor3 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block4 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor5)) 256
+        bridgeStartCursor4 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block5 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor6)) 256
+        bridgeStartCursor5 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block6 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor7)) 256
+        bridgeStartCursor6 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block7 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor8)) 256
+        bridgeStartCursor7 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block8 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor9)) 256
+        bridgeStartCursor8 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block9 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor10)) 256
+        bridgeStartCursor9 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block10 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor11)) 256
+        bridgeStartCursor10 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block11 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor12)) 256
+        bridgeStartCursor11 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block12 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor13)) 256
+        bridgeStartCursor12 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block13 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor14)) 256
+        bridgeStartCursor13 =
+      true := by
+  decide +kernel
+
+/-- Check the floors and endpoint of this block. -/
+private theorem bridgeStart_block14 :
+    signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor15)) 2
+        bridgeStartCursor14 =
+      true := by
+  decide +kernel
+
+section
+
+attribute [local irreducible] signedWalk
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from14 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 2 bridgeStartCursor14 = true := by
+  have hz : signedWalk (gcdStep 106539 110125) bridgeLower 0 bridgeStartCursor15 = true := by
+    rw [signedWalk]
+  exact signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block14 hz
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from13 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 258 bridgeStartCursor13 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block13 bridgeStart_from14
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from12 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 514 bridgeStartCursor12 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block12 bridgeStart_from13
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from11 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 770 bridgeStartCursor11 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block11 bridgeStart_from12
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from10 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 1026 bridgeStartCursor10 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block10 bridgeStart_from11
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from9 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 1282 bridgeStartCursor9 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block9 bridgeStart_from10
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from8 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 1538 bridgeStartCursor8 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block8 bridgeStart_from9
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from7 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 1794 bridgeStartCursor7 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block7 bridgeStart_from8
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from6 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 2050 bridgeStartCursor6 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block6 bridgeStart_from7
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from5 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 2306 bridgeStartCursor5 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block5 bridgeStart_from6
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from4 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 2562 bridgeStartCursor4 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block4 bridgeStart_from5
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from3 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 2818 bridgeStartCursor3 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block3 bridgeStart_from4
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from2 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 3074 bridgeStartCursor2 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block2 bridgeStart_from3
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
+private theorem bridgeStart_from1 :
+    signedWalk (gcdStep 106539 110125) bridgeLower 3330 bridgeStartCursor1 = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block1 bridgeStart_from2
+
+/-- Combine the checked blocks from this cursor to the segment endpoint. -/
 private theorem bridge_check :
-    signedWalk (gcdStep 106539 110125) bridgeLower 3586 bridgeStart = true := by decide +kernel
+    signedWalk (gcdStep 106539 110125) bridgeLower 3586 bridgeStart = true := by
+  exact
+    signed_walk_join_end (gcdStep 106539 110125) bridgeLower bridgeStart_block0 bridgeStart_from1
+
+end
 
 private theorem bridge_bound {n : ℕ} (hl : 107585 ≤ n) (hu : n ≤ 110124) {x : ℝ}
     (hx₁ : ((n - 1 : ℕ) : ℝ) ≤ x) (hx₂ : x ≤ (n : ℝ)) :

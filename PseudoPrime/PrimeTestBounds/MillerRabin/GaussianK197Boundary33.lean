@@ -10,6 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK137Boundary
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK137Boundary
 import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PsiQuarterBridge
 import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.GcdStep
+import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.SignedWalkChunks
 
 /-! # Signed Chebyshev boundaries for K197 cells 11 through 33 -/
 
@@ -36,13 +37,363 @@ private def k197Rows : List SignedPsiRow :=
     ⟨115812, 116154, -84000000000000⟩, ⟨116166, 116509, -80000000000000⟩,
     ⟨116521, 116693, -114000000000000⟩]
 
-set_option maxRecDepth 16384 in
--- The block reuses the certified incoming prefix and checks its overlapping rows together.
+/-- Use the same overlapping floor schedule in each checkpoint block. -/
+private def k197Floor (n : ℕ) : ℤ :=
+  signedRowFloor (-1000000000000000) n k197Rows
+
+/-- The certified incoming state of the first block. -/
+private def cursor0 : Edge :=
+  k197Seed
+
+/-- The initial state at checkpoint 1. -/
+private def cursor1 : Edge :=
+  ⟨111795, 111740658692046022, 111741605849325082, 381585869620603, 381590553754195⟩
+
+/-- The initial state at checkpoint 2. -/
+private def cursor2 : Edge :=
+  ⟨112051, 111984792139837369, 111985740780590442, 381585869620603, 381590553754195⟩
+
+/-- The initial state at checkpoint 3. -/
+private def cursor3 : Edge :=
+  ⟨112307, 112310374235520267, 112311325799621341, 381585869620603, 381590553754195⟩
+
+/-- The initial state at checkpoint 4. -/
+private def cursor4 : Edge :=
+  ⟨112563, 112496453859613894, 112497407608301200, 381585869620603, 381590553754195⟩
+
+/-- The initial state at checkpoint 5. -/
+private def cursor5 : Edge :=
+  ⟨112819, 112729098918236518, 112730053977609098, 381585869620603, 381590553754195⟩
+
+/-- The initial state at checkpoint 6. -/
+private def cursor6 : Edge :=
+  ⟨113075, 113008333726967217, 113009288887250951, 381585869620603, 381590553754195⟩
+
+/-- The initial state at checkpoint 7. -/
+private def cursor7 : Edge :=
+  ⟨113331, 113322524331147135, 113323479800779144, 381585869620603, 381590553754195⟩
+
+/-- The initial state at checkpoint 8. -/
+private def cursor8 : Edge :=
+  ⟨113587, 113549487454833461, 113550443422922993, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 9. -/
+private def cursor9 : Edge :=
+  ⟨113843, 113782318936697907, 113783275843481545, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 10. -/
+private def cursor10 : Edge :=
+  ⟨114099, 114050126565418956, 114051085113096892, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 11. -/
+private def cursor11 : Edge :=
+  ⟨114355, 114294692395347867, 114295653045841043, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 12. -/
+private def cursor12 : Edge :=
+  ⟨114611, 114492713672482208, 114493676639359846, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 13. -/
+private def cursor13 : Edge :=
+  ⟨114867, 114795622843453113, 114796587247309740, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 14. -/
+private def cursor14 : Edge :=
+  ⟨115123, 115005371195819818, 115006335669689190, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 15. -/
+private def cursor15 : Edge :=
+  ⟨115379, 115296743157557957, 115297707939890062, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 16. -/
+private def cursor16 : Edge :=
+  ⟨115635, 115518231394613212, 115519196691135581, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 17. -/
+private def cursor17 : Edge :=
+  ⟨115891, 115868015813088604, 115868982484852073, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 18. -/
+private def cursor18 : Edge :=
+  ⟨116147, 116101245931119083, 116102213954054066, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 19. -/
+private def cursor19 : Edge :=
+  ⟨116403, 116334519798166328, 116335489734779497, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 20. -/
+private def cursor20 : Edge :=
+  ⟨116659, 116556169036776143, 116557141380137740, 387405952542179, 387410641104636⟩
+
+/-- The initial state at checkpoint 21. -/
+private def cursor21 : Edge :=
+  ⟨116694, 116602837791559412, 116603810738291755, 387405952542179, 387410641104636⟩
+
+/-- Verify the floors and endpoint of block 0. -/
+private theorem checkPart0 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor1)) 256
+        cursor0 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 1. -/
+private theorem checkPart1 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor2)) 256
+        cursor1 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 2. -/
+private theorem checkPart2 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor3)) 256
+        cursor2 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 3. -/
+private theorem checkPart3 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor4)) 256
+        cursor3 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 4. -/
+private theorem checkPart4 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor5)) 256
+        cursor4 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 5. -/
+private theorem checkPart5 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor6)) 256
+        cursor5 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 6. -/
+private theorem checkPart6 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor7)) 256
+        cursor6 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 7. -/
+private theorem checkPart7 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor8)) 256
+        cursor7 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 8. -/
+private theorem checkPart8 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor9)) 256
+        cursor8 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 9. -/
+private theorem checkPart9 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor10)) 256
+        cursor9 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 10. -/
+private theorem checkPart10 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor11)) 256
+        cursor10 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 11. -/
+private theorem checkPart11 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor12)) 256
+        cursor11 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 12. -/
+private theorem checkPart12 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor13)) 256
+        cursor12 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 13. -/
+private theorem checkPart13 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor14)) 256
+        cursor13 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 14. -/
+private theorem checkPart14 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor15)) 256
+        cursor14 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 15. -/
+private theorem checkPart15 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor16)) 256
+        cursor15 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 16. -/
+private theorem checkPart16 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor17)) 256
+        cursor16 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 17. -/
+private theorem checkPart17 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor18)) 256
+        cursor17 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 18. -/
+private theorem checkPart18 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor19)) 256
+        cursor18 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 19. -/
+private theorem checkPart19 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor20)) 256
+        cursor19 =
+      true := by
+  decide +kernel
+
+/-- Verify the floors and endpoint of block 20. -/
+private theorem checkPart20 :
+    signedWalkEnd (gcdStep 111539 116694) k197Floor (fun finish ↦ decide (finish = cursor21)) 35
+        cursor20 =
+      true := by
+  decide +kernel
+
+section
+
+attribute [local irreducible] signedWalk
+
+/-- Combine the checked blocks from checkpoint 20 onward. -/
+private theorem checkedFrom20 :
+    signedWalk (gcdStep 111539 116694) k197Floor 35 cursor20 = true := by
+  have hz : signedWalk (gcdStep 111539 116694) k197Floor 0 cursor21 = true := by rw [signedWalk]
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart20 hz
+
+/-- Combine the checked blocks from checkpoint 19 onward. -/
+private theorem checkedFrom19 :
+    signedWalk (gcdStep 111539 116694) k197Floor 291 cursor19 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart19 checkedFrom20
+
+/-- Combine the checked blocks from checkpoint 18 onward. -/
+private theorem checkedFrom18 :
+    signedWalk (gcdStep 111539 116694) k197Floor 547 cursor18 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart18 checkedFrom19
+
+/-- Combine the checked blocks from checkpoint 17 onward. -/
+private theorem checkedFrom17 :
+    signedWalk (gcdStep 111539 116694) k197Floor 803 cursor17 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart17 checkedFrom18
+
+/-- Combine the checked blocks from checkpoint 16 onward. -/
+private theorem checkedFrom16 :
+    signedWalk (gcdStep 111539 116694) k197Floor 1059 cursor16 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart16 checkedFrom17
+
+/-- Combine the checked blocks from checkpoint 15 onward. -/
+private theorem checkedFrom15 :
+    signedWalk (gcdStep 111539 116694) k197Floor 1315 cursor15 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart15 checkedFrom16
+
+/-- Combine the checked blocks from checkpoint 14 onward. -/
+private theorem checkedFrom14 :
+    signedWalk (gcdStep 111539 116694) k197Floor 1571 cursor14 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart14 checkedFrom15
+
+/-- Combine the checked blocks from checkpoint 13 onward. -/
+private theorem checkedFrom13 :
+    signedWalk (gcdStep 111539 116694) k197Floor 1827 cursor13 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart13 checkedFrom14
+
+/-- Combine the checked blocks from checkpoint 12 onward. -/
+private theorem checkedFrom12 :
+    signedWalk (gcdStep 111539 116694) k197Floor 2083 cursor12 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart12 checkedFrom13
+
+/-- Combine the checked blocks from checkpoint 11 onward. -/
+private theorem checkedFrom11 :
+    signedWalk (gcdStep 111539 116694) k197Floor 2339 cursor11 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart11 checkedFrom12
+
+/-- Combine the checked blocks from checkpoint 10 onward. -/
+private theorem checkedFrom10 :
+    signedWalk (gcdStep 111539 116694) k197Floor 2595 cursor10 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart10 checkedFrom11
+
+/-- Combine the checked blocks from checkpoint 9 onward. -/
+private theorem checkedFrom9 :
+    signedWalk (gcdStep 111539 116694) k197Floor 2851 cursor9 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart9 checkedFrom10
+
+/-- Combine the checked blocks from checkpoint 8 onward. -/
+private theorem checkedFrom8 :
+    signedWalk (gcdStep 111539 116694) k197Floor 3107 cursor8 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart8 checkedFrom9
+
+/-- Combine the checked blocks from checkpoint 7 onward. -/
+private theorem checkedFrom7 :
+    signedWalk (gcdStep 111539 116694) k197Floor 3363 cursor7 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart7 checkedFrom8
+
+/-- Combine the checked blocks from checkpoint 6 onward. -/
+private theorem checkedFrom6 :
+    signedWalk (gcdStep 111539 116694) k197Floor 3619 cursor6 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart6 checkedFrom7
+
+/-- Combine the checked blocks from checkpoint 5 onward. -/
+private theorem checkedFrom5 :
+    signedWalk (gcdStep 111539 116694) k197Floor 3875 cursor5 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart5 checkedFrom6
+
+/-- Combine the checked blocks from checkpoint 4 onward. -/
+private theorem checkedFrom4 :
+    signedWalk (gcdStep 111539 116694) k197Floor 4131 cursor4 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart4 checkedFrom5
+
+/-- Combine the checked blocks from checkpoint 3 onward. -/
+private theorem checkedFrom3 :
+    signedWalk (gcdStep 111539 116694) k197Floor 4387 cursor3 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart3 checkedFrom4
+
+/-- Combine the checked blocks from checkpoint 2 onward. -/
+private theorem checkedFrom2 :
+    signedWalk (gcdStep 111539 116694) k197Floor 4643 cursor2 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart2 checkedFrom3
+
+/-- Combine the checked blocks from checkpoint 1 onward. -/
+private theorem checkedFrom1 :
+    signedWalk (gcdStep 111539 116694) k197Floor 4899 cursor1 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart1 checkedFrom2
+
+/-- Combine the checked blocks from checkpoint 0 onward. -/
+private theorem checkedFrom0 :
+    signedWalk (gcdStep 111539 116694) k197Floor 5155 cursor0 = true := by
+  exact signed_walk_join_end (gcdStep 111539 116694) k197Floor checkPart0 checkedFrom1
+
+end
+
+/-- The combined walk supplies all twenty-five signed boundary rows. -/
 private theorem k197_rows_checked :
     signedWalk (gcdStep 111539 116694) (fun n ↦ signedRowFloor (-1000000000000000) n k197Rows) 5155
         k197Seed =
-      true := by
-  decide +kernel
+      true :=
+  checkedFrom0
 
 private theorem k197_psi_row {r : SignedPsiRow} (hr : r ∈ k197Rows) (ha : 111539 ≤ r.left + 1)
     (hb : r.right < 116694) (hlt : r.left < r.right) {x : ℝ} (hl : (r.left : ℝ) ≤ x)
