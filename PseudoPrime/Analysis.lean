@@ -71,6 +71,7 @@ public import PseudoPrime.Analysis.ExponentialLogKernel
 public import PseudoPrime.Analysis.PowerLogKernel
 public import PseudoPrime.Analysis.ExponentialPolynomialMoments
 public import PseudoPrime.Analysis.ExponentialAbsoluteVariation
+public import PseudoPrime.Analysis.ExponentialTailComparison
 public import PseudoPrime.Analysis.QuadraticGammaErrorBounds
 public import PseudoPrime.Analysis.PrimitiveReciprocalMainErrorBounds
 public import PseudoPrime.Analysis.ReciprocalZeroMassBounds
