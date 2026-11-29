@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.Analysis.ComputedPhaseRotation
 public import PseudoPrime.Analysis.IntegerIntervalPhaseCells
+public import PseudoPrime.Analysis.RationalHorner16
+import PseudoPrime.Analysis.RationalHorner25
 
 /-! # Computed Taylor, angle doubling, and linear phase propagation -/
 
@@ -18,7 +20,7 @@ namespace PseudoPrime.Analysis
 /-- Round the rational coordinates of the small-angle Taylor polynomial, then
 add one tick for the truncation error. -/
 def computedPhaseTaylor (G : ℤ) (q : ℚ) : IntegerInterval × IntegerInterval :=
-  let z := rationalPhaseTaylor q 25
+  let z := rationalExpHorner (0, q) 24 0
   ((roundedConstant G z.1.num z.1.den).widen 1, (roundedConstant G z.2.num z.2.den).widen 1)
 
 /-- At scales where one tick dominates the Taylor remainder, the computed
@@ -31,6 +33,7 @@ theorem computed_phase_taylor_contains {G : ℤ} {q : ℚ} (hg : 0 < G) (hq : |(
     rw [Rat.cast_def]
     have hd : (0 : ℤ) < a.den := by exact_mod_cast a.den_pos
     simpa only [Int.cast_natCast] using roundedConstant_contains (p := a.num) hg hd
+  simp only [computedPhaseTaylor, rational_horner25_poly]
   apply phase_taylor24_contains hq _ (by simpa only [Int.cast_one] using he)
   have ht :
     complexIntervalContains
