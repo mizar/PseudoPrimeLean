@@ -520,14 +520,12 @@ private def section99EndpointTerm (e : Fin 6) (j : Fin 29 × Fin 2) : ℤ :=
 private def section99EndpointTicks (e : Fin 6) : ℤ :=
   ![1000, 1280, 1450, 1620, 1820, 2150] e
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
--- One check evaluates all six endpoint sums, with 58 phase terms at each endpoint.
 /-- The lower endpoints of the complex products certify the six scalar sums. -/
 private theorem section99_endpoint_check :
     ∀ e : Fin 6,
       section99EndpointTicks e * 1000000 ≤ ∑ j : Fin 29 × Fin 2, section99EndpointTerm e j := by
-  decide +kernel
+  intro e
+  fin_cases e <;> decide +kernel
 
 /-- Soundness of the computed lower endpoint of each doubled phase term. -/
 private theorem section99_endpoint_term {g : Fin 29 → ℝ}
