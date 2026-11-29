@@ -15,22 +15,34 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerRowSum
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
--- The finite rational payload has deeply nested list expressions.
-set_option maxRecDepth 20000
-
 /-- Rational upper cap, rounded outwards to twelve decimal places.
 The next theorem certifies the exact endpoint sum, independently of generation.
 This scalar is used when aggregating the actual Euler finite prefix. -/
 def centerRows2000Upper : ℚ :=
   (1207041143 / 25000000000)
 
-/-- Kernel rational arithmetic verifies the sum of row upper endpoints
-against the proposed cap. This is a numerical certificate, with no
-floating-point premise and no repetition of the root/log checks. -/
+/-- The checked block in its integer tick representation. -/
+private noncomputable def capTicks : List EulerTickRow :=
+  centerTicks2000Part0 ++ centerTicks2000Part1 ++ centerTicks2000Part2 ++ centerTicks2000Part3 ++
+    centerTicks2000Part4 ++
+    centerTicks2000Part5 ++
+    centerTicks2000Part6 ++
+    centerTicks2000Part7 ++
+    centerTicks2000Part8 ++
+    centerTicks2000Part9 ++
+    centerTicks2000Part10 ++
+    centerTicks2000Part11 ++
+    centerTicks2000Part12
+
+/-- Check the common log grid and the cap for the integer endpoint sum. -/
+private theorem cap_check : eulerTickCapCheck capTicks centerRows2000Upper = true := by
+  decide +kernel
+
+/-- The integer sum certifies the upper cap for the decoded rational rows. -/
 theorem centerRows2000_upper_check :
     (centerRows2000.map (fun r ↦ r.hi * Analysis.gammaFiniteEulerUpper r.ratios)).sum ≤
       centerRows2000Upper := by
-  decide +kernel
+  exact euler_tick_cap_sound cap_check
 
 /-- The actual Mangoldt sum on the checked rows is below the certified cap.
 Apply row soundness and the rational sum certificate. This is the real
