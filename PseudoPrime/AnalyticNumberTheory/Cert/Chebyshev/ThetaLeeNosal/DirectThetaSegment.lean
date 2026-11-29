@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.DirectPrimeCount
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.EnvelopeTransfer
+public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.EnvelopeTransfer
 
 /-! # Scalar certificates for direct lower theta segments -/
 
@@ -77,5 +77,29 @@ theorem theta_segment_of_count {P B : ℕ} (cover : ∀ m, 2 ≤ m → m ≤ B �
   apply le_trans _ ht
   apply (div_le_iff₀ (Real.sqrt_pos.2 (lt_of_lt_of_le (by norm_num only) hx))).2
   linarith only [hw', hr, hxb, hentry, Chebyshev.theta_mono hax]
+
+/-- Compare a rational lower endpoint with the existing integer logarithm tick. -/
+def thetaLogTickCheck (a : ℕ) (q : ℚ) : Bool :=
+  decide
+    (q.num * (Joint.scale : ℤ) ≤
+      (q.den : ℤ) * ((Joint.primeTicks Joint.gridTicks (Joint.gridTicks 32) a).1 : ℤ))
+
+/-- At a positive input, a checked endpoint is a lower bound for its logarithm. -/
+theorem theta_log_tick_sound {a : ℕ} {q : ℚ} (ha : a ≠ 0) (h : thetaLogTickCheck a q = true) :
+    (q : ℝ) ≤ Real.log a := by
+  have hi :
+    q.num * (Joint.scale : ℤ) ≤
+      (q.den : ℤ) * ((Joint.primeTicks Joint.gridTicks (Joint.gridTicks 32) a).1 : ℤ) :=
+    of_decide_eq_true h
+  have hs : (0 : ℝ) < Joint.scale := by norm_num only [Joint.scale, Nat.cast_pow, Nat.cast_ofNat]
+  have hd : (0 : ℝ) < q.den := Nat.cast_pos.mpr q.den_pos
+  have hq :
+    (q : ℝ) ≤ ((Joint.primeTicks Joint.gridTicks (Joint.gridTicks 32) a).1 : ℝ) / Joint.scale := by
+    rw [Rat.cast_def]
+    apply (div_le_div_iff₀ hd hs).2
+    rw [mul_comm _ (q.den : ℝ)]
+    exact_mod_cast hi
+  refine hq.trans ((div_le_iff₀ hs).2 ?_)
+  simpa only [mul_comm] using (Joint.primeTicks_sound ha).1
 
 end PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.ThetaLeeNosal

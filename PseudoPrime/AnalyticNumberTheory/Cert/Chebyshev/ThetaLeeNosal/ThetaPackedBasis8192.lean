@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.ThetaLeeNosal.DirectThetaSegment
-public import PseudoPrime.Analysis.LogTaylorBounds
 import all PseudoPrime.Data.Popcount
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Tactic.Ring
@@ -846,10 +845,10 @@ def packedCount8192 (a d : ℕ) : ℕ :=
   countMask d (liveBits basis a (4 * 2 ^ d))
 
 /-- Apply a verified prime count to the lower theta bound across this closed real interval. -/
-theorem packedTile8192 (a b d k r j : ℕ) (e f q u : ℚ) (ha : 1000000 ≤ a)
+theorem packedTile8192 (a b d k r : ℕ) (e f q : ℚ) (ha : 1000000 ≤ a)
     (hb : b < (8192 + 1) * (8192 + 1)) (he : a + 8 * 2 ^ d = b) (hc : packedCount8192 a d = k)
-    (hs : r ^ 2 ≤ a) (hl : PseudoPrime.Analysis.rationalLogIntervalCheck a j 20 q u = true)
-    (hf : f ≤ e + k * q) (hw : (b : ℚ) ≤ e + 5 * r) : ThetaLowerSegment a b e f := by
+    (hs : r ^ 2 ≤ a) (hl : thetaLogTickCheck a q = true) (hf : f ≤ e + k * q)
+    (hw : (b : ℚ) ≤ e + 5 * r) : ThetaLowerSegment a b e f := by
   have ha1 : 1 ≤ a := (by decide : 1 ≤ 1000000).trans ha
   have hwid : 2 * (4 * 2 ^ d) = 8 * 2 ^ d := (Nat.mul_assoc 2 4 (2 ^ d)).symm
   have hend : a + 2 * (4 * 2 ^ d) = b := hwid ▸ he
@@ -859,7 +858,7 @@ theorem packedTile8192 (a b d k r j : ℕ) (e f q u : ℚ) (ha : 1000000 ≤ a)
   change (packedCount8192 a d : ℝ) * Real.log a ≤ _ at hg
   rw [hend, hc] at hg
   have hq : (q : ℝ) ≤ Real.log a := by
-    simpa only [Rat.cast_natCast] using (PseudoPrime.Analysis.rationalLogIntervalCheck_sound hl).1
+    exact theta_log_tick_sound (Nat.ne_of_gt ((by decide : 0 < 1000000).trans_le ha)) hl
   intro hentry
   have hk := mul_le_mul_of_nonneg_left hq (Nat.cast_nonneg (α := ℝ) k)
   have hf' := (Rat.cast_le (K := ℝ)).2 hf
