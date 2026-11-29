@@ -17,6 +17,10 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix1199
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix16395
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix245
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix274
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix346
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSemiprimeRange200
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareRange200
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterHighSupport
