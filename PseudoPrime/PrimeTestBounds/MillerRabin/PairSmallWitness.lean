@@ -9,6 +9,9 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalPointwiseWitness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HalfLogPassData
 import PseudoPrime.LLS.PaperStatements.EndpointLowPrime
+public import PseudoPrime.LLS.PaperStatements.EndpointLowPrimeTight
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalEvenWitness
+import PseudoPrime.NumberTheory.UnitPowerKernelProperness
 
 /-! # The first three fixed prime cutoffs for two-prime divisors -/
 
@@ -176,6 +179,18 @@ theorem semiprime_pointwise_19 {n p q : ℕ} (hn : 1 < n) (ho : Odd n)
   exact semi_pointwise_cap (bound := 19) (next := 23) hn ho hp hq horder hprod hg
     (by norm_num only) hqA gap_pair_19 (by norm_num only) (by decide +kernel)
 
+/-- For an ordered odd semiprime, a tight profile for the larger factor gives
+a rejecting prime at its cutoff under GRH. The prime-gap input rounds the radius square. -/
+theorem semiprime_tight_profile {n p q : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hp : p.Prime) (hq : q.Prime) (horder : p < q) (hprod : n = p * q)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (f : LLS.PaperStatements.LowPrimeProfile) (hlog : Real.log q ≤ f.tightLogCap)
+    (hprime : ∀ r : Fin f.nextPrime, r.val.Prime → r.val ≤ f.bound) :
+    HasRejectingPrime n f.bound := by
+  have hr := LLS.PaperStatements.lowPrimeTight_radius_bounds f
+  exact semi_pointwise_cap hn ho hp hq horder hprod hg hr.1 hlog
+    (LLS.PaperStatements.endpointLowPrimeTight_gap f le_rfl) hr.2 hprime
+
 /-- A proper local passing subgroup with logarithmic level at most `2533 / 500`
 gives a prime rejecting witness through 7 at the certified small radius. -/
 theorem local_pointwise_7 {n m : ℕ} (hn : 1 < n) (ho : Odd n)
@@ -203,5 +218,26 @@ theorem local_pointwise_13 {n m : ℕ} (hn : 1 < n) (ho : Odd n)
       (by norm_num only) (Real.log_nonneg (by norm_num only)) hlevel
   · norm_num only
   · decide +kernel
+
+/-- For an ordered odd semiprime, the larger factor has a proper Fermat
+kernel. A certified radius-eight-or-larger correction and a prime gap
+give a rejecting prime at most the selected cutoff under GRH. -/
+theorem semiprime_shift_cutoff {n p q bound next : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hp : p.Prime) (hq : q.Prime) (horder : p < q) (hprod : n = p * q)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {b d : ℝ} (hb : 8 ≤ b) (hd : d < LLS.PaperStatements.fullEndpointEvenGapCorrection b)
+    (hlog : Real.log q ≤ b + d) (hnext : b ^ 2 < (next : ℝ))
+    (hprimes : ∀ r : Fin next, r.val.Prime → r.val ≤ bound) : HasRejectingPrime n bound := by
+  let : NeZero q := ⟨hq.ne_zero⟩
+  let : Fact q.Prime := ⟨hq⟩
+  have hdiv : q ∣ n := hprod ▸ dvd_mul_left q p
+  have hbad : ¬q - 1 ∣ n - 1 :=
+    hprod ▸ NumberTheory.not_sub_one_dvd_prime_mul_sub_one_of_lt hp hq horder
+  let H := (powMonoidHom (n - 1) : (ZMod q)ˣ →* (ZMod q)ˣ).ker
+  have h := exists_prime_reject_of_local_shift hn ho hdiv H
+    (NumberTheory.local_prime_powerKernel_ne_top_of_not_dvd hbad)
+    (fun _ ha ↦ PrimeTest.strongMR_local_divisorKernel hn ho hdiv ha) hg hb hd hlog
+  rw [add_sub_cancel_right, max_self] at h
+  exact witness_below_threshold h hnext hprimes
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
