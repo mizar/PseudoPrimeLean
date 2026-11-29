@@ -21,6 +21,12 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix16395
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix245
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix274
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix346
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix466
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix120
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix220
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix342
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix423
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix513
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSemiprimeRange200
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareRange200
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterHighSupport

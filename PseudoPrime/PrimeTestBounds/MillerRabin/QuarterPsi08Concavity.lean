@@ -135,9 +135,10 @@ theorem quarter_logPower_deriv2_one {r p b : ℝ} (hr : 0 < r) :
 /-- In the central comparison, increasing the power exponent or decreasing the
 logarithmic degree preserves the lower curvature bound. -/
 private theorem curvature_compare {p k K z : ℝ} (hp : 29 / 25 ≤ p) (hkK : k ≤ K) (hK : K ≤ 5)
-    (hz : 7 ≤ z) : quarterPsi08LogCurvature (29 / 25) K z ≤ quarterPsi08LogCurvature p k z := by
+    (hz : 6 ≤ z) (hkz' : 4 * K ≤ (83 / 25) * z) :
+    quarterPsi08LogCurvature (29 / 25) K z ≤ quarterPsi08LogCurvature p k z := by
   have hpz : 0 ≤ (p + 29 / 25 + 1) * z - 4 * k := by
-    nlinarith only [hp, hkK, hK, hz, mul_nonneg (sub_nonneg.mpr hp) (sub_nonneg.mpr hz)]
+    nlinarith only [hp, hkK, hkz', mul_nonneg (sub_nonneg.mpr hp) (sub_nonneg.mpr hz)]
   have hkz : 0 ≤ 2 * (2 * (29 / 25 : ℝ) + 1) * z - 4 * (K + k - 1) := by linarith only [hkK, hK, hz]
   have h₁ := mul_nonneg (sub_nonneg.mpr hp) (mul_nonneg (show 0 ≤ z by linarith only [hz]) hpz)
   have h₂ := mul_nonneg (sub_nonneg.mpr hkK) hkz
@@ -150,15 +151,17 @@ theorem quarter_psi08_main_curvature {p k z : ℝ} (hp : 29 / 25 ≤ p) (hK : k 
     (hz : 101 / 10 ≤ z) : 0 < quarterPsi08LogCurvature p k z := by
   have h := (quarter_psi08_curvature (sub_nonneg.mpr hz)).1
   rw [show 101 / 10 + (z - 101 / 10) = z by ring] at h
-  exact h.trans_le (curvature_compare hp hK (le_refl _) (by linarith only [hz]))
+  exact
+    h.trans_le (curvature_compare hp hK (le_refl _) (by linarith only [hz]) (by linarith only [hz]))
 
 /-- The closed Euler tail uses degrees at most two and an unshifted logarithm,
 for which the smaller threshold suffices. -/
-theorem quarter_psi08_tail_curvature {p k z : ℝ} (hp : 29 / 25 ≤ p) (hK : k ≤ 2) (hz : 7 ≤ z) :
+theorem quarter_psi08_tail_curvature {p k z : ℝ} (hp : 29 / 25 ≤ p) (hK : k ≤ 2) (hz : 6 ≤ z) :
     0 < quarterPsi08LogCurvature p k z := by
-  have h := (quarter_psi08_curvature (sub_nonneg.mpr hz)).2
-  rw [show 7 + (z - 7) = z by ring] at h
-  exact h.trans_le (curvature_compare hp hK (by norm_num only) hz)
+  have h : 0 < quarterPsi08LogCurvature (29 / 25) 2 z := by
+    unfold quarterPsi08LogCurvature
+    nlinarith only [hz, sq_nonneg (z - 6)]
+  exact h.trans_le (curvature_compare hp hK (by norm_num only) hz (by linarith only [hz]))
 
 /-- A shifted logarithmic power times a real power is convex on a positive
 ray where the curvature polynomial and shifted logarithm are nonnegative. -/
@@ -229,19 +232,32 @@ theorem quarter_psi08_main_convex {p : ℝ} (hp : 29 / 25 ≤ p) {k : ℕ} (hk :
     have h := log_42_lower.trans (Real.log_le_log (by norm_num only) hr)
     exact (quarter_psi08_main_curvature hp (by exact_mod_cast hk) (by linarith only [h])).le
 
-/-- All unshifted logarithmic monomials needed by the Euler tail are convex
-from radius 42 upward. -/
-theorem quarter_psi08_tail_convex {p : ℝ} (hp : 29 / 25 ≤ p) {k : ℕ} (hk : k ≤ 2) :
-    ConvexOn ℝ (Set.Ici 42) (fun r : ℝ ↦ r ^ (-p) * (2 * Real.log r) ^ k) := by
-  have hlog (r : ℝ) (hr : r ∈ Set.Ici (42 : ℝ)) : (7 : ℝ) ≤ 2 * Real.log r := by
-    have h := log_42_lower.trans (Real.log_le_log (by norm_num only) hr)
+/-- A rational logarithm certificate supplies the Euler tail threshold. -/
+private theorem log_25_lower : (3 : ℝ) ≤ Real.log 25 := by
+  have h :=
+    (Analysis.rationalLogIntervalCheck_sound (N := 25) (j := 5) (n := 20) (lo := 3) (hi := 4)
+        (by decide +kernel)).1
+  simpa only [Rat.cast_ofNat] using h
+
+/-- The Euler tail monomials are convex for radii at least 25, where the
+unshifted logarithm is at least six. -/
+theorem uniform_tail_convex {p : ℝ} (hp : 29 / 25 ≤ p) {k : ℕ} (hk : k ≤ 2) :
+    ConvexOn ℝ (Set.Ici 25) (fun r : ℝ ↦ r ^ (-p) * (2 * Real.log r) ^ k) := by
+  have hlog (r : ℝ) (hr : r ∈ Set.Ici (25 : ℝ)) : (6 : ℝ) ≤ 2 * Real.log r := by
+    have h := log_25_lower.trans (Real.log_le_log (by norm_num only) hr)
     linarith only [h]
   have h :=
-    quarter_logPower_convex (a := 42) (p := p) (b := 0) (by norm_num only) k
+    quarter_logPower_convex (a := 25) (p := p) (b := 0) (by norm_num only) k
       (fun r hr ↦ by linarith only [hlog r hr])
       (fun r hr ↦
         (quarter_psi08_tail_curvature hp (by exact_mod_cast hk)
             (by simpa only [zero_add] using hlog r hr)).le)
   simpa only [zero_add] using h
+
+/-- Restrict the Euler tail convexity to the original quarter radius ray. -/
+theorem quarter_psi08_tail_convex {p : ℝ} (hp : 29 / 25 ≤ p) {k : ℕ} (hk : k ≤ 2) :
+    ConvexOn ℝ (Set.Ici 42) (fun r : ℝ ↦ r ^ (-p) * (2 * Real.log r) ^ k) := by
+  exact
+    (uniform_tail_convex hp hk).subset (Set.Ici_subset_Ici.mpr (by norm_num only)) (convex_Ici 42)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

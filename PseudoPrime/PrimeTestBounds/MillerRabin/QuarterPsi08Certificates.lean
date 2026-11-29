@@ -123,6 +123,61 @@ theorem quarter_psi08_gap_right : (1 / 2000 : ℝ) < quarterPsi08Gap (533 / 2) :
 
 /-- Evaluate the gap from below using a radius interval and upper inputs for
 the logarithm and three negative powers. -/
+theorem uniform_gap_lower_inputs {η τ r a b l P S T : ℝ} (hτ : 2 ≤ τ) (ha : 0 < a) (har : a ≤ r)
+    (hrb : r ≤ b) (hx : 1 ≤ r ^ 2) (hl : Real.log (r ^ 2) ≤ l) (hP : (r ^ 2) ^ (-(27 / 25 : ℝ)) ≤ P)
+    (hS : (r ^ 2) ^ (-(29 / 50 : ℝ)) ≤ S) (hT : (r ^ 2) ^ (-(83 / 100 : ℝ)) ≤ T) :
+    let A : ℝ := 27 / 25
+    let C : ℝ := A ^ 5 / 120 * (58721 / 10 ^ 6)
+    let Z : ℝ := 21 / 8 + l
+    let M := fun k : ℕ ↦
+      2 * T * l ^ k + S * Analysis.logPowerTailPoly (29 / 50) k l +
+        3 / 4 * (T * Analysis.logPowerTailPoly (83 / 100) k l)
+    A ^ 5 * (3117 / 400 - 7 / 200 - 61 / 250 * η - 351 / (200 * a)) -
+        (3 * τ / 8 - A ^ 5 * (24439 / 50000)) * b -
+        39 / 1000 * A ^ 2 -
+        (2 * τ * b + 5517 / 1000) * C * P * Z ^ 5 -
+        C * P * quarterMomentPolynomial Z -
+        4 * (3 / 8 * M 0 + 81 / 200 * M 1 + 729 / 5000 * M 2) ≤
+      uniformAnalyticGap η τ r := by
+  have hr := ha.trans_le har
+  have h₀ := moment_upper hx hl hS hT 0
+  have h₁ := moment_upper hx hl hS hT 1
+  have h₂ := moment_upper hx hl hS hT 2
+  rw [Real.log_pow, Nat.cast_ofNat] at hl
+  rw [← Real.rpow_two r, ← Real.rpow_mul hr.le,
+    show 2 * -(27 / 25 : ℝ) = -(54 / 25 : ℝ) by norm_num only] at hP
+  let z : ℝ := 21 / 8 + 2 * Real.log r
+  let Z : ℝ := 21 / 8 + l
+  have hz : 0 ≤ z := by
+    have h := Real.log_nonneg hx
+    rw [Real.log_pow, Nat.cast_ofNat] at h
+    dsimp only [z]
+    linarith only [h]
+  have hZ : z ≤ Z := by exact add_le_add (le_refl _) hl
+  have hp : 0 ≤ r ^ (-(54 / 25 : ℝ)) := Real.rpow_nonneg hr.le _
+  have hpow : r ^ (-(54 / 25 : ℝ)) * z ^ 5 ≤ P * Z ^ 5 :=
+    mul_le_mul hP (pow_le_pow_left₀ hz hZ 5) (pow_nonneg hz _) (hp.trans hP)
+  have hpoly :
+    r ^ (-(54 / 25 : ℝ)) * quarterMomentPolynomial z ≤ P * quarterMomentPolynomial Z := by
+    apply mul_le_mul hP (quarter_moment_polynomial_le hz hZ) _ (hp.trans hP)
+    unfold quarterMomentPolynomial
+    positivity
+  have hrec : (351 : ℝ) / (200 * r) ≤ 351 / (200 * a) :=
+    div_le_div_of_nonneg_left (by norm_num only) (mul_pos (by norm_num only) ha)
+      (mul_le_mul_of_nonneg_left har (by norm_num only))
+  have hcond :
+    (2 * τ * r + 5517 / 1000) * (r ^ (-(54 / 25 : ℝ)) * z ^ 5) ≤
+      (2 * τ * b + 5517 / 1000) * (P * Z ^ 5) :=
+    mul_le_mul (add_le_add (mul_le_mul_of_nonneg_left hrb (by linarith only [hτ])) le_rfl) hpow
+      (mul_nonneg hp (pow_nonneg hz _))
+      (add_nonneg (mul_nonneg (by linarith only [hτ]) (hr.le.trans hrb)) (by norm_num only))
+  dsimp only [uniformAnalyticGap, quarterEulerClosedTailCap]
+  dsimp only [z, Z] at hcond hpoly
+  have ht : 0 ≤ 3 * τ / 8 - (27 / 25 : ℝ) ^ 5 * (24439 / 50000) := by linarith only [hτ]
+  have hlin := mul_le_mul_of_nonneg_left hrb ht
+  linarith only [h₀, h₁, h₂, hrec, hcond, hpoly, hlin]
+
+/-- Specialize the endpoint evaluation to the original quarter coefficient. -/
 private theorem gap_lower_of_inputs {r a b l P S T : ℝ} (ha : 0 < a) (har : a ≤ r) (hrb : r ≤ b)
     (hx : 1 ≤ r ^ 2) (hl : Real.log (r ^ 2) ≤ l) (hP : (r ^ 2) ^ (-(27 / 25 : ℝ)) ≤ P)
     (hS : (r ^ 2) ^ (-(29 / 50 : ℝ)) ≤ S) (hT : (r ^ 2) ^ (-(83 / 100 : ℝ)) ≤ T) :

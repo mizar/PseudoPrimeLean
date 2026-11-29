@@ -11,6 +11,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373
 import PseudoPrime.Analysis.LogTaylorBounds
 
 public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373Bounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareCommon
 import PseudoPrime.PrimeTestBounds.MillerRabin.SquareSeed89Stage414
@@ -66,6 +67,18 @@ private theorem square373 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (
       primeSeed373_weight_bounds primeSeed373_labels.2.1 hbudget hcard
       (fun r hr ↦ PrimeTest.strongMR_local_divisorKernel hn ho hdiv hr)
 
+/-- An odd integer with a prime-square divisor and logarithm at most 55
+has a prime rejecting base at most 373 from the checked weighted-count stages. -/
+theorem square_witness_373_to_55 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) (hU : Real.log n ≤ 55) : HasRejectingPrime n 373 := by
+  by_cases h : p ≤ 1054033525
+  · obtain ⟨r, hr, hb, hf⟩ := square_reject_le1054 hn ho hp hdiv h
+    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans (by norm_num only : (89 : ℝ) ≤ 373), hf⟩
+  · obtain ⟨r, hr, hb, hf⟩ :=
+      square373 hn ho hp hdiv (bound55 hn hdiv hU)
+        (square_factor_budget_414 (Nat.succ_le_of_lt (Nat.lt_of_not_ge h)))
+    exact ⟨r, hr, Nat.cast_le.mpr hb, hf⟩
+
 /-- An odd integer with a prime-square divisor and logarithm between 42.5
 and 55 has a rejecting prime below one quarter of its squared logarithm.
 Direct divisors and existing weighted-product stages supply primes at most 373. -/
@@ -76,12 +89,6 @@ theorem quarter_square_425_55 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prim
         (r : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
   have hB : (373 : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 := by nlinarith only [hL]
-  by_cases h : p ≤ 1054033525
-  · obtain ⟨r, hr, hb, hf⟩ := square_reject_le1054 hn ho hp hdiv h
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans ((by norm_num only : (89 : ℝ) ≤ 373).trans hB), hf⟩
-  · obtain ⟨r, hr, hb, hf⟩ :=
-      square373 hn ho hp hdiv (bound55 hn hdiv hU)
-        (square_factor_budget_414 (Nat.succ_le_of_lt (Nat.lt_of_not_ge h)))
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans hB, hf⟩
+  exact (square_witness_373_to_55 hn ho hp hdiv hU).mono hB
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

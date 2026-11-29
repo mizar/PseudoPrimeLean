@@ -44,6 +44,11 @@ private theorem log_power_poly_deriv (e : ℝ) (P : Polynomial ℝ) {y : ℝ} (h
     rw [Real.rpow_sub_one hy.ne']
     ring
 
+/-- A logarithmic polynomial times a real power is differentiable at positive radii. -/
+theorem log_power_poly_differentiable (e : ℝ) (P : Polynomial ℝ) {r : ℝ} (hr : 0 < r) :
+    DifferentiableAt ℝ (logPowerPoly e P) r :=
+  (log_power_poly_deriv e P hr).differentiableAt
+
 private theorem log_power_curvature_eval (p : ℝ) (P : Polynomial ℝ) (x : ℝ) :
     (logPowerDiff (-p - 1) (logPowerDiff (-p) P)).eval x = (logPowerCurvature p P).eval x := by
   simp only [logPowerDiff, logPowerCurvature, Polynomial.derivative_add, Polynomial.derivative_mul,
