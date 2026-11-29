@@ -9,7 +9,6 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ProfileCert
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleExp
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ProfileCert
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighProfileGrid
 
 /-! # A fixed K186 one-sided conductor coefficient sum -/
 
@@ -17,14 +16,14 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Translate the checked unshifted K186 coefficients once to 58. -/
 private def conductorRow : Array ℤ :=
-  highGammaShiftInt 84 58 k186GridBase
+  k186HornerShift 58
 
 /-- Relate the translated integer row to the analytic power basis. -/
 private theorem conductor_entry (i : ℕ) (hi : i < 84) :
     (conductorRow[i]?.getD 0 : ℚ) =
       (k186GammaDen : ℚ) *
         (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 58)).coeff i := by
-  simpa only [conductorRow, Int.cast_ofNat] using k186_cached_shift 58 hi
+  simpa only [conductorRow, Int.cast_ofNat] using k186_horner_entry 58 hi
 
 /-- Sum the positive translated numerators with the monomial bound weights.
 The exponential is checked separately, so the shift is evaluated once. -/

@@ -32,13 +32,11 @@ private def rounded27 : Fin 20 → ℤ :=
 private def roundedCoeff (table : Fin 20 → ℤ) (j : Fin 20) : ℚ :=
   (table j : ℚ) / 1000000000000000000
 
-set_option maxHeartbeats 1000000 in
 -- Check all twenty rational coefficient bounds once for every cell.
 private theorem rounded19_check (j : Fin 20) :
     poly19LinearUpper {j.val} id (fun _ ↦ -1) ≤ roundedCoeff rounded19 j := by
   fin_cases j <;> decide +kernel
 
-set_option maxHeartbeats 1000000 in
 -- Check all twenty rational coefficient bounds once for every cell.
 private theorem rounded27_check (j : Fin 20) :
     tailPoly27LinearUpper {j.val} id (fun _ ↦ -1) ≤ roundedCoeff rounded27 j := by

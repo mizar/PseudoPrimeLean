@@ -9,12 +9,11 @@ module
 public import PseudoPrime.Analysis.GaussianSignedResolventWeight
 public import PseudoPrime.Analysis.GammaSignedResolventWeight
 public import PseudoPrime.Analysis.SignedExponentialMoments
+import Mathlib.Tactic.Ring
 
 /-! # Gaussian and Gamma Euler-weight comparison -/
 
 @[expose] public section
-
-set_option maxRecDepth 32768
 
 namespace PseudoPrime.Analysis
 
@@ -54,9 +53,49 @@ theorem list_real_sum_eq_cast_rat_sum (l : List (ℚ × ℚ)) (n : ℕ) :
       norm_num only [Rat.cast_mul, Rat.cast_sub, Rat.cast_pow, Rat.cast_ofNat]
     rw [hterm, ih]
 
-/-- The first 64 reflected moments are nonnegative by exact rational arithmetic. -/
+/-- Integer node and coefficient numerators over 200 and 2000000000. -/
+private def differenceTicks : List (ℤ × ℤ) :=
+  [(110, 284090057), (139, 476978020), (175, -3420470740), (220, 17989882600), (277, -41517919060),
+    (350, 81475155060), (441, -116052806080), (555, 97714836900), (700, -48772917900),
+    (882, 14907570580), (1111, -2644728480), (1400, 214900900), (130, 0), (160, -286385043),
+    (200, -889609864), (260, 0), (340, -2457328716), (460, 3515093349), (640, 179551790),
+    (900, -850483446), (1400, 141294225)]
+
+/-- The tick representation agrees with the combined analytic coefficients. -/
+private theorem difference_ticks_eq :
+    differenceTicks.map (fun r ↦ ((r.1 : ℚ) / 200, (r.2 : ℚ) / 2000000000)) =
+      gaussianGammaDifferenceCoefficients := by
+  decide +kernel
+
+/-- Decode the integer moment by the common scale, without per-term rational reduction. -/
+private theorem difference_moment_decode (rows : List (ℤ × ℤ)) (n : ℕ) :
+    ((rows.map fun r ↦ (r.2 : ℚ) / 2000000000 * (7 - (r.1 : ℚ) / 200) ^ n).sum) =
+      (((rows.map fun r ↦ r.2 * (1400 - r.1) ^ n).sum : ℤ) : ℚ) / (2000000000 * 200 ^ n) := by
+  induction rows with
+  | nil => simp only [List.map_nil, List.sum_nil, Int.cast_zero, zero_div]
+  | cons r rs
+    ih =>
+    simp only [List.map_cons, List.sum_cons, Int.cast_add, Int.cast_mul, Int.cast_pow, Int.cast_sub,
+      Int.cast_ofNat, add_div, ih]
+    congr 1
+    rw [show (7 : ℚ) - (r.1 : ℚ) / 200 = (1400 - (r.1 : ℚ)) / 200 by ring, div_pow,
+      div_mul_div_comm]
+
+/-- Integer sign checks for the first 64 reflected moments. -/
+private theorem difference_ticks_nonneg :
+    ∀ n ∈ Finset.range 64, 0 ≤ (differenceTicks.map fun r ↦ r.2 * (1400 - r.1) ^ n).sum := by
+  decide +kernel
+
+/-- The first 64 reflected moments are nonnegative by the checked integer signs. -/
 private theorem gaussianGammaDifference_small_moments :
-    ∀ n ∈ Finset.range 64, 0 ≤ gaussianGammaDifferenceMoment n := by decide +kernel
+    ∀ n ∈ Finset.range 64, 0 ≤ gaussianGammaDifferenceMoment n := by
+  intro n hn
+  rw [gaussianGammaDifferenceMoment, ← difference_ticks_eq, List.map_map]
+  change 0 ≤ ((differenceTicks.map fun r ↦ (r.2 : ℚ) / 2000000000 * (7 - (r.1 : ℚ) / 200) ^ n).sum)
+  rw [difference_moment_decode]
+  exact
+    div_nonneg ((Int.cast_nonneg_iff (R := ℚ)).mpr (difference_ticks_nonneg n hn))
+      (mul_nonneg (by norm_num only) (pow_nonneg (by norm_num only) _))
 
 /-- Every reflected tail scale lies between zero and the leading reflected scale. -/
 private theorem gaussianGammaDifference_tail_range :

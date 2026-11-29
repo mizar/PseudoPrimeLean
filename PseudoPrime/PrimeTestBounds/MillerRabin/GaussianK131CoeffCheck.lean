@@ -1569,6 +1569,72 @@ private def poly27PrefFormula (k : ℕ) : ℚ :=
       (shiftedCoeff 20 (momentRowAt inverseCoeff (19 / 16)) h k +
         shiftedCoeff 20 gammaRemainderRat h k)
 
+/-- The inverse backward moment row used by the shifted coefficient check. -/
+private def savedInverseMoment : List ℚ :=
+  [16137535984833796448326844416 / 37589973457545958193355601,
+    1008595999052112278020427776 / 1978419655660313589123979,
+    31518624970378508688138368 / 104127350297911241532841,
+    1969914060648656793008648 / 16441160573354406557817,
+    10247950673646436581600 / 288441413567621167681, 128099383420580457270 / 15181127029874798299,
+    58598386360415611876 / 35955300860229785445, 14649596590103902969 / 52986759162443894340,
+    8325650223417488 / 232398066501946905, 520353138963593 / 110083294658816955,
+    16069439772056 / 28969288068109725, 182607270137 / 3049398744011550,
+    1254458537 / 252205911158850, 1254458537 / 2760991027423200, 4578338 / 222514079512725,
+    2289169 / 1405352081133000, 937 / 8218433223000, 937 / 117653359824000, 1 / 3096141048000,
+    1 / 49538256768000]
+
+/-- The Gamma backward moment row used by the shifted coefficient check. -/
+private def savedGammaMoment : List ℚ :=
+  [252148999763028069505106944 / 104127350297911241532841,
+    15759312485189254344069184 / 5480386857784802185939,
+    984668588910760775336643 / 576882827135242335362,
+    984091706083625533001281 / 1457388194867980636704,
+    3819810308729710078591 / 19176160458789218904, 1257822640318100933191 / 26913909415844517760,
+    3782465900898731365 / 424956464460702912, 53014192819611687673 / 37575097910209520640,
+    2075281489596571 / 10300191313105680, 294717051011567 / 11152086835242240,
+    285630821787 / 95107953029600, 7066656792691 / 23786999620876800,
+    31031847389 / 1251947348467200, 4569172819 / 2741105773486080, 46289 / 404599789440,
+    796883 / 90599378688000, 1129 / 1942676736000, 41 / 1283582361600, 1 / 731867136000,
+    1 / 35129622528000]
+
+/-- Verify each complete backward row once. -/
+private theorem saved_inverse_moment_eq :
+    momentSuffix inverseCoeff (19 / 16) 20 0 = savedInverseMoment := by decide +kernel
+
+/-- Verify the complete Gamma backward row before the coefficient checks. -/
+private theorem saved_gamma_moment_eq :
+    momentSuffix gammaInputRat (19 / 16) 20 0 = savedGammaMoment := by decide +kernel
+
+/-- The stored inverse row provides the original moment at every index. -/
+private theorem inverse_moment_ready :
+    (fun k ↦ savedInverseMoment.getD k 0) = momentRowAt inverseCoeff (19 / 16) := by
+  funext k
+  rw [momentRowAt, saved_inverse_moment_eq]
+
+/-- Read the Gamma remainder from the stored moment row and the same input. -/
+private def gammaRemainderReady (k : ℕ) : ℚ :=
+  (17 / 10) * savedGammaMoment.getD k 0 + ((5 / 12) / (2 - 19 / 16)) * gammaInputRat k
+
+/-- The cached Gamma remainder agrees with its analytic formula at every index. -/
+private theorem gamma_remainder_ready : gammaRemainderReady = gammaRemainderRat := by
+  funext k
+  simp only [gammaRemainderReady, gammaRemainderRat, momentRowAt, saved_gamma_moment_eq]
+
+/-- Evaluate the existing shifted formula using both stored rows. -/
+private def poly27PrefReady (k : ℕ) : ℚ :=
+  let s : ℚ := 519674 / 1000000
+  let t : ℚ := 123 / 10
+  let h : ℚ := 9 / 4
+  let cR : ℚ := 486361785475175632772883470102367621 / 1000000000000000000000000000000000000
+  (-2 * t / s + cR) * shiftedCoeff 20 inverseCoeff h k -
+    3 *
+      (shiftedCoeff 20 (fun j ↦ savedInverseMoment.getD j 0) h k +
+        shiftedCoeff 20 gammaRemainderReady h k)
+
+/-- Replacing backward moment computation with the checked rows preserves the formula. -/
+private theorem poly27_pref_ready_eq (k : ℕ) : poly27PrefReady k = poly27PrefFormula k := by
+  rw [poly27PrefReady, poly27PrefFormula, inverse_moment_ready, gamma_remainder_ready]
+
 private def poly27PrefCoeff (k : ℕ) : ℚ :=
   ([-240643537688418040307820478936844499523412060710033478743501422151577197393112163446365706729607 /
             1216379664886200144397119394821108785756310522036224000000000000000000000000000000000000000,
@@ -1613,8 +1679,12 @@ private def poly27PrefCoeff (k : ℕ) : ℚ :=
         List ℚ).getD
     k 0
 
-private theorem poly27_pref_small (k : Fin 20) :
-    poly27PrefCoeff k.val = poly27PrefFormula k.val := by fin_cases k <;> decide +kernel
+/-- Check each stored prefactor coefficient against the cached formula. -/
+private theorem poly27_pref_check (k : Fin 20) : poly27PrefCoeff k.val = poly27PrefReady k.val := by
+  fin_cases k <;> decide +kernel
+
+private theorem poly27_pref_small (k : Fin 20) : poly27PrefCoeff k.val = poly27PrefFormula k.val :=
+  (poly27_pref_check k).trans (poly27_pref_ready_eq k.val)
 
 private theorem poly27_pref_eq (k : ℕ) : poly27PrefCoeff k = poly27PrefFormula k := by
   by_cases hk : k < 20

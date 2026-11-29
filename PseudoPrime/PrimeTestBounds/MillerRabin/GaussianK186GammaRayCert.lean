@@ -32,8 +32,7 @@ private theorem shifted_row_poly :
   apply Finsupp.ext
   intro i
   by_cases hi : i ≤ 83
-  · have h := k186_cached_shift 65 (Nat.lt_succ_of_le hi)
-    simp only [k186_shifted_ok, Int.cast_ofNat] at h
+  · have h := k186_shifted_entry (Nat.lt_succ_of_le hi)
     rw [shiftedRow.poly_coeff hi]
     change (k186GridShift[i]?.getD 0 : ℚ) / k186GammaDen = _
     rw [h, mul_comm, mul_div_cancel_right₀ _ (by decide +kernel)]

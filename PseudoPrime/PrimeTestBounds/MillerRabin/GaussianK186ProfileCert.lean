@@ -10,6 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighProfileSign
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighIntProfile
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighIntProfile
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighProfileGrid
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianAffineHorner
 import Mathlib.Tactic.FinCases
 
 /-! # Checked integer profile at the K186 boundary -/
@@ -197,76 +198,6 @@ private def k186GridShift : Array ℤ :=
   ]
 
 set_option linter.style.longLine false in
-/-- The integer powers of the K186 boundary used by the shift convolution. -/
-private def k186GridPowers : Array ℤ :=
-  #[1, 65, 4225, 274625, 17850625, 1160290625, 75418890625, 4902227890625, 318644812890625,
-    20711912837890625, 1346274334462890625, 87507831740087890625, 5688009063105712890625,
-    369720589101871337890625, 24031838291621636962890625, 1562069488955406402587890625,
-    101534516782101416168212890625, 6599743590836592050933837890625,
-    428983333404378483310699462890625, 27883916671284601415195465087890625,
-    1812454583633499091987705230712890625, 117809547936177440979200839996337890625,
-    7657620615851533663648054599761962890625, 497745340030349688137123548984527587890625,
-    32353447101972729728913030683994293212890625, 2102974061628227432379346994459629058837890625,
-    136693314005834783104657554639875888824462890625,
-    8885065410379260901802741051591932773590087890625,
-    577529251674651958617178168353475630283355712890625,
-    37539401358852377310116580942975915968418121337890625,
-    2440061088325404525157577761293434537947177886962890625,
-    158603970741151294135242554484073244966566562652587890625,
-    10309258098174834118790766041464760922826826572418212890625,
-    670101776381364217721399792695209459983743727207183837890625,
-    43556615464788674151890986525188614898943342268466949462890625,
-    2831180005211263819872914124137259968431317247450351715087890625,
-    184026700338732148291739418068921897948035621084272861480712890625,
-    11961735522017589638963062174479923366622315370477735996246337890625,
-    777512808931143326532599041341195018830450499081052839756011962890625,
-    50538332580524316224618937687177676223979282440268434584140777587890625,
-    3284991617734080554600230949666548954558653358617448247969150543212890625,
-    213524455152715236049015011728325682046312468310134136117994785308837890625,
-    13879089584926490343185975762341169333010310440158718847669661045074462890625,
-    902140823020221872307088424552176006645670178610316725098527967929840087890625,
-    58639153496314421699960747595891440431968561609670587131404317915439605712890625,
-    3811544977260437410497448593732943628077956504628588163541280664503574371337890625,
-    247750423521928431682334158592641335825067172800858230630183243192732334136962890625,
-    16103777528925348059351720308521686828629366232055784990961910807527601718902587890625,
-    1046745539380147623857861820053909643860908805083626024412524202489294111728668212890625,
-    68038460059709595550761018303504126850959072330435691586814073161804117262363433837890625,
-    4422499903881123710799466189727768245312339701478319953142914755517267622053623199462890625,
-    287462493752273041201965302332304935945302080596090796954289459108622395433485507965087890625,
-    18685062093897747678127744651599820836444635238745901802028814842060455703176558017730712890625,
-    1214529036103353599078303402353988354368901290518483617131872964733929620706476271152496337890625,
-    78944387346717983940089721153009243033978583883701435113571742707705425345920957624912261962890625,
-    5131385177536668956105831874945600797208607952440593282382163276000852647484862245619297027587890625,
-    333540036539883482146879071871464051818559516908638563354840612940055422086516045965254306793212890625,
-    21680102375092426339547139671645163368206368599061506618064639841103602435623542987741529941558837890625,
-    1409206654381007712070564078656935618933413958938997930174201589671734158315530294203199446201324462890625,
-    91598432534765501284586665112700815230671907331034865461323103328662720290509469123207964003086090087890625,
-    5953898114759757583498133232325552989993673976517266254986001716363076818883115493008517660200595855712890625,
-    387003377459384242927378660101160944349588808473622306574090111563599993227402507045553647913038730621337890625,
-    25155219534859975790279612906575461382723272550785449927315857251633999559781162957960987114347517490386962890625,
-    1635089269765898426368174838927404989877012715801054245275530721356209971385775592267464162432588636875152587890625,
-    106280802534783397713931364530281324342005826527068525942909496888153648140075413497385170558118261396884918212890625,
-    6908252164760920851405538694468286082230378724259454186289117297729987129104901877330036086277686990797519683837890625,
-    449036390709459855341360015140438595344974617076864522108792624352449163391818622026452345608049654401838779449462890625,
-    29187365396114890597188400984128508697423350109996193937071520582909195620468210431719402464523227536119520664215087890625,
-    1897178750747467888817246063968353065332517757149752605909648837889097715330433678061761160194009789847768843173980712890625,
-    123316618798585412773120994157942949246613654214733919384127174462791351496478189074014475412610636340104974806308746337890625,
-    8015580221908051830252864620266291701029887523957704759968266340081437847271082289810940901819691362106823362410068511962890625,
-    521012714424023368966436200317308960566942689057250809397937312105293460072620348837711158618279938536943518556654453277587890625,
-    33865826437561518982818353020625082436851274788721302610865925286844074904720322674451225310188196004901328706182539463043212890625,
-    2201278718441498733883192946340630358395332861266884669706285143644864868806820973839329645162232740318586365901865065097808837890625,
-    143083116698697417702407541512140973295696635982347503530908534336916216472443363299556426935545128120708113783621229231357574462890625,
-    9300402585415332150656490198289163264220281338852587729509054731899554070708818614471167750810433327846027395935379900038242340087890625,
-    604526168051996589792671862888795612174318287025418202418088557573471014596073209940625903802678166309991780735799693502485752105712890625,
-    39294200923379778336523671087771714791330688656652183157175756242275615948744758646140683747174080810149465747826980077661573886871337890625,
-    2554123060019685591874038620705161461436494762682391905216424155747915036668409311999144443566315252659715273608753705048002302646636962890625,
-    166017998901279563471812510345835494993372159574355473839067570123614477383446605279944388831810491422881492784568990828120149672031402587890625,
-    10791169928583171625667813172479307174569190372333105799539392058034941029924029343196385274067681942487297030996984403827809728682041168212890625,
-    701426045357906155668407856211154966346997374201651876970060483772271166945061907307765042814399326261674307014803986248807632364332675933837890625,
-    45592692948263900118446510653725072812554829323107372003053931445197625851429023975004727782935956207008829955962259106172496103681623935699462890625,
-    2963525041637153507699023192492129732816063906001979180198505543937845680342886558375307305890837153455573947137546841901212246739305555820465087890625]
-
-set_option linter.style.longLine false in
 /-- The positive common denominator of the unshifted rational K186 profile. -/
 private def k186GammaDen : ℕ :=
   6210198357518072316025588470482470287353682727026157722690353053791710036458797286664311194664248052097066662501216347295632842785627166599244142681784320000000000000000000
@@ -321,195 +252,34 @@ private theorem k186_cached_entry (i : ℕ) (hi : i < 84) :
   change _ / (k186GammaDen : ℚ) = _ at h
   exact ((div_eq_iff (by decide : (k186GammaDen : ℚ) ≠ 0)).mp h).trans (mul_comm _ _)
 
-/-- Translate the checked stored coefficients at an arbitrary integer origin. -/
-private theorem k186_cached_shift (a : ℤ) {i : ℕ} (hi : i < 84) :
-    ((highGammaShiftInt 84 a k186GridBase)[i]?.getD 0 : ℚ) =
+/-- Evaluate the translated numerator row by one integer Horner substitution. -/
+private def k186HornerShift (a : ℤ) : Array ℤ :=
+  gaussianFastAffineRow 83 a 1 (fun j ↦ k186GridBase[j]?.getD 0)
+
+/-- The Horner row gives the translated coefficient after clearing the common denominator. -/
+private theorem k186_horner_entry (a : ℤ) {i : ℕ} (hi : i < 84) :
+    ((k186HornerShift a)[i]?.getD 0 : ℚ) =
       (k186GammaDen : ℚ) *
-        (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C (a : ℚ))).coeff i :=
-  high_gamma_shift_int_cast 84 a k186GridBase k186GammaDen HighGaussianKernel.k186.ratProfile
-    (Nat.succ_le_succ (high_rat_profile_degree .k186)) k186_cached_entry hi
+        (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C (a : ℚ))).coeff
+          i := by
+  rw [k186HornerShift, gaussian_fast_affine_eq]
+  have h :=
+    gaussian_affine_int_coeff HighGaussianKernel.k186.ratProfile 83 a 1 (k186GammaDen : ℤ)
+      (fun j ↦ k186GridBase[j]?.getD 0) (high_rat_profile_degree .k186)
+      (fun j hj ↦ by simpa only [Int.cast_natCast] using k186_cached_entry j (Nat.lt_succ_of_le hj))
+      (Nat.le_of_lt_succ hi)
+  simpa only [Int.cast_one, Int.cast_natCast, Polynomial.C_1, one_mul] using h
 
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_0 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 0 8 = true := by cbv
+/-- The stored profile at 65 equals the result of a single Horner substitution. -/
+private theorem k186_horner_shift65 : k186HornerShift 65 = k186GridShift := by decide +kernel
 
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_1 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 8 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_2 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 16 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_3 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 24 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_4 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 32 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_5 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 40 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_6 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 48 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_7 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 56 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_8 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 64 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_9 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 72 8 = true := by cbv
-
-/-- Check powers of the translation point in the specified block. -/
-private theorem powCheck_10 :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers 80 8 = true := by cbv
-
-/-- Check powers of the translation point in the certified blocks. -/
-private theorem powCheck_family (k : Fin 11) :
-    highGammaScalarEqBlock 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers (8 * k.val) 8 = true := by
-  fin_cases k
-  · exact powCheck_0
-  · exact powCheck_1
-  · exact powCheck_2
-  · exact powCheck_3
-  · exact powCheck_4
-  · exact powCheck_5
-  · exact powCheck_6
-  · exact powCheck_7
-  · exact powCheck_8
-  · exact powCheck_9
-  · exact powCheck_10
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_0 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 0
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_1 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 8
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_2 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 16
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_3 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 24
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_4 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 32
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_5 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 40
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_6 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 48
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_7 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 56
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_8 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 64
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_9 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 72
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the specified block. -/
-private theorem shiftCheck_10 :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift 80
-        8 =
-      true := by
-  cbv
-
-/-- Check translated coefficients in the certified blocks. -/
-private theorem shiftCheck_family (k : Fin 11) :
-    highGammaScalarEqBlock 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers) k186GridShift
-        (8 * k.val) 8 =
-      true := by
-  fin_cases k
-  · exact shiftCheck_0
-  · exact shiftCheck_1
-  · exact shiftCheck_2
-  · exact shiftCheck_3
-  · exact shiftCheck_4
-  · exact shiftCheck_5
-  · exact shiftCheck_6
-  · exact shiftCheck_7
-  · exact shiftCheck_8
-  · exact shiftCheck_9
-  · exact shiftCheck_10
-
-/-- Combine the entry checks for this stage into the complete row identity. -/
-private theorem powers_ok :
-    (Array.ofFn (fun i : Fin 84 ↦ (fun i ↦ (65 : ℤ) ^ i) i.val)) = k186GridPowers := by
-  refine
-    high_gamma_row_of_scalar_blocks 84 (fun i ↦ (65 : ℤ) ^ i) k186GridPowers (by decide : 0 < 8)
-      (by rfl) ?_
-  intro k hk
-  have hbound : 8 * k < 8 * 11 := hk.trans_le (by decide)
-  exact powCheck_family ⟨k, Nat.lt_of_mul_lt_mul_left hbound⟩
-
-/-- Combine the entry checks for this stage into the complete row identity. -/
-private theorem shift_num_ok :
-    (Array.ofFn (fun i : Fin 84 ↦ (highGammaShiftCoeff 84 k186GridBase k186GridPowers) i.val)) =
-      k186GridShift := by
-  refine
-    high_gamma_row_of_scalar_blocks 84 (highGammaShiftCoeff 84 k186GridBase k186GridPowers)
-      k186GridShift (by decide : 0 < 8) (by rfl) ?_
-  intro k hk
-  have hbound : 8 * k < 8 * 11 := hk.trans_le (by decide)
-  exact shiftCheck_family ⟨k, Nat.lt_of_mul_lt_mul_left hbound⟩
-
-/-- The staged integer arithmetic recovers the translated row at 65. -/
-private theorem k186_shifted_ok : highGammaShiftInt 84 65 k186GridBase = k186GridShift := by
-  unfold highGammaShiftInt
-  rw [powers_ok]
-  exact shift_num_ok
+/-- The stored row at 65 represents the analytic polynomial with the original scale. -/
+private theorem k186_shifted_entry {i : ℕ} (hi : i < 84) :
+    (k186GridShift[i]?.getD 0 : ℚ) =
+      (k186GammaDen : ℚ) *
+        (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65)).coeff i := by
+  have h := k186_horner_entry 65 hi
+  simpa only [k186_horner_shift65, Int.cast_ofNat] using h
 
 /-- Test nonnegativity of a finite block of the translated profile. -/
 private def checkedNonneg (a : Array ℤ) (start count : ℕ) : Bool :=
@@ -576,8 +346,7 @@ public theorem k186_profile_grid_check : highIntProfileSignCheck .k186 65 = true
       (List.all_eq_true.mp (k186_positive_blocks ⟨i / 8, hk'⟩) (i % 8)
         (List.mem_range.mpr (Nat.mod_lt i (by decide))))
   rw [Nat.add_comm, Nat.mod_add_div] at h
-  have hp := k186_cached_shift 65 hi
-  rw [k186_shifted_ok] at hp
+  have hp := k186_shifted_entry hi
   have hD : (0 : ℚ) < k186GammaDen := by norm_num only [k186GammaDen]
   have hcoeff :
     0 ≤ (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65)).coeff i :=
