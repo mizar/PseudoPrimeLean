@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefixUpper
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerBuckets
 
 /-! Certified lower bound for Chebyshev psi at 1000. -/
 
@@ -34,14 +35,37 @@ theorem refined_psi_row_lower {n : ℕ} {r : RefinedEulerAtom}
   · have hz := ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hn
     simp only [refinedPsiLower, ite_eq_right hn, Rat.cast_zero, hz, le_refl]
 
-set_option maxRecDepth 1000000 in
--- Kernel reduction checks the finite rational sum.
+/-- Exact rational refinedpsi totals for the sixteen certified buckets. -/
+private def refinedPsiTotals : Fin 16 → ℚ
+  | 0 => 61644083677 / 1000000000
+  | 1 => 32297080707 / 500000000
+  | 2 => 12813682481 / 200000000
+  | 3 => 30246632403 / 500000000
+  | 4 => 35702078961 / 500000000
+  | 5 => 15919812253 / 250000000
+  | 6 => 60350610933 / 1000000000
+  | 7 => 67871213733 / 1000000000
+  | 8 => 10857791061 / 200000000
+  | 9 => 3282426489 / 50000000
+  | 10 => 35757067059 / 500000000
+  | 11 => 60527797553 / 1000000000
+  | 12 => 13380004809 / 200000000
+  | 13 => 32123311193 / 500000000
+  | 14 => 27342310301 / 500000000
+  | _ => 5595634153 / 125000000
+
+/-- Verify each stored total by computing its direct row sum. -/
+private theorem refinedPsi_total_eq (i : Fin 16) :
+    refinedEulerBucketSum RefinedEulerAtom.lo i = refinedPsiTotals i := by
+  fin_cases i <;> decide +kernel
+
 /-- The rational lower row sum is greater than 24917/25. -/
 theorem refined_psi_rational_lower :
     (24917 / 25 : ℚ) < ∑ n ∈ refinedEulerPrefixSet, refinedPsiLower n (refinedEulerData n) := by
+  rw [refined_euler_sum_eq_totals refinedPsiLower RefinedEulerAtom.lo
+    (fun _ _ hp ↦ ite_eq_left hp) refinedPsiTotals refinedPsi_total_eq]
   decide +kernel
 
-set_option maxRecDepth 1000000 in
 /-- The Chebyshev psi value at 1000 exceeds 24917/25. -/
 theorem refined_psi_1000_lower : (24917 / 25 : ℝ) < Chebyshev.psi 1000 := by
   have he : Chebyshev.psi 1000 = ∑ n ∈ refinedEulerPrefixSet, ArithmeticFunction.vonMangoldt n := by

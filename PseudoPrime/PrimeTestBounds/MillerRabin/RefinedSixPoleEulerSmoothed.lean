@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPsi
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedMangoldt
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerBuckets
 
 /-! Certified lower bound for the smoothed Mangoldt sum at 1000. -/
 
@@ -15,8 +16,6 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedMangoldt
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-set_option maxRecDepth 1000000 in
--- Kernel reduction checks the finite rational certificate.
 /-- Check a rational interval enclosing the logarithm of 1000. -/
 theorem refined_log_1000_check :
     Analysis.rationalLogIntervalCheck 1000 (Nat.log2 1000 + 1) 24 (6907755 / 1000000)
@@ -30,9 +29,13 @@ theorem refined_log_1000_lower : (6907755 / 1000000 : ℝ) ≤ Real.log 1000 := 
   norm_num only at h ⊢
   exact h.1
 
+/-- Evaluate the smoothed lower contribution on a certified prime-power atom. -/
+def refinedSmoothContribution (r : RefinedEulerAtom) : ℚ :=
+  r.lo * (6907755 / 1000000) - r.k * r.hi ^ 2
+
 /-- A rational lower contribution to the smoothed Mangoldt sum for a prime-power row. -/
 def refinedSmoothLower (n : ℕ) (r : RefinedEulerAtom) : ℚ :=
-  if IsPrimePow n then r.lo * (6907755 / 1000000) - r.k * r.hi ^ 2 else 0
+  if IsPrimePow n then refinedSmoothContribution r else 0
 
 /-- A checked row supplies a lower bound for its smoothed Mangoldt term. -/
 theorem refined_smooth_row_lower {n : ℕ} {r : RefinedEulerAtom}
@@ -52,22 +55,45 @@ theorem refined_smooth_row_lower {n : ℕ} {r : RefinedEulerAtom}
       AnalyticNumberTheory.Arithmetic.logWeightedMangoldtTerm_prime_pow
         (by norm_num only : (1000 : ℝ) ≠ 0) h.1.1 h.1.2.1
     rw [h.1.2.2.1] at ht
-    simp only [refinedSmoothLower, ite_eq_left hn, Rat.cast_sub, Rat.cast_mul, Rat.cast_div,
-      Rat.cast_ofNat, Rat.cast_natCast, Rat.cast_pow]
+    simp only [refinedSmoothLower, ite_eq_left hn, refinedSmoothContribution, Rat.cast_sub,
+      Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_natCast, Rat.cast_pow]
     rw [ht]
     nlinarith only [hmul, hk]
   · have hz :=
       AnalyticNumberTheory.Arithmetic.logMangoldtTerm_eq_zero_of_not_primePow (x := (1000 : ℝ)) hn
     simp only [refinedSmoothLower, ite_eq_right hn, Rat.cast_zero, hz, le_refl]
 
-set_option maxRecDepth 1000000 in
--- Kernel reduction checks the finite rational certificate.
+/-- Exact rational refinedsmooth totals for the sixteen certified buckets. -/
+private def refinedSmoothTotals : Fin 16 → ℚ
+  | 0 => 225166785620449610203 / 1000000000000000000
+  | 1 => 76414498748888988689 / 500000000000000000
+  | 2 => 58865258324148194549 / 500000000000000000
+  | 3 => 91056271300142888409 / 1000000000000000000
+  | 4 => 11167134175307508977 / 125000000000000000
+  | 5 => 65546323372388183597 / 1000000000000000000
+  | 6 => 26324786071372359297 / 500000000000000000
+  | 7 => 50046566390979116029 / 1000000000000000000
+  | 8 => 654773488848000863 / 20000000000000000
+  | 9 => 8253930126300162081 / 250000000000000000
+  | 10 => 14529633502939143541 / 500000000000000000
+  | 11 => 18439666534518885851 / 1000000000000000000
+  | 12 => 14560764318739377513 / 1000000000000000000
+  | 13 => 4654736872570952681 / 500000000000000000
+  | 14 => 986170069801661337 / 250000000000000000
+  | _ => 931146005840837231 / 1000000000000000000
+
+/-- Verify each stored total by computing its direct row sum. -/
+private theorem refinedSmooth_total_eq (i : Fin 16) :
+    refinedEulerBucketSum refinedSmoothContribution i = refinedSmoothTotals i := by
+  fin_cases i <;> decide +kernel
+
 /-- The rational lower row sum is greater than 24659/25. -/
 theorem refined_smooth_rational_lower :
     (24659 / 25 : ℚ) < ∑ n ∈ refinedEulerPrefixSet, refinedSmoothLower n (refinedEulerData n) := by
+  rw [refined_euler_sum_eq_totals refinedSmoothLower refinedSmoothContribution
+    (fun _ _ hp ↦ ite_eq_left hp) refinedSmoothTotals refinedSmooth_total_eq]
   decide +kernel
 
-set_option maxRecDepth 1000000 in
 /-- The smoothed Mangoldt sum at 1000 exceeds 24659/25. -/
 theorem refined_smooth_1000_lower :
     (24659 / 25 : ℝ) < AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum 1000 := by

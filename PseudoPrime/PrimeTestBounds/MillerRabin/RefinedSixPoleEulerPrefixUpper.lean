@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefix1000
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerBuckets
 
 /-! Certified upper bound for the refined Euler prefix through 1000. -/
 
@@ -48,13 +49,15 @@ theorem refined_euler_primePower_upper {p k n : ℕ} (hp : p.Prime) (hk : k ≠ 
   simp only [div_eq_mul_inv, mul_inv_rev] at h2 ⊢
   nlinarith only [h2]
 
+/-- Evaluate the upper contribution on a certified prime-power atom. -/
+def refinedEulerUpperContribution (r : RefinedEulerAtom) : ℚ :=
+  r.hi * (r.v + 1 / 1000000000000) *
+      (3 + (81 / 25 : ℚ) * r.k * r.hi + (729 / 625 : ℚ) * ((r.k : ℚ) * r.hi) ^ 2) /
+    8
+
 /-- The rational upper contribution of a prime-power row with a one-trillionth power allowance. -/
 def refinedEulerAtomUpper (n : ℕ) (r : RefinedEulerAtom) : ℚ :=
-  if IsPrimePow n then
-    r.hi * (r.v + 1 / 1000000000000) *
-        (3 + (81 / 25 : ℚ) * r.k * r.hi + (729 / 625 : ℚ) * ((r.k : ℚ) * r.hi) ^ 2) /
-      8
-  else 0
+  if IsPrimePow n then refinedEulerUpperContribution r else 0
 
 /-- Check the negative-power upper endpoint used by the Euler row. -/
 def refinedEulerUpperCheck (n : ℕ) (r : RefinedEulerAtom) : Bool :=
@@ -78,39 +81,65 @@ theorem refined_euler_upper_atom_sound {n : ℕ} {r : RefinedEulerAtom}
         (by
           simpa only [neg_div, refinedEulerUpperCheck, Rat.cast_add, Rat.cast_div, Rat.cast_one,
             Rat.cast_ofNat] using hv.2)
-    simpa only [refinedEulerAtomUpper, ite_eq_left hn, Rat.cast_mul, Rat.cast_add, Rat.cast_natCast,
-      Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Rat.cast_pow] using he
+    simpa only [refinedEulerAtomUpper, ite_eq_left hn, refinedEulerUpperContribution, Rat.cast_mul,
+      Rat.cast_add, Rat.cast_natCast, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Rat.cast_pow]
+      using he
   · have hz := ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hn
     simp only [refinedEulerAtomUpper, ite_eq_right hn, Rat.cast_zero, hz, zero_mul, le_refl]
 
-set_option maxRecDepth 1000000 in
--- Kernel reduction checks the finite rational certificate.
+/-- Verify the extra upper power enclosure on the raw rows of each bucket. -/
+private theorem refined_euler_upper_buckets (i : Fin 16) :
+    refinedEulerBucketCheck refinedEulerUpperCheck i = true := by
+  fin_cases i <;> decide +kernel
+
 /-- The 193 stored rows pass their upper negative-power checks. -/
 theorem refined_euler_upper_check :
     ∀ n ∈ refinedEulerPrefixSet,
       IsPrimePow n → refinedEulerUpperCheck n (refinedEulerData n) = true := by
-  decide +kernel
+  intro n hn _
+  exact refined_euler_check_of_buckets refined_euler_upper_buckets hn
 
-set_option maxRecDepth 1000000 in
--- Kernel reduction checks the finite rational certificate.
 /-- All prime powers at most 1000 occur in the stored prefix. -/
 theorem refined_euler_prefix_support :
-    ∀ n ∈ Finset.Ioc 0 1000, IsPrimePow n → n ∈ refinedEulerPrefixSet := by decide +kernel
+    ∀ n ∈ Finset.Ioc 0 1000, IsPrimePow n → n ∈ refinedEulerPrefixSet := by
+  exact refined_euler_checked_support
 
-set_option maxRecDepth 1000000 in
--- Kernel reduction checks the finite rational certificate.
+/-- Exact rational refinedupper totals for the sixteen certified buckets. -/
+private def refinedUpperTotals : Fin 16 → ℚ
+  | 0 => 9107094518201077137194058048730333370428887 / 5000000000000000000000000000000000000000000
+  | 1 => 1329263141975066727019134446814519471130107 / 5000000000000000000000000000000000000000000
+  | 2 => 82937195209731217248863119018895646840219 / 625000000000000000000000000000000000000000
+  | 3 => 50898869211467206169794904635113487129113 / 625000000000000000000000000000000000000000
+  | 4 => 43149730530729319909479116943147930234261 / 625000000000000000000000000000000000000000
+  | 5 => 230029604750704812259202025800106104357763 / 5000000000000000000000000000000000000000000
+  | 6 => 22179402524383831916573614221532967230431 / 625000000000000000000000000000000000000000
+  | 7 => 167040972917611567820181788003273107438923 / 5000000000000000000000000000000000000000000
+  | 8 => 111848441756003010656299645348285692551511 / 5000000000000000000000000000000000000000000
+  | 9 => 59201152977589644490298562794884823979363 / 2500000000000000000000000000000000000000000
+  | 10 => 113476632357708400489051983478989773209863 / 5000000000000000000000000000000000000000000
+  | 11 => 41931959075612158915737531756269723821767 / 2500000000000000000000000000000000000000000
+  | 12 => 16510761752851885748631168378210861021387 / 1000000000000000000000000000000000000000000
+  | 13 => 17978822812674505880628058944206924032113 / 1250000000000000000000000000000000000000000
+  | 14 => 55530386962900595780298285800220759301857 / 5000000000000000000000000000000000000000000
+  | _ => 21215127717380683658505422133271108648329 / 2500000000000000000000000000000000000000000
+
+/-- Verify each stored total by computing its direct row sum. -/
+private theorem refinedUpper_total_eq (i : Fin 16) :
+    refinedEulerBucketSum refinedEulerUpperContribution i = refinedUpperTotals i := by
+  fin_cases i <;> decide +kernel
+
 /-- The rational upper row sum is strictly below 13107/5000. -/
 theorem refined_euler_prefix_rational_upper :
     ∑ n ∈ refinedEulerPrefixSet, refinedEulerAtomUpper n (refinedEulerData n) <
       (13107 / 5000 : ℚ) := by
+  rw [refined_euler_sum_eq_totals refinedEulerAtomUpper refinedEulerUpperContribution
+    (fun _ _ hp ↦ ite_eq_left hp) refinedUpperTotals refinedUpper_total_eq]
   decide +kernel
 
-set_option maxRecDepth 1000000 in
--- Kernel reduction checks the finite rational certificate.
 /-- All stored prefix indices lie in the interval from one to 1000. -/
-theorem refined_euler_prefix_subset : refinedEulerPrefixSet ⊆ Finset.Ioc 0 1000 := by decide +kernel
+theorem refined_euler_prefix_subset : refinedEulerPrefixSet ⊆ Finset.Ioc 0 1000 := by
+  exact refined_euler_checked_subset
 
-set_option maxRecDepth 1000000 in
 /-- The refined Euler prefix through 1000 is below 13107/5000. -/
 theorem refined_euler_prefix_1000_upper :
     (∑ n ∈ Finset.Ioc 0 1000, ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) <
