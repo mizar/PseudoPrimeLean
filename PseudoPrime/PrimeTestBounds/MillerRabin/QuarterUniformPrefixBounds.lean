@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformFirstBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformGammaPrefix
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterReflectedPrefixRange
 
@@ -18,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- A finite reflected prefix and the first Gamma-pole correction improve
 the certified witness budget for a specified uniform Korselt triple. -/
-theorem quarter_uniform_cell_prefix {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+theorem uniform_cell_prefix_raw {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
     [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
     (hsq : Squarefree n) (hnprod : n = p * q * r)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
@@ -28,7 +29,7 @@ theorem quarter_uniform_cell_prefix {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
     (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
     (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1)) {X U S P F H : ℝ} (hX : 1 ≤ X)
     (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H) (t : Finset ℕ)
-    (ht : ∀ k ∈ t, (k : ℝ) ≤ X) (hU : Real.log n ≤ U) (hcut : X ≤ (1 / 4 : ℝ) * Real.log n ^ 2)
+    (ht : ∀ k ∈ t, (k : ℝ) ≤ X) (hU : Real.log n ≤ U)
     (hS :
       S ≤
         ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re)
@@ -38,10 +39,7 @@ theorem quarter_uniform_cell_prefix {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
       quarterUniformBudget X U P F H - 3 * quarterGammaFirstCorrection (Real.log X + 21 / 8) -
           4 * ∑ k ∈ t, refinedDualWeight X k ≤
         4 * S) :
-    ∃ l : ℕ,
-      l.Prime ∧
-        (l : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
+    HasRejectingPrime n X := by
   have hlog : 0 ≤ Real.log X := Real.log_nonneg hX
   have hc :
     0 ≤
@@ -56,15 +54,21 @@ theorem quarter_uniform_cell_prefix {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
     apply hfirst
     dsimp only [quarterUniformBudget] at hcert
     linarith only [hm, hU, hP, hF, hS, hcert]
-  obtain ⟨l, hl, hlX, hf⟩ := hw
-  exact ⟨l, hl, hlX.trans hcut, hf⟩
+  exact hw
 
-/-- The corrected finite budget yields a quarter-square witness for any
-uniform Korselt triple. Extract its three distinct odd prime factors. -/
-theorem quarter_uniform_bounds_prefix {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    {X U S P F H : ℝ} (hX : 1 ≤ X) (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H)
-    (hU : Real.log n ≤ U) (t : Finset ℕ) (ht : ∀ k ∈ t, (k : ℝ) ≤ X)
+/-- A finite reflected prefix and the first Gamma-pole correction improve
+the certified witness budget for a specified uniform Korselt triple. -/
+theorem quarter_uniform_cell_prefix {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hsq : Squarefree n) (hnprod : n = p * q * r)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) (hpn : p ∣ n) (hqn : q ∣ n) (hrn : r ∣ n)
+    (hpqn : p * q ∣ n) (hprn : p * r ∣ n) (hqrn : q * r ∣ n) (hpK : p - 1 ∣ n - 1)
+    (hqK : q - 1 ∣ n - 1) (hrK : r - 1 ∣ n - 1)
+    (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
+    (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1)) {X U S P F H : ℝ} (hX : 1 ≤ X)
+    (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H) (t : Finset ℕ)
+    (ht : ∀ k ∈ t, (k : ℝ) ≤ X) (hU : Real.log n ≤ U)
     (hcut : X ≤ (1 / 4 : ℝ) * Real.log n ^ 2)
     (hS :
       S ≤
@@ -79,6 +83,26 @@ theorem quarter_uniform_bounds_prefix {n : ℕ} (hn : 1 < n) (ho : Odd n)
       l.Prime ∧
         (l : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
+  obtain ⟨l, hl, hlX, hf⟩ := uniform_cell_prefix_raw hsq hnprod hGRH hn ho hp hq hr hpn hqn hrn
+    hpqn hprn hqrn hpK hqK hrK hvq hvr hX hH t ht hU hS hP hF hcert
+  exact ⟨l, hl, hlX.trans hcut, hf⟩
+
+/-- The corrected finite budget yields a rejecting prime at most the cutoff for any
+uniform Korselt triple. Extract its three distinct odd prime factors. -/
+theorem uniform_bounds_prefix_raw {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {X U S P F H : ℝ} (hX : 1 ≤ X) (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H)
+    (hU : Real.log n ≤ U) (t : Finset ℕ) (ht : ∀ k ∈ t, (k : ℝ) ≤ X)
+    (hS :
+      S ≤
+        ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re)
+    (hP : P ≤ ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt k * refinedSixEulerWeight k)
+    (hF : (∑' k : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re ≤ F)
+    (hcert :
+      quarterUniformBudget X U P F H - 3 * quarterGammaFirstCorrection (Real.log X + 21 / 8) -
+          4 * ∑ k ∈ t, refinedDualWeight X k ≤
+        4 * S) :
+    HasRejectingPrime n X := by
   obtain ⟨p, q, r, hpq, hpr, hqr, hset⟩ := Finset.card_eq_three.mp hu.2.1
   have hpMem : p ∈ n.primeFactors := hset ▸ Finset.mem_insert_self p _
   have hqMem : q ∈ n.primeFactors := hset ▸ Finset.mem_insert_of_mem (Finset.mem_insert_self q _)
@@ -115,9 +139,32 @@ theorem quarter_uniform_bounds_prefix {n : ℕ} (hn : 1 < n) (ho : Odd n)
   have hprD : p * r ∣ n := ⟨q, hnprod.trans (by ac_rfl)⟩
   have hqrD : q * r ∣ n := ⟨p, hnprod.trans (by ac_rfl)⟩
   exact
-    quarter_uniform_cell_prefix hu.1 hnprod hGRH hn ho hpO hqO hrO hpD hqD hrD hpqD hprD hqrD
+    uniform_cell_prefix_raw hu.1 hnprod hGRH hn ho hpO hqO hrO hpD hqD hrD hpqD hprD hqrD
       (hu.2.2.1 p hp hpD) (hu.2.2.1 q hq hqD) (hu.2.2.1 r hr hrD) (hu.2.2.2 q p hq hp hqD hpD)
-      (hu.2.2.2 r p hr hp hrD hpD) hX hH t ht hU hcut hS hP hF hcert
+      (hu.2.2.2 r p hr hp hrD hpD) hX hH t ht hU hS hP hF hcert
+
+/-- The corrected finite budget yields a rejecting prime at the specified cutoff for any
+uniform Korselt triple. Extract its three distinct odd prime factors. -/
+theorem quarter_uniform_bounds_prefix {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {X U S P F H : ℝ} (hX : 1 ≤ X) (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H)
+    (hU : Real.log n ≤ U) (t : Finset ℕ) (ht : ∀ k ∈ t, (k : ℝ) ≤ X)
+    (hcut : X ≤ (1 / 4 : ℝ) * Real.log n ^ 2)
+    (hS :
+      S ≤
+        ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re)
+    (hP : P ≤ ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt k * refinedSixEulerWeight k)
+    (hF : (∑' k : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re ≤ F)
+    (hcert :
+      quarterUniformBudget X U P F H - 3 * quarterGammaFirstCorrection (Real.log X + 21 / 8) -
+          4 * ∑ k ∈ t, refinedDualWeight X k ≤
+        4 * S) :
+    ∃ l : ℕ,
+      l.Prime ∧
+        (l : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
+  obtain ⟨l, hl, hlX, hf⟩ := uniform_bounds_prefix_raw hn ho hu hGRH hX hH hU t ht hS hP hF hcert
+  exact ⟨l, hl, hlX.trans hcut, hf⟩
 
 /-- The centered principal-sum estimate gives a quarter-square witness
 when the budget retains the reflected finite prefix and first Gamma pole. -/
