@@ -1635,6 +1635,7 @@ private def poly27PrefReady (k : ℕ) : ℚ :=
 private theorem poly27_pref_ready_eq (k : ℕ) : poly27PrefReady k = poly27PrefFormula k := by
   rw [poly27PrefReady, poly27PrefFormula, inverse_moment_ready, gamma_remainder_ready]
 
+set_option linter.style.longLine false in
 private def poly27PrefCoeff (k : ℕ) : ℚ :=
   ([-240643537688418040307820478936844499523412060710033478743501422151577197393112163446365706729607 /
             1216379664886200144397119394821108785756310522036224000000000000000000000000000000000000000,
