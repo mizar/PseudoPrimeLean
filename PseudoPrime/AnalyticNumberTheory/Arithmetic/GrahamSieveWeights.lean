@@ -3136,4 +3136,258 @@ theorem abs_coprime_density_rectangle_le (x y : ℝ) :
       change (∑ i ∈ Finset.Icc 1 ⌊x⌋₊, ((i : ℝ) ^ 2)⁻¹) ≤ 2 at hh
       linarith only [hh]
 
+/-- A nonnegative increasing weight on a real interval has right-endpoint
+sum through its floor within one terminal value of its integral. This allows
+a common real endpoint even when the lcm does not divide the length. -/
+private theorem abs_floor_sum_integral_le {f : ℝ → ℝ} (hf : Monotone f) (hf₀ : 0 ≤ f 0)
+    {x : ℝ} (hx : 0 ≤ x) :
+    |(∑ m ∈ Finset.Icc 1 ⌊x⌋₊, f m) - ∫ u in 0..x, f u| ≤ f x := by
+  let N := ⌊x⌋₊
+  have hN : (N : ℝ) ≤ x := Nat.floor_le hx
+  have hN' : x < (N : ℝ) + 1 := Nat.lt_floor_add_one x
+  have hlo := MonotoneOn.sum_le_integral (a := N) (x₀ := 0) (hf.monotoneOn _)
+  have hhi := MonotoneOn.integral_le_sum (a := N) (x₀ := 0) (hf.monotoneOn _)
+  simp only [zero_add] at hlo hhi
+  let F (n : ℕ) := f (n : ℝ)
+  have he : ∑ m ∈ Finset.Icc 1 N, F m = ∑ i ∈ Finset.range N, F (i + 1) := by
+    rw [← Finset.Ico_add_one_right_eq_Icc,
+      Finset.sum_Ico_eq_sub F (show 1 ≤ N + 1 from Nat.succ_le_succ (Nat.zero_le N)),
+      Finset.sum_range_succ', Finset.sum_range_one, add_sub_cancel_right]
+  have htel := Finset.sum_range_succ' F N
+  rw [Finset.sum_range_succ] at htel
+  have htail := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hN
+    hf.intervalIntegrable
+    (intervalIntegrable_const (c := f x)) (fun t ht ↦ hf ht.2)
+  rw [intervalIntegral.integral_const, smul_eq_mul] at htail
+  have htail' := htail.trans (mul_le_of_le_one_left (hf₀.trans (hf hx))
+    (by linarith only [hN'] : x - N ≤ 1))
+  have htail₀ := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) hN
+    (fun u hu ↦ hf₀.trans (hf ((Nat.cast_nonneg N).trans hu.1)))
+  have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
+    (hf.intervalIntegrable (a := 0) (b := (N : ℝ))) (hf.intervalIntegrable (b := x))
+  change |(∑ m ∈ Finset.Icc 1 N, F m) - _| ≤ _
+  rw [he, abs_le]
+  change (∑ i ∈ Finset.range N, F i) ≤ _ at hlo
+  change _ ≤ ∑ i ∈ Finset.range N, F (i + 1) at hhi
+  have htel' : (∑ i ∈ Finset.range N, F i) + f N =
+      (∑ i ∈ Finset.range N, F (i + 1)) + f 0 := by
+    simpa only [F, Nat.cast_zero] using htel
+  constructor <;> linarith only [hlo, hhi, htel', hadd, htail', htail₀, hf hN, hf₀]
+
+/-- On a common real length axis, the complementary logarithm for divisor
+`d` is zero up to `dV` and equals the logarithm of the ratio above it. -/
+noncomputable def realComplementLog (V d : ℕ) (u : ℝ) : ℝ :=
+  Real.log (max 1 (u / ((d : ℝ) * V)))
+
+/-- At a multiple of the divisor the real and discrete complementary
+logarithms agree, with no quotient rounding. -/
+private theorem realComplementLog_nat {V d n : ℕ} (hV : 0 < V) (hd : 0 < d) (hn : d ∣ n) :
+    realComplementLog V d n = complementLog V (n / d) := by
+  have hp := Nat.cast_pos (α := ℝ).mpr hV
+  have hd' := Nat.cast_pos (α := ℝ).mpr hd
+  unfold realComplementLog complementLog
+  rw [← div_div, ← Nat.cast_div hn hd'.ne']
+  by_cases h : V < n / d
+  · rw [ite_eq_left h, max_eq_right ((one_le_div hp).mpr (Nat.cast_le.mpr h.le))]
+  · rw [ite_eq_right h, max_eq_left ((div_le_one hp).mpr (Nat.cast_le.mpr (le_of_not_gt h))),
+      Real.log_one]
+
+/-- For a positive divisor pair, replace the inner common-multiple sum by
+the integral of the two real cutoff logarithms on the common interval from
+zero to the length, divided by the lcm. The error is at most the terminal product. -/
+theorem complement_pair_integral_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e)
+    (X : ℕ) :
+    let l := Nat.lcm d e
+    let w (u : ℝ) := realComplementLog V d u * realComplementLog V e u
+    |(∑ m ∈ Finset.Icc 1 (X / l),
+      complementLog V (l * m / d) * complementLog V (l * m / e)) -
+      (l : ℝ)⁻¹ * ∫ u in 0..(X : ℝ), w u| ≤ w X := by
+  intro l w
+  have hl := Nat.cast_pos (α := ℝ).mpr (Nat.lcm_pos hd he)
+  have hp (a : ℕ) (u : ℝ) : 0 ≤ realComplementLog V a u := Real.log_nonneg (le_max_left _ _)
+  have hm (a : ℕ) : Monotone (realComplementLog V a) := fun _ _ h ↦
+    Real.log_le_log (zero_lt_one.trans_le (le_max_left _ _))
+      (max_le_max_left 1 (div_le_div_of_nonneg_right h
+        (mul_nonneg (Nat.cast_nonneg a) (Nat.cast_nonneg V))))
+  have hw : Monotone w := fun _ _ h ↦ mul_le_mul (hm d h) (hm e h) (hp e _) (hp d _)
+  have hb := abs_floor_sum_integral_le (f := fun u ↦ w ((l : ℝ) * u))
+    (fun _ _ h ↦ hw (mul_le_mul_of_nonneg_left h hl.le))
+    (mul_nonneg (hp d _) (hp e _)) (div_nonneg (Nat.cast_nonneg X) hl.le)
+  rw [Nat.floor_div_natCast, Nat.floor_natCast, intervalIntegral.integral_comp_mul_left w hl.ne',
+    mul_zero, mul_div_cancel₀ _ hl.ne', smul_eq_mul] at hb
+  have hf (m : ℕ) : w ((l : ℝ) * m) =
+      complementLog V (l * m / d) * complementLog V (l * m / e) := by
+    dsimp only [w]
+    rw [← Nat.cast_mul,
+      realComplementLog_nat hV hd ((Nat.dvd_lcm_left d e).trans (dvd_mul_right l m)),
+      realComplementLog_nat hV he ((Nat.dvd_lcm_right d e).trans (dvd_mul_right l m))]
+  simpa only [hf, mul_div_cancel₀ _ hl.ne'] using hb
+
+/-- Partition a square of positive integer pairs by their gcd. After division
+by the common gcd each fiber is the coprime part of a square with quotient cutoff. -/
+theorem sum_pairs_by_gcd (D : ℕ) (f : ℕ → ℕ → ℝ) :
+    (∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D, f d e) =
+      ∑ g ∈ Finset.Icc 1 D, ∑ a ∈ Finset.Icc 1 (D / g),
+        ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b), f (g * a) (g * b) := by
+  let S (n : ℕ) := Finset.Icc 1 n
+  let T (g : ℕ) := ((S (D / g)) ×ˢ (S (D / g))).filter (fun p ↦ p.1.Coprime p.2)
+  let pack (g : ℕ) (p : ℕ × ℕ) := (g * p.1, g * p.2)
+  let unpack (p : ℕ × ℕ) : Σ _ : ℕ, ℕ × ℕ :=
+    ⟨p.1.gcd p.2, p.1 / p.1.gcd p.2, p.2 / p.1.gcd p.2⟩
+  have hmem {g : ℕ} {a b : ℕ} (hg : g ∈ S D) (hab : (a, b) ∈ T g) :
+      pack g (a, b) ∈ S D ×ˢ S D := by
+    obtain ⟨ha, hb⟩ := Finset.mem_product.mp (Finset.mem_filter.mp hab).1
+    have hg₀ := (Finset.mem_Icc.mp hg).1
+    have hm {j : ℕ} (hj : j ∈ S (D / g)) : g * j ∈ S D := Finset.mem_Icc.mpr
+      ⟨Nat.mul_pos hg₀ (Finset.mem_Icc.mp hj).1, (Nat.mul_comm g j) ▸
+        (Nat.le_div_iff_mul_le hg₀).mp (Finset.mem_Icc.mp hj).2⟩
+    exact Finset.mem_product.mpr ⟨hm ha, hm hb⟩
+  have hinv {g : ℕ} {a b : ℕ} (hg : g ∈ S D) (hab : (a, b) ∈ T g) :
+      unpack (pack g (a, b)) = ⟨g, a, b⟩ := by
+    have hc : a.gcd b = 1 := (Finset.mem_filter.mp hab).2
+    simp only [unpack, pack, Nat.gcd_mul_left, hc, mul_one,
+      Nat.mul_div_cancel_left _ (Finset.mem_Icc.mp hg).1]
+  have hsplit : (∑ p ∈ (S D).sigma T, f (pack p.1 p.2).1 (pack p.1 p.2).2) =
+      ∑ p ∈ S D ×ˢ S D, f p.1 p.2 := by
+    apply Finset.sum_bij (fun p _ ↦ pack p.1 p.2)
+    · rintro ⟨g, a, b⟩ h
+      exact hmem (Finset.mem_sigma.mp h).1 (Finset.mem_sigma.mp h).2
+    · rintro ⟨g, a, b⟩ h ⟨j, c, d⟩ h' he
+      exact (hinv (Finset.mem_sigma.mp h).1 (Finset.mem_sigma.mp h).2).symm.trans
+        ((congrArg unpack he).trans (hinv (Finset.mem_sigma.mp h').1 (Finset.mem_sigma.mp h').2))
+    · rintro ⟨a, b⟩ h
+      obtain ⟨ha, hb⟩ := Finset.mem_product.mp h
+      let g := a.gcd b
+      have hg := Nat.gcd_pos_of_pos_left b (Finset.mem_Icc.mp ha).1
+      have hq {j : ℕ} (hj : j ∈ S D) (hd : g ∣ j) : j / g ∈ S (D / g) := Finset.mem_Icc.mpr
+        ⟨Nat.div_pos (Nat.le_of_dvd (Finset.mem_Icc.mp hj).1 hd) hg,
+          Nat.div_le_div_right (Finset.mem_Icc.mp hj).2⟩
+      have hga := Nat.gcd_dvd_left a b
+      have hgb := Nat.gcd_dvd_right a b
+      refine ⟨unpack (a, b), Finset.mem_sigma.mpr ⟨Finset.mem_Icc.mpr ⟨hg,
+        (Nat.le_of_dvd (Finset.mem_Icc.mp ha).1 hga).trans (Finset.mem_Icc.mp ha).2⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hq ha hga, hq hb hgb⟩,
+          Nat.coprime_div_gcd_div_gcd hg⟩⟩, ?_⟩
+      simp only [unpack, pack, Nat.mul_div_cancel' hga, Nat.mul_div_cancel' hgb]
+    · exact fun _ _ ↦ rfl
+  rw [Finset.sum_product] at hsplit
+  refine hsplit.symm.trans ?_
+  rw [Finset.sum_sigma]
+  apply Finset.sum_congr rfl
+  intro g _
+  simp only [T, Finset.sum_filter, Finset.sum_product, pack, S]
+
+/-- The signed reciprocal-lcm kernel obtained by putting every divisor
+pair on the common real integration interval. -/
+noncomputable def densityIntegralKernel (V d e : ℕ) (u : ℝ) : ℝ :=
+  let l := Nat.lcm d e
+  (ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e) *
+    squarefreeDensityFactor ((l / d) * (l / e)) * (l : ℝ)⁻¹ *
+    (realComplementLog V d u * realComplementLog V e u)
+
+/-- At a reduced coprime pair the signed reciprocal-lcm kernel factors
+into the two density logarithmic weights at the common scale, divided by
+the gcd. The upper bounds on the reduced indices activate both logarithms. -/
+theorem density_kernel_gcd_pair {V g a b : ℕ} {u : ℝ} (hg : 0 < g) (ha : 0 < a)
+    (hb : 0 < b) (hc : a.Coprime b)
+    (haU : (a : ℝ) ≤ u / ((g : ℝ) * V)) (hbU : (b : ℝ) ≤ u / ((g : ℝ) * V)) :
+    densityIntegralKernel V (g * a) (g * b) u =
+      (g : ℝ)⁻¹ * (densityLogWeight (u / ((g : ℝ) * V)) a *
+        densityLogWeight (u / ((g : ℝ) * V)) b) := by
+  dsimp only [densityIntegralKernel]
+  have he (j : ℕ) (hj : 0 < j) (hu : (j : ℝ) ≤ u / ((g : ℝ) * V)) :
+      realComplementLog V (g * j) u = Real.log ((u / ((g : ℝ) * V)) / j) := by
+    have hh : u / (((g * j : ℕ) : ℝ) * V) = (u / ((g : ℝ) * V)) / j := by
+      rw [Nat.cast_mul, div_div, mul_right_comm]
+    rw [realComplementLog, hh, max_eq_right ((one_le_div (Nat.cast_pos.mpr hj)).mpr hu)]
+  rw [Nat.lcm_mul_left, hc.lcm_eq_mul, Nat.mul_div_mul_left _ _ hg, Nat.mul_div_mul_left _ _ hg,
+    Nat.mul_div_cancel_left _ ha, Nat.mul_div_cancel _ hb, squarefreeDensityFactor_mul hc.symm,
+    he a ha haU, he b hb hbU]
+  simp only [densityLogWeight, Nat.cast_mul, mul_inv_rev, one_div]
+  ring
+
+/-- On the active square of divisors at a given integration point, the
+signed kernel is bounded by eight hundred times the harmonic sum of the
+possible gcds. Each gcd fiber is a coprime logarithmic rectangle. -/
+theorem density_integrand_abs_le (V : ℕ) {u : ℝ} (hu : 0 ≤ u) :
+    let D := ⌊u / V⌋₊
+    |∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D, densityIntegralKernel V d e u| ≤
+      800 * ∑ g ∈ Finset.Icc 1 D, 1 / (g : ℝ) := by
+  intro D
+  rw [sum_pairs_by_gcd, Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun g hg ↦ ?_)
+  let x := u / ((g : ℝ) * V)
+  have hx : 0 ≤ x := div_nonneg hu (mul_nonneg (Nat.cast_nonneg g) (Nat.cast_nonneg V))
+  have hcut : ⌊x⌋₊ = D / g := by
+    dsimp only [x, D]
+    rw [mul_comm (g : ℝ), ← div_div, Nat.floor_div_natCast]
+  have hb := abs_coprime_density_rectangle_le x x
+  rw [hcut] at hb
+  have hactive {a : ℕ} (ha : a ∈ Finset.Icc 1 (D / g)) : (a : ℝ) ≤ x :=
+    (Nat.le_floor_iff hx).mp (hcut ▸ (Finset.mem_Icc.mp ha).2)
+  have he : (∑ a ∈ Finset.Icc 1 (D / g), ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b),
+      densityIntegralKernel V (g * a) (g * b) u) =
+      (g : ℝ)⁻¹ * ∑ a ∈ Finset.Icc 1 (D / g), densityLogWeight x a *
+        ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b), densityLogWeight x b := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro a ha
+    rw [Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro b hb'
+    obtain ⟨hb', hc⟩ := Finset.mem_filter.mp hb'
+    exact density_kernel_gcd_pair (Finset.mem_Icc.mp hg).1 (Finset.mem_Icc.mp ha).1
+      (Finset.mem_Icc.mp hb').1 hc (hactive ha) (hactive hb')
+  rw [he, abs_mul, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg g)), one_div, mul_comm (800 : ℝ)]
+  exact mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr (Nat.cast_nonneg g))
+
+/-- The complementary logarithm vanishes outside the active divisor interval
+at a nonnegative integration point. -/
+private theorem realComplementLog_outside {V d : ℕ} {u : ℝ} (hV : 0 < V) (hu : 0 ≤ u)
+    (hd : ⌊u / V⌋₊ < d) : realComplementLog V d u = 0 := by
+  have hp := Nat.cast_pos (α := ℝ).mpr hV
+  have hd₀ := Nat.cast_pos (α := ℝ).mpr (Nat.zero_le _ |>.trans_lt hd)
+  have hh := lt_of_not_ge (fun h ↦ hd.not_ge ((Nat.le_floor_iff (div_nonneg hu hp.le)).mpr h))
+  rw [realComplementLog, max_eq_left ((div_le_one (mul_pos hd₀ hp)).mpr
+    ((div_lt_iff₀ hp).mp hh).le), Real.log_one]
+
+/-- On the fixed divisor square through `X / V`, the integral of the signed
+kernel is bounded by the length times eight hundred times the harmonic sum.
+At each point remove the zero rows and columns above its active cutoff. -/
+theorem density_kernel_integral_le {V : ℕ} (hV : 0 < V) (X : ℕ) :
+    let S := Finset.Icc 1 (X / V)
+    |∫ u in 0..(X : ℝ), ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u| ≤
+      (800 * ∑ g ∈ S, 1 / (g : ℝ)) * X := by
+  intro S
+  have hb (u : ℝ) (hu : u ∈ Set.Ioc 0 (X : ℝ)) :
+      |∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u| ≤ 800 * ∑ g ∈ S, 1 / (g : ℝ) := by
+    let A := Finset.Icc 1 ⌊u / V⌋₊
+    have hle : ⌊u / V⌋₊ ≤ X / V := by
+      simpa only [Nat.floor_div_natCast, Nat.floor_natCast] using
+        Nat.floor_mono (div_le_div_of_nonneg_right hu.2 (Nat.cast_nonneg V))
+    have hsub : A ⊆ S := Finset.Icc_subset_Icc_right hle
+    have hz {j : ℕ} (hj : j ∈ S) (hna : j ∉ A) : realComplementLog V j u = 0 :=
+      realComplementLog_outside hV hu.1.le (lt_of_not_ge fun h ↦
+        hna (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hj).1, h⟩))
+    have he : (∑ d ∈ A, ∑ e ∈ A, densityIntegralKernel V d e u) =
+        ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u := by
+      apply Finset.sum_subset_zero_on_sdiff hsub
+      · intro d hd
+        obtain ⟨hd, hna⟩ := Finset.mem_sdiff.mp hd
+        simp only [densityIntegralKernel, hz hd hna, zero_mul, mul_zero, Finset.sum_const_zero]
+      · intro d _
+        exact Finset.sum_subset hsub fun e he hna ↦ by
+          simp only [densityIntegralKernel, hz he hna, mul_zero]
+    rw [← he]
+    exact (density_integrand_abs_le V hu.1.le).trans (mul_le_mul_of_nonneg_left
+      (Finset.sum_le_sum_of_subset_of_nonneg hsub fun j _ _ ↦
+        div_nonneg zero_le_one (Nat.cast_nonneg j))
+      (by norm_num only))
+  have hi := intervalIntegral.norm_integral_le_of_norm_le_const
+    (f := fun u ↦ ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u)
+    (a := 0) (b := (X : ℝ)) (C := 800 * ∑ g ∈ S, 1 / (g : ℝ)) (fun u hu ↦ by
+      rw [Set.uIoc_of_le (Nat.cast_nonneg X)] at hu
+      exact (Real.norm_eq_abs _).trans_le (hb u hu))
+  simpa only [Real.norm_eq_abs, sub_zero, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) X)] using hi
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
