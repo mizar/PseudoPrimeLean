@@ -137,6 +137,7 @@ public import PseudoPrime.Analysis.GammaResolventCompact
 public import PseudoPrime.Analysis.GammaResolventGridCertificate
 public import PseudoPrime.Analysis.GammaResolventEulerCertificate
 public import PseudoPrime.Analysis.GammaResolventTail
+public import PseudoPrime.Analysis.GammaResolventNodal
 public import PseudoPrime.Analysis.SecondDerivativeInterpolation
 public import PseudoPrime.Analysis.ListInfiniteSum
 public import PseudoPrime.Analysis.LogPowerIntegralBounds
