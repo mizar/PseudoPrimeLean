@@ -16,7 +16,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The left endpoint and the derivative lower bound certify a positive RH
 gap throughout the RH24 radius interval. -/
-private theorem rh24_gap_pos {r : ℝ} (ha : (342923 / 2500) ≤ r) (hb : r ≤ (8377119 / 50000)) :
+private theorem rh24_gap_pos {r : ℝ} (ha : (342923 / 2500) ≤ r) (hb : r ≤ (5241823 / 31250)) :
     0 < interiorRhGap (48989 / 100000) 2400 r := by
   have hza :=
     Analysis.rationalLogIntervalCheck_sound
@@ -27,7 +27,7 @@ private theorem rh24_gap_pos {r : ℝ} (ha : (342923 / 2500) ≤ r) (hb : r ≤ 
         by decide +kernel)
   have hzb :=
     (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck (8377119 / 50000) 8 48 0 (5121237 / 1000000) = true
+        (show Analysis.rationalLogIntervalCheck (5241823 / 31250) 8 48 0 (5122406 / 1000000) = true
           by decide +kernel)).2
   have hw :=
     (Analysis.rationalLogIntervalCheck_sound
@@ -46,7 +46,7 @@ private theorem rh24_gap_pos {r : ℝ} (ha : (342923 / 2500) ≤ r) (hb : r ≤ 
       htl (by norm_num only) hza.1 hzb (by norm_num only) (by norm_num only) hbase ha hb
 
 /-- The checked local shift covers the part below the index threshold. -/
-private theorem rh24_anchor : IndexAnchorOn 2400 (48989 / 100000) 280 342 := by
+private theorem rh24_anchor : IndexAnchorOn 2400 (48989 / 100000) 280 (1712 / 5) := by
   have hlog : Real.log (2400 : ℝ) ≤ 778322402 / 100000000 := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
       (Analysis.rationalLogIntervalCheck_sound (N := 2400) (j := 12) (n := 48) (lo := 0) (hi :=
@@ -60,11 +60,12 @@ private theorem rh24_anchor : IndexAnchorOn 2400 (48989 / 100000) 280 342 := by
 
 /-- GRH gives a rejecting prime with coefficient `6 / 25` on the full log band
 for an odd nonuniform composite, using the analytic Chebyshev estimate. -/
-public theorem nonukt_rh24 : BoundOn (fun n ↦ ¬UniformKorseltTriple n) (6 / 25) 280 342 := by
-  have hlog : Real.log ((8377119 / 50000 : ℝ) ^ 2) ≤ 16 := by
+public theorem nonukt_rh24_ext :
+    BoundOn (fun n ↦ ¬UniformKorseltTriple n) (6 / 25) 280 (1712 / 5) := by
+  have hlog : Real.log ((5241823 / 31250 : ℝ) ^ 2) ≤ 16 := by
     have h :=
       (Analysis.rationalLogIntervalCheck_sound
-          (show Analysis.rationalLogIntervalCheck ((8377119 / 50000) ^ 2) 15 32 0 16 = true by
+          (show Analysis.rationalLogIntervalCheck ((5241823 / 31250) ^ 2) 15 32 0 16 = true by
             decide +kernel)).2
     simpa only [Rat.cast_pow, Rat.cast_div, Rat.cast_ofNat] using h
   intro n hn ho hc hu hg hL hU
@@ -77,5 +78,9 @@ public theorem nonukt_rh24 : BoundOn (fun n ↦ ¬UniformKorseltTriple n) (6 / 2
       ?_ rh24_anchor hn ho hc hu hg hL hU
   intro r hr
   exact rh24_gap_pos (by linarith only [hr.1]) (by linarith only [hr.2])
+
+/-- Restrict the RH comparison to the original log band [280, 342]. -/
+public theorem nonukt_rh24 : BoundOn (fun n ↦ ¬UniformKorseltTriple n) (6 / 25) 280 342 :=
+  nonukt_rh24_ext.restrict le_rfl (by norm_num only)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
