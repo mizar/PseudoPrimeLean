@@ -9,11 +9,13 @@ module
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Squarefree.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.Factorization.Induction
 public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.PSeries
 public import Mathlib.NumberTheory.Harmonic.Bounds
 public import PseudoPrime.NumberTheory.TotientProductBounds
+import PseudoPrime.NumberTheory.PrimeProducts
 public import Mathlib.Tactic
 
 /-! # Reciprocal sums over squarefree integers
@@ -433,5 +435,261 @@ theorem log_ratio_le_squarefree_coprime_inv_totient (Z Q : ℕ) (hQ : 0 < Q) (hQ
   have hhalf : Real.log ((Z : ℝ) / (Q : ℝ)) / 2 ≤ Real.log ((Z / Q + 1 : ℕ) : ℝ) / 2 :=
     div_le_div_of_nonneg_right hlog (by norm_num only)
   exact le_trans hhalf hbase
+
+/-- The harmonic sum over the positive integers at most `z` coprime to
+`Q`. This is the intermediate sum in the squarefree totient comparison. -/
+noncomputable def coprimeHarmonic (z Q : ℕ) : ℝ :=
+  ∑ n ∈ (Finset.Icc 1 z).filter (fun n => n.Coprime Q), (n : ℝ)⁻¹
+
+/-- Adding a prime coprime to `Q` removes exactly the multiples obtained
+by multiplying the shorter coprime interval by that prime. -/
+theorem coprimeHarmonic_mul_prime {z Q p : ℕ} (hp : p.Prime) (hpQ : p.Coprime Q) :
+    coprimeHarmonic z (Q * p) + (p : ℝ)⁻¹ * coprimeHarmonic (z / p) Q = coprimeHarmonic z Q := by
+  let S := (Finset.Icc 1 z).filter (fun n => n.Coprime Q)
+  let A := (Finset.Icc 1 (z / p)).filter (fun n => n.Coprime Q)
+  have hkeep :
+    S.filter (fun n => ¬p ∣ n) = (Finset.Icc 1 z).filter (fun n => n.Coprime (Q * p)) := by
+    ext n
+    have hc : n.Coprime p ↔ ¬p ∣ n := Nat.coprime_comm.trans hp.coprime_iff_not_dvd
+    simp only [S, Finset.mem_filter, Nat.coprime_mul_iff_right, hc, and_assoc]
+  have hlost : S.filter (fun n => p ∣ n) = A.image (fun n => p * n) := by
+    ext n
+    constructor
+    · intro hn
+      obtain ⟨hnS, hnD⟩ := Finset.mem_filter.mp hn
+      obtain ⟨hnI, hnQ⟩ := Finset.mem_filter.mp hnS
+      obtain ⟨k, heq⟩ := hnD
+      subst n
+      obtain ⟨hn₁, hnz⟩ := Finset.mem_Icc.mp hnI
+      have hk : 1 ≤ k :=
+        Nat.one_le_iff_ne_zero.mpr
+          (fun he => by
+            rw [he, Nat.mul_zero] at hn₁
+            exact (by decide : ¬1 ≤ 0) hn₁)
+      exact
+        Finset.mem_image.mpr
+          ⟨k,
+            Finset.mem_filter.mpr
+              ⟨Finset.mem_Icc.mpr
+                  ⟨hk, (Nat.le_div_iff_mul_le hp.pos).mpr ((Nat.mul_comm k p).le.trans hnz)⟩,
+                (Nat.coprime_mul_iff_left.mp hnQ).2⟩,
+            rfl⟩
+    · intro hn
+      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hn
+      obtain ⟨hkI, hkQ⟩ := Finset.mem_filter.mp hk
+      obtain ⟨hk₁, hkz⟩ := Finset.mem_Icc.mp hkI
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr
+              ⟨Finset.mem_Icc.mpr
+                  ⟨Nat.mul_pos hp.pos hk₁,
+                    (Nat.mul_comm p k).le.trans ((Nat.le_div_iff_mul_le hp.pos).mp hkz)⟩,
+                Nat.coprime_mul_iff_left.mpr ⟨hpQ, hkQ⟩⟩,
+            dvd_mul_right p k⟩
+  have hsum := Finset.sum_filter_add_sum_filter_not S (fun n => p ∣ n) (fun n => (n : ℝ)⁻¹)
+  rw [hkeep, hlost, Finset.sum_image (fun _ _ _ _ h => Nat.eq_of_mul_eq_mul_left hp.pos h)] at hsum
+  simp only [Nat.cast_mul, mul_inv, ← Finset.mul_sum] at hsum
+  rw [add_comm] at hsum
+  exact hsum
+
+/-- The one-prime exclusion costs at most the Euler factor `1 - 1/p`,
+since the removed harmonic sum has a shorter cutoff. -/
+theorem coprimeHarmonic_mul_prime_lower {z Q p : ℕ} (hp : p.Prime) (hpQ : p.Coprime Q) :
+    (1 - (p : ℝ)⁻¹) * coprimeHarmonic z Q ≤ coprimeHarmonic z (Q * p) := by
+  have hshort : coprimeHarmonic (z / p) Q ≤ coprimeHarmonic z Q := by
+    unfold coprimeHarmonic
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro n hn
+      obtain ⟨hnI, hnQ⟩ := Finset.mem_filter.mp hn
+      obtain ⟨hn₁, hnz⟩ := Finset.mem_Icc.mp hnI
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hn₁, hnz.trans (Nat.div_le_self _ _)⟩, hnQ⟩
+    · intro n _ _
+      exact inv_nonneg.mpr (Nat.cast_nonneg n)
+  rw [sub_mul, one_mul]
+  have h := mul_le_mul_of_nonneg_left hshort (inv_nonneg.mpr (Nat.cast_nonneg p))
+  linarith only [coprimeHarmonic_mul_prime (z := z) hp hpQ, h]
+
+/-- Iterating the one-prime exclusion gives the product of `1 - 1/p`
+over the distinct prime factors. Positive prime powers impose the same
+coprimality restriction as their underlying primes. -/
+private theorem primeFactors_mul_harmonic_le (z Q : ℕ) (hQ : Q ≠ 0) :
+    (∏ p ∈ Q.primeFactors, (1 - (p : ℝ)⁻¹)) * coprimeHarmonic z 1 ≤ coprimeHarmonic z Q := by
+  induction Q using Nat.recOnPrimePow with
+  | zero => exact (hQ rfl).elim
+  | one => rw [Nat.primeFactors_one, Finset.prod_empty, one_mul]
+  | prime_pow_mul R p k hp hpR hk
+    ih =>
+    have hR : R ≠ 0 := fun h => hQ (by rw [h, Nat.mul_zero])
+    have hpNot : p ∉ R.primeFactors := fun h => hpR (Nat.dvd_of_mem_primeFactors h)
+    have hset : (p ^ k * R).primeFactors = insert p R.primeFactors := by
+      rw [Nat.primeFactors_mul (pow_ne_zero _ hp.ne_zero) hR, Nat.primeFactors_prime_pow hk.ne' hp,
+        Finset.singleton_union]
+    have hsum : coprimeHarmonic z (p ^ k * R) = coprimeHarmonic z (R * p) := by
+      simp only [coprimeHarmonic, Nat.coprime_mul_iff_right, Nat.coprime_pow_right_iff hk, and_comm]
+    have hnonneg : 0 ≤ 1 - (p : ℝ)⁻¹ :=
+      sub_nonneg.mpr (inv_le_one_of_one_le₀ (by exact_mod_cast hp.one_lt.le))
+    rw [hset, Finset.prod_insert hpNot, mul_assoc, hsum]
+    exact
+      (mul_le_mul_of_nonneg_left (ih hR) hnonneg).trans
+        (coprimeHarmonic_mul_prime_lower hp (hp.coprime_iff_not_dvd.mpr hpR))
+
+/-- The harmonic sum restricted to terms coprime to a positive modulus
+retains at least the fraction `φ(Q)/Q` of the full harmonic sum. -/
+theorem totient_mul_harmonic_le_coprime (z Q : ℕ) (hQ : 0 < Q) :
+    ((Q.totient : ℝ) / Q) * (harmonic z : ℝ) ≤ coprimeHarmonic z Q := by
+  have hphi := congrArg (fun x : ℚ => (x : ℝ)) (Nat.totient_eq_mul_prod_factors Q)
+  simp only [Rat.cast_mul, Rat.cast_prod, Rat.cast_sub, Rat.cast_one, Rat.cast_inv,
+    Rat.cast_natCast] at hphi
+  have hcast : (Q : ℝ) ≠ 0 := (Nat.cast_pos.mpr hQ).ne'
+  have hratio : (Q.totient : ℝ) / Q = ∏ p ∈ Q.primeFactors, (1 - (p : ℝ)⁻¹) := by
+    rw [hphi, mul_comm, mul_div_assoc, div_self hcast, mul_one]
+  have hbase : coprimeHarmonic z 1 = (harmonic z : ℝ) := by
+    rw [harmonic_eq_sum_Icc]
+    have hf : (Finset.Icc 1 z).filter (fun n => n.Coprime 1) = Finset.Icc 1 z :=
+      Finset.filter_eq_self.mpr (fun n _ => Nat.coprime_one_right n)
+    simp only [coprimeHarmonic, hf, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
+  rw [hratio, ← hbase]
+  exact primeFactors_mul_harmonic_le z Q hQ.ne'
+
+/-- Finite positive powers of a prime contribute at most `1/(p-1)` to
+the reciprocal sum. This is the local factor for a prescribed prime support. -/
+private theorem reciprocal_prime_power_sum_le {p : ℕ} (hp : p.Prime) (z : ℕ) :
+    (∑ e : Fin (z + 1), ((p : ℝ)⁻¹) ^ (e.val + 1)) ≤ ((p : ℝ) - 1)⁻¹ := by
+  let r := (p : ℝ)⁻¹
+  have hp₁ : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
+  have hp₀ := zero_lt_one.trans hp₁
+  have hr : 0 ≤ r := inv_nonneg.mpr hp₀.le
+  have hden : 0 < 1 - r := sub_pos.mpr (inv_lt_one_of_one_lt₀ hp₁)
+  rw [Fin.sum_univ_eq_sum_range (fun e : ℕ => r ^ (e + 1))]
+  change (∑ e ∈ Finset.range (z + 1), r ^ (e + 1)) ≤ _
+  simp only [pow_succ, ← Finset.sum_mul]
+  apply le_of_mul_le_mul_right _ hden
+  have he : ((p : ℝ) - 1)⁻¹ * (1 - r) = r := by
+    dsimp only [r]
+    field_simp [hp₀.ne', (sub_pos.mpr hp₁).ne']
+  rw [he, mul_right_comm, geom_sum_mul_neg]
+  exact mul_le_of_le_one_left hr (sub_le_self _ (pow_nonneg hr _))
+
+/-- Integers up to `z` with a prescribed prime support embed into a finite
+box of positive exponents. The resulting reciprocal sum is bounded by
+the product of the local geometric bounds, including the empty support. -/
+theorem reciprocal_prime_support_le (z : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) :
+    (∑ n ∈ (Finset.Icc 1 z).filter (fun n => n.primeFactors = P), (n : ℝ)⁻¹) ≤
+      ∏ p ∈ P, ((p : ℝ) - 1)⁻¹ := by
+  classical
+  let S := (Finset.Icc 1 z).filter (fun n => n.primeFactors = P)
+  have hN (n : S) : 0 < n.val := (Finset.mem_Icc.mp (Finset.mem_filter.mp n.property).1).1
+  have hF (n : S) : n.val.primeFactors = P := (Finset.mem_filter.mp n.property).2
+  have hExp (n : S) (p : P) : 0 < n.val.factorization p.val := by
+    apply Nat.pos_of_ne_zero
+    apply Finsupp.mem_support_iff.mp
+    rw [Nat.support_factorization, hF n]
+    exact p.property
+  let encode (n : S) (p : P) : Fin (z + 1) :=
+    ⟨n.val.factorization p.val - 1, by
+      have hd : p.val ^ n.val.factorization p.val ∣ n.val := Nat.ordProj_dvd _ _
+      have hle :=
+        (Nat.lt_pow_self (hP p.val p.property).one_lt).le.trans
+          ((Nat.le_of_dvd (hN n) hd).trans
+            (Finset.mem_Icc.mp (Finset.mem_filter.mp n.property).1).2)
+      exact (Nat.sub_le _ _).trans_lt (Nat.lt_succ_of_le hle)⟩
+  let decode (f : P → Fin (z + 1)) : ℕ := ∏ p : P, p.val ^ ((f p).val + 1)
+  have hdecode (n : S) : decode (encode n) = n.val := by
+    unfold decode
+    rw [← Finset.attach_eq_univ (s := P)]
+    change (∏ p ∈ P.attach, p.val ^ (n.val.factorization p.val - 1 + 1)) = n.val
+    rw [show
+        (∏ p ∈ P.attach, p.val ^ (n.val.factorization p.val - 1 + 1)) =
+          ∏ p ∈ P.attach, p.val ^ n.val.factorization p.val
+        from
+        Finset.prod_congr rfl
+          (fun p _ => congrArg (fun k : ℕ => p.val ^ k) (Nat.sub_add_cancel (hExp n p)))]
+    calc
+      _ = ∏ p ∈ P, p ^ n.val.factorization p :=
+        Finset.prod_attach P (fun p => p ^ n.val.factorization p)
+      _ = n.val := by
+        rw [← hF n]
+        exact (Nat.prod_primeFactors_pow_factorization (hN n).ne').symm
+  let weight (f : P → Fin (z + 1)) : ℝ := ∏ p : P, ((p.val : ℝ)⁻¹) ^ ((f p).val + 1)
+  have hweight (n : S) : weight (encode n) = (n.val : ℝ)⁻¹ := by
+    rw [← hdecode n]
+    simp only [weight, decode, Nat.cast_prod, Nat.cast_pow, Finset.prod_inv_distrib, inv_pow]
+  have hinj : Function.Injective encode := fun n m h =>
+    Subtype.ext ((hdecode n).symm.trans ((congrArg decode h).trans (hdecode m)))
+  calc
+    _ = ∑ n ∈ S.attach, weight (encode n) := by
+      rw [← Finset.sum_attach S (fun n => (n : ℝ)⁻¹)]
+      exact Finset.sum_congr rfl (fun n _ => (hweight n).symm)
+    _ = ∑ f ∈ S.attach.image encode, weight f := (Finset.sum_image hinj.injOn).symm
+    _ ≤ ∑ f : P → Fin (z + 1), weight f :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
+        (fun f _ _ =>
+          Finset.prod_nonneg fun p _ => pow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg p.val)) _)
+    _ = ∏ p : P, ∑ e : Fin (z + 1), ((p.val : ℝ)⁻¹) ^ (e.val + 1) := by
+      exact (Fintype.prod_sum (fun (p : P) (e : Fin (z + 1)) => ((p.val : ℝ)⁻¹) ^ (e.val + 1))).symm
+    _ ≤ _ := by
+      rw [← Finset.attach_eq_univ (s := P), ← Finset.prod_attach P]
+      exact
+        Finset.prod_le_prod₀
+          (fun p _ =>
+            Finset.sum_nonneg fun e _ => pow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg p.val)) _)
+          (fun p _ => reciprocal_prime_power_sum_le (hP p.val p.property) z)
+
+/-- Group the coprime harmonic sum by radical. Each radical stays in the
+original cutoff, and its reciprocal fiber contributes at most the reciprocal
+of its totient. -/
+theorem coprimeHarmonic_le_inv_totient_sum (z Q : ℕ) :
+    coprimeHarmonic z Q ≤
+      ∑ d ∈ (Finset.range (z + 1)).filter (fun n => 0 < n ∧ Squarefree n ∧ n.Coprime Q),
+        (d.totient : ℝ)⁻¹ := by
+  classical
+  let S := (Finset.Icc 1 z).filter (fun n => n.Coprime Q)
+  let D := (Finset.range (z + 1)).filter (fun n => 0 < n ∧ Squarefree n ∧ n.Coprime Q)
+  let rad (n : ℕ) := n.primeFactors.prod id
+  have hrad (n : ℕ) : Squarefree (rad n) ∧ (rad n).primeFactors = n.primeFactors :=
+    NumberTheory.PrimeProducts.squarefree_prime_product_primeFactors _
+      (fun _ h => Nat.prime_of_mem_primeFactors h)
+  have hmap : ∀ n ∈ S, rad n ∈ D := by
+    intro n hn
+    obtain ⟨hnI, hnQ⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hn₁, hnz⟩ := Finset.mem_Icc.mp hnI
+    have hd : rad n ∣ n := Nat.prod_primeFactors_dvd n
+    have hpos := Nat.zero_lt_one.trans_le hn₁
+    exact
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le ((Nat.le_of_dvd hpos hd).trans hnz)),
+          Nat.pos_of_dvd_of_pos hd hpos, (hrad n).1, hnQ.coprime_dvd_left hd⟩
+  change (∑ n ∈ S, (n : ℝ)⁻¹) ≤ ∑ d ∈ D, (d.totient : ℝ)⁻¹
+  rw [← Finset.sum_fiberwise_of_maps_to hmap]
+  apply Finset.sum_le_sum
+  intro d hd
+  have hsq : Squarefree d := (Finset.mem_filter.mp hd).2.2.1
+  have hf :
+    (S.filter (fun n => rad n = d)) ⊆
+      (Finset.Icc 1 z).filter (fun n => n.primeFactors = d.primeFactors) := by
+    intro n hn
+    obtain ⟨hnS, hnrad⟩ := Finset.mem_filter.mp hn
+    exact
+      Finset.mem_filter.mpr
+        ⟨(Finset.mem_filter.mp hnS).1, (hrad n).2.symm.trans (congrArg Nat.primeFactors hnrad)⟩
+  have hprod : (d.totient : ℝ) = ∏ p ∈ d.primeFactors, ((p : ℝ) - 1) := by
+    have hphi := congrArg (fun x : ℚ => (x : ℝ)) (Nat.totient_eq_mul_prod_factors d)
+    simp only [Rat.cast_mul, Rat.cast_prod, Rat.cast_sub, Rat.cast_one, Rat.cast_inv,
+      Rat.cast_natCast] at hphi
+    rw [hphi]
+    conv_lhs =>
+      arg 1
+      rw [← Nat.prod_primeFactors_of_squarefree hsq, Nat.cast_prod]
+    rw [← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hp₀ : (p : ℝ) ≠ 0 := (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors hp).pos).ne'
+    rw [mul_sub, mul_one, mul_inv_cancel₀ hp₀]
+  calc
+    _ ≤ ∑ n ∈ (Finset.Icc 1 z).filter (fun n => n.primeFactors = d.primeFactors), (n : ℝ)⁻¹ :=
+      Finset.sum_le_sum_of_subset_of_nonneg hf (fun n _ _ => inv_nonneg.mpr (Nat.cast_nonneg n))
+    _ ≤ ∏ p ∈ d.primeFactors, ((p : ℝ) - 1)⁻¹ :=
+      reciprocal_prime_support_le z _ (fun _ hp => Nat.prime_of_mem_primeFactors hp)
+    _ = _ := by rw [hprod, Finset.prod_inv_distrib]
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
