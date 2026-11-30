@@ -71,4 +71,11 @@ public theorem interior_width55_caps :
       (Analysis.rationalLogIntervalCheck_sound (N := 2442 / (156 + 832 / 8100)) (j := 4) (n := 40)
           (lo := 11 / 2 / 2) (hi := 3) (by decide +kernel)).1
 
+/-- Positive caps follow from the logarithmic inequalities for the two principal-cost
+coefficients, using the shared bound on the exponential correction at minus nine. -/
+public theorem interior_width_caps_of_logs {a A B : ℝ} (hA : 0 < A) (hB : 0 < B)
+    (ha : a ≤ Real.log (A / 4)) (hb : a / 2 ≤ Real.log (B / (156 + 832 / 8100))) :
+    4 * Real.exp a ≤ A ∧ 156 * Real.exp (a / 2) + 832 * Real.exp (a / 2 - 9) ≤ B :=
+  width_caps hA hB ha hb log8100_le
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
