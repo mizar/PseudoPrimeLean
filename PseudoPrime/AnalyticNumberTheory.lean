@@ -302,6 +302,7 @@ public import PseudoPrime.AnalyticNumberTheory.General.AnalyticConductor
 public import PseudoPrime.AnalyticNumberTheory.General.ConductorGrowth
 public import PseudoPrime.AnalyticNumberTheory.General.PoissonZeroMass
 public import PseudoPrime.AnalyticNumberTheory.General.ZeroMeanSquareBounds
+public import PseudoPrime.AnalyticNumberTheory.General.ZeroAuxiliaryEnergy
 public import PseudoPrime.AnalyticNumberTheory.General.ZeroMeanSquareConductor
 public import PseudoPrime.AnalyticNumberTheory.General.FarResolventBounds
 public import PseudoPrime.AnalyticNumberTheory.General.NearbyZeroExpansion

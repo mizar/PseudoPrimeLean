@@ -216,6 +216,7 @@ public import PseudoPrime.Analysis.EulerLocalCorrectionBounds
 public import PseudoPrime.Analysis.EulerCorrectionTailBounds
 public import PseudoPrime.Analysis.FiniteSymmetricKernelBounds
 public import PseudoPrime.Analysis.ExponentialMeanSquareSchur
+public import PseudoPrime.Analysis.AuxiliarySchurBounds
 public import PseudoPrime.Analysis.ExponentialMeanSquareRowPointBounds
 public import PseudoPrime.Analysis.WeightedPointBudgetObstruction
 public import PseudoPrime.Analysis.FiniteSignedPrimeProgression
