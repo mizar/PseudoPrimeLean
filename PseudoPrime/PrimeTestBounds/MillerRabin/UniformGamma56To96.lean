@@ -6,33 +6,12 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaFirstNumerics
 import PseudoPrime.Analysis.LogTaylorBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GammaLowerCore
 
 /-! # First Gamma corrections at cutoffs 56 through 96 -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
-
-/-- Certified exponential endpoints give a lower bound for the first Gamma correction.
-The nonnegative fifth-moment bound and the interval estimate justify their product. -/
-public theorem gamma_lower_of_bounds {a z b E F G : ℝ} (ha : 0 ≤ a) (haz : a ≤ z) (hzb : z ≤ b)
-    (he : E ≤ Real.exp (-(1 / 2 : ℝ) * b)) (hf : Real.exp (-(29 / 50 : ℝ) * a) ≤ F)
-    (hp : 0 ≤ Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 a)
-    (hm :
-      0 ≤
-        Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 0 -
-          F * Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 a)
-    (hG :
-      G ≤
-        ((27 / 25 : ℝ) ^ 5 / 120 * E) *
-          (Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 0 -
-            F * Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 a)) :
-    G ≤ quarterGammaFirstCorrection z := by
-  have h := quarter_first_correction_interval ha haz hzb
-  have hm' :=
-    sub_le_sub_left (mul_le_mul_of_nonneg_right hf hp) (Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 0)
-  have he' := mul_le_mul_of_nonneg_left he (by norm_num only : (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120)
-  exact hG.trans ((mul_le_mul he' hm' hm (by positivity)).trans h)
 
 /-- The first Gamma-pole correction at cutoff 56 is at least 0.2678. -/
 public theorem uniform_gamma_lower56 :
