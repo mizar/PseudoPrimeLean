@@ -111,18 +111,51 @@ theorem anchored_log_error_le_sqrt (hRH : RiemannHypothesis) {t : ℝ} (ht : 1 �
   have hs : 1 ≤ Real.sqrt t := by simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt ht
   linarith only [anchored_log_error_le hRH ht, hs]
 
-/-- Above one million the fixed anchoring cost fits the difference between
-the coefficients one twentieth and fifty-one thousandths. -/
-theorem anchored_log_error_le_large (hRH : RiemannHypothesis) {t : ℝ} (ht : 10 ^ 6 ≤ t) :
+/-- Under RH and `t ≥ 10^6`, absorb the fixed anchoring cost into
+the square-root term using `√t ≥ 1000`. The resulting coefficient is
+`3043 / 60000`. -/
+theorem anchored_log_error_le_large_sharp (hRH : RiemannHypothesis) {t : ℝ} (ht : 10 ^ 6 ≤ t) :
     |AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t -
             (t - Real.log (2 * Real.pi) * Real.log t) +
           1| ≤
-      51 / 1000 * Real.sqrt t := by
+      3043 / 60000 * Real.sqrt t := by
   have h :=
     Real.sqrt_le_sqrt
       (show (1000 : ℝ) ^ 2 ≤ t from (by norm_num only : (1000 : ℝ) ^ 2 ≤ 10 ^ 6).trans ht)
   rw [Real.sqrt_sq (by norm_num only : (0 : ℝ) ≤ 1000)] at h
   have ht₁ : 1 ≤ t := (by norm_num only : (1 : ℝ) ≤ 10 ^ 6).trans ht
   linarith only [anchored_log_error_le hRH ht₁, h]
+
+/-- Above one million the fixed anchoring cost fits the difference between
+the coefficients one twentieth and fifty-one thousandths. -/
+theorem anchored_log_error_le_large (hRH : RiemannHypothesis) {t : ℝ} (ht : 10 ^ 6 ≤ t) :
+    |AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t -
+            (t - Real.log (2 * Real.pi) * Real.log t) +
+          1| ≤
+      51 / 1000 * Real.sqrt t :=
+  (anchored_log_error_le_large_sharp hRH ht).trans
+    (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg t))
+
+/-- Under RH and `t ≥ 2`, the anchored error is bounded below by
+`-√t/20`. The decay of the trivial-zero contribution absorbs the
+fixed nontrivial-zero endpoint term. -/
+theorem anchored_log_error_lower (hRH : RiemannHypothesis) {t : ℝ} (ht : 2 ≤ t) :
+    -Real.sqrt t / 20 ≤
+      AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t -
+          (t - Real.log (2 * Real.pi) * Real.log t) +
+        1 := by
+  have ht₁ := (show (1 : ℝ) < 2 by norm_num only).trans_le ht
+  have hi := (inv_le_inv₀ (zero_lt_one.trans ht₁) (by norm_num only : (0 : ℝ) < 2)).2 ht
+  have hsq := pow_le_pow_left₀ (inv_nonneg.mpr (zero_lt_one.trans ht₁).le) hi 2
+  have hp := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 3) Real.pi_gt_three.le 2
+  have hdecay :=
+    (AnalyticNumberTheory.RiemannZeta.triv_decay ht₁).trans
+      (mul_le_mul_of_nonneg_right hsq (div_nonneg (sq_nonneg _) (by norm_num only)))
+  have hZ := abs_le.mp ((Complex.abs_re_le_norm _).trans (log_zero_sum_le_sqrt hRH ht₁.le))
+  have hZ₁ :=
+    abs_le.mp ((Complex.abs_re_le_norm _).trans (log_zero_sum_le_sqrt hRH (le_refl (1 : ℝ))))
+  rw [Real.sqrt_one] at hZ₁
+  rw [middle_anchored_explicit ht₁.le, log_trivial_at_one]
+  linarith only [hZ.1, hZ₁.2, hdecay, hp]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

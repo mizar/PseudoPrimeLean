@@ -62,8 +62,9 @@ private theorem anchored_mul_integrable {Q : ℝ → ℝ} (hQ : ContinuousOn Q (
 
 /-- A split at a point above one million
 reduces the Abel residual to three weighted absolute integrals and one value. -/
-theorem k186_abel_residual_split_le (hRH : RiemannHypothesis) {x T A C₁ C₂ E : ℝ} (hT : 10 ^ 6 ≤ T)
-    (hTX : T ≤ Real.exp x)
+private theorem k186_abel_split_of_error (hRH : RiemannHypothesis) {x T A C₁ C₂ E K : ℝ}
+    (hT : 10 ^ 6 ≤ T) (hTX : T ≤ Real.exp x) (hK : 0 ≤ K)
+    (herror : ∀ t, 10 ^ 6 ≤ t → |anchoredError t| ≤ K * Real.sqrt t)
     (h :
       let X := Real.exp x
       let Y := Real.exp (x + 5)
@@ -74,7 +75,7 @@ theorem k186_abel_residual_split_le (hRH : RiemannHypothesis) {x T A C₁ C₂ E
       let f := fun t ↦ Real.sqrt t * |deriv P t|
       (∫ t in (1 : ℝ)..T, f t) ≤ A ∧
         (∫ t in T..X, f t) ≤ C₁ ∧ (∫ t in X..Y, f t) ≤ C₂ ∧ Real.sqrt X * |P X| ≤ E) :
-    -(3 * A + 51 / 1000 * (3 * C₁ + C₂ + 4 * E)) ≤ k186AbelResidual x := by
+    -(3 * A + K * (3 * C₁ + C₂ + 4 * E)) ≤ k186AbelResidual x := by
   let X := Real.exp x
   let Y := Real.exp (x + 5)
   let B := HighGaussianKernel.k186.realProfile
@@ -97,14 +98,12 @@ theorem k186_abel_residual_split_le (hRH : RiemannHypothesis) {x T A C₁ C₂ E
     anchored_integral_le (Q := Q) (C := 1) hT₁ (hf 1 T le_rfl hT₁)
       (fun t ht ↦ by simpa only [anchoredError, one_mul] using anchored_log_error_le_sqrt hRH ht.1)
   have hB :=
-    anchored_integral_le (Q := Q) hTX (hf T X hT₁ hTX)
-      (fun _ ht ↦ anchored_log_error_le_large hRH (hT.trans ht.1))
+    anchored_integral_le (Q := Q) hTX (hf T X hT₁ hTX) (fun _ ht ↦ herror _ (hT.trans ht.1))
   have hC :=
     anchored_integral_le (Q := Q) hXY (hf X Y (hT₁.trans hTX) hXY)
-      (fun _ ht ↦ anchored_log_error_le_large hRH ((hT.trans hTX).trans ht.1))
-  have hP :=
-    mul_le_mul_of_nonneg_right (anchored_log_error_le_large hRH (hT.trans hTX)) (abs_nonneg (P X))
-  change |anchoredError X| * |P X| ≤ (51 / 1000 * Real.sqrt X) * |P X| at hP
+      (fun _ ht ↦ herror _ ((hT.trans hTX).trans ht.1))
+  have hP := mul_le_mul_of_nonneg_right (herror X (hT.trans hTX)) (abs_nonneg (P X))
+  change |anchoredError X| * |P X| ≤ (K * Real.sqrt X) * |P X| at hP
   rw [← abs_mul, mul_comm (anchoredError X) (P X), mul_assoc] at hP
   have hF :=
     intervalIntegral.integral_add_adjacent_intervals (anchored_mul_integrable hQ le_rfl hT₁)
@@ -117,9 +116,33 @@ theorem k186_abel_residual_split_le (hRH : RiemannHypothesis) {x T A C₁ C₂ E
     _ ≤
       4 * (∫ t in (1 : ℝ)..X, anchoredError t * Q t) - (∫ t in (1 : ℝ)..Y, anchoredError t * Q t) -
         4 * (P X * anchoredError X)
+  have hb' := mul_le_mul_of_nonneg_left hb hK
+  have hc' := mul_le_mul_of_nonneg_left hc hK
+  have hp' := mul_le_mul_of_nonneg_left hp hK
+  change K * (∫ t in T..X, f t) ≤ K * C₁ at hb'
+  change K * (∫ t in X..Y, f t) ≤ K * C₂ at hc'
+  change K * (Real.sqrt X * |P X|) ≤ K * E at hp'
   rw [← hG, ← hF]
-  linarith only [ha, hb, hc, hp, (abs_le.mp hA).1, (abs_le.mp hB).1, (abs_le.mp hC).2,
+  linarith only [ha, hb', hc', hp', (abs_le.mp hA).1, (abs_le.mp hB).1, (abs_le.mp hC).2,
     (abs_le.mp hP).2]
+
+/-- A split at a point above one million
+reduces the Abel residual to three weighted absolute integrals and one value. -/
+theorem k186_abel_residual_split_le (hRH : RiemannHypothesis) {x T A C₁ C₂ E : ℝ} (hT : 10 ^ 6 ≤ T)
+    (hTX : T ≤ Real.exp x)
+    (h :
+      let X := Real.exp x
+      let Y := Real.exp (x + 5)
+      let W :=
+        middlePrincipalWeight HighGaussianKernel.k186.realProfile
+          (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5) (9 / 4)
+      let P := fun t ↦ t * deriv W t
+      let f := fun t ↦ Real.sqrt t * |deriv P t|
+      (∫ t in (1 : ℝ)..T, f t) ≤ A ∧
+        (∫ t in T..X, f t) ≤ C₁ ∧ (∫ t in X..Y, f t) ≤ C₂ ∧ Real.sqrt X * |P X| ≤ E) :
+    -(3 * A + 51 / 1000 * (3 * C₁ + C₂ + 4 * E)) ≤ k186AbelResidual x :=
+  k186_abel_split_of_error hRH hT hTX (by norm_num only : (0 : ℝ) ≤ 51 / 1000)
+    (fun _ ht ↦ anchored_log_error_le_large hRH ht) h
 
 /-- A finite split at the point corresponding to profile coordinate 35
 reduces the Abel residual to three weighted absolute integrals and one value. -/
@@ -381,14 +404,15 @@ theorem abel_abs_le_square_moment (P : Polynomial ℝ) {a b r M : ℝ} (ha : 0 �
 
 /-- The split estimate in profile coordinates retains the endpoint cap
 `25/32` when the split in the original coordinates is at least one million. -/
-private theorem k186_abel_split_profile_sharp (hRH : RiemannHypothesis) {x b A C₁ C₂ : ℝ}
-    (hb : 5 ≤ b) (hT : 10 ^ 6 ≤ Real.exp (x + 5 - b)) (ha : (∫ v in b..x + 5, k186AbelWeight v) ≤ A)
+private theorem k186_abel_split_profile_sharp (hRH : RiemannHypothesis) {x b A C₁ C₂ K : ℝ}
+    (hK : 0 ≤ K) (herror : ∀ t, 10 ^ 6 ≤ t → |anchoredError t| ≤ K * Real.sqrt t) (hb : 5 ≤ b)
+    (hT : 10 ^ 6 ≤ Real.exp (x + 5 - b)) (ha : (∫ v in b..x + 5, k186AbelWeight v) ≤ A)
     (h₁ : (∫ v in (5 : ℝ)..b, k186AbelWeight v) ≤ C₁)
     (h₂ : (∫ v in (0 : ℝ)..5, k186AbelWeight v) ≤ C₂) :
-    -(3 * A + 51 / 1000 * (3 * C₁ + C₂ + 25 / 8)) ≤ k186AbelResidual x := by
+    -(3 * A + K * (3 * C₁ + C₂ + 25 / 8)) ≤ k186AbelResidual x := by
   have hTX := Real.exp_le_exp.mpr (show x + 5 - b ≤ x by linarith only [hb])
   rw [show (25 / 8 : ℝ) = 4 * (25 / 32) by norm_num only]
-  apply k186_abel_residual_split_le hRH hT hTX (E := 25 / 32)
+  apply k186_abel_split_of_error hRH hT hTX hK herror (E := 25 / 32)
   have e₀ := k186_abel_integral_log (x + 5) b (x + 5)
   have e₁ := k186_abel_integral_log (x + 5) 5 b
   have e₂ := k186_abel_integral_log (x + 5) 0 5
@@ -404,7 +428,9 @@ theorem k186_abel_split_profile (hRH : RiemannHypothesis) {x b A C₁ C₂ : ℝ
     (h₁ : (∫ v in (5 : ℝ)..b, k186AbelWeight v) ≤ C₁)
     (h₂ : (∫ v in (0 : ℝ)..5, k186AbelWeight v) ≤ C₂) :
     -(3 * A + 51 / 1000 * (3 * C₁ + C₂ + 20)) ≤ k186AbelResidual x := by
-  have h := k186_abel_split_profile_sharp hRH hb hT ha h₁ h₂
+  have h :=
+    k186_abel_split_profile_sharp hRH (by norm_num only : (0 : ℝ) ≤ 51 / 1000)
+      (fun _ ht ↦ anchored_log_error_le_large hRH ht) hb hT ha h₁ h₂
   linarith only [h]
 
 /-- The half-rate exponential integral keeps both endpoint terms. -/
@@ -460,8 +486,8 @@ theorem k186_abel_weighted_moment_le {b M : ℝ} (hb : 5 ≤ b) (hm : k186AbelSq
 /-- Under RH, for a logarithmic cutoff at least thirty, the K186 Abel loss
 is bounded by an affine function of any certified rate-five square moment cap.
 The two adjacent profile intervals share that moment before the split terms are added. -/
-theorem k186_abel_residual_of_moment (hRH : RiemannHypothesis) {x M : ℝ} (hx : 30 ≤ x)
-    (hm : k186AbelSquare ≤ M) : -(1481 / 8000 + 33 / 250 * M) ≤ k186AbelResidual x := by
+theorem k186_abel_residual_moment_sharp (hRH : RiemannHypothesis) {x M : ℝ} (hx : 30 ≤ x)
+    (hm : k186AbelSquare ≤ M) : -(53027 / 288000 + 3943 / 30000 * M) ≤ k186AbelResidual x := by
   let b := x + 5 - 14
   have hb : 21 ≤ b := by
     dsimp only [b]; linarith only [hx]
@@ -488,15 +514,35 @@ theorem k186_abel_residual_of_moment (hRH : RiemannHypothesis) {x M : ℝ} (hx :
     change (∫ v in b..x + 5, k186AbelWeight v) ≤ _ at h
     linarith only [h, he]
   have hc := k186_abel_weighted_moment_le h5 hm
-  have h := k186_abel_split_profile_sharp hRH h5 hT ha le_rfl le_rfl
+  have h :=
+    k186_abel_split_profile_sharp hRH (by norm_num only : (0 : ℝ) ≤ 3043 / 60000)
+      (fun _ ht ↦ anchored_log_error_le_large_sharp hRH ht) h5 hT ha le_rfl le_rfl
   linarith only [h, hc]
+
+/-- The original affine Abel loss bound follows from the stronger
+moment estimate, since the square moment and its cap are nonnegative. -/
+theorem k186_abel_residual_of_moment (hRH : RiemannHypothesis) {x M : ℝ} (hx : 30 ≤ x)
+    (hm : k186AbelSquare ≤ M) : -(1481 / 8000 + 33 / 250 * M) ≤ k186AbelResidual x := by
+  have hmoment : 0 ≤ k186AbelSquare :=
+    MeasureTheory.integral_nonneg fun v ↦ mul_nonneg (sq_nonneg _) (Real.exp_nonneg (-5 * v))
+  have hM := hmoment.trans hm
+  have h := k186_abel_residual_moment_sharp hRH hx hm
+  linarith only [hM, h]
+
+/-- The certified rate-five square moment yields the improved rational
+Abel loss cap `107 / 500` for each logarithmic cutoff at least thirty. -/
+theorem k186_abel_residual_certified (hRH : RiemannHypothesis) {x : ℝ} (hx : 30 ≤ x)
+    (hm : k186AbelSquare ≤ 11 / 50) : -(107 / 500 : ℝ) ≤ k186AbelResidual x := by
+  have h := k186_abel_residual_moment_sharp hRH hx hm
+  linarith only [h]
 
 /-- The certified square moment cap gives a uniform Abel loss of `11/50`
 for every logarithmic cutoff at least thirty. -/
 theorem k186_abel_residual_sharp (hRH : RiemannHypothesis) {x : ℝ} (hx : 30 ≤ x)
     (hm : k186AbelSquare ≤ 11 / 50) : -(11 / 50 : ℝ) ≤ k186AbelResidual x := by
-  have h := k186_abel_residual_of_moment hRH hx hm
-  linarith only [h]
+  exact
+    (by norm_num only : -(11 / 50 : ℝ) ≤ -(107 / 500)).trans
+      (k186_abel_residual_certified hRH hx hm)
 
 /-- A rate-five square moment at most seven suffices for the original
 uniform Abel loss of `6/5` at logarithmic cutoffs at least thirty. -/
