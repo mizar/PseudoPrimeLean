@@ -6,17 +6,48 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix90
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
+import PseudoPrime.PrimeTestBounds.MillerRabin.HalfLogPrefixes
 import PseudoPrime.PrimeTestBounds.MillerRabin.HalfLogShift16
 import PseudoPrime.PrimeTestBounds.MillerRabin.InteriorN22E
 import PseudoPrime.PrimeTestBounds.MillerRabin.InteriorN22EAnchors
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTIndexBand
+import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTPrefix90
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonuniformLowFactors
+import PseudoPrime.PrimeTestBounds.MillerRabin.SemiPrefix466
+import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrefix466
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformAnalytic100
+import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrefix90
 
 /-! # Coefficient 0.22 for all five factor classes -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- A class excluding uniform triples inherits the checked non-UKT band. -/
+private theorem nonukt_band {T : ℕ → Prop} (hT : ∀ n, T n → ¬UniformKorseltTriple n) :
+    BoundOn T (11 / 50) (233 / 5) 90 := fun n hn ho hc ht hg hl hu ↦
+  bound_nonukt_466_to90 n hn ho hc (hT n ht) hg hl hu
+
+/-- Under GRH, certify each factor class on `[8, 90]` at coefficient `11/50`
+for composition with the subsequent interval. -/
+private theorem factor_bounds_to_90 : FactorBounds (11 / 50) 8 90 := by
+  have hcoef : (21 / 100 : ℚ) ≤ 11 / 50 := by norm_num only
+  have hh :=
+    half_log_shift16 (c := 11 / 50) (u := 233 / 5) (v := 90)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+  exact
+    FactorBounds.mk
+      ((semi_bound_eight_to_466.weaken hcoef).join (nonukt_band fun _ ↦ SemiFactors.not_uniform)
+        (by norm_num only))
+      ((square_bound_eight_to_466.weaken hcoef).join (nonukt_band fun _ ↦ SquareFactor.not_uniform)
+        le_rfl)
+      ((half_log_prefix_466.1.weaken hcoef).join hh.1 le_rfl)
+      ((half_log_prefix_466.2.weaken hcoef).join hh.2 le_rfl) uniform_prefix_220
 
 /-- On [90, 99], join the small-index anchors and the large-index Abel estimate. -/
 private theorem band_n22e : BoundOn (fun n ↦ ¬UniformKorseltTriple n) (11 / 50) 90 99 := by
@@ -36,11 +67,12 @@ public theorem bound_eight_to_99 : BoundOn (fun _ ↦ True) (11 / 50) 8 99 := by
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    bound_eight_to_90.join
-      (BoundOn.all_types (band_n22e.on_subclass fun _ ↦ SemiFactors.not_uniform)
-        (band_n22e.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2
-        (uniform_bound_90_to_100.restrict le_rfl (by norm_num only)))
-      le_rfl
+    FactorBounds.all_types <|
+      factor_bounds_to_90.join
+        (FactorBounds.mk (band_n22e.on_subclass fun _ ↦ SemiFactors.not_uniform)
+          (band_n22e.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2
+          (uniform_bound_90_to_100.restrict le_rfl (by norm_num only)))
+        le_rfl
 
 /-- Under GRH, the least prime rejecting an odd composite with log in
 `[8, 99]` is at most `(11/50) * (log n)^2`. -/

@@ -6,16 +6,27 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix423
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
+import PseudoPrime.PrimeTestBounds.MillerRabin.HalfLogPrefixes
 import PseudoPrime.PrimeTestBounds.MillerRabin.HalfLogShift16
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTIndexBand
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTRh245
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonuniformLowFactors
+import PseudoPrime.PrimeTestBounds.MillerRabin.SemiSquarePrefix423
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformAnalytic4234
+import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrefix423
 
 /-! # Coefficient 0.245 for all five factor classes -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- Keep the five factor-class certificates through this cutoff for
+interval composition at this coefficient. -/
+private theorem factor_bounds_to_423 : FactorBounds (49 / 200) 8 423 := by
+  exact
+    FactorBounds.mk semi_bound_eight_to_423 square_bound_eight_to_423 half_log_prefix_423.1
+      half_log_prefix_423.2 uniform_bound_eight_to_423
 
 /-- Under GRH, odd composites with log in [8, 423.4] have a prime
 Miller–Rabin rejection at coefficient `49 / 200`. -/
@@ -31,10 +42,11 @@ public theorem bound_eight_to_4234 : BoundOn (fun _ ↦ True) (49 / 200) 8 (2117
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    bound_eight_to_423.join
-      (BoundOn.all_types (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
-        (h.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2 (uniform_bound_423_to_4234))
-      le_rfl
+    FactorBounds.all_types <|
+      factor_bounds_to_423.join
+        (FactorBounds.mk (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
+          (h.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2 (uniform_bound_423_to_4234))
+        le_rfl
 
 /-- Under GRH, the least prime rejecting an odd composite with log in
 `[8, 423.4]` is at most `(49/200) * (log n)^2`. -/

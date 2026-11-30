@@ -6,8 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix55611
+import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientBase55611
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
 import PseudoPrime.PrimeTestBounds.MillerRabin.HalfLogShift16
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTIndexBand
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTRh245
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonuniformLowFactors
@@ -31,10 +33,11 @@ public theorem bound_eight_to_560 : BoundOn (fun _ ↦ True) (4999 / 20000) 8 56
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    (bound_eight_to_55611.weaken (by norm_num only : (2499 / 10000 : ℚ) ≤ 4999 / 20000)).join
-      (BoundOn.all_types (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
-        (h.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2 (uniform_square_560))
-      (by norm_num only)
+    FactorBounds.all_types <|
+      (factor_bounds_to_55611.weaken (by norm_num only : (2499 / 10000 : ℚ) ≤ 4999 / 20000)).join
+        (FactorBounds.mk (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
+          (h.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2 (uniform_square_560))
+        (by norm_num only)
 
 /-- Under GRH, the least prime rejecting an odd composite with log in
 `[8, 560]` is at most `(4999/20000) * (log n)^2`. -/
