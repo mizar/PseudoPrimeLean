@@ -104,6 +104,8 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogDifference
 public import PseudoPrime.AnalyticNumberTheory.AGP.LogDifferenceThetaSupply
 public import PseudoPrime.AnalyticNumberTheory.AGP.HalfScaleThetaSupply
 public import PseudoPrime.AnalyticNumberTheory.AGP.TruncatedSelbergLogSq
+public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionTotientRatio
+public import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionNine
 public import PseudoPrime.AnalyticNumberTheory.AGP.UnconditionalProgressionCountData
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CommonFactorSeries
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimitiveComparison

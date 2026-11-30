@@ -9,6 +9,10 @@ module
 public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionCounting
 public import PseudoPrime.AnalyticNumberTheory.AGP.CoarseProgressionSieve
 
+import Mathlib.Analysis.Complex.ExponentialBounds
+import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionTotientRatio
+import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionNine
+
 /-! # Totient cases for the AGP Brun–Titchmarsh specialization
 
 The AGP progression estimate uses the modulus `d*r*m`. Its totient relative
@@ -379,5 +383,60 @@ theorem agp_coarse_sieve_bound {d X r a : ℕ} (hX : 32 ≤ X) (hd : 0 < d) (hr 
           (((d * X ^ 3 : ℕ) : ℝ) / (Nat.totient (d * 4) : ℝ) / Real.log ((X ^ 5 : ℕ) : ℝ)) :=
       by
       rw [hlogX5]; norm_num only
+
+/-- At the AGP large scale, a seed reciprocal sum at most `1 / 256` bounds the
+bad progression with coefficient 60. The totient ratio permits Selberg's
+coefficient nine, and the AGP comparison converts it to the final scale. -/
+theorem agp_sieve_bound_sixty {L d X r a : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < L) (hd : 0 < d)
+    (hdL : d ∣ L) (hr : r.Prime) (hrL : r ∣ L) (hrX : r ≤ X) (hL4 : L.Coprime 4)
+    (hsum : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ 1 / 256) :
+    (primeCountInProgression (d * X ^ 3) (d * r * 4) a : ℝ) ≤
+      60 * (r : ℝ)⁻¹ *
+        (((d * X ^ 3 : ℕ) : ℝ) / (Nat.totient (d * 4) : ℝ) / Real.log ((X ^ 5 : ℕ) : ℝ)) := by
+  have hr4 := Nat.Coprime.of_dvd_left hrL hL4
+  have hrge3 : 3 ≤ r := by
+    by_contra h
+    have hrEq2 := Nat.le_antisymm (Nat.le_of_lt_succ (Nat.lt_of_not_ge h)) hr.two_le
+    subst r
+    exact (Nat.prime_two.coprime_iff_not_dvd.mp hr4) (by decide)
+  have hXreal : (2 : ℝ) ^ 56 ≤ X := by exact_mod_cast hX
+  have hX16 : (16 : ℝ) ≤ X := (by norm_num only : (16 : ℝ) ≤ 2 ^ 56).trans hXreal
+  have hrreal : (1 : ℝ) ≤ r := by exact_mod_cast hr.pos
+  have hrXreal : (r : ℝ) ≤ X := by exact_mod_cast hrX
+  have hxlog := Real.log_le_log (pow_pos (by norm_num only : (0 : ℝ) < 2) 56) hXreal
+  rw [Real.log_pow] at hxlog
+  have hlog2 := Real.log_two_gt_d9
+  have hratio : ((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ) = (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by
+    simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+    field_simp [ne_of_gt (Nat.cast_pos.mpr hd)]
+  let T := Real.log (((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ))
+  have hlogratio : 3 / 2 * Real.log (X : ℝ) ≤ T := by
+    dsimp only [T]
+    rw [hratio]
+    exact agp_log_ratio_lower_bound hX16 hrreal hrXreal
+  have hscale : 24 ≤ T := by
+    norm_num only [Nat.cast_ofNat] at hxlog
+    linarith only [hxlog, hlog2, hlogratio]
+  have ht := progression_totient_ratio_le hL hd hdL hr hrL hsum (by norm_num only)
+  have ht₃ := ht.trans (by norm_num only : (2 : ℝ) / (1 - 1 / 256) ≤ 3)
+  have hQ := Nat.mul_pos (Nat.mul_pos hd hr.pos) (by decide : 0 < 4)
+  have hcoarse := primeCountInProgression_le_nine (a := a) hQ hscale ht₃
+  have hphiNat := agp_totient_d4_lower_bound (d := d) hr hr4
+  have hphi : ((r : ℝ) - 1) * (Nat.totient (d * 4) : ℝ) ≤ (Nat.totient (d * r * 4) : ℝ) := by
+    have h : ((r - 1 : ℕ) : ℝ) * (Nat.totient (d * 4) : ℝ) ≤ (Nat.totient (d * r * 4) : ℝ) := by
+      exact_mod_cast hphiNat
+    simpa only [Nat.cast_sub hr.pos, Nat.cast_one] using h
+  have hApos : 0 < (Nat.totient (d * 4) : ℝ) := by
+    exact_mod_cast Nat.totient_pos.mpr (Nat.mul_pos hd (by decide : 0 < 4))
+  have hLXpos := Real.log_pos (show (1 : ℝ) < X from lt_of_lt_of_le (by norm_num only) hX16)
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num only) hscale
+  have hcomparison :=
+    agp_coarse_progression_coefficient_comparison (C := 9) (r := (r : ℝ)) (Y :=
+      ((d * X ^ 3 : ℕ) : ℝ)) (by norm_num only) (Nat.cast_nonneg _) (by exact_mod_cast hrge3) hApos
+      hLXpos hTpos hlogratio hphi
+  rw [Nat.cast_pow, Real.log_pow]
+  norm_num only [Nat.cast_ofNat]
+  have hC : (20 * 9 / 3 : ℝ) = 60 := by norm_num only
+  exact hcoarse.trans (by simpa only [hC] using hcomparison)
 
 end PseudoPrime.AnalyticNumberTheory.AGP
