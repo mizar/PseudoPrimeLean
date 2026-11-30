@@ -2123,4 +2123,198 @@ theorem cutoff_square_density_error {V : ℕ} (hV : 0 < V) (X Y : ℕ) (hY : X.s
     (complement_pair_log_error hV (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1 X Y
       ((Nat.sqrt_le_sqrt (Nat.div_le_self X _)).trans hY)) (abs_nonneg _)
 
+/-- Cauchy-Schwarz absorbs the square root of each lcm quotient in a
+weighted pair error. The remaining factor is the second moment of the weights,
+and the reciprocal lcm sum costs at most a harmonic cube. -/
+theorem weighted_lcm_sqrt_sum_le (D X : ℕ) (w : ℕ → ℕ → ℝ) :
+    (∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D, w d e * ((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤
+      (∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D, w d e ^ 2) *
+        ((X : ℝ) * (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 3) := by
+  let S := Finset.Icc 1 D
+  have h := Finset.sum_mul_sq_le_sq_mul_sq (S ×ˢ S) (fun p ↦ w p.1 p.2)
+    (fun p ↦ ((X / Nat.lcm p.1 p.2).sqrt : ℝ))
+  simp only [Finset.sum_product] at h
+  refine h.trans (mul_le_mul_of_nonneg_left ?_
+    (Finset.sum_nonneg (fun d _ ↦ Finset.sum_nonneg (fun e _ ↦ sq_nonneg (w d e)))))
+  calc
+    _ ≤ ∑ d ∈ S, ∑ e ∈ S, (X : ℝ) * (1 / (Nat.lcm d e : ℝ)) := by
+      apply Finset.sum_le_sum
+      intro d _
+      apply Finset.sum_le_sum
+      intro e _
+      rw [mul_one_div]
+      have hsq : (((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤ ((X / Nat.lcm d e : ℕ) : ℝ) := by
+        exact_mod_cast Nat.le_sqrt'.mp (le_refl (X / Nat.lcm d e).sqrt)
+      exact hsq.trans Nat.cast_div_le
+    _ = (X : ℝ) * (∑ d ∈ S, ∑ e ∈ S, 1 / (Nat.lcm d e : ℝ)) := by
+      simp only [Finset.mul_sum]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (reciprocal_lcm_mass_le D) (Nat.cast_nonneg X)
+
+/-- For positive divisors, the local prime-subset factor of their two
+complements is at most the product of the factors at the original divisors. -/
+theorem complement_prime_factor_le {d e : ℕ} (hd : 0 < d) (he : 0 < e) :
+    let l := Nat.lcm d e
+    (2 : ℝ) ^ ((l / d) * (l / e)).primeFactors.card ≤
+      (2 : ℝ) ^ d.primeFactors.card * 2 ^ e.primeFactors.card := by
+  intro l
+  have hp : l / d ∣ e :=
+    (Nat.div_dvd_iff_dvd_mul (Nat.dvd_lcm_left d e) hd).mpr (Nat.lcm_dvd_mul d e)
+  have hq : l / e ∣ d := (Nat.div_dvd_iff_dvd_mul (Nat.dvd_lcm_right d e) he).mpr
+    ((Nat.mul_comm d e) ▸ Nat.lcm_dvd_mul d e)
+  have hsub := Nat.primeFactors_mono (Nat.mul_dvd_mul hq hp) (Nat.mul_pos hd he).ne'
+  rw [Nat.mul_comm (l / e), Nat.primeFactors_mul hd.ne' he.ne'] at hsub
+  rw [← pow_add]
+  exact pow_le_pow_right₀ (by norm_num only : (1 : ℝ) ≤ 2)
+    ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _))
+
+/-- Summing the squarefree-count error factors over all complementary pairs
+costs a single fourth-power prime-factor moment and a harmonic cube after
+squaring. This bound is independent of the individual lcm quotients. -/
+theorem complement_error_mass_sq_le (D X : ℕ) :
+    let S := Finset.Icc 1 D
+    let k (d e : ℕ) := (Nat.lcm d e / d) * (Nat.lcm d e / e)
+    (∑ d ∈ S, ∑ e ∈ S, (2 ^ (k d e).primeFactors.card + 4 : ℝ) *
+      ((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤
+      (25 * (∑ d ∈ S, (4 : ℝ) ^ d.primeFactors.card) ^ 2) *
+        ((X : ℝ) * (∑ j ∈ S, 1 / (j : ℝ)) ^ 3) := by
+  intro S k
+  let f (d : ℕ) := (2 : ℝ) ^ d.primeFactors.card
+  have h (d e : ℕ) (hd : d ∈ S) (he : e ∈ S) :
+      (2 ^ (k d e).primeFactors.card + 4 : ℝ) ^ 2 ≤
+        25 * ((4 : ℝ) ^ d.primeFactors.card * 4 ^ e.primeFactors.card) := by
+    have hp := complement_prime_factor_le (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1
+    change (2 : ℝ) ^ (k d e).primeFactors.card ≤ f d * f e at hp
+    have hf (i : ℕ) : 1 ≤ f i := one_le_pow₀ (by norm_num only : (1 : ℝ) ≤ 2)
+    have hone := one_le_mul_of_one_le_of_one_le (hf d) (hf e)
+    have hb : (2 : ℝ) ^ (k d e).primeFactors.card + 4 ≤ 5 * (f d * f e) := by
+      linarith only [hp, hone]
+    have hs := pow_le_pow_left₀ (by positivity) hb 2
+    have heq (i : ℕ) : f i ^ 2 = 4 ^ i.primeFactors.card := by
+      dsimp only [f]
+      rw [← pow_mul, Nat.mul_comm, pow_mul]
+      norm_num only
+    simpa only [mul_pow, heq, show (5 : ℝ) ^ 2 = 25 by norm_num only] using hs
+  refine (weighted_lcm_sqrt_sum_le D X (fun d e ↦ (2 : ℝ) ^ (k d e).primeFactors.card + 4)).trans
+    (mul_le_mul_of_nonneg_right ?_ (by positivity))
+  calc
+    _ ≤ ∑ d ∈ S, ∑ e ∈ S, 25 * ((4 : ℝ) ^ d.primeFactors.card * 4 ^ e.primeFactors.card) :=
+      Finset.sum_le_sum fun d hd ↦ Finset.sum_le_sum fun e he ↦ h d e hd he
+    _ = _ := by
+      simp only [pow_two, Finset.mul_sum, Finset.sum_mul]
+      exact Finset.sum_comm
+
+/-- The sum of four to the number of distinct prime factors is at most the
+second moment of the divisor count, hence at most the length times a harmonic cube. -/
+theorem sum_four_pow_prime_card_le (D : ℕ) :
+    (∑ n ∈ Finset.Icc 1 D, (4 : ℝ) ^ n.primeFactors.card) ≤
+      (D : ℝ) * (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 3 := by
+  have h := short_divisor_count_square_le D D
+  rw [← Finset.Icc_succ_left_eq_Ioc 0 D] at h
+  refine (Finset.sum_le_sum fun n hn ↦ ?_).trans h
+  obtain ⟨hn₀, hnD⟩ := Finset.mem_Icc.mp hn
+  have he : (Finset.Icc 1 D).filter (fun d ↦ d ∣ n) = n.divisors := by
+    ext d
+    constructor
+    · intro hd
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt hn₀⟩
+    · intro hd
+      have hdv := Nat.dvd_of_mem_divisors hd
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
+        (Nat.le_of_dvd hn₀ hdv).trans hnD⟩, hdv⟩
+  have hb : 2 ^ n.primeFactors.card ≤ n.divisors.card := by
+    rw [Nat.card_divisors (ne_of_gt hn₀), ← Finset.prod_const]
+    apply Finset.prod_le_prod
+    intro p hp
+    obtain ⟨hpp, hpn, hnn⟩ := Nat.mem_primeFactors.mp hp
+    exact Nat.succ_le_succ ((hpp.dvd_iff_one_le_factorization hnn).mp hpn)
+  rw [he, show (4 : ℝ) ^ n.primeFactors.card = ((2 : ℝ) ^ n.primeFactors.card) ^ 2 by
+    rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num only]
+  exact pow_le_pow_left₀ (by positivity) (by exact_mod_cast hb) 2
+
+/-- The total arithmetic factor in the switched pair error has a bound
+depending only on the length, the divisor cutoff and its harmonic sum. -/
+theorem complement_error_mass_le (D X : ℕ) :
+    let S := Finset.Icc 1 D
+    let k (d e : ℕ) := (Nat.lcm d e / d) * (Nat.lcm d e / e)
+    (∑ d ∈ S, ∑ e ∈ S, (2 ^ (k d e).primeFactors.card + 4 : ℝ) *
+      ((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤
+      25 * (D : ℝ) ^ 2 * X * (∑ j ∈ S, 1 / (j : ℝ)) ^ 9 := by
+  intro S k
+  let H := ∑ j ∈ S, 1 / (j : ℝ)
+  have hH : 0 ≤ H := Finset.sum_nonneg fun j _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg j)
+  have hs := pow_le_pow_left₀ (Finset.sum_nonneg fun j (_ : j ∈ S) ↦
+    (by positivity : 0 ≤ (4 : ℝ) ^ j.primeFactors.card)) (sum_four_pow_prime_card_le D) 2
+  refine (complement_error_mass_sq_le D X).trans ?_
+  change 25 * _ * ((X : ℝ) * H ^ 3) ≤ 25 * (D : ℝ) ^ 2 * X * H ^ 9
+  calc
+    _ ≤ 25 * ((D : ℝ) * H ^ 3) ^ 2 * ((X : ℝ) * H ^ 3) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hs (by norm_num only))
+        (mul_nonneg (Nat.cast_nonneg X) (pow_nonneg hH _))
+    _ = _ := by ring
+
+/-- Bound the complete sum of terminal-weight errors for complementary
+pairs by a harmonic ninth power, using the largest logarithm at length `X`.
+The square removes the square root from the lcm moment estimate. -/
+theorem terminal_pair_errors_sq_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
+    let D := X / V
+    let S := Finset.Icc 1 D
+    let l (d e : ℕ) := Nat.lcm d e
+    let k (d e : ℕ) := (l d e / d) * (l d e / e)
+    let N (d e : ℕ) := X / l d e
+    let w (d e : ℕ) := complementLog V (l d e * N d e / d) *
+      complementLog V (l d e * N d e / e)
+    let c (d e : ℕ) := (ArithmeticFunction.moebius (l d e / d) : ℝ) *
+      ArithmeticFunction.moebius (l d e / e)
+    (∑ d ∈ S, ∑ e ∈ S, |c d e| * (2 * w d e *
+      (((N d e).sqrt : ℝ) * (2 ^ (k d e).primeFactors.card + 4)))) ^ 2 ≤
+      100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X *
+        (∑ j ∈ S, 1 / (j : ℝ)) ^ 9 := by
+  intro D S l k N w c
+  let L := Real.log ((X : ℝ) / V)
+  have hL : 0 ≤ L := Real.log_nonneg ((one_le_div (Nat.cast_pos.mpr hV)).mpr (Nat.cast_le.mpr hVX))
+  have hu {q : ℕ} (hq : q ≤ X) : complementLog V q ≤ L := by
+    unfold complementLog
+    split
+    · rename_i h
+      exact Real.log_le_log (div_pos (Nat.cast_pos.mpr (hV.trans h)) (Nat.cast_pos.mpr hV))
+        (div_le_div_of_nonneg_right (Nat.cast_le.mpr hq) (Nat.cast_nonneg V))
+    · exact hL
+  let a (d e : ℕ) := (2 ^ (k d e).primeFactors.card + 4 : ℝ) * ((N d e).sqrt : ℝ)
+  have ha (d e : ℕ) : 0 ≤ a d e := by dsimp only [a]; positivity
+  have hw (d e : ℕ) : w d e ≤ L ^ 2 := by
+    have hb : l d e * N d e ≤ X := (Nat.mul_comm _ _) ▸ Nat.div_mul_le_self X (l d e)
+    rw [pow_two]
+    exact mul_le_mul (hu ((Nat.div_le_self _ d).trans hb)) (hu ((Nat.div_le_self _ e).trans hb))
+      (complementLog_nonneg hV _) hL
+  have hc (d e : ℕ) : |c d e| ≤ 1 := by
+    have hm (q : ℕ) : |(ArithmeticFunction.moebius q : ℝ)| ≤ 1 := by
+      exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := q)
+    dsimp only [c]
+    rw [abs_mul]
+    exact (mul_le_of_le_one_right (abs_nonneg _) (hm _)).trans (hm _)
+  let t (d e : ℕ) := |c d e| * (2 * w d e * a d e)
+  have ht (d e : ℕ) : 0 ≤ t d e := by
+    have hw₀ : 0 ≤ w d e := mul_nonneg (complementLog_nonneg hV _) (complementLog_nonneg hV _)
+    exact mul_nonneg (abs_nonneg _) (mul_nonneg (by positivity) (ha d e))
+  have hb : (∑ d ∈ S, ∑ e ∈ S, t d e) ≤ 2 * L ^ 2 * ∑ d ∈ S, ∑ e ∈ S, a d e := by
+    simp only [Finset.mul_sum]
+    refine Finset.sum_le_sum fun d _ ↦ Finset.sum_le_sum fun e _ ↦ ?_
+    calc
+      _ ≤ 1 * (2 * L ^ 2 * a d e) := mul_le_mul (hc d e)
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (hw d e) (by norm_num only)) (ha d e))
+        (mul_nonneg (mul_nonneg (by norm_num only)
+          (mul_nonneg (complementLog_nonneg hV _) (complementLog_nonneg hV _))) (ha d e))
+        zero_le_one
+      _ = _ := one_mul _
+  have hh := pow_le_pow_left₀ (Finset.sum_nonneg fun d _ ↦ Finset.sum_nonneg fun e _ ↦ ht d e) hb 2
+  have hm := complement_error_mass_le D X
+  change (∑ d ∈ S, ∑ e ∈ S, a d e) ^ 2 ≤ _ at hm
+  simp_rw [mul_comm (((N _ _).sqrt : ℝ)) (2 ^ _ + 4)]
+  change (∑ d ∈ S, ∑ e ∈ S, t d e) ^ 2 ≤ _
+  rw [mul_pow] at hh
+  exact hh.trans ((mul_le_mul_of_nonneg_left hm (sq_nonneg _)).trans_eq (by
+    dsimp only [L, S]
+    ring))
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
