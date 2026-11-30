@@ -7,8 +7,11 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix130
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix138
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix190
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix197
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix280
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix283
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangularGamma
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangularSupport
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterChebyshev
@@ -29,13 +32,21 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix466
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix120
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix220
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix342
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix3424
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix423
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix4234
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix513
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix5161
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix522
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix5433
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix5465
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix55611
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix5587
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix560
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix65
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix70
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix90
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix99
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSemiprimeRange200
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareRange200
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterHighSupport
