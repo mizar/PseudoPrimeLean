@@ -1558,4 +1558,569 @@ theorem graham_mean_square_switch_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
   change ∑ n ∈ Finset.Ioc 0 X, A V n ^ 2 ≤ _
   linarith only [hsum, hs, hr]
 
+/-- At a common multiple of two divisors, the product of the complementary
+Möbius factors separates into a fixed signed coefficient and a square
+supported on indices coprime to both reduced complements. -/
+private theorem moebius_complement_pair (d e m : ℕ) :
+    let l := Nat.lcm d e
+    (ArithmeticFunction.moebius (l * m / d) : ℝ) * ArithmeticFunction.moebius (l * m / e) =
+      if ((l / d) * (l / e)).Coprime m then
+        (ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e) *
+          (ArithmeticFunction.moebius m : ℝ) ^ 2 else 0 := by
+  dsimp only
+  rw [Nat.mul_comm (Nat.lcm d e) m, Nat.mul_div_assoc m (Nat.dvd_lcm_left d e),
+    Nat.mul_div_assoc m (Nat.dvd_lcm_right d e), Nat.mul_comm m (Nat.lcm d e / d),
+    Nat.mul_comm m (Nat.lcm d e / e), moebius_mul_filter_coprime, moebius_mul_filter_coprime]
+  by_cases hd : (Nat.lcm d e / d).Coprime m
+  · by_cases he : (Nat.lcm d e / e).Coprime m
+    · rw [ite_eq_left hd, ite_eq_left he, ite_eq_left (Nat.coprime_mul_iff_left.mpr ⟨hd, he⟩),
+        Int.cast_mul, Int.cast_mul]
+      ring
+    · rw [ite_eq_right he, ite_eq_right (fun h ↦ he (Nat.coprime_mul_iff_left.mp h).2),
+        Int.cast_zero, mul_zero]
+  · rw [ite_eq_right hd, ite_eq_right (fun h ↦ hd (Nat.coprime_mul_iff_left.mp h).1),
+      Int.cast_zero, zero_mul]
+
+/-- For two positive divisors, reindex their common multiples by their lcm
+and extract the fixed Möbius sign. An arbitrary real weight retains the
+logarithms and the cutoff indicators of a switched second moment. -/
+theorem sum_complement_moebius_pair {d e : ℕ} (hd : 0 < d) (he : 0 < e) (X : ℕ)
+    (w : ℕ → ℝ) :
+    let l := Nat.lcm d e
+    (∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ d ∣ n ∧ e ∣ n),
+      (ArithmeticFunction.moebius (n / d) : ℝ) * ArithmeticFunction.moebius (n / e) * w n) =
+      ((ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e)) *
+        ∑ m ∈ (Finset.Icc 1 (X / l)).filter (fun m ↦ ((l / d) * (l / e)).Coprime m),
+          (ArithmeticFunction.moebius m : ℝ) ^ 2 * w (l * m) := by
+  dsimp only
+  simp only [← Nat.lcm_dvd_iff]
+  rw [sum_multiples_eq_quotient (Nat.lcm_pos hd he), Finset.sum_filter, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [moebius_complement_pair]
+  split <;> simp only [mul_assoc, mul_zero, zero_mul]
+
+/-- Expand the second moment of a weighted complementary Möbius sum over
+divisors up to `D`. Each pair has a fixed signed coefficient and an inner
+sum over squarefree indices up to the length divided by the lcm. -/
+theorem complement_moebius_square_eq (D X : ℕ) (w : ℕ → ℕ → ℝ) :
+    (∑ n ∈ Finset.Icc 1 X, (∑ d ∈ (Finset.Icc 1 D).filter (fun d ↦ d ∣ n),
+      (ArithmeticFunction.moebius (n / d) : ℝ) * w n d) ^ 2) =
+      ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D,
+        let l := Nat.lcm d e
+        ((ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e)) *
+          ∑ m ∈ (Finset.Icc 1 (X / l)).filter (fun m ↦ ((l / d) * (l / e)).Coprime m),
+            (ArithmeticFunction.moebius m : ℝ) ^ 2 * (w (l * m) d * w (l * m) e) := by
+  let f (n d : ℕ) := if d ∣ n then (ArithmeticFunction.moebius (n / d) : ℝ) * w n d else 0
+  have hp (d e : ℕ) (hd : 0 < d) (he : 0 < e) :
+      ∑ n ∈ Finset.Icc 1 X, f n d * f n e = _ :=
+    calc
+      _ = ∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ d ∣ n ∧ e ∣ n),
+          (ArithmeticFunction.moebius (n / d) : ℝ) * ArithmeticFunction.moebius (n / e) *
+            (w n d * w n e) := by
+        rw [Finset.sum_filter]
+        apply Finset.sum_congr rfl
+        intro n _
+        by_cases h : d ∣ n <;> by_cases k : e ∣ n <;>
+          simp only [f, h, k, and_self, and_false, false_and, ite_true, ite_false, mul_zero,
+            zero_mul]
+        ring
+      _ = _ := sum_complement_moebius_pair hd he X (fun n ↦ w n d * w n e)
+  simp only [Finset.sum_filter, pow_two, Finset.sum_mul, Finset.mul_sum]
+  change (∑ n ∈ Finset.Icc 1 X, ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D,
+    f n e * f n d) = _
+  rw [Finset.sum_comm (s := Finset.Icc 1 X)]
+  apply Finset.sum_congr rfl
+  intro d hd
+  rw [Finset.sum_comm (s := Finset.Icc 1 X)]
+  apply Finset.sum_congr rfl
+  intro e he
+  simp_rw [mul_comm (f _ e) (f _ d)]
+  simpa only [Finset.sum_filter, Finset.mul_sum, pow_two] using
+    hp d e (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1
+
+/-- For a positive cutoff, the second moment of the exact truncation error is
+a signed sum over pairs of complementary divisors up to the quotient `X / V`.
+The inner weight vanishes unless both original divisors exceed the cutoff. -/
+theorem cutoff_remainder_square_eq {V : ℕ} (hV : 0 < V) (X : ℕ) :
+    let w (n d : ℕ) := if V < n / d then Real.log (((n / d : ℕ) : ℝ) / V) else 0
+    (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) =
+      ∑ d ∈ Finset.Icc 1 (X / V), ∑ e ∈ Finset.Icc 1 (X / V),
+        let l := Nat.lcm d e
+        ((ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e)) *
+          ∑ m ∈ (Finset.Icc 1 (X / l)).filter (fun m ↦ ((l / d) * (l / e)).Coprime m),
+            (ArithmeticFunction.moebius m : ℝ) ^ 2 * (w (l * m) d * w (l * m) e) := by
+  intro w
+  rw [← complement_moebius_square_eq (X / V) X w]
+  apply Finset.sum_congr rfl
+  intro n hn
+  congr 1
+  rw [sum_logMobiusWeight_switch hV, add_sub_cancel_left]
+  let S := (Finset.Icc 1 (X / V)).filter (fun d ↦ d ∣ n)
+  have heq : n.divisors.filter (fun d ↦ V < n / d) = S.filter (fun d ↦ V < n / d) := by
+    ext d
+    constructor
+    · intro hd
+      obtain ⟨hd, hv⟩ := Finset.mem_filter.mp hd
+      have hb := (Nat.mul_le_mul_right d hv.le).trans
+        ((Nat.div_mul_le_self n d).trans (Finset.mem_Icc.mp hn).2)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr
+        ⟨Nat.pos_of_mem_divisors hd, (Nat.le_div_iff_mul_le hV).mpr ((Nat.mul_comm d V) ▸ hb)⟩,
+        Nat.dvd_of_mem_divisors hd⟩, hv⟩
+    · intro hd
+      obtain ⟨hd, hv⟩ := Finset.mem_filter.mp hd
+      exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2,
+        ne_of_gt (Finset.mem_Icc.mp hn).1⟩, hv⟩
+  rw [heq, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro d _
+  by_cases hv : V < n / d <;> simp only [w, hv, ite_true, ite_false, mul_zero]
+
+/-- Inclusion-exclusion for positive integers avoiding a finite set of divisors.
+For each subset the common multiples are counted by the floor at its lcm. -/
+theorem count_avoiding_divisors (F : Finset ℕ) (X : ℕ) :
+    (((Finset.Icc 1 X).filter (fun n ↦ ∀ q ∈ F, ¬q ∣ n)).card : ℝ) =
+      ∑ T ∈ F.powerset, (-1 : ℝ) ^ T.card * ((X / T.lcm id : ℕ) : ℝ) := by
+  have hp (n : ℕ) : (if ∀ q ∈ F, ¬q ∣ n then (1 : ℝ) else 0) =
+      ∑ T ∈ F.powerset, if T.lcm id ∣ n then (-1 : ℝ) ^ T.card else 0 := by
+    rw [← Finset.prod_boole]
+    have hq (q : ℕ) : (if ¬q ∣ n then (1 : ℝ) else 0) =
+        (if q ∣ n then -1 else 0) + 1 := by
+      by_cases h : q ∣ n <;> simp only [h, not_true_eq_false, not_false_eq_true, ite_true,
+        ite_false, neg_add_cancel, zero_add]
+    simp only [hq, Finset.prod_add, Finset.prod_const_one, mul_one, Finset.prod_ite_zero,
+      Finset.prod_const, Finset.lcm_dvd_iff, id_eq]
+  have hc (a : ℕ) : ((Finset.Icc 1 X).filter (fun n ↦ a ∣ n)).card = X / a := by
+    have he : (Finset.Icc 1 X).filter (fun n ↦ a ∣ n) =
+        (Finset.range (X + 1)).filter (fun n ↦ n ≠ 0 ∧ a ∣ n) := by
+      ext n
+      simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_range, Nat.lt_succ_iff,
+        ← Nat.pos_iff_ne_zero, and_assoc, and_left_comm]
+      rfl
+    rw [he, Nat.card_multiples']
+  calc
+    _ = ∑ n ∈ Finset.Icc 1 X, (if ∀ q ∈ F, ¬q ∣ n then (1 : ℝ) else 0) := by
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
+    _ = _ := by
+      simp only [hp]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro T _
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, hc, mul_comm]
+
+/-- The coprime squarefree mass in a prefix is an alternating floor sum.
+Exclude the prime factors of the positive modulus and the prime squares whose
+prime base is at most the prefix length, then apply finite inclusion-exclusion. -/
+theorem coprime_moebius_square_count {k : ℕ} (hk : 0 < k) (X : ℕ) :
+    let F := k.primeFactors ∪ ((Finset.Icc 1 X).filter Nat.Prime).image (fun p ↦ p * p)
+    (∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n), (ArithmeticFunction.moebius n : ℝ) ^ 2) =
+      ∑ T ∈ F.powerset, (-1 : ℝ) ^ T.card * ((X / T.lcm id : ℕ) : ℝ) := by
+  intro F
+  rw [← count_avoiding_divisors]
+  have ha (n : ℕ) (hn : n ∈ Finset.Icc 1 X) :
+      (∀ q ∈ F, ¬q ∣ n) ↔ k.Coprime n ∧ Squarefree n := by
+    constructor
+    · intro h
+      refine ⟨Nat.coprime_of_dvd (fun p hp hpk hpn ↦ ?_),
+        Nat.squarefree_iff_prime_squarefree.mpr (fun p hp hs ↦ ?_)⟩
+      · exact h p (Finset.mem_union_left _ (Nat.mem_primeFactors.mpr ⟨hp, hpk, hk.ne'⟩)) hpn
+      · have hpX := (Nat.le_of_dvd (Finset.mem_Icc.mp hn).1
+            ((dvd_mul_right p p).trans hs)).trans (Finset.mem_Icc.mp hn).2
+        exact h _ (Finset.mem_union_right _ (Finset.mem_image.mpr
+          ⟨p, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.pos, hpX⟩, hp⟩, rfl⟩)) hs
+    · rintro ⟨hc, hs⟩ q hq
+      rcases Finset.mem_union.mp hq with hq | hq
+      · obtain ⟨hp, hpk, _⟩ := Nat.mem_primeFactors.mp hq
+        exact fun hqn ↦ (Nat.Prime.not_coprime_iff_dvd.mpr ⟨q, hp, hpk, hqn⟩) hc
+      · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
+        exact Nat.squarefree_iff_prime_squarefree.mp hs p (Finset.mem_filter.mp hp).2
+  have hc1 (S : Finset ℕ) : (S.card : ℝ) = ∑ _ ∈ S, (1 : ℝ) := by
+    rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+  rw [hc1]
+  simp only [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro n hn
+  rw [← Int.cast_pow, ArithmeticFunction.moebius_sq]
+  by_cases hc : k.Coprime n <;> by_cases hs : Squarefree n <;>
+    simp only [ha n hn, hc, hs, and_true, ite_self, and_self, and_false, ite_true, ite_false,
+      Int.cast_one, Int.cast_zero]
+
+/-- For a positive index at most `X`, expand its squarefree indicator over
+square divisors. The ordinary integer square root of `X` bounds every index
+of this sum, while the divisibility root identifies its exact support. -/
+theorem moebius_square_eq_square_divisors {n X : ℕ} (hn : 0 < n) (hnX : n ≤ X) :
+    (ArithmeticFunction.moebius n : ℝ) ^ 2 =
+      ∑ d ∈ (Finset.Icc 1 X.sqrt).filter (fun d ↦ d ^ 2 ∣ n),
+        (ArithmeticFunction.moebius d : ℝ) := by
+  have hr := Nat.floorRoot_ne_zero.mpr (show (2 : ℕ) ≠ 0 ∧ n ≠ 0 from ⟨by decide, hn.ne'⟩)
+  have he : (Finset.Icc 1 X.sqrt).filter (fun d ↦ d ^ 2 ∣ n) = (Nat.floorRoot 2 n).divisors := by
+    ext d
+    constructor
+    · intro hd
+      exact Nat.mem_divisors.mpr ⟨Nat.pow_dvd_iff_dvd_floorRoot.mp (Finset.mem_filter.mp hd).2, hr⟩
+    · intro hd
+      have hs := Nat.pow_dvd_iff_dvd_floorRoot.mpr (Nat.dvd_of_mem_divisors hd)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
+        Nat.le_sqrt'.mpr ((Nat.le_of_dvd hn hs).trans hnX)⟩, hs⟩
+  have hf : Squarefree n ↔ Nat.floorRoot 2 n = 1 := by
+    constructor
+    · intro hs
+      exact Nat.isUnit_iff.mp (hs _ (by simpa only [pow_two] using
+        (Nat.floorRoot_pow_dvd (n := 2) (a := n))))
+    · intro h d hd
+      apply Nat.isUnit_iff.mpr
+      apply Nat.dvd_one.mp
+      rw [← h, ← Nat.pow_dvd_iff_dvd_floorRoot, pow_two]
+      exact hd
+  rw [he, sum_moebius_divisor_real, ArithmeticFunction.one_apply, ← Int.cast_pow,
+    ArithmeticFunction.moebius_sq]
+  by_cases h : Squarefree n
+  · rw [ite_eq_left h, ite_eq_left (hf.mp h), Int.cast_one]
+  · rw [ite_eq_right h, ite_eq_right (fun he ↦ h (hf.mpr he)), Int.cast_zero]
+
+/-- Count squarefree integers coprime to `k` by sieving square divisors only
+up to the integer square root. A surviving square divisor leaves a coprime
+prefix of length `X / d²`. -/
+theorem coprime_square_count_sqrt (k X : ℕ) :
+    (∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n), (ArithmeticFunction.moebius n : ℝ) ^ 2) =
+      ∑ d ∈ (Finset.Icc 1 X.sqrt).filter (fun d ↦ k.Coprime d),
+        (ArithmeticFunction.moebius d : ℝ) *
+          (((Finset.Icc 1 (X / d ^ 2)).filter (fun m ↦ k.Coprime m)).card : ℝ) := by
+  let f (n d : ℕ) : ℝ := if d ^ 2 ∣ n then
+    (if k.Coprime n then (ArithmeticFunction.moebius d : ℝ) else 0) else 0
+  have hn (n : ℕ) (h : n ∈ Finset.Icc 1 X) :
+      (if k.Coprime n then (ArithmeticFunction.moebius n : ℝ) ^ 2 else 0) =
+        ∑ d ∈ Finset.Icc 1 X.sqrt, f n d := by
+    rw [moebius_square_eq_square_divisors (Finset.mem_Icc.mp h).1 (Finset.mem_Icc.mp h).2,
+      Finset.sum_filter]
+    by_cases hc : k.Coprime n
+    · simp only [f, ite_eq_left hc]
+    · simp only [f, ite_eq_right hc, ite_self, Finset.sum_const_zero]
+  rw [Finset.sum_filter, Finset.sum_congr rfl hn, Finset.sum_comm, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro d hd
+  have hp : 0 < d ^ 2 := pow_pos (Finset.mem_Icc.mp hd).1 2
+  change (∑ n ∈ Finset.Icc 1 X, if d ^ 2 ∣ n then _ else 0) = _
+  rw [← Finset.sum_filter, sum_multiples_eq_quotient hp]
+  by_cases hc : k.Coprime d
+  · simp only [Nat.coprime_mul_iff_right, pow_two, and_self, and_iff_right hc, ite_eq_left hc]
+    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]
+  · simp only [Nat.coprime_mul_iff_right, pow_two, hc, false_and, ite_false, Finset.sum_const_zero]
+
+/-- For a positive modulus, its prime divisors are precisely the divisibility
+conditions to exclude from a coprime prefix. -/
+private theorem coprime_prefix_filter {k : ℕ} (hk : 0 < k) (Y : ℕ) :
+    (Finset.Icc 1 Y).filter (fun m ↦ k.Coprime m) =
+    (Finset.Icc 1 Y).filter (fun m ↦ ∀ p ∈ k.primeFactors, ¬p ∣ m) := by
+  apply Finset.filter_congr
+  intro m _
+  constructor
+  · intro hc p hp hpm
+    obtain ⟨hpp, hpk, _⟩ := Nat.mem_primeFactors.mp hp
+    exact Nat.Prime.not_coprime_iff_dvd.mpr ⟨p, hpp, hpk, hpm⟩ hc
+  · intro h
+    exact Nat.coprime_of_dvd fun p hp hpk ↦ h p (Nat.mem_primeFactors.mpr ⟨hp, hpk, hk.ne'⟩)
+
+/-- Summing the inclusion-exclusion density over one complete period gives
+the totient divided by the positive modulus, since each subset lcm divides it. -/
+theorem prime_subset_density_eq_totient {k : ℕ} (hk : 0 < k) :
+    (∑ T ∈ k.primeFactors.powerset, (-1 : ℝ) ^ T.card / ((T.lcm id : ℕ) : ℝ)) =
+      (k.totient : ℝ) / k := by
+  apply (eq_div_iff (Nat.cast_ne_zero.mpr hk.ne')).mpr
+  have hc := Nat.filter_coprime_Ico_eq_totient k 1
+  rw [Nat.add_comm 1 k, Finset.Ico_add_one_right_eq_Icc] at hc
+  rw [← hc, coprime_prefix_filter hk, count_avoiding_divisors, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro T hT
+  have hd : T.lcm id ∣ k := Finset.lcm_dvd_iff.mpr
+    (fun p hp ↦ Nat.dvd_of_mem_primeFactors (Finset.mem_powerset.mp hT hp))
+  rw [Nat.cast_div hd (Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos hd hk).ne')]
+  ring
+
+/-- For a positive modulus, count coprime indices up to the integer quotient
+`X / b` by inclusion-exclusion and remove the floors. Each subset of the
+prime divisors contributes at most one unit of rounding error. -/
+theorem coprime_prefix_rounding {k : ℕ} (hk : 0 < k) (X b : ℕ) :
+    let P := k.primeFactors.powerset
+    |(((Finset.Icc 1 (X / b)).filter (fun m ↦ k.Coprime m)).card : ℝ) -
+      ∑ T ∈ P, (-1 : ℝ) ^ T.card * ((X : ℝ) / (b * T.lcm id : ℕ))| ≤
+      (2 : ℝ) ^ k.primeFactors.card := by
+  intro P
+  rw [coprime_prefix_filter hk, count_avoiding_divisors]
+  change |(∑ T ∈ P, _) - ∑ T ∈ P, _| ≤ _
+  rw [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ _T ∈ P, (1 : ℝ) := by
+      apply Finset.sum_le_sum
+      intro T _
+      rw [← mul_sub, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, Nat.div_div_eq_div_mul]
+      exact multiple_count_error_le X _
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_powerset, Nat.cast_pow,
+      Nat.cast_ofNat]
+
+/-- Approximate the squarefree coprime prefix by the truncated reciprocal
+square sum times the totient density of the modulus. The error is at most the integer
+square root times the number of subsets of prime divisors of the modulus. -/
+theorem coprime_square_count_rounding {k : ℕ} (hk : 0 < k) (X : ℕ) :
+    let D := (Finset.Icc 1 X.sqrt).filter (fun d ↦ k.Coprime d)
+    |(∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n), (ArithmeticFunction.moebius n : ℝ) ^ 2) -
+      (∑ d ∈ D, (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) *
+        ((X : ℝ) * ((k.totient : ℝ) / k))| ≤
+      (X.sqrt : ℝ) * 2 ^ k.primeFactors.card := by
+  intro D
+  rw [← prime_subset_density_eq_totient hk]
+  let A := ∑ T ∈ k.primeFactors.powerset, (-1 : ℝ) ^ T.card / ((T.lcm id : ℕ) : ℝ)
+  rw [coprime_square_count_sqrt, Finset.sum_mul]
+  change |(∑ d ∈ D, _) - ∑ d ∈ D, _| ≤ _
+  rw [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ _d ∈ D, (2 : ℝ) ^ k.primeFactors.card := by
+      apply Finset.sum_le_sum
+      intro d _
+      have h := coprime_prefix_rounding hk X (d ^ 2)
+      have he : (∑ T ∈ k.primeFactors.powerset, (-1 : ℝ) ^ T.card *
+          ((X : ℝ) / (d ^ 2 * T.lcm id : ℕ))) = ((X : ℝ) * A) / (d : ℝ) ^ 2 := by
+        dsimp only [A]
+        rw [Finset.mul_sum, Finset.sum_div]
+        apply Finset.sum_congr rfl
+        intro T _
+        simp only [Nat.cast_mul, Nat.cast_pow, div_eq_mul_inv, mul_inv_rev]
+        ring
+      dsimp only at h
+      rw [he] at h
+      rw [div_mul_eq_mul_div, mul_div_assoc, ← mul_sub, abs_mul]
+      have hm : |(ArithmeticFunction.moebius d : ℝ)| ≤ 1 := by
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
+      exact (mul_le_of_le_one_left (abs_nonneg _) hm).trans h
+    _ ≤ _ := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+      apply mul_le_mul_of_nonneg_right _ (pow_nonneg (by norm_num only : (0 : ℝ) ≤ 2) _)
+      exact Nat.cast_le.mpr ((Finset.card_filter_le _ _).trans (by
+        rw [Nat.card_Icc, Nat.add_sub_cancel]))
+
+/-- For two positive nested cutoffs, the change in the coprime Möbius sum
+with reciprocal-square weights is bounded by the reciprocal of the lower cutoff. -/
+private theorem coprime_square_tail_le (k : ℕ) {a b : ℕ} (ha : 0 < a) (hab : a ≤ b) :
+    let S (t : ℕ) := (Finset.Icc 1 t).filter (fun d ↦ k.Coprime d)
+    let f (d : ℕ) := (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2
+    |(∑ d ∈ S b, f d) - ∑ d ∈ S a, f d| ≤ (a : ℝ)⁻¹ := by
+  intro S f
+  have hs : S a ⊆ S b := Finset.filter_subset_filter _ (Finset.Icc_subset_Icc_right hab)
+  rw [← Finset.sum_sdiff_eq_sub hs]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ d ∈ S b \ S a, ((d : ℝ) ^ 2)⁻¹ := by
+      apply Finset.sum_le_sum
+      intro d _
+      dsimp only [f]
+      rw [abs_div, abs_of_nonneg (sq_nonneg (d : ℝ)), ← one_div]
+      have hm : |(ArithmeticFunction.moebius d : ℝ)| ≤ 1 := by
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
+      exact div_le_div_of_nonneg_right hm (sq_nonneg _)
+    _ ≤ ∑ d ∈ Finset.Ioc a b, ((d : ℝ) ^ 2)⁻¹ := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg _ (fun d _ _ ↦ inv_nonneg.mpr (sq_nonneg _))
+      intro d hd
+      obtain ⟨hdb, hda⟩ := Finset.mem_sdiff.mp hd
+      obtain ⟨hdb, hc⟩ := Finset.mem_filter.mp hdb
+      obtain ⟨hd₀, hdb⟩ := Finset.mem_Icc.mp hdb
+      exact Finset.mem_Ioc.mpr ⟨lt_of_not_ge (fun h ↦ hda (Finset.mem_filter.mpr
+        ⟨Finset.mem_Icc.mpr ⟨hd₀, h⟩, hc⟩)), hdb⟩
+    _ ≤ _ := (sum_Ioc_inv_sq_le_sub (α := ℝ) ha.ne' hab).trans
+      (sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg b)))
+
+/-- With a common reciprocal-square cutoff at least the integer square root,
+the coprime squarefree mass has a linear main term. Extending the coefficient
+costs at most the length divided by its integer square root. -/
+theorem coprime_square_count_fixed {k X Y : ℕ} (hk : 0 < k) (hX : 0 < X)
+    (hY : X.sqrt ≤ Y) :
+    let B (t : ℕ) := ∑ d ∈ (Finset.Icc 1 t).filter (fun d ↦ k.Coprime d),
+      (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2
+    |(∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n), (ArithmeticFunction.moebius n : ℝ) ^ 2) -
+      B Y * ((X : ℝ) * ((k.totient : ℝ) / k))| ≤
+      (X.sqrt : ℝ) * 2 ^ k.primeFactors.card + (X : ℝ) / X.sqrt := by
+  intro B
+  let A := (X : ℝ) * ((k.totient : ℝ) / k)
+  let Q := ∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n),
+    (ArithmeticFunction.moebius n : ℝ) ^ 2
+  change |Q - B Y * A| ≤ _
+  have hr : |Q - B X.sqrt * A| ≤ _ := coprime_square_count_rounding hk X
+  have ht : |B Y - B X.sqrt| ≤ _ := coprime_square_tail_le k (Nat.sqrt_pos.mpr hX) hY
+  have hA : 0 ≤ A := mul_nonneg (Nat.cast_nonneg X)
+    (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+  have hax : A ≤ X := mul_le_of_le_one_right (Nat.cast_nonneg X)
+    ((div_le_one (Nat.cast_pos.mpr hk)).mpr (Nat.cast_le.mpr (Nat.totient_le k)))
+  refine (abs_sub_le (Q) (B X.sqrt * A) (B Y * A)).trans (add_le_add hr ?_)
+  rw [← sub_mul, abs_mul, abs_of_nonneg hA, abs_sub_comm, div_eq_mul_inv, mul_comm (X : ℝ)]
+  exact mul_le_mul ht hax hA (inv_nonneg.mpr (Nat.cast_nonneg _))
+
+/-- For a nonnegative increasing weight, uniform control of all positive
+prefix sums gives a weighted sum bounded by twice the last weight times
+the prefix error. The proof telescopes the successive weight increments. -/
+theorem abs_weighted_prefix_le (g w : ℕ → ℝ) (N : ℕ) {E : ℝ} (hE : 0 ≤ E)
+    (hw : Monotone w) (hw₀ : 0 ≤ w 0)
+    (hg : ∀ t ≤ N, |∑ i ∈ Finset.Ioc 0 t, g i| ≤ E) :
+    |∑ i ∈ Finset.Ioc 0 N, w i * g i| ≤ 2 * w N * E := by
+  let S (t : ℕ) := ∑ i ∈ Finset.Ioc 0 t, g i
+  let A (t : ℕ) := ∑ i ∈ Finset.Ioc 0 t, w i * g i
+  have h (t : ℕ) (ht : t ≤ N) : |A t - w t * S t| ≤ (w t - w 0) * E := by
+    induction t with
+    | zero => simp only [A, S, Finset.Ioc_self, Finset.sum_empty, mul_zero, sub_self,
+        abs_zero, zero_mul, le_refl]
+    | succ t ih =>
+      have htN := (Nat.le_succ t).trans ht
+      have hh : A (t + 1) - w (t + 1) * S (t + 1) =
+          (A t - w t * S t) - (w (t + 1) - w t) * S t := by
+        simp only [A, S, Finset.sum_Ioc_succ_top (Nat.zero_le t)]
+        ring
+      rw [hh]
+      refine (abs_sub _ _).trans ?_
+      rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr (hw (Nat.le_succ t)))]
+      have hb := mul_le_mul_of_nonneg_left (hg t htN) (sub_nonneg.mpr (hw (Nat.le_succ t)))
+      change (w (t + 1) - w t) * |S t| ≤ _ at hb
+      linarith only [ih htN, hb]
+  have hn := hw₀.trans (hw (Nat.zero_le N))
+  have hs := mul_le_mul_of_nonneg_left (hg N le_rfl) hn
+  change w N * |S N| ≤ _ at hs
+  have ha := abs_add_le (A N - w N * S N) (w N * S N)
+  rw [sub_add_cancel, abs_mul, abs_of_nonneg hn] at ha
+  change |A N| ≤ _
+  linarith only [ha, hs, h N le_rfl, mul_nonneg hw₀ hE]
+
+/-- A nonnegative increasing weight on a coprime squarefree prefix has a
+linear-density approximation with error controlled by its terminal value.
+A single reciprocal-square cutoff works for all prefixes up to the length. -/
+theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt ≤ Y)
+    (w : ℕ → ℝ) (hw : Monotone w) (hw₀ : 0 ≤ w 0) :
+    let C := (∑ d ∈ (Finset.Icc 1 Y).filter (fun d ↦ k.Coprime d),
+      (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) * ((k.totient : ℝ) / k)
+    |∑ i ∈ Finset.Ioc 0 N, w i *
+      ((if k.Coprime i then (ArithmeticFunction.moebius i : ℝ) ^ 2 else 0) - C)| ≤
+      2 * w N * ((N.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4)) := by
+  intro C
+  apply abs_weighted_prefix_le _ _ _ (mul_nonneg (Nat.cast_nonneg _) (by positivity)) hw hw₀
+  intro t ht
+  rw [Finset.sum_sub_distrib, ← Finset.sum_filter, Finset.sum_const, Nat.card_Ioc, Nat.sub_zero,
+    nsmul_eq_mul]
+  by_cases hz : t = 0
+  · subst t
+    simp only [Finset.Ioc_self, Finset.filter_empty, Finset.sum_empty, Nat.cast_zero,
+      zero_mul, sub_self, abs_zero]
+    positivity
+  have hp := Nat.pos_of_ne_zero hz
+  have hs := Nat.sqrt_pos.mpr hp
+  have hst := Nat.sqrt_le_sqrt ht
+  have h := coprime_square_count_fixed hk hp (hst.trans hY)
+  dsimp only at h
+  rw [← Finset.Icc_succ_left_eq_Ioc 0 t]
+  have he : (t : ℝ) / t.sqrt ≤ 4 * t.sqrt := by
+    apply (div_le_iff₀ (Nat.cast_pos.mpr hs)).mpr
+    have ha : (t : ℝ) ≤ ((t.sqrt : ℝ) + 1) ^ 2 := by exact_mod_cast (Nat.lt_succ_sqrt' t).le
+    have hb : (1 : ℝ) ≤ t.sqrt := by exact_mod_cast hs
+    nlinarith only [ha, mul_nonneg (sub_nonneg.mpr hb) (by positivity : 0 ≤ 3 * (t.sqrt : ℝ) + 1)]
+  have hc : (t : ℝ) * C = (∑ d ∈ (Finset.Icc 1 Y).filter (fun d ↦ k.Coprime d),
+      (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) * ((t : ℝ) * ((k.totient : ℝ) / k)) := by
+    dsimp only [C]
+    ring
+  rw [hc]
+  refine h.trans ((add_le_add le_rfl he).trans ?_)
+  rw [show (t.sqrt : ℝ) * 2 ^ k.primeFactors.card + 4 * t.sqrt =
+    (t.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4) by ring]
+  exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hst) (by positivity)
+
+/-- The complementary logarithmic weight at quotient `q` is zero up to
+the cutoff `V` and equals the logarithm of the quotient ratio above it. -/
+noncomputable def complementLog (V q : ℕ) : ℝ :=
+  if V < q then Real.log ((q : ℝ) / V) else 0
+
+/-- For a positive cutoff, the complementary logarithm is nonnegative. -/
+private theorem complementLog_nonneg {V : ℕ} (hV : 0 < V) (q : ℕ) :
+    0 ≤ complementLog V q := by
+  unfold complementLog
+  split
+  · rename_i h
+    exact Real.log_nonneg ((one_le_div (Nat.cast_pos.mpr hV)).mpr (Nat.cast_le.mpr h.le))
+  · exact le_rfl
+
+/-- Increasing the quotient preserves the order across the cutoff and
+within the positive logarithmic branch. -/
+private theorem complementLog_mono {V : ℕ} (hV : 0 < V) : Monotone (complementLog V) := by
+  intro a b hab
+  by_cases ha : V < a
+  · rw [complementLog, ite_eq_left ha, complementLog, ite_eq_left (ha.trans_le hab)]
+    exact Real.log_le_log (div_pos (Nat.cast_pos.mpr (hV.trans ha)) (Nat.cast_pos.mpr hV))
+      (div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) (Nat.cast_nonneg V))
+  · rw [complementLog, ite_eq_right ha]
+    exact complementLog_nonneg hV b
+
+/-- For a pair of positive divisors, approximate the inner logarithmic sum
+in the switched second moment by the coprime squarefree density times its
+unrestricted weighted sum. The terminal weight bounds the partial summation error. -/
+theorem complement_pair_log_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e)
+    (X Y : ℕ) (hY : (X / Nat.lcm d e).sqrt ≤ Y) :
+    let l := Nat.lcm d e
+    let k := (l / d) * (l / e)
+    let N := X / l
+    let w (m : ℕ) := complementLog V (l * m / d) * complementLog V (l * m / e)
+    let C := (∑ j ∈ (Finset.Icc 1 Y).filter (fun j ↦ k.Coprime j),
+      (ArithmeticFunction.moebius j : ℝ) / (j : ℝ) ^ 2) * ((k.totient : ℝ) / k)
+    |(∑ m ∈ (Finset.Icc 1 N).filter (fun m ↦ k.Coprime m),
+        (ArithmeticFunction.moebius m : ℝ) ^ 2 * w m) - C * ∑ m ∈ Finset.Icc 1 N, w m| ≤
+      2 * w N * ((N.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4)) := by
+  intro l k N w C
+  have hl := Nat.lcm_pos hd he
+  have hk : 0 < k := Nat.mul_pos
+    (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_left d e)) hd)
+    (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_right d e)) he)
+  have hm (a : ℕ) : Monotone (fun m ↦ complementLog V (l * m / a)) :=
+    fun _ _ h ↦ complementLog_mono hV (Nat.div_le_div_right (Nat.mul_le_mul_left l h))
+  have hw : Monotone w := fun _ _ h ↦ mul_le_mul (hm d h) (hm e h)
+    (complementLog_nonneg hV _) (complementLog_nonneg hV _)
+  have hb := coprime_square_weighted_error hk hY w hw
+    (mul_nonneg (complementLog_nonneg hV _) (complementLog_nonneg hV _))
+  change |∑ m ∈ Finset.Ioc 0 N, w m *
+    ((if k.Coprime m then (ArithmeticFunction.moebius m : ℝ) ^ 2 else 0) - C)| ≤ _ at hb
+  rw [← Finset.Icc_succ_left_eq_Ioc 0 N] at hb
+  simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, mul_ite, mul_zero] at hb
+  rw [← Finset.sum_filter, mul_comm _ C] at hb
+  have hh (m : ℕ) : w m * (ArithmeticFunction.moebius m : ℝ) ^ 2 =
+      (ArithmeticFunction.moebius m : ℝ) ^ 2 * w m := mul_comm _ _
+  simp only [hh] at hb
+  exact hb
+
+/-- Replace every inner sum of the switched remainder moment by its common-cutoff
+density approximation. The main term retains the signed Möbius pair coefficients;
+the error sums the terminal-weight bounds over the complementary divisor pairs. -/
+theorem cutoff_square_density_error {V : ℕ} (hV : 0 < V) (X Y : ℕ) (hY : X.sqrt ≤ Y) :
+    let D := Finset.Icc 1 (X / V)
+    let l (d e : ℕ) := Nat.lcm d e
+    let k (d e : ℕ) := (l d e / d) * (l d e / e)
+    let N (d e : ℕ) := X / l d e
+    let w (d e m : ℕ) := complementLog V (l d e * m / d) * complementLog V (l d e * m / e)
+    let c (d e : ℕ) := (ArithmeticFunction.moebius (l d e / d) : ℝ) *
+      ArithmeticFunction.moebius (l d e / e)
+    let C (q : ℕ) := (∑ j ∈ (Finset.Icc 1 Y).filter (fun j ↦ q.Coprime j),
+      (ArithmeticFunction.moebius j : ℝ) / (j : ℝ) ^ 2) * ((q.totient : ℝ) / q)
+    |(∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) -
+      ∑ d ∈ D, ∑ e ∈ D, c d e * (C (k d e) * ∑ m ∈ Finset.Icc 1 (N d e), w d e m)| ≤
+      ∑ d ∈ D, ∑ e ∈ D, |c d e| * (2 * w d e (N d e) *
+        (((N d e).sqrt : ℝ) * (2 ^ (k d e).primeFactors.card + 4))) := by
+  intro D l k N w c C
+  let S (d e : ℕ) := ∑ m ∈ (Finset.Icc 1 (N d e)).filter (fun m ↦ (k d e).Coprime m),
+    (ArithmeticFunction.moebius m : ℝ) ^ 2 * w d e m
+  let M (d e : ℕ) := C (k d e) * ∑ m ∈ Finset.Icc 1 (N d e), w d e m
+  rw [cutoff_remainder_square_eq hV]
+  change |(∑ d ∈ D, ∑ e ∈ D, c d e * S d e) - ∑ d ∈ D, ∑ e ∈ D, c d e * M d e| ≤ _
+  rw [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d hd ↦ ?_)
+  rw [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e he ↦ ?_)
+  rw [← mul_sub, abs_mul]
+  exact mul_le_mul_of_nonneg_left
+    (complement_pair_log_error hV (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1 X Y
+      ((Nat.sqrt_le_sqrt (Nat.div_le_self X _)).trans hY)) (abs_nonneg _)
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
