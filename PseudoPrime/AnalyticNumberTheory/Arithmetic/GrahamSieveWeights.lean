@@ -113,6 +113,32 @@ theorem divisor_weight_bilinear (X : ℕ) (D E : Finset ℕ) (f g : ℕ → ℝ)
   simp only [hs]
   exact Finset.sum_comm
 
+/-- For positive inputs the supported Graham divisor sum can be enumerated
+over multiples of each divisor up to the upper cutoff. -/
+theorem graham_sum_eq_filtered {U V n : ℕ} (hUV : U ≤ V) (hn₀ : 0 < n) :
+  ∑ d ∈ n.divisors, grahamWeight U V d =
+    ∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ d ∣ n), grahamWeight U V d := by
+  have he : n.divisors.filter (fun d ↦ d ≤ V) = (Finset.Icc 1 V).filter (fun d ↦ d ∣ n) := by
+    ext d
+    constructor
+    · intro hd
+      obtain ⟨hdn, hdV⟩ := Finset.mem_filter.mp hd
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hdn, hdV⟩, Nat.dvd_of_mem_divisors hdn⟩
+    · intro hd
+      obtain ⟨hdV, hdn⟩ := Finset.mem_filter.mp hd
+      exact
+        Finset.mem_filter.mpr
+          ⟨Nat.mem_divisors.mpr ⟨hdn, ne_of_gt hn₀⟩, (Finset.mem_Icc.mp hdV).2⟩
+  rw [← he, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro d _
+  by_cases hd : d ≤ V
+  · rw [ite_eq_left hd]
+  · have hU : ¬d ≤ U := fun h ↦ hd (h.trans hUV)
+    simp only [hd, hU, ite_false, grahamWeight, logMobiusWeight, sub_self]
+
 /-- The exact finite mean square of the two-cutoff sieve weights is a
 double sum over positive divisors up to `V`. This is the arithmetic identity
 to which the Barban–Vehov mean-square estimate applies. -/
@@ -123,28 +149,8 @@ theorem graham_mean_square_eq {U V : ℕ} (hUV : U ≤ V) (X : ℕ) :
           ((X / (Nat.lcm d e) : ℕ) : ℝ) * (grahamWeight U V d * grahamWeight U V e) := by
   have h (n : ℕ) (hn : n ∈ Finset.Ioc 0 X) :
     ∑ d ∈ n.divisors, grahamWeight U V d =
-      ∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ d ∣ n), grahamWeight U V d := by
-    have he : n.divisors.filter (fun d ↦ d ≤ V) = (Finset.Icc 1 V).filter (fun d ↦ d ∣ n) := by
-      have hn₀ := (Finset.mem_Ioc.mp hn).1
-      ext d
-      constructor
-      · intro hd
-        obtain ⟨hdn, hdV⟩ := Finset.mem_filter.mp hd
-        exact
-          Finset.mem_filter.mpr
-            ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hdn, hdV⟩, Nat.dvd_of_mem_divisors hdn⟩
-      · intro hd
-        obtain ⟨hdV, hdn⟩ := Finset.mem_filter.mp hd
-        exact
-          Finset.mem_filter.mpr
-            ⟨Nat.mem_divisors.mpr ⟨hdn, ne_of_gt hn₀⟩, (Finset.mem_Icc.mp hdV).2⟩
-    rw [← he, Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro d _
-    by_cases hd : d ≤ V
-    · rw [ite_eq_left hd]
-    · have hU : ¬d ≤ U := fun h ↦ hd (h.trans hUV)
-      simp only [hd, hU, ite_false, grahamWeight, logMobiusWeight, sub_self]
+      ∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ d ∣ n), grahamWeight U V d :=
+    graham_sum_eq_filtered hUV (Finset.mem_Ioc.mp hn).1
   calc
     _ =
         ∑ n ∈ Finset.Ioc 0 X,
@@ -270,7 +276,8 @@ theorem graham_mean_square_totient {U V : ℕ} (hUV : U ≤ V) (X : ℕ) :
 /-- Reindex the positive multiples of `k` up to `V` by their quotients.
 The divisor is positive, so multiplication is injective and the quotient
 bound is exactly the natural division `V / k`. -/
-theorem sum_multiples_eq_quotient {k : ℕ} (hk : 0 < k) (V : ℕ) (f : ℕ → ℝ) :
+theorem sum_multiples_eq_quotient {A : Type*} [AddCommMonoid A] {k : ℕ}
+    (hk : 0 < k) (V : ℕ) (f : ℕ → A) :
     (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ k ∣ d), f d) =
       ∑ m ∈ Finset.Icc 1 (V / k), f (k * m) := by
   symm
@@ -1512,23 +1519,20 @@ theorem cutoff_remainder_square_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
       rw [← Finset.sum_mul]
       exact mul_le_mul_of_nonneg_right (short_divisor_count_square_le X (X / V)) (sq_nonneg L)
 
-/-- For ordered positive cutoffs below the summation length, compare the upper
-cutoff with the length itself. The complementary divisor error contributes a
-harmonic cube at the quotient of the length by the upper cutoff. -/
-theorem graham_mean_square_switch_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
-    (hVX : V ≤ X) :
+/-- A bound for the upper-cutoff remainder transfers to the Graham mean square
+by comparison with the full cutoff at the summation length. -/
+theorem graham_mean_square_of_remainder {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
+    (hVX : V ≤ X) {B : ℝ} (hr : (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤ B) :
     (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
       4 * ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
-        100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) + (U : ℝ) ^ 2) +
-        2 * ((X : ℝ) * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 3) *
-          (Real.log ((X : ℝ) / V)) ^ 2 := by
+        100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) + (U : ℝ) ^ 2) + 2 * B := by
   let A (v n : ℕ) := ∑ d ∈ n.divisors, grahamWeight U v d
   let R (n : ℕ) := (∑ d ∈ n.divisors, logMobiusWeight V d) -
     (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))
   have hV := hU.trans_le hUV
   have hX := hV.trans_le hVX
   have hs := graham_mean_square_short_le (V := X) hU hX le_rfl
-  have hr := cutoff_remainder_square_le hV hVX
   have hsum : ∑ n ∈ Finset.Ioc 0 X, A V n ^ 2 ≤
       ∑ n ∈ Finset.Ioc 0 X, (2 * A X n ^ 2 + 2 * R n ^ 2) := by
     apply Finset.sum_le_sum
@@ -1557,6 +1561,19 @@ theorem graham_mean_square_switch_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
   change ∑ n ∈ Finset.Ioc 0 X, R n ^ 2 ≤ _ at hr
   change ∑ n ∈ Finset.Ioc 0 X, A V n ^ 2 ≤ _
   linarith only [hsum, hs, hr]
+
+/-- For ordered positive cutoffs below the summation length, compare the upper
+cutoff with the length itself. The complementary divisor error contributes a
+harmonic cube at the quotient of the length by the upper cutoff. -/
+theorem graham_mean_square_switch_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
+    (hVX : V ≤ X) :
+    (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+      4 * ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
+        100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) + (U : ℝ) ^ 2) +
+        2 * ((X : ℝ) * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 3) *
+          (Real.log ((X : ℝ) / V)) ^ 2 := by
+  simpa only [mul_assoc] using graham_mean_square_of_remainder hU hUV hVX
+    (cutoff_remainder_square_le (X := X) (hU.trans_le hUV) hVX)
 
 /-- At a common multiple of two divisors, the product of the complementary
 Möbius factors separates into a fixed signed coefficient and a square
@@ -3389,5 +3406,272 @@ theorem density_kernel_integral_le {V : ℕ} (hV : 0 < V) (X : ℕ) :
       rw [Set.uIoc_of_le (Nat.cast_nonneg X)] at hu
       exact (Real.norm_eq_abs _).trans_le (hb u hu))
   simpa only [Real.norm_eq_abs, sub_zero, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) X)] using hi
+
+/-- Multiplying an error by the two Möbius signs and their local density factor
+does not increase its absolute value. This controls the signed error for each lcm pair. -/
+theorem abs_density_pair_mul_le (a b : ℕ) (x : ℝ) :
+    |(ArithmeticFunction.moebius a : ℝ) * ArithmeticFunction.moebius b *
+      squarefreeDensityFactor (a * b) * x| ≤ |x| := by
+  have hm (n : ℕ) : |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
+    exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
+  have hp (p : ℕ) : 0 ≤ (p : ℝ) / (p + 1) :=
+    div_nonneg (Nat.cast_nonneg p) (add_nonneg (Nat.cast_nonneg p) zero_le_one)
+  have hq (p : ℕ) : (p : ℝ) / (p + 1) ≤ 1 :=
+    (div_le_one (add_pos_of_nonneg_of_pos (Nat.cast_nonneg p) zero_lt_one)).2
+      (le_add_of_nonneg_right zero_le_one)
+  have hf : |squarefreeDensityFactor (a * b)| ≤ 1 := by
+    rw [squarefreeDensityFactor, abs_of_nonneg (Finset.prod_nonneg fun p _ ↦ hp p)]
+    exact Finset.prod_le_one₀ (fun p _ ↦ hp p) (fun p _ ↦ hq p)
+  simp only [abs_mul]
+  exact mul_le_of_le_one_left (abs_nonneg x)
+    ((mul_le_of_le_one_left (abs_nonneg _)
+      ((mul_le_of_le_one_left (abs_nonneg _) (hm a)).trans (hm b))).trans hf)
+
+/-- For positive cutoffs and divisor indices, the signed discrepancy between the
+lcm progression and its integral is bounded by the terminal logarithmic weight. -/
+theorem signed_pair_integral_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e)
+    (X : ℕ) :
+    let l := Nat.lcm d e
+    let c := (ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e) *
+      squarefreeDensityFactor ((l / d) * (l / e))
+    |c * (∑ m ∈ Finset.Icc 1 (X / l),
+      complementLog V (l * m / d) * complementLog V (l * m / e)) -
+      ∫ u in 0..(X : ℝ), densityIntegralKernel V d e u| ≤
+      realComplementLog V d X * realComplementLog V e X := by
+  intro l c
+  simp only [densityIntegralKernel, intervalIntegral.integral_const_mul]
+  change |c * _ - (c * (l : ℝ)⁻¹) * _| ≤ _
+  rw [mul_assoc c (l : ℝ)⁻¹, ← mul_sub]
+  exact (abs_density_pair_mul_le _ _ _).trans (complement_pair_integral_error hV hd he X)
+
+/-- Summing the signed progression errors costs at most the square of the sum
+of terminal logarithms. Continuity permits integrating the finite kernel sum termwise. -/
+theorem cutoff_density_integral_error {V : ℕ} (hV : 0 < V) (X : ℕ) :
+    let S := Finset.Icc 1 (X / V)
+    |cutoffDensityForm V X squarefreeDensityFactor -
+      ∫ u in 0..(X : ℝ), ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u| ≤
+      (∑ d ∈ S, realComplementLog V d X) ^ 2 := by
+  intro S
+  have hc (d : ℕ) : Continuous (realComplementLog V d) :=
+    (continuous_const.max (continuous_id.div_const _)).log
+      (fun _ ↦ ne_of_gt (zero_lt_one.trans_le (le_max_left _ _)))
+  have hi (d e : ℕ) : IntervalIntegrable (densityIntegralKernel V d e)
+      MeasureTheory.volume 0 (X : ℝ) :=
+    (continuous_const.mul ((hc d).mul (hc e))).intervalIntegrable ..
+  have hr (d : ℕ) : IntervalIntegrable (fun u ↦ ∑ e ∈ S, densityIntegralKernel V d e u)
+      MeasureTheory.volume 0 (X : ℝ) := by
+    convert IntervalIntegrable.sum S (fun e _ ↦ hi d e) using 1
+    ext u
+    exact (Finset.sum_apply _ _ _).symm
+  rw [intervalIntegral.integral_finsetSum (s := S) (fun d _ ↦ hr d)]
+  simp only [intervalIntegral.integral_finsetSum (fun e _ ↦ hi _ e)]
+  have hs (f : ℕ → ℝ) : (∑ d ∈ S, f d) ^ 2 = ∑ d ∈ S, ∑ e ∈ S, f d * f e := by
+    rw [pow_two, Finset.sum_mul]
+    simp only [Finset.mul_sum]
+  rw [hs]
+  dsimp only [S, cutoffDensityForm]
+  simp only [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d hd ↦ ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e he ↦ ?_)
+  simpa only [mul_assoc] using signed_pair_integral_error hV
+    (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1 X
+
+/-- For positive cutoff `V`, the signed discrete density form is bounded by the
+integrated harmonic estimate plus the total endpoint error. -/
+theorem cutoff_density_form_le {V : ℕ} (hV : 0 < V) (X : ℕ) :
+    let S := Finset.Icc 1 (X / V)
+    |cutoffDensityForm V X squarefreeDensityFactor| ≤
+      (800 * ∑ g ∈ S, 1 / (g : ℝ)) * X + (∑ d ∈ S, realComplementLog V d X) ^ 2 := by
+  intro S
+  let I := ∫ u in 0..(X : ℝ), ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u
+  let A := cutoffDensityForm V X squarefreeDensityFactor
+  calc
+    |A| = |I + (A - I)| := by rw [add_comm, sub_add_cancel]
+    _ ≤ |I| + |A - I| := abs_add_le _ _
+    _ ≤ _ := add_le_add (density_kernel_integral_le hV X) (cutoff_density_integral_error hV X)
+
+/-- The absolute value of the coprime reciprocal-square Möbius series is at most
+two for every modulus, by comparison of finite sums with the inverse-square sum. -/
+theorem abs_coprimeSquareSeries_le (k : ℕ) : |coprimeSquareSeries k| ≤ 2 := by
+  apply le_of_tendsto (tendsto_coprimeSquareMobiusSum k).abs
+  filter_upwards with Y
+  unfold coprimeSquareMobiusSum
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  have hm (j : ℕ) : |(ArithmeticFunction.moebius j : ℝ)| ≤ 1 := by
+    exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := j)
+  calc
+    _ ≤ ∑ j ∈ (Finset.Icc 1 Y).filter (fun j ↦ k.Coprime j), ((j : ℝ) ^ 2)⁻¹ := by
+      refine Finset.sum_le_sum fun j _ ↦ ?_
+      rw [abs_div, abs_of_nonneg (sq_nonneg (j : ℝ)), ← one_div]
+      exact div_le_div_of_nonneg_right (hm j) (sq_nonneg _)
+    _ ≤ ∑ j ∈ Finset.Icc 1 Y, ((j : ℝ) ^ 2)⁻¹ :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        (fun j _ _ ↦ inv_nonneg.mpr (sq_nonneg _))
+    _ ≤ 2 := by
+      have h := sum_Ioo_inv_sq_le (α := ℝ) 0 (Y + 1)
+      rw [Finset.Ioo_add_one_right_eq_Ioc, ← Finset.Icc_succ_left_eq_Ioc 0 Y] at h
+      norm_num only [Nat.cast_zero, zero_add, div_one] at h
+      exact h
+
+/-- A constant multiplying every density coefficient scales the entire finite form. -/
+theorem cutoffDensityForm_mul_const (V X : ℕ) (C : ℕ → ℝ) (b : ℝ) :
+    cutoffDensityForm V X (fun q ↦ C q * b) = cutoffDensityForm V X C * b := by
+  unfold cutoffDensityForm
+  simp only [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro d _
+  apply Finset.sum_congr rfl
+  intro e _
+  ring
+
+/-- The complementary-divisor remainder has an explicit mean-square bound for
+every positive cutoff at most the length. The harmonic main term and endpoint
+error come from integrating the signed density, and the square root bounds the
+squarefree-count discrepancy. -/
+theorem cutoff_remainder_density_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
+    let D := X / V
+    let S := Finset.Icc 1 D
+    let H := ∑ j ∈ S, 1 / (j : ℝ)
+    (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
+      ((800 * H) * X + (∑ d ∈ S, realComplementLog V d X) ^ 2) * 2 +
+        Real.sqrt (100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X * H ^ 9) := by
+  intro D S H
+  have he := (le_abs_self _).trans (cutoff_density_limit_discrepancy hV hVX)
+  rw [cutoffDensityForm_mul_const] at he
+  have hm := mul_le_mul (cutoff_density_form_le hV X) (abs_coprimeSquareSeries_le 1)
+    (abs_nonneg _) ((abs_nonneg _).trans (cutoff_density_form_le hV X))
+  rw [← abs_mul] at hm
+  linarith only [he, (le_abs_self _).trans hm]
+
+/-- For a positive cutoff at most the length, the sum of the terminal logarithms
+is at most the real quotient. The factorial bound controls the integer part,
+and the tangent bound for the logarithm absorbs the fractional part. -/
+theorem sum_terminal_log_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
+    (∑ d ∈ Finset.Icc 1 (X / V), realComplementLog V d X) ≤ (X : ℝ) / V := by
+  let D := X / V
+  let t := (X : ℝ) / V
+  have hD : 0 < D := Nat.div_pos hVX hV
+  have hDr := Nat.cast_pos (α := ℝ).mpr hD
+  have ht : (D : ℝ) ≤ t := Nat.cast_div_le
+  have ht₀ := hDr.trans_le ht
+  have he (d : ℕ) (hd : d ∈ Finset.Icc 1 D) :
+      realComplementLog V d X = Real.log t - Real.log d := by
+    have hd₀ := Nat.cast_pos (α := ℝ).mpr (Finset.mem_Icc.mp hd).1
+    have hdt := (Nat.cast_le (α := ℝ)).mpr (Finset.mem_Icc.mp hd).2
+    rw [realComplementLog, mul_comm (d : ℝ), ← div_div, max_eq_right ((one_le_div hd₀).mpr
+      (hdt.trans ht)), Real.log_div ht₀.ne' hd₀.ne']
+  change (∑ d ∈ Finset.Icc 1 D, _) ≤ t
+  rw [Finset.sum_congr rfl he, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
+    Nat.card_Icc, Nat.add_sub_cancel, show Finset.Icc 1 D = Finset.Ioc 0 D from rfl,
+    Real.sum_log_eq_log_factorial]
+  have hh := Real.log_le_sub_one_of_pos (div_pos ht₀ hDr)
+  rw [Real.log_div ht₀.ne' hDr.ne'] at hh
+  have hb := mul_le_mul_of_nonneg_right hh hDr.le
+  rw [sub_mul, sub_mul, div_mul_cancel₀ _ hDr.ne', one_mul] at hb
+  nlinarith only [hb, log_factorial_ge hD]
+
+/-- Uniformly above a fixed power greater than one half, the complementary
+remainder moment grows at most linearly in the length times its harmonic factor. -/
+theorem eventually_cutoff_remainder_le {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ X : ℕ in Filter.atTop, ∀ V : ℕ, 0 < V → V ≤ X → (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+      (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+        (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
+        (1600 * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) + 3) * X := by
+  filter_upwards [eventually_cutoff_square_budget hε] with X hx
+  intro V hV hVX hv
+  have hxp := Nat.one_le_cast (α := ℝ).mpr (hV.trans_le hVX)
+  have hp := Nat.cast_pos (α := ℝ).mpr hV
+  have hs : Real.sqrt X ≤ V := by
+    rw [Real.sqrt_eq_rpow]
+    exact (Real.rpow_le_rpow_of_exponent_le hxp (le_add_of_nonneg_right hε.le)).trans hv
+  have hq : (X : ℝ) / V ≤ Real.sqrt X := by
+    apply (div_le_iff₀ hp).mpr
+    calc
+      (X : ℝ) = Real.sqrt X * Real.sqrt X := (Real.mul_self_sqrt (Nat.cast_nonneg X)).symm
+      _ ≤ _ := mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg _)
+  have hpos := Finset.sum_nonneg (s := Finset.Icc 1 (X / V))
+    (fun d _ ↦ Real.log_nonneg (le_max_left 1 ((X : ℝ) / ((d : ℝ) * V))))
+  have ht := pow_le_pow_left₀ hpos ((sum_terminal_log_le hV hVX).trans hq) 2
+  rw [Real.sq_sqrt (Nat.cast_nonneg X)] at ht
+  have hb := mul_le_mul_of_nonneg_right (hx V hV hVX hv) (Nat.cast_nonneg X)
+  rw [mul_right_comm _ _ (X : ℝ), ← pow_two] at hb
+  have he := (Real.sqrt_le_iff).mpr ⟨Nat.cast_nonneg X, hb⟩
+  have hm := cutoff_remainder_density_le hV hVX
+  dsimp only at hm
+  change (∑ d ∈ Finset.Icc 1 (X / V), realComplementLog V d X) ^ 2 ≤ X at ht
+  linarith only [hm, ht, he]
+
+/-- For every fixed exponent above one half, sufficiently large lengths admit
+a uniform Graham mean-square estimate with only one harmonic factor in the
+complementary contribution, for all ordered positive cutoffs in the stated range. -/
+theorem eventually_graham_mean_square_switch {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ X : ℕ in Filter.atTop, ∀ U V : ℕ, 0 < U → U ≤ V → V ≤ X →
+      (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+      (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+      4 * ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
+        100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) + (U : ℝ) ^ 2) + 2 *
+        ((1600 * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) + 3) * X) := by
+  filter_upwards [eventually_cutoff_remainder_le hε] with X hx
+  intro U V hU hUV hVX hv
+  exact graham_mean_square_of_remainder hU hUV hVX (hx V (hU.trans_le hUV) hVX hv)
+
+/-- Above the square-root power threshold the unnormalised Graham mean square
+is bounded by an absolute constant times `X (1 + log X)`, plus the lower-cutoff
+rounding term. The estimate is uniform in both ordered cutoffs. -/
+theorem eventually_graham_log_length_le {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ X : ℕ in Filter.atTop, ∀ U V : ℕ, 0 < U → U ≤ V → V ≤ X →
+      (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+      (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+        (7000 + 4 * Real.log 4 + 3200 / Real.log 2) * (X * (1 + Real.log X)) +
+          4 * (U : ℝ) ^ 2 := by
+  filter_upwards [eventually_graham_mean_square_switch hε] with X hx
+  intro U V hU hUV hVX hv
+  have hV := hU.trans_le hUV
+  have hX := hV.trans_le hVX
+  have h₀ := Nat.cast_nonneg (α := ℝ) X
+  have hl := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr hX)
+  have hu := Real.log_le_log (Nat.cast_pos.mpr hU) (Nat.cast_le.mpr (hUV.trans hVX))
+  have hh := harmonic_le_one_add_log (X / V)
+  simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] at hh
+  simp only [← one_div] at hh
+  have hd := Real.log_le_log (Nat.cast_pos (α := ℝ).mpr (Nat.div_pos hVX hV))
+    (Nat.cast_le.mpr (Nat.div_le_self X V))
+  have hH := mul_le_mul_of_nonneg_right (hh.trans (add_le_add_right hd 1)) h₀
+  have hs := mul_le_mul_of_nonneg_right (Real.log_le_self h₀) hl
+  have h₂ := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
+  have h₄ := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 4)
+  have hU' := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hu h₂.le) h₀
+  have hm := hx U V hU hUV hVX hv
+  simp only [div_eq_mul_inv] at hU' hm hH ⊢
+  nlinarith only [hm, hH, hs, hU', h₀, mul_nonneg h₀ hl, mul_nonneg h₀ h₄,
+    mul_nonneg h₀ (inv_nonneg.mpr h₂.le)]
+
+/-- If the logarithmic width controls the log length and absorbs the lower
+cutoff error, the normalised switched mean square is uniformly of order
+`X / log (V/U)` above the square-root power threshold. -/
+theorem eventually_graham_normalized_switch {ε : ℝ} (hε : 0 < ε) (K : ℝ) :
+    ∀ᶠ X : ℕ in Filter.atTop, ∀ U V : ℕ, 0 < U → U ≤ V → V ≤ X →
+      (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+      let L := Real.log ((V : ℝ) / U)
+      0 < L → 1 + Real.log X ≤ K * L → (U : ℝ) ^ 2 ≤ X * L →
+      (∑ n ∈ Finset.Ioc 0 X, ((∑ d ∈ n.divisors, grahamWeight U V d) / L) ^ 2) ≤
+        ((7000 + 4 * Real.log 4 + 3200 / Real.log 2) * K + 4) * (X / L) := by
+  filter_upwards [eventually_graham_log_length_le hε] with X hx
+  intro U V hU hUV hVX hv L hL hsep hfloor
+  let C := 7000 + 4 * Real.log 4 + 3200 / Real.log 2
+  have hC : 0 ≤ C := by
+    dsimp only [C]
+    positivity
+  have hb := mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_left hsep (Nat.cast_nonneg X)) hC
+  have hm := hx U V hU hUV hVX hv
+  change _ ≤ C * _ + _ at hm
+  have hbound : (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+      (C * K + 4) * (X * L) := by nlinarith only [hm, hb, hfloor]
+  simp only [div_pow, ← Finset.sum_div]
+  refine (div_le_div_of_nonneg_right hbound (sq_nonneg L)).trans_eq ?_
+  change (C * K + 4) * (X * L) / L ^ 2 = (C * K + 4) * (X / L)
+  rw [mul_div_assoc, pow_two, ← div_div, mul_div_cancel_right₀ _ hL.ne']
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
