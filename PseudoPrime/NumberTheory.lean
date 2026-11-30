@@ -21,6 +21,7 @@ public import PseudoPrime.NumberTheory.PrimeFactorPowerBounds
 public import PseudoPrime.NumberTheory.PrimeFactorPairBounds
 public import PseudoPrime.NumberTheory.PrimeLookup
 public import PseudoPrime.NumberTheory.TotientComputation
+public import PseudoPrime.NumberTheory.TotientCardBounds
 public import PseudoPrime.NumberTheory.TotientProductBounds
 public import PseudoPrime.NumberTheory.UnitPowerCardinality
 public import PseudoPrime.NumberTheory.UnitPowerImageBounds
