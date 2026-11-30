@@ -2740,4 +2740,400 @@ theorem cutoff_density_limit_discrepancy {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X
   filter_upwards [Filter.eventually_ge_atTop X.sqrt] with Y hY
   exact cutoff_density_discrepancy hV hVX Y hY
 
+/-- For a positive integer, expand its local squarefree density factor as a
+divisor sum. The unsigned smoothing coefficient is the product of the reciprocals
+of the successors of the distinct prime factors of the divisor. -/
+theorem densityFactor_eq_divisor_sum {n : ℕ} (hn : 0 < n) :
+    squarefreeDensityFactor n = ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) *
+      ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1)) := by
+  let f := ArithmeticFunction.prodPrimeFactors (fun p ↦ 1 / ((p : ℝ) + 1))
+  have h := ArithmeticFunction.IsMultiplicative.prodPrimeFactors_one_sub f
+    (ArithmeticFunction.IsMultiplicative.prodPrimeFactors _) hn.ne'
+  calc
+    _ = ∏ p ∈ n.primeFactors, (1 - f p) := by
+      apply Finset.prod_congr rfl
+      intro p hp
+      have hpp := Nat.prime_of_mem_primeFactors hp
+      dsimp only [f]
+      rw [ArithmeticFunction.prodPrimeFactors_apply hpp.ne_zero, hpp.primeFactors,
+        Finset.prod_singleton]
+      field_simp [show (p : ℝ) + 1 ≠ 0 by positivity]
+      ring
+    _ = _ := h.trans (Finset.sum_congr rfl fun d hd ↦ by
+      dsimp only [f]
+      rw [ArithmeticFunction.prodPrimeFactors_apply (Nat.pos_of_mem_divisors hd).ne'])
+
+/-- Multiplying the divisor expansion by the Möbius sign leaves a coprime
+Möbius weight on the complementary divisor. The outer divisor carries a
+nonnegative squarefree coefficient, including when the index has square factors. -/
+theorem moebius_densityFactor_eq_sum {n : ℕ} (hn : 0 < n) :
+    (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n =
+      ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) ^ 2 *
+        (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
+          (if d.Coprime (n / d) then (ArithmeticFunction.moebius (n / d) : ℝ) else 0) := by
+  rw [densityFactor_eq_divisor_sum hn, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro d hd
+  have hm := moebius_mul_filter_coprime d (n / d)
+  rw [Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd)] at hm
+  by_cases hc : d.Coprime (n / d)
+  · rw [ite_eq_left hc] at hm ⊢
+    rw [hm, Int.cast_mul]
+    ring
+  · rw [ite_eq_right hc] at hm ⊢
+    rw [hm, Int.cast_zero, zero_mul, mul_zero]
+
+/-- For an arbitrary real weight, sum the signed density expansion by its
+outer divisor first. Each inner sum is now an ordinary coprime Möbius sum up
+to the quotient cutoff, ready for logarithmic smoothing. -/
+theorem sum_moebius_density_reindex (X : ℕ) (w : ℕ → ℝ) :
+    (∑ n ∈ Finset.Icc 1 X, (ArithmeticFunction.moebius n : ℝ) *
+      squarefreeDensityFactor n * w n) =
+      ∑ d ∈ Finset.Icc 1 X, ((ArithmeticFunction.moebius d : ℝ) ^ 2 *
+        ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
+          ∑ m ∈ (Finset.Icc 1 (X / d)).filter (fun m ↦ d.Coprime m),
+            (ArithmeticFunction.moebius m : ℝ) * w (d * m) := by
+  let S := Finset.Icc 1 X
+  let a (d : ℕ) := (ArithmeticFunction.moebius d : ℝ) ^ 2 *
+    ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))
+  let f (d n : ℕ) := a d *
+    (if d.Coprime (n / d) then (ArithmeticFunction.moebius (n / d) : ℝ) else 0) * w n
+  have he (n : ℕ) (hn : n ∈ S) : n.divisors = S.filter (fun d ↦ d ∣ n) := by
+    obtain ⟨h₀, hnX⟩ := Finset.mem_Icc.mp hn
+    ext d
+    constructor
+    · intro hd
+      have hdn := Nat.dvd_of_mem_divisors hd
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
+        (Nat.le_of_dvd h₀ hdn).trans hnX⟩, hdn⟩
+    · intro hd
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt h₀⟩
+  calc
+    _ = ∑ n ∈ S, ∑ d ∈ S, if d ∣ n then f d n else 0 := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [moebius_densityFactor_eq_sum (Finset.mem_Icc.mp hn).1, Finset.sum_mul, he n hn,
+        ← Finset.sum_filter]
+    _ = _ := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro d hd
+      have h₀ := (Finset.mem_Icc.mp hd).1
+      rw [← Finset.sum_filter, sum_multiples_eq_quotient h₀, Finset.sum_filter, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro m _
+      dsimp only [f, a]
+      rw [Nat.mul_div_cancel_left _ h₀]
+      by_cases hc : d.Coprime m
+      · simp only [ite_eq_left hc, mul_assoc]
+      · simp only [ite_eq_right hc, mul_zero, zero_mul]
+
+/-- The logarithmically smoothed reciprocal sum of the signed density factors
+is an average of the coprime logarithmic Möbius sums. The weight at divisor
+`d` includes the reciprocal divisor and its nonnegative local coefficient. -/
+theorem density_log_sum_eq_real (x : ℝ) :
+    (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
+      (1 / (n : ℝ) * Real.log (x / n))) =
+      ∑ d ∈ Finset.Icc 1 ⌊x⌋₊, ((ArithmeticFunction.moebius d : ℝ) ^ 2 *
+        ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
+          ((1 / (d : ℝ)) * coprimeLogMobiusSum d (x / d)) := by
+  rw [sum_moebius_density_reindex]
+  apply Finset.sum_congr rfl
+  intro d _
+  congr 1
+  rw [coprimeLogMobiusSum, Nat.floor_div_natCast, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [Nat.cast_mul, div_div, mul_comm (d : ℝ) (m : ℝ)]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
+
+/-- At an integer cutoff the real-scale decomposition uses exactly the positive
+indices through that integer. -/
+theorem density_log_sum_eq (X : ℕ) :
+    (∑ n ∈ Finset.Icc 1 X, (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
+      (1 / (n : ℝ) * Real.log ((X : ℝ) / n))) =
+      ∑ d ∈ Finset.Icc 1 X, ((ArithmeticFunction.moebius d : ℝ) ^ 2 *
+        ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
+          ((1 / (d : ℝ)) * coprimeLogMobiusSum d ((X : ℝ) / d)) := by
+  simpa only [Nat.floor_natCast] using density_log_sum_eq_real (X : ℝ)
+
+/-- For every cutoff, the logarithmically smoothed reciprocal sum of the
+density-weighted Möbius function has absolute value at most twenty. On
+squarefree outer divisors the local product costs at most the reciprocal
+divisor, so the coprime logarithmic bound sums against the totient mass. -/
+theorem abs_density_log_sum_le (x : ℝ) :
+    |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
+      (1 / (n : ℝ) * Real.log (x / n))| ≤ 20 := by
+  rw [density_log_sum_eq_real]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ d ∈ Finset.Icc 1 ⌊x⌋₊, if Squarefree d then 5 * (1 / ((d : ℝ) * d.totient)) else 0 := by
+      apply Finset.sum_le_sum
+      intro d hd
+      by_cases hs : Squarefree d
+      · have hp := Nat.cast_pos (α := ℝ).mpr (Finset.mem_Icc.mp hd).1
+        have hprod : (∏ p ∈ d.primeFactors, 1 / ((p : ℝ) + 1)) ≤ 1 / (d : ℝ) := by
+          calc
+            _ ≤ ∏ p ∈ d.primeFactors, 1 / (p : ℝ) := by
+              apply Finset.prod_le_prod₀ (fun p _ ↦ by positivity)
+              intro p hpd
+              exact one_div_le_one_div_of_le
+                (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors hpd).pos)
+                (le_add_of_nonneg_right zero_le_one)
+            _ = _ := by
+              simp only [one_div, Finset.prod_inv_distrib]
+              congr 1
+              simpa only [Nat.cast_prod] using
+                congrArg (Nat.cast : ℕ → ℝ) (Nat.prod_primeFactors_of_squarefree hs)
+        have hpos : 0 ≤ ∏ p ∈ d.primeFactors, 1 / ((p : ℝ) + 1) :=
+          Finset.prod_nonneg fun p _ ↦ by positivity
+        rw [ite_eq_left hs, ← Int.cast_pow, ArithmeticFunction.moebius_sq_eq_one_of_squarefree hs,
+          Int.cast_one, one_mul, abs_mul, abs_mul, abs_of_nonneg hpos,
+          abs_of_nonneg (one_div_nonneg.mpr hp.le)]
+        have hb := mul_le_mul_of_nonneg_left (abs_coprimeLogMobius_le d hs (x / d))
+          (one_div_nonneg.mpr hp.le)
+        refine (mul_le_mul hprod hb (mul_nonneg (one_div_nonneg.mpr hp.le) (abs_nonneg _))
+          (one_div_nonneg.mpr hp.le)).trans_eq ?_
+        field_simp [hp.ne', (Nat.cast_pos.mpr (Nat.totient_pos.mpr (Finset.mem_Icc.mp hd).1) :
+          (0 : ℝ) < d.totient).ne']
+      · simp only [ite_eq_right hs, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs,
+          Int.cast_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul, abs_zero, le_refl]
+    _ ≤ _ := by
+      rw [← Finset.sum_filter, ← Finset.mul_sum]
+      linarith only [squarefree_recip_totient_mass_le ⌊x⌋₊]
+
+/-- The reciprocal logarithmic sum of the signed local density factors
+restricted to indices coprime to the modulus. -/
+noncomputable def densityLogSum (k : ℕ) (t : ℝ) : ℝ :=
+  ∑ m ∈ (Finset.Icc 1 ⌊t⌋₊).filter (fun m ↦ k.Coprime m),
+    (ArithmeticFunction.moebius m : ℝ) * squarefreeDensityFactor m *
+      (1 / (m : ℝ) * Real.log (t / m))
+
+/-- Adjoining a new prime replaces the omitted multiples by a copy at
+scale `t / p`, with the additional density factor giving denominator `p + 1`. -/
+theorem densityLogSum_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p) (t : ℝ) :
+    densityLogSum (k * p) t =
+      densityLogSum k t + densityLogSum (k * p) (t / p) / ((p : ℝ) + 1) := by
+  let S := Finset.Icc 1 ⌊t⌋₊
+  let f (m : ℕ) : ℝ := (ArithmeticFunction.moebius m : ℝ) * squarefreeDensityFactor m *
+    (1 / (m : ℝ) * Real.log (t / m))
+  let K := S.filter (fun m ↦ k.Coprime m)
+  have hsplit := Finset.sum_filter_add_sum_filter_not K (fun m ↦ p ∣ m) f
+  have hnon : K.filter (fun m ↦ ¬p ∣ m) = S.filter (fun m ↦ (k * p).Coprime m) := by
+    ext m
+    simp only [K, Finset.mem_filter, Nat.coprime_mul_iff_left, hp.coprime_iff_not_dvd, and_assoc]
+  have hmul :
+    K.filter (fun m ↦ p ∣ m) = (S.filter (fun m ↦ p ∣ m)).filter (fun m ↦ k.Coprime m) := by
+    ext m
+    simp only [K, Finset.mem_filter]
+    exact ⟨fun h ↦ ⟨⟨h.1.1, h.2⟩, h.1.2⟩, fun h ↦ ⟨⟨h.1.1, h.2⟩, h.1.2⟩⟩
+  have hmultiples :
+    ∑ m ∈ K.filter (fun m ↦ p ∣ m), f m = -(densityLogSum (k * p) (t / p) / ((p : ℝ) + 1)) := by
+    rw [hmul, Finset.sum_filter, sum_multiples_eq_quotient hp.pos, densityLogSum,
+      Nat.floor_div_natCast, div_eq_mul_inv, Finset.sum_mul, ← Finset.sum_neg_distrib,
+      Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro m _
+    have hc : k.Coprime (p * m) ↔ k.Coprime m := by
+      rw [Nat.coprime_mul_iff_right]
+      exact ⟨And.right, fun h ↦ ⟨hkp, h⟩⟩
+    simp only [hc, f, moebius_mul_filter_coprime, Nat.coprime_mul_iff_left]
+    by_cases hk : k.Coprime m <;> by_cases hm : p.Coprime m
+    · rw [ite_eq_left hk, ite_eq_left (And.intro hk hm), ite_eq_left hm,
+        ArithmeticFunction.moebius_apply_prime hp, neg_one_mul, Int.cast_neg, Nat.cast_mul]
+      rw [squarefreeDensityFactor_mul hm]
+      have hfp : squarefreeDensityFactor p = (p : ℝ) / (p + 1) := by
+        rw [squarefreeDensityFactor, hp.primeFactors, Finset.prod_singleton]
+      rw [hfp]
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      have hlog : Real.log (t * ((m : ℝ)⁻¹ * (p : ℝ)⁻¹)) =
+          Real.log (t * (p : ℝ)⁻¹ * (m : ℝ)⁻¹) := by congr 1; ring
+      rw [hlog]
+      field_simp [(Nat.cast_pos.mpr hp.pos : (0 : ℝ) < p).ne']
+    · rw [ite_eq_left hk, ite_eq_right (fun h : _ ∧ _ ↦ hm h.2), ite_eq_right hm]
+      simp only [Int.cast_zero, zero_mul]
+    · rw [ite_eq_right hk, ite_eq_right (fun h : _ ∧ _ ↦ hk h.1)]
+    · rw [ite_eq_right hk, ite_eq_right (fun h : _ ∧ _ ↦ hk h.1)]
+  rw [hnon, hmultiples] at hsplit
+  change
+    -(densityLogSum (k * p) (t / p) / ((p : ℝ) + 1)) + densityLogSum (k * p) t =
+      densityLogSum k t at hsplit
+  linarith only [hsplit]
+
+/-- Removing a new prime from the allowed indices increases a uniform
+bound by at most `(p+1)/p`. Iterate the scale recurrence by induction
+on the floor, with the empty sum as its base case. -/
+private theorem densityLogSum_adjoin_le {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p)
+    {B : ℝ} (hB : 0 ≤ B) (hb : ∀ t, |densityLogSum k t| ≤ B) (t : ℝ) :
+    |densityLogSum (k * p) t| ≤ B * (((p : ℝ) + 1) / p) := by
+  have hp₀ := Nat.cast_pos (α := ℝ).mpr hp.pos
+  let M := B * (((p : ℝ) + 1) / p)
+  have hM : 0 ≤ M := mul_nonneg hB (div_nonneg (by positivity) hp₀.le)
+  have he : B + M / ((p : ℝ) + 1) = M := by
+    dsimp only [M]
+    field_simp [hp₀.ne', (by positivity : (p : ℝ) + 1 ≠ 0)]
+  suffices h : ∀ N : ℕ, ∀ u : ℝ, ⌊u⌋₊ = N → |densityLogSum (k * p) u| ≤ M from
+    h _ t rfl
+  intro N
+  induction N using Nat.strong_induction_on with
+  | ind N ih =>
+    intro u hu
+    by_cases hz : N = 0
+    · rw [densityLogSum, hu, hz, Finset.Icc_eq_empty (by decide : ¬1 ≤ 0),
+        Finset.filter_empty, Finset.sum_empty, abs_zero]
+      exact hM
+    · have hlt : ⌊u / p⌋₊ < N := by
+        rw [Nat.floor_div_natCast, hu]
+        exact Nat.div_lt_self (Nat.pos_of_ne_zero hz) hp.one_lt
+      rw [densityLogSum_adjoin_prime hp hkp]
+      refine (abs_add_le _ _).trans ((add_le_add (hb u) ?_).trans_eq he)
+      rw [abs_div, abs_of_nonneg (by positivity : 0 ≤ (p : ℝ) + 1)]
+      exact div_le_div_of_nonneg_right (ih _ hlt _ rfl) (by positivity)
+
+/-- At any squarefree modulus, the coprime density-weighted logarithmic
+sum is bounded by twenty divided by its multiplicative density factor. -/
+theorem abs_densityLogSum_le (k : ℕ) (hk : Squarefree k) (t : ℝ) :
+    |densityLogSum k t| ≤ 20 / squarefreeDensityFactor k := by
+  revert hk t
+  induction k using induction_on_primes with
+  | zero => exact fun h ↦ (not_squarefree_zero h).elim
+  | one =>
+    intro _ t
+    have he := Finset.filter_true_of_mem (s := Finset.Icc 1 ⌊t⌋₊)
+      (fun m _ ↦ Nat.coprime_one_left m)
+    simpa only [densityLogSum, he,
+      squarefreeDensityFactor, Nat.primeFactors_one, Finset.prod_empty, div_one] using
+      abs_density_log_sum_le t
+  | prime_mul p k hp ih =>
+    intro hs t
+    have hc := (Nat.coprime_iff_isRelPrime.mpr (IsRelPrime.of_squarefree_mul hs)).symm
+    have hf : 0 ≤ squarefreeDensityFactor k := Finset.prod_nonneg fun q _ ↦
+      div_nonneg (Nat.cast_nonneg q) (by positivity)
+    have hb := densityLogSum_adjoin_le hp hc (div_nonneg (by norm_num only) hf)
+      (ih hs.of_mul_right) t
+    rw [Nat.mul_comm p k, squarefreeDensityFactor_mul hc]
+    have he : squarefreeDensityFactor p = (p : ℝ) / (p + 1) := by
+      rw [squarefreeDensityFactor, hp.primeFactors, Finset.prod_singleton]
+    rw [he]
+    refine hb.trans_eq ?_
+    simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+    ring
+
+/-- Expand the coprimality restriction on a rectangular bilinear sum over
+positive indices. Möbius inversion on the gcd separates the two sums over
+multiples of each common divisor, bounded by the first side length. -/
+theorem coprime_bilinear_eq (A B : ℕ) (f g : ℕ → ℝ) :
+    (∑ a ∈ Finset.Icc 1 A, f a * ∑ b ∈ (Finset.Icc 1 B).filter (fun b ↦ a.Coprime b), g b) =
+      ∑ r ∈ Finset.Icc 1 A, (ArithmeticFunction.moebius r : ℝ) *
+        (∑ a ∈ (Finset.Icc 1 A).filter (fun a ↦ r ∣ a), f a) *
+        ∑ b ∈ (Finset.Icc 1 B).filter (fun b ↦ r ∣ b), g b := by
+  let S := Finset.Icc 1 A
+  let T := Finset.Icc 1 B
+  let h (r a b : ℕ) := (ArithmeticFunction.moebius r : ℝ) *
+    (if r ∣ a then f a else 0) * (if r ∣ b then g b else 0)
+  have hp (a b : ℕ) (ha : a ∈ S) : (if a.Coprime b then f a * g b else 0) =
+      ∑ r ∈ S, h r a b := by
+    have he : S.filter (fun r ↦ r ∣ a ∧ r ∣ b) = (a.gcd b).divisors := by
+      ext r
+      constructor
+      · intro hr
+        obtain ⟨_, hra, hrb⟩ := Finset.mem_filter.mp hr
+        exact Nat.mem_divisors.mpr ⟨Nat.dvd_gcd hra hrb, (Nat.gcd_pos_of_pos_left b
+          (Finset.mem_Icc.mp ha).1).ne'⟩
+      · intro hr
+        obtain ⟨hra, hrb⟩ := Nat.dvd_gcd_iff.mp (Nat.dvd_of_mem_divisors hr)
+        exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hr,
+          (Nat.le_of_dvd (Finset.mem_Icc.mp ha).1 hra).trans (Finset.mem_Icc.mp ha).2⟩, hra, hrb⟩
+    have hh (r : ℕ) : h r a b = if r ∣ a ∧ r ∣ b then
+        (ArithmeticFunction.moebius r : ℝ) * (f a * g b) else 0 := by
+      by_cases h₁ : r ∣ a <;> by_cases h₂ : r ∣ b <;>
+        simp only [h, h₁, h₂, and_self, and_false, false_and, ite_true, ite_false,
+          mul_zero, zero_mul, mul_assoc]
+    simp only [hh, ← Finset.sum_filter, he, ← Finset.sum_mul, sum_moebius_divisor_real,
+      ArithmeticFunction.one_apply, Nat.Coprime, ite_mul, one_mul, zero_mul]
+  calc
+    _ = ∑ a ∈ S, ∑ b ∈ T, ∑ r ∈ S, h r a b := by
+      refine Finset.sum_congr rfl fun a ha ↦ ?_
+      rw [Finset.sum_filter, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro b _
+      rw [mul_ite, mul_zero, hp a b ha]
+    _ = _ := by
+      simp only [Finset.sum_filter, Finset.mul_sum, Finset.sum_mul]
+      rw [Finset.sum_comm (s := S) (t := T)]
+      have hb (b : ℕ) : (∑ a ∈ S, ∑ r ∈ S, h r a b) = ∑ r ∈ S, ∑ a ∈ S, h r a b :=
+        Finset.sum_comm
+      simp only [hb]
+      rw [Finset.sum_comm (s := T) (t := S)]
+
+/-- The density-weighted logarithmic coefficient at `n` for scale `x`.
+It is summed over positive indices up to the floor of the scale. -/
+noncomputable def densityLogWeight (x : ℝ) (n : ℕ) : ℝ :=
+  (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
+    (1 / (n : ℝ) * Real.log (x / n))
+
+/-- On multiples of a positive divisor, the smoothed sum factors through
+the coprime sum at the quotient scale. Its absolute value costs at most
+twenty divided by the divisor, also when the divisor is not squarefree. -/
+theorem density_log_multiples_le {r : ℕ} (hr : 0 < r) (x : ℝ) :
+    |∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n ↦ r ∣ n), densityLogWeight x n| ≤ 20 / r := by
+  have hfac : (∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n ↦ r ∣ n), densityLogWeight x n) =
+      ((ArithmeticFunction.moebius r : ℝ) * squarefreeDensityFactor r / r) *
+        densityLogSum r (x / r) := by
+    rw [sum_multiples_eq_quotient hr, densityLogSum, Nat.floor_div_natCast, Finset.sum_filter,
+      Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro m _
+    rw [densityLogWeight, moebius_mul_filter_coprime]
+    by_cases hc : r.Coprime m
+    · rw [ite_eq_left hc, ite_eq_left hc, squarefreeDensityFactor_mul hc, Int.cast_mul,
+        Nat.cast_mul, div_div]
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring
+    · rw [ite_eq_right hc, ite_eq_right hc, Int.cast_zero, zero_mul, zero_mul, mul_zero]
+  rw [hfac]
+  have hp := Nat.cast_pos (α := ℝ).mpr hr
+  have hf : 0 < squarefreeDensityFactor r := Finset.prod_pos fun p h ↦
+    div_pos (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors h).pos) (by positivity)
+  by_cases hs : Squarefree r
+  · rw [abs_mul, abs_div, abs_mul, ← Int.cast_abs,
+      ArithmeticFunction.abs_moebius_eq_one_of_squarefree hs, Int.cast_one, one_mul,
+      abs_of_pos hf, abs_of_pos hp]
+    refine (mul_le_mul_of_nonneg_left (abs_densityLogSum_le r hs _)
+      (div_nonneg hf.le hp.le)).trans_eq ?_
+    field_simp [hp.ne', hf.ne']
+  · rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs, Int.cast_zero, zero_mul,
+      zero_div, zero_mul, abs_zero]
+    exact div_nonneg (by norm_num only) hp.le
+
+/-- The coprime rectangular logarithmic sum has absolute value at most
+eight hundred independently of both real scales. Invert coprimality on the
+gcd and use the reciprocal-square bound for the two sums over multiples. -/
+theorem abs_coprime_density_rectangle_le (x y : ℝ) :
+    |∑ a ∈ Finset.Icc 1 ⌊x⌋₊, densityLogWeight x a *
+      ∑ b ∈ (Finset.Icc 1 ⌊y⌋₊).filter (fun b ↦ a.Coprime b), densityLogWeight y b| ≤ 800 := by
+  rw [coprime_bilinear_eq]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ r ∈ Finset.Icc 1 ⌊x⌋₊, 400 * ((r : ℝ) ^ 2)⁻¹ := by
+      apply Finset.sum_le_sum
+      intro r hr
+      have hr₀ := (Finset.mem_Icc.mp hr).1
+      have hm : |(ArithmeticFunction.moebius r : ℝ)| ≤ 1 := by
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := r)
+      rw [abs_mul, abs_mul]
+      refine (mul_le_mul ((mul_le_of_le_one_left (abs_nonneg _) hm).trans
+        (density_log_multiples_le hr₀ x)) (density_log_multiples_le hr₀ y)
+        (abs_nonneg _) (div_nonneg (by norm_num only) (Nat.cast_nonneg r))).trans_eq ?_
+      simp only [div_eq_mul_inv]
+      ring
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      have hh := sum_Ioo_inv_sq_le (α := ℝ) 0 (⌊x⌋₊ + 1)
+      rw [Finset.Ioo_add_one_right_eq_Ioc, ← Finset.Icc_succ_left_eq_Ioc 0 ⌊x⌋₊] at hh
+      norm_num only [Nat.cast_zero, zero_add, div_one] at hh
+      change (∑ i ∈ Finset.Icc 1 ⌊x⌋₊, ((i : ℝ) ^ 2)⁻¹) ≤ 2 at hh
+      linarith only [hh]
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
