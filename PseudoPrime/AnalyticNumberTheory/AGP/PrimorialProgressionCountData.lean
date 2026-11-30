@@ -57,19 +57,18 @@ theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 2 ≤ J)
     dsimp only [c₀]
     field_simp [ne_of_gt hpowPos]
     norm_num only
-  have hbetaQuarter : (1 / 4 : ℝ) < fifthPowerProgressionAverageCoeff (640 / 3) (1 / 1024) :=
-    fifthPowerAverage_640_1024_gt_quarter
-  have hbeta : 0 < fifthPowerProgressionAverageCoeff (640 / 3) (1 / 1024) :=
+  have hbetaQuarter : (1 / 4 : ℝ) < fifthPowerProgressionAverageCoeff 60 (1 / 256) := by
+    rw [fifthPowerAverage_sixty_values.1]; norm_num only
+  have hbeta : 0 < fifthPowerProgressionAverageCoeff 60 (1 / 256) :=
     lt_trans (by norm_num only : (0 : ℝ) < 1 / 4) hbetaQuarter
-  have hcoeffmargin :
-    16 * (2 ^ D : ℝ) * c₀ < fifthPowerProgressionAverageCoeff (640 / 3) (1 / 1024) := by
+  have hcoeffmargin : 16 * (2 ^ D : ℝ) * c₀ < fifthPowerProgressionAverageCoeff 60 (1 / 256) := by
     calc
       16 * (2 ^ D : ℝ) * c₀ = 1 / 8 := by
         dsimp only [c₀]
         field_simp [ne_of_gt hpowPos]
         norm_num only
       _ < 1 / 4 := by norm_num only
-      _ < fifthPowerProgressionAverageCoeff (640 / 3) (1 / 1024) := hbetaQuarter
+      _ < fifthPowerProgressionAverageCoeff 60 (1 / 256) := hbetaQuarter
   have hXtheta : Xtheta ≤ x₀ := le_max_right _ _
   have hSupply' :
     ∀ Z : ℕ,
@@ -92,7 +91,7 @@ theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 2 ≤ J)
   refine ⟨c₀, hc₀, x₀, le_max_left _ _, ?_⟩
   intro W C hWpos
   obtain ⟨Y, aux, hY, hAuxScale, hqleY, hx₀Y, hdivisorScale⟩ :=
-    exists_full_divisor_data_of_p2_primorial hc₀ hJ W C D x₀ hfactor hSupply'
+    exists_full_divisor_data_of_p2_primorial (R := 256) hc₀ hJ (by decide) W C D x₀ hfactor hSupply'
   obtain ⟨E, hEcard, hEindividual, hTheta⟩ := hSupply' Y hx₀Y
   have hEconditions : (∀ e ∈ E, 1 < e) ∧ ∀ e ∈ E, ¬e ∣ 4 := by
     constructor
@@ -154,7 +153,7 @@ theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 2 ≤ J)
     exact
       hTheta 4 d (progressionCoprimeResidue d 4 3 (hdm d hdD)) (Or.inr rfl) (hpos d hdD) (hdm d hdD)
         hdgt hdscale hres.2.2 havoid
-  have hrecip : (∑ r ∈ aux.L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / 1024 : ℝ) := aux.hReciprocal1024
+  have hrecip : (∑ r ∈ aux.L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / 256 : ℝ) := aux.hReciprocal
   have hBT :
     ∀ d,
       ∀ hdD : d ∈ largeRestrictedDivisors (exceptionalFreePartForModulus aux.L E 4) y aux.q,
@@ -165,24 +164,19 @@ theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 2 ≤ J)
                     (Nat.Coprime.of_dvd_left (Nat.mem_primeFactors.mp r.property).2.1
                       aux.hProp15Input.2.1))) :
               ℝ) ≤
-            (640 / 3) * (r.val : ℝ)⁻¹ *
+            60 * (r.val : ℝ)⁻¹ *
               (((d * Y ^ 3 : ℕ) : ℝ) / (Nat.totient (d * 4) : ℝ) / Real.log ((Y ^ 5 : ℕ) : ℝ)) := by
     intro d hdD r
     have hrprop := Nat.mem_primeFactors.mp r.property
-    have hrd4 : Nat.Coprime (d * r.val) 4 :=
-      Nat.Coprime.mul_left (hdm d hdD) (Nat.Coprime.of_dvd_left hrprop.2.1 aux.hProp15Input.2.1)
-    have hclass :=
-      progressionCoprimeResidue_spec (d * r.val) 4 3 hrd4 (by norm_num only : Nat.Coprime 3 4)
-    have hY32 : 32 ≤ Y := le_trans (by norm_num only : 32 ≤ 2 ^ 56) hY
     exact
-      agp_coarse_sieve_bound hY32 (hpos d hdD) hrprop.1
-        (le_trans (aux.hfactor r.val hrprop.2.1 hrprop.1) hqleY)
-        (Nat.Coprime.of_dvd_left hrprop.2.1 aux.hProp15Input.2.1) hclass.2.2
-  have hcoeff : 0 < fifthPowerProgressionAverageCoeff (640 / 3) (1 / 1024) := hbeta
+      agp_sieve_bound_sixty hY (Nat.pos_of_ne_zero hLne) (hpos d hdD)
+        (dvd_trans (hDmem d hdD).1 hL'div) hrprop.1 hrprop.2.1
+        (le_trans (aux.hfactor r.val hrprop.2.1 hrprop.1) hqleY) aux.hProp15Input.2.1 hrecip
+  have hcoeff : 0 < fifthPowerProgressionAverageCoeff 60 (1 / 256) := hbeta
   let data :=
-    countData_fifthPower_brunTitchmarsh W C c₀ x₀ Y x₀ y D T E (640 / 3) (1 / 1024)
-      (by norm_num only) aux hY (by rfl) hcoeff hEconditions hEcard hAuxScale rfl rfl hpos hd hdm
-      htheta hrecip hBT hcoeffmargin
+    countData_fifthPower_brunTitchmarsh W C c₀ x₀ Y x₀ y D T E 60 (1 / 256) (by norm_num only) aux
+      hY (by rfl) hcoeff hEconditions hEcard hAuxScale rfl rfl hpos hd hdm htheta hrecip hBT
+      hcoeffmargin
   refine ⟨Y, data, hY, ?_, ?_⟩
   · rfl
   · change aux.q ≤ Y

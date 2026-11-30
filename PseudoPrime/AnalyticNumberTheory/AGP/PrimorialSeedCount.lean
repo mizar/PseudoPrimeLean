@@ -681,18 +681,18 @@ theorem exists_primorial_primes_of_modulus_supply (N J D₀ X₀ X T n : ℕ) (c
 
 /--
 Inputs: a primorial seed count, its finite-divisor source bound, the small-modulus theta supply,
-and the cutoff-1024 prime-count estimate.
+and the specified cutoff prime-count estimate.
 
-Claim: a seed set of exactly `T + 1` primes yields a squarefree 1024-tail modulus with reciprocal
-prime sum at most `1 / 1024`, Carmichael lower bound at least `3`, and the divisor-form seed data.
+Claim: a seed set of exactly `T + 1` primes yields a squarefree cutoff-tail modulus with reciprocal
+prime sum at most `1 / R`, Carmichael lower bound at least `3`, and the divisor-form seed data.
 
 Proof: extract the initial prime set from theta, choose a subset of the required size, and apply
 the arbitrary-cutoff seed-modulus and P2 lower-bound theorems.
 
 Role: connects the primorial theta average to the full-divisor P2 auxiliary-modulus constructor.
 -/
-theorem exists_seed_tail_modulus_of_small_supply (N J D₀ X₀ X T n : ℕ) (c₀ : ℝ) (hN : 0 < N)
-    (hSquarefree : Squarefree N) (hJ : 2 ≤ J) (hn : 0 < n)
+theorem exists_seed_tail_modulus_of_small_supply {R : ℕ} (hR : 4 < R) (N J D₀ X₀ X T n : ℕ) (c₀ : ℝ)
+    (hN : 0 < N) (hSquarefree : Squarefree N) (hJ : 2 ≤ J) (hn : 0 < n)
     (hsource : 2 ^ (D₀ + n) ≤ (restrictedDivisors N N).card) (hfactor : c₀ * (2 : ℝ) ^ D₀ ≤ 1 / 128)
     (hTbound : (T : ℝ) ≤ c₀ * ((2 ^ (D₀ + n) : ℕ) : ℝ) / Real.log ((X ^ 5 : ℕ) : ℝ))
     (hHuge : 18000000 ^ 2 ≤ X) (hX₀ : X₀ ≤ X) (hNJ : N ^ J ≤ X)
@@ -712,7 +712,7 @@ theorem exists_seed_tail_modulus_of_small_supply (N J D₀ X₀ X T n : ℕ) (c�
                   (∀ e ∈ E, ¬e ∣ d * m) →
                   (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
                     thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a)
-    (h1024 : 2 * Nat.primeCounting (1024 * (T + 1)) ≤ T + 1) :
+    (hcountTail : 2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1) :
     ∃ E : Finset ℕ,
       E.card ≤ D₀ ∧
         ∃ k,
@@ -720,12 +720,12 @@ theorem exists_seed_tail_modulus_of_small_supply (N J D₀ X₀ X T n : ℕ) (c�
             ∃ (S : Finset ℕ) (L : ℕ),
               S.card = T + 1 ∧
                 (∀ p ∈ S, Nat.Prime p ∧ p ≤ X ^ 5 ∧ ∃ d, d ∣ N ∧ p = d * k + 1) ∧
-                L = (S.filter (fun p ↦ 1024 * S.card < p)).prod id ∧
+                L = (S.filter (fun p ↦ R * S.card < p)).prod id ∧
                 Squarefree L ∧
-                L.primeFactors = S.filter (fun p ↦ 1024 * S.card < p) ∧
-                (∑ p ∈ (L.primeFactors : Finset ℕ), (p : ℝ)⁻¹) ≤ (1 / 1024 : ℝ) ∧
+                L.primeFactors = S.filter (fun p ↦ R * S.card < p) ∧
+                (∑ p ∈ (L.primeFactors : Finset ℕ), (p : ℝ)⁻¹) ≤ (1 / (R : ℝ)) ∧
                 ArithmeticFunction.carmichael L ∣ k * N ∧
-                S.card ≤ 2 * (S.filter (fun p ↦ 1024 * S.card < p)).card ∧
+                S.card ≤ 2 * (S.filter (fun p ↦ R * S.card < p)).card ∧
                 L ≤ (X ^ 5) ^ (T + 1) ∧
                 (∀ r, r ∣ L → Nat.Prime r → r ≤ X ^ 5) ∧
                 ArithmeticFunction.carmichael L ≤ (X ^ 5) ^ 2 ∧
@@ -752,17 +752,15 @@ theorem exists_seed_tail_modulus_of_small_supply (N J D₀ X₀ X T n : ℕ) (c�
     exact ⟨d, dvd_trans hdDiv.1 hLdiv, hEq⟩
   have hSpos : 0 < S.card := by
     rw [hScard]; exact Nat.succ_pos T
-  have hcount : 2 * Nat.primeCounting (1024 * S.card) ≤ S.card := by
+  have hcount : 2 * Nat.primeCounting (R * S.card) ≤ S.card := by
     rw [hScard]
-    exact h1024
-  let Ptail := S.filter (fun p ↦ 1024 * S.card < p)
+    exact hcountTail
+  let Ptail := S.filter (fun p ↦ R * S.card < p)
   let L := Ptail.prod id
   obtain ⟨hSquarefreeL, hPrimeFactorsL, hReciprocalL, hCarmichaelL, hTailCard⟩ :=
-    seed_prime_tail_auxiliary_modulus_data_of_cutoff S k N 1024 (by norm_num only) hprime hseed
-      hSpos hcount
-  have hP2 :=
-    seed_prime_tail_p2_lower_bounds_of_cutoff S 1024 (by norm_num only : 4 < 1024) hprime hSpos
-      hcount
+    seed_prime_tail_auxiliary_modulus_data_of_cutoff S k N R (lt_trans (by decide : 0 < 4) hR)
+      hprime hseed hSpos hcount
+  have hP2 := seed_prime_tail_p2_lower_bounds_of_cutoff S R hR hprime hSpos hcount
   have hP2' : 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L := by simpa only [L, Ptail] using hP2
   have hSdata : ∀ p ∈ S, Nat.Prime p ∧ p ≤ X ^ 5 ∧ ∃ d, d ∣ N ∧ p = d * k + 1 := by
     intro p hp
@@ -808,7 +806,7 @@ theorem exists_seed_tail_modulus_of_small_supply (N J D₀ X₀ X T n : ℕ) (c�
   · rfl
   · simpa only [L, Ptail] using hSquarefreeL
   · simpa only [L, Ptail] using hPrimeFactorsL
-  · have hInv : (1024 : ℝ)⁻¹ = 1 / 1024 := by norm_num only
+  · have hInv : (R : ℝ)⁻¹ = 1 / (R : ℝ) := (one_div _).symm
     simpa only [L, Ptail] using le_trans hReciprocalL (le_of_eq hInv)
   · simpa only [L, Ptail] using hCarmichaelL
   · simpa only [L, Ptail] using hTailCard
@@ -879,7 +877,7 @@ theorem exists_primorial_seed_prime_set_of_count_margin (z J D₀ X₀ X T : ℕ
       hTbound hHuge hX₀ hNJ hSupply
 
 /--
-Inputs: a primorial cutoff, its initial P2 count margin, the cutoff-1024
+Inputs: a primorial cutoff, its initial P2 count margin, the specified cutoff
 prime-count estimate, and the fixed-scale small-modulus theta supply.
 
 Claim: these data produce the primorial seed set and its squarefree tail
@@ -890,8 +888,8 @@ margin, then apply the general cutoff tail construction.
 
 Role: connects one P2 scale choice directly to the full seed-tail interface.
 -/
-theorem exists_seed_tail_modulus_of_count_margin (z J D₀ X₀ X T : ℕ) (c₀ : ℝ) (hJ : 2 ≤ J)
-    (hD : D₀ < Nat.primeCounting z) (hfactor : c₀ * (2 : ℝ) ^ D₀ ≤ 1 / 128)
+theorem exists_seed_tail_modulus_of_count_margin {R : ℕ} (hR : 4 < R) (z J D₀ X₀ X T : ℕ) (c₀ : ℝ)
+    (hJ : 2 ≤ J) (hD : D₀ < Nat.primeCounting z) (hfactor : c₀ * (2 : ℝ) ^ D₀ ≤ 1 / 128)
     (hmargin :
       (T : ℝ) < reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting z : ℕ) : ℝ))
     (hHuge : 18000000 ^ 2 ≤ X) (hX₀ : X₀ ≤ X)
@@ -912,7 +910,7 @@ theorem exists_seed_tail_modulus_of_count_margin (z J D₀ X₀ X T : ℕ) (c₀
                   (∀ e ∈ E, ¬e ∣ d * m) →
                   (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
                     thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a)
-    (h1024 : 2 * Nat.primeCounting (1024 * (T + 1)) ≤ T + 1) :
+    (hcountTail : 2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1) :
     ∃ E : Finset ℕ,
       E.card ≤ D₀ ∧
         ∃ k,
@@ -925,13 +923,13 @@ theorem exists_seed_tail_modulus_of_count_margin (z J D₀ X₀ X T : ℕ) (c₀
                     ∃ d,
                       d ∣ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE z).prod id) ∧
                         p = d * k + 1) ∧
-                L = (S.filter (fun p ↦ 1024 * S.card < p)).prod id ∧
+                L = (S.filter (fun p ↦ R * S.card < p)).prod id ∧
                 Squarefree L ∧
-                L.primeFactors = S.filter (fun p ↦ 1024 * S.card < p) ∧
-                (∑ p ∈ (L.primeFactors : Finset ℕ), (p : ℝ)⁻¹) ≤ (1 / 1024 : ℝ) ∧
+                L.primeFactors = S.filter (fun p ↦ R * S.card < p) ∧
+                (∑ p ∈ (L.primeFactors : Finset ℕ), (p : ℝ)⁻¹) ≤ (1 / (R : ℝ)) ∧
                 ArithmeticFunction.carmichael L ∣
                   k * ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE z).prod id) ∧
-                S.card ≤ 2 * (S.filter (fun p ↦ 1024 * S.card < p)).card ∧
+                S.card ≤ 2 * (S.filter (fun p ↦ R * S.card < p)).card ∧
                 L ≤ (X ^ 5) ^ (T + 1) ∧
                 (∀ r, r ∣ L → Nat.Prime r → r ≤ X ^ 5) ∧
                 ArithmeticFunction.carmichael L ≤ (X ^ 5) ^ 2 ∧
@@ -942,7 +940,7 @@ theorem exists_seed_tail_modulus_of_count_margin (z J D₀ X₀ X T : ℕ) (c₀
   obtain ⟨n, hn, hsource, hTbound⟩ :=
     primorial_seed_initial_count_data_of_margin z D₀ (X ^ 5) T c₀ hD hmargin
   exact
-    exists_seed_tail_modulus_of_small_supply N J D₀ X₀ X T n c₀ hN hdata.1 hJ hn hsource hfactor
-      hTbound hHuge hX₀ hNJ hSupply h1024
+    exists_seed_tail_modulus_of_small_supply hR N J D₀ X₀ X T n c₀ hN hdata.1 hJ hn hsource hfactor
+      hTbound hHuge hX₀ hNJ hSupply hcountTail
 
 end PseudoPrime.AnalyticNumberTheory.AGP

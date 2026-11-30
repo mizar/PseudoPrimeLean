@@ -123,7 +123,7 @@ theorem countData_of_initialCount_fixedTheta (c₂ : ℝ) (xSeed : ℕ) (hc₂ :
       exceptionalFreePartForModulus_divisors_avoid aux.L E 4 hLne aux.hProp15Input.1 hEconditions.1
         hEconditions.2 aux.hProp15Input.2.1 d (hDmem d hdD).1
     exact hthetaAll d (hdm d hdD) (hpos d hdD) (hd d hdD) havoid
-  have hrecip : (∑ r ∈ aux.L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / 1024 : ℝ) := aux.hReciprocal1024
+  have hrecip : (∑ r ∈ aux.L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / 1024 : ℝ) := aux.hReciprocal
   have hcoeffmargin :
     16 * (2 ^ Dexc : ℝ) * c₁ < fifthPowerProgressionAverageCoeff (640 / 3) (1 / 1024) := by
     simpa only [beta] using hmargin

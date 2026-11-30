@@ -1470,6 +1470,15 @@ theorem fifthPowerAverage_640_1024_gt_quarter :
   rw [fifth_power_average_coefficient_640_1024_value]
   norm_num only
 
+/-- With the sharpened sieve coefficient 60, a reciprocal sum bounded by
+`1 / 256` leaves `17 / 64 - 10⁻⁶` in the finite average. A bound of
+`1 / 1024` leaves `113 / 256 - 10⁻⁶`. Both values follow by rational arithmetic. -/
+theorem fifthPowerAverage_sixty_values :
+    fifthPowerProgressionAverageCoeff 60 (1 / 256) = (17 / 64 - 1 / 1000000 : ℝ) ∧
+      fifthPowerProgressionAverageCoeff 60 (1 / 1024) = (113 / 256 - 1 / 1000000 : ℝ) := by
+  constructor <;>
+    norm_num only [fifthPowerProgressionAverageCoeff, agpFifthPowerRawPrimeCountCoefficient]
+
 /--
 Purpose: name the uniform finite-average coefficient supplied by reliable
 Proposition 1.5.
@@ -3568,8 +3577,8 @@ Role: this closes the fixed-scale theta interface to progression-count data.
 -/
 noncomputable def countData_fifthPower_brunTitchmarsh (W : Finset ℕ) (C : ℕ) (c₀ : ℝ)
     (x₀ X x₂₁ y Dexc T : ℕ) (E : Finset ℕ) (progressionCoefficient reciprocalBound : ℝ)
-    (hprogressionCoefficient : 0 ≤ progressionCoefficient)
-    (aux : AGPProgressionAuxiliaryData W C c₀ x₀) (hX : 2 ^ 56 ≤ X) (hthresholdSeed : x₂₁ ≤ x₀)
+    (hprogressionCoefficient : 0 ≤ progressionCoefficient) {R : ℕ}
+    (aux : AGPProgressionAuxiliaryData W C c₀ x₀ R) (hX : 2 ^ 56 ≤ X) (hthresholdSeed : x₂₁ ≤ x₀)
     (hcoeff : 0 < fifthPowerProgressionAverageCoeff progressionCoefficient reciprocalBound)
     (hEconditions : (∀ e ∈ E, 1 < e) ∧ ∀ e ∈ E, ¬e ∣ 4) (hEcard : E.card ≤ Dexc)
     (hSeedScale : aux.x = X ^ 5) (hcut : y = reliableProp15DivisorCutoff (X ^ 5))

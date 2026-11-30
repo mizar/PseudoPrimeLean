@@ -613,14 +613,13 @@ Role: supplies the logarithmic hypothesis needed to absorb the `q ^ 6` P2 left-s
 at any required minimum scale.
 -/
 theorem exists_p2_seed_q_six_loggap_from {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) (U₀ : ℕ)
-    (hU₀ : 10 ≤ U₀) :
+    (hU₀ : 10 ≤ U₀) (H : ℕ := primeTailCountThreshold1024) :
     ∃ u : ℕ,
       U₀ ≤ u ∧
         2 ≤ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
         Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤
           ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤
-          Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
+        H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
         2 ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
         Real.log (40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀) +
             6 *
@@ -651,16 +650,13 @@ theorem exists_p2_seed_q_six_loggap_from {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c
     have hratio : 0 ≤ |Real.log C| / Real.log 2 := div_nonneg (abs_nonneg _) (le_of_lt hlog2)
     linarith only [hratio]
   obtain ⟨u, huU, hparam, hthresholdMax, hDlog⟩ :=
-    exists_powTwo_seed_log_margin hc₀ hD hJ U₀ hU₀ (H :=
-      max (PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 : ℝ) 2)
+    exists_powTwo_seed_log_margin hc₀ hD hJ U₀ hU₀ (H := max (H : ℝ) 2)
   have hu10 : 10 ≤ u := le_trans hU₀ huU
   let N : ℕ := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
   let q : ℕ := (N ^ 5) ^ J
   let t : ℕ := Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
-  have hthreshold : PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤ t := by
-    change
-      PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤
-        Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
+  have hthreshold : H ≤ t := by
+    change H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
     exact_mod_cast le_trans (le_max_left _ _) hthresholdMax
   have htTwo : 2 ≤ t := by
     change 2 ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
@@ -888,16 +884,16 @@ estimate, and derive the same cutoff and count margins as the base concentration
 Role: lets the primorial seed scale dominate the prescribed base and finite-base cutoffs before
 the full-divisor modulus is constructed.
 -/
-theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀)
-    (hJ : 0 < J) (q₀ : ℕ) :
+theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀)
+    (hJ : 0 < J) (q₀ : ℕ) (hR : 0 < R) :
     ∃ u q t : ℕ,
       10 ≤ u ∧
         q₀ ≤ q ∧
         q₀ ≤ u ∧
         q = (((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
         t = Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤ t ∧
-        2 * Nat.primeCounting (1024 * t) ≤ t ∧
+        primeTailCountThresholdFor R hR ≤ t ∧
+        2 * Nat.primeCounting (R * t) ≤ t ∧
         ((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℕ) : ℝ) <
           PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
             ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
@@ -909,6 +905,7 @@ theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w : ℕ
     exists_p2_seed_q_six_loggap_from (w := w) hc₀ hJ U₀
       (by
         dsimp only [U₀]; omega)
+      (primeTailCountThresholdFor R hR)
   have hu10 : 10 ≤ u :=
     le_trans
       (by
@@ -992,12 +989,10 @@ theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w : ℕ
   · rfl
   · simpa only [t] using
       (show
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤
+        primeTailCountThresholdFor R hR ≤
           Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
         by exact_mod_cast hthreshold)
-  · exact
-      PseudoPrime.AnalyticNumberTheory.AGP.primeCounting_le_half_from_threshold1024
-        (by simpa only [t] using hthreshold)
+  · exact primeCounting_le_half_from_threshold (by simpa only [t] using hthreshold)
   · simpa only [Nat.cast_add, Nat.cast_ofNat, mul_assoc] using hcombine
 
 /--
@@ -1050,16 +1045,16 @@ that supplies the stronger initial-count margin.
 Role: gives the seed-selection stage a single output that can dominate prescribed base cutoffs and
 feed both initial counting and the later P2 construction.
 -/
-theorem exists_powTwo_seed_concentration_above {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J)
-    (q₀ : ℕ) :
+theorem exists_powTwo_seed_concentration_above {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J)
+    (q₀ : ℕ) (hR : 0 < R) :
     ∃ u q t : ℕ,
       10 ≤ u ∧
         q₀ ≤ q ∧
         q₀ ≤ u ∧
         q = (((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
         t = Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤ t ∧
-        2 * Nat.primeCounting (1024 * t) ≤ t ∧
+        primeTailCountThresholdFor R hR ≤ t ∧
+        2 * Nat.primeCounting (R * t) ≤ t ∧
         ((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℕ) : ℝ) <
           PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
             ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
@@ -1070,7 +1065,7 @@ theorem exists_powTwo_seed_concentration_above {c₀ : ℝ} {J w : ℕ} (hc₀ :
             ((2 : ℝ) ^ w * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
           c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
   obtain ⟨u, q, t, hu, hq₀, hq₀u, hq, ht, hthreshold, htail, hseed, hbox⟩ :=
-    exists_p2_full_divisor_concentration_bound_above hc₀ hJ q₀
+    exists_p2_full_divisor_concentration_bound_above hc₀ hJ q₀ hR
   have hmargin :=
     PseudoPrime.AnalyticNumberTheory.AGP.primeProductLE_count_lower_of_two_pow hc₀ hu hJ
   refine ⟨u, q, t, hu, hq₀, hq₀u, hq, ht, hthreshold, htail, hseed, ?_, hbox⟩
@@ -1340,7 +1335,7 @@ noncomputable def progressionAuxiliaryData_of_full_divisor_seed {W S : Finset �
       hL := hL
       hLargeEnough := hLargeEnough
       hProp15Input := hProp15Input
-      hReciprocal1024 := hReciprocal1024
+      hReciprocal := hReciprocal1024
       hCq := hCq
       hfactor := hfactor
       hlambda := hlambda
@@ -1364,17 +1359,16 @@ noncomputable def auxiliaryData_of_full_divisor_seed_with_cutoff {W S : Finset �
     {C R x₀ L q X t J : ℕ} {c₀ : ℝ} (hc₀ : 0 < c₀) (hq : 2 ≤ q) (hL : 2 < L) (ht : 0 < t)
     (hJ : 0 < J) (hX : X = (4 * q * L) ^ J) (hLargeEnough : x₀ ≤ X ^ 5)
     (hProp15Input : ReliableProp15ModFourInput L (X ^ 5))
-    (hReciprocal1024 : (∑ r ∈ L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / 1024 : ℝ))
-    (hCq : max C (W.sup id) ≤ q) (hfactor : ∀ r, r ∣ L → Nat.Prime r → r ≤ q)
-    (hlambda : 3 ≤ ArithmeticFunction.carmichael L) (hScard : S.card = t)
-    (hLprimeFactors : L.primeFactors = S.filter (fun p => R * S.card < p))
+    (hReciprocal : (∑ r ∈ L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / (R : ℝ))) (hCq : max C (W.sup id) ≤ q)
+    (hfactor : ∀ r, r ∣ L → Nat.Prime r → r ≤ q) (hlambda : 3 ≤ ArithmeticFunction.carmichael L)
+    (hScard : S.card = t) (hLprimeFactors : L.primeFactors = S.filter (fun p => R * S.card < p))
     (hTailCard : S.card ≤ 2 * (S.filter (fun p => R * S.card < p)).card) (hLbound : L ≤ q ^ t)
     (hLambdaBound : ArithmeticFunction.carmichael L ≤ q ^ 2)
     (hbox :
       10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
           ((2 : ℝ) ^ W.card * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
         c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2))) :
-    AGPProgressionAuxiliaryData W C c₀ x₀ := by
+    AGPProgressionAuxiliaryData W C c₀ x₀ R := by
   have hLpos : 0 < L := lt_trans (by norm_num only : 0 < 2) hL
   have hXbounds := fullDivisorScale_arithmetic_bounds q L J (by omega : 0 < q) hLpos hJ
   have hXpos : 0 < X := by
@@ -1398,7 +1392,7 @@ noncomputable def auxiliaryData_of_full_divisor_seed_with_cutoff {W S : Finset �
       hL := hL
       hLargeEnough := hLargeEnough
       hProp15Input := hProp15Input
-      hReciprocal1024 := hReciprocal1024
+      hReciprocal := hReciprocal
       hCq := hCq
       hfactor := hfactor
       hlambda := hlambda

@@ -86,15 +86,15 @@ Role: unlike `AGPProgressionCountData`, this structure contains no selected
 `k` or Proposition 1.5 count; those are supplied by
 `ReliableProp15UniformCoprimeCount`.
 -/
-structure AGPProgressionAuxiliaryData (W : Finset ℕ) (C : ℕ) (c₀ : ℝ) (x₀ : ℕ) where
+structure AGPProgressionAuxiliaryData (W : Finset ℕ) (C : ℕ) (c₀ : ℝ) (x₀ : ℕ) (R : ℕ := 1024) where
   L : ℕ
   q : ℕ
   x : ℕ
   hL : 2 < L
   hLargeEnough : x₀ ≤ x
   hProp15Input : ReliableProp15ModFourInput L x
-  /-- The stronger reciprocal-prime bound used for the coarse sieve loss. -/
-  hReciprocal1024 : (∑ r ∈ L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / 1024 : ℝ)
+  /-- The reciprocal-prime bound specified by the seed cutoff `R`. -/
+  hReciprocal : (∑ r ∈ L.primeFactors, (r : ℝ)⁻¹) ≤ 1 / (R : ℝ)
   hCq : max C (W.sup id) ≤ q
   hfactor : ∀ r, r ∣ L → Nat.Prime r → r ≤ q
   hlambda : 3 ≤ ArithmeticFunction.carmichael L
@@ -157,7 +157,7 @@ noncomputable def auxiliaryData_of_primeFactorCountLowerBound {W : Finset ℕ} {
       hL := hL
       hLargeEnough := hLargeEnough
       hProp15Input := hProp15Input
-      hReciprocal1024 := hReciprocal1024
+      hReciprocal := hReciprocal1024
       hCq := hCq
       hfactor := hfactor
       hlambda := hlambda

@@ -1216,6 +1216,18 @@ theorem primeCounting_le_half_from_threshold120 {n : ℕ} (hn : primeTailCountTh
     Classical.choose_spec
       (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half 120 (by norm_num only))) n hn
 
+/-- For a positive multiplier `R`, select a threshold beyond which
+`2 * π(R * n) ≤ n`, using the eventual prime-count estimate.
+This threshold sets the seed scale for the chosen reciprocal bound. -/
+noncomputable def primeTailCountThresholdFor (R : ℕ) (hR : 0 < R) : ℕ :=
+  Classical.choose (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half R hR))
+
+/-- Beyond the threshold for a positive multiplier, the excluded primes number
+at most half the seed size. Apply the chosen witness from the eventual estimate. -/
+theorem primeCounting_le_half_from_threshold {R n : ℕ} {hR : 0 < R}
+    (hn : primeTailCountThresholdFor R hR ≤ n) : 2 * Nat.primeCounting (R * n) ≤ n :=
+  Classical.choose_spec (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half R hR)) n hn
+
 /--
 Purpose: record a cutoff beyond which at most half of the integers up to
 `1024 * n` are prime.
