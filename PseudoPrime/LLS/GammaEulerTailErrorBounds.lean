@@ -72,6 +72,47 @@ theorem powerList_error_integral_abs_le (hRH : RiemannHypothesis) (l : List (ℝ
           (powerRiemannError_integral_abs_le hRH (hl ab List.mem_cons_self) ha) (abs_nonneg ab.2))
         (ih hlt)
 
+/-- Under RH, on the ordered cutoff band `(a, b]` with `a ≥ 1`, the
+absolute signed-list error is at most the sum of the scalar budget
+differences weighted by coefficient magnitudes. -/
+theorem powerList_error_band_abs_le (hRH : RiemannHypothesis) (l : List (ℝ × ℝ))
+    (hl : ∀ ab ∈ l, 1 < ab.1) {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
+    |∫ t in Set.Ioc a b,
+          (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) *
+            (l.map (fun ab ↦ ab.2 * (ab.1 ^ 2 * t ^ (-ab.1 - 1)))).sum| ≤
+      (l.map (fun ab ↦ |ab.2| * powerRiemannErrorBudget ab.1 a)).sum -
+        (l.map (fun ab ↦ |ab.2| * powerRiemannErrorBudget ab.1 b)).sum := by
+  have hsub : Set.Ioc a b ⊆ Set.Ioi a := Set.Ioc_subset_Ioi_self
+  induction l with
+  | nil =>
+    simp only [List.map_nil, List.sum_nil, mul_zero, MeasureTheory.integral_zero, abs_zero,
+      sub_zero, le_refl]
+  | cons ab l ih =>
+    have hlt := fun ac hc ↦ hl ac (List.mem_cons_of_mem ab hc)
+    have hscalar := powerRiemannError_density_integrable hRH (hl ab List.mem_cons_self) ha
+    have hs := (hscalar.mono_set hsub).const_mul ab.2
+    have ht := (integrableOn_powerList_error_density hRH l hlt ha).mono_set hsub
+    have he (t : ℝ) :
+      (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) *
+          ((ab :: l).map (fun ac ↦ ac.2 * (ac.1 ^ 2 * t ^ (-ac.1 - 1)))).sum =
+        ab.2 *
+            ((AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) *
+              (ab.1 ^ 2 * t ^ (-ab.1 - 1))) +
+          (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) *
+            (l.map (fun ac ↦ ac.2 * (ac.1 ^ 2 * t ^ (-ac.1 - 1)))).sum := by
+      simp only [List.map_cons, List.sum_cons]
+      ring
+    simp only [he]
+    rw [MeasureTheory.integral_add hs ht, MeasureTheory.integral_const_mul]
+    simp only [List.map_cons, List.sum_cons]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, add_sub_add_comm, ← mul_sub]
+    exact
+      add_le_add
+        (mul_le_mul_of_nonneg_left (power_error_band_abs_le hRH (hl ab List.mem_cons_self) ha hab)
+          (abs_nonneg ab.2))
+        (ih hlt)
+
 /-- The explicit finite RH error allowance for the actual Gamma Euler
 variation beyond cutoff a. Sum the scalar integrated budgets with the
 magnitudes of the fixed signed coefficients. The theorem applies for a at least one. -/
@@ -97,6 +138,24 @@ theorem gammaEulerTailError_abs_le_budget (hRH : RiemannHypothesis) {a : ℝ} (h
     powerList_error_integral_abs_le hRH gammaRealPowerList gammaRealPowerList_exponents_gt_one ha
   simpa only [gammaEulerTailError, gammaEulerTailErrorBudget, gammaEulerVariation,
     gammaRealPowerList, List.map_map, Function.comp_def] using h
+
+/-- Under RH, subtract the common tail past `b` before bounding the
+signed Euler errors at `1 ≤ a ≤ b`. The remaining band is bounded by the
+difference of the explicit budgets. -/
+theorem gammaEulerTailError_sub_abs_le (hRH : RiemannHypothesis) {a b : ℝ} (ha : 1 ≤ a)
+    (hab : a ≤ b) :
+    |gammaEulerTailError a - gammaEulerTailError b| ≤
+      gammaEulerTailErrorBudget a - gammaEulerTailErrorBudget b := by
+  have hi :=
+    integrableOn_powerList_error_density hRH gammaRealPowerList gammaRealPowerList_exponents_gt_one
+      ha
+  have hdiff := MeasureTheory.setIntegral_sdiff measurableSet_Ioi hi (Set.Ioi_subset_Ioi hab)
+  rw [Set.Ioi_sdiff_Ioi] at hdiff
+  have hb :=
+    powerList_error_band_abs_le hRH gammaRealPowerList gammaRealPowerList_exponents_gt_one ha hab
+  rw [hdiff] at hb
+  simpa only [gammaEulerTailError, gammaEulerTailErrorBudget, gammaEulerVariation,
+    gammaRealPowerList, List.map_map, Function.comp_def] using hb
 
 /-- Under RH and cutoff at least one, the actual total Euler mass equals
 the finite center plus the signed error. Use the exact mass identity and

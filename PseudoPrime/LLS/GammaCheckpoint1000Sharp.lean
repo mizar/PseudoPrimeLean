@@ -88,25 +88,29 @@ theorem sharp_target_boundary (hRH : RiemannHypothesis) :
       (checkpoint1000_smoothed_lower hRH) checkpoint1000_main_upper
   linarith only [h]
 
-/-- Under RH, every Gamma prefix with cutoff b>=1000 is at least 423/100.
-Transport the existing seed through sharper signed boundaries and unchanged error caps,
-then use prefix monotonicity. No new node data or finite input enumeration is used. -/
-theorem gamma_prefix1000_sharp (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
-    (423 / 100 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+/-- Under RH, the Gamma prefix at every cutoff at least 1000
+is at least `4239 / 1000`. Transport the certified seed with the ordered
+error budget and use monotonicity. -/
+theorem gamma_prefix1000_sharp_strong (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
+    (4239 / 1000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
   have h :=
-    gamma_euler_prefix_lower_from_seed100 (b := 1000) (E := 21 / 250) hRH (by norm_num only)
-      (sharp_seed_boundary hRH) (sharp_target_boundary hRH)
-      (by linarith only [gammaEulerTailErrorBudget_le_seed100, checkpoint1000_error_upper])
+    gamma_prefix_lower_from_seed100 (b := 1000) (E := 3 / 40) hRH (by norm_num only)
+      (sharp_seed_boundary hRH) (sharp_target_boundary hRH) gammaEulerTailErrorBudget_le_seed100
   have hc :
-    (423 / 100 : ℝ) ≤
+    (4239 / 1000 : ℝ) ≤
       ∑ m ∈ Finset.Ioc 0 ⌊(1000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight m := by
     linarith only [h]
   have hm :=
-    Analysis.gamma_euler_prefix_lower_mono (c := 423 / 100) (Nat.floor_mono hb)
+    Analysis.gamma_euler_prefix_lower_mono (c := 4239 / 1000) (Nat.floor_mono hb)
       (by
         norm_num only [Rat.cast_div, Rat.cast_ofNat]
         simpa only [Nat.floor_ofNat] using hc)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hm
   exact hm
+
+/-- The weaker prefix bound at cutoff 1000 follows from the strengthened estimate. -/
+theorem gamma_prefix1000_sharp (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
+    (423 / 100 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m :=
+  (show (423 / 100 : ℝ) ≤ 4239 / 1000 by norm_num only).trans (gamma_prefix1000_sharp_strong hRH hb)
 
 end PseudoPrime.LLS

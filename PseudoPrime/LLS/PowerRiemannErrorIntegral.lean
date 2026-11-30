@@ -225,6 +225,22 @@ theorem powerRiemannError_density_integrable (hRH : RiemannHypothesis) {σ a : �
   dsimp only [Pi.sub_apply]
   ring
 
+/-- On any measurable subset of the tail above `a ≥ 1`, the power-density
+error under RH is bounded almost everywhere by the explicit scalar envelope. -/
+private theorem power_error_norm_ae (hRH : RiemannHypothesis) {σ a : ℝ} (ha : 1 ≤ a) {s : Set ℝ}
+    (hs : MeasurableSet s) (hsub : s ⊆ Set.Ioi a) :
+    ∀ᵐ t : ℝ ∂MeasureTheory.volume.restrict s,
+      ‖(AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) * (σ ^ 2 * t ^ (-σ - 1))‖ ≤
+        powerRiemannErrorEnvelope t * (σ ^ 2 * t ^ (-σ - 1)) := by
+  apply MeasureTheory.ae_restrict_of_forall_mem hs
+  intro t ht
+  have ht1 := ha.trans (hsub ht).le
+  have hq := mul_nonneg (sq_nonneg σ) (Real.rpow_nonneg (zero_le_one.trans ht1) (-σ - 1))
+  have hr := logWeightedMangoldtSum_error_le_refined_global hRH (zero_lt_one.trans_le ht1)
+  rw [max_eq_right ht1] at hr
+  rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg hq]
+  exact mul_le_mul_of_nonneg_right hr hq
+
 /-- Under RH, sigma greater than one and cutoff at least one, the actual
 scalar error integral has absolute value at most its explicit budget.
 Apply the sharp Mangoldt error envelope pointwise, then use integral
@@ -236,24 +252,37 @@ theorem powerRiemannError_integral_abs_le (hRH : RiemannHypothesis) {σ a : ℝ}
       powerRiemannErrorBudget σ a := by
   have hs := powerRiemannError_density_integrable hRH hσ ha
   have he := powerRiemannErrorEnvelope_density_integrable hσ ha
-  have hb :
-    ∀ᵐ t : ℝ ∂MeasureTheory.volume.restrict (Set.Ioi a),
-      ‖(AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) * (σ ^ 2 * t ^ (-σ - 1))‖ ≤
-        powerRiemannErrorEnvelope t * (σ ^ 2 * t ^ (-σ - 1)) := by
-    apply MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioi
-    intro t ht
-    have ht1 := ha.trans ht.le
-    have hq := mul_nonneg (sq_nonneg σ) (Real.rpow_nonneg (zero_le_one.trans ht1) (-σ - 1))
-    have hr := logWeightedMangoldtSum_error_le_refined_global hRH (zero_lt_one.trans_le ht1)
-    rw [max_eq_right ht1] at hr
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg hq]
-    exact mul_le_mul_of_nonneg_right hr hq
+  have hpoint := power_error_norm_ae (σ := σ) hRH ha measurableSet_Ioi (Set.Subset.refl _)
   have hm :=
     (MeasureTheory.norm_integral_le_integral_norm
           (fun t : ℝ ↦
             (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) *
               (σ ^ 2 * t ^ (-σ - 1)))).trans
-      (MeasureTheory.integral_mono_ae hs.norm he hb)
+      (MeasureTheory.integral_mono_ae hs.norm he hpoint)
   simpa only [Real.norm_eq_abs, powerRiemannErrorEnvelope_density_integral_eq hσ ha] using hm
+
+/-- Under RH, the absolute scalar error on `(a, b]` for `1 ≤ a ≤ b` and
+`σ > 1` is bounded by the difference of the two integrated envelope budgets.
+Compare the error to the envelope on the finite interval before integration. -/
+theorem power_error_band_abs_le (hRH : RiemannHypothesis) {σ a b : ℝ} (hσ : 1 < σ) (ha : 1 ≤ a)
+    (hab : a ≤ b) :
+    |∫ t in Set.Ioc a b,
+          (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) * (σ ^ 2 * t ^ (-σ - 1))| ≤
+      powerRiemannErrorBudget σ a - powerRiemannErrorBudget σ b := by
+  have hsub : Set.Ioc a b ⊆ Set.Ioi a := Set.Ioc_subset_Ioi_self
+  have hs := (powerRiemannError_density_integrable hRH hσ ha).mono_set hsub
+  have he := powerRiemannErrorEnvelope_density_integrable hσ ha
+  have hband := he.mono_set hsub
+  have hpoint := power_error_norm_ae (σ := σ) hRH ha measurableSet_Ioc hsub
+  have hm :=
+    (MeasureTheory.norm_integral_le_integral_norm
+          (fun t : ℝ ↦
+            (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t - t) *
+              (σ ^ 2 * t ^ (-σ - 1)))).trans
+      (MeasureTheory.integral_mono_ae hs.norm hband hpoint)
+  have hdiff := MeasureTheory.setIntegral_sdiff measurableSet_Ioi he (Set.Ioi_subset_Ioi hab)
+  rw [Set.Ioi_sdiff_Ioi, powerRiemannErrorEnvelope_density_integral_eq hσ ha,
+    powerRiemannErrorEnvelope_density_integral_eq hσ (ha.trans hab)] at hdiff
+  simpa only [Real.norm_eq_abs, hdiff] using hm
 
 end PseudoPrime.LLS

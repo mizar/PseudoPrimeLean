@@ -51,6 +51,19 @@ theorem gamma_euler_prefix_transport_lower (hRH : RiemannHypothesis) {a b : ℝ}
   have he2 := abs_le.mp (gammaEulerTailError_abs_le_budget hRH hb)
   linarith only [hi, he1.1, he2.2]
 
+/-- Under RH, ordered cutoffs `1 ≤ a ≤ b` give a lower bound on the
+prefix gain using the difference of the error budgets. Subtract the
+shared Euler error before applying its absolute bound. -/
+theorem gamma_prefix_transport_ordered (hRH : RiemannHypothesis) {a b : ℝ} (ha : 1 ≤ a)
+    (hab : a ≤ b) :
+    gammaEulerBoundaryTail a - gammaEulerBoundaryTail b -
+        (gammaEulerTailErrorBudget a - gammaEulerTailErrorBudget b) ≤
+      (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) -
+        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) := by
+  have hi := gamma_euler_prefix_transport_identity hRH ha (ha.trans hab)
+  have he := (abs_le.mp (gammaEulerTailError_sub_abs_le hRH ha hab)).1
+  linarith only [hi, he]
+
 /-- Input: RH, a small prefix lower bound, signed boundary-tail bounds and an error cap.
 Claim: c+A-B-E bounds the target prefix below. Proof: combine the transport inequalities.
 Role: expose compact scalar certificate obligations instead of listing the large prefix. -/

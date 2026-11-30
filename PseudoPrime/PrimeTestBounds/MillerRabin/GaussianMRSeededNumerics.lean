@@ -26,7 +26,7 @@ noncomputable def gaussianSeededConstant (fifty : Bool) : ℝ :=
 /-- The certified Gaussian prefix lower bound: 191471/40000 or 489311/100000.
 The stronger 35000 value is reconstructed from the existing Gamma prefix. -/
 noncomputable def gaussianSeededPrefix (fifty : Bool) : ℝ :=
-  if fifty then 489311 / 100000 else 191471 / 40000
+  if fifty then 97869 / 20000 else 2992 / 625
 
 /-- The inverse-root anchor s0: thirteen for 35000 and fourteen for 50000.
 The floor, rather than a logarithmic entrance restriction, guarantees this lower bound. -/

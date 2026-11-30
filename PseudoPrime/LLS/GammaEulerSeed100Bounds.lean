@@ -33,6 +33,18 @@ theorem gamma_euler_prefix_lower_from_seed100 (hRH : RiemannHypothesis) {b A B E
     gamma_euler_prefix_lower_of_transport_bounds hRH (by norm_num only : (1 : ℝ) ≤ 100) hb
       gamma_seed100_real_prefix_lower hA hB hE
 
+/-- Under RH and `b ≥ 100`, a bound on the seed error alone suffices to
+transport the certified prefix. The ordered transport subtracts the
+nonnegative budget at the target, so no target error certificate is required. -/
+theorem gamma_prefix_lower_from_seed100 (hRH : RiemannHypothesis) {b A B E : ℝ} (hb : 100 ≤ b)
+    (hA : A ≤ gammaEulerBoundaryTail 100) (hB : gammaEulerBoundaryTail b ≤ B)
+    (hE : gammaEulerTailErrorBudget 100 ≤ E) :
+    317 / 100 + A - B - E ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+  have ha : (1 : ℝ) ≤ 100 := by norm_num only
+  have ht := gamma_prefix_transport_ordered hRH ha hb
+  have he := (abs_nonneg _).trans (gammaEulerTailError_abs_le_budget hRH (ha.trans hb))
+  linarith only [ht, he, gamma_seed100_real_prefix_lower, hA, hB, hE]
+
 /-- Input: RH, odd nonsquare n, log n<=L, x>=4096 and scalar boundary/error/dual caps.
 Claim: the actual Jacobi joint budget has the displayed bound using the certified seed.
 Proof: instantiate the actual prefix-transport comparison at cutoff 100.

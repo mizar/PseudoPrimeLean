@@ -180,10 +180,10 @@ theorem gaussianSeeded_witness_four (f : Bool) {n : ℕ} [NeZero n] (hnOdd : Odd
     cases f
     · simpa only [gaussianSeededPrefix, gaussianSeededCutoff, Bool.false_eq_true, ite_false,
         ite_true, Nat.floor_ofNat] using
-        LLS.gaussian_prefix35000_seeded hGRH.riemann (le_refl (35000 : ℝ))
+        LLS.gaussian_prefix35000_seeded_strong hGRH.riemann (le_refl (35000 : ℝ))
     · simpa only [gaussianSeededPrefix, gaussianSeededCutoff, Bool.false_eq_true, ite_false,
         ite_true, Nat.floor_ofNat] using
-        LLS.gaussian_prefix50000_seeded hGRH.riemann (le_refl (50000 : ℝ))
+        LLS.gaussian_prefix50000_seeded_strong hGRH.riemann (le_refl (50000 : ℝ))
   have hcmp :=
     LLS.PaperStatements.gaussian_relative_prefix_le hprefix hnlarge H hGRH hwidth hwidth1 hx
       (by norm_num only : (0 : ℝ) ≤ 6 / 5) hX hdiv hsmall
@@ -266,10 +266,10 @@ theorem gaussianSeeded_witness_large (f : Bool) {n : ℕ} [NeZero n] (hnOdd : Od
     cases f
     · simpa only [gaussianSeededPrefix, gaussianSeededCutoff, Bool.false_eq_true, ite_false,
         ite_true, Nat.floor_ofNat] using
-        LLS.gaussian_prefix35000_seeded hGRH.riemann (le_refl (35000 : ℝ))
+        LLS.gaussian_prefix35000_seeded_strong hGRH.riemann (le_refl (35000 : ℝ))
     · simpa only [gaussianSeededPrefix, gaussianSeededCutoff, Bool.false_eq_true, ite_false,
         ite_true, Nat.floor_ofNat] using
-        LLS.gaussian_prefix50000_seeded hGRH.riemann (le_refl (50000 : ℝ))
+        LLS.gaussian_prefix50000_seeded_strong hGRH.riemann (le_refl (50000 : ℝ))
   have hcmp :=
     LLS.PaperStatements.gaussian_relative_prefix_le hprefix hnlarge H hGRH hwidth hh1 hx
       (by norm_num only : (0 : ℝ) ≤ 6 / 5) hX hdiv hsmall
