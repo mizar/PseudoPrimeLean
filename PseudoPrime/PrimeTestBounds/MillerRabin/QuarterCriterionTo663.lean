@@ -6,14 +6,14 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformTo663
+import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSmallInputs
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
+import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTIndexBand
+import PseudoPrime.PrimeTestBounds.MillerRabin.NonuniformLowFactors
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeLogSquareBounds
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSmallInputs
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformTo663
 
 /-! # The quarter-square Miller–Rabin criterion through logarithm 663 -/
 
@@ -32,6 +32,39 @@ private theorem lt_3000_of_log_le_eight {n : ℕ} (hL : Real.log n ≤ 8) : n < 
   have hstrict : (8 : ℝ) < 8001 / 1000 := by norm_num only
   exact (not_lt_of_ge hL) (hstrict.trans_le (hl.trans hm))
 
+/-- On any interval starting at log 8, the nonuniform quarter-square bound
+applies to the four nonuniform factor classes. -/
+private theorem quarter_nonuniform_on {b : ℚ} :
+    BoundOn (fun n ↦ ¬UniformKorseltTriple n) (1 / 4) 8 b := by
+  intro n hn ho hc hu hg hlo _
+  simpa only [HasRejectingPrime, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
+    quarter_nonuniform_log8 hn ho hc hu hg (by simpa only [Rat.cast_ofNat] using hlo)
+
+/-- A uniform Korselt triple is squarefree with three prime factors, so it
+cannot have four prime factors counted with multiplicity. -/
+private theorem four_not_uniform {n : ℕ} (hn : 1 < n) (hf : FourFactors n)
+    (hu : UniformKorseltTriple n) : False :=
+  have hcard : n.primeFactors.card = ArithmeticFunction.cardFactors n :=
+    List.toFinset_card_of_nodup
+      ((Nat.squarefree_iff_nodup_primeFactorsList (Nat.ne_zero_of_lt hn)).mp hu.1)
+  Nat.not_succ_le_self 3 (hf.trans (hcard.symm.trans hu.2.1).le)
+
+/-- On the closed logarithmic interval [8, 663], compose the quarter-square
+bound for uniform Korselt triples before combining it with the four bounds
+obtained from the nonuniform half-line. -/
+private theorem quarter_bound_8_to663 : BoundOn (fun _ ↦ True) (1 / 4) 8 663 :=
+  BoundOn.all_types (quarter_nonuniform_on.on_subclass fun _ ↦ SemiFactors.not_uniform)
+    (quarter_nonuniform_on.on_subclass fun _ ↦ SquareFactor.not_uniform)
+    (fun n hn ho hc hf hg hlo hhi ↦
+      quarter_nonuniform_on n hn ho hc (four_not_uniform hn hf) hg hlo hhi)
+    (quarter_nonuniform_on.on_subclass fun _ ht ↦ ht.2.2)
+    (fun n hn ho _ hu hg hlo hhi ↦ by
+      have h :=
+        uniform_witness_8_to663 hn ho hu hg
+          ⟨by simpa only [Rat.cast_ofNat] using hlo, by simpa only [Rat.cast_ofNat] using hhi⟩
+      simpa only [HasRejectingPrime, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat,
+        show (Real.log n / 2) ^ 2 = (1 / 4 : ℝ) * Real.log n ^ 2 by ring] using h)
+
 /-- Under GRH, the quarter-square cutoff supplies a prime witness through
 log 663 and for every nonuniform odd composite. -/
 theorem quarter_witness_to663 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
@@ -40,16 +73,15 @@ theorem quarter_witness_to663 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prim
     HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
   by_cases h8 : Real.log n ≤ 8
   · exact exists_prime_reject_quarter_small hn ho hc (lt_3000_of_log_le_eight h8)
-  by_cases hu : UniformKorseltTriple n
-  · have h :=
-      uniform_witness_8_to663 hn ho hu hGRH
-        ⟨le_of_not_ge h8, hrange.resolve_right (not_not_intro hu)⟩
-    apply HasRejectingPrime.mono h
-    rw [show (Real.log n / 2) ^ 2 = (1 / 4 : ℝ) * Real.log n ^ 2 by ring]
-    exact le_max_right _ _
-  · exact
-      HasRejectingPrime.mono (quarter_nonuniform_log8 hn ho hc hu hGRH (le_of_not_ge h8))
+  have hlo := le_of_not_ge h8
+  rcases hrange with hhi | hu
+  · have hw :=
+      quarter_bound_8_to663 n hn ho hc trivial hGRH (by simpa only [Rat.cast_ofNat] using hlo)
+        (by simpa only [Rat.cast_ofNat] using hhi)
+    exact
+      HasRejectingPrime.mono (by simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hw)
         (le_max_right _ _)
+  · exact HasRejectingPrime.mono (quarter_nonuniform_log8 hn ho hc hu hGRH hlo) (le_max_right _ _)
 
 /-- A prime base up to the log-square cutoff or two passes for every odd prime. -/
 theorem prime_pass_of_log_sq {n p : ℕ} (ho : Odd n) (hn : n.Prime) (hp : p.Prime)
