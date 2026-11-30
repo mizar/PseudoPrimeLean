@@ -2317,4 +2317,427 @@ theorem terminal_pair_errors_sq_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
     dsimp only [L, S]
     ring))
 
+/-- The truncated reciprocal-square Möbius sum restricted to indices coprime
+to the modulus. Multiplication by the totient density gives the coefficient
+in the signed complementary-divisor main term. -/
+noncomputable def coprimeSquareMobiusSum (k Y : ℕ) : ℝ :=
+  ∑ j ∈ (Finset.Icc 1 Y).filter (fun j ↦ k.Coprime j),
+    (ArithmeticFunction.moebius j : ℝ) / (j : ℝ) ^ 2
+
+/-- Removing multiples of a new prime from the reciprocal-square Möbius sum
+introduces a second copy with cutoff divided by that prime and weight `1 / p²`. -/
+theorem coprime_square_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p) (Y : ℕ) :
+    coprimeSquareMobiusSum (k * p) Y = coprimeSquareMobiusSum k Y +
+      coprimeSquareMobiusSum (k * p) (Y / p) / (p : ℝ) ^ 2 := by
+  let S := Finset.Icc 1 Y
+  let K := S.filter (fun m ↦ k.Coprime m)
+  let f (m : ℕ) := (ArithmeticFunction.moebius m : ℝ) / (m : ℝ) ^ 2
+  have hs := Finset.sum_filter_add_sum_filter_not K (fun m ↦ p ∣ m) f
+  have hn : K.filter (fun m ↦ ¬p ∣ m) = S.filter (fun m ↦ (k * p).Coprime m) := by
+    ext m
+    simp only [K, Finset.mem_filter, Nat.coprime_mul_iff_left, hp.coprime_iff_not_dvd, and_assoc]
+  have hd : K.filter (fun m ↦ p ∣ m) =
+      (S.filter (fun m ↦ p ∣ m)).filter (fun m ↦ k.Coprime m) := by
+    ext m
+    simp only [K, Finset.mem_filter, and_comm, and_left_comm]
+  have hm : ∑ m ∈ K.filter (fun m ↦ p ∣ m), f m =
+      -(coprimeSquareMobiusSum (k * p) (Y / p) / (p : ℝ) ^ 2) := by
+    rw [hd, Finset.sum_filter, sum_multiples_eq_quotient hp.pos, coprimeSquareMobiusSum,
+      Finset.sum_div, ← Finset.sum_neg_distrib, Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro m _
+    have hc : k.Coprime (p * m) ↔ k.Coprime m := by
+      rw [Nat.coprime_mul_iff_right]
+      exact ⟨And.right, fun h ↦ ⟨hkp, h⟩⟩
+    simp only [hc, f, moebius_mul_filter_coprime, Nat.coprime_mul_iff_left]
+    by_cases hk : k.Coprime m <;> by_cases hpm : p.Coprime m
+    · rw [ite_eq_left hk, ite_eq_left (And.intro hk hpm), ite_eq_left hpm,
+        ArithmeticFunction.moebius_apply_prime hp, neg_one_mul, Int.cast_neg, Nat.cast_mul]
+      simp only [mul_pow, div_eq_mul_inv, mul_inv_rev]
+      ring
+    · rw [ite_eq_left hk, ite_eq_right (fun h : _ ∧ _ ↦ hpm h.2), ite_eq_right hpm]
+      simp only [Int.cast_zero, zero_div]
+    · rw [ite_eq_right hk, ite_eq_right (fun h : _ ∧ _ ↦ hk h.1)]
+    · rw [ite_eq_right hk, ite_eq_right (fun h : _ ∧ _ ↦ hk h.1)]
+  rw [hn, hm] at hs
+  change -_ + coprimeSquareMobiusSum (k * p) Y = coprimeSquareMobiusSum k Y at hs
+  linarith only [hs]
+
+/-- At a common cutoff at least the new prime, the finite Euler-factor
+relation differs from the exact local factor by at most the reciprocal
+of the shorter cutoff times the reciprocal prime square. -/
+theorem coprime_square_local_error {k p Y : ℕ} (hp : p.Prime) (hkp : k.Coprime p)
+    (hY : p ≤ Y) :
+    |(1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y -
+      coprimeSquareMobiusSum k Y| ≤ ((Y / p : ℕ) : ℝ)⁻¹ / (p : ℝ) ^ 2 := by
+  have h := coprime_square_adjoin_prime hp hkp Y
+  have ht := coprime_square_tail_le (k * p) (Nat.div_pos hY hp.pos) (Nat.div_le_self Y p)
+  change |coprimeSquareMobiusSum (k * p) Y - coprimeSquareMobiusSum (k * p) (Y / p)| ≤ _ at ht
+  have he : (1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y -
+      coprimeSquareMobiusSum k Y =
+      (coprimeSquareMobiusSum (k * p) (Y / p) - coprimeSquareMobiusSum (k * p) Y) /
+        (p : ℝ) ^ 2 := by
+    rw [show coprimeSquareMobiusSum k Y = coprimeSquareMobiusSum (k * p) Y -
+      coprimeSquareMobiusSum (k * p) (Y / p) / (p : ℝ) ^ 2 by linarith only [h]]
+    ring
+  rw [he, abs_div, abs_of_nonneg (sq_nonneg (p : ℝ)), abs_sub_comm]
+  exact div_le_div_of_nonneg_right ht (sq_nonneg _)
+
+/-- Multiplying the reciprocal-square Möbius sum by all its local Euler
+factors leaves the unrestricted sum, up to the sum of the individual
+truncation errors. Every prime in the finite set must be at most the cutoff. -/
+theorem coprime_square_product_error (P : Finset ℕ) (Y : ℕ)
+    (hP : ∀ p ∈ P, Nat.Prime p ∧ p ≤ Y) :
+    |(∏ p ∈ P, (1 - 1 / (p : ℝ) ^ 2)) * coprimeSquareMobiusSum (∏ p ∈ P, p) Y -
+      coprimeSquareMobiusSum 1 Y| ≤ ∑ p ∈ P, ((Y / p : ℕ) : ℝ)⁻¹ / (p : ℝ) ^ 2 := by
+  induction P using Finset.induction_on with
+  | empty => simp only [Finset.prod_empty, one_mul, sub_self, abs_zero, Finset.sum_empty, le_refl]
+  | @insert p P hp ih =>
+    have hQ (q : ℕ) (hq : q ∈ P) := hP q (Finset.mem_insert_of_mem hq)
+    obtain ⟨hpp, hpY⟩ := hP p (Finset.mem_insert_self p P)
+    let A := ∏ q ∈ P, (1 - 1 / (q : ℝ) ^ 2)
+    let k := ∏ q ∈ P, q
+    have hkp : k.Coprime p := Nat.Coprime.prod_left fun q hq ↦
+      (Nat.coprime_primes (hQ q hq).1 hpp).mpr (fun he ↦ hp (he ▸ hq))
+    have hpos (q : ℕ) (hq : q ∈ P) : 0 ≤ 1 - 1 / (q : ℝ) ^ 2 := by
+      have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr (hQ q hq).1.pos
+      exact sub_nonneg.mpr ((div_le_one (pow_pos (zero_lt_one.trans_le hq₁) 2)).mpr
+        (one_le_pow₀ hq₁))
+    have hA : |A| ≤ 1 := by
+      rw [abs_of_nonneg (Finset.prod_nonneg hpos)]
+      exact Finset.prod_le_one₀ hpos fun q _ ↦ sub_le_self _ (div_nonneg zero_le_one (sq_nonneg _))
+    have hloc := coprime_square_local_error hpp hkp hpY
+    have hprev := ih hQ
+    rw [Finset.prod_insert hp, Finset.prod_insert hp, Finset.sum_insert hp, Nat.mul_comm p]
+    change |(1 - 1 / (p : ℝ) ^ 2) * A * coprimeSquareMobiusSum (k * p) Y - _| ≤ _
+    calc
+      _ = |A * ((1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y -
+          coprimeSquareMobiusSum k Y) + (A * coprimeSquareMobiusSum k Y -
+          coprimeSquareMobiusSum 1 Y)| := by congr 1; ring
+      _ ≤ _ := (abs_add_le _ _).trans (add_le_add
+        (by rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) hA).trans hloc) hprev)
+
+/-- For a positive modulus whose prime divisors do not exceed the cutoff,
+the total local truncation error is bounded by twice their reciprocal sum
+divided by the cutoff. Prime powers impose the same coprimality conditions. -/
+theorem coprime_square_modulus_error {k Y : ℕ} (hk : 0 < k)
+    (hY : ∀ p ∈ k.primeFactors, p ≤ Y) :
+    |(∏ p ∈ k.primeFactors, (1 - 1 / (p : ℝ) ^ 2)) * coprimeSquareMobiusSum k Y -
+      coprimeSquareMobiusSum 1 Y| ≤
+      (∑ p ∈ k.primeFactors, 1 / (p : ℝ)) * (2 / (Y : ℝ)) := by
+  have hc (j : ℕ) : (∏ p ∈ k.primeFactors, p).Coprime j ↔ k.Coprime j := by
+    rw [Nat.coprime_prod_left_iff]
+    constructor
+    · intro h
+      exact Nat.coprime_of_dvd fun p hp hpk ↦ hp.coprime_iff_not_dvd.mp
+        (h p (Nat.mem_primeFactors.mpr ⟨hp, hpk, hk.ne'⟩))
+    · intro h p hp
+      exact h.coprime_dvd_left (Nat.mem_primeFactors.mp hp).2.1
+  have h := coprime_square_product_error k.primeFactors Y
+    (fun p hp ↦ ⟨Nat.prime_of_mem_primeFactors hp, hY p hp⟩)
+  simp only [coprimeSquareMobiusSum, hc] at h ⊢
+  refine h.trans ?_
+  rw [Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro p hp
+  have hp₀ := (Nat.prime_of_mem_primeFactors hp).pos
+  have hq := Nat.div_pos (hY p hp) hp₀
+  have hlt := Nat.lt_mul_div_succ Y hp₀
+  have hy : (Y : ℝ) ≤ 2 * (p : ℝ) * ((Y / p : ℕ) : ℝ) := by
+    have h₁ : Y ≤ p * (Y / p + 1) := hlt.le
+    have h₂ := Nat.mul_le_mul_left p (Nat.add_le_add_left hq (Y / p))
+    exact_mod_cast (show Y ≤ 2 * p * (Y / p) by nlinarith only [h₁, h₂])
+  have hp' := Nat.cast_pos (α := ℝ).mpr hp₀
+  have hq' := Nat.cast_pos (α := ℝ).mpr hq
+  have hy' := Nat.cast_pos (α := ℝ).mpr (hp₀.trans_le (hY p hp))
+  rw [← one_div]
+  field_simp [hp'.ne', hq'.ne', hy'.ne']
+  linarith only [hy]
+
+/-- The multiplicative local factor in the coprime squarefree density.
+Each distinct prime divisor contributes its ratio to its successor. -/
+noncomputable def squarefreeDensityFactor (k : ℕ) : ℝ :=
+  ∏ p ∈ k.primeFactors, (p : ℝ) / (p + 1)
+
+/-- Coprime moduli contribute disjoint prime factors to the density. -/
+theorem squarefreeDensityFactor_mul {a b : ℕ} (hab : a.Coprime b) :
+    squarefreeDensityFactor (a * b) = squarefreeDensityFactor a * squarefreeDensityFactor b := by
+  rw [squarefreeDensityFactor, hab.primeFactors_mul, Finset.prod_union hab.disjoint_primeFactors]
+  rfl
+
+/-- Multiplying the local squarefree factor by the reciprocal-square Euler
+product gives the totient density of a positive modulus. -/
+private theorem densityFactor_euler {k : ℕ} (hk : 0 < k) :
+    squarefreeDensityFactor k * (∏ p ∈ k.primeFactors, (1 - 1 / (p : ℝ) ^ 2)) =
+      (k.totient : ℝ) / k := by
+  have ht := congrArg (fun q : ℚ ↦ (q : ℝ)) (Nat.totient_eq_mul_prod_factors k)
+  simp only [Rat.cast_natCast, Rat.cast_mul, Rat.cast_prod, Rat.cast_sub, Rat.cast_one,
+    Rat.cast_inv] at ht
+  rw [squarefreeDensityFactor, ← Finset.prod_mul_distrib, ht,
+    mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hk.ne')]
+  apply Finset.prod_congr rfl
+  intro p hp
+  have hp₀ := Nat.cast_pos (α := ℝ).mpr (Nat.prime_of_mem_primeFactors hp).pos
+  field_simp [hp₀.ne', (by positivity : (p : ℝ) + 1 ≠ 0)]
+  ring
+
+/-- Approximate the actual density coefficient of the signed main term by
+the unrestricted Möbius sum times its multiplicative local factor. The
+finite-cutoff error is bounded by the reciprocal-prime sum divided by the cutoff. -/
+theorem squarefree_density_local_approx {k Y : ℕ} (hk : 0 < k)
+    (hY : ∀ p ∈ k.primeFactors, p ≤ Y) :
+    |coprimeSquareMobiusSum k Y * ((k.totient : ℝ) / k) -
+      squarefreeDensityFactor k * coprimeSquareMobiusSum 1 Y| ≤
+      (∑ p ∈ k.primeFactors, 1 / (p : ℝ)) * (2 / (Y : ℝ)) := by
+  let A := squarefreeDensityFactor k
+  have hA : |A| ≤ 1 := by
+    dsimp only [A, squarefreeDensityFactor]
+    have hp (p : ℕ) : 0 ≤ (p : ℝ) / (p + 1) := by positivity
+    rw [abs_of_nonneg (Finset.prod_nonneg (fun p _ ↦ hp p))]
+    exact Finset.prod_le_one₀ (fun p _ ↦ hp p) fun p _ ↦
+      (div_le_one (by positivity)).mpr (le_add_of_nonneg_right zero_le_one)
+  rw [← densityFactor_euler hk, mul_left_comm, ← mul_sub, abs_mul]
+  exact (mul_le_of_le_one_left (abs_nonneg _) hA).trans (by
+    simpa only [mul_comm (coprimeSquareMobiusSum k Y) _] using coprime_square_modulus_error hk hY)
+
+/-- For a pair below the common cutoff, the density at its complementary
+modulus separates into one factor for each gcd-reduced divisor, up to the
+explicit reciprocal-prime error. -/
+theorem complement_density_factor_error {d e Y : ℕ} (hd : 0 < d) (he : 0 < e)
+    (hdY : d ≤ Y) (heY : e ≤ Y) :
+    let g := Nat.gcd d e
+    let l := Nat.lcm d e
+    let k := (l / d) * (l / e)
+    |coprimeSquareMobiusSum k Y * ((k.totient : ℝ) / k) -
+      (squarefreeDensityFactor (e / g) * squarefreeDensityFactor (d / g)) *
+        coprimeSquareMobiusSum 1 Y| ≤
+      (∑ p ∈ k.primeFactors, 1 / (p : ℝ)) * (2 / (Y : ℝ)) := by
+  intro g l k
+  have h₁ : l / d = e / g := by
+    rw [show l = d * (e / g) by
+      dsimp only [l, g]
+      rw [Nat.lcm_eq_mul_div, Nat.mul_div_assoc d (Nat.gcd_dvd_right d e)]]
+    exact Nat.mul_div_cancel_left _ hd
+  have h₂ : l / e = d / g := by
+    rw [show l = e * (d / g) by
+      dsimp only [l, g]
+      rw [Nat.lcm_eq_mul_div, Nat.mul_comm d e, Nat.mul_div_assoc e (Nat.gcd_dvd_left d e)]]
+    exact Nat.mul_div_cancel_left _ he
+  have hk : k = (e / g) * (d / g) := congrArg₂ (· * ·) h₁ h₂
+  have hg := Nat.coprime_div_gcd_div_gcd (Nat.gcd_pos_of_pos_left e hd)
+  rw [← squarefreeDensityFactor_mul hg.symm, ← hk]
+  apply squarefree_density_local_approx
+  · rw [hk]
+    exact Nat.mul_pos (Nat.div_pos (Nat.le_of_dvd he (Nat.gcd_dvd_right d e))
+      (Nat.gcd_pos_of_pos_left e hd)) (Nat.div_pos (Nat.le_of_dvd hd (Nat.gcd_dvd_left d e))
+      (Nat.gcd_pos_of_pos_left e hd))
+  · intro p hp
+    have hpk := Nat.dvd_of_mem_primeFactors hp
+    rw [hk] at hpk
+    rcases (Nat.prime_of_mem_primeFactors hp).dvd_mul.mp hpk with h | h
+    · exact (Nat.le_of_dvd he (h.trans (Nat.div_dvd_of_dvd (Nat.gcd_dvd_right d e)))).trans heY
+    · exact (Nat.le_of_dvd hd (h.trans (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left d e)))).trans hdY
+
+/-- The absolutely convergent reciprocal-square Möbius series restricted to
+indices coprime to a fixed modulus. Its totient-weighted value gives the exact
+squarefree density used after removing the finite truncation. -/
+noncomputable def coprimeSquareSeries (k : ℕ) : ℝ :=
+  ∑' n : ℕ, if k.Coprime n then (ArithmeticFunction.moebius n : ℝ) / (n : ℝ) ^ 2 else 0
+
+/-- The finite coprime Möbius sums tend to their reciprocal-square series
+by absolute comparison with the convergent reciprocal-square series. -/
+theorem tendsto_coprimeSquareMobiusSum (k : ℕ) :
+    Filter.Tendsto (coprimeSquareMobiusSum k) Filter.atTop (nhds (coprimeSquareSeries k)) := by
+  let f (n : ℕ) : ℝ := if k.Coprime n then (ArithmeticFunction.moebius n : ℝ) / (n : ℝ) ^ 2 else 0
+  have hs : Summable f := by
+    apply (Real.summable_one_div_nat_pow.mpr (by decide : 1 < (2 : ℕ))).of_norm_bounded
+    intro n
+    rw [Real.norm_eq_abs]
+    dsimp only [f]
+    split
+    · rw [abs_div, abs_of_nonneg (sq_nonneg (n : ℝ))]
+      have hm : |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
+      exact div_le_div_of_nonneg_right hm (sq_nonneg _)
+    · rw [abs_zero]
+      exact div_nonneg zero_le_one (sq_nonneg _)
+  have hshift : Filter.Tendsto (fun n : ℕ ↦ n + 1) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_mono (fun n ↦ Nat.le_succ n) Filter.tendsto_id
+  refine (hs.hasSum.tendsto_sum_nat.comp hshift).congr' (Filter.Eventually.of_forall fun n ↦ ?_)
+  change (∑ j ∈ Finset.range (n + 1), f j) = _
+  rw [coprimeSquareMobiusSum, Finset.sum_filter, ← Finset.Ico_add_one_right_eq_Icc]
+  change _ = ∑ j ∈ Finset.Ico 1 (n + 1), f j
+  rw [Finset.sum_Ico_eq_sub f (show 1 ≤ n + 1 from Nat.succ_le_succ (Nat.zero_le n)),
+    Finset.sum_range_one]
+  simp only [f, Nat.cast_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), div_zero, ite_self, sub_zero]
+
+/-- After passing to the limit, the squarefree density at every positive
+modulus is exactly the unrestricted density times the product of its local
+factors. The finite reciprocal-prime error tends to zero for each fixed modulus. -/
+theorem coprime_square_density_exact {k : ℕ} (hk : 0 < k) :
+    coprimeSquareSeries k * ((k.totient : ℝ) / k) =
+      squarefreeDensityFactor k * coprimeSquareSeries 1 := by
+  have hh := (((tendsto_coprimeSquareMobiusSum k).mul_const ((k.totient : ℝ) / k)).sub
+    ((tendsto_coprimeSquareMobiusSum 1).const_mul (squarefreeDensityFactor k))).abs
+  let A := ∑ p ∈ k.primeFactors, 1 / (p : ℝ)
+  have hz : Filter.Tendsto (fun Y : ℕ ↦ A * (2 / (Y : ℝ))) Filter.atTop (nhds 0) := by
+    simpa only [mul_zero] using (tendsto_const_nhds.div_atTop
+      (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul A
+  apply sub_eq_zero.mp
+  apply abs_nonpos_iff.mp
+  refine le_of_tendsto_of_tendsto hh hz ?_
+  filter_upwards [Filter.eventually_ge_atTop k] with Y hY
+  exact squarefree_density_local_approx hk fun p hp ↦
+    (Nat.le_of_dvd hk (Nat.dvd_of_mem_primeFactors hp)).trans hY
+
+/-- Sum the signed complementary-divisor logarithmic weights with a density
+coefficient depending on the reduced modulus. This finite sum is used both
+at a finite density cutoff and at its limit. -/
+noncomputable def cutoffDensityForm (V X : ℕ) (C : ℕ → ℝ) : ℝ :=
+  let D := Finset.Icc 1 (X / V)
+  let l (d e : ℕ) := Nat.lcm d e
+  let k (d e : ℕ) := (l d e / d) * (l d e / e)
+  let N (d e : ℕ) := X / l d e
+  let w (d e m : ℕ) := complementLog V (l d e * m / d) * complementLog V (l d e * m / e)
+  let c (d e : ℕ) := (ArithmeticFunction.moebius (l d e / d) : ℝ) *
+    ArithmeticFunction.moebius (l d e / e)
+  ∑ d ∈ D, ∑ e ∈ D, c d e * (C (k d e) * ∑ m ∈ Finset.Icc 1 (N d e), w d e m)
+
+/-- The signed density main term of the complementary-divisor expansion.
+For a summation length `X`, upper cutoff `V`, and common squarefree-density
+cutoff `Y`, each lcm pair carries its Möbius sign and its two logarithms. -/
+noncomputable def cutoffDensityMain (V X Y : ℕ) : ℝ :=
+  cutoffDensityForm V X fun q ↦ coprimeSquareMobiusSum q Y * ((q.totient : ℝ) / q)
+
+/-- At fixed summation length and cutoff, the signed main term converges to
+the form with multiplicative density coefficients. Both divisor sums are finite. -/
+theorem tendsto_cutoffDensityMain (V X : ℕ) :
+    Filter.Tendsto (cutoffDensityMain V X) Filter.atTop
+      (nhds (cutoffDensityForm V X
+        (fun q ↦ squarefreeDensityFactor q * coprimeSquareSeries 1))) := by
+  unfold cutoffDensityMain cutoffDensityForm
+  dsimp only
+  apply tendsto_finsetSum
+  intro d hd
+  apply tendsto_finsetSum
+  intro e he
+  have hl := Nat.lcm_pos (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1
+  have hk := Nat.mul_pos
+    (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_left d e)) (Finset.mem_Icc.mp hd).1)
+    (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_right d e)) (Finset.mem_Icc.mp he).1)
+  rw [← coprime_square_density_exact hk]
+  exact tendsto_const_nhds.mul (((tendsto_coprimeSquareMobiusSum _).mul_const _).mul_const _)
+
+/-- The discrepancy between the exact remainder moment and its signed density
+main term has an explicit bound in the two cutoffs and the harmonic sum.
+Combine the pairwise density approximation with the terminal error estimate. -/
+theorem cutoff_density_discrepancy {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X)
+    (Y : ℕ) (hY : X.sqrt ≤ Y) :
+    let D := X / V
+    |(∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) -
+      cutoffDensityMain V X Y| ≤
+      Real.sqrt (100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X *
+        (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 9) := by
+  intro D
+  exact (cutoff_square_density_error hV X Y hY).trans
+    (Real.le_sqrt_of_sq_le (terminal_pair_errors_sq_le hV hVX))
+
+/-- Whenever the explicit complementary-divisor error budget fits within the
+length, the remainder moment is at most its signed density main term plus `X`. -/
+theorem cutoff_square_le_main_add {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) (Y : ℕ)
+    (hY : X.sqrt ≤ Y)
+    (hbudget : 100 * Real.log ((X : ℝ) / V) ^ 4 * ((X / V : ℕ) : ℝ) ^ 2 *
+      (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 9 ≤ X) :
+    (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
+      cutoffDensityMain V X Y + X := by
+  have h := cutoff_density_discrepancy hV hVX Y hY
+  dsimp only at h
+  have hb := mul_le_mul_of_nonneg_right hbudget (Nat.cast_nonneg X)
+  rw [mul_right_comm _ _ (X : ℝ), ← pow_two] at hb
+  have hu := (le_abs_self _).trans (h.trans ((Real.sqrt_le_iff).mpr ⟨Nat.cast_nonneg X, hb⟩))
+  linarith only [hu]
+
+/-- Above any fixed power strictly larger than the square root of the length,
+the harmonic and logarithmic losses in the complementary error budget are
+eventually absorbed uniformly in the upper cutoff. -/
+private theorem eventually_cutoff_square_budget {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ X : ℕ in Filter.atTop, ∀ V : ℕ, 0 < V → V ≤ X → (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+      100 * Real.log ((X : ℝ) / V) ^ 4 * ((X / V : ℕ) : ℝ) ^ 2 *
+        (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 9 ≤ X := by
+  have h := Analysis.eventually_mul_one_add_log_pow_lt_rpow
+    (by norm_num only : (0 : ℝ) ≤ 100) (add_pos hε hε) 13
+  filter_upwards [Filter.Tendsto.eventually tendsto_natCast_atTop_atTop h] with X hx
+  intro V hV hVX hv
+  let D := X / V
+  have hp := Nat.cast_pos (α := ℝ).mpr hV
+  have hxp := hp.trans_le (Nat.cast_le.mpr hVX)
+  have hd : 0 < D := Nat.div_pos hVX hV
+  let L := 1 + Real.log X
+  have hl : 0 ≤ Real.log ((X : ℝ) / V) :=
+    Real.log_nonneg ((one_le_div hp).mpr (Nat.cast_le.mpr hVX))
+  have hlog : Real.log ((X : ℝ) / V) ≤ L := by
+    rw [Real.log_div hxp.ne' hp.ne']
+    have hv₀ := Real.log_nonneg (Nat.one_le_cast.mpr hV)
+    dsimp only [L]
+    linarith only [hv₀]
+  have hH : (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ≤ L := by
+    have hh := harmonic_le_one_add_log D
+    simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] at hh
+    simp only [one_div]
+    exact hh.trans (add_le_add_right
+      (Real.log_le_log (Nat.cast_pos.mpr hd) (Nat.cast_le.mpr (Nat.div_le_self X V))) 1)
+  have hD : (D : ℝ) ≤ (X : ℝ) ^ (1 / 2 - ε) := by
+    refine (Nat.cast_div_le (m := X) (n := V)).trans ?_
+    apply (div_le_iff₀ hp).mpr
+    calc
+      (X : ℝ) = (X : ℝ) ^ (1 / 2 - ε) * (X : ℝ) ^ (1 / 2 + ε) := by
+        rw [← Real.rpow_add hxp, show (1 / 2 - ε) + (1 / 2 + ε) = (1 : ℝ) by ring, Real.rpow_one]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hv (Real.rpow_nonneg hxp.le _)
+  have hprod := mul_le_mul (pow_le_pow_left₀ hl hlog 4)
+    (pow_le_pow_left₀ (Finset.sum_nonneg (fun j _ ↦
+      div_nonneg zero_le_one (Nat.cast_nonneg j))) hH 9)
+    (by positivity) (pow_nonneg (hl.trans hlog) 4)
+  change 100 * _ * (D : ℝ) ^ 2 * _ ≤ _
+  calc
+    _ ≤ (100 * L ^ 13) * (D : ℝ) ^ 2 := by
+      have hb := mul_le_mul_of_nonneg_right hprod (sq_nonneg (D : ℝ))
+      dsimp only [D] at hb ⊢
+      linarith only [hb]
+    _ ≤ (X : ℝ) ^ (ε + ε) * ((X : ℝ) ^ (1 / 2 - ε)) ^ 2 :=
+      mul_le_mul hx.le (pow_le_pow_left₀ (Nat.cast_nonneg D) hD 2) (sq_nonneg _)
+        (Real.rpow_nonneg hxp.le _)
+    _ = _ := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hxp.le, ← Real.rpow_add hxp,
+        show ε + ε + (1 / 2 - ε) * (2 : ℕ) = (1 : ℝ) by push_cast; ring, Real.rpow_one]
+
+/-- For each fixed positive power margin above the square root, the switched
+remainder moment is eventually bounded by its signed main term plus the length,
+uniformly for every eligible upper cutoff and density truncation. -/
+theorem eventually_cutoff_square_le_main {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ X : ℕ in Filter.atTop, ∀ V Y : ℕ, 0 < V → V ≤ X → (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+      X.sqrt ≤ Y →
+      (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+        (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
+        cutoffDensityMain V X Y + X := by
+  filter_upwards [eventually_cutoff_square_budget hε] with X hX
+  intro V Y hV hVX hv hY
+  exact cutoff_square_le_main_add hV hVX Y hY (hX V hV hVX hv)
+
+/-- The explicit discrepancy estimate persists after removing the density
+cutoff. The resulting signed main term uses only the multiplicative local
+factors and the single unrestricted reciprocal-square Möbius series. -/
+theorem cutoff_density_limit_discrepancy {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
+    let D := X / V
+    |(∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) -
+      cutoffDensityForm V X (fun q ↦ squarefreeDensityFactor q * coprimeSquareSeries 1)| ≤
+      Real.sqrt (100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X *
+        (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 9) := by
+  intro D
+  apply le_of_tendsto (tendsto_const_nhds.sub (tendsto_cutoffDensityMain V X)).abs
+  filter_upwards [Filter.eventually_ge_atTop X.sqrt] with Y hY
+  exact cutoff_density_discrepancy hV hVX Y hY
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
