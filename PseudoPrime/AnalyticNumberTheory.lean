@@ -25,6 +25,7 @@ public import PseudoPrime.AnalyticNumberTheory.General.MellinDualArithmetic
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimorialEnvelope
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimorialCutoff
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimeFactorAmbientBounds
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalFiniteDifferences
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.SquareCongruenceWeights
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.NonsquarePrimePowers
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ResiduePrimePowerComparison

@@ -16,6 +16,7 @@ public import PseudoPrime.Analysis.ExponentialFourierProduct
 public import PseudoPrime.Analysis.ExponentialMomentTail
 public import PseudoPrime.Analysis.FloorIntervalBounds
 public import PseudoPrime.Analysis.ClippedLogRatio
+public import PseudoPrime.Analysis.ReciprocalEndpointBounds
 public import PseudoPrime.Analysis.SqrtReciprocalSlope
 public import PseudoPrime.Analysis.RepeatedSqrt
 public import PseudoPrime.Analysis.InverseMellinRules
