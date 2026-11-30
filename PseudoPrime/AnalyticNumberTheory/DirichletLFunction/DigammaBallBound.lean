@@ -23,40 +23,26 @@ The local logarithm and Gamma norm estimates are reused from `RiemannZeta.Growth
 
 namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction
 
-/--
-Input/assumptions: `c : ℂ`, `R U : ℝ` with `R > 0`, the open ball `ball c R` lies in `Re > 0`,
-`log ‖Γ c‖ < U`, and `log ‖Γ w‖ ≤ U` for every `w ∈ ball c R`.
-Conclusion: `‖digamma c‖ ≤ 4 * (U - log ‖Γ c‖) / R`.
-Content: `PseudoPrime.AnalyticNumberTheory.RiemannZeta.`
-  `exists_digamma_primitive_re_logGamma` gives a local primitive `g` of `digamma`
-  with `Re (g w) = log ‖Γ w‖`; `Complex.borelCaratheodory_zero` (mathlib, general Schwarz-lemma
-  Borel–Carathéodory) applied to `h z := g (c + z) - g c` on `ball 0 R` (bounded above by
-  `M := U - Re (g c)` in real part, `h 0 = 0`) gives `‖h z‖ ≤ 2 M ‖z‖ / (R - ‖z‖)`;
-  evaluated on the Cauchy sphere `sphere c (R/2)` this is `≤ 2M`; Cauchy's estimate
-  (`Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le`, order `1`, radius `R/2`) then gives
-  `‖deriv f c‖ = ‖digamma c‖ ≤ 1! · 2M / (R/2) = 4M/R`.
-Role: the left-vertical step backbone — letting `R` grow with `|Im s|`
-  (rather than staying fixed at `1/2`) is what turns the resulting digamma bound from
-  `O(|Im s|)` (as in `PseudoPrime.AnalyticNumberTheory.RiemannZeta.norm_digamma_shift_add_mul_I_le`)
-  into `O(log |Im s|)`, which the left-edge argument's left-vertical integral needs to be
-  absolutely convergent.
--/
-theorem norm_digamma_le_of_logGamma_bound {c : ℂ} {R U : ℝ} (hR : 0 < R)
+/-- In a positive-real-part open ball, a strict upper bound `U` on the
+log Gamma norm at the center and a weak bound throughout the ball give
+`‖digamma c‖ ≤ 2 * (U - log ‖Gamma c‖) / R`. Apply Borel–Carathéodory
+to the centered primitive and pass to the derivative by the slope limit. -/
+theorem norm_digamma_le_center {c : ℂ} {R U : ℝ} (hR : 0 < R)
     (hball : ∀ w ∈ Metric.ball c R, 0 < w.re) (hMpos : Real.log ‖Complex.Gamma c‖ < U)
     (hupper : ∀ w ∈ Metric.ball c R, Real.log ‖Complex.Gamma w‖ ≤ U) :
-    ‖Complex.digamma c‖ ≤ 4 * (U - Real.log ‖Complex.Gamma c‖) / R := by
+    ‖Complex.digamma c‖ ≤ 2 * (U - Real.log ‖Complex.Gamma c‖) / R := by
   obtain ⟨g, hg', hgRe⟩ := RiemannZeta.exists_digamma_primitive_re_logGamma hR hball
   have hccenter : c ∈ Metric.ball c R := Metric.mem_ball_self hR
   set M : ℝ := U - (g c).re with hM_def
   have hMpos' : 0 < M := by
     rw [hM_def, hgRe c hccenter]
     linarith only [hMpos]
-  set h : ℂ → ℂ := fun z => g (c + z) - g c with hh_def
+  set h : ℂ → ℂ := fun z ↦ g (c + z) - g c with hh_def
   have hgc_shift_diffOn : DifferentiableOn ℂ h (Metric.ball (0 : ℂ) R) := by
     intro z hz
     have hcz_mem : c + z ∈ Metric.ball c R := by
       simpa only [Metric.mem_ball, dist_self_add_left, dist_zero_right] using hz
-    have : DifferentiableAt ℂ (fun z => g (c + z)) z :=
+    have : DifferentiableAt ℂ (fun z ↦ g (c + z)) z :=
       ((hg' (c + z) hcz_mem).differentiableAt).comp z ((differentiableAt_id).const_add c)
     exact (this.sub_const (g c)).differentiableWithinAt
   have hh0 : h 0 = 0 := by simp only [hh_def, add_zero, sub_self]
@@ -71,62 +57,46 @@ theorem norm_digamma_le_of_logGamma_bound {c : ℂ} {R U : ℝ} (hR : 0 < R)
   have hBC : ∀ z ∈ Metric.ball (0 : ℂ) R, ‖h z‖ ≤ 2 * M * ‖z‖ / (R - ‖z‖) := by
     intro z hz
     exact
-      Complex.borelCaratheodory_zero hMpos' hgc_shift_diffOn (fun w hw => hh_bound w hw) hR hz hh0
-  set f : ℂ → ℂ := fun w => g w - g c with hf_def
-  have hfh : ∀ w : ℂ, f w = h (w - c) := by
-    intro w
-    simp only [hf_def, hh_def, add_sub_cancel]
-  have hR2 : (0 : ℝ) < R / 2 := by linarith only [hR]
-  have hf_diffOn : DifferentiableOn ℂ f (Metric.ball c (R / 2)) := by
-    intro w hw
-    have hw' : w ∈ Metric.ball c R := by
-      have := Metric.mem_ball.mp hw
-      exact Metric.mem_ball.mpr (by linarith only [this, hR])
-    exact ((hg' w hw').differentiableAt.sub_const (g c)).differentiableWithinAt
-  have hf_diffContOnCl : DiffContOnCl ℂ f (Metric.ball c (R / 2)) := by
-    constructor
-    · exact hf_diffOn
-    · have hDiffCl : DifferentiableOn ℂ f (closure (Metric.ball c (R / 2))) := by
-        intro w hw
-        have hw' : w ∈ Metric.ball c R := by
-          have hw2 := Metric.closure_ball_subset_closedBall hw
-          have := Metric.mem_closedBall.mp hw2
-          exact Metric.mem_ball.mpr (by linarith only [this, hR])
-        exact ((hg' w hw').differentiableAt.sub_const (g c)).differentiableWithinAt
-      exact hDiffCl.continuousOn
-  have hsphere_bound : ∀ w ∈ Metric.sphere c (R / 2), ‖f w‖ ≤ 2 * M := by
-    intro w hw
-    have hw_norm : ‖w - c‖ = R / 2 := by
-      have := Metric.mem_sphere.mp hw
-      rwa [Complex.dist_eq] at this
-    have hw_mem : w - c ∈ Metric.ball (0 : ℂ) R := by
-      rw [Metric.mem_ball, dist_zero_right, hw_norm]
-      linarith only [hR]
-    have hbc := hBC (w - c) hw_mem
-    rw [hw_norm] at hbc
-    rw [hfh w]
+      Complex.borelCaratheodory_zero hMpos' hgc_shift_diffOn (fun w hw ↦ hh_bound w hw) hR hz hh0
+  have hi : HasDerivAt (fun z : ℂ ↦ c + z) 1 0 := (hasDerivAt_id (0 : ℂ)).const_add c
+  have hg₀ : HasDerivAt g (Complex.digamma c) (c + 0) := by
+    simpa only [add_zero] using hg' c hccenter
+  have hd : HasDerivAt h (Complex.digamma c) 0 := by
+    simpa only [hh_def, Function.comp_def, mul_one] using (hg₀.comp 0 hi).sub_const (g c)
+  have hs := (continuous_norm.tendsto (Complex.digamma c)).comp hd.tendsto_slope
+  let F := nhdsWithin (0 : ℂ) ({0}ᶜ : Set ℂ)
+  have hn : Filter.Tendsto (fun z : ℂ ↦ ‖z‖) F (nhds (0 : ℝ)) := by
+    simpa only [norm_zero] using (continuous_norm.tendsto (0 : ℂ)).mono_left nhdsWithin_le_nhds
+  have hden : Filter.Tendsto (fun z : ℂ ↦ R - ‖z‖) F (nhds R) := by
+    simpa only [sub_zero] using (tendsto_const_nhds (x := R)).sub hn
+  have hlim : Filter.Tendsto (fun z : ℂ ↦ 2 * M / (R - ‖z‖)) F (nhds (2 * M / R)) :=
+    tendsto_const_nhds.div hden hR.ne'
+  have hball' : Metric.ball (0 : ℂ) R ∈ F := mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds _ hR)
+  have hev : ∀ᶠ z in F, ‖slope h 0 z‖ ≤ 2 * M / (R - ‖z‖) := by
+    filter_upwards [hball', (self_mem_nhdsWithin : ({0}ᶜ : Set ℂ) ∈ F)] with z hz hz₀
+    have hn₀ := norm_pos_iff.mpr (show z ≠ 0 from hz₀)
+    have hzR : ‖z‖ < R := by simpa only [Metric.mem_ball, dist_zero_right] using hz
+    rw [slope_def_module, norm_smul, sub_zero, norm_inv, hh0, sub_zero]
     calc
-      ‖h (w - c)‖ ≤ 2 * M * (R / 2) / (R - R / 2) := hbc
-      _ = 2 * M := by
-        rw [show R - R / 2 = R / 2 from by ring, mul_div_assoc, div_self (ne_of_gt hR2), mul_one]
-  have hcauchy :=
-    Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (f := f) (c := c) (R := R / 2) (C :=
-      2 * M) 1 hR2 hf_diffContOnCl hsphere_bound
-  simp only [iteratedDeriv_one] at hcauchy
-  have hderivf : deriv f c = Complex.digamma c := by
-    have hderivg : deriv g c = Complex.digamma c := (hg' c hccenter).deriv
-    have heq : deriv f c = deriv g c := by
-      simp only [hf_def]
-      rw [deriv_sub_const]
-    rw [heq, hderivg]
-  rw [hderivf] at hcauchy
-  have hfactorial : (Nat.factorial 1 : ℝ) * (2 * M) / (R / 2) ^ 1 = 4 * M / R := by
-    simp only [Nat.factorial_one, Nat.cast_one, one_mul, pow_one]
-    field_simp [ne_of_gt hR]
-    ring
-  rw [hfactorial] at hcauchy
-  have hMeq : M = U - Real.log ‖Complex.Gamma c‖ := by rw [hM_def, hgRe c hccenter]
-  rwa [hMeq] at hcauchy
+      _ ≤ ‖z‖⁻¹ * (2 * M * ‖z‖ / (R - ‖z‖)) :=
+        mul_le_mul_of_nonneg_left (hBC z hz) (inv_nonneg.mpr hn₀.le)
+      _ = _ := by
+        field_simp (discharger :=
+          first
+          | exact hn₀.ne'
+          | exact (sub_pos.mpr hzR).ne')
+  have hb := le_of_tendsto_of_tendsto hs hlim hev
+  simpa only [hM_def, hgRe c hccenter] using hb
+
+/-- The center estimate implies the original open-ball bound with
+coefficient four. This form retains the existing API. -/
+theorem norm_digamma_le_of_logGamma_bound {c : ℂ} {R U : ℝ} (hR : 0 < R)
+    (hball : ∀ w ∈ Metric.ball c R, 0 < w.re) (hMpos : Real.log ‖Complex.Gamma c‖ < U)
+    (hupper : ∀ w ∈ Metric.ball c R, Real.log ‖Complex.Gamma w‖ ≤ U) :
+    ‖Complex.digamma c‖ ≤ 4 * (U - Real.log ‖Complex.Gamma c‖) / R := by
+  have h := norm_digamma_le_center hR hball hMpos hupper
+  refine h.trans (div_le_div_of_nonneg_right ?_ hR.le)
+  linarith only [hMpos]
 
 /-! ### the left-vertical step: a sharp (`O(1)`-per-unit-shift) digamma shift bound -/
 
@@ -385,7 +355,7 @@ theorem uniform_digamma_large_im_bound :
     have := hupper_logGamma w hw
     rw [hU_def]
     linarith only [this]
-  have hdigamma_c := norm_digamma_le_of_logGamma_bound hR_pos hball hMpos hupper
+  have hdigamma_c := norm_digamma_le_center hR_pos hball hMpos hupper
   set r : ℝ := c.re - 1 with hr_def
   have hr0 : 0 ≤ r := by
     rw [hr_def]
@@ -422,24 +392,28 @@ theorem uniform_digamma_large_im_bound :
           mul_le_mul_of_nonneg_left (by linarith only [hlog2_le1]) (by linarith only [htabs_pos])
       _ = 2 * |t| + 2 * |t| * Real.log |t| := by ring
   have hReq :
-    (4 : ℝ) * (U - Real.log ‖Complex.Gamma c‖) / R =
-      32 * (U - Real.log ‖Complex.Gamma c‖) / |t| := by
+    (2 : ℝ) * (U - Real.log ‖Complex.Gamma c‖) / R =
+      16 * (U - Real.log ‖Complex.Gamma c‖) / |t| := by
     rw [hR_def]
     field_simp [hR_pos.ne', htabs_pos.ne']
     ring
   rw [hReq] at hdigamma_c
   have hC1nn : C₁ ≤ max C₁ 0 := le_max_left _ _
-  have hfinal_c : ‖Complex.digamma c‖ ≤ 67 + 32 * max C₁ 0 + 80 * Real.pi + 64 * Real.log |t| := by
+  have hfinal_c :
+    ‖Complex.digamma c‖ ≤ 67 / 2 + 16 * max C₁ 0 + 40 * Real.pi + 32 * Real.log |t| := by
     have hstep :
-      32 * (U - Real.log ‖Complex.Gamma c‖) / |t| ≤
-        32 * (X * Real.log X + 1 + C₁ + 5 * Real.pi * |t| / 2) / |t| := by
+      16 * (U - Real.log ‖Complex.Gamma c‖) / |t| ≤
+        16 * (X * Real.log X + 1 + C₁ + 5 * Real.pi * |t| / 2) / |t| := by
       apply div_le_div_of_nonneg_right _ (le_of_lt htabs_pos)
       linarith only [hUmc]
     have hstep2 := largeIm_ball_algebra ht12 hXlogXfinal (C := C₁)
     calc
-      ‖Complex.digamma c‖ ≤ 32 * (U - Real.log ‖Complex.Gamma c‖) / |t| := hdigamma_c
-      _ ≤ 32 * (X * Real.log X + 1 + C₁ + 5 * Real.pi * |t| / 2) / |t| := hstep
-      _ ≤ 67 + 32 * max C₁ 0 + 80 * Real.pi + 64 * Real.log |t| := hstep2
+      ‖Complex.digamma c‖ ≤ 16 * (U - Real.log ‖Complex.Gamma c‖) / |t| := hdigamma_c
+      _ ≤ 16 * (X * Real.log X + 1 + C₁ + 5 * Real.pi * |t| / 2) / |t| := hstep
+      _ ≤ 67 / 2 + 16 * max C₁ 0 + 40 * Real.pi + 32 * Real.log |t| := by
+        apply (div_le_iff₀ htabs_pos).2
+        have h := (div_le_iff₀ htabs_pos).1 hstep2
+        linarith only [h]
   have hzim : z.im = t := by
     simp only [hz_def, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
       Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero, zero_add]
@@ -467,7 +441,7 @@ theorem uniform_digamma_large_im_bound :
   calc
     ‖Complex.digamma z‖ ≤ ‖Complex.digamma c‖ + ‖Complex.digamma c - Complex.digamma z‖ := htri
     _ ≤ (67 + 32 * max C₁ 0 + 80 * Real.pi + 64 * Real.log |t|) + 2 := by
-      linarith only [hfinal_c, hshift, hshift_le]
+      linarith only [hfinal_c, hshift, hshift_le, hMnn, Real.pi_pos, hlogt_nonneg]
     _ ≤ C * (1 + Real.log (|t| + 2)) := by
       rw [hC_def]
       exact largeIm_absorb hMnn hlogt_nonneg hlogt2_ge
