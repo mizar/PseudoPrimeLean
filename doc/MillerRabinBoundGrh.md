@@ -1,6 +1,6 @@
 # Miller–Rabinの拒否素数上界
 
-奇合成数を棄却する最小の素数底について、点ごとの上界と累積上界を示す。小入力は有限分類で扱う。GRHの下では、対数が556.11以下の範囲に15段階の係数を使い、663までは四分の一上界、それ以降はGaussian補正付き上界を使う。
+奇合成数を棄却する最小の素数底について、点ごとの上界と累積上界を示す。小入力は有限分類で扱う。GRHの下では、対数が560以下の範囲に16段階の係数を使い、663までは四分の一上界、それ以降はGaussian補正付き上界を使う。
 
 ## 対象と記号
 
@@ -27,26 +27,27 @@ GRHの下で、表の各組 $(c,U)$ について $8 \le L \le U$ なら $q_{\mat
 | 30.6 | 0.18 | [`least_rejecting_prime_le_306`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix346.lean) |
 | 34.6 | 0.20 | [`least_rejecting_prime_le_346`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix346.lean) |
 | 46.6 | 0.21 | [`least_rejecting_prime_le_466`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix466.lean) |
-| 65 | 0.215 | [`least_rejecting_prime_le_65`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix65.lean) |
-| 90 | 0.22 | [`least_rejecting_prime_le_90`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix90.lean) |
-| 130 | 0.225 | [`least_rejecting_prime_le_130`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix130.lean) |
-| 190 | 0.23 | [`least_rejecting_prime_le_190`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix190.lean) |
-| 280 | 0.235 | [`least_rejecting_prime_le_280`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix280.lean) |
-| 342 | 0.24 | [`least_rejecting_prime_le_342`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix342.lean) |
-| 423 | 0.245 | [`least_rejecting_prime_le_423`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix423.lean) |
-| 516.1 | 0.249 | [`least_rejecting_prime_le_5161`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix5161.lean) |
-| 543.3 | 0.2495 | [`least_rejecting_prime_le_5433`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix5433.lean) |
-| 556.11 | 0.2499 | [`least_rejecting_prime_le_55611`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix55611.lean) |
+| 70 | 0.215 | [`least_rejecting_prime_le_70`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix70.lean) |
+| 99 | 0.22 | [`least_rejecting_prime_le_99`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix99.lean) |
+| 138 | 0.225 | [`least_rejecting_prime_le_138`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix138.lean) |
+| 197 | 0.23 | [`least_rejecting_prime_le_197`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix197.lean) |
+| 283 | 0.235 | [`least_rejecting_prime_le_283`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix283.lean) |
+| 342.4 | 0.24 | [`least_rejecting_prime_le_3424`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix3424.lean) |
+| 423.4 | 0.245 | [`least_rejecting_prime_le_4234`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix4234.lean) |
+| 522 | 0.249 | [`least_rejecting_prime_le_522`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix522.lean) |
+| 546.5 | 0.2495 | [`least_rejecting_prime_le_5465`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix5465.lean) |
+| 558.7 | 0.2499 | [`least_rejecting_prime_le_5587`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix5587.lean) |
+| 560 | 0.24995 | [`least_rejecting_prime_le_560`](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix560.lean) |
 
-図では $3000 \le n$ かつ $L \le 556.11$ のとき、表で $L \le U$ を満たす最小の係数を $c(L)$ とする。 $L = U$ のときはその上端に対応する係数を使う。
+図では $3000 \le n$ かつ $L \le 560$ のとき、表で $L \le U$ を満たす最小の係数を $c(L)$ とする。 $L = U$ のときはその上端に対応する係数を使う。
 
 $$
 U_{\mathrm{new}}(n)=
 \begin{cases}
 2 & 9 \le n < 2047,\\
 3 & 2047 \le n < 3000,\\
-c(L)L^2 & 3000 \le n,\quad L \le 556.11,\\
-L^2/4 & 556.11 < L \le 663,\\
+c(L)L^2 & 3000 \le n,\quad L \le 560,\\
+L^2/4 & 560 < L \le 663,\\
 G(L) & L > 663.
 \end{cases}
 $$
@@ -56,8 +57,8 @@ $$
 | 範囲・役割 | 主な定理 | 証明方法 |
 |---|---|---|
 | $9 \le n < 3000$ | `exists_least_smallPointwise` | 小入力を有限分類し、底2または3の不合格を検証する。 [SmallPointwiseBounds.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean) |
-| $3000 \le n$ 、 $L \le 556.11$ | 上表の15定理 | 相異なる2素数の積、平方因子を持つ数、重複込みで素因子が4個以上の数、非一様な平方自由3素数積、一様Korselt三素数積の上界を合わせる。 [CoefficientFactorDispatch.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientFactorDispatch.lean) |
-| $556.11 < L \le 663$ | `prime_millerRabin_025_L663_criterion` | 一様Korselt三素数積の区間評価と、それ以外の場合の四分の一上界を合わせる。 [QuarterCriterionTo663.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean) |
+| $3000 \le n$ 、 $L \le 560$ | 上表の16定理 | 相異なる2素数の積、平方因子を持つ数、重複込みで素因子が4個以上の数、非一様な平方自由3素数積、一様Korselt三素数積の上界を合わせる。 [CoefficientFactorDispatch.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientFactorDispatch.lean) |
+| $560 < L \le 663$ | `prime_millerRabin_025_L663_criterion` | 一様Korselt三素数積の区間評価と、それ以外の場合の四分の一上界を合わせる。 [QuarterCriterionTo663.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean) |
 | $L > 663$ | `prime_millerRabin_027007_gaussian_criterion` | 一様Korselt三素数積のGaussian評価と、それ以外の場合の四分の一上界を合わせる。 [Gaussian027007.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/Gaussian027007.lean) |
 
 ## 累積上界
@@ -99,7 +100,7 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.exists_least_smallPointwise
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.least_rejecting_prime_le_245
-#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.least_rejecting_prime_le_55611
+#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.least_rejecting_prime_le_560
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L663_criterion
 ```
