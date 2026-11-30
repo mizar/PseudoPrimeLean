@@ -350,4 +350,170 @@ theorem zmod_product_eq_one_of_unit_product_eq_one (L : ℕ) [NeZero L] (U : Fin
       exact map_prod (Units.coeHom (ZMod L)) f U
     _ = 1 := congrArg (Units.coeHom (ZMod L)) hprod
 
+/-- The segment length for the group of units modulo `L`, using its
+Carmichael exponent and its exact order, Euler's totient. -/
+noncomputable def totientProductCap (L : ℕ) : ℕ :=
+  let m := ArithmeticFunction.carmichael L
+  ⌊(m : ℝ) * Real.log ((L.totient : ℝ) / m)⌋₊ + m
+
+/-- After excluding `x`, at least `totientProductCap L` coprime labels suffice.
+Trim the remaining set to that length and apply the finite-group segment theorem. -/
+theorem unitProd_one_of_totient_cap (L : ℕ) [NeZero L]
+    (hlambda : 3 ≤ ArithmeticFunction.carmichael L) [NeZero (ArithmeticFunction.carmichael L)]
+    (P : Finset ℕ) (hcoprime : ∀ p ∈ P, Nat.Coprime p L) (x : ℕ)
+    (hlarge : totientProductCap L ≤ (P.erase x).card) :
+    ∃ U : Finset ℕ,
+      U ⊆ P.erase x ∧
+        U.Nonempty ∧
+        U.card ≤ totientProductCap L ∧
+        (∏ p ∈ U, (if h : Nat.Coprime p L then ZMod.unitOfCoprime p h else 1)) = 1 ∧
+        (∏ p ∈ U, (p : ZMod L)) = 1 ∧ ∀ p ∈ U, Nat.Coprime p L := by
+  classical
+  let m := ArithmeticFunction.carmichael L
+  have hmpos : 0 < m := (by decide : 0 < 3).trans_le hlambda
+  have hmN : m ≤ L.totient :=
+    Nat.le_of_dvd (Nat.totient_pos.mpr (NeZero.pos L)) (ArithmeticFunction.carmichael_dvd_totient L)
+  let G := Additive (Units (ZMod L))
+  have hzero : ∀ y : G, m • y = 0 := by
+    intro y
+    rw [show m = AddMonoid.exponent G by
+        dsimp only [m, G]
+        exact
+          (ArithmeticFunction.carmichael_eq_exponent' L).trans
+            (AddMonoid.exponent_additive (G := Units (ZMod L))).symm]
+    exact AddMonoid.exponent_nsmul_eq_zero y
+  have hchars : (Finset.univ : Finset (AddChar G ℂ)).card ≤ L.totient := by
+    rw [Finset.card_univ, AddChar.card_eq, Fintype.card_congr Additive.toMul,
+      ZMod.card_units_eq_totient]
+  obtain ⟨Q, hQ, hcard⟩ := Finset.exists_subset_card_eq hlarge
+  have hlen : totientProductCap L ≤ Q.toList.length := by rw [Finset.length_toList, hcard]
+  let unitMap : ℕ → Units (ZMod L) := fun p =>
+    if h : Nat.Coprime p L then ZMod.unitOfCoprime p h else 1
+  obtain ⟨U, hUNe, hUP, hsum⟩ :=
+    Combinatorics.Additive.FiniteAbelianZeroSum.exists_nonempty_labels_segment m L.totient hmpos hmN
+      hzero hchars Q.toList (Finset.nodup_toList Q) (fun p => Additive.ofMul (unitMap p)) hlen
+  have hprod :=
+    Combinatorics.Additive.FiniteAbelianZeroSum.prod_one_of_add_sum_zero U (fun p => unitMap p) hsum
+  have hUQ : U ⊆ Q := by
+    intro p hp
+    have hpin : p ∈ Q.toList.toFinset := hUP p hp
+    simpa only [Finset.toList_toFinset] using hpin
+  have hUP' := hUQ.trans hQ
+  refine ⟨U, hUP', hUNe, (Finset.card_le_card hUQ).trans_eq hcard, ?_, ?_, ?_⟩
+  · have hprod' : (∏ p ∈ U, unitMap p) = 1 := hprod
+    rw [show
+        (∏ p ∈ U, unitMap p) =
+          (∏ p ∈ U, (if h : Nat.Coprime p L then ZMod.unitOfCoprime p h else 1))
+        by
+        apply Finset.prod_congr rfl
+        intro p hp
+        dsimp only [unitMap]]
+    exact hprod'
+  · have hval : ∀ p ∈ U, (unitMap p : ZMod L) = (p : ZMod L) := by
+      intro p hp
+      have hpP : p ∈ P := (Finset.mem_erase.mp (hUP' hp)).2
+      dsimp only [unitMap]
+      rw [dite_eq_left (hcoprime p hpP)]
+      exact ZMod.coe_unitOfCoprime p (hcoprime p hpP)
+    calc
+      (∏ p ∈ U, (p : ZMod L)) = ∏ p ∈ U, (unitMap p : ZMod L) := by
+        apply Finset.prod_congr rfl
+        intro p hp
+        exact (hval p hp).symm
+      _ = (∏ p ∈ U, unitMap p : Units (ZMod L)) := by
+        symm
+        exact map_prod (Units.coeHom (ZMod L)) unitMap U
+      _ = 1 := congrArg (Units.coeHom (ZMod L)) hprod
+  · intro p hp
+    exact hcoprime p ((Finset.mem_erase.mp (hUP' hp)).2)
+
+/-- An exception-free unit product at the totient segment length uses at least
+two progression labels, since any singleton with product one is the excluded label. -/
+theorem progression_unitProd_totient (L : ℕ) [NeZero L]
+    (hlambda : 3 ≤ ArithmeticFunction.carmichael L) [NeZero (ArithmeticFunction.carmichael L)]
+    (P : Finset ℕ) (k : ℕ) (hkL : Nat.Coprime k L) (hcoprime : ∀ p ∈ P, Nat.Coprime p L)
+    (hprogression : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1)
+    (hlarge : totientProductCap L ≤ (P.erase (k * L + 1)).card) :
+    ∃ U : Finset ℕ,
+      U ⊆ P.erase (k * L + 1) ∧
+        2 ≤ U.card ∧ U.card ≤ totientProductCap L ∧ (∏ p ∈ U, (p : ZMod L)) = 1 := by
+  obtain ⟨U, hUP, hUn, hcap, hprod, hres, _⟩ :=
+    unitProd_one_of_totient_cap L hlambda P hcoprime (k * L + 1) hlarge
+  have hcard : 2 ≤ U.card := by
+    by_contra hnot
+    have hlt : U.card < 2 := Nat.lt_of_not_ge hnot
+    have hle : U.card ≤ 1 := Nat.le_of_lt_succ hlt
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle with hz | hone
+    · obtain ⟨q, hq⟩ := hUn
+      rw [Finset.card_eq_zero.mp hz] at hq
+      exact Finset.notMem_empty q hq
+    · obtain ⟨q, hUeq⟩ := Finset.card_eq_one.mp hone
+      have hqU : q ∈ U := by
+        rw [hUeq]
+        simp only [Finset.mem_singleton]
+      have hqP : q ∈ P := (Finset.mem_erase.mp (hUP hqU)).2
+      obtain ⟨d, hd, hform⟩ := hprogression q hqP
+      have hqunit : ZMod.unitOfCoprime q (hcoprime q hqP) = 1 := by
+        have hqprod := hprod
+        rw [hUeq, Finset.prod_singleton, dite_eq_left (hcoprime q hqP)] at hqprod
+        exact hqprod
+      have hqexception :=
+        eq_exception_of_unit_eq_one_of_progression hkL hd hform (hcoprime q hqP) hqunit
+      exact (Finset.mem_erase.mp (hUP hqU)).1 hqexception
+  exact ⟨U, hUP, hcard, hcap, hres⟩
+
+/-- Upper bounds `R` and `F` on the exponent and order of the unit group
+give the segment bound with those values, when `R ≤ F`. The inequality
+`log(R/m) ≤ R/m - 1` absorbs the increase from `m` to `R`. -/
+theorem totientProductCap_le_of_bounds {L R F : ℕ} (hL : 0 < L)
+    (hmR : ArithmeticFunction.carmichael L ≤ R) (hφF : L.totient ≤ F) (hRF : R ≤ F) :
+    totientProductCap L ≤ ⌊(R : ℝ) * (1 + Real.log ((F : ℝ) / R))⌋₊ := by
+  let m := ArithmeticFunction.carmichael L
+  have hmDiv : m ∣ L.totient := ArithmeticFunction.carmichael_dvd_totient L
+  have hφ := Nat.totient_pos.mpr hL
+  have hm := Nat.pos_of_dvd_of_pos hmDiv hφ
+  have hm₀ : (0 : ℝ) < m := Nat.cast_pos.mpr hm
+  have hφ₀ : (0 : ℝ) < L.totient := Nat.cast_pos.mpr hφ
+  have hR₀ : (0 : ℝ) < R := Nat.cast_pos.mpr (hm.trans_le hmR)
+  have hF₀ : (0 : ℝ) < F := Nat.cast_pos.mpr ((hm.trans_le hmR).trans_le hRF)
+  have hmφ : (m : ℝ) ≤ L.totient := Nat.cast_le.mpr (Nat.le_of_dvd hφ hmDiv)
+  have hmlog : 0 ≤ (m : ℝ) * Real.log ((L.totient : ℝ) / m) :=
+    mul_nonneg hm₀.le (Real.log_nonneg ((le_div_iff₀ hm₀).mpr (by simpa only [one_mul] using hmφ)))
+  have hRFlog : 0 ≤ Real.log ((F : ℝ) / R) :=
+    Real.log_nonneg ((le_div_iff₀ hR₀).mpr (by simpa only [one_mul] using Nat.cast_le.mpr hRF))
+  have hmain :=
+    mul_le_mul_of_nonneg_left
+      (Real.log_le_log (div_pos hφ₀ hm₀) (div_le_div_of_nonneg_right (Nat.cast_le.mpr hφF) hm₀.le))
+      hm₀.le
+  have hstep := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (div_pos hR₀ hm₀)) hm₀.le
+  have hstep' : (m : ℝ) * Real.log ((R : ℝ) / m) ≤ (R : ℝ) - m := by
+    refine hstep.trans_eq ?_
+    rw [mul_sub, mul_one, mul_comm (m : ℝ), div_mul_cancel₀ _ hm₀.ne']
+  have hsplit : Real.log ((F : ℝ) / m) = Real.log ((F : ℝ) / R) + Real.log ((R : ℝ) / m) := by
+    rw [Real.log_div hF₀.ne' hm₀.ne', Real.log_div hF₀.ne' hR₀.ne', Real.log_div hR₀.ne' hm₀.ne']
+    ring
+  unfold totientProductCap
+  change ⌊(m : ℝ) * Real.log ((L.totient : ℝ) / m)⌋₊ + m ≤ _
+  rw [← Nat.floor_add_natCast hmlog]
+  apply Nat.floor_mono
+  rw [hsplit, mul_add] at hmain
+  have hfirst := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hmR) hRFlog
+  linarith only [hmain, hstep', hfirst]
+
+/-- A seed with exponent bounded by `R` and totient bounded by `R^s`
+has segment length at most the integer bound in the exact-seed estimate. -/
+theorem totientProductCap_le_seed {L R s : ℕ} (hL : 0 < L) (hs : 0 < s)
+    (hmR : ArithmeticFunction.carmichael L ≤ R) (hφ : L.totient ≤ R ^ s) :
+    totientProductCap L ≤ ⌊(R : ℝ) * (1 + ((s - 1 : ℕ) : ℝ) * Real.log R)⌋₊ := by
+  have hR : 0 < R :=
+    (Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
+          (Nat.totient_pos.mpr hL)).trans_le
+      hmR
+  have h := totientProductCap_le_of_bounds hL hmR hφ (Nat.le_self_pow hs.ne' R)
+  have hRr : (0 : ℝ) < R := Nat.cast_pos.mpr hR
+  rw [Nat.cast_pow, Real.log_div (pow_pos hRr _).ne' hRr.ne', Real.log_pow] at h
+  rw [Nat.cast_sub hs, Nat.cast_one]
+  convert h using 3
+  ring
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP

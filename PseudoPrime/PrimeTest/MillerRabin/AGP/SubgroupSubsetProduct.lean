@@ -1,0 +1,457 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+import Mathlib.GroupTheory.Index
+import Mathlib.Data.Nat.ChineseRemainder
+import Mathlib.Data.ZMod.Units
+import Mathlib.Algebra.GroupWithZero.Units.Fintype
+
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.LegendreSignature
+
+/-! # Certified subgroup bounds for AGP subset products -/
+
+public section
+
+namespace PseudoPrime.PrimeTest.MillerRabin.AGP
+
+/-- Reduction to each selected prime factor gives a homomorphism from the
+units modulo `L` to the product of the local unit groups. -/
+def primeFactorUnitsMap {L : ℕ} (S : Finset ℕ) (hS : S ⊆ L.primeFactors) :
+    (ZMod L)ˣ →* (∀ p : S, (ZMod p.val)ˣ)
+    where
+  toFun u p := ZMod.unitsMap (Nat.dvd_of_mem_primeFactors (hS p.property)) u
+  map_one' := funext fun _ ↦ map_one _
+  map_mul' u v := funext fun _ ↦ map_mul _ u v
+
+/-- CRT prescribes the local units at distinct selected primes. First build
+a unit modulo their product, then lift it along the surjective reduction
+from the units modulo the nonzero modulus `L`. -/
+theorem primeFactorUnitsMap_surjective {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors) :
+    Function.Surjective (primeFactorUnitsMap S hS) := by
+  classical
+  intro v
+  let D := S.prod id
+  let a (p : ℕ) := if hp : p ∈ S then (↑(v ⟨p, hp⟩) : ZMod p).val else 0
+  have hprime (p : ℕ) (hp : p ∈ S) := Nat.prime_of_mem_primeFactors (hS hp)
+  have hdvd : D ∣ L :=
+    (Finset.prod_dvd_prod_of_subset S L.primeFactors id hS).trans (Nat.prod_primeFactors_dvd L)
+  obtain ⟨n, hn⟩ :=
+    Nat.chineseRemainderOfFinset a id S (fun p hp ↦ (hprime p hp).ne_zero)
+      (fun p hp q hq hpq ↦ (Nat.coprime_primes (hprime p hp) (hprime q hq)).mpr hpq)
+  have hres (p : S) : (n : ZMod p.val) = v p := by
+    let : NeZero p.val := ⟨(hprime p.val p.property).ne_zero⟩
+    have h := (ZMod.natCast_eq_natCast_iff n (a p.val) p.val).mpr (hn p.val p.property)
+    simpa only [a, dite_eq_left p.property, ZMod.natCast_zmod_val] using h
+  have hcop : n.Coprime D :=
+    Nat.Coprime.prod_right fun p hp ↦
+      (ZMod.isUnit_iff_coprime n p).mp ((hres ⟨p, hp⟩).symm ▸ (v ⟨p, hp⟩).isUnit)
+  obtain ⟨u, hu⟩ := ZMod.unitsMap_surjective hdvd (ZMod.unitOfCoprime n hcop)
+  refine ⟨u, funext fun p ↦ ?_⟩
+  have hpD : p.val ∣ D := Finset.dvd_prod_of_mem id p.property
+  change ZMod.unitsMap (Nat.dvd_of_mem_primeFactors (hS p.property)) u = v p
+  rw [show Nat.dvd_of_mem_primeFactors (hS p.property) = hpD.trans hdvd from rfl, ←
+    ZMod.unitsMap_comp hpD hdvd, MonoidHom.comp_apply, hu]
+  apply Units.ext
+  change ZMod.castHom hpD (ZMod p.val) (↑(ZMod.unitOfCoprime n hcop) : ZMod D) = _
+  rw [ZMod.coe_unitOfCoprime, map_natCast]
+  exact hres p
+
+/-- The quadratic character on the units modulo a prime, with codomain
+the two units of the integers. Mapping into units records nonvanishing. -/
+noncomputable def primeLegendreUnits (p : ℕ) (hp : p.Prime) : (ZMod p)ˣ →* ℤˣ := by
+  letI : Fact p.Prime := ⟨hp⟩
+  exact ((quadraticChar (ZMod p)).toMonoidHom.comp (Units.coeHom (ZMod p))).toHomUnits
+
+/-- At an odd prime the quadratic character on units attains both signs.
+The negative sign is represented by a nonsquare, which is nonzero. -/
+theorem primeLegendreUnits_surjective {p : ℕ} (hp : p.Prime) (hodd : p ≠ 2) :
+    Function.Surjective (primeLegendreUnits p hp) := by
+  let : Fact p.Prime := ⟨hp⟩
+  intro v
+  rcases Int.units_eq_one_or v with h | h
+  · exact ⟨1, (map_one _).trans h.symm⟩
+  · obtain ⟨x, hx⟩ := quadraticChar_exists_neg_one (ne_of_eq_of_ne (ZMod.ringChar_zmod_n p) hodd)
+    have hx₀ : x ≠ 0 := fun he ↦ by
+      rw [he, quadraticChar_zero] at hx
+      exact (by decide : (0 : ℤ) ≠ -1) hx
+    refine ⟨Units.mk0 x hx₀, ?_⟩
+    rw [h]
+    exact Units.ext hx
+
+/-- Collect the Legendre signs at the selected prime factors of `L`.
+The coordinate maps reduce a modular unit before taking its quadratic character. -/
+noncomputable def primeFactorSignMap {L : ℕ} (S : Finset ℕ) (hS : S ⊆ L.primeFactors) :
+    (ZMod L)ˣ →* (S → ℤˣ)
+    where
+  toFun u p :=
+    primeLegendreUnits p.val (Nat.prime_of_mem_primeFactors (hS p.property))
+      (primeFactorUnitsMap S hS u p)
+  map_one' :=
+    funext fun p ↦ by
+      rw [map_one]; exact map_one _
+  map_mul' u v :=
+    funext fun p ↦ by
+      rw [map_mul]; exact map_mul _ _ _
+
+/-- For a set of odd prime factors of a nonzero modulus, every sign pattern
+is attained. Choose one local unit for each sign and lift the tuple by CRT. -/
+theorem primeFactorSignMap_surjective {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    (hodd : ∀ p ∈ S, p ≠ 2) : Function.Surjective (primeFactorSignMap S hS) := by
+  classical
+  intro v
+  choose w hw using fun p : S ↦
+    primeLegendreUnits_surjective (Nat.prime_of_mem_primeFactors (hS p.property))
+      (hodd p.val p.property) (v p)
+  obtain ⟨u, hu⟩ := primeFactorUnitsMap_surjective S hS w
+  exact ⟨u, funext fun p ↦ (congrArg _ (congrFun hu p)).trans (hw p)⟩
+
+/-- For a surjective homomorphism of finite groups, the preimage of the
+cyclic subgroup generated by a common image has size equal to the kernel
+size times the order of that image. Equality of subgroup indices proves the formula. -/
+theorem card_preimage_cyclic {G A : Type*} [Group G] [Group A] [Finite G] [Finite A] (χ : G →* A)
+    (hχ : Function.Surjective χ) (v : A) :
+    Nat.card ((Subgroup.zpowers v).comap χ) = Nat.card χ.ker * orderOf v := by
+  let H := Subgroup.zpowers v
+  have hi := H.index_comap_of_surjective hχ
+  apply Nat.eq_of_mul_eq_mul_right (Subgroup.index_pos (H := H))
+  calc
+    Nat.card (H.comap χ) * H.index = Nat.card G := by rw [← hi, Subgroup.card_mul_index]
+    _ = (Nat.card χ.ker * Nat.card H) * H.index := by
+      rw [mul_assoc, Subgroup.card_mul_index, Subgroup.card_ker_mul_card_of_surjective hχ]
+    _ = _ := by rw [Nat.card_zpowers]
+
+/-- A common image in a finite sign quotient costs one kernel coset when
+it is trivial and two when its square is one and the image is nontrivial.
+The preimage of its cyclic subgroup is a certificate containing all labels. -/
+theorem card_preimage_sign {G A : Type*} [Group G] [Group A] [Finite G] [Finite A] (χ : G →* A)
+    (hχ : Function.Surjective χ) (v : A) [Decidable (v = 1)] (hv : v ^ 2 = 1) :
+    Nat.card ((Subgroup.zpowers v).comap χ) = Nat.card χ.ker * (if v = 1 then 1 else 2) := by
+  classical
+  rw [card_preimage_cyclic χ hχ]
+  by_cases he : v = 1
+  · rw [ite_eq_left he, he, orderOf_one]
+  · rw [ite_eq_right he]
+    have hd := orderOf_dvd_of_pow_eq_one hv
+    have hn : orderOf v ≠ 1 := fun h ↦ he (orderOf_eq_one_iff.mp h)
+    rw [(Nat.dvd_prime Nat.prime_two).mp hd |>.resolve_left hn]
+
+/-- At a natural label coprime to `L`, the sign map in each coordinate
+is the Legendre symbol of that label modulo the corresponding prime. -/
+theorem primeFactorSignMap_label {L n : ℕ} (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    (hn : n.Coprime L) (p : S) :
+    (primeFactorSignMap S hS (ZMod.unitOfCoprime n hn) p : ℤ) =
+      @legendreSym p.val ⟨Nat.prime_of_mem_primeFactors (hS p.property)⟩ (n : ℤ) := by
+  let : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors (hS p.property)⟩
+  change
+    quadraticChar (ZMod p.val)
+        (ZMod.castHom (Nat.dvd_of_mem_primeFactors (hS p.property)) (ZMod p.val)
+          (↑(ZMod.unitOfCoprime n hn) : ZMod L)) =
+      _
+  rw [ZMod.coe_unitOfCoprime, map_natCast]
+  simp only [legendreSym, Int.cast_natCast]
+
+/-- The CRT sign quotient has order `2 ^ S.card`. Its kernel has order
+`φ(L) / 2 ^ S.card`, and a common pattern enlarges this by a factor of
+one or two according to whether the pattern is trivial. -/
+theorem card_primeFactorSign_preimage {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    (hodd : ∀ p ∈ S, p ≠ 2) (v : S → ℤˣ) [Decidable (v = 1)] :
+    Nat.card ((Subgroup.zpowers v).comap (primeFactorSignMap S hS)) =
+      (L.totient / 2 ^ S.card) * (if v = 1 then 1 else 2) := by
+  classical
+  let χ := primeFactorSignMap S hS
+  have hχ := primeFactorSignMap_surjective S hS hodd
+  have hv : v ^ 2 = 1 := by
+    funext p
+    change v p ^ 2 = 1
+    rcases Int.units_eq_one_or (v p) with h | h
+    · rw [h, one_pow]
+    · rw [h, neg_one_sq]
+  have hcard := Subgroup.card_ker_mul_card_of_surjective hχ
+  rw [Nat.card_eq_fintype_card (α := S → ℤˣ), Fintype.card_fun, Fintype.card_units_int,
+    Fintype.card_coe, Nat.card_eq_fintype_card (α := (ZMod L)ˣ),
+    ZMod.card_units_eq_totient] at hcard
+  have hk : Nat.card χ.ker = L.totient / 2 ^ S.card := by
+    rw [← hcard, Nat.mul_div_cancel _ (pow_pos (by decide : 0 < (2 : ℕ)) _)]
+  rw [card_preimage_sign _ hχ v hv, ← hk]
+
+/-- The segment length for a group whose elements are killed by `m`
+and whose order is at most `N`. -/
+noncomputable def subgroupProductCap (m N : ℕ) : ℕ :=
+  ⌊(m : ℝ) * Real.log ((N : ℝ) / m)⌋₊ + m
+
+/-- The segment cap is monotone in both positive exponent and group order,
+provided the larger exponent is at most the larger order. The inequality
+`log t ≤ t - 1` pays for the change in exponent. -/
+theorem subgroupProductCap_mono {m M n N : ℕ} (hm : 0 < m) (hmM : m ≤ M) (hnN : n ≤ N) (hmn : m ≤ n)
+    (hMN : M ≤ N) : subgroupProductCap m n ≤ subgroupProductCap M N := by
+  have hm₀ : (0 : ℝ) < m := Nat.cast_pos.mpr hm
+  have hM₀ : (0 : ℝ) < M := Nat.cast_pos.mpr (hm.trans_le hmM)
+  have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr (hm.trans_le hmn)
+  have hN₀ : (0 : ℝ) < N := Nat.cast_pos.mpr ((hm.trans_le hmM).trans_le hMN)
+  have hc : (m : ℝ) ≤ M := by exact_mod_cast hmM
+  have hscale : Real.log ((n : ℝ) / m) ≤ Real.log ((N : ℝ) / m) :=
+    Real.log_le_log (div_pos hn₀ hm₀) (div_le_div_of_nonneg_right (by exact_mod_cast hnN) hm₀.le)
+  have hsplit : Real.log ((N : ℝ) / m) = Real.log ((N : ℝ) / M) + Real.log ((M : ℝ) / m) := by
+    rw [Real.log_div hN₀.ne' hm₀.ne', Real.log_div hN₀.ne' hM₀.ne', Real.log_div hM₀.ne' hm₀.ne']
+    ring
+  have hlog : 0 ≤ Real.log ((N : ℝ) / M) :=
+    Real.log_nonneg
+      ((le_div_iff₀ hM₀).mpr
+        (by simpa only [one_mul] using (show (M : ℝ) ≤ N by exact_mod_cast hMN)))
+  have hcost : (m : ℝ) * Real.log ((M : ℝ) / m) ≤ (M : ℝ) - m := by
+    have h := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (div_pos hM₀ hm₀)) hm₀.le
+    rwa [mul_sub, mul_one, mul_div_cancel₀ _ hm₀.ne'] at h
+  have hr : (m : ℝ) * Real.log ((n : ℝ) / m) + m ≤ (M : ℝ) * Real.log ((N : ℝ) / M) + M := by
+    have hs := mul_le_mul_of_nonneg_left hscale hm₀.le
+    rw [hsplit, mul_add] at hs
+    linarith only [hs, hcost, mul_le_mul_of_nonneg_right hc hlog]
+  simpa only [subgroupProductCap,
+    Nat.floor_add_natCast
+        (Real.log_nonneg
+            ((le_div_iff₀ hm₀).mpr
+              (by simpa only [one_mul] using (show (m : ℝ) ≤ n by exact_mod_cast hmn))) |>
+          mul_nonneg hm₀.le),
+    Nat.floor_add_natCast (mul_nonneg hM₀.le hlog)] using Nat.floor_mono hr
+
+/-- For any subgroup of the units modulo a nonzero `L`, the cap computed
+with its own exponent and order is at most the full-unit-group cap. -/
+theorem subgroupProductCap_le_totient {L : ℕ} [NeZero L] (H : Subgroup (ZMod L)ˣ) :
+    subgroupProductCap (Monoid.exponent H) (Nat.card H) ≤
+      subgroupProductCap (ArithmeticFunction.carmichael L) L.totient := by
+  have hcard : Nat.card (ZMod L)ˣ = L.totient := by
+    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient]
+  rw [ArithmeticFunction.carmichael_eq_exponent', ← hcard]
+  exact
+    subgroupProductCap_mono Monoid.ExponentExists.of_finite.exponent_pos
+      (Nat.le_of_dvd Monoid.ExponentExists.of_finite.exponent_pos
+        (Monoid.exponent_dvd_of_monoidHom H.subtype H.subtype_injective))
+      (Nat.card_le_card_of_injective H.subtype H.subtype_injective)
+      (Nat.le_of_dvd Nat.card_pos Group.exponent_dvd_nat_card)
+      (Nat.le_of_dvd Nat.card_pos Group.exponent_dvd_nat_card)
+
+/-- Apply the finite abelian segment bound inside a certified subgroup
+of the modular units. The input supplies membership, an annihilating
+power, and a cardinality bound. The product maps back to one modulo `L`. -/
+theorem unitProd_one_of_subgroup_cap {L m N : ℕ} [NeZero L] (H : Subgroup (ZMod L)ˣ) (hm : 0 < m)
+    (hmN : m ≤ N) (hpow : ∀ u : H, u ^ m = 1) (hcard : Nat.card H ≤ N) (P : Finset ℕ) (x : ℕ)
+    (hcop : ∀ p ∈ P, p.Coprime L) (hmem : ∀ p ∈ P, ∀ h : p.Coprime L, ZMod.unitOfCoprime p h ∈ H)
+    (hlarge : subgroupProductCap m N ≤ (P.erase x).card) :
+    ∃ U : Finset ℕ,
+      U ⊆ P.erase x ∧
+        U.Nonempty ∧ U.card ≤ subgroupProductCap m N ∧ (∏ p ∈ U, (p : ZMod L)) = 1 := by
+  classical
+  let : NeZero m := ⟨hm.ne'⟩
+  let G := Additive H
+  let f (p : ℕ) : H :=
+    if hp : p ∈ P then ⟨ZMod.unitOfCoprime p (hcop p hp), hmem p hp (hcop p hp)⟩ else 1
+  have hzero (y : G) : m • y = 0 := by
+    change Additive.ofMul (y.toMul ^ m) = Additive.ofMul 1
+    exact congrArg Additive.ofMul (hpow y.toMul)
+  have hchars : (Finset.univ : Finset (AddChar G ℂ)).card ≤ N := by
+    rw [Finset.card_univ, AddChar.card_eq, Fintype.card_congr Additive.toMul, ←
+      Nat.card_eq_fintype_card]
+    exact hcard
+  obtain ⟨Q, hQ, hQcard⟩ := Finset.exists_subset_card_eq hlarge
+  have hlen : subgroupProductCap m N ≤ Q.toList.length := by rw [Finset.length_toList, hQcard]
+  obtain ⟨U, hU₀, hU, hsum⟩ :=
+    Combinatorics.Additive.FiniteAbelianZeroSum.exists_nonempty_labels_segment m N hm hmN hzero
+      hchars Q.toList (Finset.nodup_toList Q) (fun p => Additive.ofMul (f p)) hlen
+  have hUQ : U ⊆ Q := by
+    intro p hp
+    simpa only [Finset.toList_toFinset] using hU p hp
+  have hUP := hUQ.trans hQ
+  have hprod := Combinatorics.Additive.FiniteAbelianZeroSum.prod_one_of_add_sum_zero U f hsum
+  let g := (Units.coeHom (ZMod L)).comp H.subtype
+  refine ⟨U, hUP, hU₀, (Finset.card_le_card hUQ).trans_eq hQcard, ?_⟩
+  calc
+    _ = ∏ p ∈ U, g (f p) := by
+      apply Finset.prod_congr rfl
+      intro p hp
+      have hpP := (Finset.mem_erase.mp (hUP hp)).2
+      simp only [f, dite_eq_left hpP, g, MonoidHom.comp_apply, Subgroup.subtype_apply,
+        Units.coeHom_apply, ZMod.coe_unitOfCoprime]
+    _ = g (∏ p ∈ U, f p) := (map_prod g f U).symm
+    _ = 1 := by rw [hprod, map_one]
+
+/-- Apply the subgroup product bound to labels with one image in a finite
+quotient. Surjectivity gives the exact cardinality of the preimage subgroup,
+while the supplied power annihilates every element of that subgroup. -/
+theorem unitProd_one_of_common_image {L m : ℕ} [NeZero L] {A : Type*} [Group A] [Finite A]
+    (χ : (ZMod L)ˣ →* A) (hχ : Function.Surjective χ) (v : A) (hm : 0 < m)
+    (hmN : m ≤ Nat.card χ.ker * orderOf v) (hpow : ∀ u : (Subgroup.zpowers v).comap χ, u ^ m = 1)
+    (P : Finset ℕ) (x : ℕ) (hcop : ∀ p ∈ P, p.Coprime L)
+    (himage : ∀ p ∈ P, ∀ h : p.Coprime L, χ (ZMod.unitOfCoprime p h) = v)
+    (hlarge : subgroupProductCap m (Nat.card χ.ker * orderOf v) ≤ (P.erase x).card) :
+    ∃ U : Finset ℕ,
+      U ⊆ P.erase x ∧
+        U.Nonempty ∧
+        U.card ≤ subgroupProductCap m (Nat.card χ.ker * orderOf v) ∧
+        (∏ p ∈ U, (p : ZMod L)) = 1 := by
+  refine
+    unitProd_one_of_subgroup_cap _ hm hmN hpow (card_preimage_cyclic χ hχ v).le P x hcop ?_ hlarge
+  intro p hp h
+  change χ (ZMod.unitOfCoprime p h) ∈ Subgroup.zpowers v
+  rw [himage p hp h]
+  exact Subgroup.mem_zpowers v
+
+/-- Apply the subgroup product bound to labels of a common Legendre pattern
+on selected odd factors, using the exact CRT preimage size as the group order. -/
+theorem unitProd_one_of_legendre_pattern {L m : ℕ} [NeZero L] (S : Finset ℕ)
+    (hS : S ⊆ L.primeFactors) (hodd : ∀ p ∈ S, p ≠ 2) (v : S → ℤˣ) [Decidable (v = 1)] (hm : 0 < m)
+    (hmN : m ≤ (L.totient / 2 ^ S.card) * (if v = 1 then 1 else 2))
+    (hpow : ∀ u : (Subgroup.zpowers v).comap (primeFactorSignMap S hS), u ^ m = 1) (P : Finset ℕ)
+    (x : ℕ) (hcop : ∀ p ∈ P, p.Coprime L)
+    (himage :
+      ∀ n ∈ P,
+        ∀ p : S, @legendreSym p.val ⟨Nat.prime_of_mem_primeFactors (hS p.property)⟩ (n : ℤ) = v p)
+    (hlarge :
+      subgroupProductCap m ((L.totient / 2 ^ S.card) * (if v = 1 then 1 else 2)) ≤
+        (P.erase x).card) :
+    ∃ U : Finset ℕ,
+      U ⊆ P.erase x ∧
+        U.Nonempty ∧
+        U.card ≤ subgroupProductCap m ((L.totient / 2 ^ S.card) * (if v = 1 then 1 else 2)) ∧
+        (∏ p ∈ U, (p : ZMod L)) = 1 := by
+  refine
+    unitProd_one_of_subgroup_cap _ hm hmN hpow (card_primeFactorSign_preimage S hS hodd v).le P x
+      hcop ?_ hlarge
+  intro n hn h
+  change primeFactorSignMap S hS (ZMod.unitOfCoprime n h) ∈ Subgroup.zpowers v
+  have he : primeFactorSignMap S hS (ZMod.unitOfCoprime n h) = v :=
+    funext fun p ↦ Units.ext ((primeFactorSignMap_label S hS h p).trans (himage n hn p))
+  rw [he]
+  exact Subgroup.mem_zpowers v
+
+/-- For progression labels, erasing the singleton exception leaves a
+subgroup product of length at least two. This is the input for the
+Korselt construction at the subgroup cap. -/
+theorem progression_unitProd_subgroup {L m N : ℕ} [NeZero L] (H : Subgroup (ZMod L)ˣ) (hm : 0 < m)
+    (hmN : m ≤ N) (hpow : ∀ u : H, u ^ m = 1) (hcard : Nat.card H ≤ N) (P : Finset ℕ) (k : ℕ)
+    (hkL : k.Coprime L) (hcop : ∀ p ∈ P, p.Coprime L)
+    (hmem : ∀ p ∈ P, ∀ h : p.Coprime L, ZMod.unitOfCoprime p h ∈ H)
+    (hform : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1)
+    (hlarge : subgroupProductCap m N ≤ (P.erase (k * L + 1)).card) :
+    ∃ U : Finset ℕ,
+      U ⊆ P.erase (k * L + 1) ∧
+        2 ≤ U.card ∧ U.card ≤ subgroupProductCap m N ∧ (∏ p ∈ U, (p : ZMod L)) = 1 := by
+  obtain ⟨U, hU, hUn, hcap, hres⟩ :=
+    unitProd_one_of_subgroup_cap H hm hmN hpow hcard P (k * L + 1) hcop hmem hlarge
+  refine ⟨U, hU, ?_, hcap, hres⟩
+  by_contra hn
+  have hU₁ : U.card = 1 := by
+    have hp := Finset.card_pos.mpr hUn
+    omega
+  obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hU₁
+  have hpU : p ∈ U := by
+    rw [hp]; exact Finset.mem_singleton_self p
+  obtain ⟨hpne, hpP⟩ := Finset.mem_erase.mp (hU hpU)
+  obtain ⟨d, hd, hpform⟩ := hform p hpP
+  rw [hp, Finset.prod_singleton] at hres
+  have hunit : ZMod.unitOfCoprime p (hcop p hpP) = 1 := by
+    apply Units.ext
+    rw [ZMod.coe_unitOfCoprime, Units.val_one]
+    exact hres
+  exact hpne (eq_exception_of_unit_eq_one_of_progression hkL hd hpform (hcop p hpP) hunit)
+
+/-- A common-signature class contained in a certified subgroup supplies
+a Carmichael product passing all requested bases, with the number of
+factors bounded by the subgroup segment length. -/
+theorem carmichael_subset_of_subgroup {L m N : ℕ} [NeZero L] (H : Subgroup (ZMod L)ˣ) (hm : 0 < m)
+    (hmN : m ≤ N) (hpow : ∀ u : H, u ^ m = 1) (hcard : Nat.card H ≤ N) (W P : Finset ℕ) (k : ℕ)
+    (hkL : k.Coprime L) (hcop : ∀ p ∈ P, p.Coprime L)
+    (hmem : ∀ p ∈ P, ∀ h : p.Coprime L, ZMod.unitOfCoprime p h ∈ H)
+    (hform : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1) (hprime : ∀ p ∈ P, p.Prime)
+    (hmod : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b) (havoid : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b)
+    (hsign :
+      ∀ p ∈ P,
+        ∀ q ∈ P,
+          ∀ b ∈ W,
+            ∀ (hp : p.Prime) (hq : q.Prime),
+              @legendreSym p ⟨hp⟩ (b : ℤ) = @legendreSym q ⟨hq⟩ (b : ℤ))
+    (hlarge : subgroupProductCap m N ≤ (P.erase (k * L + 1)).card) :
+    ∃ U : Finset ℕ,
+      U ⊆ P.erase (k * L + 1) ∧
+        2 ≤ U.card ∧
+        U.card ≤ subgroupProductCap m N ∧
+        Nat.IsCarmichael (∏ p ∈ U, p) ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  obtain ⟨U, hU, hU₂, hcap, hres⟩ :=
+    progression_unitProd_subgroup H hm hmN hpow hcard P k hkL hcop hmem hform hlarge
+  have hUP := hU.trans (Finset.erase_subset _ _)
+  have hprimeU (p : ℕ) (hp : p ∈ U) := hprime p (hUP hp)
+  obtain ⟨hcar, horder, hprod⟩ :=
+    carmichael_primeProduct_of_progression L k hkL hprimeU hU₂ (fun p h => hform p (hUP h)) hres
+  have hpass :=
+    strongMillerRabinPass_all_of_signature_class (Q := U) (K := k * L) W hprimeU hU₂ horder hprod
+      (fun p hp => hmod p (hUP hp)) hW (fun p hp => havoid p (hUP hp))
+      (fun p hp q hq => hsign p (hUP hp) q (hUP hq))
+  exact ⟨U, hU, hU₂, hcap, hcar, hpass⟩
+
+/-- When both candidate primes are three modulo four, reciprocity uses
+the same sign factor for a fixed odd base. Agreement of the forward
+symbols therefore implies agreement of the reversed symbols. -/
+private theorem legendre_reverse_eq {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hr₂ : r ≠ 2) (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3)
+    (h : @legendreSym p ⟨hp⟩ (r : ℤ) = @legendreSym q ⟨hq⟩ (r : ℤ)) :
+    @legendreSym r ⟨hr⟩ (p : ℤ) = @legendreSym r ⟨hr⟩ (q : ℤ) := by
+  have hp₂ : p ≠ 2 := fun he ↦ (by decide : (2 : ℕ) % 4 ≠ 3) (he ▸ hp₄)
+  have hq₂ : q ≠ 2 := fun he ↦ (by decide : (2 : ℕ) % 4 ≠ 3) (he ▸ hq₄)
+  rw [@legendreSym.quadratic_reciprocity' p r ⟨hp⟩ ⟨hr⟩ hp₂ hr₂,
+    @legendreSym.quadratic_reciprocity' q r ⟨hq⟩ ⟨hr⟩ hq₂ hr₂, pow_mul, pow_mul,
+    ZMod.neg_one_pow_div_two_of_three_mod_four hp₄, ZMod.neg_one_pow_div_two_of_three_mod_four hq₄,
+    h]
+
+/-- Use the reversed Legendre pattern of a reference candidate to choose
+the preimage subgroup of the CRT sign map. All candidate primes agreeing
+on the requested bases lie in this subgroup when its odd factors are
+among those bases. Use its own exponent and order to bound the subset. -/
+theorem carmichael_subset_of_legendre_CRT {L : ℕ} [NeZero L] (W P S : Finset ℕ)
+    (hS : S ⊆ L.primeFactors) (hSW : S ⊆ W) (hodd : ∀ r ∈ S, r ≠ 2) {p₀ : ℕ} (hp₀ : p₀ ∈ P) (k : ℕ)
+    (hkL : k.Coprime L) (hcop : ∀ p ∈ P, p.Coprime L) (hform : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1)
+    (hprime : ∀ p ∈ P, p.Prime) (hmod : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b)
+    (havoid : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b)
+    (hsign :
+      ∀ p ∈ P,
+        ∀ q ∈ P,
+          ∀ b ∈ W,
+            ∀ (hp : p.Prime) (hq : q.Prime),
+              @legendreSym p ⟨hp⟩ (b : ℤ) = @legendreSym q ⟨hq⟩ (b : ℤ)) :
+    let χ := primeFactorSignMap S hS
+    let v := χ (ZMod.unitOfCoprime p₀ (hcop p₀ hp₀))
+    let H := (Subgroup.zpowers v).comap χ
+    let cap := subgroupProductCap (Monoid.exponent H) (Nat.card H)
+    cap ≤ (P.erase (k * L + 1)).card →
+      ∃ U : Finset ℕ,
+        U ⊆ P.erase (k * L + 1) ∧
+          2 ≤ U.card ∧
+          U.card ≤ cap ∧
+          Nat.IsCarmichael (∏ p ∈ U, p) ∧
+          ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  dsimp only
+  intro hlarge
+  let χ := primeFactorSignMap S hS
+  let v := χ (ZMod.unitOfCoprime p₀ (hcop p₀ hp₀))
+  let H := (Subgroup.zpowers v).comap χ
+  refine
+    carmichael_subset_of_subgroup H Monoid.ExponentExists.of_finite.exponent_pos
+      (Nat.le_of_dvd Nat.card_pos Group.exponent_dvd_nat_card) Monoid.pow_exponent_eq_one le_rfl W P
+      k hkL hcop ?_ hform hprime hmod hW havoid hsign hlarge
+  intro p hp h
+  change χ (ZMod.unitOfCoprime p h) ∈ Subgroup.zpowers v
+  have he : χ (ZMod.unitOfCoprime p h) = v := by
+    funext r
+    apply Units.ext
+    rw [primeFactorSignMap_label, primeFactorSignMap_label]
+    exact
+      legendre_reverse_eq (hprime p hp) (hprime p₀ hp₀)
+        (Nat.prime_of_mem_primeFactors (hS r.property)) (hodd r.val r.property) (hmod p hp)
+        (hmod p₀ hp₀) (hsign p hp p₀ hp₀ r.val (hSW r.property) (hprime p hp) (hprime p₀ hp₀))
+  rw [he]
+  exact Subgroup.mem_zpowers v
+
+end PseudoPrime.PrimeTest.MillerRabin.AGP

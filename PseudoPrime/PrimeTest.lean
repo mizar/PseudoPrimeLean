@@ -108,6 +108,9 @@ public import PseudoPrime.PrimeTest.MillerRabin.OEISA006945
 public import PseudoPrime.PrimeTest.MillerRabin.OEISA006945Iff
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBases
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBasesTheorem
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.BoundedInitialBases
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.SubgroupSubsetProduct
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.ChainedSubsetProduct
 public import PseudoPrime.PrimeTest.MillerRabin.OEISA006945Existence
 
 /-!

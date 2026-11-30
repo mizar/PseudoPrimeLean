@@ -9,7 +9,6 @@ module
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBases
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBasesIff
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.InitialBasesUnbounded
-public import PseudoPrime.AnalyticNumberTheory.AGP.UnconditionalProgressionCountData
 
 /-!
 Alford-Granville-Pomerance
@@ -38,8 +37,8 @@ Proof: apply `h` with both bounds equal to `S.sup id`, then use `Finset.le_sup`.
 Role: this is the logical reduction from `AGPInitialBasesUnbounded` to
 `AGPFinitePrimeBases`; the analytic construction of the former remains separate.
 -/
-private theorem agp_finite_prime_bases_of_initial
-    (h : AGPInitialBasesUnbounded) : AGPFinitePrimeBases := by
+private theorem agp_finite_prime_bases_of_initial (h : AGPInitialBasesUnbounded) :
+    AGPFinitePrimeBases := by
   apply agpFinitePrimeBases_iff.mpr
   have hDep := agpInitialBasesUnbounded_iff.mp h
   intro S hS
@@ -47,8 +46,7 @@ private theorem agp_finite_prime_bases_of_initial
   obtain ⟨a, _, haCar, haPass⟩ := hDep B B
   refine ⟨a, haCar, ?_⟩
   intro p hp
-  have hp_le : p ≤ B := by
-    simpa [B] using (Finset.le_sup (s := S) (f := id) hp)
+  have hp_le : p ≤ B := by simpa [B] using (Finset.le_sup (s := S) (f := id) hp)
   exact haPass p (Nat.Prime.pos (hS p hp)) hp_le
 
 /--
@@ -57,8 +55,7 @@ that passes the strong Miller-Rabin test at every base in the set.
 
 This theorem is unconditional.
 -/
-theorem agp_finite_prime_bases :
-    AGPFinitePrimeBases :=
+theorem agp_finite_prime_bases : AGPFinitePrimeBases :=
   agp_finite_prime_bases_of_initial agp_initial_bases_unbounded
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
