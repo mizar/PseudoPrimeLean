@@ -12,6 +12,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.CoarseProgressionSieve
 import Mathlib.Analysis.Complex.ExponentialBounds
 import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionTotientRatio
 import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionNine
+import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionElevenFour
 
 /-! # Totient cases for the AGP Brun–Titchmarsh specialization
 
@@ -438,5 +439,108 @@ theorem agp_sieve_bound_sixty {L d X r a : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < L)
   norm_num only [Nat.cast_ofNat]
   have hC : (20 * 9 / 3 : ℝ) = 60 := by norm_num only
   exact hcoarse.trans (by simpa only [hC] using hcomparison)
+
+/-- At the final AGP scale the coefficient `11/4` sieve gives a shifted
+reciprocal bound. Keep `r-1` from the totient factor and compare the
+progression logarithm with `(55/28) * log X`. -/
+theorem agp_sieve_bound_shifted {L d X r a : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < L) (hd : 0 < d)
+    (hdL : d ∣ L) (hr : r.Prime) (hrL : r ∣ L) (hrX : r ≤ X) (hL4 : L.Coprime 4)
+    (hsum : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ 1 / 60) :
+    (primeCountInProgression (d * X ^ 3) (d * r * 4) a : ℝ) ≤
+      7 * ((r : ℝ) - 1)⁻¹ *
+        (((d * X ^ 3 : ℕ) : ℝ) / (Nat.totient (d * 4) : ℝ) / Real.log ((X ^ 5 : ℕ) : ℝ)) := by
+  let M := ((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ)
+  have hXr : (2 : ℝ) ^ 56 ≤ X := by exact_mod_cast hX
+  have hX₁ : (1 : ℝ) < X := (by norm_num only : (1 : ℝ) < 2 ^ 56).trans_le hXr
+  have hX₀ := zero_lt_one.trans hX₁
+  have hr₁ : (1 : ℝ) < r := by exact_mod_cast hr.one_lt
+  have hrXr : (r : ℝ) ≤ X := by exact_mod_cast hrX
+  have hd₀ : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+  have hM : M = (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by
+    dsimp only [M]
+    push_cast only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+    field_simp [hd₀.ne', (zero_lt_one.trans hr₁).ne']
+  have hcut : (X : ℝ) ^ 2 / 4 ≤ M := by
+    rw [hM]
+    calc
+      _ = (X : ℝ) ^ 3 / (4 * (X : ℝ)) := by field_simp [hX₀.ne']
+      _ ≤ _ :=
+        div_le_div_of_nonneg_left (pow_nonneg hX₀.le _)
+          (mul_pos (by norm_num only) (zero_lt_one.trans hr₁))
+          (mul_le_mul_of_nonneg_left hrXr (by norm_num only))
+  have hscale : (2 : ℝ) ^ 110 ≤ M := by
+    apply le_trans _ hcut
+    have h :=
+      div_le_div_of_nonneg_right (pow_le_pow_left₀ (by norm_num only) hXr 2)
+        (show (0 : ℝ) ≤ 4 by norm_num only)
+    convert h using 1
+    norm_num only
+  have hlogX := Real.log_pos hX₁
+  have hlogMin := Real.log_le_log (pow_pos (by norm_num only : (0 : ℝ) < 2) 56) hXr
+  rw [Real.log_pow] at hlogMin
+  have hlogM := Real.log_le_log (div_pos (sq_pos_of_pos hX₀) (by norm_num only)) hcut
+  rw [Real.log_div (sq_pos_of_pos hX₀).ne' (by norm_num only), Real.log_pow] at hlogM
+  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num only, Real.log_pow, Nat.cast_ofNat]
+  have hratio : (55 / 28 : ℝ) * Real.log (X : ℝ) ≤ Real.log M := by
+    norm_num only [Nat.cast_ofNat] at hlogMin hlogM
+    linarith only [hlogMin, hlogM, hlog4]
+  have hφ := progression_totient_ratio_le hL hd hdL hr hrL hsum (by norm_num only)
+  have hbound :=
+    primeCountInProgression_le_eleven_four (a := a)
+      (Nat.mul_pos (Nat.mul_pos hd hr.pos) (by decide)) hscale
+      (hφ.trans (by norm_num only : (2 : ℝ) / (1 - 1 / 60) ≤ 3))
+  have hφlower : ((r : ℝ) - 1) * ((d * 4).totient : ℝ) ≤ ((d * r * 4).totient : ℝ) := by
+    have h := agp_totient_d4_lower_bound (d := d) hr (hL4.coprime_dvd_left hrL)
+    have h' : ((r - 1 : ℕ) : ℝ) * ((d * 4).totient : ℝ) ≤ ((d * r * 4).totient : ℝ) := by
+      exact_mod_cast h
+    simpa only [Nat.cast_sub hr.pos, Nat.cast_one] using h'
+  have hφpos : (0 : ℝ) < (d * 4).totient :=
+    Nat.cast_pos.mpr (Nat.totient_pos.mpr (Nat.mul_pos hd (by decide)))
+  have hden :=
+    mul_pos (mul_pos (sub_pos.mpr hr₁) hφpos) (mul_pos (by norm_num only : (0 : ℝ) < 55 / 28) hlogX)
+  refine
+    hbound.trans
+      ((div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) hden
+            (mul_le_mul hφlower hratio (mul_nonneg (by norm_num only) hlogX.le)
+              (Nat.cast_nonneg _))).trans_eq
+        ?_)
+  rw [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
+  field_simp [(sub_pos.mpr hr₁).ne', hφpos.ne', hlogX.ne']
+  ring
+
+/-- Summing over the prime factors of the seed gives the shifted reciprocal
+loss of the AGP sieve. The residue may depend on the factor. -/
+theorem agp_sieve_sum_shifted {L d X : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < L) (hd : 0 < d) (hdL : d ∣ L)
+    (hL4 : L.Coprime 4) (hfactor : ∀ r ∈ L.primeFactors, r ≤ X)
+    (hsum : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ 1 / 60) (a : ℕ → ℕ) :
+    (∑ r ∈ L.primeFactors, (primeCountInProgression (d * X ^ 3) (d * r * 4) (a r) : ℝ)) ≤
+      7 * (∑ r ∈ L.primeFactors, ((r : ℝ) - 1)⁻¹) *
+        (((d * X ^ 3 : ℕ) : ℝ) / (Nat.totient (d * 4) : ℝ) / Real.log ((X ^ 5 : ℕ) : ℝ)) := by
+  rw [Finset.mul_sum, Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro r hr
+  obtain ⟨hrPrime, hrL, _⟩ := Nat.mem_primeFactors.mp hr
+  exact agp_sieve_bound_shifted hX hL hd hdL hrPrime hrL (hfactor r hr) hL4 hsum
+
+/-- An upper bound `δ < 1` on the ordinary reciprocal sum gives the
+shifted bound `δ/(1-δ)`. Each individual reciprocal is at most `δ`. -/
+theorem shifted_prime_reciprocals_le (P : Finset ℕ) {δ : ℝ} (hδ : δ < 1) (hprime : ∀ p ∈ P, p.Prime)
+    (hsum : (∑ p ∈ P, (p : ℝ)⁻¹) ≤ δ) : (∑ p ∈ P, ((p : ℝ) - 1)⁻¹) ≤ δ / (1 - δ) := by
+  have hden := sub_pos.mpr hδ
+  calc
+    _ ≤ ∑ p ∈ P, (p : ℝ)⁻¹ / (1 - δ) := by
+      apply Finset.sum_le_sum
+      intro p hp
+      have hp₁ : (1 : ℝ) < p := by exact_mod_cast (hprime p hp).one_lt
+      have hp₀ := zero_lt_one.trans hp₁
+      have hv :=
+        (Finset.single_le_sum (fun r _ => inv_nonneg.mpr (Nat.cast_nonneg r)) hp).trans hsum
+      have he : ((p : ℝ) - 1)⁻¹ = (p : ℝ)⁻¹ / (1 - (p : ℝ)⁻¹) := by
+        field_simp [hp₀.ne', (sub_pos.mpr hp₁).ne', (sub_pos.mpr (inv_lt_one_of_one_lt₀ hp₁)).ne']
+      rw [he]
+      exact div_le_div_of_nonneg_left (inv_nonneg.mpr hp₀.le) hden (sub_le_sub_left hv 1)
+    _ = (∑ p ∈ P, (p : ℝ)⁻¹) / (1 - δ) := (Finset.sum_div _ _ _).symm
+    _ ≤ _ := div_le_div_of_nonneg_right hsum hden.le
 
 end PseudoPrime.AnalyticNumberTheory.AGP

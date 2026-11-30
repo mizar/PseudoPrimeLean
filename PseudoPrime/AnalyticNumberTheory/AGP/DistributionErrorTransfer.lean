@@ -1,0 +1,1014 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionTheta
+public import PseudoPrime.Analysis.LogarithmicPowerAbsorption
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogIntegral
+public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.FamilyScalarHalfScaleBudget
+import PseudoPrime.AnalyticNumberTheory.AGP.LogDifferenceThetaSupply
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterProgressionSums
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimitiveComparison
+
+/-! # From a uniform progression error to a distribution-scale lower bound -/
+
+public section
+
+namespace PseudoPrime.AnalyticNumberTheory.AGP
+
+/-- Below exponent one half, the square-root error with two logarithms
+is eventually at most half of the progression main term. The comparison
+uses the upper bound on the modulus and Euler's totient. -/
+theorem eventually_half_main_absorbs {A α : ℝ} (hA : 0 ≤ A) (hα : α < 1 / 2) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ q : ℕ,
+        0 < q →
+          (q : ℝ) ≤ y ^ α → A * Real.sqrt y * (1 + Real.log y) ^ 2 ≤ y / (2 * (q.totient : ℝ)) := by
+  have ha : 0 ≤ 2 * A := mul_nonneg (by norm_num only) hA
+  have hs : 0 < 1 / 2 - α := sub_pos.mpr hα
+  filter_upwards [Analysis.eventually_mul_one_add_log_pow_lt_rpow ha hs 2,
+    Filter.eventually_ge_atTop (1 : ℝ)] with y h hy
+  intro q hq hqy
+  have hypos := zero_lt_one.trans_le hy
+  have hφ : 0 < (q.totient : ℝ) := Nat.cast_pos.mpr (Nat.totient_pos.mpr hq)
+  have hφy : (q.totient : ℝ) ≤ y ^ α := (Nat.cast_le.mpr (Nat.totient_le q)).trans hqy
+  have hmul := mul_le_mul_of_nonneg_right h.le (Real.sqrt_nonneg y)
+  rw [Real.sqrt_eq_rpow, ← Real.rpow_add hypos, show (1 / 2 - α) + 1 / 2 = 1 - α by ring,
+    Real.rpow_sub hypos, Real.rpow_one] at hmul
+  have hdiv := div_le_div_of_nonneg_left hypos.le hφ hφy
+  have hsum := hmul.trans hdiv
+  apply (le_div_iff₀ (mul_pos (by norm_num only) hφ)).mpr
+  rw [Real.sqrt_eq_rpow]
+  nlinarith only [(le_div_iff₀ hφ).mp hsum]
+
+/-- An eventual uniform square-root bound for the Mangoldt progression
+error gives half of the expected theta main term at any distribution
+exponent strictly below one half. The passage to primes costs at most
+`18 * sqrt y`, which is absorbed with the analytic error. -/
+theorem eventually_theta_of_psi_error {A α : ℝ} (hA : 0 ≤ A) (hα : α < 1 / 2)
+    (hψ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ q a : ℕ,
+          0 < q →
+            (q : ℝ) ≤ y ^ α →
+            a.Coprime q →
+            |psiInProgression y q a - y / (q.totient : ℝ)| ≤
+              A * Real.sqrt y * (1 + Real.log y) ^ 2) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ q a : ℕ,
+        0 < q →
+          (q : ℝ) ≤ y ^ α →
+          a.Coprime q → y / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal y q a := by
+  have hA' : 0 ≤ A + 18 := add_nonneg hA (by norm_num only)
+  filter_upwards [hψ, eventually_half_main_absorbs hA' hα, Filter.eventually_ge_atTop (1 : ℝ)] with
+    y hψ hmain hy
+  intro q a hq hqy ha
+  have hprime := (psi_sub_thetaInProgression_bounds y q a hy).2
+  have herr := (abs_le.mp (hψ q a hq hqy ha)).1
+  have hpow : (1 : ℝ) ≤ (1 + Real.log y) ^ 2 :=
+    one_le_pow₀ (le_add_of_nonneg_right (Real.log_nonneg hy))
+  have hcost :=
+    mul_le_mul_of_nonneg_left hpow
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 18) (Real.sqrt_nonneg y))
+  rw [mul_one] at hcost
+  have hden : y / (2 * (q.totient : ℝ)) + y / (2 * (q.totient : ℝ)) = y / (q.totient : ℝ) := by
+    rw [← add_div, show y + y = 2 * y by ring, mul_div_mul_left _ _ (by norm_num only)]
+  nlinarith only [hprime, herr, hcost, hmain q hq hqy, hden]
+
+/-- The usual uniform error with `log(q*y)^2` implies the distribution-scale
+theta lower bound at every exponent below one half. On this range
+the modulus is at most `y`, which bounds the logarithmic factor. -/
+theorem eventually_theta_of_uniform_psi {A α : ℝ} (hA : 0 ≤ A) (hα : α < 1 / 2)
+    (hψ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ q a : ℕ,
+          0 < q →
+            (q : ℝ) ≤ y ^ α →
+            a.Coprime q →
+            |psiInProgression y q a - y / (q.totient : ℝ)| ≤
+              A * Real.sqrt y * Real.log ((q : ℝ) * y) ^ 2) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ q a : ℕ,
+        0 < q →
+          (q : ℝ) ≤ y ^ α →
+          a.Coprime q → y / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal y q a := by
+  apply eventually_theta_of_psi_error (A := 4 * A) (mul_nonneg (by norm_num only) hA) hα
+  filter_upwards [hψ, Filter.eventually_ge_atTop (1 : ℝ)] with y hψ hy
+  intro q a hq hqy ha
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (Nat.succ_le_of_lt hq : 1 ≤ q)
+  have hqY : (q : ℝ) ≤ y :=
+    hqy.trans
+      ((Real.rpow_le_rpow_of_exponent_le hy (by linarith only [hα])).trans_eq (Real.rpow_one _))
+  have hypos : 0 < y := zero_lt_one.trans_le hy
+  have hlog :=
+    Real.log_le_log (mul_pos (zero_lt_one.trans_le hq1) hypos)
+      (mul_le_mul_of_nonneg_right hqY hypos.le)
+  rw [Real.log_mul hypos.ne' hypos.ne'] at hlog
+  have hnonneg : 0 ≤ Real.log ((q : ℝ) * y) :=
+    Real.log_nonneg (one_le_mul_of_one_le_of_one_le hq1 hy)
+  have hsq :=
+    pow_le_pow_left₀ hnonneg
+      (show Real.log ((q : ℝ) * y) ≤ 2 * (1 + Real.log y) by linarith only [hlog]) 2
+  have hh := mul_le_mul_of_nonneg_left hsq (mul_nonneg hA (Real.sqrt_nonneg y))
+  exact (hψ q a hq hqy ha).trans (by nlinarith only [hh])
+
+/-- On natural cutoffs, the uniform Mangoldt error supplies a prime count
+with half the expected main term divided by the logarithm. -/
+theorem eventually_count_of_uniform_psi {A α : ℝ} (hA : 0 ≤ A) (hα : α < 1 / 2)
+    (hψ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ q a : ℕ,
+          0 < q →
+            (q : ℝ) ≤ y ^ α →
+            a.Coprime q →
+            |psiInProgression y q a - y / (q.totient : ℝ)| ≤
+              A * Real.sqrt y * Real.log ((q : ℝ) * y) ^ 2) :
+    ∀ᶠ y : ℕ in Filter.atTop,
+      ∀ q a : ℕ,
+        0 < q →
+          (q : ℝ) ≤ (y : ℝ) ^ α →
+          a.Coprime q →
+          ((y : ℝ) / (2 * (q.totient : ℝ))) / Real.log y ≤ primeCountInProgression y q a := by
+  have h := tendsto_natCast_atTop_atTop.eventually (eventually_theta_of_uniform_psi hA hα hψ)
+  filter_upwards [h, Filter.eventually_ge_atTop (2 : ℕ)] with y hy h₂
+  intro q a hq hqy ha
+  have ht := hy q a hq hqy ha
+  rw [thetaInProgressionReal_natCast] at ht
+  have hl : 0 < Real.log (y : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < y by omega))
+  exact (div_le_iff₀ hl).mpr (ht.trans (thetaInProgression_le_primeCount_mul_log y q a))
+
+/-- At the divisor-dependent first-stage scale, a modulus below `X^α`
+also lies below the distribution cutoff at `d*X^(1-α)`. -/
+theorem divisor_scale_modulus_le {α X : ℝ} (hα : α < 1) (hX : 1 ≤ X) {d : ℕ} (hd : 0 < d)
+    (hdX : (d : ℝ) ≤ X ^ α) : (d : ℝ) ≤ ((d : ℝ) * X ^ (1 - α)) ^ α := by
+  have hβ : 0 < 1 - α := sub_pos.mpr hα
+  have hd₁ : (1 : ℝ) ≤ d := by exact_mod_cast Nat.succ_le_of_lt hd
+  have hd₀ : (0 : ℝ) ≤ d := zero_le_one.trans hd₁
+  have hX₀ : 0 ≤ X := zero_le_one.trans hX
+  rw [Real.mul_rpow hd₀ (Real.rpow_nonneg hX₀ _)]
+  calc
+    (d : ℝ) = (d : ℝ) ^ α * (d : ℝ) ^ (1 - α) := by
+      rw [← Real.rpow_add (zero_lt_one.trans_le hd₁), show α + (1 - α) = 1 by ring, Real.rpow_one]
+    _ ≤ (d : ℝ) ^ α * (X ^ α) ^ (1 - α) :=
+      mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hd₀ hdX hβ.le) (Real.rpow_nonneg hd₀ _)
+    _ = (d : ℝ) ^ α * (X ^ (1 - α)) ^ α := by
+      rw [← Real.rpow_mul hX₀, ← Real.rpow_mul hX₀, mul_comm α (1 - α)]
+
+/-- If theta has the stated lower bound above `Y` and `X^(1-α) ≥ Y`, apply it at each
+scaled divisor. -/
+theorem theta_at_divisor_scale {α : ℝ} (hα₁ : α < 1) {X Y : ℝ} (hX : 1 ≤ X) (hXY : Y ≤ X ^ (1 - α))
+    (hY :
+      ∀ y : ℝ,
+        Y ≤ y →
+          ∀ d a : ℕ,
+            0 < d →
+              (d : ℝ) ≤ y ^ α →
+              a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ d a : ℕ,
+      0 < d →
+        (d : ℝ) ≤ X ^ α →
+          a.Coprime d →
+            let z := (d : ℝ) * X ^ (1 - α)
+            z / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal z d a := by
+  intro d a hd hdX ha
+  have hd₁ : (1 : ℝ) ≤ d := by exact_mod_cast Nat.succ_le_of_lt hd
+  have hX₀ : 0 ≤ X := zero_le_one.trans hX
+  have hcut : Y ≤ (d : ℝ) * X ^ (1 - α) := by
+    exact hXY.trans (le_mul_of_one_le_left (Real.rpow_nonneg hX₀ _) hd₁)
+  exact hY _ hcut d a hd (divisor_scale_modulus_le hα₁ hX hd hdX) ha
+
+/-- A uniform theta lower bound at exponent `α` applies at the first-stage
+cutoff `d * X ^ (1 - α)` for all positive `d ≤ X ^ α` and reduced classes.
+The cutoff grows uniformly in `d`, and the rescaled modulus still lies in
+the admissible range at that cutoff. -/
+theorem eventually_theta_at_divisor_scale {α : ℝ} (hα₁ : α < 1)
+    (hθ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ d a : ℕ,
+          0 < d →
+            (d : ℝ) ≤ y ^ α →
+            a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∀ d a : ℕ,
+        0 < d →
+          (d : ℝ) ≤ X ^ α →
+            a.Coprime d →
+              let z := (d : ℝ) * X ^ (1 - α)
+              z / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal z d a := by
+  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp hθ
+  have hpow := (tendsto_rpow_atTop (sub_pos.mpr hα₁)).eventually_ge_atTop Y
+  filter_upwards [hpow, Filter.eventually_ge_atTop (1 : ℝ)] with X hXY hX
+  exact theta_at_divisor_scale hα₁ hX hXY hY
+
+/-- Sum the pointwise theta lower bounds at the scaled divisors, using totient d ≤ d. -/
+theorem theta_sum_at_divisor_scale {α : ℝ} (hα : α < 1) {X Y : ℝ} (hX : 1 ≤ X)
+    (hXY : Y ≤ X ^ (1 - α))
+    (hY :
+      ∀ y : ℝ,
+        Y ≤ y →
+          ∀ d a : ℕ,
+            0 < d →
+              (d : ℝ) ≤ y ^ α →
+              a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ (D : Finset ℕ) (a : ℕ → ℕ),
+      (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α ∧ (a d).Coprime d) →
+        (D.card : ℝ) * (X ^ (1 - α) / 2) ≤
+          ∑ d ∈ D, thetaInProgressionReal ((d : ℝ) * X ^ (1 - α)) d (a d) := by
+  have hX₀ := zero_le_one.trans hX
+  have hscale := theta_at_divisor_scale hα hX hXY hY
+  intro D a hD
+  rw [← nsmul_eq_mul, ← Finset.sum_const]
+  apply Finset.sum_le_sum
+  intro d hd
+  obtain ⟨hd₀, hdX, ha⟩ := hD d hd
+  refine le_trans ?_ (hscale d (a d) hd₀ hdX ha)
+  have hφ₀ : (0 : ℝ) < d.totient := by exact_mod_cast Nat.totient_pos.mpr hd₀
+  have hφ : (d.totient : ℝ) ≤ d := by exact_mod_cast Nat.totient_le d
+  apply (le_div_iff₀ (mul_pos (by norm_num only) hφ₀)).mpr
+  calc
+    X ^ (1 - α) / 2 * (2 * (d.totient : ℝ)) = (d.totient : ℝ) * X ^ (1 - α) := by ring
+    _ ≤ (d : ℝ) * X ^ (1 - α) := mul_le_mul_of_nonneg_right hφ (Real.rpow_nonneg hX₀ _)
+
+/-- Sum the first-stage theta bound over a finite set of admissible moduli.
+Each modulus supplies at least half of `X ^ (1 - α)` since its totient is
+at most the modulus. The reduced class may be chosen separately for each
+modulus. -/
+theorem eventually_theta_sum_at_divisor_scale {α : ℝ} (hα : α < 1)
+    (hθ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ d a : ℕ,
+          0 < d →
+            (d : ℝ) ≤ y ^ α →
+            a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∀ (D : Finset ℕ) (a : ℕ → ℕ),
+        (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α ∧ (a d).Coprime d) →
+          (D.card : ℝ) * (X ^ (1 - α) / 2) ≤
+            ∑ d ∈ D, thetaInProgressionReal ((d : ℝ) * X ^ (1 - α)) d (a d) := by
+  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp hθ
+  have hpow := (tendsto_rpow_atTop (sub_pos.mpr hα)).eventually_ge_atTop Y
+  filter_upwards [hpow, Filter.eventually_ge_atTop (1 : ℝ)] with X hXY hX
+  exact theta_sum_at_divisor_scale hα hX hXY hY
+
+/-- For a fixed divisor set, a pointwise theta lower bound at each scaled
+cutoff supplies a count of prime–divisor pairs. This form allows the
+divisor set to exclude moduli where the analytic estimate is unavailable. -/
+theorem count_sum_of_divisor_theta {α X : ℝ} (hα : α < 1) (hX : 1 < X) (D : Finset ℕ) (a : ℕ → ℕ)
+    (hD : ∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α)
+    (hθ : ∀ d ∈ D, (X ^ (1 - α) / 2) ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - α)) d (a d)) :
+    ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X ≤
+      ∑ d ∈ D, (primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d (a d) : ℝ) := by
+  have hsum :
+    (D.card : ℝ) * (X ^ (1 - α) / 2) ≤
+      ∑ d ∈ D, thetaInProgressionReal ((d : ℝ) * X ^ (1 - α)) d (a d) := by
+    rw [← nsmul_eq_mul, ← Finset.sum_const]
+    exact Finset.sum_le_sum hθ
+  apply (div_le_iff₀ (Real.log_pos hX)).mpr
+  rw [Finset.sum_mul]
+  refine hsum.trans (Finset.sum_le_sum ?_)
+  intro d hd
+  let z := (d : ℝ) * X ^ (1 - α)
+  have hX₀ := zero_lt_one.trans hX
+  have hz₀ : 0 ≤ z := mul_nonneg (Nat.cast_nonneg d) (Real.rpow_nonneg hX₀.le _)
+  have hzX : z ≤ X :=
+    calc
+      z ≤ X ^ α * X ^ (1 - α) := mul_le_mul_of_nonneg_right (hD d hd).2 (Real.rpow_nonneg hX₀.le _)
+      _ = X := by rw [← Real.rpow_add hX₀, show α + (1 - α) = 1 by ring, Real.rpow_one]
+  have heq : thetaInProgressionReal z d (a d) = thetaInProgression ⌊z⌋₊ d (a d) := by
+    rw [← thetaInProgressionReal_natCast]
+    simp only [thetaInProgressionReal, Nat.floor_natCast]
+  rw [heq]
+  refine (thetaInProgression_le_primeCount_mul_log _ _ _).trans ?_
+  have hd₁ : (1 : ℝ) ≤ d := by exact_mod_cast Nat.succ_le_of_lt (hD d hd).1
+  have hz₁ : 1 ≤ z :=
+    one_le_mul_of_one_le_of_one_le hd₁ (Real.one_le_rpow hX.le (sub_nonneg.mpr hα.le))
+  have hfloor : (1 : ℕ) ≤ ⌊z⌋₊ := (Nat.le_floor_iff hz₀).mpr (by exact_mod_cast hz₁)
+  have hpos : (0 : ℝ) < ⌊z⌋₊ := by exact_mod_cast (Nat.zero_lt_one.trans_le hfloor)
+  exact
+    mul_le_mul_of_nonneg_left (Real.log_le_log hpos ((Nat.floor_le hz₀).trans hzX))
+      (Nat.cast_nonneg _)
+
+/-- At X > 1, divide the weighted sum bound by log X to count prime–divisor pairs. -/
+theorem count_sum_at_divisor_scale {α : ℝ} (hα : α < 1) {X Y : ℝ} (hX : 1 < X)
+    (hXY : Y ≤ X ^ (1 - α))
+    (hY :
+      ∀ y : ℝ,
+        Y ≤ y →
+          ∀ d a : ℕ,
+            0 < d →
+              (d : ℝ) ≤ y ^ α →
+              a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ (D : Finset ℕ) (a : ℕ → ℕ),
+      (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α ∧ (a d).Coprime d) →
+        ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X ≤
+          ∑ d ∈ D, (primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d (a d) : ℝ) := by
+  intro D a hD
+  apply count_sum_of_divisor_theta hα hX D a (fun d hd ↦ ⟨(hD d hd).1, (hD d hd).2.1⟩)
+  intro d hd
+  obtain ⟨hd₀, hdX, ha⟩ := hD d hd
+  refine le_trans ?_ (theta_at_divisor_scale hα hX.le hXY hY d (a d) hd₀ hdX ha)
+  have hφ₀ : (0 : ℝ) < d.totient := by exact_mod_cast Nat.totient_pos.mpr hd₀
+  have hφ : (d.totient : ℝ) ≤ d := by exact_mod_cast Nat.totient_le d
+  apply (le_div_iff₀ (mul_pos (by norm_num only) hφ₀)).mpr
+  calc
+    X ^ (1 - α) / 2 * (2 * (d.totient : ℝ)) = (d.totient : ℝ) * X ^ (1 - α) := by ring
+    _ ≤ (d : ℝ) * X ^ (1 - α) :=
+      mul_le_mul_of_nonneg_right hφ (Real.rpow_nonneg (zero_lt_one.trans hX).le _)
+
+/-- Convert the first-stage theta sum to a count of prime–modulus pairs.
+For `X > 1`, each prime in the sum is at most `X`, so the uniform cost
+of removing its logarithmic weight is at most `log X`. -/
+theorem eventually_count_sum_at_divisor_scale {α : ℝ} (hα : α < 1)
+    (hθ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ d a : ℕ,
+          0 < d →
+            (d : ℝ) ≤ y ^ α →
+            a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∀ (D : Finset ℕ) (a : ℕ → ℕ),
+        (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α ∧ (a d).Coprime d) →
+          ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X ≤
+            ∑ d ∈ D, (primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d (a d) : ℝ) := by
+  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp hθ
+  have hpow := (tendsto_rpow_atTop (sub_pos.mpr hα)).eventually_ge_atTop Y
+  filter_upwards [hpow, Filter.eventually_gt_atTop (1 : ℝ)] with X hXY hX
+  exact count_sum_at_divisor_scale hα hX hXY hY
+
+/-- Average a lower bound for the number of prime–divisor pairs over the
+positive quotient parameters. This applies to a prescribed set of divisors. -/
+theorem seed_primes_of_pair_count {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) (K T : ℕ)
+    (hD : ∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) (hK : X ^ (1 - α) ≤ (K : ℝ))
+    (hmargin : (↑(K * T) : ℝ) < ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X)
+    (htotal :
+      ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X ≤
+        ∑ d ∈ D, (primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d 1 : ℝ)) :
+    ∃ k : ℕ,
+      0 < k ∧
+        k ≤ K ∧
+        ∃ P : Finset ℕ, T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d ∈ D, p = d * k + 1 := by
+  let x (d : ℕ) := ⌊(d : ℝ) * X ^ (1 - α)⌋₊
+  have hX₀ : 0 < X := zero_lt_one.trans hX
+  have hcut (d : ℕ) (_hd : d ∈ D) : x d ≤ d * K + 1 := by
+    have h : (d : ℝ) * X ^ (1 - α) ≤ ((d * K : ℕ) : ℝ) := by
+      rw [Nat.cast_mul]
+      exact mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg d)
+    exact ((Nat.floor_mono h).trans_eq (Nat.floor_natCast _)).trans (Nat.le_succ _)
+  have hcommon (d : ℕ) (hd : d ∈ D) : x d ≤ ⌊X⌋₊ := by
+    apply Nat.floor_mono
+    calc
+      (d : ℝ) * X ^ (1 - α) ≤ X ^ α * X ^ (1 - α) :=
+        mul_le_mul_of_nonneg_right (hD d hd).2 (Real.rpow_nonneg hX₀.le _)
+      _ = X := by rw [← Real.rpow_add hX₀, show α + (1 - α) = 1 by ring, Real.rpow_one]
+  have hcard : (positiveCoprimeParameters 1 K).card ≤ K := by
+    exact (Finset.card_filter_le _ _).trans_eq (by rw [Nat.card_Icc, Nat.add_sub_cancel])
+  have hcounts (d : ℕ) :
+    primeCountInProgressionWithCoprimeQuotient (x d) d 1 1 1 =
+      primeCountInProgression (x d) d 1 := by
+    unfold primeCountInProgressionWithCoprimeQuotient primeCountInProgression
+    congr 1
+    ext p
+    simp only [Finset.mem_filter, Nat.mod_one, eq_self, and_true]
+    exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1⟩, fun h => ⟨h.1, h.2.1, h.2.2, Nat.coprime_one_right _⟩⟩
+  let c := (X ^ (1 - α) / 2) / Real.log X
+  have hc : c * (D.card : ℝ) = ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X := by
+    rw [mul_comm c, mul_div_assoc]
+  obtain ⟨k, hk, P, hP, hprimes⟩ :=
+    exists_prime_set_of_variable_coprime D x ⌊X⌋₊ K 1 1 1 T c (fun d hd => (hD d hd).1) hcut hcommon
+      ((show (↑((positiveCoprimeParameters 1 K).card * T) : ℝ) ≤ ↑(K * T) by
+            exact_mod_cast Nat.mul_le_mul_right T hcard).trans_lt
+        (hc ▸ hmargin))
+      (by simpa only [Nat.cast_sum, hcounts, hc] using htotal)
+  obtain ⟨hk₁, hkK, _⟩ := mem_positiveCoprimeParameters.mp hk
+  exact
+    ⟨k, hk₁, hkK, P, hP, fun p hp => ⟨(hprimes p hp).1, (hprimes p hp).2.1, (hprimes p hp).2.2.2⟩⟩
+
+/-- Average the pointwise count over the positive quotient parameters to obtain one prime set. -/
+theorem seed_primes_at_divisor_scale {α : ℝ} (hα : α < 1) {X Y : ℝ} (hX : 1 < X)
+    (hXY : Y ≤ X ^ (1 - α))
+    (hY :
+      ∀ y : ℝ,
+        Y ≤ y →
+          ∀ d a : ℕ,
+            0 < d →
+              (d : ℝ) ≤ y ^ α →
+              a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ (D : Finset ℕ) (K T : ℕ),
+      (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) →
+        X ^ (1 - α) ≤ (K : ℝ) →
+        (↑(K * T) : ℝ) < ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X →
+        ∃ k : ℕ,
+          0 < k ∧
+            k ≤ K ∧
+            ∃ P : Finset ℕ,
+              T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d ∈ D, p = d * k + 1 := by
+  have hcount := count_sum_at_divisor_scale hα hX hXY hY
+  intro D K T hD hK hmargin
+  have htotal :=
+    hcount D (fun _ => 1) (fun d hd => ⟨(hD d hd).1, (hD d hd).2, Nat.coprime_one_left d⟩)
+  exact seed_primes_of_pair_count hX D K T hD hK hmargin htotal
+
+/-- At the first-stage divisor scale, a prime–modulus count exceeding
+`K * T` yields more than `T` distinct primes with a common positive
+quotient `k ≤ K`. The cutoff for each modulus is at most `X`, so all
+selected primes lie below the same cutoff. -/
+theorem eventually_seed_primes_at_divisor_scale {α : ℝ} (hα : α < 1)
+    (hθ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ d a : ℕ,
+          0 < d →
+            (d : ℝ) ≤ y ^ α →
+            a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∀ (D : Finset ℕ) (K T : ℕ),
+        (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) →
+          X ^ (1 - α) ≤ (K : ℝ) →
+          (↑(K * T) : ℝ) < ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X →
+          ∃ k : ℕ,
+            0 < k ∧
+              k ≤ K ∧
+              ∃ P : Finset ℕ,
+                T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d ∈ D, p = d * k + 1 := by
+  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp hθ
+  have hpow := (tendsto_rpow_atTop (sub_pos.mpr hα)).eventually_ge_atTop Y
+  filter_upwards [hpow, Filter.eventually_gt_atTop (1 : ℝ)] with X hXY hX
+  exact seed_primes_at_divisor_scale hα hX hXY hY
+
+/-- The rounded quotient cutoff costs at most a factor of two in the
+averaging step. A pointwise theta lower bound on the selected divisors
+and more than `4*T*log X` divisors give more than `T` seed primes. -/
+theorem seed_primes_of_divisor_theta {α X : ℝ} (hα : α < 1) (hX : 1 < X) (D : Finset ℕ) (T : ℕ)
+    (hD : ∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α)
+    (hθ : ∀ d ∈ D, X ^ (1 - α) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - α)) d 1)
+    (hcard : 4 * (T : ℝ) * Real.log X < D.card) :
+    ∃ k : ℕ,
+      0 < k ∧
+        k ≤ ⌈X ^ (1 - α)⌉₊ ∧
+        ∃ P : Finset ℕ, T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d ∈ D, p = d * k + 1 := by
+  have htotal := count_sum_of_divisor_theta hα hX D (fun _ ↦ 1) hD hθ
+  let u := X ^ (1 - α)
+  have hu : 1 ≤ u := Real.one_le_rpow hX.le (sub_nonneg.mpr hα.le)
+  have hK : (⌈u⌉₊ : ℝ) ≤ 2 * u :=
+    (Nat.ceil_lt_add_one (zero_le_one.trans hu)).le.trans (by linarith only [hu])
+  refine seed_primes_of_pair_count hX D ⌈u⌉₊ T hD (Nat.le_ceil u) ?_ htotal
+  apply (lt_div_iff₀ (Real.log_pos hX)).mpr
+  rw [Nat.cast_mul]
+  have hlog := (Real.log_pos hX).le
+  calc
+    (⌈u⌉₊ : ℝ) * (T : ℝ) * Real.log X ≤ (2 * u) * (T : ℝ) * Real.log X :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK (Nat.cast_nonneg T)) hlog
+    _ = (4 * (T : ℝ) * Real.log X) * (u / 2) := by ring
+    _ < (D.card : ℝ) * (u / 2) := mul_lt_mul_of_pos_right hcard (half_pos (zero_lt_one.trans_le hu))
+
+/-- Use the ceiling of X^(1-α) as the quotient cutoff and bound it by twice X^(1-α). -/
+theorem seed_primes_of_card {α : ℝ} (hα : α < 1) {X Y : ℝ} (hX : 1 < X) (hXY : Y ≤ X ^ (1 - α))
+    (hY :
+      ∀ y : ℝ,
+        Y ≤ y →
+          ∀ d a : ℕ,
+            0 < d →
+              (d : ℝ) ≤ y ^ α →
+              a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ (D : Finset ℕ) (T : ℕ),
+      (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) →
+        4 * (T : ℝ) * Real.log X < D.card →
+        ∃ k : ℕ,
+          0 < k ∧
+            k ≤ ⌈X ^ (1 - α)⌉₊ ∧
+            ∃ P : Finset ℕ,
+              T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d ∈ D, p = d * k + 1 := by
+  have hseed := seed_primes_at_divisor_scale hα hX hXY hY
+  intro D T hD hcard
+  let u := X ^ (1 - α)
+  have hu : 1 ≤ u := Real.one_le_rpow hX.le (sub_nonneg.mpr hα.le)
+  have hK : (⌈u⌉₊ : ℝ) ≤ 2 * u :=
+    (Nat.ceil_lt_add_one (zero_le_one.trans hu)).le.trans (by linarith only [hu])
+  refine hseed D ⌈u⌉₊ T hD (Nat.le_ceil u) ?_
+  apply (lt_div_iff₀ (Real.log_pos hX)).mpr
+  rw [Nat.cast_mul]
+  have hlog := (Real.log_pos hX).le
+  calc
+    (⌈u⌉₊ : ℝ) * (T : ℝ) * Real.log X ≤ (2 * u) * (T : ℝ) * Real.log X :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK (Nat.cast_nonneg T)) hlog
+    _ = (4 * (T : ℝ) * Real.log X) * (u / 2) := by ring
+    _ < (D.card : ℝ) * (u / 2) := mul_lt_mul_of_pos_right hcard (half_pos (zero_lt_one.trans_le hu))
+
+/-- The ceiling of the first-stage quotient scale costs at most a factor of
+two. Thus a divisor set of cardinality greater than `4 * T * log X` suffices
+to select more than `T` distinct primes at a single positive quotient. -/
+theorem eventually_seed_primes_of_card {α : ℝ} (hα : α < 1)
+    (hθ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ d a : ℕ,
+          0 < d →
+            (d : ℝ) ≤ y ^ α →
+            a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∀ (D : Finset ℕ) (T : ℕ),
+        (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) →
+          4 * (T : ℝ) * Real.log X < D.card →
+          ∃ k : ℕ,
+            0 < k ∧
+              k ≤ ⌈X ^ (1 - α)⌉₊ ∧
+              ∃ P : Finset ℕ,
+                T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d ∈ D, p = d * k + 1 := by
+  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp hθ
+  have hpow := (tendsto_rpow_atTop (sub_pos.mpr hα)).eventually_ge_atTop Y
+  filter_upwards [hpow, Filter.eventually_gt_atTop (1 : ℝ)] with X hXY hX
+  exact seed_primes_of_card hα hX hXY hY
+
+/-- For `d ≤ u^2`, the surplus exponent in the fifth-power construction
+absorbs the factor four in the modulus, at the scale `d*u^3`. -/
+theorem four_fifth_power_modulus_le {α : ℝ} (hα : α < 1) {u d : ℕ} (hu₁ : (1 : ℝ) ≤ u)
+    (hu : 4 ≤ (u : ℝ) ^ (5 * α - 2)) (hd : 0 < d) (hdu : d ≤ u ^ 2) :
+    ((d * 4 : ℕ) : ℝ) ≤ ((d * u ^ 3 : ℕ) : ℝ) ^ α := by
+  have hu₀ : (0 : ℝ) < u := zero_lt_one.trans_le hu₁
+  have hd₁ : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hd₀ : (0 : ℝ) < d := zero_lt_one.trans_le hd₁
+  have hduR : (d : ℝ) ≤ (u : ℝ) ^ 2 := by exact_mod_cast hdu
+  push_cast only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+  rw [Real.mul_rpow hd₀.le (pow_nonneg hu₀.le _), ← Real.rpow_natCast_mul hu₀.le]
+  have hleft : 4 * (d : ℝ) ^ (1 - α) ≤ (u : ℝ) ^ ((3 : ℝ) * α) :=
+    calc
+      _ ≤ (u : ℝ) ^ (5 * α - 2) * ((u : ℝ) ^ 2) ^ (1 - α) :=
+        mul_le_mul hu (Real.rpow_le_rpow hd₀.le hduR (sub_nonneg.mpr hα.le))
+          (Real.rpow_nonneg hd₀.le _) (Real.rpow_nonneg hu₀.le _)
+      _ = _ := by
+        rw [← Real.rpow_natCast_mul hu₀.le, ← Real.rpow_add hu₀]
+        congr 1
+        push_cast only [Nat.cast_ofNat]
+        ring
+  calc
+    _ = (d : ℝ) ^ α * (4 * (d : ℝ) ^ (1 - α)) := by
+      rw [mul_left_comm, ← Real.rpow_add hd₀, show α + (1 - α) = 1 by ring, Real.rpow_one, mul_comm]
+    _ ≤ _ := mul_le_mul_of_nonneg_left hleft (Real.rpow_nonneg hd₀.le _)
+
+/-- At a fifth-power scale satisfying the displayed cutoffs, the
+distribution exponent absorbs the factor four in each modulus. Apply
+the theta estimate at `d*u^3` to supply the second-stage progression. -/
+theorem theta_four_fifth_power_at {α Y : ℝ} (hα₁ : α < 1) {u : ℕ} (hu : 4 ≤ (u : ℝ) ^ (5 * α - 2))
+    (hU : max 1 Y ≤ (u : ℝ))
+    (hY :
+      ∀ y : ℝ,
+        Y ≤ y →
+          ∀ d a : ℕ,
+            0 < d →
+              (d : ℝ) ≤ y ^ α →
+              a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ d a : ℕ,
+      0 < d →
+        d ≤ u ^ 2 →
+        a.Coprime (d * 4) →
+        ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+          thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) a := by
+  intro d a hd hdu ha
+  have hu₁ : (1 : ℝ) ≤ u := (le_max_left 1 Y).trans hU
+  have hu₀ : (0 : ℝ) < u := zero_lt_one.trans_le hu₁
+  have hd₁ : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hcut : Y ≤ ((d * u ^ 3 : ℕ) : ℝ) := by
+    rw [Nat.cast_mul, Nat.cast_pow]
+    exact
+      ((le_max_right 1 Y).trans hU).trans
+        ((le_self_pow₀ hu₁ (by decide : 3 ≠ 0)).trans
+          (le_mul_of_one_le_left (pow_nonneg hu₀.le _) hd₁))
+  exact
+    hY _ hcut (d * 4) a (Nat.mul_pos hd (by decide)) (four_fifth_power_modulus_le hα₁ hu₁ hu hd hdu)
+      ha
+
+/-- A uniform theta lower bound at an exponent strictly between `2/5`
+and `1` also covers the modulus-four fifth-power sieve. Its excess
+exponent absorbs the fixed factor four in the modulus `4*d`. -/
+theorem eventually_theta_four_fifth_power {α : ℝ} (hα : 2 / 5 < α) (hα₁ : α < 1)
+    (hθ :
+      ∀ᶠ y : ℝ in Filter.atTop,
+        ∀ d a : ℕ,
+          0 < d →
+            (d : ℝ) ≤ y ^ α →
+            a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ᶠ u : ℕ in Filter.atTop,
+      ∀ d a : ℕ,
+        0 < d →
+          d ≤ u ^ 2 →
+          a.Coprime (d * 4) →
+          ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+            thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) a := by
+  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp hθ
+  have hγ : 0 < 5 * α - 2 := by linarith only [hα]
+  have hU : Filter.Tendsto (fun u : ℕ => (u : ℝ)) Filter.atTop Filter.atTop :=
+    tendsto_natCast_atTop_atTop
+  have hlarge := ((tendsto_rpow_atTop hγ).comp hU).eventually_ge_atTop 4
+  filter_upwards [hlarge, hU.eventually_ge_atTop (max 1 Y)] with u hu hU
+  exact theta_four_fifth_power_at hα₁ hu hU hY
+
+/-- The half-main-term theta lower bound on all cutoffs in
+`[X^(1-α), X]`, for reduced classes outside a single exceptional set.
+The coupled condition `q * X^(1-α) ≤ y` lets the cutoff vary with the divisor. -/
+def ThetaOutsideWindow (α X : ℝ) (E : Finset ℕ) : Prop :=
+  ∀ y : ℝ,
+    X ^ (1 - α) ≤ y →
+      y ≤ X →
+      ∀ d a : ℕ,
+        0 < d →
+          (d : ℝ) * X ^ (1 - α) ≤ y →
+          (∀ e ∈ E, ¬e ∣ d) → a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a
+
+/-- A uniform relative Mangoldt lower bound on the cutoff window,
+with the same exceptional moduli at every cutoff in that window. -/
+def PsiOutsideWindow (α X : ℝ) (E : Finset ℕ) : Prop :=
+  ∀ y : ℝ,
+    X ^ (1 - α) ≤ y →
+      y ≤ X →
+      ∀ q a : ℕ,
+        0 < q →
+          (q : ℝ) * X ^ (1 - α) ≤ y →
+          (∀ e ∈ E, ¬e ∣ q) → a.Coprime q → 3 * y / (4 * (q.totient : ℝ)) ≤ psiInProgression y q a
+
+/-- For any fixed exponent below one half, higher prime powers cost at
+most one quarter of the main term throughout sufficiently large windows.
+A Mangoldt lower bound of three quarters then yields the theta bound. -/
+theorem eventually_theta_of_psi_window {α : ℝ} (hα : α < 1 / 2) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∀ E : Finset ℕ, PsiOutsideWindow α X E → ThetaOutsideWindow α X E := by
+  have hβ : 0 < 1 - α := by linarith only [hα]
+  obtain ⟨Y, hY⟩ :=
+    Filter.eventually_atTop.mp (eventually_half_main_absorbs (A := 36) (by norm_num only) hα)
+  filter_upwards [(tendsto_rpow_atTop hβ).eventually_ge_atTop (max 1 Y)] with X hX
+  intro E hψ y hy hyX q a hq hqy hE ha
+  have hy₁ : 1 ≤ y := ((le_max_left 1 Y).trans hX).trans hy
+  have hy₀ : 0 < y := zero_lt_one.trans_le hy₁
+  have hpowYX := Real.rpow_le_rpow hy₀.le hyX hβ.le
+  have hqpow : (q : ℝ) ≤ y ^ α := by
+    rw [show y ^ α = y / y ^ (1 - α) by
+        calc
+          y ^ α = y ^ (1 - (1 - α)) := by rw [sub_sub_cancel]
+          _ = _ := by rw [Real.rpow_sub hy₀, Real.rpow_one]]
+    exact
+      (le_div_iff₀ (Real.rpow_pos_of_pos hy₀ (1 - α))).mpr
+        ((mul_le_mul_of_nonneg_left hpowYX (Nat.cast_nonneg q)).trans hqy)
+  have hmain := hY y (((le_max_right 1 Y).trans hX).trans hy) q hq hqpow
+  have hpow : (1 : ℝ) ≤ (1 + Real.log y) ^ 2 :=
+    one_le_pow₀ (le_add_of_nonneg_right (Real.log_nonneg hy₁))
+  have hsqrt :=
+    mul_le_mul_of_nonneg_left hpow
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 36) (Real.sqrt_nonneg y))
+  rw [mul_one] at hsqrt
+  have hprime := (psi_sub_thetaInProgression_bounds y q a hy₁).2
+  have hbound := hψ y hy hyX q a hq hqy hE ha
+  have hden : 3 * y / (4 * (q.totient : ℝ)) = (3 / 2) * (y / (2 * (q.totient : ℝ))) := by
+    rw [show (4 : ℝ) * q.totient = 2 * (2 * q.totient) by ring, div_mul_eq_div_div_swap,
+      mul_div_assoc, mul_div_assoc]
+    ring
+  rw [hden] at hbound
+  linarith only [hbound, hprime, hsqrt, hmain]
+
+/-- The first-stage divisor cutoffs all lie in the common theta window.
+The totient bound gives the same lower bound at every eligible divisor. -/
+theorem divisor_theta_of_window {α X : ℝ} (hX : 1 ≤ X) {E : Finset ℕ}
+    (hθ : ThetaOutsideWindow α X E) {d : ℕ} (hd : 0 < d) (hdX : (d : ℝ) ≤ X ^ α)
+    (hE : ∀ e ∈ E, ¬e ∣ d) :
+    X ^ (1 - α) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - α)) d 1 := by
+  have hX₀ := zero_lt_one.trans_le hX
+  have hu := Real.rpow_nonneg hX₀.le (1 - α)
+  have hd₁ : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hlow := le_mul_of_one_le_left hu hd₁
+  have hhigh : (d : ℝ) * X ^ (1 - α) ≤ X :=
+    calc
+      _ ≤ X ^ α * X ^ (1 - α) := mul_le_mul_of_nonneg_right hdX hu
+      _ = X := by rw [← Real.rpow_add hX₀, show α + (1 - α) = 1 by ring, Real.rpow_one]
+  refine le_trans ?_ (hθ _ hlow hhigh d 1 hd le_rfl hE (Nat.coprime_one_left _))
+  have hφ₀ : (0 : ℝ) < d.totient := by exact_mod_cast Nat.totient_pos.mpr hd
+  have hφ : (d.totient : ℝ) ≤ d := by exact_mod_cast Nat.totient_le d
+  apply (le_div_iff₀ (mul_pos (by norm_num only) hφ₀)).mpr
+  calc
+    _ = (d.totient : ℝ) * X ^ (1 - α) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hφ hu
+
+/-- Under `2/5 ≤ α < 1`, each cutoff `d*u^3` lies in the common
+fifth-power theta window. The modulus-four bound supplies eligible reduced classes. -/
+theorem four_fifth_theta_of_window {α : ℝ} (hα : 2 / 5 ≤ α) {u : ℕ} (hu₁ : (1 : ℝ) ≤ u)
+    (hu : 4 ≤ (u : ℝ) ^ (5 * α - 2)) {E : Finset ℕ} (hθ : ThetaOutsideWindow α ((u : ℝ) ^ 5) E)
+    {d a : ℕ} (hd : 0 < d) (hdu : d ≤ u ^ 2) (hE : ∀ e ∈ E, ¬e ∣ d * 4) (ha : a.Coprime (d * 4)) :
+    ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+      thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) a := by
+  have hu₀ := zero_le_one.trans hu₁
+  have hd₁ : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hlow : ((u : ℝ) ^ 5) ^ (1 - α) ≤ ((d * u ^ 3 : ℕ) : ℝ) := by
+    rw [← Real.rpow_natCast_mul hu₀, Nat.cast_ofNat, Nat.cast_mul, Nat.cast_pow]
+    refine
+      (Real.rpow_le_rpow_of_exponent_le hu₁ (show 5 * (1 - α) ≤ 3 by linarith only [hα])).trans ?_
+    rw [Real.rpow_ofNat]
+    exact le_mul_of_one_le_left (pow_nonneg hu₀ _) hd₁
+  have hhigh : ((d * u ^ 3 : ℕ) : ℝ) ≤ (u : ℝ) ^ 5 := by
+    exact_mod_cast
+      (calc
+        d * u ^ 3 ≤ u ^ 2 * u ^ 3 := Nat.mul_le_mul_right _ hdu
+        _ = u ^ 5 := (pow_add u 2 3).symm)
+  have hcoupled : ((d * 4 : ℕ) : ℝ) * ((u : ℝ) ^ 5) ^ (1 - α) ≤ ((d * u ^ 3 : ℕ) : ℝ) := by
+    rw [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_mul, Nat.cast_pow, mul_assoc, ←
+      Real.rpow_natCast_mul hu₀, Nat.cast_ofNat]
+    refine
+      mul_le_mul_of_nonneg_left
+        ((mul_le_mul_of_nonneg_right hu (Real.rpow_nonneg hu₀ _)).trans_eq ?_) (Nat.cast_nonneg d)
+    rw [← Real.rpow_add (zero_lt_one.trans_le hu₁), show 5 * α - 2 + 5 * (1 - α) = (3 : ℝ) by ring,
+      Real.rpow_ofNat]
+  exact hθ _ hlow hhigh (d * 4) a (Nat.mul_pos hd (by decide)) hcoupled hE ha
+
+open Classical in
+/-- Orthogonality transfers a uniform bound on the unsmoothed character
+errors to the same bound in each reduced progression. The number of
+characters is exactly the totient that divides the weighted sum. -/
+theorem psi_error_le_of_character_errors {q a : ℕ} (hq : 0 < q) (ha : a.Coprime q) {y R : ℝ}
+    (h :
+      ∀ χ : DirichletCharacter ℂ q,
+        ‖Arithmetic.characterMangoldtSum y χ - (if χ = 1 then (y : ℂ) else 0)‖ ≤ R) :
+    |psiInProgression y q a - y / (q.totient : ℝ)| ≤ R := by
+  classical
+  let : NeZero q := ⟨hq.ne'⟩
+  let u := ZMod.unitOfCoprime a ha
+  let w : DirichletCharacter ℂ q → ℂ := fun χ => χ (↑(u⁻¹) : ZMod q)
+  have hfilter :
+    (Finset.Ioc 0 ⌊y⌋₊).filter (fun n : ℕ => (u : ZMod q) = (n : ZMod q)) =
+      (Finset.Ioc 0 ⌊y⌋₊).filter (fun n => n % q = a % q) := by
+    ext n
+    simp only [u, Finset.mem_filter, ZMod.coe_unitOfCoprime, ZMod.natCast_eq_natCast_iff']
+    exact and_congr_right (fun _ => eq_comm)
+  have hsum :
+    (∑ χ, w χ * Arithmetic.characterMangoldtSum y χ) =
+      (q.totient : ℂ) * (psiInProgression y q a : ℂ) := by
+    have hs :=
+      Arithmetic.sum_character_weighted_eq_progression u (Finset.Ioc 0 ⌊y⌋₊)
+        (fun n => (ArithmeticFunction.vonMangoldt n : ℂ))
+    rw [hfilter] at hs
+    simpa only [w, Arithmetic.characterMangoldtSum, psiInProgression, Complex.ofReal_sum] using hs
+  have hmain : (∑ χ, w χ * (if χ = 1 then (y : ℂ) else 0)) = (y : ℂ) := by
+    rw [Finset.sum_eq_single (1 : DirichletCharacter ℂ q)]
+    · simp only [w, MulChar.one_apply (Units.isUnit (u⁻¹)), one_mul, ite_true]
+    · intro χ _ hχ
+      simp only [ite_eq_right hχ, mul_zero]
+    · exact fun hn => (hn (Finset.mem_univ _)).elim
+  have herrors :
+    ‖(q.totient : ℂ) * (psiInProgression y q a : ℂ) - (y : ℂ)‖ ≤ (q.totient : ℝ) * R := by
+    have hpoint (χ : DirichletCharacter ℂ q) :
+      ‖w χ * Arithmetic.characterMangoldtSum y χ - w χ * (if χ = 1 then (y : ℂ) else 0)‖ ≤ R := by
+      rw [← mul_sub, norm_mul]
+      exact (mul_le_of_le_one_left (norm_nonneg _) (DirichletCharacter.norm_le_one χ _)).trans (h χ)
+    rw [← hsum, ← hmain, ← Finset.sum_sub_distrib]
+    calc
+      _ ≤ ∑ χ : DirichletCharacter ℂ q, R :=
+        (norm_sum_le _ _).trans (Finset.sum_le_sum (fun χ _ => hpoint χ))
+      _ = _ := by
+        rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, ← Nat.card_eq_fintype_card,
+          DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q]
+  have hφ : 0 < (q.totient : ℝ) := Nat.cast_pos.mpr (Nat.totient_pos.mpr hq)
+  have heq :
+    (q.totient : ℂ) * (psiInProgression y q a : ℂ) - (y : ℂ) =
+      ((q.totient : ℝ) * (psiInProgression y q a - y / (q.totient : ℝ)) : ℝ) := by
+    rw [mul_sub, mul_comm (q.totient : ℝ) (y / (q.totient : ℝ)), div_mul_cancel₀ _ hφ.ne']
+    push_cast only [Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_natCast]
+  rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos hφ] at herrors
+  exact le_of_mul_le_mul_left herrors hφ
+
+/-- Error bounds for primitive character sums transfer to each reduced
+progression. Add the missing Euler-factor mass at the ambient modulus
+before averaging over characters, retaining the principal main term. -/
+theorem psi_error_le_of_primitive_errors {q a : ℕ} (hq : 0 < q) (ha : a.Coprime q) {y R : ℝ}
+    (hy : 1 ≤ y)
+    (hprimitive :
+      ∀ d : ℕ,
+        d ∣ q →
+          ∀ χ : DirichletCharacter ℂ d,
+            χ.IsPrimitive →
+              ‖Arithmetic.characterMangoldtSum y χ -
+                    @ite ℂ (χ = 1) (Classical.propDecidable _) (y : ℂ) 0‖ ≤
+                R) :
+    |psiInProgression y q a - y / (q.totient : ℝ)| ≤
+      R + (q.primeFactors.card : ℝ) * Real.log y := by
+  classical
+  let : NeZero q := ⟨hq.ne'⟩
+  apply psi_error_le_of_character_errors hq ha
+  intro χ
+  have he : (if χ.primitiveCharacter = 1 then (y : ℂ) else 0) = (if χ = 1 then (y : ℂ) else 0) := by
+    by_cases h : χ = 1
+    · subst χ
+      rw [DirichletCharacter.primitiveCharacter_one, ite_eq_left rfl, ite_eq_left rfl]
+    · rw [ite_eq_right (Arithmetic.primitiveCharacter_ne_one χ h), ite_eq_right h]
+  have hp :=
+    hprimitive χ.conductor χ.conductor_dvd_level χ.primitiveCharacter
+      χ.primitiveCharacter_isPrimitive
+  rw [he] at hp
+  have hm := Arithmetic.norm_characterMangoldt_sub_primitive hq.ne' χ hy
+  calc
+    _ ≤
+        ‖Arithmetic.characterMangoldtSum y χ -
+              Arithmetic.characterMangoldtSum y χ.primitiveCharacter‖ +
+          ‖Arithmetic.characterMangoldtSum y χ.primitiveCharacter -
+              (if χ = 1 then (y : ℂ) else 0)‖ :=
+      norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ _ := (add_le_add hm hp).trans_eq (add_comm _ _)
+
+/-- The level-wise density input needed for the `2.31` window. Count
+primitive zeros of conductors dividing the level, including multiplicity,
+at dyadic heights in the strip starting at `73/125`. -/
+def LevelDensity231 (C : ℝ) : Prop :=
+  ∀ R T n : ℕ,
+    0 < n →
+      n ≤ R →
+        let S :=
+          (DirichletLFunction.LogFreeDensity.occurrenceLedger R (73 / 125) T).filter
+            (fun o ↦ o.1.val + 1 ∣ n)
+        ∀ σ : ℝ,
+          73 / 125 ≤ σ →
+            σ ≤ 1 →
+            ∀ j : ℕ,
+              (((S.filter
+                          (fun o ↦
+                            σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).filter
+                      (fun o ↦
+                        |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
+                          (2 ^ (j + 1) : ℕ))).card :
+                  ℝ) ≤
+                C * Real.exp ((2401 / 1000) * Real.log n * (1 - σ)) *
+                  ((2 ^ (j + 1) : ℕ) : ℝ) ^ ((2401 / 1000 : ℝ) * (1 - σ))
+
+/-- A density bound at the progression level itself and at integer heights
+supplies the dyadic input, even when the construction uses a larger ambient
+conductor cutoff. The count comparison preserves analytic multiplicity. -/
+theorem levelDensity231_of_rectangle {C : ℝ}
+    (h :
+      ∀ n J : ℕ,
+        0 < n →
+          2 ≤ J →
+          ∀ σ : ℝ,
+            73 / 125 ≤ σ →
+              σ ≤ 1 →
+              (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                      (fun o ↦ o.1.val + 1 ∣ n)).card :
+                  ℝ) ≤
+                C * ((n : ℝ) * J) ^ ((2401 / 1000 : ℝ) * (1 - σ))) :
+    LevelDensity231 C := by
+  intro R T n hn hnR
+  dsimp only
+  intro σ hσ hσ' j
+  let J := 2 ^ (j + 1)
+  have hJ : 2 ≤ J := by exact Nat.le_self_pow (Nat.succ_ne_zero j) 2
+  have hcard :=
+    (Nat.cast_le (α := ℝ)).mpr
+      (DirichletLFunction.LogFreeDensity.card_level_ledger_le (T := T) (J := J) (σ₀ := 73 / 125)
+        (σ := σ) hn hnR)
+  refine hcard.trans ((h n J hn hJ σ hσ hσ').trans_eq ?_)
+  have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have he : Real.log n * ((2401 / 1000 : ℝ) * (1 - σ)) = (2401 / 1000) * Real.log n * (1 - σ) := by
+    ring
+  rw [Real.mul_rpow hn₀.le (Nat.cast_nonneg J), Real.rpow_def_of_pos hn₀, he, ← mul_assoc]
+
+/-- On any fixed logarithmic-width strip next to one, the existing
+family density theorem gives a uniform bound for the fixed-level count.
+The bound includes all primitive zeros and their analytic multiplicities. -/
+theorem level_rectangle_near_one {n J : ℕ} (hJ : 2 ≤ J) {σ L : ℝ} (hσ₀ : 1 / 2 ≤ σ) (hσ₁ : σ ≤ 1)
+    (hgap : (1 - σ) * Real.log (((n + 1 : ℕ) : ℝ) * J) ≤ L) :
+    let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+    let C := DirichletLFunction.LogFreeDensity.familyDensityCoeff
+    (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+            (fun o ↦ o.1.val + 1 ∣ n)).card :
+        ℝ) ≤
+      C * Real.exp (A * L) := by
+  dsimp only
+  let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+  let C := DirichletLFunction.LogFreeDensity.familyDensityCoeff
+  obtain ⟨hA, hC, hD⟩ := DirichletLFunction.LogFreeDensity.familyDensity_at
+  let δ := A * (1 - σ)
+  have hδ : 0 ≤ δ := mul_nonneg hA.le (sub_nonneg.mpr hσ₁)
+  have hf :=
+    DirichletLFunction.LogFreeDensity.familyNat_rpow_le n J σ C δ hσ₁ hC.le hδ hJ
+      (fun T hT ↦ hD T hT σ hσ₀ hσ₁)
+  rw [DirichletLFunction.LogFreeDensity.familyNat_ledger_card] at hf
+  refine ((Nat.cast_le (α := ℝ)).mpr (Finset.card_filter_le _ _)).trans (hf.trans ?_)
+  have h₁ : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos n)
+  have h₂ : (0 : ℝ) < J := Nat.cast_pos.mpr (lt_of_lt_of_le (by decide : 0 < 2) hJ)
+  rw [mul_assoc, Real.rpow_eq_pow, Real.rpow_eq_pow, ← Real.mul_rpow h₁.le h₂.le,
+    Real.rpow_def_of_pos (mul_pos h₁ h₂)]
+  apply mul_le_mul_of_nonneg_left _ hC.le
+  apply Real.exp_le_exp.mpr
+  change Real.log (((n + 1 : ℕ) : ℝ) * J) * (A * (1 - σ)) ≤ A * L
+  calc
+    _ = A * ((1 - σ) * Real.log (((n + 1 : ℕ) : ℝ) * J)) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hgap hA.le
+
+/-- To obtain the exponent-`2401/1000` density input, a fixed-level
+rectangle bound is only needed outside a fixed logarithmic-width strip
+next to one. Inside that strip, increase the absolute density constant
+using the already-proved family bound. -/
+theorem levelDensity231_of_outside_near_one {C L : ℝ} (hC : 0 ≤ C)
+    (h :
+      ∀ n J : ℕ,
+        0 < n →
+          2 ≤ J →
+          ∀ σ : ℝ,
+            73 / 125 ≤ σ →
+              σ ≤ 1 →
+              L < (1 - σ) * Real.log (((n + 1 : ℕ) : ℝ) * J) →
+              (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                      (fun o ↦ o.1.val + 1 ∣ n)).card :
+                  ℝ) ≤
+                C * ((n : ℝ) * J) ^ ((2401 / 1000 : ℝ) * (1 - σ))) :
+    ∃ C' : ℝ, 0 ≤ C' ∧ LevelDensity231 C' := by
+  let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+  let K := DirichletLFunction.LogFreeDensity.familyDensityCoeff * Real.exp (A * L)
+  have hK : 0 ≤ K :=
+    mul_nonneg DirichletLFunction.LogFreeDensity.familyDensity_at.2.1.le (Real.exp_pos _).le
+  refine ⟨C + K, add_nonneg hC hK, levelDensity231_of_rectangle ?_⟩
+  intro n J hn hJ σ hσ₀ hσ₁
+  let W := ((n : ℝ) * J) ^ ((2401 / 1000 : ℝ) * (1 - σ))
+  have hn₁ : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hJ₁ : (1 : ℝ) ≤ J := by exact_mod_cast (Nat.le_trans (by decide : 1 ≤ 2) hJ)
+  have hW : 1 ≤ W :=
+    Real.one_le_rpow (one_le_mul_of_one_le_of_one_le hn₁ hJ₁)
+      (mul_nonneg (by norm_num only) (sub_nonneg.mpr hσ₁))
+  by_cases hg : L < (1 - σ) * Real.log (((n + 1 : ℕ) : ℝ) * J)
+  · exact
+      (h n J hn hJ σ hσ₀ hσ₁ hg).trans
+        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hK) (zero_le_one.trans hW))
+  · have hnear :=
+      level_rectangle_near_one (n := n) hJ ((by norm_num only : (1 / 2 : ℝ) ≤ 73 / 125).trans hσ₀)
+        hσ₁ (le_of_not_gt hg)
+    exact
+      hnear.trans
+        ((le_add_of_nonneg_left hC : K ≤ C + K).trans
+          (le_mul_of_one_le_right (add_nonneg hC hK) hW))
+
+/-- The level density input gives a common bounded exceptional set for the
+whole `83/200` distribution window. Round the ambient scale up once and use
+the single-argument half-scale estimate at every point of the window. -/
+theorem eventually_theta_window_231 {C : ℝ} (hC : 0 ≤ C) (hd : LevelDensity231 C) :
+    ∃ B : ℕ,
+      ∀ᶠ X : ℝ in Filter.atTop,
+        ∃ E : Finset ℕ,
+          E.card ≤ B ∧
+            (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow (83 / 200) X E := by
+  obtain ⟨b, hb, H, hH, Y, hY, hf⟩ :=
+    DirichletLFunction.LogFreeDensity.halfFamily_small_of_density_231 (κ := 4) (k := 2)
+      (by norm_num only : (0 : ℝ) < 1 / 120) (by norm_num only) hC
+  have he := DirichletLFunction.LogFreeDensity.eventually_exceptional_height_data hb H 4 (by decide)
+  obtain ⟨R₀, hR₀⟩ := Filter.eventually_atTop.mp (hf.and he)
+  obtain ⟨V, hV⟩ := Filter.eventually_atTop.mp eventually_theta_of_half_error_231
+  let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+  let K := DirichletLFunction.LogFreeDensity.familyDensityCoeff
+  refine ⟨⌈K * Real.exp (A * b)⌉₊, ?_⟩
+  have hβ : (0 : ℝ) < 1 - 83 / 200 := by norm_num only
+  have hpow := (tendsto_rpow_atTop hβ).eventually_ge_atTop (max Y V)
+  filter_upwards [hpow, Filter.eventually_ge_atTop (max (R₀ : ℝ) 3)] with X hX hX'
+  let R := ⌈X⌉₊
+  have hXR : X ≤ (R : ℝ) := Nat.le_ceil X
+  have hR : R₀ ≤ R := by exact_mod_cast (le_max_left (R₀ : ℝ) 3 |>.trans (hX'.trans hXR))
+  obtain ⟨hf, he⟩ := hR₀ R hR
+  have hX₃ : 3 ≤ X := (le_max_right _ _).trans hX'
+  have hX₀ : 0 < X := by linarith only [hX₃]
+  have hX₁ : 1 ≤ X := by linarith only [hX₃]
+  let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H (1 - b / Real.log R)
+  refine ⟨E, he.1, he.2.1, he.2.2, ?_⟩
+  intro x hxl hxu n a hn hprod hav ha
+  let : NeZero n := ⟨hn.ne'⟩
+  have hxY : Y ≤ x := ((le_max_left _ _).trans hX).trans hxl
+  have hxV : V ≤ x := ((le_max_right _ _).trans hX).trans hxl
+  have hx₀ : 0 < x := by linarith only [hY, hxY]
+  have hxpow : (n : ℝ) ≤ x ^ (83 / 200 : ℝ) := by
+    have hp := Real.rpow_le_rpow hx₀.le hxu hβ.le
+    apply (le_of_mul_le_mul_right ?_ (Real.rpow_pos_of_pos hx₀ (1 - 83 / 200)))
+    calc
+      (n : ℝ) * x ^ (1 - 83 / 200 : ℝ) ≤ (n : ℝ) * X ^ (1 - 83 / 200 : ℝ) :=
+        mul_le_mul_of_nonneg_left hp (Nat.cast_nonneg n)
+      _ ≤ x := hprod
+      _ = x ^ (83 / 200 : ℝ) * x ^ (1 - 83 / 200 : ℝ) := by
+        rw [← Real.rpow_add hx₀, show (83 / 200 + (1 - 83 / 200) : ℝ) = 1 by ring, Real.rpow_one]
+  have hnR : n ≤ R := by
+    have hnx :=
+      hxpow.trans
+        ((Real.rpow_le_rpow_of_exponent_le (by linarith only [hY, hxY] : 1 ≤ x)
+              (by norm_num only : (83 / 200 : ℝ) ≤ 1)).trans_eq
+          (Real.rpow_one x))
+    exact_mod_cast hnx.trans (hxu.trans hXR)
+  have hRx : x + 3 ≤ (R : ℝ) ^ (2 : ℝ) := by
+    rw [Real.rpow_two]
+    exact
+      (show x + 3 ≤ X ^ 2 by nlinarith only [hxu, hX₃, sq_nonneg (X - 3)]).trans
+        ((sq_le_sq₀ hX₀.le (Nat.cast_nonneg R)).mpr hXR)
+  have hscale : Real.log R ≤ 4 * Real.log x := by
+    have hRc : (R : ℝ) ≤ 2 * X := by linarith only [Nat.ceil_lt_add_one hX₀.le, hX₁]
+    have h₁ := Real.log_le_log (hX₀.trans_le hXR) hRc
+    rw [Real.log_mul (by norm_num only) (ne_of_gt hX₀)] at h₁
+    have h₂ := Real.log_le_log (Real.rpow_pos_of_pos hX₀ (1 - 83 / 200)) hxl
+    rw [Real.log_rpow hX₀] at h₂
+    have h₃ := Real.log_le_log (by norm_num only : (0 : ℝ) < 2) (by linarith only [hX₃] : 2 ≤ X)
+    linarith only [h₁, h₂, h₃, Real.log_nonneg hX₁]
+  classical
+  have hhalf :=
+    hf x hxY hRx hscale n hnR hxpow hav (hd R (⌈x⌉₊ + 2) n hn hnR)
+      ((Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1)
+      (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
+  exact hV x hxV n a ha hxpow (by simpa only [one_div_mul_eq_div] using hhalf)
+
+end PseudoPrime.AnalyticNumberTheory.AGP

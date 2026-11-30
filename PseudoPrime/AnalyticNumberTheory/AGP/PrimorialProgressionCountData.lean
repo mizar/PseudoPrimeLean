@@ -15,24 +15,16 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.PrimorialP2SeedBridge
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
-/--
-Inputs: a fixed exponent and exceptional-set bound, together with the small-modulus
-theta supply at every sufficiently large scale.
-
-Claim: these data construct `AGPProgressionCountDataExists` without assuming the
-initial uniform Proposition 1.5 count.
-
-Proof: choose the coefficient from the exceptional-set budget, use the primorial P2
-bridge to build full-divisor auxiliary data, then apply the theta and coarse-sieve
-progression-count construction.
-
-Role: joins the proposed narrow theta interface to the final finite progression data.
-The theta supply itself remains the analytic input to be proved unconditionally.
--/
-theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 2 ≤ J)
+/-- At a specified second-stage scale, apply the theta supply and the
+coefficient-60 sieve to produce concrete progression-count data.
+The output retains the auxiliary modulus and the exact fifth-power scale. -/
+theorem countData_at_primorial_scale {W : Finset ℕ} {C x₀ J D Y : ℕ} {c₀ : ℝ}
+    (aux : AGPProgressionAuxiliaryData W C c₀ x₀ 256) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128)
+    (hY : 2 ^ 56 ≤ Y) (hAuxScale : aux.x = Y ^ 5) (hqleY : aux.q ≤ Y) (hx₀Y : x₀ ≤ Y)
+    (hdivisorScale : ∀ d, d ∣ aux.L → (4 * d) ^ J ≤ Y)
     (hSupply :
       ∀ Z : ℕ,
-        Xtheta ≤ Z →
+        x₀ ≤ Z →
           ∃ E : Finset ℕ,
             E.card ≤ D ∧
               (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
@@ -46,53 +38,18 @@ theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 2 ≤ J)
                   (∀ e ∈ E, ¬e ∣ d * m) →
                   (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
                     thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a) :
-    AGPProgressionCountDataExists := by
-  let c₀ : ℝ := 1 / (128 * (2 ^ D : ℝ))
-  let x₀ : ℕ := max 2 Xtheta
-  have hpowPos : 0 < (2 ^ D : ℝ) := by positivity
-  have hc₀ : 0 < c₀ := by
-    dsimp only [c₀]
-    exact one_div_pos.mpr (mul_pos (by norm_num only : (0 : ℝ) < 128) hpowPos)
-  have hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128 := by
-    dsimp only [c₀]
-    field_simp [ne_of_gt hpowPos]
-    norm_num only
+    ∃ data : AGPProgressionCountData W C c₀ x₀, data.L = aux.L ∧ data.x = Y ^ 5 ∧ data.q ≤ Y := by
   have hbetaQuarter : (1 / 4 : ℝ) < fifthPowerProgressionAverageCoeff 60 (1 / 256) := by
     rw [fifthPowerAverage_sixty_values.1]; norm_num only
   have hbeta : 0 < fifthPowerProgressionAverageCoeff 60 (1 / 256) :=
     lt_trans (by norm_num only : (0 : ℝ) < 1 / 4) hbetaQuarter
   have hcoeffmargin : 16 * (2 ^ D : ℝ) * c₀ < fifthPowerProgressionAverageCoeff 60 (1 / 256) := by
     calc
-      16 * (2 ^ D : ℝ) * c₀ = 1 / 8 := by
-        dsimp only [c₀]
-        field_simp [ne_of_gt hpowPos]
-        norm_num only
+      16 * (2 ^ D : ℝ) * c₀ = 16 * (c₀ * (2 ^ D : ℝ)) := by ring
+      _ ≤ 16 * (1 / 128 : ℝ) := mul_le_mul_of_nonneg_left hfactor (by norm_num only)
       _ < 1 / 4 := by norm_num only
       _ < fifthPowerProgressionAverageCoeff 60 (1 / 256) := hbetaQuarter
-  have hXtheta : Xtheta ≤ x₀ := le_max_right _ _
-  have hSupply' :
-    ∀ Z : ℕ,
-      x₀ ≤ Z →
-        ∃ E : Finset ℕ,
-          E.card ≤ D ∧
-            (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
-            ∀ m d a : ℕ,
-              (m = 1 ∨ m = 4) →
-                0 < d →
-                Nat.Coprime d m →
-                1 < d * m →
-                (d * m) ^ J ≤ Z →
-                Nat.Coprime a (d * m) →
-                (∀ e ∈ E, ¬e ∣ d * m) →
-                (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
-                  thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a := by
-    intro Z hZ
-    exact hSupply Z (le_trans hXtheta hZ)
-  refine ⟨c₀, hc₀, x₀, le_max_left _ _, ?_⟩
-  intro W C hWpos
-  obtain ⟨Y, aux, hY, hAuxScale, hqleY, hx₀Y, hdivisorScale⟩ :=
-    exists_full_divisor_data_of_p2_primorial (R := 256) hc₀ hJ (by decide) W C D x₀ hfactor hSupply'
-  obtain ⟨E, hEcard, hEindividual, hTheta⟩ := hSupply' Y hx₀Y
+  obtain ⟨E, hEcard, hEindividual, hTheta⟩ := hSupply Y hx₀Y
   have hEconditions : (∀ e ∈ E, 1 < e) ∧ ∀ e ∈ E, ¬e ∣ 4 := by
     constructor
     · intro e he
@@ -177,9 +134,122 @@ theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 2 ≤ J)
     countData_fifthPower_brunTitchmarsh W C c₀ x₀ Y x₀ y D T E 60 (1 / 256) (by norm_num only) aux
       hY (by rfl) hcoeff hEconditions hEcard hAuxScale rfl rfl hpos hd hdm htheta hrecip hBT
       hcoeffmargin
-  refine ⟨Y, data, hY, ?_, ?_⟩
-  · rfl
-  · change aux.q ≤ Y
-    exact hqleY
+  exact ⟨data, rfl, rfl, hqleY⟩
+
+/--
+Inputs: a fixed exponent and exceptional-set bound, together with the small-modulus
+theta supply at every sufficiently large scale.
+
+Claim: these data construct `AGPProgressionCountDataExists` without assuming the
+initial uniform Proposition 1.5 count.
+
+Proof: choose the coefficient from the exceptional-set budget, use the primorial P2
+bridge to build full-divisor auxiliary data, then apply the theta and coarse-sieve
+progression-count construction.
+
+Role: joins the proposed narrow theta interface to the final finite progression data.
+The theta supply itself remains the analytic input to be proved unconditionally.
+-/
+theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 1 ≤ J)
+    (hSupply :
+      ∀ Z : ℕ,
+        Xtheta ≤ Z →
+          ∃ E : Finset ℕ,
+            E.card ≤ D ∧
+              (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
+              ∀ m d a : ℕ,
+                (m = 1 ∨ m = 4) →
+                  0 < d →
+                  Nat.Coprime d m →
+                  1 < d * m →
+                  (d * m) ^ J ≤ Z →
+                  Nat.Coprime a (d * m) →
+                  (∀ e ∈ E, ¬e ∣ d * m) →
+                  (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
+                    thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a) :
+    AGPProgressionCountDataExists := by
+  let c₀ : ℝ := 1 / (128 * (2 ^ D : ℝ))
+  let x₀ : ℕ := max 2 Xtheta
+  have hpowPos : 0 < (2 ^ D : ℝ) := by positivity
+  have hc₀ : 0 < c₀ := by
+    dsimp only [c₀]
+    exact one_div_pos.mpr (mul_pos (by norm_num only : (0 : ℝ) < 128) hpowPos)
+  have hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128 := by
+    dsimp only [c₀]
+    field_simp [ne_of_gt hpowPos]
+    norm_num only
+  have hXtheta : Xtheta ≤ x₀ := le_max_right _ _
+  have hSupply' :
+    ∀ Z : ℕ,
+      x₀ ≤ Z →
+        ∃ E : Finset ℕ,
+          E.card ≤ D ∧
+            (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
+            ∀ m d a : ℕ,
+              (m = 1 ∨ m = 4) →
+                0 < d →
+                Nat.Coprime d m →
+                1 < d * m →
+                (d * m) ^ J ≤ Z →
+                Nat.Coprime a (d * m) →
+                (∀ e ∈ E, ¬e ∣ d * m) →
+                (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
+                  thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a := by
+    intro Z hZ
+    exact hSupply Z (le_trans hXtheta hZ)
+  refine ⟨c₀, hc₀, x₀, le_max_left _ _, ?_⟩
+  intro W C hWpos
+  obtain ⟨Y, aux, hY, hAuxScale, hqleY, hx₀Y, hdivisorScale⟩ :=
+    exists_full_divisor_data_of_p2_primorial (R := 256) hc₀ hJ (by decide) W C D x₀ hfactor hSupply'
+  obtain ⟨data, _, hx, hq⟩ :=
+    countData_at_primorial_scale aux hfactor hY hAuxScale hqleY hx₀Y hdivisorScale hSupply'
+  exact ⟨Y, data, hY, hx, hq⟩
+
+/-- Lower both cutoffs while retaining all divisors of the same seed modulus.
+The logarithmic coefficient increases, so the original strict margin suffices. -/
+theorem auxiliaryData_reduce_scale {W : Finset ℕ} {C x₀ R Y Y₀ q : ℕ} {c₀ : ℝ}
+    (aux : AGPProgressionAuxiliaryData W C c₀ x₀ R) (hc₀ : 0 ≤ c₀) (hY : 1 < Y)
+    (hOld : aux.x = Y₀ ^ 5) (hYY : Y ≤ Y₀) (hx₀ : x₀ ≤ Y ^ 5)
+    (hpow : aux.L.primeFactors.card ^ 4 ≤ Y ^ 5) (hL : aux.L ≤ Y ^ 2) (hq : q ≤ aux.q)
+    (hC : max C (W.sup id) ≤ q) (hfactor : ∀ r, r ∣ aux.L → r.Prime → r ≤ q) :
+    ∃ reduced : AGPProgressionAuxiliaryData W C c₀ x₀ R,
+      reduced.L = aux.L ∧ reduced.q = q ∧ reduced.x = Y ^ 5 := by
+  have hx : Y ^ 5 ≤ aux.x := hOld ▸ Nat.pow_le_pow_left hYY 5
+  have hne := (Nat.zero_lt_two.trans aux.hL).ne'
+  have hnewDiv :
+    restrictedDivisors aux.L (reliableProp15DivisorCutoff (Y ^ 5)) = aux.L.divisors := by
+    rw [prop15Cutoff_fifthPower_eq_square Y (Nat.zero_lt_one.trans hY)]
+    exact restrictedDivisors_eq_divisors_of_le hne hL
+  have holdDiv : restrictedDivisors aux.L (reliableProp15DivisorCutoff aux.x) = aux.L.divisors := by
+    apply restrictedDivisors_eq_divisors_of_le hne
+    rw [hOld, prop15Cutoff_fifthPower_eq_square Y₀ (Nat.zero_lt_one.trans (hY.trans_le hYY))]
+    exact hL.trans (Nat.pow_le_pow_left hYY 2)
+  have hlog : 0 < Real.log ((Y ^ 5 : ℕ) : ℝ) := by
+    apply Real.log_pos
+    exact_mod_cast hY.trans_le (Nat.le_self_pow (by decide : 5 ≠ 0) Y)
+  have hco : reliableProp15Coefficient c₀ 4 aux.x ≤ reliableProp15Coefficient c₀ 4 (Y ^ 5) := by
+    unfold reliableProp15Coefficient
+    have hφ : 0 < (Nat.totient 4 : ℝ) := by exact_mod_cast Nat.totient_pos.mpr (by decide : 0 < 4)
+    exact
+      div_le_div_of_nonneg_left hc₀ (mul_pos hφ hlog)
+        (mul_le_mul_of_nonneg_left
+          (Real.log_le_log (by exact_mod_cast Nat.pow_pos (Nat.zero_lt_one.trans hY))
+            (by exact_mod_cast hx))
+          hφ.le)
+  have hmargin := aux.hlower
+  rw [holdDiv] at hmargin
+  have hq' :
+    ((2 ^ W.card * ⌊(ArithmeticFunction.carmichael aux.L : ℝ) * Real.log aux.L⌋₊ + q : ℕ) : ℝ) ≤
+      ((2 ^ W.card * ⌊(ArithmeticFunction.carmichael aux.L : ℝ) * Real.log aux.L⌋₊ + aux.q : ℕ) :
+        ℝ) := by
+    exact_mod_cast Nat.add_le_add_left hq _
+  have hnewMargin :=
+    hq'.trans_lt (hmargin.trans_le (mul_le_mul_of_nonneg_right hco (Nat.cast_nonneg _)))
+  rw [← hnewDiv] at hnewMargin
+  exact
+    ⟨⟨aux.L, q, Y ^ 5, aux.hL, hx₀,
+        ⟨aux.hProp15Input.1, aux.hProp15Input.2.1, hpow, aux.hProp15Input.2.2.2⟩, aux.hReciprocal,
+        hC, hfactor, aux.hlambda, hnewMargin⟩,
+      rfl, rfl, rfl⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP

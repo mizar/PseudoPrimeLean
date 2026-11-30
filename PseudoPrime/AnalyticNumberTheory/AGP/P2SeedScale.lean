@@ -18,6 +18,16 @@ Finite parameter estimates and scale selection for the second AGP progression st
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
+/-- Every integer exponent at least ten and at least `A` makes the power of two
+dominate `A * u ^ 2`, by the cubic lower bound for powers of two. -/
+theorem powTwo_dominates_square {A : ℝ} {u : ℕ} (hu : 10 ≤ u) (hA : A ≤ u) :
+    A * (u : ℝ) ^ 2 ≤ (2 : ℝ) ^ u := by
+  have hcube : (u : ℝ) ^ 3 ≤ (2 : ℝ) ^ u := by exact_mod_cast powTwo_ge_cube hu
+  calc
+    _ ≤ (u : ℝ) * (u : ℝ) ^ 2 := mul_le_mul_of_nonneg_right hA (sq_nonneg _)
+    _ = (u : ℝ) ^ 3 := by rw [← pow_succ']
+    _ ≤ _ := hcube
+
 /--
 Inputs: a real coefficient `A`.
 
@@ -54,32 +64,16 @@ Inputs: a real coefficient `A` and a natural lower cutoff `U`.
 
 Claim: some `u ≥ U` satisfies `A * u ^ 2 ≤ 2 ^ u`.
 
-Proof: use the eventual lower bound for `exp (u * log 2) / u ^ 2` and choose the maximum
-of its threshold and `U`.
+Proof: use the cubic lower bound at the maximum of `U` and the natural ceiling of `A`.
 
 Role: lets the seed scale satisfy growth and arithmetic cutoff conditions simultaneously.
 -/
 theorem exists_nat_pow_two_dominates_square_from (A : ℝ) (U : ℕ) (hU : 10 ≤ U) :
     ∃ u : ℕ, U ≤ u ∧ A * (u : ℝ) ^ 2 ≤ (2 : ℝ) ^ u := by
-  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
-  have hlim := (tendsto_exp_mul_div_rpow_atTop 2 (Real.log 2) hlog).comp tendsto_natCast_atTop_atTop
-  have htarget : ∀ᶠ x : ℝ in Filter.atTop, A ≤ x := Filter.eventually_atTop.2 ⟨A, fun _ hx => hx⟩
-  have hevent : ∀ᶠ u : ℕ in Filter.atTop, A ≤ Real.exp (Real.log 2 * (u : ℝ)) / (u : ℝ) ^ (2 : ℝ) :=
-    hlim.eventually htarget
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 hevent
-  let u := max N U
-  have huN : N ≤ u := le_max_left _ _
-  have huU : U ≤ u := le_max_right _ _
-  have hratio := hN u huN
-  refine ⟨u, huU, ?_⟩
-  have hpow : Real.exp (Real.log 2 * (u : ℝ)) = (2 : ℝ) ^ u := by
-    rw [← Real.rpow_natCast]
-    rw [Real.rpow_def_of_pos (by norm_num only : (0 : ℝ) < 2)]
-  have hden : (u : ℝ) ^ (2 : ℝ) = (u : ℝ) ^ 2 := Real.rpow_natCast _ _
-  rw [hpow, hden] at hratio
-  have huPos : 0 < u := lt_of_lt_of_le (by omega) (le_trans hU huU)
-  apply (le_div_iff₀ (sq_pos_of_pos (by exact_mod_cast huPos))).1
-  exact hratio
+  let u := max U ⌈A⌉₊
+  have hUu : U ≤ u := le_max_left _ _
+  have hAu : A ≤ (u : ℝ) := (Nat.le_ceil A).trans (Nat.cast_le.mpr (le_max_right _ _))
+  exact ⟨u, hUu, powTwo_dominates_square (hU.trans hUu) hAu⟩
 
 /--
 Inputs: positive parameters `c₀`, `J`, `u`, and `z`, together with the floor-defined
@@ -179,6 +173,11 @@ theorem log_primorial_fifth_power_pow_two_le {u J : ℕ} (hu : 1 ≤ u) :
       exact hfinal
     _ = 10 * (J : ℝ) * ((2 ^ u : ℕ) : ℝ) * (u : ℝ) * Real.log (2 : ℝ) := by ring
 
+/-- An integer starting exponent for the P2 floor count. The two ceilings enforce
+the count growth and the cutoff parameter for every exponent above this threshold. -/
+noncomputable def p2FloorScaleStart (c₀ K : ℝ) (J U : ℕ) : ℕ :=
+  max U (max (⌈c₀ / (20 * Real.log 2)⌉₊ + 1) ⌈40 * (J : ℝ) * K * Real.log 2 / c₀⌉₊)
+
 /--
 Inputs: positive real coefficients `c₀`, `K`, a positive natural exponent `J`, and a
 lower cutoff `U₀ ≥ 10`.
@@ -190,15 +189,13 @@ strict floor inequality to the resulting lower bound for the floor argument.
 
 Role: lets P2 scale selection meet fixed lower bounds as well as its growth conditions.
 -/
-theorem exists_p2_floor_count_gt_linear_scale_from {c₀ K : ℝ} {J : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J)
-    (hK : 0 < K) (U₀ : ℕ) (hU₀ : 10 ≤ U₀) :
-    ∃ u : ℕ,
-      U₀ ≤ u ∧
-        c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 ∧
-        K * (2 ^ u : ℝ) * (u : ℝ) <
-          (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log (2 : ℝ))) + 1 :
-              ℕ) :
-            ℝ)) := by
+theorem p2_floor_count_at {c₀ K : ℝ} {J : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) (hK : 0 < K) (U₀ : ℕ)
+    (hU₀ : 10 ≤ U₀) {u : ℕ} (hu : p2FloorScaleStart c₀ K J U₀ ≤ u) :
+    U₀ ≤ u ∧
+      c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 ∧
+      K * (2 ^ u : ℝ) * (u : ℝ) <
+        (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log (2 : ℝ))) + 1 : ℕ) :
+          ℝ)) := by
   have hJr : (0 : ℝ) < (J : ℝ) := by exact_mod_cast hJ
   have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
   let A : ℝ := 40 * (J : ℝ) * K * Real.log 2 / c₀
@@ -206,24 +203,18 @@ theorem exists_p2_floor_count_gt_linear_scale_from {c₀ K : ℝ} {J : ℕ} (hc�
     dsimp only [A]
     exact div_pos (mul_pos (mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 40) hJr) hK) hlog2) hc₀
   have hdenU : 0 < 20 * Real.log 2 := mul_pos (by norm_num only : (0 : ℝ) < 20) hlog2
-  let R : ℝ := max (U₀ : ℝ) (c₀ / (20 * Real.log 2))
-  obtain ⟨U, hU⟩ := exists_nat_gt R
-  have hUR : R < (U : ℝ) := by exact_mod_cast hU
-  have hU₀lt : (U₀ : ℝ) < (U : ℝ) := lt_of_le_of_lt (le_max_left _ _) hUR
-  have hU₀Nat : U₀ < U := by exact_mod_cast hU₀lt
-  have hU₀U : U₀ ≤ U := Nat.le_of_lt hU₀Nat
-  have hU10 : 10 ≤ U := by exact le_trans hU₀ hU₀U
-  have hUparam : c₀ / (20 * Real.log 2) < (U : ℝ) := lt_of_le_of_lt (le_max_right _ _) hUR
-  obtain ⟨u, huU, hgrowth⟩ := exists_nat_pow_two_dominates_square_from A U hU10
-  have hu10 : 10 ≤ u := le_trans hU10 huU
-  have hU₀u : U₀ ≤ u := le_trans hU₀U huU
-  have hUu : (U : ℝ) ≤ (u : ℝ) := by exact_mod_cast huU
+  have hU₀u : U₀ ≤ u := (le_max_left _ _).trans hu
+  have hu10 : 10 ≤ u := hU₀.trans hU₀u
+  have hcuts : max (⌈c₀ / (20 * Real.log 2)⌉₊ + 1) ⌈A⌉₊ ≤ u := (le_max_right _ _).trans hu
+  have hceil : ⌈c₀ / (20 * Real.log 2)⌉₊ + 1 ≤ u := (le_max_left _ _).trans hcuts
+  have hUparam : c₀ / (20 * Real.log 2) < (u : ℝ) :=
+    (Nat.le_ceil _).trans_lt (Nat.cast_lt.mpr (Nat.lt_of_succ_le hceil))
+  have hAu : A ≤ (u : ℝ) := (Nat.le_ceil A).trans (Nat.cast_le.mpr ((le_max_right _ _).trans hcuts))
+  have hgrowth := powTwo_dominates_square hu10 hAu
   have huR : (0 : ℝ) < (u : ℝ) := by
     exact_mod_cast (lt_of_lt_of_le (by norm_num only : 0 < 10) hu10)
   have hparamSmall : c₀ < 20 * Real.log 2 * (u : ℝ) := by
-    have hbase : c₀ < (U : ℝ) * (20 * Real.log 2) := (div_lt_iff₀ hdenU).mp hUparam
-    have hmul := mul_le_mul_of_nonneg_right hUu (le_of_lt hdenU)
-    nlinarith only [hbase, hmul]
+    nlinarith only [(div_lt_iff₀ hdenU).mp hUparam]
   have hu4 : (u : ℝ) ≤ (u : ℝ) ^ 4 := by exact_mod_cast Nat.le_self_pow (by norm_num only : 4 ≠ 0) u
   have hparam : c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 :=
     lt_of_lt_of_le hparamSmall (mul_le_mul_of_nonneg_left hu4 (le_of_lt hdenU))
@@ -249,8 +240,30 @@ theorem exists_p2_floor_count_gt_linear_scale_from {c₀ K : ℝ} {J : ℕ} (hc�
   have hfloor :=
     p2_floor_parameter_bounds (J := J) (u := u) (z := 2 ^ u) hc₀ hJ (by omega) (by positivity) rfl
   rw [← hpow] at hfloor
-  refine ⟨u, hU₀u, hparam, ?_⟩
+  refine ⟨hU₀u, hparam, ?_⟩
   exact lt_trans hlinear hfloor.1
+
+/--
+Inputs: positive real coefficients `c₀`, `K`, a positive natural exponent `J`, and a
+lower cutoff `U₀ ≥ 10`.
+
+Claim: for some `u ≥ U₀`, the floor-defined seed count exceeds `K * 2 ^ u * u`.
+
+Proof: choose `u` beyond both the analytic growth threshold and `U₀`, then apply the
+strict floor inequality to the resulting lower bound for the floor argument.
+
+Role: lets P2 scale selection meet fixed lower bounds as well as its growth conditions.
+-/
+theorem exists_p2_floor_count_gt_linear_scale_from {c₀ K : ℝ} {J : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J)
+    (hK : 0 < K) (U₀ : ℕ) (hU₀ : 10 ≤ U₀) :
+    ∃ u : ℕ,
+      U₀ ≤ u ∧
+        c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 ∧
+        K * (2 ^ u : ℝ) * (u : ℝ) <
+          (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log (2 : ℝ))) + 1 :
+              ℕ) :
+            ℝ)) := by
+  exact ⟨_, p2_floor_count_at hc₀ hJ hK U₀ hU₀ le_rfl⟩
 
 /--
 Inputs: positive real coefficients `c₀`, `K`, and a positive natural exponent `J`.
@@ -330,6 +343,10 @@ theorem p2_full_divisor_seed_count_succ_le_cube {c₀ : ℝ} {J u z T : ℕ} (hc
   rw [hT]
   omega
 
+/-- Starting exponent that enforces the logarithmic gap and the minimum count `H`. -/
+noncomputable def p2LogMarginStart (c₀ D H : ℝ) (J U : ℕ) : ℕ :=
+  p2FloorScaleStart c₀ (max (40 * D * (J : ℝ) + 1) H) J U
+
 /--
 Inputs: positive coefficients `c₀` and `D`, a positive exponent `J`, and a lower cutoff
 `U₀ ≥ 10`.
@@ -344,25 +361,22 @@ Proof: make `t` exceed `(40 D J + 1) * 2 ^ u * u`; the primorial logarithm is at
 Role: establishes exponential room for the right side of the boxed P2 concentration bound
 while satisfying an externally chosen lower scale.
 -/
-theorem exists_powTwo_seed_log_margin {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c₀) (hD : 0 < D) (hJ : 0 < J)
-    (U₀ : ℕ) (hU₀ : 10 ≤ U₀) :
-    ∃ u : ℕ,
-      U₀ ≤ u ∧
-        c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 ∧
-        H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        D *
-            Real.log
-              (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
-                    J :
-                  ℕ) :
-                ℝ) <
-          (Nat.floor
-                (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
-                      ℕ) :
-                    ℝ) /
-                  2) :
-              ℝ) *
-            Real.log 2 := by
+theorem powTwo_seed_log_margin_at {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c₀) (hD : 0 < D) (hJ : 0 < J)
+    (U₀ : ℕ) (hU₀ : 10 ≤ U₀) {u : ℕ} (hu : p2LogMarginStart c₀ D H J U₀ ≤ u) :
+    U₀ ≤ u ∧
+      c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 ∧
+      H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
+      D *
+          Real.log
+            (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J :
+                ℕ) :
+              ℝ) <
+        (Nat.floor
+              (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 : ℕ) :
+                  ℝ) /
+                2) :
+            ℝ) *
+          Real.log 2 := by
   have hJr : (0 : ℝ) < (J : ℝ) := by exact_mod_cast hJ
   have hDJ : 0 ≤ D * (J : ℝ) := mul_nonneg (le_of_lt hD) (Nat.cast_nonneg J)
   have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
@@ -370,7 +384,7 @@ theorem exists_powTwo_seed_log_margin {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c�
   have hK : 0 < K := by
     dsimp only [K]
     positivity
-  obtain ⟨u, huU, hparam, hlinear⟩ := exists_p2_floor_count_gt_linear_scale_from hc₀ hJ hK U₀ hU₀
+  obtain ⟨huU, hparam, hlinear⟩ := p2_floor_count_at hc₀ hJ hK U₀ hU₀ hu
   have hu10 : 10 ≤ u := le_trans hU₀ huU
   have hpow : (2 : ℝ) ^ u = ((2 ^ u : ℕ) : ℝ) := by norm_num only [Nat.cast_pow, Nat.cast_ofNat]
   have huR : (10 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu10
@@ -412,7 +426,7 @@ theorem exists_powTwo_seed_log_margin {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c�
   have hltfloor : 10 * D * (J : ℝ) * (2 : ℝ) ^ u * (u : ℝ) < (Nat.floor ((t : ℝ) / 2) : ℝ) := by
     linarith only [hsmall, hfloorHalf]
   have hlog := log_primorial_fifth_power_pow_two_le (u := u) (J := J) (by omega)
-  refine ⟨u, huU, hparam, hthreshold, ?_⟩
+  refine ⟨huU, hparam, hthreshold, ?_⟩
   have hmul := mul_lt_mul_of_pos_right hltfloor hlog2
   have hlogscaled := mul_le_mul_of_nonneg_left hlog (le_of_lt hD)
   calc
@@ -431,6 +445,41 @@ theorem exists_powTwo_seed_log_margin {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c�
             ℝ) *
           Real.log 2 :=
       by simpa only [t, hpow, mul_assoc, mul_left_comm, mul_comm] using hmul
+
+/--
+Inputs: positive coefficients `c₀` and `D`, a positive exponent `J`, and a lower cutoff
+`U₀ ≥ 10`.
+
+Claim: for some seed exponent `u ≥ U₀`, `D * log q` is strictly below
+`floor(t / 2) * log 2`, where `q` is the primorial seed power and `t` is the floor-defined
+seed count.
+
+Proof: make `t` exceed `(40 D J + 1) * 2 ^ u * u`; the primorial logarithm is at most
+`10 J 2 ^ u * u * log 2`, and the natural floor of `t / 2` absorbs the scaled bound.
+
+Role: establishes exponential room for the right side of the boxed P2 concentration bound
+while satisfying an externally chosen lower scale.
+-/
+theorem exists_powTwo_seed_log_margin {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c₀) (hD : 0 < D) (hJ : 0 < J)
+    (U₀ : ℕ) (hU₀ : 10 ≤ U₀) :
+    ∃ u : ℕ,
+      U₀ ≤ u ∧
+        c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 ∧
+        H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
+        D *
+            Real.log
+              (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
+                    J :
+                  ℕ) :
+                ℝ) <
+          (Nat.floor
+                (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
+                      ℕ) :
+                    ℝ) /
+                  2) :
+              ℝ) *
+            Real.log 2 := by
+  exact ⟨_, powTwo_seed_log_margin_at hc₀ hD hJ U₀ hU₀ le_rfl⟩
 
 /--
 Inputs: positive coefficients `c₀` and `D`, and a positive natural exponent `J`.
@@ -598,6 +647,13 @@ theorem p2_q_six_absorbed_by_exp {c₀ q : ℝ} {J w n : ℕ} (hc₀ : 0 < c₀)
       ring
     _ < c₀ * (2 : ℝ) ^ n := mul_lt_mul_of_pos_left hexp hc₀
 
+/-- Starting exponent for the logarithmic gap against the sixth power of the
+primorial scale, with a prescribed minimum seed count. -/
+noncomputable def p2LogGapStart (c₀ : ℝ) (J w U H : ℕ) : ℕ :=
+  let C := 40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀
+  let D := 7 + |Real.log C| / Real.log 2
+  p2LogMarginStart c₀ D (max (H : ℝ) 2) J U
+
 /--
 Inputs: a positive scale `c₀`, a positive exponent `J`, a factor count `w`, and a lower
 cutoff `U₀ ≥ 10`.
@@ -612,29 +668,27 @@ apply the lower-cutoff seed log comparison, and use `q ≥ 2` to absorb its cons
 Role: supplies the logarithmic hypothesis needed to absorb the `q ^ 6` P2 left-side bound
 at any required minimum scale.
 -/
-theorem exists_p2_seed_q_six_loggap_from {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) (U₀ : ℕ)
-    (hU₀ : 10 ≤ U₀) (H : ℕ := primeTailCountThreshold1024) :
-    ∃ u : ℕ,
-      U₀ ≤ u ∧
-        2 ≤ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤
-          ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        2 ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        Real.log (40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀) +
-            6 *
-              Real.log
-                (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
-                      J :
-                    ℕ) :
-                  ℝ) <
-          (Nat.floor
-                (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
-                      ℕ) :
-                    ℝ) /
-                  2) :
-              ℝ) *
-            Real.log 2 := by
+theorem p2_seed_q_six_loggap_at {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) (U₀ : ℕ)
+    (hU₀ : 10 ≤ U₀) (H : ℕ) {u : ℕ} (hu : p2LogGapStart c₀ J w U₀ H ≤ u) :
+    U₀ ≤ u ∧
+      2 ≤ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
+      Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤
+        ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
+      H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
+      2 ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
+      Real.log (40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀) +
+          6 *
+            Real.log
+              (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
+                    J :
+                  ℕ) :
+                ℝ) <
+        (Nat.floor
+              (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 : ℕ) :
+                  ℝ) /
+                2) :
+            ℝ) *
+          Real.log 2 := by
   have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
   let C : ℝ := 40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀
   have hJr : (0 : ℝ) < (J : ℝ) := by exact_mod_cast hJ
@@ -649,8 +703,7 @@ theorem exists_p2_seed_q_six_loggap_from {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c
     dsimp only [D]
     have hratio : 0 ≤ |Real.log C| / Real.log 2 := div_nonneg (abs_nonneg _) (le_of_lt hlog2)
     linarith only [hratio]
-  obtain ⟨u, huU, hparam, hthresholdMax, hDlog⟩ :=
-    exists_powTwo_seed_log_margin hc₀ hD hJ U₀ hU₀ (H := max (H : ℝ) 2)
+  obtain ⟨huU, hparam, hthresholdMax, hDlog⟩ := powTwo_seed_log_margin_at hc₀ hD hJ U₀ hU₀ hu
   have hu10 : 10 ≤ u := le_trans hU₀ huU
   let N : ℕ := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
   let q : ℕ := (N ^ 5) ^ J
@@ -718,9 +771,48 @@ theorem exists_p2_seed_q_six_loggap_from {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c
         nlinarith only [habs]
       _ = D * Real.log (q : ℝ) := by
         dsimp only [D]; ring
-  refine ⟨u, huU, hqNat, htq, hthreshold, htTwo, ?_⟩
+  refine ⟨huU, hqNat, htq, hthreshold, htTwo, ?_⟩
   have hfinal := lt_of_le_of_lt hlogbound hDlog'
   simpa only [C] using hfinal
+
+/--
+Inputs: a positive scale `c₀`, a positive exponent `J`, a factor count `w`, and a lower
+cutoff `U₀ ≥ 10`.
+
+Claim: at some `u ≥ U₀`, the coefficient logarithm plus `6 log q` lies below the
+half-exponential floor margin, for `q` equal to the primorial seed power; its floor count is
+at least two.
+
+Proof: choose a logarithmic multiplier that absorbs the fixed coefficient and sixth power,
+apply the lower-cutoff seed log comparison, and use `q ≥ 2` to absorb its constant.
+
+Role: supplies the logarithmic hypothesis needed to absorb the `q ^ 6` P2 left-side bound
+at any required minimum scale.
+-/
+theorem exists_p2_seed_q_six_loggap_from {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) (U₀ : ℕ)
+    (hU₀ : 10 ≤ U₀) (H : ℕ := primeTailCountThreshold1024) :
+    ∃ u : ℕ,
+      U₀ ≤ u ∧
+        2 ≤ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
+        Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤
+          ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
+        H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
+        2 ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
+        Real.log (40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀) +
+            6 *
+              Real.log
+                (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
+                      J :
+                    ℕ) :
+                  ℝ) <
+          (Nat.floor
+                (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
+                      ℕ) :
+                    ℝ) /
+                  2) :
+              ℝ) *
+            Real.log 2 := by
+  exact ⟨_, p2_seed_q_six_loggap_at (w := w) hc₀ hJ U₀ hU₀ H le_rfl⟩
 
 /--
 Inputs: a positive scale `c₀` and a positive natural exponent `J`.
@@ -871,6 +963,11 @@ theorem exists_p2_full_divisor_concentration_bound {c₀ : ℝ} {J w : ℕ} (hc�
   have hcombine := lt_of_le_of_lt hleft hAbs'
   simpa only [Nat.cast_add, Nat.cast_ofNat, mul_assoc] using hcombine
 
+/-- Starting exponent for the P2 concentration and prime-tail conditions with
+prescribed lower bound `q₀`. The tail threshold depends only on `R`. -/
+noncomputable def p2ConcentrationStart (c₀ : ℝ) (J w q₀ R : ℕ) (hR : 0 < R) : ℕ :=
+  p2LogGapStart c₀ J w (max 10 q₀) (primeTailCountThresholdFor R hR)
+
 /--
 Inputs: a positive seed coefficient, a positive exponent, a factor-count parameter, and a
 required lower bound for the seed modulus.
@@ -884,9 +981,9 @@ estimate, and derive the same cutoff and count margins as the base concentration
 Role: lets the primorial seed scale dominate the prescribed base and finite-base cutoffs before
 the full-divisor modulus is constructed.
 -/
-theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀)
-    (hJ : 0 < J) (q₀ : ℕ) (hR : 0 < R) :
-    ∃ u q t : ℕ,
+theorem p2_concentration_at {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) (q₀ : ℕ) (hR : 0 < R)
+    {u : ℕ} (hu : p2ConcentrationStart c₀ J w q₀ R hR ≤ u) :
+    ∃ q t : ℕ,
       10 ≤ u ∧
         q₀ ≤ q ∧
         q₀ ≤ u ∧
@@ -901,11 +998,9 @@ theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w R : �
             ((2 : ℝ) ^ w * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
           c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
   let U₀ := max 10 q₀
-  obtain ⟨u, huU₀, hqNat, htq, hthreshold, htTwo, hlog⟩ :=
-    exists_p2_seed_q_six_loggap_from (w := w) hc₀ hJ U₀
-      (by
-        dsimp only [U₀]; omega)
-      (primeTailCountThresholdFor R hR)
+  obtain ⟨huU₀, hqNat, htq, hthreshold, _, hlog⟩ :=
+    p2_seed_q_six_loggap_at (w := w) hc₀ hJ U₀ (le_max_left _ _) (primeTailCountThresholdFor R hR)
+      hu
   have hu10 : 10 ≤ u :=
     le_trans
       (by
@@ -984,7 +1079,7 @@ theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w R : �
     40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) * (q : ℝ) ^ 6 < c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
     simpa only [Nat.cast_pow, N, q, t] using hAbs
   have hcombine := lt_of_le_of_lt hleft hAbs'
-  refine ⟨u, q, t, hu10, hq₀, hq₀u, ?_, ?_, ?_, ?_, hseed, ?_⟩
+  refine ⟨q, t, hu10, hq₀, hq₀u, ?_, ?_, ?_, ?_, hseed, ?_⟩
   · rfl
   · rfl
   · simpa only [t] using
@@ -994,6 +1089,38 @@ theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w R : �
         by exact_mod_cast hthreshold)
   · exact primeCounting_le_half_from_threshold (by simpa only [t] using hthreshold)
   · simpa only [Nat.cast_add, Nat.cast_ofNat, mul_assoc] using hcombine
+
+/--
+Inputs: a positive seed coefficient, a positive exponent, a factor-count parameter, and a
+required lower bound for the seed modulus.
+
+Claim: the full-divisor seed scale can satisfy the P2 concentration inequality while also making
+its primorial modulus at least the requested bound.
+
+Proof: choose the seed exponent beyond the requested bound, preserve the logarithmic absorption
+estimate, and derive the same cutoff and count margins as the base concentration theorem.
+
+Role: lets the primorial seed scale dominate the prescribed base and finite-base cutoffs before
+the full-divisor modulus is constructed.
+-/
+theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀)
+    (hJ : 0 < J) (q₀ : ℕ) (hR : 0 < R) :
+    ∃ u q t : ℕ,
+      10 ≤ u ∧
+        q₀ ≤ q ∧
+        q₀ ≤ u ∧
+        q = (((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
+        t = Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
+        primeTailCountThresholdFor R hR ≤ t ∧
+        2 * Nat.primeCounting (R * t) ≤ t ∧
+        ((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℕ) : ℝ) <
+          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
+            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
+        10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
+            ((2 : ℝ) ^ w * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
+          c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
+  obtain ⟨q, t, h⟩ := p2_concentration_at (w := w) hc₀ hJ q₀ hR le_rfl
+  exact ⟨_, q, t, h⟩
 
 /--
 Inputs: a positive seed coefficient, a positive exponent, and a factor-count

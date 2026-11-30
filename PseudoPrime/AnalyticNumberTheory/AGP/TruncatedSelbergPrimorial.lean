@@ -1259,11 +1259,95 @@ theorem progressionPrimes_le_coprime_log_cube {Y Q a z : ℕ} (hQ : 0 < Q) (hz :
         add_le_add_right hBsquare _
       exact add_le_add_right herror _
 
+/-- The coprime Selberg normalizer dominates the unrestricted harmonic
+sum times `φ(Q)/Q`. Grouping by radical preserves the full Euler factor. -/
+theorem selbergTotient_coprime_ge_harmonic (z Q : ℕ) (hQ : 0 < Q) :
+    ((Q.totient : ℝ) / Q) * (harmonic z : ℝ) ≤
+      selbergTruncatedTotientSum ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id)
+        z := by
+  rw [selbergTruncatedTotientSum, ← Finset.sum_filter, coprimePrimorial_divisors_eq_squarefree]
+  simp only [one_div]
+  exact
+    (Arithmetic.totient_mul_harmonic_le_coprime z Q hQ).trans
+      (Arithmetic.coprimeHarmonic_le_inv_totient_sum z Q)
+
+/-- The coprime Selberg normalizer is bounded below by
+`φ(Q)/Q * log(z+1)` for every positive modulus and every cutoff. -/
+theorem selbergTotient_coprime_ge_log (z Q : ℕ) (hQ : 0 < Q) :
+    ((Q.totient : ℝ) / Q) * Real.log ((z + 1 : ℕ) : ℝ) ≤
+      selbergTruncatedTotientSum ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id) z :=
+  (mul_le_mul_of_nonneg_left (log_add_one_le_harmonic z)
+        (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))).trans
+    (selbergTotient_coprime_ge_harmonic z Q hQ)
+
 end PseudoPrime.AnalyticNumberTheory.AGP
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 open PseudoPrime.NumberTheory.PrimeProducts in
+/--
+Inputs: a progression bound `Y`, a positive modulus `Q`, residue `a`, and a
+cutoff `z ≥ 1`.
+
+Claim: the coprime-primorial Selberg sieve bounds the progression count by the
+small-prime count, a total-mass term with factor
+`Q / (φ(Q) log(z + 1))`, and the squared optimal-weight divisor mass.
+
+Proof: use the general divisor-mass sieve estimate, then replace the inverse
+normalizer using the totient-ratio logarithmic lower bound.
+
+Role: exposes the expected `Q/φ(Q)` factor for later Brun–Titchmarsh estimates.
+-/
+theorem progressionPrimes_le_full_totient_log_mass {Y Q a z : ℕ} (hQ : 0 < Q) (hz : 1 ≤ z) :
+    (primeCountInProgression Y Q a : ℝ) ≤
+      ((Finset.range (z + 1)).filter Nat.Prime).card +
+        ((progressionBoundingSieve Y Q a ((primeSetLECoprime z Q).prod id)
+                (primeProductLECoprime_data z Q).1).totalMass *
+            ((Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ))) +
+          (selbergTruncatedOptimalWeightDivisorMass ((primeSetLECoprime z Q).prod id) z
+              (selbergTruncatedTotientSum ((primeSetLECoprime z Q).prod id) z)) ^
+            2) := by
+  let P : ℕ := (primeSetLECoprime z Q).prod id
+  let G : ℝ := selbergTruncatedTotientSum P z
+  let B : ℝ := selbergTruncatedOptimalWeightDivisorMass P z G
+  have hP : Squarefree P := by simpa only [P] using (primeProductLECoprime_data z Q).1
+  have hPsmall : ∀ p : ℕ, Nat.Prime p → p ∣ P → p ≤ z := by
+    intro p hp hpdiv
+    exact primeProductLECoprime_small z Q p hp (by simpa only [P] using hpdiv)
+  have hlogpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) := by
+    apply Real.log_pos
+    have hz' : 1 < z + 1 := by simpa only [Nat.add_one] using Nat.lt_succ_of_le hz
+    exact_mod_cast hz'
+  have hQR : 0 < (Q : ℝ) := by exact_mod_cast hQ
+  have hphi : 0 < (Nat.totient Q : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hQ
+  have hNormLower : (Nat.totient Q : ℝ) / (Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ) ≤ G := by
+    simpa only [G, P] using selbergTotient_coprime_ge_log z Q hQ
+  have hNormPos : 0 < (Nat.totient Q : ℝ) / (Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ) :=
+    mul_pos (div_pos hphi hQR) hlogpos
+  have hrecip : 1 / G ≤ (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) := by
+    calc
+      1 / G ≤ 1 / ((Nat.totient Q : ℝ) / (Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) :=
+        one_div_le_one_div_of_le hNormPos hNormLower
+      _ = (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) := by
+        field_simp [ne_of_gt hQR, ne_of_gt hphi, ne_of_gt hlogpos]
+  have hbase :=
+    progressionPrimes_le_optimal_mass_error (Y := Y) (Q := Q) (a := a) (z := z) (P := P) hP hQ
+      (primeProductLECoprime_coprime z Q) hz G (by rfl) hPsmall
+  have hmass : 0 ≤ (progressionBoundingSieve Y Q a P hP).totalMass := by exact Nat.cast_nonneg _
+  have hmain :
+    (progressionBoundingSieve Y Q a P hP).totalMass * (1 / G) + B ^ 2 ≤
+      (progressionBoundingSieve Y Q a P hP).totalMass *
+          ((Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ))) +
+        B ^ 2 := by
+    exact add_le_add_left (mul_le_mul_of_nonneg_left hrecip hmass) _
+  have hbase' :
+    (primeCountInProgression Y Q a : ℝ) ≤
+      ((Finset.range (z + 1)).filter Nat.Prime).card +
+        ((progressionBoundingSieve Y Q a P hP).totalMass * (1 / G) + B ^ 2) := by
+    simpa only [P, G, B] using hbase
+  have hresult := le_trans hbase' (add_le_add_right hmain _)
+  simpa only [P, G, B] using hresult
+
 /--
 Inputs: a progression bound `Y`, a positive modulus `Q`, residue `a`, and a
 cutoff `z ≥ 1`.
@@ -1280,53 +1364,24 @@ Role: exposes the expected `Q/φ(Q)` factor for later Brun–Titchmarsh estimate
 theorem progressionPrimes_le_totient_log_mass {Y Q a z : ℕ} (hQ : 0 < Q) (hz : 1 ≤ z) :
     (primeCountInProgression Y Q a : ℝ) ≤
       ((Finset.range (z + 1)).filter Nat.Prime).card +
-        ((progressionBoundingSieve Y Q a ((primeSetLECoprime z Q).prod id)
-                (primeProductLECoprime_data z Q).1).totalMass *
+        ((progressionBoundingSieve Y Q a
+                ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id)
+                (NumberTheory.PrimeProducts.primeProductLECoprime_data z Q).1).totalMass *
             (2 * (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ))) +
-          (selbergTruncatedOptimalWeightDivisorMass ((primeSetLECoprime z Q).prod id) z
-              (selbergTruncatedTotientSum ((primeSetLECoprime z Q).prod id) z)) ^
+          (selbergTruncatedOptimalWeightDivisorMass
+              ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id) z
+              (selbergTruncatedTotientSum
+                ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id) z)) ^
             2) := by
-  let P : ℕ := (primeSetLECoprime z Q).prod id
-  let G : ℝ := selbergTruncatedTotientSum P z
-  let B : ℝ := selbergTruncatedOptimalWeightDivisorMass P z G
-  have hP : Squarefree P := by simpa only [P] using (primeProductLECoprime_data z Q).1
-  have hPsmall : ∀ p : ℕ, Nat.Prime p → p ∣ P → p ≤ z := by
-    intro p hp hpdiv
-    exact primeProductLECoprime_small z Q p hp (by simpa only [P] using hpdiv)
-  have hlogpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) := by
-    apply Real.log_pos
-    have hz' : 1 < z + 1 := by simpa only [Nat.add_one] using Nat.lt_succ_of_le hz
-    exact_mod_cast hz'
-  have hhalfpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) / 2 :=
-    div_pos hlogpos (by norm_num only : (0 : ℝ) < 2)
-  have hQR : 0 < (Q : ℝ) := by exact_mod_cast hQ
-  have hphi : 0 < (Nat.totient Q : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hQ
-  have hNormLower : (Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2) ≤ G := by
-    simpa only [G, P] using selbergTotient_coprime_ge_totient_log z Q hQ hz
-  have hNormPos : 0 < (Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2) :=
-    mul_pos (div_pos hphi hQR) hhalfpos
-  have hrecip : 1 / G ≤ 2 * (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) := by
-    calc
-      1 / G ≤ 1 / ((Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2)) :=
-        one_div_le_one_div_of_le hNormPos hNormLower
-      _ = 2 * (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) := by
-        field_simp [ne_of_gt hQR, ne_of_gt hphi, ne_of_gt hlogpos]
-  have hbase :=
-    progressionPrimes_le_optimal_mass_error (Y := Y) (Q := Q) (a := a) (z := z) (P := P) hP hQ
-      (primeProductLECoprime_coprime z Q) hz G (by rfl) hPsmall
-  have hmass : 0 ≤ (progressionBoundingSieve Y Q a P hP).totalMass := by exact Nat.cast_nonneg _
-  have hmain :
-    (progressionBoundingSieve Y Q a P hP).totalMass * (1 / G) + B ^ 2 ≤
-      (progressionBoundingSieve Y Q a P hP).totalMass *
-          (2 * (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ))) +
-        B ^ 2 := by
-    exact add_le_add_left (mul_le_mul_of_nonneg_left hrecip hmass) _
-  have hbase' :
-    (primeCountInProgression Y Q a : ℝ) ≤
-      ((Finset.range (z + 1)).filter Nat.Prime).card +
-        ((progressionBoundingSieve Y Q a P hP).totalMass * (1 / G) + B ^ 2) := by
-    simpa only [P, G, B] using hbase
-  have hresult := le_trans hbase' (add_le_add_right hmain _)
-  simpa only [P, G, B] using hresult
+  have hlog : 0 ≤ Real.log ((z + 1 : ℕ) : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.le_succ_of_le hz)
+  have hfrac :
+    (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) ≤
+      2 * (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) :=
+    div_le_div_of_nonneg_right (le_mul_of_one_le_left (Nat.cast_nonneg Q) (by norm_num only))
+      (mul_nonneg (Nat.cast_nonneg _) hlog)
+  exact
+    (progressionPrimes_le_full_totient_log_mass (Y := Y) (a := a) hQ hz).trans
+      (add_le_add le_rfl (add_le_add (mul_le_mul_of_nonneg_left hfrac (Nat.cast_nonneg _)) le_rfl))
 
 end PseudoPrime.AnalyticNumberTheory.AGP

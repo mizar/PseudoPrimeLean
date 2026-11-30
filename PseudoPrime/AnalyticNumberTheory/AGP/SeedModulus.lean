@@ -916,4 +916,83 @@ theorem seed_modulus_arithmetic_cutoff (C : ℕ) (hC60 : 60 ≤ C) {x N T k : �
   exact
     ⟨hLcoprimeFour, hFactorPower, hFactorBound, hP2.1, hP2.2, hProp15Input, hLbound, hLambdaBound⟩
 
+/-- A prime set of size at least `s + π(c*s)` contains exactly `s`
+primes above `c*s`. The small-prime count covers every excluded element. -/
+theorem exists_seed_subset_exact (S : Finset ℕ) (c s : ℕ) (hprime : ∀ p ∈ S, p.Prime)
+    (hcount : s + Nat.primeCounting (c * s) ≤ S.card) :
+    ∃ P : Finset ℕ, P ⊆ S ∧ P.card = s ∧ ∀ p ∈ P, c * s < p := by
+  let A := S.filter (fun p => c * s < p)
+  have hsmall := prime_filter_card_le_primeCounting S (c * s) hprime
+  have hpart : (S.filter (fun p => p ≤ c * s)).card + A.card = S.card := by
+    simpa only [A, not_le] using
+      (Finset.card_filter_add_card_filter_not (s := S) (fun p => p ≤ c * s))
+  have hs : s ≤ A.card := by omega
+  obtain ⟨P, hPA, hcard⟩ := Finset.exists_subset_card_eq hs
+  exact
+    ⟨P, hPA.trans (Finset.filter_subset _ _), hcard, fun p hp => (Finset.mem_filter.mp (hPA hp)).2⟩
+
+/-- Keep precisely `s` seed primes above `c*s`. Their product has `2^s`
+divisors, both reciprocal sums at most `1/c`, and Carmichael function
+dividing the common predecessor multiple `M`. A bound `M ≤ R` also gives
+the product and totient bounds `(R+1)^s` and `R^s`. -/
+theorem exists_exact_seed_modulus (S : Finset ℕ) (c s M R : ℕ) (hc : 0 < c) (hs : 0 < s)
+    (hM : 0 < M) (hMR : M ≤ R) (hprime : ∀ p ∈ S, p.Prime) (hprev : ∀ p ∈ S, p - 1 ∣ M)
+    (hcount : s + Nat.primeCounting (c * s) ≤ S.card) :
+    ∃ P : Finset ℕ,
+      P ⊆ S ∧
+        P.card = s ∧
+          (∀ p ∈ P, c * s < p) ∧
+            let L := P.prod id
+            Squarefree L ∧
+              L.primeFactors = P ∧
+              L.divisors.card = 2 ^ s ∧
+              (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (c : ℝ)⁻¹ ∧
+              (∑ p ∈ L.primeFactors, ((p : ℝ) - 1)⁻¹) ≤ (c : ℝ)⁻¹ ∧
+              ArithmeticFunction.carmichael L ∣ M ∧
+              ArithmeticFunction.carmichael L ≤ R ∧ L ≤ (R + 1) ^ s ∧ L.totient ≤ R ^ s := by
+  obtain ⟨P, hPS, hcard, hcut⟩ := exists_seed_subset_exact S c s hprime hcount
+  let L := P.prod id
+  have hp (p : ℕ) (hp : p ∈ P) : p.Prime := hprime p (hPS hp)
+  have hdata := NumberTheory.PrimeProducts.squarefree_prime_product_primeFactors P hp
+  have hprevR (p : ℕ) (hp : p ∈ P) : p - 1 ≤ R := (Nat.le_of_dvd hM (hprev p (hPS hp))).trans hMR
+  have hlam := carmichael_prod_dvd_of_prime_predecessors_dvd P M hp (fun p hp => hprev p (hPS hp))
+  have hcR : (0 : ℝ) < c := Nat.cast_pos.mpr hc
+  have hsR : (0 : ℝ) < s := Nat.cast_pos.mpr hs
+  have hcs : (0 : ℝ) < (c : ℝ) * s := mul_pos hcR hsR
+  have hshift : (∑ p ∈ P, ((p : ℝ) - 1)⁻¹) ≤ (c : ℝ)⁻¹ := by
+    calc
+      _ ≤ ∑ _p ∈ P, ((c : ℝ) * s)⁻¹ := by
+        apply Finset.sum_le_sum
+        intro p hp
+        have hle : c * s ≤ p - 1 := by
+          have := hcut p hp; omega
+        have hleR : (c : ℝ) * s ≤ (p : ℝ) - 1 := by
+          have hcast : ((c * s : ℕ) : ℝ) ≤ ((p - 1 : ℕ) : ℝ) := Nat.cast_le.mpr hle
+          rwa [Nat.cast_mul, Nat.cast_sub (hprime p (hPS hp)).one_lt.le, Nat.cast_one] at hcast
+        exact inv_anti₀ hcs hleR
+      _ = _ := by
+        rw [Finset.sum_const, nsmul_eq_mul, hcard]
+        field_simp [hcR.ne', hsR.ne']
+  have hrec : (∑ p ∈ P, (p : ℝ)⁻¹) ≤ (c : ℝ)⁻¹ := by
+    apply le_trans _ hshift
+    apply Finset.sum_le_sum
+    intro p hpP
+    have hpos : (1 : ℝ) < p := by exact_mod_cast (hp p hpP).one_lt
+    exact inv_anti₀ (sub_pos.mpr hpos) (sub_le_self _ zero_le_one)
+  have hL : L ≤ (R + 1) ^ s := by
+    rw [← hcard]
+    exact Finset.prod_le_pow_card P id (R + 1) (fun p hp => Nat.sub_le_iff_le_add.mp (hprevR p hp))
+  have hφ : L.totient ≤ R ^ s := by
+    have he := Nat.totient_eq_div_primeFactors_mul L
+    rw [Nat.prod_primeFactors_of_squarefree hdata.1,
+      Nat.div_self (Nat.pos_of_ne_zero hdata.1.ne_zero), one_mul, hdata.2] at he
+    rw [he, ← hcard]
+    exact Finset.prod_le_pow_card P (fun p => p - 1) R hprevR
+  refine
+    ⟨P, hPS, hcard, hcut, hdata.1, hdata.2, ?_, ?_, ?_, hlam, (Nat.le_of_dvd hM hlam).trans hMR, hL,
+      hφ⟩
+  · rw [card_divisors_eq_two_pow_primeFactors_card hdata.1.ne_zero hdata.1, hdata.2, hcard]
+  · rw [hdata.2]; exact hrec
+  · rw [hdata.2]; exact hshift
+
 end PseudoPrime.AnalyticNumberTheory.AGP

@@ -341,7 +341,7 @@ Role: feeds the primorial finite-average seed construction from the
 small-modulus theta theorem required by the unconditional AGP proof.
 -/
 theorem primorial_seed_theta_of_modulus_supply (N J D₀ X₀ : ℕ) (hN : 0 < N)
-    (hSquarefree : Squarefree N) (_hJ : 2 ≤ J)
+    (hSquarefree : Squarefree N) (_hJ : 1 ≤ J)
     (hSupply :
       ∀ X : ℕ,
         X₀ ≤ X →
@@ -526,7 +526,7 @@ Role: constructs the initial primorial seed prime set needed before selecting
 the `1024`-tail modulus.
 -/
 theorem exists_primorial_primes_of_modulus_supply (N J D₀ X₀ X T n : ℕ) (c₀ : ℝ) (hN : 0 < N)
-    (hSquarefree : Squarefree N) (hJ : 2 ≤ J) (hn : 0 < n)
+    (hSquarefree : Squarefree N) (hJ : 1 ≤ J) (hn : 0 < n)
     (hsource : 2 ^ (D₀ + n) ≤ (restrictedDivisors N N).card) (hfactor : c₀ * (2 : ℝ) ^ D₀ ≤ 1 / 128)
     (hTbound : (T : ℝ) ≤ c₀ * ((2 ^ (D₀ + n) : ℕ) : ℝ) / Real.log ((X ^ 5 : ℕ) : ℝ))
     (hHuge : 18000000 ^ 2 ≤ X) (hX₀ : X₀ ≤ X) (hNJ : N ^ J ≤ X)
@@ -562,7 +562,6 @@ theorem exists_primorial_primes_of_modulus_supply (N J D₀ X₀ X T n : ℕ) (c
                     p = d * k + 1 := by
   have hXtwo : 2 ≤ X := by exact le_trans (by norm_num only) hHuge
   have hXpos : 0 < X := Nat.lt_of_lt_of_le (by norm_num only) hXtwo
-  have hJone : 1 ≤ J := le_trans (by norm_num only) hJ
   obtain ⟨E, hEcard, hTheta⟩ :=
     primorial_seed_theta_of_modulus_supply N J D₀ X₀ hN hSquarefree hJ hSupply X hX₀ hNJ
   let L' := exceptionalFreePartForModulus N E 1
@@ -575,7 +574,7 @@ theorem exists_primorial_primes_of_modulus_supply (N J D₀ X₀ X T n : ℕ) (c
     intro hzero
     have hzeroDvd : 0 ∣ N := by simpa only [L', hzero] using hLdiv
     exact Nat.ne_of_gt hN (Nat.zero_dvd.mp hzeroDvd)
-  have hNNJpow : N ^ 1 ≤ N ^ J := Nat.pow_le_pow_right hN hJone
+  have hNNJpow : N ^ 1 ≤ N ^ J := Nat.pow_le_pow_right hN hJ
   have hNNJ : N ≤ N ^ J := by simpa only [Nat.pow_one] using hNNJpow
   have hNX : N ≤ X := le_trans hNNJ hNJ
   have hXfive : 2 ≤ X ^ 5 := by exact le_trans (by norm_num only) (Nat.pow_le_pow_left hXtwo 5)
@@ -692,7 +691,7 @@ the arbitrary-cutoff seed-modulus and P2 lower-bound theorems.
 Role: connects the primorial theta average to the full-divisor P2 auxiliary-modulus constructor.
 -/
 theorem exists_seed_tail_modulus_of_small_supply {R : ℕ} (hR : 4 < R) (N J D₀ X₀ X T n : ℕ) (c₀ : ℝ)
-    (hN : 0 < N) (hSquarefree : Squarefree N) (hJ : 2 ≤ J) (hn : 0 < n)
+    (hN : 0 < N) (hSquarefree : Squarefree N) (hJ : 1 ≤ J) (hn : 0 < n)
     (hsource : 2 ^ (D₀ + n) ≤ (restrictedDivisors N N).card) (hfactor : c₀ * (2 : ℝ) ^ D₀ ≤ 1 / 128)
     (hTbound : (T : ℝ) ≤ c₀ * ((2 ^ (D₀ + n) : ℕ) : ℝ) / Real.log ((X ^ 5 : ℕ) : ℝ))
     (hHuge : 18000000 ^ 2 ≤ X) (hX₀ : X₀ ≤ X) (hNJ : N ^ J ≤ X)
@@ -828,7 +827,7 @@ then apply the fixed-scale theta seed theorem.
 
 Role: joins the P2 scale's initial-count output to the seed-prime construction.
 -/
-theorem exists_primorial_seed_prime_set_of_count_margin (z J D₀ X₀ X T : ℕ) (c₀ : ℝ) (hJ : 2 ≤ J)
+theorem exists_primorial_seed_prime_set_of_count_margin (z J D₀ X₀ X T : ℕ) (c₀ : ℝ) (hJ : 1 ≤ J)
     (hD : D₀ < Nat.primeCounting z) (hfactor : c₀ * (2 : ℝ) ^ D₀ ≤ 1 / 128)
     (hmargin :
       (T : ℝ) < reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting z : ℕ) : ℝ))
@@ -889,7 +888,7 @@ margin, then apply the general cutoff tail construction.
 Role: connects one P2 scale choice directly to the full seed-tail interface.
 -/
 theorem exists_seed_tail_modulus_of_count_margin {R : ℕ} (hR : 4 < R) (z J D₀ X₀ X T : ℕ) (c₀ : ℝ)
-    (hJ : 2 ≤ J) (hD : D₀ < Nat.primeCounting z) (hfactor : c₀ * (2 : ℝ) ^ D₀ ≤ 1 / 128)
+    (hJ : 1 ≤ J) (hD : D₀ < Nat.primeCounting z) (hfactor : c₀ * (2 : ℝ) ^ D₀ ≤ 1 / 128)
     (hmargin :
       (T : ℝ) < reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting z : ℕ) : ℝ))
     (hHuge : 18000000 ^ 2 ≤ X) (hX₀ : X₀ ≤ X)

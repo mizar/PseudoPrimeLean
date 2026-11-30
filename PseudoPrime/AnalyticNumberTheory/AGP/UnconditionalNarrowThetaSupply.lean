@@ -14,43 +14,52 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.RoundedPolynomialHeight
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
+/-- The narrow theta estimate with exponent `J`, exceptional-set cap `D`,
+and minimum scale `Xtheta`. The exceptional set precedes the progression. -/
+abbrev NarrowThetaSupply (J D Xtheta : ℕ) : Prop :=
+  ∀ Z : ℕ,
+    Xtheta ≤ Z →
+      ∃ E : Finset ℕ,
+        E.card ≤ D ∧
+          (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
+          ∀ m d a : ℕ,
+            (m = 1 ∨ m = 4) →
+              0 < d →
+              Nat.Coprime d m →
+              1 < d * m →
+              (d * m) ^ J ≤ Z →
+              Nat.Coprime a (d * m) →
+              (∀ e ∈ E, ¬e ∣ d * m) →
+              (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
+                thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a
+
+/-- Round the scale that dominates the time threshold, the rounding loss,
+and the minimum allowed height for the polynomial theta estimate. -/
+noncomputable def narrowThetaStart (b : ℕ) (R₀ X : ℝ) : ℕ :=
+  ⌈max X (max ((2 : ℝ) ^ (2 * (4 * b))) ((max R₀ (max 4 (Real.exp 2))) ^ (4 * b)))⌉₊
+
 open Classical in
-/-- Fixed natural constants supply the original narrow-modulus theta estimate at every
-sufficiently large integer scale. The exceptional set is chosen before the modulus, has
-uniformly bounded cardinality, and contains only numbers greater than one not dividing four.
-Choose a rounded polynomial-root height, apply unconditional polynomial theta supply, and
-absorb rounding by the cubic time scale. No unproved analytic input remains. -/
-theorem exists_unconditional_narrow_theta_supply :
-    ∃ J D Xtheta : ℕ,
-      2 ≤ J ∧
-        ∀ Z : ℕ,
-          Xtheta ≤ Z →
-            ∃ E : Finset ℕ,
-              E.card ≤ D ∧
-                (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
-                ∀ m d a : ℕ,
-                  (m = 1 ∨ m = 4) →
-                    0 < d →
-                    Nat.Coprime d m →
-                    1 < d * m →
-                    (d * m) ^ J ≤ Z →
-                    Nat.Coprime a (d * m) →
-                    (∀ e ∈ E, ¬e ∣ d * m) →
-                    (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
-                      thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a := by
-  obtain ⟨b, hb, R₀, X, hR₀, hX, htheta⟩ := exists_uniform_polynomial_theta_supply
-  obtain ⟨A, C, hA, hC, hexcept⟩ := DirichletLFunction.LogFreeDensity.exists_exceptFourCap
-  obtain ⟨D, hD⟩ := hexcept 1 (by norm_num only)
+/-- The rounded polynomial height gives a narrow theta estimate at the
+explicit scale. A cap on the exceptional-conductor count supplies `D`. -/
+theorem narrowTheta_of_polynomial {b D : ℕ} {R₀ X : ℝ} (hb : 1 ≤ b) (hX : 4 ≤ X)
+    (htheta : PolynomialThetaSupply b R₀ X)
+    (hD :
+      ∀ R : ℕ,
+        2 ≤ R →
+          2 ≤ Real.log R →
+          (DirichletLFunction.LogFreeDensity.exceptionalExceptFour R (1 - 1 / Real.log R)).card ≤
+              D ∧
+            ∀ e ∈ DirichletLFunction.LogFreeDensity.exceptionalExceptFour R (1 - 1 / Real.log R),
+              1 < e ∧ ¬e ∣ 4) :
+    NarrowThetaSupply (8 * b) D (narrowThetaStart b R₀ X) := by
   let n := 4 * b
   have hn : 0 < n := Nat.mul_pos (by norm_num only) (Nat.zero_lt_of_lt hb)
   let W := max R₀ (max 4 (Real.exp 2))
   have hW4 : 4 ≤ W := (le_max_left _ _).trans (le_max_right _ _)
   have hWpos : 0 < W := by linarith only [hW4]
-  obtain ⟨Xtheta, hthreshold⟩ := exists_nat_ge (max X (max ((2 : ℝ) ^ (2 * n)) (W ^ n)))
-  refine ⟨2 * n, D, Xtheta, ?_, ?_⟩
-  · have hn1 : 1 ≤ n := hn
-    simpa only [mul_one] using Nat.mul_le_mul_left 2 hn1
+  let Xtheta := narrowThetaStart b R₀ X
   intro Z hZ
+  have hthreshold : max X (max ((2 : ℝ) ^ (2 * n)) (W ^ n)) ≤ (Xtheta : ℝ) := Nat.le_ceil _
   have hZthreshold : max X (max ((2 : ℝ) ^ (2 * n)) (W ^ n)) ≤ (Z : ℝ) :=
     hthreshold.trans (Nat.cast_le.mpr hZ)
   have hZX : X ≤ (Z : ℝ) := (le_max_left _ _).trans hZthreshold
@@ -78,7 +87,11 @@ theorem exists_unconditional_narrow_theta_supply :
   let q := d * m
   have hqpos : 0 < q := (by norm_num only : 0 < (1 : ℕ)).trans hq
   let : NeZero q := ⟨Nat.ne_of_gt hqpos⟩
-  have hqrpow : (q : ℝ) ^ (2 * n) ≤ (Z : ℝ) := by exact_mod_cast hqpow
+  have hnEq : 2 * n = 8 * b := by
+    dsimp only [n]; ring
+  have hqrpow : (q : ℝ) ^ (2 * n) ≤ (Z : ℝ) := by
+    rw [hnEq]
+    exact_mod_cast hqpow
   have hrounded := rounded_polynomial_height_bounds hZone hn
   have hqsq : (q : ℝ) ^ 2 ≤ (R : ℝ) := hrounded.2 q hqrpow
   have hqone : (1 : ℝ) ≤ q := by exact_mod_cast hqpos
@@ -88,8 +101,6 @@ theorem exists_unconditional_narrow_theta_supply :
     exact_mod_cast hh
   have hqx : (q : ℝ) ≤ Real.sqrt R := Real.le_sqrt_of_sq_le hqsq
   have hRpower : (R : ℝ) ^ (8 * b) ≤ ((d * Z ^ 3 : ℕ) : ℝ) := by
-    have hnEq : 2 * n = 8 * b := by
-      dsimp only [n]; ring
     have hmain : (R : ℝ) ^ (2 * n) ≤ (Z : ℝ) ^ 3 := by
       have hm := mul_le_mul_of_nonneg_right hZtwo (sq_nonneg (Z : ℝ))
       calc
@@ -116,5 +127,22 @@ theorem exists_unconditional_narrow_theta_supply :
   have ht := htheta (R - 1) hH
   rw [hReq] at ht
   exact ht hRR q a ha hqR hqx havoid ((d * Z ^ 3 : ℕ) : ℝ) htime hRpower
+
+open Classical in
+/-- Fixed natural constants supply the original narrow-modulus theta estimate at every
+sufficiently large integer scale. The exceptional set is chosen before the modulus, has
+uniformly bounded cardinality, and contains only numbers greater than one not dividing four.
+Choose a rounded polynomial-root height, apply unconditional polynomial theta supply, and
+absorb rounding by the cubic time scale. No unproved analytic input remains. -/
+theorem exists_unconditional_narrow_theta_supply :
+    ∃ J D Xtheta : ℕ, 2 ≤ J ∧ NarrowThetaSupply J D Xtheta := by
+  obtain ⟨b, hb, R₀, X, _, hX, htheta⟩ := exists_uniform_polynomial_theta_supply
+  obtain ⟨A, C, hA, hC, hexcept⟩ := DirichletLFunction.LogFreeDensity.exists_exceptFourCap
+  obtain ⟨D, hD⟩ := hexcept 1 (by norm_num only)
+  have hJ : 2 ≤ 8 * b := (by decide : 2 ≤ 8 * 1).trans (Nat.mul_le_mul_left 8 hb)
+  exact
+    ⟨8 * b, D, narrowThetaStart b R₀ X, hJ,
+      narrowTheta_of_polynomial hb hX htheta
+        (fun R hR hlog ↦ hD R hR (by simpa only [mul_one] using hlog))⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP

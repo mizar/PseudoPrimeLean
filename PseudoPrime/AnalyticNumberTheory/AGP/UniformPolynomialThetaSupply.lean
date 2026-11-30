@@ -43,48 +43,62 @@ theorem eighth_root_le_four_fifths {x : ℝ} (hx : 4 ≤ x) : x ^ (1 / 8 : ℝ) 
   have hm := mul_nonneg hspos (sub_nonneg.mpr hstwo)
   nlinarith only [hp, hs, hm]
 
+/-- The progression theta lower bound for moduli at most the square root of
+the height, outside exceptional conductors, at a polynomial time scale. -/
+abbrev PolynomialThetaSupply (b : ℕ) (R₀ X : ℝ) : Prop :=
+  ∀ H : ℕ,
+    3 ≤ H →
+      R₀ ≤ ((H + 1 : ℕ) : ℝ) →
+      ∀ q a : ℕ,
+        ∀ [NeZero q],
+          Nat.Coprime a q →
+            q ≤ H + 1 →
+            (q : ℝ) ≤ Real.sqrt ((H + 1 : ℕ) : ℝ) →
+            (∀
+              e ∈
+                DirichletLFunction.LogFreeDensity.exceptionalExceptFour (H + 1)
+                  (1 - 1 / Real.log ((H + 1 : ℕ) : ℝ)),
+              ¬e ∣ q) →
+            ∀ x : ℝ,
+              X ≤ x →
+                ((H + 1 : ℕ) : ℝ) ^ (8 * b) ≤ x →
+                x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a
+
+/-- Convert uniform half-scale control at the stated tolerance into progression
+theta supply. From time `2^64`, both the principal lower bound and the
+scalar error budget hold at the required eighth-root cutoff. -/
+theorem polynomialTheta_of_uniformHalf {b : ℕ} {R₀ : ℝ} (hb : 1 ≤ b) (hR₀ : 4 ≤ R₀)
+    (hhalf :
+      DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget (Real.log (5 / 4) / 512) b R₀) :
+    PolynomialThetaSupply b R₀ ((2 : ℝ) ^ 64) := by
+  classical
+  intro H hH hR q a inst ha hq hsqrt havoid x hx hpow
+  have hx4 : 4 ≤ x := (by norm_num only : (4 : ℝ) ≤ 2 ^ 64).trans hx
+  have hxprincipal : 50000 ≤ x := (by norm_num only : (50000 : ℝ) ≤ 2 ^ 64).trans hx
+  have hε : 0 ≤ Real.log (5 / 4) / 512 :=
+    div_nonneg (Real.log_nonneg (by norm_num only)) (by norm_num only)
+  have hRone : (1 : ℝ) ≤ ((H + 1 : ℕ) : ℝ) := by linarith only [hR₀.trans hR]
+  have hp := polynomial_cutoff_le_eighth_root hRone hb hpow
+  have hqsmall : (q : ℝ) ≤ x ^ (1 / 8 : ℝ) := (Nat.cast_le.mpr hq).trans (hp.1.trans hp.2)
+  apply
+    theta_at_of_halfScale q a ha _ (((H + 1 : ℕ) : ℝ) ^ b) x hε (one_le_pow₀ hRone) hxprincipal
+      (hp.2.trans (eighth_root_le_four_fifths hx4))
+  · intro t ht
+    apply hhalf H hH hR q hq hsqrt _ _ havoid t ht
+    exact fun _ hχ ↦ (Finset.mem_erase.mp hχ).1
+  · exact scalar_theta_budget_at q _ x hx (one_le_pow₀ hRone) hqsmall hp.2
+
 /-- An absolute polynomial exponent and thresholds give unconditional progression theta
 supply for levels below the square root of the height and avoiding its exceptional conductors.
 All thresholds precede the modulus and residue; no scalar error budget remains as an input.
 The proof joins the actual family half-scale estimate with uniform scalar error absorption. -/
 theorem exists_uniform_polynomial_theta_supply :
-    ∃ b : ℕ,
-      1 ≤ b ∧
-        ∃ R₀ X : ℝ,
-          4 ≤ R₀ ∧
-            4 ≤ X ∧
-            ∀ H : ℕ,
-              3 ≤ H →
-                R₀ ≤ ((H + 1 : ℕ) : ℝ) →
-                ∀ q a : ℕ,
-                  ∀ [NeZero q],
-                    Nat.Coprime a q →
-                      q ≤ H + 1 →
-                      (q : ℝ) ≤ Real.sqrt ((H + 1 : ℕ) : ℝ) →
-                      (∀
-                        e ∈
-                          DirichletLFunction.LogFreeDensity.exceptionalExceptFour (H + 1)
-                            (1 - 1 / Real.log ((H + 1 : ℕ) : ℝ)),
-                        ¬e ∣ q) →
-                      ∀ x : ℝ,
-                        X ≤ x →
-                          ((H + 1 : ℕ) : ℝ) ^ (8 * b) ≤ x →
-                          x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a := by
+    ∃ b : ℕ, 1 ≤ b ∧ ∃ R₀ X : ℝ, 4 ≤ R₀ ∧ 4 ≤ X ∧ PolynomialThetaSupply b R₀ X := by
   have hε : 0 < Real.log (5 / 4) / 512 :=
     div_pos (Real.log_pos (by norm_num only)) (by norm_num only)
-  obtain ⟨b, hb, R₀, X₀, hR₀, hX₀, htheta⟩ :=
-    exists_uniform_halfScale_theta_threshold (Real.log (5 / 4) / 512) hε
-  obtain ⟨X₁, hX₁, hbudget⟩ := exists_uniform_scalar_theta_budget_threshold
-  refine ⟨b, hb, R₀, max 4 (max X₀ X₁), hR₀, le_max_left _ _, ?_⟩
-  intro H hH hR q a inst ha hq hsqrt havoid x hx hpow
-  have hx4 : 4 ≤ x := (le_max_left 4 (max X₀ X₁)).trans hx
-  have hx₀ : X₀ ≤ x := ((le_max_left X₀ X₁).trans (le_max_right 4 (max X₀ X₁))).trans hx
-  have hx₁ : X₁ ≤ x := ((le_max_right X₀ X₁).trans (le_max_right 4 (max X₀ X₁))).trans hx
-  have hRone : (1 : ℝ) ≤ ((H + 1 : ℕ) : ℝ) := by linarith only [hR₀.trans hR]
-  have hp := polynomial_cutoff_le_eighth_root hRone hb hpow
-  have hqsmall : (q : ℝ) ≤ x ^ (1 / 8 : ℝ) := (Nat.cast_le.mpr hq).trans (hp.1.trans hp.2)
+  obtain ⟨b, hb, R₀, hR₀, hhalf⟩ :=
+    DirichletLFunction.LogFreeDensity.exists_uniformHalf (Real.log (5 / 4) / 512) hε
   exact
-    htheta H hH hR q a ha hq hsqrt havoid x hx₀ (hp.2.trans (eighth_root_le_four_fifths hx4))
-      (hbudget q (((H + 1 : ℕ) : ℝ) ^ b) x hx₁ (one_le_pow₀ hRone) hqsmall hp.2)
+    ⟨b, hb, R₀, (2 : ℝ) ^ 64, hR₀, by norm_num only, polynomialTheta_of_uniformHalf hb hR₀ hhalf⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP

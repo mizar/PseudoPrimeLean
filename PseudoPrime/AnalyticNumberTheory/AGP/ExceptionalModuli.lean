@@ -694,4 +694,24 @@ theorem coprimeParameters_lt_exceptional_card (L : ℕ) (E : Finset ℕ) (m y q 
     largeExceptional_scaled_card_lt L E m y q hL hSquarefree
       (((positiveCoprimeParameters L K).card * T : ℕ) : ℝ) c hc htarget
 
+/-- A squarefree seed of exactly `s` factors retains at least `s - |E|`
+factors after modulus-aware removal and therefore at least `2^(s-|E|)`
+divisors. The retained seed divides the original one. -/
+theorem exact_seed_exceptional_divisor_lower {L s : ℕ} (E : Finset ℕ) (m : ℕ) (hsq : Squarefree L)
+    (hs : L.primeFactors.card = s) :
+    let L' := exceptionalFreePartForModulus L E m
+    L' ∣ L ∧ s - E.card ≤ L'.primeFactors.card ∧ 2 ^ (s - E.card) ≤ L'.divisors.card := by
+  dsimp only
+  let L' := exceptionalFreePartForModulus L E m
+  have hprops := exceptionalFreePartForModulus_properties L E m hsq.ne_zero hsq
+  have hsubset := (selectedExceptionalFactors_properties L E m hsq.ne_zero).1
+  have hcard : s - E.card ≤ L'.primeFactors.card := by
+    dsimp only [L']
+    rw [hprops.2.1, Finset.card_sdiff_of_subset hsubset, hs]
+    exact Nat.sub_le_sub_left (selectedExceptionalFactors_card_le L E m) s
+  refine ⟨hprops.2.2.1, hcard, ?_⟩
+  change _ ≤ L'.divisors.card
+  rw [card_divisors_eq_two_pow_primeFactors_card hprops.1.ne_zero hprops.1]
+  exact Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hcard
+
 end PseudoPrime.AnalyticNumberTheory.AGP

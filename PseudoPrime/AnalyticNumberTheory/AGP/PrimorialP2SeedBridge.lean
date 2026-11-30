@@ -15,6 +15,191 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.PrimorialSeedCount
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
+/-- At a prescribed primorial scale, the initial count margin and bound on
+discarded seed primes yield the squarefree seed tail. The local theta supply
+gives the initial count, and the cutoff estimates control the tail. -/
+theorem primorial_seed_tail_at {c₀ : ℝ} {J R : ℕ} (hJ : 1 ≤ J) (hR : 60 ≤ R) (u D X₀ X T : ℕ)
+    (hD : D < Nat.primeCounting (2 ^ u)) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128)
+    (hseedMargin :
+      (T : ℝ) < reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ))
+    (hHuge : 18000000 ^ 2 ≤ X) (hX₀ : X₀ ≤ X)
+    (hNJ : ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ J ≤ X)
+    (hcountTail : 2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1)
+    (hSupply :
+      ∀ Z : ℕ,
+        X₀ ≤ Z →
+          ∃ E : Finset ℕ,
+            E.card ≤ D ∧
+              (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
+              ∀ m d a : ℕ,
+                (m = 1 ∨ m = 4) →
+                  0 < d →
+                  Nat.Coprime d m →
+                  1 < d * m →
+                  (d * m) ^ J ≤ Z →
+                  Nat.Coprime a (d * m) →
+                  (∀ e ∈ E, ¬e ∣ d * m) →
+                  (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
+                    thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a) :
+    ∃ E : Finset ℕ,
+      E.card ≤ D ∧
+        ∃ k,
+          k ∈ positiveCoprimeParameters 1 (X ^ 3) ∧
+            ∃ (S : Finset ℕ) (L : ℕ),
+              S.card = T + 1 ∧
+                (∀ p ∈ S,
+                  Nat.Prime p ∧
+                    p ≤ X ^ 5 ∧
+                    ∃ d,
+                      d ∣ (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ∧
+                        p = d * k + 1) ∧
+                L = (S.filter (fun p ↦ R * S.card < p)).prod id ∧
+                Squarefree L ∧
+                L.primeFactors = S.filter (fun p ↦ R * S.card < p) ∧
+                (∑ p ∈ (L.primeFactors : Finset ℕ), (p : ℝ)⁻¹) ≤ (1 / (R : ℝ)) ∧
+                ArithmeticFunction.carmichael L ∣
+                  k * (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ∧
+                S.card ≤ 2 * (S.filter (fun p ↦ R * S.card < p)).card ∧
+                L ≤ (X ^ 5) ^ (T + 1) ∧
+                (∀ r, r ∣ L → Nat.Prime r → r ≤ X ^ 5) ∧
+                ArithmeticFunction.carmichael L ≤ (X ^ 5) ^ 2 ∧
+                2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L := by
+  exact
+    exists_seed_tail_modulus_of_count_margin ((by decide : 4 < 60).trans_le hR) (2 ^ u) J D X₀ X T
+      c₀ hJ hD hfactor hseedMargin hHuge hX₀ hNJ hSupply hcountTail
+
+/-- Starting exponent for the primorial seed with bases `W`, lower target `C`,
+exception budget `D`, and theta threshold `X₀`. -/
+noncomputable def primorialSeedStart (c₀ : ℝ) (J R : ℕ) (hR : 0 < R) (W : Finset ℕ) (C D X₀ : ℕ) :
+    ℕ :=
+  let q₀ := max (D + 1) (max X₀ (max C (max (W.sup id) (18000000 ^ 2))))
+  p2ConcentrationStart c₀ J W.card q₀ R hR
+
+/-- Choose a primorial scale satisfying the seed-box inequality, the initial
+count margin, and the tail count for the chosen cutoff. -/
+theorem primorial_seed_scale_at {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀) (hJ : 1 ≤ J) (hR : 60 ≤ R)
+    (W : Finset ℕ) (C D X₀ : ℕ) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128) {u : ℕ}
+    (hu : primorialSeedStart c₀ J R ((by decide : 0 < 60).trans_le hR) W C D X₀ ≤ u) :
+    ∃ X T : ℕ,
+      T = ⌊c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)⌋₊ ∧
+        10 ≤ u ∧
+        X = ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ J ∧
+        X₀ ≤ X ∧
+        18000000 ^ 2 ≤ X ∧
+        max C (W.sup id) ≤ X ^ 5 ∧
+        10 * (J : ℝ) * (((T + 1 : ℕ) : ℝ) + 3) * Real.log ((X ^ 5 : ℕ) : ℝ) *
+            ((2 : ℝ) ^ W.card * ((X ^ 5 : ℕ) : ℝ) ^ 2 * ((T + 1 : ℕ) : ℝ) *
+                Real.log ((X ^ 5 : ℕ) : ℝ) +
+              ((X ^ 5 : ℕ) : ℝ)) <
+          c₀ * (2 : ℝ) ^ Nat.floor (((T + 1 : ℕ) : ℝ) / 2) ∧
+        T + 1 ≤ (2 ^ u) ^ 3 ∧
+        2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1 ∧
+        D < Nat.primeCounting (2 ^ u) ∧
+        (T : ℝ) <
+          reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) := by
+  let q₀ := max (D + 1) (max X₀ (max C (max (W.sup id) (18000000 ^ 2))))
+  obtain ⟨q, t, hu10, _, hq₀u, hq, ht, _, htail, hseed, hbox⟩ :=
+    p2_concentration_at (w := W.card) hc₀ hJ q₀ ((by decide : 0 < 60).trans_le hR) hu
+  let N := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
+  let X := N ^ J
+  let T := Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2))
+  have hpi := primeCounting_two_pow_lower hu10
+  have hNlower : 2 ^ (3 * u) ≤ N :=
+    calc
+      2 ^ (3 * u) ≤ 2 ^ Nat.primeCounting (2 ^ u) :=
+        Nat.pow_le_pow_right (Nat.le_of_lt Nat.one_lt_two) hpi
+      _ ≤ N := PseudoPrime.AnalyticNumberTheory.AGP.primeProductLE_ge_two_pow_primeCounting _
+  have hcube := powTwo_ge_cube hu10
+  have huCube : u ≤ u ^ 3 := Nat.le_self_pow (Nat.succ_ne_zero 2) u
+  have huTwo : u ≤ 2 ^ u := le_trans huCube hcube
+  have huThree : u ≤ 3 * u := by
+    calc
+      u ≤ u * 3 := Nat.le_mul_of_pos_right u (Nat.succ_pos 2)
+      _ = 3 * u := Nat.mul_comm u 3
+  have hpow : 2 ^ u ≤ 2 ^ (3 * u) := Nat.pow_le_pow_right (Nat.le_of_lt Nat.one_lt_two) huThree
+  have huN : u ≤ N := le_trans huTwo (le_trans hpow hNlower)
+  have hq₀rest₁ : max X₀ (max C (max (W.sup id) (18000000 ^ 2))) ≤ u :=
+    le_trans (le_max_right _ _) hq₀u
+  have hq₀rest₂ : max C (max (W.sup id) (18000000 ^ 2)) ≤ u := le_trans (le_max_right _ _) hq₀rest₁
+  have hq₀rest₃ : max (W.sup id) (18000000 ^ 2) ≤ u := le_trans (le_max_right _ _) hq₀rest₂
+  have hDplus : D + 1 ≤ u := le_trans (le_max_left _ _) hq₀u
+  have hX₀u : X₀ ≤ u := le_trans (le_max_left _ _) hq₀rest₁
+  have hCu : C ≤ u := le_trans (le_max_left _ _) hq₀rest₂
+  have hWsupU : W.sup id ≤ u := le_trans (le_max_left _ _) hq₀rest₃
+  have hCWu : max C (W.sup id) ≤ u := max_le hCu hWsupU
+  have hHugeu : 18000000 ^ 2 ≤ u := le_trans (le_max_right _ _) hq₀rest₃
+  have hD : D < Nat.primeCounting (2 ^ u) :=
+    Nat.lt_of_lt_of_le (Nat.lt_of_succ_le hDplus) (le_trans huThree hpi)
+  have hNX : N ≤ X := Nat.le_self_pow (Nat.ne_of_gt hJ) N
+  have hHuge : 18000000 ^ 2 ≤ X := le_trans hHugeu (le_trans huN hNX)
+  have hX₀ : X₀ ≤ X := le_trans hX₀u (le_trans huN hNX)
+  have hXpow : X ≤ X ^ 5 := Nat.le_self_pow (Nat.succ_ne_zero 4) X
+  have hCW : max C (W.sup id) ≤ X ^ 5 := le_trans hCWu (le_trans huN (le_trans hNX hXpow))
+  have hqX : q = X ^ 5 :=
+    calc
+      q = (N ^ 5) ^ J := hq
+      _ = (N ^ J) ^ 5 := by
+        calc
+          (N ^ 5) ^ J = N ^ (5 * J) := (Nat.pow_mul N 5 J).symm
+          _ = N ^ (J * 5) := congrArg (fun e : ℕ ↦ N ^ e) (Nat.mul_comm 5 J)
+          _ = (N ^ J) ^ 5 := Nat.pow_mul N J 5
+      _ = X ^ 5 := rfl
+  have htT : t = T + 1 := by simpa only [T] using ht
+  have hseedMargin :
+    (T : ℝ) <
+      reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) := by
+    simpa only [T, hqX] using hseed
+  have hcountTail : 2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1 := by simpa only [htT] using htail
+  have hpowD : (1 : ℝ) ≤ (2 : ℝ) ^ D := by
+    exact_mod_cast Nat.one_le_pow D 2 (by norm_num only : 0 < 2)
+  have hc₀small : c₀ ≤ 1 / 128 := by
+    calc
+      c₀ = c₀ * 1 := by ring
+      _ ≤ c₀ * (2 : ℝ) ^ D := mul_le_mul_of_nonneg_left hpowD hc₀.le
+      _ ≤ 1 / 128 := hfactor
+  have huR : (10 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu10
+  have hlog2 : (69 / 100 : ℝ) ≤ Real.log 2 := by linarith only [Real.log_two_gt_d9]
+  have hu4 : (1 : ℝ) ≤ (u : ℝ) ^ 4 := one_le_pow₀ (le_trans (by norm_num only : (1 : ℝ) ≤ 10) huR)
+  have hlogu : (69 / 100 : ℝ) ≤ Real.log 2 * (u : ℝ) ^ 4 :=
+    calc
+      69 / 100 = (69 / 100) * 1 := by ring
+      _ ≤ Real.log 2 * 1 := mul_le_mul_of_nonneg_right hlog2 (by norm_num only)
+      _ ≤ Real.log 2 * (u : ℝ) ^ 4 :=
+        mul_le_mul_of_nonneg_left hu4 (le_of_lt (Real.log_pos (by norm_num only)))
+  have hparam : c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 := by
+    exact lt_of_le_of_lt hc₀small (by nlinarith only [hlogu])
+  have hJpos : 0 < J := hJ
+  have huOne : 1 ≤ u := le_trans (by norm_num only : 1 ≤ 10) hu10
+  have hTcube :=
+    p2_full_divisor_seed_count_succ_le_cube (c₀ := c₀) (J := J) (u := u) (z := 2 ^ u) (T := T) hc₀
+      hJpos huOne rfl (powTwo_ge_cube hu10) hparam (by simp only [T, Nat.cast_pow, Nat.cast_ofNat])
+  refine ⟨X, T, rfl, hu10, ?_, hX₀, hHuge, hCW, ?_, hTcube, hcountTail, hD, hseedMargin⟩
+  · rfl
+  · simpa only [T, hqX, htT, Nat.cast_add, Nat.cast_one] using hbox
+
+/-- Choose a primorial scale satisfying the seed-box inequality, the initial
+count margin, and the tail count for the chosen cutoff. -/
+private theorem exists_primorial_seed_scale {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀) (hJ : 1 ≤ J)
+    (hR : 60 ≤ R) (W : Finset ℕ) (C D X₀ : ℕ) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128) :
+    ∃ u X T,
+      10 ≤ u ∧
+        X = ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ J ∧
+        X₀ ≤ X ∧
+        18000000 ^ 2 ≤ X ∧
+        max C (W.sup id) ≤ X ^ 5 ∧
+        10 * (J : ℝ) * (((T + 1 : ℕ) : ℝ) + 3) * Real.log ((X ^ 5 : ℕ) : ℝ) *
+            ((2 : ℝ) ^ W.card * ((X ^ 5 : ℕ) : ℝ) ^ 2 * ((T + 1 : ℕ) : ℝ) *
+                Real.log ((X ^ 5 : ℕ) : ℝ) +
+              ((X ^ 5 : ℕ) : ℝ)) <
+          c₀ * (2 : ℝ) ^ Nat.floor (((T + 1 : ℕ) : ℝ) / 2) ∧
+        T + 1 ≤ (2 ^ u) ^ 3 ∧
+        2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1 ∧
+        D < Nat.primeCounting (2 ^ u) ∧
+        (T : ℝ) <
+          reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) := by
+  obtain ⟨X, T, _, h⟩ := primorial_seed_scale_at hc₀ hJ hR W C D X₀ hfactor le_rfl
+  exact ⟨_, X, T, h⟩
+
 /--
 Inputs: a P2 scale lower bound, a primorial count margin, and a fixed-scale theta supply.
 
@@ -26,7 +211,7 @@ cutoffs; convert the scale output into the primorial hypotheses and apply the ta
 
 Role: connects the P2 concentration scale to the first-stage primorial seed modulus.
 -/
-theorem exists_primorial_seed_tail_of_p2_scale {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀) (hJ : 2 ≤ J)
+theorem exists_primorial_seed_tail_of_p2_scale {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀) (hJ : 1 ≤ J)
     (hR : 60 ≤ R) (W : Finset ℕ) (C D X₀ : ℕ) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128)
     (hSupply :
       ∀ Z : ℕ,
@@ -80,103 +265,29 @@ theorem exists_primorial_seed_tail_of_p2_scale {c₀ : ℝ} {J R : ℕ} (hc₀ :
                     (∀ r, r ∣ L → Nat.Prime r → r ≤ X ^ 5) ∧
                     ArithmeticFunction.carmichael L ≤ (X ^ 5) ^ 2 ∧
                     2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L := by
-  let q₀ := max (D + 1) (max X₀ (max C (max (W.sup id) (18000000 ^ 2))))
-  obtain ⟨u, q, t, hu10, hq₀, hq₀u, hq, ht, hthreshold, htail, hseed, hmargin, hbox⟩ :=
-    exists_powTwo_seed_concentration_above (J := J) (w := W.card) hc₀
-      (lt_of_lt_of_le (by norm_num only : 0 < 2) hJ) q₀ ((by decide : 0 < 60).trans_le hR)
-  let N := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
-  let X := N ^ J
-  let T := Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2))
-  have hpi := primeCounting_two_pow_lower hu10
-  have hNlower : 2 ^ (3 * u) ≤ N :=
-    calc
-      2 ^ (3 * u) ≤ 2 ^ Nat.primeCounting (2 ^ u) :=
-        Nat.pow_le_pow_right (Nat.le_of_lt Nat.one_lt_two) hpi
-      _ ≤ N := PseudoPrime.AnalyticNumberTheory.AGP.primeProductLE_ge_two_pow_primeCounting _
-  have hcube := powTwo_ge_cube hu10
-  have huCube : u ≤ u ^ 3 := Nat.le_self_pow (Nat.succ_ne_zero 2) u
-  have huTwo : u ≤ 2 ^ u := le_trans huCube hcube
-  have huThree : u ≤ 3 * u := by
-    calc
-      u ≤ u * 3 := Nat.le_mul_of_pos_right u (Nat.succ_pos 2)
-      _ = 3 * u := Nat.mul_comm u 3
-  have hpow : 2 ^ u ≤ 2 ^ (3 * u) := Nat.pow_le_pow_right (Nat.le_of_lt Nat.one_lt_two) huThree
-  have huN : u ≤ N := le_trans huTwo (le_trans hpow hNlower)
-  have hq₀rest₁ : max X₀ (max C (max (W.sup id) (18000000 ^ 2))) ≤ u :=
-    le_trans (le_max_right _ _) hq₀u
-  have hq₀rest₂ : max C (max (W.sup id) (18000000 ^ 2)) ≤ u := le_trans (le_max_right _ _) hq₀rest₁
-  have hq₀rest₃ : max (W.sup id) (18000000 ^ 2) ≤ u := le_trans (le_max_right _ _) hq₀rest₂
-  have hDplus : D + 1 ≤ u := le_trans (le_max_left _ _) hq₀u
-  have hX₀u : X₀ ≤ u := le_trans (le_max_left _ _) hq₀rest₁
-  have hCu : C ≤ u := le_trans (le_max_left _ _) hq₀rest₂
-  have hWsupU : W.sup id ≤ u := le_trans (le_max_left _ _) hq₀rest₃
-  have hCWu : max C (W.sup id) ≤ u := max_le hCu hWsupU
-  have hHugeu : 18000000 ^ 2 ≤ u := le_trans (le_max_right _ _) hq₀rest₃
-  have hD : D < Nat.primeCounting (2 ^ u) :=
-    Nat.lt_of_lt_of_le (Nat.lt_of_succ_le hDplus) (le_trans huThree hpi)
-  have hNX : N ≤ X := Nat.le_self_pow (Nat.ne_of_gt (lt_of_lt_of_le (Nat.zero_lt_succ 1) hJ)) N
-  have hHuge : 18000000 ^ 2 ≤ X := le_trans hHugeu (le_trans huN hNX)
-  have hX₀ : X₀ ≤ X := le_trans hX₀u (le_trans huN hNX)
-  have hNJ : N ^ J ≤ X := le_rfl
-  have hXpow : X ≤ X ^ 5 := Nat.le_self_pow (Nat.succ_ne_zero 4) X
-  have hCW : max C (W.sup id) ≤ X ^ 5 := le_trans hCWu (le_trans huN (le_trans hNX hXpow))
-  have hqX : q = X ^ 5 :=
-    calc
-      q = (N ^ 5) ^ J := hq
-      _ = (N ^ J) ^ 5 := by
-        calc
-          (N ^ 5) ^ J = N ^ (5 * J) := (Nat.pow_mul N 5 J).symm
-          _ = N ^ (J * 5) := congrArg (fun e : ℕ ↦ N ^ e) (Nat.mul_comm 5 J)
-          _ = (N ^ J) ^ 5 := Nat.pow_mul N J 5
-      _ = X ^ 5 := rfl
-  have htT : t = T + 1 := by simpa only [T] using ht
-  have hseedMargin :
-    (T : ℝ) <
-      reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) := by
-    simpa only [T, hqX] using hseed
-  have hcountTail : 2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1 := by simpa only [htT] using htail
-  have hpowD : (1 : ℝ) ≤ (2 : ℝ) ^ D := by
-    exact_mod_cast Nat.one_le_pow D 2 (by norm_num only : 0 < 2)
-  have hc₀small : c₀ ≤ 1 / 128 := by
-    calc
-      c₀ = c₀ * 1 := by ring
-      _ ≤ c₀ * (2 : ℝ) ^ D := mul_le_mul_of_nonneg_left hpowD hc₀.le
-      _ ≤ 1 / 128 := hfactor
-  have huR : (10 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu10
-  have hlog2 : (69 / 100 : ℝ) ≤ Real.log 2 := by linarith only [Real.log_two_gt_d9]
-  have hu4 : (1 : ℝ) ≤ (u : ℝ) ^ 4 := one_le_pow₀ (le_trans (by norm_num only : (1 : ℝ) ≤ 10) huR)
-  have hlogu : (69 / 100 : ℝ) ≤ Real.log 2 * (u : ℝ) ^ 4 :=
-    calc
-      69 / 100 = (69 / 100) * 1 := by ring
-      _ ≤ Real.log 2 * 1 := mul_le_mul_of_nonneg_right hlog2 (by norm_num only)
-      _ ≤ Real.log 2 * (u : ℝ) ^ 4 :=
-        mul_le_mul_of_nonneg_left hu4 (le_of_lt (Real.log_pos (by norm_num only)))
-  have hparam : c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 := by
-    exact lt_of_le_of_lt hc₀small (by nlinarith only [hlogu])
-  have hJpos : 0 < J := lt_of_lt_of_le (by norm_num only : 0 < 2) hJ
-  have huOne : 1 ≤ u := le_trans (by norm_num only : 1 ≤ 10) hu10
-  have hTcube :=
-    p2_full_divisor_seed_count_succ_le_cube (c₀ := c₀) (J := J) (u := u) (z := 2 ^ u) (T := T) hc₀
-      hJpos huOne rfl (powTwo_ge_cube hu10) hparam (by simp only [T, Nat.cast_pow, Nat.cast_ofNat])
-  refine ⟨u, X, T, hu10, ?_, hX₀, hHuge, hCW, ?_, hTcube, hcountTail, ?_⟩
-  · rfl
-  · simpa only [T, hqX, htT, Nat.cast_add, Nat.cast_one] using hbox
-  · exact
-      exists_seed_tail_modulus_of_count_margin ((by decide : 4 < 60).trans_le hR) (2 ^ u) J D X₀ X T
-        c₀ hJ hD hfactor hseedMargin hHuge hX₀ hNJ hSupply hcountTail
+  obtain ⟨u, X, T, hu, hX, hX₀, hHuge, hCW, hbox, hcube, htail, hD, hmargin⟩ :=
+    exists_primorial_seed_scale hc₀ hJ hR W C D X₀ hfactor
+  exact
+    ⟨u, X, T, hu, hX, hX₀, hHuge, hCW, hbox, hcube, htail,
+      primorial_seed_tail_at hJ hR u D X₀ X T hD hfactor hmargin hHuge hX₀ (le_of_eq hX.symm) htail
+        hSupply⟩
 
-/--
-Inputs: a P2 scale and its primorial seed-tail construction under fixed-scale theta supply.
-
-Claim: these data yield `AGPProgressionAuxiliaryData` at a larger full-divisor scale.
-
-Proof: first obtain the modulus-four input and size bounds from the specified cutoff tail data,
-then use the boxed P2 inequality in the full-divisor auxiliary constructor.
-
-Role: connects the primorial seed stage to the progression-count interface.
--/
-theorem exists_full_divisor_data_of_p2_primorial {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀) (hJ : 2 ≤ J)
-    (hR : 60 ≤ R) (W : Finset ℕ) (C D X₀ : ℕ) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128)
+/-- Construct full-divisor data and retain the bound on the Carmichael exponent
+from the seed multiplier and its primorial predecessor divisors. -/
+theorem full_divisor_data_with_lambda {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀) (hJ : 1 ≤ J) (hR : 60 ≤ R)
+    (W : Finset ℕ) (C D X₀ u X T : ℕ) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128) (hu10 : 10 ≤ u)
+    (hXdef : X = ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ J)
+    (hD : D < Nat.primeCounting (2 ^ u)) (hX₀ : X₀ ≤ X) (hHuge : 18000000 ^ 2 ≤ X)
+    (hCW : max C (W.sup id) ≤ X ^ 5)
+    (hseedMargin :
+      (T : ℝ) < reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ))
+    (hbox :
+      10 * (J : ℝ) * (((T + 1 : ℕ) : ℝ) + 3) * Real.log ((X ^ 5 : ℕ) : ℝ) *
+          ((2 : ℝ) ^ W.card * ((X ^ 5 : ℕ) : ℝ) ^ 2 * ((T + 1 : ℕ) : ℝ) *
+              Real.log ((X ^ 5 : ℕ) : ℝ) +
+            ((X ^ 5 : ℕ) : ℝ)) <
+        c₀ * (2 : ℝ) ^ Nat.floor (((T + 1 : ℕ) : ℝ) / 2))
+    (hTcube : T + 1 ≤ (2 ^ u) ^ 3) (hcountTail : 2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1)
     (hSupply :
       ∀ Z : ℕ,
         X₀ ≤ Z →
@@ -195,16 +306,31 @@ theorem exists_full_divisor_data_of_p2_primorial {c₀ : ℝ} {J R : ℕ} (hc₀
                     thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a) :
     ∃ Y : ℕ,
       ∃ aux : AGPProgressionAuxiliaryData W C c₀ X₀ R,
-        2 ^ 56 ≤ Y ∧ aux.x = Y ^ 5 ∧ aux.q ≤ Y ∧ X₀ ≤ Y ∧ ∀ d, d ∣ aux.L → (4 * d) ^ J ≤ Y := by
-  obtain ⟨u, X, T, hu10, hXdef, hX₀, hHuge, hCW, hbox, hTcube, hcountTail, htail⟩ :=
-    exists_primorial_seed_tail_of_p2_scale hc₀ hJ hR W C D X₀ hfactor hSupply
+        2 ^ 56 ≤ Y ∧
+          aux.x = Y ^ 5 ∧
+          aux.q ≤ Y ∧
+          X₀ ≤ Y ∧
+          (∀ d, d ∣ aux.L → (4 * d) ^ J ≤ Y) ∧
+          aux.L ≤ (X ^ 5) ^ (T + 1) ∧
+          ArithmeticFunction.carmichael aux.L ≤ (X ^ 5) ^ 2 ∧
+          Y = (4 * X ^ 5 * aux.L) ^ J ∧
+          ArithmeticFunction.carmichael aux.L ≤
+            ((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ (3 * J + 1) ∧
+          (∀ p,
+            p ∣ aux.L →
+              p.Prime →
+              p ≤ ((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ (3 * J + 1) + 1) ∧
+          aux.q = X ^ 5 := by
+  have htail :=
+    primorial_seed_tail_at hJ hR u D X₀ X T hD hfactor hseedMargin hHuge hX₀ (le_of_eq hXdef.symm)
+      hcountTail hSupply
   rcases htail with
     ⟨E, hEcard, k, hk, S, L, hScard, hS, hL, hSquarefree, hLprimeFactors, hReciprocal,
       hCarmichaelDiv, hTailCard, _hLBoundTail, _hFactorTail, _hCarmichaelUpperTail, hLlarge,
       hCarmichaelLower⟩
   let N := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
   let q := X ^ 5
-  have hJpos : 0 < J := lt_of_lt_of_le (by norm_num only : 0 < 2) hJ
+  have hJpos : 0 < J := hJ
   have hNpos : 0 < N := PseudoPrime.NumberTheory.PrimeProducts.primeProductLE_pos _
   have hpi := primeCounting_two_pow_lower hu10
   have hNlower : 2 ^ (3 * u) ≤ N :=
@@ -302,7 +428,23 @@ theorem exists_full_divisor_data_of_p2_primorial {c₀ : ℝ} {J R : ℕ} (hc₀
     auxiliaryData_of_full_divisor_seed_with_cutoff (R := R) hc₀ hqTwo hLlarge' (Nat.succ_pos T)
       hJpos rfl hYlarge hProp15InputY hReciprocal hCW hFactorBound hCarmichaelLower' hScard
       hLprimeFactors hTailCard hLBound hCarmichaelUpper hbox
-  refine ⟨Y, aux, hScaleLower, ?_, ?_, ?_, ?_⟩
+  have hSharp : ArithmeticFunction.carmichael L ≤ N ^ (3 * J + 1) := by
+    calc
+      _ ≤ k * N := Nat.le_of_dvd (Nat.mul_pos hkpos hNpos) hCarmichaelDiv
+      _ ≤ X ^ 3 * N := Nat.mul_le_mul_right N hkInterval.2
+      _ = _ := by rw [hXdef, ← pow_mul, Nat.mul_comm J 3, pow_succ]
+  have hPrimeSharp : ∀ p, p ∣ L → p.Prime → p ≤ N ^ (3 * J + 1) + 1 := by
+    intro p hd hp
+    have hm := (Nat.mem_primeFactors.mpr ⟨hp, hd, (Nat.zero_lt_two.trans hLlarge').ne'⟩)
+    rw [hLprimeFactors] at hm
+    obtain ⟨_, _, d, hdN, hpEq⟩ := hS p (Finset.mem_filter.mp hm).1
+    rw [hpEq]
+    apply Nat.add_le_add_right
+    calc
+      d * k ≤ N * X ^ 3 := Nat.mul_le_mul (Nat.le_of_dvd hNpos hdN) hkInterval.2
+      _ = _ := by rw [mul_comm N, hXdef, ← pow_mul, Nat.mul_comm J 3, pow_succ]
+  refine
+    ⟨Y, aux, hScaleLower, ?_, ?_, ?_, ?_, hLBound, hCarmichaelUpper, rfl, hSharp, hPrimeSharp, rfl⟩
   · dsimp only [aux, auxiliaryData_of_full_divisor_seed_with_cutoff]
   · dsimp only [aux, auxiliaryData_of_full_divisor_seed_with_cutoff]
     exact hYbounds.1
@@ -314,5 +456,90 @@ theorem exists_full_divisor_data_of_p2_primorial {c₀ : ℝ} {J R : ℕ} (hc₀
   · intro d hd
     dsimp only [aux, auxiliaryData_of_full_divisor_seed_with_cutoff] at hd ⊢
     exact hYbounds.2.2 d hd
+
+/-- Construct the second-stage progression data from explicit primorial cutoff
+inequalities. The resulting scale and modulus bounds retain the parameters
+needed to bound the Carmichael witness. -/
+theorem full_divisor_data_at {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀) (hJ : 1 ≤ J) (hR : 60 ≤ R)
+    (W : Finset ℕ) (C D X₀ u X T : ℕ) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128) (hu10 : 10 ≤ u)
+    (hXdef : X = ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ J)
+    (hD : D < Nat.primeCounting (2 ^ u)) (hX₀ : X₀ ≤ X) (hHuge : 18000000 ^ 2 ≤ X)
+    (hCW : max C (W.sup id) ≤ X ^ 5)
+    (hseedMargin :
+      (T : ℝ) < reliableProp15Coefficient c₀ 1 (X ^ 5) * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ))
+    (hbox :
+      10 * (J : ℝ) * (((T + 1 : ℕ) : ℝ) + 3) * Real.log ((X ^ 5 : ℕ) : ℝ) *
+          ((2 : ℝ) ^ W.card * ((X ^ 5 : ℕ) : ℝ) ^ 2 * ((T + 1 : ℕ) : ℝ) *
+              Real.log ((X ^ 5 : ℕ) : ℝ) +
+            ((X ^ 5 : ℕ) : ℝ)) <
+        c₀ * (2 : ℝ) ^ Nat.floor (((T + 1 : ℕ) : ℝ) / 2))
+    (hTcube : T + 1 ≤ (2 ^ u) ^ 3) (hcountTail : 2 * Nat.primeCounting (R * (T + 1)) ≤ T + 1)
+    (hSupply :
+      ∀ Z : ℕ,
+        X₀ ≤ Z →
+          ∃ E : Finset ℕ,
+            E.card ≤ D ∧
+              (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
+              ∀ m d a : ℕ,
+                (m = 1 ∨ m = 4) →
+                  0 < d →
+                  Nat.Coprime d m →
+                  1 < d * m →
+                  (d * m) ^ J ≤ Z →
+                  Nat.Coprime a (d * m) →
+                  (∀ e ∈ E, ¬e ∣ d * m) →
+                  (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
+                    thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a) :
+    ∃ Y : ℕ,
+      ∃ aux : AGPProgressionAuxiliaryData W C c₀ X₀ R,
+        2 ^ 56 ≤ Y ∧
+          aux.x = Y ^ 5 ∧
+          aux.q ≤ Y ∧
+          X₀ ≤ Y ∧
+          (∀ d, d ∣ aux.L → (4 * d) ^ J ≤ Y) ∧
+          aux.L ≤ (X ^ 5) ^ (T + 1) ∧
+          ArithmeticFunction.carmichael aux.L ≤ (X ^ 5) ^ 2 ∧ Y = (4 * X ^ 5 * aux.L) ^ J := by
+  obtain ⟨Y, aux, hY, hx, hq, hX, hdiv, hL, hLambda, hYeq, _, _, _⟩ :=
+    full_divisor_data_with_lambda hc₀ hJ hR W C D X₀ u X T hfactor hu10 hXdef hD hX₀ hHuge hCW
+      hseedMargin hbox hTcube hcountTail hSupply
+  exact ⟨Y, aux, hY, hx, hq, hX, hdiv, hL, hLambda, hYeq⟩
+
+/--
+Inputs: a P2 scale and its primorial seed-tail construction under fixed-scale theta supply.
+
+Claim: these data yield `AGPProgressionAuxiliaryData` at a larger full-divisor scale.
+
+Proof: first obtain the modulus-four input and size bounds from the specified cutoff tail data,
+then use the boxed P2 inequality in the full-divisor auxiliary constructor.
+
+Role: connects the primorial seed stage to the progression-count interface.
+-/
+theorem exists_full_divisor_data_of_p2_primorial {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀) (hJ : 1 ≤ J)
+    (hR : 60 ≤ R) (W : Finset ℕ) (C D X₀ : ℕ) (hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128)
+    (hSupply :
+      ∀ Z : ℕ,
+        X₀ ≤ Z →
+          ∃ E : Finset ℕ,
+            E.card ≤ D ∧
+              (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧
+              ∀ m d a : ℕ,
+                (m = 1 ∨ m = 4) →
+                  0 < d →
+                  Nat.Coprime d m →
+                  1 < d * m →
+                  (d * m) ^ J ≤ Z →
+                  Nat.Coprime a (d * m) →
+                  (∀ e ∈ E, ¬e ∣ d * m) →
+                  (((d * Z ^ 3 : ℕ) : ℝ) / (2 * (Nat.totient (d * m) : ℝ))) ≤
+                    thetaInProgressionReal ((d * Z ^ 3 : ℕ) : ℝ) (d * m) a) :
+    ∃ Y : ℕ,
+      ∃ aux : AGPProgressionAuxiliaryData W C c₀ X₀ R,
+        2 ^ 56 ≤ Y ∧ aux.x = Y ^ 5 ∧ aux.q ≤ Y ∧ X₀ ≤ Y ∧ ∀ d, d ∣ aux.L → (4 * d) ^ J ≤ Y := by
+  obtain ⟨u, X, T, hu10, hXdef, hX₀, hHuge, hCW, hbox, hTcube, hcountTail, hD, hseedMargin⟩ :=
+    exists_primorial_seed_scale hc₀ hJ hR W C D X₀ hfactor
+  obtain ⟨Y, aux, hY, hx, hq, hX₀Y, hdiv, _, _, _⟩ :=
+    full_divisor_data_at hc₀ hJ hR W C D X₀ u X T hfactor hu10 hXdef hD hX₀ hHuge hCW hseedMargin
+      hbox hTcube hcountTail hSupply
+  exact ⟨Y, aux, hY, hx, hq, hX₀Y, hdiv⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP

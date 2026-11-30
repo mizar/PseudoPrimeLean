@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+import PseudoPrime.AnalyticNumberTheory.AGP.CoarseProgressionSieve
+
 import Mathlib.Analysis.Complex.ExponentialBounds
 public import PseudoPrime.AnalyticNumberTheory.AGP.TruncatedSelbergPrimorial
 import PseudoPrime.NumberTheory.ExcludedPrimeCountLower
@@ -118,6 +120,69 @@ theorem selbergMass_coprime_le_log_sq (z Q : ℕ) (G : ℝ) (_hz : 1 ≤ z) (hG 
 
 /-- With the Selberg totient normalizer, convert the logarithmic-square
 mass bound into the explicit ratio involving `φ(Q) log(z+1)`. -/
+theorem selbergMass_coprime_le_full_totient_log_sq (z Q : ℕ) (hQ : 0 < Q) (hz : 1 ≤ z) :
+    selbergTruncatedOptimalWeightDivisorMass
+        ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id) z
+        (selbergTruncatedTotientSum ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id)
+          z) ≤
+      (Q : ℝ) * z * (1 + Real.log z / Real.log 2) ^ 2 /
+        ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) := by
+  let G := selbergTruncatedTotientSum ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id) z
+  have hQR : (0 : ℝ) < Q := Nat.cast_pos.mpr hQ
+  have hphi : (0 : ℝ) < Nat.totient Q := Nat.cast_pos.mpr (Nat.totient_pos.mpr hQ)
+  have hlog : 0 < Real.log ((z + 1 : ℕ) : ℝ) :=
+    Real.log_pos (by exact_mod_cast Nat.lt_succ_of_le hz)
+  have hl := selbergTotient_coprime_ge_log z Q hQ
+  have hlpos : (0 : ℝ) < (Nat.totient Q : ℝ) / Q * Real.log ((z + 1 : ℕ) : ℝ) :=
+    mul_pos (div_pos hphi hQR) hlog
+  refine (selbergMass_coprime_le_log_sq z Q G hz (hlpos.trans_le hl)).trans ?_
+  calc
+    _ ≤
+        (z : ℝ) * (1 + Real.log z / Real.log 2) ^ 2 /
+          ((Nat.totient Q : ℝ) / Q * Real.log ((z + 1 : ℕ) : ℝ)) :=
+      div_le_div_of_nonneg_left (mul_nonneg (Nat.cast_nonneg z) (sq_nonneg _)) hlpos hl
+    _ = _ := by
+      simp only [Nat.cast_add, Nat.cast_one] at hlog ⊢
+      field_simp (discharger :=
+        first
+        | exact hQR.ne'
+        | exact hphi.ne'
+        | exact hlog.ne')
+
+/-- For positive modulus and cutoff, the usual progression main term and
+small-prime term come with the squared logarithmic-square Selberg error.
+Feed the improved nonnegative mass bound into the existing sieve wrapper. -/
+theorem progressionPrimes_le_full_totient_log_sq {Y Q a z : ℕ} (hQ : 0 < Q) (hz : 1 ≤ z) :
+    (primeCountInProgression Y Q a : ℝ) ≤
+      ((Finset.range (z + 1)).filter Nat.Prime).card +
+        ((progressionBoundingSieve Y Q a
+                ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id)
+                (NumberTheory.PrimeProducts.primeProductLECoprime_data z Q).1).totalMass *
+            ((Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ))) +
+          ((Q : ℝ) * z * (1 + Real.log z / Real.log 2) ^ 2 /
+              ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ))) ^
+            2) := by
+  have hm := selbergMass_coprime_le_full_totient_log_sq z Q hQ hz
+  let P := (NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id
+  have hG : 0 ≤ selbergTruncatedTotientSum P z := by
+    have h := selbergTotient_coprime_ge_log z Q hQ
+    have hlog : 0 ≤ Real.log ((z + 1 : ℕ) : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast Nat.le_succ_of_le hz)
+    exact
+      (mul_nonneg (div_nonneg (Nat.cast_nonneg (Nat.totient Q)) (Nat.cast_nonneg Q)) hlog).trans h
+  have hb : 0 ≤ selbergTruncatedOptimalWeightDivisorMass P z (selbergTruncatedTotientSum P z) := by
+    dsimp only [P]
+    rw [selbergDivisorMass_coprime_primorial_eq_sum]
+    exact
+      Finset.sum_nonneg fun k _ ↦
+        div_nonneg (Finset.sum_nonneg fun d _ ↦ Nat.cast_nonneg d)
+          (mul_nonneg (Nat.cast_nonneg _) hG)
+  exact
+    (progressionPrimes_le_full_totient_log_mass (Y := Y) (a := a) hQ hz).trans
+      (add_le_add le_rfl (add_le_add le_rfl (pow_le_pow_left₀ hb hm 2)))
+
+/-- With the Selberg totient normalizer, convert the logarithmic-square
+mass bound into the explicit ratio involving `φ(Q) log(z+1)`. -/
 theorem selbergMass_coprime_le_totient_log_sq (z Q : ℕ) (hQ : 0 < Q) (hz : 1 ≤ z) :
     selbergTruncatedOptimalWeightDivisorMass
         ((NumberTheory.PrimeProducts.primeSetLECoprime z Q).prod id) z
@@ -200,5 +265,35 @@ theorem selberg_log_sq_le_cube {L : ℝ} (hL : 0 ≤ L) :
   refine ⟨hsq.trans ?_, fun hp ↦ hsq.trans_lt ?_⟩
   · nlinarith only [mul_nonneg (sq_nonneg L) hpos.le]
   · nlinarith only [mul_pos (sq_pos_of_pos hp) hpos]
+
+/-- The full coprime normalizer and the logarithmic-square weight bound
+give an explicit finite progression estimate. The progression mass is
+bounded by `Y/Q+2`, leaving only the small-prime count to be estimated. -/
+theorem progressionPrimes_le_full_selberg {Y Q a z : ℕ} (hQ : 0 < Q) (hz : 1 ≤ z) :
+    let ρ := (Q : ℝ) / Q.totient
+    let ℓ := Real.log ((z + 1 : ℕ) : ℝ)
+    (primeCountInProgression Y Q a : ℝ) ≤
+      (Nat.primeCounting z : ℝ) +
+        (ρ * ((Y : ℝ) / Q + 2) / ℓ + (ρ * z * (1 + Real.log z / Real.log 2) ^ 2 / ℓ) ^ 2) := by
+  dsimp only
+  have hs := progressionPrimes_le_full_totient_log_sq (Y := Y) (a := a) hQ hz
+  have hm :=
+    coarseProgressionSieveMassBound (Y := Y) (a := a)
+      (NumberTheory.PrimeProducts.primeProductLECoprime_data z Q).1 hQ
+  have hℓ : 0 < Real.log ((z + 1 : ℕ) : ℝ) := Real.log_pos (by exact_mod_cast Nat.lt_succ_of_le hz)
+  have hφ : (0 : ℝ) < Q.totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr hQ)
+  have hpos : 0 ≤ (Q : ℝ) / ((Q.totient : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) :=
+    div_nonneg (Nat.cast_nonneg _) (mul_nonneg hφ.le hℓ.le)
+  have hsmall : ((Finset.range (z + 1)).filter Nat.Prime).card = Nat.primeCounting z := by
+    rw [← Nat.primesLE_eq_filter_range, Nat.primesLE_card_eq_primeCounting]
+  rw [hsmall] at hs
+  refine
+    hs.trans
+      ((add_le_add le_rfl (add_le_add (mul_le_mul_of_nonneg_right hm hpos) le_rfl)).trans_eq ?_)
+  field_simp (discharger :=
+    first
+    | exact hφ.ne'
+    | exact hℓ.ne'
+    | exact (Nat.cast_pos.mpr hQ : (0 : ℝ) < Q).ne')
 
 end PseudoPrime.AnalyticNumberTheory.AGP

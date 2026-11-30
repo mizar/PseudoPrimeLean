@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.UnconditionalNarrowThetaSupply
 public import PseudoPrime.AnalyticNumberTheory.AGP.PrimorialProgressionCountData
+import PseudoPrime.AnalyticNumberTheory.AGP.NarrowThetaFromFourPsi
 
 /-! # Unconditional AGP progression count data -/
 
@@ -18,8 +19,7 @@ namespace PseudoPrime.AnalyticNumberTheory.AGP
 /-- Construct the original AGP progression count data without analytic input assumptions.
 Apply the unconditional narrow theta supply to the existing primorial seed and coarse sieve
 bridge. This is the final analytic input to the finite-base Carmichael construction. -/
-theorem agp_progression_count_data_exists_unconditional : AGPProgressionCountDataExists := by
-  obtain ⟨J, D, Xtheta, hJ, hSupply⟩ := exists_unconditional_narrow_theta_supply
-  exact countData_of_primorial_powTwo_theta J D Xtheta hJ hSupply
+theorem agp_progression_count_data_exists_unconditional : AGPProgressionCountDataExists :=
+  countData_at_four_cutoff
 
 end PseudoPrime.AnalyticNumberTheory.AGP
