@@ -1,0 +1,1323 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Totient
+import Mathlib.Algebra.Order.Floor.Semifield
+public import Mathlib.NumberTheory.Harmonic.Defs
+import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Nat.Factorization.Induction
+import Mathlib.Data.Nat.Log
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.SquarefreeReciprocalSums
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.ElementaryOmegaTail
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+import Mathlib.NumberTheory.Chebyshev
+
+/-! # Truncated Möbius weights for the Barban–Vehov mean square -/
+
+@[expose] public section
+
+namespace PseudoPrime.AnalyticNumberTheory.Arithmetic
+
+/-- The unnormalised logarithmic Möbius weight at cutoff `V`. Its support
+lies below `V`, and the logarithm is evaluated at `V/d` on that support. -/
+noncomputable def logMobiusWeight (V d : ℕ) : ℝ :=
+  if d ≤ V then (ArithmeticFunction.moebius d : ℝ) * Real.log ((V : ℝ) / d) else 0
+
+/-- The difference of two logarithmic Möbius weights at cutoffs `U,V`.
+Its divisor sum is the numerator of the Barban–Vehov sieve weight. -/
+noncomputable def grahamWeight (U V d : ℕ) : ℝ :=
+  logMobiusWeight V d - logMobiusWeight U d
+
+/-- Below positive ordered cutoffs, the difference of the logarithmic
+weights is the Möbius value times the common logarithmic interval length. -/
+theorem grahamWeight_of_le {U V d : ℕ} (hd : 0 < d) (hdU : d ≤ U) (hUV : U ≤ V) :
+    grahamWeight U V d = (ArithmeticFunction.moebius d : ℝ) * Real.log ((V : ℝ) / U) := by
+  have hd₀ : (d : ℝ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr hd)
+  have hU : (U : ℝ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr (hd.trans_le hdU))
+  have hV : (V : ℝ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr (hd.trans_le (hdU.trans hUV)))
+  rw [grahamWeight, logMobiusWeight, logMobiusWeight, ite_eq_left (hdU.trans hUV), ite_eq_left hdU,
+    Real.log_div hV hd₀, Real.log_div hU hd₀, Real.log_div hV hU]
+  ring
+
+/-- The real Möbius divisor sum is the convolution identity at the
+given integer. This supplies the cancellation in the cutoff sums. -/
+private theorem sum_moebius_divisor_real (n : ℕ) :
+    (∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ)) = (1 : ArithmeticFunction ℝ) n := by
+  have h :=
+    congrArg (fun f : ArithmeticFunction ℝ ↦ f n)
+      (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℝ))
+  simpa only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.intCoe_apply] using h
+
+/-- The divisor sum of the two-cutoff weight vanishes on integers
+`1 < n ≤ U`. Möbius inversion cancels the common logarithmic factor. -/
+theorem sum_grahamWeight_eq_zero {U V n : ℕ} (hn : 1 < n) (hnU : n ≤ U) (hUV : U ≤ V) :
+    ∑ d ∈ n.divisors, grahamWeight U V d = 0 := by
+  have hn₀ : 0 < n := zero_lt_one.trans hn
+  have hz := sum_moebius_divisor_real n
+  rw [ArithmeticFunction.one_apply_ne hn.ne'] at hz
+  calc
+    _ = ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) * Real.log ((V : ℝ) / U) := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      exact
+        grahamWeight_of_le (Nat.pos_of_mem_divisors hd)
+          ((Nat.le_of_dvd hn₀ (Nat.dvd_of_mem_divisors hd)).trans hnU) hUV
+    _ = 0 := by rw [← Finset.sum_mul, hz, zero_mul]
+
+/-- Expand a bilinear sum of truncated divisor weights into an exact
+least-common-multiple sum. A pair of divisors contributes on precisely
+the multiples of its least common multiple, counted by natural division. -/
+theorem divisor_weight_bilinear (X : ℕ) (D E : Finset ℕ) (f g : ℕ → ℝ) :
+    (∑ n ∈ Finset.Ioc 0 X,
+        (∑ d ∈ D.filter (fun d ↦ d ∣ n), f d) * ∑ e ∈ E.filter (fun e ↦ e ∣ n), g e) =
+      ∑ d ∈ D, ∑ e ∈ E, ((X / (Nat.lcm d e) : ℕ) : ℝ) * (f d * g e) := by
+  have h (d e : ℕ) :
+    (∑ n ∈ Finset.Ioc 0 X, (if d ∣ n then f d else 0) * (if e ∣ n then g e else 0)) =
+      ((X / (Nat.lcm d e) : ℕ) : ℝ) * (f d * g e) := by
+    have he (n : ℕ) :
+      (if d ∣ n then f d else 0) * (if e ∣ n then g e else 0) =
+        if Nat.lcm d e ∣ n then f d * g e else 0 := by
+      by_cases hd : d ∣ n <;> by_cases he : e ∣ n <;>
+        simp only [Nat.lcm_dvd_iff, hd, he, true_and, false_and, and_false, ite_true, ite_false,
+          mul_zero, zero_mul]
+    have hf :
+      (Finset.Ioc 0 X).filter (fun n ↦ Nat.lcm d e ∣ n) =
+        (Finset.range (X + 1)).filter (fun n ↦ n ≠ 0 ∧ Nat.lcm d e ∣ n) := by
+      ext n
+      simp only [Finset.mem_filter, Finset.mem_Ioc, Finset.mem_range, Nat.lt_succ_iff,
+        Nat.pos_iff_ne_zero]
+      simp only [and_assoc, and_left_comm]
+    simp only [he, ← Finset.sum_filter, hf, Finset.sum_const, nsmul_eq_mul, Nat.card_multiples']
+  simp only [Finset.sum_filter, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm (s := Finset.Ioc 0 X) (t := E)]
+  have hs (e : ℕ) :
+    ∑ n ∈ Finset.Ioc 0 X, ∑ d ∈ D, (if d ∣ n then f d else 0) * (if e ∣ n then g e else 0) =
+      ∑ d ∈ D, ((X / (Nat.lcm d e) : ℕ) : ℝ) * (f d * g e) := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl (fun d _ ↦ h d e)
+  simp only [hs]
+  exact Finset.sum_comm
+
+/-- The exact finite mean square of the two-cutoff sieve weights is a
+double sum over positive divisors up to `V`. This is the arithmetic identity
+to which the Barban–Vehov mean-square estimate applies. -/
+theorem graham_mean_square_eq {U V : ℕ} (hUV : U ≤ V) (X : ℕ) :
+    (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) =
+      ∑ d ∈ Finset.Icc 1 V,
+        ∑ e ∈ Finset.Icc 1 V,
+          ((X / (Nat.lcm d e) : ℕ) : ℝ) * (grahamWeight U V d * grahamWeight U V e) := by
+  have h (n : ℕ) (hn : n ∈ Finset.Ioc 0 X) :
+    ∑ d ∈ n.divisors, grahamWeight U V d =
+      ∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ d ∣ n), grahamWeight U V d := by
+    have he : n.divisors.filter (fun d ↦ d ≤ V) = (Finset.Icc 1 V).filter (fun d ↦ d ∣ n) := by
+      have hn₀ := (Finset.mem_Ioc.mp hn).1
+      ext d
+      constructor
+      · intro hd
+        obtain ⟨hdn, hdV⟩ := Finset.mem_filter.mp hd
+        exact
+          Finset.mem_filter.mpr
+            ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hdn, hdV⟩, Nat.dvd_of_mem_divisors hdn⟩
+      · intro hd
+        obtain ⟨hdV, hdn⟩ := Finset.mem_filter.mp hd
+        exact
+          Finset.mem_filter.mpr
+            ⟨Nat.mem_divisors.mpr ⟨hdn, ne_of_gt hn₀⟩, (Finset.mem_Icc.mp hdV).2⟩
+    rw [← he, Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro d _
+    by_cases hd : d ≤ V
+    · rw [ite_eq_left hd]
+    · have hU : ¬d ≤ U := fun h ↦ hd (h.trans hUV)
+      simp only [hd, hU, ite_false, grahamWeight, logMobiusWeight, sub_self]
+  calc
+    _ =
+        ∑ n ∈ Finset.Ioc 0 X,
+          (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ d ∣ n), grahamWeight U V d) *
+            (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ d ∣ n), grahamWeight U V d) :=
+      by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [h n hn, pow_two]
+    _ = _ := divisor_weight_bilinear X _ _ _ _
+
+/-- Replacing an integer multiple count by the real quotient costs at
+most one. This is the rounding contribution of a single divisor pair. -/
+private theorem multiple_count_error_le (X m : ℕ) : |((X / m : ℕ) : ℝ) - (X : ℝ) / m| ≤ 1 := by
+  have hq : 0 ≤ (X : ℝ) / m := div_nonneg (Nat.cast_nonneg X) (Nat.cast_nonneg m)
+  have hf := Nat.lt_floor_add_one ((X : ℝ) / m)
+  rw [Nat.floor_div_natCast, Nat.floor_natCast] at hf
+  rw [abs_of_nonpos (sub_nonpos.mpr (Nat.cast_div_le (α := ℝ)))]
+  linarith only [hf]
+
+/-- The exact two-cutoff mean square differs from the real least-common-
+multiple quadratic form, scaled by `X`, by at most the square of the
+sum of absolute coefficients. Apply the rounding bound to each pair. -/
+theorem graham_mean_square_rounding {U V : ℕ} (hUV : U ≤ V) (X : ℕ) :
+    |(∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) -
+          (X : ℝ) *
+            ∑ d ∈ Finset.Icc 1 V,
+              ∑ e ∈ Finset.Icc 1 V, grahamWeight U V d * grahamWeight U V e / (Nat.lcm d e : ℝ)| ≤
+      (∑ d ∈ Finset.Icc 1 V, |grahamWeight U V d|) ^ 2 := by
+  let S := Finset.Icc 1 V
+  let f := grahamWeight U V
+  let r (d e : ℕ) := ((X / (Nat.lcm d e) : ℕ) : ℝ) - (X : ℝ) / (Nat.lcm d e : ℝ)
+  have he :
+    (∑ d ∈ S, ∑ e ∈ S, ((X / (Nat.lcm d e) : ℕ) : ℝ) * (f d * f e)) -
+        (X : ℝ) * (∑ d ∈ S, ∑ e ∈ S, f d * f e / (Nat.lcm d e : ℝ)) =
+      ∑ d ∈ S, ∑ e ∈ S, r d e * (f d * f e) := by
+    simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro d _
+    apply Finset.sum_congr rfl
+    intro e _
+    dsimp only [r]
+    simp only [div_eq_mul_inv]
+    ring
+  rw [graham_mean_square_eq hUV X, he, pow_two, Finset.sum_mul]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  apply Finset.sum_le_sum
+  intro d _
+  rw [Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  apply Finset.sum_le_sum
+  intro e _
+  rw [abs_mul, abs_mul]
+  exact
+    (mul_le_mul_of_nonneg_right (multiple_count_error_le X (Nat.lcm d e))
+          (mul_nonneg (abs_nonneg (f d)) (abs_nonneg (f e)))).trans_eq
+      (one_mul _)
+
+/-- The reciprocal least-common-multiple quadratic form diagonalizes
+into a totient-weighted sum of squares. Apply `sum_totient` to the common
+divisors and rearrange the finite sums. -/
+theorem lcm_quadratic_eq_totient (V : ℕ) (f : ℕ → ℝ) :
+    (∑ d ∈ Finset.Icc 1 V, ∑ e ∈ Finset.Icc 1 V, f d * f e / (Nat.lcm d e : ℝ)) =
+      ∑ k ∈ Finset.Icc 1 V,
+        (k.totient : ℝ) * (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ k ∣ d), f d / d) ^ 2 := by
+  let S := Finset.Icc 1 V
+  let a (k d : ℕ) : ℝ := if k ∣ d then f d / d else 0
+  have hp (d e : ℕ) (hd : d ∈ S) (he : e ∈ S) :
+    f d * f e / (Nat.lcm d e : ℝ) = ∑ k ∈ S, (k.totient : ℝ) * (a k d * a k e) := by
+    have hd₀ := (Finset.mem_Icc.mp hd).1
+    have hg₀ := Nat.gcd_pos_of_pos_left e hd₀
+    have hD : S.filter (fun k ↦ k ∣ d.gcd e) = (d.gcd e).divisors := by
+      ext k
+      constructor
+      · intro hk
+        exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hk).2, ne_of_gt hg₀⟩
+      · intro hk
+        have hkd := (Nat.dvd_of_mem_divisors hk).trans (Nat.gcd_dvd_left d e)
+        exact
+          Finset.mem_filter.mpr
+            ⟨Finset.mem_Icc.mpr
+                ⟨Nat.pos_of_mem_divisors hk,
+                  (Nat.le_of_dvd hd₀ hkd).trans (Finset.mem_Icc.mp hd).2⟩,
+              Nat.dvd_of_mem_divisors hk⟩
+    have hφ : ∑ k ∈ (d.gcd e).divisors, (k.totient : ℝ) = (d.gcd e : ℝ) := by
+      exact_mod_cast Nat.sum_totient (d.gcd e)
+    have hterm (k : ℕ) :
+      (k.totient : ℝ) * (a k d * a k e) =
+        if k ∣ d.gcd e then (k.totient : ℝ) * ((f d / d) * (f e / e)) else 0 := by
+      by_cases hd' : k ∣ d <;> by_cases he' : k ∣ e <;>
+        simp only [a, Nat.dvd_gcd_iff, hd', he', true_and, false_and, and_false, ite_true,
+          ite_false, mul_zero, zero_mul]
+    rw [Finset.sum_congr rfl (fun k _ ↦ hterm k), ← Finset.sum_filter, hD, ← Finset.sum_mul, hφ,
+      div_mul_div_comm, ← Nat.cast_mul, ← Nat.gcd_mul_lcm, Nat.cast_mul, mul_comm (d.gcd e : ℝ),
+      div_mul_eq_mul_div, mul_comm (f d * f e),
+      mul_div_mul_left _ _ (ne_of_gt (Nat.cast_pos.mpr hg₀))]
+  calc
+    _ = ∑ d ∈ S, ∑ e ∈ S, ∑ k ∈ S, (k.totient : ℝ) * (a k d * a k e) := by
+      exact Finset.sum_congr rfl (fun d hd ↦ Finset.sum_congr rfl (fun e he ↦ hp d e hd he))
+    _ = ∑ k ∈ S, ∑ d ∈ S, ∑ e ∈ S, (k.totient : ℝ) * (a k d * a k e) := by
+      conv_lhs =>
+        enter [2, d]
+        rw [Finset.sum_comm]
+      exact Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro k _
+      simp only [pow_two, Finset.sum_filter, ← Finset.mul_sum, ← Finset.sum_mul, a, S]
+
+/-- The Graham mean square is the sum of a nonnegative totient quadratic
+form times the summation limit and a finite floor error. This gives the
+arithmetic reduction for estimating the two-cutoff weights. -/
+theorem graham_mean_square_totient {U V : ℕ} (hUV : U ≤ V) (X : ℕ) :
+    |(∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) -
+          (X : ℝ) *
+            ∑ k ∈ Finset.Icc 1 V,
+              (k.totient : ℝ) *
+                (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ k ∣ d), grahamWeight U V d / d) ^ 2| ≤
+      (∑ d ∈ Finset.Icc 1 V, |grahamWeight U V d|) ^ 2 := by
+  rw [← lcm_quadratic_eq_totient]
+  exact graham_mean_square_rounding hUV X
+
+/-- Reindex the positive multiples of `k` up to `V` by their quotients.
+The divisor is positive, so multiplication is injective and the quotient
+bound is exactly the natural division `V / k`. -/
+theorem sum_multiples_eq_quotient {k : ℕ} (hk : 0 < k) (V : ℕ) (f : ℕ → ℝ) :
+    (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ k ∣ d), f d) =
+      ∑ m ∈ Finset.Icc 1 (V / k), f (k * m) := by
+  symm
+  refine Finset.sum_bij (fun m _ ↦ k * m) ?_ ?_ ?_ (fun _ _ ↦ rfl)
+  · intro m hm
+    obtain ⟨hm₀, hmV⟩ := Finset.mem_Icc.mp hm
+    exact
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_Icc.mpr
+            ⟨Nat.mul_pos hk hm₀, (mul_comm m k) ▸ (Nat.le_div_iff_mul_le hk).mp hmV⟩,
+          dvd_mul_right k m⟩
+  · intro m _ j _ h
+    exact Nat.eq_of_mul_eq_mul_left hk h
+  · intro d hd
+    obtain ⟨hdI, m, rfl⟩ := Finset.mem_filter.mp hd
+    obtain ⟨hd₀, hdV⟩ := Finset.mem_Icc.mp hdI
+    have hm₀ : 0 < m :=
+      Nat.pos_of_ne_zero (fun h ↦ (ne_of_gt (zero_lt_one.trans_le hd₀)) (by rw [h, mul_zero]))
+    exact ⟨m, Finset.mem_Icc.mpr ⟨hm₀, (Nat.le_div_iff_mul_le hk).mpr ((mul_comm m k) ▸ hdV)⟩, rfl⟩
+
+/-- The Möbius factor at a multiple of `k` splits into the product of the
+two factors if the quotient is coprime to `k`. Otherwise the multiple
+is not squarefree and has zero Möbius weight. -/
+theorem moebius_mul_filter_coprime (k m : ℕ) :
+    ArithmeticFunction.moebius (k * m) =
+      if k.Coprime m then ArithmeticFunction.moebius k * ArithmeticFunction.moebius m else 0 := by
+  by_cases h : k.Coprime m
+  · rw [ite_eq_left h]
+    exact ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime h
+  · rw [ite_eq_right h]
+    exact
+      ArithmeticFunction.moebius_eq_zero_of_not_squarefree
+        (fun hs ↦ h (Nat.coprime_iff_isRelPrime.mpr (IsRelPrime.of_squarefree_mul hs)))
+
+/-- The reciprocal Möbius sum at a real quotient scale, smoothed with
+the logarithm and restricted to integers coprime to `k`. This is the
+inner sum in the diagonal Graham quadratic form. -/
+noncomputable def coprimeLogMobiusSum (k : ℕ) (t : ℝ) : ℝ :=
+  ∑ m ∈ (Finset.Icc 1 ⌊t⌋₊).filter (fun m ↦ k.Coprime m),
+    (ArithmeticFunction.moebius m : ℝ) / m * Real.log (t / m)
+
+/-- The inner reciprocal sum over multiples of `k` factors by
+`μ(k)/k` and leaves a coprime logarithmic Möbius sum at `V/k`. -/
+theorem logMobius_multiples_eq {k : ℕ} (hk : 0 < k) (V : ℕ) :
+    (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ k ∣ d), logMobiusWeight V d / d) =
+      (ArithmeticFunction.moebius k : ℝ) / k * coprimeLogMobiusSum k ((V : ℝ) / k) := by
+  rw [sum_multiples_eq_quotient hk, coprimeLogMobiusSum, Nat.floor_div_natCast, Nat.floor_natCast,
+    Finset.sum_filter, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro m hm
+  have hmk := (Nat.le_div_iff_mul_le hk).mp (Finset.mem_Icc.mp hm).2
+  have hkm : k * m ≤ V := (mul_comm m k) ▸ hmk
+  rw [logMobiusWeight, ite_eq_left hkm, moebius_mul_filter_coprime, Nat.cast_mul, div_div]
+  by_cases h : k.Coprime m
+  · rw [ite_eq_left h, ite_eq_left h, Int.cast_mul]
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
+  · simp only [h, ite_false, Int.cast_zero, zero_mul, zero_div, mul_zero]
+
+/-- The two-cutoff diagonal coefficient is the difference of the coprime
+logarithmic Möbius sums at the two quotient scales. Truncation at the
+larger cutoff includes both sums because the smaller weight vanishes above it. -/
+theorem graham_multiples_eq {k U V : ℕ} (hk : 0 < k) (hUV : U ≤ V) :
+    (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ k ∣ d), grahamWeight U V d / d) =
+      (ArithmeticFunction.moebius k : ℝ) / k *
+        (coprimeLogMobiusSum k ((V : ℝ) / k) - coprimeLogMobiusSum k ((U : ℝ) / k)) := by
+  let F (z : ℕ) := (Finset.Icc 1 z).filter (fun d ↦ k ∣ d)
+  have hsub : F U ⊆ F V := Finset.filter_subset_filter _ (Finset.Icc_subset_Icc_right hUV)
+  have he : (∑ d ∈ F U, logMobiusWeight U d / d) = ∑ d ∈ F V, logMobiusWeight U d / d := by
+    apply Finset.sum_subset hsub
+    intro d hd hd'
+    have h := Finset.mem_filter.mp hd
+    have hdu : ¬d ≤ U := fun hdU ↦
+      hd' (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp h.1).1, hdU⟩, h.2⟩)
+    rw [logMobiusWeight, ite_eq_right hdu, zero_div]
+  simp only [grahamWeight, sub_div, Finset.sum_sub_distrib]
+  change (∑ d ∈ F V, _) - (∑ d ∈ F V, _) = _
+  rw [← he, logMobius_multiples_eq hk, logMobius_multiples_eq hk, mul_sub]
+
+/-- Express the Graham mean-square main term entirely in coprime
+logarithmic Möbius sums at the two quotient scales. The remainder is the
+same finite rounding bound as in the least-common-multiple expansion. -/
+theorem graham_mean_square_coprime {U V : ℕ} (hUV : U ≤ V) (X : ℕ) :
+    |(∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) -
+          (X : ℝ) *
+            ∑ k ∈ Finset.Icc 1 V,
+              (k.totient : ℝ) *
+                ((ArithmeticFunction.moebius k : ℝ) / k *
+                    (coprimeLogMobiusSum k ((V : ℝ) / k) - coprimeLogMobiusSum k ((U : ℝ) / k))) ^
+                  2| ≤
+      (∑ d ∈ Finset.Icc 1 V, |grahamWeight U V d|) ^ 2 := by
+  have he :=
+    Finset.sum_congr (s₁ := Finset.Icc 1 V) rfl
+      (fun k hk ↦
+        congrArg (fun z : ℝ ↦ (k.totient : ℝ) * z ^ 2)
+          (graham_multiples_eq (Finset.mem_Icc.mp hk).1 hUV))
+  rw [← he]
+  exact graham_mean_square_totient hUV X
+
+/-- For a positive cutoff, Möbius inversion turns the sum of the
+integer multiple counts weighted by Möbius values into one. Expand via
+the bilinear divisor identity with the second divisor fixed at one. -/
+theorem sum_moebius_multiple_count {X : ℕ} (hX : 0 < X) :
+    ∑ d ∈ Finset.Icc 1 X, ((X / d : ℕ) : ℝ) * (ArithmeticFunction.moebius d : ℝ) = 1 := by
+  let D := Finset.Icc 1 X
+  let E : Finset ℕ := {1}
+  have h :=
+    divisor_weight_bilinear X D E (fun d ↦ (ArithmeticFunction.moebius d : ℝ)) (fun _ ↦ (1 : ℝ))
+  have hE (n : ℕ) : E.filter (fun d ↦ d ∣ n) = E := by
+    apply Finset.filter_true_of_mem
+    intro d hd
+    have he : d = 1 := Finset.mem_singleton.mp hd
+    rw [he]
+    exact one_dvd _
+  have hD (n : ℕ) (hn : n ∈ Finset.Ioc 0 X) : D.filter (fun d ↦ d ∣ n) = n.divisors := by
+    obtain ⟨hn₀, hnX⟩ := Finset.mem_Ioc.mp hn
+    ext d
+    constructor
+    · intro hd
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt hn₀⟩
+    · intro hd
+      have hd₀ := Nat.pos_of_mem_divisors hd
+      have hdle := (Nat.le_of_dvd hn₀ (Nat.dvd_of_mem_divisors hd)).trans hnX
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hd₀, hdle⟩, Nat.dvd_of_mem_divisors hd⟩
+  have h₁ : (1 : ℕ) ∈ Finset.Ioc 0 X := Finset.mem_Ioc.mpr ⟨zero_lt_one, hX⟩
+  have hs :
+    ∑ n ∈ Finset.Ioc 0 X,
+        (∑ d ∈ D.filter (fun d ↦ d ∣ n), (ArithmeticFunction.moebius d : ℝ)) *
+          ∑ _ ∈ E.filter (fun d ↦ d ∣ n), (1 : ℝ) =
+      1 := by
+    rw [Finset.sum_eq_single 1]
+    · rw [hD 1 h₁, hE, sum_moebius_divisor_real]
+      simp only [E, Finset.sum_singleton, mul_one]
+      rfl
+    · intro n hn hne
+      rw [hD n hn, sum_moebius_divisor_real, ArithmeticFunction.one_apply_ne hne, zero_mul]
+    · exact fun h ↦ (h h₁).elim
+  rw [hs] at h
+  simpa only [D, E, Finset.sum_singleton, Nat.lcm_one_right, mul_one] using h.symm
+
+/-- The reciprocal Möbius sum has uniform absolute bound `1 + 1/X`.
+The exact floor-weighted sum is one, and the rounding error for each of
+the `X` possible divisors costs at most one before dividing by `X`. -/
+theorem abs_sum_moebius_div_le {X : ℕ} (hX : 0 < X) :
+    |∑ d ∈ Finset.Icc 1 X, (ArithmeticFunction.moebius d : ℝ) / d| ≤ 1 + 1 / (X : ℝ) := by
+  let S := Finset.Icc 1 X
+  let f (d : ℕ) : ℝ := ArithmeticFunction.moebius d
+  let M := ∑ d ∈ S, f d / d
+  have hX₀ : (0 : ℝ) < X := Nat.cast_pos.mpr hX
+  have he : (X : ℝ) * M - 1 = ∑ d ∈ S, ((X : ℝ) / d - ((X / d : ℕ) : ℝ)) * f d := by
+    rw [← sum_moebius_multiple_count hX]
+    dsimp only [M, f, S]
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro d _
+    simp only [div_eq_mul_inv]
+    ring
+  have hh : |(X : ℝ) * M - 1| ≤ (X : ℝ) := by
+    rw [he]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    have h :=
+      Finset.sum_le_sum (s := S)
+        (fun d _ ↦
+          show |((X : ℝ) / d - ((X / d : ℕ) : ℝ)) * f d| ≤ (1 : ℝ) from by
+            rw [abs_mul, abs_sub_comm]
+            have hb : |f d| ≤ 1 := by
+              dsimp only [f]
+              rw [← Int.cast_abs]
+              exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
+            exact
+              (mul_le_mul (multiple_count_error_le X d) hb (abs_nonneg _) zero_le_one).trans_eq
+                (one_mul 1))
+    simpa only [S, Finset.sum_const, nsmul_eq_mul, Nat.card_Icc, Nat.add_sub_cancel, mul_one] using
+      h
+  have hM : |(X : ℝ) * M| ≤ (X : ℝ) + 1 := by
+    have ht := abs_add_le ((X : ℝ) * M - 1) 1
+    rw [sub_add_cancel, abs_one] at ht
+    exact ht.trans (add_le_add_left hh 1)
+  rw [abs_mul, abs_of_pos hX₀] at hM
+  change |M| ≤ _
+  rw [mul_comm (X : ℝ) |M|] at hM
+  have hM := (le_div_iff₀ hX₀).mpr hM
+  rwa [add_div, div_self (ne_of_gt hX₀)] at hM
+
+/-- Removing a prime from the permitted Möbius factors relates the
+logarithmic sums at scales `t` and `t/p`. Split off multiples of `p`,
+then use squarefreeness to retain only quotients coprime to `p`. -/
+theorem coprimeLogMobiusSum_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p) (t : ℝ) :
+    coprimeLogMobiusSum (k * p) t =
+      coprimeLogMobiusSum k t + coprimeLogMobiusSum (k * p) (t / p) / p := by
+  let S := Finset.Icc 1 ⌊t⌋₊
+  let f (m : ℕ) : ℝ := (ArithmeticFunction.moebius m : ℝ) / m * Real.log (t / m)
+  let K := S.filter (fun m ↦ k.Coprime m)
+  have hsplit := Finset.sum_filter_add_sum_filter_not K (fun m ↦ p ∣ m) f
+  have hnon : K.filter (fun m ↦ ¬p ∣ m) = S.filter (fun m ↦ (k * p).Coprime m) := by
+    ext m
+    simp only [K, Finset.mem_filter, Nat.coprime_mul_iff_left, hp.coprime_iff_not_dvd, and_assoc]
+  have hmul :
+    K.filter (fun m ↦ p ∣ m) = (S.filter (fun m ↦ p ∣ m)).filter (fun m ↦ k.Coprime m) := by
+    ext m
+    simp only [K, Finset.mem_filter]
+    exact ⟨fun h ↦ ⟨⟨h.1.1, h.2⟩, h.1.2⟩, fun h ↦ ⟨⟨h.1.1, h.2⟩, h.1.2⟩⟩
+  have hmultiples :
+    ∑ m ∈ K.filter (fun m ↦ p ∣ m), f m = -(coprimeLogMobiusSum (k * p) (t / p) / p) := by
+    rw [hmul, Finset.sum_filter, sum_multiples_eq_quotient hp.pos, coprimeLogMobiusSum,
+      Nat.floor_div_natCast, div_eq_mul_inv, Finset.sum_mul, ← Finset.sum_neg_distrib,
+      Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro m _
+    have hc : k.Coprime (p * m) ↔ k.Coprime m := by
+      rw [Nat.coprime_mul_iff_right]
+      exact ⟨And.right, fun h ↦ ⟨hkp, h⟩⟩
+    simp only [hc, f, moebius_mul_filter_coprime, Nat.coprime_mul_iff_left]
+    by_cases hk : k.Coprime m <;> by_cases hm : p.Coprime m
+    · rw [ite_eq_left hk, ite_eq_left (And.intro hk hm), ite_eq_left hm,
+        ArithmeticFunction.moebius_apply_prime hp, neg_one_mul, Int.cast_neg, Nat.cast_mul]
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring_nf
+    · rw [ite_eq_left hk, ite_eq_right (fun h : _ ∧ _ ↦ hm h.2), ite_eq_right hm]
+      simp only [Int.cast_zero, zero_div, zero_mul]
+    · rw [ite_eq_right hk, ite_eq_right (fun h : _ ∧ _ ↦ hk h.1)]
+    · rw [ite_eq_right hk, ite_eq_right (fun h : _ ∧ _ ↦ hk h.1)]
+  rw [hnon, hmultiples] at hsplit
+  change
+    -(coprimeLogMobiusSum (k * p) (t / p) / p) + coprimeLogMobiusSum (k * p) t =
+      coprimeLogMobiusSum k t at hsplit
+  linarith only [hsplit]
+
+/-- Iterating prime removal expresses the coprime sum as a geometric
+sum of scaled evaluations, plus the last scaled remainder. -/
+theorem coprimeLogMobiusSum_prime_iter {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p) (t : ℝ)
+    (N : ℕ) :
+    coprimeLogMobiusSum (k * p) t =
+      (∑ j ∈ Finset.range N, coprimeLogMobiusSum k (t / (p : ℝ) ^ j) / (p : ℝ) ^ j) +
+        coprimeLogMobiusSum (k * p) (t / (p : ℝ) ^ N) / (p : ℝ) ^ N := by
+  induction N with
+  | zero => rw [Finset.range_zero, Finset.sum_empty, pow_zero, div_one, div_one, zero_add]
+  | succ N ih =>
+    calc
+      _ =
+          (∑ j ∈ Finset.range N, coprimeLogMobiusSum k (t / (p : ℝ) ^ j) / (p : ℝ) ^ j) +
+            coprimeLogMobiusSum (k * p) (t / (p : ℝ) ^ N) / (p : ℝ) ^ N :=
+        ih
+      _ = _ := by
+        rw [coprimeLogMobiusSum_adjoin_prime hp hkp (t / (p : ℝ) ^ N), Finset.sum_range_succ,
+          pow_succ, add_div, div_div, div_div, mul_comm (p : ℝ) ((p : ℝ) ^ N), add_assoc]
+
+/-- Once the last quotient scale is below one, the finite prime-removal
+expansion has no remainder, since there are no positive indices to sum. -/
+theorem coprimeLogMobiusSum_prime_sum {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p) {t : ℝ} {N : ℕ}
+    (ht : t < (p : ℝ) ^ N) :
+    coprimeLogMobiusSum (k * p) t =
+      ∑ j ∈ Finset.range N, coprimeLogMobiusSum k (t / (p : ℝ) ^ j) / (p : ℝ) ^ j := by
+  have hpN := pow_pos (Nat.cast_pos.mpr hp.pos : 0 < (p : ℝ)) N
+  have ht' : t / (p : ℝ) ^ N < 1 := (div_lt_iff₀ hpN).mpr (by rwa [one_mul])
+  have hz : coprimeLogMobiusSum (k * p) (t / (p : ℝ) ^ N) = 0 := by
+    rw [coprimeLogMobiusSum, Nat.floor_eq_zero.mpr ht', Finset.Icc_eq_empty (by decide : ¬1 ≤ 0),
+      Finset.filter_empty, Finset.sum_empty]
+  rw [coprimeLogMobiusSum_prime_iter hp hkp t N, hz, zero_div, add_zero]
+
+/-- The reciprocal Möbius convolution with the harmonic sum is exactly
+one at a positive cutoff. Group the pair `d,m` by the product `d*m`;
+at each product the divisor sum of Möbius is the convolution identity. -/
+theorem sum_moebius_harmonic_eq_one {X : ℕ} (hX : 0 < X) :
+    ∑ d ∈ Finset.Icc 1 X, (ArithmeticFunction.moebius d : ℝ) / d * harmonic (X / d) = 1 := by
+  let S := Finset.Icc 1 X
+  let μ (d : ℕ) : ℝ := ArithmeticFunction.moebius d
+  have h (d : ℕ) (hd : d ∈ S) :
+    μ d / d * harmonic (X / d) = ∑ n ∈ S.filter (fun n ↦ d ∣ n), μ d / n := by
+    rw [sum_multiples_eq_quotient (Finset.mem_Icc.mp hd).1, harmonic_eq_sum_Icc]
+    simp only [Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, Finset.mul_sum, Nat.cast_mul]
+    apply Finset.sum_congr rfl
+    intro m _
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
+  calc
+    _ = ∑ d ∈ S, ∑ n ∈ S.filter (fun n ↦ d ∣ n), μ d / n := Finset.sum_congr rfl h
+    _ = ∑ n ∈ S, ∑ d ∈ S.filter (fun d ↦ d ∣ n), μ d / n := by
+      simp only [Finset.sum_filter]
+      exact Finset.sum_comm
+    _ = ∑ n ∈ S, (1 : ArithmeticFunction ℝ) n / n := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      have he : S.filter (fun d ↦ d ∣ n) = n.divisors := by
+        have hn₀ := (Finset.mem_Icc.mp hn).1
+        ext d
+        constructor
+        · intro hd
+          exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt hn₀⟩
+        · intro hd
+          have hf := Nat.dvd_of_mem_divisors hd
+          exact
+            Finset.mem_filter.mpr
+              ⟨Finset.mem_Icc.mpr
+                  ⟨Nat.pos_of_mem_divisors hd,
+                    (Nat.le_of_dvd hn₀ hf).trans (Finset.mem_Icc.mp hn).2⟩,
+                hf⟩
+      rw [he, ← Finset.sum_div, sum_moebius_divisor_real]
+    _ = _ := by
+      rw [Finset.sum_eq_single 1]
+      · rw [Nat.cast_one, div_one]
+        rfl
+      · intro n _ hn
+        rw [ArithmeticFunction.one_apply_ne hn, zero_div]
+      · exact fun h ↦ (h (Finset.mem_Icc.mpr ⟨le_rfl, hX⟩)).elim
+
+/-- Replacing the harmonic number at the floor of a real argument by
+the logarithm and Euler's constant costs at most `2/y` for `y ≥ 1`. -/
+private theorem harmonic_floor_log_error {y : ℝ} (hy : 1 ≤ y) :
+    |(harmonic ⌊y⌋₊ : ℝ) - Real.log y - Real.eulerMascheroniConstant| ≤ 2 / y := by
+  let m := ⌊y⌋₊
+  have hm₁ : 1 ≤ m := Nat.le_floor (by simpa only [Nat.cast_one] using hy)
+  have hm₀ : 0 < (m : ℝ) := Nat.cast_pos.mpr (zero_lt_one.trans_le hm₁)
+  have hmf : (m : ℝ) ≤ y := Nat.floor_le (zero_le_one.trans hy)
+  have hfm : y ≤ (m : ℝ) + 1 := (Nat.lt_floor_add_one y).le
+  have hlog₁ := Real.log_le_log hm₀ hmf
+  have hlog₂ := Real.log_le_log (zero_lt_one.trans_le hy) hfm
+  have hg₁ := (Real.eulerMascheroniSeq_lt_eulerMascheroniConstant m).le
+  have hg₂ := (Real.eulerMascheroniConstant_lt_eulerMascheroniSeq' m).le
+  rw [Real.eulerMascheroniSeq] at hg₁
+  rw [Real.eulerMascheroniSeq', ite_eq_right (ne_of_gt (zero_lt_one.trans_le hm₁))] at hg₂
+  have hb : Real.log ((m : ℝ) + 1) - Real.log m ≤ 1 / (m : ℝ) := by
+    rw [← Real.log_div (ne_of_gt (add_pos_of_pos_of_nonneg hm₀ zero_le_one)) (ne_of_gt hm₀)]
+    have h := Real.log_le_sub_one_of_pos (div_pos (add_pos_of_pos_of_nonneg hm₀ zero_le_one) hm₀)
+    rw [add_div, div_self (ne_of_gt hm₀)] at h ⊢
+    linarith only [h]
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm₁
+  have hc : 1 / (m : ℝ) ≤ 2 / y := by
+    apply (div_le_div_iff₀ hm₀ (zero_lt_one.trans_le hy)).mpr
+    linarith only [hfm, hm']
+  change |(harmonic m : ℝ) - Real.log y - Real.eulerMascheroniConstant| ≤ _
+  exact (abs_le.mpr ⟨by linarith only [hg₂, hlog₂, hb], by linarith only [hg₁, hlog₁, hb]⟩).trans hc
+
+/-- The unrestricted logarithmic Möbius sum is bounded uniformly.
+Replace each logarithm by a harmonic number minus Euler's constant.
+The harmonic convolution is exact and the floor error costs at most two. -/
+theorem abs_logMobiusSum_one_le (t : ℝ) : |coprimeLogMobiusSum 1 t| ≤ 5 := by
+  by_cases ht : 1 ≤ t
+  · let X := ⌊t⌋₊
+    let S := Finset.Icc 1 X
+    let f (d : ℕ) : ℝ := (ArithmeticFunction.moebius d : ℝ) / d
+    let M := ∑ d ∈ S, f d
+    let e (d : ℕ) : ℝ := (harmonic (X / d) : ℝ) - Real.log (t / d) - Real.eulerMascheroniConstant
+    have ht₀ := zero_lt_one.trans_le ht
+    have hX : 0 < X := Nat.le_floor (by simpa only [Nat.cast_one] using ht)
+    have hsum := sum_moebius_harmonic_eq_one hX
+    have he :
+      coprimeLogMobiusSum 1 t = 1 - Real.eulerMascheroniConstant * M - ∑ d ∈ S, f d * e d := by
+      rw [coprimeLogMobiusSum, Finset.filter_true_of_mem (fun i _ ↦ Nat.coprime_one_left i)]
+      change (∑ d ∈ S, f d * Real.log (t / d)) = _
+      rw [← hsum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro d _
+      dsimp only [f, e]
+      ring
+    have herr : |∑ d ∈ S, f d * e d| ≤ 2 := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      have hb (d : ℕ) (hd : d ∈ S) : |f d * e d| ≤ 2 / t := by
+        obtain ⟨hd₀, hdX⟩ := Finset.mem_Icc.mp hd
+        have hdpos : (0 : ℝ) < d := Nat.cast_pos.mpr hd₀
+        have hdt : (d : ℝ) ≤ t := (Nat.cast_le.mpr hdX).trans (Nat.floor_le ht₀.le)
+        have he' : |e d| ≤ 2 / (t / d) := by
+          have h := harmonic_floor_log_error ((one_le_div hdpos).mpr hdt)
+          rwa [Nat.floor_div_natCast] at h
+        have hf : |f d| ≤ 1 / (d : ℝ) := by
+          dsimp only [f]
+          rw [abs_div, abs_of_pos hdpos, ← Int.cast_abs]
+          exact
+            div_le_div_of_nonneg_right
+              (by exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)) hdpos.le
+        rw [abs_mul]
+        refine (mul_le_mul hf he' (abs_nonneg _) (div_nonneg zero_le_one hdpos.le)).trans_eq ?_
+        rw [div_div_eq_mul_div, div_mul_eq_mul_div, one_mul, mul_comm (2 : ℝ), mul_div_assoc,
+          mul_comm (d : ℝ), mul_div_cancel_right₀ _ (ne_of_gt hdpos)]
+      have hs := Finset.sum_le_sum hb
+      rw [Finset.sum_const, nsmul_eq_mul, Nat.card_Icc, Nat.add_sub_cancel] at hs
+      refine
+        hs.trans
+          ((mul_le_mul_of_nonneg_right (Nat.floor_le ht₀.le)
+                (div_nonneg (by norm_num only) ht₀.le)).trans_eq
+            ?_)
+      rw [mul_comm t, div_mul_cancel₀ _ (ne_of_gt ht₀)]
+    have hM : |M| ≤ 2 :=
+      (abs_sum_moebius_div_le hX).trans
+        (by
+          have hX₁ : (1 : ℝ) ≤ X := by exact_mod_cast hX
+          linarith only [(div_le_one (zero_lt_one.trans_le hX₁)).mpr hX₁])
+    have hγ₀ :=
+      (half_pos (by norm_num only : (0 : ℝ) < 1)).trans Real.one_half_lt_eulerMascheroniConstant
+    have hγ : |Real.eulerMascheroniConstant| ≤ 1 := by
+      rw [abs_of_pos hγ₀]
+      linarith only [Real.eulerMascheroniConstant_lt_two_thirds]
+    rw [he]
+    have h1 := abs_add_le (1 - Real.eulerMascheroniConstant * M) (-(∑ d ∈ S, f d * e d))
+    have h2 := abs_add_le (1 : ℝ) (-(Real.eulerMascheroniConstant * M))
+    rw [← sub_eq_add_neg, abs_neg] at h1
+    rw [← sub_eq_add_neg, abs_one, abs_neg, abs_mul] at h2
+    linarith only [h1, h2, herr, mul_le_mul hγ hM (abs_nonneg _) zero_le_one]
+  · rw [coprimeLogMobiusSum, Nat.floor_eq_zero.mpr (lt_of_not_ge ht),
+      Finset.Icc_eq_empty (by decide : ¬1 ≤ 0), Finset.filter_empty, Finset.sum_empty, abs_zero]
+    norm_num only
+
+/-- Adjoining a coprime prime multiplies any uniform absolute bound on
+the smoothed sum by at most `p/(p-1)`. Dominate the finite expansion by
+the full nonnegative geometric series. -/
+theorem abs_coprimeLogMobius_adjoin_le {p k : ℕ} (hp : p.Prime) (hkp : k.Coprime p) {B : ℝ}
+    (hB : 0 ≤ B) (h : ∀ t : ℝ, |coprimeLogMobiusSum k t| ≤ B) (t : ℝ) :
+    |coprimeLogMobiusSum (k * p) t| ≤ B * ((p : ℝ) / ((p : ℝ) - 1)) := by
+  have hp₁ : 1 < (p : ℝ) := by exact_mod_cast hp.one_lt
+  have hp₀ := zero_lt_one.trans hp₁
+  obtain ⟨N, hN⟩ :=
+    Filter.eventually_atTop.mp ((tendsto_pow_atTop_atTop_of_one_lt hp₁).eventually_gt_atTop t)
+  rw [coprimeLogMobiusSum_prime_sum hp hkp (hN N le_rfl)]
+  have hgeo := hasSum_geometric_of_lt_one (inv_nonneg.mpr hp₀.le) ((inv_lt_one₀ hp₀).mpr hp₁)
+  have hsum :=
+    (hgeo.summable.sum_le_tsum (Finset.range N)
+          (fun n _ ↦ pow_nonneg (inv_nonneg.mpr hp₀.le) n)).trans_eq
+      hgeo.tsum_eq
+  have he : (1 - (p : ℝ)⁻¹)⁻¹ = (p : ℝ) / ((p : ℝ) - 1) := by
+    have hd : 1 - (p : ℝ)⁻¹ = ((p : ℝ) - 1) / (p : ℝ) := by
+      rw [sub_div, div_self (ne_of_gt hp₀), one_div]
+    rw [hd, inv_div]
+  calc
+    _ ≤ ∑ j ∈ Finset.range N, |coprimeLogMobiusSum k (t / (p : ℝ) ^ j) / (p : ℝ) ^ j| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ Finset.range N, B * ((p : ℝ)⁻¹) ^ j := by
+      apply Finset.sum_le_sum
+      intro j _
+      rw [abs_div, abs_of_nonneg (pow_nonneg hp₀.le j), inv_pow, ← div_eq_mul_inv]
+      exact div_le_div_of_nonneg_right (h _) (pow_nonneg hp₀.le _)
+    _ ≤ _ := by
+      rw [← Finset.mul_sum, ← he]
+      exact mul_le_mul_of_nonneg_left hsum hB
+
+/-- For squarefree restriction modulus `k`, the smoothed Möbius sum
+is bounded by five times `k/φ(k)`. Begin at modulus one and use the
+geometric prime-removal bound and multiplicativity of the totient. -/
+theorem abs_coprimeLogMobius_le (k : ℕ) (hk : Squarefree k) (t : ℝ) :
+    |coprimeLogMobiusSum k t| ≤ 5 * ((k : ℝ) / (k.totient : ℝ)) := by
+  revert t hk
+  induction k using induction_on_primes with
+  | zero =>
+    intro h
+    exact (not_squarefree_zero h).elim
+  | one =>
+    intro _ t
+    rw [Nat.totient_one, Nat.cast_one, div_one, mul_one]
+    exact abs_logMobiusSum_one_le t
+  | prime_mul p k hp ih =>
+    intro h t
+    have hkp := (Nat.coprime_iff_isRelPrime.mpr (IsRelPrime.of_squarefree_mul h)).symm
+    have hB : 0 ≤ 5 * ((k : ℝ) / (k.totient : ℝ)) :=
+      mul_nonneg (by norm_num only) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    have hb := abs_coprimeLogMobius_adjoin_le hp hkp hB (ih h.of_mul_right) t
+    rw [mul_comm p k, Nat.totient_mul hkp, Nat.totient_prime hp, Nat.cast_mul, Nat.cast_mul,
+      Nat.cast_sub hp.one_le, Nat.cast_one]
+    exact
+      hb.trans_eq
+        (by
+          simp only [div_eq_mul_inv, mul_inv_rev]; ring)
+
+/-- The diagonal contribution at a squarefree integer is bounded by
+`100/φ(k)`; nonsquarefree integers contribute zero. This applies the
+uniform coprime sum estimate at both quotient scales. -/
+theorem graham_diagonal_term_le {k U V : ℕ} (hk : 0 < k) :
+    (k.totient : ℝ) *
+        ((ArithmeticFunction.moebius k : ℝ) / k *
+            (coprimeLogMobiusSum k ((V : ℝ) / k) - coprimeLogMobiusSum k ((U : ℝ) / k))) ^
+          2 ≤
+      if Squarefree k then 100 / (k.totient : ℝ) else 0 := by
+  by_cases hs : Squarefree k
+  · rw [ite_eq_left hs]
+    have hk₀ : (0 : ℝ) < k := Nat.cast_pos.mpr hk
+    have hφ₀ : (0 : ℝ) < k.totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr hk)
+    let a := coprimeLogMobiusSum k ((V : ℝ) / k)
+    let b := coprimeLogMobiusSum k ((U : ℝ) / k)
+    have hdiff : |a - b| ≤ 10 * ((k : ℝ) / (k.totient : ℝ)) := by
+      have h := abs_add_le a (-b)
+      rw [← sub_eq_add_neg, abs_neg] at h
+      linarith only [h, abs_coprimeLogMobius_le k hs ((V : ℝ) / k),
+        abs_coprimeLogMobius_le k hs ((U : ℝ) / k)]
+    have hμ : |(ArithmeticFunction.moebius k : ℝ)| = 1 := by
+      rw [← Int.cast_abs, ArithmeticFunction.abs_moebius_eq_one_of_squarefree hs, Int.cast_one]
+    have habs : |(ArithmeticFunction.moebius k : ℝ) / k * (a - b)| ≤ 10 / (k.totient : ℝ) := by
+      rw [abs_mul, abs_div, hμ, abs_of_pos hk₀]
+      refine (mul_le_mul_of_nonneg_left hdiff (div_nonneg zero_le_one hk₀.le)).trans_eq ?_
+      rw [← mul_assoc, div_mul_eq_mul_div, one_mul, div_mul_div_comm, mul_comm (k : ℝ),
+        mul_div_mul_right _ _ (ne_of_gt hk₀)]
+    have hsq :=
+      (sq_le_sq₀ (abs_nonneg _) (div_nonneg (by norm_num only : (0 : ℝ) ≤ 10) hφ₀.le)).mpr habs
+    rw [sq_abs] at hsq
+    refine (mul_le_mul_of_nonneg_left hsq hφ₀.le).trans_eq ?_
+    rw [div_pow, ← mul_div_assoc, pow_two (k.totient : ℝ), mul_div_mul_left _ _ (ne_of_gt hφ₀)]
+    norm_num only
+  · simp only [hs, ite_false, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs,
+      Int.cast_zero, zero_div, zero_mul, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, le_refl]
+
+/-- The finite Graham mean square is bounded by the squarefree
+reciprocal-totient sum times `100 X`, plus the coefficient rounding cost.
+This bound handles all cutoffs and retains the explicit floor remainder. -/
+theorem graham_mean_square_coarse {U V : ℕ} (hUV : U ≤ V) (X : ℕ) :
+    (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+      (X : ℝ) * (∑ k ∈ (Finset.Icc 1 V).filter Squarefree, 100 / (k.totient : ℝ)) +
+        (∑ d ∈ Finset.Icc 1 V, |grahamWeight U V d|) ^ 2 := by
+  have h := (abs_le.mp (graham_mean_square_coprime hUV X)).2
+  have hb :=
+    Finset.sum_le_sum (s := Finset.Icc 1 V)
+      (fun k hk ↦ graham_diagonal_term_le (U := U) (V := V) (Finset.mem_Icc.mp hk).1)
+  rw [← Finset.sum_filter] at hb
+  exact
+    (sub_le_iff_le_add.mp h).trans
+      (by
+        rw [add_comm ((∑ d ∈ Finset.Icc 1 V, |grahamWeight U V d|) ^ 2)]
+        exact add_le_add_left (mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg X)) _)
+
+/-- For squarefree `n`, the ratio `n/φ(n)` is the divisor sum of
+reciprocal totients. Since a divisor and its complementary divisor
+are coprime, their totients multiply to `φ(n)`. -/
+theorem div_totient_eq_divisor_sum {n : ℕ} (hs : Squarefree n) :
+    (n : ℝ) / (n.totient : ℝ) = ∑ d ∈ n.divisors, 1 / (d.totient : ℝ) := by
+  have hφ : (∑ d ∈ n.divisors, ((n / d).totient : ℝ)) = n := by
+    rw [Nat.sum_div_divisors n (fun d ↦ (d.totient : ℝ))]
+    exact_mod_cast Nat.sum_totient n
+  rw [← hφ, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro d hd
+  have hdn := Nat.dvd_of_mem_divisors hd
+  have hdc := Nat.div_mul_cancel hdn
+  have hsf : Squarefree (n / d * d) := by
+    rw [hdc]; exact hs
+  have hco : (n / d).Coprime d := Nat.coprime_iff_isRelPrime.mpr (IsRelPrime.of_squarefree_mul hsf)
+  have hmul := Nat.totient_mul hco
+  rw [hdc] at hmul
+  have hφd : 0 < ((n / d).totient : ℝ) := by
+    apply Nat.cast_pos.mpr
+    exact
+      Nat.totient_pos.mpr
+        (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hs.ne_zero) hdn)
+          (Nat.pos_of_mem_divisors hd))
+  rw [hmul, Nat.cast_mul]
+  simpa only [mul_one] using mul_div_mul_left (1 : ℝ) (d.totient : ℝ) (ne_of_gt hφd)
+
+/-- The cumulative squarefree totient ratio is bounded by the
+reciprocal divisor mass times the cutoff. On expanding by divisors,
+a divisor `d` contributes to at most `X/d` of the integers. -/
+theorem sum_squarefree_totient_ratio_le (X : ℕ) :
+    (∑ n ∈ (Finset.Icc 1 X).filter Squarefree, (n : ℝ) / (n.totient : ℝ)) ≤
+      (X : ℝ) * ∑ d ∈ (Finset.Icc 1 X).filter Squarefree, 1 / ((d : ℝ) * (d.totient : ℝ)) := by
+  let S := (Finset.Icc 1 X).filter Squarefree
+  have hN : Finset.Icc 1 X = Finset.Ioc 0 X := by
+    ext n
+    exact Iff.rfl
+  have hD (n : ℕ) (hn : n ∈ S) : S.filter (fun d ↦ d ∣ n) = n.divisors := by
+    obtain ⟨hnI, hnS⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hn₀, hnX⟩ := Finset.mem_Icc.mp hnI
+    ext d
+    constructor
+    · intro hd
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt (zero_lt_one.trans_le hn₀)⟩
+    · intro hd
+      have hdn := Nat.dvd_of_mem_divisors hd
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr
+              ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd, (Nat.le_of_dvd hn₀ hdn).trans hnX⟩,
+                hnS.squarefree_of_dvd hdn⟩,
+            hdn⟩
+  let f (d : ℕ) := 1 / (d.totient : ℝ)
+  have h :
+    ∑ n ∈ Finset.Ioc 0 X, ∑ d ∈ S.filter (fun d ↦ d ∣ n), f d =
+      ∑ d ∈ S, ((X / d : ℕ) : ℝ) * f d := by
+    have h := divisor_weight_bilinear X S {1} f (fun _ ↦ 1)
+    have he (n : ℕ) : ({1} : Finset ℕ).filter (fun e ↦ e ∣ n) = {1} :=
+      Finset.filter_true_of_mem (fun e he ↦ (Finset.mem_singleton.mp he).symm ▸ one_dvd n)
+    simpa only [he, Finset.sum_singleton, Nat.lcm_one_right, mul_one] using h
+  calc
+    _ = ∑ n ∈ S, ∑ d ∈ S.filter (fun d ↦ d ∣ n), f d := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [hD n hn]
+      exact div_totient_eq_divisor_sum (Finset.mem_filter.mp hn).2
+    _ ≤ ∑ n ∈ Finset.Ioc 0 X, ∑ d ∈ S.filter (fun d ↦ d ∣ n), f d :=
+      Finset.sum_le_sum_of_subset_of_nonneg
+        (by
+          rw [← hN]; exact Finset.filter_subset _ _)
+        (fun _ _ _ ↦ Finset.sum_nonneg fun _ _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _))
+    _ = _ := h
+    _ ≤ _ := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_le_sum
+      intro d _
+      refine
+        (mul_le_mul_of_nonneg_right (Nat.cast_div_le (α := ℝ))
+              (div_nonneg zero_le_one (Nat.cast_nonneg d.totient))).trans_eq
+          ?_
+      simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
+      ring
+
+/-- A squarefree reciprocal-totient coefficient divided by its index
+is at most its divisor count times the inverse square of the index. -/
+private theorem inv_mul_totient_le_divisors {d : ℕ} (hs : Squarefree d) :
+    1 / ((d : ℝ) * (d.totient : ℝ)) ≤ (d.divisors.card : ℝ) / (d : ℝ) ^ 2 := by
+  have hd : 0 < d := Nat.pos_of_ne_zero hs.ne_zero
+  have hc : d.divisors.card = 2 ^ d.primeFactors.card := by
+    rw [Nat.card_divisors hs.ne_zero, ← Finset.prod_const]
+    apply Finset.prod_congr rfl
+    intro p hp
+    obtain ⟨hp', hpd, _⟩ := Nat.mem_primeFactors.mp hp
+    rw [Nat.factorization_eq_one_of_squarefree hs hp' hpd]
+  have hc' : (d.divisors.card : ℝ) = (2 : ℝ) ^ d.primeFactors.card := by exact_mod_cast hc
+  have h := NumberTheory.TotientProductBounds.inv_totient_le_two_pow_factors_div hd
+  rw [← hc'] at h
+  have hb := div_le_div_of_nonneg_right h (Nat.cast_nonneg (α := ℝ) d)
+  simpa only [div_div, pow_two, mul_comm (d.totient : ℝ)] using hb
+
+/-- The reciprocal divisor mass in the cumulative totient-ratio bound
+is at most four. Expand the divisor count, then enlarge the positive
+pair sum to a rectangle and use the inverse-square harmonic bound. -/
+theorem squarefree_recip_totient_mass_le (X : ℕ) :
+    ∑ d ∈ (Finset.Icc 1 X).filter Squarefree, 1 / ((d : ℝ) * (d.totient : ℝ)) ≤ 4 := by
+  rcases Nat.eq_zero_or_pos X with rfl | hX
+  · rw [Finset.Icc_eq_empty (by decide : ¬1 ≤ 0), Finset.filter_empty, Finset.sum_empty]
+    norm_num only
+  let S := Finset.Icc 1 X
+  let f (d : ℕ) : ℝ := 1 / (d : ℝ) ^ 2
+  have hD (n : ℕ) (hn : n ∈ S) : S.filter (fun d ↦ d ∣ n) = n.divisors := by
+    obtain ⟨hn₀, hnX⟩ := Finset.mem_Icc.mp hn
+    ext d
+    constructor
+    · intro hd
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt (zero_lt_one.trans_le hn₀)⟩
+    · intro hd
+      have hd' := Nat.dvd_of_mem_divisors hd
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd, (Nat.le_of_dvd hn₀ hd').trans hnX⟩, hd'⟩
+  have hf (n : ℕ) : 0 ≤ f n := div_nonneg zero_le_one (sq_nonneg _)
+  have hb : ∑ n ∈ S, (n.divisors.card : ℝ) / (n : ℝ) ^ 2 ≤ (∑ m ∈ S, f m) ^ 2 := by
+    calc
+      _ = ∑ n ∈ S, ∑ d ∈ S.filter (fun d ↦ d ∣ n), f n := by
+        apply Finset.sum_congr rfl
+        intro n hn
+        rw [hD n hn, Finset.sum_const, nsmul_eq_mul]
+        exact (mul_one_div _ _).symm
+      _ = ∑ d ∈ S, ∑ n ∈ S.filter (fun n ↦ d ∣ n), f n := by
+        simp only [Finset.sum_filter]
+        exact Finset.sum_comm
+      _ ≤ ∑ d ∈ S, ∑ m ∈ S, f d * f m := by
+        apply Finset.sum_le_sum
+        intro d hd
+        have hd₀ := (Finset.mem_Icc.mp hd).1
+        rw [sum_multiples_eq_quotient hd₀]
+        have he (m : ℕ) : f (d * m) = f d * f m := by
+          dsimp only [f]
+          rw [Nat.cast_mul, mul_pow, one_div_mul_one_div]
+        simp only [he]
+        exact
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (Nat.div_le_self _ _))
+            (fun m _ _ ↦ mul_nonneg (hf d) (hf m))
+      _ = _ := by
+        rw [pow_two, Finset.sum_mul]; simp only [Finset.mul_sum]
+  have hs : ∑ m ∈ S, f m ≤ 2 := by
+    simpa only [S, f, one_div] using reciprocalSquareSum_Icc_le_two X hX
+  have hs₀ : 0 ≤ ∑ m ∈ S, f m := Finset.sum_nonneg (fun m _ ↦ hf m)
+  calc
+    _ ≤ ∑ d ∈ S.filter Squarefree, (d.divisors.card : ℝ) / (d : ℝ) ^ 2 :=
+      Finset.sum_le_sum (fun _ hd ↦ inv_mul_totient_le_divisors (Finset.mem_filter.mp hd).2)
+    _ ≤ ∑ d ∈ S, (d.divisors.card : ℝ) / (d : ℝ) ^ 2 :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        (fun _ _ _ ↦ div_nonneg (Nat.cast_nonneg _) (sq_nonneg _))
+    _ ≤ _ := hb.trans (((sq_le_sq₀ hs₀ (by norm_num only)).mpr hs).trans_eq (by norm_num only))
+
+/-- The cumulative squarefree totient ratio grows at most linearly. -/
+theorem sum_squarefree_totient_ratio_le_four (X : ℕ) :
+    ∑ n ∈ (Finset.Icc 1 X).filter Squarefree, (n : ℝ) / (n.totient : ℝ) ≤ 4 * X := by
+  exact
+    (sum_squarefree_totient_ratio_le X).trans
+      ((mul_le_mul_of_nonneg_left (squarefree_recip_totient_mass_le X) (Nat.cast_nonneg X)).trans_eq
+        (mul_comm _ _))
+
+/-- A dyadic interval of squarefree integers has reciprocal-totient
+mass at most eight. Use the lower endpoint to divide the cumulative
+bound on the totient ratio at the upper endpoint. -/
+theorem squarefree_inv_totient_dyadic_le {U : ℕ} (hU : 0 < U) :
+    ∑ d ∈ (Finset.Ioc U (2 * U)).filter Squarefree, 1 / (d.totient : ℝ) ≤ 8 := by
+  let S := (Finset.Ioc U (2 * U)).filter Squarefree
+  let T := (Finset.Icc 1 (2 * U)).filter Squarefree
+  have hU₀ : (0 : ℝ) < U := Nat.cast_pos.mpr hU
+  have hsub : S ⊆ T := by
+    intro d hd
+    obtain ⟨hi, hs⟩ := Finset.mem_filter.mp hd
+    obtain ⟨hdU, hd₂⟩ := Finset.mem_Ioc.mp hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hU.trans hdU, hd₂⟩, hs⟩
+  have h := sum_squarefree_totient_ratio_le_four (2 * U)
+  calc
+    _ ≤ ∑ d ∈ S, ((d : ℝ) / (d.totient : ℝ)) / U := by
+      apply Finset.sum_le_sum
+      intro d hd
+      have hdU : (U : ℝ) ≤ d := Nat.cast_le.mpr (Finset.mem_Ioc.mp (Finset.mem_filter.mp hd).1).1.le
+      rw [div_div, mul_comm (d.totient : ℝ), ← div_div]
+      exact div_le_div_of_nonneg_right ((one_le_div hU₀).mpr hdU) (Nat.cast_nonneg _)
+    _ ≤ ∑ d ∈ T, ((d : ℝ) / (d.totient : ℝ)) / U :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub
+        (fun d _ _ ↦ div_nonneg (div_nonneg (Nat.cast_nonneg d) (Nat.cast_nonneg _)) hU₀.le)
+    _ ≤ _ := by
+      rw [← Finset.sum_div]
+      refine (div_le_div_of_nonneg_right h hU₀.le).trans_eq ?_
+      rw [Nat.cast_mul, Nat.cast_ofNat, ← mul_assoc, mul_div_cancel_right₀ _ (ne_of_gt hU₀)]
+      norm_num only
+
+/-- The first `J` dyadic intervals above a positive cutoff have
+reciprocal-totient mass at most `8J`. -/
+theorem squarefree_inv_totient_blocks_le {U : ℕ} (hU : 0 < U) (J : ℕ) :
+    ∑ d ∈ (Finset.Ioc U (2 ^ J * U)).filter Squarefree, 1 / (d.totient : ℝ) ≤ 8 * J := by
+  induction J with
+  | zero =>
+    rw [pow_zero, one_mul, Finset.Ioc_eq_empty (lt_irrefl U), Finset.filter_empty, Finset.sum_empty,
+      Nat.cast_zero, mul_zero]
+  | succ J ih =>
+    let M := 2 ^ J * U
+    have hM : 0 < M := Nat.mul_pos (pow_pos (by decide : 0 < (2 : ℕ)) _) hU
+    have hUM : U ≤ M := Nat.le_mul_of_pos_left _ (pow_pos (by decide : 0 < (2 : ℕ)) _)
+    have hM₂ : M ≤ 2 * M := Nat.le_mul_of_pos_left _ (by decide)
+    have he : 2 ^ (J + 1) * U = 2 * M := by rw [pow_succ', mul_assoc]
+    rw [he]
+    let S := (Finset.Ioc U (2 * M)).filter Squarefree
+    have h₁ : S.filter (fun d ↦ d ≤ M) = (Finset.Ioc U M).filter Squarefree := by
+      ext d
+      simp only [S, Finset.mem_filter, Finset.mem_Ioc]
+      exact ⟨fun h ↦ ⟨⟨h.1.1.1, h.2⟩, h.1.2⟩, fun h ↦ ⟨⟨⟨h.1.1, h.1.2.trans hM₂⟩, h.2⟩, h.1.2⟩⟩
+    have h₂ : S.filter (fun d ↦ ¬d ≤ M) = (Finset.Ioc M (2 * M)).filter Squarefree := by
+      ext d
+      simp only [S, Finset.mem_filter, Finset.mem_Ioc, not_le]
+      exact ⟨fun h ↦ ⟨⟨h.2, h.1.1.2⟩, h.1.2⟩, fun h ↦ ⟨⟨⟨hUM.trans_lt h.1.1, h.1.2⟩, h.2⟩, h.1.1⟩⟩
+    rw [← Finset.sum_filter_add_sum_filter_not S (fun d ↦ d ≤ M), h₁, h₂, Nat.cast_succ]
+    linarith only [ih, squarefree_inv_totient_dyadic_le hM]
+
+/-- The reciprocal-totient mass of squarefree integers in `(U,V]` is
+at most eight times one plus the binary logarithm of `V/U`. Cover the
+interval by dyadic blocks, using the natural logarithm index of `V/U`. -/
+theorem squarefree_inv_totient_interval_le {U V : ℕ} (hU : 0 < U) (hUV : U ≤ V) :
+    ∑ d ∈ (Finset.Ioc U V).filter Squarefree, 1 / (d.totient : ℝ) ≤
+      8 * (1 + Real.log ((V : ℝ) / U) / Real.log 2) := by
+  let m := V / U
+  let j := Nat.log 2 m
+  have hm : 0 < m := Nat.div_pos hUV hU
+  have hV : V ≤ 2 ^ (j + 1) * U :=
+    ((Nat.div_lt_iff_lt_mul hU).mp (Nat.lt_pow_succ_log_self (by decide : 1 < 2) m)).le
+  have hsub :
+    (Finset.Ioc U V).filter Squarefree ⊆ (Finset.Ioc U (2 ^ (j + 1) * U)).filter Squarefree :=
+    Finset.filter_subset_filter _ (Finset.Ioc_subset_Ioc_right hV)
+  have hpow : (2 : ℝ) ^ j ≤ (V : ℝ) / U := by
+    have h := Nat.pow_log_le_self 2 (ne_of_gt hm)
+    have h' : (2 : ℝ) ^ j ≤ (m : ℝ) := by exact_mod_cast h
+    exact h'.trans Nat.cast_div_le
+  have hl := Real.log_le_log (pow_pos (by norm_num only : (0 : ℝ) < 2) _) hpow
+  rw [Real.log_pow] at hl
+  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num only)
+  have hj : (j : ℝ) ≤ Real.log ((V : ℝ) / U) / Real.log 2 := (le_div_iff₀ hlog).mpr hl
+  calc
+    _ ≤ _ :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub
+        (fun d _ _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg d.totient))
+    _ ≤ 8 * ((j + 1 : ℕ) : ℝ) := squarefree_inv_totient_blocks_le hU (j + 1)
+    _ ≤ _ := by
+      rw [Nat.cast_add, Nat.cast_one]; linarith only [hj]
+
+/-- A two-cutoff coefficient is bounded in absolute value by the
+logarithmic distance between the cutoffs. Below the smaller cutoff the
+factor is constant; above it the remaining logarithm decreases. -/
+theorem abs_grahamWeight_le {U V d : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hd : 0 < d) (hdV : d ≤ V) :
+    |grahamWeight U V d| ≤ Real.log ((V : ℝ) / U) := by
+  have hUr : (0 : ℝ) < U := Nat.cast_pos.mpr hU
+  have hdr : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+  have hVr : (0 : ℝ) < V := hUr.trans_le (Nat.cast_le.mpr hUV)
+  have hL := Real.log_nonneg ((one_le_div hUr).mpr (Nat.cast_le.mpr hUV))
+  have hμ : |(ArithmeticFunction.moebius d : ℝ)| ≤ 1 := by
+    rw [← Int.cast_abs]
+    exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
+  by_cases hdU : d ≤ U
+  · rw [grahamWeight_of_le hd hdU hUV, abs_mul, abs_of_nonneg hL]
+    exact mul_le_of_le_one_left hL hμ
+  · rw [grahamWeight, logMobiusWeight, logMobiusWeight, ite_eq_left hdV, ite_eq_right hdU, sub_zero,
+      abs_mul, abs_of_nonneg (Real.log_nonneg ((one_le_div hdr).mpr (Nat.cast_le.mpr hdV)))]
+    have h :=
+      Real.log_le_log (div_pos hVr hdr)
+        (div_le_div_of_nonneg_left hVr.le hUr (Nat.cast_le.mpr (le_of_not_ge hdU)))
+    exact
+      (mul_le_of_le_one_left (Real.log_nonneg ((one_le_div hdr).mpr (Nat.cast_le.mpr hdV)))
+            hμ).trans
+        h
+
+/-- The full reciprocal-totient mass through `V` follows from the interval
+bound by separating the single contribution at one. -/
+theorem squarefree_inv_totient_prefix_le {V : ℕ} (hV : 0 < V) :
+    ∑ d ∈ (Finset.Icc 1 V).filter Squarefree, 1 / (d.totient : ℝ) ≤
+      9 + 8 * Real.log V / Real.log 2 := by
+  have he : (Finset.Icc 1 V).filter Squarefree = insert 1 ((Finset.Ioc 1 V).filter Squarefree) := by
+    ext d
+    constructor
+    · intro hd
+      obtain ⟨hdI, hsf⟩ := Finset.mem_filter.mp hd
+      obtain ⟨hd₁, hdV⟩ := Finset.mem_Icc.mp hdI
+      rcases eq_or_lt_of_le hd₁ with h | h
+      · exact Finset.mem_insert.mpr (Or.inl h.symm)
+      · exact
+          Finset.mem_insert.mpr (Or.inr (Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨h, hdV⟩, hsf⟩))
+    · intro hd
+      rcases Finset.mem_insert.mp hd with rfl | hd
+      · exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨le_rfl, hV⟩, squarefree_one⟩
+      · obtain ⟨hdi, hsf⟩ := Finset.mem_filter.mp hd
+        obtain ⟨hd₁, hdV⟩ := Finset.mem_Ioc.mp hdi
+        exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hd₁.le, hdV⟩, hsf⟩
+  have h₁ : 1 ∉ (Finset.Ioc 1 V).filter Squarefree := fun h ↦
+    (lt_irrefl 1) (Finset.mem_Ioc.mp (Finset.mem_filter.mp h).1).1
+  rw [he, Finset.sum_insert h₁, Nat.totient_one, Nat.cast_one, div_one]
+  have hb := squarefree_inv_totient_interval_le (U := 1) zero_lt_one hV
+  rw [Nat.cast_one, div_one] at hb
+  rw [mul_div_assoc]
+  linarith only [hb]
+
+/-- The sum of absolute Graham coefficients is at most the larger
+cutoff. Each coefficient is at most `log(V/d)` in absolute value,
+and their sum is bounded using the logarithm of the factorial. -/
+theorem graham_abs_mass_le {U V : ℕ} (hU : 0 < U) (hUV : U ≤ V) :
+    ∑ d ∈ Finset.Icc 1 V, |grahamWeight U V d| ≤ (V : ℝ) := by
+  have hV : 0 < V := hU.trans_le hUV
+  have hVr : (0 : ℝ) < V := Nat.cast_pos.mpr hV
+  have hUr : (0 : ℝ) < U := Nat.cast_pos.mpr hU
+  have hn (d : ℕ) (hd : d ∈ Finset.Icc 1 V) : |grahamWeight U V d| ≤ Real.log ((V : ℝ) / d) := by
+    obtain ⟨hd₀, hdV⟩ := Finset.mem_Icc.mp hd
+    have hdr : (0 : ℝ) < d := Nat.cast_pos.mpr hd₀
+    by_cases hdU : d ≤ U
+    · exact
+        (abs_grahamWeight_le hU hUV hd₀ hdV).trans
+          (Real.log_le_log (div_pos hVr hUr)
+            (div_le_div_of_nonneg_left hVr.le hdr (Nat.cast_le.mpr hdU)))
+    · rw [grahamWeight, logMobiusWeight, logMobiusWeight, ite_eq_left hdV, ite_eq_right hdU,
+        sub_zero, abs_mul]
+      have hl := Real.log_nonneg ((one_le_div hdr).mpr (Nat.cast_le.mpr hdV))
+      rw [abs_of_nonneg hl]
+      apply mul_le_of_le_one_left hl
+      rw [← Int.cast_abs]
+      exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
+  have he :
+    (∑ d ∈ Finset.Icc 1 V, Real.log ((V : ℝ) / d)) =
+      (V : ℝ) * Real.log V - Real.log (Nat.factorial V) := by
+    have hs : Finset.Icc 1 V = Finset.Ioc 0 V := by
+      ext d; exact Iff.rfl
+    calc
+      _ = ∑ d ∈ Finset.Icc 1 V, (Real.log V - Real.log d) := by
+        apply Finset.sum_congr rfl
+        intro d hd
+        exact Real.log_div (ne_of_gt hVr) (ne_of_gt (Nat.cast_pos.mpr (Finset.mem_Icc.mp hd).1))
+      _ = _ := by
+        rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, Nat.card_Icc,
+          Nat.add_sub_cancel, hs, Real.sum_log_eq_log_factorial]
+  exact (Finset.sum_le_sum hn).trans (he.trans_le (by linarith only [log_factorial_ge hV]))
+
+/-- An unconditional Graham mean-square bound with explicit dependence on
+the logarithmic interval length. The main term uses the full reciprocal
+totient prefix and the floor error uses the absolute coefficient bound. -/
+theorem graham_mean_square_log_le {U V : ℕ} (hU : 0 < U) (hUV : U ≤ V) (X : ℕ) :
+    (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+      100 * (X : ℝ) * (9 + 8 * Real.log V / Real.log 2) + (V : ℝ) ^ 2 := by
+  have ha :=
+    (sq_le_sq₀ (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Nat.cast_nonneg V)).mpr
+      (graham_abs_mass_le hU hUV)
+  have hφ :=
+    mul_le_mul_of_nonneg_left (squarefree_inv_totient_prefix_le (hU.trans_le hUV))
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 100) (Nat.cast_nonneg X))
+  have h := graham_mean_square_coarse hUV X
+  have he (k : ℕ) : (100 : ℝ) / k.totient = 100 * (1 / (k.totient : ℝ)) := by rw [mul_one_div]
+  simp only [he, ← Finset.mul_sum] at h
+  nlinarith only [h, ha, hφ]
+
+/-- When the logarithmic separation is at least half the logarithm
+of the larger cutoff, and the summation length absorbs the floor error,
+the normalised mean square is bounded by a constant times `X/L`. -/
+theorem graham_normalized_mean_square_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
+    (hL : 1 ≤ Real.log ((V : ℝ) / U)) (hsep : Real.log V ≤ 2 * Real.log ((V : ℝ) / U))
+    (hX : (V : ℝ) ^ 2 ≤ (X : ℝ) * Real.log ((V : ℝ) / U)) :
+    let L := Real.log ((V : ℝ) / U)
+    (∑ n ∈ Finset.Ioc 0 X, ((∑ d ∈ n.divisors, grahamWeight U V d) / L) ^ 2) ≤
+      (100 * (9 + 16 / Real.log 2) + 1) * ((X : ℝ) / L) := by
+  dsimp only
+  let L := Real.log ((V : ℝ) / U)
+  have hL₀ : 0 < L := zero_lt_one.trans_le hL
+  have h₂ : 0 < Real.log 2 := Real.log_pos (by norm_num only)
+  have hbase := graham_mean_square_log_le hU hUV X
+  have hlog : 9 + 8 * Real.log V / Real.log 2 ≤ (9 + 16 / Real.log 2) * L := by
+    have h :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsep (by norm_num only : (0 : ℝ) ≤ 8))
+        h₂.le
+    change 8 * Real.log V / Real.log 2 ≤ 8 * (2 * L) / Real.log 2 at h
+    simp only [div_eq_mul_inv] at h ⊢
+    nlinarith only [h, hL]
+  have hmain :=
+    mul_le_mul_of_nonneg_left hlog
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 100) (Nat.cast_nonneg X))
+  have hbound :
+    (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+      (100 * (9 + 16 / Real.log 2) + 1) * ((X : ℝ) * L) := by
+    nlinarith only [hbase, hmain, hX]
+  change (∑ n ∈ Finset.Ioc 0 X, ((∑ d ∈ n.divisors, grahamWeight U V d) / L) ^ 2) ≤ _
+  simp only [div_pow, ← Finset.sum_div]
+  refine (div_le_div_of_nonneg_right hbound (sq_nonneg L)).trans_eq ?_
+  change
+    (100 * (9 + 16 / Real.log 2) + 1) * ((X : ℝ) * L) / L ^ 2 =
+      (100 * (9 + 16 / Real.log 2) + 1) * ((X : ℝ) / L)
+  rw [mul_div_assoc, pow_two, ← div_div, mul_div_cancel_right₀ _ (ne_of_gt hL₀)]
+
+/-- The unrestricted logarithmic Möbius divisor sum equals von Mangoldt
+for positive inputs, with a contribution of `log V` at one. -/
+private theorem sum_logMobius_unrestricted {V n : ℕ} (hV₀ : 0 < V) :
+    ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) * Real.log ((V : ℝ) / d) =
+      ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0) := by
+  have hV : (0 : ℝ) < V := Nat.cast_pos.mpr hV₀
+  calc
+    _ =
+        (∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ)) * Real.log V -
+          ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) * Real.log d :=
+      by
+      rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro d hd
+      have hd₀ : (0 : ℝ) < d := Nat.cast_pos.mpr (Nat.pos_of_mem_divisors hd)
+      rw [Real.log_div (ne_of_gt hV) (ne_of_gt hd₀), mul_sub]
+    _ = _ := by
+      have hm := ArithmeticFunction.sum_moebius_mul_log_eq (n := n)
+      simp only [ArithmeticFunction.log_apply] at hm
+      rw [sum_moebius_divisor_real, hm, sub_neg_eq_add]
+      by_cases h : n = 1
+      · subst n
+        rw [ite_eq_left rfl, show (1 : ArithmeticFunction ℝ) 1 = 1 by rfl, one_mul, add_comm]
+      · rw [ite_eq_right h, ArithmeticFunction.one_apply_ne h, zero_mul, zero_add, add_zero]
+
+/-- Up to its own cutoff, the divisor sum of the logarithmic Möbius
+weight equals the von Mangoldt function, with a single contribution
+`log V` at one. All divisors lie in the support. -/
+theorem sum_logMobiusWeight_of_le {V n : ℕ} (hn : 0 < n) (hnV : n ≤ V) :
+    ∑ d ∈ n.divisors, logMobiusWeight V d =
+      ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0) := by
+  rw [← sum_logMobius_unrestricted (hn.trans_le hnV)]
+  apply Finset.sum_congr rfl
+  intro d hd
+  rw [logMobiusWeight, ite_eq_left ((Nat.le_of_dvd hn (Nat.dvd_of_mem_divisors hd)).trans hnV)]
+
+/-- The truncated logarithmic Möbius divisor sum equals the full sum
+plus an explicit sum over complementary divisors of the omitted terms.
+A large omitted divisor corresponds to a small complementary divisor. -/
+theorem sum_logMobiusWeight_switch {V n : ℕ} (hV : 0 < V) :
+    ∑ d ∈ n.divisors, logMobiusWeight V d =
+      ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0) +
+        ∑ d ∈ n.divisors.filter (fun d ↦ V < n / d),
+          (ArithmeticFunction.moebius (n / d) : ℝ) * Real.log (((n / d : ℕ) : ℝ) / V) := by
+  let f (d : ℕ) := (ArithmeticFunction.moebius d : ℝ) * Real.log ((V : ℝ) / d)
+  have hs := Finset.sum_filter_add_sum_filter_not n.divisors (fun d ↦ d ≤ V) f
+  have htail :
+    ∑ d ∈ n.divisors.filter (fun d ↦ ¬d ≤ V), f d =
+      -(∑ d ∈ n.divisors.filter (fun d ↦ V < n / d),
+          (ArithmeticFunction.moebius (n / d) : ℝ) * Real.log (((n / d : ℕ) : ℝ) / V)) := by
+    rw [← Finset.sum_neg_distrib, Finset.sum_filter, Finset.sum_filter]
+    rw [← Nat.sum_div_divisors n (fun d ↦ if ¬d ≤ V then f d else 0)]
+    apply Finset.sum_congr rfl
+    intro d hd
+    by_cases h : V < n / d
+    · rw [ite_eq_left (not_le_of_gt h), ite_eq_left h]
+      dsimp only [f]
+      have hVr : (V : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt hV)
+      have hd' : ((n / d : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt (hV.trans h))
+      rw [Real.log_div hVr hd', Real.log_div hd' hVr]
+      ring
+    · rw [ite_eq_right (not_not_intro (le_of_not_gt h)), ite_eq_right h]
+  rw [htail, sum_logMobius_unrestricted hV] at hs
+  rw [← sub_eq_add_neg, sub_eq_iff_eq_add] at hs
+  rw [← hs, Finset.sum_filter]
+  rfl
+
+/-- The weight truncated at one vanishes, since its only positive
+supported index has logarithm zero. -/
+private theorem logMobiusWeight_one (d : ℕ) (hd : 0 < d) : logMobiusWeight 1 d = 0 := by
+  by_cases h : d ≤ 1
+  · have he : d = 1 := le_antisymm h hd
+    subst d
+    simp only [logMobiusWeight, le_refl, ite_true, Nat.cast_one, div_one, Real.log_one, mul_zero]
+  · rw [logMobiusWeight, ite_eq_right h]
+
+/-- When the summation length is at most the larger cutoff, replace that
+divisor weight by von Mangoldt and one explicit isolated term. The
+rounding error is then controlled by the smaller cutoff squared. -/
+theorem graham_mean_square_short_le {U V X : ℕ} (hU : 0 < U) (hX : 0 < X) (hXV : X ≤ V) :
+    (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+      2 *
+        ((Real.log V) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
+          100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) +
+          (U : ℝ) ^ 2) := by
+  let S := Finset.Ioc 0 X
+  let A (n : ℕ) := ∑ d ∈ n.divisors, logMobiusWeight V d
+  let B (n : ℕ) := ∑ d ∈ n.divisors, logMobiusWeight U d
+  have hB := graham_mean_square_log_le (U := 1) zero_lt_one hU X
+  have hb (n : ℕ) : ∑ d ∈ n.divisors, grahamWeight 1 U d = B n := by
+    apply Finset.sum_congr rfl
+    intro d hd
+    rw [grahamWeight, logMobiusWeight_one d (Nat.pos_of_mem_divisors hd), sub_zero]
+  simp only [hb] at hB
+  have ha (n : ℕ) (hn : n ∈ S) :
+    A n ^ 2 = ArithmeticFunction.vonMangoldt n ^ 2 + (if n = 1 then (Real.log V) ^ 2 else 0) := by
+    dsimp only [A]
+    rw [sum_logMobiusWeight_of_le (Finset.mem_Ioc.mp hn).1 ((Finset.mem_Ioc.mp hn).2.trans hXV)]
+    by_cases h : n = 1
+    · subst n
+      simp only [ite_true, ArithmeticFunction.vonMangoldt_apply_one, zero_add,
+        zero_pow (by decide : (2 : ℕ) ≠ 0)]
+    · simp only [h, ite_false, add_zero]
+  have hA : ∑ n ∈ S, A n ^ 2 ≤ (Real.log V) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X := by
+    have h₁ : (1 : ℕ) ∈ S := Finset.mem_Ioc.mpr ⟨zero_lt_one, hX⟩
+    have hs : ∑ n ∈ S, (if n = 1 then (Real.log V) ^ 2 else 0) = (Real.log V) ^ 2 := by
+      rw [Finset.sum_eq_single 1, ite_eq_left rfl]
+      · intro n _ hn
+        rw [ite_eq_right hn]
+      · exact fun h ↦ (h h₁).elim
+    have hψ :
+      ∑ n ∈ S, ArithmeticFunction.vonMangoldt n ^ 2 ≤
+        ((Real.log 4 + 4) * (X : ℝ)) * Real.log X := by
+      calc
+        _ ≤ ∑ n ∈ S, ArithmeticFunction.vonMangoldt n * Real.log X := by
+          apply Finset.sum_le_sum
+          intro n hn
+          have hlog :=
+            Real.log_le_log (Nat.cast_pos.mpr (Finset.mem_Ioc.mp hn).1)
+              (Nat.cast_le.mpr (Finset.mem_Ioc.mp hn).2)
+          rw [pow_two]
+          exact
+            mul_le_mul_of_nonneg_left (ArithmeticFunction.vonMangoldt_le_log.trans hlog)
+              ArithmeticFunction.vonMangoldt_nonneg
+        _ = Chebyshev.psi X * Real.log X := by
+          rw [← Finset.sum_mul, Chebyshev.psi, Nat.floor_natCast]
+        _ ≤ _ :=
+          mul_le_mul_of_nonneg_right (Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg X))
+            (Real.log_nonneg (by exact_mod_cast hX : (1 : ℝ) ≤ X))
+    rw [Finset.sum_congr rfl ha, Finset.sum_add_distrib, hs]
+    linarith only [hψ]
+  have hsum :
+    ∑ n ∈ S, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2 ≤ ∑ n ∈ S, (2 * A n ^ 2 + 2 * B n ^ 2) := by
+    apply Finset.sum_le_sum
+    intro n _
+    simp only [grahamWeight, Finset.sum_sub_distrib]
+    change (A n - B n) ^ 2 ≤ _
+    nlinarith only [sq_nonneg (A n + B n)]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at hsum
+  linarith only [hsum, hA, hB]
+
+end PseudoPrime.AnalyticNumberTheory.Arithmetic
