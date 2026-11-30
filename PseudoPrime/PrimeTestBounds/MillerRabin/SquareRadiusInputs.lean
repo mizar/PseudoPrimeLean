@@ -8,10 +8,10 @@ module
 
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Psi70Window
+import PseudoPrime.PrimeTestBounds.MillerRabin.GammaLowerCore
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaFirstNumerics
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRadiusBoxes
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRadiusBudget
-import PseudoPrime.PrimeTestBounds.MillerRabin.UniformGamma56To96
 
 /-! # The Chebyshev and Gamma inputs for the square recovery cells -/
 
@@ -113,5 +113,22 @@ public theorem SquareRadiusBox.bound {a u L P Q V b c τ η g : ℝ} (h : Square
     UniformRadiusBound τ c b :=
   square_radius_of_budget hl hb hτ hη hψ hΓ (fun _ hr ↦ h.costs ha ⟨hc.trans hr.1, hr.2.trans hcu⟩)
     hbudget
+
+/-- Combine a certified box with Chebyshev and Gamma inputs and a boundary credit on a subinterval.
+The budget can use the smaller subinterval endpoint without recomputing the box. -/
+public theorem SquareRadiusBox.credit_bound {a u L P Q V b c τ η g β : ℝ}
+    (h : SquareRadiusBox a u L P Q V) (ha : 1 ≤ a) (hc : a ≤ c) (hcu : b ≤ u) (hl : 465 / 2 ≤ c)
+    (hb : b ≤ 280) (hβ0 : 0 ≤ β) (hβ : β * b < 4 * (896 / 10000) * (1837 / 1000)) (hτ : 2 ≤ τ)
+    (hη : 0 ≤ η) (hψ : ∀ r ∈ Set.Icc c b, r ^ 2 - η * r ≤ Chebyshev.psi (r ^ 2))
+    (hΓ : ∀ r ∈ Set.Icc c b, g ≤ quarterGammaFirstCorrection (Real.log (r ^ 2) + 21 / 8))
+    (hbudget :
+      let k := (27 / 25 : ℝ) ^ 5 / 120 * (58721 / 1000000) * P
+      let z := 21 / 8 + L
+      squareCellBudgetWithCredit τ b η g (k * z ^ 5) (k * quarterMomentPolynomial z)
+          (quarterEulerClosedUpper L Q V) β ≤
+        (3117 / 400) * (27 / 25) ^ 5) :
+    UniformRadiusBound τ c b :=
+  square_radius_of_credit hl hb hβ0 hβ hτ hη hψ hΓ
+    (fun _ hr ↦ h.costs ha ⟨hc.trans hr.1, hr.2.trans hcu⟩) hbudget
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

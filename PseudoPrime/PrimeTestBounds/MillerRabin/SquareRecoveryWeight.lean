@@ -68,7 +68,7 @@ private theorem weight_cont {r t : ℝ} (hr : 0 < r) (ht : 0 < t) :
 /-- On the square recovery interval the six-pole root weight satisfies the
 finite psi Abel lower bound. Its derivative is nonpositive above the lower
 endpoint and the profile vanishes at the upper endpoint. -/
-theorem squareRootWeight_abel {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
+theorem squareRootWeight_abel_280 {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 280) :
     let V := Real.exp (21 / 16) * r;
     let f := squareRootWeight r;
     -(f r * (r + 81 / 100 * Real.sqrt r)) -
@@ -76,7 +76,7 @@ theorem squareRootWeight_abel {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
       ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊V⌋₊, f k * ArithmeticFunction.vonMangoldt k := by
   intro V f
   have h0 : 0 < r := (by norm_num only : (0 : ℝ) < 465 / 2).trans_le hr
-  apply square_window_abel_lower hr hr' V rfl
+  apply square_window_abel_lower_280 hr hr' V rfl
   · exact fun t ht ↦ (weight_deriv h0 (h0.trans_le ht.1)).differentiableAt
   · apply
       ContinuousOn.congr
@@ -113,7 +113,7 @@ theorem squareRootWeight_eq_scaled {r t : ℝ} (hr : 0 < r) (ht : 0 < t)
 /-- Partial integration removes the derivative of the root weight from the Abel
 bound. The lower endpoint contributes twice the square-root error and the
 remaining integral involves only the weight and the derivative of that error. -/
-theorem squareRootWeight_integral_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
+theorem squareRootWeight_integral_lower_280 {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 280) :
     let V := Real.exp (21 / 16) * r;
     let f := squareRootWeight r;
     (∫ t in r..V, f t * (1 - 81 / 100 * (1 / (2 * Real.sqrt t)))) -
@@ -147,7 +147,7 @@ theorem squareRootWeight_integral_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r 
       f V * (V - 81 / 100 * Real.sqrt V) - f r * (r - 81 / 100 * Real.sqrt r) -
         (∫ t in r..V, deriv f t * (t - 81 / 100 * Real.sqrt t)) at hi
   rw [show f V = 0 from weight_end h0, zero_mul] at hi
-  have hab := squareRootWeight_abel hr hr'
+  have hab := squareRootWeight_abel_280 hr hr'
   change
     -(f r * (r + 81 / 100 * Real.sqrt r)) -
         (∫ t in r..V, deriv f t * (t - 81 / 100 * Real.sqrt t)) ≤
@@ -156,7 +156,7 @@ theorem squareRootWeight_integral_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r 
 
 /-- Bounding the square-root error density by its value at the lower endpoint
 reduces square recovery to a single unweighted moment of the six-pole profile. -/
-theorem squareRootWeight_moment_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
+theorem squareRootWeight_moment_lower_280 {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 280) :
     let V := Real.exp (21 / 16) * r;
     let f := squareRootWeight r;
     (1 - 81 / 100 * (1 / (2 * Real.sqrt r))) * (∫ t in r..V, f t) -
@@ -175,7 +175,7 @@ theorem squareRootWeight_moment_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r �
         (continuousAt_const.mul
           (continuousAt_const.div (continuousAt_const.mul Real.continuous_sqrt.continuousAt)
             (mul_ne_zero (by norm_num only) (Real.sqrt_pos.mpr (pos ht)).ne')))).continuousWithinAt
-  apply le_trans _ (squareRootWeight_integral_lower hr hr')
+  apply le_trans _ (squareRootWeight_integral_lower_280 hr hr')
   apply sub_le_sub_right
   rw [← intervalIntegral.integral_const_mul]
   apply
@@ -289,14 +289,14 @@ theorem squareMoment_lower :
 /-- On the entire first extension interval the square-root sum exceeds 0.021.
 Use the radius-independent moment and the certified endpoint with sqrt r above
 15. Multiplication by four supplies a recovery exceeding 0.084. -/
-theorem squareRecovery_sum_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
+theorem squareRecovery_sum_lower_280 {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 280) :
     21 / 1000 <
       ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊Real.exp (21 / 16) * r⌋₊,
         squareRootWeight r k * ArithmeticFunction.vonMangoldt k := by
   have h0 : 0 < r := (by norm_num only : (0 : ℝ) < 465 / 2).trans_le hr
   have hs : 15 ≤ Real.sqrt r := (Real.le_sqrt_of_sq_le (by linarith only [hr]))
   have hs0 := Real.sqrt_pos.mpr h0
-  have h := squareRootWeight_moment_lower hr hr'
+  have h := squareRootWeight_moment_lower_280 hr hr'
   dsimp only at h
   rw [squareRootWeight_moment_eq h0, squareRootWeight, div_self (pow_ne_zero 2 h0.ne')] at h
   have hu : Real.sqrt r * (refinedWeight 1 / r) = refinedWeight 1 / Real.sqrt r := by
@@ -313,5 +313,39 @@ theorem squareRecovery_sum_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278
     linarith only [refinedWeight_one_upper, hs]
   have hm := mul_le_mul hc squareMoment_lower.le (by norm_num only) (by linarith only [hc])
   linarith only [hm, hb, h]
+
+/-- The radius-278 specialization of `squareRootWeight_abel_280`. -/
+theorem squareRootWeight_abel {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
+    let V := Real.exp (21 / 16) * r;
+    let f := squareRootWeight r;
+    -(f r * (r + 81 / 100 * Real.sqrt r)) -
+        (∫ t in r..V, deriv f t * (t - 81 / 100 * Real.sqrt t)) ≤
+      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊V⌋₊, f k * ArithmeticFunction.vonMangoldt k :=
+  squareRootWeight_abel_280 hr (hr'.trans (by norm_num only))
+
+/-- The radius-278 specialization of `squareRootWeight_integral_lower_280`. -/
+theorem squareRootWeight_integral_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
+    let V := Real.exp (21 / 16) * r;
+    let f := squareRootWeight r;
+    (∫ t in r..V, f t * (1 - 81 / 100 * (1 / (2 * Real.sqrt t)))) -
+        2 * (81 / 100) * Real.sqrt r * f r ≤
+      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊V⌋₊, f k * ArithmeticFunction.vonMangoldt k :=
+  squareRootWeight_integral_lower_280 hr (hr'.trans (by norm_num only))
+
+/-- The radius-278 specialization of `squareRootWeight_moment_lower_280`. -/
+theorem squareRootWeight_moment_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
+    let V := Real.exp (21 / 16) * r;
+    let f := squareRootWeight r;
+    (1 - 81 / 100 * (1 / (2 * Real.sqrt r))) * (∫ t in r..V, f t) -
+        2 * (81 / 100) * Real.sqrt r * f r ≤
+      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊V⌋₊, f k * ArithmeticFunction.vonMangoldt k :=
+  squareRootWeight_moment_lower_280 hr (hr'.trans (by norm_num only))
+
+/-- The radius-278 specialization of `squareRecovery_sum_lower_280`. -/
+theorem squareRecovery_sum_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
+    21 / 1000 <
+      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊Real.exp (21 / 16) * r⌋₊,
+        squareRootWeight r k * ArithmeticFunction.vonMangoldt k :=
+  squareRecovery_sum_lower_280 hr (hr'.trans (by norm_num only))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

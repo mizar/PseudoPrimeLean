@@ -66,12 +66,13 @@ theorem square_centered_variation {r : ℝ} (hr : 465 / 2 ≤ r) (hRH : RiemannH
   linarith only [h, refined_unit_deriv_centered, hr,
     mul_le_mul_of_nonneg_right refined_unit_deriv_centered h0.le]
 
-/-- A one-sided psi bound at the chosen radius gives a principal lower bound under RH.
-The coefficient of the boundary error is kept explicit for finite subintervals. -/
-theorem square_principal_of_psi_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hu : r ≤ 278)
-    (hRH : RiemannHypothesis) {c : ℝ} (hc : 0 ≤ c) (hp : r ^ 2 - c * r ≤ Chebyshev.psi (r ^ 2)) :
+/-- A one-sided psi bound under RH yields a principal lower bound with positive boundary
+credit `β` whenever `β * r` fits within the certified unit-weight and logarithm term. -/
+theorem square_principal_of_psi_credit {r β : ℝ} (hr : 465 / 2 ≤ r)
+    (hβ : β * r < 4 * (896 / 10000) * (1837 / 1000)) (hRH : RiemannHypothesis) {c : ℝ} (hc : 0 ≤ c)
+    (hp : r ^ 2 - c * r ≤ Chebyshev.psi (r ^ 2)) :
     let X := r ^ 2
-    71819 / 100000 * r - 4 * (89611 / 1000000) * c + 236 / 100000 - 62 / 1000 -
+    71819 / 100000 * r - 4 * (89611 / 1000000) * c + β - 62 / 1000 -
         3 * Real.log (2 * Real.pi) * refinedWeight (1 / X) / r <
       4 *
           (∑ k ∈ Finset.Ioc 0 ⌊X⌋₊,
@@ -91,13 +92,26 @@ theorem square_principal_of_psi_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hu : r ≤
   change _ < r * _ + (squareCenteredError X + _ - _) / r
   have he : -(62 / 1000) ≤ squareCenteredError X / r := (le_div_iff₀ h0).mpr hv
   have hb :
-    -(4 * (89611 / 1000000) * c) + 236 / 100000 <
+    -(4 * (89611 / 1000000) * c) + β <
       4 * refinedWeight 1 * (Chebyshev.psi X - X + Real.log (2 * Real.pi)) / r := by
     apply (lt_div_iff₀ h0).mpr
     dsimp only [X]
     have hwc := mul_le_mul_of_nonneg_right refinedWeight_one_upper.le hc
-    nlinarith only [hpsi, hlog, mul_le_mul_of_nonneg_right hwc h0.le, hu]
+    nlinarith only [hpsi, hlog, mul_le_mul_of_nonneg_right hwc h0.le, hβ]
   rw [sub_div, add_div]
   linarith only [he, hb, hm]
+
+/-- A one-sided psi bound at the chosen radius gives a principal lower bound under RH.
+The coefficient of the boundary error is kept explicit for finite subintervals. -/
+theorem square_principal_of_psi_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hu : r ≤ 278)
+    (hRH : RiemannHypothesis) {c : ℝ} (hc : 0 ≤ c) (hp : r ^ 2 - c * r ≤ Chebyshev.psi (r ^ 2)) :
+    let X := r ^ 2
+    71819 / 100000 * r - 4 * (89611 / 1000000) * c + 236 / 100000 - 62 / 1000 -
+        3 * Real.log (2 * Real.pi) * refinedWeight (1 / X) / r <
+      4 *
+          (∑ k ∈ Finset.Ioc 0 ⌊X⌋₊,
+            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re) -
+        (∑' k : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re := by
+  exact square_principal_of_psi_credit hr (by linarith only [hu]) hRH hc hp
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
