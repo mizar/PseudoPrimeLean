@@ -16,64 +16,57 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.UnconditionalI
 namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
 
 open Classical in
-/-- Fixed positive constants give a full nonprincipal-family half-scale budget
-outside the reduced exceptional conductor divisors, including conductor four.
-For every requested positive error rate, one threshold independent of the height,
-ambient level, and finite family bounds the conductor-four contribution by that
-rate times the scale. Split the family by primitive conductor four, combine the
-two unconditional bounds, and recombine the level-change corrections exactly.
-The remaining terms are the explicit primitive remainders and the gap-controlled
-leading error; their uniform absorption is a subsequent quantitative scale choice. -/
-theorem exists_halfFamily :
-    ∃ A B C K T : ℝ,
+/-- The full half-scale estimate beyond `X`, with its gap term, conductor-four
+error rate, primitive remainder sums, and level-change correction. -/
+abbrev FullHalfScaleBudget (A B C K T ε X : ℝ) : Prop :=
+  ∀ (c : ℝ),
+    0 < c →
+      ∀ (H : ℕ),
+        2 ≤ H →
+          ∀ (x σ : ℝ),
+            X ≤ x →
+              (1 / 2 : ℝ) ≤ σ →
+              σ ≤ 1 →
+              A * (1 - σ) ≤ 1 / 2 →
+              2 * A * Real.log ((H + 1 + 1 : ℕ) : ℝ) ≤ Real.log x →
+              ∀ (q : ℕ) [NeZero q] (hq : q ≤ H + 1),
+                ∀ S : Finset (DirichletCharacter ℂ q),
+                  (∀ χ ∈ S, χ ≠ 1) →
+                    (∀ e ∈ exceptionalExceptFour (H + 1) (1 - c / Real.log ((H + 1 : ℕ) : ℝ)),
+                      ¬e ∣ q) →
+                    (∑ χ ∈ S,
+                        ‖Arithmetic.characterLogWeightedSum x χ -
+                            Arithmetic.characterLogWeightedSum (x / 2) χ‖) ≤
+                      B * x * Real.exp (-(c / Real.log ((H + 1 : ℕ) : ℝ)) * Real.log x / 2) +
+                        ε * x +
+                        (∑
+                          p ∈
+                            (S.filter (fun χ ↦ χ.conductor ≠ 4)).image
+                              (Arithmetic.boundedPrimitiveCharacterLabel hq),
+                          primitiveHalfScaleRemainderBudget (p.1.val + 1) x σ H C K T) +
+                        (S.card : ℝ) * ((q.primeFactors.card : ℝ) * (Real.log x) ^ 2)
+
+open Classical in
+/-- Combine a conductor-four budget at a prescribed threshold with the estimates
+for all other primitive conductors. The resulting threshold is the maximum
+of four and the supplied threshold. -/
+theorem halfFamily_of_conductorFour_explicit :
+    let A := familyDensityExponent
+    let B := halfScaleLeadingCoeff
+      let C := halfRemainderCoeff
+      let K := localMultiplicityCoeff
+      let T := localMultiplicityCoeff
       0 < A ∧
-        0 < B ∧
-        0 < C ∧
-        0 < K ∧
-        0 < T ∧
-        ∀ (ε : ℝ),
-          0 < ε →
-            ∃ X : ℝ,
-              4 ≤ X ∧
-                ∀ (c : ℝ),
-                  0 < c →
-                    ∀ (H : ℕ),
-                      2 ≤ H →
-                        ∀ (x σ : ℝ),
-                          X ≤ x →
-                            (1 / 2 : ℝ) ≤ σ →
-                            σ ≤ 1 →
-                            A * (1 - σ) ≤ 1 / 2 →
-                            2 * A * Real.log ((H + 1 + 1 : ℕ) : ℝ) ≤ Real.log x →
-                            ∀ (q : ℕ) [NeZero q] (hq : q ≤ H + 1),
-                              ∀ S : Finset (DirichletCharacter ℂ q),
-                                (∀ χ ∈ S, χ ≠ 1) →
-                                  (∀
-                                    e ∈
-                                      exceptionalExceptFour (H + 1)
-                                        (1 - c / Real.log ((H + 1 : ℕ) : ℝ)),
-                                    ¬e ∣ q) →
-                                  (∑ χ ∈ S,
-                                      ‖Arithmetic.characterLogWeightedSum x χ -
-                                          Arithmetic.characterLogWeightedSum (x / 2) χ‖) ≤
-                                    B * x *
-                                        Real.exp
-                                          (-(c / Real.log ((H + 1 : ℕ) : ℝ)) * Real.log x / 2) +
-                                      ε * x +
-                                      (∑
-                                        p ∈
-                                          (S.filter (fun χ ↦ χ.conductor ≠ 4)).image
-                                            (Arithmetic.boundedPrimitiveCharacterLabel hq),
-                                        primitiveHalfScaleRemainderBudget (p.1.val + 1) x σ H C K
-                                          T) +
-                                      (S.card : ℝ) *
-                                        ((q.primeFactors.card : ℝ) * (Real.log x) ^ 2) := by
-  obtain ⟨A, B, C, K, T, hA, hB, hC, hK, hT, hgood⟩ := halfFamily_off_except
-  refine ⟨A, B, C, K, T, hA, hB, hC, hK, hT, ?_⟩
-  intro ε hε
-  obtain ⟨X, hX, hfour⟩ := inducedConductor4_halfSum_bound hε
-  refine ⟨max 4 X, le_max_left _ _, ?_⟩
-  intro c hc H hH x σ hx hσlo hσhi hδ hscale q inst hq S hne havoid
+      0 < B ∧
+      0 < C ∧
+      0 < K ∧
+      0 < T ∧
+      ∀ ε : ℝ,
+        0 < ε →
+          ∀ X : ℝ, InducedConductorFourBudget ε X → FullHalfScaleBudget A B C K T ε (max 4 X) := by
+  obtain ⟨hA, hB, hC, hK, hT, hgood⟩ := halfFamily_off_except_explicit
+  refine ⟨hA, hB, hC, hK, hT, ?_⟩
+  intro ε _ X hfour c hc H hH x σ hx hσlo hσhi hδ hscale q inst hq S hne havoid
   have hx4 : 4 ≤ x := (le_max_left 4 X).trans hx
   let G := S.filter (fun χ ↦ χ.conductor ≠ 4)
   let F := S.filter (fun χ ↦ χ.conductor = 4)
@@ -94,5 +87,63 @@ theorem exists_halfFamily :
   have hm := congrArg (fun r : ℝ ↦ r * ((q.primeFactors.card : ℝ) * (Real.log x) ^ 2)) hcard
   dsimp only [F, G] at hb hf
   nlinarith only [hb, hf, hs, hm]
+
+/-- Combine a conductor-four budget at a prescribed threshold with the estimates
+for all other primitive conductors. The resulting threshold is the maximum
+of four and the supplied threshold. -/
+theorem halfFamily_of_conductorFour_at :
+    ∃ A B : ℝ,
+      let C := halfRemainderCoeff
+      let K := localMultiplicityCoeff
+      let T := localMultiplicityCoeff
+      0 < A ∧
+        0 < B ∧
+        0 < C ∧
+        0 < K ∧
+        0 < T ∧
+        ∀ ε : ℝ,
+          0 < ε →
+            ∀ X : ℝ,
+              InducedConductorFourBudget ε X → FullHalfScaleBudget A B C K T ε (max 4 X) := by
+  obtain ⟨hA, hB, hC, hK, hT, hbound⟩ := halfFamily_of_conductorFour_explicit
+  exact ⟨_, _, hA, hB, hC, hK, hT, hbound⟩
+
+/-- Combine a conductor-four budget at a prescribed threshold with the estimates
+for all other primitive conductors. The resulting threshold is the maximum
+of four and the supplied threshold. -/
+theorem halfFamily_of_conductorFour :
+    ∃ A B C K T : ℝ,
+      0 < A ∧
+        0 < B ∧
+        0 < C ∧
+        0 < K ∧
+        0 < T ∧
+        ∀ ε : ℝ,
+          0 < ε →
+            ∀ X : ℝ,
+              InducedConductorFourBudget ε X → FullHalfScaleBudget A B C K T ε (max 4 X) := by
+  obtain ⟨A, B, hA, hB, hC, hK, hT, hbound⟩ := halfFamily_of_conductorFour_at
+  exact ⟨A, B, _, _, _, hA, hB, hC, hK, hT, hbound⟩
+
+open Classical in
+/-- Fixed positive constants give a full nonprincipal-family half-scale budget
+outside the reduced exceptional conductor divisors, including conductor four.
+For every requested positive error rate, one threshold independent of the height,
+ambient level, and finite family bounds the conductor-four contribution by that
+rate times the scale. Split the family by primitive conductor four, combine the
+two unconditional bounds, and recombine the level-change corrections exactly.
+The remaining terms are the explicit primitive remainders and the gap-controlled
+leading error; their uniform absorption is a subsequent quantitative scale choice. -/
+theorem exists_halfFamily :
+    ∃ A B C K T : ℝ,
+      0 < A ∧
+        0 < B ∧
+        0 < C ∧
+        0 < K ∧ 0 < T ∧ ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, 4 ≤ X ∧ FullHalfScaleBudget A B C K T ε X := by
+  obtain ⟨A, B, C, K, T, hA, hB, hC, hK, hT, hbudget⟩ := halfFamily_of_conductorFour
+  refine ⟨A, B, C, K, T, hA, hB, hC, hK, hT, ?_⟩
+  intro ε hε
+  obtain ⟨X, _, hfour⟩ := inducedConductor4_halfSum_bound hε
+  exact ⟨max 4 X, le_max_left _ _, hbudget ε hε X hfour⟩
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity

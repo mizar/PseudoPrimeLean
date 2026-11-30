@@ -16,6 +16,106 @@ public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 
 namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction
 
+/-- The finite-height cutoff allocates a quarter of the target error `ε` to
+each of the low-zero, high-zero, fixed-correction and logarithmic terms.
+The high-zero quarter is enforced separately by the choice of height. -/
+noncomputable def fixedHalfErrorCutoff (ε η M A C : ℝ) : ℝ :=
+  max 2 (max ((8 * M / ε) ^ (1 / η)) (max (4 * A / ε) ((8 * C / ε) ^ 2)))
+
+/-- At the explicit cutoff, nonnegative mass and remainder bounds with
+`R ≤ ε/6` make the sum of the four normalized contributions at most `ε`. -/
+theorem fixedHalfError_at_cutoff {ε η M R A C x : ℝ} (hε : 0 < ε) (hη : 0 < η) (hM : 0 ≤ M)
+    (hC : 0 ≤ C) (hR : R ≤ ε / 6) (hx : fixedHalfErrorCutoff ε η M A C ≤ x) :
+    2 * M * x ^ (-η) + (3 / 2 : ℝ) * R + A / x + C * (Real.log x + 1) / x ≤ ε := by
+  obtain ⟨hx₂, hp, ha, hc⟩ :=
+    And.imp_right (fun h => (max_le_iff.mp h).imp_right max_le_iff.mp) (max_le_iff.mp hx)
+  have hx₀ : 0 < x := (by norm_num only : (0 : ℝ) < 2).trans_le hx₂
+  have hbase : 0 ≤ 8 * M / ε := div_nonneg (mul_nonneg (by norm_num only) hM) hε.le
+  have hpow := Real.rpow_le_rpow (Real.rpow_nonneg hbase _) hp hη.le
+  rw [← Real.rpow_mul hbase, one_div, inv_mul_cancel₀ hη.ne', Real.rpow_one] at hpow
+  have hxp := Real.rpow_pos_of_pos hx₀ η
+  have hlow : 2 * M * x ^ (-η) ≤ ε / 4 := by
+    rw [Real.rpow_neg hx₀.le, ← div_eq_mul_inv]
+    apply (div_le_iff₀ hxp).mpr
+    have h := (div_le_iff₀ hε).mp hpow
+    linarith only [h]
+  have hcor : A / x ≤ ε / 4 := by
+    have h := (div_le_iff₀ hε).mp ha
+    exact (div_le_iff₀ hx₀).mpr (by linarith only [h])
+  have hs := Real.sqrt_le_sqrt hc
+  rw [Real.sqrt_sq (div_nonneg (mul_nonneg (by norm_num only) hC) hε.le)] at hs
+  have hs₀ := Real.sqrt_pos.mpr hx₀
+  have hslog := Real.log_le_sub_one_of_pos hs₀
+  rw [Real.log_sqrt hx₀.le] at hslog
+  have hl : Real.log x + 1 ≤ 2 * Real.sqrt x := by linarith only [hslog]
+  have hlog : C * (Real.log x + 1) / x ≤ ε / 4 := by
+    apply (div_le_iff₀ hx₀).mpr
+    have h := mul_le_mul_of_nonneg_right ((div_le_iff₀ hε).mp hs) hs₀.le
+    rw [show Real.sqrt x * ε * Real.sqrt x = ε * (Real.sqrt x) ^ 2 by ring,
+      Real.sq_sqrt hx₀.le] at h
+    nlinarith only [h, mul_le_mul_of_nonneg_left hl hC]
+  linarith only [hlow, hcor, hlog, hR]
+
+/-- For `x > 2`, finite-height zero mass and gap bounds control the normalized
+arithmetic half-sum. The remainder is measured by its fixed correction `A`
+and the residual bound `C * (log x + 1)`. -/
+theorem logWeighted_half_div_scale_le_height {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1)
+    {T η M R A C x : ℝ} (hx : 2 < x) (hη : η ≤ 1) (hM₀ : 0 ≤ M)
+    (hgap :
+      ∀ ρ : ℂ,
+        MeromorphicOn.divisor χ.completedLFunction Set.univ ρ ≠ 0 → |ρ.im| ≤ T → ρ.re ≤ 1 - η)
+    (hM :
+      (∑' ρ : ℂ, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) ≤
+        M)
+    (hR :
+      (∑' ρ : ℂ,
+          if T < |ρ.im| then
+            (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+          else 0) ≤
+        R)
+    {a : ℂ} (hA : ‖a‖ ≤ A) (hrem : ‖logarithmicHalfRemainder hne x - a‖ ≤ C * (Real.log x + 1)) :
+    ‖(Arithmetic.characterLogWeightedSum x χ - Arithmetic.characterLogWeightedSum (x / 2) χ) /
+          (x : ℂ)‖ ≤
+      2 * M * x ^ (-η) + (3 / 2 : ℝ) * R + A / x + C * (Real.log x + 1) / x := by
+  have hx₀ : 0 ≤ x := by linarith only [hx]
+  have hz := logHalfZeroSum_div_scale_le_height hq hp hne hinv hx.le hη hM₀ hgap hM hR
+  have hb : ‖logarithmicHalfRemainder hne x‖ ≤ C * (Real.log x + 1) + A := by
+    rw [← sub_add_cancel (logarithmicHalfRemainder hne x) a]
+    exact (norm_add_le _ _).trans (add_le_add hrem hA)
+  rw [logWeighted_half_zeroFormula hq hp hne hinv hx, add_div, neg_div]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_neg, norm_div (logarithmicHalfRemainder hne x), Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hx₀]
+  have h := div_le_div_of_nonneg_right hb hx₀
+  rw [add_div] at h
+  linarith only [hz, h]
+
+/-- Given finite-height data and an explicit remainder estimate at `x > 2`,
+equation (21.19)'s cutoff bounds the normalized arithmetic half-sum by `ε`. -/
+theorem logWeighted_half_div_scale_at_cutoff {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1)
+    {ε T η M R A C x : ℝ} (hx : 2 < x) (hε : 0 < ε) (hη₀ : 0 < η) (hη₁ : η ≤ 1) (hM₀ : 0 ≤ M)
+    (hC : 0 ≤ C) (hRε : R ≤ ε / 6) (hcut : fixedHalfErrorCutoff ε η M A C ≤ x)
+    (hgap :
+      ∀ ρ : ℂ,
+        MeromorphicOn.divisor χ.completedLFunction Set.univ ρ ≠ 0 → |ρ.im| ≤ T → ρ.re ≤ 1 - η)
+    (hM :
+      (∑' ρ : ℂ, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) ≤
+        M)
+    (hR :
+      (∑' ρ : ℂ,
+          if T < |ρ.im| then
+            (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+          else 0) ≤
+        R)
+    {a : ℂ} (hA : ‖a‖ ≤ A) (hrem : ‖logarithmicHalfRemainder hne x - a‖ ≤ C * (Real.log x + 1)) :
+    ‖(Arithmetic.characterLogWeightedSum x χ - Arithmetic.characterLogWeightedSum (x / 2) χ) /
+          (x : ℂ)‖ ≤
+      ε :=
+  (logWeighted_half_div_scale_le_height hq hp hne hinv hx hη₁ hM₀ hgap hM hR hA hrem).trans
+    (fixedHalfError_at_cutoff hε hη₀ hM₀ hC hRε hcut)
+
 /-- For a fixed primitive nonprincipal character, the origin-free logarithmic
 half-scale remainder divided by the scale tends to zero. Squeeze its norm using
 the absolute `C(log x+1)` bound and the logarithmic decay limit. No zero-free

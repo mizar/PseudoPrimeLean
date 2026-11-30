@@ -112,18 +112,8 @@ theorem remoteCutoff_fixed_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {η : ℝ} (h�
   have hN : ((C + 1 : ℕ) : ℝ) ≤ Nbound := by
     dsimp only [Nbound, cap]
     exact_mod_cast Nat.add_le_add_right hCcap 1
-  have hA : 0 < genusMassShift := by
-    rw [show genusMassShift = Classical.choose uniform_completedLogDeriv_smallShift by rfl]
-    exact (Classical.choose_spec uniform_completedLogDeriv_smallShift).1
-  have hB : 0 < genusMassCenter := by
-    rw [show
-        genusMassCenter =
-          Classical.choose
-            (completedLogDeriv_smallShift_bound (r := 1) (by norm_num only) (by norm_num only))
-        by rfl]
-    exact
-      (Classical.choose_spec
-          (completedLogDeriv_smallShift_bound (r := 1) (by norm_num only) (by norm_num only))).1
+  have hA : 0 < genusMassShift := genusMassShift_pos
+  have hB : 0 < genusMassCenter := genusMassCenter_pos
   have hAterm : genusMassShift * (η * Real.log (4 + U) + η) ≤ genusMassShift * 4 :=
     mul_le_mul_of_nonneg_left (by nlinarith only [hηlog4]) hA.le
   have hlog4nonneg : 0 ≤ Real.log 4 + 1 := by

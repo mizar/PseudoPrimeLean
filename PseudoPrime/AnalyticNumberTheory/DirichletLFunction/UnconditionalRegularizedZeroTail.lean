@@ -77,6 +77,48 @@ nonprincipal inverse, moduli at least two, scales at least two, and integer
 cutoffs at least two. Combine the original inverse-height tail with the uniform
 genus correction of size `O(log q)`. No zero gap, RH, or unproved counting input
 is assumed; both ordinate signs and actual multiplicities are retained. -/
+theorem regularizedHalfTerm_tail_at :
+    0 < localMultiplicityCoeff ∧
+      ∀ (q : ℕ) [NeZero q],
+        2 ≤ q →
+          ∀ (χ : DirichletCharacter ℂ q),
+            χ.IsPrimitive →
+              χ ≠ 1 →
+              χ⁻¹ ≠ 1 →
+              ∀ (x : ℝ),
+                2 ≤ x →
+                  ∀ (H : ℕ),
+                    2 ≤ H →
+                      (∑' ρ : ℂ,
+                          if (H + 1 : ℕ) ≤ |ρ.im| then ‖regularizedLogHalfZeroTerm χ x ρ‖ else 0) ≤
+                        24 * x * localMultiplicityCoeff * Real.log q / ((H - 1 : ℕ) : ℝ) +
+                          192 * x * localMultiplicityCoeff * (Real.log ((H + 3 : ℕ) : ℝ) + 2) /
+                            (H + 3) +
+                          Real.log 2 *
+                            (32 *
+                              (12 + LogFreeDensity.genusMassShift * (Real.log 4 + 1) + Real.log q +
+                                LogFreeDensity.genusMassCenter * (Real.log 4 + 1))) := by
+  obtain ⟨hK, htail⟩ := logHalfZeroTerm_tail_at
+  refine ⟨hK, ?_⟩
+  intro q inst hq χ hp hne hinv x hx H hH
+  have hc := tsum_norm_regularHalfTerm_tail_le hq hp hne hinv hx (H + 1 : ℕ)
+  have hg :=
+    completed_genusTail_uniform_bound hq hp hne hinv (R := (H + 1 : ℕ))
+      (by
+        have hhr : (2 : ℝ) ≤ H := by exact_mod_cast hH
+        norm_num only [Nat.cast_add, Nat.cast_one]
+        linarith only [hhr])
+  exact
+    hc.trans
+      (add_le_add (htail q hq χ hp hne hinv x hx H hH)
+        (mul_le_mul_of_nonneg_left hg (Real.log_nonneg (by norm_num only))))
+
+/-- There is a positive absolute local-count constant giving the displayed
+regularized high-zero tail bound for all primitive nonprincipal characters with
+nonprincipal inverse, moduli at least two, scales at least two, and integer
+cutoffs at least two. Combine the original inverse-height tail with the uniform
+genus correction of size `O(log q)`. No zero gap, RH, or unproved counting input
+is assumed; both ordinate signs and actual multiplicities are retained. -/
 theorem regularizedHalfTerm_tail_bound :
     ∃ K : ℝ,
       0 < K ∧
@@ -100,19 +142,7 @@ theorem regularizedHalfTerm_tail_bound :
                                 (12 + LogFreeDensity.genusMassShift * (Real.log 4 + 1) +
                                   Real.log q +
                                   LogFreeDensity.genusMassCenter * (Real.log 4 + 1))) := by
-  obtain ⟨K, hK, htail⟩ := logHalfZeroTerm_tail_tsum_bound
-  refine ⟨K, hK, ?_⟩
-  intro q inst hq χ hp hne hinv x hx H hH
-  have hc := tsum_norm_regularHalfTerm_tail_le hq hp hne hinv hx (H + 1 : ℕ)
-  have hg :=
-    completed_genusTail_uniform_bound hq hp hne hinv (R := (H + 1 : ℕ))
-      (by
-        have hhr : (2 : ℝ) ≤ H := by exact_mod_cast hH
-        norm_num only [Nat.cast_add, Nat.cast_one]
-        linarith only [hhr])
-  exact
-    hc.trans
-      (add_le_add (htail q hq χ hp hne hinv x hx H hH)
-        (mul_le_mul_of_nonneg_left hg (Real.log_nonneg (by norm_num only))))
+  obtain ⟨hC, hbound⟩ := regularizedHalfTerm_tail_at
+  exact ⟨_, hC, hbound⟩
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction

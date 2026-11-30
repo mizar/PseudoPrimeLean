@@ -62,33 +62,36 @@ theorem completed_divisor_le_shiftedMass {q : ℕ} [NeZero q] {χ : DirichletCha
     convert hb using 1
     ring
 
+/-- Uniform coefficient for completed zero multiplicities in ordinate windows of radius one. -/
+noncomputable def localMultiplicityCoeff : ℝ :=
+  8 * (13 + |LogFreeDensity.genusMassShift| + |LogFreeDensity.genusMassCenter| * (Real.log 4 + 1))
+
 /-- Uniformly in primitive nonprincipal characters, their nonprincipal inverses, and
 moduli at least two, finite multiplicity in every ordinate window of radius one is
 bounded by an absolute constant times the conductor and height logarithms. Sum the
 pointwise shifted-mass comparison and use the unconditional genus mass estimate.
 This supplies the local input for quantitative high-zero tails without RH. -/
-theorem uniform_localMultiplicity_bound :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ (q : ℕ) [NeZero q],
-          2 ≤ q →
-            ∀ (χ : DirichletCharacter ℂ q),
-              χ.IsPrimitive →
-                χ ≠ 1 →
-                χ⁻¹ ≠ 1 →
-                ∀ (t : ℝ) (S : Finset ℂ),
-                  (∀ ρ ∈ S, |ρ.im - t| ≤ 1) →
-                    ∑ ρ ∈ S, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) ≤
-                      C * (Real.log q + Real.log (4 + |t|) + 1) := by
+theorem localMultiplicity_at :
+    0 < localMultiplicityCoeff ∧
+      ∀ (q : ℕ) [NeZero q],
+        2 ≤ q →
+          ∀ (χ : DirichletCharacter ℂ q),
+            χ.IsPrimitive →
+              χ ≠ 1 →
+              χ⁻¹ ≠ 1 →
+              ∀ (t : ℝ) (S : Finset ℂ),
+                (∀ ρ ∈ S, |ρ.im - t| ≤ 1) →
+                  ∑ ρ ∈ S, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) ≤
+                    localMultiplicityCoeff * (Real.log q + Real.log (4 + |t|) + 1) := by
   let A := LogFreeDensity.genusMassShift
   let B := LogFreeDensity.genusMassCenter
-  let C := 8 * (13 + |A| + |B| * (Real.log 4 + 1))
+  let C := localMultiplicityCoeff
   have hlog4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num only)
   have hC : 0 < C := by
-    dsimp only [C]
+    change 0 < 8 * (13 + |A| + |B| * (Real.log 4 + 1))
     nlinarith only [abs_nonneg A,
       mul_nonneg (abs_nonneg B) (by linarith only [hlog4] : 0 ≤ Real.log 4 + 1)]
-  refine ⟨C, hC, ?_⟩
+  refine ⟨hC, ?_⟩
   intro q _ hq χ hp hne hinv t S hS
   let s : ℂ := ((3 / 2 : ℝ) : ℂ) + Complex.I * t
   have hs : 1 < s.re := by
@@ -148,8 +151,29 @@ theorem uniform_localMultiplicity_bound :
           ∑' ρ : ℂ, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 :=
       mul_le_mul_of_nonneg_left hfinite (by norm_num only)
     _ ≤ _ := by
-      dsimp only [C]
+      change _ ≤ 8 * (13 + |A| + |B| * (Real.log 4 + 1)) * _
       norm_num only at hmass
       nlinarith only [hmass, haTerm, hbTerm, hAt, hBt, hnum, hlogq, hlogt]
+
+/-- Uniformly in primitive nonprincipal characters, their nonprincipal inverses, and
+moduli at least two, finite multiplicity in every ordinate window of radius one is
+bounded by an absolute constant times the conductor and height logarithms. Sum the
+pointwise shifted-mass comparison and use the unconditional genus mass estimate.
+This supplies the local input for quantitative high-zero tails without RH. -/
+theorem uniform_localMultiplicity_bound :
+    ∃ C : ℝ,
+      0 < C ∧
+        ∀ (q : ℕ) [NeZero q],
+          2 ≤ q →
+            ∀ (χ : DirichletCharacter ℂ q),
+              χ.IsPrimitive →
+                χ ≠ 1 →
+                χ⁻¹ ≠ 1 →
+                ∀ (t : ℝ) (S : Finset ℂ),
+                  (∀ ρ ∈ S, |ρ.im - t| ≤ 1) →
+                    ∑ ρ ∈ S, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) ≤
+                      C * (Real.log q + Real.log (4 + |t|) + 1) := by
+  obtain ⟨hC, hbound⟩ := localMultiplicity_at
+  exact ⟨_, hC, hbound⟩
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction

@@ -73,21 +73,24 @@ For real-part thresholds in `[1/2,1]` with density exponent at most one half, th
 bound is `C * (Q+1)^(A*(1-σ))`. Derive a linear cumulative height count from the
 proved log-free density and apply the finite quadratic-weight lemma. No density
 hypothesis or RH remains in the public interface; all occurrence labels are retained. -/
-theorem family_inverseDensity :
-    ∃ A C : ℝ,
-      0 < A ∧
-        0 < C ∧
-        ∀ (Q H : ℕ) (σ : ℝ),
-          (1 / 2 : ℝ) ≤ σ →
-            σ ≤ 1 →
-            A * (1 - σ) ≤ 1 / 2 →
-            ∀ S : Finset (FamilyZeroOccurrence Q),
-              S ⊆ occurrenceLedger Q (1 / 2) H →
-                ∑ o ∈ S.filter (fun o ↦ σ ≤ (occurrenceValue o).re),
-                    1 / (1 + (occurrenceValue o).im ^ 2) ≤
-                  C * Real.rpow ((Q + 1 : ℕ) : ℝ) (A * (1 - σ)) := by
-  obtain ⟨A, C, hA, hC, hcounts⟩ := familyDensity_heights
-  refine ⟨A, 16 * C, hA, mul_pos (by norm_num only) hC, ?_⟩
+theorem family_inverseDensity_at :
+    let A := familyDensityExponent
+    let C := 16 * familyDensityCoeff
+    0 < A ∧
+      0 < C ∧
+      ∀ (Q H : ℕ) (σ : ℝ),
+        (1 / 2 : ℝ) ≤ σ →
+          σ ≤ 1 →
+          A * (1 - σ) ≤ 1 / 2 →
+          ∀ S : Finset (FamilyZeroOccurrence Q),
+            S ⊆ occurrenceLedger Q (1 / 2) H →
+              ∑ o ∈ S.filter (fun o ↦ σ ≤ (occurrenceValue o).re),
+                  1 / (1 + (occurrenceValue o).im ^ 2) ≤
+                C * Real.rpow ((Q + 1 : ℕ) : ℝ) (A * (1 - σ)) := by
+  let A := familyDensityExponent
+  let C := familyDensityCoeff
+  obtain ⟨hA, hC, hcounts⟩ := familyDensity_heights_at
+  refine ⟨hA, mul_pos (by norm_num only) hC, ?_⟩
   intro Q H σ hσlo hσhi hδ S hS
   let B := C * Real.rpow ((Q + 1 : ℕ) : ℝ) (A * (1 - σ))
   let U := S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)
@@ -123,5 +126,27 @@ theorem family_inverseDensity :
     hw.trans_eq
       (by
         dsimp only [B]; ring)
+
+/-- There are positive absolute density constants bounding inverse quadratic
+ordinate weights in every finite primitive-family packet, uniformly in its height.
+For real-part thresholds in `[1/2,1]` with density exponent at most one half, the
+bound is `C * (Q+1)^(A*(1-σ))`. Derive a linear cumulative height count from the
+proved log-free density and apply the finite quadratic-weight lemma. No density
+hypothesis or RH remains in the public interface; all occurrence labels are retained. -/
+theorem family_inverseDensity :
+    ∃ A C : ℝ,
+      0 < A ∧
+        0 < C ∧
+        ∀ (Q H : ℕ) (σ : ℝ),
+          (1 / 2 : ℝ) ≤ σ →
+            σ ≤ 1 →
+            A * (1 - σ) ≤ 1 / 2 →
+            ∀ S : Finset (FamilyZeroOccurrence Q),
+              S ⊆ occurrenceLedger Q (1 / 2) H →
+                ∑ o ∈ S.filter (fun o ↦ σ ≤ (occurrenceValue o).re),
+                    1 / (1 + (occurrenceValue o).im ^ 2) ≤
+                  C * Real.rpow ((Q + 1 : ℕ) : ℝ) (A * (1 - σ)) := by
+  obtain ⟨hA, hC, hbound⟩ := family_inverseDensity_at
+  exact ⟨_, _, hA, hC, hbound⟩
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity

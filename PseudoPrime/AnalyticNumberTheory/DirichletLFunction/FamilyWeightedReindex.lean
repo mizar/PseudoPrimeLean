@@ -7,6 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilyExceptionalWeightedGap
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.BoundedPrimitiveLabels
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.UnconditionalHalfScaleBudget
 
 /-! # Weighted character families and their multiplicity occurrence ledgers -/
 
@@ -123,6 +125,333 @@ theorem ledger_antitone_re {Q H : ℕ} {σ τ : ℝ} (hστ : σ ≤ τ) (hτ : 
   exact
     ledger_mem_of_coords i hne hp (mem_completedZerosInRectangle_iff.mp hρ).2 (hστ.trans hre.1)
       hre.2 hh
+
+/-- A ledger at a lower real-part threshold can be cut at a higher threshold
+without changing the labels or multiplicity indices of the retained zeros. -/
+theorem filter_ledger_re {Q T : ℕ} {σ τ : ℝ} (hστ : σ ≤ τ) (hτ : τ ≤ 1) :
+    (occurrenceLedger Q σ T).filter (fun o ↦ τ ≤ (occurrenceValue o).re) =
+      occurrenceLedger Q τ T := by
+  apply Finset.Subset.antisymm
+  · intro o ho
+    obtain ⟨ho, hre⟩ := Finset.mem_filter.mp ho
+    have hhi := (occurrence_re_bounds (hστ.trans hτ) ho).2
+    have hh := occurrence_height_le ho
+    obtain ⟨q, χ, ρ, i, hne, rfl, hp, hρ⟩ := ledger_mem_extract ho
+    exact ledger_mem_of_coords i hne hp (mem_completedZerosInRectangle_iff.mp hρ).2 hre hhi hh
+  · intro o ho
+    exact Finset.mem_filter.mpr ⟨ledger_antitone_re hστ hτ ho, (occurrence_re_bounds hτ ho).1⟩
+
+open Classical in
+/-- Restricting the ambient conductor cutoff to the progression level
+does not lose any occurrences whose conductors divide that level. The
+comparison preserves the character, zero, and multiplicity index while
+raising the real-part threshold and lowering the height to the queried bound. -/
+theorem card_level_ledger_le {R T n J : ℕ} (hn : 0 < n) (hnR : n ≤ R) {σ₀ σ : ℝ} :
+    ((((occurrenceLedger R σ₀ T).filter (fun o ↦ o.1.val + 1 ∣ n)).filter
+              (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+          (fun o ↦ |(occurrenceValue o).im| ≤ J)).card ≤
+      ((occurrenceLedger n σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card := by
+  let S :=
+    (((occurrenceLedger R σ₀ T).filter (fun o ↦ o.1.val + 1 ∣ n)).filter
+          (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+      (fun o ↦ |(occurrenceValue o).im| ≤ J)
+  let A := (occurrenceLedger n σ J).filter (fun o ↦ o.1.val + 1 ∣ n)
+  let e : FamilyZeroOccurrence n ↪ FamilyZeroOccurrence R :=
+    (Fin.castLEEmb hnR).sigmaMap (fun _ ↦ Function.Embedding.refl _)
+  have hsub : S ⊆ A.map e := by
+    intro o ho
+    obtain ⟨ho, him⟩ := Finset.mem_filter.mp ho
+    obtain ⟨ho, hre⟩ := Finset.mem_filter.mp ho
+    obtain ⟨ho, hdvd⟩ := Finset.mem_filter.mp ho
+    obtain ⟨q, χ, ρ, j, hne, rfl, hp, hz⟩ := ledger_mem_extract ho
+    let q' : Fin n := ⟨q.val, Nat.lt_of_succ_le (Nat.le_of_dvd hn hdvd)⟩
+    let o' : FamilyZeroOccurrence n := ⟨q', χ, ρ, j⟩
+    have hz' := (mem_completedZerosInRectangle_iff.mp hz).2
+    have hhi := (completedLFunction_zero_re_lt_one hne hz').le
+    have hm : o' ∈ A :=
+      Finset.mem_filter.mpr ⟨ledger_mem_of_coords (q := q') j hne hp hz' hre hhi him, hdvd⟩
+    have he : e o' = (⟨q, χ, ρ, j⟩ : FamilyZeroOccurrence R) := by
+      have hq : Fin.castLE hnR q' = q := Fin.ext rfl
+      exact
+        Sigma.ext hq
+          (by
+            cases q; rfl)
+    exact Finset.mem_map.mpr ⟨o', hm, he⟩
+  exact (Finset.card_le_card hsub).trans_eq (Finset.card_map e)
+
+/-- For the actual ledger of a progression level, the upper-strip zero sum is
+eventually at most `ε * y` away from the chosen exceptional conductors. The
+density hypothesis is imposed on the primitive occurrences with conductor
+dividing the level, including their multiplicities. -/
+theorem eventually_upper_ledger_231_small {k ε κ C : ℝ} (hε : 0 < ε) (hκ : 0 < κ) (hC : 0 ≤ C) :
+    ∃ b : ℝ,
+      0 < b ∧
+        ∃ H : ℕ,
+          0 < H ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              let σR := 1 - b / Real.log R
+              ∀ (T : ℕ),
+                2 ≤ T →
+                  (T : ℝ) ≤ (R : ℝ) ^ k →
+                    ∀ (y : ℝ),
+                      1 < y →
+                        Real.log R ≤ κ * Real.log y →
+                          ∀ (n : ℕ),
+                            0 < n →
+                              (n : ℝ) ≤ y ^ (83 / 200 : ℝ) →
+                                (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
+                                  let S :=
+                                    (occurrenceLedger R (73 / 125) T).filter
+                                      (fun o ↦ o.1.val + 1 ∣ n)
+                                  (∀ σ : ℝ,
+                                      73 / 125 ≤ σ →
+                                        σ ≤ 1 →
+                                        ∀ j : ℕ,
+                                          (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                                                  (fun o ↦
+                                                    |(occurrenceValue o).im| ≤
+                                                      (2 ^ (j + 1) : ℕ))).card :
+                                              ℝ) ≤
+                                            C * Real.exp ((2401 / 1000) * Real.log n * (1 - σ)) *
+                                              ((2 ^ (j + 1) : ℕ) : ℝ) ^
+                                                ((2401 / 1000 : ℝ) * (1 - σ))) →
+                                    ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+                                      ε * y := by
+  obtain ⟨b, hb, H, hH, hupper⟩ := eventually_upper_zeros_231_small (k := k) hε hκ hC
+  refine ⟨b, hb, H, hH, ?_⟩
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [hupper, hlog.eventually_ge_atTop (3 * b)] with R hupper hR
+  dsimp only
+  intro T hT hTk y hy hκR n hn hmod hav hcount
+  change 3 * b ≤ Real.log R at hR
+  have hR₀ : 0 < Real.log R := lt_of_lt_of_le (by linarith only [hb]) hR
+  have hcut : b / Real.log R ≤ 1 / 3 := (div_le_iff₀ hR₀).mpr (by linarith only [hR])
+  have hσ : (73 / 125 : ℝ) ≤ 1 - b / Real.log R := by linarith only [hcut]
+  have hσ₁ : 1 - b / Real.log R ≤ 1 := sub_le_self _ (div_nonneg hb.le hR₀.le)
+  refine hupper T hT hTk y hy hκR n hn hmod hav _ ?_ ?_ hcount
+  · intro o ho
+    obtain ⟨ho, hdvd⟩ := Finset.mem_filter.mp ho
+    exact ⟨(occurrence_re_bounds (by norm_num only) ho).1, hdvd⟩
+  · intro o ho
+    rw [← filter_ledger_re hσ hσ₁]
+    obtain ⟨ho, hre⟩ := Finset.mem_filter.mp ho
+    exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp ho).1, hre⟩
+
+open Classical in
+/-- Reindex the divisor-weighted rectangle sum for all primitive nonprincipal
+characters whose conductors divide the progression level. This is the
+character-sum form of the level ledger used in the density bound. -/
+theorem level_ledger_sum (R T n : ℕ) (σ : ℝ) (f : ℂ → ℝ) :
+    ∑ o ∈ (occurrenceLedger R σ T).filter (fun o ↦ o.1.val + 1 ∣ n), f (occurrenceValue o) =
+      ∑ p ∈ (Finset.univ : Finset (FamilyCharacterLabel R)).filter (fun p ↦ p.1.val + 1 ∣ n),
+        if hne : p.2 ≠ 1 then
+          if _hp : p.2.IsPrimitive then
+            ∑
+              ρ ∈
+                completedZerosInRectangle p.2 hne ((σ : ℂ) - (T : ℝ) * Complex.I)
+                  ((1 : ℂ) + (T : ℝ) * Complex.I),
+              (MeromorphicOn.divisor p.2.completedLFunction Set.univ ρ : ℝ) * f ρ
+          else 0
+        else 0 := by
+  have he (o : FamilyZeroOccurrence R) :
+    (occurrenceLabel o ∈
+        (Finset.univ : Finset (FamilyCharacterLabel R)).filter (fun p ↦ p.1.val + 1 ∣ n)) ↔
+      o.1.val + 1 ∣ n := by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, occurrenceLabel]
+  rw [Finset.filter_congr (fun o _ ↦ (he o).symm)]
+  exact occurrence_labels_sum R T σ _ f
+
+open Classical in
+/-- Transfer an actual nonprincipal family at level `n ≤ R` to the full
+primitive ledger for that level. The bounded primitive labels are injective,
+their conductors divide `n`, and nonnegative weights allow enlarging the ledger. -/
+theorem level_character_zero_sum_le {R T n : ℕ} [NeZero n] (hn : n ≤ R)
+    (P : Finset (DirichletCharacter ℂ n)) (hP : ∀ χ ∈ P, χ ≠ 1) (σ : ℝ) (f : ℂ → ℝ)
+    (hf : ∀ ρ, 0 ≤ f ρ) :
+    (∑ χ ∈ P,
+        let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
+        if hne : p.2 ≠ 1 then
+          ∑
+            ρ ∈
+              completedZerosInRectangle p.2 hne ((σ : ℂ) - (T : ℝ) * Complex.I)
+                ((1 : ℂ) + (T : ℝ) * Complex.I),
+            (MeromorphicOn.divisor p.2.completedLFunction Set.univ ρ : ℝ) * f ρ
+        else 0) ≤
+      ∑ o ∈ (occurrenceLedger R σ T).filter (fun o ↦ o.1.val + 1 ∣ n), f (occurrenceValue o) := by
+  let L := Arithmetic.boundedPrimitiveCharacterLabel hn
+  let S := P.image L
+  have hlabel (p : FamilyCharacterLabel R) (hp : p ∈ S) : p.1.val + 1 ∣ n := by
+    obtain ⟨χ, hχ, rfl⟩ := Finset.mem_image.mp hp
+    rw [(Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ (hP χ hχ)).1]
+    exact χ.conductor_dvd_level
+  have hsum := occurrence_labels_sum R T σ S f
+  rw [Finset.sum_image
+      (fun χ _ ψ _ h ↦ Arithmetic.boundedPrimitiveCharacterLabel_injective hn h)] at hsum
+  have he :
+    (∑ χ ∈ P,
+        let p := L χ
+        if hne : p.2 ≠ 1 then
+          ∑
+            ρ ∈
+              completedZerosInRectangle p.2 hne ((σ : ℂ) - (T : ℝ) * Complex.I)
+                ((1 : ℂ) + (T : ℝ) * Complex.I),
+            (MeromorphicOn.divisor p.2.completedLFunction Set.univ ρ : ℝ) * f ρ
+        else 0) =
+      ∑ o ∈ (occurrenceLedger R σ T).filter (fun o ↦ occurrenceLabel o ∈ S),
+        f (occurrenceValue o) := by
+    rw [hsum]
+    apply Finset.sum_congr rfl
+    intro χ hχ
+    obtain ⟨_, hp, hne⟩ := Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ (hP χ hχ)
+    simp only [L, dite_eq_left hne, dite_eq_left hp]
+  rw [he]
+  exact
+    Finset.sum_le_sum_of_subset_of_nonneg
+      (fun o ho ↦
+        Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp ho).1, hlabel _ (Finset.mem_filter.mp ho).2⟩)
+      (fun o _ _ ↦ hf (occurrenceValue o))
+
+open Classical in
+/-- With the level density bound of exponent `2401/1000` and exceptional
+conductors avoided, the upper-strip primitive-zero sum of any nonprincipal
+family at the given progression level is eventually at most `ε * y`. -/
+theorem eventually_upper_character_zeros_231 {k ε κ C : ℝ} (hε : 0 < ε) (hκ : 0 < κ) (hC : 0 ≤ C) :
+    ∃ b : ℝ,
+      0 < b ∧
+        ∃ H : ℕ,
+          0 < H ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              let σR := 1 - b / Real.log R
+              ∀ (T : ℕ),
+                2 ≤ T →
+                  (T : ℝ) ≤ (R : ℝ) ^ k →
+                    ∀ (y : ℝ),
+                      1 < y →
+                        Real.log R ≤ κ * Real.log y →
+                          ∀ (n : ℕ) [NeZero n] (hn : n ≤ R),
+                            (n : ℝ) ≤ y ^ (83 / 200 : ℝ) →
+                              (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
+                                let S :=
+                                  (occurrenceLedger R (73 / 125) T).filter (fun o ↦ o.1.val + 1 ∣ n)
+                                (∀ σ : ℝ,
+                                    73 / 125 ≤ σ →
+                                      σ ≤ 1 →
+                                      ∀ j : ℕ,
+                                        (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                                                (fun o ↦
+                                                  |(occurrenceValue o).im| ≤
+                                                    (2 ^ (j + 1) : ℕ))).card :
+                                            ℝ) ≤
+                                          C * Real.exp ((2401 / 1000) * Real.log n * (1 - σ)) *
+                                            ((2 ^ (j + 1) : ℕ) : ℝ) ^
+                                              ((2401 / 1000 : ℝ) * (1 - σ))) →
+                                  ∀ (P : Finset (DirichletCharacter ℂ n)),
+                                    (∀ χ ∈ P, χ ≠ 1) →
+                                      (∑ χ ∈ P,
+                                          let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
+                                          if hne : p.2 ≠ 1 then
+                                            ∑
+                                              ρ ∈
+                                                completedZerosInRectangle p.2 hne
+                                                  (((73 / 125 : ℝ) : ℂ) - (T : ℝ) * Complex.I)
+                                                  ((1 : ℂ) + (T : ℝ) * Complex.I),
+                                              (MeromorphicOn.divisor p.2.completedLFunction Set.univ
+                                                    ρ :
+                                                  ℝ) *
+                                                (y ^ ρ.re / ‖ρ‖)
+                                          else 0) ≤
+                                        ε * y := by
+  obtain ⟨b, hb, H, hH, hupper⟩ := eventually_upper_ledger_231_small (k := k) hε hκ hC
+  refine ⟨b, hb, H, hH, ?_⟩
+  filter_upwards [hupper] with R hupper
+  dsimp only
+  intro T hT hTk y hy hscale n _ hn hmod hav hdensity P hP
+  exact
+    (level_character_zero_sum_le (T := T) hn P hP (73 / 125) (fun ρ ↦ y ^ ρ.re / ‖ρ‖)
+          (fun ρ ↦ div_nonneg (Real.rpow_nonneg (zero_le_one.trans hy.le) _) (norm_nonneg ρ))).trans
+      (hupper T hT hTk y hy hscale n (NeZero.pos n) hmod hav hdensity)
+
+private local instance conductorNeZero {n : ℕ} [NeZero n] (χ : DirichletCharacter ℂ n) :
+    NeZero χ.conductor :=
+  ⟨χ.conductor_ne_zero⟩
+
+/-- The finite sum of inverse-norm power weights in the middle strip of a
+character, for the given height cutoff and real-part split. The rectangular
+zero set carries analytic multiplicity through the divisor. -/
+noncomputable def middleStripZeroSum {n : ℕ} [NeZero n] (χ : DirichletCharacter ℂ n) (hne : χ ≠ 1)
+    (x σ : ℝ) (T : ℕ) : ℝ :=
+  ∑
+    ρ ∈
+      (completedZerosInRectangle χ hne (((1 / 2 : ℝ) : ℂ) - (T : ℝ) * Complex.I)
+            ((1 : ℂ) + (T : ℝ) * Complex.I)).filter
+        (fun ρ ↦ ρ.re < σ),
+    (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) * (x ^ ρ.re / ‖ρ‖)
+
+/-- A bounded primitive label preserves the middle-strip zero sum.
+Forget the bound to identify both the conductor and the induced character. -/
+theorem middleStripZeroSum_bounded {n R : ℕ} [NeZero n] (hn : n ≤ R) (χ : DirichletCharacter ℂ n)
+    (hne : χ ≠ 1) (x σ : ℝ) (T : ℕ) :
+    middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ).2
+        (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ hne).2.2 x σ T =
+      @middleStripZeroSum χ.conductor ⟨χ.conductor_ne_zero⟩ χ.primitiveCharacter
+        (Arithmetic.primitiveCharacter_ne_one_of_ne_one hne) x σ T := by
+  classical
+  let F (p : Σ q : ℕ, DirichletCharacter ℂ q) : ℝ :=
+    if hq : p.1 = 0 then 0
+    else
+      letI : NeZero p.1 := ⟨hq⟩
+      if h : p.2 ≠ 1 then middleStripZeroSum p.2 h x σ T else 0
+  have h := congrArg F (Arithmetic.forget_boundedPrimitiveCharacterLabel hn χ)
+  simpa only [F, Arithmetic.forgetBoundedCharacterLabel, Arithmetic.primitiveCharacterLabel,
+    dite_eq_right (Nat.succ_ne_zero _), dite_eq_right χ.conductor_ne_zero,
+    dite_eq_left (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ hne).2.2,
+    dite_eq_left (Arithmetic.primitiveCharacter_ne_one_of_ne_one hne)] using h
+
+/-- At the level exponent and real-part split for coefficient `2.31`, the
+middle-strip sum over bounded primitive labels is at most `ε * x`, uniformly
+for polynomially bounded heights. Use the left-strip power saving after
+transporting each label back to its primitive inducing character. -/
+theorem eventually_middle_character_zeros_231 {η ε : ℝ} (hη : 0 ≤ η) (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ (n : ℕ) [NeZero n] (R : ℕ) (hn : n ≤ R),
+        (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          ∀ (T : ℕ),
+            (T : ℝ) ≤ x ^ η →
+              ∀ (P : Finset (DirichletCharacter ℂ n)) (hP : ∀ χ ∈ P, χ ≠ 1),
+                ∑ χ ∈ P.attach,
+                    middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
+                      (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val
+                          (hP χ.val χ.property)).2.2
+                      x (73 / 125) T ≤
+                  ε * x := by
+  have hα : (0 : ℝ) ≤ 83 / 200 := by norm_num only
+  filter_upwards [eventually_left_zeros_polynomial_height hα level_strip_split_231.2.1 hη hε] with x
+    hx
+  intro n _ R hn hmod T hT P hP
+  classical
+  let S (χ : DirichletCharacter ℂ n) : Finset ℂ :=
+    if h : χ ≠ 1 then
+      (completedZerosInRectangle χ.primitiveCharacter
+            (Arithmetic.primitiveCharacter_ne_one_of_ne_one h)
+            (((1 / 2 : ℝ) : ℂ) - (T : ℝ) * Complex.I) ((1 : ℂ) + (T : ℝ) * Complex.I)).filter
+        (fun ρ ↦ ρ.re < 73 / 125)
+    else ∅
+  have hb :=
+    hx n hmod P S hP
+      (fun χ hχ ρ hρ ↦ by
+        rw [show S χ = _ from dite_eq_left (hP χ hχ)] at hρ
+        obtain ⟨hr, hle⟩ := Finset.mem_filter.mp hρ
+        have hne := Arithmetic.primitiveCharacter_ne_one_of_ne_one (hP χ hχ)
+        exact
+          ⟨(rectangleZero_halfStrip_re_bounds hne (by norm_num only) T hr).1, hle.le,
+            (completedZerosInRectangle_height_le hne (1 / 2) T hr).trans hT⟩)
+  refine le_trans ?_ hb
+  rw [← Finset.sum_attach P]
+  apply le_of_eq
+  apply Finset.sum_congr rfl
+  intro χ _
+  rw [middleStripZeroSum_bounded hn χ.val (hP χ.val χ.property)]
+  simp only [middleStripZeroSum, S, dite_eq_left (hP χ.val χ.property)]
 
 end LogFreeDensity
 

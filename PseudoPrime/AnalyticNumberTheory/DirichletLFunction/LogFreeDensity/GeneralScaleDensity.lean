@@ -222,6 +222,20 @@ theorem logConductorHeight_le (R T : ℕ) (hR : 3 ≤ R) (hT : T ≤ R) :
       (mul_pos hRpos (add_pos_of_nonneg_of_pos (Nat.cast_nonneg T) (by norm_num only))) harg
   simpa only [Real.log_pow, Nat.cast_ofNat] using hlog
 
+/-- Coefficient of the exponential bound for shifted zero counts, with the detector order
+bounded by `B * (1 + η log (R(R+3)))`. The last unit absorbs rounding. -/
+noncomputable def shiftCountCoeff (B : ℝ) : ℝ :=
+  let D := Real.log 414720
+  let b := 4 * B
+  let H := Real.log (24 * (Real.log 4 + 4))
+  let c := 2 * ((4 + D) * b + H) + 6 + Real.log 3
+  let l := 49 * localLogConstant + 1
+  603979776 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c * b) ^ 2) + 1
+
+/-- Exponent coefficient of the shifted zero count for detector order coefficient `B`. -/
+noncomputable def shiftCountExponent (B : ℝ) : ℝ :=
+  3 * Real.log 414720 * (4 * B) + 4 * Real.log 8 * (4 * B) + 8
+
 /-- There are absolute positive constants giving an exponential bound for the actual
 primitive-family occurrence count in every sufficiently large common conductor scale,
 provided the positive shift is small and its scaled logarithm is at least one.
@@ -229,24 +243,25 @@ Discharge the detector cap, support length, and local multiplicity weight, inser
 hybrid mean square, and absorb the order envelope into the exponential. No detector
 or numerical budget remains as an input. This proves the general-scale small-shift
 part of the log-free zero-density estimate. -/
-theorem exists_shiftCount :
-    ∃ C A η₀ : ℝ,
-      0 < C ∧
-        0 < A ∧
-        0 < η₀ ∧
-        ∃ R₀ : ℕ,
-          3 ≤ R₀ ∧
-            ∀ (R T : ℕ) (σ η : ℝ),
-              R₀ ≤ R →
-                T ≤ R →
-                σ ≤ 1 →
-                1 - σ ≤ η →
-                0 < η →
-                η ≤ η₀ →
-                1 ≤ η * Real.log (R : ℝ) →
-                occurrenceNatCount R σ T ≤ C * Real.exp (A * (η * Real.log (R : ℝ))) := by
-  obtain ⟨B, η₁, hB, hη₁, R₁, hR₁, hdetector⟩ := exists_scaleGridBound
-  obtain ⟨η₂, hη₂, hηsmall, _, R₂, hR₂, henergy⟩ := eventual_scaleBudget B hB
+theorem shiftCount_at :
+    let B := scaleDetectCoeff 54
+    0 < shiftCountCoeff B ∧
+      0 < shiftCountExponent B ∧
+      0 < scaleWidth B ∧
+      3 ≤ scaleHeight B ∧
+      ∀ (R T : ℕ) (σ η : ℝ),
+        scaleHeight B ≤ R →
+          T ≤ R →
+          σ ≤ 1 →
+          1 - σ ≤ η →
+          0 < η →
+          η ≤ scaleWidth B →
+          1 ≤ η * Real.log (R : ℝ) →
+          occurrenceNatCount R σ T ≤
+            shiftCountCoeff B * Real.exp (shiftCountExponent B * (η * Real.log (R : ℝ))) := by
+  let B := scaleDetectCoeff 54
+  obtain ⟨hB, hη₁, hR₁, hdetector⟩ := scaleGridBound_at
+  obtain ⟨_, hηsmall, _, _, henergy⟩ := scaleBudget_at B hB
   let D := Real.log 414720
   let b := 4 * B
   let H := Real.log (24 * (Real.log 4 + 4))
@@ -280,21 +295,19 @@ theorem exists_shiftCount :
     have hlogb := mul_nonneg hlog8 hb
     dsimp only [A]
     linarith only [hDb, hlogb]
-  refine
-    ⟨C + 1, A, min η₁ η₂, by linarith only [hC], hA, lt_min hη₁ hη₂, max R₁ R₂,
-      hR₁.trans (le_max_left _ _), ?_⟩
+  have hCoeff : 0 < shiftCountCoeff B := by
+    change 0 < C + 1
+    linarith only [hC]
+  refine ⟨hCoeff, hA, hη₁, hR₁, ?_⟩
   intro R T σ η hR hT hσ hση hη hηbound hS
-  have hRone := (le_max_left R₁ R₂).trans hR
-  have hRtwo := (le_max_right R₁ R₂).trans hR
-  have hRthree : 3 ≤ R := hR₁.trans hRone
-  have hη₂bound : η ≤ η₂ := hηbound.trans (min_le_right _ _)
-  have hηdet : η ≤ 1 / 1288 := hη₂bound.trans hηsmall
+  have hRthree : 3 ≤ R := hR₁.trans hR
+  have hηdet : η ≤ 1 / 1288 := hηbound.trans hηsmall
   have hηone : η ≤ 1 := by linarith only [hηdet]
   let S := η * Real.log (R : ℝ)
   have hSnonneg : 0 ≤ S := zero_le_one.trans hS
   obtain ⟨N, cutoff, M, W, hN, hNupper, hcutoff, hpos, _, hM, hwidth, hgain, hlog, hcount⟩ :=
-    hdetector R T σ η 1 hRone hT hσ hση hη (hηbound.trans (min_le_left _ _))
-  have hlarge := henergy R hRtwo η hη.le hη₂bound N hNupper
+    hdetector R T σ η 1 hR hT hσ hση hη hηbound
+  have hlarge := henergy R hR η hη.le hηbound N hNupper
   have hglobal := mul_le_mul_of_nonneg_left (logConductorHeight_le R R hRthree (le_refl R)) hη.le
   have hNlinear : (N : ℝ) ≤ b * S := by
     dsimp only [b, S]
@@ -347,30 +360,56 @@ theorem exists_shiftCount :
   exact
     hcount'.trans (mul_le_mul_of_nonneg_right (by linarith only : C ≤ C + 1) (Real.exp_nonneg _))
 
-/-- There are absolute positive density constants and a fixed positive strip width
-such that the original diagonal primitive-family count satisfies a log-free power
-bound throughout that strip, for every sufficiently large cutoff. Use the shift
-equal to the maximum of the strip distance and the reciprocal logarithm, and absorb
-the latter into the absolute constant. This includes the boundary line and arbitrarily
-narrow strips, with no scaled-logarithm restriction in the theorem statement. -/
-theorem exists_nearOneDensity :
+/-- There are absolute positive constants giving an exponential bound for the actual
+primitive-family occurrence count in every sufficiently large common conductor scale,
+provided the positive shift is small and its scaled logarithm is at least one.
+Discharge the detector cap, support length, and local multiplicity weight, insert the
+hybrid mean square, and absorb the order envelope into the exponential. No detector
+or numerical budget remains as an input. This proves the general-scale small-shift
+part of the log-free zero-density estimate. -/
+theorem exists_shiftCount :
     ∃ C A η₀ : ℝ,
       0 < C ∧
         0 < A ∧
         0 < η₀ ∧
         ∃ R₀ : ℕ,
           3 ≤ R₀ ∧
-            ∀ (R : ℕ) (σ : ℝ),
+            ∀ (R T : ℕ) (σ η : ℝ),
               R₀ ≤ R →
-                1 - η₀ ≤ σ → σ ≤ 1 → familyZeros R σ ≤ C * Real.rpow (R : ℝ) (A * (1 - σ)) := by
-  obtain ⟨C, A, η₀, hC, hA, hη₀, R₁, hR₁, hcount⟩ := exists_shiftCount
-  have hlog : Filter.Tendsto (fun R : ℕ ↦ Real.log (R : ℝ)) Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  obtain ⟨R₂, hR₂⟩ :=
-    Filter.eventually_atTop.mp (hlog.eventually (Filter.eventually_ge_atTop (1 / η₀)))
-  refine
-    ⟨C * Real.exp A, A, η₀, mul_pos hC (Real.exp_pos _), hA, hη₀, max R₁ R₂,
-      hR₁.trans (le_max_left _ _), ?_⟩
+                T ≤ R →
+                σ ≤ 1 →
+                1 - σ ≤ η →
+                0 < η →
+                η ≤ η₀ →
+                1 ≤ η * Real.log (R : ℝ) →
+                occurrenceNatCount R σ T ≤ C * Real.exp (A * (η * Real.log (R : ℝ))) := by
+  obtain ⟨hC, hA, hη, hR, hcount⟩ := shiftCount_at
+  exact ⟨_, _, _, hC, hA, hη, _, hR, hcount⟩
+
+/-- A reciprocal-logarithm shift fits within the given strip once the
+height reaches this rounded exponential cutoff. -/
+noncomputable def nearOneDensityHeight (η₀ : ℝ) (R₁ : ℕ) : ℕ :=
+  max R₁ ⌈Real.exp (1 / η₀)⌉₊
+
+/-- A shifted zero count gives log-free near-one density at the explicit
+height. The shift adds at most one in the scaled logarithmic exponent. -/
+theorem nearOneDensity_of_shiftCount {C A η₀ : ℝ} {R₁ : ℕ} (hC : 0 < C) (hA : 0 < A) (hη₀ : 0 < η₀)
+    (hR₁ : 3 ≤ R₁)
+    (hcount :
+      ∀ (R T : ℕ) (σ η : ℝ),
+        R₁ ≤ R →
+          T ≤ R →
+          σ ≤ 1 →
+          1 - σ ≤ η →
+          0 < η →
+          η ≤ η₀ →
+          1 ≤ η * Real.log (R : ℝ) →
+          occurrenceNatCount R σ T ≤ C * Real.exp (A * (η * Real.log (R : ℝ)))) :
+    ∀ (R : ℕ) (σ : ℝ),
+      nearOneDensityHeight η₀ R₁ ≤ R →
+        1 - η₀ ≤ σ →
+        σ ≤ 1 → familyZeros R σ ≤ (C * Real.exp A) * Real.rpow (R : ℝ) (A * (1 - σ)) := by
+  let R₂ := ⌈Real.exp (1 / η₀)⌉₊
   intro R σ hR hσlow hσ
   have hRone := (le_max_left R₁ R₂).trans hR
   have hRthree : 3 ≤ R := hR₁.trans hRone
@@ -378,7 +417,10 @@ theorem exists_nearOneDensity :
   have hlogR : 0 < Real.log (R : ℝ) :=
     Real.log_pos (by exact_mod_cast (lt_of_lt_of_le (by decide : 1 < 3) hRthree))
   have hrecip : 1 / Real.log (R : ℝ) ≤ η₀ := by
-    have h := hR₂ R ((le_max_right R₁ R₂).trans hR)
+    have hle : Real.exp (1 / η₀) ≤ (R : ℝ) :=
+      (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right R₁ R₂).trans hR))
+    have h : 1 / η₀ ≤ Real.log (R : ℝ) := by
+      simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hle
     exact (div_le_iff₀ hlogR).mpr (by nlinarith only [(div_le_iff₀ hη₀).mp h])
   let η := max (1 - σ) (1 / Real.log (R : ℝ))
   have hη : 0 < η := (div_pos zero_lt_one hlogR).trans_le (le_max_right _ _)
@@ -403,5 +445,26 @@ theorem exists_nearOneDensity :
     _ ≤ C * Real.exp (A + Real.log (R : ℝ) * (A * (1 - σ))) :=
       mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexparg) hC.le
     _ = _ := by rw [Real.exp_add, Real.rpow_eq_pow, Real.rpow_def_of_pos hRpos, mul_assoc]
+
+/-- There are absolute positive density constants and a fixed positive strip width
+such that the original diagonal primitive-family count satisfies a log-free power
+bound throughout that strip, for every sufficiently large cutoff. Use the shift
+equal to the maximum of the strip distance and the reciprocal logarithm, and absorb
+the latter into the absolute constant. This includes the boundary line and arbitrarily
+narrow strips, with no scaled-logarithm restriction in the theorem statement. -/
+theorem exists_nearOneDensity :
+    ∃ C A η₀ : ℝ,
+      0 < C ∧
+        0 < A ∧
+        0 < η₀ ∧
+        ∃ R₀ : ℕ,
+          3 ≤ R₀ ∧
+            ∀ (R : ℕ) (σ : ℝ),
+              R₀ ≤ R →
+                1 - η₀ ≤ σ → σ ≤ 1 → familyZeros R σ ≤ C * Real.rpow (R : ℝ) (A * (1 - σ)) := by
+  obtain ⟨C, A, η₀, hC, hA, hη₀, R₁, hR₁, hcount⟩ := exists_shiftCount
+  exact
+    ⟨C * Real.exp A, A, η₀, mul_pos hC (Real.exp_pos _), hA, hη₀, nearOneDensityHeight η₀ R₁,
+      hR₁.trans (le_max_left _ _), nearOneDensity_of_shiftCount hC hA hη₀ hR₁ hcount⟩
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity

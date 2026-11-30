@@ -336,6 +336,74 @@ gamma growth yields an ordinary logarithmic-derivative detector with `3N ≤ n <
 and normalized signal at least `1/(32 * 160^N * 3^(n+1))`. Apply the completed
 linear-order detector and subtract the normalized gamma correction. The remaining
 cap conditions are explicit numerical bounds, with no unproved analytic input. -/
+theorem ordinary_linearCap_at :
+    0 ≤ (54 : ℝ) ∧
+      ∀ {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q},
+        2 ≤ q →
+          χ ≠ 1 →
+          χ.IsPrimitive →
+          χ⁻¹ ≠ 1 →
+          ∀ {η : ℝ},
+            0 < η →
+              η ≤ 1 / 1288 →
+              ∀ {c ρ : ℂ},
+                c.re = 1 + η →
+                  c.im = ρ.im →
+                  |ρ.re - 1| ≤ η →
+                  χ.completedLFunction ρ = 0 →
+                  χ.completedLFunction c ≠ 0 →
+                  ∀ N : ℕ,
+                    4 ≤ N →
+                      Nat.ceil
+                          (localLogConstant * (1 + 644 * η * Real.log ((q : ℝ) * (|ρ.im| + 3)))) ≤
+                        N →
+                      scaledGenusMassBound q η ρ.im ≤ N →
+                      η * 54 * (Real.log (4 * |ρ.im| + 4) + 1) ≤ N →
+                      ∃ n : ℕ,
+                        3 * N ≤ n ∧
+                          n + 1 ≤ 4 * N ∧
+                          1 / (32 * (160 : ℝ) ^ N * (3 : ℝ) ^ (n + 1)) ≤
+                            (η ^ (n + 1) / (n.factorial : ℝ)) *
+                              ‖iteratedDeriv n (fun z : ℂ ↦ logDeriv χ.LFunction z) c‖ := by
+  let G : ℝ := 54
+  have hG : 0 ≤ G := by norm_num only [G]
+  have hgamma := L_logDeriv_sub_gamma_bound
+  refine ⟨hG, ?_⟩
+  intro q _ χ hq hχ hp hinv η hη hηsmall c ρ hcre hcim hρre hzero hc N hN hlocalcap hmasscap
+    hgammacap
+  obtain ⟨n, hnlow, hnupper, hcompleted⟩ :=
+    completed_linearCap hq hχ hp hinv hη hηsmall hcre hcim hρre hzero hc N hN hlocalcap hmasscap
+  have hbudget :=
+    gamma_linearSignal_le η G (Real.log (4 * |ρ.im| + 4) + 1) N n hη.le (by linarith only [hηsmall])
+      hgammacap hN hnlow
+  have hcRight : 1 < c.re := by
+    rw [hcre]; linarith only [hη]
+  have hcHi : c.re ≤ 5 / 4 := by
+    rw [hcre]; linarith only [hηsmall]
+  have hordinary :=
+    hgamma n hχ hcRight hcRight.le hcHi (abs_nonneg ρ.im) (by rw [hcim]) (A :=
+      ‖iteratedDeriv n (logDeriv χ.completedLFunction) c‖) (le_refl _)
+  have hscaled :=
+    mul_le_mul_of_nonneg_left hordinary
+      (div_nonneg (pow_nonneg hη.le (n + 1)) (Nat.cast_nonneg n.factorial))
+  rw [mul_sub, normalized_gamma] at hscaled
+  have hsignal :
+    1 / (16 * (160 : ℝ) ^ N * (3 : ℝ) ^ (n + 1)) =
+      2 * (1 / (32 * (160 : ℝ) ^ N * (3 : ℝ) ^ (n + 1))) := by
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    norm_num only
+    ring
+  rw [hsignal] at hcompleted
+  refine ⟨n, hnlow, hnupper, ?_⟩
+  change _ ≤ (η ^ (n + 1) / (n.factorial : ℝ)) * ‖iteratedDeriv n (logDeriv χ.LFunction) c‖
+  linarith only [hcompleted, hbudget, hscaled]
+
+/-- One absolute gamma constant works for every primitive near-one zero: a shared
+natural cap controlling local multiplicity, dimensionless genus mass, and scaled
+gamma growth yields an ordinary logarithmic-derivative detector with `3N ≤ n < 4N`
+and normalized signal at least `1/(32 * 160^N * 3^(n+1))`. Apply the completed
+linear-order detector and subtract the normalized gamma correction. The remaining
+cap conditions are explicit numerical bounds, with no unproved analytic input. -/
 theorem ordinary_linearCap :
     ∃ G : ℝ,
       0 ≤ G ∧
@@ -366,47 +434,8 @@ theorem ordinary_linearCap :
                             1 / (32 * (160 : ℝ) ^ N * (3 : ℝ) ^ (n + 1)) ≤
                               (η ^ (n + 1) / (n.factorial : ℝ)) *
                                 ‖iteratedDeriv n (fun z : ℂ ↦ logDeriv χ.LFunction z) c‖ := by
-  obtain ⟨G, hG, hgamma⟩ := L_logDeriv_all_deriv_sub_gamma
-  refine ⟨G, hG, ?_⟩
-  intro q _ χ hq hχ hp hinv η hη hηsmall c ρ hcre hcim hρre hzero hc N hN hlocalcap hmasscap
-    hgammacap
-  obtain ⟨n, hnlow, hnupper, hcompleted⟩ :=
-    completed_linearCap hq hχ hp hinv hη hηsmall hcre hcim hρre hzero hc N hN hlocalcap hmasscap
-  have hbudget :=
-    gamma_linearSignal_le η G (Real.log (4 * |ρ.im| + 4) + 1) N n hη.le (by linarith only [hηsmall])
-      hgammacap hN hnlow
-  have hcRight : 1 < c.re := by
-    rw [hcre]; linarith only [hη]
-  have hcHi : c.re ≤ 5 / 4 := by
-    rw [hcre]; linarith only [hηsmall]
-  have hordinary :=
-    hgamma n hχ hcRight hcRight.le hcHi (abs_nonneg ρ.im) (by rw [hcim]) (A :=
-      ‖iteratedDeriv n (logDeriv χ.completedLFunction) c‖) (le_refl _)
-  have hscaled :=
-    mul_le_mul_of_nonneg_left hordinary
-      (div_nonneg (pow_nonneg hη.le (n + 1)) (Nat.cast_nonneg n.factorial))
-  rw [mul_sub, normalized_gamma] at hscaled
-  have hsignal :
-    1 / (16 * (160 : ℝ) ^ N * (3 : ℝ) ^ (n + 1)) =
-      2 * (1 / (32 * (160 : ℝ) ^ N * (3 : ℝ) ^ (n + 1))) := by
-    simp only [div_eq_mul_inv, mul_inv_rev]
-    norm_num only
-    ring
-  rw [hsignal] at hcompleted
-  refine ⟨n, hnlow, hnupper, ?_⟩
-  change _ ≤ (η ^ (n + 1) / (n.factorial : ℝ)) * ‖iteratedDeriv n (logDeriv χ.LFunction) c‖
-  linarith only [hcompleted, hbudget, hscaled]
-
-/-- The fixed shifted genus-mass constant is positive by its defining uniform
-logarithmic-derivative bound. This permits scaling conductor-height comparisons. -/
-theorem genusMassShift_pos : 0 < genusMassShift :=
-  (Classical.choose_spec uniform_completedLogDeriv_smallShift).1
-
-/-- The fixed center genus-mass constant is positive by its defining center bound.
-This permits scaling the dimensionless mass estimate. -/
-theorem genusMassCenter_pos : 0 < genusMassCenter :=
-  (Classical.choose_spec
-      (completedLogDeriv_smallShift_bound (r := 1) (by norm_num only) (by norm_num only))).1
+  obtain ⟨hG, hcap⟩ := ordinary_linearCap_at
+  exact ⟨54, hG, hcap⟩
 
 /-- For conductor at least two, compare the conductor, local height, and gamma
 height logarithms with `log(q(|t|+3))`. Use positive-argument monotonicity and the

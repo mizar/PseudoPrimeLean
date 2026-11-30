@@ -75,6 +75,70 @@ theorem norm_logZeroTerm_div_scale_le {q : ℕ} [NeZero q] {χ : DirichletCharac
   apply (div_le_iff₀ hxpos).mpr
   exact (norm_logZeroTerm_le_unconditionally hne hx ρ).trans_eq (mul_comm _ _)
 
+/-- At scale `x ≥ 1`, a strip gap of `η` up to height `T` makes the normalized
+full zero sum at most `M * x^(-η) + R`. Here `M` bounds the total inverse-square
+divisor mass and `R` bounds the mass strictly above height `T`. -/
+theorem logZeroSum_div_scale_le_height {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {T η M R x : ℝ} (hx : 1 ≤ x)
+    (hgap :
+      ∀ ρ : ℂ,
+        MeromorphicOn.divisor χ.completedLFunction Set.univ ρ ≠ 0 → |ρ.im| ≤ T → ρ.re ≤ 1 - η)
+    (hM :
+      (∑' ρ : ℂ, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) ≤
+        M)
+    (hR :
+      (∑' ρ : ℂ,
+          if T < |ρ.im| then
+            (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+          else 0) ≤
+        R) :
+    ‖(∑' ρ : ℂ, completedLogZeroTerm χ x ρ) / (x : ℂ)‖ ≤ M * x ^ (-η) + R := by
+  let w (ρ : ℂ) := (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+  let tail (ρ : ℂ) := if T < |ρ.im| then w ρ else 0
+  let f (ρ : ℂ) := completedLogZeroTerm χ x ρ / (x : ℂ)
+  have hfw (ρ : ℂ) : ‖f ρ‖ ≤ w ρ := norm_logZeroTerm_div_scale_le hne hx ρ
+  have hw (ρ : ℂ) : 0 ≤ w ρ := (norm_nonneg _).trans (hfw ρ)
+  have ht₀ (ρ : ℂ) : 0 ≤ tail ρ := by
+    dsimp only [tail]
+    split
+    · exact hw ρ
+    · exact le_rfl
+  have hws : Summable w := summable_invNormSq_unconditional hq hp hne hinv
+  have hts : Summable tail :=
+    Summable.of_nonneg_of_le ht₀
+      (fun ρ => by
+        dsimp only [tail]
+        split
+        · exact le_rfl
+        · exact hw ρ)
+      hws
+  have hfs : Summable (fun ρ => ‖f ρ‖) := Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hfw hws
+  have hx₀ := zero_lt_one.trans_le hx
+  have hbound (ρ : ℂ) : ‖f ρ‖ ≤ x ^ (-η) * w ρ + tail ρ := by
+    by_cases hT : T < |ρ.im|
+    · rw [show tail ρ = w ρ by exact ite_eq_left hT]
+      exact (hfw ρ).trans (le_add_of_nonneg_left (mul_nonneg (Real.rpow_nonneg hx₀.le _) (hw ρ)))
+    · rw [show tail ρ = 0 by exact ite_eq_right hT, add_zero]
+      by_cases hd : MeromorphicOn.divisor χ.completedLFunction Set.univ ρ = 0
+      · simp only [f, w, completedLogZeroTerm, hd, Int.cast_zero, zero_mul, zero_div, norm_zero,
+          mul_zero]
+        exact le_rfl
+      · change ‖completedLogZeroTerm χ x ρ / (x : ℂ)‖ ≤ _
+        rw [norm_logZeroTerm_div_scale_eq hne hx₀]
+        exact
+          mul_le_mul_of_nonneg_right
+            (Real.rpow_le_rpow_of_exponent_le hx (by linarith only [hgap ρ hd (le_of_not_gt hT)]))
+            (hw ρ)
+  rw [← tsum_div_const]
+  calc
+    ‖∑' ρ : ℂ, f ρ‖ ≤ ∑' ρ : ℂ, ‖f ρ‖ := norm_tsum_le_tsum_norm hfs
+    _ ≤ ∑' ρ : ℂ, (x ^ (-η) * w ρ + tail ρ) := hfs.tsum_le_tsum hbound ((hws.mul_left _).add hts)
+    _ = x ^ (-η) * (∑' ρ : ℂ, w ρ) + ∑' ρ : ℂ, tail ρ := by
+      rw [Summable.tsum_add (hws.mul_left _) hts, tsum_mul_left]
+    _ ≤ M * x ^ (-η) + R := by
+      rw [mul_comm M]
+      exact add_le_add (mul_le_mul_of_nonneg_left hM (Real.rpow_nonneg hx₀.le _)) hR
+
 /-- For a fixed primitive nonprincipal character with nonprincipal inverse and
 modulus at least two, the full logarithmic zero sum divided by the scale tends
 to zero. Apply dominated convergence to the unconditional inverse-square mass.
@@ -147,5 +211,49 @@ theorem tendsto_regularizedHalfZeroSum_scale {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with x hx
     rw [regularizedHalfTerm_tsum_eq hq hp hne hinv hx, sub_div]
   simpa only [sub_zero] using hlim.congr' heq.symm
+
+/-- For `x ≥ 2` and `0 ≤ η ≤ 1`, bounds on the total and high-zero masses and
+a gap up to height `T` give the stated half-scale bound. The contribution at
+`x/2` has coefficient one half after normalization by `x`. -/
+theorem logHalfZeroSum_div_scale_le_height {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {T η M R x : ℝ}
+    (hx : 2 ≤ x) (hη : η ≤ 1) (hM₀ : 0 ≤ M)
+    (hgap :
+      ∀ ρ : ℂ,
+        MeromorphicOn.divisor χ.completedLFunction Set.univ ρ ≠ 0 → |ρ.im| ≤ T → ρ.re ≤ 1 - η)
+    (hM :
+      (∑' ρ : ℂ, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) ≤
+        M)
+    (hR :
+      (∑' ρ : ℂ,
+          if T < |ρ.im| then
+            (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+          else 0) ≤
+        R) :
+    ‖(∑' ρ : ℂ, completedLogHalfZeroTerm χ x ρ) / (x : ℂ)‖ ≤
+      2 * M * x ^ (-η) + (3 / 2 : ℝ) * R := by
+  have hx₁ : 1 ≤ x := by linarith only [hx]
+  have hx₂ : 1 ≤ x / 2 := by linarith only [hx]
+  have hx₀ : 0 ≤ x := by linarith only [hx]
+  have hfull := logZeroSum_div_scale_le_height hq hp hne hinv hx₁ hgap hM hR
+  have hhalf := logZeroSum_div_scale_le_height hq hp hne hinv hx₂ hgap hM hR
+  have he : (x / 2) ^ (-η) ≤ 2 * x ^ (-η) := by
+    rw [show x / 2 = x * (1 / 2) by ring, Real.mul_rpow hx₀ (by norm_num only), one_div,
+      Real.inv_rpow (by norm_num only : (0 : ℝ) ≤ 2)]
+    rw [← Real.rpow_neg (by norm_num only : (0 : ℝ) ≤ 2), neg_neg]
+    have h₂ := Real.rpow_le_rpow_of_exponent_le (by norm_num only : (1 : ℝ) ≤ 2) hη
+    rw [Real.rpow_one] at h₂
+    rw [mul_comm (2 : ℝ)]
+    exact mul_le_mul_of_nonneg_left h₂ (Real.rpow_nonneg hx₀ _)
+  have hh := mul_le_mul_of_nonneg_left he hM₀
+  rw [completedLogHalfTerm_tsum_sub hq hp hne hinv hx, sub_div]
+  have hf (a : ℂ) : a / (x : ℂ) = (1 / 2 : ℂ) * (a / ((x / 2 : ℝ) : ℂ)) := by
+    rw [Complex.ofReal_div, Complex.ofReal_ofNat, div_div_eq_mul_div]
+    ring
+  rw [hf (∑' ρ : ℂ, completedLogZeroTerm χ (x / 2) ρ)]
+  refine (norm_sub_le _ _).trans ?_
+  have h₂ : ‖(1 / 2 : ℂ)‖ = (1 / 2 : ℝ) := by rw [norm_div, norm_one, Complex.norm_ofNat]
+  rw [norm_mul, h₂]
+  linarith only [hfull, hhalf, hh]
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction

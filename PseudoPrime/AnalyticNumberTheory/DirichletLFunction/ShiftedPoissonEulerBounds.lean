@@ -76,21 +76,15 @@ theorem norm_L_logDeriv_le_four_div_gap {q : ℕ} [NeZero q] (χ : DirichletChar
     ‖logDeriv χ.LFunction (((1 + r : ℝ) : ℂ) + t * Complex.I)‖ ≤ 4 / r := by
   exact (norm_L_logDeriv_le_euler_ratio χ hr t).trans (euler_ratio_le_four_div_gap hr hr1)
 
-/-- For each fixed shift `0 < r ≤ 1`, the completed logarithmic derivative is bounded by the
-Euler term `4 / r` plus a logarithmic-height gamma term, uniformly in the modulus and character.
-The gamma constant may depend on `r`; a constant uniform in the shift is needed for log-free use. -/
-theorem completedLogDeriv_smallShift_bound {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
-    ∃ A : ℝ,
-      0 < A ∧
-        ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
-          χ ≠ 1 →
-            ∀ t : ℝ,
-              ‖logDeriv χ.completedLFunction (((1 + r : ℝ) : ℂ) + Complex.I * t)‖ ≤
-                4 / r + A * (Real.log (4 + |t|) + 1) := by
-  have hσ : 0 < (1 + r : ℝ) := by linarith only [hr]
-  have hσ' : (1 + r : ℝ) ≤ 2 := by linarith only [hr1]
-  obtain ⟨A, hA, hgamma⟩ := uniform_gammaLogDeriv_vertical hσ hσ'
-  refine ⟨A, hA, ?_⟩
+/-- On a positive shift of at most one, the completed logarithmic derivative
+has numerical coefficient 109 in the logarithmic height term. -/
+theorem completedLogDeriv_smallShift_at {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
+    ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
+      χ ≠ 1 →
+        ∀ t : ℝ,
+          ‖logDeriv χ.completedLFunction (((1 + r : ℝ) : ℂ) + Complex.I * t)‖ ≤
+            4 / r + 109 * (Real.log (4 + |t|) + 1) := by
+  let A : ℝ := 109
   intro q _ χ hne t
   let s : ℂ := ((1 + r : ℝ) : ℂ) + Complex.I * t
   have hsre : s.re = 1 + r := by
@@ -114,6 +108,26 @@ theorem completedLogDeriv_smallShift_bound {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1
       rw [mul_comm (Complex.I : ℂ) (t : ℂ)]
     rw [hsEq]
     exact h
+  have hsim : s.im = t := by
+    simp only [s, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_re, zero_mul, one_mul, zero_add]
+  have hlog2 : Real.log 2 ≤ 1 := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+    norm_num only at h
+    exact h
+  have htarg : 0 < 4 + |t| := by positivity
+  have hlog4 : 0 ≤ Real.log (4 + |t|) := Real.log_nonneg (by linarith only [abs_nonneg t])
+  have harg : 2 * |t| + 2 ≤ 2 * (4 + |t|) := by nlinarith only [abs_nonneg t]
+  have hlog : Real.log (2 * |t| + 2) ≤ Real.log (4 + |t|) + 1 := by
+    calc
+      Real.log (2 * |t| + 2) ≤ Real.log (2 * (4 + |t|)) := Real.log_le_log (by positivity) harg
+      _ = Real.log 2 + Real.log (4 + |t|) := by
+        rw [Real.log_mul (by norm_num only : (2 : ℝ) ≠ 0) (ne_of_gt htarg)]
+      _ ≤ Real.log (4 + |t|) + 1 := by linarith only [hlog2]
+  have hLnonneg : 0 ≤ Real.log (4 + |t|) + 1 := by linarith only [hlog4]
+  have hfactor : Real.log (2 * |s.im| + 2) + 1 ≤ 2 * (Real.log (4 + |t|) + 1) := by
+    rw [hsim]
+    linarith only [hlog, hlog4]
   rw [hsum]
   calc
     ‖logDeriv χ.LFunction s + logDeriv χ.gammaFactor s‖ ≤
@@ -121,7 +135,25 @@ theorem completedLogDeriv_smallShift_bound {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1
       norm_add_le _ _
     _ ≤ 4 / r + A * (Real.log (4 + |t|) + 1) := by
       apply add_le_add hordinary
-      simpa only [s] using hgamma q χ t
+      have hlo : 3 / 4 ≤ s.re := by linarith only [hsre, hr]
+      have hhi : s.re ≤ 2 := by linarith only [hsre, hr1]
+      have h := gammaLogDeriv_wide_strip_bound χ hlo hhi
+      have hm := mul_le_mul_of_nonneg_left hfactor (by norm_num only : (0 : ℝ) ≤ 54)
+      dsimp only [A]
+      nlinarith only [h, hm, hLnonneg]
+
+/-- For each fixed shift `0 < r ≤ 1`, the completed logarithmic derivative is bounded by the
+Euler term `4 / r` plus a logarithmic-height gamma term, uniformly in the modulus and character.
+The gamma constant may depend on `r`; a constant uniform in the shift is needed for log-free use. -/
+theorem completedLogDeriv_smallShift_bound {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
+    ∃ A : ℝ,
+      0 < A ∧
+        ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
+          χ ≠ 1 →
+            ∀ t : ℝ,
+              ‖logDeriv χ.completedLFunction (((1 + r : ℝ) : ℂ) + Complex.I * t)‖ ≤
+                4 / r + A * (Real.log (4 + |t|) + 1) := by
+  exact ⟨109, by norm_num only, completedLogDeriv_smallShift_at hr hr1⟩
 
 /-- For shifts at most one half, the completed logarithmic derivative has a bound whose
 constant is uniform in the shift, modulus, and nonprincipal character. Combine the uniform
@@ -138,83 +170,9 @@ theorem uniform_completedLogDeriv_smallShift :
                 ∀ t : ℝ,
                   ‖logDeriv χ.completedLFunction (((1 + r : ℝ) : ℂ) + Complex.I * t)‖ ≤
                     4 / r + A * (Real.log (4 + |t|) + 1) := by
-  obtain ⟨C, hC, hstrip⟩ := uniform_gammaLogDeriv_strip_log
-  let A : ℝ := 2 * C + 1
-  have hA : 0 < A := by
-    dsimp only [A]
-    linarith only [hC]
-  refine ⟨A, hA, ?_⟩
-  intro q _ χ hne r hr hr1 t
-  let s : ℂ := ((1 + r : ℝ) : ℂ) + Complex.I * t
-  have hsre : s.re = 1 + r := by
-    simp only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero]
-  have hsim : s.im = t := by
-    simp only [s, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
-      mul_zero, one_mul, zero_add]
-    exact Complex.ofReal_re t
-  have hslo : 3 / 4 ≤ s.re := by
-    rw [hsre]
-    linarith only [hr]
-  have hshi : s.re ≤ 3 / 2 := by
-    rw [hsre]
-    linarith only [hr1]
-  have hs1 : 1 ≤ s.re := by
-    rw [hsre]
-    linarith only [hr]
-  have hspos : 0 < s.re := zero_lt_one.trans_le hs1
-  have hF : DirichletCharacter.completedLFunction χ s ≠ 0 := completed_ne_zero_of_one_le_re hne hs1
-  have hG : DirichletCharacter.gammaFactor χ s ≠ 0 := gammaFactor_ne_zero_of_re_pos χ hspos
-  have hderivG := (analyticAt_gammaFactor_of_re_pos χ hspos).differentiableAt
-  have hidentity := L_logDeriv_sub_gamma_of_regular hne hF hG hderivG
-  have hsum :
-    logDeriv χ.completedLFunction s = logDeriv χ.LFunction s + logDeriv χ.gammaFactor s := by
-    rw [hidentity]
-    ring
-  have hordinary : ‖logDeriv χ.LFunction s‖ ≤ 4 / r := by
-    have h := norm_L_logDeriv_le_four_div_gap χ hr (by linarith only [hr1]) t
-    have hsEq : s = (((1 + r : ℝ) : ℂ) + t * Complex.I) := by
-      dsimp [s]
-      rw [mul_comm (Complex.I : ℂ) (t : ℂ)]
-    rw [hsEq]
-    exact h
-  have hlog2 : Real.log 2 ≤ 1 := by
-    have h := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
-    norm_num at h
-    exact h
-  have htarg : 0 < 4 + |t| := by positivity
-  have hlog4 : 0 ≤ Real.log (4 + |t|) :=
-    Real.log_nonneg
-      (by
-        have := abs_nonneg t; linarith)
-  have harg : 2 * |t| + 2 ≤ 2 * (4 + |t|) := by nlinarith only [abs_nonneg t]
-  have hlog : Real.log (2 * |t| + 2) ≤ Real.log (4 + |t|) + 1 := by
-    calc
-      Real.log (2 * |t| + 2) ≤ Real.log (2 * (4 + |t|)) := Real.log_le_log (by positivity) harg
-      _ = Real.log 2 + Real.log (4 + |t|) := by
-        rw [Real.log_mul (by norm_num only : (2 : ℝ) ≠ 0) (ne_of_gt htarg)]
-      _ ≤ Real.log (4 + |t|) + 1 := by linarith only [hlog2]
-  have hLnonneg : 0 ≤ Real.log (4 + |t|) + 1 := by linarith only [hlog4]
-  have hfactor : Real.log (2 * |s.im| + 2) + 1 ≤ 2 * (Real.log (4 + |t|) + 1) := by
-    rw [hsim]
-    linarith only [hlog, hlog4]
-  have hgamma : ‖logDeriv χ.gammaFactor s‖ ≤ A * (Real.log (4 + |t|) + 1) := by
-    have hbound := hstrip χ hslo hshi
-    have hbound' : ‖logDeriv χ.gammaFactor s‖ ≤ C * (2 * (Real.log (4 + |t|) + 1)) := by
-      calc
-        ‖logDeriv χ.gammaFactor s‖ ≤ C * (Real.log (2 * |s.im| + 2) + 1) := hbound
-        _ ≤ C * (2 * (Real.log (4 + |t|) + 1)) := mul_le_mul_of_nonneg_left hfactor hC
-    calc
-      ‖logDeriv χ.gammaFactor s‖ ≤ C * (2 * (Real.log (4 + |t|) + 1)) := hbound'
-      _ ≤ A * (Real.log (4 + |t|) + 1) := by
-        dsimp only [A]
-        nlinarith only [hC, hLnonneg]
-  rw [hsum]
-  calc
-    ‖logDeriv χ.LFunction s + logDeriv χ.gammaFactor s‖ ≤
-        ‖logDeriv χ.LFunction s‖ + ‖logDeriv χ.gammaFactor s‖ :=
-      norm_add_le _ _
-    _ ≤ 4 / r + A * (Real.log (4 + |t|) + 1) := add_le_add hordinary hgamma
+  refine ⟨109, by norm_num only, ?_⟩
+  intro q inst χ hχ r hr hr1 t
+  exact completedLogDeriv_smallShift_at hr (hr1.trans (by norm_num only)) χ hχ t
 
 /-- The real divisor-weighted Poisson sum centered at 1+r+it, with horizontal
 distance r+1/2 from the critical line. It is defined with total real arithmetic

@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LocalZeroComparison
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.MainIntegral
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaEntireGrowth
 
 /-!
 # An unconditional squared-log zeta zero-free region
@@ -20,6 +21,110 @@ and entrance height are existential; no prime-number-theorem error is assumed.
 public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
+
+/-- On the closed real interval from one to two, the derivative of the
+pole-removed zeta function has norm at most 32. Apply Cauchy's estimate on
+a circle of radius one half, using the sawtooth bound on that circle. -/
+theorem norm_regularZeta_deriv_real_le {σ : ℝ} (hσ : σ ∈ Set.Icc 1 2) :
+    ‖deriv riemannZeta₁ (σ : ℂ)‖ ≤ 32 := by
+  have hrem : sawtoothRemainderBound (1 / 2) = 1 / 12 := by
+    unfold sawtoothRemainderBound
+    rw [MeasureTheory.integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num only) zero_lt_one,
+      Real.one_rpow]
+    norm_num only
+  have hc (s : ℂ) (hs : s ∈ Metric.sphere (σ : ℂ) (1 / 2)) : ‖riemannZeta₁ s‖ ≤ 16 := by
+    rw [Metric.mem_sphere, dist_eq_norm] at hs
+    have hr := Complex.abs_re_le_norm (s - (σ : ℂ))
+    rw [Complex.sub_re, Complex.ofReal_re, hs] at hr
+    have hre : (1 / 2 : ℝ) ≤ s.re := by linarith only [(abs_le.mp hr).1, hσ.1]
+    have hsn : ‖s‖ ≤ (5 / 2 : ℝ) := by
+      have ht := norm_sub_le (s - (σ : ℂ)) (-(σ : ℂ))
+      rw [sub_neg_eq_add, sub_add_cancel, hs, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (zero_le_one.trans hσ.1)] at ht
+      linarith only [ht, hσ.2]
+    have hb := norm_riemannZeta₁_le_of_reGt_neg_one (by linarith only [hre])
+    have hC := sawtoothRemainderBound_antitone (by norm_num only : (-1 : ℝ) < 1 / 2) hre
+    rw [hrem] at hC
+    have hpow :=
+      pow_le_pow_left₀ (by linarith only [norm_nonneg s] : 0 ≤ ‖s‖ + 1)
+        (show ‖s‖ + 1 ≤ 7 / 2 by linarith only [hsn]) 2
+    have hmul :=
+      mul_le_mul (mul_le_mul hsn hpow (sq_nonneg _) (by norm_num only)) hC
+        (sawtoothRemainderBound_nonneg _) (by norm_num only)
+    nlinarith only [hb, hsn, hmul]
+  have h :=
+    Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (show (0 : ℝ) < 1 / 2 by norm_num only)
+      (differentiable_riemannZeta₁.differentiableOn.diffContOnCl) hc
+  linarith only [h]
+
+/-- For `u ≥ 64`, the real zeta logarithmic derivative at `1+1/u` is
+bounded above after negation by `u + 64`. The regular factor stays within
+one half of one, and its Cauchy derivative bound controls the remainder. -/
+theorem neg_real_logDeriv_le_pole {u : ℝ} (hu : 64 ≤ u) :
+    -(logDeriv riemannZeta ((1 + 1 / u : ℝ) : ℂ)).re ≤ u + 64 := by
+  let σ : ℝ := 1 + 1 / u
+  have hu₀ : 0 < u := by linarith only [hu]
+  have hi := one_div_pos.mpr hu₀
+  have hi₆₄ := one_div_le_one_div_of_le (by norm_num only : (0 : ℝ) < 64) hu
+  have hσ : 1 < σ := lt_add_of_pos_right 1 hi
+  have hσ₂ : σ ≤ 2 := by
+    change 1 + 1 / u ≤ 2; linarith only [hi₆₄]
+  let f : ℝ → ℂ := fun t ↦ riemannZeta₁ (t : ℂ)
+  have hd (t : ℝ) : HasDerivAt f (deriv riemannZeta₁ (t : ℂ)) t := by
+    exact (differentiable_riemannZeta₁ (t : ℂ)).hasDerivAt.comp_ofReal
+  have hmv :=
+    Convex.norm_image_sub_le_of_norm_deriv_le
+      (fun t (_ : t ∈ Set.Icc (1 : ℝ) 2) ↦ (hd t).differentiableAt)
+      (fun t ht ↦ by
+        rw [(hd t).deriv]
+        exact norm_regularZeta_deriv_real_le ht)
+      (convex_Icc (1 : ℝ) 2) (show (1 : ℝ) ∈ Set.Icc 1 2 by exact ⟨le_rfl, by norm_num only⟩)
+      (show σ ∈ Set.Icc 1 2 from ⟨hσ.le, hσ₂⟩)
+  change ‖riemannZeta₁ (σ : ℂ) - riemannZeta₁ ((1 : ℝ) : ℂ)‖ ≤ 32 * ‖σ - 1‖ at hmv
+  rw [Complex.ofReal_one, riemannZeta₁_one, Real.norm_eq_abs,
+    abs_of_nonneg (sub_nonneg.mpr hσ.le)] at hmv
+  have hnear : ‖riemannZeta₁ (σ : ℂ) - 1‖ ≤ 1 / 2 := by
+    apply hmv.trans
+    change 32 * (1 + 1 / u - 1) ≤ 1 / 2
+    linarith only [hi₆₄]
+  have hlower : (1 / 2 : ℝ) ≤ ‖riemannZeta₁ (σ : ℂ)‖ := by
+    have hh := norm_sub_le (riemannZeta₁ (σ : ℂ)) (riemannZeta₁ (σ : ℂ) - 1)
+    rw [sub_sub_cancel, norm_one] at hh
+    linarith only [hnear, hh]
+  have hnorm : ‖logDeriv riemannZeta₁ (σ : ℂ)‖ ≤ 64 := by
+    rw [logDeriv_apply, norm_div]
+    apply (div_le_iff₀ (lt_of_lt_of_le (by norm_num only) hlower)).mpr
+    linarith only [hlower, norm_regularZeta_deriv_real_le ⟨hσ.le, hσ₂⟩]
+  have hs : 1 < (σ : ℂ).re := hσ
+  have hs₁ : (σ : ℂ) ≠ 1 := by
+    intro h
+    rw [h, Complex.one_re] at hs
+    exact (lt_irrefl _) hs
+  have he : riemannZeta₁ =ᶠ[nhds (σ : ℂ)] fun z ↦ (z - 1) * riemannZeta z := by
+    filter_upwards [isOpen_ne.mem_nhds hs₁] with z hz
+    exact ((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hz)).mp (riemannZeta_eq_inv_sub_mul hz)).symm
+  have hlog : logDeriv riemannZeta₁ (σ : ℂ) = ((σ : ℂ) - 1)⁻¹ + logDeriv riemannZeta (σ : ℂ) := by
+    calc
+      _ = logDeriv (fun z ↦ (z - 1) * riemannZeta z) (σ : ℂ) := by
+        rw [logDeriv_apply, logDeriv_apply, he.deriv_eq, he.eq_of_nhds]
+      _ = _ := by
+        rw [show (fun z : ℂ ↦ (z - 1) * riemannZeta z) = (fun z : ℂ ↦ z - 1) * riemannZeta by rfl]
+        rw [logDeriv_mul (f := fun z : ℂ ↦ z - 1) (g := riemannZeta) (σ : ℂ) (sub_ne_zero.mpr hs₁)
+            (riemannZeta_ne_zero_of_one_lt_re hs) (differentiableAt_id.sub_const _)
+            (differentiableAt_riemannZeta hs₁)]
+        congr 1
+        rw [logDeriv_apply, deriv_sub_const, deriv_id'', one_div]
+  have hr := congrArg Complex.re hlog
+  rw [Complex.add_re, ← Complex.ofReal_one, ← Complex.ofReal_sub, ← Complex.ofReal_inv,
+    Complex.ofReal_re] at hr
+  have hlin :=
+    (Complex.re_le_norm (-logDeriv riemannZeta₁ (σ : ℂ))).trans
+      (by simpa only [norm_neg] using hnorm)
+  rw [Complex.neg_re] at hlin
+  change -(logDeriv riemannZeta (σ : ℂ)).re ≤ _
+  change _ = (1 + 1 / u - 1)⁻¹ + _ at hr
+  rw [add_sub_cancel_left, one_div, inv_inv] at hr
+  linarith only [hlin, hr]
 
 /-- As the real argument approaches one from above, the negative real zeta
 logarithmic derivative is at most its simple pole plus the absolute Euler constant
@@ -35,6 +140,31 @@ theorem eventually_neg_re_logDeriv_le_pole :
   filter_upwards [h] with σ hσ
   rw [← one_div] at hσ
   linarith only [hσ, neg_abs_le Real.eulerMascheroniConstant]
+
+/-- From some reciprocal scale onward, the real zeta pole at `1+1/u`
+costs at most `u + |γ| + 1`. This form permits selecting the scale independently
+of the height of an individual zero. -/
+theorem exists_real_pole_scale :
+    ∃ U : ℝ,
+      1 ≤ U ∧
+        ∀ u ≥ U,
+          -(logDeriv riemannZeta ((1 + 1 / u : ℝ) : ℂ)).re ≤
+            u + (|Real.eulerMascheroniConstant| + 1) := by
+  have ht : Filter.Tendsto (fun u : ℝ ↦ 1 + 1 / u) Filter.atTop (nhdsWithin 1 (Set.Ioi 1)) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    refine ⟨?_, ?_⟩
+    · simpa only [one_div, add_zero] using
+        (tendsto_inv_atTop_zero : Filter.Tendsto (fun u : ℝ ↦ u⁻¹) Filter.atTop (nhds 0)).const_add
+          1
+    · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with u hu
+      exact lt_add_of_pos_right 1 (one_div_pos.mpr (zero_lt_one.trans_le hu))
+  obtain ⟨U, hU⟩ := Filter.eventually_atTop.mp (ht.eventually eventually_neg_re_logDeriv_le_pole)
+  refine ⟨max 1 U, le_max_left _ _, fun u hu ↦ ?_⟩
+  have h := hU u ((le_max_right _ _).trans hu)
+  change
+    -(logDeriv riemannZeta ((1 + 1 / u : ℝ) : ℂ)).re ≤
+      1 / (1 + 1 / u - 1) + (|Real.eulerMascheroniConstant| + 1) at h
+  rwa [add_sub_cancel_left, one_div_one_div] at h
 
 /-- For positive D, the real test point one plus the reciprocal of D times the
 squared height logarithm tends to one from above. The logarithm tends to infinity

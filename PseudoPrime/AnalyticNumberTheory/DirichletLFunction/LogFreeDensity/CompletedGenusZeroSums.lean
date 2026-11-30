@@ -1046,14 +1046,21 @@ theorem genusInvSq_right_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
 /-! The fixed constants below make the inverse-square mass estimate uniform in the
 conductor, character, and height. -/
 
-/-- The uniform shift constant selected from the completed logarithmic-derivative estimate. -/
-noncomputable def genusMassShift : ℝ :=
-  Classical.choose uniform_completedLogDeriv_smallShift
+/-- The coefficient for the positive shift in the completed logarithmic derivative. -/
+def genusMassShift : ℝ :=
+  109
 
-/-- The fixed center constant selected from the completed logarithmic-derivative estimate. -/
-noncomputable def genusMassCenter : ℝ :=
-  Classical.choose
-    (completedLogDeriv_smallShift_bound (r := 1) (by norm_num only) (by norm_num only))
+/-- The coefficient at the fixed center in the completed logarithmic derivative. -/
+def genusMassCenter : ℝ :=
+  109
+
+/-- The fixed shifted genus-mass constant is positive by its defining uniform
+logarithmic-derivative bound. This permits scaling conductor-height comparisons. -/
+theorem genusMassShift_pos : 0 < genusMassShift := by norm_num only [genusMassShift]
+
+/-- The fixed center genus-mass constant is positive by its defining center bound.
+This permits scaling the dimensionless mass estimate. -/
+theorem genusMassCenter_pos : 0 < genusMassCenter := by norm_num only [genusMassCenter]
 
 /--
 Inputs: a primitive nonprincipal completed Dirichlet `L`-function, a positive shift at most `1/2`,
@@ -1080,7 +1087,7 @@ theorem exists_genusMassBound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
   let A := genusMassShift
   have hA : 0 < A := by
     dsimp only [A, genusMassShift]
-    exact (Classical.choose_spec uniform_completedLogDeriv_smallShift).1
+    norm_num only
   have hderiv :
     ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
       χ ≠ 1 →
@@ -1092,13 +1099,11 @@ theorem exists_genusMassBound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
                 4 / r + A * (Real.log (4 + |t|) + 1) := by
     intro q inst χ hχ r hr hr1 t
     dsimp only [A, genusMassShift]
-    exact (Classical.choose_spec uniform_completedLogDeriv_smallShift).2 χ hχ hr hr1 t
+    exact completedLogDeriv_smallShift_at hr (hr1.trans (by norm_num only)) χ hχ t
   let B := genusMassCenter
   have hB : 0 < B := by
     dsimp only [B, genusMassCenter]
-    exact
-      (Classical.choose_spec
-          (completedLogDeriv_smallShift_bound (r := 1) (by norm_num only) (by norm_num only))).1
+    norm_num only
   have hbase :
     ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
       χ ≠ 1 →
@@ -1107,10 +1112,7 @@ theorem exists_genusMassBound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
             4 / 1 + B * (Real.log (4 + |t|) + 1) := by
     intro q inst χ hχ t
     dsimp only [B, genusMassCenter]
-    exact
-      (Classical.choose_spec
-            (completedLogDeriv_smallShift_bound (r := 1) (by norm_num only) (by norm_num only))).2
-        χ hχ t
+    exact completedLogDeriv_smallShift_at (r := 1) (by norm_num only) (by norm_num only) χ hχ t
   let s : ℂ := ((1 + η : ℝ) : ℂ) + Complex.I * t
   have hsre : s.re = 1 + η := by
     simp only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,

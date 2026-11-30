@@ -108,21 +108,18 @@ theorem logHalfZeroTerm_bin_sum_bound {q : ℕ} [NeZero q] {χ : DirichletCharac
       mul_le_mul_of_nonneg_left hc (div_nonneg (by linarith only [hx0]) hden.le)
     _ = _ := by ring
 
-/-- For a nonprincipal character of modulus at least two and scale at least two,
-a positive local multiplicity constant gives an explicit high-zero finite-sum bound.
-Partition by integer ordinate bins and sum the inverse-quadratic and logarithmic
-tails. Multiplicities and both signs of the ordinate are retained. -/
-theorem logHalfZeroTerm_tail_sum_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hne : χ ≠ 1) {K x : ℝ} (hK : 0 < K) (hx : 2 ≤ x)
-    (hcount :
-      ∀ (t : ℝ) (S : Finset ℂ),
-        (∀ ρ ∈ S, |ρ.im - t| ≤ 1) →
-          ∑ ρ ∈ S, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) ≤
-            K * (Real.log q + Real.log (4 + |t|) + 1))
+/-- Sum a binwise inverse-quadratic bound over both ordinate tails.
+The factor `B` includes the local multiplicity coefficient. -/
+private theorem ordinate_bin_tail_le {q : ℕ} (hq : 2 ≤ q) (f : ℂ → ℝ) {B : ℝ} (hB : 0 ≤ B)
+    (hbin :
+      ∀ (k : ℤ) (S : Finset ℂ),
+        (∀ ρ ∈ S, ⌊ρ.im⌋ = k) →
+          (∀ ρ ∈ S, 1 ≤ |ρ.im|) →
+          ∑ ρ ∈ S, f ρ ≤ B / (1 + (k : ℝ) ^ 2) * (Real.log q + Real.log (4 + |(k : ℝ)|) + 1))
     (H : ℕ) (hH : 2 ≤ H) (S : Finset ℂ) (hheight : ∀ ρ ∈ S, (H + 1 : ℕ) ≤ |ρ.im|) :
-    ∑ ρ ∈ S, ‖completedLogHalfZeroTerm χ x ρ‖ ≤
-      24 * x * K * Real.log q / ((H - 1 : ℕ) : ℝ) +
-        192 * x * K * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) := by
+    ∑ ρ ∈ S, f ρ ≤
+      2 * B * Real.log q / ((H - 1 : ℕ) : ℝ) +
+        16 * B * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) := by
   let J := S.image (fun ρ : ℂ ↦ (⌊ρ.im⌋ : ℤ))
   have hJ : ∀ k ∈ J, H ≤ k.natAbs := by
     intro k hk
@@ -148,15 +145,14 @@ theorem logHalfZeroTerm_tail_sum_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ :
       simpa only [Int.natCast_natAbs] using hInt
     exact_mod_cast hCastInt
   have hfiber :=
-    Finset.sum_fiberwise_of_maps_to (s := S) (t := J) (fun ρ hρ ↦ Finset.mem_image_of_mem _ hρ)
-      (fun ρ : ℂ ↦ ‖completedLogHalfZeroTerm χ x ρ‖)
+    Finset.sum_fiberwise_of_maps_to (s := S) (t := J) (fun ρ hρ ↦ Finset.mem_image_of_mem _ hρ) f
   have hlocal :
     ∀ k ∈ J,
-      (∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), ‖completedLogHalfZeroTerm χ x ρ‖) ≤
-        (12 * x * K / (1 + (k : ℝ) ^ 2)) * (Real.log q + (Real.log (4 + |(k : ℝ)|) + 1)) := by
+      (∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), f ρ) ≤
+        (B / (1 + (k : ℝ) ^ 2)) * (Real.log q + (Real.log (4 + |(k : ℝ)|) + 1)) := by
     intro k hk
     rw [← add_assoc]
-    apply logHalfZeroTerm_bin_sum_bound hne hx hcount k (S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k))
+    apply hbin k (S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k))
     · intro ρ hρ
       exact (Finset.mem_filter.mp hρ).2
     · intro ρ hρ
@@ -165,16 +161,15 @@ theorem logHalfZeroTerm_tail_sum_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ :
       have hHreal : (2 : ℝ) ≤ H := by exact_mod_cast hH
       linarith only [hhr, hHreal]
   have hsumBin :
-    (∑ k ∈ J, ∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), ‖completedLogHalfZeroTerm χ x ρ‖) ≤
-      ∑ k ∈ J,
-        (12 * x * K / (1 + (k : ℝ) ^ 2)) * (Real.log q + (Real.log (4 + |(k : ℝ)|) + 1)) := by
+    (∑ k ∈ J, ∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), f ρ) ≤
+      ∑ k ∈ J, (B / (1 + (k : ℝ) ^ 2)) * (Real.log q + (Real.log (4 + |(k : ℝ)|) + 1)) := by
     apply Finset.sum_le_sum
     intro k hk
     exact hlocal k hk
   have hsplit :
-    (∑ k ∈ J, (12 * x * K / (1 + (k : ℝ) ^ 2)) * (Real.log q + (Real.log (4 + |(k : ℝ)|) + 1))) =
-      12 * x * K * Real.log q * (∑ k ∈ J, 1 / (1 + (k : ℝ) ^ 2)) +
-        12 * x * K * (∑ k ∈ J, (Real.log (4 + |(k : ℝ)|) + 1) / (1 + (k : ℝ) ^ 2)) := by
+    (∑ k ∈ J, (B / (1 + (k : ℝ) ^ 2)) * (Real.log q + (Real.log (4 + |(k : ℝ)|) + 1))) =
+      B * Real.log q * (∑ k ∈ J, 1 / (1 + (k : ℝ) ^ 2)) +
+        B * (∑ k ∈ J, (Real.log (4 + |(k : ℝ)|) + 1) / (1 + (k : ℝ) ^ 2)) := by
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro k hk
@@ -186,27 +181,79 @@ theorem logHalfZeroTerm_tail_sum_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ :
       (by
         have hqreal : (2 : ℝ) ≤ q := by exact_mod_cast hq
         linarith only [hqreal])
-  have h1 :=
-    mul_le_mul_of_nonneg_left hInv
-      (mul_nonneg (mul_nonneg (by linarith only [hx] : 0 ≤ 12 * x) hK.le) hlogq)
-  have h2 := mul_le_mul_of_nonneg_left hLog (mul_nonneg (by linarith only [hx] : 0 ≤ 12 * x) hK.le)
+  have h1 := mul_le_mul_of_nonneg_left hInv (mul_nonneg (hB) hlogq)
+  have h2 := mul_le_mul_of_nonneg_left hLog (hB)
   rw [← hfiber]
   calc
-    (∑ k ∈ J, ∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), ‖completedLogHalfZeroTerm χ x ρ‖) ≤
-        ∑ k ∈ J, (12 * x * K / (1 + (k : ℝ) ^ 2)) * (Real.log q + (Real.log (4 + |(k : ℝ)|) + 1)) :=
+    (∑ k ∈ J, ∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), f ρ) ≤
+        ∑ k ∈ J, (B / (1 + (k : ℝ) ^ 2)) * (Real.log q + (Real.log (4 + |(k : ℝ)|) + 1)) :=
       hsumBin
     _ =
-        12 * x * K * Real.log q * (∑ k ∈ J, 1 / (1 + (k : ℝ) ^ 2)) +
-          12 * x * K * (∑ k ∈ J, (Real.log (4 + |(k : ℝ)|) + 1) / (1 + (k : ℝ) ^ 2)) :=
+        B * Real.log q * (∑ k ∈ J, 1 / (1 + (k : ℝ) ^ 2)) +
+          B * (∑ k ∈ J, (Real.log (4 + |(k : ℝ)|) + 1) / (1 + (k : ℝ) ^ 2)) :=
       hsplit
     _ ≤
-        12 * x * K * Real.log q * (2 / ((H - 1 : ℕ) : ℝ)) +
-          12 * x * K * (16 * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3)) :=
+        B * Real.log q * (2 / ((H - 1 : ℕ) : ℝ)) +
+          B * (16 * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3)) :=
       add_le_add h1 h2
     _ =
-        24 * x * K * Real.log q / ((H - 1 : ℕ) : ℝ) +
-          192 * x * K * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) :=
+        2 * B * Real.log q / ((H - 1 : ℕ) : ℝ) +
+          16 * B * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) :=
       by ring
+
+/-- For a nonprincipal character of modulus at least two and scale at least two,
+a positive local multiplicity constant gives an explicit high-zero finite-sum bound.
+Partition by integer ordinate bins and sum the inverse-quadratic and logarithmic
+tails. Multiplicities and both signs of the ordinate are retained. -/
+theorem logHalfZeroTerm_tail_sum_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hne : χ ≠ 1) {K x : ℝ} (hK : 0 < K) (hx : 2 ≤ x)
+    (hcount :
+      ∀ (t : ℝ) (S : Finset ℂ),
+        (∀ ρ ∈ S, |ρ.im - t| ≤ 1) →
+          ∑ ρ ∈ S, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) ≤
+            K * (Real.log q + Real.log (4 + |t|) + 1))
+    (H : ℕ) (hH : 2 ≤ H) (S : Finset ℂ) (hheight : ∀ ρ ∈ S, (H + 1 : ℕ) ≤ |ρ.im|) :
+    ∑ ρ ∈ S, ‖completedLogHalfZeroTerm χ x ρ‖ ≤
+      24 * x * K * Real.log q / ((H - 1 : ℕ) : ℝ) +
+        192 * x * K * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) := by
+  have hB : 0 ≤ 12 * x * K := mul_nonneg (by linarith only [hx]) hK.le
+  have hb :=
+    ordinate_bin_tail_le hq (fun ρ => ‖completedLogHalfZeroTerm χ x ρ‖) hB
+      (logHalfZeroTerm_bin_sum_bound hne hx hcount) H hH S hheight
+  convert hb using 1
+  ring
+
+/-- There is one positive absolute constant controlling the full absolute half-scale
+zero tail for every primitive nonprincipal character and its nonprincipal inverse.
+For moduli and scales at least two, the bound decays as logarithmic height over
+height. Apply the unconditional local count to finite filtered sums and pass to
+the nonnegative tsum. This discharges the local counting input without RH. -/
+theorem logHalfZeroTerm_tail_at :
+    0 < localMultiplicityCoeff ∧
+      ∀ (q : ℕ) [NeZero q],
+        2 ≤ q →
+          ∀ (χ : DirichletCharacter ℂ q),
+            χ.IsPrimitive →
+              χ ≠ 1 →
+              χ⁻¹ ≠ 1 →
+              ∀ (x : ℝ),
+                2 ≤ x →
+                  ∀ (H : ℕ),
+                    2 ≤ H →
+                      (∑' ρ : ℂ,
+                          if (H + 1 : ℕ) ≤ |ρ.im| then ‖completedLogHalfZeroTerm χ x ρ‖ else 0) ≤
+                        24 * x * localMultiplicityCoeff * Real.log q / ((H - 1 : ℕ) : ℝ) +
+                          192 * x * localMultiplicityCoeff * (Real.log ((H + 3 : ℕ) : ℝ) + 2) /
+                            (H + 3) := by
+  obtain ⟨hK, hcount⟩ := localMultiplicity_at
+  refine ⟨hK, ?_⟩
+  intro q _ hq χ hp hne hinv x hx H hH
+  apply Real.tsum_le_of_sum_le (fun ρ ↦ ite_nonneg (norm_nonneg _) le_rfl)
+  intro S
+  have hs :=
+    logHalfZeroTerm_tail_sum_bound hq hne hK hx (hcount q hq χ hp hne hinv) H hH
+      (S.filter (fun ρ ↦ (H + 1 : ℕ) ≤ |ρ.im|)) (fun ρ hρ ↦ (Finset.mem_filter.mp hρ).2)
+  simpa only [Finset.sum_filter] using hs
 
 /-- There is one positive absolute constant controlling the full absolute half-scale
 zero tail for every primitive nonprincipal character and its nonprincipal inverse.
@@ -230,14 +277,68 @@ theorem logHalfZeroTerm_tail_tsum_bound :
                             if (H + 1 : ℕ) ≤ |ρ.im| then ‖completedLogHalfZeroTerm χ x ρ‖ else 0) ≤
                           24 * x * K * Real.log q / ((H - 1 : ℕ) : ℝ) +
                             192 * x * K * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) := by
-  obtain ⟨K, hK, hcount⟩ := uniform_localMultiplicity_bound
-  refine ⟨K, hK, ?_⟩
-  intro q _ hq χ hp hne hinv x hx H hH
-  apply Real.tsum_le_of_sum_le (fun ρ ↦ ite_nonneg (norm_nonneg _) le_rfl)
+  obtain ⟨hC, hbound⟩ := logHalfZeroTerm_tail_at
+  exact ⟨_, hC, hbound⟩
+
+/-- The unconditional local multiplicity bound controls the inverse-square mass
+at heights strictly above `H+1`. The estimate retains both ordinate signs and
+decays like `log H / H` at fixed modulus. -/
+theorem inverseSquareTail_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {H : ℕ} (hH : 2 ≤ H) :
+    (∑' ρ : ℂ,
+        if ((H + 1 : ℕ) : ℝ) < |ρ.im| then
+          (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+        else 0) ≤
+      12 * localMultiplicityCoeff * Real.log q / ((H - 1 : ℕ) : ℝ) +
+        96 * localMultiplicityCoeff * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) := by
+  let d (ρ : ℂ) : ℝ := MeromorphicOn.divisor χ.completedLFunction Set.univ ρ
+  let f (ρ : ℂ) := d ρ / Complex.normSq ρ
+  have hAn : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ =>
+    (χ.differentiable_completedLFunction hne).analyticAt z
+  have hd (ρ : ℂ) : 0 ≤ d ρ := by
+    dsimp only [d]
+    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAn ρ
+  obtain ⟨hK, hcount⟩ := localMultiplicity_at
+  have hbin (k : ℤ) (S : Finset ℂ) (hk : ∀ ρ ∈ S, ⌊ρ.im⌋ = k) (hh : ∀ ρ ∈ S, 1 ≤ |ρ.im|) :
+    ∑ ρ ∈ S, f ρ ≤
+      6 * localMultiplicityCoeff / (1 + (k : ℝ) ^ 2) *
+        (Real.log q + Real.log (4 + |(k : ℝ)|) + 1) := by
+    have hwindow (ρ : ℂ) (hρ : ρ ∈ S) : |ρ.im - (k : ℝ)| ≤ 1 := by
+      rw [← hk ρ hρ]
+      exact Analysis.abs_sub_int_floor_le_one ρ.im
+    have hden : 0 < 1 + (k : ℝ) ^ 2 := by linarith only [sq_nonneg (k : ℝ)]
+    calc
+      _ ≤ ∑ ρ ∈ S, (6 / (1 + (k : ℝ) ^ 2)) * d ρ := by
+        apply Finset.sum_le_sum
+        intro ρ hρ
+        have hsq : 1 ≤ ρ.im ^ 2 := by
+          have h := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 1) (hh ρ hρ) 2
+          simpa only [one_pow, sq_abs] using h
+        have hnorm : 0 < Complex.normSq ρ := by
+          rw [Complex.normSq_apply]
+          nlinarith only [hsq, sq_nonneg ρ.re]
+        have hc := Analysis.quadraticDenominator_le_of_dist_le_one (hwindow ρ hρ)
+        have hratio : 1 / Complex.normSq ρ ≤ 6 / (1 + (k : ℝ) ^ 2) := by
+          rw [div_le_div_iff₀ hnorm hden, Complex.normSq_apply]
+          nlinarith only [hc, hsq, sq_nonneg ρ.re]
+        simpa only [f, mul_one_div] using
+          mul_le_mul_of_nonneg_left hratio (hd ρ) |>.trans_eq (mul_comm _ _)
+      _ = (6 / (1 + (k : ℝ) ^ 2)) * ∑ ρ ∈ S, d ρ := by rw [Finset.mul_sum]
+      _ ≤
+          (6 / (1 + (k : ℝ) ^ 2)) *
+            (localMultiplicityCoeff * (Real.log q + Real.log (4 + |(k : ℝ)|) + 1)) :=
+        mul_le_mul_of_nonneg_left (hcount q hq χ hp hne hinv k S hwindow)
+          (div_nonneg (by norm_num only) hden.le)
+      _ = _ := by ring
+  apply
+    Real.tsum_le_of_sum_le
+      (fun ρ => ite_nonneg (div_nonneg (hd ρ) (Complex.normSq_nonneg ρ)) le_rfl)
   intro S
-  have hs :=
-    logHalfZeroTerm_tail_sum_bound hq hne hK hx (hcount q hq χ hp hne hinv) H hH
-      (S.filter (fun ρ ↦ (H + 1 : ℕ) ≤ |ρ.im|)) (fun ρ hρ ↦ (Finset.mem_filter.mp hρ).2)
-  simpa only [Finset.sum_filter] using hs
+  rw [← Finset.sum_filter]
+  have hb :=
+    ordinate_bin_tail_le hq f (mul_nonneg (by norm_num only) hK.le) hbin H hH
+      (S.filter (fun ρ => ((H + 1 : ℕ) : ℝ) < |ρ.im|)) (fun _ hρ => (Finset.mem_filter.mp hρ).2.le)
+  convert hb using 1
+  ring
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction

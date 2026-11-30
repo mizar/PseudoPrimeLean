@@ -245,4 +245,26 @@ theorem zero_pole_le_logDeriv_budget {T σ : ℝ} (hT : 8 ≤ T) (hσ : 1 < σ) 
   rw [show (4 : ℝ) / (σ - ρ.re) = 4 * (1 / (σ - ρ.re)) by ring]
   linarith only [hlow, hg, hlow2, hg2, htrig]
 
+/-- At height at least eight and real part between one and two, the negative
+real logarithmic derivative is bounded by the local analytic remainder. All
+zero terms have nonnegative real part and may be discarded. -/
+theorem neg_logDeriv_le_log_sq {T σ : ℝ} (hT : 8 ≤ T) (hσ : 1 < σ) (h₂ : σ ≤ 2) :
+    -(logDeriv riemannZeta ((σ : ℂ) + T * Complex.I)).re ≤
+      qMinusOneZetaLogDerivConst * Real.log (T + 2) ^ 2 := by
+  obtain ⟨R, S, m, g, hR, _, hAn, hne, hm, hz, he, hb⟩ := exists_local_logDeriv_bound hT
+  let s : ℂ := (σ : ℂ) + T * Complex.I
+  have hr : s.re = σ := by
+    simp only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
+      Complex.I_re, zero_mul, mul_zero, sub_zero, add_zero]
+  have hi : s.im = T := by
+    simp only [s, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.I_im, Complex.I_re, mul_one, zero_mul, add_zero, zero_add]
+  have hl : -(1 : ℝ) / 2 ≤ σ := by linarith only [hσ]
+  have hmem := mem_jensen_ball_of_re_im hR (by simpa only [hr] using hl) (hr.trans_le h₂) hi
+  have he' := re_logDeriv_ge_neg_remainder hAn hne hm hz he hmem (by simpa only [hr] using hσ)
+  have hb' := hb σ hl h₂
+  change ‖logDeriv g s‖ ≤ _ at hb'
+  change -(logDeriv riemannZeta s).re ≤ _
+  linarith only [he', hb']
+
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

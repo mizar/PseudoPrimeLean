@@ -149,35 +149,25 @@ theorem rectMass_euler_negOne {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
       hmul
     _ = 8 + 2 * η * (A * (Real.log (4 + |t|) + 1) + Real.log q + 4 + B * (Real.log 4 + 1)) := heq
 
-/--
-Inputs: the hypotheses of the local rectangle count, uniformly over primitive nonprincipal
-characters, conductors, local scales, and heights.
-Claim: two positive constants bound every such local count by the same Euler and gamma estimate.
-Proof: choose the uniform shifted logarithmic-derivative bounds once, then repeat the genus,
-functional-equation, and Euler estimates with those fixed constants.
-Role: exposes the absolute constants needed when local zero counts are summed over a finite family.
--/
-theorem uniform_euler_negOne :
-    ∃ A B : ℝ,
-      0 < A ∧
-        0 < B ∧
-        ∀ {q : ℕ} [NeZero q] (_hq : 2 ≤ q) {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
-          (_hp : χ.IsPrimitive) (_hinv : χ⁻¹ ≠ 1) {η : ℝ} (_hη : 0 < η) (_hη1 : η ≤ 1 / 2) {t : ℝ}
-          (z w : ℂ)
-          (_hbox : ∀ ρ ∈ completedRectangleBox z w, ‖ρ - ((1 : ℂ) + (t : ℝ) * Complex.I)‖ ≤ η / 4),
-          completedMultiplicityCount χ hχ z w ≤
-            8 + 2 * η * (A * (Real.log (4 + |t|) + 1) + Real.log q + 4 + B * (Real.log 4 + 1)) := by
-  obtain ⟨A, hA, hderiv⟩ := uniform_completedLogDeriv_smallShift
-  obtain ⟨B, hB, hbase⟩ :=
-    completedLogDeriv_smallShift_bound (r := 1) (by norm_num only) (by norm_num only)
-  refine ⟨A, B, hA, hB, ?_⟩
+/-- The rectangle-count comparison with the two numerical coefficients
+from the completed logarithmic derivative. -/
+theorem uniform_euler_negOne_at :
+    ∀ {q : ℕ} [NeZero q] (_hq : 2 ≤ q) {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
+      (_hp : χ.IsPrimitive) (_hinv : χ⁻¹ ≠ 1) {η : ℝ} (_hη : 0 < η) (_hη1 : η ≤ 1 / 2) {t : ℝ}
+      (z w : ℂ)
+      (_hbox : ∀ ρ ∈ completedRectangleBox z w, ‖ρ - ((1 : ℂ) + (t : ℝ) * Complex.I)‖ ≤ η / 4),
+      completedMultiplicityCount χ hχ z w ≤
+        8 + 2 * η * (109 * (Real.log (4 + |t|) + 1) + Real.log q + 4 + 109 * (Real.log 4 + 1)) := by
+  let A : ℝ := 109
+  let B : ℝ := 109
   intro q _ hq χ hχ hp hinv η hη hη1 t z w hbox
   let s : ℂ := ((1 + η : ℝ) : ℂ) + Complex.I * t
   have hgenus := rectMass_genus_negOne hq hχ hp hinv hη z w hbox
-  have hnorm := hderiv χ hχ hη hη1 t
+  have hnorm := completedLogDeriv_smallShift_at hη (hη1.trans (by norm_num only)) χ hχ t
   let u : ℂ := ((1 + 1 : ℝ) : ℂ) + Complex.I * (0 : ℝ)
   have htwo : ‖logDeriv χ⁻¹.completedLFunction u‖ ≤ 4 + B * (Real.log 4 + 1) := by
-    have hh := hbase χ⁻¹ hinv 0
+    have hh :=
+      completedLogDeriv_smallShift_at (r := 1) (by norm_num only) (by norm_num only) χ⁻¹ hinv 0
     simpa only [u, abs_zero, div_one, add_zero] using hh
   have huEq : u = (2 : ℂ) := by
     dsimp only [u]
@@ -239,6 +229,26 @@ theorem uniform_euler_negOne :
     _ = 8 + 2 * η * (A * (Real.log (4 + |t|) + 1) + Real.log q + 4 + B * (Real.log 4 + 1)) := heq
 
 open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+/--
+Inputs: the hypotheses of the local rectangle count, uniformly over primitive nonprincipal
+characters, conductors, local scales, and heights.
+Claim: two positive constants bound every such local count by the same Euler and gamma estimate.
+Proof: choose the uniform shifted logarithmic-derivative bounds once, then repeat the genus,
+functional-equation, and Euler estimates with those fixed constants.
+Role: exposes the absolute constants needed when local zero counts are summed over a finite family.
+-/
+theorem uniform_euler_negOne :
+    ∃ A B : ℝ,
+      0 < A ∧
+        0 < B ∧
+        ∀ {q : ℕ} [NeZero q] (_hq : 2 ≤ q) {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
+          (_hp : χ.IsPrimitive) (_hinv : χ⁻¹ ≠ 1) {η : ℝ} (_hη : 0 < η) (_hη1 : η ≤ 1 / 2) {t : ℝ}
+          (z w : ℂ)
+          (_hbox : ∀ ρ ∈ completedRectangleBox z w, ‖ρ - ((1 : ℂ) + (t : ℝ) * Complex.I)‖ ≤ η / 4),
+          completedMultiplicityCount χ hχ z w ≤
+            8 + 2 * η * (A * (Real.log (4 + |t|) + 1) + Real.log q + 4 + B * (Real.log 4 + 1)) := by
+  exact ⟨109, 109, by norm_num only, by norm_num only, uniform_euler_negOne_at⟩
+
 /-- For primitive nonprincipal characters, a rectangle close to `1 + it` has multiplicity
 bounded by one plus its radius times the logarithm of the conductor-height product.
 Inputs: the hypotheses and rectangle containment from
@@ -324,23 +334,25 @@ theorem exists_rectLocalLog {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
       dsimp only [L, H]
       ring
 
-/--
-Inputs: the hypotheses of the local rectangle count, uniformly over primitive nonprincipal
-characters, conductors, local scales, and heights.
-Claim: one positive absolute constant bounds every local count by `1 + η * log(q * (|t| + 3))`.
-Proof: use the uniform Euler and gamma constants from the preceding rectangle estimate and the
-same logarithmic comparison, choosing the final constant before the family parameters.
-Role: permits the local zero-window bound to be summed without conductor-dependent constants.
--/
-theorem exists_uniformRectLog :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ {q : ℕ} [NeZero q] (_hq : 2 ≤ q) {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
-          (_hp : χ.IsPrimitive) (_hinv : χ⁻¹ ≠ 1) {η : ℝ} (_hη : 0 < η) (_hη1 : η ≤ 1 / 2) {t : ℝ}
-          (z w : ℂ)
-          (_hbox : ∀ ρ ∈ completedRectangleBox z w, ‖ρ - ((1 : ℂ) + (t : ℝ) * Complex.I)‖ ≤ η / 4),
-          completedMultiplicityCount χ hχ z w ≤ C * (1 + η * Real.log ((q : ℝ) * (|t| + 3))) := by
-  obtain ⟨A, B, hA, hB, hbase⟩ := uniform_euler_negOne
+/-- A numerical coefficient for the logarithmic local zero-count estimate. -/
+def localLogConstant : ℝ :=
+  1000
+
+/-- The uniform local logarithmic zero-count constant is positive. -/
+theorem localLogConstant_pos : 0 < localLogConstant := by norm_num only [localLogConstant]
+
+/-- The uniform local zero-count estimate with the fixed numerical coefficient. -/
+theorem uniformRectLog_at :
+    ∀ {q : ℕ} [NeZero q] (_hq : 2 ≤ q) {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
+      (_hp : χ.IsPrimitive) (_hinv : χ⁻¹ ≠ 1) {η : ℝ} (_hη : 0 < η) (_hη1 : η ≤ 1 / 2) {t : ℝ}
+      (z w : ℂ)
+      (_hbox : ∀ ρ ∈ completedRectangleBox z w, ‖ρ - ((1 : ℂ) + (t : ℝ) * Complex.I)‖ ≤ η / 4),
+      completedMultiplicityCount χ hχ z w ≤
+        localLogConstant * (1 + η * Real.log ((q : ℝ) * (|t| + 3))) := by
+  let A : ℝ := 109
+  let B : ℝ := 109
+  have hA : 0 < A := by norm_num only [A]
+  have hB : 0 < B := by norm_num only [B]
   let K : ℝ := A + 4 + B * (Real.log 4 + 1)
   let D : ℝ := 2 * A + 1
   let C : ℝ := 8 + K + 2 * D
@@ -351,12 +363,8 @@ theorem exists_uniformRectLog :
   have hD : 0 < D := by
     dsimp only [D]
     nlinarith only [hA]
-  have hC : 0 < C := by
-    dsimp only [C]
-    linarith only [hK, hD]
-  refine ⟨C, hC, ?_⟩
   intro q _ hq χ hχ hp hinv η hη hη1 t z w hbox
-  have hbase := hbase hq hχ hp hinv hη hη1 z w hbox
+  have hbase := uniform_euler_negOne_at hq hχ hp hinv hη hη1 z w hbox
   let H : ℝ := Real.log (|t| + 3)
   let L : ℝ := Real.log (q : ℝ) + H
   have ht0 : 0 ≤ |t| := abs_nonneg t
@@ -409,14 +417,31 @@ theorem exists_uniformRectLog :
       rw [hmulog]
       dsimp only [L, H]
       ring
+    _ ≤ localLogConstant * (1 + η * Real.log ((q : ℝ) * (|t| + 3))) := by
+      have hlog4up := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 4)
+      have hCnum : C ≤ localLogConstant := by
+        dsimp only [C, K, D, A, B, localLogConstant]
+        linarith only [hlog4up]
+      rw [hmulog]
+      exact mul_le_mul_of_nonneg_right hCnum (add_nonneg zero_le_one hηL)
 
-/-- The absolute constant chosen by the uniform local logarithmic zero-count estimate. -/
-noncomputable def localLogConstant : ℝ :=
-  Classical.choose exists_uniformRectLog
-
-/-- The uniform local logarithmic zero-count constant is positive. -/
-theorem localLogConstant_pos : 0 < localLogConstant :=
-  (Classical.choose_spec exists_uniformRectLog).1
+/--
+Inputs: the hypotheses of the local rectangle count, uniformly over primitive nonprincipal
+characters, conductors, local scales, and heights.
+Claim: one positive absolute constant bounds every local count by `1 + η * log(q * (|t| + 3))`.
+Proof: use the uniform Euler and gamma constants from the preceding rectangle estimate and the
+same logarithmic comparison, choosing the final constant before the family parameters.
+Role: permits the local zero-window bound to be summed without conductor-dependent constants.
+-/
+theorem exists_uniformRectLog :
+    ∃ C : ℝ,
+      0 < C ∧
+        ∀ {q : ℕ} [NeZero q] (_hq : 2 ≤ q) {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
+          (_hp : χ.IsPrimitive) (_hinv : χ⁻¹ ≠ 1) {η : ℝ} (_hη : 0 < η) (_hη1 : η ≤ 1 / 2) {t : ℝ}
+          (z w : ℂ)
+          (_hbox : ∀ ρ ∈ completedRectangleBox z w, ‖ρ - ((1 : ℂ) + (t : ℝ) * Complex.I)‖ ≤ η / 4),
+          completedMultiplicityCount χ hχ z w ≤ C * (1 + η * Real.log ((q : ℝ) * (|t| + 3))) := by
+  exact ⟨localLogConstant, localLogConstant_pos, uniformRectLog_at⟩
 
 /-- Apply the same absolute local logarithmic zero-count constant to any admissible rectangle. -/
 theorem rectMass_localLog_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
@@ -425,7 +450,7 @@ theorem rectMass_localLog_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichlet
     (hbox : ∀ ρ ∈ completedRectangleBox z w, ‖ρ - ((1 : ℂ) + (t : ℝ) * Complex.I)‖ ≤ η / 4) :
     completedMultiplicityCount χ hχ z w ≤
       localLogConstant * (1 + η * Real.log ((q : ℝ) * (|t| + 3))) := by
-  exact (Classical.choose_spec exists_uniformRectLog).2 hq hχ hp hinv hη hη1 z w hbox
+  exact uniformRectLog_at hq hχ hp hinv hη hη1 z w hbox
 
 /--
 Inputs: an admissible primitive-character rectangle at conductor `q` and height `t`.

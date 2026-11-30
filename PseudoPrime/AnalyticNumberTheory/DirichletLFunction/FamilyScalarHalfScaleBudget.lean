@@ -10,6 +10,10 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.HalfScaleBudge
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilyFullHalfScaleBudget
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterFamilyCardinality
 
+public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.HalfScaleBudgetPowerBounds
+
+import PseudoPrime.Analysis.LogarithmicPowerAbsorption
+
 /-! # Scalar modulus majorants for the full half-scale family budget -/
 
 @[expose] public section
@@ -64,6 +68,46 @@ theorem character_level_correction_le_square {q : ℕ} [NeZero q]
 namespace LogFreeDensity
 
 open Classical in
+/-- The scalar half-scale budget replaces the remainder sum and the level-change
+correction by bounds depending on the ambient modulus. -/
+abbrev ScalarHalfScaleBudget (A B C K T ε X : ℝ) : Prop :=
+  ∀ (c : ℝ),
+    0 < c →
+      ∀ (H : ℕ),
+        2 ≤ H →
+          ∀ (x σ : ℝ),
+            X ≤ x →
+              (1 / 2 : ℝ) ≤ σ →
+              σ ≤ 1 →
+              A * (1 - σ) ≤ 1 / 2 →
+              2 * A * Real.log ((H + 1 + 1 : ℕ) : ℝ) ≤ Real.log x →
+              ∀ (q : ℕ) [NeZero q],
+                q ≤ H + 1 →
+                  ∀ S : Finset (DirichletCharacter ℂ q),
+                    (∀ χ ∈ S, χ ≠ 1) →
+                      (∀ e ∈ exceptionalExceptFour (H + 1) (1 - c / Real.log ((H + 1 : ℕ) : ℝ)),
+                        ¬e ∣ q) →
+                      (∑ χ ∈ S,
+                          ‖Arithmetic.characterLogWeightedSum x χ -
+                              Arithmetic.characterLogWeightedSum (x / 2) χ‖) ≤
+                        B * x * Real.exp (-(c / Real.log ((H + 1 : ℕ) : ℝ)) * Real.log x / 2) +
+                          ε * x +
+                          (q : ℝ) * primitiveHalfScaleRemainderBudget q x σ H C K T +
+                          (q : ℝ) ^ 2 * (Real.log x) ^ 2
+
+/-- A full half-scale budget gives the scalar estimate at the same threshold.
+Bound the primitive remainders and level-change term using the ambient modulus. -/
+theorem scalarHalfScale_of_full {A B C K T ε X : ℝ} (hX : 4 ≤ X) (hC : 0 ≤ C) (hK : 0 ≤ K)
+    (hT : 0 ≤ T) (hbound : FullHalfScaleBudget A B C K T ε X) :
+    ScalarHalfScaleBudget A B C K T ε X := by
+  intro c hc H hH x σ hx hσlo hσhi hδ hscale q inst hq S hne havoid
+  have hb := hbound c hc H hH x σ hx hσlo hσhi hδ hscale q hq S hne havoid
+  have hr :=
+    primitiveRemainders_level_bound (H := H) (σ := σ) hq (S.filter (fun χ ↦ χ.conductor ≠ 4))
+      (by linarith only [hX.trans hx] : 2 ≤ x) hC hK hT
+  have he := character_level_correction_le_square S x
+  exact hb.trans (add_le_add (add_le_add le_rfl hr) he)
+
 /-- Fixed positive constants give a scalar half-scale bound for every finite
 nonprincipal family avoiding exceptional conductor divisors, including conductor
 four. Preserve the leading gap-controlled and arbitrary-precision errors, bound
@@ -75,52 +119,231 @@ theorem exists_halfScalar :
       0 < A ∧
         0 < B ∧
         0 < C ∧
-        0 < K ∧
-        0 < T ∧
-        ∀ (ε : ℝ),
-          0 < ε →
-            ∃ X : ℝ,
-              4 ≤ X ∧
-                ∀ (c : ℝ),
-                  0 < c →
-                    ∀ (H : ℕ),
-                      2 ≤ H →
-                        ∀ (x σ : ℝ),
-                          X ≤ x →
-                            (1 / 2 : ℝ) ≤ σ →
-                            σ ≤ 1 →
-                            A * (1 - σ) ≤ 1 / 2 →
-                            2 * A * Real.log ((H + 1 + 1 : ℕ) : ℝ) ≤ Real.log x →
-                            ∀ (q : ℕ) [NeZero q],
-                              q ≤ H + 1 →
-                                ∀ S : Finset (DirichletCharacter ℂ q),
-                                  (∀ χ ∈ S, χ ≠ 1) →
-                                    (∀
-                                      e ∈
-                                        exceptionalExceptFour (H + 1)
-                                          (1 - c / Real.log ((H + 1 : ℕ) : ℝ)),
-                                      ¬e ∣ q) →
-                                    (∑ χ ∈ S,
-                                        ‖Arithmetic.characterLogWeightedSum x χ -
-                                            Arithmetic.characterLogWeightedSum (x / 2) χ‖) ≤
-                                      B * x *
-                                          Real.exp
-                                            (-(c / Real.log ((H + 1 : ℕ) : ℝ)) * Real.log x / 2) +
-                                        ε * x +
-                                        (q : ℝ) * primitiveHalfScaleRemainderBudget q x σ H C K T +
-                                        (q : ℝ) ^ 2 * (Real.log x) ^ 2 := by
+        0 < K ∧ 0 < T ∧ ∀ ε : ℝ, 0 < ε → ∃ X : ℝ, 4 ≤ X ∧ ScalarHalfScaleBudget A B C K T ε X := by
   obtain ⟨A, B, C, K, T, hA, hB, hC, hK, hT, hbudget⟩ := exists_halfFamily
   refine ⟨A, B, C, K, T, hA, hB, hC, hK, hT, ?_⟩
   intro ε hε
   obtain ⟨X, hX, hbound⟩ := hbudget ε hε
-  refine ⟨X, hX, ?_⟩
-  intro c hc H hH x σ hx hσlo hσhi hδ hscale q inst hq S hne havoid
-  have hb := hbound c hc H hH x σ hx hσlo hσhi hδ hscale q hq S hne havoid
-  have hr :=
-    primitiveRemainders_level_bound (H := H) (σ := σ) hq (S.filter (fun χ ↦ χ.conductor ≠ 4))
-      (by linarith only [hX.trans hx] : 2 ≤ x) hC.le hK.le hT.le
-  have he := character_level_correction_le_square S x
-  exact hb.trans (add_le_add (add_le_add le_rfl hr) he)
+  exact ⟨X, hX, scalarHalfScale_of_full hX hC.le hK.le hT.le hbound⟩
+
+open Classical in
+/-- For a nonprincipal character family, sum the split explicit formula
+through the injective primitive labels. The two finite zero sums and a
+common per-character remainder bound control the original arithmetic norm. -/
+theorem halfFamily_split_le {n R H : ℕ} [NeZero n] (hn : n ≤ R) {x σ : ℝ} (hx : 4 ≤ x)
+    (hnx : (n : ℝ) ≤ x) (hσ₀ : 1 / 2 ≤ σ) (hσ₁ : σ ≤ 1) (hH : 2 ≤ H) (hcut : x ≤ ((H - 1 : ℕ) : ℝ))
+    (hcut' : (H : ℝ) + 6 ≤ 2 * x) (P : Finset (DirichletCharacter ℂ n)) (hP : ∀ χ ∈ P, χ ≠ 1) :
+    let T := H + 1
+    let L := Arithmetic.boundedPrimitiveCharacterLabel hn
+    let G := 12 + (genusMassShift + genusMassCenter) * (Real.log 4 + 1)
+    let M := 3000 * localMultiplicityCoeff + 32 * (G + 1) + halfRemainderCoeff
+    ∑ χ ∈ P,
+        ‖Arithmetic.characterLogWeightedSum x χ - Arithmetic.characterLogWeightedSum (x / 2) χ‖ ≤
+      (∑ χ ∈ P,
+          if hne : (L χ).2 ≠ 1 then
+            ∑
+              ρ ∈
+                completedZerosInRectangle (L χ).2 hne ((σ : ℂ) - (T : ℝ) * Complex.I)
+                  ((1 : ℂ) + (T : ℝ) * Complex.I),
+              ‖regularizedLogHalfZeroTerm (L χ).2 x ρ‖
+          else 0) +
+        24 *
+          (∑ χ ∈ P.attach,
+            middleStripZeroSum (L χ.val).2
+              (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val
+                  (hP χ.val χ.property)).2.2
+              x σ T) +
+        (n : ℝ) * (M * (Real.sqrt x * (1 + Real.log x) ^ 3)) +
+        (n : ℝ) ^ 2 * (Real.log x) ^ 2 := by
+  dsimp only
+  let L := Arithmetic.boundedPrimitiveCharacterLabel hn
+  let A (χ : DirichletCharacter ℂ n) :=
+    ‖Arithmetic.characterLogWeightedSum x (L χ).2 -
+        Arithmetic.characterLogWeightedSum (x / 2) (L χ).2‖
+  let U (χ : DirichletCharacter ℂ n) :=
+    if hne : (L χ).2 ≠ 1 then
+      ∑
+        ρ ∈
+          completedZerosInRectangle (L χ).2 hne ((σ : ℂ) - ((H + 1 : ℕ) : ℝ) * Complex.I)
+            ((1 : ℂ) + ((H + 1 : ℕ) : ℝ) * Complex.I),
+        ‖regularizedLogHalfZeroTerm (L χ).2 x ρ‖
+    else 0
+  let G := 12 + (genusMassShift + genusMassCenter) * (Real.log 4 + 1)
+  let M := 3000 * localMultiplicityCoeff + 32 * (G + 1) + halfRemainderCoeff
+  let E := M * (Real.sqrt x * (1 + Real.log x) ^ 3)
+  have hE : 0 ≤ E := by
+    have hG : 0 ≤ G := by
+      dsimp only [G]
+      have h :=
+        mul_nonneg (add_nonneg genusMassShift_pos.le genusMassCenter_pos.le)
+          (add_nonneg (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 4)) zero_le_one)
+      linarith only [h]
+    have hM : 0 ≤ M := by
+      dsimp only [M]
+      linarith only [localMultiplicity_at.1, hG, logWeighted_half_regularized_at.1]
+    have hlog : 0 ≤ 1 + Real.log x := by
+      linarith only [Real.log_nonneg (by linarith only [hx] : 1 ≤ x)]
+    exact mul_nonneg hM (mul_nonneg (Real.sqrt_nonneg x) (pow_nonneg hlog _))
+  let B (χ : ↥P) :=
+    middleStripZeroSum (L χ.val).2
+      (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val (hP χ.val χ.property)).2.2 x σ
+      (H + 1)
+  have hpoint (χ : ↥P) : A χ.val ≤ U χ.val + 24 * B χ + E := by
+    let p := L χ.val
+    obtain ⟨_, hp, hne⟩ :=
+      Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val (hP χ.val χ.property)
+    have h₂ : 2 ≤ p.1.val + 1 := two_le_level_of_primitive_ne_one hp hne
+    have hpx : (↑(p.1.val + 1) : ℝ) ≤ x :=
+      (Nat.cast_le.mpr (Arithmetic.boundedPrimitiveCharacterLabel_level_le hn χ.val)).trans hnx
+    have hrem := split_half_remainders_le (Nat.succ_le_succ (Nat.zero_le p.1.val)) hpx hx hcut hcut'
+    have ha := logWeighted_half_split_right h₂ hp hne (inv_ne_one.mpr hne) hx hσ₀ hσ₁ H hH
+    dsimp only at hrem ha
+    change A χ.val ≤ _ at ha
+    simp only [U, L, dite_eq_left hne]
+    dsimp only [B, middleStripZeroSum, E, M, G]
+    linarith only [ha, hrem]
+  have hs := Finset.sum_le_sum (s := P.attach) (fun χ _ ↦ hpoint χ)
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
+    nsmul_eq_mul, Finset.card_attach, Finset.sum_attach P A, Finset.sum_attach P U] at hs
+  have hb :=
+    Arithmetic.sum_norm_logCharSum_half_le_boundedLabels hn P (by linarith only [hx] : 2 ≤ x)
+  rw [Finset.sum_image
+      (fun χ _ ψ _ h ↦ Arithmetic.boundedPrimitiveCharacterLabel_injective hn h)] at hb
+  have hc :=
+    mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Arithmetic.card_character_family_le_level P)) hE
+  have hd := character_level_correction_le_square P x
+  change _ ≤ (∑ χ ∈ P, U χ) + 24 * (∑ χ ∈ P.attach, B χ) + n * E + _
+  change _ ≤ (∑ χ ∈ P, A χ) + _ at hb
+  linarith only [hs, hb, hc, hd]
+
+/-- The level-change correction in the split formula is eventually at most
+`ε * x`. Two factors of the level leave the power saving `17/100`. -/
+theorem eventually_level_change_small {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ n : ℕ, (n : ℝ) ≤ x ^ (83 / 200 : ℝ) → (n : ℝ) ^ 2 * (Real.log x) ^ 2 ≤ ε * x := by
+  have hd : 0 < 1 - (2 * (83 / 200) : ℝ) := by norm_num only
+  have h := Analysis.eventually_mul_one_add_log_pow_lt_rpow (div_nonneg zero_le_one hε.le) hd 2
+  filter_upwards [h, Filter.eventually_ge_atTop (1 : ℝ)] with x hx hx₁
+  intro n hn
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hl := Real.log_nonneg hx₁
+  have hpow := (sq_le_sq₀ (Nat.cast_nonneg n) (Real.rpow_nonneg hx₀.le _)).mpr hn
+  have hlog : (Real.log x) ^ 2 ≤ (1 + Real.log x) ^ 2 := by nlinarith only [hl]
+  rw [one_div_mul_eq_div, div_lt_iff₀ hε, mul_comm (x ^ _)] at hx
+  calc
+    _ ≤ (x ^ (83 / 200 : ℝ)) ^ 2 * (1 + Real.log x) ^ 2 :=
+      mul_le_mul hpow hlog (sq_nonneg _) (sq_nonneg _)
+    _ = x ^ (2 * (83 / 200) : ℝ) * (1 + Real.log x) ^ 2 := by
+      rw [mul_comm (2 : ℝ) (83 / 200), Real.rpow_mul hx₀.le, Real.rpow_two]
+    _ ≤ x ^ (2 * (83 / 200) : ℝ) * (ε * x ^ (1 - (2 * (83 / 200) : ℝ))) :=
+      mul_le_mul_of_nonneg_left hx.le (Real.rpow_nonneg hx₀.le _)
+    _ = ε * x := by
+      rw [mul_left_comm _ ε, ← Real.rpow_add hx₀,
+        show (2 * (83 / 200) + (1 - 2 * (83 / 200)) : ℝ) = 1 by ring, Real.rpow_one]
+
+open Classical in
+/-- For a fixed density constant, choose one exceptional-set threshold and
+one lower cutoff for the argument. The split explicit formula then makes
+the total nonprincipal half-scale error at most `ε * x` uniformly in the
+level and family. Take the ordinate cutoff to be `ceil x + 2`. -/
+theorem halfFamily_small_of_density_231 {ε κ k C : ℝ} (hε : 0 < ε) (hκ : 0 < κ) (hC : 0 ≤ C) :
+    ∃ b : ℝ,
+      0 < b ∧
+        ∃ H₀ : ℕ,
+          0 < H₀ ∧
+            ∃ X₀ : ℝ,
+              8 ≤ X₀ ∧
+                ∀ᶠ R : ℕ in Filter.atTop,
+                  let σR := 1 - b / Real.log R
+                  ∀ x : ℝ,
+                    X₀ ≤ x →
+                      x + 3 ≤ (R : ℝ) ^ k →
+                        Real.log R ≤ κ * Real.log x →
+                          ∀ (n : ℕ) [NeZero n],
+                            n ≤ R →
+                              (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+                                (∀ e ∈ exceptionalConductorsAtHeight R H₀ σR, ¬e ∣ n) →
+                                  let T := ⌈x⌉₊ + 2
+                                  let S :=
+                                    (occurrenceLedger R (73 / 125) T).filter
+                                      (fun o ↦ o.1.val + 1 ∣ n)
+                                  (∀ σ : ℝ,
+                                      73 / 125 ≤ σ →
+                                        σ ≤ 1 →
+                                        ∀ j : ℕ,
+                                          (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                                                  (fun o ↦
+                                                    |(occurrenceValue o).im| ≤
+                                                      (2 ^ (j + 1) : ℕ))).card :
+                                              ℝ) ≤
+                                            C * Real.exp ((2401 / 1000) * Real.log n * (1 - σ)) *
+                                              ((2 ^ (j + 1) : ℕ) : ℝ) ^
+                                                ((2401 / 1000 : ℝ) * (1 - σ))) →
+                                    ∀ (P : Finset (DirichletCharacter ℂ n)),
+                                      (∀ χ ∈ P, χ ≠ 1) →
+                                        ∑ χ ∈ P,
+                                            ‖Arithmetic.characterLogWeightedSum x χ -
+                                                Arithmetic.characterLogWeightedSum (x / 2) χ‖ ≤
+                                          ε * x := by
+  have he : 0 < ε / 4 := div_pos hε (by norm_num only)
+  have he' : 0 < ε / 96 := div_pos hε (by norm_num only)
+  obtain ⟨b, hb, H₀, hH₀, hu⟩ := eventually_upper_regularized_zeros_231 (k := k) he hκ hC
+  let G := 12 + (genusMassShift + genusMassCenter) * (Real.log 4 + 1)
+  let M := 3000 * localMultiplicityCoeff + 32 * (G + 1) + halfRemainderCoeff
+  have hG : 0 ≤ G := by
+    dsimp only [G]
+    have h :=
+      mul_nonneg (add_nonneg genusMassShift_pos.le genusMassCenter_pos.le)
+        (add_nonneg (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 4)) zero_le_one)
+    linarith only [h]
+  have hM : 0 ≤ M := by
+    dsimp only [M]
+    linarith only [localMultiplicity_at.1, hG, logWeighted_half_regularized_at.1]
+  have hm := eventually_middle_character_zeros_231 (η := 2) (by norm_num only) he'
+  have hr := eventually_level_sqrt_log_small hM he
+  have hc := eventually_level_change_small he
+  obtain ⟨X₀, hX₀⟩ :=
+    Filter.eventually_atTop.mp (hm.and (hr.and (hc.and (Filter.eventually_ge_atTop (8 : ℝ)))))
+  refine ⟨b, hb, H₀, hH₀, max X₀ 8, le_max_right _ _, ?_⟩
+  filter_upwards [hu] with R hu
+  dsimp only
+  intro x hx hR hscale n _ hn hmod hav hdensity P hP
+  obtain ⟨hm, hr, hc, hx₈⟩ := hX₀ x ((le_max_left _ _).trans hx)
+  let H := ⌈x⌉₊ + 1
+  let T := H + 1
+  have hx₀ : 0 ≤ x := by linarith only [hx₈]
+  have hH₁ : x ≤ ((H - 1 : ℕ) : ℝ) := by
+    change x ≤ ((⌈x⌉₊ + 1 - 1 : ℕ) : ℝ)
+    rw [Nat.add_sub_cancel]
+    exact Nat.le_ceil x
+  have hH₂ : 2 ≤ H := by
+    have h : (1 : ℝ) ≤ (⌈x⌉₊ : ℝ) := (by linarith only [hx₈] : 1 ≤ x).trans (Nat.le_ceil x)
+    exact Nat.succ_le_succ (by exact_mod_cast h)
+  have hH₃ : (H : ℝ) + 6 ≤ 2 * x := by
+    dsimp only [H]
+    rw [Nat.cast_add, Nat.cast_one]
+    linarith only [Nat.ceil_lt_add_one hx₀, hx₈]
+  have hT : (T : ℝ) ≤ x + 3 := by
+    dsimp only [T, H]
+    simp only [Nat.cast_add, Nat.cast_one]
+    linarith only [Nat.ceil_lt_add_one hx₀]
+  have hT₂ : (T : ℝ) ≤ x ^ (2 : ℝ) := by
+    rw [Real.rpow_two]
+    exact hT.trans (by nlinarith only [hx₈, sq_nonneg (x - 8)])
+  have hx₁ : 1 ≤ x := by linarith only [hx₈]
+  have hnx : (n : ℝ) ≤ x :=
+    hmod.trans
+      ((Real.rpow_le_rpow_of_exponent_le hx₁ (by norm_num only : (83 / 200 : ℝ) ≤ 1)).trans_eq
+        (Real.rpow_one x))
+  have hupper :=
+    hu T (hH₂.trans (Nat.le_succ H)) (hT.trans hR) x (by linarith only [hx₈] : 2 ≤ x) hscale n hn
+      hmod hav hdensity P hP
+  have hmiddle := hm n R hn hmod T hT₂ P hP
+  have hf :=
+    halfFamily_split_le hn (by linarith only [hx₈]) hnx level_strip_split_231.1 (by norm_num only)
+      hH₂ hH₁ hH₃ P hP
+  dsimp only at hf
+  linarith only [hf, hupper, hmiddle, hr n hmod, hc n hmod]
 
 end LogFreeDensity
 

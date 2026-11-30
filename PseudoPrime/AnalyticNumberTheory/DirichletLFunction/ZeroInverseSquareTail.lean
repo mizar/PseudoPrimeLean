@@ -267,4 +267,268 @@ theorem norm_joint_completed_zero_tail_le {ι : Type*} (S : Finset ι) (q : ι �
       (norm_completed_zero_tail_le (hq i hi) (hRH i) (hp i) (hne i) hH (hB i hi) (K i) (hK i hi))
       (abs_nonneg (u i))
 
+/-- The Poisson tail also bounds the actual inverse-square norm weight
+in the logarithmic interval formula, since `|Im ρ| ≤ ‖ρ‖`. -/
+theorem completed_normSq_tail_lt {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hg : GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) {H : ℝ}
+    (hH : 2 ≤ H) :
+    (∑' ρ : ℂ,
+        if H < |ρ.im| then
+          (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+        else 0) <
+      Real.log ((q : ℝ) * H) / H := by
+  have hs := summable_completed_invSq_tail hq (hg q χ hp) hp hne hH
+  have hAn : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
+    (χ.differentiable_completedLFunction hne).analyticAt z
+  let f (ρ : ℂ) :=
+    if H < |ρ.im| then
+      (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+    else 0
+  have hcmp (ρ : ℂ) :
+    f ρ ≤
+      if H < |ρ.im| then (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / ρ.im ^ 2
+      else 0 := by
+    dsimp only [f]
+    split
+    · rename_i ht
+      have hi : 0 < |ρ.im| := (by linarith only [hH] : 0 < H).trans ht
+      apply div_le_div_of_nonneg_left
+      · exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAn ρ
+      · simpa only [sq_abs] using sq_pos_of_pos hi
+      · rw [Complex.normSq_apply]
+        nlinarith only [sq_nonneg ρ.re]
+    · exact le_rfl
+  have hf : Summable f :=
+    Summable.of_nonneg_of_le
+      (fun ρ ↦
+        ite_nonneg
+          (div_nonneg (by exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAn ρ)
+            (Complex.normSq_nonneg ρ))
+          le_rfl)
+      hcmp hs
+  exact (hf.tsum_le_tsum hcmp hs).trans_lt (completed_zero_invSq_tail_lt hq (hg q χ hp) hp hne hH)
+
+/-- A single dyadic ordinate band contributes at most `5/4 * log(q * H)`
+to the inverse-first-power mass under GRH. On the band the inverse norm
+is bounded by `5/2` times the Poisson weight at scale `H`. -/
+theorem completed_invNorm_dyadic_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hg : GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) {H : ℝ}
+    (hH : 2 ≤ H) :
+    (∑' ρ : ℂ,
+        if H < |ρ.im| ∧ |ρ.im| ≤ 2 * H then
+          ((MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) * ‖ρ‖
+        else 0) ≤
+      (5 / 4) * Real.log ((q : ℝ) * H) := by
+  have hi := inv_ne_one.mpr hne
+  have hH₀ : 0 < H := by linarith only [hH]
+  let d (ρ : ℂ) : ℝ := MeromorphicOn.divisor χ.completedLFunction Set.univ ρ
+  let p (ρ : ℂ) := d ρ * (H / Complex.normSq (((H + 1 / 2 : ℝ) : ℂ) - ρ))
+  let f (ρ : ℂ) := if H < |ρ.im| ∧ |ρ.im| ≤ 2 * H then d ρ / Complex.normSq ρ * ‖ρ‖ else 0
+  have hAn : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
+    (χ.differentiable_completedLFunction hne).analyticAt z
+  have hd (ρ : ℂ) : 0 ≤ d ρ := by
+    dsimp only [d]
+    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAn ρ
+  have hcmp (ρ : ℂ) : f ρ ≤ (5 / 2 : ℝ) * p ρ := by
+    dsimp only [f, p]
+    split
+    · rename_i ht
+      let t := |ρ.im|
+      have ht₀ : 0 < t := hH₀.trans ht.1
+      have htn := Complex.abs_im_le_norm ρ
+      have hn := ht₀.trans_le htn
+      have hratio : 1 / t ≤ (5 / 2 : ℝ) * (H / (H ^ 2 + ρ.im ^ 2)) := by
+        rw [← mul_div_assoc,
+          div_le_div_iff₀ ht₀ (add_pos_of_pos_of_nonneg (sq_pos_of_pos hH₀) (sq_nonneg _)), one_mul,
+          ← sq_abs ρ.im]
+        have hprod := mul_nonneg (sub_nonneg.mpr ht.1.le) (sub_nonneg.mpr ht.2)
+        have hlin := mul_le_mul_of_nonneg_left ht.2 hH₀.le
+        change H ^ 2 + t ^ 2 ≤ _
+        change 0 ≤ (t - H) * (2 * H - t) at hprod
+        change H * t ≤ H * (2 * H) at hlin
+        nlinarith only [hprod, hlin]
+      rw [poisson_term_eq_ordinate (hg q χ hp) hp hne hi]
+      change d ρ / Complex.normSq ρ * ‖ρ‖ ≤ 5 / 2 * (d ρ * (H / (H ^ 2 + ρ.im ^ 2)))
+      rw [Complex.normSq_eq_norm_sq, pow_two, ← div_div, div_mul_cancel₀ _ hn.ne']
+      have h :=
+        (div_le_div_of_nonneg_left (hd ρ) ht₀ htn).trans
+          (by simpa only [mul_one_div] using mul_le_mul_of_nonneg_left hratio (hd ρ))
+      exact h.trans_eq (by ring)
+    · exact
+        mul_nonneg (by norm_num only)
+          (mul_nonneg (hd ρ) (div_nonneg hH₀.le (Complex.normSq_nonneg _)))
+  have hs : Summable p := by
+    have h :=
+      summable_completed_poisson_terms hq (hg q χ hp) hp hne hi (s := (((H + 1 / 2 : ℝ) : ℂ)))
+        (by
+          simp only [Complex.ofReal_re]
+          linarith only [hH])
+    simpa only [Complex.ofReal_re, add_sub_cancel_right] using h
+  have hf : Summable f :=
+    Summable.of_nonneg_of_le
+      (fun ρ ↦
+        ite_nonneg (mul_nonneg (div_nonneg (hd ρ) (Complex.normSq_nonneg _)) (norm_nonneg _))
+          le_rfl)
+      hcmp (hs.mul_left (5 / 2))
+  have h := hf.tsum_le_tsum hcmp (hs.mul_left (5 / 2))
+  rw [tsum_mul_left] at h
+  have hP := (completed_poissonMass_lt_log hq (hg q χ hp) hp hne hi hH).le
+  exact h.trans ((mul_le_mul_of_nonneg_left hP (by norm_num only)).trans_eq (by ring))
+
+/-- The inverse-first-power mass up to ordinate two is at most
+`2 * log(2*q)`. Compare with the Poisson mass at scale two, using the
+critical-line real part to handle ordinates near zero. -/
+theorem completed_invNorm_low_two_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hg : GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) :
+    (∑' ρ : ℂ,
+        if |ρ.im| ≤ 2 then
+          ((MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) * ‖ρ‖
+        else 0) ≤
+      2 * Real.log ((q : ℝ) * 2) := by
+  have hi := inv_ne_one.mpr hne
+  let d (ρ : ℂ) : ℝ := MeromorphicOn.divisor χ.completedLFunction Set.univ ρ
+  let p (ρ : ℂ) := d ρ * (2 / Complex.normSq (((2 + 1 / 2 : ℝ) : ℂ) - ρ))
+  let f (ρ : ℂ) := if |ρ.im| ≤ 2 then d ρ / Complex.normSq ρ * ‖ρ‖ else 0
+  have hAn : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
+    (χ.differentiable_completedLFunction hne).analyticAt z
+  have hd₀ (ρ : ℂ) : 0 ≤ d ρ := by
+    dsimp only [d]
+    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAn ρ
+  have hcmp (ρ : ℂ) : f ρ ≤ 4 * p ρ := by
+    dsimp only [f, p]
+    split
+    · rename_i ht
+      rw [poisson_term_eq_ordinate (hg q χ hp) hp hne hi]
+      change d ρ / Complex.normSq ρ * ‖ρ‖ ≤ 4 * (d ρ * (2 / (2 ^ 2 + ρ.im ^ 2)))
+      by_cases hd : MeromorphicOn.divisor χ.completedLFunction Set.univ ρ = 0
+      · simp only [d, hd, Int.cast_zero, zero_div, zero_mul, mul_zero, le_rfl]
+      have hr :=
+        completedLFunction_zero_re_eq_half hg hp hne hi (completed_zero_of_divisor_ne_zero hne hd)
+      have hl : (1 / 2 : ℝ) ≤ ‖ρ‖ := by
+        have h := Complex.abs_re_le_norm ρ
+        rwa [hr, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)] at h
+      have hu : ‖ρ‖ ≤ 5 / 2 := by
+        have h := Complex.norm_le_abs_re_add_abs_im ρ
+        rw [hr, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)] at h
+        linarith only [h, ht]
+      have hpos : 0 < ‖ρ‖ := (by norm_num only : (0 : ℝ) < 1 / 2).trans_le hl
+      have hsq : ‖ρ‖ ^ 2 = 1 / 4 + ρ.im ^ 2 := by
+        rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, hr]
+        ring
+      have hratio : 1 / ‖ρ‖ ≤ 8 / (2 ^ 2 + ρ.im ^ 2) := by
+        rw [div_le_div_iff₀ hpos (by nlinarith only [sq_nonneg ρ.im]), one_mul]
+        nlinarith only [hsq,
+          mul_nonneg (sub_nonneg.mpr hl) (show 0 ≤ 15 / 2 - ‖ρ‖ by linarith only [hu])]
+      rw [Complex.normSq_eq_norm_sq, pow_two, ← div_div, div_mul_cancel₀ _ hpos.ne']
+      have h := mul_le_mul_of_nonneg_left hratio (hd₀ ρ)
+      rw [mul_one_div] at h
+      exact h.trans_eq (by ring)
+    · exact
+        mul_nonneg (by norm_num only)
+          (mul_nonneg (hd₀ ρ) (div_nonneg (by norm_num only) (Complex.normSq_nonneg _)))
+  have hs : Summable p := by
+    have h :=
+      summable_completed_poisson_terms hq (hg q χ hp) hp hne hi (s := (((2 + 1 / 2 : ℝ) : ℂ)))
+        (by norm_num only [Complex.ofReal_re])
+    simpa only [Complex.ofReal_re, add_sub_cancel_right] using h
+  have hf : Summable f :=
+    Summable.of_nonneg_of_le
+      (fun ρ ↦
+        ite_nonneg (mul_nonneg (div_nonneg (hd₀ ρ) (Complex.normSq_nonneg _)) (norm_nonneg _))
+          le_rfl)
+      hcmp (hs.mul_left 4)
+  have h := hf.tsum_le_tsum hcmp (hs.mul_left 4)
+  rw [tsum_mul_left] at h
+  have hP := (completed_poissonMass_lt_log hq (hg q χ hp) hp hne hi (H := 2) le_rfl).le
+  exact h.trans ((mul_le_mul_of_nonneg_left hP (by norm_num only)).trans_eq (by ring))
+
+/-- The inverse-norm mass up to any nonnegative ordinate cutoff is summable.
+On its support the critical-line norm is at most the cutoff plus one half. -/
+private theorem summable_invNorm_below {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hg : GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) {T : ℝ}
+    (hT : 0 ≤ T) :
+    Summable
+      (fun ρ : ℂ ↦
+        if |ρ.im| ≤ T then
+          ((MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) * ‖ρ‖
+        else 0) := by
+  let w (ρ : ℂ) := (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ
+  have hAn : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
+    (χ.differentiable_completedLFunction hne).analyticAt z
+  have hw (ρ : ℂ) : 0 ≤ w ρ :=
+    div_nonneg (by exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAn ρ)
+      (Complex.normSq_nonneg _)
+  have hs : Summable w := summable_divisor_div_normSq hq hg hp hne (inv_ne_one.mpr hne)
+  refine
+    Summable.of_nonneg_of_le (fun ρ ↦ ite_nonneg (mul_nonneg (hw ρ) (norm_nonneg _)) le_rfl) ?_
+      (hs.mul_right (1 / 2 + T))
+  intro ρ
+  split
+  · rename_i ht
+    by_cases hd : MeromorphicOn.divisor χ.completedLFunction Set.univ ρ = 0
+    · simp only [w, hd, Int.cast_zero, zero_div, zero_mul, le_rfl]
+    have hr :=
+      completedLFunction_zero_re_eq_half hg hp hne (inv_ne_one.mpr hne)
+        (completed_zero_of_divisor_ne_zero hne hd)
+    apply mul_le_mul_of_nonneg_left _ (hw ρ)
+    exact
+      (Complex.norm_le_abs_re_add_abs_im _).trans
+        (by
+          rw [hr, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)]
+          exact add_le_add_right ht _)
+  · exact mul_nonneg (hw ρ) (add_nonneg (by norm_num only) hT)
+
+/-- Add all dyadic bands above two. The bound keeps the arithmetic sum of
+logarithmic heights, with the central band counted exactly once. -/
+theorem completed_invNorm_le_dyadic_sum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hg : GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (n : ℕ) :
+    (∑' ρ : ℂ,
+        if |ρ.im| ≤ 2 * (2 : ℝ) ^ n then
+          ((MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) * ‖ρ‖
+        else 0) ≤
+      2 * Real.log ((q : ℝ) * 2) +
+        (5 / 4 : ℝ) * ((n : ℝ) * Real.log ((q : ℝ) * 2) + Real.log 2 * n * ((n : ℝ) - 1) / 2) := by
+  induction n with
+  | zero =>
+    simpa only [pow_zero, mul_one, Nat.cast_zero, zero_mul, mul_zero, zero_div, add_zero] using
+      completed_invNorm_low_two_le hq hg hp hne
+  | succ n ih =>
+    let H : ℝ := 2 * (2 : ℝ) ^ n
+    let u (ρ : ℂ) :=
+      ((MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) * ‖ρ‖
+    let f (ρ : ℂ) := if |ρ.im| ≤ H then u ρ else 0
+    let g (ρ : ℂ) := if |ρ.im| ≤ 2 * H then u ρ else 0
+    let v (ρ : ℂ) := if H < |ρ.im| ∧ |ρ.im| ≤ 2 * H then u ρ else 0
+    have hH : 2 ≤ H :=
+      le_mul_of_one_le_right (by norm_num only) (one_le_pow₀ (by norm_num only : (1 : ℝ) ≤ 2))
+    have hH₂ : H ≤ 2 * H := by linarith only [hH]
+    have hv (ρ : ℂ) : g ρ - f ρ = v ρ := by
+      dsimp only [g, f, v]
+      by_cases ha : |ρ.im| ≤ H
+      · rw [ite_eq_left ha, ite_eq_left (ha.trans hH₂),
+          ite_eq_right (fun h ↦ (not_lt_of_ge ha) h.1), sub_self]
+      · by_cases hb : |ρ.im| ≤ 2 * H
+        · rw [ite_eq_right ha, ite_eq_left hb, ite_eq_left ⟨lt_of_not_ge ha, hb⟩, sub_zero]
+        · rw [ite_eq_right ha, ite_eq_right hb, ite_eq_right (fun h ↦ hb h.2), sub_zero]
+    have hs : Summable f := summable_invNorm_below hq hg hp hne (by linarith only [hH])
+    have ht : Summable g := summable_invNorm_below hq hg hp hne (by linarith only [hH])
+    have hband := completed_invNorm_dyadic_le hq hg hp hne hH
+    change (∑' ρ : ℂ, v ρ) ≤ _ at hband
+    simp only [← hv, ht.tsum_sub hs] at hband
+    have hscale : (2 : ℝ) * 2 ^ (n + 1) = 2 * H := by
+      rw [pow_succ]; dsimp only [H]; ring
+    rw [hscale]
+    change (∑' ρ : ℂ, g ρ) ≤ _
+    change (∑' ρ : ℂ, f ρ) ≤ _ at ih
+    have hq₀ : (0 : ℝ) < q := Nat.cast_pos.mpr (NeZero.pos q)
+    have hlog : Real.log ((q : ℝ) * H) = Real.log ((q : ℝ) * 2) + n * Real.log 2 := by
+      dsimp only [H]
+      rw [← mul_assoc,
+        Real.log_mul (mul_pos hq₀ (by norm_num only)).ne'
+          (pow_pos (by norm_num only : (0 : ℝ) < 2) _).ne',
+        Real.log_pow]
+    rw [hlog] at hband
+    rw [Nat.cast_add, Nat.cast_one]
+    nlinarith only [ih, hband]
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction

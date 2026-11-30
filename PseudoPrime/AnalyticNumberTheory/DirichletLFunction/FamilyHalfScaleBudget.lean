@@ -47,39 +47,45 @@ apply the proved regularized near-one family estimate, and sum the individual
 explicit remainders. The leading exponential error has no character-count factor.
 All density, counting, truncation, and remainder estimates are unconditional;
 only the displayed scale and exception-avoidance conditions remain. -/
-theorem primitiveHalfScaleOff :
-    ∃ A B C K T : ℝ,
+theorem primitiveHalfScale_explicit :
+    let A := LogFreeDensity.familyDensityExponent
+    let B := LogFreeDensity.halfScaleLeadingCoeff
+      let C := halfRemainderCoeff
+      let K := localMultiplicityCoeff
+      let T := localMultiplicityCoeff
       0 < A ∧
-        0 < B ∧
-        0 < C ∧
-        0 < K ∧
-        0 < T ∧
-        ∀ (c : ℝ),
-          0 < c →
-            ∀ (H : ℕ),
-              2 ≤ H →
-                ∀ (x σ : ℝ),
-                  4 ≤ x →
-                    (1 / 2 : ℝ) ≤ σ →
-                    σ ≤ 1 →
-                    A * (1 - σ) ≤ 1 / 2 →
-                    2 * A * Real.log ((H + 1 + 1 : ℕ) : ℝ) ≤ Real.log x →
-                    ∀ S : Finset (FamilyCharacterLabel (H + 1)),
-                      (∀ p ∈ S, p.2.IsPrimitive) →
-                        (∀ p ∈ S, p.2 ≠ 1) →
-                        (∀ p ∈ S, p.1.val + 1 ≠ 4) →
-                        (∀ p ∈ S,
-                          p.1.val + 1 ∉
-                            exceptionalExceptFour (H + 1) (1 - c / Real.log ((H + 1 : ℕ) : ℝ))) →
-                        (∑ p ∈ S,
-                            ‖Arithmetic.characterLogWeightedSum x p.2 -
-                                Arithmetic.characterLogWeightedSum (x / 2) p.2‖) ≤
-                          B * x * Real.exp (-(c / Real.log ((H + 1 : ℕ) : ℝ)) * Real.log x / 2) +
-                            ∑ p ∈ S,
-                              primitiveHalfScaleRemainderBudget (p.1.val + 1) x σ H C K T := by
-  obtain ⟨A, B, hA, hB, hnear⟩ := family_regularOff_le
-  obtain ⟨C, K, T, hC, hK, hT, hpart⟩ := logWeighted_half_truncated_bound
-  refine ⟨A, B, C, K, T, hA, hB, hC, hK, hT, ?_⟩
+      0 < B ∧
+      0 < C ∧
+      0 < K ∧
+      0 < T ∧
+      ∀ (c : ℝ),
+        0 < c →
+          ∀ (H : ℕ),
+            2 ≤ H →
+              ∀ (x σ : ℝ),
+                4 ≤ x →
+                  (1 / 2 : ℝ) ≤ σ →
+                  σ ≤ 1 →
+                  A * (1 - σ) ≤ 1 / 2 →
+                  2 * A * Real.log ((H + 1 + 1 : ℕ) : ℝ) ≤ Real.log x →
+                  ∀ S : Finset (FamilyCharacterLabel (H + 1)),
+                    (∀ p ∈ S, p.2.IsPrimitive) →
+                      (∀ p ∈ S, p.2 ≠ 1) →
+                      (∀ p ∈ S, p.1.val + 1 ≠ 4) →
+                      (∀ p ∈ S,
+                        p.1.val + 1 ∉
+                          exceptionalExceptFour (H + 1) (1 - c / Real.log ((H + 1 : ℕ) : ℝ))) →
+                      (∑ p ∈ S,
+                          ‖Arithmetic.characterLogWeightedSum x p.2 -
+                              Arithmetic.characterLogWeightedSum (x / 2) p.2‖) ≤
+                        B * x * Real.exp (-(c / Real.log ((H + 1 : ℕ) : ℝ)) * Real.log x / 2) +
+                          ∑ p ∈ S, primitiveHalfScaleRemainderBudget (p.1.val + 1) x σ H C K T := by
+  obtain ⟨hA, hB, hnear⟩ := family_regularOff_at
+  let C := halfRemainderCoeff
+  let K := localMultiplicityCoeff
+  let T := localMultiplicityCoeff
+  obtain ⟨hC, hK, hT, hpart⟩ := logWeighted_half_truncated_at
+  refine ⟨hA, hB, hC, hK, hT, ?_⟩
   intro c hc H hH x σ hx hσlo hσhi hδ hscale S hp hne hfour havoid
   have hx2 : 2 ≤ x := by linarith only [hx]
   have hH2 : 2 ≤ H + 1 := hH.trans (Nat.le_succ H)
@@ -110,6 +116,89 @@ theorem primitiveHalfScaleOff :
     dsimp only [primitiveHalfScaleRemainderBudget]
     linarith only [hb]
   exact hs.trans (add_le_add hb le_rfl)
+
+/-- There are fixed positive constants bounding the aggregate half-scale
+arithmetic norm of any finite primitive nonprincipal family outside the reduced
+exceptional conductors, with conductor four excluded. Split at height `H+1`,
+apply the proved regularized near-one family estimate, and sum the individual
+explicit remainders. The leading exponential error has no character-count factor.
+All density, counting, truncation, and remainder estimates are unconditional;
+only the displayed scale and exception-avoidance conditions remain. -/
+theorem primitiveHalfScaleOff_at :
+    ∃ A B : ℝ,
+      let C := halfRemainderCoeff
+      let K := localMultiplicityCoeff
+      let T := localMultiplicityCoeff
+      0 < A ∧
+        0 < B ∧
+        0 < C ∧
+        0 < K ∧
+        0 < T ∧
+        ∀ (c : ℝ),
+          0 < c →
+            ∀ (H : ℕ),
+              2 ≤ H →
+                ∀ (x σ : ℝ),
+                  4 ≤ x →
+                    (1 / 2 : ℝ) ≤ σ →
+                    σ ≤ 1 →
+                    A * (1 - σ) ≤ 1 / 2 →
+                    2 * A * Real.log ((H + 1 + 1 : ℕ) : ℝ) ≤ Real.log x →
+                    ∀ S : Finset (FamilyCharacterLabel (H + 1)),
+                      (∀ p ∈ S, p.2.IsPrimitive) →
+                        (∀ p ∈ S, p.2 ≠ 1) →
+                        (∀ p ∈ S, p.1.val + 1 ≠ 4) →
+                        (∀ p ∈ S,
+                          p.1.val + 1 ∉
+                            exceptionalExceptFour (H + 1) (1 - c / Real.log ((H + 1 : ℕ) : ℝ))) →
+                        (∑ p ∈ S,
+                            ‖Arithmetic.characterLogWeightedSum x p.2 -
+                                Arithmetic.characterLogWeightedSum (x / 2) p.2‖) ≤
+                          B * x * Real.exp (-(c / Real.log ((H + 1 : ℕ) : ℝ)) * Real.log x / 2) +
+                            ∑ p ∈ S,
+                              primitiveHalfScaleRemainderBudget (p.1.val + 1) x σ H C K T := by
+  obtain ⟨hA, hB, hC, hK, hT, hbound⟩ := primitiveHalfScale_explicit
+  exact ⟨_, _, hA, hB, hC, hK, hT, hbound⟩
+
+/-- There are fixed positive constants bounding the aggregate half-scale
+arithmetic norm of any finite primitive nonprincipal family outside the reduced
+exceptional conductors, with conductor four excluded. Split at height `H+1`,
+apply the proved regularized near-one family estimate, and sum the individual
+explicit remainders. The leading exponential error has no character-count factor.
+All density, counting, truncation, and remainder estimates are unconditional;
+only the displayed scale and exception-avoidance conditions remain. -/
+theorem primitiveHalfScaleOff :
+    ∃ A B C K T : ℝ,
+      0 < A ∧
+        0 < B ∧
+        0 < C ∧
+        0 < K ∧
+        0 < T ∧
+        ∀ (c : ℝ),
+          0 < c →
+            ∀ (H : ℕ),
+              2 ≤ H →
+                ∀ (x σ : ℝ),
+                  4 ≤ x →
+                    (1 / 2 : ℝ) ≤ σ →
+                    σ ≤ 1 →
+                    A * (1 - σ) ≤ 1 / 2 →
+                    2 * A * Real.log ((H + 1 + 1 : ℕ) : ℝ) ≤ Real.log x →
+                    ∀ S : Finset (FamilyCharacterLabel (H + 1)),
+                      (∀ p ∈ S, p.2.IsPrimitive) →
+                        (∀ p ∈ S, p.2 ≠ 1) →
+                        (∀ p ∈ S, p.1.val + 1 ≠ 4) →
+                        (∀ p ∈ S,
+                          p.1.val + 1 ∉
+                            exceptionalExceptFour (H + 1) (1 - c / Real.log ((H + 1 : ℕ) : ℝ))) →
+                        (∑ p ∈ S,
+                            ‖Arithmetic.characterLogWeightedSum x p.2 -
+                                Arithmetic.characterLogWeightedSum (x / 2) p.2‖) ≤
+                          B * x * Real.exp (-(c / Real.log ((H + 1 : ℕ) : ℝ)) * Real.log x / 2) +
+                            ∑ p ∈ S,
+                              primitiveHalfScaleRemainderBudget (p.1.val + 1) x σ H C K T := by
+  obtain ⟨A, B, hA, hB, hC, hK, hT, hbound⟩ := primitiveHalfScaleOff_at
+  exact ⟨A, B, _, _, _, hA, hB, hC, hK, hT, hbound⟩
 
 end LogFreeDensity
 

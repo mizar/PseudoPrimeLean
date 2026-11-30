@@ -103,4 +103,59 @@ theorem completed_genusTail_uniform_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q)
   have hm := completed_genusMass_3_2_bound hq hp hne hinv
   linarith only [ht, hm]
 
+/-- A zero-free disk of radius `η > 0` converts the shifted inverse-square
+mass at `3/2` into an upper bound on the inverse-square mass at the origin. -/
+theorem inverseSquareMass_le_of_disk {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {η : ℝ} (hη : 0 < η)
+    (hdisk : ∀ ρ : ℂ, χ.completedLFunction ρ = 0 → η ≤ ‖ρ‖) :
+    (∑' ρ : ℂ, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / Complex.normSq ρ) ≤
+      (1 + (3 / 2 : ℝ) / η) ^ 2 *
+        (2 *
+          (12 + LogFreeDensity.genusMassShift * (Real.log 4 + 1) + Real.log q +
+            LogFreeDensity.genusMassCenter * (Real.log 4 + 1))) := by
+  let d (ρ : ℂ) : ℝ := MeromorphicOn.divisor χ.completedLFunction Set.univ ρ
+  let a : ℂ := ((3 / 2 : ℝ) : ℂ)
+  let B : ℝ := (1 + (3 / 2 : ℝ) / η) ^ 2
+  have hs :=
+    LogFreeDensity.summable_genusInvSq hq hne hp hinv (s := a)
+      (by norm_num only [a, Complex.ofReal_re])
+  have hpoint (ρ : ℂ) : d ρ / Complex.normSq ρ ≤ B * (d ρ * ‖(a - ρ)⁻¹‖ ^ 2) := by
+    by_cases hd : MeromorphicOn.divisor χ.completedLFunction Set.univ ρ = 0
+    · simp only [d, hd, Int.cast_zero, zero_div, zero_mul, mul_zero, le_refl]
+    have hz := completed_zero_of_divisor_ne_zero hne hd
+    have hr := completedLFunction_zero_re_lt_one hne hz
+    have hρ := hη.trans_le (hdisk ρ hz)
+    have ha : a - ρ ≠ 0 := by
+      intro h
+      have he := congrArg Complex.re (sub_eq_zero.mp h)
+      simp only [a, Complex.ofReal_re] at he
+      linarith only [he, hr]
+    have hshift : ‖a - ρ‖ ≤ (1 + (3 / 2 : ℝ) / η) * ‖ρ‖ := by
+      have h := norm_sub_le a ρ
+      simp only [a, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 3 / 2)] at h
+      have hm :=
+        mul_le_mul_of_nonneg_left (hdisk ρ hz)
+          (div_nonneg (by norm_num only : (0 : ℝ) ≤ 3 / 2) hη.le)
+      rw [div_mul_cancel₀ _ hη.ne'] at hm
+      nlinarith only [h, hm]
+    have hsquare := pow_le_pow_left₀ (norm_nonneg _) hshift 2
+    rw [mul_pow] at hsquare
+    have hAn : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ =>
+      (χ.differentiable_completedLFunction hne).analyticAt z
+    have hd₀ : 0 ≤ d ρ := by
+      dsimp only [d]
+      exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAn ρ
+    rw [Complex.normSq_eq_norm_sq, norm_inv, inv_pow, ← div_eq_mul_inv, ← mul_div_assoc,
+      div_le_div_iff₀ (pow_pos hρ _) (pow_pos (norm_pos_iff.mpr ha) _)]
+    calc
+      _ ≤ d ρ * (B * ‖ρ‖ ^ 2) := mul_le_mul_of_nonneg_left hsquare hd₀
+      _ = _ := by ring
+  exact
+    ((summable_invNormSq_unconditional hq hp hne hinv).tsum_le_tsum hpoint (hs.mul_left B)).trans
+      (by
+        rw [tsum_mul_left]
+        exact
+          mul_le_mul_of_nonneg_left (completed_genusMass_3_2_bound hq hp hne hinv) (sq_nonneg _))
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction

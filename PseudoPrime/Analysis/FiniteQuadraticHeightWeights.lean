@@ -117,4 +117,115 @@ theorem sum_inverse_quadratic_of_linear_height_count {ι : Type*} (S : Finset ι
     _ ≤ 8 * C * 2 := mul_le_mul_of_nonneg_left hsum (by linarith only [hC])
     _ = _ := by ring
 
+/-- Within a dyadic height bin, the inverse linear height weight is at
+most the reciprocal of the lower bin scale. -/
+theorem inverse_height_le_bin (t : ℝ) : 1 / (1 + |t|) ≤ (1 / 2 : ℝ) ^ quadraticHeightBin t := by
+  have h := Nat.pow_log_le_self 2 (Nat.succ_ne_zero ⌊|t|⌋₊)
+  have hp : (2 : ℝ) ^ quadraticHeightBin t ≤ (⌊|t|⌋₊ : ℝ) + 1 := by exact_mod_cast h
+  rw [one_div_pow]
+  exact
+    div_le_div_of_nonneg_left zero_le_one (pow_pos (by norm_num only) _)
+      (hp.trans
+        ((add_le_add (Nat.floor_le (abs_nonneg t)) (le_rfl (a := (1 : ℝ)))).trans_eq
+          (add_comm |t| 1)))
+
+/-- If the cumulative dyadic counts grow at rate `r < 2`, the inverse
+height sum has a geometric bound. The ratio is `r/2` because the weight
+is at most `2^(-j)` in bin `j`. -/
+theorem sum_inverse_height_of_dyadic_count {ι : Type*} (S : Finset ι) (γ : ι → ℝ) {C r : ℝ}
+    (hC : 0 ≤ C) (hr : 0 ≤ r) (hr₂ : r < 2)
+    (hcount : ∀ j : ℕ, ((S.filter (fun i ↦ |γ i| ≤ (2 ^ (j + 1) : ℕ))).card : ℝ) ≤ C * r ^ j) :
+    ∑ i ∈ S, 1 / (1 + |γ i|) ≤ C / (1 - r * (1 / 2 : ℝ)) := by
+  classical
+  let g (i : ι) := quadraticHeightBin (γ i)
+  let J := S.image g
+  have hbin (j : ℕ) :
+    ∑ i ∈ S.filter (fun i ↦ g i = j), 1 / (1 + |γ i|) ≤ C * (r * (1 / 2 : ℝ)) ^ j := by
+    let B := S.filter (fun i ↦ g i = j)
+    have hsub : B ⊆ S.filter (fun i ↦ |γ i| ≤ (2 ^ (j + 1) : ℕ)) := by
+      intro i hi
+      have hh := abs_lt_quadraticHeightBin_upper (γ i)
+      rw [show quadraticHeightBin (γ i) = j from (Finset.mem_filter.mp hi).2] at hh
+      exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hi).1, hh.le⟩
+    have hc := (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans (hcount j)
+    have hweight (i : ι) (hi : i ∈ B) : 1 / (1 + |γ i|) ≤ (1 / 2 : ℝ) ^ j := by
+      have h := inverse_height_le_bin (γ i)
+      rw [show quadraticHeightBin (γ i) = j from (Finset.mem_filter.mp hi).2] at h
+      exact h
+    calc
+      _ ≤ ∑ _i ∈ B, (1 / 2 : ℝ) ^ j := Finset.sum_le_sum hweight
+      _ = (B.card : ℝ) * (1 / 2 : ℝ) ^ j := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (C * r ^ j) * (1 / 2 : ℝ) ^ j :=
+        mul_le_mul_of_nonneg_right hc (pow_nonneg (by norm_num only) _)
+      _ = _ := by rw [mul_assoc, mul_pow]
+  have hfiber :=
+    Finset.sum_fiberwise_of_maps_to (s := S) (t := J) (g := g)
+      (fun i hi ↦ Finset.mem_image_of_mem g hi) (fun i ↦ 1 / (1 + |γ i|))
+  have hg :=
+    hasSum_geometric_of_lt_one (mul_nonneg hr (by norm_num only))
+      (by linarith only [hr₂] : r * (1 / 2 : ℝ) < 1)
+  have hsum : ∑ j ∈ J, (r * (1 / 2 : ℝ)) ^ j ≤ (1 - r * (1 / 2 : ℝ))⁻¹ :=
+    (hg.summable.sum_le_tsum J (fun j _ ↦ pow_nonneg (mul_nonneg hr (by norm_num only)) j)).trans_eq
+      hg.tsum_eq
+  rw [← hfiber]
+  calc
+    _ ≤ ∑ j ∈ J, C * (r * (1 / 2 : ℝ)) ^ j := Finset.sum_le_sum (fun j _ ↦ hbin j)
+    _ = C * ∑ j ∈ J, (r * (1 / 2 : ℝ)) ^ j := by rw [Finset.mul_sum]
+    _ ≤ C * (1 - r * (1 / 2 : ℝ))⁻¹ := mul_le_mul_of_nonneg_left hsum hC
+    _ = _ := (div_eq_mul_inv _ _).symm
+
+/-- With linear cumulative mass, the weighted inverse-height sum costs
+at most one mass budget per dyadic bin. The weights may encode multiplicity. -/
+theorem sum_weighted_inverse_height_linear {ι : Type*} (S : Finset ι) (γ w : ι → ℝ) (J : ℕ) {C : ℝ}
+    (hw : ∀ i ∈ S, 0 ≤ w i) (hJ : ∀ i ∈ S, quadraticHeightBin (γ i) < J)
+    (hcount :
+      ∀ j < J, (∑ i ∈ S.filter (fun i ↦ |γ i| ≤ (2 ^ (j + 1) : ℕ)), w i) ≤ C * (2 : ℝ) ^ j) :
+    ∑ i ∈ S, w i / (1 + |γ i|) ≤ C * J := by
+  classical
+  let g (i : ι) := quadraticHeightBin (γ i)
+  have hfiber :=
+    Finset.sum_fiberwise_of_maps_to (s := S) (t := Finset.range J) (g := g)
+      (fun i hi ↦ Finset.mem_range.mpr (hJ i hi)) (fun i ↦ w i / (1 + |γ i|))
+  rw [← hfiber,
+    show C * (J : ℝ) = ∑ _j ∈ Finset.range J, C by
+      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_comm]]
+  apply Finset.sum_le_sum
+  intro j hj
+  let B := S.filter (fun i ↦ g i = j)
+  have hsub : B ⊆ S.filter (fun i ↦ |γ i| ≤ (2 ^ (j + 1) : ℕ)) := by
+    intro i hi
+    have hh := abs_lt_quadraticHeightBin_upper (γ i)
+    rw [show quadraticHeightBin (γ i) = j from (Finset.mem_filter.mp hi).2] at hh
+    exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hi).1, hh.le⟩
+  have hc :=
+    (Finset.sum_le_sum_of_subset_of_nonneg hsub
+          (fun i hi _ ↦ hw i (Finset.mem_filter.mp hi).1)).trans
+      (hcount j (Finset.mem_range.mp hj))
+  calc
+    _ ≤ ∑ i ∈ B, w i * (1 / 2 : ℝ) ^ j := by
+      apply Finset.sum_le_sum
+      intro i hi
+      have h := inverse_height_le_bin (γ i)
+      rw [show quadraticHeightBin (γ i) = j from (Finset.mem_filter.mp hi).2] at h
+      rw [div_eq_mul_inv]
+      exact
+        mul_le_mul_of_nonneg_left (by simpa only [one_div] using h)
+          (hw i (Finset.mem_filter.mp hi).1)
+    _ = (∑ i ∈ B, w i) * (1 / 2 : ℝ) ^ j := by rw [Finset.sum_mul]
+    _ ≤ (C * (2 : ℝ) ^ j) * (1 / 2 : ℝ) ^ j :=
+      mul_le_mul_of_nonneg_right hc (pow_nonneg (by norm_num only) _)
+    _ = C := by
+      rw [mul_assoc, ← mul_pow]; norm_num only [mul_one, one_pow]
+
+/-- With linear cumulative counts, the inverse-height sum costs at
+most one density budget per dyadic bin up to the specified upper index. -/
+theorem sum_inverse_height_of_linear_count {ι : Type*} (S : Finset ι) (γ : ι → ℝ) (J : ℕ) {C : ℝ}
+    (hJ : ∀ i ∈ S, quadraticHeightBin (γ i) < J)
+    (hcount :
+      ∀ j < J, ((S.filter (fun i ↦ |γ i| ≤ (2 ^ (j + 1) : ℕ))).card : ℝ) ≤ C * (2 : ℝ) ^ j) :
+    ∑ i ∈ S, 1 / (1 + |γ i|) ≤ C * J := by
+  apply sum_weighted_inverse_height_linear S γ (fun _ ↦ 1) J (fun _ _ ↦ zero_le_one) hJ
+  intro j hj
+  simpa only [Finset.sum_const, nsmul_eq_mul, mul_one] using hcount j hj
+
 end PseudoPrime.Analysis

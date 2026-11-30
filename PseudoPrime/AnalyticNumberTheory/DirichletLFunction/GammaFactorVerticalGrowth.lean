@@ -9,6 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorGrowth
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LeftVerticalDigammaBound
 public import Mathlib.Analysis.Complex.CauchyIntegral
+import PseudoPrime.AnalyticNumberTheory.Gamma.NumericalDigammaBounds
 
 /-!
 # Vertical gamma-factor regularity and logarithmic growth
@@ -177,63 +178,64 @@ theorem norm_iteratedDeriv_L_logDeriv_ge {N : ℕ} [NeZero N] {χ : DirichletCha
   rw [← hsum] at htriangle
   linarith only [hcompleted, hgamma, htriangle]
 
-/--
-Inputs: a Dirichlet character and a point in the fixed strip `3/4 ≤ Re s ≤ 3/2`.
+/-- In the positive strip used by the gamma factor, one shift gives a
+logarithmic digamma bound with a fixed numerical constant. -/
+private theorem digamma_positive_strip {a u : ℝ} (ha : 3 / 8 ≤ a) (hA : a ≤ 3 / 2) :
+    ‖Complex.digamma ((a : ℂ) + (u : ℂ) * Complex.I)‖ ≤ 50 + Real.log (4 * |u| + 2) := by
+  let z : ℂ := (a : ℂ) + (u : ℂ) * Complex.I
+  have hz : z.re = a := by
+    simp only [z, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
+      Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero]
+  have hzi : z.im = u := by
+    simp only [z, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_re, mul_one, mul_zero, add_zero, zero_add]
+  have hn (m : ℕ) : z ≠ -(m : ℂ) := by
+    intro he
+    have h := congrArg Complex.re he
+    rw [hz, Complex.neg_re, Complex.natCast_re] at h
+    linarith only [h, ha, Nat.cast_nonneg (α := ℝ) m]
+  have hshift : 1 ≤ (z + 1).re := by
+    rw [Complex.add_re, Complex.one_re, hz]
+    linarith only [ha]
+  have hnorm := hshift.trans (Complex.re_le_norm (z + 1))
+  have hd :=
+    Gamma.norm_digamma_le_log_norm_add ((by norm_num only : (1 / 2 : ℝ) ≤ 1).trans hshift) hnorm
+  have hi : ‖z⁻¹‖ ≤ (3 / 8 : ℝ)⁻¹ := by
+    rw [norm_inv]
+    apply inv_anti₀ (by norm_num only : (0 : ℝ) < 3 / 8)
+    exact ha.trans (hz ▸ Complex.re_le_norm z)
+  have hbound : ‖z + 1‖ ≤ 2 * (4 * |u| + 2) := by
+    have h := Complex.norm_le_abs_re_add_abs_im (z + 1)
+    rw [Complex.add_re, Complex.one_re, hz, Complex.add_im, Complex.one_im, add_zero, hzi,
+      abs_of_nonneg (by linarith only [ha] : 0 ≤ a + 1)] at h
+    linarith only [h, hA, abs_nonneg u]
+  have hl := Real.log_le_log (zero_lt_one.trans_le hnorm) hbound
+  rw [Real.log_mul (by norm_num only) (by linarith only [abs_nonneg u] : 4 * |u| + 2 ≠ 0)] at hl
+  have hlog₂ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+  have he : Complex.digamma z = Complex.digamma (z + 1) - z⁻¹ := by
+    rw [Complex.digamma_apply_add_one z hn, add_sub_cancel_right]
+  change ‖Complex.digamma z‖ ≤ _
+  rw [he]
+  exact
+    (norm_sub_le _ _).trans
+      (by linarith only [hd, hi, hl, hlog₂, Real.pi_lt_four, Gamma.digammaLogErrorBound_le_eight])
 
-Claim: the gamma-factor logarithmic derivative is bounded by a constant times
-`log (2 |Im s| + 2) + 1`, uniformly over all moduli and character parities.
-
-Proof: use the exact parity formulas for the gamma factor and the explicit uniform digamma
-bound on the resulting positive-real-part half-arguments.
-
-Role: supplies the pointwise majorant needed for Cauchy bounds on higher gamma-factor derivatives.
--/
-theorem uniform_gammaLogDeriv_strip_log :
-    ∃ C : ℝ,
-      0 ≤ C ∧
-        ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {s : ℂ},
-          3 / 4 ≤ s.re →
-            s.re ≤ 3 / 2 →
-            ‖logDeriv (DirichletCharacter.gammaFactor χ) s‖ ≤
-              C * (Real.log (2 * |s.im| + 2) + 1) := by
-  obtain ⟨Cψ, hCψ, hψ⟩ := uniform_digamma_explicit_bound
-  have hdigamma :
-    ∀ (a u : ℝ),
-      3 / 8 ≤ a →
-        a ≤ 5 / 4 →
-        ‖Complex.digamma ((a : ℂ) + (u : ℂ) * Complex.I)‖ ≤ Cψ * (50 + Real.log (4 * |u| + 2)) := by
-    intro a u ha₀ ha₁
-    have haabs : |a| ≤ (2 : ℝ) + 2 := by
-      rw [abs_of_nonneg (by linarith only [ha₀])]
-      linarith only [ha₁]
-    have hasep : ∀ q : ℕ, (1 : ℝ) / 4 ≤ |a + (q : ℝ)| := by
-      intro q
-      have hnonneg : 0 ≤ a + (q : ℝ) := add_nonneg (by linarith only [ha₀]) (Nat.cast_nonneg q)
-      rw [abs_of_nonneg hnonneg]
-      have hq : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
-      norm_num only
-      linarith only [ha₀, hq]
-    have hbound := hψ 2 (by norm_num only) a u haabs hasep
-    have hlog : Real.log (2 * |u| + 2) ≤ Real.log (4 * |u| + 2) := by
-      apply Real.log_le_log
-      · nlinarith only [abs_nonneg u]
-      · nlinarith only [abs_nonneg u]
-    have hbound' :
-      ‖Complex.digamma ((a : ℂ) + (u : ℂ) * Complex.I)‖ ≤ Cψ * (50 + Real.log (4 * |u| + 2)) := by
-      have hnum : ((2 : ℝ) + 5) ^ 2 + 1 = 50 := by norm_num only
-      norm_num only at hbound
-      calc
-        _ ≤ Cψ * (50 + Real.log (2 * |u| + 2)) := hbound
-        _ ≤ _ := by
-          have hlog' : 50 + Real.log (2 * |u| + 2) ≤ 50 + Real.log (4 * |u| + 2) := by
-            linarith only [hlog]
-          exact mul_le_mul_of_nonneg_left hlog' hCψ
-    exact hbound'
-  let C : ℝ := ‖Complex.log (Real.pi : ℂ)‖ + 50 * Cψ + 1
-  have hC : 0 ≤ C := by
-    dsimp only [C]
-    linarith only [norm_nonneg (Complex.log (Real.pi : ℂ)), hCψ]
-  refine ⟨C, hC, ?_⟩
+/-- The central-strip gamma logarithmic derivative has the numerical coefficient 54. -/
+theorem gammaLogDeriv_wide_strip_bound :
+    ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {s : ℂ},
+      3 / 4 ≤ s.re →
+        s.re ≤ 2 →
+        ‖logDeriv (DirichletCharacter.gammaFactor χ) s‖ ≤ 54 * (Real.log (2 * |s.im| + 2) + 1) := by
+  let Cψ : ℝ := 1
+  have hCψ : 0 ≤ Cψ := by norm_num only [Cψ]
+  have hdigamma (a u : ℝ) (ha : 3 / 8 ≤ a) (hA : a ≤ 3 / 2) :
+    ‖Complex.digamma ((a : ℂ) + (u : ℂ) * Complex.I)‖ ≤ Cψ * (50 + Real.log (4 * |u| + 2)) := by
+    simpa only [Cψ, one_mul] using digamma_positive_strip ha hA
+  have hpiBound : ‖Complex.log (Real.pi : ℂ)‖ ≤ 3 := by
+    rw [← Complex.ofReal_log Real.pi_pos.le, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (Real.log_nonneg (by linarith only [Real.pi_gt_three]))]
+    exact (Real.log_le_sub_one_of_pos Real.pi_pos).trans (by linarith only [Real.pi_lt_four])
+  let C : ℝ := 54
   intro N χ s hslo hshi
   let L : ℝ := Real.log (2 * |s.im| + 2)
   have hL : 0 ≤ L := by
@@ -254,10 +256,9 @@ theorem uniform_gammaLogDeriv_strip_log :
         _ = _ := by ring
     have hsum' := div_le_div_of_nonneg_right hsum (by norm_num only : (0 : ℝ) ≤ 2)
     dsimp only [C]
-    have hbase : 0 ≤ ‖Complex.log (Real.pi : ℂ)‖ + 50 * Cψ := by positivity
     have hcoef' : (‖Complex.log (Real.pi : ℂ)‖ + 50 * Cψ) / 2 ≤ C := by
-      dsimp only [C]
-      linarith only [hbase]
+      dsimp only [C, Cψ]
+      linarith only [hpiBound]
     have hLplus0 : 0 ≤ L + 1 := le_trans (by norm_num only : (0 : ℝ) ≤ 1) hLplus
     calc
       ‖Complex.log (Real.pi : ℂ)‖ / 2 + Cψ * (50 + L) / 2 =
@@ -332,6 +333,36 @@ theorem uniform_gammaLogDeriv_strip_log :
           _ = _ := by simp only [norm_div, norm_neg, Complex.norm_ofNat]
       _ ≤ ‖Complex.log (Real.pi : ℂ)‖ / 2 + Cψ * (50 + L) / 2 := by nlinarith only [hdigHalf]
       _ ≤ _ := hcoef
+
+/-- The central-strip bound is the restriction of the numerical estimate
+to the strip used by the quarter-radius Cauchy disks. -/
+theorem gammaLogDeriv_strip_bound :
+    ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {s : ℂ},
+      3 / 4 ≤ s.re →
+        s.re ≤ 3 / 2 → ‖logDeriv χ.gammaFactor s‖ ≤ 54 * (Real.log (2 * |s.im| + 2) + 1) := by
+  intro N χ s hlo hhi
+  exact gammaLogDeriv_wide_strip_bound χ hlo (hhi.trans (by norm_num only))
+
+/--
+Inputs: a Dirichlet character and a point in the fixed strip `3/4 ≤ Re s ≤ 3/2`.
+
+Claim: the gamma-factor logarithmic derivative is bounded by a constant times
+`log (2 |Im s| + 2) + 1`, uniformly over all moduli and character parities.
+
+Proof: use the exact parity formulas for the gamma factor and the explicit uniform digamma
+bound on the resulting positive-real-part half-arguments.
+
+Role: supplies the pointwise majorant needed for Cauchy bounds on higher gamma-factor derivatives.
+-/
+theorem uniform_gammaLogDeriv_strip_log :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {s : ℂ},
+          3 / 4 ≤ s.re →
+            s.re ≤ 3 / 2 →
+            ‖logDeriv (DirichletCharacter.gammaFactor χ) s‖ ≤
+              C * (Real.log (2 * |s.im| + 2) + 1) := by
+  exact ⟨54, by norm_num only, gammaLogDeriv_strip_bound⟩
 
 /-- For a fixed positive real part, the gamma-factor logarithmic derivative is continuous on
 the entire vertical line. Analyticity and nonvanishing give an analytic quotient; compose
@@ -434,27 +465,18 @@ theorem gammaLogDeriv_deriv_bound (n : ℕ) :
       (DiffContOnCl.mk_ball (hdifferentiable.mono Metric.ball_subset_closedBall) hcontinuous) hbound
   simpa only [r, mul_assoc] using hCauchy
 
-/--
-Inputs: a derivative order, a center with real part in `[1, 5/4]`, and a bound on its height.
-Claim: one constant bounds all character gamma logarithmic derivatives at every derivative order.
-Proof: use the strip bound for the gamma logarithmic derivative and Cauchy's estimate on a
-radius-`1/4` disk around each center.
-Role: provides an order-independent constant for comparing high-order zero signals with the
-gamma correction.
--/
-theorem gammaLogDeriv_all_deriv_bound :
-    ∃ C : ℝ,
-      0 ≤ C ∧
-        ∀ n : ℕ,
-          ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {c : ℂ} {T : ℝ},
-            1 ≤ c.re →
-              c.re ≤ 5 / 4 →
-              0 ≤ T →
-              |c.im| ≤ T →
-              ‖iteratedDeriv n (logDeriv χ.gammaFactor) c‖ ≤
-                (n.factorial : ℝ) * C * (Real.log (4 * T + 4) + 1) / (1 / 4 : ℝ) ^ n := by
-  obtain ⟨C, hC, hstrip⟩ := uniform_gammaLogDeriv_strip_log
-  refine ⟨C, hC, ?_⟩
+/-- Cauchy estimates on the quarter-radius disk retain the numerical coefficient 54. -/
+theorem gammaLogDeriv_derivs_bound :
+    ∀ n : ℕ,
+      ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {c : ℂ} {T : ℝ},
+        1 ≤ c.re →
+          c.re ≤ 5 / 4 →
+          0 ≤ T →
+          |c.im| ≤ T →
+          ‖iteratedDeriv n (logDeriv χ.gammaFactor) c‖ ≤
+            (n.factorial : ℝ) * 54 * (Real.log (4 * T + 4) + 1) / (1 / 4 : ℝ) ^ n := by
+  let C : ℝ := 54
+  have hC : 0 ≤ C := by norm_num only [C]
   intro n N χ c T hcLo hcHi hT hcT
   let r : ℝ := 1 / 4
   have hr : 0 < r := by norm_num only [r]
@@ -504,7 +526,7 @@ theorem gammaLogDeriv_all_deriv_bound :
     intro z hz
     have hclosed := Metric.sphere_subset_closedBall hz
     obtain ⟨hzlo, hzhi, hzim⟩ := hball z hclosed
-    have hpoint := hstrip χ hzlo hzhi
+    have hpoint := gammaLogDeriv_strip_bound χ hzlo hzhi
     have harg : 2 * |z.im| + 2 ≤ 4 * T + 4 := by nlinarith only [hzim, hT]
     have hargpos : 0 < 2 * |z.im| + 2 := by positivity
     have htoppos : 0 < 4 * T + 4 := by positivity
@@ -519,6 +541,27 @@ theorem gammaLogDeriv_all_deriv_bound :
       c) (R := r) (C := C * (Real.log (4 * T + 4) + 1)) n hr
       (DiffContOnCl.mk_ball (hdifferentiable.mono Metric.ball_subset_closedBall) hcontinuous) hbound
   simpa only [r, mul_assoc] using hCauchy
+
+/--
+Inputs: a derivative order, a center with real part in `[1, 5/4]`, and a bound on its height.
+Claim: one constant bounds all character gamma logarithmic derivatives at every derivative order.
+Proof: use the strip bound for the gamma logarithmic derivative and Cauchy's estimate on a
+radius-`1/4` disk around each center.
+Role: provides an order-independent constant for comparing high-order zero signals with the
+gamma correction.
+-/
+theorem gammaLogDeriv_all_deriv_bound :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ n : ℕ,
+          ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {c : ℂ} {T : ℝ},
+            1 ≤ c.re →
+              c.re ≤ 5 / 4 →
+              0 ≤ T →
+              |c.im| ≤ T →
+              ‖iteratedDeriv n (logDeriv χ.gammaFactor) c‖ ≤
+                (n.factorial : ℝ) * C * (Real.log (4 * T + 4) + 1) / (1 / 4 : ℝ) ^ n := by
+  exact ⟨54, by norm_num only, gammaLogDeriv_derivs_bound⟩
 
 /--
 Inputs: a completed logarithmic-derivative lower bound at a point just right of `1`, and a height
@@ -551,6 +594,26 @@ theorem L_logDeriv_deriv_sub_gamma_bound (n : ℕ) :
   apply norm_iteratedDeriv_L_logDeriv_ge hne hs n hA
   exact hgamma χ hslo hshi hT hsi
 
+/-- Subtract the explicit gamma derivative bound with coefficient 54
+from the completed derivative. -/
+theorem L_logDeriv_sub_gamma_bound :
+    ∀ n : ℕ,
+      ∀ {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N},
+        χ ≠ 1 →
+          ∀ {s : ℂ} {T : ℝ},
+            1 < s.re →
+              1 ≤ s.re →
+              s.re ≤ 5 / 4 →
+              0 ≤ T →
+              |s.im| ≤ T →
+              ∀ {A : ℝ},
+                A ≤ ‖iteratedDeriv n (logDeriv (DirichletCharacter.completedLFunction χ)) s‖ →
+                  A - (n.factorial : ℝ) * 54 * (Real.log (4 * T + 4) + 1) / (1 / 4 : ℝ) ^ n ≤
+                    ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ)) s‖ := by
+  intro n N hN χ hne s T hs hslo hshi hT hsi A hA
+  apply norm_iteratedDeriv_L_logDeriv_ge hne hs n hA
+  exact gammaLogDeriv_derivs_bound n χ hslo hshi hT hsi
+
 /--
 Inputs: a nontrivial Dirichlet character, a point in the right strip, a height bound, and an
 arbitrary derivative order.
@@ -577,11 +640,7 @@ theorem L_logDeriv_all_deriv_sub_gamma :
                     A ≤ ‖iteratedDeriv n (logDeriv (DirichletCharacter.completedLFunction χ)) s‖ →
                       A - (n.factorial : ℝ) * C * (Real.log (4 * T + 4) + 1) / (1 / 4 : ℝ) ^ n ≤
                         ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ)) s‖ := by
-  obtain ⟨C, hC, hgamma⟩ := gammaLogDeriv_all_deriv_bound
-  refine ⟨C, hC, ?_⟩
-  intro n N hN χ hne s T hs hslo hshi hT hsi A hA
-  apply norm_iteratedDeriv_L_logDeriv_ge hne hs n hA
-  exact hgamma n χ hslo hshi hT hsi
+  exact ⟨54, by norm_num only, L_logDeriv_sub_gamma_bound⟩
 
 /-- For a fixed real part in (0,2], the gamma-factor logarithmic derivative on its vertical
 line is bounded by A times log(4+abs t)+1 for some positive A. Use compact continuity

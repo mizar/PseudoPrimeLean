@@ -46,6 +46,40 @@ theorem regularizedHalfTerm_right_bound {q : ℕ} [NeZero q] {χ : DirichletChar
         (add_nonneg zero_le_one (sq_nonneg ρ.im))
     _ = _ := by ring
 
+/-- In the right half-strip, the regularized term is bounded by 24 times
+the divisor-weighted power divided by the norm of the zero. This lets an
+inverse-norm density estimate control the regularized explicit formula. -/
+theorem regularizedHalfTerm_inv_norm_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hne : χ ≠ 1) {x : ℝ} (hx : 2 ≤ x) {ρ : ℂ} (hlo : 1 / 2 ≤ ρ.re) (hhi : ρ.re ≤ 1) :
+    ‖regularizedLogHalfZeroTerm χ x ρ‖ ≤
+      24 * ((MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) * (x ^ ρ.re / ‖ρ‖)) := by
+  let D : ℝ := MeromorphicOn.divisor χ.completedLFunction Set.univ ρ
+  have hD : 0 ≤ D := by
+    dsimp only [D]
+    rw [completed_divisor_eq_orderNat hne, Int.cast_natCast]
+    exact Nat.cast_nonneg _
+  have hn := Complex.norm_le_abs_re_add_abs_im ρ
+  rw [abs_of_nonneg (by linarith only [hlo] : 0 ≤ ρ.re)] at hn
+  have hnorm : ‖ρ‖ ≤ 2 * (1 + ρ.im ^ 2) := by
+    nlinarith only [hn, hhi, sq_nonneg (|ρ.im| - 1), sq_abs ρ.im, sq_nonneg ρ.im]
+  have hpos : 0 < ‖ρ‖ :=
+    (by norm_num only : (0 : ℝ) < 1 / 2).trans_le (hlo.trans (Complex.re_le_norm _))
+  have hcoeff : 8 + 4 * Real.log 2 ≤ 12 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)]
+  have hxpow := Real.rpow_nonneg (by linarith only [hx] : 0 ≤ x) ρ.re
+  have hden : 0 < 1 + ρ.im ^ 2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)
+  have hweight : x ^ ρ.re / (1 + ρ.im ^ 2) ≤ 2 * (x ^ ρ.re / ‖ρ‖) := by
+    rw [← mul_div_assoc, div_le_div_iff₀ hden hpos]
+    exact (mul_le_mul_of_nonneg_left hnorm hxpow).trans_eq (by ring)
+  calc
+    _ ≤ (8 + 4 * Real.log 2) * (D * (x ^ ρ.re / (1 + ρ.im ^ 2))) :=
+      regularizedHalfTerm_right_bound hne hx hlo hhi
+    _ ≤ 12 * (D * (x ^ ρ.re / (1 + ρ.im ^ 2))) :=
+      mul_le_mul_of_nonneg_right hcoeff (mul_nonneg hD (div_nonneg hxpow hden.le))
+    _ ≤ 12 * (D * (2 * (x ^ ρ.re / ‖ρ‖))) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hweight hD) (by norm_num only)
+    _ = _ := by ring
+
 /-- A completed zero in a rectangle from real threshold at most one to real part
 one has its real part between those endpoints. Extract the rectangle coordinates.
 This provides the pointwise hypotheses for right-strip kernel estimates. -/

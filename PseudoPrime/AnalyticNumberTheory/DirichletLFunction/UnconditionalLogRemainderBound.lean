@@ -14,25 +14,33 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.UnconditionalL
 
 namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction
 
+/-- Coefficient of the logarithmic remainder after regularizing the zero terms. -/
+noncomputable def halfRemainderCoeff : ℝ :=
+  let G := 4 + 109 * (Real.log 4 + 1)
+  let a := ‖(Real.log 2 : ℂ)‖
+  let E := ‖(Complex.log (Real.pi : ℂ) + (Real.eulerMascheroniConstant : ℂ)) / 2‖
+  let D := ‖logDeriv (fun s : ℂ ↦ Complex.Gammaℝ (s + 1)) 0‖
+  a * (G + E + D) + a ^ 2 / 2 + 2 + a + 1
+
 /-- One positive absolute constant bounds the regularized half-scale remainder
 by `C * (log x + 1)` for all primitive nonprincipal characters and `x ≥ 4`.
 The odd gamma factor is fixed, the even correction is explicit, the completed
 logarithmic derivative at two is uniformly bounded, and both trivial corrections
 have norm at most one. This removes every uncontrolled origin-derivative term
 from the arithmetic error bound without RH or an exceptional-zero hypothesis. -/
-theorem regularizedHalfRemainder_log_bound :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
-          χ.IsPrimitive →
-            ∀ (hne : χ ≠ 1),
-              ∀ (x : ℝ),
-                4 ≤ x →
-                  ‖logarithmicHalfRemainder hne x -
-                        (Real.log 2 : ℂ) *
-                          (logDeriv χ.completedLFunction 2 - logDeriv χ.completedLFunction 0)‖ ≤
-                    C * (Real.log x + 1) := by
-  obtain ⟨B, hB, hderiv⟩ := completedLogDeriv_smallShift_bound (r := 1) (by norm_num only) le_rfl
+theorem regularizedHalfRemainder_at :
+    0 < halfRemainderCoeff ∧
+      ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
+        χ.IsPrimitive →
+          ∀ (hne : χ ≠ 1),
+            ∀ (x : ℝ),
+              4 ≤ x →
+                ‖logarithmicHalfRemainder hne x -
+                      (Real.log 2 : ℂ) *
+                        (logDeriv χ.completedLFunction 2 - logDeriv χ.completedLFunction 0)‖ ≤
+                  halfRemainderCoeff * (Real.log x + 1) := by
+  let B : ℝ := 109
+  have hB : 0 < B := by norm_num only [B]
   let G := 4 + B * (Real.log 4 + 1)
   let a := ‖(Real.log 2 : ℂ)‖
   let E := ‖(Complex.log (Real.pi : ℂ) + (Real.eulerMascheroniConstant : ℂ)) / 2‖
@@ -52,15 +60,17 @@ theorem regularizedHalfRemainder_log_bound :
     have hp := mul_nonneg ha (by linarith only [hG, hE, hD] : 0 ≤ G + E + D)
     nlinarith only [hp, sq_nonneg a]
   refine
-    ⟨C, by
-      dsimp only [C]; linarith only [hR, ha], ?_⟩
+    ⟨by
+      change 0 < R + a + 1
+      linarith only [hR, ha], ?_⟩
   intro q _ χ hp hne x hx
+  change _ ≤ C * (Real.log x + 1)
   have hxpos : 0 < x := by linarith only [hx]
   have hlogx : 0 ≤ Real.log x := Real.log_nonneg (by linarith only [hx])
   have hlognorm : ‖Complex.log (x : ℂ)‖ = Real.log x := by
     rw [← Complex.ofReal_log hxpos.le, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hlogx]
   have hF : ‖logDeriv χ.completedLFunction 2‖ ≤ G := by
-    have h := hderiv χ hne 0
+    have h := completedLogDeriv_smallShift_at (r := 1) (by norm_num only) le_rfl χ hne 0
     norm_num only [Complex.ofReal_zero, mul_zero, add_zero, div_one, abs_zero] at h
     exact h
   have ht1 := norm_logTrivialCorrection_le_one χ (by linarith only [hx] : 2 ≤ x)
@@ -137,6 +147,59 @@ theorem regularizedHalfRemainder_log_bound :
   have hpR := mul_nonneg hR hlogx
   linarith only [hnorm, hpR, hlogx, ha]
 
+/-- One positive absolute constant bounds the regularized half-scale remainder
+by `C * (log x + 1)` for all primitive nonprincipal characters and `x ≥ 4`.
+The odd gamma factor is fixed, the even correction is explicit, the completed
+logarithmic derivative at two is uniformly bounded, and both trivial corrections
+have norm at most one. This removes every uncontrolled origin-derivative term
+from the arithmetic error bound without RH or an exceptional-zero hypothesis. -/
+theorem regularizedHalfRemainder_log_bound :
+    ∃ C : ℝ,
+      0 < C ∧
+        ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
+          χ.IsPrimitive →
+            ∀ (hne : χ ≠ 1),
+              ∀ (x : ℝ),
+                4 ≤ x →
+                  ‖logarithmicHalfRemainder hne x -
+                        (Real.log 2 : ℂ) *
+                          (logDeriv χ.completedLFunction 2 - logDeriv χ.completedLFunction 0)‖ ≤
+                    C * (Real.log x + 1) := by
+  obtain ⟨hC, hbound⟩ := regularizedHalfRemainder_at
+  exact ⟨_, hC, hbound⟩
+
+/-- Uniformly for primitive nonprincipal characters with nonprincipal inverse,
+modulus at least two, and scale at least four, the half-scale arithmetic sum is
+bounded by the absolute regularized zero sum and an absolute logarithmic error.
+Combine the exact regularized formula, absolute convergence, and the uniform
+remainder estimate. This is the origin-free interface for the density argument. -/
+theorem logWeighted_half_regularized_at :
+    0 < halfRemainderCoeff ∧
+      ∀ (q : ℕ) [NeZero q],
+        2 ≤ q →
+          ∀ (χ : DirichletCharacter ℂ q),
+            χ.IsPrimitive →
+              χ ≠ 1 →
+              χ⁻¹ ≠ 1 →
+              ∀ (x : ℝ),
+                4 ≤ x →
+                  ‖Arithmetic.characterLogWeightedSum x χ -
+                        Arithmetic.characterLogWeightedSum (x / 2) χ‖ ≤
+                    (∑' ρ : ℂ, ‖regularizedLogHalfZeroTerm χ x ρ‖) +
+                      halfRemainderCoeff * (Real.log x + 1) := by
+  obtain ⟨hC, hrem⟩ := regularizedHalfRemainder_at
+  refine ⟨hC, ?_⟩
+  intro q _ hq χ hp hne hinv x hx
+  have hx2 : 2 < x := by linarith only [hx]
+  rw [logWeighted_half_regularized_formula hq hp hne hinv hx2]
+  have hs := (summable_regularizedHalfTerm hq hp hne hinv hx2.le).norm
+  have hn :=
+    norm_add_le (-(∑' ρ : ℂ, regularizedLogHalfZeroTerm χ x ρ))
+      (logarithmicHalfRemainder hne x -
+        (Real.log 2 : ℂ) * (logDeriv χ.completedLFunction 2 - logDeriv χ.completedLFunction 0))
+  rw [norm_neg] at hn
+  exact hn.trans (add_le_add (norm_tsum_le_tsum_norm hs) (hrem q χ hp hne x hx))
+
 /-- Uniformly for primitive nonprincipal characters with nonprincipal inverse,
 modulus at least two, and scale at least four, the half-scale arithmetic sum is
 bounded by the absolute regularized zero sum and an absolute logarithmic error.
@@ -156,17 +219,7 @@ theorem logWeighted_half_regularized_bound :
                     ‖Arithmetic.characterLogWeightedSum x χ -
                           Arithmetic.characterLogWeightedSum (x / 2) χ‖ ≤
                       (∑' ρ : ℂ, ‖regularizedLogHalfZeroTerm χ x ρ‖) + C * (Real.log x + 1) := by
-  obtain ⟨C, hC, hrem⟩ := regularizedHalfRemainder_log_bound
-  refine ⟨C, hC, ?_⟩
-  intro q _ hq χ hp hne hinv x hx
-  have hx2 : 2 < x := by linarith only [hx]
-  rw [logWeighted_half_regularized_formula hq hp hne hinv hx2]
-  have hs := (summable_regularizedHalfTerm hq hp hne hinv hx2.le).norm
-  have hn :=
-    norm_add_le (-(∑' ρ : ℂ, regularizedLogHalfZeroTerm χ x ρ))
-      (logarithmicHalfRemainder hne x -
-        (Real.log 2 : ℂ) * (logDeriv χ.completedLFunction 2 - logDeriv χ.completedLFunction 0))
-  rw [norm_neg] at hn
-  exact hn.trans (add_le_add (norm_tsum_le_tsum_norm hs) (hrem q χ hp hne x hx))
+  obtain ⟨hC, hbound⟩ := logWeighted_half_regularized_at
+  exact ⟨_, hC, hbound⟩
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction
