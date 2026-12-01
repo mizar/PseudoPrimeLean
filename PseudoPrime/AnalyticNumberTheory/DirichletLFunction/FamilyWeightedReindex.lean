@@ -407,14 +407,14 @@ theorem middleStripZeroSum_bounded {n R : ℕ} [NeZero n] (hn : n ≤ R) (χ : D
     dite_eq_left (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ hne).2.2,
     dite_eq_left (Arithmetic.primitiveCharacter_ne_one_of_ne_one hne)] using h
 
-/-- At level exponent 83/200, the middle-strip sum over bounded primitive labels
-is eventually at most ε times the main scale for every fixed upper edge below 117/200,
-uniformly over polynomial heights and all sets of nonprincipal characters. -/
-theorem eventually_middle_character_zeros_edge {τ η ε : ℝ} (hτ : τ < 117 / 200) (hη : 0 ≤ η)
+/-- For levels at most x^α and polynomial heights, the middle-strip sum is eventually
+at most εx whenever α + τ < 1. Apply the left-strip estimate to the primitive labels. -/
+theorem eventually_middle_character_zeros {α τ η ε : ℝ} (hα : 0 ≤ α) (hs : α + τ < 1)
+    (hη : 0 ≤ η)
     (hε : 0 < ε) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ (n : ℕ) [NeZero n] (R : ℕ) (hn : n ≤ R),
-        (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+        (n : ℝ) ≤ x ^ α →
           ∀ (T : ℕ),
             (T : ℝ) ≤ x ^ η →
               ∀ (P : Finset (DirichletCharacter ℂ n)) (hP : ∀ χ ∈ P, χ ≠ 1),
@@ -424,8 +424,6 @@ theorem eventually_middle_character_zeros_edge {τ η ε : ℝ} (hτ : τ < 117 
                           (hP χ.val χ.property)).2.2
                       x τ T ≤
                   ε * x := by
-  have hα : (0 : ℝ) ≤ 83 / 200 := by norm_num only
-  have hs : 83 / 200 + τ < 1 := by linarith only [hτ]
   filter_upwards [eventually_left_zeros_polynomial_height hα hs hη hε] with x hx
   intro n _ R hn hmod T hT P hP
   classical
@@ -452,6 +450,25 @@ theorem eventually_middle_character_zeros_edge {τ η ε : ℝ} (hτ : τ < 117 
   intro χ _
   rw [middleStripZeroSum_bounded hn χ.val (hP χ.val χ.property)]
   simp only [middleStripZeroSum, S, dite_eq_left (hP χ.val χ.property)]
+
+/-- At level exponent 83/200, the middle-strip sum over bounded primitive labels
+is eventually at most ε times the main scale for every fixed upper edge below 117/200,
+uniformly over polynomial heights and all sets of nonprincipal characters. -/
+theorem eventually_middle_character_zeros_edge {τ η ε : ℝ} (hτ : τ < 117 / 200) (hη : 0 ≤ η)
+    (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ (n : ℕ) [NeZero n] (R : ℕ) (hn : n ≤ R),
+        (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          ∀ (T : ℕ),
+            (T : ℝ) ≤ x ^ η →
+              ∀ (P : Finset (DirichletCharacter ℂ n)) (hP : ∀ χ ∈ P, χ ≠ 1),
+                ∑ χ ∈ P.attach,
+                    middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
+                      (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val
+                          (hP χ.val χ.property)).2.2
+                      x τ T ≤
+                  ε * x := by
+  exact eventually_middle_character_zeros (by norm_num only) (by linarith only [hτ]) hη hε
 
 /-- At the level exponent and real-part split for coefficient `2.31`, the
 middle-strip sum over bounded primitive labels is at most `ε * x`, uniformly
