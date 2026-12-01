@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+import PseudoPrime.AnalyticNumberTheory.General.ReciprocalMellinInversion
+import Mathlib.Analysis.Complex.RemovableSingularity
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.Growth
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FixedLevelHybrid
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.LocalZeroCounting
@@ -882,5 +884,213 @@ theorem abel_length_exceeds_density (C : ℝ) :
   exact h.trans_le ((show H ≤ 4 * H by linarith only [hH]).trans
     (abel_budget_length_lower hU hV hX hβ (by norm_num only : (73 / 125 : ℝ) ≤ 1) hb))
 
+
+/-- At a zero of a nonprincipal character, the linearly smoothed Mellin integrand
+with an entire multiplier extends holomorphically across the origin. The divided
+difference removes the zero denominator; only the kernel pole at minus one remains
+excluded. This permits contour shifts through zero without a residue there. -/
+theorem exists_regular_smoothed_detector {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0) (M : ℂ → ℂ)
+    (hM : Differentiable ℂ M) :
+    ∃ F : ℂ → ℂ, DifferentiableOn ℂ F {s | s ≠ -1} ∧
+      ∀ s : ℂ, s ≠ 0 → F s = χ.LFunction (ρ + s) * M s / (s * (s + 1)) := by
+  let f : ℂ → ℂ := fun s ↦ χ.LFunction (ρ + s)
+  have hf : Differentiable ℂ f :=
+    (χ.differentiable_LFunction hχ).comp (differentiable_id.const_add ρ)
+  have hd : Differentiable ℂ (dslope f 0) :=
+    differentiableOn_univ.mp
+      ((Complex.differentiableOn_dslope Filter.univ_mem).mpr hf.differentiableOn)
+  refine ⟨fun s ↦ dslope f 0 s * M s / (s + 1), ?_, ?_⟩
+  · intro s hs
+    exact (((hd s).mul (hM s)).div ((differentiableAt_id).add_const 1)
+      (fun h ↦ hs (eq_neg_of_add_eq_zero_left h))).differentiableWithinAt
+  · intro s hs
+    change dslope f 0 s * M s / (s + 1) = _
+    rw [dslope_of_ne _ hs, slope_def_module]
+    simp only [f, add_zero, hρ, sub_zero, smul_eq_mul, div_eq_mul_inv, mul_inv_rev]
+    ring
+
+/-- For a nonprincipal character zero and an entire multiplier, the two finite
+vertical detector integrals differ exactly by the horizontal edges. The rectangle
+crosses zero and stays to the right of the kernel pole at minus one. -/
+theorem smoothed_detector_rectangle {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0) (M : ℂ → ℂ)
+    (hM : Differentiable ℂ M) (z w : ℂ) (hz : -1 < z.re) (hl : z.re < 0)
+    (hr : 0 < w.re) (hb : z.im < 0) (ht : 0 < w.im) :
+    let G := fun s : ℂ ↦ χ.LFunction (ρ + s) * M s / (s * (s + 1))
+    (∫ x : ℝ in z.re..w.re, G (x + z.im * Complex.I)) -
+      (∫ x : ℝ in z.re..w.re, G (x + w.im * Complex.I)) +
+      Complex.I • (∫ y : ℝ in z.im..w.im, G (w.re + y * Complex.I)) -
+      Complex.I • (∫ y : ℝ in z.im..w.im, G (z.re + y * Complex.I)) = 0 := by
+  obtain ⟨F, hd, he⟩ := exists_regular_smoothed_detector χ hχ hρ M hM
+  have hrect := Complex.integral_boundary_rect_eq_zero_of_differentiableOn F z w
+    (hd.mono (fun s hs ↦ by
+      have hx := hs.1.1
+      rw [min_eq_left (hl.le.trans hr.le)] at hx
+      intro h
+      rw [h, Complex.neg_re, Complex.one_re] at hx
+      exact hz.not_ge hx))
+  have hh (b : ℝ) (h : b ≠ 0) (x : ℝ) :
+      F (x + b * Complex.I) = _ := he _ (fun e ↦ h (by
+        simpa only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+          Complex.I_im, mul_one, zero_mul, add_zero, zero_add, Complex.zero_im] using
+          congrArg Complex.im e))
+  have hv (a : ℝ) (h : a ≠ 0) (y : ℝ) :
+      F (a + y * Complex.I) = _ := he _ (fun e ↦ h (by
+        simpa only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+          mul_zero, Complex.ofReal_im, zero_mul, sub_zero, add_zero, Complex.zero_re] using
+          congrArg Complex.re e))
+  simpa only [hh _ hb.ne, hh _ ht.ne', hv _ hr.ne', hv _ hl.ne] using hrect
+
+/-- Above unit absolute height, an Abel bound for the nonprincipal L-function
+and the two kernel denominators give reciprocal height decay, uniform wherever
+the shifted real part is bounded below and the multiplier is bounded. -/
+theorem smoothed_detector_norm_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (ρ s m : ℂ)
+    {δ B : ℝ} (hδ : 0 < δ) (hre : δ ≤ (ρ + s).re) (hm : ‖m‖ ≤ B)
+    (ht : 1 ≤ |s.im|) :
+    ‖χ.LFunction (ρ + s) * m / (s * (s + 1))‖ ≤
+      (q : ℝ) * (‖ρ‖ + 1) * B / (δ * |s.im|) := by
+  have hs := ht.trans (Complex.abs_im_le_norm s)
+  have ht' : |s.im| ≤ ‖s + 1‖ := by
+    simpa only [Complex.add_im, Complex.one_im, add_zero] using Complex.abs_im_le_norm (s + 1)
+  have hsum : ‖ρ + s‖ ≤ (‖ρ‖ + 1) * ‖s‖ :=
+    (norm_add_le ρ s).trans (by nlinarith only [mul_le_mul_of_nonneg_left hs (norm_nonneg ρ)])
+  have hL := (le_div_iff₀ (hδ.trans_le hre)).mp (norm_lFunction_le hq hχ (hδ.trans_le hre))
+  have hnum := (mul_le_mul_of_nonneg_left hre (norm_nonneg (χ.LFunction (ρ + s)))).trans
+    (hL.trans (mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg q)))
+  have hfac := mul_le_mul_of_nonneg_right hnum (norm_nonneg m)
+  have hB := (norm_nonneg m).trans hm
+  have hpos := zero_lt_one.trans_le ht
+  rw [norm_div, norm_mul, norm_mul, div_le_div_iff₀
+    (mul_pos (zero_lt_one.trans_le hs) (hpos.trans_le ht')) (mul_pos hδ hpos)]
+  calc
+    _ ≤ ((q : ℝ) * ((‖ρ‖ + 1) * ‖s‖) * ‖m‖) * |s.im| := by
+      convert mul_le_mul_of_nonneg_right hfac hpos.le using 1
+      ring
+    _ ≤ ((q : ℝ) * ((‖ρ‖ + 1) * ‖s‖) * B) * ‖s + 1‖ := by gcongr
+    _ = _ := by ring
+
+/-- The shifted Graham mollifier is entire for every shift and both cutoffs.
+Its finite sum involves only positive bases, so each complex power is entire
+in the contour variable. This verifies the multiplier premise for shifting
+the smoothed detector through a zero. -/
+theorem differentiable_graham_mollifier {q : ℕ} (χ : DirichletCharacter ℂ q)
+    (U V : ℕ) (ρ : ℂ) :
+    Differentiable ℂ (fun s : ℂ ↦ ∑ d ∈ Finset.Icc 1 V,
+      (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-(ρ + s))) := by
+  apply Differentiable.fun_sum
+  intro d hd
+  have hd₀ : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Finset.mem_Icc.mp hd).1)
+  exact (((differentiable_id.const_add ρ).neg.const_cpow (Or.inl hd₀)).const_mul _)
+
+/-- The Graham mollifier has norm at most its upper cutoff throughout the
+closed right half-plane. Each character twist and each power has norm at most
+one, so the absolute mass of the Graham weights bounds the entire sum. -/
+theorem graham_mollifier_norm_le {q U V : ℕ} (χ : DirichletCharacter ℂ q)
+    (hU : 0 < U) (hUV : U ≤ V) (z : ℂ) (hz : 0 ≤ z.re) :
+    ‖∑ d ∈ Finset.Icc 1 V,
+      (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-z)‖ ≤ (V : ℝ) := by
+  apply (norm_sum_le _ _).trans
+  apply (Finset.sum_le_sum _).trans (Arithmetic.graham_abs_mass_le hU hUV)
+  intro d hd
+  have hd₁ := (Finset.mem_Icc.mp hd).1
+  have hn : ‖(d : ℂ) ^ (-z)‖ = (d : ℝ) ^ (-z.re) := by
+    simpa only [Complex.ofReal_natCast, Complex.neg_re] using
+      Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos.mpr hd₁) (-z)
+  rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, hn]
+  apply (mul_le_of_le_one_right (mul_nonneg (abs_nonneg _) (norm_nonneg _))
+    (Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hd₁) (neg_nonpos.mpr hz))).trans
+  exact mul_le_of_le_one_right (abs_nonneg _) (χ.norm_le_one _)
+
+/-- For the Graham mollifier of length V at a shifted argument with real part
+at least δ > 0, the linear smoothing kernel gives uniform reciprocal-height
+decay with explicit constant q (‖ρ‖ + 1) V / δ on horizontal edges. -/
+theorem graham_smoothed_detector_norm_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V)
+    (ρ s : ℂ) {δ : ℝ} (hδ : 0 < δ) (hre : δ ≤ (ρ + s).re) (ht : 1 ≤ |s.im|) :
+    ‖χ.LFunction (ρ + s) * (∑ d ∈ Finset.Icc 1 V,
+      (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-(ρ + s))) /
+      (s * (s + 1))‖ ≤ (q : ℝ) * (‖ρ‖ + 1) * V / (δ * |s.im|) := by
+  exact smoothed_detector_norm_le hq hχ ρ s _ hδ hre
+    (graham_mollifier_norm_le χ hU hUV _ (hδ.le.trans hre)) ht
+
+/-- Integrating the explicit Graham detector bound across a horizontal segment
+of width b - a costs only that width. Both signs of the height are allowed,
+so the estimate applies to both horizontal sides of the contour. -/
+theorem graham_horizontal_integral_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V)
+    (ρ : ℂ) {a b t δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) (ha : δ ≤ ρ.re + a)
+    (ht : 1 ≤ |t|) :
+    ‖∫ x : ℝ in a..b, let s : ℂ := x + t * Complex.I
+      χ.LFunction (ρ + s) * (∑ d ∈ Finset.Icc 1 V,
+        (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-(ρ + s))) /
+        (s * (s + 1))‖ ≤ (q : ℝ) * (‖ρ‖ + 1) * V / (δ * |t|) * |b - a| := by
+  apply intervalIntegral.norm_integral_le_of_norm_le_const
+  intro x hx
+  rw [Set.uIoc_of_le hab] at hx
+  let s : ℂ := x + t * Complex.I
+  have hs : s.im = t := by simp only [s, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+    Complex.ofReal_re, Complex.I_im, mul_one, zero_mul, add_zero, zero_add]
+  have hr : δ ≤ (ρ + s).re := by
+    simpa only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
+      Complex.ofReal_im, zero_mul, sub_zero, add_zero] using
+      ha.trans (add_le_add_right hx.1.le ρ.re)
+  simpa only [hs] using graham_smoothed_detector_norm_le hq hχ hU hUV ρ s hδ hr (hs ▸ ht)
+
+/-- For a measurable function bounded by C/t above R > 0, its squared norm
+is integrable there and the tail integral is at most C²/R. Integrating the
+inverse-square majorant gives an explicit remainder for vertical estimates. -/
+private theorem square_tail_of_reciprocal {f : ℝ → ℂ} (hf : Measurable f)
+    {C R : ℝ} (hR : 0 < R) (h : ∀ t ∈ Set.Ioi R, ‖f t‖ ≤ C / t) :
+    MeasureTheory.IntegrableOn (fun t ↦ ‖f t‖ ^ 2) (Set.Ioi R) ∧
+      (∫ t in Set.Ioi R, ‖f t‖ ^ 2) ≤ C ^ 2 / R := by
+  have hi := (integrableOn_Ioi_rpow_of_lt (by norm_num only : (-2 : ℝ) < -1) hR).const_mul (C ^ 2)
+  have hm : ∀ᵐ t ∂MeasureTheory.volume.restrict (Set.Ioi R),
+      ‖f t‖ ^ 2 ≤ C ^ 2 * t ^ (-2 : ℝ) := by
+    apply (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+    exact Filter.Eventually.of_forall fun t ht ↦ by
+      have hp := pow_le_pow_left₀ (norm_nonneg _) (h t ht) 2
+      simpa only [div_pow, Real.rpow_neg (hR.trans ht).le, Real.rpow_two, div_eq_mul_inv,
+        mul_pow, inv_pow] using hp
+  have hj := hi.mono' (hf.norm.pow_const 2).aestronglyMeasurable
+    (hm.mono fun t ht ↦ by simpa only [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg ‖f t‖)] using ht)
+  refine ⟨hj, (MeasureTheory.integral_mono_ae hj hi hm).trans_eq ?_⟩
+  rw [MeasureTheory.integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num only) hR]
+  norm_num only
+  rw [Real.rpow_neg_one]
+  ring
+
+/-- On either vertical ray above absolute height R ≥ 1, the squared Graham
+detector has integral at most (q (‖ρ‖ + 1) V / δ)² / R. The sign parameter
+parametrizes both rays with positive integration variable. -/
+theorem graham_vertical_square_tail {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V)
+    (ρ : ℂ) {a δ R ε : ℝ} (ha : δ ≤ ρ.re + a) (hδ : 0 < δ) (hR : 1 ≤ R) (hε : |ε| = 1) :
+    let s := fun t : ℝ ↦ (a : ℂ) + (ε * t : ℝ) * Complex.I
+    let M := fun z : ℂ ↦ ∑ d ∈ Finset.Icc 1 V,
+      (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-(ρ + z))
+    let G := fun t ↦ χ.LFunction (ρ + s t) * M (s t) / (s t * (s t + 1))
+    MeasureTheory.IntegrableOn (fun t ↦ ‖G t‖ ^ 2) (Set.Ioi R) ∧
+      (∫ t in Set.Ioi R, ‖G t‖ ^ 2) ≤ ((q : ℝ) * (‖ρ‖ + 1) * V / δ) ^ 2 / R := by
+  intro s M G
+  have hs : Continuous s := by dsimp only [s]; fun_prop
+  have hM : Continuous M := (differentiable_graham_mollifier χ U V ρ).continuous
+  have hL : Continuous (fun t ↦ χ.LFunction (ρ + s t)) :=
+    (χ.differentiable_LFunction hχ).continuous.comp (continuous_const.add hs)
+  apply square_tail_of_reciprocal ((hL.mul (hM.comp hs)).measurable.div
+    (hs.mul (hs.add continuous_const)).measurable) (zero_lt_one.trans_le hR)
+  intro t ht
+  have ht₁ := hR.trans (Set.mem_Ioi.mp ht).le
+  have him : |(s t).im| = t := by
+    simp only [s, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.I_im, mul_one, zero_mul, add_zero, zero_add, abs_mul, hε, one_mul,
+      abs_of_nonneg (zero_le_one.trans ht₁)]
+  have hre : δ ≤ (ρ + s t).re := by
+    simpa only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
+      Complex.ofReal_im, zero_mul, sub_zero, add_zero] using ha
+  change ‖G t‖ ≤ _
+  simpa only [G, M, him, div_div] using graham_smoothed_detector_norm_le hq hχ hU hUV ρ (s t) hδ hre
+    (him.ge.trans' ht₁)
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
