@@ -9,6 +9,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-! # Uniform norm bound for the Miller–Rabin dual Fourier multiplier -/
 
@@ -59,5 +60,45 @@ public theorem dual_multiplier_norm_le (u : ℝ) :
   apply (sq_le_sq₀ (norm_nonneg _) (by norm_num only)).mp
   rw [dual_norm_sq]
   exact dual_sq_le u
+
+private theorem dual_integral_eq (u : ℝ) :
+    let a : ℂ := 1 - (u : ℂ) * Complex.I
+    let b := Real.log (201 / 100)
+    2 * ((∫ t in Set.Iic (0 : ℝ), Complex.exp (a * t)) -
+      (1 / 3 : ℂ) * (∫ t in (0 : ℝ)..b, Complex.exp (a * t))) =
+    2 * ((4 / 3 : ℂ) - (67 / 100) * Complex.exp (-((b * u : ℝ) : ℂ) * Complex.I)) / a := by
+  let a : ℂ := 1 - (u : ℂ) * Complex.I
+  let b := Real.log (201 / 100)
+  have ha : a.re = 1 := by
+    simp only [a, Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.I_re,
+      Complex.I_im, Complex.ofReal_im, mul_zero, zero_mul, sub_zero]
+  have hne : a ≠ 0 := by
+    intro h
+    rw [h, Complex.zero_re] at ha
+    exact zero_ne_one ha
+  have he : Complex.exp (a * (b : ℂ)) =
+      (201 / 100 : ℂ) * Complex.exp (-((b * u : ℝ) : ℂ) * Complex.I) := by
+    rw [show a * (b : ℂ) = (b : ℂ) + -((b * u : ℝ) : ℂ) * Complex.I by
+      rw [Complex.ofReal_mul]
+      dsimp only [a]
+      ring, Complex.exp_add, ← Complex.ofReal_exp, Real.exp_log (by norm_num only)]
+    norm_num only [Complex.ofReal_div, Complex.ofReal_ofNat]
+  change 2 * ((∫ t in Set.Iic (0 : ℝ), Complex.exp (a * t)) -
+      (1 / 3 : ℂ) * (∫ t in (0 : ℝ)..b, Complex.exp (a * t))) = _
+  rw [integral_exp_mul_complex_Iic (by rw [ha]; exact one_pos),
+    integral_exp_mul_complex hne, he]
+  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero]
+  ring
+
+/-- The two pieces of the rescaled dual weight give a Fourier integral
+whose doubled norm is bounded uniformly by `199 / 150`. -/
+public theorem dual_integral_norm_le (u : ℝ) :
+    let a : ℂ := 1 - (u : ℂ) * Complex.I
+    let b := Real.log (201 / 100)
+    ‖2 * ((∫ t in Set.Iic (0 : ℝ), Complex.exp (a * t)) -
+      (1 / 3 : ℂ) * (∫ t in (0 : ℝ)..b, Complex.exp (a * t)))‖ ≤ 199 / 150 := by
+  dsimp only
+  rw [dual_integral_eq u]
+  exact dual_multiplier_norm_le u
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
