@@ -565,6 +565,33 @@ theorem eventually_two_stage_sieve_GRH (hg : GRH.GeneralizedRiemannHypothesis)
   exact fun u hu => theta_four_fifth_power_GRH hg
     ((Nat.le_ceil _).trans (Nat.cast_le.mpr (hx₂.trans hu)))
 
+/-- Under GRH, two distinct positive rates below entropy give the second-stage primes
+at every fixed nonnegative target exponent. The larger rate counts seed factors and
+the smaller rate selects factors, absorbing the sieve loss. -/
+theorem eventually_two_stage_primes_GRH (hg : GRH.GeneralizedRiemannHypothesis)
+    {r b θ η ε B : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (hbe : b < seedEntropy r)
+    (hθ : 0 < θ) (hθ' : θ < 1 / 2) (hη : 0 < η) (hε : 0 < ε) (hB : 0 ≤ B) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let x := ⌊Real.exp ((r / θ + η) * (z : ℝ))⌋₊
+      let R := Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ))
+      let s := ⌊Real.exp (b * ((z : ℝ) / Real.log z))⌋₊
+      let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+      ∀ T q : ℕ, (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+        ∃ L, 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ p ∈ L.primeFactors, p ≤ x) ∧
+          (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
+          ∃ k ∈ positiveCoprimeParameters L (u ^ 3), ∃ P : Finset ℕ, T < P.card ∧
+            ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
+              ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+  obtain ⟨a, hba, ha⟩ := exists_between hbe
+  obtain ⟨t₀, ht⟩ := eventually_two_stage_sieve_GRH (B := B) hg hr hr₁ (hb.trans hba) ha
+    hθ hθ' hη hε
+  filter_upwards [ht, eventually_seed_sieve_margin (add_pos (div_pos hr hθ) hη).le hb hba hB,
+    eventually_floor_exp_scale_ge (hb.trans hba), eventually_floor_exp_scale_ge hb,
+    Filter.eventually_ge_atTop (max t₀ 2)] with z ht hm hza hzb hz
+  dsimp only at ht hm ⊢
+  exact ht _ _ (((le_max_left _ _).trans hz).trans hza) (((le_max_right _ _).trans hz).trans hzb)
+    (Nat.floor_le (Real.exp_pos _).le) hm
+
 /-- At a fixed primorial scale under GRH, the explicit seed and theta estimates
 supply both stages at the indicated logarithmic cutoff for `0 ≤ B ≤ 3`. -/
 theorem eighths_two_stage_at_GRH (hg : GRH.GeneralizedRiemannHypothesis) {B : ℝ} {z : ℕ}

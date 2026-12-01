@@ -2627,6 +2627,75 @@ theorem seed_sieve_log_le {ρ : ℝ} (hρ : 0 ≤ ρ) {z : ℕ} (hz : 5 ≤ (3 -
     _ ≤ (s : ℝ) * (3 * (z : ℝ)) := mul_le_mul_of_nonneg_left hh (Nat.cast_nonneg s)
     _ = _ := by ring
 
+/-- Any fixed exponential prime cutoff admits the rounded sieve estimate with an
+extra factor exponential in the selection count, once that count exceeds the scale. -/
+theorem seed_sieve_log_le_exp {ρ : ℝ} (hρ : 0 ≤ ρ) {z s : ℕ} (hz : 1 ≤ z)
+    (hs : 5 * (ρ / 2 + 1) ≤ (s : ℝ)) :
+    let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+    let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+    Real.log ((u ^ 5 : ℕ) : ℝ) ≤ Real.exp s * (3 * (s : ℝ) * z) := by
+  let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+  have hX := Real.one_le_exp (mul_nonneg hρ (Nat.cast_nonneg z))
+  have hx : 0 < x := Nat.le_floor (by simpa only [Nat.cast_one] using hX : ((1 : ℕ) : ℝ) ≤ _)
+  have hlog := Real.log_le_log (Nat.cast_pos.mpr hx) (Nat.floor_le (Real.exp_pos _).le)
+  rw [Real.log_exp] at hlog
+  have htwo : Real.log 2 ≤ 1 := by
+    simpa only [show (2 : ℝ) - 1 = 1 by norm_num only] using
+      Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+  have hz' : (1 : ℝ) ≤ z := Nat.one_le_cast.mpr hz
+  have hsz := mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg z)
+  have he := Real.add_one_le_exp (s : ℝ)
+  have hbig := mul_le_mul_of_nonneg_right
+    (show (s : ℝ) ≤ 3 * Real.exp s by linarith only [he, Real.exp_pos (s : ℝ)]) (Nat.cast_nonneg z)
+  have hcoef : 5 * (Real.log x / 2 + Real.log 2) ≤ 3 * Real.exp s * z := by
+    linarith only [hz', hsz, hbig, hlog, htwo]
+  refine (fixed_factor_sieve_scale hx s).2.trans ?_
+  nlinarith only [mul_le_mul_of_nonneg_left hcoef (Nat.cast_nonneg s)]
+
+/-- A strict gap between the seed and selection rates pays for the second-stage
+binomial margin at every fixed nonnegative prime scale and target exponent. -/
+theorem eventually_seed_sieve_margin {ρ A b B : ℝ} (hρ : 0 ≤ ρ) (hb : 0 < b)
+    (hgap : b < A) (hB : 0 ≤ B) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let w := (z : ℝ) / Real.log z
+      let t := ⌊Real.exp (A * w)⌋₊
+      let s := ⌊Real.exp (b * w)⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+      ∀ M T q : ℕ, t ≤ 2 * M → (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+        16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < (M.choose s : ℝ) := by
+  obtain ⟨a, hba, ha⟩ := exists_between hgap
+  filter_upwards [eventually_seed_factors_after_loss (hb.trans hba).le ha 0,
+    eventually_floor_exp_scale_ge hb, eventually_fixed_factor_sieve_margin hba
+      (show 0 ≤ B + 2 by linarith only [hB]), Filter.eventually_ge_atTop (1 : ℕ),
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop (5 * (ρ / 2 + 1))]
+    with z hm hs hmargin hz hzρ
+  dsimp only at hm hmargin ⊢
+  intro M T q hM hT hq
+  let s := ⌊Real.exp (b * ((z : ℝ) / Real.log z))⌋₊
+  have hs' : (1 : ℝ) ≤ s := Nat.one_le_cast.mpr (hz.trans hs)
+  have he := Real.add_one_le_exp (s : ℝ)
+  have hceil := (Nat.ceil_lt_add_one (Real.exp_pos (s : ℝ)).le).le
+  have hc : (⌈Real.exp (s : ℝ)⌉₊ : ℝ) ≤ Real.exp s * Real.exp s := by
+    nlinarith only [hceil, he, hs', mul_nonneg (Real.exp_pos (s : ℝ)).le
+      (show 0 ≤ Real.exp s - 2 by linarith only [he, hs'])]
+  have hT' := mul_le_mul hT hc (Nat.cast_nonneg _) (Real.exp_pos _).le
+  rw [← Real.exp_add, ← Real.exp_add] at hT'
+  have hid : B * (s : ℝ) + (s + s) = (B + 2) * s := by ring
+  rw [hid] at hT'
+  have hq' := hq.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
+    (show B ≤ B + 2 by linarith only) (Nat.cast_nonneg s)))
+  have h := hmargin M s (T * ⌈Real.exp (s : ℝ)⌉₊) q hs
+    (by simpa only [Nat.sub_zero] using hm M hM) (Nat.floor_le (Real.exp_pos _).le)
+    (by simpa only [Nat.cast_mul] using hT') hq' _ (le_refl _)
+  rw [Nat.cast_mul] at h
+  have hl := seed_sieve_log_le_exp hρ hz (hzρ.trans (Nat.cast_le.mpr hs))
+  have hbase : 0 ≤ 3 * (s : ℝ) * z := by positivity
+  have hscale := hl.trans (mul_le_mul_of_nonneg_right (Nat.le_ceil (Real.exp (s : ℝ))) hbase)
+  exact lt_of_le_of_lt (by
+    nlinarith only [mul_le_mul_of_nonneg_left hscale
+      (show 0 ≤ 16 * (T : ℝ) by positivity)]) h
+
 /-- At the eight-part seed scale the rounded sieve prime cutoff has
 logarithm at most `3*s*z`. This is the cutoff estimate used to absorb
 the second-stage counting loss. -/
