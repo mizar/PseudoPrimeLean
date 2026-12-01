@@ -2076,6 +2076,18 @@ theorem eventually_floor_exp_scale_ge {b : ℝ} (hb : 0 < b) :
   filter_upwards [eventually_log_sq_le hb, Filter.eventually_ge_atTop (2 : ℕ)] with z hsq hz
   exact floor_exp_scale_ge_at hz hsq
 
+/-- At every fixed positive exponential seed rate, the rounded factor count
+eventually dominates the square of the primorial scale. -/
+theorem eventually_sq_le_seed_count {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ z : ℕ in Filter.atTop, (z : ℝ) ^ 2 ≤ (⌊Real.exp (b * (z / Real.log z))⌋₊ : ℕ) := by
+  filter_upwards [eventually_floor_exp_scale_ge (half_pos hb)] with z hz
+  have h := (Nat.cast_le (α := ℝ)).mpr hz
+  have he := h.trans (Nat.floor_le (Real.exp_pos _).le)
+  have hs := pow_le_pow_left₀ (Nat.cast_nonneg z) he 2
+  rw [← Real.exp_natCast_mul, Nat.cast_ofNat, show (2 : ℝ) * (b / 2 * (z / Real.log z)) =
+    b * (z / Real.log z) by ring] at hs
+  exact_mod_cast (Nat.le_floor (show ((z ^ 2 : ℕ) : ℝ) ≤ _ by simpa only [Nat.cast_pow] using hs))
+
 /-- At a rounded fifth-power cutoff, the displayed linear budget pays
 for the ceiling of the square root and leaves a bound of `3*s*z`. -/
 theorem seed_sieve_log_le {ρ : ℝ} (hρ : 0 ≤ ρ) {z : ℕ} (hz : 5 ≤ (3 - 5 * ρ / 2) * (z : ℝ))
@@ -2450,12 +2462,35 @@ theorem eventually_eighths_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 
   intro M T q hM hT hq
   simpa only [Nat.sub_zero] using hmargin M 0 T q hM le_rfl hT hq
 
+/-- Every prime factor of the second-stage modulus 4d has squared logarithm
+below log d when the seed cutoff and lower divisor threshold fit the sieve scale. -/
+theorem seed_modulus_factor_log_sq {L d x s : ℕ} (hL : L ≠ 0) (hd : d ∣ L)
+    (hs : 2 ≤ s) (hx : (Real.log x) ^ 2 ≤ s) (hcut : ⌊Real.exp (s : ℝ)⌋₊ < d)
+    (hfac : ∀ p ∈ L.primeFactors, p ≤ x) {p : ℕ} (hp : p.Prime) (hpd : p ∣ d * 4) :
+    (Real.log p) ^ 2 < Real.log d := by
+  have he := (Nat.floor_lt (Real.exp_pos _).le).mp hcut
+  have hsd := Real.log_lt_log (Real.exp_pos _) he
+  rw [Real.log_exp] at hsd
+  apply lt_of_le_of_lt _ hsd
+  rcases hp.dvd_mul.mp hpd with h | h
+  · have hpx := hfac p (Nat.mem_primeFactors.mpr ⟨hp, h.trans hd, hL⟩)
+    exact (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hp.pos))
+      (Real.log_le_log (Nat.cast_pos.mpr hp.pos) (Nat.cast_le.mpr hpx)) 2).trans hx
+  · have ht : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+      ((hp.dvd_mul.mp (show p ∣ 2 * 2 from h)).elim id id)
+    subst p
+    have hg := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+    have hl := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
+    have hh : (2 : ℝ) ≤ s := by exact_mod_cast hs
+    norm_num only [Nat.cast_ofNat] at ⊢
+    nlinarith only [hh, hg, hl, mul_nonneg hl (sub_nonneg.mpr hg)]
+
 /-- Second-stage theta supply for a squarefree seed with the stated prime cutoff.
 At its rounded sieve scale, only surviving divisors above q and the CRT class
 selecting primes congruent to three modulo four enter the pair count. -/
 abbrev SeedDivisorTheta (u D : ℕ) : Prop :=
   ∀ x s L q : ℕ, ⌊Real.exp (s : ℝ)⌋₊ ≤ q → 2 ≤ s → u = ⌈Real.sqrt (x : ℝ)⌉₊ ^ s →
-    Squarefree L → L.Coprime 4 → (∀ p ∈ L.primeFactors, p ≤ x) →
+    (Real.log x) ^ 2 ≤ s → Squarefree L → L.Coprime 4 → (∀ p ∈ L.primeFactors, p ≤ x) →
     ∃ E : Finset ℕ, E.card ≤ D ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
       ∀ d : ℕ, d ∣ L → q < d → d ≤ u ^ 2 → (∀ e ∈ E, ¬e ∣ d * 4) →
         ∀ hd4 : d.Coprime 4, ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
@@ -2499,9 +2534,10 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
     Real.tendsto_exp_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num only))
   have hx := (tendsto_nat_floor_atTop.comp hX).eventually_ge_atTop (max (2 ^ 56) U₀)
   filter_upwards [hfirst, hseed, eventually_third_sieve_margin D₂ (hB.trans (le_max_left B 1)),
+    eventually_sq_le_seed_count (b := b) (by norm_num only [b, β]),
     eventually_floor_exp_scale_ge (b := A) (by norm_num only [A, β]),
     eventually_floor_exp_scale_ge (b := b) (by norm_num only [b, β]), hx,
-    Filter.eventually_ge_atTop (max 2 t₀)] with z hfirst hseed hmargin ht hs hx hz
+    Filter.eventually_ge_atTop (max 2 t₀)] with z hfirst hseed hmargin hsqz ht hs hx hz
   dsimp only at hfirst hseed hmargin ⊢
   intro T q hT hq
   let w := (z : ℝ) / Real.log z
@@ -2558,9 +2594,14 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
   have hQ : (Q : ℝ) ≤ Real.exp (max B 1 * s) := by
     rw [show Q = _ from rfl, Nat.cast_max]
     exact max_le (hq.trans hB') ((Nat.floor_le (Real.exp_pos _).le).trans hs')
+  have hlogx : Real.log x ≤ z := by
+    apply (Real.log_le_log (Nat.cast_pos.mpr hx₀) (Nat.floor_le (Real.exp_pos _).le)).trans
+    rw [Real.log_exp]
+    exact mul_le_of_le_one_left (Nat.cast_nonneg z) (by norm_num only)
+  have hsmooth := (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hx₀)) hlogx 2).trans hsqz
   obtain ⟨E₂, hE₂, he₂, he₂₄, hθ₂⟩ :=
     hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L Q
-      (le_max_right _ _) hs₂ rfl hsq hL4 (fun p h ↦ (hp p h).2)
+      (le_max_right _ _) hs₂ rfl hsmooth hsq hL4 (fun p h ↦ (hp p h).2)
   have hcount := hmargin L.primeFactors.card E₂.card T Q hhalf hE₂ (hT.trans hB') hQ
   obtain ⟨k, hk, P, hP, hprimes⟩ :=
     fixed_factor_second_stage_primes hx₀ hsq (fun p h ↦ (hp p h).2) hL4 E₂ Q s T he₂ he₂₄
