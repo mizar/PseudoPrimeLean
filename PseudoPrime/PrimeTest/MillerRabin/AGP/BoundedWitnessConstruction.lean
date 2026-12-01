@@ -1843,6 +1843,126 @@ theorem bounded_bases_of_two_stage_margins {J D Xθ z X Y s : ℕ} (W : Finset �
           (Nat.pow_le_pow_right (Nat.mul_pos hRs (pow_pos (Nat.zero_lt_of_lt hy) 3)) hcap)),
       hcar, hpass⟩
 
+/-- A squarefree first-stage seed with t/2 ≤ ω(L) ≤ t and prime factors between
+60t and R gives a passing Carmichael witness at any admissible even scale Y.
+The narrow supply is used only at Y; the margin pays for forbidden primes and rank. -/
+theorem bounded_bases_of_mixed_seed {J D Xθ L R Y s K : ℕ} (W : Finset ℕ) (hJ : 1 ≤ J)
+    (hsupply : AnalyticNumberTheory.AGP.NarrowThetaSupply J D Xθ) (hs : 0 < s)
+    (hR : 2 ≤ R) (hsq : Squarefree L) (hlower : s ≤ 2 * L.primeFactors.card)
+    (hc : L.primeFactors.card ≤ s) (hp : ∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ R)
+    (hcap : totientProductCap L ≤ K) (hY : Xθ ≤ Y) (hlarge : 2 ^ 56 ≤ Y)
+    (heven : Even Y) (hpow : (4 * R ^ s) ^ J ≤ Y) (hW : ∀ b ∈ W, 0 < b)
+    (hmargin : (2 ^ squareClassRank W * (K - 1) : ℕ) +
+        4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) / (Y : ℝ) ^ 3 <
+      (1 / ((s : ℝ) * Real.log R + 3 * Real.log Y) - 7 / (150 * Real.log Y)) *
+        ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ)) :
+    ∃ n : ℕ, n ≤ (R ^ s * Y ^ 3) ^ K ∧
+      Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  have hposL := Nat.pos_of_ne_zero hsq.ne_zero
+  obtain ⟨p, hmem⟩ := Finset.card_pos.mp (show 0 < L.primeFactors.card by
+    by_contra! h; linarith only [hlower, hs, h])
+  have hbig : 4 < p := by linarith only [(hp p hmem).1, hs]
+  have hL := (by decide : 2 < 4).trans (hbig.trans_le (Nat.le_of_dvd hposL
+    (Nat.dvd_of_mem_primeFactors hmem)))
+  have hL4 : L.Coprime 4 := by
+    by_contra hn
+    obtain ⟨q, hq, hqL, hq4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hn
+    have hq' := hp q (Nat.mem_primeFactors.mpr ⟨hq, hqL, hsq.ne_zero⟩)
+    linarith only [hq'.1, hs, Nat.le_of_dvd (by decide : 0 < 4) hq4]
+  have hld := ArithmeticFunction.carmichael_dvd (Nat.dvd_of_mem_primeFactors hmem)
+  rw [ArithmeticFunction.carmichael_of_prime (Nat.prime_of_mem_primeFactors hmem)] at hld
+  have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
+    (show 3 ≤ p - 1 from Nat.le_sub_of_add_le hbig.le).trans
+      (Nat.le_of_dvd (Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient _)
+        (Nat.totient_pos.mpr hposL)) hld)
+  have hLR : L ≤ R ^ s := (Nat.prod_primeFactors_of_squarefree hsq ▸
+    Finset.prod_le_pow_card L.primeFactors id R (fun q hq ↦ (hp q hq).2)).trans
+      (Nat.pow_le_pow_right (by linarith only [hR]) hc)
+  have hRs : 0 < R ^ s := hposL.trans_le hLR
+  have hrec : (∑ p ∈ L.primeFactors, ((p : ℝ) - 1)⁻¹) ≤ 1 / 60 := by
+    have ht : (0 : ℝ) < s := Nat.cast_pos.mpr hs
+    calc
+      _ ≤ ∑ _p ∈ L.primeFactors, (60 * (s : ℝ))⁻¹ := by
+        apply Finset.sum_le_sum
+        intro q hq
+        have h : 60 * (s : ℝ) + 1 ≤ q := by
+          exact_mod_cast (show 60 * s + 1 ≤ q from (hp q hq).1)
+        exact (inv_anti₀ (mul_pos (by norm_num only) ht) (by linarith only [h]))
+      _ ≤ (s : ℝ) * (60 * (s : ℝ))⁻¹ := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) (inv_nonneg.mpr (by positivity))
+      _ = _ := by field_simp [ht.ne']
+  obtain ⟨A, hA, hd, hθ⟩ := AnalyticNumberTheory.AGP.proper_divisors_of_narrow_supply hsupply hY
+    ((Nat.pow_le_pow_left (Nat.mul_le_mul_left 4 hLR) _).trans hpow) hsq hL4 rfl
+  have hhalf : s / 2 ≤ L.primeFactors.card :=
+    (Nat.div_le_div_right hlower).trans_eq (Nat.mul_div_cancel_left _ (by decide : 0 < 2))
+  have hcard := (Nat.sub_le_sub_right (Nat.pow_le_pow_right (by decide : 0 < 2)
+    (Nat.sub_le_sub_right hhalf D)) 1).trans hA
+  have hRsY : R ^ s ≤ Y :=
+    (Nat.le_mul_of_pos_left _ (by decide : 0 < 4)).trans
+      ((Nat.le_self_pow (Nat.ne_of_gt hJ) _).trans hpow)
+  have hy : 1 < Y := (by decide : 1 < (2 : ℕ) ^ 56).trans_le hlarge
+  have hlog :=
+    Real.log_le_log
+      (Nat.cast_pos.mpr (Nat.mul_pos (Nat.zero_lt_of_lt hL) (pow_pos (Nat.zero_lt_of_lt hy) 3)))
+      (Nat.cast_le.mpr (Nat.mul_le_mul_right (Y ^ 3) hLR))
+  have hpos : 0 < Real.log ((L * Y ^ 3 : ℕ) : ℝ) :=
+    Real.log_pos
+      (Nat.one_lt_cast.mpr
+        (((by decide : 1 < 2).trans hL).trans_le
+          (Nat.le_mul_of_pos_right _ (pow_pos (Nat.zero_lt_of_lt hy) 3))))
+  have hlog' : Real.log ((L * Y ^ 3 : ℕ) : ℝ) ≤ (s : ℝ) * Real.log R + 3 * Real.log Y := by
+    apply hlog.trans_eq
+    change Real.log ((R ^ s * Y ^ 3 : ℕ) : ℝ) = _
+    rw [Nat.cast_mul (R ^ s),
+      Real.log_mul (Nat.cast_pos.mpr hRs).ne'
+        (Nat.cast_pos.mpr (pow_pos (Nat.zero_lt_of_lt hy) 3)).ne']
+    simp only [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
+  let a := 1 / ((s : ℝ) * Real.log R + 3 * Real.log Y) - 7 / (150 * Real.log Y)
+  let B := 2 ^ (s / 2 - D) - 1
+  have ha : 0 ≤ a := by
+    by_contra! hn
+    have hneg := mul_nonpos_of_nonpos_of_nonneg hn.le (Nat.cast_nonneg B : (0 : ℝ) ≤ B)
+    have hzero :
+      0 ≤
+        (↑(2 ^ squareClassRank W * (K - 1) : ℕ) : ℝ) +
+          4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) /
+            (Y : ℝ) ^ 3 :=
+      add_nonneg (Nat.cast_nonneg _)
+        (div_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+          (pow_nonneg (Nat.cast_nonneg _) _))
+    exact (not_lt_of_ge hneg) (hzero.trans_lt hmargin)
+  have hright :=
+    mul_le_mul (sub_le_sub_right (one_div_le_one_div_of_le hpos hlog') (7 / (150 * Real.log Y)))
+      (Nat.cast_le.mpr hcard) (Nat.cast_nonneg B)
+      (ha.trans (sub_le_sub_right (one_div_le_one_div_of_le hpos hlog') _))
+  let Q := (AnalyticNumberTheory.AGP.shiftedPrimePairs A L Y).image (fun z ↦ z.2 * z.1 + 1)
+  have hforb :=
+    AnalyticNumberTheory.AGP.forbidden_three_mod_four_card L W Q
+      (by
+        intro p hp
+        obtain ⟨⟨d, k⟩, ho, rfl⟩ := Finset.mem_image.mp hp
+        simpa only [Nat.mul_comm k d] using
+          (AnalyticNumberTheory.AGP.mem_shiftedPrimePairs.mp ho).2.2.2.2)
+  have hforb := hforb.trans (Nat.add_le_add_left hc _)
+  have hloss :=
+    div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hforb : (_ : ℝ) ≤ _)
+        (by norm_num only : (0 : ℝ) ≤ 4))
+      (pow_nonneg (Nat.cast_nonneg Y : (0 : ℝ) ≤ Y) 3)
+  obtain ⟨n, _, hn, hcar, hpass⟩ :=
+    bounded_witness_of_preaveraged_forbidden (C := 0) W A hlarge heven hL (hLR.trans hRsY) hL4 hlam
+      hW (fun d ho ↦ ⟨(hd d ho).1, (hd d ho).2.1⟩) (fun d ho ↦ (hd d ho).2.2) hrec hθ
+      ((add_le_add (Nat.cast_le.mpr (Nat.mul_le_mul_left _ (Nat.sub_le_sub_right hcap 1)))
+            hloss).trans_lt
+        (hmargin.trans_le hright))
+  exact
+    ⟨n,
+      hn.trans
+        ((Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hLR) _).trans
+          (Nat.pow_le_pow_right (Nat.mul_pos hRs (pow_pos (Nat.zero_lt_of_lt hy) 3)) hcap)),
+      hcar, hpass⟩
+
 /-- Under GRH the two-stage witness bound uses X = max(65536,N) and needs no
 exceptional-conductor budget. The two strict numerical margins use only z, s, Y and W. -/
 theorem bounded_bases_of_grh_margins {z s Y : ℕ} (W : Finset ℕ)
