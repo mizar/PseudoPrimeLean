@@ -1388,6 +1388,8 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
                                       (fun o ↦
                                         (v o).re < 1 - b / Real.log R ∧
                                           (β < (v o).re ∨ H < |(v o).im|) ∧
+                                          ¬DirichletLFunction.LogFreeDensity.inConductorEdge
+                                            x δ o ∧
                                           1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x +
                                             (v o).re ∧
                                           (γ < (v o).re ∨
@@ -1403,7 +1405,7 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
   obtain ⟨H, hH, Y, hY, hf⟩ := theta_of_divisor_remainder (k := k) hlo hτ hβ hb
   obtain ⟨V, hV⟩ :=
     Filter.eventually_atTop.mp
-      (DirichletLFunction.LogFreeDensity.conductor_height_remainder
+      (DirichletLFunction.LogFreeDensity.conductor_edge_remainder
         (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD))
         γ hγ δ hδ)
   refine ⟨H, hH, max Y V, hY.trans (le_max_left _ _), ?_⟩
@@ -1447,6 +1449,7 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
                         (fun o ↦
                           (v o).re < 1 - b / Real.log R ∧
                             (β < (v o).re ∨ H < |(v o).im|) ∧
+                            ¬DirichletLFunction.LogFreeDensity.inConductorEdge x δ o ∧
                             1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x +
                               (v o).re ∧
                             (γ < (v o).re ∨
@@ -1466,7 +1469,7 @@ theorem divisor_window_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (h�
   classical
   obtain ⟨Y, hY⟩ :=
     Filter.eventually_atTop.mp
-      (DirichletLFunction.LogFreeDensity.conductor_height_remainder
+      (DirichletLFunction.LogFreeDensity.conductor_edge_remainder
         (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD))
         γ hγ δ hδ)
   have hp : (0 : ℝ) < 1 - 83 / 200 := by norm_num only
