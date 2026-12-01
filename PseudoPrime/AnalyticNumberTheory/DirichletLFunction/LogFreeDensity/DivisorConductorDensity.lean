@@ -1900,16 +1900,38 @@ theorem log_packet_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 2
   ext o
   simp only [Finset.mem_filter, p, not_and_or, not_le]
 
-/-- Choosing the largest natural height below each conductor cutoff removes all
-initial-strip zeros whose rounded ordinate plus one quarter fits within the conductor cutoff. -/
-theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 20000000)
-    (hγ : γ < 11833547 / 20000000 := by norm_num only) :
+/-- Eventual mixed-height remainder bound at a fixed distribution exponent and real edge. -/
+private def MixedPacketWindow (θ γ : ℝ) : Prop :=
+  ∀ {v : ℝ}, 0 < v →
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ L →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ θ →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            v * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      γ < (occurrenceValue o).re ∨
+                        T o.1 < |(occurrenceValue o).im| ∨
+                        initialPacketHeight (o.1.val + 1) < (T o.1 : ℝ) + 1 / 4 ∧
+                          (117 / 200 < (occurrenceValue o).re ∨
+                            ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) < (T o.1 : ℝ) + 1 / 4)),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖
+
+/-- Round the original conductor cutoff down to an integer height in the packet bound. -/
+private theorem base_ordinate_of_window {θ γ : ℝ} (hw : MixedPacketWindow θ γ)
+    {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R L q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
         0 < q →
           S ⊆ occurrenceLedger R σ₀ L →
           (∀ o ∈ S, o.1.val + 1 ∣ q) →
-          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (q : ℝ) ≤ x ^ θ →
           (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
           ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
             ε * x +
@@ -1922,7 +1944,7 @@ theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 2
                           (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4),
                 x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
-  filter_upwards [log_packet_remainder hε γ hγ, Filter.eventually_ge_atTop (1 : ℝ)] with x h hx
+  filter_upwards [hw hε, Filter.eventually_ge_atTop (1 : ℝ)] with x h hx
   intro R L q σ₀ S hq hS hd hmod hlo
   let T (j : Fin R) := ⌊initialPacketHeight (j.val + 1) - 1 / 4⌋₊
   apply (h T S hq hS hd hmod hlo).trans
@@ -1937,7 +1959,7 @@ theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 2
       linarith only [hi]
     have ht : ⌈|(occurrenceValue o).im|⌉₊ ≤ T o.1 := Nat.le_floor hb
     have hf := Nat.floor_le ((Nat.cast_nonneg _).trans hb)
-    rcases hbad with hbad | hbad | hbad
+    rcases hbad with hbad | hbad | ⟨hbad, _⟩
     · exact (not_lt_of_ge hr) hbad
     · exact (not_lt_of_ge ((Nat.le_ceil _).trans (Nat.cast_le.mpr ht))) hbad
     · change initialPacketHeight (o.1.val + 1) < (⌊_⌋₊ : ℝ) + 1 / 4 at hbad
@@ -1945,17 +1967,15 @@ theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 2
   · intro o _ _
     exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
 
-/-- For sufficiently large x the rounded ordinates determine which zeros may be removed
-at cost εx. Below real part 117/200 inclusive the larger conductor power also applies.
-Apply the two height estimates in succession, allocating half the error to each. -/
-theorem mixed_ordinate_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 20000000)
-    (hγ : γ < 11833547 / 20000000 := by norm_num only) :
+/-- Apply the second height cutoff to the residual packet using half the error each time. -/
+private theorem mixed_ordinate_of_window {θ γ : ℝ} (hw : MixedPacketWindow θ γ)
+    {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R L q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
         0 < q →
           S ⊆ occurrenceLedger R σ₀ L →
           (∀ o ∈ S, o.1.val + 1 ∣ q) →
-          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (q : ℝ) ≤ x ^ θ →
           (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
           ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
             ε * x +
@@ -1971,8 +1991,8 @@ theorem mixed_ordinate_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397
                               (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
                 x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
-  filter_upwards [log_height_remainder (half_pos hε) γ hγ,
-    mixed_height_packet_remainder (half_pos hε) γ hγ,
+  filter_upwards [base_ordinate_of_window hw (half_pos hε),
+    hw (half_pos hε),
     Filter.eventually_ge_atTop (1 : ℝ)] with x h₀ h₁ hx
   intro R L q σ₀ S hq hS hd hmod hlo
   let U := S.filter (fun o ↦ γ < (occurrenceValue o).re ∨
@@ -2012,6 +2032,82 @@ theorem mixed_ordinate_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397
       linarith only [hb, hf]
   · intro o _ _
     exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
+
+/-- Choosing the largest natural height below each conductor cutoff removes all
+initial-strip zeros whose rounded ordinate plus one quarter fits within the conductor cutoff. -/
+theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 20000000)
+    (hγ : γ < 11833547 / 20000000 := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ L →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      γ < (occurrenceValue o).re ∨
+                        initialPacketHeight (o.1.val + 1) <
+                          (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  exact base_ordinate_of_window (fun hv ↦ mixed_height_packet_remainder hv γ hγ) hε
+
+/-- For sufficiently large x the rounded ordinates determine which zeros may be removed
+at cost εx. Below real part 117/200 inclusive the larger conductor power also applies.
+Apply the two height estimates in succession, allocating half the error to each. -/
+theorem mixed_ordinate_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 20000000)
+    (hγ : γ < 11833547 / 20000000 := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ L →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      γ < (occurrenceValue o).re ∨
+                        initialPacketHeight (o.1.val + 1) <
+                          (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                          (117 / 200 < (occurrenceValue o).re ∨
+                            ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                              (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  exact mixed_ordinate_of_window (fun hv ↦ mixed_height_packet_remainder hv γ hγ) hε
+
+/-- At level x^(5/12), remove zeros below γ using their rounded ordinates. Below
+117/200 inclusive the additional conductor cutoff d^(1/2000) applies. -/
+theorem five_twelfths_ordinate_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 59 / 100)
+    (hγ : γ < 47203 / 80000 := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ L →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (5 / 12 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      γ < (occurrenceValue o).re ∨
+                        initialPacketHeight (o.1.val + 1) <
+                          (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                          (117 / 200 < (occurrenceValue o).re ∨
+                            ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                              (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  exact mixed_ordinate_of_window (fun hv ↦ five_twelfths_ordinate_window hv γ hγ) hε
 
 /-- A single positive diagonal gap, no larger than the requested gap, absorbs every
 rectangle in a fixed finite family strictly below u+s=1. Thus the family need
