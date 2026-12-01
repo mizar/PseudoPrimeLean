@@ -1093,4 +1093,422 @@ theorem graham_vertical_square_tail {q U V : ℕ} [NeZero q] (hq : 1 < q)
   simpa only [G, M, him, div_div] using graham_smoothed_detector_norm_le hq hχ hU hUV ρ (s t) hδ hre
     (him.ge.trans' ht₁)
 
+/-- A Graham mollifier on a vertical line is the hybrid polynomial with the
+real part absorbed into its coefficients. The complex power splits on positive
+indices, giving access to the fixed-modulus mean-square estimate. -/
+theorem graham_mollifier_eq_hybrid {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (U V : ℕ) (σ t : ℝ) :
+    (∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) *
+      χ n * (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ))) =
+      hybridDirichletPoly (Finset.Icc 1 V) (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ) *
+        (n : ℂ) ^ (-(σ : ℂ)) * χ n) t := by
+  unfold hybridDirichletPoly
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  have hz : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Finset.mem_Icc.mp hn).1)
+  have he : -(⟨σ, t⟩ : ℂ) = -(σ : ℂ) + (-(t : ℂ) * Complex.I) := by
+    apply Complex.ext <;> simp only [Complex.neg_re, Complex.neg_im, Complex.add_re,
+      Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_re, Complex.ofReal_im, neg_zero, mul_zero, mul_one, sub_zero, zero_add,
+      add_zero]
+  rw [he, Complex.cpow_add _ _ hz, Complex.cpow_def_of_ne_zero hz (-(t : ℂ) * Complex.I),
+    ← Complex.natCast_log]
+  simp only [Complex.ofReal_neg, Complex.ofReal_mul]
+  ring_nf
+
+/-- Summing the mollifier's finite-height mean square over every character
+of one modulus costs the hybrid length factor times the weighted coefficient
+energy. The estimate retains the damping from the real part of the line. -/
+theorem graham_mollifier_mean_square {q : ℕ} [NeZero q] (U V : ℕ) (σ T : ℝ) (hT : 1 ≤ T) :
+    (∑ χ : DirichletCharacter ℂ q, ∫ t in (-T)..T,
+      ‖∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) *
+        χ n * (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ))‖ ^ 2) ≤
+      8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+        ∑ n ∈ Finset.Icc 1 V, ‖(Arithmetic.grahamWeight U V n : ℂ) *
+          (n : ℂ) ^ (-(σ : ℂ))‖ ^ 2 := by
+  simp only [graham_mollifier_eq_hybrid]
+  exact fixed_level_hybrid_le _ (fun n hn ↦ Finset.mem_Ioc.mpr (Finset.mem_Icc.mp hn)) T hT _
+
+/-- On and to the right of the critical line, the mollifier's coefficient
+energy costs at most the squared logarithmic width times a harmonic sum.
+This removes any power of the cutoff from the energy factor. -/
+theorem graham_mollifier_energy_le {U V : ℕ} (hU : 0 < U) (hUV : U ≤ V) {σ : ℝ}
+    (hσ : 1 / 2 ≤ σ) :
+    (∑ n ∈ Finset.Icc 1 V, ‖(Arithmetic.grahamWeight U V n : ℂ) *
+      (n : ℂ) ^ (-(σ : ℂ))‖ ^ 2) ≤ Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V) := by
+  have hh := harmonic_le_one_add_log V
+  simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] at hh
+  apply le_trans _ (mul_le_mul_of_nonneg_left hh (sq_nonneg _))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun n hn ↦ ?_
+  obtain ⟨hn₁, hnV⟩ := Finset.mem_Icc.mp hn
+  have hp : (0 : ℝ) < n := Nat.cast_pos.mpr hn₁
+  have he := Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn₁ : (1 : ℝ) ≤ n)
+    (show -σ * 2 ≤ -1 by linarith only [hσ])
+  rw [Real.rpow_neg_one] at he
+  have hnrm := Complex.norm_cpow_eq_rpow_re_of_pos hp (-(σ : ℂ))
+  simp only [Complex.ofReal_natCast, Complex.neg_re, Complex.ofReal_re] at hnrm
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, hnrm, mul_pow,
+    ← Real.rpow_mul_natCast hp.le]
+  exact mul_le_mul (pow_le_pow_left₀ (abs_nonneg _) (Arithmetic.abs_grahamWeight_le hU hUV hn₁ hnV)
+    2)
+    (by simpa only [Nat.cast_ofNat] using he) (Real.rpow_nonneg hp.le _) (sq_nonneg _)
+
+/-- For σ ≥ 1/2 and T ≥ 1, the finite-height second moment of all Graham
+mollifiers at one modulus is bounded by the hybrid length factor times only
+logarithmic losses in V and V/U. This is the mollifier factor of the
+shifted-line detector estimate. -/
+theorem graham_mollifier_hybrid_le {q U V : ℕ} [NeZero q] (hU : 0 < U) (hUV : U ≤ V)
+    {σ T : ℝ} (hσ : 1 / 2 ≤ σ) (hT : 1 ≤ T) :
+    (∑ χ : DirichletCharacter ℂ q, ∫ t in (-T)..T,
+      ‖∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) *
+        χ n * (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ))‖ ^ 2) ≤
+      8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+        (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V)) := by
+  have ht := zero_le_one.trans hT
+  exact (graham_mollifier_mean_square U V σ T hT).trans
+    (mul_le_mul_of_nonneg_left (graham_mollifier_energy_le hU hUV hσ) (by positivity))
+
+/-- A uniform bound B for L on a selected finite family and height window
+transfers the hybrid mollifier estimate to the product, at cost B².
+The nonprincipal condition ensures continuity on the entire window. -/
+theorem graham_product_hybrid_le {q U V : ℕ} [NeZero q] (hU : 0 < U) (hUV : U ≤ V)
+    {σ T B : ℝ} (hσ : 1 / 2 ≤ σ) (hT : 1 ≤ T) (S : Finset (DirichletCharacter ℂ q))
+    (hS : ∀ χ ∈ S, χ ≠ 1)
+    (hB : ∀ χ ∈ S, ∀ t ∈ Set.Icc (-T) T, ‖χ.LFunction ⟨σ, t⟩‖ ≤ B) :
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ))
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨σ, t⟩ * M χ t‖ ^ 2) ≤
+      B ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+        (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))) := by
+  intro M
+  have hab : -T ≤ T := by linarith only [hT]
+  have hz : Continuous (fun t : ℝ ↦ (⟨σ, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (σ : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨σ, t⟩ : ℂ))
+  have hm (χ : DirichletCharacter ℂ q) : Continuous (M χ) := by
+    have hc := (differentiable_graham_mollifier χ U V 0).continuous.comp hz
+    simpa only [Function.comp_def, zero_add, M] using hc
+  have hsum (χ) (hχ : χ ∈ S) :
+      (∫ t in (-T)..T, ‖χ.LFunction ⟨σ, t⟩ * M χ t‖ ^ 2) ≤
+        B ^ 2 * ∫ t in (-T)..T, ‖M χ t‖ ^ 2 := by
+    rw [← intervalIntegral.integral_const_mul]
+    have hc := (χ.differentiable_LFunction (hS χ hχ)).continuous.comp hz
+    apply intervalIntegral.integral_mono_on hab
+      (((hc.mul (hm χ)).norm.pow 2).intervalIntegrable _ _)
+      ((continuous_const.mul ((hm χ).norm.pow 2)).intervalIntegrable _ _)
+    intro t ht
+    change ‖χ.LFunction ⟨σ, t⟩ * M χ t‖ ^ 2 ≤ B ^ 2 * ‖M χ t‖ ^ 2
+    rw [norm_mul, mul_pow]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hB χ hχ t ht) 2)
+      (sq_nonneg _)
+  apply (Finset.sum_le_sum hsum).trans
+  rw [← Finset.mul_sum]
+  apply mul_le_mul_of_nonneg_left _ (sq_nonneg B)
+  apply le_trans _ (graham_mollifier_hybrid_le hU hUV hσ hT (q := q))
+  exact Finset.sum_le_univ_sum_of_nonneg fun χ ↦
+    intervalIntegral.integral_nonneg hab (fun t _ ↦ sq_nonneg _)
+
+/-- For all nonprincipal characters of modulus q > 1, the positive-half-plane
+Abel estimate supplies an unconditional product moment on the finite window.
+The explicit squared factor records the loss from bounding L pointwise. -/
+theorem graham_product_abel_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {σ T : ℝ} (hσ : 1 / 2 ≤ σ) (hT : 1 ≤ T) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ))
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨σ, t⟩ * M χ t‖ ^ 2) ≤
+      (2 * q * (σ + T)) ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+        (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))) := by
+  classical
+  apply graham_product_hybrid_le hU hUV hσ hT _ (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
+  intro χ hχ t ht
+  apply (norm_lFunction_le_two_mul hq (Finset.mem_erase.mp hχ).1 (s := ⟨σ, t⟩) hσ).trans
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply (Complex.norm_le_abs_re_add_abs_im _).trans
+  change |σ| + |t| ≤ σ + T
+  rw [abs_of_nonneg (by linarith only [hσ] : 0 ≤ σ)]
+  exact add_le_add_right (abs_le.mpr ht) σ
+
+/-- On the closed half-plane Re(s) ≥ 1/2 the first M character terms have
+norm at most twice the square root of M. Successive square-root differences
+majorize the absolute terms, including the first one. -/
+private theorem partial_norm_le_two_sqrt {q : ℕ} (χ : DirichletCharacter ℂ q)
+    {s : ℂ} (hs : 1 / 2 ≤ s.re) (M : ℕ) :
+    ‖∑ n ∈ Finset.Icc 1 M, χ n * (n : ℂ) ^ (-s)‖ ≤ 2 * Real.sqrt M := by
+  induction M with
+  | zero => simp only [Nat.cast_zero, Real.sqrt_zero, mul_zero, Finset.Icc_eq_empty_of_lt
+      Nat.zero_lt_one, Finset.sum_empty, norm_zero, le_refl]
+  | succ n ih =>
+    rw [Finset.sum_Icc_succ_top (Nat.succ_le_succ (Nat.zero_le n))]
+    have hp : (0 : ℝ) < n + 1 := by positivity
+    have hu := Real.rpow_le_rpow_of_exponent_le
+      (by linarith only [Nat.cast_nonneg (α := ℝ) n] : (1 : ℝ) ≤ n + 1) (neg_le_neg hs)
+    have hn := Complex.norm_cpow_eq_rpow_re_of_pos hp (-s)
+    rw [Complex.neg_re] at hn
+    rw [Real.rpow_neg hp.le (1 / 2), ← Real.sqrt_eq_rpow] at hu
+    have hterm : ‖χ (n + 1 : ℕ) * ((n + 1 : ℕ) : ℂ) ^ (-s)‖ ≤ (Real.sqrt (n + 1))⁻¹ := by
+      rw [norm_mul]
+      apply (mul_le_of_le_one_left (norm_nonneg _) (χ.norm_le_one _)).trans
+      simpa only [Nat.cast_succ, Complex.ofReal_add, Complex.ofReal_natCast, Complex.ofReal_one,
+        Complex.neg_re] using hn.le.trans hu
+    have hdiff : (Real.sqrt (n + 1))⁻¹ ≤ 2 * (Real.sqrt (n + 1) - Real.sqrt n) := by
+      rw [inv_le_iff_one_le_mul₀ (Real.sqrt_pos.mpr hp)]
+      have hsq := Real.sq_sqrt hp.le
+      have hprev := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) n)
+      nlinarith only [hsq, hprev, sq_nonneg (Real.sqrt (n + 1) - Real.sqrt n)]
+    simp only [Nat.cast_succ] at hterm ⊢
+    exact (norm_add_le _ _).trans (by linarith only [ih, hterm, hdiff])
+
+/-- If M covers the Abel conductor-height factor, the nonprincipal L-value
+on or to the right of the critical line is at most 3 sqrt M. The initial
+sum costs 2 sqrt M and the Abel remainder costs at most sqrt M. -/
+theorem norm_LFunction_le_three_sqrt {q M : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {s : ℂ} (hs : 1 / 2 ≤ s.re) (hM : 0 < M)
+    (hsize : q * (1 + ‖s‖ / s.re) ≤ (M : ℝ)) : ‖χ.LFunction s‖ ≤ 3 * Real.sqrt M := by
+  let P := ∑ n ∈ Finset.Icc 1 M, χ n * (n : ℂ) ^ (-s)
+  have h := norm_partial_sub_LFunction_le hq hχ (by linarith only [hs]) hM
+  have hp := Nat.cast_pos (α := ℝ).mpr hM
+  have he := Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hM) (neg_le_neg hs)
+  rw [Real.rpow_neg hp.le (1 / 2), ← Real.sqrt_eq_rpow] at he
+  have hr : ‖P - χ.LFunction s‖ ≤ Real.sqrt M := by
+    apply h.trans
+    rw [mul_right_comm]
+    apply (mul_le_mul_of_nonneg_right hsize (Real.rpow_nonneg hp.le _)).trans
+    apply (mul_le_mul_of_nonneg_left he hp.le).trans
+    rw [← div_eq_mul_inv, div_le_iff₀ (Real.sqrt_pos.mpr hp), ← sq, Real.sq_sqrt hp.le]
+  have htri := norm_sub_le P (P - χ.LFunction s)
+  rw [sub_sub_cancel] at htri
+  have hP : ‖P‖ ≤ 2 * Real.sqrt M := partial_norm_le_two_sqrt χ hs M
+  linarith only [htri, hr, hP]
+
+/-- At height T choose the integer cutoff just above the largest Abel
+conductor-height factor on the window. The L-value costs at most three
+square roots of the cutoff, leaving a linear loss in the product moment. -/
+theorem graham_product_cutoff_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {σ T : ℝ} (hσ : 1 / 2 ≤ σ) (hT : 1 ≤ T) :
+    let N := ⌈(q : ℝ) * (1 + (σ + T) / σ)⌉₊
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ))
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨σ, t⟩ * M χ t‖ ^ 2) ≤
+      (3 * Real.sqrt N) ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+        (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))) := by
+  classical
+  intro N
+  have hp : 0 < σ := by linarith only [hσ]
+  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) := by positivity
+  apply graham_product_hybrid_le hU hUV hσ hT _ (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
+  intro χ hχ t ht
+  apply norm_LFunction_le_three_sqrt hq (Finset.mem_erase.mp hχ).1 hσ (Nat.ceil_pos.mpr hpos)
+  apply le_trans _ (Nat.le_ceil _)
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg q)
+  apply add_le_add_right
+  apply div_le_div_of_nonneg_right _ hp.le
+  apply (Complex.norm_le_abs_re_add_abs_im _).trans
+  change |σ| + |t| ≤ σ + T
+  rw [abs_of_nonneg hp.le]
+  exact add_le_add_right (abs_le.mpr ht) σ
+
+/-- For real part in (0,1], truncating at M above the conductor-height
+factor bounds the L-value by M^(1-Re s) times a logarithm. In the finite
+sum factor out M^(1-Re s) and sum reciprocals; Abel bounds the remainder. -/
+theorem norm_LFunction_le_cutoff_power {q M : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) (hs' : s.re ≤ 1)
+    (hM : 0 < M) (hsize : q * (1 + ‖s‖ / s.re) ≤ (M : ℝ)) :
+    ‖χ.LFunction s‖ ≤ (M : ℝ) ^ (1 - s.re) * (2 + Real.log M) := by
+  let P := ∑ n ∈ Finset.Icc 1 M, χ n * (n : ℂ) ^ (-s)
+  have hp := Nat.cast_pos (α := ℝ).mpr hM
+  have hh := harmonic_le_one_add_log M
+  simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] at hh
+  have hP : ‖P‖ ≤ (M : ℝ) ^ (1 - s.re) * (1 + Real.log M) := by
+    apply (norm_sum_le _ _).trans
+    apply le_trans _ (mul_le_mul_of_nonneg_left hh (Real.rpow_nonneg hp.le _))
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun n hn ↦ ?_
+    obtain ⟨hn₁, hnM⟩ := Finset.mem_Icc.mp hn
+    have hn₀ := Nat.cast_pos (α := ℝ).mpr hn₁
+    have hnrm := Complex.norm_cpow_eq_rpow_re_of_pos hn₀ (-s)
+    simp only [Complex.ofReal_natCast, Complex.neg_re] at hnrm
+    rw [norm_mul, hnrm]
+    apply (mul_le_of_le_one_left (Real.rpow_nonneg hn₀.le _) (χ.norm_le_one _)).trans
+    rw [← div_eq_mul_inv, le_div_iff₀ hn₀]
+    have he : (n : ℝ) ^ (-s.re) * n = (n : ℝ) ^ (1 - s.re) := by
+      rw [sub_eq_add_neg, Real.rpow_add hn₀, Real.rpow_one, mul_comm]
+    rw [he]
+    exact Real.rpow_le_rpow hn₀.le (Nat.cast_le.mpr hnM) (sub_nonneg.mpr hs')
+  have hr : ‖P - χ.LFunction s‖ ≤ (M : ℝ) ^ (1 - s.re) := by
+    apply (norm_partial_sub_LFunction_le hq hχ hs hM).trans
+    rw [mul_right_comm]
+    apply (mul_le_mul_of_nonneg_right hsize (Real.rpow_nonneg hp.le _)).trans_eq
+    rw [sub_eq_add_neg, Real.rpow_add hp, Real.rpow_one]
+  have htri := norm_sub_le P (P - χ.LFunction s)
+  rw [sub_sub_cancel] at htri
+  linarith only [htri, hP, hr]
+
+/-- For real parts between one half and one, the Abel cutoff costs only
+N^(2(1-σ)) times a squared logarithm in the product moment. -/
+theorem graham_product_power_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {σ T : ℝ} (hσ : 1 / 2 ≤ σ) (hσ' : σ ≤ 1) (hT : 1 ≤ T) :
+    let N := ⌈(q : ℝ) * (1 + (σ + T) / σ)⌉₊
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ))
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨σ, t⟩ * M χ t‖ ^ 2) ≤
+      ((N : ℝ) ^ (1 - σ) * (2 + Real.log N)) ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+        (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))) := by
+  classical
+  intro N
+  have hp : 0 < σ := by linarith only [hσ]
+  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) := by positivity
+  apply graham_product_hybrid_le hU hUV hσ hT _ (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
+  intro χ hχ t ht
+  apply norm_LFunction_le_cutoff_power hq (Finset.mem_erase.mp hχ).1 hp hσ' (Nat.ceil_pos.mpr hpos)
+  apply le_trans _ (Nat.le_ceil _)
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg q)
+  apply add_le_add_right
+  apply div_le_div_of_nonneg_right _ hp.le
+  apply (Complex.norm_le_abs_re_add_abs_im _).trans
+  change |σ| + |t| ≤ σ + T
+  rw [abs_of_nonneg hp.le]
+  exact add_le_add_right (abs_le.mpr ht) σ
+
+/-- Below real part one the decreasing power is integrable at zero.
+Comparison with its integral controls the full finite prefix without a logarithm. -/
+private theorem prefix_rpow_le_integral (M : ℕ) {σ : ℝ} (hσ : 0 ≤ σ) (hσ' : σ < 1) :
+    ∑ n ∈ Finset.Icc 1 M, (n : ℝ) ^ (-σ) ≤ (M : ℝ) ^ (1 - σ) / (1 - σ) := by
+  have hr : -1 < -σ := neg_lt_neg hσ'
+  have ha : AntitoneOn (fun x : ℝ ↦ x ^ (-σ)) (Set.Ioc 0 (0 + (M : ℝ))) :=
+    fun x hx y _ hxy ↦ Real.rpow_le_rpow_of_nonpos hx.1 hxy (neg_nonpos.mpr hσ)
+  have hi := (intervalIntegrable_iff_integrableOn_Icc_of_le
+    (Nat.cast_nonneg (α := ℝ) M)).mp (intervalIntegral.intervalIntegrable_rpow' hr)
+  have h := ha.sum_le_integral_of_integrableOn
+      (by simpa only [zero_add] using hi)
+  simp only [zero_add, integral_rpow (Or.inl hr), neg_add_eq_sub,
+    Real.zero_rpow (sub_pos.mpr hσ').ne', sub_zero] at h
+  have he := Finset.sum_Ico_add (fun n : ℕ ↦ (n : ℝ) ^ (-σ)) 0 M 1
+  simp only [Nat.Ico_zero_eq_range, zero_add, Finset.Ico_add_one_right_eq_Icc,
+    Nat.add_comm 1] at he
+  exact he ▸ h
+
+/-- For 0 < Re(s) < 1 and a cutoff above the Abel conductor-height factor,
+integrating the finite power sum removes the logarithmic loss. -/
+theorem norm_LFunction_le_cutoff_strip {q M : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) (hs' : s.re < 1)
+    (hM : 0 < M) (hsize : q * (1 + ‖s‖ / s.re) ≤ (M : ℝ)) :
+    ‖χ.LFunction s‖ ≤ (M : ℝ) ^ (1 - s.re) * (1 + (1 - s.re)⁻¹) := by
+  let P := ∑ n ∈ Finset.Icc 1 M, χ n * (n : ℂ) ^ (-s)
+  have hp := Nat.cast_pos (α := ℝ).mpr hM
+  have hP : ‖P‖ ≤ (M : ℝ) ^ (1 - s.re) / (1 - s.re) := by
+    apply (norm_sum_le _ _).trans
+    apply le_trans _ (prefix_rpow_le_integral M hs.le hs')
+    refine Finset.sum_le_sum fun n hn ↦ ?_
+    have hn₀ := Nat.cast_pos (α := ℝ).mpr (Finset.mem_Icc.mp hn).1
+    rw [norm_mul]
+    apply (mul_le_of_le_one_left (norm_nonneg _) (χ.norm_le_one _)).trans
+    simpa only [Complex.ofReal_natCast, Complex.neg_re] using
+      (Complex.norm_cpow_eq_rpow_re_of_pos hn₀ (-s)).le
+  have hr : ‖P - χ.LFunction s‖ ≤ (M : ℝ) ^ (1 - s.re) := by
+    apply (norm_partial_sub_LFunction_le hq hχ hs hM).trans
+    rw [mul_right_comm]
+    apply (mul_le_mul_of_nonneg_right hsize (Real.rpow_nonneg hp.le _)).trans_eq
+    rw [sub_eq_add_neg, Real.rpow_add hp, Real.rpow_one]
+  have htri := norm_sub_le P (P - χ.LFunction s)
+  rw [sub_sub_cancel] at htri
+  rw [div_eq_mul_inv] at hP
+  linarith only [htri, hP, hr]
+
+/-- On a fixed line below one, the L-factor contributes N^(2(1-σ))
+to the hybrid moment, with a constant depending only on the real part. -/
+theorem graham_product_strip_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {σ T : ℝ} (hσ : 1 / 2 ≤ σ) (hσ' : σ < 1) (hT : 1 ≤ T) :
+    let N := ⌈(q : ℝ) * (1 + (σ + T) / σ)⌉₊
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ))
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨σ, t⟩ * M χ t‖ ^ 2) ≤
+      ((N : ℝ) ^ (1 - σ) * (1 + (1 - σ)⁻¹)) ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+        (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))) := by
+  classical
+  intro N
+  have hp : 0 < σ := by linarith only [hσ]
+  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) := by positivity
+  apply graham_product_hybrid_le hU hUV hσ hT _ (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
+  intro χ hχ t ht
+  apply norm_LFunction_le_cutoff_strip hq (Finset.mem_erase.mp hχ).1 hp hσ' (Nat.ceil_pos.mpr hpos)
+  apply le_trans _ (Nat.le_ceil _)
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg q)
+  apply add_le_add_right
+  apply div_le_div_of_nonneg_right _ hp.le
+  apply (Complex.norm_le_abs_re_add_abs_im _).trans
+  change |σ| + |t| ≤ σ + T
+  rw [abs_of_nonneg hp.le]
+  exact add_le_add_right (abs_le.mpr ht) σ
+
+/-- If each selected zero contributes a threshold of local integral energy,
+its multiplicity is paid for by the full finite-height integral. Jensen's
+bound on quarter-window multiplicity accounts for overlapping windows. -/
+theorem zero_window_energy_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    (S : Finset (DirichletCharacter ℂ q)) (hS : ∀ χ ∈ S, χ ≠ 1)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) {σ T r D : ℝ}
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 0 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4)
+    (hZ : ∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0)
+    (f : DirichletCharacter ℂ q → ℝ → ℝ) (hf : ∀ χ ∈ S, Continuous (f χ))
+    (hp : ∀ χ ∈ S, ∀ t, 0 ≤ f χ t)
+    (hd : ∀ χ ∈ S, ∀ ρ ∈ Z χ, D ≤ ∫ t in (ρ.im - r)..(ρ.im + r), f χ t) :
+    (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) * D ≤
+      (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)) *
+        ∑ χ ∈ S, ∫ t in (-T)..T, f χ t := by
+  rw [Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  rw [Finset.sum_mul]
+  apply le_trans _ (weighted_window_integrals_le (Z χ) Complex.im
+    (fun ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) hr hT
+    (fun _ _ ↦ Nat.cast_nonneg _) (fun ρ hρ ↦ (hZ χ hχ ρ hρ).2.2.1)
+    (quarter_window_order_le hq (hS χ hχ) (Z χ) hlo hhi hr.le hr' (hZ χ hχ))
+    (f χ) (hf χ hχ) (hp χ hχ))
+  exact Finset.sum_le_sum fun ρ hρ ↦ mul_le_mul_of_nonneg_left (hd χ hχ ρ hρ) (Nat.cast_nonneg _)
+
+/-- On a common integration line a in [1/2,1), any family of zeros detected
+by local product energy has total multiplicity bounded by the strip moment
+times the explicit Jensen overlap. The integration line and zero threshold
+are independent, allowing the contour to pass to the left of the zeros. -/
+theorem graham_window_order_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U)
+    (hUV : U ≤ V) {a σ T r D : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧ χ.completedLFunction ρ = 0) →
+      (∀ χ ∈ S, ∀ ρ ∈ Z χ, D ≤ ∫ t in (ρ.im - r)..(ρ.im + r), f χ t) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) * D ≤
+        B * ((((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2) *
+          (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V)))) := by
+  classical
+  intro S M f N B hZ hd
+  have hS (χ) (hχ : χ ∈ S) : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  have hz : Continuous (fun t : ℝ ↦ (⟨a, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (a : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨a, t⟩ : ℂ))
+  have hf (χ) (hχ : χ ∈ S) : Continuous (f χ) := by
+    have hc := (differentiable_graham_mollifier χ U V 0).continuous.comp hz
+    have hm : Continuous (M χ) := by simpa only [Function.comp_def, zero_add, M] using hc
+    exact ((((χ.differentiable_LFunction (hS χ hχ)).continuous.comp hz).mul hm).norm.pow 2)
+  apply (zero_window_energy_le hq S hS Z hlo hhi (zero_le_one.trans hT) hr hr' hZ f hf
+    (fun _ _ _ ↦ sq_nonneg _) hd).trans
+  apply mul_le_mul_of_nonneg_left (graham_product_strip_le (q := q) hq hU hUV ha ha' hT)
+  apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
+  linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
