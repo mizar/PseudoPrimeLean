@@ -131,6 +131,37 @@ public theorem k186_zero_upper {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] 
   dsimp only at h ht
   linarith only [h, ht, hw]
 
+/-- Under GRH and passage up to the cutoff, the K186 Euler bound also controls
+the signed zero sum with its full phase surplus retained. -/
+public theorem k186_zero_upper_add_surplus {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ}
+    (hX : 0 < X) (hl : 30 ≤ Real.log X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr);
+    -(∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm a X ρ).re -
+        (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm b X ρ).re -
+        (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm c X ρ).re +
+      (∑' ρ : ℂ, (‖HighGaussianKernel.k186.zeroTerm a X ρ‖ +
+        (HighGaussianKernel.k186.zeroTerm a X ρ).re)) +
+      (∑' ρ : ℂ, (‖HighGaussianKernel.k186.zeroTerm b X ρ‖ +
+        (HighGaussianKernel.k186.zeroTerm b X ρ).re)) +
+      (∑' ρ : ℂ, (‖HighGaussianKernel.k186.zeroTerm c X ρ‖ +
+        (HighGaussianKernel.k186.zeroTerm c X ρ).re)) ≤
+      3 / 8 * Real.log n - 94173 / 1250 + 3 * HighGaussianKernel.k186.xiMass.re +
+        4 * k186TailCost X := by
+  intro a b c
+  have h := high_gaussian_zero_add_surplus_eq_mass .k186 hn ho hu hprod hp hq hr hg hX hpass
+  have ht := k186_euler_tail_rh hp hq hr hg.riemann hX hl
+  have hw : ((125564 / 10000 : ℚ) : ℝ) < (HighGaussianKernel.k186.massPole : ℝ) :=
+    Rat.cast_lt.mpr gaussian_k186_mass_pole_bounds.1
+  simp only [Rat.cast_div, Rat.cast_ofNat] at hw
+  dsimp only at h ht
+  linarith only [h, ht, hw]
+
 /-- The polynomial in the cutoff logarithm for a fixed Euler moment rate. -/
 public noncomputable def eulerMomentPoly (P : Polynomial ℝ) (s : ℝ) : Polynomial ℝ :=
   ∑ k ∈ Finset.range (P.natDegree + 1),
