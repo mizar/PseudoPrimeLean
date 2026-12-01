@@ -346,4 +346,28 @@ theorem exists_grh_seed_parameters {A : ℝ} (hA : 1 / Real.log Real.goldenRatio
   rw [show (1 - 1 / 2) * (r / (1 / 2)) = r by ring, he]
   exact hA
 
+/-- At the smooth-modulus parameters the target divisor rate is strictly below entropy
+and strictly above the rate required for coefficient 2.25088. Rational Taylor bounds
+control the two logarithms in the entropy. -/
+theorem smooth_seed_margins_225088 :
+    let r : ℝ := 358709 / 1000000
+    let θ : ℝ := 433333 / 1000000
+    let ρ := r / θ + 1 / 10000000
+    let c : ℝ := 6526717 / 10000000
+    c < seedEntropy r ∧ 1 + (1 - θ) * ρ < (225088 / 100000) * c := by
+  intro r θ ρ c
+  have hr := (Analysis.rationalLogIntervalCheck_sound (by decide +kernel :
+    Analysis.rationalLogIntervalCheck (358709 / 1000000) 0 48 (-2) (-102524380 / 100000000) =
+      true)).2
+  have hs := (Analysis.rationalLogIntervalCheck_sound (by decide +kernel :
+    Analysis.rationalLogIntervalCheck (641291 / 1000000) 0 30 (-1) (-44427194 / 100000000) =
+      true)).2
+  norm_num only [Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat] at hr hs
+  constructor
+  · unfold seedEntropy
+    rw [show 1 - r = 641291 / 1000000 by norm_num only [r]]
+    dsimp only [r, c]
+    linarith only [hr, hs]
+  · norm_num only [r, θ, ρ, c]
+
 end PseudoPrime.AnalyticNumberTheory.AGP
