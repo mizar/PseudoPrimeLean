@@ -66,4 +66,42 @@ theorem leastPassingCarmichael_le_561 {W : Finset ℕ} (h : W ⊆ {1}) :
       (fun b hb => (Finset.mem_singleton.mp (h hb) : b = 1) ▸ Nat.zero_lt_one) ≤ 561 := by
   exact (isLeast_passingCarmichael W _).2 (singleton_subset_witness_561 h)
 
+/-- A square-rank count after filtering suffices for the finite power bound on the minimum. -/
+theorem leastPassingCarmichael_le_of_rank {Y L k : ℕ} {W P : Finset ℕ} (hL : 2 < L)
+    (hm : 3 ≤ ArithmeticFunction.carmichael L) (hk : k.Coprime L) (hW : ∀ b ∈ W, 0 < b)
+    (hp : ∀ p ∈ P, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) :
+    let F := insert (k * L + 1) (AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W 0)
+    let K := totientProductCap L
+    2 ^ squareClassRank W * (K - 1) < (P \ F).card → leastPassingCarmichael W hW ≤ Y ^ K := by
+  intro F K hcount
+  obtain ⟨n, _, _, _, _, hn, hY, hc, hb⟩ :=
+    bounded_witness_of_square_rank_count (C := 0) hL hm hk hW hp hcount
+  exact ((isLeast_passingCarmichael W hW).2 ⟨hc, hb⟩).trans (hn.trans hY)
+
+/-- The realized-signature threshold bounds the minimum by a product of K surviving
+primes, hence by Y^K. Only forbidden candidates actually in P count against the threshold. -/
+theorem leastPassingCarmichael_le_candidate_product {Y L k : ℕ} {W P : Finset ℕ} (hL : 2 < L)
+    (hm : 3 ≤ ArithmeticFunction.carmichael L) (hk : k.Coprime L) (hW : ∀ b ∈ W, 0 < b)
+    (hp : ∀ p ∈ P, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) :
+    let F := insert (k * L + 1) (AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W 0)
+    let K := totientProductCap L
+    (P ∩ F).card + legendreSignatureCount W (P \ F) * (K - 1) < P.card →
+      ∃ V ⊆ P \ F, V.card = K ∧ leastPassingCarmichael W hW ≤ ∏ p ∈ V, p ∧
+        (∏ p ∈ V, p) ≤ Y ^ K := by
+  intro F K hcount
+  obtain ⟨n, V, hV, hK, _, hn, hY, hc, hb⟩ :=
+    bounded_witness_of_realized_count (C := 0) hL hm hk hW hp hcount
+  exact ⟨V, hV, hK, ((isLeast_passingCarmichael W hW).2 ⟨hc, hb⟩).trans hn, hY⟩
+
+/-- Each feasible choice of signature class and subset bounds the same minimum.
+The witness may depend on the subset. No nonemptiness condition on the family is required. -/
+theorem leastPassingCarmichael_le_class_products {ι : Type*} {W : Finset ℕ}
+    (hW : ∀ b ∈ W, 0 < b) (C : Finset ι) (Q : ι → Finset ℕ) (K : ι → ℕ)
+    (hw : ∀ c ∈ C, ∀ V ⊆ Q c, V.card = K c → ∃ n : ℕ, n ≤ ∏ p ∈ V, p ∧
+      Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
+    ∀ c ∈ C, ∀ V ⊆ Q c, V.card = K c → leastPassingCarmichael W hW ≤ ∏ p ∈ V, p := by
+  intro c hc V hV hK
+  obtain ⟨n, hn, hpass⟩ := hw c hc V hV hK
+  exact ((isLeast_passingCarmichael W hW).2 hpass).trans hn
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
