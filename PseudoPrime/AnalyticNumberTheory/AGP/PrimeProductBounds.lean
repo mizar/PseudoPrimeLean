@@ -1156,128 +1156,48 @@ theorem exists_primeProductLE_quadratic_seed_scale {a : ℝ} (ha : 0 < a) (M x�
       _ ≤ z ^ 15 := Nat.pow_le_pow_right (by omega) (by norm_num only)
   exact ⟨m, z, T, hm10, hmx₀, rfl, rfl, hMfloor, hscale, hTpower⟩
 
-/--
-Purpose: record a cutoff beyond which the Chebyshev prime-counting estimate
-ensures that at most half of the integers up to `60 * n` are prime.
-
-Definition: choose a natural threshold from
-`eventually_primeCounting_sixty_mul_le_half`.
-
-Role: the initial Proposition 1.5 count uses this fixed cutoff to guarantee
-that its finite seed-prime set is large enough for the reciprocal-tail bound.
--/
-noncomputable def primeTailCountThreshold : ℕ :=
-  Classical.choose (Filter.eventually_atTop.1 eventually_primeCounting_sixty_mul_le_half)
-
-/--
-Inputs: a natural number `n` above `primeTailCountThreshold`.
-
-Claim: `2 * Nat.primeCounting (60 * n) ≤ n`.
-
-Content: this is the uniform form of the eventual Chebyshev estimate used by
-the finite seed-prime selection.
-
-Proof: apply the witness chosen in `primeTailCountThreshold`.
-
-Role: this supplies the small-prime count bound for the large seed-prime tail.
--/
-theorem primeCounting_bound_of_primeTailCountThreshold {n : ℕ} (hn : primeTailCountThreshold ≤ n) :
-    2 * Nat.primeCounting (60 * n) ≤ n := by
-  exact
-    Classical.choose_spec (Filter.eventually_atTop.1 eventually_primeCounting_sixty_mul_le_half) n
-      hn
-
-/--
-Purpose: record a cutoff beyond which the Chebyshev estimate ensures that at
-most half of the integers up to `120 * n` are prime.
-
-Definition: choose a natural threshold from
-`eventually_primeCounting_mul_le_half 120`.
-
-Role: this threshold supplies the count needed for a seed tail with reciprocal
-sum at most `1 / 120`.
--/
-noncomputable def primeTailCountThreshold120 : ℕ :=
-  Classical.choose
-    (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half 120 (by norm_num only)))
-
-/--
-Inputs: a natural number `n` above `primeTailCountThreshold120`.
-
-Claim: `2 * Nat.primeCounting (120 * n) ≤ n`.
-
-Proof: apply the witness chosen in `primeTailCountThreshold120`.
-
-Role: this supplies the small-prime count bound for the improved seed tail.
--/
-theorem primeCounting_le_half_from_threshold120 {n : ℕ} (hn : primeTailCountThreshold120 ≤ n) :
-    2 * Nat.primeCounting (120 * n) ≤ n := by
-  exact
-    Classical.choose_spec
-      (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half 120 (by norm_num only))) n hn
-
-/-- For a positive multiplier `R`, select a threshold beyond which
-`2 * π(R * n) ≤ n`, using the eventual prime-count estimate.
-This threshold sets the seed scale for the chosen reciprocal bound. -/
-noncomputable def primeTailCountThresholdFor (R : ℕ) (hR : 0 < R) : ℕ :=
-  Classical.choose (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half R hR))
+/-- The explicit threshold 4 times 4^(4R) guarantees that the number of primes
+through Rn is at most n/2. It sets the scale for the reciprocal-prime seed tail. -/
+def primeTailCountThresholdFor (R : ℕ) (_hR : 0 < R) : ℕ :=
+  4 * 4 ^ (4 * R)
 
 /-- Beyond the threshold for a positive multiplier, the excluded primes number
-at most half the seed size. Apply the chosen witness from the eventual estimate. -/
+at most half the seed size. Apply the explicit Chebyshev bound at the defining cutoff. -/
 theorem primeCounting_le_half_from_threshold {R n : ℕ} {hR : 0 < R}
     (hn : primeTailCountThresholdFor R hR ≤ n) : 2 * Nat.primeCounting (R * n) ≤ n :=
-  Classical.choose_spec (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half R hR)) n hn
+  primeCounting_half_at hR hn
 
-/--
-Purpose: record a cutoff beyond which at most half of the integers up to
-`1024 * n` are prime.
+/-- The explicit cutoff for the reciprocal-prime tail with multiplier 60. -/
+def primeTailCountThreshold : ℕ :=
+  primeTailCountThresholdFor 60 (by decide)
 
-Definition: choose a natural threshold from
-`eventually_primeCounting_mul_le_half 1024`.
+/-- Beyond the multiplier-60 cutoff, primes through 60n occupy at most half the seed size. -/
+theorem primeCounting_bound_of_primeTailCountThreshold {n : ℕ} (hn : primeTailCountThreshold ≤ n) :
+    2 * Nat.primeCounting (60 * n) ≤ n :=
+  primeCounting_le_half_from_threshold (hR := by decide) hn
 
-Role: this threshold supplies the reciprocal-prime bound `1 / 1024` for the
-large-prime tail of a finite seed set.
--/
-noncomputable def primeTailCountThreshold1024 : ℕ :=
-  Classical.choose
-    (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half 1024 (by norm_num only)))
+/-- The explicit cutoff for the reciprocal-prime tail with multiplier 120. -/
+def primeTailCountThreshold120 : ℕ :=
+  primeTailCountThresholdFor 120 (by decide)
 
-/--
-Inputs: a natural number `n` above `primeTailCountThreshold1024`.
+/-- Beyond the multiplier-120 cutoff, primes through 120n occupy at most half the seed size. -/
+theorem primeCounting_le_half_from_threshold120 {n : ℕ} (hn : primeTailCountThreshold120 ≤ n) :
+    2 * Nat.primeCounting (120 * n) ≤ n :=
+  primeCounting_le_half_from_threshold (hR := by decide) hn
 
-Claim: `2 * Nat.primeCounting (1024 * n) ≤ n`.
+/-- The explicit cutoff for the reciprocal-prime tail with multiplier 1024. -/
+def primeTailCountThreshold1024 : ℕ :=
+  primeTailCountThresholdFor 1024 (by decide)
 
-Proof: apply the witness chosen in `primeTailCountThreshold1024`.
-
-Role: this supplies the small-prime count bound for the strong seed tail.
--/
+/-- Beyond the multiplier-1024 cutoff, primes through 1024n occupy at most half the seed size. -/
 theorem primeCounting_le_half_from_threshold1024 {n : ℕ} (hn : primeTailCountThreshold1024 ≤ n) :
-    2 * Nat.primeCounting (1024 * n) ≤ n := by
-  exact
-    Classical.choose_spec
-      (Filter.eventually_atTop.1 (eventually_primeCounting_mul_le_half 1024 (by norm_num only))) n
-      hn
+    2 * Nat.primeCounting (1024 * n) ≤ n :=
+  primeCounting_le_half_from_threshold (hR := by decide) hn
 
-/--
-Inputs: the chosen eventual threshold for the `1024` prime-count tail estimate.
-
-Claim: the threshold is at least `2`, since the tail inequality fails at `n = 1`.
-
-Proof: Chebyshev's lower bound gives at least one prime at most `2^10 = 1024`,
-which contradicts the tail inequality if the threshold were at most `1`.
-
-Role: ensures the P2 floor-defined seed count is at least two, giving a positive
-lower bound for its unfloored expression.
--/
+/-- The explicit strong-tail cutoff supplies the lower bound two used by the seed floor. -/
 theorem primeTailCountThreshold1024_ge_two : 2 ≤ primeTailCountThreshold1024 := by
-  by_contra h
-  have hthreshold : primeTailCountThreshold1024 ≤ 1 := by omega
-  have hbound :=
-    primeCounting_le_half_from_threshold1024 (n := 1) (le_trans hthreshold (by norm_num only))
-  have hpi := primeCounting_two_pow_lower (m := 10) (by norm_num only)
-  have hpow : (2 : ℕ) ^ 10 = 1024 := by norm_num only
-  rw [hpow] at hpi
-  have hbound' : 2 * Nat.primeCounting 1024 ≤ 1 := by simpa only [Nat.mul_one] using hbound
-  omega
+  have hp (k : ℕ) : 2 ≤ 4 * 4 ^ k :=
+    (by decide : 2 ≤ 4).trans (Nat.le_mul_of_pos_right 4 (Nat.pow_pos (by decide)))
+  exact hp (4 * 1024)
 
 end PseudoPrime.AnalyticNumberTheory.AGP
