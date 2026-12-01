@@ -1070,6 +1070,46 @@ theorem levelDensity231_of_split_loss {C : ℝ} (hC : 0 ≤ C) (k : ℕ)
       (mul_le_mul_of_nonneg_right (by norm_num only) (sub_nonneg.mpr hu))).trans
       (le_mul_of_one_le_left hw (le_max_right _ _))
 
+/-- On the lower density strip, the two classical exponents cross at three quarters.
+Even at the crossing their minimum leaves an additive exponent loss of 1/4000
+within the exponent used for the coefficient-2.31 construction. -/
+theorem lower_strip_density_exponent {σ : ℝ} (hσ : σ ≤ 4 / 5) :
+    (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
+      else 3 * (1 - σ) / (3 * σ - 1)) + 1 / 4000 ≤ 2401 / 1000 * (1 - σ) := by
+  split_ifs with hs
+  · have hd : 0 < 2 - σ := by linarith only [hs]
+    rw [← le_sub_iff_add_le, div_le_iff₀ hd]
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hs)
+      (show 0 ≤ 2401 / 1000 * (1 - σ) + 1 / 1000 by linarith only [hs])]
+  · have hd : 0 < 3 * σ - 1 := by linarith only [lt_of_not_ge hs]
+    rw [← le_sub_iff_add_le, div_le_iff₀ hd]
+    nlinarith only [mul_nonneg (sub_nonneg.mpr (le_of_not_ge hs))
+      (show 0 ≤ 3 * (2401 / 1000) * (1 - σ) - 1 / 500 by linarith only [hσ])]
+
+/-- Fixed-level rectangle counts with the two lower-strip exponents and a uniform
+additive loss of 1/4000 suffice when the upper strip has a log-free bound of
+exponent 12/5. Compare each power directly at the product of modulus and height. -/
+theorem levelDensity231_of_classical_bounds {C : ℝ} (hC : 0 ≤ C)
+    (h : ∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, 73 / 125 ≤ σ → σ ≤ 1 →
+      let e := if σ ≤ 4 / 5 then
+        (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + 1 / 4000
+        else 12 / 5 * (1 - σ)
+      (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+        (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ C * ((n : ℝ) * J) ^ e) :
+    LevelDensity231 C := by
+  apply levelDensity231_of_rectangle
+  intro n J hn hJ σ hlo hhi
+  apply (h n J hn hJ σ hlo hhi).trans
+  apply mul_le_mul_of_nonneg_left _ hC
+  apply Real.rpow_le_rpow_of_exponent_le
+  · exact one_le_mul_of_one_le_of_one_le (by exact_mod_cast hn)
+      (by exact_mod_cast (show 1 ≤ J from (by decide : 1 ≤ 2).trans hJ))
+  · by_cases hs : σ ≤ 4 / 5
+    · rw [ite_eq_left hs]
+      exact lower_strip_density_exponent hs
+    · rw [ite_eq_right hs]
+      exact mul_le_mul_of_nonneg_right (by norm_num only) (sub_nonneg.mpr hhi)
+
 /-- The level density input gives a common bounded exceptional set for the
 whole `83/200` distribution window. Round the ambient scale up once and use
 the single-argument half-scale estimate at every point of the window. -/
