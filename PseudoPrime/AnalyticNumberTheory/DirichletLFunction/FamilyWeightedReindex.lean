@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterFamilyCardinality
+
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.DivisorConductorDensity
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.BoundedPrimitiveLabels
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.UnconditionalHalfScaleBudget
@@ -306,6 +308,37 @@ theorem level_ledger_sum (R T n : ℕ) (σ : ℝ) (f : ℂ → ℝ) :
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, occurrenceLabel]
   rw [Finset.filter_congr (fun o _ ↦ (he o).symm)]
   exact occurrence_labels_sum R T σ _ f
+
+open Classical in
+/-- For the complete nonprincipal family modulo n, reindexing the primitive zero sums
+at any bounded level R ≥ n gives equality for every real weight, including signed ones. -/
+theorem level_character_zero_sum_eq {R T n : ℕ} [NeZero n] (hn : n ≤ R)
+    (σ : ℝ) (f : ℂ → ℝ) :
+    (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1,
+        let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
+        if hne : p.2 ≠ 1 then
+          ∑
+            ρ ∈
+              completedZerosInRectangle p.2 hne ((σ : ℂ) - (T : ℝ) * Complex.I)
+                ((1 : ℂ) + (T : ℝ) * Complex.I),
+            (MeromorphicOn.divisor p.2.completedLFunction Set.univ ρ : ℝ) * f ρ
+        else 0) =
+      ∑ o ∈ (occurrenceLedger R σ T).filter (fun o ↦ o.1.val + 1 ∣ n), f (occurrenceValue o) := by
+  let P := (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1
+  let S := P.image (Arithmetic.boundedPrimitiveCharacterLabel hn)
+  have htest (o : FamilyZeroOccurrence R) (ho : o ∈ occurrenceLedger R σ T) :
+      occurrenceLabel o ∈ S ↔ o.1.val + 1 ∣ n := by
+    obtain ⟨q, χ, ρ, i, hne, rfl, hp, _⟩ := ledger_mem_extract ho
+    simp only [S, P, Arithmetic.nonprincipal_label_image hn, Finset.mem_filter, Finset.mem_univ,
+      true_and, occurrenceLabel, hp]
+    exact ⟨And.left, fun hd => ⟨hd, hne⟩⟩
+  rw [← Finset.filter_congr htest, occurrence_labels_sum, Finset.sum_image
+    (fun _ _ _ _ h => Arithmetic.boundedPrimitiveCharacterLabel_injective hn h)]
+  apply Finset.sum_congr rfl
+  intro χ hχ
+  obtain ⟨_, hp, hne⟩ := Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ
+    (Finset.mem_erase.mp hχ).1
+  simp only [dite_eq_left hne, dite_eq_left hp]
 
 open Classical in
 /-- Transfer an actual nonprincipal family at level `n ≤ R` to the full
