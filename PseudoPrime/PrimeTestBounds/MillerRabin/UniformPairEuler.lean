@@ -17,6 +17,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 public import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
@@ -987,5 +989,45 @@ public theorem pair_euler_zeta_tail_of_pass
   intro m hm
   exact pair_euler_coeff_of_pass hn ho hu hprod hp hq hr hpass
     ((Nat.cast_le.mpr hm).trans hN)
+
+/-- The integral test bounds the absolute zeta tail by an explicit function
+of the positive integer cutoff and the real part of the exponent. -/
+public theorem zeta_tail_rpow_le {N : ℕ} (hN : 0 < N) {σ : ℝ} (hσ : 1 < σ) :
+    (∑' n : ℕ, if N < n then ((n : ℝ) ^ σ)⁻¹ else 0) ≤
+      (N : ℝ) ^ (1 - σ) / (σ - 1) := by
+  let f := fun x : ℝ ↦ x ^ (-σ)
+  have hp : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  have hs : -σ < -1 := neg_lt_neg hσ
+  have hm : AntitoneOn f (Set.Ici (N : ℝ)) := by
+    intro x hx y hy hxy
+    exact Real.rpow_le_rpow_of_nonpos (hp.trans_le hx) hxy
+      (neg_nonpos.mpr (zero_lt_one.trans hσ).le)
+  have hi := integrableOn_Ioi_rpow_of_lt hs hp
+  have hn : ∀ x ∈ Set.Ioi (N : ℝ), 0 ≤ f x :=
+    fun x hx ↦ Real.rpow_nonneg (hp.trans (Set.mem_Ioi.mp hx)).le _
+  have hb := hm.tsum_comp_add_le_integral N hi hn
+  have hsum := (LSeriesSummable_one_iff.mpr (show 1 < (σ : ℂ).re from hσ)).norm
+  let g := fun n : ℕ ↦ if N < n then ((n : ℝ) ^ σ)⁻¹ else 0
+  have hg : Summable g := by
+    apply (hsum.indicator (Set.Ioi N)).congr
+    intro n
+    by_cases h : N < n
+    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr h), LSeries.norm_term_eq,
+        ite_eq_right (Nat.ne_zero_of_lt h)]
+      simp only [g, ite_eq_left h, Pi.one_apply, norm_one, Complex.ofReal_re, one_div]
+    · simp only [Set.indicator_of_notMem (fun hn ↦ h (Set.mem_Ioi.mp hn)), g, ite_eq_right h]
+  have hz : ∑ n ∈ Finset.range (N + 1), g n = 0 := by
+    apply Finset.sum_eq_zero
+    intro n hn
+    exact ite_eq_right (not_lt.mpr (Nat.le_of_lt_succ (Finset.mem_range.mp hn)))
+  rw [← hg.sum_add_tsum_nat_add (N + 1), hz, zero_add]
+  have he (n : ℕ) : g (n + (N + 1)) = f (n + N + 1 : ℕ) := by
+    rw [← Nat.add_assoc]
+    have hv : N < n + N + 1 := Nat.lt_succ_of_le (Nat.le_add_left N n)
+    simp only [g, f, ite_eq_left hv, Real.rpow_neg (Nat.cast_nonneg _)]
+  simp_rw [he]
+  apply hb.trans_eq
+  rw [integral_Ioi_rpow_of_lt hs hp, show -σ + 1 = 1 - σ by ring,
+    show 1 - σ = -(σ - 1) by ring, neg_div_neg_eq]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
