@@ -27,24 +27,29 @@ theorem isLeast_passingCarmichael (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b) :
     IsLeast {n : ℕ | Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n)}
       (leastPassingCarmichael W hW) := by
   obtain ⟨n, _, hc, hp⟩ := agp_initial_bases_unbounded (W.sup id) 0
-  have hex : ∃ n : ℕ, Nat.IsCarmichael n ∧
-      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) :=
+  have hex :
+    ∃ n : ℕ, Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) :=
     ⟨n, hc, fun b hb => hp b (hW b hb) (Finset.le_sup (f := id) hb)⟩
   exact ⟨Nat.sInf_mem hex, fun _ hn => Nat.sInf_le hn⟩
 
 /-- A real upper bound for the minimum is equivalent to the existence of a passing
 Carmichael witness below that bound. This transfers finite and asymptotic estimates alike. -/
 theorem leastPassingCarmichael_le_iff (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b) (X : ℝ) :
-    (leastPassingCarmichael W hW : ℝ) ≤ X ↔ ∃ n : ℕ, (n : ℝ) ≤ X ∧ Nat.IsCarmichael n ∧
-      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    (leastPassingCarmichael W hW : ℝ) ≤ X ↔
+      ∃ n : ℕ,
+        (n : ℝ) ≤ X ∧
+          Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   have h := isLeast_passingCarmichael W hW
   exact ⟨fun hX => ⟨_, hX, h.1⟩, fun ⟨_, hn, hc⟩ => (Nat.cast_le.mpr (h.2 hc)).trans hn⟩
 
 /-- GRH bounds the minimum with coefficient 2.08 and a single constant for all positive W. -/
 theorem leastPassingCarmichael_le_GRH (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-      (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-        ((52 / 25) * Real.log (Real.log (structuralHeight C W)))) := by
+    ∃ C > Real.exp (Real.exp 1),
+      ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤
+          Real.exp
+            ((structuralHeight C W) ^
+              ((52 / 25) * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨C, hC, h⟩ := uniform_structural_witness_GRH hg
   exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (h W hW)⟩
 
@@ -53,20 +58,27 @@ least passing Carmichael number with a height constant uniform over positive bas
 theorem leastPassingCarmichael_le_golden_GRH
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {A : ℝ}
     (hA : 1 / Real.log Real.goldenRatio < A) :
-    ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-      (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-        (A * Real.log (Real.log (structuralHeight C W)))) := by
+    ∃ C > Real.exp (Real.exp 1),
+      ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤
+          Real.exp ((structuralHeight C W) ^ (A * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨C, hC, h⟩ := uniform_witness_above_golden_GRH hg hA
   exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (h W hW)⟩
 
 /-- The two remaining large-modulus theta estimates imply the coefficient 2.31
 for the minimum over witnesses, uniformly over all finite positive base sets. -/
 theorem leastPassingCarmichael_le_of_large_theta :
-    ∃ c : ℝ, 0 < c ∧ ∀ B : ℕ, AnalyticNumberTheory.AGP.LargePrimorialTheta c B →
-      AnalyticNumberTheory.AGP.LargeSeedTheta c B →
-      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-          ((231 / 100) * Real.log (Real.log (structuralHeight C W)))) := by
+    ∃ c : ℝ,
+      0 < c ∧
+        ∀ B : ℕ,
+          AnalyticNumberTheory.AGP.LargePrimorialTheta c B →
+            AnalyticNumberTheory.AGP.LargeSeedTheta c B →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((231 / 100) * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨c, hc, hs⟩ := uniform_witness_of_large_divisor_theta
   refine ⟨c, hc, fun B hf ht => ?_⟩
   obtain ⟨C, hC, h⟩ := hs B hf ht
@@ -75,15 +87,22 @@ theorem leastPassingCarmichael_le_of_large_theta :
 /-- At coefficient 2.30131, the two divisor theta estimates at a suitable seed scale
 bound the least passing Carmichael number for every finite positive base set. -/
 theorem leastPassingCarmichael_le_230131 :
-    ∃ ρ θ : ℝ, 0 < ρ ∧ 0 < θ ∧ θ < 5 / 12 ∧ ∀ D₁ D₂ : ℕ,
-      (∀ᶠ z : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SmoothPrimorialTheta ρ θ D₁ z) →
-      (∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D₂) →
-      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
-  obtain ⟨ρ, θ, hρ, ht, ht', hs⟩ := uniform_witness_of_entropy_theta
-    (A := 230131 / 100000)
-    (AnalyticNumberTheory.AGP.unconditional_coefficient_interval.2.trans (by norm_num only))
+    ∃ ρ θ : ℝ,
+      0 < ρ ∧
+        0 < θ ∧
+        θ < 5 / 12 ∧
+        ∀ D₁ D₂ : ℕ,
+          (∀ᶠ z : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SmoothPrimorialTheta ρ θ D₁ z) →
+            (∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D₂) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨ρ, θ, hρ, ht, ht', hs⟩ :=
+    uniform_witness_of_entropy_theta (A := 230131 / 100000)
+      (AnalyticNumberTheory.AGP.unconditional_coefficient_interval.2.trans (by norm_num only))
   refine ⟨ρ, θ, hρ, ht, ht', fun D₁ D₂ hf hd => ?_⟩
   obtain ⟨C, hC, hw⟩ := hs D₁ D₂ hf hd
   exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (hw W hW)⟩
@@ -91,33 +110,52 @@ theorem leastPassingCarmichael_le_230131 :
 /-- Coefficient 2.30131 requires only the two divisor estimates above positive
 power cutoffs. Both small-modulus ranges are supplied unconditionally. -/
 theorem leastPassingCarmichael_230131_above_power :
-    ∃ ρ θ c₁ c₂ : ℝ, 0 < ρ ∧ 0 < θ ∧ θ < 5 / 12 ∧ 0 < c₁ ∧ 0 < c₂ ∧ ∀ B₁ B₂ : ℕ,
-      AnalyticNumberTheory.AGP.LargeSmoothPrimorialTheta ρ θ c₁ B₁ →
-      AnalyticNumberTheory.AGP.LargeSeedTheta c₂ B₂ →
-      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+    ∃ ρ θ c₁ c₂ : ℝ,
+      0 < ρ ∧
+        0 < θ ∧
+        θ < 5 / 12 ∧
+        0 < c₁ ∧
+        0 < c₂ ∧
+        ∀ B₁ B₂ : ℕ,
+          AnalyticNumberTheory.AGP.LargeSmoothPrimorialTheta ρ θ c₁ B₁ →
+            AnalyticNumberTheory.AGP.LargeSeedTheta c₂ B₂ →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨ρ, θ, hρ, ht, ht', hw⟩ := leastPassingCarmichael_le_230131
-  obtain ⟨c₁, hc₁, D₁, hf⟩ := AnalyticNumberTheory.AGP.smooth_primorial_theta_above_power
-    (ht'.trans (by norm_num only))
+  obtain ⟨c₁, hc₁, D₁, hf⟩ :=
+    AnalyticNumberTheory.AGP.smooth_primorial_theta_above_power (ht'.trans (by norm_num only))
   obtain ⟨c₂, hc₂, D₂, hs⟩ := AnalyticNumberTheory.AGP.seed_theta_above_power
-  exact ⟨ρ, θ, c₁, c₂, hρ, ht, ht', hc₁, hc₂, fun B₁ B₂ h₁ h₂ =>
-    hw (D₁ + B₁) (D₂ + B₂) (hf ρ hρ B₁ h₁) (hs B₂ h₂)⟩
+  exact
+    ⟨ρ, θ, c₁, c₂, hρ, ht, ht', hc₁, hc₂, fun B₁ B₂ h₁ h₂ =>
+      hw (D₁ + B₁) (D₂ + B₂) (hf ρ hρ B₁ h₁) (hs B₂ h₂)⟩
 
 /-- For coefficient 2.30131 one distribution exponent strictly below 5/12 suffices
 for both stages. The exceptional family is uniform within each outer-scale window. -/
 theorem leastPassingCarmichael_230131_of_window :
-    ∃ α : ℝ, 2 / 5 < α ∧ α < 5 / 12 ∧ ∀ D : ℕ,
-      (∀ᶠ X : ℝ in Filter.atTop, ∃ E : Finset ℕ, E.card ≤ D ∧
-        (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
-        AnalyticNumberTheory.AGP.ThetaOutsideWindow α X E) →
-      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+    ∃ α : ℝ,
+      2 / 5 < α ∧
+        α < 5 / 12 ∧
+        ∀ D : ℕ,
+          (∀ᶠ X : ℝ in Filter.atTop,
+              ∃ E : Finset ℕ,
+                E.card ≤ D ∧
+                  (∀ e ∈ E, 1 < e) ∧
+                  (∀ e ∈ E, ¬e ∣ 4) ∧ AnalyticNumberTheory.AGP.ThetaOutsideWindow α X E) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨ρ, θ, hρ, _, ht, hmain⟩ := leastPassingCarmichael_le_230131
   let α := max θ (83 / 200 : ℝ)
-  refine ⟨α, lt_of_lt_of_le (by norm_num only : (2 / 5 : ℝ) < 83 / 200) (le_max_right _ _),
-    max_lt ht (by norm_num only), fun D hw => ?_⟩
+  refine
+    ⟨α, lt_of_lt_of_le (by norm_num only : (2 / 5 : ℝ) < 83 / 200) (le_max_right _ _),
+      max_lt ht (by norm_num only), fun D hw => ?_⟩
   apply hmain D D
   · apply AnalyticNumberTheory.AGP.smooth_primorial_theta_of_window (α := α) hρ (le_max_left θ _)
     filter_upwards [hw] with X h
@@ -132,43 +170,78 @@ theorem leastPassingCarmichael_230131_of_window :
 Choose the split and positive lower-strip loss before the density constant and the base set.
 The resulting theta window supplies both divisor estimates. -/
 theorem leastPassingCarmichael_230131_of_density :
-    ∃ τ δ : ℝ, 1 / 2 ≤ τ ∧ τ < 3 / 5 ∧ 0 < δ ∧ ∀ K : ℝ, 0 ≤ K →
-      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, τ ≤ σ → σ ≤ 1 →
-        let e := if σ ≤ 4 / 5 then
-          (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + δ
-          else 12 / 5 * (1 - σ)
-        (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ e) →
-      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+    ∃ τ δ : ℝ,
+      1 / 2 ≤ τ ∧
+        τ < 3 / 5 ∧
+          0 < δ ∧
+            ∀ K : ℝ,
+              0 ≤ K →
+                (∀ n J : ℕ,
+                    0 < n →
+                      2 ≤ J →
+                        ∀ σ : ℝ,
+                          τ ≤ σ →
+                            σ ≤ 1 →
+                              let e :=
+                                if σ ≤ 4 / 5 then
+                                  (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
+                                    else 3 * (1 - σ) / (3 * σ - 1)) +
+                                    δ
+                                else 12 / 5 * (1 - σ)
+                              (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger
+                                          n σ J).filter
+                                      (fun o ↦ o.1.val + 1 ∣ n)).card :
+                                  ℝ) ≤
+                                K * ((n : ℝ) * J) ^ e) →
+                  ∃ C > Real.exp (Real.exp 1),
+                    ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+                      (leastPassingCarmichael W hW : ℝ) ≤
+                        Real.exp
+                          ((structuralHeight C W) ^
+                            ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨θ, ht, ht', hw⟩ := leastPassingCarmichael_230131_of_window
   have hθ := (by norm_num only : (0 : ℝ) < 2 / 5).trans ht
   obtain ⟨A, δ, τ, hA, hr, hd, hlo, _, hm, hs, hcount⟩ :=
     AnalyticNumberTheory.AGP.levelDensityAt_common_split hθ ht'
   refine ⟨τ, δ, hlo, by linarith only [hm, ht], hd, fun K hK h => ?_⟩
-  obtain ⟨D, hD⟩ := AnalyticNumberTheory.AGP.eventually_theta_window_of_density hK hθ.le hlo hm
-    ((by norm_num only : (0 : ℝ) ≤ 12 / 5).trans hA.le) (sub_pos.mpr hr)
-    (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs (hcount K hK h)
+  obtain ⟨D, hD⟩ :=
+    AnalyticNumberTheory.AGP.eventually_theta_window_of_density hK hθ.le hlo hm
+      ((by norm_num only : (0 : ℝ) ≤ 12 / 5).trans hA.le) (sub_pos.mpr hr)
+      (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs (hcount K hK h)
   exact hw D hD
 
 /-- The single-exponent fixed-modulus density estimate of AGP (2.1) suffices at
 one exponent A > 12/5 for the coefficient 2.30131. The common split lies above
 1 - 1/A, so the rectangle estimate is used only within its stated strip. -/
 theorem leastPassingCarmichael_of_level_exponent :
-    ∃ A : ℝ, 12 / 5 < A ∧ ∀ K : ℝ, 0 ≤ K →
-      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, 1 - 1 / A ≤ σ → σ < 1 →
-        (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
-      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+    ∃ A : ℝ,
+      12 / 5 < A ∧
+        ∀ K : ℝ,
+          0 ≤ K →
+            (∀ n J : ℕ,
+              0 < n →
+                2 ≤ J →
+                ∀ σ : ℝ,
+                  1 - 1 / A ≤ σ →
+                    σ < 1 →
+                    (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ
+                                J).filter
+                            (fun o ↦ o.1.val + 1 ∣ n)).card :
+                        ℝ) ≤
+                      K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨θ, ht, ht', hw⟩ := leastPassingCarmichael_230131_of_window
   have hθ := (by norm_num only : (0 : ℝ) < 2 / 5).trans ht
   obtain ⟨A, _, hA, hr, _, _⟩ := AnalyticNumberTheory.AGP.density_margin_below_five_twelfths hθ ht'
   have hA₀ := (by norm_num only : (0 : ℝ) < 12 / 5).trans hA
-  obtain ⟨τ, hlo, _, hm, hs⟩ := AnalyticNumberTheory.AGP.exists_common_density_split hθ
-    ((by norm_num only : (2 : ℝ) ≤ 12 / 5).trans hA.le) hr
+  obtain ⟨τ, hlo, _, hm, hs⟩ :=
+    AnalyticNumberTheory.AGP.exists_common_density_split hθ
+      ((by norm_num only : (2 : ℝ) ≤ 12 / 5).trans hA.le) hr
   have htA := (lt_div_iff₀ hA₀).mpr ((mul_comm A (1 - τ)) ▸ hs)
   refine ⟨A, hA, fun K hK h => ?_⟩
   have hc : AnalyticNumberTheory.AGP.LevelDensityAt τ A K := by
@@ -179,21 +252,36 @@ theorem leastPassingCarmichael_of_level_exponent :
     · simpa only [AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger_one,
         Finset.filter_empty, Finset.card_empty, Nat.cast_zero, sub_self, mul_zero, Real.rpow_zero,
         mul_one] using hK
-  obtain ⟨D, hD⟩ := AnalyticNumberTheory.AGP.eventually_theta_window_of_density hK hθ.le hlo hm
-    hA₀.le (sub_pos.mpr hr) (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs hc
+  obtain ⟨D, hD⟩ :=
+    AnalyticNumberTheory.AGP.eventually_theta_window_of_density hK hθ.le hlo hm hA₀.le
+      (sub_pos.mpr hr) (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs hc
   exact hw D hD
 
 /-- For coefficient 2.30131 it suffices to prove the fixed-level zero count
 once the conductor-height product exceeds any fixed threshold. The finitely many
 remaining rectangles are absorbed into the density constant before choosing C. -/
 theorem leastPassingCarmichael_of_asymptotic_density :
-    ∃ A : ℝ, 12 / 5 < A ∧ ∀ (K : ℝ) (N : ℕ),
-      (∀ n J : ℕ, 0 < n → 2 ≤ J → N ≤ n * J → ∀ σ : ℝ, 1 - 1 / A ≤ σ → σ < 1 →
-        (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
-      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+    ∃ A : ℝ,
+      12 / 5 < A ∧
+        ∀ (K : ℝ) (N : ℕ),
+          (∀ n J : ℕ,
+              0 < n →
+                2 ≤ J →
+                N ≤ n * J →
+                ∀ σ : ℝ,
+                  1 - 1 / A ≤ σ →
+                    σ < 1 →
+                    (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ
+                                J).filter
+                            (fun o ↦ o.1.val + 1 ∣ n)).card :
+                        ℝ) ≤
+                      K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨A, hA, hw⟩ := leastPassingCarmichael_of_level_exponent
   refine ⟨A, hA, fun K N h => ?_⟩
   obtain ⟨D, hD, hc⟩ :=
@@ -205,13 +293,26 @@ theorem leastPassingCarmichael_of_asymptotic_density :
 Above 4/5 the log-free 12/5 estimate suffices. Both estimates need only hold
 for large conductor-height product and may use one common implied constant. -/
 theorem leastPassingCarmichael_of_split_density (K : ℝ) (hK : 0 ≤ K) (N : ℕ)
-    (h : ∀ n J : ℕ, 0 < n → 2 ≤ J → N ≤ n * J → ∀ σ : ℝ, 7 / 12 ≤ σ → σ < 1 →
-      let e := if σ ≤ 4 / 5 then 7 / 3 * (1 - σ) + 1 / 75 else 12 / 5 * (1 - σ)
-      (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-        (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ e) :
-    ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-      (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-        ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+    (h :
+      ∀ n J : ℕ,
+        0 < n →
+          2 ≤ J →
+            N ≤ n * J →
+              ∀ σ : ℝ,
+                7 / 12 ≤ σ →
+                  σ < 1 →
+                    let e := if σ ≤ 4 / 5 then 7 / 3 * (1 - σ) + 1 / 75 else 12 / 5 * (1 - σ)
+                    (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ
+                                J).filter
+                            (fun o ↦ o.1.val + 1 ∣ n)).card :
+                        ℝ) ≤
+                      K * ((n : ℝ) * J) ^ e) :
+    ∃ C > Real.exp (Real.exp 1),
+      ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤
+          Real.exp
+            ((structuralHeight C W) ^
+              ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
   obtain ⟨A, hA, hw⟩ := leastPassingCarmichael_of_asymptotic_density
   apply hw K N
   intro n J hn hJ hN σ hlo hhi
@@ -219,8 +320,10 @@ theorem leastPassingCarmichael_of_split_density (K : ℝ) (hK : 0 ≤ K) (N : �
   have hcut : 1 / A ≤ 5 / 12 := (div_le_iff₀ hA₀).mpr (by linarith only [hA])
   apply (h n J hn hJ hN σ (by linarith only [hlo, hcut]) hhi).trans
   apply mul_le_mul_of_nonneg_left _ hK
-  apply Real.rpow_le_rpow_of_exponent_le (one_le_mul_of_one_le_of_one_le
-    (Nat.one_le_cast.mpr hn) (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ)))
+  apply
+    Real.rpow_le_rpow_of_exponent_le
+      (one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hn)
+        (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ)))
   have he := mul_le_mul_of_nonneg_right hA.le (sub_nonneg.mpr hhi.le)
   split_ifs with hs
   · linarith only [he, hs]
@@ -231,19 +334,30 @@ open Classical in
 integer implies the uniform coefficient 2.30131 for every finite set of positive bases.
 The positive lower edge permits replacing the original counts by the primitive ledger. -/
 theorem leastPassingCarmichael_of_character_density (K : ℝ) (hK : 0 ≤ K) (N : ℕ)
-    (h : ∀ (n J : ℕ) [NeZero n], 2 ≤ J → N ≤ n * J → ∀ σ : ℝ, 7 / 12 ≤ σ → σ < 1 →
-      let e := if σ ≤ 4 / 5 then 7 / 3 * (1 - σ) + 1 / 75 else 12 / 5 * (1 - σ)
-      (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1,
-        if hχ : χ ≠ 1 then AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hχ σ J
-        else 0) ≤ K * ((n : ℝ) * J) ^ e) :
-    ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
-      (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
-        ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+    (h :
+      ∀ (n J : ℕ) [NeZero n],
+        2 ≤ J →
+          N ≤ n * J →
+            ∀ σ : ℝ,
+              7 / 12 ≤ σ →
+                σ < 1 →
+                  let e := if σ ≤ 4 / 5 then 7 / 3 * (1 - σ) + 1 / 75 else 12 / 5 * (1 - σ)
+                  (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1,
+                      if hχ : χ ≠ 1 then
+                        AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hχ σ J
+                      else 0) ≤
+                    K * ((n : ℝ) * J) ^ e) :
+    ∃ C > Real.exp (Real.exp 1),
+      ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤
+          Real.exp
+            ((structuralHeight C W) ^
+              ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
   apply leastPassingCarmichael_of_split_density K hK N
   intro n J hn hJ hN σ hlo hhi
   let : NeZero n := ⟨hn.ne'⟩
-  rw [AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.ledger_card_eq_level_count
-    (le_refl n) ((by norm_num only : (0 : ℝ) < 7 / 12).trans_le hlo) hhi.le]
+  rw [AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.ledger_card_eq_level_count (le_refl n)
+      ((by norm_num only : (0 : ℝ) < 7 / 12).trans_le hlo) hhi.le]
   exact h n J hJ hN σ hlo hhi
 
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
@@ -261,7 +375,8 @@ theorem leastPassingCarmichael_le_8911 {W : Finset ℕ} (hW : ∀ b ∈ W, 0 < b
 /-- Every subset of the singleton base one, including the empty set, has minimum at most 561. -/
 theorem leastPassingCarmichael_le_561 {W : Finset ℕ} (h : W ⊆ {1}) :
     leastPassingCarmichael W
-      (fun b hb => (Finset.mem_singleton.mp (h hb) : b = 1) ▸ Nat.zero_lt_one) ≤ 561 := by
+        (fun b hb => (Finset.mem_singleton.mp (h hb) : b = 1) ▸ Nat.zero_lt_one) ≤
+      561 := by
   exact (isLeast_passingCarmichael W _).2 (singleton_subset_witness_561 h)
 
 /-- A square-rank count after filtering suffices for the finite power bound on the minimum. -/
@@ -284,8 +399,8 @@ theorem leastPassingCarmichael_le_candidate_product {Y L k : ℕ} {W P : Finset 
     let F := insert (k * L + 1) (AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W 0)
     let K := totientProductCap L
     (P ∩ F).card + legendreSignatureCount W (P \ F) * (K - 1) < P.card →
-      ∃ V ⊆ P \ F, V.card = K ∧ leastPassingCarmichael W hW ≤ ∏ p ∈ V, p ∧
-        (∏ p ∈ V, p) ≤ Y ^ K := by
+      ∃ V ⊆ P \ F,
+        V.card = K ∧ leastPassingCarmichael W hW ≤ ∏ p ∈ V, p ∧ (∏ p ∈ V, p) ≤ Y ^ K := by
   intro F K hcount
   obtain ⟨n, V, hV, hK, _, hn, hY, hc, hb⟩ :=
     bounded_witness_of_realized_count (C := 0) hL hm hk hW hp hcount
@@ -293,10 +408,15 @@ theorem leastPassingCarmichael_le_candidate_product {Y L k : ℕ} {W P : Finset 
 
 /-- Each feasible choice of signature class and subset bounds the same minimum.
 The witness may depend on the subset. No nonemptiness condition on the family is required. -/
-theorem leastPassingCarmichael_le_class_products {ι : Type*} {W : Finset ℕ}
-    (hW : ∀ b ∈ W, 0 < b) (C : Finset ι) (Q : ι → Finset ℕ) (K : ι → ℕ)
-    (hw : ∀ c ∈ C, ∀ V ⊆ Q c, V.card = K c → ∃ n : ℕ, n ≤ ∏ p ∈ V, p ∧
-      Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
+theorem leastPassingCarmichael_le_class_products {ι : Type*} {W : Finset ℕ} (hW : ∀ b ∈ W, 0 < b)
+    (C : Finset ι) (Q : ι → Finset ℕ) (K : ι → ℕ)
+    (hw :
+      ∀ c ∈ C,
+        ∀ V ⊆ Q c,
+          V.card = K c →
+            ∃ n : ℕ,
+              n ≤ ∏ p ∈ V, p ∧
+                Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
     ∀ c ∈ C, ∀ V ⊆ Q c, V.card = K c → leastPassingCarmichael W hW ≤ ∏ p ∈ V, p := by
   intro c hc V hV hK
   obtain ⟨n, hn, hpass⟩ := hw c hc V hV hK

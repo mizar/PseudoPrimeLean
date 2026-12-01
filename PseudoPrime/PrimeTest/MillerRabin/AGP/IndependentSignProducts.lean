@@ -16,6 +16,7 @@ public import PseudoPrime.PrimeTest.MillerRabin.AGP.SubgroupSubsetProduct
 public section
 
 namespace PseudoPrime.PrimeTest.MillerRabin.AGP
+
 /-- Encode a parity bit as an integer unit, sending zero to the positive sign. -/
 private def bitSign : ZMod 2 →+ Additive ℤˣ where
   toFun x := Additive.ofMul (if x = 0 then 1 else -1)
@@ -47,8 +48,9 @@ theorem factorSignProducts_surjective {ι κ : Type*} [Finite ι] [Finite κ] [D
   classical
   let := Fintype.ofFinite ι
   let row (j : κ) (i : ι) : ZMod 2 := if i ∈ s j then 1 else 0
-  have onto := (span_range_eq_top_iff_surjective_fintypeLinearCombination (ZMod 2) (flip row)).mp
-    ((span_flip_eq_top_iff_linearIndependent (f := row)).mpr h)
+  have onto :=
+    (span_range_eq_top_iff_surjective_fintypeLinearCombination (ZMod 2) (flip row)).mp
+      ((span_flip_eq_top_iff_linearIndependent (f := row)).mpr h)
   intro u
   choose b hb using fun j => bitSign_surjective (Additive.ofMul (u j))
   obtain ⟨a, ha⟩ := onto b
@@ -61,6 +63,7 @@ theorem factorSignProducts_surjective {ι κ : Type*} [Finite ι] [Finite κ] [D
   simp only [row, mul_ite, mul_one, mul_zero, Finset.sum_ite_mem, Finset.univ_inter] at hj
   have hs := congrArg (fun x => (bitSign x).toMul) hj
   simpa only [map_sum, toMul_sum, hb, toMul_ofMul] using hs
+
 /-- For independent sets of odd seed primes, the common-signature subgroup has one
 or two cosets of a kernel of index two to the number of independent products. -/
 theorem card_factor_sign_preimage {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
@@ -69,8 +72,9 @@ theorem card_factor_sign_preimage {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S 
     (v : κ → ℤˣ) [Decidable (v = 1)] :
     Nat.card ((Subgroup.zpowers v).comap ((factorSignProducts s).comp (primeFactorSignMap S hS))) =
       (L.totient / 2 ^ Fintype.card κ) * (if v = 1 then 1 else 2) := by
-  exact card_product_sign_preimage _
-    ((factorSignProducts_surjective s h).comp (primeFactorSignMap_surjective S hS hodd)) v
+  exact
+    card_product_sign_preimage _
+      ((factorSignProducts_surjective s h).comp (primeFactorSignMap_surjective S hS hodd)) v
 
 /-- On a natural unit label, multiplying the local signs computes the Jacobi symbol
 whose denominator is the product of the selected prime factors. -/
@@ -80,7 +84,8 @@ theorem factorSignProducts_label {L n : ℕ} (S : Finset ℕ) (hS : S ⊆ L.prim
       jacobiSym (n : ℤ) (∏ a ∈ T, a.val) := by
   induction T using Finset.induction_on with
   | empty => rw [Finset.prod_empty, Finset.prod_empty, jacobiSym.one_right, Units.val_one]
-  | insert a T ha ih =>
+  | insert a T ha
+    ih =>
     have hnz (b : S) := (Nat.prime_of_mem_primeFactors (hS b.property)).ne_zero
     rw [Finset.prod_insert ha, Finset.prod_insert ha, Units.val_mul, ih, primeFactorSignMap_label,
       jacobiSym.mul_right' _ (hnz a) (Finset.prod_ne_zero_iff.mpr fun b _ => hnz b),
@@ -89,11 +94,10 @@ theorem factorSignProducts_label {L n : ℕ} (S : Finset ℕ) (hS : S ⊆ L.prim
 /-- Common signatures on square-class generators determine all odd seed-product coordinates
 for candidate primes congruent to three modulo four. -/
 theorem factorSignProducts_eq_of_signature {L p q : ℕ} (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
-    {κ : Type*} (s : κ → Finset S) (hodd : ∀ a ∈ S, a ≠ 2)
-    (hp : p.Prime) (hq : q.Prime) (hpL : p.Coprime L) (hqL : q.Coprime L)
-    (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3) {V W : Finset ℕ} (hVW : V ⊆ W)
-    (hgen : GeneratesSquareClasses V W) (hpW : ∀ b ∈ W, ¬p ∣ b) (hqW : ∀ b ∈ W, ¬q ∣ b)
-    (hw : ∀ i, (∏ a ∈ s i, a.val) ∈ W)
+    {κ : Type*} (s : κ → Finset S) (hodd : ∀ a ∈ S, a ≠ 2) (hp : p.Prime) (hq : q.Prime)
+    (hpL : p.Coprime L) (hqL : q.Coprime L) (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3) {V W : Finset ℕ}
+    (hVW : V ⊆ W) (hgen : GeneratesSquareClasses V W) (hpW : ∀ b ∈ W, ¬p ∣ b)
+    (hqW : ∀ b ∈ W, ¬q ∣ b) (hw : ∀ i, (∏ a ∈ s i, a.val) ∈ W)
     (hsign : ∀ a ∈ V, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ)) :
     let χ := (factorSignProducts s).comp (primeFactorSignMap S hS)
     χ (ZMod.unitOfCoprime p hpL) = χ (ZMod.unitOfCoprime q hqL) := by
@@ -106,8 +110,9 @@ theorem factorSignProducts_eq_of_signature {L p q : ℕ} (S : Finset ℕ) (hS : 
   rw [factorSignProducts_label]
   apply jacobi_eq_of_square_classes hp hq hp₄ hq₄ hVW hgen hpW hqW hsign (hw i)
   apply Nat.odd_iff.mp
-  exact Finset.prod_induction _ _ (fun _ _ => Odd.mul) odd_one fun a _ =>
-    (Nat.prime_of_mem_primeFactors (hS a.property)).odd_of_ne_two (hodd a.val a.property)
+  exact
+    Finset.prod_induction _ _ (fun _ _ => Odd.mul) odd_one fun a _ =>
+      (Nat.prime_of_mem_primeFactors (hS a.property)).odd_of_ne_two (hodd a.val a.property)
 
 /-- Extend parity vectors on the selected seed primes by zero at every other coordinate. -/
 def extendSeedParity (S : Finset ℕ) : (S → ZMod 2) →ₗ[ZMod 2] (ℕ → ZMod 2) where
@@ -117,8 +122,8 @@ def extendSeedParity (S : Finset ℕ) : (S → ZMod 2) →ₗ[ZMod 2] (ℕ → Z
     by_cases h : p ∈ S <;> simp only [h, dite_true, dite_false, Pi.add_apply, add_zero]
   map_smul' r x := by
     funext p
-    by_cases h : p ∈ S <;> simp only [h, dite_true, dite_false, Pi.smul_apply, RingHom.id_apply,
-      smul_zero]
+    by_cases h : p ∈ S <;>
+      simp only [h, dite_true, dite_false, Pi.smul_apply, RingHom.id_apply, smul_zero]
 
 /-- Seed-supported parity vectors whose zero extension lies in the square-class span of W. -/
 def seedClassIntersection (W S : Finset ℕ) : Submodule (ZMod 2) (S → ZMod 2) :=
@@ -133,9 +138,10 @@ theorem seed_rank_eq_of_supported (W S : Finset ℕ)
   have hi : Function.Injective (extendSeedParity S) := by
     intro x y h
     funext p
-    simpa only [extendSeedParity, LinearMap.coe_mk, AddHom.coe_mk, dite_eq_left p.property]
-      using congrFun h p.val
-  have hr : Submodule.span (ZMod 2) (Set.range fun b : W => squareClassVector b.val) ≤
+    simpa only [extendSeedParity, LinearMap.coe_mk, AddHom.coe_mk, dite_eq_left p.property] using
+      congrFun h p.val
+  have hr :
+    Submodule.span (ZMod 2) (Set.range fun b : W => squareClassVector b.val) ≤
       (extendSeedParity S).range := by
     apply Submodule.span_le.mpr
     rintro _ ⟨b, rfl⟩
@@ -145,16 +151,17 @@ theorem seed_rank_eq_of_supported (W S : Finset ℕ)
     by_cases h : p ∈ S
     · rw [dite_eq_left h]
     · exact (dite_eq_right h).trans (hs b.val b.property p h).symm
-  have he := (Submodule.equivMapOfInjective (extendSeedParity S) hi
-    (seedClassIntersection W S)).finrank_eq
-  exact he.trans (congrArg (fun U : Submodule (ZMod 2) (ℕ → ZMod 2) => Module.finrank (ZMod 2) U)
-    (Submodule.map_comap_eq_self hr))
+  have he :=
+    (Submodule.equivMapOfInjective (extendSeedParity S) hi (seedClassIntersection W S)).finrank_eq
+  exact
+    he.trans
+      (congrArg (fun U : Submodule (ZMod 2) (ℕ → ZMod 2) => Module.finrank (ZMod 2) U)
+        (Submodule.map_comap_eq_self hr))
 
 /-- Supports of a basis of the seed-supported square classes, indexed by the intersection rank. -/
 noncomputable def seedBasisSupports (W S : Finset ℕ) :
-    Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → Finset S :=
-  fun j => Finset.univ.filter fun p =>
-    (Module.finBasis (ZMod 2) (seedClassIntersection W S) j).val p ≠ 0
+    Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → Finset S := fun j =>
+  Finset.univ.filter fun p => (Module.finBasis (ZMod 2) (seedClassIntersection W S) j).val p ≠ 0
 
 private theorem seedBasis_indicator (W S : Finset ℕ)
     (j : Fin (Module.finrank (ZMod 2) (seedClassIntersection W S))) :
@@ -169,37 +176,39 @@ and by whether the chosen signature is trivial. -/
 theorem card_seed_basis_preimage {L : ℕ} [NeZero L] (W S : Finset ℕ) (hS : S ⊆ L.primeFactors)
     (hodd : ∀ p ∈ S, p ≠ 2) (v : Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → ℤˣ)
     [Decidable (v = 1)] :
-    Nat.card ((Subgroup.zpowers v).comap
-      ((factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS))) =
+    Nat.card
+        ((Subgroup.zpowers v).comap
+          ((factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS))) =
       (L.totient / 2 ^ Module.finrank (ZMod 2) (seedClassIntersection W S)) *
         (if v = 1 then 1 else 2) := by
-  have hi := (Module.finBasis (ZMod 2) (seedClassIntersection W S)).linearIndependent.map'
-    (seedClassIntersection W S).subtype (LinearMap.ker_eq_bot.mpr Subtype.val_injective)
+  have hi :=
+    (Module.finBasis (ZMod 2) (seedClassIntersection W S)).linearIndependent.map'
+      (seedClassIntersection W S).subtype (LinearMap.ker_eq_bot.mpr Subtype.val_injective)
   have he := funext (seedBasis_indicator W S)
-  have hind : LinearIndependent (ZMod 2)
+  have hind :
+    LinearIndependent (ZMod 2)
       (fun j p => if p ∈ seedBasisSupports W S j then 1 else 0 :
-        Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → S → ZMod 2) := he.symm ▸ hi
+        Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → S → ZMod 2) :=
+    he.symm ▸ hi
   simpa only [Fintype.card_fin] using
     card_factor_sign_preimage S hS hodd (seedBasisSupports W S) hind v
 
 /-- The parity vector of a squarefree seed product is the zero-extended indicator of its factors. -/
 theorem seedProduct_vector {S : Finset ℕ} (hp : ∀ p ∈ S, Nat.Prime p) (T : Finset S) :
-    squareClassVector (∏ a ∈ T, a.val) =
-      extendSeedParity S (fun a => if a ∈ T then 1 else 0) := by
+    squareClassVector (∏ a ∈ T, a.val) = extendSeedParity S (fun a => if a ∈ T then 1 else 0) := by
   funext p
   change (((∏ a ∈ T, a.val).factorization p : ℕ) : ZMod 2) = _
   rw [Nat.factorization_prod_apply (g := Subtype.val) (fun a _ => (hp a.val a.property).ne_zero)]
   have hf (a : S) := (hp a.val a.property).factorization
-  simp only [hf, Finsupp.single_apply, extendSeedParity,
-    LinearMap.coe_mk, AddHom.coe_mk]
+  simp only [hf, Finsupp.single_apply, extendSeedParity, LinearMap.coe_mk, AddHom.coe_mk]
   by_cases h : p ∈ S
   · let b : S := ⟨p, h⟩
-    have he (a : S) : a.val = p ↔ a = b :=
-      ⟨fun e => Subtype.ext e, fun e => congrArg Subtype.val e⟩
+    have he (a : S) : a.val = p ↔ a = b := ⟨fun e => Subtype.ext e, fun e => congrArg Subtype.val e⟩
     simp only [he, Finset.sum_ite_eq', Nat.cast_ite, Nat.cast_one, Nat.cast_zero, h, dite_true]
     rfl
   · have he (a : S) : a.val ≠ p := fun e => h (e ▸ a.property)
     simp only [he, ite_false, Finset.sum_const_zero, Nat.cast_zero, h, dite_false]
+
 /-- Each selected basis product represents a square class generated by the original bases. -/
 theorem seedBasisProduct_mem_span (W S : Finset ℕ) (hp : ∀ p ∈ S, Nat.Prime p)
     (j : Fin (Module.finrank (ZMod 2) (seedClassIntersection W S))) :
@@ -211,9 +220,8 @@ theorem seedBasisProduct_mem_span (W S : Finset ℕ) (hp : ∀ p ∈ S, Nat.Prim
 /-- Primes three modulo four agreeing on W have identical CRT labels on the automatically
 selected intersection basis. Coprimality with the seed excludes every basis-product factor. -/
 theorem seedBasis_eq_of_signature {L p q : ℕ} (W S : Finset ℕ) (hS : S ⊆ L.primeFactors)
-    (hodd : ∀ a ∈ S, a ≠ 2) (hp : p.Prime) (hq : q.Prime) (hpL : p.Coprime L)
-    (hqL : q.Coprime L) (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3)
-    (hpW : ∀ b ∈ W, ¬p ∣ b) (hqW : ∀ b ∈ W, ¬q ∣ b)
+    (hodd : ∀ a ∈ S, a ≠ 2) (hp : p.Prime) (hq : q.Prime) (hpL : p.Coprime L) (hqL : q.Coprime L)
+    (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3) (hpW : ∀ b ∈ W, ¬p ∣ b) (hqW : ∀ b ∈ W, ¬q ∣ b)
     (hsign : ∀ a ∈ W, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ)) :
     let χ := (factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS)
     χ (ZMod.unitOfCoprime p hpL) = χ (ZMod.unitOfCoprime q hqL) := by
@@ -226,13 +234,16 @@ theorem seedBasis_eq_of_signature {L p q : ℕ} (W S : Finset ℕ) (hS : S ⊆ L
     obtain ⟨a, _, ha⟩ := (hr.prime.dvd_finsetProd_iff Subtype.val).mp hd
     exact hr.coprime_iff_not_dvd.mp hrL (ha.trans (Nat.mem_primeFactors.mp (hS a.property)).2.1)
   have prime (a : ℕ) (ha : a ∈ S) := Nat.prime_of_mem_primeFactors (hS ha)
-  have ho : Odd (∏ a ∈ T, a.val) := Finset.prod_induction _ _ (fun _ _ => Odd.mul) odd_one
-    fun a _ => (prime a.val a.property).odd_of_ne_two (hodd a.val a.property)
-  change ((∏ a ∈ T, primeFactorSignMap S hS _ a : ℤˣ) : ℤ) =
-    ((∏ a ∈ T, primeFactorSignMap S hS _ a : ℤˣ) : ℤ)
+  have ho : Odd (∏ a ∈ T, a.val) :=
+    Finset.prod_induction _ _ (fun _ _ => Odd.mul) odd_one fun a _ =>
+      (prime a.val a.property).odd_of_ne_two (hodd a.val a.property)
+  change
+    ((∏ a ∈ T, primeFactorSignMap S hS _ a : ℤˣ) : ℤ) =
+      ((∏ a ∈ T, primeFactorSignMap S hS _ a : ℤˣ) : ℤ)
   rw [factorSignProducts_label, factorSignProducts_label]
-  exact jacobi_eq_of_mem_span hp hq hp₄ hq₄ hpW hqW (avoid hp hpL) (avoid hq hqL)
-    (Nat.odd_iff.mp ho) hsign (seedBasisProduct_mem_span W S prime j)
+  exact
+    jacobi_eq_of_mem_span hp hq hp₄ hq₄ hpW hqW (avoid hp hpL) (avoid hq hqL) (Nat.odd_iff.mp ho)
+      hsign (seedBasisProduct_mem_span W S prime j)
 
 /-- A common signature on W supplies a passing Carmichael product using all independent
 seed-supported square classes. Their intersection rank determines the subgroup order
@@ -251,8 +262,9 @@ theorem carmichael_subset_of_seed_basis {L : ℕ} [NeZero L] (W P S : Finset ℕ
     let χ := (factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS)
     let v := χ (ZMod.unitOfCoprime p₀ (hcop p₀ hp₀))
     let H := (Subgroup.zpowers v).comap χ
-    let order := (L.totient / 2 ^ Module.finrank (ZMod 2) (seedClassIntersection W S)) *
-      (if v = 1 then 1 else 2)
+    let order :=
+      (L.totient / 2 ^ Module.finrank (ZMod 2) (seedClassIntersection W S)) *
+        (if v = 1 then 1 else 2)
     let cap := subgroupProductCap (Monoid.exponent H) order
     cap ≤ (P.erase (k * L + 1)).card →
       ∃ U : Finset ℕ,
@@ -268,14 +280,16 @@ theorem carmichael_subset_of_seed_basis {L : ℕ} [NeZero L] (W P S : Finset ℕ
   change Nat.card H = _ at hc
   dsimp only
   rw [← hc]
-  apply carmichael_subset_of_subgroup H Monoid.ExponentExists.of_finite.exponent_pos
-    (Nat.le_of_dvd Nat.card_pos Group.exponent_dvd_nat_card) Monoid.pow_exponent_eq_one le_rfl W P
-    k hkL hcop _ hform hprime hmod hW havoid hsign
+  apply
+    carmichael_subset_of_subgroup H Monoid.ExponentExists.of_finite.exponent_pos
+      (Nat.le_of_dvd Nat.card_pos Group.exponent_dvd_nat_card) Monoid.pow_exponent_eq_one le_rfl W P
+      k hkL hcop _ hform hprime hmod hW havoid hsign
   intro p hp h
   change χ (ZMod.unitOfCoprime p h) ∈ Subgroup.zpowers v
-  have he := seedBasis_eq_of_signature W S hS hodd (hprime p hp) (hprime p₀ hp₀) h (hcop p₀ hp₀)
-    (hmod p hp) (hmod p₀ hp₀) (havoid p hp) (havoid p₀ hp₀)
-    (fun a ha => hsign p hp p₀ hp₀ a ha (hprime p hp) (hprime p₀ hp₀))
+  have he :=
+    seedBasis_eq_of_signature W S hS hodd (hprime p hp) (hprime p₀ hp₀) h (hcop p₀ hp₀) (hmod p hp)
+      (hmod p₀ hp₀) (havoid p hp) (havoid p₀ hp₀)
+      (fun a ha => hsign p hp p₀ hp₀ a ha (hprime p hp) (hprime p₀ hp₀))
   change χ (ZMod.unitOfCoprime p h) = v at he
   rw [he]
   exact Subgroup.mem_zpowers v

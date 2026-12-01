@@ -360,9 +360,10 @@ private theorem squareClassVector_prod (U : Finset ℕ) (hU : ∀ u ∈ U, u ≠
 
 /-- Membership in the parity span of positive generators gives a square certificate:
 multiplying the represented number by a subset of the generators gives a square. -/
-theorem square_certificate_of_mem_span {W : Finset ℕ} {b : ℕ} (hb : b ≠ 0)
-    (hW : ∀ a ∈ W, a ≠ 0) (hm : squareClassVector b ∈
-      Submodule.span (ZMod 2) (Set.range fun a : W => squareClassVector a.val)) :
+theorem square_certificate_of_mem_span {W : Finset ℕ} {b : ℕ} (hb : b ≠ 0) (hW : ∀ a ∈ W, a ≠ 0)
+    (hm :
+      squareClassVector b ∈
+        Submodule.span (ZMod 2) (Set.range fun a : W => squareClassVector a.val)) :
     ∃ U ⊆ W, IsSquare (b * U.prod id) := by
   classical
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod 2)).mp hm
@@ -393,8 +394,8 @@ theorem squareClassRank_le_of_generators {V W : Finset ℕ} (hV : ∀ v ∈ V, 0
     (hW : ∀ b ∈ W, 0 < b) (hg : GeneratesSquareClasses V W) :
     squareClassRank W ≤ squareClassRank V := by
   classical
-  have := Module.Finite.span_of_finite (ZMod 2)
-    (Set.finite_range fun v : V => squareClassVector v.val)
+  have :=
+    Module.Finite.span_of_finite (ZMod 2) (Set.finite_range fun v : V => squareClassVector v.val)
   apply Submodule.finrank_mono
   apply Submodule.span_le.mpr
   rintro _ ⟨b, rfl⟩
@@ -404,10 +405,10 @@ theorem squareClassRank_le_of_generators {V W : Finset ℕ} (hV : ∀ v ∈ V, 0
   have hprod : b.val * U.prod id ≠ 0 := mul_ne_zero (hW _ b.property).ne' hU₀
   have ht₀ : t ≠ 0 := fun h => hprod (ht.trans (by rw [h, zero_mul]))
   have he := congrArg squareClassVector ht
-  rw [squareClassVector_mul (hW _ b.property).ne' hU₀,
-    squareClassVector_mul ht₀ ht₀, squareClassVector_prod U hu] at he
-  have hz (x : ℕ → ZMod 2) : x + x = 0 := funext fun p =>
-    (show ∀ a : ZMod 2, a + a = 0 by decide) (x p)
+  rw [squareClassVector_mul (hW _ b.property).ne' hU₀, squareClassVector_mul ht₀ ht₀,
+    squareClassVector_prod U hu] at he
+  have hz (x : ℕ → ZMod 2) : x + x = 0 :=
+    funext fun p => (show ∀ a : ZMod 2, a + a = 0 by decide) (x p)
   rw [hz] at he
   have hb := congrArg (fun x => x + ∑ u ∈ U, squareClassVector u) he
   simp only [add_assoc, hz, add_zero, zero_add] at hb
@@ -549,8 +550,7 @@ theorem six_ten_generate_square_classes : GeneratesSquareClasses {6, 10} {6, 10,
 
 /-- The bases 6, 10 and 30 generate the individual square classes of 2, 3 and 5.
 The three square certificates have square roots 60, 30 and 30, respectively. -/
-theorem six_ten_thirty_generate_prime_classes :
-    GeneratesSquareClasses {6, 10, 30} {2, 3, 5} := by
+theorem six_ten_thirty_generate_prime_classes : GeneratesSquareClasses {6, 10, 30} {2, 3, 5} := by
   intro b hb
   rcases Finset.mem_insert.mp hb with rfl | hb
   · exact ⟨{6, 10, 30}, by decide, 60, by decide⟩
@@ -604,15 +604,15 @@ theorem legendre_eq_of_square_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) 
 /-- Agreement on generated bases fixes the reversed Jacobi coordinate for each
 odd generated base b, including products of several seed primes. Reciprocity has the
 same sign at both candidate primes because they are three modulo four. -/
-theorem jacobi_eq_of_square_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3) {V W : Finset ℕ} (hVW : V ⊆ W)
-    (hgen : GeneratesSquareClasses V W) (hpW : ∀ b ∈ W, ¬p ∣ b) (hqW : ∀ b ∈ W, ¬q ∣ b)
-    (hsign : ∀ a ∈ V, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ))
-    {b : ℕ} (hb : b ∈ W) (hodd : b % 2 = 1) : jacobiSym (p : ℤ) b = jacobiSym (q : ℤ) b := by
+theorem jacobi_eq_of_square_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp₄ : p % 4 = 3)
+    (hq₄ : q % 4 = 3) {V W : Finset ℕ} (hVW : V ⊆ W) (hgen : GeneratesSquareClasses V W)
+    (hpW : ∀ b ∈ W, ¬p ∣ b) (hqW : ∀ b ∈ W, ¬q ∣ b)
+    (hsign : ∀ a ∈ V, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ)) {b : ℕ}
+    (hb : b ∈ W) (hodd : b % 2 = 1) : jacobiSym (p : ℤ) b = jacobiSym (q : ℤ) b := by
   have hf := legendre_eq_of_square_classes hp hq hVW hgen hpW hqW hsign b hb
   rw [@jacobiSym.legendreSym.to_jacobiSym p ⟨hp⟩, @jacobiSym.legendreSym.to_jacobiSym q ⟨hq⟩] at hf
-  rw [← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hp₄) hodd,
-    ← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hq₄) hodd, hp₄, hq₄, hf]
+  rw [← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hp₄) hodd, ←
+    jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hq₄) hodd, hp₄, hq₄, hf]
 
 /-- For primes three modulo four avoiding the generators and the odd denominator,
 agreement on the generators determines the reversed Jacobi symbol throughout their parity span. -/
@@ -620,19 +620,20 @@ theorem jacobi_eq_of_mem_span {W : Finset ℕ} {p q b : ℕ} (hp : p.Prime) (hq 
     (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3) (hpW : ∀ a ∈ W, ¬p ∣ a) (hqW : ∀ a ∈ W, ¬q ∣ a)
     (hpb : ¬p ∣ b) (hqb : ¬q ∣ b) (hodd : b % 2 = 1)
     (hsign : ∀ a ∈ W, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ))
-    (hm : squareClassVector b ∈
-      Submodule.span (ZMod 2) (Set.range fun a : W => squareClassVector a.val)) :
+    (hm :
+      squareClassVector b ∈
+        Submodule.span (ZMod 2) (Set.range fun a : W => squareClassVector a.val)) :
     jacobiSym (p : ℤ) b = jacobiSym (q : ℤ) b := by
-  obtain ⟨U, hU, hs⟩ := square_certificate_of_mem_span (b := b) (W := W)
-    (fun e => hpb (e.symm ▸ dvd_zero p))
-    (fun a ha e => hpW a ha (e.symm ▸ dvd_zero p)) hm
+  obtain ⟨U, hU, hs⟩ :=
+    square_certificate_of_mem_span (b := b) (W := W) (fun e => hpb (e.symm ▸ dvd_zero p))
+      (fun a ha e => hpW a ha (e.symm ▸ dvd_zero p)) hm
   have he := legendre_mul_prod_eq_one hp U hpb (fun a ha => hpW a (hU ha)) hs
   have hf := legendre_mul_prod_eq_one hq U hqb (fun a ha => hqW a (hU ha)) hs
   rw [Finset.prod_congr rfl (fun a ha => hsign a (hU ha))] at he
   have hg := mul_right_cancel₀ (right_ne_zero_of_mul_eq_one hf) (he.trans hf.symm)
   rw [@jacobiSym.legendreSym.to_jacobiSym p ⟨hp⟩, @jacobiSym.legendreSym.to_jacobiSym q ⟨hq⟩] at hg
-  rw [← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hp₄) hodd,
-    ← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hq₄) hodd, hp₄, hq₄, hg]
+  rw [← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hp₄) hodd, ←
+    jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hq₄) hodd, hp₄, hq₄, hg]
 
 /-- Restricting to a subset of coordinates preserves the realized signature count
 when equality there determines the full signature on the candidate family. -/

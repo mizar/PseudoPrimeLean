@@ -22,18 +22,20 @@ namespace PseudoPrime.PrimeTest.MillerRabin.AGP
 signs minus, plus and minus. Fast modular powering checks the three residues. -/
 theorem six_ten_fifteen_odd_powers :
     (6 : ZMod 3215031751) ^ 1607515875 = -1 ∧
-      (10 : ZMod 3215031751) ^ 1607515875 = 1 ∧
-      (15 : ZMod 3215031751) ^ 1607515875 = -1 := by
-  have h : PrimeTest.zmodPow 3215031751 6 1607515875 = -1 ∧
+      (10 : ZMod 3215031751) ^ 1607515875 = 1 ∧ (15 : ZMod 3215031751) ^ 1607515875 = -1 := by
+  have h :
+    PrimeTest.zmodPow 3215031751 6 1607515875 = -1 ∧
       PrimeTest.zmodPow 3215031751 10 1607515875 = 1 ∧
-      PrimeTest.zmodPow 3215031751 15 1607515875 = -1 := by decide +kernel
+      PrimeTest.zmodPow 3215031751 15 1607515875 = -1 := by
+    decide +kernel
   simpa only [PrimeTest.zmodPow_eq_pow, Nat.cast_ofNat] using h
 
 /-- The certified Carmichael number 3215031751 passes all three bases 6, 10 and 15.
 The last base is checked by modular exponentiation outside the initial interval. -/
 theorem six_ten_fifteen_witness :
-    Nat.IsCarmichael 3215031751 ∧ ∀ b ∈ ({6, 10, 15} : Finset ℕ),
-      PrimeTest.StrongMillerRabinPass 3215031751 (b : ZMod 3215031751) := by
+    Nat.IsCarmichael 3215031751 ∧
+      ∀ b ∈ ({6, 10, 15} : Finset ℕ),
+        PrimeTest.StrongMillerRabinPass 3215031751 (b : ZMod 3215031751) := by
   refine ⟨initial_bases_3215031751.1, ?_⟩
   intro b hb
   rcases Finset.mem_insert.mp hb with rfl | hb
@@ -45,23 +47,23 @@ theorem six_ten_fifteen_witness :
 
 /-- With no base factor three modulo four, each positive base is coprime to 8911.
 Its only prime factors are 7, 19 and 67, all three modulo four. -/
-private theorem coprime_8911_of_no_three_factors {W : Finset ℕ}
-    (hW : ∀ b ∈ W, 0 < b) (hν : AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W = 0)
-    {b : ℕ} (hb : b ∈ W) : b.Coprime 8911 := by
+private theorem coprime_8911_of_no_three_factors {W : Finset ℕ} (hW : ∀ b ∈ W, 0 < b)
+    (hν : AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W = 0) {b : ℕ} (hb : b ∈ W) :
+    b.Coprime 8911 := by
   by_contra h
   obtain ⟨p, hp, hpb, hpn⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
   have hf : p ∈ (8911 : ℕ).primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hpn, by decide⟩
   have hmod : ∀ q ∈ (8911 : ℕ).primeFactors, q % 4 = 3 := by decide +kernel
   have hmem : p ∈ (W.biUnion Nat.primeFactors).filter (fun q ↦ q % 4 = 3) :=
-    Finset.mem_filter.mpr ⟨Finset.mem_biUnion.mpr
-    ⟨b, hb, Nat.mem_primeFactors.mpr ⟨hp, hpb, (hW b hb).ne'⟩⟩, hmod p hf⟩
+    Finset.mem_filter.mpr
+      ⟨Finset.mem_biUnion.mpr ⟨b, hb, Nat.mem_primeFactors.mpr ⟨hp, hpb, (hW b hb).ne'⟩⟩, hmod p hf⟩
   exact (Finset.card_pos.mpr ⟨p, hmem⟩).ne' hν
 
 /-- If both the square-class rank and the count of base factors three modulo four
 vanish, 8911 passes every positive base in W. Each base is a coprime square, and
 raising it to the odd part 4455 is the Fermat test of its square root. -/
-theorem rank_zero_witness_8911 {W : Finset ℕ} (hW : ∀ b ∈ W, 0 < b)
-    (hr : squareClassRank W = 0) (hν : AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W = 0) :
+theorem rank_zero_witness_8911 {W : Finset ℕ} (hW : ∀ b ∈ W, 0 < b) (hr : squareClassRank W = 0)
+    (hν : AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W = 0) :
     Nat.IsCarmichael 8911 ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass 8911 (b : ZMod 8911) := by
   obtain ⟨V, _, hc, hgen⟩ := exists_square_class_basis W hW
   have he := Finset.card_eq_zero.mp (hc.trans hr)
@@ -71,13 +73,14 @@ theorem rank_zero_witness_8911 {W : Finset ℕ} (hW : ∀ b ∈ W, 0 < b)
   obtain ⟨U, hu, hs⟩ := hgen b hb
   rw [Finset.subset_empty.mp hu, Finset.prod_empty, mul_one] at hs
   obtain ⟨a, ha⟩ := hs
-  have hcop := (coprime_8911_of_no_three_factors hW hν hb).coprime_dvd_left
-    (show a ∣ b from ha ▸ dvd_mul_right a a)
+  have hcop :=
+    (coprime_8911_of_no_three_factors hW hν hb).coprime_dvd_left
+      (show a ∣ b from ha ▸ dvd_mul_right a a)
   have hne : a ≠ 0 := by
     intro hz
     exact (hW b hb).ne' (ha.trans (by rw [hz, zero_mul]))
-  have hpow := (Nat.probablePrime_iff_zmod_one 8911 hne).mp
-    (mixed_signs_8911.1.probablePrime_of_coprime hcop)
+  have hpow :=
+    (Nat.probablePrime_iff_zmod_one 8911 hne).mp (mixed_signs_8911.1.probablePrime_of_coprime hcop)
   left
   rw [ha, Nat.cast_mul, ← pow_two, ← pow_mul]
   rw [show 2 * Nat.divMaxPow (8911 - 1) 2 = 8911 - 1 by decide +kernel]
@@ -95,8 +98,7 @@ theorem singleton_subset_witness_561 {W : Finset ℕ} (hW : W ⊆ {1}) :
 /-- A base set containing zero admits no Carmichael witness, since a passing
 residue modulo a Carmichael number must be a unit. -/
 theorem no_witness_of_zero_mem {W : Finset ℕ} (hW : 0 ∈ W) :
-    ¬∃ n : ℕ, Nat.IsCarmichael n ∧
-      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    ¬∃ n : ℕ, Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   rintro ⟨n, hc, hw⟩
   have hn := (by decide : 1 < 2).trans hc.two_lt
   let : Fact (1 < n) := ⟨hn⟩
@@ -105,8 +107,7 @@ theorem no_witness_of_zero_mem {W : Finset ℕ} (hW : 0 ∈ W) :
   exact not_isUnit_zero h
 
 /-- The products 15 and 21 generate all three classes, since 35·15·21 = 105². -/
-theorem fifteen_twentyone_generate :
-    GeneratesSquareClasses {15, 21} {15, 21, 35} := by
+theorem fifteen_twentyone_generate : GeneratesSquareClasses {15, 21} {15, 21, 35} := by
   intro b hb
   rcases Finset.mem_insert.mp hb with rfl | hb
   · exact ⟨{15}, by decide, 15, by decide⟩
@@ -119,8 +120,10 @@ theorem fifteen_twentyone_generate :
 product bases. Check each prime against all eight subsets of the bases. -/
 theorem product_bases_exclude_prime_classes :
     ∀ p ∈ ({3, 5, 7} : Finset ℕ), ¬GeneratesSquareClasses {15, 21, 35} {p} := by
-  have h : ∀ p ∈ ({3, 5, 7} : Finset ℕ), ∀ U ∈ ({15, 21, 35} : Finset ℕ).powerset,
-      ¬IsSquare (p * U.prod id) := by decide +kernel
+  have h :
+    ∀ p ∈ ({3, 5, 7} : Finset ℕ),
+      ∀ U ∈ ({15, 21, 35} : Finset ℕ).powerset, ¬IsSquare (p * U.prod id) := by
+    decide +kernel
   intro p hp hg
   obtain ⟨U, hU, hs⟩ := hg p (Finset.mem_singleton_self p)
   exact h p hp U (Finset.mem_powerset.mpr hU) hs
@@ -128,8 +131,7 @@ theorem product_bases_exclude_prime_classes :
 /-- The two product coordinates are independent modulo squares: none of the
 three nonempty products of distinct elements of {15, 21} is a square. -/
 theorem product_pair_square_free_relations :
-    ∀ U ∈ ({15, 21} : Finset ℕ).powerset, IsSquare (U.prod id) → U = ∅ := by
-  decide +kernel
+    ∀ U ∈ ({15, 21} : Finset ℕ).powerset, IsSquare (U.prod id) → U = ∅ := by decide +kernel
 
 /-- Primes avoiding the three bases realize at most four signatures. The
 two product coordinates determine the third by the square relation. -/
@@ -144,23 +146,26 @@ theorem signatureCount_product_triple {P : Finset ℕ} (hp : ∀ p ∈ P, Nat.Pr
 of the cyclic subgroup of the common sign has order 12 for the identity and 24
 otherwise. Use the CRT coordinates at 3, 5 and 7 with shared coordinate 3. -/
 theorem product_signs_mod_105 :
-    ∃ χ : (ZMod 105)ˣ →* (Fin 2 → ℤˣ), Function.Surjective χ ∧
-      (∀ (n : ℕ) (hn : n.Coprime 105) (i : Fin 2),
-        (χ (ZMod.unitOfCoprime n hn) i : ℤ) = jacobiSym (n : ℤ) (if i = 0 then 15 else 21)) ∧
-      ∀ (v : Fin 2 → ℤˣ) [Decidable (v = 1)],
-        Nat.card ((Subgroup.zpowers v).comap χ) = if v = 1 then 12 else 24 := by
+    ∃ χ : (ZMod 105)ˣ →* (Fin 2 → ℤˣ),
+      Function.Surjective χ ∧
+        (∀ (n : ℕ) (hn : n.Coprime 105) (i : Fin 2),
+          (χ (ZMod.unitOfCoprime n hn) i : ℤ) = jacobiSym (n : ℤ) (if i = 0 then 15 else 21)) ∧
+        ∀ (v : Fin 2 → ℤˣ) [Decidable (v = 1)],
+          Nat.card ((Subgroup.zpowers v).comap χ) = if v = 1 then 12 else 24 := by
   let S : Finset ℕ := {3, 5, 7}
   have hS : S ⊆ Nat.primeFactors 105 := by
     intro p hp
-    exact Nat.mem_primeFactors.mpr ⟨(show ∀ p ∈ S, Nat.Prime p by decide) p hp,
-      (show ∀ p ∈ S, p ∣ 105 by decide) p hp, by decide⟩
+    exact
+      Nat.mem_primeFactors.mpr
+        ⟨(show ∀ p ∈ S, Nat.Prime p by decide) p hp, (show ∀ p ∈ S, p ∣ 105 by decide) p hp, by
+          decide⟩
   let r : S := ⟨3, by decide⟩
   let j (i : Fin 2) : S := if i = 0 then ⟨5, by decide⟩ else ⟨7, by decide⟩
   let χ := (sharedSignProducts r j).comp (primeFactorSignMap S hS)
   have hj : Function.Injective j := by decide
   have hr : ∀ i, j i ≠ r := by decide
-  have hχ : Function.Surjective χ := (sharedSignProducts_surjective r j hj hr).comp
-    (primeFactorSignMap_surjective S hS (by decide))
+  have hχ : Function.Surjective χ :=
+    (sharedSignProducts_surjective r j hj hr).comp (primeFactorSignMap_surjective S hS (by decide))
   refine ⟨χ, hχ, ?_, ?_⟩
   · intro n hn i
     have he : ∀ i : Fin 2, r.val * (j i).val = if i = 0 then 15 else 21 := by decide
@@ -178,13 +183,16 @@ theorem product_triple_four_signatures :
     (∀ p ∈ P, p.Prime ∧ p % 4 = 3) ∧ legendreSignatureCount {15, 21, 35} P = 4 := by
   intro P
   have hp : ∀ p ∈ P, Nat.Prime p ∧ p % 4 = 3 := by decide
-  have hinj : ∀ p ∈ P, ∀ q ∈ P,
-      ((jacobiSym 15 p = 1 ↔ jacobiSym 15 q = 1) ∧
-        (jacobiSym 21 p = 1 ↔ jacobiSym 21 q = 1)) → p = q := by decide +kernel
+  have hinj :
+    ∀ p ∈ P,
+      ∀ q ∈ P,
+        ((jacobiSym 15 p = 1 ↔ jacobiSym 15 q = 1) ∧ (jacobiSym 21 p = 1 ↔ jacobiSym 21 q = 1)) →
+          p = q := by
+    decide +kernel
   refine ⟨hp, (Finset.card_image_iff.mpr ?_).trans (show P.card = 4 by decide)⟩
   intro p hP q hQ he
   have coord (a : ℕ) (ha : a ∈ ({15, 21, 35} : Finset ℕ)) :
-      jacobiSym (a : ℤ) p = 1 ↔ jacobiSym (a : ℤ) q = 1 := by
+    jacobiSym (a : ℤ) p = 1 ↔ jacobiSym (a : ℤ) q = 1 := by
     have h := congrFun he ⟨a, ha⟩
     simp only [legendreSignature, dite_eq_left (hp p hP).1, dite_eq_left (hp q hQ).1,
       jacobiSym.legendreSym.to_jacobiSym] at h
@@ -198,14 +206,18 @@ upper bound, while four realized signatures rule out rank at most one. -/
 theorem squareClassRank_product_triple : squareClassRank {15, 21, 35} = 2 := by
   have hW : ∀ b ∈ ({15, 21, 35} : Finset ℕ), 0 < b := by decide
   have hV : ∀ b ∈ ({15, 21} : Finset ℕ), 0 < b := by decide
-  have hu := (squareClassRank_le_of_generators hV hW fifteen_twentyone_generate).trans
-    (squareClassRank_le_card _ hV)
+  have hu :=
+    (squareClassRank_le_of_generators hV hW fifteen_twentyone_generate).trans
+      (squareClassRank_le_card _ hV)
   obtain ⟨hp, he⟩ := product_triple_four_signatures
-  have hl := signatureCount_le_squareRank hW (fun p h => (hp p h).1)
-    (by decide : ∀ p ∈ ({11, 19, 43, 47} : Finset ℕ), ∀ b ∈ ({15, 21, 35} : Finset ℕ), ¬p ∣ b)
+  have hl :=
+    signatureCount_le_squareRank hW (fun p h => (hp p h).1)
+      (by decide : ∀ p ∈ ({11, 19, 43, 47} : Finset ℕ), ∀ b ∈ ({15, 21, 35} : Finset ℕ), ¬p ∣ b)
   rw [he] at hl
-  exact le_antisymm (hu.trans (by decide)) ((Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
-    (show 2 ^ 2 ≤ 2 ^ squareClassRank {15, 21, 35} from hl))
+  exact
+    le_antisymm (hu.trans (by decide))
+      ((Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
+        (show 2 ^ 2 ≤ 2 ^ squareClassRank {15, 21, 35} from hl))
 
 /-- At the seed primes dividing 105 the product triple retains its full rank two,
 so the general intersection-basis construction supplies two independent signs. -/
