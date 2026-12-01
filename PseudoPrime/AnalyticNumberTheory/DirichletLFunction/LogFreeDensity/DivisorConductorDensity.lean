@@ -1314,6 +1314,33 @@ theorem packet_cell_weight_at {η : ℝ} (hη : 0 < η) :
 
 /-- The weighted occurrence sum in an admissible conductor-dependent cell of width
 24397/20000000 saves a power of 1/4000 uniformly for levels at most x^(83/200). -/
+theorem mixed_height_cell_saving :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ σ x : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            73 / 125 ≤ σ →
+            σ ≤ 59 / 100 →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              σ ≤ 117 / 200 ∧ (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
+            1 ≤ x →
+            (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+            (∀ o ∈ S, (occurrenceValue o).re ≤ σ + 24397 / 20000000) →
+            ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+              K * x ^ (1 - 1 / 4000 : ℝ) := by
+  obtain ⟨K, hk, hK⟩ := mixed_height_cell_weight (by norm_num only : (0 : ℝ) < 1 / 2000)
+  refine ⟨K, hk, ?_⟩
+  intro R L q σ₀ σ x T S hq hS hlo hhi hd hr ht hcut hx hmod hu
+  apply (hK T S hq hS hlo hhi hd hr ht hcut hx hmod hu).trans
+  exact
+    mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx (by linarith only [hhi])) hk.le
+
+/-- The weighted occurrence sum in an admissible conductor-dependent cell of width
+24397/20000000 saves a power of 1/4000 uniformly for levels at most x^(83/200). -/
 theorem log_packet_cell_weight :
     ∃ K : ℝ,
       0 < K ∧
@@ -1331,16 +1358,14 @@ theorem log_packet_cell_weight :
             (∀ o ∈ S, (occurrenceValue o).re ≤ σ + 24397 / 20000000) →
             ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
               K * x ^ (1 - 1 / 4000 : ℝ) := by
-  obtain ⟨K, hk, hK⟩ := packet_cell_weight_at (by norm_num only : (0 : ℝ) < 1 / 2000)
-  refine ⟨K, hk, ?_⟩
-  intro R L q σ₀ σ x T S hq hS hlo hhi hd hr ht hcut hx hmod hu
-  apply (hK T S hq hS hlo hhi hd hr ht hcut hx hmod hu).trans
-  exact
-    mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx (by linarith only [hhi])) hk.le
+  obtain ⟨K, hk, hK⟩ := mixed_height_cell_saving
+  exact ⟨K, hk, fun T S hq hS hlo hhi hd hr ht hcut ↦
+    hK T S hq hS hlo hhi hd hr ht (fun o ho ↦ Or.inl (hcut o ho))⟩
 
-/-- Across the closed initial strip, summing conductor-dependent cells preserves
+/-- Up to real part 117/200 individual zeros may use the larger conductor power height.
+Across the closed initial strip, summing conductor-dependent cells preserves
 the uniform power saving for the full weighted packet, including its boundary zeros. -/
-theorem log_packet_strip_weight :
+theorem mixed_height_strip_weight :
     ∃ K : ℝ,
       0 < K ∧
         ∀ {R L q : ℕ} {σ₀ x : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
@@ -1349,14 +1374,16 @@ theorem log_packet_strip_weight :
             (∀ o ∈ S, o.1.val + 1 ∣ q) →
             (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
             (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
-            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              (occurrenceValue o).re ≤ 117 / 200 ∧
+                (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
             1 ≤ x →
             (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
             (∀ o ∈ S, (occurrenceValue o).re ≤ 59 / 100) →
             ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
               K * x ^ (1 - 1 / 4000 : ℝ) := by
   classical
-  obtain ⟨C, hc, hC⟩ := log_packet_cell_weight
+  obtain ⟨C, hc, hC⟩ := mixed_height_cell_saving
   refine ⟨7 * C, mul_pos (by norm_num only) hc, ?_⟩
   intro R L q σ₀ x T S hq hS hd hr ht hlog hx hmod hu
   let w (o : FamilyZeroOccurrence R) := x ^ (occurrenceValue o).re / ‖occurrenceValue o‖
@@ -1373,7 +1400,8 @@ theorem log_packet_strip_weight :
           dsimp only [e]; linarith only [hk0])
         (by
           dsimp only [e]; linarith only [hk'])
-        (fun o ho ↦ hd o (hs ho)) hl (fun o ho ↦ ht o (hs ho)) (fun o ho ↦ hlog o (hs ho)) hx hmod
+        (fun o ho ↦ hd o (hs ho)) hl (fun o ho ↦ ht o (hs ho)) (fun o ho ↦
+          (hlog o (hs ho)).imp_right (fun h ↦ ⟨(hl o ho).trans h.1, h.2⟩)) hx hmod
         (fun o ho ↦ (hh o ho).trans (by linarith only))
   have cover (k : ℕ) (hk : k ≤ 6) (U : Finset (FamilyZeroOccurrence R)) (hs : U ⊆ S)
     (hh : ∀ o ∈ U, (occurrenceValue o).re ≤ e k) : ∑ o ∈ U, w o ≤ (k + 1 : ℝ) * A := by
@@ -1407,6 +1435,27 @@ theorem log_packet_strip_weight :
   calc
     _ ≤ _ := h
     _ = _ := by rw [show ((6 : ℕ) : ℝ) + 1 = 7 by norm_num only, mul_assoc]
+
+/-- Across the closed initial strip, summing conductor-dependent cells preserves
+the uniform power saving for the full weighted packet, including its boundary zeros. -/
+theorem log_packet_strip_weight :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ x : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+            1 ≤ x →
+            (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+            (∀ o ∈ S, (occurrenceValue o).re ≤ 59 / 100) →
+            ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+              K * x ^ (1 - 1 / 4000 : ℝ) := by
+  obtain ⟨K, hk, hK⟩ := mixed_height_strip_weight
+  exact ⟨K, hk, fun T S hq hS hd hr ht hcut ↦
+    hK T S hq hS hd hr ht (fun o ho ↦ Or.inl (hcut o ho))⟩
 
 /-- For a variable right edge, combine the initial strip with a final cell counted at 0.59.
 The maximum of the two exponents governs the whole weighted sum. -/
