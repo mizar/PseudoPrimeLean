@@ -942,4 +942,85 @@ theorem exists_seed_tail_modulus_of_count_margin {R : ℕ} (hR : 4 < R) (z J D�
     exists_seed_tail_modulus_of_small_supply hR N J D₀ X₀ X T n c₀ hN hdata.1 hJ hn hsource hfactor
       hTbound hHuge hX₀ hNJ hSupply hcountTail
 
+/-- Using theta directly at dX³ gives a common multiplier and more than T seed primes
+below NX³ if the number of admissible divisors exceeds 2T log(NX³). Each predecessor
+divides Nk, so the same upper bound controls the common predecessor multiple. -/
+theorem seed_primes_of_direct_theta {N X T : ℕ} (D : Finset ℕ) (hN : 0 < N) (hX : 0 < X)
+    (hR : 1 < N * X ^ 3) (hd : ∀ d ∈ D, 0 < d ∧ d ∣ N)
+    (hθ : ∀ d ∈ D, ((d * X ^ 3 : ℕ) : ℝ) / (2 * (d.totient : ℝ)) ≤
+      thetaInProgressionReal ((d * X ^ 3 : ℕ) : ℝ) (d * 1)
+        (progressionCoprimeResidue d 1 1 (Nat.coprime_one_right d)))
+    (hcount : (T : ℝ) < D.card / (2 * Real.log ((N * X ^ 3 : ℕ) : ℝ))) :
+    ∃ M : ℕ, 0 < M ∧ M ≤ N * X ^ 3 ∧ ∃ P : Finset ℕ, T < P.card ∧
+      ∀ p ∈ P, p.Prime ∧ p ≤ N * X ^ 3 ∧ p - 1 ∣ M := by
+  let R := N * X ^ 3
+  let c := (X : ℝ) ^ 3 / (2 * Real.log R)
+  have hl := Real.log_pos (Nat.one_lt_cast.mpr hR : (1 : ℝ) < R)
+  have hx := pow_pos (Nat.cast_pos.mpr hX : (0 : ℝ) < X) 3
+  have hden := mul_pos (by norm_num only : (0 : ℝ) < 2) hl
+  have hK : (positiveCoprimeParameters 1 (X ^ 3)).card ≤ X ^ 3 :=
+    (Finset.card_filter_le _ _).trans_eq (by rw [Nat.card_Icc, Nat.add_sub_cancel])
+  have hm : (((positiveCoprimeParameters 1 (X ^ 3)).card * T : ℕ) : ℝ) < c * D.card := by
+    have hb := (Nat.cast_le (α := ℝ)).mpr (Nat.mul_le_mul_right T hK)
+    push_cast only [Nat.cast_mul, Nat.cast_pow] at hb
+    rw [Nat.cast_mul]
+    apply hb.trans_lt
+    have h := mul_lt_mul_of_pos_left hcount hx
+    dsimp only [c, R]
+    exact h.trans_eq (by ring)
+  obtain ⟨k, hk, P, hn, hp⟩ := exists_primes_of_crt_badAllowance D (fun d ↦ d * X ^ 3)
+    R (X ^ 3) 1 1 1 T c (fun d ho ↦ (hd d ho).1) (fun d _ ↦ Nat.coprime_one_right d)
+    (by decide) (fun _ _ ↦ Nat.le_succ _) (fun d ho ↦ Nat.mul_le_mul_right _ (Nat.le_of_dvd hN
+      (hd d ho).2)) hm (by
+      intro d ho
+      simp only [badQuotientPrimeCountInProgression, Nat.coprime_one_right_iff, not_true_eq_false,
+        and_false, Finset.filter_false, Finset.card_empty, Nat.cast_zero, add_zero]
+      have hφ := (Nat.cast_pos (α := ℝ)).mpr (Nat.totient_pos.mpr (hd d ho).1)
+      have hdφ := (Nat.cast_le (α := ℝ)).mpr (Nat.totient_le d)
+      have hb := mul_le_mul_of_nonneg_right hdφ hx.le
+      have hmain : (X : ℝ) ^ 3 / 2 ≤ ((d * X ^ 3 : ℕ) : ℝ) / (2 * (d.totient : ℝ)) := by
+        apply (le_div_iff₀ (mul_pos (by norm_num only) hφ)).mpr
+        rw [Nat.cast_mul, Nat.cast_pow]
+        linarith only [hb]
+      have hraw := hmain.trans (hθ d ho)
+      rw [thetaInProgressionReal_natCast] at hraw
+      have hupper := hraw.trans (thetaInProgression_le_primeCount_mul_log _ _ _)
+      have hlog := Real.log_le_log (Nat.cast_pos.mpr (Nat.mul_pos (hd d ho).1 (pow_pos hX 3)))
+        (Nat.cast_le.mpr (Nat.mul_le_mul_right (X ^ 3) (Nat.le_of_dvd hN (hd d ho).2)))
+      dsimp only [c]
+      apply (div_le_iff₀ hden).mpr
+      have hh := hupper.trans (mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _))
+      linarith only [hh])
+  obtain ⟨hkpos, hkle, _⟩ := mem_positiveCoprimeParameters.mp hk
+  refine ⟨N * k, Nat.mul_pos hN hkpos, Nat.mul_le_mul_left _ hkle, P, hn, ?_⟩
+  intro p ho
+  obtain ⟨hprime, hle, _, d, hdD, rfl⟩ := hp p ho
+  exact ⟨hprime, hle, by simpa only [Nat.add_sub_cancel] using Nat.mul_dvd_mul_right (hd d hdD).2 k⟩
+
+/-- The direct first-stage margin selects exactly s seed primes above 60s. Their
+product is at most R^s and their predecessor lcm divides a common integer at most R. -/
+theorem exact_seed_of_direct_theta {N X s : ℕ} (hs : 0 < s) (D : Finset ℕ) (hN : 0 < N) (hX : 0 < X)
+    (hR : 1 < N * X ^ 3) (hd : ∀ d ∈ D, 0 < d ∧ d ∣ N)
+    (hθ : ∀ d ∈ D, ((d * X ^ 3 : ℕ) : ℝ) / (2 * (d.totient : ℝ)) ≤
+      thetaInProgressionReal ((d * X ^ 3 : ℕ) : ℝ) (d * 1)
+        (progressionCoprimeResidue d 1 1 (Nat.coprime_one_right d)))
+    (hcount : ((s + Nat.primeCounting (60 * s) - 1 : ℕ) : ℝ) <
+      D.card / (2 * Real.log ((N * X ^ 3 : ℕ) : ℝ))) :
+    let R := N * X ^ 3
+    ∃ P : Finset ℕ, P.card = s ∧ (∀ p ∈ P, p.Prime ∧ 60 * s < p ∧ p ≤ R) ∧
+      let L := P.prod id
+      Squarefree L ∧ L.primeFactors = P ∧ L ≤ R ^ s ∧ L.totient ≤ R ^ s ∧
+        ArithmeticFunction.carmichael L ≤ R ∧ (∑ p ∈ P, ((p : ℝ) - 1)⁻¹) ≤ 1 / 60 := by
+  dsimp only
+  obtain ⟨M, hM, hMR, S, hn, hS⟩ := seed_primes_of_direct_theta D hN hX hR hd hθ hcount
+  have hcard : s + Nat.primeCounting (60 * s) ≤ S.card := by omega
+  obtain ⟨P, hPS, hsize, hcut, hsq, hf, _, _, hshift, _, hlam, _, hφ⟩ :=
+    exists_exact_seed_modulus S 60 s M (N * X ^ 3) (by decide) hs hM hMR
+      (fun p ho ↦ (hS p ho).1) (fun p ho ↦ (hS p ho).2.2) hcard
+  have hbound := Finset.prod_le_pow_card P id (N * X ^ 3) (fun p ho ↦ (hS p (hPS ho)).2.1)
+  rw [hsize] at hbound
+  rw [hf] at hshift
+  exact ⟨P, hsize, fun p ho ↦ ⟨(hS p (hPS ho)).1, hcut p ho, (hS p (hPS ho)).2.1⟩,
+    hsq, hf, hbound, hφ, hlam, by simpa only [Nat.cast_ofNat, one_div] using hshift⟩
+
 end PseudoPrime.AnalyticNumberTheory.AGP
