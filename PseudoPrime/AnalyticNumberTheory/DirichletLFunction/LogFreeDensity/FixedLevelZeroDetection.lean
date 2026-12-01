@@ -5975,4 +5975,320 @@ theorem primitive_strip_count_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN
     (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd' hC) hJ)
       (by positivity))
 
+/-- Product coefficients for a character prefix of length N and a weighted
+polynomial of length V. -/
+noncomputable def prefixWeightCoeff (w : ℕ → ℂ) (N V k : ℕ) : ℂ :=
+  ∑ p ∈ ((Finset.Icc 1 N) ×ˢ (Finset.Icc 1 V)).filter (fun p ↦ p.1 * p.2 = k), w p.2
+
+/-- Multiplying the prefix and weighted polynomial groups terms by their common product. -/
+theorem prefix_mul_weight_eq {q : ℕ} (χ : DirichletCharacter ℂ q) (w : ℕ → ℂ)
+    (N V : ℕ) (s : ℂ) :
+    (∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-s)) *
+      (∑ n ∈ Finset.Icc 1 V, w n * χ n * (n : ℂ) ^ (-s)) =
+      ∑ k ∈ Finset.Icc 1 (N * V), prefixWeightCoeff w N V k * (χ k * (k : ℂ) ^ (-s)) := by
+  let S := Finset.Icc 1 N
+  let D := Finset.Icc 1 V
+  let f (k : ℕ) := χ k * (k : ℂ) ^ (-s)
+  have hm (m n : ℕ) : f m * f n = f (m * n) := by
+    simp only [f, Nat.cast_mul, map_mul, Complex.natCast_mul_cpow]
+    ring
+  have hmap (p : ℕ × ℕ) (hp : p ∈ S ×ˢ D) : p.1 * p.2 ∈ Finset.Icc 1 (N * V) := by
+    obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hp
+    exact Finset.mem_Icc.mpr ⟨Nat.mul_pos (Finset.mem_Icc.mp h₁).1 (Finset.mem_Icc.mp h₂).1,
+      Nat.mul_le_mul (Finset.mem_Icc.mp h₁).2 (Finset.mem_Icc.mp h₂).2⟩
+  simp_rw [mul_assoc (w _) (χ _) _]
+  change (∑ n ∈ S, f n) * (∑ n ∈ D, w n * f n) = _
+  rw [Finset.sum_mul_sum]
+  simp_rw [mul_left_comm (f _) (w _) (f _), hm]
+  rw [← Finset.sum_product S D (fun p ↦ (w p.2) * f (p.1 * p.2)),
+    ← Finset.sum_fiberwise_of_maps_to hmap]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  calc
+    _ = ∑ p ∈ (S ×ˢ D).filter (fun p ↦ p.1 * p.2 = k), (w p.2) * f k :=
+      Finset.sum_congr rfl fun p hp ↦ congrArg (fun j ↦ (w p.2) * f j)
+        (Finset.mem_filter.mp hp).2
+    _ = _ := by rw [← Finset.sum_mul]; rfl
+
+/-- The mean square of the prefix times a weighted polynomial uses length N times V and the
+energy of the signed convolution, retaining cancellation inside each coefficient. -/
+theorem prefix_weight_hybrid_le {q : ℕ} [NeZero q] (w : ℕ → ℂ)
+    (N V : ℕ) (a T : ℝ) (hT : 1 ≤ T) :
+    let P := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      (∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))) *
+        (∑ n ∈ Finset.Icc 1 V, w n * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ)))
+    let b := fun n : ℕ ↦ prefixWeightCoeff w N V n * (n : ℂ) ^ (-(a : ℂ))
+    (∑ χ, ∫ t in (-T)..T, ‖P χ t‖ ^ 2) ≤
+      8 * Real.pi * (6 * (N * V : ℕ) + 4 * (2 + q) * T) *
+        ∑ n ∈ Finset.Icc 1 (N * V), ‖b n‖ ^ 2 := by
+  intro P b
+  let S := Finset.Icc 1 (N * V)
+  have he (χ : DirichletCharacter ℂ q) (t : ℝ) :
+      P χ t = hybridDirichletPoly S (fun n ↦ b n * χ n) t := by
+    rw [show P χ t = _ from prefix_mul_weight_eq χ w N V ⟨a, t⟩, hybridDirichletPoly]
+    refine Finset.sum_congr rfl fun n hn ↦ ?_
+    have h₀ : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Finset.mem_Icc.mp hn).1)
+    have hz : -(⟨a, t⟩ : ℂ) = -(a : ℂ) + (-(t : ℂ) * Complex.I) := by
+      apply Complex.ext <;> simp only [Complex.neg_re, Complex.neg_im, Complex.add_re,
+        Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re,
+        Complex.ofReal_im, neg_zero, mul_zero, mul_one, sub_zero, zero_add, add_zero]
+    rw [hz, Complex.cpow_add _ _ h₀, Complex.cpow_def_of_ne_zero h₀ (-(t : ℂ) * Complex.I),
+      ← Complex.natCast_log]
+    dsimp only [b]
+    simp only [Complex.ofReal_neg, Complex.ofReal_mul]
+    ring_nf
+  have hn (χ : DirichletCharacter ℂ q) (t : ℝ) :
+      ‖P χ t‖ ^ 2 = ‖hybridDirichletPoly S (fun n ↦ b n * χ n) t‖ ^ 2 := by
+    rw [he]
+  simp only [hn]
+  exact fixed_level_hybrid_le S (fun n hn ↦ Finset.mem_Ioc.mpr (Finset.mem_Icc.mp hn)) T hT b
+
+/-- Before either truncation cuts a factor pair, the mixed coefficient is the full divisor sum. -/
+theorem prefixWeightCoeff_eq_divisor_sum {N V k : ℕ} (w : ℕ → ℂ) (hk : 0 < k)
+    (hN : k ≤ N) (hV : k ≤ V) : prefixWeightCoeff w N V k = ∑ d ∈ k.divisors, w d := by
+  have he : ((Finset.Icc 1 N ×ˢ Finset.Icc 1 V).filter (fun p ↦ p.1 * p.2 = k)) =
+      k.divisorsAntidiagonal := by
+    ext p
+    constructor
+    · exact fun h ↦ Nat.mem_divisorsAntidiagonal.mpr ⟨(Finset.mem_filter.mp h).2, hk.ne'⟩
+    · intro h
+      have hm := Nat.fst_mem_divisors_of_mem_antidiagonal h
+      have hn := Nat.snd_mem_divisors_of_mem_antidiagonal h
+      refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨?_, ?_⟩,
+        (Nat.mem_divisorsAntidiagonal.mp h).1⟩
+      · exact Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hm,
+          (Nat.le_of_dvd hk (Nat.dvd_of_mem_divisors hm)).trans hN⟩
+      · exact Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hn,
+          (Nat.le_of_dvd hk (Nat.dvd_of_mem_divisors hn)).trans hV⟩
+  rw [prefixWeightCoeff, he]
+  exact Nat.sum_divisorsAntidiagonal' (fun _ d ↦ w d)
+
+/-- At indices above one through both U and N the prefix times the Graham mollifier
+has zero coefficient, by exact cancellation of the full divisor sum. -/
+theorem graham_prefix_coeff_zero {N U V k : ℕ} (hk : 1 < k) (hN : k ≤ N)
+    (hU : k ≤ U) (hUV : U ≤ V) :
+    prefixWeightCoeff (fun d ↦ (Arithmetic.grahamWeight U V d : ℂ)) N V k = 0 := by
+  rw [prefixWeightCoeff_eq_divisor_sum _ (zero_lt_one.trans hk) hN (hU.trans hUV)]
+  exact_mod_cast Arithmetic.sum_grahamWeight_eq_zero hk hU hUV
+
+/-- In the hybrid product estimate, the energy only sees index one and the
+coefficients strictly above the smaller of the prefix and inner mollifier lengths. -/
+theorem graham_prefix_product_energy_le {q U V N : ℕ} [NeZero q] (hUV : U ≤ V)
+    (a T : ℝ) (hT : 1 ≤ T) :
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let P := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      (∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))) *
+        (∑ n ∈ Finset.Icc 1 V, w n * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ)))
+    (∑ χ, ∫ t in (-T)..T, ‖P χ t‖ ^ 2) ≤
+      8 * Real.pi * (6 * (N * V : ℕ) + 4 * (2 + q) * T) *
+        ∑ n ∈ (Finset.Icc 1 (N * V)).filter (fun n ↦ n = 1 ∨ min N U < n),
+          ‖prefixWeightCoeff w N V n * (n : ℂ) ^ (-(a : ℂ))‖ ^ 2 := by
+  intro w P
+  apply (prefix_weight_hybrid_le (q := q) w N V a T hT).trans_eq
+  congr 1
+  apply (Finset.sum_subset (Finset.filter_subset _ _) _).symm
+  intro n hn hnot
+  have hh := not_or.mp (fun h ↦ hnot (Finset.mem_filter.mpr ⟨hn, h⟩))
+  have hl := le_min_iff.mp (le_of_not_gt hh.2)
+  change ‖prefixWeightCoeff w N V n * (n : ℂ) ^ (-(a : ℂ))‖ ^ 2 = 0
+  rw [show prefixWeightCoeff w N V n = 0 from
+    graham_prefix_coeff_zero (lt_of_le_of_ne (Finset.mem_Icc.mp hn).1 (Ne.symm hh.1))
+      hl.1 hl.2 hUV, zero_mul, norm_zero, zero_pow (by decide : 2 ≠ 0)]
+
+/-- Subtracting the constant term from the product of the prefix and the Graham
+mollifier leaves a hybrid polynomial supported strictly above the cancellation range. -/
+theorem graham_centered_product_le {q U V N : ℕ} [NeZero q] (hN : 0 < N) (hU : 0 < U)
+    (hUV : U ≤ V) (a T : ℝ) (hT : 1 ≤ T) :
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let P := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      (∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))) *
+        (∑ n ∈ Finset.Icc 1 V, w n * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ)))
+    let b := fun n : ℕ ↦ prefixWeightCoeff w N V n * (n : ℂ) ^ (-(a : ℂ))
+    (∑ χ, ∫ t in (-T)..T, ‖P χ t - w 1‖ ^ 2) ≤
+      8 * Real.pi * (6 * (N * V : ℕ) + 4 * (2 + q) * T) *
+        ∑ n ∈ Finset.Ioc (min N U) (N * V), ‖b n‖ ^ 2 := by
+  intro w P b
+  let S := Finset.Icc 1 (N * V)
+  let D := Finset.Ioc (min N U) (N * V)
+  have he (χ : DirichletCharacter ℂ q) (t : ℝ) :
+      P χ t = hybridDirichletPoly S (fun n ↦ b n * χ n) t := by
+    rw [show P χ t = _ from prefix_mul_weight_eq χ w N V ⟨a, t⟩, hybridDirichletPoly]
+    refine Finset.sum_congr rfl fun n hn ↦ ?_
+    have h₀ : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Finset.mem_Icc.mp hn).1)
+    have hz : -(⟨a, t⟩ : ℂ) = -(a : ℂ) + (-(t : ℂ) * Complex.I) := by
+      apply Complex.ext <;> simp only [Complex.neg_re, Complex.neg_im, Complex.add_re,
+        Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re,
+        Complex.ofReal_im, neg_zero, mul_zero, mul_one, sub_zero, zero_add, add_zero]
+    rw [hz, Complex.cpow_add _ _ h₀, Complex.cpow_def_of_ne_zero h₀ (-(t : ℂ) * Complex.I),
+      ← Complex.natCast_log]
+    dsimp only [b]
+    simp only [Complex.ofReal_neg, Complex.ofReal_mul]
+    ring_nf
+  have hc (χ : DirichletCharacter ℂ q) (t : ℝ) :
+      P χ t - w 1 = hybridDirichletPoly D (fun n ↦ b n * χ n) t := by
+    rw [he, hybridDirichletPoly, hybridDirichletPoly]
+    have h₁ : 1 ∈ S := Finset.mem_Icc.mpr ⟨le_rfl, Nat.mul_pos hN (hU.trans_le hUV)⟩
+    rw [← Finset.sum_erase_add S _ h₁]
+    have hb₁ : b 1 = w 1 := by
+      simp only [b, prefixWeightCoeff_eq_divisor_sum w Nat.zero_lt_one hN (hU.trans_le hUV),
+        Nat.divisors_one, Finset.sum_singleton, Nat.cast_one, Complex.one_cpow, mul_one]
+    simp only [hb₁, Nat.cast_one, map_one, Real.log_one, mul_zero, neg_zero,
+      Complex.ofReal_zero, zero_mul, Complex.exp_zero, mul_one, add_sub_cancel_right]
+    apply (Finset.sum_subset _ _).symm
+    · intro n hn
+      obtain ⟨hl, hh⟩ := Finset.mem_Ioc.mp hn
+      have hp := (le_min hN hU).trans_lt hl
+      exact Finset.mem_erase.mpr ⟨hp.ne', Finset.mem_Icc.mpr ⟨hp.le, hh⟩⟩
+    · intro n hn hd
+      obtain ⟨hn₁, hnS⟩ := Finset.mem_erase.mp hn
+      have h := Finset.mem_Icc.mp hnS
+      have hm := le_of_not_gt (fun hl ↦ hd (Finset.mem_Ioc.mpr ⟨hl, h.2⟩))
+      have hz := graham_prefix_coeff_zero (lt_of_le_of_ne h.1 hn₁.symm)
+        (hm.trans (min_le_left _ _)) (hm.trans (min_le_right _ _)) hUV
+      simp only [b, w, hz, zero_mul]
+  simp only [hc]
+  exact fixed_level_hybrid_le D (fun n hn ↦ Finset.mem_Ioc.mpr
+    ⟨(Nat.zero_le _).trans_lt (Finset.mem_Ioc.mp hn).1, (Finset.mem_Ioc.mp hn).2⟩) T hT b
+
+/-- At a primitive L-function zero in the open critical strip, a prefix of fixed length
+times the mollifier is controlled by the primitive character sum and the strip bound. -/
+theorem primitive_prefix_product_at_zero {q U V N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    (hU : 0 < U) (hUV : U ≤ V) {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive)
+    {s : ℂ} (hs : 0 < s.re) (hs' : s.re < 1) (hz : χ.LFunction s = 0) :
+    let P := ∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-s)
+    let M := ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n * (n : ℂ) ^ (-s)
+    ‖P * M‖ ≤ (Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-s.re) * (1 + ‖s‖ / s.re)) *
+      (Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - s.re) / (1 - s.re))) := by
+  intro P M
+  have hb (n : ℕ) (hn : n < q) : ‖∑ j ∈ Finset.Icc 1 n, χ j‖ ≤
+      Real.sqrt q * (1 + Real.log q) :=
+    (Finset.le_sup' (s := Finset.range q) (fun k ↦ ‖∑ j ∈ Finset.Icc 1 k, χ j‖)
+      (Finset.mem_range.mpr hn)).trans (primitive_prefix_log_le hq χ hp)
+  have he := abel_error_of_prefix_bound hq (primitive_ne_principal hq hp) hs hN hb
+  rw [hz, sub_zero] at he
+  rw [norm_mul]
+  exact mul_le_mul he (graham_mollifier_strip_norm χ hU hUV s hs.le hs') (norm_nonneg M)
+    ((norm_nonneg P).trans he)
+
+/-- A normalized Abel budget of one half forces the centered mixed polynomial
+at every primitive zero satisfying the budget to have size at least half the first weight. -/
+theorem primitive_centered_zero_detect {q U V N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    (hU : 0 < U) (hUV : U ≤ V) {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive)
+    {s : ℂ} (hs : 0 < s.re) (hs' : s.re < 1) (hz : χ.LFunction s = 0)
+    (hb : (Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-s.re) * (1 + ‖s‖ / s.re)) *
+      ((V : ℝ) ^ (1 - s.re) / (1 - s.re)) ≤ 1 / 2) :
+    let P := ∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-s)
+    let M := ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n * (n : ℂ) ^ (-s)
+    Real.log ((V : ℝ) / U) / 2 ≤ ‖P * M - (Arithmetic.grahamWeight U V 1 : ℂ)‖ := by
+  intro P M
+  have hl := Real.log_nonneg ((one_le_div (Nat.cast_pos.mpr hU : 0 < (U : ℝ))).2
+    (Nat.cast_le.mpr hUV))
+  have he := primitive_prefix_product_at_zero hq hN hU hUV hp hs hs' hz
+  have hc := mul_le_mul_of_nonneg_left hb hl
+  have hw : ‖(Arithmetic.grahamWeight U V 1 : ℂ)‖ = Real.log ((V : ℝ) / U) := by
+    simp only [Arithmetic.grahamWeight_of_le Nat.zero_lt_one hU hUV,
+      ArithmeticFunction.moebius_apply_one, Int.cast_one, one_mul,
+      Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg hl]
+  have ht := norm_sub_norm_le (Arithmetic.grahamWeight U V 1 : ℂ) (P * M)
+  rw [hw, norm_sub_rev] at ht
+  change ‖P * M‖ ≤ _ at he
+  linarith only [ht, he.trans (by convert hc using 1; ring)]
+
+/-- A single left edge controls the mollifier throughout the half-plane to its right. -/
+theorem graham_mollifier_left_edge_le {q U V : ℕ} (χ : DirichletCharacter ℂ q)
+    (hU : 0 < U) (hUV : U ≤ V) (z : ℂ) {σ : ℝ} (ha : 0 ≤ σ) (ha' : σ < 1)
+    (hs : σ ≤ z.re) :
+    ‖∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n * (n : ℂ) ^ (-z)‖ ≤
+      Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - σ) / (1 - σ)) := by
+  have hl := Real.log_nonneg ((one_le_div (Nat.cast_pos.mpr hU)).2 (Nat.cast_le.mpr hUV))
+  apply (norm_sum_le _ _).trans
+  apply le_trans _ (mul_le_mul_of_nonneg_left (prefix_rpow_le_integral V ha ha') hl)
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun n hn ↦ ?_
+  obtain ⟨h₁, h₂⟩ := Finset.mem_Icc.mp hn
+  have he := Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos (α := ℝ).mpr h₁) (-z)
+  simp only [Complex.ofReal_natCast, Complex.neg_re] at he
+  rw [norm_mul, norm_mul, he, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_mul ((mul_le_of_le_one_right (abs_nonneg _) (χ.norm_le_one _)).trans
+    (Arithmetic.abs_grahamWeight_le hU hUV h₁ h₂))
+    (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr h₁) (neg_le_neg hs))
+    (Real.rpow_nonneg (Nat.cast_nonneg _) _) hl
+
+/-- A cutoff budget depending only on the strip endpoints detects every primitive zero
+in the closed rectangle, including real part one. -/
+theorem primitive_strip_zero_detect {q U V N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    (hU : 0 < U) (hUV : U ≤ V) {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive)
+    {s : ℂ} {σ T : ℝ} (hσ : 0 < σ) (hσ' : σ < 1)
+    (hs : σ ≤ s.re) (hs' : s.re ≤ 1) (ht : |s.im| ≤ T) (hz : χ.LFunction s = 0)
+    (hb : (Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-σ) * (1 + (1 + T) / σ)) *
+      ((V : ℝ) ^ (1 - σ) / (1 - σ)) ≤ 1 / 2) :
+    let P := ∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-s)
+    let M := ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n * (n : ℂ) ^ (-s)
+    Real.log ((V : ℝ) / U) / 2 ≤ ‖P * M - (Arithmetic.grahamWeight U V 1 : ℂ)‖ := by
+  intro P M
+  have hl := Real.log_nonneg ((one_le_div (Nat.cast_pos.mpr hU : 0 < (U : ℝ))).2
+    (Nat.cast_le.mpr hUV))
+  have hn : ‖s‖ ≤ 1 + T := (Complex.norm_le_abs_re_add_abs_im s).trans (add_le_add
+    (by simpa only [abs_of_pos (hσ.trans_le hs)] using hs') ht)
+  have hb' (n : ℕ) (hn' : n < q) : ‖∑ j ∈ Finset.Icc 1 n, χ j‖ ≤
+      Real.sqrt q * (1 + Real.log q) :=
+    (Finset.le_sup' (s := Finset.range q) (fun k ↦ ‖∑ j ∈ Finset.Icc 1 k, χ j‖)
+      (Finset.mem_range.mpr hn')).trans (primitive_prefix_log_le hq χ hp)
+  have hp' := abel_error_of_prefix_bound hq (primitive_ne_principal hq hp)
+    (hσ.trans_le hs) hN hb'
+  rw [hz, sub_zero] at hp'
+  have hlog := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr hq.le)
+  have hs₀ := hσ.trans_le hs
+  have hp'' : ‖P‖ ≤ Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-σ) * (1 + (1 + T) / σ) :=
+    hp'.trans (mul_le_mul (mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hN) (neg_le_neg hs)) (by positivity))
+    (add_le_add le_rfl (div_le_div₀ ((norm_nonneg s).trans hn) hn hσ hs))
+    (by positivity) (by positivity))
+  have he := mul_le_mul hp'' (graham_mollifier_left_edge_le χ hU hUV s hσ.le hσ' hs)
+    (norm_nonneg M) ((norm_nonneg P).trans hp'')
+  have hc := mul_le_mul_of_nonneg_left hb hl
+  have hw : ‖(Arithmetic.grahamWeight U V 1 : ℂ)‖ = Real.log ((V : ℝ) / U) := by
+    simp only [Arithmetic.grahamWeight_of_le Nat.zero_lt_one hU hUV,
+      ArithmeticFunction.moebius_apply_one, Int.cast_one, one_mul,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hl]
+  have ht := norm_sub_norm_le (Arithmetic.grahamWeight U V 1 : ℂ) (P * M)
+  rw [hw, norm_sub_rev] at ht
+  change ‖P‖ * ‖M‖ ≤ _ at he
+  rw [← norm_mul] at he
+  linarith only [ht, he.trans (by convert hc using 1; ring)]
+
+/-- The Abel budget at a positive real length is equivalent to a lower bound on
+that length, for every nonnegative error coefficient and positive strip edge. -/
+theorem prefix_budget_iff {A x σ : ℝ} (hA : 0 ≤ A) (hx : 0 < x) (hs : 0 < σ) :
+    A * x ^ (-σ) ≤ 1 / 2 ↔ (2 * A) ^ (1 / σ) ≤ x := by
+  rw [Real.rpow_neg hx.le, ← div_eq_mul_inv, div_le_iff₀ (Real.rpow_pos_of_pos hx σ)]
+  rw [one_div σ, Real.rpow_inv_le_iff_of_pos (by positivity) hx.le hs]
+  constructor <;> intro h <;> linarith only [h]
+
+/-- A common integer cutoff detects every primitive zero in the rectangle without
+an individual error hypothesis. The cutoff is the rounded-up budget threshold, at least one. -/
+theorem primitive_strip_cutoff_detect {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive)
+    {s : ℂ} {σ T : ℝ} (hσ : 0 < σ) (hσ' : σ < 1)
+    (hs : σ ≤ s.re) (hs' : s.re ≤ 1) (ht : |s.im| ≤ T) (hz : χ.LFunction s = 0) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let P := ∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-s)
+    let M := ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n * (n : ℂ) ^ (-s)
+    Real.log ((V : ℝ) / U) / 2 ≤ ‖P * M - (Arithmetic.grahamWeight U V 1 : ℂ)‖ := by
+  intro A N
+  have hN : 0 < N := Nat.zero_lt_one.trans_le (le_max_left _ _)
+  apply primitive_strip_zero_detect hq hN hU hUV hp hσ hσ' hs hs' ht hz
+  have hT := (abs_nonneg _).trans ht
+  have hlog := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr hq.le)
+  have hd := sub_pos.mpr hσ'
+  have hA : 0 ≤ A := by dsimp only [A]; positivity
+  have hb := (prefix_budget_iff hA (Nat.cast_pos.mpr hN) hσ).2
+    ((Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right _ _)))
+  convert hb using 1
+  dsimp only [A]
+  ring
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
