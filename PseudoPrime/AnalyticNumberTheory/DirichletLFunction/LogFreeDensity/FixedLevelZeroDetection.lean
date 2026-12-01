@@ -4209,4 +4209,326 @@ theorem graham_tail_power_floor {q U X : ℕ} (V : ℕ) (hq : 0 < q) (hU : 0 < U
   have h := shellMomentFactor_lower q V (by linarith only [ha] : 0 < a) (has.trans hs) hT hr hrt
   exact (mul_le_mul_of_nonneg_left h (sq_nonneg ((X : ℝ) ^ (a - σ)))).trans_eq (by ring)
 
+/-- Fourth moments on the enlarged height interval bound both translated shell
+energies, so the tail also admits a bound independent of a uniform Abel L-value estimate. -/
+theorem graham_shell_fourth_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T d : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hd : 0 ≤ d)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let H := T + 2 * d
+    let Q := (q : ℝ) * (1 + (a + H) / a)
+    let Y := max 1 (S.card * (2 * H * Q ^ 4))
+    let x := Y ^ (1 / (2 + 4 * a))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ((∫ t in (ρ.im - 2 * d)..(ρ.im - d), f χ t) +
+          ∫ t in (ρ.im + d)..(ρ.im + 2 * d), f χ t)) ≤
+        (2 * B) * Real.sqrt
+          ((8 * (8 * Real.pi * (24 * x ^ 2 + 4 * (2 + q) * H) *
+            ((1 + Real.log (2 * x)) ^ 3 * (1 + Real.log ((2 * x) ^ 2))) + x ^ 2)) *
+            (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * H) *
+              (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) := by
+  classical
+  intro S H Q Y x W B M f hZ
+  have hH : 1 ≤ H := by dsimp only [H]; linarith only [hT, hd]
+  have hlog : 0 ≤ Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) :=
+    Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog
+    (Real.log_nonneg (by norm_num only)))
+  have hS (χ) (hχ : χ ∈ S) : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  have hg := graham_product_fourth_moments U V a H (zero_le_one.trans hH) S hS
+  have hL := LFunction_fourth_balanced_le hq ha hH S hS
+  have hM := graham_mollifier_fourth_le hU hUV ha ha' hH S
+  have hpos : 0 ≤ ∑ χ ∈ S, ∫ t in (-H)..H, ‖M χ t‖ ^ 4 := Finset.sum_nonneg fun χ _ ↦
+    intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hH)) (fun _ _ ↦ by positivity)
+  have hLpos := (Finset.sum_nonneg (fun χ (_ : χ ∈ S) ↦ intervalIntegral.integral_nonneg
+    (neg_le_self (zero_le_one.trans hH)) (fun t _ ↦
+      pow_nonneg (norm_nonneg (χ.LFunction ⟨a, t⟩)) 4))).trans hL
+  apply le_trans _ (mul_le_mul_of_nonneg_left (Real.le_sqrt_of_sq_le
+    (hg.trans (mul_le_mul hL hM hpos hLpos))) (mul_nonneg (by norm_num only) hB))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  have hχ' : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  have hz : Continuous (fun t : ℝ ↦ (⟨a, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (a : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨a, t⟩ : ℂ))
+  have hc := (differentiable_graham_mollifier χ U V 0).continuous.comp hz
+  have hm : Continuous (M χ) := by simpa only [Function.comp_def, zero_add, M] using hc
+  have hf : Continuous (f χ) :=
+    ((((χ.differentiable_LFunction hχ').continuous.comp hz).mul hm).norm.pow 2)
+  have hp (t : ℝ) : 0 ≤ f χ t := sq_nonneg _
+  let I := ∫ t in (-H)..H, f χ t
+  have hI : 0 ≤ I := intervalIntegral.integral_nonneg (by linarith only [hH]) (fun t _ ↦ hp t)
+  have hm' := wide_window_order_le (R := T) hq hχ' (Z χ) hlo hhi (by linarith only [hT])
+    (hZ χ hχ) 0
+  rw [Finset.filter_eq_self.mpr (fun ρ hρ ↦ by
+    rw [sub_zero]
+    linarith only [(hZ χ hχ ρ hρ).2.2.1])] at hm'
+  apply le_trans _ ((mul_le_mul_of_nonneg_right hm'
+    (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hI)).trans_eq
+    (show B * (2 * I) = 2 * B * I by ring))
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun ρ hρ ↦ mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+  have ht := (hZ χ hχ ρ hρ).2.2.1
+  have h₁ := neg_abs_le ρ.im
+  have h₂ := le_abs_self ρ.im
+  have hsub (x y : ℝ) (hx : -H ≤ x) (hxy : x ≤ y) (hy : y ≤ H) :
+      (∫ t in x..y, f χ t) ≤ I := intervalIntegral.integral_mono_interval hx hxy hy
+    (Filter.Eventually.of_forall hp) (hf.intervalIntegrable _ _)
+  dsimp only [H] at hsub
+  rw [two_mul I]
+  apply add_le_add <;> apply hsub <;> linarith only [ht, h₁, h₂, hd]
+
+/-- Explicit bound on the squared norm of a family of paired Perron shells, using
+fourth moments at height T+2d. The family has s characters and zero-count factor B. -/
+noncomputable def fourthShellBound (q U V s : ℕ) (a T B P d : ℝ) : ℝ :=
+  let H := T + 2 * d
+  let Q := (q : ℝ) * (1 + (a + H) / a)
+  let Y := max 1 ((s : ℝ) * (2 * H * Q ^ 4))
+  let x := Y ^ (1 / (2 + 4 * a))
+  let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+  (2 * ((P / d ^ 2) ^ 2 * d)) * ((2 * B) * Real.sqrt
+          ((8 * (8 * Real.pi * (24 * x ^ 2 + 4 * (2 + q) * H) *
+            ((1 + Real.log (2 * x)) ^ 3 * (1 + Real.log ((2 * x) ^ 2))) + x ^ 2)) *
+            (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * H) *
+              (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))))
+
+/-- The order-weighted second moment of a pair of actual Perron shells is bounded
+explicitly in q, T, d, and the cutoffs. The kernel supplies a factor d⁻³. -/
+theorem graham_paired_shell_fourth_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T d : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hd : 0 < d) (hX : 0 < X) (has : a < σ)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ‖(∫ y in (-2 * d)..(-d), F χ ρ y) + ∫ y in d..(2 * d), F χ ρ y‖ ^ 2) ≤
+        fourthShellBound q U V S.card a T B P d := by
+  classical
+  intro S B P F hZ
+  let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+    ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+      (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+  let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
+  let c := 2 * ((P / d ^ 2) ^ 2 * d)
+  have hc : 0 ≤ c := by dsimp only [c]; positivity
+  apply le_trans _ (mul_le_mul_of_nonneg_left
+    (graham_shell_fourth_le hq hU hUV ha ha' hlo hhi hT hd.le Z hZ) hc)
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun ρ hρ ↦ ?_
+  rw [mul_left_comm c]
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+  obtain ⟨hl, hh, _, _⟩ := hZ χ hχ ρ hρ
+  have hχ' : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  have hi := graham_dyadic_ray_energy hq hχ' hU hUV hX ρ
+    (show -1 < a - ρ.re by linarith only [ha, hh]) (sub_neg.mpr (has.trans_le hl))
+    ha (show ρ.re + (a - ρ.re) = a by ring) hd
+  apply hi.trans
+  have he := Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX : (1 : ℝ) ≤ X)
+    (show a - ρ.re ≤ a - σ by linarith only [hl])
+  have hn (l r : ℝ) (hlr : l ≤ r) : 0 ≤ ∫ t in l..r, f χ t :=
+    intervalIntegral.integral_nonneg hlr (fun _ _ ↦ sq_nonneg _)
+  apply mul_le_mul_of_nonneg_right _ (add_nonneg (hn _ _ (by linarith only [hd]))
+    (hn _ _ (by linarith only [hd])))
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  apply mul_le_mul_of_nonneg_right _ hd.le
+  exact pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
+
+/-- Use the fourth-moment bound on the first k paired shells, then sum the Abel
+majorant geometrically from radius 2^k R. The split is valid for every k, including zero. -/
+theorem graham_family_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T R : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hR : 0 < R) (hX : 0 < X)
+    (has : a < σ) (k : ℕ) (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ‖(∫ y in Set.Iic (-R), F χ ρ y) + ∫ y in Set.Ioi R, F χ ρ y‖ ^ 2) ≤
+        ((∑ n ∈ Finset.range k, Real.sqrt (fourthShellBound q U V S.card a T B P (2 ^ n * R))) +
+          Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T (2 ^ k * R)) *
+            (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2 := by
+  classical
+  intro S B P K F hZ
+  let I := (χ : S) × (Z χ.val)
+  have sumI (f : DirichletCharacter ℂ q → ℂ → ℝ) :
+      (∑ i : I, f i.1 i.2) = ∑ χ ∈ S, ∑ ρ ∈ Z χ, f χ ρ := by
+    rw [Fintype.sum_sigma]
+    exact (Finset.sum_congr rfl (fun χ _ ↦ (Z χ.val).sum_coe_sort (f χ.val))).trans
+      (S.sum_coe_sort (fun χ ↦ ∑ ρ ∈ Z χ, f χ ρ))
+  let w := fun i : I ↦ (analyticOrderNatAt i.1.val.completedLFunction i.2.val : ℝ)
+  let d := fun n : ℕ ↦ (2 : ℝ) ^ n * R
+  let A := fun n (i : I) ↦ (∫ y in (-d (n + 1))..(-d n), F i.1 i.2 y) +
+    ∫ y in d n..d (n + 1), F i.1 i.2 y
+  let v := fun i : I ↦ (∫ y in Set.Iic (-R), F i.1 i.2 y) + ∫ y in Set.Ioi R, F i.1 i.2 y
+  have hv (i : I) : HasSum (fun n ↦ A n i) (v i) := by
+    obtain ⟨hl, hh, _⟩ := hZ i.1 i.1.property i.2 i.2.property
+    apply hasSum_dyadic_ray_pair _ hR
+    apply integrable_graham_perron_left hq (Finset.mem_erase.mp i.1.property).1 hU hUV hX
+    · linarith only [ha, hh]
+    · linarith only [has, hl]
+    · linarith only [ha]
+  have hV := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans_le hUV))
+  have hlog : 0 ≤ Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) :=
+    Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog
+    (Real.log_nonneg (by norm_num only)))
+  have hK : 0 ≤ K := by dsimp only [K]; positivity
+  have hb (n : ℕ) : Real.sqrt (∑ i, w i * ‖A n i‖ ^ 2) ≤
+      Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (d n)) := by
+    rw [← Real.sqrt_mul hK]
+    apply Real.sqrt_le_sqrt
+    have hd : 0 < d n := by dsimp only [d]; positivity
+    have hs := graham_paired_shell_moment_le hq hU hUV ha ha' hlo hhi hT hd hX has Z hZ
+    have hd' : d (n + 1) = 2 * d n := by dsimp only [d]; rw [pow_succ]; ring
+    simp only [A, w, hd', ← neg_mul]
+    rw [sumI (fun χ ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ‖(∫ y in (-2 * d n)..(-d n), F χ ρ y) + ∫ y in d n..(2 * d n), F χ ρ y‖ ^ 2)]
+    apply hs.trans_eq
+    dsimp only [K, P, B, shellMomentFactor]
+    field_simp [hd.ne']
+    ring
+  let g (n : ℕ) := if n < k then Real.sqrt (fourthShellBound q U V S.card a T B P (d n))
+    else Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (d n))
+  have hnear (n : ℕ) : Real.sqrt (∑ i, w i * ‖A n i‖ ^ 2) ≤
+      Real.sqrt (fourthShellBound q U V S.card a T B P (d n)) := by
+    apply Real.sqrt_le_sqrt
+    have hd : d (n + 1) = 2 * d n := by dsimp only [d]; rw [pow_succ]; ring
+    simp only [A, w, hd, ← neg_mul]
+    rw [sumI (fun χ ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ‖(∫ y in (-2 * d n)..(-d n), F χ ρ y) + ∫ y in d n..(2 * d n), F χ ρ y‖ ^ 2)]
+    exact graham_paired_shell_fourth_le hq hU hUV ha ha' hlo hhi hT
+      (show 0 < d n by dsimp only [d]; positivity) hX has Z hZ
+  have hdk : 0 < d k := by dsimp only [d]; positivity
+  obtain ⟨hs', hb'⟩ := shellMomentFactor_dyadic_sum q V ha ha'.le (zero_le_one.trans hT) hdk
+  have hshift (i : ℕ) : g (i + k) = Real.sqrt K *
+      Real.sqrt (shellMomentFactor q V a T (2 ^ i * d k)) := by
+    simp only [g, ite_eq_right (Nat.not_lt.mpr (Nat.le_add_left k i)), d, pow_add, mul_assoc]
+  have hgs : Summable g := (summable_nat_add_iff k).mp (by
+    simp_rw [hshift]
+    exact hs'.mul_left _)
+  have h := shell_family_moment_le w (fun _ ↦ Nat.cast_nonneg _) A v hv hgs (fun n ↦ by
+    by_cases hn : n < k
+    · simpa only [g, ite_eq_left hn] using hnear n
+    · simpa only [g, ite_eq_right hn] using hb n)
+  dsimp only [w, v] at h
+  rw [sumI (fun χ ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+    ‖(∫ y in Set.Iic (-R), F χ ρ y) + ∫ y in Set.Ioi R, F χ ρ y‖ ^ 2)] at h
+  apply h.trans
+  apply pow_le_pow_left₀ (tsum_nonneg (fun n ↦ by dsimp only [g]; split <;> positivity))
+  rw [← hgs.sum_add_tsum_nat_add k]
+  apply add_le_add
+  · exact Finset.sum_le_sum fun n hn ↦ le_of_eq (ite_eq_left (Finset.mem_range.mp hn))
+  · simp_rw [hshift]
+    rw [tsum_mul_left]
+    exact mul_le_mul_of_nonneg_left hb' (Real.sqrt_nonneg _)
+
+/-- At the left endpoint even a nonempty family of size one forces the balanced
+fourth-moment cutoff to grow at least as q^(7/8). -/
+theorem balanced_cutoff_endpoint_lower {q m a T : ℝ} (hq : 1 ≤ q) (hm : 1 ≤ m)
+    (ha : 1 / 2 ≤ a) (ha' : a ≤ 73 / 125) (hT : 1 ≤ T) :
+    let Q := q * (1 + (a + T) / a)
+    let Y := max 1 (m * (2 * T * Q ^ 4))
+    q ^ (7 / 8 : ℝ) ≤ Y ^ (1 / (2 + 4 * a)) := by
+  intro Q Y
+  have hq₀ := zero_lt_one.trans_le hq
+  have ha₀ : 0 < a := by linarith only [ha]
+  have he : 0 < 2 + 4 * a := by linarith only [ha]
+  have hQ : q ≤ Q := le_mul_of_one_le_right hq₀.le (by
+    have hh := div_nonneg (show 0 ≤ a + T by linarith only [ha, hT]) ha₀.le
+    linarith only [hh])
+  have hy : q ^ 4 ≤ Y := by
+    apply le_trans _ (le_max_right _ _)
+    apply (pow_le_pow_left₀ hq₀.le hQ 4).trans
+    exact (le_mul_of_one_le_left (pow_nonneg (hq₀.le.trans hQ) 4)
+      (by linarith only [hT] : 1 ≤ 2 * T)).trans
+      (le_mul_of_one_le_left (by positivity) hm)
+  apply le_trans _ (Real.rpow_le_rpow (pow_nonneg hq₀.le 4) hy (one_div_nonneg.mpr he.le))
+  rw [← Real.rpow_natCast q 4, ← Real.rpow_mul hq₀.le]
+  apply Real.rpow_le_rpow_of_exponent_le hq
+  rw [mul_one_div]
+  apply (le_div_iff₀ he).2
+  push_cast
+  linarith only [ha']
+
+/-- For σ=73/125 the polynomial length and the central fourth-moment power
+cannot both be sublinear in q. This obstruction is independent of every tail split. -/
+theorem balanced_central_power_floor {q m a T U X : ℝ} (hq : 1 ≤ q) (hm : 1 ≤ m)
+    (ha : 1 / 2 ≤ a) (ha' : a ≤ 73 / 125) (hT : 1 ≤ T) (hU : 0 < U) (hUX : U ≤ X) :
+    let σ : ℝ := 73 / 125
+    let Q := q * (1 + (a + T) / a)
+    let x := (max 1 (m * (2 * T * Q ^ 4))) ^ (1 / (2 + 4 * a))
+    q ≤ max (X * (U * U ^ (-2 * σ))) ((X ^ (a - σ)) ^ 2 * (x * Real.sqrt q)) := by
+  intro σ Q x
+  have hq₀ := zero_lt_one.trans_le hq
+  have hx := hU.trans_le hUX
+  by_cases h : q ^ (2 : ℕ) ≤ X
+  · apply le_trans _ (le_max_left _ _)
+    have hp := Real.rpow_le_rpow (sq_nonneg q) h (by norm_num only [σ] : 0 ≤ 2 - 2 * σ)
+    rw [← Real.rpow_natCast q 2, ← Real.rpow_mul hq₀.le] at hp
+    have hu := Real.rpow_le_rpow_of_nonpos hU hUX (by norm_num only [σ] : 1 - 2 * σ ≤ 0)
+    have hh := mul_le_mul_of_nonneg_left hu hx.le
+    rw [mul_comm X, ← Real.rpow_add_one hx.ne'] at hh
+    rw [show U ^ (1 - 2 * σ) = U * U ^ (-2 * σ) by
+      rw [sub_eq_add_neg, Real.rpow_add hU, Real.rpow_one, neg_mul]] at hh
+    apply le_trans _ hh
+    apply le_trans _ (hp.trans_eq (by congr 1; ring))
+    exact (Real.rpow_one q).symm.le.trans (Real.rpow_le_rpow_of_exponent_le hq
+      (by norm_num only [σ]))
+  · apply le_trans _ (le_max_right _ _)
+    have hp := Real.rpow_le_rpow_of_nonpos hx (le_of_not_ge h) (sub_nonpos.mpr ha')
+    have hh := balanced_cutoff_endpoint_lower hq hm ha ha' hT
+    apply le_trans _ (mul_le_mul (pow_le_pow_left₀ (Real.rpow_nonneg (sq_nonneg q) _) hp 2)
+      (mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg q)) (by positivity) (sq_nonneg _))
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast q 2, ← Real.rpow_mul hq₀.le,
+      ← Real.rpow_natCast _ 2, ← Real.rpow_mul hq₀.le, ← Real.rpow_add hq₀,
+      ← Real.rpow_add hq₀]
+    exact (Real.rpow_one q).symm.le.trans (Real.rpow_le_rpow_of_exponent_le hq (by
+      push_cast; linarith only [ha]))
+
+/-- At fixed T the lower bound on the balanced central and polynomial powers
+eventually exceeds every constant multiple of the left-endpoint density target. -/
+theorem balanced_powers_exceed_target (C : ℝ) {T : ℝ} (hT : 1 ≤ T) :
+    let σ : ℝ := 73 / 125
+    let β := 2401 / 1000 * (1 - σ)
+    ∀ᶠ q : ℝ in Filter.atTop, ∀ m a U X : ℝ, 1 ≤ m → 1 / 2 ≤ a → a ≤ σ → 0 < U → U ≤ X →
+      let Q := q * (1 + (a + T) / a)
+      let x := (max 1 (m * (2 * T * Q ^ 4))) ^ (1 / (2 + 4 * a))
+      C * (q * T) ^ β < max (X * (U * U ^ (-2 * σ))) ((X ^ (a - σ)) ^ 2 * (x * Real.sqrt q)) := by
+  intro σ β
+  have he : 0 < 1 - β := by norm_num only [σ, β]
+  filter_upwards [(tendsto_rpow_atTop he).eventually (Filter.eventually_gt_atTop (C * T ^ β)),
+    Filter.eventually_ge_atTop (1 : ℝ)] with q hc hq
+  intro m a U X hm ha has hU hUX Q x
+  have hp := zero_lt_one.trans_le hq
+  have h := mul_lt_mul_of_pos_right hc (Real.rpow_pos_of_pos hp β)
+  change C * T ^ β * q ^ β < q ^ (1 - β) * q ^ β at h
+  rw [← Real.rpow_add hp, sub_add_cancel, Real.rpow_one] at h
+  rw [Real.mul_rpow hp.le (zero_le_one.trans hT), ← mul_assoc, mul_right_comm C]
+  exact h.trans_le (balanced_central_power_floor hq hm ha has hT hU hUX)
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
