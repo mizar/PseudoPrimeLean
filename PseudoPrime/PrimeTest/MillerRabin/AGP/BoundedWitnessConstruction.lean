@@ -1988,6 +1988,38 @@ theorem bounded_bases_of_mixed_margin :
   exact bounded_bases_of_mixed_seed W ((by decide : 1 ≤ 2).trans hJ) hθ hs hR hsq hl hc hp hcap
     hstart hlarge heven hpow hW (hm.trans_le (mul_le_mul_of_nonneg_right hnet (Nat.cast_nonneg _)))
 
+/-- For positive exponential scale parameters and sufficiently large z, every admissible seed
+whose totient product cap is at most exp((β + ε)z) and whose divisor margin covers W
+produces a Carmichael number passing W below the double exponential of (β + 2ε)z.
+The narrow-supply constants and the threshold in z are uniform over the seeds and bases. -/
+theorem eventually_bounded_mixed_bases :
+    ∃ J D Xθ : ℕ, 2 ≤ J ∧ ∀ {a ρ ε : ℝ}, 0 < a → 0 < ρ → 0 < ε → ∀ β : ℝ,
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+        let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+        let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ x s
+        ∀ {L : ℕ} (W : Finset ℕ), Squarefree L → s ≤ 2 * L.primeFactors.card →
+          L.primeFactors.card ≤ s → (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ x) →
+          let K := totientProductCap L
+          (K : ℝ) ≤ Real.exp ((β + ε) * z) → (∀ b ∈ W, 0 < b) →
+          (2 ^ squareClassRank W * (K - 1) : ℕ) +
+            4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) /
+              (Y : ℝ) ^ 3 < 251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
+          ∃ n : ℕ, (n : ℝ) ≤ Real.exp (Real.exp ((β + 2 * ε) * z)) ∧
+            Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨J, D, Xθ, hJ, hfinite⟩ := bounded_bases_of_mixed_margin
+  refine ⟨J, D, Xθ, hJ, ?_⟩
+  intro a ρ ε ha hρ hε β
+  have hx := tendsto_nat_floor_atTop.comp
+    (Real.tendsto_exp_atTop.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ))
+  filter_upwards [AnalyticNumberTheory.AGP.eventually_mixed_witness_size ha hρ hε β
+    ((by decide : 0 < 2).trans_le hJ) Xθ, hx.eventually_ge_atTop 2,
+    AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha,
+    Filter.eventually_ge_atTop (1 : ℕ)] with z hsize hxz hsz hz
+  intro s x Y L W hsq hl hc hp K hcap hW hm
+  obtain ⟨n, hn, hpass⟩ := hfinite W (hz.trans hsz) hxz hsq hl hc hp (le_refl K) hW hm
+  exact ⟨n, (Nat.cast_le.mpr hn).trans (hsize K hcap), hpass⟩
+
 /-- Under GRH the two-stage witness bound uses X = max(65536,N) and needs no
 exceptional-conductor budget. The two strict numerical margins use only z, s, Y and W. -/
 theorem bounded_bases_of_grh_margins {z s Y : ℕ} (W : Finset ℕ)
