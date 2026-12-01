@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.PrimorialSeedCount
 public import PseudoPrime.AnalyticNumberTheory.AGP.UnconditionalNarrowThetaSupply
+import PseudoPrime.AnalyticNumberTheory.AGP.ThirdDivisorCount
 
 /-! # Finite seed and divisor margins from narrow theta supply -/
 
@@ -246,5 +247,61 @@ theorem eventually_mixedSeedScale_cost {R s : ℕ → ℕ} {J : ℕ} (Xθ : ℕ)
     _ ≤ (J : ℝ) * ((Real.log 4 + ρ) * z * s z) :=
       mul_le_mul_of_nonneg_left (by linarith only [h₁, h₂]) (Nat.cast_nonneg J)
     _ = _ := by ring
+
+/-- At the rounded exponential seed scales, the logarithm of x^s Y^3 is eventually
+bounded by exp(εz) for every positive ε. The fixed supply constants are uniform in z. -/
+theorem eventually_mixed_seed_subexp {a ρ ε : ℝ} (ha : 0 < a) (hρ : 0 < ρ) (hε : 0 < ε)
+    {J : ℕ} (hJ : 0 < J) (Xθ : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      s * Real.log x + 3 * Real.log (mixedSeedScale J Xθ x s) ≤ Real.exp (ε * z) := by
+  let s (z : ℕ) := ⌊Real.exp (a * (z / Real.log z))⌋₊
+  let x (z : ℕ) := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+  have hx := tendsto_nat_floor_atTop.comp
+    (Real.tendsto_exp_atTop.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ))
+  have hs : ∀ᶠ z : ℕ in Filter.atTop, 0 < s z := by
+    filter_upwards [eventually_floor_exp_scale_ge ha, Filter.eventually_ge_atTop (1 : ℕ)]
+      with z hz hpos using hpos.trans hz
+  have hl : ∀ᶠ z : ℕ in Filter.atTop, Real.log (x z) ≤ ρ * z := by
+    filter_upwards [hx.eventually_ge_atTop 1] with z hz
+    exact (Real.log_le_log (Nat.cast_pos.mpr hz) (Nat.floor_le (Real.exp_pos _).le)).trans_eq
+      (Real.log_exp _)
+  let C := ρ + 3 * J * (Real.log 4 + ρ)
+  have hc := (Real.tendsto_exp_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop (half_pos hε))).eventually_ge_atTop C
+  filter_upwards [eventually_mixedSeedScale_cost Xθ hJ hx hs hl, hl, hc,
+    eventually_linear_exp_le (b := a) (half_pos hε)] with z hy hlog hC hg
+  change Real.log (mixedSeedScale J Xθ (x z) (s z)) ≤ J * (Real.log 4 + ρ) * z * s z at hy
+  change C ≤ Real.exp (ε / 2 * (z : ℝ)) at hC
+  have hsz := (mul_le_mul_of_nonneg_left (Nat.floor_le (Real.exp_pos _).le)
+    (Nat.cast_nonneg z : (0 : ℝ) ≤ z)).trans hg
+  change (s z : ℝ) * Real.log (x z) + 3 * Real.log (mixedSeedScale J Xθ (x z) (s z)) ≤ _
+  calc
+    _ ≤ C * ((z : ℝ) * s z) := by
+      dsimp only [C]
+      linarith only [mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg (s z)), hy]
+    _ ≤ _ := (mul_le_mul hC hsz (mul_nonneg (Nat.cast_nonneg z) (Nat.cast_nonneg (s z)))
+      (Real.exp_pos _).le).trans_eq (by rw [← Real.exp_add]; congr 1; ring)
+
+/-- At the rounded seed scales, the logarithm of the second-stage sieve denominator
+is eventually bounded by εz for every ε > 0. -/
+theorem eventually_log_mixed_seed_cost {a ρ ε : ℝ} (ha : 0 < a) (hρ : 0 < ρ) (hε : 0 < ε)
+    {J : ℕ} (hJ : 0 < J) (Xθ : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      Real.log (s * Real.log x + 3 * Real.log (mixedSeedScale J Xθ x s)) ≤ ε * z := by
+  filter_upwards [eventually_mixed_seed_subexp ha hρ hε hJ Xθ] with z hz
+  let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+  let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+  have hX := Real.one_le_exp (mul_nonneg hρ.le (Nat.cast_nonneg z))
+  have hx : 1 ≤ x := Nat.le_floor (by simpa only [Nat.cast_one] using hX)
+  have hy := ((le_max_left (2 ^ 56) Xθ).trans (le_max_left _ _)).trans
+    (mixedSeedScale_bounds J Xθ x s).2.1
+  have hpos := Real.log_pos (Nat.one_lt_cast.mpr ((by decide : 1 < (2 : ℕ) ^ 56).trans_le hy))
+  have hn := mul_nonneg (Nat.cast_nonneg s) (Real.log_nonneg (Nat.one_le_cast.mpr hx))
+  exact (Real.log_le_log (by linarith only [hn, hpos] :
+    0 < (s : ℝ) * Real.log x + 3 * Real.log (mixedSeedScale J Xθ x s)) hz).trans_eq (Real.log_exp _)
 
 end PseudoPrime.AnalyticNumberTheory.AGP

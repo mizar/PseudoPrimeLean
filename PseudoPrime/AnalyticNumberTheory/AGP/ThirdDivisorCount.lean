@@ -2021,7 +2021,7 @@ private theorem linear_exp_le_at {b ε : ℝ} (hε : 0 < ε) {z : ℕ} (hz₁ : 
 /-- A linear factor times `exp (b * z / log z)` is eventually at most
 `exp (ε * z)` for every positive `ε`. The two factors each use half the
 available exponent. -/
-private theorem eventually_linear_exp_le {b ε : ℝ} (hε : 0 < ε) :
+theorem eventually_linear_exp_le {b ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ z : ℕ in Filter.atTop,
       (z : ℝ) * Real.exp (b * (z / Real.log z)) ≤ Real.exp (ε * (z : ℝ)) := by
   have hlog :=
