@@ -234,4 +234,83 @@ theorem divisor_estimates_above_power :
           hhigh d (lt_of_not_ge h) hdN hsmooth hdx (fun e he => hav e (Finset.mem_union_right _ he))
   · exact seed_theta_of_power_window hsmall hs
 
+/-- Above an exponential modulus cutoff, raising T to max(T,z) costs at most
+a factor (qT)^δ uniformly for all positive integer heights. -/
+theorem eventually_smooth_height_cost {v δ : ℝ} (hv : 0 < v) (hδ : 0 < δ) :
+    ∀ᶠ z : ℕ in Filter.atTop, ∀ q T : ℕ, Real.exp (v * z) ≤ q → 0 < T →
+      (q : ℝ) * max T z ≤ ((q : ℝ) * T) ^ (1 + δ) := by
+  filter_upwards [eventually_linear_exp_le (b := 0) (mul_pos hv hδ)] with z hz
+  intro q T hq hT
+  have hz' : (z : ℝ) ≤ Real.exp ((v * δ) * z) := by
+    simpa only [zero_mul, Real.exp_zero, mul_one] using hz
+  have hqpos := (Real.exp_pos _).trans_le hq
+  have hT₁ := Nat.one_le_cast (α := ℝ).mpr hT
+  have hqT := le_mul_of_one_le_right hqpos.le hT₁
+  have he := Real.rpow_le_rpow (Real.exp_pos _).le (hq.trans hqT) hδ.le
+  rw [← Real.exp_mul, show v * (z : ℝ) * δ = v * δ * z by ring] at he
+  have hzT := hz'.trans he
+  have hq₁ : (1 : ℝ) ≤ q := (Real.one_le_exp (mul_nonneg hv.le (Nat.cast_nonneg _))).trans hq
+  have hbudget := Real.one_le_rpow (hq₁.trans hqT) hδ.le
+  rw [Real.rpow_add (hqpos.trans_le hqT), Real.rpow_one, mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ hqpos.le
+  rw [Nat.cast_max]
+  exact max_le (le_mul_of_one_le_right (Nat.cast_nonneg _) hbudget)
+    (hzT.trans (le_mul_of_one_le_left (Real.rpow_nonneg (hqpos.le.trans hqT) _) hT₁))
+
+/-- At primorial divisors above the power cutoff, a density estimate at smooth heights
+implies the same estimate at every positive height with exponent inflated by 1 + δ.
+Counting the same occurrence labels preserves zero multiplicities. -/
+theorem eventually_smooth_rectangle_transfer {v δ : ℝ} (hv : 0 < v) (hδ : 0 < δ) :
+    ∀ᶠ z : ℕ in Filter.atTop, ∀ q T : ℕ, Real.exp (v * z) ≤ q → 0 < T →
+      q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+      ∀ σ C e : ℝ, σ ≤ 1 → 0 ≤ C → 0 ≤ e →
+        (∀ J : ℕ, T ≤ J → (∀ p ∈ q.primeFactors, p ≤ J) →
+          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+            (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤ C * ((q : ℝ) * J) ^ e) →
+        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
+          (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤ C * ((q : ℝ) * T) ^ ((1 + δ) * e) := by
+  filter_upwards [eventually_smooth_height_cost hv hδ] with z hcost
+  intro q T hq hT hd σ C e hσ hC he hrect
+  let J := max T z
+  have hbound := hrect J (le_max_left _ _) (fun p hp =>
+    ((NumberTheory.PrimeProducts.dvd_primeProductLE_iff.mp hd).2 p hp).trans (le_max_right _ _))
+  have hsub : ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
+      (fun o ↦ o.1.val + 1 ∣ q)) ⊆
+      ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+      (fun o ↦ o.1.val + 1 ∣ q)) := by
+    intro o ho
+    obtain ⟨hm, hlevel⟩ := Finset.mem_filter.mp ho
+    refine Finset.mem_filter.mpr ⟨?_, hlevel⟩
+    apply DirichletLFunction.LogFreeDensity.ledger_filter_subset _ (Finset.Subset.refl _)
+    exact Finset.mem_filter.mpr ⟨hm, DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ hm,
+      (DirichletLFunction.LogFreeDensity.occurrence_height_le hm).trans
+        (Nat.cast_le.mpr (le_max_left T z))⟩
+  refine (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans (hbound.trans ?_)
+  apply mul_le_mul_of_nonneg_left _ hC
+  rw [Real.rpow_mul (mul_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg T))]
+  exact Real.rpow_le_rpow (mul_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg J)) (hcost q T hq hT) he
+
+/-- On the lower strip ending at 4/5, the rational height and density losses
+of one part in 10^8 fit the fixed exponent 2.307693 at every positive height. -/
+theorem eventually_smooth_lower_strip {v : ℝ} (hv : 0 < v) :
+    ∀ᶠ z : ℕ in Filter.atTop, ∀ q T : ℕ, Real.exp (v * z) ≤ q → 0 < T →
+      q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+      ∀ σ C : ℝ, σ ≤ 4 / 5 → 0 ≤ C →
+        (∀ J : ℕ, T ≤ J → (∀ p ∈ q.primeFactors, p ≤ J) →
+          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+            (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
+              C * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)) →
+        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
+          (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
+            C * ((q : ℝ) * T) ^ ((2307693 / 1000000) * (1 - σ)) := by
+  filter_upwards [eventually_smooth_rectangle_transfer hv
+    (by norm_num only : (0 : ℝ) < 1 / 100000000)] with z hrect
+  intro q T hq hT hd σ C hσ hC hs
+  have hq₁ := (Real.one_le_exp (mul_nonneg hv.le (Nat.cast_nonneg z))).trans hq
+  have hqT := one_le_mul_of_one_le_of_one_le hq₁ (Nat.one_le_cast (α := ℝ).mpr hT)
+  have h := hrect q T hq hT hd σ C _ (by linarith only [hσ]) hC
+    (by linarith only [hσ] : 0 ≤ (30 / 13) * (1 - σ) + 1 / 100000000) hs
+  exact h.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hqT
+    (by linarith only [hσ])) hC)
+
 end PseudoPrime.AnalyticNumberTheory.AGP
