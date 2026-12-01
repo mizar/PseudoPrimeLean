@@ -313,22 +313,29 @@ theorem eventually_smooth_lower_strip {v : ℝ} (hv : 0 < v) :
   exact h.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hqT
     (by linarith only [hσ])) hC)
 
+/-- The smooth-modulus lower-strip count at the heights where all factors of q fit. -/
+abbrev SmoothLowerRectangle (C₁ : ℝ) (q : ℕ) : Prop :=
+  ∀ J : ℕ, 2 ≤ J → (∀ p ∈ q.primeFactors, p ≤ J) →
+  ∀ σ : ℝ, 5666669 / 10000000 ≤ σ → σ ≤ 4 / 5 →
+    (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+      (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
+        C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)
+
+/-- The upper-strip count outside the logarithmic neighborhood covered unconditionally. -/
+abbrev SmoothUpperRectangle (C₂ : ℝ) (q : ℕ) : Prop :=
+  ∀ J : ℕ, 2 ≤ J → ∀ σ : ℝ, 4 / 5 < σ → σ < 1 →
+  1 < (1 - σ) * Real.log (((q + 1 : ℕ) : ℝ) * J) →
+    (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+      (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
+        C₂ * ((q : ℝ) * J) ^ ((21 / 10) * (1 - σ))
+
 /-- Smooth lower-strip density and a log-free upper-strip bound away from the final
 logarithmic neighborhood imply the full rectangle estimate on large primorial divisors.
 The unconditional family count covers the remaining neighborhood, including σ = 1. -/
 theorem eventually_smooth_full_rectangle {v C₁ C₂ : ℝ} (hv : 0 < v) (hC₁ : 0 ≤ C₁) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ z : ℕ in Filter.atTop, ∀ q : ℕ, Real.exp (v * z) ≤ q →
       q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
-      (∀ J : ℕ, 2 ≤ J → (∀ p ∈ q.primeFactors, p ≤ J) →
-        ∀ σ : ℝ, 5666669 / 10000000 ≤ σ → σ ≤ 4 / 5 →
-          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-            (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
-              C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)) →
-      (∀ J : ℕ, 2 ≤ J → ∀ σ : ℝ, 4 / 5 < σ → σ < 1 →
-        1 < (1 - σ) * Real.log (((q + 1 : ℕ) : ℝ) * J) →
-          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-            (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
-              C₂ * ((q : ℝ) * J) ^ ((21 / 10) * (1 - σ))) →
+      SmoothLowerRectangle C₁ q → SmoothUpperRectangle C₂ q →
       LevelRectangleBound (5666669 / 10000000) (2307693 / 1000000) C q := by
   let F := DirichletLFunction.LogFreeDensity.familyDensityCoeff *
     Real.exp DirichletLFunction.LogFreeDensity.familyDensityExponent
@@ -401,5 +408,30 @@ theorem large_smooth_theta_of_rectangles {ρ c C : ℝ} (hρ : 0 < ρ) (hC : 0 �
   calc
     _ = (q.totient : ℝ) * X ^ (1 - θ) := by change X ^ (1 - θ) / 2 * _ = _; ring
     _ ≤ _ := hφ
+
+/-- For each positive seed scale there is a power cutoff above which the two
+strip estimates on eligible primorial divisors suffice for first-stage theta supply.
+The small-modulus window supplies all levels below that cutoff. -/
+theorem smooth_theta_of_strip_counts {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ c > (0 : ℝ), ∀ C₁ C₂ : ℝ, 0 ≤ C₁ →
+      (∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp (ρ * (z : ℝ))
+        ∀ q : ℕ, X ^ c < q → q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+          (q : ℝ) ≤ X ^ (433333 / 1000000 : ℝ) →
+          SmoothLowerRectangle C₁ q ∧ SmoothUpperRectangle C₂ q) →
+      ∃ D : ℕ, ∀ᶠ z : ℕ in Filter.atTop, SmoothPrimorialTheta ρ (433333 / 1000000) D z := by
+  obtain ⟨c, hc, D, hsmall⟩ := smooth_primorial_theta_above_power
+    (by norm_num only : (433333 / 1000000 : ℝ) < 1)
+  refine ⟨c, hc, ?_⟩
+  intro C₁ C₂ hC₁ hcounts
+  obtain ⟨C, hC, hrect⟩ := eventually_smooth_full_rectangle (C₂ := C₂) (mul_pos hρ hc) hC₁
+  obtain ⟨B, hB⟩ := large_smooth_theta_of_rectangles hρ hC (c := c) (by
+    filter_upwards [hcounts, hrect] with z hz hr
+    intro X q hq hd hqX
+    obtain ⟨hl, hu⟩ := hz q hq hd hqX
+    apply hr q _ hd hl hu
+    rw [mul_right_comm, Real.exp_mul]
+    exact hq.le)
+  exact ⟨D + B, hsmall ρ hρ B hB⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP

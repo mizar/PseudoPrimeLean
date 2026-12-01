@@ -442,4 +442,27 @@ theorem leastPassingCarmichael_le_225088 (D : ℕ) :
     (by norm_num only [θ] : θ < 1) hcoef hgood
   exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (hw W hW)⟩
 
+/-- Coefficient 2.25088 for the least passing Carmichael number follows from the
+smooth lower-strip and log-free upper-strip estimates on large primorial divisors.
+Their constants are uniform in the scale, modulus and height. -/
+theorem leastPassingCarmichael_225088_of_strips :
+    let θ : ℝ := 433333 / 1000000
+    let ρ := (358709 / 1000000) / θ + 1 / 10000000
+    ∃ c > (0 : ℝ), ∀ C₁ C₂ : ℝ, 0 ≤ C₁ →
+      (∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp (ρ * (z : ℝ))
+        ∀ q : ℕ, X ^ c < q → q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+          (q : ℝ) ≤ X ^ θ → AnalyticNumberTheory.AGP.SmoothLowerRectangle C₁ q ∧
+            AnalyticNumberTheory.AGP.SmoothUpperRectangle C₂ q) →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ j ∈ W, 0 < j),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  intro θ ρ
+  obtain ⟨c, hc, hθ⟩ := AnalyticNumberTheory.AGP.smooth_theta_of_strip_counts
+    (by norm_num only [ρ, θ] : 0 < ρ)
+  refine ⟨c, hc, ?_⟩
+  intro C₁ C₂ hC hs
+  obtain ⟨D, hD⟩ := hθ C₁ C₂ hC hs
+  exact leastPassingCarmichael_le_225088 D hD
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
