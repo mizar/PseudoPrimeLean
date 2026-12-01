@@ -1591,6 +1591,54 @@ theorem choose_le_exceptional_free_sieve {L x : ℕ} (hx : 0 < x) (hsq : Squaref
       ⟨hdL, Nat.Coprime.coprime_dvd_left hdL hLm,
         exceptionalFreePartForModulus_divisors_avoid L E m hsq.ne_zero hsq hE hEm hLm d hdF⟩
 
+/-- Parity forces a strict product bound at the endpoint of the second-stage ranges. -/
+private theorem prime_pair_cutoff {d k u : ℕ} (hd : Odd d) (hk : k % 4 = 2) (hdle : d ≤ u ^ 2)
+    (hkle : k ≤ u ^ 3) : d * k + 1 ≤ u ^ 5 := by
+  have hkpos : 0 < k := Nat.pos_of_ne_zero (fun h ↦ by subst k; contradiction)
+  rw [show 5 = 2 + 3 by decide, pow_add]
+  apply Nat.succ_le_of_lt
+  by_cases he : Even u
+  · have hne : d ≠ u ^ 2 :=
+      fun h ↦ (Nat.not_even_iff_odd.mpr hd) (h ▸ he.pow_of_ne_zero (by decide))
+    exact (Nat.mul_lt_mul_of_pos_right (lt_of_le_of_ne hdle hne) hkpos).trans_le
+      (Nat.mul_le_mul_left _ hkle)
+  · have ho : Odd (u ^ 3) := (Nat.not_even_iff_odd.mp he).pow
+    have hne : k ≠ u ^ 3 := by
+      intro h
+      have hm := Nat.odd_iff.mp (h ▸ ho : Odd k)
+      omega
+    have hdpos := Nat.pos_of_ne_zero (fun h ↦ Nat.not_odd_zero (h ▸ hd : Odd (0 : ℕ)))
+    exact (Nat.mul_lt_mul_of_pos_left (lt_of_le_of_ne hkle hne) hdpos).trans_le
+      (Nat.mul_le_mul_right _ hdle)
+
+/-- For an odd seed modulus, count only prime pairs on its divisors in (q,u²].
+If their total exceeds the threshold over eligible multipliers, a single coprime
+multiplier realizes the second-stage prime data at scale u. -/
+theorem second_stage_of_large_divisor_pairs {L : ℕ} (hL : Odd L) (u q T : ℕ) (K : Finset ℕ)
+    (hK : K ⊆ (positiveCoprimeParameters L (u ^ 3)).filter (fun k ↦ k % 4 = 2))
+    (h : K.card * T < ∑ d ∈ largeRestrictedDivisors L (u ^ 2) q,
+           (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) :
+    ∃ k ∈ positiveCoprimeParameters L (u ^ 3), ∃ P : Finset ℕ, T < P.card ∧
+      ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
+        ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+  let D := largeRestrictedDivisors L (u ^ 2) q
+  have hL₀ : L ≠ 0 := fun he ↦ Nat.not_odd_zero (he ▸ hL : Odd (0 : ℕ))
+  have hmem (d : ℕ) (hd : d ∈ D) := (mem_largeRestrictedDivisors hL₀).mp hd
+  have ho (d : ℕ) (hd : d ∈ D) : Odd d :=
+    Nat.coprime_two_right.mp (hL.coprime_two_right.coprime_dvd_left (hmem d hd).1)
+  obtain ⟨k, hk, P, hP, hp⟩ := exists_primes_of_selected_parameters D K L u T ho hK (by
+    apply h.trans_le (Finset.sum_le_sum ?_)
+    intro d hd
+    apply Finset.card_le_card
+    intro k hk
+    obtain ⟨hkK, hp⟩ := Finset.mem_filter.mp hk
+    obtain ⟨hkop, hmod⟩ := Finset.mem_filter.mp (hK hkK)
+    exact Finset.mem_filter.mpr ⟨hkK, hp, prime_pair_cutoff (ho d hd) hmod
+      (hmem d hd).2.1 (mem_positiveCoprimeParameters.mp hkop).2.1⟩)
+  refine ⟨k, hk, P, hP, fun p hpp ↦ ?_⟩
+  obtain ⟨hpr, hle, hmod, d, hd, he⟩ := hp p hpp
+  exact ⟨hpr, hle, hmod, d, (hmem d hd).1, (hmem d hd).2.2, (hmem d hd).2.1, he⟩
+
 /-- Apply the modulus-four sieve to the rounded fixed-factor scale. A
 binomial count exceeding `16 * T * log (u^5) + q + 1` yields more than
 `T` primes at one quotient coprime to the original seed modulus.
