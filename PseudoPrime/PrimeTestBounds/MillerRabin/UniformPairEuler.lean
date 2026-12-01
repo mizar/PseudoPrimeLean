@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Analytic.Binomial
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.NumberTheory.LSeries.Basic
-import Mathlib.NumberTheory.EulerProduct.Basic
+public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Local Euler denominators for the three Jacobi pairs -/
@@ -226,9 +226,10 @@ public theorem pair_euler_coeff_prime_pow (kind : ℕ → PairEulerKind) {p : �
 
 /-- In the absolute-convergence half-plane the assembled series is the product
 of the local prime-power series in order of finite prime sets. -/
-public theorem pair_euler_series_tprod (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
-    LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s =
-      ∏' p : Nat.Primes, ∑' k : ℕ, ((kind p.val).coeff k : ℂ) / (p.val : ℂ) ^ (k * s) := by
+public theorem pair_euler_series_has_prod (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+    HasProd (fun p : Nat.Primes ↦ ∑' k : ℕ,
+      ((kind p.val).coeff k : ℂ) / (p.val : ℂ) ^ (k * s))
+      (LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s) := by
   let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
   have hm {m n : ℕ} (h : m.Coprime n) :
       LSeries.term a s (m * n) = LSeries.term a s m * LSeries.term a s n := by
@@ -243,9 +244,9 @@ public theorem pair_euler_series_tprod (kind : ℕ → PairEulerKind) {s : ℂ} 
   have h1 : LSeries.term a s 1 = 1 := by
     simp only [LSeries.term_of_ne_zero one_ne_zero, a, pairEulerCoeff, Nat.primeFactors_one,
       Finset.prod_empty, Rat.cast_one, Nat.cast_one, Complex.one_cpow, div_one]
-  rw [LSeries, ← EulerProduct.eulerProduct_tprod h1 (fun h ↦ hm h)
-    (pair_euler_series_summable kind hs).norm (LSeries.term_zero a s)]
-  congr 1
+  unfold LSeries
+  convert EulerProduct.eulerProduct_hasProd h1 (fun h ↦ hm h)
+    (pair_euler_series_summable kind hs).norm (LSeries.term_zero a s) using 1
   funext p
   apply tsum_congr
   intro k
@@ -255,6 +256,12 @@ public theorem pair_euler_series_tprod (kind : ℕ → PairEulerKind) {s : ℂ} 
     ← Complex.cpow_nat_mul'
       (by simp only [Complex.natCast_arg, mul_zero, neg_lt_zero.mpr Real.pi_pos])
       (by simp only [Complex.natCast_arg, mul_zero, Real.pi_pos.le])]
+
+/-- The value of the Dirichlet series equals its convergent Euler product. -/
+public theorem pair_euler_series_tprod (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+    LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s =
+      ∏' p : Nat.Primes, ∑' k : ℕ, ((kind p.val).coeff k : ℂ) / (p.val : ℂ) ^ (k * s) :=
+  (pair_euler_series_has_prod kind hs).tprod_eq.symm
 
 /-- Inside the unit disk the local coefficient series sums to the inverse binomial factor. -/
 public theorem euler_binomial_has_sum (a : ℚ) {x : ℂ} (hx : ‖x‖ < 1) :
@@ -329,5 +336,23 @@ public theorem pair_euler_ramified_fourth (b c : ℂ) {x : ℂ} (hx : ‖x‖ < 
   rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;>
     norm_num only [and_self, true_and, false_and, and_false, true_or, false_or, or_false,
       ite_true, ite_false]
+
+/-- A local fourth-power identity at every prime lifts to the product of
+zeta and the three Dirichlet L-series in the absolute-convergence half-plane. -/
+public theorem pair_euler_series_fourth_of_local (kind : ℕ → PairEulerKind)
+    {u v w : ℕ} (a : DirichletCharacter ℂ u) (b : DirichletCharacter ℂ v)
+    (c : DirichletCharacter ℂ w) {s : ℂ} (hs : 1 < s.re)
+    (hlocal : ∀ p : Nat.Primes,
+      (∑' k : ℕ, ((kind p.val).coeff k : ℂ) / (p.val : ℂ) ^ (k * s)) ^ 4 =
+        (1 - (p.val : ℂ) ^ (-s))⁻¹ * (1 - a p.val * (p.val : ℂ) ^ (-s))⁻¹ *
+        (1 - b p.val * (p.val : ℂ) ^ (-s))⁻¹ * (1 - c p.val * (p.val : ℂ) ^ (-s))⁻¹) :
+    (LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s) ^ 4 =
+      riemannZeta s * LSeries (fun n ↦ a n) s * LSeries (fun n ↦ b n) s *
+        LSeries (fun n ↦ c n) s := by
+  have hp := (pair_euler_series_has_prod kind hs).pow 4
+  have hz := (((riemannZeta_eulerProduct_hasProd hs).mul
+    (a.LSeries_eulerProduct_hasProd hs)).mul (b.LSeries_eulerProduct_hasProd hs)).mul
+    (c.LSeries_eulerProduct_hasProd hs)
+  exact hp.unique (by simpa only [hlocal] using hz)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
