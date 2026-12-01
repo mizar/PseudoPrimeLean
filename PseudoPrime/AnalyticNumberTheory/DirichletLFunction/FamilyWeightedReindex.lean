@@ -179,6 +179,68 @@ theorem card_level_ledger_le {R T n J : ℕ} (hn : 0 < n) (hnR : n ≤ R) {σ₀
     exact Finset.mem_map.mpr ⟨o', hm, he⟩
   exact (Finset.card_le_card hsub).trans_eq (Finset.card_map e)
 
+/-- For a split τ below one, the divisor-filtered ledger has weighted mass at most εy
+under the dyadic density bound at exponent A, away from the exceptional conductors. -/
+theorem eventually_upper_ledger_small {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ)
+    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
+    (hhalf : 1 / 2 ≤ τ) (ht : τ < 1) (hs : A * (1 - τ) < 1) :
+    ∃ b : ℝ,
+      0 < b ∧
+        ∃ H : ℕ,
+          0 < H ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              let σR := 1 - b / Real.log R
+              ∀ (T : ℕ),
+                2 ≤ T →
+                  (T : ℝ) ≤ (R : ℝ) ^ k →
+                    ∀ (y : ℝ),
+                      1 < y →
+                        Real.log R ≤ κ * Real.log y →
+                          ∀ (n : ℕ),
+                            0 < n →
+                              (n : ℝ) ≤ y ^ θ →
+                                (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
+                                  let S :=
+                                    (occurrenceLedger R τ T).filter
+                                      (fun o ↦ o.1.val + 1 ∣ n)
+                                  (∀ σ : ℝ,
+                                      τ ≤ σ →
+                                        σ ≤ 1 →
+                                        ∀ j : ℕ,
+                                          (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                                                  (fun o ↦
+                                                    |(occurrenceValue o).im| ≤
+                                                      (2 ^ (j + 1) : ℕ))).card :
+                                              ℝ) ≤
+                                            C * Real.exp (A * Real.log n * (1 - σ)) *
+                                              ((2 ^ (j + 1) : ℕ) : ℝ) ^
+                                                (A * (1 - σ))) →
+                                    ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+                                      ε * y := by
+  obtain ⟨b, hb, H, hH, hupper⟩ :=
+    eventually_upper_zeros_small (k := k) hε hκ hC hA hd hsave hhalf ht.le hs
+  refine ⟨b, hb, H, hH, ?_⟩
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [hupper, hlog.eventually_ge_atTop (b / (1 - τ))] with R hupper hR
+  dsimp only
+  intro T hT hTk y hy hκR n hn hmod hav hcount
+  change b / (1 - τ) ≤ Real.log R at hR
+  have hgap := sub_pos.mpr ht
+  have hR₀ := (div_pos hb hgap).trans_le hR
+  have hcut := (div_le_iff₀ hgap).mp hR
+  have hσ : τ ≤ 1 - b / Real.log R := by
+    have h := (div_le_iff₀ hR₀).mpr ((mul_comm (Real.log R) (1 - τ)) ▸ hcut)
+    linarith only [h]
+  have hσ₁ : 1 - b / Real.log R ≤ 1 := sub_le_self _ (div_nonneg hb.le hR₀.le)
+  refine hupper T hT hTk y hy hκR n hn hmod hav _ ?_ ?_ hcount
+  · intro o ho
+    obtain ⟨ho, hdvd⟩ := Finset.mem_filter.mp ho
+    exact ⟨(occurrence_re_bounds ht.le ho).1, hdvd⟩
+  · intro o ho
+    rw [← filter_ledger_re hσ hσ₁]
+    obtain ⟨ho, hre⟩ := Finset.mem_filter.mp ho
+    exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp ho).1, hre⟩
+
 /-- For the actual ledger of a progression level, the upper-strip zero sum is
 eventually at most `ε * y` away from the chosen exceptional conductors. The
 density hypothesis is imposed on the primitive occurrences with conductor
@@ -217,25 +279,9 @@ theorem eventually_upper_ledger_231_small {k ε κ C : ℝ} (hε : 0 < ε) (hκ 
                                                 ((2401 / 1000 : ℝ) * (1 - σ))) →
                                     ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
                                       ε * y := by
-  obtain ⟨b, hb, H, hH, hupper⟩ := eventually_upper_zeros_231_small (k := k) hε hκ hC
-  refine ⟨b, hb, H, hH, ?_⟩
-  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [hupper, hlog.eventually_ge_atTop (3 * b)] with R hupper hR
-  dsimp only
-  intro T hT hTk y hy hκR n hn hmod hav hcount
-  change 3 * b ≤ Real.log R at hR
-  have hR₀ : 0 < Real.log R := lt_of_lt_of_le (by linarith only [hb]) hR
-  have hcut : b / Real.log R ≤ 1 / 3 := (div_le_iff₀ hR₀).mpr (by linarith only [hR])
-  have hσ : (73 / 125 : ℝ) ≤ 1 - b / Real.log R := by linarith only [hcut]
-  have hσ₁ : 1 - b / Real.log R ≤ 1 := sub_le_self _ (div_nonneg hb.le hR₀.le)
-  refine hupper T hT hTk y hy hκR n hn hmod hav _ ?_ ?_ hcount
-  · intro o ho
-    obtain ⟨ho, hdvd⟩ := Finset.mem_filter.mp ho
-    exact ⟨(occurrence_re_bounds (by norm_num only) ho).1, hdvd⟩
-  · intro o ho
-    rw [← filter_ledger_re hσ hσ₁]
-    obtain ⟨ho, hre⟩ := Finset.mem_filter.mp ho
-    exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp ho).1, hre⟩
+  exact eventually_upper_ledger_small (k := k) (d := 3 / 1000) hε hκ hC
+    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
+    (by norm_num only) level_strip_split_231.2.2
 
 open Classical in
 /-- Reindex the divisor-weighted rectangle sum for all primitive nonprincipal
@@ -312,6 +358,68 @@ theorem level_character_zero_sum_le {R T n : ℕ} [NeZero n] (hn : n ≤ R)
       (fun o _ _ ↦ hf (occurrenceValue o))
 
 open Classical in
+/-- At levels up to y^θ, transfer the upper ledger bound to any nonprincipal character
+family by reindexing primitive zeros, with their analytic multiplicities. -/
+theorem eventually_upper_character_zeros {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ)
+    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
+    (hhalf : 1 / 2 ≤ τ) (ht : τ < 1) (hs : A * (1 - τ) < 1) :
+    ∃ b : ℝ,
+      0 < b ∧
+        ∃ H : ℕ,
+          0 < H ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              let σR := 1 - b / Real.log R
+              ∀ (T : ℕ),
+                2 ≤ T →
+                  (T : ℝ) ≤ (R : ℝ) ^ k →
+                    ∀ (y : ℝ),
+                      1 < y →
+                        Real.log R ≤ κ * Real.log y →
+                          ∀ (n : ℕ) [NeZero n] (hn : n ≤ R),
+                            (n : ℝ) ≤ y ^ θ →
+                              (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
+                                let S :=
+                                  (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
+                                (∀ σ : ℝ,
+                                    τ ≤ σ →
+                                      σ ≤ 1 →
+                                      ∀ j : ℕ,
+                                        (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                                                (fun o ↦
+                                                  |(occurrenceValue o).im| ≤
+                                                    (2 ^ (j + 1) : ℕ))).card :
+                                            ℝ) ≤
+                                          C * Real.exp (A * Real.log n * (1 - σ)) *
+                                            ((2 ^ (j + 1) : ℕ) : ℝ) ^
+                                              (A * (1 - σ))) →
+                                  ∀ (P : Finset (DirichletCharacter ℂ n)),
+                                    (∀ χ ∈ P, χ ≠ 1) →
+                                      (∑ χ ∈ P,
+                                          let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
+                                          if hne : p.2 ≠ 1 then
+                                            ∑
+                                              ρ ∈
+                                                completedZerosInRectangle p.2 hne
+                                                  ((τ : ℂ) - (T : ℝ) * Complex.I)
+                                                  ((1 : ℂ) + (T : ℝ) * Complex.I),
+                                              (MeromorphicOn.divisor p.2.completedLFunction Set.univ
+                                                    ρ :
+                                                  ℝ) *
+                                                (y ^ ρ.re / ‖ρ‖)
+                                          else 0) ≤
+                                        ε * y := by
+  obtain ⟨b, hb, H, hH, hupper⟩ :=
+    eventually_upper_ledger_small (k := k) hε hκ hC hA hd hsave hhalf ht hs
+  refine ⟨b, hb, H, hH, ?_⟩
+  filter_upwards [hupper] with R hupper
+  dsimp only
+  intro T hT hTk y hy hscale n _ hn hmod hav hdensity P hP
+  exact
+    (level_character_zero_sum_le (T := T) hn P hP τ (fun ρ ↦ y ^ ρ.re / ‖ρ‖)
+          (fun ρ ↦ div_nonneg (Real.rpow_nonneg (zero_le_one.trans hy.le) _) (norm_nonneg ρ))).trans
+      (hupper T hT hTk y hy hscale n (NeZero.pos n) hmod hav hdensity)
+
+open Classical in
 /-- With the level density bound of exponent `2401/1000` and exceptional
 conductors avoided, the upper-strip primitive-zero sum of any nonprincipal
 family at the given progression level is eventually at most `ε * y`. -/
@@ -361,15 +469,9 @@ theorem eventually_upper_character_zeros_231 {k ε κ C : ℝ} (hε : 0 < ε) (h
                                                 (y ^ ρ.re / ‖ρ‖)
                                           else 0) ≤
                                         ε * y := by
-  obtain ⟨b, hb, H, hH, hupper⟩ := eventually_upper_ledger_231_small (k := k) hε hκ hC
-  refine ⟨b, hb, H, hH, ?_⟩
-  filter_upwards [hupper] with R hupper
-  dsimp only
-  intro T hT hTk y hy hscale n _ hn hmod hav hdensity P hP
-  exact
-    (level_character_zero_sum_le (T := T) hn P hP (73 / 125) (fun ρ ↦ y ^ ρ.re / ‖ρ‖)
-          (fun ρ ↦ div_nonneg (Real.rpow_nonneg (zero_le_one.trans hy.le) _) (norm_nonneg ρ))).trans
-      (hupper T hT hTk y hy hscale n (NeZero.pos n) hmod hav hdensity)
+  exact eventually_upper_character_zeros (k := k) (d := 3 / 1000) hε hκ hC
+    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
+    (by norm_num only) level_strip_split_231.2.2
 
 private local instance conductorNeZero {n : ℕ} [NeZero n] (χ : DirichletCharacter ℂ n) :
     NeZero χ.conductor :=
