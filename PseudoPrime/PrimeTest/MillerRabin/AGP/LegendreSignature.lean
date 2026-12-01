@@ -10,6 +10,7 @@ public import PseudoPrime.PrimeTest.MillerRabin.AGP.LocalLegendreCriterion
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelConstruction
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.UnitSubsetProduct
 public import Mathlib.Combinatorics.Pigeonhole
+public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 import Mathlib.Data.Nat.Factorization.Induction
 import Mathlib.Data.Nat.Factorization.Root
 import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -489,6 +490,18 @@ theorem six_ten_generate_square_classes : GeneratesSquareClasses {6, 10} {6, 10,
   obtain rfl := Finset.mem_singleton.mp hb
   exact ⟨{6, 10}, by decide, ⟨30, by decide⟩⟩
 
+/-- The bases 6, 10 and 30 generate the individual square classes of 2, 3 and 5.
+The three square certificates have square roots 60, 30 and 30, respectively. -/
+theorem six_ten_thirty_generate_prime_classes :
+    GeneratesSquareClasses {6, 10, 30} {2, 3, 5} := by
+  intro b hb
+  rcases Finset.mem_insert.mp hb with rfl | hb
+  · exact ⟨{6, 10, 30}, by decide, 60, by decide⟩
+  rcases Finset.mem_insert.mp hb with rfl | hb
+  · exact ⟨{10, 30}, by decide, 30, by decide⟩
+  obtain rfl := Finset.mem_singleton.mp hb
+  exact ⟨{6, 30}, by decide, 30, by decide⟩
+
 /-- The Legendre symbol of a product is the product of the individual symbols. -/
 private theorem legendre_finset_prod {p : ℕ} [Fact p.Prime] (U : Finset ℕ) :
     legendreSym p ((U.prod id : ℕ) : ℤ) = ∏ b ∈ U, legendreSym p (b : ℤ) := by
@@ -530,6 +543,19 @@ theorem legendre_eq_of_square_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) 
   have heq := legendre_mul_prod_eq_one hq U (hqW b hb) (fun a ha ↦ hqW a (hVW (hUV ha))) hs
   rw [Finset.prod_congr rfl (fun a ha ↦ hsign a (hUV ha))] at hep
   exact mul_right_cancel₀ (right_ne_zero_of_mul_eq_one heq) (hep.trans heq.symm)
+
+/-- Agreement on generated bases fixes the reversed Jacobi coordinate for each
+odd generated base b, including products of several seed primes. Reciprocity has the
+same sign at both candidate primes because they are three modulo four. -/
+theorem jacobi_eq_of_square_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3) {V W : Finset ℕ} (hVW : V ⊆ W)
+    (hgen : GeneratesSquareClasses V W) (hpW : ∀ b ∈ W, ¬p ∣ b) (hqW : ∀ b ∈ W, ¬q ∣ b)
+    (hsign : ∀ a ∈ V, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ))
+    {b : ℕ} (hb : b ∈ W) (hodd : b % 2 = 1) : jacobiSym (p : ℤ) b = jacobiSym (q : ℤ) b := by
+  have hf := legendre_eq_of_square_classes hp hq hVW hgen hpW hqW hsign b hb
+  rw [@jacobiSym.legendreSym.to_jacobiSym p ⟨hp⟩, @jacobiSym.legendreSym.to_jacobiSym q ⟨hq⟩] at hf
+  rw [← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hp₄) hodd,
+    ← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hq₄) hodd, hp₄, hq₄, hf]
 
 /-- Restricting to a subset of coordinates preserves the realized signature count
 when equality there determines the full signature on the candidate family. -/

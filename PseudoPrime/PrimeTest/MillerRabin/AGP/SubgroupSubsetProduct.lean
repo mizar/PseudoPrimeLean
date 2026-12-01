@@ -374,6 +374,95 @@ theorem primeFactorSignMap_label {L n : ℕ} (S : Finset ℕ) (hS : S ⊆ L.prim
   rw [ZMod.coe_unitOfCoprime, map_natCast]
   simp only [legendreSym, Int.cast_natCast]
 
+/-- Multiply a shared CRT sign by each selected coordinate. For coordinates
+3, 5 and 7 with shared coordinate 3 this gives the characters for 15 and 21. -/
+def sharedSignProducts {ι κ : Type*} (r : ι) (j : κ → ι) : (ι → ℤˣ) →* (κ → ℤˣ) where
+  toFun u i := u r * u (j i)
+  map_one' := funext fun _ ↦ one_mul _
+  map_mul' u v := funext fun i ↦ by
+    change (u r * v r) * (u (j i) * v (j i)) = (u r * u (j i)) * (v r * v (j i))
+    ac_rfl
+
+/-- Distinct selected coordinates different from the shared one yield independent
+product signs: prescribe each selected sign and set the shared sign to one. -/
+theorem sharedSignProducts_surjective {ι κ : Type*} (r : ι) (j : κ → ι)
+    (hj : Function.Injective j) (hr : ∀ i, j i ≠ r) :
+    Function.Surjective (sharedSignProducts r j) := by
+  classical
+  intro v
+  let u (a : ι) : ℤˣ := if h : ∃ i, j i = a then v h.choose else 1
+  refine ⟨u, funext fun i ↦ ?_⟩
+  have h : ∃ k, j k = j i := ⟨i, rfl⟩
+  have hn : ¬∃ i, j i = r := fun ⟨k, he⟩ ↦ hr k he
+  change u r * u (j i) = v i
+  rw [show u r = 1 by simp only [u, dite_eq_right hn], one_mul]
+  exact (dite_eq_left h).trans (congrArg v (hj h.choose_spec))
+
+/-- A surjective family of h product signs on modular units has kernel size φ(L)/2^h.
+The preimage of the cyclic subgroup of a common signature contains one or two cosets. -/
+theorem card_product_sign_preimage {L : ℕ} [NeZero L] {ι : Type*} [Fintype ι]
+    (χ : (ZMod L)ˣ →* (ι → ℤˣ)) (hχ : Function.Surjective χ) (v : ι → ℤˣ) [Decidable (v = 1)] :
+    Nat.card ((Subgroup.zpowers v).comap χ) =
+      (L.totient / 2 ^ Fintype.card ι) * (if v = 1 then 1 else 2) := by
+  classical
+  have hv : v ^ 2 = 1 := by
+    funext i
+    change v i ^ 2 = 1
+    rcases Int.units_eq_one_or (v i) with h | h
+    · rw [h, one_pow]
+    · rw [h, neg_one_sq]
+  have hc := Subgroup.card_ker_mul_card_of_surjective hχ
+  rw [Nat.card_eq_fintype_card (α := ι → ℤˣ), Fintype.card_fun, Fintype.card_units_int,
+    Nat.card_eq_fintype_card (α := (ZMod L)ˣ), ZMod.card_units_eq_totient] at hc
+  rw [card_preimage_sign χ hχ v hv, ← hc, Nat.mul_div_cancel _ (by positivity)]
+
+/-- For selected odd CRT factors, shared-coordinate product signs give a
+surjective quotient. Its common-signature preimage has the exact product-sign order. -/
+theorem card_shared_sign_preimage {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    (hodd : ∀ p ∈ S, p ≠ 2) {ι : Type*} [Fintype ι] (r : S) (j : ι → S)
+    (hj : Function.Injective j) (hr : ∀ i, j i ≠ r) (v : ι → ℤˣ) [Decidable (v = 1)] :
+    Nat.card ((Subgroup.zpowers v).comap
+      ((sharedSignProducts r j).comp (primeFactorSignMap S hS))) =
+      (L.totient / 2 ^ Fintype.card ι) * (if v = 1 then 1 else 2) := by
+  exact card_product_sign_preimage _
+    ((sharedSignProducts_surjective r j hj hr).comp (primeFactorSignMap_surjective S hS hodd)) v
+
+/-- The product-sign coordinate of a natural unit label is its Jacobi symbol at
+the product of the two seed primes. This identifies the CRT quotient with the
+reversed coordinates recovered from square-class certificates. -/
+theorem sharedSignProducts_label {L n : ℕ} (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    {ι : Type*} (r : S) (j : ι → S) (hn : n.Coprime L) (i : ι) :
+    (((sharedSignProducts r j).comp (primeFactorSignMap S hS) (ZMod.unitOfCoprime n hn) i : ℤˣ) :
+      ℤ) = jacobiSym (n : ℤ) (r.val * (j i).val) := by
+  change ((primeFactorSignMap S hS (ZMod.unitOfCoprime n hn) r *
+    primeFactorSignMap S hS (ZMod.unitOfCoprime n hn) (j i) : ℤˣ) : ℤ) = _
+  rw [Units.val_mul, primeFactorSignMap_label, primeFactorSignMap_label,
+    jacobiSym.mul_right' _ (Nat.prime_of_mem_primeFactors (hS r.property)).ne_zero
+      (Nat.prime_of_mem_primeFactors (hS (j i).property)).ne_zero,
+    jacobiSym.legendreSym.to_jacobiSym, jacobiSym.legendreSym.to_jacobiSym]
+
+/-- Candidates three modulo four with the same signature on V have the same
+CRT product-sign image whenever all selected prime products occur in a generated
+family of bases W avoided by both candidates. -/
+theorem sharedSignProducts_eq_of_signature {L p q : ℕ} (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    {ι : Type*} (r : S) (j : ι → S) (hodd : ∀ a ∈ S, a ≠ 2)
+    (hp : p.Prime) (hq : q.Prime) (hpL : p.Coprime L) (hqL : q.Coprime L)
+    (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3) {V W : Finset ℕ} (hVW : V ⊆ W)
+    (hgen : GeneratesSquareClasses V W) (hpW : ∀ b ∈ W, ¬p ∣ b) (hqW : ∀ b ∈ W, ¬q ∣ b)
+    (hw : ∀ i, r.val * (j i).val ∈ W)
+    (hsign : ∀ a ∈ V, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ)) :
+    let χ := (sharedSignProducts r j).comp (primeFactorSignMap S hS)
+    χ (ZMod.unitOfCoprime p hpL) = χ (ZMod.unitOfCoprime q hqL) := by
+  intro χ
+  funext i
+  apply Units.ext
+  dsimp only [χ]
+  rw [sharedSignProducts_label, sharedSignProducts_label]
+  have ho (a : S) : Odd a.val :=
+    (Nat.prime_of_mem_primeFactors (hS a.property)).odd_of_ne_two (hodd a.val a.property)
+  exact jacobi_eq_of_square_classes hp hq hp₄ hq₄ hVW hgen hpW hqW hsign (hw i)
+    (Nat.odd_iff.mp ((ho r).mul (ho (j i))))
+
 /-- The CRT sign quotient has order `2 ^ S.card`. Its kernel has order
 `φ(L) / 2 ^ S.card`, and a common pattern enlarges this by a factor of
 one or two according to whether the pattern is trivial. -/
@@ -686,6 +775,55 @@ theorem carmichael_subset_of_legendre_CRT {L : ℕ} [NeZero L] (W P S : Finset �
   rw [he]
   exact Subgroup.mem_zpowers v
 
+/-- Odd CRT factors generated by the square classes of W give a common CRT pattern
+without adding a signature split. Coprimality with L excludes all candidate primes
+from the added coordinates, so the witness construction applies to the enlarged bases. -/
+theorem carmichael_subset_of_square_class_CRT {L : ℕ} [NeZero L] (W P S : Finset ℕ)
+    (hS : S ⊆ L.primeFactors) (hgen : GeneratesSquareClasses W S)
+    (hodd : ∀ r ∈ S, r ≠ 2) {p₀ : ℕ} (hp₀ : p₀ ∈ P) (k : ℕ)
+    (hkL : k.Coprime L) (hcop : ∀ p ∈ P, p.Coprime L) (hform : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1)
+    (hprime : ∀ p ∈ P, p.Prime) (hmod : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b)
+    (havoid : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b)
+    (hsign :
+      ∀ p ∈ P,
+        ∀ q ∈ P,
+          ∀ b ∈ W,
+            ∀ (hp : p.Prime) (hq : q.Prime),
+              @legendreSym p ⟨hp⟩ (b : ℤ) = @legendreSym q ⟨hq⟩ (b : ℤ)) :
+    let χ := primeFactorSignMap S hS
+    let v := χ (ZMod.unitOfCoprime p₀ (hcop p₀ hp₀))
+    let H := (Subgroup.zpowers v).comap χ
+    let cap := subgroupProductCap (Monoid.exponent H) (Nat.card H)
+    cap ≤ (P.erase (k * L + 1)).card →
+      ∃ U : Finset ℕ,
+        U ⊆ P.erase (k * L + 1) ∧
+          2 ≤ U.card ∧
+          U.card ≤ cap ∧
+          Nat.IsCarmichael (∏ p ∈ U, p) ∧
+          ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  let B := W ∪ S
+  have hWB : W ⊆ B := Finset.subset_union_left
+  have hSB : S ⊆ B := Finset.subset_union_right
+  have hBgen : GeneratesSquareClasses W B := by
+    intro b hb
+    rcases Finset.mem_union.mp hb with hw | hr
+    · exact ⟨{b}, Finset.singleton_subset_iff.mpr hw, b, by rw [Finset.prod_singleton, id_eq]⟩
+    · exact hgen b hr
+  have hBpos (b) (hb : b ∈ B) : 0 < b := (Finset.mem_union.mp hb).elim (hW b)
+    (fun hr ↦ (Nat.prime_of_mem_primeFactors (hS hr)).pos)
+  have hBavoid (p) (hp : p ∈ P) (b) (hb : b ∈ B) : ¬p ∣ b := by
+    rcases Finset.mem_union.mp hb with hw | hr
+    · exact havoid p hp b hw
+    · exact fun h ↦ (Nat.Prime.coprime_iff_not_dvd (hprime p hp)).mp (hcop p hp)
+        (h.trans (Nat.dvd_of_mem_primeFactors (hS hr)))
+  intro χ v H cap hcap
+  obtain ⟨U, hU, htwo, hsize, hc, hpass⟩ :=
+    carmichael_subset_of_legendre_CRT B P S hS hSB hodd hp₀ k hkL hcop hform hprime hmod
+      hBpos hBavoid (fun p hp q hq b hb hp' hq' ↦
+        legendre_eq_of_square_classes hp' hq' hWB hBgen (hBavoid p hp) (hBavoid q hq)
+          (fun a ha ↦ hsign p hp q hq a ha hp' hq') b hb) hcap
+  exact ⟨U, hU, htwo, hsize, hc, fun b hb ↦ hpass b (hWB hb)⟩
+
 /-- Uniform CRT class cap before the common sign pattern is known. The class
 subgroup has at most two kernel cosets and at most the full group order. Its
 exponent is bounded by both the Carmichael exponent and this order bound. -/
@@ -912,5 +1050,79 @@ theorem initial_subset_of_CRT_mod_eight {L k B : ℕ} (P S : Finset ℕ) (d : �
   change legendreSignatureCount _ Q * (K - 1) < Q.card
   rw [signatureCount_erase_two (fun p h ↦ hp p (hQP h)) ho h₈]
   exact (Nat.mul_le_mul_right _ (legendreSignatureCount_le _ Q)).trans_lt hsize
+
+/-- In one feasible signature class, first minimize the product of a full cap-sized
+subset after removing the exceptional prime. The group argument then gives one witness
+bounded by the product of every cap-sized subset of the remaining primes. -/
+theorem carmichael_le_min_class_product {L m N : ℕ} [NeZero L] (H : Subgroup (ZMod L)ˣ) (hm : 0 < m)
+    (hmN : m ≤ N) (hpow : ∀ u : H, u ^ m = 1) (hcard : Nat.card H ≤ N) (W P : Finset ℕ) (k : ℕ)
+    (hkL : k.Coprime L) (hcop : ∀ p ∈ P, p.Coprime L)
+    (hmem : ∀ p ∈ P, ∀ h : p.Coprime L, ZMod.unitOfCoprime p h ∈ H)
+    (hform : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1) (hprime : ∀ p ∈ P, p.Prime)
+    (hmod : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b) (havoid : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b)
+    (hsign :
+      ∀ p ∈ P,
+        ∀ q ∈ P,
+          ∀ b ∈ W,
+            ∀ (hp : p.Prime) (hq : q.Prime),
+              @legendreSym p ⟨hp⟩ (b : ℤ) = @legendreSym q ⟨hq⟩ (b : ℤ))
+    (hlarge : subgroupProductCap m N ≤ (P.erase (k * L + 1)).card) :
+    ∃ n : ℕ, Nat.IsCarmichael n ∧ (∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) ∧
+      ∀ V ⊆ P.erase (k * L + 1), V.card = subgroupProductCap m N → n ≤ ∏ p ∈ V, p := by
+  let A := P.erase (k * L + 1)
+  let S := A.powersetCard (subgroupProductCap m N)
+  obtain ⟨V, hv, hmin⟩ := Finset.exists_min_image S (fun V ↦ ∏ p ∈ V, p)
+    (Finset.powersetCard_nonempty.mpr hlarge)
+  obtain ⟨hVA, hVcard⟩ := Finset.mem_powersetCard.mp hv
+  have hVP := hVA.trans (Finset.erase_subset _ _)
+  have he : k * L + 1 ∉ V := fun ho ↦ Finset.notMem_erase _ _ (hVA ho)
+  obtain ⟨U, hu, _, _, hc, hw⟩ := carmichael_subset_of_subgroup H hm hmN hpow hcard W V k hkL
+    (fun p ho ↦ hcop p (hVP ho)) (fun p ho ↦ hmem p (hVP ho)) (fun p ho ↦ hform p (hVP ho))
+    (fun p ho ↦ hprime p (hVP ho)) (fun p ho ↦ hmod p (hVP ho)) hW
+    (fun p ho ↦ havoid p (hVP ho)) (fun p ho q hq ↦ hsign p (hVP ho) q (hVP hq))
+    (by rw [Finset.erase_eq_of_notMem he, hVcard])
+  refine ⟨_, hc, hw, ?_⟩
+  intro B hB hsize
+  exact (Finset.prod_le_prod_of_subset_of_one_le (hu.trans (Finset.erase_subset _ _))
+    (fun p ho _ ↦ (hprime p (hVP ho)).pos)).trans
+    (hmin B (Finset.mem_powersetCard.mpr ⟨hB, hsize⟩))
+
+/-- In a finite partition, some class retains its own positive threshold after
+discarding class-specific forbidden elements if the total count exceeds the sum of
+the thresholds minus one and the actual collisions in each class. -/
+theorem exists_feasible_signature_class {ι : Type*} [DecidableEq ι] (P : Finset ℕ) (C : Finset ι)
+    (label : ℕ → ι) (K : ι → ℕ) (F : ι → Finset ℕ) (hm : ∀ p ∈ P, label p ∈ C)
+    (h : (∑ c ∈ C, (K c - 1 + ((P.filter (fun p ↦ label p = c)) ∩ F c).card)) < P.card) :
+    ∃ c ∈ C, K c ≤ ((P.filter (fun p ↦ label p = c)) \ F c).card := by
+  by_contra! hn
+  apply (not_le_of_gt h)
+  rw [Finset.card_eq_sum_card_fiberwise hm]
+  apply Finset.sum_le_sum
+  intro c hc
+  have he := Finset.card_sdiff_add_card_inter (P.filter (fun p ↦ label p = c)) (F c)
+  have hb := hn c hc
+  omega
+
+/-- For a nonempty finite family of feasible classes with possibly different caps,
+one witness is bounded by every admissible cap-sized product in every class. -/
+theorem bounded_bases_of_feasible_classes {ι : Type*} {W : Finset ℕ} (C : Finset ι)
+    (hc : C.Nonempty) (Q : ι → Finset ℕ) (K : ι → ℕ) (hsize : ∀ c ∈ C, K c ≤ (Q c).card)
+    (hw : ∀ c ∈ C, ∃ n : ℕ, Nat.IsCarmichael n ∧
+      (∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) ∧
+      ∀ V ⊆ Q c, V.card = K c → n ≤ ∏ p ∈ V, p) :
+    ∃ n : ℕ, Nat.IsCarmichael n ∧ (∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) ∧
+      ∀ c ∈ C, ∀ V ⊆ Q c, V.card = K c → n ≤ ∏ p ∈ V, p := by
+  let S := C.sigma (fun c ↦ (Q c).powersetCard (K c))
+  obtain ⟨c, hmem⟩ := hc
+  obtain ⟨V, hv⟩ := Finset.powersetCard_nonempty.mpr (hsize c hmem)
+  have hs : S.Nonempty := ⟨⟨c, V⟩, Finset.mem_sigma.mpr ⟨hmem, hv⟩⟩
+  obtain ⟨⟨j, A⟩, hjA, hmin⟩ := Finset.exists_min_image S (fun i ↦ ∏ p ∈ i.2, p) hs
+  obtain ⟨hj, ha⟩ := Finset.mem_sigma.mp hjA
+  obtain ⟨n, hcar, hpass, hbound⟩ := hw j hj
+  obtain ⟨hsub, hcard⟩ := Finset.mem_powersetCard.mp ha
+  refine ⟨n, hcar, hpass, ?_⟩
+  intro i hi B hB hk
+  exact (hbound A hsub hcard).trans
+    (hmin ⟨i, B⟩ (Finset.mem_sigma.mpr ⟨hi, Finset.mem_powersetCard.mpr ⟨hB, hk⟩⟩))
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
