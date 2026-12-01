@@ -40,6 +40,20 @@ abbrev LargeSeedTheta (c : ℝ) (B : ℕ) : Prop :=
       ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
         thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) (progressionCoprimeResidue d 4 3 hd)
 
+/-- A single distribution window at the outer scale supplies the smooth primorial
+divisors at any smaller exponent, uniformly over positive exponential seed scales. -/
+theorem smooth_primorial_theta_of_window {ρ θ α : ℝ} {D : ℕ} (hρ : 0 < ρ) (ht : θ ≤ α)
+    (hw : ∀ᶠ X : ℝ in Filter.atTop, ∃ E : Finset ℕ, E.card ≤ D ∧
+      (∀ e ∈ E, 1 < e) ∧ ThetaOutsideWindow α X E) :
+    ∀ᶠ z : ℕ in Filter.atTop, SmoothPrimorialTheta ρ θ D z := by
+  have hX := Real.tendsto_exp_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ)
+  filter_upwards [hX.eventually hw] with z h
+  obtain ⟨E, hD, he, hθ⟩ := h
+  have hx := Real.one_le_exp (mul_nonneg hρ.le (Nat.cast_nonneg z))
+  exact ⟨E, hD, he, fun d hd _ _ hdx hav =>
+    divisor_theta_of_window hx (theta_window_of_le hx ht hθ) ((Nat.zero_le _).trans_lt hd) hdx hav⟩
+
 /-- Above the power cutoff the general first stage uses only the residue one at
 smooth primorial divisors beyond the logarithmic-square threshold. -/
 abbrev LargeSmoothPrimorialTheta (ρ θ c : ℝ) (B : ℕ) : Prop :=

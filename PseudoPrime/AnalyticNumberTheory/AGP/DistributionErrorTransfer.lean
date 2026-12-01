@@ -692,6 +692,15 @@ The coupled condition `q * X^(1-α) ≤ y` lets the cutoff vary with the divisor
           (d : ℝ) * X ^ (1 - α) ≤ y →
           (∀ e ∈ E, ¬e ∣ d) → a.Coprime d → y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a
 
+/-- A theta window for a larger distribution exponent also covers a smaller one,
+with the same exceptional conductors and the same main term. -/
+theorem theta_window_of_le {α β X : ℝ} {E : Finset ℕ} (hX : 1 ≤ X) (hab : α ≤ β)
+    (h : ThetaOutsideWindow β X E) : ThetaOutsideWindow α X E := by
+  have hl := Real.rpow_le_rpow_of_exponent_le hX (sub_le_sub_left hab 1)
+  intro y hy hyX d a hd hdy hav hcop
+  exact h y (hl.trans hy) hyX d a hd
+    ((mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg d)).trans hdy) hav hcop
+
 /-- A uniform relative Mangoldt lower bound on the cutoff window,
 with the same exceptional moduli at every cutoff in that window. -/
 def PsiOutsideWindow (α X : ℝ) (E : Finset ℕ) : Prop :=
