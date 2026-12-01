@@ -348,6 +348,38 @@ theorem eventually_prime_count_log_le {ε : ℝ} (hε : 0 < ε) :
   filter_upwards [eventually_prime_count_log_window hε] with z hz
   exact hz.2
 
+/-- At every exponential cutoff with coefficient strictly above the selected fraction,
+the prime number theorem puts all selected products below the cutoff. Their count
+therefore achieves every exponential rate below the entropy, measured per prime. -/
+theorem eventually_entropy_divisors {r a c : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (ha : a < seedEntropy r) (hc : r < c) : ∀ᶠ z : ℕ in Filter.atTop,
+      Real.exp (a * Nat.primeCounting z) ≤
+        ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+          ⌊Real.exp (c * z)⌋₊).card : ℝ) := by
+  have hε : 0 < (c - r) / r := div_pos (sub_pos.mpr hc) hr
+  filter_upwards [eventually_primorial_count_of_entropy hr hr₁ ha,
+    eventually_prime_count_log_le hε, Filter.eventually_ge_atTop (1 : ℕ)] with z h hπ hz
+  let k := ⌊r * (Nat.primeCounting z : ℝ)⌋₊
+  have hz₁ : (1 : ℝ) ≤ z := Nat.one_le_cast.mpr hz
+  have hk := Nat.floor_le (mul_nonneg hr.le (Nat.cast_nonneg (Nat.primeCounting z)))
+  have heq : r * (1 + (c - r) / r) = c := by
+    rw [mul_add, mul_one, mul_comm r ((c - r) / r), div_mul_cancel₀ _ hr.ne']
+    ring
+  have hsize : (k : ℝ) * Real.log z ≤ c * z := calc
+    _ ≤ (r * Nat.primeCounting z) * Real.log z :=
+      mul_le_mul_of_nonneg_right hk (Real.log_nonneg hz₁)
+    _ = r * (Nat.primeCounting z * Real.log z) := mul_assoc _ _ _
+    _ ≤ r * ((1 + (c - r) / r) * z) := mul_le_mul_of_nonneg_left hπ hr.le
+    _ = c * z := by rw [← mul_assoc, heq]
+  have hpow := Real.exp_le_exp.mpr hsize
+  rw [← Real.log_pow, Real.exp_log (pow_pos (zero_lt_one.trans_le hz₁) k)] at hpow
+  have hcut : z ^ k ≤ ⌊Real.exp (c * z)⌋₊ := Nat.le_floor (by simpa only [Nat.cast_pow] using hpow)
+  have hN := (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
+  apply h.trans (Nat.cast_le.mpr (Finset.card_le_card ?_))
+  intro d hd
+  obtain ⟨hdN, hdk⟩ := (mem_restrictedDivisors hN).mp hd
+  exact (mem_restrictedDivisors hN).mpr ⟨hdN, hdk.trans hcut⟩
+
 /-- For every positive slack in the exponential seed scale, all sufficiently
 large natural cutoffs admit the one-third products at distribution exponent
 `83/200`. The prime number theorem controls the logarithmic size of each product. -/
