@@ -355,4 +355,33 @@ public theorem pair_euler_series_fourth_of_local (kind : ℕ → PairEulerKind)
     (c.LSeries_eulerProduct_hasProd hs)
   exact hp.unique (by simpa only [hlocal] using hz)
 
+/-- If at most one of the three local symbols vanishes, the local series
+recovers all the original Euler factors after taking its fourth power. -/
+public theorem pair_euler_fourth_of_signs (a b c : ℂ) {x : ℂ} (hx : ‖x‖ < 1)
+    (ha : a = 0 ∨ a = 1 ∨ a = -1) (hb : b = 0 ∨ b = 1 ∨ b = -1)
+    (hc : c = 0 ∨ c = 1 ∨ c = -1)
+    (hab : a ≠ 0 ∨ b ≠ 0) (hac : a ≠ 0 ∨ c ≠ 0) (hbc : b ≠ 0 ∨ c ≠ 0) :
+    (∑' k : ℕ, ((pairEulerKind (a * b) (a * c) (b * c)).coeff k : ℂ) * x ^ k) ^ 4 =
+      1 / ((1 - x) * (1 - a * b * x) * (1 - a * c * x) * (1 - b * c * x)) := by
+  rw [pair_euler_local_fourth _ hx]
+  unfold pairEulerKind
+  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
+    rcases hc with rfl | rfl | rfl <;>
+    norm_num only [not_true_eq_false, not_false_eq_true, false_or, or_false, true_or, or_true,
+      and_self, true_and, false_and, and_false, ite_true, ite_false, zero_mul, mul_zero,
+      sub_zero, mul_one, one_mul] at * <;>
+    apply congrArg (fun z : ℂ ↦ 1 / z) <;> ring
+
+/-- Pair-character values at natural inputs multiply the two Jacobi values. -/
+public theorem pair_jacobi_value_mul {p q : ℕ} [NeZero p] [NeZero q] (hp : Odd p) (hq : Odd q)
+    (l : ℕ) :
+    NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq) l =
+      NumberTheory.complexJacobiNumeratorCharacter p hp l *
+        NumberTheory.complexJacobiNumeratorCharacter q hq l := by
+  have he (n : ℕ) [NeZero n] (hn : Odd n) :
+      NumberTheory.complexJacobiNumeratorCharacter n hn l = (jacobiSym (l : ℤ) n : ℂ) := by
+    simpa only [Int.cast_natCast] using
+      NumberTheory.complexJacobiNumeratorCharacter_apply_int n hn (l : ℤ)
+  rw [he, he, he, jacobiSym.mul_right, Int.cast_mul]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
