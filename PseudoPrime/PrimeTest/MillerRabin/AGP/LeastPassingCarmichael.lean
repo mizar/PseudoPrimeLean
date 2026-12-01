@@ -59,6 +59,19 @@ theorem leastPassingCarmichael_le_golden_GRH
   obtain ⟨C, hC, h⟩ := uniform_witness_above_golden_GRH hg hA
   exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (h W hW)⟩
 
+/-- The two remaining large-modulus theta estimates imply the coefficient 2.31
+for the minimum over witnesses, uniformly over all finite positive base sets. -/
+theorem leastPassingCarmichael_le_of_large_theta :
+    ∃ c : ℝ, 0 < c ∧ ∀ B : ℕ, AnalyticNumberTheory.AGP.LargePrimorialTheta c B →
+      AnalyticNumberTheory.AGP.LargeSeedTheta c B →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((231 / 100) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨c, hc, hs⟩ := uniform_witness_of_large_divisor_theta
+  refine ⟨c, hc, fun B hf ht => ?_⟩
+  obtain ⟨C, hC, h⟩ := hs B hf ht
+  exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (h W hW)⟩
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :
