@@ -447,4 +447,23 @@ public theorem pair_jacobi_series_fourth {p q r : ℕ} [NeZero p] [NeZero q] [Ne
     (hpair hp hq hop hoq hpq) (hpair hp hr hop hor hpr) (hpair hq hr hoq hor hqr)).trans
     (by simp only [x, one_div, mul_inv_rev, mul_comm, mul_assoc])
 
+/-- The fourth-root Dirichlet series is nonvanishing in `Re s > 1`, since
+zeta and all three Jacobi pair series are nonvanishing there. -/
+public theorem pair_jacobi_series_ne_zero {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q) (hor : Odd r)
+    {s : ℂ} (hs : 1 < s.re) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    (LSeries (fun n ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) n : ℂ)) s) ≠ 0 := by
+  intro a b c hzero
+  have hid := pair_jacobi_series_fourth hp hq hr hpq hpr hqr hop hoq hor hs
+  dsimp only at hid
+  rw [hzero, zero_pow (by decide : (4 : ℕ) ≠ 0)] at hid
+  exact (mul_ne_zero (mul_ne_zero (mul_ne_zero (riemannZeta_ne_zero_of_one_lt_re hs)
+    (a.LSeries_ne_zero_of_one_lt_re hs)) (b.LSeries_ne_zero_of_one_lt_re hs))
+    (c.LSeries_ne_zero_of_one_lt_re hs)) hid.symm
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
