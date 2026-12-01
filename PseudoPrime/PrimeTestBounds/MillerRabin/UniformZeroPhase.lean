@@ -10,6 +10,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.Real.Sqrt
 
 /-! # Weighted zero mass and phase surplus -/
 
@@ -62,5 +63,26 @@ public theorem signed_zero_sum_le_of_phase {ι : Type*} (s : Set ι) (z : ι →
     (hM : (∑' i, ‖z i‖) ≤ M) : -(∑' i, (z i).re) ≤ M - δ * ∑' i, s.indicator (fun j ↦ ‖z j‖) i := by
   rw [signed_zero_sum_eq_mass_sub z hz]
   exact sub_le_sub hM (phase_surplus_ge_complex_mass s z δ hz hs)
+
+/-- The two proposed phase-surplus slopes leave strict room at the
+corresponding quadratic cutoff coefficients for the K186 forward slope. -/
+private theorem k186_phase_target_slack :
+    (3 / 8 - 1 / 23000 : ℝ) ^ 2 < (0.7216056623106 : ℝ) ^ 2 * 0.269999 ∧
+    (3 / 8 - 1 / 70 : ℝ) ^ 2 < (0.7216056623106 : ℝ) ^ 2 * 0.2499 := by
+  constructor <;> norm_num only
+
+/-- At each proposed cutoff, the K186 forward slope exceeds the conductor
+slope reduced by the corresponding target phase surplus. -/
+public theorem k186_phase_target_slopes :
+    (3 / 8 - 1 / 23000 : ℝ) < 0.7216056623106 * Real.sqrt 0.269999 ∧
+    (3 / 8 - 1 / 70 : ℝ) < 0.7216056623106 * Real.sqrt 0.2499 := by
+  have hs (c η : ℝ) (hc : 0 ≤ c) (hη : 0 ≤ 3 / 8 - η)
+      (h : (3 / 8 - η) ^ 2 < (0.7216056623106 : ℝ) ^ 2 * c) :
+      3 / 8 - η < 0.7216056623106 * Real.sqrt c := by
+    apply (sq_lt_sq₀ hη (mul_nonneg (by norm_num only) (Real.sqrt_nonneg c))).1
+    rw [mul_pow, Real.sq_sqrt hc]
+    exact h
+  exact ⟨hs _ _ (by norm_num only) (by norm_num only) k186_phase_target_slack.1,
+    hs _ _ (by norm_num only) (by norm_num only) k186_phase_target_slack.2⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
