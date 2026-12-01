@@ -234,4 +234,50 @@ theorem seedBasis_eq_of_signature {L p q : ℕ} (W S : Finset ℕ) (hS : S ⊆ L
   exact jacobi_eq_of_mem_span hp hq hp₄ hq₄ hpW hqW (avoid hp hpL) (avoid hq hqL)
     (Nat.odd_iff.mp ho) hsign (seedBasisProduct_mem_span W S prime j)
 
+/-- A common signature on W supplies a passing Carmichael product using all independent
+seed-supported square classes. Their intersection rank determines the subgroup order
+in the subset-size bound; the reference prime determines its one- or two-coset factor. -/
+theorem carmichael_subset_of_seed_basis {L : ℕ} [NeZero L] (W P S : Finset ℕ)
+    (hS : S ⊆ L.primeFactors) (hodd : ∀ r ∈ S, r ≠ 2) {p₀ : ℕ} (hp₀ : p₀ ∈ P) (k : ℕ)
+    (hkL : k.Coprime L) (hcop : ∀ p ∈ P, p.Coprime L) (hform : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1)
+    (hprime : ∀ p ∈ P, p.Prime) (hmod : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b)
+    (havoid : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b)
+    (hsign :
+      ∀ p ∈ P,
+        ∀ q ∈ P,
+          ∀ b ∈ W,
+            ∀ (hp : p.Prime) (hq : q.Prime),
+              @legendreSym p ⟨hp⟩ (b : ℤ) = @legendreSym q ⟨hq⟩ (b : ℤ)) :
+    let χ := (factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS)
+    let v := χ (ZMod.unitOfCoprime p₀ (hcop p₀ hp₀))
+    let H := (Subgroup.zpowers v).comap χ
+    let order := (L.totient / 2 ^ Module.finrank (ZMod 2) (seedClassIntersection W S)) *
+      (if v = 1 then 1 else 2)
+    let cap := subgroupProductCap (Monoid.exponent H) order
+    cap ≤ (P.erase (k * L + 1)).card →
+      ∃ U : Finset ℕ,
+        U ⊆ P.erase (k * L + 1) ∧
+          2 ≤ U.card ∧
+          U.card ≤ cap ∧
+          Nat.IsCarmichael (∏ p ∈ U, p) ∧
+          ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  let χ := (factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS)
+  let v := χ (ZMod.unitOfCoprime p₀ (hcop p₀ hp₀))
+  let H := (Subgroup.zpowers v).comap χ
+  have hc := card_seed_basis_preimage W S hS hodd v
+  change Nat.card H = _ at hc
+  dsimp only
+  rw [← hc]
+  apply carmichael_subset_of_subgroup H Monoid.ExponentExists.of_finite.exponent_pos
+    (Nat.le_of_dvd Nat.card_pos Group.exponent_dvd_nat_card) Monoid.pow_exponent_eq_one le_rfl W P
+    k hkL hcop _ hform hprime hmod hW havoid hsign
+  intro p hp h
+  change χ (ZMod.unitOfCoprime p h) ∈ Subgroup.zpowers v
+  have he := seedBasis_eq_of_signature W S hS hodd (hprime p hp) (hprime p₀ hp₀) h (hcop p₀ hp₀)
+    (hmod p hp) (hmod p₀ hp₀) (havoid p hp) (havoid p₀ hp₀)
+    (fun a ha => hsign p hp p₀ hp₀ a ha (hprime p hp) (hprime p₀ hp₀))
+  change χ (ZMod.unitOfCoprime p h) = v at he
+  rw [he]
+  exact Subgroup.mem_zpowers v
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
