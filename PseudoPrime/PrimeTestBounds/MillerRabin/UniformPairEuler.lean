@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPairCharacterData
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -115,5 +116,35 @@ public theorem pair_euler_global_eq_one (kind : ℕ → PairEulerKind) (n : ℕ)
   intro p hp
   rw [h p hp]
   rfl
+
+/-- Choose the local Euler factor from the three pair-character values.
+With a vanishing pair value, a remaining value of one gives the split ramified factor. -/
+public noncomputable def pairEulerKind (a b c : ℂ) : PairEulerKind := by
+  classical
+  exact if a = 1 ∧ b = 1 ∧ c = 1 then .split
+    else if a = 0 ∨ b = 0 ∨ c = 0 then
+      if a = 1 ∨ b = 1 ∨ c = 1 then .ramifiedSplit else .ramifiedInert
+    else .inert
+
+/-- Every integer at most the tested cutoff has Euler coefficient one when
+all prime bases through that cutoff pass on a uniform Korselt triple. -/
+public theorem pair_euler_coeff_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    {m : ℕ} (hm : (m : ℝ) ≤ X) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    pairEulerCoeff (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) m = 1 := by
+  intro a b c
+  obtain ⟨_, _, _, _, _, _, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  apply pair_euler_global_eq_one
+  intro l hl
+  have hprime := (Nat.mem_primeFactors.mp hl).1
+  have hle : (l : ℝ) ≤ X := (Nat.cast_le.mpr (Nat.le_of_mem_primeFactors hl)).trans hm
+  have h := hsmall l hprime hle
+  exact ite_eq_left h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
