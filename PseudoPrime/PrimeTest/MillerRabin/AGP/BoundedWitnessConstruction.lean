@@ -868,6 +868,22 @@ private theorem three_le_seed_exponent {L : ℕ} (hsq : Squarefree L) (hL : 6 < 
   rw [Nat.prod_primeFactors_of_squarefree hsq] at hd
   exact (not_le_of_gt hL) (Nat.le_of_dvd (by decide : 0 < 6) (hd.trans (by decide)))
 
+/-- For positive a and N, the least positive multiple of N divisible by a is their lcm.
+Thus a positive multiplier at most C exists exactly when the lcm is at most C times N. -/
+theorem seed_multiplier_iff_lcm_le {a N C : ℕ} (ha : 0 < a) (hN : 0 < N) :
+    (∃ k : ℕ, 0 < k ∧ k ≤ C ∧ a ∣ k * N) ↔ Nat.lcm a N ≤ C * N := by
+  constructor
+  · rintro ⟨k, hk, hC, hd⟩
+    exact (Nat.le_of_dvd (Nat.mul_pos hk hN)
+      (Nat.lcm_dvd hd (dvd_mul_left N k))).trans (Nat.mul_le_mul_right N hC)
+  · intro h
+    obtain ⟨k, he⟩ := Nat.dvd_lcm_right a N
+    rw [Nat.mul_comm N k] at he
+    have hp := Nat.lcm_pos ha hN
+    rw [he] at h hp
+    exact ⟨k, Nat.pos_of_mul_pos_right hp, Nat.le_of_mul_le_mul_right h hN,
+      he ▸ Nat.dvd_lcm_left a N⟩
+
 /-- At the rounded third-divisor scale, the primorial divisibility and seed factor
 bounds supply the size budget for the same modulus on which prime pairs are counted. -/
 theorem bounded_witness_231_of_seed_pairs
@@ -878,9 +894,9 @@ theorem bounded_witness_231_of_seed_pairs
       let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
       let u := ⌈Real.sqrt ((⌊X⌋₊ : ℕ) : ℝ)⌉₊ ^ s
       let q := max s ⌊X⌋₊
-      ∃ k L : ℕ, ∃ K : Finset ℕ,
+      ∃ L : ℕ, ∃ K : Finset ℕ,
         let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
-        0 < k ∧ k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧ ArithmeticFunction.carmichael L ∣ k * N ∧
+        Nat.lcm (ArithmeticFunction.carmichael L) N ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ * N ∧
         Squarefree L ∧
         (L.primeFactors.card : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) ∧
         (∀ p ∈ L.primeFactors, (p : ℝ) ≤ X) ∧
@@ -898,7 +914,11 @@ theorem bounded_witness_231_of_seed_pairs
     (by norm_num only : (0 : ℝ) < 200 / 249 + 1 / 100000))).eventually_ge_atTop (6 : ℝ)
   filter_upwards [hg, hseed, AnalyticNumberTheory.AGP.eventually_third_seed_size_budget
     (by norm_num only : (0 : ℝ) < 1 / 1000000)] with z hX hz hbudget
-  obtain ⟨k, L, K, hk, hcut, hd, hsq, hcard, hp, hK, hc⟩ := hz
+  obtain ⟨L, K, hlcm, hsq, hcard, hp, hK, hc⟩ := hz
+  have hpos := Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
+    (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
+  obtain ⟨k, hk, hcut, hd⟩ := (seed_multiplier_iff_lcm_le hpos
+    (NumberTheory.PrimeProducts.primeProductLE_pos z)).mpr hlcm
   change (6 : ℝ) ≤ Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ)) at hX
   have hbig : 6 < L := by
     by_contra! hsmall
@@ -912,8 +932,7 @@ theorem bounded_witness_231_of_seed_pairs
         (hsmall.trans hq))) hm.2.2
     rw [he _ _ ((Nat.le_floor hX).trans (le_max_right _ _)), Finset.sum_empty] at hc
     exact Nat.not_lt_zero _ hc
-  have hlam := three_le_seed_exponent hsq hbig
-    (Nat.pos_of_dvd_of_pos hd (Nat.mul_pos hk (NumberTheory.PrimeProducts.primeProductLE_pos z)))
+  have hlam := three_le_seed_exponent hsq hbig hpos
   have hL := (by decide : 2 < 6).trans hbig
   exact ⟨L, _, _, K, hL, hlam, le_max_left _ _, fun p h ↦
     (Nat.le_floor (hp p h)).trans (le_max_right _ _), hK, hc,
