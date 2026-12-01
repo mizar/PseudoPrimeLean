@@ -1030,4 +1030,22 @@ public theorem zeta_tail_rpow_le {N : ℕ} (hN : 0 < N) {σ : ℝ} (hσ : 1 < σ
   rw [integral_Ioi_rpow_of_lt hs hp, show -σ + 1 = 1 - σ by ring,
     show 1 - σ = -(σ - 1) by ring, neg_div_neg_eq]
 
+/-- Passage through the cutoff bounds the difference from zeta by the
+explicit integral tail at every positive integer below the cutoff. -/
+public theorem pair_euler_zeta_bound_of_pass
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    {s : ℂ} (hs : 1 < s.re) {N : ℕ} (hN₀ : 0 < N) (hN : (N : ℝ) ≤ X) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    ‖LSeries (fun m ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) m : ℂ)) s - riemannZeta s‖ ≤
+      (N : ℝ) ^ (1 - s.re) / (s.re - 1) := by
+  exact (pair_euler_zeta_tail_of_pass hn ho hu hprod hp hq hr hpass hs hN).trans
+    (zeta_tail_rpow_le hN₀ hs)
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
