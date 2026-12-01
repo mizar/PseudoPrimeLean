@@ -4531,4 +4531,88 @@ theorem balanced_powers_exceed_target (C : ℝ) {T : ℝ} (hT : 1 ≤ T) :
   rw [Real.mul_rpow hp.le (zero_le_one.trans hT), ← mul_assoc, mul_right_comm C]
   exact h.trans_le (balanced_central_power_floor hq hm ha has hT hU hUX)
 
+/-- A one-period prefix bound for each character gives an Abel error whose fourth
+moment is summed over the family, preserving differences between characters. -/
+theorem LFunction_fourth_period_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    {a T : ℝ} (ha : 0 < a) (hT : 0 ≤ T) (S : Finset (DirichletCharacter ℂ q))
+    (hS : ∀ χ ∈ S, χ ≠ 1) (B : DirichletCharacter ℂ q → ℝ)
+    (hB : ∀ χ ∈ S, ∀ n < q, ‖∑ k ∈ Finset.Icc 1 n, χ k‖ ≤ B χ) :
+    let P := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let E := fun χ ↦ B χ * (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨a, t⟩‖ ^ 4) ≤
+      8 * ((∑ χ ∈ S, ∫ t in (-T)..T, ‖P χ t‖ ^ 4) + ∑ χ ∈ S, 2 * T * (E χ) ^ 4) := by
+  intro P E
+  have hz : Continuous (fun t : ℝ ↦ (⟨a, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (a : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨a, t⟩ : ℂ))
+  have hlocal (χ) (hχ : χ ∈ S) : (∫ t in (-T)..T, ‖χ.LFunction ⟨a, t⟩‖ ^ 4) ≤
+      8 * ((∫ t in (-T)..T, ‖P χ t‖ ^ 4) + (T - -T) * (E χ) ^ 4) := by
+    have hp : Continuous (P χ) := by
+      apply continuous_finsetSum
+      intro n hn
+      exact continuous_const.mul ((continuous_const_cpow'
+        (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Finset.mem_Icc.mp hn).1))).comp hz.neg)
+    have hl := ((χ.differentiable_LFunction (hS χ hχ)).continuous.comp hz).norm.pow 4
+    have hc : (T - -T) * (E χ) ^ 4 = ∫ _ : ℝ in (-T)..T, (E χ) ^ 4 := by
+      rw [intervalIntegral.integral_const, smul_eq_mul]
+    rw [hc, ← intervalIntegral.integral_add (f := fun t ↦ ‖P χ t‖ ^ 4) (g := fun _ ↦ (E χ) ^ 4)
+      ((hp.norm.pow 4).intervalIntegrable _ _) intervalIntegrable_const,
+      ← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_mono_on (neg_le_self hT) (hl.intervalIntegrable _ _)
+      ((continuous_const.mul ((hp.norm.pow 4).add continuous_const)).intervalIntegrable _ _)
+    intro t ht
+    let z : ℂ := ⟨a, t⟩
+    have hb : ‖P χ t - χ.LFunction z‖ ≤ E χ := by
+      apply (abel_error_of_prefix_bound hq (hS χ hχ) (s := z) ha hN (hB χ hχ)).trans
+      have h₀ := (norm_nonneg _).trans (hB χ hχ 0 (Nat.zero_lt_of_lt hq))
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply add_le_add_right
+      apply div_le_div_of_nonneg_right _ ha.le
+      apply (Complex.norm_le_abs_re_add_abs_im z).trans
+      change |a| + |t| ≤ a + T
+      rw [abs_of_pos ha]
+      exact add_le_add_right (abs_le.mpr ht) a
+    have h := norm_sub_le (P χ t) (P χ t - χ.LFunction z)
+    rw [sub_sub_cancel] at h
+    have h₁ := pow_le_pow_left₀ (norm_nonneg _) (h.trans (add_le_add le_rfl hb)) 4
+    change ‖χ.LFunction z‖ ^ 4 ≤ 8 * (‖P χ t‖ ^ 4 + (E χ) ^ 4)
+    apply h₁.trans
+    nlinarith only [sq_nonneg (‖P χ t‖ ^ 2 - (E χ) ^ 2),
+      sq_nonneg ((‖P χ t‖ - E χ) * ‖P χ t‖), sq_nonneg ((‖P χ t‖ - E χ) * E χ)]
+  apply (Finset.sum_le_sum hlocal).trans_eq
+  simp only [← Finset.mul_sum, Finset.sum_add_distrib, sub_neg_eq_add, ← two_mul]
+
+/-- The largest absolute prefix sum strictly before the end of one period.
+This finite character-dependent quantity controls the Abel error at every length. -/
+noncomputable def characterPrefixMax {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) : ℝ :=
+  (Finset.range q).sup' (Finset.nonempty_range_iff.mpr (NeZero.ne q))
+    (fun n ↦ ‖∑ k ∈ Finset.Icc 1 n, χ k‖)
+
+/-- The finite prefix maximum gives an unconditional fourth-moment estimate
+with an arithmetic error sum over characters and a logarithmic hybrid length term. -/
+theorem LFunction_fourth_prefix_max_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    {a T : ℝ} (ha : 1 / 2 ≤ a) (hT : 1 ≤ T) (S : Finset (DirichletCharacter ℂ q))
+    (hS : ∀ χ ∈ S, χ ≠ 1) :
+    let E := fun (χ : DirichletCharacter ℂ q) ↦ characterPrefixMax χ * (N : ℝ) ^ (-a) *
+      (1 + (a + T) / a)
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨a, t⟩‖ ^ 4) ≤
+      8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+        ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+          (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+        ∑ χ ∈ S, 2 * T * (E χ) ^ 4) := by
+  intro E
+  have hb (χ : DirichletCharacter ℂ q) (n : ℕ) (hn : n < q) :
+      ‖∑ k ∈ Finset.Icc 1 n, χ k‖ ≤ characterPrefixMax χ :=
+    Finset.le_sup' (s := Finset.range q) (fun j ↦ ‖∑ k ∈ Finset.Icc 1 j, χ k‖)
+      (Finset.mem_range.mpr hn)
+  apply (LFunction_fourth_period_le hq hN (by linarith only [ha]) (zero_le_one.trans hT)
+    S hS characterPrefixMax (fun χ _ ↦ hb χ)).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  refine add_le_add ?_ le_rfl
+  apply le_trans _ ((prefix_fourth_hybrid_le (q := q) N a T hT).trans
+    (mul_le_mul_of_nonneg_left (prefix_pair_energy_le N ha) (by positivity)))
+  exact Finset.sum_le_univ_sum_of_nonneg fun χ ↦ intervalIntegral.integral_nonneg
+    (neg_le_self (zero_le_one.trans hT)) (fun _ _ ↦ by positivity)
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
