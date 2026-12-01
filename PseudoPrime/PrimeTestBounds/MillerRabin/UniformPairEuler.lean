@@ -282,4 +282,52 @@ public theorem euler_even_binomial_has_sum (a : ℚ) {x : ℂ} (hx : ‖x‖ < 1
     have hn : ¬2 ∣ 2 * k + 1 := fun h ↦ Nat.not_even_two_mul_add_one k (even_iff_two_dvd.mpr h)
     rw [ite_eq_right hn, Rat.cast_zero, zero_mul]
 
+/-- The fourth power of each local series is the reciprocal of its Euler denominator. -/
+public theorem pair_euler_local_fourth (kind : PairEulerKind) {x : ℂ} (hx : ‖x‖ < 1) :
+    (∑' k : ℕ, (kind.coeff k : ℂ) * x ^ k) ^ 4 =
+      match kind with
+      | .split => 1 / (1 - x) ^ 4
+      | .inert => 1 / (1 - x ^ 2) ^ 2
+      | .ramifiedSplit => 1 / (1 - x) ^ 2
+      | .ramifiedInert => 1 / (1 - x ^ 2) := by
+  have h (a : ℚ) (y : ℂ) :
+      (1 / y ^ (a : ℂ)) ^ (4 : ℕ) = 1 / y ^ ((a : ℂ) * (4 : ℕ)) := by
+    rw [div_pow, one_pow, Complex.cpow_mul_nat]
+  cases kind
+  · have he := (euler_binomial_has_sum 1 hx).tsum_eq
+    simp only [euler_binomial_one, Rat.cast_one, one_mul, Complex.cpow_one] at he
+    simp only [PairEulerKind.coeff, Rat.cast_one, one_mul, he, div_pow, one_pow]
+  · rw [show (∑' k : ℕ, (PairEulerKind.inert.coeff k : ℂ) * x ^ k) = _ from
+      (euler_even_binomial_has_sum (1 / 2) hx).tsum_eq, h]
+    norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Nat.cast_ofNat, Complex.cpow_two]
+  · rw [show (∑' k : ℕ, (PairEulerKind.ramifiedSplit.coeff k : ℂ) * x ^ k) = _ from
+      (euler_binomial_has_sum (1 / 2) hx).tsum_eq, h]
+    norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Nat.cast_ofNat, Complex.cpow_two]
+  · rw [show (∑' k : ℕ, (PairEulerKind.ramifiedInert.coeff k : ℂ) * x ^ k) = _ from
+      (euler_even_binomial_has_sum (1 / 4) hx).tsum_eq, h]
+    norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Nat.cast_ofNat, Complex.cpow_one]
+
+/-- At unramified primes the fourth power recovers the four original Euler factors. -/
+public theorem pair_euler_unramified_fourth (a b c : ℂ) {x : ℂ} (hx : ‖x‖ < 1)
+    (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) (hc : c = 1 ∨ c = -1) :
+    (∑' k : ℕ, ((pairEulerKind (a * b) (a * c) (b * c)).coeff k : ℂ) * x ^ k) ^ 4 =
+      1 / ((1 - x) * (1 - a * b * x) * (1 - a * c * x) * (1 - b * c * x)) := by
+  rw [pair_euler_local_fourth _ hx, pair_euler_denominator a b c x ha hb hc]
+  unfold pairEulerKind
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;>
+    norm_num only [and_self, true_and, false_and, and_false, true_or, false_or, or_false,
+      ite_true, ite_false]
+
+/-- When the first two pair values vanish, the fourth power retains the zeta
+factor and the factor of the surviving pair. -/
+public theorem pair_euler_ramified_fourth (b c : ℂ) {x : ℂ} (hx : ‖x‖ < 1)
+    (hb : b = 1 ∨ b = -1) (hc : c = 1 ∨ c = -1) :
+    (∑' k : ℕ, ((pairEulerKind 0 0 (b * c)).coeff k : ℂ) * x ^ k) ^ 4 =
+      1 / ((1 - x) * (1 - b * c * x)) := by
+  rw [pair_euler_local_fourth _ hx, pair_ramified_euler_denominator b c x hb hc]
+  unfold pairEulerKind
+  rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;>
+    norm_num only [and_self, true_and, false_and, and_false, true_or, false_or, or_false,
+      ite_true, ite_false]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
