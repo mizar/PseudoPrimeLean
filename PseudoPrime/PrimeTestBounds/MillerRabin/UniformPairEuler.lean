@@ -843,4 +843,63 @@ public theorem pair_jacobi_matches_branch {p q r : ℕ} [NeZero p] [NeZero q] [N
   exact ((analyticAt_id.sub analyticAt_const).cpow analyticAt_const hslit).mul
     (pair_euler_series_analytic (fun l ↦ pairEulerKind (a l) (b l) (c l)) s hs)
 
+/-- The fourth power of the extended branch at one is the product of the
+three L-values there, by the unit residue of zeta. -/
+public theorem pair_jacobi_branch_value {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q) (hor : Odd r)
+    (ha : NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq) ≠ 1)
+    (hb : NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor) ≠ 1)
+    (hc : NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor) ≠ 1) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    let F := fun s : ℂ ↦ LSeries (fun n ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) n : ℂ)) s
+    ∃ H : ℂ → ℂ, AnalyticAt ℂ H 1 ∧ H 1 ^ 4 =
+        a.LFunction 1 * b.LFunction 1 * c.LFunction 1 ∧
+      Filter.Eventually (fun s : ℂ ↦ H s = (s - 1) ^ (1 / 4 : ℂ) * F s)
+        (nhdsWithin 1 {s : ℂ | 1 < s.re}) := by
+  intro a b c F
+  obtain ⟨H, hH, _, he⟩ :=
+    pair_jacobi_matches_branch hp hq hr hpq hpr hqr hop hoq hor ha hb hc
+  refine ⟨H, hH, ?_, he⟩
+  let g := fun s : ℂ ↦ Function.update (fun z : ℂ ↦ (z - 1) * riemannZeta z) 1 1 s *
+    a.LFunction s * b.LFunction s * c.LFunction s
+  have hg : ContinuousAt g 1 :=
+    (((regularized_zeta_analytic_at_one.continuousAt.mul
+      ((DirichletCharacter.differentiable_LFunction ha) 1).continuousAt).mul
+      ((DirichletCharacter.differentiable_LFunction hb) 1).continuousAt).mul
+      ((DirichletCharacter.differentiable_LFunction hc) 1).continuousAt)
+  have hcast : Filter.Tendsto (fun σ : ℝ ↦ (σ : ℂ)) (nhdsWithin 1 (Set.Ioi 1))
+      (nhdsWithin 1 {s : ℂ | 1 < s.re}) := by
+    apply Filter.tendsto_inf.2
+    refine ⟨?_, Filter.tendsto_principal.2 ?_⟩
+    · have ht := (Complex.continuous_ofReal.continuousAt (x := (1 : ℝ))).continuousWithinAt
+        (s := Set.Ioi 1)
+      exact Complex.ofReal_one ▸ ht.tendsto
+    · filter_upwards [self_mem_nhdsWithin] with σ hσ
+      exact Complex.ofReal_re σ ▸ (Set.mem_Ioi.mp hσ)
+  have hleft := (hH.continuousAt.pow 4).tendsto.mono_left
+    (nhdsWithin_le_nhds : nhdsWithin (1 : ℂ) {s | 1 < s.re} ≤ nhds 1)
+  have hright := hg.tendsto.mono_left
+    (nhdsWithin_le_nhds : nhdsWithin (1 : ℂ) {s | 1 < s.re} ≤ nhds 1)
+  have hall : Filter.Eventually (fun s : ℂ ↦ H s ^ 4 = g s)
+      (nhdsWithin 1 {s : ℂ | 1 < s.re}) := by
+    filter_upwards [he, self_mem_nhdsWithin] with s hm hs
+    have hs' : 1 < s.re := hs
+    have hn' : s ≠ 1 := fun h ↦ by rw [h, Complex.one_re] at hs'; exact lt_irrefl _ hs'
+    have hF := pair_jacobi_series_fourth hp hq hr hpq hpr hqr hop hoq hor hs'
+    change F s ^ 4 = _ at hF
+    rw [hm, mul_pow, ← Complex.cpow_mul_nat, hF]
+    norm_num only [Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num only : (4 : ℂ) ≠ 0),
+      Complex.cpow_one]
+    simp only [g, Function.update_of_ne hn', a.LFunction_eq_LSeries hs',
+      b.LFunction_eq_LSeries hs', c.LFunction_eq_LSeries hs']
+    ring
+  have hvalue := tendsto_nhds_unique (hleft.comp hcast)
+    ((hright.congr' (hall.mono fun _ h ↦ h.symm)).comp hcast)
+  simpa only [Pi.pow_apply, g, Function.update_self, one_mul] using hvalue
+
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
