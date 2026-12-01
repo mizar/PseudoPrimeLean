@@ -90,6 +90,34 @@ theorem k186_direct_inequality_add_surplus
   rw [gaussianPairZeroScore] at hlo
   linarith only [hlo, hup]
 
+/-- Under GRH a lower bound on the three-character phase surplus, together
+with a strict scalar comparison, gives a rejecting prime at the tested cutoff. -/
+theorem k186_witness_of_surplus
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 1000000 ≤ X)
+    (hl : 30 ≤ Real.log X) (hz : (profileCorrectionStart .k186 : ℝ) ≤ 5 + Real.log X)
+    {E : ℝ}
+    (hcredit :
+      let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+      let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+      let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+      let K := HighGaussianKernel.k186
+      E ≤
+        (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
+        (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
+        (∑' ρ : ℂ, (‖K.zeroTerm c X ρ‖ + (K.zeroTerm c X ρ).re)))
+    (hcmp : 3 / 8 * Real.log n + k186DirectLoss (Real.log n) X < k186ForwardValue X + E) :
+    HasRejectingPrime n X := by
+  by_contra h
+  have hpass (l : ℕ) (hl : l.Prime) (hle : (l : ℝ) ≤ X) :
+      PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
+    Classical.byContradiction (fun hf ↦ h ⟨l, hl, hle, hf⟩)
+  have hb := k186_direct_inequality_add_surplus hGRH hn ho hu hprod hp hq hr hX hl hz hpass
+  dsimp only at hcredit hb
+  linarith only [hcredit, hb, hcmp]
+
 /-- The scalar comparison can use a single right Euler budget across all
 cutoffs above its anchor, with all other losses still evaluated at the tested cutoff. -/
 theorem k186_direct_inequality_from (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
