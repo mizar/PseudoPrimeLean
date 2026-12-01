@@ -1004,4 +1004,100 @@ theorem eventually_witness_of_good_theta :
     hc.le hp hcap hW
     ((add_le_add (Nat.cast_le (α := ℝ).mpr hbudget) (le_refl _)).trans_lt hm)
 
+/-- Below the smaller exponential height scale the mixed sieve margin holds uniformly
+over base sets. The larger seed exponent absorbs the product cap and both exclusion terms. -/
+theorem eventually_mixed_height_margin {a b ρ : ℝ} (hb : 0 < b) (hba : b < a) (hρ : 0 < ρ)
+    (γ : ℝ) {J : ℕ} (hJ : 0 < J) (D Xθ : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let w := (z : ℝ) / Real.log z
+      let s := ⌊Real.exp (a * w)⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ x s
+      let K := ⌊Real.exp (γ * z)⌋₊
+      ∀ W : Finset ℕ, structuralHeight 0 W ≤ Real.exp (b * w) →
+        (2 ^ squareClassRank W * (K - 1) : ℕ) +
+          4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) /
+            (Y : ℝ) ^ 3 < 251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) := by
+  filter_upwards [AnalyticNumberTheory.AGP.eventually_mixed_net_growth hb hba hρ 4 hJ D Xθ,
+    AnalyticNumberTheory.AGP.eventually_sq_le_seed_count hb,
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop γ,
+    AnalyticNumberTheory.AGP.eventually_linear_exp_le (b := a) (ε := 1) zero_lt_one,
+    Filter.eventually_ge_atTop (2 : ℕ)] with z hnet hsq hγ hlin hz
+  intro w s x Y K W hH
+  let E := Real.exp (b * w)
+  have hz₁ : (1 : ℝ) ≤ z := Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hz)
+  have hsq' : (z : ℝ) ^ 2 ≤ E := hsq.trans (Nat.floor_le (Real.exp_pos _).le)
+  have hzE : (z : ℝ) ≤ E := (le_self_pow₀ hz₁ (by decide : 2 ≠ 0)).trans hsq'
+  have hγE := (mul_le_mul_of_nonneg_right hγ (Nat.cast_nonneg z)).trans
+    ((sq (z : ℝ)).symm.le.trans hsq')
+  let ν := AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W
+  have hl := Real.log_nonneg (show 1 ≤ (ν : ℝ) + 2 by linarith only [Nat.cast_nonneg (α := ℝ) ν])
+  change 0 + (squareClassRank W : ℝ) + Real.log ((ν : ℝ) + 2) ≤ E at hH
+  have hr : (squareClassRank W : ℝ) ≤ E := by linarith only [hH, hl]
+  have hν : (ν : ℝ) ≤ Real.exp E := by
+    have h := (Real.log_le_iff_le_exp (show 0 < (ν : ℝ) + 2 by
+      linarith only [Nat.cast_nonneg (α := ℝ) ν])).mp
+      (show Real.log ((ν : ℝ) + 2) ≤ E by
+        linarith only [hH, Nat.cast_nonneg (α := ℝ) (squareClassRank W)])
+    linarith only [h]
+  have hs : (s : ℝ) ≤ Real.exp E := (Nat.floor_le (Real.exp_pos _).le).trans
+    (((le_mul_of_one_le_left (Real.exp_pos _).le hz₁).trans hlin).trans
+      (Real.exp_le_exp.mpr (show 1 * (z : ℝ) ≤ E by simpa only [one_mul] using hzE)))
+  have h2 : (2 : ℝ) ≤ Real.exp 1 := by
+    simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
+  have hrank := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 2) h2 (squareClassRank W)
+  rw [← Real.exp_natCast_mul, mul_one] at hrank
+  have hk : ((K - 1 : ℕ) : ℝ) ≤ Real.exp E := (Nat.cast_le.mpr (Nat.sub_le K 1)).trans
+    ((Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr hγE))
+  have hprod := mul_le_mul (hrank.trans (Real.exp_le_exp.mpr hr)) hk
+    (Nat.cast_nonneg _) (Real.exp_pos E).le
+  have hY := ((le_max_left (2 ^ 56) Xθ).trans (le_max_left _ _)).trans
+    (AnalyticNumberTheory.AGP.mixedSeedScale_bounds J Xθ x s).2.1
+  have hYr : (4 : ℝ) ≤ Y := by exact_mod_cast (show 4 ≤ Y from (by decide : 4 ≤ 2 ^ 56).trans hY)
+  have hden := hYr.trans
+    (le_self_pow₀ (show (1 : ℝ) ≤ Y by linarith only [hYr]) (by decide : 3 ≠ 0))
+  have hdiv : 4 * ((ν : ℝ) + s) / (Y : ℝ) ^ 3 ≤ (ν : ℝ) + s := by
+    apply (div_le_iff₀ (by linarith only [hden])).mpr
+    exact (mul_comm _ _).le.trans (mul_le_mul_of_nonneg_left hden
+      (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
+  have hE3 : 3 ≤ Real.exp E := by
+    have h := Real.add_one_le_exp E
+    have hz₂ : (2 : ℝ) ≤ z := by exact_mod_cast hz
+    linarith only [h, hzE, hz₂]
+  have hbig := mul_le_mul_of_nonneg_right hE3 (mul_self_nonneg (Real.exp E))
+  have h1 := Real.one_le_exp (Real.exp_pos (b * w)).le
+  have hsmall := mul_le_mul_of_nonneg_right h1 (Real.exp_pos E).le
+  rw [one_mul] at hsmall
+  apply lt_of_le_of_lt _ hnet
+  simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_add]
+  change _ + 4 * ((ν : ℝ) + s) / (Y : ℝ) ^ 3 ≤ Real.exp (4 * E)
+  have h3 : Real.exp E * (Real.exp E * Real.exp E) ≤ Real.exp (4 * E) := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    linarith only [Real.exp_pos (b * w)]
+  linarith only [hprod, hdiv, hν, hs, hsmall, hbig, h3]
+
+/-- For all sufficiently large z, a good primorial divisor family supplies witnesses
+simultaneously for all positive base sets of structural height at most exp(b z/log z).
+The second-stage numerical margin follows from b < a. -/
+theorem eventually_height_witness_of_good_theta {a b c ρ α ε : ℝ} (hb : 0 < b) (hba : b < a)
+    (hac : a < c) (hρ : 0 < ρ) (hα : α < 1) (hε : 0 < ε) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp (ρ * (z : ℝ))
+      let u := X ^ (1 - α)
+      let v := (z : ℝ) / Real.log z
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∀ G W : Finset ℕ, Real.exp (c * v) ≤ G.card →
+        (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
+        (∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
+        (∀ b ∈ W, 0 < b) → structuralHeight 0 W ≤ Real.exp (b * v) →
+        ∃ n : ℕ, (n : ℝ) ≤ Real.exp (Real.exp ((1 + (1 - α) * ρ + 2 * ε) * z)) ∧
+          Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨J, D, Xθ, hJ, hw⟩ := eventually_witness_of_good_theta
+  filter_upwards [hw (hb.trans hba) hac hρ hα hε,
+    eventually_mixed_height_margin hb hba hρ (1 + (1 - α) * ρ + ε)
+      ((by decide : 0 < 2).trans_le hJ) D Xθ] with z hpass hmargin
+  intro X u v N G W hcard hd ht hW hH
+  exact hpass G W hcard hd ht hW (hmargin W hH)
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
