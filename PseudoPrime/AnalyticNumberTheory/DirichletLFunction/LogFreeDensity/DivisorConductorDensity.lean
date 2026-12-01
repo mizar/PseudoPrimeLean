@@ -205,7 +205,7 @@ theorem primitive_power_height_bound :
           73 / 125 ≤ σ →
             σ ≤ 59 / 100 →
             0 ≤ t →
-            t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 200000 : ℝ) →
+            t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (11 / 1400000 : ℝ) →
             primitiveHeightZeros M j σ t ≤
               C * ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
   obtain ⟨Q, hQ⟩ := primitive_power_rectangle_saving
@@ -218,7 +218,8 @@ theorem primitive_power_height_bound :
         (le_mul_of_one_le_left (Real.rpow_nonneg (Nat.cast_nonneg _) _) hc)
   · have hcast : ((j.val + 1 : ℕ) : ℝ) ≤ Q := Nat.cast_le.mpr (Nat.le_of_not_ge h)
     have hsmall := Real.rpow_le_rpow_of_exponent_le
-      (Nat.one_le_cast (α := ℝ).mpr (Nat.succ_pos j.val)) (by norm_num only : (1 / 200000 : ℝ) ≤ 1)
+      (Nat.one_le_cast (α := ℝ).mpr (Nat.succ_pos j.val))
+      (by norm_num only : (11 / 1400000 : ℝ) ≤ 1)
     rw [Real.rpow_one] at hsmall
     exact
       (modulus_height_mono M j σ (by linarith only [hhi]) ht
@@ -234,7 +235,7 @@ theorem divisor_power_height_bound :
           73 / 125 ≤ σ →
             σ ≤ 59 / 100 →
             (∑ d ∈ q.divisors,
-                if h : 0 < d ∧ 0 ≤ t d ∧ t d + 1 / 4 ≤ (d : ℝ) ^ (1 / 200000 : ℝ) then
+                if h : 0 < d ∧ 0 ≤ t d ∧ t d + 1 / 4 ≤ (d : ℝ) ^ (11 / 1400000 : ℝ) then
                   primitiveHeightZeros d ⟨d - 1, Nat.pred_lt h.1.ne'⟩ σ (t d)
                 else 0) ≤
               K * (q : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
@@ -790,7 +791,7 @@ theorem diagonal_conductor_remainder {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε)
 /-- The largest proved sampling cutoff at conductor d. The weighted packet estimates
 use the better of the logarithmic and power-height rectangles at each conductor. -/
 noncomputable def initialPacketHeight (d : ℕ) : ℝ :=
-  max (Real.log d) ((d : ℝ) ^ (1 / 200000 : ℝ))
+  max (Real.log d) ((d : ℝ) ^ (11 / 1400000 : ℝ))
 
 /-- The initial-strip rectangle bound holds up to the larger of the two proved
 height cutoffs. The maximum of their constants works for every conductor. -/

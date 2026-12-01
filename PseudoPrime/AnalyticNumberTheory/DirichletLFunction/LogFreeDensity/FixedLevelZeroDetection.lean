@@ -8348,8 +8348,8 @@ theorem primitive_initial_log_rectangle :
     Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos j.val)) (by linarith only)
 
 /-- On the initial strip the primitive count retains its conductor saving at height
-q^(1/200000). Compare the explicit sampling prefactor with its logarithmic-height
-bound at the larger real scale exp(q^(1/200000)). -/
+q^(11/1400000). Compare the explicit sampling prefactor with its logarithmic-height
+bound at the larger real scale exp(q^(11/1400000)). -/
 theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
     ∀ᶠ q : ℕ in Filter.atTop,
       ∀ [NeZero q] (σ : ℝ),
@@ -8360,10 +8360,10 @@ theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4
                 ∀ ρ ∈ Z χ,
                   χ.IsPrimitive ∧
                     σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧
-                    |ρ.im| + r ≤ (q : ℝ) ^ (1 / 200000 : ℝ) ∧ χ.completedLFunction ρ = 0) →
+                    |ρ.im| + r ≤ (q : ℝ) ^ (11 / 1400000 : ℝ) ∧ χ.completedLFunction ρ = 0) →
               (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
                 (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
-  let δ : ℝ := 1 / 200000
+  let δ : ℝ := 11 / 1400000
   have hδ : 0 < δ := by norm_num only [δ]
   have ht := tendsto_rpow_atTop hδ
   have hp := (Real.tendsto_exp_atTop.comp ht).eventually (mixed_log_height_prefactor r hr)
@@ -8421,7 +8421,7 @@ theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4
     gcongr
 
 /-- At every sufficiently large conductor, the full initial-strip rectangle retains
-the exponent saving up to height q^(1/200000) minus one quarter. -/
+the exponent saving up to height q^(11/1400000) minus one quarter. -/
 theorem primitive_power_rectangle_saving :
     ∃ Q : ℕ,
       ∀ (M : ℕ) (j : Fin M),
@@ -8430,7 +8430,7 @@ theorem primitive_power_rectangle_saving :
             73 / 125 ≤ σ →
               σ ≤ 59 / 100 →
               0 ≤ t →
-              t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 200000 : ℝ) →
+              t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (11 / 1400000 : ℝ) →
               primitiveHeightZeros M j σ t ≤
                 ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
   classical
@@ -8447,7 +8447,7 @@ theorem primitive_power_rectangle_saving :
   have hZ (χ) (ρ) (hρ : ρ ∈ Z χ) :
     χ.IsPrimitive ∧
       σ ≤ ρ.re ∧
-      ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 200000 : ℝ) ∧
+      ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (11 / 1400000 : ℝ) ∧
         χ.completedLFunction ρ = 0 := by
     dsimp only [Z] at hρ
     split_ifs at hρ with hχ hp
