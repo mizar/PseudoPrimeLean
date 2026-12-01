@@ -2387,6 +2387,50 @@ theorem mixed_conductor_edge_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ) (hγ
   · intro o _ _
     exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
 
+/-- On the AGP coupled window, the conductor-edge remainder holds uniformly in x
+at every θ ≤ 5/12. The product bound implies q ≤ x^θ, and the lower window endpoint
+tends to infinity with X, so the threshold is independent of the packet. -/
+theorem coupled_edge_remainder {θ ε : ℝ} (hθ : θ ≤ 5 / 12) (hε : 0 < ε)
+    (γ : ℝ) (hγ : γ < 47203 / 80000)
+    (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∀ x : ℝ, X ^ (1 - θ) ≤ x → x ≤ X →
+      ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) * X ^ (1 - θ) ≤ x →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      ¬inConductorEdge x δ o ∧
+                        1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re ∧
+                        (γ < (occurrenceValue o).re ∨
+                          initialPacketHeight (o.1.val + 1) <
+                            (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                            (117 / 200 < (occurrenceValue o).re ∨
+                              ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                                (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4))),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp (five_twelfths_edge_remainder hε γ hγ δ hδ)
+  have hp : 0 < 1 - θ := by linarith only [hθ]
+  filter_upwards [(tendsto_rpow_atTop hp).eventually_ge_atTop (max Y 1)] with X hX
+  intro x hxl hxu R q σ₀ S hq hs hd hprod hlo
+  have hx := (le_max_right Y 1).trans (hX.trans hxl)
+  have hx' := zero_lt_one.trans_le hx
+  apply hY x ((le_max_left Y 1).trans (hX.trans hxl)) S hq hs hd _ hlo
+  apply le_trans _ (Real.rpow_le_rpow_of_exponent_le hx hθ)
+  apply le_of_mul_le_mul_right _ (Real.rpow_pos_of_pos hx' (1 - θ))
+  calc
+    (q : ℝ) * x ^ (1 - θ) ≤ (q : ℝ) * X ^ (1 - θ) :=
+      mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hx'.le hxu hp.le) (Nat.cast_nonneg q)
+    _ ≤ x := hprod
+    _ = _ := by rw [← Real.rpow_add hx', show θ + (1 - θ) = 1 by ring, Real.rpow_one]
+
 /-- A divisor-filtered ledger with any conductor cutoff is bounded by the full sum
 over divisors of the positive level. Each conductor index maps injectively to its modulus. -/
 theorem divisor_ledger_le_sum (R n : ℕ) (hn : 0 < n) (σ : ℝ) (T : ℕ) :
