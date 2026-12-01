@@ -1222,25 +1222,27 @@ theorem levelDensity231_of_classical_bounds {C : ℝ} (hC : 0 ≤ C)
     · rw [ite_eq_right hs]
       exact mul_le_mul_of_nonneg_right (by norm_num only) (sub_nonneg.mpr hhi)
 
-/-- The level density input gives a common bounded exceptional set for the
-whole `83/200` distribution window. Round the ambient scale up once and use
-the single-argument half-scale estimate at every point of the window. -/
-theorem eventually_theta_window_231 {C : ℝ} (hC : 0 ≤ C) (hd : LevelDensity231 C) :
+/-- A fixed-level dyadic density estimate above a common split gives the full
+coupled theta window at exponent θ, with a uniformly bounded exceptional set. -/
+theorem eventually_theta_window_of_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (hθ : 0 ≤ θ)
+    (hhalf : 1 / 2 ≤ τ) (hm : θ + τ < 1) (hA : 0 ≤ A) (hd : 0 < d)
+    (hsave : A * θ ≤ 1 - d) (hs : A * (1 - τ) < 1) (hcount : LevelDensityAt τ A C) :
     ∃ B : ℕ,
       ∀ᶠ X : ℝ in Filter.atTop,
         ∃ E : Finset ℕ,
           E.card ≤ B ∧
-            (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow (83 / 200) X E := by
+            (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow θ X E := by
   obtain ⟨b, hb, H, hH, Y, hY, hf⟩ :=
-    DirichletLFunction.LogFreeDensity.halfFamily_small_of_density_231 (κ := 4) (k := 2)
-      (by norm_num only : (0 : ℝ) < 1 / 120) (by norm_num only) hC
+    DirichletLFunction.LogFreeDensity.halfFamily_small_of_density (κ := 4) (k := 2)
+      (by norm_num only : (0 : ℝ) < 1 / 120) (by norm_num only) hC hθ hhalf hm hA hd hsave hs
   have he := DirichletLFunction.LogFreeDensity.eventually_exceptional_height_data hb H 4 (by decide)
   obtain ⟨R₀, hR₀⟩ := Filter.eventually_atTop.mp (hf.and he)
-  obtain ⟨V, hV⟩ := Filter.eventually_atTop.mp eventually_theta_of_half_error_231
-  let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+  have hθ' : θ < 1 / 2 := by linarith only [hm, hhalf]
+  obtain ⟨V, hV⟩ := Filter.eventually_atTop.mp (eventually_theta_of_half_error hθ')
+  let D := DirichletLFunction.LogFreeDensity.familyDensityExponent
   let K := DirichletLFunction.LogFreeDensity.familyDensityCoeff
-  refine ⟨⌈K * Real.exp (A * b)⌉₊, ?_⟩
-  have hβ : (0 : ℝ) < 1 - 83 / 200 := by norm_num only
+  refine ⟨⌈K * Real.exp (D * b)⌉₊, ?_⟩
+  have hβ : (0 : ℝ) < 1 - θ := by linarith only [hθ']
   have hpow := (tendsto_rpow_atTop hβ).eventually_ge_atTop (max Y V)
   filter_upwards [hpow, Filter.eventually_ge_atTop (max (R₀ : ℝ) 3)] with X hX hX'
   let R := ⌈X⌉₊
@@ -1257,20 +1259,20 @@ theorem eventually_theta_window_231 {C : ℝ} (hC : 0 ≤ C) (hd : LevelDensity2
   have hxY : Y ≤ x := ((le_max_left _ _).trans hX).trans hxl
   have hxV : V ≤ x := ((le_max_right _ _).trans hX).trans hxl
   have hx₀ : 0 < x := by linarith only [hY, hxY]
-  have hxpow : (n : ℝ) ≤ x ^ (83 / 200 : ℝ) := by
+  have hxpow : (n : ℝ) ≤ x ^ θ := by
     have hp := Real.rpow_le_rpow hx₀.le hxu hβ.le
-    apply (le_of_mul_le_mul_right ?_ (Real.rpow_pos_of_pos hx₀ (1 - 83 / 200)))
+    apply (le_of_mul_le_mul_right ?_ (Real.rpow_pos_of_pos hx₀ (1 - θ)))
     calc
-      (n : ℝ) * x ^ (1 - 83 / 200 : ℝ) ≤ (n : ℝ) * X ^ (1 - 83 / 200 : ℝ) :=
+      (n : ℝ) * x ^ (1 - θ : ℝ) ≤ (n : ℝ) * X ^ (1 - θ : ℝ) :=
         mul_le_mul_of_nonneg_left hp (Nat.cast_nonneg n)
       _ ≤ x := hprod
-      _ = x ^ (83 / 200 : ℝ) * x ^ (1 - 83 / 200 : ℝ) := by
-        rw [← Real.rpow_add hx₀, show (83 / 200 + (1 - 83 / 200) : ℝ) = 1 by ring, Real.rpow_one]
+      _ = x ^ θ * x ^ (1 - θ : ℝ) := by
+        rw [← Real.rpow_add hx₀, show (θ + (1 - θ) : ℝ) = 1 by ring, Real.rpow_one]
   have hnR : n ≤ R := by
     have hnx :=
       hxpow.trans
         ((Real.rpow_le_rpow_of_exponent_le (by linarith only [hY, hxY] : 1 ≤ x)
-              (by norm_num only : (83 / 200 : ℝ) ≤ 1)).trans_eq
+              (by linarith only [hθ'] : θ ≤ 1)).trans_eq
           (Real.rpow_one x))
     exact_mod_cast hnx.trans (hxu.trans hXR)
   have hRx : x + 3 ≤ (R : ℝ) ^ (2 : ℝ) := by
@@ -1282,16 +1284,31 @@ theorem eventually_theta_window_231 {C : ℝ} (hC : 0 ≤ C) (hd : LevelDensity2
     have hRc : (R : ℝ) ≤ 2 * X := by linarith only [Nat.ceil_lt_add_one hX₀.le, hX₁]
     have h₁ := Real.log_le_log (hX₀.trans_le hXR) hRc
     rw [Real.log_mul (by norm_num only) (ne_of_gt hX₀)] at h₁
-    have h₂ := Real.log_le_log (Real.rpow_pos_of_pos hX₀ (1 - 83 / 200)) hxl
+    have h₂ := Real.log_le_log (Real.rpow_pos_of_pos hX₀ (1 - θ)) hxl
     rw [Real.log_rpow hX₀] at h₂
     have h₃ := Real.log_le_log (by norm_num only : (0 : ℝ) < 2) (by linarith only [hX₃] : 2 ≤ X)
-    linarith only [h₁, h₂, h₃, Real.log_nonneg hX₁]
+    nlinarith only [h₁, h₂, h₃, mul_nonneg (sub_nonneg.mpr hθ'.le) (Real.log_nonneg hX₁)]
   classical
   have hhalf :=
-    hf x hxY hRx hscale n hnR hxpow hav (hd R (⌈x⌉₊ + 2) n hn hnR)
+    hf x hxY hRx hscale n hnR hxpow hav (hcount R (⌈x⌉₊ + 2) n hn hnR)
       ((Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1)
       (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
   exact hV x hxV n a ha hxpow (by simpa only [one_div_mul_eq_div] using hhalf)
+
+/-- The level density input gives a common bounded exceptional set for the
+whole `83/200` distribution window. Round the ambient scale up once and use
+the single-argument half-scale estimate at every point of the window. -/
+theorem eventually_theta_window_231 {C : ℝ} (hC : 0 ≤ C) (hd : LevelDensity231 C) :
+    ∃ B : ℕ,
+      ∀ᶠ X : ℝ in Filter.atTop,
+        ∃ E : Finset ℕ,
+          E.card ≤ B ∧
+            (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow (83 / 200) X E := by
+  exact eventually_theta_window_of_density (d := 3 / 1000) hC (by norm_num only)
+    DirichletLFunction.LogFreeDensity.level_strip_split_231.1
+    DirichletLFunction.LogFreeDensity.level_strip_split_231.2.1 (by norm_num only)
+    (by norm_num only)
+    (by norm_num only) DirichletLFunction.LogFreeDensity.level_strip_split_231.2.2 hd
 
 /-- A residual divisor-ledger weight at most x/5760 suffices for the progression
 theta lower bound at level exponent 83/200. The half-scale scalar error uses the

@@ -225,15 +225,14 @@ theorem eventually_theta_of_halfScale_at :
   nlinarith only [hf]
 
 open Classical in
-/-- For levels at most `x^(83/200)`, an error of `x/120` in the
-nonprincipal half-scale character sum suffices for the theta lower bound.
-The two other thirds of the available budget absorb common factors and
-higher prime powers, uniformly as `x` tends to infinity. -/
-theorem eventually_theta_of_half_error_231 :
+/-- For θ < 1/2, a half-interval character error at most x/120 gives the half-main-term
+theta bound uniformly for reduced classes at levels up to x^θ. The level-change and
+prime-power errors are absorbed by the strict exponent margin. -/
+theorem eventually_theta_of_half_error {θ : ℝ} (ht : θ < 1 / 2) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ (q a : ℕ) [NeZero q],
         a.Coprime q →
-          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (q : ℝ) ≤ x ^ θ →
           (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1,
               ‖Arithmetic.characterLogWeightedSum x χ -
                   Arithmetic.characterLogWeightedSum (x / 2) χ‖) ≤
@@ -241,8 +240,9 @@ theorem eventually_theta_of_half_error_231 :
           x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a := by
   have hε : (0 : ℝ) < 1 / 120 := by norm_num only
   filter_upwards [eventually_theta_of_halfScale_at,
-    DirichletLFunction.LogFreeDensity.eventually_level_change_small hε,
-    DirichletLFunction.eventually_level_sqrt_log_small (by norm_num only : (0 : ℝ) ≤ 18) hε,
+    DirichletLFunction.LogFreeDensity.eventually_level_change_small_of_lt_half hε ht,
+    DirichletLFunction.eventually_level_sqrt_log_small_of_lt_half
+      (by norm_num only : (0 : ℝ) ≤ 18) hε ht,
     Filter.eventually_ge_atTop (1 : ℝ)] with x hθ hc hp hx
   intro q a _ ha hq hs
   have hq₀ : (0 : ℝ) ≤ q := Nat.cast_nonneg _
@@ -269,5 +269,22 @@ theorem eventually_theta_of_half_error_231 :
         (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 18) hq₀) (Real.sqrt_nonneg x))
     nlinarith only [hm, hm', hp q hq]
   exact hθ q a ha (by linarith only [hcommon, hs, hpp])
+
+open Classical in
+/-- For levels at most `x^(83/200)`, an error of `x/120` in the
+nonprincipal half-scale character sum suffices for the theta lower bound.
+The two other thirds of the available budget absorb common factors and
+higher prime powers, uniformly as `x` tends to infinity. -/
+theorem eventually_theta_of_half_error_231 :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ (q a : ℕ) [NeZero q],
+        a.Coprime q →
+          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1,
+              ‖Arithmetic.characterLogWeightedSum x χ -
+                  Arithmetic.characterLogWeightedSum (x / 2) χ‖) ≤
+            x / 120 →
+          x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a := by
+  exact eventually_theta_of_half_error (by norm_num only)
 
 end PseudoPrime.AnalyticNumberTheory.AGP
