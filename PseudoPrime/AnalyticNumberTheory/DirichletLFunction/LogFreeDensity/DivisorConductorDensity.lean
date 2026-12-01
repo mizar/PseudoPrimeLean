@@ -712,11 +712,12 @@ theorem small_conductor_log_cost {x D : ℝ} {L : ℕ} (hx : 190 ≤ x) (hD : 1 
 contribute at most epsilon*x eventually, uniformly for levels through x^(83/200)
 and ledger heights through x+3. The divisor and logarithmic losses fit the exponent gap. -/
 theorem small_conductor_weight_eventually {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 1) (hgap : a + γ < 1)
-    (hε : 0 < ε) :
+    (hε : 0 < ε)
+    (θ : ℝ := 83 / 200) (hθ : θ < 1 := by norm_num only) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R L n : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
         0 < n →
-          (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (n : ℝ) ≤ x ^ θ →
           (L : ℝ) ≤ x + 3 →
           S ⊆ occurrenceLedger R σ₀ L →
           (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
@@ -727,9 +728,11 @@ theorem small_conductor_weight_eventually {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ 
   let g := 1 - (a + γ)
   have hg : 0 < g := sub_pos.mpr hgap
   obtain ⟨C, hC, hc⟩ := NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound hg
-  let b := 1 - (83 / 200 * g + a + γ)
+  let b := 1 - (θ * g + a + γ)
   have hb : 0 < b := by
-    dsimp only [b, g]; linarith only [hgap]
+    have hm := mul_pos (sub_pos.mpr hθ) hg
+    dsimp only [b, g] at hm ⊢
+    linarith only [hm]
   let K := 24 * C / Real.log (30 / 29) * (3 * (2 / Real.log 2 + 1))
   have hden := Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)
   have hk : 0 < K := by
@@ -753,7 +756,7 @@ theorem small_conductor_weight_eventually {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ 
     simpa only [Real.norm_eq_abs, ← Real.rpow_natCast, Nat.cast_ofNat,
       abs_of_nonneg (Real.rpow_nonneg (Real.log_nonneg hx) _),
       abs_of_nonneg (Real.rpow_nonneg hp.le _)] using hlog
-  have he : 83 / 200 * g + a + γ + b = 1 := by
+  have he : θ * g + a + γ + b = 1 := by
     dsimp only [b]; ring
   apply hw.trans
   calc
@@ -762,7 +765,7 @@ theorem small_conductor_weight_eventually {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ 
           (Real.log (38 * x ^ a * (L + 1)) * (Real.log ((L : ℝ) + 1) / Real.log 2 + 1)) :=
       by ring
     _ ≤
-        (C * x ^ (83 / 200 * g)) * x ^ a * x ^ γ * (24 / Real.log (30 / 29)) *
+        (C * x ^ (θ * g)) * x ^ a * x ^ γ * (24 / Real.log (30 / 29)) *
           ((3 * (2 / Real.log 2 + 1)) * Real.log x ^ 2) :=
       by
       apply mul_le_mul _ hlogs _ (by positivity)
@@ -775,24 +778,25 @@ theorem small_conductor_weight_eventually {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ 
         have := Real.log_nonneg hz
         have := Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg L))
         positivity
-    _ = K * x ^ (83 / 200 * g + a + γ) * Real.log x ^ 2 := by
+    _ = K * x ^ (θ * g + a + γ) * Real.log x ^ 2 := by
       rw [Real.rpow_add hp, Real.rpow_add hp]; dsimp only [K]; ring
-    _ ≤ K * x ^ (83 / 200 * g + a + γ) * (ε / K * x ^ b) := by gcongr
+    _ ≤ K * x ^ (θ * g + a + γ) * (ε / K * x ^ b) := by gcongr
     _ = ε * x := by
       rw [show
-          K * x ^ (83 / 200 * g + a + γ) * (ε / K * x ^ b) =
-            ε * (x ^ (83 / 200 * g + a + γ) * x ^ b)
+          K * x ^ (θ * g + a + γ) * (ε / K * x ^ b) =
+            ε * (x ^ (θ * g + a + γ) * x ^ b)
           by field_simp [hk.ne']]
       rw [← Real.rpow_add hp, he, Real.rpow_one]
 
 /-- Removing all small-conductor zeros to the left of gamma costs at most epsilon*x,
 uniformly for packets at the actual truncation height ceil(x)+2. -/
 theorem small_conductor_remainder {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 1) (hgap : a + γ < 1)
-    (hε : 0 < ε) :
+    (hε : 0 < ε)
+    (θ : ℝ := 83 / 200) (hθ : θ < 1 := by norm_num only) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R n : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
         0 < n →
-          (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (n : ℝ) ≤ x ^ θ →
           S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
           (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
           (∀ o ∈ S, o.1.val + 1 ∣ n) →
@@ -801,7 +805,7 @@ theorem small_conductor_remainder {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 
               ∑ o ∈ S.filter (fun o ↦ γ < (occurrenceValue o).re ∨ x ^ a < ((o.1.val + 1 : ℕ) : ℝ)),
                 x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
-  filter_upwards [small_conductor_weight_eventually ha ha₁ hgap hε,
+  filter_upwards [small_conductor_weight_eventually ha ha₁ hgap hε θ hθ,
     Filter.eventually_ge_atTop (1 : ℝ)] with x hw hx
   intro R n σ₀ S hn hmod hS hlo hd
   let P (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ γ ∧ ((o.1.val + 1 : ℕ) : ℝ) ≤ x ^ a
@@ -824,11 +828,12 @@ theorem small_conductor_remainder {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 
 height ceil(x)+2. A zero contributes to the remainder only if it survives every cutoff.
 Splitting the error in the induction gives a common threshold for the whole family. -/
 theorem finite_conductor_remainder (F : Finset (ℝ × ℝ))
-    (hF : ∀ f ∈ F, 0 ≤ f.1 ∧ f.1 ≤ 1 ∧ f.1 + f.2 < 1) {ε : ℝ} (hε : 0 < ε) :
+    (hF : ∀ f ∈ F, 0 ≤ f.1 ∧ f.1 ≤ 1 ∧ f.1 + f.2 < 1) {ε : ℝ} (hε : 0 < ε)
+    (θ : ℝ := 83 / 200) (hθ : θ < 1 := by norm_num only) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R n : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
         0 < n →
-          (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (n : ℝ) ≤ x ^ θ →
           S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
           (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
           (∀ o ∈ S, o.1.val + 1 ∣ n) →
@@ -849,7 +854,7 @@ theorem finite_conductor_remainder (F : Finset (ℝ × ℝ))
     exact le_add_of_nonneg_left (mul_nonneg hε.le hx)
   | insert f F hf ih =>
     obtain ⟨ha, h₁, hg⟩ := hF f (Finset.mem_insert_self _ _)
-    filter_upwards [small_conductor_remainder ha h₁ hg (half_pos hε),
+    filter_upwards [small_conductor_remainder ha h₁ hg (half_pos hε) θ hθ,
       ih (fun g h ↦ hF g (Finset.mem_insert_of_mem h)) (half_pos hε)] with x hcut htail
     intro R n σ₀ S hn hmod hS hlo hd
     let P (o : FamilyZeroOccurrence R) :=
@@ -897,11 +902,12 @@ theorem conductor_rectangle_cover {δ : ℝ} (hδ : 0 < δ) :
 
 /-- At the actual truncation height, only zeros with normalized log conductor plus
 real part above 1-delta need remain. A single finite cover works at every large scale. -/
-theorem diagonal_conductor_remainder {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) :
+theorem diagonal_conductor_remainder {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε)
+    (θ : ℝ := 83 / 200) (hθ : θ < 1 := by norm_num only) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R n : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
         0 < n →
-          (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (n : ℝ) ≤ x ^ θ →
           S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
           (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
           (∀ o ∈ S, o.1.val + 1 ∣ n) →
@@ -915,7 +921,8 @@ theorem diagonal_conductor_remainder {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε)
                 x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
   obtain ⟨F, hF, hc⟩ := conductor_rectangle_cover hδ
-  filter_upwards [finite_conductor_remainder F hF hε, Filter.eventually_gt_atTop (1 : ℝ)] with x hw
+  filter_upwards [finite_conductor_remainder F hF hε θ hθ,
+    Filter.eventually_gt_atTop (1 : ℝ)] with x hw
     hx
   intro R n σ₀ S hn hmod hS hlo hd
   apply (hw S hn hmod hS hlo hd).trans
@@ -932,7 +939,7 @@ theorem diagonal_conductor_remainder {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε)
   have hdx : d ≤ x :=
     (Nat.cast_le.mpr (Nat.le_of_dvd hn (hd o hs))).trans
       (hmod.trans
-        ((Real.rpow_le_rpow_of_exponent_le hx.le (by norm_num only : (83 / 200 : ℝ) ≤ 1)).trans_eq
+        ((Real.rpow_le_rpow_of_exponent_le hx.le hθ.le).trans_eq
           (Real.rpow_one x)))
   have hl := Real.log_pos hx
   obtain ⟨f, hf, hu, hv⟩ :=
@@ -2157,6 +2164,44 @@ theorem conductor_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ) (hγ : �
   classical
   filter_upwards [diagonal_conductor_remainder hδ (half_pos hε),
     log_height_remainder (half_pos hε) γ hγ] with x h₀ h₁
+  intro R q σ₀ S hq hS hd hmod hlo
+  let A (o : FamilyZeroOccurrence R) :=
+    1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re
+  let U := S.filter A
+  have hU := Finset.filter_subset A S
+  have hz := h₀ S hq hmod hS hlo hd
+  have hu := h₁ U hq (hU.trans hS) (fun o ho ↦ hd o (hU ho)) hmod (fun o ho ↦ hlo o (hU ho))
+  simp only [Finset.filter_filter, U, A] at hu
+  linarith only [hz, hu]
+
+/-- At level x^(5/12), remove zeros on the small-conductor side of the diagonal and
+those within the mixed ordinate cutoffs, sharing an error of εx between the two regions. -/
+theorem five_twelfths_diagonal_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ) (hγ : γ < 47203 / 80000)
+    (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (5 / 12 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re ∧
+                        (γ < (occurrenceValue o).re ∨
+                          initialPacketHeight (o.1.val + 1) <
+                            (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                            (117 / 200 < (occurrenceValue o).re ∨
+                              ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                                (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4))),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  filter_upwards [diagonal_conductor_remainder hδ (half_pos hε) (5 / 12) (by norm_num only),
+    five_twelfths_ordinate_remainder (half_pos hε) γ hγ] with x h₀ h₁
   intro R q σ₀ S hq hS hd hmod hlo
   let A (o : FamilyZeroOccurrence R) :=
     1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re
