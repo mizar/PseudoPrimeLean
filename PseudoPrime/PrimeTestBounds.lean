@@ -58,6 +58,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSmallInputs
 public import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineBridge
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ShiftedWitness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformFourierDual
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Anchor250Bounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeProductCountingBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.ExactKernelPrimeProductBounds
