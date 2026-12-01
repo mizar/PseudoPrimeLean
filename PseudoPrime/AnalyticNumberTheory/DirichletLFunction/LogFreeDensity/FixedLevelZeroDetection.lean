@@ -1939,4 +1939,162 @@ theorem integrable_graham_perron_left {q U V X : ℕ} [NeZero q] (hq : 1 < q)
   change (a : ℂ) + t * Complex.I = s t at he
   simp only [he, grahamPerronIntegrand, F, M, mul_div_right_comm]
 
+/-- At a nonprincipal zero the full smoothed Graham sum equals its normalized
+left-line integral as soon as the shifted line reaches the critical line.
+Both absolute integrability conditions follow from the proved ray bounds and
+right-line convergence. -/
+theorem graham_perron_at_zero {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0)
+    (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X) {a : ℝ}
+    (ha : -1 < a) (ha' : a < 0) (hl : 1 / 2 ≤ ρ.re + a) :
+    (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+      χ n * (n : ℂ) ^ (-ρ) * ((1 - (n : ℝ) / X : ℝ) : ℂ)) =
+      (2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ, grahamPerronIntegrand χ U V X ρ (a + y * Complex.I) := by
+  exact graham_perron_left (b := 2) hq hχ hρ hU hUV hX ha ha' (by norm_num only)
+    (by linarith only [hl]) (by linarith only [hl, ha'])
+    (integrable_graham_perron_left hq hχ hU hUV hX ρ ha ha' hl)
+
+/-- Every nonprincipal zero above the shifted critical line is detected either
+by the left contour or by a finite polynomial supported above U. The common
+threshold is half the smoothed unit coefficient, with no truncation budget. -/
+theorem graham_contour_or_tail {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0)
+    (hU : 0 < U) (hUV : U ≤ V) (hUX : U ≤ X) {a : ℝ}
+    (ha : -1 < a) (ha' : a < 0) (hl : 1 / 2 ≤ ρ.re + a) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ, grahamPerronIntegrand χ U V X ρ (a + y * Complex.I)‖ ∨
+      D ≤ ‖∑ n ∈ Finset.Ioc U X, ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+        χ n * (n : ℂ) ^ (-ρ) * ((1 - (n : ℝ) / X : ℝ) : ℂ)‖ := by
+  rw [← graham_perron_at_zero hq hχ hρ hU hUV (hU.trans_le hUX) ha ha' hl]
+  simpa only [mul_assoc] using graham_linear_detector_or χ hU hUV hUX ρ
+
+/-- A zero detected by linear smoothing contributes either a scaled Perron
+integral or a common-line dyadic polynomial. In the polynomial alternative
+the coefficients depend only on the cutoffs and the character. -/
+theorem graham_contour_or_dyadic {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0)
+    (hU : 0 < U) (hUV : U ≤ V) (hUX : U ≤ X) {a σ : ℝ} (hσ : σ ≤ ρ.re)
+    (ha : -1 < a) (ha' : a < 0) (hl : 1 / 2 ≤ ρ.re + a) (hk : X + 1 ≤ 2 ^ k) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let c := fun n : ℕ ↦ ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+      χ n * ((1 - (n : ℝ) / X : ℝ) : ℂ)
+    D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ, grahamPerronIntegrand χ U V X ρ (a + y * Complex.I)‖ ∨
+      ∃ l ≤ k, ∃ b : ℕ, 2 ^ l ∣ b ∧ b + 2 ^ l ≤ 2 ^ k ∧ D ≤ ((k : ℝ) + 1) *
+        ‖∑ n ∈ (Finset.Ico b (b + 2 ^ l)).filter (fun n ↦ U < n ∧ n ≤ X),
+          c n * (n : ℂ) ^ (-(⟨σ, ρ.im⟩ : ℂ))‖ := by
+  intro D c
+  refine (graham_contour_or_tail hq hχ hρ hU hUV hUX ha ha' hl).imp_right fun h ↦ ?_
+  obtain ⟨l, hlk, b, hb, hend, hd⟩ := dirichlet_tail_dyadic_le c U X k ρ hσ hk
+  refine ⟨l, hlk, b, hb, hend, le_trans ?_ hd⟩
+  simpa only [c, mul_right_comm _ ((1 - (_ : ℝ) / X : ℝ) : ℂ) _] using h
+
+/-- At a zero whose scaled contour lies below the smoothed unit threshold,
+one quotient-indexed hybrid block detects the zero at its actual ordinate.
+The smoothing multiplier stays in the common coefficient sequence. -/
+theorem graham_small_contour_block {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0)
+    (hU : 0 < U) (hUV : U ≤ V) (hUX : U ≤ X) {a σ : ℝ} (hσ : σ ≤ ρ.re)
+    (ha : -1 < a) (ha' : a < 0) (hl : 1 / 2 ≤ ρ.re + a) (hk : X + 1 ≤ 2 ^ k) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let w := fun n : ℕ ↦ ((1 - (n : ℝ) / X : ℝ) : ℂ)
+    ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ, grahamPerronIntegrand χ U V X ρ (a + y * Complex.I)‖ < D →
+      ∃ l ≤ k, ∃ j ≤ X, (D / ((k : ℝ) + 1)) ^ 2 ≤
+        ‖hybridDirichletPoly ((Finset.Ioc U X).filter (fun n ↦ n / 2 ^ l = j))
+          (fun n ↦ w n * grahamLineCoeff U V σ n * χ n) ρ.im‖ ^ 2 := by
+  intro D w hsmall
+  have hD := (norm_nonneg _).trans_lt hsmall
+  obtain ⟨l, hlk, b, ⟨j, rfl⟩, _, h⟩ :=
+    (graham_contour_or_dyadic hq hχ hρ hU hUV hUX hσ ha ha' hl hk).resolve_left hsmall.not_ge
+  let S := (Finset.Ioc U X).filter (fun n ↦ n / 2 ^ l = j)
+  have hp : 0 < (2 : ℕ) ^ l := pow_pos (by decide) _
+  have he : (Finset.Ico (2 ^ l * j) (2 ^ l * j + 2 ^ l)).filter
+      (fun n ↦ U < n ∧ n ≤ X) = S := by
+    ext n
+    simp only [S, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Ico]
+    have hd : n / 2 ^ l = j ↔ 2 ^ l * j ≤ n ∧ n < 2 ^ l * j + 2 ^ l := by
+      rw [le_antisymm_iff, ← Nat.lt_succ_iff, Nat.le_div_iff_mul_le hp, and_comm,
+        Nat.div_lt_iff_lt_mul hp, Nat.succ_mul, Nat.mul_comm j]
+    rw [hd, and_comm]
+  rw [he] at h
+  have hblock : D ≤ ((k : ℝ) + 1) * ‖hybridDirichletPoly S
+      (fun n ↦ w n * grahamLineCoeff U V σ n * χ n) ρ.im‖ := by
+    apply h.trans_eq
+    apply congrArg (fun v : ℂ ↦ ((k : ℝ) + 1) * ‖v‖)
+    refine Finset.sum_congr rfl fun n hn ↦ ?_
+    have hn₀ := hU.trans (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).1
+    have ht := graham_line_eq_hybrid χ U V σ ρ.im {n} (by
+      intro m hm; exact (Finset.mem_singleton.mp hm) ▸ hn₀)
+    simp only [hybridDirichletPoly, Finset.sum_singleton] at ht
+    dsimp only [w]
+    linear_combination ((1 - (n : ℝ) / X : ℝ) : ℂ) * ht
+  have hn : S.Nonempty := by
+    by_contra hempty
+    rw [Finset.not_nonempty_iff_eq_empty.mp hempty, hybridDirichletPoly, Finset.sum_empty,
+      norm_zero, mul_zero] at hblock
+    exact hD.not_ge hblock
+  obtain ⟨n, hn⟩ := hn
+  obtain ⟨hnX, hj⟩ := Finset.mem_filter.mp hn
+  refine ⟨l, hlk, j, hj ▸ (Nat.div_le_self n _).trans (Finset.mem_Ioc.mp hnX).2, ?_⟩
+  apply pow_le_pow_left₀ (div_nonneg hD.le (by positivity))
+  exact (div_le_iff₀ (by positivity)).mpr (hblock.trans_eq (mul_comm _ _))
+
+/-- The fixed-level dyadic moment bounds the total analytic order of all
+selected zeros whose left contour falls below the smoothed unit threshold.
+The shift may depend on the zero, so the complementary contour family can
+be transported to one common integration line. -/
+theorem graham_small_contour_family_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k)
+    (T r σ : ℝ) (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) (hprincipal : Z 1 = ∅)
+    (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      DirichletCharacter.completedLFunction χ ρ = 0)
+    (hsmall : ∀ χ, ∀ ρ ∈ Z χ, ∃ u : ℝ, -1 < u ∧ u < 0 ∧ 1 / 2 ≤ ρ.re + u ∧
+      ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ, grahamPerronIntegrand χ U V X ρ (u + y * Complex.I)‖ <
+        Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2) :
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let a := fun n : ℕ ↦ ((1 - (n : ℝ) / X : ℝ) : ℂ) * grahamLineCoeff U V σ n
+    r * ((∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ : ℝ)) *
+      (Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2 / ((k : ℝ) + 1)) ^ 2) ≤
+      ((k : ℝ) + 1) * (B * (C * ∑ n ∈ Finset.Ioc U X, ‖a n‖ ^ 2) +
+        2 * r ^ 2 * (B * (C *
+          ∑ n ∈ Finset.Ioc U X, ‖-Complex.I * (Real.log n : ℂ) * a n‖ ^ 2))) := by
+  apply fixed_level_dyadic_order_le hq (Finset.Ioc U X) (Finset.Ioc_subset_Ioc_left hU.le) k
+    T r σ _ hT hr hr' hlo hhi (sq_nonneg _) Z hprincipal hZ
+  intro χ ρ hρ
+  have hχ : χ ≠ 1 := fun he ↦ (Finset.notMem_empty ρ) (hprincipal ▸ he ▸ hρ)
+  obtain ⟨hσ, _, _, hz⟩ := hZ χ ρ hρ
+  have hp := (show (0 : ℝ) < 73 / 125 by norm_num only).trans_le (hlo.trans hσ)
+  have hL : DirichletCharacter.LFunction χ ρ = 0 := by
+    rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ ρ
+      (Or.inl (fun he ↦ hp.ne' (congrArg Complex.re he))), hz, zero_div]
+  obtain ⟨u, hu, hu', hline, hsmallρ⟩ := hsmall χ ρ hρ
+  exact graham_small_contour_block hq hχ hL hU hUV.le (hUV.le.trans hVX) hσ hu hu' hline hk hsmallρ
+
+/-- The fixed-level dyadic moment bounds the total analytic order of all
+selected zeros whose left contour falls below the smoothed unit threshold.
+No elementary Abel budget is needed for this polynomial branch. -/
+theorem graham_small_contour_order_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k)
+    (T r σ u : ℝ) (hu : -1 < u) (hu' : u < 0) (hline : 1 / 2 ≤ σ + u)
+    (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) (hprincipal : Z 1 = ∅)
+    (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      DirichletCharacter.completedLFunction χ ρ = 0)
+    (hsmall : ∀ χ, ∀ ρ ∈ Z χ,
+      ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ, grahamPerronIntegrand χ U V X ρ (u + y * Complex.I)‖ <
+        Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2) :
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let a := fun n : ℕ ↦ ((1 - (n : ℝ) / X : ℝ) : ℂ) * grahamLineCoeff U V σ n
+    r * ((∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ : ℝ)) *
+      (Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2 / ((k : ℝ) + 1)) ^ 2) ≤
+      ((k : ℝ) + 1) * (B * (C * ∑ n ∈ Finset.Ioc U X, ‖a n‖ ^ 2) +
+        2 * r ^ 2 * (B * (C *
+          ∑ n ∈ Finset.Ioc U X, ‖-Complex.I * (Real.log n : ℂ) * a n‖ ^ 2))) := by
+  apply graham_small_contour_family_le hq hU hUV hVX hk T r σ hT hr hr' hlo hhi Z hprincipal hZ
+  exact fun χ ρ hρ ↦ ⟨u, hu, hu', hline.trans (add_le_add_left (hZ χ ρ hρ).1 u), hsmall χ ρ hρ⟩
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
