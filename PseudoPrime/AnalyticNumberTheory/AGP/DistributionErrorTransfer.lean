@@ -683,7 +683,8 @@ theorem eventually_theta_four_fifth_power {α : ℝ} (hα : 2 / 5 < α) (hα₁ 
 /-- The half-main-term theta lower bound on all cutoffs in
 `[X^(1-α), X]`, for reduced classes outside a single exceptional set.
 The coupled condition `q * X^(1-α) ≤ y` lets the cutoff vary with the divisor. -/
-@[expose] def ThetaOutsideWindow (α X : ℝ) (E : Finset ℕ) : Prop :=
+@[expose]
+def ThetaOutsideWindow (α X : ℝ) (E : Finset ℕ) : Prop :=
   ∀ y : ℝ,
     X ^ (1 - α) ≤ y →
       y ≤ X →
@@ -698,8 +699,9 @@ theorem theta_window_of_le {α β X : ℝ} {E : Finset ℕ} (hX : 1 ≤ X) (hab 
     (h : ThetaOutsideWindow β X E) : ThetaOutsideWindow α X E := by
   have hl := Real.rpow_le_rpow_of_exponent_le hX (sub_le_sub_left hab 1)
   intro y hy hyX d a hd hdy hav hcop
-  exact h y (hl.trans hy) hyX d a hd
-    ((mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg d)).trans hdy) hav hcop
+  exact
+    h y (hl.trans hy) hyX d a hd ((mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg d)).trans hdy) hav
+      hcop
 
 /-- A uniform relative Mangoldt lower bound on the cutoff window,
 with the same exceptional moduli at every cutoff in that window. -/
@@ -915,13 +917,13 @@ def LevelDensityAt (σ₀ κ C : ℝ) : Prop :=
                         |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
                           (2 ^ (j + 1) : ℕ))).card :
                   ℝ) ≤
-                C * Real.exp (κ * Real.log n * (1 - σ)) *
-                  ((2 ^ (j + 1) : ℕ) : ℝ) ^ (κ * (1 - σ))
+                C * Real.exp (κ * Real.log n * (1 - σ)) * ((2 ^ (j + 1) : ℕ) : ℝ) ^ (κ * (1 - σ))
 
 /-- The level-wise density input needed for the `2.31` window. Count
 primitive zeros of conductors dividing the level, including multiplicity,
 at dyadic heights in the strip starting at `73/125`. -/
-def LevelDensity231 (C : ℝ) : Prop := LevelDensityAt (73 / 125) (2401 / 1000) C
+def LevelDensity231 (C : ℝ) : Prop :=
+  LevelDensityAt (73 / 125) (2401 / 1000) C
 
 /-- Comparing the ambient occurrence ledger with the fixed-level rectangle yields
 the dyadic density estimate at the same strip boundary and exponent. -/
@@ -945,12 +947,11 @@ theorem levelDensityAt_of_rectangle {σ₀ κ C : ℝ}
   have hJ : 2 ≤ J := by exact Nat.le_self_pow (Nat.succ_ne_zero j) 2
   have hcard :=
     (Nat.cast_le (α := ℝ)).mpr
-      (DirichletLFunction.LogFreeDensity.card_level_ledger_le (T := T) (J := J) (σ₀ := σ₀)
-        (σ := σ) hn hnR)
+      (DirichletLFunction.LogFreeDensity.card_level_ledger_le (T := T) (J := J) (σ₀ := σ₀) (σ := σ)
+        hn hnR)
   refine hcard.trans ((h n J hn hJ σ hσ hσ').trans_eq ?_)
   have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  have he : Real.log n * (κ * (1 - σ)) = κ * Real.log n * (1 - σ) := by
-    ring
+  have he : Real.log n * (κ * (1 - σ)) = κ * Real.log n * (1 - σ) := by ring
   rw [Real.mul_rpow hn₀.le (Nat.cast_nonneg J), Real.rpow_def_of_pos hn₀, he, ← mul_assoc]
 
 /-- A density bound at the progression level itself and at integer heights
@@ -968,8 +969,7 @@ theorem levelDensity231_of_rectangle {C : ℝ}
                       (fun o ↦ o.1.val + 1 ∣ n)).card :
                   ℝ) ≤
                 C * ((n : ℝ) * J) ^ ((2401 / 1000 : ℝ) * (1 - σ))) :
-    LevelDensity231 C := by
-  exact levelDensityAt_of_rectangle h
+    LevelDensity231 C := by exact levelDensityAt_of_rectangle h
 
 /-- On any fixed logarithmic-width strip next to one, the existing
 family density theorem gives a uniform bound for the fixed-level count.
@@ -1049,9 +1049,13 @@ theorem levelDensity231_of_outside_near_one {C L : ℝ} (hC : 0 ≤ C)
 /-- Below real part four fifths, the exponent margin absorbs any fixed power of log Q
 uniformly for Q at least one. The constant depends only on the logarithmic power. -/
 theorem lower_strip_log_loss (k : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ Q σ : ℝ, 1 ≤ Q → σ ≤ 4 / 5 →
-      Q ^ ((12 / 5 : ℝ) * (1 - σ)) * Real.log Q ^ k ≤
-        K * Q ^ ((2401 / 1000 : ℝ) * (1 - σ)) := by
+    ∃ K : ℝ,
+      0 ≤ K ∧
+        ∀ Q σ : ℝ,
+          1 ≤ Q →
+            σ ≤ 4 / 5 →
+            Q ^ ((12 / 5 : ℝ) * (1 - σ)) * Real.log Q ^ k ≤
+              K * Q ^ ((2401 / 1000 : ℝ) * (1 - σ)) := by
   let δ : ℝ := 1 / (5000 * ((k : ℝ) + 1))
   have hδ : 0 < δ := by positivity
   refine ⟨δ⁻¹ ^ k, by positivity, ?_⟩
@@ -1070,25 +1074,35 @@ theorem lower_strip_log_loss (k : ℕ) :
     _ = δ⁻¹ ^ k * Q ^ ((12 / 5 : ℝ) * (1 - σ) + δ * k) := by
       rw [Real.rpow_add (zero_lt_one.trans_le hQ)]
       ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hQ
-      (by linarith only [hδk, hσ])) (pow_nonneg (inv_nonneg.mpr hδ.le) _)
+    _ ≤ _ :=
+      mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hQ (by linarith only [hδk, hσ]))
+        (pow_nonneg (inv_nonneg.mpr hδ.le) _)
 
 /-- A fixed-level density bound of exponent 12/5 may lose a fixed logarithmic power
 up to real part four fifths. Above that point the same bound must be log-free.
 The two ranges together supply the density input for coefficient 2.31. -/
 theorem levelDensity231_of_split_loss {C : ℝ} (hC : 0 ≤ C) (k : ℕ)
-    (h : ∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, 73 / 125 ≤ σ → σ ≤ 1 →
-      let Q := (n : ℝ) * J
-      (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-        (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤
-        C * (Q ^ ((12 / 5 : ℝ) * (1 - σ)) * (if σ ≤ 4 / 5 then Real.log Q ^ k else 1))) :
+    (h :
+      ∀ n J : ℕ,
+        0 < n →
+          2 ≤ J →
+            ∀ σ : ℝ,
+              73 / 125 ≤ σ →
+                σ ≤ 1 →
+                  let Q := (n : ℝ) * J
+                  (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                          (fun o ↦ o.1.val + 1 ∣ n)).card :
+                      ℝ) ≤
+                    C *
+                      (Q ^ ((12 / 5 : ℝ) * (1 - σ)) * (if σ ≤ 4 / 5 then Real.log Q ^ k else 1))) :
     ∃ C' : ℝ, 0 ≤ C' ∧ LevelDensity231 C' := by
   obtain ⟨K, hK, hlow⟩ := lower_strip_log_loss k
   refine ⟨C * max K 1, mul_nonneg hC (hK.trans (le_max_left _ _)), levelDensity231_of_rectangle ?_⟩
   intro n J hn hJ σ hs hu
   let Q := (n : ℝ) * J
-  have hQ : 1 ≤ Q := one_le_mul_of_one_le_of_one_le (by exact_mod_cast hn)
-    (by exact_mod_cast (show 1 ≤ J from (by decide : 1 ≤ 2).trans hJ))
+  have hQ : 1 ≤ Q :=
+    one_le_mul_of_one_le_of_one_le (by exact_mod_cast hn)
+      (by exact_mod_cast (show 1 ≤ J from (by decide : 1 ≤ 2).trans hJ))
   have hw := Real.rpow_nonneg (zero_le_one.trans hQ) ((2401 / 1000 : ℝ) * (1 - σ))
   rw [mul_assoc]
   apply (h n J hn hJ σ hs hu).trans
@@ -1096,15 +1110,16 @@ theorem levelDensity231_of_split_loss {C : ℝ} (hC : 0 ≤ C) (k : ℕ)
   split_ifs with hl
   · exact (hlow Q σ hQ hl).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hw)
   · rw [mul_one]
-    exact (Real.rpow_le_rpow_of_exponent_le hQ
-      (mul_le_mul_of_nonneg_right (by norm_num only) (sub_nonneg.mpr hu))).trans
-      (le_mul_of_one_le_left hw (le_max_right _ _))
+    exact
+      (Real.rpow_le_rpow_of_exponent_le hQ
+            (mul_le_mul_of_nonneg_right (by norm_num only) (sub_nonneg.mpr hu))).trans
+        (le_mul_of_one_le_left hw (le_max_right _ _))
 
 /-- The classical lower-strip density exponents are bounded by `(12/5)(1-σ)`.
 The two denominators both reach their minimum of 5/4 at the branch boundary. -/
 theorem classical_density_exponent_le {σ : ℝ} (hσ : σ ≤ 1) :
-    (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
-      else 3 * (1 - σ) / (3 * σ - 1)) ≤ 12 / 5 * (1 - σ) := by
+    (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) ≤
+      12 / 5 * (1 - σ) := by
   have hn := sub_nonneg.mpr hσ
   split_ifs with h
   · apply (div_le_iff₀ (by linarith only [h])).mpr
@@ -1116,27 +1131,48 @@ theorem classical_density_exponent_le {σ : ℝ} (hσ : σ ≤ 1) :
 strictly above 12/5 with product below one. A fixed positive additive loss is available
 uniformly up to σ = 4/5 in the lower strip. -/
 theorem density_margin_below_five_twelfths {θ : ℝ} (ht : 0 < θ) (ht' : θ < 5 / 12) :
-    ∃ κ δ : ℝ, 12 / 5 < κ ∧ κ * θ < 1 ∧ 0 < δ ∧ ∀ σ : ℝ, σ ≤ 4 / 5 →
-      (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
-        else 3 * (1 - σ) / (3 * σ - 1)) + δ ≤ κ * (1 - σ) := by
-  obtain ⟨κ, hk, hk'⟩ := exists_between ((lt_div_iff₀ ht).mpr
-    (show 12 / 5 * θ < 1 by linarith only [ht']))
-  refine ⟨κ, (κ - 12 / 5) / 5, hk, (lt_div_iff₀ ht).mp hk',
-    div_pos (sub_pos.mpr hk) (by norm_num only), fun σ hσ => ?_⟩
+    ∃ κ δ : ℝ,
+      12 / 5 < κ ∧
+        κ * θ < 1 ∧
+        0 < δ ∧
+        ∀ σ : ℝ,
+          σ ≤ 4 / 5 →
+            (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + δ ≤
+              κ * (1 - σ) := by
+  obtain ⟨κ, hk, hk'⟩ :=
+    exists_between ((lt_div_iff₀ ht).mpr (show 12 / 5 * θ < 1 by linarith only [ht']))
+  refine
+    ⟨κ, (κ - 12 / 5) / 5, hk, (lt_div_iff₀ ht).mp hk', div_pos (sub_pos.mpr hk) (by norm_num only),
+      fun σ hσ => ?_⟩
   have h := classical_density_exponent_le (hσ.trans (by norm_num only : (4 / 5 : ℝ) ≤ 1))
   nlinarith only [h, mul_nonneg (sub_nonneg.mpr hk.le) (sub_nonneg.mpr hσ)]
 
 /-- Classical fixed-level rectangle estimates with a small additive lower-strip loss
 supply the dyadic ledger bound at a density exponent compatible with θ. -/
 theorem levelDensityAt_of_classical_bounds {θ : ℝ} (ht : 0 < θ) (ht' : θ < 5 / 12) :
-    ∃ κ δ : ℝ, 12 / 5 < κ ∧ κ * θ < 1 ∧ 0 < δ ∧ ∀ σ₀ C : ℝ, 0 ≤ C →
-      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, σ₀ ≤ σ → σ ≤ 1 →
-        let e := if σ ≤ 4 / 5 then
-          (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + δ
-          else 12 / 5 * (1 - σ)
-        (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ C * ((n : ℝ) * J) ^ e) →
-      LevelDensityAt σ₀ κ C := by
+    ∃ κ δ : ℝ,
+      12 / 5 < κ ∧
+        κ * θ < 1 ∧
+          0 < δ ∧
+            ∀ σ₀ C : ℝ,
+              0 ≤ C →
+                (∀ n J : ℕ,
+                    0 < n →
+                      2 ≤ J →
+                        ∀ σ : ℝ,
+                          σ₀ ≤ σ →
+                            σ ≤ 1 →
+                              let e :=
+                                if σ ≤ 4 / 5 then
+                                  (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
+                                    else 3 * (1 - σ) / (3 * σ - 1)) +
+                                    δ
+                                else 12 / 5 * (1 - σ)
+                              (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                                      (fun o ↦ o.1.val + 1 ∣ n)).card :
+                                  ℝ) ≤
+                                C * ((n : ℝ) * J) ^ e) →
+                  LevelDensityAt σ₀ κ C := by
   obtain ⟨κ, δ, hk, hkθ, hd, hstrip⟩ := density_margin_below_five_twelfths ht ht'
   refine ⟨κ, δ, hk, hkθ, hd, fun σ₀ C hC h => ?_⟩
   apply levelDensityAt_of_rectangle
@@ -1144,8 +1180,9 @@ theorem levelDensityAt_of_classical_bounds {θ : ℝ} (ht : 0 < θ) (ht' : θ < 
   apply (h n J hn hJ σ hlo hhi).trans
   apply mul_le_mul_of_nonneg_left _ hC
   apply Real.rpow_le_rpow_of_exponent_le
-  · exact one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hn)
-      (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
+  · exact
+      one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hn)
+        (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
   · by_cases hs : σ ≤ 4 / 5
     · simpa only [ite_eq_left hs] using hstrip σ hs
     · simpa only [ite_eq_right hs] using mul_le_mul_of_nonneg_right hk.le (sub_nonneg.mpr hhi)
@@ -1168,54 +1205,84 @@ theorem exists_common_density_split {θ κ : ℝ} (ht : 0 < θ) (hk : 2 ≤ κ) 
 /-- Below 5/12 the classical rectangle counts need only hold above the chosen split τ.
 The resulting density bound uses the same τ as both weighted zero-sum estimates. -/
 theorem levelDensityAt_common_split {θ : ℝ} (ht : 0 < θ) (ht' : θ < 5 / 12) :
-    ∃ κ δ τ : ℝ, 12 / 5 < κ ∧ κ * θ < 1 ∧ 0 < δ ∧
-      1 / 2 ≤ τ ∧ τ ≤ 1 ∧ θ + τ < 1 ∧ κ * (1 - τ) < 1 ∧ ∀ C : ℝ, 0 ≤ C →
-      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, τ ≤ σ → σ ≤ 1 →
-        let e := if σ ≤ 4 / 5 then
-          (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + δ
-          else 12 / 5 * (1 - σ)
-        (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ C * ((n : ℝ) * J) ^ e) →
-      LevelDensityAt τ κ C := by
+    ∃ κ δ τ : ℝ,
+      12 / 5 < κ ∧
+        κ * θ < 1 ∧
+          0 < δ ∧
+            1 / 2 ≤ τ ∧
+              τ ≤ 1 ∧
+                θ + τ < 1 ∧
+                  κ * (1 - τ) < 1 ∧
+                    ∀ C : ℝ,
+                      0 ≤ C →
+                        (∀ n J : ℕ,
+                            0 < n →
+                              2 ≤ J →
+                                ∀ σ : ℝ,
+                                  τ ≤ σ →
+                                    σ ≤ 1 →
+                                      let e :=
+                                        if σ ≤ 4 / 5 then
+                                          (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
+                                            else 3 * (1 - σ) / (3 * σ - 1)) +
+                                            δ
+                                        else 12 / 5 * (1 - σ)
+                                      (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ
+                                                  J).filter
+                                              (fun o ↦ o.1.val + 1 ∣ n)).card :
+                                          ℝ) ≤
+                                        C * ((n : ℝ) * J) ^ e) →
+                          LevelDensityAt τ κ C := by
   obtain ⟨κ, δ, hk, hr, hd, h⟩ := levelDensityAt_of_classical_bounds ht ht'
-  obtain ⟨τ, hlo, hhi, hm, hu⟩ := exists_common_density_split ht
-    ((by norm_num only : (2 : ℝ) ≤ 12 / 5).trans hk.le) hr
+  obtain ⟨τ, hlo, hhi, hm, hu⟩ :=
+    exists_common_density_split ht ((by norm_num only : (2 : ℝ) ≤ 12 / 5).trans hk.le) hr
   exact ⟨κ, δ, τ, hk, hr, hd, hlo, hhi, hm, hu, h τ⟩
 
 /-- On the lower density strip, the two classical exponents cross at three quarters.
 Even at the crossing their minimum leaves an additive exponent loss of 1/4000
 within the exponent used for the coefficient-2.31 construction. -/
 theorem lower_strip_density_exponent {σ : ℝ} (hσ : σ ≤ 4 / 5) :
-    (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
-      else 3 * (1 - σ) / (3 * σ - 1)) + 1 / 4000 ≤ 2401 / 1000 * (1 - σ) := by
+    (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + 1 / 4000 ≤
+      2401 / 1000 * (1 - σ) := by
   split_ifs with hs
   · have hd : 0 < 2 - σ := by linarith only [hs]
     rw [← le_sub_iff_add_le, div_le_iff₀ hd]
     nlinarith only [mul_nonneg (sub_nonneg.mpr hs)
-      (show 0 ≤ 2401 / 1000 * (1 - σ) + 1 / 1000 by linarith only [hs])]
+        (show 0 ≤ 2401 / 1000 * (1 - σ) + 1 / 1000 by linarith only [hs])]
   · have hd : 0 < 3 * σ - 1 := by linarith only [lt_of_not_ge hs]
     rw [← le_sub_iff_add_le, div_le_iff₀ hd]
     nlinarith only [mul_nonneg (sub_nonneg.mpr (le_of_not_ge hs))
-      (show 0 ≤ 3 * (2401 / 1000) * (1 - σ) - 1 / 500 by linarith only [hσ])]
+        (show 0 ≤ 3 * (2401 / 1000) * (1 - σ) - 1 / 500 by linarith only [hσ])]
 
 /-- Fixed-level rectangle counts with the two lower-strip exponents and a uniform
 additive loss of 1/4000 suffice when the upper strip has a log-free bound of
 exponent 12/5. Compare each power directly at the product of modulus and height. -/
 theorem levelDensity231_of_classical_bounds {C : ℝ} (hC : 0 ≤ C)
-    (h : ∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, 73 / 125 ≤ σ → σ ≤ 1 →
-      let e := if σ ≤ 4 / 5 then
-        (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + 1 / 4000
-        else 12 / 5 * (1 - σ)
-      (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-        (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ C * ((n : ℝ) * J) ^ e) :
+    (h :
+      ∀ n J : ℕ,
+        0 < n →
+          2 ≤ J →
+            ∀ σ : ℝ,
+              73 / 125 ≤ σ →
+                σ ≤ 1 →
+                  let e :=
+                    if σ ≤ 4 / 5 then
+                      (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) +
+                        1 / 4000
+                    else 12 / 5 * (1 - σ)
+                  (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                          (fun o ↦ o.1.val + 1 ∣ n)).card :
+                      ℝ) ≤
+                    C * ((n : ℝ) * J) ^ e) :
     LevelDensity231 C := by
   apply levelDensity231_of_rectangle
   intro n J hn hJ σ hlo hhi
   apply (h n J hn hJ σ hlo hhi).trans
   apply mul_le_mul_of_nonneg_left _ hC
   apply Real.rpow_le_rpow_of_exponent_le
-  · exact one_le_mul_of_one_le_of_one_le (by exact_mod_cast hn)
-      (by exact_mod_cast (show 1 ≤ J from (by decide : 1 ≤ 2).trans hJ))
+  · exact
+      one_le_mul_of_one_le_of_one_le (by exact_mod_cast hn)
+        (by exact_mod_cast (show 1 ≤ J from (by decide : 1 ≤ 2).trans hJ))
   · by_cases hs : σ ≤ 4 / 5
     · rw [ite_eq_left hs]
       exact lower_strip_density_exponent hs
@@ -1225,13 +1292,12 @@ theorem levelDensity231_of_classical_bounds {C : ℝ} (hC : 0 ≤ C)
 /-- A fixed-level dyadic density estimate above a common split gives the full
 coupled theta window at exponent θ, with a uniformly bounded exceptional set. -/
 theorem eventually_theta_window_of_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (hθ : 0 ≤ θ)
-    (hhalf : 1 / 2 ≤ τ) (hm : θ + τ < 1) (hA : 0 ≤ A) (hd : 0 < d)
-    (hsave : A * θ ≤ 1 - d) (hs : A * (1 - τ) < 1) (hcount : LevelDensityAt τ A C) :
+    (hhalf : 1 / 2 ≤ τ) (hm : θ + τ < 1) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
+    (hs : A * (1 - τ) < 1) (hcount : LevelDensityAt τ A C) :
     ∃ B : ℕ,
       ∀ᶠ X : ℝ in Filter.atTop,
         ∃ E : Finset ℕ,
-          E.card ≤ B ∧
-            (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow θ X E := by
+          E.card ≤ B ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow θ X E := by
   obtain ⟨b, hb, H, hH, Y, hY, hf⟩ :=
     DirichletLFunction.LogFreeDensity.halfFamily_small_of_density (κ := 4) (k := 2)
       (by norm_num only : (0 : ℝ) < 1 / 120) (by norm_num only) hC hθ hhalf hm hA hd hsave hs
@@ -1304,11 +1370,12 @@ theorem eventually_theta_window_231 {C : ℝ} (hC : 0 ≤ C) (hd : LevelDensity2
         ∃ E : Finset ℕ,
           E.card ≤ B ∧
             (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow (83 / 200) X E := by
-  exact eventually_theta_window_of_density (d := 3 / 1000) hC (by norm_num only)
-    DirichletLFunction.LogFreeDensity.level_strip_split_231.1
-    DirichletLFunction.LogFreeDensity.level_strip_split_231.2.1 (by norm_num only)
-    (by norm_num only)
-    (by norm_num only) DirichletLFunction.LogFreeDensity.level_strip_split_231.2.2 hd
+  exact
+    eventually_theta_window_of_density (d := 3 / 1000) hC (by norm_num only)
+      DirichletLFunction.LogFreeDensity.level_strip_split_231.1
+      DirichletLFunction.LogFreeDensity.level_strip_split_231.2.1 (by norm_num only)
+      (by norm_num only) (by norm_num only)
+      DirichletLFunction.LogFreeDensity.level_strip_split_231.2.2 hd
 
 /-- A residual divisor-ledger weight at most x/5760 suffices for the progression
 theta lower bound at level exponent 83/200. The half-scale scalar error uses the
@@ -1486,9 +1553,8 @@ theorem divisor_remainder_all_heights_iff {τ β b : ℝ} (hb : 0 ≤ b) :
 /-- For sufficiently large scales, controlling only the intersection of the two residual
 packets by x/D for D greater than 5760 gives the theta bound outside the exceptional conductors. -/
 theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
-    (hβ : β < 11829397 / 20000000) (hb : 0 < b) (D : ℝ := 11520)
-    (hD : 5760 < D := by norm_num only) (γ : ℝ := 11824397 / 20000000)
-    (hγ : γ < 11833547 / 20000000 := by norm_num only)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b) (D : ℝ := 11520) (hD : 5760 < D := by norm_num only)
+    (γ : ℝ := 11824397 / 20000000) (hγ : γ < 11833547 / 20000000 := by norm_num only)
     (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
     ∃ H : ℕ,
       0 < H ∧
@@ -1517,13 +1583,12 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
                                       (fun o ↦
                                         (v o).re < 1 - b / Real.log R ∧
                                           (β < (v o).re ∨ H < |(v o).im|) ∧
-                                          ¬DirichletLFunction.LogFreeDensity.inConductorEdge
-                                            x δ o ∧
-                                          1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x +
-                                            (v o).re ∧
+                                          ¬DirichletLFunction.LogFreeDensity.inConductorEdge x δ o ∧
+                                          1 - δ <
+                                            Real.log (o.1.val + 1 : ℕ) / Real.log x + (v o).re ∧
                                           (γ < (v o).re ∨
                                             DirichletLFunction.LogFreeDensity.initialPacketHeight
-                                              (o.1.val + 1) <
+                                                (o.1.val + 1) <
                                               (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
                                   x ^ (v o).re / ‖v o‖) ≤
                                 x / D →
@@ -1535,8 +1600,7 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
   obtain ⟨V, hV⟩ :=
     Filter.eventually_atTop.mp
       (DirichletLFunction.LogFreeDensity.conductor_edge_remainder
-        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD))
-        γ hγ δ hδ)
+        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)) γ hγ δ hδ)
   refine ⟨H, hH, max Y V, hY.trans (le_max_left _ _), ?_⟩
   filter_upwards [hf] with R hR
   intro x hx hr n _ hn hm hav S v hrest
@@ -1579,11 +1643,10 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
                           (v o).re < 1 - b / Real.log R ∧
                             (β < (v o).re ∨ H < |(v o).im|) ∧
                             ¬DirichletLFunction.LogFreeDensity.inConductorEdge x δ o ∧
-                            1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x +
-                              (v o).re ∧
+                            1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (v o).re ∧
                             (γ < (v o).re ∨
-                              DirichletLFunction.LogFreeDensity.initialPacketHeight
-                                (o.1.val + 1) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
+                              DirichletLFunction.LogFreeDensity.initialPacketHeight (o.1.val + 1) <
+                                (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
                     x ^ (v o).re / ‖v o‖) ≤
                   x / D
 
@@ -1591,16 +1654,15 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
 window. The discarded strip uses the positive difference between x/5760 and x/D. -/
 theorem divisor_window_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ ≤ 1) (H : ℕ)
     (D : ℝ := 11520) (hD : 5760 < D := by norm_num only) (γ : ℝ := 11824397 / 20000000)
-    (hγ : γ < 11833547 / 20000000 := by norm_num only)
-    (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
+    (hγ : γ < 11833547 / 20000000 := by norm_num only) (δ : ℝ := 1 / 1000)
+    (hδ : 0 < δ := by norm_num only) :
     ∀ᶠ X : ℝ in Filter.atTop,
       LogHeightRemainderWindow τ β b H X D γ δ → DivisorRemainderWindow τ β b H X := by
   classical
   obtain ⟨Y, hY⟩ :=
     Filter.eventually_atTop.mp
       (DirichletLFunction.LogFreeDensity.conductor_edge_remainder
-        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD))
-        γ hγ δ hδ)
+        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)) γ hγ δ hδ)
   have hp : (0 : ℝ) < 1 - 83 / 200 := by norm_num only
   filter_upwards [(tendsto_rpow_atTop hp).eventually_ge_atTop (max Y 1)] with X hX
   intro hlog x hxl hxu n hn hprod hav

@@ -242,79 +242,115 @@ theorem eventually_theta_of_GRH (hg : GRH.GeneralizedRiemannHypothesis) {α : �
 squarefree seed moduli for all sufficiently large admissible seed counts. Their prime
 factors exceed the trimming cutoff and their Carmichael function divides the shared
 quotient times the primorial. -/
-theorem eventually_seed_modulus_GRH (hg : GRH.GeneralizedRiemannHypothesis)
-    {r b θ η : ℝ} {C : ℕ} (hC : 0 < C) (hr : 0 < r) (hr₁ : r < 1)
-    (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ) (hθ' : θ < 1 / 2) (hη : 0 < η) :
-    ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
-      let X := Real.exp ((r / θ + η) * (z : ℝ))
-      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-      ∀ t : ℕ, t₀ ≤ t → (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
-        ∃ k L : ℕ, 0 < k ∧ k ≤ ⌈X ^ (1 - θ)⌉₊ ∧ Squarefree L ∧
-          t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
-          (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
-          ArithmeticFunction.carmichael L ∣ k * N ∧ ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
+theorem eventually_seed_modulus_GRH (hg : GRH.GeneralizedRiemannHypothesis) {r b θ η : ℝ} {C : ℕ}
+    (hC : 0 < C) (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ)
+    (hθ' : θ < 1 / 2) (hη : 0 < η) :
+    ∃ t₀ : ℕ,
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp ((r / θ + η) * (z : ℝ))
+        let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+        ∀ t : ℕ,
+          t₀ ≤ t →
+            (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
+            ∃ k L : ℕ,
+              0 < k ∧
+                k ≤ ⌈X ^ (1 - θ)⌉₊ ∧
+                Squarefree L ∧
+                t ≤ 2 * L.primeFactors.card ∧
+                L.primeFactors.card ≤ t ∧
+                (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+                ArithmeticFunction.carmichael L ∣ k * N ∧
+                ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
   obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp (eventually_theta_of_GRH hg hθ')
   obtain ⟨t₀, ht₀⟩ := Filter.eventually_atTop.mp (eventually_primeCounting_mul_le_half C hC)
   refine ⟨max 1 t₀, ?_⟩
-  filter_upwards [eventually_shared_seed_primes hr hr₁ hb hbe hθ (by linarith only [hθ']) hη hY]
-    with z hseed
+  filter_upwards [eventually_shared_seed_primes hr hr₁ hb hbe hθ (by linarith only [hθ']) hη
+      hY] with
+    z hseed
   dsimp only at hseed ⊢
   intro t ht htarget
-  exact seed_modulus_at hC ((le_max_left 1 t₀).trans ht) (ht₀ t ((le_max_right 1 t₀).trans ht))
-    (hseed t htarget)
+  exact
+    seed_modulus_at hC ((le_max_left 1 t₀).trans ht) (ht₀ t ((le_max_right 1 t₀).trans ht))
+      (hseed t htarget)
 
 /-- Every coefficient above the golden-ratio threshold admits a GRH seed modulus
 with both a strict seed-count margin and a strict size margin at the same scale. -/
-theorem exists_seed_modulus_scale_GRH (hg : GRH.GeneralizedRiemannHypothesis)
-    {A : ℝ} {C : ℕ} (hC : 0 < C) (hA : 1 / Real.log Real.goldenRatio < A) :
-    ∃ r b θ η K : ℝ, r ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧ 0 < θ ∧ θ < 1 / 2 ∧ 0 < η ∧
-      0 < b ∧ 0 < K ∧ 1 < b * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A ∧
-      ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
-        let X := Real.exp ((r / θ + η) * (z : ℝ))
-        let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-        ∀ t : ℕ, t₀ ≤ t → (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
-          ∃ k L : ℕ, 0 < k ∧ k ≤ ⌈X ^ (1 - θ)⌉₊ ∧ Squarefree L ∧
-            t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
-            (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
-            ArithmeticFunction.carmichael L ∣ k * N ∧
-              ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
-  obtain ⟨r, hr, θ, α, η, K, ht, ht', hα, hα', hη, hlow, hhigh⟩ :=
-    exists_grh_seed_parameters hA
+theorem exists_seed_modulus_scale_GRH (hg : GRH.GeneralizedRiemannHypothesis) {A : ℝ} {C : ℕ}
+    (hC : 0 < C) (hA : 1 / Real.log Real.goldenRatio < A) :
+    ∃ r b θ η K : ℝ,
+      r ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧
+        0 < θ ∧
+          θ < 1 / 2 ∧
+            0 < η ∧
+              0 < b ∧
+                0 < K ∧
+                  1 < b * K ∧
+                    (1 + (1 - θ) * (r / θ + η)) * K < A ∧
+                      ∃ t₀ : ℕ,
+                        ∀ᶠ z : ℕ in Filter.atTop,
+                          let X := Real.exp ((r / θ + η) * (z : ℝ))
+                          let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+                          ∀ t : ℕ,
+                            t₀ ≤ t →
+                              (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
+                              ∃ k L : ℕ,
+                                0 < k ∧
+                                  k ≤ ⌈X ^ (1 - θ)⌉₊ ∧
+                                  Squarefree L ∧
+                                  t ≤ 2 * L.primeFactors.card ∧
+                                  L.primeFactors.card ≤ t ∧
+                                  (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+                                  ArithmeticFunction.carmichael L ∣ k * N ∧
+                                  ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
+  obtain ⟨r, hr, θ, α, η, K, ht, ht', hα, hα', hη, hlow, hhigh⟩ := exists_grh_seed_parameters hA
   have hr₁ : r < 1 := hr.2.trans (by norm_num only)
   have he : 0 < seedEntropy r := by
     unfold seedEntropy
-    exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr.1 (Real.log_neg hr.1 hr₁))
-      (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
-        (sub_lt_self _ hr.1))))
+    exact
+      neg_pos.mpr
+        (add_neg (mul_neg_of_pos_of_neg hr.1 (Real.log_neg hr.1 hr₁))
+          (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁)
+            (Real.log_neg (sub_pos.mpr hr₁) (sub_lt_self _ hr.1))))
   have hb := mul_pos hα he
-  exact ⟨r, α * seedEntropy r, θ, η, K, hr, ht, ht', hη, hb,
-    pos_of_mul_pos_right (zero_lt_one.trans hlow) hb.le, hlow, hhigh,
-    eventually_seed_modulus_GRH hg hC hr.1 hr₁ hb (mul_lt_of_lt_one_left he hα') ht ht' hη⟩
+  exact
+    ⟨r, α * seedEntropy r, θ, η, K, hr, ht, ht', hη, hb,
+      pos_of_mul_pos_right (zero_lt_one.trans hlow) hb.le, hlow, hhigh,
+      eventually_seed_modulus_GRH hg hC hr.1 hr₁ hb (mul_lt_of_lt_one_left he hα') ht ht' hη⟩
 
 /-- At any GRH distribution exponent below one half, the seed modulus has both
 the concentration bound and enough fixed-factor divisors for the second-stage sieve. -/
-theorem eventually_second_stage_GRH (hg : GRH.GeneralizedRiemannHypothesis)
-    {r b θ η ε : ℝ} {C : ℕ} (hC : 0 < C) (hr : 0 < r) (hr₁ : r < 1)
-    (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ) (hθ' : θ < 1 / 2)
-    (hη : 0 < η) (hε : 0 < ε) :
-    ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
-      let X := Real.exp ((r / θ + η) * (z : ℝ))
-      ∀ t : ℕ, t₀ ≤ t → (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
-        ∃ L : ℕ, Squarefree L ∧ t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
-          (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
-          (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
-            Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ)) ∧
-          (∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊) ∧
-          ∀ s : ℕ, L.primeFactors.card.choose s ≤ (restrictedDivisors L (⌊X⌋₊ ^ s)).card := by
+theorem eventually_second_stage_GRH (hg : GRH.GeneralizedRiemannHypothesis) {r b θ η ε : ℝ} {C : ℕ}
+    (hC : 0 < C) (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ)
+    (hθ' : θ < 1 / 2) (hη : 0 < η) (hε : 0 < ε) :
+    ∃ t₀ : ℕ,
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp ((r / θ + η) * (z : ℝ))
+        ∀ t : ℕ,
+          t₀ ≤ t →
+            (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
+            ∃ L : ℕ,
+              Squarefree L ∧
+                t ≤ 2 * L.primeFactors.card ∧
+                L.primeFactors.card ≤ t ∧
+                (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+                (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+                  Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ)) ∧
+                (∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊) ∧
+                ∀ s : ℕ, L.primeFactors.card.choose s ≤ (restrictedDivisors L (⌊X⌋₊ ^ s)).card := by
   obtain ⟨t₀, ht₀⟩ := eventually_seed_modulus_GRH hg hC hr hr₁ hb hbe hθ hθ' hη
   refine ⟨t₀, ?_⟩
-  filter_upwards [ht₀, eventually_seed_concentration (b := b) (add_pos (div_pos hr hθ) hη).le
-    (show 0 ≤ 1 - θ by linarith only [hθ']) hε] with z hm hc
+  filter_upwards [ht₀,
+    eventually_seed_concentration (b := b) (add_pos (div_pos hr hθ) hη).le
+      (show 0 ≤ 1 - θ by linarith only [hθ']) hε] with
+    z hm hc
   dsimp only at hm hc ⊢
   intro t ht hT
   obtain ⟨k, L, hk, hkX, hsq, hhalf, hcard, hrec, hd, hp⟩ := hm t ht hT
-  refine ⟨L, hsq, hhalf, hcard, hrec, hc k L hk hkX hd hsq ((Nat.cast_le.mpr hcard).trans hT)
-    (fun p h => (Nat.cast_le.mpr (hp p h).2).trans (Nat.floor_le (Real.exp_pos _).le)), hp, ?_⟩
+  refine
+    ⟨L, hsq, hhalf, hcard, hrec,
+      hc k L hk hkX hd hsq ((Nat.cast_le.mpr hcard).trans hT)
+        (fun p h => (Nat.cast_le.mpr (hp p h).2).trans (Nat.floor_le (Real.exp_pos _).le)),
+      hp, ?_⟩
   exact fun s => choose_le_seed_power_count hsq (fun p h => (hp p h).2)
 
 /-- At logarithmic scale at least ten million the exponent gap
@@ -534,63 +570,89 @@ theorem theta_four_fifth_power_GRH (hg : GRH.GeneralizedRiemannHypothesis) {u : 
 
 /-- For general seed rates under GRH, the two-stage sieve produces primes congruent
 to three modulo four as soon as the binomial count covers the requested targets. -/
-theorem eventually_two_stage_sieve_GRH (hg : GRH.GeneralizedRiemannHypothesis)
-    {r b θ η ε B : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (hbe : b < seedEntropy r)
-    (hθ : 0 < θ) (hθ' : θ < 1 / 2) (hη : 0 < η) (hε : 0 < ε) :
-    ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
-      let x := ⌊Real.exp ((r / θ + η) * (z : ℝ))⌋₊
-      let R := Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ))
-      ∀ t s : ℕ, t₀ ≤ t → 2 ≤ s → (t : ℝ) ≤ Real.exp (b * (z / Real.log z)) →
-        let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
-        (∀ M T q : ℕ, t ≤ 2 * M → (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
-          16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < (M.choose s : ℝ)) →
-        ∀ T q : ℕ, (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
-          ∃ L, 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ p ∈ L.primeFactors, p ≤ x) ∧
-            (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
-            ∃ k ∈ positiveCoprimeParameters L (u ^ 3), ∃ P : Finset ℕ, T < P.card ∧
-              ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
-                ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
-  obtain ⟨t₀, hm⟩ := eventually_second_stage_GRH hg (C := 60) (by decide) hr hr₁ hb hbe
-    hθ hθ' hη hε
-  have hx := tendsto_nat_floor_atTop.comp (Real.tendsto_exp_atTop.comp
-    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop (add_pos (div_pos hr hθ) hη)))
+theorem eventually_two_stage_sieve_GRH (hg : GRH.GeneralizedRiemannHypothesis) {r b θ η ε B : ℝ}
+    (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ) (hθ' : θ < 1 / 2)
+    (hη : 0 < η) (hε : 0 < ε) :
+    ∃ t₀ : ℕ,
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let x := ⌊Real.exp ((r / θ + η) * (z : ℝ))⌋₊
+        let R := Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ))
+        ∀ t s : ℕ,
+          t₀ ≤ t →
+            2 ≤ s →
+              (t : ℝ) ≤ Real.exp (b * (z / Real.log z)) →
+                let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+                (∀ M T q : ℕ,
+                    t ≤ 2 * M →
+                      (T : ℝ) ≤ Real.exp (B * s) →
+                      (q : ℝ) ≤ Real.exp (B * s) →
+                      16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < (M.choose s : ℝ)) →
+                  ∀ T q : ℕ,
+                    (T : ℝ) ≤ Real.exp (B * s) →
+                      (q : ℝ) ≤ Real.exp (B * s) →
+                      ∃ L,
+                        2 < L ∧
+                          3 ≤ ArithmeticFunction.carmichael L ∧
+                          (∀ p ∈ L.primeFactors, p ≤ x) ∧
+                          (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
+                          ∃ k ∈ positiveCoprimeParameters L (u ^ 3),
+                            ∃ P : Finset ℕ,
+                              T < P.card ∧
+                                ∀ p ∈ P,
+                                  Nat.Prime p ∧
+                                    p ≤ u ^ 5 ∧
+                                    p % 4 = 3 ∧ ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+  obtain ⟨t₀, hm⟩ := eventually_second_stage_GRH hg (C := 60) (by decide) hr hr₁ hb hbe hθ hθ' hη hε
+  have hx :=
+    tendsto_nat_floor_atTop.comp
+      (Real.tendsto_exp_atTop.comp
+        ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop (add_pos (div_pos hr hθ) hη)))
   refine ⟨max 2 t₀, ?_⟩
   filter_upwards [hm, hx.eventually_ge_atTop (2 ^ 56),
     hx.eventually_ge_atTop ⌈Real.exp 10000000⌉₊] with z hm hx₁ hx₂
   dsimp only at hm ⊢
   intro t s ht hs hT hmargin
   obtain ⟨L, hsq, hhalf, _, hrec, hc, hp, _⟩ := hm t ((le_max_right _ _).trans ht) hT
-  apply two_stage_primes_at hx₁ hs ((le_max_left _ _).trans ht)
-    ⟨L, hsq, hhalf, hrec, hc, hp⟩ _ hmargin
-  exact fun u hu => theta_four_fifth_power_GRH hg
-    ((Nat.le_ceil _).trans (Nat.cast_le.mpr (hx₂.trans hu)))
+  apply
+    two_stage_primes_at hx₁ hs ((le_max_left _ _).trans ht) ⟨L, hsq, hhalf, hrec, hc, hp⟩ _ hmargin
+  exact fun u hu =>
+    theta_four_fifth_power_GRH hg ((Nat.le_ceil _).trans (Nat.cast_le.mpr (hx₂.trans hu)))
 
 /-- Under GRH, two distinct positive rates below entropy give the second-stage primes
 at every fixed nonnegative target exponent. The larger rate counts seed factors and
 the smaller rate selects factors, absorbing the sieve loss. -/
-theorem eventually_two_stage_primes_GRH (hg : GRH.GeneralizedRiemannHypothesis)
-    {r b θ η ε B : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (hbe : b < seedEntropy r)
-    (hθ : 0 < θ) (hθ' : θ < 1 / 2) (hη : 0 < η) (hε : 0 < ε) (hB : 0 ≤ B) :
+theorem eventually_two_stage_primes_GRH (hg : GRH.GeneralizedRiemannHypothesis) {r b θ η ε B : ℝ}
+    (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ) (hθ' : θ < 1 / 2)
+    (hη : 0 < η) (hε : 0 < ε) (hB : 0 ≤ B) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let x := ⌊Real.exp ((r / θ + η) * (z : ℝ))⌋₊
       let R := Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ))
       let s := ⌊Real.exp (b * ((z : ℝ) / Real.log z))⌋₊
       let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
-      ∀ T q : ℕ, (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
-        ∃ L, 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ p ∈ L.primeFactors, p ≤ x) ∧
-          (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
-          ∃ k ∈ positiveCoprimeParameters L (u ^ 3), ∃ P : Finset ℕ, T < P.card ∧
-            ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
-              ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+      ∀ T q : ℕ,
+        (T : ℝ) ≤ Real.exp (B * s) →
+          (q : ℝ) ≤ Real.exp (B * s) →
+          ∃ L,
+            2 < L ∧
+              3 ≤ ArithmeticFunction.carmichael L ∧
+              (∀ p ∈ L.primeFactors, p ≤ x) ∧
+              (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
+              ∃ k ∈ positiveCoprimeParameters L (u ^ 3),
+                ∃ P : Finset ℕ,
+                  T < P.card ∧
+                    ∀ p ∈ P,
+                      Nat.Prime p ∧
+                        p ≤ u ^ 5 ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
   obtain ⟨a, hba, ha⟩ := exists_between hbe
-  obtain ⟨t₀, ht⟩ := eventually_two_stage_sieve_GRH (B := B) hg hr hr₁ (hb.trans hba) ha
-    hθ hθ' hη hε
+  obtain ⟨t₀, ht⟩ :=
+    eventually_two_stage_sieve_GRH (B := B) hg hr hr₁ (hb.trans hba) ha hθ hθ' hη hε
   filter_upwards [ht, eventually_seed_sieve_margin (add_pos (div_pos hr hθ) hη).le hb hba hB,
     eventually_floor_exp_scale_ge (hb.trans hba), eventually_floor_exp_scale_ge hb,
     Filter.eventually_ge_atTop (max t₀ 2)] with z ht hm hza hzb hz
   dsimp only at ht hm ⊢
-  exact ht _ _ (((le_max_left _ _).trans hz).trans hza) (((le_max_right _ _).trans hz).trans hzb)
-    (Nat.floor_le (Real.exp_pos _).le) hm
+  exact
+    ht _ _ (((le_max_left _ _).trans hz).trans hza) (((le_max_right _ _).trans hz).trans hzb)
+      (Nat.floor_le (Real.exp_pos _).le) hm
 
 /-- At a fixed primorial scale under GRH, the explicit seed and theta estimates
 supply both stages at the indicated logarithmic cutoff for `0 ≤ B ≤ 3`. -/

@@ -17,7 +17,8 @@ public section
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- Entropy of retaining a fraction `r` of the initial primorial factors. -/
-@[expose] noncomputable def seedEntropy (r : ℝ) : ℝ :=
+@[expose]
+noncomputable def seedEntropy (r : ℝ) : ℝ :=
   -(r * Real.log r + (1 - r) * Real.log (1 - r))
 
 /-- The entropy at one third equals the normalized coefficient of the
@@ -86,9 +87,8 @@ private theorem weighted_log_ratio_le {r p : ℝ} (hr : 0 < r) (hp : 0 < p) :
 
 /-- On the open unit interval the seed entropy lies below its tangent at p.
 This gives the sharp coefficient when the affine numerator matches the tangent. -/
-theorem seedEntropy_le_crossEntropy {r p : ℝ} (hr : 0 < r) (hr' : r < 1)
-    (hp : 0 < p) (hp' : p < 1) :
-    seedEntropy r ≤ -(r * Real.log p + (1 - r) * Real.log (1 - p)) := by
+theorem seedEntropy_le_crossEntropy {r p : ℝ} (hr : 0 < r) (hr' : r < 1) (hp : 0 < p)
+    (hp' : p < 1) : seedEntropy r ≤ -(r * Real.log p + (1 - r) * Real.log (1 - p)) := by
   unfold seedEntropy
   linarith only [weighted_log_ratio_le hr hp,
     weighted_log_ratio_le (sub_pos.mpr hr') (sub_pos.mpr hp')]
@@ -113,8 +113,7 @@ theorem grh_entropy_coefficient_min :
     rw [sub_mul, one_mul, inv_mul_cancel₀ (sq_pos_of_pos hφ₀).ne', pow_two, ← mul_assoc,
       inv_mul_cancel₀ hφ₀.ne', one_mul]
     nlinarith only [hsq]
-  have he (r : ℝ) : -(r * Real.log p + (1 - r) * Real.log (1 - p)) =
-      (1 + r) * Real.log φ := by
+  have he (r : ℝ) : -(r * Real.log p + (1 - r) * Real.log (1 - p)) = (1 + r) * Real.log φ := by
     simp only [hcomp, p, Real.log_inv, Real.log_pow, Nat.cast_ofNat]
     ring
   have hl := Real.log_pos hφ
@@ -126,9 +125,11 @@ theorem grh_entropy_coefficient_min :
     have hr' : r < 1 := by linarith only [hrh]
     have hent : 0 < seedEntropy r := by
       unfold seedEntropy
-      exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr'))
-        (mul_neg_of_pos_of_neg (sub_pos.mpr hr')
-          (Real.log_neg (sub_pos.mpr hr') (by linarith only [hr]))))
+      exact
+        neg_pos.mpr
+          (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr'))
+            (mul_neg_of_pos_of_neg (sub_pos.mpr hr')
+              (Real.log_neg (sub_pos.mpr hr') (by linarith only [hr]))))
     apply (div_le_div_iff₀ hl hent).mpr
     rw [one_mul]
     exact (seedEntropy_le_crossEntropy hr hr' hp (by linarith only [hhalf])).trans_eq (he r)
@@ -143,13 +144,14 @@ theorem grh_entropy_coefficient_inf :
 satisfying `p^5 = (1-p)^12`. The polynomial sign change locates it between one
 third and two fifths, and the entropy tangent certifies global minimality. -/
 theorem unconditional_entropy_coefficient_min :
-    ∃ p ∈ Set.Icc (1 / 3 : ℝ) (2 / 5), p ^ 5 = (1 - p) ^ 12 ∧
-      IsLeast ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2))
-        (1 / (-Real.log (1 - p))) := by
+    ∃ p ∈ Set.Icc (1 / 3 : ℝ) (2 / 5),
+      p ^ 5 = (1 - p) ^ 12 ∧
+        IsLeast ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2))
+          (1 / (-Real.log (1 - p))) := by
   let f (p : ℝ) := p ^ 5 - (1 - p) ^ 12
-  have hf : Continuous f := by unfold f; fun_prop
-  have hz : 0 ∈ Set.Icc (f (1 / 3)) (f (2 / 5)) := by
-    constructor <;> norm_num only [f]
+  have hf : Continuous f := by
+    unfold f; fun_prop
+  have hz : 0 ∈ Set.Icc (f (1 / 3)) (f (2 / 5)) := by constructor <;> norm_num only [f]
   obtain ⟨p, hp, hroot⟩ := intermediate_value_Icc (by norm_num only) hf.continuousOn hz
   have hpow := sub_eq_zero.mp hroot
   have hp₀ : 0 < p := (by norm_num only : (0 : ℝ) < 1 / 3).trans_le hp.1
@@ -157,8 +159,8 @@ theorem unconditional_entropy_coefficient_min :
   have hp₁ : p < 1 := hp₂.trans (by norm_num only)
   have hlog := congrArg Real.log hpow
   rw [Real.log_pow, Real.log_pow] at hlog
-  have htangent (r : ℝ) : -(r * Real.log p + (1 - r) * Real.log (1 - p)) =
-      (1 + 7 / 5 * r) * (-Real.log (1 - p)) := by
+  have htangent (r : ℝ) :
+    -(r * Real.log p + (1 - r) * Real.log (1 - p)) = (1 + 7 / 5 * r) * (-Real.log (1 - p)) := by
     have h : Real.log p = 12 / 5 * Real.log (1 - p) := by
       norm_num only [Nat.cast_ofNat] at hlog
       linarith only [hlog]
@@ -173,20 +175,21 @@ theorem unconditional_entropy_coefficient_min :
     have hr₁ : r < 1 := hr₂.trans (by norm_num only)
     have hpos : 0 < seedEntropy r := by
       unfold seedEntropy
-      exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr₁))
-        (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
-          (sub_lt_self 1 hr))))
+      exact
+        neg_pos.mpr
+          (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr₁))
+            (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁)
+              (Real.log_neg (sub_pos.mpr hr₁) (sub_lt_self 1 hr))))
     apply (div_le_div_iff₀ hl hpos).mpr
     rw [one_mul]
     exact (seedEntropy_le_crossEntropy hr hr₁ hp₀ hp₁).trans_eq (htangent r)
 
 /-- The polynomial characterizing the unconditional optimum has at most one
 root in the unit interval: the left power increases and the right power decreases. -/
-theorem seed_fraction_unique {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1)
-    (hq : q ∈ Set.Icc (0 : ℝ) 1) (he : p ^ 5 = (1 - p) ^ 12)
-    (hf : q ^ 5 = (1 - q) ^ 12) : p = q := by
+theorem seed_fraction_unique {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (hq : q ∈ Set.Icc (0 : ℝ) 1)
+    (he : p ^ 5 = (1 - p) ^ 12) (hf : q ^ 5 = (1 - q) ^ 12) : p = q := by
   have mono {x y : ℝ} (hx : 0 ≤ x) (hy : y ≤ 1) (h : x < y) :
-      x ^ 5 - (1 - x) ^ 12 < y ^ 5 - (1 - y) ^ 12 := by
+    x ^ 5 - (1 - x) ^ 12 < y ^ 5 - (1 - y) ^ 12 := by
     linarith only [pow_lt_pow_left₀ h hx (by decide : (5 : ℕ) ≠ 0),
       pow_le_pow_left₀ (sub_nonneg.mpr hy) (sub_le_sub_left h.le 1) 12]
   apply le_antisymm
@@ -206,30 +209,35 @@ theorem unconditional_entropy_coefficient_inf {p : ℝ} (hp : p ∈ Set.Icc (0 :
     sInf ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2)) =
       1 / (-Real.log (1 - p)) := by
   obtain ⟨q, hq, hf, hmin⟩ := unconditional_entropy_coefficient_min
-  have hq' : q ∈ Set.Icc (0 : ℝ) 1 := ⟨(by norm_num only : (0 : ℝ) ≤ 1 / 3).trans hq.1,
-    hq.2.trans (by norm_num only)⟩
+  have hq' : q ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨(by norm_num only : (0 : ℝ) ≤ 1 / 3).trans hq.1, hq.2.trans (by norm_num only)⟩
   exact seed_fraction_unique hp hq' he hf ▸ hmin.csInf_eq
 
 /-- A strict coefficient margin at the limiting distribution exponent survives simultaneous
 losses in distribution, retained entropy, and seed size. The scale K then satisfies both
 strict inequalities needed for rounding. -/
-theorem exists_seed_parameters {r θ₀ A : ℝ} (hr : 0 < r) (hr' : r < 1 / 2)
-    (hθ : 0 < θ₀) (hθ' : θ₀ ≤ 1)
-    (hA : (1 + (1 - θ₀) * (r / θ₀)) / seedEntropy r < A) :
-    ∃ θ α η K : ℝ, 0 < θ ∧ θ < θ₀ ∧ 0 < α ∧ α < 1 ∧ 0 < η ∧
-      1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
+theorem exists_seed_parameters {r θ₀ A : ℝ} (hr : 0 < r) (hr' : r < 1 / 2) (hθ : 0 < θ₀)
+    (hθ' : θ₀ ≤ 1) (hA : (1 + (1 - θ₀) * (r / θ₀)) / seedEntropy r < A) :
+    ∃ θ α η K : ℝ,
+      0 < θ ∧
+        θ < θ₀ ∧
+        0 < α ∧
+        α < 1 ∧ 0 < η ∧ 1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
   have hr₁ : r < 1 := by linarith only [hr']
   have he : 0 < seedEntropy r := by
     unfold seedEntropy
-    exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr₁))
-      (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
-        (by linarith only [hr]))))
+    exact
+      neg_pos.mpr
+        (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr₁))
+          (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁)
+            (Real.log_neg (sub_pos.mpr hr₁) (by linarith only [hr]))))
   let f (t : ℝ) := 1 + (1 - (θ₀ - t)) * (r / (θ₀ - t) + t)
   let g (t : ℝ) := A * ((1 - t) * seedEntropy r)
   have hf : ContinuousAt f 0 := by
     dsimp only [f]
     fun_prop (disch := simpa only [sub_zero] using hθ.ne')
-  have hg : ContinuousAt g 0 := by dsimp only [g]; fun_prop
+  have hg : ContinuousAt g 0 := by
+    dsimp only [g]; fun_prop
   have hfg : f 0 < g 0 := by
     simpa only [f, g, sub_zero, add_zero, one_mul] using (div_lt_iff₀ he).mp hA
   have hev := hf.eventually_lt hg hfg
@@ -241,22 +249,27 @@ theorem exists_seed_parameters {r θ₀ A : ℝ} (hr : 0 < r) (hr' : r < 1 / 2)
   have hdist : dist t 0 < δ := by simpa only [Real.dist_eq, sub_zero, abs_of_pos ht] using htδ
   have hgap := hball hdist
   have hden := mul_pos (sub_pos.mpr ht₁) he
-  have hnum : 0 < f t := add_pos_of_pos_of_nonneg zero_lt_one
-    (mul_nonneg (by linarith only [hθ', ht]) (add_nonneg (div_pos hr (sub_pos.mpr htθ)).le ht.le))
+  have hnum : 0 < f t :=
+    add_pos_of_pos_of_nonneg zero_lt_one
+      (mul_nonneg (by linarith only [hθ', ht]) (add_nonneg (div_pos hr (sub_pos.mpr htθ)).le ht.le))
   have hinter : 1 / ((1 - t) * seedEntropy r) < A / f t := by
     apply (div_lt_div_iff₀ hden hnum).mpr
     simpa only [one_mul, g] using hgap
   obtain ⟨K, hlow, hhigh⟩ := exists_between hinter
-  exact ⟨θ₀ - t, 1 - t, t, K, sub_pos.mpr htθ, sub_lt_self _ ht, sub_pos.mpr ht₁,
-    sub_lt_self _ ht, ht, (mul_comm K _ ▸ (div_lt_iff₀ hden).mp hlow),
-    (mul_comm K _ ▸ (lt_div_iff₀ hnum).mp hhigh)⟩
+  exact
+    ⟨θ₀ - t, 1 - t, t, K, sub_pos.mpr htθ, sub_lt_self _ ht, sub_pos.mpr ht₁, sub_lt_self _ ht, ht,
+      (mul_comm K _ ▸ (div_lt_iff₀ hden).mp hlow), (mul_comm K _ ▸ (lt_div_iff₀ hnum).mp hhigh)⟩
 
 /-- Every coefficient strictly above the unconditional variational threshold admits
 a retained fraction and strict seed margins below distribution exponent 5/12. -/
 theorem exists_unconditional_seed_parameters {A : ℝ}
     (hA : sInf ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2)) < A) :
-    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2), ∃ θ α η K : ℝ, 0 < θ ∧ θ < 5 / 12 ∧ 0 < α ∧ α < 1 ∧
-      0 < η ∧ 1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
+    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2),
+      ∃ θ α η K : ℝ,
+        0 < θ ∧
+          θ < 5 / 12 ∧
+          0 < α ∧
+          α < 1 ∧ 0 < η ∧ 1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
   have hn : (Set.Ioo (0 : ℝ) (1 / 2)).Nonempty := ⟨1 / 3, by constructor <;> norm_num only⟩
   obtain ⟨_, ⟨r, hr, rfl⟩, h⟩ := exists_lt_of_csInf_lt (hn.image _) hA
   refine ⟨r, hr, exists_seed_parameters hr.1 hr.2 (by norm_num only) (by norm_num only) ?_⟩
@@ -269,7 +282,8 @@ theorem unconditional_coefficient_interval :
     sInf ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2)) ∈
       Set.Ioo (230130172259 / 100000000000) (230130172261 / 100000000000) := by
   let f (p : ℝ) := p ^ 5 - (1 - p) ^ 12
-  have hf : Continuous f := by unfold f; fun_prop
+  have hf : Continuous f := by
+    unfold f; fun_prop
   let l : ℝ := 352435369898 / 1000000000000
   let u : ℝ := 352435369899 / 1000000000000
   have hz : 0 ∈ Set.Icc (f l) (f u) := by constructor <;> norm_num only [f, l, u]
@@ -277,16 +291,23 @@ theorem unconditional_coefficient_interval :
   have hp' : p ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨(by norm_num only [l] : 0 ≤ l).trans hp.1, hp.2.trans (by norm_num only [u])⟩
   rw [unconditional_entropy_coefficient_inf hp' (sub_eq_zero.mp hroot)]
-  have hlo := (Analysis.rationalLogIntervalCheck_sound (by decide +kernel :
-    Analysis.rationalLogIntervalCheck (647564630101 / 1000000000000) 0 34
-      (-434536675562 / 1000000000000) 0 = true)).1
-  have hhi := (Analysis.rationalLogIntervalCheck_sound (by decide +kernel :
-    Analysis.rationalLogIntervalCheck (647564630102 / 1000000000000) 0 34
-      (-1) (-434536675560 / 1000000000000) = true)).2
+  have hlo :=
+    (Analysis.rationalLogIntervalCheck_sound
+        (by decide +kernel :
+          Analysis.rationalLogIntervalCheck (647564630101 / 1000000000000) 0 34
+              (-434536675562 / 1000000000000) 0 =
+            true)).1
+  have hhi :=
+    (Analysis.rationalLogIntervalCheck_sound
+        (by decide +kernel :
+          Analysis.rationalLogIntervalCheck (647564630102 / 1000000000000) 0 34 (-1)
+              (-434536675560 / 1000000000000) =
+            true)).2
   norm_num only [Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat] at hlo hhi
   have hl := Real.log_le_log (by norm_num only [u] : 0 < 1 - u) (sub_le_sub_left hp.2 1)
-  have hu := Real.log_le_log ((by norm_num only [u] : 0 < 1 - u).trans_le
-    (sub_le_sub_left hp.2 1)) (sub_le_sub_left hp.1 1)
+  have hu :=
+    Real.log_le_log ((by norm_num only [u] : 0 < 1 - u).trans_le (sub_le_sub_left hp.2 1))
+      (sub_le_sub_left hp.1 1)
   norm_num only [l, u] at hl hu
   have hpos : 0 < -Real.log (1 - p) := by linarith only [hu, hhi]
   constructor
@@ -298,17 +319,27 @@ theorem unconditional_coefficient_interval :
 /-- The rational coefficient 2.30131 admits simultaneous strict seed-count and
 size margins below the limiting distribution exponent 5/12. -/
 theorem seed_parameters_230131 :
-    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2), ∃ θ α η K : ℝ, 0 < θ ∧ θ < 5 / 12 ∧ 0 < α ∧ α < 1 ∧
-      0 < η ∧ 1 < α * seedEntropy r * K ∧
-      (1 + (1 - θ) * (r / θ + η)) * K < 230131 / 100000 := by
-  exact exists_unconditional_seed_parameters
-    (unconditional_coefficient_interval.2.trans (by norm_num only))
+    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2),
+      ∃ θ α η K : ℝ,
+        0 < θ ∧
+          θ < 5 / 12 ∧
+          0 < α ∧
+          α < 1 ∧
+          0 < η ∧
+          1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < 230131 / 100000 := by
+  exact
+    exists_unconditional_seed_parameters
+      (unconditional_coefficient_interval.2.trans (by norm_num only))
 
 /-- Above the reciprocal logarithm of the golden ratio there are strict seed margins
 with distribution exponent below one half and a retained fraction attaining the minimum. -/
 theorem exists_grh_seed_parameters {A : ℝ} (hA : 1 / Real.log Real.goldenRatio < A) :
-    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2), ∃ θ α η K : ℝ, 0 < θ ∧ θ < 1 / 2 ∧ 0 < α ∧ α < 1 ∧
-      0 < η ∧ 1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
+    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2),
+      ∃ θ α η K : ℝ,
+        0 < θ ∧
+          θ < 1 / 2 ∧
+          0 < α ∧
+          α < 1 ∧ 0 < η ∧ 1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
   obtain ⟨r, hr, he⟩ := grh_entropy_coefficient_min.1
   refine ⟨r, hr, exists_seed_parameters hr.1 hr.2 (by norm_num only) (by norm_num only) ?_⟩
   change (1 + r) / seedEntropy r = _ at he

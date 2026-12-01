@@ -250,10 +250,9 @@ def threeModFourBaseFactorCount (W : Finset ℕ) : ℕ :=
 
 /-- Among candidates three modulo four, at cutoff zero the forbidden set costs
 at most the number of such base factors plus the number of seed factors. -/
-theorem forbidden_three_mod_four_card (L : ℕ) (W Q : Finset ℕ)
-    (hQ : ∀ p ∈ Q, p % 4 = 3) :
-    ((forbiddenWitnessPrimes L W 0) ∩ Q).card ≤ threeModFourBaseFactorCount W +
-      L.primeFactors.card := by
+theorem forbidden_three_mod_four_card (L : ℕ) (W Q : Finset ℕ) (hQ : ∀ p ∈ Q, p % 4 = 3) :
+    ((forbiddenWitnessPrimes L W 0) ∩ Q).card ≤
+      threeModFourBaseFactorCount W + L.primeFactors.card := by
   let B := (W.biUnion Nat.primeFactors).filter (fun p ↦ p % 4 = 3)
   apply (Finset.card_le_card (t := B ∪ L.primeFactors) _).trans (Finset.card_union_le _ _)
   intro p hp

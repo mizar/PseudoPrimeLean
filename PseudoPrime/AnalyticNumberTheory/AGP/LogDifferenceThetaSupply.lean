@@ -241,8 +241,8 @@ theorem eventually_theta_of_half_error {θ : ℝ} (ht : θ < 1 / 2) :
   have hε : (0 : ℝ) < 1 / 120 := by norm_num only
   filter_upwards [eventually_theta_of_halfScale_at,
     DirichletLFunction.LogFreeDensity.eventually_level_change_small_of_lt_half hε ht,
-    DirichletLFunction.eventually_level_sqrt_log_small_of_lt_half
-      (by norm_num only : (0 : ℝ) ≤ 18) hε ht,
+    DirichletLFunction.eventually_level_sqrt_log_small_of_lt_half (by norm_num only : (0 : ℝ) ≤ 18)
+      hε ht,
     Filter.eventually_ge_atTop (1 : ℝ)] with x hθ hc hp hx
   intro q a _ ha hq hs
   have hq₀ : (0 : ℝ) ≤ q := Nat.cast_nonneg _
