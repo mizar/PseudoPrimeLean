@@ -2827,4 +2827,844 @@ theorem perron_length_exceeds_density (C T : ℝ) (hT : 0 < T) :
   rw [Real.mul_rpow hq'.le hT.le, ← mul_assoc, mul_right_comm C]
   exact h.trans_le (perron_budget_length_lower hU hUV hX ha (by norm_num only [σ]) hr hrT hb)
 
+/-- At a detected zero, splitting the complex Perron integral costs at most twice
+the sum of the squares of the central integral and the signed remainder. Keeping
+the remainder inside the norm preserves cancellation between the two rays. -/
+private theorem contour_split_sq_le (F : ℝ → ℂ) (r : ℝ) {D : ℝ} (hD : 0 ≤ D)
+    (hd : D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y, F y‖) :
+    let J := ∫ y in (-r)..r, F y
+    (2 * Real.pi * D) ^ 2 ≤ 2 * (‖J‖ ^ 2 + ‖(∫ y, F y) - J‖ ^ 2) := by
+  intro J
+  have hp : 0 < 2 * Real.pi := mul_pos (by norm_num only) Real.pi_pos
+  rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hp), ← div_eq_inv_mul] at hd
+  have h := (le_div_iff₀ hp).mp hd
+  have ht := norm_add_le J ((∫ y, F y) - J)
+  rw [add_sub_cancel] at ht
+  have hs := pow_le_pow_left₀ (mul_nonneg hp.le hD) ((mul_comm _ D ▸ h).trans ht) 2
+  nlinarith only [hs, sq_nonneg (‖J‖ - ‖(∫ y, F y) - J‖)]
+
+/-- For a family detected by large Perron integrals, the total order times the squared
+threshold is bounded by the two order-weighted second moments. The signed tail can
+therefore be estimated on average without a uniform individual tail budget. -/
+theorem graham_contour_split_moment {q U V X : ℕ} [NeZero q]
+    (S : Finset (DirichletCharacter ℂ q)) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (a r D : ℝ) (hD : 0 ≤ D) :
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    let J := fun χ ρ ↦ ∫ y in (-r)..r, F χ ρ y
+    let m := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) ↦
+      (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y, F χ ρ y‖) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ) * (2 * Real.pi * D) ^ 2 ≤
+        2 * ((∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ * ‖J χ ρ‖ ^ 2) +
+          ∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ * ‖(∫ y, F χ ρ y) - J χ ρ‖ ^ 2) := by
+  intro F J m hd
+  simp only [two_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun χ hχ ↦ Finset.sum_le_sum fun ρ hρ ↦ ?_
+  have h := mul_le_mul_of_nonneg_left (contour_split_sq_le (F χ ρ) r hD (hd χ hχ ρ hρ))
+    (show 0 ≤ m χ ρ from Nat.cast_nonneg _)
+  dsimp only [J]
+  nlinarith only [h]
+
+/-- On an integrable vertical contour the signed remainder outside the central
+window is the sum of the two ray integrals, with cancellation before taking norms. -/
+theorem integral_sub_window_eq_rays {F : ℝ → ℂ} (hi : MeasureTheory.Integrable F)
+    {r : ℝ} (hr : 0 ≤ r) :
+    (∫ y, F y) - (∫ y in (-r)..r, F y) =
+      (∫ y in Set.Iic (-r), F y) + ∫ y in Set.Ioi r, F y := by
+  have h := MeasureTheory.integral_add_compl (s := Set.Iic (-r)) measurableSet_Iic hi
+  rw [Set.compl_Iic] at h
+  have hm := intervalIntegral.integral_Ioi_sub_Ioi (a := -r) hi.integrableOn (neg_le_self hr)
+  rw [← h, ← hm]
+  abel
+
+/-- The order-weighted second moment of the sum of the two actual ray integrals,
+together with the central moment, controls the order of large-contour detections. -/
+theorem graham_ray_pair_moment {q U V X : ℕ} [NeZero q]
+    (S : Finset (DirichletCharacter ℂ q)) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hq : 1 < q) (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    (a r D : ℝ) (ha : 1 / 2 ≤ a) (hr : 0 ≤ r) (hD : 0 ≤ D)
+    (hS : ∀ χ ∈ S, χ ≠ 1) (hZ : ∀ χ ∈ S, ∀ ρ ∈ Z χ, a < ρ.re ∧ ρ.re ≤ 1) :
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    let J := fun χ ρ ↦ ∫ y in (-r)..r, F χ ρ y
+    let m := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) ↦
+      (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y, F χ ρ y‖) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ) * (2 * Real.pi * D) ^ 2 ≤
+        2 * ((∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ * ‖J χ ρ‖ ^ 2) +
+          ∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ * ‖(∫ y in Set.Iic (-r), F χ ρ y) +
+            ∫ y in Set.Ioi r, F χ ρ y‖ ^ 2) := by
+  intro F J m hd
+  apply (graham_contour_split_moment (U := U) (V := V) (X := X) S Z a r D hD hd).trans_eq
+  congr 2
+  refine Finset.sum_congr rfl fun χ hχ ↦ Finset.sum_congr rfl fun ρ hρ ↦ ?_
+  obtain ⟨hlo, hhi⟩ := hZ χ hχ ρ hρ
+  have hi : MeasureTheory.Integrable (F χ ρ) :=
+    integrable_graham_perron_left hq (hS χ hχ) hU hUV hX ρ
+      (by linarith only [ha, hhi]) (sub_neg.mpr hlo) (by linarith only [ha])
+  exact congrArg (fun z : ℂ ↦ m χ ρ * ‖z‖ ^ 2) (integral_sub_window_eq_rays hi hr)
+
+/-- The central part of the detected order is controlled by local product energies.
+Only the signed ray-pair moment remains outside the common-line mean-square estimate. -/
+theorem graham_ray_pair_energy {q U V X : ℕ} [NeZero q]
+    (S : Finset (DirichletCharacter ℂ q)) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hq : 1 < q) (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    (a r D : ℝ) (ha : 1 / 2 ≤ a) (hr : 0 < r) (hD : 0 ≤ D)
+    (hS : ∀ χ ∈ S, χ ≠ 1) (hZ : ∀ χ ∈ S, ∀ ρ ∈ Z χ, a < ρ.re ∧ ρ.re ≤ 1) :
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    let C := fun ρ : ℂ ↦ (X : ℝ) ^ (a - ρ.re) / (|a - ρ.re| * (1 + (a - ρ.re)))
+    let M := fun (χ : DirichletCharacter ℂ q) (z : ℂ) ↦ ∑ d ∈ Finset.Icc 1 V,
+      (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-z)
+    let m := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) ↦
+      (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y, F χ ρ y‖) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ) * (2 * Real.pi * D) ^ 2 ≤
+        2 * ((∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ * (C ρ ^ 2 * (2 * r) *
+          ∫ t in (ρ.im - r)..(ρ.im + r), ‖χ.LFunction ⟨a, t⟩ * M χ ⟨a, t⟩‖ ^ 2)) +
+          ∑ χ ∈ S, ∑ ρ ∈ Z χ, m χ ρ * ‖(∫ y in Set.Iic (-r), F χ ρ y) +
+            ∫ y in Set.Ioi r, F χ ρ y‖ ^ 2) := by
+  intro F C M m hd
+  apply (graham_ray_pair_moment S Z hq hU hUV hX a r D ha hr.le hD hS hZ hd).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  refine add_le_add ?_ le_rfl
+  refine Finset.sum_le_sum fun χ hχ ↦ Finset.sum_le_sum fun ρ hρ ↦
+    mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+  obtain ⟨hlo, hhi⟩ := hZ χ hχ ρ hρ
+  have hn := intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume)
+    (f := F χ ρ) (neg_le_self hr.le)
+  apply (pow_le_pow_left₀ (norm_nonneg _) hn 2).trans
+  exact graham_central_abs_sq_le hq (hS χ hχ) hU hUV hX ρ (by linarith only [ha, hhi])
+    (sub_neg.mpr hlo) ha (by ring) hr
+
+/-- Away from height zero, the two Perron denominators each contribute at least R
+in norm. The numerator retains the full mollified L-value on the shifted line. -/
+theorem graham_perron_off_axis_le {q U V X : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hX : 0 < X) (ρ : ℂ) (a y : ℝ) {R : ℝ} (hR : 0 < R) (hy : R ≤ |y|) :
+    let s := (a : ℂ) + y * Complex.I
+    let z := ρ + s
+    let M := ∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-z)
+    ‖grahamPerronIntegrand χ U V X ρ s‖ ≤ ((X : ℝ) ^ a / R ^ 2) * ‖χ.LFunction z * M‖ := by
+  intro s z M
+  have hi : s.im = y := by simp only [s, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+    Complex.ofReal_re, Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero, zero_add]
+  have hi' : (s + 1).im = y := by rw [Complex.add_im, hi, Complex.one_im, add_zero]
+  have h₁ := Complex.abs_im_le_norm s
+  have h₂ := Complex.abs_im_le_norm (s + 1)
+  rw [hi] at h₁
+  rw [hi'] at h₂
+  have hd : R ^ 2 ≤ ‖s‖ * ‖s + 1‖ := by
+    rw [sq]
+    exact mul_le_mul (hy.trans h₁) (hy.trans h₂) hR.le (norm_nonneg _)
+  have hx := Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos (α := ℝ).mpr hX) s
+  simp only [s, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.I_re, Complex.I_im,
+    Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero, Complex.ofReal_natCast] at hx
+  rw [grahamPerronIntegrand, norm_div, norm_mul, norm_mul s, hx]
+  apply (div_le_div_of_nonneg_left (mul_nonneg (norm_nonneg _) (Real.rpow_nonneg
+    (Nat.cast_nonneg X) _)) (sq_pos_of_pos hR) hd).trans_eq
+  dsimp only [z, M]
+  ring
+
+/-- On either side of the central window, a shell centered at b of half-width h
+and distance at least R from zero costs 2h times X^(2a)/R^4 in the squared integral.
+The remaining moment is taken on the common real line over the translated shell. -/
+theorem graham_perron_shell_energy {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    (ρ : ℂ) {a σ b h R : ℝ} (ha : -1 < a) (ha' : a < 0) (hσ : 1 / 2 ≤ σ)
+    (hline : ρ.re + a = σ) (hh : 0 < h) (hR : 0 < R) (hb : R + h ≤ |b|) :
+    let F := fun y : ℝ ↦ grahamPerronIntegrand χ U V X ρ (a + y * Complex.I)
+    let M := fun z : ℂ ↦ ∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) *
+      χ d * (d : ℂ) ^ (-z)
+    ‖∫ y in (b - h)..(b + h), F y‖ ^ 2 ≤ ((X : ℝ) ^ a / R ^ 2) ^ 2 * (2 * h) *
+      ∫ t in (ρ.im + b - h)..(ρ.im + b + h), ‖χ.LFunction ⟨σ, t⟩ * M ⟨σ, t⟩‖ ^ 2 := by
+  intro F M
+  let f := fun t : ℝ ↦ ‖χ.LFunction ⟨σ, t⟩ * M ⟨σ, t⟩‖
+  have hz : Continuous (fun t : ℝ ↦ (⟨σ, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (σ : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨σ, t⟩ : ℂ))
+  have hm : Continuous M := by
+    simpa only [M, zero_add] using (differentiable_graham_mollifier χ U V 0).continuous
+  have hf : Continuous f :=
+    ((((χ.differentiable_LFunction hχ).continuous.comp hz).mul (hm.comp hz)).norm)
+  have he (t : ℝ) : ρ + ((a : ℂ) + t * Complex.I) = ⟨σ, ρ.im + t⟩ := by
+    apply Complex.ext <;> simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero,
+      add_zero, sub_zero, mul_one, zero_add, hline]
+  let C := (X : ℝ) ^ a / R ^ 2
+  have hi := (integrable_graham_perron_left hq hχ hU hUV hX ρ ha ha' (hline ▸ hσ)).norm
+  have hf' : Continuous (fun t : ℝ ↦ f (ρ.im + b + t)) :=
+    hf.comp (continuous_const.add continuous_id)
+  have hm' : (∫ t in (-h)..h, ‖F (b + t)‖) ≤ C * ∫ t in (-h)..h, f (ρ.im + b + t) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_mono_on (neg_le_self hh.le)
+      (hi.comp_add_left b).intervalIntegrable
+      ((continuous_const.mul hf').intervalIntegrable _ _)
+    intro t ht
+    have ht' := (abs_le.mpr ht : |t| ≤ h)
+    have hy' := abs_sub_abs_le_abs_sub b (-t)
+    rw [abs_neg, sub_neg_eq_add] at hy'
+    have hp := graham_perron_off_axis_le (U := U) (V := V) χ hX ρ a (b + t) hR
+      (by linarith only [hb, ht', hy'])
+    change ‖F (b + t)‖ ≤ C * f (ρ.im + b + t)
+    simpa only [he, ← add_assoc] using hp
+  have hn := intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume)
+    (f := fun t ↦ F (b + t)) (neg_le_self hh.le)
+  have hsq := pow_le_pow_left₀ (norm_nonneg _) (hn.trans hm') 2
+  rw [intervalIntegral.integral_comp_add_left, ← sub_eq_add_neg, mul_pow] at hsq
+  have hcs := window_integral_sq_le _ hf' hh
+  rw [intervalIntegral.integral_comp_add_left (fun t ↦ f t ^ 2), ← sub_eq_add_neg] at hcs
+  rw [mul_assoc]
+  exact hsq.trans (mul_le_mul_of_nonneg_left hcs (sq_nonneg C))
+
+/-- The paired dyadic segments [R,2R] and [-2R,-R] contribute at most twice
+the common shell factor times the two translated product energies. -/
+theorem graham_dyadic_ray_energy {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    (ρ : ℂ) {a σ R : ℝ} (ha : -1 < a) (ha' : a < 0) (hσ : 1 / 2 ≤ σ)
+    (hline : ρ.re + a = σ) (hR : 0 < R) :
+    let F := fun y : ℝ ↦ grahamPerronIntegrand χ U V X ρ (a + y * Complex.I)
+    let M := fun z : ℂ ↦ ∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) *
+      χ d * (d : ℂ) ^ (-z)
+    let e := fun t : ℝ ↦ ‖χ.LFunction ⟨σ, t⟩ * M ⟨σ, t⟩‖ ^ 2
+    ‖(∫ y in (-2 * R)..(-R), F y) + ∫ y in R..(2 * R), F y‖ ^ 2 ≤
+      2 * (((X : ℝ) ^ a / R ^ 2) ^ 2 * R) *
+        ((∫ t in (ρ.im - 2 * R)..(ρ.im - R), e t) + ∫ t in (ρ.im + R)..(ρ.im + 2 * R), e t) := by
+  intro F M e
+  have hs (b : ℝ) (hb : R + R / 2 ≤ |b|) :=
+    graham_perron_shell_energy hq hχ hU hUV hX ρ ha ha' hσ hline (half_pos hR) hR hb
+  have hp := hs (3 * R / 2) (by rw [abs_of_pos (by positivity)]; linarith only)
+  have hn := hs (-(3 * R / 2)) (by rw [abs_neg, abs_of_pos (by positivity)]; linarith only)
+  change ‖∫ y in _.._, F y‖ ^ 2 ≤ _ * ∫ t in _.._, e t at hp hn
+  ring_nf at hp hn ⊢
+  let A := ∫ y in (-(R * 2))..(-R), F y
+  let B := ∫ y in R..(R * 2), F y
+  have hab := pow_le_pow_left₀ (norm_nonneg _) (norm_add_le A B) 2
+  dsimp only [A, B] at hab
+  nlinarith only [hab, hp, hn, sq_nonneg (‖A‖ - ‖B‖)]
+
+/-- The dyadic intervals starting at R partition its upper ray. Countable additivity
+gives the sum of the complex interval integrals for every integrable function. -/
+private theorem hasSum_dyadic_upper {F : ℝ → ℂ} (hi : MeasureTheory.Integrable F)
+    {R : ℝ} (hr : 0 < R) :
+    let d := fun n : ℕ ↦ (2 : ℝ) ^ n * R
+    HasSum (fun n ↦ ∫ y in d n..d (n + 1), F y) (∫ y in Set.Ioi R, F y) := by
+  intro d
+  have hm : Monotone d := fun i j hij ↦ mul_le_mul_of_nonneg_right
+    (pow_le_pow_right₀ (by norm_num only) hij) hr.le
+  have ht : Filter.Tendsto d Filter.atTop Filter.atTop :=
+    Filter.Tendsto.atTop_mul_const hr (tendsto_pow_atTop_atTop_of_one_lt (by norm_num only))
+  have hu : ¬BddAbove (Set.range d) := by
+    rintro ⟨B, hB⟩
+    obtain ⟨n, hn⟩ := (ht.eventually (Filter.eventually_gt_atTop B)).exists
+    exact hn.not_ge (hB (Set.mem_range_self n))
+  have hc : (⋃ n : ℕ, Set.Ioc (d n) (d (n + 1))) = Set.Ioi R := by
+    simpa only [Nat.bot_eq_zero, d, pow_zero, one_mul, Order.succ_eq_add_one] using
+      iUnion_Ioc_map_succ_eq_Ioi (fun n ↦ hm (bot_le : ⊥ ≤ n)) hu
+  have hd : Pairwise (Function.onFun Disjoint (fun n ↦ Set.Ioc (d n) (d (n + 1)))) := by
+    intro i j hij
+    rcases lt_or_gt_of_ne hij with h | h
+    · exact Set.Ioc_disjoint_Ioc_of_le (hm h)
+    · exact (Set.Ioc_disjoint_Ioc_of_le (hm h)).symm
+  have hs := MeasureTheory.hasSum_integral_iUnion (fun _ ↦ measurableSet_Ioc) hd hi.integrableOn
+  rw [hc] at hs
+  simpa only [intervalIntegral.integral_of_le (hm (Nat.le_succ _))] using hs
+
+/-- Pairing the negative and positive dyadic shells recovers the signed sum of both
+tails. Absolute integrability allows each ray to be summed in the complex plane. -/
+theorem hasSum_dyadic_ray_pair {F : ℝ → ℂ} (hi : MeasureTheory.Integrable F) {R : ℝ}
+    (hr : 0 < R) :
+    let d := fun n : ℕ ↦ (2 : ℝ) ^ n * R
+    HasSum (fun n ↦ (∫ y in (-d (n + 1))..(-d n), F y) + ∫ y in d n..d (n + 1), F y)
+      ((∫ y in Set.Iic (-R), F y) + ∫ y in Set.Ioi R, F y) := by
+  intro d
+  have hn := hasSum_dyadic_upper hi.comp_neg hr
+  simp only [intervalIntegral.integral_comp_neg, integral_comp_neg_Ioi] at hn
+  exact hn.add (hasSum_dyadic_upper hi hr)
+
+/-- A summable majorant of the square roots of the paired dyadic energy estimates
+bounds the entire signed tail on the common integration line. -/
+theorem graham_tail_of_shell_majorant {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    (ρ : ℂ) {a σ R : ℝ} (ha : -1 < a) (ha' : a < 0) (hσ : 1 / 2 ≤ σ)
+    (hline : ρ.re + a = σ) (hR : 0 < R) (g : ℕ → ℝ) (hg : Summable g) :
+    let F := fun y : ℝ ↦ grahamPerronIntegrand χ U V X ρ (a + y * Complex.I)
+    let M := fun z : ℂ ↦ ∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) *
+      χ d * (d : ℂ) ^ (-z)
+    let e := fun t : ℝ ↦ ‖χ.LFunction ⟨σ, t⟩ * M ⟨σ, t⟩‖ ^ 2
+    let d := fun n : ℕ ↦ (2 : ℝ) ^ n * R
+    (∀ n, Real.sqrt (2 * (((X : ℝ) ^ a / d n ^ 2) ^ 2 * d n) *
+      ((∫ t in (ρ.im - 2 * d n)..(ρ.im - d n), e t) +
+        ∫ t in (ρ.im + d n)..(ρ.im + 2 * d n), e t)) ≤ g n) →
+      ‖(∫ y in Set.Iic (-R), F y) + ∫ y in Set.Ioi R, F y‖ ≤ ∑' n, g n := by
+  intro F M e d h
+  have hi : MeasureTheory.Integrable F :=
+    integrable_graham_perron_left hq hχ hU hUV hX ρ ha ha' (hline ▸ hσ)
+  apply (hasSum_dyadic_ray_pair hi hR).norm_le_of_bounded hg.hasSum
+  intro n
+  have hd : d (n + 1) = 2 * d n := by dsimp only [d]; rw [pow_succ]; ring
+  change ‖(∫ y in (-d (n + 1))..(-d n), F y) + ∫ y in d n..d (n + 1), F y‖ ≤ g n
+  rw [hd, ← neg_mul]
+  apply le_trans _ (h n)
+  exact Real.le_sqrt_of_sq_le (graham_dyadic_ray_energy hq hχ hU hUV hX ρ ha ha' hσ hline
+    (show 0 < d n by dsimp only [d]; positivity))
+
+/-- A summable bound on the weighted Euclidean norm of each shell controls the
+second moment of the full tails. Taking the family norm first permits average shell
+estimates even when different zeros dominate different shells. -/
+private theorem shell_family_moment_le {ι : Type*} [Fintype ι] (w : ι → ℝ)
+    (hw : ∀ i, 0 ≤ w i) (f : ℕ → ι → ℂ) (v : ι → ℂ) (hv : ∀ i, HasSum (fun n ↦ f n i) (v i))
+    {g : ℕ → ℝ} (hg : Summable g) (h : ∀ n, Real.sqrt (∑ i, w i * ‖f n i‖ ^ 2) ≤ g n) :
+    (∑ i, w i * ‖v i‖ ^ 2) ≤ (∑' n, g n) ^ 2 := by
+  let W (z : ι → ℂ) : EuclideanSpace ℂ ι := WithLp.toLp 2 (fun i ↦ Real.sqrt (w i) • z i)
+  have hn (z : ι → ℂ) : ‖W z‖ ^ 2 = ∑ i, w i * ‖z i‖ ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp only [W, norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
+      mul_pow, Real.sq_sqrt (hw _)]
+  have hp : HasSum (fun n i ↦ Real.sqrt (w i) • f n i) (fun i ↦ Real.sqrt (w i) • v i) :=
+    Pi.hasSum.mpr fun i ↦ (hv i).const_smul _
+  have hs : HasSum (fun n ↦ W (f n)) (W v) :=
+    hp.mapL (PiLp.continuousLinearEquiv 2 ℂ (fun _ : ι ↦ ℂ)).symm.toContinuousLinearMap
+  have hb := hs.norm_le_of_bounded hg.hasSum (fun n ↦ by
+    simpa only [← hn, Real.sqrt_sq (norm_nonneg _)] using h n)
+  rw [← hn]
+  exact pow_le_pow_left₀ (norm_nonneg _) hb 2
+
+/-- For a finite indexed family, a summable bound on the square root of the total
+order-weighted product energy at each dyadic scale controls the order-weighted
+second moment of the full signed tails. All characters use the same real line. -/
+theorem graham_family_tail_moment {ι : Type*} [Fintype ι] {q U V X : ℕ} [NeZero q]
+    (hq : 1 < q) (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    (χ : ι → DirichletCharacter ℂ q) (ρ : ι → ℂ) (hχ : ∀ i, χ i ≠ 1)
+    {a R : ℝ} (ha : 1 / 2 ≤ a) (hR : 0 < R) (hρ : ∀ i, a < (ρ i).re ∧ (ρ i).re ≤ 1)
+    (g : ℕ → ℝ) (hg : Summable g) :
+    let u := fun i ↦ a - (ρ i).re
+    let F := fun i (y : ℝ) ↦ grahamPerronIntegrand (χ i) U V X (ρ i) (u i + y * Complex.I)
+    let m := fun i ↦ (analyticOrderNatAt (χ i).completedLFunction (ρ i) : ℝ)
+    let M := fun i (z : ℂ) ↦ ∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) *
+      χ i d * (d : ℂ) ^ (-z)
+    let e := fun i (t : ℝ) ↦ ‖(χ i).LFunction ⟨a, t⟩ * M i ⟨a, t⟩‖ ^ 2
+    let d := fun n : ℕ ↦ (2 : ℝ) ^ n * R
+    (∀ n, Real.sqrt (∑ i, m i * (2 * (((X : ℝ) ^ u i / d n ^ 2) ^ 2 * d n) *
+      ((∫ t in ((ρ i).im - 2 * d n)..((ρ i).im - d n), e i t) +
+        ∫ t in ((ρ i).im + d n)..((ρ i).im + 2 * d n), e i t))) ≤ g n) →
+      (∑ i, m i * ‖(∫ y in Set.Iic (-R), F i y) + ∫ y in Set.Ioi R, F i y‖ ^ 2) ≤
+        (∑' n, g n) ^ 2 := by
+  intro u F m M e d h
+  have hu (i : ι) : -1 < u i ∧ u i < 0 := by
+    obtain ⟨hl, hh⟩ := hρ i
+    exact ⟨by dsimp only [u]; linarith only [ha, hh], sub_neg.mpr hl⟩
+  have he (i : ι) : (ρ i).re + u i = a := by dsimp only [u]; ring
+  have hi (i : ι) : MeasureTheory.Integrable (F i) := integrable_graham_perron_left hq
+    (hχ i) hU hUV hX (ρ i) (hu i).1 (hu i).2 ((he i).symm ▸ ha)
+  apply shell_family_moment_le m (fun _ ↦ Nat.cast_nonneg _) _ _
+    (fun i ↦ hasSum_dyadic_ray_pair (hi i) hR) hg
+  intro n
+  apply le_trans _ (h n)
+  apply Real.sqrt_le_sqrt
+  refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+  have hd : d (n + 1) = 2 * d n := by dsimp only [d]; rw [pow_succ]; ring
+  change ‖(∫ y in (-d (n + 1))..(-d n), F i y) + ∫ y in d n..d (n + 1), F i y‖ ^ 2 ≤ _
+  rw [hd, ← neg_mul]
+  exact graham_dyadic_ray_energy hq (hχ i) hU hUV hX (ρ i) (hu i).1 (hu i).2 ha (he i)
+    (show 0 < d n by dsimp only [d]; positivity)
+
+/-- At radius d the two translated shells lie below height T+2d. Their summed
+product energies cost at most twice the global product moment times a zero-count
+factor depending on the original height T, uniformly in the shell radius. -/
+theorem graham_shell_family_energy_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T d : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hd : 0 ≤ d)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let H := T + 2 * d
+    let N := ⌈(q : ℝ) * (1 + (a + H) / a)⌉₊
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ((∫ t in (ρ.im - 2 * d)..(ρ.im - d), f χ t) +
+          ∫ t in (ρ.im + d)..(ρ.im + 2 * d), f χ t)) ≤
+        (2 * B) * (((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2 *
+          (8 * Real.pi * (6 * V + 4 * (2 + q) * H) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V)))) := by
+  classical
+  intro S H N B M f hZ
+  have hH : 1 ≤ H := by dsimp only [H]; linarith only [hT, hd]
+  have hlog : 0 ≤ Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) :=
+    Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog
+    (Real.log_nonneg (by norm_num only)))
+  apply le_trans _ (mul_le_mul_of_nonneg_left (graham_product_strip_le hq hU hUV ha ha' hH)
+    (mul_nonneg (by norm_num only) hB))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  have hχ' : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  have hz : Continuous (fun t : ℝ ↦ (⟨a, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (a : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨a, t⟩ : ℂ))
+  have hc := (differentiable_graham_mollifier χ U V 0).continuous.comp hz
+  have hm : Continuous (M χ) := by simpa only [Function.comp_def, zero_add, M] using hc
+  have hf : Continuous (f χ) :=
+    ((((χ.differentiable_LFunction hχ').continuous.comp hz).mul hm).norm.pow 2)
+  have hp (t : ℝ) : 0 ≤ f χ t := sq_nonneg _
+  let I := ∫ t in (-H)..H, f χ t
+  have hI : 0 ≤ I := intervalIntegral.integral_nonneg (by linarith only [hH]) (fun t _ ↦ hp t)
+  have hm' := wide_window_order_le (R := T) hq hχ' (Z χ) hlo hhi (by linarith only [hT])
+    (hZ χ hχ) 0
+  rw [Finset.filter_eq_self.mpr (fun ρ hρ ↦ by
+    rw [sub_zero]
+    linarith only [(hZ χ hχ ρ hρ).2.2.1])] at hm'
+  apply le_trans _ ((mul_le_mul_of_nonneg_right hm'
+    (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hI)).trans_eq
+    (show B * (2 * I) = 2 * B * I by ring))
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun ρ hρ ↦ mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+  have ht := (hZ χ hχ ρ hρ).2.2.1
+  have h₁ := neg_abs_le ρ.im
+  have h₂ := le_abs_self ρ.im
+  have hsub (x y : ℝ) (hx : -H ≤ x) (hxy : x ≤ y) (hy : y ≤ H) :
+      (∫ t in x..y, f χ t) ≤ I := intervalIntegral.integral_mono_interval hx hxy hy
+    (Filter.Eventually.of_forall hp) (hf.intervalIntegrable _ _)
+  dsimp only [H] at hsub
+  rw [two_mul I]
+  apply add_le_add <;> apply hsub <;> linarith only [ht, h₁, h₂, hd]
+
+/-- The order-weighted second moment of a pair of actual Perron shells is bounded
+explicitly in q, T, d, and the cutoffs. The kernel supplies a factor d⁻³. -/
+theorem graham_paired_shell_moment_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T d : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hd : 0 < d) (hX : 0 < X) (has : a < σ)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let H := T + 2 * d
+    let N := ⌈(q : ℝ) * (1 + (a + H) / a)⌉₊
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ‖(∫ y in (-2 * d)..(-d), F χ ρ y) + ∫ y in d..(2 * d), F χ ρ y‖ ^ 2) ≤
+        (2 * ((P / d ^ 2) ^ 2 * d)) * ((2 * B) *
+          (((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2 *
+            (8 * Real.pi * (6 * V + 4 * (2 + q) * H) *
+              (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) := by
+  classical
+  intro S H N B P F hZ
+  let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+    ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+      (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+  let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
+  let c := 2 * ((P / d ^ 2) ^ 2 * d)
+  have hc : 0 ≤ c := by dsimp only [c]; positivity
+  apply le_trans _ (mul_le_mul_of_nonneg_left
+    (graham_shell_family_energy_le hq hU hUV ha ha' hlo hhi hT hd.le Z hZ) hc)
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun ρ hρ ↦ ?_
+  rw [mul_left_comm c]
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+  obtain ⟨hl, hh, _, _⟩ := hZ χ hχ ρ hρ
+  have hχ' : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  have hi := graham_dyadic_ray_energy hq hχ' hU hUV hX ρ
+    (show -1 < a - ρ.re by linarith only [ha, hh]) (sub_neg.mpr (has.trans_le hl))
+    ha (show ρ.re + (a - ρ.re) = a by ring) hd
+  apply hi.trans
+  have he := Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX : (1 : ℝ) ≤ X)
+    (show a - ρ.re ≤ a - σ by linarith only [hl])
+  have hn (l r : ℝ) (hlr : l ≤ r) : 0 ≤ ∫ t in l..r, f χ t :=
+    intervalIntegral.integral_nonneg hlr (fun _ _ ↦ sq_nonneg _)
+  apply mul_le_mul_of_nonneg_right _ (add_nonneg (hn _ _ (by linarith only [hd]))
+    (hn _ _ (by linarith only [hd])))
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  apply mul_le_mul_of_nonneg_right _ hd.le
+  exact pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
+
+/-- Radius-dependent part of the paired shell moment, including the rounded Abel
+cutoff and the hybrid moment length at height T+2d. -/
+noncomputable def shellMomentFactor (q V : ℕ) (a T d : ℝ) : ℝ :=
+  let H := T + 2 * d
+  let N := ⌈(q : ℝ) * (1 + (a + H) / a)⌉₊
+  ((N : ℝ) ^ (1 - a)) ^ 2 * (6 * V + 4 * (2 + q) * H) / d ^ 3
+
+/-- Doubling a positive shell radius at most halves the moment factor. The rounded
+cutoff at most doubles, and its squared exponent is at most one above the critical line. -/
+theorem shellMomentFactor_double (q V : ℕ) {a T d : ℝ} (ha : 1 / 2 ≤ a) (ha' : a ≤ 1)
+    (hT : 0 ≤ T) (hd : 0 < d) :
+    shellMomentFactor q V a T (2 * d) ≤ shellMomentFactor q V a T d / 2 := by
+  let N (r : ℝ) := ⌈(q : ℝ) * (1 + (a + (T + 2 * r)) / a)⌉₊
+  have ha₀ : 0 < a := by linarith only [ha]
+  have hn : N (2 * d) ≤ 2 * N d := by
+    apply Nat.ceil_le.mpr
+    push_cast
+    apply le_trans _ (mul_le_mul_of_nonneg_left (Nat.le_ceil _) (by norm_num only : (0 : ℝ) ≤ 2))
+    rw [mul_left_comm (2 : ℝ) (q : ℝ)]
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg q)
+    field_simp [ha₀.ne']
+    nlinarith only [ha₀, hT]
+  have he := Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le (α := ℝ).mpr hn)
+    (sub_nonneg.mpr ha')
+  rw [Nat.cast_mul, Nat.cast_ofNat, Real.mul_rpow (by norm_num only) (Nat.cast_nonneg _)] at he
+  have hpow : ((2 : ℝ) ^ (1 - a)) ^ 2 ≤ 2 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num only)]
+    exact (Real.rpow_le_rpow_of_exponent_le (by norm_num only : (1 : ℝ) ≤ 2)
+      (by push_cast; linarith only [ha] : (1 - a) * (2 : ℕ) ≤ 1)).trans_eq (Real.rpow_one 2)
+  have hs := pow_le_pow_left₀ (Real.rpow_nonneg (Nat.cast_nonneg _) _) he 2
+  rw [mul_pow] at hs
+  have hs' := hs.trans (mul_le_mul_of_nonneg_right hpow (sq_nonneg _))
+  have hl : 6 * (V : ℝ) + 4 * (2 + q) * (T + 2 * (2 * d)) ≤
+      2 * (6 * V + 4 * (2 + q) * (T + 2 * d)) := by
+    nlinarith only [Nat.cast_nonneg (α := ℝ) V, hT, mul_nonneg (Nat.cast_nonneg (α := ℝ) q) hT]
+  have hh := mul_le_mul hs' hl (by positivity) (by positivity)
+  change _ / (2 * d) ^ 3 ≤ _ / d ^ 3 / 2
+  apply (div_le_iff₀ (by positivity)).2
+  apply hh.trans_eq
+  dsimp only [N]
+  field_simp [hd.ne']
+
+/-- Along the dyadic radii the square roots of the shell factors are dominated
+by a geometric sequence of ratio 1/√2, uniformly for a in [1/2,1]. -/
+theorem shellMomentFactor_dyadic_sum (q V : ℕ) {a T R : ℝ} (ha : 1 / 2 ≤ a) (ha' : a ≤ 1)
+    (hT : 0 ≤ T) (hR : 0 < R) :
+    let f := fun n : ℕ ↦ Real.sqrt (shellMomentFactor q V a T (2 ^ n * R))
+    Summable f ∧ ∑' n, f n ≤ Real.sqrt (shellMomentFactor q V a T R) *
+      (1 - Real.sqrt (1 / 2))⁻¹ := by
+  intro f
+  let c := Real.sqrt (1 / 2)
+  have hc : c < 1 := (Real.sqrt_lt' zero_lt_one).2 (by norm_num only)
+  have h0 : 0 ≤ c := Real.sqrt_nonneg _
+  have hb (n : ℕ) : f n ≤ Real.sqrt (shellMomentFactor q V a T R) * c ^ n := by
+    induction n with
+    | zero => simp only [f, pow_zero, one_mul, mul_one, le_refl]
+    | succ n ih =>
+      have hstep := shellMomentFactor_double q V ha ha' hT (show 0 < (2 : ℝ) ^ n * R by positivity)
+      rw [show 2 * ((2 : ℝ) ^ n * R) = 2 ^ (n + 1) * R by rw [pow_succ]; ring] at hstep
+      have hs := Real.sqrt_le_sqrt hstep
+      rw [div_eq_mul_one_div, Real.sqrt_mul' _ (by norm_num only : (0 : ℝ) ≤ 1 / 2)] at hs
+      rw [pow_succ, ← mul_assoc]
+      exact hs.trans (mul_le_mul_of_nonneg_right ih h0)
+  have hg := (hasSum_geometric_of_lt_one h0 hc).mul_left (Real.sqrt (shellMomentFactor q V a T R))
+  have hf := hg.summable.of_nonneg_of_le (fun n ↦ Real.sqrt_nonneg _) hb
+  exact ⟨hf, (hf.tsum_le_tsum hb hg.summable).trans_eq hg.tsum_eq⟩
+
+/-- The complete signed tail moment of a finite family of nonprincipal zeros
+is bounded by the first dyadic shell majorant times the squared geometric loss.
+The height in the product moment is T+2R, independently of the number of shells. -/
+theorem graham_family_tail_explicit_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T R : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hR : 0 < R) (hX : 0 < X)
+    (has : a < σ) (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ‖(∫ y in Set.Iic (-R), F χ ρ y) + ∫ y in Set.Ioi R, F χ ρ y‖ ^ 2) ≤
+        (Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T R) *
+          (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2 := by
+  classical
+  intro S B P K F hZ
+  let I := (χ : S) × (Z χ.val)
+  have sumI (f : DirichletCharacter ℂ q → ℂ → ℝ) :
+      (∑ i : I, f i.1 i.2) = ∑ χ ∈ S, ∑ ρ ∈ Z χ, f χ ρ := by
+    rw [Fintype.sum_sigma]
+    exact (Finset.sum_congr rfl (fun χ _ ↦ (Z χ.val).sum_coe_sort (f χ.val))).trans
+      (S.sum_coe_sort (fun χ ↦ ∑ ρ ∈ Z χ, f χ ρ))
+  let w := fun i : I ↦ (analyticOrderNatAt i.1.val.completedLFunction i.2.val : ℝ)
+  let d := fun n : ℕ ↦ (2 : ℝ) ^ n * R
+  let A := fun n (i : I) ↦ (∫ y in (-d (n + 1))..(-d n), F i.1 i.2 y) +
+    ∫ y in d n..d (n + 1), F i.1 i.2 y
+  let v := fun i : I ↦ (∫ y in Set.Iic (-R), F i.1 i.2 y) + ∫ y in Set.Ioi R, F i.1 i.2 y
+  have hv (i : I) : HasSum (fun n ↦ A n i) (v i) := by
+    obtain ⟨hl, hh, _⟩ := hZ i.1 i.1.property i.2 i.2.property
+    apply hasSum_dyadic_ray_pair _ hR
+    apply integrable_graham_perron_left hq (Finset.mem_erase.mp i.1.property).1 hU hUV hX
+    · linarith only [ha, hh]
+    · linarith only [has, hl]
+    · linarith only [ha]
+  obtain ⟨hg, hsum⟩ := shellMomentFactor_dyadic_sum q V ha ha'.le (zero_le_one.trans hT) hR
+  have hV := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans_le hUV))
+  have hlog : 0 ≤ Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) :=
+    Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog
+    (Real.log_nonneg (by norm_num only)))
+  have hK : 0 ≤ K := by dsimp only [K]; positivity
+  have hb (n : ℕ) : Real.sqrt (∑ i, w i * ‖A n i‖ ^ 2) ≤
+      Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (d n)) := by
+    rw [← Real.sqrt_mul hK]
+    apply Real.sqrt_le_sqrt
+    have hd : 0 < d n := by dsimp only [d]; positivity
+    have hs := graham_paired_shell_moment_le hq hU hUV ha ha' hlo hhi hT hd hX has Z hZ
+    have hd' : d (n + 1) = 2 * d n := by dsimp only [d]; rw [pow_succ]; ring
+    simp only [A, w, hd', ← neg_mul]
+    rw [sumI (fun χ ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ‖(∫ y in (-2 * d n)..(-d n), F χ ρ y) + ∫ y in d n..(2 * d n), F χ ρ y‖ ^ 2)]
+    apply hs.trans_eq
+    dsimp only [K, P, B, shellMomentFactor]
+    field_simp [hd.ne']
+    ring
+  have h := shell_family_moment_le w (fun _ ↦ Nat.cast_nonneg _) A v hv
+    (hg.mul_left (Real.sqrt K)) hb
+  dsimp only [w, v] at h
+  rw [sumI (fun χ ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+    ‖(∫ y in Set.Iic (-R), F χ ρ y) + ∫ y in Set.Ioi R, F χ ρ y‖ ^ 2)] at h
+  apply h.trans
+  rw [tsum_mul_left]
+  exact pow_le_pow_left₀ (mul_nonneg (Real.sqrt_nonneg _)
+    (tsum_nonneg (fun _ ↦ Real.sqrt_nonneg _)))
+    (mul_le_mul_of_nonneg_left hsum (Real.sqrt_nonneg _)) 2
+
+/-- Both parts of a large Perron contour contribute explicit family moments.
+The central window uses its Jensen overlap bound and the two tails use dyadic
+summation, so the strip count requires no individual tail budget. -/
+theorem graham_contour_family_explicit_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T R : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hR : 1 / 4 ≤ R) (hX : 0 < X)
+    {D : ℝ} (hD : 0 ≤ D) (has : a < σ) (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    let C := P / ((σ - a) * a)
+    let J := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + R ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∀ χ ∈ S, ∀ ρ ∈ Z χ, D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y, F χ ρ y‖) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) *
+        (2 * Real.pi * D) ^ 2 ≤ 2 * ((C ^ 2 * (2 * R)) * (((⌈4 * R⌉₊ : ℝ) * J) *
+          (((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2 *
+            (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+              (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) +
+          (Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T R) *
+            (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2) := by
+  classical
+  intro S B P K F C J N hZ hd
+  have hr : 0 < R := by linarith only [hR]
+  have hS (χ) (hχ : χ ∈ S) : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  apply (graham_ray_pair_energy S Z hq hU hUV hX a R D ha hr hD hS
+    (fun χ hχ ρ hρ ↦ ⟨has.trans_le (hZ χ hχ ρ hρ).1, (hZ χ hχ ρ hρ).2.1⟩) hd).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  apply add_le_add _ (graham_family_tail_explicit_le hq hU hUV ha ha' hlo hhi hT hr hX has Z
+    (fun χ hχ ρ hρ ↦ by
+      obtain ⟨hl, hh, ht, hz⟩ := hZ χ hχ ρ hρ
+      exact ⟨hl, hh, by linarith only [ht, hR], hz⟩))
+  let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+    ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+      (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+  let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
+  have hz : Continuous (fun t : ℝ ↦ (⟨a, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (a : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨a, t⟩ : ℂ))
+  have hf (χ) (hχ : χ ∈ S) : Continuous (f χ) := by
+    have hc := (differentiable_graham_mollifier χ U V 0).continuous.comp hz
+    have hm : Continuous (M χ) := by simpa only [Function.comp_def, zero_add, M] using hc
+    exact ((((χ.differentiable_LFunction (hS χ hχ)).continuous.comp hz).mul hm).norm.pow 2)
+  have hJ : 0 ≤ J := div_nonneg (Real.log_nonneg (by
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
+    (Real.log_nonneg (by norm_num only))
+  have hw := wide_window_energy_le hq S hS Z hlo hhi (zero_le_one.trans hT) hR hZ f hf
+    (fun _ _ _ ↦ sq_nonneg _) _ (fun _ _ _ _ ↦ le_rfl)
+  have hg := hw.trans (mul_le_mul_of_nonneg_left (graham_product_strip_le hq hU hUV ha ha' hT)
+    (mul_nonneg (Nat.cast_nonneg _) hJ))
+  apply le_trans _ (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (by positivity)))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun ρ hρ ↦ ?_
+  rw [mul_left_comm (C ^ 2 * (2 * R))]
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+  have hl := (hZ χ hχ ρ hρ).1
+  have hh := (hZ χ hχ ρ hρ).2.1
+  have ha₀ : 0 < a := by linarith only [ha]
+  have hc : (X : ℝ) ^ (a - ρ.re) / (|a - ρ.re| * (1 + (a - ρ.re))) ≤ C := by
+    apply div_le_div₀ (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+      (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX) (by linarith only [hl]))
+      (mul_pos (sub_pos.mpr has) ha₀)
+    rw [abs_of_neg (sub_neg.mpr (has.trans_le hl))]
+    exact mul_le_mul (by linarith only [hl]) (by linarith only [hh]) ha₀.le
+      (by linarith only [has, hl])
+  apply mul_le_mul_of_nonneg_right _ (intervalIntegral.integral_nonneg (by linarith only [hr])
+    (fun _ _ ↦ sq_nonneg _))
+  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  exact pow_le_pow_left₀ (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+    (mul_nonneg (abs_nonneg _) (by linarith only [ha₀, hh]))) hc 2
+
+/-- The two detector branches bound the total order without an individual tail hypothesis.
+The polynomial uses the harmonic coefficient estimate and the contour uses averaged tails. -/
+theorem graham_strip_average_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U)
+    (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k) {a σ T r : ℝ}
+    (ha : 1 / 2 ≤ a) (has : a < σ) (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hT : 1 ≤ T) (hr : 1 / 4 ≤ r) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hp : Z 1 = ∅) (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let C := P / ((σ - a) * a)
+    let J := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
+    let E := (A * U) * (U : ℝ) ^ (-2 * σ) + A * ((U : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1))
+    let w := (1 / 4 : ℝ) * (D / ((k : ℝ) + 1)) ^ 2
+    let C₀ := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      (((k : ℝ) + 1) * (J * (C₀ * E) + 2 * (1 / 4 : ℝ) ^ 2 *
+        (J * (C₀ * (Real.log X ^ 2 * E))))) / w +
+      (2 * ((C ^ 2 * (2 * r)) * (((⌈4 * r⌉₊ : ℝ) * J) *
+          (((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2 *
+            (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+              (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) +
+          (Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T r) *
+            (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2)) / (2 * Real.pi * D) ^ 2 := by
+  classical
+  intro D B P K C J N A₀ E w C₀
+  let small (χ : DirichletCharacter ℂ q) (ρ : ℂ) := ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ,
+    grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)‖ < D
+  let A χ := (Z χ).filter (small χ)
+  let L χ := (Z χ).filter (fun ρ ↦ ¬small χ ρ)
+  let m (χ : DirichletCharacter ℂ q) (ρ : ℂ) := (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
+  have hX := hU.trans_le (hUV.le.trans hVX)
+  have hX' : 1 < X := lt_of_le_of_lt hU (hUV.trans_le hVX)
+  have hD : 0 < D := div_pos (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2
+    (by exact_mod_cast hUV))) (sub_pos.mpr ((div_lt_one (by positivity)).2
+    (by exact_mod_cast hX')))) (by norm_num only)
+  have hs := graham_small_contour_family_le hq hU hUV hVX hk T (1 / 4) σ hT
+    (by norm_num only) le_rfl hlo hhi A (by simp only [A, hp, Finset.filter_empty])
+    (fun χ ρ hρ ↦ by
+      obtain ⟨h₁, h₂, h₃, h₄⟩ := hZ χ ρ (Finset.mem_filter.mp hρ).1
+      exact ⟨h₁, h₂, by linarith only [h₃, hr], h₄⟩)
+    (fun χ ρ hρ ↦ by
+      obtain ⟨h₁, h₂, _⟩ := hZ χ ρ (Finset.mem_filter.mp hρ).1
+      exact ⟨a - ρ.re, by linarith only [ha, h₂], by linarith only [has, h₁],
+        by linarith only [ha], (Finset.mem_filter.mp hρ).2⟩)
+  have hl := graham_contour_family_explicit_le hq hU hUV.le ha (has.trans_le hhi) hlo hhi hT hr
+    hX hD.le has L (fun χ _ ρ hρ ↦ hZ χ ρ (Finset.mem_filter.mp hρ).1)
+    (fun _ _ _ hρ ↦ le_of_not_gt (Finset.mem_filter.mp hρ).2)
+  have hpart : (∑ χ, ∑ ρ ∈ A χ, m χ ρ) + (∑ χ, ∑ ρ ∈ L χ, m χ ρ) =
+      ∑ χ, ∑ ρ ∈ Z χ, m χ ρ := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun χ _ ↦ (Z χ).sum_filter_add_sum_filter_not (small χ) (m χ)
+  have he := Finset.sum_erase_add Finset.univ (fun χ ↦ ∑ ρ ∈ L χ, m χ ρ) (Finset.mem_univ 1)
+  simp only [L, hp, Finset.filter_empty, Finset.sum_empty, add_zero] at he
+  change (∑ χ ∈ Finset.univ.erase 1, ∑ ρ ∈ L χ, m χ ρ) * (2 * Real.pi * D) ^ 2 ≤ _ at hl
+  rw [he] at hl
+  rw [← hpart]
+  refine add_le_add ((le_div_iff₀ (show 0 < w by dsimp only [w]; positivity)).2 ?_)
+    ((le_div_iff₀ (by positivity)).2 hl)
+  dsimp only [w]
+  rw [mul_left_comm]
+  apply hs.trans
+  obtain ⟨he', hd'⟩ := graham_smoothed_energy_le hU hUV.le (hUV.le.trans hVX)
+    (by linarith only [hlo] : 1 / 2 < σ)
+  have hJ : 0 ≤ J := div_nonneg (Real.log_nonneg (by
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
+    (Real.log_nonneg (by norm_num only))
+  have hC : 0 ≤ C₀ := by dsimp only [C₀]; positivity
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  exact add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he' hC) hJ)
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd' hC) hJ)
+      (by positivity))
+
+/-- The length powers in the harmonic polynomial and Abel product moment cannot
+both be smaller than H^(4(1-σ)). Split at X=H², using U≤X and H≤N. -/
+theorem strip_moment_power_floor {H U X N a σ : ℝ} (hH : 1 ≤ H) (hU : 0 < U)
+    (hUX : U ≤ X) (hN : H ≤ N) (ha : 1 / 2 ≤ a) (has : a ≤ σ) (hs : σ ≤ 1) :
+    H ^ (4 * (1 - σ)) ≤ max (X * (U * U ^ (-2 * σ)))
+      ((X ^ (a - σ)) ^ 2 * ((N ^ (1 - a)) ^ 2 * H)) := by
+  have hp := zero_lt_one.trans_le hH
+  have hx := hU.trans_le hUX
+  have hhalf := ha.trans has
+  by_cases h : H ^ (2 : ℕ) ≤ X
+  · apply le_trans _ (le_max_left _ _)
+    have he : H ^ (4 * (1 - σ)) = (H ^ (2 : ℕ)) ^ (2 - 2 * σ) := by
+      rw [← Real.rpow_natCast H 2, ← Real.rpow_mul hp.le]
+      congr 1
+      push_cast
+      ring
+    rw [he]
+    apply (Real.rpow_le_rpow (sq_nonneg H) h (by linarith only [hs])).trans
+    have hu := Real.rpow_le_rpow_of_nonpos hU hUX (by linarith only [hhalf] : 1 - 2 * σ ≤ 0)
+    calc
+      X ^ (2 - 2 * σ) = X * X ^ (1 - 2 * σ) := by
+        rw [mul_comm X, ← Real.rpow_add_one hx.ne']
+        congr 1
+        ring
+      _ ≤ X * U ^ (1 - 2 * σ) := mul_le_mul_of_nonneg_left hu hx.le
+      _ = X * (U * U ^ (-2 * σ)) := by
+        rw [sub_eq_add_neg, Real.rpow_add hU, Real.rpow_one, neg_mul]
+  · apply le_trans _ (le_max_right _ _)
+    have hx' := Real.rpow_le_rpow_of_nonpos hx (le_of_not_ge h) (sub_nonpos.mpr has)
+    have hn := Real.rpow_le_rpow hp.le hN (sub_nonneg.mpr (has.trans hs))
+    apply le_trans _ (mul_le_mul (pow_le_pow_left₀ (Real.rpow_nonneg (sq_nonneg H) _) hx' 2)
+      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Real.rpow_nonneg hp.le _) hn 2) hp.le)
+      (mul_nonneg (sq_nonneg _) hp.le) (sq_nonneg _))
+    rw [← Real.rpow_natCast H 2, ← Real.rpow_mul hp.le, ← Real.rpow_natCast _ 2,
+      ← Real.rpow_mul hp.le, ← Real.rpow_natCast _ 2, ← Real.rpow_mul hp.le,
+      ← Real.rpow_add_one hp.ne', ← Real.rpow_add hp]
+    apply Real.rpow_le_rpow_of_exponent_le hH
+    push_cast
+    linarith only [ha]
+
+/-- For the actual integer Abel cutoff, the two powers in the averaged strip
+estimate already cost (qT)^(4(1-σ)), for every choice of admissible lengths. -/
+theorem graham_strip_power_floor {q U X : ℕ} (hq : 0 < q) (hU : 0 < U) (hUX : U ≤ X)
+    {T a σ : ℝ} (hT : 1 ≤ T) (ha : 1 / 2 ≤ a) (has : a ≤ σ) (hs : σ ≤ 1) :
+    let H := (q : ℝ) * T
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    H ^ (4 * (1 - σ)) ≤ max ((X : ℝ) * (U * (U : ℝ) ^ (-2 * σ)))
+      (((X : ℝ) ^ (a - σ)) ^ 2 * (((N : ℝ) ^ (1 - a)) ^ 2 * H)) := by
+  intro H N
+  have ha₀ : 0 < a := by linarith only [ha]
+  apply strip_moment_power_floor (one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq) hT)
+    (Nat.cast_pos.mpr hU) (Nat.cast_le.mpr hUX) _ ha has hs
+  apply le_trans _ (Nat.le_ceil _)
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg q)
+  have ht := mul_le_of_le_one_right (zero_le_one.trans hT) (has.trans hs)
+  have hdiv : T ≤ (a + T) / a := (le_div_iff₀ ha₀).2 (by linarith only [ht, ha₀])
+  linarith only [hdiv]
+
+/-- At every fixed σ below one and positive fixed T, the power floor of the
+averaged estimate eventually exceeds any constant times the requested density power. -/
+theorem strip_average_power_exceeds_target {σ T : ℝ} (hs : σ < 1) (hT : 1 ≤ T) (C : ℝ) :
+    ∀ᶠ q : ℕ in Filter.atTop, ∀ U X : ℕ, ∀ a : ℝ, 0 < U → U ≤ X → 1 / 2 ≤ a → a ≤ σ →
+      let H := (q : ℝ) * T
+      let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+      C * H ^ ((2401 / 1000 : ℝ) * (1 - σ)) < max ((X : ℝ) * (U * (U : ℝ) ^ (-2 * σ)))
+        (((X : ℝ) ^ (a - σ)) ^ 2 * (((N : ℝ) ^ (1 - a)) ^ 2 * H)) := by
+  let β := (2401 / 1000 : ℝ) * (1 - σ)
+  have he : 0 < 4 * (1 - σ) - β := by dsimp only [β]; linarith only [hs]
+  have ht := (tendsto_rpow_atTop he).comp (Filter.Tendsto.atTop_mul_const
+    (zero_lt_one.trans_le hT) (tendsto_natCast_atTop_atTop (R := ℝ)))
+  filter_upwards [ht.eventually (Filter.eventually_gt_atTop C), Filter.eventually_gt_atTop (0 : ℕ)]
+    with q hq hpos
+  intro U X a hU hUX ha has H N
+  have hp : 0 < H := mul_pos (Nat.cast_pos.mpr hpos) (zero_lt_one.trans_le hT)
+  change C < H ^ (4 * (1 - σ) - β) at hq
+  have h := mul_lt_mul_of_pos_right hq (Real.rpow_pos_of_pos hp β)
+  rw [← Real.rpow_add hp, sub_add_cancel] at h
+  exact h.trans_le (graham_strip_power_floor hpos hU hUX hT ha has hs.le)
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
