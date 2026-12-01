@@ -2854,26 +2854,27 @@ theorem seed_sieve_log_le_exp {ρ : ℝ} (hρ : 0 ≤ ρ) {z s : ℕ} (hz : 1 �
   refine (fixed_factor_sieve_scale hx s).2.trans ?_
   nlinarith only [mul_le_mul_of_nonneg_left hcoef (Nat.cast_nonneg s)]
 
-/-- A strict gap between the seed and selection rates pays for the second-stage
-binomial margin at every fixed nonnegative prime scale and target exponent. -/
-theorem eventually_seed_sieve_margin {ρ A b B : ℝ} (hρ : 0 ≤ ρ) (hb : 0 < b)
-    (hgap : b < A) (hB : 0 ≤ B) :
+/-- A fixed bound on discarded factors preserves the binomial surplus for any strict
+separation between the seed and selection rates at a fixed exponential prime cutoff. -/
+theorem eventually_exceptional_sieve_margin {ρ A b B : ℝ} (hρ : 0 ≤ ρ) (hb : 0 < b)
+    (hgap : b < A) (hB : 0 ≤ B) (D : ℕ) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let w := (z : ℝ) / Real.log z
       let t := ⌊Real.exp (A * w)⌋₊
       let s := ⌊Real.exp (b * w)⌋₊
       let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
       let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
-      ∀ M T q : ℕ, t ≤ 2 * M → (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
-        16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < (M.choose s : ℝ) := by
+      ∀ M e T q : ℕ, t ≤ 2 * M → e ≤ D →
+        (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+        16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < ((M - e).choose s : ℝ) := by
   obtain ⟨a, hba, ha⟩ := exists_between hgap
-  filter_upwards [eventually_seed_factors_after_loss (hb.trans hba).le ha 0,
+  filter_upwards [eventually_seed_factors_after_loss (hb.trans hba).le ha D,
     eventually_floor_exp_scale_ge hb, eventually_fixed_factor_sieve_margin hba
       (show 0 ≤ B + 2 by linarith only [hB]), Filter.eventually_ge_atTop (1 : ℕ),
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop (5 * (ρ / 2 + 1))]
     with z hm hs hmargin hz hzρ
   dsimp only at hm hmargin ⊢
-  intro M T q hM hT hq
+  intro M e T q hM heD hT hq
   let s := ⌊Real.exp (b * ((z : ℝ) / Real.log z))⌋₊
   have hs' : (1 : ℝ) ≤ s := Nat.one_le_cast.mpr (hz.trans hs)
   have he := Real.add_one_le_exp (s : ℝ)
@@ -2887,8 +2888,9 @@ theorem eventually_seed_sieve_margin {ρ A b B : ℝ} (hρ : 0 ≤ ρ) (hb : 0 <
   rw [hid] at hT'
   have hq' := hq.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
     (show B ≤ B + 2 by linarith only) (Nat.cast_nonneg s)))
-  have h := hmargin M s (T * ⌈Real.exp (s : ℝ)⌉₊) q hs
-    (by simpa only [Nat.sub_zero] using hm M hM) (Nat.floor_le (Real.exp_pos _).le)
+  have hMe := (hm M hM).trans (Nat.cast_le (α := ℝ) |>.mpr (Nat.sub_le_sub_left heD M))
+  have h := hmargin (M - e) s (T * ⌈Real.exp (s : ℝ)⌉₊) q hs
+    hMe (Nat.floor_le (Real.exp_pos _).le)
     (by simpa only [Nat.cast_mul] using hT') hq' _ (le_refl _)
   rw [Nat.cast_mul] at h
   have hl := seed_sieve_log_le_exp hρ hz (hzρ.trans (Nat.cast_le.mpr hs))
@@ -2897,6 +2899,23 @@ theorem eventually_seed_sieve_margin {ρ A b B : ℝ} (hρ : 0 ≤ ρ) (hb : 0 <
   exact lt_of_le_of_lt (by
     nlinarith only [mul_le_mul_of_nonneg_left hscale
       (show 0 ≤ 16 * (T : ℝ) by positivity)]) h
+
+/-- A strict gap between the seed and selection rates pays for the second-stage
+binomial margin at every fixed nonnegative prime scale and target exponent. -/
+theorem eventually_seed_sieve_margin {ρ A b B : ℝ} (hρ : 0 ≤ ρ) (hb : 0 < b)
+    (hgap : b < A) (hB : 0 ≤ B) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let w := (z : ℝ) / Real.log z
+      let t := ⌊Real.exp (A * w)⌋₊
+      let s := ⌊Real.exp (b * w)⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+      ∀ M T q : ℕ, t ≤ 2 * M → (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+        16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < (M.choose s : ℝ) := by
+  filter_upwards [eventually_exceptional_sieve_margin hρ hb hgap hB 0] with z hz
+  dsimp only at hz ⊢
+  intro M T q hM hT hq
+  simpa only [Nat.sub_zero] using hz M 0 T q hM le_rfl hT hq
 
 /-- At the eight-part seed scale the rounded sieve prime cutoff has
 logarithm at most `3*s*z`. This is the cutoff estimate used to absorb
@@ -2928,26 +2947,9 @@ theorem eventually_eighths_sieve_margin (D : ℕ) {B : ℝ} (hB : 0 ≤ B) :
           (q : ℝ) ≤ Real.exp (B * s) →
           16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < ((M - e).choose s : ℝ) := by
   let β : ℝ := 1 + (1 - 4999 / 10000) * ((3 / 8) / (4999 / 10000) + 1 / 100000)
-  let a := β / (52 / 25) + 1 / 25000
-  let b := β / (52 / 25) + 1 / 40000
-  let A := β / (52 / 25) + 1 / 20000
-  have ha : 0 ≤ a := by norm_num only [a, β]
-  have hb : 0 < b := by norm_num only [b, β]
-  have hbA : a < A := by
-    dsimp only [a, A]; linarith only
-  have hba : b < a := by
-    dsimp only [a, b]; linarith only
-  filter_upwards [eventually_seed_factors_after_loss ha hbA D, eventually_floor_exp_scale_ge hb,
-    eventually_fixed_factor_sieve_margin hba hB, Filter.eventually_ge_atTop (5 : ℕ)] with z hseed hs
-    hsieve hz
-  dsimp only at hseed hsieve ⊢
-  intro M e T q hM he hT hq
-  let s := ⌊Real.exp (b * ((z : ℝ) / Real.log z))⌋₊
-  have hMe : Real.exp (a * ((z : ℝ) / Real.log z)) ≤ ((M - e : ℕ) : ℝ) :=
-    (hseed M hM).trans (by exact_mod_cast Nat.sub_le_sub_left he M)
-  exact
-    hsieve (M - e) s T q hs hMe (Nat.floor_le (Real.exp_pos _).le) hT hq _
-      (eighths_sieve_log_le hz s)
+  exact eventually_exceptional_sieve_margin (ρ := 3750 / 4999 + 1 / 100000)
+    (b := β / (52 / 25) + 1 / 40000) (A := β / (52 / 25) + 1 / 20000)
+    (by norm_num only) (by norm_num only [β]) (by linarith only) hB D
 
 /-- At coefficient `2.31`, a gap between the seed and selection exponents
 pays for any fixed number of excluded factors, and the remaining
@@ -2967,30 +2969,9 @@ theorem eventually_third_sieve_margin (D : ℕ) {B : ℝ} (hB : 0 ≤ B) :
           (q : ℝ) ≤ Real.exp (B * s) →
           16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < ((M - e).choose s : ℝ) := by
   let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
-  let a := β / (231 / 100) + 1 / 60000
-  let b := β / (231 / 100) + 1 / 80000
-  let A := β / (231 / 100) + 1 / 40000
-  have ha : 0 ≤ a := by norm_num only [a, β]
-  have hb : 0 < b := by norm_num only [b, β]
-  have hbA : a < A := by
-    dsimp only [a, A]; linarith only
-  have hba : b < a := by
-    dsimp only [a, b]; linarith only
-  filter_upwards [eventually_seed_factors_after_loss ha hbA D, eventually_floor_exp_scale_ge hb,
-    eventually_fixed_factor_sieve_margin hba hB, Filter.eventually_ge_atTop (6 : ℕ)] with z hseed hs
-    hsieve hz
-  dsimp only at hseed hsieve ⊢
-  intro M e T q hM he hT hq
-  let s := ⌊Real.exp (b * ((z : ℝ) / Real.log z))⌋₊
-  have hMe : Real.exp (a * ((z : ℝ) / Real.log z)) ≤ ((M - e : ℕ) : ℝ) :=
-    (hseed M hM).trans (by exact_mod_cast Nat.sub_le_sub_left he M)
-  exact
-    hsieve (M - e) s T q hs hMe (Nat.floor_le (Real.exp_pos _).le) hT hq _
-      (seed_sieve_log_le (ρ := 200 / 249 + 1 / 100000) (by norm_num only)
-        (by
-          have hzR : (6 : ℝ) ≤ z := by exact_mod_cast hz
-          linarith only [hzR])
-        s)
+  exact eventually_exceptional_sieve_margin (ρ := 200 / 249 + 1 / 100000)
+    (b := β / (231 / 100) + 1 / 80000) (A := β / (231 / 100) + 1 / 40000)
+    (by norm_num only) (by norm_num only [β]) (by linarith only) hB D
 
 /-- The cubic term of the exponential gives the squared-log budget used
 by the seed rounding and the fixed-factor sieve at sufficiently large scales. -/
