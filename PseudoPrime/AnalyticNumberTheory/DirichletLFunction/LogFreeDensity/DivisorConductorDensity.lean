@@ -352,6 +352,42 @@ theorem divisor_log_cell_power :
     _ = K * x ^ (83 / 200 * a + (σ + 1 / 1000)) := by rw [mul_assoc, ← Real.rpow_add hx']
     _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx he) hk.le
 
+/-- For levels q ≤ x^(83/200), a lower-strip cell of width 1/800 contributes at most
+K x^(1 - 1/5000) after weighting its full rectangle count by the upper real edge.
+Each conductor d can use its own height up to d^(1/2000) minus one quarter. -/
+theorem divisor_lower_cell_power :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ (q : ℕ) (x σ : ℝ) (t : ℕ → ℝ),
+          1 ≤ x →
+            (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+            73 / 125 ≤ σ →
+            σ ≤ 117 / 200 →
+            (∑ d ∈ q.divisors,
+                  if h : 0 < d ∧ 0 ≤ t d ∧ t d + 1 / 4 ≤ (d : ℝ) ^ (1 / 2000 : ℝ) then
+                    primitiveHeightZeros d ⟨d - 1, Nat.pred_lt h.1.ne'⟩ σ (t d)
+                  else 0) *
+                x ^ (σ + 1 / 800) ≤
+              K * x ^ (1 - 1 / 5000 : ℝ) := by
+  obtain ⟨K, hk, hK⟩ := divisor_lower_power_height_bound
+  refine ⟨K, hk, ?_⟩
+  intro q x σ t hx hq hlo hhi
+  let a := 2401 / 1000 * (1 - σ)
+  have ha : 0 ≤ a := by
+    dsimp only [a]; linarith only [hhi]
+  have hp := Real.rpow_le_rpow (Nat.cast_nonneg q) hq ha
+  have hx' := zero_lt_one.trans_le hx
+  rw [← Real.rpow_mul hx'.le] at hp
+  have he : 83 / 200 * a + (σ + 1 / 800) ≤ 1 - 1 / 5000 := by
+    dsimp only [a]
+    linarith only [hhi]
+  calc
+    _ ≤ (K * x ^ (83 / 200 * a)) * x ^ (σ + 1 / 800) :=
+      mul_le_mul_of_nonneg_right ((hK q σ t hlo hhi).trans (mul_le_mul_of_nonneg_left hp hk.le))
+        (Real.rpow_nonneg hx'.le _)
+    _ = K * x ^ (83 / 200 * a + (σ + 1 / 800)) := by rw [mul_assoc, ← Real.rpow_add hx']
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx he) hk.le
+
 /-- Filtering the occurrence ledger by divisibility of its conductor sums exactly the
 primitive rectangle counts at the selected indices, including all multiplicities. -/
 theorem divisor_ledger_card (R n : ℕ) (σ : ℝ) (T : ℕ) :
