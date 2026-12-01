@@ -3923,4 +3923,86 @@ theorem exact_seed_of_strict_mass {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) {K 
   rw [hfac]
   exact fun p hp => ⟨hcut p hp, (hS p (hPS hp)).2.1⟩
 
+/-- A larger divisor-family exponent absorbs any fixed multiple of z at the seed scale. -/
+private theorem eventually_absorb_seed_linear {a c : ℝ} (hac : a < c) (C : ℝ) :
+    ∀ᶠ z : ℕ in Filter.atTop, C * z * Real.exp (a * (z / Real.log z)) <
+      Real.exp (c * (z / Real.log z)) := by
+  filter_upwards [eventually_sq_le_seed_count (sub_pos.mpr hac),
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (max C 0)] with z hsq hz
+  have hlin := mul_lt_mul_of_pos_right ((le_max_left C 0).trans_lt hz)
+    ((le_max_right C 0).trans_lt hz)
+  rw [← sq] at hlin
+  have h := hlin.trans_le (hsq.trans (Nat.floor_le (Real.exp_pos _).le))
+  calc
+    _ < Real.exp ((c - a) * (z / Real.log z)) * Real.exp (a * (z / Real.log z)) :=
+      mul_lt_mul_of_pos_right h (Real.exp_pos _)
+    _ = _ := by rw [← Real.exp_add]; congr 1; ring
+
+/-- For X = exp(ρz), a good subfamily of rate c above the seed rate a suffices
+for the strict first-stage mass bound. Only the good divisors need the theta lower bound.
+The factor 64 includes the allowance for removing small primes. -/
+theorem eventually_strict_mass_of_good_theta {a c ρ α : ℝ} (hac : a < c)
+    (hρ : 0 < ρ) (hα : α < 1) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp (ρ * (z : ℝ))
+      let u := X ^ (1 - α)
+      let v := (z : ℝ) / Real.log z
+      ∀ (G D : Finset ℕ), G ⊆ D → Real.exp (c * v) ≤ G.card →
+        (∀ d ∈ G, 0 < d ∧ (d : ℝ) ≤ X ^ α) →
+        (∀ d ∈ G, u / 2 ≤ thetaInProgressionReal ((d : ℝ) * u) d 1) →
+        ⌈u⌉₊ * (64 * ⌊Real.exp (a * v)⌋₊) <
+          ∑ d ∈ D, primeCountInProgression ⌊(d : ℝ) * u⌋₊ d 1 := by
+  filter_upwards [eventually_absorb_seed_linear hac (256 * ρ),
+    Filter.eventually_ge_atTop (1 : ℕ)] with z hgap hz
+  intro X u v G D hGD hcard hd ht
+  have hlog : Real.log X = ρ * z := Real.log_exp _
+  have hX : 1 < X := Real.one_lt_exp_iff.mpr (mul_pos hρ (Nat.cast_pos.mpr hz))
+  have hu : 1 ≤ u := Real.one_le_rpow hX.le (sub_nonneg.mpr hα.le)
+  have hceil : (⌈u⌉₊ : ℝ) ≤ 2 * u :=
+    (Nat.ceil_lt_add_one (zero_le_one.trans hu)).le.trans (by linarith only [hu])
+  have hf := Nat.floor_le (Real.exp_pos (a * v)).le
+  have hm := mul_le_mul hceil (mul_le_mul_of_nonneg_left hf (by norm_num only : (0 : ℝ) ≤ 64))
+    (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 64) (Nat.cast_nonneg _)) (by linarith only [hu])
+  have hb := count_sum_of_divisor_theta hα hX G (fun _ => 1) hd ht
+  have hsub := Finset.sum_le_sum_of_subset_of_nonneg hGD
+    (fun i _ _ => Nat.cast_nonneg (primeCountInProgression ⌊(i : ℝ) * u⌋₊ i 1) (α := ℝ))
+  have hmargin : 2 * u * (64 * Real.exp (a * v)) < G.card * (u / 2) / Real.log X := by
+    apply (lt_div_iff₀ (Real.log_pos hX)).mpr
+    rw [hlog]
+    have h := mul_lt_mul_of_pos_right (hgap.trans_le hcard) (show 0 < u / 2 by linarith only [hu])
+    dsimp only [v] at *
+    linarith only [h]
+  exact_mod_cast (show ((⌈u⌉₊ * (64 * ⌊Real.exp (a * v)⌋₊) : ℕ) : ℝ) <
+    ↑(∑ d ∈ D, primeCountInProgression ⌊(d : ℝ) * u⌋₊ d 1) by
+    simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sum] using
+      hm.trans_lt (hmargin.trans_le (hb.trans hsub)))
+
+/-- A good family of exponential rate c supplies, at every sufficiently large scale,
+a squarefree seed with exactly floor(exp(a z/log z)) prime factors above sixty times
+that size. Divisibility of the seed exponent uses only the good divisors of N. -/
+theorem eventually_exact_seed_of_good_theta {a c ρ α : ℝ} (ha : 0 < a) (hac : a < c)
+    (hρ : 0 < ρ) (hα : α < 1) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp (ρ * (z : ℝ))
+      let u := X ^ (1 - α)
+      let v := (z : ℝ) / Real.log z
+      let s := ⌊Real.exp (a * v)⌋₊
+      ∀ {N : ℕ}, 0 < N → ∀ G : Finset ℕ, Real.exp (c * v) ≤ G.card →
+        (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
+        (∀ d ∈ G, u / 2 ≤ thetaInProgressionReal ((d : ℝ) * u) d 1) →
+        ∃ k L : ℕ, 0 < k ∧ k ≤ ⌈u⌉₊ ∧ Squarefree L ∧ L.primeFactors.card = s ∧
+          ArithmeticFunction.carmichael L ∣ k * N ∧
+          ∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ ⌊X⌋₊ := by
+  filter_upwards [eventually_strict_mass_of_good_theta hac hρ hα,
+    eventually_floor_exp_scale_ge ha, Filter.eventually_ge_atTop (1 : ℕ)]
+    with z hmass hsz hz
+  intro X u v s N hN G hcard hd ht
+  have hs : 0 < s := hz.trans hsz
+  have hD (d : ℕ) (h : d ∈ G) := And.intro (Nat.pos_of_dvd_of_pos (hd d h).1 hN) (hd d h).2
+  have hπ : Nat.primeCounting (60 * s) ≤ 60 * s + 1 := Nat.count_le Nat.Prime
+  have hsize : s + Nat.primeCounting (60 * s) ≤ 64 * s := by linarith only [hπ, hs]
+  exact exact_seed_of_strict_mass (Real.one_lt_exp_iff.mpr (mul_pos hρ (Nat.cast_pos.mpr hz)))
+    G (by decide : 0 < 60) hs hN hD (fun d h => (hd d h).1) (Nat.le_ceil u)
+    ((Nat.mul_le_mul_left _ hsize).trans_lt (hmass G G (Finset.Subset.refl _) hcard hD ht))
+
 end PseudoPrime.AnalyticNumberTheory.AGP
