@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterFamilyCardinality
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveZeroTransfer
 
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.DivisorConductorDensity
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.BoundedPrimitiveLabels
@@ -705,6 +706,35 @@ theorem rectangle_density_of_large_product {A τ K : ℝ} (hA : 0 ≤ A) (N : �
       hF
   exact (Nat.cast_le.mpr hb).trans ((le_max_right K (M : ℝ)).trans
     (le_mul_of_one_le_right ((Nat.cast_nonneg M).trans (le_max_right _ _)) hp))
+
+open Classical in
+/-- In a positive strip the divisor-filtered ledger counts exactly the completed zeros
+of the nonprincipal characters at the original modulus, with their multiplicities. -/
+theorem ledger_card_eq_level_count {R J n : ℕ} [NeZero n] (hn : n ≤ R)
+    {σ : ℝ} (hσ : 0 < σ) (hhi : σ ≤ 1) :
+    (((occurrenceLedger R σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) =
+      ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1,
+        if hχ : χ ≠ 1 then completedZeroCount χ hχ σ J else 0 := by
+  classical
+  have he := level_character_zero_sum_eq (T := J) hn σ (fun _ => 1)
+  simp only [mul_one, Finset.sum_const, nsmul_eq_mul] at he
+  rw [← he]
+  apply Finset.sum_congr rfl
+  intro χ hm
+  have hχ := (Finset.mem_erase.mp hm).1
+  have hprim := Arithmetic.primitiveCharacter_ne_one_of_ne_one hχ
+  let F (p : Σ d : ℕ, DirichletCharacter ℂ d) : ℝ :=
+    if h : p.1 = 0 then 0 else
+      letI : NeZero p.1 := ⟨h⟩
+      if hne : p.2 ≠ 1 then completedZeroCount p.2 hne σ J else 0
+  have hf := congrArg F (Arithmetic.forget_boundedPrimitiveCharacterLabel hn χ)
+  let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+  rw [dite_eq_left hχ, completedCount_eq_primitive_of_pos hχ hprim hσ hhi (Nat.cast_nonneg J)]
+  have hb := (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ hχ).2.2
+  simpa only [F, Arithmetic.forgetBoundedCharacterLabel, Arithmetic.primitiveCharacterLabel,
+    dite_eq_right (Nat.succ_ne_zero _), dite_eq_right χ.conductor_ne_zero, dite_eq_left hprim,
+    dite_eq_left hb, completedZeroCount, completedMultiplicityCount,
+    completed_divisor_eq_orderNat hb, Int.cast_natCast] using hf
 
 end LogFreeDensity
 
