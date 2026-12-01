@@ -1100,4 +1100,68 @@ theorem eventually_height_witness_of_good_theta {a b c ρ α ε : ℝ} (hb : 0 <
   intro X u v N G W hcard hd ht hW hH
   exact hpass G W hcard hd ht hW (hmargin W hH)
 
+/-- A good primorial divisor family of rate c gives every height coefficient A with
+1 + (1 - α)ρ < Ac. The height offset absorbs the starting scale uniformly in the bases. -/
+theorem uniform_witness_of_good_theta {c ρ α A : ℝ} (hc : 0 < c) (hρ : 0 < ρ) (hα : α < 1)
+    (hA : 1 + (1 - α) * ρ < A * c)
+    (hsupply : ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp (ρ * (z : ℝ))
+      let u := X ^ (1 - α)
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∃ G : Finset ℕ, Real.exp (c * (z / Real.log z)) ≤ G.card ∧
+        (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) ∧
+        ∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) :
+    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ j ∈ W, 0 < j) →
+      ∃ n : ℕ, (n : ℝ) ≤ Real.exp
+        ((structuralHeight C W) ^ (A * Real.log (Real.log (structuralHeight C W)))) ∧
+        Nat.IsCarmichael n ∧ ∀ j ∈ W, PrimeTest.StrongMillerRabinPass n (j : ZMod n) := by
+  let β := 1 + (1 - α) * ρ
+  have hβ : 0 < β := add_pos zero_lt_one (mul_pos (sub_pos.mpr hα) hρ)
+  have hApos := pos_of_mul_pos_left (hβ.trans hA) hc.le
+  obtain ⟨b, hl, hbc⟩ := exists_between ((div_lt_iff₀ hApos).mpr
+    (show β < c * A by simpa only [mul_comm c A] using hA))
+  have hb := (div_pos hβ hApos).trans hl
+  obtain ⟨a, hba, hac⟩ := exists_between hbc
+  obtain ⟨K, hlo, hhi⟩ := exists_between
+    (show 1 / b < A / β by
+      apply (div_lt_div_iff₀ hb hβ).mpr
+      simpa only [one_mul, mul_comm A b] using (div_lt_iff₀ hApos).mp hl)
+  have hK := (one_div_pos.mpr hb).trans hlo
+  have hβK : β < A / K := (lt_div_iff₀ hK).mpr
+    (by simpa only [mul_comm K β] using (lt_div_iff₀ hβ).mp hhi)
+  let ε := (A / K - β) / 4
+  have hε : 0 < ε := div_pos (sub_pos.mpr hβK) (by norm_num only)
+  have hcoef : β + 2 * ε < A / K := by dsimp only [ε]; linarith only [hβK]
+  have hw := eventually_height_witness_of_good_theta hb hba hac hρ hα hε
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hsupply.and hw)
+  have hround := rounded_seed_of_strict_margins hb (by linarith only [hβ, hε] : 0 < β + 2 * ε)
+    (by simpa only [mul_comm K b] using (div_lt_iff₀ hb).mp hlo) ((lt_div_iff₀ hK).mp hcoef) N
+  obtain ⟨H₀, h₀⟩ := Filter.eventually_atTop.mp (Real.tendsto_log_atTop.eventually hround)
+  let C := max H₀ (Real.exp (Real.exp 1)) + 1
+  have hC : Real.exp (Real.exp 1) < C := (le_max_right _ _).trans_lt (lt_add_one _)
+  refine ⟨C, hC, fun W hW => ?_⟩
+  let H := structuralHeight C W
+  have hbase : 0 ≤ structuralHeight 0 W := by
+    have hν := Nat.cast_nonneg (α := ℝ) (AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W)
+    unfold structuralHeight
+    exact add_nonneg (add_nonneg le_rfl (Nat.cast_nonneg _))
+      (Real.log_nonneg (by linarith only [hν]))
+  have hsum : H = C + structuralHeight 0 W := by unfold H structuralHeight; ring
+  have hstart : H₀ ≤ H := by
+    rw [hsum]
+    exact (le_max_left _ _).trans
+      ((le_add_of_nonneg_right zero_le_one).trans (le_add_of_nonneg_right hbase))
+  have hp : 0 < H := hsum ▸ add_pos_of_pos_of_nonneg ((Real.exp_pos _).trans hC) hbase
+  obtain ⟨hz, hlz, huz⟩ := h₀ H hstart
+  obtain ⟨⟨G, hG, hd, ht⟩, hpass⟩ := hN _ hz
+  have hWH : structuralHeight 0 W ≤ H :=
+    hsum ▸ le_add_of_nonneg_left ((Real.exp_pos _).trans hC).le
+  obtain ⟨n, hn, hcar, hmr⟩ :=
+    hpass G W hG hd ht hW (hWH.trans ((Real.log_le_iff_le_exp hp).mp hlz))
+  refine ⟨n, hn.trans (Real.exp_le_exp.mpr ?_), hcar, hmr⟩
+  change _ ≤ H ^ (A * Real.log (Real.log H))
+  rw [Real.rpow_def_of_pos hp]
+  apply Real.exp_le_exp.mpr
+  exact huz.le.trans_eq (by ring)
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
