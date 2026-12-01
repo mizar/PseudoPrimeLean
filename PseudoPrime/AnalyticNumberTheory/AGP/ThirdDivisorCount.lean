@@ -1834,6 +1834,48 @@ private theorem seed_carmichael_log_product {ε ρ a b : ℝ} {z : ℕ} (hρ : �
   congr 1
   ring
 
+/-- For any nonnegative seed scale and quotient exponent, the concentration factor
+of a squarefree seed modulus fits every positive slack above the primorial and quotient
+exponent. The entropy bound on the number of factors absorbs their logarithmic sizes. -/
+theorem eventually_seed_concentration {ρ a b ε : ℝ} (hρ : 0 ≤ ρ) (ha : 0 ≤ a) (hε : 0 < ε) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      let X := Real.exp (ρ * (z : ℝ))
+      ∀ k L : ℕ, 0 < k → k ≤ ⌈X ^ a⌉₊ → ArithmeticFunction.carmichael L ∣ k * N →
+        Squarefree L → (L.primeFactors.card : ℝ) ≤ Real.exp (b * (z / Real.log z)) →
+        (∀ p ∈ L.primeFactors, (p : ℝ) ≤ X) →
+        (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+          Real.exp ((1 + a * ρ + ε) * (z : ℝ)) := by
+  filter_upwards [eventually_log_primorial_le (half_pos (half_pos hε)),
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop (2 / (ε / 2)),
+    eventually_seed_log_loss (ρ / 4) zero_lt_one,
+    eventually_linear_exp_le (b := b + 1) (half_pos hε),
+    Filter.eventually_ge_atTop (1 : ℕ)] with z hN hz hl hs hz₁
+  dsimp only
+  intro k L hk hkX hd hsq hcard hp
+  have hh := seed_log_carmichael_at (half_pos hε) hρ ha hz hN k L hk hkX hd
+  have hpos := Nat.cast_pos (α := ℝ) |>.mpr (Nat.pos_of_dvd_of_pos hd
+    (Nat.mul_pos hk (NumberTheory.PrimeProducts.primeProductLE_pos z)))
+  have hx := (Real.log_le_iff_le_exp hpos).mp hh
+  rw [Real.log_exp, one_mul] at hl
+  have hlog : ρ * (z : ℝ) ≤ Real.exp ((z : ℝ) / Real.log z) := by linarith only [hl]
+  have hL : Real.log (L : ℝ) ≤ (L.primeFactors.card : ℝ) * (ρ * z) := by
+    conv_lhs => rw [← Nat.prod_primeFactors_of_squarefree hsq, Nat.cast_prod]
+    rw [Real.log_prod, ← nsmul_eq_mul, ← Finset.sum_const]
+    · exact Finset.sum_le_sum fun p h =>
+        (Real.log_le_log (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors h).pos) (hp p h)).trans_eq
+          (Real.log_exp _)
+    · intro p h
+      exact_mod_cast (Nat.prime_of_mem_primeFactors h).ne_zero
+  have hprod := mul_le_mul hcard hlog (mul_nonneg hρ (Nat.cast_nonneg z)) (Real.exp_pos _).le
+  rw [← Real.exp_add, ← add_one_mul] at hprod
+  have hsmall := (le_mul_of_one_le_left (Real.exp_pos _).le (Nat.one_le_cast.mpr hz₁)).trans hs
+  have hL₀ := Real.log_nonneg (Nat.one_le_cast.mpr (Nat.one_le_iff_ne_zero.mpr hsq.ne_zero))
+  refine (mul_le_mul hx (hL.trans (hprod.trans hsmall)) hL₀ (Real.exp_pos _).le).trans_eq ?_
+  rw [← Real.exp_add]
+  congr 1
+  ring
+
 /-- At a fixed primorial scale, bound the seed product by its prime count
 times the maximum log prime. Combine with the Carmichael value using the
 primorial and logarithmic bounds that allocate half the slack to each factor. -/

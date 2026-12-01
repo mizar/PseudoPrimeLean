@@ -291,6 +291,32 @@ theorem exists_seed_modulus_scale_GRH (hg : GRH.GeneralizedRiemannHypothesis)
     pos_of_mul_pos_right (zero_lt_one.trans hlow) hb.le, hlow, hhigh,
     eventually_seed_modulus_GRH hg hC hr.1 hr₁ hb (mul_lt_of_lt_one_left he hα') ht ht' hη⟩
 
+/-- At any GRH distribution exponent below one half, the seed modulus has both
+the concentration bound and enough fixed-factor divisors for the second-stage sieve. -/
+theorem eventually_second_stage_GRH (hg : GRH.GeneralizedRiemannHypothesis)
+    {r b θ η ε : ℝ} {C : ℕ} (hC : 0 < C) (hr : 0 < r) (hr₁ : r < 1)
+    (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ) (hθ' : θ < 1 / 2)
+    (hη : 0 < η) (hε : 0 < ε) :
+    ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      ∀ t : ℕ, t₀ ≤ t → (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
+        ∃ L : ℕ, Squarefree L ∧ t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
+          (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+          (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+            Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ)) ∧
+          (∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊) ∧
+          ∀ s : ℕ, L.primeFactors.card.choose s ≤ (restrictedDivisors L (⌊X⌋₊ ^ s)).card := by
+  obtain ⟨t₀, ht₀⟩ := eventually_seed_modulus_GRH hg hC hr hr₁ hb hbe hθ hθ' hη
+  refine ⟨t₀, ?_⟩
+  filter_upwards [ht₀, eventually_seed_concentration (b := b) (add_pos (div_pos hr hθ) hη).le
+    (show 0 ≤ 1 - θ by linarith only [hθ']) hε] with z hm hc
+  dsimp only at hm hc ⊢
+  intro t ht hT
+  obtain ⟨k, L, hk, hkX, hsq, hhalf, hcard, hrec, hd, hp⟩ := hm t ht hT
+  refine ⟨L, hsq, hhalf, hcard, hrec, hc k L hk hkX hd hsq ((Nat.cast_le.mpr hcard).trans hT)
+    (fun p h => (Nat.cast_le.mpr (hp p h).2).trans (Nat.floor_le (Real.exp_pos _).le)), hp, ?_⟩
+  exact fun s => choose_le_seed_power_count hsq (fun p h => (hp p h).2)
+
 /-- At logarithmic scale at least ten million the exponent gap
 `1/2 - 4999/10000` absorbs the square-root logarithmic error.
 The degree-eight lower bound for the exponential suffices. -/
