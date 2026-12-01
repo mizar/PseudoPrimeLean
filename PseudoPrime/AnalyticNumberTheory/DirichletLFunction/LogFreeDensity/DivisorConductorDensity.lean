@@ -1169,9 +1169,10 @@ theorem conductor_edge_small {g ε : ℝ} (hg : 0 < g) (hε : 0 < ε) :
     conductor_edge_term hx (Nat.cast_pos.mpr (Nat.succ_pos _))
       (le_trans (by norm_num only : (1 / 2 : ℝ) ≤ 59 / 100) (hr o ho)) (he o ho)
 
-/-- On the initial strip, the multiplicity of any divisor packet whose ordinates lie
+/-- Up to real part 117/200 each conductor d may also use height d^(1/2000) minus
+one quarter. On the initial strip, the multiplicity of any divisor packet whose ordinates lie
 in admissible rectangles satisfies the density bound at the larger height cutoff. -/
-theorem log_packet_density {η : ℝ} (hη : 0 < η) :
+theorem mixed_height_packet_density {η : ℝ} (hη : 0 < η) :
     ∃ K : ℝ,
       0 < K ∧
         ∀ {R L q : ℕ} {σ₀ σ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
@@ -1182,10 +1183,14 @@ theorem log_packet_density {η : ℝ} (hη : 0 < η) :
             (∀ o ∈ S, o.1.val + 1 ∣ q) →
             (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
             (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
-            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              σ ≤ 117 / 200 ∧ (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
             (S.card : ℝ) ≤ K * (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000 + η) := by
   classical
-  obtain ⟨C, hc, hC⟩ := primitive_packet_height_bound
+  obtain ⟨A, ha, hA⟩ := primitive_packet_height_bound
+  obtain ⟨B, _, hB⟩ := primitive_lower_power_height_bound
+  let C := max A B
+  have hc : 1 ≤ C := ha.trans (le_max_left _ _)
   obtain ⟨D, hd, hD⟩ := divisor_sum_density_loss_at hη
   refine ⟨D * C, mul_pos hd (zero_lt_one.trans_le hc), ?_⟩
   intro R L q σ₀ σ T S hq hS hlo hhi hdiv hr ht hlog
@@ -1206,7 +1211,11 @@ theorem log_packet_density {η : ℝ} (hη : 0 < η) :
       apply Finset.sum_le_sum
       intro j hj
       obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hj
-      exact hC R o.1 σ _ hlo hhi (Nat.cast_nonneg _) (hlog o ho)
+      rcases hlog o ho with h | ⟨hs, h⟩
+      · exact (hA R o.1 σ _ hlo hhi (Nat.cast_nonneg _) h).trans
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+      · exact (hB R o.1 σ _ hlo hs (Nat.cast_nonneg _) h).trans
+          (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
     _ = _ := (Finset.sum_image hi).symm
     _ ≤ ∑ d ∈ q.divisors, g d := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun d _ _ ↦ hg d)
     _ ≤ (D * C) * (q : ℝ) ^ (a + η) :=
@@ -1216,9 +1225,29 @@ theorem log_packet_density {η : ℝ} (hη : 0 < η) :
         (zero_le_one.trans hc) (fun _ _ ↦ le_rfl)
     _ = _ := by rfl
 
-/-- Count a cell at its left edge and bound its weight at any supplied right edge b.
+/-- On the initial strip, the multiplicity of any divisor packet whose ordinates lie
+in admissible rectangles satisfies the density bound at the larger height cutoff. -/
+theorem log_packet_density {η : ℝ} (hη : 0 < η) :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ σ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            73 / 125 ≤ σ →
+            σ ≤ 59 / 100 →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+            (S.card : ℝ) ≤ K * (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000 + η) := by
+  obtain ⟨K, hk, hK⟩ := mixed_height_packet_density hη
+  exact ⟨K, hk, fun T S hq hS hlo hhi hd hr ht hcut ↦
+    hK T S hq hS hlo hhi hd hr ht (fun o ho ↦ Or.inl (hcut o ho))⟩
+
+/-- Allow the higher power cutoff in the lower substrip independently for each conductor.
+Count a cell at its left edge and bound its weight at any supplied right edge b.
 The exponent retains the exact contributions of both edges at level x^(83/200). -/
-theorem packet_cell_weight_at {η : ℝ} (hη : 0 < η) :
+theorem mixed_height_cell_weight {η : ℝ} (hη : 0 < η) :
     ∃ K : ℝ,
       0 < K ∧
         ∀ {R L q : ℕ} {σ₀ σ x b : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
@@ -1229,13 +1258,14 @@ theorem packet_cell_weight_at {η : ℝ} (hη : 0 < η) :
             (∀ o ∈ S, o.1.val + 1 ∣ q) →
             (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
             (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
-            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              σ ≤ 117 / 200 ∧ (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
             1 ≤ x →
             (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
             (∀ o ∈ S, (occurrenceValue o).re ≤ b) →
             ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
               K * x ^ (83 / 200 * (2401 / 1000 * (1 - σ) - 1 / 2000 + η) + b) := by
-  obtain ⟨C, hc, hC⟩ := log_packet_density hη
+  obtain ⟨C, hc, hC⟩ := mixed_height_packet_density hη
   refine ⟨2 * C, mul_pos (by norm_num only) hc, ?_⟩
   intro R L q σ₀ σ x b T S hq hS hlo hhi hd hr ht hlog hx hmod hu
   let a := 2401 / 1000 * (1 - σ) - 1 / 2000 + η
@@ -1258,6 +1288,29 @@ theorem packet_cell_weight_at {η : ℝ} (hη : 0 < η) :
       mul_le_mul_of_nonneg_right hcount (mul_nonneg (by norm_num only) hw)
     _ = (2 * C) * x ^ (83 / 200 * a + b) := by
       rw [Real.rpow_add hx' (83 / 200 * a) b]; ring
+
+/-- Count a cell at its left edge and bound its weight at any supplied right edge b.
+The exponent retains the exact contributions of both edges at level x^(83/200). -/
+theorem packet_cell_weight_at {η : ℝ} (hη : 0 < η) :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ σ x b : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            73 / 125 ≤ σ →
+            σ ≤ 59 / 100 →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+            1 ≤ x →
+            (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+            (∀ o ∈ S, (occurrenceValue o).re ≤ b) →
+            ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+              K * x ^ (83 / 200 * (2401 / 1000 * (1 - σ) - 1 / 2000 + η) + b) := by
+  obtain ⟨K, hk, hK⟩ := mixed_height_cell_weight hη
+  exact ⟨K, hk, fun T S hq hS hlo hhi hd hr ht hcut ↦
+    hK T S hq hS hlo hhi hd hr ht (fun o ho ↦ Or.inl (hcut o ho))⟩
 
 /-- The weighted occurrence sum in an admissible conductor-dependent cell of width
 24397/20000000 saves a power of 1/4000 uniformly for levels at most x^(83/200). -/
