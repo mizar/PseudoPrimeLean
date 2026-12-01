@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.Prod
 
 /-! # Uniform norm bound for the Miller–Rabin dual Fourier multiplier -/
 
@@ -148,5 +149,22 @@ public theorem dual_positive_integral_le (g : ℝ → ℝ)
     exact h.trans_eq (by rw [ite_eq_left ht'])
   · rw [Set.indicator_of_notMem (show t ∉ Set.Ioc (0 : ℝ) b from fun hm ↦ ht' hm.2)]
     exact h.trans_eq (by rw [ite_eq_right ht', zero_mul])
+
+/-- An integrable pair of factors admits Fubini after multiplication by the
+Fourier phase. Its modulus is one at every real pair. -/
+public theorem dual_phase_integrable {F W : ℝ → ℂ}
+    (hF : MeasureTheory.Integrable F) (hW : MeasureTheory.Integrable W) :
+    MeasureTheory.Integrable
+      (fun p : ℝ × ℝ ↦ F p.1 * W p.2 * Complex.exp (-((2 * p.1 * p.2 : ℝ) : ℂ) * Complex.I))
+      (MeasureTheory.volume.prod MeasureTheory.volume) := by
+  have h := hF.mul_prod hW
+  have hc : Continuous (fun p : ℝ × ℝ ↦
+      Complex.exp (-((2 * p.1 * p.2 : ℝ) : ℂ) * Complex.I)) := by fun_prop
+  apply h.norm.mono' (h.aestronglyMeasurable.mul hc.aestronglyMeasurable)
+  exact Filter.Eventually.of_forall fun p ↦ by
+    simp only [Pi.mul_apply, norm_mul, Complex.norm_exp]
+    simp only [Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, sub_zero,
+      neg_zero, Real.exp_zero, mul_one, le_refl]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
