@@ -2221,6 +2221,32 @@ abbrev inConductorEdge {R : ℕ} (x g : ℝ) (o : FamilyZeroOccurrence R) : Prop
       2 * x ^ (1 - g) ∧
     (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)
 
+open Classical in
+/-- For all sufficiently large x and q ≤ x, the weighted sum over the conductor edge
+costs at most εx. Round each conductor cutoff down to an admissible natural height. -/
+theorem conductor_edge_filter_small {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q → (q : ℝ) ≤ x → S ⊆ occurrenceLedger R σ₀ L →
+        (∀ o ∈ S, o.1.val + 1 ∣ q) →
+        ∑ o ∈ S.filter (inConductorEdge x δ),
+          x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x := by
+  classical
+  filter_upwards [weighted_conductor_edge_small hδ hε] with x he
+  intro R L q σ₀ S hq hqx hS hd
+  let p := @inConductorEdge R x δ
+  let T (j : Fin R) := ⌊initialPacketHeight (j.val + 1) - 1 / 4⌋₊
+  have hs := Finset.filter_subset p S
+  have hc (o) (ho : o ∈ S.filter p) := (Finset.mem_filter.mp ho).2
+  have hb (o) (ho : o ∈ S.filter p) :
+    (⌈|(occurrenceValue o).im|⌉₊ : ℝ) ≤ initialPacketHeight (o.1.val + 1) - 1 / 4 :=
+    le_sub_iff_add_le.mpr (hc o ho).2.2
+  exact
+    he T (S.filter p) hq hqx (hs.trans hS) (fun o ho ↦ hd o (hs ho)) (fun o ho ↦ (hc o ho).1)
+      (fun o ho ↦ (Nat.le_ceil _).trans (Nat.cast_le.mpr (Nat.le_floor (hb o ho))))
+      (fun o ho ↦ le_sub_iff_add_le.mp (Nat.floor_le ((Nat.cast_nonneg _).trans (hb o ho))))
+      (fun o ho ↦ (hc o ho).2.1)
+
 /-- At witness height the residual packet may omit the conductor-dependent edge
 in addition to the diagonal and conductor-height rectangles, with total cost at most εx. -/
 theorem conductor_edge_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ) (hγ : γ < 11833547 / 20000000)
@@ -2245,26 +2271,63 @@ theorem conductor_edge_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ) (hγ : γ 
                             (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
                 x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
-  filter_upwards [weighted_conductor_edge_small hδ (half_pos hε),
+  filter_upwards [conductor_edge_filter_small hδ (half_pos hε),
     conductor_height_remainder (half_pos hε) γ hγ δ hδ, Filter.eventually_ge_atTop (1 : ℝ)] with x
     he hrest hx
   intro R q σ₀ S hq hS hd hm hlo
   let p := @inConductorEdge R x δ
-  let T (j : Fin R) := ⌊initialPacketHeight (j.val + 1) - 1 / 4⌋₊
-  have hs := Finset.filter_subset p S
-  have hc (o) (ho : o ∈ S.filter p) := (Finset.mem_filter.mp ho).2
-  have hb (o) (ho : o ∈ S.filter p) :
-    (⌈|(occurrenceValue o).im|⌉₊ : ℝ) ≤ initialPacketHeight (o.1.val + 1) - 1 / 4 :=
-    le_sub_iff_add_le.mpr (hc o ho).2.2
   have hqx :=
     hm.trans
       ((Real.rpow_le_rpow_of_exponent_le hx (by norm_num only : (83 / 200 : ℝ) ≤ 1)).trans_eq
         (Real.rpow_one x))
-  have h :=
-    he T (S.filter p) hq hqx (hs.trans hS) (fun o ho ↦ hd o (hs ho)) (fun o ho ↦ (hc o ho).1)
-      (fun o ho ↦ (Nat.le_ceil _).trans (Nat.cast_le.mpr (Nat.le_floor (hb o ho))))
-      (fun o ho ↦ le_sub_iff_add_le.mp (Nat.floor_le ((Nat.cast_nonneg _).trans (hb o ho))))
-      (fun o ho ↦ (hc o ho).2.1)
+  have h := he S hq hqx hS hd
+  let U := S.filter (fun o ↦ ¬p o)
+  have hu := Finset.filter_subset (fun o ↦ ¬p o) S
+  have hr := hrest U hq (hu.trans hS) (fun o ho ↦ hd o (hu ho)) hm (fun o ho ↦ hlo o (hu ho))
+  simp only [U, Finset.filter_filter, p] at hr
+  rw [←
+    Finset.sum_filter_add_sum_filter_not S p
+      (fun o ↦ x ^ (occurrenceValue o).re / ‖occurrenceValue o‖)]
+  linarith only [h, hr]
+
+/-- At level x^(5/12) the edge weight, the small-conductor diagonal, and the mixed
+ordinate rectangles can all be removed with a combined cost of at most εx. -/
+theorem five_twelfths_edge_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ) (hγ : γ < 47203 / 80000)
+    (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (5 / 12 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      ¬inConductorEdge x δ o ∧
+                        1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re ∧
+                        (γ < (occurrenceValue o).re ∨
+                          initialPacketHeight (o.1.val + 1) <
+                            (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                            (117 / 200 < (occurrenceValue o).re ∨
+                              ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                                (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4))),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  filter_upwards [conductor_edge_filter_small hδ (half_pos hε),
+    five_twelfths_diagonal_remainder (half_pos hε) γ hγ δ hδ,
+    Filter.eventually_ge_atTop (1 : ℝ)] with x
+    he hrest hx
+  intro R q σ₀ S hq hS hd hm hlo
+  let p := @inConductorEdge R x δ
+  have hqx :=
+    hm.trans
+      ((Real.rpow_le_rpow_of_exponent_le hx (by norm_num only : (5 / 12 : ℝ) ≤ 1)).trans_eq
+        (Real.rpow_one x))
+  have h := he S hq hqx hS hd
   let U := S.filter (fun o ↦ ¬p o)
   have hu := Finset.filter_subset (fun o ↦ ¬p o) S
   have hr := hrest U hq (hu.trans hS) (fun o ho ↦ hd o (hu ho)) hm (fun o ho ↦ hlo o (hu ho))
