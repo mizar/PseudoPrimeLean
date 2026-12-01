@@ -384,4 +384,67 @@ public theorem pair_jacobi_value_mul {p q : ℕ} [NeZero p] [NeZero q] (hp : Odd
       NumberTheory.complexJacobiNumeratorCharacter_apply_int n hn (l : ℤ)
   rw [he, he, he, jacobiSym.mul_right, Int.cast_mul]
 
+private theorem local_jacobi_sign {p l : ℕ} [NeZero p] (hp : Odd p) :
+    let z := NumberTheory.complexJacobiNumeratorCharacter p hp l
+    (z = 0 ∨ z = 1 ∨ z = -1) ∧ (z = 0 ↔ ¬l.Coprime p) := by
+  have he : NumberTheory.complexJacobiNumeratorCharacter p hp l = (jacobiSym (l : ℤ) p : ℂ) := by
+    simpa only [Int.cast_natCast] using
+      NumberTheory.complexJacobiNumeratorCharacter_apply_int p hp (l : ℤ)
+  have hz : (jacobiSym (l : ℤ) p : ℂ) = 0 ↔ ¬l.Coprime p := by
+    rw [Int.cast_eq_zero, jacobiSym.eq_zero_iff_not_coprime, Int.gcd_natCast_natCast,
+      Nat.coprime_iff_gcd_eq_one]
+  dsimp only
+  rw [he]
+  refine ⟨?_, hz⟩
+  by_cases h : l.Coprime p
+  · have hs := jacobiSym.eq_one_or_neg_one
+      (show (l : ℤ).gcd p = 1 by rw [Int.gcd_natCast_natCast]; exact h.gcd_eq_one)
+    exact Or.inr (hs.imp (fun h ↦ by rw [h, Int.cast_one])
+      (fun h ↦ by rw [h, Int.cast_neg, Int.cast_one]))
+  · exact Or.inl (hz.mpr h)
+
+/-- For distinct odd primes the assembled Dirichlet series has fourth power
+`ζ` times the three pair-character L-series throughout the half-plane `1 < Re s`. -/
+public theorem pair_jacobi_series_fourth {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q) (hor : Odd r)
+    {s : ℂ} (hs : 1 < s.re) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    (LSeries (fun n ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) n : ℂ)) s) ^ 4 =
+      riemannZeta s * LSeries (fun n ↦ a n) s * LSeries (fun n ↦ b n) s *
+        LSeries (fun n ↦ c n) s := by
+  intro a b c
+  apply pair_euler_series_fourth_of_local _ a b c hs
+  intro l
+  let x := (l.val : ℂ) ^ (-s)
+  have hx : ‖x‖ < 1 := by
+    dsimp only [x]
+    rw [Complex.norm_natCast_cpow_of_pos l.property.pos, Complex.neg_re]
+    exact Real.rpow_lt_one_of_one_lt_of_neg (Nat.one_lt_cast.mpr l.property.one_lt)
+      (neg_lt_zero.mpr (zero_lt_one.trans hs))
+  have hpair {u v : ℕ} [NeZero u] [NeZero v] (hu : u.Prime) (hv : v.Prime)
+      (hou : Odd u) (hov : Odd v) (hne : u ≠ v) :
+      NumberTheory.complexJacobiNumeratorCharacter u hou l.val ≠ 0 ∨
+        NumberTheory.complexJacobiNumeratorCharacter v hov l.val ≠ 0 := by
+    by_cases hlu : l.val = u
+    · right
+      exact fun h ↦ (local_jacobi_sign hov).2.mp h
+        (Nat.coprime_primes l.property hv |>.2 (hlu.trans_ne hne))
+    · left
+      exact fun h ↦ (local_jacobi_sign hou).2.mp h
+        (Nat.coprime_primes l.property hu |>.2 hlu)
+  dsimp only [a, b, c]
+  rw [pair_jacobi_value_mul hop hoq, pair_jacobi_value_mul hop hor,
+    pair_jacobi_value_mul hoq hor]
+  have hpow (k : ℕ) : ((l.val : ℂ) ^ (k * s))⁻¹ = x ^ k := by
+    rw [Complex.cpow_nat_mul, ← inv_pow, ← Complex.cpow_neg]
+  simp only [div_eq_mul_inv, hpow]
+  exact (pair_euler_fourth_of_signs _ _ _ hx (local_jacobi_sign hop).1
+    (local_jacobi_sign hoq).1 (local_jacobi_sign hor).1
+    (hpair hp hq hop hoq hpq) (hpair hp hr hop hor hpr) (hpair hq hr hoq hor hqr)).trans
+    (by simp only [x, one_div, mul_inv_rev, mul_comm, mul_assoc])
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
