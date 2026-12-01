@@ -116,8 +116,8 @@ theorem divisor_weight_bilinear (X : ℕ) (D E : Finset ℕ) (f g : ℕ → ℝ)
 /-- For positive inputs the supported Graham divisor sum can be enumerated
 over multiples of each divisor up to the upper cutoff. -/
 theorem graham_sum_eq_filtered {U V n : ℕ} (hUV : U ≤ V) (hn₀ : 0 < n) :
-  ∑ d ∈ n.divisors, grahamWeight U V d =
-    ∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ d ∣ n), grahamWeight U V d := by
+    ∑ d ∈ n.divisors, grahamWeight U V d =
+      ∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ d ∣ n), grahamWeight U V d := by
   have he : n.divisors.filter (fun d ↦ d ≤ V) = (Finset.Icc 1 V).filter (fun d ↦ d ∣ n) := by
     ext d
     constructor
@@ -129,8 +129,7 @@ theorem graham_sum_eq_filtered {U V n : ℕ} (hUV : U ≤ V) (hn₀ : 0 < n) :
     · intro hd
       obtain ⟨hdV, hdn⟩ := Finset.mem_filter.mp hd
       exact
-        Finset.mem_filter.mpr
-          ⟨Nat.mem_divisors.mpr ⟨hdn, ne_of_gt hn₀⟩, (Finset.mem_Icc.mp hdV).2⟩
+        Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdn, ne_of_gt hn₀⟩, (Finset.mem_Icc.mp hdV).2⟩
   rw [← he, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro d _
@@ -276,8 +275,8 @@ theorem graham_mean_square_totient {U V : ℕ} (hUV : U ≤ V) (X : ℕ) :
 /-- Reindex the positive multiples of `k` up to `V` by their quotients.
 The divisor is positive, so multiplication is injective and the quotient
 bound is exactly the natural division `V / k`. -/
-theorem sum_multiples_eq_quotient {A : Type*} [AddCommMonoid A] {k : ℕ}
-    (hk : 0 < k) (V : ℕ) (f : ℕ → A) :
+theorem sum_multiples_eq_quotient {A : Type*} [AddCommMonoid A] {k : ℕ} (hk : 0 < k) (V : ℕ)
+    (f : ℕ → A) :
     (∑ d ∈ (Finset.Icc 1 V).filter (fun d ↦ k ∣ d), f d) =
       ∑ m ∈ Finset.Icc 1 (V / k), f (k * m) := by
   symm
@@ -1259,8 +1258,7 @@ theorem sum_logMobiusWeight_switch {V n : ℕ} (hV : 0 < V) :
 
 /-- For a positive cutoff and an index strictly above it but at most twice as large,
 only the divisor one contributes to the complementary sum. -/
-theorem sum_logMobiusWeight_of_le_twice {V n : ℕ} (hV : 0 < V) (hlo : V < n)
-    (hhi : n ≤ 2 * V) :
+theorem sum_logMobiusWeight_of_le_twice {V n : ℕ} (hV : 0 < V) (hlo : V < n) (hhi : n ≤ 2 * V) :
     ∑ d ∈ n.divisors, logMobiusWeight V d =
       ArithmeticFunction.vonMangoldt n +
         (ArithmeticFunction.moebius n : ℝ) * Real.log ((n : ℝ) / V) := by
@@ -1271,12 +1269,12 @@ theorem sum_logMobiusWeight_of_le_twice {V n : ℕ} (hV : 0 < V) (hlo : V < n)
   · intro d hd hne'
     obtain ⟨hd, hdiv⟩ := Finset.mem_filter.mp hd
     have htwo : 2 ≤ d := lt_of_le_of_ne (Nat.pos_of_mem_divisors hd) (Ne.symm hne')
-    have hlt := Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hdiv
-      (Nat.pos_of_mem_divisors hd)) (Nat.div_mul_le_self n d)
+    have hlt :=
+      Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hdiv (Nat.pos_of_mem_divisors hd))
+        (Nat.div_mul_le_self n d)
     exact (not_lt_of_ge (hhi.trans ((Nat.mul_comm V 2) ▸ Nat.mul_le_mul_left V htwo)) hlt).elim
   · intro h
-    exact (h (Finset.mem_filter.mpr ⟨Nat.one_mem_divisors.mpr hn.ne', by
-      rwa [Nat.div_one]⟩)).elim
+    exact (h (Finset.mem_filter.mpr ⟨Nat.one_mem_divisors.mpr hn.ne', by rwa [Nat.div_one]⟩)).elim
 
 /-- The weight truncated at one vanishes, since its only positive
 supported index has logarithm zero. -/
@@ -1354,10 +1352,9 @@ theorem graham_mean_square_short_le {U V X : ℕ} (hU : 0 < U) (hX : 0 < X) (hXV
 
 /-- Up to twice a positive cutoff, doubling it changes each divisor sum by at most
 the logarithm of two, including the isolated term at one. -/
-private theorem abs_cutoff_double_sub_le {V n : ℕ} (hV : 0 < V) (hn : 0 < n)
-    (hhi : n ≤ 2 * V) :
-    |(∑ d ∈ n.divisors, logMobiusWeight V d) -
-      ∑ d ∈ n.divisors, logMobiusWeight (2 * V) d| ≤ Real.log 2 := by
+private theorem abs_cutoff_double_sub_le {V n : ℕ} (hV : 0 < V) (hn : 0 < n) (hhi : n ≤ 2 * V) :
+    |(∑ d ∈ n.divisors, logMobiusWeight V d) - ∑ d ∈ n.divisors, logMobiusWeight (2 * V) d| ≤
+      Real.log 2 := by
   rw [sum_logMobiusWeight_of_le hn hhi]
   have hp := Nat.cast_pos (α := ℝ).mpr hV
   have htwo : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
@@ -1366,35 +1363,42 @@ private theorem abs_cutoff_double_sub_le {V n : ℕ} (hV : 0 < V) (hn : 0 < n)
     by_cases he : n = 1
     · simp only [he, ite_true, Nat.cast_mul, Nat.cast_ofNat,
         Real.log_mul (by norm_num only : (2 : ℝ) ≠ 0) hp.ne']
-      rw [show ArithmeticFunction.vonMangoldt 1 + Real.log V -
-        (ArithmeticFunction.vonMangoldt 1 + (Real.log 2 + Real.log V)) = -Real.log 2 by ring,
+      rw [show
+          ArithmeticFunction.vonMangoldt 1 + Real.log V -
+              (ArithmeticFunction.vonMangoldt 1 + (Real.log 2 + Real.log V)) =
+            -Real.log 2
+          by ring,
         abs_neg, abs_of_nonneg htwo]
     · simp only [he, ite_false, sub_self, abs_zero]
       exact htwo
   · have hlo := lt_of_not_ge h
     have he : n ≠ 1 := ne_of_gt (lt_of_le_of_lt hV hlo)
-    rw [sum_logMobiusWeight_of_le_twice hV hlo hhi, ite_eq_right he, add_zero,
-      add_sub_cancel_left, abs_mul]
+    rw [sum_logMobiusWeight_of_le_twice hV hlo hhi, ite_eq_right he, add_zero, add_sub_cancel_left,
+      abs_mul]
     have hr : 1 ≤ (n : ℝ) / V := (one_le_div hp).mpr (Nat.cast_le.mpr hlo.le)
     rw [abs_of_nonneg (Real.log_nonneg hr)]
     have hm : |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
       exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
-    exact (mul_le_of_le_one_left (Real.log_nonneg hr) hm).trans
-      (Real.log_le_log (lt_of_lt_of_le zero_lt_one hr)
-        ((div_le_iff₀ hp).mpr (by exact_mod_cast hhi)))
+    exact
+      (mul_le_of_le_one_left (Real.log_nonneg hr) hm).trans
+        (Real.log_le_log (lt_of_lt_of_le zero_lt_one hr)
+          ((div_le_iff₀ hp).mpr (by exact_mod_cast hhi)))
 
 /-- For positive cutoffs and a length at most twice the upper cutoff, compare
 with the short mean square at the doubled cutoff. Each correction costs at most
 the square of the logarithm of two before applying the quadratic triangle bound. -/
-theorem graham_mean_square_double_le {U V X : ℕ} (hU : 0 < U) (hV : 0 < V)
-    (hX : 0 < X) (hhi : X ≤ 2 * V) :
+theorem graham_mean_square_double_le {U V X : ℕ} (hU : 0 < U) (hV : 0 < V) (hX : 0 < X)
+    (hhi : X ≤ 2 * V) :
     (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
-      4 * ((Real.log (2 * V : ℕ)) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
-        100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) + (U : ℝ) ^ 2) +
+      4 *
+          ((Real.log (2 * V : ℕ)) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
+            100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) +
+            (U : ℝ) ^ 2) +
         2 * (X : ℝ) * (Real.log 2) ^ 2 := by
   let A (v n : ℕ) := ∑ d ∈ n.divisors, grahamWeight U v d
   have hs := graham_mean_square_short_le hU hX hhi
-  have hsum : ∑ n ∈ Finset.Ioc 0 X, A V n ^ 2 ≤
+  have hsum :
+    ∑ n ∈ Finset.Ioc 0 X, A V n ^ 2 ≤
       ∑ n ∈ Finset.Ioc 0 X, (2 * A (2 * V) n ^ 2 + 2 * (Real.log 2) ^ 2) := by
     apply Finset.sum_le_sum
     intro n hn
@@ -1405,8 +1409,8 @@ theorem graham_mean_square_double_le {U V X : ℕ} (hU : 0 < U) (hV : 0 < V)
     have hsq := sq_le_sq₀ (abs_nonneg _) ((abs_nonneg _).trans he) |>.mpr he
     rw [sq_abs] at hsq
     nlinarith only [hsq, sq_nonneg (A V n - 2 * A (2 * V) n)]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Nat.card_Ioc,
-    Nat.sub_zero, nsmul_eq_mul] at hsum
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Nat.card_Ioc, Nat.sub_zero,
+    nsmul_eq_mul] at hsum
   change ∑ n ∈ Finset.Ioc 0 X, A (2 * V) n ^ 2 ≤ _ at hs
   change ∑ n ∈ Finset.Ioc 0 X, A V n ^ 2 ≤ _
   linarith only [hs, hsum]
@@ -1427,30 +1431,32 @@ theorem reciprocal_lcm_mass_le (D : ℕ) :
       intro k hk
       have hk₀ := (Finset.mem_Icc.mp hk).1
       have hp := Nat.cast_pos (α := ℝ).mpr hk₀
-      have hs : (∑ d ∈ (Finset.Icc 1 D).filter (fun d ↦ k ∣ d), 1 / (d : ℝ)) ≤
-          (1 / (k : ℝ)) * H := by
+      have hs :
+        (∑ d ∈ (Finset.Icc 1 D).filter (fun d ↦ k ∣ d), 1 / (d : ℝ)) ≤ (1 / (k : ℝ)) * H := by
         dsimp only [H]
         rw [sum_multiples_eq_quotient hk₀, Finset.mul_sum]
         simp only [Nat.cast_mul, one_div, mul_inv_rev, mul_comm (k : ℝ)⁻¹]
-        exact Finset.sum_le_sum_of_subset_of_nonneg
-          (Finset.Icc_subset_Icc_right (Nat.div_le_self D k))
-          (fun j _ _ ↦ mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg j)) (inv_nonneg.mpr hp.le))
-      have hsq := (sq_le_sq₀ (Finset.sum_nonneg (fun j _ ↦
-        div_nonneg zero_le_one (Nat.cast_nonneg j))) ((Finset.sum_nonneg (fun j _ ↦
-        div_nonneg zero_le_one (Nat.cast_nonneg j))).trans hs)).mpr hs
+        exact
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (Nat.div_le_self D k))
+            (fun j _ _ ↦ mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg j)) (inv_nonneg.mpr hp.le))
+      have hsq :=
+        (sq_le_sq₀ (Finset.sum_nonneg (fun j _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg j)))
+              ((Finset.sum_nonneg (fun j _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg j))).trans
+                hs)).mpr
+          hs
       calc
         _ ≤ (k : ℝ) * ((1 / (k : ℝ)) * H) ^ 2 :=
           mul_le_mul (Nat.cast_le.mpr (Nat.totient_le k)) hsq (sq_nonneg _) hp.le
         _ = _ := by field_simp [hp.ne']
-    _ = _ := by rw [← Finset.sum_mul]; change H * H ^ 2 = H ^ 3; ring
+    _ = _ := by
+      rw [← Finset.sum_mul]; change H * H ^ 2 = H ^ 3; ring
 
 /-- For indices up to `X`, the sum of the squared counts of divisors at most
 `D` is bounded by `X` times the cube of the harmonic sum up to `D`. -/
 theorem short_divisor_count_square_le (X D : ℕ) :
     (∑ n ∈ Finset.Ioc 0 X, (((Finset.Icc 1 D).filter (fun d ↦ d ∣ n)).card : ℝ) ^ 2) ≤
       (X : ℝ) * (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 3 := by
-  have h := divisor_weight_bilinear X (Finset.Icc 1 D) (Finset.Icc 1 D)
-    (fun _ ↦ 1) (fun _ ↦ 1)
+  have h := divisor_weight_bilinear X (Finset.Icc 1 D) (Finset.Icc 1 D) (fun _ ↦ 1) (fun _ ↦ 1)
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one, ← sq, one_pow] at h
   rw [h]
   calc
@@ -1461,16 +1467,15 @@ theorem short_divisor_count_square_le (X D : ℕ) :
       intro e he
       rw [mul_one_div]
       exact Nat.cast_div_le (α := ℝ)
-    _ = (X : ℝ) * (∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D,
-        1 / (Nat.lcm d e : ℝ)) := by simp only [Finset.mul_sum]
+    _ = (X : ℝ) * (∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D, 1 / (Nat.lcm d e : ℝ)) := by
+      simp only [Finset.mul_sum]
     _ ≤ _ := mul_le_mul_of_nonneg_left (reciprocal_lcm_mass_le D) (Nat.cast_nonneg X)
 
 /-- For indices up to `X ≥ V > 0`, each omitted divisor contributes at most
 `log (X / V)` and its complement is at most the integer quotient `X / V`. -/
-private theorem abs_cutoff_remainder_le {V X n : ℕ} (hV : 0 < V) (hVX : V ≤ X)
-    (hn : n ≤ X) :
+private theorem abs_cutoff_remainder_le {V X n : ℕ} (hV : 0 < V) (hVX : V ≤ X) (hn : n ≤ X) :
     |(∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))| ≤
+          (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))| ≤
       (((Finset.Icc 1 (X / V)).filter (fun d ↦ d ∣ n)).card : ℝ) * Real.log ((X : ℝ) / V) := by
   let S := n.divisors.filter (fun d ↦ V < n / d)
   have hp := Nat.cast_pos (α := ℝ).mpr hV
@@ -1479,8 +1484,11 @@ private theorem abs_cutoff_remainder_le {V X n : ℕ} (hV : 0 < V) (hVX : V ≤ 
     intro d hd
     obtain ⟨hd, hv⟩ := Finset.mem_filter.mp hd
     have hb := (Nat.mul_le_mul_right d hv.le).trans ((Nat.div_mul_le_self n d).trans hn)
-    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
-      (Nat.le_div_iff_mul_le hV).mpr ((Nat.mul_comm d V) ▸ hb)⟩, (Nat.mem_divisors.mp hd).1⟩
+    exact
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_Icc.mpr
+            ⟨Nat.pos_of_mem_divisors hd, (Nat.le_div_iff_mul_le hV).mpr ((Nat.mul_comm d V) ▸ hb)⟩,
+          (Nat.mem_divisors.mp hd).1⟩
   rw [sum_logMobiusWeight_switch hV, add_sub_cancel_left]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   calc
@@ -1492,9 +1500,10 @@ private theorem abs_cutoff_remainder_le {V X n : ℕ} (hV : 0 < V) (hVX : V ≤ 
       have hm : |(ArithmeticFunction.moebius (n / d) : ℝ)| ≤ 1 := by
         exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n / d)
       rw [abs_mul, abs_of_nonneg (Real.log_nonneg hr)]
-      exact (mul_le_of_le_one_left (Real.log_nonneg hr) hm).trans
-        (Real.log_le_log (zero_lt_one.trans_le hr)
-          (div_le_div_of_nonneg_right (Nat.cast_le.mpr ((Nat.div_le_self n d).trans hn)) hp.le))
+      exact
+        (mul_le_of_le_one_left (Real.log_nonneg hr) hm).trans
+          (Real.log_le_log (zero_lt_one.trans_le hr)
+            (div_le_div_of_nonneg_right (Nat.cast_le.mpr ((Nat.div_le_self n d).trans hn)) hp.le))
     _ ≤ _ := by
       rw [Finset.sum_const, nsmul_eq_mul]
       exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Finset.card_le_card hsub)) hlog
@@ -1502,10 +1511,11 @@ private theorem abs_cutoff_remainder_le {V X n : ℕ} (hV : 0 < V) (hVX : V ≤ 
 /-- The mean square error of replacing the truncated divisor sum by its
 unrestricted value is controlled by the harmonic sum over complementary indices. -/
 theorem cutoff_remainder_square_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
-    (∑ n ∈ Finset.Ioc 0 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
-      ((X : ℝ) * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 3) *
-        (Real.log ((X : ℝ) / V)) ^ 2 := by
+    (∑ n ∈ Finset.Ioc 0 X,
+        ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+            (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+          2) ≤
+      ((X : ℝ) * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 3) * (Real.log ((X : ℝ) / V)) ^ 2 := by
   let C (n : ℕ) := (((Finset.Icc 1 (X / V)).filter (fun d ↦ d ∣ n)).card : ℝ)
   let L := Real.log ((X : ℝ) / V)
   calc
@@ -1521,20 +1531,28 @@ theorem cutoff_remainder_square_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
 
 /-- A bound for the upper-cutoff remainder transfers to the Graham mean square
 by comparison with the full cutoff at the summation length. -/
-theorem graham_mean_square_of_remainder {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
-    (hVX : V ≤ X) {B : ℝ} (hr : (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤ B) :
+theorem graham_mean_square_of_remainder {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hVX : V ≤ X) {B : ℝ}
+    (hr :
+      (∑ n ∈ Finset.Icc 1 X,
+          ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+              (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+            2) ≤
+        B) :
     (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
-      4 * ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
-        100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) + (U : ℝ) ^ 2) + 2 * B := by
+      4 *
+          ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
+            100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) +
+            (U : ℝ) ^ 2) +
+        2 * B := by
   let A (v n : ℕ) := ∑ d ∈ n.divisors, grahamWeight U v d
-  let R (n : ℕ) := (∑ d ∈ n.divisors, logMobiusWeight V d) -
-    (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))
+  let R (n : ℕ) :=
+    (∑ d ∈ n.divisors, logMobiusWeight V d) -
+      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))
   have hV := hU.trans_le hUV
   have hX := hV.trans_le hVX
   have hs := graham_mean_square_short_le (V := X) hU hX le_rfl
-  have hsum : ∑ n ∈ Finset.Ioc 0 X, A V n ^ 2 ≤
-      ∑ n ∈ Finset.Ioc 0 X, (2 * A X n ^ 2 + 2 * R n ^ 2) := by
+  have hsum :
+    ∑ n ∈ Finset.Ioc 0 X, A V n ^ 2 ≤ ∑ n ∈ Finset.Ioc 0 X, (2 * A X n ^ 2 + 2 * R n ^ 2) := by
     apply Finset.sum_le_sum
     intro n hn
     obtain ⟨hn₀, hnX⟩ := Finset.mem_Ioc.mp hn
@@ -1547,8 +1565,9 @@ theorem graham_mean_square_of_remainder {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ 
       rw [ha V hV, ha X hX]
       have huv := Real.log_le_log (Nat.cast_pos.mpr hU) (Nat.cast_le.mpr hUV)
       have hvx := Real.log_le_log (Nat.cast_pos.mpr hV) (Nat.cast_le.mpr hVX)
-      have hb := (sq_le_sq₀ (sub_nonneg.mpr huv) (sub_nonneg.mpr (huv.trans hvx))).mpr
-        (sub_le_sub_right hvx (Real.log U))
+      have hb :=
+        (sq_le_sq₀ (sub_nonneg.mpr huv) (sub_nonneg.mpr (huv.trans hvx))).mpr
+          (sub_le_sub_right hvx (Real.log U))
       nlinarith only [hb, sq_nonneg (Real.log X - Real.log U), sq_nonneg (R 1)]
     · have ha : A V n = A X n + R n := by
         simp only [A, R, grahamWeight, Finset.sum_sub_distrib, sum_logMobiusWeight_of_le hn₀ hnX,
@@ -1565,15 +1584,17 @@ theorem graham_mean_square_of_remainder {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ 
 /-- For ordered positive cutoffs below the summation length, compare the upper
 cutoff with the length itself. The complementary divisor error contributes a
 harmonic cube at the quotient of the length by the upper cutoff. -/
-theorem graham_mean_square_switch_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
-    (hVX : V ≤ X) :
+theorem graham_mean_square_switch_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hVX : V ≤ X) :
     (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
-      4 * ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
-        100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) + (U : ℝ) ^ 2) +
+      4 *
+          ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
+            100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) +
+            (U : ℝ) ^ 2) +
         2 * ((X : ℝ) * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 3) *
           (Real.log ((X : ℝ) / V)) ^ 2 := by
-  simpa only [mul_assoc] using graham_mean_square_of_remainder hU hUV hVX
-    (cutoff_remainder_square_le (X := X) (hU.trans_le hUV) hVX)
+  simpa only [mul_assoc] using
+    graham_mean_square_of_remainder hU hUV hVX
+      (cutoff_remainder_square_le (X := X) (hU.trans_le hUV) hVX)
 
 /-- At a common multiple of two divisors, the product of the complementary
 Möbius factors separates into a fixed signed coefficient and a square
@@ -1583,7 +1604,8 @@ private theorem moebius_complement_pair (d e m : ℕ) :
     (ArithmeticFunction.moebius (l * m / d) : ℝ) * ArithmeticFunction.moebius (l * m / e) =
       if ((l / d) * (l / e)).Coprime m then
         (ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e) *
-          (ArithmeticFunction.moebius m : ℝ) ^ 2 else 0 := by
+          (ArithmeticFunction.moebius m : ℝ) ^ 2
+      else 0 := by
   dsimp only
   rw [Nat.mul_comm (Nat.lcm d e) m, Nat.mul_div_assoc m (Nat.dvd_lcm_left d e),
     Nat.mul_div_assoc m (Nat.dvd_lcm_right d e), Nat.mul_comm m (Nat.lcm d e / d),
@@ -1595,17 +1617,16 @@ private theorem moebius_complement_pair (d e m : ℕ) :
       ring
     · rw [ite_eq_right he, ite_eq_right (fun h ↦ he (Nat.coprime_mul_iff_left.mp h).2),
         Int.cast_zero, mul_zero]
-  · rw [ite_eq_right hd, ite_eq_right (fun h ↦ hd (Nat.coprime_mul_iff_left.mp h).1),
-      Int.cast_zero, zero_mul]
+  · rw [ite_eq_right hd, ite_eq_right (fun h ↦ hd (Nat.coprime_mul_iff_left.mp h).1), Int.cast_zero,
+      zero_mul]
 
 /-- For two positive divisors, reindex their common multiples by their lcm
 and extract the fixed Möbius sign. An arbitrary real weight retains the
 logarithms and the cutoff indicators of a switched second moment. -/
-theorem sum_complement_moebius_pair {d e : ℕ} (hd : 0 < d) (he : 0 < e) (X : ℕ)
-    (w : ℕ → ℝ) :
+theorem sum_complement_moebius_pair {d e : ℕ} (hd : 0 < d) (he : 0 < e) (X : ℕ) (w : ℕ → ℝ) :
     let l := Nat.lcm d e
     (∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ d ∣ n ∧ e ∣ n),
-      (ArithmeticFunction.moebius (n / d) : ℝ) * ArithmeticFunction.moebius (n / e) * w n) =
+        (ArithmeticFunction.moebius (n / d) : ℝ) * ArithmeticFunction.moebius (n / e) * w n) =
       ((ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e)) *
         ∑ m ∈ (Finset.Icc 1 (X / l)).filter (fun m ↦ ((l / d) * (l / e)).Coprime m),
           (ArithmeticFunction.moebius m : ℝ) ^ 2 * w (l * m) := by
@@ -1621,20 +1642,24 @@ theorem sum_complement_moebius_pair {d e : ℕ} (hd : 0 < d) (he : 0 < e) (X : �
 divisors up to `D`. Each pair has a fixed signed coefficient and an inner
 sum over squarefree indices up to the length divided by the lcm. -/
 theorem complement_moebius_square_eq (D X : ℕ) (w : ℕ → ℕ → ℝ) :
-    (∑ n ∈ Finset.Icc 1 X, (∑ d ∈ (Finset.Icc 1 D).filter (fun d ↦ d ∣ n),
-      (ArithmeticFunction.moebius (n / d) : ℝ) * w n d) ^ 2) =
-      ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D,
-        let l := Nat.lcm d e
-        ((ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e)) *
-          ∑ m ∈ (Finset.Icc 1 (X / l)).filter (fun m ↦ ((l / d) * (l / e)).Coprime m),
-            (ArithmeticFunction.moebius m : ℝ) ^ 2 * (w (l * m) d * w (l * m) e) := by
+    (∑ n ∈ Finset.Icc 1 X,
+        (∑ d ∈ (Finset.Icc 1 D).filter (fun d ↦ d ∣ n),
+            (ArithmeticFunction.moebius (n / d) : ℝ) * w n d) ^
+          2) =
+      ∑ d ∈ Finset.Icc 1 D,
+        ∑ e ∈ Finset.Icc 1 D,
+          let l := Nat.lcm d e
+          ((ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e)) *
+            ∑ m ∈ (Finset.Icc 1 (X / l)).filter (fun m ↦ ((l / d) * (l / e)).Coprime m),
+              (ArithmeticFunction.moebius m : ℝ) ^ 2 * (w (l * m) d * w (l * m) e) := by
   let f (n d : ℕ) := if d ∣ n then (ArithmeticFunction.moebius (n / d) : ℝ) * w n d else 0
-  have hp (d e : ℕ) (hd : 0 < d) (he : 0 < e) :
-      ∑ n ∈ Finset.Icc 1 X, f n d * f n e = _ :=
+  have hp (d e : ℕ) (hd : 0 < d) (he : 0 < e) : ∑ n ∈ Finset.Icc 1 X, f n d * f n e = _ :=
     calc
-      _ = ∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ d ∣ n ∧ e ∣ n),
-          (ArithmeticFunction.moebius (n / d) : ℝ) * ArithmeticFunction.moebius (n / e) *
-            (w n d * w n e) := by
+      _ =
+          ∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ d ∣ n ∧ e ∣ n),
+            (ArithmeticFunction.moebius (n / d) : ℝ) * ArithmeticFunction.moebius (n / e) *
+              (w n d * w n e) :=
+        by
         rw [Finset.sum_filter]
         apply Finset.sum_congr rfl
         intro n _
@@ -1644,8 +1669,7 @@ theorem complement_moebius_square_eq (D X : ℕ) (w : ℕ → ℕ → ℝ) :
         ring
       _ = _ := sum_complement_moebius_pair hd he X (fun n ↦ w n d * w n e)
   simp only [Finset.sum_filter, pow_two, Finset.sum_mul, Finset.mul_sum]
-  change (∑ n ∈ Finset.Icc 1 X, ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D,
-    f n e * f n d) = _
+  change (∑ n ∈ Finset.Icc 1 X, ∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D, f n e * f n d) = _
   rw [Finset.sum_comm (s := Finset.Icc 1 X)]
   apply Finset.sum_congr rfl
   intro d hd
@@ -1661,13 +1685,16 @@ a signed sum over pairs of complementary divisors up to the quotient `X / V`.
 The inner weight vanishes unless both original divisors exceed the cutoff. -/
 theorem cutoff_remainder_square_eq {V : ℕ} (hV : 0 < V) (X : ℕ) :
     let w (n d : ℕ) := if V < n / d then Real.log (((n / d : ℕ) : ℝ) / V) else 0
-    (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) =
-      ∑ d ∈ Finset.Icc 1 (X / V), ∑ e ∈ Finset.Icc 1 (X / V),
-        let l := Nat.lcm d e
-        ((ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e)) *
-          ∑ m ∈ (Finset.Icc 1 (X / l)).filter (fun m ↦ ((l / d) * (l / e)).Coprime m),
-            (ArithmeticFunction.moebius m : ℝ) ^ 2 * (w (l * m) d * w (l * m) e) := by
+    (∑ n ∈ Finset.Icc 1 X,
+        ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+            (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+          2) =
+      ∑ d ∈ Finset.Icc 1 (X / V),
+        ∑ e ∈ Finset.Icc 1 (X / V),
+          let l := Nat.lcm d e
+          ((ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e)) *
+            ∑ m ∈ (Finset.Icc 1 (X / l)).filter (fun m ↦ ((l / d) * (l / e)).Coprime m),
+              (ArithmeticFunction.moebius m : ℝ) ^ 2 * (w (l * m) d * w (l * m) e) := by
   intro w
   rw [← complement_moebius_square_eq (X / V) X w]
   apply Finset.sum_congr rfl
@@ -1680,15 +1707,23 @@ theorem cutoff_remainder_square_eq {V : ℕ} (hV : 0 < V) (X : ℕ) :
     constructor
     · intro hd
       obtain ⟨hd, hv⟩ := Finset.mem_filter.mp hd
-      have hb := (Nat.mul_le_mul_right d hv.le).trans
-        ((Nat.div_mul_le_self n d).trans (Finset.mem_Icc.mp hn).2)
-      exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr
-        ⟨Nat.pos_of_mem_divisors hd, (Nat.le_div_iff_mul_le hV).mpr ((Nat.mul_comm d V) ▸ hb)⟩,
-        Nat.dvd_of_mem_divisors hd⟩, hv⟩
+      have hb :=
+        (Nat.mul_le_mul_right d hv.le).trans
+          ((Nat.div_mul_le_self n d).trans (Finset.mem_Icc.mp hn).2)
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr
+              ⟨Finset.mem_Icc.mpr
+                  ⟨Nat.pos_of_mem_divisors hd,
+                    (Nat.le_div_iff_mul_le hV).mpr ((Nat.mul_comm d V) ▸ hb)⟩,
+                Nat.dvd_of_mem_divisors hd⟩,
+            hv⟩
     · intro hd
       obtain ⟨hd, hv⟩ := Finset.mem_filter.mp hd
-      exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2,
-        ne_of_gt (Finset.mem_Icc.mp hn).1⟩, hv⟩
+      exact
+        Finset.mem_filter.mpr
+          ⟨Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt (Finset.mem_Icc.mp hn).1⟩,
+            hv⟩
   rw [heq, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro d _
@@ -1699,17 +1734,19 @@ For each subset the common multiples are counted by the floor at its lcm. -/
 theorem count_avoiding_divisors (F : Finset ℕ) (X : ℕ) :
     (((Finset.Icc 1 X).filter (fun n ↦ ∀ q ∈ F, ¬q ∣ n)).card : ℝ) =
       ∑ T ∈ F.powerset, (-1 : ℝ) ^ T.card * ((X / T.lcm id : ℕ) : ℝ) := by
-  have hp (n : ℕ) : (if ∀ q ∈ F, ¬q ∣ n then (1 : ℝ) else 0) =
+  have hp (n : ℕ) :
+    (if ∀ q ∈ F, ¬q ∣ n then (1 : ℝ) else 0) =
       ∑ T ∈ F.powerset, if T.lcm id ∣ n then (-1 : ℝ) ^ T.card else 0 := by
     rw [← Finset.prod_boole]
-    have hq (q : ℕ) : (if ¬q ∣ n then (1 : ℝ) else 0) =
-        (if q ∣ n then -1 else 0) + 1 := by
-      by_cases h : q ∣ n <;> simp only [h, not_true_eq_false, not_false_eq_true, ite_true,
-        ite_false, neg_add_cancel, zero_add]
+    have hq (q : ℕ) : (if ¬q ∣ n then (1 : ℝ) else 0) = (if q ∣ n then -1 else 0) + 1 := by
+      by_cases h : q ∣ n <;>
+        simp only [h, not_true_eq_false, not_false_eq_true, ite_true, ite_false, neg_add_cancel,
+          zero_add]
     simp only [hq, Finset.prod_add, Finset.prod_const_one, mul_one, Finset.prod_ite_zero,
       Finset.prod_const, Finset.lcm_dvd_iff, id_eq]
   have hc (a : ℕ) : ((Finset.Icc 1 X).filter (fun n ↦ a ∣ n)).card = X / a := by
-    have he : (Finset.Icc 1 X).filter (fun n ↦ a ∣ n) =
+    have he :
+      (Finset.Icc 1 X).filter (fun n ↦ a ∣ n) =
         (Finset.range (X + 1)).filter (fun n ↦ n ≠ 0 ∧ a ∣ n) := by
       ext n
       simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_range, Nat.lt_succ_iff,
@@ -1735,17 +1772,22 @@ theorem coprime_moebius_square_count {k : ℕ} (hk : 0 < k) (X : ℕ) :
       ∑ T ∈ F.powerset, (-1 : ℝ) ^ T.card * ((X / T.lcm id : ℕ) : ℝ) := by
   intro F
   rw [← count_avoiding_divisors]
-  have ha (n : ℕ) (hn : n ∈ Finset.Icc 1 X) :
-      (∀ q ∈ F, ¬q ∣ n) ↔ k.Coprime n ∧ Squarefree n := by
+  have ha (n : ℕ) (hn : n ∈ Finset.Icc 1 X) : (∀ q ∈ F, ¬q ∣ n) ↔ k.Coprime n ∧ Squarefree n := by
     constructor
     · intro h
-      refine ⟨Nat.coprime_of_dvd (fun p hp hpk hpn ↦ ?_),
-        Nat.squarefree_iff_prime_squarefree.mpr (fun p hp hs ↦ ?_)⟩
+      refine
+        ⟨Nat.coprime_of_dvd (fun p hp hpk hpn ↦ ?_),
+          Nat.squarefree_iff_prime_squarefree.mpr (fun p hp hs ↦ ?_)⟩
       · exact h p (Finset.mem_union_left _ (Nat.mem_primeFactors.mpr ⟨hp, hpk, hk.ne'⟩)) hpn
-      · have hpX := (Nat.le_of_dvd (Finset.mem_Icc.mp hn).1
-            ((dvd_mul_right p p).trans hs)).trans (Finset.mem_Icc.mp hn).2
-        exact h _ (Finset.mem_union_right _ (Finset.mem_image.mpr
-          ⟨p, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.pos, hpX⟩, hp⟩, rfl⟩)) hs
+      · have hpX :=
+          (Nat.le_of_dvd (Finset.mem_Icc.mp hn).1 ((dvd_mul_right p p).trans hs)).trans
+            (Finset.mem_Icc.mp hn).2
+        exact
+          h _
+            (Finset.mem_union_right _
+              (Finset.mem_image.mpr
+                ⟨p, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.pos, hpX⟩, hp⟩, rfl⟩))
+            hs
     · rintro ⟨hc, hs⟩ q hq
       rcases Finset.mem_union.mp hq with hq | hq
       · obtain ⟨hp, hpk, _⟩ := Nat.mem_primeFactors.mp hq
@@ -1778,13 +1820,17 @@ theorem moebius_square_eq_square_divisors {n X : ℕ} (hn : 0 < n) (hnX : n ≤ 
       exact Nat.mem_divisors.mpr ⟨Nat.pow_dvd_iff_dvd_floorRoot.mp (Finset.mem_filter.mp hd).2, hr⟩
     · intro hd
       have hs := Nat.pow_dvd_iff_dvd_floorRoot.mpr (Nat.dvd_of_mem_divisors hd)
-      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
-        Nat.le_sqrt'.mpr ((Nat.le_of_dvd hn hs).trans hnX)⟩, hs⟩
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr
+              ⟨Nat.pos_of_mem_divisors hd, Nat.le_sqrt'.mpr ((Nat.le_of_dvd hn hs).trans hnX)⟩,
+            hs⟩
   have hf : Squarefree n ↔ Nat.floorRoot 2 n = 1 := by
     constructor
     · intro hs
-      exact Nat.isUnit_iff.mp (hs _ (by simpa only [pow_two] using
-        (Nat.floorRoot_pow_dvd (n := 2) (a := n))))
+      exact
+        Nat.isUnit_iff.mp
+          (hs _ (by simpa only [pow_two] using (Nat.floorRoot_pow_dvd (n := 2) (a := n))))
     · intro h d hd
       apply Nat.isUnit_iff.mpr
       apply Nat.dvd_one.mp
@@ -1804,11 +1850,11 @@ theorem coprime_square_count_sqrt (k X : ℕ) :
       ∑ d ∈ (Finset.Icc 1 X.sqrt).filter (fun d ↦ k.Coprime d),
         (ArithmeticFunction.moebius d : ℝ) *
           (((Finset.Icc 1 (X / d ^ 2)).filter (fun m ↦ k.Coprime m)).card : ℝ) := by
-  let f (n d : ℕ) : ℝ := if d ^ 2 ∣ n then
-    (if k.Coprime n then (ArithmeticFunction.moebius d : ℝ) else 0) else 0
+  let f (n d : ℕ) : ℝ :=
+    if d ^ 2 ∣ n then (if k.Coprime n then (ArithmeticFunction.moebius d : ℝ) else 0) else 0
   have hn (n : ℕ) (h : n ∈ Finset.Icc 1 X) :
-      (if k.Coprime n then (ArithmeticFunction.moebius n : ℝ) ^ 2 else 0) =
-        ∑ d ∈ Finset.Icc 1 X.sqrt, f n d := by
+    (if k.Coprime n then (ArithmeticFunction.moebius n : ℝ) ^ 2 else 0) =
+      ∑ d ∈ Finset.Icc 1 X.sqrt, f n d := by
     rw [moebius_square_eq_square_divisors (Finset.mem_Icc.mp h).1 (Finset.mem_Icc.mp h).2,
       Finset.sum_filter]
     by_cases hc : k.Coprime n
@@ -1829,7 +1875,7 @@ theorem coprime_square_count_sqrt (k X : ℕ) :
 conditions to exclude from a coprime prefix. -/
 private theorem coprime_prefix_filter {k : ℕ} (hk : 0 < k) (Y : ℕ) :
     (Finset.Icc 1 Y).filter (fun m ↦ k.Coprime m) =
-    (Finset.Icc 1 Y).filter (fun m ↦ ∀ p ∈ k.primeFactors, ¬p ∣ m) := by
+      (Finset.Icc 1 Y).filter (fun m ↦ ∀ p ∈ k.primeFactors, ¬p ∣ m) := by
   apply Finset.filter_congr
   intro m _
   constructor
@@ -1850,8 +1896,8 @@ theorem prime_subset_density_eq_totient {k : ℕ} (hk : 0 < k) :
   rw [← hc, coprime_prefix_filter hk, count_avoiding_divisors, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro T hT
-  have hd : T.lcm id ∣ k := Finset.lcm_dvd_iff.mpr
-    (fun p hp ↦ Nat.dvd_of_mem_primeFactors (Finset.mem_powerset.mp hT hp))
+  have hd : T.lcm id ∣ k :=
+    Finset.lcm_dvd_iff.mpr (fun p hp ↦ Nat.dvd_of_mem_primeFactors (Finset.mem_powerset.mp hT hp))
   rw [Nat.cast_div hd (Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos hd hk).ne')]
   ring
 
@@ -1861,7 +1907,7 @@ prime divisors contributes at most one unit of rounding error. -/
 theorem coprime_prefix_rounding {k : ℕ} (hk : 0 < k) (X b : ℕ) :
     let P := k.primeFactors.powerset
     |(((Finset.Icc 1 (X / b)).filter (fun m ↦ k.Coprime m)).card : ℝ) -
-      ∑ T ∈ P, (-1 : ℝ) ^ T.card * ((X : ℝ) / (b * T.lcm id : ℕ))| ≤
+          ∑ T ∈ P, (-1 : ℝ) ^ T.card * ((X : ℝ) / (b * T.lcm id : ℕ))| ≤
       (2 : ℝ) ^ k.primeFactors.card := by
   intro P
   rw [coprime_prefix_filter hk, count_avoiding_divisors]
@@ -1874,8 +1920,9 @@ theorem coprime_prefix_rounding {k : ℕ} (hk : 0 < k) (X b : ℕ) :
       intro T _
       rw [← mul_sub, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, Nat.div_div_eq_div_mul]
       exact multiple_count_error_le X _
-    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_powerset, Nat.cast_pow,
-      Nat.cast_ofNat]
+    _ = _ := by
+      rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_powerset, Nat.cast_pow,
+        Nat.cast_ofNat]
 
 /-- Approximate the squarefree coprime prefix by the truncated reciprocal
 square sum times the totient density of the modulus. The error is at most the integer
@@ -1883,8 +1930,8 @@ square root times the number of subsets of prime divisors of the modulus. -/
 theorem coprime_square_count_rounding {k : ℕ} (hk : 0 < k) (X : ℕ) :
     let D := (Finset.Icc 1 X.sqrt).filter (fun d ↦ k.Coprime d)
     |(∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n), (ArithmeticFunction.moebius n : ℝ) ^ 2) -
-      (∑ d ∈ D, (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) *
-        ((X : ℝ) * ((k.totient : ℝ) / k))| ≤
+          (∑ d ∈ D, (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) *
+            ((X : ℝ) * ((k.totient : ℝ) / k))| ≤
       (X.sqrt : ℝ) * 2 ^ k.primeFactors.card := by
   intro D
   rw [← prime_subset_density_eq_totient hk]
@@ -1898,8 +1945,9 @@ theorem coprime_square_count_rounding {k : ℕ} (hk : 0 < k) (X : ℕ) :
       apply Finset.sum_le_sum
       intro d _
       have h := coprime_prefix_rounding hk X (d ^ 2)
-      have he : (∑ T ∈ k.primeFactors.powerset, (-1 : ℝ) ^ T.card *
-          ((X : ℝ) / (d ^ 2 * T.lcm id : ℕ))) = ((X : ℝ) * A) / (d : ℝ) ^ 2 := by
+      have he :
+        (∑ T ∈ k.primeFactors.powerset, (-1 : ℝ) ^ T.card * ((X : ℝ) / (d ^ 2 * T.lcm id : ℕ))) =
+          ((X : ℝ) * A) / (d : ℝ) ^ 2 := by
         dsimp only [A]
         rw [Finset.mul_sum, Finset.sum_div]
         apply Finset.sum_congr rfl
@@ -1915,8 +1963,9 @@ theorem coprime_square_count_rounding {k : ℕ} (hk : 0 < k) (X : ℕ) :
     _ ≤ _ := by
       rw [Finset.sum_const, nsmul_eq_mul]
       apply mul_le_mul_of_nonneg_right _ (pow_nonneg (by norm_num only : (0 : ℝ) ≤ 2) _)
-      exact Nat.cast_le.mpr ((Finset.card_filter_le _ _).trans (by
-        rw [Nat.card_Icc, Nat.add_sub_cancel]))
+      exact
+        Nat.cast_le.mpr
+          ((Finset.card_filter_le _ _).trans (by rw [Nat.card_Icc, Nat.add_sub_cancel]))
 
 /-- For two positive nested cutoffs, the change in the coprime Möbius sum
 with reciprocal-square weights is bounded by the reciprocal of the lower cutoff. -/
@@ -1943,32 +1992,36 @@ private theorem coprime_square_tail_le (k : ℕ) {a b : ℕ} (ha : 0 < a) (hab :
       obtain ⟨hdb, hda⟩ := Finset.mem_sdiff.mp hd
       obtain ⟨hdb, hc⟩ := Finset.mem_filter.mp hdb
       obtain ⟨hd₀, hdb⟩ := Finset.mem_Icc.mp hdb
-      exact Finset.mem_Ioc.mpr ⟨lt_of_not_ge (fun h ↦ hda (Finset.mem_filter.mpr
-        ⟨Finset.mem_Icc.mpr ⟨hd₀, h⟩, hc⟩)), hdb⟩
-    _ ≤ _ := (sum_Ioc_inv_sq_le_sub (α := ℝ) ha.ne' hab).trans
-      (sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg b)))
+      exact
+        Finset.mem_Ioc.mpr
+          ⟨lt_of_not_ge (fun h ↦ hda (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hd₀, h⟩, hc⟩)),
+            hdb⟩
+    _ ≤ _ :=
+      (sum_Ioc_inv_sq_le_sub (α := ℝ) ha.ne' hab).trans
+        (sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg b)))
 
 /-- With a common reciprocal-square cutoff at least the integer square root,
 the coprime squarefree mass has a linear main term. Extending the coefficient
 costs at most the length divided by its integer square root. -/
-theorem coprime_square_count_fixed {k X Y : ℕ} (hk : 0 < k) (hX : 0 < X)
-    (hY : X.sqrt ≤ Y) :
-    let B (t : ℕ) := ∑ d ∈ (Finset.Icc 1 t).filter (fun d ↦ k.Coprime d),
-      (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2
+theorem coprime_square_count_fixed {k X Y : ℕ} (hk : 0 < k) (hX : 0 < X) (hY : X.sqrt ≤ Y) :
+    let B (t : ℕ) :=
+      ∑ d ∈ (Finset.Icc 1 t).filter (fun d ↦ k.Coprime d),
+        (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2
     |(∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n), (ArithmeticFunction.moebius n : ℝ) ^ 2) -
-      B Y * ((X : ℝ) * ((k.totient : ℝ) / k))| ≤
+          B Y * ((X : ℝ) * ((k.totient : ℝ) / k))| ≤
       (X.sqrt : ℝ) * 2 ^ k.primeFactors.card + (X : ℝ) / X.sqrt := by
   intro B
   let A := (X : ℝ) * ((k.totient : ℝ) / k)
-  let Q := ∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n),
-    (ArithmeticFunction.moebius n : ℝ) ^ 2
+  let Q :=
+    ∑ n ∈ (Finset.Icc 1 X).filter (fun n ↦ k.Coprime n), (ArithmeticFunction.moebius n : ℝ) ^ 2
   change |Q - B Y * A| ≤ _
   have hr : |Q - B X.sqrt * A| ≤ _ := coprime_square_count_rounding hk X
   have ht : |B Y - B X.sqrt| ≤ _ := coprime_square_tail_le k (Nat.sqrt_pos.mpr hX) hY
-  have hA : 0 ≤ A := mul_nonneg (Nat.cast_nonneg X)
-    (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-  have hax : A ≤ X := mul_le_of_le_one_right (Nat.cast_nonneg X)
-    ((div_le_one (Nat.cast_pos.mpr hk)).mpr (Nat.cast_le.mpr (Nat.totient_le k)))
+  have hA : 0 ≤ A :=
+    mul_nonneg (Nat.cast_nonneg X) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+  have hax : A ≤ X :=
+    mul_le_of_le_one_right (Nat.cast_nonneg X)
+      ((div_le_one (Nat.cast_pos.mpr hk)).mpr (Nat.cast_le.mpr (Nat.totient_le k)))
   refine (abs_sub_le (Q) (B X.sqrt * A) (B Y * A)).trans (add_le_add hr ?_)
   rw [← sub_mul, abs_mul, abs_of_nonneg hA, abs_sub_comm, div_eq_mul_inv, mul_comm (X : ℝ)]
   exact mul_le_mul ht hax hA (inv_nonneg.mpr (Nat.cast_nonneg _))
@@ -1976,20 +2029,20 @@ theorem coprime_square_count_fixed {k X Y : ℕ} (hk : 0 < k) (hX : 0 < X)
 /-- For a nonnegative increasing weight, uniform control of all positive
 prefix sums gives a weighted sum bounded by twice the last weight times
 the prefix error. The proof telescopes the successive weight increments. -/
-theorem abs_weighted_prefix_le (g w : ℕ → ℝ) (N : ℕ) {E : ℝ} (hE : 0 ≤ E)
-    (hw : Monotone w) (hw₀ : 0 ≤ w 0)
-    (hg : ∀ t ≤ N, |∑ i ∈ Finset.Ioc 0 t, g i| ≤ E) :
+theorem abs_weighted_prefix_le (g w : ℕ → ℝ) (N : ℕ) {E : ℝ} (hE : 0 ≤ E) (hw : Monotone w)
+    (hw₀ : 0 ≤ w 0) (hg : ∀ t ≤ N, |∑ i ∈ Finset.Ioc 0 t, g i| ≤ E) :
     |∑ i ∈ Finset.Ioc 0 N, w i * g i| ≤ 2 * w N * E := by
   let S (t : ℕ) := ∑ i ∈ Finset.Ioc 0 t, g i
   let A (t : ℕ) := ∑ i ∈ Finset.Ioc 0 t, w i * g i
   have h (t : ℕ) (ht : t ≤ N) : |A t - w t * S t| ≤ (w t - w 0) * E := by
     induction t with
-    | zero => simp only [A, S, Finset.Ioc_self, Finset.sum_empty, mul_zero, sub_self,
-        abs_zero, zero_mul, le_refl]
+    | zero =>
+      simp only [A, S, Finset.Ioc_self, Finset.sum_empty, mul_zero, sub_self, abs_zero, zero_mul,
+        le_refl]
     | succ t ih =>
       have htN := (Nat.le_succ t).trans ht
-      have hh : A (t + 1) - w (t + 1) * S (t + 1) =
-          (A t - w t * S t) - (w (t + 1) - w t) * S t := by
+      have hh :
+        A (t + 1) - w (t + 1) * S (t + 1) = (A t - w t * S t) - (w (t + 1) - w t) * S t := by
         simp only [A, S, Finset.sum_Ioc_succ_top (Nat.zero_le t)]
         ring
       rw [hh]
@@ -2009,12 +2062,14 @@ theorem abs_weighted_prefix_le (g w : ℕ → ℝ) (N : ℕ) {E : ℝ} (hE : 0 �
 /-- A nonnegative increasing weight on a coprime squarefree prefix has a
 linear-density approximation with error controlled by its terminal value.
 A single reciprocal-square cutoff works for all prefixes up to the length. -/
-theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt ≤ Y)
-    (w : ℕ → ℝ) (hw : Monotone w) (hw₀ : 0 ≤ w 0) :
-    let C := (∑ d ∈ (Finset.Icc 1 Y).filter (fun d ↦ k.Coprime d),
-      (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) * ((k.totient : ℝ) / k)
-    |∑ i ∈ Finset.Ioc 0 N, w i *
-      ((if k.Coprime i then (ArithmeticFunction.moebius i : ℝ) ^ 2 else 0) - C)| ≤
+theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt ≤ Y) (w : ℕ → ℝ)
+    (hw : Monotone w) (hw₀ : 0 ≤ w 0) :
+    let C :=
+      (∑ d ∈ (Finset.Icc 1 Y).filter (fun d ↦ k.Coprime d),
+          (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) *
+        ((k.totient : ℝ) / k)
+    |∑ i ∈ Finset.Ioc 0 N,
+          w i * ((if k.Coprime i then (ArithmeticFunction.moebius i : ℝ) ^ 2 else 0) - C)| ≤
       2 * w N * ((N.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4)) := by
   intro C
   apply abs_weighted_prefix_le _ _ _ (mul_nonneg (Nat.cast_nonneg _) (by positivity)) hw hw₀
@@ -2023,8 +2078,8 @@ theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt �
     nsmul_eq_mul]
   by_cases hz : t = 0
   · subst t
-    simp only [Finset.Ioc_self, Finset.filter_empty, Finset.sum_empty, Nat.cast_zero,
-      zero_mul, sub_self, abs_zero]
+    simp only [Finset.Ioc_self, Finset.filter_empty, Finset.sum_empty, Nat.cast_zero, zero_mul,
+      sub_self, abs_zero]
     positivity
   have hp := Nat.pos_of_ne_zero hz
   have hs := Nat.sqrt_pos.mpr hp
@@ -2037,14 +2092,19 @@ theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt �
     have ha : (t : ℝ) ≤ ((t.sqrt : ℝ) + 1) ^ 2 := by exact_mod_cast (Nat.lt_succ_sqrt' t).le
     have hb : (1 : ℝ) ≤ t.sqrt := by exact_mod_cast hs
     nlinarith only [ha, mul_nonneg (sub_nonneg.mpr hb) (by positivity : 0 ≤ 3 * (t.sqrt : ℝ) + 1)]
-  have hc : (t : ℝ) * C = (∑ d ∈ (Finset.Icc 1 Y).filter (fun d ↦ k.Coprime d),
-      (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) * ((t : ℝ) * ((k.totient : ℝ) / k)) := by
+  have hc :
+    (t : ℝ) * C =
+      (∑ d ∈ (Finset.Icc 1 Y).filter (fun d ↦ k.Coprime d),
+          (ArithmeticFunction.moebius d : ℝ) / (d : ℝ) ^ 2) *
+        ((t : ℝ) * ((k.totient : ℝ) / k)) := by
     dsimp only [C]
     ring
   rw [hc]
   refine h.trans ((add_le_add le_rfl he).trans ?_)
-  rw [show (t.sqrt : ℝ) * 2 ^ k.primeFactors.card + 4 * t.sqrt =
-    (t.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4) by ring]
+  rw [show
+      (t.sqrt : ℝ) * 2 ^ k.primeFactors.card + 4 * t.sqrt =
+        (t.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4)
+      by ring]
   exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hst) (by positivity)
 
 /-- The complementary logarithmic weight at quotient `q` is zero up to
@@ -2053,8 +2113,7 @@ noncomputable def complementLog (V q : ℕ) : ℝ :=
   if V < q then Real.log ((q : ℝ) / V) else 0
 
 /-- For a positive cutoff, the complementary logarithm is nonnegative. -/
-private theorem complementLog_nonneg {V : ℕ} (hV : 0 < V) (q : ℕ) :
-    0 ≤ complementLog V q := by
+private theorem complementLog_nonneg {V : ℕ} (hV : 0 < V) (q : ℕ) : 0 ≤ complementLog V q := by
   unfold complementLog
   split
   · rename_i h
@@ -2067,43 +2126,51 @@ private theorem complementLog_mono {V : ℕ} (hV : 0 < V) : Monotone (complement
   intro a b hab
   by_cases ha : V < a
   · rw [complementLog, ite_eq_left ha, complementLog, ite_eq_left (ha.trans_le hab)]
-    exact Real.log_le_log (div_pos (Nat.cast_pos.mpr (hV.trans ha)) (Nat.cast_pos.mpr hV))
-      (div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) (Nat.cast_nonneg V))
+    exact
+      Real.log_le_log (div_pos (Nat.cast_pos.mpr (hV.trans ha)) (Nat.cast_pos.mpr hV))
+        (div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) (Nat.cast_nonneg V))
   · rw [complementLog, ite_eq_right ha]
     exact complementLog_nonneg hV b
 
 /-- For a pair of positive divisors, approximate the inner logarithmic sum
 in the switched second moment by the coprime squarefree density times its
 unrestricted weighted sum. The terminal weight bounds the partial summation error. -/
-theorem complement_pair_log_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e)
-    (X Y : ℕ) (hY : (X / Nat.lcm d e).sqrt ≤ Y) :
+theorem complement_pair_log_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e) (X Y : ℕ)
+    (hY : (X / Nat.lcm d e).sqrt ≤ Y) :
     let l := Nat.lcm d e
     let k := (l / d) * (l / e)
     let N := X / l
     let w (m : ℕ) := complementLog V (l * m / d) * complementLog V (l * m / e)
-    let C := (∑ j ∈ (Finset.Icc 1 Y).filter (fun j ↦ k.Coprime j),
-      (ArithmeticFunction.moebius j : ℝ) / (j : ℝ) ^ 2) * ((k.totient : ℝ) / k)
+    let C :=
+      (∑ j ∈ (Finset.Icc 1 Y).filter (fun j ↦ k.Coprime j),
+          (ArithmeticFunction.moebius j : ℝ) / (j : ℝ) ^ 2) *
+        ((k.totient : ℝ) / k)
     |(∑ m ∈ (Finset.Icc 1 N).filter (fun m ↦ k.Coprime m),
-        (ArithmeticFunction.moebius m : ℝ) ^ 2 * w m) - C * ∑ m ∈ Finset.Icc 1 N, w m| ≤
+            (ArithmeticFunction.moebius m : ℝ) ^ 2 * w m) -
+          C * ∑ m ∈ Finset.Icc 1 N, w m| ≤
       2 * w N * ((N.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4)) := by
   intro l k N w C
   have hl := Nat.lcm_pos hd he
-  have hk : 0 < k := Nat.mul_pos
-    (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_left d e)) hd)
-    (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_right d e)) he)
-  have hm (a : ℕ) : Monotone (fun m ↦ complementLog V (l * m / a)) :=
-    fun _ _ h ↦ complementLog_mono hV (Nat.div_le_div_right (Nat.mul_le_mul_left l h))
-  have hw : Monotone w := fun _ _ h ↦ mul_le_mul (hm d h) (hm e h)
-    (complementLog_nonneg hV _) (complementLog_nonneg hV _)
-  have hb := coprime_square_weighted_error hk hY w hw
-    (mul_nonneg (complementLog_nonneg hV _) (complementLog_nonneg hV _))
-  change |∑ m ∈ Finset.Ioc 0 N, w m *
-    ((if k.Coprime m then (ArithmeticFunction.moebius m : ℝ) ^ 2 else 0) - C)| ≤ _ at hb
+  have hk : 0 < k :=
+    Nat.mul_pos (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_left d e)) hd)
+      (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_right d e)) he)
+  have hm (a : ℕ) : Monotone (fun m ↦ complementLog V (l * m / a)) := fun _ _ h ↦
+    complementLog_mono hV (Nat.div_le_div_right (Nat.mul_le_mul_left l h))
+  have hw : Monotone w := fun _ _ h ↦
+    mul_le_mul (hm d h) (hm e h) (complementLog_nonneg hV _) (complementLog_nonneg hV _)
+  have hb :=
+    coprime_square_weighted_error hk hY w hw
+      (mul_nonneg (complementLog_nonneg hV _) (complementLog_nonneg hV _))
+  change
+    |∑ m ∈ Finset.Ioc 0 N,
+          w m * ((if k.Coprime m then (ArithmeticFunction.moebius m : ℝ) ^ 2 else 0) - C)| ≤
+      _ at hb
   rw [← Finset.Icc_succ_left_eq_Ioc 0 N] at hb
   simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, mul_ite, mul_zero] at hb
   rw [← Finset.sum_filter, mul_comm _ C] at hb
-  have hh (m : ℕ) : w m * (ArithmeticFunction.moebius m : ℝ) ^ 2 =
-      (ArithmeticFunction.moebius m : ℝ) ^ 2 * w m := mul_comm _ _
+  have hh (m : ℕ) :
+    w m * (ArithmeticFunction.moebius m : ℝ) ^ 2 = (ArithmeticFunction.moebius m : ℝ) ^ 2 * w m :=
+    mul_comm _ _
   simp only [hh] at hb
   exact hb
 
@@ -2116,18 +2183,25 @@ theorem cutoff_square_density_error {V : ℕ} (hV : 0 < V) (X Y : ℕ) (hY : X.s
     let k (d e : ℕ) := (l d e / d) * (l d e / e)
     let N (d e : ℕ) := X / l d e
     let w (d e m : ℕ) := complementLog V (l d e * m / d) * complementLog V (l d e * m / e)
-    let c (d e : ℕ) := (ArithmeticFunction.moebius (l d e / d) : ℝ) *
-      ArithmeticFunction.moebius (l d e / e)
-    let C (q : ℕ) := (∑ j ∈ (Finset.Icc 1 Y).filter (fun j ↦ q.Coprime j),
-      (ArithmeticFunction.moebius j : ℝ) / (j : ℝ) ^ 2) * ((q.totient : ℝ) / q)
-    |(∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) -
-      ∑ d ∈ D, ∑ e ∈ D, c d e * (C (k d e) * ∑ m ∈ Finset.Icc 1 (N d e), w d e m)| ≤
-      ∑ d ∈ D, ∑ e ∈ D, |c d e| * (2 * w d e (N d e) *
-        (((N d e).sqrt : ℝ) * (2 ^ (k d e).primeFactors.card + 4))) := by
+    let c (d e : ℕ) :=
+      (ArithmeticFunction.moebius (l d e / d) : ℝ) * ArithmeticFunction.moebius (l d e / e)
+    let C (q : ℕ) :=
+      (∑ j ∈ (Finset.Icc 1 Y).filter (fun j ↦ q.Coprime j),
+          (ArithmeticFunction.moebius j : ℝ) / (j : ℝ) ^ 2) *
+        ((q.totient : ℝ) / q)
+    |(∑ n ∈ Finset.Icc 1 X,
+            ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+                (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+              2) -
+          ∑ d ∈ D, ∑ e ∈ D, c d e * (C (k d e) * ∑ m ∈ Finset.Icc 1 (N d e), w d e m)| ≤
+      ∑ d ∈ D,
+        ∑ e ∈ D,
+          |c d e| *
+            (2 * w d e (N d e) * (((N d e).sqrt : ℝ) * (2 ^ (k d e).primeFactors.card + 4))) := by
   intro D l k N w c C
-  let S (d e : ℕ) := ∑ m ∈ (Finset.Icc 1 (N d e)).filter (fun m ↦ (k d e).Coprime m),
-    (ArithmeticFunction.moebius m : ℝ) ^ 2 * w d e m
+  let S (d e : ℕ) :=
+    ∑ m ∈ (Finset.Icc 1 (N d e)).filter (fun m ↦ (k d e).Coprime m),
+      (ArithmeticFunction.moebius m : ℝ) ^ 2 * w d e m
   let M (d e : ℕ) := C (k d e) * ∑ m ∈ Finset.Icc 1 (N d e), w d e m
   rw [cutoff_remainder_square_eq hV]
   change |(∑ d ∈ D, ∑ e ∈ D, c d e * S d e) - ∑ d ∈ D, ∑ e ∈ D, c d e * M d e| ≤ _
@@ -2136,9 +2210,11 @@ theorem cutoff_square_density_error {V : ℕ} (hV : 0 < V) (X Y : ℕ) (hY : X.s
   rw [← Finset.sum_sub_distrib]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e he ↦ ?_)
   rw [← mul_sub, abs_mul]
-  exact mul_le_mul_of_nonneg_left
-    (complement_pair_log_error hV (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1 X Y
-      ((Nat.sqrt_le_sqrt (Nat.div_le_self X _)).trans hY)) (abs_nonneg _)
+  exact
+    mul_le_mul_of_nonneg_left
+      (complement_pair_log_error hV (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1 X Y
+        ((Nat.sqrt_le_sqrt (Nat.div_le_self X _)).trans hY))
+      (abs_nonneg _)
 
 /-- Cauchy-Schwarz absorbs the square root of each lcm quotient in a
 weighted pair error. The remaining factor is the second moment of the weights,
@@ -2148,11 +2224,14 @@ theorem weighted_lcm_sqrt_sum_le (D X : ℕ) (w : ℕ → ℕ → ℝ) :
       (∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D, w d e ^ 2) *
         ((X : ℝ) * (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 3) := by
   let S := Finset.Icc 1 D
-  have h := Finset.sum_mul_sq_le_sq_mul_sq (S ×ˢ S) (fun p ↦ w p.1 p.2)
-    (fun p ↦ ((X / Nat.lcm p.1 p.2).sqrt : ℝ))
+  have h :=
+    Finset.sum_mul_sq_le_sq_mul_sq (S ×ˢ S) (fun p ↦ w p.1 p.2)
+      (fun p ↦ ((X / Nat.lcm p.1 p.2).sqrt : ℝ))
   simp only [Finset.sum_product] at h
-  refine h.trans (mul_le_mul_of_nonneg_left ?_
-    (Finset.sum_nonneg (fun d _ ↦ Finset.sum_nonneg (fun e _ ↦ sq_nonneg (w d e)))))
+  refine
+    h.trans
+      (mul_le_mul_of_nonneg_left ?_
+        (Finset.sum_nonneg (fun d _ ↦ Finset.sum_nonneg (fun e _ ↦ sq_nonneg (w d e)))))
   calc
     _ ≤ ∑ d ∈ S, ∑ e ∈ S, (X : ℝ) * (1 / (Nat.lcm d e : ℝ)) := by
       apply Finset.sum_le_sum
@@ -2163,8 +2242,7 @@ theorem weighted_lcm_sqrt_sum_le (D X : ℕ) (w : ℕ → ℕ → ℝ) :
       have hsq : (((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤ ((X / Nat.lcm d e : ℕ) : ℝ) := by
         exact_mod_cast Nat.le_sqrt'.mp (le_refl (X / Nat.lcm d e).sqrt)
       exact hsq.trans Nat.cast_div_le
-    _ = (X : ℝ) * (∑ d ∈ S, ∑ e ∈ S, 1 / (Nat.lcm d e : ℝ)) := by
-      simp only [Finset.mul_sum]
+    _ = (X : ℝ) * (∑ d ∈ S, ∑ e ∈ S, 1 / (Nat.lcm d e : ℝ)) := by simp only [Finset.mul_sum]
     _ ≤ _ := mul_le_mul_of_nonneg_left (reciprocal_lcm_mass_le D) (Nat.cast_nonneg X)
 
 /-- For positive divisors, the local prime-subset factor of their two
@@ -2176,13 +2254,15 @@ theorem complement_prime_factor_le {d e : ℕ} (hd : 0 < d) (he : 0 < e) :
   intro l
   have hp : l / d ∣ e :=
     (Nat.div_dvd_iff_dvd_mul (Nat.dvd_lcm_left d e) hd).mpr (Nat.lcm_dvd_mul d e)
-  have hq : l / e ∣ d := (Nat.div_dvd_iff_dvd_mul (Nat.dvd_lcm_right d e) he).mpr
-    ((Nat.mul_comm d e) ▸ Nat.lcm_dvd_mul d e)
+  have hq : l / e ∣ d :=
+    (Nat.div_dvd_iff_dvd_mul (Nat.dvd_lcm_right d e) he).mpr
+      ((Nat.mul_comm d e) ▸ Nat.lcm_dvd_mul d e)
   have hsub := Nat.primeFactors_mono (Nat.mul_dvd_mul hq hp) (Nat.mul_pos hd he).ne'
   rw [Nat.mul_comm (l / e), Nat.primeFactors_mul hd.ne' he.ne'] at hsub
   rw [← pow_add]
-  exact pow_le_pow_right₀ (by norm_num only : (1 : ℝ) ≤ 2)
-    ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _))
+  exact
+    pow_le_pow_right₀ (by norm_num only : (1 : ℝ) ≤ 2)
+      ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _))
 
 /-- Summing the squarefree-count error factors over all complementary pairs
 costs a single fourth-power prime-factor moment and a harmonic cube after
@@ -2190,15 +2270,14 @@ squaring. This bound is independent of the individual lcm quotients. -/
 theorem complement_error_mass_sq_le (D X : ℕ) :
     let S := Finset.Icc 1 D
     let k (d e : ℕ) := (Nat.lcm d e / d) * (Nat.lcm d e / e)
-    (∑ d ∈ S, ∑ e ∈ S, (2 ^ (k d e).primeFactors.card + 4 : ℝ) *
-      ((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤
+    (∑ d ∈ S, ∑ e ∈ S, (2 ^ (k d e).primeFactors.card + 4 : ℝ) * ((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤
       (25 * (∑ d ∈ S, (4 : ℝ) ^ d.primeFactors.card) ^ 2) *
         ((X : ℝ) * (∑ j ∈ S, 1 / (j : ℝ)) ^ 3) := by
   intro S k
   let f (d : ℕ) := (2 : ℝ) ^ d.primeFactors.card
   have h (d e : ℕ) (hd : d ∈ S) (he : e ∈ S) :
-      (2 ^ (k d e).primeFactors.card + 4 : ℝ) ^ 2 ≤
-        25 * ((4 : ℝ) ^ d.primeFactors.card * 4 ^ e.primeFactors.card) := by
+    (2 ^ (k d e).primeFactors.card + 4 : ℝ) ^ 2 ≤
+      25 * ((4 : ℝ) ^ d.primeFactors.card * 4 ^ e.primeFactors.card) := by
     have hp := complement_prime_factor_le (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1
     change (2 : ℝ) ^ (k d e).primeFactors.card ≤ f d * f e at hp
     have hf (i : ℕ) : 1 ≤ f i := one_le_pow₀ (by norm_num only : (1 : ℝ) ≤ 2)
@@ -2211,8 +2290,9 @@ theorem complement_error_mass_sq_le (D X : ℕ) :
       rw [← pow_mul, Nat.mul_comm, pow_mul]
       norm_num only
     simpa only [mul_pow, heq, show (5 : ℝ) ^ 2 = 25 by norm_num only] using hs
-  refine (weighted_lcm_sqrt_sum_le D X (fun d e ↦ (2 : ℝ) ^ (k d e).primeFactors.card + 4)).trans
-    (mul_le_mul_of_nonneg_right ?_ (by positivity))
+  refine
+    (weighted_lcm_sqrt_sum_le D X (fun d e ↦ (2 : ℝ) ^ (k d e).primeFactors.card + 4)).trans
+      (mul_le_mul_of_nonneg_right ?_ (by positivity))
   calc
     _ ≤ ∑ d ∈ S, ∑ e ∈ S, 25 * ((4 : ℝ) ^ d.primeFactors.card * 4 ^ e.primeFactors.card) :=
       Finset.sum_le_sum fun d hd ↦ Finset.sum_le_sum fun e he ↦ h d e hd he
@@ -2236,16 +2316,18 @@ theorem sum_four_pow_prime_card_le (D : ℕ) :
       exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt hn₀⟩
     · intro hd
       have hdv := Nat.dvd_of_mem_divisors hd
-      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
-        (Nat.le_of_dvd hn₀ hdv).trans hnD⟩, hdv⟩
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd, (Nat.le_of_dvd hn₀ hdv).trans hnD⟩, hdv⟩
   have hb : 2 ^ n.primeFactors.card ≤ n.divisors.card := by
     rw [Nat.card_divisors (ne_of_gt hn₀), ← Finset.prod_const]
     apply Finset.prod_le_prod
     intro p hp
     obtain ⟨hpp, hpn, hnn⟩ := Nat.mem_primeFactors.mp hp
     exact Nat.succ_le_succ ((hpp.dvd_iff_one_le_factorization hnn).mp hpn)
-  rw [he, show (4 : ℝ) ^ n.primeFactors.card = ((2 : ℝ) ^ n.primeFactors.card) ^ 2 by
-    rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num only]
+  rw [he,
+    show (4 : ℝ) ^ n.primeFactors.card = ((2 : ℝ) ^ n.primeFactors.card) ^ 2 by
+      rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num only]
   exact pow_le_pow_left₀ (by positivity) (by exact_mod_cast hb) 2
 
 /-- The total arithmetic factor in the switched pair error has a bound
@@ -2253,14 +2335,15 @@ depending only on the length, the divisor cutoff and its harmonic sum. -/
 theorem complement_error_mass_le (D X : ℕ) :
     let S := Finset.Icc 1 D
     let k (d e : ℕ) := (Nat.lcm d e / d) * (Nat.lcm d e / e)
-    (∑ d ∈ S, ∑ e ∈ S, (2 ^ (k d e).primeFactors.card + 4 : ℝ) *
-      ((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤
+    (∑ d ∈ S, ∑ e ∈ S, (2 ^ (k d e).primeFactors.card + 4 : ℝ) * ((X / Nat.lcm d e).sqrt : ℝ)) ^ 2 ≤
       25 * (D : ℝ) ^ 2 * X * (∑ j ∈ S, 1 / (j : ℝ)) ^ 9 := by
   intro S k
   let H := ∑ j ∈ S, 1 / (j : ℝ)
   have hH : 0 ≤ H := Finset.sum_nonneg fun j _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg j)
-  have hs := pow_le_pow_left₀ (Finset.sum_nonneg fun j (_ : j ∈ S) ↦
-    (by positivity : 0 ≤ (4 : ℝ) ^ j.primeFactors.card)) (sum_four_pow_prime_card_le D) 2
+  have hs :=
+    pow_le_pow_left₀
+      (Finset.sum_nonneg fun j (_ : j ∈ S) ↦ (by positivity : 0 ≤ (4 : ℝ) ^ j.primeFactors.card))
+      (sum_four_pow_prime_card_le D) 2
   refine (complement_error_mass_sq_le D X).trans ?_
   change 25 * _ * ((X : ℝ) * H ^ 3) ≤ 25 * (D : ℝ) ^ 2 * X * H ^ 9
   calc
@@ -2278,14 +2361,14 @@ theorem terminal_pair_errors_sq_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
     let l (d e : ℕ) := Nat.lcm d e
     let k (d e : ℕ) := (l d e / d) * (l d e / e)
     let N (d e : ℕ) := X / l d e
-    let w (d e : ℕ) := complementLog V (l d e * N d e / d) *
-      complementLog V (l d e * N d e / e)
-    let c (d e : ℕ) := (ArithmeticFunction.moebius (l d e / d) : ℝ) *
-      ArithmeticFunction.moebius (l d e / e)
-    (∑ d ∈ S, ∑ e ∈ S, |c d e| * (2 * w d e *
-      (((N d e).sqrt : ℝ) * (2 ^ (k d e).primeFactors.card + 4)))) ^ 2 ≤
-      100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X *
-        (∑ j ∈ S, 1 / (j : ℝ)) ^ 9 := by
+    let w (d e : ℕ) := complementLog V (l d e * N d e / d) * complementLog V (l d e * N d e / e)
+    let c (d e : ℕ) :=
+      (ArithmeticFunction.moebius (l d e / d) : ℝ) * ArithmeticFunction.moebius (l d e / e)
+    (∑ d ∈ S,
+          ∑ e ∈ S,
+            |c d e| * (2 * w d e * (((N d e).sqrt : ℝ) * (2 ^ (k d e).primeFactors.card + 4)))) ^
+        2 ≤
+      100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X * (∑ j ∈ S, 1 / (j : ℝ)) ^ 9 := by
   intro D S l k N w c
   let L := Real.log ((X : ℝ) / V)
   have hL : 0 ≤ L := Real.log_nonneg ((one_le_div (Nat.cast_pos.mpr hV)).mpr (Nat.cast_le.mpr hVX))
@@ -2293,16 +2376,19 @@ theorem terminal_pair_errors_sq_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
     unfold complementLog
     split
     · rename_i h
-      exact Real.log_le_log (div_pos (Nat.cast_pos.mpr (hV.trans h)) (Nat.cast_pos.mpr hV))
-        (div_le_div_of_nonneg_right (Nat.cast_le.mpr hq) (Nat.cast_nonneg V))
+      exact
+        Real.log_le_log (div_pos (Nat.cast_pos.mpr (hV.trans h)) (Nat.cast_pos.mpr hV))
+          (div_le_div_of_nonneg_right (Nat.cast_le.mpr hq) (Nat.cast_nonneg V))
     · exact hL
   let a (d e : ℕ) := (2 ^ (k d e).primeFactors.card + 4 : ℝ) * ((N d e).sqrt : ℝ)
-  have ha (d e : ℕ) : 0 ≤ a d e := by dsimp only [a]; positivity
+  have ha (d e : ℕ) : 0 ≤ a d e := by
+    dsimp only [a]; positivity
   have hw (d e : ℕ) : w d e ≤ L ^ 2 := by
     have hb : l d e * N d e ≤ X := (Nat.mul_comm _ _) ▸ Nat.div_mul_le_self X (l d e)
     rw [pow_two]
-    exact mul_le_mul (hu ((Nat.div_le_self _ d).trans hb)) (hu ((Nat.div_le_self _ e).trans hb))
-      (complementLog_nonneg hV _) hL
+    exact
+      mul_le_mul (hu ((Nat.div_le_self _ d).trans hb)) (hu ((Nat.div_le_self _ e).trans hb))
+        (complementLog_nonneg hV _) hL
   have hc (d e : ℕ) : |c d e| ≤ 1 := by
     have hm (q : ℕ) : |(ArithmeticFunction.moebius q : ℝ)| ≤ 1 := by
       exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := q)
@@ -2317,12 +2403,15 @@ theorem terminal_pair_errors_sq_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
     simp only [Finset.mul_sum]
     refine Finset.sum_le_sum fun d _ ↦ Finset.sum_le_sum fun e _ ↦ ?_
     calc
-      _ ≤ 1 * (2 * L ^ 2 * a d e) := mul_le_mul (hc d e)
-        (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (hw d e) (by norm_num only)) (ha d e))
-        (mul_nonneg (mul_nonneg (by norm_num only)
-          (mul_nonneg (complementLog_nonneg hV _) (complementLog_nonneg hV _))) (ha d e))
-        zero_le_one
+      _ ≤ 1 * (2 * L ^ 2 * a d e) :=
+        mul_le_mul (hc d e)
+          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hw d e) (by norm_num only))
+            (ha d e))
+          (mul_nonneg
+            (mul_nonneg (by norm_num only)
+              (mul_nonneg (complementLog_nonneg hV _) (complementLog_nonneg hV _)))
+            (ha d e))
+          zero_le_one
       _ = _ := one_mul _
   have hh := pow_le_pow_left₀ (Finset.sum_nonneg fun d _ ↦ Finset.sum_nonneg fun e _ ↦ ht d e) hb 2
   have hm := complement_error_mass_le D X
@@ -2330,9 +2419,12 @@ theorem terminal_pair_errors_sq_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
   simp_rw [mul_comm (((N _ _).sqrt : ℝ)) (2 ^ _ + 4)]
   change (∑ d ∈ S, ∑ e ∈ S, t d e) ^ 2 ≤ _
   rw [mul_pow] at hh
-  exact hh.trans ((mul_le_mul_of_nonneg_left hm (sq_nonneg _)).trans_eq (by
-    dsimp only [L, S]
-    ring))
+  exact
+    hh.trans
+      ((mul_le_mul_of_nonneg_left hm (sq_nonneg _)).trans_eq
+        (by
+          dsimp only [L, S]
+          ring))
 
 /-- The truncated reciprocal-square Möbius sum restricted to indices coprime
 to the modulus. Multiplication by the totient density gives the coefficient
@@ -2344,8 +2436,8 @@ noncomputable def coprimeSquareMobiusSum (k Y : ℕ) : ℝ :=
 /-- Removing multiples of a new prime from the reciprocal-square Möbius sum
 introduces a second copy with cutoff divided by that prime and weight `1 / p²`. -/
 theorem coprime_square_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p) (Y : ℕ) :
-    coprimeSquareMobiusSum (k * p) Y = coprimeSquareMobiusSum k Y +
-      coprimeSquareMobiusSum (k * p) (Y / p) / (p : ℝ) ^ 2 := by
+    coprimeSquareMobiusSum (k * p) Y =
+      coprimeSquareMobiusSum k Y + coprimeSquareMobiusSum (k * p) (Y / p) / (p : ℝ) ^ 2 := by
   let S := Finset.Icc 1 Y
   let K := S.filter (fun m ↦ k.Coprime m)
   let f (m : ℕ) := (ArithmeticFunction.moebius m : ℝ) / (m : ℝ) ^ 2
@@ -2353,11 +2445,11 @@ theorem coprime_square_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime 
   have hn : K.filter (fun m ↦ ¬p ∣ m) = S.filter (fun m ↦ (k * p).Coprime m) := by
     ext m
     simp only [K, Finset.mem_filter, Nat.coprime_mul_iff_left, hp.coprime_iff_not_dvd, and_assoc]
-  have hd : K.filter (fun m ↦ p ∣ m) =
-      (S.filter (fun m ↦ p ∣ m)).filter (fun m ↦ k.Coprime m) := by
+  have hd : K.filter (fun m ↦ p ∣ m) = (S.filter (fun m ↦ p ∣ m)).filter (fun m ↦ k.Coprime m) := by
     ext m
     simp only [K, Finset.mem_filter, and_comm, and_left_comm]
-  have hm : ∑ m ∈ K.filter (fun m ↦ p ∣ m), f m =
+  have hm :
+    ∑ m ∈ K.filter (fun m ↦ p ∣ m), f m =
       -(coprimeSquareMobiusSum (k * p) (Y / p) / (p : ℝ) ^ 2) := by
     rw [hd, Finset.sum_filter, sum_multiples_eq_quotient hp.pos, coprimeSquareMobiusSum,
       Finset.sum_div, ← Finset.sum_neg_distrib, Finset.sum_filter]
@@ -2383,19 +2475,20 @@ theorem coprime_square_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime 
 /-- At a common cutoff at least the new prime, the finite Euler-factor
 relation differs from the exact local factor by at most the reciprocal
 of the shorter cutoff times the reciprocal prime square. -/
-theorem coprime_square_local_error {k p Y : ℕ} (hp : p.Prime) (hkp : k.Coprime p)
-    (hY : p ≤ Y) :
-    |(1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y -
-      coprimeSquareMobiusSum k Y| ≤ ((Y / p : ℕ) : ℝ)⁻¹ / (p : ℝ) ^ 2 := by
+theorem coprime_square_local_error {k p Y : ℕ} (hp : p.Prime) (hkp : k.Coprime p) (hY : p ≤ Y) :
+    |(1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y - coprimeSquareMobiusSum k Y| ≤
+      ((Y / p : ℕ) : ℝ)⁻¹ / (p : ℝ) ^ 2 := by
   have h := coprime_square_adjoin_prime hp hkp Y
   have ht := coprime_square_tail_le (k * p) (Nat.div_pos hY hp.pos) (Nat.div_le_self Y p)
   change |coprimeSquareMobiusSum (k * p) Y - coprimeSquareMobiusSum (k * p) (Y / p)| ≤ _ at ht
-  have he : (1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y -
-      coprimeSquareMobiusSum k Y =
+  have he :
+    (1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y - coprimeSquareMobiusSum k Y =
       (coprimeSquareMobiusSum (k * p) (Y / p) - coprimeSquareMobiusSum (k * p) Y) /
         (p : ℝ) ^ 2 := by
-    rw [show coprimeSquareMobiusSum k Y = coprimeSquareMobiusSum (k * p) Y -
-      coprimeSquareMobiusSum (k * p) (Y / p) / (p : ℝ) ^ 2 by linarith only [h]]
+    rw [show
+        coprimeSquareMobiusSum k Y =
+          coprimeSquareMobiusSum (k * p) Y - coprimeSquareMobiusSum (k * p) (Y / p) / (p : ℝ) ^ 2
+        by linarith only [h]]
     ring
   rw [he, abs_div, abs_of_nonneg (sq_nonneg (p : ℝ)), abs_sub_comm]
   exact div_le_div_of_nonneg_right ht (sq_nonneg _)
@@ -2403,23 +2496,25 @@ theorem coprime_square_local_error {k p Y : ℕ} (hp : p.Prime) (hkp : k.Coprime
 /-- Multiplying the reciprocal-square Möbius sum by all its local Euler
 factors leaves the unrestricted sum, up to the sum of the individual
 truncation errors. Every prime in the finite set must be at most the cutoff. -/
-theorem coprime_square_product_error (P : Finset ℕ) (Y : ℕ)
-    (hP : ∀ p ∈ P, Nat.Prime p ∧ p ≤ Y) :
+theorem coprime_square_product_error (P : Finset ℕ) (Y : ℕ) (hP : ∀ p ∈ P, Nat.Prime p ∧ p ≤ Y) :
     |(∏ p ∈ P, (1 - 1 / (p : ℝ) ^ 2)) * coprimeSquareMobiusSum (∏ p ∈ P, p) Y -
-      coprimeSquareMobiusSum 1 Y| ≤ ∑ p ∈ P, ((Y / p : ℕ) : ℝ)⁻¹ / (p : ℝ) ^ 2 := by
+          coprimeSquareMobiusSum 1 Y| ≤
+      ∑ p ∈ P, ((Y / p : ℕ) : ℝ)⁻¹ / (p : ℝ) ^ 2 := by
   induction P using Finset.induction_on with
   | empty => simp only [Finset.prod_empty, one_mul, sub_self, abs_zero, Finset.sum_empty, le_refl]
-  | @insert p P hp ih =>
+  | @insert p P hp
+    ih =>
     have hQ (q : ℕ) (hq : q ∈ P) := hP q (Finset.mem_insert_of_mem hq)
     obtain ⟨hpp, hpY⟩ := hP p (Finset.mem_insert_self p P)
     let A := ∏ q ∈ P, (1 - 1 / (q : ℝ) ^ 2)
     let k := ∏ q ∈ P, q
-    have hkp : k.Coprime p := Nat.Coprime.prod_left fun q hq ↦
-      (Nat.coprime_primes (hQ q hq).1 hpp).mpr (fun he ↦ hp (he ▸ hq))
+    have hkp : k.Coprime p :=
+      Nat.Coprime.prod_left fun q hq ↦
+        (Nat.coprime_primes (hQ q hq).1 hpp).mpr (fun he ↦ hp (he ▸ hq))
     have hpos (q : ℕ) (hq : q ∈ P) : 0 ≤ 1 - 1 / (q : ℝ) ^ 2 := by
       have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr (hQ q hq).1.pos
-      exact sub_nonneg.mpr ((div_le_one (pow_pos (zero_lt_one.trans_le hq₁) 2)).mpr
-        (one_le_pow₀ hq₁))
+      exact
+        sub_nonneg.mpr ((div_le_one (pow_pos (zero_lt_one.trans_le hq₁) 2)).mpr (one_le_pow₀ hq₁))
     have hA : |A| ≤ 1 := by
       rw [abs_of_nonneg (Finset.prod_nonneg hpos)]
       exact Finset.prod_le_one₀ hpos fun q _ ↦ sub_le_self _ (div_nonneg zero_le_one (sq_nonneg _))
@@ -2428,30 +2523,39 @@ theorem coprime_square_product_error (P : Finset ℕ) (Y : ℕ)
     rw [Finset.prod_insert hp, Finset.prod_insert hp, Finset.sum_insert hp, Nat.mul_comm p]
     change |(1 - 1 / (p : ℝ) ^ 2) * A * coprimeSquareMobiusSum (k * p) Y - _| ≤ _
     calc
-      _ = |A * ((1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y -
-          coprimeSquareMobiusSum k Y) + (A * coprimeSquareMobiusSum k Y -
-          coprimeSquareMobiusSum 1 Y)| := by congr 1; ring
-      _ ≤ _ := (abs_add_le _ _).trans (add_le_add
-        (by rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) hA).trans hloc) hprev)
+      _ =
+          |A *
+                ((1 - 1 / (p : ℝ) ^ 2) * coprimeSquareMobiusSum (k * p) Y -
+                  coprimeSquareMobiusSum k Y) +
+              (A * coprimeSquareMobiusSum k Y - coprimeSquareMobiusSum 1 Y)| :=
+        by
+        congr 1; ring
+      _ ≤ _ :=
+        (abs_add_le _ _).trans
+          (add_le_add
+            (by
+              rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) hA).trans hloc)
+            hprev)
 
 /-- For a positive modulus whose prime divisors do not exceed the cutoff,
 the total local truncation error is bounded by twice their reciprocal sum
 divided by the cutoff. Prime powers impose the same coprimality conditions. -/
-theorem coprime_square_modulus_error {k Y : ℕ} (hk : 0 < k)
-    (hY : ∀ p ∈ k.primeFactors, p ≤ Y) :
+theorem coprime_square_modulus_error {k Y : ℕ} (hk : 0 < k) (hY : ∀ p ∈ k.primeFactors, p ≤ Y) :
     |(∏ p ∈ k.primeFactors, (1 - 1 / (p : ℝ) ^ 2)) * coprimeSquareMobiusSum k Y -
-      coprimeSquareMobiusSum 1 Y| ≤
+          coprimeSquareMobiusSum 1 Y| ≤
       (∑ p ∈ k.primeFactors, 1 / (p : ℝ)) * (2 / (Y : ℝ)) := by
   have hc (j : ℕ) : (∏ p ∈ k.primeFactors, p).Coprime j ↔ k.Coprime j := by
     rw [Nat.coprime_prod_left_iff]
     constructor
     · intro h
-      exact Nat.coprime_of_dvd fun p hp hpk ↦ hp.coprime_iff_not_dvd.mp
-        (h p (Nat.mem_primeFactors.mpr ⟨hp, hpk, hk.ne'⟩))
+      exact
+        Nat.coprime_of_dvd fun p hp hpk ↦
+          hp.coprime_iff_not_dvd.mp (h p (Nat.mem_primeFactors.mpr ⟨hp, hpk, hk.ne'⟩))
     · intro h p hp
       exact h.coprime_dvd_left (Nat.mem_primeFactors.mp hp).2.1
-  have h := coprime_square_product_error k.primeFactors Y
-    (fun p hp ↦ ⟨Nat.prime_of_mem_primeFactors hp, hY p hp⟩)
+  have h :=
+    coprime_square_product_error k.primeFactors Y
+      (fun p hp ↦ ⟨Nat.prime_of_mem_primeFactors hp, hY p hp⟩)
   simp only [coprimeSquareMobiusSum, hc] at h ⊢
   refine h.trans ?_
   rw [Finset.sum_mul]
@@ -2501,53 +2605,57 @@ private theorem densityFactor_euler {k : ℕ} (hk : 0 < k) :
 /-- Approximate the actual density coefficient of the signed main term by
 the unrestricted Möbius sum times its multiplicative local factor. The
 finite-cutoff error is bounded by the reciprocal-prime sum divided by the cutoff. -/
-theorem squarefree_density_local_approx {k Y : ℕ} (hk : 0 < k)
-    (hY : ∀ p ∈ k.primeFactors, p ≤ Y) :
+theorem squarefree_density_local_approx {k Y : ℕ} (hk : 0 < k) (hY : ∀ p ∈ k.primeFactors, p ≤ Y) :
     |coprimeSquareMobiusSum k Y * ((k.totient : ℝ) / k) -
-      squarefreeDensityFactor k * coprimeSquareMobiusSum 1 Y| ≤
+          squarefreeDensityFactor k * coprimeSquareMobiusSum 1 Y| ≤
       (∑ p ∈ k.primeFactors, 1 / (p : ℝ)) * (2 / (Y : ℝ)) := by
   let A := squarefreeDensityFactor k
   have hA : |A| ≤ 1 := by
     dsimp only [A, squarefreeDensityFactor]
     have hp (p : ℕ) : 0 ≤ (p : ℝ) / (p + 1) := by positivity
     rw [abs_of_nonneg (Finset.prod_nonneg (fun p _ ↦ hp p))]
-    exact Finset.prod_le_one₀ (fun p _ ↦ hp p) fun p _ ↦
-      (div_le_one (by positivity)).mpr (le_add_of_nonneg_right zero_le_one)
+    exact
+      Finset.prod_le_one₀ (fun p _ ↦ hp p) fun p _ ↦
+        (div_le_one (by positivity)).mpr (le_add_of_nonneg_right zero_le_one)
   rw [← densityFactor_euler hk, mul_left_comm, ← mul_sub, abs_mul]
-  exact (mul_le_of_le_one_left (abs_nonneg _) hA).trans (by
-    simpa only [mul_comm (coprimeSquareMobiusSum k Y) _] using coprime_square_modulus_error hk hY)
+  exact
+    (mul_le_of_le_one_left (abs_nonneg _) hA).trans
+      (by
+        simpa only [mul_comm (coprimeSquareMobiusSum k Y) _] using
+          coprime_square_modulus_error hk hY)
 
 /-- For a pair below the common cutoff, the density at its complementary
 modulus separates into one factor for each gcd-reduced divisor, up to the
 explicit reciprocal-prime error. -/
-theorem complement_density_factor_error {d e Y : ℕ} (hd : 0 < d) (he : 0 < e)
-    (hdY : d ≤ Y) (heY : e ≤ Y) :
+theorem complement_density_factor_error {d e Y : ℕ} (hd : 0 < d) (he : 0 < e) (hdY : d ≤ Y)
+    (heY : e ≤ Y) :
     let g := Nat.gcd d e
     let l := Nat.lcm d e
     let k := (l / d) * (l / e)
     |coprimeSquareMobiusSum k Y * ((k.totient : ℝ) / k) -
-      (squarefreeDensityFactor (e / g) * squarefreeDensityFactor (d / g)) *
-        coprimeSquareMobiusSum 1 Y| ≤
+          (squarefreeDensityFactor (e / g) * squarefreeDensityFactor (d / g)) *
+            coprimeSquareMobiusSum 1 Y| ≤
       (∑ p ∈ k.primeFactors, 1 / (p : ℝ)) * (2 / (Y : ℝ)) := by
   intro g l k
   have h₁ : l / d = e / g := by
     rw [show l = d * (e / g) by
-      dsimp only [l, g]
-      rw [Nat.lcm_eq_mul_div, Nat.mul_div_assoc d (Nat.gcd_dvd_right d e)]]
+        dsimp only [l, g]
+        rw [Nat.lcm_eq_mul_div, Nat.mul_div_assoc d (Nat.gcd_dvd_right d e)]]
     exact Nat.mul_div_cancel_left _ hd
   have h₂ : l / e = d / g := by
     rw [show l = e * (d / g) by
-      dsimp only [l, g]
-      rw [Nat.lcm_eq_mul_div, Nat.mul_comm d e, Nat.mul_div_assoc e (Nat.gcd_dvd_left d e)]]
+        dsimp only [l, g]
+        rw [Nat.lcm_eq_mul_div, Nat.mul_comm d e, Nat.mul_div_assoc e (Nat.gcd_dvd_left d e)]]
     exact Nat.mul_div_cancel_left _ he
   have hk : k = (e / g) * (d / g) := congrArg₂ (· * ·) h₁ h₂
   have hg := Nat.coprime_div_gcd_div_gcd (Nat.gcd_pos_of_pos_left e hd)
   rw [← squarefreeDensityFactor_mul hg.symm, ← hk]
   apply squarefree_density_local_approx
   · rw [hk]
-    exact Nat.mul_pos (Nat.div_pos (Nat.le_of_dvd he (Nat.gcd_dvd_right d e))
-      (Nat.gcd_pos_of_pos_left e hd)) (Nat.div_pos (Nat.le_of_dvd hd (Nat.gcd_dvd_left d e))
-      (Nat.gcd_pos_of_pos_left e hd))
+    exact
+      Nat.mul_pos
+        (Nat.div_pos (Nat.le_of_dvd he (Nat.gcd_dvd_right d e)) (Nat.gcd_pos_of_pos_left e hd))
+        (Nat.div_pos (Nat.le_of_dvd hd (Nat.gcd_dvd_left d e)) (Nat.gcd_pos_of_pos_left e hd))
   · intro p hp
     have hpk := Nat.dvd_of_mem_primeFactors hp
     rw [hk] at hpk
@@ -2594,18 +2702,20 @@ factors. The finite reciprocal-prime error tends to zero for each fixed modulus.
 theorem coprime_square_density_exact {k : ℕ} (hk : 0 < k) :
     coprimeSquareSeries k * ((k.totient : ℝ) / k) =
       squarefreeDensityFactor k * coprimeSquareSeries 1 := by
-  have hh := (((tendsto_coprimeSquareMobiusSum k).mul_const ((k.totient : ℝ) / k)).sub
-    ((tendsto_coprimeSquareMobiusSum 1).const_mul (squarefreeDensityFactor k))).abs
+  have hh :=
+    (((tendsto_coprimeSquareMobiusSum k).mul_const ((k.totient : ℝ) / k)).sub
+        ((tendsto_coprimeSquareMobiusSum 1).const_mul (squarefreeDensityFactor k))).abs
   let A := ∑ p ∈ k.primeFactors, 1 / (p : ℝ)
   have hz : Filter.Tendsto (fun Y : ℕ ↦ A * (2 / (Y : ℝ))) Filter.atTop (nhds 0) := by
-    simpa only [mul_zero] using (tendsto_const_nhds.div_atTop
-      (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul A
+    simpa only [mul_zero] using
+      (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul A
   apply sub_eq_zero.mp
   apply abs_nonpos_iff.mp
   refine le_of_tendsto_of_tendsto hh hz ?_
   filter_upwards [Filter.eventually_ge_atTop k] with Y hY
-  exact squarefree_density_local_approx hk fun p hp ↦
-    (Nat.le_of_dvd hk (Nat.dvd_of_mem_primeFactors hp)).trans hY
+  exact
+    squarefree_density_local_approx hk fun p hp ↦
+      (Nat.le_of_dvd hk (Nat.dvd_of_mem_primeFactors hp)).trans hY
 
 /-- Sum the signed complementary-divisor logarithmic weights with a density
 coefficient depending on the reduced modulus. This finite sum is used both
@@ -2616,8 +2726,8 @@ noncomputable def cutoffDensityForm (V X : ℕ) (C : ℕ → ℝ) : ℝ :=
   let k (d e : ℕ) := (l d e / d) * (l d e / e)
   let N (d e : ℕ) := X / l d e
   let w (d e m : ℕ) := complementLog V (l d e * m / d) * complementLog V (l d e * m / e)
-  let c (d e : ℕ) := (ArithmeticFunction.moebius (l d e / d) : ℝ) *
-    ArithmeticFunction.moebius (l d e / e)
+  let c (d e : ℕ) :=
+    (ArithmeticFunction.moebius (l d e / d) : ℝ) * ArithmeticFunction.moebius (l d e / e)
   ∑ d ∈ D, ∑ e ∈ D, c d e * (C (k d e) * ∑ m ∈ Finset.Icc 1 (N d e), w d e m)
 
 /-- The signed density main term of the complementary-divisor expansion.
@@ -2630,8 +2740,8 @@ noncomputable def cutoffDensityMain (V X Y : ℕ) : ℝ :=
 the form with multiplicative density coefficients. Both divisor sums are finite. -/
 theorem tendsto_cutoffDensityMain (V X : ℕ) :
     Filter.Tendsto (cutoffDensityMain V X) Filter.atTop
-      (nhds (cutoffDensityForm V X
-        (fun q ↦ squarefreeDensityFactor q * coprimeSquareSeries 1))) := by
+      (nhds
+        (cutoffDensityForm V X (fun q ↦ squarefreeDensityFactor q * coprimeSquareSeries 1))) := by
   unfold cutoffDensityMain cutoffDensityForm
   dsimp only
   apply tendsto_finsetSum
@@ -2639,35 +2749,41 @@ theorem tendsto_cutoffDensityMain (V X : ℕ) :
   apply tendsto_finsetSum
   intro e he
   have hl := Nat.lcm_pos (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1
-  have hk := Nat.mul_pos
-    (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_left d e)) (Finset.mem_Icc.mp hd).1)
-    (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_right d e)) (Finset.mem_Icc.mp he).1)
+  have hk :=
+    Nat.mul_pos (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_left d e)) (Finset.mem_Icc.mp hd).1)
+      (Nat.div_pos (Nat.le_of_dvd hl (Nat.dvd_lcm_right d e)) (Finset.mem_Icc.mp he).1)
   rw [← coprime_square_density_exact hk]
   exact tendsto_const_nhds.mul (((tendsto_coprimeSquareMobiusSum _).mul_const _).mul_const _)
 
 /-- The discrepancy between the exact remainder moment and its signed density
 main term has an explicit bound in the two cutoffs and the harmonic sum.
 Combine the pairwise density approximation with the terminal error estimate. -/
-theorem cutoff_density_discrepancy {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X)
-    (Y : ℕ) (hY : X.sqrt ≤ Y) :
+theorem cutoff_density_discrepancy {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) (Y : ℕ) (hY : X.sqrt ≤ Y) :
     let D := X / V
-    |(∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) -
-      cutoffDensityMain V X Y| ≤
-      Real.sqrt (100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X *
-        (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 9) := by
+    |(∑ n ∈ Finset.Icc 1 X,
+            ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+                (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+              2) -
+          cutoffDensityMain V X Y| ≤
+      Real.sqrt
+        (100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X *
+          (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 9) := by
   intro D
-  exact (cutoff_square_density_error hV X Y hY).trans
-    (Real.le_sqrt_of_sq_le (terminal_pair_errors_sq_le hV hVX))
+  exact
+    (cutoff_square_density_error hV X Y hY).trans
+      (Real.le_sqrt_of_sq_le (terminal_pair_errors_sq_le hV hVX))
 
 /-- Whenever the explicit complementary-divisor error budget fits within the
 length, the remainder moment is at most its signed density main term plus `X`. -/
-theorem cutoff_square_le_main_add {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) (Y : ℕ)
-    (hY : X.sqrt ≤ Y)
-    (hbudget : 100 * Real.log ((X : ℝ) / V) ^ 4 * ((X / V : ℕ) : ℝ) ^ 2 *
-      (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 9 ≤ X) :
-    (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
+theorem cutoff_square_le_main_add {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) (Y : ℕ) (hY : X.sqrt ≤ Y)
+    (hbudget :
+      100 * Real.log ((X : ℝ) / V) ^ 4 * ((X / V : ℕ) : ℝ) ^ 2 *
+          (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 9 ≤
+        X) :
+    (∑ n ∈ Finset.Icc 1 X,
+        ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+            (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+          2) ≤
       cutoffDensityMain V X Y + X := by
   have h := cutoff_density_discrepancy hV hVX Y hY
   dsimp only at h
@@ -2680,11 +2796,17 @@ theorem cutoff_square_le_main_add {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) (Y : 
 the harmonic and logarithmic losses in the complementary error budget are
 eventually absorbed uniformly in the upper cutoff. -/
 private theorem eventually_cutoff_square_budget {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ X : ℕ in Filter.atTop, ∀ V : ℕ, 0 < V → V ≤ X → (X : ℝ) ^ (1 / 2 + ε) ≤ V →
-      100 * Real.log ((X : ℝ) / V) ^ 4 * ((X / V : ℕ) : ℝ) ^ 2 *
-        (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 9 ≤ X := by
-  have h := Analysis.eventually_mul_one_add_log_pow_lt_rpow
-    (by norm_num only : (0 : ℝ) ≤ 100) (add_pos hε hε) 13
+    ∀ᶠ X : ℕ in Filter.atTop,
+      ∀ V : ℕ,
+        0 < V →
+          V ≤ X →
+          (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+          100 * Real.log ((X : ℝ) / V) ^ 4 * ((X / V : ℕ) : ℝ) ^ 2 *
+              (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) ^ 9 ≤
+            X := by
+  have h :=
+    Analysis.eventually_mul_one_add_log_pow_lt_rpow (by norm_num only : (0 : ℝ) ≤ 100)
+      (add_pos hε hε) 13
   filter_upwards [Filter.Tendsto.eventually tendsto_natCast_atTop_atTop h] with X hx
   intro V hV hVX hv
   let D := X / V
@@ -2703,8 +2825,10 @@ private theorem eventually_cutoff_square_budget {ε : ℝ} (hε : 0 < ε) :
     have hh := harmonic_le_one_add_log D
     simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] at hh
     simp only [one_div]
-    exact hh.trans (add_le_add_right
-      (Real.log_le_log (Nat.cast_pos.mpr hd) (Nat.cast_le.mpr (Nat.div_le_self X V))) 1)
+    exact
+      hh.trans
+        (add_le_add_right
+          (Real.log_le_log (Nat.cast_pos.mpr hd) (Nat.cast_le.mpr (Nat.div_le_self X V))) 1)
   have hD : (D : ℝ) ≤ (X : ℝ) ^ (1 / 2 - ε) := by
     refine (Nat.cast_div_le (m := X) (n := V)).trans ?_
     apply (div_le_iff₀ hp).mpr
@@ -2712,10 +2836,11 @@ private theorem eventually_cutoff_square_budget {ε : ℝ} (hε : 0 < ε) :
       (X : ℝ) = (X : ℝ) ^ (1 / 2 - ε) * (X : ℝ) ^ (1 / 2 + ε) := by
         rw [← Real.rpow_add hxp, show (1 / 2 - ε) + (1 / 2 + ε) = (1 : ℝ) by ring, Real.rpow_one]
       _ ≤ _ := mul_le_mul_of_nonneg_left hv (Real.rpow_nonneg hxp.le _)
-  have hprod := mul_le_mul (pow_le_pow_left₀ hl hlog 4)
-    (pow_le_pow_left₀ (Finset.sum_nonneg (fun j _ ↦
-      div_nonneg zero_le_one (Nat.cast_nonneg j))) hH 9)
-    (by positivity) (pow_nonneg (hl.trans hlog) 4)
+  have hprod :=
+    mul_le_mul (pow_le_pow_left₀ hl hlog 4)
+      (pow_le_pow_left₀ (Finset.sum_nonneg (fun j _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg j)))
+        hH 9)
+      (by positivity) (pow_nonneg (hl.trans hlog) 4)
   change 100 * _ * (D : ℝ) ^ 2 * _ ≤ _
   calc
     _ ≤ (100 * L ^ 13) * (D : ℝ) ^ 2 := by
@@ -2727,17 +2852,25 @@ private theorem eventually_cutoff_square_budget {ε : ℝ} (hε : 0 < ε) :
         (Real.rpow_nonneg hxp.le _)
     _ = _ := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hxp.le, ← Real.rpow_add hxp,
-        show ε + ε + (1 / 2 - ε) * (2 : ℕ) = (1 : ℝ) by push_cast; ring, Real.rpow_one]
+        show ε + ε + (1 / 2 - ε) * (2 : ℕ) = (1 : ℝ) by
+          push_cast; ring,
+        Real.rpow_one]
 
 /-- For each fixed positive power margin above the square root, the switched
 remainder moment is eventually bounded by its signed main term plus the length,
 uniformly for every eligible upper cutoff and density truncation. -/
 theorem eventually_cutoff_square_le_main {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ X : ℕ in Filter.atTop, ∀ V Y : ℕ, 0 < V → V ≤ X → (X : ℝ) ^ (1 / 2 + ε) ≤ V →
-      X.sqrt ≤ Y →
-      (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-        (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
-        cutoffDensityMain V X Y + X := by
+    ∀ᶠ X : ℕ in Filter.atTop,
+      ∀ V Y : ℕ,
+        0 < V →
+          V ≤ X →
+          (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+          X.sqrt ≤ Y →
+          (∑ n ∈ Finset.Icc 1 X,
+              ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+                  (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+                2) ≤
+            cutoffDensityMain V X Y + X := by
   filter_upwards [eventually_cutoff_square_budget hε] with X hX
   intro V Y hV hVX hv hY
   exact cutoff_square_le_main_add hV hVX Y hY (hX V hV hVX hv)
@@ -2747,11 +2880,14 @@ cutoff. The resulting signed main term uses only the multiplicative local
 factors and the single unrestricted reciprocal-square Möbius series. -/
 theorem cutoff_density_limit_discrepancy {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
     let D := X / V
-    |(∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) -
-      cutoffDensityForm V X (fun q ↦ squarefreeDensityFactor q * coprimeSquareSeries 1)| ≤
-      Real.sqrt (100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X *
-        (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 9) := by
+    |(∑ n ∈ Finset.Icc 1 X,
+            ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+                (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+              2) -
+          cutoffDensityForm V X (fun q ↦ squarefreeDensityFactor q * coprimeSquareSeries 1)| ≤
+      Real.sqrt
+        (100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X *
+          (∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ)) ^ 9) := by
   intro D
   apply le_of_tendsto (tendsto_const_nhds.sub (tendsto_cutoffDensityMain V X)).abs
   filter_upwards [Filter.eventually_ge_atTop X.sqrt] with Y hY
@@ -2761,11 +2897,13 @@ theorem cutoff_density_limit_discrepancy {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X
 divisor sum. The unsigned smoothing coefficient is the product of the reciprocals
 of the successors of the distinct prime factors of the divisor. -/
 theorem densityFactor_eq_divisor_sum {n : ℕ} (hn : 0 < n) :
-    squarefreeDensityFactor n = ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) *
-      ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1)) := by
+    squarefreeDensityFactor n =
+      ∑ d ∈ n.divisors,
+        (ArithmeticFunction.moebius d : ℝ) * ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1)) := by
   let f := ArithmeticFunction.prodPrimeFactors (fun p ↦ 1 / ((p : ℝ) + 1))
-  have h := ArithmeticFunction.IsMultiplicative.prodPrimeFactors_one_sub f
-    (ArithmeticFunction.IsMultiplicative.prodPrimeFactors _) hn.ne'
+  have h :=
+    ArithmeticFunction.IsMultiplicative.prodPrimeFactors_one_sub f
+      (ArithmeticFunction.IsMultiplicative.prodPrimeFactors _) hn.ne'
   calc
     _ = ∏ p ∈ n.primeFactors, (1 - f p) := by
       apply Finset.prod_congr rfl
@@ -2776,17 +2914,19 @@ theorem densityFactor_eq_divisor_sum {n : ℕ} (hn : 0 < n) :
         Finset.prod_singleton]
       field_simp [show (p : ℝ) + 1 ≠ 0 by positivity]
       ring
-    _ = _ := h.trans (Finset.sum_congr rfl fun d hd ↦ by
-      dsimp only [f]
-      rw [ArithmeticFunction.prodPrimeFactors_apply (Nat.pos_of_mem_divisors hd).ne'])
+    _ = _ :=
+      h.trans
+        (Finset.sum_congr rfl fun d hd ↦ by
+          dsimp only [f]
+          rw [ArithmeticFunction.prodPrimeFactors_apply (Nat.pos_of_mem_divisors hd).ne'])
 
 /-- Multiplying the divisor expansion by the Möbius sign leaves a coprime
 Möbius weight on the complementary divisor. The outer divisor carries a
 nonnegative squarefree coefficient, including when the index has square factors. -/
 theorem moebius_densityFactor_eq_sum {n : ℕ} (hn : 0 < n) :
     (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n =
-      ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) ^ 2 *
-        (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
+      ∑ d ∈ n.divisors,
+        (ArithmeticFunction.moebius d : ℝ) ^ 2 * (∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
           (if d.Coprime (n / d) then (ArithmeticFunction.moebius (n / d) : ℝ) else 0) := by
   rw [densityFactor_eq_divisor_sum hn, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -2804,33 +2944,33 @@ theorem moebius_densityFactor_eq_sum {n : ℕ} (hn : 0 < n) :
 outer divisor first. Each inner sum is now an ordinary coprime Möbius sum up
 to the quotient cutoff, ready for logarithmic smoothing. -/
 theorem sum_moebius_density_reindex (X : ℕ) (w : ℕ → ℝ) :
-    (∑ n ∈ Finset.Icc 1 X, (ArithmeticFunction.moebius n : ℝ) *
-      squarefreeDensityFactor n * w n) =
-      ∑ d ∈ Finset.Icc 1 X, ((ArithmeticFunction.moebius d : ℝ) ^ 2 *
-        ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
+    (∑ n ∈ Finset.Icc 1 X, (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n * w n) =
+      ∑ d ∈ Finset.Icc 1 X,
+        ((ArithmeticFunction.moebius d : ℝ) ^ 2 * ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
           ∑ m ∈ (Finset.Icc 1 (X / d)).filter (fun m ↦ d.Coprime m),
             (ArithmeticFunction.moebius m : ℝ) * w (d * m) := by
   let S := Finset.Icc 1 X
-  let a (d : ℕ) := (ArithmeticFunction.moebius d : ℝ) ^ 2 *
-    ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))
-  let f (d n : ℕ) := a d *
-    (if d.Coprime (n / d) then (ArithmeticFunction.moebius (n / d) : ℝ) else 0) * w n
+  let a (d : ℕ) :=
+    (ArithmeticFunction.moebius d : ℝ) ^ 2 * ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))
+  let f (d n : ℕ) :=
+    a d * (if d.Coprime (n / d) then (ArithmeticFunction.moebius (n / d) : ℝ) else 0) * w n
   have he (n : ℕ) (hn : n ∈ S) : n.divisors = S.filter (fun d ↦ d ∣ n) := by
     obtain ⟨h₀, hnX⟩ := Finset.mem_Icc.mp hn
     ext d
     constructor
     · intro hd
       have hdn := Nat.dvd_of_mem_divisors hd
-      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
-        (Nat.le_of_dvd h₀ hdn).trans hnX⟩, hdn⟩
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd, (Nat.le_of_dvd h₀ hdn).trans hnX⟩, hdn⟩
     · intro hd
       exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, ne_of_gt h₀⟩
   calc
     _ = ∑ n ∈ S, ∑ d ∈ S, if d ∣ n then f d n else 0 := by
       apply Finset.sum_congr rfl
       intro n hn
-      rw [moebius_densityFactor_eq_sum (Finset.mem_Icc.mp hn).1, Finset.sum_mul, he n hn,
-        ← Finset.sum_filter]
+      rw [moebius_densityFactor_eq_sum (Finset.mem_Icc.mp hn).1, Finset.sum_mul, he n hn, ←
+        Finset.sum_filter]
     _ = _ := by
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
@@ -2849,10 +2989,11 @@ theorem sum_moebius_density_reindex (X : ℕ) (w : ℕ → ℝ) :
 is an average of the coprime logarithmic Möbius sums. The weight at divisor
 `d` includes the reciprocal divisor and its nonnegative local coefficient. -/
 theorem density_log_sum_eq_real (x : ℝ) :
-    (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
-      (1 / (n : ℝ) * Real.log (x / n))) =
-      ∑ d ∈ Finset.Icc 1 ⌊x⌋₊, ((ArithmeticFunction.moebius d : ℝ) ^ 2 *
-        ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
+    (∑ n ∈ Finset.Icc 1 ⌊x⌋₊,
+        (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
+          (1 / (n : ℝ) * Real.log (x / n))) =
+      ∑ d ∈ Finset.Icc 1 ⌊x⌋₊,
+        ((ArithmeticFunction.moebius d : ℝ) ^ 2 * ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
           ((1 / (d : ℝ)) * coprimeLogMobiusSum d (x / d)) := by
   rw [sum_moebius_density_reindex]
   apply Finset.sum_congr rfl
@@ -2868,10 +3009,11 @@ theorem density_log_sum_eq_real (x : ℝ) :
 /-- At an integer cutoff the real-scale decomposition uses exactly the positive
 indices through that integer. -/
 theorem density_log_sum_eq (X : ℕ) :
-    (∑ n ∈ Finset.Icc 1 X, (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
-      (1 / (n : ℝ) * Real.log ((X : ℝ) / n))) =
-      ∑ d ∈ Finset.Icc 1 X, ((ArithmeticFunction.moebius d : ℝ) ^ 2 *
-        ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
+    (∑ n ∈ Finset.Icc 1 X,
+        (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
+          (1 / (n : ℝ) * Real.log ((X : ℝ) / n))) =
+      ∑ d ∈ Finset.Icc 1 X,
+        ((ArithmeticFunction.moebius d : ℝ) ^ 2 * ∏ p ∈ d.primeFactors, (1 / ((p : ℝ) + 1))) *
           ((1 / (d : ℝ)) * coprimeLogMobiusSum d ((X : ℝ) / d)) := by
   simpa only [Nat.floor_natCast] using density_log_sum_eq_real (X : ℝ)
 
@@ -2880,8 +3022,10 @@ density-weighted Möbius function has absolute value at most twenty. On
 squarefree outer divisors the local product costs at most the reciprocal
 divisor, so the coprime logarithmic bound sums against the totient mass. -/
 theorem abs_density_log_sum_le (x : ℝ) :
-    |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
-      (1 / (n : ℝ) * Real.log (x / n))| ≤ 20 := by
+    |∑ n ∈ Finset.Icc 1 ⌊x⌋₊,
+          (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
+            (1 / (n : ℝ) * Real.log (x / n))| ≤
+      20 := by
   rw [density_log_sum_eq_real]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   calc
@@ -2895,9 +3039,9 @@ theorem abs_density_log_sum_le (x : ℝ) :
             _ ≤ ∏ p ∈ d.primeFactors, 1 / (p : ℝ) := by
               apply Finset.prod_le_prod₀ (fun p _ ↦ by positivity)
               intro p hpd
-              exact one_div_le_one_div_of_le
-                (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors hpd).pos)
-                (le_add_of_nonneg_right zero_le_one)
+              exact
+                one_div_le_one_div_of_le (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors hpd).pos)
+                  (le_add_of_nonneg_right zero_le_one)
             _ = _ := by
               simp only [one_div, Finset.prod_inv_distrib]
               congr 1
@@ -2908,12 +3052,16 @@ theorem abs_density_log_sum_le (x : ℝ) :
         rw [ite_eq_left hs, ← Int.cast_pow, ArithmeticFunction.moebius_sq_eq_one_of_squarefree hs,
           Int.cast_one, one_mul, abs_mul, abs_mul, abs_of_nonneg hpos,
           abs_of_nonneg (one_div_nonneg.mpr hp.le)]
-        have hb := mul_le_mul_of_nonneg_left (abs_coprimeLogMobius_le d hs (x / d))
-          (one_div_nonneg.mpr hp.le)
-        refine (mul_le_mul hprod hb (mul_nonneg (one_div_nonneg.mpr hp.le) (abs_nonneg _))
-          (one_div_nonneg.mpr hp.le)).trans_eq ?_
-        field_simp [hp.ne', (Nat.cast_pos.mpr (Nat.totient_pos.mpr (Finset.mem_Icc.mp hd).1) :
-          (0 : ℝ) < d.totient).ne']
+        have hb :=
+          mul_le_mul_of_nonneg_left (abs_coprimeLogMobius_le d hs (x / d))
+            (one_div_nonneg.mpr hp.le)
+        refine
+          (mul_le_mul hprod hb (mul_nonneg (one_div_nonneg.mpr hp.le) (abs_nonneg _))
+                (one_div_nonneg.mpr hp.le)).trans_eq
+            ?_
+        field_simp [hp.ne',
+          (Nat.cast_pos.mpr (Nat.totient_pos.mpr (Finset.mem_Icc.mp hd).1) :
+                (0 : ℝ) < d.totient).ne']
       · simp only [ite_eq_right hs, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs,
           Int.cast_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul, abs_zero, le_refl]
     _ ≤ _ := by
@@ -2933,8 +3081,9 @@ theorem densityLogSum_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p
     densityLogSum (k * p) t =
       densityLogSum k t + densityLogSum (k * p) (t / p) / ((p : ℝ) + 1) := by
   let S := Finset.Icc 1 ⌊t⌋₊
-  let f (m : ℕ) : ℝ := (ArithmeticFunction.moebius m : ℝ) * squarefreeDensityFactor m *
-    (1 / (m : ℝ) * Real.log (t / m))
+  let f (m : ℕ) : ℝ :=
+    (ArithmeticFunction.moebius m : ℝ) * squarefreeDensityFactor m *
+      (1 / (m : ℝ) * Real.log (t / m))
   let K := S.filter (fun m ↦ k.Coprime m)
   have hsplit := Finset.sum_filter_add_sum_filter_not K (fun m ↦ p ∣ m) f
   have hnon : K.filter (fun m ↦ ¬p ∣ m) = S.filter (fun m ↦ (k * p).Coprime m) := by
@@ -2964,8 +3113,9 @@ theorem densityLogSum_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p
         rw [squarefreeDensityFactor, hp.primeFactors, Finset.prod_singleton]
       rw [hfp]
       simp only [div_eq_mul_inv, mul_inv_rev]
-      have hlog : Real.log (t * ((m : ℝ)⁻¹ * (p : ℝ)⁻¹)) =
-          Real.log (t * (p : ℝ)⁻¹ * (m : ℝ)⁻¹) := by congr 1; ring
+      have hlog :
+        Real.log (t * ((m : ℝ)⁻¹ * (p : ℝ)⁻¹)) = Real.log (t * (p : ℝ)⁻¹ * (m : ℝ)⁻¹) := by
+        congr 1; ring
       rw [hlog]
       field_simp [(Nat.cast_pos.mpr hp.pos : (0 : ℝ) < p).ne']
     · rw [ite_eq_left hk, ite_eq_right (fun h : _ ∧ _ ↦ hm h.2), ite_eq_right hm]
@@ -2981,8 +3131,8 @@ theorem densityLogSum_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p
 /-- Removing a new prime from the allowed indices increases a uniform
 bound by at most `(p+1)/p`. Iterate the scale recurrence by induction
 on the floor, with the empty sum as its base case. -/
-private theorem densityLogSum_adjoin_le {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p)
-    {B : ℝ} (hB : 0 ≤ B) (hb : ∀ t, |densityLogSum k t| ≤ B) (t : ℝ) :
+private theorem densityLogSum_adjoin_le {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p) {B : ℝ}
+    (hB : 0 ≤ B) (hb : ∀ t, |densityLogSum k t| ≤ B) (t : ℝ) :
     |densityLogSum (k * p) t| ≤ B * (((p : ℝ) + 1) / p) := by
   have hp₀ := Nat.cast_pos (α := ℝ).mpr hp.pos
   let M := B * (((p : ℝ) + 1) / p)
@@ -2990,15 +3140,14 @@ private theorem densityLogSum_adjoin_le {k p : ℕ} (hp : p.Prime) (hkp : k.Copr
   have he : B + M / ((p : ℝ) + 1) = M := by
     dsimp only [M]
     field_simp [hp₀.ne', (by positivity : (p : ℝ) + 1 ≠ 0)]
-  suffices h : ∀ N : ℕ, ∀ u : ℝ, ⌊u⌋₊ = N → |densityLogSum (k * p) u| ≤ M from
-    h _ t rfl
+  suffices h : ∀ N : ℕ, ∀ u : ℝ, ⌊u⌋₊ = N → |densityLogSum (k * p) u| ≤ M from h _ t rfl
   intro N
   induction N using Nat.strong_induction_on with
   | ind N ih =>
     intro u hu
     by_cases hz : N = 0
-    · rw [densityLogSum, hu, hz, Finset.Icc_eq_empty (by decide : ¬1 ≤ 0),
-        Finset.filter_empty, Finset.sum_empty, abs_zero]
+    · rw [densityLogSum, hu, hz, Finset.Icc_eq_empty (by decide : ¬1 ≤ 0), Finset.filter_empty,
+        Finset.sum_empty, abs_zero]
       exact hM
     · have hlt : ⌊u / p⌋₊ < N := by
         rw [Nat.floor_div_natCast, hu]
@@ -3017,18 +3166,16 @@ theorem abs_densityLogSum_le (k : ℕ) (hk : Squarefree k) (t : ℝ) :
   | zero => exact fun h ↦ (not_squarefree_zero h).elim
   | one =>
     intro _ t
-    have he := Finset.filter_true_of_mem (s := Finset.Icc 1 ⌊t⌋₊)
-      (fun m _ ↦ Nat.coprime_one_left m)
-    simpa only [densityLogSum, he,
-      squarefreeDensityFactor, Nat.primeFactors_one, Finset.prod_empty, div_one] using
-      abs_density_log_sum_le t
+    have he := Finset.filter_true_of_mem (s := Finset.Icc 1 ⌊t⌋₊) (fun m _ ↦ Nat.coprime_one_left m)
+    simpa only [densityLogSum, he, squarefreeDensityFactor, Nat.primeFactors_one, Finset.prod_empty,
+      div_one] using abs_density_log_sum_le t
   | prime_mul p k hp ih =>
     intro hs t
     have hc := (Nat.coprime_iff_isRelPrime.mpr (IsRelPrime.of_squarefree_mul hs)).symm
-    have hf : 0 ≤ squarefreeDensityFactor k := Finset.prod_nonneg fun q _ ↦
-      div_nonneg (Nat.cast_nonneg q) (by positivity)
-    have hb := densityLogSum_adjoin_le hp hc (div_nonneg (by norm_num only) hf)
-      (ih hs.of_mul_right) t
+    have hf : 0 ≤ squarefreeDensityFactor k :=
+      Finset.prod_nonneg fun q _ ↦ div_nonneg (Nat.cast_nonneg q) (by positivity)
+    have hb :=
+      densityLogSum_adjoin_le hp hc (div_nonneg (by norm_num only) hf) (ih hs.of_mul_right) t
     rw [Nat.mul_comm p k, squarefreeDensityFactor_mul hc]
     have he : squarefreeDensityFactor p = (p : ℝ) / (p + 1) := by
       rw [squarefreeDensityFactor, hp.primeFactors, Finset.prod_singleton]
@@ -3042,31 +3189,35 @@ positive indices. Möbius inversion on the gcd separates the two sums over
 multiples of each common divisor, bounded by the first side length. -/
 theorem coprime_bilinear_eq (A B : ℕ) (f g : ℕ → ℝ) :
     (∑ a ∈ Finset.Icc 1 A, f a * ∑ b ∈ (Finset.Icc 1 B).filter (fun b ↦ a.Coprime b), g b) =
-      ∑ r ∈ Finset.Icc 1 A, (ArithmeticFunction.moebius r : ℝ) *
-        (∑ a ∈ (Finset.Icc 1 A).filter (fun a ↦ r ∣ a), f a) *
-        ∑ b ∈ (Finset.Icc 1 B).filter (fun b ↦ r ∣ b), g b := by
+      ∑ r ∈ Finset.Icc 1 A,
+        (ArithmeticFunction.moebius r : ℝ) * (∑ a ∈ (Finset.Icc 1 A).filter (fun a ↦ r ∣ a), f a) *
+          ∑ b ∈ (Finset.Icc 1 B).filter (fun b ↦ r ∣ b), g b := by
   let S := Finset.Icc 1 A
   let T := Finset.Icc 1 B
-  let h (r a b : ℕ) := (ArithmeticFunction.moebius r : ℝ) *
-    (if r ∣ a then f a else 0) * (if r ∣ b then g b else 0)
-  have hp (a b : ℕ) (ha : a ∈ S) : (if a.Coprime b then f a * g b else 0) =
-      ∑ r ∈ S, h r a b := by
+  let h (r a b : ℕ) :=
+    (ArithmeticFunction.moebius r : ℝ) * (if r ∣ a then f a else 0) * (if r ∣ b then g b else 0)
+  have hp (a b : ℕ) (ha : a ∈ S) : (if a.Coprime b then f a * g b else 0) = ∑ r ∈ S, h r a b := by
     have he : S.filter (fun r ↦ r ∣ a ∧ r ∣ b) = (a.gcd b).divisors := by
       ext r
       constructor
       · intro hr
         obtain ⟨_, hra, hrb⟩ := Finset.mem_filter.mp hr
-        exact Nat.mem_divisors.mpr ⟨Nat.dvd_gcd hra hrb, (Nat.gcd_pos_of_pos_left b
-          (Finset.mem_Icc.mp ha).1).ne'⟩
+        exact
+          Nat.mem_divisors.mpr
+            ⟨Nat.dvd_gcd hra hrb, (Nat.gcd_pos_of_pos_left b (Finset.mem_Icc.mp ha).1).ne'⟩
       · intro hr
         obtain ⟨hra, hrb⟩ := Nat.dvd_gcd_iff.mp (Nat.dvd_of_mem_divisors hr)
-        exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hr,
-          (Nat.le_of_dvd (Finset.mem_Icc.mp ha).1 hra).trans (Finset.mem_Icc.mp ha).2⟩, hra, hrb⟩
-    have hh (r : ℕ) : h r a b = if r ∣ a ∧ r ∣ b then
-        (ArithmeticFunction.moebius r : ℝ) * (f a * g b) else 0 := by
+        exact
+          Finset.mem_filter.mpr
+            ⟨Finset.mem_Icc.mpr
+                ⟨Nat.pos_of_mem_divisors hr,
+                  (Nat.le_of_dvd (Finset.mem_Icc.mp ha).1 hra).trans (Finset.mem_Icc.mp ha).2⟩,
+              hra, hrb⟩
+    have hh (r : ℕ) :
+      h r a b = if r ∣ a ∧ r ∣ b then (ArithmeticFunction.moebius r : ℝ) * (f a * g b) else 0 := by
       by_cases h₁ : r ∣ a <;> by_cases h₂ : r ∣ b <;>
-        simp only [h, h₁, h₂, and_self, and_false, false_and, ite_true, ite_false,
-          mul_zero, zero_mul, mul_assoc]
+        simp only [h, h₁, h₂, and_self, and_false, false_and, ite_true, ite_false, mul_zero,
+          zero_mul, mul_assoc]
     simp only [hh, ← Finset.sum_filter, he, ← Finset.sum_mul, sum_moebius_divisor_real,
       ArithmeticFunction.one_apply, Nat.Coprime, ite_mul, one_mul, zero_mul]
   calc
@@ -3079,23 +3230,22 @@ theorem coprime_bilinear_eq (A B : ℕ) (f g : ℕ → ℝ) :
     _ = _ := by
       simp only [Finset.sum_filter, Finset.mul_sum, Finset.sum_mul]
       rw [Finset.sum_comm (s := S) (t := T)]
-      have hb (b : ℕ) : (∑ a ∈ S, ∑ r ∈ S, h r a b) = ∑ r ∈ S, ∑ a ∈ S, h r a b :=
-        Finset.sum_comm
+      have hb (b : ℕ) : (∑ a ∈ S, ∑ r ∈ S, h r a b) = ∑ r ∈ S, ∑ a ∈ S, h r a b := Finset.sum_comm
       simp only [hb]
       rw [Finset.sum_comm (s := T) (t := S)]
 
 /-- The density-weighted logarithmic coefficient at `n` for scale `x`.
 It is summed over positive indices up to the floor of the scale. -/
 noncomputable def densityLogWeight (x : ℝ) (n : ℕ) : ℝ :=
-  (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n *
-    (1 / (n : ℝ) * Real.log (x / n))
+  (ArithmeticFunction.moebius n : ℝ) * squarefreeDensityFactor n * (1 / (n : ℝ) * Real.log (x / n))
 
 /-- On multiples of a positive divisor, the smoothed sum factors through
 the coprime sum at the quotient scale. Its absolute value costs at most
 twenty divided by the divisor, also when the divisor is not squarefree. -/
 theorem density_log_multiples_le {r : ℕ} (hr : 0 < r) (x : ℝ) :
     |∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n ↦ r ∣ n), densityLogWeight x n| ≤ 20 / r := by
-  have hfac : (∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n ↦ r ∣ n), densityLogWeight x n) =
+  have hfac :
+    (∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n ↦ r ∣ n), densityLogWeight x n) =
       ((ArithmeticFunction.moebius r : ℝ) * squarefreeDensityFactor r / r) *
         densityLogSum r (x / r) := by
     rw [sum_multiples_eq_quotient hr, densityLogSum, Nat.floor_div_natCast, Finset.sum_filter,
@@ -3111,25 +3261,28 @@ theorem density_log_multiples_le {r : ℕ} (hr : 0 < r) (x : ℝ) :
     · rw [ite_eq_right hc, ite_eq_right hc, Int.cast_zero, zero_mul, zero_mul, mul_zero]
   rw [hfac]
   have hp := Nat.cast_pos (α := ℝ).mpr hr
-  have hf : 0 < squarefreeDensityFactor r := Finset.prod_pos fun p h ↦
-    div_pos (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors h).pos) (by positivity)
+  have hf : 0 < squarefreeDensityFactor r :=
+    Finset.prod_pos fun p h ↦
+      div_pos (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors h).pos) (by positivity)
   by_cases hs : Squarefree r
   · rw [abs_mul, abs_div, abs_mul, ← Int.cast_abs,
-      ArithmeticFunction.abs_moebius_eq_one_of_squarefree hs, Int.cast_one, one_mul,
-      abs_of_pos hf, abs_of_pos hp]
-    refine (mul_le_mul_of_nonneg_left (abs_densityLogSum_le r hs _)
-      (div_nonneg hf.le hp.le)).trans_eq ?_
+      ArithmeticFunction.abs_moebius_eq_one_of_squarefree hs, Int.cast_one, one_mul, abs_of_pos hf,
+      abs_of_pos hp]
+    refine
+      (mul_le_mul_of_nonneg_left (abs_densityLogSum_le r hs _) (div_nonneg hf.le hp.le)).trans_eq ?_
     field_simp [hp.ne', hf.ne']
-  · rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs, Int.cast_zero, zero_mul,
-      zero_div, zero_mul, abs_zero]
+  · rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs, Int.cast_zero, zero_mul, zero_div,
+      zero_mul, abs_zero]
     exact div_nonneg (by norm_num only) hp.le
 
 /-- The coprime rectangular logarithmic sum has absolute value at most
 eight hundred independently of both real scales. Invert coprimality on the
 gcd and use the reciprocal-square bound for the two sums over multiples. -/
 theorem abs_coprime_density_rectangle_le (x y : ℝ) :
-    |∑ a ∈ Finset.Icc 1 ⌊x⌋₊, densityLogWeight x a *
-      ∑ b ∈ (Finset.Icc 1 ⌊y⌋₊).filter (fun b ↦ a.Coprime b), densityLogWeight y b| ≤ 800 := by
+    |∑ a ∈ Finset.Icc 1 ⌊x⌋₊,
+          densityLogWeight x a *
+            ∑ b ∈ (Finset.Icc 1 ⌊y⌋₊).filter (fun b ↦ a.Coprime b), densityLogWeight y b| ≤
+      800 := by
   rw [coprime_bilinear_eq]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   calc
@@ -3140,9 +3293,12 @@ theorem abs_coprime_density_rectangle_le (x y : ℝ) :
       have hm : |(ArithmeticFunction.moebius r : ℝ)| ≤ 1 := by
         exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := r)
       rw [abs_mul, abs_mul]
-      refine (mul_le_mul ((mul_le_of_le_one_left (abs_nonneg _) hm).trans
-        (density_log_multiples_le hr₀ x)) (density_log_multiples_le hr₀ y)
-        (abs_nonneg _) (div_nonneg (by norm_num only) (Nat.cast_nonneg r))).trans_eq ?_
+      refine
+        (mul_le_mul
+              ((mul_le_of_le_one_left (abs_nonneg _) hm).trans (density_log_multiples_le hr₀ x))
+              (density_log_multiples_le hr₀ y) (abs_nonneg _)
+              (div_nonneg (by norm_num only) (Nat.cast_nonneg r))).trans_eq
+          ?_
       simp only [div_eq_mul_inv]
       ring
     _ ≤ _ := by
@@ -3156,9 +3312,8 @@ theorem abs_coprime_density_rectangle_le (x y : ℝ) :
 /-- A nonnegative increasing weight on a real interval has right-endpoint
 sum through its floor within one terminal value of its integral. This allows
 a common real endpoint even when the lcm does not divide the length. -/
-private theorem abs_floor_sum_integral_le {f : ℝ → ℝ} (hf : Monotone f) (hf₀ : 0 ≤ f 0)
-    {x : ℝ} (hx : 0 ≤ x) :
-    |(∑ m ∈ Finset.Icc 1 ⌊x⌋₊, f m) - ∫ u in 0..x, f u| ≤ f x := by
+private theorem abs_floor_sum_integral_le {f : ℝ → ℝ} (hf : Monotone f) (hf₀ : 0 ≤ f 0) {x : ℝ}
+    (hx : 0 ≤ x) : |(∑ m ∈ Finset.Icc 1 ⌊x⌋₊, f m) - ∫ u in 0..x, f u| ≤ f x := by
   let N := ⌊x⌋₊
   have hN : (N : ℝ) ≤ x := Nat.floor_le hx
   have hN' : x < (N : ℝ) + 1 := Nat.lt_floor_add_one x
@@ -3172,22 +3327,23 @@ private theorem abs_floor_sum_integral_le {f : ℝ → ℝ} (hf : Monotone f) (h
       Finset.sum_range_succ', Finset.sum_range_one, add_sub_cancel_right]
   have htel := Finset.sum_range_succ' F N
   rw [Finset.sum_range_succ] at htel
-  have htail := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hN
-    hf.intervalIntegrable
-    (intervalIntegrable_const (c := f x)) (fun t ht ↦ hf ht.2)
+  have htail :=
+    intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hN hf.intervalIntegrable
+      (intervalIntegrable_const (c := f x)) (fun t ht ↦ hf ht.2)
   rw [intervalIntegral.integral_const, smul_eq_mul] at htail
-  have htail' := htail.trans (mul_le_of_le_one_left (hf₀.trans (hf hx))
-    (by linarith only [hN'] : x - N ≤ 1))
-  have htail₀ := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) hN
-    (fun u hu ↦ hf₀.trans (hf ((Nat.cast_nonneg N).trans hu.1)))
-  have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
-    (hf.intervalIntegrable (a := 0) (b := (N : ℝ))) (hf.intervalIntegrable (b := x))
+  have htail' :=
+    htail.trans (mul_le_of_le_one_left (hf₀.trans (hf hx)) (by linarith only [hN'] : x - N ≤ 1))
+  have htail₀ :=
+    intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) hN
+      (fun u hu ↦ hf₀.trans (hf ((Nat.cast_nonneg N).trans hu.1)))
+  have hadd :=
+    intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
+      (hf.intervalIntegrable (a := 0) (b := (N : ℝ))) (hf.intervalIntegrable (b := x))
   change |(∑ m ∈ Finset.Icc 1 N, F m) - _| ≤ _
   rw [he, abs_le]
   change (∑ i ∈ Finset.range N, F i) ≤ _ at hlo
   change _ ≤ ∑ i ∈ Finset.range N, F (i + 1) at hhi
-  have htel' : (∑ i ∈ Finset.range N, F i) + f N =
-      (∑ i ∈ Finset.range N, F (i + 1)) + f 0 := by
+  have htel' : (∑ i ∈ Finset.range N, F i) + f N = (∑ i ∈ Finset.range N, F (i + 1)) + f 0 := by
     simpa only [F, Nat.cast_zero] using htel
   constructor <;> linarith only [hlo, hhi, htel', hadd, htail', htail₀, hf hN, hf₀]
 
@@ -3212,28 +3368,28 @@ private theorem realComplementLog_nat {V d n : ℕ} (hV : 0 < V) (hd : 0 < d) (h
 /-- For a positive divisor pair, replace the inner common-multiple sum by
 the integral of the two real cutoff logarithms on the common interval from
 zero to the length, divided by the lcm. The error is at most the terminal product. -/
-theorem complement_pair_integral_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e)
-    (X : ℕ) :
+theorem complement_pair_integral_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e) (X : ℕ) :
     let l := Nat.lcm d e
     let w (u : ℝ) := realComplementLog V d u * realComplementLog V e u
-    |(∑ m ∈ Finset.Icc 1 (X / l),
-      complementLog V (l * m / d) * complementLog V (l * m / e)) -
-      (l : ℝ)⁻¹ * ∫ u in 0..(X : ℝ), w u| ≤ w X := by
+    |(∑ m ∈ Finset.Icc 1 (X / l), complementLog V (l * m / d) * complementLog V (l * m / e)) -
+          (l : ℝ)⁻¹ * ∫ u in 0..(X : ℝ), w u| ≤
+      w X := by
   intro l w
   have hl := Nat.cast_pos (α := ℝ).mpr (Nat.lcm_pos hd he)
   have hp (a : ℕ) (u : ℝ) : 0 ≤ realComplementLog V a u := Real.log_nonneg (le_max_left _ _)
   have hm (a : ℕ) : Monotone (realComplementLog V a) := fun _ _ h ↦
     Real.log_le_log (zero_lt_one.trans_le (le_max_left _ _))
-      (max_le_max_left 1 (div_le_div_of_nonneg_right h
-        (mul_nonneg (Nat.cast_nonneg a) (Nat.cast_nonneg V))))
+      (max_le_max_left 1
+        (div_le_div_of_nonneg_right h (mul_nonneg (Nat.cast_nonneg a) (Nat.cast_nonneg V))))
   have hw : Monotone w := fun _ _ h ↦ mul_le_mul (hm d h) (hm e h) (hp e _) (hp d _)
-  have hb := abs_floor_sum_integral_le (f := fun u ↦ w ((l : ℝ) * u))
-    (fun _ _ h ↦ hw (mul_le_mul_of_nonneg_left h hl.le))
-    (mul_nonneg (hp d _) (hp e _)) (div_nonneg (Nat.cast_nonneg X) hl.le)
+  have hb :=
+    abs_floor_sum_integral_le (f := fun u ↦ w ((l : ℝ) * u))
+      (fun _ _ h ↦ hw (mul_le_mul_of_nonneg_left h hl.le)) (mul_nonneg (hp d _) (hp e _))
+      (div_nonneg (Nat.cast_nonneg X) hl.le)
   rw [Nat.floor_div_natCast, Nat.floor_natCast, intervalIntegral.integral_comp_mul_left w hl.ne',
     mul_zero, mul_div_cancel₀ _ hl.ne', smul_eq_mul] at hb
-  have hf (m : ℕ) : w ((l : ℝ) * m) =
-      complementLog V (l * m / d) * complementLog V (l * m / e) := by
+  have hf (m : ℕ) :
+    w ((l : ℝ) * m) = complementLog V (l * m / d) * complementLog V (l * m / e) := by
     dsimp only [w]
     rw [← Nat.cast_mul,
       realComplementLog_nat hV hd ((Nat.dvd_lcm_left d e).trans (dvd_mul_right l m)),
@@ -3244,47 +3400,53 @@ theorem complement_pair_integral_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (
 by the common gcd each fiber is the coprime part of a square with quotient cutoff. -/
 theorem sum_pairs_by_gcd (D : ℕ) (f : ℕ → ℕ → ℝ) :
     (∑ d ∈ Finset.Icc 1 D, ∑ e ∈ Finset.Icc 1 D, f d e) =
-      ∑ g ∈ Finset.Icc 1 D, ∑ a ∈ Finset.Icc 1 (D / g),
-        ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b), f (g * a) (g * b) := by
+      ∑ g ∈ Finset.Icc 1 D,
+        ∑ a ∈ Finset.Icc 1 (D / g),
+          ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b), f (g * a) (g * b) := by
   let S (n : ℕ) := Finset.Icc 1 n
   let T (g : ℕ) := ((S (D / g)) ×ˢ (S (D / g))).filter (fun p ↦ p.1.Coprime p.2)
   let pack (g : ℕ) (p : ℕ × ℕ) := (g * p.1, g * p.2)
-  let unpack (p : ℕ × ℕ) : Σ _ : ℕ, ℕ × ℕ :=
-    ⟨p.1.gcd p.2, p.1 / p.1.gcd p.2, p.2 / p.1.gcd p.2⟩
-  have hmem {g : ℕ} {a b : ℕ} (hg : g ∈ S D) (hab : (a, b) ∈ T g) :
-      pack g (a, b) ∈ S D ×ˢ S D := by
+  let unpack (p : ℕ × ℕ) : Σ _ : ℕ, ℕ × ℕ := ⟨p.1.gcd p.2, p.1 / p.1.gcd p.2, p.2 / p.1.gcd p.2⟩
+  have hmem {g : ℕ} {a b : ℕ} (hg : g ∈ S D) (hab : (a, b) ∈ T g) : pack g (a, b) ∈ S D ×ˢ S D := by
     obtain ⟨ha, hb⟩ := Finset.mem_product.mp (Finset.mem_filter.mp hab).1
     have hg₀ := (Finset.mem_Icc.mp hg).1
-    have hm {j : ℕ} (hj : j ∈ S (D / g)) : g * j ∈ S D := Finset.mem_Icc.mpr
-      ⟨Nat.mul_pos hg₀ (Finset.mem_Icc.mp hj).1, (Nat.mul_comm g j) ▸
-        (Nat.le_div_iff_mul_le hg₀).mp (Finset.mem_Icc.mp hj).2⟩
+    have hm {j : ℕ} (hj : j ∈ S (D / g)) : g * j ∈ S D :=
+      Finset.mem_Icc.mpr
+        ⟨Nat.mul_pos hg₀ (Finset.mem_Icc.mp hj).1,
+          (Nat.mul_comm g j) ▸ (Nat.le_div_iff_mul_le hg₀).mp (Finset.mem_Icc.mp hj).2⟩
     exact Finset.mem_product.mpr ⟨hm ha, hm hb⟩
   have hinv {g : ℕ} {a b : ℕ} (hg : g ∈ S D) (hab : (a, b) ∈ T g) :
-      unpack (pack g (a, b)) = ⟨g, a, b⟩ := by
+    unpack (pack g (a, b)) = ⟨g, a, b⟩ := by
     have hc : a.gcd b = 1 := (Finset.mem_filter.mp hab).2
     simp only [unpack, pack, Nat.gcd_mul_left, hc, mul_one,
       Nat.mul_div_cancel_left _ (Finset.mem_Icc.mp hg).1]
-  have hsplit : (∑ p ∈ (S D).sigma T, f (pack p.1 p.2).1 (pack p.1 p.2).2) =
-      ∑ p ∈ S D ×ˢ S D, f p.1 p.2 := by
+  have hsplit :
+    (∑ p ∈ (S D).sigma T, f (pack p.1 p.2).1 (pack p.1 p.2).2) = ∑ p ∈ S D ×ˢ S D, f p.1 p.2 := by
     apply Finset.sum_bij (fun p _ ↦ pack p.1 p.2)
     · rintro ⟨g, a, b⟩ h
       exact hmem (Finset.mem_sigma.mp h).1 (Finset.mem_sigma.mp h).2
     · rintro ⟨g, a, b⟩ h ⟨j, c, d⟩ h' he
-      exact (hinv (Finset.mem_sigma.mp h).1 (Finset.mem_sigma.mp h).2).symm.trans
-        ((congrArg unpack he).trans (hinv (Finset.mem_sigma.mp h').1 (Finset.mem_sigma.mp h').2))
+      exact
+        (hinv (Finset.mem_sigma.mp h).1 (Finset.mem_sigma.mp h).2).symm.trans
+          ((congrArg unpack he).trans (hinv (Finset.mem_sigma.mp h').1 (Finset.mem_sigma.mp h').2))
     · rintro ⟨a, b⟩ h
       obtain ⟨ha, hb⟩ := Finset.mem_product.mp h
       let g := a.gcd b
       have hg := Nat.gcd_pos_of_pos_left b (Finset.mem_Icc.mp ha).1
-      have hq {j : ℕ} (hj : j ∈ S D) (hd : g ∣ j) : j / g ∈ S (D / g) := Finset.mem_Icc.mpr
-        ⟨Nat.div_pos (Nat.le_of_dvd (Finset.mem_Icc.mp hj).1 hd) hg,
-          Nat.div_le_div_right (Finset.mem_Icc.mp hj).2⟩
+      have hq {j : ℕ} (hj : j ∈ S D) (hd : g ∣ j) : j / g ∈ S (D / g) :=
+        Finset.mem_Icc.mpr
+          ⟨Nat.div_pos (Nat.le_of_dvd (Finset.mem_Icc.mp hj).1 hd) hg,
+            Nat.div_le_div_right (Finset.mem_Icc.mp hj).2⟩
       have hga := Nat.gcd_dvd_left a b
       have hgb := Nat.gcd_dvd_right a b
-      refine ⟨unpack (a, b), Finset.mem_sigma.mpr ⟨Finset.mem_Icc.mpr ⟨hg,
-        (Nat.le_of_dvd (Finset.mem_Icc.mp ha).1 hga).trans (Finset.mem_Icc.mp ha).2⟩,
-        Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hq ha hga, hq hb hgb⟩,
-          Nat.coprime_div_gcd_div_gcd hg⟩⟩, ?_⟩
+      refine
+        ⟨unpack (a, b),
+          Finset.mem_sigma.mpr
+            ⟨Finset.mem_Icc.mpr
+                ⟨hg, (Nat.le_of_dvd (Finset.mem_Icc.mp ha).1 hga).trans (Finset.mem_Icc.mp ha).2⟩,
+              Finset.mem_filter.mpr
+                ⟨Finset.mem_product.mpr ⟨hq ha hga, hq hb hgb⟩, Nat.coprime_div_gcd_div_gcd hg⟩⟩,
+          ?_⟩
       simp only [unpack, pack, Nat.mul_div_cancel' hga, Nat.mul_div_cancel' hgb]
     · exact fun _ _ ↦ rfl
   rw [Finset.sum_product] at hsplit
@@ -3299,21 +3461,21 @@ pair on the common real integration interval. -/
 noncomputable def densityIntegralKernel (V d e : ℕ) (u : ℝ) : ℝ :=
   let l := Nat.lcm d e
   (ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e) *
-    squarefreeDensityFactor ((l / d) * (l / e)) * (l : ℝ)⁻¹ *
+    squarefreeDensityFactor ((l / d) * (l / e)) *
+    (l : ℝ)⁻¹ *
     (realComplementLog V d u * realComplementLog V e u)
 
 /-- At a reduced coprime pair the signed reciprocal-lcm kernel factors
 into the two density logarithmic weights at the common scale, divided by
 the gcd. The upper bounds on the reduced indices activate both logarithms. -/
-theorem density_kernel_gcd_pair {V g a b : ℕ} {u : ℝ} (hg : 0 < g) (ha : 0 < a)
-    (hb : 0 < b) (hc : a.Coprime b)
-    (haU : (a : ℝ) ≤ u / ((g : ℝ) * V)) (hbU : (b : ℝ) ≤ u / ((g : ℝ) * V)) :
+theorem density_kernel_gcd_pair {V g a b : ℕ} {u : ℝ} (hg : 0 < g) (ha : 0 < a) (hb : 0 < b)
+    (hc : a.Coprime b) (haU : (a : ℝ) ≤ u / ((g : ℝ) * V)) (hbU : (b : ℝ) ≤ u / ((g : ℝ) * V)) :
     densityIntegralKernel V (g * a) (g * b) u =
-      (g : ℝ)⁻¹ * (densityLogWeight (u / ((g : ℝ) * V)) a *
-        densityLogWeight (u / ((g : ℝ) * V)) b) := by
+      (g : ℝ)⁻¹ *
+        (densityLogWeight (u / ((g : ℝ) * V)) a * densityLogWeight (u / ((g : ℝ) * V)) b) := by
   dsimp only [densityIntegralKernel]
   have he (j : ℕ) (hj : 0 < j) (hu : (j : ℝ) ≤ u / ((g : ℝ) * V)) :
-      realComplementLog V (g * j) u = Real.log ((u / ((g : ℝ) * V)) / j) := by
+    realComplementLog V (g * j) u = Real.log ((u / ((g : ℝ) * V)) / j) := by
     have hh : u / (((g * j : ℕ) : ℝ) * V) = (u / ((g : ℝ) * V)) / j := by
       rw [Nat.cast_mul, div_div, mul_right_comm]
     rw [realComplementLog, hh, max_eq_right ((one_le_div (Nat.cast_pos.mpr hj)).mpr hu)]
@@ -3342,10 +3504,14 @@ theorem density_integrand_abs_le (V : ℕ) {u : ℝ} (hu : 0 ≤ u) :
   rw [hcut] at hb
   have hactive {a : ℕ} (ha : a ∈ Finset.Icc 1 (D / g)) : (a : ℝ) ≤ x :=
     (Nat.le_floor_iff hx).mp (hcut ▸ (Finset.mem_Icc.mp ha).2)
-  have he : (∑ a ∈ Finset.Icc 1 (D / g), ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b),
-      densityIntegralKernel V (g * a) (g * b) u) =
-      (g : ℝ)⁻¹ * ∑ a ∈ Finset.Icc 1 (D / g), densityLogWeight x a *
-        ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b), densityLogWeight x b := by
+  have he :
+    (∑ a ∈ Finset.Icc 1 (D / g),
+        ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b),
+          densityIntegralKernel V (g * a) (g * b) u) =
+      (g : ℝ)⁻¹ *
+        ∑ a ∈ Finset.Icc 1 (D / g),
+          densityLogWeight x a *
+            ∑ b ∈ (Finset.Icc 1 (D / g)).filter (fun b ↦ a.Coprime b), densityLogWeight x b := by
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro a ha
@@ -3353,8 +3519,9 @@ theorem density_integrand_abs_le (V : ℕ) {u : ℝ} (hu : 0 ≤ u) :
     apply Finset.sum_congr rfl
     intro b hb'
     obtain ⟨hb', hc⟩ := Finset.mem_filter.mp hb'
-    exact density_kernel_gcd_pair (Finset.mem_Icc.mp hg).1 (Finset.mem_Icc.mp ha).1
-      (Finset.mem_Icc.mp hb').1 hc (hactive ha) (hactive hb')
+    exact
+      density_kernel_gcd_pair (Finset.mem_Icc.mp hg).1 (Finset.mem_Icc.mp ha).1
+        (Finset.mem_Icc.mp hb').1 hc (hactive ha) (hactive hb')
   rw [he, abs_mul, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg g)), one_div, mul_comm (800 : ℝ)]
   exact mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr (Nat.cast_nonneg g))
 
@@ -3365,8 +3532,8 @@ private theorem realComplementLog_outside {V d : ℕ} {u : ℝ} (hV : 0 < V) (hu
   have hp := Nat.cast_pos (α := ℝ).mpr hV
   have hd₀ := Nat.cast_pos (α := ℝ).mpr (Nat.zero_le _ |>.trans_lt hd)
   have hh := lt_of_not_ge (fun h ↦ hd.not_ge ((Nat.le_floor_iff (div_nonneg hu hp.le)).mpr h))
-  rw [realComplementLog, max_eq_left ((div_le_one (mul_pos hd₀ hp)).mpr
-    ((div_lt_iff₀ hp).mp hh).le), Real.log_one]
+  rw [realComplementLog,
+    max_eq_left ((div_le_one (mul_pos hd₀ hp)).mpr ((div_lt_iff₀ hp).mp hh).le), Real.log_one]
 
 /-- On the fixed divisor square through `X / V`, the integral of the signed
 kernel is bounded by the length times eight hundred times the harmonic sum.
@@ -3377,41 +3544,49 @@ theorem density_kernel_integral_le {V : ℕ} (hV : 0 < V) (X : ℕ) :
       (800 * ∑ g ∈ S, 1 / (g : ℝ)) * X := by
   intro S
   have hb (u : ℝ) (hu : u ∈ Set.Ioc 0 (X : ℝ)) :
-      |∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u| ≤ 800 * ∑ g ∈ S, 1 / (g : ℝ) := by
+    |∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u| ≤ 800 * ∑ g ∈ S, 1 / (g : ℝ) := by
     let A := Finset.Icc 1 ⌊u / V⌋₊
     have hle : ⌊u / V⌋₊ ≤ X / V := by
       simpa only [Nat.floor_div_natCast, Nat.floor_natCast] using
         Nat.floor_mono (div_le_div_of_nonneg_right hu.2 (Nat.cast_nonneg V))
     have hsub : A ⊆ S := Finset.Icc_subset_Icc_right hle
     have hz {j : ℕ} (hj : j ∈ S) (hna : j ∉ A) : realComplementLog V j u = 0 :=
-      realComplementLog_outside hV hu.1.le (lt_of_not_ge fun h ↦
-        hna (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hj).1, h⟩))
-    have he : (∑ d ∈ A, ∑ e ∈ A, densityIntegralKernel V d e u) =
+      realComplementLog_outside hV hu.1.le
+        (lt_of_not_ge fun h ↦ hna (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hj).1, h⟩))
+    have he :
+      (∑ d ∈ A, ∑ e ∈ A, densityIntegralKernel V d e u) =
         ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u := by
       apply Finset.sum_subset_zero_on_sdiff hsub
       · intro d hd
         obtain ⟨hd, hna⟩ := Finset.mem_sdiff.mp hd
         simp only [densityIntegralKernel, hz hd hna, zero_mul, mul_zero, Finset.sum_const_zero]
       · intro d _
-        exact Finset.sum_subset hsub fun e he hna ↦ by
-          simp only [densityIntegralKernel, hz he hna, mul_zero]
+        exact
+          Finset.sum_subset hsub fun e he hna ↦ by
+            simp only [densityIntegralKernel, hz he hna, mul_zero]
     rw [← he]
-    exact (density_integrand_abs_le V hu.1.le).trans (mul_le_mul_of_nonneg_left
-      (Finset.sum_le_sum_of_subset_of_nonneg hsub fun j _ _ ↦
-        div_nonneg zero_le_one (Nat.cast_nonneg j))
-      (by norm_num only))
-  have hi := intervalIntegral.norm_integral_le_of_norm_le_const
-    (f := fun u ↦ ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u)
-    (a := 0) (b := (X : ℝ)) (C := 800 * ∑ g ∈ S, 1 / (g : ℝ)) (fun u hu ↦ by
-      rw [Set.uIoc_of_le (Nat.cast_nonneg X)] at hu
-      exact (Real.norm_eq_abs _).trans_le (hb u hu))
+    exact
+      (density_integrand_abs_le V hu.1.le).trans
+        (mul_le_mul_of_nonneg_left
+          (Finset.sum_le_sum_of_subset_of_nonneg hsub fun j _ _ ↦
+            div_nonneg zero_le_one (Nat.cast_nonneg j))
+          (by norm_num only))
+  have hi :=
+    intervalIntegral.norm_integral_le_of_norm_le_const (f := fun u ↦
+      ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u) (a := 0) (b := (X : ℝ)) (C :=
+      800 * ∑ g ∈ S, 1 / (g : ℝ))
+      (fun u hu ↦ by
+        rw [Set.uIoc_of_le (Nat.cast_nonneg X)] at hu
+        exact (Real.norm_eq_abs _).trans_le (hb u hu))
   simpa only [Real.norm_eq_abs, sub_zero, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) X)] using hi
 
 /-- Multiplying an error by the two Möbius signs and their local density factor
 does not increase its absolute value. This controls the signed error for each lcm pair. -/
 theorem abs_density_pair_mul_le (a b : ℕ) (x : ℝ) :
     |(ArithmeticFunction.moebius a : ℝ) * ArithmeticFunction.moebius b *
-      squarefreeDensityFactor (a * b) * x| ≤ |x| := by
+          squarefreeDensityFactor (a * b) *
+          x| ≤
+      |x| := by
   have hm (n : ℕ) : |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
     exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
   have hp (p : ℕ) : 0 ≤ (p : ℝ) / (p + 1) :=
@@ -3423,20 +3598,21 @@ theorem abs_density_pair_mul_le (a b : ℕ) (x : ℝ) :
     rw [squarefreeDensityFactor, abs_of_nonneg (Finset.prod_nonneg fun p _ ↦ hp p)]
     exact Finset.prod_le_one₀ (fun p _ ↦ hp p) (fun p _ ↦ hq p)
   simp only [abs_mul]
-  exact mul_le_of_le_one_left (abs_nonneg x)
-    ((mul_le_of_le_one_left (abs_nonneg _)
-      ((mul_le_of_le_one_left (abs_nonneg _) (hm a)).trans (hm b))).trans hf)
+  exact
+    mul_le_of_le_one_left (abs_nonneg x)
+      ((mul_le_of_le_one_left (abs_nonneg _)
+            ((mul_le_of_le_one_left (abs_nonneg _) (hm a)).trans (hm b))).trans
+        hf)
 
 /-- For positive cutoffs and divisor indices, the signed discrepancy between the
 lcm progression and its integral is bounded by the terminal logarithmic weight. -/
-theorem signed_pair_integral_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e)
-    (X : ℕ) :
+theorem signed_pair_integral_error {V d e : ℕ} (hV : 0 < V) (hd : 0 < d) (he : 0 < e) (X : ℕ) :
     let l := Nat.lcm d e
-    let c := (ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e) *
-      squarefreeDensityFactor ((l / d) * (l / e))
-    |c * (∑ m ∈ Finset.Icc 1 (X / l),
-      complementLog V (l * m / d) * complementLog V (l * m / e)) -
-      ∫ u in 0..(X : ℝ), densityIntegralKernel V d e u| ≤
+    let c :=
+      (ArithmeticFunction.moebius (l / d) : ℝ) * ArithmeticFunction.moebius (l / e) *
+        squarefreeDensityFactor ((l / d) * (l / e))
+    |c * (∑ m ∈ Finset.Icc 1 (X / l), complementLog V (l * m / d) * complementLog V (l * m / e)) -
+          ∫ u in 0..(X : ℝ), densityIntegralKernel V d e u| ≤
       realComplementLog V d X * realComplementLog V e X := by
   intro l c
   simp only [densityIntegralKernel, intervalIntegral.integral_const_mul]
@@ -3449,17 +3625,18 @@ of terminal logarithms. Continuity permits integrating the finite kernel sum ter
 theorem cutoff_density_integral_error {V : ℕ} (hV : 0 < V) (X : ℕ) :
     let S := Finset.Icc 1 (X / V)
     |cutoffDensityForm V X squarefreeDensityFactor -
-      ∫ u in 0..(X : ℝ), ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u| ≤
+          ∫ u in 0..(X : ℝ), ∑ d ∈ S, ∑ e ∈ S, densityIntegralKernel V d e u| ≤
       (∑ d ∈ S, realComplementLog V d X) ^ 2 := by
   intro S
   have hc (d : ℕ) : Continuous (realComplementLog V d) :=
     (continuous_const.max (continuous_id.div_const _)).log
       (fun _ ↦ ne_of_gt (zero_lt_one.trans_le (le_max_left _ _)))
-  have hi (d e : ℕ) : IntervalIntegrable (densityIntegralKernel V d e)
-      MeasureTheory.volume 0 (X : ℝ) :=
+  have hi (d e : ℕ) :
+    IntervalIntegrable (densityIntegralKernel V d e) MeasureTheory.volume 0 (X : ℝ) :=
     (continuous_const.mul ((hc d).mul (hc e))).intervalIntegrable ..
-  have hr (d : ℕ) : IntervalIntegrable (fun u ↦ ∑ e ∈ S, densityIntegralKernel V d e u)
-      MeasureTheory.volume 0 (X : ℝ) := by
+  have hr (d : ℕ) :
+    IntervalIntegrable (fun u ↦ ∑ e ∈ S, densityIntegralKernel V d e u) MeasureTheory.volume 0
+      (X : ℝ) := by
     convert IntervalIntegrable.sum S (fun e _ ↦ hi d e) using 1
     ext u
     exact (Finset.sum_apply _ _ _).symm
@@ -3473,8 +3650,8 @@ theorem cutoff_density_integral_error {V : ℕ} (hV : 0 < V) (X : ℕ) :
   simp only [← Finset.sum_sub_distrib]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d hd ↦ ?_)
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e he ↦ ?_)
-  simpa only [mul_assoc] using signed_pair_integral_error hV
-    (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1 X
+  simpa only [mul_assoc] using
+    signed_pair_integral_error hV (Finset.mem_Icc.mp hd).1 (Finset.mem_Icc.mp he).1 X
 
 /-- For positive cutoff `V`, the signed discrete density form is bounded by the
 integrated harmonic estimate plus the total endpoint error. -/
@@ -3532,15 +3709,18 @@ theorem cutoff_remainder_density_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
     let D := X / V
     let S := Finset.Icc 1 D
     let H := ∑ j ∈ S, 1 / (j : ℝ)
-    (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-      (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
+    (∑ n ∈ Finset.Icc 1 X,
+        ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+            (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+          2) ≤
       ((800 * H) * X + (∑ d ∈ S, realComplementLog V d X) ^ 2) * 2 +
         Real.sqrt (100 * Real.log ((X : ℝ) / V) ^ 4 * (D : ℝ) ^ 2 * X * H ^ 9) := by
   intro D S H
   have he := (le_abs_self _).trans (cutoff_density_limit_discrepancy hV hVX)
   rw [cutoffDensityForm_mul_const] at he
-  have hm := mul_le_mul (cutoff_density_form_le hV X) (abs_coprimeSquareSeries_le 1)
-    (abs_nonneg _) ((abs_nonneg _).trans (cutoff_density_form_le hV X))
+  have hm :=
+    mul_le_mul (cutoff_density_form_le hV X) (abs_coprimeSquareSeries_le 1) (abs_nonneg _)
+      ((abs_nonneg _).trans (cutoff_density_form_le hV X))
   rw [← abs_mul] at hm
   linarith only [he, (le_abs_self _).trans hm]
 
@@ -3556,14 +3736,14 @@ theorem sum_terminal_log_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
   have ht : (D : ℝ) ≤ t := Nat.cast_div_le
   have ht₀ := hDr.trans_le ht
   have he (d : ℕ) (hd : d ∈ Finset.Icc 1 D) :
-      realComplementLog V d X = Real.log t - Real.log d := by
+    realComplementLog V d X = Real.log t - Real.log d := by
     have hd₀ := Nat.cast_pos (α := ℝ).mpr (Finset.mem_Icc.mp hd).1
     have hdt := (Nat.cast_le (α := ℝ)).mpr (Finset.mem_Icc.mp hd).2
-    rw [realComplementLog, mul_comm (d : ℝ), ← div_div, max_eq_right ((one_le_div hd₀).mpr
-      (hdt.trans ht)), Real.log_div ht₀.ne' hd₀.ne']
+    rw [realComplementLog, mul_comm (d : ℝ), ← div_div,
+      max_eq_right ((one_le_div hd₀).mpr (hdt.trans ht)), Real.log_div ht₀.ne' hd₀.ne']
   change (∑ d ∈ Finset.Icc 1 D, _) ≤ t
-  rw [Finset.sum_congr rfl he, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-    Nat.card_Icc, Nat.add_sub_cancel, show Finset.Icc 1 D = Finset.Ioc 0 D from rfl,
+  rw [Finset.sum_congr rfl he, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, Nat.card_Icc,
+    Nat.add_sub_cancel, show Finset.Icc 1 D = Finset.Ioc 0 D from rfl,
     Real.sum_log_eq_log_factorial]
   have hh := Real.log_le_sub_one_of_pos (div_pos ht₀ hDr)
   rw [Real.log_div ht₀.ne' hDr.ne'] at hh
@@ -3574,10 +3754,16 @@ theorem sum_terminal_log_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
 /-- Uniformly above a fixed power greater than one half, the complementary
 remainder moment grows at most linearly in the length times its harmonic factor. -/
 theorem eventually_cutoff_remainder_le {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ X : ℕ in Filter.atTop, ∀ V : ℕ, 0 < V → V ≤ X → (X : ℝ) ^ (1 / 2 + ε) ≤ V →
-      (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, logMobiusWeight V d) -
-        (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^ 2) ≤
-        (1600 * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) + 3) * X := by
+    ∀ᶠ X : ℕ in Filter.atTop,
+      ∀ V : ℕ,
+        0 < V →
+          V ≤ X →
+          (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+          (∑ n ∈ Finset.Icc 1 X,
+              ((∑ d ∈ n.divisors, logMobiusWeight V d) -
+                  (ArithmeticFunction.vonMangoldt n + (if n = 1 then Real.log V else 0))) ^
+                2) ≤
+            (1600 * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) + 3) * X := by
   filter_upwards [eventually_cutoff_square_budget hε] with X hx
   intro V hV hVX hv
   have hxp := Nat.one_le_cast (α := ℝ).mpr (hV.trans_le hVX)
@@ -3590,8 +3776,9 @@ theorem eventually_cutoff_remainder_le {ε : ℝ} (hε : 0 < ε) :
     calc
       (X : ℝ) = Real.sqrt X * Real.sqrt X := (Real.mul_self_sqrt (Nat.cast_nonneg X)).symm
       _ ≤ _ := mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg _)
-  have hpos := Finset.sum_nonneg (s := Finset.Icc 1 (X / V))
-    (fun d _ ↦ Real.log_nonneg (le_max_left 1 ((X : ℝ) / ((d : ℝ) * V))))
+  have hpos :=
+    Finset.sum_nonneg (s := Finset.Icc 1 (X / V))
+      (fun d _ ↦ Real.log_nonneg (le_max_left 1 ((X : ℝ) / ((d : ℝ) * V))))
   have ht := pow_le_pow_left₀ hpos ((sum_terminal_log_le hV hVX).trans hq) 2
   rw [Real.sq_sqrt (Nat.cast_nonneg X)] at ht
   have hb := mul_le_mul_of_nonneg_right (hx V hV hVX hv) (Nat.cast_nonneg X)
@@ -3606,12 +3793,18 @@ theorem eventually_cutoff_remainder_le {ε : ℝ} (hε : 0 < ε) :
 a uniform Graham mean-square estimate with only one harmonic factor in the
 complementary contribution, for all ordered positive cutoffs in the stated range. -/
 theorem eventually_graham_mean_square_switch {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ X : ℕ in Filter.atTop, ∀ U V : ℕ, 0 < U → U ≤ V → V ≤ X →
-      (X : ℝ) ^ (1 / 2 + ε) ≤ V →
-      (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
-      4 * ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
-        100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) + (U : ℝ) ^ 2) + 2 *
-        ((1600 * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) + 3) * X) := by
+    ∀ᶠ X : ℕ in Filter.atTop,
+      ∀ U V : ℕ,
+        0 < U →
+          U ≤ V →
+          V ≤ X →
+          (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+          (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+            4 *
+                ((Real.log X) ^ 2 + (Real.log 4 + 4) * (X : ℝ) * Real.log X +
+                  100 * (X : ℝ) * (9 + 8 * Real.log U / Real.log 2) +
+                  (U : ℝ) ^ 2) +
+              2 * ((1600 * (∑ j ∈ Finset.Icc 1 (X / V), 1 / (j : ℝ)) + 3) * X) := by
   filter_upwards [eventually_cutoff_remainder_le hε] with X hx
   intro U V hU hUV hVX hv
   exact graham_mean_square_of_remainder hU hUV hVX (hx V (hU.trans_le hUV) hVX hv)
@@ -3620,11 +3813,15 @@ theorem eventually_graham_mean_square_switch {ε : ℝ} (hε : 0 < ε) :
 is bounded by an absolute constant times `X (1 + log X)`, plus the lower-cutoff
 rounding term. The estimate is uniform in both ordered cutoffs. -/
 theorem eventually_graham_log_length_le {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ X : ℕ in Filter.atTop, ∀ U V : ℕ, 0 < U → U ≤ V → V ≤ X →
-      (X : ℝ) ^ (1 / 2 + ε) ≤ V →
-      (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
-        (7000 + 4 * Real.log 4 + 3200 / Real.log 2) * (X * (1 + Real.log X)) +
-          4 * (U : ℝ) ^ 2 := by
+    ∀ᶠ X : ℕ in Filter.atTop,
+      ∀ U V : ℕ,
+        0 < U →
+          U ≤ V →
+          V ≤ X →
+          (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+          (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
+            (7000 + 4 * Real.log 4 + 3200 / Real.log 2) * (X * (1 + Real.log X)) +
+              4 * (U : ℝ) ^ 2 := by
   filter_upwards [eventually_graham_mean_square_switch hε] with X hx
   intro U V hU hUV hVX hv
   have hV := hU.trans_le hUV
@@ -3635,8 +3832,9 @@ theorem eventually_graham_log_length_le {ε : ℝ} (hε : 0 < ε) :
   have hh := harmonic_le_one_add_log (X / V)
   simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] at hh
   simp only [← one_div] at hh
-  have hd := Real.log_le_log (Nat.cast_pos (α := ℝ).mpr (Nat.div_pos hVX hV))
-    (Nat.cast_le.mpr (Nat.div_le_self X V))
+  have hd :=
+    Real.log_le_log (Nat.cast_pos (α := ℝ).mpr (Nat.div_pos hVX hV))
+      (Nat.cast_le.mpr (Nat.div_le_self X V))
   have hH := mul_le_mul_of_nonneg_right (hh.trans (add_le_add_right hd 1)) h₀
   have hs := mul_le_mul_of_nonneg_right (Real.log_le_self h₀) hl
   have h₂ := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
@@ -3651,24 +3849,30 @@ theorem eventually_graham_log_length_le {ε : ℝ} (hε : 0 < ε) :
 cutoff error, the normalised switched mean square is uniformly of order
 `X / log (V/U)` above the square-root power threshold. -/
 theorem eventually_graham_normalized_switch {ε : ℝ} (hε : 0 < ε) (K : ℝ) :
-    ∀ᶠ X : ℕ in Filter.atTop, ∀ U V : ℕ, 0 < U → U ≤ V → V ≤ X →
-      (X : ℝ) ^ (1 / 2 + ε) ≤ V →
-      let L := Real.log ((V : ℝ) / U)
-      0 < L → 1 + Real.log X ≤ K * L → (U : ℝ) ^ 2 ≤ X * L →
-      (∑ n ∈ Finset.Ioc 0 X, ((∑ d ∈ n.divisors, grahamWeight U V d) / L) ^ 2) ≤
-        ((7000 + 4 * Real.log 4 + 3200 / Real.log 2) * K + 4) * (X / L) := by
+    ∀ᶠ X : ℕ in Filter.atTop,
+      ∀ U V : ℕ,
+        0 < U →
+          U ≤ V →
+            V ≤ X →
+              (X : ℝ) ^ (1 / 2 + ε) ≤ V →
+                let L := Real.log ((V : ℝ) / U)
+                0 < L →
+                  1 + Real.log X ≤ K * L →
+                  (U : ℝ) ^ 2 ≤ X * L →
+                  (∑ n ∈ Finset.Ioc 0 X, ((∑ d ∈ n.divisors, grahamWeight U V d) / L) ^ 2) ≤
+                    ((7000 + 4 * Real.log 4 + 3200 / Real.log 2) * K + 4) * (X / L) := by
   filter_upwards [eventually_graham_log_length_le hε] with X hx
   intro U V hU hUV hVX hv L hL hsep hfloor
   let C := 7000 + 4 * Real.log 4 + 3200 / Real.log 2
   have hC : 0 ≤ C := by
     dsimp only [C]
     positivity
-  have hb := mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_left hsep (Nat.cast_nonneg X)) hC
+  have hb := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsep (Nat.cast_nonneg X)) hC
   have hm := hx U V hU hUV hVX hv
   change _ ≤ C * _ + _ at hm
-  have hbound : (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤
-      (C * K + 4) * (X * L) := by nlinarith only [hm, hb, hfloor]
+  have hbound :
+    (∑ n ∈ Finset.Ioc 0 X, (∑ d ∈ n.divisors, grahamWeight U V d) ^ 2) ≤ (C * K + 4) * (X * L) := by
+    nlinarith only [hm, hb, hfloor]
   simp only [div_pow, ← Finset.sum_div]
   refine (div_le_div_of_nonneg_right hbound (sq_nonneg L)).trans_eq ?_
   change (C * K + 4) * (X * L) / L ^ 2 = (C * K + 4) * (X / L)

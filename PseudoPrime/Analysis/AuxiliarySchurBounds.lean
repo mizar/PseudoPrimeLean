@@ -91,13 +91,14 @@ theorem energy_le_of_aux_rows {ι : Type*} (s : Finset ι) (γ m h : ι → ℝ)
 equals 1+8/(5h) in the middle and 3/2+4h/5 at either endpoint when h is positive. -/
 theorem three_frequency_row (h : ℝ) (hh : 0 < h) (i : Fin 3) :
     (∑ j : Fin 3, gramKernel ((i.val : ℝ) - j.val) * (if j = 1 then h else 1)) /
-      (if i = 1 then h else 1) =
+        (if i = 1 then h else 1) =
       if i = 1 then 1 + 8 / (5 * h) else 3 / 2 + 4 * h / 5 := by
   have htwo : (2 : Fin 3).val = 2 := rfl
   fin_cases i <;> rw [Fin.sum_univ_three] <;>
     norm_num only [gramKernel, htwo, Fin.isValue, Fin.reduceFinMk, Fin.val_zero, Fin.val_one,
       Fin.reduceEq, ite_true, ite_false, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one] <;>
-    field_simp (discharger := exact hh.ne') <;> ring
+    field_simp (discharger := exact hh.ne') <;>
+    ring
 
 /-- For an ordered sequence with gaps at least one, each Gram kernel is
 bounded by its value on equally spaced indices. -/
@@ -110,12 +111,13 @@ theorem gramKernel_le_of_unit_gaps {N : ℕ} (γ : Fin (N + 1) → ℝ)
     simp only [Fin.val_castSucc, Fin.val_succ, Nat.cast_add, Nat.cast_one]
     linarith only [hg k]
   have ordered (a b : Fin (N + 1)) (hab : a ≤ b) :
-      gramKernel (γ b - γ a) ≤ gramKernel ((b.val : ℝ) - a.val) := by
+    gramKernel (γ b - γ a) ≤ gramKernel ((b.val : ℝ) - a.val) := by
     have h₀ : (0 : ℝ) ≤ b.val - (a.val : ℝ) := sub_nonneg.mpr (Nat.cast_le.mpr hab)
     have hd : (b.val : ℝ) - a.val ≤ γ b - γ a := by linarith only [hm hab]
-    exact div_le_div_of_nonneg_left (by norm_num only)
-      (add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _))
-      (add_le_add_right ((sq_le_sq₀ h₀ (h₀.trans hd)).mpr hd) _)
+    exact
+      div_le_div_of_nonneg_left (by norm_num only)
+        (add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _))
+        (add_le_add_right ((sq_le_sq₀ h₀ (h₀.trans hd)).mpr hd) _)
   rcases le_total j i with h | h
   · exact ordered j i h
   · rw [gramKernel_sub_comm (γ i), gramKernel_sub_comm (i.val : ℝ)]
@@ -127,19 +129,23 @@ theorem energy_three_of_unit_gaps (γ : Fin 3 → ℝ) (a : Fin 3 → ℂ)
     (hg : ∀ k : Fin 2, 1 ≤ γ k.succ - γ k.castSucc) :
     energy (exponentialSum Finset.univ γ a) ≤ 169 / 70 * ∑ i, ‖a i‖ ^ 2 := by
   let h (i : Fin 3) : ℝ := if i = 1 then 8 / 7 else 1
-  have hrow (i : Fin 3) : (∑ j : Fin 3, gramKernel ((i.val : ℝ) - j.val) * h j) / h i ≤
-      169 / 70 := by
+  have hrow (i : Fin 3) :
+    (∑ j : Fin 3, gramKernel ((i.val : ℝ) - j.val) * h j) / h i ≤ 169 / 70 := by
     rw [show (∑ j : Fin 3, gramKernel ((i.val : ℝ) - j.val) * h j) / h i = _ from
-      three_frequency_row (8 / 7) (by norm_num only) i]
+        three_frequency_row (8 / 7) (by norm_num only) i]
     split_ifs <;> norm_num only
-  have hpos (i : Fin 3) : 0 < h i := by dsimp only [h]; split_ifs <;> norm_num only
-  have hE := energy_le_of_aux_rows Finset.univ γ (fun _ ↦ 1) h a (fun _ _ ↦ zero_le_one)
-    (fun i _ ↦ hpos i) (R := 169 / 70) (fun i _ ↦ by
-      simp only [one_mul]
-      apply le_trans _ (hrow i)
-      apply div_le_div_of_nonneg_right _ (hpos i).le
-      exact Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_right
-        (gramKernel_le_of_unit_gaps γ hg i j) (hpos j).le)
+  have hpos (i : Fin 3) : 0 < h i := by
+    dsimp only [h]; split_ifs <;> norm_num only
+  have hE :=
+    energy_le_of_aux_rows Finset.univ γ (fun _ ↦ 1) h a (fun _ _ ↦ zero_le_one) (fun i _ ↦ hpos i)
+      (R := 169 / 70)
+      (fun i _ ↦ by
+        simp only [one_mul]
+        apply le_trans _ (hrow i)
+        apply div_le_div_of_nonneg_right _ (hpos i).le
+        exact
+          Finset.sum_le_sum fun j _ ↦
+            mul_le_mul_of_nonneg_right (gramKernel_le_of_unit_gaps γ hg i j) (hpos j).le)
   simpa only [Complex.ofReal_one, one_mul] using hE
 
 /-- At the three consecutive frequencies, the auxiliary weights 1, 8/7, 1
