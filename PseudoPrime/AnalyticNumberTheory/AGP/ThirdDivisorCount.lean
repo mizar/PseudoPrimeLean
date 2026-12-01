@@ -1185,6 +1185,42 @@ abbrev PrimorialDivisorTheta (z : ℕ) : Prop :=
           (∀ e ∈ E, ¬e ∣ d) →
           X ^ (1 - 83 / 200 : ℝ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1
 
+/-- At any natural scale, the first-stage theta input is equivalent to testing divisors
+from the floor of the count budget onwards. Taking its predecessor realizes the largest
+admissible cutoff, including when the budget is integral. -/
+theorem primorialDivisorTheta_iff_floor (z : ℕ) :
+    let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+    let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+    let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+    let H := Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z))
+    PrimorialDivisorTheta z ↔
+      ∃ E : Finset ℕ,
+        Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) ∧
+          (∀ e ∈ E, 1 < e) ∧
+          ∀ d : ℕ,
+            ⌊H⌋₊ ≤ d →
+              d ∣ N →
+              (∀ p ∈ d.primeFactors, Real.log (p : ℝ) ^ 2 < Real.log d) →
+              (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
+              (∀ e ∈ E, ¬e ∣ d) →
+              X ^ (1 - 83 / 200 : ℝ) / 2 ≤
+                thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1 := by
+  intro N X β H
+  have hβ : 0 ≤ β / (231 / 100) + 1 / 40000 := by
+    norm_num only [β]
+  have hH : 1 ≤ H := Real.one_le_exp (mul_nonneg hβ
+    (div_nonneg (Nat.cast_nonneg z) (Real.log_natCast_nonneg z)))
+  have hpos : 1 ≤ ⌊H⌋₊ := (Nat.le_floor (by exact_mod_cast hH))
+  constructor
+  · rintro ⟨E, q, hc, he, hq, hθ⟩
+    have hle : q + 1 ≤ ⌊H⌋₊ := Nat.le_floor (by exact_mod_cast hq)
+    exact ⟨E, hc, he, fun d hd ↦ hθ d (hle.trans hd)⟩
+  · rintro ⟨E, hc, he, hθ⟩
+    have hs : ⌊H⌋₊ - 1 + 1 = ⌊H⌋₊ := Nat.sub_add_cancel hpos
+    refine ⟨E, ⌊H⌋₊ - 1, hc, he, ?_, fun d hd ↦ hθ d (hs ▸ hd)⟩
+    have hb := Nat.floor_le (zero_le_one.trans hH)
+    exact_mod_cast (show ((⌊H⌋₊ - 1 + 1 : ℕ) : ℝ) ≤ H by rwa [hs])
+
 /-- At the one-third scale, any supplied theta lower bound outside the
 bounded exceptional set gives a squarefree seed modulus. The retained
 primes are above `C*t` and its Carmichael function divides `k*N`. -/
