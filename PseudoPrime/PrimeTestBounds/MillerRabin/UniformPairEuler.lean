@@ -16,6 +16,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 public import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
@@ -764,5 +765,82 @@ public theorem pair_jacobi_matches_real_branch {p q r : ℕ} [NeZero p] [NeZero 
   filter_upwards [hpow] with σ hσ
   change (k * H (σ : ℂ)) ^ 4 = G σ ^ 4
   rw [mul_pow, hk4, one_mul, hσ]
+
+private theorem analytic_eq_on_right_half_ball {F H : ℂ → ℂ}
+    (hF : AnalyticOnNhd ℂ F {s : ℂ | 1 < s.re}) (hH : AnalyticAt ℂ H 1)
+    (he : Filter.Eventually (fun σ : ℝ ↦ F (σ : ℂ) = H (σ : ℂ))
+      (nhdsWithin 1 (Set.Ioi 1))) :
+    Filter.Eventually (fun s ↦ F s = H s) (nhdsWithin 1 {s : ℂ | 1 < s.re}) := by
+  obtain ⟨r, hr, hrH⟩ := Metric.mem_nhds_iff.mp hH.eventually_analyticAt
+  obtain ⟨U, hU, hsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp he
+  obtain ⟨d, hd, hdU⟩ := Metric.mem_nhds_iff.mp hU
+  let e := min r d / 2
+  have hepos : 0 < e := half_pos (lt_min hr hd)
+  have her : e < r := (half_lt_self (lt_min hr hd)).trans_le (min_le_left _ _)
+  have hed : e < d := (half_lt_self (lt_min hr hd)).trans_le (min_le_right _ _)
+  let t : ℝ := 1 + e
+  have ht : 1 < t := lt_add_of_pos_right _ hepos
+  have htr : (t : ℂ) ∈ Metric.ball (1 : ℂ) r := by
+    rw [Metric.mem_ball, ← Complex.ofReal_one, Complex.isometry_ofReal.dist_eq]
+    rw [Real.dist_eq, show t - 1 = e by dsimp only [t]; ring, abs_of_pos hepos]
+    exact her
+  let V := Metric.ball (1 : ℂ) r ∩ {s : ℂ | 1 < s.re}
+  have hV : Convex ℝ V := (convex_ball _ _).inter
+    (convex_halfSpace_gt Complex.reCLM.toLinearMap.isLinear 1)
+  have htV : (t : ℂ) ∈ V := ⟨htr, Complex.ofReal_re t ▸ ht⟩
+  have hmatch : Filter.Frequently (fun z : ℂ ↦ F z = H z)
+      (nhdsWithin (t : ℂ) ({(t : ℂ)}ᶜ)) := by
+    have hc : Filter.Tendsto (fun σ : ℝ ↦ (σ : ℂ)) (nhdsWithin t ({t}ᶜ))
+        (nhdsWithin (t : ℂ) ({(t : ℂ)}ᶜ)) := by
+      apply Filter.tendsto_inf.2
+      refine ⟨Complex.continuous_ofReal.continuousAt.continuousWithinAt.tendsto, ?_⟩
+      apply Filter.tendsto_principal.2
+      filter_upwards [self_mem_nhdsWithin] with σ hσ
+      exact fun h ↦ hσ (Complex.ofReal_injective h)
+    apply hc.frequently
+    apply Filter.Eventually.frequently
+    have htball : t ∈ Metric.ball (1 : ℝ) d := by
+      rw [Metric.mem_ball, Real.dist_eq, show t - 1 = e by dsimp only [t]; ring, abs_of_pos hepos]
+      exact hed
+    have hN := nhdsWithin_le_nhds (s := ({t}ᶜ : Set ℝ))
+      ((Metric.isOpen_ball.inter isOpen_Ioi).mem_nhds ⟨htball, Set.mem_Ioi.mpr ht⟩)
+    filter_upwards [hN] with σ hσ
+    exact hsub ⟨hdU hσ.1, hσ.2⟩
+  have hEq := (hF.mono Set.inter_subset_right).eqOn_of_preconnected_of_frequently_eq
+    (fun _ hz ↦ hrH hz.1) hV.isPreconnected htV hmatch
+  filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds 1 hr), self_mem_nhdsWithin] with z hz hz'
+  exact hEq ⟨hz, hz'⟩
+
+/-- The normalized Jacobi Euler series extends analytically to one, with a
+nonzero value there. The identity theorem extends the real-axis match. -/
+public theorem pair_jacobi_matches_branch {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q) (hor : Odd r)
+    (ha : NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq) ≠ 1)
+    (hb : NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor) ≠ 1)
+    (hc : NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor) ≠ 1) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    let F := fun s : ℂ ↦ LSeries (fun n ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) n : ℂ)) s
+    ∃ H : ℂ → ℂ, AnalyticAt ℂ H 1 ∧ H 1 ≠ 0 ∧
+      Filter.Eventually (fun s : ℂ ↦ H s = (s - 1) ^ (1 / 4 : ℂ) * F s)
+        (nhdsWithin 1 {s : ℂ | 1 < s.re}) := by
+  intro a b c F
+  obtain ⟨H, hH, hn, he⟩ :=
+    pair_jacobi_matches_real_branch hp hq hr hpq hpr hqr hop hoq hor ha hb hc
+  refine ⟨H, hH, hn, ?_⟩
+  apply Filter.EventuallyEq.symm
+  apply analytic_eq_on_right_half_ball _ hH (he.mono fun _ h ↦ h.symm)
+  intro s hs
+  have ht : 1 < s.re := hs
+  have hslit : s - 1 ∈ Complex.slitPlane := by
+    apply Complex.mem_slitPlane_iff.mpr
+    left
+    rw [Complex.sub_re, Complex.one_re]
+    exact sub_pos.mpr ht
+  exact ((analyticAt_id.sub analyticAt_const).cpow analyticAt_const hslit).mul
+    (pair_euler_series_analytic (fun l ↦ pairEulerKind (a l) (b l) (c l)) s hs)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
