@@ -708,4 +708,61 @@ public theorem pair_jacobi_scaled_real_limit {p q r : ℕ} [NeZero p] [NeZero q]
   rw [hpow, ← hF, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (mul_nonneg (Real.rpow_nonneg (sub_nonneg.mpr hσ'.le) _) hr)]
 
+/-- The regularized Jacobi series on the real axis above one agrees near
+one with a nonvanishing branch analytic at one. -/
+public theorem pair_jacobi_matches_real_branch {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q) (hor : Odd r)
+    (ha : NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq) ≠ 1)
+    (hb : NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor) ≠ 1)
+    (hc : NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor) ≠ 1) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    let F := fun s : ℂ ↦ LSeries (fun n ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) n : ℂ)) s
+    ∃ H : ℂ → ℂ, AnalyticAt ℂ H 1 ∧ H 1 ≠ 0 ∧
+      Filter.Eventually (fun σ : ℝ ↦ H (σ : ℂ) =
+        ((σ : ℂ) - 1) ^ (1 / 4 : ℂ) * F (σ : ℂ)) (nhdsWithin 1 (Set.Ioi 1)) := by
+  intro a b c F
+  obtain ⟨M, hM, ht⟩ := pair_jacobi_scaled_real_limit hp hq hr hpq hpr hqr hop hoq hor ha hb hc
+  obtain ⟨H, han, hn, he⟩ := pair_regularized_product_root a b c ha hb hc
+  let G := fun σ : ℝ ↦ ((σ : ℂ) - 1) ^ (1 / 4 : ℂ) * F (σ : ℂ)
+  have hcast : Filter.Tendsto (fun σ : ℝ ↦ (σ : ℂ)) (nhdsWithin 1 (Set.Ioi 1)) (nhds 1) := by
+    have ht' := (Complex.continuous_ofReal.continuousAt (x := (1 : ℝ))).continuousWithinAt
+      (s := Set.Ioi 1)
+    exact Complex.ofReal_one ▸ ht'.tendsto
+  have hpow : Filter.Eventually (fun σ : ℝ ↦ G σ ^ 4 = H (σ : ℂ) ^ 4)
+      (nhdsWithin 1 (Set.Ioi 1)) := by
+    filter_upwards [self_mem_nhdsWithin] with σ hσ
+    have hσ' : 1 < σ := hσ
+    have hs : 1 < (σ : ℂ).re := Complex.ofReal_re σ ▸ hσ'
+    have hne : (σ : ℂ) ≠ 1 := fun h ↦ by rw [h, Complex.one_re] at hs; exact (lt_irrefl _ hs)
+    have hF := pair_jacobi_series_fourth hp hq hr hpq hpr hqr hop hoq hor hs
+    change F (σ : ℂ) ^ 4 = _ at hF
+    have he' := he (σ : ℂ) hne
+    rw [a.LFunction_eq_LSeries hs, b.LFunction_eq_LSeries hs, c.LFunction_eq_LSeries hs] at he'
+    dsimp only [G]
+    rw [mul_pow, ← Complex.cpow_mul_nat, hF, he']
+    norm_num only [Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num only : (4 : ℂ) ≠ 0),
+      Complex.cpow_one]
+    ring
+  have hlim := han.continuousAt.tendsto.comp hcast
+  have hval : (M : ℂ) ^ (4 : ℕ) = H 1 ^ 4 :=
+    tendsto_nhds_unique (ht.pow 4) ((hlim.pow 4).congr' (hpow.mono fun _ h ↦ h.symm))
+  let k : ℂ := (M : ℂ) / H 1
+  have hk : k * H 1 = (M : ℂ) := div_mul_cancel₀ _ hn
+  have hk4 : k ^ 4 = 1 := by
+    rw [show k = (M : ℂ) / H 1 from rfl, div_pow, hval, div_self (pow_ne_zero _ hn)]
+  refine ⟨fun s ↦ k * H s, analyticAt_const.mul han, ?_, ?_⟩
+  · change k * H 1 ≠ 0
+    rw [hk]
+    exact Complex.ofReal_ne_zero.mpr hM.ne'
+  have hlim' := Filter.Tendsto.mul (tendsto_const_nhds (x := k)) hlim
+  rw [hk] at hlim'
+  apply fourth_roots_eq_of_tendsto hlim' ht (Complex.ofReal_ne_zero.mpr hM.ne')
+  filter_upwards [hpow] with σ hσ
+  change (k * H (σ : ℂ)) ^ 4 = G σ ^ 4
+  rw [mul_pow, hk4, one_mul, hσ]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
