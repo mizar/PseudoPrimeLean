@@ -44,6 +44,49 @@ theorem witness_of_structural_supply {Y L k : ℕ} {W P : Finset ℕ} (hL : 2 < 
         linarith only [hh, hc, he, hsize])
   exact ⟨n, hn.trans hV, hcar, hpass⟩
 
+/-- A Proposition 1.5 count for one coprime multiplier gives a structural witness.
+All divisors of L may contribute primes to the counted set; the cutoff on divisor size
+is needed only when establishing the lower bound for its cardinality. -/
+theorem structural_witness_of_divisor_count {W : Finset ℕ} {L Y k : ℕ} (hL : 2 < L)
+    (hm : 3 ≤ ArithmeticFunction.carmichael L) (hk : 0 < k) (hcop : k.Coprime L)
+    (hW : ∀ b ∈ W, 0 < b)
+    (hcount : AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + L.primeFactors.card + 1 +
+      2 ^ squareClassRank W * (totientProductCap L - 1) <
+      (L.divisors.filter fun d => (d * k + 1).Prime ∧ d * k + 1 ≤ Y ∧ (d * k + 1) % 4 = 3).card) :
+    ∃ n : ℕ, n ≤ Y ^ totientProductCap L ∧ Nat.IsCarmichael n ∧
+      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  let S := L.divisors.filter fun d => (d * k + 1).Prime ∧ d * k + 1 ≤ Y ∧ (d * k + 1) % 4 = 3
+  let f (d : ℕ) := d * k + 1
+  have hi : Function.Injective f := fun _ _ he =>
+    Nat.eq_of_mul_eq_mul_right hk (Nat.add_right_cancel he)
+  apply witness_of_structural_supply (P := S.image f) hL hm hcop hW
+  · intro p hp
+    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨hdL, hp, hY, h₄⟩ := Finset.mem_filter.mp hd
+    exact ⟨hp, hY, h₄, d, (Nat.mem_divisors.mp hdL).1, rfl⟩
+  · simpa only [Finset.card_image_of_injective _ hi] using hcount
+
+/-- A strict lower bound from Proposition 1.5 need only reach the structural budget.
+The restricted divisors occur on the lower-bound side; the prime count on the other
+side ranges over all divisors, as in the statement of the proposition. -/
+theorem structural_witness_of_prop15 {W : Finset ℕ} {L Y : ℕ} {c₀ : ℝ} (hL : 2 < L)
+    (hm : 3 ≤ ArithmeticFunction.carmichael L) (hW : ∀ b ∈ W, 0 < b)
+    (hbudget : ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + L.primeFactors.card + 1 +
+      2 ^ squareClassRank W * (totientProductCap L - 1) : ℕ) : ℝ) ≤
+      AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 4 Y *
+        (AnalyticNumberTheory.AGP.restrictedDivisors L
+          (AnalyticNumberTheory.AGP.reliableProp15DivisorCutoff Y)).card)
+    (hsupply : ∃ k : ℕ, 0 < k ∧ k.Coprime L ∧
+      AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 4 Y *
+        (AnalyticNumberTheory.AGP.restrictedDivisors L
+          (AnalyticNumberTheory.AGP.reliableProp15DivisorCutoff Y)).card <
+      ((L.divisors.filter fun d => (d * k + 1).Prime ∧ d * k + 1 ≤ Y ∧
+        (d * k + 1) % 4 = 3).card : ℝ)) :
+    ∃ n : ℕ, n ≤ Y ^ totientProductCap L ∧ Nat.IsCarmichael n ∧
+      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨k, hk, hcop, hc⟩ := hsupply
+  exact structural_witness_of_divisor_count hL hm hk hcop hW (Nat.cast_lt.mp (hbudget.trans_lt hc))
+
 /-- The height parameter for a finite base set charges the square-class rank linearly
 and the number of forbidden base factors logarithmically. -/
 noncomputable def structuralHeight (C : ℝ) (W : Finset ℕ) : ℝ :=
