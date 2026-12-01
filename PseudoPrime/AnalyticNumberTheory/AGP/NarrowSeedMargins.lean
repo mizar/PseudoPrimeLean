@@ -333,4 +333,47 @@ theorem eventually_mixed_witness_size {a ρ ε : ℝ} (ha : 0 < a) (hρ : 0 < ρ
       mul_le_mul_of_nonneg_right hK (Real.exp_pos _).le
     _ = _ := by rw [← Real.exp_add]; congr 1; ring
 
+/-- The net second-stage allowance, including the logarithmic sieve denominator,
+eventually dominates exp(B exp(b z/log z)) at every rate b below the seed rate. -/
+theorem eventually_mixed_net_growth {a b ρ : ℝ} (hb : 0 < b) (hba : b < a) (hρ : 0 < ρ)
+    (B : ℝ) {J : ℕ} (hJ : 0 < J) (D Xθ : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let w := (z : ℝ) / Real.log z
+      let t := ⌊Real.exp (a * w)⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let Y := mixedSeedScale J Xθ x t
+      Real.exp (B * Real.exp (b * w)) <
+        251 / (1050 * Real.log Y) * ((2 ^ (t / 2 - D) - 1 : ℕ) : ℝ) := by
+  filter_upwards [eventually_mixed_divisor_growth hb hba (B + 4) D,
+    eventually_mixed_seed_subexp (hb.trans hba) hρ zero_lt_one hJ Xθ,
+    eventually_floor_exp_scale_ge hb, Filter.eventually_ge_atTop (1 : ℕ)] with z hg hs hz hz₁
+  intro w t x Y
+  let E := Real.exp (b * w)
+  have hE : (z : ℝ) ≤ E := (Nat.cast_le.mpr hz).trans (Nat.floor_le (Real.exp_pos _).le)
+  have hE₁ := (Nat.one_le_cast (α := ℝ).mpr hz₁).trans hE
+  have hxp := Real.one_le_exp (mul_nonneg hρ.le (Nat.cast_nonneg z))
+  have hx : 1 ≤ x := Nat.le_floor (by simpa only [Nat.cast_one] using hxp)
+  have hY := ((le_max_left (2 ^ 56) Xθ).trans (le_max_left _ _)).trans
+    (mixedSeedScale_bounds J Xθ x t).2.1
+  have hlog := Real.log_pos (Nat.one_lt_cast.mpr ((by decide : 1 < (2 : ℕ) ^ 56).trans_le hY))
+  have hl : Real.log Y ≤ Real.exp z := by
+    change (t : ℝ) * Real.log x + 3 * Real.log Y ≤ Real.exp (1 * (z : ℝ)) at hs
+    rw [one_mul] at hs
+    linarith only [hs, hlog, mul_nonneg (Nat.cast_nonneg (α := ℝ) t)
+      (Real.log_nonneg (Nat.one_le_cast.mpr hx))]
+  have h8 : 8 ≤ Real.exp 3 := by
+    have h2 : 2 ≤ Real.exp 1 := by simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
+    have h := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 2) h2 3
+    rw [← Real.exp_natCast_mul] at h
+    norm_num only [Nat.cast_ofNat, mul_one, Nat.reducePow] at h
+    exact h
+  have hh := mul_le_mul h8 hl hlog.le (Real.exp_pos _).le
+  rw [← Real.exp_add] at hh
+  have hden := hh.trans (Real.exp_le_exp.mpr (show 3 + (z : ℝ) ≤ 4 * E by linarith only [hE, hE₁]))
+  have hm := mul_le_mul_of_nonneg_left hden (Real.exp_pos (B * E)).le
+  rw [← Real.exp_add, ← add_mul] at hm
+  have hfinal := hm.trans_lt hg
+  rw [div_mul_eq_mul_div, lt_div_iff₀ (mul_pos (by norm_num only) hlog)]
+  linarith only [hfinal, mul_pos (Real.exp_pos (B * E)) hlog]
+
 end PseudoPrime.AnalyticNumberTheory.AGP

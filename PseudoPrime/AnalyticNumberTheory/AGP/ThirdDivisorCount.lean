@@ -4005,4 +4005,48 @@ theorem eventually_exact_seed_of_good_theta {a c ρ α : ℝ} (ha : 0 < a) (hac 
     G (by decide : 0 < 60) hs hN hD (fun d h => (hd d h).1) (Nat.le_ceil u)
     ((Nat.mul_le_mul_left _ hsize).trans_lt (hmass G G (Finset.Subset.refl _) hcard hD ht))
 
+/-- After halving the rounded seed size and deleting D factors, its nontrivial
+divisors outnumber exp(B exp(b z/log z)) for every fixed B and every smaller rate b. -/
+theorem eventually_mixed_divisor_growth {a b : ℝ} (hb : 0 < b) (hba : b < a) (B : ℝ) (D : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let w := (z : ℝ) / Real.log z
+      let t := ⌊Real.exp (a * w)⌋₊
+      Real.exp (B * Real.exp (b * w)) < ((2 ^ (t / 2 - D) - 1 : ℕ) : ℝ) := by
+  obtain ⟨c, hbc, hca⟩ := exists_between hba
+  have htwo : 0 < Real.log 2 := Real.log_pos (by norm_num only)
+  let C := (max B 0 + 2) / Real.log 2
+  filter_upwards [eventually_seed_factors_after_loss (hb.trans hbc).le hca (D + 1),
+    eventually_floor_exp_scale_ge (sub_pos.mpr hbc),
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop C,
+    Filter.eventually_ge_atTop (2 : ℕ)] with z hfac hgap hC hz
+  intro w t
+  have hM : t ≤ 2 * (t / 2 + 1) := by omega
+  have he := hfac (t / 2 + 1) hM
+  rw [Nat.add_sub_add_right] at he
+  have hr := (Nat.cast_le (α := ℝ).mpr hgap).trans (Nat.floor_le (Real.exp_pos _).le)
+  have hmul := mul_le_mul_of_nonneg_right (hC.trans hr) (Real.exp_pos (b * w)).le
+  rw [← Real.exp_add, show (c - b) * w + b * w = c * w by ring] at hmul
+  have h := mul_le_mul_of_nonneg_right (hmul.trans he) htwo.le
+  have hid : C * Real.exp (b * w) * Real.log 2 = (max B 0 + 2) * Real.exp (b * w) := by
+    dsimp only [C]; field_simp [htwo.ne']
+  rw [hid] at h
+  have hw : 0 ≤ w := div_nonneg (Nat.cast_nonneg _) (Real.log_nonneg
+    (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hz)))
+  have hE := Real.one_le_exp (mul_nonneg hb.le hw)
+  have hB := mul_le_mul_of_nonneg_right (le_max_left B 0) (Real.exp_pos (b * w)).le
+  have hh : B * Real.exp (b * w) + 1 < ((t / 2 - D : ℕ) : ℝ) * Real.log 2 := by
+    linarith only [h, hB, hE]
+  have hpow := Real.exp_lt_exp.mpr hh
+  rw [Real.exp_add, Real.exp_natCast_mul, Real.exp_log (by norm_num only : (0 : ℝ) < 2)] at hpow
+  have hpos : 0 < (2 : ℕ) ^ (t / 2 - D) := pow_pos (by decide) _
+  rw [Nat.cast_sub (Nat.succ_le_of_lt hpos), Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one]
+  by_cases hsmall : B * Real.exp (b * w) < 0
+  · have hlarge : 0 < t / 2 - D := Nat.cast_pos.mp ((Real.exp_pos _).trans_le he)
+    have htwoPow := Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.succ_le_of_lt hlarge)
+    have htwoReal : (2 : ℝ) ≤ 2 ^ (t / 2 - D) := by exact_mod_cast htwoPow
+    linarith only [htwoReal, Real.exp_lt_one_iff.mpr hsmall]
+  · have hE' := Real.one_le_exp (le_of_not_gt hsmall)
+    have h2 : 2 ≤ Real.exp 1 := by simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
+    linarith only [hpow, hE', mul_le_mul_of_nonneg_left h2 (Real.exp_pos (B * Real.exp (b * w))).le]
+
 end PseudoPrime.AnalyticNumberTheory.AGP
