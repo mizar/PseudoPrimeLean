@@ -243,4 +243,25 @@ theorem filter_forbidden_witness_primes {L C T : ℕ} {W P : Finset ℕ} (hL : L
   obtain ⟨hpP, hpF⟩ := Finset.mem_sdiff.mp hp
   exact allowed_witness_prime hL hW (hP p hpP) hpF
 
+/-- Count the distinct prime factors of the bases that are three modulo four.
+These are the only base factors that can collide with the shifted candidates. -/
+def threeModFourBaseFactorCount (W : Finset ℕ) : ℕ :=
+  ((W.biUnion Nat.primeFactors).filter (fun p ↦ p % 4 = 3)).card
+
+/-- Among candidates three modulo four, at cutoff zero the forbidden set costs
+at most the number of such base factors plus the number of seed factors. -/
+theorem forbidden_three_mod_four_card (L : ℕ) (W Q : Finset ℕ)
+    (hQ : ∀ p ∈ Q, p % 4 = 3) :
+    ((forbiddenWitnessPrimes L W 0) ∩ Q).card ≤ threeModFourBaseFactorCount W +
+      L.primeFactors.card := by
+  let B := (W.biUnion Nat.primeFactors).filter (fun p ↦ p % 4 = 3)
+  apply (Finset.card_le_card (t := B ∪ L.primeFactors) _).trans (Finset.card_union_le _ _)
+  intro p hp
+  obtain ⟨hf, hmem⟩ := Finset.mem_inter.mp hp
+  rcases Finset.mem_union.mp hf with h | h
+  · rcases Finset.mem_union.mp h with h | h
+    · exact False.elim ((Nat.prime_of_mem_primesLE h).pos.not_ge (Nat.le_of_mem_primesLE h))
+    · exact Finset.mem_union_right _ h
+  · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨h, hQ p hmem⟩)
+
 end PseudoPrime.AnalyticNumberTheory.AGP

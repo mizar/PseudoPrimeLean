@@ -81,6 +81,118 @@ theorem shifted_crt_count_allowance {L d X : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < 
   change M / 4 + _ ≤ _
   linarith only [hraw, hbadR.trans hsum, hbudget, hM]
 
+/-- For each divisor of L ≤ X, convert the theta lower bound using log(LX³).
+With shifted reciprocal sum at most 1/60, the bad quotient cost uses log(X⁵). -/
+theorem proper_divisor_count_allowance {L d X : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < L) (hd : 0 < d)
+    (hdL : d ∣ L) (hLX : L ≤ X) (hL4 : L.Coprime 4)
+    (hrec : (∑ r ∈ L.primeFactors, ((r : ℝ) - 1)⁻¹) ≤ 1 / 60) (hd4 : d.Coprime 4)
+    (hθ :
+      ((d * X ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+        thetaInProgressionReal ((d * X ^ 3 : ℕ) : ℝ) (d * 4)
+          (progressionCoprimeResidue d 4 3 hd4)) :
+    let y := d * X ^ 3
+    let M := (y : ℝ) / ((d * 4).totient : ℝ) / Real.log ((X ^ 5 : ℕ) : ℝ)
+    ((y : ℝ) / (2 * ((d * 4).totient : ℝ))) / Real.log ((L * X ^ 3 : ℕ) : ℝ) -
+      7 / 60 * M + (badQuotientPrimeCountInProgression y d 4 3 L hd4 : ℝ) ≤
+      (primeCountInProgression y (d * 4) (progressionCoprimeResidue d 4 3 hd4) : ℝ) := by
+  dsimp only
+  let y := d * X ^ 3
+  let ℓ := Real.log ((X ^ 5 : ℕ) : ℝ)
+  let M := (y : ℝ) / ((d * 4).totient : ℝ) / ℓ
+  have hX₁ : 1 < X := (by decide : 1 < (2 : ℕ) ^ 56).trans_le hX
+  have hℓ : 0 < ℓ :=
+    Real.log_pos (by exact_mod_cast hX₁.trans_le (Nat.le_self_pow (by decide : 5 ≠ 0) X))
+  have hy : 0 < y := Nat.mul_pos hd (pow_pos (Nat.zero_lt_one.trans hX₁) _)
+  have hyle := Nat.mul_le_mul_right (X ^ 3) (Nat.le_of_dvd hL hdL)
+  have hB : 0 < Real.log ((L * X ^ 3 : ℕ) : ℝ) := by
+    apply Real.log_pos
+    exact_mod_cast (Nat.one_lt_pow (by decide : 3 ≠ 0) hX₁).trans_le
+      (Nat.le_mul_of_pos_left _ hL)
+  have hφ : (0 : ℝ) < (d * 4).totient :=
+    Nat.cast_pos.mpr (Nat.totient_pos.mpr (Nat.mul_pos hd (by decide)))
+  have hM : 0 ≤ M := div_nonneg (div_nonneg (Nat.cast_nonneg y) hφ.le) hℓ.le
+  have hraw :
+    ((y : ℝ) / (2 * ((d * 4).totient : ℝ))) / Real.log ((L * X ^ 3 : ℕ) : ℝ) ≤
+      (primeCountInProgression y (d * 4) (progressionCoprimeResidue d 4 3 hd4) : ℝ) := by
+    apply (div_le_iff₀ hB).mpr
+    rw [thetaInProgressionReal_natCast] at hθ
+    refine hθ.trans ((thetaInProgression_le_primeCount_mul_log y (d * 4) _).trans ?_)
+    exact
+      mul_le_mul_of_nonneg_left (Real.log_le_log (Nat.cast_pos.mpr hy) (Nat.cast_le.mpr hyle))
+        (Nat.cast_nonneg _)
+  have hrec' : (∑ r ∈ L.primeFactors, (r : ℝ)⁻¹) ≤ 1 / 60 := by
+    apply le_trans _ hrec
+    apply Finset.sum_le_sum
+    intro r hr
+    apply inv_anti₀ _ (sub_le_self _ zero_le_one)
+    exact sub_pos.mpr (Nat.one_lt_cast.mpr (Nat.prime_of_mem_primeFactors hr).one_lt)
+  have hsum :
+    (∑ r ∈ L.primeFactors.attach,
+        (primeCountInProgression y (d * r.val * 4)
+            (progressionCoprimeResidue (d * r.val) 4 3
+              (Nat.Coprime.mul_left hd4
+                (hL4.coprime_dvd_left (Nat.mem_primeFactors.mp r.property).2.1))) :
+          ℝ)) ≤
+      7 * (∑ r ∈ L.primeFactors, ((r : ℝ) - 1)⁻¹) * M := by
+    rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_attach L.primeFactors]
+    apply Finset.sum_le_sum
+    intro r _
+    obtain ⟨hr, hrL, _⟩ := Nat.mem_primeFactors.mp r.property
+    exact agp_sieve_bound_shifted hX hL hd hdL hr hrL ((Nat.le_of_dvd hL hrL).trans hLX) hL4 hrec'
+  have hbad := badQuotientCount_le_factor_crt y d 4 3 L hd hL.ne' hd4 (by decide) hL4
+  have hbadR := (Nat.cast_le (α := ℝ)).mpr hbad
+  rw [Nat.cast_sum] at hbadR
+  have hbudget :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hrec (by norm_num only : (0 : ℝ) ≤ 7))
+      hM
+  change _ - 7 / 60 * M + _ ≤ _
+  linarith only [hraw, hbadR.trans hsum, hbudget]
+
+/-- For positive logarithms B ≤ 4l, the net coefficient is positive. Replacing
+the totient by its upper bound 2d therefore gives the uniform proper-divisor allowance. -/
+theorem proper_divisor_net_lower {B l d φ X : ℝ} (hB : 0 < B) (hl : 0 < l)
+    (hcap : B ≤ 4 * l) (hφ : 0 < φ) (hφd : φ ≤ 2 * d) (hX : 0 ≤ X) :
+    (1 / (4 * B) - 7 / (600 * l)) * X ≤
+      d * X / (2 * φ) / B - 7 / 60 * (d * X / φ / (5 * l)) := by
+  have hm : 0 ≤ 150 * l - 7 * B := by linarith only [hcap, hl]
+  have h := mul_nonneg (mul_nonneg (sub_nonneg.mpr hφd) hX) hm
+  field_simp [hB, hl, hφ]
+  nlinarith only [h]
+
+/-- The shifted sieve and the theta bound at dX³ guarantee the uniform per-divisor
+allowance used before removing forbidden primes and averaging over quotients. -/
+theorem proper_divisor_good_count {L d X : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < L) (hd : 0 < d)
+    (hdL : d ∣ L) (hLX : L ≤ X) (hL4 : L.Coprime 4)
+    (hrec : (∑ r ∈ L.primeFactors, ((r : ℝ) - 1)⁻¹) ≤ 1 / 60) (hd4 : d.Coprime 4)
+    (hθ :
+      ((d * X ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+        thetaInProgressionReal ((d * X ^ 3 : ℕ) : ℝ) (d * 4)
+          (progressionCoprimeResidue d 4 3 hd4)) :
+    (1 / (4 * Real.log ((L * X ^ 3 : ℕ) : ℝ)) - 7 / (600 * Real.log X)) * (X : ℝ) ^ 3 +
+      (badQuotientPrimeCountInProgression (d * X ^ 3) d 4 3 L hd4 : ℝ) ≤
+      (primeCountInProgression (d * X ^ 3) (d * 4) (progressionCoprimeResidue d 4 3 hd4) : ℝ) := by
+  have hx : 1 < X := (by decide : 1 < (2 : ℕ) ^ 56).trans_le hX
+  have hl := Real.log_pos (Nat.one_lt_cast.mpr hx : (1 : ℝ) < X)
+  have hB := Real.log_pos (Nat.one_lt_cast.mpr ((Nat.one_lt_pow (by decide : 3 ≠ 0) hx).trans_le
+    (Nat.le_mul_of_pos_left _ hL)) : (1 : ℝ) < (L * X ^ 3 : ℕ))
+  have hpow : L * X ^ 3 ≤ X ^ 4 := by
+    exact (Nat.mul_le_mul_right (X ^ 3) hLX).trans_eq (by ring)
+  have hcap := Real.log_le_log
+    (Nat.cast_pos.mpr (Nat.mul_pos hL (pow_pos (Nat.zero_lt_of_lt hx) _)))
+    (Nat.cast_le.mpr hpow : ((L * X ^ 3 : ℕ) : ℝ) ≤ (X ^ 4 : ℕ))
+  rw [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat] at hcap
+  have hφ : (0 : ℝ) < (d * 4).totient := Nat.cast_pos.mpr
+    (Nat.totient_pos.mpr (Nat.mul_pos hd (by decide)))
+  have hφd : ((d * 4).totient : ℝ) ≤ 2 * (d : ℝ) := by
+    rw [Nat.totient_mul hd4, Nat.cast_mul, show Nat.totient 4 = 2 by decide, Nat.cast_ofNat,
+      mul_comm]
+    exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.totient_le d)) (by norm_num only)
+  have h := proper_divisor_count_allowance hX hL hd hdL hLX hL4 hrec hd4 hθ
+  dsimp only at h
+  rw [Nat.cast_pow (n := 5), Real.log_pow, Nat.cast_ofNat, Nat.cast_mul d, Nat.cast_pow] at h
+  exact (add_le_add_left (proper_divisor_net_lower hB hl hcap hφ hφd
+    (pow_nonneg (Nat.cast_nonneg X) 3)) _).trans h
+
 /-- Average the shifted-reciprocal allowance over a finite set of seed
 divisors. A divisor count exceeding `16*T*log(X^5)` provides more than
 `T` primes at a single quotient coprime to the seed modulus. -/
@@ -360,5 +472,106 @@ theorem exists_primes_of_even_parameter_count (D : Finset ℕ) (L X T : ℕ)
     ∃ k ∈ positiveCoprimeParameters L (X ^ 3), ∃ P : Finset ℕ,
       T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ X ^ 5 ∧ p % 4 = 3 ∧ ∃ d ∈ D, p = d * k + 1 := by
   exact exists_primes_of_selected_parameters D _ L X T hD (fun _ hk ↦ hk) h
+
+/-- Among pairs (d,k) with positive divisor d of L and k coprime to L, the value
+kd+1 determines the pair. Its predecessor recovers d by taking the gcd with L. -/
+theorem progression_prime_injOn {L : ℕ} {P : Finset (ℕ × ℕ)}
+    (hd : ∀ z ∈ P, 0 < z.1 ∧ z.1 ∣ L) (hk : ∀ z ∈ P, z.2.Coprime L) :
+    Set.InjOn (fun z : ℕ × ℕ ↦ z.2 * z.1 + 1) P := by
+  intro a ha b hb he
+  have hm : a.2 * a.1 = b.2 * b.1 := Nat.add_right_cancel he
+  have h₁ := (Nat.gcd_mul_of_coprime_of_dvd (hk a ha) (hd a ha).2).symm.trans
+    ((congrArg (fun n ↦ Nat.gcd n L) hm).trans
+      (Nat.gcd_mul_of_coprime_of_dvd (hk b hb) (hd b hb).2))
+  exact Prod.ext h₁ (Nat.eq_of_mul_eq_mul_right (hd b hb).1 (h₁ ▸ hm))
+
+/-- Before averaging over k, removing all pairs with kd+1 in a finite forbidden set
+costs at most its cardinality across the entire family. -/
+theorem good_pairs_avoid_finite_primes {L : ℕ} (P : Finset (ℕ × ℕ)) (F : Finset ℕ)
+    (hd : ∀ z ∈ P, 0 < z.1 ∧ z.1 ∣ L) (hk : ∀ z ∈ P, z.2.Coprime L) :
+    P.card ≤ (P.filter (fun z ↦ z.2 * z.1 + 1 ∉ F)).card + F.card := by
+  let p (z : ℕ × ℕ) := z.2 * z.1 + 1 ∈ F
+  have hi := progression_prime_injOn hd hk
+  have hb : (P.filter p).card ≤ F.card :=
+    Finset.card_le_card_of_injOn (fun z ↦ z.2 * z.1 + 1)
+      (fun _ hz ↦ (Finset.mem_filter.mp hz).2)
+      (fun _ ha _ hb he ↦ hi (Finset.mem_filter.mp ha).1 (Finset.mem_filter.mp hb).1 he)
+  have h := Finset.card_filter_add_card_filter_not (s := P) p
+  change P.card ≤ (P.filter (fun z ↦ ¬p z)).card + F.card
+  linarith only [h, hb]
+
+/-- If the raw pairs outnumber the forbidden values plus N for each possible quotient,
+some quotient has more than N distinct allowed progression values, with their divisor labels. -/
+theorem exists_quotient_avoiding_primes {L N : ℕ} (P : Finset (ℕ × ℕ)) (F K : Finset ℕ)
+    (hd : ∀ z ∈ P, 0 < z.1 ∧ z.1 ∣ L) (hk : ∀ z ∈ P, z.2.Coprime L)
+    (hK : ∀ z ∈ P, z.2 ∈ K) (hcount : K.card * N + F.card < P.card) :
+    ∃ k ∈ K, ∃ Q : Finset ℕ, N < Q.card ∧
+      ∀ p ∈ Q, p ∉ F ∧ ∃ d, (d, k) ∈ P ∧ p = k * d + 1 := by
+  let S := P.filter (fun z ↦ z.2 * z.1 + 1 ∉ F)
+  have hs := good_pairs_avoid_finite_primes P F hd hk
+  change P.card ≤ S.card + F.card at hs
+  have hn : K.card * N < S.card := by linarith only [hs, hcount]
+  obtain ⟨k, hkK, h⟩ := Finset.exists_lt_card_fiber_of_mul_lt_card_of_maps_to
+    (fun z (hz : z ∈ S) ↦ hK z (Finset.mem_filter.mp hz).1) hn
+  let U := S.filter (fun z ↦ z.2 = k)
+  have hu : U ⊆ P := (Finset.filter_subset _ S).trans (Finset.filter_subset _ P)
+  have hi := progression_prime_injOn hd hk
+  refine ⟨k, hkK, U.image (fun z ↦ z.2 * z.1 + 1), ?_, ?_⟩
+  · rw [Finset.card_image_of_injOn (fun a ha b hb he ↦ hi (hu ha) (hu hb) he)]
+    exact h
+  · intro p hp
+    obtain ⟨⟨d, j⟩, hz, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨hj, rfl⟩ := Finset.mem_filter.mp hz
+    exact ⟨(Finset.mem_filter.mp hj).2, d, (Finset.mem_filter.mp hj).1, rfl⟩
+
+/-- All divisor and quotient pairs contributing a prime in the reduced class three
+modulo four, with its own cutoff dX³ at each divisor d. -/
+def shiftedPrimePairs (D : Finset ℕ) (L X : ℕ) : Finset (ℕ × ℕ) :=
+  (D.sigma fun d ↦ (positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦
+    Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ d * X ^ 3 ∧ (d * k + 1) % 4 = 3)).map
+    (Equiv.sigmaEquivProd ℕ ℕ).toEmbedding
+
+/-- A pair belongs exactly when its label, quotient, prime, cutoff and residue meet
+the defining finite conditions. -/
+theorem mem_shiftedPrimePairs {D : Finset ℕ} {L X d k : ℕ} :
+    (d, k) ∈ shiftedPrimePairs D L X ↔ d ∈ D ∧ k ∈ positiveCoprimeParameters L (X ^ 3) ∧
+      Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ d * X ^ 3 ∧ (d * k + 1) % 4 = 3 := by
+  change (Equiv.sigmaEquivProd ℕ ℕ).toEmbedding ⟨d, k⟩ ∈ _ ↔ _
+  simp only [shiftedPrimePairs, Finset.mem_map', Finset.mem_sigma, Finset.mem_filter]
+
+/-- Summing the uniform shifted sieve allowance over the chosen divisors counts
+distinct pairs before forbidden values are removed. Theta is required only on D. -/
+theorem shiftedPrimePairs_card_lower {L X : ℕ} (D : Finset ℕ) (hX : 2 ^ 56 ≤ X)
+    (hL : 0 < L) (hLX : L ≤ X) (hL4 : L.Coprime 4)
+    (hrec : (∑ r ∈ L.primeFactors, ((r : ℝ) - 1)⁻¹) ≤ 1 / 60)
+    (hd : ∀ d ∈ D, 0 < d ∧ d ∣ L)
+    (hθ : ∀ d ∈ D, ∀ hd4 : d.Coprime 4,
+      ((d * X ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+        thetaInProgressionReal ((d * X ^ 3 : ℕ) : ℝ) (d * 4)
+          (progressionCoprimeResidue d 4 3 hd4)) :
+    D.card * ((1 / (4 * Real.log ((L * X ^ 3 : ℕ) : ℝ)) - 7 / (600 * Real.log X)) *
+      (X : ℝ) ^ 3) ≤ ((shiftedPrimePairs D L X).card : ℝ) := by
+  let hdm (d : ℕ) (ho : d ∈ D) := hL4.coprime_dvd_left (hd d ho).2
+  have hs := Finset.sum_le_sum (s := D.attach) (fun d _ ↦ le_sub_iff_add_le.mpr
+    (proper_divisor_good_count hX hL (hd d d.property).1 (hd d d.property).2 hLX hL4 hrec
+      (hdm d d.property) (hθ d d.property (hdm d d.property))))
+  have h := hs.trans (sum_crt_net_le_coprime_count D (fun d ↦ d * X ^ 3) 4 3 L hdm (by decide))
+  rw [← Nat.cast_sum, coprimeProgression_sum_positive_pairs D _ (X ^ 3) 4 3 L
+    (fun d ho ↦ (hd d ho).1) (fun _ _ ↦ Nat.le_succ _)] at h
+  simpa only [shiftedPrimePairs, Finset.card_map, Finset.card_sigma, Finset.sum_const,
+    Finset.card_attach, nsmul_eq_mul, show 3 % 4 = 3 by decide] using h
+
+/-- A divisor coprime to four producing a progression value three modulo four
+forces its quotient to be two modulo four. -/
+theorem quotient_two_of_progression {d k : ℕ} (hd : d.Coprime 4) (hp : (d * k + 1) % 4 = 3) :
+    k % 4 = 2 := by
+  have hc : (d % 4).Coprime 4 := by
+    change Nat.gcd (d % 4) 4 = 1
+    rw [← Nat.gcd_rec, Nat.gcd_comm]
+    exact hd
+  have table : ∀ a b : Fin 4, a.val.Coprime 4 →
+      (a.val * b.val % 4 + 1 % 4) % 4 = 3 → b.val = 2 := by decide
+  apply table ⟨d % 4, Nat.mod_lt d (by decide)⟩ ⟨k % 4, Nat.mod_lt k (by decide)⟩ hc
+  simpa only [Nat.add_mod (d * k) 1, Nat.mul_mod d k] using hp
 
 end PseudoPrime.AnalyticNumberTheory.AGP
