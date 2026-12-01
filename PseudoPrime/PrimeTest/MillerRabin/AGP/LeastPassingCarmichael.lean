@@ -226,6 +226,26 @@ theorem leastPassingCarmichael_of_split_density (K : ℝ) (hK : 0 ≤ K) (N : �
   · linarith only [he, hs]
   · exact he
 
+open Classical in
+/-- A split density bound summed over the nonprincipal characters modulo each positive
+integer implies the uniform coefficient 2.30131 for every finite set of positive bases.
+The positive lower edge permits replacing the original counts by the primitive ledger. -/
+theorem leastPassingCarmichael_of_character_density (K : ℝ) (hK : 0 ≤ K) (N : ℕ)
+    (h : ∀ (n J : ℕ) [NeZero n], 2 ≤ J → N ≤ n * J → ∀ σ : ℝ, 7 / 12 ≤ σ → σ < 1 →
+      let e := if σ ≤ 4 / 5 then 7 / 3 * (1 - σ) + 1 / 75 else 12 / 5 * (1 - σ)
+      (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1,
+        if hχ : χ ≠ 1 then AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hχ σ J
+        else 0) ≤ K * ((n : ℝ) * J) ^ e) :
+    ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+      (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  apply leastPassingCarmichael_of_split_density K hK N
+  intro n J hn hJ hN σ hlo hhi
+  let : NeZero n := ⟨hn.ne'⟩
+  rw [AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.ledger_card_eq_level_count
+    (le_refl n) ((by norm_num only : (0 : ℝ) < 7 / 12).trans_le hlo) hhi.le]
+  exact h n J hJ hN σ hlo hhi
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :
