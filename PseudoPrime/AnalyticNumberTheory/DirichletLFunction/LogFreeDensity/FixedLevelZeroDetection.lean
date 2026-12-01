@@ -1511,4 +1511,432 @@ theorem graham_window_order_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U
   apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
   linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
 
+/-- On a vertical line a with shifted real part at least one half, a cutoff
+linear in absolute height bounds the L-value by a constant times its square
+root. The constant is uniform on both rays beyond unit height. -/
+private theorem shifted_L_sqrt_height {q : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (ρ : ℂ) (a t : ℝ)
+    (ha : 1 / 2 ≤ ρ.re + a) (ht : 1 ≤ |t|) :
+    let K := (q : ℝ) * (1 + 2 * (‖ρ‖ + |a| + 1)) + 1
+    ‖χ.LFunction (ρ + ⟨a, t⟩)‖ ≤ 3 * Real.sqrt K * Real.sqrt |t| := by
+  intro K
+  let z := ρ + (⟨a, t⟩ : ℂ)
+  have hz : 1 / 2 ≤ z.re := ha
+  have hp : 0 < z.re := by linarith only [hz]
+  have hn : ‖z‖ ≤ ‖ρ‖ + (|a| + |t|) :=
+    (norm_add_le _ _).trans (add_le_add_right (Complex.norm_le_abs_re_add_abs_im _) _)
+  have hdiv : ‖z‖ / z.re ≤ 2 * ‖z‖ := (div_le_iff₀ hp).mpr (by
+    nlinarith only [mul_le_mul_of_nonneg_right hz (norm_nonneg z)])
+  let A := (q : ℝ) * (1 + ‖z‖ / z.re)
+  have hA : 0 < A := by dsimp only [A]; positivity
+  have hsize : (⌈A⌉₊ : ℝ) ≤ K * |t| := by
+    apply (Nat.ceil_lt_add_one hA.le).le.trans
+    have hb : 1 + ‖z‖ / z.re ≤ (1 + 2 * (‖ρ‖ + |a| + 1)) * |t| := by
+      nlinarith only [hn, hdiv, ht, mul_le_mul_of_nonneg_left ht (norm_nonneg ρ),
+        mul_le_mul_of_nonneg_left ht (abs_nonneg a)]
+    dsimp only [A, K]
+    nlinarith only [mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg q), ht]
+  apply (norm_LFunction_le_three_sqrt hq hχ hz (Nat.ceil_pos.mpr hA) (Nat.le_ceil A)).trans
+  rw [mul_assoc, ← Real.sqrt_mul (by dsimp only [K]; positivity)]
+  exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hsize) (by norm_num only)
+
+/-- The actual mollified detector on either shifted ray has an integrable
+absolute majorant of order t^(-3 / 2). Both kernel factors have modulus at least
+t, whereas the L-value costs only sqrt t on the shifted half-plane. -/
+theorem graham_detector_ray_decay {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V)
+    (ρ : ℂ) (a t : ℝ) (ha : 1 / 2 ≤ ρ.re + a) (ht : 1 ≤ |t|) :
+    let s : ℂ := ⟨a, t⟩
+    let K := (q : ℝ) * (1 + 2 * (‖ρ‖ + |a| + 1)) + 1
+    ‖χ.LFunction (ρ + s) * (∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) *
+      χ d * (d : ℂ) ^ (-(ρ + s))) / (s * (s + 1))‖ ≤
+      (3 * Real.sqrt K * V) * |t| ^ (-(3 / 2) : ℝ) := by
+  intro s K
+  have hp := zero_lt_one.trans_le ht
+  have h₁ : |t| ≤ ‖s‖ := Complex.abs_im_le_norm s
+  have h₂ : |t| ≤ ‖s + 1‖ := by
+    simpa only [s, Complex.add_im, Complex.one_im, add_zero] using Complex.abs_im_le_norm (s + 1)
+  have hz : 0 ≤ (ρ + s).re := by change 0 ≤ ρ.re + a; linarith only [ha]
+  have h := mul_le_mul (shifted_L_sqrt_height hq hχ ρ a t ha ht)
+    (graham_mollifier_norm_le χ hU hUV _ hz) (norm_nonneg _) (by positivity)
+  rw [norm_div, norm_mul, norm_mul]
+  apply (div_le_div_of_nonneg_left (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+    (mul_pos hp hp) (mul_le_mul h₁ h₂ hp.le (norm_nonneg _))).trans
+  apply (div_le_div_of_nonneg_right h (mul_nonneg hp.le hp.le)).trans_eq
+  rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow]
+  have he : |t| ^ (1 / 2 : ℝ) / (|t| * |t|) = |t| ^ (-(3 / 2) : ℝ) := by
+    rw [← sq, ← Real.rpow_natCast, ← Real.rpow_sub hp]
+    norm_num only
+  change 3 * K ^ (1 / 2 : ℝ) * |t| ^ (1 / 2 : ℝ) * V / (|t| * |t|) = _
+  rw [← he]
+  ring
+
+/-- Beyond R ≥ 1 on either vertical ray, the mollified integrand is absolutely
+integrable. Its L1 tail is bounded by the integral of the explicit power
+majorant, so the contour remainder decreases as R^(-1/2). -/
+theorem graham_detector_ray_tail {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V)
+    (ρ : ℂ) (a ε R : ℝ) (ha : 1 / 2 ≤ ρ.re + a) (hε : |ε| = 1) (hR : 1 ≤ R) :
+    let s := fun t : ℝ ↦ (⟨a, ε * t⟩ : ℂ)
+    let M := fun z : ℂ ↦ ∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) *
+      χ d * (d : ℂ) ^ (-(ρ + z))
+    let G := fun t ↦ χ.LFunction (ρ + s t) * M (s t) / (s t * (s t + 1))
+    let K := (q : ℝ) * (1 + 2 * (‖ρ‖ + |a| + 1)) + 1
+    MeasureTheory.IntegrableOn G (Set.Ioi R) ∧
+      (∫ t in Set.Ioi R, ‖G t‖) ≤ 6 * Real.sqrt K * V * R ^ (-(1 / 2) : ℝ) := by
+  intro s M G K
+  have hp := zero_lt_one.trans_le hR
+  have hs : Continuous s := by
+    have h : Continuous (fun t : ℝ ↦ (a : ℂ) + (ε * t : ℝ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (s t))
+  have hm : Continuous M := (differentiable_graham_mollifier χ U V ρ).continuous
+  have hl : Continuous (fun t ↦ χ.LFunction (ρ + s t)) :=
+    (χ.differentiable_LFunction hχ).continuous.comp (continuous_const.add hs)
+  have hi := (integrableOn_Ioi_rpow_of_lt (by norm_num only : (-(3 / 2) : ℝ) < -1) hp).const_mul
+    (3 * Real.sqrt K * V)
+  have hb : ∀ᵐ t ∂MeasureTheory.volume.restrict (Set.Ioi R),
+      ‖G t‖ ≤ 3 * Real.sqrt K * V * t ^ (-(3 / 2) : ℝ) := by
+    apply (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+    apply Filter.Eventually.of_forall
+    intro t ht
+    have he : |ε * t| = t := by rw [abs_mul, hε, one_mul, abs_of_pos (hp.trans ht)]
+    simpa only [he] using graham_detector_ray_decay hq hχ hU hUV ρ a (ε * t) ha
+      (he.ge.trans' (hR.trans ht.le))
+  have hg : Measurable G :=
+    (hl.mul (hm.comp hs)).measurable.div (hs.mul (hs.add continuous_const)).measurable
+  have hj : MeasureTheory.IntegrableOn G (Set.Ioi R) := hi.mono' hg.aestronglyMeasurable hb
+  refine ⟨hj, (MeasureTheory.integral_mono_ae hj.norm hi hb).trans_eq ?_⟩
+  rw [MeasureTheory.integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num only) hp]
+  norm_num only
+  ring
+
+/-- For the shifted Graham divisor coefficients, absolute convergence holds
+on every right line with Re(ρ)+c > 1. The absolute mass of all mollifier
+coefficients uniformly bounds every divisor subsum. -/
+private theorem summable_graham_shift {q U V : ℕ} (χ : DirichletCharacter ℂ q)
+    (hU : 0 < U) (hUV : U ≤ V) (ρ : ℂ) {c : ℝ} (hc : 1 < ρ.re + c) :
+    LSeriesSummable (fun n : ℕ ↦ ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+      χ n * (n : ℂ) ^ (-ρ)) (c : ℂ) := by
+  apply LSeriesSummable_of_le_const_mul_rpow (x := 1 - ρ.re) (by
+    rw [Complex.ofReal_re]; linarith only [hc])
+  refine ⟨(V : ℝ), fun n hn ↦ ?_⟩
+  have hp := Nat.pos_of_ne_zero hn
+  have hsum : |∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d| ≤ (V : ℝ) := by
+    rw [Arithmetic.graham_sum_eq_filtered hUV hp]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    apply le_trans _ (Arithmetic.graham_abs_mass_le hU hUV)
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      (fun _ _ _ ↦ abs_nonneg _)
+  have hnrm := Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos (α := ℝ).mpr hp) (-ρ)
+  simp only [Complex.ofReal_natCast, Complex.neg_re] at hnrm
+  rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, hnrm, sub_sub_cancel_left]
+  exact mul_le_mul_of_nonneg_right ((mul_le_of_le_one_right (abs_nonneg _)
+    (χ.norm_le_one _)).trans hsum) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+
+/-- On an absolutely convergent right line the full linear Graham detector
+is one normalized vertical integral. The cutoff scale appears as X^z, and
+the series coefficients already contain the complex shift ρ. -/
+theorem graham_linear_sum_integral {q U V X : ℕ} (χ : DirichletCharacter ℂ q)
+    (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X) (ρ : ℂ) {c : ℝ}
+    (hc : 0 < c) (hline : 1 < ρ.re + c) :
+    let a := fun n : ℕ ↦ ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+      χ n * (n : ℂ) ^ (-ρ)
+    (∑ n ∈ Finset.Icc 1 X, a n * ((1 - (n : ℝ) / X : ℝ) : ℂ)) =
+      (2 * Real.pi : ℝ)⁻¹ • ∫ t : ℝ, let z := (c : ℂ) + t * Complex.I
+        LSeries a z * (X : ℂ) ^ z / (z * (z + 1)) := by
+  intro a
+  have h₀ : a 0 = 0 := by simp only [a, Nat.divisors_zero, Finset.sum_empty,
+    Complex.ofReal_zero, zero_mul]
+  have hx := Nat.cast_pos (α := ℝ).mpr hX
+  have h := General.mellinWeightOne_tsum_eq_integral_LSeries a h₀ hx hc
+    (summable_graham_shift χ hU hUV ρ hline)
+  rw [General.mellinWeightOne_tsum_eq_reciprocalWeightedSum a h₀ hx] at h
+  have he : Finset.Ioc 0 X = Finset.Icc 1 X := by
+    ext n
+    simp only [Finset.mem_Ioc, Finset.mem_Icc, Nat.lt_iff_add_one_le]
+  simpa only [General.reciprocalWeightedSum, Nat.floor_natCast, Complex.ofReal_natCast,
+    he] using h
+
+/-- Positive-index partial sums of an absolutely convergent L-series tend
+to its value. Removing index zero uses the defining zero L-series term. -/
+private theorem tendsto_LSeries_prefix (a : ℕ → ℂ) {s : ℂ} (hs : LSeriesSummable a s) :
+    Filter.Tendsto (fun X : ℕ ↦ ∑ n ∈ Finset.Icc 1 X, a n * (n : ℂ) ^ (-s))
+      Filter.atTop (nhds (LSeries a s)) := by
+  have h := hs.hasSum.tendsto_sum_nat.comp (Filter.tendsto_add_atTop_nat 1)
+  apply h.congr
+  intro X
+  change ∑ n ∈ Finset.range (X + 1), LSeries.term a s n = _
+  rw [Nat.range_succ_eq_Icc_zero]
+  have he : Finset.Icc 0 X = insert 0 (Finset.Icc 1 X) := by
+    ext n
+    simp only [Finset.mem_Icc, Finset.mem_insert, Nat.zero_le, true_and]
+    exact ⟨fun hn ↦ (Nat.eq_zero_or_pos n).imp_right (fun hp ↦ ⟨hp, hn⟩),
+      fun hn ↦ hn.elim (fun e ↦ e ▸ Nat.zero_le X) And.right⟩
+  rw [he, Finset.sum_insert (fun h₀ ↦ Nat.not_succ_le_zero 0 (Finset.mem_Icc.mp h₀).1),
+    LSeries.term_zero, zero_add]
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  rw [LSeries.term_of_ne_zero (Nat.ne_of_gt (Finset.mem_Icc.mp hn).1), Complex.cpow_neg,
+    div_eq_mul_inv]
+
+/-- On the right of absolute convergence the shifted Graham divisor series
+factors as the character L-function times the finite shifted mollifier.
+Take the limit of the exact triangular finite convolution. -/
+theorem graham_LSeries_factor {q U V : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hU : 0 < U) (hUV : U ≤ V) (ρ z : ℂ) (hs : 1 < (ρ + z).re) :
+    let a := fun n : ℕ ↦ ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+      χ n * (n : ℂ) ^ (-ρ)
+    LSeries a z = χ.LFunction (ρ + z) * ∑ d ∈ Finset.Icc 1 V,
+      (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-(ρ + z)) := by
+  intro a
+  let b := fun d : ℕ ↦ (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-(ρ + z))
+  have hχ := tendsto_LSeries_prefix _ (χ.LSeriesSummable_of_one_lt_re hs)
+  rw [← χ.LFunction_eq_LSeries hs] at hχ
+  have hleft := tendsto_finsetSum (Finset.Icc 1 V) (fun d hd ↦
+    (hχ.comp (Nat.tendsto_div_const_atTop (Nat.ne_of_gt (Finset.mem_Icc.mp hd).1))).const_mul (b d))
+  have hright := tendsto_LSeries_prefix a (s := z)
+    (LSeriesSummable.of_re_le_re (s := (z.re : ℂ)) le_rfl
+      (summable_graham_shift χ hU hUV ρ hs))
+  rw [mul_comm, Finset.sum_mul]
+  apply tendsto_nhds_unique hright (hleft.congr _)
+  intro X
+  change (∑ d ∈ Finset.Icc 1 V, b d * ∑ n ∈ Finset.Icc 1 (X / d),
+    χ n * (n : ℂ) ^ (-(ρ + z))) = _
+  rw [show (∑ d ∈ Finset.Icc 1 V, b d * ∑ n ∈ Finset.Icc 1 (X / d),
+    χ n * (n : ℂ) ^ (-(ρ + z))) = _ from graham_partial_eq_dirichlet χ hUV X (ρ + z)]
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  dsimp only [a]
+  rw [neg_add, Complex.cpow_add _ _ (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Finset.mem_Icc.mp hn).1))]
+  ring
+
+/-- The full smoothed detector is a single contour integral of the
+factorized L-function and Graham mollifier on the right line. This is the
+arithmetic starting value for shifting the scaled detector through a zero. -/
+theorem graham_product_perron {q U V X : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X) (ρ : ℂ) {c : ℝ}
+    (hc : 0 < c) (hline : 1 < ρ.re + c) :
+    (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+      χ n * (n : ℂ) ^ (-ρ) * ((1 - (n : ℝ) / X : ℝ) : ℂ)) =
+      (2 * Real.pi : ℝ)⁻¹ • ∫ t : ℝ, let z := (c : ℂ) + t * Complex.I
+        χ.LFunction (ρ + z) * (∑ d ∈ Finset.Icc 1 V,
+          (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-(ρ + z))) *
+          (X : ℂ) ^ z / (z * (z + 1)) := by
+  apply (graham_linear_sum_integral χ hU hUV hX ρ hc hline).trans
+  congr 1
+  apply MeasureTheory.integral_congr_ae
+  apply Filter.Eventually.of_forall
+  intro t
+  have hr : 1 < (ρ + ((c : ℂ) + t * Complex.I)).re := by
+    simpa only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+      mul_zero, Complex.ofReal_im, zero_mul, sub_zero, add_zero] using hline
+  dsimp only
+  rw [graham_LSeries_factor χ hU hUV ρ _ hr]
+
+/-- The scaled integrand of the Graham Perron formula at shift ρ.
+The power X^s carries the cutoff through contour shifts, while the two
+denominator factors implement linear smoothing. -/
+noncomputable def grahamPerronIntegrand {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (U V X : ℕ) (ρ s : ℂ) : ℂ :=
+  χ.LFunction (ρ + s) * (∑ d ∈ Finset.Icc 1 V,
+    (Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-(ρ + s))) *
+    (X : ℂ) ^ s / (s * (s + 1))
+
+/-- At a nonprincipal L-zero, the scaled Perron integrand has zero integral
+around any rectangle crossing the origin to the right of minus one.
+The scale factor is entire for positive X. -/
+theorem graham_perron_rectangle {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0) (U V X : ℕ) (hX : 0 < X)
+    (z w : ℂ) (hz : -1 < z.re) (hl : z.re < 0) (hr : 0 < w.re)
+    (hb : z.im < 0) (ht : 0 < w.im) :
+    let G := grahamPerronIntegrand χ U V X ρ
+    (∫ x : ℝ in z.re..w.re, G (x + z.im * Complex.I)) -
+      (∫ x : ℝ in z.re..w.re, G (x + w.im * Complex.I)) +
+      Complex.I • (∫ y : ℝ in z.im..w.im, G (w.re + y * Complex.I)) -
+      Complex.I • (∫ y : ℝ in z.im..w.im, G (z.re + y * Complex.I)) = 0 := by
+  have hd := (differentiable_graham_mollifier χ U V ρ).mul
+    (differentiable_id.const_cpow (Or.inl (Nat.cast_ne_zero.mpr hX.ne' : (X : ℂ) ≠ 0)))
+  simpa only [grahamPerronIntegrand, Pi.mul_apply, id_eq, mul_assoc] using
+    smoothed_detector_rectangle χ hχ hρ _ hd z w hz hl hr hb ht
+
+/-- The scaled horizontal integral is bounded by X^b times the unscaled
+pointwise majorant times the width, uniformly at either sign of the height.
+This yields vanishing horizontal edges for every fixed scale. -/
+theorem graham_perron_horizontal_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    (ρ : ℂ) {a b t δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) (ha : δ ≤ ρ.re + a)
+    (ht : 1 ≤ |t|) :
+    ‖∫ x : ℝ in a..b, grahamPerronIntegrand χ U V X ρ (x + t * Complex.I)‖ ≤
+      ((q : ℝ) * (‖ρ‖ + 1) * V / (δ * |t|) * (X : ℝ) ^ b) * |b - a| := by
+  apply intervalIntegral.norm_integral_le_of_norm_le_const
+  intro x hx
+  rw [Set.uIoc_of_le hab] at hx
+  let s : ℂ := x + t * Complex.I
+  have hre : s.re = x := by simp only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+    Complex.I_re, mul_zero, Complex.ofReal_im, zero_mul, sub_zero, add_zero]
+  have him : s.im = t := by simp only [s, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+    Complex.ofReal_re, Complex.I_im, mul_one, zero_mul, add_zero, zero_add]
+  have hline : δ ≤ (ρ + s).re := by
+    rw [Complex.add_re, hre]; exact ha.trans (add_le_add_right hx.1.le ρ.re)
+  have hg := graham_smoothed_detector_norm_le hq hχ hU hUV ρ s hδ hline (him ▸ ht)
+  have hpow := Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos (α := ℝ).mpr hX) s
+  simp only [Complex.ofReal_natCast, hre] at hpow
+  rw [him] at hg
+  change ‖grahamPerronIntegrand χ U V X ρ s‖ ≤ _
+  rw [grahamPerronIntegrand, mul_div_right_comm, norm_mul, hpow]
+  exact mul_le_mul hg (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX) hx.2)
+    (Real.rpow_nonneg (Nat.cast_nonneg _) _) (by positivity)
+
+/-- Moving the scaled detector from b to a across a zero at finite height
+R costs at most the sum of the two horizontal bounds. The discrepancy
+between the two truncated vertical integrals therefore decays as 1/R. -/
+theorem graham_perron_shift_error {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0)
+    (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X) {a b R δ : ℝ}
+    (ha : -1 < a) (ha' : a < 0) (hb : 0 < b) (hR : 1 ≤ R)
+    (hδ : 0 < δ) (hline : δ ≤ ρ.re + a) :
+    let G := grahamPerronIntegrand χ U V X ρ
+    ‖(∫ y : ℝ in (-R)..R, G (b + y * Complex.I)) -
+      (∫ y : ℝ in (-R)..R, G (a + y * Complex.I))‖ ≤
+      2 * (((q : ℝ) * (‖ρ‖ + 1) * V / (δ * R) * (X : ℝ) ^ b) * |b - a|) := by
+  intro G
+  have hp := zero_lt_one.trans_le hR
+  have hrect := graham_perron_rectangle χ hχ hρ U V X hX ⟨a, -R⟩ ⟨b, R⟩ ha ha' hb
+    (neg_lt_zero.mpr hp) hp
+  let H := fun t : ℝ ↦ ∫ x : ℝ in a..b, G (x + t * Complex.I)
+  let J := fun x : ℝ ↦ ∫ y : ℝ in (-R)..R, G (x + y * Complex.I)
+  change H (-R) - H R + Complex.I • J b - Complex.I • J a = 0 at hrect
+  have he : Complex.I • (J b - J a) = H R - H (-R) := by
+    rw [smul_sub]; linear_combination hrect
+  have hn := congrArg norm he
+  rw [norm_smul, Complex.norm_I, one_mul] at hn
+  have hh (t : ℝ) (ht : |t| = R) := graham_perron_horizontal_le (X := X) hq hχ hU hUV hX ρ
+    (ha'.le.trans hb.le) hδ hline (ht.ge.trans' hR)
+  have htop := hh R (abs_of_pos hp)
+  have hbot := hh (-R) ((abs_neg R).trans (abs_of_pos hp))
+  simp only [abs_neg, abs_of_pos hp] at htop hbot
+  change ‖J b - J a‖ ≤ _
+  rw [hn]
+  exact (norm_sub_le _ _).trans (by linarith only [htop, hbot])
+
+/-- For integrable vertical restrictions, the finite rectangle discrepancy
+tends to zero, giving equality of the full scaled Perron integrals. -/
+theorem graham_perron_shift {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0)
+    (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X) {a b : ℝ}
+    (ha : -1 < a) (ha' : a < 0) (hb : 0 < b) (hline : 0 < ρ.re + a) :
+    let G := grahamPerronIntegrand χ U V X ρ
+    let F := fun (x y : ℝ) ↦ G (x + y * Complex.I)
+    MeasureTheory.Integrable (F a) → MeasureTheory.Integrable (F b) →
+      (∫ y : ℝ, F b y) = ∫ y : ℝ, F a y := by
+  intro G F hia hib
+  let J := fun (x R : ℝ) ↦ ∫ y in (-R)..R, F x y
+  have hi (x : ℝ) (h : MeasureTheory.Integrable (F x)) :
+      Filter.Tendsto (J x) Filter.atTop (nhds (∫ y, F x y)) :=
+    MeasureTheory.intervalIntegral_tendsto_integral h
+      Filter.tendsto_neg_atTop_atBot Filter.tendsto_id
+  let C := 2 * ((q : ℝ) * (‖ρ‖ + 1) * V / (ρ.re + a) * (X : ℝ) ^ b * |b - a|)
+  have hbound : ∀ᶠ R : ℝ in Filter.atTop, ‖J b R - J a R‖ ≤ C / R := by
+    filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with R hR
+    apply (graham_perron_shift_error hq hχ hρ hU hUV hX ha ha' hb hR hline le_rfl).trans_eq
+    dsimp only [C]
+    rw [div_eq_mul_inv, mul_inv_rev]
+    ring
+  have hzero := le_of_tendsto_of_tendsto ((hi b hib).sub (hi a hia)).norm
+    ((tendsto_const_nhds (x := C)).div_atTop Filter.tendsto_id) hbound
+  exact sub_eq_zero.mp (norm_le_zero_iff.mp hzero)
+
+/-- Absolute convergence of the shifted coefficients on the right contour
+makes the scaled product integrable there. Factorization identifies its
+restriction pointwise with the integrable reciprocal Mellin integrand. -/
+theorem integrable_graham_perron_right {q U V X : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X) (ρ : ℂ) {b : ℝ}
+    (hb : 0 < b) (hright : 1 < ρ.re + b) :
+    MeasureTheory.Integrable (fun y : ℝ ↦
+      grahamPerronIntegrand χ U V X ρ (b + y * Complex.I)) := by
+  let a := fun n : ℕ ↦ ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+    χ n * (n : ℂ) ^ (-ρ)
+  have h₀ : a 0 = 0 := by simp only [a, Nat.divisors_zero, Finset.sum_empty,
+    Complex.ofReal_zero, zero_mul]
+  apply (General.integrable_reciprocalMellin_LSeries a h₀ (Nat.cast_pos.mpr hX) hb
+    (summable_graham_shift χ hU hUV ρ hright)).congr
+  apply Filter.Eventually.of_forall
+  intro t
+  have hr : 1 < (ρ + ((b : ℂ) + t * Complex.I)).re := by
+    simpa only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+      mul_zero, Complex.ofReal_im, zero_mul, sub_zero, add_zero] using hright
+  simp only [a, grahamPerronIntegrand, graham_LSeries_factor χ hU hUV ρ _ hr,
+    Complex.ofReal_natCast]
+
+/-- At a zero of a nonprincipal character the finite linearly smoothed sum
+can be evaluated on a negative contour. The right contour supplies Perron
+inversion; right-line integrability follows from absolute convergence. -/
+theorem graham_perron_left {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {ρ : ℂ} (hρ : χ.LFunction ρ = 0)
+    (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X) {a b : ℝ}
+    (ha : -1 < a) (ha' : a < 0) (hb : 0 < b) (hline : 0 < ρ.re + a)
+    (hright : 1 < ρ.re + b) :
+    let G := grahamPerronIntegrand χ U V X ρ
+    let F := fun (x y : ℝ) ↦ G (x + y * Complex.I)
+    MeasureTheory.Integrable (F a) →
+      (∑ n ∈ Finset.Icc 1 X, ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
+        χ n * (n : ℂ) ^ (-ρ) * ((1 - (n : ℝ) / X : ℝ) : ℂ)) =
+        (2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ, F a y := by
+  intro G F hia
+  have hib := integrable_graham_perron_right χ hU hUV hX ρ hb hright
+  apply (graham_product_perron χ hU hUV hX ρ hb hright).trans
+  exact congrArg ((2 * Real.pi : ℝ)⁻¹ • ·)
+    (graham_perron_shift hq hχ hρ hU hUV hX ha ha' hb hline hia hib)
+
+/-- On a vertical line strictly between the two kernel poles, the scaled
+Perron integrand is integrable when the shifted real part is at least 1/2.
+The compact middle is continuous, and the two tails are absolutely integrable.
+The scale has constant modulus along the line. -/
+theorem integrable_graham_perron_left {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V)
+    (hX : 0 < X) (ρ : ℂ) {a : ℝ} (ha : -1 < a) (ha' : a < 0) (hl : 1 / 2 ≤ ρ.re + a) :
+    MeasureTheory.Integrable (fun y : ℝ ↦
+      grahamPerronIntegrand χ U V X ρ (a + y * Complex.I)) := by
+  let s := fun t : ℝ ↦ (⟨a, t⟩ : ℂ)
+  let M := fun z : ℂ ↦ ∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) *
+    χ d * (d : ℂ) ^ (-(ρ + z))
+  let F := fun t ↦ χ.LFunction (ρ + s t) * M (s t) / (s t * (s t + 1))
+  have hs : Continuous s := by
+    have h : Continuous (fun t : ℝ ↦ (a : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (s t))
+  have hm : Continuous M := (differentiable_graham_mollifier χ U V ρ).continuous
+  have hc : Continuous F := by
+    apply (((χ.differentiable_LFunction hχ).continuous.comp (continuous_const.add hs)).mul
+      (hm.comp hs)).div (hs.mul (hs.add continuous_const))
+    intro t
+    apply mul_ne_zero (fun e ↦ ha'.ne (congrArg Complex.re e))
+    intro e
+    have he := congrArg Complex.re e
+    change a + 1 = 0 at he
+    linarith only [he, ha]
+  have hr : MeasureTheory.IntegrableOn F (Set.Ioi 1) := by
+    simpa only [one_mul, s, F, M] using
+      (graham_detector_ray_tail hq hχ hU hUV ρ a 1 1 hl abs_one le_rfl).1
+  have hn : MeasureTheory.IntegrableOn (fun t ↦ F (-t)) (Set.Ioi (-(-1 : ℝ))) := by
+    simpa only [neg_neg, neg_one_mul, s, F, M] using
+      (graham_detector_ray_tail hq hχ hU hUV ρ a (-1) 1 hl (by norm_num only) le_rfl).1
+  have hleft : MeasureTheory.IntegrableOn F (Set.Iio (-1)) := by
+    simpa only [neg_neg] using hn.comp_neg_Iio
+  have hcov : Set.Iio (-1 : ℝ) ∪ Set.Icc (-1) 1 ∪ Set.Ioi 1 = Set.univ := by
+    ext t
+    simp only [Set.mem_union, Set.mem_Iio, Set.mem_Icc, Set.mem_Ioi, Set.mem_univ, iff_true]
+    exact (lt_or_ge t (-1)).elim (fun h ↦ Or.inl (Or.inl h))
+      (fun h ↦ (le_or_gt t 1).elim (fun h' ↦ Or.inl (Or.inr ⟨h, h'⟩)) Or.inr)
+  have hi := (hleft.union (hc.integrableOn_Icc (a := -1) (b := 1))).union hr
+  rw [hcov, MeasureTheory.integrableOn_univ] at hi
+  have hx : Continuous (fun t ↦ (X : ℂ) ^ s t) :=
+    hs.const_cpow (Or.inl (Nat.cast_ne_zero.mpr hX.ne'))
+  have hbound (t : ℝ) : ‖(X : ℂ) ^ s t‖ ≤ (X : ℝ) ^ a := by
+    simpa only [Complex.ofReal_natCast] using
+      (Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos (α := ℝ).mpr hX) (s t)).le
+  apply (hi.mul_bdd hx.aestronglyMeasurable (Filter.Eventually.of_forall hbound)).congr
+  apply Filter.Eventually.of_forall
+  intro t
+  have he := Complex.re_add_im (s t)
+  change (a : ℂ) + t * Complex.I = s t at he
+  simp only [he, grahamPerronIntegrand, F, M, mul_div_right_comm]
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
