@@ -346,4 +346,33 @@ public theorem dual_halfline_scale (f g : ℝ → ℝ) {a : ℝ} (ha : 0 < a) :
   rw [dual_integral_scale_Iic f ha, MeasureTheory.integral_comp_mul_left_Ioi g 0 ha, mul_zero,
     smul_eq_mul, mul_add]
 
+/-- Returning to the Fourier phase with frequency factor `2π` gives the
+unnormalized objective bound with constant `199 / 150`. -/
+public theorem dual_objective_le {F : ℝ → ℂ} (hF : MeasureTheory.Integrable F)
+    (g : ℝ → ℝ) (hreal : ∀ t : ℝ,
+      (g t : ℂ) = ∫ x : ℝ, F x *
+        Complex.exp (-((2 * x * (Real.pi * t) : ℝ) : ℂ) * Complex.I))
+    (hp : MeasureTheory.IntegrableOn
+      (fun t ↦ -(max (-(g (Real.pi⁻¹ * t))) 0 + max (g (Real.pi⁻¹ * t)) 0 / 3) *
+        Real.exp t) (Set.Ioi 0))
+    (h₁ : MeasureTheory.IntegrableOn (fun t ↦ Real.exp t * g (Real.pi⁻¹ * t)) (Set.Iic 0))
+    (h₂ : MeasureTheory.IntegrableOn (fun t ↦ (Real.exp t / 3) * g (Real.pi⁻¹ * t))
+      (Set.Ioc 0 (Real.log (201 / 100)))) :
+    (2 * Real.pi) * ((∫ t in Set.Iic (0 : ℝ), Real.exp (Real.pi * t) * g t) +
+      (∫ t in Set.Ioi (0 : ℝ), -(max (-g t) 0 + max (g t) 0 / 3) * Real.exp (Real.pi * t))) ≤
+        (199 / 150 : ℝ) * ∫ x : ℝ, ‖F x‖ := by
+  have hinv (t : ℝ) : Real.pi * (Real.pi⁻¹ * t) = t := by
+    rw [← mul_assoc, mul_inv_cancel₀ Real.pi_ne_zero, one_mul]
+  have h := dual_rescaled_objective_le hF (fun t ↦ g (Real.pi⁻¹ * t))
+    (fun t ↦ by rw [hreal, hinv]) hp h₁ h₂
+  have hs := dual_halfline_scale
+    (fun t ↦ Real.exp t * g (Real.pi⁻¹ * t))
+    (fun t ↦ -(max (-(g (Real.pi⁻¹ * t))) 0 + max (g (Real.pi⁻¹ * t)) 0 / 3) * Real.exp t)
+    Real.pi_pos
+  have hback (t : ℝ) : Real.pi⁻¹ * (Real.pi * t) = t := by
+    rw [← mul_assoc, inv_mul_cancel₀ Real.pi_ne_zero, one_mul]
+  simp only [hback] at hs
+  rw [hs, ← mul_assoc, mul_assoc 2, mul_inv_cancel₀ Real.pi_ne_zero, mul_one]
+  linarith only [h]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
