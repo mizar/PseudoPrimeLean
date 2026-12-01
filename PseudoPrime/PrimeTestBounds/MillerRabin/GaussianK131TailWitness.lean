@@ -20,8 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Under GRH an odd uniform Korselt triple with logarithm in [8000, 42410]
 has a prime rejecting base at the squared affine tail radius. -/
 theorem uniform_k131_tail_affine_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42410) :
     HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   obtain ⟨lo, hi, a, b, r, c, hmem, ha, hr, hp, hl, hupp, hc, hgap⟩ :=
@@ -43,8 +42,9 @@ theorem uniform_k131_tail_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
         (max ((1 / 4 : ℝ) * Real.log n ^ 2)
           ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
             8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2)))) := by
-  exact (uniform_k131_tail_affine_witness hn ho hu hGRH hL).mono
-    ((k131_tail_scale_sq_le hL.1).trans ((le_max_right _ _).trans (le_max_right _ _)))
+  exact
+    (uniform_k131_tail_affine_witness hn ho hu hGRH hL).mono
+      ((k131_tail_scale_sq_le hL.1).trans ((le_max_right _ _).trans (le_max_right _ _)))
 
 /-- Under GRH, the compressed prefix and both K131 ranges provide a uniform
 Korselt witness through log 42410. Only the witness above that range is supplied separately. -/
@@ -296,8 +296,7 @@ theorem gaussian_criterion_of_final_ranges {n : ℕ} (hn : 1 < n) (ho : Odd n)
       (fun hu hL ↦ uniform_gaussian_of_final_ranges hn ho hu hL hGRH (hmid hu) (hhigh hu))
 
 /-- A nonnegative affine witness radius below 0.519486 L gives coefficient 0.269866. -/
-private theorem affine_radius_sq_le_269866 {y L : ℝ} (hy : 0 ≤ y)
-    (h : y ≤ 519486 / 1000000 * L) :
+private theorem affine_radius_sq_le_269866 {y L : ℝ} (hy : 0 ≤ y) (h : y ≤ 519486 / 1000000 * L) :
     y ^ 2 ≤ (134933 / 500000) * L ^ 2 := by
   have hs := pow_le_pow_left₀ hy h 2
   rw [mul_pow] at hs
@@ -325,8 +324,9 @@ private theorem gaussian_prefix_le_269866 {L : ℝ} (hL : 663 ≤ L) (hu : L ≤
     gaussianWitnessCutoff L ≤ 134933 / 500000 * L ^ 2 := by
   let U : ℝ := 9055 / 4
   have he := Real.add_one_le_exp (-(U / 11000) ^ 2)
-  have hmono := gaussianCutoff_ratio_mono (Set.mem_Ici.mpr hL)
-    (Set.mem_Ici.mpr (by norm_num only [U] : 663 ≤ U)) hu
+  have hmono :=
+    gaussianCutoff_ratio_mono (Set.mem_Ici.mpr hL)
+      (Set.mem_Ici.mpr (by norm_num only [U] : 663 ≤ U)) hu
   apply (div_le_iff₀ (sq_pos_of_pos (by linarith only [hL] : 0 < L))).mp
   apply hmono.trans
   change gaussianWitnessCutoff U / U ^ 2 ≤ 134933 / 500000
@@ -341,30 +341,38 @@ theorem witness_269866_to42410 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pri
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 42410) :
     HasRejectingPrime n (max 2 (134933 / 500000 * Real.log n ^ 2)) := by
   by_cases hq : Real.log n ≤ 663 ∨ ¬UniformKorseltTriple n
-  · exact (quarter_witness_to663 hn ho hc hGRH hq).mono (max_le_max_left _
-      (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
+  · exact
+      (quarter_witness_to663 hn ho hc hGRH hq).mono
+        (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
   have hL := le_of_not_ge (fun h => hq (Or.inl h))
   have hukt := Classical.not_not.mp (fun h => hq (Or.inr h))
   by_cases hpre : Real.log n ≤ 9055 / 4
-  · have hw := uniform_gaussian_to_k131_cutoff hn ho hukt hL hGRH
-      (fun _ hh => (not_lt_of_ge hU hh).elim)
+  · have hw :=
+      uniform_gaussian_to_k131_cutoff hn ho hukt hL hGRH (fun _ hh => (not_lt_of_ge hU hh).elim)
     exact hw.mono ((gaussian_prefix_le_269866 hL hpre).trans (le_max_right _ _))
   by_cases hmid : Real.log n ≤ 8000
   · have hm := And.intro (le_of_not_ge hpre) hmid
-    exact (uniform_k131_gaussian_witness hn ho hukt hGRH hm).mono
-      ((k131_bridge_sq_le_269866 hm).trans (le_max_right _ _))
+    exact
+      (uniform_k131_gaussian_witness hn ho hukt hGRH hm).mono
+        ((k131_bridge_sq_le_269866 hm).trans (le_max_right _ _))
   have ht := And.intro (le_of_not_ge hmid) hU
-  exact (uniform_k131_tail_affine_witness hn ho hukt hGRH ht).mono
-    ((k131_tail_sq_le_269866 ht).trans (le_max_right _ _))
+  exact
+    (uniform_k131_tail_affine_witness hn ho hukt hGRH ht).mono
+      ((k131_tail_sq_le_269866 ht).trans (le_max_right _ _))
 
 /-- Under GRH, testing prime bases through max(2, 0.269866 (log n)²)
 characterizes odd primes n > 1 throughout log n ≤ 42410. -/
 theorem criterion_269866_to42410 {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 42410) :
-    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ max 2 (134933 / 500000 * Real.log n ^ 2) →
-      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
-  refine ⟨fun hpass => ?_, fun hp p hprime hbound => prime_pass_of_log_sq ho hp hprime
-    (hbound.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log (n : ℝ))])))⟩
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ max 2 (134933 / 500000 * Real.log n ^ 2) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
+  refine
+    ⟨fun hpass => ?_, fun hp p hprime hbound =>
+      prime_pass_of_log_sq ho hp hprime
+        (hbound.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log (n : ℝ))])))⟩
   by_contra hc
   obtain ⟨p, hp, hb, hf⟩ := witness_269866_to42410 hn ho hc hGRH hU
   exact hf (hpass p hp hb)

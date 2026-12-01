@@ -1847,23 +1847,27 @@ theorem bounded_bases_of_two_stage_margins {J D Xθ z X Y s : ℕ} (W : Finset �
 60t and R gives a passing Carmichael witness at any admissible even scale Y.
 The narrow supply is used only at Y; the margin pays for forbidden primes and rank. -/
 theorem bounded_bases_of_mixed_seed {J D Xθ L R Y s K : ℕ} (W : Finset ℕ) (hJ : 1 ≤ J)
-    (hsupply : AnalyticNumberTheory.AGP.NarrowThetaSupply J D Xθ) (hs : 0 < s)
-    (hR : 2 ≤ R) (hsq : Squarefree L) (hlower : s ≤ 2 * L.primeFactors.card)
-    (hc : L.primeFactors.card ≤ s) (hp : ∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ R)
-    (hcap : totientProductCap L ≤ K) (hY : Xθ ≤ Y) (hlarge : 2 ^ 56 ≤ Y)
-    (heven : Even Y) (hpow : (4 * R ^ s) ^ J ≤ Y) (hW : ∀ b ∈ W, 0 < b)
-    (hmargin : (2 ^ squareClassRank W * (K - 1) : ℕ) +
-        4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) / (Y : ℝ) ^ 3 <
-      (1 / ((s : ℝ) * Real.log R + 3 * Real.log Y) - 7 / (150 * Real.log Y)) *
-        ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ)) :
-    ∃ n : ℕ, n ≤ (R ^ s * Y ^ 3) ^ K ∧
-      Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    (hsupply : AnalyticNumberTheory.AGP.NarrowThetaSupply J D Xθ) (hs : 0 < s) (hR : 2 ≤ R)
+    (hsq : Squarefree L) (hlower : s ≤ 2 * L.primeFactors.card) (hc : L.primeFactors.card ≤ s)
+    (hp : ∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ R) (hcap : totientProductCap L ≤ K) (hY : Xθ ≤ Y)
+    (hlarge : 2 ^ 56 ≤ Y) (heven : Even Y) (hpow : (4 * R ^ s) ^ J ≤ Y) (hW : ∀ b ∈ W, 0 < b)
+    (hmargin :
+      (2 ^ squareClassRank W * (K - 1) : ℕ) +
+          4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) / (Y : ℝ) ^ 3 <
+        (1 / ((s : ℝ) * Real.log R + 3 * Real.log Y) - 7 / (150 * Real.log Y)) *
+          ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ)) :
+    ∃ n : ℕ,
+      n ≤ (R ^ s * Y ^ 3) ^ K ∧
+        Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   have hposL := Nat.pos_of_ne_zero hsq.ne_zero
-  obtain ⟨p, hmem⟩ := Finset.card_pos.mp (show 0 < L.primeFactors.card by
-    by_contra! h; linarith only [hlower, hs, h])
+  obtain ⟨p, hmem⟩ :=
+    Finset.card_pos.mp
+      (show 0 < L.primeFactors.card by
+        by_contra! h; linarith only [hlower, hs, h])
   have hbig : 4 < p := by linarith only [(hp p hmem).1, hs]
-  have hL := (by decide : 2 < 4).trans (hbig.trans_le (Nat.le_of_dvd hposL
-    (Nat.dvd_of_mem_primeFactors hmem)))
+  have hL :=
+    (by decide : 2 < 4).trans
+      (hbig.trans_le (Nat.le_of_dvd hposL (Nat.dvd_of_mem_primeFactors hmem)))
   have hL4 : L.Coprime 4 := by
     by_contra hn
     obtain ⟨q, hq, hqL, hq4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hn
@@ -1873,10 +1877,13 @@ theorem bounded_bases_of_mixed_seed {J D Xθ L R Y s K : ℕ} (W : Finset ℕ) (
   rw [ArithmeticFunction.carmichael_of_prime (Nat.prime_of_mem_primeFactors hmem)] at hld
   have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
     (show 3 ≤ p - 1 from Nat.le_sub_of_add_le hbig.le).trans
-      (Nat.le_of_dvd (Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient _)
-        (Nat.totient_pos.mpr hposL)) hld)
-  have hLR : L ≤ R ^ s := (Nat.prod_primeFactors_of_squarefree hsq ▸
-    Finset.prod_le_pow_card L.primeFactors id R (fun q hq ↦ (hp q hq).2)).trans
+      (Nat.le_of_dvd
+        (Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient _)
+          (Nat.totient_pos.mpr hposL))
+        hld)
+  have hLR : L ≤ R ^ s :=
+    (Nat.prod_primeFactors_of_squarefree hsq ▸
+          Finset.prod_le_pow_card L.primeFactors id R (fun q hq ↦ (hp q hq).2)).trans
       (Nat.pow_le_pow_right (by linarith only [hR]) hc)
   have hRs : 0 < R ^ s := hposL.trans_le hLR
   have hrec : (∑ p ∈ L.primeFactors, ((p : ℝ) - 1)⁻¹) ≤ 1 / 60 := by
@@ -1885,19 +1892,21 @@ theorem bounded_bases_of_mixed_seed {J D Xθ L R Y s K : ℕ} (W : Finset ℕ) (
       _ ≤ ∑ _p ∈ L.primeFactors, (60 * (s : ℝ))⁻¹ := by
         apply Finset.sum_le_sum
         intro q hq
-        have h : 60 * (s : ℝ) + 1 ≤ q := by
-          exact_mod_cast (show 60 * s + 1 ≤ q from (hp q hq).1)
+        have h : 60 * (s : ℝ) + 1 ≤ q := by exact_mod_cast (show 60 * s + 1 ≤ q from (hp q hq).1)
         exact (inv_anti₀ (mul_pos (by norm_num only) ht) (by linarith only [h]))
       _ ≤ (s : ℝ) * (60 * (s : ℝ))⁻¹ := by
         rw [Finset.sum_const, nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) (inv_nonneg.mpr (by positivity))
       _ = _ := by field_simp [ht.ne']
-  obtain ⟨A, hA, hd, hθ⟩ := AnalyticNumberTheory.AGP.proper_divisors_of_narrow_supply hsupply hY
-    ((Nat.pow_le_pow_left (Nat.mul_le_mul_left 4 hLR) _).trans hpow) hsq hL4 rfl
+  obtain ⟨A, hA, hd, hθ⟩ :=
+    AnalyticNumberTheory.AGP.proper_divisors_of_narrow_supply hsupply hY
+      ((Nat.pow_le_pow_left (Nat.mul_le_mul_left 4 hLR) _).trans hpow) hsq hL4 rfl
   have hhalf : s / 2 ≤ L.primeFactors.card :=
     (Nat.div_le_div_right hlower).trans_eq (Nat.mul_div_cancel_left _ (by decide : 0 < 2))
-  have hcard := (Nat.sub_le_sub_right (Nat.pow_le_pow_right (by decide : 0 < 2)
-    (Nat.sub_le_sub_right hhalf D)) 1).trans hA
+  have hcard :=
+    (Nat.sub_le_sub_right (Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.sub_le_sub_right hhalf D))
+          1).trans
+      hA
   have hRsY : R ^ s ≤ Y :=
     (Nat.le_mul_of_pos_left _ (by decide : 0 < 4)).trans
       ((Nat.le_self_pow (Nat.ne_of_gt hJ) _).trans hpow)
@@ -1966,16 +1975,29 @@ theorem bounded_bases_of_mixed_seed {J D Xθ L R Y s K : ℕ} (W : Finset ℕ) (
 /-- Choose the unconditional narrow supply once for all first-stage seeds and base sets.
 At its least admissible even scale the explicit divisor margin suffices for a witness. -/
 theorem bounded_bases_of_mixed_margin :
-    ∃ J D Xθ : ℕ, 2 ≤ J ∧ ∀ {L R s K : ℕ} (W : Finset ℕ),
-      0 < s → 2 ≤ R → Squarefree L → s ≤ 2 * L.primeFactors.card → L.primeFactors.card ≤ s →
-      (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ R) → totientProductCap L ≤ K →
-      (∀ b ∈ W, 0 < b) →
-      let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ R s
-      (2 ^ squareClassRank W * (K - 1) : ℕ) +
-        4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) / (Y : ℝ) ^ 3 <
-        251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
-      ∃ n : ℕ, n ≤ (R ^ s * Y ^ 3) ^ K ∧
-        Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    ∃ J D Xθ : ℕ,
+      2 ≤ J ∧
+        ∀ {L R s K : ℕ} (W : Finset ℕ),
+          0 < s →
+            2 ≤ R →
+              Squarefree L →
+                s ≤ 2 * L.primeFactors.card →
+                  L.primeFactors.card ≤ s →
+                    (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ R) →
+                      totientProductCap L ≤ K →
+                        (∀ b ∈ W, 0 < b) →
+                          let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ R s
+                          (2 ^ squareClassRank W * (K - 1) : ℕ) +
+                                4 *
+                                    ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s :
+                                        ℕ) :
+                                      ℝ) /
+                                  (Y : ℝ) ^ 3 <
+                              251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
+                            ∃ n : ℕ,
+                              n ≤ (R ^ s * Y ^ 3) ^ K ∧
+                                Nat.IsCarmichael n ∧
+                                ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   obtain ⟨J, D, Xθ, hJ, hθ⟩ := AnalyticNumberTheory.AGP.exists_unconditional_narrow_theta_supply
   refine ⟨J, D, Xθ, hJ, ?_⟩
   intro L R s K W hs hR hsq hl hc hp hcap hW Y hm
@@ -1983,38 +2005,58 @@ theorem bounded_bases_of_mixed_margin :
   have hlarge := ((le_max_left (2 ^ 56) Xθ).trans (le_max_left _ _)).trans hy
   have hstart := ((le_max_right (2 ^ 56) Xθ).trans (le_max_left _ _)).trans hy
   have hpow := (le_max_right _ _).trans hy
-  have hnet := AnalyticNumberTheory.AGP.mixedSeedScale_margin hJ hR
-    ((by decide : 1 < (2 : ℕ) ^ 56).trans_le hlarge) hpow
-  exact bounded_bases_of_mixed_seed W ((by decide : 1 ≤ 2).trans hJ) hθ hs hR hsq hl hc hp hcap
-    hstart hlarge heven hpow hW (hm.trans_le (mul_le_mul_of_nonneg_right hnet (Nat.cast_nonneg _)))
+  have hnet :=
+    AnalyticNumberTheory.AGP.mixedSeedScale_margin hJ hR
+      ((by decide : 1 < (2 : ℕ) ^ 56).trans_le hlarge) hpow
+  exact
+    bounded_bases_of_mixed_seed W ((by decide : 1 ≤ 2).trans hJ) hθ hs hR hsq hl hc hp hcap hstart
+      hlarge heven hpow hW (hm.trans_le (mul_le_mul_of_nonneg_right hnet (Nat.cast_nonneg _)))
 
 /-- For positive exponential scale parameters and sufficiently large z, every admissible seed
 whose totient product cap is at most exp((β + ε)z) and whose divisor margin covers W
 produces a Carmichael number passing W below the double exponential of (β + 2ε)z.
 The narrow-supply constants and the threshold in z are uniform over the seeds and bases. -/
 theorem eventually_bounded_mixed_bases :
-    ∃ J D Xθ : ℕ, 2 ≤ J ∧ ∀ {a ρ ε : ℝ}, 0 < a → 0 < ρ → 0 < ε → ∀ β : ℝ,
-      ∀ᶠ z : ℕ in Filter.atTop,
-        let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
-        let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
-        let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ x s
-        ∀ {L : ℕ} (W : Finset ℕ), Squarefree L → s ≤ 2 * L.primeFactors.card →
-          L.primeFactors.card ≤ s → (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ x) →
-          let K := totientProductCap L
-          (K : ℝ) ≤ Real.exp ((β + ε) * z) → (∀ b ∈ W, 0 < b) →
-          (2 ^ squareClassRank W * (K - 1) : ℕ) +
-            4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) /
-              (Y : ℝ) ^ 3 < 251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
-          ∃ n : ℕ, (n : ℝ) ≤ Real.exp (Real.exp ((β + 2 * ε) * z)) ∧
-            Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    ∃ J D Xθ : ℕ,
+      2 ≤ J ∧
+        ∀ {a ρ ε : ℝ},
+          0 < a →
+            0 < ρ →
+              0 < ε →
+                ∀ β : ℝ,
+                  ∀ᶠ z : ℕ in Filter.atTop,
+                    let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+                    let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+                    let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ x s
+                    ∀ {L : ℕ} (W : Finset ℕ),
+                      Squarefree L →
+                        s ≤ 2 * L.primeFactors.card →
+                          L.primeFactors.card ≤ s →
+                            (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ x) →
+                              let K := totientProductCap L
+                              (K : ℝ) ≤ Real.exp ((β + ε) * z) →
+                                (∀ b ∈ W, 0 < b) →
+                                (2 ^ squareClassRank W * (K - 1) : ℕ) +
+                                    4 *
+                                        ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W +
+                                              s :
+                                            ℕ) :
+                                          ℝ) /
+                                      (Y : ℝ) ^ 3 <
+                                  251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
+                                ∃ n : ℕ,
+                                  (n : ℝ) ≤ Real.exp (Real.exp ((β + 2 * ε) * z)) ∧
+                                    Nat.IsCarmichael n ∧
+                                    ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   obtain ⟨J, D, Xθ, hJ, hfinite⟩ := bounded_bases_of_mixed_margin
   refine ⟨J, D, Xθ, hJ, ?_⟩
   intro a ρ ε ha hρ hε β
-  have hx := tendsto_nat_floor_atTop.comp
-    (Real.tendsto_exp_atTop.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ))
+  have hx :=
+    tendsto_nat_floor_atTop.comp
+      (Real.tendsto_exp_atTop.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ))
   filter_upwards [AnalyticNumberTheory.AGP.eventually_mixed_witness_size ha hρ hε β
-    ((by decide : 0 < 2).trans_le hJ) Xθ, hx.eventually_ge_atTop 2,
-    AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha,
+      ((by decide : 0 < 2).trans_le hJ) Xθ,
+    hx.eventually_ge_atTop 2, AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha,
     Filter.eventually_ge_atTop (1 : ℕ)] with z hsize hxz hsz hz
   intro s x Y L W hsq hl hc hp K hcap hW hm
   obtain ⟨n, hn, hpass⟩ := hfinite W (hz.trans hsz) hxz hsq hl hc hp (le_refl K) hW hm

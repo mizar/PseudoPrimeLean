@@ -356,12 +356,16 @@ theorem smooth_seed_margins_225088 :
     let c : ℝ := 6526717 / 10000000
     c < seedEntropy r ∧ 1 + (1 - θ) * ρ < (225088 / 100000) * c := by
   intro r θ ρ c
-  have hr := (Analysis.rationalLogIntervalCheck_sound (by decide +kernel :
-    Analysis.rationalLogIntervalCheck (358709 / 1000000) 0 48 (-2) (-102524380 / 100000000) =
-      true)).2
-  have hs := (Analysis.rationalLogIntervalCheck_sound (by decide +kernel :
-    Analysis.rationalLogIntervalCheck (641291 / 1000000) 0 30 (-1) (-44427194 / 100000000) =
-      true)).2
+  have hr :=
+    (Analysis.rationalLogIntervalCheck_sound
+        (by decide +kernel :
+          Analysis.rationalLogIntervalCheck (358709 / 1000000) 0 48 (-2) (-102524380 / 100000000) =
+            true)).2
+  have hs :=
+    (Analysis.rationalLogIntervalCheck_sound
+        (by decide +kernel :
+          Analysis.rationalLogIntervalCheck (641291 / 1000000) 0 30 (-1) (-44427194 / 100000000) =
+            true)).2
   norm_num only [Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat] at hr hs
   constructor
   · unfold seedEntropy

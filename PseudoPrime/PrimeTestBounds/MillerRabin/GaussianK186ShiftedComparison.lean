@@ -20,8 +20,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- At fixed cutoff height only the conductor term varies with the input logarithm. -/
 theorem k186_envelope_translate (C L x ε : ℝ) :
     k186FiniteEnvelope C (L + ε) x - k186FiniteEnvelope C L x =
-      2 * ε * (Real.exp (-(11 / 4 : ℝ) * (5 + x)) *
-        HighGaussianKernel.k186.realProfile.eval (5 + x)) := by
+      2 * ε *
+        (Real.exp (-(11 / 4 : ℝ) * (5 + x)) *
+          HighGaussianKernel.k186.realProfile.eval (5 + x)) := by
   unfold k186FiniteEnvelope
   ring
 
@@ -29,8 +30,7 @@ theorem k186_envelope_translate (C L x ε : ℝ) :
 input retains the old certified gap and an additional seven two-thousandths. -/
 theorem k186_shifted_forward_gap (hRH : RiemannHypothesis) {x : ℝ} (hx : 30 ≤ x) :
     let L := Real.exp (x / 2) / gaussianK186FarScale + 131 / 100
-    k186FiniteGap x + 7 / 2000 ≤ k186FiniteForward x -
-      (3 / 8 * L + k186FiniteLoss L x) := by
+    k186FiniteGap x + 7 / 2000 ≤ k186FiniteForward x - (3 / 8 * L + k186FiniteLoss L x) := by
   let L₀ := Real.exp (x / 2) / gaussianK186FarScale
   have ht := k186_envelope_translate 78548 L₀ x (131 / 100)
   have hm := k186_shift_margin (z := 5 + x) (by linarith only [hx])

@@ -932,39 +932,45 @@ theorem uniform_witness_of_large_divisor_theta :
 /-- Good first-stage divisors of the primorial supply a squarefree seed whose actual
 totient product cap has rate at most 1 + (1 - α)ρ plus arbitrary positive slack.
 The seed factors lie in the interval needed by the mixed witness construction. -/
-theorem eventually_capped_seed_of_good_theta {a c ρ α ε : ℝ} (ha : 0 < a) (hac : a < c)
-    (hρ : 0 < ρ) (hα : α < 1) (hε : 0 < ε) :
+theorem eventually_capped_seed_of_good_theta {a c ρ α ε : ℝ} (ha : 0 < a) (hac : a < c) (hρ : 0 < ρ)
+    (hα : α < 1) (hε : 0 < ε) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let X := Real.exp (ρ * (z : ℝ))
       let u := X ^ (1 - α)
       let v := (z : ℝ) / Real.log z
       let s := ⌊Real.exp (a * v)⌋₊
       let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-      ∀ G : Finset ℕ, Real.exp (c * v) ≤ G.card →
-        (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
-        (∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
-        ∃ L : ℕ, Squarefree L ∧ L.primeFactors.card = s ∧
-          (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ ⌊X⌋₊) ∧
-          (totientProductCap L : ℝ) ≤ Real.exp ((1 + (1 - α) * ρ + ε) * z) := by
+      ∀ G : Finset ℕ,
+        Real.exp (c * v) ≤ G.card →
+          (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
+          (∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
+          ∃ L : ℕ,
+            Squarefree L ∧
+              L.primeFactors.card = s ∧
+              (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ ⌊X⌋₊) ∧
+              (totientProductCap L : ℝ) ≤ Real.exp ((1 + (1 - α) * ρ + ε) * z) := by
   filter_upwards [AnalyticNumberTheory.AGP.eventually_exact_seed_of_good_theta ha hac hρ hα,
     AnalyticNumberTheory.AGP.eventually_seed_concentration (b := a) hρ.le (sub_nonneg.mpr hα.le) hε,
-    AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha, Filter.eventually_ge_atTop (1 : ℕ)]
-    with z hseed hbound hsz hz
+    AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha,
+    Filter.eventually_ge_atTop (1 : ℕ)] with z hseed hbound hsz hz
   intro X u v s N G hcard hd ht
   obtain ⟨k, L, hk, hkK, hsq, hc, hlam, hp⟩ :=
     hseed (NumberTheory.PrimeProducts.primeProductLE_pos z) G hcard hd ht
-  have hb := hbound k L hk hkK hlam hsq (hc ▸ Nat.floor_le (Real.exp_pos _).le)
-    (fun p h => (Nat.cast_le.mpr (hp p h).2).trans (Nat.floor_le (Real.exp_pos _).le))
+  have hb :=
+    hbound k L hk hkK hlam hsq (hc ▸ Nat.floor_le (Real.exp_pos _).le)
+      (fun p h => (Nat.cast_le.mpr (hp p h).2).trans (Nat.floor_le (Real.exp_pos _).le))
   have hpos := Nat.pos_of_ne_zero hsq.ne_zero
   obtain ⟨p, hmem⟩ := Finset.card_pos.mp (hc.symm ▸ hz.trans hsz)
   have hld := ArithmeticFunction.carmichael_dvd (Nat.dvd_of_mem_primeFactors hmem)
   rw [ArithmeticFunction.carmichael_of_prime (Nat.prime_of_mem_primeFactors hmem)] at hld
   have hm : 3 ≤ ArithmeticFunction.carmichael L := by
     have hp3 : 3 + 1 ≤ p := by linarith only [(hp p hmem).1, hz.trans hsz]
-    exact (Nat.le_sub_of_add_le hp3).trans (Nat.le_of_dvd
-      (Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient _)
-        (Nat.totient_pos.mpr hpos))
-      hld)
+    exact
+      (Nat.le_sub_of_add_le hp3).trans
+        (Nat.le_of_dvd
+          (Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient _)
+            (Nat.totient_pos.mpr hpos))
+          hld)
   refine ⟨L, hsq, hc, hp, (Nat.cast_le.mpr (totientProductCap_le_concentration hpos hm)).trans ?_⟩
   have hlog := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr hpos)
   exact (Nat.floor_le (mul_nonneg (Nat.cast_nonneg _) hlog)).trans hb
@@ -972,25 +978,41 @@ theorem eventually_capped_seed_of_good_theta {a c ρ α ε : ℝ} (ha : 0 < a) (
 /-- Good divisors of the primorial and a numerical second-stage margin give a Carmichael
 witness passing every base in W. The margin uses an explicit cap independent of the seed. -/
 theorem eventually_witness_of_good_theta :
-    ∃ J D Xθ : ℕ, 2 ≤ J ∧ ∀ {a c ρ α ε : ℝ}, 0 < a → a < c → 0 < ρ → α < 1 → 0 < ε →
-      ∀ᶠ z : ℕ in Filter.atTop,
-        let X := Real.exp (ρ * (z : ℝ))
-        let u := X ^ (1 - α)
-        let v := (z : ℝ) / Real.log z
-        let s := ⌊Real.exp (a * v)⌋₊
-        let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-        let β := 1 + (1 - α) * ρ
-        let K := ⌊Real.exp ((β + ε) * z)⌋₊
-        let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ ⌊X⌋₊ s
-        ∀ G W : Finset ℕ, Real.exp (c * v) ≤ G.card →
-          (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
-          (∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
-          (∀ b ∈ W, 0 < b) →
-          (2 ^ squareClassRank W * (K - 1) : ℕ) +
-            4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) /
-              (Y : ℝ) ^ 3 < 251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
-          ∃ n : ℕ, (n : ℝ) ≤ Real.exp (Real.exp ((β + 2 * ε) * z)) ∧
-            Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    ∃ J D Xθ : ℕ,
+      2 ≤ J ∧
+        ∀ {a c ρ α ε : ℝ},
+          0 < a →
+            a < c →
+              0 < ρ →
+                α < 1 →
+                  0 < ε →
+                    ∀ᶠ z : ℕ in Filter.atTop,
+                      let X := Real.exp (ρ * (z : ℝ))
+                      let u := X ^ (1 - α)
+                      let v := (z : ℝ) / Real.log z
+                      let s := ⌊Real.exp (a * v)⌋₊
+                      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+                      let β := 1 + (1 - α) * ρ
+                      let K := ⌊Real.exp ((β + ε) * z)⌋₊
+                      let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ ⌊X⌋₊ s
+                      ∀ G W : Finset ℕ,
+                        Real.exp (c * v) ≤ G.card →
+                          (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
+                          (∀ d ∈ G,
+                            u / 2 ≤
+                              AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
+                          (∀ b ∈ W, 0 < b) →
+                          (2 ^ squareClassRank W * (K - 1) : ℕ) +
+                              4 *
+                                  ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s :
+                                      ℕ) :
+                                    ℝ) /
+                                (Y : ℝ) ^ 3 <
+                            251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
+                          ∃ n : ℕ,
+                            (n : ℝ) ≤ Real.exp (Real.exp ((β + 2 * ε) * z)) ∧
+                              Nat.IsCarmichael n ∧
+                              ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   obtain ⟨J, D, Xθ, hJ, hw⟩ := eventually_bounded_mixed_bases
   refine ⟨J, D, Xθ, hJ, ?_⟩
   intro a c ρ α ε ha hac hρ hα hε
@@ -1000,24 +1022,26 @@ theorem eventually_witness_of_good_theta :
   obtain ⟨L, hsq, hc, hp, hcap⟩ := hseed G hcard hd ht
   have hK : totientProductCap L ≤ K := Nat.le_floor hcap
   have hbudget := Nat.mul_le_mul_left (2 ^ squareClassRank W) (Nat.sub_le_sub_right hK 1)
-  exact hpass W hsq (hc.symm.le.trans (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)))
-    hc.le hp hcap hW
-    ((add_le_add (Nat.cast_le (α := ℝ).mpr hbudget) (le_refl _)).trans_lt hm)
+  exact
+    hpass W hsq (hc.symm.le.trans (Nat.le_mul_of_pos_left _ (by decide : 0 < 2))) hc.le hp hcap hW
+      ((add_le_add (Nat.cast_le (α := ℝ).mpr hbudget) (le_refl _)).trans_lt hm)
 
 /-- Below the smaller exponential height scale the mixed sieve margin holds uniformly
 over base sets. The larger seed exponent absorbs the product cap and both exclusion terms. -/
-theorem eventually_mixed_height_margin {a b ρ : ℝ} (hb : 0 < b) (hba : b < a) (hρ : 0 < ρ)
-    (γ : ℝ) {J : ℕ} (hJ : 0 < J) (D Xθ : ℕ) :
+theorem eventually_mixed_height_margin {a b ρ : ℝ} (hb : 0 < b) (hba : b < a) (hρ : 0 < ρ) (γ : ℝ)
+    {J : ℕ} (hJ : 0 < J) (D Xθ : ℕ) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let w := (z : ℝ) / Real.log z
       let s := ⌊Real.exp (a * w)⌋₊
       let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
       let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ x s
       let K := ⌊Real.exp (γ * z)⌋₊
-      ∀ W : Finset ℕ, structuralHeight 0 W ≤ Real.exp (b * w) →
-        (2 ^ squareClassRank W * (K - 1) : ℕ) +
-          4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) /
-            (Y : ℝ) ^ 3 < 251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) := by
+      ∀ W : Finset ℕ,
+        structuralHeight 0 W ≤ Real.exp (b * w) →
+          (2 ^ squareClassRank W * (K - 1) : ℕ) +
+              4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) /
+                (Y : ℝ) ^ 3 <
+            251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) := by
   filter_upwards [AnalyticNumberTheory.AGP.eventually_mixed_net_growth hb hba hρ 4 hJ D Xθ,
     AnalyticNumberTheory.AGP.eventually_sq_le_seed_count hb,
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop γ,
@@ -1028,38 +1052,43 @@ theorem eventually_mixed_height_margin {a b ρ : ℝ} (hb : 0 < b) (hba : b < a)
   have hz₁ : (1 : ℝ) ≤ z := Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hz)
   have hsq' : (z : ℝ) ^ 2 ≤ E := hsq.trans (Nat.floor_le (Real.exp_pos _).le)
   have hzE : (z : ℝ) ≤ E := (le_self_pow₀ hz₁ (by decide : 2 ≠ 0)).trans hsq'
-  have hγE := (mul_le_mul_of_nonneg_right hγ (Nat.cast_nonneg z)).trans
-    ((sq (z : ℝ)).symm.le.trans hsq')
+  have hγE :=
+    (mul_le_mul_of_nonneg_right hγ (Nat.cast_nonneg z)).trans ((sq (z : ℝ)).symm.le.trans hsq')
   let ν := AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W
   have hl := Real.log_nonneg (show 1 ≤ (ν : ℝ) + 2 by linarith only [Nat.cast_nonneg (α := ℝ) ν])
   change 0 + (squareClassRank W : ℝ) + Real.log ((ν : ℝ) + 2) ≤ E at hH
   have hr : (squareClassRank W : ℝ) ≤ E := by linarith only [hH, hl]
   have hν : (ν : ℝ) ≤ Real.exp E := by
-    have h := (Real.log_le_iff_le_exp (show 0 < (ν : ℝ) + 2 by
-      linarith only [Nat.cast_nonneg (α := ℝ) ν])).mp
-      (show Real.log ((ν : ℝ) + 2) ≤ E by
-        linarith only [hH, Nat.cast_nonneg (α := ℝ) (squareClassRank W)])
+    have h :=
+      (Real.log_le_iff_le_exp
+            (show 0 < (ν : ℝ) + 2 by linarith only [Nat.cast_nonneg (α := ℝ) ν])).mp
+        (show Real.log ((ν : ℝ) + 2) ≤ E by
+          linarith only [hH, Nat.cast_nonneg (α := ℝ) (squareClassRank W)])
     linarith only [h]
-  have hs : (s : ℝ) ≤ Real.exp E := (Nat.floor_le (Real.exp_pos _).le).trans
-    (((le_mul_of_one_le_left (Real.exp_pos _).le hz₁).trans hlin).trans
-      (Real.exp_le_exp.mpr (show 1 * (z : ℝ) ≤ E by simpa only [one_mul] using hzE)))
+  have hs : (s : ℝ) ≤ Real.exp E :=
+    (Nat.floor_le (Real.exp_pos _).le).trans
+      (((le_mul_of_one_le_left (Real.exp_pos _).le hz₁).trans hlin).trans
+        (Real.exp_le_exp.mpr (show 1 * (z : ℝ) ≤ E by simpa only [one_mul] using hzE)))
   have h2 : (2 : ℝ) ≤ Real.exp 1 := by
     simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
   have hrank := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 2) h2 (squareClassRank W)
   rw [← Real.exp_natCast_mul, mul_one] at hrank
-  have hk : ((K - 1 : ℕ) : ℝ) ≤ Real.exp E := (Nat.cast_le.mpr (Nat.sub_le K 1)).trans
-    ((Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr hγE))
-  have hprod := mul_le_mul (hrank.trans (Real.exp_le_exp.mpr hr)) hk
-    (Nat.cast_nonneg _) (Real.exp_pos E).le
-  have hY := ((le_max_left (2 ^ 56) Xθ).trans (le_max_left _ _)).trans
-    (AnalyticNumberTheory.AGP.mixedSeedScale_bounds J Xθ x s).2.1
+  have hk : ((K - 1 : ℕ) : ℝ) ≤ Real.exp E :=
+    (Nat.cast_le.mpr (Nat.sub_le K 1)).trans
+      ((Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr hγE))
+  have hprod :=
+    mul_le_mul (hrank.trans (Real.exp_le_exp.mpr hr)) hk (Nat.cast_nonneg _) (Real.exp_pos E).le
+  have hY :=
+    ((le_max_left (2 ^ 56) Xθ).trans (le_max_left _ _)).trans
+      (AnalyticNumberTheory.AGP.mixedSeedScale_bounds J Xθ x s).2.1
   have hYr : (4 : ℝ) ≤ Y := by exact_mod_cast (show 4 ≤ Y from (by decide : 4 ≤ 2 ^ 56).trans hY)
-  have hden := hYr.trans
-    (le_self_pow₀ (show (1 : ℝ) ≤ Y by linarith only [hYr]) (by decide : 3 ≠ 0))
+  have hden :=
+    hYr.trans (le_self_pow₀ (show (1 : ℝ) ≤ Y by linarith only [hYr]) (by decide : 3 ≠ 0))
   have hdiv : 4 * ((ν : ℝ) + s) / (Y : ℝ) ^ 3 ≤ (ν : ℝ) + s := by
     apply (div_le_iff₀ (by linarith only [hden])).mpr
-    exact (mul_comm _ _).le.trans (mul_le_mul_of_nonneg_left hden
-      (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
+    exact
+      (mul_comm _ _).le.trans
+        (mul_le_mul_of_nonneg_left hden (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
   have hE3 : 3 ≤ Real.exp E := by
     have h := Real.add_one_le_exp E
     have hz₂ : (2 : ℝ) ≤ z := by exact_mod_cast hz
@@ -1087,16 +1116,20 @@ theorem eventually_height_witness_of_good_theta {a b c ρ α ε : ℝ} (hb : 0 <
       let u := X ^ (1 - α)
       let v := (z : ℝ) / Real.log z
       let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-      ∀ G W : Finset ℕ, Real.exp (c * v) ≤ G.card →
-        (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
-        (∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
-        (∀ b ∈ W, 0 < b) → structuralHeight 0 W ≤ Real.exp (b * v) →
-        ∃ n : ℕ, (n : ℝ) ≤ Real.exp (Real.exp ((1 + (1 - α) * ρ + 2 * ε) * z)) ∧
-          Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+      ∀ G W : Finset ℕ,
+        Real.exp (c * v) ≤ G.card →
+          (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
+          (∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
+          (∀ b ∈ W, 0 < b) →
+          structuralHeight 0 W ≤ Real.exp (b * v) →
+          ∃ n : ℕ,
+            (n : ℝ) ≤ Real.exp (Real.exp ((1 + (1 - α) * ρ + 2 * ε) * z)) ∧
+              Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   obtain ⟨J, D, Xθ, hJ, hw⟩ := eventually_witness_of_good_theta
   filter_upwards [hw (hb.trans hba) hac hρ hα hε,
-    eventually_mixed_height_margin hb hba hρ (1 + (1 - α) * ρ + ε)
-      ((by decide : 0 < 2).trans_le hJ) D Xθ] with z hpass hmargin
+    eventually_mixed_height_margin hb hba hρ (1 + (1 - α) * ρ + ε) ((by decide : 0 < 2).trans_le hJ)
+      D Xθ] with
+    z hpass hmargin
   intro X u v N G W hcard hd ht hW hH
   exact hpass G W hcard hd ht hW (hmargin W hH)
 
@@ -1104,38 +1137,47 @@ theorem eventually_height_witness_of_good_theta {a b c ρ α ε : ℝ} (hb : 0 <
 1 + (1 - α)ρ < Ac. The height offset absorbs the starting scale uniformly in the bases. -/
 theorem uniform_witness_of_good_theta {c ρ α A : ℝ} (hc : 0 < c) (hρ : 0 < ρ) (hα : α < 1)
     (hA : 1 + (1 - α) * ρ < A * c)
-    (hsupply : ∀ᶠ z : ℕ in Filter.atTop,
-      let X := Real.exp (ρ * (z : ℝ))
-      let u := X ^ (1 - α)
-      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-      ∃ G : Finset ℕ, Real.exp (c * (z / Real.log z)) ≤ G.card ∧
-        (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) ∧
-        ∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) :
-    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ j ∈ W, 0 < j) →
-      ∃ n : ℕ, (n : ℝ) ≤ Real.exp
-        ((structuralHeight C W) ^ (A * Real.log (Real.log (structuralHeight C W)))) ∧
-        Nat.IsCarmichael n ∧ ∀ j ∈ W, PrimeTest.StrongMillerRabinPass n (j : ZMod n) := by
+    (hsupply :
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp (ρ * (z : ℝ))
+        let u := X ^ (1 - α)
+        let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+        ∃ G : Finset ℕ,
+          Real.exp (c * (z / Real.log z)) ≤ G.card ∧
+            (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) ∧
+            ∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) :
+    ∃ C > Real.exp (Real.exp 1),
+      ∀ W : Finset ℕ,
+        (∀ j ∈ W, 0 < j) →
+          ∃ n : ℕ,
+            (n : ℝ) ≤
+                Real.exp
+                  ((structuralHeight C W) ^ (A * Real.log (Real.log (structuralHeight C W)))) ∧
+              Nat.IsCarmichael n ∧ ∀ j ∈ W, PrimeTest.StrongMillerRabinPass n (j : ZMod n) := by
   let β := 1 + (1 - α) * ρ
   have hβ : 0 < β := add_pos zero_lt_one (mul_pos (sub_pos.mpr hα) hρ)
   have hApos := pos_of_mul_pos_left (hβ.trans hA) hc.le
-  obtain ⟨b, hl, hbc⟩ := exists_between ((div_lt_iff₀ hApos).mpr
-    (show β < c * A by simpa only [mul_comm c A] using hA))
+  obtain ⟨b, hl, hbc⟩ :=
+    exists_between ((div_lt_iff₀ hApos).mpr (show β < c * A by simpa only [mul_comm c A] using hA))
   have hb := (div_pos hβ hApos).trans hl
   obtain ⟨a, hba, hac⟩ := exists_between hbc
-  obtain ⟨K, hlo, hhi⟩ := exists_between
-    (show 1 / b < A / β by
-      apply (div_lt_div_iff₀ hb hβ).mpr
-      simpa only [one_mul, mul_comm A b] using (div_lt_iff₀ hApos).mp hl)
+  obtain ⟨K, hlo, hhi⟩ :=
+    exists_between
+      (show 1 / b < A / β by
+        apply (div_lt_div_iff₀ hb hβ).mpr
+        simpa only [one_mul, mul_comm A b] using (div_lt_iff₀ hApos).mp hl)
   have hK := (one_div_pos.mpr hb).trans hlo
-  have hβK : β < A / K := (lt_div_iff₀ hK).mpr
-    (by simpa only [mul_comm K β] using (lt_div_iff₀ hβ).mp hhi)
+  have hβK : β < A / K :=
+    (lt_div_iff₀ hK).mpr (by simpa only [mul_comm K β] using (lt_div_iff₀ hβ).mp hhi)
   let ε := (A / K - β) / 4
   have hε : 0 < ε := div_pos (sub_pos.mpr hβK) (by norm_num only)
-  have hcoef : β + 2 * ε < A / K := by dsimp only [ε]; linarith only [hβK]
+  have hcoef : β + 2 * ε < A / K := by
+    dsimp only [ε]; linarith only [hβK]
   have hw := eventually_height_witness_of_good_theta hb hba hac hρ hα hε
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hsupply.and hw)
-  have hround := rounded_seed_of_strict_margins hb (by linarith only [hβ, hε] : 0 < β + 2 * ε)
-    (by simpa only [mul_comm K b] using (div_lt_iff₀ hb).mp hlo) ((lt_div_iff₀ hK).mp hcoef) N
+  have hround :=
+    rounded_seed_of_strict_margins hb (by linarith only [hβ, hε] : 0 < β + 2 * ε)
+      (by simpa only [mul_comm K b] using (div_lt_iff₀ hb).mp hlo) ((lt_div_iff₀ hK).mp hcoef) N
   obtain ⟨H₀, h₀⟩ := Filter.eventually_atTop.mp (Real.tendsto_log_atTop.eventually hround)
   let C := max H₀ (Real.exp (Real.exp 1)) + 1
   have hC : Real.exp (Real.exp 1) < C := (le_max_right _ _).trans_lt (lt_add_one _)
@@ -1144,18 +1186,19 @@ theorem uniform_witness_of_good_theta {c ρ α A : ℝ} (hc : 0 < c) (hρ : 0 < 
   have hbase : 0 ≤ structuralHeight 0 W := by
     have hν := Nat.cast_nonneg (α := ℝ) (AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W)
     unfold structuralHeight
-    exact add_nonneg (add_nonneg le_rfl (Nat.cast_nonneg _))
-      (Real.log_nonneg (by linarith only [hν]))
-  have hsum : H = C + structuralHeight 0 W := by unfold H structuralHeight; ring
+    exact
+      add_nonneg (add_nonneg le_rfl (Nat.cast_nonneg _)) (Real.log_nonneg (by linarith only [hν]))
+  have hsum : H = C + structuralHeight 0 W := by
+    unfold H structuralHeight; ring
   have hstart : H₀ ≤ H := by
     rw [hsum]
-    exact (le_max_left _ _).trans
-      ((le_add_of_nonneg_right zero_le_one).trans (le_add_of_nonneg_right hbase))
+    exact
+      (le_max_left _ _).trans
+        ((le_add_of_nonneg_right zero_le_one).trans (le_add_of_nonneg_right hbase))
   have hp : 0 < H := hsum ▸ add_pos_of_pos_of_nonneg ((Real.exp_pos _).trans hC) hbase
   obtain ⟨hz, hlz, huz⟩ := h₀ H hstart
   obtain ⟨⟨G, hG, hd, ht⟩, hpass⟩ := hN _ hz
-  have hWH : structuralHeight 0 W ≤ H :=
-    hsum ▸ le_add_of_nonneg_left ((Real.exp_pos _).trans hC).le
+  have hWH : structuralHeight 0 W ≤ H := hsum ▸ le_add_of_nonneg_left ((Real.exp_pos _).trans hC).le
   obtain ⟨n, hn, hcar, hmr⟩ :=
     hpass G W hG hd ht hW (hWH.trans ((Real.log_le_iff_le_exp hp).mp hlz))
   refine ⟨n, hn.trans (Real.exp_le_exp.mpr ?_), hcar, hmr⟩

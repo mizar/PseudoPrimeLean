@@ -8,6 +8,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighGammaContour
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassExact
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighWitness
+
 /-! # Uniform bound for the damped high Gaussian profile -/
 
 public section

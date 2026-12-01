@@ -18,38 +18,42 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- For ordered Korselt parameters with a ≥ 2 and b ≥ 3, replacing q by
 ((p-1)(p+a)+3)/3 and factoring the difference at a=2 bounds the product pqr.
 The polynomial bound itself is strictly below p^6/9 for p ≥ 5. -/
-theorem korselt_parameter_product_le {p q r a : ℝ} (hp : 5 ≤ p) (hq : 0 ≤ q)
-    (hr : 0 ≤ r) (ha : 2 ≤ a) (hap : a ≤ p) (he : a * (r - 1) = p * q - 1)
+theorem korselt_parameter_product_le {p q r a : ℝ} (hp : 5 ≤ p) (hq : 0 ≤ q) (hr : 0 ≤ r)
+    (ha : 2 ≤ a) (hap : a ≤ p) (he : a * (r - 1) = p * q - 1)
     (hb : 3 * (q - 1) ≤ (p - 1) * (p + a)) :
     18 * (p * q * r) ≤ p * (p ^ 2 + p + 1) * (p ^ 3 + p ^ 2 + p + 3) ∧
       p * (p ^ 2 + p + 1) * (p ^ 3 + p ^ 2 + p + 3) < 2 * p ^ 6 := by
   let Q := ((p - 1) * (p + a) + 3) / 3
-  have hqQ : q ≤ Q := by dsimp only [Q]; linarith only [hb]
+  have hqQ : q ≤ Q := by
+    dsimp only [Q]; linarith only [hb]
   have hp₀ : 0 ≤ p := by linarith only [hp]
   have ha₀ : 0 < a := by linarith only [ha]
-  have hR : r ≤ (p * Q - 1 + a) / a := (le_div_iff₀ ha₀).mpr (by
-    linarith only [he, mul_le_mul_of_nonneg_left hqQ hp₀])
+  have hR : r ≤ (p * Q - 1 + a) / a :=
+    (le_div_iff₀ ha₀).mpr (by linarith only [he, mul_le_mul_of_nonneg_left hqQ hp₀])
   have hprod := mul_le_mul (mul_le_mul_of_nonneg_left hqQ hp₀) hR hr (mul_nonneg hp₀ (hq.trans hqQ))
   have hs : 0 ≤ p * (a - 2) * (p - 1) * (p ^ 2 + 3 - 2 * a) * (p ^ 2 - p + 3) := by
     have h₁ : 0 ≤ p ^ 2 + 3 - 2 * a := by nlinarith only [sq_nonneg (p - 1), hap]
     have h₂ : 0 ≤ p ^ 2 - p + 3 := by nlinarith only [sq_nonneg (p - 1), hp]
-    exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hp₀ (sub_nonneg.mpr ha))
-      (by linarith only [hp])) h₁) h₂
+    exact
+      mul_nonneg
+        (mul_nonneg (mul_nonneg (mul_nonneg hp₀ (sub_nonneg.mpr ha)) (by linarith only [hp])) h₁) h₂
   constructor
   · apply (mul_le_mul_iff_left₀ (show 0 < 18 * a by linarith only [ha₀])).mp
     have h := (le_div_iff₀ ha₀).mp (hprod.trans_eq (mul_div_assoc _ _ _).symm)
     dsimp only [Q] at h
     nlinarith only [h, hs]
-  · have h := mul_nonneg (sub_nonneg.mpr hp) (show 0 ≤ p ^ 2 + 3 * p + 11 by
-      linarith only [sq_nonneg p, hp])
+  · have h :=
+      mul_nonneg (sub_nonneg.mpr hp)
+        (show 0 ≤ p ^ 2 + 3 * p + 11 by linarith only [sq_nonneg p, hp])
     have hc : 0 < p ^ 3 - 2 * p ^ 2 - 4 * p - 3 := by nlinarith only [h]
-    nlinarith only [mul_pos (mul_pos (by linarith only [hp] : 0 < p)
-      (by linarith only [sq_nonneg p] : 0 < p ^ 2 + 1)) hc]
+    nlinarith only [mul_pos
+        (mul_pos (by linarith only [hp] : 0 < p) (by linarith only [sq_nonneg p] : 0 < p ^ 2 + 1))
+        hc]
 
 /-- Every uniform Korselt triple with least factor p satisfies the sharp polynomial
 bound of the quotient argument and hence 9n < p^6. -/
-theorem uniform_polynomial_sixth {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Prime)
-    (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r) (hu : UniformKorseltTriple n) :
+theorem uniform_polynomial_sixth {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Prime) (hq : q.Prime)
+    (hr : r.Prime) (hpq : p < q) (hqr : q < r) (hu : UniformKorseltTriple n) :
     18 * n ≤ p * (p ^ 2 + p + 1) * (p ^ 3 + p ^ 2 + p + 3) ∧ 9 * n < p ^ 6 := by
   obtain ⟨a, ha, hap, he, b, hb⟩ := uniformKorselt_ordered_parameters hn hp hq hr hpq hqr hu
   obtain ⟨h2, h3⟩ := uniform_quotient_residues hn hp hq hr hpq hqr hu he hb
@@ -73,9 +77,10 @@ theorem uniform_polynomial_sixth {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Pr
   have hb' := Nat.cast_le (α := ℝ).mpr hqt
   simp only [Nat.cast_mul, Nat.cast_sub hq.pos, Nat.cast_sub hp.pos, Nat.cast_one,
     Nat.cast_add] at hb'
-  have hh := korselt_parameter_product_le (by exact_mod_cast hp₅) (Nat.cast_nonneg q)
-    (Nat.cast_nonneg r) (by exact_mod_cast ha₂) (by exact_mod_cast hap.le) he' (by
-      simpa only [Nat.cast_ofNat, mul_comm (q - 1 : ℝ) 3] using hb')
+  have hh :=
+    korselt_parameter_product_le (by exact_mod_cast hp₅) (Nat.cast_nonneg q) (Nat.cast_nonneg r)
+      (by exact_mod_cast ha₂) (by exact_mod_cast hap.le) he'
+      (by simpa only [Nat.cast_ofNat, mul_comm (q - 1 : ℝ) 3] using hb')
   rw [hn]
   constructor
   · exact_mod_cast hh.1

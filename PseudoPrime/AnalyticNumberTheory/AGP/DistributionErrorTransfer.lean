@@ -456,7 +456,8 @@ theorem seed_primes_of_strict_mass {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) (K
     exists_prime_set_of_variable_coprime D x ⌊X⌋₊ K 1 1 1 T ((M : ℝ) / D.card)
       (fun d hd => (hD d hd).1) hcut hcommon
       (hc.symm ▸ Nat.cast_lt.mpr ((Nat.mul_le_mul_right T hcard).trans_lt hmass))
-      (by rw [hc]; simp only [M, hcounts, le_refl])
+      (by
+        rw [hc]; simp only [M, hcounts, le_refl])
   obtain ⟨hk₁, hkK, _⟩ := mem_positiveCoprimeParameters.mp hk
   exact
     ⟨k, hk₁, hkK, P, hP, fun p hp => ⟨(hprimes p hp).1, (hprimes p hp).2.1, (hprimes p hp).2.2.2⟩⟩
@@ -474,9 +475,9 @@ theorem seed_primes_of_pair_count {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) (K 
         k ≤ K ∧
         ∃ P : Finset ℕ, T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d ∈ D, p = d * k + 1 := by
   apply seed_primes_of_strict_mass hX D K T hD hK
-  exact_mod_cast (show (K * T : ℕ) < (↑(∑ d ∈ D,
-    primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d 1) : ℝ) by
-    simpa only [Nat.cast_sum] using hmargin.trans_le htotal)
+  exact_mod_cast
+    (show (K * T : ℕ) < (↑(∑ d ∈ D, primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d 1) : ℝ) by
+      simpa only [Nat.cast_sum] using hmargin.trans_le htotal)
 
 /-- Average the pointwise count over the positive quotient parameters to obtain one prime set. -/
 theorem seed_primes_at_divisor_scale {α : ℝ} (hα : α < 1) {X Y : ℝ} (hX : 1 < X)
@@ -1306,22 +1307,25 @@ theorem levelDensity231_of_classical_bounds {C : ℝ} (hC : 0 ≤ C)
 
 /-- The multiplicity-counted density bound at a single modulus and all dyadic test heights. -/
 abbrev LevelRectangleBound (τ A C : ℝ) (n : ℕ) : Prop :=
-  ∀ J : ℕ, 2 ≤ J → ∀ σ : ℝ, τ ≤ σ → σ ≤ 1 →
-    (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
-      (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ C * ((n : ℝ) * J) ^ (A * (1 - σ))
+  ∀ J : ℕ,
+    2 ≤ J →
+      ∀ σ : ℝ,
+        τ ≤ σ →
+          σ ≤ 1 →
+          (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                  (fun o ↦ o.1.val + 1 ∣ n)).card :
+              ℝ) ≤
+            C * ((n : ℝ) * J) ^ (A * (1 - σ))
 
 /-- Dyadic counts from the ambient ledger at one progression level. -/
 def LevelDyadicBound (τ A C : ℝ) (R T n : ℕ) : Prop :=
   let S :=
-    (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ T).filter
-      (fun o ↦ o.1.val + 1 ∣ n)
+    (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
   ∀ σ : ℝ,
     τ ≤ σ →
       σ ≤ 1 →
       ∀ j : ℕ,
-        (((S.filter
-                    (fun o ↦
-                      σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).filter
+        (((S.filter (fun o ↦ σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).filter
                 (fun o ↦
                   |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
                     (2 ^ (j + 1) : ℕ))).card :
@@ -1330,8 +1334,7 @@ def LevelDyadicBound (τ A C : ℝ) (R T n : ℕ) : Prop :=
 
 /-- A rectangle bound at n controls its conductor-filtered counts in every larger ledger. -/
 theorem dyadic_of_level_rectangle {τ A C : ℝ} {R T n : ℕ} (hn : 0 < n) (hnR : n ≤ R)
-    (h : LevelRectangleBound τ A C n) :
-    LevelDyadicBound τ A C R T n := by
+    (h : LevelRectangleBound τ A C n) : LevelDyadicBound τ A C R T n := by
   dsimp only [LevelDyadicBound]
   intro σ hσ hσ' j
   let J := 2 ^ (j + 1)
@@ -1352,11 +1355,19 @@ theorem eventually_theta_of_local_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (h�
     ∃ B : ℕ,
       ∀ᶠ X : ℝ in Filter.atTop,
         ∃ E : Finset ℕ,
-          E.card ≤ B ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
-          ∀ x : ℝ, X ^ (1 - θ) ≤ x → x ≤ X → ∀ n a : ℕ, 0 < n →
-            (n : ℝ) * X ^ (1 - θ) ≤ x → (∀ e ∈ E, ¬e ∣ n) → a.Coprime n →
-            LevelDyadicBound τ A C ⌈X⌉₊ (⌈x⌉₊ + 2) n →
-            x / (2 * (n.totient : ℝ)) ≤ thetaInProgressionReal x n a := by
+          E.card ≤ B ∧
+            (∀ e ∈ E, 1 < e) ∧
+            (∀ e ∈ E, ¬e ∣ 4) ∧
+            ∀ x : ℝ,
+              X ^ (1 - θ) ≤ x →
+                x ≤ X →
+                ∀ n a : ℕ,
+                  0 < n →
+                    (n : ℝ) * X ^ (1 - θ) ≤ x →
+                    (∀ e ∈ E, ¬e ∣ n) →
+                    a.Coprime n →
+                    LevelDyadicBound τ A C ⌈X⌉₊ (⌈x⌉₊ + 2) n →
+                    x / (2 * (n.totient : ℝ)) ≤ thetaInProgressionReal x n a := by
   obtain ⟨b, hb, H, hH, Y, hY, hf⟩ :=
     DirichletLFunction.LogFreeDensity.halfFamily_small_of_density (κ := 4) (k := 2)
       (by norm_num only : (0 : ℝ) < 1 / 120) (by norm_num only) hC hθ hhalf hm hA hd hsave hs
@@ -1437,8 +1448,7 @@ theorem eventually_theta_window_of_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (h
   intro x hxl hxu n a hn hp hav ha
   have hu := Real.one_le_rpow hX₁ (show 0 ≤ 1 - θ by linarith only [hm, hhalf])
   have hnX := (le_mul_of_one_le_right (Nat.cast_nonneg n) hu).trans (hp.trans hxu)
-  exact hw x hxl hxu n a hn hp hav ha
-    (hcount _ _ n hn (Nat.cast_le.mp (hnX.trans (Nat.le_ceil X))))
+  exact hw x hxl hxu n a hn hp hav ha (hcount _ _ n hn (Nat.cast_le.mp (hnX.trans (Nat.le_ceil X))))
 
 /-- The level density input gives a common bounded exceptional set for the
 whole `83/200` distribution window. Round the ambient scale up once and use
@@ -1725,7 +1735,7 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
                             1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (v o).re ∧
                             (γ < (v o).re ∨
                               DirichletLFunction.LogFreeDensity.initialPacketHeight (o.1.val + 1) <
-                                (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                                  (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4 ∧
                                 (117 / 200 < (v o).re ∨
                                   ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
                                     (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4))),

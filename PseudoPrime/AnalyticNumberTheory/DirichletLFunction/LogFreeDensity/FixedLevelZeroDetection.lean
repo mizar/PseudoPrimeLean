@@ -8469,8 +8469,7 @@ theorem primitive_power_rectangle_bound (δ : ℝ) (hδ : 0 < δ) :
   have hZ (χ) (ρ) (hρ : ρ ∈ Z χ) :
     χ.IsPrimitive ∧
       σ ≤ ρ.re ∧
-      ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ ∧
-        χ.completedLFunction ρ = 0 := by
+      ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ ∧ χ.completedLFunction ρ = 0 := by
     dsimp only [Z] at hρ
     split_ifs at hρ with hχ hp
     · obtain ⟨hl, hr, hb, ha, hz⟩ :=

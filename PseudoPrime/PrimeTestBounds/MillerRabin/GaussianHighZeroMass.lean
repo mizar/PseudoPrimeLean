@@ -98,9 +98,8 @@ public theorem high_gaussian_zero_sum_le (K : HighGaussianKernel) {q : ℕ} [NeZ
 admits a deduction for the kernel mass in selected favorable phase windows. -/
 public theorem high_gaussian_zero_le_of_phase (K : HighGaussianKernel) {q : ℕ} [NeZero q]
     (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x)
-    (s : Set ℂ) {δ M : ℝ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
+    (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) (s : Set ℂ) {δ M : ℝ}
     (hs : ∀ ρ ∈ s, δ * ‖K.zeroTerm χ x ρ‖ ≤ ‖K.zeroTerm χ x ρ‖ + (K.zeroTerm χ x ρ).re)
     (hM : (∑' ρ : ℂ, ‖K.zeroTerm χ x ρ‖) ≤ M) :
     -(∑' ρ : ℂ, K.zeroTerm χ x ρ).re ≤

@@ -18,13 +18,13 @@ namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
 /-- If every prime factor of q is at most T, the intervals [d,dT] over its
 divisors cover [1,qT]. A maximal divisor below the target can be enlarged by
 a prime of the complementary factor unless it already equals q. -/
-theorem smooth_divisor_cover {q T : ℕ} (hq : 0 < q)
-    (hs : ∀ p ∈ q.primeFactors, p ≤ T) {x : ℝ} (hx : 1 ≤ x) (hmax : x ≤ (q : ℝ) * T) :
-    ∃ d : ℕ, d ∣ q ∧ (d : ℝ) ≤ x ∧ x ≤ (d : ℝ) * T := by
+theorem smooth_divisor_cover {q T : ℕ} (hq : 0 < q) (hs : ∀ p ∈ q.primeFactors, p ≤ T) {x : ℝ}
+    (hx : 1 ≤ x) (hmax : x ≤ (q : ℝ) * T) : ∃ d : ℕ, d ∣ q ∧ (d : ℝ) ≤ x ∧ x ≤ (d : ℝ) * T := by
   classical
   let S := q.divisors.filter (fun d : ℕ => (d : ℝ) ≤ x)
-  have hone : 1 ∈ S := Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨one_dvd _, hq.ne'⟩,
-    by simpa only [Nat.cast_one] using hx⟩
+  have hone : 1 ∈ S :=
+    Finset.mem_filter.mpr
+      ⟨Nat.mem_divisors.mpr ⟨one_dvd _, hq.ne'⟩, by simpa only [Nat.cast_one] using hx⟩
   obtain ⟨d, hd, hgreat⟩ := S.exists_max_image id ⟨1, hone⟩
   obtain ⟨hdq, hdx⟩ := Finset.mem_filter.mp hd
   have hdiv := (Nat.mem_divisors.mp hdq).1
@@ -37,42 +37,48 @@ theorem smooth_divisor_cover {q T : ℕ} (hq : 0 < q)
   have hdp : d * p ∣ q := hk ▸ Nat.mul_dvd_mul_left d hpk
   have hpT := hs p (Nat.mem_primeFactors.mpr ⟨hp, (dvd_mul_left p d).trans hdp, hq.ne'⟩)
   by_contra! hbad
-  have hmem : d * p ∈ S := Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdp, hq.ne'⟩, by
-    rw [Nat.cast_mul]
-    exact (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hpT) (Nat.cast_nonneg d)).trans hbad.le⟩
+  have hmem : d * p ∈ S :=
+    Finset.mem_filter.mpr
+      ⟨Nat.mem_divisors.mpr ⟨hdp, hq.ne'⟩, by
+        rw [Nat.cast_mul]
+        exact (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hpT) (Nat.cast_nonneg d)).trans hbad.le⟩
   have hdpos := Nat.pos_of_dvd_of_pos (Nat.mem_divisors.mp hdq).1 hq
-  exact (not_lt_of_ge (hgreat _ hmem)) (by
-    simpa only [id_eq, mul_one] using Nat.mul_lt_mul_of_pos_left hp.one_lt hdpos)
+  exact
+    (not_lt_of_ge (hgreat _ hmem))
+      (by simpa only [id_eq, mul_one] using Nat.mul_lt_mul_of_pos_left hp.one_lt hdpos)
 
 /-- For every length in the smooth-modulus range of CGL Lemma 12.1, there is
 one divisor whose fifth-sixths interval contains that length, including both endpoints. -/
-theorem smooth_divisor_length_cover {q T : ℕ} (hq : 0 < q)
-    (hs : ∀ p ∈ q.primeFactors, p ≤ T) {L : ℝ} (hL : 1 ≤ L)
-    (hmax : L ≤ ((q : ℝ) * T) ^ (5 / 6 : ℝ)) :
+theorem smooth_divisor_length_cover {q T : ℕ} (hq : 0 < q) (hs : ∀ p ∈ q.primeFactors, p ≤ T)
+    {L : ℝ} (hL : 1 ≤ L) (hmax : L ≤ ((q : ℝ) * T) ^ (5 / 6 : ℝ)) :
     ∃ d : ℕ, d ∣ q ∧ (d : ℝ) ^ (5 / 6 : ℝ) ≤ L ∧ L ≤ ((d : ℝ) * T) ^ (5 / 6 : ℝ) := by
   have hp : (0 : ℝ) < 5 / 6 := by norm_num only
   have hi : 0 ≤ (6 / 5 : ℝ) := by norm_num only
   have hc : ∀ y : ℝ, 0 ≤ y → (y ^ (5 / 6 : ℝ)) ^ (6 / 5 : ℝ) = y := by
     intro y hy
     rw [← Real.rpow_mul hy, show (5 / 6 : ℝ) * (6 / 5) = 1 by norm_num only, Real.rpow_one]
-  obtain ⟨d, hd, hl, hu⟩ := smooth_divisor_cover hq hs (Real.one_le_rpow hL hi)
-    ((Real.rpow_le_rpow (zero_le_one.trans hL) hmax hi).trans_eq
-      (hc _ (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))
+  obtain ⟨d, hd, hl, hu⟩ :=
+    smooth_divisor_cover hq hs (Real.one_le_rpow hL hi)
+      ((Real.rpow_le_rpow (zero_le_one.trans hL) hmax hi).trans_eq
+        (hc _ (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))
   have he : (L ^ (6 / 5 : ℝ)) ^ (5 / 6 : ℝ) = L := by
     rw [← Real.rpow_mul (zero_le_one.trans hL), show (6 / 5 : ℝ) * (5 / 6) = 1 by norm_num only,
       Real.rpow_one]
-  exact ⟨d, hd, (Real.rpow_le_rpow (Nat.cast_nonneg _) hl hp.le).trans_eq he,
-    he.symm.trans_le (Real.rpow_le_rpow (Real.rpow_nonneg (zero_le_one.trans hL) _) hu hp.le)⟩
+  exact
+    ⟨d, hd, (Real.rpow_le_rpow (Nat.cast_nonneg _) hl hp.le).trans_eq he,
+      he.symm.trans_le (Real.rpow_le_rpow (Real.rpow_nonneg (zero_le_one.trans hL) _) hu hp.le)⟩
 
 /-- In the short-length case of CGL Lemma 12.1 the smooth divisor cover turns
 the local bound Q L^((12-20σ)/5) into Q^(15(1-σ)/(3+5σ)), where Q = qT.
 A common multiplicative loss C is preserved. -/
 theorem smooth_short_length_bound {q T : ℕ} (hq : 0 < q) (hT : 0 < T)
     (hs : ∀ p ∈ q.primeFactors, p ≤ T) {σ L C V : ℝ} (hσ : 7 / 10 ≤ σ) (hC : 0 ≤ C)
-    (hl : ((q : ℝ) * T) ^ (5 / (3 + 5 * σ)) ≤ L)
-    (hu : L ≤ ((q : ℝ) * T) ^ (5 / 6 : ℝ))
-    (hlocal : ∀ d : ℕ, d ∣ q → (d : ℝ) ^ (5 / 6 : ℝ) ≤ L →
-      L ≤ ((d : ℝ) * T) ^ (5 / 6 : ℝ) → V ≤ C * (((q : ℝ) * T) * L ^ ((12 - 20 * σ) / 5))) :
+    (hl : ((q : ℝ) * T) ^ (5 / (3 + 5 * σ)) ≤ L) (hu : L ≤ ((q : ℝ) * T) ^ (5 / 6 : ℝ))
+    (hlocal :
+      ∀ d : ℕ,
+        d ∣ q →
+          (d : ℝ) ^ (5 / 6 : ℝ) ≤ L →
+          L ≤ ((d : ℝ) * T) ^ (5 / 6 : ℝ) → V ≤ C * (((q : ℝ) * T) * L ^ ((12 - 20 * σ) / 5))) :
     V ≤ C * (((q : ℝ) * T) ^ (15 * (1 - σ) / (3 + 5 * σ))) := by
   let Q : ℝ := (q : ℝ) * T
   have hQ : 1 ≤ Q :=
@@ -83,13 +89,13 @@ theorem smooth_short_length_bound {q T : ℕ} (hq : 0 < q) (hT : 0 < T)
   obtain ⟨d, hdq, h₁, h₂⟩ :=
     smooth_divisor_length_cover hq hs ((Real.one_le_rpow hQ hv).trans hl) hu
   refine (hlocal d hdq h₁ h₂).trans (mul_le_mul_of_nonneg_left ?_ hC)
-  have hpow := Real.rpow_le_rpow_of_nonpos (Real.rpow_pos_of_pos hpos _) hl
-    (show (12 - 20 * σ) / 5 ≤ 0 by linarith only [hσ])
+  have hpow :=
+    Real.rpow_le_rpow_of_nonpos (Real.rpow_pos_of_pos hpos _) hl
+      (show (12 - 20 * σ) / 5 ≤ 0 by linarith only [hσ])
   refine (mul_le_mul_of_nonneg_left hpow hpos.le).trans_eq ?_
   rw [← Real.rpow_mul hpos.le]
   calc
-    _ = Q ^ (1 + 5 / (3 + 5 * σ) * ((12 - 20 * σ) / 5)) := by
-      rw [Real.rpow_add hpos, Real.rpow_one]
+    _ = Q ^ (1 + 5 / (3 + 5 * σ) * ((12 - 20 * σ) / 5)) := by rw [Real.rpow_add hpos, Real.rpow_one]
     _ = _ := by
       congr 1
       field_simp [hd.ne']
@@ -97,11 +103,12 @@ theorem smooth_short_length_bound {q T : ℕ} (hq : 0 < q) (hT : 0 < T)
 
 /-- On a covering divisor's interval each of the four CGL large-value terms
 is bounded by the last term. The first term uses the upper endpoint σ ≤ 4/5. -/
-theorem smooth_four_terms_le {q T d L σ : ℝ} (hq : 0 < q) (hT : 0 < T) (hd : 0 < d)
-    (hL : 1 ≤ L) (hσ : σ ≤ 4 / 5) (hl : d ^ (5 / 6 : ℝ) ≤ L)
-    (hu : L ≤ (d * T) ^ (5 / 6 : ℝ)) (hQ : L ≤ (q * T) ^ (5 / 6 : ℝ)) :
+theorem smooth_four_terms_le {q T d L σ : ℝ} (hq : 0 < q) (hT : 0 < T) (hd : 0 < d) (hL : 1 ≤ L)
+    (hσ : σ ≤ 4 / 5) (hl : d ^ (5 / 6 : ℝ) ≤ L) (hu : L ≤ (d * T) ^ (5 / 6 : ℝ))
+    (hQ : L ≤ (q * T) ^ (5 / 6 : ℝ)) :
     L ^ (2 - 2 * σ) + q * d ^ (-1 / 2 : ℝ) * T ^ (1 / 2 : ℝ) * L ^ (3 - 4 * σ) +
-      q * d ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) + q * T * L ^ ((12 - 20 * σ) / 5) ≤
+        q * d ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) +
+        q * T * L ^ ((12 - 20 * σ) / 5) ≤
       4 * (q * T * L ^ ((12 - 20 * σ) / 5)) := by
   have hp := zero_lt_one.trans_le hL
   have h₁ := Real.log_le_log (Real.rpow_pos_of_pos hd _) hl
@@ -123,16 +130,17 @@ theorem smooth_four_terms_le {q T d L σ : ℝ} (hq : 0 < q) (hT : 0 < T) (hd : 
   have hB : q * d ^ (-1 / 2 : ℝ) * T ^ (1 / 2 : ℝ) * L ^ (3 - 4 * σ) ≤ M := by
     apply (Real.log_le_log_iff (by positivity) hM).mp
     simp only [Real.log_mul (by positivity : (q * d ^ (-1 / 2 : ℝ) * T ^ (1 / 2 : ℝ)) ≠ 0)
-      (Real.rpow_pos_of_pos hp _).ne', Real.log_mul (by positivity : q * d ^ (-1 / 2 : ℝ) ≠ 0)
-      (Real.rpow_pos_of_pos hT _).ne', Real.log_mul hq.ne' (Real.rpow_pos_of_pos hd _).ne',
-      Real.log_rpow hp, Real.log_rpow hT, Real.log_rpow hd, hlog]
+          (Real.rpow_pos_of_pos hp _).ne',
+      Real.log_mul (by positivity : q * d ^ (-1 / 2 : ℝ) ≠ 0) (Real.rpow_pos_of_pos hT _).ne',
+      Real.log_mul hq.ne' (Real.rpow_pos_of_pos hd _).ne', Real.log_rpow hp, Real.log_rpow hT,
+      Real.log_rpow hd, hlog]
     linarith only [h₂]
   have hC : q * d ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) ≤ M := by
     apply (Real.log_le_log_iff (by positivity) hM).mp
     simp only [Real.log_mul (by positivity : q * d ^ (1 / 3 : ℝ) * T ≠ 0)
-      (Real.rpow_pos_of_pos hp _).ne', Real.log_mul (by positivity : q * d ^ (1 / 3 : ℝ) ≠ 0)
-      hT.ne', Real.log_mul hq.ne' (Real.rpow_pos_of_pos hd _).ne', Real.log_rpow hd,
-      Real.log_rpow hp, hlog]
+          (Real.rpow_pos_of_pos hp _).ne',
+      Real.log_mul (by positivity : q * d ^ (1 / 3 : ℝ) ≠ 0) hT.ne',
+      Real.log_mul hq.ne' (Real.rpow_pos_of_pos hd _).ne', Real.log_rpow hd, Real.log_rpow hp, hlog]
     linarith only [h₁]
   change _ + M ≤ 4 * M
   linarith only [hA, hB, hC]
@@ -141,21 +149,31 @@ theorem smooth_four_terms_le {q T d L σ : ℝ} (hq : 0 < q) (hT : 0 < T) (hd : 
 with a factor of four, uniformly on the full critical strip [7/10,4/5]. -/
 theorem smooth_short_of_four_terms {q T : ℕ} (hq : 0 < q) (hT : 0 < T)
     (hs : ∀ p ∈ q.primeFactors, p ≤ T) {σ L C V : ℝ} (hlo : 7 / 10 ≤ σ) (hhi : σ ≤ 4 / 5)
-    (hC : 0 ≤ C) (hl : ((q : ℝ) * T) ^ (5 / (3 + 5 * σ)) ≤ L)
-    (hu : L ≤ ((q : ℝ) * T) ^ (5 / 6 : ℝ))
-    (hfour : ∀ d : ℕ, d ∣ q → (d : ℝ) ^ (5 / 6 : ℝ) ≤ L → L ≤ ((d : ℝ) * T) ^ (5 / 6 : ℝ) →
-      V ≤ C * (L ^ (2 - 2 * σ) + q * (d : ℝ) ^ (-1 / 2 : ℝ) * (T : ℝ) ^ (1 / 2 : ℝ) *
-        L ^ (3 - 4 * σ) + q * (d : ℝ) ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) +
-        q * T * L ^ ((12 - 20 * σ) / 5))) :
+    (hC : 0 ≤ C) (hl : ((q : ℝ) * T) ^ (5 / (3 + 5 * σ)) ≤ L) (hu : L ≤ ((q : ℝ) * T) ^ (5 / 6 : ℝ))
+    (hfour :
+      ∀ d : ℕ,
+        d ∣ q →
+          (d : ℝ) ^ (5 / 6 : ℝ) ≤ L →
+          L ≤ ((d : ℝ) * T) ^ (5 / 6 : ℝ) →
+          V ≤
+            C *
+              (L ^ (2 - 2 * σ) +
+                q * (d : ℝ) ^ (-1 / 2 : ℝ) * (T : ℝ) ^ (1 / 2 : ℝ) * L ^ (3 - 4 * σ) +
+                q * (d : ℝ) ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) +
+                q * T * L ^ ((12 - 20 * σ) / 5))) :
     V ≤ (4 * C) * (((q : ℝ) * T) ^ (15 * (1 - σ) / (3 + 5 * σ))) := by
   apply smooth_short_length_bound hq hT hs hlo (by linarith only [hC]) hl hu
   intro d hd hdL hLT
-  have hQ := one_le_mul_of_one_le_of_one_le (Nat.one_le_cast (α := ℝ).mpr hq)
-    (Nat.one_le_cast (α := ℝ).mpr hT)
-  have hL := (Real.one_le_rpow hQ (div_nonneg (by norm_num only)
-    (by linarith only [hlo] : 0 ≤ 3 + 5 * σ))).trans hl
-  have h := smooth_four_terms_le (Nat.cast_pos.mpr hq) (Nat.cast_pos.mpr hT)
-    (Nat.cast_pos.mpr (Nat.pos_of_dvd_of_pos hd hq)) hL hhi hdL hLT hu
+  have hQ :=
+    one_le_mul_of_one_le_of_one_le (Nat.one_le_cast (α := ℝ).mpr hq)
+      (Nat.one_le_cast (α := ℝ).mpr hT)
+  have hL :=
+    (Real.one_le_rpow hQ
+          (div_nonneg (by norm_num only) (by linarith only [hlo] : 0 ≤ 3 + 5 * σ))).trans
+      hl
+  have h :=
+    smooth_four_terms_le (Nat.cast_pos.mpr hq) (Nat.cast_pos.mpr hT)
+      (Nat.cast_pos.mpr (Nat.pos_of_dvd_of_pos hd hq)) hL hhi hdL hLT hu
   exact (hfour d hd hdL hLT).trans ((mul_le_mul_of_nonneg_left h hC).trans_eq (by ring))
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity

@@ -237,8 +237,8 @@ theorem divisor_estimates_above_power :
 /-- Above an exponential modulus cutoff, raising T to max(T,z) costs at most
 a factor (qT)^δ uniformly for all positive integer heights. -/
 theorem eventually_smooth_height_cost {v δ : ℝ} (hv : 0 < v) (hδ : 0 < δ) :
-    ∀ᶠ z : ℕ in Filter.atTop, ∀ q T : ℕ, Real.exp (v * z) ≤ q → 0 < T →
-      (q : ℝ) * max T z ≤ ((q : ℝ) * T) ^ (1 + δ) := by
+    ∀ᶠ z : ℕ in Filter.atTop,
+      ∀ q T : ℕ, Real.exp (v * z) ≤ q → 0 < T → (q : ℝ) * max T z ≤ ((q : ℝ) * T) ^ (1 + δ) := by
   filter_upwards [eventually_linear_exp_le (b := 0) (mul_pos hv hδ)] with z hz
   intro q T hq hT
   have hz' : (z : ℝ) ≤ Real.exp ((v * δ) * z) := by
@@ -254,37 +254,54 @@ theorem eventually_smooth_height_cost {v δ : ℝ} (hv : 0 < v) (hδ : 0 < δ) :
   rw [Real.rpow_add (hqpos.trans_le hqT), Real.rpow_one, mul_assoc]
   apply mul_le_mul_of_nonneg_left _ hqpos.le
   rw [Nat.cast_max]
-  exact max_le (le_mul_of_one_le_right (Nat.cast_nonneg _) hbudget)
-    (hzT.trans (le_mul_of_one_le_left (Real.rpow_nonneg (hqpos.le.trans hqT) _) hT₁))
+  exact
+    max_le (le_mul_of_one_le_right (Nat.cast_nonneg _) hbudget)
+      (hzT.trans (le_mul_of_one_le_left (Real.rpow_nonneg (hqpos.le.trans hqT) _) hT₁))
 
 /-- At primorial divisors above the power cutoff, a density estimate at smooth heights
 implies the same estimate at every positive height with exponent inflated by 1 + δ.
 Counting the same occurrence labels preserves zero multiplicities. -/
 theorem eventually_smooth_rectangle_transfer {v δ : ℝ} (hv : 0 < v) (hδ : 0 < δ) :
-    ∀ᶠ z : ℕ in Filter.atTop, ∀ q T : ℕ, Real.exp (v * z) ≤ q → 0 < T →
-      q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
-      ∀ σ C e : ℝ, σ ≤ 1 → 0 ≤ C → 0 ≤ e →
-        (∀ J : ℕ, T ≤ J → (∀ p ∈ q.primeFactors, p ≤ J) →
-          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-            (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤ C * ((q : ℝ) * J) ^ e) →
-        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
-          (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤ C * ((q : ℝ) * T) ^ ((1 + δ) * e) := by
+    ∀ᶠ z : ℕ in Filter.atTop,
+      ∀ q T : ℕ,
+        Real.exp (v * z) ≤ q →
+          0 < T →
+          q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+          ∀ σ C e : ℝ,
+            σ ≤ 1 →
+              0 ≤ C →
+              0 ≤ e →
+              (∀ J : ℕ,
+                T ≤ J →
+                  (∀ p ∈ q.primeFactors, p ≤ J) →
+                  (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                          (fun o ↦ o.1.val + 1 ∣ q)).card :
+                      ℝ) ≤
+                    C * ((q : ℝ) * J) ^ e) →
+              (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
+                      (fun o ↦ o.1.val + 1 ∣ q)).card :
+                  ℝ) ≤
+                C * ((q : ℝ) * T) ^ ((1 + δ) * e) := by
   filter_upwards [eventually_smooth_height_cost hv hδ] with z hcost
   intro q T hq hT hd σ C e hσ hC he hrect
   let J := max T z
-  have hbound := hrect J (le_max_left _ _) (fun p hp =>
-    ((NumberTheory.PrimeProducts.dvd_primeProductLE_iff.mp hd).2 p hp).trans (le_max_right _ _))
-  have hsub : ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
-      (fun o ↦ o.1.val + 1 ∣ q)) ⊆
+  have hbound :=
+    hrect J (le_max_left _ _)
+      (fun p hp =>
+        ((NumberTheory.PrimeProducts.dvd_primeProductLE_iff.mp hd).2 p hp).trans (le_max_right _ _))
+  have hsub :
+    ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)) ⊆
       ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-      (fun o ↦ o.1.val + 1 ∣ q)) := by
+        (fun o ↦ o.1.val + 1 ∣ q)) := by
     intro o ho
     obtain ⟨hm, hlevel⟩ := Finset.mem_filter.mp ho
     refine Finset.mem_filter.mpr ⟨?_, hlevel⟩
     apply DirichletLFunction.LogFreeDensity.ledger_filter_subset _ (Finset.Subset.refl _)
-    exact Finset.mem_filter.mpr ⟨hm, DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ hm,
-      (DirichletLFunction.LogFreeDensity.occurrence_height_le hm).trans
-        (Nat.cast_le.mpr (le_max_left T z))⟩
+    exact
+      Finset.mem_filter.mpr
+        ⟨hm, DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ hm,
+          (DirichletLFunction.LogFreeDensity.occurrence_height_le hm).trans
+            (Nat.cast_le.mpr (le_max_left T z))⟩
   refine (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans (hbound.trans ?_)
   apply mul_le_mul_of_nonneg_left _ hC
   rw [Real.rpow_mul (mul_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg T))]
@@ -293,94 +310,132 @@ theorem eventually_smooth_rectangle_transfer {v δ : ℝ} (hv : 0 < v) (hδ : 0 
 /-- On the lower strip ending at 4/5, the rational height and density losses
 of one part in 10^8 fit the fixed exponent 2.307693 at every positive height. -/
 theorem eventually_smooth_lower_strip {v : ℝ} (hv : 0 < v) :
-    ∀ᶠ z : ℕ in Filter.atTop, ∀ q T : ℕ, Real.exp (v * z) ≤ q → 0 < T →
-      q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
-      ∀ σ C : ℝ, σ ≤ 4 / 5 → 0 ≤ C →
-        (∀ J : ℕ, T ≤ J → (∀ p ∈ q.primeFactors, p ≤ J) →
-          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-            (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
-              C * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)) →
-        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
-          (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
-            C * ((q : ℝ) * T) ^ ((2307693 / 1000000) * (1 - σ)) := by
+    ∀ᶠ z : ℕ in Filter.atTop,
+      ∀ q T : ℕ,
+        Real.exp (v * z) ≤ q →
+          0 < T →
+          q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+          ∀ σ C : ℝ,
+            σ ≤ 4 / 5 →
+              0 ≤ C →
+              (∀ J : ℕ,
+                T ≤ J →
+                  (∀ p ∈ q.primeFactors, p ≤ J) →
+                  (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                          (fun o ↦ o.1.val + 1 ∣ q)).card :
+                      ℝ) ≤
+                    C * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)) →
+              (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
+                      (fun o ↦ o.1.val + 1 ∣ q)).card :
+                  ℝ) ≤
+                C * ((q : ℝ) * T) ^ ((2307693 / 1000000) * (1 - σ)) := by
   filter_upwards [eventually_smooth_rectangle_transfer hv
-    (by norm_num only : (0 : ℝ) < 1 / 100000000)] with z hrect
+      (by norm_num only : (0 : ℝ) < 1 / 100000000)] with
+    z hrect
   intro q T hq hT hd σ C hσ hC hs
   have hq₁ := (Real.one_le_exp (mul_nonneg hv.le (Nat.cast_nonneg z))).trans hq
   have hqT := one_le_mul_of_one_le_of_one_le hq₁ (Nat.one_le_cast (α := ℝ).mpr hT)
-  have h := hrect q T hq hT hd σ C _ (by linarith only [hσ]) hC
-    (by linarith only [hσ] : 0 ≤ (30 / 13) * (1 - σ) + 1 / 100000000) hs
-  exact h.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hqT
-    (by linarith only [hσ])) hC)
+  have h :=
+    hrect q T hq hT hd σ C _ (by linarith only [hσ]) hC
+      (by linarith only [hσ] : 0 ≤ (30 / 13) * (1 - σ) + 1 / 100000000) hs
+  exact
+    h.trans
+      (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hqT (by linarith only [hσ])) hC)
 
 /-- The smooth-modulus lower-strip count at the heights where all factors of q fit. -/
 abbrev SmoothLowerRectangle (C₁ : ℝ) (q : ℕ) : Prop :=
-  ∀ J : ℕ, 2 ≤ J → (∀ p ∈ q.primeFactors, p ≤ J) →
-  ∀ σ : ℝ, 5666669 / 10000000 ≤ σ → σ ≤ 4 / 5 →
-    (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-      (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
-        C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)
+  ∀ J : ℕ,
+    2 ≤ J →
+      (∀ p ∈ q.primeFactors, p ≤ J) →
+      ∀ σ : ℝ,
+        5666669 / 10000000 ≤ σ →
+          σ ≤ 4 / 5 →
+          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                  (fun o ↦ o.1.val + 1 ∣ q)).card :
+              ℝ) ≤
+            C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)
 
 /-- The upper-strip count outside the logarithmic neighborhood covered unconditionally. -/
 abbrev SmoothUpperRectangle (C₂ : ℝ) (q : ℕ) : Prop :=
-  ∀ J : ℕ, 2 ≤ J → ∀ σ : ℝ, 4 / 5 < σ → σ < 1 →
-  1 < (1 - σ) * Real.log (((q + 1 : ℕ) : ℝ) * J) →
-    (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-      (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
-        C₂ * ((q : ℝ) * J) ^ ((21 / 10) * (1 - σ))
+  ∀ J : ℕ,
+    2 ≤ J →
+      ∀ σ : ℝ,
+        4 / 5 < σ →
+          σ < 1 →
+          1 < (1 - σ) * Real.log (((q + 1 : ℕ) : ℝ) * J) →
+          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                  (fun o ↦ o.1.val + 1 ∣ q)).card :
+              ℝ) ≤
+            C₂ * ((q : ℝ) * J) ^ ((21 / 10) * (1 - σ))
 
 /-- Smooth lower-strip density and a log-free upper-strip bound away from the final
 logarithmic neighborhood imply the full rectangle estimate on large primorial divisors.
 The unconditional family count covers the remaining neighborhood, including σ = 1. -/
 theorem eventually_smooth_full_rectangle {v C₁ C₂ : ℝ} (hv : 0 < v) (hC₁ : 0 ≤ C₁) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ z : ℕ in Filter.atTop, ∀ q : ℕ, Real.exp (v * z) ≤ q →
-      q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
-      SmoothLowerRectangle C₁ q → SmoothUpperRectangle C₂ q →
-      LevelRectangleBound (5666669 / 10000000) (2307693 / 1000000) C q := by
-  let F := DirichletLFunction.LogFreeDensity.familyDensityCoeff *
-    Real.exp DirichletLFunction.LogFreeDensity.familyDensityExponent
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ᶠ z : ℕ in Filter.atTop,
+          ∀ q : ℕ,
+            Real.exp (v * z) ≤ q →
+              q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+              SmoothLowerRectangle C₁ q →
+              SmoothUpperRectangle C₂ q →
+              LevelRectangleBound (5666669 / 10000000) (2307693 / 1000000) C q := by
+  let F :=
+    DirichletLFunction.LogFreeDensity.familyDensityCoeff *
+      Real.exp DirichletLFunction.LogFreeDensity.familyDensityExponent
   let C := max (max C₁ C₂) F
   have hC := hC₁.trans ((le_max_left C₁ C₂).trans (le_max_left _ F))
   refine ⟨C, hC, ?_⟩
   filter_upwards [eventually_smooth_lower_strip hv] with z hlow
   intro q hq hd h₁ h₂ J hJ σ hlo hhi
   have hT := (by decide : 0 < 2).trans_le hJ
-  have hbase := one_le_mul_of_one_le_of_one_le
-    ((Real.one_le_exp (mul_nonneg hv.le (Nat.cast_nonneg z))).trans hq)
-    (Nat.one_le_cast (α := ℝ).mpr hT)
+  have hbase :=
+    one_le_mul_of_one_le_of_one_le
+      ((Real.one_le_exp (mul_nonneg hv.le (Nat.cast_nonneg z))).trans hq)
+      (Nat.one_le_cast (α := ℝ).mpr hT)
   have he : 0 ≤ (2307693 / 1000000 : ℝ) * (1 - σ) := by linarith only [hhi]
   have hge := Real.one_le_rpow hbase he
   by_cases hs : σ ≤ 4 / 5
-  · exact (hlow q J hq hT hd σ C₁ hs hC₁ (fun j hj hp => h₁ j (hJ.trans hj) hp σ hlo hs)).trans
-      (mul_le_mul_of_nonneg_right ((le_max_left C₁ C₂).trans (le_max_left _ F))
-        (zero_le_one.trans hge))
+  · exact
+      (hlow q J hq hT hd σ C₁ hs hC₁ (fun j hj hp => h₁ j (hJ.trans hj) hp σ hlo hs)).trans
+        (mul_le_mul_of_nonneg_right ((le_max_left C₁ C₂).trans (le_max_left _ F))
+          (zero_le_one.trans hge))
   by_cases hg : (1 - σ) * Real.log (((q + 1 : ℕ) : ℝ) * J) ≤ 1
   · have hh := level_rectangle_near_one hJ (by linarith only [hlo]) hhi hg
     dsimp only at hh
     rw [mul_one] at hh
     exact (hh.trans (le_max_right _ F)).trans (le_mul_of_one_le_right hC hge)
   have hlt : σ < 1 :=
-    lt_of_le_of_ne hhi (fun h => hg (by rw [h, sub_self, zero_mul]; norm_num only))
+    lt_of_le_of_ne hhi
+      (fun h =>
+        hg
+          (by
+            rw [h, sub_self, zero_mul]; norm_num only))
   refine (h₂ J hJ σ (lt_of_not_ge hs) hlt (lt_of_not_ge hg)).trans ?_
-  exact mul_le_mul ((le_max_right C₁ C₂).trans (le_max_left _ F))
-    (Real.rpow_le_rpow_of_exponent_le hbase (by linarith only [hhi]))
-    (Real.rpow_nonneg (zero_le_one.trans hbase) _) hC
+  exact
+    mul_le_mul ((le_max_right C₁ C₂).trans (le_max_left _ F))
+      (Real.rpow_le_rpow_of_exponent_le hbase (by linarith only [hhi]))
+      (Real.rpow_nonneg (zero_le_one.trans hbase) _) hC
 
 /-- At the smooth coefficient parameters, fixed-level rectangles are needed only for
 the large eligible primorial divisors. The half-scale estimate chooses one bounded
 exceptional family at each outer scale, independently of the modulus. -/
 theorem large_smooth_theta_of_rectangles {ρ c C : ℝ} (hρ : 0 < ρ) (hC : 0 ≤ C)
-    (hc : ∀ᶠ z : ℕ in Filter.atTop,
-      let X := Real.exp (ρ * (z : ℝ))
-      ∀ q : ℕ, X ^ c < q → q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
-        (q : ℝ) ≤ X ^ (433333 / 1000000 : ℝ) →
-        LevelRectangleBound (5666669 / 10000000) (2307693 / 1000000) C q) :
+    (hc :
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp (ρ * (z : ℝ))
+        ∀ q : ℕ,
+          X ^ c < q →
+            q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+            (q : ℝ) ≤ X ^ (433333 / 1000000 : ℝ) →
+            LevelRectangleBound (5666669 / 10000000) (2307693 / 1000000) C q) :
     ∃ B : ℕ, LargeSmoothPrimorialTheta ρ (433333 / 1000000) c B := by
   let θ : ℝ := 433333 / 1000000
-  obtain ⟨B, hw⟩ := eventually_theta_of_local_density (θ := θ) (τ := 5666669 / 10000000)
-    (A := 2307693 / 1000000) (d := 1 / 10000000) hC (by norm_num only [θ]) (by norm_num only)
-    (by norm_num only [θ]) (by norm_num only) (by norm_num only) (by norm_num only [θ])
-    (by norm_num only)
+  obtain ⟨B, hw⟩ :=
+    eventually_theta_of_local_density (θ := θ) (τ := 5666669 / 10000000) (A := 2307693 / 1000000)
+      (d := 1 / 10000000) hC (by norm_num only [θ]) (by norm_num only) (by norm_num only [θ])
+      (by norm_num only) (by norm_num only) (by norm_num only [θ]) (by norm_num only)
   refine ⟨B, ?_⟩
   have hlim :=
     Real.tendsto_exp_atTop.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ)
@@ -394,44 +449,55 @@ theorem large_smooth_theta_of_rectangles {ρ c C : ℝ} (hρ : 0 < ρ) (hC : 0 �
   have hu := Real.rpow_nonneg hx.le (1 - θ)
   have hlo := le_mul_of_one_le_left hu (Nat.one_le_cast (α := ℝ).mpr hp)
   have hhi : (q : ℝ) * X ^ (1 - θ) ≤ X :=
-    (mul_le_mul_of_nonneg_right hq hu).trans_eq (by
-      rw [← Real.rpow_add hx, show θ + (1 - θ) = 1 by ring, Real.rpow_one])
-  have hnR := Nat.cast_le.mp ((Nat.cast_le (α := ℝ)).mpr (le_refl q) |>.trans
-    ((le_mul_of_one_le_right (Nat.cast_nonneg q)
-      (Real.one_le_rpow (Real.one_le_exp (mul_nonneg hρ.le (Nat.cast_nonneg z)))
-        (by norm_num only [θ] : 0 ≤ 1 - θ))).trans (hhi.trans (Nat.le_ceil X))))
-  have hh := hw _ hlo hhi q 1 hp le_rfl hav (Nat.coprime_one_left _)
-    (dyadic_of_level_rectangle hp hnR (hrect q hlarge hd hq))
+    (mul_le_mul_of_nonneg_right hq hu).trans_eq
+      (by rw [← Real.rpow_add hx, show θ + (1 - θ) = 1 by ring, Real.rpow_one])
+  have hnR :=
+    Nat.cast_le.mp
+      ((Nat.cast_le (α := ℝ)).mpr (le_refl q) |>.trans
+        ((le_mul_of_one_le_right (Nat.cast_nonneg q)
+              (Real.one_le_rpow (Real.one_le_exp (mul_nonneg hρ.le (Nat.cast_nonneg z)))
+                (by norm_num only [θ] : 0 ≤ 1 - θ))).trans
+          (hhi.trans (Nat.le_ceil X))))
+  have hh :=
+    hw _ hlo hhi q 1 hp le_rfl hav (Nat.coprime_one_left _)
+      (dyadic_of_level_rectangle hp hnR (hrect q hlarge hd hq))
   refine le_trans ?_ hh
   apply (le_div_iff₀ (mul_pos (by norm_num only) (Nat.cast_pos.mpr (Nat.totient_pos.mpr hp)))).mpr
   have hφ := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).mpr (Nat.totient_le q)) hu
   calc
-    _ = (q.totient : ℝ) * X ^ (1 - θ) := by change X ^ (1 - θ) / 2 * _ = _; ring
+    _ = (q.totient : ℝ) * X ^ (1 - θ) := by
+      change X ^ (1 - θ) / 2 * _ = _; ring
     _ ≤ _ := hφ
 
 /-- For each positive seed scale there is a power cutoff above which the two
 strip estimates on eligible primorial divisors suffice for first-stage theta supply.
 The small-modulus window supplies all levels below that cutoff. -/
 theorem smooth_theta_of_strip_counts {ρ : ℝ} (hρ : 0 < ρ) :
-    ∃ c > (0 : ℝ), ∀ C₁ C₂ : ℝ, 0 ≤ C₁ →
-      (∀ᶠ z : ℕ in Filter.atTop,
-        let X := Real.exp (ρ * (z : ℝ))
-        ∀ q : ℕ, X ^ c < q → q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
-          (q : ℝ) ≤ X ^ (433333 / 1000000 : ℝ) →
-          SmoothLowerRectangle C₁ q ∧ SmoothUpperRectangle C₂ q) →
-      ∃ D : ℕ, ∀ᶠ z : ℕ in Filter.atTop, SmoothPrimorialTheta ρ (433333 / 1000000) D z := by
-  obtain ⟨c, hc, D, hsmall⟩ := smooth_primorial_theta_above_power
-    (by norm_num only : (433333 / 1000000 : ℝ) < 1)
+    ∃ c > (0 : ℝ),
+      ∀ C₁ C₂ : ℝ,
+        0 ≤ C₁ →
+          (∀ᶠ z : ℕ in Filter.atTop,
+              let X := Real.exp (ρ * (z : ℝ))
+              ∀ q : ℕ,
+                X ^ c < q →
+                  q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+                  (q : ℝ) ≤ X ^ (433333 / 1000000 : ℝ) →
+                  SmoothLowerRectangle C₁ q ∧ SmoothUpperRectangle C₂ q) →
+            ∃ D : ℕ, ∀ᶠ z : ℕ in Filter.atTop, SmoothPrimorialTheta ρ (433333 / 1000000) D z := by
+  obtain ⟨c, hc, D, hsmall⟩ :=
+    smooth_primorial_theta_above_power (by norm_num only : (433333 / 1000000 : ℝ) < 1)
   refine ⟨c, hc, ?_⟩
   intro C₁ C₂ hC₁ hcounts
   obtain ⟨C, hC, hrect⟩ := eventually_smooth_full_rectangle (C₂ := C₂) (mul_pos hρ hc) hC₁
-  obtain ⟨B, hB⟩ := large_smooth_theta_of_rectangles hρ hC (c := c) (by
-    filter_upwards [hcounts, hrect] with z hz hr
-    intro X q hq hd hqX
-    obtain ⟨hl, hu⟩ := hz q hq hd hqX
-    apply hr q _ hd hl hu
-    rw [mul_right_comm, Real.exp_mul]
-    exact hq.le)
+  obtain ⟨B, hB⟩ :=
+    large_smooth_theta_of_rectangles hρ hC (c := c)
+      (by
+        filter_upwards [hcounts, hrect] with z hz hr
+        intro X q hq hd hqX
+        obtain ⟨hl, hu⟩ := hz q hq hd hqX
+        apply hr q _ hd hl hu
+        rw [mul_right_comm, Real.exp_mul]
+        exact hq.le)
   exact ⟨D + B, hsmall ρ hρ B hB⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP
