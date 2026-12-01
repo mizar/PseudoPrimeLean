@@ -1016,6 +1016,60 @@ theorem levelDensity231_of_outside_near_one {C L : ℝ} (hC : 0 ≤ C)
         ((le_add_of_nonneg_left hC : K ≤ C + K).trans
           (le_mul_of_one_le_right (add_nonneg hC hK) hW))
 
+/-- Below real part four fifths, the exponent margin absorbs any fixed power of log Q
+uniformly for Q at least one. The constant depends only on the logarithmic power. -/
+theorem lower_strip_log_loss (k : ℕ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ Q σ : ℝ, 1 ≤ Q → σ ≤ 4 / 5 →
+      Q ^ ((12 / 5 : ℝ) * (1 - σ)) * Real.log Q ^ k ≤
+        K * Q ^ ((2401 / 1000 : ℝ) * (1 - σ)) := by
+  let δ : ℝ := 1 / (5000 * ((k : ℝ) + 1))
+  have hδ : 0 < δ := by positivity
+  refine ⟨δ⁻¹ ^ k, by positivity, ?_⟩
+  intro Q σ hQ hσ
+  have hq := zero_le_one.trans hQ
+  have hlog := pow_le_pow_left₀ (Real.log_nonneg hQ) (Real.log_le_rpow_div hq hδ) k
+  rw [div_eq_mul_inv, mul_pow, ← Real.rpow_mul_natCast hq] at hlog
+  have hδk : δ * (k : ℝ) ≤ 1 / 5000 := by
+    calc
+      _ ≤ δ * ((k : ℝ) + 1) := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_one) hδ.le
+      _ = _ := by
+        dsimp only [δ]
+        rw [← div_div, div_mul_cancel₀ _ (by positivity)]
+  calc
+    _ ≤ _ := mul_le_mul_of_nonneg_left hlog (Real.rpow_nonneg hq _)
+    _ = δ⁻¹ ^ k * Q ^ ((12 / 5 : ℝ) * (1 - σ) + δ * k) := by
+      rw [Real.rpow_add (zero_lt_one.trans_le hQ)]
+      ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hQ
+      (by linarith only [hδk, hσ])) (pow_nonneg (inv_nonneg.mpr hδ.le) _)
+
+/-- A fixed-level density bound of exponent 12/5 may lose a fixed logarithmic power
+up to real part four fifths. Above that point the same bound must be log-free.
+The two ranges together supply the density input for coefficient 2.31. -/
+theorem levelDensity231_of_split_loss {C : ℝ} (hC : 0 ≤ C) (k : ℕ)
+    (h : ∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, 73 / 125 ≤ σ → σ ≤ 1 →
+      let Q := (n : ℝ) * J
+      (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+        (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤
+        C * (Q ^ ((12 / 5 : ℝ) * (1 - σ)) * (if σ ≤ 4 / 5 then Real.log Q ^ k else 1))) :
+    ∃ C' : ℝ, 0 ≤ C' ∧ LevelDensity231 C' := by
+  obtain ⟨K, hK, hlow⟩ := lower_strip_log_loss k
+  refine ⟨C * max K 1, mul_nonneg hC (hK.trans (le_max_left _ _)), levelDensity231_of_rectangle ?_⟩
+  intro n J hn hJ σ hs hu
+  let Q := (n : ℝ) * J
+  have hQ : 1 ≤ Q := one_le_mul_of_one_le_of_one_le (by exact_mod_cast hn)
+    (by exact_mod_cast (show 1 ≤ J from (by decide : 1 ≤ 2).trans hJ))
+  have hw := Real.rpow_nonneg (zero_le_one.trans hQ) ((2401 / 1000 : ℝ) * (1 - σ))
+  rw [mul_assoc]
+  apply (h n J hn hJ σ hs hu).trans
+  apply mul_le_mul_of_nonneg_left _ hC
+  split_ifs with hl
+  · exact (hlow Q σ hQ hl).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hw)
+  · rw [mul_one]
+    exact (Real.rpow_le_rpow_of_exponent_le hQ
+      (mul_le_mul_of_nonneg_right (by norm_num only) (sub_nonneg.mpr hu))).trans
+      (le_mul_of_one_le_left hw (le_max_right _ _))
+
 /-- The level density input gives a common bounded exceptional set for the
 whole `83/200` distribution window. Round the ambient scale up once and use
 the single-argument half-scale estimate at every point of the window. -/
