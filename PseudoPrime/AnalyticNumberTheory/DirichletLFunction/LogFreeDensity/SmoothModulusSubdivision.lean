@@ -95,4 +95,67 @@ theorem smooth_short_length_bound {q T : ℕ} (hq : 0 < q) (hT : 0 < T)
       field_simp [hd.ne']
       ring
 
+/-- On a covering divisor's interval each of the four CGL large-value terms
+is bounded by the last term. The first term uses the upper endpoint σ ≤ 4/5. -/
+theorem smooth_four_terms_le {q T d L σ : ℝ} (hq : 0 < q) (hT : 0 < T) (hd : 0 < d)
+    (hL : 1 ≤ L) (hσ : σ ≤ 4 / 5) (hl : d ^ (5 / 6 : ℝ) ≤ L)
+    (hu : L ≤ (d * T) ^ (5 / 6 : ℝ)) (hQ : L ≤ (q * T) ^ (5 / 6 : ℝ)) :
+    L ^ (2 - 2 * σ) + q * d ^ (-1 / 2 : ℝ) * T ^ (1 / 2 : ℝ) * L ^ (3 - 4 * σ) +
+      q * d ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) + q * T * L ^ ((12 - 20 * σ) / 5) ≤
+      4 * (q * T * L ^ ((12 - 20 * σ) / 5)) := by
+  have hp := zero_lt_one.trans_le hL
+  have h₁ := Real.log_le_log (Real.rpow_pos_of_pos hd _) hl
+  have h₂ := Real.log_le_log hp hu
+  have h₃ := Real.log_le_log hp hQ
+  rw [Real.log_rpow hd] at h₁
+  rw [Real.log_rpow (mul_pos hd hT), Real.log_mul hd.ne' hT.ne'] at h₂
+  rw [Real.log_rpow (mul_pos hq hT), Real.log_mul hq.ne' hT.ne'] at h₃
+  let M := q * T * L ^ ((12 - 20 * σ) / 5)
+  have hM : 0 < M := mul_pos (mul_pos hq hT) (Real.rpow_pos_of_pos hp _)
+  have hlog : Real.log M = Real.log q + Real.log T + ((12 - 20 * σ) / 5) * Real.log L := by
+    dsimp only [M]
+    rw [Real.log_mul (mul_pos hq hT).ne' (Real.rpow_pos_of_pos hp _).ne',
+      Real.log_mul hq.ne' hT.ne', Real.log_rpow hp]
+  have hA : L ^ (2 - 2 * σ) ≤ M := by
+    apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hp _) hM).mp
+    rw [Real.log_rpow hp, hlog]
+    linarith only [h₃, mul_nonneg (sub_nonneg.mpr hσ) (Real.log_nonneg hL)]
+  have hB : q * d ^ (-1 / 2 : ℝ) * T ^ (1 / 2 : ℝ) * L ^ (3 - 4 * σ) ≤ M := by
+    apply (Real.log_le_log_iff (by positivity) hM).mp
+    simp only [Real.log_mul (by positivity : (q * d ^ (-1 / 2 : ℝ) * T ^ (1 / 2 : ℝ)) ≠ 0)
+      (Real.rpow_pos_of_pos hp _).ne', Real.log_mul (by positivity : q * d ^ (-1 / 2 : ℝ) ≠ 0)
+      (Real.rpow_pos_of_pos hT _).ne', Real.log_mul hq.ne' (Real.rpow_pos_of_pos hd _).ne',
+      Real.log_rpow hp, Real.log_rpow hT, Real.log_rpow hd, hlog]
+    linarith only [h₂]
+  have hC : q * d ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) ≤ M := by
+    apply (Real.log_le_log_iff (by positivity) hM).mp
+    simp only [Real.log_mul (by positivity : q * d ^ (1 / 3 : ℝ) * T ≠ 0)
+      (Real.rpow_pos_of_pos hp _).ne', Real.log_mul (by positivity : q * d ^ (1 / 3 : ℝ) ≠ 0)
+      hT.ne', Real.log_mul hq.ne' (Real.rpow_pos_of_pos hd _).ne', Real.log_rpow hd,
+      Real.log_rpow hp, hlog]
+    linarith only [h₁]
+  change _ + M ≤ 4 * M
+  linarith only [hA, hB, hC]
+
+/-- The four-term estimate for smooth divisors implies the short-length bound
+with a factor of four, uniformly on the full critical strip [7/10,4/5]. -/
+theorem smooth_short_of_four_terms {q T : ℕ} (hq : 0 < q) (hT : 0 < T)
+    (hs : ∀ p ∈ q.primeFactors, p ≤ T) {σ L C V : ℝ} (hlo : 7 / 10 ≤ σ) (hhi : σ ≤ 4 / 5)
+    (hC : 0 ≤ C) (hl : ((q : ℝ) * T) ^ (5 / (3 + 5 * σ)) ≤ L)
+    (hu : L ≤ ((q : ℝ) * T) ^ (5 / 6 : ℝ))
+    (hfour : ∀ d : ℕ, d ∣ q → (d : ℝ) ^ (5 / 6 : ℝ) ≤ L → L ≤ ((d : ℝ) * T) ^ (5 / 6 : ℝ) →
+      V ≤ C * (L ^ (2 - 2 * σ) + q * (d : ℝ) ^ (-1 / 2 : ℝ) * (T : ℝ) ^ (1 / 2 : ℝ) *
+        L ^ (3 - 4 * σ) + q * (d : ℝ) ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) +
+        q * T * L ^ ((12 - 20 * σ) / 5))) :
+    V ≤ (4 * C) * (((q : ℝ) * T) ^ (15 * (1 - σ) / (3 + 5 * σ))) := by
+  apply smooth_short_length_bound hq hT hs hlo (by linarith only [hC]) hl hu
+  intro d hd hdL hLT
+  have hQ := one_le_mul_of_one_le_of_one_le (Nat.one_le_cast (α := ℝ).mpr hq)
+    (Nat.one_le_cast (α := ℝ).mpr hT)
+  have hL := (Real.one_le_rpow hQ (div_nonneg (by norm_num only)
+    (by linarith only [hlo] : 0 ≤ 3 + 5 * σ))).trans hl
+  have h := smooth_four_terms_le (Nat.cast_pos.mpr hq) (Nat.cast_pos.mpr hT)
+    (Nat.cast_pos.mpr (Nat.pos_of_dvd_of_pos hd hq)) hL hhi hdL hLT hu
+  exact (hfour d hd hdL hLT).trans ((mul_le_mul_of_nonneg_left h hC).trans_eq (by ring))
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
