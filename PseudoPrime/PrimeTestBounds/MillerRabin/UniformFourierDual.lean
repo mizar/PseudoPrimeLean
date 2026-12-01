@@ -118,4 +118,35 @@ public theorem dual_positive_penalty_le (g t : ℝ) :
       (neg_nonpos.mpr (add_nonneg (le_max_right (-g) 0)
         (div_nonneg (le_max_right g 0) (by norm_num only)))) (Real.exp_pos t).le
 
+/-- The weighted penalty on the positive half-line is bounded by the integral
+against the negative part of the dual weight on its finite support. -/
+public theorem dual_positive_integral_le (g : ℝ → ℝ)
+    (hp : MeasureTheory.IntegrableOn
+      (fun t ↦ -(max (-g t) 0 + max (g t) 0 / 3) * Real.exp t) (Set.Ioi 0))
+    (hg : MeasureTheory.IntegrableOn (fun t ↦ -(Real.exp t / 3) * g t)
+      (Set.Ioc 0 (Real.log (201 / 100)))) :
+    (∫ t in Set.Ioi (0 : ℝ), -(max (-g t) 0 + max (g t) 0 / 3) * Real.exp t) ≤
+      ∫ t in (0 : ℝ)..Real.log (201 / 100), -(Real.exp t / 3) * g t := by
+  let b := Real.log (201 / 100)
+  have hb : 0 ≤ b := Real.log_nonneg (by norm_num only)
+  have hs : Set.Ioc (0 : ℝ) b ⊆ Set.Ioi 0 := fun _ ht ↦ ht.1
+  have hμ : (MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ))).restrict (Set.Ioc 0 b) =
+      MeasureTheory.volume.restrict (Set.Ioc 0 b) := by
+    rw [MeasureTheory.Measure.restrict_restrict measurableSet_Ioc,
+      Set.inter_eq_left.mpr hs]
+  rw [intervalIntegral.integral_of_le hb, ← hμ,
+    ← MeasureTheory.integral_indicator (s := Set.Ioc (0 : ℝ) b) measurableSet_Ioc]
+  apply MeasureTheory.integral_mono_ae hp
+  · apply (MeasureTheory.integrable_indicator_iff measurableSet_Ioc).2
+    unfold MeasureTheory.IntegrableOn
+    rw [hμ]
+    exact hg
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
+  have h := dual_positive_penalty_le (g t) t
+  by_cases ht' : t ≤ b
+  · rw [Set.indicator_of_mem (show t ∈ Set.Ioc (0 : ℝ) b from ⟨ht, ht'⟩)]
+    exact h.trans_eq (by rw [ite_eq_left ht'])
+  · rw [Set.indicator_of_notMem (show t ∉ Set.Ioc (0 : ℝ) b from fun hm ↦ ht' hm.2)]
+    exact h.trans_eq (by rw [ite_eq_right ht', zero_mul])
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
