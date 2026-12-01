@@ -1247,7 +1247,7 @@ theorem log_packet_density {η : ℝ} (hη : 0 < η) :
 /-- Allow the higher power cutoff in the lower substrip independently for each conductor.
 Count a cell at its left edge and bound its weight at any supplied right edge b.
 The exponent retains the exact contributions of both edges at level x^(83/200). -/
-theorem mixed_height_cell_weight {η : ℝ} (hη : 0 < η) :
+theorem mixed_height_cell_at_level (θ : ℝ) {η : ℝ} (hη : 0 < η) :
     ∃ K : ℝ,
       0 < K ∧
         ∀ {R L q : ℕ} {σ₀ σ x b : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
@@ -1261,10 +1261,10 @@ theorem mixed_height_cell_weight {η : ℝ} (hη : 0 < η) :
             (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
               σ ≤ 117 / 200 ∧ (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
             1 ≤ x →
-            (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+            (q : ℝ) ≤ x ^ θ →
             (∀ o ∈ S, (occurrenceValue o).re ≤ b) →
             ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
-              K * x ^ (83 / 200 * (2401 / 1000 * (1 - σ) - 1 / 2000 + η) + b) := by
+              K * x ^ (θ * (2401 / 1000 * (1 - σ) - 1 / 2000 + η) + b) := by
   obtain ⟨C, hc, hC⟩ := mixed_height_packet_density hη
   refine ⟨2 * C, mul_pos (by norm_num only) hc, ?_⟩
   intro R L q σ₀ σ x b T S hq hS hlo hhi hd hr ht hlog hx hmod hu
@@ -1284,10 +1284,59 @@ theorem mixed_height_cell_weight {η : ℝ} (hη : 0 < η) :
   calc
     _ ≤ ∑ _o ∈ S, 2 * x ^ b := Finset.sum_le_sum hterm
     _ = (S.card : ℝ) * (2 * x ^ b) := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (C * x ^ (83 / 200 * a)) * (2 * x ^ b) :=
+    _ ≤ (C * x ^ (θ * a)) * (2 * x ^ b) :=
       mul_le_mul_of_nonneg_right hcount (mul_nonneg (by norm_num only) hw)
-    _ = (2 * C) * x ^ (83 / 200 * a + b) := by
-      rw [Real.rpow_add hx' (83 / 200 * a) b]; ring
+    _ = (2 * C) * x ^ (θ * a + b) := by
+      rw [Real.rpow_add hx' (θ * a) b]; ring
+
+/-- At level x^(83/200) the mixed-height cell estimate has the indicated edge exponent. -/
+theorem mixed_height_cell_weight {η : ℝ} (hη : 0 < η) :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ σ x b : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            73 / 125 ≤ σ →
+            σ ≤ 59 / 100 →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              σ ≤ 117 / 200 ∧ (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
+            1 ≤ x →
+            (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+            (∀ o ∈ S, (occurrenceValue o).re ≤ b) →
+            ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+              K * x ^ (83 / 200 * (2401 / 1000 * (1 - σ) - 1 / 2000 + η) + b) := by
+  exact mixed_height_cell_at_level (83 / 200) hη
+
+/-- Up to level x^(5/12), an initial-strip cell of width 1/100000 saves a power
+of 1/100000. Retain all but 1/100000 of the conductor saving in the divisor sum. -/
+theorem mixed_cell_five_twelfths :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ σ x : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            73 / 125 ≤ σ →
+            σ ≤ 59 / 100 →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              σ ≤ 117 / 200 ∧ (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
+            1 ≤ x →
+            (q : ℝ) ≤ x ^ (5 / 12 : ℝ) →
+            (∀ o ∈ S, (occurrenceValue o).re ≤ σ + 1 / 100000) →
+            ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+              K * x ^ (1 - 1 / 100000 : ℝ) := by
+  obtain ⟨K, hk, hK⟩ :=
+    mixed_height_cell_at_level (5 / 12) (by norm_num only : (0 : ℝ) < 1 / 100000)
+  refine ⟨K, hk, ?_⟩
+  intro R L q σ₀ σ x T S hq hS hlo hhi hd hr ht hcut hx hm hu
+  apply (hK T S hq hS hlo hhi hd hr ht hcut hx hm hu).trans
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_le hx (by linarith only [hlo])) hk.le
 
 /-- Count a cell at its left edge and bound its weight at any supplied right edge b.
 The exponent retains the exact contributions of both edges at level x^(83/200). -/
