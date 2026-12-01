@@ -8,6 +8,7 @@ module
 
 import PseudoPrime.AnalyticNumberTheory.General.ReciprocalMellinInversion
 import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Order.SuccPred.IntervalSucc
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.Growth
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FixedLevelHybrid
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.LocalZeroCounting
@@ -52,13 +53,28 @@ theorem fixed_level_detected_order_le {q X : ℕ} [NeZero q] (hq : 1 < q) (S : F
   exact Finset.sum_le_sum fun χ _ ↦ Finset.sum_le_sum fun ρ hρ ↦
     mul_le_mul_of_nonneg_left (hdet χ ρ hρ) (Nat.cast_nonneg _)
 
-/-- Abel summation gives a uniform truncation error for a nonprincipal character
-in the positive half-plane. Both the endpoint sum and the tail use the period
-bound for the partial character sums. -/
-theorem norm_partial_sub_LFunction_le {q M : ℕ} [NeZero q] (hq : 1 < q)
-    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) (hM : 0 < M) :
+/-- Bounds for the partial sums over a single period extend to every prefix
+of a nonprincipal character, since complete periods have sum zero. -/
+theorem character_prefix_period_bound {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) {B : ℝ} (hb : ∀ n < q, ‖∑ k ∈ Finset.Icc 1 n, χ k‖ ≤ B) (n : ℕ) :
+    ‖∑ k ∈ Finset.Icc 1 n, χ k‖ ≤ B := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases lt_or_ge n q with hn | hn
+    · exact hb n hn
+    · have hp := Nat.pos_of_ne_zero (NeZero.ne q)
+      have he := character_sum_periodic hχ (n - q)
+      rw [Nat.sub_add_cancel hn] at he
+      rw [he]
+      exact ih _ (Nat.sub_lt (hp.trans_le hn) hp)
+
+/-- Abel truncation with a character-specific one-period prefix bound B retains
+cancellation in both the endpoint and the integrated remainder. -/
+theorem abel_error_of_prefix_bound {q M : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) (hM : 0 < M)
+    {B : ℝ} (hB : ∀ n < q, ‖∑ k ∈ Finset.Icc 1 n, χ k‖ ≤ B) :
     ‖(∑ k ∈ Finset.Icc 1 M, χ k * (k : ℂ) ^ (-s)) - DirichletCharacter.LFunction χ s‖ ≤
-      q * (M : ℝ) ^ (-s.re) * (1 + ‖s‖ / s.re) := by
+      B * (M : ℝ) ^ (-s.re) * (1 + ‖s‖ / s.re) := by
   have hp := Nat.cast_pos (α := ℝ).mpr hM
   have h1 := Nat.one_le_cast (α := ℝ).mpr hM
   let f (t : ℝ) := (t : ℂ) ^ (-s - 1) * ∑ k ∈ Finset.Icc 1 ⌊t⌋₊, χ k
@@ -74,7 +90,7 @@ theorem norm_partial_sub_LFunction_le {q M : ℕ} [NeZero q] (hq : 1 < q)
     simpa only [Complex.ofReal_natCast, Complex.neg_re] using
       Complex.norm_cpow_eq_rpow_re_of_pos hp (-s)
   rw [he]
-  have ht : ‖∫ t in Set.Ioi (M : ℝ), f t‖ ≤ q * ((M : ℝ) ^ (-s.re) / s.re) := by
+  have ht : ‖∫ t in Set.Ioi (M : ℝ), f t‖ ≤ B * ((M : ℝ) ^ (-s.re) / s.re) := by
     have hh := integral_Ioi_rpow_of_lt (a := -(s.re + 1)) (by linarith only [hs]) hp
     rw [show -(s.re + 1) + 1 = -s.re by ring, neg_div_neg_eq] at hh
     rw [← hh, ← MeasureTheory.integral_const_mul]
@@ -82,12 +98,26 @@ theorem norm_partial_sub_LFunction_le {q M : ℕ} [NeZero q] (hq : 1 < q)
     apply MeasureTheory.integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
       ((integrableOn_Ioi_rpow_of_lt (by linarith only [hs]) hp).const_mul _)
     filter_upwards [MeasureTheory.self_mem_ae_restrict measurableSet_Ioi] with t ht
-    exact norm_charCpow_mul_partialSum_le hχ (hp.trans ht)
-  have hb := mul_le_mul_of_nonneg_right (norm_sum_Icc_one_le hχ M) (Real.rpow_nonneg hp.le (-s.re))
+    dsimp only [f]
+    rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos (hp.trans ht), Complex.sub_re,
+      Complex.neg_re, Complex.one_re, show -s.re - 1 = -(s.re + 1) by ring, mul_comm B]
+    exact mul_le_mul_of_nonneg_left (character_prefix_period_bound hχ hB _) (Real.rpow_nonneg
+      (hp.trans ht).le _)
+  have hb := mul_le_mul_of_nonneg_right (character_prefix_period_bound hχ hB M)
+    (Real.rpow_nonneg hp.le (-s.re))
   have hd := mul_le_mul_of_nonneg_left ht (norm_nonneg s)
   dsimp only [f] at hd
   simp only [div_eq_mul_inv] at hd ⊢
   linarith only [hb, hd]
+
+/-- Abel summation gives a uniform truncation error for a nonprincipal character
+in the positive half-plane. Both the endpoint sum and the tail use the period
+bound for the partial character sums. -/
+theorem norm_partial_sub_LFunction_le {q M : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) (hM : 0 < M) :
+    ‖(∑ k ∈ Finset.Icc 1 M, χ k * (k : ℂ) ^ (-s)) - DirichletCharacter.LFunction χ s‖ ≤
+      q * (M : ℝ) ^ (-s.re) * (1 + ‖s‖ / s.re) := by
+  exact abel_error_of_prefix_bound hq hχ hs hM (fun n _ ↦ norm_sum_Icc_one_le hχ n)
 
 /-- At a zero in the positive half-plane, a finite character sum with a
 mollifier and divisor-dependent truncation lengths is controlled by the Abel
@@ -2219,6 +2249,43 @@ private theorem window_integral_sq_le (f : ℝ → ℝ) (hf : Continuous f) {R :
   rw [← hm] at h ⊢
   nlinarith only [mul_nonneg (show 0 ≤ 2 * R by linarith only [hr]) h]
 
+/-- The squared central absolute integral on a shifted Perron line is bounded by
+the local second moment on the common real line, with the exact window length. -/
+theorem graham_central_abs_sq_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    (ρ : ℂ) {a σ R : ℝ} (ha : -1 < a) (ha' : a < 0) (hσ : 1 / 2 ≤ σ)
+    (hline : ρ.re + a = σ) (hr : 0 < R) :
+    let F := fun y : ℝ ↦ grahamPerronIntegrand χ U V X ρ (a + y * Complex.I)
+    let C := (X : ℝ) ^ a / (|a| * (1 + a))
+    let M := fun z : ℂ ↦ ∑ d ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V d : ℂ) *
+      χ d * (d : ℂ) ^ (-z)
+    (∫ t in (-R)..R, ‖F t‖) ^ 2 ≤ C ^ 2 * (2 * R) *
+        ∫ t in (ρ.im - R)..(ρ.im + R), ‖χ.LFunction ⟨σ, t⟩ * M ⟨σ, t⟩‖ ^ 2 := by
+  intro F C M
+  let f := fun t : ℝ ↦ ‖χ.LFunction ⟨σ, t⟩ * M ⟨σ, t⟩‖
+  have hz : Continuous (fun t : ℝ ↦ (⟨σ, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (σ : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨σ, t⟩ : ℂ))
+  have hm : Continuous M := by
+    simpa only [M, zero_add] using (differentiable_graham_mollifier χ U V 0).continuous
+  have hf : Continuous f :=
+    ((((χ.differentiable_LFunction hχ).continuous.comp hz).mul (hm.comp hz)).norm)
+  have he (t : ℝ) : ρ + ((a : ℂ) + t * Complex.I) = ⟨σ, ρ.im + t⟩ := by
+    apply Complex.ext <;> simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero,
+      add_zero, sub_zero, mul_one, zero_add, hline]
+  have hb := graham_perron_central_le hq hχ hU hUV hX ρ ha ha' (hline ▸ hσ) hr.le
+  simp only [he] at hb
+  have hpos : 0 ≤ ∫ t in (-R)..R, ‖F t‖ := intervalIntegral.integral_nonneg
+    (neg_le_self hr.le) (fun _ _ ↦ norm_nonneg _)
+  have hsq := pow_le_pow_left₀ hpos hb 2
+  rw [mul_pow] at hsq
+  have hcs := window_integral_sq_le (fun t ↦ f (ρ.im + t))
+    (hf.comp (continuous_const.add continuous_id)) hr
+  rw [intervalIntegral.integral_comp_add_left (fun t ↦ f t ^ 2) ρ.im] at hcs
+  rw [mul_assoc]
+  exact hsq.trans (mul_le_mul_of_nonneg_left hcs (sq_nonneg C))
+
 /-- A large normalized contour forces second-moment mass on the common
 line σ over the actual window centered at Im(ρ). The lower threshold is the
 positive part of the central mass left after subtracting both ray errors.
@@ -2238,34 +2305,11 @@ theorem graham_large_contour_energy {q U V X : ℕ} [NeZero q] (hq : 1 < q)
       E ^ 2 ≤ C ^ 2 * (2 * R) *
         ∫ t in (ρ.im - R)..(ρ.im + R), ‖χ.LFunction ⟨σ, t⟩ * M ⟨σ, t⟩‖ ^ 2 := by
   intro F K C E M hd
-  let f := fun t : ℝ ↦ ‖χ.LFunction ⟨σ, t⟩ * M ⟨σ, t⟩‖
-  have hz : Continuous (fun t : ℝ ↦ (⟨σ, t⟩ : ℂ)) := by
-    have h : Continuous (fun t : ℝ ↦ (σ : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
-    exact h.congr (fun t ↦ Complex.re_add_im (⟨σ, t⟩ : ℂ))
-  have hm : Continuous M := by
-    simpa only [M, zero_add] using (differentiable_graham_mollifier χ U V 0).continuous
-  have hf : Continuous f :=
-    ((((χ.differentiable_LFunction hχ).continuous.comp hz).mul (hm.comp hz)).norm)
-  have he (t : ℝ) : ρ + ((a : ℂ) + t * Complex.I) = ⟨σ, ρ.im + t⟩ := by
-    apply Complex.ext <;> simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero,
-      add_zero, sub_zero, mul_one, zero_add, hline]
-  have hr := zero_lt_one.trans_le hR
-  have hC : 0 ≤ C := div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg X) _)
-    (mul_nonneg (abs_nonneg _) (by linarith only [ha]))
-  have hb := (graham_contour_central_lower hq hχ hU hUV hX ρ ha ha' (hline ▸ hσ) hR hd).trans
-    (graham_perron_central_le hq hχ hU hUV hX ρ ha ha' (hline ▸ hσ) hr.le)
-  simp only [he] at hb
-  let I := ∫ t in (-R)..R, f (ρ.im + t)
-  have hI : 0 ≤ I := intervalIntegral.integral_nonneg (neg_le_self hr.le) (fun _ _ ↦ norm_nonneg _)
-  have hE : E ≤ C * I := max_le (mul_nonneg hC hI) hb
-  have hsq := pow_le_pow_left₀ (le_max_left 0 _) hE 2
-  rw [mul_pow] at hsq
-  have hcs := window_integral_sq_le (fun t ↦ f (ρ.im + t))
-    (hf.comp (continuous_const.add continuous_id)) hr
-  rw [intervalIntegral.integral_comp_add_left (fun t ↦ f t ^ 2) ρ.im] at hcs
-  rw [mul_assoc]
-  exact hsq.trans (mul_le_mul_of_nonneg_left hcs (sq_nonneg C))
+  have hb := graham_contour_central_lower hq hχ hU hUV hX ρ ha ha' (hline ▸ hσ) hR hd
+  have hp : 0 ≤ ∫ t in (-R)..R, ‖F t‖ := intervalIntegral.integral_nonneg
+    (neg_le_self (zero_le_one.trans hR)) (fun _ _ ↦ norm_nonneg _)
+  exact (pow_le_pow_left₀ (le_max_left 0 _) (max_le hp hb) 2).trans
+    (graham_central_abs_sq_le hq hχ hU hUV hX ρ ha ha' hσ hline (zero_lt_one.trans_le hR))
 
 /-- Wide-window detections may have different local energy thresholds for
 different zeros. Their order-weighted sum costs at most ceil(4R) times the
@@ -2432,5 +2476,355 @@ theorem graham_large_contour_count_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU 
   apply le_trans _ (le_max_right _ _)
   dsimp only [P, K] at htail
   linarith only [htail]
+
+/-- Split the total multiplicity into two nonnegative masses. The dyadic moment bounds
+one weighted mass and the contour moment bounds the other on the common line. -/
+theorem graham_strip_count_split {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U)
+    (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k) {a σ T r : ℝ}
+    (ha : 1 / 2 ≤ a) (has : a < σ) (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hT : 1 ≤ T) (hr : 1 ≤ r) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hp : Z 1 = ∅) (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let P := (X : ℝ) ^ (a - σ)
+    let K := (q : ℝ) * (1 + 2 * (T + 3)) + 1
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let b := fun n : ℕ ↦ ((1 - (n : ℝ) / X : ℝ) : ℂ) * grahamLineCoeff U V σ n
+    let w := (1 / 4 : ℝ) * (D / ((k : ℝ) + 1)) ^ 2
+    let v := (Real.pi * D) ^ 2 / ((P / ((σ - a) * a)) ^ 2 * (2 * r))
+    2 * (P * (6 * Real.sqrt K * V * r ^ (-(1 / 2) : ℝ))) ≤ Real.pi * D →
+      ∃ A L : ℝ, 0 ≤ A ∧ 0 ≤ L ∧ A + L =
+          (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ∧
+        A * w ≤ ((k : ℝ) + 1) * (B * (C * ∑ n ∈ Finset.Ioc U X, ‖b n‖ ^ 2) +
+          2 * (1 / 4 : ℝ) ^ 2 * (B * (C *
+            ∑ n ∈ Finset.Ioc U X, ‖-Complex.I * (Real.log n : ℂ) * b n‖ ^ 2))) ∧
+        L * v ≤ ((⌈4 * r⌉₊ : ℝ) * B) * ((((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2) *
+          (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V)))) := by
+  classical
+  intro D P K N B C b w v ht
+  let small (χ : DirichletCharacter ℂ q) (ρ : ℂ) := ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ,
+    grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)‖ < D
+  let A χ := (Z χ).filter (small χ)
+  let L χ := (Z χ).filter (fun ρ ↦ ¬small χ ρ)
+  let m (χ : DirichletCharacter ℂ q) (ρ : ℂ) := (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
+  have hX := hU.trans_le (hUV.le.trans hVX)
+  have hD : 0 ≤ D := by
+    apply div_nonneg (mul_nonneg (Real.log_nonneg ((one_le_div (by exact_mod_cast hU)).2
+      (by exact_mod_cast hUV.le))) (sub_nonneg.mpr ((div_le_one (by exact_mod_cast hX)).2
+      (by exact_mod_cast hX)))) (by norm_num only)
+  have hs := graham_small_contour_family_le hq hU hUV hVX hk T (1 / 4) σ hT
+    (by norm_num only) le_rfl hlo hhi A (by simp only [A, hp, Finset.filter_empty])
+    (fun χ ρ hρ ↦ by
+      obtain ⟨h₁, h₂, h₃, h₄⟩ := hZ χ ρ (Finset.mem_filter.mp hρ).1
+      exact ⟨h₁, h₂, by linarith only [h₃, hr], h₄⟩)
+    (fun χ ρ hρ ↦ by
+      obtain ⟨h₁, h₂, _⟩ := hZ χ ρ (Finset.mem_filter.mp hρ).1
+      exact ⟨a - ρ.re, by linarith only [ha, h₂], by linarith only [has, h₁],
+        by linarith only [ha], (Finset.mem_filter.mp hρ).2⟩)
+  have hl := graham_large_contour_count_le hq hU hUV.le ha (has.trans_le hhi) hlo hhi hT hr L
+    hX has hD ht (fun χ _ ρ hρ ↦ hZ χ ρ (Finset.mem_filter.mp hρ).1)
+    (fun _ _ _ hρ ↦ le_of_not_gt (Finset.mem_filter.mp hρ).2)
+  have hpart : (∑ χ, ∑ ρ ∈ A χ, m χ ρ) + (∑ χ, ∑ ρ ∈ L χ, m χ ρ) =
+      ∑ χ, ∑ ρ ∈ Z χ, m χ ρ := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun χ _ ↦ (Z χ).sum_filter_add_sum_filter_not (small χ) (m χ)
+  have he := Finset.sum_erase_add Finset.univ (fun χ ↦ ∑ ρ ∈ L χ, m χ ρ) (Finset.mem_univ 1)
+  simp only [L, hp, Finset.filter_empty, Finset.sum_empty, add_zero] at he
+  change (∑ χ ∈ Finset.univ.erase 1, ∑ ρ ∈ L χ, m χ ρ) * v ≤ _ at hl
+  rw [he] at hl
+  change (1 / 4 : ℝ) * ((∑ χ, ∑ ρ ∈ A χ, m χ ρ) * _) ≤ _ at hs
+  refine ⟨_, _, by positivity, by positivity, hpart, ?_, hl⟩
+  dsimp only [w]
+  rw [mul_left_comm]
+  exact hs
+
+/-- For a finite family of nonprincipal zeros in the strip, the smaller of the two
+detection weights controls total multiplicity. Split at the smoothed unit threshold
+on the common line of real part a and add the dyadic and contour moment estimates. -/
+theorem graham_strip_count_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U)
+    (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k) {a σ T r : ℝ}
+    (ha : 1 / 2 ≤ a) (has : a < σ) (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hT : 1 ≤ T) (hr : 1 ≤ r) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hp : Z 1 = ∅) (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let P := (X : ℝ) ^ (a - σ)
+    let K := (q : ℝ) * (1 + 2 * (T + 3)) + 1
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let b := fun n : ℕ ↦ ((1 - (n : ℝ) / X : ℝ) : ℂ) * grahamLineCoeff U V σ n
+    let w := (1 / 4 : ℝ) * (D / ((k : ℝ) + 1)) ^ 2
+    let v := (Real.pi * D) ^ 2 / ((P / ((σ - a) * a)) ^ 2 * (2 * r))
+    2 * (P * (6 * Real.sqrt K * V * r ^ (-(1 / 2) : ℝ))) ≤ Real.pi * D →
+      (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) * min w v ≤
+        ((k : ℝ) + 1) * (B * (C * ∑ n ∈ Finset.Ioc U X, ‖b n‖ ^ 2) +
+          2 * (1 / 4 : ℝ) ^ 2 * (B * (C *
+            ∑ n ∈ Finset.Ioc U X, ‖-Complex.I * (Real.log n : ℂ) * b n‖ ^ 2))) +
+        ((⌈4 * r⌉₊ : ℝ) * B) * ((((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2) *
+          (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V)))) := by
+  intro D P K N B C b w v ht
+  obtain ⟨A, L, hA, hL, hsum, hs, hl⟩ :=
+    graham_strip_count_split hq hU hUV hVX hk ha has hlo hhi hT hr Z hp hZ ht
+  rw [← hsum, add_mul]
+  exact add_le_add ((mul_le_mul_of_nonneg_left (min_le_left w v) hA).trans hs)
+    ((mul_le_mul_of_nonneg_left (min_le_right w v) hL).trans hl)
+
+/-- Dividing the two moment estimates by their respective positive detection weights
+bounds total multiplicity without a loss from replacing either weight by the smaller one. -/
+theorem graham_strip_count_div_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U)
+    (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k) {a σ T r : ℝ}
+    (ha : 1 / 2 ≤ a) (has : a < σ) (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hT : 1 ≤ T) (hr : 1 ≤ r) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hp : Z 1 = ∅) (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let P := (X : ℝ) ^ (a - σ)
+    let K := (q : ℝ) * (1 + 2 * (T + 3)) + 1
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let b := fun n : ℕ ↦ ((1 - (n : ℝ) / X : ℝ) : ℂ) * grahamLineCoeff U V σ n
+    let w := (1 / 4 : ℝ) * (D / ((k : ℝ) + 1)) ^ 2
+    let v := (Real.pi * D) ^ 2 / ((P / ((σ - a) * a)) ^ 2 * (2 * r))
+    2 * (P * (6 * Real.sqrt K * V * r ^ (-(1 / 2) : ℝ))) ≤ Real.pi * D →
+      (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+        (((k : ℝ) + 1) * (B * (C * ∑ n ∈ Finset.Ioc U X, ‖b n‖ ^ 2) +
+          2 * (1 / 4 : ℝ) ^ 2 * (B * (C *
+            ∑ n ∈ Finset.Ioc U X, ‖-Complex.I * (Real.log n : ℂ) * b n‖ ^ 2)))) / w +
+        (((⌈4 * r⌉₊ : ℝ) * B) * ((((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2) *
+          (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) / v := by
+  intro D P K N B C b w v ht
+  obtain ⟨A, L, _, _, hsum, hs, hl⟩ :=
+    graham_strip_count_split hq hU hUV hVX hk ha has hlo hhi hT hr Z hp hZ ht
+  have hX : 1 < X := lt_of_le_of_lt hU (hUV.trans_le hVX)
+  have hD : 0 < D := div_pos (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2
+    (by exact_mod_cast hUV))) (sub_pos.mpr ((div_lt_one (by positivity)).2
+    (by exact_mod_cast hX)))) (by norm_num only)
+  have ha₀ : 0 < a := by linarith only [ha]
+  have hr₀ : 0 < r := by linarith only [hr]
+  have hgap := sub_pos.mpr has
+  have hP : 0 < P := Real.rpow_pos_of_pos (by positivity) _
+  rw [← hsum]
+  exact add_le_add ((le_div_iff₀ (show 0 < w by dsimp only [w]; positivity)).2 hs)
+    ((le_div_iff₀ (show 0 < v by dsimp only [v]; positivity)).2 hl)
+
+/-- Linear smoothing on the detector support preserves the harmonic energy bound.
+The height derivative costs at most the square of the logarithm of the upper cutoff. -/
+theorem graham_smoothed_energy_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hUX : U ≤ X)
+    {σ : ℝ} (hs : 1 / 2 < σ) :
+    let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
+    let E := (A * U) * (U : ℝ) ^ (-2 * σ) + A * ((U : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1))
+    let b := fun n : ℕ ↦ ((1 - (n : ℝ) / X : ℝ) : ℂ) * grahamLineCoeff U V σ n
+    (∑ n ∈ Finset.Ioc U X, ‖b n‖ ^ 2) ≤ E ∧
+      (∑ n ∈ Finset.Ioc U X, ‖-Complex.I * (Real.log n : ℂ) * b n‖ ^ 2) ≤ Real.log X ^ 2 * E := by
+  intro A E b
+  have hX := Nat.cast_pos (α := ℝ).mpr (hU.trans_le hUX)
+  have hb : (∑ n ∈ Finset.Ioc U X, ‖b n‖ ^ 2) ≤ E := by
+    apply le_trans _ (graham_line_harmonic_le hU hUV hUX hs)
+    refine Finset.sum_le_sum fun n hn ↦ pow_le_pow_left₀ (norm_nonneg _) ?_ 2
+    have h := (div_le_one hX).2 (Nat.cast_le.mpr (Finset.mem_Ioc.mp hn).2)
+    dsimp only [b]
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (sub_nonneg.mpr h)]
+    exact mul_le_of_le_one_left (norm_nonneg _) (sub_le_self _ (by positivity))
+  refine ⟨hb, le_trans ?_ (mul_le_mul_of_nonneg_left hb (sq_nonneg (Real.log X)))⟩
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun n hn ↦ ?_
+  obtain ⟨hnU, hnX⟩ := Finset.mem_Ioc.mp hn
+  have hl := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans hnU))
+  simp only [norm_mul, norm_neg, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hl, one_mul, mul_pow]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hl
+    (Real.log_le_log (Nat.cast_pos.mpr (hU.trans hnU)) (Nat.cast_le.mpr hnX)) 2) (sq_nonneg _)
+
+/-- For zeros in the selected strip the harmonic Graham estimate gives an explicit
+polynomial contribution depending only on the cutoffs, modulus, and height. -/
+theorem graham_strip_harmonic_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U)
+    (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k) {a σ T r : ℝ}
+    (ha : 1 / 2 ≤ a) (has : a < σ) (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hT : 1 ≤ T) (hr : 1 ≤ r) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hp : Z 1 = ∅) (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let P := (X : ℝ) ^ (a - σ)
+    let K := (q : ℝ) * (1 + 2 * (T + 3)) + 1
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
+    let E := (A * U) * (U : ℝ) ^ (-2 * σ) + A * ((U : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1))
+    let w := (1 / 4 : ℝ) * (D / ((k : ℝ) + 1)) ^ 2
+    let v := (Real.pi * D) ^ 2 / ((P / ((σ - a) * a)) ^ 2 * (2 * r))
+    2 * (P * (6 * Real.sqrt K * V * r ^ (-(1 / 2) : ℝ))) ≤ Real.pi * D →
+      (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+        (((k : ℝ) + 1) * (B * (C * E) +
+          2 * (1 / 4 : ℝ) ^ 2 * (B * (C * (Real.log X ^ 2 * E))))) / w +
+        (((⌈4 * r⌉₊ : ℝ) * B) * ((((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2) *
+          (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) / v := by
+  intro D P K N B C A E w v ht
+  apply (graham_strip_count_div_le hq hU hUV hVX hk ha has hlo hhi hT hr Z hp hZ ht).trans
+  refine add_le_add ?_ le_rfl
+  apply div_le_div_of_nonneg_right _ (show 0 ≤ w by dsimp only [w]; positivity)
+  obtain ⟨he, hd⟩ := graham_smoothed_energy_le hU hUV.le (hUV.le.trans hVX)
+    (by linarith only [hlo] : 1 / 2 < σ)
+  have hB : 0 ≤ B := by
+    apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
+  have hC : 0 ≤ C := by dsimp only [C]; positivity
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  exact add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he hC) hB)
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC) hB)
+      (by positivity))
+
+/-- For a positive budget, the two-ray condition is equivalent to an explicit lower
+bound on the window radius. The equivalence also applies when the numerator vanishes. -/
+theorem perron_tail_radius_iff {F d r : ℝ} (hF : 0 ≤ F) (hd : 0 < d) (hr : 0 < r) :
+    F * r ^ (-(1 / 2) : ℝ) ≤ d ↔ (F / d) ^ 2 ≤ r := by
+  rw [Real.rpow_neg hr.le, ← Real.sqrt_eq_rpow, ← div_eq_mul_inv,
+    div_le_iff₀ (Real.sqrt_pos.2 hr), mul_comm d, ← div_le_iff₀ hd]
+  constructor
+  · intro h
+    exact (pow_le_pow_left₀ (div_nonneg hF hd.le) h 2).trans_eq (Real.sq_sqrt hr.le)
+  · intro h
+    exact Real.le_sqrt (div_nonneg hF hd.le) hr.le |>.mpr h
+
+/-- If even one radius fits below T, the tail budget requires a conductor-dependent
+cutoff gain regardless of the chosen radius. This follows from K ≥ 2qr. -/
+theorem perron_tail_cutoff_necessary {q V X : ℕ} (hX : 0 < X) {a σ T r D : ℝ}
+    (hr : 0 < r) (hrT : r ≤ T) :
+    let K := (q : ℝ) * (1 + 2 * (T + 3)) + 1
+    2 * ((X : ℝ) ^ (a - σ) * (6 * Real.sqrt K * V * r ^ (-(1 / 2) : ℝ))) ≤ Real.pi * D →
+      12 * Real.sqrt (2 * q) * V ≤ (Real.pi * D) * (X : ℝ) ^ (σ - a) := by
+  intro K ht
+  have hK : (2 * (q : ℝ)) * r ≤ K := by
+    dsimp only [K]
+    nlinarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) q) (sub_nonneg.mpr hrT),
+      Nat.cast_nonneg (α := ℝ) q]
+  have hs := Real.sqrt_le_sqrt hK
+  rw [Real.sqrt_mul (by positivity)] at hs
+  rw [show a - σ = -(σ - a) by ring, Real.rpow_neg (Nat.cast_nonneg X),
+    Real.rpow_neg hr.le, ← Real.sqrt_eq_rpow] at ht
+  have hx := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hX) (σ - a)
+  have hh : 12 * Real.sqrt K * V / Real.sqrt r ≤
+      Real.pi * D * (X : ℝ) ^ (σ - a) := by
+    apply (div_le_iff₀ hx).mp
+    convert ht using 1
+    ring
+  apply le_trans _ hh
+  apply (le_div_iff₀ (Real.sqrt_pos.2 hr)).2
+  nlinarith only [mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg (α := ℝ) V)]
+
+/-- Choose the least radius at least one satisfying the uniform two-ray estimate.
+All selected zeros whose resulting windows fit below T obey the harmonic strip bound. -/
+theorem graham_strip_radius_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U)
+    (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k) {a σ T : ℝ}
+    (ha : 1 / 2 ≤ a) (has : a < σ) (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hT : 1 ≤ T) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hp : Z 1 = ∅) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let P := (X : ℝ) ^ (a - σ)
+    let K := (q : ℝ) * (1 + 2 * (T + 3)) + 1
+    let F := 12 * P * Real.sqrt K * V
+    let r := max 1 ((F / (Real.pi * D)) ^ 2)
+    let N := ⌈(q : ℝ) * (1 + (a + T) / a)⌉₊
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
+    let E := (A * U) * (U : ℝ) ^ (-2 * σ) + A * ((U : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1))
+    let w := (1 / 4 : ℝ) * (D / ((k : ℝ) + 1)) ^ 2
+    let v := (Real.pi * D) ^ 2 / ((P / ((σ - a) * a)) ^ 2 * (2 * r))
+    (∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧ χ.completedLFunction ρ = 0) →
+      (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+        (((k : ℝ) + 1) * (B * (C * E) +
+          2 * (1 / 4 : ℝ) ^ 2 * (B * (C * (Real.log X ^ 2 * E))))) / w +
+        (((⌈4 * r⌉₊ : ℝ) * B) * ((((N : ℝ) ^ (1 - a) * (1 + (1 - a)⁻¹)) ^ 2) *
+          (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) / v := by
+  intro D P K F r N B C A E w v hZ
+  have hX : 1 < X := lt_of_le_of_lt hU (hUV.trans_le hVX)
+  have hD : 0 < D := div_pos (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2
+    (by exact_mod_cast hUV))) (sub_pos.mpr ((div_lt_one (by positivity)).2
+    (by exact_mod_cast hX)))) (by norm_num only)
+  have hr : 1 ≤ r := le_max_left _ _
+  apply graham_strip_harmonic_le hq hU hUV hVX hk ha has hlo hhi hT hr Z hp hZ
+  have hF : 0 ≤ F := by dsimp only [F, P]; positivity
+  have ht := (perron_tail_radius_iff hF (mul_pos Real.pi_pos hD)
+    (zero_lt_one.trans_le hr)).2 (le_max_right _ _)
+  change 2 * (P * (6 * Real.sqrt K * V * r ^ (-(1 / 2) : ℝ))) ≤ Real.pi * D
+  dsimp only [F] at ht
+  linarith only [ht]
+
+/-- When a Perron window fits below T, the harmonic length factor costs at least q.
+Use the necessary cutoff inequality, bound the budget by V/(2U), and square the
+resulting bound on the conductor. This concerns the explicit estimate, not the zero count. -/
+theorem perron_budget_length_lower {q U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hX : 0 < X)
+    {a σ T r : ℝ} (ha : 1 / 2 ≤ a) (hσ : σ ≤ 1) (hr : 0 < r) (hrT : r ≤ T) :
+    let K := (q : ℝ) * (1 + 2 * (T + 3)) + 1
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    2 * ((X : ℝ) ^ (a - σ) * (6 * Real.sqrt K * V * r ^ (-(1 / 2) : ℝ))) ≤ Real.pi * D →
+      (q : ℝ) ≤ X * (U : ℝ) ^ (1 - 2 * σ) := by
+  intro K D ht
+  have hu := Nat.cast_pos (α := ℝ).mpr hU
+  have hv := Nat.cast_pos (α := ℝ).mpr (hU.trans_le hUV)
+  have h := perron_tail_cutoff_necessary hX hr hrT ht
+  have hl := Real.log_nonneg ((one_le_div hu).2 (Nat.cast_le.mpr hUV))
+  have hd : D ≤ (V : ℝ) / U / 2 := by
+    apply div_le_div_of_nonneg_right _ (by norm_num only)
+    exact (mul_le_of_le_one_right hl (sub_le_self _ (by positivity))).trans
+      (Real.log_le_self (div_nonneg hv.le hu.le))
+  have hx : (X : ℝ) ^ (σ - a) ≤ Real.sqrt X := by
+    rw [Real.sqrt_eq_rpow]
+    exact Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX) (by linarith only [ha, hσ])
+  have hh := mul_le_mul (mul_le_mul_of_nonneg_left hd Real.pi_pos.le) hx
+    (Real.rpow_nonneg (Nat.cast_nonneg X) _) (by positivity)
+  have hπ := Real.pi_lt_four.le
+  have hs := Real.sqrt_le_sqrt (show (q : ℝ) ≤ 2 * q by linarith only [Nat.cast_nonneg (α := ℝ) q])
+  have h1 : Real.sqrt q * U ≤ Real.sqrt X := by
+    apply (mul_le_mul_iff_of_pos_right hv).mp
+    have hp := mul_le_mul_of_nonneg_right hπ (show 0 ≤ (V : ℝ) / U / 2 * Real.sqrt X by positivity)
+    have hp' : Real.pi * ((V : ℝ) / U / 2) * Real.sqrt X ≤ 4 * (V / (U : ℝ) / 2 * Real.sqrt X) :=
+      by simpa only [mul_assoc] using hp
+    have he := mul_le_mul_of_nonneg_right (h.trans (hh.trans hp')) hu.le
+    have hc : (V : ℝ) / U * U = V := div_mul_cancel₀ _ hu.ne'
+    nlinarith only [he, mul_le_mul_of_nonneg_right hs (mul_nonneg hv.le hu.le),
+      mul_nonneg (Real.sqrt_nonneg q) (mul_nonneg hv.le hu.le),
+      congrArg (fun t : ℝ ↦ t * Real.sqrt X) hc]
+  have h2 := pow_le_pow_left₀ (mul_nonneg (Real.sqrt_nonneg q) hu.le) h1 2
+  rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg q), Real.sq_sqrt (Nat.cast_nonneg X)] at h2
+  have h3 : (q : ℝ) ≤ X / (U : ℝ) ^ 2 := (le_div_iff₀ (pow_pos hu 2)).2 h2
+  apply h3.trans
+  rw [div_eq_mul_inv, ← Real.rpow_natCast (U : ℝ) 2, ← Real.rpow_neg hu.le]
+  exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hU)
+    (by push_cast; linarith only [hσ])) (Nat.cast_nonneg X)
+
+/-- At any fixed positive height the harmonic length factor eventually exceeds every
+constant multiple of the target conductor-height power at the left strip endpoint. -/
+theorem perron_length_exceeds_density (C T : ℝ) (hT : 0 < T) :
+    let σ : ℝ := 73 / 125
+    let α := 2401 / 1000 * (1 - σ)
+    ∀ᶠ q : ℕ in Filter.atTop, ∀ U V X : ℕ, ∀ a r : ℝ, 0 < U → U ≤ V → 0 < X →
+      1 / 2 ≤ a → 0 < r → r ≤ T →
+      2 * ((X : ℝ) ^ (a - σ) * (6 * Real.sqrt (q * (1 + 2 * (T + 3)) + 1) * V *
+        r ^ (-(1 / 2) : ℝ))) ≤ Real.pi * (Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2) →
+      C * ((q : ℝ) * T) ^ α < X * (U : ℝ) ^ (1 - 2 * σ) := by
+  intro σ α
+  have hα : 0 < 1 - α := by norm_num only [α, σ]
+  have ht := (tendsto_rpow_atTop hα).comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  filter_upwards [ht.eventually (Filter.eventually_gt_atTop (C * T ^ α)),
+    Filter.eventually_gt_atTop (0 : ℕ)] with q hpow hq
+  intro U V X a r hU hUV hX ha hr hrT hb
+  have hq' := Nat.cast_pos (α := ℝ).mpr hq
+  have h := mul_lt_mul_of_pos_right hpow (Real.rpow_pos_of_pos hq' α)
+  change C * T ^ α * (q : ℝ) ^ α < (q : ℝ) ^ (1 - α) * (q : ℝ) ^ α at h
+  rw [← Real.rpow_add hq', sub_add_cancel, Real.rpow_one] at h
+  rw [Real.mul_rpow hq'.le hT.le, ← mul_assoc, mul_right_comm C]
+  exact h.trans_le (perron_budget_length_lower hU hUV hX ha (by norm_num only [σ]) hr hrT hb)
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
