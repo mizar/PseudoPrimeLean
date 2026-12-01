@@ -193,4 +193,27 @@ theorem smooth_short_power_le {Q σ : ℝ} (hQ : 1 ≤ Q) (hlo : 7 / 10 ≤ σ) 
     Q ^ (15 * (1 - σ) / (3 + 5 * σ)) ≤ Q ^ ((30 / 13) * (1 - σ)) :=
   Real.rpow_le_rpow_of_exponent_le hQ (smooth_short_exponent_le hlo hhi)
 
+/-- The four-term estimate in the short-length range yields the uniform
+`30 / 13` exponent throughout the lower strip. -/
+theorem smooth_short_of_four_terms_30_13 {q T : ℕ} (hq : 0 < q) (hT : 0 < T)
+    (hs : ∀ p ∈ q.primeFactors, p ≤ T) {σ L C V : ℝ} (hlo : 7 / 10 ≤ σ) (hhi : σ ≤ 4 / 5)
+    (hC : 0 ≤ C) (hl : ((q : ℝ) * T) ^ (5 / (3 + 5 * σ)) ≤ L) (hu : L ≤ ((q : ℝ) * T) ^ (5 / 6 : ℝ))
+    (hfour :
+      ∀ d : ℕ,
+        d ∣ q →
+          (d : ℝ) ^ (5 / 6 : ℝ) ≤ L →
+          L ≤ ((d : ℝ) * T) ^ (5 / 6 : ℝ) →
+          V ≤
+            C *
+              (L ^ (2 - 2 * σ) +
+                q * (d : ℝ) ^ (-1 / 2 : ℝ) * (T : ℝ) ^ (1 / 2 : ℝ) * L ^ (3 - 4 * σ) +
+                q * (d : ℝ) ^ (1 / 3 : ℝ) * T * L ^ (2 - 4 * σ) +
+                q * T * L ^ ((12 - 20 * σ) / 5))) :
+    V ≤ (4 * C) * (((q : ℝ) * T) ^ ((30 / 13) * (1 - σ))) := by
+  have hQ : 1 ≤ (q : ℝ) * T :=
+    one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq) (Nat.one_le_cast.mpr hT)
+  exact (smooth_short_of_four_terms hq hT hs hlo hhi hC hl hu hfour).trans
+    (mul_le_mul_of_nonneg_left (smooth_short_power_le hQ hlo hhi)
+      (mul_nonneg (by norm_num only) hC))
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
