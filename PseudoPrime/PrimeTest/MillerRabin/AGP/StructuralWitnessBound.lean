@@ -447,4 +447,23 @@ theorem uniform_witness_of_large_moduli (N B : ℕ)
   obtain ⟨hf, hs⟩ := divisor_estimates_of_theta_window D hd
   exact uniform_structural_witness_231 D hf hs
 
+/-- For a fixed positive exponent c, distribution on the remaining moduli above X^c
+suffices for the coefficient 2.31 bound over all positive base sets. -/
+theorem uniform_witness_above_power :
+    ∃ c : ℝ, 0 < c ∧ ∀ B : ℕ,
+    ( ∀ᶠ X : ℝ in Filter.atTop, ∃ E : Finset ℕ, E.card ≤ B ∧
+      (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧ ∀ x : ℝ, X ^ (1 - 83 / 200 : ℝ) ≤ x → x ≤ X →
+      ∀ q a : ℕ, X ^ c < (q : ℝ) → (q : ℝ) * X ^ (1 - 83 / 200 : ℝ) ≤ x →
+      (∀ e ∈ E, ¬e ∣ q) → a.Coprime q →
+      x / (2 * (q.totient : ℝ)) ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal x q a) →
+    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
+      ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        ((231 / 100) * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨c, hc, h⟩ := AnalyticNumberTheory.AGP.theta_window_above_power
+  refine ⟨c, hc, fun B hw => ?_⟩
+  obtain ⟨D, hd⟩ := h B hw
+  obtain ⟨hf, hs⟩ := divisor_estimates_of_theta_window D hd
+  exact uniform_structural_witness_231 D hf hs
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
