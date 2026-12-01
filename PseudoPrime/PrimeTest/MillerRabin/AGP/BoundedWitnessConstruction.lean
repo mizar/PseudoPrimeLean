@@ -1363,6 +1363,40 @@ private theorem bounded_witness_of_signature_bases {C Y L k : ℕ} {Sg W P : Fin
   rw [he] at hV
   exact ⟨_, V, hV, hcard, hprod.1, hprodV, hpow, hcar, hpass⟩
 
+/-- At each seed scale, sum the actual forbidden counts and the realized prime-base
+signature budgets over the selected multipliers. A strict surplus selects one multiplier
+and yields the coefficient-2.31 witness using the totient product cap for its size. -/
+theorem bounded_witness_231_of_realized_pairs
+    (hseed : ∀ᶠ z : ℕ in Filter.atTop,
+      let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+      ∃ L Y : ℕ, ∃ K : Finset ℕ, ∃ P : ℕ → Finset ℕ,
+        let F k := insert (k * L + 1)
+          (AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L (Finset.Icc 1 s) s)
+        2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ k ∈ K, Nat.Coprime k L) ∧
+        (∀ k ∈ K, ∀ p ∈ P k, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) ∧
+        (∑ k ∈ K, (((P k) ∩ F k).card +
+          legendreSignatureCount (Nat.primesLE s) (P k \ F k) * (totientProductCap L - 1))) <
+          ∑ k ∈ K, (P k).card ∧
+        ((Y ^ totientProductCap L : ℕ) : ℝ) ≤ Real.exp (Real.exp ((β + 1 / 1000000) * z))) :
+    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
+      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+      Nat.IsCarmichael n ∧
+      ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  apply bounded_witness_231_of_seed_scale
+  filter_upwards [hseed] with z hz
+  obtain ⟨L, Y, K, P, hL, hlam, hcop, hp, hcount, hsize⟩ := hz
+  obtain ⟨k, hk, hbudget⟩ := Finset.exists_lt_of_sum_lt
+    (s := K) (g := fun k ↦ (P k).card) (f := fun k ↦ (P k ∩ _).card +
+      legendreSignatureCount _ (P k \ _) * (totientProductCap L - 1)) hcount
+  obtain ⟨n, _, _, _, hn, hprod, hcap, hcar, hpass⟩ :=
+    bounded_witness_of_signature_bases hL hlam (hcop k hk)
+      (fun p h ↦ Finset.mem_Icc.mpr ⟨(Nat.prime_of_mem_primesLE h).pos, Nat.le_of_mem_primesLE h⟩)
+      (fun _ _ h₁ h₂ hsign _ hb ↦ legendre_eq_of_prime_bases h₁ h₂ hsign
+        (Finset.mem_Icc.mp hb).1 (Finset.mem_Icc.mp hb).2)
+      (fun _ hb ↦ (Finset.mem_Icc.mp hb).1) (hp k hk) hbudget
+  exact ⟨n, hn, (Nat.cast_le.mpr (hprod.trans hcap)).trans hsize, hcar, hpass⟩
+
 /-- Apply the exact forbidden and realized-signature budget using every
 requested base as a signature coordinate. -/
 theorem bounded_witness_of_realized_count {C Y L k : ℕ} {W P : Finset ℕ} (hL : 2 < L)
