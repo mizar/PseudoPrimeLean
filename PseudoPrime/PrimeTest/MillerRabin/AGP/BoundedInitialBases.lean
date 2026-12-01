@@ -622,4 +622,50 @@ theorem bounded_initial_bases_integer_of_GRH (B C : ℕ)
   apply Nat.pow_le_pow_right (Nat.mul_pos (by decide) (Nat.pow_pos hpos))
   simpa only [Nat.mul_one] using Nat.mul_le_mul_left 5 (Nat.add_le_add_right hf 1)
 
+/-- For every base and lower cutoff, the unconditional integer-height conductor-four
+estimate supplies a Carmichael witness within the displayed primorial bound. -/
+theorem bounded_initial_bases_at_integer_height (B C : ℕ) :
+    let H : ℕ := (17252352 * 7680) ^ 2
+    let g := 1 / (8 * AnalyticNumberTheory.AGP.conductorFourPoleScale ((H + 1 : ℕ) : ℝ))
+    let mass := AnalyticNumberTheory.DirichletLFunction.conductor4_mass_bound g
+    let Y := max 4 (AnalyticNumberTheory.DirichletLFunction.fixedHalfErrorCutoff
+      (1 / (3 * 7680)) g mass (2 * Real.log 2 * mass)
+      AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff)
+    let ε := Real.log (5 / 4) / 512
+    let A := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityExponent
+    let C₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityCoeff
+    let B₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
+    let b := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleExponent A B₀ ε
+    let σ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleStrip A
+    let K := AnalyticNumberTheory.DirichletLFunction.localMultiplicityCoeff
+    let R :=
+      AnalyticNumberTheory.DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2)
+        AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff K K (ε / 3)
+    let J := 8 * b
+    let D := ⌈C₀ * Real.exp A⌉₊
+    let X₀ :=
+      AnalyticNumberTheory.AGP.narrowThetaStart b
+        (max R (max 4 Y)) ((2 : ℝ) ^ 64)
+    let c₀ := (1 / 128 : ℝ) / 2 ^ D
+    let u :=
+      AnalyticNumberTheory.AGP.primorialSeedStart c₀ J 256 (by decide) (Nat.primesLE B) (max B C) D
+        X₀
+    let X := ((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ J
+    let T := ⌊c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)⌋₊
+    ∃ n : ℕ,
+      C < n ∧
+        n ≤
+          (4 * (X ^ 5) ^ (T + 2)) ^
+            (5 * J *
+              (Nat.floor (((X ^ 5 : ℕ) : ℝ) ^ 2 * ((T + 1 : ℕ) : ℝ) * Real.log ((X ^ 5 : ℕ) : ℝ)) +
+                1)) ∧
+        Nat.IsCarmichael n ∧
+        ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+  obtain ⟨hJ, hSupply⟩ := AnalyticNumberTheory.AGP.narrowTheta_at_integer_height
+  have hp (D : ℕ) : 0 < (2 : ℝ) ^ D := pow_pos (by norm_num only) _
+  refine
+    bounded_initial_bases_of_theta (div_pos (by norm_num only) (hp _)) ?_
+      ((by decide : 1 ≤ 2).trans hJ) hSupply
+  rw [div_mul_cancel₀ _ (hp _).ne']
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
