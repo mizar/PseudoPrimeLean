@@ -176,4 +176,21 @@ theorem smooth_short_of_four_terms {q T : ℕ} (hq : 0 < q) (hT : 0 < T)
       (Nat.cast_pos.mpr (Nat.pos_of_dvd_of_pos hd hq)) hL hhi hdL hLT hu
   exact (hfour d hd hdL hLT).trans ((mul_le_mul_of_nonneg_left h hC).trans_eq (by ring))
 
+/-- The variable short-length exponent lies below the uniform lower-strip exponent. -/
+theorem smooth_short_exponent_le {σ : ℝ} (hlo : 7 / 10 ≤ σ) (hhi : σ ≤ 4 / 5) :
+    15 * (1 - σ) / (3 + 5 * σ) ≤ (30 / 13) * (1 - σ) := by
+  have hd : 0 < 3 + 5 * σ := by linarith only [hlo]
+  have hσ : 0 ≤ 1 - σ := by linarith only [hhi]
+  have h : 15 / (3 + 5 * σ) ≤ (30 / 13 : ℝ) := by
+    apply (div_le_iff₀ hd).2
+    linarith only [hlo]
+  rw [mul_div_right_comm]
+  exact mul_le_mul_of_nonneg_right h hσ
+
+/-- On the short-length strip, the variable power is bounded by the constant
+density exponent `30 / 13` for every conductor-height product at least one. -/
+theorem smooth_short_power_le {Q σ : ℝ} (hQ : 1 ≤ Q) (hlo : 7 / 10 ≤ σ) (hhi : σ ≤ 4 / 5) :
+    Q ^ (15 * (1 - σ) / (3 + 5 * σ)) ≤ Q ^ ((30 / 13) * (1 - σ)) :=
+  Real.rpow_le_rpow_of_exponent_le hQ (smooth_short_exponent_le hlo hhi)
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
