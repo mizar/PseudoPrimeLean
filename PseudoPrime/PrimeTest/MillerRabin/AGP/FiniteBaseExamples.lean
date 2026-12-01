@@ -193,4 +193,18 @@ theorem product_triple_four_signatures :
     · exact iff_of_false h₁ h₂
   exact hinj p hP q hQ ⟨coord 15 (by decide), coord 21 (by decide)⟩
 
+/-- The product triple has square-class rank exactly two. Two generators give the
+upper bound, while four realized signatures rule out rank at most one. -/
+theorem squareClassRank_product_triple : squareClassRank {15, 21, 35} = 2 := by
+  have hW : ∀ b ∈ ({15, 21, 35} : Finset ℕ), 0 < b := by decide
+  have hV : ∀ b ∈ ({15, 21} : Finset ℕ), 0 < b := by decide
+  have hu := (squareClassRank_le_of_generators hV hW fifteen_twentyone_generate).trans
+    (squareClassRank_le_card _ hV)
+  obtain ⟨hp, he⟩ := product_triple_four_signatures
+  have hl := signatureCount_le_squareRank hW (fun p h => (hp p h).1)
+    (by decide : ∀ p ∈ ({11, 19, 43, 47} : Finset ℕ), ∀ b ∈ ({15, 21, 35} : Finset ℕ), ¬p ∣ b)
+  rw [he] at hl
+  exact le_antisymm (hu.trans (by decide)) ((Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
+    (show 2 ^ 2 ≤ 2 ^ squareClassRank {15, 21, 35} from hl))
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
