@@ -524,24 +524,18 @@ private theorem k131_tail_scale_admissible {L : ℝ} (hL : 8000 ≤ L) :
     linarith only [hlog]
 
 /-- A strict raw K131 comparison at the rational affine scale produces a
-rejecting prime within the old envelope used by the Gaussian assembly. -/
+rejecting prime at the squared affine tail radius. -/
 theorem k131_tail_witness_of_gap {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 8000 ≤ Real.log n)
     (hgap :
       let y := gaussianK131TailScale (Real.log n)
       27 / 10000 < 12020425 / 1000000 - 228016 / 1000000000 * y + gaussianK131TailRemainder y) :
-    HasRejectingPrime n
-      (max 2
-        (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-          ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-            8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2)))) := by
+    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   obtain ⟨hy, h100, hcut, hlog, hz⟩ := k131_tail_scale_admissible hL
   have hcomp : ¬K131RawComparison n (gaussianK131TailScale (Real.log n)) := fun h ↦
     (not_lt_of_ge (k131_tail_gap_le_of_comparison hL h))
       (hgap.trans_le (k131_tail_gap_affine_lower (zero_le_one.trans hy.le)))
-  exact
-    (uniform_k131_raw_witness hn ho hu hGRH hy h100 hcut hlog hz hcomp).mono
-      ((k131_tail_scale_sq_le hL).trans ((le_max_right _ _).trans (le_max_right _ _)))
+  exact uniform_k131_raw_witness hn ho hu hGRH hy h100 hcut hlog hz hcomp
 
 private theorem k131_log_sub_le {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     Real.log b - Real.log a ≤ b - a := by
@@ -594,7 +588,7 @@ theorem k131_tail_power_cell_lower {P : Polynomial ℝ} {e a b y m : ℝ} (he : 
         (mul_le_mul_of_nonpos_right (Real.rpow_le_rpow_of_nonpos ha hy.1 he) (le_of_not_ge h))
 
 /-- A certified lower bound for the power terms in one radius interval,
-with a strict endpoint budget, supplies the rejecting prime at the old cutoff. -/
+with a strict endpoint budget, supplies the rejecting prime at the squared affine tail radius. -/
 theorem k131_tail_witness_of_cell {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 8000 ≤ Real.log n)
     {b m : ℝ} (hb : gaussianK131TailScale (Real.log n) ≤ b)
@@ -603,11 +597,7 @@ theorem k131_tail_witness_of_cell {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       27 / 10000 <
         12020425 / 1000000 - 228016 / 1000000000 * b + m +
           k131PrincipalError gaussianK131RhCoeff b) :
-    HasRejectingPrime n
-      (max 2
-        (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-          ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-            8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2)))) := by
+    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   obtain ⟨hy, _, _, hl, _⟩ := k131_tail_scale_admissible hL
   exact
     k131_tail_witness_of_gap hn ho hu hGRH hL
@@ -625,11 +615,7 @@ theorem k131_tail_witness_of_variable {n : ℕ} (hn : 1 < n) (ho : Odd n)
       27 / 10000 <
         12020425 / 1000000 - 228016 / 1000000000 * b + (m + 3 / 1000) +
           k131PrincipalError gaussianK131RhCoeff b) :
-    HasRejectingPrime n
-      (max 2
-        (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-          ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-            8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2)))) := by
+    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   have hy := k131_tail_scale_mem hL
   have h :=
     k131_tail_powers_lower ((by norm_num only : (4000 : ℝ) ≤ 518674 / 125).trans hy.1)
@@ -753,11 +739,7 @@ theorem k131_tail_witness_of_main {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       27 / 10000 <
         12020425 / 1000000 - 228016 / 1000000000 * b + (m - 151 / 25000000 + 3 / 1000) +
           k131PrincipalError gaussianK131RhCoeff b) :
-    HasRejectingPrime n
-      (max 2
-        (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-          ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-            8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2)))) := by
+    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   have hy :=
     (by norm_num only : (1036273 / 250 : ℝ) ≤ 518674 / 125).trans (k131_tail_scale_mem hL).1
   have hr := k131_tail_reflection_lower hy
@@ -780,11 +762,7 @@ theorem k131_tail_witness_of_cap {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifo
         12020425 / 1000000 - 228016 / 1000000000 * u +
           (-(k131RawTailCap a b r : ℝ) - 151 / 25000000 + 3 / 1000) +
           k131PrincipalError gaussianK131RhCoeff u) :
-    HasRejectingPrime n
-      (max 2
-        (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-          ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-            8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2)))) := by
+    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   have hy := (by norm_num only : (0 : ℝ) ≤ 518674 / 125).trans (k131_tail_scale_mem hL).1
   exact
     k131_tail_witness_of_main hn ho hu hGRH hL hupp (k131_raw_tail_cap_sound hy ha hr hroot hlog)
@@ -804,11 +782,7 @@ theorem k131_tail_witness_of_box {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifo
         (r : ℝ) ≤ y ^ (1 / 8 : ℝ) →
         2 * Real.log y ∈ Set.Icc (a : ℝ) (b : ℝ) → -(cost : ℝ) ≤ gaussianK131TailMain y)
     (hgap : 27 / 10000 < k131TailBudget u b c cost) :
-    HasRejectingPrime n
-      (max 2
-        (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-          ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-            8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2)))) := by
+    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   let y := gaussianK131TailScale (Real.log n)
   have hl₀ : (0 : ℝ) < (l : ℝ) := Rat.cast_pos.mpr ((pow_pos hr 8).trans_le hp)
   have hy₀ : 0 < y := hl₀.trans_le hy.1
@@ -831,16 +805,12 @@ theorem k131_tail_witness_of_box {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifo
     k131_tail_witness_of_main hn ho hu hGRH hL hy.2 (hcap hy₀.le hroot hlog)
       (k131_raw_tail_budget_sound hpos hupp hc hgap)
 
-/-- Under GRH the last raw K131 cell supplies a rejecting prime within the
-old Gaussian envelope for odd uniform triples with log in [42409.99, 42410]. -/
+/-- Under GRH the last raw K131 cell supplies a rejecting prime at the squared affine tail radius
+for odd uniform triples with log in [42409.99, 42410]. -/
 theorem k131_raw_last_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : Real.log n ∈ Set.Icc (4240999 / 100 : ℝ) 42410) :
-    HasRejectingPrime n
-      (max 2
-        (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-          ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-            8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2)))) := by
+    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   obtain ⟨hp, hl, hb, hc⟩ := k131_raw_last_box
   refine
     k131_tail_witness_of_box hn ho hu hGRH ⟨by linarith only [hL.1], hL.2⟩ (cost :=
