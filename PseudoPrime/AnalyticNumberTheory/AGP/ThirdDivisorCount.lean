@@ -3327,6 +3327,40 @@ theorem eighths_sieve_subexp_208 {z : ℕ} (hz : 5 ≤ z) (hlog : 1000000 ≤ Re
     linarith only [h, hpow]
   · exact (by norm_num only : _ ≤ (1000000 : ℝ)).trans hlog
 
+/-- At any nonnegative exponential seed scale, the rounded second-stage prime
+cutoff has logarithm bounded by every positive exponential rate in the seed scale. -/
+theorem eventually_seed_sieve_subexp {ρ b ε : ℝ} (hρ : 0 ≤ ρ) (hε : 0 < ε) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let s := ⌊Real.exp (b * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      Real.log (((⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5 : ℕ) : ℝ) ≤ Real.exp (ε * (z : ℝ)) := by
+  let c := 5 * (ρ / 2 + 1)
+  have ht := Real.tendsto_exp_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop (half_pos hε))
+  filter_upwards [eventually_linear_exp_le (b := b) (half_pos hε), ht.eventually_ge_atTop c,
+    Filter.eventually_ge_atTop (1 : ℕ)] with z hg hc hz
+  let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+  let s := ⌊Real.exp (b * (z / Real.log z))⌋₊
+  have hX := Real.one_le_exp (mul_nonneg hρ (Nat.cast_nonneg z))
+  have hx : 0 < x := Nat.le_floor (by simpa only [Nat.cast_one] using hX : ((1 : ℕ) : ℝ) ≤ _)
+  have hl := Real.log_le_log (Nat.cast_pos.mpr hx) (Nat.floor_le (Real.exp_pos _).le)
+  rw [Real.log_exp] at hl
+  have htwo := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+  have hz' : (1 : ℝ) ≤ z := Nat.one_le_cast.mpr hz
+  have hcoef : 5 * (Real.log x / 2 + Real.log 2) ≤ c * z := by
+    dsimp only [c]
+    linarith only [hl, htwo, hz']
+  change c ≤ Real.exp (ε / 2 * (z : ℝ)) at hc
+  have hs : (s : ℝ) * z ≤ Real.exp (ε / 2 * (z : ℝ)) :=
+    (mul_le_mul_of_nonneg_right (Nat.floor_le (Real.exp_pos _).le) (Nat.cast_nonneg z)).trans
+      ((mul_comm _ _).trans_le hg)
+  refine (fixed_factor_sieve_scale hx s).2.trans ?_
+  calc
+    _ ≤ c * ((s : ℝ) * z) := by
+      nlinarith only [mul_le_mul_of_nonneg_left hcoef (Nat.cast_nonneg s)]
+    _ ≤ _ := (mul_le_mul hc hs (mul_nonneg (Nat.cast_nonneg s) (Nat.cast_nonneg z))
+      (Real.exp_pos _).le).trans_eq (by rw [← Real.exp_add]; congr 1; ring)
+
 /-- The one-third rounded prime cutoff has logarithm at most
 `exp(ε*z)` for every positive slack. Absorb the linear factor using
 half the exponent budget and the constant three using the other half. -/

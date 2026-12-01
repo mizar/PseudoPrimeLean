@@ -770,6 +770,61 @@ theorem rounded_seed_of_strict_margins {a β K A : ℝ} (ha : 0 < a) (hβ : 0 < 
   exact mul_lt_mul_of_pos_right ((lt_div_iff₀ hβ).mp hU)
     (mul_pos (zero_lt_one.trans hy) (Real.log_pos hy))
 
+/-- Under GRH every coefficient above the reciprocal logarithm of the golden ratio
+bounds a Carmichael witness by `exp(B^(A * log(log B)))` for all sufficiently large
+base cutoffs. The witness exceeds the cutoff and passes every positive base through it. -/
+theorem eventually_bounded_witness_GRH (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {A : ℝ} (hA : 1 / Real.log Real.goldenRatio < A) : ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ, B < n ∧ (n : ℝ) ≤ Real.exp ((B : ℝ) ^ (A * Real.log (Real.log B))) ∧
+        Nat.IsCarmichael n ∧
+          ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+  obtain ⟨r, hr, θ, α, η, K, ht, ht', hα, hα', hη, hlow, hhigh⟩ :=
+    AnalyticNumberTheory.AGP.exists_grh_seed_parameters hA
+  let ρ := r / θ + η
+  let β := 1 + (1 - θ) * ρ
+  let b := α * AnalyticNumberTheory.AGP.seedEntropy r
+  have hr₁ : r < 1 := hr.2.trans (by norm_num only)
+  have he : 0 < AnalyticNumberTheory.AGP.seedEntropy r := by
+    unfold AnalyticNumberTheory.AGP.seedEntropy
+    exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr.1 (Real.log_neg hr.1 hr₁))
+      (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
+        (sub_lt_self _ hr.1))))
+  have hb : 0 < b := mul_pos hα he
+  have hK := pos_of_mul_pos_right (zero_lt_one.trans hlow) hb.le
+  have hρ : 0 < ρ := add_pos (div_pos hr.1 ht) hη
+  have hβ : 0 < β :=
+    add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg (by linarith only [ht']) hρ.le)
+  obtain ⟨c, hβc, hc⟩ := exists_between ((lt_div_iff₀ hK).mpr hhigh : β < A / K)
+  let ε := c - β
+  have hε : 0 < ε := sub_pos.mpr hβc
+  have hδ : 0 < ε / 3 := div_pos hε (by norm_num only)
+  have htδ := Real.tendsto_exp_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hδ)
+  have hw := eventually_seed_witness_GRH hg hr.1 hr₁ hb (mul_lt_of_lt_one_left he hα') ht ht' hη hδ
+  have hall := hw.and ((AnalyticNumberTheory.AGP.eventually_seed_sieve_subexp
+    (b := b) hρ.le hδ).and (htδ.eventually_ge_atTop 2))
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hall
+  have hcost : (β + ε) * K < A := by
+    rw [show β + ε = c by dsimp only [ε]; ring]
+    exact (lt_div_iff₀ hK).mp hc
+  have hround := rounded_seed_of_strict_margins hb (add_pos hβ hε) hlow hcost N
+  have hlog := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  filter_upwards [hlog.eventually hround, Filter.eventually_gt_atTop (0 : ℕ)] with B hB hpos
+  let y := Real.log (B : ℝ)
+  let z := ⌈K * y * Real.log y⌉₊
+  obtain ⟨hz, hrate, hupper⟩ := hB
+  obtain ⟨hwz, hY, htwo⟩ := hN z hz
+  have hB₀ := Nat.cast_pos (α := ℝ) |>.mpr hpos
+  have hfloor := Nat.le_floor ((Real.log_le_iff_le_exp hB₀).mp hrate)
+  obtain ⟨n, hBn, hn, hcar, hpass⟩ := seed_witness_double_exp_at
+    (β := β) (a := b) (ρ := ρ) hε hβ.le hwz hY htwo B hfloor
+  refine ⟨n, hBn, hn.trans ?_, hcar, hpass⟩
+  rw [Real.rpow_def_of_pos hB₀]
+  apply Real.exp_le_exp.mpr (Real.exp_le_exp.mpr ?_)
+  change (β + ε) * (z : ℝ) ≤ y * (A * Real.log y)
+  change (β + ε) * (z : ℝ) < A * (y * Real.log y) at hupper
+  exact hupper.le.trans_eq (by ring)
+
 /-- For the constants of the coefficient-2.08 construction,
 `log y ≥ 10^12` suffices for the logarithmic rounding budget.
 The remaining lower bound on `y` just ensures the chosen seed threshold
