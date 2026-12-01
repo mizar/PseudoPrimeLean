@@ -1304,15 +1304,59 @@ theorem levelDensity231_of_classical_bounds {C : ℝ} (hC : 0 ≤ C)
     · rw [ite_eq_right hs]
       exact mul_le_mul_of_nonneg_right (by norm_num only) (sub_nonneg.mpr hhi)
 
-/-- A fixed-level dyadic density estimate above a common split gives the full
-coupled theta window at exponent θ, with a uniformly bounded exceptional set. -/
-theorem eventually_theta_window_of_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (hθ : 0 ≤ θ)
+/-- The multiplicity-counted density bound at a single modulus and all dyadic test heights. -/
+abbrev LevelRectangleBound (τ A C : ℝ) (n : ℕ) : Prop :=
+  ∀ J : ℕ, 2 ≤ J → ∀ σ : ℝ, τ ≤ σ → σ ≤ 1 →
+    (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+      (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ C * ((n : ℝ) * J) ^ (A * (1 - σ))
+
+/-- Dyadic counts from the ambient ledger at one progression level. -/
+def LevelDyadicBound (τ A C : ℝ) (R T n : ℕ) : Prop :=
+  let S :=
+    (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ T).filter
+      (fun o ↦ o.1.val + 1 ∣ n)
+  ∀ σ : ℝ,
+    τ ≤ σ →
+      σ ≤ 1 →
+      ∀ j : ℕ,
+        (((S.filter
+                    (fun o ↦
+                      σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).filter
+                (fun o ↦
+                  |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
+                    (2 ^ (j + 1) : ℕ))).card :
+            ℝ) ≤
+          C * Real.exp (A * Real.log n * (1 - σ)) * ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))
+
+/-- A rectangle bound at n controls its conductor-filtered counts in every larger ledger. -/
+theorem dyadic_of_level_rectangle {τ A C : ℝ} {R T n : ℕ} (hn : 0 < n) (hnR : n ≤ R)
+    (h : LevelRectangleBound τ A C n) :
+    LevelDyadicBound τ A C R T n := by
+  dsimp only [LevelDyadicBound]
+  intro σ hσ hσ' j
+  let J := 2 ^ (j + 1)
+  have hJ : 2 ≤ J := by exact Nat.le_self_pow (Nat.succ_ne_zero j) 2
+  have hcard :=
+    (Nat.cast_le (α := ℝ)).mpr
+      (DirichletLFunction.LogFreeDensity.card_level_ledger_le (T := T) (J := J) (σ₀ := τ) (σ := σ)
+        hn hnR)
+  refine hcard.trans ((h J hJ σ hσ hσ').trans_eq ?_)
+  have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have he : Real.log n * (A * (1 - σ)) = A * Real.log n * (1 - σ) := by ring
+  rw [Real.mul_rpow hn₀.le (Nat.cast_nonneg J), Real.rpow_def_of_pos hn₀, he, ← mul_assoc]
+
+/-- A single local dyadic count suffices for each progression in the common window. -/
+theorem eventually_theta_of_local_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (hθ : 0 ≤ θ)
     (hhalf : 1 / 2 ≤ τ) (hm : θ + τ < 1) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
-    (hs : A * (1 - τ) < 1) (hcount : LevelDensityAt τ A C) :
+    (hs : A * (1 - τ) < 1) :
     ∃ B : ℕ,
       ∀ᶠ X : ℝ in Filter.atTop,
         ∃ E : Finset ℕ,
-          E.card ≤ B ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow θ X E := by
+          E.card ≤ B ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
+          ∀ x : ℝ, X ^ (1 - θ) ≤ x → x ≤ X → ∀ n a : ℕ, 0 < n →
+            (n : ℝ) * X ^ (1 - θ) ≤ x → (∀ e ∈ E, ¬e ∣ n) → a.Coprime n →
+            LevelDyadicBound τ A C ⌈X⌉₊ (⌈x⌉₊ + 2) n →
+            x / (2 * (n.totient : ℝ)) ≤ thetaInProgressionReal x n a := by
   obtain ⟨b, hb, H, hH, Y, hY, hf⟩ :=
     DirichletLFunction.LogFreeDensity.halfFamily_small_of_density (κ := 4) (k := 2)
       (by norm_num only : (0 : ℝ) < 1 / 120) (by norm_num only) hC hθ hhalf hm hA hd hsave hs
@@ -1335,7 +1379,7 @@ theorem eventually_theta_window_of_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (h
   have hX₁ : 1 ≤ X := by linarith only [hX₃]
   let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H (1 - b / Real.log R)
   refine ⟨E, he.1, he.2.1, he.2.2, ?_⟩
-  intro x hxl hxu n a hn hprod hav ha
+  intro x hxl hxu n a hn hprod hav ha hcount
   let : NeZero n := ⟨hn.ne'⟩
   have hxY : Y ≤ x := ((le_max_left _ _).trans hX).trans hxl
   have hxV : V ≤ x := ((le_max_right _ _).trans hX).trans hxl
@@ -1371,10 +1415,30 @@ theorem eventually_theta_window_of_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (h
     nlinarith only [h₁, h₂, h₃, mul_nonneg (sub_nonneg.mpr hθ'.le) (Real.log_nonneg hX₁)]
   classical
   have hhalf :=
-    hf x hxY hRx hscale n hnR hxpow hav (hcount R (⌈x⌉₊ + 2) n hn hnR)
+    hf x hxY hRx hscale n hnR hxpow hav hcount
       ((Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1)
       (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
   exact hV x hxV n a ha hxpow (by simpa only [one_div_mul_eq_div] using hhalf)
+
+/-- A fixed-level dyadic density estimate above a common split gives the full
+coupled theta window at exponent θ, with a uniformly bounded exceptional set. -/
+theorem eventually_theta_window_of_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (hθ : 0 ≤ θ)
+    (hhalf : 1 / 2 ≤ τ) (hm : θ + τ < 1) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
+    (hs : A * (1 - τ) < 1) (hcount : LevelDensityAt τ A C) :
+    ∃ B : ℕ,
+      ∀ᶠ X : ℝ in Filter.atTop,
+        ∃ E : Finset ℕ,
+          E.card ≤ B ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow θ X E := by
+  obtain ⟨B, hb⟩ := eventually_theta_of_local_density hC hθ hhalf hm hA hd hsave hs
+  refine ⟨B, ?_⟩
+  filter_upwards [hb, Filter.eventually_ge_atTop (1 : ℝ)] with X hX hX₁
+  obtain ⟨E, hE, he, he4, hw⟩ := hX
+  refine ⟨E, hE, he, he4, ?_⟩
+  intro x hxl hxu n a hn hp hav ha
+  have hu := Real.one_le_rpow hX₁ (show 0 ≤ 1 - θ by linarith only [hm, hhalf])
+  have hnX := (le_mul_of_one_le_right (Nat.cast_nonneg n) hu).trans (hp.trans hxu)
+  exact hw x hxl hxu n a hn hp hav ha
+    (hcount _ _ n hn (Nat.cast_le.mp (hnX.trans (Nat.le_ceil X))))
 
 /-- The level density input gives a common bounded exceptional set for the
 whole `83/200` distribution window. Round the ambient scale up once and use
