@@ -2572,6 +2572,54 @@ theorem eventually_third_sieve_subexp {ε : ℝ} (hε : 0 < ε) :
   congr 1
   ring
 
+/-- At the rounded third-divisor scale, the first-stage structural bounds on the seed
+absorb the full logarithmic witness size, including the rounded subset length. -/
+theorem eventually_third_seed_size_budget {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+      let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+      let u := ⌈Real.sqrt ((⌊X⌋₊ : ℕ) : ℝ)⌉₊ ^ s
+      ∀ k L : ℕ,
+        0 < k →
+          k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ →
+          ArithmeticFunction.carmichael L ∣ k * N →
+          Squarefree L →
+          (L.primeFactors.card : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
+          (∀ p ∈ L.primeFactors, (p : ℝ) ≤ X) →
+          ((⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊ + 1 : ℕ) : ℝ) *
+              Real.log ((u ^ 5 : ℕ) : ℝ) ≤
+            Real.exp ((β + ε) * (z : ℝ)) := by
+  let η := ε / 3
+  have hη : 0 < η := div_pos hε (by norm_num only)
+  have ht := (Real.tendsto_exp_atTop.comp
+    (tendsto_natCast_atTop_atTop.const_mul_atTop hη)).eventually_ge_atTop (2 : ℝ)
+  filter_upwards [eventually_third_carmichael_log_product hη, eventually_third_sieve_subexp hη,
+    ht] with z hprod hlog htwo
+  dsimp only at ⊢
+  intro k L hk hcut hlam hsq hcard hp
+  let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+  let H := Real.exp ((β + η) * (z : ℝ))
+  have hH : 1 ≤ H := Real.one_le_exp (mul_nonneg (add_nonneg (by norm_num only [β]) hη.le)
+    (Nat.cast_nonneg z))
+  have hm := Nat.floor_mono (hprod k L hk hcut hlam hsq hcard hp)
+  have hb : (⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊ : ℝ) ≤ H :=
+    (Nat.cast_le.mpr hm).trans (Nat.floor_le (Real.exp_pos _).le)
+  change 2 ≤ Real.exp (η * (z : ℝ)) at htwo
+  rw [Nat.cast_add, Nat.cast_one]
+  refine (mul_le_mul_of_nonneg_left hlog (add_nonneg (Nat.cast_nonneg _) zero_le_one)).trans ?_
+  calc
+    _ ≤ (H * Real.exp (η * (z : ℝ))) * Real.exp (η * (z : ℝ)) := by
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+      exact (show _ ≤ H * 2 by linarith only [hb, hH]).trans
+        (mul_le_mul_of_nonneg_left htwo (zero_le_one.trans hH))
+    _ = _ := by
+      dsimp only [H, β, η]
+      rw [← Real.exp_add, ← Real.exp_add]
+      congr 1
+      ring
+
 /-- The logarithm of the rounded second-stage cutoff is subexponential
 in the primorial scale, so it can be absorbed in any fixed exponent slack. -/
 theorem eventually_eighths_sieve_subexp {ε : ℝ} (hε : 0 < ε) :
