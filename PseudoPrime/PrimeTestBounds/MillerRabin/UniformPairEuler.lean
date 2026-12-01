@@ -11,6 +11,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPairCharacterData
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+public import Mathlib.Analysis.Analytic.Binomial
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -146,5 +148,34 @@ public theorem pair_euler_coeff_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [N
   have hle : (l : ℝ) ≤ X := (Nat.cast_le.mpr (Nat.le_of_mem_primeFactors hl)).trans hm
   have h := hsmall l hprime hle
   exact ite_eq_left h
+
+private theorem euler_binomial_eq_multichoose (a : ℚ) (k : ℕ) :
+    eulerBinomial a k = Ring.multichoose a k := by
+  induction k with
+  | zero => rw [eulerBinomial, Ring.multichoose_zero_right]
+  | succ k ih =>
+    have hk : ((k : ℚ) + 1) ≠ 0 :=
+      (add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) one_pos).ne'
+    have hf : (k.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+    have h := Ring.factorial_nsmul_multichoose_eq_ascPochhammer a (k + 1)
+    rw [ascPochhammer_succ_right, Polynomial.smeval_mul,
+      ← Ring.factorial_nsmul_multichoose_eq_ascPochhammer, Nat.factorial_succ] at h
+    simp only [Polynomial.smeval_add, Polynomial.smeval_X, Polynomial.smeval_natCast,
+      nsmul_eq_mul, Nat.cast_mul, Nat.cast_succ] at h
+    rw [eulerBinomial, ih]
+    field_simp [hk]
+    apply mul_left_cancel₀ hf
+    linear_combination -h
+
+/-- The recursively defined local coefficients give the analytic expansion
+of the inverse binomial factor throughout the open unit disk. -/
+public theorem euler_binomial_has_series (a : ℚ) :
+    HasFPowerSeriesOnBall (fun x : ℂ ↦ 1 / (1 - x) ^ (a : ℂ))
+      (FormalMultilinearSeries.ofScalars ℂ (fun k ↦ (eulerBinomial a k : ℂ))) 0 1 := by
+  have he (k : ℕ) : (eulerBinomial a k : ℂ) = Ring.choose ((a : ℂ) + k - 1) k := by
+    rw [euler_binomial_eq_multichoose]
+    exact (Ring.map_multichoose (Rat.castHom ℂ) a k).trans (Ring.multichoose_eq _ _)
+  simp_rw [he]
+  exact Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero (a : ℂ)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
