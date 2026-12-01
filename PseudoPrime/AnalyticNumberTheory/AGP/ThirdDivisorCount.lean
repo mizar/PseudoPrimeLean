@@ -202,6 +202,51 @@ theorem log_primorial_divisors_ge_entropy {a b z : ℕ} (ha : 0 < a) (hb : 0 < b
   exact (log_choose_ge_seedEntropy ha hb).trans (Real.log_le_log
     (Nat.cast_pos.mpr (Nat.choose_pos (Nat.le_add_right a b))) (Nat.cast_le.mpr h))
 
+/-- Rounding a fixed retained fraction down to an integer still gives every exponential
+growth rate strictly below its entropy for all sufficiently large populations. -/
+theorem eventually_choose_of_entropy {r a : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (ha : a < seedEntropy r) : ∀ᶠ n : ℕ in Filter.atTop,
+      Real.exp (a * n) ≤ ((n.choose ⌊r * n⌋₊ : ℕ) : ℝ) := by
+  obtain ⟨b, hab, hb⟩ := exists_between ha
+  have hcont : ContinuousAt seedEntropy r := by
+    unfold seedEntropy
+    fun_prop (disch := first | exact hr.ne' | exact (sub_pos.mpr hr₁).ne')
+  have ht := (tendsto_nat_floor_mul_div_atTop hr.le).comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have he := (hcont.tendsto.comp ht).eventually_const_lt hb
+  have hl := Real.isLittleO_log_id_atTop.bound (half_pos (sub_pos.mpr hab))
+  have ht' : Filter.Tendsto (fun n : ℕ => (n : ℝ) + 1) Filter.atTop Filter.atTop :=
+    tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
+  have hm := (tendsto_natCast_atTop_atTop.const_mul_atTop hr).eventually_ge_atTop (1 : ℝ)
+  filter_upwards [he, ht'.eventually hl, hm, Filter.eventually_ge_atTop (1 : ℕ)] with n he hl hm hn
+  let k := ⌊r * n⌋₊
+  have hn₁ := Nat.one_le_cast (α := ℝ) |>.mpr hn
+  have hk : 0 < k := Nat.le_floor
+    (by simpa only [Nat.cast_one] using hm : ((1 : ℕ) : ℝ) ≤ r * n)
+  have hkn : k < n := (Nat.floor_lt (mul_nonneg hr.le (Nat.cast_nonneg n))).mpr
+    (mul_lt_of_lt_one_left (Nat.cast_pos.mpr hn) hr₁)
+  have h := log_choose_ge_seedEntropy hk (Nat.sub_pos_of_lt hkn)
+  dsimp only at h
+  rw [Nat.add_sub_of_le hkn.le] at h
+  change b < seedEntropy ((k : ℝ) / n) at he
+  simp only [id_eq, Real.norm_eq_abs, abs_of_nonneg
+    (Real.log_nonneg (show 1 ≤ (n : ℝ) + 1 by linarith only [hn₁])),
+    abs_of_nonneg (show 0 ≤ (n : ℝ) + 1 by linarith only [hn₁])] at hl
+  have hcost := mul_le_mul_of_nonneg_left (show (n : ℝ) + 1 ≤ 2 * n by linarith only [hn₁])
+    (half_pos (sub_pos.mpr hab)).le
+  apply (Real.le_log_iff_exp_le (Nat.cast_pos.mpr (Nat.choose_pos hkn.le))).mp
+  linarith only [h, hl, hcost, mul_le_mul_of_nonneg_left he.le (Nat.cast_nonneg n)]
+
+/-- Selecting a fixed fraction of the primes up to `z` gives exponentially many primorial
+divisors below the corresponding power of `z`, at every rate below the binary entropy. -/
+theorem eventually_primorial_count_of_entropy {r a : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (ha : a < seedEntropy r) : ∀ᶠ z : ℕ in Filter.atTop,
+      Real.exp (a * Nat.primeCounting z) ≤
+        ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+          (z ^ ⌊r * (Nat.primeCounting z : ℝ)⌋₊)).card : ℝ) := by
+  filter_upwards [Nat.tendsto_primeCounting.eventually (eventually_choose_of_entropy hr hr₁ ha)]
+    with z hz
+  exact hz.trans (Nat.cast_le.mpr (choose_le_primorial_power_count z _))
+
 /-- If there are at least `3*m` primes up to `z`, the restricted divisors
 of the full primorial with size at most `z^m` satisfy the one-third
 binomial count. Distinct products of `m` primes are counted once. -/
