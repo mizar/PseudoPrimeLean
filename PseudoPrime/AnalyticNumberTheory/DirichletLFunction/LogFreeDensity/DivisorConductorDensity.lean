@@ -1579,9 +1579,59 @@ theorem mixed_strip_five_twelfths :
     _ ≤ _ := h
     _ = _ := by rw [show ((600 : ℕ) : ℝ) + 1 = 601 by norm_num only, mul_assoc]
 
-/-- At level x^(5/12) the mixed-height initial strip costs at most εx eventually.
-Splitting the occurrence sum leaves only zeros outside the strip or its height bounds. -/
-theorem five_twelfths_packet_remainder {ε : ℝ} (hε : 0 < ε) :
+/-- At level x^(5/12), count the last cell at real part 59/100 and bound its weight
+at γ. Add its contribution to the initial strip with the larger of the two exponents. -/
+theorem five_twelfths_extended_weight {η : ℝ} (hη : 0 < η) :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ x γ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              (occurrenceValue o).re ≤ 117 / 200 ∧
+                (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
+            1 ≤ x →
+            (q : ℝ) ≤ x ^ (5 / 12 : ℝ) →
+            (∀ o ∈ S, (occurrenceValue o).re ≤ γ) →
+            ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+              K * x ^ max (1 - 1 / 100000 : ℝ) (32797 / 80000 + 5 / 12 * η + γ) := by
+  classical
+  obtain ⟨K, hk, hK⟩ := mixed_strip_five_twelfths
+  obtain ⟨C, hc, hC⟩ := mixed_height_cell_at_level (5 / 12) hη
+  refine ⟨K + C, add_pos hk hc, ?_⟩
+  intro R L q σ₀ x γ T S hq hS hd hlo ht hlog hx hmod hhi
+  let p (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ 59 / 100
+  have hs := Finset.filter_subset p S
+  have hn := Finset.filter_subset (fun o ↦ ¬p o) S
+  have h₁ :=
+    hK T (S.filter p) hq (hs.trans hS) (fun o ho ↦ hd o (hs ho)) (fun o ho ↦ hlo o (hs ho))
+      (fun o ho ↦ ht o (hs ho)) (fun o ho ↦ hlog o (hs ho)) hx hmod
+      (fun _ ho ↦ (Finset.mem_filter.mp ho).2)
+  have h₂ :=
+    hC (σ := 59 / 100) T (S.filter (fun o ↦ ¬p o)) hq (hn.trans hS) (by norm_num only) le_rfl
+      (fun o ho ↦ hd o (hn ho)) (fun _ ho ↦ le_of_not_ge (Finset.mem_filter.mp ho).2)
+      (fun o ho ↦ ht o (hn ho)) (fun o ho ↦
+        (hlog o (hn ho)).imp_right (fun h ↦ ⟨(le_of_not_ge (Finset.mem_filter.mp ho).2).trans h.1,
+          h.2⟩))
+      hx hmod (fun o ho ↦ hhi o (hn ho))
+  rw [← Finset.sum_filter_add_sum_filter_not S p, add_mul]
+  apply add_le_add (h₁.trans ?_) (h₂.trans ?_)
+  · exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx (le_max_left _ _)) hk.le
+  · apply mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx _) hc.le
+    exact
+      (show
+            5 / 12 * (2401 / 1000 * (1 - 59 / 100) - 1 / 2000 + η) + γ =
+              32797 / 80000 + 5 / 12 * η + γ
+            by ring).le.trans
+        (le_max_right _ _)
+
+/-- For γ < 47203/80000 the mixed-height zeros up to γ cost at most εx eventually,
+uniformly for levels up to x^(5/12). Balance the divisor loss against the remaining gap. -/
+theorem five_twelfths_ordinate_window {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 59 / 100)
+    (hγ : γ < 47203 / 80000 := by norm_num only) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R L q : ℕ} {σ₀ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
         0 < q →
@@ -1595,21 +1645,26 @@ theorem five_twelfths_packet_remainder {ε : ℝ} (hε : 0 < ε) :
                 o ∈
                   S.filter
                     (fun o ↦
-                      59 / 100 < (occurrenceValue o).re ∨
+                      γ < (occurrenceValue o).re ∨
                         T o.1 < |(occurrenceValue o).im| ∨
                         initialPacketHeight (o.1.val + 1) < (T o.1 : ℝ) + 1 / 4 ∧
                           (117 / 200 < (occurrenceValue o).re ∨
                             ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) < (T o.1 : ℝ) + 1 / 4)),
                 x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
-  obtain ⟨K, _, hK⟩ := mixed_strip_five_twelfths
-  let a : ℝ := 1 - 1 / 100000
-  have ha : 0 < 1 - a := by norm_num only [a]
+  let η : ℝ := 47203 / 80000 - γ
+  have hη : 0 < η := sub_pos.mpr hγ
+  obtain ⟨K, _, hK⟩ := five_twelfths_extended_weight hη
+  let a := max (1 - 1 / 100000 : ℝ) (32797 / 80000 + 5 / 12 * η + γ)
+  have ha : 0 < 1 - a := by
+    apply sub_pos.mpr (max_lt _ _)
+    · norm_num only
+    · dsimp only [η]; linarith only [hγ]
   filter_upwards [(tendsto_rpow_atTop ha).eventually_ge_atTop (K / ε),
     Filter.eventually_gt_atTop (1 : ℝ)] with x hpow hx
   intro R L q σ₀ T S hq hS hd hmod hlo
   let p (o : FamilyZeroOccurrence R) :=
-    (occurrenceValue o).re ≤ 59 / 100 ∧
+    (occurrenceValue o).re ≤ γ ∧
       |(occurrenceValue o).im| ≤ T o.1 ∧ ((T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
               (occurrenceValue o).re ≤ 117 / 200 ∧
                 (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ))
@@ -1633,6 +1688,30 @@ theorem five_twelfths_packet_remainder {ε : ℝ} (hε : 0 < ε) :
   congr 1
   ext o
   simp only [Finset.mem_filter, p, not_and_or, not_or, not_le]
+
+/-- At level x^(5/12) the mixed-height initial strip costs at most εx eventually.
+Splitting the occurrence sum leaves only zeros outside the strip or its height bounds. -/
+theorem five_twelfths_packet_remainder {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ L →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (5 / 12 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      59 / 100 < (occurrenceValue o).re ∨
+                        T o.1 < |(occurrenceValue o).im| ∨
+                        initialPacketHeight (o.1.val + 1) < (T o.1 : ℝ) + 1 / 4 ∧
+                          (117 / 200 < (occurrenceValue o).re ∨
+                            ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) < (T o.1 : ℝ) + 1 / 4)),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  exact five_twelfths_ordinate_window hε (59 / 100) (by norm_num only)
 
 /-- For a variable right edge, combine the initial strip with a final cell counted at 0.59.
 The maximum of the two exponents governs the whole weighted sum. -/
