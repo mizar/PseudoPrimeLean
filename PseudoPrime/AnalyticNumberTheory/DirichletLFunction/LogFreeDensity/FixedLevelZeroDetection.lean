@@ -8347,4 +8347,120 @@ theorem primitive_initial_log_rectangle :
   exact
     Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos j.val)) (by linarith only)
 
+/-- On the initial strip the primitive count retains its conductor saving at height
+q^(1/200000). Compare the explicit sampling prefactor with its logarithmic-height
+bound at the larger real scale exp(q^(1/200000)). -/
+theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
+    ∀ᶠ q : ℕ in Filter.atTop,
+      ∀ [NeZero q] (σ : ℝ),
+        73 / 125 ≤ σ →
+          σ ≤ 59 / 100 →
+          ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+            (∀ χ,
+                ∀ ρ ∈ Z χ,
+                  χ.IsPrimitive ∧
+                    σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧
+                    |ρ.im| + r ≤ (q : ℝ) ^ (1 / 200000 : ℝ) ∧ χ.completedLFunction ρ = 0) →
+              (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+                (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  let δ : ℝ := 1 / 200000
+  have hδ : 0 < δ := by norm_num only [δ]
+  have ht := tendsto_rpow_atTop hδ
+  have hp := (Real.tendsto_exp_atTop.comp ht).eventually (mixed_log_height_prefactor r hr)
+  have hl := (isLittleO_log_rpow_atTop hδ).eventuallyLE
+  have hcast := tendsto_natCast_atTop_atTop (R := ℝ)
+  have he :=
+    (tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 73 / 125 - 1 / 2)).eventually_ge_atTop 4
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℕ), hcast.eventually hp, hcast.eventually hl,
+    hcast.eventually he] with q hq hK hlog hE
+  intro _ σ hlo hhi Z hZ
+  have hq' : 1 < q := hq
+  have hq₁ := Nat.one_le_cast (α := ℝ).mpr hq'.le
+  let T := (q : ℝ) ^ δ
+  have hT : 1 ≤ T := Real.one_le_rpow hq₁ hδ.le
+  have hT₀ := zero_lt_one.trans_le hT
+  have hlog₀ := Real.log_nonneg hq₁
+  have hq₀ := zero_lt_one.trans_le hq₁
+  have hlogT : Real.log q ≤ T := by
+    change ‖Real.log (q : ℝ)‖ ≤ ‖T‖ at hlog
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hlog₀, abs_of_nonneg hT₀.le] using hlog
+  have hqT : (q : ℝ) ≤ Real.exp T := (Real.log_le_iff_le_exp hq₀).mp hlogT
+  have hy := hE.trans (Real.rpow_le_rpow_of_exponent_le hq₁ (sub_le_sub_right hlo (1 / 2)))
+  have h := primitive_initial_count_le hq' T r σ hT hr hr' hlo hhi hy Z hZ
+  dsimp only [Function.comp_apply] at hK
+  simp only [Real.log_exp] at hK
+  apply h.trans
+  rw [← mul_assoc]
+  apply le_trans (mul_le_mul_of_nonneg_right (le_trans ?_ hK) (Real.rpow_nonneg hq₀.le _))
+  · change T ^ 14 * _ ≤ _
+    rw [← Real.rpow_natCast T 14, ← Real.rpow_mul hq₀.le, ← Real.rpow_add hq₀]
+    apply Real.rpow_le_rpow_of_exponent_le hq₁
+    dsimp only [δ]
+    linarith only [mixed_initial_exponent_gap hhi]
+  · let Y := 2 * (30 * T * (1 + Real.log q)) ^ 2 * q
+    let W := 2 * (30 * T * (1 + T)) ^ 2 * Real.exp T
+    have hY : 1 ≤ Y := by
+      dsimp only [Y]
+      calc
+        1 ≤ 2 * (30 * (1 : ℝ) * (1 + 0)) ^ 2 * 1 := by norm_num only
+        _ ≤ _ := by gcongr
+    have hYW : Y ≤ W := by dsimp only [Y, W]; gcongr
+    have hW := hY.trans hYW
+    have hylog := Real.log_nonneg hY
+    have hwlog := Real.log_nonneg hW
+    have hyadd := Real.log_nonneg (show 1 ≤ Y + 1 by linarith only [hY])
+    have hwadd := Real.log_nonneg (show 1 ≤ W + 1 by linarith only [hW])
+    have h18 : 1 ≤ 18 * (q : ℝ) * T := by
+      calc
+        1 ≤ 18 * (1 : ℝ) * 1 := by norm_num only
+        _ ≤ _ := by gcongr
+    have hl18 := Real.log_nonneg h18
+    have hwe := Real.log_nonneg (h18.trans (show 18 * (q : ℝ) * T ≤ 18 * Real.exp T * T by gcongr))
+    have hl₂ := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
+    have hl₃ := Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)
+    gcongr
+
+/-- At every sufficiently large conductor, the full initial-strip rectangle retains
+the exponent saving up to height q^(1/200000) minus one quarter. -/
+theorem primitive_power_rectangle_saving :
+    ∃ Q : ℕ,
+      ∀ (M : ℕ) (j : Fin M),
+        Q ≤ j.val + 1 →
+          ∀ σ t : ℝ,
+            73 / 125 ≤ σ →
+              σ ≤ 59 / 100 →
+              0 ≤ t →
+              t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 200000 : ℝ) →
+              primitiveHeightZeros M j σ t ≤
+                ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  classical
+  obtain ⟨Q, hQ⟩ :=
+    Filter.eventually_atTop.mp (primitive_power_density_saving (1 / 4) (by norm_num only) le_rfl)
+  refine ⟨Q, ?_⟩
+  intro M j hj σ t hlo hhi ht hlog
+  let Z (χ : DirichletCharacter ℂ (j.val + 1)) : Finset ℂ :=
+    if hχ : χ ≠ 1 then
+      if χ.IsPrimitive then
+        completedZerosInRectangle χ hχ ((σ : ℂ) - t * Complex.I) ((1 : ℂ) + t * Complex.I)
+      else ∅
+    else ∅
+  have hZ (χ) (ρ) (hρ : ρ ∈ Z χ) :
+    χ.IsPrimitive ∧
+      σ ≤ ρ.re ∧
+      ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 200000 : ℝ) ∧
+        χ.completedLFunction ρ = 0 := by
+    dsimp only [Z] at hρ
+    split_ifs at hρ with hχ hp
+    · obtain ⟨hl, hr, hb, ha, hz⟩ :=
+        (mem_completedZeroCountRegion_iff (by linarith only [hhi]) ht).mp hρ
+      exact ⟨hp, hl, hr, by linarith only [(abs_le.mpr ⟨hb, ha⟩), hlog], hz⟩
+    all_goals exact False.elim (Finset.notMem_empty _ hρ)
+  apply le_trans _ (hQ (j.val + 1) hj σ hlo hhi Z hZ)
+  unfold primitiveHeightZeros
+  apply Finset.sum_le_sum
+  intro χ _
+  dsimp only [Z]
+  split_ifs <;>
+    simp only [completedZeroCount, completedMultiplicityCount, Finset.sum_empty, le_refl]
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
