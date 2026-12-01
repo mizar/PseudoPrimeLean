@@ -64,6 +64,32 @@ theorem k186_direct_inequality_of_pass
   rw [gaussianPairZeroScore] at hlo
   linarith only [hlo, hup]
 
+/-- Under GRH and passage through the cutoff, the K186 forward value plus
+the three-character phase surplus is bounded by the conductor term and direct loss. -/
+theorem k186_direct_inequality_add_surplus
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 1000000 ≤ X)
+    (hl : 30 ≤ Real.log X) (hz : (profileCorrectionStart .k186 : ℝ) ≤ 5 + Real.log X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    k186ForwardValue X +
+      (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
+      (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
+      (∑' ρ : ℂ, (‖K.zeroTerm c X ρ‖ + (K.zeroTerm c X ρ).re)) ≤
+        3 / 8 * Real.log n + k186DirectLoss (Real.log n) X := by
+  have hlo := gaussian_high_zero_score_costs hGRH .k186 hn ho hu hprod hp hq hr hX hz hpass
+  have hpos : 0 < X := (by norm_num only : (0 : ℝ) < 1000000).trans_le hX
+  have hup := k186_zero_upper_add_surplus hn ho hu hprod hp hq hr hGRH hpos hl hpass
+  dsimp only [k186ForwardValue, k186DirectLoss, k186DirectBaseLoss] at ⊢
+  dsimp only at hlo hup
+  rw [gaussianPairZeroScore] at hlo
+  linarith only [hlo, hup]
+
 /-- The scalar comparison can use a single right Euler budget across all
 cutoffs above its anchor, with all other losses still evaluated at the tested cutoff. -/
 theorem k186_direct_inequality_from (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
