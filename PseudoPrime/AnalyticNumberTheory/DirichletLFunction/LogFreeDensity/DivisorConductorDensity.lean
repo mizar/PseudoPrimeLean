@@ -813,6 +813,144 @@ theorem primitive_packet_height_bound :
   · exact (hA M j σ t hlo hhi ht h).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hw)
   · exact (hB M j σ t hlo hhi ht h).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hw)
 
+/-- At the admissible conductor heights, weights bounded by a conductor-dependent
+envelope sum to at most the primitive density constant times the sum of the envelopes
+multiplied by the corresponding conductor powers. Only occupied conductors contribute. -/
+theorem packet_weight_by_conductor :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ {R L : ℕ} {σ₀ σ : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)) (w : FamilyZeroOccurrence R → ℝ) (B : Fin R → ℝ),
+      S ⊆ occurrenceLedger R σ₀ L → 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+      (∀ j, 0 ≤ B j) → (∀ o ∈ S, w o ≤ B o.1) →
+      ∑ o ∈ S, w o ≤ ∑ j ∈ S.image Sigma.fst,
+        C * ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) * B j := by
+  classical
+  obtain ⟨C, hc, hC⟩ := primitive_packet_height_bound
+  refine ⟨C, hc, ?_⟩
+  intro R L σ₀ σ T S w B hS hlo hhi hr ht hcut hB hw
+  have hm : ∀ o ∈ S, o.1 ∈ S.image Sigma.fst := fun o ho ↦ Finset.mem_image_of_mem _ ho
+  rw [← Finset.sum_fiberwise_of_maps_to hm w]
+  apply Finset.sum_le_sum
+  intro j hj
+  obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hj
+  have hn := (conductor_packet_card o.1 S hS hr (fun v hv he ↦ he ▸ ht v hv)).trans
+    (hC R o.1 σ _ hlo hhi (Nat.cast_nonneg _) (hcut o ho))
+  apply le_trans _ (mul_le_mul_of_nonneg_right hn (hB o.1))
+  rw [← nsmul_eq_mul, ← Finset.sum_const]
+  apply Finset.sum_le_sum
+  intro v hv
+  obtain ⟨hs, he⟩ := Finset.mem_filter.mp hv
+  exact (hw v hs).trans_eq (congrArg B he)
+
+/-- If the per-occurrence weight times its conductor power is at most A, the
+weighted packet costs at most a constant times A for each divisor of the level. -/
+theorem packet_weight_divisor_count :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ {R L q : ℕ} {σ₀ σ A : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)) (w : FamilyZeroOccurrence R → ℝ),
+      0 < q → 0 ≤ A → S ⊆ occurrenceLedger R σ₀ L → 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      (∀ o ∈ S, o.1.val + 1 ∣ q) → (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+      (∀ o ∈ S, w o * ((o.1.val + 1 : ℕ) : ℝ) ^
+        (2401 / 1000 * (1 - σ) - 1 / 2000) ≤ A) →
+      ∑ o ∈ S, w o ≤ (q.divisors.card : ℝ) * (C * A) := by
+  classical
+  obtain ⟨C, hc, hC⟩ := packet_weight_by_conductor
+  refine ⟨C, hc, ?_⟩
+  intro R L q σ₀ σ A T S w hq hA hS hlo hhi hd hr ht hcut hw
+  let P (j : Fin R) := ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000)
+  have hp (j : Fin R) : 0 < P j := Real.rpow_pos_of_pos (Nat.cast_pos.mpr (Nat.succ_pos _)) _
+  have h := hC T S w (fun j ↦ A / P j) hS hlo hhi hr ht hcut
+    (fun j ↦ div_nonneg hA (hp j).le) (fun o ho ↦ (le_div_iff₀ (hp o.1)).mpr (hw o ho))
+  let J := S.image Sigma.fst
+  have hm (j : Fin R) (hj : j ∈ J) : j.val + 1 ∈ q.divisors := by
+    obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hj
+    exact Nat.mem_divisors.mpr ⟨hd o ho, hq.ne'⟩
+  have hn := Finset.card_le_card_of_injOn (fun j : Fin R ↦ j.val + 1) hm
+    (fun _ _ _ _ he ↦ Fin.ext (Nat.add_right_cancel he))
+  apply h.trans
+  change ∑ j ∈ J, C * P j * (A / P j) ≤ _
+  calc
+    _ = ∑ _j ∈ J, C * A := Finset.sum_congr rfl fun j _ ↦ by
+      rw [mul_assoc, mul_comm (P j) (A / P j), div_mul_cancel₀ A (hp j).ne']
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ _ := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hn) (mul_nonneg (zero_le_one.trans hc) hA)
+
+/-- A gap below the conductor-dependent edge bounds a single zero's normalized weight.
+Multiplication by log x converts the edge inequality into a bound on the product of powers. -/
+theorem conductor_edge_term {x d a g : ℝ} {z : ℂ} (hx : 1 < x) (hd : 0 < d)
+    (hz : 1 / 2 ≤ z.re) (he : z.re + a * (Real.log d / Real.log x) ≤ 1 - g) :
+    x ^ z.re / ‖z‖ * d ^ a ≤ 2 * x ^ (1 - g) := by
+  have hp := zero_lt_one.trans hx
+  have hl := Real.log_pos hx
+  have h := mul_le_mul_of_nonneg_right he hl.le
+  rw [add_mul, mul_assoc, div_mul_cancel₀ _ hl.ne'] at h
+  have hpow : x ^ z.re * d ^ a ≤ x ^ (1 - g) := by
+    rw [Real.rpow_def_of_pos hp, Real.rpow_def_of_pos hd, Real.rpow_def_of_pos hp,
+      ← Real.exp_add, Real.exp_le_exp]
+    linarith only [h]
+  have hn := hz.trans (Complex.re_le_norm z)
+  rw [div_mul_eq_mul_div, div_le_iff₀ (lt_of_lt_of_le (by norm_num only) hn)]
+  nlinarith only [hpow, mul_le_mul_of_nonneg_left hn (Real.rpow_nonneg hp.le (1 - g))]
+
+/-- On the part above real part 59/100 with a fixed conductor-dependent gap g,
+the weighted zero sum costs at most twice the density constant times x^(1-g) per divisor. -/
+theorem conductor_edge_weight :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ {R L q : ℕ} {σ₀ x g : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)), 1 < x → 0 < q → S ⊆ occurrenceLedger R σ₀ L →
+      (∀ o ∈ S, o.1.val + 1 ∣ q) → (∀ o ∈ S, 59 / 100 ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+      (∀ o ∈ S, (occurrenceValue o).re +
+        98391 / 100000 * (Real.log (o.1.val + 1 : ℕ) / Real.log x) ≤ 1 - g) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+        (q.divisors.card : ℝ) * (C * (2 * x ^ (1 - g))) := by
+  obtain ⟨C, hc, hC⟩ := packet_weight_divisor_count
+  refine ⟨C, hc, ?_⟩
+  intro R L q σ₀ x g T S hx hq hS hd hr ht hcut he
+  apply hC T S _ hq (mul_nonneg (by norm_num only) (Real.rpow_nonneg (zero_lt_one.trans hx).le _))
+    hS (by norm_num only : (73 / 125 : ℝ) ≤ 59 / 100) le_rfl hd hr ht hcut
+  intro o ho
+  rw [show (2401 / 1000 : ℝ) * (1 - 59 / 100) - 1 / 2000 = 98391 / 100000 by norm_num only]
+  exact conductor_edge_term hx (Nat.cast_pos.mpr (Nat.succ_pos _))
+    (le_trans (by norm_num only : (1 / 2 : ℝ) ≤ 59 / 100) (hr o ho)) (he o ho)
+
+/-- Any fixed positive gap below the conductor-dependent edge makes the admissible
+weighted packet eventually smaller than εx, uniformly over positive levels q ≤ x. -/
+theorem conductor_edge_small {g ε : ℝ} (hg : 0 < g) (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop, ∀ {R L q : ℕ} {σ₀ : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)), 0 < q → (q : ℝ) ≤ x → S ⊆ occurrenceLedger R σ₀ L →
+      (∀ o ∈ S, o.1.val + 1 ∣ q) → (∀ o ∈ S, 59 / 100 ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+      (∀ o ∈ S, (occurrenceValue o).re +
+        98391 / 100000 * (Real.log (o.1.val + 1 : ℕ) / Real.log x) ≤ 1 - g) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x := by
+  obtain ⟨C, hc, hC⟩ := conductor_edge_weight
+  obtain ⟨D, hd, hD⟩ := NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound
+    (half_pos hg)
+  filter_upwards [(tendsto_rpow_atTop (half_pos hg)).eventually_ge_atTop (2 * D * C / ε),
+    Filter.eventually_gt_atTop (1 : ℝ)] with x hlarge hx
+  intro R L q σ₀ T S hq hqx hS hdiv hr ht hcut he
+  have hp := zero_lt_one.trans hx
+  have hn := (Nat.cast_le.mpr
+    (NumberTheory.Heilbronn.divisors_card_le_maxDivisorCount (le_refl q))).trans (hD q)
+  have hm := Real.rpow_le_rpow (Nat.cast_nonneg q) hqx (half_pos hg).le
+  have hw := Real.rpow_nonneg hp.le (1 - g)
+  apply (hC T S hx hq hS hdiv hr ht hcut he).trans
+  calc
+    _ ≤ (D * x ^ (g / 2)) * (C * (2 * x ^ (1 - g))) :=
+      mul_le_mul_of_nonneg_right (hn.trans (mul_le_mul_of_nonneg_left hm hd.le))
+        (mul_nonneg (zero_le_one.trans hc) (mul_nonneg (by norm_num only) hw))
+    _ = (2 * D * C) * x ^ (1 - g / 2) := by
+      rw [show 1 - g / 2 = g / 2 + (1 - g) by ring, Real.rpow_add hp]; ring
+    _ ≤ (x ^ (g / 2) * ε) * x ^ (1 - g / 2) :=
+      mul_le_mul_of_nonneg_right ((div_le_iff₀ hε).mp hlarge) (Real.rpow_nonneg hp.le _)
+    _ = ε * x := by
+      rw [mul_right_comm, ← Real.rpow_add hp, add_sub_cancel, Real.rpow_one, mul_comm]
+
 /-- On the initial strip, the multiplicity of any divisor packet whose ordinates lie
 in admissible rectangles satisfies the density bound at the larger height cutoff. -/
 theorem log_packet_density {η : ℝ} (hη : 0 < η) :
@@ -1194,6 +1332,56 @@ theorem conductor_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ)
   have hu := h₁ U hq (hU.trans hS) (fun o ho ↦ hd o (hU ho)) hmod (fun o ho ↦ hlo o (hU ho))
   simp only [Finset.filter_filter, U, A] at hu
   linarith only [hz, hu]
+
+/-- The weighted density estimate absorbs zeros above 59/100 whose rounded height
+fits the conductor cutoff and whose conductor-dependent edge has gap g. -/
+abbrev inConductorEdge {R : ℕ} (x g : ℝ) (o : FamilyZeroOccurrence R) : Prop :=
+  59 / 100 ≤ (occurrenceValue o).re ∧
+    (occurrenceValue o).re + 98391 / 100000 * (Real.log (o.1.val + 1 : ℕ) / Real.log x) ≤ 1 - g ∧
+    (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)
+
+/-- At witness height the residual packet may omit the conductor-dependent edge
+in addition to the diagonal and conductor-height rectangles, with total cost at most εx. -/
+theorem conductor_edge_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ)
+    (hγ : γ < 11833547 / 20000000)
+    (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q → S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) → (∀ o ∈ S, o.1.val + 1 ∣ q) →
+        (q : ℝ) ≤ x ^ (83 / 200 : ℝ) → (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+        ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x +
+          ∑ o ∈ S.filter (fun o ↦
+            ¬inConductorEdge x δ o ∧
+            1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re ∧
+            (γ < (occurrenceValue o).re ∨ initialPacketHeight (o.1.val + 1) <
+              (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
+            x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  filter_upwards [conductor_edge_small hδ (half_pos hε),
+    conductor_height_remainder (half_pos hε) γ hγ δ hδ,
+    Filter.eventually_ge_atTop (1 : ℝ)] with x he hrest hx
+  intro R q σ₀ S hq hS hd hm hlo
+  let p := @inConductorEdge R x δ
+  let T (j : Fin R) := ⌊initialPacketHeight (j.val + 1) - 1 / 4⌋₊
+  have hs := Finset.filter_subset p S
+  have hc (o) (ho : o ∈ S.filter p) := (Finset.mem_filter.mp ho).2
+  have hb (o) (ho : o ∈ S.filter p) :
+      (⌈|(occurrenceValue o).im|⌉₊ : ℝ) ≤ initialPacketHeight (o.1.val + 1) - 1 / 4 :=
+    le_sub_iff_add_le.mpr (hc o ho).2.2
+  have hqx := hm.trans ((Real.rpow_le_rpow_of_exponent_le hx
+    (by norm_num only : (83 / 200 : ℝ) ≤ 1)).trans_eq (Real.rpow_one x))
+  have h := he T (S.filter p) hq hqx (hs.trans hS) (fun o ho ↦ hd o (hs ho))
+    (fun o ho ↦ (hc o ho).1)
+    (fun o ho ↦ (Nat.le_ceil _).trans (Nat.cast_le.mpr (Nat.le_floor (hb o ho))))
+    (fun o ho ↦ le_sub_iff_add_le.mp (Nat.floor_le ((Nat.cast_nonneg _).trans (hb o ho))))
+    (fun o ho ↦ (hc o ho).2.1)
+  let U := S.filter (fun o ↦ ¬p o)
+  have hu := Finset.filter_subset (fun o ↦ ¬p o) S
+  have hr := hrest U hq (hu.trans hS) (fun o ho ↦ hd o (hu ho)) hm (fun o ho ↦ hlo o (hu ho))
+  simp only [U, Finset.filter_filter, p] at hr
+  rw [← Finset.sum_filter_add_sum_filter_not S p (fun o ↦ x ^ (occurrenceValue o).re /
+    ‖occurrenceValue o‖)]
+  linarith only [h, hr]
 
 /-- A divisor-filtered ledger with any conductor cutoff is bounded by the full sum
 over divisors of the positive level. Each conductor index maps injectively to its modulus. -/
