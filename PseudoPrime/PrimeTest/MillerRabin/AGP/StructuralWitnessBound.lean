@@ -182,4 +182,90 @@ theorem structural_supply_at_GRH (hg : AnalyticNumberTheory.GRH.GeneralizedRiema
   · exact lt_of_le_of_lt (Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add_left hcard _) _)
       (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans hcap))) hP
 
+/-- Under Dirichlet GRH a single structural height constant gives coefficient 2.08 for
+every finite set of positive bases. The rounded seed supplies the rank partition and
+the forbidden factors at the same height as the final size estimate. -/
+theorem uniform_structural_witness_GRH
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
+      ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        ((52 / 25) * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  apply uniform_witness_of_structural_supply
+  have hlog := Real.tendsto_log_atTop.comp Real.tendsto_log_atTop
+  filter_upwards [hlog.eventually_ge_atTop (10000000000000000000 : ℝ),
+    Real.tendsto_log_atTop.eventually_ge_atTop (1000000 : ℝ),
+    Filter.eventually_gt_atTop (0 : ℝ)] with H hl hlarge hH
+  let t := Real.log H
+  let y := t + 1
+  let β : ℝ := 1 + (1 - 4999 / 10000) * ((3 / 8) / (4999 / 10000) + 1 / 100000)
+  let K := (β / (52 / 25) + 1 / 80000)⁻¹
+  let K' := (β / (52 / 25) + 1 / 160000)⁻¹
+  let z := ⌈K * y * Real.log y⌉₊
+  change 1000000 ≤ t at hlarge
+  change 10000000000000000000 ≤ Real.log t at hl
+  have ht : 0 < t := by linarith only [hlarge]
+  have hty : t ≤ y := le_add_of_nonneg_right zero_le_one
+  have hly := hl.trans (Real.log_le_log ht hty)
+  obtain ⟨hz, hs, hu⟩ := rounded_witness_208_at (y := y) 5
+    (max_le ((by norm_num only : ((5 : ℕ) : ℝ) ≤ 1000000).trans (hlarge.trans hty))
+      (hlarge.trans hty))
+    ((by norm_num only : (10 : ℝ) ^ 12 ≤ 10000000000000000000).trans hly)
+  have hzy : y ≤ (z : ℝ) := (Nat.le_ceil _ : K * y * Real.log y ≤ (z : ℝ)).trans'
+    (le_trans (le_mul_of_one_le_left (ht.le.trans hty) (by norm_num only [K, β]))
+      (le_mul_of_one_le_right (mul_nonneg (by norm_num only [K, β]) (ht.le.trans hty))
+        (by linarith only [hly])))
+  have hzlog := hly.trans (Real.log_le_log (ht.trans_le hty) hzy)
+  let s := ⌊Real.exp ((β / (52 / 25) + 1 / 40000) * (z / Real.log z))⌋₊
+  let x := ⌊Real.exp ((3750 / 4999 + 1 / 100000) * (z : ℝ))⌋₊
+  let Y := (⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5
+  have hs' := Real.exp_le_exp.mpr hs
+  rw [show y = Real.log H + 1 from rfl, Real.exp_add, Real.exp_log hH] at hs'
+  change H * Real.exp 1 ≤ Real.exp ((β / (52 / 25) + 1 / 40000) * (z / Real.log z)) at hs'
+  have hh₁ : 1 ≤ H := Real.one_le_exp ht.le |>.trans_eq (Real.exp_log hH)
+  have hdouble : 2 ≤ Real.exp 1 := by simpa only [one_add_one_eq_two] using Real.add_one_le_exp 1
+  have hf := Nat.lt_floor_add_one (Real.exp ((β / (52 / 25) + 1 / 40000) * (z / Real.log z)))
+  have hHs : H ≤ s := by
+    change _ ≤ (⌊_⌋₊ : ℝ)
+    linarith only [hs', hf, mul_le_mul_of_nonneg_left hdouble hH.le, hh₁]
+  obtain ⟨L, k, P, hL, hm, hk, hp, hcard, hcap⟩ := structural_supply_at_GRH hg hz hzlog H hHs
+  refine ⟨Y, L, k, P, hL, hm, hk, hp, hcard, ?_⟩
+  have hY := AnalyticNumberTheory.AGP.eighths_sieve_subexp_208 hz
+    ((by norm_num only : (1000000 : ℝ) ≤ 10000000000000000000).trans hzlog)
+  change Real.log (Y : ℝ) ≤ _ at hY
+  have hcap' := (Nat.cast_le.mpr hcap).trans (Nat.floor_le (Real.exp_pos _).le)
+  have hprod := mul_le_mul hcap' hY (Real.log_natCast_nonneg _) (Real.exp_pos _).le
+  rw [← Real.exp_add] at hprod
+  let d : ℝ := 1000001 / 1000000
+  have hd : y ≤ d * t := by dsimp only [y, d]; linarith only [hlarge]
+  have hlogd : Real.log d ≤ 1 := (Real.log_le_sub_one_of_pos (by norm_num only [d])).trans
+    (by norm_num only [d])
+  have hdy : Real.log y ≤ d * Real.log t := by
+    have h := Real.log_le_log (ht.trans_le hty) hd
+    rw [Real.log_mul (by norm_num only [d]) ht.ne'] at h
+    dsimp only [d]
+    linarith only [hl, h, hlogd]
+  change (z : ℝ) ≤ K' * y * Real.log y at hu
+  have hbudget := mul_le_mul hd hdy (by linarith only [hly])
+    (mul_nonneg (by norm_num only [d]) ht.le)
+  have hc : (β + 2 / 300000) * K' * d ^ 2 ≤ 52 / 25 := by norm_num only [β, K', d]
+  have hz' : (β + 2 / 300000) * z ≤ (52 / 25) * (t * Real.log t) := by
+    calc
+      _ ≤ (β + 2 / 300000) * (K' * y * Real.log y) :=
+        mul_le_mul_of_nonneg_left hu (by norm_num only [β])
+      _ = ((β + 2 / 300000) * K') * (y * Real.log y) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hbudget (by norm_num only [β, K'])
+      _ = ((β + 2 / 300000) * K' * d ^ 2) * (t * Real.log t) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hc (mul_nonneg ht.le (by linarith only [hl]))
+  rw [Nat.cast_pow, Real.rpow_def_of_pos hH]
+  by_cases hzero : Y = 0
+  · rw [hzero, Nat.cast_zero]
+    exact (pow_le_one₀ (by norm_num only) (by norm_num only)).trans
+      (Real.one_le_exp (Real.exp_pos _).le)
+  · apply (Real.log_le_iff_le_exp (pow_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hzero)) _)).mp
+    rw [Real.log_pow]
+    exact hprod.trans (Real.exp_le_exp.mpr (by
+      change (β + 1 / 300000) * z + 1 / 300000 * z ≤ t * (52 / 25 * Real.log t)
+      linarith only [hz']))
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
