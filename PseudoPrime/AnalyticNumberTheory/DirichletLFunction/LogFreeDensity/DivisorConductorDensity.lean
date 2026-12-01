@@ -1459,6 +1459,53 @@ theorem log_packet_strip_weight :
 
 /-- For a variable right edge, combine the initial strip with a final cell counted at 0.59.
 The maximum of the two exponents governs the whole weighted sum. -/
+theorem mixed_height_extended_weight {η : ℝ} (hη : 0 < η) :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ x γ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              (occurrenceValue o).re ≤ 117 / 200 ∧
+                (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
+            1 ≤ x →
+            (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+            (∀ o ∈ S, (occurrenceValue o).re ≤ γ) →
+            ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+              K * x ^ max (1 - 1 / 4000 : ℝ) (8166453 / 20000000 + 83 / 200 * η + γ) := by
+  classical
+  obtain ⟨K, hk, hK⟩ := mixed_height_strip_weight
+  obtain ⟨C, hc, hC⟩ := packet_cell_weight_at hη
+  refine ⟨K + C, add_pos hk hc, ?_⟩
+  intro R L q σ₀ x γ T S hq hS hd hlo ht hlog hx hmod hhi
+  let p (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ 59 / 100
+  have hs := Finset.filter_subset p S
+  have hn := Finset.filter_subset (fun o ↦ ¬p o) S
+  have h₁ :=
+    hK T (S.filter p) hq (hs.trans hS) (fun o ho ↦ hd o (hs ho)) (fun o ho ↦ hlo o (hs ho))
+      (fun o ho ↦ ht o (hs ho)) (fun o ho ↦ hlog o (hs ho)) hx hmod
+      (fun _ ho ↦ (Finset.mem_filter.mp ho).2)
+  have h₂ :=
+    hC (σ := 59 / 100) T (S.filter (fun o ↦ ¬p o)) hq (hn.trans hS) (by norm_num only) le_rfl
+      (fun o ho ↦ hd o (hn ho)) (fun _ ho ↦ le_of_not_ge (Finset.mem_filter.mp ho).2)
+      (fun o ho ↦ ht o (hn ho)) (fun o ho ↦ (hlog o (hn ho)).resolve_right (fun h ↦
+        (Finset.mem_filter.mp ho).2 (h.1.trans (by norm_num only : (117 / 200 : ℝ) ≤ 59 / 100))))
+      hx hmod (fun o ho ↦ hhi o (hn ho))
+  rw [← Finset.sum_filter_add_sum_filter_not S p, add_mul]
+  apply add_le_add (h₁.trans ?_) (h₂.trans ?_)
+  · exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx (le_max_left _ _)) hk.le
+  · apply mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx _) hc.le
+    exact
+      (show
+            83 / 200 * (2401 / 1000 * (1 - 59 / 100) - 1 / 2000 + η) + γ =
+              8166453 / 20000000 + 83 / 200 * η + γ
+            by ring).le.trans
+        (le_max_right _ _)
+
+/-- Use the original conductor height at every real part in the extended strip. -/
 theorem log_packet_extended_weight {η : ℝ} (hη : 0 < η) :
     ∃ K : ℝ,
       0 < K ∧
@@ -1474,32 +1521,70 @@ theorem log_packet_extended_weight {η : ℝ} (hη : 0 < η) :
             (∀ o ∈ S, (occurrenceValue o).re ≤ γ) →
             ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
               K * x ^ max (1 - 1 / 4000 : ℝ) (8166453 / 20000000 + 83 / 200 * η + γ) := by
+  obtain ⟨K, hk, hK⟩ := mixed_height_extended_weight hη
+  exact ⟨K, hk, fun T S hq hS hd hlo ht hcut ↦
+    hK T S hq hS hd hlo ht (fun o ho ↦ Or.inl (hcut o ho))⟩
+
+/-- For large x the zeros covered by the mixed conductor heights contribute at most εx.
+The remaining sum only includes zeros outside the real edge or the admissible heights. -/
+theorem mixed_height_packet_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 20000000)
+    (hγ : γ < 11833547 / 20000000 := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ L →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      γ < (occurrenceValue o).re ∨
+                        T o.1 < |(occurrenceValue o).im| ∨
+                        initialPacketHeight (o.1.val + 1) < (T o.1 : ℝ) + 1 / 4 ∧
+                          (117 / 200 < (occurrenceValue o).re ∨
+                            ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) < (T o.1 : ℝ) + 1 / 4)),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
-  obtain ⟨K, hk, hK⟩ := log_packet_strip_weight
-  obtain ⟨C, hc, hC⟩ := packet_cell_weight_at hη
-  refine ⟨K + C, add_pos hk hc, ?_⟩
-  intro R L q σ₀ x γ T S hq hS hd hlo ht hlog hx hmod hhi
-  let p (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ 59 / 100
+  let η : ℝ := 11833547 / 20000000 - γ
+  have hη : 0 < η := sub_pos.mpr hγ
+  obtain ⟨K, _, hK⟩ := mixed_height_extended_weight hη
+  let a := max (1 - 1 / 4000 : ℝ) (8166453 / 20000000 + 83 / 200 * η + γ)
+  have ha : 0 < 1 - a := by
+    apply sub_pos.mpr (max_lt _ _)
+    · norm_num only
+    · dsimp only [η]; linarith only [hγ]
+  filter_upwards [(tendsto_rpow_atTop ha).eventually_ge_atTop (K / ε),
+    Filter.eventually_gt_atTop (1 : ℝ)] with x hpow hx
+  intro R L q σ₀ T S hq hS hd hmod hlo
+  let p (o : FamilyZeroOccurrence R) :=
+    (occurrenceValue o).re ≤ γ ∧
+      |(occurrenceValue o).im| ≤ T o.1 ∧ ((T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              (occurrenceValue o).re ≤ 117 / 200 ∧
+                (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ))
   have hs := Finset.filter_subset p S
-  have hn := Finset.filter_subset (fun o ↦ ¬p o) S
-  have h₁ :=
+  have h :=
     hK T (S.filter p) hq (hs.trans hS) (fun o ho ↦ hd o (hs ho)) (fun o ho ↦ hlo o (hs ho))
-      (fun o ho ↦ ht o (hs ho)) (fun o ho ↦ hlog o (hs ho)) hx hmod
-      (fun _ ho ↦ (Finset.mem_filter.mp ho).2)
-  have h₂ :=
-    hC (σ := 59 / 100) T (S.filter (fun o ↦ ¬p o)) hq (hn.trans hS) (by norm_num only) le_rfl
-      (fun o ho ↦ hd o (hn ho)) (fun _ ho ↦ le_of_not_ge (Finset.mem_filter.mp ho).2)
-      (fun o ho ↦ ht o (hn ho)) (fun o ho ↦ hlog o (hn ho)) hx hmod (fun o ho ↦ hhi o (hn ho))
-  rw [← Finset.sum_filter_add_sum_filter_not S p, add_mul]
-  apply add_le_add (h₁.trans ?_) (h₂.trans ?_)
-  · exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx (le_max_left _ _)) hk.le
-  · apply mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx _) hc.le
-    exact
-      (show
-            83 / 200 * (2401 / 1000 * (1 - 59 / 100) - 1 / 2000 + η) + γ =
-              8166453 / 20000000 + 83 / 200 * η + γ
-            by ring).le.trans
-        (le_max_right _ _)
+      (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2.1) (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2.2)
+      hx.le hmod (fun _ ho ↦ (Finset.mem_filter.mp ho).2.1)
+  have hp := zero_lt_one.trans hx
+  have he : K * x ^ a ≤ ε * x := by
+    calc
+      _ ≤ (x ^ (1 - a) * ε) * x ^ a :=
+        mul_le_mul_of_nonneg_right ((div_le_iff₀ hε).mp hpow) (Real.rpow_nonneg hp.le _)
+      _ = ε * (x ^ (1 - a) * x ^ a) := by ring
+      _ = _ := by rw [← Real.rpow_add hp, sub_add_cancel, Real.rpow_one]
+  rw [←
+    Finset.sum_filter_add_sum_filter_not S p
+      (fun o ↦ x ^ (occurrenceValue o).re / ‖occurrenceValue o‖)]
+  apply add_le_add (h.trans he)
+  apply le_of_eq
+  congr 1
+  ext o
+  simp only [Finset.mem_filter, p, not_and_or, not_or, not_le]
 
 /-- For any choice of conductor heights, the part of a divisor packet lying in the
 initial strip and within the admissible conductor rectangles costs at most εx
