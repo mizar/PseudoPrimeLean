@@ -123,6 +123,52 @@ theorem sign_preimage_half_pow {L : ℕ} (S : Finset ℕ) (hS : S ⊆ L.primeFac
   change (v p) ^ n = 1
   rw [hv, one_zpow]
 
+/-- For a squarefree modulus, reduction at all prime factors is bijective on
+units. CRT gives surjectivity and the totient product gives equal cardinalities. -/
+theorem primeFactorUnitsMap_bijective {L : ℕ} [NeZero L] (hsq : Squarefree L) :
+    Function.Bijective (primeFactorUnitsMap L.primeFactors (fun _ h ↦ h)) := by
+  classical
+  let (p : L.primeFactors) : NeZero p.val := ⟨(Nat.prime_of_mem_primeFactors p.property).ne_zero⟩
+  apply (Fintype.bijective_iff_surjective_and_card _).mpr
+  refine ⟨primeFactorUnitsMap_surjective _ _, ?_⟩
+  rw [Fintype.card_pi, ZMod.card_units_eq_totient, Nat.totient_eq_div_primeFactors_mul,
+    Nat.prod_primeFactors_of_squarefree hsq, Nat.div_self (Nat.pos_of_ne_zero hsq.ne_zero), one_mul]
+  simp only [ZMod.card_units_eq_totient, Finset.prod_coe_sort]
+  exact Finset.prod_congr rfl fun p hp ↦ (Nat.totient_prime (Nat.prime_of_mem_primeFactors hp)).symm
+
+/-- Coordinate power bounds annihilate a unit of a squarefree modulus at their
+lcm. CRT injectivity transfers the local identities back to the original unit. -/
+theorem unit_pow_lcm_of_local {L : ℕ} [NeZero L] (hsq : Squarefree L) (u : (ZMod L)ˣ)
+    (m : ℕ → ℕ) (h : ∀ p : L.primeFactors,
+      (primeFactorUnitsMap L.primeFactors (fun _ h ↦ h) u p) ^ m p = 1) :
+    u ^ L.primeFactors.lcm m = 1 := by
+  apply (primeFactorUnitsMap_bijective hsq).1
+  rw [map_pow, map_one]
+  funext p
+  obtain ⟨a, ha⟩ := Finset.dvd_lcm (f := m) p.property
+  change (primeFactorUnitsMap L.primeFactors _ u p) ^ L.primeFactors.lcm m = 1
+  rw [ha, pow_mul, h p, one_pow]
+
+/-- For a squarefree modulus, positive selected signs use the local half-order.
+The lcm with the full orders at the remaining primes annihilates the sign subgroup. -/
+theorem sign_preimage_pow_lcm {L : ℕ} [NeZero L] (hsq : Squarefree L)
+    (S : Finset ℕ) (hS : S ⊆ L.primeFactors) (hodd : ∀ p ∈ S, p ≠ 2) (v : S → ℤˣ)
+    (u : (Subgroup.zpowers v).comap (primeFactorSignMap S hS)) :
+    u ^ L.primeFactors.lcm (fun p ↦ if hp : p ∈ S then
+      if v ⟨p, hp⟩ = 1 then p / 2 else p - 1 else p - 1) = 1 := by
+  apply Subtype.ext
+  apply unit_pow_lcm_of_local hsq u.val
+  intro p
+  have hp := Nat.prime_of_mem_primeFactors p.property
+  let : NeZero p.val := ⟨hp.ne_zero⟩
+  have hfull (w : (ZMod p.val)ˣ) : w ^ (p.val - 1) = 1 := by
+    rw [← Nat.totient_prime hp, ← ZMod.card_units_eq_totient]
+    exact pow_card_eq_one
+  split_ifs with hs hv
+  · exact sign_preimage_half_pow S hS v ⟨p.val, hs⟩ (hodd _ hs) hv u
+  · exact hfull _
+  · exact hfull _
+
 /-- For a set of odd prime factors of a nonzero modulus, every sign pattern
 is attained. Choose one local unit for each sign and lift the tuple by CRT. -/
 theorem primeFactorSignMap_surjective {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
