@@ -849,6 +849,76 @@ theorem bounded_witness_231_of_selected_pairs
   rw [Nat.cast_pow, Real.log_pow] at h
   exact h.trans hlog
 
+/-- A squarefree modulus larger than six has a prime factor greater than three,
+whose predecessor divides the Carmichael exponent. -/
+private theorem three_le_seed_exponent {L : ℕ} (hsq : Squarefree L) (hL : 6 < L)
+    (hpos : 0 < ArithmeticFunction.carmichael L) : 3 ≤ ArithmeticFunction.carmichael L := by
+  by_contra hn
+  have hsub : L.primeFactors ⊆ ({2, 3} : Finset ℕ) := by
+    intro p hp
+    have hpr := Nat.prime_of_mem_primeFactors hp
+    have hd := ArithmeticFunction.carmichael_dvd (Nat.dvd_of_mem_primeFactors hp)
+    rw [ArithmeticFunction.carmichael_of_prime hpr] at hd
+    have hle := Nat.le_of_dvd hpos hd
+    have hlo := hpr.two_le
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    omega
+  have hd := Finset.prod_dvd_prod_of_subset _ _ id hsub
+  simp only [id_eq] at hd
+  rw [Nat.prod_primeFactors_of_squarefree hsq] at hd
+  exact (not_le_of_gt hL) (Nat.le_of_dvd (by decide : 0 < 6) (hd.trans (by decide)))
+
+/-- At the rounded third-divisor scale, the primorial divisibility and seed factor
+bounds supply the size budget for the same modulus on which prime pairs are counted. -/
+theorem bounded_witness_231_of_seed_pairs
+    (hseed : ∀ᶠ z : ℕ in Filter.atTop,
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+      let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+      let u := ⌈Real.sqrt ((⌊X⌋₊ : ℕ) : ℝ)⌉₊ ^ s
+      let q := max s ⌊X⌋₊
+      ∃ k L : ℕ, ∃ K : Finset ℕ,
+        let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
+        0 < k ∧ k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧ ArithmeticFunction.carmichael L ∣ k * N ∧
+        Squarefree L ∧
+        (L.primeFactors.card : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) ∧
+        (∀ p ∈ L.primeFactors, (p : ℝ) ≤ X) ∧
+        K ⊆ (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
+          (fun k ↦ k % 4 = 2) ∧
+        K.card * (2 ^ Nat.primeCounting s * M) <
+          ∑ d ∈ AnalyticNumberTheory.AGP.largeRestrictedDivisors L (u ^ 2) q,
+            (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) :
+    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
+      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+      Nat.IsCarmichael n ∧
+      ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  apply bounded_witness_231_of_selected_pairs
+  have hg := (Real.tendsto_exp_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop
+    (by norm_num only : (0 : ℝ) < 200 / 249 + 1 / 100000))).eventually_ge_atTop (6 : ℝ)
+  filter_upwards [hg, hseed, AnalyticNumberTheory.AGP.eventually_third_seed_size_budget
+    (by norm_num only : (0 : ℝ) < 1 / 1000000)] with z hX hz hbudget
+  obtain ⟨k, L, K, hk, hcut, hd, hsq, hcard, hp, hK, hc⟩ := hz
+  change (6 : ℝ) ≤ Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ)) at hX
+  have hbig : 6 < L := by
+    by_contra! hsmall
+    have he : ∀ u q : ℕ, 6 ≤ q →
+        AnalyticNumberTheory.AGP.largeRestrictedDivisors L u q = ∅ := by
+      intro u q hq
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro d hdv
+      have hm := (AnalyticNumberTheory.AGP.mem_largeRestrictedDivisors hsq.ne_zero).mp hdv
+      exact (not_lt_of_ge ((Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hm.1).trans
+        (hsmall.trans hq))) hm.2.2
+    rw [he _ _ ((Nat.le_floor hX).trans (le_max_right _ _)), Finset.sum_empty] at hc
+    exact Nat.not_lt_zero _ hc
+  have hlam := three_le_seed_exponent hsq hbig
+    (Nat.pos_of_dvd_of_pos hd (Nat.mul_pos hk (NumberTheory.PrimeProducts.primeProductLE_pos z)))
+  have hL := (by decide : 2 < 6).trans hbig
+  exact ⟨L, _, _, K, hL, hlam, le_max_left _ _, fun p h ↦
+    (Nat.le_floor (hp p h)).trans (le_max_right _ _), hK, hc,
+    hbudget k L hk hcut hd hsq hcard hp⟩
+
 /-- If the two required theta bounds hold outside bounded exceptional
 sets, every sufficiently large base cutoff has a Carmichael witness
 bounded by `exp(B^(2.31 * log log B))`. Round the primorial scale using
