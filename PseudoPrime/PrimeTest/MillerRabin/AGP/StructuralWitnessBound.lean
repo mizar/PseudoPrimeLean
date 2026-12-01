@@ -409,4 +409,25 @@ theorem uniform_structural_witness_of_density {c : ℝ} (hc : 0 ≤ c)
   obtain ⟨hfirst, hsecond⟩ := divisor_estimates_of_theta_window D hwindow
   exact uniform_structural_witness_231 D hfirst hsecond
 
+/-- An eventual residual zero-weight estimate at exceptional height one implies coefficient
+2.31 for every positive base set. The denominator D leaves room for the discarded rectangles. -/
+theorem uniform_structural_witness_of_log_height {τ β b D γ δ : ℝ}
+    (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b)
+    (hr : ∀ᶠ X : ℝ in Filter.atTop,
+      AnalyticNumberTheory.AGP.LogHeightRemainderWindow τ β b 1 X D γ δ)
+    (hD : 5760 < D := by norm_num only) (hγ : γ < 11833547 / 20000000 := by norm_num only)
+    (hδ : 0 < δ := by norm_num only) :
+    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
+      ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        ((231 / 100) * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  have h₁ : ∀ᶠ X : ℝ in Filter.atTop, AnalyticNumberTheory.AGP.DivisorRemainderWindow τ β b 1 X :=
+    hr.mp (AnalyticNumberTheory.AGP.divisor_window_of_log_height hlo (by linarith only [hτ])
+      1 D hD γ hγ δ hδ)
+  obtain ⟨H, B, hH, hw⟩ := AnalyticNumberTheory.AGP.theta_window_of_divisor_remainder hlo hτ hβ hb
+  have hall := (AnalyticNumberTheory.AGP.divisor_remainder_all_heights_iff hb.le).mpr h₁
+  obtain ⟨hfirst, hsecond⟩ := divisor_estimates_of_theta_window B ((hall H hH).mp hw)
+  exact uniform_structural_witness_231 B hfirst hsecond
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
