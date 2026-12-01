@@ -31,6 +31,36 @@ theorem carmichael_prod_eq_lcm_pred (S : Finset ℕ) (hprime : ∀ p ∈ S, Nat.
   rw [ArithmeticFunction.carmichael_finsetProd hpairs]
   exact Finset.lcm_congr rfl (fun p hp ↦ ArithmeticFunction.carmichael_of_prime (hprime p hp))
 
+/-- For a nonempty seed with predecessors k times the selected divisors, the
+Carmichael exponent is k times their lcm. Cancel k from the common multiple
+of the predecessors to obtain the exact factor used in the size budget. -/
+theorem carmichael_prod_eq_mul_lcm {S : Finset ℕ} (hne : S.Nonempty) {k : ℕ} (hk : 0 < k)
+    (d : ℕ → ℕ) (hp : ∀ p ∈ S, Nat.Prime p) (hd : ∀ p ∈ S, p - 1 = k * d p) :
+    ArithmeticFunction.carmichael (S.prod id) = k * S.lcm d := by
+  rw [carmichael_prod_eq_lcm_pred S hp]
+  apply Nat.dvd_antisymm
+  · exact Finset.lcm_dvd fun p h ↦ (hd p h) ▸ Nat.mul_dvd_mul_left k (Finset.dvd_lcm h)
+  · obtain ⟨p, h⟩ := hne
+    have hdiv (q : ℕ) (hq : q ∈ S) : k * d q ∣ S.lcm (fun n ↦ n - 1) :=
+      hd q hq ▸ Finset.dvd_lcm hq
+    obtain ⟨m, hm⟩ := (dvd_mul_right k (d p)).trans (hdiv p h)
+    rw [hm]
+    exact Nat.mul_dvd_mul_left k (Finset.lcm_dvd fun q hq ↦
+      Nat.dvd_of_mul_dvd_mul_left hk (hm ▸ hdiv q hq))
+
+/-- For seed primes drawn from divisors of N at one positive quotient k, recover
+a divisor M of N with exact exponent kM by taking the lcm of the used divisors. -/
+theorem exists_exact_seed_divisor {S : Finset ℕ} (hne : S.Nonempty) {k N : ℕ} (hk : 0 < k)
+    (hp : ∀ p ∈ S, Nat.Prime p) (hs : ∀ p ∈ S, ∃ d, d ∣ N ∧ p = d * k + 1) :
+    ∃ M : ℕ, M ∣ N ∧ ArithmeticFunction.carmichael (S.prod id) = k * M := by
+  let d (p : ℕ) := (p - 1) / k
+  have h (p : ℕ) (hm : p ∈ S) : d p ∣ N ∧ p - 1 = k * d p := by
+    obtain ⟨a, ha, he⟩ := hs p hm
+    simp only [d, he, Nat.add_sub_cancel, Nat.mul_div_cancel _ hk, Nat.mul_comm k a]
+    exact ⟨ha, True.intro⟩
+  exact ⟨S.lcm d, Finset.lcm_dvd fun p hm ↦ (h p hm).1,
+    carmichael_prod_eq_mul_lcm hne hk d hp fun p hm ↦ (h p hm).2⟩
+
 /--
 Inputs: a finite set `S` of primes and a natural number `M` divisible by every
 predecessor `p - 1` for `p ∈ S`.
