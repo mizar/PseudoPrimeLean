@@ -7331,17 +7331,17 @@ theorem mixed_log_height_prefactor (r : ℝ) (hr : 0 < r) :
     _ ≤ x ^ 14 := by simpa only [pow_succ x 13, mul_comm] using
         mul_le_mul_of_nonneg_right hc (pow_nonneg (zero_le_one.trans hx) 13)
 
-/-- For large moduli the initial-strip density exponent also holds at logarithmically
-growing height, uniformly in the real part, for each fixed positive sampling radius. -/
-theorem primitive_log_height_density (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
+/-- At logarithmic sampling height, the primitive zero count saves 1/2000 in the
+conductor exponent uniformly over the initial strip. -/
+theorem primitive_log_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
     ∀ᶠ q : ℕ in Filter.atTop, ∀ [NeZero q] (σ : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
       ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
       (∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ Real.log q ∧
         χ.completedLFunction ρ = 0) →
       (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
-        (q : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+        (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
   have hp := mixed_log_height_prefactor r hr
-  have ha := mixed_initial_log_absorption ((14 : ℕ) : ℝ)
+  have ha := mixed_initial_conductor_saving ((14 : ℕ) : ℝ)
   have he := (tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 73 / 125 - 1 / 2))
     |>.eventually_ge_atTop 4
   have hcast := tendsto_natCast_atTop_atTop (R := ℝ)
@@ -7358,14 +7358,29 @@ theorem primitive_log_height_density (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) 
   apply (mul_le_mul_of_nonneg_right hK (Real.rpow_nonneg (zero_le_one.trans hq₁) _)).trans
   simpa only [Real.rpow_natCast (Real.log q) 14] using hA σ hhi
 
-/-- The full primitive zero count satisfies the initial-strip bound uniformly up to
-height log q minus one quarter for all sufficiently large moduli q. -/
-theorem primitive_initial_log_rectangle :
+/-- For large moduli the initial-strip density exponent also holds at logarithmically
+growing height, uniformly in the real part, for each fixed positive sampling radius. -/
+theorem primitive_log_height_density (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
+    ∀ᶠ q : ℕ in Filter.atTop, ∀ [NeZero q] (σ : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+      (∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ Real.log q ∧
+        χ.completedLFunction ρ = 0) →
+      (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+        (q : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  filter_upwards [primitive_log_density_saving r hr hr'] with q h
+  intro _ σ hlo hhi Z hZ
+  exact (h σ hlo hhi Z hZ).trans (Real.rpow_le_rpow_of_exponent_le
+    (Nat.one_le_cast.mpr (NeZero.pos q)) (by linarith only))
+
+/-- The complete logarithmic rectangles retain the exponent saving for all sufficiently
+large conductors, uniformly over the admissible heights. -/
+theorem primitive_log_rectangle_saving :
     ∃ Q : ℕ, ∀ (M : ℕ) (j : Fin M), Q ≤ j.val + 1 → ∀ σ t : ℝ,
       73 / 125 ≤ σ → σ ≤ 59 / 100 → 0 ≤ t → t + 1 / 4 ≤ Real.log (j.val + 1 : ℕ) →
-      primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+      primitiveHeightZeros M j σ t ≤
+        ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
   classical
-  obtain ⟨Q, hQ⟩ := Filter.eventually_atTop.mp (primitive_log_height_density (1 / 4)
+  obtain ⟨Q, hQ⟩ := Filter.eventually_atTop.mp (primitive_log_density_saving (1 / 4)
     (by norm_num only) le_rfl)
   refine ⟨Q, ?_⟩
   intro M j hj σ t hlo hhi ht hlog
@@ -7389,5 +7404,16 @@ theorem primitive_initial_log_rectangle :
   dsimp only [Z]
   split_ifs <;> simp only [completedZeroCount, completedMultiplicityCount, Finset.sum_empty,
     le_refl]
+
+/-- The full primitive zero count satisfies the initial-strip bound uniformly up to
+height log q minus one quarter for all sufficiently large moduli q. -/
+theorem primitive_initial_log_rectangle :
+    ∃ Q : ℕ, ∀ (M : ℕ) (j : Fin M), Q ≤ j.val + 1 → ∀ σ t : ℝ,
+      73 / 125 ≤ σ → σ ≤ 59 / 100 → 0 ≤ t → t + 1 / 4 ≤ Real.log (j.val + 1 : ℕ) →
+      primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  obtain ⟨Q, hQ⟩ := primitive_log_rectangle_saving
+  refine ⟨Q, fun M j hj σ t hlo hhi ht hlog ↦ (hQ M j hj σ t hlo hhi ht hlog).trans ?_⟩
+  exact Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos j.val))
+    (by linarith only)
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
