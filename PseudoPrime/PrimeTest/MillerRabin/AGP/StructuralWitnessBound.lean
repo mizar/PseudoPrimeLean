@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.BoundedWitnessConstruction
 import PseudoPrime.AnalyticNumberTheory.AGP.ExplicitNarrowTheta
-import PseudoPrime.AnalyticNumberTheory.AGP.SmallModulusWindow
+public import PseudoPrime.AnalyticNumberTheory.AGP.LargeDivisorTheta
 
 /-! # Uniform strong Miller–Rabin witness bounds in terms of square classes -/
 
@@ -465,5 +465,19 @@ theorem uniform_witness_above_power :
   obtain ⟨D, hd⟩ := h B hw
   obtain ⟨hf, hs⟩ := divisor_estimates_of_theta_window D hd
   exact uniform_structural_witness_231 D hf hs
+
+/-- The two specific large-modulus progression estimates suffice for the structural
+coefficient 2.31; small moduli are supplied unconditionally at both stages. -/
+theorem uniform_witness_of_large_divisor_theta :
+    ∃ c : ℝ, 0 < c ∧ ∀ B : ℕ, AnalyticNumberTheory.AGP.LargePrimorialTheta c B →
+      AnalyticNumberTheory.AGP.LargeSeedTheta c B →
+    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
+      ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        ((231 / 100) * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨c, hc, hd⟩ := AnalyticNumberTheory.AGP.divisor_estimates_above_power
+  refine ⟨c, hc, fun B hf hs => ?_⟩
+  obtain ⟨D, hfirst, hsecond⟩ := hd B hf hs
+  exact uniform_structural_witness_231 D hfirst hsecond
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
