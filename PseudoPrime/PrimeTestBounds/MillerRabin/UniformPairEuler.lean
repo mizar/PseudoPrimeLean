@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Analytic.Binomial
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.NumberTheory.LSeries.Basic
+public import Mathlib.NumberTheory.LSeries.Deriv
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
@@ -465,5 +466,22 @@ public theorem pair_jacobi_series_ne_zero {p q r : ℕ} [NeZero p] [NeZero q] [N
   exact (mul_ne_zero (mul_ne_zero (mul_ne_zero (riemannZeta_ne_zero_of_one_lt_re hs)
     (a.LSeries_ne_zero_of_one_lt_re hs)) (b.LSeries_ne_zero_of_one_lt_re hs))
     (c.LSeries_ne_zero_of_one_lt_re hs)) hid.symm
+
+/-- The bounded local coefficients give a holomorphic Dirichlet series on
+the open half-plane `Re s > 1`, with no additional hypotheses on the factor types. -/
+public theorem pair_euler_series_analytic (kind : ℕ → PairEulerKind) :
+    AnalyticOnNhd ℂ (LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)))
+      {s : ℂ | 1 < s.re} := by
+  let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
+  have hb : LSeries.abscissaOfAbsConv a ≤ 1 := by
+    apply LSeries.abscissaOfAbsConv_le_of_le_const
+    refine ⟨1, fun n _ ↦ ?_⟩
+    have h := pair_euler_global_mem kind n
+    dsimp only [a]
+    rw [Complex.norm_ratCast, abs_of_nonneg (Rat.cast_nonneg.mpr h.1)]
+    exact_mod_cast h.2
+  intro s hs
+  have h : (1 : ℝ) < s.re := hs
+  exact LSeries_analyticOnNhd a s (hb.trans_lt (by exact_mod_cast h))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
