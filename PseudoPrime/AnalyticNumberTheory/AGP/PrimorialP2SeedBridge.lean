@@ -542,4 +542,54 @@ theorem exists_full_divisor_data_of_p2_primorial {c₀ : ℝ} {J R : ℕ} (hc₀
       hbox hTcube hcountTail hSupply
   exact ⟨Y, aux, hY, hx, hq, hX₀Y, hdiv⟩
 
+/-- At the GRH seed parameters, the logarithmic concentration scale is bounded
+by integer arithmetic in the factor count, the starting scale, and the tail cutoff. -/
+theorem p2_log_gap_integer_bound (w U H : ℕ) :
+    p2LogGapStart (1 / 128) 1 w U H ≤
+      max U (5120 * max (40 * (w + 21) + 1) (max H 2)) := by
+  let C := 40 * (1 : ℝ) * ((2 : ℝ) ^ w + 1) / (1 / 128)
+  let K := max (40 * (w + 21) + 1) (max H 2)
+  have hp : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num only)
+  have hpow : (1 : ℝ) ≤ 2 ^ w := one_le_pow₀ (by norm_num only)
+  have hc : 1 ≤ C := by dsimp only [C]; linarith only [hpow]
+  have hu : C ≤ (2 : ℝ) ^ (w + 14) := by
+    rw [pow_add]; dsimp only [C]; norm_num only; linarith only [hpow]
+  have hl := Real.log_le_log (zero_lt_one.trans_le hc) hu
+  rw [Real.log_pow, Nat.cast_add, Nat.cast_ofNat] at hl
+  have hd : 7 + |Real.log C| / Real.log 2 ≤ (w : ℝ) + 21 := by
+    rw [abs_of_nonneg (Real.log_nonneg hc)]
+    linarith only [(div_le_iff₀ hp).mpr hl]
+  have hK : max (40 * (7 + |Real.log C| / Real.log 2) * (1 : ℝ) + 1)
+      (max (H : ℝ) 2) ≤ (K : ℝ) := by
+    dsimp only [K]
+    push_cast
+    exact max_le_max (by linarith only [hd]) le_rfl
+  have htwo : 2 ≤ K := (le_max_right H 2).trans (le_max_right _ _)
+  have hceil : ⌈(1 / 128 : ℝ) / (20 * Real.log 2)⌉₊ ≤ 1 := by
+    apply Nat.ceil_le.mpr
+    apply (div_le_iff₀ (mul_pos (by norm_num only) hp)).mpr
+    norm_num only [Nat.cast_one, one_mul]
+    linarith only [Real.log_two_gt_d9]
+  apply max_le_max le_rfl
+  apply max_le
+  · exact (Nat.add_le_add_right hceil 1).trans
+      (htwo.trans (Nat.le_mul_of_pos_left K (by decide)))
+  · apply Nat.ceil_le.mpr
+    change _ ≤ ((5120 * K : ℕ) : ℝ)
+    simp only [Nat.cast_mul, Nat.cast_ofNat]
+    have hlog : Real.log 2 ≤ 1 := by linarith only [Real.log_two_lt_d9]
+    have hh := mul_le_mul_of_nonneg_right hK hp.le
+    have hk := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg K)
+    simp only [Nat.cast_one]
+    dsimp only [C] at hh
+    linarith only [hh, hk]
+
+/-- In the explicit GRH construction, the primorial seed start is bounded by a
+natural-number expression in the prescribed bases and lower cutoff. -/
+theorem primorial_seed_integer_bound (W : Finset ℕ) (C : ℕ) :
+    primorialSeedStart (1 / 128) 1 256 (by decide) W C 0 65536 ≤
+      max (max 10 (max 1 (max 65536 (max C (max (W.sup id) (18000000 ^ 2))))))
+        (5120 * max (40 * (W.card + 21) + 1) (max (4 * 4 ^ (4 * 256)) 2)) :=
+  p2_log_gap_integer_bound W.card _ _
+
 end PseudoPrime.AnalyticNumberTheory.AGP
