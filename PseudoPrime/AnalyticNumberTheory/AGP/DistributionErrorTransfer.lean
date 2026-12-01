@@ -1386,7 +1386,8 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
                                         (v o).re < 1 - b / Real.log R ∧
                                           (β < (v o).re ∨ H < |(v o).im|) ∧
                                           (739 / 1250 < (v o).re ∨
-                                            Real.log (o.1.val + 1 : ℕ) <
+                                            DirichletLFunction.LogFreeDensity.initialPacketHeight
+                                (o.1.val + 1) <
                                               (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
                                   x ^ (v o).re / ‖v o‖) ≤
                                 x / 11520 →
@@ -1440,7 +1441,8 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) : Prop :=
                           (v o).re < 1 - b / Real.log R ∧
                             (β < (v o).re ∨ H < |(v o).im|) ∧
                             (739 / 1250 < (v o).re ∨
-                              Real.log (o.1.val + 1 : ℕ) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
+                              DirichletLFunction.LogFreeDensity.initialPacketHeight
+                                (o.1.val + 1) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
                     x ^ (v o).re / ‖v o‖) ≤
                   x / 11520
 
