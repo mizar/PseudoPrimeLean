@@ -8440,9 +8440,10 @@ theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4
   apply Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hq₁)
   linarith only [mixed_initial_exponent_gap hhi]
 
-/-- At every sufficiently large conductor, the full initial-strip rectangle retains
-the exponent saving up to height q^(11/1400000) minus one quarter. -/
-theorem primitive_power_rectangle_saving :
+/-- For each fixed δ > 0 and sufficiently large conductor q, the primitive zero count
+on the initial strip up to t + 1/4 ≤ q^δ has exponent 14δ + 1 - 2(σ - 1/2)^2.
+Apply the power-height estimate to all rectangle zeros with their multiplicities. -/
+theorem primitive_power_rectangle_bound (δ : ℝ) (hδ : 0 < δ) :
     ∃ Q : ℕ,
       ∀ (M : ℕ) (j : Fin M),
         Q ≤ j.val + 1 →
@@ -8450,12 +8451,13 @@ theorem primitive_power_rectangle_saving :
             73 / 125 ≤ σ →
               σ ≤ 59 / 100 →
               0 ≤ t →
-              t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (11 / 1400000 : ℝ) →
+              t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ →
               primitiveHeightZeros M j σ t ≤
-                ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+                ((j.val + 1 : ℕ) : ℝ) ^ (δ * 14 + (1 - 2 * (σ - 1 / 2) ^ 2)) := by
   classical
   obtain ⟨Q, hQ⟩ :=
-    Filter.eventually_atTop.mp (primitive_power_density_saving (1 / 4) (by norm_num only) le_rfl)
+    Filter.eventually_atTop.mp
+      (primitive_power_density_bound (1 / 4) δ hδ (by norm_num only) le_rfl)
   refine ⟨Q, ?_⟩
   intro M j hj σ t hlo hhi ht hlog
   let Z (χ : DirichletCharacter ℂ (j.val + 1)) : Finset ℂ :=
@@ -8467,8 +8469,8 @@ theorem primitive_power_rectangle_saving :
   have hZ (χ) (ρ) (hρ : ρ ∈ Z χ) :
     χ.IsPrimitive ∧
       σ ≤ ρ.re ∧
-      ρ.re ≤ 1 ∧
-      |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (11 / 1400000 : ℝ) ∧ χ.completedLFunction ρ = 0 := by
+      ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ ∧
+        χ.completedLFunction ρ = 0 := by
     dsimp only [Z] at hρ
     split_ifs at hρ with hχ hp
     · obtain ⟨hl, hr, hb, ha, hz⟩ :=
@@ -8482,5 +8484,23 @@ theorem primitive_power_rectangle_saving :
   dsimp only [Z]
   split_ifs <;>
     simp only [completedZeroCount, completedMultiplicityCount, Finset.sum_empty, le_refl]
+
+/-- At every sufficiently large conductor, the full initial-strip rectangle retains
+the exponent saving up to height q^(11/1400000) minus one quarter. -/
+theorem primitive_power_rectangle_saving :
+    ∃ Q : ℕ,
+      ∀ (M : ℕ) (j : Fin M),
+        Q ≤ j.val + 1 →
+          ∀ σ t : ℝ,
+            73 / 125 ≤ σ →
+              σ ≤ 59 / 100 →
+              0 ≤ t →
+              t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (11 / 1400000 : ℝ) →
+              primitiveHeightZeros M j σ t ≤
+                ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  obtain ⟨Q, hQ⟩ := primitive_power_rectangle_bound (11 / 1400000) (by norm_num only)
+  refine ⟨Q, fun M j hj σ t hlo hhi ht hT => (hQ M j hj σ t hlo hhi ht hT).trans ?_⟩
+  apply Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos _))
+  linarith only [mixed_initial_exponent_gap hhi]
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
