@@ -387,4 +387,69 @@ public theorem dual_fourier_eq (F : ℝ → ℂ) (t : ℝ) :
     rw [← Complex.ofReal_neg]
     rw [show -2 * Real.pi * x * t = -(2 * x * (Real.pi * t)) by ring]
 
+private theorem dual_fourier_local_integrable {F : ℝ → ℂ} (hF : MeasureTheory.Integrable F) :
+    let g := fun t : ℝ ↦ (FourierTransform.fourier F (Real.pi⁻¹ * t)).re
+    MeasureTheory.IntegrableOn (fun t ↦ Real.exp t * g t) (Set.Iic 0) ∧
+    MeasureTheory.IntegrableOn (fun t ↦ (Real.exp t / 3) * g t)
+      (Set.Ioc 0 (Real.log (201 / 100))) := by
+  let g := fun t : ℝ ↦ (FourierTransform.fourier F (Real.pi⁻¹ * t)).re
+  have hc : Continuous (FourierTransform.fourier F) :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (innerSL ℝ).continuous₂ hF
+  have hg : Continuous g := Complex.continuous_re.comp (hc.comp (by fun_prop))
+  refine ⟨?_, ((Real.continuous_exp.div_const 3).mul hg).integrableOn_Ioc⟩
+  have hi := (integrableOn_exp_Iic 0).const_mul (∫ x : ℝ, ‖F x‖)
+  apply hi.mono' (Real.continuous_exp.mul hg).aestronglyMeasurable
+  exact Filter.Eventually.of_forall fun t ↦ by
+    change ‖Real.exp t * g t‖ ≤ (∫ x : ℝ, ‖F x‖) * Real.exp t
+    rw [norm_mul, Real.norm_eq_abs (Real.exp t), abs_of_pos (Real.exp_pos t),
+      mul_comm _ (Real.exp t)]
+    exact mul_le_mul_of_nonneg_left
+      ((Complex.abs_re_le_norm _).trans (Real.norm_fourier_le_integral_norm F _))
+      (Real.exp_pos t).le
+
+/-- For an integrable input with real Fourier transform and integrable
+weighted absolute transform on the positive half-line, the original
+unnormalized objective is bounded by `199 / 150` times the input L¹ norm. -/
+public theorem dual_fourier_objective_le {F : ℝ → ℂ} (hF : MeasureTheory.Integrable F)
+    (hreal : ∀ t : ℝ, (FourierTransform.fourier F t).im = 0)
+    (hp : MeasureTheory.IntegrableOn (fun t : ℝ ↦
+      |(FourierTransform.fourier F t).re| * Real.exp (Real.pi * t)) (Set.Ioi 0)) :
+    let g := fun t : ℝ ↦ (FourierTransform.fourier F t).re
+    (2 * Real.pi) * ((∫ t in Set.Iic (0 : ℝ), Real.exp (Real.pi * t) * g t) +
+      (∫ t in Set.Ioi (0 : ℝ), -(max (-g t) 0 + max (g t) 0 / 3) * Real.exp (Real.pi * t))) ≤
+        (199 / 150 : ℝ) * ∫ x : ℝ, ‖F x‖ := by
+  let g := fun t : ℝ ↦ (FourierTransform.fourier F t).re
+  let p := fun t : ℝ ↦ -(max (-g t) 0 + max (g t) 0 / 3) * Real.exp (Real.pi * t)
+  have hc : Continuous g := Complex.continuous_re.comp
+    (VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (innerSL ℝ).continuous₂ hF)
+  have hpc : Continuous p := by fun_prop
+  have hpi : MeasureTheory.IntegrableOn p (Set.Ioi 0) := by
+    apply hp.mono' hpc.aestronglyMeasurable
+    exact Filter.Eventually.of_forall fun t ↦ by
+      change ‖p t‖ ≤ |g t| * Real.exp (Real.pi * t)
+      have h := Real.exp_pos (Real.pi * t)
+      dsimp only [p]
+      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos h, abs_neg,
+        abs_of_nonneg (add_nonneg (le_max_right _ _)
+          (div_nonneg (le_max_right _ _) (by norm_num only)))]
+      apply mul_le_mul_of_nonneg_right _ h.le
+      by_cases ht : 0 ≤ g t
+      · rw [max_eq_right (neg_nonpos.mpr ht), max_eq_left ht, abs_of_nonneg ht]
+        linarith only [ht]
+      · have ht' := le_of_not_ge ht
+        rw [max_eq_left (neg_nonneg.mpr ht'), max_eq_right ht', abs_of_nonpos ht']
+        norm_num only [zero_div, add_zero, le_refl]
+  have hs := (MeasureTheory.integrableOn_Ioi_comp_mul_left_iff p 0 (inv_pos.mpr Real.pi_pos)).2
+    (by simpa only [mul_zero] using hpi)
+  simp only [p, ← mul_assoc, mul_inv_cancel₀ Real.pi_ne_zero, one_mul] at hs
+  obtain ⟨h₁, h₂⟩ := dual_fourier_local_integrable hF
+  apply dual_objective_le hF g _ hs h₁ h₂
+  intro t
+  rw [← dual_fourier_eq]
+  apply Complex.ext
+  · exact Complex.ofReal_re _
+  · rw [Complex.ofReal_im, hreal]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
