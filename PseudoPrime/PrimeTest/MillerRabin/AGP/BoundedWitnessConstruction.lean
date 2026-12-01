@@ -1416,4 +1416,19 @@ theorem bounded_witness_231_of_height_one {τ β b : ℝ} (hlo : 73 / 125 ≤ τ
   exact bounded_witness_231_of_remainder hlo hτ hβ hb
     ((AnalyticNumberTheory.AGP.divisor_remainder_all_heights_iff hb.le).mpr hr)
 
+/-- An eventual bound x/11520 for the joint residual packet at height one gives a
+coefficient-2.31 Carmichael witness passing every initial base through B for all large B. -/
+theorem bounded_witness_231_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ)
+    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
+    (hr : ∀ᶠ X : ℝ in Filter.atTop,
+      AnalyticNumberTheory.AGP.LogHeightRemainderWindow τ β b 1 X) :
+    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
+      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+      Nat.IsCarmichael n ∧
+      ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+  apply bounded_witness_231_of_height_one hlo hτ hβ hb
+  filter_upwards [AnalyticNumberTheory.AGP.divisor_window_of_log_height hlo
+    (by linarith only [hτ]) 1, hr] with X hX hlog
+  exact hX hlog
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
