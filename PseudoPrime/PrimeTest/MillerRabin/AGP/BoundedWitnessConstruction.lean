@@ -1963,6 +1963,31 @@ theorem bounded_bases_of_mixed_seed {J D Xθ L R Y s K : ℕ} (W : Finset ℕ) (
           (Nat.pow_le_pow_right (Nat.mul_pos hRs (pow_pos (Nat.zero_lt_of_lt hy) 3)) hcap)),
       hcar, hpass⟩
 
+/-- Choose the unconditional narrow supply once for all first-stage seeds and base sets.
+At its least admissible even scale the explicit divisor margin suffices for a witness. -/
+theorem bounded_bases_of_mixed_margin :
+    ∃ J D Xθ : ℕ, 2 ≤ J ∧ ∀ {L R s K : ℕ} (W : Finset ℕ),
+      0 < s → 2 ≤ R → Squarefree L → s ≤ 2 * L.primeFactors.card → L.primeFactors.card ≤ s →
+      (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ R) → totientProductCap L ≤ K →
+      (∀ b ∈ W, 0 < b) →
+      let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ R s
+      (2 ^ squareClassRank W * (K - 1) : ℕ) +
+        4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) / (Y : ℝ) ^ 3 <
+        251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
+      ∃ n : ℕ, n ≤ (R ^ s * Y ^ 3) ^ K ∧
+        Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨J, D, Xθ, hJ, hθ⟩ := AnalyticNumberTheory.AGP.exists_unconditional_narrow_theta_supply
+  refine ⟨J, D, Xθ, hJ, ?_⟩
+  intro L R s K W hs hR hsq hl hc hp hcap hW Y hm
+  obtain ⟨heven, hy, _⟩ := AnalyticNumberTheory.AGP.mixedSeedScale_bounds J Xθ R s
+  have hlarge := ((le_max_left (2 ^ 56) Xθ).trans (le_max_left _ _)).trans hy
+  have hstart := ((le_max_right (2 ^ 56) Xθ).trans (le_max_left _ _)).trans hy
+  have hpow := (le_max_right _ _).trans hy
+  have hnet := AnalyticNumberTheory.AGP.mixedSeedScale_margin hJ hR
+    ((by decide : 1 < (2 : ℕ) ^ 56).trans_le hlarge) hpow
+  exact bounded_bases_of_mixed_seed W ((by decide : 1 ≤ 2).trans hJ) hθ hs hR hsq hl hc hp hcap
+    hstart hlarge heven hpow hW (hm.trans_le (mul_le_mul_of_nonneg_right hnet (Nat.cast_nonneg _)))
+
 /-- Under GRH the two-stage witness bound uses X = max(65536,N) and needs no
 exceptional-conductor budget. The two strict numerical margins use only z, s, Y and W. -/
 theorem bounded_bases_of_grh_margins {z s Y : ℕ} (W : Finset ℕ)

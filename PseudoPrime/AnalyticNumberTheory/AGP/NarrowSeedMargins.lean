@@ -162,4 +162,46 @@ theorem seed_divisors_of_narrow_margins {J D Xθ z X Y s : ℕ} (hJ : 1 ≤ J)
     proper_divisors_of_narrow_supply hsupply hY
       ((Nat.pow_le_pow_left (Nat.mul_le_mul_left 4 hLR) J).trans hpow) hsq hcop hcard
 
+/-- The least even scale above the narrow-supply, sieve and seed-modulus thresholds. -/
+def mixedSeedScale (J Xθ R s : ℕ) : ℕ :=
+  let M := max (max (2 ^ 56) Xθ) ((4 * R ^ s) ^ J)
+  if Even M then M else M + 1
+
+/-- Rounding the largest threshold up to even increases it by at most one. -/
+theorem mixedSeedScale_bounds (J Xθ R s : ℕ) :
+    let M := max (max (2 ^ 56) Xθ) ((4 * R ^ s) ^ J)
+    let Y := mixedSeedScale J Xθ R s
+    Even Y ∧ M ≤ Y ∧ Y ≤ M + 1 := by
+  intro M Y
+  change Even (if Even M then M else M + 1) ∧ _
+  by_cases h : Even M
+  · simpa only [Y, mixedSeedScale, show max (max (2 ^ 56) Xθ) ((4 * R ^ s) ^ J) = M from rfl,
+      ite_eq_left h] using ⟨h, le_refl M, Nat.le_succ M⟩
+  · simpa only [Y, mixedSeedScale, show max (max (2 ^ 56) Xθ) ((4 * R ^ s) ^ J) = M from rfl,
+      ite_eq_right h] using ⟨Nat.even_add_one.mpr h, Nat.le_succ M, le_refl (M + 1)⟩
+
+/-- The second-stage sieve retains at least 251/(1050 log Y) per proper divisor
+when J ≥ 2 and the seed modulus threshold fits the scale Y. -/
+theorem mixedSeedScale_margin {J R s Y : ℕ} (hJ : 2 ≤ J) (hR : 2 ≤ R) (hY : 1 < Y)
+    (hpow : (4 * R ^ s) ^ J ≤ Y) :
+    251 / (1050 * Real.log Y) ≤
+      1 / ((s : ℝ) * Real.log R + 3 * Real.log Y) - 7 / (150 * Real.log Y) := by
+  have hr := (by decide : 0 < 2).trans_le hR
+  have hrp := pow_pos hr s
+  have hy := Real.log_pos (Nat.one_lt_cast.mpr hY)
+  have hx := Real.log_nonneg (Nat.one_le_cast.mpr hr)
+  have hb : (R ^ s) ^ 2 ≤ Y :=
+    ((Nat.pow_le_pow_right hrp hJ).trans (Nat.pow_le_pow_left
+      (Nat.le_mul_of_pos_left _ (by decide : 0 < 4)) J)).trans hpow
+  have hl := Real.log_le_log (Nat.cast_pos.mpr (pow_pos hrp 2)) (Nat.cast_le (α := ℝ).mpr hb)
+  simp only [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat] at hl
+  have ht := mul_nonneg (Nat.cast_nonneg s : (0 : ℝ) ≤ s) hx
+  have hd : 0 < (s : ℝ) * Real.log R + 3 * Real.log Y := by linarith only [ht, hy]
+  have hfrac := one_div_le_one_div_of_le hd
+    (show (s : ℝ) * Real.log R + 3 * Real.log Y ≤ 7 / 2 * Real.log Y by linarith only [hl])
+  apply le_trans _ (sub_le_sub_right hfrac _)
+  apply le_of_eq
+  field_simp [hy.ne']
+  ring
+
 end PseudoPrime.AnalyticNumberTheory.AGP
