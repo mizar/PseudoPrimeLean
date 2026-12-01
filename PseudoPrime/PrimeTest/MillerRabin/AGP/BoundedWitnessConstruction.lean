@@ -680,6 +680,18 @@ private theorem rounded_witness_scale_of_log {b K K' y : ℝ} (hK : 0 < K) (hbK 
   have hlogprod := mul_le_mul_of_nonneg_left hlog₁ (by linarith only [hK] : 0 ≤ K + 1)
   nlinarith only [h, hL, hmargin, hlogprod]
 
+/-- For large real scales, rounding K times y log y preserves both the supply exponent
+and the upper size budget whenever bK exceeds one and K is strictly below K'. -/
+theorem eventually_rounded_witness_scale {b K K' : ℝ} (hK : 0 < K) (hbK : 1 < b * K)
+    (hKK' : K < K') (N : ℕ) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let z := ⌈K * y * Real.log y⌉₊
+      N ≤ z ∧ y ≤ b * ((z : ℝ) / Real.log z) ∧ (z : ℝ) ≤ K' * y * Real.log y := by
+  filter_upwards [Filter.eventually_ge_atTop (max 2 (max (N : ℝ) (1 / (K' - K)))),
+    Real.tendsto_log_atTop.eventually_ge_atTop
+      (max (max 1 (1 / K)) (8 * (K + 1) / ((b * K - 1) / 2) ^ 2))] with y hy hl
+  exact rounded_witness_scale_of_log hK hbK hKK' N hy hl
+
 /-- For the constants of the coefficient-2.08 construction,
 `log y ≥ 10^12` suffices for the logarithmic rounding budget.
 The remaining lower bound on `y` just ensures the chosen seed threshold
@@ -959,23 +971,18 @@ theorem eventually_bounded_witness_231 (D₂ : ℕ)
     z hz
   exact hz _ le_rfl
 
-/-- A single eventual distribution estimate on cutoff windows at
-exponent `83/200` supplies both stages of the coefficient-2.31 witness.
-Each window admits its own exceptional set of uniformly bounded size. -/
-theorem eventually_bounded_witness_231_of_window (D : ℕ)
+/-- A common distribution window yields both eventual divisor estimates used at the
+one-third scale. The exceptional sets can vary between the two stages. -/
+theorem divisor_estimates_of_theta_window (D : ℕ)
     (hθ :
       ∀ᶠ X : ℝ in Filter.atTop,
         ∃ E : Finset ℕ,
           E.card ≤ D ∧
             (∀ e ∈ E, 1 < e) ∧
             (∀ e ∈ E, ¬e ∣ 4) ∧ AnalyticNumberTheory.AGP.ThetaOutsideWindow (83 / 200) X E) :
-    ∀ᶠ B : ℕ in Filter.atTop,
-      ∃ n : ℕ,
-        B < n ∧
-          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
-          Nat.IsCarmichael n ∧
-          ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
-  apply eventually_bounded_witness_231 D
+    (∀ᶠ z : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.PrimorialDivisorTheta z) ∧
+      ∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D := by
+  constructor
   · have hX :
       Filter.Tendsto (fun z : ℕ ↦ Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))) Filter.atTop
         Filter.atTop :=
@@ -1017,6 +1024,25 @@ theorem eventually_bounded_witness_231_of_window (D : ℕ)
       AnalyticNumberTheory.AGP.four_fifth_theta_of_window (by norm_num only) hu₁ hup heθ
         ((Nat.zero_le ⌊Real.exp (s : ℝ)⌋₊).trans_lt hd) hdu hav
         (AnalyticNumberTheory.AGP.progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2
+
+/-- A single eventual distribution estimate on cutoff windows at
+exponent `83/200` supplies both stages of the coefficient-2.31 witness.
+Each window admits its own exceptional set of uniformly bounded size. -/
+theorem eventually_bounded_witness_231_of_window (D : ℕ)
+    (hθ :
+      ∀ᶠ X : ℝ in Filter.atTop,
+        ∃ E : Finset ℕ,
+          E.card ≤ D ∧
+            (∀ e ∈ E, 1 < e) ∧
+            (∀ e ∈ E, ¬e ∣ 4) ∧ AnalyticNumberTheory.AGP.ThetaOutsideWindow (83 / 200) X E) :
+    ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ,
+        B < n ∧
+          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+          Nat.IsCarmichael n ∧
+          ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨hfirst, hsecond⟩ := divisor_estimates_of_theta_window D hθ
+  exact eventually_bounded_witness_231 D hfirst hsecond
 
 /-- A level-wise log-free zero density estimate of exponent `2401/1000`
 implies that, for every sufficiently large bound `B`, there is a Carmichael
