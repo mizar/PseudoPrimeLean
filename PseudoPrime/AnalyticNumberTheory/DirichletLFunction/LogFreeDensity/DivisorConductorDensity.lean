@@ -1689,6 +1689,74 @@ theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 2
   · intro o _ _
     exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
 
+/-- For sufficiently large x the rounded ordinates determine which zeros may be removed
+at cost εx. Below real part 117/200 inclusive the larger conductor power also applies.
+Apply the two height estimates in succession, allocating half the error to each. -/
+theorem mixed_ordinate_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 20000000)
+    (hγ : γ < 11833547 / 20000000 := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ L →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      γ < (occurrenceValue o).re ∨
+                        initialPacketHeight (o.1.val + 1) <
+                          (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                          (117 / 200 < (occurrenceValue o).re ∨
+                            ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                              (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  filter_upwards [log_height_remainder (half_pos hε) γ hγ,
+    mixed_height_packet_remainder (half_pos hε) γ hγ,
+    Filter.eventually_ge_atTop (1 : ℝ)] with x h₀ h₁ hx
+  intro R L q σ₀ S hq hS hd hmod hlo
+  let U := S.filter (fun o ↦ γ < (occurrenceValue o).re ∨
+    initialPacketHeight (o.1.val + 1) < (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)
+  have hs : U ⊆ S := Finset.filter_subset _ _
+  let P (j : Fin R) := ((j.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)
+  let T (j : Fin R) := ⌊P j - 1 / 4⌋₊
+  have h := h₁ T U hq (hs.trans hS) (fun o ho ↦ hd o (hs ho)) hmod
+    (fun o ho ↦ hlo o (hs ho))
+  apply (h₀ S hq hS hd hmod hlo).trans
+  rw [show ε * x = ε / 2 * x + ε / 2 * x by ring, add_assoc]
+  apply add_le_add_right
+  apply h.trans
+  apply add_le_add_right
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro o ho
+    obtain ⟨hu, hb⟩ := Finset.mem_filter.mp ho
+    obtain ⟨hs', old⟩ := Finset.mem_filter.mp hu
+    refine Finset.mem_filter.mpr ⟨hs', ?_⟩
+    rcases old with hr | old
+    · exact Or.inl hr
+    by_cases hr : γ < (occurrenceValue o).re
+    · exact Or.inl hr
+    refine Or.inr ⟨old, ?_⟩
+    by_contra! hn
+    obtain ⟨hl, hi⟩ := hn
+    have hc : (⌈|(occurrenceValue o).im|⌉₊ : ℝ) ≤ P o.1 - 1 / 4 := by
+      change _ ≤ P o.1 at hi
+      linarith only [hi]
+    have ht : ⌈|(occurrenceValue o).im|⌉₊ ≤ T o.1 := Nat.le_floor hc
+    have hf := Nat.floor_le ((Nat.cast_nonneg _).trans hc)
+    rcases hb with hb | hb | ⟨_, hb | hb⟩
+    · exact hr hb
+    · exact (not_lt_of_ge ((Nat.le_ceil _).trans (Nat.cast_le.mpr ht))) hb
+    · exact (not_lt_of_ge hl) hb
+    · change P o.1 < (⌊P o.1 - 1 / 4⌋₊ : ℝ) + 1 / 4 at hb
+      linarith only [hb, hf]
+  · intro o _ _
+    exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
+
 /-- A single positive diagonal gap, no larger than the requested gap, absorbs every
 rectangle in a fixed finite family strictly below u+s=1. Thus the family need
 not be supplied separately in the residual zero-sum condition. -/
