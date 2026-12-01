@@ -143,4 +143,37 @@ public theorem phase_explicit_error_bound {A C L : ℝ} (hA : 0 < A) (hC : 0 ≤
   have hpos := mul_pos hA (zero_lt_one.trans_le hL)
   nlinarith only [h, congrArg (A * ·) hs, he, hpos]
 
+/-- Rational lower bounds for the two K186 slope gaps can be substituted
+directly into the explicit starting-point formula. -/
+public theorem k186_phase_rational_margins :
+    (3 / 8 - 1 / 23000 + 1 / 12500000 : ℝ) < 0.7216056623106 * Real.sqrt 0.269999 ∧
+    (3 / 8 - 1 / 70 + 1 / 62500 : ℝ) < 0.7216056623106 * Real.sqrt 0.2499 := by
+  constructor <;>
+    apply (sq_lt_sq₀ (by norm_num only)
+      (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))).1 <;>
+    rw [mul_pow, Real.sq_sqrt (by norm_num only)] <;>
+    norm_num only
+
+/-- For each target coefficient, a rational threshold in terms of the
+combined logarithm-squared error coefficient suffices for strict comparison. -/
+public theorem k186_phase_target_comparisons {C L : ℝ} (hC : 0 ≤ C) (hL : 1 ≤ L) :
+    ((400000000 * C) ^ 2 ≤ L →
+      (3 / 8 - 1 / 23000) * L + C * Real.log L ^ 2 <
+        (0.7216056623106 * Real.sqrt 0.269999) * L) ∧
+    ((2000000 * C) ^ 2 ≤ L →
+      (3 / 8 - 1 / 70) * L + C * Real.log L ^ 2 <
+        (0.7216056623106 * Real.sqrt 0.2499) * L) := by
+  have hs (B A D : ℝ) (hA : 0 < A) (h : B + A < D)
+      (hstart : (32 * C / A) ^ 2 ≤ L) : B * L + C * Real.log L ^ 2 < D * L := by
+    have he := phase_explicit_error_bound hA hC hL hstart
+    have hm := mul_lt_mul_of_pos_right h (zero_lt_one.trans_le hL)
+    rw [add_mul] at hm
+    linarith only [he, hm]
+  refine ⟨fun h ↦ hs _ (1 / 12500000) _ (by norm_num only) k186_phase_rational_margins.1 ?_,
+    fun h ↦ hs _ (1 / 62500) _ (by norm_num only) k186_phase_rational_margins.2 ?_⟩
+  · convert h using 1
+    ring
+  · convert h using 1
+    ring
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
