@@ -285,4 +285,28 @@ theorem gaussian_criterion_of_final_ranges {n : ℕ} (hn : 1 < n) (ho : Odd n)
     gaussian_criterion_of_uniform_witness hn ho hGRH
       (fun hu hL ↦ uniform_gaussian_of_final_ranges hn ho hu hL hGRH (hmid hu) (hhigh hu))
 
+/-- A nonnegative affine witness radius below 0.519486 L gives coefficient 0.269866. -/
+private theorem affine_radius_sq_le_269866 {y L : ℝ} (hy : 0 ≤ y)
+    (h : y ≤ 519486 / 1000000 * L) :
+    y ^ 2 ≤ (134933 / 500000) * L ^ 2 := by
+  have hs := pow_le_pow_left₀ hy h 2
+  rw [mul_pow] at hs
+  exact hs.trans (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg L))
+
+/-- Throughout the K131 bridge the retained affine correction gives coefficient 0.269866. -/
+theorem k131_bridge_sq_le_269866 {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
+    gaussianBridgeScale L ^ 2 ≤ (134933 / 500000) * L ^ 2 := by
+  unfold gaussianBridgeScale
+  apply affine_radius_sq_le_269866
+  · linarith only [hL.1]
+  · linarith only [hL.2]
+
+/-- Up to log n = 42410 the raw K131 tail radius certifies coefficient 0.269866. -/
+theorem k131_tail_sq_le_269866 {L : ℝ} (hL : L ∈ Set.Icc (8000 : ℝ) 42410) :
+    gaussianK131TailScale L ^ 2 ≤ (134933 / 500000) * L ^ 2 := by
+  unfold gaussianK131TailScale
+  apply affine_radius_sq_le_269866
+  · linarith only [hL.1]
+  · linarith only [hL.2]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
