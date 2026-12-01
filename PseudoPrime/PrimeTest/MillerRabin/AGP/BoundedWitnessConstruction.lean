@@ -1009,12 +1009,12 @@ theorem eventually_bounded_witness_231_of_window (D : ℕ)
       simpa only [Function.comp_apply, ← Real.rpow_natCast, Nat.cast_ofNat] using hU.eventually hθ
     filter_upwards [hu.eventually_ge_atTop (1 : ℝ), hpow, hθu] with u hu₁ hup hθu
     obtain ⟨E, hcard, he, he₄, heθ⟩ := hθu
-    intro _ _ _ q _ _ _ _ _ _ _
+    intro _ s _ _ _ _ _ _ _
     refine ⟨E, hcard, he, he₄, ?_⟩
     intro d _ hd hdu hav hd4
     exact
       AnalyticNumberTheory.AGP.four_fifth_theta_of_window (by norm_num only) hu₁ hup heθ
-        ((Nat.zero_le q).trans_lt hd) hdu hav
+        ((Nat.zero_le ⌊Real.exp (s : ℝ)⌋₊).trans_lt hd) hdu hav
         (AnalyticNumberTheory.AGP.progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2
 
 /-- A level-wise log-free zero density estimate of exponent `2401/1000`

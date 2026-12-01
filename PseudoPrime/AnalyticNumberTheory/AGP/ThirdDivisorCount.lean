@@ -2612,24 +2612,24 @@ theorem seed_modulus_factor_log_sq {L d x s : ℕ} (hL : L ≠ 0) (hd : d ∣ L)
     nlinarith only [hh, hg, hl, mul_nonneg hl (sub_nonneg.mpr hg)]
 
 /-- Second-stage theta supply for a squarefree seed with the stated prime cutoff.
-At its rounded sieve scale, only surviving divisors above q and the CRT class
-selecting primes congruent to three modulo four enter the pair count. -/
+Every seed prime exceeds sixty times the number of seed primes. At the rounded sieve
+scale, one exceptional set covers the surviving divisors above the floor of exp(s)
+in the CRT class selecting primes congruent to three modulo four. -/
 abbrev SeedDivisorTheta (u D : ℕ) : Prop :=
-  ∀ x s L q : ℕ,
-    ⌊Real.exp (s : ℝ)⌋₊ ≤ q →
+  ∀ x s L : ℕ,
       2 ≤ s →
       u = ⌈Real.sqrt (x : ℝ)⌉₊ ^ s →
       (Real.log x) ^ 2 ≤ s →
       Squarefree L →
       L.Coprime 4 →
-      (∀ p ∈ L.primeFactors, p ≤ x) →
+      (∀ p ∈ L.primeFactors, 60 * L.primeFactors.card < p ∧ p ≤ x) →
       ∃ E : Finset ℕ,
         E.card ≤ D ∧
           (∀ e ∈ E, 1 < e) ∧
           (∀ e ∈ E, ¬e ∣ 4) ∧
           ∀ d : ℕ,
             d ∣ L →
-              q < d →
+              ⌊Real.exp (s : ℝ)⌋₊ < d →
               d ≤ u ^ 2 →
               (∀ e ∈ E, ¬e ∣ d * 4) →
               ∀ hd4 : d.Coprime 4,
@@ -2704,7 +2704,7 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
           (fun h => by
             rw [h] at hxsq; exact (not_le_of_gt hx₀) hxsq))
         hs₂)
-  obtain ⟨L, hsq, hhalf, _, hrec, hconcentration, hp, _⟩ :=
+  obtain ⟨L, hsq, hhalf, hcard, hrec, hconcentration, hp, _⟩ :=
     hseed hfirst t htz (Nat.floor_le (Real.exp_pos _).le)
   have hL4 : Nat.Coprime L 4 := by
     by_contra hnot
@@ -2741,12 +2741,13 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
     exact mul_le_of_le_one_left (Nat.cast_nonneg z) (by norm_num only)
   have hsmooth := (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hx₀)) hlogx 2).trans hsqz
   obtain ⟨E₂, hE₂, he₂, he₂₄, hθ₂⟩ :=
-    hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L Q (le_max_right _ _) hs₂ rfl
-      hsmooth hsq hL4 (fun p h ↦ (hp p h).2)
+    hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L hs₂ rfl
+      hsmooth hsq hL4 (fun p h ↦ ⟨(Nat.mul_le_mul_left 60 hcard).trans_lt (hp p h).1, (hp p h).2⟩)
   have hcount := hmargin L.primeFactors.card E₂.card T Q hhalf hE₂ (hT.trans hB') hQ
   obtain ⟨k, hk, P, hP, hprimes⟩ :=
     fixed_factor_second_stage_primes hx₀ hsq (fun p h ↦ (hp p h).2) hL4 E₂ Q s T he₂ he₂₄
-      (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu hθ₂ hcount
+      (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu
+      (fun d hd hQd ↦ hθ₂ d hd ((le_max_right _ _).trans_lt hQd)) hcount
   refine ⟨L, hL, hlam, fun p h ↦ (hp p h).2, hconcentration, k, hk, P, hP, fun p hm ↦ ?_⟩
   obtain ⟨hpr, hcut, hmod, d, hd, hQd, hdu, heq⟩ := hprimes p hm
   exact ⟨hpr, hcut, hmod, d, hd, (le_max_left q _).trans_lt hQd, hdu, heq⟩
