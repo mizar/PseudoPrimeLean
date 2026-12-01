@@ -505,6 +505,173 @@ theorem packet_totient_mass_le {R n : ℕ} (S : Finset (FamilyZeroOccurrence R))
     _ = (I.card : ℝ) * D := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ _ := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) hD
 
+/-- For a ledger truncated at L, summing the small-conductor packet costs only logarithms
+of the height and of the conductor-height product. Divisibility by n bounds the total
+totient by D times the number of divisors of n. -/
+theorem small_conductor_weight {R L n : ℕ} {σ₀ D x γ : ℝ}
+    (S : Finset (FamilyZeroOccurrence R)) (hn : 0 < n) (hx : 1 ≤ x) (hD : 1 ≤ D)
+    (hS : S ⊆ occurrenceLedger R σ₀ L) (hlo : ∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re)
+    (hhi : ∀ o ∈ S, (occurrenceValue o).re ≤ γ) (hd : ∀ o ∈ S, o.1.val + 1 ∣ n)
+    (hcut : ∀ o ∈ S, ((o.1.val + 1 : ℕ) : ℝ) ≤ D) :
+    ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+      3 * ((n.divisors.card : ℝ) * D *
+        (8 * (Real.log (38 * D * (L + 1)) / Real.log (30 / 29)))) *
+        (Real.log ((L : ℝ) + 1) / Real.log 2 + 1) * x ^ γ := by
+  classical
+  let j := Nat.log 2 (L + 1)
+  have ht (o) (ho : o ∈ S) : Analysis.quadraticHeightBin (occurrenceValue o).im < j + 1 := by
+    apply Nat.lt_succ_of_le (Nat.log_mono_right (Nat.add_le_add_right _ 1))
+    simpa only [Nat.floor_natCast] using Nat.floor_mono (occurrence_height_le (hS ho))
+  have h := packet_linear_weight S (S.image Sigma.fst) hS hx hD hlo hhi
+    (fun o ho ↦ Finset.mem_image_of_mem _ ho) (fun i hi ↦ ?_) ht
+  case refine_1 =>
+    obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
+    exact hcut o ho
+  have hp : (2 : ℝ) ^ j ≤ (L : ℝ) + 1 := by
+    exact_mod_cast Nat.pow_log_le_self 2 (Nat.succ_ne_zero L)
+  have hlog := Real.log_le_log (by positivity : 0 < (2 : ℝ) ^ j) hp
+  rw [Real.log_pow] at hlog
+  have hj := (le_div_iff₀ (Real.log_pos (by norm_num only : (1 : ℝ) < 2))).mpr hlog
+  have hd' := zero_le_one.trans hD
+  have hprod : 19 * D * (2 : ℝ) ^ (j + 1) ≤ 38 * D * (L + 1) := by
+    rw [pow_succ]
+    nlinarith only [mul_le_mul_of_nonneg_left hp hd']
+  have hl := Real.log_le_log (by positivity : 0 < 19 * D * 2 ^ (j + 1)) hprod
+  have hpos : 1 ≤ 19 * D * 2 ^ (j + 1) := by
+    calc
+      1 ≤ 19 * (1 : ℝ) * 1 := by norm_num only
+      _ ≤ _ := by gcongr; exact one_le_pow₀ (by norm_num only)
+  have hz := Real.log_nonneg hpos
+  have hz' := Real.log_nonneg (hpos.trans hprod)
+  have hden := Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)
+  have hm := packet_totient_mass_le S hn hd' hd hcut
+  apply h.trans
+  rw [Nat.cast_add, Nat.cast_one]
+  gcongr
+
+/-- At height at most x+3 and conductor cutoff at most x, both factors in the finite
+packet estimate cost at most a fixed constant times log x squared. -/
+theorem small_conductor_log_cost {x D : ℝ} {L : ℕ}
+    (hx : 190 ≤ x) (hD : 1 ≤ D) (hDx : D ≤ x) (hL : (L : ℝ) ≤ x + 3) :
+    Real.log (38 * D * (L + 1)) * (Real.log ((L : ℝ) + 1) / Real.log 2 + 1) ≤
+      (3 * (2 / Real.log 2 + 1)) * Real.log x ^ 2 := by
+  have hx₁ : 1 ≤ x := by linarith only [hx]
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hl : (L : ℝ) + 1 ≤ 5 * x := by linarith only [hL, hx]
+  have h₁ : (L : ℝ) + 1 ≤ x ^ 2 := by
+    nlinarith only [hl, mul_nonneg hx₀.le
+      (show 0 ≤ x - 5 by linarith only [hx])]
+  have h₂ : 38 * D * (L + 1) ≤ x ^ 3 := by
+    calc
+      _ ≤ 38 * x * (5 * x) := by gcongr
+      _ ≤ _ := by nlinarith only [mul_nonneg (sq_nonneg x) (sub_nonneg.mpr hx)]
+  have ha := Real.log_le_log (by positivity : 0 < (L : ℝ) + 1) h₁
+  have hb := Real.log_le_log (by positivity : 0 < 38 * D * (L + 1)) h₂
+  rw [Real.log_pow] at ha hb
+  have hg : 1 ≤ Real.log x := (Real.le_log_iff_exp_le hx₀).mpr
+    (Real.exp_one_lt_d9.le.trans (by linarith only [hx]))
+  have hlog₂ := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
+  have hright : Real.log ((L : ℝ) + 1) / Real.log 2 + 1 ≤ (2 / Real.log 2 + 1) * Real.log x := by
+    calc
+      _ ≤ (2 * Real.log x) / Real.log 2 + Real.log x := by
+        gcongr
+        exact_mod_cast ha
+      _ = _ := by ring
+  calc
+    _ ≤ (3 * Real.log x) * ((2 / Real.log 2 + 1) * Real.log x) := by
+      apply mul_le_mul _ hright _ (by positivity)
+      · exact_mod_cast hb
+      · exact add_nonneg (div_nonneg (Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg L)))
+          hlog₂.le) zero_le_one
+    _ = _ := by ring
+
+/-- For any fixed a and gamma with a+gamma below one, small conductors through x^a
+contribute at most epsilon*x eventually, uniformly for levels through x^(83/200)
+and ledger heights through x+3. The divisor and logarithmic losses fit the exponent gap. -/
+theorem small_conductor_weight_eventually {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 1)
+    (hgap : a + γ < 1) (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop, ∀ {R L n : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+      0 < n → (n : ℝ) ≤ x ^ (83 / 200 : ℝ) → (L : ℝ) ≤ x + 3 → S ⊆ occurrenceLedger R σ₀ L →
+      (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) → (∀ o ∈ S, (occurrenceValue o).re ≤ γ) →
+      (∀ o ∈ S, o.1.val + 1 ∣ n) → (∀ o ∈ S, ((o.1.val + 1 : ℕ) : ℝ) ≤ x ^ a) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x := by
+  let g := 1 - (a + γ)
+  have hg : 0 < g := sub_pos.mpr hgap
+  obtain ⟨C, hC, hc⟩ := NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound hg
+  let b := 1 - (83 / 200 * g + a + γ)
+  have hb : 0 < b := by dsimp only [b, g]; linarith only [hgap]
+  let K := 24 * C / Real.log (30 / 29) * (3 * (2 / Real.log 2 + 1))
+  have hden := Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)
+  have hk : 0 < K := by dsimp only [K]; positivity
+  have hl := (isLittleO_log_rpow_rpow_atTop 2 hb).bound (div_pos hε hk)
+  filter_upwards [Filter.eventually_ge_atTop (190 : ℝ), hl] with x h190 hlog
+  intro R L n σ₀ S hn hmod hL hS hlo hhi hd hcut
+  have hx : 1 ≤ x := by linarith only [h190]
+  have hp := zero_lt_one.trans_le hx
+  have hD := Real.one_le_rpow hx ha
+  have hDx := (Real.rpow_le_rpow_of_exponent_le hx ha₁).trans_eq (Real.rpow_one x)
+  have hw := small_conductor_weight S hn hx hD hS hlo hhi hd hcut
+  have hlogs := small_conductor_log_cost h190 hD hDx hL
+  have ht := (Nat.cast_le (α := ℝ)).mpr
+    (NumberTheory.Heilbronn.divisors_card_le_maxDivisorCount (le_refl n))
+  have hc' := (ht.trans (hc n)).trans (mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow (Nat.cast_nonneg n) hmod hg.le) hC.le)
+  rw [← Real.rpow_mul hp.le] at hc'
+  have hr : Real.log x ^ 2 ≤ ε / K * x ^ b := by
+    simpa only [Real.norm_eq_abs, ← Real.rpow_natCast, Nat.cast_ofNat,
+      abs_of_nonneg (Real.rpow_nonneg (Real.log_nonneg hx) _),
+      abs_of_nonneg (Real.rpow_nonneg hp.le _)] using hlog
+  have he : 83 / 200 * g + a + γ + b = 1 := by dsimp only [b]; ring
+  apply hw.trans
+  calc
+    _ = (n.divisors.card : ℝ) * x ^ a * x ^ γ * (24 / Real.log (30 / 29)) *
+        (Real.log (38 * x ^ a * (L + 1)) * (Real.log ((L : ℝ) + 1) / Real.log 2 + 1)) := by ring
+    _ ≤ (C * x ^ (83 / 200 * g)) * x ^ a * x ^ γ * (24 / Real.log (30 / 29)) *
+        ((3 * (2 / Real.log 2 + 1)) * Real.log x ^ 2) := by
+      apply mul_le_mul _ hlogs _ (by positivity)
+      · gcongr
+      · have hz : 1 ≤ 38 * x ^ a * (L + 1 : ℝ) := by
+          calc
+            1 ≤ 38 * (1 : ℝ) * 1 := by norm_num only
+            _ ≤ _ := by gcongr; exact le_add_of_nonneg_left (Nat.cast_nonneg L)
+        have := Real.log_nonneg hz
+        have := Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg L))
+        positivity
+    _ = K * x ^ (83 / 200 * g + a + γ) * Real.log x ^ 2 := by
+      rw [Real.rpow_add hp, Real.rpow_add hp]; dsimp only [K]; ring
+    _ ≤ K * x ^ (83 / 200 * g + a + γ) * (ε / K * x ^ b) := by gcongr
+    _ = ε * x := by
+      rw [show K * x ^ (83 / 200 * g + a + γ) * (ε / K * x ^ b) =
+        ε * (x ^ (83 / 200 * g + a + γ) * x ^ b) by field_simp [hk.ne']]
+      rw [← Real.rpow_add hp, he, Real.rpow_one]
+
+/-- Removing all small-conductor zeros to the left of gamma costs at most epsilon*x,
+uniformly for packets at the actual truncation height ceil(x)+2. -/
+theorem small_conductor_remainder {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 1)
+    (hgap : a + γ < 1) (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop, ∀ {R n : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+      0 < n → (n : ℝ) ≤ x ^ (83 / 200 : ℝ) → S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
+      (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) → (∀ o ∈ S, o.1.val + 1 ∣ n) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x +
+        ∑ o ∈ S.filter (fun o ↦ γ < (occurrenceValue o).re ∨ x ^ a < ((o.1.val + 1 : ℕ) : ℝ)),
+          x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  filter_upwards [small_conductor_weight_eventually ha ha₁ hgap hε,
+    Filter.eventually_ge_atTop (1 : ℝ)] with x hw hx
+  intro R n σ₀ S hn hmod hS hlo hd
+  let P (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ γ ∧ ((o.1.val + 1 : ℕ) : ℝ) ≤ x ^ a
+  have hs := Finset.filter_subset P S
+  have hL : ((⌈x⌉₊ + 2 : ℕ) : ℝ) ≤ x + 3 := by
+    rw [Nat.cast_add, Nat.cast_ofNat]
+    linarith only [Nat.ceil_lt_add_one (zero_le_one.trans hx)]
+  have h := hw (S.filter P) hn hmod hL (hs.trans hS) (fun o ho ↦ hlo o (hs ho))
+    (fun _ ho ↦ (Finset.mem_filter.mp ho).2.1) (fun o ho ↦ hd o (hs ho))
+    (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2)
+  rw [← Finset.sum_filter_add_sum_filter_not S P
+    (fun o ↦ x ^ (occurrenceValue o).re / ‖occurrenceValue o‖)]
+  simpa only [P, not_and_or, not_le] using add_le_add_left h
+    (∑ o ∈ S.filter (fun o ↦ ¬P o), x ^ (occurrenceValue o).re / ‖occurrenceValue o‖)
+
 /-- The largest proved sampling cutoff at conductor d. The weighted packet estimates
 use the better of the logarithmic and power-height rectangles at each conductor. -/
 noncomputable def initialPacketHeight (d : ℕ) : ℝ :=
