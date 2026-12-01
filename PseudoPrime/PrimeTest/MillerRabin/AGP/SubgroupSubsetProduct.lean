@@ -99,6 +99,30 @@ noncomputable def primeFactorSignMap {L : ℕ} (S : Finset ℕ) (hS : S ⊆ L.pr
     funext fun p ↦ by
       rw [map_mul]; exact map_mul _ _ _
 
+/-- Euler's criterion annihilates a positive-sign unit modulo an odd prime
+at half the local group order. -/
+theorem primeLegendre_half_pow {p : ℕ} (hp : p.Prime) (hodd : p ≠ 2) (u : (ZMod p)ˣ)
+    (hs : primeLegendreUnits p hp u = 1) : u ^ (p / 2) = 1 := by
+  let : Fact p.Prime := ⟨hp⟩
+  have h : quadraticChar (ZMod p) (u : ZMod p) = 1 := congrArg Units.val hs
+  apply Units.ext
+  have he := quadraticChar_eq_pow_of_char_ne_two'
+    (ne_of_eq_of_ne (ZMod.ringChar_zmod_n p) hodd) (u : ZMod p)
+  simpa only [h, Int.cast_one, ZMod.card, Units.val_pow_eq_pow_val, Units.val_one] using he.symm
+
+/-- At every positive coordinate of the generating signature, the entire CRT
+preimage has local exponent dividing half the prime's unit group order. -/
+theorem sign_preimage_half_pow {L : ℕ} (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    (v : S → ℤˣ) (p : S) (hodd : p.val ≠ 2) (hv : v p = 1)
+    (u : (Subgroup.zpowers v).comap (primeFactorSignMap S hS)) :
+    (primeFactorUnitsMap S hS u.val p) ^ (p.val / 2) = 1 := by
+  apply primeLegendre_half_pow (Nat.prime_of_mem_primeFactors (hS p.property)) hodd
+  obtain ⟨n, hn⟩ := u.property
+  change primeFactorSignMap S hS u.val p = 1
+  rw [← hn]
+  change (v p) ^ n = 1
+  rw [hv, one_zpow]
+
 /-- For a set of odd prime factors of a nonzero modulus, every sign pattern
 is attained. Choose one local unit for each sign and lift the tuple by CRT. -/
 theorem primeFactorSignMap_surjective {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
