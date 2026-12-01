@@ -253,19 +253,18 @@ theorem two_mod_four_parameters_card_le (L N : ℕ) :
     change a / 4 = b / 4 at he
     omega
 
-/-- For odd divisor labels, every prime congruent to three modulo four uses a
-multiplier congruent to two. Averaging over just these coprime multipliers
-gives a prime set from one aggregate count with no per-divisor lower bound. -/
-theorem exists_primes_of_even_parameter_count (D : Finset ℕ) (L X T : ℕ)
+/-- On any chosen subset of eligible multipliers, an average exceeding T gives one
+multiplier with more than T distinct primes from the odd divisor labels. -/
+theorem exists_primes_of_selected_parameters (D K : Finset ℕ) (L X T : ℕ)
     (hD : ∀ d ∈ D, Odd d)
-    (h : let K := (positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦ k % 4 = 2)
+    (hK : K ⊆ (positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦ k % 4 = 2))
+    (h :
          K.card * T < ∑ d ∈ D,
            (K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5)).card) :
     ∃ k ∈ positiveCoprimeParameters L (X ^ 3), ∃ P : Finset ℕ,
       T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ X ^ 5 ∧ p % 4 = 3 ∧ ∃ d ∈ D, p = d * k + 1 := by
-  let K := (positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦ k % 4 = 2)
   have hm (d : ℕ) (hd : d ∈ D) (k : ℕ) (hk : k ∈ K) : (d * k + 1) % 4 = 3 % 4 := by
-    have hk' := (Finset.mem_filter.mp hk).2
+    have hk' := (Finset.mem_filter.mp (hK hk)).2
     obtain ⟨t, ht⟩ := hD d hd
     rw [Nat.add_mod, Nat.mul_mod, hk']
     omega
@@ -276,8 +275,20 @@ theorem exists_primes_of_even_parameter_count (D : Finset ℕ) (L X T : ℕ)
     intro k hk
     simp only [hm d hd k hk, and_true]
   obtain ⟨k, hk, P, hp⟩ := exists_prime_set_from_divisor_pair_count D K (X ^ 5) 4 3 T
-    (fun _ hk ↦ (mem_positiveCoprimeParameters.mp (Finset.mem_filter.mp hk).1).1) (by
+    (fun _ hk ↦ (mem_positiveCoprimeParameters.mp (Finset.mem_filter.mp (hK hk)).1).1) (by
       simpa only [Finset.sum_congr rfl (fun d hd ↦ congrArg Finset.card (he d hd))] using h)
-  exact ⟨k, (Finset.mem_filter.mp hk).1, P, hp⟩
+  exact ⟨k, (Finset.mem_filter.mp (hK hk)).1, P, hp⟩
+
+/-- For odd divisor labels, every prime congruent to three modulo four uses a
+multiplier congruent to two. Averaging over just these coprime multipliers
+gives a prime set from one aggregate count with no per-divisor lower bound. -/
+theorem exists_primes_of_even_parameter_count (D : Finset ℕ) (L X T : ℕ)
+    (hD : ∀ d ∈ D, Odd d)
+    (h : let K := (positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦ k % 4 = 2)
+         K.card * T < ∑ d ∈ D,
+           (K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5)).card) :
+    ∃ k ∈ positiveCoprimeParameters L (X ^ 3), ∃ P : Finset ℕ,
+      T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ X ^ 5 ∧ p % 4 = 3 ∧ ∃ d ∈ D, p = d * k + 1 := by
+  exact exists_primes_of_selected_parameters D _ L X T hD (fun _ hk ↦ hk) h
 
 end PseudoPrime.AnalyticNumberTheory.AGP
