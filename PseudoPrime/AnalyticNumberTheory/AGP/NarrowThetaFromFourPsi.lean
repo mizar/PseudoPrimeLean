@@ -16,6 +16,48 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.PrimorialProgressionCountData
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
+/-- A conductor-four budget at the specified start supplies narrow progressions
+with the family density cap on the exceptional moduli. -/
+theorem narrowTheta_of_four_budget {Y : ℝ}
+    (hfour : DirichletLFunction.InducedConductorFourBudget (Real.log (5 / 4) / 512 / 3) Y) :
+    let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+    let B := DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
+    let C := DirichletLFunction.halfRemainderCoeff
+    let K := DirichletLFunction.localMultiplicityCoeff
+    let C₀ := DirichletLFunction.LogFreeDensity.familyDensityCoeff
+    let ε := Real.log (5 / 4) / 512
+    let b := DirichletLFunction.LogFreeDensity.halfScaleExponent A B ε
+    let σ := DirichletLFunction.LogFreeDensity.halfScaleStrip A
+    let R := DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2) C K K (ε / 3)
+    let R₀ := max R (max 4 Y)
+    2 ≤ 8 * b ∧
+      NarrowThetaSupply (8 * b) ⌈C₀ * Real.exp A⌉₊ (narrowThetaStart b R₀ ((2 : ℝ) ^ 64)) := by
+  let ε := Real.log (5 / 4) / 512
+  have hε : 0 < ε := div_pos (Real.log_pos (by norm_num only)) (by norm_num only)
+  obtain ⟨hb, hhalf⟩ := uniformHalf_of_four_budget hε hfour
+  have hR₀ :
+    (4 : ℝ) ≤
+      max
+        (DirichletLFunction.remainderAbsorptionThreshold
+          ((1 -
+              DirichletLFunction.LogFreeDensity.halfScaleStrip
+                DirichletLFunction.LogFreeDensity.familyDensityExponent) /
+            2)
+          DirichletLFunction.halfRemainderCoeff DirichletLFunction.localMultiplicityCoeff
+          DirichletLFunction.localMultiplicityCoeff (ε / 3))
+        (max 4 Y) :=
+    (le_max_left _ _).trans (le_max_right _ _)
+  have htheta := polynomialTheta_of_uniformHalf hb hR₀ hhalf
+  have hJ := (by decide : 2 ≤ 8 * 1).trans (Nat.mul_le_mul_left 8 hb)
+  refine ⟨hJ, narrowTheta_of_polynomial hb (by norm_num only) htheta ?_⟩
+  intro R hR₂ hlog
+  have hc :=
+    DirichletLFunction.LogFreeDensity.exceptionalCap_at 1 (by norm_num only) R hR₂
+      (by simpa only [mul_one] using hlog)
+  exact
+    ⟨Finset.card_erase_le.trans (by simpa only [mul_one] using hc), fun _ he ↦
+      DirichletLFunction.LogFreeDensity.exceptFour_not_dvd he⟩
+
 /-- The unconditional conductor-four cutoff gives narrow theta supply with
 the same exponent, exceptional count and scalar absorption as the polynomial
 progression estimate. The starting scale is expressed by the explicit constants. -/
@@ -32,31 +74,40 @@ theorem narrowTheta_at_four_cutoff :
     let R₀ := max R (max 4 (conductorFourCutoff (ε / 3)))
     2 ≤ 8 * b ∧
       NarrowThetaSupply (8 * b) ⌈C₀ * Real.exp A⌉₊ (narrowThetaStart b R₀ ((2 : ℝ) ^ 64)) := by
-  let ε := Real.log (5 / 4) / 512
-  have hε : 0 < ε := div_pos (Real.log_pos (by norm_num only)) (by norm_num only)
-  obtain ⟨hb, hhalf⟩ := uniformHalf_at_four_cutoff hε
-  have hR₀ :
-    (4 : ℝ) ≤
-      max
-        (DirichletLFunction.remainderAbsorptionThreshold
-          ((1 -
-              DirichletLFunction.LogFreeDensity.halfScaleStrip
-                DirichletLFunction.LogFreeDensity.familyDensityExponent) /
-            2)
-          DirichletLFunction.halfRemainderCoeff DirichletLFunction.localMultiplicityCoeff
-          DirichletLFunction.localMultiplicityCoeff (ε / 3))
-        (max 4 (conductorFourCutoff (ε / 3))) :=
-    (le_max_left _ _).trans (le_max_right _ _)
-  have htheta := polynomialTheta_of_uniformHalf hb hR₀ hhalf
-  have hJ := (by decide : 2 ≤ 8 * 1).trans (Nat.mul_le_mul_left 8 hb)
-  refine ⟨hJ, narrowTheta_of_polynomial hb (by norm_num only) htheta ?_⟩
-  intro R hR₂ hlog
-  have hc :=
-    DirichletLFunction.LogFreeDensity.exceptionalCap_at 1 (by norm_num only) R hR₂
-      (by simpa only [mul_one] using hlog)
-  exact
-    ⟨Finset.card_erase_le.trans (by simpa only [mul_one] using hc), fun _ he ↦
-      DirichletLFunction.LogFreeDensity.exceptFour_not_dvd he⟩
+  exact narrowTheta_of_four_budget (conductor_four_budget_at_cutoff
+    (div_pos (div_pos (Real.log_pos (by norm_num only)) (by norm_num only)) (by norm_num only)))
+
+/-- The explicit conductor-four start at reciprocal budget 1/7680 supplies the
+narrow progression estimate with the standard exceptional count. -/
+theorem narrowTheta_at_integer_height :
+    let m : ℕ := 7680
+    let H := (17252352 * m) ^ 2
+    let g := 1 / (8 * conductorFourPoleScale ((H + 1 : ℕ) : ℝ))
+    let M := DirichletLFunction.conductor4_mass_bound g
+    let Y := max 4 (DirichletLFunction.fixedHalfErrorCutoff (1 / (3 * (m : ℝ))) g M
+      (2 * Real.log 2 * M) DirichletLFunction.halfRemainderCoeff)
+    let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+    let B := DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
+    let C := DirichletLFunction.halfRemainderCoeff
+    let K := DirichletLFunction.localMultiplicityCoeff
+    let C₀ := DirichletLFunction.LogFreeDensity.familyDensityCoeff
+    let ε := Real.log (5 / 4) / 512
+    let b := DirichletLFunction.LogFreeDensity.halfScaleExponent A B ε
+    let σ := DirichletLFunction.LogFreeDensity.halfScaleStrip A
+    let R := DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2) C K K (ε / 3)
+    let R₀ := max R (max 4 Y)
+    2 ≤ 8 * b ∧
+      NarrowThetaSupply (8 * b) ⌈C₀ * Real.exp A⌉₊ (narrowThetaStart b R₀ ((2 : ℝ) ^ 64)) := by
+  intro m H g M Y
+  apply narrowTheta_of_four_budget
+  intro q _ S hne hc x hx
+  have hb := conductor_four_budget_at_integer m (by decide) q S hne hc x hx
+  have hl := Real.one_sub_inv_le_log_of_pos (by norm_num only : (0 : ℝ) < 5 / 4)
+  have he : 1 / (m : ℝ) ≤ Real.log (5 / 4) / 512 / 3 := by
+    norm_num only [m, Nat.cast_ofNat] at ⊢
+    linarith only [hl]
+  exact hb.trans (add_le_add_left (mul_le_mul_of_nonneg_right he
+    ((by norm_num only : (0 : ℝ) ≤ 4).trans ((le_max_left _ _).trans hx))) _)
 
 /-- The explicit unconditional narrow theta supply gives primorial progression
 count data, including the starting scale and the exceptional-conductor count. -/
