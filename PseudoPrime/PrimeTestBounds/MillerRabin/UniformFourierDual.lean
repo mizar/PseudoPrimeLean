@@ -260,4 +260,69 @@ public theorem dual_weight_pairing_le {F : ℝ → ℂ} (hF : MeasureTheory.Inte
       ≤ (199 / 300 : ℝ) * ∫ x : ℝ, ‖F x‖ :=
   dual_pairing_norm_le hF dual_weight_integrable dual_weight_transform
 
+private theorem dual_weight_real_integral (g : ℝ → ℝ)
+    (h₁ : MeasureTheory.IntegrableOn (fun t ↦ Real.exp t * g t) (Set.Iic 0))
+    (h₂ : MeasureTheory.IntegrableOn (fun t ↦ (Real.exp t / 3) * g t)
+      (Set.Ioc 0 (Real.log (201 / 100)))) :
+    (∫ t : ℝ, dualWeight t * (g t : ℂ)) =
+      ((∫ t in Set.Iic (0 : ℝ), Real.exp t * g t : ℝ) : ℂ) -
+      ((∫ t in (0 : ℝ)..Real.log (201 / 100), (Real.exp t / 3) * g t : ℝ) : ℂ) := by
+  let b := Real.log (201 / 100)
+  let f₁ := fun t ↦ ((Real.exp t * g t : ℝ) : ℂ)
+  let f₂ := fun t ↦ (((Real.exp t / 3) * g t : ℝ) : ℂ)
+  have hi₁ : MeasureTheory.Integrable ((Set.Iic (0 : ℝ)).indicator f₁) :=
+    (MeasureTheory.integrable_indicator_iff measurableSet_Iic).2
+      (Complex.ofRealCLM.integrable_comp h₁)
+  have hi₂ : MeasureTheory.Integrable ((Set.Ioc (0 : ℝ) b).indicator f₂) :=
+    (MeasureTheory.integrable_indicator_iff measurableSet_Ioc).2
+      (Complex.ofRealCLM.integrable_comp h₂)
+  have he (t : ℝ) : dualWeight t * (g t : ℂ) =
+      (Set.Iic (0 : ℝ)).indicator f₁ t - (Set.Ioc (0 : ℝ) b).indicator f₂ t := by
+    unfold dualWeight
+    change (_ - (Set.Ioc (0 : ℝ) b).indicator (fun s ↦ (1 / 3 : ℂ) * (Real.exp s : ℂ)) t) *
+      (g t : ℂ) = _
+    rw [sub_mul]
+    congr 1
+    · by_cases ht : t ∈ Set.Iic (0 : ℝ)
+      · simp only [Set.indicator_of_mem ht, f₁, Complex.ofReal_mul]
+      · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, zero_mul]
+    · by_cases ht : t ∈ Set.Ioc (0 : ℝ) b
+      · simp only [Set.indicator_of_mem ht, f₂, Complex.ofReal_mul, Complex.ofReal_div,
+          Complex.ofReal_ofNat]
+        ring
+      · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, zero_mul]
+  simp_rw [he]
+  rw [MeasureTheory.integral_sub hi₁ hi₂, MeasureTheory.integral_indicator measurableSet_Iic,
+    MeasureTheory.integral_indicator measurableSet_Ioc,
+    ← intervalIntegral.integral_of_le (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 201 / 100))]
+  dsimp only [f₁, f₂]
+  exact congrArg₂ (· - ·) (integral_ofReal (𝕜 := ℂ)) intervalIntegral.integral_ofReal
+
+/-- The rescaled objective, with an integrable positive-side penalty, is at
+most `199 / 300` times the input's L¹ norm when the transform is real-valued. -/
+public theorem dual_rescaled_objective_le {F : ℝ → ℂ} (hF : MeasureTheory.Integrable F)
+    (g : ℝ → ℝ) (hreal : ∀ t : ℝ,
+      (g t : ℂ) = ∫ x : ℝ, F x * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I))
+    (hp : MeasureTheory.IntegrableOn
+      (fun t ↦ -(max (-g t) 0 + max (g t) 0 / 3) * Real.exp t) (Set.Ioi 0))
+    (h₁ : MeasureTheory.IntegrableOn (fun t ↦ Real.exp t * g t) (Set.Iic 0))
+    (h₂ : MeasureTheory.IntegrableOn (fun t ↦ (Real.exp t / 3) * g t)
+      (Set.Ioc 0 (Real.log (201 / 100)))) :
+    (∫ t in Set.Iic (0 : ℝ), Real.exp t * g t) +
+      (∫ t in Set.Ioi (0 : ℝ), -(max (-g t) 0 + max (g t) 0 / 3) * Real.exp t) ≤
+        (199 / 300 : ℝ) * ∫ x : ℝ, ‖F x‖ := by
+  have h := dual_weight_pairing_le hF
+  simp_rw [← hreal] at h
+  rw [dual_weight_real_integral g h₁ h₂, ← Complex.ofReal_sub, Complex.norm_real,
+    Real.norm_eq_abs] at h
+  have hp' := dual_positive_integral_le g hp (by
+    convert h₂.neg using 1
+    funext t
+    exact neg_mul _ _)
+  rw [show (fun t : ℝ ↦ -(Real.exp t / 3) * g t) =
+      (fun t ↦ -((Real.exp t / 3) * g t)) from funext (fun _ ↦ neg_mul _ _),
+    intervalIntegral.integral_neg] at hp'
+  have hb := (le_abs_self _).trans h
+  linarith only [hp', hb]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
