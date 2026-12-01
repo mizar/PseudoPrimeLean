@@ -18,6 +18,77 @@ namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction
 namespace LogFreeDensity
 
 open Classical in
+/-- For levels up to y^θ, the upper regularized zero terms have total norm at most εy
+off the exceptional conductors, assuming dyadic density above τ. Use the pointwise
+kernel bound and apply the primitive character estimate with tolerance ε/24. -/
+theorem eventually_upper_regularized_zeros {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ)
+    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
+    (hhalf : 1 / 2 ≤ τ) (ht : τ < 1) (hs : A * (1 - τ) < 1) :
+    ∃ b : ℝ,
+      0 < b ∧
+        ∃ H : ℕ,
+          0 < H ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              let σR := 1 - b / Real.log R
+              ∀ (T : ℕ),
+                2 ≤ T →
+                  (T : ℝ) ≤ (R : ℝ) ^ k →
+                    ∀ (y : ℝ),
+                      2 ≤ y →
+                        Real.log R ≤ κ * Real.log y →
+                          ∀ (n : ℕ) [NeZero n] (hn : n ≤ R),
+                            (n : ℝ) ≤ y ^ θ →
+                              (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
+                                let S :=
+                                  (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
+                                (∀ σ : ℝ,
+                                    τ ≤ σ →
+                                      σ ≤ 1 →
+                                      ∀ j : ℕ,
+                                        (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                                                (fun o ↦
+                                                  |(occurrenceValue o).im| ≤
+                                                    (2 ^ (j + 1) : ℕ))).card :
+                                            ℝ) ≤
+                                          C * Real.exp (A * Real.log n * (1 - σ)) *
+                                            ((2 ^ (j + 1) : ℕ) : ℝ) ^
+                                              (A * (1 - σ))) →
+                                  ∀ (P : Finset (DirichletCharacter ℂ n)),
+                                    (∀ χ ∈ P, χ ≠ 1) →
+                                      (∑ χ ∈ P,
+                                          let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
+                                          if hne : p.2 ≠ 1 then
+                                            ∑
+                                              ρ ∈
+                                                completedZerosInRectangle p.2 hne
+                                                  ((τ : ℂ) - (T : ℝ) * Complex.I)
+                                                  ((1 : ℂ) + (T : ℝ) * Complex.I),
+                                              ‖regularizedLogHalfZeroTerm p.2 y ρ‖
+                                          else 0) ≤
+                                        ε * y := by
+  have he : 0 < ε / 24 := div_pos hε (by norm_num only)
+  obtain ⟨b, hb, H, hH, hu⟩ :=
+    eventually_upper_character_zeros (k := k) he hκ hC hA hd hsave hhalf ht hs
+  refine ⟨b, hb, H, hH, ?_⟩
+  filter_upwards [hu] with R hu
+  dsimp only
+  intro T hT hTk y hy hscale n _ hn hmod hav hcount P hP
+  have hw :=
+    hu T hT hTk y ((by norm_num only : (1 : ℝ) < 2).trans_le hy) hscale n hn hmod hav hcount P hP
+  have hc : (24 : ℝ) * (ε / 24 * y) = ε * y := by ring
+  refine
+    le_trans ?_ ((mul_le_mul_of_nonneg_left hw (by norm_num only : (0 : ℝ) ≤ 24)) |>.trans_eq hc)
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro χ hχ
+  obtain ⟨_, _, hne⟩ := Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ (hP χ hχ)
+  simp only [dite_eq_left hne, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro ρ hρ
+  have hre := rectangleZero_halfStrip_re_bounds hne ht.le T hρ
+  exact regularizedHalfTerm_inv_norm_le hne hy (hhalf.trans hre.1) hre.2
+
+open Classical in
 /-- For the coefficient `2.31` level range, the upper-strip regularized
 explicit-formula sum is eventually at most `ε * y`. Apply the inverse-norm
 density estimate at tolerance `ε/24`, using the pointwise kernel bound. -/
@@ -65,26 +136,9 @@ theorem eventually_upper_regularized_zeros_231 {k ε κ C : ℝ} (hε : 0 < ε) 
                                               ‖regularizedLogHalfZeroTerm p.2 y ρ‖
                                           else 0) ≤
                                         ε * y := by
-  have he : 0 < ε / 24 := div_pos hε (by norm_num only)
-  obtain ⟨b, hb, H, hH, hu⟩ := eventually_upper_character_zeros_231 (k := k) he hκ hC
-  refine ⟨b, hb, H, hH, ?_⟩
-  filter_upwards [hu] with R hu
-  dsimp only
-  intro T hT hTk y hy hscale n _ hn hmod hav hcount P hP
-  have hw :=
-    hu T hT hTk y ((by norm_num only : (1 : ℝ) < 2).trans_le hy) hscale n hn hmod hav hcount P hP
-  have hc : (24 : ℝ) * (ε / 24 * y) = ε * y := by ring
-  refine
-    le_trans ?_ ((mul_le_mul_of_nonneg_left hw (by norm_num only : (0 : ℝ) ≤ 24)) |>.trans_eq hc)
-  rw [Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro χ hχ
-  obtain ⟨_, _, hne⟩ := Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ (hP χ hχ)
-  simp only [dite_eq_left hne, Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro ρ hρ
-  have hre := rectangleZero_halfStrip_re_bounds hne (by norm_num only : (73 / 125 : ℝ) ≤ 1) T hρ
-  exact regularizedHalfTerm_inv_norm_le hne hy (level_strip_split_231.1.trans hre.1) hre.2
+  exact eventually_upper_regularized_zeros (k := k) (d := 3 / 1000) hε hκ hC
+    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
+    (by norm_num only) level_strip_split_231.2.2
 
 /-- Leading coefficient for the regularized half-scale zero sum. Multiply the
 density coefficient by the inverse-height, exponential-tail and regularization factors. -/
