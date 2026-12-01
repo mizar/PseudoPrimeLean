@@ -22,6 +22,7 @@ public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.NumberTheory.LSeries.Basic
 public import Mathlib.NumberTheory.LSeries.Deriv
+import Mathlib.NumberTheory.LSeries.Linearity
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
@@ -928,5 +929,42 @@ public theorem pair_jacobi_local_error {p q r : ℕ} [NeZero p] [NeZero q] [NeZe
   filter_upwards [he, nhdsWithin_le_nhds hbound.bound] with s hs hb
   rw [← hs]
   exact hb
+
+/-- When the coefficients through `N` are one, the difference from zeta is
+bounded by its absolute tail throughout the half-plane `Re s > 1`. -/
+public theorem pair_euler_zeta_tail (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) {N : ℕ}
+    (hprefix : ∀ n ≤ N, pairEulerCoeff (fun p ↦ (kind p).coeff) n = 1) :
+    ‖LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s - riemannZeta s‖ ≤
+      ∑' n : ℕ, if N < n then ((n : ℝ) ^ s.re)⁻¹ else 0 := by
+  let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
+  have ha := pair_euler_series_summable kind hs
+  have h1 := LSeriesSummable_one_iff.mpr hs
+  rw [← LSeries_one_eq_riemannZeta hs, ← LSeries_sub ha h1, LSeries]
+  have hb (n : ℕ) : (if N < n then ((n : ℝ) ^ s.re)⁻¹ else 0) =
+      (Set.Ioi N).indicator (fun n ↦ ‖LSeries.term 1 s n‖) n := by
+    by_cases h : N < n
+    · rw [ite_eq_left h, Set.indicator_of_mem (Set.mem_Ioi.mpr h), LSeries.norm_term_eq,
+        ite_eq_right (Nat.ne_zero_of_lt h)]
+      simp only [Pi.one_apply, norm_one, one_div]
+    · rw [ite_eq_right h, Set.indicator_of_notMem (fun hn ↦ h (Set.mem_Ioi.mp hn))]
+  have hf := (h1.norm.indicator (Set.Ioi N)).congr (fun n ↦ (hb n).symm)
+  have hterm (n : ℕ) :
+      ‖LSeries.term (a - 1) s n‖ ≤ if N < n then ((n : ℝ) ^ s.re)⁻¹ else 0 := by
+    by_cases hn : n ≤ N
+    · rw [ite_eq_right (not_lt.mpr hn)]
+      simp only [LSeries.norm_term_eq, Pi.sub_apply, Pi.one_apply, a, hprefix n hn,
+        Rat.cast_one, sub_self, norm_zero, zero_div, ite_self, le_refl]
+    · have hpos : 0 < n := (Nat.zero_le N).trans_lt (lt_of_not_ge hn)
+      rw [ite_eq_left (lt_of_not_ge hn), LSeries.norm_term_eq, ite_eq_right hpos.ne', ← one_div]
+      apply div_le_div_of_nonneg_right _ (Real.rpow_nonneg (Nat.cast_nonneg n) _)
+      have h := pair_euler_global_mem kind n
+      change ‖(pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ) - 1‖ ≤ 1
+      rw [← Rat.cast_one (α := ℂ), ← Rat.cast_sub, Complex.norm_ratCast, Rat.cast_sub, Rat.cast_one,
+        abs_of_nonpos (sub_nonpos.mpr (by exact_mod_cast h.2 :
+          (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℝ) ≤ 1))]
+      have hh : 0 ≤ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℝ) := Rat.cast_nonneg.mpr h.1
+      linarith only [hh]
+  have hsum := hf.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm
+  exact (norm_tsum_le_tsum_norm hsum).trans (hsum.tsum_le_tsum hterm hf)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
