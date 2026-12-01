@@ -22,8 +22,8 @@ open Classical in
 off the exceptional conductors, assuming dyadic density above τ. Use the pointwise
 kernel bound and apply the primitive character estimate with tolerance ε/24. -/
 theorem eventually_upper_regularized_zeros {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ)
-    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
-    (hhalf : 1 / 2 ≤ τ) (ht : τ < 1) (hs : A * (1 - τ) < 1) :
+    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d) (hhalf : 1 / 2 ≤ τ) (ht : τ < 1)
+    (hs : A * (1 - τ) < 1) :
     ∃ b : ℝ,
       0 < b ∧
         ∃ H : ℕ,
@@ -39,8 +39,7 @@ theorem eventually_upper_regularized_zeros {k ε κ C A θ τ d : ℝ} (hε : 0 
                           ∀ (n : ℕ) [NeZero n] (hn : n ≤ R),
                             (n : ℝ) ≤ y ^ θ →
                               (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
-                                let S :=
-                                  (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
+                                let S := (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
                                 (∀ σ : ℝ,
                                     τ ≤ σ →
                                       σ ≤ 1 →
@@ -51,8 +50,7 @@ theorem eventually_upper_regularized_zeros {k ε κ C A θ τ d : ℝ} (hε : 0 
                                                     (2 ^ (j + 1) : ℕ))).card :
                                             ℝ) ≤
                                           C * Real.exp (A * Real.log n * (1 - σ)) *
-                                            ((2 ^ (j + 1) : ℕ) : ℝ) ^
-                                              (A * (1 - σ))) →
+                                            ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))) →
                                   ∀ (P : Finset (DirichletCharacter ℂ n)),
                                     (∀ χ ∈ P, χ ≠ 1) →
                                       (∑ χ ∈ P,
@@ -136,9 +134,10 @@ theorem eventually_upper_regularized_zeros_231 {k ε κ C : ℝ} (hε : 0 < ε) 
                                               ‖regularizedLogHalfZeroTerm p.2 y ρ‖
                                           else 0) ≤
                                         ε * y := by
-  exact eventually_upper_regularized_zeros (k := k) (d := 3 / 1000) hε hκ hC
-    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
-    (by norm_num only) level_strip_split_231.2.2
+  exact
+    eventually_upper_regularized_zeros (k := k) (d := 3 / 1000) hε hκ hC (by norm_num only)
+      (by norm_num only) (by norm_num only) level_strip_split_231.1 (by norm_num only)
+      level_strip_split_231.2.2
 
 /-- Leading coefficient for the regularized half-scale zero sum. Multiply the
 density coefficient by the inverse-height, exponential-tail and regularization factors. -/

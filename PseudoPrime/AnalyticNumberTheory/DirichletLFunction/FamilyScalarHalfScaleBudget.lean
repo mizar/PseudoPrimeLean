@@ -217,8 +217,7 @@ theorem halfFamily_split_le {n R H : ℕ} [NeZero n] (hn : n ≤ R) {x σ : ℝ}
   linarith only [hs, hb, hc, hd]
 
 /-- For θ below one half, the quadratic level-change correction is uniformly o(x). -/
-theorem eventually_level_change_small_of_lt_half {ε θ : ℝ} (hε : 0 < ε)
-    (ht : θ < 1 / 2) :
+theorem eventually_level_change_small_of_lt_half {ε θ : ℝ} (hε : 0 < ε) (ht : θ < 1 / 2) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ n : ℕ, (n : ℝ) ≤ x ^ θ → (n : ℝ) ^ 2 * (Real.log x) ^ 2 ≤ ε * x := by
   have hd : 0 < 1 - (2 * θ : ℝ) := by linarith only [ht]
@@ -231,15 +230,14 @@ theorem eventually_level_change_small_of_lt_half {ε θ : ℝ} (hε : 0 < ε)
   have hlog : (Real.log x) ^ 2 ≤ (1 + Real.log x) ^ 2 := by nlinarith only [hl]
   rw [one_div_mul_eq_div, div_lt_iff₀ hε, mul_comm (x ^ _)] at hx
   calc
-    _ ≤ (x ^ θ) ^ 2 * (1 + Real.log x) ^ 2 :=
-      mul_le_mul hpow hlog (sq_nonneg _) (sq_nonneg _)
+    _ ≤ (x ^ θ) ^ 2 * (1 + Real.log x) ^ 2 := mul_le_mul hpow hlog (sq_nonneg _) (sq_nonneg _)
     _ = x ^ (2 * θ : ℝ) * (1 + Real.log x) ^ 2 := by
       rw [mul_comm (2 : ℝ) θ, Real.rpow_mul hx₀.le, Real.rpow_two]
     _ ≤ x ^ (2 * θ : ℝ) * (ε * x ^ (1 - (2 * θ : ℝ))) :=
       mul_le_mul_of_nonneg_left hx.le (Real.rpow_nonneg hx₀.le _)
     _ = ε * x := by
-      rw [mul_left_comm _ ε, ← Real.rpow_add hx₀,
-        show (2 * θ + (1 - 2 * θ) : ℝ) = 1 by ring, Real.rpow_one]
+      rw [mul_left_comm _ ε, ← Real.rpow_add hx₀, show (2 * θ + (1 - 2 * θ) : ℝ) = 1 by ring,
+        Real.rpow_one]
 
 /-- The level-change correction in the split formula is eventually at most
 `ε * x`. Two factors of the level leave the power saving `17/100`. -/
@@ -253,8 +251,8 @@ open Classical in
 character sum by εx for levels up to x^θ. Split the explicit formula at τ and use
 θ + τ < 1 for the middle strip and the two level-dependent remainder terms. -/
 theorem halfFamily_small_of_density {ε κ k C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ) (hC : 0 ≤ C)
-    (hθ : 0 ≤ θ) (hhalf : 1 / 2 ≤ τ) (hm : θ + τ < 1) (hA : 0 ≤ A)
-    (hd : 0 < d) (hsave : A * θ ≤ 1 - d) (hs : A * (1 - τ) < 1) :
+    (hθ : 0 ≤ θ) (hhalf : 1 / 2 ≤ τ) (hm : θ + τ < 1) (hA : 0 ≤ A) (hd : 0 < d)
+    (hsave : A * θ ≤ 1 - d) (hs : A * (1 - τ) < 1) :
     ∃ b : ℝ,
       0 < b ∧
         ∃ H₀ : ℕ,
@@ -272,9 +270,7 @@ theorem halfFamily_small_of_density {ε κ k C A θ τ d : ℝ} (hε : 0 < ε) (
                               (n : ℝ) ≤ x ^ θ →
                                 (∀ e ∈ exceptionalConductorsAtHeight R H₀ σR, ¬e ∣ n) →
                                   let T := ⌈x⌉₊ + 2
-                                  let S :=
-                                    (occurrenceLedger R τ T).filter
-                                      (fun o ↦ o.1.val + 1 ∣ n)
+                                  let S := (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
                                   (∀ σ : ℝ,
                                       τ ≤ σ →
                                         σ ≤ 1 →
@@ -285,8 +281,7 @@ theorem halfFamily_small_of_density {ε κ k C A θ τ d : ℝ} (hε : 0 < ε) (
                                                       (2 ^ (j + 1) : ℕ))).card :
                                               ℝ) ≤
                                             C * Real.exp (A * Real.log n * (1 - σ)) *
-                                              ((2 ^ (j + 1) : ℕ) : ℝ) ^
-                                                (A * (1 - σ))) →
+                                              ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))) →
                                     ∀ (P : Finset (DirichletCharacter ℂ n)),
                                       (∀ χ ∈ P, χ ≠ 1) →
                                         ∑ χ ∈ P,
@@ -350,9 +345,7 @@ theorem halfFamily_small_of_density {ε κ k C A θ τ d : ℝ} (hε : 0 < ε) (
     hu T (hH₂.trans (Nat.le_succ H)) (hT.trans hR) x (by linarith only [hx₈] : 2 ≤ x) hscale n hn
       hmod hav hdensity P hP
   have hmiddle := hm n R hn hmod T hT₂ P hP
-  have hf :=
-    halfFamily_split_le hn (by linarith only [hx₈]) hnx hhalf ht.le
-      hH₂ hH₁ hH₃ P hP
+  have hf := halfFamily_split_le hn (by linarith only [hx₈]) hnx hhalf ht.le hH₂ hH₁ hH₃ P hP
   dsimp only at hf
   linarith only [hf, hupper, hmiddle, hr n hmod, hc n hmod]
 
@@ -400,9 +393,10 @@ theorem halfFamily_small_of_density_231 {ε κ k C : ℝ} (hε : 0 < ε) (hκ : 
                                             ‖Arithmetic.characterLogWeightedSum x χ -
                                                 Arithmetic.characterLogWeightedSum (x / 2) χ‖ ≤
                                           ε * x := by
-  exact halfFamily_small_of_density (k := k) (d := 3 / 1000) hε hκ hC (by norm_num only)
-    level_strip_split_231.1 level_strip_split_231.2.1 (by norm_num only) (by norm_num only)
-    (by norm_num only) level_strip_split_231.2.2
+  exact
+    halfFamily_small_of_density (k := k) (d := 3 / 1000) hε hκ hC (by norm_num only)
+      level_strip_split_231.1 level_strip_split_231.2.1 (by norm_num only) (by norm_num only)
+      (by norm_num only) level_strip_split_231.2.2
 
 /-- Off the exceptional conductors, the nonprincipal character error on the half scale
 is at most εx plus the explicit remaining zero weight. The cutoff ceil x + 2 absorbs

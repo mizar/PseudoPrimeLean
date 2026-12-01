@@ -184,9 +184,9 @@ theorem card_level_ledger_le {R T n J : ℕ} (hn : 0 < n) (hnR : n ≤ R) {σ₀
 
 /-- For a split τ below one, the divisor-filtered ledger has weighted mass at most εy
 under the dyadic density bound at exponent A, away from the exceptional conductors. -/
-theorem eventually_upper_ledger_small {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ)
-    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
-    (hhalf : 1 / 2 ≤ τ) (ht : τ < 1) (hs : A * (1 - τ) < 1) :
+theorem eventually_upper_ledger_small {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ) (hC : 0 ≤ C)
+    (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d) (hhalf : 1 / 2 ≤ τ) (ht : τ < 1)
+    (hs : A * (1 - τ) < 1) :
     ∃ b : ℝ,
       0 < b ∧
         ∃ H : ℕ,
@@ -203,9 +203,7 @@ theorem eventually_upper_ledger_small {k ε κ C A θ τ d : ℝ} (hε : 0 < ε)
                             0 < n →
                               (n : ℝ) ≤ y ^ θ →
                                 (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
-                                  let S :=
-                                    (occurrenceLedger R τ T).filter
-                                      (fun o ↦ o.1.val + 1 ∣ n)
+                                  let S := (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
                                   (∀ σ : ℝ,
                                       τ ≤ σ →
                                         σ ≤ 1 →
@@ -216,8 +214,7 @@ theorem eventually_upper_ledger_small {k ε κ C A θ τ d : ℝ} (hε : 0 < ε)
                                                       (2 ^ (j + 1) : ℕ))).card :
                                               ℝ) ≤
                                             C * Real.exp (A * Real.log n * (1 - σ)) *
-                                              ((2 ^ (j + 1) : ℕ) : ℝ) ^
-                                                (A * (1 - σ))) →
+                                              ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))) →
                                     ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
                                       ε * y := by
   obtain ⟨b, hb, H, hH, hupper⟩ :=
@@ -282,9 +279,10 @@ theorem eventually_upper_ledger_231_small {k ε κ C : ℝ} (hε : 0 < ε) (hκ 
                                                 ((2401 / 1000 : ℝ) * (1 - σ))) →
                                     ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
                                       ε * y := by
-  exact eventually_upper_ledger_small (k := k) (d := 3 / 1000) hε hκ hC
-    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
-    (by norm_num only) level_strip_split_231.2.2
+  exact
+    eventually_upper_ledger_small (k := k) (d := 3 / 1000) hε hκ hC (by norm_num only)
+      (by norm_num only) (by norm_num only) level_strip_split_231.1 (by norm_num only)
+      level_strip_split_231.2.2
 
 open Classical in
 /-- Reindex the divisor-weighted rectangle sum for all primitive nonprincipal
@@ -313,8 +311,7 @@ theorem level_ledger_sum (R T n : ℕ) (σ : ℝ) (f : ℂ → ℝ) :
 open Classical in
 /-- For the complete nonprincipal family modulo n, reindexing the primitive zero sums
 at any bounded level R ≥ n gives equality for every real weight, including signed ones. -/
-theorem level_character_zero_sum_eq {R T n : ℕ} [NeZero n] (hn : n ≤ R)
-    (σ : ℝ) (f : ℂ → ℝ) :
+theorem level_character_zero_sum_eq {R T n : ℕ} [NeZero n] (hn : n ≤ R) (σ : ℝ) (f : ℂ → ℝ) :
     (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1,
         let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
         if hne : p.2 ≠ 1 then
@@ -328,17 +325,17 @@ theorem level_character_zero_sum_eq {R T n : ℕ} [NeZero n] (hn : n ≤ R)
   let P := (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1
   let S := P.image (Arithmetic.boundedPrimitiveCharacterLabel hn)
   have htest (o : FamilyZeroOccurrence R) (ho : o ∈ occurrenceLedger R σ T) :
-      occurrenceLabel o ∈ S ↔ o.1.val + 1 ∣ n := by
+    occurrenceLabel o ∈ S ↔ o.1.val + 1 ∣ n := by
     obtain ⟨q, χ, ρ, i, hne, rfl, hp, _⟩ := ledger_mem_extract ho
     simp only [S, P, Arithmetic.nonprincipal_label_image hn, Finset.mem_filter, Finset.mem_univ,
       true_and, occurrenceLabel, hp]
     exact ⟨And.left, fun hd => ⟨hd, hne⟩⟩
-  rw [← Finset.filter_congr htest, occurrence_labels_sum, Finset.sum_image
-    (fun _ _ _ _ h => Arithmetic.boundedPrimitiveCharacterLabel_injective hn h)]
+  rw [← Finset.filter_congr htest, occurrence_labels_sum,
+    Finset.sum_image (fun _ _ _ _ h => Arithmetic.boundedPrimitiveCharacterLabel_injective hn h)]
   apply Finset.sum_congr rfl
   intro χ hχ
-  obtain ⟨_, hp, hne⟩ := Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ
-    (Finset.mem_erase.mp hχ).1
+  obtain ⟨_, hp, hne⟩ :=
+    Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ (Finset.mem_erase.mp hχ).1
   simp only [dite_eq_left hne, dite_eq_left hp]
 
 open Classical in
@@ -395,8 +392,8 @@ open Classical in
 /-- At levels up to y^θ, transfer the upper ledger bound to any nonprincipal character
 family by reindexing primitive zeros, with their analytic multiplicities. -/
 theorem eventually_upper_character_zeros {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ)
-    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
-    (hhalf : 1 / 2 ≤ τ) (ht : τ < 1) (hs : A * (1 - τ) < 1) :
+    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d) (hhalf : 1 / 2 ≤ τ) (ht : τ < 1)
+    (hs : A * (1 - τ) < 1) :
     ∃ b : ℝ,
       0 < b ∧
         ∃ H : ℕ,
@@ -412,8 +409,7 @@ theorem eventually_upper_character_zeros {k ε κ C A θ τ d : ℝ} (hε : 0 < 
                           ∀ (n : ℕ) [NeZero n] (hn : n ≤ R),
                             (n : ℝ) ≤ y ^ θ →
                               (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
-                                let S :=
-                                  (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
+                                let S := (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
                                 (∀ σ : ℝ,
                                     τ ≤ σ →
                                       σ ≤ 1 →
@@ -424,8 +420,7 @@ theorem eventually_upper_character_zeros {k ε κ C A θ τ d : ℝ} (hε : 0 < 
                                                     (2 ^ (j + 1) : ℕ))).card :
                                             ℝ) ≤
                                           C * Real.exp (A * Real.log n * (1 - σ)) *
-                                            ((2 ^ (j + 1) : ℕ) : ℝ) ^
-                                              (A * (1 - σ))) →
+                                            ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))) →
                                   ∀ (P : Finset (DirichletCharacter ℂ n)),
                                     (∀ χ ∈ P, χ ≠ 1) →
                                       (∑ χ ∈ P,
@@ -503,9 +498,10 @@ theorem eventually_upper_character_zeros_231 {k ε κ C : ℝ} (hε : 0 < ε) (h
                                                 (y ^ ρ.re / ‖ρ‖)
                                           else 0) ≤
                                         ε * y := by
-  exact eventually_upper_character_zeros (k := k) (d := 3 / 1000) hε hκ hC
-    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
-    (by norm_num only) level_strip_split_231.2.2
+  exact
+    eventually_upper_character_zeros (k := k) (d := 3 / 1000) hε hκ hC (by norm_num only)
+      (by norm_num only) (by norm_num only) level_strip_split_231.1 (by norm_num only)
+      level_strip_split_231.2.2
 
 private local instance conductorNeZero {n : ℕ} [NeZero n] (χ : DirichletCharacter ℂ n) :
     NeZero χ.conductor :=
@@ -545,8 +541,7 @@ theorem middleStripZeroSum_bounded {n R : ℕ} [NeZero n] (hn : n ≤ R) (χ : D
 
 /-- For levels at most x^α and polynomial heights, the middle-strip sum is eventually
 at most εx whenever α + τ < 1. Apply the left-strip estimate to the primitive labels. -/
-theorem eventually_middle_character_zeros {α τ η ε : ℝ} (hα : 0 ≤ α) (hs : α + τ < 1)
-    (hη : 0 ≤ η)
+theorem eventually_middle_character_zeros {α τ η ε : ℝ} (hα : 0 ≤ α) (hs : α + τ < 1) (hη : 0 ≤ η)
     (hε : 0 < ε) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ (n : ℕ) [NeZero n] (R : ℕ) (hn : n ≤ R),
@@ -675,43 +670,63 @@ theorem character_packet_remainder {τ β b k η ε : ℝ} (hlo : 73 / 125 ≤ �
 heights by increasing its constant. Sum the finite rectangle counts at the lowest
 real part for the omitted levels and heights, retaining uniformity in σ. -/
 theorem rectangle_density_of_large_product {A τ K : ℝ} (hA : 0 ≤ A) (N : ℕ)
-    (h : ∀ n J : ℕ, 0 < n → 2 ≤ J → N ≤ n * J → ∀ σ : ℝ, τ ≤ σ → σ < 1 →
-      (((occurrenceLedger n σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤
-        K * ((n : ℝ) * J) ^ (A * (1 - σ))) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, τ ≤ σ → σ < 1 →
-      (((occurrenceLedger n σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤
-        C * ((n : ℝ) * J) ^ (A * (1 - σ)) := by
+    (h :
+      ∀ n J : ℕ,
+        0 < n →
+          2 ≤ J →
+          N ≤ n * J →
+          ∀ σ : ℝ,
+            τ ≤ σ →
+              σ < 1 →
+              (((occurrenceLedger n σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤
+                K * ((n : ℝ) * J) ^ (A * (1 - σ))) :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ n J : ℕ,
+          0 < n →
+            2 ≤ J →
+            ∀ σ : ℝ,
+              τ ≤ σ →
+                σ < 1 →
+                (((occurrenceLedger n σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤
+                  C * ((n : ℝ) * J) ^ (A * (1 - σ)) := by
   let F (n J : ℕ) := (occurrenceLedger n τ J).card
   let M := ∑ n ∈ Finset.range N, ∑ J ∈ Finset.range N, F n J
   refine ⟨max K (M : ℝ), (Nat.cast_nonneg M).trans (le_max_right _ _), ?_⟩
   intro n J hn hJ σ hlo hhi
-  have hbase : (1 : ℝ) ≤ (n : ℝ) * J := one_le_mul_of_one_le_of_one_le
-    (Nat.one_le_cast.mpr hn) (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
+  have hbase : (1 : ℝ) ≤ (n : ℝ) * J :=
+    one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hn)
+      (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
   have hp := Real.one_le_rpow hbase (mul_nonneg hA (sub_nonneg.mpr hhi.le))
   by_cases hl : N ≤ n * J
-  · exact (h n J hn hJ hl σ hlo hhi).trans
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (zero_le_one.trans hp))
-  have hnN := (Nat.le_mul_of_pos_right n ((by decide : 0 < 2).trans_le hJ)).trans_lt
-    (lt_of_not_ge hl)
+  · exact
+      (h n J hn hJ hl σ hlo hhi).trans
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (zero_le_one.trans hp))
+  have hnN :=
+    (Nat.le_mul_of_pos_right n ((by decide : 0 < 2).trans_le hJ)).trans_lt (lt_of_not_ge hl)
   have hJN := (Nat.le_mul_of_pos_left J hn).trans_lt (lt_of_not_ge hl)
-  have hF : F n J ≤ M := (Finset.single_le_sum (f := F n) (fun _ _ ↦ Nat.zero_le _)
-    (Finset.mem_range.mpr hJN)).trans (Finset.single_le_sum
-      (f := fun i ↦ ∑ j ∈ Finset.range N, F i j) (fun _ _ ↦ Nat.zero_le _)
-      (Finset.mem_range.mpr hnN))
+  have hF : F n J ≤ M :=
+    (Finset.single_le_sum (f := F n) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_range.mpr hJN)).trans
+      (Finset.single_le_sum (f := fun i ↦ ∑ j ∈ Finset.range N, F i j) (fun _ _ ↦ Nat.zero_le _)
+        (Finset.mem_range.mpr hnN))
   have hsub : occurrenceLedger n σ J ⊆ occurrenceLedger n τ J := by
     rw [← filter_ledger_re hlo hhi.le]
     exact Finset.filter_subset _ _
-  have hb := (Finset.card_le_card
-    ((Finset.filter_subset (fun o : FamilyZeroOccurrence n ↦ o.1.val + 1 ∣ n) _).trans hsub)).trans
+  have hb :=
+    (Finset.card_le_card
+          ((Finset.filter_subset (fun o : FamilyZeroOccurrence n ↦ o.1.val + 1 ∣ n) _).trans
+            hsub)).trans
       hF
-  exact (Nat.cast_le.mpr hb).trans ((le_max_right K (M : ℝ)).trans
-    (le_mul_of_one_le_right ((Nat.cast_nonneg M).trans (le_max_right _ _)) hp))
+  exact
+    (Nat.cast_le.mpr hb).trans
+      ((le_max_right K (M : ℝ)).trans
+        (le_mul_of_one_le_right ((Nat.cast_nonneg M).trans (le_max_right _ _)) hp))
 
 open Classical in
 /-- In a positive strip the divisor-filtered ledger counts exactly the completed zeros
 of the nonprincipal characters at the original modulus, with their multiplicities. -/
-theorem ledger_card_eq_level_count {R J n : ℕ} [NeZero n] (hn : n ≤ R)
-    {σ : ℝ} (hσ : 0 < σ) (hhi : σ ≤ 1) :
+theorem ledger_card_eq_level_count {R J n : ℕ} [NeZero n] (hn : n ≤ R) {σ : ℝ} (hσ : 0 < σ)
+    (hhi : σ ≤ 1) :
     (((occurrenceLedger R σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) =
       ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1,
         if hχ : χ ≠ 1 then completedZeroCount χ hχ σ J else 0 := by
@@ -724,7 +739,8 @@ theorem ledger_card_eq_level_count {R J n : ℕ} [NeZero n] (hn : n ≤ R)
   have hχ := (Finset.mem_erase.mp hm).1
   have hprim := Arithmetic.primitiveCharacter_ne_one_of_ne_one hχ
   let F (p : Σ d : ℕ, DirichletCharacter ℂ d) : ℝ :=
-    if h : p.1 = 0 then 0 else
+    if h : p.1 = 0 then 0
+    else
       letI : NeZero p.1 := ⟨h⟩
       if hne : p.2 ≠ 1 then completedZeroCount p.2 hne σ J else 0
   have hf := congrArg F (Arithmetic.forget_boundedPrimitiveCharacterLabel hn χ)

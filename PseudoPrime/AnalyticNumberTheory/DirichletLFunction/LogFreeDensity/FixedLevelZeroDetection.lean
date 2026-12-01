@@ -8359,8 +8359,7 @@ theorem primitive_power_density_bound (r δ : ℝ) (hδ : 0 < δ) (hr : 0 < r) (
             (∀ χ,
                 ∀ ρ ∈ Z χ,
                   χ.IsPrimitive ∧
-                    σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧
-                    |ρ.im| + r ≤ (q : ℝ) ^ δ ∧ χ.completedLFunction ρ = 0) →
+                    σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ (q : ℝ) ^ δ ∧ χ.completedLFunction ρ = 0) →
               (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
                 (q : ℝ) ^ (δ * 14 + (1 - 2 * (σ - 1 / 2) ^ 2)) := by
   have ht := tendsto_rpow_atTop hδ
@@ -8400,7 +8399,8 @@ theorem primitive_power_density_bound (r δ : ℝ) (hδ : 0 < δ) (hr : 0 < r) (
       calc
         1 ≤ 2 * (30 * (1 : ℝ) * (1 + 0)) ^ 2 * 1 := by norm_num only
         _ ≤ _ := by gcongr
-    have hYW : Y ≤ W := by dsimp only [Y, W]; gcongr
+    have hYW : Y ≤ W := by
+      dsimp only [Y, W]; gcongr
     have hW := hY.trans hYW
     have hylog := Real.log_nonneg hY
     have hwlog := Real.log_nonneg hW
@@ -8428,7 +8428,8 @@ theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4
             (∀ χ,
                 ∀ ρ ∈ Z χ,
                   χ.IsPrimitive ∧
-                    σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧
+                    σ ≤ ρ.re ∧
+                    ρ.re ≤ 1 ∧
                     |ρ.im| + r ≤ (q : ℝ) ^ (11 / 1400000 : ℝ) ∧ χ.completedLFunction ρ = 0) →
               (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
                 (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
@@ -8466,8 +8467,8 @@ theorem primitive_power_rectangle_saving :
   have hZ (χ) (ρ) (hρ : ρ ∈ Z χ) :
     χ.IsPrimitive ∧
       σ ≤ ρ.re ∧
-      ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (11 / 1400000 : ℝ) ∧
-        χ.completedLFunction ρ = 0 := by
+      ρ.re ≤ 1 ∧
+      |ρ.im| + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (11 / 1400000 : ℝ) ∧ χ.completedLFunction ρ = 0 := by
     dsimp only [Z] at hρ
     split_ifs at hρ with hχ hp
     · obtain ⟨hl, hr, hb, ha, hz⟩ :=

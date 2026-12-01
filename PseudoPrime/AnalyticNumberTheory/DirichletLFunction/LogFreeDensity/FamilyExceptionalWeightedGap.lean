@@ -50,8 +50,10 @@ theorem occurrenceLedger_one (R J : ℕ) : occurrenceLedger R 1 J = ∅ := by
   intro o ho
   have hre := occurrence_re_ge (le_refl (1 : ℝ)) ho
   obtain ⟨q, χ, ρ, i, hne, rfl, _, hρ⟩ := ledger_mem_extract ho
-  exact (not_lt_of_ge hre) (completedLFunction_zero_re_lt_one hne
-    ((mem_completedZerosInRectangle_iff (hχ := hne)).mp hρ).2)
+  exact
+    (not_lt_of_ge hre)
+      (completedLFunction_zero_re_lt_one hne
+        ((mem_completedZerosInRectangle_iff (hχ := hne)).mp hρ).2)
 
 /-- If a progression modulus avoids the fixed-height exceptional set,
 every completed zero of a primitive nonprincipal character with
@@ -273,9 +275,8 @@ theorem eventually_near_one_off_small {b k ε : ℝ} (hb : 0 < b) (hε : 0 < ε)
 /-- For level exponent θ and split τ, combine the off-exception near-one estimate with the
 variable-exponent dyadic bound. The middle contribution decays exponentially in b/κ. -/
 theorem eventually_upper_zeros {b k ε κ C A θ τ d : ℝ} (hb : 0 < b) (hε : 0 < ε) (hκ : 0 < κ)
-    (hC : 0 ≤ C)
-    (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
-    (hhalf : 1 / 2 ≤ τ) (htau : τ ≤ 1) (hs : A * (1 - τ) < 1) :
+    (hC : 0 ≤ C) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d) (hhalf : 1 / 2 ≤ τ)
+    (htau : τ ≤ 1) (hs : A * (1 - τ) < 1) :
     ∃ H : ℕ,
       0 < H ∧
         ∀ᶠ R : ℕ in Filter.atTop,
@@ -305,8 +306,7 @@ theorem eventually_upper_zeros {b k ε κ C A θ τ d : ℝ} (hb : 0 < b) (hε :
                                     ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))) →
                           ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
                             ε * y +
-                              (6 * C /
-                                  (1 - (2 : ℝ) ^ (A * (1 - τ)) * (1 / 2))) *
+                              (6 * C / (1 - (2 : ℝ) ^ (A * (1 - τ)) * (1 / 2))) *
                                 (Real.exp 1 / (1 - Real.exp (-d))) *
                                 y *
                                 Real.exp (-d * (b / κ)) := by
@@ -328,8 +328,7 @@ theorem eventually_upper_zeros {b k ε κ C A θ τ d : ℝ} (hb : 0 < b) (hε :
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hmid :=
     level_middle_zero_sum (S.filter fun o ↦ ¬p o) hy hn' hmod hA hd hsave hhalf htau hs hC
-      (div_nonneg hb.le hκ.le)
-      (fun o ho ↦ (hS o (Finset.mem_filter.mp ho).1).1)
+      (div_nonneg hb.le hκ.le) (fun o ho ↦ (hS o (Finset.mem_filter.mp ho).1).1)
       (fun o ho ↦ (le_of_lt (lt_of_not_ge (Finset.mem_filter.mp ho).2)).trans hcut)
       (fun σ hσ hσ₁ j ↦
         (Nat.cast_le.mpr
@@ -380,15 +379,16 @@ theorem eventually_upper_zeros_231 {b k ε κ C : ℝ} (hb : 0 < b) (hε : 0 < �
                                 (Real.exp 1 / (1 - Real.exp (-(3 / 1000)))) *
                                 y *
                                 Real.exp (-(3 / 1000) * (b / κ)) := by
-  exact eventually_upper_zeros (k := k) hb hε hκ hC (A := 2401 / 1000) (d := 3 / 1000)
-    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
-    (by norm_num only) level_strip_split_231.2.2
+  exact
+    eventually_upper_zeros (k := k) hb hε hκ hC (A := 2401 / 1000) (d := 3 / 1000)
+      (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
+      (by norm_num only) level_strip_split_231.2.2
 
 /-- For any positive tolerance, choose a gap and an exception height uniformly in the level.
 The positive rate d absorbs the middle contribution for all polynomial heights. -/
 theorem eventually_upper_zeros_small {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ) (hC : 0 ≤ C)
-    (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
-    (hhalf : 1 / 2 ≤ τ) (htau : τ ≤ 1) (hs : A * (1 - τ) < 1) :
+    (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d) (hhalf : 1 / 2 ≤ τ) (htau : τ ≤ 1)
+    (hs : A * (1 - τ) < 1) :
     ∃ b : ℝ,
       0 < b ∧
         ∃ H : ℕ,
@@ -422,9 +422,7 @@ theorem eventually_upper_zeros_small {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) 
                               ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
                                 ε * y := by
   classical
-  let M :=
-    (6 * C / (1 - (2 : ℝ) ^ (A * (1 - τ)) * (1 / 2))) *
-      (Real.exp 1 / (1 - Real.exp (-d)))
+  let M := (6 * C / (1 - (2 : ℝ) ^ (A * (1 - τ)) * (1 / 2))) * (Real.exp 1 / (1 - Real.exp (-d)))
   have hlim := Real.tendsto_exp_atBot.const_mul M
   rw [mul_zero] at hlim
   obtain ⟨B, hB⟩ := Filter.eventually_atBot.mp (hlim.eventually (eventually_lt_nhds (half_pos hε)))
@@ -485,9 +483,10 @@ theorem eventually_upper_zeros_231_small {k ε κ C : ℝ} (hε : 0 < ε) (hκ :
                                         ((2 ^ (j + 1) : ℕ) : ℝ) ^ ((2401 / 1000 : ℝ) * (1 - σ))) →
                               ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
                                 ε * y := by
-  exact eventually_upper_zeros_small (k := k) hε hκ hC (A := 2401 / 1000) (d := 3 / 1000)
-    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
-    (by norm_num only) level_strip_split_231.2.2
+  exact
+    eventually_upper_zeros_small (k := k) hε hκ hC (A := 2401 / 1000) (d := 3 / 1000)
+      (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
+      (by norm_num only) level_strip_split_231.2.2
 
 /-- For a primitive nonprincipal character of conductor different from four,
 avoiding the reduced exceptional set gives a strict zero gap below the cutoff.
