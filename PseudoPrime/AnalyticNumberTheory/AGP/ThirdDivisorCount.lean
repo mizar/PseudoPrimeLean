@@ -383,6 +383,71 @@ theorem eventually_third_count_231 :
           (div_nonneg (Nat.cast_nonneg z) (Real.log_pos hz').le)).trans_lt
       h
 
+/-- A fixed exceptional cardinality eventually costs at most half the entropy margin. -/
+private theorem eventually_fixed_exception_cost (D : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop, ∀ E : Finset ℕ, E.card ≤ D →
+      Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
+  let C : ℝ := (D : ℝ) + 1
+  have hC : 0 < C := add_pos_of_nonneg_of_pos (Nat.cast_nonneg D) zero_lt_one
+  have hδ : 0 < (1 / 20000 : ℝ) / C := div_pos (by norm_num only) hC
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop (1 : ℝ)
+  filter_upwards [eventually_log_sq_le hδ, hlog] with z hsq hl
+  intro E hE
+  change 1 ≤ Real.log z at hl
+  have hL := zero_lt_one.trans_le hl
+  have hbudget : C ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
+    rw [← mul_div_assoc, le_div_iff₀ hL]
+    have h := (le_self_pow₀ hl (by decide : 2 ≠ 0)).trans hsq
+    rw [div_mul_eq_mul_div, le_div_iff₀ hC] at h
+    exact (mul_comm _ _).le.trans h
+  have hlog₂ : Real.log 2 ≤ 1 := by
+    simpa only [show (2 : ℝ) - 1 = 1 by norm_num only] using
+      Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+  rw [Real.log_pow]
+  have hc : (E.card : ℝ) ≤ D := by exact_mod_cast hE
+  exact
+    (mul_le_of_le_one_right (Nat.cast_nonneg _) hlog₂).trans
+      (hc.trans ((le_add_of_nonneg_right zero_le_one).trans hbudget))
+
+/-- Removing exceptional factors preserves the one-third divisor mass whenever their
+logarithmic cost fits in half the entropy margin at the current scale. -/
+theorem eventually_third_mass_of_cost :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+      let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+      ∀ E : Finset ℕ,
+        Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) →
+          Real.exp ((β / (231 / 100) + 1 / 20000) * ((z : ℝ) / Real.log z)) <
+            (restrictedDivisors (exceptionalFreePartForModulus N E 1)
+                ⌊X ^ (83 / 200 : ℝ)⌋₊).card := by
+  filter_upwards [eventually_third_margin_231, Filter.eventually_ge_atTop (2 : ℕ)] with z hm hz
+  dsimp only at hm ⊢
+  intro E hcost
+  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+  let Y := ⌊X ^ (83 / 200 : ℝ)⌋₊
+  have hL := Real.log_nonneg (Nat.one_le_cast.mpr (Nat.le_trans (by decide : 1 ≤ 2) hz))
+  have hloss :
+    ((restrictedDivisors N Y).card : ℝ) ≤
+      (2 : ℝ) ^ E.card * (restrictedDivisors (exceptionalFreePartForModulus N E 1) Y).card := by
+    exact_mod_cast
+      restrictedDivisors_exceptional_loss N E 1 Y
+        (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
+        (NumberTheory.PrimeProducts.primeProductLE_data z).1
+  have hcard : 0 < ((restrictedDivisors N Y).card : ℝ) := by
+    apply lt_of_le_of_ne (Nat.cast_nonneg _)
+    intro he
+    rw [show (restrictedDivisors N Y).card = _ from rfl, ← he, Real.log_zero] at hm
+    exact (not_lt_of_ge (mul_nonneg (by norm_num only) (div_nonneg (Nat.cast_nonneg z) hL))) hm
+  have he := Real.exp_lt_exp.mpr hm
+  rw [Real.exp_log hcard] at he
+  have htwo : (0 : ℝ) < 2 ^ E.card := pow_pos (by norm_num only) _
+  apply lt_of_mul_lt_mul_left _ htwo.le
+  rw [← Real.exp_log htwo, ← Real.exp_add, Real.exp_log htwo]
+  apply lt_of_le_of_lt (Real.exp_le_exp.mpr ?_) (he.trans_le hloss)
+  linarith only [hcost]
+
 /-- For any fixed bound on the number of exceptional moduli, deleting
 their selected prime factors preserves half the coefficient-2.31 margin.
 The discarded factor `2^D` fits into the other half as `z/log z` grows. -/
@@ -396,62 +461,19 @@ theorem eventually_third_exceptional_mass (D : ℕ) :
           Real.exp ((β / (231 / 100) + 1 / 20000) * ((z : ℝ) / Real.log z)) <
             (restrictedDivisors (exceptionalFreePartForModulus N E 1)
                 ⌊X ^ (83 / 200 : ℝ)⌋₊).card := by
-  let C : ℝ := (D : ℝ) + 1
-  have hC : 0 < C := add_pos_of_nonneg_of_pos (Nat.cast_nonneg D) zero_lt_one
-  have hδ : 0 < (1 / 20000 : ℝ) / C := div_pos (by norm_num only) hC
-  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop (1 : ℝ)
-  filter_upwards [eventually_third_margin_231, eventually_log_sq_le hδ, hlog] with z hm hsq hl
-  dsimp only at hm ⊢
-  intro E hE
-  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-  let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
-  let Y := ⌊X ^ (83 / 200 : ℝ)⌋₊
-  change 1 ≤ Real.log z at hl
-  have hL := zero_lt_one.trans_le hl
-  have hbudget : C ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
-    rw [← mul_div_assoc, le_div_iff₀ hL]
-    have h := (le_self_pow₀ hl (by decide : 2 ≠ 0)).trans hsq
-    rw [div_mul_eq_mul_div, le_div_iff₀ hC] at h
-    exact (mul_comm _ _).le.trans h
-  have hlog₂ : Real.log 2 ≤ 1 := by
-    simpa only [show (2 : ℝ) - 1 = 1 by norm_num only] using
-      Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
-  have hcost : Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
-    rw [Real.log_pow]
-    have hc : (E.card : ℝ) ≤ D := by exact_mod_cast hE
-    exact
-      (mul_le_of_le_one_right (Nat.cast_nonneg _) hlog₂).trans
-        (hc.trans ((le_add_of_nonneg_right zero_le_one).trans hbudget))
-  have hloss :
-    ((restrictedDivisors N Y).card : ℝ) ≤
-      (2 : ℝ) ^ E.card * (restrictedDivisors (exceptionalFreePartForModulus N E 1) Y).card := by
-    exact_mod_cast
-      restrictedDivisors_exceptional_loss N E 1 Y
-        (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
-        (NumberTheory.PrimeProducts.primeProductLE_data z).1
-  have hcard : 0 < ((restrictedDivisors N Y).card : ℝ) := by
-    apply lt_of_le_of_ne (Nat.cast_nonneg _)
-    intro he
-    rw [show (restrictedDivisors N Y).card = _ from rfl, ← he, Real.log_zero] at hm
-    exact (not_lt_of_ge (mul_nonneg (by norm_num only) (div_nonneg (Nat.cast_nonneg z) hL.le))) hm
-  have he := Real.exp_lt_exp.mpr hm
-  rw [Real.exp_log hcard] at he
-  have htwo : (0 : ℝ) < 2 ^ E.card := pow_pos (by norm_num only) _
-  apply lt_of_mul_lt_mul_left _ htwo.le
-  rw [← Real.exp_log htwo, ← Real.exp_add, Real.exp_log htwo]
-  apply lt_of_le_of_lt (Real.exp_le_exp.mpr ?_) (he.trans_le hloss)
-  linarith only [hcost]
+  filter_upwards [eventually_third_mass_of_cost, eventually_fixed_exception_cost D] with z hm hc
+  exact fun E hE ↦ hm E (hc E hE)
 
 /-- After deleting exceptional moduli, a pointwise theta lower bound on
 the remaining one-third divisors yields more than `T` primes at one
 quotient. The entropy margin absorbs the cost of removing log weights. -/
-theorem eventually_third_seed_primes (D : ℕ) :
+theorem eventually_third_seed_primes_of_cost :
     ∀ᶠ z : ℕ in Filter.atTop,
       let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
       let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
       let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
       ∀ E : Finset ℕ,
-        E.card ≤ D →
+        Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) →
           (∀ e ∈ E, 1 < e) →
           (∀ d : ℕ,
             0 < d →
@@ -466,7 +488,7 @@ theorem eventually_third_seed_primes (D : ℕ) :
                   k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
                   ∃ P : Finset ℕ,
                     T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d, d ∣ N ∧ p = d * k + 1 := by
-  filter_upwards [eventually_third_exceptional_mass D,
+  filter_upwards [eventually_third_mass_of_cost,
     eventually_log_sq_le (ε := 1 / 80000) (by norm_num only),
     Filter.eventually_ge_atTop (4 : ℕ)] with z hmass hsq hz
   dsimp only at hmass ⊢
@@ -522,6 +544,34 @@ theorem eventually_third_seed_primes (D : ℕ) :
   refine ⟨k, hk, hkX, P, hP, fun p hm ↦ ?_⟩
   obtain ⟨hpp, hpx, d, hd, heq⟩ := hp p hm
   exact ⟨hpp, hpx, d, (hS d hd).1.trans hF.2.2.1, heq⟩
+
+/-- After deleting exceptional moduli, a pointwise theta lower bound on
+the remaining one-third divisors yields more than `T` primes at one
+quotient. The entropy margin absorbs the cost of removing log weights. -/
+theorem eventually_third_seed_primes (D : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+      let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+      ∀ E : Finset ℕ,
+        E.card ≤ D →
+          (∀ e ∈ E, 1 < e) →
+          (∀ d : ℕ,
+            0 < d →
+              (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
+              (∀ e ∈ E, ¬e ∣ d) →
+              X ^ (1 - 83 / 200 : ℝ) / 2 ≤
+                thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1) →
+          ∀ T : ℕ,
+            (T : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
+              ∃ k : ℕ,
+                0 < k ∧
+                  k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
+                  ∃ P : Finset ℕ,
+                    T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d, d ∣ N ∧ p = d * k + 1 := by
+  filter_upwards [eventually_third_seed_primes_of_cost, eventually_fixed_exception_cost D]
+    with z hp hc
+  exact fun E hE ↦ hp E (hc E hE)
 
 /-- Adjacent weighted coefficients in the expansion of `(3 + 5)^n`
 satisfy the cross-multiplied ratio. -/
