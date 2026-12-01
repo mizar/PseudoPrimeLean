@@ -167,4 +167,30 @@ public theorem dual_phase_integrable {F W : ℝ → ℂ}
       Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, sub_zero,
       neg_zero, Real.exp_zero, mul_one, le_refl]
 
+/-- For integrable input and dual weight, a uniform bound on the weight's
+Fourier transform bounds the pairing by that bound times the input's L¹ norm. -/
+public theorem dual_pairing_norm_le {F W : ℝ → ℂ}
+    (hF : MeasureTheory.Integrable F) (hW : MeasureTheory.Integrable W)
+    {C : ℝ} (hC : ∀ x : ℝ,
+      ‖∫ t : ℝ, W t * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)‖ ≤ C) :
+    ‖∫ t : ℝ, W t * ∫ x : ℝ, F x * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)‖
+      ≤ C * ∫ x : ℝ, ‖F x‖ := by
+  have h := dual_phase_integrable hF hW
+  have he := MeasureTheory.integral_integral_swap
+    (f := fun x t : ℝ ↦ F x * W t * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)) h
+  have he' :
+      (∫ x : ℝ, F x * ∫ t : ℝ, W t * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)) =
+      (∫ t : ℝ, W t * ∫ x : ℝ, F x * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)) := by
+    simp only [← MeasureTheory.integral_const_mul]
+    simpa only [mul_assoc, mul_left_comm] using he
+  rw [← he']
+  refine (MeasureTheory.norm_integral_le_integral_norm _).trans ?_
+  rw [← MeasureTheory.integral_const_mul]
+  apply MeasureTheory.integral_mono_of_nonneg
+  · exact Filter.Eventually.of_forall fun _ ↦ norm_nonneg _
+  · exact hF.norm.const_mul C
+  · exact Filter.Eventually.of_forall fun x ↦ by
+      simp only [norm_mul, mul_comm C]
+      exact mul_le_mul_of_nonneg_left (hC x) (norm_nonneg _)
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
