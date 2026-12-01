@@ -13,6 +13,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 public import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.NumberTheory.LSeries.Basic
@@ -483,5 +484,24 @@ public theorem pair_euler_series_analytic (kind : ℕ → PairEulerKind) :
   intro s hs
   have h : (1 : ℝ) < s.re := hs
   exact LSeries_analyticOnNhd a s (hb.trans_lt (by exact_mod_cast h))
+
+/-- An analytic nonvanishing product admits a fourth root analytic at the
+center, with any specified fourth-root value there. The normalized ratio
+equals one at the center and thus lies locally in the principal slit plane. -/
+public theorem analytic_fourth_root_near {g : ℂ → ℂ} {s w : ℂ}
+    (hg : AnalyticAt ℂ g s) (h₀ : g s ≠ 0) (hw : w ^ 4 = g s) :
+    ∃ f : ℂ → ℂ, AnalyticAt ℂ f s ∧ f s = w ∧ ∀ z, f z ^ 4 = g z := by
+  let f := fun z ↦ w * (g z / g s) ^ (1 / 4 : ℂ)
+  have hn : g s / g s = 1 := div_self h₀
+  have ha : AnalyticAt ℂ (fun z ↦ g z / g s) s := hg.div analyticAt_const h₀
+  have hm : g s / g s ∈ Complex.slitPlane := hn ▸ Complex.one_mem_slitPlane
+  refine ⟨f, analyticAt_const.mul (ha.cpow analyticAt_const hm), ?_, ?_⟩
+  · simp only [f, hn, Complex.one_cpow, mul_one]
+  · intro z
+    dsimp only [f]
+    rw [mul_pow, hw, ← Complex.cpow_mul_nat]
+    norm_num only [Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num only : (4 : ℂ) ≠ 0),
+      Complex.cpow_one]
+    rw [← mul_div_assoc, mul_comm (g s), mul_div_cancel_right₀ _ h₀]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
