@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+import PseudoPrime.PrimeTestBounds.MillerRabin.UniformZeroPhase
+
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassPole
 public import PseudoPrime.LLS.PaperStatements.MellinKernelZeros
 import all PseudoPrime.LLS.PaperStatements.ShiftedPoleKernel
@@ -91,5 +93,20 @@ public theorem high_gaussian_zero_sum_le (K : HighGaussianKernel) {q : ℕ} [NeZ
           (K.massExtension (Complex.I * (ρ.im : ℂ))).re := by
   simp only [← high_gaussian_zero_term_norm K hne hx]
   exact norm_tsum_le_tsum_norm (high_gaussian_zero_summable K hq hGRH hp hne hx).norm
+
+/-- Under GRH the signed zero sum for a primitive nonprincipal character
+admits a deduction for the kernel mass in selected favorable phase windows. -/
+public theorem high_gaussian_zero_le_of_phase (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x)
+    (s : Set ℂ) {δ M : ℝ}
+    (hs : ∀ ρ ∈ s, δ * ‖K.zeroTerm χ x ρ‖ ≤ ‖K.zeroTerm χ x ρ‖ + (K.zeroTerm χ x ρ).re)
+    (hM : (∑' ρ : ℂ, ‖K.zeroTerm χ x ρ‖) ≤ M) :
+    -(∑' ρ : ℂ, K.zeroTerm χ x ρ).re ≤
+      M - δ * ∑' ρ, s.indicator (fun z ↦ ‖K.zeroTerm χ x z‖) ρ := by
+  have hz := high_gaussian_zero_summable K hq hGRH hp hne hx
+  rw [Complex.re_tsum hz]
+  exact signed_zero_sum_le_of_phase s _ hz.norm hs hM
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
