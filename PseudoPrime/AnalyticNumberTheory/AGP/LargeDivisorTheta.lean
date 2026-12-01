@@ -16,19 +16,27 @@ public section
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- Above the power cutoff, the primorial stage needs only the residue one at d times
-the lower window endpoint, with a uniformly bounded exceptional set. -/
+the lower window endpoint for smooth divisors of the primorial at scale z. -/
 abbrev LargePrimorialTheta (c : ℝ) (B : ℕ) : Prop :=
-  ∀ᶠ X : ℝ in Filter.atTop, ∃ E : Finset ℕ, E.card ≤ B ∧
-      (∀ e ∈ E, 1 < e) ∧ ∀ d : ℕ, X ^ c < d → (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
+  ∀ᶠ z : ℕ in Filter.atTop,
+    let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+    ∃ E : Finset ℕ, E.card ≤ B ∧
+      (∀ e ∈ E, 1 < e) ∧ ∀ d : ℕ, X ^ c < d →
+      d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+      (∀ p ∈ d.primeFactors, Real.log (p : ℝ) ^ 2 < Real.log d) → (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
       (∀ e ∈ E, ¬e ∣ d) → X ^ (1 - 83 / 200 : ℝ) / 2 ≤
         thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1
 
 /-- Above the power cutoff, the seed stage needs the single CRT class modulo 4d at
-argument d times u cubed. Its exceptional set must avoid divisors of four. -/
+argument d times u cubed on eligible divisors of the selected seed. The exceptional set may
+depend on the seed; its size bound is uniform. -/
 abbrev LargeSeedTheta (c : ℝ) (B : ℕ) : Prop :=
-  ∀ᶠ u : ℕ in Filter.atTop, ∃ E : Finset ℕ, E.card ≤ B ∧
+  ∀ᶠ u : ℕ in Filter.atTop, ∀ x s L : ℕ, 2 ≤ s → u = ⌈Real.sqrt (x : ℝ)⌉₊ ^ s →
+    (Real.log x) ^ 2 ≤ s → Squarefree L → L.Coprime 4 →
+    (∀ p ∈ L.primeFactors, 60 * L.primeFactors.card < p ∧ p ≤ x) →
+    ∃ E : Finset ℕ, E.card ≤ B ∧
       (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧ ∀ d : ℕ, ((u : ℝ) ^ 5) ^ c < (d * 4 : ℕ) →
-      d ≤ u ^ 2 → (∀ e ∈ E, ¬e ∣ d * 4) → ∀ hd : d.Coprime 4,
+      d ∣ L → ⌊Real.exp (s : ℝ)⌋₊ < d → d ≤ u ^ 2 → (∀ e ∈ E, ¬e ∣ d * 4) → ∀ hd : d.Coprime 4,
       ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
         thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) (progressionCoprimeResidue d 4 3 hd)
 
@@ -44,7 +52,7 @@ theorem divisor_estimates_above_power :
   · let X (z : ℕ) := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
     have ht : Filter.Tendsto X Filter.atTop Filter.atTop :=
       Real.tendsto_exp_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num only))
-    filter_upwards [ht.eventually hsmall, ht.eventually hf, eventually_fixed_exception_cost (D + B),
+    filter_upwards [ht.eventually hsmall, hf, eventually_fixed_exception_cost (D + B),
       Filter.eventually_ge_atTop (2 : ℕ)] with z hF hE hcost hz
     obtain ⟨F, hF, heF, hlow⟩ := hF
     obtain ⟨E, hE, heE, hhigh⟩ := hE
@@ -53,7 +61,7 @@ theorem divisor_estimates_above_power :
     · rw [Nat.cast_zero, zero_add]
       exact Real.one_le_exp (mul_nonneg (by norm_num only) (div_nonneg (Nat.cast_nonneg _)
         (Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hz)))))
-    · intro d hd _ _ hdx hav
+    · intro d hd hdN hsmooth hdx hav
       by_cases h : (d : ℝ) ≤ X z ^ c
       · let t := X z ^ (1 - 83 / 200 : ℝ)
         have ht₀ : 0 ≤ t := Real.rpow_nonneg (Real.exp_pos _).le _
@@ -65,18 +73,19 @@ theorem divisor_estimates_above_power :
         have hv := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).mpr (Nat.totient_le d)) ht₀
         change t / 2 * _ ≤ _
         linarith only [hv]
-      · exact hhigh d (lt_of_not_ge h) hdx (fun e he => hav e (Finset.mem_union_right _ he))
+      · exact hhigh d (lt_of_not_ge h) hdN hsmooth hdx
+          (fun e he => hav e (Finset.mem_union_right _ he))
   · have ht := (tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 5)).comp
       (tendsto_natCast_atTop_atTop (R := ℝ))
     have hsmall' : ∀ᶠ u : ℕ in Filter.atTop, _ := ht.eventually hsmall
     filter_upwards [hsmall', hs, Filter.eventually_ge_atTop (1 : ℕ)] with u hF hE hu
     obtain ⟨F, hF, heF, hlow⟩ := hF
-    obtain ⟨E, hE, heE, hhigh⟩ := hE
-    intro _ s _ _ _ _ _ _ _
+    intro x s L hs₂ huform hlog hsq hcop hfac
+    obtain ⟨E, hE, heE, hhigh⟩ := hE x s L hs₂ huform hlog hsq hcop hfac
     refine ⟨F ∪ E, (Finset.card_union_le _ _).trans (Nat.add_le_add hF hE),
       fun e he => (Finset.mem_union.mp he).elim (fun h => (heF e h).1) (fun h => (heE e h).1),
       fun e he => (Finset.mem_union.mp he).elim (fun h => (heF e h).2) (fun h => (heE e h).2), ?_⟩
-    intro d _ hd hdu hav hd4
+    intro d hdL hd hdu hav hd4
     have hd₀ := (Nat.zero_le _).trans_lt hd
     by_cases h : ((d * 4 : ℕ) : ℝ) ≤ ((u : ℝ) ^ 5) ^ c
     · have hu₁ : (1 : ℝ) ≤ u := Nat.one_le_cast.mpr hu
@@ -93,6 +102,7 @@ theorem divisor_estimates_above_power :
       exact hlow _ harg _ _ (Nat.mul_pos hd₀ (by decide)) h
         (progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2
         (fun e he => hav e (Finset.mem_union_left _ he))
-    · exact hhigh d (lt_of_not_ge h) hdu (fun e he => hav e (Finset.mem_union_right _ he)) hd4
+    · exact hhigh d (lt_of_not_ge h) hdL hd hdu
+        (fun e he => hav e (Finset.mem_union_right _ he)) hd4
 
 end PseudoPrime.AnalyticNumberTheory.AGP
