@@ -108,17 +108,17 @@ theorem polynomial_small_moduli_theta :
     hav x ((le_max_left _ _).trans (hcut.trans hNx))
   simpa only [Nat.cast_pow, ← pow_mul, ← Nat.mul_assoc, Nat.reduceMul] using hx
 
-/-- A positive power of the window scale is covered unconditionally: a single exceptional
-set works at every admissible argument and for every modulus below that power. -/
-theorem power_window_small_moduli :
+/-- For every positive height exponent, the polynomial small-modulus estimate covers
+all moduli below a fixed positive power of the outer scale. -/
+theorem power_window_small_moduli_at {σ : ℝ} (hσ : 0 < σ) :
     ∃ c : ℝ, 0 < c ∧ ∃ D : ℕ, ∀ᶠ X : ℝ in Filter.atTop, ∃ E : Finset ℕ,
-      E.card ≤ D ∧ (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧ ∀ x : ℝ, X ^ (1 - 83 / 200 : ℝ) ≤ x →
+      E.card ≤ D ∧ (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧ ∀ x : ℝ, X ^ σ ≤ x →
       ∀ q a : ℕ, 0 < q → (q : ℝ) ≤ X ^ c → a.Coprime q → (∀ e ∈ E, ¬e ∣ q) →
         x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a := by
   obtain ⟨b, D, hb, hsmall⟩ := polynomial_small_moduli_theta
-  let c := (1 - 83 / 200 : ℝ) / (16 * b)
+  let c := σ / (16 * b)
   have hden : (0 : ℝ) < 16 * b := mul_pos (by norm_num only) (Nat.cast_pos.mpr hb)
-  have hc : 0 < c := div_pos (by norm_num only) hden
+  have hc : 0 < c := div_pos hσ hden
   refine ⟨c, hc, D, ?_⟩
   have ht := tendsto_nat_floor_atTop.comp (tendsto_rpow_atTop hc)
   filter_upwards [ht.eventually hsmall, Filter.eventually_gt_atTop (0 : ℝ)] with X hX hpos
@@ -129,8 +129,17 @@ theorem power_window_small_moduli :
     (16 * b)
   apply hp.trans
   rw [← Real.rpow_natCast, ← Real.rpow_mul hpos.le, Nat.cast_mul, Nat.cast_ofNat,
-    show c * (16 * (b : ℝ)) = 1 - 83 / 200 from div_mul_cancel₀ _ hden.ne']
+    show c * (16 * (b : ℝ)) = σ from div_mul_cancel₀ _ hden.ne']
   exact hx
+
+/-- A positive power of the window scale is covered unconditionally: a single exceptional
+set works at every admissible argument and for every modulus below that power. -/
+theorem power_window_small_moduli :
+    ∃ c : ℝ, 0 < c ∧ ∃ D : ℕ, ∀ᶠ X : ℝ in Filter.atTop, ∃ E : Finset ℕ,
+      E.card ≤ D ∧ (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧ ∀ x : ℝ, X ^ (1 - 83 / 200 : ℝ) ≤ x →
+      ∀ q a : ℕ, 0 < q → (q : ℝ) ≤ X ^ c → a.Coprime q → (∀ e ∈ E, ¬e ∣ q) →
+        x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a := by
+  exact power_window_small_moduli_at (by norm_num only)
 
 /-- There is a fixed positive exponent c such that the remaining window estimate need
 only treat moduli strictly above X^c. Both exceptional sets have uniformly bounded size. -/
