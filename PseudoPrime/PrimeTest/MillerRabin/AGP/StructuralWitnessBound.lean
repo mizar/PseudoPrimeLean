@@ -929,4 +929,79 @@ theorem uniform_witness_of_large_divisor_theta :
   obtain ⟨D, hfirst, hsecond⟩ := hd B hf hs
   exact uniform_structural_witness_231 D hfirst hsecond
 
+/-- Good first-stage divisors of the primorial supply a squarefree seed whose actual
+totient product cap has rate at most 1 + (1 - α)ρ plus arbitrary positive slack.
+The seed factors lie in the interval needed by the mixed witness construction. -/
+theorem eventually_capped_seed_of_good_theta {a c ρ α ε : ℝ} (ha : 0 < a) (hac : a < c)
+    (hρ : 0 < ρ) (hα : α < 1) (hε : 0 < ε) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp (ρ * (z : ℝ))
+      let u := X ^ (1 - α)
+      let v := (z : ℝ) / Real.log z
+      let s := ⌊Real.exp (a * v)⌋₊
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∀ G : Finset ℕ, Real.exp (c * v) ≤ G.card →
+        (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
+        (∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
+        ∃ L : ℕ, Squarefree L ∧ L.primeFactors.card = s ∧
+          (∀ p ∈ L.primeFactors, 60 * s < p ∧ p ≤ ⌊X⌋₊) ∧
+          (totientProductCap L : ℝ) ≤ Real.exp ((1 + (1 - α) * ρ + ε) * z) := by
+  filter_upwards [AnalyticNumberTheory.AGP.eventually_exact_seed_of_good_theta ha hac hρ hα,
+    AnalyticNumberTheory.AGP.eventually_seed_concentration (b := a) hρ.le (sub_nonneg.mpr hα.le) hε,
+    AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha, Filter.eventually_ge_atTop (1 : ℕ)]
+    with z hseed hbound hsz hz
+  intro X u v s N G hcard hd ht
+  obtain ⟨k, L, hk, hkK, hsq, hc, hlam, hp⟩ :=
+    hseed (NumberTheory.PrimeProducts.primeProductLE_pos z) G hcard hd ht
+  have hb := hbound k L hk hkK hlam hsq (hc ▸ Nat.floor_le (Real.exp_pos _).le)
+    (fun p h => (Nat.cast_le.mpr (hp p h).2).trans (Nat.floor_le (Real.exp_pos _).le))
+  have hpos := Nat.pos_of_ne_zero hsq.ne_zero
+  obtain ⟨p, hmem⟩ := Finset.card_pos.mp (hc.symm ▸ hz.trans hsz)
+  have hld := ArithmeticFunction.carmichael_dvd (Nat.dvd_of_mem_primeFactors hmem)
+  rw [ArithmeticFunction.carmichael_of_prime (Nat.prime_of_mem_primeFactors hmem)] at hld
+  have hm : 3 ≤ ArithmeticFunction.carmichael L := by
+    have hp3 : 3 + 1 ≤ p := by linarith only [(hp p hmem).1, hz.trans hsz]
+    exact (Nat.le_sub_of_add_le hp3).trans (Nat.le_of_dvd
+      (Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient _)
+        (Nat.totient_pos.mpr hpos))
+      hld)
+  refine ⟨L, hsq, hc, hp, (Nat.cast_le.mpr (totientProductCap_le_concentration hpos hm)).trans ?_⟩
+  have hlog := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr hpos)
+  exact (Nat.floor_le (mul_nonneg (Nat.cast_nonneg _) hlog)).trans hb
+
+/-- Good divisors of the primorial and a numerical second-stage margin give a Carmichael
+witness passing every base in W. The margin uses an explicit cap independent of the seed. -/
+theorem eventually_witness_of_good_theta :
+    ∃ J D Xθ : ℕ, 2 ≤ J ∧ ∀ {a c ρ α ε : ℝ}, 0 < a → a < c → 0 < ρ → α < 1 → 0 < ε →
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp (ρ * (z : ℝ))
+        let u := X ^ (1 - α)
+        let v := (z : ℝ) / Real.log z
+        let s := ⌊Real.exp (a * v)⌋₊
+        let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+        let β := 1 + (1 - α) * ρ
+        let K := ⌊Real.exp ((β + ε) * z)⌋₊
+        let Y := AnalyticNumberTheory.AGP.mixedSeedScale J Xθ ⌊X⌋₊ s
+        ∀ G W : Finset ℕ, Real.exp (c * v) ≤ G.card →
+          (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ α) →
+          (∀ d ∈ G, u / 2 ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * u) d 1) →
+          (∀ b ∈ W, 0 < b) →
+          (2 ^ squareClassRank W * (K - 1) : ℕ) +
+            4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) /
+              (Y : ℝ) ^ 3 < 251 / (1050 * Real.log Y) * ((2 ^ (s / 2 - D) - 1 : ℕ) : ℝ) →
+          ∃ n : ℕ, (n : ℝ) ≤ Real.exp (Real.exp ((β + 2 * ε) * z)) ∧
+            Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨J, D, Xθ, hJ, hw⟩ := eventually_bounded_mixed_bases
+  refine ⟨J, D, Xθ, hJ, ?_⟩
+  intro a c ρ α ε ha hac hρ hα hε
+  filter_upwards [eventually_capped_seed_of_good_theta ha hac hρ hα hε,
+    hw ha hρ hε (1 + (1 - α) * ρ)] with z hseed hpass
+  intro X u v s N β K Y G W hcard hd ht hW hm
+  obtain ⟨L, hsq, hc, hp, hcap⟩ := hseed G hcard hd ht
+  have hK : totientProductCap L ≤ K := Nat.le_floor hcap
+  have hbudget := Nat.mul_le_mul_left (2 ^ squareClassRank W) (Nat.sub_le_sub_right hK 1)
+  exact hpass W hsq (hc.symm.le.trans (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)))
+    hc.le hp hcap hW
+    ((add_le_add (Nat.cast_le (α := ℝ).mpr hbudget) (le_refl _)).trans_lt hm)
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
