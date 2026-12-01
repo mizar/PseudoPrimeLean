@@ -1148,6 +1148,92 @@ theorem eventually_eighths_count_208 :
           (div_nonneg (Nat.cast_nonneg z) (Real.log_pos hz').le)).trans_lt
       h
 
+/-- At exponential seed scale, any positive surplus in the divisor exponent
+absorbs the logarithmic weight in the prime-count averaging inequality. -/
+theorem eventually_seed_log_loss (c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      4 * Real.log (Real.exp (c * (z : ℝ))) ≤ Real.exp (δ * ((z : ℝ) / Real.log z)) := by
+  filter_upwards [eventually_log_sq_le (half_pos hδ),
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop (4 * c),
+    Filter.eventually_gt_atTop (1 : ℕ)] with z hsq hc hz
+  have hz' : (1 : ℝ) < z := Nat.one_lt_cast.mpr hz
+  have hlog := Real.log_pos hz'
+  have hpow : 2 * Real.log z ≤ δ * ((z : ℝ) / Real.log z) := by
+    rw [← mul_div_assoc]
+    apply (le_div_iff₀ hlog).mpr
+    nlinarith only [hsq]
+  rw [Real.log_exp, ← mul_assoc]
+  calc
+    _ ≤ (z : ℝ) * z := mul_le_mul_of_nonneg_right hc (Nat.cast_nonneg z)
+    _ = Real.exp (2 * Real.log z) := by
+      rw [two_mul, Real.exp_add, Real.exp_log (zero_lt_one.trans hz')]
+    _ ≤ _ := Real.exp_le_exp.mpr hpow
+
+/-- Every positive rate below the selection entropy survives the logarithmic loss
+in the shared-quotient prime estimate, uniformly over the requested prime count. -/
+theorem eventually_seed_weighted_count {r b θ η : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ) (hη : 0 < η) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      ∀ T : ℕ, (T : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
+        4 * (T : ℝ) * Real.log X <
+          ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+            ⌊X ^ θ⌋₊).card : ℝ) := by
+  obtain ⟨δ, hδ, hm⟩ := exists_seed_divisor_margin hr hr₁ hbe hθ hη
+  filter_upwards [hm, eventually_seed_log_loss (r / θ + η) hδ,
+    Filter.eventually_gt_atTop (1 : ℕ)] with z hm hl hz
+  dsimp only at hm ⊢
+  intro T hT
+  have hz' : (1 : ℝ) < z := Nat.one_lt_cast.mpr hz
+  have hp := div_pos (zero_lt_one.trans hz') (Real.log_pos hz')
+  have hpos := (mul_pos (add_pos hb hδ) hp).trans hm
+  have hc := (Real.log_pos_iff (Nat.cast_nonneg _)).mp hpos
+  have he := Real.exp_lt_exp.mpr hm
+  rw [add_mul, Real.exp_add, Real.exp_log (zero_lt_one.trans hc)] at he
+  have hl₀ : 0 ≤ 4 * Real.log (Real.exp ((r / θ + η) * (z : ℝ))) := by
+    rw [Real.log_exp]
+    exact mul_nonneg (by norm_num only) (mul_nonneg (add_pos (div_pos hr hθ) hη).le
+      (Nat.cast_nonneg z))
+  rw [mul_comm (4 : ℝ) (T : ℝ), mul_assoc]
+  exact (mul_le_mul hT hl hl₀ (Real.exp_pos _).le).trans_lt he
+
+/-- A uniform progression theta lower bound at exponent θ supplies a shared quotient
+for every target below the divisor entropy rate once its analytic cutoff is reached. -/
+theorem eventually_shared_seed_primes {r b θ η Y : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ) (hθ₁ : θ < 1) (hη : 0 < η)
+    (hprog : ∀ y : ℝ, Y ≤ y → ∀ d a : ℕ, 0 < d → (d : ℝ) ≤ y ^ θ → a.Coprime d →
+      y / (2 * (d.totient : ℝ)) ≤ thetaInProgressionReal y d a) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∀ T : ℕ, (T : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
+        ∃ k : ℕ, 0 < k ∧ k ≤ ⌈X ^ (1 - θ)⌉₊ ∧ ∃ P : Finset ℕ,
+          T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d, d ∣ N ∧ p = d * k + 1 := by
+  have hc := mul_pos (add_pos (div_pos hr hθ) hη) (sub_pos.mpr hθ₁)
+  have ht := Real.tendsto_exp_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hc)
+  filter_upwards [eventually_seed_weighted_count hr hr₁ hb hbe hθ hη,
+    Filter.eventually_gt_atTop (0 : ℕ), ht.eventually_ge_atTop Y] with z hm hz hY
+  let X := Real.exp ((r / θ + η) * (z : ℝ))
+  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  let D := restrictedDivisors N ⌊X ^ θ⌋₊
+  have hN := (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
+  have hd (d : ℕ) (h : d ∈ D) := (mem_restrictedDivisors hN).mp h
+  have hX : 1 < X := Real.one_lt_exp_iff.mpr (mul_pos (add_pos (div_pos hr hθ) hη)
+    (Nat.cast_pos.mpr hz))
+  have hcut : Y ≤ X ^ (1 - θ) := by
+    rw [Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp, mul_right_comm]
+    exact hY
+  dsimp only
+  intro T hT
+  obtain ⟨k, hk, hkX, P, hP, hp⟩ := seed_primes_of_card hθ₁ hX hcut hprog D T
+    (fun d h => ⟨Nat.pos_of_dvd_of_pos (hd d h).1 (Nat.pos_of_ne_zero hN),
+      (Nat.cast_le.mpr (hd d h).2).trans (Nat.floor_le (Real.rpow_nonneg (Real.exp_pos _).le θ))⟩)
+    (hm T hT)
+  refine ⟨k, hk, hkX, P, hP, fun p h => ?_⟩
+  obtain ⟨hprime, hle, d, hD, heq⟩ := hp p h
+  exact ⟨hprime, hle, d, (hd d hD).1, heq⟩
+
 /-- A cubic Taylor lower bound on the primorial scale absorbs the logarithmic
 averaging loss once the logarithm of the scale is at least 240000. -/
 private theorem eighths_log_loss_at {z : ℕ} (hz : 4 ≤ z) (hscale : 240000 ≤ Real.log z) :
