@@ -125,6 +125,31 @@ def seedClassIntersection (W S : Finset ℕ) : Submodule (ZMod 2) (S → ZMod 2)
   (Submodule.span (ZMod 2) (Set.range fun b : W => squareClassVector b.val)).comap
     (extendSeedParity S)
 
+/-- When each base has even valuation outside S, restriction to S preserves the full
+square-class rank. Extension by zero identifies the intersection with the base span. -/
+theorem seed_rank_eq_of_supported (W S : Finset ℕ)
+    (hs : ∀ b ∈ W, ∀ p ∉ S, squareClassVector b p = 0) :
+    Module.finrank (ZMod 2) (seedClassIntersection W S) = squareClassRank W := by
+  have hi : Function.Injective (extendSeedParity S) := by
+    intro x y h
+    funext p
+    simpa only [extendSeedParity, LinearMap.coe_mk, AddHom.coe_mk, dite_eq_left p.property]
+      using congrFun h p.val
+  have hr : Submodule.span (ZMod 2) (Set.range fun b : W => squareClassVector b.val) ≤
+      (extendSeedParity S).range := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨b, rfl⟩
+    refine ⟨fun p => squareClassVector b.val p.val, ?_⟩
+    funext p
+    change (if h : p ∈ S then squareClassVector b.val (⟨p, h⟩ : S).val else 0) = _
+    by_cases h : p ∈ S
+    · rw [dite_eq_left h]
+    · exact (dite_eq_right h).trans (hs b.val b.property p h).symm
+  have he := (Submodule.equivMapOfInjective (extendSeedParity S) hi
+    (seedClassIntersection W S)).finrank_eq
+  exact he.trans (congrArg (fun U : Submodule (ZMod 2) (ℕ → ZMod 2) => Module.finrank (ZMod 2) U)
+    (Submodule.map_comap_eq_self hr))
+
 /-- Supports of a basis of the seed-supported square classes, indexed by the intersection rank. -/
 noncomputable def seedBasisSupports (W S : Finset ℕ) :
     Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → Finset S :=

@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.InitialBaseExamples
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.SignatureCounterexample
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LegendreSignature
-public import PseudoPrime.PrimeTest.MillerRabin.AGP.SubgroupSubsetProduct
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.IndependentSignProducts
 public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeSupply
 
 /-! # Finite base-set witness certificates -/
@@ -206,5 +206,15 @@ theorem squareClassRank_product_triple : squareClassRank {15, 21, 35} = 2 := by
   rw [he] at hl
   exact le_antisymm (hu.trans (by decide)) ((Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
     (show 2 ^ 2 ≤ 2 ^ squareClassRank {15, 21, 35} from hl))
+
+/-- At the seed primes dividing 105 the product triple retains its full rank two,
+so the general intersection-basis construction supplies two independent signs. -/
+theorem product_triple_seed_rank :
+    Module.finrank (ZMod 2) (seedClassIntersection {15, 21, 35} {3, 5, 7}) = 2 := by
+  apply (seed_rank_eq_of_supported _ _ ?_).trans squareClassRank_product_triple
+  intro b hb p hp
+  have h : ∀ b ∈ ({15, 21, 35} : Finset ℕ), b.primeFactors ⊆ {3, 5, 7} := by decide +kernel
+  have hz := b.factorization.notMem_support_iff.mp (fun hm => hp (h b hb hm))
+  simp only [squareClassVector, hz, Nat.cast_zero]
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
