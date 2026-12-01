@@ -234,4 +234,50 @@ theorem exists_primes_of_exact_seed (S E : Finset ℕ) {s M R X q T : ℕ} (hs :
   obtain ⟨hprime, hle, hmod, d, hd, heq⟩ := hp p hpP
   exact ⟨hprime, hle, hmod, d, (hmem d hd).1.trans hF.2.2.1, (hmem d hd).2.2, (hmem d hd).2.1, heq⟩
 
+/-- There are at most (N+2)/4 positive coprime multipliers through N in the
+class two modulo four. Division by four injects them into the corresponding range. -/
+theorem two_mod_four_parameters_card_le (L N : ℕ) :
+    ((positiveCoprimeParameters L N).filter (fun k ↦ k % 4 = 2)).card ≤ (N + 2) / 4 := by
+  apply Finset.card_le_card_of_injOn (fun k ↦ k / 4)
+    (t := Finset.range ((N + 2) / 4)) _ _ |>.trans_eq
+    (Finset.card_range _)
+  · intro k hk
+    obtain ⟨hk, hr⟩ := Finset.mem_filter.mp hk
+    have hn := (mem_positiveCoprimeParameters.mp hk).2.1
+    apply Finset.mem_range.mpr
+    change k / 4 < (N + 2) / 4
+    omega
+  · intro a ha b hb he
+    have ha' := (Finset.mem_filter.mp ha).2
+    have hb' := (Finset.mem_filter.mp hb).2
+    change a / 4 = b / 4 at he
+    omega
+
+/-- For odd divisor labels, every prime congruent to three modulo four uses a
+multiplier congruent to two. Averaging over just these coprime multipliers
+gives a prime set from one aggregate count with no per-divisor lower bound. -/
+theorem exists_primes_of_even_parameter_count (D : Finset ℕ) (L X T : ℕ)
+    (hD : ∀ d ∈ D, Odd d)
+    (h : let K := (positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦ k % 4 = 2)
+         K.card * T < ∑ d ∈ D,
+           (K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5)).card) :
+    ∃ k ∈ positiveCoprimeParameters L (X ^ 3), ∃ P : Finset ℕ,
+      T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ X ^ 5 ∧ p % 4 = 3 ∧ ∃ d ∈ D, p = d * k + 1 := by
+  let K := (positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦ k % 4 = 2)
+  have hm (d : ℕ) (hd : d ∈ D) (k : ℕ) (hk : k ∈ K) : (d * k + 1) % 4 = 3 % 4 := by
+    have hk' := (Finset.mem_filter.mp hk).2
+    obtain ⟨t, ht⟩ := hD d hd
+    rw [Nat.add_mod, Nat.mul_mod, hk']
+    omega
+  have he (d : ℕ) (hd : d ∈ D) :
+      K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5 ∧ (d * k + 1) % 4 = 3 % 4) =
+      K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5) := by
+    apply Finset.filter_congr
+    intro k hk
+    simp only [hm d hd k hk, and_true]
+  obtain ⟨k, hk, P, hp⟩ := exists_prime_set_from_divisor_pair_count D K (X ^ 5) 4 3 T
+    (fun _ hk ↦ (mem_positiveCoprimeParameters.mp (Finset.mem_filter.mp hk).1).1) (by
+      simpa only [Finset.sum_congr rfl (fun d hd ↦ congrArg Finset.card (he d hd))] using h)
+  exact ⟨k, (Finset.mem_filter.mp hk).1, P, hp⟩
+
 end PseudoPrime.AnalyticNumberTheory.AGP
