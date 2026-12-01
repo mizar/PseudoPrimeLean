@@ -895,18 +895,17 @@ theorem psi_error_le_of_primitive_errors {q a : ℕ} (hq : 0 < q) (ha : a.Coprim
       norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ _ := (add_le_add hm hp).trans_eq (add_comm _ _)
 
-/-- The level-wise density input needed for the `2.31` window. Count
-primitive zeros of conductors dividing the level, including multiplicity,
-at dyadic heights in the strip starting at `73/125`. -/
-def LevelDensity231 (C : ℝ) : Prop :=
+/-- Fixed-level dyadic density with strip boundary σ₀ and exponent κ, counting
+primitive zeros with multiplicity at conductors dividing the progression level. -/
+def LevelDensityAt (σ₀ κ C : ℝ) : Prop :=
   ∀ R T n : ℕ,
     0 < n →
       n ≤ R →
         let S :=
-          (DirichletLFunction.LogFreeDensity.occurrenceLedger R (73 / 125) T).filter
+          (DirichletLFunction.LogFreeDensity.occurrenceLedger R σ₀ T).filter
             (fun o ↦ o.1.val + 1 ∣ n)
         ∀ σ : ℝ,
-          73 / 125 ≤ σ →
+          σ₀ ≤ σ →
             σ ≤ 1 →
             ∀ j : ℕ,
               (((S.filter
@@ -916,8 +915,43 @@ def LevelDensity231 (C : ℝ) : Prop :=
                         |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
                           (2 ^ (j + 1) : ℕ))).card :
                   ℝ) ≤
-                C * Real.exp ((2401 / 1000) * Real.log n * (1 - σ)) *
-                  ((2 ^ (j + 1) : ℕ) : ℝ) ^ ((2401 / 1000 : ℝ) * (1 - σ))
+                C * Real.exp (κ * Real.log n * (1 - σ)) *
+                  ((2 ^ (j + 1) : ℕ) : ℝ) ^ (κ * (1 - σ))
+
+/-- The level-wise density input needed for the `2.31` window. Count
+primitive zeros of conductors dividing the level, including multiplicity,
+at dyadic heights in the strip starting at `73/125`. -/
+def LevelDensity231 (C : ℝ) : Prop := LevelDensityAt (73 / 125) (2401 / 1000) C
+
+/-- Comparing the ambient occurrence ledger with the fixed-level rectangle yields
+the dyadic density estimate at the same strip boundary and exponent. -/
+theorem levelDensityAt_of_rectangle {σ₀ κ C : ℝ}
+    (h :
+      ∀ n J : ℕ,
+        0 < n →
+          2 ≤ J →
+          ∀ σ : ℝ,
+            σ₀ ≤ σ →
+              σ ≤ 1 →
+              (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                      (fun o ↦ o.1.val + 1 ∣ n)).card :
+                  ℝ) ≤
+                C * ((n : ℝ) * J) ^ (κ * (1 - σ))) :
+    LevelDensityAt σ₀ κ C := by
+  intro R T n hn hnR
+  dsimp only
+  intro σ hσ hσ' j
+  let J := 2 ^ (j + 1)
+  have hJ : 2 ≤ J := by exact Nat.le_self_pow (Nat.succ_ne_zero j) 2
+  have hcard :=
+    (Nat.cast_le (α := ℝ)).mpr
+      (DirichletLFunction.LogFreeDensity.card_level_ledger_le (T := T) (J := J) (σ₀ := σ₀)
+        (σ := σ) hn hnR)
+  refine hcard.trans ((h n J hn hJ σ hσ hσ').trans_eq ?_)
+  have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have he : Real.log n * (κ * (1 - σ)) = κ * Real.log n * (1 - σ) := by
+    ring
+  rw [Real.mul_rpow hn₀.le (Nat.cast_nonneg J), Real.rpow_def_of_pos hn₀, he, ← mul_assoc]
 
 /-- A density bound at the progression level itself and at integer heights
 supplies the dyadic input, even when the construction uses a larger ambient
@@ -935,20 +969,7 @@ theorem levelDensity231_of_rectangle {C : ℝ}
                   ℝ) ≤
                 C * ((n : ℝ) * J) ^ ((2401 / 1000 : ℝ) * (1 - σ))) :
     LevelDensity231 C := by
-  intro R T n hn hnR
-  dsimp only
-  intro σ hσ hσ' j
-  let J := 2 ^ (j + 1)
-  have hJ : 2 ≤ J := by exact Nat.le_self_pow (Nat.succ_ne_zero j) 2
-  have hcard :=
-    (Nat.cast_le (α := ℝ)).mpr
-      (DirichletLFunction.LogFreeDensity.card_level_ledger_le (T := T) (J := J) (σ₀ := 73 / 125)
-        (σ := σ) hn hnR)
-  refine hcard.trans ((h n J hn hJ σ hσ hσ').trans_eq ?_)
-  have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  have he : Real.log n * ((2401 / 1000 : ℝ) * (1 - σ)) = (2401 / 1000) * Real.log n * (1 - σ) := by
-    ring
-  rw [Real.mul_rpow hn₀.le (Nat.cast_nonneg J), Real.rpow_def_of_pos hn₀, he, ← mul_assoc]
+  exact levelDensityAt_of_rectangle h
 
 /-- On any fixed logarithmic-width strip next to one, the existing
 family density theorem gives a uniform bound for the fixed-level count.
@@ -1078,6 +1099,56 @@ theorem levelDensity231_of_split_loss {C : ℝ} (hC : 0 ≤ C) (k : ℕ)
     exact (Real.rpow_le_rpow_of_exponent_le hQ
       (mul_le_mul_of_nonneg_right (by norm_num only) (sub_nonneg.mpr hu))).trans
       (le_mul_of_one_le_left hw (le_max_right _ _))
+
+/-- The classical lower-strip density exponents are bounded by `(12/5)(1-σ)`.
+The two denominators both reach their minimum of 5/4 at the branch boundary. -/
+theorem classical_density_exponent_le {σ : ℝ} (hσ : σ ≤ 1) :
+    (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
+      else 3 * (1 - σ) / (3 * σ - 1)) ≤ 12 / 5 * (1 - σ) := by
+  have hn := sub_nonneg.mpr hσ
+  split_ifs with h
+  · apply (div_le_iff₀ (by linarith only [h])).mpr
+    nlinarith only [mul_nonneg hn (sub_nonneg.mpr h)]
+  · apply (div_le_iff₀ (by linarith only [lt_of_not_ge h])).mpr
+    nlinarith only [mul_nonneg hn (sub_nonneg.mpr (le_of_not_ge h))]
+
+/-- Every positive distribution exponent strictly below 5/12 admits a density exponent
+strictly above 12/5 with product below one. A fixed positive additive loss is available
+uniformly up to σ = 4/5 in the lower strip. -/
+theorem density_margin_below_five_twelfths {θ : ℝ} (ht : 0 < θ) (ht' : θ < 5 / 12) :
+    ∃ κ δ : ℝ, 12 / 5 < κ ∧ κ * θ < 1 ∧ 0 < δ ∧ ∀ σ : ℝ, σ ≤ 4 / 5 →
+      (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ)
+        else 3 * (1 - σ) / (3 * σ - 1)) + δ ≤ κ * (1 - σ) := by
+  obtain ⟨κ, hk, hk'⟩ := exists_between ((lt_div_iff₀ ht).mpr
+    (show 12 / 5 * θ < 1 by linarith only [ht']))
+  refine ⟨κ, (κ - 12 / 5) / 5, hk, (lt_div_iff₀ ht).mp hk',
+    div_pos (sub_pos.mpr hk) (by norm_num only), fun σ hσ => ?_⟩
+  have h := classical_density_exponent_le (hσ.trans (by norm_num only : (4 / 5 : ℝ) ≤ 1))
+  nlinarith only [h, mul_nonneg (sub_nonneg.mpr hk.le) (sub_nonneg.mpr hσ)]
+
+/-- Classical fixed-level rectangle estimates with a small additive lower-strip loss
+supply the dyadic ledger bound at a density exponent compatible with θ. -/
+theorem levelDensityAt_of_classical_bounds {θ : ℝ} (ht : 0 < θ) (ht' : θ < 5 / 12) :
+    ∃ κ δ : ℝ, 12 / 5 < κ ∧ κ * θ < 1 ∧ 0 < δ ∧ ∀ σ₀ C : ℝ, 0 ≤ C →
+      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, σ₀ ≤ σ → σ ≤ 1 →
+        let e := if σ ≤ 4 / 5 then
+          (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + δ
+          else 12 / 5 * (1 - σ)
+        (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ C * ((n : ℝ) * J) ^ e) →
+      LevelDensityAt σ₀ κ C := by
+  obtain ⟨κ, δ, hk, hkθ, hd, hstrip⟩ := density_margin_below_five_twelfths ht ht'
+  refine ⟨κ, δ, hk, hkθ, hd, fun σ₀ C hC h => ?_⟩
+  apply levelDensityAt_of_rectangle
+  intro n J hn hJ σ hlo hhi
+  apply (h n J hn hJ σ hlo hhi).trans
+  apply mul_le_mul_of_nonneg_left _ hC
+  apply Real.rpow_le_rpow_of_exponent_le
+  · exact one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hn)
+      (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
+  · by_cases hs : σ ≤ 4 / 5
+    · simpa only [ite_eq_left hs] using hstrip σ hs
+    · simpa only [ite_eq_right hs] using mul_le_mul_of_nonneg_right hk.le (sub_nonneg.mpr hhi)
 
 /-- On the lower density strip, the two classical exponents cross at three quarters.
 Even at the crossing their minimum leaves an additive exponent loss of 1/4000
