@@ -171,4 +171,26 @@ theorem product_signs_mod_105 :
     rw [h]
     split_ifs <;> decide
 
+/-- Four primes congruent to three modulo four attain the four-signature upper bound
+for the product triple. The coordinates at 15 and 21 distinguish all four primes. -/
+theorem product_triple_four_signatures :
+    let P : Finset ℕ := {11, 19, 43, 47}
+    (∀ p ∈ P, p.Prime ∧ p % 4 = 3) ∧ legendreSignatureCount {15, 21, 35} P = 4 := by
+  intro P
+  have hp : ∀ p ∈ P, Nat.Prime p ∧ p % 4 = 3 := by decide
+  have hinj : ∀ p ∈ P, ∀ q ∈ P,
+      ((jacobiSym 15 p = 1 ↔ jacobiSym 15 q = 1) ∧
+        (jacobiSym 21 p = 1 ↔ jacobiSym 21 q = 1)) → p = q := by decide +kernel
+  refine ⟨hp, (Finset.card_image_iff.mpr ?_).trans (show P.card = 4 by decide)⟩
+  intro p hP q hQ he
+  have coord (a : ℕ) (ha : a ∈ ({15, 21, 35} : Finset ℕ)) :
+      jacobiSym (a : ℤ) p = 1 ↔ jacobiSym (a : ℤ) q = 1 := by
+    have h := congrFun he ⟨a, ha⟩
+    simp only [legendreSignature, dite_eq_left (hp p hP).1, dite_eq_left (hp q hQ).1,
+      jacobiSym.legendreSym.to_jacobiSym] at h
+    split_ifs at h with h₁ h₂ h₂
+    · exact iff_of_true h₁ h₂
+    · exact iff_of_false h₁ h₂
+  exact hinj p hP q hQ ⟨coord 15 (by decide), coord 21 (by decide)⟩
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
