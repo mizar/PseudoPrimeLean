@@ -325,4 +325,25 @@ public theorem dual_rescaled_objective_le {F : ℝ → ℂ} (hF : MeasureTheory.
   have hb := (le_abs_self _).trans h
   linarith only [hp', hb]
 
+private theorem dual_integral_scale_Iic (f : ℝ → ℝ) {a : ℝ} (ha : 0 < a) :
+    (∫ t in Set.Iic (0 : ℝ), f (a * t)) = a⁻¹ * ∫ t in Set.Iic (0 : ℝ), f t := by
+  rw [← MeasureTheory.integral_indicator measurableSet_Iic,
+    ← MeasureTheory.integral_indicator measurableSet_Iic,
+    ← smul_eq_mul, ← abs_of_pos (inv_pos.mpr ha),
+    ← MeasureTheory.Measure.integral_comp_mul_left]
+  congr 1
+  funext t
+  by_cases ht : t ≤ 0
+  · rw [Set.indicator_of_mem ht, Set.indicator_of_mem (mul_nonpos_of_nonneg_of_nonpos ha.le ht)]
+  · rw [Set.indicator_of_notMem ht,
+      Set.indicator_of_notMem (not_le.mpr (mul_pos ha (lt_of_not_ge ht)))]
+
+/-- Scaling both half-line integrands by the same positive frequency factor
+scales their combined integral by that factor's reciprocal. -/
+public theorem dual_halfline_scale (f g : ℝ → ℝ) {a : ℝ} (ha : 0 < a) :
+    (∫ t in Set.Iic (0 : ℝ), f (a * t)) + (∫ t in Set.Ioi (0 : ℝ), g (a * t)) =
+      a⁻¹ * ((∫ t in Set.Iic (0 : ℝ), f t) + (∫ t in Set.Ioi (0 : ℝ), g t)) := by
+  rw [dual_integral_scale_Iic f ha, MeasureTheory.integral_comp_mul_left_Ioi g 0 ha, mul_zero,
+    smul_eq_mul, mul_add]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
