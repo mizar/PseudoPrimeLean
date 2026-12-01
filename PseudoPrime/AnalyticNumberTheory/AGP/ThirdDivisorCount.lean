@@ -99,6 +99,109 @@ theorem choose_le_primorial_power_count (z m : ℕ) :
   rw [fixedPrimeFactorProducts_card] at hc
   exact hc
 
+/-- The j-th summand of the binomial expansion with weights a and b. -/
+private def binomialWeight (a b n j : ℕ) : ℕ :=
+  a ^ j * b ^ (n - j) * n.choose j
+
+/-- Consecutive weights satisfy the binomial recurrence after clearing denominators. -/
+private theorem binomialWeight_step (a b : ℕ) {n j : ℕ} (hj : j < n) :
+    binomialWeight a b n (j + 1) * (b * (j + 1)) =
+      binomialWeight a b n j * (a * (n - j)) := by
+  have hpow : b ^ (n - j) = b ^ (n - (j + 1)) * b := by
+    rw [← pow_succ, Nat.sub_succ]
+    exact congrArg (b ^ ·) (Nat.succ_pred_eq_of_pos (Nat.sub_pos_of_lt hj)).symm
+  unfold binomialWeight
+  rw [pow_succ, hpow]
+  calc
+    _ = (a ^ j * a * (b ^ (n - (j + 1)) * b)) * (n.choose (j + 1) * (j + 1)) := by ring
+    _ = _ := by rw [Nat.choose_succ_right_eq]; ring
+
+/-- In the expansion at n = a + b, the weight at index a dominates all terms. -/
+private theorem binomialWeight_le_peak {a b : ℕ} (hb : 0 < b) {j : ℕ} (hj : j ≤ a + b) :
+    binomialWeight a b (a + b) j ≤ binomialWeight a b (a + b) a := by
+  let n := a + b
+  let w := binomialWeight a b n
+  have hup : MonotoneOn w (Set.Iic a) := by
+    apply monotoneOn_of_le_succ Set.ordConnected_Iic
+    intro i _ _ hi
+    change i + 1 ≤ a at hi
+    have hin : i < n := hi.trans (Nat.le_add_right a b)
+    have he := Nat.sub_add_cancel hin.le
+    change n - i + i = a + b at he
+    have hbi : b ≤ n - i := by linarith only [hi, he]
+    have hm := Nat.mul_le_mul hi hbi
+    rw [Nat.mul_comm (i + 1) b] at hm
+    apply Nat.le_of_mul_le_mul_right _ (Nat.mul_pos hb (Nat.succ_pos i))
+    exact (Nat.mul_le_mul_left (w i) hm).trans_eq (binomialWeight_step a b hin).symm
+  have hdown : AntitoneOn w (Set.Icc a n) := by
+    apply antitoneOn_of_succ_le Set.ordConnected_Icc
+    intro i _ hi hn
+    have hai : a ≤ i := hi.1
+    have hin : i < n := hn.2
+    have he := Nat.sub_add_cancel hin.le
+    change n - i + i = a + b at he
+    have hbi : n - i ≤ b := by linarith only [hai, he]
+    have hm := Nat.mul_le_mul (hai.trans (Nat.le_succ i)) hbi
+    rw [Nat.mul_comm (i + 1) b] at hm
+    apply Nat.le_of_mul_le_mul_right _ (Nat.mul_pos hb (Nat.succ_pos i))
+    exact (binomialWeight_step a b hin).trans_le (Nat.mul_le_mul_left (w i) hm)
+  rcases le_total j a with h | h
+  · exact hup (Set.mem_Iic.mpr h) (Set.mem_Iic.mpr (le_refl a)) h
+  · exact hdown ⟨le_rfl, Nat.le_add_right a b⟩ ⟨h, hj⟩ h
+
+/-- For any split into a selected and b omitted primes, the central weighted binomial
+term is at least the mean of the a+b+1 terms. -/
+theorem split_choose_lower (a b : ℕ) (hb : 0 < b) :
+    (a + b) ^ (a + b) ≤ (a + b + 1) * (a ^ a * b ^ b * (a + b).choose a) := by
+  have hsum := add_pow a b (a + b)
+  have h := Finset.sum_le_sum (s := Finset.range (a + b + 1)) fun j hj =>
+    binomialWeight_le_peak (a := a) hb (Nat.le_of_lt_succ (Finset.mem_range.mp hj))
+  simp only [binomialWeight, Nat.add_sub_cancel_left, Finset.sum_const, Finset.card_range,
+    nsmul_eq_mul, Nat.cast_id] at h
+  simpa only [hsum, Nat.cast_id] using h
+
+/-- The logarithm of the binomial count for any positive split is at least the entropy
+main term minus the logarithm of the number of possible subset sizes. -/
+theorem log_choose_ge_seedEntropy {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
+    let n := a + b
+    (n : ℝ) * seedEntropy ((a : ℝ) / n) - Real.log ((n : ℝ) + 1) ≤ Real.log (n.choose a) := by
+  intro n
+  have hn : (0 : ℝ) < n := Nat.cast_pos.mpr (ha.trans_le (Nat.le_add_right a b))
+  have hnp : (n : ℝ) = a + b := Nat.cast_add a b
+  have hac := Nat.cast_pos (α := ℝ).mpr ha
+  have hbc := Nat.cast_pos (α := ℝ).mpr hb
+  have hchoose := Nat.cast_pos (α := ℝ).mpr (Nat.choose_pos (Nat.le_add_right a b))
+  have h := Nat.cast_le (α := ℝ).mpr (split_choose_lower a b hb)
+  change ((n ^ n : ℕ) : ℝ) ≤ (((n + 1) * (a ^ a * b ^ b * n.choose a) : ℕ) : ℝ) at h
+  simp only [Nat.cast_pow, Nat.cast_mul, Nat.cast_add, Nat.cast_one] at h
+  have hh := Real.log_le_log (pow_pos hn n) h
+  rw [Real.log_pow, Real.log_mul (by linarith only [hn] : (n : ℝ) + 1 ≠ 0)
+    (mul_pos (mul_pos (pow_pos hac _) (pow_pos hbc _)) hchoose).ne',
+    Real.log_mul (mul_pos (pow_pos hac _) (pow_pos hbc _)).ne' hchoose.ne',
+    Real.log_mul (pow_pos hac _).ne' (pow_pos hbc _).ne', Real.log_pow, Real.log_pow] at hh
+  have hr : 1 - (a : ℝ) / n = (b : ℝ) / n := by
+    apply (eq_div_iff hn.ne').mpr
+    rw [sub_mul, one_mul, div_mul_cancel₀ _ hn.ne']
+    linarith only [hnp]
+  unfold seedEntropy
+  rw [hr, Real.log_div hac.ne' hn.ne', Real.log_div hbc.ne' hn.ne']
+  have he (u v : ℝ) : (n : ℝ) * (u / n * v) = u * v := by
+    rw [← mul_assoc, mul_comm (n : ℝ), div_mul_cancel₀ _ hn.ne']
+  rw [mul_neg, mul_add, he, he]
+  nlinarith only [hh, congrArg (· * Real.log (n : ℝ)) hnp]
+
+/-- Selecting a primes from a+b available primes below z supplies primorial divisors
+up to z^a with the entropy lower bound for that exact selected fraction. -/
+theorem log_primorial_divisors_ge_entropy {a b z : ℕ} (ha : 0 < a) (hb : 0 < b)
+    (hz : a + b ≤ Nat.primeCounting z) :
+    let n := a + b
+    (n : ℝ) * seedEntropy ((a : ℝ) / n) - Real.log ((n : ℝ) + 1) ≤
+      Real.log ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+        (z ^ a)).card : ℝ) := by
+  have h := (Nat.choose_le_choose a hz).trans (choose_le_primorial_power_count z a)
+  exact (log_choose_ge_seedEntropy ha hb).trans (Real.log_le_log
+    (Nat.cast_pos.mpr (Nat.choose_pos (Nat.le_add_right a b))) (Nat.cast_le.mpr h))
+
 /-- If there are at least `3*m` primes up to `z`, the restricted divisors
 of the full primorial with size at most `z^m` satisfy the one-third
 binomial count. Distinct products of `m` primes are counted once. -/

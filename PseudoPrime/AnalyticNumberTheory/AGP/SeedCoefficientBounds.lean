@@ -16,7 +16,7 @@ public section
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- Entropy of retaining a fraction `r` of the initial primorial factors. -/
-noncomputable def seedEntropy (r : ℝ) : ℝ :=
+@[expose] noncomputable def seedEntropy (r : ℝ) : ℝ :=
   -(r * Real.log r + (1 - r) * Real.log (1 - r))
 
 /-- The entropy at one third equals the normalized coefficient of the
