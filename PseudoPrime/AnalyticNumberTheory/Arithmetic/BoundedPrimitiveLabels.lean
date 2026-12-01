@@ -97,8 +97,8 @@ theorem forgetBoundedCharacterLabel_injective (Q : ℕ) :
 /-- Each primitive character at a divisor of q is the bounded label of its lift.
 Together with bounded-label injectivity this gives the reverse direction needed
 when a fixed-modulus density theorem sums over characters modulo q. -/
-theorem boundedLabel_of_induced {q Q : ℕ} [NeZero q] (hq : q ≤ Q) (j : Fin Q)
-    (hd : j.val + 1 ∣ q) (ψ : DirichletCharacter ℂ (j.val + 1)) (hp : ψ.IsPrimitive) :
+theorem boundedLabel_of_induced {q Q : ℕ} [NeZero q] (hq : q ≤ Q) (j : Fin Q) (hd : j.val + 1 ∣ q)
+    (ψ : DirichletCharacter ℂ (j.val + 1)) (hp : ψ.IsPrimitive) :
     boundedPrimitiveCharacterLabel hq (DirichletCharacter.changeLevel hd ψ) = ⟨j, ψ⟩ := by
   apply forgetBoundedCharacterLabel_injective
   exact (forget_boundedPrimitiveCharacterLabel hq _).trans (primitiveLabel_of_induced hd ψ hp)

@@ -53,8 +53,9 @@ nonprincipal labels at divisors of q. Filtering by this image retains all zero w
 theorem nonprincipal_label_image {q Q : ℕ} [NeZero q] (hq : q ≤ Q) :
     ((Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1).image
         (boundedPrimitiveCharacterLabel hq) =
-      Finset.univ.filter (fun p : Σ j : Fin Q, DirichletCharacter ℂ (j.val + 1) =>
-        p.1.val + 1 ∣ q ∧ p.2.IsPrimitive ∧ p.2 ≠ 1) := by
+      Finset.univ.filter
+        (fun p : Σ j : Fin Q, DirichletCharacter ℂ (j.val + 1) =>
+          p.1.val + 1 ∣ q ∧ p.2.IsPrimitive ∧ p.2 ≠ 1) := by
   ext p
   constructor
   · intro hm
@@ -63,9 +64,12 @@ theorem nonprincipal_label_image {q Q : ℕ} [NeZero q] (hq : q ≤ Q) :
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, he.symm ▸ χ.conductor_dvd_level, hp, hn⟩
   · intro hm
     obtain ⟨hd, hp, hn⟩ := (Finset.mem_filter.mp hm).2
-    refine Finset.mem_image.mpr ⟨DirichletCharacter.changeLevel hd p.2, ?_,
-      boundedLabel_of_induced hq p.1 hd p.2 hp⟩
-    exact Finset.mem_erase.mpr ⟨fun h => hn ((DirichletCharacter.changeLevel_injective hd)
-      (h.trans (map_one _).symm)), Finset.mem_univ _⟩
+    refine
+      Finset.mem_image.mpr
+        ⟨DirichletCharacter.changeLevel hd p.2, ?_, boundedLabel_of_induced hq p.1 hd p.2 hp⟩
+    exact
+      Finset.mem_erase.mpr
+        ⟨fun h => hn ((DirichletCharacter.changeLevel_injective hd) (h.trans (map_one _).symm)),
+          Finset.mem_univ _⟩
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
