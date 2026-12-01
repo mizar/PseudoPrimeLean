@@ -101,4 +101,21 @@ public theorem dual_integral_norm_le (u : ℝ) :
   rw [dual_integral_eq u]
   exact dual_multiplier_norm_le u
 
+/-- The asymmetric penalty on the positive half-line is bounded above by
+the truncated dual weight times the transform value. -/
+public theorem dual_positive_penalty_le (g t : ℝ) :
+    -(max (-g) 0 + max g 0 / 3) * Real.exp t ≤
+      (if t ≤ Real.log (201 / 100) then -(Real.exp t / 3) else 0) * g := by
+  by_cases ht : t ≤ Real.log (201 / 100)
+  · rw [ite_eq_left ht]
+    calc
+      _ ≤ (-(g / 3)) * Real.exp t :=
+        mul_le_mul_of_nonneg_right
+          (by linarith only [le_max_right (-g) 0, le_max_left g 0]) (Real.exp_pos t).le
+      _ = _ := by ring
+  · rw [ite_eq_right ht, zero_mul]
+    exact mul_nonpos_of_nonpos_of_nonneg
+      (neg_nonpos.mpr (add_nonneg (le_max_right (-g) 0)
+        (div_nonneg (le_max_right g 0) (by norm_num only)))) (Real.exp_pos t).le
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
