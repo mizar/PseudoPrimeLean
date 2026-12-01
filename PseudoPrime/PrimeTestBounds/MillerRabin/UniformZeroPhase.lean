@@ -11,6 +11,8 @@ public import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Tactic.Linarith
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # Weighted zero mass and phase surplus -/
 
@@ -84,5 +86,32 @@ public theorem k186_phase_target_slopes :
     exact h
   exact ⟨hs _ _ (by norm_num only) (by norm_num only) k186_phase_target_slack.1,
     hs _ _ (by norm_num only) (by norm_num only) k186_phase_target_slack.2⟩
+
+private theorem log_square_error_eventually_lt {A C : ℝ} (hA : 0 < A) :
+    ∃ L₀ : ℝ, ∀ L ≥ L₀, C * Real.log L ^ 2 < A * L := by
+  have hbase : Asymptotics.IsLittleO Filter.atTop
+      (fun L : ℝ ↦ Real.log L ^ 2) (fun L : ℝ ↦ L) := by
+    simpa only [Real.rpow_two, Real.rpow_one] using
+      (isLittleO_log_rpow_rpow_atTop (s := 1) 2 one_pos)
+  have h := (hbase.const_mul_left C).bound (half_pos hA)
+  have hpos : Filter.Eventually (fun L : ℝ ↦ 0 < L) Filter.atTop :=
+    Filter.eventually_gt_atTop 0
+  apply Filter.eventually_atTop.mp
+  filter_upwards [h, hpos] with L hL hp
+  have hb := (le_abs_self (C * Real.log L ^ 2)).trans hL
+  rw [Real.norm_eq_abs, abs_of_pos hp] at hb
+  exact hb.trans_lt (mul_lt_mul_of_pos_right (half_lt_self hA) hp)
+
+/-- A positive phase-reduced slope gap eventually absorbs any fixed
+logarithm-squared error in the scalar witness comparison. -/
+public theorem phase_slope_eventual_comparison {α c η C : ℝ}
+    (h : 3 / 8 - η < α * Real.sqrt c) :
+    ∃ L₀ : ℝ, ∀ L ≥ L₀,
+      (3 / 8 - η) * L + C * Real.log L ^ 2 < (α * Real.sqrt c) * L := by
+  obtain ⟨L₀, hL₀⟩ := log_square_error_eventually_lt (C := C) (sub_pos.mpr h)
+  refine ⟨L₀, fun L hL ↦ ?_⟩
+  have hb := hL₀ L hL
+  rw [sub_mul] at hb
+  linarith only [hb]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
