@@ -169,6 +169,39 @@ theorem level_strip_split_231 :
       (83 / 200 : ℝ) + 73 / 125 < 1 ∧ (2401 / 1000 : ℝ) * (1 - 73 / 125) < 1 := by
   exact ⟨by norm_num only, by norm_num only, by norm_num only⟩
 
+/-- For q ≤ y^θ, a dyadic density estimate of exponent A above τ gives exponential
+decay in the gap parameter b. The height sum requires A(1-τ) < 1, and the level
+contributes a decay rate δ whenever Aθ ≤ 1-δ. -/
+theorem level_middle_zero_sum {R : ℕ} (S : Finset (FamilyZeroOccurrence R)) {y q C b θ A τ δ : ℝ}
+    (hy : 1 < y) (hq : 1 ≤ q) (hmod : q ≤ y ^ θ)
+    (hA : 0 ≤ A) (hδ : 0 < δ) (hsave : A * θ ≤ 1 - δ)
+    (hhalf : 1 / 2 ≤ τ) (ht : τ ≤ 1) (hs : A * (1 - τ) < 1) (hC : 0 ≤ C) (hb : 0 ≤ b)
+    (hlo : ∀ o ∈ S, τ ≤ (occurrenceValue o).re)
+    (hhi : ∀ o ∈ S, (occurrenceValue o).re ≤ 1 - b / Real.log y)
+    (hcount :
+      ∀ σ : ℝ,
+        τ ≤ σ →
+          σ ≤ 1 →
+          ∀ j : ℕ,
+            (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                    (fun o ↦ |(occurrenceValue o).im| ≤ (2 ^ (j + 1) : ℕ))).card :
+                ℝ) ≤
+              C * Real.exp (A * Real.log q * (1 - σ)) *
+                ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))) :
+    ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+      (6 * C / (1 - (2 : ℝ) ^ (A * (1 - τ)) * (1 / 2))) *
+        (Real.exp 1 / (1 - Real.exp (-δ))) *
+        y *
+        Real.exp (-δ * b) := by
+  have hlog := Real.log_pos hy
+  have hqlog := Real.log_le_log (zero_lt_one.trans_le hq) hmod
+  rw [Real.log_rpow (zero_lt_one.trans hy)] at hqlog
+  have hr := (mul_le_mul_of_nonneg_left hqlog hA).trans
+    (mul_assoc A θ (Real.log y) ▸ mul_le_mul_of_nonneg_right hsave hlog.le)
+  have h := level_zero_sum_of_dyadic_density S hy (mul_nonneg hA (Real.log_nonneg hq)) hδ
+    hr hC hA hhalf ht hs (div_nonneg hb hlog.le) hlo hhi hcount
+  rwa [div_mul_cancel₀ b (ne_of_gt hlog)] at h
+
 /-- For the level exponent used in the coefficient `2.31` construction,
 a dyadic log-free density estimate with exponent `2401/1000` bounds the
 weighted sum between `73/125` and `1 - b/log y`. The saving is exponential
@@ -192,14 +225,9 @@ theorem level_middle_zero_sum_231 {R : ℕ} (S : Finset (FamilyZeroOccurrence R)
         (Real.exp 1 / (1 - Real.exp (-(3 / 1000)))) *
         y *
         Real.exp (-(3 / 1000) * b) := by
-  have hlog := Real.log_pos hy
-  have h :=
-    level_zero_sum_of_dyadic_density S hy (mul_nonneg (by norm_num only) (Real.log_nonneg hq))
-      (by norm_num only : 0 < (3 / 1000 : ℝ))
-      (level_log_rate_231 hy.le (zero_lt_one.trans_le hq) hmod) hC (by norm_num only)
-      level_strip_split_231.1 (by norm_num only) level_strip_split_231.2.2 (div_nonneg hb hlog.le)
-      hlo hhi hcount
-  rwa [div_mul_cancel₀ b (ne_of_gt hlog)] at h
+  exact level_middle_zero_sum S hy hq hmod (by norm_num only) (by norm_num only)
+    (by norm_num only) level_strip_split_231.1 (by norm_num only) level_strip_split_231.2.2
+    hC hb hlo hhi hcount
 
 /-- Positive absolute constants bound the actual finite family sum of
 `x^Re ρ/(1+Im ρ²)` by `C x exp(-η log x/2)` for packets below `1-η` in the
