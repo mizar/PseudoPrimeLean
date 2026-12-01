@@ -583,4 +583,43 @@ public theorem pair_regularized_product_root {u v w : ℕ}
     exact hn he₁.symm
   · simpa only [g, Function.update_of_ne hs] using he s
 
+private theorem norm_fourth_eq_sqrt_sqrt (z : ℂ) :
+    ‖z‖ = Real.sqrt (Real.sqrt ‖z ^ (4 : ℕ)‖) := by
+  rw [norm_pow, show ‖z‖ ^ (4 : ℕ) = (‖z‖ ^ 2) ^ 2 by ring,
+    Real.sqrt_sq (sq_nonneg _), Real.sqrt_sq (norm_nonneg _)]
+
+/-- After multiplication by the quarter power of `s - 1`, the norm of the
+Jacobi Dirichlet series tends to a positive limit from `Re s > 1`. -/
+public theorem pair_jacobi_scaled_norm_limit {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q) (hor : Odd r)
+    (ha : NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq) ≠ 1)
+    (hb : NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor) ≠ 1)
+    (hc : NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor) ≠ 1) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    let F := fun s : ℂ ↦ LSeries (fun n ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) n : ℂ)) s
+    ∃ M > 0, Filter.Tendsto (fun s : ℂ ↦ ‖(s - 1) ^ (1 / 4 : ℂ) * F s‖)
+      (nhdsWithin 1 {s : ℂ | 1 < s.re}) (nhds M) := by
+  intro a b c F
+  obtain ⟨H, han, hn, he⟩ := pair_regularized_product_root a b c ha hb hc
+  refine ⟨‖H 1‖, norm_pos_iff.mpr hn, ?_⟩
+  apply (han.continuousAt.norm.continuousWithinAt).tendsto.congr'
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  have hs' : 1 < s.re := hs
+  have hs₁ : s ≠ 1 := fun h ↦ by rw [h, Complex.one_re] at hs'; exact (lt_irrefl _ hs')
+  have hF := pair_jacobi_series_fourth hp hq hr hpq hpr hqr hop hoq hor hs'
+  change F s ^ 4 = _ at hF
+  have he' := he s hs₁
+  rw [a.LFunction_eq_LSeries hs', b.LFunction_eq_LSeries hs',
+    c.LFunction_eq_LSeries hs'] at he'
+  have hh : ((s - 1) ^ (1 / 4 : ℂ) * F s) ^ (4 : ℕ) = H s ^ 4 := by
+    rw [mul_pow, ← Complex.cpow_mul_nat, hF, he']
+    norm_num only [Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num only : (4 : ℂ) ≠ 0),
+      Complex.cpow_one]
+    ring
+  rw [norm_fourth_eq_sqrt_sqrt (H s), norm_fourth_eq_sqrt_sqrt ((s - 1) ^ (1 / 4 : ℂ) * F s), hh]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
