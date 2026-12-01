@@ -683,7 +683,7 @@ theorem eventually_theta_four_fifth_power {α : ℝ} (hα : 2 / 5 < α) (hα₁ 
 /-- The half-main-term theta lower bound on all cutoffs in
 `[X^(1-α), X]`, for reduced classes outside a single exceptional set.
 The coupled condition `q * X^(1-α) ≤ y` lets the cutoff vary with the divisor. -/
-def ThetaOutsideWindow (α X : ℝ) (E : Finset ℕ) : Prop :=
+@[expose] def ThetaOutsideWindow (α X : ℝ) (E : Finset ℕ) : Prop :=
   ∀ y : ℝ,
     X ^ (1 - α) ≤ y →
       y ≤ X →

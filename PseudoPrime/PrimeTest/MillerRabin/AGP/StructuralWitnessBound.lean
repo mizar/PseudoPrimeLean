@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.BoundedWitnessConstruction
 import PseudoPrime.AnalyticNumberTheory.AGP.ExplicitNarrowTheta
+import PseudoPrime.AnalyticNumberTheory.AGP.SmallModulusWindow
 
 /-! # Uniform strong Miller–Rabin witness bounds in terms of square classes -/
 
@@ -429,5 +430,21 @@ theorem uniform_structural_witness_of_log_height {τ β b D γ δ : ℝ}
   have hall := (AnalyticNumberTheory.AGP.divisor_remainder_all_heights_iff hb.le).mpr h₁
   obtain ⟨hfirst, hsecond⟩ := divisor_estimates_of_theta_window B ((hall H hH).mp hw)
   exact uniform_structural_witness_231 B hfirst hsecond
+
+/-- Distribution on moduli above a fixed cutoff suffices for the uniform structural
+witness bound. The unconditional polynomial estimate covers all smaller levels. -/
+theorem uniform_witness_of_large_moduli (N B : ℕ)
+    (hw : ∀ᶠ X : ℝ in Filter.atTop, ∃ E : Finset ℕ, E.card ≤ B ∧
+      (∀ e ∈ E, 1 < e ∧ ¬e ∣ 4) ∧ ∀ x : ℝ, X ^ (1 - 83 / 200 : ℝ) ≤ x → x ≤ X →
+      ∀ q a : ℕ, N < q → (q : ℝ) * X ^ (1 - 83 / 200 : ℝ) ≤ x →
+      (∀ e ∈ E, ¬e ∣ q) → a.Coprime q →
+      x / (2 * (q.totient : ℝ)) ≤ AnalyticNumberTheory.AGP.thetaInProgressionReal x q a) :
+    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
+      ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        ((231 / 100) * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨D, hd⟩ := AnalyticNumberTheory.AGP.theta_window_of_large_moduli N B hw
+  obtain ⟨hf, hs⟩ := divisor_estimates_of_theta_window D hd
+  exact uniform_structural_witness_231 D hf hs
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
