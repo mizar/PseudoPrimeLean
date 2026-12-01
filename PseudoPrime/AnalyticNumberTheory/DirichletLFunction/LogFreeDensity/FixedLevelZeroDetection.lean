@@ -6291,4 +6291,331 @@ theorem primitive_strip_cutoff_detect {q U V : ℕ} [NeZero q] (hq : 1 < q)
   dsimp only [A]
   ring
 
+/-- Subtracting the first Graham weight leaves exactly the mixed convolution over
+indices above both the constant term and the initial cancellation interval. -/
+theorem centered_eq_mixed_tail {q U V N : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ)
+    (hN : 0 < N) (hU : 0 < U) (hUV : U ≤ V) :
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    (∑ n ∈ Finset.Icc 1 N, χ n * (n : ℂ) ^ (-s)) *
+        (∑ n ∈ Finset.Icc 1 V, w n * χ n * (n : ℂ) ^ (-s)) - w 1 =
+      ∑ n ∈ Finset.Ioc (min N U) (N * V), prefixWeightCoeff w N V n * (χ n * (n : ℂ) ^ (-s)) := by
+  intro w
+  rw [prefix_mul_weight_eq]
+  have h₁ : 1 ∈ Finset.Icc 1 (N * V) :=
+    Finset.mem_Icc.mpr ⟨le_rfl, Nat.mul_pos hN (hU.trans_le hUV)⟩
+  rw [← Finset.sum_erase_add _ _ h₁]
+  simp only [prefixWeightCoeff_eq_divisor_sum w Nat.zero_lt_one hN (hU.trans_le hUV),
+    Nat.divisors_one, Finset.sum_singleton, Nat.cast_one, map_one, Complex.one_cpow, mul_one,
+    add_sub_cancel_right]
+  apply (Finset.sum_subset _ _).symm
+  · intro n hn
+    obtain ⟨hl, hh⟩ := Finset.mem_Ioc.mp hn
+    have h := (le_min hN hU).trans_lt hl
+    exact Finset.mem_erase.mpr ⟨h.ne', Finset.mem_Icc.mpr ⟨h.le, hh⟩⟩
+  · intro n hn hd
+    obtain ⟨hne, hi⟩ := Finset.mem_erase.mp hn
+    obtain ⟨hl, hh⟩ := Finset.mem_Icc.mp hi
+    have hm := le_of_not_gt (fun h ↦ hd (Finset.mem_Ioc.mpr ⟨h, hh⟩))
+    rw [show prefixWeightCoeff w N V n = 0 from graham_prefix_coeff_zero
+      (lt_of_le_of_ne hl hne.symm) (hm.trans (min_le_left _ _)) (hm.trans (min_le_right _ _)) hUV,
+      zero_mul]
+
+/-- At each primitive zero in the rectangle, the mixed polynomial on the surviving
+support reaches half the first weight at the common explicit cutoff. -/
+theorem primitive_mixed_tail_detect {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive)
+    {s : ℂ} {σ T : ℝ} (hσ : 0 < σ) (hσ' : σ < 1)
+    (hs : σ ≤ s.re) (hs' : s.re ≤ 1) (ht : |s.im| ≤ T) (hz : χ.LFunction s = 0) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    Real.log ((V : ℝ) / U) / 2 ≤ ‖∑ n ∈ Finset.Ioc (min N U) (N * V),
+      prefixWeightCoeff w N V n * (χ n * (n : ℂ) ^ (-s))‖ := by
+  intro A N w
+  have hN : 0 < N := Nat.zero_lt_one.trans_le (le_max_left _ _)
+  rw [← centered_eq_mixed_tail χ s hN hU hUV]
+  exact primitive_strip_cutoff_detect hq hU hUV hp hσ hσ' hs hs' ht hz
+
+/-- Each primitive zero is detected by an aligned dyadic block on the common
+left edge. Both the truncation length and the number of dyadic scales are explicit. -/
+theorem primitive_mixed_block_detect {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive)
+    {s : ℂ} {σ T : ℝ} (hσ : 0 < σ) (hσ' : σ < 1)
+    (hs : σ ≤ s.re) (hs' : s.re ≤ 1) (ht : |s.im| ≤ T) (hz : χ.LFunction s = 0) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let k := Nat.clog 2 (N * V + 1)
+    ∃ l ≤ k, ∃ b : ℕ, 2 ^ l ∣ b ∧ b + 2 ^ l ≤ 2 ^ k ∧
+      Real.log ((V : ℝ) / U) / 2 ≤ ((k : ℝ) + 1) *
+        ‖∑ n ∈ (Finset.Ico b (b + 2 ^ l)).filter (fun n ↦ min N U < n ∧ n ≤ N * V),
+          prefixWeightCoeff w N V n * (χ n * (n : ℂ) ^ (-(⟨σ, s.im⟩ : ℂ)))‖ := by
+  intro A N w k
+  obtain ⟨l, hl, b, hb, hend, hm⟩ := dirichlet_tail_dyadic_le
+    (fun n ↦ prefixWeightCoeff w N V n * χ n) (min N U) (N * V) k s hs
+    (Nat.le_pow_clog (by decide) _)
+  simp only [mul_assoc] at hm
+  exact ⟨l, hl, b, hb, hend,
+    (primitive_mixed_tail_detect hq hU hUV hp hσ hσ' hs hs' ht hz).trans hm⟩
+
+/-- Splitting the complex power on a positive support gives a hybrid polynomial
+for arbitrary complex coefficients on the sampling line. -/
+theorem weighted_line_eq_hybrid {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (w : ℕ → ℂ) (σ t : ℝ) (S : Finset ℕ) (hS : ∀ n ∈ S, 0 < n) :
+    (∑ n ∈ S, w n *
+      (χ n * (n : ℂ) ^ (-(⟨σ, t⟩ : ℂ)))) =
+      hybridDirichletPoly S (fun n ↦ (w n * (n : ℂ) ^ (-(σ : ℂ))) * χ n) t := by
+  unfold hybridDirichletPoly
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  have hz : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (hS n hn).ne'
+  have he : -(⟨σ, t⟩ : ℂ) = -(σ : ℂ) + (-(t : ℂ) * Complex.I) := by
+    apply Complex.ext <;> simp only [Complex.neg_re, Complex.neg_im, Complex.add_re,
+      Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_re, Complex.ofReal_im, neg_zero, mul_zero, mul_one, sub_zero, zero_add,
+      add_zero]
+  rw [he, Complex.cpow_add _ _ hz, Complex.cpow_def_of_ne_zero hz (-(t : ℂ) * Complex.I),
+    ← Complex.natCast_log]
+  simp only [Complex.ofReal_neg, Complex.ofReal_mul]
+  ring_nf
+
+/-- Count primitive zeros with multiplicity by summing the squared mixed coefficients
+and their logarithmic derivative weights on the surviving support. -/
+theorem primitive_mixed_order_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U < V) (T r σ : ℝ) (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ < 1) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hZ : ∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let k := Nat.clog 2 (N * V + 1)
+    let X := N * V
+    let a := fun n : ℕ ↦ prefixWeightCoeff w N V n * (n : ℂ) ^ (-(σ : ℂ))
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    r * ((∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) *
+      (Real.log ((V : ℝ) / U) / 2 / ((k : ℝ) + 1)) ^ 2) ≤
+      ((k : ℝ) + 1) * (B * (C * ∑ n ∈ Finset.Ioc (min N U) X, ‖a n‖ ^ 2) +
+        2 * r ^ 2 * (B * (C *
+          ∑ n ∈ Finset.Ioc (min N U) X, ‖-Complex.I * (Real.log n : ℂ) * a n‖ ^ 2))) := by
+  intro A N w k X a B C
+  have hp₀ : Z 1 = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun ρ hρ ↦
+    primitive_ne_principal hq (hZ 1 ρ hρ).1 rfl
+  apply fixed_level_dyadic_order_le hq _ (Finset.Ioc_subset_Ioc_left (Nat.zero_le (min N U))) k
+    T r σ _ hT hr hr' hlo hhi.le (sq_nonneg _) Z hp₀ (fun χ ρ hρ ↦ (hZ χ ρ hρ).2)
+  intro χ s hs
+  obtain ⟨hχ, hσ, h₁, ht, hz⟩ := hZ χ s hs
+  have hpos : 0 < σ := (by norm_num only : (0 : ℝ) < 73 / 125).trans_le hlo
+  have hL : χ.LFunction s = 0 := by
+    rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ s (Or.inl
+      (fun he ↦ (hpos.trans_le hσ).ne' (congrArg Complex.re he))), hz, zero_div]
+  obtain ⟨l, hl, b, ⟨j, rfl⟩, _, hb⟩ := primitive_mixed_block_detect (T := T) hq hU hUV.le hχ
+    hpos hhi hσ h₁ (by linarith only [ht, hr]) hL
+  let D := (Finset.Ioc (min N U) X).filter (fun n ↦ n / 2 ^ l = j)
+  have hp : 0 < (2 : ℕ) ^ l := pow_pos (by decide) _
+  have he : (Finset.Ico (2 ^ l * j) (2 ^ l * j + 2 ^ l)).filter
+      (fun n ↦ min N U < n ∧ n ≤ X) = D := by
+    ext n
+    simp only [D, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Ico]
+    have hd : n / 2 ^ l = j ↔ 2 ^ l * j ≤ n ∧ n < 2 ^ l * j + 2 ^ l := by
+      rw [le_antisymm_iff, Nat.div_le_iff_le_mul_add_pred hp, Nat.le_div_iff_mul_le hp,
+        Nat.mul_comm j]
+      omega
+    rw [hd, and_comm]
+  rw [he, weighted_line_eq_hybrid χ (prefixWeightCoeff w N V) σ s.im D (fun n hn ↦
+    (Nat.zero_le _).trans_lt (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).1)] at hb
+  have hL := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
+  have hn : D.Nonempty := by
+    by_contra h
+    rw [Finset.not_nonempty_iff_eq_empty.mp h, hybridDirichletPoly, Finset.sum_empty,
+      norm_zero, mul_zero] at hb
+    linarith only [hL, hb]
+  obtain ⟨n, hn⟩ := hn
+  obtain ⟨hnX, hj⟩ := Finset.mem_filter.mp hn
+  refine ⟨l, hl, j, hj ▸ (Nat.div_le_self n _).trans (Finset.mem_Ioc.mp hnX).2, ?_⟩
+  apply pow_le_pow_left₀ (div_nonneg (half_pos hL).le (by positivity))
+  exact (div_le_iff₀ (by positivity)).mpr (hb.trans_eq (mul_comm _ _))
+
+/-- On positive integer indices at most X, differentiating a hybrid polynomial costs
+at most the square of log X in its coefficient energy. -/
+theorem mixed_log_energy_le (a : ℕ → ℂ) (L X : ℕ) :
+    (∑ n ∈ Finset.Ioc L X, ‖-Complex.I * (Real.log n : ℂ) * a n‖ ^ 2) ≤
+      Real.log X ^ 2 * ∑ n ∈ Finset.Ioc L X, ‖a n‖ ^ 2 := by
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun n hn ↦ ?_
+  obtain ⟨hnL, hnX⟩ := Finset.mem_Ioc.mp hn
+  have hn₀ := (Nat.zero_le L).trans_lt hnL
+  have hl := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr hn₀)
+  simp only [norm_mul, norm_neg, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hl, one_mul, mul_pow]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hl
+    (Real.log_le_log (Nat.cast_pos.mpr hn₀) (Nat.cast_le.mpr hnX)) 2) (sq_nonneg _)
+
+/-- The multiplicity count for the primitive mixed detector is bounded by one
+coefficient energy, with the logarithmic derivative cost and sampling threshold explicit. -/
+theorem primitive_mixed_count_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U < V) (T r σ : ℝ) (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ < 1) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hZ : ∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let k := Nat.clog 2 (N * V + 1)
+    let X := N * V
+    let a := fun n : ℕ ↦ prefixWeightCoeff w N V n * (n : ℂ) ^ (-(σ : ℂ))
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let E := ∑ n ∈ Finset.Ioc (min N U) X, ‖a n‖ ^ 2
+    let D := Real.log ((V : ℝ) / U) / 2 / ((k : ℝ) + 1)
+    (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      (((k : ℝ) + 1) * B * C * (1 + 2 * r ^ 2 * Real.log X ^ 2) * E) / (r * D ^ 2) := by
+  intro A N w k X a B C E D
+  have hL := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
+  have hD : 0 < D := by dsimp only [D]; positivity
+  have hB : 0 ≤ B := by
+    apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
+  have hC : 0 ≤ C := by dsimp only [C]; positivity
+  apply (le_div_iff₀ (mul_pos hr (sq_pos_of_pos hD))).2
+  rw [mul_left_comm]
+  apply (primitive_mixed_order_le hq hU hUV T r σ hT hr hr' hlo hhi Z hZ).trans
+  have hd := mixed_log_energy_le a (min N U) X
+  apply le_trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left hd hC) hB) (by positivity))) (by positivity))
+  change ((k : ℝ) + 1) * (B * (C * E) + 2 * r ^ 2 * (B * (C * (Real.log X ^ 2 * E)))) ≤ _
+  exact le_of_eq (by ring)
+
+/-- The squared mixed coefficients have linear prefix growth uniformly in the
+unweighted prefix length, by injecting each factor pair into its weighted divisor. -/
+theorem mixed_coeff_prefix_le {U V : ℕ} (hU : 0 < U) (hUV : U ≤ V) (N X : ℕ) :
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let L := Real.log ((V : ℝ) / U)
+    (∑ n ∈ Finset.Ioc 0 X, ‖prefixWeightCoeff w N V n‖ ^ 2) ≤
+      (L ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3) * X := by
+  intro w L
+  have hL : 0 ≤ L := Real.log_nonneg ((one_le_div (Nat.cast_pos.mpr hU)).2 (Nat.cast_le.mpr hUV))
+  let F (n : ℕ) := ((Finset.Icc 1 N) ×ˢ (Finset.Icc 1 V)).filter (fun p ↦ p.1 * p.2 = n)
+  let D (n : ℕ) := (Finset.Icc 1 V).filter (fun d ↦ d ∣ n)
+  have hcard (n : ℕ) : (F n).card ≤ (D n).card := by
+    apply Finset.card_le_card_of_injOn Prod.snd
+    · intro p hp
+      obtain ⟨hm, he⟩ := Finset.mem_filter.mp hp
+      exact Finset.mem_filter.mpr ⟨(Finset.mem_product.mp hm).2,
+        ⟨p.1, he.symm.trans (Nat.mul_comm ..)⟩⟩
+    · intro p hp b hb he
+      obtain ⟨hm, hh⟩ := Finset.mem_filter.mp hp
+      apply Prod.ext _ he
+      apply Nat.eq_of_mul_eq_mul_right (Finset.mem_Icc.mp (Finset.mem_product.mp hm).2).1
+      exact hh.trans (he ▸ (Finset.mem_filter.mp hb).2.symm)
+  have hc (n : ℕ) : ‖prefixWeightCoeff w N V n‖ ≤ (D n).card * L := by
+    apply (norm_sum_le _ _).trans
+    apply le_trans _ (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hcard n)) hL)
+    rw [← nsmul_eq_mul, ← Finset.sum_const]
+    refine Finset.sum_le_sum fun p hp ↦ ?_
+    have hd := Finset.mem_Icc.mp (Finset.mem_product.mp (Finset.mem_filter.mp hp).1).2
+    exact (Complex.norm_real _).le.trans (Arithmetic.abs_grahamWeight_le hU hUV hd.1 hd.2)
+  apply le_trans (Finset.sum_le_sum (fun n (_ : n ∈ Finset.Ioc 0 X) ↦
+    (pow_le_pow_left₀ (norm_nonneg _) (hc n) 2).trans_eq (by rw [mul_pow, mul_comm])))
+  rw [← Finset.mul_sum]
+  exact (mul_le_mul_of_nonneg_left (Arithmetic.short_divisor_count_square_le X V)
+    (sq_nonneg L)).trans_eq (by ring)
+
+/-- Partial summation of a linear coefficient bound gives a power-saving tail above U. -/
+private theorem complex_energy_of_prefix (c : ℕ → ℂ) {U X : ℕ} (hU : 0 < U) (hUX : U ≤ X)
+    {σ A B : ℝ} (hs : 1 / 2 < σ) (ha : 0 ≤ A)
+    (hF : ∀ n : ℕ, (∑ j ∈ Finset.Ioc 0 n, ‖c j‖ ^ 2)
+      ≤ A * n + B) :
+    (∑ n ∈ Finset.Ioc U X, ‖c n * (n : ℂ) ^ (-(σ : ℂ))‖ ^ 2) ≤
+      (A * U + B) * (U : ℝ) ^ (-2 * σ) +
+        A * ((U : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1)) := by
+  let f (n : ℕ) := ‖c n‖ ^ 2
+  let w (n : ℕ) := (n : ℝ) ^ (-2 * σ)
+  have hu := Nat.cast_pos (α := ℝ).mpr hU
+  have hex : -2 * σ < -1 := by linarith only [hs]
+  have hpow {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : y ^ (-2 * σ) ≤ x ^ (-2 * σ) :=
+    Real.rpow_le_rpow_of_nonpos hx hxy (by linarith only [hex])
+  have hsum := weighted_tail_of_prefix f w U A B
+    (fun n hn ↦ hpow (hu.trans_le (Nat.cast_le.mpr hn)) (Nat.cast_le.mpr (Nat.le_succ n)))
+    (fun n ↦ Real.rpow_nonneg (Nat.cast_nonneg _) _) (fun n ↦ sq_nonneg _)
+    hF X hUX
+  have he (n : ℕ) (hn : n ∈ Finset.Ioc U X) : ‖c n * (n : ℂ) ^ (-(σ : ℂ))‖ ^ 2 = f n * w n := by
+    have hn₀ := Nat.cast_pos (α := ℝ).mpr (hU.trans (Finset.mem_Ioc.mp hn).1)
+    rw [norm_mul, mul_pow]
+    have hnorm := Complex.norm_cpow_eq_rpow_re_of_pos hn₀ (-(σ : ℂ))
+    simp only [Complex.ofReal_natCast, Complex.neg_re, Complex.ofReal_re] at hnorm
+    rw [hnorm, ← Real.rpow_mul_natCast (Nat.cast_nonneg n)]
+    simp only [f, w, Nat.cast_ofNat, neg_mul, mul_comm σ]
+  rw [Finset.sum_congr rfl he]
+  apply hsum.trans
+  apply add_le_add_right (mul_le_mul_of_nonneg_left _ ha)
+  have hm : AntitoneOn (fun x : ℝ ↦ x ^ (-2 * σ)) (Set.Icc (U : ℝ) X) :=
+    fun _ hx _ _ hxy ↦ hpow (hu.trans_le hx.1) hxy
+  have hi := hm.sum_Ico_le_integral (integrableOn_Ioi_rpow_of_lt hex hu)
+    (fun x hx ↦ Real.rpow_nonneg (hu.trans hx).le _)
+  rw [integral_Ioi_rpow_of_lt hex hu, show -2 * σ + 1 = 1 - 2 * σ by ring,
+    show 1 - 2 * σ = -(2 * σ - 1) by ring, neg_div_neg_eq] at hi
+  simpa only [Finset.sum_Ico_add' (fun n ↦ w n), Finset.Ico_add_one_add_one_eq_Ioc, w,
+    neg_sub] using hi
+
+/-- Above the cancellation interval the mixed coefficient energy is bounded explicitly
+by harmonic sums and powers of its lower endpoint for real parts greater than one half. -/
+theorem mixed_coeff_tail_le {U V N X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hN : 0 < N)
+    (hX : min N U ≤ X) {σ : ℝ} (hs : 1 / 2 < σ) :
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
+    let L := min N U
+    (∑ n ∈ Finset.Ioc L X, ‖prefixWeightCoeff w N V n * (n : ℂ) ^ (-(σ : ℂ))‖ ^ 2) ≤
+      (A * L) * (L : ℝ) ^ (-2 * σ) + A * ((L : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1)) := by
+  intro w A L
+  have ha : 0 ≤ A := by dsimp only [A]; positivity
+  simpa only [add_zero] using complex_energy_of_prefix (prefixWeightCoeff w N V)
+    (lt_min hN hU) hX hs ha (B := 0) (fun n ↦ (mixed_coeff_prefix_le hU hUV N n).trans_eq
+      (add_zero _).symm)
+
+/-- An explicit multiplicity bound for primitive zeros in the strip. The squared
+logarithmic width cancels between the mixed coefficient energy and the detection threshold. -/
+theorem primitive_mixed_explicit_le {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U < V) (T r σ : ℝ) (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ < 1) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hZ : ∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let k := Nat.clog 2 (N * V + 1)
+    let X := N * V
+    let B := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    let L := (min N U : ℕ)
+    let H := ∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)
+    (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      4 * ((k : ℝ) + 1) ^ 3 * B * C * (1 + 2 * r ^ 2 * Real.log X ^ 2) * H ^ 3 *
+        ((L : ℝ) ^ (1 - 2 * σ) * (1 + 1 / (2 * σ - 1))) / r := by
+  intro A N k X B C L H
+  let W := Real.log ((V : ℝ) / U)
+  have hw : 0 < W := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
+  have hk : 0 < (k : ℝ) + 1 := by positivity
+  have hN : 0 < N := Nat.zero_lt_one.trans_le (le_max_left _ _)
+  have hLX : L ≤ X := (min_le_left N U).trans (Nat.le_mul_of_pos_right N (hU.trans hUV))
+  have hl : 0 < (L : ℝ) := Nat.cast_pos.mpr (lt_min hN hU)
+  have hs : 1 / 2 < σ := by linarith only [hlo]
+  have hB : 0 ≤ B := by
+    apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
+  have hC : 0 ≤ C := by dsimp only [C]; positivity
+  have he := mixed_coeff_tail_le hU hUV.le hN hLX hs
+  apply (primitive_mixed_count_le hq hU hUV T r σ hT hr hr' hlo hhi Z hZ).trans
+  apply le_trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left he (by positivity))
+    (by positivity))
+  change ((k : ℝ) + 1) * B * C * (1 + 2 * r ^ 2 * Real.log X ^ 2) *
+    ((W ^ 2 * H ^ 3 * L) * (L : ℝ) ^ (-2 * σ) +
+      W ^ 2 * H ^ 3 * ((L : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1))) / (r * (W / 2 / (k + 1)) ^ 2) ≤ _
+  have hex : (L : ℝ) ^ (1 - 2 * σ) = L * (L : ℝ) ^ (-2 * σ) := by
+    rw [sub_eq_add_neg, Real.rpow_add hl, Real.rpow_one, neg_mul]
+  rw [hex]
+  apply le_of_eq
+  field_simp [hw.ne', hk.ne']
+  ring
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
