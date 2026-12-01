@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.NumberTheory.Real.GoldenRatio
+import PseudoPrime.Analysis.LogTaylorBounds
 
 /-! # Rational margins for the asymptotic seed parameters -/
 
@@ -260,6 +261,48 @@ theorem exists_unconditional_seed_parameters {A : ℝ}
   obtain ⟨_, ⟨r, hr, rfl⟩, h⟩ := exists_lt_of_csInf_lt (hn.image _) hA
   refine ⟨r, hr, exists_seed_parameters hr.1 hr.2 (by norm_num only) (by norm_num only) ?_⟩
   rwa [show (1 - 5 / 12) * (r / (5 / 12)) = 7 / 5 * r by ring]
+
+/-- The unconditional variational threshold lies strictly between 2.30130172259
+and 2.30130172261. Polynomial signs bracket the optimizer, and rational Taylor
+certificates at the two endpoints bound its reciprocal logarithm. -/
+theorem unconditional_coefficient_interval :
+    sInf ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2)) ∈
+      Set.Ioo (230130172259 / 100000000000) (230130172261 / 100000000000) := by
+  let f (p : ℝ) := p ^ 5 - (1 - p) ^ 12
+  have hf : Continuous f := by unfold f; fun_prop
+  let l : ℝ := 352435369898 / 1000000000000
+  let u : ℝ := 352435369899 / 1000000000000
+  have hz : 0 ∈ Set.Icc (f l) (f u) := by constructor <;> norm_num only [f, l, u]
+  obtain ⟨p, hp, hroot⟩ := intermediate_value_Icc (by norm_num only [l, u]) hf.continuousOn hz
+  have hp' : p ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨(by norm_num only [l] : 0 ≤ l).trans hp.1, hp.2.trans (by norm_num only [u])⟩
+  rw [unconditional_entropy_coefficient_inf hp' (sub_eq_zero.mp hroot)]
+  have hlo := (Analysis.rationalLogIntervalCheck_sound (by decide +kernel :
+    Analysis.rationalLogIntervalCheck (647564630101 / 1000000000000) 0 34
+      (-434536675562 / 1000000000000) 0 = true)).1
+  have hhi := (Analysis.rationalLogIntervalCheck_sound (by decide +kernel :
+    Analysis.rationalLogIntervalCheck (647564630102 / 1000000000000) 0 34
+      (-1) (-434536675560 / 1000000000000) = true)).2
+  norm_num only [Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat] at hlo hhi
+  have hl := Real.log_le_log (by norm_num only [u] : 0 < 1 - u) (sub_le_sub_left hp.2 1)
+  have hu := Real.log_le_log ((by norm_num only [u] : 0 < 1 - u).trans_le
+    (sub_le_sub_left hp.2 1)) (sub_le_sub_left hp.1 1)
+  norm_num only [l, u] at hl hu
+  have hpos : 0 < -Real.log (1 - p) := by linarith only [hu, hhi]
+  constructor
+  · apply (lt_div_iff₀ hpos).mpr
+    linarith only [hl, hlo]
+  · apply (div_lt_iff₀ hpos).mpr
+    linarith only [hu, hhi]
+
+/-- The rational coefficient 2.30131 admits simultaneous strict seed-count and
+size margins below the limiting distribution exponent 5/12. -/
+theorem seed_parameters_230131 :
+    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2), ∃ θ α η K : ℝ, 0 < θ ∧ θ < 5 / 12 ∧ 0 < α ∧ α < 1 ∧
+      0 < η ∧ 1 < α * seedEntropy r * K ∧
+      (1 + (1 - θ) * (r / θ + η)) * K < 230131 / 100000 := by
+  exact exists_unconditional_seed_parameters
+    (unconditional_coefficient_interval.2.trans (by norm_num only))
 
 /-- Above the reciprocal logarithm of the golden ratio there are strict seed margins
 with distribution exponent below one half and a retained fraction attaining the minimum. -/
