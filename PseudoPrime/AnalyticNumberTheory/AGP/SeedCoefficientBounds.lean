@@ -138,6 +138,77 @@ theorem grh_entropy_coefficient_inf :
       1 / Real.log Real.goldenRatio := by
   exact grh_entropy_coefficient_min.csInf_eq
 
+/-- The unconditional variational coefficient is attained at a retained fraction
+satisfying `p^5 = (1-p)^12`. The polynomial sign change locates it between one
+third and two fifths, and the entropy tangent certifies global minimality. -/
+theorem unconditional_entropy_coefficient_min :
+    ∃ p ∈ Set.Icc (1 / 3 : ℝ) (2 / 5), p ^ 5 = (1 - p) ^ 12 ∧
+      IsLeast ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2))
+        (1 / (-Real.log (1 - p))) := by
+  let f (p : ℝ) := p ^ 5 - (1 - p) ^ 12
+  have hf : Continuous f := by unfold f; fun_prop
+  have hz : 0 ∈ Set.Icc (f (1 / 3)) (f (2 / 5)) := by
+    constructor <;> norm_num only [f]
+  obtain ⟨p, hp, hroot⟩ := intermediate_value_Icc (by norm_num only) hf.continuousOn hz
+  have hpow := sub_eq_zero.mp hroot
+  have hp₀ : 0 < p := (by norm_num only : (0 : ℝ) < 1 / 3).trans_le hp.1
+  have hp₂ : p < 1 / 2 := hp.2.trans_lt (by norm_num only)
+  have hp₁ : p < 1 := hp₂.trans (by norm_num only)
+  have hlog := congrArg Real.log hpow
+  rw [Real.log_pow, Real.log_pow] at hlog
+  have htangent (r : ℝ) : -(r * Real.log p + (1 - r) * Real.log (1 - p)) =
+      (1 + 7 / 5 * r) * (-Real.log (1 - p)) := by
+    have h : Real.log p = 12 / 5 * Real.log (1 - p) := by
+      norm_num only [Nat.cast_ofNat] at hlog
+      linarith only [hlog]
+    rw [h]
+    ring
+  have hl := neg_pos.mpr (Real.log_neg (sub_pos.mpr hp₁) (sub_lt_self 1 hp₀))
+  refine ⟨p, hp, hpow, ⟨p, ⟨hp₀, hp₂⟩, ?_⟩, ?_⟩
+  · have he : seedEntropy p = _ := htangent p
+    change (1 + 7 / 5 * p) / seedEntropy p = _
+    rw [he, ← div_div, div_self (by linarith only [hp₀] : 1 + 7 / 5 * p ≠ 0)]
+  · rintro _ ⟨r, ⟨hr, hr₂⟩, rfl⟩
+    have hr₁ : r < 1 := hr₂.trans (by norm_num only)
+    have hpos : 0 < seedEntropy r := by
+      unfold seedEntropy
+      exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr₁))
+        (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
+          (sub_lt_self 1 hr))))
+    apply (div_le_div_iff₀ hl hpos).mpr
+    rw [one_mul]
+    exact (seedEntropy_le_crossEntropy hr hr₁ hp₀ hp₁).trans_eq (htangent r)
+
+/-- The polynomial characterizing the unconditional optimum has at most one
+root in the unit interval: the left power increases and the right power decreases. -/
+theorem seed_fraction_unique {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1)
+    (hq : q ∈ Set.Icc (0 : ℝ) 1) (he : p ^ 5 = (1 - p) ^ 12)
+    (hf : q ^ 5 = (1 - q) ^ 12) : p = q := by
+  have mono {x y : ℝ} (hx : 0 ≤ x) (hy : y ≤ 1) (h : x < y) :
+      x ^ 5 - (1 - x) ^ 12 < y ^ 5 - (1 - y) ^ 12 := by
+    linarith only [pow_lt_pow_left₀ h hx (by decide : (5 : ℕ) ≠ 0),
+      pow_le_pow_left₀ (sub_nonneg.mpr hy) (sub_le_sub_left h.le 1) 12]
+  apply le_antisymm
+  · by_contra! h
+    have hm := mono hq.1 hp.2 h
+    rw [he, hf, sub_self, sub_self] at hm
+    exact (lt_irrefl _) hm
+  · by_contra! h
+    have hm := mono hp.1 hq.2 h
+    rw [he, hf, sub_self, sub_self] at hm
+    exact (lt_irrefl _) hm
+
+/-- At the unique optimizing fraction the reciprocal logarithm gives the exact
+infimum used by the unconditional seed parameter theorem. -/
+theorem unconditional_entropy_coefficient_inf {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1)
+    (he : p ^ 5 = (1 - p) ^ 12) :
+    sInf ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2)) =
+      1 / (-Real.log (1 - p)) := by
+  obtain ⟨q, hq, hf, hmin⟩ := unconditional_entropy_coefficient_min
+  have hq' : q ∈ Set.Icc (0 : ℝ) 1 := ⟨(by norm_num only : (0 : ℝ) ≤ 1 / 3).trans hq.1,
+    hq.2.trans (by norm_num only)⟩
+  exact seed_fraction_unique hp hq' he hf ▸ hmin.csInf_eq
+
 /-- A strict coefficient margin at the limiting distribution exponent survives simultaneous
 losses in distribution, retained entropy, and seed size. The scale K then satisfies both
 strict inequalities needed for rounding. -/
