@@ -5594,4 +5594,385 @@ theorem prime_primitive_central_floor {q : ℕ} [NeZero q] (hp : q.Prime) (hq : 
   rw [prime_primitive_card hp] at h
   exact primitive_central_power_floor (Nat.one_le_cast.mpr hp.one_le) h ha has hN hU hUX
 
+/-- The coefficient at k in the square of a weighted length-N Dirichlet polynomial,
+formed by summing over ordered factor pairs in the original support. -/
+noncomputable def weightedPairCoeff (w : ℕ → ℂ) (N k : ℕ) : ℂ :=
+  ∑ p ∈ ((Finset.Icc 1 N) ×ˢ (Finset.Icc 1 N)).filter (fun p ↦ p.1 * p.2 = k), w p.1 * w p.2
+
+/-- Squaring the weighted character polynomial gives its ordered-pair convolution. -/
+theorem weighted_sq_eq_pair_sum {q : ℕ} (χ : DirichletCharacter ℂ q) (w : ℕ → ℂ)
+    (N : ℕ) (s : ℂ) :
+    (∑ n ∈ Finset.Icc 1 N, w n * χ n * (n : ℂ) ^ (-s)) ^ 2 =
+      ∑ k ∈ Finset.Icc 1 (N ^ 2), weightedPairCoeff w N k * (χ k * (k : ℂ) ^ (-s)) := by
+  let S := Finset.Icc 1 N
+  let f (k : ℕ) := χ k * (k : ℂ) ^ (-s)
+  have hm (m n : ℕ) : f m * f n = f (m * n) := by
+    simp only [f, Nat.cast_mul, map_mul, Complex.natCast_mul_cpow]
+    ring
+  have hmap (p : ℕ × ℕ) (hp : p ∈ S ×ˢ S) : p.1 * p.2 ∈ Finset.Icc 1 (N ^ 2) := by
+    obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hp
+    exact Finset.mem_Icc.mpr ⟨Nat.mul_pos (Finset.mem_Icc.mp h₁).1 (Finset.mem_Icc.mp h₂).1,
+      (Nat.mul_le_mul (Finset.mem_Icc.mp h₁).2 (Finset.mem_Icc.mp h₂).2).trans_eq (sq N).symm⟩
+  change (∑ n ∈ S, w n * χ n * (n : ℂ) ^ (-s)) ^ 2 = _
+  simp_rw [mul_assoc (w _) (χ _) _]
+  change (∑ n ∈ S, w n * f n) ^ 2 = _
+  rw [sq, Finset.sum_mul_sum]
+  simp_rw [mul_mul_mul_comm (w _) (f _) (w _) (f _), hm]
+  rw [← Finset.sum_product S S (fun p ↦ (w p.1 * w p.2) * f (p.1 * p.2)),
+    ← Finset.sum_fiberwise_of_maps_to hmap]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  calc
+    _ = ∑ p ∈ (S ×ˢ S).filter (fun p ↦ p.1 * p.2 = k), (w p.1 * w p.2) * f k :=
+      Finset.sum_congr rfl fun p hp ↦ congrArg (fun j ↦ (w p.1 * w p.2) * f j)
+        (Finset.mem_filter.mp hp).2
+    _ = _ := by rw [← Finset.sum_mul]; rfl
+
+/-- At fixed modulus the fourth moment of weighted length-N character polynomials is bounded
+by the hybrid mean-square length factor at N² times the squared pair-count energy. -/
+theorem weighted_fourth_hybrid_le {q : ℕ} [NeZero q] (w : ℕ → ℂ)
+    (N : ℕ) (a T : ℝ) (hT : 1 ≤ T) :
+    let P := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 N, w n * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let b := fun n : ℕ ↦ weightedPairCoeff w N n * (n : ℂ) ^ (-(a : ℂ))
+    (∑ χ, ∫ t in (-T)..T, ‖P χ t‖ ^ 4) ≤
+      8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+        ∑ n ∈ Finset.Icc 1 (N ^ 2), ‖b n‖ ^ 2 := by
+  intro P b
+  let S := Finset.Icc 1 (N ^ 2)
+  have he (χ : DirichletCharacter ℂ q) (t : ℝ) :
+      (P χ t) ^ 2 = hybridDirichletPoly S (fun n ↦ b n * χ n) t := by
+    rw [show P χ t ^ 2 = _ from weighted_sq_eq_pair_sum χ w N ⟨a, t⟩, hybridDirichletPoly]
+    refine Finset.sum_congr rfl fun n hn ↦ ?_
+    have h₀ : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Finset.mem_Icc.mp hn).1)
+    have hz : -(⟨a, t⟩ : ℂ) = -(a : ℂ) + (-(t : ℂ) * Complex.I) := by
+      apply Complex.ext <;> simp only [Complex.neg_re, Complex.neg_im, Complex.add_re,
+        Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re,
+        Complex.ofReal_im, neg_zero, mul_zero, mul_one, sub_zero, zero_add, add_zero]
+    rw [hz, Complex.cpow_add _ _ h₀, Complex.cpow_def_of_ne_zero h₀ (-(t : ℂ) * Complex.I),
+      ← Complex.natCast_log]
+    dsimp only [b]
+    simp only [Complex.ofReal_neg, Complex.ofReal_mul]
+    ring_nf
+  have hn (χ : DirichletCharacter ℂ q) (t : ℝ) :
+      ‖P χ t‖ ^ 4 = ‖hybridDirichletPoly S (fun n ↦ b n * χ n) t‖ ^ 2 := by
+    rw [← he, norm_pow]
+    ring
+  simp only [hn]
+  exact fixed_level_hybrid_le S (fun n hn ↦ Finset.mem_Ioc.mpr (Finset.mem_Icc.mp hn)) T hT b
+
+/-- For the Graham mollifier, the hybrid fourth moment retains the signed
+convolution coefficients and has polynomial length V squared. -/
+theorem graham_fourth_convolution_le {q : ℕ} [NeZero q] (U V : ℕ) (a T : ℝ) (hT : 1 ≤ T) :
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, w n * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    (∑ χ, ∫ t in (-T)..T, ‖M χ t‖ ^ 4) ≤
+      8 * Real.pi * (6 * (V ^ 2 : ℕ) + 4 * (2 + q) * T) *
+        ∑ n ∈ Finset.Icc 1 (V ^ 2), ‖weightedPairCoeff w V n * (n : ℂ) ^ (-(a : ℂ))‖ ^ 2 := by
+  exact weighted_fourth_hybrid_le (q := q) _ V a T hT
+
+/-- Uniformly bounded weights give at most the squared weight bound per ordered factor pair. -/
+theorem weightedPairCoeff_norm_le {N : ℕ} (w : ℕ → ℂ) {B : ℝ}
+    (hw : ∀ n ∈ Finset.Icc 1 N, ‖w n‖ ≤ B) (k : ℕ) :
+    ‖weightedPairCoeff w N k‖ ≤ (prefixPairCount N k : ℝ) * B ^ 2 := by
+  apply (norm_sum_le _ _).trans
+  apply le_trans (Finset.sum_le_sum (g := fun _ ↦ B ^ 2) (fun p hp ↦ ?_))
+  · simp only [prefixPairCount, Finset.sum_const, nsmul_eq_mul, le_refl]
+  obtain ⟨hm, hn⟩ := Finset.mem_product.mp (Finset.mem_filter.mp hp).1
+  rw [norm_mul, sq]
+  exact mul_le_mul (hw _ hm) (hw _ hn) (norm_nonneg _) ((norm_nonneg _).trans (hw _ hm))
+
+/-- At real part at least one half the squared convolution energy is bounded by
+the fourth power of the weight bound and two harmonic sums. -/
+theorem weighted_pair_energy_le {N : ℕ} (w : ℕ → ℂ) {B a : ℝ} (ha : 1 / 2 ≤ a)
+    (hw : ∀ n ∈ Finset.Icc 1 N, ‖w n‖ ≤ B) :
+    (∑ k ∈ Finset.Icc 1 (N ^ 2), ‖weightedPairCoeff w N k * (k : ℂ) ^ (-(a : ℂ))‖ ^ 2) ≤
+      B ^ 4 * ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) := by
+  apply le_trans _ (mul_le_mul_of_nonneg_left (prefix_pair_energy_le N ha) (by positivity))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun k _ ↦ ?_
+  rw [norm_mul, norm_mul, Complex.norm_natCast]
+  have h := pow_le_pow_left₀ (norm_nonneg _) (weightedPairCoeff_norm_le w hw k) 2
+  rw [mul_pow]
+  exact (mul_le_mul_of_nonneg_right h (sq_nonneg _)).trans_eq (by ring)
+
+/-- The Graham mollifier fourth moment over any character family is bounded by the
+hybrid length factor at V squared, four logarithmic weights, and harmonic sums. -/
+theorem graham_fourth_harmonic_le {q U V : ℕ} [NeZero q] (hU : 0 < U) (hUV : U ≤ V)
+    {a T : ℝ} (ha : 1 / 2 ≤ a) (hT : 1 ≤ T) (S : Finset (DirichletCharacter ℂ q)) :
+    let w := fun n : ℕ ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, w n * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖M χ t‖ ^ 4) ≤
+      8 * Real.pi * (6 * (V ^ 2 : ℕ) + 4 * (2 + q) * T) *
+        (Real.log ((V : ℝ) / U) ^ 4 * ((∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3 *
+          (∑ j ∈ Finset.Icc 1 (V ^ 2), 1 / (j : ℝ)))) := by
+  intro w M
+  apply (Finset.sum_le_univ_sum_of_nonneg (fun χ ↦ intervalIntegral.integral_nonneg
+    (neg_le_self (zero_le_one.trans hT)) (fun _ _ ↦ pow_nonneg (norm_nonneg _) 4))).trans
+  apply (graham_fourth_convolution_le (q := q) U V a T hT).trans
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply weighted_pair_energy_le w ha
+  intro n hn
+  simpa only [w, Complex.norm_real, Real.norm_eq_abs] using
+    Arithmetic.abs_grahamWeight_le hU hUV (Finset.mem_Icc.mp hn).1 (Finset.mem_Icc.mp hn).2
+
+/-- For nonprincipal zeros, the mollifier factor in the local product moment can
+use the smaller of the pointwise-strip and convolution fourth-moment estimates. -/
+theorem graham_window_min_fourth_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    {U V : ℕ} (hU : 0 < U) (hUV : U ≤ V)
+    {a : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (S : Finset (DirichletCharacter ℂ q)) (hS : ∀ χ ∈ S, χ ≠ 1)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) {σ T r : ℝ} (hlo : 73 / 125 ≤ σ)
+    (hhi : σ ≤ 1) (hT : 1 ≤ T) (hr : 1 / 4 ≤ r)
+    (hZ : ∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let L := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ χ.LFunction ⟨a, t⟩
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let B := (⌈4 * r⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let G := 8 * Real.pi * (6 * (V ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      (Real.log ((V : ℝ) / U) ^ 4 * ((∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (V ^ 2), 1 / (j : ℝ))))
+    (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ∫ t in (ρ.im - r)..(ρ.im + r), ‖L χ t * M χ t‖ ^ 2) ≤ B * Real.sqrt
+        ((∑ χ ∈ S, ∫ t in (-T)..T, ‖L χ t‖ ^ 4) * min G (W ^ 2 *
+          (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) := by
+  intro L M B W G
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg (Real.log_nonneg (by
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
+    (Real.log_nonneg (by norm_num only)))
+  apply (graham_window_fourth_moments hq U V a S hS Z hlo hhi (zero_le_one.trans hT) hr hZ).trans
+  apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt _) hB
+  apply mul_le_mul_of_nonneg_left (le_min (graham_fourth_harmonic_le hU hUV ha hT S)
+    (graham_mollifier_fourth_le hU hUV ha ha' hT S))
+  exact Finset.sum_nonneg fun χ _ ↦ intervalIntegral.integral_nonneg
+    (neg_le_self (zero_le_one.trans hT)) (fun t _ ↦ by positivity)
+
+/-- For primitive characters, combine the explicit L-function fourth moment with
+both mollifier bounds on the central windows of the zero family. -/
+theorem primitive_window_min_fourth_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    {U V N : ℕ} (hN : 0 < N) (hU : 0 < U) (hUV : U ≤ V)
+    {a : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (S : Finset (DirichletCharacter ℂ q)) (hp : ∀ χ ∈ S, χ.IsPrimitive)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) {σ T r : ℝ} (hlo : 73 / 125 ≤ σ)
+    (hhi : σ ≤ 1) (hT : 1 ≤ T) (hr : 1 / 4 ≤ r)
+    (hZ : ∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let L := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ χ.LFunction ⟨a, t⟩
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let B := (⌈4 * r⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let G := 8 * Real.pi * (6 * (V ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      (Real.log ((V : ℝ) / U) ^ 4 * ((∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (V ^ 2), 1 / (j : ℝ))))
+    let E := Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    let F := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+      S.card * (2 * T * E ^ 4))
+    (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ∫ t in (ρ.im - r)..(ρ.im + r), ‖L χ t * M χ t‖ ^ 2) ≤ B * Real.sqrt
+        (F * min G (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+          (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) := by
+  intro L M B W G E F
+  have hG : 0 ≤ G := by dsimp only [G]; positivity
+  have hV := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans_le hUV))
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg (Real.log_nonneg (by
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
+    (Real.log_nonneg (by norm_num only)))
+  apply (graham_window_min_fourth_le hq hU hUV ha ha' S
+    (fun χ hχ ↦ primitive_ne_principal hq (hp χ hχ)) Z hlo hhi hT hr hZ).trans
+  apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt _) hB
+  exact mul_le_mul_of_nonneg_right (primitive_LFunction_fourth_le hq hN ha hT S hp)
+    (le_min hG (by positivity))
+
+/-- Count contour detections with multiplicity in primitive zero families using
+Pólya–Vinogradov on the central interval and the summed dyadic bound on both tails. -/
+theorem primitive_contour_count_le {q U V X N : ℕ} (hN : 0 < N) [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T R : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hR : 1 / 4 ≤ R) (hX : 0 < X)
+    {D : ℝ} (hD : 0 ≤ D) (has : a < σ) (k : ℕ) (M : ℕ → ℕ) (hM : ∀ n, 0 < M n)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let A := @Finset.filter _ (fun χ : DirichletCharacter ℂ q ↦ χ.IsPrimitive)
+      (Classical.decPred _) S
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    let C := P / ((σ - a) * a)
+    let J := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let G := 8 * Real.pi * (6 * (V ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      (Real.log ((V : ℝ) / U) ^ 4 * ((∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (V ^ 2), 1 / (j : ℝ))))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let E := Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    let H := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+      A.card * (2 * T * E ^ 4))
+    (∀ χ ∈ S, ¬χ.IsPrimitive → Z χ = ∅) →
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + R ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∀ χ ∈ S, ∀ ρ ∈ Z χ, D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y, F χ ρ y‖) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) *
+        (2 * Real.pi * D) ^ 2 ≤ 2 * ((C ^ 2 * (2 * R)) * (((⌈4 * R⌉₊ : ℝ) * J) *
+          (Real.sqrt (H * min G (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))))) +
+          ((∑ n ∈ Finset.range k,
+            Real.sqrt (primitiveShellBound q U V A.card (M n) a T B P (2 ^ n * R))) +
+            Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T (2 ^ k * R)) *
+            (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2) := by
+  classical
+  intro S A B P K F C J G W E H hempty hZ hd
+  have hr : 0 < R := by linarith only [hR]
+  have hS (χ) (hχ : χ ∈ S) : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  apply (graham_ray_pair_energy S Z hq hU hUV hX a R D ha hr hD hS
+    (fun χ hχ ρ hρ ↦ ⟨has.trans_le (hZ χ hχ ρ hρ).1, (hZ χ hχ ρ hρ).2.1⟩) hd).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  apply add_le_add _ (primitive_tail_split_le hq hU hUV ha ha' hlo hhi hT hr hX has k M hM Z hempty
+    (fun χ hχ ρ hρ ↦ by
+      obtain ⟨hl, hh, ht, hz⟩ := hZ χ hχ ρ hρ
+      exact ⟨hl, hh, by linarith only [ht, hR], hz⟩))
+  have hg := primitive_window_min_fourth_le hq hN hU hUV ha ha' A
+    (fun _ h ↦ (Finset.mem_filter.mp h).2) Z hlo hhi hT hR
+    (fun χ hχ ↦ hZ χ (Finset.mem_filter.mp hχ).1)
+  apply le_trans _ (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (by positivity)))
+  have restrict (f : DirichletCharacter ℂ q → ℂ → ℝ) :
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, f χ ρ) = ∑ χ ∈ A, ∑ ρ ∈ Z χ, f χ ρ := by
+    apply (Finset.sum_subset (Finset.filter_subset _ S) _).symm
+    intro χ hχ hn
+    rw [hempty χ hχ (fun hp ↦ hn (Finset.mem_filter.mpr ⟨hχ, hp⟩)), Finset.sum_empty]
+  rw [restrict, Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun ρ hρ ↦ ?_
+  rw [mul_left_comm (C ^ 2 * (2 * R))]
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+  have hl := (hZ χ (Finset.mem_filter.mp hχ).1 ρ hρ).1
+  have hh := (hZ χ (Finset.mem_filter.mp hχ).1 ρ hρ).2.1
+  have ha₀ : 0 < a := by linarith only [ha]
+  have hc : (X : ℝ) ^ (a - ρ.re) / (|a - ρ.re| * (1 + (a - ρ.re))) ≤ C := by
+    apply div_le_div₀ (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+      (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX) (by linarith only [hl]))
+      (mul_pos (sub_pos.mpr has) ha₀)
+    rw [abs_of_neg (sub_neg.mpr (has.trans_le hl))]
+    exact mul_le_mul (by linarith only [hl]) (by linarith only [hh]) ha₀.le
+      (by linarith only [has, hl])
+  apply mul_le_mul_of_nonneg_right _ (intervalIntegral.integral_nonneg (by linarith only [hr])
+    (fun _ _ ↦ sq_nonneg _))
+  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  exact pow_le_pow_left₀ (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+    (mul_nonneg (abs_nonneg _) (by linarith only [ha₀, hh]))) hc 2
+
+/-- For a finite family of nonprincipal zeros in the strip, bound the total multiplicity
+by combining the finite polynomial detector with the fourth-moment contour estimate.
+The positive truncation length can be chosen independently of the detector length. -/
+theorem primitive_strip_count_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    (hU : 0 < U)
+    (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k) {a σ T r : ℝ}
+    (ha : 1 / 2 ≤ a) (has : a < σ) (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hT : 1 ≤ T) (hr : 1 / 4 ≤ r) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hempty : ∀ χ, ¬χ.IsPrimitive → Z χ = ∅) (l : ℕ) (M : ℕ → ℕ) (hM : ∀ n, 0 < M n)
+     (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let S₀ := @Finset.filter _ (fun χ : DirichletCharacter ℂ q ↦ χ.IsPrimitive)
+      (Classical.decPred _) S
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let C := P / ((σ - a) * a)
+    let J := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let G := 8 * Real.pi * (6 * (V ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      (Real.log ((V : ℝ) / U) ^ 4 * ((∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (V ^ 2), 1 / (j : ℝ))))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let e := Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    let H := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+      S₀.card * (2 * T * e ^ 4))
+    let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
+    let E := (A * U) * (U : ℝ) ^ (-2 * σ) + A * ((U : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1))
+    let w := (1 / 4 : ℝ) * (D / ((k : ℝ) + 1)) ^ 2
+    let C₀ := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      (((k : ℝ) + 1) * (J * (C₀ * E) + 2 * (1 / 4 : ℝ) ^ 2 *
+        (J * (C₀ * (Real.log X ^ 2 * E))))) / w +
+      (2 * ((C ^ 2 * (2 * r)) * (((⌈4 * r⌉₊ : ℝ) * J) *
+          (Real.sqrt (H * min G (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))))) +
+          ((∑ n ∈ Finset.range l,
+            Real.sqrt (primitiveShellBound q U V S₀.card (M n) a T B P (2 ^ n * r))) +
+            Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T (2 ^ l * r)) *
+            (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2)) / (2 * Real.pi * D) ^ 2 := by
+  classical
+  intro S S₀ D B P K C J G W e H A₀ E w C₀
+  have hp : Z 1 = ∅ := hempty 1 (fun h ↦ primitive_ne_principal hq h rfl)
+  let small (χ : DirichletCharacter ℂ q) (ρ : ℂ) := ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ,
+    grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)‖ < D
+  let A χ := (Z χ).filter (small χ)
+  let L χ := (Z χ).filter (fun ρ ↦ ¬small χ ρ)
+  let m (χ : DirichletCharacter ℂ q) (ρ : ℂ) := (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
+  have hX := hU.trans_le (hUV.le.trans hVX)
+  have hX' : 1 < X := lt_of_le_of_lt hU (hUV.trans_le hVX)
+  have hD : 0 < D := div_pos (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2
+    (by exact_mod_cast hUV))) (sub_pos.mpr ((div_lt_one (by positivity)).2
+    (by exact_mod_cast hX')))) (by norm_num only)
+  have hs := graham_small_contour_family_le hq hU hUV hVX hk T (1 / 4) σ hT
+    (by norm_num only) le_rfl hlo hhi A (by simp only [A, hp, Finset.filter_empty])
+    (fun χ ρ hρ ↦ by
+      obtain ⟨h₁, h₂, h₃, h₄⟩ := hZ χ ρ (Finset.mem_filter.mp hρ).1
+      exact ⟨h₁, h₂, by linarith only [h₃, hr], h₄⟩)
+    (fun χ ρ hρ ↦ by
+      obtain ⟨h₁, h₂, _⟩ := hZ χ ρ (Finset.mem_filter.mp hρ).1
+      exact ⟨a - ρ.re, by linarith only [ha, h₂], by linarith only [has, h₁],
+        by linarith only [ha], (Finset.mem_filter.mp hρ).2⟩)
+  have hl := primitive_contour_count_le hN hq hU hUV.le ha (has.trans_le hhi) hlo hhi hT hr
+    hX hD.le has l M hM L
+    (fun χ _ hn ↦ by simp only [L, hempty χ hn, Finset.filter_empty])
+    (fun χ _ ρ hρ ↦ hZ χ ρ (Finset.mem_filter.mp hρ).1)
+    (fun _ _ _ hρ ↦ le_of_not_gt (Finset.mem_filter.mp hρ).2)
+  have hpart : (∑ χ, ∑ ρ ∈ A χ, m χ ρ) + (∑ χ, ∑ ρ ∈ L χ, m χ ρ) =
+      ∑ χ, ∑ ρ ∈ Z χ, m χ ρ := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun χ _ ↦ (Z χ).sum_filter_add_sum_filter_not (small χ) (m χ)
+  have he := Finset.sum_erase_add Finset.univ (fun χ ↦ ∑ ρ ∈ L χ, m χ ρ) (Finset.mem_univ 1)
+  simp only [L, hp, Finset.filter_empty, Finset.sum_empty, add_zero] at he
+  change (∑ χ ∈ Finset.univ.erase 1, ∑ ρ ∈ L χ, m χ ρ) * (2 * Real.pi * D) ^ 2 ≤ _ at hl
+  rw [he] at hl
+  rw [← hpart]
+  refine add_le_add ((le_div_iff₀ (show 0 < w by dsimp only [w]; positivity)).2 ?_)
+    ((le_div_iff₀ (by positivity)).2 hl)
+  dsimp only [w]
+  rw [mul_left_comm]
+  apply hs.trans
+  obtain ⟨he', hd'⟩ := graham_smoothed_energy_le hU hUV.le (hUV.le.trans hVX)
+    (by linarith only [hlo] : 1 / 2 < σ)
+  have hJ : 0 ≤ J := div_nonneg (Real.log_nonneg (by
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
+    (Real.log_nonneg (by norm_num only))
+  have hC : 0 ≤ C₀ := by dsimp only [C₀]; positivity
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  exact add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he' hC) hJ)
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd' hC) hJ)
+      (by positivity))
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
