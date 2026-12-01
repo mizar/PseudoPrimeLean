@@ -35,4 +35,22 @@ theorem finite_zero_energy_le_aux {F : ℂ → ℂ} (S : Finset ℂ) (a : ℂ �
   Analysis.ExponentialMeanSquare.energy_le_of_aux_rows S Complex.im
     (fun ρ ↦ (analyticOrderNatAt F ρ : ℝ)) h a (fun _ _ ↦ Nat.cast_nonneg _) hh hR
 
+/-- Three ordinates with adjacent gaps at least one and analytic orders at most D
+have energy at most (169/70)D times the order-weighted coefficient mass. -/
+theorem three_zero_energy_of_gaps (F : ℂ → ℂ) (ρ : Fin 3 → ℂ) (a : Fin 3 → ℂ) (D : ℕ)
+    (hg : ∀ k : Fin 2, 1 ≤ (ρ k.succ).im - (ρ k.castSucc).im)
+    (hm : ∀ i, analyticOrderNatAt F (ρ i) ≤ D) :
+    Analysis.ExponentialMeanSquare.energy (Analysis.ExponentialMeanSquare.exponentialSum
+      Finset.univ (fun i ↦ (ρ i).im) (fun i ↦ (analyticOrderNatAt F (ρ i) : ℂ) * a i)) ≤
+      (169 / 70 * (D : ℝ)) * ∑ i, (analyticOrderNatAt F (ρ i) : ℝ) * ‖a i‖ ^ 2 := by
+  apply (Analysis.ExponentialMeanSquare.energy_three_of_unit_gaps _ _ hg).trans
+  rw [mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i _
+  rw [norm_mul, Complex.norm_natCast, mul_pow, sq, ← mul_assoc (D : ℝ)]
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hm i)) (Nat.cast_nonneg _)) (sq_nonneg _)
+
 end PseudoPrime.AnalyticNumberTheory.General
