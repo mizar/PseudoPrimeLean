@@ -102,6 +102,74 @@ theorem primitive_divisor_height_bound (H : ℝ) (hH : 0 ≤ H) :
   have hb := (modulus_height_mono d j σ hs ht htH).trans (hcount d j σ hlo hhi)
   simpa only [j, Nat.sub_add_cancel hp] using hb
 
+/-- On the initial strip the primitive zero count is uniform in the conductor and
+in every nonnegative height at least a quarter below its logarithm. Small conductors
+use the fixed-height bound at the logarithmic threshold. -/
+theorem primitive_log_height_bound :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ (M : ℕ) (j : Fin M) (σ t : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      0 ≤ t → t + 1 / 4 ≤ Real.log (j.val + 1 : ℕ) →
+      primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^
+        (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  obtain ⟨Q, hQ⟩ := primitive_log_rectangle_saving
+  obtain ⟨C, hc, hC⟩ := primitive_height_bound_saving Q (Nat.cast_nonneg Q)
+  refine ⟨C, hc, ?_⟩
+  intro M j σ t hlo hhi ht hlog
+  by_cases h : Q ≤ j.val + 1
+  · exact (hQ M j h σ t hlo hhi ht hlog).trans
+      (le_mul_of_one_le_left (Real.rpow_nonneg (Nat.cast_nonneg _) _) hc)
+  · have hcast : ((j.val + 1 : ℕ) : ℝ) ≤ Q := Nat.cast_le.mpr (Nat.le_of_not_ge h)
+    have hsmall := Real.log_le_sub_one_of_pos (Nat.cast_pos.mpr (Nat.succ_pos j.val) :
+      0 < ((j.val + 1 : ℕ) : ℝ))
+    exact (modulus_height_mono M j σ (by linarith only [hhi]) ht
+      (by linarith only [hcast, hsmall, hlog] : t ≤ (Q : ℝ))).trans (hC M j σ hlo hhi)
+
+/-- For each divisor choose a height below its own logarithmic cutoff, or omit
+the conductor. The summed initial-strip count preserves the initial density exponent. -/
+theorem divisor_log_height_bound :
+    ∃ K : ℝ, 0 < K ∧ ∀ (q : ℕ) (σ : ℝ) (t : ℕ → ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      (∑ d ∈ q.divisors, if h : 0 < d ∧ 0 ≤ t d ∧ t d + 1 / 4 ≤ Real.log d then
+        primitiveHeightZeros d ⟨d - 1, Nat.pred_lt h.1.ne'⟩ σ (t d) else 0) ≤
+        K * (q : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  obtain ⟨C, hc, hC⟩ := primitive_log_height_bound
+  obtain ⟨D, hd, hD⟩ := divisor_sum_density_loss
+  refine ⟨D * C, mul_pos hd (zero_lt_one.trans_le hc), ?_⟩
+  intro q σ t hlo hhi
+  rw [← sub_add_cancel (2401 / 1000 * (1 - σ)) (1 / 2000)]
+  apply hD q _ C _ (by linarith only [hhi]) (zero_le_one.trans hc)
+  intro d _
+  split_ifs with h
+  · let j : Fin d := ⟨d - 1, Nat.pred_lt h.1.ne'⟩
+    have he : j.val + 1 = d := Nat.sub_add_cancel h.1
+    have hb := hC d j σ (t d) hlo hhi h.2.1 (by rw [he]; exact h.2.2)
+    simpa only [he] using hb
+  · exact mul_nonneg (zero_le_one.trans hc) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+
+/-- At level at most x^(83/200), multiplying the divisor count by the largest
+power weight in a strip cell of width 1/1000 leaves a uniform power saving. -/
+theorem divisor_log_cell_power :
+    ∃ K : ℝ, 0 < K ∧ ∀ (q : ℕ) (x σ : ℝ) (t : ℕ → ℝ), 1 ≤ x →
+      (q : ℝ) ≤ x ^ (83 / 200 : ℝ) → 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      (∑ d ∈ q.divisors, if h : 0 < d ∧ 0 ≤ t d ∧ t d + 1 / 4 ≤ Real.log d then
+        primitiveHeightZeros d ⟨d - 1, Nat.pred_lt h.1.ne'⟩ σ (t d) else 0) *
+        x ^ (σ + 1 / 1000) ≤ K * x ^ (1 - 1 / 4000 : ℝ) := by
+  obtain ⟨K, hk, hK⟩ := divisor_log_height_bound
+  refine ⟨K, hk, ?_⟩
+  intro q x σ t hx hq hlo hhi
+  let a := 2401 / 1000 * (1 - σ)
+  have ha : 0 ≤ a := by dsimp only [a]; linarith only [hhi]
+  have hp := Real.rpow_le_rpow (Nat.cast_nonneg q) hq ha
+  have hx' := zero_lt_one.trans_le hx
+  rw [← Real.rpow_mul hx'.le] at hp
+  have he : 83 / 200 * a + (σ + 1 / 1000) ≤ 1 - 1 / 4000 := by
+    dsimp only [a]
+    linarith only [hhi]
+  calc
+    _ ≤ (K * x ^ (83 / 200 * a)) * x ^ (σ + 1 / 1000) :=
+      mul_le_mul_of_nonneg_right ((hK q σ t hlo hhi).trans (mul_le_mul_of_nonneg_left hp hk.le))
+        (Real.rpow_nonneg hx'.le _)
+    _ = K * x ^ (83 / 200 * a + (σ + 1 / 1000)) := by rw [mul_assoc, ← Real.rpow_add hx']
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx he) hk.le
+
 /-- Filtering the occurrence ledger by divisibility of its conductor sums exactly the
 primitive rectangle counts at the selected indices, including all multiplicities. -/
 theorem divisor_ledger_card (R n : ℕ) (σ : ℝ) (T : ℕ) :
@@ -120,6 +188,298 @@ theorem divisor_ledger_card (R n : ℕ) (σ : ℝ) (T : ℕ) :
     · exact (completedMultiplicityCount_eq_card χ hχ _ _).symm
     all_goals simp only [Finset.card_empty, Nat.cast_zero]
   · simp only [hd, ite_false, Finset.filter_false, Finset.card_empty, Nat.cast_zero]
+
+/-- Filtering a ledger by one conductor counts precisely its primitive rectangles. -/
+theorem conductor_fiber_card (R d : ℕ) (σ : ℝ) (T : ℕ) :
+    (((occurrenceLedger R σ T).filter (fun o ↦ o.1.val + 1 = d)).card : ℝ) =
+      ∑ j : Fin R, if j.val + 1 = d then primitiveHeightZeros R j σ T else 0 := by
+  classical
+  rw [occurrenceLedger, Finset.filter_sigma, Finset.card_sigma, Nat.cast_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases hd : j.val + 1 = d
+  · simp only [hd, ite_true, Finset.filter_true, Finset.card_sigma, Nat.cast_sum,
+      primitiveHeightZeros]
+    apply Finset.sum_congr rfl
+    intro χ _
+    split_ifs with hχ hp
+    · exact (completedMultiplicityCount_eq_card χ hχ _ _).symm
+    all_goals simp only [Finset.card_empty, Nat.cast_zero]
+  · simp only [hd, ite_false, Finset.filter_false, Finset.card_empty, Nat.cast_zero]
+
+/-- The multiplicity of a packet at a fixed conductor is bounded by the primitive
+rectangle at that conductor's chosen height. The packet may come from a larger ledger. -/
+theorem conductor_packet_card {R L T : ℕ} {σ₀ σ : ℝ} (j : Fin R)
+    (S : Finset (FamilyZeroOccurrence R)) (hS : S ⊆ occurrenceLedger R σ₀ L)
+    (hr : ∀ o ∈ S, σ ≤ (occurrenceValue o).re)
+    (ht : ∀ o ∈ S, o.1 = j → |(occurrenceValue o).im| ≤ T) :
+    ((S.filter (fun o ↦ o.1 = j)).card : ℝ) ≤ primitiveHeightZeros R j σ T := by
+  classical
+  have hsub : S.filter (fun o ↦ o.1 = j) ⊆
+      (occurrenceLedger R σ T).filter (fun o ↦ o.1.val + 1 = j.val + 1) := by
+    intro o ho
+    obtain ⟨hs, he⟩ := Finset.mem_filter.mp ho
+    exact Finset.mem_filter.mpr ⟨ledger_filter_subset S hS
+      (Finset.mem_filter.mpr ⟨hs, hr o hs, ht o hs he⟩), congrArg (fun k : Fin R ↦ k.val + 1) he⟩
+  apply (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans
+  rw [conductor_fiber_card]
+  simpa only [Nat.add_right_cancel_iff, ← Fin.ext_iff, Finset.sum_ite_eq', Finset.mem_univ,
+    ite_true] using (le_refl (primitiveHeightZeros R j σ T))
+
+/-- Summing the conductor fibers bounds the full multiplicity of a packet by
+rectangles with independently chosen natural heights. Only occupied conductors enter. -/
+theorem packet_card_le_rectangles {R L : ℕ} {σ₀ σ : ℝ} (T : Fin R → ℕ)
+    (S : Finset (FamilyZeroOccurrence R)) (hS : S ⊆ occurrenceLedger R σ₀ L)
+    (hr : ∀ o ∈ S, σ ≤ (occurrenceValue o).re)
+    (ht : ∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) :
+    (S.card : ℝ) ≤ ∑ j ∈ S.image Sigma.fst, primitiveHeightZeros R j σ (T j) := by
+  classical
+  have hm : ∀ o ∈ S, o.1 ∈ S.image Sigma.fst := fun o ho ↦ Finset.mem_image_of_mem _ ho
+  rw [Finset.card_eq_sum_card_fiberwise hm, Nat.cast_sum]
+  exact Finset.sum_le_sum fun j _ ↦ conductor_packet_card j S hS hr
+    (fun o ho he ↦ he ▸ ht o ho)
+
+/-- On the initial strip, the multiplicity of any divisor packet whose ordinates lie
+in admissible conductor-dependent rectangles satisfies the logarithmic-height density bound. -/
+theorem log_packet_density :
+    ∃ K : ℝ, 0 < K ∧ ∀ {R L q : ℕ} {σ₀ σ : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)), 0 < q → S ⊆ occurrenceLedger R σ₀ L →
+      73 / 125 ≤ σ → σ ≤ 59 / 100 → (∀ o ∈ S, o.1.val + 1 ∣ q) →
+      (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ Real.log (o.1.val + 1 : ℕ)) →
+      (S.card : ℝ) ≤ K * (q : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  classical
+  obtain ⟨C, hc, hC⟩ := primitive_log_height_bound
+  obtain ⟨D, hd, hD⟩ := divisor_sum_density_loss
+  refine ⟨D * C, mul_pos hd (zero_lt_one.trans_le hc), ?_⟩
+  intro R L q σ₀ σ T S hq hS hlo hhi hdiv hr ht hlog
+  let a := 2401 / 1000 * (1 - σ) - 1 / 2000
+  let J := S.image Sigma.fst
+  let g (d : ℕ) := C * (d : ℝ) ^ a
+  have hg (d : ℕ) : 0 ≤ g d := mul_nonneg (zero_le_one.trans hc) (Real.rpow_nonneg d.cast_nonneg _)
+  have hi : Set.InjOn (fun j : Fin R ↦ j.val + 1) J :=
+    fun _ _ _ _ h ↦ Fin.ext (Nat.add_right_cancel h)
+  have hsub : J.image (fun j ↦ j.val + 1) ⊆ q.divisors := by
+    intro d hh
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hh
+    obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hj
+    exact Nat.mem_divisors.mpr ⟨hdiv o ho, hq.ne'⟩
+  calc
+    _ ≤ _ := packet_card_le_rectangles T S hS hr ht
+    _ ≤ ∑ j ∈ J, g (j.val + 1) := by
+      apply Finset.sum_le_sum
+      intro j hj
+      obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hj
+      exact hC R o.1 σ _ hlo hhi (Nat.cast_nonneg _) (hlog o ho)
+    _ = _ := (Finset.sum_image hi).symm
+    _ ≤ ∑ d ∈ q.divisors, g d :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun d _ _ ↦ hg d)
+    _ ≤ (D * C) * (q : ℝ) ^ (a + 1 / 2000) := hD q a C g (by dsimp only [a]; linarith only [hhi])
+      (zero_le_one.trans hc) (fun _ _ ↦ le_rfl)
+    _ = _ := by rw [show a + 1 / 2000 = _ from sub_add_cancel _ _]
+
+/-- The weighted occurrence sum in an admissible logarithmic-height cell of width
+3/2500 saves a power of 1/4000 uniformly for levels at most x^(83/200). -/
+theorem log_packet_cell_weight :
+    ∃ K : ℝ, 0 < K ∧ ∀ {R L q : ℕ} {σ₀ σ x : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)), 0 < q → S ⊆ occurrenceLedger R σ₀ L →
+      73 / 125 ≤ σ → σ ≤ 59 / 100 → (∀ o ∈ S, o.1.val + 1 ∣ q) →
+      (∀ o ∈ S, σ ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ Real.log (o.1.val + 1 : ℕ)) →
+      1 ≤ x → (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+      (∀ o ∈ S, (occurrenceValue o).re ≤ σ + 3 / 2500) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ K * x ^ (1 - 1 / 4000 : ℝ) := by
+  obtain ⟨C, hc, hC⟩ := log_packet_density
+  refine ⟨2 * C, mul_pos (by norm_num only) hc, ?_⟩
+  intro R L q σ₀ σ x T S hq hS hlo hhi hd hr ht hlog hx hmod hu
+  let a := 2401 / 1000 * (1 - σ)
+  let b := σ + 3 / 2500
+  have hx' := zero_lt_one.trans_le hx
+  have ha : 0 ≤ a := by dsimp only [a]; linarith only [hhi]
+  have hp := Real.rpow_le_rpow (Nat.cast_nonneg q) hmod ha
+  rw [← Real.rpow_mul hx'.le] at hp
+  have hcount := (hC T S hq hS hlo hhi hd hr ht hlog).trans (mul_le_mul_of_nonneg_left hp hc.le)
+  have he : 83 / 200 * a + b ≤ 1 - 1 / 4000 := by dsimp only [a, b]; linarith only [hhi]
+  have hw := Real.rpow_nonneg hx'.le b
+  have hterm (o) (ho : o ∈ S) : x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+      2 * x ^ b := by
+    have hn := (hlo.trans (hr o ho)).trans (Complex.re_le_norm (occurrenceValue o))
+    apply (div_le_iff₀ (lt_of_lt_of_le (by norm_num only) hn)).mpr
+    apply (Real.rpow_le_rpow_of_exponent_le hx (hu o ho)).trans
+    nlinarith only [mul_le_mul_of_nonneg_left hn hw, hw]
+  calc
+    _ ≤ ∑ _o ∈ S, 2 * x ^ b := Finset.sum_le_sum hterm
+    _ = (S.card : ℝ) * (2 * x ^ b) := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (C * x ^ (83 / 200 * a)) * (2 * x ^ b) :=
+      mul_le_mul_of_nonneg_right hcount (mul_nonneg (by norm_num only) hw)
+    _ = (2 * C) * x ^ (83 / 200 * a + b) := by rw [Real.rpow_add hx' (83 / 200 * a) b]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx he)
+      (mul_nonneg (by norm_num only) hc.le)
+
+/-- Across the closed initial strip, summing logarithmic-height cells preserves
+the uniform power saving for the full weighted packet, including its boundary zeros. -/
+theorem log_packet_strip_weight :
+    ∃ K : ℝ, 0 < K ∧ ∀ {R L q : ℕ} {σ₀ x : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)), 0 < q → S ⊆ occurrenceLedger R σ₀ L →
+      (∀ o ∈ S, o.1.val + 1 ∣ q) →
+      (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ Real.log (o.1.val + 1 : ℕ)) →
+      1 ≤ x → (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+      (∀ o ∈ S, (occurrenceValue o).re ≤ 59 / 100) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ K * x ^ (1 - 1 / 4000 : ℝ) := by
+  classical
+  obtain ⟨C, hc, hC⟩ := log_packet_cell_weight
+  refine ⟨7 * C, mul_pos (by norm_num only) hc, ?_⟩
+  intro R L q σ₀ x T S hq hS hd hr ht hlog hx hmod hu
+  let w (o : FamilyZeroOccurrence R) := x ^ (occurrenceValue o).re / ‖occurrenceValue o‖
+  let e (k : ℕ) : ℝ := 73 / 125 + k / 1000
+  let A := C * x ^ (1 - 1 / 4000 : ℝ)
+  have cell (k : ℕ) (hk : k ≤ 6) (U : Finset (FamilyZeroOccurrence R)) (hs : U ⊆ S)
+      (hl : ∀ o ∈ U, e k ≤ (occurrenceValue o).re)
+      (hh : ∀ o ∈ U, (occurrenceValue o).re ≤ e k + 1 / 1000) : ∑ o ∈ U, w o ≤ A := by
+    have hk' : (k : ℝ) ≤ 6 := by exact_mod_cast hk
+    have hk0 := (Nat.cast_nonneg k : 0 ≤ (k : ℝ))
+    exact hC T U hq (hs.trans hS) (by dsimp only [e]; linarith only [hk0])
+      (by dsimp only [e]; linarith only [hk']) (fun o ho ↦ hd o (hs ho)) hl
+      (fun o ho ↦ ht o (hs ho)) (fun o ho ↦ hlog o (hs ho)) hx hmod
+      (fun o ho ↦ (hh o ho).trans (by linarith only))
+  have cover (k : ℕ) (hk : k ≤ 6) (U : Finset (FamilyZeroOccurrence R)) (hs : U ⊆ S)
+      (hh : ∀ o ∈ U, (occurrenceValue o).re ≤ e k) : ∑ o ∈ U, w o ≤ (k + 1 : ℝ) * A := by
+    induction k generalizing U with
+    | zero =>
+      have h := cell 0 (Nat.zero_le _) U hs (fun o ho ↦ by simpa only [e, Nat.cast_zero,
+        zero_div, add_zero] using (hr o (hs ho)))
+        (fun o ho ↦ (hh o ho).trans (le_add_of_nonneg_right (by norm_num only)))
+      simpa only [Nat.cast_zero, zero_add, one_mul] using h
+    | succ k ih =>
+      let p (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ e k
+      have hk' := (Nat.le_succ k).trans hk
+      have low := ih hk' (U.filter p) ((Finset.filter_subset _ _).trans hs)
+        (fun o ho ↦ (Finset.mem_filter.mp ho).2)
+      have high := cell k hk' (U.filter (fun o ↦ ¬p o)) ((Finset.filter_subset _ _).trans hs)
+        (fun o ho ↦ le_of_not_ge (Finset.mem_filter.mp ho).2) (fun o ho ↦ by
+          have h := hh o (Finset.mem_filter.mp ho).1
+          dsimp only [e] at h ⊢
+          rw [Nat.cast_succ] at h
+          linarith only [h])
+      rw [← Finset.sum_filter_add_sum_filter_not U p w, Nat.cast_succ, add_mul]
+      simpa only [one_mul] using add_le_add low high
+  have h := cover 6 (le_refl _) S (Finset.Subset.refl _) (fun o ho ↦ by
+    exact (hu o ho).trans_eq (by norm_num only [e, Nat.cast_ofNat]))
+  change ∑ o ∈ S, w o ≤ _
+  calc
+    _ ≤ _ := h
+    _ = _ := by rw [show ((6 : ℕ) : ℝ) + 1 = 7 by norm_num only, mul_assoc]
+
+/-- The last cell starting at 59/100 extends the logarithmic-height weight bound
+through 739/1250 with the same exponent, uniformly in the chosen packet. -/
+theorem log_packet_extended_weight :
+    ∃ K : ℝ, 0 < K ∧ ∀ {R L q : ℕ} {σ₀ x : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)), 0 < q → S ⊆ occurrenceLedger R σ₀ L →
+      (∀ o ∈ S, o.1.val + 1 ∣ q) →
+      (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ Real.log (o.1.val + 1 : ℕ)) →
+      1 ≤ x → (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+      (∀ o ∈ S, (occurrenceValue o).re ≤ 739 / 1250) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ K * x ^ (1 - 1 / 4000 : ℝ) := by
+  classical
+  obtain ⟨K, hk, hK⟩ := log_packet_strip_weight
+  obtain ⟨C, hc, hC⟩ := log_packet_cell_weight
+  refine ⟨K + C, add_pos hk hc, ?_⟩
+  intro R L q σ₀ x T S hq hS hd hlo ht hlog hx hmod hhi
+  let p (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ 59 / 100
+  have hs := Finset.filter_subset p S
+  have hn := Finset.filter_subset (fun o ↦ ¬p o) S
+  have h₁ := hK T (S.filter p) hq (hs.trans hS) (fun o ho ↦ hd o (hs ho))
+    (fun o ho ↦ hlo o (hs ho)) (fun o ho ↦ ht o (hs ho)) (fun o ho ↦ hlog o (hs ho))
+    hx hmod (fun _ ho ↦ (Finset.mem_filter.mp ho).2)
+  have h₂ := hC (σ := 59 / 100) T (S.filter (fun o ↦ ¬p o)) hq (hn.trans hS)
+    (by norm_num only) le_rfl (fun o ho ↦ hd o (hn ho))
+    (fun _ ho ↦ le_of_not_ge (Finset.mem_filter.mp ho).2)
+    (fun o ho ↦ ht o (hn ho)) (fun o ho ↦ hlog o (hn ho)) hx hmod
+    (fun o ho ↦ (hhi o (hn ho)).trans_eq (by norm_num only))
+  rw [← Finset.sum_filter_add_sum_filter_not S p, add_mul]
+  exact add_le_add h₁ h₂
+
+/-- For any choice of conductor heights, the part of a divisor packet lying in the
+initial strip and within the admissible logarithmic rectangles costs at most εx
+eventually. The threshold in x is independent of the heights and the packet. -/
+theorem log_packet_remainder {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop, ∀ {R L q : ℕ} {σ₀ : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)), 0 < q → S ⊆ occurrenceLedger R σ₀ L →
+      (∀ o ∈ S, o.1.val + 1 ∣ q) → (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+      (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x +
+        ∑ o ∈ S.filter (fun o ↦ 739 / 1250 < (occurrenceValue o).re ∨
+          T o.1 < |(occurrenceValue o).im| ∨ Real.log (o.1.val + 1 : ℕ) < (T o.1 : ℝ) + 1 / 4),
+          x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  obtain ⟨K, _, hK⟩ := log_packet_extended_weight
+  let a : ℝ := 1 - 1 / 4000
+  have ha : 0 < 1 - a := by norm_num only [a]
+  filter_upwards [(tendsto_rpow_atTop ha).eventually_ge_atTop (K / ε),
+    Filter.eventually_gt_atTop (1 : ℝ)] with x hpow hx
+  intro R L q σ₀ T S hq hS hd hmod hlo
+  let p (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ 739 / 1250 ∧
+    |(occurrenceValue o).im| ≤ T o.1 ∧ (T o.1 : ℝ) + 1 / 4 ≤ Real.log (o.1.val + 1 : ℕ)
+  have hs := Finset.filter_subset p S
+  have h := hK T (S.filter p) hq (hs.trans hS) (fun o ho ↦ hd o (hs ho))
+    (fun o ho ↦ hlo o (hs ho)) (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2.1)
+    (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2.2) hx.le hmod
+    (fun _ ho ↦ (Finset.mem_filter.mp ho).2.1)
+  have hp := zero_lt_one.trans hx
+  have he : K * x ^ a ≤ ε * x := by
+    calc
+      _ ≤ (x ^ (1 - a) * ε) * x ^ a :=
+        mul_le_mul_of_nonneg_right ((div_le_iff₀ hε).mp hpow) (Real.rpow_nonneg hp.le _)
+      _ = ε * (x ^ (1 - a) * x ^ a) := by ring
+      _ = _ := by rw [← Real.rpow_add hp, sub_add_cancel, Real.rpow_one]
+  rw [← Finset.sum_filter_add_sum_filter_not S p (fun o ↦ x ^ (occurrenceValue o).re /
+    ‖occurrenceValue o‖)]
+  apply add_le_add (h.trans he)
+  apply le_of_eq
+  congr 1
+  ext o
+  simp only [Finset.mem_filter, p, not_and_or, not_le]
+
+/-- Choosing the largest natural height below each conductor cutoff removes all
+initial-strip zeros whose rounded ordinate plus one quarter fits below its logarithm. -/
+theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop, ∀ {R L q : ℕ} {σ₀ : ℝ}
+      (S : Finset (FamilyZeroOccurrence R)), 0 < q → S ⊆ occurrenceLedger R σ₀ L →
+      (∀ o ∈ S, o.1.val + 1 ∣ q) → (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+      (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x +
+        ∑ o ∈ S.filter (fun o ↦ 739 / 1250 < (occurrenceValue o).re ∨
+          Real.log (o.1.val + 1 : ℕ) < (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4),
+          x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  filter_upwards [log_packet_remainder hε, Filter.eventually_ge_atTop (1 : ℝ)] with x h hx
+  intro R L q σ₀ S hq hS hd hmod hlo
+  let T (j : Fin R) := ⌊Real.log (j.val + 1 : ℕ) - 1 / 4⌋₊
+  apply (h T S hq hS hd hmod hlo).trans
+  apply add_le_add_right
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro o ho
+    obtain ⟨hs, hbad⟩ := Finset.mem_filter.mp ho
+    refine Finset.mem_filter.mpr ⟨hs, ?_⟩
+    by_contra! hn
+    obtain ⟨hr, hi⟩ := hn
+    have hb : (⌈|(occurrenceValue o).im|⌉₊ : ℝ) ≤ Real.log (o.1.val + 1 : ℕ) - 1 / 4 := by
+      linarith only [hi]
+    have ht : ⌈|(occurrenceValue o).im|⌉₊ ≤ T o.1 := Nat.le_floor hb
+    have hf := Nat.floor_le ((Nat.cast_nonneg _).trans hb)
+    rcases hbad with hbad | hbad | hbad
+    · exact (not_lt_of_ge hr) hbad
+    · exact (not_lt_of_ge ((Nat.le_ceil _).trans (Nat.cast_le.mpr ht))) hbad
+    · change Real.log (o.1.val + 1 : ℕ) < (⌊_⌋₊ : ℝ) + 1 / 4 at hbad
+      linarith only [hf, hbad]
+  · intro o _ _
+    exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
 
 /-- A divisor-filtered ledger with any conductor cutoff is bounded by the full sum
 over divisors of the positive level. Each conductor index maps injectively to its modulus. -/
@@ -384,6 +744,33 @@ theorem divisor_variable_edge_remainder (H : ℕ) {β ε : ℝ}
     simp only [Finset.mem_filter, p, not_and_or, not_le]
   rw [hrest]
   exact add_le_add_left (h.trans he) _
+
+/-- For every fixed height and admissible right edge, the union of the fixed-height
+and conductor-dependent strips costs at most εy eventually. Splitting the error budget
+in half leaves the intersection of the two complementary packets with full multiplicity. -/
+theorem divisor_joint_remainder (H : ℕ) {β ε : ℝ}
+    (hβ : β < 11829397 / 20000000) (hε : 0 < ε) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ {R n L : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+      0 < n → S ⊆ occurrenceLedger R σ₀ L → (∀ o ∈ S, o.1.val + 1 ∣ n) →
+      (n : ℝ) ≤ y ^ (83 / 200 : ℝ) → (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+      ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * y +
+        ∑ o ∈ S.filter (fun o ↦ (β < (occurrenceValue o).re ∨ H < |(occurrenceValue o).im|) ∧
+          (739 / 1250 < (occurrenceValue o).re ∨
+            Real.log (o.1.val + 1 : ℕ) < (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
+          y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  have hh := half_pos hε
+  filter_upwards [divisor_variable_edge_remainder H hβ hh, log_height_remainder hh] with y hf hg
+  intro R n L σ₀ S hn hS hd hmod hlo
+  let p (o : FamilyZeroOccurrence R) := β < (occurrenceValue o).re ∨ H < |(occurrenceValue o).im|
+  let w (o : FamilyZeroOccurrence R) := y ^ (occurrenceValue o).re / ‖occurrenceValue o‖
+  have hs := Finset.filter_subset p S
+  have h₁ := hf S hn hS hd hmod hlo
+  have h₂ := hg (S.filter p) hn (hs.trans hS) (fun o ho ↦ hd o (hs ho)) hmod
+    (fun o ho ↦ hlo o (hs ho))
+  rw [Finset.filter_filter] at h₂
+  change ∑ o ∈ S, w o ≤ ε / 2 * y + ∑ o ∈ S.filter p, w o at h₁
+  linarith only [h₁, h₂]
 
 /-- At level exponent 83/200, removing the strip through 0.591 up to any fixed height costs
 at most ε times the main scale for sufficiently large y. The remaining packet retains
