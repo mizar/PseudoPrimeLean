@@ -18,6 +18,19 @@ Carmichael and prime-tail auxiliary-modulus constructions.
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
+/-- For a finite set of primes, the exponent of their product is exactly the
+least common multiple of their predecessors, including the empty product. -/
+theorem carmichael_prod_eq_lcm_pred (S : Finset ℕ) (hprime : ∀ p ∈ S, Nat.Prime p) :
+    ArithmeticFunction.carmichael (S.prod id) = S.lcm (fun p ↦ p - 1) := by
+  have hpairs : Set.Pairwise S (Nat.Coprime.onFun id) := by
+    intro p hp q hq hpq
+    change Nat.Coprime p q
+    rw [Nat.Prime.coprime_iff_not_dvd (hprime p hp)]
+    intro hpq'
+    exact hpq ((Nat.prime_dvd_prime_iff_eq (hprime p hp) (hprime q hq)).mp hpq')
+  rw [ArithmeticFunction.carmichael_finsetProd hpairs]
+  exact Finset.lcm_congr rfl (fun p hp ↦ ArithmeticFunction.carmichael_of_prime (hprime p hp))
+
 /--
 Inputs: a finite set `S` of primes and a natural number `M` divisible by every
 predecessor `p - 1` for `p ∈ S`.
@@ -36,17 +49,8 @@ primes.
 theorem carmichael_prod_dvd_of_prime_predecessors_dvd (S : Finset ℕ) (M : ℕ)
     (hprime : ∀ p ∈ S, Nat.Prime p) (hpred : ∀ p ∈ S, p - 1 ∣ M) :
     ArithmeticFunction.carmichael (S.prod id) ∣ M := by
-  have hpairs : Set.Pairwise S (Nat.Coprime.onFun id) := by
-    intro p hp q hq hpq
-    change Nat.Coprime p q
-    rw [Nat.Prime.coprime_iff_not_dvd (hprime p hp)]
-    intro hpq'
-    exact hpq ((Nat.prime_dvd_prime_iff_eq (hprime p hp) (hprime q hq)).mp hpq')
-  rw [ArithmeticFunction.carmichael_finsetProd hpairs]
-  apply Finset.lcm_dvd
-  intro p hp
-  simpa only [Function.comp_apply, id_eq,
-    ArithmeticFunction.carmichael_of_prime (hprime p hp)] using hpred p hp
+  rw [carmichael_prod_eq_lcm_pred S hprime]
+  exact Finset.lcm_dvd hpred
 
 /--
 Inputs: a finite set of distinct primes and one selected prime in that set.
@@ -64,17 +68,33 @@ Role: this gives a lower bound for the Carmichael function of the tail product.
 -/
 theorem prime_predecessor_dvd_carmichael_prime_product (S : Finset ℕ) (p : ℕ) (hp : p ∈ S)
     (hprime : ∀ q ∈ S, Nat.Prime q) : p - 1 ∣ ArithmeticFunction.carmichael (S.prod id) := by
-  have hpairs : Set.Pairwise S (Nat.Coprime.onFun id) := by
-    intro q hq r hr hqr
-    change Nat.Coprime q r
-    rw [Nat.Prime.coprime_iff_not_dvd (hprime q hq)]
-    intro hqr'
-    exact hqr ((Nat.prime_dvd_prime_iff_eq (hprime q hq) (hprime r hr)).mp hqr')
-  rw [ArithmeticFunction.carmichael_finsetProd hpairs]
-  have hmem : ArithmeticFunction.carmichael p ∣ S.lcm (ArithmeticFunction.carmichael ∘ id) :=
-    Finset.dvd_lcm (f := ArithmeticFunction.carmichael ∘ id) hp
-  simpa only [Function.comp_apply, id_eq,
-    ArithmeticFunction.carmichael_of_prime (hprime p hp)] using hmem
+  rw [carmichael_prod_eq_lcm_pred S hprime]
+  exact Finset.dvd_lcm hp
+
+/-- Enlarging a seed prime set preserves its least common multiple with N exactly
+when each new prime predecessor divides the old least common multiple. -/
+theorem seed_lcm_eq_iff_new_pred_dvd {S T : Finset ℕ} (hST : S ⊆ T) (N : ℕ)
+    (hp : ∀ p ∈ T, Nat.Prime p) :
+    Nat.lcm (ArithmeticFunction.carmichael (T.prod id)) N =
+        Nat.lcm (ArithmeticFunction.carmichael (S.prod id)) N ↔
+      ∀ p ∈ T \ S, p - 1 ∣ Nat.lcm (ArithmeticFunction.carmichael (S.prod id)) N := by
+  have hs (p : ℕ) (h : p ∈ S) := hp p (hST h)
+  have hsmall := ArithmeticFunction.carmichael_dvd (Finset.prod_dvd_prod_of_subset S T id hST)
+  constructor
+  · intro he p h
+    rw [← he]
+    exact (prime_predecessor_dvd_carmichael_prime_product T p (Finset.mem_sdiff.mp h).1 hp).trans
+      (Nat.dvd_lcm_left _ _)
+  · intro h
+    apply Nat.dvd_antisymm
+    · apply Nat.lcm_dvd _ (Nat.dvd_lcm_right _ _)
+      apply carmichael_prod_dvd_of_prime_predecessors_dvd T _ hp
+      intro p hT
+      by_cases hS : p ∈ S
+      · exact (prime_predecessor_dvd_carmichael_prime_product S p hS hs).trans
+          (Nat.dvd_lcm_left _ _)
+      · exact h p (Finset.mem_sdiff.mpr ⟨hT, hS⟩)
+    · exact Nat.lcm_dvd (hsmall.trans (Nat.dvd_lcm_left _ _)) (Nat.dvd_lcm_right _ _)
 
 open PseudoPrime.NumberTheory.PrimeProducts in
 /--
