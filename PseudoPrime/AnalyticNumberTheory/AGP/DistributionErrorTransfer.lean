@@ -52,6 +52,48 @@ theorem real_zero_term_le_of_avoid {R : ℕ} {q : Fin R}
   exact hav (DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hne hz h
     (by simp only [Complex.ofReal_im, abs_zero, Nat.cast_zero, le_refl]))
 
+/-- Bound the smooth-modulus strip error uniformly over a window. The largest prime factor P
+is at most P₀, the modulus is at least Q, and the progression cutoff is at least X. -/
+theorem smooth_strip_error_le {P P₀ q Q x X c η : ℝ} (hP : 1 < P) (hPP : P ≤ P₀)
+    (hQ : 1 < Q) (hQq : Q ≤ q) (hqx : q ≤ x) (hX : 1 ≤ X) (hXx : X ≤ x)
+    (hlog : 0 ≤ Real.log (Real.log q)) (hc : 0 ≤ c)
+    (hη : c * min (1 / Real.log P) (Real.log (Real.log q) / Real.log q) ≤ η) :
+    x ^ (-η) ≤ Real.exp (-c * min (Real.log X / Real.log P₀) (Real.log (Real.log Q))) := by
+  have hp := Real.log_pos hP
+  have hq := Real.log_pos (hQ.trans_le hQq)
+  have hx := Real.log_le_log (zero_lt_one.trans (hQ.trans_le hQq)) hqx
+  have h₁ : Real.log X / Real.log P₀ ≤ Real.log x / Real.log P :=
+    div_le_div₀ (hq.le.trans hx) (Real.log_le_log (zero_lt_one.trans_le hX) hXx) hp
+      (Real.log_le_log (zero_lt_one.trans hP) hPP)
+  have h₂ : Real.log (Real.log Q) ≤ Real.log x * (Real.log (Real.log q) / Real.log q) := by
+    apply (Real.log_le_log (Real.log_pos hQ) (Real.log_le_log (zero_lt_one.trans hQ) hQq)).trans
+    have h := mul_le_mul_of_nonneg_right hx (div_nonneg hlog hq.le)
+    rwa [mul_div_assoc', mul_comm (Real.log q), mul_div_cancel_right₀ _ hq.ne'] at h
+  have h := min_le_min h₁ h₂
+  rw [div_eq_mul_one_div (Real.log x), ← mul_min_of_nonneg _ _ (hq.le.trans hx)] at h
+  have hbound := (mul_le_mul_of_nonneg_left h hc).trans
+    ((mul_left_comm c (Real.log x) _).le.trans (mul_le_mul_of_nonneg_left hη (hq.le.trans hx)))
+  rw [Real.rpow_def_of_pos ((zero_lt_one.trans (hQ.trans_le hQq)).trans_le hqx)]
+  exact Real.exp_le_exp.mpr (by linarith only [hbound])
+
+/-- Once both lower endpoints in the strip comparison diverge, its common
+upper bound tends to zero for every fixed positive strip constant. -/
+theorem smooth_strip_bound_tends_zero {ι : Type*} {l : Filter ι} {X P Q : ι → ℝ}
+    {c : ℝ} (hc : 0 < c)
+    (hP : Filter.Tendsto (fun i ↦ Real.log (X i) / Real.log (P i)) l Filter.atTop)
+    (hQ : Filter.Tendsto Q l Filter.atTop) :
+    Filter.Tendsto (fun i ↦ Real.exp (-c * min (Real.log (X i) / Real.log (P i))
+      (Real.log (Real.log (Q i))))) l (nhds 0) := by
+  have hm : Filter.Tendsto (fun i ↦ min (Real.log (X i) / Real.log (P i))
+      (Real.log (Real.log (Q i)))) l Filter.atTop := by
+    apply Filter.tendsto_atTop.mpr
+    intro a
+    filter_upwards [hP.eventually_ge_atTop a,
+      (Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp hQ)).eventually_ge_atTop a]
+      with i hi hj
+    exact le_min hi hj
+  exact Real.tendsto_exp_atBot.comp (hm.const_mul_atTop_of_neg (neg_lt_zero.mpr hc))
+
 /-- Below exponent one half, the square-root error with two logarithms
 is eventually at most half of the progression main term. The comparison
 uses the upper bound on the modulus and Euler's totient. -/
