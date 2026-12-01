@@ -201,6 +201,31 @@ theorem leastPassingCarmichael_of_asymptotic_density :
       ((by norm_num only : (0 : ℝ) ≤ 12 / 5).trans hA.le) N h
   exact hw D hD hc
 
+/-- A fixed lower-strip loss of 1/75 suffices with the 7/3 density exponent.
+Above 4/5 the log-free 12/5 estimate suffices. Both estimates need only hold
+for large conductor-height product and may use one common implied constant. -/
+theorem leastPassingCarmichael_of_split_density (K : ℝ) (hK : 0 ≤ K) (N : ℕ)
+    (h : ∀ n J : ℕ, 0 < n → 2 ≤ J → N ≤ n * J → ∀ σ : ℝ, 7 / 12 ≤ σ → σ < 1 →
+      let e := if σ ≤ 4 / 5 then 7 / 3 * (1 - σ) + 1 / 75 else 12 / 5 * (1 - σ)
+      (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+        (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ e) :
+    ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+      (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨A, hA, hw⟩ := leastPassingCarmichael_of_asymptotic_density
+  apply hw K N
+  intro n J hn hJ hN σ hlo hhi
+  have hA₀ := (by norm_num only : (0 : ℝ) < 12 / 5).trans hA
+  have hcut : 1 / A ≤ 5 / 12 := (div_le_iff₀ hA₀).mpr (by linarith only [hA])
+  apply (h n J hn hJ hN σ (by linarith only [hlo, hcut]) hhi).trans
+  apply mul_le_mul_of_nonneg_left _ hK
+  apply Real.rpow_le_rpow_of_exponent_le (one_le_mul_of_one_le_of_one_le
+    (Nat.one_le_cast.mpr hn) (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ)))
+  have he := mul_le_mul_of_nonneg_right hA.le (sub_nonneg.mpr hhi.le)
+  split_ifs with hs
+  · linarith only [he, hs]
+  · exact he
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :
