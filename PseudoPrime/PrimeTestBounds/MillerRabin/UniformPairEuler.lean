@@ -256,4 +256,30 @@ public theorem pair_euler_series_tprod (kind : ℕ → PairEulerKind) {s : ℂ} 
       (by simp only [Complex.natCast_arg, mul_zero, neg_lt_zero.mpr Real.pi_pos])
       (by simp only [Complex.natCast_arg, mul_zero, Real.pi_pos.le])]
 
+/-- Inside the unit disk the local coefficient series sums to the inverse binomial factor. -/
+public theorem euler_binomial_has_sum (a : ℚ) {x : ℂ} (hx : ‖x‖ < 1) :
+    HasSum (fun k : ℕ ↦ (eulerBinomial a k : ℂ) * x ^ k) (1 / (1 - x) ^ (a : ℂ)) := by
+  have hx' : x ∈ Metric.eball (0 : ℂ) 1 := by
+    rw [Metric.mem_eball, edist_zero_right, ← ofReal_norm]
+    simpa only [ENNReal.ofReal_one] using (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).mpr hx
+  simpa only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, sub_zero] using
+    (euler_binomial_has_series a).hasSum_sub hx'
+
+/-- Evaluating only the even degrees gives the inverse binomial factor in `x²`. -/
+public theorem euler_even_binomial_has_sum (a : ℚ) {x : ℂ} (hx : ‖x‖ < 1) :
+    HasSum (fun k : ℕ ↦ ((if 2 ∣ k then eulerBinomial a (k / 2) else 0 : ℚ) : ℂ) * x ^ k)
+      (1 / (1 - x ^ 2) ^ (a : ℂ)) := by
+  have hx₂ : ‖x ^ 2‖ < 1 := by
+    rw [norm_pow]
+    exact pow_lt_one₀ (norm_nonneg _) hx (by decide)
+  have he := euler_binomial_has_sum a hx₂
+  refine (add_zero (1 / (1 - x ^ 2) ^ (a : ℂ))).symm ▸ HasSum.even_add_odd ?_ ?_
+  · convert he using 1
+    funext k
+    rw [ite_eq_left (dvd_mul_right 2 k), Nat.mul_div_cancel_left k (by decide), pow_mul]
+  · convert (hasSum_zero : HasSum (fun _ : ℕ ↦ (0 : ℂ)) 0) using 1
+    funext k
+    have hn : ¬2 ∣ 2 * k + 1 := fun h ↦ Nat.not_even_two_mul_add_one k (even_iff_two_dvd.mpr h)
+    rw [ite_eq_right hn, Rat.cast_zero, zero_mul]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
