@@ -622,4 +622,36 @@ public theorem pair_jacobi_scaled_norm_limit {p q r : ℕ} [NeZero p] [NeZero q]
     ring
   rw [norm_fourth_eq_sqrt_sqrt (H s), norm_fourth_eq_sqrt_sqrt ((s - 1) ^ (1 / 4 : ℂ) * F s), hh]
 
+/-- At real arguments greater than one the series takes nonnegative real values,
+since every prime-product coefficient and every real power weight is nonnegative. -/
+public theorem pair_euler_series_real_nonneg (kind : ℕ → PairEulerKind) {σ : ℝ} (hσ : 1 < σ) :
+    let F := LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) (σ : ℂ)
+    F.im = 0 ∧ 0 ≤ F.re := by
+  let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
+  have hs := pair_euler_series_summable kind (s := (σ : ℂ)) (Complex.ofReal_re σ ▸ hσ)
+  have ht (n : ℕ) :
+      ∃ u : ℝ, 0 ≤ u ∧ LSeries.term a (σ : ℂ) n = (u : ℂ) := by
+    by_cases hn : n = 0
+    · exact ⟨0, le_rfl, by rw [hn, LSeries.term_zero, Complex.ofReal_zero]⟩
+    let b : ℚ := pairEulerCoeff (fun p ↦ (kind p).coeff) n
+    refine ⟨(b : ℝ) / (n : ℝ) ^ σ, div_nonneg
+      (Rat.cast_nonneg.mpr (pair_euler_global_mem kind n).1)
+      (Real.rpow_nonneg (Nat.cast_nonneg n) _), ?_⟩
+    rw [LSeries.term_of_ne_zero hn, Complex.ofReal_div,
+      Complex.ofReal_cpow (Nat.cast_nonneg n), Complex.ofReal_natCast, Complex.ofReal_ratCast]
+  change (∑' n, LSeries.term a (σ : ℂ) n).im = 0 ∧
+    0 ≤ (∑' n, LSeries.term a (σ : ℂ) n).re
+  rw [Complex.im_tsum hs, Complex.re_tsum hs]
+  constructor
+  · calc
+      _ = ∑' _ : ℕ, (0 : ℝ) := tsum_congr fun n ↦ by
+        obtain ⟨u, _, hu⟩ := ht n
+        rw [hu, Complex.ofReal_im]
+      _ = 0 := tsum_zero
+  · apply tsum_nonneg
+    intro n
+    obtain ⟨u, hun, hu⟩ := ht n
+    rw [hu, Complex.ofReal_re]
+    exact hun
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
