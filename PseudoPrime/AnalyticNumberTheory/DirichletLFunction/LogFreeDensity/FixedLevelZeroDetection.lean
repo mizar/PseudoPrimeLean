@@ -4615,4 +4615,371 @@ theorem LFunction_fourth_prefix_max_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN :
   exact Finset.sum_le_univ_sum_of_nonneg fun χ ↦ intervalIntegral.integral_nonneg
     (neg_le_self (zero_le_one.trans hT)) (fun _ _ ↦ by positivity)
 
+/-- At one dyadic scale, summing the squared block sums over both characters and
+aligned blocks costs the total length times the block length plus the modulus. -/
+private theorem char_dyadic_scale_le {q : ℕ} [NeZero q] (k l : ℕ) (hl : l ≤ k) :
+    let B := fun (χ : DirichletCharacter ℂ q) (j : ℕ) ↦
+      ∑ n ∈ Finset.Ico (j * 2 ^ l) (j * 2 ^ l + 2 ^ l), χ n
+    (∑ χ, ∑ j ∈ Finset.range (2 ^ (k - l)), ‖B χ j‖ ^ 2) ≤
+      ((2 : ℝ) ^ l + q) * 2 ^ k := by
+  intro B
+  rw [Finset.sum_comm]
+  have hb (j : ℕ) : (∑ χ, ‖B χ j‖ ^ 2) ≤ ((2 : ℝ) ^ l + q) * 2 ^ l := by
+    let b := j * 2 ^ l
+    have h := charPoly_fixed_interval_le (q := q) (A := b) (N := 2 ^ l)
+      (Finset.Ico b (b + 2 ^ l)) (fun n hn ↦ Finset.mem_Icc.mpr
+        ⟨(Finset.mem_Ico.mp hn).1, (Finset.mem_Ico.mp hn).2.le⟩) (fun _ ↦ (1 : ℂ))
+    simpa only [B, b, one_mul, Complex.normSq_eq_norm_sq, norm_one, one_pow, Finset.sum_const,
+      nsmul_eq_mul, mul_one, Nat.card_Ico, Nat.add_sub_cancel_left, Nat.cast_pow, Nat.cast_ofNat]
+      using h
+  apply (Finset.sum_le_sum (fun j _ ↦ hb j)).trans_eq
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
+  rw [mul_left_comm, ← pow_add, Nat.sub_add_cancel hl]
+
+/-- The maximum prefix in one period is bounded in mean square by selecting an
+aligned block separately for each character and summing the fixed-scale estimates. -/
+theorem characterPrefixMax_mean_square {q : ℕ} [NeZero q] (hq : 1 < q) (k : ℕ) (hk : q ≤ 2 ^ k) :
+    (∑ χ : DirichletCharacter ℂ q, characterPrefixMax χ ^ 2) ≤
+      ((k : ℝ) + 1) ^ 3 * (((2 : ℝ) ^ k + q) * 2 ^ k) := by
+  classical
+  let : Fact (1 < q) := ⟨hq⟩
+  let B := fun (χ : DirichletCharacter ℂ q) (l j : ℕ) ↦
+    ∑ n ∈ Finset.Ico (j * 2 ^ l) (j * 2 ^ l + 2 ^ l), χ n
+  have hb (χ : DirichletCharacter ℂ q) : characterPrefixMax χ ^ 2 ≤ ((k : ℝ) + 1) ^ 2 *
+      ∑ l ∈ Finset.range (k + 1), ∑ j ∈ Finset.range (2 ^ (k - l)), ‖B χ l j‖ ^ 2 := by
+    obtain ⟨n, hn, he⟩ := Finset.exists_mem_eq_sup'
+      (Finset.nonempty_range_iff.mpr (NeZero.ne q)) (fun n : ℕ ↦ ‖∑ j ∈ Finset.Icc 1 n, χ j‖)
+    have hpre : (∑ j ∈ Finset.Ico 0 (0 + (n + 1)), χ j) = ∑ j ∈ Finset.Icc 1 n, χ j := by
+      rw [Nat.zero_add, Nat.Ico_zero_eq_range, Finset.sum_range_succ',
+        show χ (0 : ℕ) = 0 by rw [Nat.cast_zero, χ.map_nonunit not_isUnit_zero], add_zero]
+      simpa only [Nat.Ico_zero_eq_range, Finset.Ico_add_one_right_eq_Icc, zero_add, Nat.add_comm 1]
+        using Finset.sum_Ico_add (fun j : ℕ ↦ χ j) 0 n 1
+    obtain ⟨l, hl, b, hd, _, hend, hh⟩ := exists_dyadic_block_ge (fun j : ℕ ↦ χ j)
+      k 0 (n + 1) (dvd_zero _) ((Finset.mem_range.mp hn).trans_le hk)
+    rw [hpre] at hh
+    obtain ⟨j, hj⟩ := hd
+    have hw : 0 < 2 ^ l := by positivity
+    have hbj : b = j * 2 ^ l := hj.trans (Nat.mul_comm _ _)
+    have hj' : j < 2 ^ (k - l) := by
+      apply Nat.lt_of_mul_lt_mul_right (a := 2 ^ l)
+      rw [← pow_add, Nat.sub_add_cancel hl]
+      rw [hbj, Nat.zero_add] at hend
+      exact (Nat.lt_add_of_pos_right hw).trans_le hend
+    rw [show characterPrefixMax χ = _ from he]
+    apply (pow_le_pow_left₀ (norm_nonneg _) hh 2).trans
+    rw [mul_pow, hbj]
+    apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+    exact (Finset.single_le_sum (f := fun j ↦ ‖B χ l j‖ ^ 2) (fun _ _ ↦ sq_nonneg _)
+      (Finset.mem_range.mpr hj')).trans (Finset.single_le_sum
+        (f := fun l ↦ ∑ j ∈ Finset.range (2 ^ (k - l)), ‖B χ l j‖ ^ 2) (fun _ _ ↦ Finset.sum_nonneg
+        (fun _ _ ↦ sq_nonneg _)) (Finset.mem_range.mpr (Nat.lt_succ_of_le hl)))
+  apply (Finset.sum_le_sum (fun χ _ ↦ hb χ)).trans
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  have h := Finset.sum_le_sum (s := Finset.range (k + 1)) (fun l hl ↦
+    (char_dyadic_scale_le (q := q) k l (Nat.le_of_lt_succ (Finset.mem_range.mp hl))).trans
+      (mul_le_mul_of_nonneg_right (add_le_add_left (pow_le_pow_right₀ (by norm_num only : (1:ℝ) ≤ 2)
+        (Nat.le_of_lt_succ (Finset.mem_range.mp hl))) _) (by positivity)))
+  apply (mul_le_mul_of_nonneg_left h (sq_nonneg _)).trans_eq
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
+  ring
+
+/-- Summing the fourth powers of prefix maxima over nonprincipal characters costs
+q² times the dyadic mean square, independently of the size of the selected family. -/
+theorem characterPrefixMax_fourth_le {q : ℕ} [NeZero q] (hq : 1 < q) (k : ℕ) (hk : q ≤ 2 ^ k)
+    (S : Finset (DirichletCharacter ℂ q)) (hS : ∀ χ ∈ S, χ ≠ 1) :
+    (∑ χ ∈ S, characterPrefixMax χ ^ 4) ≤
+      (q : ℝ) ^ 2 * (((k : ℝ) + 1) ^ 3 * (((2 : ℝ) ^ k + q) * 2 ^ k)) := by
+  apply le_trans _ (mul_le_mul_of_nonneg_left
+    (characterPrefixMax_mean_square hq k hk) (sq_nonneg _))
+  apply le_trans _ (mul_le_mul_of_nonneg_left (Finset.sum_le_univ_sum_of_nonneg
+    (s := S) (fun χ ↦ sq_nonneg (characterPrefixMax χ))) (sq_nonneg _))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  obtain ⟨n, _, he⟩ := Finset.exists_mem_eq_sup' (Finset.nonempty_range_iff.mpr (NeZero.ne q))
+    (fun n : ℕ ↦ ‖∑ j ∈ Finset.Icc 1 n, χ j‖)
+  rw [show characterPrefixMax χ = _ from he, show (4 : ℕ) = 2 + 2 by decide, pow_add]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _)
+    (norm_sum_Icc_one_le (hS χ hχ) n) 2) (sq_nonneg _)
+
+/-- Applying the dyadic maximal character inequality to the Abel error removes the
+cardinality loss from the family fourth moment, up to the explicit dyadic factors. -/
+theorem LFunction_fourth_dyadic_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    {a T : ℝ} (ha : 1 / 2 ≤ a) (hT : 1 ≤ T) (S : Finset (DirichletCharacter ℂ q))
+    (hS : ∀ χ ∈ S, χ ≠ 1) (k : ℕ) (hk : q ≤ 2 ^ k) :
+    let E := (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨a, t⟩‖ ^ 4) ≤
+      8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+        ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+          (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+        (2 * T * E ^ 4) * ((q : ℝ) ^ 2 * (((k : ℝ) + 1) ^ 3 * (((2 : ℝ) ^ k + q) * 2 ^ k)))) := by
+  intro E
+  apply (LFunction_fourth_prefix_max_le hq hN ha hT S hS).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  refine add_le_add le_rfl ?_
+  apply le_trans _ (mul_le_mul_of_nonneg_left (characterPrefixMax_fourth_le hq k hk S hS)
+    (by positivity : 0 ≤ 2 * T * E ^ 4))
+  rw [Finset.mul_sum]
+  exact Finset.sum_le_sum fun χ _ ↦ le_of_eq (by dsimp only [E]; ring)
+
+
+/-- Taking the least dyadic cover of a period bounds its endpoint by twice the modulus. -/
+private theorem dyadic_period_le {q : ℕ} (hq : 1 < q) :
+    (2 : ℝ) ^ Nat.clog 2 q ≤ 2 * q := by
+  have hk : 0 < Nat.clog 2 q := (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).2 hq
+  have h := Nat.pow_pred_clog_lt_self 2 hq
+  have he := Nat.sub_add_cancel (Nat.succ_le_of_lt hk)
+  have hp : 2 ^ Nat.clog 2 q ≤ 2 * q := calc
+    _ = 2 * 2 ^ (Nat.clog 2 q - 1) := by conv_lhs => rw [← he, pow_succ, Nat.mul_comm]
+    _ ≤ _ := Nat.mul_le_mul_left 2 h.le
+  exact_mod_cast hp
+
+/-- Choosing the least dyadic cover gives an Abel error with modulus factor
+six times the fourth power of the modulus times a cubed logarithmic factor. -/
+theorem LFunction_fourth_clog_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    {a T : ℝ} (ha : 1 / 2 ≤ a) (hT : 1 ≤ T) (S : Finset (DirichletCharacter ℂ q))
+    (hS : ∀ χ ∈ S, χ ≠ 1) :
+    let E := (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨a, t⟩‖ ^ 4) ≤
+      8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+        ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+          (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+        (2 * T * E ^ 4) * (6 * (q : ℝ) ^ 4 * ((Nat.clog 2 q : ℝ) + 1) ^ 3)) := by
+  intro E
+  apply (LFunction_fourth_dyadic_le hq hN ha hT S hS _ (Nat.le_pow_clog (by decide) q)).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  refine add_le_add le_rfl ?_
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  have hd := dyadic_period_le hq
+  calc
+    _ ≤ (q : ℝ) ^ 2 * (((Nat.clog 2 q : ℝ) + 1) ^ 3 * ((2 * q + q) * (2 * q))) := by
+      gcongr
+    _ = _ := by ring
+
+/-- For nonprincipal characters and zeros in the strip, bound the central windows
+with multiplicity by the dyadic fourth moment at any positive truncation length. -/
+theorem graham_window_clog_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    {U V N : ℕ} (hN : 0 < N) (hU : 0 < U) (hUV : U ≤ V)
+    {a : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (S : Finset (DirichletCharacter ℂ q)) (hS : ∀ χ ∈ S, χ ≠ 1)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) {σ T r : ℝ} (hlo : 73 / 125 ≤ σ)
+    (hhi : σ ≤ 1) (hT : 1 ≤ T) (hr : 1 / 4 ≤ r)
+    (hZ : ∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let L := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ χ.LFunction ⟨a, t⟩
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let B := (⌈4 * r⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let E := (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    let F := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+      (2 * T * E ^ 4) * (6 * (q : ℝ) ^ 4 * ((Nat.clog 2 q : ℝ) + 1) ^ 3))
+    (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ∫ t in (ρ.im - r)..(ρ.im + r), ‖L χ t * M χ t‖ ^ 2) ≤ B * Real.sqrt
+        (F * (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+          (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) := by
+  intro L M B W E F
+  have hV := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans_le hUV))
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg (Real.log_nonneg (by
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
+    (Real.log_nonneg (by norm_num only)))
+  apply (graham_window_of_L_fourth hq hU hUV ha ha' S hS Z hlo hhi hT hr hZ).trans
+  apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt _) hB
+  exact mul_le_mul_of_nonneg_right (LFunction_fourth_clog_le hq hN ha hT S hS) (by positivity)
+
+/-- Count contour detections with multiplicity using the character-averaged fourth moment
+on the central interval and the summed dyadic bound on both tails. -/
+theorem graham_contour_clog_le {q U V X N : ℕ} (hN : 0 < N) [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T R : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hR : 1 / 4 ≤ R) (hX : 0 < X)
+    {D : ℝ} (hD : 0 ≤ D) (has : a < σ) (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    let C := P / ((σ - a) * a)
+    let J := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let E := (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    let H := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+      (2 * T * E ^ 4) * (6 * (q : ℝ) ^ 4 * ((Nat.clog 2 q : ℝ) + 1) ^ 3))
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + R ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∀ χ ∈ S, ∀ ρ ∈ Z χ, D ≤ ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y, F χ ρ y‖) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) *
+        (2 * Real.pi * D) ^ 2 ≤ 2 * ((C ^ 2 * (2 * R)) * (((⌈4 * R⌉₊ : ℝ) * J) *
+          (Real.sqrt (H * (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))))) +
+          (Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T R) *
+            (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2) := by
+  classical
+  intro S B P K F C J W E H hZ hd
+  have hr : 0 < R := by linarith only [hR]
+  have hS (χ) (hχ : χ ∈ S) : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
+  apply (graham_ray_pair_energy S Z hq hU hUV hX a R D ha hr hD hS
+    (fun χ hχ ρ hρ ↦ ⟨has.trans_le (hZ χ hχ ρ hρ).1, (hZ χ hχ ρ hρ).2.1⟩) hd).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  apply add_le_add _ (graham_family_tail_explicit_le hq hU hUV ha ha' hlo hhi hT hr hX has Z
+    (fun χ hχ ρ hρ ↦ by
+      obtain ⟨hl, hh, ht, hz⟩ := hZ χ hχ ρ hρ
+      exact ⟨hl, hh, by linarith only [ht, hR], hz⟩))
+  have hg := graham_window_clog_le hq hN hU hUV ha ha' S hS Z hlo hhi hT hR hZ
+  apply le_trans _ (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (by positivity)))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun ρ hρ ↦ ?_
+  rw [mul_left_comm (C ^ 2 * (2 * R))]
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+  have hl := (hZ χ hχ ρ hρ).1
+  have hh := (hZ χ hχ ρ hρ).2.1
+  have ha₀ : 0 < a := by linarith only [ha]
+  have hc : (X : ℝ) ^ (a - ρ.re) / (|a - ρ.re| * (1 + (a - ρ.re))) ≤ C := by
+    apply div_le_div₀ (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+      (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX) (by linarith only [hl]))
+      (mul_pos (sub_pos.mpr has) ha₀)
+    rw [abs_of_neg (sub_neg.mpr (has.trans_le hl))]
+    exact mul_le_mul (by linarith only [hl]) (by linarith only [hh]) ha₀.le
+      (by linarith only [has, hl])
+  apply mul_le_mul_of_nonneg_right _ (intervalIntegral.integral_nonneg (by linarith only [hr])
+    (fun _ _ ↦ sq_nonneg _))
+  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  exact pow_le_pow_left₀ (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+    (mul_nonneg (abs_nonneg _) (by linarith only [ha₀, hh]))) hc 2
+
+/-- For a finite family of nonprincipal zeros in the strip, bound the total multiplicity
+by combining the finite polynomial detector with the fourth-moment contour estimate.
+The positive truncation length can be chosen independently of the detector length. -/
+theorem graham_strip_clog_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    (hU : 0 < U)
+    (hUV : U < V) (hVX : V ≤ X) (hk : X + 1 ≤ 2 ^ k) {a σ T r : ℝ}
+    (ha : 1 / 2 ≤ a) (has : a < σ) (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hT : 1 ≤ T) (hr : 1 / 4 ≤ r) (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hp : Z 1 = ∅) (hZ : ∀ χ, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let C := P / ((σ - a) * a)
+    let J := Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let e := (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    let H := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+      (2 * T * e ^ 4) * (6 * (q : ℝ) ^ 4 * ((Nat.clog 2 q : ℝ) + 1) ^ 3))
+    let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
+    let E := (A * U) * (U : ℝ) ^ (-2 * σ) + A * ((U : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1))
+    let w := (1 / 4 : ℝ) * (D / ((k : ℝ) + 1)) ^ 2
+    let C₀ := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
+    (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      (((k : ℝ) + 1) * (J * (C₀ * E) + 2 * (1 / 4 : ℝ) ^ 2 *
+        (J * (C₀ * (Real.log X ^ 2 * E))))) / w +
+      (2 * ((C ^ 2 * (2 * r)) * (((⌈4 * r⌉₊ : ℝ) * J) *
+          (Real.sqrt (H * (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))))) +
+          (Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T r) *
+            (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2)) / (2 * Real.pi * D) ^ 2 := by
+  classical
+  intro D B P K C J W e H A₀ E w C₀
+  let small (χ : DirichletCharacter ℂ q) (ρ : ℂ) := ‖(2 * Real.pi : ℝ)⁻¹ • ∫ y : ℝ,
+    grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)‖ < D
+  let A χ := (Z χ).filter (small χ)
+  let L χ := (Z χ).filter (fun ρ ↦ ¬small χ ρ)
+  let m (χ : DirichletCharacter ℂ q) (ρ : ℂ) := (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
+  have hX := hU.trans_le (hUV.le.trans hVX)
+  have hX' : 1 < X := lt_of_le_of_lt hU (hUV.trans_le hVX)
+  have hD : 0 < D := div_pos (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2
+    (by exact_mod_cast hUV))) (sub_pos.mpr ((div_lt_one (by positivity)).2
+    (by exact_mod_cast hX')))) (by norm_num only)
+  have hs := graham_small_contour_family_le hq hU hUV hVX hk T (1 / 4) σ hT
+    (by norm_num only) le_rfl hlo hhi A (by simp only [A, hp, Finset.filter_empty])
+    (fun χ ρ hρ ↦ by
+      obtain ⟨h₁, h₂, h₃, h₄⟩ := hZ χ ρ (Finset.mem_filter.mp hρ).1
+      exact ⟨h₁, h₂, by linarith only [h₃, hr], h₄⟩)
+    (fun χ ρ hρ ↦ by
+      obtain ⟨h₁, h₂, _⟩ := hZ χ ρ (Finset.mem_filter.mp hρ).1
+      exact ⟨a - ρ.re, by linarith only [ha, h₂], by linarith only [has, h₁],
+        by linarith only [ha], (Finset.mem_filter.mp hρ).2⟩)
+  have hl := graham_contour_clog_le hN hq hU hUV.le ha (has.trans_le hhi) hlo hhi hT hr
+    hX hD.le has L (fun χ _ ρ hρ ↦ hZ χ ρ (Finset.mem_filter.mp hρ).1)
+    (fun _ _ _ hρ ↦ le_of_not_gt (Finset.mem_filter.mp hρ).2)
+  have hpart : (∑ χ, ∑ ρ ∈ A χ, m χ ρ) + (∑ χ, ∑ ρ ∈ L χ, m χ ρ) =
+      ∑ χ, ∑ ρ ∈ Z χ, m χ ρ := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun χ _ ↦ (Z χ).sum_filter_add_sum_filter_not (small χ) (m χ)
+  have he := Finset.sum_erase_add Finset.univ (fun χ ↦ ∑ ρ ∈ L χ, m χ ρ) (Finset.mem_univ 1)
+  simp only [L, hp, Finset.filter_empty, Finset.sum_empty, add_zero] at he
+  change (∑ χ ∈ Finset.univ.erase 1, ∑ ρ ∈ L χ, m χ ρ) * (2 * Real.pi * D) ^ 2 ≤ _ at hl
+  rw [he] at hl
+  rw [← hpart]
+  refine add_le_add ((le_div_iff₀ (show 0 < w by dsimp only [w]; positivity)).2 ?_)
+    ((le_div_iff₀ (by positivity)).2 hl)
+  dsimp only [w]
+  rw [mul_left_comm]
+  apply hs.trans
+  obtain ⟨he', hd'⟩ := graham_smoothed_energy_le hU hUV.le (hUV.le.trans hVX)
+    (by linarith only [hlo] : 1 / 2 < σ)
+  have hJ : 0 ≤ J := div_nonneg (Real.log_nonneg (by
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
+    (Real.log_nonneg (by norm_num only))
+  have hC : 0 ≤ C₀ := by dsimp only [C₀]; positivity
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  exact add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he' hC) hJ)
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd' hC) hJ)
+      (by positivity))
+
+/-- The two competing powers in the prefix fourth moment have geometric balance
+at the indicated real cutoff. Their maximum dominates it at every positive length. -/
+theorem fourth_cutoff_power_floor {Y N a : ℝ} (hY : 0 < Y) (hN : 0 < N) (ha : 0 ≤ a) :
+    Y ^ (1 / (2 + 4 * a)) ≤ max N (Real.sqrt Y * N ^ (-2 * a)) := by
+  let x := Y ^ (1 / (2 + 4 * a))
+  change x ≤ _
+  by_cases hx : x ≤ N
+  · exact hx.trans (le_max_left _ _)
+  apply le_trans _ (le_max_right _ _)
+  have he : 0 < 2 + 4 * a := by linarith only [ha]
+  have hp := Real.rpow_le_rpow_of_nonpos hN (le_of_not_ge hx) (by linarith only [ha] : -2 * a ≤ 0)
+  apply le_trans _ (mul_le_mul_of_nonneg_left hp (Real.sqrt_nonneg Y))
+  apply le_of_eq
+  dsimp only [x]
+  rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hY.le, ← Real.rpow_add hY]
+  congr 1
+  field_simp [ne_of_gt he]
+  ring
+
+/-- At the left endpoint of the density strip, varying the truncation length does
+not remove the power loss from the two fourth-moment terms and the polynomial detector. -/
+theorem free_cutoff_powers_exceed_target (C : ℝ) {T : ℝ} (hT : 1 ≤ T) :
+    let σ : ℝ := 73 / 125
+    let β := 2401 / 1000 * (1 - σ)
+    ∀ᶠ q : ℝ in Filter.atTop, ∀ a U X N : ℝ, 1 / 2 ≤ a → a ≤ σ → 0 < U → U ≤ X → 0 < N →
+      let Q := q * (1 + (a + T) / a)
+      let Y := max 1 (2 * T * Q ^ 4)
+      C * (q * T) ^ β < max (X * (U * U ^ (-2 * σ)))
+        ((X ^ (a - σ)) ^ 2 * (max N (Real.sqrt Y * N ^ (-2 * a)) * Real.sqrt q)) := by
+  intro σ β
+  filter_upwards [balanced_powers_exceed_target C hT] with q hq
+  intro a U X N ha has hU hUX hN Q Y
+  have h := hq 1 a U X le_rfl ha has hU hUX
+  simp only [one_mul] at h
+  apply h.trans_le
+  apply max_le_max le_rfl
+  apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+  apply mul_le_mul_of_nonneg_right _ (Real.sqrt_nonneg q)
+  exact fourth_cutoff_power_floor (zero_lt_one.trans_le (le_max_left _ _)) hN
+    (by linarith only [ha])
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
