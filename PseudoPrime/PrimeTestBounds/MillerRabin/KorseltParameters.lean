@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltFactors
+import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 
 /-! # Parameters for finite uniform Korselt triple classification -/
 
@@ -197,5 +198,80 @@ theorem uniformKorselt_search_complete {n : ℕ} (hu : UniformKorseltTriple n) (
   obtain ⟨hpbound, a, ha, hap, hdiv, hadiv, hrform⟩ :=
     uniformKorselt_finite_parameters hnprod hp hq hr hpq hqr hu hbound
   exact ⟨p, q, r, a, hp, hq, hr, hpq, hqr, hnprod, hpbound, ha, hap, hdiv, hadiv, hrform⟩
+
+/-- Cancelling the common power of two leaves two equations on odd factors.
+Their residues modulo four force a to be even and b to be three modulo four. -/
+private theorem korselt_quotient_residues {p u v w a b : ℕ}
+    (hp : Odd p) (hu : Odd u) (hv : Odd v) (hw : Odd w)
+    (ha : a * w = p * v + u) (hb : b * v = u * (p + a)) :
+    2 ∣ a ∧ b % 4 = 3 := by
+  let f (x : ℕ) : Fin 4 := ⟨x % 4, Nat.mod_lt _ (by decide)⟩
+  have check : ∀ p u v w a b : Fin 4,
+      p.val % 2 = 1 → u.val % 2 = 1 → v.val % 2 = 1 → w.val % 2 = 1 →
+      (a.val * w.val) % 4 = (p.val * v.val + u.val) % 4 →
+      (b.val * v.val) % 4 = (u.val * (p.val + a.val)) % 4 → a.val % 2 = 0 ∧ b.val = 3 := by
+    decide +kernel
+  have hodd (x : ℕ) (h : Odd x) : (f x).val % 2 = 1 := by
+    obtain ⟨k, hk⟩ := h
+    change x % 4 % 2 = 1
+    omega
+  have hh := check (f p) (f u) (f v) (f w) (f a) (f b) (hodd _ hp) (hodd _ hu) (hodd _ hv)
+    (hodd _ hw) (by
+      change (a % 4 * (w % 4)) % 4 = (p % 4 * (v % 4) + u % 4) % 4
+      calc
+        _ = (a * w) % 4 := (Nat.mul_mod _ _ _).symm
+        _ = (p * v + u) % 4 := congrArg (fun x => x % 4) ha
+        _ = _ := by rw [Nat.add_mod, Nat.mul_mod p v, ← Nat.add_mod, Nat.add_mod_mod])
+    (by
+      change (b % 4 * (v % 4)) % 4 = (u % 4 * (p % 4 + a % 4)) % 4
+      calc
+        _ = (b * v) % 4 := (Nat.mul_mod _ _ _).symm
+        _ = (u * (p + a)) % 4 := congrArg (fun x => x % 4) hb
+        _ = _ := by rw [Nat.mul_mod, Nat.add_mod p a, ← Nat.mul_mod, Nat.mod_mul_mod])
+  exact ⟨by have he := hh.1; change a % 4 % 2 = 0 at he; omega, hh.2⟩
+
+/-- The two Korselt quotients of an ordered uniform triple satisfy a even and b = 3 mod 4.
+Cancel the common power of two in the predecessor identities before reducing modulo four. -/
+theorem uniform_quotient_residues {n p q r a b : ℕ} (hn : n = p * q * r)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r)
+    (hu : UniformKorseltTriple n) (ha : a * (r - 1) = p * q - 1)
+    (hb : (p - 1) * (p + a) = (q - 1) * b) : 2 ∣ a ∧ b % 4 = 3 := by
+  have hpn : p ∣ n := hn ▸ dvd_mul_of_dvd_left (dvd_mul_right p q) r
+  have hqn : q ∣ n := hn ▸ dvd_mul_of_dvd_left (dvd_mul_left q p) r
+  have hrn : r ∣ n := hn ▸ dvd_mul_left r (p * q)
+  have heq := hu.2.2.2 p q hp hq hpn hqn
+  have her := hu.2.2.2 p r hp hr hpn hrn
+  have hqo := hq.odd_of_ne_two (hp.two_le.trans_lt hpq).ne'
+  obtain ⟨ht, hv, eqQ⟩ := PrimeTest.odd_sub_canonical_decomp hq.one_lt hqo
+  have hpo : Odd p := hp.odd_of_ne_two (by
+    intro hh
+    rw [hh] at heq
+    rw [show (2 : ℕ) - 1 = 1 by decide, Nat.padicValNat_def, multiplicity_one_right] at heq
+    exact (not_lt_of_ge heq.ge) ht)
+  obtain ⟨_, hu', eqP⟩ := PrimeTest.odd_sub_canonical_decomp hp.one_lt hpo
+  obtain ⟨_, hw, eqR⟩ := PrimeTest.odd_sub_canonical_decomp hr.one_lt
+    (hr.odd_of_ne_two ((hp.two_le.trans_lt hpq).trans hqr).ne')
+  rw [← heq] at eqQ
+  rw [← her] at eqR
+  let D := 2 ^ padicValNat 2 (p - 1)
+  have hD : 0 < D := pow_pos (by decide) _
+  have hpq₁ := Nat.mul_pos hp.pos hq.pos
+  have hp₁ := Nat.sub_add_cancel hp.pos
+  have hq₁ := Nat.sub_add_cancel hq.pos
+  apply korselt_quotient_residues hpo hu' hv hw
+  · apply Nat.eq_of_mul_eq_mul_left hD
+    calc
+      _ = a * (r - 1) := by dsimp only [D]; nlinarith only [congrArg (a * ·) eqR]
+      _ = p * (q - 1) + (p - 1) := by
+        rw [ha]
+        have hm := congrArg (p * ·) hq₁
+        have hn₁ := Nat.sub_add_cancel hpq₁
+        nlinarith only [hp₁, hm, hn₁]
+      _ = _ := by dsimp only [D]; nlinarith only [congrArg (p * ·) eqQ, eqP]
+  · apply Nat.eq_of_mul_eq_mul_left hD
+    calc
+      _ = (q - 1) * b := by dsimp only [D]; nlinarith only [congrArg (· * b) eqQ]
+      _ = (p - 1) * (p + a) := hb.symm
+      _ = _ := by dsimp only [D]; nlinarith only [congrArg (· * (p + a)) eqP]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
