@@ -22,6 +22,16 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 public noncomputable def gaussianK186FarScale : ℝ :=
   5196744155 / 10000000000
 
+/-- From logarithmic height 35 the shifted K186 cutoff covers the quarter bound.
+Comparing the two nonnegative radii suffices for all nonuniform branches. -/
+public theorem quarter_le_k186_shifted {L : ℝ} (hL : 35 ≤ L) :
+    1 / 4 * L ^ 2 ≤ (gaussianK186FarScale * (L - 131 / 100)) ^ 2 := by
+  have hr : L / 2 ≤ gaussianK186FarScale * (L - 131 / 100) := by
+    unfold gaussianK186FarScale
+    linarith only [hL]
+  have hs := pow_le_pow_left₀ (by linarith only [hL] : 0 ≤ L / 2) hr 2
+  linarith only [hs]
+
 /-- The K186 squared scale fits the final Gaussian cutoff from log two million.
 The entrance exponential estimate uses only the constant and linear Taylor terms. -/
 public theorem gaussian_k186_far_cutoff {L : ℝ} (hL : 2000000 ≤ L) :
