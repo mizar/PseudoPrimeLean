@@ -48,6 +48,17 @@ theorem leastPassingCarmichael_le_GRH (hg : AnalyticNumberTheory.GRH.Generalized
   obtain ⟨C, hC, h⟩ := uniform_structural_witness_GRH hg
   exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (h W hW)⟩
 
+/-- Under GRH each coefficient strictly above the golden-ratio threshold bounds the
+least passing Carmichael number with a height constant uniform over positive base sets. -/
+theorem leastPassingCarmichael_le_golden_GRH
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {A : ℝ}
+    (hA : 1 / Real.log Real.goldenRatio < A) :
+    ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+      (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        (A * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨C, hC, h⟩ := uniform_witness_above_golden_GRH hg hA
+  exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (h W hW)⟩
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :

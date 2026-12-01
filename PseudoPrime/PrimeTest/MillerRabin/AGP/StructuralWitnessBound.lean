@@ -226,6 +226,139 @@ theorem structural_supply_at_GRH (hg : AnalyticNumberTheory.GRH.GeneralizedRiema
   · exact lt_of_le_of_lt (Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add_left hcard _) _)
       (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans hcap))) hP
 
+/-- At every positive rate below entropy the GRH two-stage family pays the structural
+threshold for all heights up to the selection count. Its actual segment cap is bounded
+by the concentration exponent with arbitrary positive slack. -/
+theorem eventually_structural_supply_GRH
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {r a θ η ε : ℝ} (hr : 0 < r) (hr₁ : r < 1) (ha : 0 < a)
+    (he : a < AnalyticNumberTheory.AGP.seedEntropy r) (ht : 0 < θ) (ht' : θ < 1 / 2)
+    (hη : 0 < η) (hε : 0 < ε) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let ρ := r / θ + η
+      let b := 1 + (1 - θ) * ρ + ε
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let Y := (⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5
+      ∀ H : ℝ, H ≤ s → ∃ (L k : ℕ) (P : Finset ℕ), 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧
+        k.Coprime L ∧ (∀ p ∈ P, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) ∧
+        ⌊Real.exp H⌋₊ + L.primeFactors.card + 1 + 2 ^ ⌊H⌋₊ * (totientProductCap L - 1) < P.card ∧
+        totientProductCap L ≤ ⌊Real.exp (b * (z : ℝ))⌋₊ := by
+  let ρ := r / θ + η
+  let b := 1 + (1 - θ) * ρ + ε
+  let m := ⌈max 1 (max ρ b)⌉₊
+  have h₁ : (1 : ℝ) ≤ m := (le_max_left _ _).trans (Nat.le_ceil _)
+  have hρ : ρ ≤ (m : ℝ) := ((le_max_left ρ b).trans (le_max_right 1 _)).trans (Nat.le_ceil _)
+  have hb : b ≤ (m : ℝ) := ((le_max_right ρ b).trans (le_max_right 1 _)).trans (Nat.le_ceil _)
+  filter_upwards [AnalyticNumberTheory.AGP.eventually_two_stage_primes_GRH hg hr hr₁ ha he
+    ht ht' hη hε (show 0 ≤ 3 * (m : ℝ) by positivity),
+    AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha, Filter.eventually_ge_atTop (4 : ℕ)]
+    with z hpr hzs hz
+  intro ρ' b' s x Y H hH
+  have hs : s ≤ m * s := Nat.le_mul_of_pos_left s (Nat.one_le_cast.mp h₁)
+  have hz' := hzs.trans hs
+  have hscale {c : ℝ} (hc : c ≤ m) : c * (z : ℝ) ≤ (m * s : ℕ) := by
+    rw [Nat.cast_mul]
+    exact mul_le_mul hc (Nat.cast_le.mpr hzs) (Nat.cast_nonneg z) (Nat.cast_nonneg m)
+  have hx : (x : ℝ) ≤ Real.exp (m * s : ℕ) :=
+    (Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr (hscale hρ))
+  have hbudget := structural_budget_le_exp (hz.trans hz') (le_refl (m * s))
+    (hH.trans (Nat.cast_le.mpr hs)) (by norm_num only : (1 : ℝ) ≤ 3 / 2) hx
+  have hcap₀ : ⌊Real.exp (b * z)⌋₊ ≤ ⌊Real.exp (1 * (m * s : ℕ))⌋₊ :=
+    Nat.floor_mono (Real.exp_le_exp.mpr (by simpa only [one_mul] using hscale hb))
+  let T := ⌊Real.exp H⌋₊ + x + 1 + 2 ^ ⌊H⌋₊ * ⌊Real.exp (b * z)⌋₊
+  have hT : (T : ℝ) ≤ Real.exp (3 * (m : ℝ) * s) := by
+    rw [mul_assoc, ← Nat.cast_mul]
+    exact (Nat.cast_le.mpr (Nat.add_le_add_left (Nat.mul_le_mul_left _ hcap₀) _)).trans hbudget
+  obtain ⟨L, hL, hm, hfac, hc, k, hk, P, hP, hp⟩ := hpr T 0 hT
+    (by simpa only [Nat.cast_zero] using (Real.exp_pos _).le)
+  have hsub : L.primeFactors ⊆ Finset.Icc 1 x := fun p h =>
+    Finset.mem_Icc.mpr ⟨(Nat.prime_of_mem_primeFactors h).pos, hfac p h⟩
+  have hcard := Finset.card_le_card hsub
+  rw [Nat.card_Icc, Nat.add_sub_cancel] at hcard
+  have hcap := (totientProductCap_le_concentration (Nat.zero_lt_of_lt hL) hm).trans
+    (Nat.floor_mono hc)
+  refine ⟨L, k, P, hL, hm, (AnalyticNumberTheory.AGP.mem_positiveCoprimeParameters.mp hk).2.2,
+    ?_, ?_, hcap⟩
+  · intro p h
+    obtain ⟨h₁, h₂, h₃, d, hd, _, _, he⟩ := hp p h
+    exact ⟨h₁, h₂, h₃, d, hd, he⟩
+  · exact lt_of_le_of_lt (Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add_left hcard _) _)
+      (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans hcap))) hP
+
+/-- Every coefficient above the golden-ratio threshold bounds witnesses for arbitrary
+finite positive base sets under GRH, with one height constant per coefficient. -/
+theorem uniform_witness_above_golden_GRH
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {A : ℝ} (hA : 1 / Real.log Real.goldenRatio < A) :
+    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
+      ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        (A * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  apply uniform_witness_of_structural_supply
+  obtain ⟨r, hr, θ, α, η, K, ht, ht', hα, hα', hη, hlow, hhigh⟩ :=
+    AnalyticNumberTheory.AGP.exists_grh_seed_parameters hA
+  let ρ := r / θ + η
+  let β := 1 + (1 - θ) * ρ
+  let b := α * AnalyticNumberTheory.AGP.seedEntropy r
+  have hr₁ : r < 1 := hr.2.trans (by norm_num only)
+  have he : 0 < AnalyticNumberTheory.AGP.seedEntropy r := by
+    unfold AnalyticNumberTheory.AGP.seedEntropy
+    exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr.1 (Real.log_neg hr.1 hr₁))
+      (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
+        (sub_lt_self _ hr.1))))
+  have hb : 0 < b := mul_pos hα he
+  have hK := pos_of_mul_pos_right (zero_lt_one.trans hlow) hb.le
+  obtain ⟨a, hba, ha⟩ := exists_between (mul_lt_of_lt_one_left he hα' : b < _)
+  have hρ := add_pos (div_pos hr.1 ht) hη
+  have hβ : 0 < β :=
+    add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg (by linarith only [ht']) hρ.le)
+  obtain ⟨c, hβc, hc⟩ := exists_between ((lt_div_iff₀ hK).mpr hhigh : β < A / K)
+  let ε := (c - β) / 2
+  have hε : 0 < ε := half_pos (sub_pos.mpr hβc)
+  have hw := eventually_structural_supply_GRH hg hr.1 hr₁ (hb.trans hba) ha ht ht' hη hε
+  have hscale := AnalyticNumberTheory.AGP.eventually_seed_sieve_subexp (b := a) hρ.le hε
+  have hgap := AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge (sub_pos.mpr hba)
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hw.and (hscale.and (hgap.and
+    (Filter.eventually_ge_atTop (2 : ℕ)))))
+  have hround := rounded_seed_of_strict_margins hb (hβ.trans hβc) hlow ((lt_div_iff₀ hK).mp hc) N
+  filter_upwards [Real.tendsto_log_atTop.eventually hround, Filter.eventually_ge_atTop (1 : ℝ)]
+    with H hround hH
+  let y := Real.log H
+  let z := ⌈K * y * Real.log y⌉₊
+  let w := (z : ℝ) / Real.log z
+  let s := ⌊Real.exp (a * w)⌋₊
+  let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+  let Y := (⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5
+  obtain ⟨hz, hl, hu⟩ := hround
+  obtain ⟨hw, hY, hgap, hz₂⟩ := hN z hz
+  have hp := zero_lt_one.trans_le hH
+  have hbase : H ≤ Real.exp (b * w) := (Real.log_le_iff_le_exp hp).mp hl
+  have htwo : (2 : ℝ) ≤ Real.exp ((a - b) * w) :=
+    (Nat.cast_le.mpr (hz₂.trans hgap)).trans (Nat.floor_le (Real.exp_pos _).le)
+  have hdouble := mul_le_mul hbase htwo (by norm_num only) (Real.exp_pos _).le
+  rw [← Real.exp_add, show b * w + (a - b) * w = a * w by ring] at hdouble
+  have hHs : H ≤ (s : ℝ) := by
+    dsimp only [s]
+    linarith only [hdouble, hH, Nat.lt_floor_add_one (Real.exp (a * w))]
+  obtain ⟨L, k, P, hL, hm, hk, hpP, hcard, hcap⟩ := hw H hHs
+  refine ⟨Y, L, k, P, hL, hm, hk, hpP, hcard, ?_⟩
+  have hcap' := (Nat.cast_le.mpr hcap).trans (Nat.floor_le (Real.exp_pos _).le)
+  have hprod := mul_le_mul hcap' hY (Real.log_natCast_nonneg _) (Real.exp_pos _).le
+  rw [← Real.exp_add] at hprod
+  rw [Nat.cast_pow, Real.rpow_def_of_pos hp]
+  by_cases hzero : Y = 0
+  · rw [hzero, Nat.cast_zero]
+    exact (pow_le_one₀ (by norm_num only) (by norm_num only)).trans
+      (Real.one_le_exp (Real.exp_pos _).le)
+  · apply (Real.log_le_iff_le_exp (pow_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hzero)) _)).mp
+    rw [Real.log_pow]
+    apply hprod.trans (Real.exp_le_exp.mpr ?_)
+    change (β + ε) * z + ε * z ≤ y * (A * Real.log y)
+    change c * (z : ℝ) < A * (y * Real.log y) at hu
+    dsimp only [ε]
+    linarith only [hu]
+
 /-- Under Dirichlet GRH a single structural height constant gives coefficient 2.08 for
 every finite set of positive bases. The rounded seed supplies the rank partition and
 the forbidden factors at the same height as the final size estimate. -/
