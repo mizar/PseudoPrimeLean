@@ -253,6 +253,70 @@ theorem divisor_power_height_bound :
     simpa only [he] using hb
   · exact mul_nonneg (zero_le_one.trans hc) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
 
+/-- For 73/125 ≤ σ ≤ 117/200 the primitive rectangle count retains the saving 1/2000
+up to height d^(1/2000) minus one quarter. The balanced exponent absorbs the height
+loss on this shorter interval, and the fixed-height estimate covers small conductors. -/
+theorem primitive_lower_power_height_bound :
+    ∃ C : ℝ,
+      1 ≤ C ∧
+        ∀ (M : ℕ) (j : Fin M) (σ t : ℝ),
+          73 / 125 ≤ σ →
+            σ ≤ 117 / 200 →
+            0 ≤ t →
+            t + 1 / 4 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) →
+            primitiveHeightZeros M j σ t ≤
+              C * ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  obtain ⟨Q, hQ⟩ := primitive_power_rectangle_bound (1 / 2000) (by norm_num only)
+  obtain ⟨C, hc, hC⟩ := primitive_height_bound_saving Q (Nat.cast_nonneg Q)
+  refine ⟨C, hc, ?_⟩
+  intro M j σ t hlo hhi ht hlog
+  by_cases h : Q ≤ j.val + 1
+  · exact
+      (hQ M j h σ t hlo (by linarith only [hhi]) ht hlog).trans <| le_trans
+        (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos j.val))
+          (by nlinarith only [hhi, sq_nonneg (σ - 117 / 200)]))
+        (le_mul_of_one_le_left (Real.rpow_nonneg (Nat.cast_nonneg _) _) hc)
+  · have hcast : ((j.val + 1 : ℕ) : ℝ) ≤ Q := Nat.cast_le.mpr (Nat.le_of_not_ge h)
+    have hsmall :=
+      Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast (α := ℝ).mpr (Nat.succ_pos j.val))
+        (by norm_num only : (1 / 2000 : ℝ) ≤ 1)
+    rw [Real.rpow_one] at hsmall
+    exact
+      (modulus_height_mono M j σ (by linarith only [hhi]) ht
+            (by linarith only [hcast, hsmall, hlog] : t ≤ (Q : ℝ))).trans
+        (hC M j σ hlo (by linarith only [hhi]))
+
+/-- For each divisor choose a height below its own power cutoff, or omit
+the conductor. On the lower substrip the cutoff is d^(1/2000), and summation over
+all conductors dividing the modulus preserves the exponent 2.401(1 - σ). -/
+theorem divisor_lower_power_height_bound :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ (q : ℕ) (σ : ℝ) (t : ℕ → ℝ),
+          73 / 125 ≤ σ →
+            σ ≤ 117 / 200 →
+            (∑ d ∈ q.divisors,
+                if h : 0 < d ∧ 0 ≤ t d ∧ t d + 1 / 4 ≤ (d : ℝ) ^ (1 / 2000 : ℝ) then
+                  primitiveHeightZeros d ⟨d - 1, Nat.pred_lt h.1.ne'⟩ σ (t d)
+                else 0) ≤
+              K * (q : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  obtain ⟨C, hc, hC⟩ := primitive_lower_power_height_bound
+  obtain ⟨D, hd, hD⟩ := divisor_sum_density_loss
+  refine ⟨D * C, mul_pos hd (zero_lt_one.trans_le hc), ?_⟩
+  intro q σ t hlo hhi
+  rw [← sub_add_cancel (2401 / 1000 * (1 - σ)) (1 / 2000)]
+  apply hD q _ C _ (by linarith only [hhi]) (zero_le_one.trans hc)
+  intro d _
+  split_ifs with h
+  · let j : Fin d := ⟨d - 1, Nat.pred_lt h.1.ne'⟩
+    have he : j.val + 1 = d := Nat.sub_add_cancel h.1
+    have hb :=
+      hC d j σ (t d) hlo hhi h.2.1
+        (by
+          rw [he]; exact h.2.2)
+    simpa only [he] using hb
+  · exact mul_nonneg (zero_le_one.trans hc) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+
 /-- At level at most x^(83/200), multiplying the divisor count by the largest
 power weight in a strip cell of width 1/1000 leaves a uniform power saving. -/
 theorem divisor_log_cell_power :
