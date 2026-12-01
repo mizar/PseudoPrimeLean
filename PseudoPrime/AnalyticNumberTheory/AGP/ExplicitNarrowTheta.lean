@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.AGP.SeedCoefficientBounds
 public import PseudoPrime.AnalyticNumberTheory.AGP.UnconditionalNarrowThetaSupply
 public import PseudoPrime.AnalyticNumberTheory.AGP.PrimorialProgressionCountData
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogIntegral
@@ -236,6 +237,59 @@ theorem eventually_theta_of_GRH (hg : GRH.GeneralizedRiemannHypothesis) {α : �
     he.trans
       (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hl (le_add_of_nonneg_left zero_le_one) 2)
         (mul_nonneg (by norm_num only) (Real.sqrt_nonneg y)))
+
+/-- Under GRH, every positive rate below the entropy of the selected fraction yields
+squarefree seed moduli for all sufficiently large admissible seed counts. Their prime
+factors exceed the trimming cutoff and their Carmichael function divides the shared
+quotient times the primorial. -/
+theorem eventually_seed_modulus_GRH (hg : GRH.GeneralizedRiemannHypothesis)
+    {r b θ η : ℝ} {C : ℕ} (hC : 0 < C) (hr : 0 < r) (hr₁ : r < 1)
+    (hb : 0 < b) (hbe : b < seedEntropy r) (hθ : 0 < θ) (hθ' : θ < 1 / 2) (hη : 0 < η) :
+    ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∀ t : ℕ, t₀ ≤ t → (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
+        ∃ k L : ℕ, 0 < k ∧ k ≤ ⌈X ^ (1 - θ)⌉₊ ∧ Squarefree L ∧
+          t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
+          (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+          ArithmeticFunction.carmichael L ∣ k * N ∧ ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
+  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp (eventually_theta_of_GRH hg hθ')
+  obtain ⟨t₀, ht₀⟩ := Filter.eventually_atTop.mp (eventually_primeCounting_mul_le_half C hC)
+  refine ⟨max 1 t₀, ?_⟩
+  filter_upwards [eventually_shared_seed_primes hr hr₁ hb hbe hθ (by linarith only [hθ']) hη hY]
+    with z hseed
+  dsimp only at hseed ⊢
+  intro t ht htarget
+  exact seed_modulus_at hC ((le_max_left 1 t₀).trans ht) (ht₀ t ((le_max_right 1 t₀).trans ht))
+    (hseed t htarget)
+
+/-- Every coefficient above the golden-ratio threshold admits a GRH seed modulus
+with both a strict seed-count margin and a strict size margin at the same scale. -/
+theorem exists_seed_modulus_scale_GRH (hg : GRH.GeneralizedRiemannHypothesis)
+    {A : ℝ} {C : ℕ} (hC : 0 < C) (hA : 1 / Real.log Real.goldenRatio < A) :
+    ∃ r b θ η K : ℝ, r ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧ 0 < θ ∧ θ < 1 / 2 ∧ 0 < η ∧
+      0 < b ∧ 0 < K ∧ 1 < b * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A ∧
+      ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp ((r / θ + η) * (z : ℝ))
+        let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+        ∀ t : ℕ, t₀ ≤ t → (t : ℝ) ≤ Real.exp (b * ((z : ℝ) / Real.log z)) →
+          ∃ k L : ℕ, 0 < k ∧ k ≤ ⌈X ^ (1 - θ)⌉₊ ∧ Squarefree L ∧
+            t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
+            (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+            ArithmeticFunction.carmichael L ∣ k * N ∧
+              ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
+  obtain ⟨r, hr, θ, α, η, K, ht, ht', hα, hα', hη, hlow, hhigh⟩ :=
+    exists_grh_seed_parameters hA
+  have hr₁ : r < 1 := hr.2.trans (by norm_num only)
+  have he : 0 < seedEntropy r := by
+    unfold seedEntropy
+    exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr.1 (Real.log_neg hr.1 hr₁))
+      (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
+        (sub_lt_self _ hr.1))))
+  have hb := mul_pos hα he
+  exact ⟨r, α * seedEntropy r, θ, η, K, hr, ht, ht', hη, hb,
+    pos_of_mul_pos_right (zero_lt_one.trans hlow) hb.le, hlow, hhigh,
+    eventually_seed_modulus_GRH hg hC hr.1 hr₁ hb (mul_lt_of_lt_one_left he hα') ht ht' hη⟩
 
 /-- At logarithmic scale at least ten million the exponent gap
 `1/2 - 4999/10000` absorbs the square-root logarithmic error.
