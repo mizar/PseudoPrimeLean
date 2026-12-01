@@ -2303,4 +2303,67 @@ theorem quarter_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter �
     apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
     linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
 
+/-- A bound B for every quarter-radius window bounds the mass in a window
+of radius m/4 by m B for every positive integer m. Split off the rightmost
+half-unit interval and translate the remaining window. -/
+private theorem quarter_window_cover {ι : Type*} (Z : Finset ι) (t w : ι → ℝ)
+    (hw : ∀ i ∈ Z, 0 ≤ w i) {B : ℝ}
+    (hb : ∀ y : ℝ, (∑ i ∈ Z with |t i - y| ≤ 1 / 4, w i) ≤ B)
+    (n : ℕ) (y : ℝ) :
+    (∑ i ∈ Z with |t i - y| ≤ ((n : ℝ) + 1) / 4, w i) ≤ ((n : ℝ) + 1) * B := by
+  classical
+  induction n generalizing y with
+  | zero => simpa only [Nat.cast_zero, zero_add, one_mul] using hb y
+  | succ n ih =>
+    let r := ((n : ℝ) + 1) / 4
+    let A := Z.filter (fun i ↦ |t i - (y - 1 / 4)| ≤ r)
+    let C := Z.filter (fun i ↦ |t i - (y + r)| ≤ 1 / 4)
+    have hsub : Z.filter (fun i ↦ |t i - y| ≤ ((n + 1 : ℕ) + 1 : ℝ) / 4) ⊆ A ∪ C := by
+      intro i hi
+      obtain ⟨hi, hd⟩ := Finset.mem_filter.mp hi
+      obtain ⟨hl, hu⟩ := abs_le.mp hd
+      simp only [Nat.cast_add, Nat.cast_one] at hl hu
+      by_cases h : t i ≤ y + r - 1 / 4
+      · apply Finset.mem_union_left C
+        refine Finset.mem_filter.mpr ⟨hi, abs_le.mpr ⟨?_, ?_⟩⟩
+        · dsimp only [r]; linarith only [hl]
+        · linarith only [h]
+      · apply Finset.mem_union_right A
+        refine Finset.mem_filter.mpr ⟨hi, abs_le.mpr ⟨?_, ?_⟩⟩
+        · linarith only [lt_of_not_ge h]
+        · dsimp only [r]; linarith only [hu]
+    have hp (i) (hi : i ∈ A ∪ C) := hw i ((Finset.mem_union.mp hi).elim
+      (fun h ↦ (Finset.mem_filter.mp h).1) (fun h ↦ (Finset.mem_filter.mp h).1))
+    apply (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i hi _ ↦ hp i hi)).trans
+    have hinter : 0 ≤ ∑ i ∈ A ∩ C, w i := Finset.sum_nonneg fun i hi ↦
+      hp i (Finset.mem_union_left C (Finset.mem_inter.mp hi).1)
+    have hu := Finset.sum_union_inter (s₁ := A) (s₂ := C) (f := w)
+    have hA : (∑ i ∈ A, w i) ≤ ((n : ℝ) + 1) * B := ih _
+    have hC : (∑ i ∈ C, w i) ≤ B := hb _
+    rw [Nat.cast_succ]
+    linarith only [hA, hC, hinter, hu]
+
+/-- Every window of radius R ≥ 1/4 contains completed-zero order at most
+ceil(4R) times the quarter-window Jensen bound. The height hypothesis only
+requires the selected zeros and their quarter-windows to lie below T. -/
+theorem wide_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hq : 1 < q) (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T R : ℝ} (hlo : 73 / 125 ≤ σ)
+    (hhi : σ ≤ 1) (hR : 1 / 4 ≤ R)
+    (hZ : ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) (y : ℝ) :
+    (∑ ρ ∈ Z with |ρ.im - y| ≤ R, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      (⌈4 * R⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+        Real.log (30 / 29)) := by
+  have hpos : 0 < ⌈4 * R⌉₊ := Nat.ceil_pos.mpr (by linarith only [hR])
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
+  have hceil := Nat.le_ceil (4 * R)
+  rw [hn, Nat.cast_succ] at hceil ⊢
+  apply le_trans _ (quarter_window_cover Z Complex.im
+    (fun ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) (fun _ _ ↦ Nat.cast_nonneg _)
+    (quarter_window_order_le hq hχ Z hlo hhi (by norm_num only) le_rfl hZ) n y)
+  apply Finset.sum_le_sum_of_subset_of_nonneg _ (fun _ _ _ ↦ Nat.cast_nonneg _)
+  intro ρ hρ
+  obtain ⟨hz, hd⟩ := Finset.mem_filter.mp hρ
+  exact Finset.mem_filter.mpr ⟨hz, hd.trans (by linarith only [hceil])⟩
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
