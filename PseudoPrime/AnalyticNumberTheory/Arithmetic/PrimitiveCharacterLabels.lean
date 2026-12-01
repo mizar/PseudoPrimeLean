@@ -63,4 +63,32 @@ theorem primitiveCharacterLabel_image_properties {q : ℕ} [NeZero q]
       Nat.le_of_dvd (NeZero.pos q) χ.conductor_dvd_level, χ.primitiveCharacter_isPrimitive,
       primitiveCharacter_ne_one_of_ne_one (hne χ hχ)⟩
 
+/-- Characters with equal source levels and equal lifts to one nonzero modulus
+give the same dependent label. Identify the levels before applying injectivity. -/
+private theorem label_eq_of_equal_lifts {a b q : ℕ} [NeZero q] (hab : a = b)
+    (ha : a ∣ q) (hb : b ∣ q) (χ : DirichletCharacter ℂ a) (ψ : DirichletCharacter ℂ b)
+    (he : DirichletCharacter.changeLevel ha χ = DirichletCharacter.changeLevel hb ψ) :
+    (⟨a, χ⟩ : Σ d : ℕ, DirichletCharacter ℂ d) = ⟨b, ψ⟩ := by
+  subst b
+  exact congrArg (Sigma.mk a) (DirichletCharacter.changeLevel_injective ha he)
+
+/-- Inducing a primitive character from a divisor d to a nonzero modulus q and
+then taking its primitive label returns exactly the original conductor-character pair. -/
+theorem primitiveLabel_of_induced {d q : ℕ} [NeZero q] (hd : d ∣ q)
+    (ψ : DirichletCharacter ℂ d) (hp : ψ.IsPrimitive) :
+    primitiveCharacterLabel (DirichletCharacter.changeLevel hd ψ) = ⟨d, ψ⟩ := by
+  let χ := DirichletCharacter.changeLevel hd ψ
+  exact label_eq_of_equal_lifts ((ψ.conductor_changeLevel hd).trans hp) χ.conductor_dvd_level hd
+    χ.primitiveCharacter ψ χ.changeLevel_primitiveCharacter
+
+/-- At nonzero modulus q the primitive labels are exactly the primitive characters
+whose conductors divide q. Every such character is obtained once by level induction. -/
+theorem mem_range_primitiveLabel_iff {q : ℕ} [NeZero q] (p : Σ d : ℕ, DirichletCharacter ℂ d) :
+    p ∈ Set.range (primitiveCharacterLabel (q := q)) ↔ p.1 ∣ q ∧ p.2.IsPrimitive := by
+  constructor
+  · rintro ⟨χ, rfl⟩
+    exact ⟨χ.conductor_dvd_level, χ.primitiveCharacter_isPrimitive⟩
+  · intro ⟨hd, hp⟩
+    exact ⟨DirichletCharacter.changeLevel hd p.2, primitiveLabel_of_induced hd p.2 hp⟩
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

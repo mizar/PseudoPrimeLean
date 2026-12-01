@@ -86,4 +86,21 @@ theorem sum_primitiveCharacterLabel_eq_bounded {q Q : ℕ} [NeZero q] (hq : q �
   exact
     Finset.sum_congr rfl (fun χ _ ↦ congrArg F (forget_boundedPrimitiveCharacterLabel hq χ).symm)
 
+/-- Forgetting the ambient conductor cutoff is injective on bounded labels. -/
+theorem forgetBoundedCharacterLabel_injective (Q : ℕ) :
+    Function.Injective (forgetBoundedCharacterLabel (Q := Q)) := by
+  rintro ⟨i, χ⟩ ⟨j, ψ⟩ he
+  have hij : i = j := Fin.ext (Nat.add_right_cancel (congrArg Sigma.fst he))
+  subst j
+  exact congrArg (Sigma.mk i) (eq_of_heq (Sigma.ext_iff.mp he).2)
+
+/-- Each primitive character at a divisor of q is the bounded label of its lift.
+Together with bounded-label injectivity this gives the reverse direction needed
+when a fixed-modulus density theorem sums over characters modulo q. -/
+theorem boundedLabel_of_induced {q Q : ℕ} [NeZero q] (hq : q ≤ Q) (j : Fin Q)
+    (hd : j.val + 1 ∣ q) (ψ : DirichletCharacter ℂ (j.val + 1)) (hp : ψ.IsPrimitive) :
+    boundedPrimitiveCharacterLabel hq (DirichletCharacter.changeLevel hd ψ) = ⟨j, ψ⟩ := by
+  apply forgetBoundedCharacterLabel_injective
+  exact (forget_boundedPrimitiveCharacterLabel hq _).trans (primitiveLabel_of_induced hd ψ hp)
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
