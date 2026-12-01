@@ -204,4 +204,47 @@ theorem mixedSeedScale_margin {J R s Y : ℕ} (hJ : 2 ≤ J) (hR : 2 ≤ R) (hY 
   field_simp [hy.ne']
   ring
 
+/-- Once the seed threshold dominates the fixed cutoffs, its factor four makes it
+even for positive J, so rounding adds nothing to the second-stage scale. -/
+theorem mixedSeedScale_eq_pow {J Xθ R s : ℕ} (hJ : 0 < J)
+    (h : max (2 ^ 56) Xθ ≤ (4 * R ^ s) ^ J) :
+    mixedSeedScale J Xθ R s = (4 * R ^ s) ^ J := by
+  have he := ((by decide : Even (4 : ℕ)).mul_right (R ^ s)).pow_of_ne_zero hJ.ne'
+  simp only [mixedSeedScale, max_eq_right h, ite_eq_left he]
+
+/-- For R tending to infinity and eventually positive seed sizes, the logarithm of
+the second-stage scale is exactly J(log 4 + s log R) beyond a fixed threshold. -/
+theorem eventually_log_mixedSeedScale {ι : Type*} {l : Filter ι} {R s : ι → ℕ} {J : ℕ}
+    (Xθ : ℕ) (hJ : 0 < J) (hR : Filter.Tendsto R l Filter.atTop)
+    (hs : ∀ᶠ i in l, 0 < s i) :
+    ∀ᶠ i in l, Real.log (mixedSeedScale J Xθ (R i) (s i)) =
+      J * (Real.log 4 + s i * Real.log (R i)) := by
+  filter_upwards [hR.eventually_ge_atTop (max (2 ^ 56) Xθ), hs] with i hi hsi
+  have hr := (by decide : 0 < (2 : ℕ) ^ 56).trans_le ((le_max_left _ _).trans hi)
+  have hpow := (Nat.le_self_pow hsi.ne' (R i)).trans
+    ((Nat.le_mul_of_pos_left _ (by decide : 0 < 4)).trans (Nat.le_self_pow hJ.ne' _))
+  rw [mixedSeedScale_eq_pow hJ (hi.trans hpow)]
+  simp only [Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, Real.log_pow,
+    Real.log_mul (by norm_num only : (4 : ℝ) ≠ 0) (pow_ne_zero _ (Nat.cast_ne_zero.mpr hr.ne'))]
+
+/-- If log R ≤ ρz eventually, the logarithm of the chosen even scale is at most
+J(log 4 + ρ)zs eventually. This bounds the second-stage cost in terms of the first seed. -/
+theorem eventually_mixedSeedScale_cost {R s : ℕ → ℕ} {J : ℕ} (Xθ : ℕ) {ρ : ℝ}
+    (hJ : 0 < J) (hR : Filter.Tendsto R Filter.atTop Filter.atTop)
+    (hs : ∀ᶠ z : ℕ in Filter.atTop, 0 < s z)
+    (hr : ∀ᶠ z : ℕ in Filter.atTop, Real.log (R z) ≤ ρ * z) :
+    ∀ᶠ z : ℕ in Filter.atTop, Real.log (mixedSeedScale J Xθ (R z) (s z)) ≤
+      J * (Real.log 4 + ρ) * z * s z := by
+  filter_upwards [eventually_log_mixedSeedScale Xθ hJ hR hs, hr, hs,
+    Filter.eventually_ge_atTop (1 : ℕ)] with z he hl hsz hz
+  have hzs := one_le_mul_of_one_le_of_one_le (Nat.one_le_cast (α := ℝ).mpr hz)
+    (Nat.one_le_cast (α := ℝ).mpr hsz)
+  have h₁ := mul_le_mul_of_nonneg_left hzs (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 4))
+  have h₂ := mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg (s z) : (0 : ℝ) ≤ s z)
+  rw [he]
+  calc
+    _ ≤ (J : ℝ) * ((Real.log 4 + ρ) * z * s z) :=
+      mul_le_mul_of_nonneg_left (by linarith only [h₁, h₂]) (Nat.cast_nonneg J)
+    _ = _ := by ring
+
 end PseudoPrime.AnalyticNumberTheory.AGP
