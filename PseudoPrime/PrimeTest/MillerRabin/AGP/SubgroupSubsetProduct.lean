@@ -12,6 +12,7 @@ import Mathlib.Data.ZMod.Units
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LegendreSignature
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.ProgressionNormalization
 
 /-! # Certified subgroup bounds for AGP subset products -/
 
@@ -453,5 +454,202 @@ theorem carmichael_subset_of_legendre_CRT {L : ℕ} [NeZero L] (W P S : Finset �
         (hmod p₀ hp₀) (hsign p hp p₀ hp₀ r.val (hSW r.property) (hprime p hp) (hprime p₀ hp₀))
   rw [he]
   exact Subgroup.mem_zpowers v
+
+/-- Uniform CRT class cap before the common sign pattern is known. The class
+subgroup has at most two kernel cosets and at most the full group order. Its
+exponent is bounded by both the Carmichael exponent and this order bound. -/
+noncomputable def crtSignatureCap (L h : ℕ) : ℕ :=
+  let N := min L.totient (2 * (L.totient / 2 ^ h))
+  subgroupProductCap (min (ArithmeticFunction.carmichael L) N) N
+
+/-- The exact cap for every realized odd-factor sign pattern is bounded by the
+same CRT cap. This permits choosing a signature class by pigeonhole afterwards. -/
+theorem primeFactorSign_cap_le {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    (hodd : ∀ r ∈ S, r ≠ 2) (v : S → ℤˣ) :
+    let H := (Subgroup.zpowers v).comap (primeFactorSignMap S hS)
+    subgroupProductCap (Monoid.exponent H) (Nat.card H) ≤ crtSignatureCap L S.card := by
+  classical
+  intro H
+  have he : Monoid.exponent H ≤ ArithmeticFunction.carmichael L := by
+    rw [ArithmeticFunction.carmichael_eq_exponent']
+    exact Nat.le_of_dvd Monoid.ExponentExists.of_finite.exponent_pos
+      (Monoid.exponent_dvd_of_monoidHom H.subtype H.subtype_injective)
+  have hc := Nat.card_le_card_of_injective H.subtype H.subtype_injective
+  rw [Nat.card_eq_fintype_card (α := (ZMod L)ˣ), ZMod.card_units_eq_totient] at hc
+  have hk : Nat.card H ≤ 2 * (L.totient / 2 ^ S.card) := by
+    rw [card_primeFactorSign_preimage S hS hodd v, Nat.mul_comm]
+    apply Nat.mul_le_mul_right
+    split_ifs <;> decide
+  have hN := le_min hc hk
+  have hm := Nat.le_of_dvd (Nat.card_pos (α := H)) Group.exponent_dvd_nat_card
+  exact subgroupProductCap_mono Monoid.ExponentExists.of_finite.exponent_pos
+    (le_min he (hm.trans hN)) hN hm (min_le_right _ _)
+
+/-- From an unpartitioned candidate family, erase the exceptional prime and select
+a realized signature class before applying the CRT subgroup bound. The supply condition
+uses only the realized class count, the modulus, and the number of chosen odd factors. -/
+theorem carmichael_subset_of_CRT_supply {L : ℕ} [NeZero L] (W P S : Finset ℕ)
+    (hS : S ⊆ L.primeFactors) (hSW : S ⊆ W) (hodd : ∀ r ∈ S, r ≠ 2) (k : ℕ)
+    (hkL : k.Coprime L) (hcop : ∀ p ∈ P, p.Coprime L)
+    (hform : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1) (hprime : ∀ p ∈ P, p.Prime)
+    (hmod : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b)
+    (havoid : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b) :
+    let Q := P.erase (k * L + 1)
+    let K := crtSignatureCap L S.card
+    legendreSignatureCount W Q * (K - 1) < Q.card →
+      ∃ U ⊆ Q, 2 ≤ U.card ∧ U.card ≤ K ∧ Nat.IsCarmichael (∏ p ∈ U, p) ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  classical
+  intro Q K hsize
+  have hQP : Q ⊆ P := Finset.erase_subset _ _
+  obtain ⟨V, hv, hp, hcard, hsign⟩ := exists_large_realized_signature_class W (K - 1)
+    (fun p h ↦ hprime p (hQP h)) (fun p h ↦ havoid p (hQP h)) hsize
+  obtain ⟨p₀, hp₀⟩ := Finset.card_pos.mp (Nat.zero_le _ |>.trans_lt hcard)
+  have hVP := hv.trans hQP
+  have hc := carmichael_subset_of_legendre_CRT W V S hS hSW hodd hp₀ k hkL
+    (fun p h ↦ hcop p (hVP h)) (fun p h ↦ hform p (hVP h)) hp
+    (fun p h ↦ hmod p (hVP h)) hW (fun p h ↦ havoid p (hVP h)) hsign
+  have he : V.erase (k * L + 1) = V :=
+    Finset.erase_eq_of_notMem (fun h ↦ Finset.notMem_erase _ _ (hv h))
+  dsimp only at hc
+  rw [he] at hc
+  have hcap := primeFactorSign_cap_le S hS hodd
+    (primeFactorSignMap S hS (ZMod.unitOfCoprime p₀ (hcop p₀ (hVP hp₀))))
+  have hk : K ≤ V.card := (Nat.sub_le_iff_le_add.mp (le_refl (K - 1))).trans hcard
+  obtain ⟨U, hu, hu₂, huK, hn, hpass⟩ := hc (hcap.trans hk)
+  exact ⟨U, hu.trans hv, hu₂, huK.trans hcap, hn, hpass⟩
+
+/-- Normalize a nonempty family of divisor labels before counting signatures or
+selecting CRT factors. The exceptional candidate is k times the label lcm plus one,
+and the CRT cap uses only the reduced modulus. -/
+theorem carmichael_subset_of_normalized_CRT {L k : ℕ} (W P S : Finset ℕ) (d : ℕ → ℕ)
+    (hP : P.Nonempty) (hsq : Squarefree L) (hk : 0 < k) (hkL : k.Coprime L)
+    (hd : ∀ p ∈ P, d p ∣ L) (hform : ∀ p ∈ P, p = d p * k + 1)
+    (hcop : ∀ p ∈ P, p.Coprime L) (hp : ∀ p ∈ P, p.Prime) (hm : ∀ p ∈ P, p % 4 = 3)
+    (hW : ∀ b ∈ W, 0 < b) (ha : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b) :
+    let M := P.lcm d
+    let A := M / P.gcd d
+    let Q := P.erase (k * M + 1)
+    let K := crtSignatureCap A S.card
+    S ⊆ A.primeFactors → S ⊆ W → (∀ r ∈ S, r ≠ 2) →
+      legendreSignatureCount W Q * (K - 1) < Q.card →
+      ∃ U ⊆ Q, 2 ≤ U.card ∧ U.card ≤ K ∧ Nat.IsCarmichael (∏ p ∈ U, p) ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  intro M A Q K hS hSW hodd hsize
+  obtain ⟨_, _, _, hsqA, hAL, hcopA, he, hlabels, _⟩ :=
+    normalize_progression_divisors d hP hsq hk hkL hd hform
+  let _ : NeZero A := ⟨hsqA.ne_zero⟩
+  have h := carmichael_subset_of_CRT_supply (L := A) W P S hS hSW hodd (k * P.gcd d) hcopA
+    (fun p h ↦ (hcop p h).coprime_dvd_right hAL)
+    (fun p h ↦ ⟨d p / P.gcd d, hlabels p h⟩) hp hm hW ha
+  dsimp only at h
+  change k * P.gcd d * A + 1 = k * M + 1 at he
+  rw [he] at h
+  exact h hsize
+
+/-- Independent affine relations and the normalized CRT subgroup bound combine
+in one finite supply test. For primes bounded by D the resulting Carmichael witness
+is at most D to the normalized cap, and passes all requested bases. -/
+theorem normalized_CRT_witness_of_relations {L k : ℕ} (W P S : Finset ℕ) (d : ℕ → ℕ)
+    {r D : ℕ} (F : (W → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2)) (hf : Function.Surjective F)
+    (v : Fin r → ZMod 2) (hD : ∀ p ∈ P, p ≤ D) (hP : P.Nonempty)
+    (hsq : Squarefree L) (hk : 0 < k) (hkL : k.Coprime L)
+    (hd : ∀ p ∈ P, d p ∣ L) (hform : ∀ p ∈ P, p = d p * k + 1)
+    (hcop : ∀ p ∈ P, p.Coprime L) (hp : ∀ p ∈ P, p.Prime) (hm : ∀ p ∈ P, p % 4 = 3)
+    (hW : ∀ b ∈ W, 0 < b) (ha : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b) :
+    let M := P.lcm d
+    let A := M / P.gcd d
+    let Q := P.erase (k * M + 1)
+    let K := crtSignatureCap A S.card
+    S ⊆ A.primeFactors → S ⊆ W → (∀ r ∈ S, r ≠ 2) →
+      (∀ p ∈ Q, F (signatureVector W p) = v) → 2 ^ (W.card - r) * (K - 1) < Q.card →
+      ∃ U ⊆ Q, 2 ≤ U.card ∧ U.card ≤ K ∧ (∏ p ∈ U, p) ≤ D ^ K ∧
+        Nat.IsCarmichael (∏ p ∈ U, p) ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  intro M A Q K hS hSW hodd hrel hsize
+  have hcount := signatureCount_le_of_relations W Q F hf v hrel
+  obtain ⟨U, hu, hu₂, huK, hn, hpass⟩ := carmichael_subset_of_normalized_CRT W P S d hP hsq hk
+    hkL hd hform hcop hp hm hW ha hS hSW hodd ((Nat.mul_le_mul_right _ hcount).trans_lt hsize)
+  obtain ⟨p, hpP⟩ := hP
+  have hD₁ : 1 ≤ D := (hp p hpP).pos.trans_le (hD p hpP)
+  have hprod : (∏ p ∈ U, p) ≤ ∏ _p ∈ U, D :=
+    Finset.prod_le_prod (fun p h ↦ hD p (Finset.mem_of_mem_erase (hu h)))
+  rw [Finset.prod_const] at hprod
+  exact ⟨U, hu, hu₂, huK, hprod.trans (Nat.pow_le_pow_right hD₁ huK), hn, hpass⟩
+
+/-- The normalized CRT construction uses the exact number of realized variable-prime
+signatures after erasing the normalized exceptional candidate. -/
+theorem initial_subset_of_variable_CRT {L k B : ℕ} (P S : Finset ℕ) (d : ℕ → ℕ)
+    (hP : P.Nonempty) (hsq : Squarefree L) (hk : 0 < k) (hkL : k.Coprime L)
+    (hd : ∀ p ∈ P, d p ∣ L) (hform : ∀ p ∈ P, p = d p * k + 1)
+    (hcop : ∀ p ∈ P, p.Coprime L) (hp : ∀ p ∈ P, p.Prime) (hm : ∀ p ∈ P, p % 4 = 3)
+    (ha : ∀ p ∈ P, ∀ b ∈ Finset.Icc 1 B, ¬p ∣ b) :
+    let M := P.lcm d
+    let A := M / P.gcd d
+    let Q := P.erase (k * M + 1)
+    let K := crtSignatureCap A S.card
+    S ⊆ A.primeFactors → S ⊆ Finset.Icc 1 B → (∀ r ∈ S, r ≠ 2) →
+      legendreSignatureCount (variablePrimeSignatureBases B (k * P.gcd d)) Q * (K - 1) < Q.card →
+      ∃ U ⊆ Q, 2 ≤ U.card ∧ U.card ≤ K ∧ Nat.IsCarmichael (∏ p ∈ U, p) ∧
+        ∀ b ∈ Finset.Icc 1 B,
+          PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  intro M A Q K hS hSW hodd hsize
+  have hQP : Q ⊆ P := Finset.erase_subset _ _
+  obtain ⟨_, _, _, _, _, _, _, hlabels, _⟩ :=
+    normalize_progression_divisors d hP hsq hk hkL hd hform
+  have he := signatureCount_eq_variable (B := B) (k := k * P.gcd d) Q (fun p h ↦ hp p (hQP h))
+    (fun p h ↦ hm p (hQP h)) (fun p h ↦ ⟨_, (hlabels p (hQP h)).2⟩)
+    (fun p h ↦ ha p (hQP h))
+  apply carmichael_subset_of_normalized_CRT (Finset.Icc 1 B) P S d hP hsq hk hkL hd hform hcop
+    hp hm (fun b h ↦ (Finset.mem_Icc.mp h).1) ha hS hSW hodd
+  change legendreSignatureCount (Finset.Icc 1 B) Q * (K - 1) < Q.card
+  rwa [he]
+
+/-- For initial bases the normalized quotient fixes every odd prime coordinate
+dividing k times the common gcd. Count only the remaining coordinates in the CRT
+supply test, with the exceptional prime determined by the actual label lcm. -/
+theorem initial_subset_of_normalized_CRT {L k B : ℕ} (P S : Finset ℕ) (d : ℕ → ℕ)
+    (hP : P.Nonempty) (hsq : Squarefree L) (hk : 0 < k) (hkL : k.Coprime L)
+    (hd : ∀ p ∈ P, d p ∣ L) (hform : ∀ p ∈ P, p = d p * k + 1)
+    (hcop : ∀ p ∈ P, p.Coprime L) (hp : ∀ p ∈ P, p.Prime) (hm : ∀ p ∈ P, p % 4 = 3)
+    (ha : ∀ p ∈ P, ∀ b ∈ Finset.Icc 1 B, ¬p ∣ b) :
+    let M := P.lcm d
+    let A := M / P.gcd d
+    let Q := P.erase (k * M + 1)
+    let K := crtSignatureCap A S.card
+    S ⊆ A.primeFactors → S ⊆ Finset.Icc 1 B → (∀ r ∈ S, r ≠ 2) →
+      2 ^ (variablePrimeSignatureBases B (k * P.gcd d)).card * (K - 1) < Q.card →
+      ∃ U ⊆ Q, 2 ≤ U.card ∧ U.card ≤ K ∧ Nat.IsCarmichael (∏ p ∈ U, p) ∧
+        ∀ b ∈ Finset.Icc 1 B,
+          PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  intro M A Q K hS hSW hodd hsize
+  apply initial_subset_of_variable_CRT P S d hP hsq hk hkL hd hform hcop hp hm ha hS hSW hodd
+  exact (Nat.mul_le_mul_right _ (legendreSignatureCount_le _ Q)).trans_lt hsize
+
+/-- When all surviving primes have the same residue modulo eight, the normalized
+initial-base CRT supply bound also omits the coordinate at two. -/
+theorem initial_subset_of_CRT_mod_eight {L k B : ℕ} (P S : Finset ℕ) (d : ℕ → ℕ)
+    (hP : P.Nonempty) (hsq : Squarefree L) (hk : 0 < k) (hkL : k.Coprime L)
+    (hd : ∀ p ∈ P, d p ∣ L) (hform : ∀ p ∈ P, p = d p * k + 1)
+    (hcop : ∀ p ∈ P, p.Coprime L) (hp : ∀ p ∈ P, p.Prime) (hm : ∀ p ∈ P, p % 4 = 3)
+    (ha : ∀ p ∈ P, ∀ b ∈ Finset.Icc 1 B, ¬p ∣ b) :
+    let M := P.lcm d
+    let A := M / P.gcd d
+    let Q := P.erase (k * M + 1)
+    let K := crtSignatureCap A S.card
+    S ⊆ A.primeFactors → S ⊆ Finset.Icc 1 B → (∀ r ∈ S, r ≠ 2) →
+      (∀ p ∈ Q, ∀ q ∈ Q, p % 8 = q % 8) →
+      2 ^ ((variablePrimeSignatureBases B (k * P.gcd d)).erase 2).card * (K - 1) < Q.card →
+      ∃ U ⊆ Q, 2 ≤ U.card ∧ U.card ≤ K ∧ Nat.IsCarmichael (∏ p ∈ U, p) ∧
+        ∀ b ∈ Finset.Icc 1 B,
+          PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  intro M A Q K hS hSW hodd h₈ hsize
+  apply initial_subset_of_variable_CRT P S d hP hsq hk hkL hd hform hcop hp hm ha hS hSW hodd
+  have hQP : Q ⊆ P := Finset.erase_subset _ _
+  have ho (p) (h : p ∈ Q) : p ≠ 2 := fun eq ↦
+    (by decide : (2 : ℕ) % 4 ≠ 3) (eq ▸ hm p (hQP h))
+  change legendreSignatureCount _ Q * (K - 1) < Q.card
+  rw [signatureCount_erase_two (fun p h ↦ hp p (hQP h)) ho h₈]
+  exact (Nat.mul_le_mul_right _ (legendreSignatureCount_le _ Q)).trans_lt hsize
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
