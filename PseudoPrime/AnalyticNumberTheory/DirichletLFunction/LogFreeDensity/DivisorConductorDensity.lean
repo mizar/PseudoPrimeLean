@@ -672,6 +672,40 @@ theorem small_conductor_remainder {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 
   simpa only [P, not_and_or, not_le] using add_le_add_left h
     (∑ o ∈ S.filter (fun o ↦ ¬P o), x ^ (occurrenceValue o).re / ‖occurrenceValue o‖)
 
+/-- Finitely many fixed conductor and real-part cutoffs may be discarded together at
+height ceil(x)+2. A zero contributes to the remainder only if it survives every cutoff.
+Splitting the error in the induction gives a common threshold for the whole family. -/
+theorem finite_conductor_remainder (F : Finset (ℝ × ℝ))
+    (hF : ∀ f ∈ F, 0 ≤ f.1 ∧ f.1 ≤ 1 ∧ f.1 + f.2 < 1) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop, ∀ {R n : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+      0 < n → (n : ℝ) ≤ x ^ (83 / 200 : ℝ) → S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
+      (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) → (∀ o ∈ S, o.1.val + 1 ∣ n) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x +
+        ∑ o ∈ S.filter (fun o ↦ ∀ f ∈ F,
+          f.2 < (occurrenceValue o).re ∨ x ^ f.1 < ((o.1.val + 1 : ℕ) : ℝ)),
+          x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  induction F using Finset.induction_on generalizing ε with
+  | empty =>
+    filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with x hx
+    intro R n σ₀ S _ _ _ _ _
+    simp only [Finset.notMem_empty, false_implies, implies_true, Finset.filter_true]
+    exact le_add_of_nonneg_left (mul_nonneg hε.le hx)
+  | insert f F hf ih =>
+    obtain ⟨ha, h₁, hg⟩ := hF f (Finset.mem_insert_self _ _)
+    filter_upwards [small_conductor_remainder ha h₁ hg (half_pos hε),
+      ih (fun g h ↦ hF g (Finset.mem_insert_of_mem h)) (half_pos hε)] with x hcut htail
+    intro R n σ₀ S hn hmod hS hlo hd
+    let P (o : FamilyZeroOccurrence R) := f.2 < (occurrenceValue o).re ∨
+      x ^ f.1 < ((o.1.val + 1 : ℕ) : ℝ)
+    have hs := Finset.filter_subset P S
+    have h := hcut S hn hmod hS hlo hd
+    have ht := htail (S.filter P) hn hmod (hs.trans hS) (fun o ho ↦ hlo o (hs ho))
+      (fun o ho ↦ hd o (hs ho))
+    simp only [Finset.filter_filter, P] at ht
+    simp only [Finset.forall_mem_insert]
+    linarith only [h, ht]
+
 /-- The largest proved sampling cutoff at conductor d. The weighted packet estimates
 use the better of the logarithmic and power-height rectangles at each conductor. -/
 noncomputable def initialPacketHeight (d : ℕ) : ℝ :=
@@ -1028,7 +1062,10 @@ theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 2
 and the small-conductor zeros to the left of eta. Splitting epsilon between the two
 estimates leaves only the intersection of their complementary packets. -/
 theorem conductor_height_remainder {ε a η : ℝ} (hε : 0 < ε) (γ : ℝ)
-    (hγ : γ < 11829397 / 20000000) (ha : 0 ≤ a) (ha₁ : a ≤ 1) (hg : a + η < 1) :
+    (hγ : γ < 11829397 / 20000000) (ha : 0 ≤ a) (ha₁ : a ≤ 1) (hg : a + η < 1)
+    (F : Finset (ℝ × ℝ) := ∅)
+    (hF : ∀ f ∈ F, 0 ≤ f.1 ∧ f.1 ≤ 1 ∧ f.1 + f.2 < 1 := by
+      simp only [Finset.notMem_empty, false_implies, implies_true]) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
         0 < q → S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) → (∀ o ∈ S, o.1.val + 1 ∣ q) →
@@ -1037,11 +1074,14 @@ theorem conductor_height_remainder {ε a η : ℝ} (hε : 0 < ε) (γ : ℝ)
           ∑ o ∈ S.filter (fun o ↦
             (γ < (occurrenceValue o).re ∨ initialPacketHeight (o.1.val + 1) <
               (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4) ∧
-            (η < (occurrenceValue o).re ∨ x ^ a < ((o.1.val + 1 : ℕ) : ℝ))),
+            (η < (occurrenceValue o).re ∨ x ^ a < ((o.1.val + 1 : ℕ) : ℝ)) ∧
+            ∀ f ∈ F, f.2 < (occurrenceValue o).re ∨ x ^ f.1 < ((o.1.val + 1 : ℕ) : ℝ)),
             x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
+  have hall : ∀ f ∈ insert (a, η) F, 0 ≤ f.1 ∧ f.1 ≤ 1 ∧ f.1 + f.2 < 1 :=
+    by simp only [Finset.forall_mem_insert]; exact ⟨⟨ha, ha₁, hg⟩, hF⟩
   filter_upwards [log_height_remainder (half_pos hε) γ hγ,
-    small_conductor_remainder ha ha₁ hg (half_pos hε)] with x h₁ h₂
+    finite_conductor_remainder _ hall (half_pos hε)] with x h₁ h₂
   intro R q σ₀ S hq hS hd hmod hlo
   let P (o : FamilyZeroOccurrence R) := γ < (occurrenceValue o).re ∨
     initialPacketHeight (o.1.val + 1) < (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4
@@ -1049,7 +1089,7 @@ theorem conductor_height_remainder {ε a η : ℝ} (hε : 0 < ε) (γ : ℝ)
   have hu := h₁ S hq hS hd hmod hlo
   have hv := h₂ (S.filter P) hq hmod (hs.trans hS) (fun o ho ↦ hlo o (hs ho))
     (fun o ho ↦ hd o (hs ho))
-  simp only [Finset.filter_filter, P] at hv
+  simp only [Finset.filter_filter, Finset.forall_mem_insert, P] at hv
   linarith only [hu, hv]
 
 /-- A divisor-filtered ledger with any conductor cutoff is bounded by the full sum
