@@ -1024,6 +1024,34 @@ theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 2
   · intro o _ _
     exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
 
+/-- At the witness truncation height, discard both the conductor-height rectangles
+and the small-conductor zeros to the left of eta. Splitting epsilon between the two
+estimates leaves only the intersection of their complementary packets. -/
+theorem conductor_height_remainder {ε a η : ℝ} (hε : 0 < ε) (γ : ℝ)
+    (hγ : γ < 11829397 / 20000000) (ha : 0 ≤ a) (ha₁ : a ≤ 1) (hg : a + η < 1) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q → S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) → (∀ o ∈ S, o.1.val + 1 ∣ q) →
+        (q : ℝ) ≤ x ^ (83 / 200 : ℝ) → (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+        ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x +
+          ∑ o ∈ S.filter (fun o ↦
+            (γ < (occurrenceValue o).re ∨ initialPacketHeight (o.1.val + 1) <
+              (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4) ∧
+            (η < (occurrenceValue o).re ∨ x ^ a < ((o.1.val + 1 : ℕ) : ℝ))),
+            x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  filter_upwards [log_height_remainder (half_pos hε) γ hγ,
+    small_conductor_remainder ha ha₁ hg (half_pos hε)] with x h₁ h₂
+  intro R q σ₀ S hq hS hd hmod hlo
+  let P (o : FamilyZeroOccurrence R) := γ < (occurrenceValue o).re ∨
+    initialPacketHeight (o.1.val + 1) < (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4
+  have hs := Finset.filter_subset P S
+  have hu := h₁ S hq hS hd hmod hlo
+  have hv := h₂ (S.filter P) hq hmod (hs.trans hS) (fun o ho ↦ hlo o (hs ho))
+    (fun o ho ↦ hd o (hs ho))
+  simp only [Finset.filter_filter, P] at hv
+  linarith only [hu, hv]
+
 /-- A divisor-filtered ledger with any conductor cutoff is bounded by the full sum
 over divisors of the positive level. Each conductor index maps injectively to its modulus. -/
 theorem divisor_ledger_le_sum (R n : ℕ) (hn : 0 < n) (σ : ℝ) (T : ℕ) :

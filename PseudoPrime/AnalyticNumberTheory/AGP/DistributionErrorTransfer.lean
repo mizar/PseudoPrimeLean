@@ -1359,7 +1359,9 @@ packets by x/D for D greater than 5760 gives the theta bound outside the excepti
 theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
     (hβ : β < 11829397 / 20000000) (hb : 0 < b) (D : ℝ := 11520)
     (hD : 5760 < D := by norm_num only) (γ : ℝ := 11824397 / 20000000)
-    (hγ : γ < 11829397 / 20000000 := by norm_num only) :
+    (hγ : γ < 11829397 / 20000000 := by norm_num only) (α : ℝ := 2 / 5) (η : ℝ := 599 / 1000)
+    (hα : 0 ≤ α := by norm_num only) (hα₁ : α ≤ 1 := by norm_num only)
+    (hgap : α + η < 1 := by norm_num only) :
     ∃ H : ℕ,
       0 < H ∧
         ∃ X : ℝ,
@@ -1390,7 +1392,8 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
                                           (γ < (v o).re ∨
                                             DirichletLFunction.LogFreeDensity.initialPacketHeight
                                               (o.1.val + 1) <
-                                              (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
+                                              (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4) ∧
+                                      (η < (v o).re ∨ x ^ α < ((o.1.val + 1 : ℕ) : ℝ))),
                                   x ^ (v o).re / ‖v o‖) ≤
                                 x / D →
                               ∀ a : ℕ,
@@ -1400,8 +1403,9 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
   obtain ⟨H, hH, Y, hY, hf⟩ := theta_of_divisor_remainder (k := k) hlo hτ hβ hb
   obtain ⟨V, hV⟩ :=
     Filter.eventually_atTop.mp
-      (DirichletLFunction.LogFreeDensity.log_height_remainder
-        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)) γ hγ)
+      (DirichletLFunction.LogFreeDensity.conductor_height_remainder
+        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD))
+        γ hγ hα hα₁ hgap)
   refine ⟨H, hH, max Y V, hY.trans (le_max_left _ _), ?_⟩
   filter_upwards [hf] with R hR
   intro x hx hr n _ hn hm hav S v hrest
@@ -1420,10 +1424,10 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
   simp only [S, p, v, Finset.filter_filter, and_assoc] at h hrest ⊢
   exact (h.trans (add_le_add_right hrest _)).trans_eq (by ring)
 
-/-- The window bounds the residual weight outside both the fixed-height and logarithmic
+/-- The window bounds the residual weight after removing small conductors and the two height
 rectangles by x/D, uniformly in the admissible scales and levels. -/
 def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 11520)
-    (γ : ℝ := 11824397 / 20000000) : Prop :=
+    (γ : ℝ := 11824397 / 20000000) (α : ℝ := 2 / 5) (η : ℝ := 599 / 1000) : Prop :=
   let R := ⌈X⌉₊
   let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H (1 - b / Real.log R)
   ∀ (x : ℝ),
@@ -1445,7 +1449,8 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
                             (β < (v o).re ∨ H < |(v o).im|) ∧
                             (γ < (v o).re ∨
                               DirichletLFunction.LogFreeDensity.initialPacketHeight
-                                (o.1.val + 1) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
+                                (o.1.val + 1) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4) ∧
+                            (η < (v o).re ∨ x ^ α < ((o.1.val + 1 : ℕ) : ℝ))),
                     x ^ (v o).re / ‖v o‖) ≤
                   x / D
 
@@ -1453,14 +1458,17 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
 window. The discarded strip uses the positive difference between x/5760 and x/D. -/
 theorem divisor_window_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ ≤ 1) (H : ℕ)
     (D : ℝ := 11520) (hD : 5760 < D := by norm_num only) (γ : ℝ := 11824397 / 20000000)
-    (hγ : γ < 11829397 / 20000000 := by norm_num only) :
+    (hγ : γ < 11829397 / 20000000 := by norm_num only) (α : ℝ := 2 / 5) (η : ℝ := 599 / 1000)
+    (hα : 0 ≤ α := by norm_num only) (hα₁ : α ≤ 1 := by norm_num only)
+    (hgap : α + η < 1 := by norm_num only) :
     ∀ᶠ X : ℝ in Filter.atTop,
-      LogHeightRemainderWindow τ β b H X D γ → DivisorRemainderWindow τ β b H X := by
+      LogHeightRemainderWindow τ β b H X D γ α η → DivisorRemainderWindow τ β b H X := by
   classical
   obtain ⟨Y, hY⟩ :=
     Filter.eventually_atTop.mp
-      (DirichletLFunction.LogFreeDensity.log_height_remainder
-        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)) γ hγ)
+      (DirichletLFunction.LogFreeDensity.conductor_height_remainder
+        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD))
+        γ hγ hα hα₁ hgap)
   have hp : (0 : ℝ) < 1 - 83 / 200 := by norm_num only
   filter_upwards [(tendsto_rpow_atTop hp).eventually_ge_atTop (max Y 1)] with X hX
   intro hlog x hxl hxu n hn hprod hav
