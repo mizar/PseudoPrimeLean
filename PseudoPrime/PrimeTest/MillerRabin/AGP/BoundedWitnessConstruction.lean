@@ -724,8 +724,7 @@ theorem eventually_third_witness_double_exp {ε : ℝ} (hε : 0 < ε) (D₂ : �
     (Real.tendsto_exp_atTop.comp
           (tendsto_natCast_atTop_atTop.const_mul_atTop hη)).eventually_ge_atTop
       (2 : ℝ)
-  have hprimes :=
-    AnalyticNumberTheory.AGP.eventually_third_two_stage_primes hη hR D₂ hfirst hsecond
+  have hprimes := AnalyticNumberTheory.AGP.eventually_third_two_stage_primes hη hR D₂ hfirst hsecond
   filter_upwards [hprimes,
     AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge (b := a) (by norm_num only [a, β]),
     AnalyticNumberTheory.AGP.eventually_third_sieve_subexp hη, htwo] with z hprimes hz hY htwo
@@ -736,12 +735,15 @@ theorem eventually_third_witness_double_exp {ε : ℝ} (hε : 0 < ε) (D₂ : �
 /-- A witness at the largest base cutoff of each sufficiently large seed scale
 supplies the coefficient-2.31 bound for all sufficiently large base cutoffs. -/
 theorem bounded_witness_231_of_seed_scale
-    (hseed : ∀ᶠ z : ℕ in Filter.atTop,
-      let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
-      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
-      ∃ n : ℕ, s < n ∧ (n : ℝ) ≤ Real.exp (Real.exp ((β + 1 / 1000000) * (z : ℝ))) ∧
-        Nat.IsCarmichael n ∧
-        ∀ b ∈ Finset.Icc 1 s, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
+    (hseed :
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+        let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+        ∃ n : ℕ,
+          s < n ∧
+            (n : ℝ) ≤ Real.exp (Real.exp ((β + 1 / 1000000) * (z : ℝ))) ∧
+            Nat.IsCarmichael n ∧
+            ∀ b ∈ Finset.Icc 1 s, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
     ∀ᶠ B : ℕ in Filter.atTop,
       ∃ n : ℕ,
         B < n ∧
@@ -787,8 +789,10 @@ theorem bounded_witness_231_of_seed_scale
       _ = ((β + ε) * K') * (y * Real.log y) := by ring
       _ ≤ (231 / 100 : ℝ) * (y * Real.log y) := mul_le_mul_of_nonneg_right hcoef hprod
       _ = _ := by ring
-  refine ⟨n, hBfloor.trans_lt hBn, hn.trans ?_, hcar, fun b hb ↦
-    hpass b (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hb).1, (Finset.mem_Icc.mp hb).2.trans hBfloor⟩)⟩
+  refine
+    ⟨n, hBfloor.trans_lt hBn, hn.trans ?_, hcar, fun b hb ↦
+      hpass b
+        (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hb).1, (Finset.mem_Icc.mp hb).2.trans hBfloor⟩)⟩
   rw [Real.rpow_def_of_pos hB₀]
   exact Real.exp_le_exp.mpr (Real.exp_le_exp.mpr (hbound.trans_eq (mul_comm _ y)))
 
@@ -796,24 +800,31 @@ theorem bounded_witness_231_of_seed_scale
 coefficient-2.31 bound when its prime-pair count exceeds the signature threshold
 and the same seed satisfies the logarithmic size budget. -/
 theorem bounded_witness_231_of_selected_pairs
-    (hseed : ∀ᶠ z : ℕ in Filter.atTop,
-      let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
-      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
-      ∃ L u q : ℕ, ∃ K : Finset ℕ,
-        let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
-        2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ s ≤ q ∧
-        (∀ p ∈ L.primeFactors, p ≤ q) ∧
-        K ⊆ (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
-          (fun k ↦ k % 4 = 2) ∧
-        K.card * (2 ^ Nat.primeCounting s * M) <
-          ∑ d ∈ AnalyticNumberTheory.AGP.largeRestrictedDivisors L (u ^ 2) q,
-            (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card ∧
-        ((M + 1 : ℕ) : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) ≤
-          Real.exp ((β + 1 / 1000000) * (z : ℝ))) :
-    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
-      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
-      Nat.IsCarmichael n ∧
-      ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    (hseed :
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+        let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+        ∃ L u q : ℕ,
+          ∃ K : Finset ℕ,
+            let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
+            2 < L ∧
+              3 ≤ ArithmeticFunction.carmichael L ∧
+              s ≤ q ∧
+              (∀ p ∈ L.primeFactors, p ≤ q) ∧
+              K ⊆
+                (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
+                  (fun k ↦ k % 4 = 2) ∧
+              K.card * (2 ^ Nat.primeCounting s * M) <
+                ∑ d ∈ AnalyticNumberTheory.AGP.largeRestrictedDivisors L (u ^ 2) q,
+                  (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card ∧
+              ((M + 1 : ℕ) : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) ≤
+                Real.exp ((β + 1 / 1000000) * (z : ℝ))) :
+    ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ,
+        B < n ∧
+          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+          Nat.IsCarmichael n ∧
+          ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   apply bounded_witness_231_of_seed_scale
   filter_upwards [hseed] with z hz
   obtain ⟨L, u, q, K, hL, hlam, hs, hf, hK, hc, hlog⟩ := hz
@@ -850,69 +861,83 @@ theorem seed_multiplier_iff_lcm_le {a N C : ℕ} (ha : 0 < a) (hN : 0 < N) :
     (∃ k : ℕ, 0 < k ∧ k ≤ C ∧ a ∣ k * N) ↔ Nat.lcm a N ≤ C * N := by
   constructor
   · rintro ⟨k, hk, hC, hd⟩
-    exact (Nat.le_of_dvd (Nat.mul_pos hk hN)
-      (Nat.lcm_dvd hd (dvd_mul_left N k))).trans (Nat.mul_le_mul_right N hC)
+    exact
+      (Nat.le_of_dvd (Nat.mul_pos hk hN) (Nat.lcm_dvd hd (dvd_mul_left N k))).trans
+        (Nat.mul_le_mul_right N hC)
   · intro h
     obtain ⟨k, he⟩ := Nat.dvd_lcm_right a N
     rw [Nat.mul_comm N k] at he
     have hp := Nat.lcm_pos ha hN
     rw [he] at h hp
-    exact ⟨k, Nat.pos_of_mul_pos_right hp, Nat.le_of_mul_le_mul_right h hN,
-      he ▸ Nat.dvd_lcm_left a N⟩
+    exact
+      ⟨k, Nat.pos_of_mul_pos_right hp, Nat.le_of_mul_le_mul_right h hN, he ▸ Nat.dvd_lcm_left a N⟩
 
 /-- At the rounded third-divisor scale, the primorial divisibility and seed factor
 bounds supply the size budget for the same modulus on which prime pairs are counted. -/
 theorem bounded_witness_231_of_seed_pairs
-    (hseed : ∀ᶠ z : ℕ in Filter.atTop,
-      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-      let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
-      let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
-      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
-      let u := ⌈Real.sqrt ((⌊X⌋₊ : ℕ) : ℝ)⌉₊ ^ s
-      let q := max s ⌊X⌋₊
-      ∃ L : ℕ, ∃ K : Finset ℕ,
-        let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
-        Nat.lcm (ArithmeticFunction.carmichael L) N ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ * N ∧
-        Squarefree L ∧
-        (L.primeFactors.card : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) ∧
-        (∀ p ∈ L.primeFactors, (p : ℝ) ≤ X) ∧
-        K ⊆ (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
-          (fun k ↦ k % 4 = 2) ∧
-        K.card * (2 ^ Nat.primeCounting s * M) <
-          ∑ d ∈ AnalyticNumberTheory.AGP.largeRestrictedDivisors L (u ^ 2) q,
-            (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) :
-    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
-      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
-      Nat.IsCarmichael n ∧
-      ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    (hseed :
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+        let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+        let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+        let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+        let u := ⌈Real.sqrt ((⌊X⌋₊ : ℕ) : ℝ)⌉₊ ^ s
+        let q := max s ⌊X⌋₊
+        ∃ L : ℕ,
+          ∃ K : Finset ℕ,
+            let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
+            Nat.lcm (ArithmeticFunction.carmichael L) N ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ * N ∧
+              Squarefree L ∧
+              (L.primeFactors.card : ℝ) ≤
+                Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) ∧
+              (∀ p ∈ L.primeFactors, (p : ℝ) ≤ X) ∧
+              K ⊆
+                (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
+                  (fun k ↦ k % 4 = 2) ∧
+              K.card * (2 ^ Nat.primeCounting s * M) <
+                ∑ d ∈ AnalyticNumberTheory.AGP.largeRestrictedDivisors L (u ^ 2) q,
+                  (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) :
+    ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ,
+        B < n ∧
+          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+          Nat.IsCarmichael n ∧
+          ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   apply bounded_witness_231_of_selected_pairs
-  have hg := (Real.tendsto_exp_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop
-    (by norm_num only : (0 : ℝ) < 200 / 249 + 1 / 100000))).eventually_ge_atTop (6 : ℝ)
-  filter_upwards [hg, hseed, AnalyticNumberTheory.AGP.eventually_third_seed_size_budget
-    (by norm_num only : (0 : ℝ) < 1 / 1000000)] with z hX hz hbudget
+  have hg :=
+    (Real.tendsto_exp_atTop.comp
+          (tendsto_natCast_atTop_atTop.const_mul_atTop
+            (by norm_num only : (0 : ℝ) < 200 / 249 + 1 / 100000))).eventually_ge_atTop
+      (6 : ℝ)
+  filter_upwards [hg, hseed,
+    AnalyticNumberTheory.AGP.eventually_third_seed_size_budget
+      (by norm_num only : (0 : ℝ) < 1 / 1000000)] with
+    z hX hz hbudget
   obtain ⟨L, K, hlcm, hsq, hcard, hp, hK, hc⟩ := hz
-  have hpos := Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
-    (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
-  obtain ⟨k, hk, hcut, hd⟩ := (seed_multiplier_iff_lcm_le hpos
-    (NumberTheory.PrimeProducts.primeProductLE_pos z)).mpr hlcm
+  have hpos :=
+    Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
+      (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
+  obtain ⟨k, hk, hcut, hd⟩ :=
+    (seed_multiplier_iff_lcm_le hpos (NumberTheory.PrimeProducts.primeProductLE_pos z)).mpr hlcm
   change (6 : ℝ) ≤ Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ)) at hX
   have hbig : 6 < L := by
     by_contra! hsmall
-    have he : ∀ u q : ℕ, 6 ≤ q →
-        AnalyticNumberTheory.AGP.largeRestrictedDivisors L u q = ∅ := by
+    have he : ∀ u q : ℕ, 6 ≤ q → AnalyticNumberTheory.AGP.largeRestrictedDivisors L u q = ∅ := by
       intro u q hq
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro d hdv
       have hm := (AnalyticNumberTheory.AGP.mem_largeRestrictedDivisors hsq.ne_zero).mp hdv
-      exact (not_lt_of_ge ((Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hm.1).trans
-        (hsmall.trans hq))) hm.2.2
+      exact
+        (not_lt_of_ge
+            ((Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hm.1).trans (hsmall.trans hq)))
+          hm.2.2
     rw [he _ _ ((Nat.le_floor hX).trans (le_max_right _ _)), Finset.sum_empty] at hc
     exact Nat.not_lt_zero _ hc
   have hlam := three_le_seed_exponent hsq hbig hpos
   have hL := (by decide : 2 < 6).trans hbig
-  exact ⟨L, _, _, K, hL, hlam, le_max_left _ _, fun p h ↦
-    (Nat.le_floor (hp p h)).trans (le_max_right _ _), hK, hc,
-    hbudget k L hk hcut hd hsq hcard hp⟩
+  exact
+    ⟨L, _, _, K, hL, hlam, le_max_left _ _, fun p h ↦
+      (Nat.le_floor (hp p h)).trans (le_max_right _ _), hK, hc, hbudget k L hk hcut hd hsq hcard hp⟩
 
 /-- If the two required theta bounds hold outside bounded exceptional
 sets, every sufficiently large base cutoff has a Carmichael witness
@@ -928,8 +953,9 @@ theorem eventually_bounded_witness_231 (D₂ : ℕ)
           Nat.IsCarmichael n ∧
           ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   apply bounded_witness_231_of_seed_scale
-  filter_upwards [eventually_third_witness_double_exp (ε := 1 / 1000000)
-    (by norm_num only) D₂ hfirst hsecond] with z hz
+  filter_upwards [eventually_third_witness_double_exp (ε := 1 / 1000000) (by norm_num only) D₂
+      hfirst hsecond] with
+    z hz
   exact hz _ le_rfl
 
 /-- A single eventual distribution estimate on cutoff windows at
@@ -957,12 +983,15 @@ theorem eventually_bounded_witness_231_of_window (D : ℕ)
       AnalyticNumberTheory.AGP.eventually_fixed_exception_cost D,
       Filter.eventually_ge_atTop (2 : ℕ)] with z hθz hXz hc hz
     obtain ⟨E, hcard, he, _, heθ⟩ := hθz
-    refine ⟨E, 0, hc E hcard, he, ?_, fun _ hd _ hdX hav ↦
-      AnalyticNumberTheory.AGP.divisor_theta_of_window hXz heθ hd hdX hav⟩
+    refine
+      ⟨E, 0, hc E hcard, he, ?_, fun _ hd _ hdX hav ↦
+        AnalyticNumberTheory.AGP.divisor_theta_of_window hXz heθ hd hdX hav⟩
     rw [Nat.cast_zero, zero_add]
-    exact Real.one_le_exp (mul_nonneg (by norm_num only)
-      (div_nonneg (Nat.cast_nonneg z) (Real.log_nonneg (Nat.one_le_cast.mpr
-        ((by decide : 1 ≤ 2).trans hz)))))
+    exact
+      Real.one_le_exp
+        (mul_nonneg (by norm_num only)
+          (div_nonneg (Nat.cast_nonneg z)
+            (Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hz)))))
   · have hu : Filter.Tendsto (fun u : ℕ ↦ (u : ℝ)) Filter.atTop Filter.atTop :=
       tendsto_natCast_atTop_atTop
     have hU := ((tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 5)).comp hu)
@@ -983,9 +1012,10 @@ theorem eventually_bounded_witness_231_of_window (D : ℕ)
     intro _ _ _ q _ _ _ _ _ _ _
     refine ⟨E, hcard, he, he₄, ?_⟩
     intro d _ hd hdu hav hd4
-    exact AnalyticNumberTheory.AGP.four_fifth_theta_of_window (by norm_num only) hu₁ hup heθ
-      ((Nat.zero_le q).trans_lt hd) hdu hav
-      (AnalyticNumberTheory.AGP.progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2
+    exact
+      AnalyticNumberTheory.AGP.four_fifth_theta_of_window (by norm_num only) hu₁ hup heθ
+        ((Nat.zero_le q).trans_lt hd) hdu hav
+        (AnalyticNumberTheory.AGP.progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2
 
 /-- A level-wise log-free zero density estimate of exponent `2401/1000`
 implies that, for every sufficiently large bound `B`, there is a Carmichael
@@ -1326,33 +1356,43 @@ private theorem bounded_witness_of_signature_bases {C Y L k : ℕ} {Sg W P : Fin
 signature budgets over the selected multipliers. A strict surplus selects one multiplier
 and yields the coefficient-2.31 witness using the totient product cap for its size. -/
 theorem bounded_witness_231_of_realized_pairs
-    (hseed : ∀ᶠ z : ℕ in Filter.atTop,
-      let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
-      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
-      ∃ L Y : ℕ, ∃ K : Finset ℕ, ∃ P : ℕ → Finset ℕ,
-        let F k := insert (k * L + 1)
-          (AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L (Finset.Icc 1 s) s)
-        2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ k ∈ K, Nat.Coprime k L) ∧
-        (∀ k ∈ K, ∀ p ∈ P k, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) ∧
-        (∑ k ∈ K, (((P k) ∩ F k).card +
-          legendreSignatureCount (Nat.primesLE s) (P k \ F k) * (totientProductCap L - 1))) <
-          ∑ k ∈ K, (P k).card ∧
-        ((Y ^ totientProductCap L : ℕ) : ℝ) ≤ Real.exp (Real.exp ((β + 1 / 1000000) * z))) :
-    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
-      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
-      Nat.IsCarmichael n ∧
-      ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    (hseed :
+      ∀ᶠ z : ℕ in Filter.atTop,
+        let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+        let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+        ∃ L Y : ℕ,
+          ∃ K : Finset ℕ,
+            ∃ P : ℕ → Finset ℕ,
+              let F k :=
+                insert (k * L + 1)
+                  (AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L (Finset.Icc 1 s) s)
+              2 < L ∧
+                3 ≤ ArithmeticFunction.carmichael L ∧
+                (∀ k ∈ K, Nat.Coprime k L) ∧
+                (∀ k ∈ K, ∀ p ∈ P k, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) ∧
+                (∑ k ∈ K,
+                    (((P k) ∩ F k).card +
+                      legendreSignatureCount (Nat.primesLE s) (P k \ F k) *
+                        (totientProductCap L - 1))) <
+                  ∑ k ∈ K, (P k).card ∧
+                ((Y ^ totientProductCap L : ℕ) : ℝ) ≤ Real.exp (Real.exp ((β + 1 / 1000000) * z))) :
+    ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ,
+        B < n ∧
+          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+          Nat.IsCarmichael n ∧
+          ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   apply bounded_witness_231_of_seed_scale
   filter_upwards [hseed] with z hz
   obtain ⟨L, Y, K, P, hL, hlam, hcop, hp, hcount, hsize⟩ := hz
-  obtain ⟨k, hk, hbudget⟩ := Finset.exists_lt_of_sum_lt
-    (s := K) (g := fun k ↦ (P k).card) (f := fun k ↦ (P k ∩ _).card +
-      legendreSignatureCount _ (P k \ _) * (totientProductCap L - 1)) hcount
+  obtain ⟨k, hk, hbudget⟩ :=
+    Finset.exists_lt_of_sum_lt (s := K) (g := fun k ↦ (P k).card) (f := fun k ↦
+      (P k ∩ _).card + legendreSignatureCount _ (P k \ _) * (totientProductCap L - 1)) hcount
   obtain ⟨n, _, _, _, hn, hprod, hcap, hcar, hpass⟩ :=
     bounded_witness_of_signature_bases hL hlam (hcop k hk)
       (fun p h ↦ Finset.mem_Icc.mpr ⟨(Nat.prime_of_mem_primesLE h).pos, Nat.le_of_mem_primesLE h⟩)
-      (fun _ _ h₁ h₂ hsign _ hb ↦ legendre_eq_of_prime_bases h₁ h₂ hsign
-        (Finset.mem_Icc.mp hb).1 (Finset.mem_Icc.mp hb).2)
+      (fun _ _ h₁ h₂ hsign _ hb ↦
+        legendre_eq_of_prime_bases h₁ h₂ hsign (Finset.mem_Icc.mp hb).1 (Finset.mem_Icc.mp hb).2)
       (fun _ hb ↦ (Finset.mem_Icc.mp hb).1) (hp k hk) hbudget
   exact ⟨n, hn, (Nat.cast_le.mpr (hprod.trans hcap)).trans hsize, hcar, hpass⟩
 
@@ -1548,14 +1588,18 @@ theorem bounded_witness_of_normalized_labels {C Y L k : ℕ} {W P : Finset ℕ} 
 /-- Eventual residual zero-weight control on the coupled windows gives a Carmichael
 number passing every base through B within the coefficient-2.31 size bound. The
 exceptional height is fixed before the ambient cutoff tends to infinity. -/
-theorem bounded_witness_231_of_remainder {τ β b : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
-    (hr : ∀ H : ℕ, 0 < H → ∀ᶠ X : ℝ in Filter.atTop,
-      AnalyticNumberTheory.AGP.DivisorRemainderWindow τ β b H X) :
-    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
-      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
-      Nat.IsCarmichael n ∧
-      ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+theorem bounded_witness_231_of_remainder {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b)
+    (hr :
+      ∀ H : ℕ,
+        0 < H →
+          ∀ᶠ X : ℝ in Filter.atTop, AnalyticNumberTheory.AGP.DivisorRemainderWindow τ β b H X) :
+    ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ,
+        B < n ∧
+          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+          Nat.IsCarmichael n ∧
+          ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
   obtain ⟨H, D, hH, hw⟩ := AnalyticNumberTheory.AGP.theta_window_of_divisor_remainder hlo hτ hβ hb
   apply eventually_bounded_witness_231_of_window D
   filter_upwards [hw, hr H hH] with X hx hrem
@@ -1563,30 +1607,34 @@ theorem bounded_witness_231_of_remainder {τ β b : ℝ} (hlo : 73 / 125 ≤ τ)
 
 /-- A single eventual residual estimate at exceptional height one supplies the
 coefficient-2.31 Carmichael witness via height monotonicity of the window. -/
-theorem bounded_witness_231_of_height_one {τ β b : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
-    (hr : ∀ᶠ X : ℝ in Filter.atTop,
-      AnalyticNumberTheory.AGP.DivisorRemainderWindow τ β b 1 X) :
-    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
-      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
-      Nat.IsCarmichael n ∧
-      ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
-  exact bounded_witness_231_of_remainder hlo hτ hβ hb
-    ((AnalyticNumberTheory.AGP.divisor_remainder_all_heights_iff hb.le).mpr hr)
+theorem bounded_witness_231_of_height_one {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b)
+    (hr : ∀ᶠ X : ℝ in Filter.atTop, AnalyticNumberTheory.AGP.DivisorRemainderWindow τ β b 1 X) :
+    ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ,
+        B < n ∧
+          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+          Nat.IsCarmichael n ∧
+          ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+  exact
+    bounded_witness_231_of_remainder hlo hτ hβ hb
+      ((AnalyticNumberTheory.AGP.divisor_remainder_all_heights_iff hb.le).mpr hr)
 
 /-- An eventual bound x/11520 for the joint residual packet at height one gives a
 coefficient-2.31 Carmichael witness passing every initial base through B for all large B. -/
-theorem bounded_witness_231_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
-    (hr : ∀ᶠ X : ℝ in Filter.atTop,
-      AnalyticNumberTheory.AGP.LogHeightRemainderWindow τ β b 1 X) :
-    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
-      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
-      Nat.IsCarmichael n ∧
-      ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+theorem bounded_witness_231_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b)
+    (hr : ∀ᶠ X : ℝ in Filter.atTop, AnalyticNumberTheory.AGP.LogHeightRemainderWindow τ β b 1 X) :
+    ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ,
+        B < n ∧
+          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+          Nat.IsCarmichael n ∧
+          ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
   apply bounded_witness_231_of_height_one hlo hτ hβ hb
-  filter_upwards [AnalyticNumberTheory.AGP.divisor_window_of_log_height hlo
-    (by linarith only [hτ]) 1, hr] with X hX hlog
+  filter_upwards [AnalyticNumberTheory.AGP.divisor_window_of_log_height hlo (by linarith only [hτ])
+      1,
+    hr] with X hX hlog
   exact hX hlog
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP

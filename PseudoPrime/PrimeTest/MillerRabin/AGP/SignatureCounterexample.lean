@@ -19,9 +19,11 @@ namespace PseudoPrime.PrimeTest.MillerRabin.AGP
 the strong test there. Its three local signs are +1, -1, -1, so their product
 cannot replace the common-sign hypothesis in the subset construction. -/
 theorem mixed_signs_8911 :
-    Nat.IsCarmichael 8911 ∧ jacobiSym 2 8911 = 1 ∧
-      jacobiSym 2 7 = 1 ∧ jacobiSym 2 19 = -1 ∧ jacobiSym 2 67 = -1 ∧
-      ¬PrimeTest.StrongMillerRabinPass 8911 (2 : ZMod 8911) := by
+    Nat.IsCarmichael 8911 ∧
+      jacobiSym 2 8911 = 1 ∧
+      jacobiSym 2 7 = 1 ∧
+      jacobiSym 2 19 = -1 ∧
+      jacobiSym 2 67 = -1 ∧ ¬PrimeTest.StrongMillerRabinPass 8911 (2 : ZMod 8911) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Nat.isCarmichael_iff_korselt_primeFactorsList]
     have hf : Nat.primeFactorsList 8911 = [7, 19, 67] := by decide +kernel
@@ -32,7 +34,8 @@ theorem mixed_signs_8911 :
   · norm_num only
   · norm_num only
   · norm_num only
-  · exact PrimeTest.mrCertificateRejectData_sound (a := 2) (s := 1) (d := 4455) (by decide)
-      (by decide +kernel)
+  · exact
+      PrimeTest.mrCertificateRejectData_sound (a := 2) (s := 1) (d := 4455) (by decide)
+        (by decide +kernel)
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP

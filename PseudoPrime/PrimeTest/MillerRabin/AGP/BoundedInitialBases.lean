@@ -586,23 +586,26 @@ and log Q ≤ Q to eliminate real floors from the size estimate. -/
 theorem bounded_initial_bases_integer_of_GRH (B C : ℕ)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     let W := Nat.primesLE B
-    let u := max (max 10 (max 1 (max 65536 (max (max B C) (max (W.sup id) (18000000 ^ 2))))))
-      (5120 * max (40 * (W.card + 21) + 1) (max (4 * 4 ^ (4 * 256)) 2))
+    let u :=
+      max (max 10 (max 1 (max 65536 (max (max B C) (max (W.sup id) (18000000 ^ 2))))))
+        (5120 * max (40 * (W.card + 21) + 1) (max (4 * 4 ^ (4 * 256)) 2))
     let Q := ((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id) ^ 5
     let M := (2 ^ u) ^ 3
-    ∃ n : ℕ, C < n ∧ n ≤ (4 * Q ^ (M + 1)) ^ (5 * (Q ^ 3 * M + 1)) ∧
-      Nat.IsCarmichael n ∧
-      ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+    ∃ n : ℕ,
+      C < n ∧
+        n ≤ (4 * Q ^ (M + 1)) ^ (5 * (Q ^ 3 * M + 1)) ∧
+        Nat.IsCarmichael n ∧
+        ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   intro W u Q M
   have hstart := AnalyticNumberTheory.AGP.primorial_seed_integer_bound W (max B C)
   obtain ⟨X, T, _, hu, hX, hlow, hHuge, hCW, hBox, hCube, hTail, hD, hSeed⟩ :=
-    AnalyticNumberTheory.AGP.primorial_seed_scale_at (by norm_num only : (0 : ℝ) < 1 / 128)
-      le_rfl (by decide : 60 ≤ 256) W (max B C) 0 65536 (by norm_num only) hstart
-  obtain ⟨n, hn, hbound, hcar, hpass⟩ := bounded_initial_bases_at_primorial
-    (by norm_num only : (0 : ℝ) < 1 / 128) (by norm_num only) le_rfl hu hD hX hlow hHuge
-    ((le_max_left _ _).trans hCW) hSeed hCube hTail
-    (by simpa only [W, Nat.primesLE_card_eq_primeCounting] using hBox)
-    (AnalyticNumberTheory.AGP.narrowTheta_of_GRH hg)
+    AnalyticNumberTheory.AGP.primorial_seed_scale_at (by norm_num only : (0 : ℝ) < 1 / 128) le_rfl
+      (by decide : 60 ≤ 256) W (max B C) 0 65536 (by norm_num only) hstart
+  obtain ⟨n, hn, hbound, hcar, hpass⟩ :=
+    bounded_initial_bases_at_primorial (by norm_num only : (0 : ℝ) < 1 / 128) (by norm_num only)
+      le_rfl hu hD hX hlow hHuge ((le_max_left _ _).trans hCW) hSeed hCube hTail
+      (by simpa only [W, Nat.primesLE_card_eq_primeCounting] using hBox)
+      (AnalyticNumberTheory.AGP.narrowTheta_of_GRH hg)
   have hQ : X ^ 5 = Q := by rw [hX, pow_one]
   rw [hQ] at hbound
   have hpos : 0 < Q := hQ ▸ Nat.pow_pos ((by decide : 0 < 18000000 ^ 2).trans_le hHuge)
@@ -611,14 +614,16 @@ theorem bounded_initial_bases_integer_of_GRH (B C : ℕ)
     push_cast
     have hl := Real.log_le_sub_one_of_pos (Nat.cast_pos.mpr hpos)
     have ht : ((T + 1 : ℕ) : ℝ) ≤ M := Nat.cast_le.mpr hCube
-    have h₁ := mul_le_mul_of_nonneg_left (hl.trans (sub_le_self _ zero_le_one))
-      (mul_nonneg (sq_nonneg (Q : ℝ)) (Nat.cast_nonneg (T + 1)))
+    have h₁ :=
+      mul_le_mul_of_nonneg_left (hl.trans (sub_le_self _ zero_le_one))
+        (mul_nonneg (sq_nonneg (Q : ℝ)) (Nat.cast_nonneg (T + 1)))
     have h₂ := mul_le_mul_of_nonneg_left ht (pow_nonneg (Nat.cast_nonneg Q) 3)
     push_cast at h₁ h₂
     linarith only [h₁, h₂]
   refine ⟨n, hn, hbound.trans ?_, hcar, hpass⟩
-  apply (Nat.pow_le_pow_left (Nat.mul_le_mul_left 4
-    (Nat.pow_le_pow_right hpos (Nat.add_le_add_right hCube 1))) _).trans
+  apply
+    (Nat.pow_le_pow_left
+        (Nat.mul_le_mul_left 4 (Nat.pow_le_pow_right hpos (Nat.add_le_add_right hCube 1))) _).trans
   apply Nat.pow_le_pow_right (Nat.mul_pos (by decide) (Nat.pow_pos hpos))
   simpa only [Nat.mul_one] using Nat.mul_le_mul_left 5 (Nat.add_le_add_right hf 1)
 
@@ -628,9 +633,10 @@ theorem bounded_initial_bases_at_integer_height (B C : ℕ) :
     let H : ℕ := (17252352 * 7680) ^ 2
     let g := 1 / (8 * AnalyticNumberTheory.AGP.conductorFourPoleScale ((H + 1 : ℕ) : ℝ))
     let mass := AnalyticNumberTheory.DirichletLFunction.conductor4_mass_bound g
-    let Y := max 4 (AnalyticNumberTheory.DirichletLFunction.fixedHalfErrorCutoff
-      (1 / (3 * 7680)) g mass (2 * Real.log 2 * mass)
-      AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff)
+    let Y :=
+      max 4
+        (AnalyticNumberTheory.DirichletLFunction.fixedHalfErrorCutoff (1 / (3 * 7680)) g mass
+          (2 * Real.log 2 * mass) AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff)
     let ε := Real.log (5 / 4) / 512
     let A := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityExponent
     let C₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityCoeff
@@ -643,9 +649,7 @@ theorem bounded_initial_bases_at_integer_height (B C : ℕ) :
         AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff K K (ε / 3)
     let J := 8 * b
     let D := ⌈C₀ * Real.exp A⌉₊
-    let X₀ :=
-      AnalyticNumberTheory.AGP.narrowThetaStart b
-        (max R (max 4 Y)) ((2 : ℝ) ^ 64)
+    let X₀ := AnalyticNumberTheory.AGP.narrowThetaStart b (max R (max 4 Y)) ((2 : ℝ) ^ 64)
     let c₀ := (1 / 128 : ℝ) / 2 ^ D
     let u :=
       AnalyticNumberTheory.AGP.primorialSeedStart c₀ J 256 (by decide) (Nat.primesLE B) (max B C) D

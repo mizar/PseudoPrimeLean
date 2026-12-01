@@ -38,8 +38,8 @@ noncomputable def legendreSignatureCount (W P : Finset ℕ) : ℕ := by
 
 /-- The Boolean Legendre signature in the binary vector space on the base coordinates.
 Encoding a positive sign by one allows linear equations on realized signatures. -/
-noncomputable def signatureVector (W : Finset ℕ) (p : ℕ) : W → ZMod 2 :=
-  fun b ↦ if legendreSignature W p b then 1 else 0
+noncomputable def signatureVector (W : Finset ℕ) (p : ℕ) : W → ZMod 2 := fun b ↦
+  if legendreSignature W p b then 1 else 0
 
 /-- If every realized signature lies in a translate of a binary subspace U, at
 most two to the dimension of U are realized. Translation preserves distinct
@@ -49,10 +49,11 @@ theorem signatureCount_le_affineRank (W P : Finset ℕ) (c : W → ZMod 2)
     legendreSignatureCount W P ≤ 2 ^ Module.finrank (ZMod 2) U := by
   classical
   let S := P.image (legendreSignature W)
-  let f (s : S) : U := ⟨(fun b ↦ if s.val b then 1 else 0) - c, by
-    obtain ⟨p, hp, he⟩ := Finset.mem_image.mp s.property
-    rw [← he]
-    exact hU p hp⟩
+  let f (s : S) : U :=
+    ⟨(fun b ↦ if s.val b then 1 else 0) - c, by
+      obtain ⟨p, hp, he⟩ := Finset.mem_image.mp s.property
+      rw [← he]
+      exact hU p hp⟩
   have hf : Function.Injective f := by
     intro s t he
     have h := sub_left_injective (b := c) (congrArg Subtype.val he)
@@ -63,15 +64,15 @@ theorem signatureCount_le_affineRank (W P : Finset ℕ) (c : W → ZMod 2)
   let _ : Fintype U := Fintype.ofFinite U
   have h := Fintype.card_le_of_injective f hf
   change S.card ≤ _
-  simpa only [Fintype.card_coe, Module.card_eq_pow_finrank (K := ZMod 2) (V := U), ZMod.card]
-    using h
+  simpa only [Fintype.card_coe, Module.card_eq_pow_finrank (K := ZMod 2) (V := U), ZMod.card] using
+    h
 
 /-- If r independent binary linear tests take the same prescribed values on all
 candidate signatures, their joint fiber has at most 2^(|W|-r) signatures. Surjectivity
 of the tests certifies independence, including when the common values are nonzero. -/
 theorem signatureCount_le_of_relations (W P : Finset ℕ) {r : ℕ}
-    (F : (W → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2)) (hf : Function.Surjective F)
-    (v : Fin r → ZMod 2) (hv : ∀ p ∈ P, F (signatureVector W p) = v) :
+    (F : (W → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2)) (hf : Function.Surjective F) (v : Fin r → ZMod 2)
+    (hv : ∀ p ∈ P, F (signatureVector W p) = v) :
     legendreSignatureCount W P ≤ 2 ^ (W.card - r) := by
   obtain ⟨c, hc⟩ := hf v
   have hd := F.finrank_range_add_finrank_ker
@@ -93,10 +94,9 @@ theorem legendreSignatureCount_le (W P : Finset ℕ) : legendreSignatureCount W 
 
 /-- At two primes avoiding a base, its Boolean signature coordinate determines
 the full Legendre symbol since each symbol is either one or minus one. -/
-private theorem symbol_eq_of_signature {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
-    {V : Finset ℕ} (hc : legendreSignature V p = legendreSignature V q)
-    {a : ℕ} (ha : a ∈ V) (hp' : ¬p ∣ a) (hq' : ¬q ∣ a) :
-    @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ) := by
+private theorem symbol_eq_of_signature {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {V : Finset ℕ}
+    (hc : legendreSignature V p = legendreSignature V q) {a : ℕ} (ha : a ∈ V) (hp' : ¬p ∣ a)
+    (hq' : ¬q ∣ a) : @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ) := by
   have z (m : ℕ) (h : ¬m ∣ a) : ((a : ℤ) : ZMod m) ≠ 0 := fun hz ↦
     h (Int.natCast_dvd_natCast.mp ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hz))
   have hval := congrFun hc ⟨a, ha⟩
@@ -458,10 +458,10 @@ theorem squareClassRank_initial (B : ℕ) :
       apply Submodule.sum_mem
       intro p hp
       have h := Nat.mem_primeFactors.mp hp
-      have hpb := (Nat.le_of_dvd (Nat.pos_of_ne_zero h.2.2) h.2.1).trans
-        (Finset.mem_Icc.mp n.property).2
-      exact Submodule.smul_mem _ _ (Submodule.subset_span
-        ⟨⟨p, Nat.mem_primesLE.mpr ⟨hpb, h.1⟩⟩, rfl⟩)
+      have hpb :=
+        (Nat.le_of_dvd (Nat.pos_of_ne_zero h.2.2) h.2.1).trans (Finset.mem_Icc.mp n.property).2
+      exact
+        Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨p, Nat.mem_primesLE.mpr ⟨hpb, h.1⟩⟩, rfl⟩)
     · apply Submodule.span_le.mpr (Set.range_subset_iff.mpr ?_)
       intro p
       obtain ⟨hB, hp⟩ := Nat.mem_primesLE.mp p.property
@@ -473,8 +473,8 @@ theorem squareClassRank_initial (B : ℕ) :
 /-- Every positive initial interval has a square-class generating subset of exactly
 π(B) elements, so the rank-based signature bound specializes to the prime-base count. -/
 theorem initial_square_class_generators (B : ℕ) :
-    ∃ V ⊆ Finset.Icc 1 B, V.card = Nat.primeCounting B ∧
-      GeneratesSquareClasses V (Finset.Icc 1 B) := by
+    ∃ V ⊆ Finset.Icc 1 B,
+      V.card = Nat.primeCounting B ∧ GeneratesSquareClasses V (Finset.Icc 1 B) := by
   simpa only [squareClassRank_initial] using
     exists_square_class_basis (Finset.Icc 1 B) (fun _ hb ↦ (Finset.mem_Icc.mp hb).1)
 
@@ -534,8 +534,11 @@ theorem legendre_eq_of_square_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) 
 /-- Restricting to a subset of coordinates preserves the realized signature count
 when equality there determines the full signature on the candidate family. -/
 theorem signatureCount_eq_of_restriction {V W P : Finset ℕ} (hVW : V ⊆ W)
-    (hext : ∀ p ∈ P, ∀ q ∈ P, legendreSignature V p = legendreSignature V q →
-      legendreSignature W p = legendreSignature W q) :
+    (hext :
+      ∀ p ∈ P,
+        ∀ q ∈ P,
+          legendreSignature V p = legendreSignature V q →
+            legendreSignature W p = legendreSignature W q) :
     legendreSignatureCount W P = legendreSignatureCount V P := by
   classical
   let f (c : W → Bool) (v : V) := c ⟨v.val, hVW v.property⟩
@@ -554,13 +557,14 @@ theorem signatureCount_eq_of_restriction {V W P : Finset ℕ} (hVW : V ⊆ W)
 realized by a finite set of primes avoiding every requested base. -/
 theorem signatureCount_eq_of_generators {V W P : Finset ℕ} (hVW : V ⊆ W)
     (hgen : GeneratesSquareClasses V W) (hp : ∀ p ∈ P, Nat.Prime p)
-    (hd : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b) :
-    legendreSignatureCount W P = legendreSignatureCount V P := by
+    (hd : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b) : legendreSignatureCount W P = legendreSignatureCount V P := by
   apply signatureCount_eq_of_restriction hVW
   intro p hpP q hqP he
-  have hsym := legendre_eq_of_square_classes (hp p hpP) (hp q hqP) hVW hgen
-    (hd p hpP) (hd q hqP) (fun a ha ↦ symbol_eq_of_signature (hp p hpP) (hp q hqP)
-      he ha (hd p hpP a (hVW ha)) (hd q hqP a (hVW ha)))
+  have hsym :=
+    legendre_eq_of_square_classes (hp p hpP) (hp q hqP) hVW hgen (hd p hpP) (hd q hqP)
+      (fun a ha ↦
+        symbol_eq_of_signature (hp p hpP) (hp q hqP) he ha (hd p hpP a (hVW ha))
+          (hd q hqP a (hVW ha)))
   funext w
   simp only [legendreSignature, dite_eq_left (hp p hpP), dite_eq_left (hp q hqP),
     hsym w.val w.property]
@@ -580,7 +584,7 @@ theorem signatureCount_six_ten_fifteen {P : Finset ℕ} (hp : ∀ p ∈ P, Nat.P
     (hd : ∀ p ∈ P, ∀ b ∈ ({6, 10, 15} : Finset ℕ), ¬p ∣ b) :
     legendreSignatureCount {6, 10, 15} P ≤ 4 := by
   rw [signatureCount_eq_of_generators (by decide : ({6, 10} : Finset ℕ) ⊆ {6, 10, 15})
-    six_ten_generate_square_classes hp hd]
+      six_ten_generate_square_classes hp hd]
   exact (legendreSignatureCount_le {6, 10} P).trans (by decide)
 
 /-- Under the progression and signature-class size hypotheses for `V`, construct a Carmichael
@@ -978,7 +982,7 @@ theorem totient_subset_of_affine_signatures (L : ℕ) [NeZero L]
     (c : W → ZMod 2) (A : Submodule (ZMod 2) (W → ZMod 2)) :
     let P' := P.erase (k * L + 1)
     (∀ p ∈ P', signatureVector W p - c ∈ A) →
-    2 ^ Module.finrank (ZMod 2) A * (totientProductCap L - 1) < P'.card →
+      2 ^ Module.finrank (ZMod 2) A * (totientProductCap L - 1) < P'.card →
       ∃ U V : Finset ℕ,
         U ⊆ V ∧
           V ⊆ P' ∧
@@ -1024,8 +1028,8 @@ theorem variablePrimeSignatureBases_card (B k : ℕ) :
 
 /-- A common residue modulo eight fixes the sign at base two for odd candidate
 primes. Deleting that coordinate preserves the exact number of realized signatures. -/
-theorem signatureCount_erase_two {W P : Finset ℕ} (hp : ∀ p ∈ P, p.Prime)
-    (ho : ∀ p ∈ P, p ≠ 2) (h₈ : ∀ p ∈ P, ∀ q ∈ P, p % 8 = q % 8) :
+theorem signatureCount_erase_two {W P : Finset ℕ} (hp : ∀ p ∈ P, p.Prime) (ho : ∀ p ∈ P, p ≠ 2)
+    (h₈ : ∀ p ∈ P, ∀ q ∈ P, p % 8 = q % 8) :
     legendreSignatureCount W P = legendreSignatureCount (W.erase 2) P := by
   apply signatureCount_eq_of_restriction (Finset.erase_subset 2 W)
   intro p hpP q hqP he
@@ -1053,16 +1057,18 @@ theorem signatureCount_eq_variable {B k : ℕ} (P : Finset ℕ) (hp : ∀ p ∈ 
   apply signatureCount_eq_of_restriction hV
   intro p hpP q hqP he
   have hs (a : ℕ) (h : a ∈ Nat.primesLE B) :
-      @legendreSym p ⟨hp p hpP⟩ (a : ℤ) = @legendreSym q ⟨hp q hqP⟩ (a : ℤ) := by
+    @legendreSym p ⟨hp p hpP⟩ (a : ℤ) = @legendreSym q ⟨hp q hqP⟩ (a : ℤ) := by
     by_cases hfix : a ≠ 2 ∧ a ∣ k
     · obtain ⟨d, hd⟩ := hf p hpP
       obtain ⟨e, hq⟩ := hf q hqP
       have hprime := Nat.prime_of_mem_primesLE h
-      exact (legendre_fixed_of_dvd_quotient (hp p hpP) hprime hfix.1 (hm p hpP) hfix.2 hd).trans
-        (legendre_fixed_of_dvd_quotient (hp q hqP) hprime hfix.1 (hm q hqP) hfix.2 hq).symm
+      exact
+        (legendre_fixed_of_dvd_quotient (hp p hpP) hprime hfix.1 (hm p hpP) hfix.2 hd).trans
+          (legendre_fixed_of_dvd_quotient (hp q hqP) hprime hfix.1 (hm q hqP) hfix.2 hq).symm
     · have hmem : a ∈ V := Finset.mem_filter.mpr ⟨h, hfix⟩
-      exact symbol_eq_of_signature (hp p hpP) (hp q hqP) he hmem
-        (ha p hpP a (hV hmem)) (ha q hqP a (hV hmem))
+      exact
+        symbol_eq_of_signature (hp p hpP) (hp q hqP) he hmem (ha p hpP a (hV hmem))
+          (ha q hqP a (hV hmem))
   funext b
   have hb := Finset.mem_Icc.mp b.property
   simp only [legendreSignature, dite_eq_left (hp p hpP), dite_eq_left (hp q hqP),
