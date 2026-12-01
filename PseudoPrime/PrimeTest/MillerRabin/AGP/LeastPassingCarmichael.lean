@@ -104,6 +104,30 @@ theorem leastPassingCarmichael_230131_above_power :
   exact ⟨ρ, θ, c₁, c₂, hρ, ht, ht', hc₁, hc₂, fun B₁ B₂ h₁ h₂ =>
     hw (D₁ + B₁) (D₂ + B₂) (hf ρ hρ B₁ h₁) (hs B₂ h₂)⟩
 
+/-- For coefficient 2.30131 one distribution exponent strictly below 5/12 suffices
+for both stages. The exceptional family is uniform within each outer-scale window. -/
+theorem leastPassingCarmichael_230131_of_window :
+    ∃ α : ℝ, 2 / 5 < α ∧ α < 5 / 12 ∧ ∀ D : ℕ,
+      (∀ᶠ X : ℝ in Filter.atTop, ∃ E : Finset ℕ, E.card ≤ D ∧
+        (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
+        AnalyticNumberTheory.AGP.ThetaOutsideWindow α X E) →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨ρ, θ, hρ, _, ht, hmain⟩ := leastPassingCarmichael_le_230131
+  let α := max θ (83 / 200 : ℝ)
+  refine ⟨α, lt_of_lt_of_le (by norm_num only : (2 / 5 : ℝ) < 83 / 200) (le_max_right _ _),
+    max_lt ht (by norm_num only), fun D hw => ?_⟩
+  apply hmain D D
+  · apply AnalyticNumberTheory.AGP.smooth_primorial_theta_of_window (α := α) hρ (le_max_left θ _)
+    filter_upwards [hw] with X h
+    obtain ⟨E, hD, he, _, hθ⟩ := h
+    exact ⟨E, hD, he, hθ⟩
+  · apply (divisor_estimates_of_theta_window D ?_).2
+    filter_upwards [hw, Filter.eventually_ge_atTop (1 : ℝ)] with X h hx
+    obtain ⟨E, hD, he, hfour, hθ⟩ := h
+    exact ⟨E, hD, he, hfour, AnalyticNumberTheory.AGP.theta_window_of_le hx (le_max_right _ _) hθ⟩
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :
