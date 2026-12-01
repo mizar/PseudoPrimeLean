@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LegendreSignature
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.ProgressionNormalization
 public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeSupply
+public import PseudoPrime.AnalyticNumberTheory.AGP.NarrowSeedMargins
 public import PseudoPrime.AnalyticNumberTheory.AGP.ThirdDivisorCount
 public import Mathlib.NumberTheory.PrimeCounting
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
@@ -1414,6 +1415,261 @@ theorem bounded_witness_of_realized_count {C Y L k : ℕ} {W P : Finset ℕ} (hL
           (∏ p ∈ V, p) ≤ Y ^ K ∧
           Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   exact bounded_witness_of_signature_bases hL hlam hkL (fun _ h => h) (fun _ _ _ _ h => h) hW hp
+
+/-- After filtering forbidden primes, a square-rank count supplies K candidates
+of one signature and a Carmichael witness passing all positive bases in W. -/
+theorem bounded_witness_of_square_rank_count {C Y L k : ℕ} {W P : Finset ℕ} (hL : 2 < L)
+    (hlam : 3 ≤ ArithmeticFunction.carmichael L) (hkL : k.Coprime L) (hW : ∀ b ∈ W, 0 < b)
+    (hp : ∀ p ∈ P, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) :
+    let F := AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W C
+    let F' := insert (k * L + 1) F
+    let P' := P \ F'
+    let K := totientProductCap L
+    2 ^ squareClassRank W * (K - 1) < P'.card →
+      ∃ (n : ℕ) (V : Finset ℕ),
+        V ⊆ P' ∧
+          V.card = K ∧
+          C < n ∧
+          n ≤ ∏ p ∈ V, p ∧
+          (∏ p ∈ V, p) ≤ Y ^ K ∧
+          Nat.IsCarmichael n ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  intro F F' P' K h
+  have hsub : P' ⊆ P := Finset.sdiff_subset
+  have hn (p) (hmem : p ∈ P') (b) (hb : b ∈ W) (hdiv : p ∣ b) : False := by
+    apply (Finset.mem_sdiff.mp hmem).2
+    apply Finset.mem_insert_of_mem
+    exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
+      ⟨b, hb, Nat.mem_primeFactors.mpr ⟨(hp p (hsub hmem)).1, hdiv, (hW b hb).ne'⟩⟩)
+  have hs := signatureCount_le_squareRank hW (fun p ho ↦ (hp p (hsub ho)).1) hn
+  apply bounded_witness_of_realized_count hL hlam hkL hW hp
+  change (P ∩ F').card + legendreSignatureCount W P' * (K - 1) < P.card
+  have hcard := Finset.card_sdiff_add_card_inter P F'
+  change P'.card + (P ∩ F').card = P.card at hcard
+  linarith only [hcard, (Nat.mul_le_mul_right (K - 1) hs).trans_lt h]
+
+/-- Count all proper-divisor progression pairs before averaging. Removing the forbidden
+values once and selecting a quotient gives a bounded Carmichael witness for every base in W. -/
+theorem bounded_witness_of_pair_count {C Y L : ℕ} (W K : Finset ℕ) (P : Finset (ℕ × ℕ))
+    (hL : 2 < L) (hlam : 3 ≤ ArithmeticFunction.carmichael L) (hW : ∀ b ∈ W, 0 < b)
+    (hd : ∀ z ∈ P, 0 < z.1 ∧ z.1 ∣ L) (hproper : ∀ z ∈ P, z.1 < L)
+    (hk : ∀ z ∈ P, z.2.Coprime L) (hK : ∀ z ∈ P, z.2 ∈ K)
+    (hp : ∀ z ∈ P, let p := z.2 * z.1 + 1; Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3)
+    (hcount : K.card * (2 ^ squareClassRank W * (totientProductCap L - 1)) +
+      ((AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W C) ∩
+        P.image (fun z ↦ z.2 * z.1 + 1)).card < P.card) :
+    ∃ n : ℕ, C < n ∧ n ≤ Y ^ totientProductCap L ∧ Nat.IsCarmichael n ∧
+      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  let F := AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W C
+  obtain ⟨k, _, Q, hn, hQ⟩ := AnalyticNumberTheory.AGP.exists_quotient_avoiding_primes
+    (L := L) (N := 2 ^ squareClassRank W * (totientProductCap L - 1))
+    P (AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W C ∩
+      P.image (fun z ↦ z.2 * z.1 + 1)) K hd hk hK (by exact hcount)
+  obtain ⟨p, hmem⟩ := Finset.card_pos.mp (Nat.zero_lt_of_lt hn)
+  obtain ⟨_, d, hz, _⟩ := hQ p hmem
+  have hcop := hk (d, k) hz
+  have hkpos : 0 < k := by
+    by_contra! h
+    have he : k = 0 := Nat.eq_zero_of_le_zero h
+    simp only [he, Nat.coprime_zero_left] at hcop
+    linarith only [hcop, hL]
+  have hprime (p) (ho : p ∈ Q) := (hQ p ho).2
+  have hfilter : Q \ insert (k * L + 1) F = Q := by
+    apply Finset.sdiff_eq_self_iff_disjoint.mpr
+    apply Finset.disjoint_left.mpr
+    intro p ho hf
+    obtain ⟨hnF, d, hd', rfl⟩ := hQ p ho
+    rcases Finset.mem_insert.mp hf with he | he
+    · exact (Nat.ne_of_lt (Nat.mul_lt_mul_of_pos_left (hproper _ hd') hkpos))
+        (Nat.add_right_cancel he)
+    · exact hnF (Finset.mem_inter.mpr ⟨he, Finset.mem_image_of_mem _ hd'⟩)
+  obtain ⟨n, V, _, _, hCn, hprod, hY, hcar, hpass⟩ :=
+    bounded_witness_of_square_rank_count (C := C) (P := Q) hL hlam hcop hW
+      (fun p ho ↦ by
+        obtain ⟨d, hz, rfl⟩ := hprime p ho
+        obtain ⟨h₁, h₂, h₃⟩ := hp _ hz
+        exact ⟨h₁, h₂, h₃, d, (hd _ hz).2, by rw [Nat.mul_comm k d]⟩)
+      (by change _ < (Q \ insert (k * L + 1) F).card; rwa [hfilter])
+  exact ⟨n, hCn, hprod.trans hY, hcar, hpass⟩
+
+/-- For even X and proper divisors D, the shifted theta margin with the forbidden
+loss paid once yields a Carmichael witness bounded by (LX³)^K for the totient cap K. -/
+theorem bounded_witness_of_preaveraged_forbidden {C L X : ℕ} (W D : Finset ℕ)
+    (hX : 2 ^ 56 ≤ X) (heven : Even X) (hL : 2 < L) (hLX : L ≤ X) (hL4 : L.Coprime 4)
+    (hlam : 3 ≤ ArithmeticFunction.carmichael L) (hW : ∀ b ∈ W, 0 < b)
+    (hd : ∀ d ∈ D, 0 < d ∧ d ∣ L) (hlt : ∀ d ∈ D, d < L)
+    (hrec : (∑ r ∈ L.primeFactors, ((r : ℝ) - 1)⁻¹) ≤ 1 / 60)
+    (hθ : ∀ d ∈ D, ∀ hd4 : d.Coprime 4,
+      ((d * X ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+        AnalyticNumberTheory.AGP.thetaInProgressionReal ((d * X ^ 3 : ℕ) : ℝ) (d * 4)
+          (AnalyticNumberTheory.AGP.progressionCoprimeResidue d 4 3 hd4))
+    (hmargin : (2 ^ squareClassRank W * (totientProductCap L - 1) : ℕ) +
+      4 * (((AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W C) ∩
+        (AnalyticNumberTheory.AGP.shiftedPrimePairs D L X).image (fun z ↦ z.2 * z.1 + 1)).card : ℝ)
+        / (X : ℝ) ^ 3 <
+      (1 / Real.log ((L * X ^ 3 : ℕ) : ℝ) - 7 / (150 * Real.log X)) * D.card) :
+    ∃ n : ℕ, C < n ∧ n ≤ (L * X ^ 3) ^ totientProductCap L ∧ Nat.IsCarmichael n ∧
+      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  let P := AnalyticNumberTheory.AGP.shiftedPrimePairs D L X
+  let K := (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦ k % 4 = 2)
+  have hmem {z : ℕ × ℕ} (ho : z ∈ P) := AnalyticNumberTheory.AGP.mem_shiftedPrimePairs.mp ho
+  apply bounded_witness_of_pair_count W K P hL hlam hW
+    (fun _ ho ↦ hd _ (hmem ho).1) (fun _ ho ↦ hlt _ (hmem ho).1)
+    (fun _ ho ↦ (AnalyticNumberTheory.AGP.mem_positiveCoprimeParameters.mp (hmem ho).2.1).2.2)
+  · intro z ho
+    obtain ⟨hdD, hk, _, _, hr⟩ := hmem ho
+    exact Finset.mem_filter.mpr ⟨hk, AnalyticNumberTheory.AGP.quotient_two_of_progression
+      (hL4.coprime_dvd_left (hd _ hdD).2) hr⟩
+  · intro z ho
+    obtain ⟨hdD, _, hp, hcut, hr⟩ := hmem ho
+    rw [Nat.mul_comm z.2 z.1]
+    exact ⟨hp, hcut.trans (Nat.mul_le_mul_right _ (hlt _ hdD).le), hr⟩
+  · have hK := AnalyticNumberTheory.AGP.two_mod_four_parameters_card_le L (X ^ 3)
+    have hdiv : 4 ∣ X ^ 3 := by
+      obtain ⟨t, ht⟩ := heven
+      exact ⟨2 * t ^ 3, by rw [ht]; ring⟩
+    have hn : 4 * K.card ≤ X ^ 3 := by
+      obtain ⟨v, hv⟩ := hdiv
+      change K.card ≤ _ at hK
+      rw [hv] at hK ⊢
+      omega
+    have hP := AnalyticNumberTheory.AGP.shiftedPrimePairs_card_lower D hX
+      (Nat.zero_lt_of_lt hL) hLX hL4 hrec hd hθ
+    let N := 2 ^ squareClassRank W * (totientProductCap L - 1)
+    let F := AnalyticNumberTheory.AGP.forbiddenWitnessPrimes L W C ∩ P.image (fun z ↦ z.2 * z.1 + 1)
+    change (N : ℝ) + 4 * (F.card : ℝ) / (X : ℝ) ^ 3 < _ at hmargin
+    have hx : 0 < (X : ℝ) ^ 3 := pow_pos (Nat.cast_pos.mpr
+      ((by decide : 0 < (2 : ℕ) ^ 56).trans_le hX)) _
+    have hm := mul_lt_mul_of_pos_right hmargin hx
+    rw [add_mul, div_mul_cancel₀ _ hx.ne'] at hm
+    have hkR : 4 * (K.card : ℝ) ≤ (X : ℝ) ^ 3 := by exact_mod_cast hn
+    have hb := mul_le_mul_of_nonneg_right hkR (Nat.cast_nonneg N : 0 ≤ (N : ℝ))
+    change _ ≤ (P.card : ℝ) at hP
+    change K.card * N + F.card < P.card
+    apply Nat.cast_lt (α := ℝ) |>.mp
+    push_cast only [Nat.cast_add, Nat.cast_mul]
+    simp only [div_eq_mul_inv, mul_inv_rev] at hm hP
+    linarith only [hb, hm, hP]
+
+/-- The two explicit margins give a Carmichael witness for every positive base in W.
+The first supplies the seed at R = NX³. The second pays for at most s seed factors
+and the base factors three modulo four before averaging over quotients. -/
+theorem bounded_bases_of_two_stage_margins {J D Xθ z X Y s : ℕ} (W : Finset ℕ)
+    (hJ : 1 ≤ J) (hsupply : AnalyticNumberTheory.AGP.NarrowThetaSupply J D Xθ)
+    (hz : 2 ≤ z) (hs : 0 < s) (hπ : D < Nat.primeCounting z) (hX : Xθ ≤ X)
+    (hY : Xθ ≤ Y) (hlarge : 2 ^ 56 ≤ Y) (heven : Even Y) (hW : ∀ b ∈ W, 0 < b) :
+    let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+    let R := N * X ^ 3
+    let K := ⌊(R : ℝ) * (1 + ((s - 1 : ℕ) : ℝ) * Real.log R)⌋₊
+    N ^ J ≤ X → (4 * R ^ s) ^ J ≤ Y →
+      ((s + Nat.primeCounting (60 * s) - 1 : ℕ) : ℝ) <
+        ((2 ^ (Nat.primeCounting z - D) - 1 : ℕ) : ℝ) / (2 * Real.log R) →
+      (2 ^ squareClassRank W * (K - 1) : ℕ) +
+        4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) / (Y : ℝ) ^ 3 <
+        (1 / ((s : ℝ) * Real.log R + 3 * Real.log Y) - 7 / (150 * Real.log Y)) *
+          ((2 ^ (s - D) - 1 : ℕ) : ℝ) →
+      ∃ n : ℕ, n ≤ (R ^ s * Y ^ 3) ^ K ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  intro N R K hNX hpow hm hmargin
+  obtain ⟨L, hL, hL4, hc, hLR, hφ, hlam, hmR, hrec, A, hcard, hd, hθ⟩ :=
+    AnalyticNumberTheory.AGP.seed_divisors_of_narrow_margins hJ hsupply hz hs hπ hX hY hpow hNX hm
+  have hcap := totientProductCap_le_seed (Nat.zero_lt_of_lt hL) hs hmR hφ
+  have hRs : 0 < R ^ s := (Nat.zero_lt_of_lt hL).trans_le hLR
+  have hRsY : R ^ s ≤ Y := (Nat.le_mul_of_pos_left _ (by decide : 0 < 4)).trans
+    ((Nat.le_self_pow (Nat.ne_of_gt hJ) _).trans hpow)
+  have hy : 1 < Y := (by decide : 1 < (2 : ℕ) ^ 56).trans_le hlarge
+  have hlog := Real.log_le_log (Nat.cast_pos.mpr (Nat.mul_pos (Nat.zero_lt_of_lt hL)
+    (pow_pos (Nat.zero_lt_of_lt hy) 3))) (Nat.cast_le.mpr (Nat.mul_le_mul_right (Y ^ 3) hLR))
+  have hpos : 0 < Real.log ((L * Y ^ 3 : ℕ) : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr
+    (((by decide : 1 < 2).trans hL).trans_le
+      (Nat.le_mul_of_pos_right _ (pow_pos (Nat.zero_lt_of_lt hy) 3))))
+  have hlog' : Real.log ((L * Y ^ 3 : ℕ) : ℝ) ≤ (s : ℝ) * Real.log R + 3 * Real.log Y := by
+    apply hlog.trans_eq
+    change Real.log ((R ^ s * Y ^ 3 : ℕ) : ℝ) = _
+    rw [Nat.cast_mul (R ^ s), Real.log_mul (Nat.cast_pos.mpr hRs).ne'
+      (Nat.cast_pos.mpr (pow_pos (Nat.zero_lt_of_lt hy) 3)).ne']
+    simp only [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
+  let a := 1 / ((s : ℝ) * Real.log R + 3 * Real.log Y) - 7 / (150 * Real.log Y)
+  let B := 2 ^ (s - D) - 1
+  have ha : 0 ≤ a := by
+    by_contra! hn
+    have hneg := mul_nonpos_of_nonpos_of_nonneg hn.le (Nat.cast_nonneg B : (0 : ℝ) ≤ B)
+    have hzero : 0 ≤ (↑(2 ^ squareClassRank W * (K - 1) : ℕ) : ℝ) +
+        4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) / (Y : ℝ) ^ 3 :=
+      add_nonneg (Nat.cast_nonneg _) (div_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+        (pow_nonneg (Nat.cast_nonneg _) _))
+    exact (not_lt_of_ge hneg) (hzero.trans_lt hmargin)
+  have hright := mul_le_mul
+    (sub_le_sub_right (one_div_le_one_div_of_le hpos hlog') (7 / (150 * Real.log Y)))
+    (Nat.cast_le.mpr hcard) (Nat.cast_nonneg B) (ha.trans (sub_le_sub_right
+      (one_div_le_one_div_of_le hpos hlog') _))
+  let Q := (AnalyticNumberTheory.AGP.shiftedPrimePairs A L Y).image (fun z ↦ z.2 * z.1 + 1)
+  have hforb := AnalyticNumberTheory.AGP.forbidden_three_mod_four_card L W Q (by
+    intro p hp
+    obtain ⟨⟨d,k⟩, ho, rfl⟩ := Finset.mem_image.mp hp
+    simpa only [Nat.mul_comm k d] using
+      (AnalyticNumberTheory.AGP.mem_shiftedPrimePairs.mp ho).2.2.2.2)
+  rw [hc] at hforb
+  have hloss := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (Nat.cast_le.mpr hforb : (_ : ℝ) ≤ _) (by norm_num only : (0 : ℝ) ≤ 4))
+    (pow_nonneg (Nat.cast_nonneg Y : (0 : ℝ) ≤ Y) 3)
+  obtain ⟨n, _, hn, hcar, hpass⟩ := bounded_witness_of_preaveraged_forbidden (C := 0) W A
+    hlarge heven hL (hLR.trans hRsY) hL4 hlam hW (fun d ho ↦ ⟨(hd d ho).1, (hd d ho).2.1⟩)
+    (fun d ho ↦ (hd d ho).2.2) hrec hθ
+    ((add_le_add (Nat.cast_le.mpr (Nat.mul_le_mul_left _ (Nat.sub_le_sub_right hcap 1)))
+      hloss).trans_lt
+      (hmargin.trans_le hright))
+  exact ⟨n, hn.trans ((Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hLR) _).trans
+    (Nat.pow_le_pow_right (Nat.mul_pos hRs (pow_pos (Nat.zero_lt_of_lt hy) 3)) hcap)), hcar, hpass⟩
+
+/-- Under GRH the two-stage witness bound uses X = max(65536,N) and needs no
+exceptional-conductor budget. The two strict numerical margins use only z, s, Y and W. -/
+theorem bounded_bases_of_grh_margins {z s Y : ℕ} (W : Finset ℕ)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hz : 2 ≤ z) (hs : 0 < s)
+    (hlarge : 2 ^ 56 ≤ Y) (heven : Even Y) (hW : ∀ b ∈ W, 0 < b) :
+    let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+    let R := N * (max 65536 N) ^ 3
+    let K := ⌊(R : ℝ) * (1 + ((s - 1 : ℕ) : ℝ) * Real.log R)⌋₊
+    4 * R ^ s ≤ Y →
+      ((s + Nat.primeCounting (60 * s) - 1 : ℕ) : ℝ) <
+        ((2 ^ Nat.primeCounting z - 1 : ℕ) : ℝ) / (2 * Real.log R) →
+      (2 ^ squareClassRank W * (K - 1) : ℕ) +
+        4 * ((AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W + s : ℕ) : ℝ) / (Y : ℝ) ^ 3 <
+        (1 / ((s : ℝ) * Real.log R + 3 * Real.log Y) - 7 / (150 * Real.log Y)) *
+          ((2 ^ s - 1 : ℕ) : ℝ) →
+      ∃ n : ℕ, n ≤ (R ^ s * Y ^ 3) ^ K ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  intro N R K hY hfirst hsecond
+  have hπ := (by decide : 0 < Nat.primeCounting 2).trans_le (Nat.monotone_primeCounting hz)
+  apply bounded_bases_of_two_stage_margins W (by decide : 1 ≤ 1)
+    (AnalyticNumberTheory.AGP.narrowTheta_of_GRH hg) hz hs hπ (le_max_left 65536 N)
+    ((by decide : 65536 ≤ (2 : ℕ) ^ 56).trans hlarge) hlarge heven hW
+  · simpa only [pow_one] using le_max_right 65536 N
+  · simpa only [pow_one] using hY
+  · simpa only [Nat.sub_zero] using hfirst
+  · simpa only [Nat.sub_zero] using hsecond
+
+/-- For positive R, Y and n, the logarithmic objective is equivalent to the
+integer witness bound. This permits comparing finite parameter choices on the log scale. -/
+theorem witness_bound_iff_log_objective {n R Y s K : ℕ} (hn : 0 < n) (hR : 0 < R) (hY : 0 < Y) :
+    n ≤ (R ^ s * Y ^ 3) ^ K ↔ Real.log n ≤
+      (K : ℝ) * ((s : ℝ) * Real.log R + 3 * Real.log Y) := by
+  have hp := Nat.mul_pos (pow_pos hR s) (pow_pos hY 3)
+  rw [← Nat.cast_le (α := ℝ), ← Real.log_le_log_iff (Nat.cast_pos.mpr hn)
+    (Nat.cast_pos.mpr (pow_pos hp K))]
+  simp only [Nat.cast_pow, Nat.cast_mul, Real.log_pow, Real.log_mul
+    (pow_pos (Nat.cast_pos.mpr hR : (0 : ℝ) < R) _).ne'
+    (pow_pos (Nat.cast_pos.mpr hY : (0 : ℝ) < Y) _).ne', Nat.cast_ofNat]
+
+/-- Among finitely many verified parameter choices, one Carmichael witness satisfies
+every certified upper bound. Choose a parameter minimizing its bound and use its witness. -/
+theorem bounded_bases_of_finite_choices {ι : Type*} {W : Finset ℕ} (S : Finset ι) (hS : S.Nonempty)
+    (B : ι → ℕ) (h : ∀ i ∈ S, ∃ n : ℕ, n ≤ B i ∧ Nat.IsCarmichael n ∧
+      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
+    ∃ n : ℕ, (∀ i ∈ S, n ≤ B i) ∧ Nat.IsCarmichael n ∧
+      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨i, hi, hmin⟩ := Finset.exists_min_image S B hS
+  obtain ⟨n, hn, hc, hw⟩ := h i hi
+  exact ⟨n, fun j hj ↦ hn.trans (hmin j hj), hc, hw⟩
 
 /-- The exact seed and the totient segment cap give a finite witness bound
 using the smaller of the sieve ceiling and the progression ceiling. The
