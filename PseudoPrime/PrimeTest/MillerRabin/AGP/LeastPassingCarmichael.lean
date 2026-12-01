@@ -72,6 +72,22 @@ theorem leastPassingCarmichael_le_of_large_theta :
   obtain ⟨C, hC, h⟩ := hs B hf ht
   exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (h W hW)⟩
 
+/-- At coefficient 2.30131, the two divisor theta estimates at a suitable seed scale
+bound the least passing Carmichael number for every finite positive base set. -/
+theorem leastPassingCarmichael_le_230131 :
+    ∃ ρ θ : ℝ, 0 < ρ ∧ 0 < θ ∧ θ < 5 / 12 ∧ ∀ D₁ D₂ : ℕ,
+      (∀ᶠ z : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SmoothPrimorialTheta ρ θ D₁ z) →
+      (∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D₂) →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨ρ, θ, hρ, ht, ht', hs⟩ := uniform_witness_of_entropy_theta
+    (A := 230131 / 100000)
+    (AnalyticNumberTheory.AGP.unconditional_coefficient_interval.2.trans (by norm_num only))
+  refine ⟨ρ, θ, hρ, ht, ht', fun D₁ D₂ hf hd => ?_⟩
+  obtain ⟨C, hC, hw⟩ := hs D₁ D₂ hf hd
+  exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (hw W hW)⟩
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :
