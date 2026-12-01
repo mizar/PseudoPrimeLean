@@ -418,6 +418,48 @@ theorem eventually_seed_divisor_entropy {r a θ η : ℝ} (hr : 0 < r) (hr₁ : 
   rw [Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp, mul_right_comm]
   exact hz
 
+/-- Any strict gap between the target divisor rate and binary entropy leaves a positive
+margin at the chosen distribution exponent, uniformly for sufficiently large cutoffs. -/
+theorem exists_seed_divisor_margin {r b θ η : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (hb : b < seedEntropy r) (hθ : 0 < θ) (hη : 0 < η) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      (b + δ) * ((z : ℝ) / Real.log z) <
+        Real.log ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+          ⌊X ^ θ⌋₊).card : ℝ) := by
+  obtain ⟨a, hba, ha⟩ := exists_between hb
+  obtain ⟨d, hbd, hda⟩ := exists_between hba
+  refine ⟨d - b, sub_pos.mpr hbd, ?_⟩
+  filter_upwards [eventually_seed_divisor_entropy hr hr₁ ha hθ hη,
+    Filter.eventually_gt_atTop (1 : ℕ)] with z h hz
+  have hz' : (1 : ℝ) < z := Nat.one_lt_cast.mpr hz
+  have hp := div_pos (zero_lt_one.trans hz') (Real.log_pos hz')
+  exact (mul_lt_mul_of_pos_right (show b + (d - b) < a by linarith only [hda]) hp).trans_le h
+
+/-- Above the limiting coefficient for a retained fraction, one distribution exponent
+and seed scale satisfy both the size budget and a positive divisor-count margin. -/
+theorem exists_seed_scale_with_margin {r θ₀ A : ℝ} (hr : 0 < r) (hr' : r < 1 / 2)
+    (hθ : 0 < θ₀) (hθ' : θ₀ ≤ 1)
+    (hA : (1 + (1 - θ₀) * (r / θ₀)) / seedEntropy r < A) :
+    ∃ θ η K δ : ℝ, 0 < θ ∧ θ < θ₀ ∧ 0 < η ∧ 0 < K ∧ 0 < δ ∧
+      (1 + (1 - θ) * (r / θ + η)) * K < A ∧ ∀ᶠ z : ℕ in Filter.atTop,
+        let X := Real.exp ((r / θ + η) * (z : ℝ))
+        (1 / K + δ) * ((z : ℝ) / Real.log z) <
+          Real.log ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+            ⌊X ^ θ⌋₊).card : ℝ) := by
+  obtain ⟨θ, α, η, K, ht, ht', hα, hα', hη, hlow, hhigh⟩ :=
+    exists_seed_parameters hr hr' hθ hθ' hA
+  have hr₁ : r < 1 := by linarith only [hr']
+  have he : 0 < seedEntropy r := by
+    unfold seedEntropy
+    exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr₁))
+      (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
+        (by linarith only [hr]))))
+  have hK := pos_of_mul_pos_right (zero_lt_one.trans hlow) (mul_pos hα he).le
+  have hb := ((div_lt_iff₀ hK).mpr hlow).trans (mul_lt_of_lt_one_left he hα')
+  obtain ⟨δ, hδ, hm⟩ := exists_seed_divisor_margin hr hr₁ hb ht hη
+  exact ⟨θ, η, K, δ, ht, ht', hη, hK, hδ, hhigh, hm⟩
+
 /-- For every positive slack in the exponential seed scale, all sufficiently
 large natural cutoffs admit the one-third products at distribution exponent
 `83/200`. The prime number theorem controls the logarithmic size of each product. -/
