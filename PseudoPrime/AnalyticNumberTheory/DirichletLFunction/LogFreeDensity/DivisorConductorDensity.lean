@@ -347,6 +347,164 @@ theorem packet_card_le_rectangles {R L : ℕ} {σ₀ σ : ℝ} (T : Fin R → �
   rw [Finset.card_eq_sum_card_fiberwise hm, Nat.cast_sum]
   exact Finset.sum_le_sum fun j _ ↦ conductor_packet_card j S hS hr (fun o ho he ↦ he ▸ ht o ho)
 
+/-- At positive integral height J the multiplicity of a nonprincipal character's
+initial-strip zeros is bounded by four J times a logarithm of conductor times height.
+The wide Jensen window centered at zero contains the whole rectangle. -/
+theorem rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {σ : ℝ}
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+    completedZeroCount χ hχ σ J ≤ 4 * (J : ℝ) *
+      (Real.log (19 * (q : ℝ) * J) / Real.log (30 / 29)) := by
+  classical
+  let Z := completedZerosInRectangle χ hχ ((σ : ℂ) - J * Complex.I) ((1 : ℂ) + J * Complex.I)
+  have hj : 1 ≤ (J : ℝ) := by exact_mod_cast hJ
+  have hq₁ : 1 ≤ (q : ℝ) := Nat.one_le_cast.mpr hq.le
+  have hz (ρ : ℂ) (hρ : ρ ∈ Z) := (mem_completedZeroCountRegion_iff hhi
+    (Nat.cast_nonneg J)).mp hρ
+  have hw := wide_window_order_le hq hχ Z (T := (J : ℝ) + 1 / 4) hlo hhi
+    (by linarith only [hj] : (1 / 4 : ℝ) ≤ J) (fun ρ hρ ↦
+      ⟨(hz ρ hρ).1, (hz ρ hρ).2.1, add_le_add_left (abs_le.mpr
+        ⟨(hz ρ hρ).2.2.1, (hz ρ hρ).2.2.2.1⟩) _, (hz ρ hρ).2.2.2.2⟩) 0
+  have hf : Z.filter (fun ρ : ℂ ↦ |ρ.im - 0| ≤ (J : ℝ)) = Z := Finset.filter_eq_self.mpr
+    (fun ρ hρ ↦ by simpa only [sub_zero] using (abs_le.mpr
+      ⟨(hz ρ hρ).2.2.1, (hz ρ hρ).2.2.2.1⟩ : |ρ.im| ≤ (J : ℝ)))
+  rw [hf, ← Nat.cast_ofNat (R := ℝ) (n := 4), ← Nat.cast_mul, Nat.ceil_natCast,
+    Nat.cast_mul, Nat.cast_ofNat] at hw
+  apply hw.trans
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply div_le_div_of_nonneg_right _ (Real.log_pos (by norm_num only)).le
+  apply Real.log_le_log (by positivity)
+  rw [mul_max_of_nonneg _ _ (by norm_num only)]
+  apply max_le
+  · nlinarith only [hj, hq₁, mul_nonneg (sub_nonneg.mpr hj) (sub_nonneg.mpr hq₁)]
+  · nlinarith only [mul_nonneg (Nat.cast_nonneg q) (sub_nonneg.mpr hj)]
+
+/-- At every conductor, summing the uniform rectangle estimate over its characters
+costs at most the totient of that conductor. The bound includes multiplicities
+and holds throughout the strip from 73/125 to one at every positive integer height. -/
+theorem primitive_linear_height {M J : ℕ} (j : Fin M) {σ : ℝ}
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤ (d.totient : ℝ) *
+      (4 * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))) := by
+  classical
+  intro d
+  let B := 4 * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))
+  have hd : 0 < d := Nat.succ_pos _
+  have h₁ : 1 ≤ 19 * (d : ℝ) * J := by
+    calc
+      1 ≤ 19 * (1 : ℝ) * 1 := by norm_num only
+      _ ≤ _ := by gcongr <;> exact_mod_cast ‹_›
+  have hB : 0 ≤ B := mul_nonneg (by positivity)
+    (div_nonneg (Real.log_nonneg h₁) (Real.log_pos (by norm_num only)).le)
+  have hc : Fintype.card (DirichletCharacter ℂ d) = d.totient := by
+    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
+  unfold primitiveHeightZeros
+  calc
+    _ ≤ ∑ _χ : DirichletCharacter ℂ d, B := by
+      apply Finset.sum_le_sum
+      intro χ _
+      split_ifs with hχ hp
+      · have hq : 1 < d := by
+          by_contra! h
+          have he : d = 1 := Nat.le_antisymm h hd
+          have hi : Subsingleton (DirichletCharacter ℂ d) := he ▸ inferInstance
+          exact hχ (Subsingleton.elim _ _)
+        exact rectangle_linear_height hq hχ hlo hhi hJ
+      all_goals exact hB
+    _ = _ := by rw [Finset.sum_const, Finset.card_univ, hc, nsmul_eq_mul]
+
+/-- Up to any dyadic height, a packet supported on the conductor indices I has linear
+cumulative count. Each represented character costs a single common logarithmic factor. -/
+theorem packet_linear_height {R L J : ℕ} {σ₀ D : ℝ}
+    (S : Finset (FamilyZeroOccurrence R)) (I : Finset (Fin R))
+    (hS : S ⊆ occurrenceLedger R σ₀ L) (hlo : ∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re)
+    (hI : ∀ o ∈ S, o.1 ∈ I) (hD : ∀ i ∈ I, ((i.val + 1 : ℕ) : ℝ) ≤ D)
+    (hJ : 0 < J) (ht : ∀ o ∈ S, |(occurrenceValue o).im| ≤ J) :
+    (S.card : ℝ) ≤ (∑ i ∈ I, ((i.val + 1).totient : ℝ)) *
+      (4 * (J : ℝ) * (Real.log (19 * D * J) / Real.log (30 / 29))) := by
+  classical
+  apply (packet_card_le_rectangles (fun _ ↦ J) S hS hlo ht).trans
+  rw [Finset.sum_mul]
+  apply (Finset.sum_le_sum_of_subset_of_nonneg (Finset.image_subset_iff.mpr hI)
+    (fun i _ _ ↦ ?_)).trans
+  · apply Finset.sum_le_sum
+    intro i hi
+    apply (primitive_linear_height i (by norm_num only : (73 / 125 : ℝ) ≤ 73 / 125)
+      (by norm_num only) hJ).trans
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply div_le_div_of_nonneg_right _ (Real.log_pos (by norm_num only)).le
+    apply Real.log_le_log (by positivity)
+    gcongr
+    exact hD i hi
+  · unfold primitiveHeightZeros
+    apply Finset.sum_nonneg
+    intro χ _
+    split_ifs
+    · unfold completedZeroCount completedMultiplicityCount
+      exact Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+    all_goals exact le_rfl
+
+/-- A finite packet up to J dyadic bins costs at most its total conductor totient
+times J, a logarithm of the conductor-height product, and the largest power weight.
+The bound is uniform in the ledger cutoff and retains zero multiplicities. -/
+theorem packet_linear_weight {R L J : ℕ} {σ₀ D x γ : ℝ}
+    (S : Finset (FamilyZeroOccurrence R)) (I : Finset (Fin R))
+    (hS : S ⊆ occurrenceLedger R σ₀ L) (hx : 1 ≤ x) (hD₁ : 1 ≤ D)
+    (hlo : ∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re)
+    (hhi : ∀ o ∈ S, (occurrenceValue o).re ≤ γ)
+    (hI : ∀ o ∈ S, o.1 ∈ I) (hD : ∀ i ∈ I, ((i.val + 1 : ℕ) : ℝ) ≤ D)
+    (ht : ∀ o ∈ S, Analysis.quadraticHeightBin (occurrenceValue o).im < J) :
+    ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+      3 * ((∑ i ∈ I, ((i.val + 1).totient : ℝ)) *
+        (8 * (Real.log (19 * D * 2 ^ J) / Real.log (30 / 29)))) * J * x ^ γ := by
+  classical
+  apply left_zero_sum_of_linear_count S J hx
+    (fun o ho ↦ (by norm_num only : (1 / 2 : ℝ) ≤ 73 / 125).trans (hlo o ho)) hhi ht
+  intro j hj
+  let U := S.filter (fun o ↦ |(occurrenceValue o).im| ≤ (2 ^ (j + 1) : ℕ))
+  have hs := Finset.filter_subset (fun o ↦ |(occurrenceValue o).im| ≤ (2 ^ (j + 1) : ℕ)) S
+  have h := packet_linear_height U I (hs.trans hS) (fun o ho ↦ hlo o (hs ho))
+    (fun o ho ↦ hI o (hs ho)) hD (pow_pos (by decide : 0 < 2) (j + 1))
+    (fun _ ho ↦ (Finset.mem_filter.mp ho).2)
+  rw [Nat.cast_pow, Nat.cast_ofNat] at h
+  apply h.trans
+  have hpow := pow_le_pow_right₀ (by norm_num only : (1 : ℝ) ≤ 2) hj
+  have hlog := Real.log_le_log (by positivity : 0 < 19 * D * (2 : ℝ) ^ (j + 1))
+    (mul_le_mul_of_nonneg_left hpow (by positivity))
+  calc
+    _ ≤ (∑ i ∈ I, ((i.val + 1).totient : ℝ)) *
+        (4 * 2 ^ (j + 1) * (Real.log (19 * D * 2 ^ J) / Real.log (30 / 29))) := by
+      gcongr
+    _ = _ := by rw [pow_succ]; ring
+
+/-- If all represented conductors divide n and are at most D, their totients sum
+to at most D times the number of divisors. The conductor index is injective. -/
+theorem packet_totient_mass_le {R n : ℕ} (S : Finset (FamilyZeroOccurrence R))
+    {D : ℝ} (hn : 0 < n) (hD : 0 ≤ D) (hd : ∀ o ∈ S, o.1.val + 1 ∣ n)
+    (hcut : ∀ o ∈ S, ((o.1.val + 1 : ℕ) : ℝ) ≤ D) :
+    ∑ i ∈ S.image Sigma.fst, ((i.val + 1).totient : ℝ) ≤ (n.divisors.card : ℝ) * D := by
+  classical
+  let I := S.image Sigma.fst
+  have hi : Set.InjOn (fun i : Fin R ↦ i.val + 1) I := fun _ _ _ _ h ↦
+    Fin.ext (Nat.add_right_cancel h)
+  have hs : I.image (fun i ↦ i.val + 1) ⊆ n.divisors := by
+    intro d hm
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hm
+    obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
+    exact Nat.mem_divisors.mpr ⟨hd o ho, hn.ne'⟩
+  have hc := Finset.card_le_card hs
+  rw [Finset.card_image_of_injOn hi] at hc
+  calc
+    _ ≤ ∑ _i ∈ I, D := by
+      apply Finset.sum_le_sum
+      intro i hi
+      obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
+      exact (Nat.cast_le.mpr (Nat.totient_le _)).trans (hcut o ho)
+    _ = (I.card : ℝ) * D := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ _ := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) hD
+
 /-- The largest proved sampling cutoff at conductor d. The weighted packet estimates
 use the better of the logarithmic and power-height rectangles at each conductor. -/
 noncomputable def initialPacketHeight (d : ℕ) : ℝ :=
