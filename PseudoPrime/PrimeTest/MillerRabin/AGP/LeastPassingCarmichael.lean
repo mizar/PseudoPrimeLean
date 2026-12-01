@@ -128,6 +128,30 @@ theorem leastPassingCarmichael_230131_of_window :
     obtain ⟨E, hD, he, hfour, hθ⟩ := h
     exact ⟨E, hD, he, hfour, AnalyticNumberTheory.AGP.theta_window_of_le hx (le_max_right _ _) hθ⟩
 
+/-- A single fixed-level rectangle estimate suffices for coefficient 2.30131.
+Choose the split and positive lower-strip loss before the density constant and the base set.
+The resulting theta window supplies both divisor estimates. -/
+theorem leastPassingCarmichael_230131_of_density :
+    ∃ τ δ : ℝ, 1 / 2 ≤ τ ∧ τ < 3 / 5 ∧ 0 < δ ∧ ∀ K : ℝ, 0 ≤ K →
+      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, τ ≤ σ → σ ≤ 1 →
+        let e := if σ ≤ 4 / 5 then
+          (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + δ
+          else 12 / 5 * (1 - σ)
+        (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ e) →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨θ, ht, ht', hw⟩ := leastPassingCarmichael_230131_of_window
+  have hθ := (by norm_num only : (0 : ℝ) < 2 / 5).trans ht
+  obtain ⟨A, δ, τ, hA, hr, hd, hlo, _, hm, hs, hcount⟩ :=
+    AnalyticNumberTheory.AGP.levelDensityAt_common_split hθ ht'
+  refine ⟨τ, δ, hlo, by linarith only [hm, ht], hd, fun K hK h => ?_⟩
+  obtain ⟨D, hD⟩ := AnalyticNumberTheory.AGP.eventually_theta_window_of_density hK hθ.le hlo hm
+    ((by norm_num only : (0 : ℝ) ≤ 12 / 5).trans hA.le) (sub_pos.mpr hr)
+    (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs (hcount K hK h)
+  exact hw D hD
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :
