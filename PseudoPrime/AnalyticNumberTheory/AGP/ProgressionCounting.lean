@@ -1412,6 +1412,67 @@ theorem mem_largeRestrictedDivisors {L y q d : ℕ} (hL : L ≠ 0) :
   · rintro ⟨hdL, hdy, hqd⟩
     exact ⟨⟨hdL, hdy⟩, hqd⟩
 
+/-- Adding a fresh prime splits every weighted divisor sum into its old part and
+the contribution of multiples of the prime, with both integer cutoffs divided by it. -/
+theorem sum_large_divisors_mul_prime {L r : ℕ} (hL : L ≠ 0) (hr : Nat.Prime r)
+    (hf : ¬r ∣ L) (y q : ℕ) (w : ℕ → ℕ) :
+    ∑ d ∈ largeRestrictedDivisors (r * L) y q, w d =
+      (∑ d ∈ largeRestrictedDivisors L y q, w d) +
+      ∑ e ∈ largeRestrictedDivisors L (y / r) (q / r), w (r * e) := by
+  let A := largeRestrictedDivisors L y q
+  let B := largeRestrictedDivisors L (y / r) (q / r)
+  have inj : Function.Injective (fun e : ℕ ↦ r * e) :=
+    fun _ _ he ↦ Nat.eq_of_mul_eq_mul_left hr.pos he
+  have mem (e : ℕ) : e ∈ B ↔ e ∣ L ∧ r * e ≤ y ∧ q < r * e := by
+    rw [mem_largeRestrictedDivisors hL, Nat.le_div_iff_mul_le hr.pos,
+      Nat.div_lt_iff_lt_mul hr.pos, Nat.mul_comm e r]
+  have hs : largeRestrictedDivisors (r * L) y q = A ∪ B.image (fun e ↦ r * e) := by
+    ext d
+    rw [mem_largeRestrictedDivisors (Nat.mul_ne_zero hr.ne_zero hL), Finset.mem_union]
+    constructor
+    · rintro ⟨hd, hy, hq⟩
+      by_cases hrd : r ∣ d
+      · obtain ⟨e, rfl⟩ := hrd
+        exact Or.inr (Finset.mem_image.mpr ⟨e, (mem e).mpr
+          ⟨(Nat.dvd_of_mul_dvd_mul_left hr.pos hd), hy, hq⟩, rfl⟩)
+      · exact Or.inl ((mem_largeRestrictedDivisors hL).mpr
+          ⟨(hr.coprime_iff_not_dvd.mpr hrd).symm.dvd_of_dvd_mul_left hd, hy, hq⟩)
+    · rintro (ha | hb)
+      · obtain ⟨hd, hy, hq⟩ := (mem_largeRestrictedDivisors hL).mp ha
+        exact ⟨hd.trans (dvd_mul_left L r), hy, hq⟩
+      · obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hb
+        obtain ⟨hd, hy, hq⟩ := (mem e).mp he
+        exact ⟨Nat.mul_dvd_mul_left r hd, hy, hq⟩
+  have hdis : Disjoint A (B.image (fun e ↦ r * e)) := by
+    apply Finset.disjoint_left.mpr
+    intro d ha hb
+    obtain ⟨e, _, rfl⟩ := Finset.mem_image.mp hb
+    exact hf ((dvd_mul_right r e).trans ((mem_largeRestrictedDivisors hL).mp ha).1)
+  rw [hs, Finset.sum_union hdis, Finset.sum_image (fun _ _ _ _ he ↦ inj he)]
+
+/-- On adjoining a fresh seed prime r, the surviving pair count plus the lost old
+pairs equals the old count plus the new pairs whose divisor label is divisible by r. -/
+theorem prime_pair_balance_mul_prime {L r : ℕ} (hL : L ≠ 0) (hr : Nat.Prime r)
+    (hf : ¬r ∣ L) (y q : ℕ) (K : Finset ℕ) :
+    let A := largeRestrictedDivisors L y q
+    let B := largeRestrictedDivisors L (y / r) (q / r)
+    let count (d : ℕ) := (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card
+    let keep (d : ℕ) := ((K.filter (fun k ↦ Nat.Prime (d * k + 1))).filter
+      (fun k ↦ ¬r ∣ k)).card
+    let lost (d : ℕ) := ((K.filter (fun k ↦ Nat.Prime (d * k + 1))).filter
+      (fun k ↦ r ∣ k)).card
+    (∑ d ∈ largeRestrictedDivisors (r * L) y q, keep d) + (∑ d ∈ A, lost d) =
+      (∑ d ∈ A, count d) + ∑ e ∈ B, keep (r * e) := by
+  intro A B count keep lost
+  have split (d : ℕ) : keep d + lost d = count d := by
+    rw [Nat.add_comm]
+    exact Finset.card_filter_add_card_filter_not (s := K.filter (fun k ↦ Nat.Prime (d * k + 1)))
+      (fun k ↦ r ∣ k)
+  rw [sum_large_divisors_mul_prime hL hr hf y q keep, Nat.add_right_comm]
+  change ((∑ d ∈ A, keep d) + ∑ d ∈ A, lost d) + _ = _
+  rw [← Finset.sum_add_distrib]
+  simp only [split, B]
+
 /--
 Inputs: a divisor cutoff `y`, a strict lower threshold `q`, and any modulus `L`.
 
