@@ -1358,7 +1358,8 @@ theorem divisor_remainder_all_heights_iff {τ β b : ℝ} (hb : 0 ≤ b) :
 packets by x/D for D greater than 5760 gives the theta bound outside the exceptional conductors. -/
 theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
     (hβ : β < 11829397 / 20000000) (hb : 0 < b) (D : ℝ := 11520)
-    (hD : 5760 < D := by norm_num only) :
+    (hD : 5760 < D := by norm_num only) (γ : ℝ := 11824397 / 20000000)
+    (hγ : γ < 11829397 / 20000000 := by norm_num only) :
     ∃ H : ℕ,
       0 < H ∧
         ∃ X : ℝ,
@@ -1386,7 +1387,7 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
                                       (fun o ↦
                                         (v o).re < 1 - b / Real.log R ∧
                                           (β < (v o).re ∨ H < |(v o).im|) ∧
-                                          (739 / 1250 < (v o).re ∨
+                                          (γ < (v o).re ∨
                                             DirichletLFunction.LogFreeDensity.initialPacketHeight
                                               (o.1.val + 1) <
                                               (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
@@ -1400,7 +1401,7 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
   obtain ⟨V, hV⟩ :=
     Filter.eventually_atTop.mp
       (DirichletLFunction.LogFreeDensity.log_height_remainder
-        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)))
+        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)) γ hγ)
   refine ⟨H, hH, max Y V, hY.trans (le_max_left _ _), ?_⟩
   filter_upwards [hf] with R hR
   intro x hx hr n _ hn hm hav S v hrest
@@ -1421,7 +1422,8 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
 
 /-- The window bounds the residual weight outside both the fixed-height and logarithmic
 rectangles by x/D, uniformly in the admissible scales and levels. -/
-def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 11520) : Prop :=
+def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 11520)
+    (γ : ℝ := 11824397 / 20000000) : Prop :=
   let R := ⌈X⌉₊
   let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H (1 - b / Real.log R)
   ∀ (x : ℝ),
@@ -1441,7 +1443,7 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
                         (fun o ↦
                           (v o).re < 1 - b / Real.log R ∧
                             (β < (v o).re ∨ H < |(v o).im|) ∧
-                            (739 / 1250 < (v o).re ∨
+                            (γ < (v o).re ∨
                               DirichletLFunction.LogFreeDensity.initialPacketHeight
                                 (o.1.val + 1) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
                     x ^ (v o).re / ‖v o‖) ≤
@@ -1450,14 +1452,15 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
 /-- At large scales the smaller residual packet supplies the full divisor remainder
 window. The discarded strip uses the positive difference between x/5760 and x/D. -/
 theorem divisor_window_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ ≤ 1) (H : ℕ)
-    (D : ℝ := 11520) (hD : 5760 < D := by norm_num only) :
+    (D : ℝ := 11520) (hD : 5760 < D := by norm_num only) (γ : ℝ := 11824397 / 20000000)
+    (hγ : γ < 11829397 / 20000000 := by norm_num only) :
     ∀ᶠ X : ℝ in Filter.atTop,
-      LogHeightRemainderWindow τ β b H X D → DivisorRemainderWindow τ β b H X := by
+      LogHeightRemainderWindow τ β b H X D γ → DivisorRemainderWindow τ β b H X := by
   classical
   obtain ⟨Y, hY⟩ :=
     Filter.eventually_atTop.mp
       (DirichletLFunction.LogFreeDensity.log_height_remainder
-        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)))
+        (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)) γ hγ)
   have hp : (0 : ℝ) < 1 - 83 / 200 := by norm_num only
   filter_upwards [(tendsto_rpow_atTop hp).eventually_ge_atTop (max Y 1)] with X hX
   intro hlog x hxl hxu n hn hprod hav

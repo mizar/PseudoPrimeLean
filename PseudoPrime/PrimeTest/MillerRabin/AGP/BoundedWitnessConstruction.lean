@@ -1622,10 +1622,10 @@ theorem bounded_witness_231_of_height_one {τ β b : ℝ} (hlo : 73 / 125 ≤ τ
 
 /-- An eventual bound x/D with D greater than 5760 for the joint residual packet at height one
 gives a coefficient-2.31 Carmichael witness passing every initial base through B for all large B. -/
-theorem bounded_witness_231_of_log_height {τ β b D : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+theorem bounded_witness_231_of_log_height {τ β b D γ : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
     (hβ : β < 11829397 / 20000000) (hb : 0 < b)
-    (hr : ∀ᶠ X : ℝ in Filter.atTop, AnalyticNumberTheory.AGP.LogHeightRemainderWindow τ β b 1 X D)
-    (hD : 5760 < D := by norm_num only) :
+    (hr : ∀ᶠ X : ℝ in Filter.atTop, AnalyticNumberTheory.AGP.LogHeightRemainderWindow τ β b 1 X D γ)
+    (hD : 5760 < D := by norm_num only) (hγ : γ < 11829397 / 20000000 := by norm_num only) :
     ∀ᶠ B : ℕ in Filter.atTop,
       ∃ n : ℕ,
         B < n ∧
@@ -1634,7 +1634,7 @@ theorem bounded_witness_231_of_log_height {τ β b D : ℝ} (hlo : 73 / 125 ≤ 
           ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
   apply bounded_witness_231_of_height_one hlo hτ hβ hb
   filter_upwards [AnalyticNumberTheory.AGP.divisor_window_of_log_height hlo (by linarith only [hτ])
-      1 D hD,
+      1 D hD γ hγ,
     hr] with X hX hlog
   exact hX hlog
 
