@@ -654,4 +654,49 @@ public theorem pair_euler_series_real_nonneg (kind : ℕ → PairEulerKind) {σ 
     rw [hu, Complex.ofReal_re]
     exact hun
 
+/-- On the real axis above one, the normalized series itself converges to
+the positive fourth-root value, by nonnegativity of its coefficients. -/
+public theorem pair_jacobi_scaled_real_limit {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q) (hor : Odd r)
+    (ha : NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq) ≠ 1)
+    (hb : NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor) ≠ 1)
+    (hc : NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor) ≠ 1) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    let F := fun s : ℂ ↦ LSeries (fun n ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) n : ℂ)) s
+    ∃ M : ℝ, 0 < M ∧ Filter.Tendsto
+      (fun σ : ℝ ↦ ((σ : ℂ) - 1) ^ (1 / 4 : ℂ) * F (σ : ℂ))
+      (nhdsWithin 1 (Set.Ioi 1)) (nhds (M : ℂ)) := by
+  intro a b c F
+  obtain ⟨M, hM, ht⟩ := pair_jacobi_scaled_norm_limit hp hq hr hpq hpr hqr hop hoq hor ha hb hc
+  have hcast : Filter.Tendsto (fun σ : ℝ ↦ (σ : ℂ)) (nhdsWithin 1 (Set.Ioi 1))
+      (nhdsWithin 1 {s : ℂ | 1 < s.re}) := by
+    apply Filter.tendsto_inf.2
+    refine ⟨?_, Filter.tendsto_principal.2 ?_⟩
+    · have ht' := (Complex.continuous_ofReal.continuousAt (x := (1 : ℝ))).continuousWithinAt
+        (s := Set.Ioi 1)
+      exact Complex.ofReal_one ▸ ht'.tendsto
+    · filter_upwards [self_mem_nhdsWithin] with σ hσ
+      simpa only [Set.mem_ofPred_eq, Complex.ofReal_re] using (show 1 < σ from hσ)
+  refine ⟨M, hM, ?_⟩
+  apply (Complex.continuous_ofReal.continuousAt.tendsto.comp (ht.comp hcast)).congr'
+  filter_upwards [self_mem_nhdsWithin] with σ hσ
+  have hσ' : 1 < σ := hσ
+  have ⟨hi, hr⟩ := pair_euler_series_real_nonneg
+    (fun l ↦ pairEulerKind (a l) (b l) (c l)) hσ'
+  have hF : ((F (σ : ℂ)).re : ℂ) = F (σ : ℂ) := by
+    apply Complex.ext
+    · exact Complex.ofReal_re _
+    · exact (Complex.ofReal_im _).trans hi.symm
+  have hpow :
+      ((σ : ℂ) - 1) ^ (1 / 4 : ℂ) = ((((σ - 1 : ℝ) ^ (1 / 4 : ℝ)) : ℝ) : ℂ) := by
+    rw [Complex.ofReal_cpow (sub_nonneg.mpr hσ'.le)]
+    norm_num only [Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_div, Complex.ofReal_ofNat]
+  change (‖((σ : ℂ) - 1) ^ (1 / 4 : ℂ) * F (σ : ℂ)‖ : ℂ) = _
+  rw [hpow, ← hF, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (mul_nonneg (Real.rpow_nonneg (sub_nonneg.mpr hσ'.le) _) hr)]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
