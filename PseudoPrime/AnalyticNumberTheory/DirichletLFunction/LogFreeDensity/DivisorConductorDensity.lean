@@ -1506,6 +1506,134 @@ theorem log_packet_strip_weight :
   exact ⟨K, hk, fun T S hq hS hd hr ht hcut ↦
     hK T S hq hS hd hr ht (fun o ho ↦ Or.inl (hcut o ho))⟩
 
+/-- For levels up to x^(5/12), cover the closed initial strip by cells of width
+1/100000. The sum over the mixed-height zeros retains the same power saving as each cell. -/
+theorem mixed_strip_five_twelfths :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {R L q : ℕ} {σ₀ x : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+          0 < q →
+            S ⊆ occurrenceLedger R σ₀ L →
+            (∀ o ∈ S, o.1.val + 1 ∣ q) →
+            (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+            (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+            (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              (occurrenceValue o).re ≤ 117 / 200 ∧
+                (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ)) →
+            1 ≤ x →
+            (q : ℝ) ≤ x ^ (5 / 12 : ℝ) →
+            (∀ o ∈ S, (occurrenceValue o).re ≤ 59 / 100) →
+            ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+              K * x ^ (1 - 1 / 100000 : ℝ) := by
+  classical
+  obtain ⟨C, hc, hC⟩ := mixed_cell_five_twelfths
+  refine ⟨601 * C, mul_pos (by norm_num only) hc, ?_⟩
+  intro R L q σ₀ x T S hq hS hd hr ht hlog hx hmod hu
+  let w (o : FamilyZeroOccurrence R) := x ^ (occurrenceValue o).re / ‖occurrenceValue o‖
+  let e (k : ℕ) : ℝ := 73 / 125 + k / 100000
+  let A := C * x ^ (1 - 1 / 100000 : ℝ)
+  have cell (k : ℕ) (hk : k ≤ 600) (U : Finset (FamilyZeroOccurrence R)) (hs : U ⊆ S)
+    (hl : ∀ o ∈ U, e k ≤ (occurrenceValue o).re)
+    (hh : ∀ o ∈ U, (occurrenceValue o).re ≤ e k + 1 / 100000) : ∑ o ∈ U, w o ≤ A := by
+    have hk' : (k : ℝ) ≤ 600 := by exact_mod_cast hk
+    have hk0 := (Nat.cast_nonneg k : 0 ≤ (k : ℝ))
+    exact
+      hC T U hq (hs.trans hS)
+        (by
+          dsimp only [e]; linarith only [hk0])
+        (by
+          dsimp only [e]; linarith only [hk'])
+        (fun o ho ↦ hd o (hs ho)) hl (fun o ho ↦ ht o (hs ho)) (fun o ho ↦
+          (hlog o (hs ho)).imp_right (fun h ↦ ⟨(hl o ho).trans h.1, h.2⟩)) hx hmod
+        hh
+  have cover (k : ℕ) (hk : k ≤ 600) (U : Finset (FamilyZeroOccurrence R)) (hs : U ⊆ S)
+    (hh : ∀ o ∈ U, (occurrenceValue o).re ≤ e k) : ∑ o ∈ U, w o ≤ (k + 1 : ℝ) * A := by
+    induction k generalizing U with
+    | zero =>
+      have h :=
+        cell 0 (Nat.zero_le _) U hs
+          (fun o ho ↦ by simpa only [e, Nat.cast_zero, zero_div, add_zero] using (hr o (hs ho)))
+          (fun o ho ↦ (hh o ho).trans (le_add_of_nonneg_right (by norm_num only)))
+      simpa only [Nat.cast_zero, zero_add, one_mul] using h
+    | succ k ih =>
+      let p (o : FamilyZeroOccurrence R) := (occurrenceValue o).re ≤ e k
+      have hk' := (Nat.le_succ k).trans hk
+      have low :=
+        ih hk' (U.filter p) ((Finset.filter_subset _ _).trans hs)
+          (fun o ho ↦ (Finset.mem_filter.mp ho).2)
+      have high :=
+        cell k hk' (U.filter (fun o ↦ ¬p o)) ((Finset.filter_subset _ _).trans hs)
+          (fun o ho ↦ le_of_not_ge (Finset.mem_filter.mp ho).2)
+          (fun o ho ↦ by
+            have h := hh o (Finset.mem_filter.mp ho).1
+            dsimp only [e] at h ⊢
+            rw [Nat.cast_succ] at h
+            linarith only [h])
+      rw [← Finset.sum_filter_add_sum_filter_not U p w, Nat.cast_succ, add_mul]
+      simpa only [one_mul] using add_le_add low high
+  have h :=
+    cover 600 (le_refl _) S (Finset.Subset.refl _)
+      (fun o ho ↦ by exact (hu o ho).trans_eq (by norm_num only [e, Nat.cast_ofNat]))
+  change ∑ o ∈ S, w o ≤ _
+  calc
+    _ ≤ _ := h
+    _ = _ := by rw [show ((600 : ℕ) : ℝ) + 1 = 601 by norm_num only, mul_assoc]
+
+/-- At level x^(5/12) the mixed-height initial strip costs at most εx eventually.
+Splitting the occurrence sum leaves only zeros outside the strip or its height bounds. -/
+theorem five_twelfths_packet_remainder {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R L q : ℕ} {σ₀ : ℝ} (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ L →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (5 / 12 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      59 / 100 < (occurrenceValue o).re ∨
+                        T o.1 < |(occurrenceValue o).im| ∨
+                        initialPacketHeight (o.1.val + 1) < (T o.1 : ℝ) + 1 / 4 ∧
+                          (117 / 200 < (occurrenceValue o).re ∨
+                            ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) < (T o.1 : ℝ) + 1 / 4)),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  obtain ⟨K, _, hK⟩ := mixed_strip_five_twelfths
+  let a : ℝ := 1 - 1 / 100000
+  have ha : 0 < 1 - a := by norm_num only [a]
+  filter_upwards [(tendsto_rpow_atTop ha).eventually_ge_atTop (K / ε),
+    Filter.eventually_gt_atTop (1 : ℝ)] with x hpow hx
+  intro R L q σ₀ T S hq hS hd hmod hlo
+  let p (o : FamilyZeroOccurrence R) :=
+    (occurrenceValue o).re ≤ 59 / 100 ∧
+      |(occurrenceValue o).im| ≤ T o.1 ∧ ((T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1) ∨
+              (occurrenceValue o).re ≤ 117 / 200 ∧
+                (T o.1 : ℝ) + 1 / 4 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ))
+  have hs := Finset.filter_subset p S
+  have h :=
+    hK T (S.filter p) hq (hs.trans hS) (fun o ho ↦ hd o (hs ho)) (fun o ho ↦ hlo o (hs ho))
+      (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2.1) (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2.2)
+      hx.le hmod (fun _ ho ↦ (Finset.mem_filter.mp ho).2.1)
+  have hp := zero_lt_one.trans hx
+  have he : K * x ^ a ≤ ε * x := by
+    calc
+      _ ≤ (x ^ (1 - a) * ε) * x ^ a :=
+        mul_le_mul_of_nonneg_right ((div_le_iff₀ hε).mp hpow) (Real.rpow_nonneg hp.le _)
+      _ = ε * (x ^ (1 - a) * x ^ a) := by ring
+      _ = _ := by rw [← Real.rpow_add hp, sub_add_cancel, Real.rpow_one]
+  rw [←
+    Finset.sum_filter_add_sum_filter_not S p
+      (fun o ↦ x ^ (occurrenceValue o).re / ‖occurrenceValue o‖)]
+  apply add_le_add (h.trans he)
+  apply le_of_eq
+  congr 1
+  ext o
+  simp only [Finset.mem_filter, p, not_and_or, not_or, not_le]
+
 /-- For a variable right edge, combine the initial strip with a final cell counted at 0.59.
 The maximum of the two exponents governs the whole weighted sum. -/
 theorem mixed_height_extended_weight {η : ℝ} (hη : 0 < η) :
