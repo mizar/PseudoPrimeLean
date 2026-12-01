@@ -20,6 +20,38 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
+/-- At cutoffs x at least R, a real zero below the conductor exclusion strip
+contributes at most twice exp(-c) to the relative progression error. -/
+theorem real_zero_term_le {R x β c : ℝ} (hR : 1 < R) (hx : R ≤ x) (hc : 0 ≤ c)
+    (hb : 1 / 2 ≤ β) (hstrip : β ≤ 1 - c / Real.log R) :
+    x ^ (β - 1) / β ≤ 2 * Real.exp (-c) := by
+  have hlog := Real.log_pos hR
+  have hgap : β - 1 ≤ 0 := sub_nonpos.mpr
+    (hstrip.trans (sub_le_self _ (div_nonneg hc hlog.le)))
+  have he : Real.log x * (β - 1) ≤ -c := by
+    have h := mul_le_mul_of_nonpos_right (Real.log_le_log (zero_lt_one.trans hR) hx) hgap
+    have hs := (le_sub_comm.mp hstrip)
+    have hd := (div_le_iff₀ hlog).mp hs
+    linarith only [h, hd]
+  rw [Real.rpow_def_of_pos ((zero_lt_one.trans hR).trans_le hx)]
+  apply (div_le_iff₀ (lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 1 / 2) hb)).mpr
+  nlinarith only [Real.exp_le_exp.mpr he, mul_le_mul_of_nonneg_left hb (Real.exp_pos (-c)).le]
+
+/-- Outside the height-zero exceptional conductors, any primitive real zero
+with real part at least one half satisfies the relative error bound at every x ≥ R. -/
+theorem real_zero_term_le_of_avoid {R : ℕ} {q : Fin R}
+    {χ : DirichletCharacter ℂ (q.val + 1)} (hp : χ.IsPrimitive) (hne : χ ≠ 1)
+    {β x c : ℝ} (hR : 1 < (R : ℝ)) (hx : (R : ℝ) ≤ x) (hc : 0 ≤ c) (hb : 1 / 2 ≤ β)
+    (hz : χ.completedLFunction (β : ℂ) = 0)
+    (hav : q.val + 1 ∉ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R 0
+      (1 - c / Real.log R)) : x ^ (β - 1) / β ≤ 2 * Real.exp (-c) := by
+  apply real_zero_term_le hR hx hc hb
+  apply le_of_lt
+  apply lt_of_not_ge
+  intro h
+  exact hav (DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hne hz h
+    (by simp only [Complex.ofReal_im, abs_zero, Nat.cast_zero, le_refl]))
+
 /-- Below exponent one half, the square-root error with two logarithms
 is eventually at most half of the progression main term. The comparison
 uses the upper bound on the modulus and Euler's totient. -/
