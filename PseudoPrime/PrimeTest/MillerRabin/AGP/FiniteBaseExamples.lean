@@ -1,0 +1,106 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.InitialBaseExamples
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.SignatureCounterexample
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.LegendreSignature
+public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeSupply
+
+/-! # Finite base-set witness certificates -/
+
+public section
+
+namespace PseudoPrime.PrimeTest.MillerRabin.AGP
+
+/-- The odd-part powers for bases 6, 10 and 15 modulo 3215031751 have
+signs minus, plus and minus. Fast modular powering checks the three residues. -/
+theorem six_ten_fifteen_odd_powers :
+    (6 : ZMod 3215031751) ^ 1607515875 = -1 ∧
+      (10 : ZMod 3215031751) ^ 1607515875 = 1 ∧
+      (15 : ZMod 3215031751) ^ 1607515875 = -1 := by
+  have h : PrimeTest.zmodPow 3215031751 6 1607515875 = -1 ∧
+      PrimeTest.zmodPow 3215031751 10 1607515875 = 1 ∧
+      PrimeTest.zmodPow 3215031751 15 1607515875 = -1 := by decide +kernel
+  simpa only [PrimeTest.zmodPow_eq_pow, Nat.cast_ofNat] using h
+
+/-- The certified Carmichael number 3215031751 passes all three bases 6, 10 and 15.
+The last base is checked by modular exponentiation outside the initial interval. -/
+theorem six_ten_fifteen_witness :
+    Nat.IsCarmichael 3215031751 ∧ ∀ b ∈ ({6, 10, 15} : Finset ℕ),
+      PrimeTest.StrongMillerRabinPass 3215031751 (b : ZMod 3215031751) := by
+  refine ⟨initial_bases_3215031751.1, ?_⟩
+  intro b hb
+  rcases Finset.mem_insert.mp hb with rfl | hb
+  · exact initial_bases_3215031751.2.1 6 (by decide)
+  rcases Finset.mem_insert.mp hb with rfl | hb
+  · exact initial_bases_3215031751.2.1 10 (by decide)
+  obtain rfl := Finset.mem_singleton.mp hb
+  exact PrimeTest.strongMillerRabinWithBase_eq_true_iff_pass.mp (by decide +kernel)
+
+/-- With no base factor three modulo four, each positive base is coprime to 8911.
+Its only prime factors are 7, 19 and 67, all three modulo four. -/
+private theorem coprime_8911_of_no_three_factors {W : Finset ℕ}
+    (hW : ∀ b ∈ W, 0 < b) (hν : AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W = 0)
+    {b : ℕ} (hb : b ∈ W) : b.Coprime 8911 := by
+  by_contra h
+  obtain ⟨p, hp, hpb, hpn⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
+  have hf : p ∈ (8911 : ℕ).primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hpn, by decide⟩
+  have hmod : ∀ q ∈ (8911 : ℕ).primeFactors, q % 4 = 3 := by decide +kernel
+  have hmem : p ∈ (W.biUnion Nat.primeFactors).filter (fun q ↦ q % 4 = 3) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_biUnion.mpr
+    ⟨b, hb, Nat.mem_primeFactors.mpr ⟨hp, hpb, (hW b hb).ne'⟩⟩, hmod p hf⟩
+  exact (Finset.card_pos.mpr ⟨p, hmem⟩).ne' hν
+
+/-- If both the square-class rank and the count of base factors three modulo four
+vanish, 8911 passes every positive base in W. Each base is a coprime square, and
+raising it to the odd part 4455 is the Fermat test of its square root. -/
+theorem rank_zero_witness_8911 {W : Finset ℕ} (hW : ∀ b ∈ W, 0 < b)
+    (hr : squareClassRank W = 0) (hν : AnalyticNumberTheory.AGP.threeModFourBaseFactorCount W = 0) :
+    Nat.IsCarmichael 8911 ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass 8911 (b : ZMod 8911) := by
+  obtain ⟨V, _, hc, hgen⟩ := exists_square_class_basis W hW
+  have he := Finset.card_eq_zero.mp (hc.trans hr)
+  subst V
+  refine ⟨mixed_signs_8911.1, ?_⟩
+  intro b hb
+  obtain ⟨U, hu, hs⟩ := hgen b hb
+  rw [Finset.subset_empty.mp hu, Finset.prod_empty, mul_one] at hs
+  obtain ⟨a, ha⟩ := hs
+  have hcop := (coprime_8911_of_no_three_factors hW hν hb).coprime_dvd_left
+    (show a ∣ b from ha ▸ dvd_mul_right a a)
+  have hne : a ≠ 0 := by
+    intro hz
+    exact (hW b hb).ne' (ha.trans (by rw [hz, zero_mul]))
+  have hpow := (Nat.probablePrime_iff_zmod_one 8911 hne).mp
+    (mixed_signs_8911.1.probablePrime_of_coprime hcop)
+  left
+  rw [ha, Nat.cast_mul, ← pow_two, ← pow_mul]
+  rw [show 2 * Nat.divMaxPow (8911 - 1) 2 = 8911 - 1 by decide +kernel]
+  exact hpow
+
+/-- The witness 561 works for every subset of the singleton base one, including
+the empty set. This is the first passing interval of the existing certificate. -/
+theorem singleton_subset_witness_561 {W : Finset ℕ} (hW : W ⊆ {1}) :
+    Nat.IsCarmichael 561 ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass 561 (b : ZMod 561) := by
+  refine ⟨initial_bases_561.1, ?_⟩
+  intro b hb
+  obtain rfl := Finset.mem_singleton.mp (hW hb)
+  exact initial_bases_561.2.1 1 (by decide)
+
+/-- A base set containing zero admits no Carmichael witness, since a passing
+residue modulo a Carmichael number must be a unit. -/
+theorem no_witness_of_zero_mem {W : Finset ℕ} (hW : 0 ∈ W) :
+    ¬∃ n : ℕ, Nat.IsCarmichael n ∧
+      ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  rintro ⟨n, hc, hw⟩
+  have hn := (by decide : 1 < 2).trans hc.two_lt
+  let : Fact (1 < n) := ⟨hn⟩
+  have h := PrimeTest.strongMillerRabinPass_isUnit hn hc.odd (hw 0 hW)
+  rw [Nat.cast_zero] at h
+  exact not_isUnit_zero h
+
+end PseudoPrime.PrimeTest.MillerRabin.AGP
