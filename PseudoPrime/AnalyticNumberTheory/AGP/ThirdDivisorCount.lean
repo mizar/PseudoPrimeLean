@@ -2786,6 +2786,103 @@ theorem eighths_sieve_margin_at {B : ℝ} (hB : 0 ≤ B) (hB₃ : B ≤ 3) {z : 
     hsieve M _ T q hs (by simpa only [Nat.sub_zero] using hseed M hM)
       (Nat.floor_le (Real.exp_pos _).le) hT hq _ (eighths_sieve_log_le hz _)
 
+/-- Given a trimmed seed modulus, a theta bound at modulus four and a binomial count
+margin yield second-stage primes for arbitrary seed and divisor counts. The same modulus
+retains its concentration bound when passing to the common quotient. -/
+theorem two_stage_primes_at {B R : ℝ} {x s t : ℕ}
+    (hx₅₆ : 2 ^ 56 ≤ x)
+    (hs₂ : 2 ≤ s) (ht₂ : 2 ≤ t)
+    (hseed :
+      ∃ L : ℕ,
+        Squarefree L ∧
+          t ≤ 2 * L.primeFactors.card ∧
+          (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (60 : ℝ)⁻¹ ∧
+          (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
+          (∀ p ∈ L.primeFactors, 60 * t < p ∧ p ≤ x))
+    (hfour :
+      ∀ u : ℕ,
+        x ≤ u →
+          ∀ d a : ℕ,
+            0 < d →
+              d ≤ u ^ 2 →
+              a.Coprime (d * 4) →
+              ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+                thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) a)
+    (hmargin :
+      let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+      ∀ M T q : ℕ,
+        t ≤ 2 * M →
+          (T : ℝ) ≤ Real.exp (B * s) →
+          (q : ℝ) ≤ Real.exp (B * s) →
+          16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < (M.choose s : ℝ)) :
+    let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+    ∀ T q : ℕ,
+      (T : ℝ) ≤ Real.exp (B * s) →
+        (q : ℝ) ≤ Real.exp (B * s) →
+        ∃ L,
+          2 < L ∧
+            3 ≤ ArithmeticFunction.carmichael L ∧
+            (∀ p ∈ L.primeFactors, p ≤ x) ∧
+            (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+              R ∧
+            ∃ k ∈ positiveCoprimeParameters L (u ^ 3),
+              ∃ P : Finset ℕ,
+                T < P.card ∧
+                  ∀ p ∈ P,
+                    Nat.Prime p ∧
+                      p ≤ u ^ 5 ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+  dsimp only at hmargin ⊢
+  intro T q hT hq
+  let v := ⌈Real.sqrt (x : ℝ)⌉₊
+  let u := v ^ s
+  have hx₀ : 0 < x := (by decide : 0 < (2 : ℕ) ^ 56).trans_le hx₅₆
+  have hv : Real.sqrt (x : ℝ) ≤ (v : ℝ) := Nat.le_ceil _
+  have hxsq : x ≤ v ^ 2 := by
+    have h := pow_le_pow_left₀ (Real.sqrt_nonneg (x : ℝ)) hv 2
+    rw [Real.sq_sqrt (Nat.cast_nonneg x)] at h
+    exact_mod_cast h
+  have hxu : x ≤ u :=
+    hxsq.trans
+      (Nat.pow_le_pow_right
+        (Nat.pos_of_ne_zero
+          (fun h => by
+            rw [h] at hxsq; exact (not_le_of_gt hx₀) hxsq))
+        hs₂)
+  obtain ⟨L, hsq, hhalf, hrec, hconcentration, hp⟩ := hseed
+  have hL4 : Nat.Coprime L 4 := by
+    by_contra hnot
+    obtain ⟨p, hpp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
+    have hcut := (hp p (Nat.mem_primeFactors.mpr ⟨hpp, hpL, hsq.ne_zero⟩)).1
+    have hp₄ := Nat.le_of_dvd (by decide : 0 < 4) hp4
+    omega
+  have hfac : 0 < L.primeFactors.card := by omega
+  obtain ⟨r, hr⟩ := Finset.card_pos.mp hfac
+  have hrData := Nat.mem_primeFactors.mp hr
+  have hrLarge : 4 < r := by
+    have := (hp r hr).1; omega
+  have hL : 2 < L :=
+    (by decide : 2 < 4).trans
+      (hrLarge.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hrData.2.1))
+  have hlamDvd := ArithmeticFunction.carmichael_dvd hrData.2.1
+  rw [ArithmeticFunction.carmichael_of_prime hrData.1] at hlamDvd
+  have hlamPos : 0 < ArithmeticFunction.carmichael L :=
+    Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
+      (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
+  have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
+    (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
+  have hθu := hfour u hxu
+  have hcount := hmargin L.primeFactors.card T q hhalf hT hq
+  obtain ⟨k, hk, P, hP, hprimes⟩ :=
+    fixed_factor_second_stage_primes hx₀ hsq (fun p h => (hp p h).2) hL4 ∅ q s T
+      (fun _ h => False.elim (Finset.notMem_empty _ h))
+      (fun _ h => False.elim (Finset.notMem_empty _ h))
+      (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu
+      (fun d _ hqd hdu _ hd4 =>
+        hθu d _ ((Nat.zero_le q).trans_lt hqd) hdu
+          (progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2)
+      (by simpa only [Finset.card_empty, Nat.sub_zero] using hcount)
+  exact ⟨L, hL, hlam, fun p h => (hp p h).2, hconcentration, k, hk, P, hP, hprimes⟩
+
 /-- At a fixed scale, combine the modulus and concentration bounds with
 the sieve margin and the modulus-four theta input. The same auxiliary
 modulus controls the Carmichael function and supplies the resulting primes. -/
@@ -2854,62 +2951,7 @@ theorem eighths_two_stage_primes_at {ε B : ℝ} {z : ℕ}
                   ∀ p ∈ P,
                     Nat.Prime p ∧
                       p ≤ u ^ 5 ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
-  let β : ℝ := 1 + (1 - 4999 / 10000) * ((3 / 8) / (4999 / 10000) + 1 / 100000)
-  let b := β / (52 / 25) + 1 / 40000
-  dsimp only
-  intro T q hT hq
-  let w := (z : ℝ) / Real.log z
-  let s := ⌊Real.exp (b * w)⌋₊
-  let x := ⌊Real.exp ((3750 / 4999 + 1 / 100000) * (z : ℝ))⌋₊
-  let v := ⌈Real.sqrt (x : ℝ)⌉₊
-  let u := v ^ s
-  have hx₀ : 0 < x := (by decide : 0 < (2 : ℕ) ^ 56).trans_le hx₅₆
-  have hv : Real.sqrt (x : ℝ) ≤ (v : ℝ) := Nat.le_ceil _
-  have hxsq : x ≤ v ^ 2 := by
-    have h := pow_le_pow_left₀ (Real.sqrt_nonneg (x : ℝ)) hv 2
-    rw [Real.sq_sqrt (Nat.cast_nonneg x)] at h
-    exact_mod_cast h
-  have hxu : x ≤ u :=
-    hxsq.trans
-      (Nat.pow_le_pow_right
-        (Nat.pos_of_ne_zero
-          (fun h => by
-            rw [h] at hxsq; exact (not_le_of_gt hx₀) hxsq))
-        hs₂)
-  obtain ⟨L, hsq, hhalf, hrec, hconcentration, hp⟩ := hseed
-  have hL4 : Nat.Coprime L 4 := by
-    by_contra hnot
-    obtain ⟨p, hpp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
-    have hcut := (hp p (Nat.mem_primeFactors.mpr ⟨hpp, hpL, hsq.ne_zero⟩)).1
-    have hp₄ := Nat.le_of_dvd (by decide : 0 < 4) hp4
-    omega
-  have hfac : 0 < L.primeFactors.card := by omega
-  obtain ⟨r, hr⟩ := Finset.card_pos.mp hfac
-  have hrData := Nat.mem_primeFactors.mp hr
-  have hrLarge : 4 < r := by
-    have := (hp r hr).1; omega
-  have hL : 2 < L :=
-    (by decide : 2 < 4).trans
-      (hrLarge.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hrData.2.1))
-  have hlamDvd := ArithmeticFunction.carmichael_dvd hrData.2.1
-  rw [ArithmeticFunction.carmichael_of_prime hrData.1] at hlamDvd
-  have hlamPos : 0 < ArithmeticFunction.carmichael L :=
-    Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
-      (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
-  have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
-    (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
-  have hθu := hfour u hxu
-  have hcount := hmargin L.primeFactors.card T q hhalf hT hq
-  obtain ⟨k, hk, P, hP, hprimes⟩ :=
-    fixed_factor_second_stage_primes hx₀ hsq (fun p h => (hp p h).2) hL4 ∅ q s T
-      (fun _ h => False.elim (Finset.notMem_empty _ h))
-      (fun _ h => False.elim (Finset.notMem_empty _ h))
-      (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu
-      (fun d _ hqd hdu _ hd4 =>
-        hθu d _ ((Nat.zero_le q).trans_lt hqd) hdu
-          (progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2)
-      (by simpa only [Finset.card_empty, Nat.sub_zero] using hcount)
-  exact ⟨L, hL, hlam, fun p h => (hp p h).2, hconcentration, k, hk, P, hP, hprimes⟩
+  exact two_stage_primes_at hx₅₆ hs₂ ht₂ hseed hfour hmargin
 
 /-- Combine the two prime-supply stages at the three-eighths scales. A
 uniform theta bound at exponent `4999/10000` supplies both stages, with

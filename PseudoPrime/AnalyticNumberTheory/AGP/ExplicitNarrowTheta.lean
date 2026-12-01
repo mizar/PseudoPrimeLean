@@ -532,6 +532,39 @@ theorem theta_four_fifth_power_GRH (hg : GRH.GeneralizedRiemannHypothesis) {u : 
     theta_four_fifth_power_at (by norm_num only) hfour hmax
       (fun y hy d a hd hmod ha ↦ theta_at_distribution208 hg hy hd hmod ha)
 
+/-- For general seed rates under GRH, the two-stage sieve produces primes congruent
+to three modulo four as soon as the binomial count covers the requested targets. -/
+theorem eventually_two_stage_sieve_GRH (hg : GRH.GeneralizedRiemannHypothesis)
+    {r b θ η ε B : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (hbe : b < seedEntropy r)
+    (hθ : 0 < θ) (hθ' : θ < 1 / 2) (hη : 0 < η) (hε : 0 < ε) :
+    ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
+      let x := ⌊Real.exp ((r / θ + η) * (z : ℝ))⌋₊
+      let R := Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ))
+      ∀ t s : ℕ, t₀ ≤ t → 2 ≤ s → (t : ℝ) ≤ Real.exp (b * (z / Real.log z)) →
+        let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+        (∀ M T q : ℕ, t ≤ 2 * M → (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+          16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < (M.choose s : ℝ)) →
+        ∀ T q : ℕ, (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+          ∃ L, 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ p ∈ L.primeFactors, p ≤ x) ∧
+            (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
+            ∃ k ∈ positiveCoprimeParameters L (u ^ 3), ∃ P : Finset ℕ, T < P.card ∧
+              ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
+                ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+  obtain ⟨t₀, hm⟩ := eventually_second_stage_GRH hg (C := 60) (by decide) hr hr₁ hb hbe
+    hθ hθ' hη hε
+  have hx := tendsto_nat_floor_atTop.comp (Real.tendsto_exp_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop (add_pos (div_pos hr hθ) hη)))
+  refine ⟨max 2 t₀, ?_⟩
+  filter_upwards [hm, hx.eventually_ge_atTop (2 ^ 56),
+    hx.eventually_ge_atTop ⌈Real.exp 10000000⌉₊] with z hm hx₁ hx₂
+  dsimp only at hm ⊢
+  intro t s ht hs hT hmargin
+  obtain ⟨L, hsq, hhalf, _, hrec, hc, hp, _⟩ := hm t ((le_max_right _ _).trans ht) hT
+  apply two_stage_primes_at hx₁ hs ((le_max_left _ _).trans ht)
+    ⟨L, hsq, hhalf, hrec, hc, hp⟩ _ hmargin
+  exact fun u hu => theta_four_fifth_power_GRH hg
+    ((Nat.le_ceil _).trans (Nat.cast_le.mpr (hx₂.trans hu)))
+
 /-- At a fixed primorial scale under GRH, the explicit seed and theta estimates
 supply both stages at the indicated logarithmic cutoff for `0 ≤ B ≤ 3`. -/
 theorem eighths_two_stage_at_GRH (hg : GRH.GeneralizedRiemannHypothesis) {B : ℝ} {z : ℕ}
