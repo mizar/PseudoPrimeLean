@@ -260,6 +260,76 @@ theorem eventually_near_one_off_small {b k ε : ℝ} (hb : 0 < b) (hε : 0 < ε)
   have hz := ((mem_completedZerosInRectangle_iff (hχ := hne)).mp hr).2
   exact (not_lt_of_ge hre) (zero_re_lt_of_level_avoids hp hne hqn hav hz (lt_of_not_ge ht).le)
 
+/-- For level exponent θ and split τ, combine the off-exception near-one estimate with the
+variable-exponent dyadic bound. The middle contribution decays exponentially in b/κ. -/
+theorem eventually_upper_zeros {b k ε κ C A θ τ d : ℝ} (hb : 0 < b) (hε : 0 < ε) (hκ : 0 < κ)
+    (hC : 0 ≤ C)
+    (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
+    (hhalf : 1 / 2 ≤ τ) (htau : τ ≤ 1) (hs : A * (1 - τ) < 1) :
+    ∃ H : ℕ,
+      0 < H ∧
+        ∀ᶠ R : ℕ in Filter.atTop,
+          let σR := 1 - b / Real.log R
+          ∀ (T : ℕ),
+            2 ≤ T →
+              (T : ℝ) ≤ (R : ℝ) ^ k →
+              ∀ (y : ℝ),
+                1 < y →
+                  Real.log R ≤ κ * Real.log y →
+                  ∀ (n : ℕ),
+                    0 < n →
+                      (n : ℝ) ≤ y ^ θ →
+                      (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
+                      ∀ S : Finset (FamilyZeroOccurrence R),
+                        (∀ o ∈ S, τ ≤ (occurrenceValue o).re ∧ o.1.val + 1 ∣ n) →
+                          S.filter (fun o ↦ σR ≤ (occurrenceValue o).re) ⊆ occurrenceLedger R σR T →
+                          (∀ σ : ℝ,
+                            τ ≤ σ →
+                              σ ≤ 1 →
+                              ∀ j : ℕ,
+                                (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                                        (fun o ↦
+                                          |(occurrenceValue o).im| ≤ (2 ^ (j + 1) : ℕ))).card :
+                                    ℝ) ≤
+                                  C * Real.exp (A * Real.log n * (1 - σ)) *
+                                    ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))) →
+                          ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+                            ε * y +
+                              (6 * C /
+                                  (1 - (2 : ℝ) ^ (A * (1 - τ)) * (1 / 2))) *
+                                (Real.exp 1 / (1 - Real.exp (-d))) *
+                                y *
+                                Real.exp (-d * (b / κ)) := by
+  classical
+  obtain ⟨H, hH, hnear⟩ := eventually_near_one_off_small (k := k) hb hε
+  refine ⟨H, hH, ?_⟩
+  filter_upwards [hnear, Filter.eventually_ge_atTop (2 : ℕ)] with R hnear hR
+  dsimp only
+  intro T hT hTk y hy hscale n hn hmod hav S hS hledger hcount
+  let σR := 1 - b / Real.log R
+  let p (o : FamilyZeroOccurrence R) := σR ≤ (occurrenceValue o).re
+  have hR' : (1 : ℝ) < R := by exact_mod_cast (lt_of_lt_of_le (by decide : 1 < 2) hR)
+  have hcut : σR ≤ 1 - (b / κ) / Real.log y := by
+    rw [div_div]
+    exact sub_le_sub_left (div_le_div_of_nonneg_left hb.le (Real.log_pos hR') hscale) 1
+  have hnear' :=
+    hnear T hT hTk y hy.le n hav (S.filter p) hledger
+      (fun o ho ↦ (hS o (Finset.mem_filter.mp ho).1).2)
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hmid :=
+    level_middle_zero_sum (S.filter fun o ↦ ¬p o) hy hn' hmod hA hd hsave hhalf htau hs hC
+      (div_nonneg hb.le hκ.le)
+      (fun o ho ↦ (hS o (Finset.mem_filter.mp ho).1).1)
+      (fun o ho ↦ (le_of_lt (lt_of_not_ge (Finset.mem_filter.mp ho).2)).trans hcut)
+      (fun σ hσ hσ₁ j ↦
+        (Nat.cast_le.mpr
+              (Finset.card_le_card
+                (Finset.filter_subset_filter _
+                  (Finset.filter_subset_filter _ (Finset.filter_subset _ _))))).trans
+          (hcount σ hσ hσ₁ j))
+  rw [← Finset.sum_filter_add_sum_filter_not S p]
+  exact add_le_add hnear' hmid
+
 /-- For level exponent `83/200`, split the zeros of real part at least `73/125`
 at `1 - b/log R`. Avoiding the bounded exceptional set controls the upper
 part. A dyadic density bound of exponent `2401/1000` controls the lower part,
@@ -300,34 +370,73 @@ theorem eventually_upper_zeros_231 {b k ε κ C : ℝ} (hb : 0 < b) (hε : 0 < �
                                 (Real.exp 1 / (1 - Real.exp (-(3 / 1000)))) *
                                 y *
                                 Real.exp (-(3 / 1000) * (b / κ)) := by
+  exact eventually_upper_zeros (k := k) hb hε hκ hC (A := 2401 / 1000) (d := 3 / 1000)
+    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
+    (by norm_num only) level_strip_split_231.2.2
+
+/-- For any positive tolerance, choose a gap and an exception height uniformly in the level.
+The positive rate d absorbs the middle contribution for all polynomial heights. -/
+theorem eventually_upper_zeros_small {k ε κ C A θ τ d : ℝ} (hε : 0 < ε) (hκ : 0 < κ) (hC : 0 ≤ C)
+    (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)
+    (hhalf : 1 / 2 ≤ τ) (htau : τ ≤ 1) (hs : A * (1 - τ) < 1) :
+    ∃ b : ℝ,
+      0 < b ∧
+        ∃ H : ℕ,
+          0 < H ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              let σR := 1 - b / Real.log R
+              ∀ (T : ℕ),
+                2 ≤ T →
+                  (T : ℝ) ≤ (R : ℝ) ^ k →
+                  ∀ (y : ℝ),
+                    1 < y →
+                      Real.log R ≤ κ * Real.log y →
+                      ∀ (n : ℕ),
+                        0 < n →
+                          (n : ℝ) ≤ y ^ θ →
+                          (∀ e ∈ exceptionalConductorsAtHeight R H σR, ¬e ∣ n) →
+                          ∀ S : Finset (FamilyZeroOccurrence R),
+                            (∀ o ∈ S, τ ≤ (occurrenceValue o).re ∧ o.1.val + 1 ∣ n) →
+                              S.filter (fun o ↦ σR ≤ (occurrenceValue o).re) ⊆
+                                occurrenceLedger R σR T →
+                              (∀ σ : ℝ,
+                                τ ≤ σ →
+                                  σ ≤ 1 →
+                                  ∀ j : ℕ,
+                                    (((S.filter (fun o ↦ σ ≤ (occurrenceValue o).re)).filter
+                                            (fun o ↦
+                                              |(occurrenceValue o).im| ≤ (2 ^ (j + 1) : ℕ))).card :
+                                        ℝ) ≤
+                                      C * Real.exp (A * Real.log n * (1 - σ)) *
+                                        ((2 ^ (j + 1) : ℕ) : ℝ) ^ (A * (1 - σ))) →
+                              ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+                                ε * y := by
   classical
-  obtain ⟨H, hH, hnear⟩ := eventually_near_one_off_small (k := k) hb hε
-  refine ⟨H, hH, ?_⟩
-  filter_upwards [hnear, Filter.eventually_ge_atTop (2 : ℕ)] with R hnear hR
+  let M :=
+    (6 * C / (1 - (2 : ℝ) ^ (A * (1 - τ)) * (1 / 2))) *
+      (Real.exp 1 / (1 - Real.exp (-d)))
+  have hlim := Real.tendsto_exp_atBot.const_mul M
+  rw [mul_zero] at hlim
+  obtain ⟨B, hB⟩ := Filter.eventually_atBot.mp (hlim.eventually (eventually_lt_nhds (half_pos hε)))
+  let t := min B (-1)
+  have ht : t < 0 := (min_le_right _ _).trans_lt (by norm_num only)
+  let b := (-t / d) * κ
+  have hb : 0 < b := mul_pos (div_pos (neg_pos.mpr ht) hd) hκ
+  have he : -d * (b / κ) = t := by
+    dsimp only [b]
+    rw [mul_div_cancel_right₀ _ (ne_of_gt hκ), neg_mul, mul_comm d, div_mul_cancel₀ _ (ne_of_gt hd),
+      neg_neg]
+  obtain ⟨H, hH, hu⟩ :=
+    eventually_upper_zeros (k := k) hb (half_pos hε) hκ hC hA hd hsave hhalf htau hs
+  refine ⟨b, hb, H, hH, ?_⟩
+  filter_upwards [hu] with R hu
   dsimp only
   intro T hT hTk y hy hscale n hn hmod hav S hS hledger hcount
-  let σR := 1 - b / Real.log R
-  let p (o : FamilyZeroOccurrence R) := σR ≤ (occurrenceValue o).re
-  have hR' : (1 : ℝ) < R := by exact_mod_cast (lt_of_lt_of_le (by decide : 1 < 2) hR)
-  have hcut : σR ≤ 1 - (b / κ) / Real.log y := by
-    rw [div_div]
-    exact sub_le_sub_left (div_le_div_of_nonneg_left hb.le (Real.log_pos hR') hscale) 1
-  have hnear' :=
-    hnear T hT hTk y hy.le n hav (S.filter p) hledger
-      (fun o ho ↦ (hS o (Finset.mem_filter.mp ho).1).2)
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hmid :=
-    level_middle_zero_sum_231 (S.filter fun o ↦ ¬p o) hy hn' hmod hC (div_nonneg hb.le hκ.le)
-      (fun o ho ↦ (hS o (Finset.mem_filter.mp ho).1).1)
-      (fun o ho ↦ (le_of_lt (lt_of_not_ge (Finset.mem_filter.mp ho).2)).trans hcut)
-      (fun σ hσ hσ₁ j ↦
-        (Nat.cast_le.mpr
-              (Finset.card_le_card
-                (Finset.filter_subset_filter _
-                  (Finset.filter_subset_filter _ (Finset.filter_subset _ _))))).trans
-          (hcount σ hσ hσ₁ j))
-  rw [← Finset.sum_filter_add_sum_filter_not S p]
-  exact add_le_add hnear' hmid
+  have hsmall : M * Real.exp t ≤ ε / 2 := (hB t (min_le_left _ _)).le
+  refine (hu T hT hTk y hy hscale n hn hmod hav S hS hledger hcount).trans ?_
+  change ε / 2 * y + M * y * Real.exp (-d * (b / κ)) ≤ ε * y
+  rw [he, mul_right_comm M]
+  linarith only [mul_le_mul_of_nonneg_right hsmall (zero_le_one.trans hy.le)]
 
 /-- For a fixed density constant and a positive error tolerance, choose the
 gap parameter and exception height once. The exponential saving in the
@@ -366,33 +475,9 @@ theorem eventually_upper_zeros_231_small {k ε κ C : ℝ} (hε : 0 < ε) (hκ :
                                         ((2 ^ (j + 1) : ℕ) : ℝ) ^ ((2401 / 1000 : ℝ) * (1 - σ))) →
                               ∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
                                 ε * y := by
-  classical
-  let M :=
-    (6 * C / (1 - (2 : ℝ) ^ ((2401 / 1000 : ℝ) * (1 - 73 / 125)) * (1 / 2))) *
-      (Real.exp 1 / (1 - Real.exp (-(3 / 1000))))
-  have hlim := Real.tendsto_exp_atBot.const_mul M
-  rw [mul_zero] at hlim
-  obtain ⟨B, hB⟩ := Filter.eventually_atBot.mp (hlim.eventually (eventually_lt_nhds (half_pos hε)))
-  let t := min B (-1)
-  have ht : t < 0 := (min_le_right _ _).trans_lt (by norm_num only)
-  let d : ℝ := 3 / 1000
-  have hd : 0 < d := by norm_num only [d]
-  let b := (-t / d) * κ
-  have hb : 0 < b := mul_pos (div_pos (neg_pos.mpr ht) hd) hκ
-  have he : -d * (b / κ) = t := by
-    dsimp only [b]
-    rw [mul_div_cancel_right₀ _ (ne_of_gt hκ), neg_mul, mul_comm d, div_mul_cancel₀ _ (ne_of_gt hd),
-      neg_neg]
-  obtain ⟨H, hH, hu⟩ := eventually_upper_zeros_231 (k := k) hb (half_pos hε) hκ hC
-  refine ⟨b, hb, H, hH, ?_⟩
-  filter_upwards [hu] with R hu
-  dsimp only
-  intro T hT hTk y hy hscale n hn hmod hav S hS hledger hcount
-  have hsmall : M * Real.exp t ≤ ε / 2 := (hB t (min_le_left _ _)).le
-  refine (hu T hT hTk y hy hscale n hn hmod hav S hS hledger hcount).trans ?_
-  change ε / 2 * y + M * y * Real.exp (-d * (b / κ)) ≤ ε * y
-  rw [he, mul_right_comm M]
-  linarith only [mul_le_mul_of_nonneg_right hsmall (zero_le_one.trans hy.le)]
+  exact eventually_upper_zeros_small (k := k) hε hκ hC (A := 2401 / 1000) (d := 3 / 1000)
+    (by norm_num only) (by norm_num only) (by norm_num only) level_strip_split_231.1
+    (by norm_num only) level_strip_split_231.2.2
 
 /-- For a primitive nonprincipal character of conductor different from four,
 avoiding the reduced exceptional set gives a strict zero gap below the cutoff.
