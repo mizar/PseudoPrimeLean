@@ -216,30 +216,37 @@ theorem split_half_remainders_le {q H : ℕ} {x : ℝ} (hq : 1 ≤ q) (hqx : (q 
   dsimp only [K] at *
   nlinarith only [ha, hb, ht, hr, mul_nonneg hK hsp]
 
+/-- For θ below one half, the square-root remainder times any level q ≤ x^θ is o(x). -/
+theorem eventually_level_sqrt_log_small_of_lt_half {M ε θ : ℝ} (hM : 0 ≤ M) (hε : 0 < ε)
+    (ht : θ < 1 / 2) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ q : ℝ, q ≤ x ^ θ → q * (M * (Real.sqrt x * (1 + Real.log x) ^ 3)) ≤ ε * x := by
+  have hd : 0 < 1 - (θ + 1 / 2 : ℝ) := by linarith only [ht]
+  have habs := Analysis.eventually_mul_one_add_log_pow_lt_rpow (div_nonneg hM hε.le) hd 3
+  filter_upwards [habs, Filter.eventually_ge_atTop (1 : ℝ)] with x hx hx₁
+  intro q hq
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hlog : 0 ≤ 1 + Real.log x := by linarith only [Real.log_nonneg hx₁]
+  have hcoef : M * (1 + Real.log x) ^ 3 ≤ ε * x ^ (1 - (θ + 1 / 2 : ℝ)) := by
+    rw [div_mul_eq_mul_div, div_lt_iff₀ hε, mul_comm (x ^ _)] at hx
+    exact hx.le
+  calc
+    _ ≤ x ^ θ * (M * (Real.sqrt x * (1 + Real.log x) ^ 3)) :=
+      mul_le_mul_of_nonneg_right hq
+        (mul_nonneg hM (mul_nonneg (Real.sqrt_nonneg x) (pow_nonneg hlog _)))
+    _ = (M * (1 + Real.log x) ^ 3) * x ^ (θ + 1 / 2 : ℝ) := by
+      rw [Real.rpow_add hx₀, Real.sqrt_eq_rpow]
+      ring
+    _ ≤ (ε * x ^ (1 - (θ + 1 / 2 : ℝ))) * x ^ (θ + 1 / 2 : ℝ) :=
+      mul_le_mul_of_nonneg_right hcoef (Real.rpow_nonneg hx₀.le _)
+    _ = _ := by rw [mul_assoc, ← Real.rpow_add hx₀, sub_add_cancel, Real.rpow_one]
+
 /-- Multiplying the split half-scale remainder by the level still gives a
 uniformly vanishing relative error when the level exponent is `83/200`.
 The square-root term leaves a power saving of `17/200`. -/
 theorem eventually_level_sqrt_log_small {M ε : ℝ} (hM : 0 ≤ M) (hε : 0 < ε) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ q : ℝ, q ≤ x ^ (83 / 200 : ℝ) → q * (M * (Real.sqrt x * (1 + Real.log x) ^ 3)) ≤ ε * x := by
-  have hd : 0 < 1 - (83 / 200 + 1 / 2 : ℝ) := by norm_num only
-  have habs := Analysis.eventually_mul_one_add_log_pow_lt_rpow (div_nonneg hM hε.le) hd 3
-  filter_upwards [habs, Filter.eventually_ge_atTop (1 : ℝ)] with x hx hx₁
-  intro q hq
-  have hx₀ := zero_lt_one.trans_le hx₁
-  have hlog : 0 ≤ 1 + Real.log x := by linarith only [Real.log_nonneg hx₁]
-  have hcoef : M * (1 + Real.log x) ^ 3 ≤ ε * x ^ (1 - (83 / 200 + 1 / 2 : ℝ)) := by
-    rw [div_mul_eq_mul_div, div_lt_iff₀ hε, mul_comm (x ^ _)] at hx
-    exact hx.le
-  calc
-    _ ≤ x ^ (83 / 200 : ℝ) * (M * (Real.sqrt x * (1 + Real.log x) ^ 3)) :=
-      mul_le_mul_of_nonneg_right hq
-        (mul_nonneg hM (mul_nonneg (Real.sqrt_nonneg x) (pow_nonneg hlog _)))
-    _ = (M * (1 + Real.log x) ^ 3) * x ^ (83 / 200 + 1 / 2 : ℝ) := by
-      rw [Real.rpow_add hx₀, Real.sqrt_eq_rpow]
-      ring
-    _ ≤ (ε * x ^ (1 - (83 / 200 + 1 / 2 : ℝ))) * x ^ (83 / 200 + 1 / 2 : ℝ) :=
-      mul_le_mul_of_nonneg_right hcoef (Real.rpow_nonneg hx₀.le _)
-    _ = _ := by rw [mul_assoc, ← Real.rpow_add hx₀, sub_add_cancel, Real.rpow_one]
+  exact eventually_level_sqrt_log_small_of_lt_half hM hε (by norm_num only)
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction
