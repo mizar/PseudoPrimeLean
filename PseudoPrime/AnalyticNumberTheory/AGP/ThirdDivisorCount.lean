@@ -2454,7 +2454,7 @@ theorem eventually_eighths_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 
 At its rounded sieve scale, only surviving divisors above q and the CRT class
 selecting primes congruent to three modulo four enter the pair count. -/
 abbrev SeedDivisorTheta (u D : ℕ) : Prop :=
-  ∀ x s L q : ℕ, 2 ≤ s → u = ⌈Real.sqrt (x : ℝ)⌉₊ ^ s →
+  ∀ x s L q : ℕ, ⌊Real.exp (s : ℝ)⌋₊ ≤ q → 2 ≤ s → u = ⌈Real.sqrt (x : ℝ)⌉₊ ^ s →
     Squarefree L → L.Coprime 4 → (∀ p ∈ L.primeFactors, p ≤ x) →
     ∃ E : Finset ℕ, E.card ≤ D ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
       ∀ d : ℕ, d ∣ L → q < d → d ≤ u ^ 2 → (∀ e ∈ E, ¬e ∣ d * 4) →
@@ -2498,7 +2498,7 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
       Filter.atTop :=
     Real.tendsto_exp_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num only))
   have hx := (tendsto_nat_floor_atTop.comp hX).eventually_ge_atTop (max (2 ^ 56) U₀)
-  filter_upwards [hfirst, hseed, eventually_third_sieve_margin D₂ hB,
+  filter_upwards [hfirst, hseed, eventually_third_sieve_margin D₂ (hB.trans (le_max_left B 1)),
     eventually_floor_exp_scale_ge (b := A) (by norm_num only [A, β]),
     eventually_floor_exp_scale_ge (b := b) (by norm_num only [b, β]), hx,
     Filter.eventually_ge_atTop (max 2 t₀)] with z hfirst hseed hmargin ht hs hx hz
@@ -2550,16 +2550,26 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
       (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
   have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
     (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
+  let Q := max q ⌊Real.exp (s : ℝ)⌋₊
+  have hB' : Real.exp (B * s) ≤ Real.exp (max B 1 * s) :=
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg s))
+  have hs' : Real.exp (s : ℝ) ≤ Real.exp (max B 1 * s) :=
+    Real.exp_le_exp.mpr (le_mul_of_one_le_left (Nat.cast_nonneg s) (le_max_right _ _))
+  have hQ : (Q : ℝ) ≤ Real.exp (max B 1 * s) := by
+    rw [show Q = _ from rfl, Nat.cast_max]
+    exact max_le (hq.trans hB') ((Nat.floor_le (Real.exp_pos _).le).trans hs')
   obtain ⟨E₂, hE₂, he₂, he₂₄, hθ₂⟩ :=
-    hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L q hs₂ rfl hsq hL4
-      (fun p h ↦ (hp p h).2)
-  have hcount := hmargin L.primeFactors.card E₂.card T q hhalf hE₂ hT hq
+    hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L Q
+      (le_max_right _ _) hs₂ rfl hsq hL4 (fun p h ↦ (hp p h).2)
+  have hcount := hmargin L.primeFactors.card E₂.card T Q hhalf hE₂ (hT.trans hB') hQ
   obtain ⟨k, hk, P, hP, hprimes⟩ :=
-    fixed_factor_second_stage_primes hx₀ hsq (fun p h ↦ (hp p h).2) hL4 E₂ q s T he₂ he₂₄
+    fixed_factor_second_stage_primes hx₀ hsq (fun p h ↦ (hp p h).2) hL4 E₂ Q s T he₂ he₂₄
       (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu
       hθ₂
       hcount
-  exact ⟨L, hL, hlam, fun p h ↦ (hp p h).2, hconcentration, k, hk, P, hP, hprimes⟩
+  refine ⟨L, hL, hlam, fun p h ↦ (hp p h).2, hconcentration, k, hk, P, hP, fun p hm ↦ ?_⟩
+  obtain ⟨hpr, hcut, hmod, d, hd, hQd, hdu, heq⟩ := hprimes p hm
+  exact ⟨hpr, hcut, hmod, d, hd, (le_max_left q _).trans_lt hQd, hdu, heq⟩
 
 /-- If the primorial scale meets the two displayed inequalities, the
 logarithm of the rounded second-stage cutoff fits the exponential slack.

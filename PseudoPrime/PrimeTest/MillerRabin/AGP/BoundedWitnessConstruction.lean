@@ -980,7 +980,7 @@ theorem eventually_bounded_witness_231_of_window (D : ℕ)
       simpa only [Function.comp_apply, ← Real.rpow_natCast, Nat.cast_ofNat] using hU.eventually hθ
     filter_upwards [hu.eventually_ge_atTop (1 : ℝ), hpow, hθu] with u hu₁ hup hθu
     obtain ⟨E, hcard, he, he₄, heθ⟩ := hθu
-    intro _ _ _ q _ _ _ _ _
+    intro _ _ _ q _ _ _ _ _ _
     refine ⟨E, hcard, he, he₄, ?_⟩
     intro d _ hd hdu hav hd4
     exact AnalyticNumberTheory.AGP.four_fifth_theta_of_window (by norm_num only) hu₁ hup heθ
