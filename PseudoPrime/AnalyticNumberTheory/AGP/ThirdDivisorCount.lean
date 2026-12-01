@@ -380,6 +380,44 @@ theorem eventually_entropy_divisors {r a c : ℝ} (hr : 0 < r) (hr₁ : r < 1)
   obtain ⟨hdN, hdk⟩ := (mem_restrictedDivisors hN).mp hd
   exact (mem_restrictedDivisors hN).mpr ⟨hdN, hdk.trans hcut⟩
 
+/-- For every rate below the entropy of the selected fraction, the logarithmic divisor
+count exceeds that rate times `z / log z` at any exponential cutoff above the fraction.
+The normalized prime number theorem absorbs the gap to an intermediate entropy rate. -/
+theorem eventually_entropy_divisor_log {r a c : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (ha : a < seedEntropy r) (hc : r < c) : ∀ᶠ z : ℕ in Filter.atTop,
+      a * ((z : ℝ) / Real.log z) ≤
+        Real.log ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+          ⌊Real.exp (c * z)⌋₊).card : ℝ) := by
+  obtain ⟨b, hab, hb⟩ := exists_between ha
+  have ht := tendsto_prime_count_log_ratio.const_mul b
+  rw [mul_one] at ht
+  filter_upwards [ht.eventually_const_lt hab, eventually_entropy_divisors hr hr₁ hb hc,
+    Filter.eventually_gt_atTop (1 : ℕ)] with z hratio hcard hz
+  have hlog := Real.log_pos (Nat.one_lt_cast.mpr hz : (1 : ℝ) < z)
+  have hz' : (0 : ℝ) < z := Nat.cast_pos.mpr (Nat.zero_lt_one.trans hz)
+  change a < b * ((Nat.primeCounting z : ℝ) * Real.log z / z) at hratio
+  rw [← mul_div_assoc, ← mul_assoc] at hratio
+  have hscale := (lt_div_iff₀ hz').mp hratio
+  rw [← mul_div_assoc]
+  exact ((div_lt_iff₀ hlog).mpr hscale).le.trans
+    ((Real.le_log_iff_exp_le ((Real.exp_pos _).trans_le hcard)).mpr hcard)
+
+/-- At distribution exponent `θ`, a positive slack in the seed scale `r / θ + η`
+suffices for every divisor entropy rate below `seedEntropy r`. -/
+theorem eventually_seed_divisor_entropy {r a θ η : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (ha : a < seedEntropy r) (hθ : 0 < θ) (hη : 0 < η) : ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      a * ((z : ℝ) / Real.log z) ≤
+        Real.log ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+          ⌊X ^ θ⌋₊).card : ℝ) := by
+  have hc : r < (r / θ + η) * θ := by
+    rw [add_mul, div_mul_cancel₀ _ hθ.ne']
+    exact lt_add_of_pos_right _ (mul_pos hη hθ)
+  filter_upwards [eventually_entropy_divisor_log hr hr₁ ha hc] with z hz
+  dsimp only
+  rw [Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp, mul_right_comm]
+  exact hz
+
 /-- For every positive slack in the exponential seed scale, all sufficiently
 large natural cutoffs admit the one-third products at distribution exponent
 `83/200`. The prime number theorem controls the logarithmic size of each product. -/
