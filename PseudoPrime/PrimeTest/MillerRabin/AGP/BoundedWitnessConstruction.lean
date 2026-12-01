@@ -236,6 +236,30 @@ theorem bounded_witness_of_large_divisors {B C x Y L k q : ℕ} {P : Finset ℕ}
       (fun p hp => (hprime p (hUP hp)).2.1)
   exact ⟨_, hprod.1, hprod.2, hcar, hpass⟩
 
+/-- At base cutoff B, a single aggregate prime count at the actual Carmichael
+threshold supplies a bounded witness. The divisor cutoff q excludes the bases
+and seed prime factors; the multiplier set may be any eligible subset. -/
+theorem bounded_witness_of_selected_pairs {B L u q : ℕ} (hL : 2 < L) (hodd : Odd L)
+    (hlam : 3 ≤ ArithmeticFunction.carmichael L) (hB : B ≤ q)
+    (hfac : ∀ p ∈ L.primeFactors, p ≤ q) (K : Finset ℕ)
+    (hK : K ⊆ (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
+      (fun k ↦ k % 4 = 2))
+    (h : let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
+         K.card * (2 ^ Nat.primeCounting B * M) <
+           ∑ d ∈ AnalyticNumberTheory.AGP.largeRestrictedDivisors L (u ^ 2) q,
+             (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) :
+    ∃ n : ℕ, B < n ∧
+      n ≤ (u ^ 5) ^ (⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊ + 1) ∧
+      Nat.IsCarmichael n ∧
+      ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨k, hk, P, hsize, hp⟩ :=
+    AnalyticNumberTheory.AGP.second_stage_of_large_divisor_pairs hodd u q _ K hK h
+  obtain ⟨hkpos, _, hkL⟩ := AnalyticNumberTheory.AGP.mem_positiveCoprimeParameters.mp hk
+  apply bounded_witness_of_large_divisors hL hlam hkpos hkL hB hB le_rfl hfac _ hsize
+  intro p hmem
+  obtain ⟨hpr, hle, hmod, d, hd, hlo, _, he⟩ := hp p hmem
+  exact ⟨hpr, hle, hmod, d, hd, hlo, he⟩
+
 /-- At a fixed primorial scale with `z ≤ s`, use the two-stage primes
 and the auxiliary modulus to construct a Carmichael number passing bases
 through `B ≤ s`, with size bounded by the rounded prime cutoff. -/
@@ -733,6 +757,98 @@ theorem eventually_third_witness_double_exp {ε : ℝ} (hε : 0 < ε) (D₁ D₂
     seed_witness_double_exp_at (β := β) (a := a) (ρ := 200 / 249 + 1 / 100000) hε hβ
       (seed_bounded_witness_at hη hβ (by norm_num only) hz hprimes) hY htwo
 
+/-- A witness at the largest base cutoff of each sufficiently large seed scale
+supplies the coefficient-2.31 bound for all sufficiently large base cutoffs. -/
+theorem bounded_witness_231_of_seed_scale
+    (hseed : ∀ᶠ z : ℕ in Filter.atTop,
+      let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+      ∃ n : ℕ, s < n ∧ (n : ℝ) ≤ Real.exp (Real.exp ((β + 1 / 1000000) * (z : ℝ))) ∧
+        Nat.IsCarmichael n ∧
+        ∀ b ∈ Finset.Icc 1 s, PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
+    ∀ᶠ B : ℕ in Filter.atTop,
+      ∃ n : ℕ,
+        B < n ∧
+          (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+          Nat.IsCarmichael n ∧
+          ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+  let a := β / (231 / 100) + 1 / 80000
+  let K := (β / (231 / 100) + 1 / 160000)⁻¹
+  let K' := (β / (231 / 100) + 1 / 320000)⁻¹
+  let ε : ℝ := 1 / 1000000
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hseed
+  have hround :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let z := ⌈K * y * Real.log y⌉₊
+      N ≤ z ∧ y ≤ a * ((z : ℝ) / Real.log z) ∧ (z : ℝ) ≤ K' * y * Real.log y := by
+    have hK : 0 < K := by norm_num only [K, β]
+    have hbK : 1 < a * K := by norm_num only [a, K, β]
+    have hKK' : K < K' := by norm_num only [K, K', β]
+    filter_upwards [Filter.eventually_ge_atTop (max 2 (max (N : ℝ) (1 / (K' - K)))),
+      Real.tendsto_log_atTop.eventually_ge_atTop
+        (max (max 1 (1 / K)) (8 * (K + 1) / ((a * K - 1) / 2) ^ 2))] with
+      y hy hlog
+    exact rounded_witness_scale_of_log hK hbK hKK' N hy hlog
+  have ht : Filter.Tendsto (fun B : ℕ => Real.log (B : ℝ)) Filter.atTop Filter.atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [ht.eventually hround, ht.eventually_ge_atTop 1,
+    Filter.eventually_ge_atTop (1 : ℕ)] with B hB hlog hB₁
+  let y := Real.log (B : ℝ)
+  let z := ⌈K * y * Real.log y⌉₊
+  obtain ⟨hz, hs, hupper⟩ := hB
+  have hB₀ : (0 : ℝ) < B := Nat.cast_pos.mpr (Nat.zero_lt_one.trans_le hB₁)
+  have hBexp : (B : ℝ) ≤ Real.exp (a * ((z : ℝ) / Real.log z)) := (Real.log_le_iff_le_exp hB₀).mp hs
+  have hBfloor := (Nat.le_floor_iff (Real.exp_pos _).le).mpr hBexp
+  obtain ⟨n, hBn, hn, hcar, hpass⟩ := hN z hz
+  have hcoef : (β + ε) * K' ≤ (231 / 100 : ℝ) := by norm_num only [β, ε, K']
+  have hprod : 0 ≤ y * Real.log y := mul_nonneg (zero_le_one.trans hlog) (Real.log_nonneg hlog)
+  have hbound : (β + ε) * (z : ℝ) ≤ (231 / 100 : ℝ) * Real.log y * y := by
+    change (z : ℝ) ≤ K' * y * Real.log y at hupper
+    calc
+      _ ≤ (β + ε) * (K' * y * Real.log y) :=
+        mul_le_mul_of_nonneg_left hupper (by norm_num only [β, ε])
+      _ = ((β + ε) * K') * (y * Real.log y) := by ring
+      _ ≤ (231 / 100 : ℝ) * (y * Real.log y) := mul_le_mul_of_nonneg_right hcoef hprod
+      _ = _ := by ring
+  refine ⟨n, hBfloor.trans_lt hBn, hn.trans ?_, hcar, fun b hb ↦
+    hpass b (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hb).1, (Finset.mem_Icc.mp hb).2.trans hBfloor⟩)⟩
+  rw [Real.rpow_def_of_pos hB₀]
+  exact Real.exp_le_exp.mpr (Real.exp_le_exp.mpr (hbound.trans_eq (mul_comm _ y)))
+
+/-- A selected multiplier set at each sufficiently large seed scale yields the
+coefficient-2.31 bound when its prime-pair count exceeds the signature threshold
+and the same seed satisfies the logarithmic size budget. -/
+theorem bounded_witness_231_of_selected_pairs
+    (hseed : ∀ᶠ z : ℕ in Filter.atTop,
+      let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+      let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
+      ∃ L u q : ℕ, ∃ K : Finset ℕ,
+        let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
+        2 < L ∧ Odd L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ s ≤ q ∧
+        (∀ p ∈ L.primeFactors, p ≤ q) ∧
+        K ⊆ (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
+          (fun k ↦ k % 4 = 2) ∧
+        K.card * (2 ^ Nat.primeCounting s * M) <
+          ∑ d ∈ AnalyticNumberTheory.AGP.largeRestrictedDivisors L (u ^ 2) q,
+            (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card ∧
+        ((M + 1 : ℕ) : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) ≤
+          Real.exp ((β + 1 / 1000000) * (z : ℝ))) :
+    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
+      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+      Nat.IsCarmichael n ∧
+      ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  apply bounded_witness_231_of_seed_scale
+  filter_upwards [hseed] with z hz
+  obtain ⟨L, u, q, K, hL, ho, hlam, hs, hf, hK, hc, hlog⟩ := hz
+  obtain ⟨n, hn, hsize, hcar, hpass⟩ := bounded_witness_of_selected_pairs hL ho hlam hs hf K hK hc
+  refine ⟨n, hn, ?_, hcar, hpass⟩
+  have hnpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn)
+  apply (Real.log_le_iff_le_exp hnpos).mp
+  have h := Real.log_le_log hnpos (Nat.cast_le.mpr hsize)
+  rw [Nat.cast_pow, Real.log_pow] at h
+  exact h.trans hlog
+
 /-- If the two required theta bounds hold outside bounded exceptional
 sets, every sufficiently large base cutoff has a Carmichael witness
 bounded by `exp(B^(2.31 * log log B))`. Round the primorial scale using
@@ -770,50 +886,10 @@ theorem eventually_bounded_witness_231 (D₁ D₂ : ℕ)
           (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
           Nat.IsCarmichael n ∧
           ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
-  let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
-  let a := β / (231 / 100) + 1 / 80000
-  let K := (β / (231 / 100) + 1 / 160000)⁻¹
-  let K' := (β / (231 / 100) + 1 / 320000)⁻¹
-  let ε : ℝ := 1 / 1000000
-  obtain ⟨N, hN⟩ :=
-    Filter.eventually_atTop.mp
-      (eventually_third_witness_double_exp (ε := ε) (by norm_num only [ε]) D₁ D₂ hfirst hsecond)
-  have hround :
-    ∀ᶠ y : ℝ in Filter.atTop,
-      let z := ⌈K * y * Real.log y⌉₊
-      N ≤ z ∧ y ≤ a * ((z : ℝ) / Real.log z) ∧ (z : ℝ) ≤ K' * y * Real.log y := by
-    have hK : 0 < K := by norm_num only [K, β]
-    have hbK : 1 < a * K := by norm_num only [a, K, β]
-    have hKK' : K < K' := by norm_num only [K, K', β]
-    filter_upwards [Filter.eventually_ge_atTop (max 2 (max (N : ℝ) (1 / (K' - K)))),
-      Real.tendsto_log_atTop.eventually_ge_atTop
-        (max (max 1 (1 / K)) (8 * (K + 1) / ((a * K - 1) / 2) ^ 2))] with
-      y hy hlog
-    exact rounded_witness_scale_of_log hK hbK hKK' N hy hlog
-  have ht : Filter.Tendsto (fun B : ℕ => Real.log (B : ℝ)) Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [ht.eventually hround, ht.eventually_ge_atTop 1,
-    Filter.eventually_ge_atTop (1 : ℕ)] with B hB hlog hB₁
-  let y := Real.log (B : ℝ)
-  let z := ⌈K * y * Real.log y⌉₊
-  obtain ⟨hz, hs, hupper⟩ := hB
-  have hB₀ : (0 : ℝ) < B := Nat.cast_pos.mpr (Nat.zero_lt_one.trans_le hB₁)
-  have hBexp : (B : ℝ) ≤ Real.exp (a * ((z : ℝ) / Real.log z)) := (Real.log_le_iff_le_exp hB₀).mp hs
-  have hBfloor := (Nat.le_floor_iff (Real.exp_pos _).le).mpr hBexp
-  obtain ⟨n, hBn, hn, hcar, hpass⟩ := hN z hz B hBfloor
-  have hcoef : (β + ε) * K' ≤ (231 / 100 : ℝ) := by norm_num only [β, ε, K']
-  have hprod : 0 ≤ y * Real.log y := mul_nonneg (zero_le_one.trans hlog) (Real.log_nonneg hlog)
-  have hbound : (β + ε) * (z : ℝ) ≤ (231 / 100 : ℝ) * Real.log y * y := by
-    change (z : ℝ) ≤ K' * y * Real.log y at hupper
-    calc
-      _ ≤ (β + ε) * (K' * y * Real.log y) :=
-        mul_le_mul_of_nonneg_left hupper (by norm_num only [β, ε])
-      _ = ((β + ε) * K') * (y * Real.log y) := by ring
-      _ ≤ (231 / 100 : ℝ) * (y * Real.log y) := mul_le_mul_of_nonneg_right hcoef hprod
-      _ = _ := by ring
-  refine ⟨n, hBn, hn.trans ?_, hcar, hpass⟩
-  rw [Real.rpow_def_of_pos hB₀]
-  exact Real.exp_le_exp.mpr (Real.exp_le_exp.mpr (hbound.trans_eq (mul_comm _ y)))
+  apply bounded_witness_231_of_seed_scale
+  filter_upwards [eventually_third_witness_double_exp (ε := 1 / 1000000)
+    (by norm_num only) D₁ D₂ hfirst hsecond] with z hz
+  exact hz _ le_rfl
 
 /-- A single eventual distribution estimate on cutoff windows at
 exponent `83/200` supplies both stages of the coefficient-2.31 witness.
