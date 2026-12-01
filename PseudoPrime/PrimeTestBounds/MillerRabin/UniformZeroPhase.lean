@@ -114,4 +114,33 @@ public theorem phase_slope_eventual_comparison {α c η C : ℝ}
   rw [sub_mul] at hb
   linarith only [hb]
 
+private theorem log_sq_le_sqrt_mul {L : ℝ} (hL : 1 ≤ L) :
+    Real.log L ^ 2 ≤ 16 * Real.sqrt L := by
+  have hp : 0 < L := zero_lt_one.trans_le hL
+  have hq := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr (Real.sqrt_pos.mpr hp))
+  rw [Real.log_sqrt (Real.sqrt_nonneg L), Real.log_sqrt hp.le] at hq
+  have hlog : Real.log L ≤ 4 * Real.sqrt (Real.sqrt L) := by linarith only [hq]
+  have hs := pow_le_pow_left₀ (Real.log_nonneg hL) hlog 2
+  rw [mul_pow, Real.sq_sqrt (Real.sqrt_nonneg L)] at hs
+  norm_num only at hs
+  exact hs
+
+/-- A logarithm-squared error with nonnegative coefficient `C` is absorbed
+by the positive linear margin `A` from `(32 * C / A)^2` onward, for `L ≥ 1`. -/
+public theorem phase_explicit_error_bound {A C L : ℝ} (hA : 0 < A) (hC : 0 ≤ C)
+    (hL : 1 ≤ L) (hstart : (32 * C / A) ^ 2 ≤ L) :
+    C * Real.log L ^ 2 < A * L := by
+  have hroot : 32 * C / A ≤ Real.sqrt L := by
+    apply (sq_le_sq₀ (div_nonneg (mul_nonneg (by norm_num only) hC) hA.le)
+      (Real.sqrt_nonneg L)).mp
+    rw [Real.sq_sqrt (zero_le_one.trans hL)]
+    exact hstart
+  have hmul := (div_le_iff₀ hA).mp hroot
+  have hp : 0 < Real.sqrt L := Real.sqrt_pos.mpr (zero_lt_one.trans_le hL)
+  have h := mul_le_mul_of_nonneg_right hmul hp.le
+  have hs := Real.sq_sqrt (zero_le_one.trans hL)
+  have he := mul_le_mul_of_nonneg_left (log_sq_le_sqrt_mul hL) hC
+  have hpos := mul_pos hA (zero_lt_one.trans_le hL)
+  nlinarith only [h, congrArg (A * ·) hs, he, hpos]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
