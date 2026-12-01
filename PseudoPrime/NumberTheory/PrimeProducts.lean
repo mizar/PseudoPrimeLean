@@ -215,14 +215,17 @@ theorem dvd_primeProductLE_iff {n z : ℕ} :
     rw [← Nat.prod_primeFactors_of_squarefree hn]
     apply (Nat.prod_primeFactors_dvd_iff h.1.ne_zero).2
     rw [h.2]
-    exact fun p hp ↦ Finset.mem_filter.mpr
-      ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (hz p hp)), Nat.prime_of_mem_primeFactors hp⟩
+    exact fun p hp ↦
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (hz p hp)), Nat.prime_of_mem_primeFactors hp⟩
 
 /-- A squarefree `n ≤ z` divides the product of all primes at most `z`. -/
 theorem primeProductLE_dvd_of_squarefree_le {n z : ℕ} (hn : Squarefree n) (hnz : n ≤ z) :
     n ∣ (primeSetLE z).prod id := by
-  exact dvd_primeProductLE_iff.mpr ⟨hn, fun p hp ↦
-    (Nat.le_of_dvd (Nat.pos_of_ne_zero hn.ne_zero) (Nat.dvd_of_mem_primeFactors hp)).trans hnz⟩
+  exact
+    dvd_primeProductLE_iff.mpr
+      ⟨hn, fun p hp ↦
+        (Nat.le_of_dvd (Nat.pos_of_ne_zero hn.ne_zero) (Nat.dvd_of_mem_primeFactors hp)).trans hnz⟩
 
 /-- The product of primes at most `z` is positive, including the empty case. -/
 theorem primeProductLE_pos (z : ℕ) : 0 < (primeSetLE z).prod id := by

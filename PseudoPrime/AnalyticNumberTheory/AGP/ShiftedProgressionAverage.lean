@@ -238,9 +238,9 @@ theorem exists_primes_of_exact_seed (S E : Finset ℕ) {s M R X q T : ℕ} (hs :
 class two modulo four. Division by four injects them into the corresponding range. -/
 theorem two_mod_four_parameters_card_le (L N : ℕ) :
     ((positiveCoprimeParameters L N).filter (fun k ↦ k % 4 = 2)).card ≤ (N + 2) / 4 := by
-  apply Finset.card_le_card_of_injOn (fun k ↦ k / 4)
-    (t := Finset.range ((N + 2) / 4)) _ _ |>.trans_eq
-    (Finset.card_range _)
+  apply
+    Finset.card_le_card_of_injOn (fun k ↦ k / 4) (t := Finset.range ((N + 2) / 4)) _ _ |>.trans_eq
+      (Finset.card_range _)
   · intro k hk
     obtain ⟨hk, hr⟩ := Finset.mem_filter.mp hk
     have hn := (mem_positiveCoprimeParameters.mp hk).2.1
@@ -279,8 +279,9 @@ theorem excluded_parameters_card_le {r L N : ℕ} (hr : Odd r) (K : Finset ℕ)
   · intro a ha b hb he
     obtain ⟨_, ha'⟩ := Finset.mem_filter.mp ha
     obtain ⟨_, hb'⟩ := Finset.mem_filter.mp hb
-    exact (Nat.div_mul_cancel ha').symm.trans ((congrArg (fun n ↦ n * r) he).trans
-      (Nat.div_mul_cancel hb'))
+    exact
+      (Nat.div_mul_cancel ha').symm.trans
+        ((congrArg (fun n ↦ n * r) he).trans (Nat.div_mul_cancel hb'))
 
 /-- Over any divisor family D, the total number of old prime pairs lost on
 excluding multiples of an odd r is bounded uniformly by the number of labels
@@ -289,8 +290,8 @@ theorem lost_prime_pairs_le {r L N : ℕ} (hr : Odd r) (D K : Finset ℕ)
     (hK : K ⊆ (positiveCoprimeParameters L N).filter (fun k ↦ k % 4 = 2)) :
     (∑ d ∈ D, ((K.filter (fun k ↦ Nat.Prime (d * k + 1))).filter (fun k ↦ r ∣ k)).card) ≤
       D.card * ((N / r + 2) / 4) := by
-  have h (d : ℕ) : ((K.filter (fun k ↦ Nat.Prime (d * k + 1))).filter (fun k ↦ r ∣ k)).card ≤
-      (N / r + 2) / 4 := by
+  have h (d : ℕ) :
+    ((K.filter (fun k ↦ Nat.Prime (d * k + 1))).filter (fun k ↦ r ∣ k)).card ≤ (N / r + 2) / 4 := by
     apply le_trans _ (excluded_parameters_card_le hr K hK)
     exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.filter_subset _ _))
   simpa only [Finset.sum_const, nsmul_eq_mul, Nat.cast_id] using
@@ -299,49 +300,53 @@ theorem lost_prime_pairs_le {r L N : ℕ} (hr : Odd r) (D K : Finset ℕ)
 /-- If the prime factors of the selected multipliers do not cover the candidate set,
 one fresh candidate preserves every multiplier and all old prime pairs. -/
 theorem exists_prime_preserving_pairs {L N : ℕ} (hL : L ≠ 0) (R K : Finset ℕ)
-    (hR : ∀ r ∈ R, Nat.Prime r ∧ ¬r ∣ L)
-    (hK : K ⊆ positiveCoprimeParameters L N)
+    (hR : ∀ r ∈ R, Nat.Prime r ∧ ¬r ∣ L) (hK : K ⊆ positiveCoprimeParameters L N)
     (hc : (R ∩ K.biUnion Nat.primeFactors).card < R.card) (y q : ℕ) :
-    ∃ r ∈ R, K ⊆ positiveCoprimeParameters (r * L) N ∧
-      (∑ d ∈ largeRestrictedDivisors L y q, (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) ≤
-      ∑ d ∈ largeRestrictedDivisors (r * L) y q,
-        (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card := by
+    ∃ r ∈ R,
+      K ⊆ positiveCoprimeParameters (r * L) N ∧
+        (∑ d ∈ largeRestrictedDivisors L y q, (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) ≤
+          ∑ d ∈ largeRestrictedDivisors (r * L) y q,
+            (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card := by
   obtain ⟨r, hr, hout⟩ := Finset.exists_mem_notMem_of_card_lt_card hc
   obtain ⟨hp, hf⟩ := hR r hr
   refine ⟨r, hr, ?_, ?_⟩
   · intro k hk
     obtain ⟨hpos, hle, hcop⟩ := mem_positiveCoprimeParameters.mp (hK hk)
-    have hnd : ¬r ∣ k := fun hd ↦ hout (Finset.mem_inter.mpr ⟨hr,
-      Finset.mem_biUnion.mpr ⟨k, hk, Nat.mem_primeFactors.mpr ⟨hp, hd, Nat.ne_of_gt hpos⟩⟩⟩)
-    exact mem_positiveCoprimeParameters.mpr
-      ⟨hpos, hle, (hp.coprime_iff_not_dvd.mpr hnd).symm.mul_right hcop⟩
+    have hnd : ¬r ∣ k := fun hd ↦
+      hout
+        (Finset.mem_inter.mpr
+          ⟨hr,
+            Finset.mem_biUnion.mpr ⟨k, hk, Nat.mem_primeFactors.mpr ⟨hp, hd, Nat.ne_of_gt hpos⟩⟩⟩)
+    exact
+      mem_positiveCoprimeParameters.mpr
+        ⟨hpos, hle, (hp.coprime_iff_not_dvd.mpr hnd).symm.mul_right hcop⟩
   · rw [sum_large_divisors_mul_prime hL hp hf]
     exact Nat.le_add_right _ _
 
 /-- On any chosen subset of eligible multipliers, an average exceeding T gives one
 multiplier with more than T distinct primes from the odd divisor labels. -/
-theorem exists_primes_of_selected_parameters (D K : Finset ℕ) (L X T : ℕ)
-    (hD : ∀ d ∈ D, Odd d)
+theorem exists_primes_of_selected_parameters (D K : Finset ℕ) (L X T : ℕ) (hD : ∀ d ∈ D, Odd d)
     (hK : K ⊆ (positiveCoprimeParameters L (X ^ 3)).filter (fun k ↦ k % 4 = 2))
     (h :
-         K.card * T < ∑ d ∈ D,
-           (K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5)).card) :
-    ∃ k ∈ positiveCoprimeParameters L (X ^ 3), ∃ P : Finset ℕ,
-      T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ X ^ 5 ∧ p % 4 = 3 ∧ ∃ d ∈ D, p = d * k + 1 := by
+      K.card * T < ∑ d ∈ D, (K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5)).card) :
+    ∃ k ∈ positiveCoprimeParameters L (X ^ 3),
+      ∃ P : Finset ℕ,
+        T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ X ^ 5 ∧ p % 4 = 3 ∧ ∃ d ∈ D, p = d * k + 1 := by
   have hm (d : ℕ) (hd : d ∈ D) (k : ℕ) (hk : k ∈ K) : (d * k + 1) % 4 = 3 % 4 := by
     have hk' := (Finset.mem_filter.mp (hK hk)).2
     obtain ⟨t, ht⟩ := hD d hd
     rw [Nat.add_mod, Nat.mul_mod, hk']
     omega
   have he (d : ℕ) (hd : d ∈ D) :
-      K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5 ∧ (d * k + 1) % 4 = 3 % 4) =
+    K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5 ∧ (d * k + 1) % 4 = 3 % 4) =
       K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5) := by
     apply Finset.filter_congr
     intro k hk
     simp only [hm d hd k hk, and_true]
-  obtain ⟨k, hk, P, hp⟩ := exists_prime_set_from_divisor_pair_count D K (X ^ 5) 4 3 T
-    (fun _ hk ↦ (mem_positiveCoprimeParameters.mp (Finset.mem_filter.mp (hK hk)).1).1) (by
-      simpa only [Finset.sum_congr rfl (fun d hd ↦ congrArg Finset.card (he d hd))] using h)
+  obtain ⟨k, hk, P, hp⟩ :=
+    exists_prime_set_from_divisor_pair_count D K (X ^ 5) 4 3 T
+      (fun _ hk ↦ (mem_positiveCoprimeParameters.mp (Finset.mem_filter.mp (hK hk)).1).1)
+      (by simpa only [Finset.sum_congr rfl (fun d hd ↦ congrArg Finset.card (he d hd))] using h)
   exact ⟨k, (Finset.mem_filter.mp (hK hk)).1, P, hp⟩
 
 /-- For odd divisor labels, every prime congruent to three modulo four uses a

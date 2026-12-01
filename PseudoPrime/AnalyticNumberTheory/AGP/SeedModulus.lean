@@ -41,12 +41,12 @@ theorem carmichael_prod_eq_mul_lcm {S : Finset ℕ} (hne : S.Nonempty) {k : ℕ}
   apply Nat.dvd_antisymm
   · exact Finset.lcm_dvd fun p h ↦ (hd p h) ▸ Nat.mul_dvd_mul_left k (Finset.dvd_lcm h)
   · obtain ⟨p, h⟩ := hne
-    have hdiv (q : ℕ) (hq : q ∈ S) : k * d q ∣ S.lcm (fun n ↦ n - 1) :=
-      hd q hq ▸ Finset.dvd_lcm hq
+    have hdiv (q : ℕ) (hq : q ∈ S) : k * d q ∣ S.lcm (fun n ↦ n - 1) := hd q hq ▸ Finset.dvd_lcm hq
     obtain ⟨m, hm⟩ := (dvd_mul_right k (d p)).trans (hdiv p h)
     rw [hm]
-    exact Nat.mul_dvd_mul_left k (Finset.lcm_dvd fun q hq ↦
-      Nat.dvd_of_mul_dvd_mul_left hk (hm ▸ hdiv q hq))
+    exact
+      Nat.mul_dvd_mul_left k
+        (Finset.lcm_dvd fun q hq ↦ Nat.dvd_of_mul_dvd_mul_left hk (hm ▸ hdiv q hq))
 
 /-- For seed primes drawn from divisors of N at one positive quotient k, recover
 a divisor M of N with exact exponent kM by taking the lcm of the used divisors. -/
@@ -58,8 +58,9 @@ theorem exists_exact_seed_divisor {S : Finset ℕ} (hne : S.Nonempty) {k N : ℕ
     obtain ⟨a, ha, he⟩ := hs p hm
     simp only [d, he, Nat.add_sub_cancel, Nat.mul_div_cancel _ hk, Nat.mul_comm k a]
     exact ⟨ha, True.intro⟩
-  exact ⟨S.lcm d, Finset.lcm_dvd fun p hm ↦ (h p hm).1,
-    carmichael_prod_eq_mul_lcm hne hk d hp fun p hm ↦ (h p hm).2⟩
+  exact
+    ⟨S.lcm d, Finset.lcm_dvd fun p hm ↦ (h p hm).1,
+      carmichael_prod_eq_mul_lcm hne hk d hp fun p hm ↦ (h p hm).2⟩
 
 /--
 Inputs: a finite set `S` of primes and a natural number `M` divisible by every
@@ -113,16 +114,17 @@ theorem seed_lcm_eq_iff_new_pred_dvd {S T : Finset ℕ} (hST : S ⊆ T) (N : ℕ
   constructor
   · intro he p h
     rw [← he]
-    exact (prime_predecessor_dvd_carmichael_prime_product T p (Finset.mem_sdiff.mp h).1 hp).trans
-      (Nat.dvd_lcm_left _ _)
+    exact
+      (prime_predecessor_dvd_carmichael_prime_product T p (Finset.mem_sdiff.mp h).1 hp).trans
+        (Nat.dvd_lcm_left _ _)
   · intro h
     apply Nat.dvd_antisymm
     · apply Nat.lcm_dvd _ (Nat.dvd_lcm_right _ _)
       apply carmichael_prod_dvd_of_prime_predecessors_dvd T _ hp
       intro p hT
       by_cases hS : p ∈ S
-      · exact (prime_predecessor_dvd_carmichael_prime_product S p hS hs).trans
-          (Nat.dvd_lcm_left _ _)
+      · exact
+          (prime_predecessor_dvd_carmichael_prime_product S p hS hs).trans (Nat.dvd_lcm_left _ _)
       · exact h p (Finset.mem_sdiff.mpr ⟨hT, hS⟩)
     · exact Nat.lcm_dvd (hsmall.trans (Nat.dvd_lcm_left _ _)) (Nat.dvd_lcm_right _ _)
 
@@ -1081,7 +1083,8 @@ theorem primeCounting_half_at {R n : ℕ} (hR : 0 < R) (hn : 4 * 4 ^ (4 * R) ≤
     2 * Nat.primeCounting (R * n) ≤ n := by
   let y : ℝ := 4 ^ (4 * R)
   have hy : 1 < y := one_lt_pow₀ (by norm_num only : (1 : ℝ) < 4) (Nat.mul_pos (by decide) hR).ne'
-  have hsmall : 4 * y ≤ n := by dsimp only [y]; exact_mod_cast hn
+  have hsmall : 4 * y ≤ n := by
+    dsimp only [y]; exact_mod_cast hn
   have hz : n ≤ R * n := Nat.le_mul_of_pos_left n hR
   have hyz : y ≤ (R * n : ℕ) := by
     have h := (Nat.cast_le.mpr hz : (n : ℝ) ≤ (R * n : ℕ))

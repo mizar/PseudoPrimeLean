@@ -385,8 +385,9 @@ theorem eventually_third_count_231 :
 
 /-- A fixed exceptional cardinality eventually costs at most half the entropy margin. -/
 theorem eventually_fixed_exception_cost (D : ℕ) :
-    ∀ᶠ z : ℕ in Filter.atTop, ∀ E : Finset ℕ, E.card ≤ D →
-      Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
+    ∀ᶠ z : ℕ in Filter.atTop,
+      ∀ E : Finset ℕ,
+        E.card ≤ D → Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
   let C : ℝ := (D : ℝ) + 1
   have hC : 0 < C := add_pos_of_nonneg_of_pos (Nat.cast_nonneg D) zero_lt_one
   have hδ : 0 < (1 / 20000 : ℝ) / C := div_pos (by norm_num only) hC
@@ -476,22 +477,22 @@ theorem eventually_third_seed_primes_above :
         Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) →
           (∀ e ∈ E, 1 < e) →
           ∀ q : ℕ,
-          (q : ℝ) + 1 ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
-          (∀ d : ℕ,
-            q < d →
-            d ∣ N →
-              (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
-              (∀ e ∈ E, ¬e ∣ d) →
-              X ^ (1 - 83 / 200 : ℝ) / 2 ≤
-                thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1) →
-          ∀ T : ℕ,
-            (T : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
-              ∃ k : ℕ,
-                0 < k ∧
-                  k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
-                  ∃ P : Finset ℕ,
-                    T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧
-                      ∃ d, q < d ∧ d ∣ N ∧ p = d * k + 1 := by
+            (q : ℝ) + 1 ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
+              (∀ d : ℕ,
+                q < d →
+                  d ∣ N →
+                  (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
+                  (∀ e ∈ E, ¬e ∣ d) →
+                  X ^ (1 - 83 / 200 : ℝ) / 2 ≤
+                    thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1) →
+              ∀ T : ℕ,
+                (T : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
+                  ∃ k : ℕ,
+                    0 < k ∧
+                      k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
+                      ∃ P : Finset ℕ,
+                        T < P.card ∧
+                          ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d, q < d ∧ d ∣ N ∧ p = d * k + 1 := by
   filter_upwards [eventually_third_mass_of_cost,
     eventually_log_sq_le (ε := 1 / 80000) (by norm_num only),
     Filter.eventually_ge_atTop (4 : ℕ)] with z hmass hsq hz
@@ -512,16 +513,19 @@ theorem eventually_third_seed_primes_above :
     calc
       _ ≤ (z : ℝ) ^ 2 := by
         rw [show Real.log X = _ from Real.log_exp _]
-        nlinarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) z) (sub_nonneg.mpr hz₄),
-          hz₄, Nat.cast_nonneg (α := ℝ) z]
+        nlinarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) z) (sub_nonneg.mpr hz₄), hz₄,
+          Nat.cast_nonneg (α := ℝ) z]
       _ = Real.exp (2 * Real.log z) := by
         rw [two_mul, Real.exp_add, Real.exp_log (zero_lt_one.trans hz₁), pow_two]
       _ ≤ _ := Real.exp_le_exp.mpr hpow
   have hmargin : 4 * (T : ℝ) * Real.log X + (q + 1 : ℝ) < S.card := by
-    let V := Real.exp (((1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)) /
-      (231 / 100) + 1 / 40000) * ((z : ℝ) / Real.log z))
-    have h₁ := mul_le_mul_of_nonneg_right hT (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4)
-      (Real.log_pos hX).le)
+    let V :=
+      Real.exp
+        (((1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)) / (231 / 100) + 1 / 40000) *
+          ((z : ℝ) / Real.log z))
+    have h₁ :=
+      mul_le_mul_of_nonneg_right hT
+        (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) (Real.log_pos hX).le)
     have ha : 4 * (T : ℝ) * Real.log X + (q + 1 : ℝ) ≤ V * (4 * Real.log X + 1) := by
       change (T : ℝ) * (4 * Real.log X) ≤ V * (4 * Real.log X) at h₁
       change (q : ℝ) + 1 ≤ V at hq
@@ -550,19 +554,21 @@ theorem eventually_third_seed_primes_above :
   obtain ⟨k, hk, hkX, P, hP, hp⟩ :=
     seed_primes_of_divisor_theta (by norm_num only) hX (largeRestrictedDivisors F _ q) T
       (fun d hd ↦ hbounds d (Finset.mem_filter.mp hd).1)
-      (fun d hd ↦ hθ d (Finset.mem_filter.mp hd).2 ((hS d (Finset.mem_filter.mp hd).1).1.trans
-        hF.2.2.1)
-        (hbounds d (Finset.mem_filter.mp hd).1).2 (havoid d (Finset.mem_filter.mp hd).1)) (by
-          have h := restrictedDivisors_card_sub_threshold_le_large F ⌊X ^ (83 / 200 : ℝ)⌋₊ q
-          have hn := Nat.sub_le_iff_le_add.mp h
-          change S.card ≤ _ at hn
-          have hr := (Nat.cast_le (α := ℝ)).mpr hn
-          simp only [Nat.cast_add, Nat.cast_one] at hr
-          linarith only [hr, hmargin])
+      (fun d hd ↦
+        hθ d (Finset.mem_filter.mp hd).2 ((hS d (Finset.mem_filter.mp hd).1).1.trans hF.2.2.1)
+          (hbounds d (Finset.mem_filter.mp hd).1).2 (havoid d (Finset.mem_filter.mp hd).1))
+      (by
+        have h := restrictedDivisors_card_sub_threshold_le_large F ⌊X ^ (83 / 200 : ℝ)⌋₊ q
+        have hn := Nat.sub_le_iff_le_add.mp h
+        change S.card ≤ _ at hn
+        have hr := (Nat.cast_le (α := ℝ)).mpr hn
+        simp only [Nat.cast_add, Nat.cast_one] at hr
+        linarith only [hr, hmargin])
   refine ⟨k, hk, hkX, P, hP, fun p hm ↦ ?_⟩
   obtain ⟨hpp, hpx, d, hd, heq⟩ := hp p hm
-  exact ⟨hpp, hpx, d, (Finset.mem_filter.mp hd).2,
-    (hS d (Finset.mem_filter.mp hd).1).1.trans hF.2.2.1, heq⟩
+  exact
+    ⟨hpp, hpx, d, (Finset.mem_filter.mp hd).2, (hS d (Finset.mem_filter.mp hd).1).1.trans hF.2.2.1,
+      heq⟩
 
 /-- Specialize the large-divisor seed supply to a zero lower cutoff. -/
 theorem eventually_third_seed_primes_of_cost :
@@ -586,15 +592,20 @@ theorem eventually_third_seed_primes_of_cost :
                   k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
                   ∃ P : Finset ℕ,
                     T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d, d ∣ N ∧ p = d * k + 1 := by
-  filter_upwards [eventually_third_seed_primes_above, Filter.eventually_ge_atTop (2 : ℕ)]
-    with z hz htwo
+  filter_upwards [eventually_third_seed_primes_above, Filter.eventually_ge_atTop (2 : ℕ)] with z hz
+    htwo
   dsimp only at hz ⊢
   intro E hc he hθ T hT
   have hzpos : 1 ≤ (z : ℝ) := Nat.one_le_cast.mpr (Nat.le_trans (by decide : 1 ≤ 2) htwo)
-  obtain ⟨k, hk, hK, P, hP, h⟩ := hz E hc he 0 (by
-    rw [Nat.cast_zero, zero_add]
-    exact Real.one_le_exp (mul_nonneg (by norm_num only)
-      (div_nonneg (Nat.cast_nonneg z) (Real.log_nonneg hzpos)))) (fun d hd _ ↦ hθ d hd) T hT
+  obtain ⟨k, hk, hK, P, hP, h⟩ :=
+    hz E hc he 0
+      (by
+        rw [Nat.cast_zero, zero_add]
+        exact
+          Real.one_le_exp
+            (mul_nonneg (by norm_num only)
+              (div_nonneg (Nat.cast_nonneg z) (Real.log_nonneg hzpos))))
+      (fun d hd _ ↦ hθ d hd) T hT
   refine ⟨k, hk, hK, P, hP, fun p hp ↦ ?_⟩
   obtain ⟨hpr, hpx, d, _, hd, heq⟩ := h p hp
   exact ⟨hpr, hpx, d, hd, heq⟩
@@ -623,8 +634,8 @@ theorem eventually_third_seed_primes (D : ℕ) :
                   k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
                   ∃ P : Finset ℕ,
                     T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d, d ∣ N ∧ p = d * k + 1 := by
-  filter_upwards [eventually_third_seed_primes_of_cost, eventually_fixed_exception_cost D]
-    with z hp hc
+  filter_upwards [eventually_third_seed_primes_of_cost, eventually_fixed_exception_cost D] with z hp
+    hc
   exact fun E hE ↦ hp E (hc E hE)
 
 /-- Adjacent weighted coefficients in the expansion of `(3 + 5)^n`
@@ -1122,10 +1133,14 @@ abbrev PrimorialDivisorTheta (z : ℕ) : Prop :=
   let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
   ∃ (E : Finset ℕ) (q : ℕ),
     Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) ∧
-    (∀ e ∈ E, 1 < e) ∧
-    (q : ℝ) + 1 ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) ∧
-    ∀ d : ℕ, q < d → d ∣ N → (d : ℝ) ≤ X ^ (83 / 200 : ℝ) → (∀ e ∈ E, ¬e ∣ d) →
-      X ^ (1 - 83 / 200 : ℝ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1
+      (∀ e ∈ E, 1 < e) ∧
+      (q : ℝ) + 1 ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) ∧
+      ∀ d : ℕ,
+        q < d →
+          d ∣ N →
+          (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
+          (∀ e ∈ E, ¬e ∣ d) →
+          X ^ (1 - 83 / 200 : ℝ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1
 
 /-- At the one-third scale, any supplied theta lower bound outside the
 bounded exceptional set gives a squarefree seed modulus. The retained
@@ -1137,18 +1152,18 @@ theorem eventually_third_seed_modulus {C : ℕ} (hC : 0 < C) :
         let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
         let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
         PrimorialDivisorTheta z →
-            ∀ t : ℕ,
-              t₀ ≤ t →
-                (t : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
-                ∃ k L : ℕ,
-                  0 < k ∧
-                    k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
-                    Squarefree L ∧
-                    t ≤ 2 * L.primeFactors.card ∧
-                    L.primeFactors.card ≤ t ∧
-                    (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
-                    ArithmeticFunction.carmichael L ∣ k * N ∧
-                    ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
+          ∀ t : ℕ,
+            t₀ ≤ t →
+              (t : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
+              ∃ k L : ℕ,
+                0 < k ∧
+                  k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
+                  Squarefree L ∧
+                  t ≤ 2 * L.primeFactors.card ∧
+                  L.primeFactors.card ≤ t ∧
+                  (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+                  ArithmeticFunction.carmichael L ∣ k * N ∧
+                  ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
   obtain ⟨t₀, ht₀⟩ := Filter.eventually_atTop.mp (eventually_primeCounting_mul_le_half C hC)
   refine ⟨max 1 t₀, ?_⟩
   filter_upwards [eventually_third_seed_primes_above] with z hseed
@@ -1581,19 +1596,19 @@ theorem eventually_third_second_stage_data {C : ℕ} (hC : 0 < C) {ε : ℝ} (h�
         let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
         let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
         PrimorialDivisorTheta z →
-            ∀ t : ℕ,
-              t₀ ≤ t →
-                (t : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
-                ∃ L : ℕ,
-                  Squarefree L ∧
-                    t ≤ 2 * L.primeFactors.card ∧
-                    L.primeFactors.card ≤ t ∧
-                    (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
-                    (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
-                      Real.exp ((β + ε) * (z : ℝ)) ∧
-                    (∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊) ∧
-                    ∀ s : ℕ,
-                      L.primeFactors.card.choose s ≤ (restrictedDivisors L (⌊X⌋₊ ^ s)).card := by
+          ∀ t : ℕ,
+            t₀ ≤ t →
+              (t : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
+              ∃ L : ℕ,
+                Squarefree L ∧
+                  t ≤ 2 * L.primeFactors.card ∧
+                  L.primeFactors.card ≤ t ∧
+                  (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+                  (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+                    Real.exp ((β + ε) * (z : ℝ)) ∧
+                  (∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊) ∧
+                  ∀ s : ℕ,
+                    L.primeFactors.card.choose s ≤ (restrictedDivisors L (⌊X⌋₊ ^ s)).card := by
   obtain ⟨t₀, hseed⟩ := eventually_third_seed_modulus hC
   refine ⟨t₀, ?_⟩
   filter_upwards [hseed, eventually_third_carmichael_log_product hε] with z hseed hconc
@@ -1698,33 +1713,43 @@ theorem choose_le_exceptional_free_sieve {L x : ℕ} (hx : 0 < x) (hsq : Squaref
 /-- Parity forces a strict product bound at the endpoint of the second-stage ranges. -/
 private theorem prime_pair_cutoff {d k u : ℕ} (hd : Odd d) (hk : k % 4 = 2) (hdle : d ≤ u ^ 2)
     (hkle : k ≤ u ^ 3) : d * k + 1 ≤ u ^ 5 := by
-  have hkpos : 0 < k := Nat.pos_of_ne_zero (fun h ↦ by subst k; contradiction)
+  have hkpos : 0 < k :=
+    Nat.pos_of_ne_zero
+      (fun h ↦ by
+        subst k; contradiction)
   rw [show 5 = 2 + 3 by decide, pow_add]
   apply Nat.succ_le_of_lt
   by_cases he : Even u
-  · have hne : d ≠ u ^ 2 :=
-      fun h ↦ (Nat.not_even_iff_odd.mpr hd) (h ▸ he.pow_of_ne_zero (by decide))
-    exact (Nat.mul_lt_mul_of_pos_right (lt_of_le_of_ne hdle hne) hkpos).trans_le
-      (Nat.mul_le_mul_left _ hkle)
+  · have hne : d ≠ u ^ 2 := fun h ↦
+      (Nat.not_even_iff_odd.mpr hd) (h ▸ he.pow_of_ne_zero (by decide))
+    exact
+      (Nat.mul_lt_mul_of_pos_right (lt_of_le_of_ne hdle hne) hkpos).trans_le
+        (Nat.mul_le_mul_left _ hkle)
   · have ho : Odd (u ^ 3) := (Nat.not_even_iff_odd.mp he).pow
     have hne : k ≠ u ^ 3 := by
       intro h
       have hm := Nat.odd_iff.mp (h ▸ ho : Odd k)
       omega
     have hdpos := Nat.pos_of_ne_zero (fun h ↦ Nat.not_odd_zero (h ▸ hd : Odd (0 : ℕ)))
-    exact (Nat.mul_lt_mul_of_pos_left (lt_of_le_of_ne hkle hne) hdpos).trans_le
-      (Nat.mul_le_mul_right _ hdle)
+    exact
+      (Nat.mul_lt_mul_of_pos_left (lt_of_le_of_ne hkle hne) hdpos).trans_le
+        (Nat.mul_le_mul_right _ hdle)
 
 /-- For an odd seed modulus, count only prime pairs on its divisors in (q,u²].
 If their total exceeds the threshold over eligible multipliers, a single coprime
 multiplier realizes the second-stage prime data at scale u. -/
 theorem second_stage_of_large_divisor_pairs {L : ℕ} (u q T : ℕ) (K : Finset ℕ)
     (hK : K ⊆ (positiveCoprimeParameters L (u ^ 3)).filter (fun k ↦ k % 4 = 2))
-    (h : K.card * T < ∑ d ∈ largeRestrictedDivisors L (u ^ 2) q,
-           (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) :
-    ∃ k ∈ positiveCoprimeParameters L (u ^ 3), ∃ P : Finset ℕ, T < P.card ∧
-      ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
-        ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+    (h :
+      K.card * T <
+        ∑ d ∈ largeRestrictedDivisors L (u ^ 2) q,
+          (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) :
+    ∃ k ∈ positiveCoprimeParameters L (u ^ 3),
+      ∃ P : Finset ℕ,
+        T < P.card ∧
+          ∀ p ∈ P,
+            Nat.Prime p ∧
+              p ≤ u ^ 5 ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
   let D := largeRestrictedDivisors L (u ^ 2) q
   have hne : K.Nonempty := by
     by_contra! he
@@ -1733,21 +1758,26 @@ theorem second_stage_of_large_divisor_pairs {L : ℕ} (u q T : ℕ) (K : Finset 
   obtain ⟨k₀, hk₀⟩ := hne
   obtain ⟨hcop, hmod⟩ := Finset.mem_filter.mp (hK hk₀)
   have htwo : 2 ∣ k₀ := by omega
-  have hL := Nat.coprime_two_left.mp
-    ((mem_positiveCoprimeParameters.mp hcop).2.2.coprime_dvd_left htwo)
+  have hL :=
+    Nat.coprime_two_left.mp ((mem_positiveCoprimeParameters.mp hcop).2.2.coprime_dvd_left htwo)
   have hL₀ : L ≠ 0 := fun he ↦ Nat.not_odd_zero (he ▸ hL : Odd (0 : ℕ))
   have hmem (d : ℕ) (hd : d ∈ D) := (mem_largeRestrictedDivisors hL₀).mp hd
   have ho (d : ℕ) (hd : d ∈ D) : Odd d :=
     Nat.coprime_two_right.mp (hL.coprime_two_right.coprime_dvd_left (hmem d hd).1)
-  obtain ⟨k, hk, P, hP, hp⟩ := exists_primes_of_selected_parameters D K L u T ho hK (by
-    apply h.trans_le (Finset.sum_le_sum ?_)
-    intro d hd
-    apply Finset.card_le_card
-    intro k hk
-    obtain ⟨hkK, hp⟩ := Finset.mem_filter.mp hk
-    obtain ⟨hkop, hmod⟩ := Finset.mem_filter.mp (hK hkK)
-    exact Finset.mem_filter.mpr ⟨hkK, hp, prime_pair_cutoff (ho d hd) hmod
-      (hmem d hd).2.1 (mem_positiveCoprimeParameters.mp hkop).2.1⟩)
+  obtain ⟨k, hk, P, hP, hp⟩ :=
+    exists_primes_of_selected_parameters D K L u T ho hK
+      (by
+        apply h.trans_le (Finset.sum_le_sum ?_)
+        intro d hd
+        apply Finset.card_le_card
+        intro k hk
+        obtain ⟨hkK, hp⟩ := Finset.mem_filter.mp hk
+        obtain ⟨hkop, hmod⟩ := Finset.mem_filter.mp (hK hkK)
+        exact
+          Finset.mem_filter.mpr
+            ⟨hkK, hp,
+              prime_pair_cutoff (ho d hd) hmod (hmem d hd).2.1
+                (mem_positiveCoprimeParameters.mp hkop).2.1⟩)
   refine ⟨k, hk, P, hP, fun p hpp ↦ ?_⟩
   obtain ⟨hpr, hle, hmod, d, hd, he⟩ := hp p hpp
   exact ⟨hpr, hle, hmod, d, (hmem d hd).1, (hmem d hd).2.2, (hmem d hd).2.1, he⟩
@@ -2084,8 +2114,8 @@ theorem eventually_sq_le_seed_count {b : ℝ} (hb : 0 < b) :
   have h := (Nat.cast_le (α := ℝ)).mpr hz
   have he := h.trans (Nat.floor_le (Real.exp_pos _).le)
   have hs := pow_le_pow_left₀ (Nat.cast_nonneg z) he 2
-  rw [← Real.exp_natCast_mul, Nat.cast_ofNat, show (2 : ℝ) * (b / 2 * (z / Real.log z)) =
-    b * (z / Real.log z) by ring] at hs
+  rw [← Real.exp_natCast_mul, Nat.cast_ofNat,
+    show (2 : ℝ) * (b / 2 * (z / Real.log z)) = b * (z / Real.log z) by ring] at hs
   exact_mod_cast (Nat.le_floor (show ((z ^ 2 : ℕ) : ℝ) ≤ _ by simpa only [Nat.cast_pow] using hs))
 
 /-- At a rounded fifth-power cutoff, the displayed linear budget pays
@@ -2464,8 +2494,8 @@ theorem eventually_eighths_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 
 
 /-- Every prime factor of the second-stage modulus 4d has squared logarithm
 below log d when the seed cutoff and lower divisor threshold fit the sieve scale. -/
-theorem seed_modulus_factor_log_sq {L d x s : ℕ} (hL : L ≠ 0) (hd : d ∣ L)
-    (hs : 2 ≤ s) (hx : (Real.log x) ^ 2 ≤ s) (hcut : ⌊Real.exp (s : ℝ)⌋₊ < d)
+theorem seed_modulus_factor_log_sq {L d x s : ℕ} (hL : L ≠ 0) (hd : d ∣ L) (hs : 2 ≤ s)
+    (hx : (Real.log x) ^ 2 ≤ s) (hcut : ⌊Real.exp (s : ℝ)⌋₊ < d)
     (hfac : ∀ p ∈ L.primeFactors, p ≤ x) {p : ℕ} (hp : p.Prime) (hpd : p ∣ d * 4) :
     (Real.log p) ^ 2 < Real.log d := by
   have he := (Nat.floor_lt (Real.exp_pos _).le).mp hcut
@@ -2474,10 +2504,13 @@ theorem seed_modulus_factor_log_sq {L d x s : ℕ} (hL : L ≠ 0) (hd : d ∣ L)
   apply lt_of_le_of_lt _ hsd
   rcases hp.dvd_mul.mp hpd with h | h
   · have hpx := hfac p (Nat.mem_primeFactors.mpr ⟨hp, h.trans hd, hL⟩)
-    exact (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hp.pos))
-      (Real.log_le_log (Nat.cast_pos.mpr hp.pos) (Nat.cast_le.mpr hpx)) 2).trans hx
-  · have ht : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
-      ((hp.dvd_mul.mp (show p ∣ 2 * 2 from h)).elim id id)
+    exact
+      (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hp.pos))
+            (Real.log_le_log (Nat.cast_pos.mpr hp.pos) (Nat.cast_le.mpr hpx)) 2).trans
+        hx
+  · have ht : p = 2 :=
+      (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+        ((hp.dvd_mul.mp (show p ∣ 2 * 2 from h)).elim id id)
     subst p
     have hg := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
     have hl := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
@@ -2489,12 +2522,27 @@ theorem seed_modulus_factor_log_sq {L d x s : ℕ} (hL : L ≠ 0) (hd : d ∣ L)
 At its rounded sieve scale, only surviving divisors above q and the CRT class
 selecting primes congruent to three modulo four enter the pair count. -/
 abbrev SeedDivisorTheta (u D : ℕ) : Prop :=
-  ∀ x s L q : ℕ, ⌊Real.exp (s : ℝ)⌋₊ ≤ q → 2 ≤ s → u = ⌈Real.sqrt (x : ℝ)⌉₊ ^ s →
-    (Real.log x) ^ 2 ≤ s → Squarefree L → L.Coprime 4 → (∀ p ∈ L.primeFactors, p ≤ x) →
-    ∃ E : Finset ℕ, E.card ≤ D ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
-      ∀ d : ℕ, d ∣ L → q < d → d ≤ u ^ 2 → (∀ e ∈ E, ¬e ∣ d * 4) →
-        ∀ hd4 : d.Coprime 4, ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
-          thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) (progressionCoprimeResidue d 4 3 hd4)
+  ∀ x s L q : ℕ,
+    ⌊Real.exp (s : ℝ)⌋₊ ≤ q →
+      2 ≤ s →
+      u = ⌈Real.sqrt (x : ℝ)⌉₊ ^ s →
+      (Real.log x) ^ 2 ≤ s →
+      Squarefree L →
+      L.Coprime 4 →
+      (∀ p ∈ L.primeFactors, p ≤ x) →
+      ∃ E : Finset ℕ,
+        E.card ≤ D ∧
+          (∀ e ∈ E, 1 < e) ∧
+          (∀ e ∈ E, ¬e ∣ 4) ∧
+          ∀ d : ℕ,
+            d ∣ L →
+              q < d →
+              d ≤ u ^ 2 →
+              (∀ e ∈ E, ¬e ∣ d * 4) →
+              ∀ hd4 : d.Coprime 4,
+                ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+                  thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4)
+                    (progressionCoprimeResidue d 4 3 hd4)
 
 /-- The one-third seed and the fixed-factor sieve together produce
 second-stage primes. The two theta inputs permit separate exceptional
@@ -2600,14 +2648,12 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
     exact mul_le_of_le_one_left (Nat.cast_nonneg z) (by norm_num only)
   have hsmooth := (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hx₀)) hlogx 2).trans hsqz
   obtain ⟨E₂, hE₂, he₂, he₂₄, hθ₂⟩ :=
-    hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L Q
-      (le_max_right _ _) hs₂ rfl hsmooth hsq hL4 (fun p h ↦ (hp p h).2)
+    hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L Q (le_max_right _ _) hs₂ rfl
+      hsmooth hsq hL4 (fun p h ↦ (hp p h).2)
   have hcount := hmargin L.primeFactors.card E₂.card T Q hhalf hE₂ (hT.trans hB') hQ
   obtain ⟨k, hk, P, hP, hprimes⟩ :=
     fixed_factor_second_stage_primes hx₀ hsq (fun p h ↦ (hp p h).2) hL4 E₂ Q s T he₂ he₂₄
-      (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu
-      hθ₂
-      hcount
+      (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu hθ₂ hcount
   refine ⟨L, hL, hlam, fun p h ↦ (hp p h).2, hconcentration, k, hk, P, hP, fun p hm ↦ ?_⟩
   obtain ⟨hpr, hcut, hmod, d, hd, hQd, hdu, heq⟩ := hprimes p hm
   exact ⟨hpr, hcut, hmod, d, hd, (le_max_left q _).trans_lt hQd, hdu, heq⟩
@@ -2744,16 +2790,18 @@ theorem eventually_third_seed_size_budget {ε : ℝ} (hε : 0 < ε) :
             Real.exp ((β + ε) * (z : ℝ)) := by
   let η := ε / 3
   have hη : 0 < η := div_pos hε (by norm_num only)
-  have ht := (Real.tendsto_exp_atTop.comp
-    (tendsto_natCast_atTop_atTop.const_mul_atTop hη)).eventually_ge_atTop (2 : ℝ)
+  have ht :=
+    (Real.tendsto_exp_atTop.comp
+          (tendsto_natCast_atTop_atTop.const_mul_atTop hη)).eventually_ge_atTop
+      (2 : ℝ)
   filter_upwards [eventually_third_carmichael_log_product hη, eventually_third_sieve_subexp hη,
     ht] with z hprod hlog htwo
   dsimp only at ⊢
   intro k L hk hcut hlam hsq hcard hp
   let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
   let H := Real.exp ((β + η) * (z : ℝ))
-  have hH : 1 ≤ H := Real.one_le_exp (mul_nonneg (add_nonneg (by norm_num only [β]) hη.le)
-    (Nat.cast_nonneg z))
+  have hH : 1 ≤ H :=
+    Real.one_le_exp (mul_nonneg (add_nonneg (by norm_num only [β]) hη.le) (Nat.cast_nonneg z))
   have hm := Nat.floor_mono (hprod k L hk hcut hlam hsq hcard hp)
   have hb : (⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊ : ℝ) ≤ H :=
     (Nat.cast_le.mpr hm).trans (Nat.floor_le (Real.exp_pos _).le)
@@ -2763,8 +2811,9 @@ theorem eventually_third_seed_size_budget {ε : ℝ} (hε : 0 < ε) :
   calc
     _ ≤ (H * Real.exp (η * (z : ℝ))) * Real.exp (η * (z : ℝ)) := by
       apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
-      exact (show _ ≤ H * 2 by linarith only [hb, hH]).trans
-        (mul_le_mul_of_nonneg_left htwo (zero_le_one.trans hH))
+      exact
+        (show _ ≤ H * 2 by linarith only [hb, hH]).trans
+          (mul_le_mul_of_nonneg_left htwo (zero_le_one.trans hH))
     _ = _ := by
       dsimp only [H, β, η]
       rw [← Real.exp_add, ← Real.exp_add]

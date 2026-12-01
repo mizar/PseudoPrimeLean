@@ -2625,32 +2625,39 @@ The result bounds the total usable pair count even if individual divisors contri
 theorem sum_crt_net_le_coprime_count (D : Finset ℕ) (x : ℕ → ℕ) (m l L : ℕ)
     (hdm : ∀ d ∈ D, Nat.Coprime d m) (hlm : Nat.Coprime l m) :
     (∑ d ∈ D.attach,
-      ((primeCountInProgression (x d) (d * m)
-        (progressionCoprimeResidue d m l (hdm d d.property)) : ℝ) -
-        badQuotientPrimeCountInProgression (x d) d m l L (hdm d d.property))) ≤
+        ((primeCountInProgression (x d) (d * m)
+              (progressionCoprimeResidue d m l (hdm d d.property)) :
+            ℝ) -
+          badQuotientPrimeCountInProgression (x d) d m l L (hdm d d.property))) ≤
       (∑ d ∈ D, (primeCountInProgressionWithCoprimeQuotient (x d) d m l L : ℝ)) := by
   rw [← Finset.sum_attach D]
   apply Finset.sum_le_sum
   intro d _
-  exact coprimeProgressionCount_ge_of_crt_count (x d) d m l L _ (hdm d d.property) hlm
-    (sub_add_cancel _ _).le
+  exact
+    coprimeProgressionCount_ge_of_crt_count (x d) d m l L _ (hdm d d.property) hlm
+      (sub_add_cancel _ _).le
 
 /-- A single lower bound for the net CRT count on the selected divisor family supplies
 the primes for one coprime multiplier. The balance may vary across individual divisors. -/
 theorem exists_primes_of_crt_net_sum (D : Finset ℕ) (x : ℕ → ℕ) (xmax K m l L T : ℕ)
     (hpos : ∀ d ∈ D, 0 < d) (hdm : ∀ d ∈ D, Nat.Coprime d m) (hlm : Nat.Coprime l m)
     (hcut : ∀ d ∈ D, x d ≤ d * K + 1) (hmax : ∀ d ∈ D, x d ≤ xmax)
-    (h : (((positiveCoprimeParameters L K).card * T : ℕ) : ℝ) <
-      ∑ d ∈ D.attach, ((primeCountInProgression (x d) (d * m)
-        (progressionCoprimeResidue d m l (hdm d d.property)) : ℝ) -
-        badQuotientPrimeCountInProgression (x d) d m l L (hdm d d.property))) :
-    ∃ k ∈ positiveCoprimeParameters L K, ∃ P : Finset ℕ,
-      T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ xmax ∧ p % m = l % m ∧ ∃ d ∈ D, p = d * k + 1 := by
+    (h :
+      (((positiveCoprimeParameters L K).card * T : ℕ) : ℝ) <
+        ∑ d ∈ D.attach,
+          ((primeCountInProgression (x d) (d * m)
+                (progressionCoprimeResidue d m l (hdm d d.property)) :
+              ℝ) -
+            badQuotientPrimeCountInProgression (x d) d m l L (hdm d d.property))) :
+    ∃ k ∈ positiveCoprimeParameters L K,
+      ∃ P : Finset ℕ,
+        T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ xmax ∧ p % m = l % m ∧ ∃ d ∈ D, p = d * k + 1 := by
   have hs := h.trans_le (sum_crt_net_le_coprime_count D x m l L hdm hlm)
   rw [← Nat.cast_sum, Nat.cast_lt] at hs
   rw [coprimeProgression_sum_positive_pairs D x K m l L hpos hcut] at hs
-  apply exists_prime_set_from_divisor_pair_count D _ xmax m l T
-    (fun _ hk ↦ (mem_positiveCoprimeParameters.mp hk).1)
+  apply
+    exists_prime_set_from_divisor_pair_count D _ xmax m l T
+      (fun _ hk ↦ (mem_positiveCoprimeParameters.mp hk).1)
   apply hs.trans_le (Finset.sum_le_sum ?_)
   intro d hd
   apply Finset.card_le_card
@@ -2689,8 +2696,9 @@ theorem exists_primes_of_crt_badAllowance (D : Finset ℕ) (x : ℕ → ℕ) (xm
         T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ xmax ∧ p % m = l % m ∧ ∃ d ∈ D, p = d * k + 1 := by
   apply exists_primes_of_crt_net_sum D x xmax Kmax m l L T hpos hdm hlm hcut hcommon
   apply hlower.trans_le
-  have hs := Finset.sum_le_sum (s := D.attach)
-    (fun (d : {d // d ∈ D}) _ ↦ le_sub_iff_add_le.mpr (hraw d d.property))
+  have hs :=
+    Finset.sum_le_sum (s := D.attach)
+      (fun (d : { d // d ∈ D }) _ ↦ le_sub_iff_add_le.mpr (hraw d d.property))
   simpa only [Finset.sum_const, Finset.card_attach, nsmul_eq_mul, mul_comm c] using hs
 
 /--

@@ -74,8 +74,10 @@ theorem narrowTheta_at_four_cutoff :
     let R₀ := max R (max 4 (conductorFourCutoff (ε / 3)))
     2 ≤ 8 * b ∧
       NarrowThetaSupply (8 * b) ⌈C₀ * Real.exp A⌉₊ (narrowThetaStart b R₀ ((2 : ℝ) ^ 64)) := by
-  exact narrowTheta_of_four_budget (conductor_four_budget_at_cutoff
-    (div_pos (div_pos (Real.log_pos (by norm_num only)) (by norm_num only)) (by norm_num only)))
+  exact
+    narrowTheta_of_four_budget
+      (conductor_four_budget_at_cutoff
+        (div_pos (div_pos (Real.log_pos (by norm_num only)) (by norm_num only)) (by norm_num only)))
 
 /-- The explicit conductor-four start at reciprocal budget 1/7680 supplies the
 narrow progression estimate with the standard exceptional count. -/
@@ -84,8 +86,10 @@ theorem narrowTheta_at_integer_height :
     let H := (17252352 * m) ^ 2
     let g := 1 / (8 * conductorFourPoleScale ((H + 1 : ℕ) : ℝ))
     let M := DirichletLFunction.conductor4_mass_bound g
-    let Y := max 4 (DirichletLFunction.fixedHalfErrorCutoff (1 / (3 * (m : ℝ))) g M
-      (2 * Real.log 2 * M) DirichletLFunction.halfRemainderCoeff)
+    let Y :=
+      max 4
+        (DirichletLFunction.fixedHalfErrorCutoff (1 / (3 * (m : ℝ))) g M (2 * Real.log 2 * M)
+          DirichletLFunction.halfRemainderCoeff)
     let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
     let B := DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
     let C := DirichletLFunction.halfRemainderCoeff
@@ -106,8 +110,12 @@ theorem narrowTheta_at_integer_height :
   have he : 1 / (m : ℝ) ≤ Real.log (5 / 4) / 512 / 3 := by
     norm_num only [m, Nat.cast_ofNat] at ⊢
     linarith only [hl]
-  exact hb.trans (add_le_add_left (mul_le_mul_of_nonneg_right he
-    ((by norm_num only : (0 : ℝ) ≤ 4).trans ((le_max_left _ _).trans hx))) _)
+  exact
+    hb.trans
+      (add_le_add_left
+        (mul_le_mul_of_nonneg_right he
+          ((by norm_num only : (0 : ℝ) ≤ 4).trans ((le_max_left _ _).trans hx)))
+        _)
 
 /-- The explicit unconditional narrow theta supply gives primorial progression
 count data, including the starting scale and the exceptional-conductor count. -/

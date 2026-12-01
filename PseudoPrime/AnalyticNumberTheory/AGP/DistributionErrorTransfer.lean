@@ -22,12 +22,10 @@ namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- At cutoffs x at least R, a real zero below the conductor exclusion strip
 contributes at most twice exp(-c) to the relative progression error. -/
-theorem real_zero_term_le {R x β c : ℝ} (hR : 1 < R) (hx : R ≤ x) (hc : 0 ≤ c)
-    (hb : 1 / 2 ≤ β) (hstrip : β ≤ 1 - c / Real.log R) :
-    x ^ (β - 1) / β ≤ 2 * Real.exp (-c) := by
+theorem real_zero_term_le {R x β c : ℝ} (hR : 1 < R) (hx : R ≤ x) (hc : 0 ≤ c) (hb : 1 / 2 ≤ β)
+    (hstrip : β ≤ 1 - c / Real.log R) : x ^ (β - 1) / β ≤ 2 * Real.exp (-c) := by
   have hlog := Real.log_pos hR
-  have hgap : β - 1 ≤ 0 := sub_nonpos.mpr
-    (hstrip.trans (sub_le_self _ (div_nonneg hc hlog.le)))
+  have hgap : β - 1 ≤ 0 := sub_nonpos.mpr (hstrip.trans (sub_le_self _ (div_nonneg hc hlog.le)))
   have he : Real.log x * (β - 1) ≤ -c := by
     have h := mul_le_mul_of_nonpos_right (Real.log_le_log (zero_lt_one.trans hR) hx) hgap
     have hs := (le_sub_comm.mp hstrip)
@@ -39,25 +37,27 @@ theorem real_zero_term_le {R x β c : ℝ} (hR : 1 < R) (hx : R ≤ x) (hc : 0 �
 
 /-- Outside the height-zero exceptional conductors, any primitive real zero
 with real part at least one half satisfies the relative error bound at every x ≥ R. -/
-theorem real_zero_term_le_of_avoid {R : ℕ} {q : Fin R}
-    {χ : DirichletCharacter ℂ (q.val + 1)} (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    {β x c : ℝ} (hR : 1 < (R : ℝ)) (hx : (R : ℝ) ≤ x) (hc : 0 ≤ c) (hb : 1 / 2 ≤ β)
-    (hz : χ.completedLFunction (β : ℂ) = 0)
-    (hav : q.val + 1 ∉ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R 0
-      (1 - c / Real.log R)) : x ^ (β - 1) / β ≤ 2 * Real.exp (-c) := by
+theorem real_zero_term_le_of_avoid {R : ℕ} {q : Fin R} {χ : DirichletCharacter ℂ (q.val + 1)}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {β x c : ℝ} (hR : 1 < (R : ℝ)) (hx : (R : ℝ) ≤ x)
+    (hc : 0 ≤ c) (hb : 1 / 2 ≤ β) (hz : χ.completedLFunction (β : ℂ) = 0)
+    (hav :
+      q.val + 1 ∉
+        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R 0 (1 - c / Real.log R)) :
+    x ^ (β - 1) / β ≤ 2 * Real.exp (-c) := by
   apply real_zero_term_le hR hx hc hb
   apply le_of_lt
   apply lt_of_not_ge
   intro h
-  exact hav (DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hne hz h
-    (by simp only [Complex.ofReal_im, abs_zero, Nat.cast_zero, le_refl]))
+  exact
+    hav
+      (DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hne hz h
+        (by simp only [Complex.ofReal_im, abs_zero, Nat.cast_zero, le_refl]))
 
 /-- Bound the smooth-modulus strip error uniformly over a window. The largest prime factor P
 is at most P₀, the modulus is at least Q, and the progression cutoff is at least X. -/
-theorem smooth_strip_error_le {P P₀ q Q x X c η : ℝ} (hP : 1 < P) (hPP : P ≤ P₀)
-    (hQ : 1 < Q) (hQq : Q ≤ q) (hqx : q ≤ x) (hX : 1 ≤ X) (hXx : X ≤ x)
-    (hlog : 0 ≤ Real.log (Real.log q)) (hc : 0 ≤ c)
-    (hη : c * min (1 / Real.log P) (Real.log (Real.log q) / Real.log q) ≤ η) :
+theorem smooth_strip_error_le {P P₀ q Q x X c η : ℝ} (hP : 1 < P) (hPP : P ≤ P₀) (hQ : 1 < Q)
+    (hQq : Q ≤ q) (hqx : q ≤ x) (hX : 1 ≤ X) (hXx : X ≤ x) (hlog : 0 ≤ Real.log (Real.log q))
+    (hc : 0 ≤ c) (hη : c * min (1 / Real.log P) (Real.log (Real.log q) / Real.log q) ≤ η) :
     x ^ (-η) ≤ Real.exp (-c * min (Real.log X / Real.log P₀) (Real.log (Real.log Q))) := by
   have hp := Real.log_pos hP
   have hq := Real.log_pos (hQ.trans_le hQq)
@@ -71,26 +71,28 @@ theorem smooth_strip_error_le {P P₀ q Q x X c η : ℝ} (hP : 1 < P) (hPP : P 
     rwa [mul_div_assoc', mul_comm (Real.log q), mul_div_cancel_right₀ _ hq.ne'] at h
   have h := min_le_min h₁ h₂
   rw [div_eq_mul_one_div (Real.log x), ← mul_min_of_nonneg _ _ (hq.le.trans hx)] at h
-  have hbound := (mul_le_mul_of_nonneg_left h hc).trans
-    ((mul_left_comm c (Real.log x) _).le.trans (mul_le_mul_of_nonneg_left hη (hq.le.trans hx)))
+  have hbound :=
+    (mul_le_mul_of_nonneg_left h hc).trans
+      ((mul_left_comm c (Real.log x) _).le.trans (mul_le_mul_of_nonneg_left hη (hq.le.trans hx)))
   rw [Real.rpow_def_of_pos ((zero_lt_one.trans (hQ.trans_le hQq)).trans_le hqx)]
   exact Real.exp_le_exp.mpr (by linarith only [hbound])
 
 /-- Once both lower endpoints in the strip comparison diverge, its common
 upper bound tends to zero for every fixed positive strip constant. -/
-theorem smooth_strip_bound_tends_zero {ι : Type*} {l : Filter ι} {X P Q : ι → ℝ}
-    {c : ℝ} (hc : 0 < c)
-    (hP : Filter.Tendsto (fun i ↦ Real.log (X i) / Real.log (P i)) l Filter.atTop)
+theorem smooth_strip_bound_tends_zero {ι : Type*} {l : Filter ι} {X P Q : ι → ℝ} {c : ℝ}
+    (hc : 0 < c) (hP : Filter.Tendsto (fun i ↦ Real.log (X i) / Real.log (P i)) l Filter.atTop)
     (hQ : Filter.Tendsto Q l Filter.atTop) :
-    Filter.Tendsto (fun i ↦ Real.exp (-c * min (Real.log (X i) / Real.log (P i))
-      (Real.log (Real.log (Q i))))) l (nhds 0) := by
-  have hm : Filter.Tendsto (fun i ↦ min (Real.log (X i) / Real.log (P i))
-      (Real.log (Real.log (Q i)))) l Filter.atTop := by
+    Filter.Tendsto
+      (fun i ↦ Real.exp (-c * min (Real.log (X i) / Real.log (P i)) (Real.log (Real.log (Q i))))) l
+      (nhds 0) := by
+  have hm :
+    Filter.Tendsto (fun i ↦ min (Real.log (X i) / Real.log (P i)) (Real.log (Real.log (Q i)))) l
+      Filter.atTop := by
     apply Filter.tendsto_atTop.mpr
     intro a
     filter_upwards [hP.eventually_ge_atTop a,
-      (Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp hQ)).eventually_ge_atTop a]
-      with i hi hj
+      (Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp hQ)).eventually_ge_atTop a] with i
+      hi hj
     exact le_min hi hj
   exact Real.tendsto_exp_atBot.comp (hm.const_mul_atTop_of_neg (neg_lt_zero.mpr hc))
 
@@ -1088,29 +1090,53 @@ theorem eventually_theta_window_231 {C : ℝ} (hC : 0 ≤ C) (hd : LevelDensity2
 /-- A residual divisor-ledger weight at most x/5760 suffices for the progression
 theta lower bound at level exponent 83/200. The half-scale scalar error uses the
 other half of the x/120 budget, uniformly in the reduced residue class. -/
-theorem theta_of_divisor_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b) :
-    ∃ H : ℕ, 0 < H ∧ ∃ X : ℝ, 8 ≤ X ∧ ∀ᶠ R : ℕ in Filter.atTop, ∀ x : ℝ, X ≤ x →
-      x + 3 ≤ (R : ℝ) ^ k → ∀ (n : ℕ) [NeZero n], n ≤ R → (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
-      (∀ e ∈ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H
-        (1 - b / Real.log R), ¬e ∣ n) →
-      let S := (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ (⌈x⌉₊ + 2)).filter
-        (fun o ↦ o.1.val + 1 ∣ n)
-      let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
-      (∑ o ∈ S.filter (fun o ↦ (v o).re < 1 - b / Real.log R ∧
-        (β < (v o).re ∨ H < |(v o).im|)), x ^ (v o).re / ‖v o‖) ≤ x / 5760 →
-      ∀ a : ℕ, a.Coprime n → x / (2 * (n.totient : ℝ)) ≤ thetaInProgressionReal x n a := by
+theorem theta_of_divisor_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b) :
+    ∃ H : ℕ,
+      0 < H ∧
+        ∃ X : ℝ,
+          8 ≤ X ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              ∀ x : ℝ,
+                X ≤ x →
+                  x + 3 ≤ (R : ℝ) ^ k →
+                    ∀ (n : ℕ) [NeZero n],
+                      n ≤ R →
+                        (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+                          (∀
+                              e ∈
+                                DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H
+                                  (1 - b / Real.log R),
+                              ¬e ∣ n) →
+                            let S :=
+                              (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ
+                                    (⌈x⌉₊ + 2)).filter
+                                (fun o ↦ o.1.val + 1 ∣ n)
+                            let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
+                            (∑
+                                  o ∈
+                                    S.filter
+                                      (fun o ↦
+                                        (v o).re < 1 - b / Real.log R ∧
+                                          (β < (v o).re ∨ H < |(v o).im|)),
+                                  x ^ (v o).re / ‖v o‖) ≤
+                                x / 5760 →
+                              ∀ a : ℕ,
+                                a.Coprime n →
+                                  x / (2 * (n.totient : ℝ)) ≤ thetaInProgressionReal x n a := by
   classical
-  obtain ⟨H, hH, Y, hY, hu⟩ := DirichletLFunction.LogFreeDensity.halfFamily_divisor_remainder
-    (k := k) hlo hτ hβ hb (by norm_num only : (0 : ℝ) < 1 / 240)
+  obtain ⟨H, hH, Y, hY, hu⟩ :=
+    DirichletLFunction.LogFreeDensity.halfFamily_divisor_remainder (k := k) hlo hτ hβ hb
+      (by norm_num only : (0 : ℝ) < 1 / 240)
   obtain ⟨V, hV⟩ := Filter.eventually_atTop.mp eventually_theta_of_half_error_231
   refine ⟨H, hH, max Y V, hY.trans (le_max_left _ _), ?_⟩
   filter_upwards [hu] with R hR
   intro x hx hr n _ hn hm hav S v hrem a ha
   apply hV x ((le_max_right Y V).trans hx) n a ha hm
-  have h := hR x ((le_max_left Y V).trans hx) hr n hn hm hav
-    ((Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1)
-    (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
+  have h :=
+    hR x ((le_max_left Y V).trans hx) hr n hn hm hav
+      ((Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1)
+      (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
   dsimp only [S, v] at hrem
   dsimp only at h
   linarith only [h, hrem]
@@ -1121,21 +1147,35 @@ weights have sum at most x/5760. The ambient conductor cutoff is rounded up once
 def DivisorRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) : Prop :=
   let R := ⌈X⌉₊
   let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H (1 - b / Real.log R)
-  ∀ (x : ℝ), X ^ (1 - 83 / 200 : ℝ) ≤ x → x ≤ X → ∀ n : ℕ, 0 < n →
-    (n : ℝ) * X ^ (1 - 83 / 200 : ℝ) ≤ x → (∀ e ∈ E, ¬e ∣ n) →
-    let S := (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ (⌈x⌉₊ + 2)).filter
-      (fun o ↦ o.1.val + 1 ∣ n)
-    let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
-    (∑ o ∈ S.filter (fun o ↦ (v o).re < 1 - b / Real.log R ∧
-      (β < (v o).re ∨ H < |(v o).im|)), x ^ (v o).re / ‖v o‖) ≤ x / 5760
+  ∀ (x : ℝ),
+    X ^ (1 - 83 / 200 : ℝ) ≤ x →
+      x ≤ X →
+        ∀ n : ℕ,
+          0 < n →
+            (n : ℝ) * X ^ (1 - 83 / 200 : ℝ) ≤ x →
+              (∀ e ∈ E, ¬e ∣ n) →
+                let S :=
+                  (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ (⌈x⌉₊ + 2)).filter
+                    (fun o ↦ o.1.val + 1 ∣ n)
+                let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
+                (∑
+                    o ∈
+                      S.filter
+                        (fun o ↦ (v o).re < 1 - b / Real.log R ∧ (β < (v o).re ∨ H < |(v o).im|)),
+                    x ^ (v o).re / ‖v o‖) ≤
+                  x / 5760
 
 /-- At fixed strip edges and near-one parameter, one exceptional height and cardinality
 bound suffice for every large window satisfying the residual zero-weight estimate. -/
-theorem theta_window_of_divisor_remainder {τ β b : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b) :
-    ∃ H B : ℕ, 0 < H ∧ ∀ᶠ X : ℝ in Filter.atTop, DivisorRemainderWindow τ β b H X →
-      ∃ E : Finset ℕ, E.card ≤ B ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
-        ThetaOutsideWindow (83 / 200) X E := by
+theorem theta_window_of_divisor_remainder {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b) :
+    ∃ H B : ℕ,
+      0 < H ∧
+        ∀ᶠ X : ℝ in Filter.atTop,
+          DivisorRemainderWindow τ β b H X →
+            ∃ E : Finset ℕ,
+              E.card ≤ B ∧
+                (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧ ThetaOutsideWindow (83 / 200) X E := by
   obtain ⟨H, hH, Y, hY, hf⟩ := theta_of_divisor_remainder (k := 2) hlo hτ hβ hb
   have he := DirichletLFunction.LogFreeDensity.eventually_exceptional_height_data hb H 4 (by decide)
   obtain ⟨R₀, hR₀⟩ := Filter.eventually_atTop.mp (hf.and he)
@@ -1183,27 +1223,32 @@ theorem theta_window_of_divisor_remainder {τ β b : ℝ} (hlo : 73 / 125 ≤ τ
 
 /-- Enlarging the exceptional height preserves the window estimate. Every previously
 excluded conductor is still excluded, and only nonnegative summands are removed. -/
-theorem divisor_remainder_height_mono {τ β b X : ℝ} {H J : ℕ} (hb : 0 ≤ b)
-    (hX : 1 ≤ X) (hHJ : H ≤ J) (h : DivisorRemainderWindow τ β b H X) :
-    DivisorRemainderWindow τ β b J X := by
+theorem divisor_remainder_height_mono {τ β b X : ℝ} {H J : ℕ} (hb : 0 ≤ b) (hX : 1 ≤ X)
+    (hHJ : H ≤ J) (h : DivisorRemainderWindow τ β b H X) : DivisorRemainderWindow τ β b J X := by
   let R := ⌈X⌉₊
   have hR : 1 ≤ (R : ℝ) := hX.trans (Nat.le_ceil X)
   have hσ : 1 - b / Real.log R ≤ 1 := sub_le_self _ (div_nonneg hb (Real.log_nonneg hR))
   intro x hxl hxu n hn hprod hav
-  have havH (e) (he : e ∈ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H
-      (1 - b / Real.log R)) : ¬e ∣ n := by
+  have havH (e)
+    (he :
+      e ∈
+        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H (1 - b / Real.log R)) :
+    ¬e ∣ n := by
     obtain ⟨q, χ, ρ, rfl, hne, hp, hz, hr, ht⟩ :=
       DirichletLFunction.LogFreeDensity.exceptional_at_height_zero hσ he
-    exact hav _ (DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hne hz hr
-      (ht.trans (Nat.cast_le.mpr hHJ)))
+    exact
+      hav _
+        (DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hne hz hr
+          (ht.trans (Nat.cast_le.mpr hHJ)))
   apply le_trans _ (h x hxl hxu n hn hprod havH)
   apply Finset.sum_le_sum_of_subset_of_nonneg
   · intro o ho
     obtain ⟨hs, hr, ht⟩ := Finset.mem_filter.mp ho
     exact Finset.mem_filter.mpr ⟨hs, hr, ht.imp_right (fun hh ↦ (Nat.cast_le.mpr hHJ).trans_lt hh)⟩
   · intro o _ _
-    exact div_nonneg (Real.rpow_nonneg ((Real.rpow_nonneg (zero_le_one.trans hX) _).trans hxl) _)
-      (norm_nonneg _)
+    exact
+      div_nonneg (Real.rpow_nonneg ((Real.rpow_nonneg (zero_le_one.trans hX) _).trans hxl) _)
+        (norm_nonneg _)
 
 /-- The eventual window condition for every positive natural height is equivalent
 to its single height-one instance, with a possibly height-dependent starting scale. -/
@@ -1217,25 +1262,49 @@ theorem divisor_remainder_all_heights_iff {τ β b : ℝ} (hb : 0 ≤ b) :
 
 /-- For sufficiently large scales, controlling only the intersection of the two residual
 packets by x/11520 gives the progression theta lower bound outside the exceptional conductors. -/
-theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b) :
-    ∃ H : ℕ, 0 < H ∧ ∃ X : ℝ, 8 ≤ X ∧ ∀ᶠ R : ℕ in Filter.atTop, ∀ x : ℝ, X ≤ x →
-      x + 3 ≤ (R : ℝ) ^ k → ∀ (n : ℕ) [NeZero n], n ≤ R → (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
-      (∀ e ∈ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H
-        (1 - b / Real.log R), ¬e ∣ n) →
-      let S := (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ (⌈x⌉₊ + 2)).filter
-        (fun o ↦ o.1.val + 1 ∣ n)
-      let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
-      (∑ o ∈ S.filter (fun o ↦ (v o).re < 1 - b / Real.log R ∧
-        (β < (v o).re ∨ H < |(v o).im|) ∧ (739 / 1250 < (v o).re ∨
-          Real.log (o.1.val + 1 : ℕ) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)), x ^ (v o).re / ‖v o‖)
-          ≤ x / 11520 →
-      ∀ a : ℕ, a.Coprime n → x / (2 * (n.totient : ℝ)) ≤ thetaInProgressionReal x n a := by
+theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b) :
+    ∃ H : ℕ,
+      0 < H ∧
+        ∃ X : ℝ,
+          8 ≤ X ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              ∀ x : ℝ,
+                X ≤ x →
+                  x + 3 ≤ (R : ℝ) ^ k →
+                    ∀ (n : ℕ) [NeZero n],
+                      n ≤ R →
+                        (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+                          (∀
+                              e ∈
+                                DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H
+                                  (1 - b / Real.log R),
+                              ¬e ∣ n) →
+                            let S :=
+                              (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ
+                                    (⌈x⌉₊ + 2)).filter
+                                (fun o ↦ o.1.val + 1 ∣ n)
+                            let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
+                            (∑
+                                  o ∈
+                                    S.filter
+                                      (fun o ↦
+                                        (v o).re < 1 - b / Real.log R ∧
+                                          (β < (v o).re ∨ H < |(v o).im|) ∧
+                                          (739 / 1250 < (v o).re ∨
+                                            Real.log (o.1.val + 1 : ℕ) <
+                                              (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
+                                  x ^ (v o).re / ‖v o‖) ≤
+                                x / 11520 →
+                              ∀ a : ℕ,
+                                a.Coprime n →
+                                  x / (2 * (n.totient : ℝ)) ≤ thetaInProgressionReal x n a := by
   classical
   obtain ⟨H, hH, Y, hY, hf⟩ := theta_of_divisor_remainder (k := k) hlo hτ hβ hb
-  obtain ⟨V, hV⟩ := Filter.eventually_atTop.mp
-    (DirichletLFunction.LogFreeDensity.log_height_remainder
-      (by norm_num only : (0 : ℝ) < 1 / 11520))
+  obtain ⟨V, hV⟩ :=
+    Filter.eventually_atTop.mp
+      (DirichletLFunction.LogFreeDensity.log_height_remainder
+        (by norm_num only : (0 : ℝ) < 1 / 11520))
   refine ⟨H, hH, max Y V, hY.trans (le_max_left _ _), ?_⟩
   filter_upwards [hf] with R hR
   intro x hx hr n _ hn hm hav S v hrest
@@ -1244,10 +1313,12 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ)
     (v o).re < 1 - b / Real.log R ∧ (β < (v o).re ∨ H < |(v o).im|)
   have hs := Finset.filter_subset p S
   have hsub := hs.trans (Finset.filter_subset _ _)
-  have h := hV x ((le_max_right Y V).trans hx) (S.filter p) (Nat.pos_of_ne_zero (NeZero.ne n))
-    hsub (fun o ho ↦ (Finset.mem_filter.mp (hs ho)).2) hm
-    (fun o ho ↦ hlo.trans (DirichletLFunction.LogFreeDensity.occurrence_re_ge
-      (by linarith only [hτ]) (hsub ho)))
+  have h :=
+    hV x ((le_max_right Y V).trans hx) (S.filter p) (Nat.pos_of_ne_zero (NeZero.ne n)) hsub
+      (fun o ho ↦ (Finset.mem_filter.mp (hs ho)).2) hm
+      (fun o ho ↦
+        hlo.trans
+          (DirichletLFunction.LogFreeDensity.occurrence_re_ge (by linarith only [hτ]) (hsub ho)))
   dsimp only at *
   simp only [S, p, v, Finset.filter_filter, and_assoc] at h hrest ⊢
   linarith only [h, hrest]
@@ -1257,25 +1328,38 @@ rectangles by x/11520, uniformly in the admissible scales and levels. -/
 def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) : Prop :=
   let R := ⌈X⌉₊
   let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight R H (1 - b / Real.log R)
-  ∀ (x : ℝ), X ^ (1 - 83 / 200 : ℝ) ≤ x → x ≤ X → ∀ n : ℕ, 0 < n →
-    (n : ℝ) * X ^ (1 - 83 / 200 : ℝ) ≤ x → (∀ e ∈ E, ¬e ∣ n) →
-    let S := (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ (⌈x⌉₊ + 2)).filter
-      (fun o ↦ o.1.val + 1 ∣ n)
-    let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
-    (∑ o ∈ S.filter (fun o ↦ (v o).re < 1 - b / Real.log R ∧
-      (β < (v o).re ∨ H < |(v o).im|) ∧ (739 / 1250 < (v o).re ∨
-        Real.log (o.1.val + 1 : ℕ) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
-      x ^ (v o).re / ‖v o‖) ≤ x / 11520
+  ∀ (x : ℝ),
+    X ^ (1 - 83 / 200 : ℝ) ≤ x →
+      x ≤ X →
+        ∀ n : ℕ,
+          0 < n →
+            (n : ℝ) * X ^ (1 - 83 / 200 : ℝ) ≤ x →
+              (∀ e ∈ E, ¬e ∣ n) →
+                let S :=
+                  (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ (⌈x⌉₊ + 2)).filter
+                    (fun o ↦ o.1.val + 1 ∣ n)
+                let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
+                (∑
+                    o ∈
+                      S.filter
+                        (fun o ↦
+                          (v o).re < 1 - b / Real.log R ∧
+                            (β < (v o).re ∨ H < |(v o).im|) ∧
+                            (739 / 1250 < (v o).re ∨
+                              Real.log (o.1.val + 1 : ℕ) < (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
+                    x ^ (v o).re / ‖v o‖) ≤
+                  x / 11520
 
 /-- At large scales the smaller residual packet supplies the full divisor remainder
 window. The absorbed logarithmic strip uses the other half of the x/5760 budget. -/
 theorem divisor_window_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ ≤ 1) (H : ℕ) :
-    ∀ᶠ X : ℝ in Filter.atTop, LogHeightRemainderWindow τ β b H X →
-      DivisorRemainderWindow τ β b H X := by
+    ∀ᶠ X : ℝ in Filter.atTop,
+      LogHeightRemainderWindow τ β b H X → DivisorRemainderWindow τ β b H X := by
   classical
-  obtain ⟨Y, hY⟩ := Filter.eventually_atTop.mp
-    (DirichletLFunction.LogFreeDensity.log_height_remainder
-      (by norm_num only : (0 : ℝ) < 1 / 11520))
+  obtain ⟨Y, hY⟩ :=
+    Filter.eventually_atTop.mp
+      (DirichletLFunction.LogFreeDensity.log_height_remainder
+        (by norm_num only : (0 : ℝ) < 1 / 11520))
   have hp : (0 : ℝ) < 1 - 83 / 200 := by norm_num only
   filter_upwards [(tendsto_rpow_atTop hp).eventually_ge_atTop (max Y 1)] with X hX
   intro hlog x hxl hxu n hn hprod hav
@@ -1287,20 +1371,22 @@ theorem divisor_window_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (h�
       _ ≤ (n : ℝ) * X ^ (1 - 83 / 200 : ℝ) :=
         mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hx'.le hxu hp.le) (Nat.cast_nonneg n)
       _ ≤ x := hprod
-      _ = _ := by rw [← Real.rpow_add hx', show (83 / 200 + (1 - 83 / 200) : ℝ) = 1 by ring,
-        Real.rpow_one]
+      _ = _ := by
+        rw [← Real.rpow_add hx', show (83 / 200 + (1 - 83 / 200) : ℝ) = 1 by ring, Real.rpow_one]
   have hrest := hlog x hxl hxu n hn hprod hav
   let R := ⌈X⌉₊
   let v := @DirichletLFunction.LogFreeDensity.occurrenceValue R
-  let S := (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ (⌈x⌉₊ + 2)).filter
-    (fun o ↦ o.1.val + 1 ∣ n)
+  let S :=
+    (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ (⌈x⌉₊ + 2)).filter
+      (fun o ↦ o.1.val + 1 ∣ n)
   let p (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence R) :=
     (v o).re < 1 - b / Real.log R ∧ (β < (v o).re ∨ H < |(v o).im|)
   have hs := Finset.filter_subset p S
   have hsub := hs.trans (Finset.filter_subset _ _)
-  have h := hY x ((le_max_left Y 1).trans (hX.trans hxl)) (S.filter p) hn hsub
-    (fun o ho ↦ (Finset.mem_filter.mp (hs ho)).2) hm
-    (fun o ho ↦ hlo.trans (DirichletLFunction.LogFreeDensity.occurrence_re_ge hτ (hsub ho)))
+  have h :=
+    hY x ((le_max_left Y 1).trans (hX.trans hxl)) (S.filter p) hn hsub
+      (fun o ho ↦ (Finset.mem_filter.mp (hs ho)).2) hm
+      (fun o ho ↦ hlo.trans (DirichletLFunction.LogFreeDensity.occurrence_re_ge hτ (hsub ho)))
   dsimp only at hrest ⊢
   simp only [S, p, v, R, Finset.filter_filter, and_assoc] at h hrest ⊢
   linarith only [h, hrest]

@@ -545,13 +545,13 @@ theorem exists_full_divisor_data_of_p2_primorial {c₀ : ℝ} {J R : ℕ} (hc₀
 /-- At the GRH seed parameters, the logarithmic concentration scale is bounded
 by integer arithmetic in the factor count, the starting scale, and the tail cutoff. -/
 theorem p2_log_gap_integer_bound (w U H : ℕ) :
-    p2LogGapStart (1 / 128) 1 w U H ≤
-      max U (5120 * max (40 * (w + 21) + 1) (max H 2)) := by
+    p2LogGapStart (1 / 128) 1 w U H ≤ max U (5120 * max (40 * (w + 21) + 1) (max H 2)) := by
   let C := 40 * (1 : ℝ) * ((2 : ℝ) ^ w + 1) / (1 / 128)
   let K := max (40 * (w + 21) + 1) (max H 2)
   have hp : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num only)
   have hpow : (1 : ℝ) ≤ 2 ^ w := one_le_pow₀ (by norm_num only)
-  have hc : 1 ≤ C := by dsimp only [C]; linarith only [hpow]
+  have hc : 1 ≤ C := by
+    dsimp only [C]; linarith only [hpow]
   have hu : C ≤ (2 : ℝ) ^ (w + 14) := by
     rw [pow_add]; dsimp only [C]; norm_num only; linarith only [hpow]
   have hl := Real.log_le_log (zero_lt_one.trans_le hc) hu
@@ -559,8 +559,7 @@ theorem p2_log_gap_integer_bound (w U H : ℕ) :
   have hd : 7 + |Real.log C| / Real.log 2 ≤ (w : ℝ) + 21 := by
     rw [abs_of_nonneg (Real.log_nonneg hc)]
     linarith only [(div_le_iff₀ hp).mpr hl]
-  have hK : max (40 * (7 + |Real.log C| / Real.log 2) * (1 : ℝ) + 1)
-      (max (H : ℝ) 2) ≤ (K : ℝ) := by
+  have hK : max (40 * (7 + |Real.log C| / Real.log 2) * (1 : ℝ) + 1) (max (H : ℝ) 2) ≤ (K : ℝ) := by
     dsimp only [K]
     push_cast
     exact max_le_max (by linarith only [hd]) le_rfl
@@ -572,8 +571,7 @@ theorem p2_log_gap_integer_bound (w U H : ℕ) :
     linarith only [Real.log_two_gt_d9]
   apply max_le_max le_rfl
   apply max_le
-  · exact (Nat.add_le_add_right hceil 1).trans
-      (htwo.trans (Nat.le_mul_of_pos_left K (by decide)))
+  · exact (Nat.add_le_add_right hceil 1).trans (htwo.trans (Nat.le_mul_of_pos_left K (by decide)))
   · apply Nat.ceil_le.mpr
     change _ ≤ ((5120 * K : ℕ) : ℝ)
     simp only [Nat.cast_mul, Nat.cast_ofNat]
