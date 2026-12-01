@@ -4982,4 +4982,616 @@ theorem free_cutoff_powers_exceed_target (C : ℝ) {T : ℝ} (hT : 1 ≤ T) :
   exact fourth_cutoff_power_floor (zero_lt_one.trans_le (le_max_left _ _)) hN
     (by linarith only [ha])
 
+/-- For a primitive character, completion by its inverse Gauss sum bounds any finite
+character sum by the sum of the norms of its additive Fourier sums over unit frequencies. -/
+theorem primitive_sum_fourier_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) (S : Finset ℕ) :
+    ‖∑ j ∈ S, χ j‖ * Real.sqrt q ≤
+      ∑ b : ZMod q, if IsUnit b then ‖∑ j ∈ S, ZMod.stdAddChar ((j : ZMod q) * b)‖ else 0 := by
+  classical
+  have hi : χ⁻¹.IsPrimitive := by
+    simpa only [DirichletCharacter.isPrimitive_def, DirichletCharacter.conductor_inv] using hχ
+  rw [← DirichletCharacter.norm_gaussSum_stdAddChar hi, ← norm_mul, Finset.sum_mul]
+  simp only [← show ∀ j : ℕ, gaussSum χ⁻¹ (ZMod.stdAddChar.mulShift (j : ZMod q)) =
+      χ j * gaussSum χ⁻¹ ZMod.stdAddChar from fun j ↦ by
+        rw [gaussSum_mulShift_of_isPrimitive _ hi, inv_inv]]
+  simp only [gaussSum, AddChar.mulShift_apply]
+  rw [Finset.sum_comm]
+  apply (norm_sum_le _ _).trans
+  refine Finset.sum_le_sum fun b _ ↦ ?_
+  rw [← Finset.mul_sum, norm_mul]
+  by_cases hb : IsUnit b
+  · rw [ite_eq_left hb]
+    exact mul_le_of_le_one_left (norm_nonneg _) (DirichletCharacter.norm_le_one _ _)
+  · rw [ite_eq_right hb, MulChar.map_nonunit _ hb, norm_zero, zero_mul]
+
+/-- A uniform bound on the additive prefix sums over unit frequencies controls the
+maximum over a primitive character's period, with the square-root Gauss normalization. -/
+theorem primitive_prefix_max_fourier_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hχ : χ.IsPrimitive) {B : ℝ} (hB : ∀ n < q, (∑ b : ZMod q, if IsUnit b then
+      ‖∑ j ∈ Finset.Icc 1 n, ZMod.stdAddChar ((j : ZMod q) * b)‖ else 0) ≤ B) :
+    characterPrefixMax χ ≤ B / Real.sqrt q := by
+  obtain ⟨n, hn, he⟩ := Finset.exists_mem_eq_sup' (Finset.nonempty_range_iff.mpr (NeZero.ne q))
+    (fun n : ℕ ↦ ‖∑ j ∈ Finset.Icc 1 n, χ j‖)
+  rw [show characterPrefixMax χ = _ from he]
+  exact (le_div_iff₀ (Real.sqrt_pos.2 (Nat.cast_pos.mpr (NeZero.pos q)))).2
+    ((primitive_sum_fourier_le χ hχ _).trans (hB n (Finset.mem_range.mp hn)))
+
+/-- At a nonzero frequency the geometric sum is bounded by twice the reciprocal
+chord length, uniformly in the endpoint of the interval. -/
+theorem additive_prefix_chord_le {q : ℕ} [NeZero q] {b : ZMod q} (hb : b ≠ 0) (n : ℕ) :
+    ‖∑ j ∈ Finset.Icc 1 n, ZMod.stdAddChar ((j : ZMod q) * b)‖ ≤
+      2 / ‖ZMod.stdAddChar b - 1‖ := by
+  let z := ZMod.stdAddChar b
+  have hz : ‖z‖ = 1 := Circle.norm_coe _
+  have hd : z ≠ 1 := fun h ↦ hb (ZMod.injective_stdAddChar
+    (h.trans (AddChar.map_zero_eq_one ZMod.stdAddChar).symm))
+  apply (le_div_iff₀ (norm_pos_iff.mpr (sub_ne_zero.mpr hd))).2
+  simp only [← nsmul_eq_mul, AddChar.map_nsmul_eq_pow, ← Finset.Ico_add_one_right_eq_Icc]
+  change ‖∑ j ∈ Finset.Ico 1 (n + 1), z ^ j‖ * ‖z - 1‖ ≤ 2
+  rw [← norm_mul, geom_sum_Ico_mul z (Nat.succ_le_succ (Nat.zero_le n))]
+  apply (norm_sub_le _ _).trans_eq
+  rw [norm_pow, norm_pow, hz, one_pow, one_pow]
+  norm_num only
+
+/-- Completing a primitive character sum over a period bounds its maximum by a
+single reciprocal-chord sum over the unit frequencies of the modulus. -/
+theorem primitive_prefix_chord_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) :
+    characterPrefixMax χ ≤ (∑ b : ZMod q, if IsUnit b then
+      2 / ‖ZMod.stdAddChar b - 1‖ else 0) / Real.sqrt q := by
+  let : Nontrivial (ZMod q) := ZMod.nontrivial_iff.mpr (ne_of_gt hq)
+  apply primitive_prefix_max_fourier_le χ hχ
+  intro n _
+  refine Finset.sum_le_sum fun b _ ↦ ?_
+  by_cases hb : IsUnit b
+  · simpa only [ite_eq_left hb] using additive_prefix_chord_le hb.ne_zero n
+  · simp only [ite_eq_right hb, le_refl]
+
+/-- The chord of the standard additive character dominates four times the
+distance of its normalized representative to the nearest endpoint of the unit interval. -/
+theorem stdAddChar_chord_lower {q : ℕ} [NeZero q] (b : ZMod q) :
+    let t := (b.val : ℝ) / q
+    4 * min t (1 - t) ≤ ‖ZMod.stdAddChar b - 1‖ := by
+  intro t
+  have ht : 0 ≤ t := by dsimp only [t]; positivity
+  have ht' : t ≤ 1 := (div_le_one (Nat.cast_pos.mpr (NeZero.pos q))).2
+    (Nat.cast_le.mpr b.val_lt.le)
+  have half (u : ℝ) (hu : 0 ≤ u) (hu' : u ≤ 1 / 2) : 2 * u ≤ Real.sin (Real.pi * u) := by
+    have hh := Real.mul_le_sin (mul_nonneg Real.pi_pos.le hu)
+      (show Real.pi * u ≤ Real.pi / 2 by
+        linarith only [mul_le_mul_of_nonneg_left hu' Real.pi_pos.le])
+    convert hh using 1
+    field_simp [Real.pi_ne_zero]
+  have hsin : 2 * min t (1 - t) ≤ Real.sin (Real.pi * t) := by
+    by_cases h : t ≤ 1 - t
+    · rw [min_eq_left h]
+      exact half t ht (by linarith only [h])
+    · rw [min_eq_right (le_of_not_ge h), ← Real.sin_pi_sub]
+      rw [← show Real.pi * (1 - t) = Real.pi - Real.pi * t by ring]
+      exact half _ (sub_nonneg.mpr ht') (by linarith only [h])
+  rw [ZMod.stdAddChar_apply, ZMod.toCircle_eq_circleExp, Circle.coe_exp, mul_comm _ Complex.I,
+    Complex.norm_exp_I_mul_ofReal_sub_one]
+  change _ ≤ ‖2 * Real.sin (2 * Real.pi * t / 2)‖
+  rw [show 2 * Real.pi * t / 2 = Real.pi * t by ring, Real.norm_eq_abs]
+  exact (by linarith only [hsin] : 4 * min t (1 - t) ≤ 2 * Real.sin (Real.pi * t)).trans
+    (le_abs_self _)
+
+/-- Bounding the reciprocal chord by the two endpoint reciprocals gives a
+harmonic majorant for every nonzero frequency. -/
+theorem reciprocal_chord_harmonic_le {q : ℕ} [NeZero q] {b : ZMod q} (hb : b ≠ 0) :
+    2 / ‖ZMod.stdAddChar b - 1‖ ≤ (q : ℝ) / 2 *
+      (1 / (b.val : ℝ) + 1 / ((q : ℝ) - b.val)) := by
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hv : 0 < (b.val : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero
+    (fun h ↦ hb (by simpa only [h, Nat.cast_zero] using (ZMod.natCast_zmod_val b).symm)))
+  have hd : 0 < (q : ℝ) - b.val := sub_pos.mpr (Nat.cast_lt.mpr b.val_lt)
+  have h := stdAddChar_chord_lower b
+  dsimp only at h
+  rw [show 1 - (b.val : ℝ) / q = (q - b.val) / q by field_simp] at h
+  by_cases hc : (b.val : ℝ) / q ≤ (q - b.val) / q
+  · rw [min_eq_left hc] at h
+    apply (div_le_div_of_nonneg_left (by norm_num only) (by positivity) h).trans
+    rw [mul_add]
+    apply le_add_of_le_of_nonneg _ (by positivity)
+    exact le_of_eq (by field_simp; ring)
+  · rw [min_eq_right (le_of_not_ge hc)] at h
+    apply (div_le_div_of_nonneg_left (by norm_num only) (by positivity) h).trans
+    rw [mul_add]
+    apply le_add_of_nonneg_of_le (by positivity)
+    exact le_of_eq (by field_simp; ring)
+
+/-- Summing reciprocal chord bounds over unit frequencies costs at most the
+modulus times the harmonic sum over its nonzero representatives. -/
+theorem chord_sum_harmonic_le {q : ℕ} [NeZero q] (hq : 1 < q) :
+    (∑ b : ZMod q, if IsUnit b then 2 / ‖ZMod.stdAddChar b - 1‖ else 0) ≤
+      q * (∑ j ∈ Finset.range q, 1 / (j : ℝ)) := by
+  classical
+  let : Nontrivial (ZMod q) := ZMod.nontrivial_iff.mpr (ne_of_gt hq)
+  let f (b : ZMod q) := 1 / (b.val : ℝ)
+  have hsum : (∑ b : ZMod q, f b) ≤ ∑ j ∈ Finset.range q, 1 / (j : ℝ) := by
+    apply Finset.sum_le_sum_of_injOn ZMod.val (ZMod.val_injective q).injOn
+    · intro j hj
+      obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hj
+      exact Finset.mem_range.mpr b.val_lt
+    · exact fun _ _ ↦ le_rfl
+    · exact fun _ _ _ ↦ by positivity
+  have hn := Equiv.sum_comp (Equiv.neg (ZMod q)) f
+  change (∑ b : ZMod q, f (-b)) = ∑ b : ZMod q, f b at hn
+  calc
+    _ ≤ ∑ b : ZMod q, (q : ℝ) / 2 * (f b + f (-b)) := by
+      refine Finset.sum_le_sum fun b _ ↦ ?_
+      by_cases hb : IsUnit b
+      · let : NeZero b := ⟨hb.ne_zero⟩
+        simpa only [ite_eq_left hb, f, ZMod.val_neg_of_ne_zero, Nat.cast_sub b.val_lt.le]
+          using reciprocal_chord_harmonic_le hb.ne_zero
+      · rw [ite_eq_right hb]
+        dsimp only [f]
+        positivity
+    _ = q * ∑ b : ZMod q, f b := by
+      rw [← Finset.mul_sum, Finset.sum_add_distrib, hn]
+      ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg q)
+
+/-- A primitive character modulo q greater than one has maximum prefix sum
+at most the square root of q times the harmonic sum through q minus one. -/
+theorem primitive_prefix_harmonic_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) :
+    characterPrefixMax χ ≤ Real.sqrt q * (∑ j ∈ Finset.range q, 1 / (j : ℝ)) := by
+  apply (primitive_prefix_chord_le hq χ hχ).trans
+  apply (div_le_div_of_nonneg_right (chord_sum_harmonic_le hq) (Real.sqrt_nonneg _)).trans_eq
+  rw [mul_div_right_comm, Real.div_sqrt]
+
+/-- The primitive character prefix maximum satisfies an explicit Pólya–Vinogradov
+bound with coefficient one on the logarithm of the modulus. -/
+theorem primitive_prefix_log_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) :
+    characterPrefixMax χ ≤ Real.sqrt q * (1 + Real.log q) := by
+  apply (primitive_prefix_harmonic_le hq χ hχ).trans
+  apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
+  have hh : (∑ j ∈ Finset.Icc 1 q, 1 / (j : ℝ)) ≤ 1 + Real.log q := by
+    simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, one_div]
+      using harmonic_le_one_add_log q
+  apply le_trans _ hh
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_range.mpr (Nat.zero_lt_of_lt hq) : 0 ∈ Finset.range q)]
+  simp only [Nat.cast_zero, div_zero, add_zero]
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro i hi
+    obtain ⟨hi₀, hiq⟩ := Finset.mem_erase.mp hi
+    exact Finset.mem_Icc.mpr ⟨Nat.pos_of_ne_zero hi₀, (Finset.mem_range.mp hiq).le⟩
+  · exact fun _ _ _ ↦ by positivity
+
+/-- At level greater than one the principal character has strictly smaller conductor. -/
+private theorem primitive_ne_principal {q : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) : χ ≠ 1 := by
+  rintro rfl
+  exact (ne_of_lt hq) (DirichletCharacter.conductor_one.symm.trans
+    ((DirichletCharacter.isPrimitive_def _).mp hp))
+
+/-- For a finite family of primitive characters, Fourier completion bounds the Abel
+remainder in the integrated fourth moment by a square-root modulus times a logarithm
+before taking the fourth power. -/
+theorem primitive_LFunction_fourth_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
+    {a T : ℝ} (ha : 1 / 2 ≤ a) (hT : 1 ≤ T) (S : Finset (DirichletCharacter ℂ q))
+    (hp : ∀ χ ∈ S, χ.IsPrimitive) :
+    let E := Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    (∑ χ ∈ S, ∫ t in (-T)..T, ‖χ.LFunction ⟨a, t⟩‖ ^ 4) ≤
+      8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+        ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+          (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) + S.card * (2 * T * E ^ 4)) := by
+  intro E
+  apply (LFunction_fourth_prefix_max_le hq hN ha hT S
+    (fun χ hχ ↦ primitive_ne_principal hq (hp χ hχ))).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  refine add_le_add le_rfl ?_
+  rw [← nsmul_eq_mul, ← Finset.sum_const]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  have hb : 0 ≤ characterPrefixMax χ := by
+    obtain ⟨n, _, he⟩ := Finset.exists_mem_eq_sup' (Finset.nonempty_range_iff.mpr (NeZero.ne q))
+      (fun n : ℕ ↦ ‖∑ j ∈ Finset.Icc 1 n, χ j‖)
+    rw [show characterPrefixMax χ = _ from he]
+    exact norm_nonneg _
+  have ha₀ : 0 < a := by linarith only [ha]
+  have hh : 0 ≤ 1 + (a + T) / a := by positivity
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply pow_le_pow_left₀ (mul_nonneg (mul_nonneg hb (by positivity)) hh)
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (primitive_prefix_log_le hq χ (hp χ hχ)) (by positivity)) hh
+
+/-- For nonprincipal characters and zeros in the strip, bound the central windows
+with multiplicity by the primitive fourth moment at any positive truncation length. -/
+theorem primitive_graham_window_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    {U V N : ℕ} (hN : 0 < N) (hU : 0 < U) (hUV : U ≤ V)
+    {a : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (S : Finset (DirichletCharacter ℂ q)) (hp : ∀ χ ∈ S, χ.IsPrimitive)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) {σ T r : ℝ} (hlo : 73 / 125 ≤ σ)
+    (hhi : σ ≤ 1) (hT : 1 ≤ T) (hr : 1 / 4 ≤ r)
+    (hZ : ∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let L := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ χ.LFunction ⟨a, t⟩
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let B := (⌈4 * r⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let E := Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-a) * (1 + (a + T) / a)
+    let F := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * T) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) +
+      S.card * (2 * T * E ^ 4))
+    (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ∫ t in (ρ.im - r)..(ρ.im + r), ‖L χ t * M χ t‖ ^ 2) ≤ B * Real.sqrt
+        (F * (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * T) *
+          (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) := by
+  intro L M B W E F
+  have hV := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans_le hUV))
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg (Real.log_nonneg (by
+    linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
+    (Real.log_nonneg (by norm_num only)))
+  apply (graham_window_of_L_fourth hq hU hUV ha ha' S
+    (fun χ hχ ↦ primitive_ne_principal hq (hp χ hχ)) Z hlo hhi hT hr hZ).trans
+  apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt _) hB
+  exact mul_le_mul_of_nonneg_right (primitive_LFunction_fourth_le hq hN ha hT S hp) (by positivity)
+
+/-- For primitive characters, bound the two translated intervals at distance d from
+each zero by the fourth moment on the enlarged height interval and the local zero count. -/
+theorem primitive_graham_shell_le {q U V N : ℕ} [NeZero q] (hq : 1 < q)
+    (hN : 0 < N) (hU : 0 < U) (hUV : U ≤ V) {a σ T d : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hd : 0 ≤ d)
+    (S : Finset (DirichletCharacter ℂ q)) (hpS : ∀ χ ∈ S, χ.IsPrimitive)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let H := T + 2 * d
+    let E := Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-a) * (1 + (a + H) / a)
+    let F := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * H) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) + S.card * (2 * H * E ^ 4))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+      ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+        (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+    let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ((∫ t in (ρ.im - 2 * d)..(ρ.im - d), f χ t) +
+          ∫ t in (ρ.im + d)..(ρ.im + 2 * d), f χ t)) ≤
+        (2 * B) * Real.sqrt
+          (F *
+            (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * H) *
+              (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) := by
+  classical
+  intro H E F W B M f hZ
+  have hH : 1 ≤ H := by dsimp only [H]; linarith only [hT, hd]
+  have hlog : 0 ≤ Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) :=
+    Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog
+    (Real.log_nonneg (by norm_num only)))
+  have hS (χ) (hχ : χ ∈ S) : χ ≠ 1 := primitive_ne_principal hq (hpS χ hχ)
+  have hg := graham_product_fourth_moments U V a H (zero_le_one.trans hH) S hS
+  have hL := primitive_LFunction_fourth_le hq hN ha hH S hpS
+  have hM := graham_mollifier_fourth_le hU hUV ha ha' hH S
+  have hpos : 0 ≤ ∑ χ ∈ S, ∫ t in (-H)..H, ‖M χ t‖ ^ 4 := Finset.sum_nonneg fun χ _ ↦
+    intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hH)) (fun _ _ ↦ by positivity)
+  have hLpos := (Finset.sum_nonneg (fun χ (_ : χ ∈ S) ↦ intervalIntegral.integral_nonneg
+    (neg_le_self (zero_le_one.trans hH)) (fun t _ ↦
+      pow_nonneg (norm_nonneg (χ.LFunction ⟨a, t⟩)) 4))).trans hL
+  apply le_trans _ (mul_le_mul_of_nonneg_left (Real.le_sqrt_of_sq_le
+    (hg.trans (mul_le_mul hL hM hpos hLpos))) (mul_nonneg (by norm_num only) hB))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  have hχ' : χ ≠ 1 := primitive_ne_principal hq (hpS χ hχ)
+  have hz : Continuous (fun t : ℝ ↦ (⟨a, t⟩ : ℂ)) := by
+    have h : Continuous (fun t : ℝ ↦ (a : ℂ) + (t : ℂ) * Complex.I) := by fun_prop
+    exact h.congr (fun t ↦ Complex.re_add_im (⟨a, t⟩ : ℂ))
+  have hc := (differentiable_graham_mollifier χ U V 0).continuous.comp hz
+  have hm : Continuous (M χ) := by simpa only [Function.comp_def, zero_add, M] using hc
+  have hf : Continuous (f χ) :=
+    ((((χ.differentiable_LFunction hχ').continuous.comp hz).mul hm).norm.pow 2)
+  have hp (t : ℝ) : 0 ≤ f χ t := sq_nonneg _
+  let I := ∫ t in (-H)..H, f χ t
+  have hI : 0 ≤ I := intervalIntegral.integral_nonneg (by linarith only [hH]) (fun t _ ↦ hp t)
+  have hm' := wide_window_order_le (R := T) hq hχ' (Z χ) hlo hhi (by linarith only [hT])
+    (hZ χ hχ) 0
+  rw [Finset.filter_eq_self.mpr (fun ρ hρ ↦ by
+    rw [sub_zero]
+    linarith only [(hZ χ hχ ρ hρ).2.2.1])] at hm'
+  apply le_trans _ ((mul_le_mul_of_nonneg_right hm'
+    (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hI)).trans_eq
+    (show B * (2 * I) = 2 * B * I by ring))
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun ρ hρ ↦ mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+  have ht := (hZ χ hχ ρ hρ).2.2.1
+  have h₁ := neg_abs_le ρ.im
+  have h₂ := le_abs_self ρ.im
+  have hsub (x y : ℝ) (hx : -H ≤ x) (hxy : x ≤ y) (hy : y ≤ H) :
+      (∫ t in x..y, f χ t) ≤ I := intervalIntegral.integral_mono_interval hx hxy hy
+    (Filter.Eventually.of_forall hp) (hf.intervalIntegrable _ _)
+  dsimp only [H] at hsub
+  rw [two_mul I]
+  apply add_le_add <;> apply hsub <;> linarith only [ht, h₁, h₂, hd]
+
+/-- The second moment of the paired Perron integrals over one dyadic shell for primitive
+characters is bounded using the primitive fourth moment at any positive truncation length. -/
+theorem primitive_paired_shell_le {q U V X N : ℕ} [NeZero q] (hq : 1 < q)
+    (hN : 0 < N) (hU : 0 < U) (hUV : U ≤ V) {a σ T d : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hd : 0 < d) (hX : 0 < X) (has : a < σ)
+    (S : Finset (DirichletCharacter ℂ q)) (hpS : ∀ χ ∈ S, χ.IsPrimitive)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let H := T + 2 * d
+    let E := Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-a) * (1 + (a + H) / a)
+    let L := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * H) *
+      ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+        (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) + S.card * (2 * H * E ^ 4))
+    let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ‖(∫ y in (-2 * d)..(-d), F χ ρ y) + ∫ y in d..(2 * d), F χ ρ y‖ ^ 2) ≤
+        (2 * ((P / d ^ 2) ^ 2 * d)) * ((2 * B) * Real.sqrt
+          (L * (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * H) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V)))))) := by
+  classical
+  intro H E L W B P F hZ
+  let M := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦
+    ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n *
+      (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
+  let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
+  let c := 2 * ((P / d ^ 2) ^ 2 * d)
+  have hc : 0 ≤ c := by dsimp only [c]; positivity
+  apply le_trans _ (mul_le_mul_of_nonneg_left
+    (primitive_graham_shell_le hq hN hU hUV ha ha' hlo hhi hT hd.le S hpS Z hZ) hc)
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun χ hχ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun ρ hρ ↦ ?_
+  rw [mul_left_comm c]
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+  obtain ⟨hl, hh, _, _⟩ := hZ χ hχ ρ hρ
+  have hχ' : χ ≠ 1 := primitive_ne_principal hq (hpS χ hχ)
+  have hi := graham_dyadic_ray_energy hq hχ' hU hUV hX ρ
+    (show -1 < a - ρ.re by linarith only [ha, hh]) (sub_neg.mpr (has.trans_le hl))
+    ha (show ρ.re + (a - ρ.re) = a by ring) hd
+  apply hi.trans
+  have he := Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX : (1 : ℝ) ≤ X)
+    (show a - ρ.re ≤ a - σ by linarith only [hl])
+  have hn (l r : ℝ) (hlr : l ≤ r) : 0 ≤ ∫ t in l..r, f χ t :=
+    intervalIntegral.integral_nonneg hlr (fun _ _ ↦ sq_nonneg _)
+  apply mul_le_mul_of_nonneg_right _ (add_nonneg (hn _ _ (by linarith only [hd]))
+    (hn _ _ (by linarith only [hd])))
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  apply mul_le_mul_of_nonneg_right _ hd.le
+  exact pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
+
+/-- Upper bound for the paired-shell second moment at radius d and truncation N
+for a family of s primitive characters. -/
+noncomputable def primitiveShellBound (q U V s N : ℕ) (a T B P d : ℝ) : ℝ :=
+  let H := T + 2 * d
+  let E := Real.sqrt q * (1 + Real.log q) * (N : ℝ) ^ (-a) * (1 + (a + H) / a)
+  let L := 8 * (8 * Real.pi * (6 * (N ^ 2 : ℕ) + 4 * (2 + q) * H) *
+    ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 *
+    (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) + s * (2 * H * E ^ 4))
+  let W := Real.log ((V : ℝ) / U) * ((V : ℝ) ^ (1 - a) / (1 - a))
+  (2 * ((P / d ^ 2) ^ 2 * d)) * ((2 * B) * Real.sqrt
+          (L * (W ^ 2 * (8 * Real.pi * (6 * V + 4 * (2 + q) * H) *
+            (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))))
+
+/-- Choose a separate positive truncation on each of the first k paired shells of a
+primitive zero family, and sum the remaining Abel bounds geometrically. -/
+theorem primitive_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {a σ T R : ℝ} (ha : 1 / 2 ≤ a) (ha' : a < 1)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hT : 1 ≤ T) (hR : 0 < R) (hX : 0 < X)
+    (has : a < σ) (k : ℕ) (N : ℕ → ℕ) (hN : ∀ n, 0 < N n)
+    (Z : DirichletCharacter ℂ q → Finset ℂ) :
+    let S : Finset (DirichletCharacter ℂ q) := @Finset.erase _ (Classical.decEq _) Finset.univ 1
+    let A := @Finset.filter _ (fun χ : DirichletCharacter ℂ q ↦ χ.IsPrimitive)
+      (Classical.decPred _) S
+    let B := (⌈4 * T⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
+      Real.log (30 / 29))
+    let P := (X : ℝ) ^ (a - σ)
+    let K := 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) *
+      (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))
+    let F := fun (χ : DirichletCharacter ℂ q) (ρ : ℂ) (y : ℝ) ↦
+      grahamPerronIntegrand χ U V X ρ (((a - ρ.re : ℝ) : ℂ) + y * Complex.I)
+    (∀ χ ∈ S, ¬χ.IsPrimitive → Z χ = ∅) →
+    (∀ χ ∈ S, ∀ ρ ∈ Z χ, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
+      χ.completedLFunction ρ = 0) →
+      (∑ χ ∈ S, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+        ‖(∫ y in Set.Iic (-R), F χ ρ y) + ∫ y in Set.Ioi R, F χ ρ y‖ ^ 2) ≤
+        ((∑ n ∈ Finset.range k,
+          Real.sqrt (primitiveShellBound q U V A.card (N n) a T B P (2 ^ n * R))) +
+          Real.sqrt K * (Real.sqrt (shellMomentFactor q V a T (2 ^ k * R)) *
+            (1 - Real.sqrt (1 / 2))⁻¹)) ^ 2 := by
+  classical
+  intro S S₀ B P K F hempty hZ
+  let I := (χ : S) × (Z χ.val)
+  have sumI (f : DirichletCharacter ℂ q → ℂ → ℝ) :
+      (∑ i : I, f i.1 i.2) = ∑ χ ∈ S, ∑ ρ ∈ Z χ, f χ ρ := by
+    rw [Fintype.sum_sigma]
+    exact (Finset.sum_congr rfl (fun χ _ ↦ (Z χ.val).sum_coe_sort (f χ.val))).trans
+      (S.sum_coe_sort (fun χ ↦ ∑ ρ ∈ Z χ, f χ ρ))
+  let w := fun i : I ↦ (analyticOrderNatAt i.1.val.completedLFunction i.2.val : ℝ)
+  let d := fun n : ℕ ↦ (2 : ℝ) ^ n * R
+  let A := fun n (i : I) ↦ (∫ y in (-d (n + 1))..(-d n), F i.1 i.2 y) +
+    ∫ y in d n..d (n + 1), F i.1 i.2 y
+  let v := fun i : I ↦ (∫ y in Set.Iic (-R), F i.1 i.2 y) + ∫ y in Set.Ioi R, F i.1 i.2 y
+  have hv (i : I) : HasSum (fun n ↦ A n i) (v i) := by
+    obtain ⟨hl, hh, _⟩ := hZ i.1 i.1.property i.2 i.2.property
+    apply hasSum_dyadic_ray_pair _ hR
+    apply integrable_graham_perron_left hq (Finset.mem_erase.mp i.1.property).1 hU hUV hX
+    · linarith only [ha, hh]
+    · linarith only [has, hl]
+    · linarith only [ha]
+  have hV := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans_le hUV))
+  have hlog : 0 ≤ Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) :=
+    Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
+  have hB : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog
+    (Real.log_nonneg (by norm_num only)))
+  have hK : 0 ≤ K := by dsimp only [K]; positivity
+  have hb (n : ℕ) : Real.sqrt (∑ i, w i * ‖A n i‖ ^ 2) ≤
+      Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (d n)) := by
+    rw [← Real.sqrt_mul hK]
+    apply Real.sqrt_le_sqrt
+    have hd : 0 < d n := by dsimp only [d]; positivity
+    have hs := graham_paired_shell_moment_le hq hU hUV ha ha' hlo hhi hT hd hX has Z hZ
+    have hd' : d (n + 1) = 2 * d n := by dsimp only [d]; rw [pow_succ]; ring
+    simp only [A, w, hd', ← neg_mul]
+    rw [sumI (fun χ ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ‖(∫ y in (-2 * d n)..(-d n), F χ ρ y) + ∫ y in d n..(2 * d n), F χ ρ y‖ ^ 2)]
+    apply hs.trans_eq
+    dsimp only [K, P, B, shellMomentFactor]
+    field_simp [hd.ne']
+    ring
+  let g (n : ℕ) := if n < k then Real.sqrt (primitiveShellBound q U V S₀.card (N n) a T B P (d n))
+    else Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (d n))
+  have hnear (n : ℕ) : Real.sqrt (∑ i, w i * ‖A n i‖ ^ 2) ≤
+      Real.sqrt (primitiveShellBound q U V S₀.card (N n) a T B P (d n)) := by
+    apply Real.sqrt_le_sqrt
+    have hd : d (n + 1) = 2 * d n := by dsimp only [d]; rw [pow_succ]; ring
+    simp only [A, w, hd, ← neg_mul]
+    rw [sumI (fun χ ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+      ‖(∫ y in (-2 * d n)..(-d n), F χ ρ y) + ∫ y in d n..(2 * d n), F χ ρ y‖ ^ 2)]
+    have hp (χ) (hχ : χ ∈ S₀) := (Finset.mem_filter.mp hχ).2
+    apply le_trans _ (primitive_paired_shell_le hq (hN n) hU hUV ha ha' hlo hhi hT
+      (show 0 < d n by dsimp only [d]; positivity) hX has S₀ hp Z
+      (fun χ hχ ↦ hZ χ (Finset.mem_filter.mp hχ).1))
+    apply le_of_eq
+    apply (Finset.sum_subset (Finset.filter_subset _ S) _).symm
+    intro χ hχ hn
+    have he := hempty χ hχ (fun h ↦ hn (Finset.mem_filter.mpr ⟨hχ, h⟩))
+    rw [he, Finset.sum_empty]
+  have hdk : 0 < d k := by dsimp only [d]; positivity
+  obtain ⟨hs', hb'⟩ := shellMomentFactor_dyadic_sum q V ha ha'.le (zero_le_one.trans hT) hdk
+  have hshift (i : ℕ) : g (i + k) = Real.sqrt K *
+      Real.sqrt (shellMomentFactor q V a T (2 ^ i * d k)) := by
+    simp only [g, ite_eq_right (Nat.not_lt.mpr (Nat.le_add_left k i)), d, pow_add, mul_assoc]
+  have hgs : Summable g := (summable_nat_add_iff k).mp (by
+    simp_rw [hshift]
+    exact hs'.mul_left _)
+  have h := shell_family_moment_le w (fun _ ↦ Nat.cast_nonneg _) A v hv hgs (fun n ↦ by
+    by_cases hn : n < k
+    · simpa only [g, ite_eq_left hn] using hnear n
+    · simpa only [g, ite_eq_right hn] using hb n)
+  dsimp only [w, v] at h
+  rw [sumI (fun χ ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+    ‖(∫ y in Set.Iic (-R), F χ ρ y) + ∫ y in Set.Ioi R, F χ ρ y‖ ^ 2)] at h
+  apply h.trans
+  apply pow_le_pow_left₀ (tsum_nonneg (fun n ↦ by dsimp only [g]; split <;> positivity))
+  rw [← hgs.sum_add_tsum_nat_add k]
+  apply add_le_add
+  · exact Finset.sum_le_sum fun n hn ↦ le_of_eq (ite_eq_left (Finset.mem_range.mp hn))
+  · simp_rw [hshift]
+    rw [tsum_mul_left]
+    exact mul_le_mul_of_nonneg_left hb' (Real.sqrt_nonneg _)
+
+/-- At the left endpoint, a fourth-moment error coefficient at least q cubed forces
+the polynomial or central power to reach q for every positive truncation length. -/
+theorem primitive_central_power_floor {q a U X N Y : ℝ} (hq : 1 ≤ q) (hY : q ^ 3 ≤ Y)
+    (ha : 1 / 2 ≤ a) (ha' : a ≤ 73 / 125) (hN : 0 < N) (hU : 0 < U) (hUX : U ≤ X) :
+    let σ : ℝ := 73 / 125
+    let x := max N (Real.sqrt Y * N ^ (-2 * a))
+    q ≤ max (X * (U * U ^ (-2 * σ))) ((X ^ (a - σ)) ^ 2 * (x * Real.sqrt q)) := by
+  intro σ x
+  have hq₀ := zero_lt_one.trans_le hq
+  have hx := hU.trans_le hUX
+  by_cases h : q ^ (5 / 4 : ℝ) ≤ X
+  · apply le_trans _ (le_max_left _ _)
+    have hp := Real.rpow_le_rpow (Real.rpow_nonneg hq₀.le _) h
+      (by norm_num only [σ] : 0 ≤ 2 - 2 * σ)
+    rw [← Real.rpow_mul hq₀.le] at hp
+    have hu := Real.rpow_le_rpow_of_nonpos hU hUX (by norm_num only [σ] : 1 - 2 * σ ≤ 0)
+    have hh := mul_le_mul_of_nonneg_left hu hx.le
+    rw [mul_comm X, ← Real.rpow_add_one hx.ne'] at hh
+    rw [show U ^ (1 - 2 * σ) = U * U ^ (-2 * σ) by
+      rw [sub_eq_add_neg, Real.rpow_add hU, Real.rpow_one, neg_mul]] at hh
+    apply le_trans _ hh
+    apply le_trans _ (hp.trans_eq (by congr 1; ring))
+    exact (Real.rpow_one q).symm.le.trans (Real.rpow_le_rpow_of_exponent_le hq
+      (by norm_num only [σ]))
+  · apply le_trans _ (le_max_right _ _)
+    have hp := Real.rpow_le_rpow_of_nonpos hx (le_of_not_ge h) (sub_nonpos.mpr ha')
+    have he : 0 < 2 + 4 * a := by linarith only [ha]
+    have hy := (pow_pos hq₀ 3).trans_le hY
+    have hh : q ^ (3 * (1 / (2 + 4 * a))) ≤ x := by
+      apply le_trans _ (fourth_cutoff_power_floor hy hN (by linarith only [ha]))
+      rw [Real.rpow_mul hq₀.le, show (3 : ℝ) = (3 : ℕ) by norm_num only, Real.rpow_natCast]
+      exact Real.rpow_le_rpow (pow_nonneg hq₀.le _) hY (by positivity)
+    apply le_trans _ (mul_le_mul
+      (pow_le_pow_left₀ (Real.rpow_nonneg (Real.rpow_nonneg hq₀.le _) _) hp 2)
+      (mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg q)) (by positivity) (sq_nonneg _))
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hq₀.le,
+      ← Real.rpow_natCast _ 2, ← Real.rpow_mul hq₀.le, ← Real.rpow_add hq₀,
+      ← Real.rpow_add hq₀]
+    exact (Real.rpow_one q).symm.le.trans (Real.rpow_le_rpow_of_exponent_le hq (by
+      push_cast
+      have hlin : 5 / 4 - a ≤ 3 * (1 / (2 + 4 * a)) := by
+        rw [← div_eq_mul_one_div, le_div_iff₀ he]
+        nlinarith only [sq_nonneg (a - 1 / 2), ha]
+      linarith only [hlin, ha]))
+
+/-- At prime level the nonprincipal characters all have full conductor,
+so the primitive subfamily has exactly q minus two members. -/
+theorem prime_primitive_card {q : ℕ} [NeZero q] (hp : q.Prime) :
+    let S := @Finset.erase _ (Classical.decEq (DirichletCharacter ℂ q)) Finset.univ 1
+    (@Finset.filter _ (fun χ : DirichletCharacter ℂ q ↦ χ.IsPrimitive)
+      (Classical.decPred _) S).card = q - 2 := by
+  classical
+  intro S
+  rw [Finset.filter_eq_self.mpr (fun χ hχ ↦ (DirichletCharacter.isPrimitive_def _).2
+    ((Nat.dvd_prime hp).mp χ.conductor_dvd_level |>.resolve_left (fun h ↦
+      (Finset.mem_erase.mp hχ).1 (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h))))]
+  rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ← Nat.card_eq_fintype_card,
+    DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity, Nat.totient_prime hp,
+    Nat.sub_sub]
+
+/-- At prime level at least five, the full primitive family's Abel coefficient
+meets the cubic threshold in the central power obstruction. -/
+theorem prime_primitive_error_floor {q : ℕ} [NeZero q] (hp : q.Prime) (hq : 5 ≤ q)
+    {a T : ℝ} (ha : 0 < a) (hT : 1 ≤ T) :
+    let S := @Finset.erase _ (Classical.decEq (DirichletCharacter ℂ q)) Finset.univ 1
+    let A := @Finset.filter _ (fun χ : DirichletCharacter ℂ q ↦ χ.IsPrimitive)
+      (Classical.decPred _) S
+    let Q := Real.sqrt q * (1 + Real.log q) * (1 + (a + T) / a)
+    (q : ℝ) ^ 3 ≤ A.card * (2 * T * Q ^ 4) := by
+  intro S A Q
+  have hc : A.card = q - 2 := prime_primitive_card hp
+  have hq' : (5 : ℝ) ≤ q := by exact_mod_cast hq
+  have hl := Real.log_nonneg (show (1 : ℝ) ≤ q by linarith only [hq'])
+  have hQ : Real.sqrt q ≤ Q := by
+    apply le_trans (le_mul_of_one_le_right (Real.sqrt_nonneg _)
+      (by linarith only [hl] : 1 ≤ 1 + Real.log q))
+    apply le_mul_of_one_le_right (mul_nonneg (Real.sqrt_nonneg _) (by linarith only [hl]))
+    linarith only [div_nonneg (show 0 ≤ a + T by linarith only [ha, hT]) ha.le]
+  have hpow := pow_le_pow_left₀ (Real.sqrt_nonneg _) hQ 4
+  rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, Real.sq_sqrt (Nat.cast_nonneg q)] at hpow
+  have hcard : (q : ℝ) ≤ (A.card : ℝ) * (2 * T) := by
+    rw [hc, Nat.cast_sub (by exact le_trans (by decide : 2 ≤ 5) hq), Nat.cast_ofNat]
+    nlinarith only [hq', mul_nonneg (show 0 ≤ (q : ℝ) - 2 by linarith only [hq'])
+      (sub_nonneg.mpr hT)]
+  rw [← mul_assoc]
+  exact (show (q : ℝ) ^ 3 = q * (q : ℝ) ^ 2 by ring).le.trans
+    (mul_le_mul hcard hpow (sq_nonneg _) (by positivity))
+
+/-- For the full primitive family at prime level the left-endpoint obstruction holds
+for every positive truncation and every admissible pair of detector lengths. -/
+theorem prime_primitive_central_floor {q : ℕ} [NeZero q] (hp : q.Prime) (hq : 5 ≤ q)
+    {a T U X N : ℝ} (ha : 1 / 2 ≤ a) (has : a ≤ 73 / 125) (hT : 1 ≤ T)
+    (hN : 0 < N) (hU : 0 < U) (hUX : U ≤ X) :
+    let σ : ℝ := 73 / 125
+    let Q := Real.sqrt q * (1 + Real.log q) * (1 + (a + T) / a)
+    let Y := ((q - 2 : ℕ) : ℝ) * (2 * T * Q ^ 4)
+    (q : ℝ) ≤ max (X * (U * U ^ (-2 * σ)))
+      ((X ^ (a - σ)) ^ 2 * (max N (Real.sqrt Y * N ^ (-2 * a)) * Real.sqrt q)) := by
+  have h := prime_primitive_error_floor hp hq (by linarith only [ha] : 0 < a) hT
+  dsimp only at h
+  rw [prime_primitive_card hp] at h
+  exact primitive_central_power_floor (Nat.one_le_cast.mpr hp.one_le) h ha has hN hU hUX
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
