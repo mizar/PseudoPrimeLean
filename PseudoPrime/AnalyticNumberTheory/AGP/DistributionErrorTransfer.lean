@@ -415,14 +415,11 @@ theorem eventually_count_sum_at_divisor_scale {α : ℝ} (hα : α < 1)
   filter_upwards [hpow, Filter.eventually_gt_atTop (1 : ℝ)] with X hXY hX
   exact count_sum_at_divisor_scale hα hX hXY hY
 
-/-- Average a lower bound for the number of prime–divisor pairs over the
-positive quotient parameters. This applies to a prescribed set of divisors. -/
-theorem seed_primes_of_pair_count {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) (K T : ℕ)
+/-- A strict total progression count above K times T gives a common positive quotient
+with more than T distinct primes. Averaging the actual mass allows arbitrary divisor sets. -/
+theorem seed_primes_of_strict_mass {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) (K T : ℕ)
     (hD : ∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) (hK : X ^ (1 - α) ≤ (K : ℝ))
-    (hmargin : (↑(K * T) : ℝ) < ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X)
-    (htotal :
-      ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X ≤
-        ∑ d ∈ D, (primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d 1 : ℝ)) :
+    (hmass : K * T < ∑ d ∈ D, primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d 1) :
     ∃ k : ℕ,
       0 < k ∧
         k ≤ K ∧
@@ -450,18 +447,36 @@ theorem seed_primes_of_pair_count {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) (K 
     ext p
     simp only [Finset.mem_filter, Nat.mod_one, eq_self, and_true]
     exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1⟩, fun h => ⟨h.1, h.2.1, h.2.2, Nat.coprime_one_right _⟩⟩
-  let c := (X ^ (1 - α) / 2) / Real.log X
-  have hc : c * (D.card : ℝ) = ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X := by
-    rw [mul_comm c, mul_div_assoc]
+  let M := ∑ d ∈ D, primeCountInProgression (x d) d 1
+  have hne : D.Nonempty := by
+    by_contra! he
+    simp only [he, Finset.sum_empty, Nat.not_lt_zero] at hmass
+  have hc := div_mul_cancel₀ (M : ℝ) (Nat.cast_ne_zero.mpr hne.card_pos.ne')
   obtain ⟨k, hk, P, hP, hprimes⟩ :=
-    exists_prime_set_of_variable_coprime D x ⌊X⌋₊ K 1 1 1 T c (fun d hd => (hD d hd).1) hcut hcommon
-      ((show (↑((positiveCoprimeParameters 1 K).card * T) : ℝ) ≤ ↑(K * T) by
-            exact_mod_cast Nat.mul_le_mul_right T hcard).trans_lt
-        (hc ▸ hmargin))
-      (by simpa only [Nat.cast_sum, hcounts, hc] using htotal)
+    exists_prime_set_of_variable_coprime D x ⌊X⌋₊ K 1 1 1 T ((M : ℝ) / D.card)
+      (fun d hd => (hD d hd).1) hcut hcommon
+      (hc.symm ▸ Nat.cast_lt.mpr ((Nat.mul_le_mul_right T hcard).trans_lt hmass))
+      (by rw [hc]; simp only [M, hcounts, le_refl])
   obtain ⟨hk₁, hkK, _⟩ := mem_positiveCoprimeParameters.mp hk
   exact
     ⟨k, hk₁, hkK, P, hP, fun p hp => ⟨(hprimes p hp).1, (hprimes p hp).2.1, (hprimes p hp).2.2.2⟩⟩
+
+/-- Average a lower bound for the number of prime–divisor pairs over the
+positive quotient parameters. This applies to a prescribed set of divisors. -/
+theorem seed_primes_of_pair_count {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) (K T : ℕ)
+    (hD : ∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) (hK : X ^ (1 - α) ≤ (K : ℝ))
+    (hmargin : (↑(K * T) : ℝ) < ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X)
+    (htotal :
+      ((D.card : ℝ) * (X ^ (1 - α) / 2)) / Real.log X ≤
+        ∑ d ∈ D, (primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d 1 : ℝ)) :
+    ∃ k : ℕ,
+      0 < k ∧
+        k ≤ K ∧
+        ∃ P : Finset ℕ, T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d ∈ D, p = d * k + 1 := by
+  apply seed_primes_of_strict_mass hX D K T hD hK
+  exact_mod_cast (show (K * T : ℕ) < (↑(∑ d ∈ D,
+    primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d 1) : ℝ) by
+    simpa only [Nat.cast_sum] using hmargin.trans_le htotal)
 
 /-- Average the pointwise count over the positive quotient parameters to obtain one prime set. -/
 theorem seed_primes_at_divisor_scale {α : ℝ} (hα : α < 1) {X Y : ℝ} (hX : 1 < X)

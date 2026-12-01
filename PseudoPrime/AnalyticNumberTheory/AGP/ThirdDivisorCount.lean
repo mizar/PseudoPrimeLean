@@ -3900,4 +3900,27 @@ theorem eventually_eighths_sieve_subexp {ε : ℝ} (hε : 0 < ε) :
     ht.eventually_ge_atTop _, Filter.eventually_ge_atTop (5 : ℕ)] with z hscale hlog hz
   exact eighths_sieve_subexp_at hε hz hscale hlog
 
+/-- A strict progression mass above K times the seed size plus its small-prime
+allowance gives a squarefree seed with exactly s prime factors above c s.
+The common quotient bounds the Carmichael exponent through divisibility by k N. -/
+theorem exact_seed_of_strict_mass {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) {K N c s : ℕ}
+    (hc : 0 < c) (hs : 0 < s) (hN : 0 < N)
+    (hD : ∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) (hdN : ∀ d ∈ D, d ∣ N)
+    (hK : X ^ (1 - α) ≤ (K : ℝ))
+    (hmass : K * (s + Nat.primeCounting (c * s)) <
+      ∑ d ∈ D, primeCountInProgression ⌊(d : ℝ) * X ^ (1 - α)⌋₊ d 1) :
+    ∃ k L : ℕ, 0 < k ∧ k ≤ K ∧ Squarefree L ∧ L.primeFactors.card = s ∧
+      ArithmeticFunction.carmichael L ∣ k * N ∧ ∀ p ∈ L.primeFactors, c * s < p ∧ p ≤ ⌊X⌋₊ := by
+  obtain ⟨k, hk, hkK, S, hcard, hS⟩ := seed_primes_of_strict_mass hX D K _ hD hK hmass
+  have hprev (p : ℕ) (hp : p ∈ S) : p - 1 ∣ k * N := by
+    obtain ⟨d, hd, he⟩ := (hS p hp).2.2
+    rw [he, Nat.add_sub_cancel, Nat.mul_comm d k]
+    exact Nat.mul_dvd_mul_left k (hdN d hd)
+  obtain ⟨P, hPS, hPc, hcut, hsq, hfac, _, _, _, hlam, _⟩ :=
+    exists_exact_seed_modulus S c s (k * N) (k * N) hc hs (Nat.mul_pos hk hN) (le_refl _)
+      (fun p hp => (hS p hp).1) hprev hcard.le
+  refine ⟨k, P.prod id, hk, hkK, hsq, congrArg Finset.card hfac |>.trans hPc, hlam, ?_⟩
+  rw [hfac]
+  exact fun p hp => ⟨hcut p hp, (hS p (hPS hp)).2.1⟩
+
 end PseudoPrime.AnalyticNumberTheory.AGP
