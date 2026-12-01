@@ -995,4 +995,57 @@ theorem exists_exact_seed_modulus (S : Finset ℕ) (c s M R : ℕ) (hc : 0 < c) 
   · rw [hdata.2]; exact hrec
   · rw [hdata.2]; exact hshift
 
+/-- For `1 < y ≤ z`, charge the primes at most `y` to the trivial count
+`y` and each larger prime to its theta weight divided by `log y`. -/
+theorem prime_count_le_split {z : ℕ} {y : ℝ} (hy : 1 < y) (hyz : y ≤ z) :
+    (Nat.primeCounting z : ℝ) ≤ y + Chebyshev.theta z / Real.log y := by
+  let S := Nat.primesLE z
+  let A := Nat.primesLE ⌊y⌋₊
+  have hsub : A ⊆ S := Nat.primesLE_mono (Nat.floor_le_of_le hyz)
+  have hA : (A.card : ℝ) ≤ y := by
+    have hs : A ⊆ Finset.Ioc 0 ⌊y⌋₊ := fun p hp ↦
+      Finset.mem_Ioc.mpr ⟨(Nat.prime_of_mem_primesLE hp).pos, Nat.le_of_mem_primesLE hp⟩
+    have hcard := Finset.card_le_card hs
+    rw [Nat.card_Ioc, Nat.sub_zero] at hcard
+    exact
+      (show (A.card : ℝ) ≤ ⌊y⌋₊ by exact_mod_cast hcard).trans
+        (Nat.floor_le (zero_lt_one.trans hy).le)
+  have hlarge : ((S \ A).card : ℝ) * Real.log y ≤ Chebyshev.theta z := by
+    rw [Chebyshev.theta_eq_sum_primesLE_log, ← nsmul_eq_mul, ← Finset.sum_const]
+    refine
+      (Finset.sum_le_sum fun p hp ↦ ?_).trans
+        (Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset fun p hp _ ↦
+          Real.log_nonneg (by exact_mod_cast (Nat.one_lt_of_mem_primesLE hp).le))
+    have hp' := Nat.prime_of_mem_primesLE (Finset.mem_sdiff.mp hp).1
+    have hpy : ⌊y⌋₊ < p :=
+      lt_of_not_ge fun h ↦ (Finset.mem_sdiff.mp hp).2 (Nat.mem_primesLE.mpr ⟨h, hp'⟩)
+    exact Real.log_le_log (zero_lt_one.trans hy) (Nat.lt_of_floor_lt hpy).le
+  have hc : (S.card : ℝ) = ((S \ A).card : ℝ) + A.card := by
+    exact_mod_cast (Finset.card_sdiff_add_card_eq_card hsub).symm
+  rw [← Nat.primesLE_card_eq_primeCounting, show Nat.primesLE z = S from rfl, hc]
+  exact (add_le_add ((le_div_iff₀ (Real.log_pos hy)).mpr hlarge) hA).trans_eq (add_comm _ _)
+
+/-- For positive R, the threshold 4 times 4^(4R) suffices for the seed tail:
+the small primes and the Chebyshev bound on the remaining primes each cost at most n/4. -/
+theorem primeCounting_half_at {R n : ℕ} (hR : 0 < R) (hn : 4 * 4 ^ (4 * R) ≤ n) :
+    2 * Nat.primeCounting (R * n) ≤ n := by
+  let y : ℝ := 4 ^ (4 * R)
+  have hy : 1 < y := one_lt_pow₀ (by norm_num only : (1 : ℝ) < 4) (Nat.mul_pos (by decide) hR).ne'
+  have hsmall : 4 * y ≤ n := by dsimp only [y]; exact_mod_cast hn
+  have hz : n ≤ R * n := Nat.le_mul_of_pos_left n hR
+  have hyz : y ≤ (R * n : ℕ) := by
+    have h := (Nat.cast_le.mpr hz : (n : ℝ) ≤ (R * n : ℕ))
+    linarith only [hsmall, hy, h]
+  have h := prime_count_le_split hy hyz
+  have htheta := Chebyshev.theta_le_log4_mul_x (Nat.cast_nonneg (R * n))
+  have hl : Real.log y = (4 * (R : ℝ)) * Real.log 4 := by
+    rw [show y = (4 : ℝ) ^ (4 * R) from rfl, Real.log_pow, Nat.cast_mul, Nat.cast_ofNat]
+  have ht : Chebyshev.theta (R * n : ℕ) / Real.log y ≤ (n : ℝ) / 4 := by
+    apply (div_le_iff₀ (Real.log_pos hy)).mpr
+    rw [hl]
+    rw [Nat.cast_mul] at htheta ⊢
+    linarith only [htheta]
+  have hb : 2 * (Nat.primeCounting (R * n) : ℝ) ≤ n := by linarith only [h, ht, hsmall]
+  exact_mod_cast hb
+
 end PseudoPrime.AnalyticNumberTheory.AGP

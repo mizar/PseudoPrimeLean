@@ -62,36 +62,6 @@ theorem prime_count_log_lower_at (hRH : RiemannHypothesis) {z : ℕ} (hz : 0 < z
           linarith only [h, Nat.cast_nonneg (α := ℝ) z]).trans
       (Chebyshev.theta_le_pi_mul_log z)
 
-/-- For `1 < y ≤ z`, charge the primes at most `y` to the trivial count
-`y` and each larger prime to its theta weight divided by `log y`. -/
-private theorem prime_count_le_split {z : ℕ} {y : ℝ} (hy : 1 < y) (hyz : y ≤ z) :
-    (Nat.primeCounting z : ℝ) ≤ y + Chebyshev.theta z / Real.log y := by
-  let S := Nat.primesLE z
-  let A := Nat.primesLE ⌊y⌋₊
-  have hsub : A ⊆ S := Nat.primesLE_mono (Nat.floor_le_of_le hyz)
-  have hA : (A.card : ℝ) ≤ y := by
-    have hs : A ⊆ Finset.Ioc 0 ⌊y⌋₊ := fun p hp ↦
-      Finset.mem_Ioc.mpr ⟨(Nat.prime_of_mem_primesLE hp).pos, Nat.le_of_mem_primesLE hp⟩
-    have hcard := Finset.card_le_card hs
-    rw [Nat.card_Ioc, Nat.sub_zero] at hcard
-    exact
-      (show (A.card : ℝ) ≤ ⌊y⌋₊ by exact_mod_cast hcard).trans
-        (Nat.floor_le (zero_lt_one.trans hy).le)
-  have hlarge : ((S \ A).card : ℝ) * Real.log y ≤ Chebyshev.theta z := by
-    rw [Chebyshev.theta_eq_sum_primesLE_log, ← nsmul_eq_mul, ← Finset.sum_const]
-    refine
-      (Finset.sum_le_sum fun p hp ↦ ?_).trans
-        (Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset fun p hp _ ↦
-          Real.log_nonneg (by exact_mod_cast (Nat.one_lt_of_mem_primesLE hp).le))
-    have hp' := Nat.prime_of_mem_primesLE (Finset.mem_sdiff.mp hp).1
-    have hpy : ⌊y⌋₊ < p :=
-      lt_of_not_ge fun h ↦ (Finset.mem_sdiff.mp hp).2 (Nat.mem_primesLE.mpr ⟨h, hp'⟩)
-    exact Real.log_le_log (zero_lt_one.trans hy) (Nat.lt_of_floor_lt hpy).le
-  have hc : (S.card : ℝ) = ((S \ A).card : ℝ) + A.card := by
-    exact_mod_cast (Finset.card_sdiff_add_card_eq_card hsub).symm
-  rw [← Nat.primesLE_card_eq_primeCounting, show Nat.primesLE z = S from rfl, hc]
-  exact (add_le_add ((le_div_iff₀ (Real.log_pos hy)).mpr hlarge) hA).trans_eq (add_comm _ _)
-
 /-- Under RH, for natural scales with logarithm at least `10^19`, the
 weighted prime count is at most `(1 + 1/100000) * z`. Split the primes
 at `exp((1 - 1/1000000) * log z)` and absorb the small-prime term by Taylor. -/
