@@ -6,6 +6,9 @@ Authors: Mizar
 
 module
 
+import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.NumberTheory.LSeries.Nonvanishing
+
 public import Mathlib.Analysis.Complex.Basic
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPairCharacterData
 import Mathlib.Tactic.NormNum
@@ -522,5 +525,62 @@ public theorem fourth_root_eventually_eq {f g : ℂ → ℂ} {s : ℂ}
   have h : (f z - g z) * (f z + g z) * (f z ^ 2 + g z ^ 2) = 0 := by
     linear_combination hz
   exact sub_eq_zero.mp ((mul_eq_zero.mp ((mul_eq_zero.mp h).resolve_right hz₂)).resolve_right hz₁)
+
+private theorem regularized_zeta_analytic_at_one :
+    AnalyticAt ℂ (Function.update (fun s : ℂ ↦ (s - 1) * riemannZeta s) 1 1) 1 := by
+  let f := fun s : ℂ ↦ (s - 1) * riemannZeta s
+  have hlim : Filter.Tendsto f (nhdsWithin 1 ({1}ᶜ : Set ℂ)) (nhds 1) :=
+    riemannZeta_residue_one
+  have hbounded : {s : ℂ | ‖f s‖ < 2} ∈ nhdsWithin 1 ({1}ᶜ : Set ℂ) :=
+    hlim.norm.eventually (gt_mem_nhds (by norm_num only [norm_one]))
+  obtain ⟨U, hU, hsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hbounded
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hU
+  have hd : DifferentiableOn ℂ f (Metric.ball 1 r \ {1}) := by
+    intro s hs
+    have hn : s ≠ 1 := hs.2
+    exact ((differentiableAt_id.sub (differentiableAt_const _)).mul
+      (analyticOn_riemannZeta s hn).differentiableAt).differentiableWithinAt
+  have hb : BddAbove (norm ∘ f '' (Metric.ball 1 r \ {1})) := by
+    refine ⟨2, ?_⟩
+    rintro _ ⟨s, hs, rfl⟩
+    exact le_of_lt (hsub ⟨hball hs.1, hs.2⟩)
+  have h := Complex.differentiableOn_update_limUnder_of_bddAbove
+    (Metric.ball_mem_nhds 1 hr) hd hb
+  rw [hlim.limUnder_eq] at h
+  exact h.analyticOnNhd Metric.isOpen_ball 1 (Metric.mem_ball_self hr)
+
+/-- Removing the zeta pole at one gives a product with a nonzero analytic
+fourth root near one for three nonprincipal characters. -/
+public theorem pair_regularized_product_root {u v w : ℕ}
+    [NeZero u] [NeZero v] [NeZero w]
+    (a : DirichletCharacter ℂ u) (b : DirichletCharacter ℂ v) (c : DirichletCharacter ℂ w)
+    (ha : a ≠ 1) (hb : b ≠ 1) (hc : c ≠ 1) :
+    ∃ H : ℂ → ℂ, AnalyticAt ℂ H 1 ∧ H 1 ≠ 0 ∧
+      ∀ s ≠ 1, H s ^ 4 =
+        (s - 1) * riemannZeta s * a.LFunction s * b.LFunction s * c.LFunction s := by
+  let g := fun s : ℂ ↦ Function.update (fun z : ℂ ↦ (z - 1) * riemannZeta z) 1 1 s *
+    a.LFunction s * b.LFunction s * c.LFunction s
+  have hg : AnalyticAt ℂ g 1 := by
+    exact ((regularized_zeta_analytic_at_one.mul
+      ((DirichletCharacter.differentiable_LFunction ha).analyticAt 1)).mul
+      ((DirichletCharacter.differentiable_LFunction hb).analyticAt 1)).mul
+      ((DirichletCharacter.differentiable_LFunction hc).analyticAt 1)
+  have hn : g 1 ≠ 0 := by
+    simp only [g, Function.update_self, one_mul]
+    exact mul_ne_zero (mul_ne_zero
+      (a.LFunction_ne_zero_of_one_le_re (.inl ha) (by norm_num only [Complex.one_re]))
+      (b.LFunction_ne_zero_of_one_le_re (.inl hb) (by norm_num only [Complex.one_re])))
+      (c.LFunction_ne_zero_of_one_le_re (.inl hc) (by norm_num only [Complex.one_re]))
+  have hw : ((g 1) ^ (1 / 4 : ℂ)) ^ (4 : ℕ) = g 1 := by
+    rw [← Complex.cpow_mul_nat]
+    norm_num only [Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num only : (4 : ℂ) ≠ 0),
+      Complex.cpow_one]
+  obtain ⟨H, hH, _, he⟩ := analytic_fourth_root_near hg hn hw
+  refine ⟨H, hH, ?_, fun s hs ↦ ?_⟩
+  · intro h
+    have he₁ := he 1
+    rw [h, zero_pow (by decide : (4 : ℕ) ≠ 0)] at he₁
+    exact hn he₁.symm
+  · simpa only [g, Function.update_of_ne hs] using he s
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
