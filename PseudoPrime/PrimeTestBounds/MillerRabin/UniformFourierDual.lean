@@ -193,4 +193,71 @@ public theorem dual_pairing_norm_le {F W : ℝ → ℂ}
       simp only [norm_mul, mul_comm C]
       exact mul_le_mul_of_nonneg_left (hC x) (norm_nonneg _)
 
+/-- The rescaled dual weight, supported on the negative half-line and the
+interval up to `log (201 / 100)`. -/
+public noncomputable def dualWeight (t : ℝ) : ℂ :=
+  (Set.Iic (0 : ℝ)).indicator (fun s ↦ (Real.exp s : ℂ)) t -
+    (Set.Ioc (0 : ℝ) (Real.log (201 / 100))).indicator
+      (fun s ↦ (1 / 3 : ℂ) * (Real.exp s : ℂ)) t
+
+private theorem dual_weight_integrable : MeasureTheory.Integrable dualWeight := by
+  unfold dualWeight
+  apply MeasureTheory.Integrable.sub
+  · exact (MeasureTheory.integrable_indicator_iff measurableSet_Iic).2
+      (Complex.ofRealCLM.integrable_comp (integrableOn_exp_Iic (c := 0)))
+  · apply (MeasureTheory.integrable_indicator_iff measurableSet_Ioc).2
+    exact ((Complex.continuous_ofReal.comp Real.continuous_exp).const_mul _).integrableOn_Ioc
+
+private theorem dual_weight_transform (x : ℝ) :
+    ‖∫ t : ℝ, dualWeight t * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)‖ ≤ 199 / 300 := by
+  let b := Real.log (201 / 100)
+  let a : ℂ := 1 - ((2 * x : ℝ) : ℂ) * Complex.I
+  let P := fun t : ℝ ↦ Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)
+  have he (t : ℝ) : (Real.exp t : ℂ) * P t = Complex.exp (a * t) := by
+    rw [Complex.ofReal_exp, ← Complex.exp_add]
+    congr 1
+    dsimp only [P, a]
+    rw [Complex.ofReal_mul]
+    ring
+  let f := fun t : ℝ ↦ Complex.exp (a * t)
+  have ha : 0 < a.re := by
+    simp only [a, Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, zero_lt_one]
+  have h₁ := (MeasureTheory.integrable_indicator_iff measurableSet_Iic).2
+    (integrableOn_exp_mul_complex_Iic ha 0)
+  have hf : Continuous f := by fun_prop
+  have h₂ : MeasureTheory.Integrable ((Set.Ioc (0 : ℝ) b).indicator
+      (fun s ↦ (1 / 3 : ℂ) * f s)) :=
+    (MeasureTheory.integrable_indicator_iff measurableSet_Ioc).2
+      (hf.const_mul (1 / 3 : ℂ)).integrableOn_Ioc
+  have hEq (t : ℝ) : dualWeight t * P t =
+      (Set.Iic (0 : ℝ)).indicator f t -
+        (Set.Ioc (0 : ℝ) b).indicator (fun s ↦ (1 / 3 : ℂ) * f s) t := by
+    unfold dualWeight
+    change (_ - (Set.Ioc (0 : ℝ) b).indicator (fun s ↦ (1 / 3 : ℂ) * (Real.exp s : ℂ)) t) * P t = _
+    rw [sub_mul]
+    congr 1
+    · by_cases ht : t ∈ Set.Iic (0 : ℝ)
+      · simpa only [Set.indicator_of_mem ht] using he t
+      · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, zero_mul]
+    · by_cases ht : t ∈ Set.Ioc (0 : ℝ) b
+      · simp only [Set.indicator_of_mem ht, mul_assoc, he, f]
+      · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, zero_mul]
+  change ‖∫ t : ℝ, dualWeight t * P t‖ ≤ _
+  simp_rw [hEq]
+  rw [MeasureTheory.integral_sub h₁ h₂, MeasureTheory.integral_indicator measurableSet_Iic,
+    MeasureTheory.integral_indicator measurableSet_Ioc, MeasureTheory.integral_const_mul,
+    ← intervalIntegral.integral_of_le (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 201 / 100))]
+  have h := dual_integral_norm_le (2 * x)
+  dsimp only at h
+  rw [norm_mul, show ‖(2 : ℂ)‖ = 2 by norm_num only [Complex.norm_ofNat]] at h
+  linarith only [h]
+
+/-- Pairing an integrable input with the rescaled weight costs at most
+`199 / 300` times the input's L¹ norm. -/
+public theorem dual_weight_pairing_le {F : ℝ → ℂ} (hF : MeasureTheory.Integrable F) :
+    ‖∫ t : ℝ, dualWeight t * ∫ x : ℝ, F x * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)‖
+      ≤ (199 / 300 : ℝ) * ∫ x : ℝ, ‖F x‖ :=
+  dual_pairing_norm_le hF dual_weight_integrable dual_weight_transform
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
