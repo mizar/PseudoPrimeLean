@@ -422,4 +422,24 @@ theorem leastPassingCarmichael_le_class_products {ι : Type*} {W : Finset ℕ} (
   obtain ⟨n, hn, hpass⟩ := hw c hc V hV hK
   exact ((isLeast_passingCarmichael W hW).2 hpass).trans hn
 
+/-- The first-stage smooth primorial theta estimate at the stated rational parameters
+implies coefficient 2.25088 for the least Carmichael number passing every base in W. -/
+theorem leastPassingCarmichael_le_225088 (D : ℕ) :
+    let r : ℝ := 358709 / 1000000
+    let θ : ℝ := 433333 / 1000000
+    let ρ := r / θ + 1 / 10000000
+    (∀ᶠ z : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SmoothPrimorialTheta ρ θ D z) →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ j ∈ W, 0 < j),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  intro r θ ρ hs
+  obtain ⟨hent, hcoef⟩ := AnalyticNumberTheory.AGP.smooth_seed_margins_225088
+  have hc : (0 : ℝ) < 6526717 / 10000000 := by norm_num only
+  have hgood := AnalyticNumberTheory.AGP.good_divisors_of_smooth_theta
+    (by norm_num only [r] : 0 < r) (by norm_num only [r] : r < 1) hc hent
+    (by norm_num only [θ] : 0 < θ) (by norm_num only : (0 : ℝ) < 1 / 10000000) hs
+  obtain ⟨C, hC, hw⟩ := uniform_witness_of_good_theta hc (by norm_num only [ρ, r, θ] : 0 < ρ)
+    (by norm_num only [θ] : θ < 1) hcoef hgood
+  exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (hw W hW)⟩
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP

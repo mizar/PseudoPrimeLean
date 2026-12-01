@@ -4049,4 +4049,57 @@ theorem eventually_mixed_divisor_growth {a b : ℝ} (hb : 0 < b) (hba : b < a) (
     have h2 : 2 ≤ Real.exp 1 := by simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
     linarith only [hpow, hE', mul_le_mul_of_nonneg_left h2 (Real.exp_pos (B * Real.exp (b * w))).le]
 
+/-- A bounded exceptional family and the smooth primorial theta estimate give a good
+divisor family at every positive rate below entropy, after the logarithmic-square cutoff. -/
+theorem good_divisors_of_smooth_theta {r c θ η : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hc : 0 < c)
+    (he : c < seedEntropy r) (ht : 0 < θ) (hη : 0 < η) {D : ℕ}
+    (hs : ∀ᶠ z : ℕ in Filter.atTop, SmoothPrimorialTheta (r / θ + η) θ D z) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      let u := X ^ (1 - θ)
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∃ G : Finset ℕ, Real.exp (c * (z / Real.log z)) ≤ G.card ∧
+        (∀ d ∈ G, d ∣ N ∧ (d : ℝ) ≤ X ^ θ) ∧
+        ∀ d ∈ G, u / 2 ≤ thetaInProgressionReal ((d : ℝ) * u) d 1 := by
+  have hρ := add_pos (div_pos hr ht) hη
+  filter_upwards [hs, eventually_exceptional_seed_budget hr hr₁ hc he ht hη D,
+    eventually_smooth_cutoff_le hc, eventually_floor_exp_scale_ge hc,
+    Filter.eventually_ge_atTop (1 : ℕ),
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ).eventually_ge_atTop 1]
+    with z hθ hbudget hcut hfloor hz hlog
+  intro X u N
+  obtain ⟨E, hE, heE, hθ⟩ := hθ
+  let q := ⌊Real.exp (Real.log (z : ℝ) ^ 2)⌋₊
+  let T := ⌊Real.exp (c * (z / Real.log z))⌋₊
+  let F := exceptionalFreePartForModulus N E 1
+  let G := largeRestrictedDivisors F ⌊X ^ θ⌋₊ q
+  have hN := (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
+  have hsq := (NumberTheory.PrimeProducts.primeProductLE_data z).1
+  have hF := exceptionalFreePartForModulus_properties N E 1 hN hsq
+  have hmem (d : ℕ) (hd : d ∈ G) := (mem_largeRestrictedDivisors hF.1.ne_zero).mp hd
+  have hdN (d : ℕ) (hd : d ∈ G) := (hmem d hd).1.trans hF.2.2.1
+  have hsize (d : ℕ) (hd : d ∈ G) : (d : ℝ) ≤ X ^ θ :=
+    (Nat.cast_le.mpr (hmem d hd).2.1).trans (Nat.floor_le (Real.rpow_nonneg (Real.exp_pos _).le _))
+  refine ⟨G, ?_, fun d hd => ⟨hdN d hd, hsize d hd⟩, ?_⟩
+  · have hm := hbudget E hE T q (Nat.floor_le (Real.exp_pos _).le) hcut
+    have hsub := Nat.sub_le_iff_le_add.mp
+      (restrictedDivisors_card_sub_threshold_le_large F ⌊X ^ θ⌋₊ q)
+    have hsum := Nat.cast_le (α := ℝ).mpr hsub
+    simp only [Nat.cast_add, Nat.cast_one] at hsum
+    change 4 * (T : ℝ) * Real.log X + _ < _ at hm
+    change 1 ≤ (r / θ + η) * (z : ℝ) at hlog
+    have hl : 1 ≤ Real.log X := (Real.log_exp _).symm ▸ hlog
+    have hT : (1 : ℝ) ≤ T := Nat.one_le_cast.mpr (hz.trans hfloor)
+    have hprod := mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg (α := ℝ) T)
+    have htR := Nat.lt_floor_add_one (Real.exp (c * (z / Real.log z)))
+    change _ < (T : ℝ) + 1 at htR
+    change _ ≤ (G.card : ℝ) + _ at hsum
+    linarith only [htR, hprod, hT, hm, hsum]
+  · intro d hd
+    have hq := (Finset.mem_filter.mp hd).2
+    apply hθ d hq (hdN d hd) (fun p hp => primorial_factor_log_sq (hdN d hd) hq hp) (hsize d hd)
+    simpa only [mul_one] using exceptionalFreePartForModulus_divisors_avoid N E 1 hN hsq heE
+      (fun e hm h => (not_le_of_gt (heE e hm)) (Nat.le_of_dvd Nat.one_pos h))
+      (Nat.coprime_one_right N) d (hmem d hd).1
+
 end PseudoPrime.AnalyticNumberTheory.AGP
