@@ -1359,7 +1359,7 @@ packets by x/D for D greater than 5760 gives the theta bound outside the excepti
 theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
     (hβ : β < 11829397 / 20000000) (hb : 0 < b) (D : ℝ := 11520)
     (hD : 5760 < D := by norm_num only) (γ : ℝ := 11824397 / 20000000)
-    (hγ : γ < 11829397 / 20000000 := by norm_num only)
+    (hγ : γ < 11833547 / 20000000 := by norm_num only)
     (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
     ∃ H : ℕ,
       0 < H ∧
@@ -1459,7 +1459,7 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
 window. The discarded strip uses the positive difference between x/5760 and x/D. -/
 theorem divisor_window_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ ≤ 1) (H : ℕ)
     (D : ℝ := 11520) (hD : 5760 < D := by norm_num only) (γ : ℝ := 11824397 / 20000000)
-    (hγ : γ < 11829397 / 20000000 := by norm_num only)
+    (hγ : γ < 11833547 / 20000000 := by norm_num only)
     (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
     ∀ᶠ X : ℝ in Filter.atTop,
       LogHeightRemainderWindow τ β b H X D γ δ → DivisorRemainderWindow τ β b H X := by

@@ -1627,7 +1627,7 @@ theorem bounded_witness_231_of_log_height {τ β b D γ δ : ℝ}
     (hβ : β < 11829397 / 20000000) (hb : 0 < b)
     (hr : ∀ᶠ X : ℝ in Filter.atTop,
       AnalyticNumberTheory.AGP.LogHeightRemainderWindow τ β b 1 X D γ δ)
-    (hD : 5760 < D := by norm_num only) (hγ : γ < 11829397 / 20000000 := by norm_num only)
+    (hD : 5760 < D := by norm_num only) (hγ : γ < 11833547 / 20000000 := by norm_num only)
     (hδ : 0 < δ := by norm_num only) :
     ∀ᶠ B : ℕ in Filter.atTop,
       ∃ n : ℕ,
