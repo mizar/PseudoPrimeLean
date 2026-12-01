@@ -3319,6 +3319,163 @@ abbrev SeedDivisorTheta (u D : ℕ) : Prop :=
                   thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4)
                     (progressionCoprimeResidue d 4 3 hd4)
 
+/-- For arbitrary fixed positive selection rate, the logarithm squared of the rounded
+prime cutoff eventually fits the selected factor count at every nonnegative seed scale. -/
+theorem eventually_seed_log_sq_le_count {ρ b : ℝ} (hρ : 0 ≤ ρ) (hb : 0 < b) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      Real.log (x : ℝ) ^ 2 ≤ (⌊Real.exp (b * (z / Real.log z))⌋₊ : ℝ) := by
+  filter_upwards [eventually_floor_exp_scale_ge (b := b / 4) (div_pos hb (by norm_num only)),
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop ρ] with z hz hρz
+  let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+  let w := (z : ℝ) / Real.log z
+  have hX := Real.one_le_exp (mul_nonneg hρ (Nat.cast_nonneg z))
+  have hx : 0 < x := Nat.le_floor (by simpa only [Nat.cast_one] using hX : ((1 : ℕ) : ℝ) ≤ _)
+  have hl := Real.log_le_log (Nat.cast_pos.mpr hx) (Nat.floor_le (Real.exp_pos _).le)
+  rw [Real.log_exp] at hl
+  have hz' : (z : ℝ) ≤ Real.exp (b / 4 * w) :=
+    (Nat.cast_le.mpr hz).trans (Nat.floor_le (Real.exp_pos _).le)
+  have hp := pow_le_pow_left₀ (Nat.cast_nonneg z) hz' 4
+  rw [← Real.exp_natCast_mul, Nat.cast_ofNat, show (4 : ℝ) * (b / 4 * w) = b * w by ring] at hp
+  have hf : z ^ 4 ≤ ⌊Real.exp (b * w)⌋₊ := Nat.le_floor (by simpa only [Nat.cast_pow] using hp)
+  have hlog := hl.trans (mul_le_mul_of_nonneg_right hρz (Nat.cast_nonneg z))
+  calc
+    Real.log (x : ℝ) ^ 2 ≤ ((z : ℝ) * z) ^ 2 :=
+      pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hx)) hlog 2
+    _ = (z : ℝ) ^ 4 := by ring
+    _ ≤ _ := by exact_mod_cast hf
+
+/-- At a fixed seed scale, the divisor theta estimate restricted to the selected modulus
+and a binomial margin after bounded exclusions supply a common quotient and second-stage
+primes. The seed concentration bound is preserved. -/
+theorem exceptional_two_stage_at {B R : ℝ} {x s t D : ℕ} (hx₅₆ : 2 ^ 56 ≤ x)
+    (hs₂ : 2 ≤ s) (ht₂ : 2 ≤ t) (hsmooth : Real.log x ^ 2 ≤ (s : ℝ))
+    (hseed : ∃ L : ℕ, Squarefree L ∧ t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
+      (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (60 : ℝ)⁻¹ ∧
+      (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
+      ∀ p ∈ L.primeFactors, 60 * t < p ∧ p ≤ x)
+    (hfour : ∀ u : ℕ, x ≤ u → SeedDivisorTheta u D)
+    (hmargin : let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+      ∀ M e T q : ℕ, t ≤ 2 * M → e ≤ D → (T : ℝ) ≤ Real.exp (max B 1 * s) →
+        (q : ℝ) ≤ Real.exp (max B 1 * s) →
+        16 * (T : ℝ) * Real.log ((u ^ 5 : ℕ) : ℝ) + (q + 1 : ℝ) < ((M - e).choose s : ℝ)) :
+    let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+    ∀ T q : ℕ, (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+      ∃ L, 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ p ∈ L.primeFactors, p ≤ x) ∧
+        (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤ R ∧
+        ∃ k ∈ positiveCoprimeParameters L (u ^ 3), ∃ P : Finset ℕ, T < P.card ∧
+          ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
+            ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+  dsimp only at hmargin ⊢
+  intro T q hT hq
+  let v := ⌈Real.sqrt (x : ℝ)⌉₊
+  let u := v ^ s
+  have hx₀ : 0 < x := (by decide : 0 < (2 : ℕ) ^ 56).trans_le hx₅₆
+  have hv : Real.sqrt (x : ℝ) ≤ (v : ℝ) := Nat.le_ceil _
+  have hxsq : x ≤ v ^ 2 := by
+    have h := pow_le_pow_left₀ (Real.sqrt_nonneg (x : ℝ)) hv 2
+    rw [Real.sq_sqrt (Nat.cast_nonneg x)] at h
+    exact_mod_cast h
+  have hxu : x ≤ u :=
+    hxsq.trans
+      (Nat.pow_le_pow_right
+        (Nat.pos_of_ne_zero
+          (fun h => by
+            rw [h] at hxsq; exact (not_le_of_gt hx₀) hxsq))
+        hs₂)
+  obtain ⟨L, hsq, hhalf, hcard, hrec, hconcentration, hp⟩ := hseed
+  have hL4 : Nat.Coprime L 4 := by
+    by_contra hnot
+    obtain ⟨p, hpp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
+    have hcut := (hp p (Nat.mem_primeFactors.mpr ⟨hpp, hpL, hsq.ne_zero⟩)).1
+    have hp₄ := Nat.le_of_dvd (by decide : 0 < 4) hp4
+    omega
+  have hfac : 0 < L.primeFactors.card := by omega
+  obtain ⟨r, hr⟩ := Finset.card_pos.mp hfac
+  have hrData := Nat.mem_primeFactors.mp hr
+  have hrLarge : 4 < r := by
+    have := (hp r hr).1; omega
+  have hL : 2 < L :=
+    (by decide : 2 < 4).trans
+      (hrLarge.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hrData.2.1))
+  have hlamDvd := ArithmeticFunction.carmichael_dvd hrData.2.1
+  rw [ArithmeticFunction.carmichael_of_prime hrData.1] at hlamDvd
+  have hlamPos : 0 < ArithmeticFunction.carmichael L :=
+    Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
+      (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
+  have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
+    (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
+  let Q := max q ⌊Real.exp (s : ℝ)⌋₊
+  have hB' : Real.exp (B * s) ≤ Real.exp (max B 1 * s) :=
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg s))
+  have hs' : Real.exp (s : ℝ) ≤ Real.exp (max B 1 * s) :=
+    Real.exp_le_exp.mpr (le_mul_of_one_le_left (Nat.cast_nonneg s) (le_max_right _ _))
+  have hQ : (Q : ℝ) ≤ Real.exp (max B 1 * s) := by
+    rw [show Q = _ from rfl, Nat.cast_max]
+    exact max_le (hq.trans hB') ((Nat.floor_le (Real.exp_pos _).le).trans hs')
+  obtain ⟨E₂, hE₂, he₂, he₂₄, hθ₂⟩ :=
+    hfour u hxu x s L hs₂ rfl
+      hsmooth hsq hL4 (fun p h ↦ ⟨(Nat.mul_le_mul_left 60 hcard).trans_lt (hp p h).1, (hp p h).2⟩)
+  have hcount := hmargin L.primeFactors.card E₂.card T Q hhalf hE₂ (hT.trans hB') hQ
+  obtain ⟨k, hk, P, hP, hprimes⟩ :=
+    fixed_factor_second_stage_primes hx₀ hsq (fun p h ↦ (hp p h).2) hL4 E₂ Q s T he₂ he₂₄
+      (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu
+      (fun d hd hQd ↦ hθ₂ d hd ((le_max_right _ _).trans_lt hQd)) hcount
+  refine ⟨L, hL, hlam, fun p h ↦ (hp p h).2, hconcentration, k, hk, P, hP, fun p hm ↦ ?_⟩
+  obtain ⟨hpr, hcut, hmod, d, hd, hQd, hdu, heq⟩ := hprimes p hm
+  exact ⟨hpr, hcut, hmod, d, hd, (le_max_left q _).trans_lt hQd, hdu, heq⟩
+
+/-- Theta supply at a general seed scale is needed only for smooth primorial divisors
+above the logarithmic-square cutoff and outside a bounded exceptional family. -/
+abbrev SmoothPrimorialTheta (ρ θ : ℝ) (D z : ℕ) : Prop :=
+  let X := Real.exp (ρ * (z : ℝ))
+  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  ∃ E : Finset ℕ, E.card ≤ D ∧ (∀ e ∈ E, 1 < e) ∧
+    ∀ d : ℕ, ⌊Real.exp (Real.log (z : ℝ) ^ 2)⌋₊ < d → d ∣ N →
+      (∀ p ∈ d.primeFactors, Real.log (p : ℝ) ^ 2 < Real.log d) →
+      (d : ℝ) ≤ X ^ θ → (∀ e ∈ E, ¬e ∣ d) →
+      X ^ (1 - θ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - θ)) d 1
+
+/-- The two smooth-divisor theta estimates supply second-stage primes for arbitrary
+selection rates below entropy. Both stages may discard bounded exceptional families. -/
+theorem eventually_exceptional_two_stage {r b θ η ε B : ℝ} {D₁ D₂ : ℕ}
+    (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (he : b < seedEntropy r)
+    (ht : 0 < θ) (ht₁ : θ < 1) (hη : 0 < η) (hε : 0 < ε)
+    (hfirst : ∀ᶠ z : ℕ in Filter.atTop, SmoothPrimorialTheta (r / θ + η) θ D₁ z)
+    (hsecond : ∀ᶠ u : ℕ in Filter.atTop, SeedDivisorTheta u D₂) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let ρ := r / θ + η
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let s := ⌊Real.exp (b * (z / Real.log z))⌋₊
+      let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+      ∀ T q : ℕ, (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+        ∃ L, 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ p ∈ L.primeFactors, p ≤ x) ∧
+          (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+            Real.exp ((1 + (1 - θ) * ρ + ε) * (z : ℝ)) ∧
+          ∃ k ∈ positiveCoprimeParameters L (u ^ 3), ∃ P : Finset ℕ, T < P.card ∧
+            ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
+              ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
+  obtain ⟨a, hba, ha⟩ := exists_between he
+  obtain ⟨t₀, hseed⟩ := eventually_exceptional_second_stage (C := 60) (by decide)
+    hr hr₁ (hb.trans hba) ha ht ht₁ hη hε D₁
+  obtain ⟨U, hU⟩ := Filter.eventually_atTop.mp hsecond
+  have hρ := add_pos (div_pos hr ht) hη
+  have hx := tendsto_nat_floor_atTop.comp (Real.tendsto_exp_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ))
+  filter_upwards [hfirst, hseed, eventually_exceptional_sieve_margin hρ.le hb hba
+    (zero_le_one.trans (le_max_right B 1)) D₂, eventually_seed_log_sq_le_count hρ.le hb,
+    hx.eventually_ge_atTop (max (2 ^ 56) U), eventually_floor_exp_scale_ge hb,
+    eventually_floor_exp_scale_ge (hb.trans hba), Filter.eventually_ge_atTop (max 2 t₀)]
+    with z hf hseed hm hsq hx hs ht hz
+  obtain ⟨E, hD, hE, hθ⟩ := hf
+  dsimp only at hseed hm ⊢
+  obtain ⟨L, hL, hhalf, hcard, hrec, hc, hp, _⟩ :=
+    hseed E hD hE hθ _ (((le_max_right _ _).trans hz).trans ht) (Nat.floor_le (Real.exp_pos _).le)
+  exact exceptional_two_stage_at ((le_max_left _ _).trans hx)
+    (((le_max_left _ _).trans hz).trans hs)
+    (((le_max_left _ _).trans hz).trans ht) hsq ⟨L, hL, hhalf, hcard, hrec, hc, hp⟩
+    (fun u hu => hU u (((le_max_right _ _).trans hx).trans hu)) hm
+
 /-- The one-third seed and the fixed-factor sieve together produce
 second-stage primes. The two theta inputs permit separate exceptional
 sets of bounded size, including a second set that varies with the cutoff. -/
@@ -3362,77 +3519,25 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
     eventually_floor_exp_scale_ge (b := b) (by norm_num only [b, β]), hx,
     Filter.eventually_ge_atTop (max 2 t₀)] with z hfirst hseed hmargin hsqz ht hs hx hz
   dsimp only at hfirst hseed hmargin ⊢
-  intro T q hT hq
   let w := (z : ℝ) / Real.log z
   let t := ⌊Real.exp (A * w)⌋₊
   let s := ⌊Real.exp (b * w)⌋₊
   let x := ⌊Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))⌋₊
-  let v := ⌈Real.sqrt (x : ℝ)⌉₊
-  let u := v ^ s
   have hx₅₆ : 2 ^ 56 ≤ x := (le_max_left _ U₀).trans hx
   have hs₂ : 2 ≤ s := ((le_max_left 2 t₀).trans hz).trans hs
   have ht₂ : 2 ≤ t := ((le_max_left 2 t₀).trans hz).trans ht
   have htz : t₀ ≤ t := ((le_max_right 2 t₀).trans hz).trans ht
   have hx₀ : 0 < x := (by decide : 0 < (2 : ℕ) ^ 56).trans_le hx₅₆
-  have hv : Real.sqrt (x : ℝ) ≤ (v : ℝ) := Nat.le_ceil _
-  have hxsq : x ≤ v ^ 2 := by
-    have h := pow_le_pow_left₀ (Real.sqrt_nonneg (x : ℝ)) hv 2
-    rw [Real.sq_sqrt (Nat.cast_nonneg x)] at h
-    exact_mod_cast h
-  have hxu : x ≤ u :=
-    hxsq.trans
-      (Nat.pow_le_pow_right
-        (Nat.pos_of_ne_zero
-          (fun h => by
-            rw [h] at hxsq; exact (not_le_of_gt hx₀) hxsq))
-        hs₂)
   obtain ⟨L, hsq, hhalf, hcard, hrec, hconcentration, hp, _⟩ :=
     hseed hfirst t htz (Nat.floor_le (Real.exp_pos _).le)
-  have hL4 : Nat.Coprime L 4 := by
-    by_contra hnot
-    obtain ⟨p, hpp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
-    have hcut := (hp p (Nat.mem_primeFactors.mpr ⟨hpp, hpL, hsq.ne_zero⟩)).1
-    have hp₄ := Nat.le_of_dvd (by decide : 0 < 4) hp4
-    omega
-  have hfac : 0 < L.primeFactors.card := by omega
-  obtain ⟨r, hr⟩ := Finset.card_pos.mp hfac
-  have hrData := Nat.mem_primeFactors.mp hr
-  have hrLarge : 4 < r := by
-    have := (hp r hr).1; omega
-  have hL : 2 < L :=
-    (by decide : 2 < 4).trans
-      (hrLarge.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hrData.2.1))
-  have hlamDvd := ArithmeticFunction.carmichael_dvd hrData.2.1
-  rw [ArithmeticFunction.carmichael_of_prime hrData.1] at hlamDvd
-  have hlamPos : 0 < ArithmeticFunction.carmichael L :=
-    Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
-      (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
-  have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
-    (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
-  let Q := max q ⌊Real.exp (s : ℝ)⌋₊
-  have hB' : Real.exp (B * s) ≤ Real.exp (max B 1 * s) :=
-    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg s))
-  have hs' : Real.exp (s : ℝ) ≤ Real.exp (max B 1 * s) :=
-    Real.exp_le_exp.mpr (le_mul_of_one_le_left (Nat.cast_nonneg s) (le_max_right _ _))
-  have hQ : (Q : ℝ) ≤ Real.exp (max B 1 * s) := by
-    rw [show Q = _ from rfl, Nat.cast_max]
-    exact max_le (hq.trans hB') ((Nat.floor_le (Real.exp_pos _).le).trans hs')
   have hlogx : Real.log x ≤ z := by
     apply (Real.log_le_log (Nat.cast_pos.mpr hx₀) (Nat.floor_le (Real.exp_pos _).le)).trans
     rw [Real.log_exp]
     exact mul_le_of_le_one_left (Nat.cast_nonneg z) (by norm_num only)
   have hsmooth := (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hx₀)) hlogx 2).trans hsqz
-  obtain ⟨E₂, hE₂, he₂, he₂₄, hθ₂⟩ :=
-    hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L hs₂ rfl
-      hsmooth hsq hL4 (fun p h ↦ ⟨(Nat.mul_le_mul_left 60 hcard).trans_lt (hp p h).1, (hp p h).2⟩)
-  have hcount := hmargin L.primeFactors.card E₂.card T Q hhalf hE₂ (hT.trans hB') hQ
-  obtain ⟨k, hk, P, hP, hprimes⟩ :=
-    fixed_factor_second_stage_primes hx₀ hsq (fun p h ↦ (hp p h).2) hL4 E₂ Q s T he₂ he₂₄
-      (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu
-      (fun d hd hQd ↦ hθ₂ d hd ((le_max_right _ _).trans_lt hQd)) hcount
-  refine ⟨L, hL, hlam, fun p h ↦ (hp p h).2, hconcentration, k, hk, P, hP, fun p hm ↦ ?_⟩
-  obtain ⟨hpr, hcut, hmod, d, hd, hQd, hdu, heq⟩ := hprimes p hm
-  exact ⟨hpr, hcut, hmod, d, hd, (le_max_left q _).trans_lt hQd, hdu, heq⟩
+  exact exceptional_two_stage_at hx₅₆ hs₂ ht₂ hsmooth
+    ⟨L, hsq, hhalf, hcard, hrec, hconcentration, hp⟩
+    (fun u hu => hfour u (((le_max_right _ _).trans hx).trans hu)) hmargin
 
 /-- If the primorial scale meets the two displayed inequalities, the
 logarithm of the rounded second-stage cutoff fits the exponential slack.
