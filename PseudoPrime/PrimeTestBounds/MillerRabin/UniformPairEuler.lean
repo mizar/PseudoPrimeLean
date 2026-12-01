@@ -15,6 +15,7 @@ import Mathlib.Tactic.LinearCombination
 public import Mathlib.Analysis.Analytic.Binomial
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.NumberTheory.LSeries.Basic
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Local Euler denominators for the three Jacobi pairs -/
@@ -177,5 +178,37 @@ public theorem euler_binomial_has_series (a : ℚ) :
     exact (Ring.map_multichoose (Rat.castHom ℂ) a k).trans (Ring.multichoose_eq _ _)
   simp_rw [he]
   exact Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero (a : ℂ)
+
+/-- Coprime positive inputs have disjoint local factors, so their coefficients multiply. -/
+public theorem pair_euler_coeff_mul (localCoeff : ℕ → ℕ → ℚ) {m n : ℕ}
+    (hm : m ≠ 0) (hn : n ≠ 0) (h : m.Coprime n) :
+    pairEulerCoeff localCoeff (m * n) =
+      pairEulerCoeff localCoeff m * pairEulerCoeff localCoeff n := by
+  unfold pairEulerCoeff
+  rw [Nat.primeFactors_mul hm hn, Finset.prod_union h.disjoint_primeFactors]
+  congr 1
+  · apply Finset.prod_congr rfl
+    intro p hp
+    have hnd : ¬p ∣ n := fun hd ↦
+      (Finset.disjoint_left.mp h.disjoint_primeFactors) hp
+        (Nat.mem_primeFactors.mpr ⟨(Nat.mem_primeFactors.mp hp).1, hd, hn⟩)
+    rw [Nat.factorization_mul hm hn, Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
+  · apply Finset.prod_congr rfl
+    intro p hp
+    have hmd : ¬p ∣ m := fun hd ↦
+      (Finset.disjoint_left.mp h.disjoint_primeFactors)
+        (Nat.mem_primeFactors.mpr ⟨(Nat.mem_primeFactors.mp hp).1, hd, hm⟩) hp
+    rw [Nat.factorization_mul hm hn, Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd hmd, zero_add]
+
+/-- The coefficient bound gives absolute Dirichlet convergence for `1 < Re s`. -/
+public theorem pair_euler_series_summable (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+    LSeriesSummable (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s := by
+  apply LSeriesSummable_of_bounded_of_one_lt_re (m := 1) _ hs
+  intro n _
+  have h := pair_euler_global_mem kind n
+  rw [Complex.norm_ratCast, abs_of_nonneg (Rat.cast_nonneg.mpr h.1)]
+  exact_mod_cast h.2
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
