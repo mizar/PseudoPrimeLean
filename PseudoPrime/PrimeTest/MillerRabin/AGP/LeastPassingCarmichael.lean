@@ -88,6 +88,22 @@ theorem leastPassingCarmichael_le_230131 :
   obtain ⟨C, hC, hw⟩ := hs D₁ D₂ hf hd
   exact ⟨C, hC, fun W hW => (leastPassingCarmichael_le_iff W hW _).mpr (hw W hW)⟩
 
+/-- Coefficient 2.30131 requires only the two divisor estimates above positive
+power cutoffs. Both small-modulus ranges are supplied unconditionally. -/
+theorem leastPassingCarmichael_230131_above_power :
+    ∃ ρ θ c₁ c₂ : ℝ, 0 < ρ ∧ 0 < θ ∧ θ < 5 / 12 ∧ 0 < c₁ ∧ 0 < c₂ ∧ ∀ B₁ B₂ : ℕ,
+      AnalyticNumberTheory.AGP.LargeSmoothPrimorialTheta ρ θ c₁ B₁ →
+      AnalyticNumberTheory.AGP.LargeSeedTheta c₂ B₂ →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨ρ, θ, hρ, ht, ht', hw⟩ := leastPassingCarmichael_le_230131
+  obtain ⟨c₁, hc₁, D₁, hf⟩ := AnalyticNumberTheory.AGP.smooth_primorial_theta_above_power
+    (ht'.trans (by norm_num only))
+  obtain ⟨c₂, hc₂, D₂, hs⟩ := AnalyticNumberTheory.AGP.seed_theta_above_power
+  exact ⟨ρ, θ, c₁, c₂, hρ, ht, ht', hc₁, hc₂, fun B₁ B₂ h₁ h₂ =>
+    hw (D₁ + B₁) (D₂ + B₂) (hf ρ hρ B₁ h₁) (hs B₂ h₂)⟩
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :
