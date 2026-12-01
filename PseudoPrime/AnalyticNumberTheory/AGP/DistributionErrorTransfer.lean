@@ -1150,6 +1150,38 @@ theorem levelDensityAt_of_classical_bounds {θ : ℝ} (ht : 0 < θ) (ht' : θ < 
     · simpa only [ite_eq_left hs] using hstrip σ hs
     · simpa only [ite_eq_right hs] using mul_le_mul_of_nonneg_right hk.le (sub_nonneg.mpr hhi)
 
+/-- Choose one split for the middle-strip power saving and the upper-strip height sum.
+Taking its complement strictly between θ and 1/κ leaves both inequalities strict. -/
+theorem exists_common_density_split {θ κ : ℝ} (ht : 0 < θ) (hk : 2 ≤ κ) (hr : κ * θ < 1) :
+    ∃ τ : ℝ, 1 / 2 ≤ τ ∧ τ ≤ 1 ∧ θ + τ < 1 ∧ κ * (1 - τ) < 1 := by
+  have hk₀ : 0 < κ := lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 2) hk
+  obtain ⟨u, hu, hu'⟩ := exists_between ((lt_div_iff₀ hk₀).mpr (mul_comm κ θ ▸ hr))
+  have hh : 1 / κ ≤ 1 / (2 : ℝ) := one_div_le_one_div_of_le (by norm_num only) hk
+  have hm := (lt_div_iff₀ hk₀).mp hu'
+  refine ⟨1 - u, ?_, ?_, ?_, ?_⟩
+  · linarith only [hu', hh]
+  · linarith only [ht, hu]
+  · linarith only [hu]
+  · rw [sub_sub_cancel, mul_comm]
+    exact hm
+
+/-- Below 5/12 the classical rectangle counts need only hold above the chosen split τ.
+The resulting density bound uses the same τ as both weighted zero-sum estimates. -/
+theorem levelDensityAt_common_split {θ : ℝ} (ht : 0 < θ) (ht' : θ < 5 / 12) :
+    ∃ κ δ τ : ℝ, 12 / 5 < κ ∧ κ * θ < 1 ∧ 0 < δ ∧
+      1 / 2 ≤ τ ∧ τ ≤ 1 ∧ θ + τ < 1 ∧ κ * (1 - τ) < 1 ∧ ∀ C : ℝ, 0 ≤ C →
+      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, τ ≤ σ → σ ≤ 1 →
+        let e := if σ ≤ 4 / 5 then
+          (if σ ≤ 3 / 4 then 3 * (1 - σ) / (2 - σ) else 3 * (1 - σ) / (3 * σ - 1)) + δ
+          else 12 / 5 * (1 - σ)
+        (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ C * ((n : ℝ) * J) ^ e) →
+      LevelDensityAt τ κ C := by
+  obtain ⟨κ, δ, hk, hr, hd, h⟩ := levelDensityAt_of_classical_bounds ht ht'
+  obtain ⟨τ, hlo, hhi, hm, hu⟩ := exists_common_density_split ht
+    ((by norm_num only : (2 : ℝ) ≤ 12 / 5).trans hk.le) hr
+  exact ⟨κ, δ, τ, hk, hr, hd, hlo, hhi, hm, hu, h τ⟩
+
 /-- On the lower density strip, the two classical exponents cross at three quarters.
 Even at the crossing their minimum leaves an additive exponent loss of 1/4000
 within the exponent used for the coefficient-2.31 construction. -/
