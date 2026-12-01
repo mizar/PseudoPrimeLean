@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilyExceptionalWeightedGap
+public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.DivisorConductorDensity
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.BoundedPrimitiveLabels
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.UnconditionalHalfScaleBudget
 
@@ -407,11 +407,11 @@ theorem middleStripZeroSum_bounded {n R : ℕ} [NeZero n] (hn : n ≤ R) (χ : D
     dite_eq_left (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ hne).2.2,
     dite_eq_left (Arithmetic.primitiveCharacter_ne_one_of_ne_one hne)] using h
 
-/-- At the level exponent and real-part split for coefficient `2.31`, the
-middle-strip sum over bounded primitive labels is at most `ε * x`, uniformly
-for polynomially bounded heights. Use the left-strip power saving after
-transporting each label back to its primitive inducing character. -/
-theorem eventually_middle_character_zeros_231 {η ε : ℝ} (hη : 0 ≤ η) (hε : 0 < ε) :
+/-- At level exponent 83/200, the middle-strip sum over bounded primitive labels
+is eventually at most ε times the main scale for every fixed upper edge below 117/200,
+uniformly over polynomial heights and all sets of nonprincipal characters. -/
+theorem eventually_middle_character_zeros_edge {τ η ε : ℝ} (hτ : τ < 117 / 200)
+    (hη : 0 ≤ η) (hε : 0 < ε) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ (n : ℕ) [NeZero n] (R : ℕ) (hn : n ≤ R),
         (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
@@ -422,11 +422,11 @@ theorem eventually_middle_character_zeros_231 {η ε : ℝ} (hη : 0 ≤ η) (h�
                     middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
                       (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val
                           (hP χ.val χ.property)).2.2
-                      x (73 / 125) T ≤
+                      x τ T ≤
                   ε * x := by
   have hα : (0 : ℝ) ≤ 83 / 200 := by norm_num only
-  filter_upwards [eventually_left_zeros_polynomial_height hα level_strip_split_231.2.1 hη hε] with x
-    hx
+  have hs : 83 / 200 + τ < 1 := by linarith only [hτ]
+  filter_upwards [eventually_left_zeros_polynomial_height hα hs hη hε] with x hx
   intro n _ R hn hmod T hT P hP
   classical
   let S (χ : DirichletCharacter ℂ n) : Finset ℂ :=
@@ -434,7 +434,7 @@ theorem eventually_middle_character_zeros_231 {η ε : ℝ} (hη : 0 ≤ η) (h�
       (completedZerosInRectangle χ.primitiveCharacter
             (Arithmetic.primitiveCharacter_ne_one_of_ne_one h)
             (((1 / 2 : ℝ) : ℂ) - (T : ℝ) * Complex.I) ((1 : ℂ) + (T : ℝ) * Complex.I)).filter
-        (fun ρ ↦ ρ.re < 73 / 125)
+        (fun ρ ↦ ρ.re < τ)
     else ∅
   have hb :=
     hx n hmod P S hP
@@ -452,6 +452,54 @@ theorem eventually_middle_character_zeros_231 {η ε : ℝ} (hη : 0 ≤ η) (h�
   intro χ _
   rw [middleStripZeroSum_bounded hn χ.val (hP χ.val χ.property)]
   simp only [middleStripZeroSum, S, dite_eq_left (hP χ.val χ.property)]
+
+/-- At the level exponent and real-part split for coefficient `2.31`, the
+middle-strip sum over bounded primitive labels is at most `ε * x`, uniformly
+for polynomially bounded heights. Use the left-strip power saving after
+transporting each label back to its primitive inducing character. -/
+theorem eventually_middle_character_zeros_231 {η ε : ℝ} (hη : 0 ≤ η) (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ (n : ℕ) [NeZero n] (R : ℕ) (hn : n ≤ R),
+        (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          ∀ (T : ℕ),
+            (T : ℝ) ≤ x ^ η →
+              ∀ (P : Finset (DirichletCharacter ℂ n)) (hP : ∀ χ ∈ P, χ ≠ 1),
+                ∑ χ ∈ P.attach,
+                    middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
+                      (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val
+                          (hP χ.val χ.property)).2.2
+                      x (73 / 125) T ≤
+                  ε * x := by
+  exact eventually_middle_character_zeros_edge (by norm_num only) hη hε
+
+/-- Split the character contribution at any real part τ between 73/125 and 117/200.
+For polynomial heights the middle-character term and the removable upper occurrences
+together cost at most εy. The remaining ledger starts at τ even at high ordinates. -/
+theorem character_packet_remainder {τ β b k η ε : ℝ} (hlo : 73 / 125 ≤ τ)
+    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
+    (hη : 0 ≤ η) (hε : 0 < ε) :
+    ∃ H : ℕ, 0 < H ∧ ∃ Y : ℝ, ∀ᶠ R : ℕ in Filter.atTop, ∀ y : ℝ, Y ≤ y →
+      ∀ (n T : ℕ) [NeZero n] (hn : n ≤ R) (P : Finset (DirichletCharacter ℂ n))
+        (hP : ∀ χ ∈ P, χ ≠ 1) (S : Finset (FamilyZeroOccurrence R)), 2 ≤ T →
+      (T : ℝ) ≤ (R : ℝ) ^ k → (T : ℝ) ≤ y ^ η → (n : ℝ) ≤ y ^ (83 / 200 : ℝ) →
+      (∀ e ∈ exceptionalConductorsAtHeight R H (1 - b / Real.log R), ¬e ∣ n) →
+      S ⊆ occurrenceLedger R τ T → (∀ o ∈ S, o.1.val + 1 ∣ n) →
+      (∑ χ ∈ P.attach, middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
+        (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val (hP χ.val χ.property)).2.2
+        y τ T) + (∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖) ≤ ε * y +
+        ∑ o ∈ S.filter (fun o ↦ (occurrenceValue o).re < 1 - b / Real.log R ∧
+          (β < (occurrenceValue o).re ∨ H < |(occurrenceValue o).im|)),
+          y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  obtain ⟨H, hH, Y, hu⟩ := divisor_variable_middle_remainder (k := k) hβ hb (half_pos hε)
+  obtain ⟨X, hx⟩ := Filter.eventually_atTop.mp
+    (eventually_middle_character_zeros_edge hτ hη (half_pos hε))
+  refine ⟨H, hH, max X Y, ?_⟩
+  filter_upwards [hu] with R hR
+  intro y hy n T _ hn P hP S hT hr ht hm hav hS hd
+  have h₁ := hx y ((le_max_left X Y).trans hy) n R hn hm T ht P hP
+  have h₂ := hR y ((le_max_right X Y).trans hy) S (NeZero.pos n) hT hr hm hav
+    (hS.trans (ledger_antitone_re hlo (by linarith only [hτ]))) hd
+  exact (add_le_add h₁ h₂).trans_eq (by ring)
 
 end LogFreeDensity
 

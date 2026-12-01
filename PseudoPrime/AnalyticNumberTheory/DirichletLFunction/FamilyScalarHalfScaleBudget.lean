@@ -345,6 +345,79 @@ theorem halfFamily_small_of_density_231 {ε κ k C : ℝ} (hε : 0 < ε) (hκ : 
   dsimp only at hf
   linarith only [hf, hupper, hmiddle, hr n hmod, hc n hmod]
 
+/-- Off the exceptional conductors, the nonprincipal character error on the half scale
+is at most εx plus the explicit remaining zero weight. The cutoff ceil x + 2 absorbs
+both scalar remainders uniformly at level exponent 83/200. -/
+theorem halfFamily_divisor_remainder {τ β b k ε : ℝ} (hlo : 73 / 125 ≤ τ)
+    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b) (hε : 0 < ε) :
+    ∃ H₀ : ℕ, 0 < H₀ ∧ ∃ X : ℝ, 8 ≤ X ∧ ∀ᶠ R : ℕ in Filter.atTop, ∀ x : ℝ, X ≤ x →
+      x + 3 ≤ (R : ℝ) ^ k → ∀ (n : ℕ) [NeZero n], n ≤ R → (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+      (∀ e ∈ exceptionalConductorsAtHeight R H₀ (1 - b / Real.log R), ¬e ∣ n) →
+      ∀ (P : Finset (DirichletCharacter ℂ n)), (∀ χ ∈ P, χ ≠ 1) →
+        let S := (occurrenceLedger R τ (⌈x⌉₊ + 2)).filter (fun o ↦ o.1.val + 1 ∣ n)
+        ∑ χ ∈ P, ‖Arithmetic.characterLogWeightedSum x χ -
+          Arithmetic.characterLogWeightedSum (x / 2) χ‖ ≤ ε * x + 24 *
+          ∑ o ∈ S.filter (fun o ↦ (occurrenceValue o).re < 1 - b / Real.log R ∧
+            (β < (occurrenceValue o).re ∨ H₀ < |(occurrenceValue o).im|)),
+            x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  have he : 0 < ε / 3 := div_pos hε (by norm_num only)
+  obtain ⟨H₀, hH₀, Y, hu⟩ := regularized_packet_remainder (k := k) (η := 2) hlo hτ hβ hb
+    (by norm_num only) he
+  let G := 12 + (genusMassShift + genusMassCenter) * (Real.log 4 + 1)
+  let M := 3000 * localMultiplicityCoeff + 32 * (G + 1) + halfRemainderCoeff
+  have hG : 0 ≤ G := by
+    dsimp only [G]
+    have h :=
+      mul_nonneg (add_nonneg genusMassShift_pos.le genusMassCenter_pos.le)
+        (add_nonneg (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 4)) zero_le_one)
+    linarith only [h]
+  have hM : 0 ≤ M := by
+    dsimp only [M]
+    linarith only [localMultiplicity_at.1, hG, logWeighted_half_regularized_at.1]
+  have hr := eventually_level_sqrt_log_small hM he
+  have hc := eventually_level_change_small he
+  obtain ⟨X, hX⟩ :=
+    Filter.eventually_atTop.mp (hr.and (hc.and (Filter.eventually_ge_atTop (8 : ℝ))))
+  refine ⟨H₀, hH₀, max (max X Y) 8, le_max_right _ _, ?_⟩
+  filter_upwards [hu] with R hu
+  intro x hx hR n _ hn hmod hav P hP S
+  have hx' := (le_max_left (max X Y) 8).trans hx
+  obtain ⟨hr, hc, hx₈⟩ := hX x ((le_max_left X Y).trans hx')
+  let H := ⌈x⌉₊ + 1
+  let T := H + 1
+  have hx₀ : 0 ≤ x := by linarith only [hx₈]
+  have hH₁ : x ≤ ((H - 1 : ℕ) : ℝ) := by
+    change x ≤ ((⌈x⌉₊ + 1 - 1 : ℕ) : ℝ)
+    rw [Nat.add_sub_cancel]
+    exact Nat.le_ceil x
+  have hH₂ : 2 ≤ H := by
+    have h : (1 : ℝ) ≤ (⌈x⌉₊ : ℝ) := (by linarith only [hx₈] : 1 ≤ x).trans (Nat.le_ceil x)
+    exact Nat.succ_le_succ (by exact_mod_cast h)
+  have hH₃ : (H : ℝ) + 6 ≤ 2 * x := by
+    dsimp only [H]
+    rw [Nat.cast_add, Nat.cast_one]
+    linarith only [Nat.ceil_lt_add_one hx₀, hx₈]
+  have hT : (T : ℝ) ≤ x + 3 := by
+    dsimp only [T, H]
+    simp only [Nat.cast_add, Nat.cast_one]
+    linarith only [Nat.ceil_lt_add_one hx₀]
+  have hT₂ : (T : ℝ) ≤ x ^ (2 : ℝ) := by
+    rw [Real.rpow_two]
+    exact hT.trans (by nlinarith only [hx₈, sq_nonneg (x - 8)])
+  have hx₁ : 1 ≤ x := by linarith only [hx₈]
+  have hnx : (n : ℝ) ≤ x :=
+    hmod.trans
+      ((Real.rpow_le_rpow_of_exponent_le hx₁ (by norm_num only : (83 / 200 : ℝ) ≤ 1)).trans_eq
+        (Real.rpow_one x))
+  have hz := hu x ((le_max_right X Y).trans hx') n T hn P hP (hH₂.trans (Nat.le_succ H))
+    (hT.trans hR) hT₂ hmod hav
+  have hf := halfFamily_split_le hn (by linarith only [hx₈]) hnx
+    (show 1 / 2 ≤ τ by linarith only [hlo]) (show τ ≤ 1 by linarith only [hτ]) hH₂ hH₁ hH₃ P hP
+  dsimp only at hf hz
+  dsimp only [S]
+  linarith only [hf, hz, hr n hmod, hc n hmod]
+
 end LogFreeDensity
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction
