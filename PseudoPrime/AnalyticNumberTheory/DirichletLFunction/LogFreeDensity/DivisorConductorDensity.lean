@@ -2431,6 +2431,39 @@ theorem coupled_edge_remainder {θ ε : ℝ} (hθ : θ ≤ 5 / 12) (hε : 0 < ε
     _ ≤ x := hprod
     _ = _ := by rw [← Real.rpow_add hx', show θ + (1 - θ) = 1 by ring, Real.rpow_one]
 
+/-- In the coupled window, a residual bound x/D with D > 5760 pays for the excluded
+zeros and gives the full packet bound x/5760 uniformly in the level and packet. -/
+theorem coupled_edge_budget {θ D : ℝ} (hθ : θ ≤ 5 / 12) (hD : 5760 < D)
+    (γ : ℝ) (hγ : γ < 47203 / 80000)
+    (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∀ x : ℝ, X ^ (1 - θ) ≤ x → x ≤ X →
+      ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) * X ^ (1 - θ) ≤ x →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          (∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      ¬inConductorEdge x δ o ∧
+                        1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re ∧
+                        (γ < (occurrenceValue o).re ∨
+                          initialPacketHeight (o.1.val + 1) <
+                            (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                            (117 / 200 < (occurrenceValue o).re ∨
+                              ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                                (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4))),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖) ≤ x / D →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ x / 5760 := by
+  have hε := sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)
+  filter_upwards [coupled_edge_remainder hθ hε γ hγ δ hδ] with X he
+  intro x hl hu R q σ₀ S hq hS hd hm hlo hb
+  have h := he x hl hu S hq hS hd hm hlo
+  exact (h.trans (add_le_add_right hb _)).trans_eq (by ring)
+
 /-- A divisor-filtered ledger with any conductor cutoff is bounded by the full sum
 over divisors of the positive level. Each conductor index maps injectively to its modulus. -/
 theorem divisor_ledger_le_sum (R n : ℕ) (hn : 0 < n) (σ : ℝ) (T : ℕ) :
