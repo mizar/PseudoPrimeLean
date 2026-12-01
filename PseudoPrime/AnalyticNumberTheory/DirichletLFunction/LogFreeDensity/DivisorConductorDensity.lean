@@ -917,6 +917,44 @@ theorem conductor_edge_weight :
   exact conductor_edge_term hx (Nat.cast_pos.mpr (Nat.succ_pos _))
     (le_trans (by norm_num only : (1 / 2 : ℝ) ≤ 59 / 100) (hr o ho)) (he o ho)
 
+/-- At admissible heights, the normalized weight times the conductor density power may
+be bounded directly by twice x^(1-g). For fixed positive g this gives o(x) at levels q ≤ x. -/
+theorem weighted_conductor_edge_small {g ε : ℝ} (hg : 0 < g) (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in Filter.atTop, ∀ {R L q : ℕ} {σ₀ : ℝ} (T : Fin R → ℕ)
+      (S : Finset (FamilyZeroOccurrence R)), 0 < q → (q : ℝ) ≤ x → S ⊆ occurrenceLedger R σ₀ L →
+      (∀ o ∈ S, o.1.val + 1 ∣ q) → (∀ o ∈ S, 59 / 100 ≤ (occurrenceValue o).re) →
+      (∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) →
+      (∀ o ∈ S, (T o.1 : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)) →
+      (∀ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ *
+        ((o.1.val + 1 : ℕ) : ℝ) ^ (98391 / 100000 : ℝ) ≤ 2 * x ^ (1 - g)) →
+      ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x := by
+  obtain ⟨C, hc, hC⟩ := packet_weight_divisor_count
+  obtain ⟨D, hd, hD⟩ := NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound
+    (half_pos hg)
+  filter_upwards [(tendsto_rpow_atTop (half_pos hg)).eventually_ge_atTop (2 * D * C / ε),
+    Filter.eventually_gt_atTop (1 : ℝ)] with x hlarge hx
+  intro R L q σ₀ T S hq hqx hS hdiv hr ht hcut he
+  have hp := zero_lt_one.trans hx
+  have hn := (Nat.cast_le.mpr
+    (NumberTheory.Heilbronn.divisors_card_le_maxDivisorCount (le_refl q))).trans (hD q)
+  have hm := Real.rpow_le_rpow (Nat.cast_nonneg q) hqx (half_pos hg).le
+  have hw := Real.rpow_nonneg hp.le (1 - g)
+  have ha : (2401 / 1000 : ℝ) * (1 - 59 / 100) - 1 / 2000 = 98391 / 100000 := by norm_num only
+  have hterm (o) (ho : o ∈ S) := he o ho
+  rw [← ha] at hterm
+  apply (hC T S _ hq (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hw) hS
+    (by norm_num only : (73 / 125 : ℝ) ≤ 59 / 100) le_rfl hdiv hr ht hcut hterm).trans
+  calc
+    _ ≤ (D * x ^ (g / 2)) * (C * (2 * x ^ (1 - g))) :=
+      mul_le_mul_of_nonneg_right (hn.trans (mul_le_mul_of_nonneg_left hm hd.le))
+        (mul_nonneg (zero_le_one.trans hc) (mul_nonneg (by norm_num only) hw))
+    _ = (2 * D * C) * x ^ (1 - g / 2) := by
+      rw [show 1 - g / 2 = g / 2 + (1 - g) by ring, Real.rpow_add hp]; ring
+    _ ≤ (x ^ (g / 2) * ε) * x ^ (1 - g / 2) :=
+      mul_le_mul_of_nonneg_right ((div_le_iff₀ hε).mp hlarge) (Real.rpow_nonneg hp.le _)
+    _ = ε * x := by
+      rw [mul_right_comm, ← Real.rpow_add hp, add_sub_cancel, Real.rpow_one, mul_comm]
+
 /-- Any fixed positive gap below the conductor-dependent edge makes the admissible
 weighted packet eventually smaller than εx, uniformly over positive levels q ≤ x. -/
 theorem conductor_edge_small {g ε : ℝ} (hg : 0 < g) (hε : 0 < ε) :
@@ -928,28 +966,13 @@ theorem conductor_edge_small {g ε : ℝ} (hg : 0 < g) (hε : 0 < ε) :
       (∀ o ∈ S, (occurrenceValue o).re +
         98391 / 100000 * (Real.log (o.1.val + 1 : ℕ) / Real.log x) ≤ 1 - g) →
       ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤ ε * x := by
-  obtain ⟨C, hc, hC⟩ := conductor_edge_weight
-  obtain ⟨D, hd, hD⟩ := NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound
-    (half_pos hg)
-  filter_upwards [(tendsto_rpow_atTop (half_pos hg)).eventually_ge_atTop (2 * D * C / ε),
-    Filter.eventually_gt_atTop (1 : ℝ)] with x hlarge hx
-  intro R L q σ₀ T S hq hqx hS hdiv hr ht hcut he
-  have hp := zero_lt_one.trans hx
-  have hn := (Nat.cast_le.mpr
-    (NumberTheory.Heilbronn.divisors_card_le_maxDivisorCount (le_refl q))).trans (hD q)
-  have hm := Real.rpow_le_rpow (Nat.cast_nonneg q) hqx (half_pos hg).le
-  have hw := Real.rpow_nonneg hp.le (1 - g)
-  apply (hC T S hx hq hS hdiv hr ht hcut he).trans
-  calc
-    _ ≤ (D * x ^ (g / 2)) * (C * (2 * x ^ (1 - g))) :=
-      mul_le_mul_of_nonneg_right (hn.trans (mul_le_mul_of_nonneg_left hm hd.le))
-        (mul_nonneg (zero_le_one.trans hc) (mul_nonneg (by norm_num only) hw))
-    _ = (2 * D * C) * x ^ (1 - g / 2) := by
-      rw [show 1 - g / 2 = g / 2 + (1 - g) by ring, Real.rpow_add hp]; ring
-    _ ≤ (x ^ (g / 2) * ε) * x ^ (1 - g / 2) :=
-      mul_le_mul_of_nonneg_right ((div_le_iff₀ hε).mp hlarge) (Real.rpow_nonneg hp.le _)
-    _ = ε * x := by
-      rw [mul_right_comm, ← Real.rpow_add hp, add_sub_cancel, Real.rpow_one, mul_comm]
+  filter_upwards [weighted_conductor_edge_small hg hε, Filter.eventually_gt_atTop (1 : ℝ)]
+    with x h hx
+  intro R L q σ₀ T S hq hm hS hd hr ht hcut he
+  apply h T S hq hm hS hd hr ht hcut
+  intro o ho
+  exact conductor_edge_term hx (Nat.cast_pos.mpr (Nat.succ_pos _))
+    (le_trans (by norm_num only : (1 / 2 : ℝ) ≤ 59 / 100) (hr o ho)) (he o ho)
 
 /-- On the initial strip, the multiplicity of any divisor packet whose ordinates lie
 in admissible rectangles satisfies the density bound at the larger height cutoff. -/
@@ -1337,7 +1360,8 @@ theorem conductor_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ)
 fits the conductor cutoff and whose conductor-dependent edge has gap g. -/
 abbrev inConductorEdge {R : ℕ} (x g : ℝ) (o : FamilyZeroOccurrence R) : Prop :=
   59 / 100 ≤ (occurrenceValue o).re ∧
-    (occurrenceValue o).re + 98391 / 100000 * (Real.log (o.1.val + 1 : ℕ) / Real.log x) ≤ 1 - g ∧
+    x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ *
+      ((o.1.val + 1 : ℕ) : ℝ) ^ (98391 / 100000 : ℝ) ≤ 2 * x ^ (1 - g) ∧
     (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ≤ initialPacketHeight (o.1.val + 1)
 
 /-- At witness height the residual packet may omit the conductor-dependent edge
@@ -1357,7 +1381,7 @@ theorem conductor_edge_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ)
               (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
             x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
-  filter_upwards [conductor_edge_small hδ (half_pos hε),
+  filter_upwards [weighted_conductor_edge_small hδ (half_pos hε),
     conductor_height_remainder (half_pos hε) γ hγ δ hδ,
     Filter.eventually_ge_atTop (1 : ℝ)] with x he hrest hx
   intro R q σ₀ S hq hS hd hm hlo
