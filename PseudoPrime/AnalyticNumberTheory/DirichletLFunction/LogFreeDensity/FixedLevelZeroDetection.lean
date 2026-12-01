@@ -202,6 +202,59 @@ theorem graham_partial_eq_dirichlet {q U V : ℕ} [NeZero q] (χ : DirichletChar
   rw [Arithmetic.graham_sum_eq_filtered hUV (Finset.mem_Icc.mp hn).1, Complex.ofReal_sum,
     Finset.sum_mul, Finset.sum_filter]
 
+/-- Any weighted Graham sum through X splits into the unit contribution and
+the range above U. Möbius cancellation removes every intermediate coefficient.
+The weights may include the character, complex power, and smoothing kernel. -/
+theorem graham_weighted_sum_split {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hUX : U ≤ X)
+    (w : ℕ → ℂ) :
+    let f := fun n : ℕ ↦ ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) * w n
+    ∑ n ∈ Finset.Icc 1 X, f n =
+      (Real.log ((V : ℝ) / U) : ℂ) * w 1 + ∑ n ∈ Finset.Ioc U X, f n := by
+  intro f
+  have hsplit : Finset.Icc 1 X = Finset.Icc 1 U ∪ Finset.Ioc U X := by
+    ext n
+    simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_Ioc]
+    exact ⟨fun hn ↦ (le_or_gt n U).elim (fun h ↦ Or.inl ⟨hn.1, h⟩)
+      (fun h ↦ Or.inr ⟨h, hn.2⟩), fun hn ↦ hn.elim (fun h ↦ ⟨h.1, h.2.trans hUX⟩)
+      (fun h ↦ ⟨hU.trans h.1, h.2⟩)⟩
+  have hd : Disjoint (Finset.Icc 1 U) (Finset.Ioc U X) :=
+    Finset.disjoint_left.mpr fun _ ha hb ↦ (Finset.mem_Ioc.mp hb).1.not_ge (Finset.mem_Icc.mp ha).2
+  rw [hsplit, Finset.sum_union hd]
+  congr 1
+  rw [Finset.sum_eq_single 1]
+  · simp only [f, Nat.divisors_one, Finset.sum_singleton, Arithmetic.grahamWeight_of_le
+      zero_lt_one hU hUV, ArithmeticFunction.moebius_apply_one, Int.cast_one, one_mul]
+  · intro n hn hne
+    dsimp only [f]
+    rw [Arithmetic.sum_grahamWeight_eq_zero
+      (lt_of_le_of_ne (Finset.mem_Icc.mp hn).1 hne.symm) (Finset.mem_Icc.mp hn).2 hUV,
+      Complex.ofReal_zero, zero_mul]
+  · exact fun h ↦ False.elim (h (Finset.mem_Icc.mpr ⟨le_rfl, hU⟩))
+
+/-- The linear smoothing weight yields a detector dichotomy at every complex
+argument. Either the full smoothed sum or its tail above U attains half the
+weighted unit mass. No Abel truncation budget is assumed. -/
+theorem graham_linear_detector_or {q U V X : ℕ} (χ : DirichletCharacter ℂ q)
+    (hU : 0 < U) (hUV : U ≤ V) (hUX : U ≤ X) (s : ℂ) :
+    let w := fun n : ℕ ↦ χ n * (n : ℂ) ^ (-s) * ((1 - (n : ℝ) / X : ℝ) : ℂ)
+    let f := fun n : ℕ ↦ ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) * w n
+    let D := Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2
+    D ≤ ‖∑ n ∈ Finset.Icc 1 X, f n‖ ∨ D ≤ ‖∑ n ∈ Finset.Ioc U X, f n‖ := by
+  intro w f D
+  have h := graham_weighted_sum_split hU hUV hUX w
+  change (∑ n ∈ Finset.Icc 1 X, f n) = _ + ∑ n ∈ Finset.Ioc U X, f n at h
+  have he := eq_sub_of_add_eq (a := (Real.log ((V : ℝ) / U) : ℂ) * w 1) h.symm
+  have hn := norm_sub_le (∑ n ∈ Finset.Icc 1 X, f n) (∑ n ∈ Finset.Ioc U X, f n)
+  rw [← he] at hn
+  simp only [w, Nat.cast_one, map_one, Complex.one_cpow, one_mul, ← Complex.ofReal_mul,
+    Complex.norm_real, Real.norm_eq_abs] at hn
+  have hh := (le_abs_self _).trans hn
+  dsimp only [D]
+  by_cases hfull : Real.log ((V : ℝ) / U) * (1 - 1 / (X : ℝ)) / 2 ≤
+      ‖∑ n ∈ Finset.Icc 1 X, f n‖
+  · exact Or.inl hfull
+  · exact Or.inr (by linarith only [hh, lt_of_not_ge hfull])
+
 /-- At a zero satisfying the Abel error budget, the Dirichlet polynomial with
 Graham divisor coefficients on `U < n ≤ X` has norm at least half the log width.
 All terms between one and the lower cutoff vanish by Möbius inversion. -/
@@ -213,34 +266,11 @@ theorem graham_dirichlet_at_zero_ge {q U V X : ℕ} [NeZero q] (hq : 1 < q)
     Real.log ((V : ℝ) / U) / 2 ≤
       ‖∑ n ∈ Finset.Ioc U X, ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
         (χ n * (n : ℂ) ^ (-s))‖ := by
-  let f (n : ℕ) := ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
-    (χ n * (n : ℂ) ^ (-s))
   have h := graham_tail_at_zero_ge hq hχ hs hz hU hUV hVX hbudget
   rw [graham_partial_eq_dirichlet χ hUV] at h
-  have hUX := hUV.trans hVX
-  have hsplit : Finset.Icc 1 X = Finset.Icc 1 U ∪ Finset.Ioc U X := by
-    ext n
-    simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_Ioc]
-    constructor
-    · intro hn
-      by_cases hnU : n ≤ U
-      · exact Or.inl ⟨hn.1, hnU⟩
-      · exact Or.inr ⟨lt_of_not_ge hnU, hn.2⟩
-    · exact fun hn ↦ hn.elim (fun h ↦ ⟨h.1, h.2.trans hUX⟩) (fun h ↦ ⟨hU.trans h.1, h.2⟩)
-  have hd : Disjoint (Finset.Icc 1 U) (Finset.Ioc U X) :=
-    Finset.disjoint_left.mpr fun _ ha hb ↦ (Finset.mem_Ioc.mp hb).1.not_ge (Finset.mem_Icc.mp ha).2
-  have hlow : (∑ n ∈ Finset.Icc 1 U, f n) = (Real.log ((V : ℝ) / U) : ℂ) := by
-    rw [Finset.sum_eq_single 1]
-    · simp only [f, Nat.divisors_one, Finset.sum_singleton, Arithmetic.grahamWeight_of_le
-        zero_lt_one hU hUV, ArithmeticFunction.moebius_apply_one, Int.cast_one, one_mul,
-        Nat.cast_one, map_one, Complex.one_cpow, mul_one]
-    · intro n hn hne
-      dsimp only [f]
-      rw [Arithmetic.sum_grahamWeight_eq_zero (lt_of_le_of_ne (Finset.mem_Icc.mp hn).1 hne.symm)
-        (Finset.mem_Icc.mp hn).2 hUV, Complex.ofReal_zero, zero_mul]
-    · exact fun hnot ↦ False.elim (hnot (Finset.mem_Icc.mpr ⟨le_rfl, hU⟩))
-  change _ ≤ ‖(∑ n ∈ Finset.Icc 1 X, f n) - _‖ at h
-  rwa [hsplit, Finset.sum_union hd, hlow, add_sub_cancel_left] at h
+  have he := graham_weighted_sum_split hU hUV (hUV.trans hVX) (fun n ↦ χ n * (n : ℂ) ^ (-s))
+  simp only [Nat.cast_one, map_one, Complex.one_cpow, mul_one] at he
+  rwa [he, add_sub_cancel_left] at h
 
 /-- Abel summation removes a nonnegative decreasing weight of initial value
 at most one. One unweighted prefix reaches the norm of the full weighted sum. -/
@@ -375,6 +405,28 @@ theorem exists_dyadic_block_ge (f : ℕ → ℂ) (k A j : ℕ) (ha : 2 ^ k ∣ A
             (show 0 ≤ (k : ℝ) + 1 by positivity)
           linarith only [norm_add_le L R, hnorm, hmul]
 
+/-- Every finite Dirichlet tail at a real part at least σ is dominated by
+one dyadic block on the common line σ, with loss k+1. The coefficients may
+already include a smoothing weight or a character twist. -/
+theorem dirichlet_tail_dyadic_le (c : ℕ → ℂ) (U X k : ℕ) (ρ : ℂ) {σ : ℝ}
+    (hσ : σ ≤ ρ.re) (hk : X + 1 ≤ 2 ^ k) :
+    ∃ l ≤ k, ∃ b : ℕ, 2 ^ l ∣ b ∧ b + 2 ^ l ≤ 2 ^ k ∧
+      ‖∑ n ∈ Finset.Ioc U X, c n * (n : ℂ) ^ (-ρ)‖ ≤ ((k : ℝ) + 1) *
+        ‖∑ n ∈ (Finset.Ico b (b + 2 ^ l)).filter (fun n ↦ U < n ∧ n ≤ X),
+          c n * (n : ℂ) ^ (-(⟨σ, ρ.im⟩ : ℂ))‖ := by
+  obtain ⟨j, hj, hdet⟩ := exists_dirichlet_prefix_ge c U X ρ hσ
+  let f := fun n : ℕ ↦ c n * (n : ℂ) ^ (-(⟨σ, ρ.im⟩ : ℂ))
+  obtain ⟨l, hl, b, hb, _, hend, hn⟩ := exists_dyadic_block_ge
+    (fun n ↦ if U < n ∧ n ≤ X then f n else 0) k 0 j (dvd_zero _) (hj.trans hk)
+  simp only [Nat.zero_add, Nat.Ico_zero_eq_range, ← Finset.sum_filter] at hn hend
+  have he : (Finset.range j).filter (fun n ↦ U < n ∧ n ≤ X) =
+      (Finset.range j).filter (fun n ↦ U < n) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_range]
+    exact ⟨fun h ↦ ⟨h.1, h.2.1⟩, fun h ↦ ⟨h.1, h.2, Nat.le_of_lt_succ (h.1.trans_le hj)⟩⟩
+  rw [he] at hn
+  exact ⟨l, hl, b, hb, hend, hdet.trans hn⟩
+
 /-- With a power-of-two cover of the summation range, each detected zero has a
 large fixed-line polynomial on one aligned dyadic block. The support is clipped
 to the original interval, so padding the last block adds no coefficient energy. -/
@@ -389,19 +441,10 @@ theorem graham_dyadic_at_zero {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
         ‖∑ n ∈ (Finset.Ico b (b + 2 ^ l)).filter (fun n ↦ U < n ∧ n ≤ X),
           ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
             (χ n * (n : ℂ) ^ (-(⟨σ, s.im⟩ : ℂ)))‖ := by
-  obtain ⟨j, hj, hdet⟩ := graham_fixed_prefix_at_zero hq hχ hs hσ hz hU hUV hVX hbudget
-  let f (n : ℕ) := ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) *
-    (χ n * (n : ℂ) ^ (-(⟨σ, s.im⟩ : ℂ)))
-  obtain ⟨l, hl, b, hb, _, hend, hn⟩ := exists_dyadic_block_ge
-    (fun n ↦ if U < n ∧ n ≤ X then f n else 0) k 0 j (dvd_zero _) (hj.trans hk)
-  simp only [Nat.zero_add, Nat.Ico_zero_eq_range, ← Finset.sum_filter] at hn hend
-  have he : (Finset.range j).filter (fun n ↦ U < n ∧ n ≤ X) =
-      (Finset.range j).filter (fun n ↦ U < n) := by
-    ext n
-    simp only [Finset.mem_filter, Finset.mem_range]
-    exact ⟨fun h ↦ ⟨h.1, h.2.1⟩, fun h ↦ ⟨h.1, h.2, Nat.le_of_lt_succ (h.1.trans_le hj)⟩⟩
-  rw [he] at hn
-  exact ⟨l, hl, b, hb, hend, hdet.trans hn⟩
+  obtain ⟨l, hl, b, hb, hend, hn⟩ := dirichlet_tail_dyadic_le (fun n : ℕ ↦
+    ((∑ d ∈ n.divisors, Arithmetic.grahamWeight U V d : ℝ) : ℂ) * χ n) U X k s hσ hk
+  simp only [mul_assoc] at hn
+  exact ⟨l, hl, b, hb, hend, (graham_dirichlet_at_zero_ge hq hχ hs hz hU hUV hVX hbudget).trans hn⟩
 
 /-- A finite family of polynomials may detect different zeros at one level.
 Cover the zeros by the threshold sets and sum their individual estimates.
@@ -786,5 +829,58 @@ theorem graham_order_harmonic_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
   intro B C A E
   apply graham_order_of_energy hq hU hUV hVX hk T r σ hT hr hr' hlo hhi Z hprincipal hZ hbudget
   exact graham_line_harmonic_le hU hUV.le (hUV.le.trans hVX) (by linarith only [hlo])
+
+/-- The elementary Abel budget forces a lower bound on the length factor in the
+harmonic energy estimate. For real parts at most one it costs at least four
+times the conductor-height factor, for every admissible choice of cutoffs. -/
+theorem abel_budget_length_lower {U V X H β σ : ℝ} (hU : 1 ≤ U) (hV : 0 < V)
+    (hX : 2 ≤ X) (hβ : β ≤ 1) (hσ : σ ≤ 1)
+    (hb : H * (V * (X / 2) ^ (-β)) ≤ Real.log (V / U) / 2) :
+    4 * H ≤ X * U ^ (1 - 2 * σ) := by
+  have hu := zero_lt_one.trans_le hU
+  have hx : 1 ≤ X / 2 := by linarith only [hX]
+  have hk := Real.rpow_pos_of_pos (zero_lt_one.trans_le hx) β
+  have hl := Real.log_le_self (div_nonneg hV.le hu.le)
+  rw [Real.rpow_neg (zero_le_one.trans hx), ← div_eq_mul_inv] at hb
+  have he : H * V / (X / 2) ^ β ≤ V / U / 2 := by
+    rw [mul_div_assoc]
+    linarith only [hb, hl]
+  have hh := (div_le_iff₀ hk).mp he
+  have hc : 2 * (H * U) ≤ (X / 2) ^ β := by
+    apply (mul_le_mul_iff_of_pos_right hV).mp
+    have h := mul_le_mul_of_nonneg_right hh hu.le
+    have heq : V / U / 2 * (X / 2) ^ β * U = V * (X / 2) ^ β / 2 := by
+      rw [div_eq_mul_inv V U]
+      linear_combination (V * (X / 2) ^ β / 2) * inv_mul_cancel₀ hu.ne'
+    rw [heq] at h
+    linarith only [h]
+  have hp := Real.rpow_le_rpow_of_exponent_le hx hβ
+  rw [Real.rpow_one] at hp
+  have hu' : U⁻¹ ≤ U ^ (1 - 2 * σ) := by
+    rw [← Real.rpow_neg_one]
+    exact Real.rpow_le_rpow_of_exponent_le hU (by linarith only [hσ])
+  calc
+    4 * H ≤ X / U := (le_div_iff₀ hu).mpr (by linarith only [hc, hp])
+    _ ≤ _ := by rw [div_eq_mul_inv]; exact mul_le_mul_of_nonneg_left hu' (by linarith only [hX])
+
+
+/-- At the left endpoint of the density strip, even after allowing any fixed
+constant, the elementary Abel length factor eventually exceeds the target power.
+This quantifies the loss in the truncation estimate itself. -/
+theorem abel_length_exceeds_density (C : ℝ) :
+    ∀ᶠ H : ℝ in Filter.atTop, ∀ U V X β : ℝ, 1 ≤ U → 0 < V → 2 ≤ X → β ≤ 1 →
+      H * (V * (X / 2) ^ (-β)) ≤ Real.log (V / U) / 2 →
+      C * H ^ ((2401 / 1000 : ℝ) * (1 - 73 / 125)) < X * U ^ (1 - 2 * (73 / 125 : ℝ)) := by
+  let α : ℝ := 2401 / 1000 * (1 - 73 / 125)
+  have hα : 0 < 1 - α := by norm_num only [α]
+  filter_upwards [(tendsto_rpow_atTop hα).eventually (Filter.eventually_gt_atTop C),
+    Filter.eventually_gt_atTop (0 : ℝ)] with H hpow hH
+  intro U V X β hU hV hX hβ hb
+  have h := mul_lt_mul_of_pos_right hpow (Real.rpow_pos_of_pos hH α)
+  change C * H ^ α < H ^ (1 - α) * H ^ α at h
+  rw [← Real.rpow_add hH, sub_add_cancel, Real.rpow_one] at h
+  exact h.trans_le ((show H ≤ 4 * H by linarith only [hH]).trans
+    (abel_budget_length_lower hU hV hX hβ (by norm_num only : (73 / 125 : ℝ) ≤ 1) hb))
+
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
