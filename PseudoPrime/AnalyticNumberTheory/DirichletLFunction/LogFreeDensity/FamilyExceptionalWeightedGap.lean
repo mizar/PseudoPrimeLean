@@ -43,6 +43,16 @@ theorem occurrence_re_ge {R T : ℕ} {σ : ℝ} {o : FamilyZeroOccurrence R} (h�
     Set.uIcc_of_le hσ] at hre
   exact hre.1
 
+/-- The height ledger is empty on the line Re(s) = 1 at every level and height.
+Every occurrence would give a nonprincipal completed L-function zero on that line. -/
+theorem occurrenceLedger_one (R J : ℕ) : occurrenceLedger R 1 J = ∅ := by
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro o ho
+  have hre := occurrence_re_ge (le_refl (1 : ℝ)) ho
+  obtain ⟨q, χ, ρ, i, hne, rfl, _, hρ⟩ := ledger_mem_extract ho
+  exact (not_lt_of_ge hre) (completedLFunction_zero_re_lt_one hne
+    ((mem_completedZerosInRectangle_iff (hχ := hne)).mp hρ).2)
+
 /-- If a progression modulus avoids the fixed-height exceptional set,
 every completed zero of a primitive nonprincipal character with
 conductor dividing that modulus lies strictly left of the threshold

@@ -157,7 +157,7 @@ one exponent A > 12/5 for the coefficient 2.30131. The common split lies above
 1 - 1/A, so the rectangle estimate is used only within its stated strip. -/
 theorem leastPassingCarmichael_of_level_exponent :
     ∃ A : ℝ, 12 / 5 < A ∧ ∀ K : ℝ, 0 ≤ K →
-      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, 1 - 1 / A ≤ σ → σ ≤ 1 →
+      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, 1 - 1 / A ≤ σ → σ < 1 →
         (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
           (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
       ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
@@ -171,9 +171,14 @@ theorem leastPassingCarmichael_of_level_exponent :
     ((by norm_num only : (2 : ℝ) ≤ 12 / 5).trans hA.le) hr
   have htA := (lt_div_iff₀ hA₀).mpr ((mul_comm A (1 - τ)) ▸ hs)
   refine ⟨A, hA, fun K hK h => ?_⟩
-  have hc := AnalyticNumberTheory.AGP.levelDensityAt_of_rectangle
-    (fun n J hn hJ σ hσ hi => h n J hn hJ σ (by linarith only [htA, hσ] : 1 - 1 / A ≤ σ) hi)
-    (σ₀ := τ)
+  have hc : AnalyticNumberTheory.AGP.LevelDensityAt τ A K := by
+    apply AnalyticNumberTheory.AGP.levelDensityAt_of_rectangle
+    intro n J hn hJ σ hσ hi
+    rcases hi.lt_or_eq with hlt | rfl
+    · exact h n J hn hJ σ (by linarith only [htA, hσ]) hlt
+    · simpa only [AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger_one,
+        Finset.filter_empty, Finset.card_empty, Nat.cast_zero, sub_self, mul_zero, Real.rpow_zero,
+        mul_one] using hK
   obtain ⟨D, hD⟩ := AnalyticNumberTheory.AGP.eventually_theta_window_of_density hK hθ.le hlo hm
     hA₀.le (sub_pos.mpr hr) (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs hc
   exact hw D hD
