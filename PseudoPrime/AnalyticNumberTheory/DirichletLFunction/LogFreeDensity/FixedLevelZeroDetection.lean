@@ -8347,10 +8347,10 @@ theorem primitive_initial_log_rectangle :
   exact
     Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos j.val)) (by linarith only)
 
-/-- On the initial strip the primitive count retains its conductor saving at height
-q^(11/1400000). Compare the explicit sampling prefactor with its logarithmic-height
-bound at the larger real scale exp(q^(11/1400000)). -/
-theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
+/-- At height q^δ with δ positive, the primitive multiplicity count on the initial strip
+has conductor exponent 1 - 2(σ - 1/2)^2 + 14δ for sufficiently large q. Comparing the
+sampling prefactor at exp(q^δ) retains the real-part dependence of the balanced estimate. -/
+theorem primitive_power_density_bound (r δ : ℝ) (hδ : 0 < δ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
     ∀ᶠ q : ℕ in Filter.atTop,
       ∀ [NeZero q] (σ : ℝ),
         73 / 125 ≤ σ →
@@ -8360,11 +8360,9 @@ theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4
                 ∀ ρ ∈ Z χ,
                   χ.IsPrimitive ∧
                     σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧
-                    |ρ.im| + r ≤ (q : ℝ) ^ (11 / 1400000 : ℝ) ∧ χ.completedLFunction ρ = 0) →
+                    |ρ.im| + r ≤ (q : ℝ) ^ δ ∧ χ.completedLFunction ρ = 0) →
               (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
-                (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
-  let δ : ℝ := 11 / 1400000
-  have hδ : 0 < δ := by norm_num only [δ]
+                (q : ℝ) ^ (δ * 14 + (1 - 2 * (σ - 1 / 2) ^ 2)) := by
   have ht := tendsto_rpow_atTop hδ
   have hp := (Real.tendsto_exp_atTop.comp ht).eventually (mixed_log_height_prefactor r hr)
   have hl := (isLittleO_log_rpow_atTop hδ).eventuallyLE
@@ -8394,9 +8392,7 @@ theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4
   apply le_trans (mul_le_mul_of_nonneg_right (le_trans ?_ hK) (Real.rpow_nonneg hq₀.le _))
   · change T ^ 14 * _ ≤ _
     rw [← Real.rpow_natCast T 14, ← Real.rpow_mul hq₀.le, ← Real.rpow_add hq₀]
-    apply Real.rpow_le_rpow_of_exponent_le hq₁
-    dsimp only [δ]
-    linarith only [mixed_initial_exponent_gap hhi]
+    exact le_rfl
   · let Y := 2 * (30 * T * (1 + Real.log q)) ^ 2 * q
     let W := 2 * (30 * T * (1 + T)) ^ 2 * Real.exp T
     have hY : 1 ≤ Y := by
@@ -8419,6 +8415,29 @@ theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4
     have hl₂ := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
     have hl₃ := Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)
     gcongr
+
+/-- On the initial strip the primitive count retains its conductor saving at height
+q^(11/1400000). Compare the explicit sampling prefactor with its logarithmic-height
+bound at the larger real scale exp(q^(11/1400000)). -/
+theorem primitive_power_density_saving (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
+    ∀ᶠ q : ℕ in Filter.atTop,
+      ∀ [NeZero q] (σ : ℝ),
+        73 / 125 ≤ σ →
+          σ ≤ 59 / 100 →
+          ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+            (∀ χ,
+                ∀ ρ ∈ Z χ,
+                  χ.IsPrimitive ∧
+                    σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧
+                    |ρ.im| + r ≤ (q : ℝ) ^ (11 / 1400000 : ℝ) ∧ χ.completedLFunction ρ = 0) →
+              (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+                (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  have h := primitive_power_density_bound r (11 / 1400000) (by norm_num only) hr hr'
+  filter_upwards [h, Filter.eventually_ge_atTop (1 : ℕ)] with q hq hq₁
+  intro _ σ hlo hhi Z hZ
+  apply (hq σ hlo hhi Z hZ).trans
+  apply Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hq₁)
+  linarith only [mixed_initial_exponent_gap hhi]
 
 /-- At every sufficiently large conductor, the full initial-strip rectangle retains
 the exponent saving up to height q^(11/1400000) minus one quarter. -/
