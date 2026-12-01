@@ -1126,14 +1126,33 @@ theorem log_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ := 11824397 / 2
   · intro o _ _
     exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
 
+/-- A single positive diagonal gap, no larger than the requested gap, absorbs every
+rectangle in a fixed finite family strictly below u+s=1. Thus the family need
+not be supplied separately in the residual zero-sum condition. -/
+theorem conductor_rectangle_gap (F : Finset (ℝ × ℝ)) {δ : ℝ} (hδ : 0 < δ)
+    (hF : ∀ f ∈ F, f.1 + f.2 < 1) :
+    ∃ e : ℝ, 0 < e ∧ e ≤ δ ∧ ∀ u s : ℝ, 1 - e < u + s →
+      ∀ f ∈ F, f.1 < u ∨ f.2 < s := by
+  classical
+  induction F using Finset.induction_on with
+  | empty =>
+    exact ⟨δ, hδ, le_rfl, fun _ _ _ f hf ↦ False.elim (Finset.notMem_empty f hf)⟩
+  | insert f F hf ih =>
+    obtain ⟨e, he, heδ, h⟩ := ih (fun p hp ↦ hF p (Finset.mem_insert_of_mem hp))
+    let e' := min e (1 - (f.1 + f.2))
+    refine ⟨e', lt_min he (sub_pos.mpr (hF f (Finset.mem_insert_self _ _))),
+      (min_le_left _ _).trans heδ, ?_⟩
+    intro u s hus p hp
+    rcases Finset.mem_insert.mp hp with rfl | hp
+    · by_contra! hn
+      linarith only [hus, min_le_right e (1 - (p.1 + p.2)), hn.1, hn.2]
+    · exact h u s (lt_of_le_of_lt (sub_le_sub_left (min_le_left _ _) 1) hus) p hp
+
 /-- At the witness truncation height, discard both the conductor-height rectangles
-and the small-conductor zeros to the left of eta. Splitting epsilon between the two
-estimates leaves only the intersection of their complementary packets. -/
-theorem conductor_height_remainder {ε a η : ℝ} (hε : 0 < ε) (γ : ℝ)
-    (hγ : γ < 11829397 / 20000000) (ha : 0 ≤ a) (ha₁ : a ≤ 1) (hg : a + η < 1)
-    (F : Finset (ℝ × ℝ) := ∅)
-    (hF : ∀ f ∈ F, 0 ≤ f.1 ∧ f.1 ≤ 1 ∧ f.1 + f.2 < 1 := by
-      simp only [Finset.notMem_empty, false_implies, implies_true])
+and the region below the conductor diagonal. Each removed part costs at most half
+of the prescribed error, uniformly in the level and in the packet. -/
+theorem conductor_height_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ)
+    (hγ : γ < 11829397 / 20000000)
     (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
@@ -1143,30 +1162,20 @@ theorem conductor_height_remainder {ε a η : ℝ} (hε : 0 < ε) (γ : ℝ)
           ∑ o ∈ S.filter (fun o ↦
             1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re ∧
             (γ < (occurrenceValue o).re ∨ initialPacketHeight (o.1.val + 1) <
-              (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4) ∧
-            (η < (occurrenceValue o).re ∨ x ^ a < ((o.1.val + 1 : ℕ) : ℝ)) ∧
-            ∀ f ∈ F, f.2 < (occurrenceValue o).re ∨ x ^ f.1 < ((o.1.val + 1 : ℕ) : ℝ)),
+              (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4)),
             x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
-  have hall : ∀ f ∈ insert (a, η) F, 0 ≤ f.1 ∧ f.1 ≤ 1 ∧ f.1 + f.2 < 1 :=
-    by simp only [Finset.forall_mem_insert]; exact ⟨⟨ha, ha₁, hg⟩, hF⟩
   filter_upwards [diagonal_conductor_remainder hδ (half_pos hε),
-    log_height_remainder (half_pos (half_pos hε)) γ hγ,
-    finite_conductor_remainder _ hall (half_pos (half_pos hε))] with x h₀ h₁ h₂
+    log_height_remainder (half_pos hε) γ hγ] with x h₀ h₁
   intro R q σ₀ S hq hS hd hmod hlo
   let A (o : FamilyZeroOccurrence R) := 1 - δ <
     Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re
   let U := S.filter A
   have hU := Finset.filter_subset A S
   have hz := h₀ S hq hmod hS hlo hd
-  let P (o : FamilyZeroOccurrence R) := γ < (occurrenceValue o).re ∨
-    initialPacketHeight (o.1.val + 1) < (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4
-  have hs := Finset.filter_subset P U
   have hu := h₁ U hq (hU.trans hS) (fun o ho ↦ hd o (hU ho)) hmod (fun o ho ↦ hlo o (hU ho))
-  have hv := h₂ (U.filter P) hq hmod (hs.trans (hU.trans hS)) (fun o ho ↦ hlo o (hU (hs ho)))
-    (fun o ho ↦ hd o (hU (hs ho)))
-  simp only [Finset.filter_filter, Finset.forall_mem_insert, U, P, A, and_assoc] at hv hu
-  linarith only [hz, hu, hv]
+  simp only [Finset.filter_filter, U, A] at hu
+  linarith only [hz, hu]
 
 /-- A divisor-filtered ledger with any conductor cutoff is bounded by the full sum
 over divisors of the positive level. Each conductor index maps injectively to its modulus. -/
