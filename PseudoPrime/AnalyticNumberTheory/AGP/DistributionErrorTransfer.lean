@@ -1619,7 +1619,7 @@ theorem theta_of_log_height_remainder {τ β b k : ℝ} (hlo : 73 / 125 ≤ τ) 
   simp only [S, p, v, Finset.filter_filter, and_assoc] at h hrest ⊢
   exact (h.trans (add_le_add_right hrest _)).trans_eq (by ring)
 
-/-- The window bounds the residual weight after removing small conductors and the two height
+/-- The window bounds the residual weight after removing small conductors and the mixed height
 rectangles by x/D, uniformly in the admissible scales and levels. -/
 def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 11520)
     (γ : ℝ := 11824397 / 20000000) (δ : ℝ := 1 / 1000) : Prop :=
@@ -1646,7 +1646,10 @@ def LogHeightRemainderWindow (τ β b : ℝ) (H : ℕ) (X : ℝ) (D : ℝ := 115
                             1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (v o).re ∧
                             (γ < (v o).re ∨
                               DirichletLFunction.LogFreeDensity.initialPacketHeight (o.1.val + 1) <
-                                (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4)),
+                                (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                                (117 / 200 < (v o).re ∨
+                                  ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                                    (⌈|(v o).im|⌉₊ : ℝ) + 1 / 4))),
                     x ^ (v o).re / ‖v o‖) ≤
                   x / D
 
@@ -1661,7 +1664,7 @@ theorem divisor_window_of_log_height {τ β b : ℝ} (hlo : 73 / 125 ≤ τ) (h�
   classical
   obtain ⟨Y, hY⟩ :=
     Filter.eventually_atTop.mp
-      (DirichletLFunction.LogFreeDensity.conductor_edge_remainder
+      (DirichletLFunction.LogFreeDensity.mixed_conductor_edge_remainder
         (sub_pos.mpr (one_div_lt_one_div_of_lt (by norm_num only : (0 : ℝ) < 5760) hD)) γ hγ δ hδ)
   have hp : (0 : ℝ) < 1 - 83 / 200 := by norm_num only
   filter_upwards [(tendsto_rpow_atTop hp).eventually_ge_atTop (max Y 1)] with X hX

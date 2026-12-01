@@ -1877,6 +1877,56 @@ theorem conductor_edge_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ) (hγ : γ 
       (fun o ↦ x ^ (occurrenceValue o).re / ‖occurrenceValue o‖)]
   linarith only [h, hr]
 
+/-- At witness height the residual sum excludes the conductor edge, the diagonal region
+and the mixed ordinate region at a combined cost of at most εx. Apply the rounded
+ordinate estimate to the complement left by the conductor-edge estimate. -/
+theorem mixed_conductor_edge_remainder {ε : ℝ} (hε : 0 < ε) (γ : ℝ) (hγ : γ < 11833547 / 20000000)
+    (δ : ℝ := 1 / 1000) (hδ : 0 < δ := by norm_num only) :
+    ∀ᶠ x : ℝ in Filter.atTop,
+      ∀ {R q : ℕ} {σ₀ : ℝ} (S : Finset (FamilyZeroOccurrence R)),
+        0 < q →
+          S ⊆ occurrenceLedger R σ₀ (⌈x⌉₊ + 2) →
+          (∀ o ∈ S, o.1.val + 1 ∣ q) →
+          (q : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+          (∀ o ∈ S, 73 / 125 ≤ (occurrenceValue o).re) →
+          ∑ o ∈ S, x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ ≤
+            ε * x +
+              ∑
+                o ∈
+                  S.filter
+                    (fun o ↦
+                      ¬inConductorEdge x δ o ∧
+                        1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re ∧
+                        (γ < (occurrenceValue o).re ∨
+                          initialPacketHeight (o.1.val + 1) <
+                            (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4 ∧
+                            (117 / 200 < (occurrenceValue o).re ∨
+                              ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 2000 : ℝ) <
+                                (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4))),
+                x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  classical
+  filter_upwards [conductor_edge_remainder (half_pos hε) γ hγ δ hδ,
+    mixed_ordinate_remainder (half_pos hε) γ hγ, Filter.eventually_ge_atTop (1 : ℝ)] with x he hm hx
+  intro R q σ₀ S hq hS hd hmod hlo
+  let U := S.filter (fun o ↦ ¬inConductorEdge x δ o ∧
+    1 - δ < Real.log (o.1.val + 1 : ℕ) / Real.log x + (occurrenceValue o).re ∧
+    (γ < (occurrenceValue o).re ∨
+      initialPacketHeight (o.1.val + 1) < (⌈|(occurrenceValue o).im|⌉₊ : ℝ) + 1 / 4))
+  have hs : U ⊆ S := Finset.filter_subset _ _
+  have h := hm U hq (hs.trans hS) (fun o ho ↦ hd o (hs ho)) hmod (fun o ho ↦ hlo o (hs ho))
+  apply (he S hq hS hd hmod hlo).trans
+  rw [show ε * x = ε / 2 * x + ε / 2 * x by ring, add_assoc]
+  apply add_le_add_right
+  apply h.trans
+  apply add_le_add_right
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro o ho
+    obtain ⟨hu, hb⟩ := Finset.mem_filter.mp ho
+    obtain ⟨hs', hedge, hdiag, _⟩ := Finset.mem_filter.mp hu
+    exact Finset.mem_filter.mpr ⟨hs', hedge, hdiag, hb⟩
+  · intro o _ _
+    exact div_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _) (norm_nonneg _)
+
 /-- A divisor-filtered ledger with any conductor cutoff is bounded by the full sum
 over divisors of the positive level. Each conductor index maps injectively to its modulus. -/
 theorem divisor_ledger_le_sum (R n : ℕ) (hn : 0 < n) (σ : ℝ) (T : ℕ) :
