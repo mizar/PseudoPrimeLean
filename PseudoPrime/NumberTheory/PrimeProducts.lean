@@ -200,35 +200,29 @@ theorem primeProductLECoprime_dvd_of_squarefree_le {n z Q : ℕ} (hn : Squarefre
   rw [hnprod]
   exact hprodDvd
 
+/-- A divisor of the primorial through z is exactly a squarefree integer
+whose prime factors are at most z. This identifies the moduli for smooth supply. -/
+theorem dvd_primeProductLE_iff {n z : ℕ} :
+    n ∣ (primeSetLE z).prod id ↔ Squarefree n ∧ ∀ p ∈ n.primeFactors, p ≤ z := by
+  have h := primeProductLE_data z
+  constructor
+  · intro hd
+    refine ⟨h.1.squarefree_of_dvd hd, fun p hp ↦ ?_⟩
+    have hm := Nat.primeFactors_mono hd h.1.ne_zero hp
+    rw [h.2] at hm
+    exact Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_filter.mp hm).1)
+  · rintro ⟨hn, hz⟩
+    rw [← Nat.prod_primeFactors_of_squarefree hn]
+    apply (Nat.prod_primeFactors_dvd_iff h.1.ne_zero).2
+    rw [h.2]
+    exact fun p hp ↦ Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (hz p hp)), Nat.prime_of_mem_primeFactors hp⟩
+
 /-- A squarefree `n ≤ z` divides the product of all primes at most `z`. -/
 theorem primeProductLE_dvd_of_squarefree_le {n z : ℕ} (hn : Squarefree n) (hnz : n ≤ z) :
     n ∣ (primeSetLE z).prod id := by
-  classical
-  have hn0 : n ≠ 0 := hn.ne_zero
-  have hsub : n.primeFactors ⊆ ((primeSetLE z).prod id).primeFactors := by
-    intro p hp
-    rw [(primeProductLE_data z).2]
-    have hp' := Nat.mem_primeFactors.mp hp
-    have hpz : p ≤ z := le_trans (Nat.le_of_dvd (Nat.pos_of_ne_zero hn0) hp'.2.1) hnz
-    unfold primeSetLE
-    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hpz), hp'.1⟩
-  have hfac : ∀ p ∈ n.primeFactors, n.factorization p = 1 := by
-    intro p hp
-    have hp' := Nat.mem_primeFactors.mp hp
-    have hpos := hp'.1.factorization_pos_of_dvd hn0 hp'.2.1
-    exact Nat.le_antisymm (hn.natFactorization_le_one p) (Nat.succ_le_of_lt hpos)
-  have hnprod : n = ∏ p ∈ n.primeFactors, p := by
-    conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hn0]
-    apply Finset.prod_congr rfl
-    intro p hp
-    rw [hfac p hp, pow_one]
-  have hPpos : 0 < (primeSetLE z).prod id := by
-    apply Finset.prod_pos
-    intro p hp
-    exact Nat.Prime.pos (Finset.mem_filter.mp hp).2
-  have hprodDvd := (Nat.prod_primeFactors_dvd_iff (Nat.ne_of_gt hPpos)).2 hsub
-  rw [hnprod]
-  exact hprodDvd
+  exact dvd_primeProductLE_iff.mpr ⟨hn, fun p hp ↦
+    (Nat.le_of_dvd (Nat.pos_of_ne_zero hn.ne_zero) (Nat.dvd_of_mem_primeFactors hp)).trans hnz⟩
 
 /-- The product of primes at most `z` is positive, including the empty case. -/
 theorem primeProductLE_pos (z : ℕ) : 0 < (primeSetLE z).prod id := by
