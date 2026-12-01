@@ -1,0 +1,85 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ShiftedComparison
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterJointPrimitive
+
+/-! # Finite K186 witness at the translated cutoff -/
+
+public section
+
+namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- The twenty checked endpoint and curvature certificates give a strictly
+positive unshifted margin throughout the closed cutoff interval. -/
+private theorem k186_checked_gap_pos {x : ℝ} (hx : x ∈ Set.Icc (30 : ℝ) 61) :
+    0 < k186FiniteGap x := by
+  rw [k186_finite_gap_eq_residual]
+  have hl := k186_gap_left_checked
+  have hr := k186_gap_right_checked
+  rw [k186_finite_gap_eq_residual] at hl hr
+  exact k186_finite_pos_of_cells
+    (fun i ↦ gaussian_mid_cell_bounds (k186FiniteCell i) _ _ _ _ _ (hl i) (hr i)
+      (fun _ h ↦ k186_gap_curv_checked i h)) hx
+
+/-- Under GRH every uniform triple in the shifted finite interval has a rejecting
+prime at the translated K186 cutoff. -/
+theorem uniform_k186_shifted_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : 7000002 ≤ Real.log n) (hU : Real.log n ≤ 30000000000000) :
+    HasRejectingPrime n ((gaussianK186FarScale * (Real.log n - 131 / 100)) ^ 2) := by
+  let L := Real.log n - 131 / 100
+  let X := (gaussianK186FarScale * L) ^ 2
+  have hlo : 7000000 ≤ L := by dsimp only [L]; linarith only [hL]
+  have hup : L ≤ 30000000000000 := by dsimp only [L]; linarith only [hU]
+  have hx := k186_finite_cutoff_log hlo hup
+  have hd := k186_direct_cutoff_domain hlo
+  have hX : 0 < X := (by norm_num only : (0 : ℝ) < 1000000).trans_le hd.1
+  have hρ : 0 < gaussianK186FarScale := by norm_num only [gaussianK186FarScale]
+  have hy := mul_pos hρ ((by norm_num only : (0 : ℝ) < 7000000).trans_le hlo)
+  have hb : Real.exp (Real.log X / 2) / gaussianK186FarScale + 131 / 100 = Real.log n := by
+    dsimp only [X]
+    rw [Real.log_pow, Nat.cast_ofNat, mul_div_cancel_left₀ _ (by norm_num only : (2 : ℝ) ≠ 0),
+      Real.exp_log hy, mul_div_cancel_left₀ L hρ.ne']
+    exact sub_add_cancel _ _
+  have hc := k186_shifted_forward_gap hGRH.riemann hx.1
+  dsimp only at hc
+  rw [hb] at hc
+  have hg := k186_checked_gap_pos hx
+  obtain ⟨hi, hv⟩ := k186_comp_cert_caps
+  have hf := k186_finite_forward_le hGRH.riemann ((by norm_num only : (20 : ℝ) ≤ 30).trans hx.1)
+    (k186_scaled_comp_of_cap (hi.trans (by norm_num only))) (hv.trans (by norm_num only))
+  rw [Real.exp_log hX] at hf
+  have hz : (profileCorrectionStart .k186 : ℝ) ≤ 5 + Real.log X := by
+    simp only [profileCorrectionStart, Rat.cast_ofNat]
+    linarith only [hd.2]
+  apply uniform_gaussian_witness_from_factors hn ho hu
+  intro p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr
+  by_contra h
+  have hpass (l : ℕ) (hl : l.Prime) (hle : (l : ℝ) ≤ X) :
+      PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
+    Classical.byContradiction (fun hf ↦ h ⟨l, hl, hle, hf⟩)
+  obtain ⟨_, _, _, hχ, _, _, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hcost := k186_direct_loss_le_finite hχ.1 hχ.2.1 hχ.2.2.1 hχ.2.2.2 (Real.log n) hX hd.2
+  have hcomp := k186_direct_inequality_of_pass hGRH hn ho hu hprod hp hq hr hd.1 hd.2 hz hpass
+  linarith only [hc, hg, hf, hcost, hcomp]
+
+/-- Under GRH, every odd composite in the finite K186 range has a rejecting
+prime at the translated cutoff. The quarter bound covers the nonuniform cases. -/
+theorem k186_shifted_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : 7000002 ≤ Real.log n) (hU : Real.log n ≤ 30000000000000) :
+    HasRejectingPrime n ((gaussianK186FarScale * (Real.log n - 131 / 100)) ^ 2) := by
+  by_cases hu : UniformKorseltTriple n
+  · exact uniform_k186_shifted_witness hn ho hu hGRH hL hU
+  have hw : HasRejectingPrime n (1 / 4 * Real.log n ^ 2) :=
+    quarter_nonuniform_high hn ho hc hu hGRH (by linarith only [hL])
+  exact hw.mono (quarter_le_k186_shifted (by linarith only [hL]))
+
+end PseudoPrime.PrimeTestBounds.MillerRabin
