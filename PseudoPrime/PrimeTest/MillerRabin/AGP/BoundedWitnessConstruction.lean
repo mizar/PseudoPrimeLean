@@ -715,19 +715,7 @@ theorem eventually_third_witness_double_exp {ε : ℝ} (hε : 0 < ε) (D₁ D₂
                 X ^ (1 - 83 / 200 : ℝ) / 2 ≤
                   AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ))
                     d 1)
-    (hsecond :
-      ∀ᶠ u : ℕ in Filter.atTop,
-        ∃ E : Finset ℕ,
-          E.card ≤ D₂ ∧
-            (∀ e ∈ E, 1 < e) ∧
-            (∀ e ∈ E, ¬e ∣ 4) ∧
-            ∀ d a : ℕ,
-              0 < d →
-                d ≤ u ^ 2 →
-                (∀ e ∈ E, ¬e ∣ d * 4) →
-                a.Coprime (d * 4) →
-                ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
-                  AnalyticNumberTheory.AGP.thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) a) :
+    (hsecond : ∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D₂) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
       let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
@@ -956,19 +944,7 @@ theorem eventually_bounded_witness_231 (D₁ D₂ : ℕ)
                 X ^ (1 - 83 / 200 : ℝ) / 2 ≤
                   AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ))
                     d 1)
-    (hsecond :
-      ∀ᶠ u : ℕ in Filter.atTop,
-        ∃ E : Finset ℕ,
-          E.card ≤ D₂ ∧
-            (∀ e ∈ E, 1 < e) ∧
-            (∀ e ∈ E, ¬e ∣ 4) ∧
-            ∀ d a : ℕ,
-              0 < d →
-                d ≤ u ^ 2 →
-                (∀ e ∈ E, ¬e ∣ d * 4) →
-                a.Coprime (d * 4) →
-                ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
-                  AnalyticNumberTheory.AGP.thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) a) :
+    (hsecond : ∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D₂) :
     ∀ᶠ B : ℕ in Filter.atTop,
       ∃ n : ℕ,
         B < n ∧
@@ -1023,10 +999,12 @@ theorem eventually_bounded_witness_231_of_window (D : ℕ)
       simpa only [Function.comp_apply, ← Real.rpow_natCast, Nat.cast_ofNat] using hU.eventually hθ
     filter_upwards [hu.eventually_ge_atTop (1 : ℝ), hpow, hθu] with u hu₁ hup hθu
     obtain ⟨E, hcard, he, he₄, heθ⟩ := hθu
-    exact
-      ⟨E, hcard, he, he₄, fun _ _ hd hdu hav ha ↦
-        AnalyticNumberTheory.AGP.four_fifth_theta_of_window (by norm_num only) hu₁ hup heθ hd hdu
-          hav ha⟩
+    intro _ _ _ q _ _ _ _ _
+    refine ⟨E, hcard, he, he₄, ?_⟩
+    intro d _ hd hdu hav hd4
+    exact AnalyticNumberTheory.AGP.four_fifth_theta_of_window (by norm_num only) hu₁ hup heθ
+      ((Nat.zero_le q).trans_lt hd) hdu hav
+      (AnalyticNumberTheory.AGP.progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2
 
 /-- A level-wise log-free zero density estimate of exponent `2401/1000`
 implies that, for every sufficiently large bound `B`, there is a Carmichael

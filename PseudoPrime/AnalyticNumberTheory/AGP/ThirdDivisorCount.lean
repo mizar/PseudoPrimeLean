@@ -2450,6 +2450,17 @@ theorem eventually_eighths_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 
   intro M T q hM hT hq
   simpa only [Nat.sub_zero] using hmargin M 0 T q hM le_rfl hT hq
 
+/-- Second-stage theta supply for a squarefree seed with the stated prime cutoff.
+At its rounded sieve scale, only surviving divisors above q and the CRT class
+selecting primes congruent to three modulo four enter the pair count. -/
+abbrev SeedDivisorTheta (u D : ℕ) : Prop :=
+  ∀ x s L q : ℕ, 2 ≤ s → u = ⌈Real.sqrt (x : ℝ)⌉₊ ^ s →
+    Squarefree L → L.Coprime 4 → (∀ p ∈ L.primeFactors, p ≤ x) →
+    ∃ E : Finset ℕ, E.card ≤ D ∧ (∀ e ∈ E, 1 < e) ∧ (∀ e ∈ E, ¬e ∣ 4) ∧
+      ∀ d : ℕ, d ∣ L → q < d → d ≤ u ^ 2 → (∀ e ∈ E, ¬e ∣ d * 4) →
+        ∀ hd4 : d.Coprime 4, ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
+          thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) (progressionCoprimeResidue d 4 3 hd4)
+
 /-- The one-third seed and the fixed-factor sieve together produce
 second-stage primes. The two theta inputs permit separate exceptional
 sets of bounded size, including a second set that varies with the cutoff. -/
@@ -2466,19 +2477,7 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
                 (∀ e ∈ E, ¬e ∣ d) →
                 X ^ (1 - 83 / 200 : ℝ) / 2 ≤
                   thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1)
-    (hsecond :
-      ∀ᶠ u : ℕ in Filter.atTop,
-        ∃ E : Finset ℕ,
-          E.card ≤ D₂ ∧
-            (∀ e ∈ E, 1 < e) ∧
-            (∀ e ∈ E, ¬e ∣ 4) ∧
-            ∀ d a : ℕ,
-              0 < d →
-                d ≤ u ^ 2 →
-                (∀ e ∈ E, ¬e ∣ d * 4) →
-                a.Coprime (d * 4) →
-                ((d * u ^ 3 : ℕ) : ℝ) / (2 * ((d * 4).totient : ℝ)) ≤
-                  thetaInProgressionReal ((d * u ^ 3 : ℕ) : ℝ) (d * 4) a) :
+    (hsecond : ∀ᶠ u : ℕ in Filter.atTop, SeedDivisorTheta u D₂) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let w := (z : ℝ) / Real.log z
       let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
@@ -2563,14 +2562,14 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
       (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
   have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
     (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
-  obtain ⟨E₂, hE₂, he₂, he₂₄, hθ₂⟩ := hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu)
+  obtain ⟨E₂, hE₂, he₂, he₂₄, hθ₂⟩ :=
+    hfour u (((le_max_right (2 ^ 56) U₀).trans hx).trans hxu) x s L q hs₂ rfl hsq hL4
+      (fun p h ↦ (hp p h).2)
   have hcount := hmargin L.primeFactors.card E₂.card T q hhalf hE₂ hT hq
   obtain ⟨k, hk, P, hP, hprimes⟩ :=
     fixed_factor_second_stage_primes hx₀ hsq (fun p h ↦ (hp p h).2) hL4 E₂ q s T he₂ he₂₄
       (by simpa only [Nat.cast_ofNat, one_div] using hrec) (hx₅₆.trans hxu) hxu
-      (fun d _ hqd hdu hav hd4 ↦
-        hθ₂ d _ ((Nat.zero_le q).trans_lt hqd) hdu hav
-          (progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2)
+      hθ₂
       hcount
   exact ⟨L, hL, hlam, fun p h ↦ (hp p h).2, hconcentration, k, hk, P, hP, hprimes⟩
 
