@@ -643,20 +643,21 @@ theorem eventually_third_count_231 :
           (div_nonneg (Nat.cast_nonneg z) (Real.log_pos hz').le)).trans_lt
       h
 
-/-- A fixed exceptional cardinality eventually costs at most half the entropy margin. -/
-theorem eventually_fixed_exception_cost (D : ℕ) :
+/-- Any fixed exceptional cardinality has logarithmic cost below every positive
+multiple of the normalized primorial scale for sufficiently large cutoffs. -/
+theorem eventually_exception_cost_le (D : ℕ) {δ : ℝ} (hδ₀ : 0 < δ) :
     ∀ᶠ z : ℕ in Filter.atTop,
       ∀ E : Finset ℕ,
-        E.card ≤ D → Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
+        E.card ≤ D → Real.log (2 ^ E.card : ℝ) ≤ δ * ((z : ℝ) / Real.log z) := by
   let C : ℝ := (D : ℝ) + 1
   have hC : 0 < C := add_pos_of_nonneg_of_pos (Nat.cast_nonneg D) zero_lt_one
-  have hδ : 0 < (1 / 20000 : ℝ) / C := div_pos (by norm_num only) hC
+  have hδ : 0 < δ / C := div_pos hδ₀ hC
   have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop (1 : ℝ)
   filter_upwards [eventually_log_sq_le hδ, hlog] with z hsq hl
   intro E hE
   change 1 ≤ Real.log z at hl
   have hL := zero_lt_one.trans_le hl
-  have hbudget : C ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
+  have hbudget : C ≤ δ * ((z : ℝ) / Real.log z) := by
     rw [← mul_div_assoc, le_div_iff₀ hL]
     have h := (le_self_pow₀ hl (by decide : 2 ≠ 0)).trans hsq
     rw [div_mul_eq_mul_div, le_div_iff₀ hC] at h
@@ -669,6 +670,13 @@ theorem eventually_fixed_exception_cost (D : ℕ) :
   exact
     (mul_le_of_le_one_right (Nat.cast_nonneg _) hlog₂).trans
       (hc.trans ((le_add_of_nonneg_right zero_le_one).trans hbudget))
+
+/-- A fixed exceptional cardinality eventually costs at most half the entropy margin. -/
+theorem eventually_fixed_exception_cost (D : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      ∀ E : Finset ℕ,
+        E.card ≤ D → Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
+  exact eventually_exception_cost_le D (by norm_num only)
 
 /-- Removing exceptional factors preserves the one-third divisor mass whenever their
 logarithmic cost fits in half the entropy margin at the current scale. -/
@@ -1260,6 +1268,135 @@ private theorem eighths_log_loss_at {z : ℕ} (hz : 4 ≤ z) (hscale : 240000 �
     _ = Real.exp (2 * Real.log z) := by
       rw [two_mul, Real.exp_add, Real.exp_log (zero_lt_one.trans hz₁), pow_two]
     _ ≤ _ := Real.exp_le_exp.mpr hpow
+
+/-- Removing exceptional prime factors preserves every positive subentropy rate.
+The exceptional set may vary with the scale; only its logarithmic cost is bounded. -/
+theorem exists_exceptional_divisor_margin {r b θ η : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (hb : 0 < b) (he : b < seedEntropy r) (ht : 0 < θ) (hη : 0 < η) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ z : ℕ in Filter.atTop,
+      let w := (z : ℝ) / Real.log z
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      ∀ E : Finset ℕ, Real.log (2 ^ E.card : ℝ) ≤ δ * w →
+        Real.exp (b * w) < ((restrictedDivisors (exceptionalFreePartForModulus N E 1)
+          ⌊X ^ θ⌋₊).card : ℝ) := by
+  obtain ⟨δ, hδ, hm⟩ := exists_seed_divisor_margin hr hr₁ he ht hη
+  refine ⟨δ, hδ, ?_⟩
+  filter_upwards [hm, Filter.eventually_gt_atTop (1 : ℕ)] with z hm hz
+  dsimp only at hm ⊢
+  intro E hc
+  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  let Y := ⌊Real.exp ((r / θ + η) * (z : ℝ)) ^ θ⌋₊
+  let w := (z : ℝ) / Real.log z
+  have hlog := (mul_pos (add_pos hb hδ) (div_pos (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hz))
+    (Real.log_pos (Nat.one_lt_cast.mpr hz)))).trans hm
+  have hp := zero_lt_one.trans ((Real.log_pos_iff (Nat.cast_nonneg _)).mp hlog)
+  have hmass := Real.exp_lt_exp.mpr hm
+  rw [Real.exp_log hp] at hmass
+  have hl : ((restrictedDivisors N Y).card : ℝ) ≤
+      (2 : ℝ) ^ E.card * (restrictedDivisors (exceptionalFreePartForModulus N E 1) Y).card := by
+    exact_mod_cast restrictedDivisors_exceptional_loss N E 1 Y
+      (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
+      (NumberTheory.PrimeProducts.primeProductLE_data z).1
+  have htwo : (0 : ℝ) < 2 ^ E.card := pow_pos (by norm_num only) _
+  apply lt_of_mul_lt_mul_left _ htwo.le
+  rw [← Real.exp_log htwo, ← Real.exp_add, Real.exp_log htwo]
+  apply (Real.exp_le_exp.mpr ?_).trans_lt (hmass.trans_le hl)
+  change Real.log (2 ^ E.card : ℝ) + b * w ≤ (b + δ) * w
+  linarith only [hc]
+
+/-- A bounded number of exceptional conductors and a lower divisor cutoff can
+be paid for simultaneously while retaining every positive subentropy target rate. -/
+theorem eventually_exceptional_seed_budget {r b θ η : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (hb : 0 < b) (he : b < seedEntropy r) (ht : 0 < θ) (hη : 0 < η) (D : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let w := (z : ℝ) / Real.log z
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∀ E : Finset ℕ, E.card ≤ D → ∀ T q : ℕ,
+        (T : ℝ) ≤ Real.exp (b * w) → (q : ℝ) + 1 ≤ Real.exp (b * w) →
+        4 * (T : ℝ) * Real.log X + (q + 1 : ℝ) <
+          ((restrictedDivisors (exceptionalFreePartForModulus N E 1) ⌊X ^ θ⌋₊).card : ℝ) := by
+  obtain ⟨a, hba, ha⟩ := exists_between he
+  obtain ⟨δ, hδ, hm⟩ := exists_exceptional_divisor_margin hr hr₁ (hb.trans hba) ha ht hη
+  let ρ := r / θ + η
+  filter_upwards [hm, eventually_exception_cost_le D hδ,
+    eventually_seed_log_loss (ρ + 1) (sub_pos.mpr hba), Filter.eventually_ge_atTop (1 : ℕ)]
+    with z hm hc hl hz
+  dsimp only at hm ⊢
+  intro E hE T q hT hq
+  let w := (z : ℝ) / Real.log z
+  have hz' := Nat.one_le_cast (α := ℝ) |>.mpr hz
+  have hcost : 4 * (ρ * z) + 1 ≤ Real.exp ((a - b) * w) := by
+    rw [Real.log_exp] at hl
+    linarith only [hl, hz']
+  rw [Real.log_exp]
+  have hT' := mul_le_mul_of_nonneg_right hT (show 0 ≤ 4 * (ρ * z) from
+    mul_nonneg (by norm_num only) (mul_nonneg (add_pos (div_pos hr ht) hη).le (Nat.cast_nonneg z)))
+  have hsum : 4 * (T : ℝ) * (ρ * z) + (q + 1 : ℝ) ≤ Real.exp (b * w) * (4 * (ρ * z) + 1) := by
+    change (T : ℝ) * _ ≤ Real.exp (b * w) * _ at hT'
+    change (q : ℝ) + 1 ≤ Real.exp (b * w) at hq
+    linarith only [hT', hq]
+  refine (hsum.trans (mul_le_mul_of_nonneg_left hcost (Real.exp_pos _).le)).trans_lt ?_
+  rw [← Real.exp_add, show b * w + (a - b) * w = a * w by ring]
+  exact hm E (hc E hE)
+
+/-- Pointwise theta on the retained primorial divisors gives a common quotient at
+every positive subentropy rate, even after bounded exceptions and a lower divisor cutoff. -/
+theorem eventually_exceptional_seed_primes {r b θ η : ℝ} (hr : 0 < r) (hr₁ : r < 1)
+    (hb : 0 < b) (hent : b < seedEntropy r) (ht : 0 < θ) (ht₁ : θ < 1) (hη : 0 < η) (D : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let w := (z : ℝ) / Real.log z
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∀ E : Finset ℕ, E.card ≤ D → (∀ e ∈ E, 1 < e) → ∀ T q : ℕ,
+        (T : ℝ) ≤ Real.exp (b * w) → (q : ℝ) + 1 ≤ Real.exp (b * w) →
+        (∀ d : ℕ, q < d → d ∣ N → (d : ℝ) ≤ X ^ θ → (∀ e ∈ E, ¬e ∣ d) →
+          X ^ (1 - θ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - θ)) d 1) →
+        ∃ k : ℕ, 0 < k ∧ k ≤ ⌈X ^ (1 - θ)⌉₊ ∧ ∃ P : Finset ℕ, T < P.card ∧
+          ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d, q < d ∧ d ∣ N ∧ p = d * k + 1 := by
+  filter_upwards [eventually_exceptional_seed_budget hr hr₁ hb hent ht hη D,
+    Filter.eventually_gt_atTop (0 : ℕ)] with z hm hz
+  dsimp only at hm ⊢
+  intro E hE he T q hT hq hθ
+  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  let X := Real.exp ((r / θ + η) * (z : ℝ))
+  let F := exceptionalFreePartForModulus N E 1
+  let S := restrictedDivisors F ⌊X ^ θ⌋₊
+  have hX : 1 < X := Real.one_lt_exp_iff.mpr
+    (mul_pos (add_pos (div_pos hr ht) hη) (Nat.cast_pos.mpr hz))
+  have hmargin : 4 * (T : ℝ) * Real.log X + (q + 1 : ℝ) < S.card := hm E hE T q hT hq
+  have hN := (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
+  have hsqN := (NumberTheory.PrimeProducts.primeProductLE_data z).1
+  have hF := exceptionalFreePartForModulus_properties N E 1 hN hsqN
+  have hS (d : ℕ) (hd : d ∈ S) := (mem_restrictedDivisors hF.1.ne_zero).mp hd
+  have hbounds (d : ℕ) (hd : d ∈ S) : 0 < d ∧ (d : ℝ) ≤ X ^ θ :=
+    ⟨Nat.pos_of_dvd_of_pos (hS d hd).1 (Nat.pos_of_ne_zero hF.1.ne_zero),
+      (show (d : ℝ) ≤ (⌊X ^ θ⌋₊ : ℕ) by exact_mod_cast (hS d hd).2).trans
+        (Nat.floor_le (Real.rpow_nonneg (Real.exp_pos _).le _))⟩
+  have havoid (d : ℕ) (hd : d ∈ S) : ∀ e ∈ E, ¬e ∣ d := by
+    simpa only [mul_one] using
+      exceptionalFreePartForModulus_divisors_avoid N E 1 hN hsqN he
+        (fun e hm h ↦ (not_le_of_gt (he e hm)) (Nat.le_of_dvd Nat.one_pos h))
+        (Nat.coprime_one_right N) d (hS d hd).1
+  obtain ⟨k, hk, hkX, P, hP, hp⟩ :=
+    seed_primes_of_divisor_theta ht₁ hX (largeRestrictedDivisors F _ q) T
+      (fun d hd ↦ hbounds d (Finset.mem_filter.mp hd).1)
+      (fun d hd ↦
+        hθ d (Finset.mem_filter.mp hd).2 ((hS d (Finset.mem_filter.mp hd).1).1.trans hF.2.2.1)
+          (hbounds d (Finset.mem_filter.mp hd).1).2 (havoid d (Finset.mem_filter.mp hd).1))
+      (by
+        have h := restrictedDivisors_card_sub_threshold_le_large F ⌊X ^ θ⌋₊ q
+        have hn := Nat.sub_le_iff_le_add.mp h
+        change S.card ≤ _ at hn
+        have hr := (Nat.cast_le (α := ℝ)).mpr hn
+        simp only [Nat.cast_add, Nat.cast_one] at hr
+        linarith only [hr, hmargin])
+  refine ⟨k, hk, hkX, P, hP, fun p hm ↦ ?_⟩
+  obtain ⟨hpp, hpx, d, hd, heq⟩ := hp p hm
+  exact
+    ⟨hpp, hpx, d, (Finset.mem_filter.mp hd).2, (hS d (Finset.mem_filter.mp hd).1).1.trans hF.2.2.1,
+      heq⟩
 
 /-- At a fixed primorial scale, combine divisor mass with the theta estimate
 above its cutoff to find a single quotient supporting more than the target
