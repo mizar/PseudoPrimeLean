@@ -261,6 +261,104 @@ theorem bounded_witness_of_selected_pairs {B L u q : ℕ} (hL : 2 < L)
   obtain ⟨hpr, hle, hmod, d, hd, hlo, _, he⟩ := hp p hmem
   exact ⟨hpr, hle, hmod, d, hd, hlo, he⟩
 
+/-- A sieve budget covering both the seed cutoff and the signature and concentration
+costs yields a Carmichael witness through every base up to the selection count. -/
+theorem seed_bounded_witness_of_budget {R ε β a ρ : ℝ} (hε : 0 < ε) (hβ : 0 ≤ β)
+    (hbudget : β + ε + 1 ≤ R) (hρ : ρ ≤ R) {z : ℕ}
+    (hz :
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      z ≤ s)
+    (hprimes :
+      let w := (z : ℝ) / Real.log z
+      let s := ⌊Real.exp (a * w)⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+      ∀ T q : ℕ,
+        (T : ℝ) ≤ Real.exp (R * s) →
+          (q : ℝ) ≤ Real.exp (R * s) →
+          ∃ L,
+            2 < L ∧
+              3 ≤ ArithmeticFunction.carmichael L ∧
+              (∀ p ∈ L.primeFactors, p ≤ x) ∧
+              (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+                Real.exp ((β + ε) * (z : ℝ)) ∧
+              ∃ k ∈ AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3),
+                ∃ P : Finset ℕ,
+                  T < P.card ∧
+                    ∀ p ∈ P,
+                      Nat.Prime p ∧
+                        p ≤ u ^ 5 ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1) :
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let Y := (⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5
+      ∀ B : ℕ,
+      B ≤ s →
+        ∃ n : ℕ,
+          B < n ∧
+            n ≤ Y ^ (⌊Real.exp ((β + ε) * (z : ℝ))⌋₊ + 1) ∧
+            Nat.IsCarmichael n ∧
+            ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  have hβε : 0 ≤ β + ε := add_nonneg hβ hε.le
+  have hR : 1 ≤ R := by
+    linarith only [hβε, hbudget]
+  dsimp only at hprimes ⊢
+  intro B hB
+  let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+  let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+  let H := Real.exp ((β + ε) * (z : ℝ))
+  let T := 2 ^ Nat.primeCounting B * ⌊H⌋₊
+  let q := max B x
+  have hzs : (z : ℝ) ≤ (s : ℝ) := by exact_mod_cast hz
+  have hBs : (Nat.primeCounting B : ℝ) ≤ s := by
+    have hsub : Nat.primesLE B ⊆ Finset.Icc 1 B := fun p hp =>
+      Finset.mem_Icc.mpr ⟨(Nat.prime_of_mem_primesLE hp).pos, Nat.le_of_mem_primesLE hp⟩
+    have hcard := Finset.card_le_card hsub
+    rw [Nat.primesLE_card_eq_primeCounting, Nat.card_Icc, Nat.add_sub_cancel] at hcard
+    exact_mod_cast hcard.trans hB
+  have hpow : (2 : ℝ) ^ Nat.primeCounting B ≤ Real.exp (s : ℝ) := by
+    have htwo : (2 : ℝ) ≤ Real.exp 1 := by
+      simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
+    refine (pow_le_pow_left₀ (by norm_num only) htwo _).trans ?_
+    rw [← Real.exp_natCast_mul, mul_one]
+    exact Real.exp_le_exp.mpr hBs
+  have hT : (T : ℝ) ≤ Real.exp (R * (s : ℝ)) := by
+    dsimp only [T]
+    rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+    refine
+      (mul_le_mul hpow (Nat.floor_le (Real.exp_pos _).le) (Nat.cast_nonneg _)
+            (Real.exp_pos _).le).trans
+        ?_
+    rw [← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have hm := mul_le_mul_of_nonneg_left hzs hβε
+    linarith only [hm, mul_le_mul_of_nonneg_right hbudget (Nat.cast_nonneg s)]
+  have hx : (x : ℝ) ≤ Real.exp (R * (s : ℝ)) :=
+    (Nat.floor_le (Real.exp_pos _).le).trans
+      (Real.exp_le_exp.mpr ((mul_le_mul_of_nonneg_right hρ (Nat.cast_nonneg z)).trans
+        (mul_le_mul_of_nonneg_left hzs (zero_le_one.trans hR))))
+  have hq : (q : ℝ) ≤ Real.exp (R * (s : ℝ)) := by
+    rw [Nat.cast_max]
+    have hB' : (B : ℝ) ≤ s := by exact_mod_cast hB
+    exact
+      max_le ((hB'.trans ((le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp _))).trans
+        (Real.exp_le_exp.mpr (le_mul_of_one_le_left (Nat.cast_nonneg s) hR))) hx
+  obtain ⟨L, hL, hlam, hfac, hconcentration, k, hk, P, hP, hp⟩ := hprimes T q hT hq
+  obtain ⟨hk₁, _, hkL⟩ := AnalyticNumberTheory.AGP.mem_positiveCoprimeParameters.mp hk
+  have hsize :=
+    (Nat.mul_le_mul_left (2 ^ Nat.primeCounting B) (Nat.floor_mono hconcentration)).trans_lt hP
+  obtain ⟨n, hBn, hn, hcar, hpass⟩ :=
+    bounded_witness_of_large_divisors hL hlam hk₁ hkL (le_max_left B x) (le_max_left B x)
+      (le_max_right B x) hfac
+      (fun p h => by
+        obtain ⟨hpp, hle, hmod, d, hdL, hqd, _, heq⟩ := hp p h
+        exact ⟨hpp, hle, hmod, d, hdL, hqd, heq⟩)
+      hsize
+  obtain ⟨p, hpP⟩ := Finset.card_pos.mp ((Nat.zero_le T).trans_lt hP)
+  have hY := (hp p hpP).1.pos.trans_le (hp p hpP).2.1
+  exact
+    ⟨n, hBn, hn.trans (Nat.pow_le_pow_right hY (Nat.succ_le_succ (Nat.floor_mono hconcentration))),
+      hcar, hpass⟩
+
 /-- At a fixed primorial scale with `z ≤ s`, use the two-stage primes
 and the auxiliary modulus to construct a Carmichael number passing bases
 through `B ≤ s`, with size bounded by the rounded prime cutoff. -/
@@ -298,68 +396,32 @@ theorem seed_bounded_witness_at {ε β a ρ : ℝ} (hε : 0 < ε) (hβ : 0 ≤ �
             n ≤ Y ^ (⌊Real.exp ((β + ε) * (z : ℝ))⌋₊ + 1) ∧
             Nat.IsCarmichael n ∧
             ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
-  let R := β + ε + 1
-  have hβε : 0 ≤ β + ε := add_nonneg hβ hε.le
-  have hR : 1 ≤ R := by
-    dsimp only [R]; linarith only [hβε]
-  dsimp only at hprimes ⊢
-  intro B hB
-  let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
-  let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
-  let H := Real.exp ((β + ε) * (z : ℝ))
-  let T := 2 ^ Nat.primeCounting B * ⌊H⌋₊
-  let q := max B x
-  have hzs : (z : ℝ) ≤ (s : ℝ) := by exact_mod_cast hz
-  have hBs : (Nat.primeCounting B : ℝ) ≤ s := by
-    have hsub : Nat.primesLE B ⊆ Finset.Icc 1 B := fun p hp =>
-      Finset.mem_Icc.mpr ⟨(Nat.prime_of_mem_primesLE hp).pos, Nat.le_of_mem_primesLE hp⟩
-    have hcard := Finset.card_le_card hsub
-    rw [Nat.primesLE_card_eq_primeCounting, Nat.card_Icc, Nat.add_sub_cancel] at hcard
-    exact_mod_cast hcard.trans hB
-  have hpow : (2 : ℝ) ^ Nat.primeCounting B ≤ Real.exp (s : ℝ) := by
-    have htwo : (2 : ℝ) ≤ Real.exp 1 := by
-      simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
-    refine (pow_le_pow_left₀ (by norm_num only) htwo _).trans ?_
-    rw [← Real.exp_natCast_mul, mul_one]
-    exact Real.exp_le_exp.mpr hBs
-  have hT : (T : ℝ) ≤ Real.exp (R * (s : ℝ)) := by
-    dsimp only [T]
-    rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
-    refine
-      (mul_le_mul hpow (Nat.floor_le (Real.exp_pos _).le) (Nat.cast_nonneg _)
-            (Real.exp_pos _).le).trans
-        ?_
-    rw [← Real.exp_add]
-    apply Real.exp_le_exp.mpr
-    dsimp only [H, R]
-    have hm := mul_le_mul_of_nonneg_left hzs hβε
-    linarith only [hm]
-  have hx : (x : ℝ) ≤ Real.exp (s : ℝ) :=
-    (Nat.floor_le (Real.exp_pos _).le).trans
-      (Real.exp_le_exp.mpr ((mul_le_of_le_one_left (Nat.cast_nonneg z) hρ).trans hzs))
-  have hq : (q : ℝ) ≤ Real.exp (R * (s : ℝ)) := by
-    rw [Nat.cast_max]
-    have hB' : (B : ℝ) ≤ s := by exact_mod_cast hB
-    exact
-      (max_le (hB'.trans ((le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp _)))
-            hx).trans
-        (Real.exp_le_exp.mpr (le_mul_of_one_le_left (Nat.cast_nonneg s) hR))
-  obtain ⟨L, hL, hlam, hfac, hconcentration, k, hk, P, hP, hp⟩ := hprimes T q hT hq
-  obtain ⟨hk₁, _, hkL⟩ := AnalyticNumberTheory.AGP.mem_positiveCoprimeParameters.mp hk
-  have hsize :=
-    (Nat.mul_le_mul_left (2 ^ Nat.primeCounting B) (Nat.floor_mono hconcentration)).trans_lt hP
-  obtain ⟨n, hBn, hn, hcar, hpass⟩ :=
-    bounded_witness_of_large_divisors hL hlam hk₁ hkL (le_max_left B x) (le_max_left B x)
-      (le_max_right B x) hfac
-      (fun p h => by
-        obtain ⟨hpp, hle, hmod, d, hdL, hqd, _, heq⟩ := hp p h
-        exact ⟨hpp, hle, hmod, d, hdL, hqd, heq⟩)
-      hsize
-  obtain ⟨p, hpP⟩ := Finset.card_pos.mp ((Nat.zero_le T).trans_lt hP)
-  have hY := (hp p hpP).1.pos.trans_le (hp p hpP).2.1
-  exact
-    ⟨n, hBn, hn.trans (Nat.pow_le_pow_right hY (Nat.succ_le_succ (Nat.floor_mono hconcentration))),
-      hcar, hpass⟩
+  exact seed_bounded_witness_of_budget hε hβ le_rfl (by linarith only [hρ, hβ, hε]) hz hprimes
+
+/-- For every seed selection rate below entropy, GRH gives a Carmichael witness
+passing all bases up to the rounded selection count. Its size is bounded using
+the same seed scale and concentration exponent as in the two-stage sieve. -/
+theorem eventually_seed_witness_GRH (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {r b θ η ε : ℝ} (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b)
+    (hbe : b < AnalyticNumberTheory.AGP.seedEntropy r) (hθ : 0 < θ) (hθ' : θ < 1 / 2)
+    (hη : 0 < η) (hε : 0 < ε) : ∀ᶠ z : ℕ in Filter.atTop,
+      let ρ := r / θ + η
+      let β := 1 + (1 - θ) * ρ
+      let s := ⌊Real.exp (b * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let Y := (⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5
+      ∀ B : ℕ, B ≤ s → ∃ n : ℕ, B < n ∧
+        n ≤ Y ^ (⌊Real.exp ((β + ε) * (z : ℝ))⌋₊ + 1) ∧ Nat.IsCarmichael n ∧
+        ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+  let ρ := r / θ + η
+  let β := 1 + (1 - θ) * ρ
+  let R := max (β + ε + 1) ρ
+  have hρ : 0 < ρ := add_pos (div_pos hr hθ) hη
+  have hβ : 0 ≤ β := add_nonneg zero_le_one (mul_nonneg (by linarith only [hθ']) hρ.le)
+  filter_upwards [AnalyticNumberTheory.AGP.eventually_two_stage_primes_GRH (B := R)
+    hg hr hr₁ hb hbe hθ hθ' hη hε (hρ.le.trans (le_max_right _ _)),
+    AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge hb] with z hp hz
+  exact seed_bounded_witness_of_budget hε hβ (le_max_left _ _) (le_max_right _ _) hz hp
 
 /-- Specialize the witness size estimate to the three-eighths scale. -/
 theorem eighths_bounded_witness_at {ε : ℝ} (hε : 0 < ε) {z : ℕ}
