@@ -227,16 +227,23 @@ attribute [local instance] Classical.propDecidable
 /-- The regularized upper sum of a nonprincipal character family is bounded by
 twenty-four times the inverse-norm weighted divisor ledger above the same real part. -/
 theorem regularized_upper_le_ledger {R T n : ℕ} [NeZero n] (hn : n ≤ R)
-    (P : Finset (DirichletCharacter ℂ n)) (hP : ∀ χ ∈ P, χ ≠ 1) {y τ : ℝ}
-    (hy : 2 ≤ y) (hτ : 1 / 2 ≤ τ) (hτ' : τ ≤ 1) :
-    (∑ χ ∈ P, let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
-      if hne : p.2 ≠ 1 then
-        ∑ ρ ∈ completedZerosInRectangle p.2 hne ((τ : ℂ) - (T : ℝ) * Complex.I)
-          ((1 : ℂ) + (T : ℝ) * Complex.I), ‖regularizedLogHalfZeroTerm p.2 y ρ‖
-      else 0) ≤ 24 * ∑ o ∈ (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n),
-        y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
-  have h := level_character_zero_sum_le (T := T) hn P hP τ (fun ρ ↦ y ^ ρ.re / ‖ρ‖)
-    (fun ρ ↦ div_nonneg (Real.rpow_nonneg (by linarith only [hy]) _) (norm_nonneg ρ))
+    (P : Finset (DirichletCharacter ℂ n)) (hP : ∀ χ ∈ P, χ ≠ 1) {y τ : ℝ} (hy : 2 ≤ y)
+    (hτ : 1 / 2 ≤ τ) (hτ' : τ ≤ 1) :
+    (∑ χ ∈ P,
+        let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
+        if hne : p.2 ≠ 1 then
+          ∑
+            ρ ∈
+              completedZerosInRectangle p.2 hne ((τ : ℂ) - (T : ℝ) * Complex.I)
+                ((1 : ℂ) + (T : ℝ) * Complex.I),
+            ‖regularizedLogHalfZeroTerm p.2 y ρ‖
+        else 0) ≤
+      24 *
+        ∑ o ∈ (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n),
+          y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  have h :=
+    level_character_zero_sum_le (T := T) hn P hP τ (fun ρ ↦ y ^ ρ.re / ‖ρ‖)
+      (fun ρ ↦ div_nonneg (Real.rpow_nonneg (by linarith only [hy]) _) (norm_nonneg ρ))
   apply le_trans _ (mul_le_mul_of_nonneg_left h (by norm_num only : (0 : ℝ) ≤ 24))
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
@@ -250,35 +257,61 @@ theorem regularized_upper_le_ledger {R T n : ℕ} [NeZero n] (hn : n ≤ R)
 
 /-- The regularized upper and middle zero contributions in the half-scale formula
 are bounded by εy plus twenty-four times the remaining divisor-ledger weight. -/
-theorem regularized_packet_remainder {τ β b k η ε : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
-    (hη : 0 ≤ η) (hε : 0 < ε) :
-    ∃ H : ℕ, 0 < H ∧ ∃ Y : ℝ, ∀ᶠ R : ℕ in Filter.atTop, ∀ y : ℝ, Y ≤ y →
-      ∀ (n T : ℕ) [NeZero n] (hn : n ≤ R) (P : Finset (DirichletCharacter ℂ n))
-        (hP : ∀ χ ∈ P, χ ≠ 1), 2 ≤ T →
-      (T : ℝ) ≤ (R : ℝ) ^ k → (T : ℝ) ≤ y ^ η → (n : ℝ) ≤ y ^ (83 / 200 : ℝ) →
-      (∀ e ∈ exceptionalConductorsAtHeight R H (1 - b / Real.log R), ¬e ∣ n) →
-      let S := (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
-      (∑ χ ∈ P, let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
-        if hne : p.2 ≠ 1 then
-          ∑ ρ ∈ completedZerosInRectangle p.2 hne ((τ : ℂ) - (T : ℝ) * Complex.I)
-            ((1 : ℂ) + (T : ℝ) * Complex.I), ‖regularizedLogHalfZeroTerm p.2 y ρ‖
-        else 0) + 24 * (∑ χ ∈ P.attach,
-        middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
-        (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val (hP χ.val χ.property)).2.2
-        y τ T) ≤ ε * y + 24 *
-        ∑ o ∈ S.filter (fun o ↦ (occurrenceValue o).re < 1 - b / Real.log R ∧
-          (β < (occurrenceValue o).re ∨ H < |(occurrenceValue o).im|)),
-          y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
-  obtain ⟨H, hH, Y, h⟩ := character_packet_remainder (k := k) hlo hτ hβ hb hη
-    (div_pos hε (by norm_num only : (0 : ℝ) < 24))
+theorem regularized_packet_remainder {τ β b k η ε : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b) (hη : 0 ≤ η) (hε : 0 < ε) :
+    ∃ H : ℕ,
+      0 < H ∧
+        ∃ Y : ℝ,
+          ∀ᶠ R : ℕ in Filter.atTop,
+            ∀ y : ℝ,
+              Y ≤ y →
+                ∀ (n T : ℕ) [NeZero n] (hn : n ≤ R) (P : Finset (DirichletCharacter ℂ n))
+                  (hP : ∀ χ ∈ P, χ ≠ 1),
+                  2 ≤ T →
+                    (T : ℝ) ≤ (R : ℝ) ^ k →
+                      (T : ℝ) ≤ y ^ η →
+                        (n : ℝ) ≤ y ^ (83 / 200 : ℝ) →
+                          (∀ e ∈ exceptionalConductorsAtHeight R H (1 - b / Real.log R), ¬e ∣ n) →
+                            let S := (occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
+                            (∑ χ ∈ P,
+                                  let p := Arithmetic.boundedPrimitiveCharacterLabel hn χ
+                                  if hne : p.2 ≠ 1 then
+                                    ∑
+                                      ρ ∈
+                                        completedZerosInRectangle p.2 hne
+                                          ((τ : ℂ) - (T : ℝ) * Complex.I)
+                                          ((1 : ℂ) + (T : ℝ) * Complex.I),
+                                      ‖regularizedLogHalfZeroTerm p.2 y ρ‖
+                                  else 0) +
+                                24 *
+                                  (∑ χ ∈ P.attach,
+                                    middleStripZeroSum
+                                      (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
+                                      (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val
+                                          (hP χ.val χ.property)).2.2
+                                      y τ T) ≤
+                              ε * y +
+                                24 *
+                                  ∑
+                                    o ∈
+                                      S.filter
+                                        (fun o ↦
+                                          (occurrenceValue o).re < 1 - b / Real.log R ∧
+                                            (β < (occurrenceValue o).re ∨
+                                              H < |(occurrenceValue o).im|)),
+                                    y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+  obtain ⟨H, hH, Y, h⟩ :=
+    character_packet_remainder (k := k) hlo hτ hβ hb hη
+      (div_pos hε (by norm_num only : (0 : ℝ) < 24))
   refine ⟨H, hH, max Y 2, ?_⟩
   filter_upwards [h] with R hR
   intro y hy n T _ hn P hP hT hr ht hm hav S
-  have h₁ := hR y ((le_max_left Y 2).trans hy) n T hn P hP S hT hr ht hm hav
-    (Finset.filter_subset _ _) (fun _ ho ↦ (Finset.mem_filter.mp ho).2)
-  have h₂ := regularized_upper_le_ledger (T := T) hn P hP ((le_max_right Y 2).trans hy)
-    (show 1 / 2 ≤ τ by linarith only [hlo]) (by linarith only [hτ])
+  have h₁ :=
+    hR y ((le_max_left Y 2).trans hy) n T hn P hP S hT hr ht hm hav (Finset.filter_subset _ _)
+      (fun _ ho ↦ (Finset.mem_filter.mp ho).2)
+  have h₂ :=
+    regularized_upper_le_ledger (T := T) hn P hP ((le_max_right Y 2).trans hy)
+      (show 1 / 2 ≤ τ by linarith only [hlo]) (by linarith only [hτ])
   dsimp only [S] at h₁ ⊢
   linarith only [h₁, h₂]
 

@@ -2221,16 +2221,17 @@ theorem rectMass_genus_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
 half-width at most one quarter fits in the Jensen disk of radius `29/20`
 centered at `2 + iy`. The outer radius `3/2` yields a uniform logarithmic
 bound for the completed zero count with multiplicity when `|y| ≤ T`. -/
-theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hq : 1 < q) (hχ : χ ≠ 1) {σ y v T : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
-    (hv : 0 ≤ v) (hsmall : v ≤ 1 / 4) (hy : |y| ≤ T) :
+theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) {σ y v T : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hv : 0 ≤ v) (hsmall : v ≤ 1 / 4)
+    (hy : |y| ≤ T) :
     completedMultiplicityCount χ hχ (⟨σ, y - v⟩ : ℂ) (⟨1, y + v⟩ : ℂ) ≤
       Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
   let c : ℂ := ⟨2, y⟩
   have hc : c = 2 + Complex.I * y := by
-    apply Complex.ext <;> simp only [c, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.re_ofNat, Complex.im_ofNat, zero_mul, one_mul, sub_zero, add_zero, zero_add]
+    apply Complex.ext <;>
+      simp only [c, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re,
+        Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat,
+        zero_mul, one_mul, sub_zero, add_zero, zero_add]
   have hl := LFunction_two_norm_ge χ y
   rw [← hc] at hl
   have hp : 0 < ‖DirichletCharacter.LFunction χ c‖ := lt_of_lt_of_le (by norm_num only) hl
@@ -2241,13 +2242,13 @@ theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q
     norm_num only [abs_of_pos (by norm_num only : (0 : ℝ) < 3 / 2)] at h
     linarith only [(abs_le.mp h).1]
   have hg : (2 - σ) ^ 2 + v ^ 2 ≤ |(29 / 20 : ℝ)| ^ 2 := by
-    have h₁ := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi])
-      (sub_le_sub_left hlo 2) 2
+    have h₁ := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
     have h₂ := pow_le_pow_left₀ hv hsmall 2
     norm_num only [abs_of_pos (by norm_num only : (0 : ℝ) < 29 / 20)]
     linarith only [h₁, h₂]
-  have h := twoLineSlab_jensen_le hq hχ σ y v hhi hv (r := 29 / 20) (R := 3 / 2)
-    (by norm_num only [abs_of_pos]) (by norm_num only [abs_of_pos]) (norm_pos_iff.mp hp) hz hg
+  have h :=
+    twoLineSlab_jensen_le hq hχ σ y v hhi hv (r := 29 / 20) (R := 3 / 2)
+      (by norm_num only [abs_of_pos]) (by norm_num only [abs_of_pos]) (norm_pos_iff.mp hp) hz hg
   have hn : ‖c‖ ≤ 2 + T := by
     rw [hc]
     apply (norm_add_le _ _).trans
@@ -2256,8 +2257,9 @@ theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q
   let M := max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))
   have hmax : max 1 (2 * (q : ℝ) * (‖c‖ + 3 / 2)) ≤ M :=
     max_le_max_left _ (mul_le_mul_of_nonneg_left (add_le_add_left hn _) (by positivity))
-  have hratio := (div_le_div_of_nonneg_left (zero_le_one.trans (le_max_left 1 _))
-    (by norm_num only : (0 : ℝ) < 1 / 2) hl).trans
+  have hratio :=
+    (div_le_div_of_nonneg_left (zero_le_one.trans (le_max_left 1 _))
+          (by norm_num only : (0 : ℝ) < 1 / 2) hl).trans
       (div_le_div_of_nonneg_right hmax (by norm_num only))
   norm_num only [abs_of_pos (by norm_num only : (0 : ℝ) < 3 / 2),
     show (3 / 2 : ℝ) / (29 / 20) = 30 / 29 by norm_num only] at h
@@ -2270,13 +2272,14 @@ theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q
 /-- The Jensen slab estimate bounds the local weighted count used in sampling
 for any finite subset of completed zeros in the target strip. Radius padding
 makes the estimate uniform even for window centers outside the height range. -/
-theorem quarter_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hq : 1 < q) (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T v : ℝ} (hlo : 73 / 125 ≤ σ)
-    (hhi : σ ≤ 1) (hv : 0 ≤ v) (hsmall : v ≤ 1 / 4)
-    (hZ : ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + v ≤ T ∧
-      DirichletCharacter.completedLFunction χ ρ = 0) (y : ℝ) :
-    (∑ ρ ∈ Z with |ρ.im - y| ≤ v, (analyticOrderNatAt
-      (DirichletCharacter.completedLFunction χ) ρ : ℝ)) ≤
+theorem quarter_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T v : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hv : 0 ≤ v)
+    (hsmall : v ≤ 1 / 4)
+    (hZ :
+      ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + v ≤ T ∧ DirichletCharacter.completedLFunction χ ρ = 0)
+    (y : ℝ) :
+    (∑ ρ ∈ Z with |ρ.im - y| ≤ v,
+        (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ : ℝ)) ≤
       Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
   classical
   let W := Z.filter (fun ρ ↦ |ρ.im - y| ≤ v)
@@ -2307,12 +2310,10 @@ theorem quarter_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter �
 of radius m/4 by m B for every positive integer m. Split off the rightmost
 half-unit interval and translate the remaining window. -/
 private theorem quarter_window_cover {ι : Type*} (Z : Finset ι) (t w : ι → ℝ)
-    (hw : ∀ i ∈ Z, 0 ≤ w i) {B : ℝ}
-    (hb : ∀ y : ℝ, (∑ i ∈ Z with |t i - y| ≤ 1 / 4, w i) ≤ B)
-    (n : ℕ) (y : ℝ) :
-    (∑ i ∈ Z with |t i - y| ≤ ((n : ℝ) + 1) / 4, w i) ≤ ((n : ℝ) + 1) * B := by
+    (hw : ∀ i ∈ Z, 0 ≤ w i) {B : ℝ} (hb : ∀ y : ℝ, (∑ i ∈ Z with |t i - y| ≤ 1 / 4, w i) ≤ B)
+    (n : ℕ) (y : ℝ) : (∑ i ∈ Z with |t i - y| ≤ ((n : ℝ) + 1) / 4, w i) ≤ ((n : ℝ) + 1) * B := by
   classical
-  induction n generalizing y with
+    induction n generalizing y with
   | zero => simpa only [Nat.cast_zero, zero_add, one_mul] using hb y
   | succ n ih =>
     let r := ((n : ℝ) + 1) / 4
@@ -2332,11 +2333,13 @@ private theorem quarter_window_cover {ι : Type*} (Z : Finset ι) (t w : ι → 
         refine Finset.mem_filter.mpr ⟨hi, abs_le.mpr ⟨?_, ?_⟩⟩
         · linarith only [lt_of_not_ge h]
         · dsimp only [r]; linarith only [hu]
-    have hp (i) (hi : i ∈ A ∪ C) := hw i ((Finset.mem_union.mp hi).elim
-      (fun h ↦ (Finset.mem_filter.mp h).1) (fun h ↦ (Finset.mem_filter.mp h).1))
+    have hp (i) (hi : i ∈ A ∪ C) :=
+      hw i
+        ((Finset.mem_union.mp hi).elim (fun h ↦ (Finset.mem_filter.mp h).1)
+          (fun h ↦ (Finset.mem_filter.mp h).1))
     apply (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i hi _ ↦ hp i hi)).trans
-    have hinter : 0 ≤ ∑ i ∈ A ∩ C, w i := Finset.sum_nonneg fun i hi ↦
-      hp i (Finset.mem_union_left C (Finset.mem_inter.mp hi).1)
+    have hinter : 0 ≤ ∑ i ∈ A ∩ C, w i :=
+      Finset.sum_nonneg fun i hi ↦ hp i (Finset.mem_union_left C (Finset.mem_inter.mp hi).1)
     have hu := Finset.sum_union_inter (s₁ := A) (s₂ := C) (f := w)
     have hA : (∑ i ∈ A, w i) ≤ ((n : ℝ) + 1) * B := ih _
     have hC : (∑ i ∈ C, w i) ≤ B := hb _
@@ -2346,21 +2349,21 @@ private theorem quarter_window_cover {ι : Type*} (Z : Finset ι) (t w : ι → 
 /-- Every window of radius R ≥ 1/4 contains completed-zero order at most
 ceil(4R) times the quarter-window Jensen bound. The height hypothesis only
 requires the selected zeros and their quarter-windows to lie below T. -/
-theorem wide_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hq : 1 < q) (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T R : ℝ} (hlo : 73 / 125 ≤ σ)
-    (hhi : σ ≤ 1) (hR : 1 / 4 ≤ R)
-    (hZ : ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧
-      χ.completedLFunction ρ = 0) (y : ℝ) :
+theorem wide_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T R : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hR : 1 / 4 ≤ R)
+    (hZ : ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 4 ≤ T ∧ χ.completedLFunction ρ = 0) (y : ℝ) :
     (∑ ρ ∈ Z with |ρ.im - y| ≤ R, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
-      (⌈4 * R⌉₊ : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) /
-        Real.log (30 / 29)) := by
+      (⌈4 * R⌉₊ : ℝ) *
+        (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)) := by
   have hpos : 0 < ⌈4 * R⌉₊ := Nat.ceil_pos.mpr (by linarith only [hR])
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
   have hceil := Nat.le_ceil (4 * R)
   rw [hn, Nat.cast_succ] at hceil ⊢
-  apply le_trans _ (quarter_window_cover Z Complex.im
-    (fun ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) (fun _ _ ↦ Nat.cast_nonneg _)
-    (quarter_window_order_le hq hχ Z hlo hhi (by norm_num only) le_rfl hZ) n y)
+  apply
+    le_trans _
+      (quarter_window_cover Z Complex.im (fun ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ))
+        (fun _ _ ↦ Nat.cast_nonneg _)
+        (quarter_window_order_le hq hχ Z hlo hhi (by norm_num only) le_rfl hZ) n y)
   apply Finset.sum_le_sum_of_subset_of_nonneg _ (fun _ _ _ ↦ Nat.cast_nonneg _)
   intro ρ hρ
   obtain ⟨hz, hd⟩ := Finset.mem_filter.mp hρ

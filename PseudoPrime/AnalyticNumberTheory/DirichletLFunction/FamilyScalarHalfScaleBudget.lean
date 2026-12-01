@@ -348,22 +348,41 @@ theorem halfFamily_small_of_density_231 {ε κ k C : ℝ} (hε : 0 < ε) (hκ : 
 /-- Off the exceptional conductors, the nonprincipal character error on the half scale
 is at most εx plus the explicit remaining zero weight. The cutoff ceil x + 2 absorbs
 both scalar remainders uniformly at level exponent 83/200. -/
-theorem halfFamily_divisor_remainder {τ β b k ε : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b) (hε : 0 < ε) :
-    ∃ H₀ : ℕ, 0 < H₀ ∧ ∃ X : ℝ, 8 ≤ X ∧ ∀ᶠ R : ℕ in Filter.atTop, ∀ x : ℝ, X ≤ x →
-      x + 3 ≤ (R : ℝ) ^ k → ∀ (n : ℕ) [NeZero n], n ≤ R → (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
-      (∀ e ∈ exceptionalConductorsAtHeight R H₀ (1 - b / Real.log R), ¬e ∣ n) →
-      ∀ (P : Finset (DirichletCharacter ℂ n)), (∀ χ ∈ P, χ ≠ 1) →
-        let S := (occurrenceLedger R τ (⌈x⌉₊ + 2)).filter (fun o ↦ o.1.val + 1 ∣ n)
-        ∑ χ ∈ P, ‖Arithmetic.characterLogWeightedSum x χ -
-          Arithmetic.characterLogWeightedSum (x / 2) χ‖ ≤ ε * x + 24 *
-          ∑ o ∈ S.filter (fun o ↦ (occurrenceValue o).re < 1 - b / Real.log R ∧
-            (β < (occurrenceValue o).re ∨ H₀ < |(occurrenceValue o).im|)),
-            x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+theorem halfFamily_divisor_remainder {τ β b k ε : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b) (hε : 0 < ε) :
+    ∃ H₀ : ℕ,
+      0 < H₀ ∧
+        ∃ X : ℝ,
+          8 ≤ X ∧
+            ∀ᶠ R : ℕ in Filter.atTop,
+              ∀ x : ℝ,
+                X ≤ x →
+                  x + 3 ≤ (R : ℝ) ^ k →
+                    ∀ (n : ℕ) [NeZero n],
+                      n ≤ R →
+                        (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
+                          (∀ e ∈ exceptionalConductorsAtHeight R H₀ (1 - b / Real.log R), ¬e ∣ n) →
+                            ∀ (P : Finset (DirichletCharacter ℂ n)),
+                              (∀ χ ∈ P, χ ≠ 1) →
+                                let S :=
+                                  (occurrenceLedger R τ (⌈x⌉₊ + 2)).filter (fun o ↦ o.1.val + 1 ∣ n)
+                                ∑ χ ∈ P,
+                                    ‖Arithmetic.characterLogWeightedSum x χ -
+                                        Arithmetic.characterLogWeightedSum (x / 2) χ‖ ≤
+                                  ε * x +
+                                    24 *
+                                      ∑
+                                        o ∈
+                                          S.filter
+                                            (fun o ↦
+                                              (occurrenceValue o).re < 1 - b / Real.log R ∧
+                                                (β < (occurrenceValue o).re ∨
+                                                  H₀ < |(occurrenceValue o).im|)),
+                                        x ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   classical
   have he : 0 < ε / 3 := div_pos hε (by norm_num only)
-  obtain ⟨H₀, hH₀, Y, hu⟩ := regularized_packet_remainder (k := k) (η := 2) hlo hτ hβ hb
-    (by norm_num only) he
+  obtain ⟨H₀, hH₀, Y, hu⟩ :=
+    regularized_packet_remainder (k := k) (η := 2) hlo hτ hβ hb (by norm_num only) he
   let G := 12 + (genusMassShift + genusMassCenter) * (Real.log 4 + 1)
   let M := 3000 * localMultiplicityCoeff + 32 * (G + 1) + halfRemainderCoeff
   have hG : 0 ≤ G := by
@@ -410,10 +429,12 @@ theorem halfFamily_divisor_remainder {τ β b k ε : ℝ} (hlo : 73 / 125 ≤ τ
     hmod.trans
       ((Real.rpow_le_rpow_of_exponent_le hx₁ (by norm_num only : (83 / 200 : ℝ) ≤ 1)).trans_eq
         (Real.rpow_one x))
-  have hz := hu x ((le_max_right X Y).trans hx') n T hn P hP (hH₂.trans (Nat.le_succ H))
-    (hT.trans hR) hT₂ hmod hav
-  have hf := halfFamily_split_le hn (by linarith only [hx₈]) hnx
-    (show 1 / 2 ≤ τ by linarith only [hlo]) (show τ ≤ 1 by linarith only [hτ]) hH₂ hH₁ hH₃ P hP
+  have hz :=
+    hu x ((le_max_right X Y).trans hx') n T hn P hP (hH₂.trans (Nat.le_succ H)) (hT.trans hR) hT₂
+      hmod hav
+  have hf :=
+    halfFamily_split_le hn (by linarith only [hx₈]) hnx (show 1 / 2 ≤ τ by linarith only [hlo])
+      (show τ ≤ 1 by linarith only [hτ]) hH₂ hH₁ hH₃ P hP
   dsimp only at hf hz
   dsimp only [S]
   linarith only [hf, hz, hr n hmod, hc n hmod]

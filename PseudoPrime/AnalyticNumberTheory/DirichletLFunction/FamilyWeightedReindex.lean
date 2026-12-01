@@ -410,8 +410,8 @@ theorem middleStripZeroSum_bounded {n R : ℕ} [NeZero n] (hn : n ≤ R) (χ : D
 /-- At level exponent 83/200, the middle-strip sum over bounded primitive labels
 is eventually at most ε times the main scale for every fixed upper edge below 117/200,
 uniformly over polynomial heights and all sets of nonprincipal characters. -/
-theorem eventually_middle_character_zeros_edge {τ η ε : ℝ} (hτ : τ < 117 / 200)
-    (hη : 0 ≤ η) (hε : 0 < ε) :
+theorem eventually_middle_character_zeros_edge {τ η ε : ℝ} (hτ : τ < 117 / 200) (hη : 0 ≤ η)
+    (hε : 0 < ε) :
     ∀ᶠ x : ℝ in Filter.atTop,
       ∀ (n : ℕ) [NeZero n] (R : ℕ) (hn : n ≤ R),
         (n : ℝ) ≤ x ^ (83 / 200 : ℝ) →
@@ -475,30 +475,47 @@ theorem eventually_middle_character_zeros_231 {η ε : ℝ} (hη : 0 ≤ η) (h�
 /-- Split the character contribution at any real part τ between 73/125 and 117/200.
 For polynomial heights the middle-character term and the removable upper occurrences
 together cost at most εy. The remaining ledger starts at τ even at high ordinates. -/
-theorem character_packet_remainder {τ β b k η ε : ℝ} (hlo : 73 / 125 ≤ τ)
-    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
-    (hη : 0 ≤ η) (hε : 0 < ε) :
-    ∃ H : ℕ, 0 < H ∧ ∃ Y : ℝ, ∀ᶠ R : ℕ in Filter.atTop, ∀ y : ℝ, Y ≤ y →
-      ∀ (n T : ℕ) [NeZero n] (hn : n ≤ R) (P : Finset (DirichletCharacter ℂ n))
-        (hP : ∀ χ ∈ P, χ ≠ 1) (S : Finset (FamilyZeroOccurrence R)), 2 ≤ T →
-      (T : ℝ) ≤ (R : ℝ) ^ k → (T : ℝ) ≤ y ^ η → (n : ℝ) ≤ y ^ (83 / 200 : ℝ) →
-      (∀ e ∈ exceptionalConductorsAtHeight R H (1 - b / Real.log R), ¬e ∣ n) →
-      S ⊆ occurrenceLedger R τ T → (∀ o ∈ S, o.1.val + 1 ∣ n) →
-      (∑ χ ∈ P.attach, middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
-        (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val (hP χ.val χ.property)).2.2
-        y τ T) + (∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖) ≤ ε * y +
-        ∑ o ∈ S.filter (fun o ↦ (occurrenceValue o).re < 1 - b / Real.log R ∧
-          (β < (occurrenceValue o).re ∨ H < |(occurrenceValue o).im|)),
-          y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
+theorem character_packet_remainder {τ β b k η ε : ℝ} (hlo : 73 / 125 ≤ τ) (hτ : τ < 117 / 200)
+    (hβ : β < 11829397 / 20000000) (hb : 0 < b) (hη : 0 ≤ η) (hε : 0 < ε) :
+    ∃ H : ℕ,
+      0 < H ∧
+        ∃ Y : ℝ,
+          ∀ᶠ R : ℕ in Filter.atTop,
+            ∀ y : ℝ,
+              Y ≤ y →
+                ∀ (n T : ℕ) [NeZero n] (hn : n ≤ R) (P : Finset (DirichletCharacter ℂ n))
+                  (hP : ∀ χ ∈ P, χ ≠ 1) (S : Finset (FamilyZeroOccurrence R)),
+                  2 ≤ T →
+                    (T : ℝ) ≤ (R : ℝ) ^ k →
+                    (T : ℝ) ≤ y ^ η →
+                    (n : ℝ) ≤ y ^ (83 / 200 : ℝ) →
+                    (∀ e ∈ exceptionalConductorsAtHeight R H (1 - b / Real.log R), ¬e ∣ n) →
+                    S ⊆ occurrenceLedger R τ T →
+                    (∀ o ∈ S, o.1.val + 1 ∣ n) →
+                    (∑ χ ∈ P.attach,
+                          middleStripZeroSum (Arithmetic.boundedPrimitiveCharacterLabel hn χ.val).2
+                            (Arithmetic.boundedPrimitiveCharacterLabel_properties hn χ.val
+                                (hP χ.val χ.property)).2.2
+                            y τ T) +
+                        (∑ o ∈ S, y ^ (occurrenceValue o).re / ‖occurrenceValue o‖) ≤
+                      ε * y +
+                        ∑
+                          o ∈
+                            S.filter
+                              (fun o ↦
+                                (occurrenceValue o).re < 1 - b / Real.log R ∧
+                                  (β < (occurrenceValue o).re ∨ H < |(occurrenceValue o).im|)),
+                          y ^ (occurrenceValue o).re / ‖occurrenceValue o‖ := by
   obtain ⟨H, hH, Y, hu⟩ := divisor_variable_middle_remainder (k := k) hβ hb (half_pos hε)
-  obtain ⟨X, hx⟩ := Filter.eventually_atTop.mp
-    (eventually_middle_character_zeros_edge hτ hη (half_pos hε))
+  obtain ⟨X, hx⟩ :=
+    Filter.eventually_atTop.mp (eventually_middle_character_zeros_edge hτ hη (half_pos hε))
   refine ⟨H, hH, max X Y, ?_⟩
   filter_upwards [hu] with R hR
   intro y hy n T _ hn P hP S hT hr ht hm hav hS hd
   have h₁ := hx y ((le_max_left X Y).trans hy) n R hn hm T ht P hP
-  have h₂ := hR y ((le_max_right X Y).trans hy) S (NeZero.pos n) hT hr hm hav
-    (hS.trans (ledger_antitone_re hlo (by linarith only [hτ]))) hd
+  have h₂ :=
+    hR y ((le_max_right X Y).trans hy) S (NeZero.pos n) hT hr hm hav
+      (hS.trans (ledger_antitone_re hlo (by linarith only [hτ]))) hd
   exact (add_le_add h₁ h₂).trans_eq (by ring)
 
 end LogFreeDensity
