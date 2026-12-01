@@ -183,6 +183,24 @@ theorem leastPassingCarmichael_of_level_exponent :
     hA₀.le (sub_pos.mpr hr) (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs hc
   exact hw D hD
 
+/-- For coefficient 2.30131 it suffices to prove the fixed-level zero count
+once the conductor-height product exceeds any fixed threshold. The finitely many
+remaining rectangles are absorbed into the density constant before choosing C. -/
+theorem leastPassingCarmichael_of_asymptotic_density :
+    ∃ A : ℝ, 12 / 5 < A ∧ ∀ (K : ℝ) (N : ℕ),
+      (∀ n J : ℕ, 0 < n → 2 ≤ J → N ≤ n * J → ∀ σ : ℝ, 1 - 1 / A ≤ σ → σ < 1 →
+        (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨A, hA, hw⟩ := leastPassingCarmichael_of_level_exponent
+  refine ⟨A, hA, fun K N h => ?_⟩
+  obtain ⟨D, hD, hc⟩ :=
+    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.rectangle_density_of_large_product
+      ((by norm_num only : (0 : ℝ) ≤ 12 / 5).trans hA.le) N h
+  exact hw D hD hc
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :

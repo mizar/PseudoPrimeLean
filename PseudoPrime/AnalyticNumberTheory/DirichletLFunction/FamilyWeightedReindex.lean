@@ -637,6 +637,42 @@ theorem character_packet_remainder {τ β b k η ε : ℝ} (hlo : 73 / 125 ≤ �
       (hS.trans (ledger_antitone_re hlo (by linarith only [hτ]))) hd
   exact (add_le_add h₁ h₂).trans_eq (by ring)
 
+/-- A fixed-level density estimate for nJ ≥ N extends to all positive levels and
+heights by increasing its constant. Sum the finite rectangle counts at the lowest
+real part for the omitted levels and heights, retaining uniformity in σ. -/
+theorem rectangle_density_of_large_product {A τ K : ℝ} (hA : 0 ≤ A) (N : ℕ)
+    (h : ∀ n J : ℕ, 0 < n → 2 ≤ J → N ≤ n * J → ∀ σ : ℝ, τ ≤ σ → σ < 1 →
+      (((occurrenceLedger n σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤
+        K * ((n : ℝ) * J) ^ (A * (1 - σ))) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, τ ≤ σ → σ < 1 →
+      (((occurrenceLedger n σ J).filter (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤
+        C * ((n : ℝ) * J) ^ (A * (1 - σ)) := by
+  let F (n J : ℕ) := (occurrenceLedger n τ J).card
+  let M := ∑ n ∈ Finset.range N, ∑ J ∈ Finset.range N, F n J
+  refine ⟨max K (M : ℝ), (Nat.cast_nonneg M).trans (le_max_right _ _), ?_⟩
+  intro n J hn hJ σ hlo hhi
+  have hbase : (1 : ℝ) ≤ (n : ℝ) * J := one_le_mul_of_one_le_of_one_le
+    (Nat.one_le_cast.mpr hn) (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
+  have hp := Real.one_le_rpow hbase (mul_nonneg hA (sub_nonneg.mpr hhi.le))
+  by_cases hl : N ≤ n * J
+  · exact (h n J hn hJ hl σ hlo hhi).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (zero_le_one.trans hp))
+  have hnN := (Nat.le_mul_of_pos_right n ((by decide : 0 < 2).trans_le hJ)).trans_lt
+    (lt_of_not_ge hl)
+  have hJN := (Nat.le_mul_of_pos_left J hn).trans_lt (lt_of_not_ge hl)
+  have hF : F n J ≤ M := (Finset.single_le_sum (f := F n) (fun _ _ ↦ Nat.zero_le _)
+    (Finset.mem_range.mpr hJN)).trans (Finset.single_le_sum
+      (f := fun i ↦ ∑ j ∈ Finset.range N, F i j) (fun _ _ ↦ Nat.zero_le _)
+      (Finset.mem_range.mpr hnN))
+  have hsub : occurrenceLedger n σ J ⊆ occurrenceLedger n τ J := by
+    rw [← filter_ledger_re hlo hhi.le]
+    exact Finset.filter_subset _ _
+  have hb := (Finset.card_le_card
+    ((Finset.filter_subset (fun o : FamilyZeroOccurrence n ↦ o.1.val + 1 ∣ n) _).trans hsub)).trans
+      hF
+  exact (Nat.cast_le.mpr hb).trans ((le_max_right K (M : ℝ)).trans
+    (le_mul_of_one_le_right ((Nat.cast_nonneg M).trans (le_max_right _ _)) hp))
+
 end LogFreeDensity
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction
