@@ -152,6 +152,32 @@ theorem leastPassingCarmichael_230131_of_density :
     (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs (hcount K hK h)
   exact hw D hD
 
+/-- The single-exponent fixed-modulus density estimate of AGP (2.1) suffices at
+one exponent A > 12/5 for the coefficient 2.30131. The common split lies above
+1 - 1/A, so the rectangle estimate is used only within its stated strip. -/
+theorem leastPassingCarmichael_of_level_exponent :
+    ∃ A : ℝ, 12 / 5 < A ∧ ∀ K : ℝ, 0 ≤ K →
+      (∀ n J : ℕ, 0 < n → 2 ≤ J → ∀ σ : ℝ, 1 - 1 / A ≤ σ → σ ≤ 1 →
+        (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+          (fun o ↦ o.1.val + 1 ∣ n)).card : ℝ) ≤ K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
+      ∃ C > Real.exp (Real.exp 1), ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
+        (leastPassingCarmichael W hW : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          ((230131 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨θ, ht, ht', hw⟩ := leastPassingCarmichael_230131_of_window
+  have hθ := (by norm_num only : (0 : ℝ) < 2 / 5).trans ht
+  obtain ⟨A, _, hA, hr, _, _⟩ := AnalyticNumberTheory.AGP.density_margin_below_five_twelfths hθ ht'
+  have hA₀ := (by norm_num only : (0 : ℝ) < 12 / 5).trans hA
+  obtain ⟨τ, hlo, _, hm, hs⟩ := AnalyticNumberTheory.AGP.exists_common_density_split hθ
+    ((by norm_num only : (2 : ℝ) ≤ 12 / 5).trans hA.le) hr
+  have htA := (lt_div_iff₀ hA₀).mpr ((mul_comm A (1 - τ)) ▸ hs)
+  refine ⟨A, hA, fun K hK h => ?_⟩
+  have hc := AnalyticNumberTheory.AGP.levelDensityAt_of_rectangle
+    (fun n J hn hJ σ hσ hi => h n J hn hJ σ (by linarith only [htA, hσ] : 1 - 1 / A ≤ σ) hi)
+    (σ₀ := τ)
+  obtain ⟨D, hD⟩ := AnalyticNumberTheory.AGP.eventually_theta_window_of_density hK hθ.le hlo hm
+    hA₀.le (sub_pos.mpr hr) (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs hc
+  exact hw D hD
+
 /-- The single modular certificate for bases six, ten, and fifteen bounds their minimum. -/
 theorem leastPassingCarmichael_six_ten_fifteen
     (hW : ∀ b ∈ ({6, 10, 15} : Finset ℕ), 0 < b := by decide) :
