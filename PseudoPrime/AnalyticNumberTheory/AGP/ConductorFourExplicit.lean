@@ -361,6 +361,93 @@ noncomputable def conductorFourTailHeight (ε : ℝ) : ℕ :=
           (ε / ((Fintype.card (DirichletCharacter ℂ 4) : ℝ) + 1))) ^
         2⌉₊
 
+/-- For a reciprocal family budget 1/m, the chosen conductor-four tail height
+is bounded by an integer square. The two characters split the family budget into thirds. -/
+theorem conductor_four_tail_height_le (m : ℕ) (hm : 0 < m) :
+    conductorFourTailHeight (1 / (m : ℝ)) ≤ (17252352 * m) ^ 2 := by
+  have hc : Fintype.card (DirichletCharacter ℂ 4) = 2 := by
+    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
+    decide
+  have hl : Real.log 4 ≤ 7 / 5 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num only, Real.log_pow]
+    norm_num only [Nat.cast_ofNat]
+    linarith only [Real.log_two_lt_d9]
+  have hK : DirichletLFunction.localMultiplicityCoeff ≤ 3072 := by
+    norm_num only [DirichletLFunction.localMultiplicityCoeff,
+      DirichletLFunction.LogFreeDensity.genusMassCenter,
+      DirichletLFunction.LogFreeDensity.genusMassShift,
+      abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 109)]
+    linarith only [hl]
+  have hm' := (Nat.cast_pos.mpr hm : 0 < (m : ℝ))
+  unfold conductorFourTailHeight
+  rw [hc]
+  apply max_le
+  · exact (by decide : 2 ≤ 17252352 ^ 2).trans
+      (Nat.pow_le_pow_left (Nat.le_mul_of_pos_right _ hm) 2)
+  · apply Nat.ceil_le.mpr
+    push_cast
+    apply pow_le_pow_left₀ (div_nonneg (mul_nonneg (by norm_num only)
+      DirichletLFunction.localMultiplicity_at.1.le) (by positivity))
+    rw [div_div_eq_mul_div, div_div_eq_mul_div, div_one]
+    nlinarith only [mul_le_mul_of_nonneg_right hK hm'.le]
+/-- At the integer cutoff for budget 1/m, the explicit inverse-square tail
+majorant for each conductor-four character is at most 1/(18m). -/
+theorem conductor_four_tail_at_integer (m : ℕ) (hm : 0 < m) :
+    let H := (17252352 * m) ^ 2
+    let K := DirichletLFunction.localMultiplicityCoeff
+    12 * K * Real.log 4 / ((H - 1 : ℕ) : ℝ) +
+      96 * K * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) ≤ 1 / (18 * (m : ℝ)) := by
+  intro H K
+  let δ := (1 / (m : ℝ)) / ((Fintype.card (DirichletCharacter ℂ 4) : ℝ) + 1)
+  have hδ : 0 < δ := div_pos (one_div_pos.mpr (Nat.cast_pos.mpr hm))
+    (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one)
+  have hH := conductor_four_tail_height_le m hm
+  have hc := (le_max_right 2 ⌈(1872 * K / δ) ^ 2⌉₊).trans hH
+  have ht := DirichletLFunction.conductor4_tail_le_of_height ((le_max_left _ _).trans hH) hδ
+    ((Nat.le_ceil _).trans (Nat.cast_le.mpr (hc.trans (Nat.le_add_right H 3))))
+  have hcard : Fintype.card (DirichletCharacter ℂ 4) = 2 := by
+    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
+    decide
+  apply ht.trans_eq
+  dsimp only [δ]
+  rw [hcard, div_div, div_div]
+  congr 1
+  norm_num only [Nat.cast_ofNat]
+  ring
+
+/-- A reciprocal family allowance admits a conductor-four starting point with
+integer bin height and explicit per-character allowance 1/(3m). The gap at that
+height bounds the low zeros, and the inverse-square tail supplies the rest. -/
+theorem conductor_four_budget_at_integer (m : ℕ) (hm : 0 < m) :
+    let H := (17252352 * m) ^ 2
+    let g := 1 / (8 * conductorFourPoleScale ((H + 1 : ℕ) : ℝ))
+    let M := DirichletLFunction.conductor4_mass_bound g
+    DirichletLFunction.InducedConductorFourBudget (1 / (m : ℝ))
+      (max 4 (DirichletLFunction.fixedHalfErrorCutoff (1 / (3 * (m : ℝ))) g M
+        (2 * Real.log 2 * M) DirichletLFunction.halfRemainderCoeff)) := by
+  intro H g M
+  have hm' := (Nat.cast_pos.mpr hm : 0 < (m : ℝ))
+  have hcard : Fintype.card (DirichletCharacter ℂ 4) = 2 := by
+    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
+    decide
+  have hδ : (1 / (m : ℝ)) / ((Fintype.card (DirichletCharacter ℂ 4) : ℝ) + 1) =
+      1 / (3 * (m : ℝ)) := by rw [hcard, div_div]; norm_num only [Nat.cast_ofNat]; ring
+  have hscale : 64 ≤ conductorFourPoleScale ((H + 1 : ℕ) : ℝ) := le_max_left _ _
+  have hp : 0 < 8 * conductorFourPoleScale ((H + 1 : ℕ) : ℝ) := by linarith only [hscale]
+  have hg : g ≤ 1 / 16 := (div_le_iff₀ hp).mpr (by linarith only [hscale])
+  rw [← hδ]
+  apply DirichletLFunction.inducedConductor4_halfSum_at_bin (H := H) (one_div_pos.mpr hm')
+    (one_div_pos.mpr hp) (hg.trans (by norm_num only))
+    ((le_max_left _ _).trans (conductor_four_tail_height_le m hm))
+  · apply (conductor_four_tail_at_integer m hm).trans_eq
+    rw [hδ, div_div]
+    congr 1
+    ring
+  · intro χ hprim hne ρ hz ht
+    by_cases h : |ρ.im| ≤ 4
+    · linarith only [conductor_four_gap_low hne hz h, hg]
+    · exact conductor_four_high_gap χ hprim hne ρ hz (le_of_not_ge h) ht
+
 /-- The common zero gap up to the chosen tail height. It combines the
 bounded-ordinate estimate with the explicit reciprocal pole scale. -/
 noncomputable def conductorFourZeroGap (ε : ℝ) : ℝ :=
@@ -404,6 +491,29 @@ theorem conductor_four_budget_at_cutoff {ε : ℝ} (hε : 0 < ε) :
       (conductor_four_high_gap χ hp hne ρ hz (le_of_not_ge h) hρ).trans
         (sub_le_sub_left (min_le_right _ _) _)
 
+/-- A specified conductor-four budget supplies the uniform half-scale estimate
+with the same scalar absorption threshold. -/
+theorem uniformHalf_of_four_budget {ε Y : ℝ} (hε : 0 < ε)
+    (hfour : DirichletLFunction.InducedConductorFourBudget (ε / 3) Y) :
+    let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+    let B := DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
+    let C := DirichletLFunction.halfRemainderCoeff
+    let K := DirichletLFunction.localMultiplicityCoeff
+    let σ := DirichletLFunction.LogFreeDensity.halfScaleStrip A
+    let b := DirichletLFunction.LogFreeDensity.halfScaleExponent A B ε
+    let R := DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2) C K K (ε / 3)
+    1 ≤ b ∧
+      DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget ε b
+        (max R (max 4 Y)) := by
+  obtain ⟨hA, hB, hC, hK, hT, hfull⟩ :=
+    DirichletLFunction.LogFreeDensity.halfFamily_of_conductorFour_explicit
+  have hδ : 0 < ε / 3 := div_pos hε (by norm_num only)
+  have hf := hfull _ hδ _ hfour
+  have hs :=
+    DirichletLFunction.LogFreeDensity.scalarHalfScale_of_full (le_max_left _ _) hC.le hK.le hT.le hf
+  exact
+    DirichletLFunction.LogFreeDensity.uniformHalf_explicit_of_scalar hA hB hC.le hK.le hT.le hε hs
+
 /-- The explicit conductor-four cutoff supplies the uniform half-scale budget
 with the existing density exponent and scalar remainder absorption threshold. -/
 theorem uniformHalf_at_four_cutoff {ε : ℝ} (hε : 0 < ε) :
@@ -417,14 +527,8 @@ theorem uniformHalf_at_four_cutoff {ε : ℝ} (hε : 0 < ε) :
     1 ≤ b ∧
       DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget ε b
         (max R (max 4 (conductorFourCutoff (ε / 3)))) := by
-  obtain ⟨hA, hB, hC, hK, hT, hfull⟩ :=
-    DirichletLFunction.LogFreeDensity.halfFamily_of_conductorFour_explicit
-  have hδ : 0 < ε / 3 := div_pos hε (by norm_num only)
-  have hf := hfull _ hδ _ (conductor_four_budget_at_cutoff hδ)
-  have hs :=
-    DirichletLFunction.LogFreeDensity.scalarHalfScale_of_full (le_max_left _ _) hC.le hK.le hT.le hf
-  exact
-    DirichletLFunction.LogFreeDensity.uniformHalf_explicit_of_scalar hA hB hC.le hK.le hT.le hε hs
+  exact uniformHalf_of_four_budget hε
+    (conductor_four_budget_at_cutoff (div_pos hε (by norm_num only)))
 
 /-- The unweighted Mangoldt sum of a nonprincipal character modulo four is the
 difference of the two odd residue-class sums. Compute the character on the
