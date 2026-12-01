@@ -358,6 +358,34 @@ private theorem squareClassVector_prod (U : Finset ℕ) (hU : ∀ u ∈ U, u ≠
   rw [Nat.factorization_prod_apply (g := id) hU, Nat.cast_sum]
   rfl
 
+/-- Membership in the parity span of positive generators gives a square certificate:
+multiplying the represented number by a subset of the generators gives a square. -/
+theorem square_certificate_of_mem_span {W : Finset ℕ} {b : ℕ} (hb : b ≠ 0)
+    (hW : ∀ a ∈ W, a ≠ 0) (hm : squareClassVector b ∈
+      Submodule.span (ZMod 2) (Set.range fun a : W => squareClassVector a.val)) :
+    ∃ U ⊆ W, IsSquare (b * U.prod id) := by
+  classical
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod 2)).mp hm
+  let I := Finset.univ.filter fun a : W => c a = 1
+  let U := I.image Subtype.val
+  have hU : U ⊆ W := by
+    intro a ha
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha
+    exact i.property
+  have hs : (∑ a ∈ U, squareClassVector a) = squareClassVector b := by
+    rw [Finset.sum_image (fun _ _ _ _ e => Subtype.val_injective e), ← hc, Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro a _
+    rcases (show ∀ x : ZMod 2, x = 0 ∨ x = 1 by decide) (c a) with he | he
+    · rw [he, zero_smul, ite_eq_right (by decide : (0 : ZMod 2) ≠ 1)]
+    · rw [he, one_smul, ite_eq_left rfl]
+  have hn (a : ℕ) (ha : a ∈ U) := hW a (hU ha)
+  have hprod : U.prod id ≠ 0 := Finset.prod_ne_zero_iff.mpr hn
+  refine ⟨U, hU, isSquare_of_vector_zero (mul_ne_zero hb hprod) ?_⟩
+  rw [squareClassVector_mul hb hprod, squareClassVector_prod U hn, hs]
+  funext p
+  exact (show ∀ x : ZMod 2, x + x = 0 by decide) _
+
 /-- Choose a linearly independent subfamily of the parity vectors spanning
 all the parity vectors. Its indices give a generating base subset whose size
 is the square-class rank. The nonzero coefficients are exactly the selected factors. -/
@@ -556,6 +584,26 @@ theorem jacobi_eq_of_square_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
   rw [@jacobiSym.legendreSym.to_jacobiSym p ⟨hp⟩, @jacobiSym.legendreSym.to_jacobiSym q ⟨hq⟩] at hf
   rw [← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hp₄) hodd,
     ← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hq₄) hodd, hp₄, hq₄, hf]
+
+/-- For primes three modulo four avoiding the generators and the odd denominator,
+agreement on the generators determines the reversed Jacobi symbol throughout their parity span. -/
+theorem jacobi_eq_of_mem_span {W : Finset ℕ} {p q b : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3) (hpW : ∀ a ∈ W, ¬p ∣ a) (hqW : ∀ a ∈ W, ¬q ∣ a)
+    (hpb : ¬p ∣ b) (hqb : ¬q ∣ b) (hodd : b % 2 = 1)
+    (hsign : ∀ a ∈ W, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ))
+    (hm : squareClassVector b ∈
+      Submodule.span (ZMod 2) (Set.range fun a : W => squareClassVector a.val)) :
+    jacobiSym (p : ℤ) b = jacobiSym (q : ℤ) b := by
+  obtain ⟨U, hU, hs⟩ := square_certificate_of_mem_span (b := b) (W := W)
+    (fun e => hpb (e.symm ▸ dvd_zero p))
+    (fun a ha e => hpW a ha (e.symm ▸ dvd_zero p)) hm
+  have he := legendre_mul_prod_eq_one hp U hpb (fun a ha => hpW a (hU ha)) hs
+  have hf := legendre_mul_prod_eq_one hq U hqb (fun a ha => hqW a (hU ha)) hs
+  rw [Finset.prod_congr rfl (fun a ha => hsign a (hU ha))] at he
+  have hg := mul_right_cancel₀ (right_ne_zero_of_mul_eq_one hf) (he.trans hf.symm)
+  rw [@jacobiSym.legendreSym.to_jacobiSym p ⟨hp⟩, @jacobiSym.legendreSym.to_jacobiSym q ⟨hq⟩] at hg
+  rw [← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hp₄) hodd,
+    ← jacobiSym.quadratic_reciprocity_if (Nat.odd_of_mod_four_eq_three hq₄) hodd, hp₄, hq₄, hg]
 
 /-- Restricting to a subset of coordinates preserves the realized signature count
 when equality there determines the full signature on the candidate family. -/

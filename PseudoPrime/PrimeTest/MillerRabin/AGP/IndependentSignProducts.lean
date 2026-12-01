@@ -183,4 +183,30 @@ theorem seedBasisProduct_mem_span (W S : Finset ℕ) (hp : ∀ p ∈ S, Nat.Prim
   rw [seedProduct_vector hp, seedBasis_indicator]
   exact (Module.finBasis (ZMod 2) (seedClassIntersection W S) j).property
 
+/-- Primes three modulo four agreeing on W have identical CRT labels on the automatically
+selected intersection basis. Coprimality with the seed excludes every basis-product factor. -/
+theorem seedBasis_eq_of_signature {L p q : ℕ} (W S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    (hodd : ∀ a ∈ S, a ≠ 2) (hp : p.Prime) (hq : q.Prime) (hpL : p.Coprime L)
+    (hqL : q.Coprime L) (hp₄ : p % 4 = 3) (hq₄ : q % 4 = 3)
+    (hpW : ∀ b ∈ W, ¬p ∣ b) (hqW : ∀ b ∈ W, ¬q ∣ b)
+    (hsign : ∀ a ∈ W, @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ)) :
+    let χ := (factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS)
+    χ (ZMod.unitOfCoprime p hpL) = χ (ZMod.unitOfCoprime q hqL) := by
+  intro χ
+  funext j
+  apply Units.ext
+  let T := seedBasisSupports W S j
+  have avoid {r : ℕ} (hr : r.Prime) (hrL : r.Coprime L) : ¬r ∣ ∏ a ∈ T, a.val := by
+    intro hd
+    obtain ⟨a, _, ha⟩ := (hr.prime.dvd_finsetProd_iff Subtype.val).mp hd
+    exact hr.coprime_iff_not_dvd.mp hrL (ha.trans (Nat.mem_primeFactors.mp (hS a.property)).2.1)
+  have prime (a : ℕ) (ha : a ∈ S) := Nat.prime_of_mem_primeFactors (hS ha)
+  have ho : Odd (∏ a ∈ T, a.val) := Finset.prod_induction _ _ (fun _ _ => Odd.mul) odd_one
+    fun a _ => (prime a.val a.property).odd_of_ne_two (hodd a.val a.property)
+  change ((∏ a ∈ T, primeFactorSignMap S hS _ a : ℤˣ) : ℤ) =
+    ((∏ a ∈ T, primeFactorSignMap S hS _ a : ℤˣ) : ℤ)
+  rw [factorSignProducts_label, factorSignProducts_label]
+  exact jacobi_eq_of_mem_span hp hq hp₄ hq₄ hpW hqW (avoid hp hpL) (avoid hq hqL)
+    (Nat.odd_iff.mp ho) hsign (seedBasisProduct_mem_span W S prime j)
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
