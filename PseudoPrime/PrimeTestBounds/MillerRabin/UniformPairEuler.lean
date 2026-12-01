@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Analytic.Binomial
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.NumberTheory.LSeries.Basic
+import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Local Euler denominators for the three Jacobi pairs -/
@@ -210,5 +211,49 @@ public theorem pair_euler_series_summable (kind : ℕ → PairEulerKind) {s : �
   have h := pair_euler_global_mem kind n
   rw [Complex.norm_ratCast, abs_of_nonneg (Rat.cast_nonneg.mpr h.1)]
   exact_mod_cast h.2
+
+/-- At a prime power the assembled coefficient is exactly the local one. -/
+public theorem pair_euler_coeff_prime_pow (kind : ℕ → PairEulerKind) {p : ℕ}
+    (hp : p.Prime) (k : ℕ) :
+    pairEulerCoeff (fun l ↦ (kind l).coeff) (p ^ k) = (kind p).coeff k := by
+  by_cases hk : k = 0
+  · subst k
+    cases kind p <;>
+      simp only [pow_zero, pairEulerCoeff, Nat.primeFactors_one, Finset.prod_empty,
+        PairEulerKind.coeff, dvd_zero, ite_true, Nat.zero_div, eulerBinomial]
+  · rw [pairEulerCoeff, Nat.primeFactors_prime_pow hk hp, Finset.prod_singleton,
+      hp.factorization_pow, Finsupp.single_eq_same]
+
+/-- In the absolute-convergence half-plane the assembled series is the product
+of the local prime-power series in order of finite prime sets. -/
+public theorem pair_euler_series_tprod (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+    LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s =
+      ∏' p : Nat.Primes, ∑' k : ℕ, ((kind p.val).coeff k : ℂ) / (p.val : ℂ) ^ (k * s) := by
+  let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
+  have hm {m n : ℕ} (h : m.Coprime n) :
+      LSeries.term a s (m * n) = LSeries.term a s m * LSeries.term a s n := by
+    by_cases hm : m = 0
+    · simp only [hm, zero_mul, LSeries.term_zero]
+    by_cases hn : n = 0
+    · simp only [hn, mul_zero, LSeries.term_zero]
+    simp only [LSeries.term_of_ne_zero (mul_ne_zero hm hn), LSeries.term_of_ne_zero hm,
+      LSeries.term_of_ne_zero hn, a, pair_euler_coeff_mul _ hm hn h, Rat.cast_mul,
+      Nat.cast_mul, div_mul_div_comm]
+    rw [← Complex.ofReal_natCast m, Complex.ofReal_mul_cpow (Nat.cast_nonneg m)]
+  have h1 : LSeries.term a s 1 = 1 := by
+    simp only [LSeries.term_of_ne_zero one_ne_zero, a, pairEulerCoeff, Nat.primeFactors_one,
+      Finset.prod_empty, Rat.cast_one, Nat.cast_one, Complex.one_cpow, div_one]
+  rw [LSeries, ← EulerProduct.eulerProduct_tprod h1 (fun h ↦ hm h)
+    (pair_euler_series_summable kind hs).norm (LSeries.term_zero a s)]
+  congr 1
+  funext p
+  apply tsum_congr
+  intro k
+  rw [LSeries.term_of_ne_zero (pow_ne_zero _ p.property.ne_zero)]
+  dsimp only [a]
+  rw [pair_euler_coeff_prime_pow kind p.property, Nat.cast_pow,
+    ← Complex.cpow_nat_mul'
+      (by simp only [Complex.natCast_arg, mul_zero, neg_lt_zero.mpr Real.pi_pos])
+      (by simp only [Complex.natCast_arg, mul_zero, Real.pi_pos.le])]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
