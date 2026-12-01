@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.InitialBaseExamples
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.SignatureCounterexample
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LegendreSignature
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.SubgroupSubsetProduct
 public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeSupply
 
 /-! # Finite base-set witness certificates -/
@@ -138,5 +139,36 @@ theorem signatureCount_product_triple {P : Finset ℕ} (hp : ∀ p ∈ P, Nat.Pr
   rw [signatureCount_eq_of_generators (by decide : ({15, 21} : Finset ℕ) ⊆ {15, 21, 35})
       fifteen_twentyone_generate hp hd]
   exact (legendreSignatureCount_le {15, 21} P).trans (by decide)
+
+/-- Modulo 105 the Jacobi signs at 15 and 21 realize all four pairs. The preimage
+of the cyclic subgroup of the common sign has order 12 for the identity and 24
+otherwise. Use the CRT coordinates at 3, 5 and 7 with shared coordinate 3. -/
+theorem product_signs_mod_105 :
+    ∃ χ : (ZMod 105)ˣ →* (Fin 2 → ℤˣ), Function.Surjective χ ∧
+      (∀ (n : ℕ) (hn : n.Coprime 105) (i : Fin 2),
+        (χ (ZMod.unitOfCoprime n hn) i : ℤ) = jacobiSym (n : ℤ) (if i = 0 then 15 else 21)) ∧
+      ∀ (v : Fin 2 → ℤˣ) [Decidable (v = 1)],
+        Nat.card ((Subgroup.zpowers v).comap χ) = if v = 1 then 12 else 24 := by
+  let S : Finset ℕ := {3, 5, 7}
+  have hS : S ⊆ Nat.primeFactors 105 := by
+    intro p hp
+    exact Nat.mem_primeFactors.mpr ⟨(show ∀ p ∈ S, Nat.Prime p by decide) p hp,
+      (show ∀ p ∈ S, p ∣ 105 by decide) p hp, by decide⟩
+  let r : S := ⟨3, by decide⟩
+  let j (i : Fin 2) : S := if i = 0 then ⟨5, by decide⟩ else ⟨7, by decide⟩
+  let χ := (sharedSignProducts r j).comp (primeFactorSignMap S hS)
+  have hj : Function.Injective j := by decide
+  have hr : ∀ i, j i ≠ r := by decide
+  have hχ : Function.Surjective χ := (sharedSignProducts_surjective r j hj hr).comp
+    (primeFactorSignMap_surjective S hS (by decide))
+  refine ⟨χ, hχ, ?_, ?_⟩
+  · intro n hn i
+    have he : ∀ i : Fin 2, r.val * (j i).val = if i = 0 then 15 else 21 := by decide
+    exact (sharedSignProducts_label S hS r j hn i).trans (congrArg (jacobiSym (n : ℤ)) (he i))
+  · intro v _
+    rw [card_product_sign_preimage χ hχ v, Fintype.card_fin]
+    have h : Nat.totient 105 / 2 ^ 2 = 12 := by decide
+    rw [h]
+    split_ifs <;> decide
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
