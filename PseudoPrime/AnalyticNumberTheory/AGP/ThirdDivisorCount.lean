@@ -1614,7 +1614,7 @@ private theorem prime_pair_cutoff {d k u : ℕ} (hd : Odd d) (hk : k % 4 = 2) (h
 /-- For an odd seed modulus, count only prime pairs on its divisors in (q,u²].
 If their total exceeds the threshold over eligible multipliers, a single coprime
 multiplier realizes the second-stage prime data at scale u. -/
-theorem second_stage_of_large_divisor_pairs {L : ℕ} (hL : Odd L) (u q T : ℕ) (K : Finset ℕ)
+theorem second_stage_of_large_divisor_pairs {L : ℕ} (u q T : ℕ) (K : Finset ℕ)
     (hK : K ⊆ (positiveCoprimeParameters L (u ^ 3)).filter (fun k ↦ k % 4 = 2))
     (h : K.card * T < ∑ d ∈ largeRestrictedDivisors L (u ^ 2) q,
            (K.filter (fun k ↦ Nat.Prime (d * k + 1))).card) :
@@ -1622,6 +1622,15 @@ theorem second_stage_of_large_divisor_pairs {L : ℕ} (hL : Odd L) (u q T : ℕ)
       ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
         ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
   let D := largeRestrictedDivisors L (u ^ 2) q
+  have hne : K.Nonempty := by
+    by_contra! he
+    simp only [he, Finset.filter_empty, Finset.card_empty, zero_mul, Finset.sum_const_zero,
+      lt_self_iff_false] at h
+  obtain ⟨k₀, hk₀⟩ := hne
+  obtain ⟨hcop, hmod⟩ := Finset.mem_filter.mp (hK hk₀)
+  have htwo : 2 ∣ k₀ := by omega
+  have hL := Nat.coprime_two_left.mp
+    ((mem_positiveCoprimeParameters.mp hcop).2.2.coprime_dvd_left htwo)
   have hL₀ : L ≠ 0 := fun he ↦ Nat.not_odd_zero (he ▸ hL : Odd (0 : ℕ))
   have hmem (d : ℕ) (hd : d ∈ D) := (mem_largeRestrictedDivisors hL₀).mp hd
   have ho (d : ℕ) (hd : d ∈ D) : Odd d :=

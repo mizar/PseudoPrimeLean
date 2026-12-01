@@ -239,7 +239,7 @@ theorem bounded_witness_of_large_divisors {B C x Y L k q : ℕ} {P : Finset ℕ}
 /-- At base cutoff B, a single aggregate prime count at the actual Carmichael
 threshold supplies a bounded witness. The divisor cutoff q excludes the bases
 and seed prime factors; the multiplier set may be any eligible subset. -/
-theorem bounded_witness_of_selected_pairs {B L u q : ℕ} (hL : 2 < L) (hodd : Odd L)
+theorem bounded_witness_of_selected_pairs {B L u q : ℕ} (hL : 2 < L)
     (hlam : 3 ≤ ArithmeticFunction.carmichael L) (hB : B ≤ q)
     (hfac : ∀ p ∈ L.primeFactors, p ≤ q) (K : Finset ℕ)
     (hK : K ⊆ (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
@@ -253,7 +253,7 @@ theorem bounded_witness_of_selected_pairs {B L u q : ℕ} (hL : 2 < L) (hodd : O
       Nat.IsCarmichael n ∧
       ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   obtain ⟨k, hk, P, hsize, hp⟩ :=
-    AnalyticNumberTheory.AGP.second_stage_of_large_divisor_pairs hodd u q _ K hK h
+    AnalyticNumberTheory.AGP.second_stage_of_large_divisor_pairs (L := L) u q _ K hK h
   obtain ⟨hkpos, _, hkL⟩ := AnalyticNumberTheory.AGP.mem_positiveCoprimeParameters.mp hk
   apply bounded_witness_of_large_divisors hL hlam hkpos hkL hB hB le_rfl hfac _ hsize
   intro p hmem
@@ -825,7 +825,7 @@ theorem bounded_witness_231_of_selected_pairs
       let s := ⌊Real.exp ((β / (231 / 100) + 1 / 80000) * (z / Real.log z))⌋₊
       ∃ L u q : ℕ, ∃ K : Finset ℕ,
         let M := ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊
-        2 < L ∧ Odd L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ s ≤ q ∧
+        2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ s ≤ q ∧
         (∀ p ∈ L.primeFactors, p ≤ q) ∧
         K ⊆ (AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3)).filter
           (fun k ↦ k % 4 = 2) ∧
@@ -840,8 +840,8 @@ theorem bounded_witness_231_of_selected_pairs
       ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   apply bounded_witness_231_of_seed_scale
   filter_upwards [hseed] with z hz
-  obtain ⟨L, u, q, K, hL, ho, hlam, hs, hf, hK, hc, hlog⟩ := hz
-  obtain ⟨n, hn, hsize, hcar, hpass⟩ := bounded_witness_of_selected_pairs hL ho hlam hs hf K hK hc
+  obtain ⟨L, u, q, K, hL, hlam, hs, hf, hK, hc, hlog⟩ := hz
+  obtain ⟨n, hn, hsize, hcar, hpass⟩ := bounded_witness_of_selected_pairs hL hlam hs hf K hK hc
   refine ⟨n, hn, ?_, hcar, hpass⟩
   have hnpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn)
   apply (Real.log_le_iff_le_exp hnpos).mp
