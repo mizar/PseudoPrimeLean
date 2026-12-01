@@ -1649,6 +1649,39 @@ theorem primorial_factor_log_sq {z d p : ℕ}
   exact (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hpos))
     (Real.log_le_log (Nat.cast_pos.mpr hpos) (Nat.cast_le.mpr hpz)) 2).trans_lt he
 
+/-- At a general distribution exponent, theta lower bounds on smooth primorial
+divisors avoiding bounded exceptions suffice to construct a trimmed squarefree seed
+modulus. The logarithmic-square cutoff fits every positive retained entropy rate. -/
+theorem eventually_exceptional_seed_modulus {r b θ η : ℝ} {C : ℕ} (hC : 0 < C)
+    (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (he : b < seedEntropy r)
+    (ht : 0 < θ) (ht₁ : θ < 1) (hη : 0 < η) (D : ℕ) :
+    ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∀ E : Finset ℕ, E.card ≤ D → (∀ e ∈ E, 1 < e) →
+        (∀ d : ℕ, ⌊Real.exp (Real.log (z : ℝ) ^ 2)⌋₊ < d → d ∣ N →
+          (∀ p ∈ d.primeFactors, Real.log (p : ℝ) ^ 2 < Real.log d) →
+          (d : ℝ) ≤ X ^ θ → (∀ e ∈ E, ¬e ∣ d) →
+          X ^ (1 - θ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - θ)) d 1) →
+        ∀ t : ℕ, t₀ ≤ t → (t : ℝ) ≤ Real.exp (b * (z / Real.log z)) →
+          ∃ k L : ℕ, 0 < k ∧ k ≤ ⌈X ^ (1 - θ)⌉₊ ∧ Squarefree L ∧
+            t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
+            (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+            ArithmeticFunction.carmichael L ∣ k * N ∧
+            ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
+  obtain ⟨t₀, ht₀⟩ := Filter.eventually_atTop.mp (eventually_primeCounting_mul_le_half C hC)
+  refine ⟨max 1 t₀, ?_⟩
+  filter_upwards [eventually_exceptional_seed_primes hr hr₁ hb he ht ht₁ hη D,
+    eventually_smooth_cutoff_le hb] with z hp hq
+  dsimp only at hp ⊢
+  intro E hD hE hdist t hmin hT
+  obtain ⟨k, hk, hkX, P, hP, hpr⟩ := hp E hD hE t _ hT hq
+    (fun d hd hdN => hdist d hd hdN (fun _ => primorial_factor_log_sq hdN hd))
+  apply seed_modulus_at hC ((le_max_left 1 t₀).trans hmin) (ht₀ t ((le_max_right 1 t₀).trans hmin))
+  refine ⟨k, hk, hkX, P, hP, fun p h => ?_⟩
+  obtain ⟨hpp, hpx, d, _, hd, heq⟩ := hpr p h
+  exact ⟨hpp, hpx, d, hd, heq⟩
+
 /-- First-stage theta supply on the retained primorial divisors at scale z.
 The exceptional conductors and lower divisor cutoff share the entropy budgets
 used to extract many seed primes at a common quotient. -/
@@ -2171,6 +2204,38 @@ theorem eighths_second_stage_data_at {C t z : ℕ} {ε : ℝ}
   exact
     ⟨L, hsq, hhalf, hcard, hrec, hconcentrate k L hk hkX hlam hsq (hcardR.trans htX) hprimes, hp,
       fun _ => choose_le_seed_power_count hsq (fun p hpL => (hp p hpL).2)⟩
+
+/-- Smooth-divisor theta supply with bounded first-stage exceptions yields a seed modulus
+with concentration and fixed-factor divisor counts for the second-stage sieve. -/
+theorem eventually_exceptional_second_stage {r b θ η ε : ℝ} {C : ℕ} (hC : 0 < C)
+    (hr : 0 < r) (hr₁ : r < 1) (hb : 0 < b) (he : b < seedEntropy r)
+    (ht : 0 < θ) (ht₁ : θ < 1) (hη : 0 < η) (hε : 0 < ε) (D : ℕ) :
+    ∃ t₀ : ℕ, ∀ᶠ z : ℕ in Filter.atTop,
+      let X := Real.exp ((r / θ + η) * (z : ℝ))
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      ∀ E : Finset ℕ, E.card ≤ D → (∀ e ∈ E, 1 < e) →
+        (∀ d : ℕ, ⌊Real.exp (Real.log (z : ℝ) ^ 2)⌋₊ < d → d ∣ N →
+          (∀ p ∈ d.primeFactors, Real.log (p : ℝ) ^ 2 < Real.log d) →
+          (d : ℝ) ≤ X ^ θ → (∀ e ∈ E, ¬e ∣ d) →
+          X ^ (1 - θ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - θ)) d 1) →
+        ∀ t : ℕ, t₀ ≤ t → (t : ℝ) ≤ Real.exp (b * (z / Real.log z)) →
+          ∃ L : ℕ, Squarefree L ∧
+            t ≤ 2 * L.primeFactors.card ∧ L.primeFactors.card ≤ t ∧
+            (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
+            (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+              Real.exp ((1 + (1 - θ) * (r / θ + η) + ε) * (z : ℝ)) ∧
+            (∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊) ∧
+            ∀ s : ℕ, L.primeFactors.card.choose s ≤ (restrictedDivisors L (⌊X⌋₊ ^ s)).card := by
+  obtain ⟨t₀, hm⟩ := eventually_exceptional_seed_modulus hC hr hr₁ hb he ht ht₁ hη D
+  refine ⟨t₀, ?_⟩
+  filter_upwards [hm, eventually_seed_concentration (b := b) (add_pos (div_pos hr ht) hη).le
+    (sub_nonneg.mpr ht₁.le) hε] with z hm hc
+  dsimp only at hm hc ⊢
+  intro E hD hE hdist t hmin hT
+  obtain ⟨k, L, hk, hkX, hsq, hhalf, hcard, hrec, hd, hp⟩ := hm E hD hE hdist t hmin hT
+  refine ⟨L, hsq, hhalf, hcard, hrec, hc k L hk hkX hd hsq ((Nat.cast_le.mpr hcard).trans hT)
+    (fun p h => (Nat.cast_le.mpr (hp p h).2).trans (Nat.floor_le (Real.exp_pos _).le)), hp, ?_⟩
+  exact fun s => choose_le_seed_power_count hsq (fun p h => (hp p h).2)
 
 /-- The three-eighths seed yields, under the uniform theta input, a
 squarefree modulus with both the concentration bound and enough small
