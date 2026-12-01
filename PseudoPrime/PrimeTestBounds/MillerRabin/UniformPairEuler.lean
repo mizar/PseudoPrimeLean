@@ -967,4 +967,25 @@ public theorem pair_euler_zeta_tail (kind : ℕ → PairEulerKind) {s : ℂ} (hs
   have hsum := hf.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm
   exact (norm_tsum_le_tsum_norm hsum).trans (hsum.tsum_le_tsum hterm hf)
 
+/-- Passage of every prime base through the cutoff gives the zeta tail bound
+starting at any integer at most that cutoff. -/
+public theorem pair_euler_zeta_tail_of_pass
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    {s : ℂ} (hs : 1 < s.re) {N : ℕ} (hN : (N : ℝ) ≤ X) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    ‖LSeries (fun m ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) m : ℂ)) s - riemannZeta s‖ ≤
+      ∑' m : ℕ, if N < m then ((m : ℝ) ^ s.re)⁻¹ else 0 := by
+  intro a b c
+  apply pair_euler_zeta_tail _ hs
+  intro m hm
+  exact pair_euler_coeff_of_pass hn ho hu hprod hp hq hr hpass
+    ((Nat.cast_le.mpr hm).trans hN)
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
