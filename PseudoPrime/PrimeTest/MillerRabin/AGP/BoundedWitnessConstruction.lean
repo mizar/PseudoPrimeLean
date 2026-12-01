@@ -701,20 +701,8 @@ theorem rounded_witness_208_at {y : ℝ} (N : ℕ) (hy : max (N : ℝ) 1000000 �
 /-- Given the two exceptional-set theta estimates, the one-third
 construction supplies witnesses through the selected factor count and
 bounds their size by a double exponential in the primorial scale. -/
-theorem eventually_third_witness_double_exp {ε : ℝ} (hε : 0 < ε) (D₁ D₂ : ℕ)
-    (hfirst :
-      ∀ᶠ z : ℕ in Filter.atTop,
-        let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
-        ∃ E : Finset ℕ,
-          E.card ≤ D₁ ∧
-            (∀ e ∈ E, 1 < e) ∧
-            ∀ d : ℕ,
-              0 < d →
-                (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
-                (∀ e ∈ E, ¬e ∣ d) →
-                X ^ (1 - 83 / 200 : ℝ) / 2 ≤
-                  AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ))
-                    d 1)
+theorem eventually_third_witness_double_exp {ε : ℝ} (hε : 0 < ε) (D₂ : ℕ)
+    (hfirst : ∀ᶠ z : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.PrimorialDivisorTheta z)
     (hsecond : ∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D₂) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
@@ -737,7 +725,7 @@ theorem eventually_third_witness_double_exp {ε : ℝ} (hε : 0 < ε) (D₁ D₂
           (tendsto_natCast_atTop_atTop.const_mul_atTop hη)).eventually_ge_atTop
       (2 : ℝ)
   have hprimes :=
-    AnalyticNumberTheory.AGP.eventually_third_two_stage_primes hη hR D₁ D₂ hfirst hsecond
+    AnalyticNumberTheory.AGP.eventually_third_two_stage_primes hη hR D₂ hfirst hsecond
   filter_upwards [hprimes,
     AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge (b := a) (by norm_num only [a, β]),
     AnalyticNumberTheory.AGP.eventually_third_sieve_subexp hη, htwo] with z hprimes hz hY htwo
@@ -930,20 +918,8 @@ theorem bounded_witness_231_of_seed_pairs
 sets, every sufficiently large base cutoff has a Carmichael witness
 bounded by `exp(B^(2.31 * log log B))`. Round the primorial scale using
 the strict slack between the seed and selected-factor exponents. -/
-theorem eventually_bounded_witness_231 (D₁ D₂ : ℕ)
-    (hfirst :
-      ∀ᶠ z : ℕ in Filter.atTop,
-        let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
-        ∃ E : Finset ℕ,
-          E.card ≤ D₁ ∧
-            (∀ e ∈ E, 1 < e) ∧
-            ∀ d : ℕ,
-              0 < d →
-                (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
-                (∀ e ∈ E, ¬e ∣ d) →
-                X ^ (1 - 83 / 200 : ℝ) / 2 ≤
-                  AnalyticNumberTheory.AGP.thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ))
-                    d 1)
+theorem eventually_bounded_witness_231 (D₂ : ℕ)
+    (hfirst : ∀ᶠ z : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.PrimorialDivisorTheta z)
     (hsecond : ∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D₂) :
     ∀ᶠ B : ℕ in Filter.atTop,
       ∃ n : ℕ,
@@ -953,7 +929,7 @@ theorem eventually_bounded_witness_231 (D₁ D₂ : ℕ)
           ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   apply bounded_witness_231_of_seed_scale
   filter_upwards [eventually_third_witness_double_exp (ε := 1 / 1000000)
-    (by norm_num only) D₁ D₂ hfirst hsecond] with z hz
+    (by norm_num only) D₂ hfirst hsecond] with z hz
   exact hz _ le_rfl
 
 /-- A single eventual distribution estimate on cutoff windows at
@@ -972,16 +948,21 @@ theorem eventually_bounded_witness_231_of_window (D : ℕ)
           (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
           Nat.IsCarmichael n ∧
           ∀ b ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
-  apply eventually_bounded_witness_231 D D
+  apply eventually_bounded_witness_231 D
   · have hX :
       Filter.Tendsto (fun z : ℕ ↦ Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))) Filter.atTop
         Filter.atTop :=
       Real.tendsto_exp_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num only))
-    filter_upwards [hX.eventually hθ, hX.eventually_ge_atTop (1 : ℝ)] with z hθz hXz
+    filter_upwards [hX.eventually hθ, hX.eventually_ge_atTop (1 : ℝ),
+      AnalyticNumberTheory.AGP.eventually_fixed_exception_cost D,
+      Filter.eventually_ge_atTop (2 : ℕ)] with z hθz hXz hc hz
     obtain ⟨E, hcard, he, _, heθ⟩ := hθz
-    exact
-      ⟨E, hcard, he, fun _ hd hdX hav ↦
-        AnalyticNumberTheory.AGP.divisor_theta_of_window hXz heθ hd hdX hav⟩
+    refine ⟨E, 0, hc E hcard, he, ?_, fun _ hd _ hdX hav ↦
+      AnalyticNumberTheory.AGP.divisor_theta_of_window hXz heθ hd hdX hav⟩
+    rw [Nat.cast_zero, zero_add]
+    exact Real.one_le_exp (mul_nonneg (by norm_num only)
+      (div_nonneg (Nat.cast_nonneg z) (Real.log_nonneg (Nat.one_le_cast.mpr
+        ((by decide : 1 ≤ 2).trans hz)))))
   · have hu : Filter.Tendsto (fun u : ℕ ↦ (u : ℝ)) Filter.atTop Filter.atTop :=
       tendsto_natCast_atTop_atTop
     have hU := ((tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 5)).comp hu)

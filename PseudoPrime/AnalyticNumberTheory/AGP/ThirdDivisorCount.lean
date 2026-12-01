@@ -384,7 +384,7 @@ theorem eventually_third_count_231 :
       h
 
 /-- A fixed exceptional cardinality eventually costs at most half the entropy margin. -/
-private theorem eventually_fixed_exception_cost (D : ℕ) :
+theorem eventually_fixed_exception_cost (D : ℕ) :
     ∀ᶠ z : ℕ in Filter.atTop, ∀ E : Finset ℕ, E.card ≤ D →
       Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) := by
   let C : ℝ := (D : ℝ) + 1
@@ -1113,24 +1113,30 @@ theorem eventually_eighths_seed_modulus {C : ℕ} (hC : 0 < C)
     eighths_seed_modulus_at hC ((le_max_left 1 t₀).trans ht) (ht₀ t ((le_max_right 1 t₀).trans ht))
       (hseed t htarget)
 
+/-- First-stage theta supply on the retained primorial divisors at scale z.
+The exceptional conductors and lower divisor cutoff share the entropy budgets
+used to extract many seed primes at a common quotient. -/
+abbrev PrimorialDivisorTheta (z : ℕ) : Prop :=
+  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+  let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+  ∃ (E : Finset ℕ) (q : ℕ),
+    Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) ∧
+    (∀ e ∈ E, 1 < e) ∧
+    (q : ℝ) + 1 ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) ∧
+    ∀ d : ℕ, q < d → d ∣ N → (d : ℝ) ≤ X ^ (83 / 200 : ℝ) → (∀ e ∈ E, ¬e ∣ d) →
+      X ^ (1 - 83 / 200 : ℝ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1
+
 /-- At the one-third scale, any supplied theta lower bound outside the
 bounded exceptional set gives a squarefree seed modulus. The retained
 primes are above `C*t` and its Carmichael function divides `k*N`. -/
-theorem eventually_third_seed_modulus {C : ℕ} (hC : 0 < C) (D : ℕ) :
+theorem eventually_third_seed_modulus {C : ℕ} (hC : 0 < C) :
     ∃ t₀ : ℕ,
       ∀ᶠ z : ℕ in Filter.atTop,
         let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
         let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
         let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
-        ∀ E : Finset ℕ,
-          E.card ≤ D →
-            (∀ e ∈ E, 1 < e) →
-            (∀ d : ℕ,
-              0 < d →
-                (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
-                (∀ e ∈ E, ¬e ∣ d) →
-                X ^ (1 - 83 / 200 : ℝ) / 2 ≤
-                  thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1) →
+        PrimorialDivisorTheta z →
             ∀ t : ℕ,
               t₀ ≤ t →
                 (t : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
@@ -1145,12 +1151,14 @@ theorem eventually_third_seed_modulus {C : ℕ} (hC : 0 < C) (D : ℕ) :
                     ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
   obtain ⟨t₀, ht₀⟩ := Filter.eventually_atTop.mp (eventually_primeCounting_mul_le_half C hC)
   refine ⟨max 1 t₀, ?_⟩
-  filter_upwards [eventually_third_seed_primes D] with z hseed
+  filter_upwards [eventually_third_seed_primes_above] with z hseed
   dsimp only at hseed ⊢
-  intro E hE he hθ t ht htarget
-  exact
-    seed_modulus_at hC ((le_max_left 1 t₀).trans ht) (ht₀ t ((le_max_right 1 t₀).trans ht))
-      (hseed E hE he hθ t htarget)
+  rintro ⟨E, q, hE, he, hq, hθ⟩ t ht htarget
+  obtain ⟨k, hk, hcut, P, hP, hp⟩ := hseed E hE he q hq hθ t htarget
+  apply seed_modulus_at hC ((le_max_left 1 t₀).trans ht) (ht₀ t ((le_max_right 1 t₀).trans ht))
+  refine ⟨k, hk, hcut, P, hP, fun p hm ↦ ?_⟩
+  obtain ⟨hpr, hpx, d, _, hd, heq⟩ := hp p hm
+  exact ⟨hpr, hpx, d, hd, heq⟩
 
 /-- The logarithm of the primorial at a natural scale equals its theta sum,
 by expanding the logarithm of the product over the same set of primes. -/
@@ -1567,20 +1575,12 @@ theorem eventually_eighths_second_stage_data {C : ℕ} (hC : 0 < C) {ε : ℝ} (
 /-- Combine the one-third seed construction and the concentration bound.
 Products of a fixed number of its prime factors supply the second-stage
 divisor family. Only the first-stage theta input remains an assumption. -/
-theorem eventually_third_second_stage_data {C : ℕ} (hC : 0 < C) (D : ℕ) {ε : ℝ} (hε : 0 < ε) :
+theorem eventually_third_second_stage_data {C : ℕ} (hC : 0 < C) {ε : ℝ} (hε : 0 < ε) :
     ∃ t₀ : ℕ,
       ∀ᶠ z : ℕ in Filter.atTop,
         let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
         let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
-        ∀ E : Finset ℕ,
-          E.card ≤ D →
-            (∀ e ∈ E, 1 < e) →
-            (∀ d : ℕ,
-              0 < d →
-                (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
-                (∀ e ∈ E, ¬e ∣ d) →
-                X ^ (1 - 83 / 200 : ℝ) / 2 ≤
-                  thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1) →
+        PrimorialDivisorTheta z →
             ∀ t : ℕ,
               t₀ ≤ t →
                 (t : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
@@ -1594,12 +1594,12 @@ theorem eventually_third_second_stage_data {C : ℕ} (hC : 0 < C) (D : ℕ) {ε 
                     (∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊) ∧
                     ∀ s : ℕ,
                       L.primeFactors.card.choose s ≤ (restrictedDivisors L (⌊X⌋₊ ^ s)).card := by
-  obtain ⟨t₀, hseed⟩ := eventually_third_seed_modulus hC D
+  obtain ⟨t₀, hseed⟩ := eventually_third_seed_modulus hC
   refine ⟨t₀, ?_⟩
   filter_upwards [hseed, eventually_third_carmichael_log_product hε] with z hseed hconc
   dsimp only at hseed hconc ⊢
-  intro E hE he hθ t ht htX
-  obtain ⟨k, L, hk, hkX, hsq, hhalf, hcard, hrec, hlam, hp⟩ := hseed E hE he hθ t ht htX
+  intro hθ t ht htX
+  obtain ⟨k, L, hk, hkX, hsq, hhalf, hcard, hrec, hlam, hp⟩ := hseed hθ t ht htX
   have hcardR : (L.primeFactors.card : ℝ) ≤ t := by exact_mod_cast hcard
   have hprimes (p : ℕ) (hpL : p ∈ L.primeFactors) :
     (p : ℝ) ≤ Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ)) :=
@@ -2464,19 +2464,8 @@ abbrev SeedDivisorTheta (u D : ℕ) : Prop :=
 /-- The one-third seed and the fixed-factor sieve together produce
 second-stage primes. The two theta inputs permit separate exceptional
 sets of bounded size, including a second set that varies with the cutoff. -/
-theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 ≤ B) (D₁ D₂ : ℕ)
-    (hfirst :
-      ∀ᶠ z : ℕ in Filter.atTop,
-        let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
-        ∃ E : Finset ℕ,
-          E.card ≤ D₁ ∧
-            (∀ e ∈ E, 1 < e) ∧
-            ∀ d : ℕ,
-              0 < d →
-                (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
-                (∀ e ∈ E, ¬e ∣ d) →
-                X ^ (1 - 83 / 200 : ℝ) / 2 ≤
-                  thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1)
+theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 ≤ B) (D₂ : ℕ)
+    (hfirst : ∀ᶠ z : ℕ in Filter.atTop, PrimorialDivisorTheta z)
     (hsecond : ∀ᶠ u : ℕ in Filter.atTop, SeedDivisorTheta u D₂) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let w := (z : ℝ) / Real.log z
@@ -2499,7 +2488,7 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
                     ∀ p ∈ P,
                       Nat.Prime p ∧
                         p ≤ u ^ 5 ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1 := by
-  obtain ⟨t₀, hseed⟩ := eventually_third_second_stage_data (C := 60) (by decide) D₁ hε
+  obtain ⟨t₀, hseed⟩ := eventually_third_second_stage_data (C := 60) (by decide) hε
   obtain ⟨U₀, hfour⟩ := Filter.eventually_atTop.mp hsecond
   let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
   let A := β / (231 / 100) + 1 / 40000
@@ -2538,9 +2527,8 @@ theorem eventually_third_two_stage_primes {ε B : ℝ} (hε : 0 < ε) (hB : 0 �
           (fun h => by
             rw [h] at hxsq; exact (not_le_of_gt hx₀) hxsq))
         hs₂)
-  obtain ⟨E₁, hE₁, he₁, hθ₁⟩ := hfirst
   obtain ⟨L, hsq, hhalf, _, hrec, hconcentration, hp, _⟩ :=
-    hseed E₁ hE₁ he₁ hθ₁ t htz (Nat.floor_le (Real.exp_pos _).le)
+    hseed hfirst t htz (Nat.floor_le (Real.exp_pos _).le)
   have hL4 : Nat.Coprime L 4 := by
     by_contra hnot
     obtain ⟨p, hpp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
