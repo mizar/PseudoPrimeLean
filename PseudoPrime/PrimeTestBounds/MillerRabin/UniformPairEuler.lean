@@ -11,6 +11,8 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Local Euler denominators for the three Jacobi pairs -/
 
@@ -65,5 +67,53 @@ public theorem euler_even_binomial_mem {a : ℚ} (ha : a ∈ Set.Icc 0 1) (k : �
   split
   · exact euler_binomial_mem ha _
   · exact ⟨le_rfl, zero_le_one⟩
+
+/-- Assemble the local coefficients using the multiplicity of each prime factor. -/
+public def pairEulerCoeff (localCoeff : ℕ → ℕ → ℚ) (n : ℕ) : ℚ :=
+  ∏ p ∈ n.primeFactors, localCoeff p (n.factorization p)
+
+/-- The product of local coefficients in the unit interval stays in that interval. -/
+public theorem pair_euler_coeff_mem (localCoeff : ℕ → ℕ → ℚ) (n : ℕ)
+    (h : ∀ p ∈ n.primeFactors, localCoeff p (n.factorization p) ∈ Set.Icc 0 1) :
+    pairEulerCoeff localCoeff n ∈ Set.Icc 0 1 := by
+  exact ⟨Finset.prod_nonneg (fun p hp ↦ (h p hp).1),
+    Finset.prod_le_one₀ (fun p hp ↦ (h p hp).1) (fun p hp ↦ (h p hp).2)⟩
+
+/-- All local coefficients equal to one on the support give global coefficient one. -/
+public theorem pair_euler_coeff_eq_one (localCoeff : ℕ → ℕ → ℚ) (n : ℕ)
+    (h : ∀ p ∈ n.primeFactors, localCoeff p (n.factorization p) = 1) :
+    pairEulerCoeff localCoeff n = 1 := by
+  exact Finset.prod_eq_one h
+
+/-- Classify local factors by their denominator in the fourth power. -/
+public inductive PairEulerKind
+  | split | inert | ramifiedSplit | ramifiedInert
+
+/-- Return the degree-`k` coefficient of the local fourth-root factor. -/
+public def PairEulerKind.coeff : PairEulerKind → ℕ → ℚ
+  | .split, _ => 1
+  | .inert, k => if 2 ∣ k then eulerBinomial (1 / 2) (k / 2) else 0
+  | .ramifiedSplit, k => eulerBinomial (1 / 2) k
+  | .ramifiedInert, k => if 2 ∣ k then eulerBinomial (1 / 4) (k / 2) else 0
+
+/-- Every coefficient assembled from the four local factor types lies in the unit interval. -/
+public theorem pair_euler_global_mem (kind : ℕ → PairEulerKind) (n : ℕ) :
+    pairEulerCoeff (fun p ↦ (kind p).coeff) n ∈ Set.Icc 0 1 := by
+  apply pair_euler_coeff_mem
+  intro p _
+  cases kind p
+  · exact ⟨zero_le_one, le_rfl⟩
+  · exact euler_even_binomial_mem (by constructor <;> norm_num only) _
+  · exact euler_binomial_mem (by constructor <;> norm_num only) _
+  · exact euler_even_binomial_mem (by constructor <;> norm_num only) _
+
+/-- If every prime factor is split, the assembled coefficient equals one. -/
+public theorem pair_euler_global_eq_one (kind : ℕ → PairEulerKind) (n : ℕ)
+    (h : ∀ p ∈ n.primeFactors, kind p = .split) :
+    pairEulerCoeff (fun p ↦ (kind p).coeff) n = 1 := by
+  apply pair_euler_coeff_eq_one
+  intro p hp
+  rw [h p hp]
+  rfl
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
