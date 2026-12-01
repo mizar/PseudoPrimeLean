@@ -110,6 +110,7 @@ public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBases
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBasesTheorem
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.BoundedInitialBases
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.SubgroupSubsetProduct
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.IndependentSignProducts
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.SignatureCounterexample
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.InitialBaseExamples
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBaseExamples
