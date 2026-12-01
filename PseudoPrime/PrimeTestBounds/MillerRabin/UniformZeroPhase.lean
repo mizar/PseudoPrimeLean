@@ -7,6 +7,9 @@ Authors: Mizar
 module
 
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Tactic.Linarith
 
 /-! # Weighted zero mass and phase surplus -/
 
@@ -27,5 +30,20 @@ public theorem phase_surplus_ge_mass {ι : Type*} (s : Set ι) (w r : ι → ℝ
     exact hs i hi
   · rw [Set.indicator_of_notMem hi, mul_zero]
     exact h₀ i
+
+/-- For absolutely summable complex zero contributions, the selected mass
+times the phase threshold is a lower bound for the full phase surplus. -/
+public theorem phase_surplus_ge_complex_mass {ι : Type*} (s : Set ι) (z : ι → ℂ) (δ : ℝ)
+    (hz : Summable (fun i ↦ ‖z i‖))
+    (hs : ∀ i ∈ s, δ * ‖z i‖ ≤ ‖z i‖ + (z i).re) :
+    δ * (∑' i, s.indicator (fun j ↦ ‖z j‖) i) ≤ ∑' i, (‖z i‖ + (z i).re) := by
+  have hr : Summable (fun i ↦ (z i).re) := by
+    apply Summable.of_norm
+    exact hz.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun i ↦
+      (Real.norm_eq_abs (z i).re).trans_le (Complex.abs_re_le_norm (z i)))
+  apply phase_surplus_ge_mass s (fun i ↦ ‖z i‖) (fun i ↦ (z i).re) δ _ hs
+    (hz.indicator s) (hz.add hr)
+  intro i
+  linarith only [(neg_le_abs (z i).re).trans (Complex.abs_re_le_norm (z i))]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
