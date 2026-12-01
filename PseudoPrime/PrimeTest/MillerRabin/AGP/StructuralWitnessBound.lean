@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.BoundedWitnessConstruction
+import PseudoPrime.AnalyticNumberTheory.AGP.ExplicitNarrowTheta
 
 /-! # Uniform strong Miller–Rabin witness bounds in terms of square classes -/
 
@@ -87,5 +88,98 @@ theorem uniform_witness_of_structural_supply (A : ℝ)
   obtain ⟨n, hn, hc, hb⟩ := witness_of_structural_supply hL hlam hk hW hp
     (show ν + _ + 1 + _ < P.card by linarith only [hm, hv, ht])
   exact ⟨n, (Nat.cast_le.mpr hn).trans hY, hc, hb⟩
+
+/-- For a seed of exponent at least three, its totient segment cap is at most the floor
+of the concentration quantity used by the two-stage prime supply. -/
+theorem totientProductCap_le_concentration {L : ℕ} (hL : 0 < L)
+    (hm : 3 ≤ ArithmeticFunction.carmichael L) :
+    totientProductCap L ≤ ⌊(ArithmeticFunction.carmichael L : ℝ) * Real.log L⌋₊ := by
+  let m := ArithmeticFunction.carmichael L
+  have hmL : m ≤ L := (Nat.le_of_dvd (Nat.totient_pos.mpr hL)
+    (ArithmeticFunction.carmichael_dvd_totient L)).trans (Nat.totient_le L)
+  have hcap := totientProductCap_le_of_bounds hL (Nat.le_refl m) (Nat.totient_le L) hmL
+  have hm₀ : (0 : ℝ) < m := Nat.cast_pos.mpr ((by decide : 0 < 3).trans_le hm)
+  have hlog : 1 ≤ Real.log (m : ℝ) := (Real.le_log_iff_exp_le hm₀).mpr
+    (Real.exp_one_lt_three.le.trans (by exact_mod_cast hm))
+  apply hcap.trans (Nat.floor_mono (mul_le_mul_of_nonneg_left _ hm₀.le))
+  rw [Real.log_div (Nat.cast_ne_zero.mpr hL.ne') hm₀.ne']
+  linarith only [hlog]
+
+/-- The raw candidate budget at rate three covers forbidden base factors, seed factors,
+and the rank partition simultaneously when the seed concentration rate is at most 3/2. -/
+theorem structural_budget_le_exp {H b : ℝ} {z s x : ℕ} (hs : 4 ≤ s) (hz : z ≤ s)
+    (hH : H ≤ s) (hb : b ≤ 3 / 2) (hx : (x : ℝ) ≤ Real.exp s) :
+    ((⌊Real.exp H⌋₊ + x + 1 + 2 ^ ⌊H⌋₊ * ⌊Real.exp (b * z)⌋₊ : ℕ) : ℝ) ≤
+      Real.exp (3 * (s : ℝ)) := by
+  have hs₀ := Nat.cast_nonneg (α := ℝ) s
+  have hs₄ : (4 : ℝ) ≤ s := by exact_mod_cast hs
+  have hf : ⌊H⌋₊ ≤ s := Nat.floor_le_of_le hH
+  have htwo : (2 : ℝ) ≤ Real.exp 1 := by
+    simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
+  have hp := (pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 2) htwo ⌊H⌋₊)
+  rw [← Real.exp_natCast_mul, mul_one] at hp
+  have hp' := hp.trans (Real.exp_le_exp.mpr (Nat.cast_le.mpr hf))
+  have hbz := (mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg z)).trans
+    (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hz) (by norm_num only))
+  have ht := mul_le_mul hp' ((Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr hbz))
+    (Nat.cast_nonneg ⌊Real.exp (b * z)⌋₊) (Real.exp_pos _).le
+  rw [← Real.exp_add] at ht
+  let E := Real.exp ((s : ℝ) + 3 / 2 * s)
+  have he : Real.exp s ≤ E := Real.exp_le_exp.mpr (by linarith only [hs₀])
+  have h₁ : 1 ≤ E := (Real.one_le_exp hs₀).trans he
+  have hν := ((Nat.floor_le (Real.exp_pos H).le).trans (Real.exp_le_exp.mpr hH)).trans he
+  have hfinal : 4 * E ≤ Real.exp (3 * (s : ℝ)) := by
+    have he₂ : (4 : ℝ) ≤ Real.exp 2 := by
+      have hh := mul_le_mul htwo htwo (by norm_num only) (Real.exp_pos _).le
+      rw [← Real.exp_add, one_add_one_eq_two] at hh
+      linarith only [hh]
+    have hh := mul_le_mul_of_nonneg_right he₂ (Real.exp_pos ((s : ℝ) + 3 / 2 * s)).le
+    rw [← Real.exp_add] at hh
+    exact hh.trans (Real.exp_le_exp.mpr (by linarith only [hs₄]))
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_pow, Nat.cast_ofNat]
+  change _ ≤ Real.exp (3 * (s : ℝ))
+  change _ ≤ E at ht
+  linarith only [ht, hν, hx.trans he, h₁, hfinal]
+
+/-- At the three-eighths GRH scale the raw prime family pays the structural threshold for
+every height up to the seed size. Its actual segment cap satisfies the same concentration bound. -/
+theorem structural_supply_at_GRH (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {z : ℕ} (hz : 5 ≤ z) (hl : 10000000000000000000 ≤ Real.log z) (H : ℝ) :
+    let β : ℝ := 1 + (1 - 4999 / 10000) * ((3 / 8) / (4999 / 10000) + 1 / 100000)
+    let s := ⌊Real.exp ((β / (52 / 25) + 1 / 40000) * (z / Real.log z))⌋₊
+    let x := ⌊Real.exp ((3750 / 4999 + 1 / 100000) * (z : ℝ))⌋₊
+    let Y := (⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5
+    H ≤ s → ∃ (L k : ℕ) (P : Finset ℕ), 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧
+      k.Coprime L ∧ (∀ p ∈ P, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) ∧
+      ⌊Real.exp H⌋₊ + L.primeFactors.card + 1 + 2 ^ ⌊H⌋₊ * (totientProductCap L - 1) < P.card ∧
+      totientProductCap L ≤ ⌊Real.exp ((β + 1 / 300000) * (z : ℝ))⌋₊ := by
+  intro β s x Y hH
+  let b := β + 1 / 300000
+  have hz₂ := (by decide : 2 ≤ 5).trans hz
+  have hsq := AnalyticNumberTheory.AGP.eighths_log_sq_at (Nat.zero_lt_two.trans_le hz₂)
+    ((by norm_num only : (100000000 : ℝ) ≤ 10000000000000000000).trans hl)
+  have hzs : z ≤ s := AnalyticNumberTheory.AGP.floor_exp_scale_ge_at hz₂
+    (hsq.trans (mul_le_mul_of_nonneg_right (by norm_num only [β]) (Nat.cast_nonneg z)))
+  have hx : (x : ℝ) ≤ Real.exp s := (Nat.floor_le (Real.exp_pos _).le).trans
+    (Real.exp_le_exp.mpr ((mul_le_of_le_one_left (Nat.cast_nonneg z)
+      (by norm_num only : (3750 / 4999 + 1 / 100000 : ℝ) ≤ 1)).trans (Nat.cast_le.mpr hzs)))
+  have ht := structural_budget_le_exp ((by decide : 4 ≤ 5).trans (hz.trans hzs)) hzs hH
+    (show b ≤ 3 / 2 by norm_num only [b, β]) hx
+  obtain ⟨L, hL, hm, hfac, hc, k, hk, P, hP, hp⟩ :=
+    AnalyticNumberTheory.AGP.eighths_two_stage_at_GRH hg (by norm_num only : (0 : ℝ) ≤ 3)
+      le_rfl hz hl _ 0 ht (by simpa only [Nat.cast_zero] using (Real.exp_pos _).le)
+  have hsub : L.primeFactors ⊆ Finset.Icc 1 x := fun p h =>
+    Finset.mem_Icc.mpr ⟨(Nat.prime_of_mem_primeFactors h).pos, hfac p h⟩
+  have hcard := Finset.card_le_card hsub
+  rw [Nat.card_Icc, Nat.add_sub_cancel] at hcard
+  have hcap := (totientProductCap_le_concentration (Nat.zero_lt_of_lt hL) hm).trans
+    (Nat.floor_mono hc)
+  refine ⟨L, k, P, hL, hm, (AnalyticNumberTheory.AGP.mem_positiveCoprimeParameters.mp hk).2.2,
+    ?_, ?_, hcap⟩
+  · intro p h
+    obtain ⟨h₁, h₂, h₃, d, hd, _, _, he⟩ := hp p h
+    exact ⟨h₁, h₂, h₃, d, hd, he⟩
+  · exact lt_of_le_of_lt (Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add_left hcard _) _)
+      (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans hcap))) hP
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
