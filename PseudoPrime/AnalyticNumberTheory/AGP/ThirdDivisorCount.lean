@@ -479,7 +479,7 @@ theorem eventually_third_seed_primes_above :
           (q : ℝ) + 1 ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
           (∀ d : ℕ,
             q < d →
-            0 < d →
+            d ∣ N →
               (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
               (∀ e ∈ E, ¬e ∣ d) →
               X ^ (1 - 83 / 200 : ℝ) / 2 ≤
@@ -550,7 +550,8 @@ theorem eventually_third_seed_primes_above :
   obtain ⟨k, hk, hkX, P, hP, hp⟩ :=
     seed_primes_of_divisor_theta (by norm_num only) hX (largeRestrictedDivisors F _ q) T
       (fun d hd ↦ hbounds d (Finset.mem_filter.mp hd).1)
-      (fun d hd ↦ hθ d (Finset.mem_filter.mp hd).2 (hbounds d (Finset.mem_filter.mp hd).1).1
+      (fun d hd ↦ hθ d (Finset.mem_filter.mp hd).2 ((hS d (Finset.mem_filter.mp hd).1).1.trans
+        hF.2.2.1)
         (hbounds d (Finset.mem_filter.mp hd).1).2 (havoid d (Finset.mem_filter.mp hd).1)) (by
           have h := restrictedDivisors_card_sub_threshold_le_large F ⌊X ^ (83 / 200 : ℝ)⌋₊ q
           have hn := Nat.sub_le_iff_le_add.mp h
@@ -593,7 +594,7 @@ theorem eventually_third_seed_primes_of_cost :
   obtain ⟨k, hk, hK, P, hP, h⟩ := hz E hc he 0 (by
     rw [Nat.cast_zero, zero_add]
     exact Real.one_le_exp (mul_nonneg (by norm_num only)
-      (div_nonneg (Nat.cast_nonneg z) (Real.log_nonneg hzpos)))) (fun d _ ↦ hθ d) T hT
+      (div_nonneg (Nat.cast_nonneg z) (Real.log_nonneg hzpos)))) (fun d hd _ ↦ hθ d hd) T hT
   refine ⟨k, hk, hK, P, hP, fun p hp ↦ ?_⟩
   obtain ⟨hpr, hpx, d, _, hd, heq⟩ := h p hp
   exact ⟨hpr, hpx, d, hd, heq⟩
