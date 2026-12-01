@@ -452,4 +452,29 @@ public theorem dual_fourier_objective_le {F : ℝ → ℂ} (hF : MeasureTheory.I
   · exact Complex.ofReal_re _
   · rw [Complex.ofReal_im, hreal]
 
+/-- The normalized Fourier objective is at most `199 / 150` for an integrable
+input with real transform and integrable weighted positive-side magnitude. -/
+public theorem dual_fourier_normalized_le {F : ℝ → ℂ} (hF : MeasureTheory.Integrable F)
+    (hreal : ∀ t : ℝ, (FourierTransform.fourier F t).im = 0)
+    (hp : MeasureTheory.IntegrableOn (fun t : ℝ ↦
+      |(FourierTransform.fourier F t).re| * Real.exp (Real.pi * t)) (Set.Ioi 0)) :
+    let g := fun t : ℝ ↦ (FourierTransform.fourier F t).re
+    ((2 * Real.pi) * ((∫ t in Set.Iic (0 : ℝ), Real.exp (Real.pi * t) * g t) +
+      (∫ t in Set.Ioi (0 : ℝ), -(max (-g t) 0 + max (g t) 0 / 3) * Real.exp (Real.pi * t)))) /
+      (∫ x : ℝ, ‖F x‖) ≤ 199 / 150 := by
+  by_cases hn : (∫ x : ℝ, ‖F x‖) = 0
+  · simp only [hn, div_zero]
+    norm_num only
+  · have hpos := lt_of_le_of_ne
+      (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _) (Ne.symm hn)
+    exact (div_le_iff₀ hpos).2 (dual_fourier_objective_le hF hreal hp)
+
+/-- The critical coefficient of the common-kernel model, for a positive
+normalized objective bounded by the dual constant. -/
+public theorem dual_critical_coefficient_ge {C : ℝ} (hC : 0 < C) (hu : C ≤ 199 / 150) :
+    (10000 / 39601 : ℝ) ≤ 4 / (9 * C ^ 2) := by
+  have hs := pow_le_pow_left₀ hC.le hu 2
+  apply (le_div_iff₀ (mul_pos (by norm_num only) (pow_pos hC 2))).2
+  linarith only [hs]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
