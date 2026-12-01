@@ -902,4 +902,31 @@ public theorem pair_jacobi_branch_value {p q r : ℕ} [NeZero p] [NeZero q] [NeZ
   simpa only [Pi.pow_apply, g, Function.update_self, one_mul] using hvalue
 
 
+/-- The regularized Jacobi series equals its branch value at one up to an error
+bounded by a constant times the distance to one in the right half-plane. -/
+public theorem pair_jacobi_local_error {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q) (hor : Odd r)
+    (ha : NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq) ≠ 1)
+    (hb : NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor) ≠ 1)
+    (hc : NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor) ≠ 1) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    let F := fun s : ℂ ↦ LSeries (fun n ↦ (pairEulerCoeff
+      (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) n : ℂ)) s
+    ∃ A : ℂ, ∃ C : ℝ, 0 ≤ C ∧
+      A ^ 4 = a.LFunction 1 * b.LFunction 1 * c.LFunction 1 ∧
+      Filter.Eventually (fun s : ℂ ↦
+        ‖(s - 1) ^ (1 / 4 : ℂ) * F s - A‖ ≤ C * ‖s - 1‖)
+        (nhdsWithin 1 {s : ℂ | 1 < s.re}) := by
+  intro a b c F
+  obtain ⟨H, hH, hv, he⟩ :=
+    pair_jacobi_branch_value hp hq hr hpq hpr hqr hop hoq hor ha hb hc
+  obtain ⟨C, hC, hbound⟩ := hH.differentiableAt.isBigO_sub.exists_nonneg
+  refine ⟨H 1, C, hC, hv, ?_⟩
+  filter_upwards [he, nhdsWithin_le_nhds hbound.bound] with s hs hb
+  rw [← hs]
+  exact hb
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
