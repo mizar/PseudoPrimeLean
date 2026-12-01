@@ -11,6 +11,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Analysis.Fourier.FourierTransform
 
 /-! # Uniform norm bound for the Miller–Rabin dual Fourier multiplier -/
 
@@ -374,5 +375,16 @@ public theorem dual_objective_le {F : ℝ → ℂ} (hF : MeasureTheory.Integrabl
   simp only [hback] at hs
   rw [hs, ← mul_assoc, mul_assoc 2, mul_inv_cancel₀ Real.pi_ne_zero, mul_one]
   linarith only [h]
+
+/-- The phase used by the dual objective agrees with the real Fourier transform. -/
+public theorem dual_fourier_eq (F : ℝ → ℂ) (t : ℝ) :
+    FourierTransform.fourier F t =
+      ∫ x : ℝ, F x * Complex.exp (-((2 * x * (Real.pi * t) : ℝ) : ℂ) * Complex.I) := by
+  rw [Real.fourier_real_eq_integral_exp_smul]
+  apply MeasureTheory.integral_congr_ae
+  exact Filter.Eventually.of_forall fun x ↦ by
+    simp only [smul_eq_mul, mul_comm (F x)]
+    rw [← Complex.ofReal_neg]
+    rw [show -2 * Real.pi * x * t = -(2 * x * (Real.pi * t)) by ring]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
