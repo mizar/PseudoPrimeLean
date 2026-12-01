@@ -692,6 +692,22 @@ theorem eventually_rounded_witness_scale {b K K' : ℝ} (hK : 0 < K) (hbK : 1 < 
       (max (max 1 (1 / K)) (8 * (K + 1) / ((b * K - 1) / 2) ^ 2))] with y hy hl
   exact rounded_witness_scale_of_log hK hbK hKK' N hy hl
 
+/-- Strict entropy and cost margins at K survive rounding the seed scale to an integer.
+The rounded scale eventually clears any fixed analytic threshold N. -/
+theorem rounded_seed_of_strict_margins {a β K A : ℝ} (ha : 0 < a) (hβ : 0 < β)
+    (hl : 1 < a * K) (hu : β * K < A) (N : ℕ) :
+    ∀ᶠ y : ℝ in Filter.atTop, let z := ⌈K * y * Real.log y⌉₊
+      N ≤ z ∧ y ≤ a * ((z : ℝ) / Real.log z) ∧ β * z < A * (y * Real.log y) := by
+  have hK : 0 < K := pos_of_mul_pos_right (zero_lt_one.trans hl) ha.le
+  obtain ⟨K', hKK', hU⟩ := exists_between ((lt_div_iff₀ hβ).mpr ((mul_comm K β) ▸ hu))
+  filter_upwards [eventually_rounded_witness_scale hK hl hKK' N,
+    Filter.eventually_gt_atTop (1 : ℝ)] with y hz hy
+  obtain ⟨hN, hlow, hhigh⟩ := hz
+  refine ⟨hN, hlow, (mul_le_mul_of_nonneg_left hhigh hβ.le).trans_lt ?_⟩
+  rw [show β * (K' * y * Real.log y) = (K' * β) * (y * Real.log y) by ring]
+  exact mul_lt_mul_of_pos_right ((lt_div_iff₀ hβ).mp hU)
+    (mul_pos (zero_lt_one.trans hy) (Real.log_pos hy))
+
 /-- For the constants of the coefficient-2.08 construction,
 `log y ≥ 10^12` suffices for the logarithmic rounding budget.
 The remaining lower bound on `y` just ensures the chosen seed threshold

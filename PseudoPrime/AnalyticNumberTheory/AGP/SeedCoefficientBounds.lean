@@ -138,4 +138,67 @@ theorem grh_entropy_coefficient_inf :
       1 / Real.log Real.goldenRatio := by
   exact grh_entropy_coefficient_min.csInf_eq
 
+/-- A strict coefficient margin at the limiting distribution exponent survives simultaneous
+losses in distribution, retained entropy, and seed size. The scale K then satisfies both
+strict inequalities needed for rounding. -/
+theorem exists_seed_parameters {r θ₀ A : ℝ} (hr : 0 < r) (hr' : r < 1 / 2)
+    (hθ : 0 < θ₀) (hθ' : θ₀ ≤ 1)
+    (hA : (1 + (1 - θ₀) * (r / θ₀)) / seedEntropy r < A) :
+    ∃ θ α η K : ℝ, 0 < θ ∧ θ < θ₀ ∧ 0 < α ∧ α < 1 ∧ 0 < η ∧
+      1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
+  have hr₁ : r < 1 := by linarith only [hr']
+  have he : 0 < seedEntropy r := by
+    unfold seedEntropy
+    exact neg_pos.mpr (add_neg (mul_neg_of_pos_of_neg hr (Real.log_neg hr hr₁))
+      (mul_neg_of_pos_of_neg (sub_pos.mpr hr₁) (Real.log_neg (sub_pos.mpr hr₁)
+        (by linarith only [hr]))))
+  let f (t : ℝ) := 1 + (1 - (θ₀ - t)) * (r / (θ₀ - t) + t)
+  let g (t : ℝ) := A * ((1 - t) * seedEntropy r)
+  have hf : ContinuousAt f 0 := by
+    dsimp only [f]
+    fun_prop (disch := simpa only [sub_zero] using hθ.ne')
+  have hg : ContinuousAt g 0 := by dsimp only [g]; fun_prop
+  have hfg : f 0 < g 0 := by
+    simpa only [f, g, sub_zero, add_zero, one_mul] using (div_lt_iff₀ he).mp hA
+  have hev := hf.eventually_lt hg hfg
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp hev
+  obtain ⟨t, ht, ht'⟩ := exists_between (lt_min hδ (lt_min hθ zero_lt_one))
+  have htδ := lt_of_lt_of_le ht' (min_le_left _ _)
+  have htθ := lt_of_lt_of_le ht' ((min_le_right _ _).trans (min_le_left _ _))
+  have ht₁ := lt_of_lt_of_le ht' ((min_le_right _ _).trans (min_le_right _ _))
+  have hdist : dist t 0 < δ := by simpa only [Real.dist_eq, sub_zero, abs_of_pos ht] using htδ
+  have hgap := hball hdist
+  have hden := mul_pos (sub_pos.mpr ht₁) he
+  have hnum : 0 < f t := add_pos_of_pos_of_nonneg zero_lt_one
+    (mul_nonneg (by linarith only [hθ', ht]) (add_nonneg (div_pos hr (sub_pos.mpr htθ)).le ht.le))
+  have hinter : 1 / ((1 - t) * seedEntropy r) < A / f t := by
+    apply (div_lt_div_iff₀ hden hnum).mpr
+    simpa only [one_mul, g] using hgap
+  obtain ⟨K, hlow, hhigh⟩ := exists_between hinter
+  exact ⟨θ₀ - t, 1 - t, t, K, sub_pos.mpr htθ, sub_lt_self _ ht, sub_pos.mpr ht₁,
+    sub_lt_self _ ht, ht, (mul_comm K _ ▸ (div_lt_iff₀ hden).mp hlow),
+    (mul_comm K _ ▸ (lt_div_iff₀ hnum).mp hhigh)⟩
+
+/-- Every coefficient strictly above the unconditional variational threshold admits
+a retained fraction and strict seed margins below distribution exponent 5/12. -/
+theorem exists_unconditional_seed_parameters {A : ℝ}
+    (hA : sInf ((fun r : ℝ => (1 + 7 / 5 * r) / seedEntropy r) '' Set.Ioo 0 (1 / 2)) < A) :
+    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2), ∃ θ α η K : ℝ, 0 < θ ∧ θ < 5 / 12 ∧ 0 < α ∧ α < 1 ∧
+      0 < η ∧ 1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
+  have hn : (Set.Ioo (0 : ℝ) (1 / 2)).Nonempty := ⟨1 / 3, by constructor <;> norm_num only⟩
+  obtain ⟨_, ⟨r, hr, rfl⟩, h⟩ := exists_lt_of_csInf_lt (hn.image _) hA
+  refine ⟨r, hr, exists_seed_parameters hr.1 hr.2 (by norm_num only) (by norm_num only) ?_⟩
+  rwa [show (1 - 5 / 12) * (r / (5 / 12)) = 7 / 5 * r by ring]
+
+/-- Above the reciprocal logarithm of the golden ratio there are strict seed margins
+with distribution exponent below one half and a retained fraction attaining the minimum. -/
+theorem exists_grh_seed_parameters {A : ℝ} (hA : 1 / Real.log Real.goldenRatio < A) :
+    ∃ r ∈ Set.Ioo (0 : ℝ) (1 / 2), ∃ θ α η K : ℝ, 0 < θ ∧ θ < 1 / 2 ∧ 0 < α ∧ α < 1 ∧
+      0 < η ∧ 1 < α * seedEntropy r * K ∧ (1 + (1 - θ) * (r / θ + η)) * K < A := by
+  obtain ⟨r, hr, he⟩ := grh_entropy_coefficient_min.1
+  refine ⟨r, hr, exists_seed_parameters hr.1 hr.2 (by norm_num only) (by norm_num only) ?_⟩
+  change (1 + r) / seedEntropy r = _ at he
+  rw [show (1 - 1 / 2) * (r / (1 / 2)) = r by ring, he]
+  exact hA
+
 end PseudoPrime.AnalyticNumberTheory.AGP
