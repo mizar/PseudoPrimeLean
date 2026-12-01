@@ -10,6 +10,7 @@ import PseudoPrime.AnalyticNumberTheory.General.ReciprocalMellinInversion
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Order.SuccPred.IntervalSucc
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.Growth
+public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.Counting
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FixedLevelHybrid
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.LocalZeroCounting
 
@@ -6918,5 +6919,475 @@ theorem mixed_sampling_factor_le {X V : ℕ} (hV : 0 < V) (hVX : V ≤ X)
   have hy₀ := hx₀.trans hx
   have hk₀ := (show 0 ≤ (Nat.clog 2 (X + 1) : ℝ) + 1 by positivity).trans hk
   gcongr
+
+/-- On the initial substrip every factor outside the balanced power is bounded
+uniformly in the real part by an explicit function of q, T, and the sampling radius. -/
+theorem primitive_initial_count_le {q : ℕ} [NeZero q] (hq : 1 < q)
+    (T r σ : ℝ) (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4)
+    (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 59 / 100) (hy : 4 ≤ (q : ℝ) ^ (σ - 1 / 2))
+    (Z : DirichletCharacter ℂ q → Finset ℂ)
+    (hZ : ∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+      χ.completedLFunction ρ = 0) :
+    let G : ℝ := (30 * T * (1 + Real.log q)) ^ 2
+    let Y := 2 * G * (q : ℝ)
+    let K := 32 * Real.pi * (2 + Real.log (Y + 1) / Real.log 2) ^ 3 *
+      (Real.log (18 * (q : ℝ) * T) / Real.log (30 / 29)) *
+      (1 + 2 * r ^ 2 * Real.log Y ^ 2) * (1 + Real.log Y) ^ 3 * 7 / r
+    (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      K * ((12 * G + 12 * T) * 2 * (q : ℝ) ^ (1 - 2 * (σ - 1 / 2) ^ 2)) := by
+  intro G Y K
+  let V := ⌊(q : ℝ) ^ (σ - 1 / 2)⌋₊
+  let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+  let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+  have hs : 1 / 2 ≤ σ := by linarith only [hlo]
+  have hh : σ < 1 := by linarith only [hhi]
+  have hq' := Nat.one_le_cast (α := ℝ).mpr hq.le
+  have hv : 4 ≤ V := (Nat.le_floor_iff (by positivity)).2 (by exact_mod_cast hy)
+  have hV : 0 < V := Nat.lt_of_lt_of_le (by decide : 0 < 4) hv
+  have hX : ((N * V : ℕ) : ℝ) ≤ Y := mixed_initial_length_le hq' hT hs hhi hy
+  have hk := mixed_sampling_factor_le hV (Nat.le_mul_of_pos_left V
+    (show 0 < N from Nat.zero_lt_one.trans_le (le_max_left _ _))) hX hq' hT hr hlo
+  have hg := mixed_initial_multiplier_le hq' hT hs hhi
+  have he : (2 : ℝ) ^ (2 * σ - 1) ≤ 2 := (Real.rpow_le_rpow_of_exponent_le
+    (by norm_num only : (1 : ℝ) ≤ 2) (by linarith only [hh] : 2 * σ - 1 ≤ 1)).trans_eq
+    (Real.rpow_one _)
+  have hY := (Nat.one_le_cast (α := ℝ).mpr (hV.trans_le (Nat.le_mul_of_pos_left V
+    (show 0 < N from Nat.zero_lt_one.trans_le (le_max_left _ _))))).trans hX
+  have hlog := Real.log_nonneg hY
+  have hl := Real.log_nonneg (show 1 ≤ Y + 1 by linarith only [hY])
+  have hb := Real.log_nonneg (show 1 ≤ 18 * (q : ℝ) * T by
+    nlinarith only [hq', hT, mul_nonneg (sub_nonneg.mpr hq') (sub_nonneg.mpr hT)])
+  have hK : 0 ≤ K := by dsimp only [K]; positivity
+  apply (primitive_balanced_count_le hq T r σ hT hr hr' hlo hh hy Z hZ).trans
+  apply mul_le_mul hk _ (by positivity) hK
+  gcongr
+
+/-- At fixed height the sampling length is eventually at most the square of the modulus.
+The square of the logarithm grows strictly slower than the modulus. -/
+theorem mixed_sampling_length_eventually (T : ℝ) :
+    ∀ᶠ q : ℝ in Filter.atTop, 2 * (30 * T * (1 + Real.log q)) ^ 2 * q ≤ q ^ 2 := by
+  let C := 7200 * T ^ 2 + 1
+  have hc : 0 < C := by dsimp only [C]; positivity
+  have h := (isLittleO_log_rpow_rpow_atTop (2 : ℝ) (zero_lt_one : (0 : ℝ) < 1)).bound
+    (inv_pos.mpr hc)
+  filter_upwards [h, Real.tendsto_log_atTop.eventually_ge_atTop 1,
+    Filter.eventually_ge_atTop (1 : ℝ)] with q hb hl hq
+  have hp : 0 ≤ q := zero_le_one.trans hq
+  simp only [Real.rpow_two, Real.rpow_one, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (Real.log q)),
+    abs_of_nonneg hp] at hb
+  have hb' : C * Real.log q ^ 2 ≤ q := by
+    calc
+      _ ≤ C * (C⁻¹ * q) := mul_le_mul_of_nonneg_left hb hc.le
+      _ = q := by rw [← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul]
+  have hs : (1 + Real.log q) ^ 2 ≤ (2 * Real.log q) ^ 2 :=
+    pow_le_pow_left₀ (by positivity) (by linarith only [hl]) 2
+  have he : 2 * (30 * T * (1 + Real.log q)) ^ 2 ≤ q := by
+    calc
+      _ = 1800 * T ^ 2 * (1 + Real.log q) ^ 2 := by ring
+      _ ≤ 1800 * T ^ 2 * (2 * Real.log q) ^ 2 := mul_le_mul_of_nonneg_left hs (by positivity)
+      _ ≤ C * Real.log q ^ 2 := by dsimp only [C]; nlinarith only [sq_nonneg (Real.log q)]
+      _ ≤ q := hb'
+  simpa only [pow_two] using mul_le_mul_of_nonneg_right he hp
+
+/-- For fixed height at least one, both logarithms of the sampling length are eventually
+bounded by three times the logarithm of the modulus. -/
+theorem mixed_sampling_logs_eventually (T : ℝ) (hT : 1 ≤ T) :
+    ∀ᶠ q : ℝ in Filter.atTop,
+      let Y := 2 * (30 * T * (1 + Real.log q)) ^ 2 * q
+      0 ≤ Real.log Y ∧ Real.log Y ≤ 3 * Real.log q ∧ Real.log (Y + 1) ≤ 3 * Real.log q := by
+  filter_upwards [mixed_sampling_length_eventually T, Filter.eventually_ge_atTop (2 : ℝ)]
+    with q hY hq
+  intro Y
+  have hl := Real.log_nonneg (show 1 ≤ q by linarith only [hq])
+  have ha : 1 ≤ 30 * T * (1 + Real.log q) := by
+    nlinarith only [hT, hl, mul_nonneg (zero_le_one.trans hT) hl]
+  have hy : 1 ≤ Y := by
+    dsimp only [Y]
+    calc
+      1 ≤ 2 * (1 : ℝ) ^ 2 * 2 := by norm_num only
+      _ ≤ _ := by gcongr
+  have hb : Y + 1 ≤ q ^ 3 := by
+    calc
+      _ ≤ q ^ 2 + 1 := add_le_add hY le_rfl
+      _ ≤ q ^ 3 := by
+        nlinarith only [hq, mul_nonneg (sq_nonneg q) (sub_nonneg.mpr hq), sq_nonneg (q - 1)]
+  have hc := Real.log_le_log (by positivity : 0 < Y + 1) hb
+  rw [Real.log_pow] at hc
+  exact ⟨Real.log_nonneg hy, (Real.log_le_log (zero_lt_one.trans_le hy)
+    (le_add_of_nonneg_right zero_le_one)).trans hc, hc⟩
+
+/-- At fixed height and radius the prefactor in the initial count is eventually
+bounded by the twelfth power of the logarithm of the modulus. -/
+theorem mixed_initial_prefactor_le (T r : ℝ) (hT : 1 ≤ T) (hr : 0 < r) :
+    ∀ᶠ q : ℝ in Filter.atTop,
+      let G := (30 * T * (1 + Real.log q)) ^ 2
+      let Y := 2 * G * q
+      let K := 32 * Real.pi * (2 + Real.log (Y + 1) / Real.log 2) ^ 3 *
+        (Real.log (18 * q * T) / Real.log (30 / 29)) *
+        (1 + 2 * r ^ 2 * Real.log Y ^ 2) * (1 + Real.log Y) ^ 3 * 7 / r
+      K * ((12 * G + 12 * T) * 2) ≤ Real.log q ^ 12 := by
+  let C := 32 * Real.pi * (2 + 3 / Real.log 2) ^ 3 * (2 / Real.log (30 / 29)) *
+    (1 + 18 * r ^ 2) * 4 ^ 3 * 7 / r * ((12 * (60 * T) ^ 2 + 12 * T) * 2)
+  filter_upwards [mixed_sampling_logs_eventually T hT, Filter.eventually_ge_atTop (1 : ℝ),
+    Real.tendsto_log_atTop.eventually_ge_atTop (max C (max 1 (Real.log (18 * T))))]
+    with q hy hq hb
+  intro G Y K
+  let x := Real.log q
+  have hc : C ≤ x := (le_max_left _ _).trans hb
+  have hx : 1 ≤ x := (le_max_left _ _).trans ((le_max_right _ _).trans hb)
+  have ht := zero_lt_one.trans_le hT
+  have hd := Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)
+  have hl := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
+  have ha : 2 + Real.log (Y + 1) / Real.log 2 ≤ (2 + 3 / Real.log 2) * x := by
+    rw [add_mul, div_mul_eq_mul_div]
+    exact add_le_add (by linarith only [hx]) (div_le_div_of_nonneg_right hy.2.2 hl.le)
+  have hb' : Real.log (18 * q * T) / Real.log (30 / 29) ≤ (2 / Real.log (30 / 29)) * x := by
+    rw [div_mul_eq_mul_div, mul_right_comm, Real.log_mul (by positivity) (by positivity)]
+    apply div_le_div_of_nonneg_right _ hd.le
+    have := (le_max_right _ _).trans ((le_max_right _ _).trans hb)
+    linarith only [this]
+  have hs : 1 + 2 * r ^ 2 * Real.log Y ^ 2 ≤ (1 + 18 * r ^ 2) * x ^ 2 := by
+    have hh := pow_le_pow_left₀ hy.1 hy.2.1 2
+    have hx' := pow_le_pow_left₀ zero_le_one hx 2
+    nlinarith only [hx', mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ 2 * r ^ 2)]
+  have hg : G ≤ (60 * T) ^ 2 * x ^ 2 := by
+    rw [← mul_pow]
+    apply pow_le_pow_left₀ (by positivity)
+    nlinarith only [mul_le_mul_of_nonneg_left hx ht.le]
+  have htx : T ≤ T * x ^ 2 := by
+    simpa only [one_pow, mul_one] using mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ zero_le_one hx 2) ht.le
+  have hy' : 1 + Real.log Y ≤ 4 * x := by linarith only [hx, hy.2.1]
+  have hg' : 12 * G + 12 * T ≤ (12 * (60 * T) ^ 2 + 12 * T) * x ^ 2 := by
+    nlinarith only [hg, htx]
+  calc
+    _ ≤ 32 * Real.pi * ((2 + 3 / Real.log 2) * x) ^ 3 * ((2 / Real.log (30 / 29)) * x) *
+        ((1 + 18 * r ^ 2) * x ^ 2) * (4 * x) ^ 3 * 7 / r *
+        (((12 * (60 * T) ^ 2 + 12 * T) * x ^ 2) * 2) := by
+      dsimp only [K]
+      have hx₀ := zero_le_one.trans hx
+      have hy₀ : 0 ≤ Real.log Y := hy.1
+      have hqT : 1 ≤ 18 * q * T := by
+        calc
+          _ ≤ 18 * (1 : ℝ) * 1 := by norm_num only
+          _ ≤ _ := by gcongr
+      have hz := div_nonneg (Real.log_nonneg hqT) hd.le
+      have hypos : 0 ≤ Y := by dsimp only [Y, G]; positivity
+      have hlog := Real.log_nonneg (show 1 ≤ Y + 1 by linarith only [hypos])
+      gcongr
+    _ = C * x ^ 11 := by dsimp only [C]; ring
+    _ ≤ x ^ 12 := by simpa only [pow_succ x 11, mul_comm] using
+        mul_le_mul_of_nonneg_right hc (pow_nonneg (zero_le_one.trans hx) 11)
+
+/-- Absorbing a logarithmic power still leaves a conductor saving of exponent 1/2000
+on the initial substrip. This pays for summation over divisors of the ambient level. -/
+theorem mixed_initial_conductor_saving (b : ℝ) :
+    ∀ᶠ q : ℝ in Filter.atTop, ∀ σ : ℝ, σ ≤ 59 / 100 →
+      Real.log q ^ b * q ^ (1 - 2 * (σ - 1 / 2) ^ 2) ≤ q ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  have h := (isLittleO_log_rpow_rpow_atTop b (by norm_num only : (0 : ℝ) < 11 / 100000))
+  filter_upwards [h.bound zero_lt_one, Filter.eventually_ge_atTop (1 : ℝ)] with q hq hq₁
+  intro σ hh
+  have hp := zero_lt_one.trans_le hq₁
+  have hb : Real.log q ^ b ≤ q ^ (11 / 100000 : ℝ) := by
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (Real.log_nonneg hq₁) _),
+      abs_of_nonneg (Real.rpow_nonneg hp.le _), one_mul] using hq
+  apply (mul_le_mul_of_nonneg_right hb (Real.rpow_nonneg hp.le _)).trans
+  rw [← Real.rpow_add hp, add_comm]
+  exact Real.rpow_le_rpow_of_exponent_le hq₁ (by linarith only [mixed_initial_exponent_gap hh])
+
+/-- The finite primitive family at fixed height admits a saving of 1/2000 in the
+modulus exponent on the initial strip after absorbing the sampling losses. -/
+theorem primitive_initial_density_saving (T r : ℝ) (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
+    ∀ᶠ q : ℕ in Filter.atTop, ∀ [NeZero q] (σ : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+      (∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+        χ.completedLFunction ρ = 0) →
+      (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+        (q : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  have hp := mixed_initial_prefactor_le T r hT hr
+  have ha := mixed_initial_conductor_saving ((12 : ℕ) : ℝ)
+  have he := (tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 73 / 125 - 1 / 2))
+    |>.eventually_ge_atTop 4
+  have hcast := tendsto_natCast_atTop_atTop (R := ℝ)
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℕ), hcast.eventually hp,
+    hcast.eventually ha, hcast.eventually he] with q hq hK hA hE
+  intro _ σ hlo hhi Z hZ
+  have hq' : 1 < q := hq
+  have hq₁ := Nat.one_le_cast (α := ℝ).mpr hq'.le
+  have hy := hE.trans (Real.rpow_le_rpow_of_exponent_le hq₁ (sub_le_sub_right hlo (1 / 2)))
+  have h := primitive_initial_count_le hq' T r σ hT hr hr' hlo hhi hy Z hZ
+  apply h.trans
+  rw [← mul_assoc]
+  apply (mul_le_mul_of_nonneg_right hK (Real.rpow_nonneg (zero_le_one.trans hq₁) _)).trans
+  simpa only [Real.rpow_natCast (Real.log q) 12] using hA σ hhi
+
+/-- At fixed height and radius, the primitive zero count with multiplicity satisfies
+the density bound with coefficient 2.401 uniformly on the initial substrip for large moduli. -/
+theorem primitive_initial_density (T r : ℝ) (hT : 1 ≤ T) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
+    ∀ᶠ q : ℕ in Filter.atTop, ∀ [NeZero q] (σ : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+      (∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧
+        χ.completedLFunction ρ = 0) →
+      (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+        (q : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  filter_upwards [primitive_initial_density_saving T r hT hr hr'] with q h
+  intro _ σ hlo hhi Z hZ
+  exact (h σ hlo hhi Z hZ).trans (Real.rpow_le_rpow_of_exponent_le
+    (Nat.one_le_cast.mpr (NeZero.pos q)) (by linarith only))
+
+/-- The full primitive rectangle retains the exponent saving of 1/2000 at fixed height
+for every sufficiently large modulus, uniformly on the initial strip. -/
+theorem primitive_height_density_saving (t : ℝ) (ht : 0 ≤ t) :
+    ∃ Q : ℕ, ∀ (M : ℕ) (j : Fin M), Q ≤ j.val + 1 → ∀ σ : ℝ,
+      73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^
+        (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  classical
+  obtain ⟨Q, hQ⟩ := Filter.eventually_atTop.mp (primitive_initial_density_saving (t + 1) (1 / 4)
+    (by linarith only [ht]) (by norm_num only) le_rfl)
+  refine ⟨Q, ?_⟩
+  intro M j hj σ hlo hhi
+  let Z (χ : DirichletCharacter ℂ (j.val + 1)) : Finset ℂ :=
+    if hχ : χ ≠ 1 then
+      if χ.IsPrimitive then completedZerosInRectangle χ hχ ((σ : ℂ) - t * Complex.I)
+        ((1 : ℂ) + t * Complex.I) else ∅
+    else ∅
+  have hZ (χ) (ρ) (hρ : ρ ∈ Z χ) : χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧
+      |ρ.im| + 1 / 4 ≤ t + 1 ∧ χ.completedLFunction ρ = 0 := by
+    dsimp only [Z] at hρ
+    split_ifs at hρ with hχ hp
+    · obtain ⟨hl, hr, hb, ha, hz⟩ := (mem_completedZeroCountRegion_iff
+        (by linarith only [hhi]) ht).mp hρ
+      exact ⟨hp, hl, hr, by linarith only [(abs_le.mpr ⟨hb, ha⟩)], hz⟩
+    all_goals exact False.elim (Finset.notMem_empty _ hρ)
+  apply le_trans _ (hQ (j.val + 1) hj σ hlo hhi Z hZ)
+  unfold primitiveHeightZeros
+  apply Finset.sum_le_sum
+  intro χ _
+  dsimp only [Z]
+  split_ifs <;> simp only [completedZeroCount, completedMultiplicityCount, Finset.sum_empty,
+    le_refl]
+
+/-- At any fixed nonnegative height, all sufficiently large moduli satisfy the
+initial-strip density estimate for the full primitive-character rectangle count. -/
+theorem primitive_height_initial_density (t : ℝ) (ht : 0 ≤ t) :
+    ∃ Q : ℕ, ∀ (M : ℕ) (j : Fin M), Q ≤ j.val + 1 → ∀ σ : ℝ,
+      73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  obtain ⟨Q, h⟩ := primitive_height_density_saving t ht
+  refine ⟨Q, ?_⟩
+  intro M j hj σ hlo hhi
+  exact (h M j hj σ hlo hhi).trans (Real.rpow_le_rpow_of_exponent_le
+    (Nat.one_le_cast.mpr (Nat.succ_pos j.val)) (by linarith only))
+
+/-- A height-dependent constant extends the saved exponent to all conductor levels.
+The finite initial levels are covered by a single family count. -/
+theorem primitive_height_bound_saving (t : ℝ) (ht : 0 ≤ t) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ (M : ℕ) (j : Fin M) (σ : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^
+        (2401 / 1000 * (1 - σ) - 1 / 2000) := by
+  obtain ⟨Q, hQ⟩ := primitive_height_density_saving t ht
+  let N := max Q ⌈t⌉₊
+  let C := max 1 (familyZeros N (73 / 125))
+  have hc : 1 ≤ C := le_max_left _ _
+  refine ⟨C, hc, ?_⟩
+  intro M j σ hlo hhi
+  have hs : σ ≤ 1 := by linarith only [hhi]
+  have hp : 1 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ) - 1 / 2000) :=
+    Real.one_le_rpow (Nat.one_le_cast.mpr (Nat.succ_pos j.val)) (by
+      linarith only [hhi])
+  by_cases hj : Q ≤ j.val + 1
+  · exact (hQ M j hj σ hlo hhi).trans (le_mul_of_one_le_left (zero_le_one.trans hp) hc)
+  · have hj' : j.val < N := (Nat.lt_succ_self j.val).trans_le
+      ((Nat.le_of_lt (lt_of_not_ge hj)).trans (le_max_left _ _))
+    let k : Fin N := ⟨j.val, hj'⟩
+    have htN : t ≤ (N : ℝ) := (Nat.le_ceil t).trans (Nat.cast_le.mpr (le_max_right _ _))
+    calc
+      primitiveHeightZeros M j σ t = primitiveHeightZeros N k σ t := rfl
+      _ ≤ familyZeros N σ := modulusHeight_family N k σ t hs ht htN
+      _ ≤ familyZeros N (73 / 125) := family_antitone_sigma N hlo hs
+      _ ≤ C := le_max_right _ _
+      _ ≤ _ := le_mul_of_one_le_right (zero_le_one.trans hc) hp
+
+/-- At fixed nonnegative height the initial-strip density estimate holds at every modulus.
+A single family count at the lower endpoint covers all moduli below the asymptotic threshold. -/
+theorem primitive_height_initial_bound (t : ℝ) (ht : 0 ≤ t) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ (M : ℕ) (j : Fin M) (σ : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  obtain ⟨C, hc, h⟩ := primitive_height_bound_saving t ht
+  refine ⟨C, hc, ?_⟩
+  intro M j σ hlo hhi
+  exact (h M j σ hlo hhi).trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le
+    (Nat.one_le_cast.mpr (Nat.succ_pos j.val)) (by linarith only)) (zero_le_one.trans hc))
+
+/-- One constant works simultaneously for every modulus, every height in a fixed
+bounded interval, and every real part in the initial substrip. -/
+theorem primitive_initial_bounded_heights (H : ℝ) (hH : 0 ≤ H) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ (M : ℕ) (j : Fin M) (σ t : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      0 ≤ t → t ≤ H →
+      primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  obtain ⟨C, hc, h⟩ := primitive_height_initial_bound H hH
+  refine ⟨C, hc, ?_⟩
+  intro M j σ t hlo hhi ht htH
+  exact (modulus_height_mono M j σ (by linarith only [hhi]) ht htH).trans (h M j σ hlo hhi)
+
+/-- At height log q, the sampling length and its successor have logarithms at most
+ten times log q once log q reaches thirty. -/
+theorem mixed_log_height_sampling {q : ℝ} (hq : 1 ≤ q) (hx : 30 ≤ Real.log q) :
+    let x := Real.log q
+    let Y := 2 * (30 * x * (1 + x)) ^ 2 * q
+    0 ≤ Real.log Y ∧ Real.log Y ≤ 10 * x ∧ Real.log (Y + 1) ≤ 10 * x := by
+  intro x Y
+  have hx₁ : 1 ≤ x := by linarith only [hx]
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hy : 1 ≤ Y := by
+    dsimp only [Y]
+    calc
+      1 ≤ 2 * (30 * (1 : ℝ) * (1 + 1)) ^ 2 * 1 := by norm_num only
+      _ ≤ _ := by gcongr
+  have hp := zero_lt_one.trans_le hy
+  have hq₀ := zero_lt_one.trans_le hq
+  have he : Real.log Y = Real.log 2 + 2 * (Real.log 30 + Real.log x + Real.log (1 + x)) + x := by
+    dsimp only [Y]
+    rw [Real.log_mul (by positivity) hq₀.ne', Real.log_mul (by positivity) (by positivity),
+      Real.log_pow, Real.log_mul (by positivity) (by positivity),
+      Real.log_mul (by norm_num only) hx₀.ne']
+    rfl
+  have ha := Real.log_le_log (by positivity : 0 < Y + 1) (show Y + 1 ≤ 2 * Y by linarith only [hy])
+  rw [Real.log_mul (by norm_num only) hp.ne'] at ha
+  have h₂ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+  have h₃ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 30)
+  have hl := Real.log_le_sub_one_of_pos hx₀
+  have hl' := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + x)
+  exact ⟨Real.log_nonneg hy, by linarith only [he, h₂, h₃, hl, hl', hx],
+    by linarith only [ha, he, h₂, h₃, hl, hl', hx]⟩
+
+/-- At height log q the initial-strip prefactor is eventually bounded by log q to
+the fourteenth power for each fixed positive sampling radius. -/
+theorem mixed_log_height_prefactor (r : ℝ) (hr : 0 < r) :
+    ∀ᶠ q : ℝ in Filter.atTop,
+      let T := Real.log q
+      let G := (30 * T * (1 + Real.log q)) ^ 2
+      let Y := 2 * G * q
+      let K := 32 * Real.pi * (2 + Real.log (Y + 1) / Real.log 2) ^ 3 *
+        (Real.log (18 * q * T) / Real.log (30 / 29)) *
+        (1 + 2 * r ^ 2 * Real.log Y ^ 2) * (1 + Real.log Y) ^ 3 * 7 / r
+      K * ((12 * G + 12 * T) * 2) ≤ Real.log q ^ 14 := by
+  let C := 32 * Real.pi * (2 + 10 / Real.log 2) ^ 3 * (3 / Real.log (30 / 29)) *
+    (1 + 200 * r ^ 2) * 11 ^ 3 * 7 / r * ((12 * (60 : ℝ) ^ 2 + 12) * 2)
+  filter_upwards [Filter.eventually_ge_atTop (1 : ℝ),
+    Real.tendsto_log_atTop.eventually_ge_atTop (max C 30)] with q hq hb
+  intro T G Y K
+  let x := Real.log q
+  have hc : C ≤ x := (le_max_left _ _).trans hb
+  have h30 : 30 ≤ x := (le_max_right _ _).trans hb
+  have hx : 1 ≤ x := by linarith only [h30]
+  have ht : 0 < T := zero_lt_one.trans_le hx
+  have hT : 1 ≤ T := hx
+  have hy := mixed_log_height_sampling hq h30
+  have hd := Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)
+  have hl := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
+  have ha : 2 + Real.log (Y + 1) / Real.log 2 ≤ (2 + 10 / Real.log 2) * x := by
+    rw [add_mul, div_mul_eq_mul_div]
+    exact add_le_add (by linarith only [hx]) (div_le_div_of_nonneg_right hy.2.2 hl.le)
+  have hb' : Real.log (18 * q * T) / Real.log (30 / 29) ≤ (3 / Real.log (30 / 29)) * x := by
+    rw [div_mul_eq_mul_div, mul_right_comm, Real.log_mul (by positivity) (by positivity)]
+    apply div_le_div_of_nonneg_right _ hd.le
+    rw [Real.log_mul (by norm_num only) ht.ne']
+    have hl₁ := Real.log_le_sub_one_of_pos ht
+    have hl₂ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 18)
+    change Real.log 18 + Real.log x + x ≤ 3 * x
+    linarith only [hl₁, hl₂, h30]
+  have hs : 1 + 2 * r ^ 2 * Real.log Y ^ 2 ≤ (1 + 200 * r ^ 2) * x ^ 2 := by
+    have hh := pow_le_pow_left₀ hy.1 hy.2.1 2
+    have hx' := pow_le_pow_left₀ zero_le_one hx 2
+    nlinarith only [hx', mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ 2 * r ^ 2)]
+  have hg : G ≤ 60 ^ 2 * x ^ 4 := by
+    have hh := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + x)
+      (show 1 + x ≤ 2 * x by linarith only [hx]) 2
+    dsimp only [G]
+    nlinarith only [mul_le_mul_of_nonneg_left hh (sq_nonneg (30 * x))]
+  have htx : T ≤ x ^ 4 := by
+    simpa only [pow_one] using (pow_le_pow_right₀ hx (by decide : 1 ≤ 4))
+  have hy' : 1 + Real.log Y ≤ 11 * x := by linarith only [hx, hy.2.1]
+  have hg' : 12 * G + 12 * T ≤ (12 * 60 ^ 2 + 12) * x ^ 4 := by
+    nlinarith only [hg, htx]
+  calc
+    _ ≤ 32 * Real.pi * ((2 + 10 / Real.log 2) * x) ^ 3 * ((3 / Real.log (30 / 29)) * x) *
+        ((1 + 200 * r ^ 2) * x ^ 2) * (11 * x) ^ 3 * 7 / r *
+        (((12 * 60 ^ 2 + 12) * x ^ 4) * 2) := by
+      dsimp only [K]
+      have hx₀ := zero_le_one.trans hx
+      have hy₀ : 0 ≤ Real.log Y := hy.1
+      have hqT : 1 ≤ 18 * q * T := by
+        calc
+          _ ≤ 18 * (1 : ℝ) * 1 := by norm_num only
+          _ ≤ _ := by gcongr
+      have hz := div_nonneg (Real.log_nonneg hqT) hd.le
+      have hypos : 0 ≤ Y := by dsimp only [Y, G]; positivity
+      have hlog := Real.log_nonneg (show 1 ≤ Y + 1 by linarith only [hypos])
+      gcongr
+    _ = C * x ^ 13 := by dsimp only [C]; ring
+    _ ≤ x ^ 14 := by simpa only [pow_succ x 13, mul_comm] using
+        mul_le_mul_of_nonneg_right hc (pow_nonneg (zero_le_one.trans hx) 13)
+
+/-- For large moduli the initial-strip density exponent also holds at logarithmically
+growing height, uniformly in the real part, for each fixed positive sampling radius. -/
+theorem primitive_log_height_density (r : ℝ) (hr : 0 < r) (hr' : r ≤ 1 / 4) :
+    ∀ᶠ q : ℕ in Filter.atTop, ∀ [NeZero q] (σ : ℝ), 73 / 125 ≤ σ → σ ≤ 59 / 100 →
+      ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+      (∀ χ, ∀ ρ ∈ Z χ, χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ Real.log q ∧
+        χ.completedLFunction ρ = 0) →
+      (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+        (q : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  have hp := mixed_log_height_prefactor r hr
+  have ha := mixed_initial_log_absorption ((14 : ℕ) : ℝ)
+  have he := (tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 73 / 125 - 1 / 2))
+    |>.eventually_ge_atTop 4
+  have hcast := tendsto_natCast_atTop_atTop (R := ℝ)
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℕ), hcast.eventually hp,
+    hcast.eventually ha, hcast.eventually he,
+    hcast.eventually (Real.tendsto_log_atTop.eventually_ge_atTop 1)] with q hq hK hA hE hT
+  intro _ σ hlo hhi Z hZ
+  have hq' : 1 < q := hq
+  have hq₁ := Nat.one_le_cast (α := ℝ).mpr hq'.le
+  have hy := hE.trans (Real.rpow_le_rpow_of_exponent_le hq₁ (sub_le_sub_right hlo (1 / 2)))
+  have h := primitive_initial_count_le hq' (Real.log q) r σ hT hr hr' hlo hhi hy Z hZ
+  apply h.trans
+  rw [← mul_assoc]
+  apply (mul_le_mul_of_nonneg_right hK (Real.rpow_nonneg (zero_le_one.trans hq₁) _)).trans
+  simpa only [Real.rpow_natCast (Real.log q) 14] using hA σ hhi
+
+/-- The full primitive zero count satisfies the initial-strip bound uniformly up to
+height log q minus one quarter for all sufficiently large moduli q. -/
+theorem primitive_initial_log_rectangle :
+    ∃ Q : ℕ, ∀ (M : ℕ) (j : Fin M), Q ≤ j.val + 1 → ∀ σ t : ℝ,
+      73 / 125 ≤ σ → σ ≤ 59 / 100 → 0 ≤ t → t + 1 / 4 ≤ Real.log (j.val + 1 : ℕ) →
+      primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ (2401 / 1000 * (1 - σ)) := by
+  classical
+  obtain ⟨Q, hQ⟩ := Filter.eventually_atTop.mp (primitive_log_height_density (1 / 4)
+    (by norm_num only) le_rfl)
+  refine ⟨Q, ?_⟩
+  intro M j hj σ t hlo hhi ht hlog
+  let Z (χ : DirichletCharacter ℂ (j.val + 1)) : Finset ℂ :=
+    if hχ : χ ≠ 1 then
+      if χ.IsPrimitive then completedZerosInRectangle χ hχ ((σ : ℂ) - t * Complex.I)
+        ((1 : ℂ) + t * Complex.I) else ∅
+    else ∅
+  have hZ (χ) (ρ) (hρ : ρ ∈ Z χ) : χ.IsPrimitive ∧ σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧
+      |ρ.im| + 1 / 4 ≤ Real.log (j.val + 1 : ℕ) ∧ χ.completedLFunction ρ = 0 := by
+    dsimp only [Z] at hρ
+    split_ifs at hρ with hχ hp
+    · obtain ⟨hl, hr, hb, ha, hz⟩ := (mem_completedZeroCountRegion_iff
+        (by linarith only [hhi]) ht).mp hρ
+      exact ⟨hp, hl, hr, by linarith only [(abs_le.mpr ⟨hb, ha⟩), hlog], hz⟩
+    all_goals exact False.elim (Finset.notMem_empty _ hρ)
+  apply le_trans _ (hQ (j.val + 1) hj σ hlo hhi Z hZ)
+  unfold primitiveHeightZeros
+  apply Finset.sum_le_sum
+  intro χ _
+  dsimp only [Z]
+  split_ifs <;> simp only [completedZeroCount, completedMultiplicityCount, Finset.sum_empty,
+    le_refl]
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
