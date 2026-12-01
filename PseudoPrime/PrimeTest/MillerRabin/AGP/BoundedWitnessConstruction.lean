@@ -984,7 +984,7 @@ theorem eventually_bounded_witness_231_of_window (D : ℕ)
       Filter.eventually_ge_atTop (2 : ℕ)] with z hθz hXz hc hz
     obtain ⟨E, hcard, he, _, heθ⟩ := hθz
     refine
-      ⟨E, 0, hc E hcard, he, ?_, fun _ hd _ hdX hav ↦
+      ⟨E, 0, hc E hcard, he, ?_, fun _ hd _ _ hdX hav ↦
         AnalyticNumberTheory.AGP.divisor_theta_of_window hXz heθ hd hdX hav⟩
     rw [Nat.cast_zero, zero_add]
     exact

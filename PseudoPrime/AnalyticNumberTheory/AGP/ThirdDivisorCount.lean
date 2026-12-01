@@ -1124,6 +1124,48 @@ theorem eventually_eighths_seed_modulus {C : ℕ} (hC : 0 < C)
     eighths_seed_modulus_at hC ((le_max_left 1 t₀).trans ht) (ht₀ t ((le_max_right 1 t₀).trans ht))
       (hseed t htarget)
 
+/-- The cutoff exp((log z)^2) leaves enough one-third divisors: its floor plus
+one eventually fits every positive exponential budget at scale z/log z. -/
+theorem eventually_smooth_cutoff_le {a : ℝ} (ha : 0 < a) :
+    ∀ᶠ z : ℕ in Filter.atTop, (⌊Real.exp (Real.log (z : ℝ) ^ 2)⌋₊ : ℝ) + 1 ≤
+      Real.exp (a * ((z : ℝ) / Real.log z)) := by
+  have ht := (isLittleO_log_rpow_rpow_atTop (s := 1) 3 (by norm_num only)).tendsto_div_nhds_zero
+  have hl := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop (1 : ℝ)
+  filter_upwards
+    [(ht.comp tendsto_natCast_atTop_atTop).eventually (eventually_lt_nhds (half_pos ha)),
+    hl, Filter.eventually_ge_atTop (2 : ℕ)] with z hz hlog hz₂
+  change 1 ≤ Real.log (z : ℝ) at hlog
+  have hpos := zero_lt_one.trans_le hlog
+  have hzpos : 1 < (z : ℝ) := by exact_mod_cast (show 1 < z from hz₂)
+  have h₃ : Real.log (z : ℝ) ^ 3 / z < a / 2 := by
+    simpa only [Function.comp_apply, Real.rpow_one, ← Real.rpow_natCast, Nat.cast_ofNat] using hz
+  have he : Real.log (z : ℝ) ^ 2 + 1 ≤ a * ((z : ℝ) / Real.log z) := by
+    rw [← mul_div_assoc, le_div_iff₀ hpos]
+    nlinarith only [(div_lt_iff₀ (zero_lt_one.trans hzpos)).mp h₃,
+      mul_nonneg hpos.le (sub_nonneg.mpr (one_le_pow₀ hlog (n := 2)))]
+  have hu := Real.exp_pos (Real.log (z : ℝ) ^ 2)
+  have h₁ := Real.add_one_le_exp (Real.log (z : ℝ) ^ 2)
+  calc
+    _ ≤ Real.exp (Real.log (z : ℝ) ^ 2) + 1 := add_le_add (Nat.floor_le hu.le) le_rfl
+    _ ≤ Real.exp (Real.log (z : ℝ) ^ 2 + 1) := by
+      rw [Real.exp_add]
+      nlinarith only [h₁, sq_nonneg (Real.log (z : ℝ)),
+        mul_le_mul_of_nonneg_left (Real.add_one_le_exp 1) hu.le]
+    _ ≤ _ := Real.exp_le_exp.mpr he
+
+/-- Above the logarithmic-square cutoff, every prime dividing a primorial divisor
+has squared logarithm strictly below the logarithm of that divisor. -/
+theorem primorial_factor_log_sq {z d p : ℕ}
+    (hd : d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id)
+    (hcut : ⌊Real.exp (Real.log (z : ℝ) ^ 2)⌋₊ < d) (hp : p ∈ d.primeFactors) :
+    Real.log (p : ℝ) ^ 2 < Real.log d := by
+  have hpz := (NumberTheory.PrimeProducts.dvd_primeProductLE_iff.mp hd).2 p hp
+  have hpos := (Nat.prime_of_mem_primeFactors hp).pos
+  have he := Real.log_lt_log (Real.exp_pos _) ((Nat.floor_lt (Real.exp_pos _).le).mp hcut)
+  rw [Real.log_exp] at he
+  exact (pow_le_pow_left₀ (Real.log_nonneg (Nat.one_le_cast.mpr hpos))
+    (Real.log_le_log (Nat.cast_pos.mpr hpos) (Nat.cast_le.mpr hpz)) 2).trans_lt he
+
 /-- First-stage theta supply on the retained primorial divisors at scale z.
 The exceptional conductors and lower divisor cutoff share the entropy budgets
 used to extract many seed primes at a common quotient. -/
@@ -1138,6 +1180,7 @@ abbrev PrimorialDivisorTheta (z : ℕ) : Prop :=
       ∀ d : ℕ,
         q < d →
           d ∣ N →
+          (∀ p ∈ d.primeFactors, Real.log (p : ℝ) ^ 2 < Real.log d) →
           (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
           (∀ e ∈ E, ¬e ∣ d) →
           X ^ (1 - 83 / 200 : ℝ) / 2 ≤ thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1
@@ -1166,10 +1209,24 @@ theorem eventually_third_seed_modulus {C : ℕ} (hC : 0 < C) :
                   ∀ p ∈ L.primeFactors, C * t < p ∧ p ≤ ⌊X⌋₊ := by
   obtain ⟨t₀, ht₀⟩ := Filter.eventually_atTop.mp (eventually_primeCounting_mul_le_half C hC)
   refine ⟨max 1 t₀, ?_⟩
-  filter_upwards [eventually_third_seed_primes_above] with z hseed
+  let β : ℝ := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+  have ha : 0 < β / (231 / 100) + 1 / 40000 := by
+    norm_num only [β]
+  filter_upwards [eventually_third_seed_primes_above, eventually_smooth_cutoff_le ha]
+    with z hseed hsmooth
   dsimp only at hseed ⊢
   rintro ⟨E, q, hE, he, hq, hθ⟩ t ht htarget
-  obtain ⟨k, hk, hcut, P, hP, hp⟩ := hseed E hE he q hq hθ t htarget
+  let s := ⌊Real.exp (Real.log (z : ℝ) ^ 2)⌋₊
+  have hbudget : ((max q s : ℕ) : ℝ) + 1 ≤
+      Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) := by
+    rcases le_total q s with h | h
+    · rw [max_eq_right h]
+      exact hsmooth
+    · rw [max_eq_left h]
+      exact hq
+  obtain ⟨k, hk, hcut, P, hP, hp⟩ := hseed E hE he (max q s) hbudget
+    (fun d hqd hd ↦ hθ d ((le_max_left q s).trans_lt hqd) hd
+      (fun _ hp ↦ primorial_factor_log_sq hd ((le_max_right q s).trans_lt hqd) hp)) t htarget
   apply seed_modulus_at hC ((le_max_left 1 t₀).trans ht) (ht₀ t ((le_max_right 1 t₀).trans ht))
   refine ⟨k, hk, hcut, P, hP, fun p hm ↦ ?_⟩
   obtain ⟨hpr, hpx, d, _, hd, heq⟩ := hp p hm
