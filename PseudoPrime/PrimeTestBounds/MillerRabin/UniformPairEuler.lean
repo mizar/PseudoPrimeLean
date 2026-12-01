@@ -507,24 +507,33 @@ public theorem analytic_fourth_root_near {g : ℂ → ℂ} {s w : ℂ}
       Complex.cpow_one]
     rw [← mul_div_assoc, mul_comm (g s), mul_div_cancel_right₀ _ h₀]
 
+/-- Along any filter, two fourth roots with a common nonzero limit agree
+eventually if their fourth powers agree eventually. -/
+public theorem fourth_roots_eq_of_tendsto {ι : Type*} {l : Filter ι}
+    {f g : ι → ℂ} {w : ℂ} (hf : Filter.Tendsto f l (nhds w))
+    (hg : Filter.Tendsto g l (nhds w)) (hn : w ≠ 0)
+    (hp : Filter.Eventually (fun z ↦ f z ^ 4 = g z ^ 4) l) :
+    Filter.Eventually (fun z ↦ f z = g z) l := by
+  have h₁ : w + w ≠ 0 := by
+    rw [← two_mul]
+    exact mul_ne_zero (by norm_num only) hn
+  have h₂ : w ^ 2 + w ^ 2 ≠ 0 := by
+    rw [← two_mul]
+    exact mul_ne_zero (by norm_num only) (pow_ne_zero _ hn)
+  have h₁' := (hf.add hg).eventually (isOpen_ne.mem_nhds h₁)
+  have h₂' := ((hf.pow 2).add (hg.pow 2)).eventually (isOpen_ne.mem_nhds h₂)
+  filter_upwards [hp, h₁', h₂'] with z hz hz₁ hz₂
+  have h : (f z - g z) * (f z + g z) * (f z ^ 2 + g z ^ 2) = 0 := by
+    linear_combination hz
+  exact sub_eq_zero.mp ((mul_eq_zero.mp ((mul_eq_zero.mp h).resolve_right hz₂)).resolve_right hz₁)
+
 /-- Continuous fourth roots with the same nonzero value at the center agree
 locally whenever their fourth powers agree locally. -/
 public theorem fourth_root_eventually_eq {f g : ℂ → ℂ} {s : ℂ}
     (hf : ContinuousAt f s) (hg : ContinuousAt g s) (he : f s = g s) (hn : f s ≠ 0)
     (hp : Filter.Eventually (fun z ↦ f z ^ 4 = g z ^ 4) (nhds s)) :
-    Filter.Eventually (fun z ↦ f z = g z) (nhds s) := by
-  have h₁ : f s + g s ≠ 0 := by
-    rw [← he, ← two_mul]
-    exact mul_ne_zero (by norm_num only) hn
-  have h₂ : f s ^ 2 + g s ^ 2 ≠ 0 := by
-    rw [← he, ← two_mul]
-    exact mul_ne_zero (by norm_num only) (pow_ne_zero _ hn)
-  have h₁' := (hf.add hg).tendsto.eventually (isOpen_ne.mem_nhds h₁)
-  have h₂' := ((hf.pow 2).add (hg.pow 2)).tendsto.eventually (isOpen_ne.mem_nhds h₂)
-  filter_upwards [hp, h₁', h₂'] with z hz hz₁ hz₂
-  have h : (f z - g z) * (f z + g z) * (f z ^ 2 + g z ^ 2) = 0 := by
-    linear_combination hz
-  exact sub_eq_zero.mp ((mul_eq_zero.mp ((mul_eq_zero.mp h).resolve_right hz₂)).resolve_right hz₁)
+    Filter.Eventually (fun z ↦ f z = g z) (nhds s) :=
+  fourth_roots_eq_of_tendsto hf.tendsto (he.symm ▸ hg.tendsto) hn hp
 
 private theorem regularized_zeta_analytic_at_one :
     AnalyticAt ℂ (Function.update (fun s : ℂ ↦ (s - 1) * riemannZeta s) 1 1) 1 := by
