@@ -226,14 +226,23 @@ theorem structural_supply_at_GRH (hg : AnalyticNumberTheory.GRH.GeneralizedRiema
   · exact lt_of_le_of_lt (Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add_left hcard _) _)
       (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans hcap))) hP
 
-/-- At every positive rate below entropy the GRH two-stage family pays the structural
-threshold for all heights up to the selection count. Its actual segment cap is bounded
-by the concentration exponent with arbitrary positive slack. -/
-theorem eventually_structural_supply_GRH
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    {r a θ η ε : ℝ} (hr : 0 < r) (hr₁ : r < 1) (ha : 0 < a)
-    (he : a < AnalyticNumberTheory.AGP.seedEntropy r) (ht : 0 < θ) (ht' : θ < 1 / 2)
-    (hη : 0 < η) (hε : 0 < ε) :
+/-- A two-stage prime supply covering each fixed exponential budget pays the forbidden
+prime and square-class losses at every height through the selection count. -/
+private theorem structural_supply_of_two_stage {r a θ η ε : ℝ} (ha : 0 < a)
+    (hprimes : ∀ B : ℝ, 0 ≤ B →
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let ρ := r / θ + η
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      let u := ⌈Real.sqrt (x : ℝ)⌉₊ ^ s
+      ∀ T q : ℕ, (T : ℝ) ≤ Real.exp (B * s) → (q : ℝ) ≤ Real.exp (B * s) →
+        ∃ L, 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧ (∀ p ∈ L.primeFactors, p ≤ x) ∧
+          (ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ) ≤
+            Real.exp ((1 + (1 - θ) * ρ + ε) * (z : ℝ)) ∧
+          ∃ k ∈ AnalyticNumberTheory.AGP.positiveCoprimeParameters L (u ^ 3),
+            ∃ P : Finset ℕ, T < P.card ∧
+            ∀ p ∈ P, Nat.Prime p ∧ p ≤ u ^ 5 ∧ p % 4 = 3 ∧
+              ∃ d, d ∣ L ∧ q < d ∧ d ≤ u ^ 2 ∧ p = d * k + 1) :
     ∀ᶠ z : ℕ in Filter.atTop,
       let ρ := r / θ + η
       let b := 1 + (1 - θ) * ρ + ε
@@ -250,8 +259,7 @@ theorem eventually_structural_supply_GRH
   have h₁ : (1 : ℝ) ≤ m := (le_max_left _ _).trans (Nat.le_ceil _)
   have hρ : ρ ≤ (m : ℝ) := ((le_max_left ρ b).trans (le_max_right 1 _)).trans (Nat.le_ceil _)
   have hb : b ≤ (m : ℝ) := ((le_max_right ρ b).trans (le_max_right 1 _)).trans (Nat.le_ceil _)
-  filter_upwards [AnalyticNumberTheory.AGP.eventually_two_stage_primes_GRH hg hr hr₁ ha he
-    ht ht' hη hε (show 0 ≤ 3 * (m : ℝ) by positivity),
+  filter_upwards [hprimes _ (show 0 ≤ 3 * (m : ℝ) by positivity),
     AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha, Filter.eventually_ge_atTop (4 : ℕ)]
     with z hpr hzs hz
   intro ρ' b' s x Y H hH
@@ -286,18 +294,50 @@ theorem eventually_structural_supply_GRH
   · exact lt_of_le_of_lt (Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add_left hcard _) _)
       (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans hcap))) hP
 
-/-- Every coefficient above the golden-ratio threshold bounds witnesses for arbitrary
-finite positive base sets under GRH, with one height constant per coefficient. -/
-theorem uniform_witness_above_golden_GRH
+/-- At every positive rate below entropy the GRH two-stage family pays the structural
+threshold for all heights up to the selection count. Its actual segment cap is bounded
+by the concentration exponent with arbitrary positive slack. -/
+theorem eventually_structural_supply_GRH
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    {A : ℝ} (hA : 1 / Real.log Real.goldenRatio < A) :
+    {r a θ η ε : ℝ} (hr : 0 < r) (hr₁ : r < 1) (ha : 0 < a)
+    (he : a < AnalyticNumberTheory.AGP.seedEntropy r) (ht : 0 < θ) (ht' : θ < 1 / 2)
+    (hη : 0 < η) (hε : 0 < ε) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let ρ := r / θ + η
+      let b := 1 + (1 - θ) * ρ + ε
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let Y := (⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5
+      ∀ H : ℝ, H ≤ s → ∃ (L k : ℕ) (P : Finset ℕ), 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧
+        k.Coprime L ∧ (∀ p ∈ P, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) ∧
+        ⌊Real.exp H⌋₊ + L.primeFactors.card + 1 + 2 ^ ⌊H⌋₊ * (totientProductCap L - 1) < P.card ∧
+        totientProductCap L ≤ ⌊Real.exp (b * (z : ℝ))⌋₊ := by
+  exact structural_supply_of_two_stage ha fun _ hB =>
+    AnalyticNumberTheory.AGP.eventually_two_stage_primes_GRH hg hr hr₁ ha he ht ht' hη hε hB
+
+/-- Strict seed-count and size margins give a uniform structural witness bound by
+rounding the seed scale and absorbing the rounded prime cutoff. -/
+private theorem uniform_witness_of_seed_rates {r θ α η K A : ℝ}
+    (hr : r ∈ Set.Ioo (0 : ℝ) (1 / 2)) (ht : 0 < θ) (ht' : θ < 1)
+    (hα : 0 < α) (hα' : α < 1) (hη : 0 < η)
+    (hlow : 1 < α * AnalyticNumberTheory.AGP.seedEntropy r * K)
+    (hhigh : (1 + (1 - θ) * (r / θ + η)) * K < A)
+    (hsupply : ∀ a ε : ℝ, 0 < a → a < AnalyticNumberTheory.AGP.seedEntropy r → 0 < ε →
+      ∀ᶠ z : ℕ in Filter.atTop,
+      let ρ := r / θ + η
+      let b := 1 + (1 - θ) * ρ + ε
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let Y := (⌈Real.sqrt (x : ℝ)⌉₊ ^ s) ^ 5
+      ∀ H : ℝ, H ≤ s → ∃ (L k : ℕ) (P : Finset ℕ), 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L ∧
+        k.Coprime L ∧ (∀ p ∈ P, Nat.Prime p ∧ p ≤ Y ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ p = d * k + 1) ∧
+        ⌊Real.exp H⌋₊ + L.primeFactors.card + 1 + 2 ^ ⌊H⌋₊ * (totientProductCap L - 1) < P.card ∧
+        totientProductCap L ≤ ⌊Real.exp (b * (z : ℝ))⌋₊) :
     ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
       ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
         (A * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
         ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
   apply uniform_witness_of_structural_supply
-  obtain ⟨r, hr, θ, α, η, K, ht, ht', hα, hα', hη, hlow, hhigh⟩ :=
-    AnalyticNumberTheory.AGP.exists_grh_seed_parameters hA
   let ρ := r / θ + η
   let β := 1 + (1 - θ) * ρ
   let b := α * AnalyticNumberTheory.AGP.seedEntropy r
@@ -316,7 +356,7 @@ theorem uniform_witness_above_golden_GRH
   obtain ⟨c, hβc, hc⟩ := exists_between ((lt_div_iff₀ hK).mpr hhigh : β < A / K)
   let ε := (c - β) / 2
   have hε : 0 < ε := half_pos (sub_pos.mpr hβc)
-  have hw := eventually_structural_supply_GRH hg hr.1 hr₁ (hb.trans hba) ha ht ht' hη hε
+  have hw := hsupply a ε (hb.trans hba) ha hε
   have hscale := AnalyticNumberTheory.AGP.eventually_seed_sieve_subexp (b := a) hρ.le hε
   have hgap := AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge (sub_pos.mpr hba)
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hw.and (hscale.and (hgap.and
@@ -358,6 +398,44 @@ theorem uniform_witness_above_golden_GRH
     change c * (z : ℝ) < A * (y * Real.log y) at hu
     dsimp only [ε]
     linarith only [hu]
+
+/-- Every coefficient above the golden-ratio threshold bounds witnesses for arbitrary
+finite positive base sets under GRH, with one height constant per coefficient. -/
+theorem uniform_witness_above_golden_GRH
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {A : ℝ} (hA : 1 / Real.log Real.goldenRatio < A) :
+    ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
+      ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+        (A * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
+        ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨r, hr, θ, α, η, K, ht, ht', hα, hα', hη, hlow, hhigh⟩ :=
+    AnalyticNumberTheory.AGP.exists_grh_seed_parameters hA
+  exact uniform_witness_of_seed_rates hr ht (ht'.trans (by norm_num only)) hα hα' hη hlow hhigh
+    fun _ _ ha he hε => eventually_structural_supply_GRH hg hr.1 (hr.2.trans (by norm_num only))
+      ha he ht ht' hη hε
+
+/-- Above the unconditional variational threshold one can choose a seed scale and a
+distribution exponent below 5/12 at which the two divisor theta estimates suffice
+for the target coefficient, uniformly over all finite positive base sets. -/
+theorem uniform_witness_of_entropy_theta {A : ℝ}
+    (hA : sInf ((fun r : ℝ => (1 + 7 / 5 * r) / AnalyticNumberTheory.AGP.seedEntropy r) ''
+      Set.Ioo 0 (1 / 2)) < A) :
+    ∃ ρ θ : ℝ, 0 < ρ ∧ 0 < θ ∧ θ < 5 / 12 ∧ ∀ D₁ D₂ : ℕ,
+      (∀ᶠ z : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SmoothPrimorialTheta ρ θ D₁ z) →
+      (∀ᶠ u : ℕ in Filter.atTop, AnalyticNumberTheory.AGP.SeedDivisorTheta u D₂) →
+      ∃ C > Real.exp (Real.exp 1), ∀ W : Finset ℕ, (∀ b ∈ W, 0 < b) →
+        ∃ n : ℕ, (n : ℝ) ≤ Real.exp ((structuralHeight C W) ^
+          (A * Real.log (Real.log (structuralHeight C W)))) ∧ Nat.IsCarmichael n ∧
+          ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  obtain ⟨r, hr, θ, α, η, K, ht, ht', hα, hα', hη, hl, hu⟩ :=
+    AnalyticNumberTheory.AGP.exists_unconditional_seed_parameters hA
+  refine ⟨r / θ + η, θ, add_pos (div_pos hr.1 ht) hη, ht, ht', fun D₁ D₂ hf hs => ?_⟩
+  have ht₁ : θ < 1 := ht'.trans (by norm_num only)
+  apply uniform_witness_of_seed_rates hr ht ht₁ hα hα' hη hl hu
+  intro a ε ha he hε
+  exact structural_supply_of_two_stage ha fun _ _ =>
+    AnalyticNumberTheory.AGP.eventually_exceptional_two_stage hr.1 (hr.2.trans (by norm_num only))
+      ha he ht ht₁ hη hε hf hs
 
 /-- Under Dirichlet GRH a single structural height constant gives coefficient 2.08 for
 every finite set of positive bases. The rounded seed supplies the rank partition and
