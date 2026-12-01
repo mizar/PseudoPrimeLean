@@ -1387,4 +1387,33 @@ theorem bounded_witness_of_normalized_labels {C Y L k : ℕ} {W P : Finset ℕ} 
       (by simpa only [he'] using hcount)
   exact ⟨n, hnC, hnP.trans hPY, hcar, hpass⟩
 
+/-- Eventual residual zero-weight control on the coupled windows gives a Carmichael
+number passing every base through B within the coefficient-2.31 size bound. The
+exceptional height is fixed before the ambient cutoff tends to infinity. -/
+theorem bounded_witness_231_of_remainder {τ β b : ℝ} (hlo : 73 / 125 ≤ τ)
+    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
+    (hr : ∀ H : ℕ, 0 < H → ∀ᶠ X : ℝ in Filter.atTop,
+      AnalyticNumberTheory.AGP.DivisorRemainderWindow τ β b H X) :
+    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
+      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+      Nat.IsCarmichael n ∧
+      ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+  obtain ⟨H, D, hH, hw⟩ := AnalyticNumberTheory.AGP.theta_window_of_divisor_remainder hlo hτ hβ hb
+  apply eventually_bounded_witness_231_of_window D
+  filter_upwards [hw, hr H hH] with X hx hrem
+  exact hx hrem
+
+/-- A single eventual residual estimate at exceptional height one supplies the
+coefficient-2.31 Carmichael witness via height monotonicity of the window. -/
+theorem bounded_witness_231_of_height_one {τ β b : ℝ} (hlo : 73 / 125 ≤ τ)
+    (hτ : τ < 117 / 200) (hβ : β < 11829397 / 20000000) (hb : 0 < b)
+    (hr : ∀ᶠ X : ℝ in Filter.atTop,
+      AnalyticNumberTheory.AGP.DivisorRemainderWindow τ β b 1 X) :
+    ∀ᶠ B : ℕ in Filter.atTop, ∃ n : ℕ, B < n ∧
+      (n : ℝ) ≤ Real.exp ((B : ℝ) ^ ((231 / 100) * Real.log (Real.log B))) ∧
+      Nat.IsCarmichael n ∧
+      ∀ a ∈ Finset.Icc 1 B, PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+  exact bounded_witness_231_of_remainder hlo hτ hβ hb
+    ((AnalyticNumberTheory.AGP.divisor_remainder_all_heights_iff hb.le).mpr hr)
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
