@@ -467,6 +467,103 @@ theorem eventually_third_exceptional_mass (D : ℕ) :
 /-- After deleting exceptional moduli, a pointwise theta lower bound on
 the remaining one-third divisors yields more than `T` primes at one
 quotient. The entropy margin absorbs the cost of removing log weights. -/
+theorem eventually_third_seed_primes_above :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+      let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+      let β := 1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)
+      ∀ E : Finset ℕ,
+        Real.log (2 ^ E.card : ℝ) ≤ (1 / 20000 : ℝ) * ((z : ℝ) / Real.log z) →
+          (∀ e ∈ E, 1 < e) →
+          ∀ q : ℕ,
+          (q : ℝ) + 1 ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
+          (∀ d : ℕ,
+            q < d →
+            0 < d →
+              (d : ℝ) ≤ X ^ (83 / 200 : ℝ) →
+              (∀ e ∈ E, ¬e ∣ d) →
+              X ^ (1 - 83 / 200 : ℝ) / 2 ≤
+                thetaInProgressionReal ((d : ℝ) * X ^ (1 - 83 / 200 : ℝ)) d 1) →
+          ∀ T : ℕ,
+            (T : ℝ) ≤ Real.exp ((β / (231 / 100) + 1 / 40000) * (z / Real.log z)) →
+              ∃ k : ℕ,
+                0 < k ∧
+                  k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
+                  ∃ P : Finset ℕ,
+                    T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧
+                      ∃ d, q < d ∧ d ∣ N ∧ p = d * k + 1 := by
+  filter_upwards [eventually_third_mass_of_cost,
+    eventually_log_sq_le (ε := 1 / 80000) (by norm_num only),
+    Filter.eventually_ge_atTop (4 : ℕ)] with z hmass hsq hz
+  dsimp only at hmass ⊢
+  intro E hE he q hq hθ T hT
+  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
+  let F := exceptionalFreePartForModulus N E 1
+  let S := restrictedDivisors F ⌊X ^ (83 / 200 : ℝ)⌋₊
+  have hz₄ : (4 : ℝ) ≤ z := by exact_mod_cast hz
+  have hz₁ : (1 : ℝ) < z := (by norm_num only : (1 : ℝ) < 4).trans_le hz₄
+  have hX : 1 < X := Real.one_lt_exp_iff.mpr (mul_pos (by norm_num only) (zero_lt_one.trans hz₁))
+  have hL := Real.log_pos hz₁
+  have hpow : 2 * Real.log z ≤ (1 / 40000 : ℝ) * ((z : ℝ) / Real.log z) := by
+    rw [← mul_div_assoc, le_div_iff₀ hL]
+    nlinarith only [hsq]
+  have hloss : 4 * Real.log X + 1 ≤ Real.exp ((1 / 40000) * ((z : ℝ) / Real.log z)) := by
+    calc
+      _ ≤ (z : ℝ) ^ 2 := by
+        rw [show Real.log X = _ from Real.log_exp _]
+        nlinarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) z) (sub_nonneg.mpr hz₄),
+          hz₄, Nat.cast_nonneg (α := ℝ) z]
+      _ = Real.exp (2 * Real.log z) := by
+        rw [two_mul, Real.exp_add, Real.exp_log (zero_lt_one.trans hz₁), pow_two]
+      _ ≤ _ := Real.exp_le_exp.mpr hpow
+  have hmargin : 4 * (T : ℝ) * Real.log X + (q + 1 : ℝ) < S.card := by
+    let V := Real.exp (((1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)) /
+      (231 / 100) + 1 / 40000) * ((z : ℝ) / Real.log z))
+    have h₁ := mul_le_mul_of_nonneg_right hT (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4)
+      (Real.log_pos hX).le)
+    have ha : 4 * (T : ℝ) * Real.log X + (q + 1 : ℝ) ≤ V * (4 * Real.log X + 1) := by
+      change (T : ℝ) * (4 * Real.log X) ≤ V * (4 * Real.log X) at h₁
+      change (q : ℝ) + 1 ≤ V at hq
+      linarith only [h₁, hq]
+    refine (ha.trans (mul_le_mul_of_nonneg_left hloss (Real.exp_pos _).le)).trans_lt ?_
+    dsimp only [V]
+    rw [← Real.exp_add]
+    exact
+      (Real.exp_le_exp.mpr
+            (by
+              ring_nf; exact le_rfl)).trans_lt
+        (hmass E hE)
+  have hN := (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
+  have hsqN := (NumberTheory.PrimeProducts.primeProductLE_data z).1
+  have hF := exceptionalFreePartForModulus_properties N E 1 hN hsqN
+  have hS (d : ℕ) (hd : d ∈ S) := (mem_restrictedDivisors hF.1.ne_zero).mp hd
+  have hbounds (d : ℕ) (hd : d ∈ S) : 0 < d ∧ (d : ℝ) ≤ X ^ (83 / 200 : ℝ) :=
+    ⟨Nat.pos_of_dvd_of_pos (hS d hd).1 (Nat.pos_of_ne_zero hF.1.ne_zero),
+      (show (d : ℝ) ≤ (⌊X ^ (83 / 200 : ℝ)⌋₊ : ℕ) by exact_mod_cast (hS d hd).2).trans
+        (Nat.floor_le (Real.rpow_nonneg (Real.exp_pos _).le _))⟩
+  have havoid (d : ℕ) (hd : d ∈ S) : ∀ e ∈ E, ¬e ∣ d := by
+    simpa only [mul_one] using
+      exceptionalFreePartForModulus_divisors_avoid N E 1 hN hsqN he
+        (fun e hm h ↦ (not_le_of_gt (he e hm)) (Nat.le_of_dvd Nat.one_pos h))
+        (Nat.coprime_one_right N) d (hS d hd).1
+  obtain ⟨k, hk, hkX, P, hP, hp⟩ :=
+    seed_primes_of_divisor_theta (by norm_num only) hX (largeRestrictedDivisors F _ q) T
+      (fun d hd ↦ hbounds d (Finset.mem_filter.mp hd).1)
+      (fun d hd ↦ hθ d (Finset.mem_filter.mp hd).2 (hbounds d (Finset.mem_filter.mp hd).1).1
+        (hbounds d (Finset.mem_filter.mp hd).1).2 (havoid d (Finset.mem_filter.mp hd).1)) (by
+          have h := restrictedDivisors_card_sub_threshold_le_large F ⌊X ^ (83 / 200 : ℝ)⌋₊ q
+          have hn := Nat.sub_le_iff_le_add.mp h
+          change S.card ≤ _ at hn
+          have hr := (Nat.cast_le (α := ℝ)).mpr hn
+          simp only [Nat.cast_add, Nat.cast_one] at hr
+          linarith only [hr, hmargin])
+  refine ⟨k, hk, hkX, P, hP, fun p hm ↦ ?_⟩
+  obtain ⟨hpp, hpx, d, hd, heq⟩ := hp p hm
+  exact ⟨hpp, hpx, d, (Finset.mem_filter.mp hd).2,
+    (hS d (Finset.mem_filter.mp hd).1).1.trans hF.2.2.1, heq⟩
+
+/-- Specialize the large-divisor seed supply to a zero lower cutoff. -/
 theorem eventually_third_seed_primes_of_cost :
     ∀ᶠ z : ℕ in Filter.atTop,
       let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
@@ -488,62 +585,18 @@ theorem eventually_third_seed_primes_of_cost :
                   k ≤ ⌈X ^ (1 - 83 / 200 : ℝ)⌉₊ ∧
                   ∃ P : Finset ℕ,
                     T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ ⌊X⌋₊ ∧ ∃ d, d ∣ N ∧ p = d * k + 1 := by
-  filter_upwards [eventually_third_mass_of_cost,
-    eventually_log_sq_le (ε := 1 / 80000) (by norm_num only),
-    Filter.eventually_ge_atTop (4 : ℕ)] with z hmass hsq hz
-  dsimp only at hmass ⊢
-  intro E hE he hθ T hT
-  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
-  let X := Real.exp ((200 / 249 + 1 / 100000) * (z : ℝ))
-  let F := exceptionalFreePartForModulus N E 1
-  let S := restrictedDivisors F ⌊X ^ (83 / 200 : ℝ)⌋₊
-  have hz₄ : (4 : ℝ) ≤ z := by exact_mod_cast hz
-  have hz₁ : (1 : ℝ) < z := (by norm_num only : (1 : ℝ) < 4).trans_le hz₄
-  have hX : 1 < X := Real.one_lt_exp_iff.mpr (mul_pos (by norm_num only) (zero_lt_one.trans hz₁))
-  have hL := Real.log_pos hz₁
-  have hpow : 2 * Real.log z ≤ (1 / 40000 : ℝ) * ((z : ℝ) / Real.log z) := by
-    rw [← mul_div_assoc, le_div_iff₀ hL]
-    nlinarith only [hsq]
-  have hloss : 4 * Real.log X ≤ Real.exp ((1 / 40000) * ((z : ℝ) / Real.log z)) := by
-    calc
-      _ ≤ (z : ℝ) ^ 2 := by
-        rw [show Real.log X = _ from Real.log_exp _]
-        nlinarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) z) (sub_nonneg.mpr hz₄),
-          Nat.cast_nonneg (α := ℝ) z]
-      _ = Real.exp (2 * Real.log z) := by
-        rw [two_mul, Real.exp_add, Real.exp_log (zero_lt_one.trans hz₁), pow_two]
-      _ ≤ _ := Real.exp_le_exp.mpr hpow
-  have hmargin : 4 * (T : ℝ) * Real.log X < S.card := by
-    rw [mul_comm (4 : ℝ) (T : ℝ), mul_assoc]
-    refine
-      (mul_le_mul hT hloss (mul_nonneg (by norm_num only) (Real.log_pos hX).le)
-            (Real.exp_pos _).le).trans_lt
-        ?_
-    rw [← Real.exp_add]
-    exact
-      (Real.exp_le_exp.mpr
-            (by
-              ring_nf; exact le_rfl)).trans_lt
-        (hmass E hE)
-  have hN := (NumberTheory.PrimeProducts.primeProductLE_pos z).ne'
-  have hsqN := (NumberTheory.PrimeProducts.primeProductLE_data z).1
-  have hF := exceptionalFreePartForModulus_properties N E 1 hN hsqN
-  have hS (d : ℕ) (hd : d ∈ S) := (mem_restrictedDivisors hF.1.ne_zero).mp hd
-  have hbounds (d : ℕ) (hd : d ∈ S) : 0 < d ∧ (d : ℝ) ≤ X ^ (83 / 200 : ℝ) :=
-    ⟨Nat.pos_of_dvd_of_pos (hS d hd).1 (Nat.pos_of_ne_zero hF.1.ne_zero),
-      (show (d : ℝ) ≤ (⌊X ^ (83 / 200 : ℝ)⌋₊ : ℕ) by exact_mod_cast (hS d hd).2).trans
-        (Nat.floor_le (Real.rpow_nonneg (Real.exp_pos _).le _))⟩
-  have havoid (d : ℕ) (hd : d ∈ S) : ∀ e ∈ E, ¬e ∣ d := by
-    simpa only [mul_one] using
-      exceptionalFreePartForModulus_divisors_avoid N E 1 hN hsqN he
-        (fun e hm h ↦ (not_le_of_gt (he e hm)) (Nat.le_of_dvd Nat.one_pos h))
-        (Nat.coprime_one_right N) d (hS d hd).1
-  obtain ⟨k, hk, hkX, P, hP, hp⟩ :=
-    seed_primes_of_divisor_theta (by norm_num only) hX S T hbounds
-      (fun d hd ↦ hθ d (hbounds d hd).1 (hbounds d hd).2 (havoid d hd)) hmargin
-  refine ⟨k, hk, hkX, P, hP, fun p hm ↦ ?_⟩
-  obtain ⟨hpp, hpx, d, hd, heq⟩ := hp p hm
-  exact ⟨hpp, hpx, d, (hS d hd).1.trans hF.2.2.1, heq⟩
+  filter_upwards [eventually_third_seed_primes_above, Filter.eventually_ge_atTop (2 : ℕ)]
+    with z hz htwo
+  dsimp only at hz ⊢
+  intro E hc he hθ T hT
+  have hzpos : 1 ≤ (z : ℝ) := Nat.one_le_cast.mpr (Nat.le_trans (by decide : 1 ≤ 2) htwo)
+  obtain ⟨k, hk, hK, P, hP, h⟩ := hz E hc he 0 (by
+    rw [Nat.cast_zero, zero_add]
+    exact Real.one_le_exp (mul_nonneg (by norm_num only)
+      (div_nonneg (Nat.cast_nonneg z) (Real.log_nonneg hzpos)))) (fun d _ ↦ hθ d) T hT
+  refine ⟨k, hk, hK, P, hP, fun p hp ↦ ?_⟩
+  obtain ⟨hpr, hpx, d, _, hd, heq⟩ := h p hp
+  exact ⟨hpr, hpx, d, hd, heq⟩
 
 /-- After deleting exceptional moduli, a pointwise theta lower bound on
 the remaining one-third divisors yields more than `T` primes at one
