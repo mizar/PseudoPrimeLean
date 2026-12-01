@@ -304,4 +304,33 @@ theorem eventually_log_mixed_seed_cost {a ρ ε : ℝ} (ha : 0 < a) (hρ : 0 < �
   exact (Real.log_le_log (by linarith only [hn, hpos] :
     0 < (s : ℝ) * Real.log x + 3 * Real.log (mixedSeedScale J Xθ x s)) hz).trans_eq (Real.log_exp _)
 
+/-- With product cap at most exp((β + ε)z), the mixed second-stage witness
+bound is at most exp(exp((β + 2ε)z)) eventually. The threshold works for every
+admissible cap K at once. -/
+theorem eventually_mixed_witness_size {a ρ ε : ℝ} (ha : 0 < a) (hρ : 0 < ρ) (hε : 0 < ε)
+    (β : ℝ) {J : ℕ} (hJ : 0 < J) (Xθ : ℕ) :
+    ∀ᶠ z : ℕ in Filter.atTop,
+      let s := ⌊Real.exp (a * (z / Real.log z))⌋₊
+      let x := ⌊Real.exp (ρ * (z : ℝ))⌋₊
+      let Y := mixedSeedScale J Xθ x s
+      ∀ K : ℕ, (K : ℝ) ≤ Real.exp ((β + ε) * z) →
+        (((x ^ s * Y ^ 3) ^ K : ℕ) : ℝ) ≤ Real.exp (Real.exp ((β + 2 * ε) * z)) := by
+  filter_upwards [eventually_mixed_seed_subexp ha hρ hε hJ Xθ] with z hz
+  intro s x Y K hK
+  have hX := Real.one_le_exp (mul_nonneg hρ.le (Nat.cast_nonneg z))
+  have hx : 1 ≤ x := Nat.le_floor (by simpa only [Nat.cast_one] using hX)
+  have hy := ((le_max_left (2 ^ 56) Xθ).trans (le_max_left _ _)).trans
+    (mixedSeedScale_bounds J Xθ x s).2.1
+  have hy' : 0 < Y := (by decide : 0 < (2 : ℕ) ^ 56).trans_le hy
+  apply (Real.log_le_iff_le_exp (Nat.cast_pos.mpr
+    (pow_pos (Nat.mul_pos (pow_pos hx s) (pow_pos hy' 3)) K))).mp
+  rw [Nat.cast_pow, Real.log_pow, Nat.cast_mul, Nat.cast_pow, Nat.cast_pow,
+    Real.log_mul (pow_ne_zero _ (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hx)))
+      (pow_ne_zero _ (Nat.cast_ne_zero.mpr hy'.ne')), Real.log_pow, Real.log_pow, Nat.cast_ofNat]
+  calc
+    _ ≤ (K : ℝ) * Real.exp (ε * z) := mul_le_mul_of_nonneg_left hz (Nat.cast_nonneg K)
+    _ ≤ Real.exp ((β + ε) * z) * Real.exp (ε * z) :=
+      mul_le_mul_of_nonneg_right hK (Real.exp_pos _).le
+    _ = _ := by rw [← Real.exp_add]; congr 1; ring
+
 end PseudoPrime.AnalyticNumberTheory.AGP
