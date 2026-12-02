@@ -23798,4 +23798,48 @@ theorem cgl_correlation_fourth_by_layers {ι : Type*} {q : ℕ} [NeZero q]
     ← Finset.sum_fiberwise_of_maps_to hmap f]
   exact cgl_norm_sum_sq_le J _
 
+/-- A character in a fixed conductor class has a primitive representative
+whose change of level recovers the original character. -/
+private theorem cgl_primitive_at_conductor {q d : ℕ} (hd : d ∣ q)
+    (χ : DirichletCharacter ℂ q) (hc : χ.conductor = d) :
+    ∃ ψ : DirichletCharacter ℂ d, ψ.IsPrimitive ∧ DirichletCharacter.changeLevel hd ψ = χ := by
+  subst d
+  exact ⟨χ.primitiveCharacter, χ.primitiveCharacter_isPrimitive,
+    χ.changeLevel_primitiveCharacter⟩
+
+/-- Reindex a fixed conductor layer by primitive characters at that
+conductor, preserving its height bins and the quotient Dirichlet
+polynomials on inputs coprime to the original modulus. -/
+theorem exists_cgl_primitive_bin_map {q d : ℕ} [NeZero q] (hd : d ∣ q)
+    (I : Finset (DirichletCharacter ℂ q × ℤ)) (hI : ∀ b ∈ I, b.1.conductor = d) :
+    ∃ f : ↥I → DirichletCharacter ℂ d × ℤ,
+      Function.Injective f ∧
+      (∀ b : I, (f b).1.IsPrimitive ∧ (f b).2 = b.val.2) ∧
+      ∀ (b c : I) (S : Finset ℕ), (∀ n ∈ S, IsUnit (n : ZMod q)) →
+        ∀ (a : ℕ → ℂ) (t : ℝ),
+        hybridDirichletPoly S (fun n ↦ a n * (b.val.1 * (c.val.1)⁻¹) (n : ZMod q)) t =
+          hybridDirichletPoly S (fun n ↦ a n * ((f b).1 * ((f c).1)⁻¹) (n : ZMod d)) t := by
+  classical
+  choose ψ hp he using fun b : I ↦ cgl_primitive_at_conductor hd b.val.1 (hI b.val b.property)
+  let f (b : I) := (ψ b, b.val.2)
+  refine ⟨f, ?_, fun b ↦ ⟨hp b, rfl⟩, ?_⟩
+  · intro b c h
+    have hψ : ψ b = ψ c := congrArg Prod.fst h
+    have hk : b.val.2 = c.val.2 := congrArg (fun z : DirichletCharacter ℂ d × ℤ ↦ z.2) h
+    exact Subtype.ext (Prod.ext ((he b).symm.trans ((congrArg
+      (DirichletCharacter.changeLevel hd) hψ).trans (he c))) hk)
+  · intro b c S hS a t
+    unfold hybridDirichletPoly
+    refine Finset.sum_congr rfl fun n hn ↦ ?_
+    have hc : IsCoprime (n : ℤ) (q : ℤ) :=
+      Nat.isCoprime_iff_coprime.mpr ((ZMod.isUnit_iff_coprime n q).1 (hS n hn))
+    let θ := ψ b * (ψ c)⁻¹
+    have hθ : DirichletCharacter.changeLevel hd θ = b.val.1 * (c.val.1)⁻¹ := by
+      simp only [θ, map_mul, map_inv, he]
+    have hn' := DirichletCharacter.changeLevel_eq_cast_of_dvd' θ hd hc
+    rw [hθ] at hn'
+    simp only [Int.cast_natCast] at hn'
+    dsimp only [f]
+    rw [show (b.val.1 * (c.val.1)⁻¹) (n : ZMod q) = θ (n : ZMod d) from hn']
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
