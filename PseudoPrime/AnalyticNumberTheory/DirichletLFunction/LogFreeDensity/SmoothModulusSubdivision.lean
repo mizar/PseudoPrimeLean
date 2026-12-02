@@ -7490,6 +7490,45 @@ theorem intFrequencyBlock_nonzero_bounds {R : ℝ} (hR : 0 < R) :
   have hb : (k.natAbs : ℝ) ≤ (⌈R⌉₊ : ℕ) := ha.trans_le (h.le.trans (Nat.le_ceil _))
   exact ⟨hn, Nat.cast_le.mp hb⟩
 
+/-- Transfer any finite nonzero Poisson block energy bound to the exact residual.
+The residue-wise Fourier tail enters the square root with a factor of the modulus. -/
+theorem cgl_poisson_residual_energy {q : ℕ} [NeZero q] {ι : Type*}
+    [Fintype ι] (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ)
+    (w : ℝ → ℝ) {L X E F : ℝ} (hX : 0 < X) (hE : 0 ≤ E) (S : Finset ℕ)
+    (hi : ∀ n : ℤ, (∀ m ∈ S, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
+    (f : ι → ι → SchwartzMap ℝ ℂ)
+    (hf :
+      ∀ i j x,
+        f i j x =
+          (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) :
+    let g (i j : ι) (a : ZMod q) (k : ℤ) :=
+      ((q : ℝ)⁻¹ : ℝ) •
+        ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
+          fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+    let K (i j : ι) := ∑ a : ZMod q, (χ i a * star (χ j a)) * g i j a 0
+    let J (i j : ι) :=
+      dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
+    let A (i j : ι) :=
+      ∑ k ∈ (intFrequencyBlock X).erase 0,
+        ((q : ℝ)⁻¹ : ℝ) •
+          ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
+            gaussSum (χ i * (χ j)⁻¹) (ZMod.stdAddChar.mulShift (k : ZMod q)))
+    (∑ i, ∑ j, ‖A i j‖ ^ 2) ≤ F →
+    (∀ i j a, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j a k‖ ≤ E) →
+      (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤ (Real.sqrt F + (Fintype.card ι : ℝ) * ((q : ℝ) * E)) ^ 2 := by
+  intro g K J A hF ht
+  obtain ⟨hU, _⟩ := intFrequencyBlock_nonzero_bounds hX
+  apply kernel_energy_le_of_approximation J A (mul_nonneg (Nat.cast_nonneg _) hE) hF
+  intro i j
+  refine
+    dirichlet_nonzero_truncation_le S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) (f i j) ?_
+      ?_ (intFrequencyBlock X) hU (ht i j)
+  · intro n hn
+    rw [hf, hi n hn]
+    simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), Complex.ofReal_zero, zero_mul]
+  · intro n _
+    rw [hf, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+
 /-- The energy of the exact nonzero-frequency residual is bounded by the
 finite-block energy with an additive error in its square root. -/
 theorem scaled_poisson_residual_energy {q : ℕ} [NeZero q] (hq : Squarefree q) {ι : Type*}
@@ -7518,31 +7557,14 @@ theorem scaled_poisson_residual_energy {q : ℕ} [NeZero q] (hq : Squarefree q) 
     (∀ i j a, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j a k‖ ≤ E) →
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤ (Real.sqrt F + (Fintype.card ι : ℝ) * ((q : ℝ) * E)) ^ 2 := by
   intro g K J H F ht
-  let U := intFrequencyBlock X
-  let A (i j : ι) :=
-    ∑ k ∈ U.erase 0,
-      ((q : ℝ)⁻¹ : ℝ) •
-        ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-          gaussSum (χ i * (χ j)⁻¹) (ZMod.stdAddChar.mulShift (k : ZMod q)))
-  obtain ⟨hU, hrange⟩ := intFrequencyBlock_nonzero_bounds hX
-  apply kernel_energy_le_of_approximation J A (mul_nonneg (Nat.cast_nonneg _) hE)
-  · refine
-      (scaled_poisson_separated_energy hq χ t hu hwindow hsep w hz hL f hf w' hw hw' hC hD hamp hder
-            _ hrange).trans
-        ?_
-    exact
-      mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (separated_height_factor_le_log hu hR) (Nat.cast_nonneg _))
-        (sq_nonneg _)
-  · intro i j
-    refine
-      dirichlet_nonzero_truncation_le S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) (f i j) ?_
-        ?_ U hU (ht i j)
-    · intro n hn
-      rw [hf, hi n hn]
-      simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), Complex.ofReal_zero, zero_mul]
-    · intro n _
-      rw [hf, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  refine cgl_poisson_residual_energy χ t w hX hE S hi f hf ?_ ht
+  obtain ⟨_, hrange⟩ := intFrequencyBlock_nonzero_bounds hX
+  refine
+    (scaled_poisson_separated_energy hq χ t hu hwindow hsep w hz hL f hf w' hw hw' hC hD hamp hder
+      _ hrange).trans ?_
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (separated_height_factor_le_log hu hR) (Nat.cast_nonneg _))
+    (sq_nonneg _)
 
 /-- Choose one cutoff seminorm for all sample pairs with height difference at most R.
 It controls the omitted Poisson terms uniformly in the residue and in the truncation radius. -/
