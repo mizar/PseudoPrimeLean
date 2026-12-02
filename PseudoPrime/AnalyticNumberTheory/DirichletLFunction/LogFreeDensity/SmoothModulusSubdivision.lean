@@ -3394,8 +3394,7 @@ theorem poisson_block_eq_gauss {q : ℕ} [NeZero q] (χ ψ : DirichletCharacter 
 divide the additive conductor. For the standard character shifted by `k`,
 the latter conductor is the modulus divided by the gcd of the shift and modulus. -/
 theorem cgl_gauss_conductor_dvd {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (k : ZMod q)
-    (hk : gaussSum χ (ZMod.stdAddChar.mulShift k) ≠ 0) :
-    χ.conductor ∣ q / q.gcd k.val := by
+    (hk : gaussSum χ (ZMod.stdAddChar.mulShift k) ≠ 0) : χ.conductor ∣ q / q.gcd k.val := by
   let g := q.gcd k.val
   let d := q / g
   have hg : g ∣ q := Nat.gcd_dvd_left _ _
@@ -3414,15 +3413,15 @@ theorem cgl_gauss_conductor_dvd {q : ℕ} [NeZero q] (χ : DirichletCharacter �
 
 /-- In a finite Gauss expansion only frequencies whose additive conductor
 is divisible by the multiplicative conductor contribute. -/
-theorem cgl_gauss_sum_filter {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (V : Finset ℤ) (a : ℤ → ℂ) :
+theorem cgl_gauss_sum_filter {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (V : Finset ℤ)
+    (a : ℤ → ℂ) :
     (∑ k ∈ V, a k * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q))) =
       ∑ k ∈ V.filter (fun k : ℤ ↦ χ.conductor ∣ q / q.gcd (k : ZMod q).val),
         a k * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q)) := by
   symm
   refine Finset.sum_subset (Finset.filter_subset _ _) fun k hk hnot ↦ ?_
-  have hbad : ¬χ.conductor ∣ q / q.gcd (k : ZMod q).val :=
-    fun h ↦ hnot (Finset.mem_filter.mpr ⟨hk, h⟩)
+  have hbad : ¬χ.conductor ∣ q / q.gcd (k : ZMod q).val := fun h ↦
+    hnot (Finset.mem_filter.mpr ⟨hk, h⟩)
   have hz : gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q)) = 0 :=
     not_not.mp (fun hn ↦ hbad (cgl_gauss_conductor_dvd χ (k : ZMod q) hn))
   rw [hz, mul_zero]
@@ -3430,8 +3429,7 @@ theorem cgl_gauss_sum_filter {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q
 /-- For a nonzero Gauss factor, the gcd of the frequency and modulus
 divides the complementary factor of the multiplicative conductor. -/
 theorem cgl_gauss_gcd_dvd {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (k : ZMod q)
-    (hk : gaussSum χ (ZMod.stdAddChar.mulShift k) ≠ 0) :
-    q.gcd k.val ∣ q / χ.conductor := by
+    (hk : gaussSum χ (ZMod.stdAddChar.mulShift k) ≠ 0) : q.gcd k.val ∣ q / χ.conductor := by
   apply (Nat.dvd_div_iff_mul_dvd χ.conductor_dvd_level).2
   rw [Nat.mul_comm]
   exact (Nat.dvd_div_iff_mul_dvd (Nat.gcd_dvd_left q k.val)).1 (cgl_gauss_conductor_dvd χ k hk)
@@ -3448,7 +3446,7 @@ theorem cgl_gauss_sum_by_frequency_gcd {q : ℕ} [NeZero q] (χ : DirichletChara
   let U := V.filter (fun k ↦ g k ∣ r)
   have hr : r ≠ 0 :=
     (Nat.div_pos (Nat.le_of_dvd (NeZero.pos q) χ.conductor_dvd_level)
-      (Nat.pos_of_ne_zero χ.conductor_ne_zero)).ne'
+        (Nat.pos_of_ne_zero χ.conductor_ne_zero)).ne'
   have hmap (k : ℤ) (hk : k ∈ U) : g k ∈ r.divisors :=
     Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hk).2, hr⟩
   calc
@@ -3465,8 +3463,7 @@ theorem cgl_gauss_sum_by_frequency_gcd {q : ℕ} [NeZero q] (χ : DirichletChara
       apply Finset.sum_congr _ (fun _ _ ↦ rfl)
       ext k
       simp only [U, Finset.mem_filter]
-      exact ⟨fun h ↦ ⟨h.1.1, h.2⟩,
-        fun h ↦ ⟨⟨h.1, h.2 ▸ (Nat.mem_divisors.mp hd).1⟩, h.2⟩⟩
+      exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, h.2 ▸ (Nat.mem_divisors.mp hd).1⟩, h.2⟩⟩
 
 /-- The gcd used to group residue frequencies agrees with the integer gcd,
 including at negative frequencies. -/
@@ -3478,8 +3475,7 @@ theorem cgl_frequency_gcd_eq {q : ℕ} [NeZero q] (k : ℤ) :
 
 /-- Divide each frequency in a fixed gcd block by its gcd with the modulus.
 The image sum uses exact multiplication by the gcd to recover each frequency. -/
-theorem cgl_frequency_gcd_reindex {q : ℕ} [NeZero q] (V : Finset ℤ)
-    (d : ℕ) (F : ℤ → ℂ) :
+theorem cgl_frequency_gcd_reindex {q : ℕ} [NeZero q] (V : Finset ℤ) (d : ℕ) (F : ℤ → ℂ) :
     let S := V.filter (fun k : ℤ ↦ q.gcd (k : ZMod q).val = d)
     let U := S.image (fun k ↦ k / (d : ℤ))
     (∑ k ∈ S, F k) = ∑ j ∈ U, F (j * d) := by
@@ -3488,9 +3484,8 @@ theorem cgl_frequency_gcd_reindex {q : ℕ} [NeZero q] (V : Finset ℤ)
     have he := (Finset.mem_filter.mp hk).2
     rw [cgl_frequency_gcd_eq] at he
     exact Int.ediv_mul_cancel (Int.natCast_dvd.mpr (he ▸ Nat.gcd_dvd_right q k.natAbs))
-  have hinj : Set.InjOn (fun k : ℤ ↦ k / (d : ℤ)) (↑S : Set ℤ) :=
-    fun k hk l hl h ↦ (hmul k hk).symm.trans
-      ((congrArg (fun j : ℤ ↦ j * d) h).trans (hmul l hl))
+  have hinj : Set.InjOn (fun k : ℤ ↦ k / (d : ℤ)) (↑S : Set ℤ) := fun k hk l hl h ↦
+    (hmul k hk).symm.trans ((congrArg (fun j : ℤ ↦ j * d) h).trans (hmul l hl))
   rw [show U = S.image (fun k ↦ k / (d : ℤ)) from rfl, Finset.sum_image hinj]
   exact Finset.sum_congr rfl fun k hk ↦ congrArg F (hmul k hk).symm
 
@@ -3510,8 +3505,7 @@ theorem cgl_frequency_gcd_reduce {q d : ℕ} [NeZero q] (k : ℤ) (hd : q.gcd k.
   have habs := congrArg Int.natAbs hk
   rw [Int.natAbs_mul, Int.natAbs_natCast, mul_comm] at habs
   constructor
-  · have he : d * r.gcd j.natAbs = d * 1 := by
-      rw [← Nat.gcd_mul_left, hqr, habs, hd, mul_one]
+  · have he : d * r.gcd j.natAbs = d * 1 := by rw [← Nat.gcd_mul_left, hqr, habs, hd, mul_one]
     exact Nat.eq_of_mul_eq_mul_left hd₀ he
   · have hc : (k : ℝ) = (j : ℝ) * (d : ℝ) := by exact_mod_cast hk.symm
     have hq' : (q : ℝ) = (d : ℝ) * (r : ℝ) := by exact_mod_cast hqr.symm
@@ -3519,11 +3513,11 @@ theorem cgl_frequency_gcd_reduce {q d : ℕ} [NeZero q] (k : ℤ) (hd : q.gcd k.
 
 /-- Factor the shifted Gauss sum into the Gauss sum at the gcd and a
 character value on a unit taking the gcd to the original frequency. -/
-theorem cgl_gauss_frequency_factor {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) (k : ZMod q) :
-    ∃ u : (ZMod q)ˣ, k = (q.gcd k.val : ZMod q) * u ∧
-      gaussSum χ (ZMod.stdAddChar.mulShift k) =
-        χ⁻¹ u * gaussSum χ (ZMod.stdAddChar.mulShift (q.gcd k.val : ZMod q)) := by
+theorem cgl_gauss_frequency_factor {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (k : ZMod q) :
+    ∃ u : (ZMod q)ˣ,
+      k = (q.gcd k.val : ZMod q) * u ∧
+        gaussSum χ (ZMod.stdAddChar.mulShift k) =
+          χ⁻¹ u * gaussSum χ (ZMod.stdAddChar.mulShift (q.gcd k.val : ZMod q)) := by
   obtain ⟨d, hd, u, hu, hk⟩ := ZMod.eq_unit_mul_divisor k
   have hu' : u.val.Coprime q :=
     (ZMod.isUnit_iff_coprime u.val q).mp (by rwa [ZMod.natCast_zmod_val])
@@ -3532,16 +3526,14 @@ theorem cgl_gauss_frequency_factor {q : ℕ} [NeZero q]
   have hg : q.gcd k.val = d := by
     rw [← hcast, cgl_frequency_gcd_eq, Int.natAbs_natCast, Nat.gcd_comm q]
     exact Nat.gcd_mul_of_coprime_of_dvd hu' hd
-  have hku : k = (q.gcd k.val : ZMod q) * ↑hu.unit := by
-    rw [hg, hu.unit_spec, mul_comm, ← hk]
+  have hku : k = (q.gcd k.val : ZMod q) * ↑hu.unit := by rw [hg, hu.unit_spec, mul_comm, ← hk]
   refine ⟨hu.unit, hku, ?_⟩
   nth_rewrite 1 [hku]
   rw [← AddChar.mulShift_mulShift, gaussSum_mulShift_eq]
 
 /-- All frequencies with the same gcd with the modulus have the same Gauss
 norm. A unit factor in the frequency changes the sum only by a character value. -/
-theorem cgl_gauss_norm_frequency_gcd {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) (k : ZMod q) :
+theorem cgl_gauss_norm_frequency_gcd {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (k : ZMod q) :
     ‖gaussSum χ (ZMod.stdAddChar.mulShift k)‖ =
       ‖gaussSum χ (ZMod.stdAddChar.mulShift (q.gcd k.val : ZMod q))‖ := by
   obtain ⟨u, _, h⟩ := cgl_gauss_frequency_factor χ k
@@ -3549,9 +3541,8 @@ theorem cgl_gauss_norm_frequency_gcd {q : ℕ} [NeZero q]
 
 /-- For a lifted character, the unit phase in a gcd block is the inverse
 character at the reduced integer frequency. -/
-theorem cgl_gauss_factor_at_reduced_mod {d r : ℕ} [NeZero (d * r)]
-    (χ : DirichletCharacter ℂ r) (j : ℤ)
-    (h : (d * r).gcd ((j * (d : ℤ) : ℤ) : ZMod (d * r)).val = d) :
+theorem cgl_gauss_factor_at_reduced_mod {d r : ℕ} [NeZero (d * r)] (χ : DirichletCharacter ℂ r)
+    (j : ℤ) (h : (d * r).gcd ((j * (d : ℤ) : ℤ) : ZMod (d * r)).val = d) :
     let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
     gaussSum ρ (ZMod.stdAddChar.mulShift ((j * (d : ℤ) : ℤ) : ZMod (d * r))) =
       χ⁻¹ (j : ZMod r) * gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) := by
@@ -3559,14 +3550,13 @@ theorem cgl_gauss_factor_at_reduced_mod {d r : ℕ} [NeZero (d * r)]
   obtain ⟨u, hu, hG⟩ := cgl_gauss_frequency_factor ρ ((j * (d : ℤ) : ℤ) : ZMod (d * r))
   rw [h] at hu hG
   have hcast :
-      (((u.val.val : ℤ) * (d : ℤ) : ℤ) : ZMod (d * r)) =
-        ((j * (d : ℤ) : ℤ) : ZMod (d * r)) := by
+    (((u.val.val : ℤ) * (d : ℤ) : ℤ) : ZMod (d * r)) = ((j * (d : ℤ) : ℤ) : ZMod (d * r)) := by
     rw [Int.cast_mul, Int.cast_natCast, Int.cast_natCast, ZMod.natCast_zmod_val]
     exact (mul_comm _ _).trans hu.symm
   have hdiv := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp hcast
   rw [← sub_mul, Nat.cast_mul, mul_comm (d : ℤ)] at hdiv
-  have hd : (d : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr
-    (fun hzero ↦ NeZero.ne (d * r) (by rw [hzero, zero_mul]))
+  have hd : (d : ℤ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (fun hzero ↦ NeZero.ne (d * r) (by rw [hzero, zero_mul]))
   have he : ((u.val.val : ℤ) : ZMod r) = (j : ZMod r) :=
     (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mpr (Int.dvd_of_mul_dvd_mul_right hd hdiv)
   have hχ : ρ⁻¹ u = χ⁻¹ (j : ZMod r) := by
@@ -3577,20 +3567,19 @@ theorem cgl_gauss_factor_at_reduced_mod {d r : ℕ} [NeZero (d * r)]
 
 /-- A fixed frequency gcd block of a lifted character is a single Gauss factor
 times the Fourier sum weighted by the inverse character at the reduced modulus. -/
-theorem cgl_gauss_block_reduced {d r : ℕ} [NeZero (d * r)]
-    (χ : DirichletCharacter ℂ r) (V : Finset ℤ) (a : ℝ → ℂ) :
+theorem cgl_gauss_block_reduced {d r : ℕ} [NeZero (d * r)] (χ : DirichletCharacter ℂ r)
+    (V : Finset ℤ) (a : ℝ → ℂ) :
     let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
     let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
     let U := S.image (fun k ↦ k / (d : ℤ))
-    (∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
-      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))) =
+    (∑ k ∈ S,
+        a ((k : ℝ) / (d * r : ℕ)) * gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))) =
       (∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)) *
         gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) := by
   intro ρ S U
-  let F (k : ℤ) := a ((k : ℝ) / (d * r : ℕ)) *
-    gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))
-  have hsum : (∑ k ∈ S, F k) = ∑ j ∈ U, F (j * d) :=
-    cgl_frequency_gcd_reindex V d F
+  let F (k : ℤ) :=
+    a ((k : ℝ) / (d * r : ℕ)) * gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))
+  have hsum : (∑ k ∈ S, F k) = ∑ j ∈ U, F (j * d) := cgl_frequency_gcd_reindex V d F
   rw [show _ = ∑ k ∈ S, F k from rfl, hsum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hj
@@ -3605,34 +3594,31 @@ theorem cgl_gauss_block_reduced {d r : ℕ} [NeZero (d * r)]
 
 /-- A nonzero representative Gauss factor in a gcd block forces the character
 to lift from the modulus divided by that gcd. -/
-theorem cgl_factorsThrough_gauss_block {d r : ℕ} [NeZero (d * r)]
-    (ρ : DirichletCharacter ℂ (d * r))
-    (hG : gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) ≠ 0) :
-    ρ.FactorsThrough r := by
+theorem cgl_factorsThrough_gauss_block {d r : ℕ} [NeZero (d * r)] (ρ : DirichletCharacter ℂ (d * r))
+    (hG : gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) ≠ 0) : ρ.FactorsThrough r := by
   refine factorsThrough_of_gaussSum_ne_zero _ (dvd_mul_left r d) ?_ hG
   rw [AddChar.mulShift_mulShift, ← Nat.cast_mul, ZMod.natCast_self, AddChar.mulShift_zero]
 
 /-- A frequency equal to the removed factor makes the standard additive
 character descend to the reduced modulus. -/
-theorem cgl_stdAddChar_reduce {d r : ℕ} [NeZero (d * r)] [NeZero r]
-    (a : ZMod (d * r)) :
+theorem cgl_stdAddChar_reduce {d r : ℕ} [NeZero (d * r)] [NeZero r] (a : ZMod (d * r)) :
     ZMod.stdAddChar.mulShift (d : ZMod (d * r)) a = ZMod.stdAddChar (a.cast : ZMod r) := by
-  have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr
-    (fun h ↦ NeZero.ne (d * r) (by rw [h, zero_mul]))
-  rw [← ZMod.natCast_zmod_val a, AddChar.mulShift_apply,
-    ZMod.cast_natCast (dvd_mul_left r d), ← Nat.cast_mul,
-    ← Int.cast_natCast (R := ZMod (d * r)), ← Int.cast_natCast (R := ZMod r),
+  have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (fun h ↦ NeZero.ne (d * r) (by rw [h, zero_mul]))
+  rw [← ZMod.natCast_zmod_val a, AddChar.mulShift_apply, ZMod.cast_natCast (dvd_mul_left r d), ←
+    Nat.cast_mul, ← Int.cast_natCast (R := ZMod (d * r)), ← Int.cast_natCast (R := ZMod r),
     ZMod.stdAddChar_coe, ZMod.stdAddChar_coe]
   push_cast
   congr 1
-  rw [show 2 * (Real.pi : ℂ) * Complex.I * ((d : ℂ) * a.val) =
-    (d : ℂ) * (2 * (Real.pi : ℂ) * Complex.I * a.val) by ring, mul_div_mul_left _ _ hd]
+  rw [show
+      2 * (Real.pi : ℂ) * Complex.I * ((d : ℂ) * a.val) =
+        (d : ℂ) * (2 * (Real.pi : ℂ) * Complex.I * a.val)
+      by ring,
+    mul_div_mul_left _ _ hd]
 
 /-- A Gauss sum can be summed on the unit group because a multiplicative
 character vanishes outside that group. -/
 private theorem cgl_gauss_sum_units {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (e : AddChar (ZMod q) ℂ) :
-    gaussSum χ e = ∑ u : (ZMod q)ˣ, χ u * e u := by
+    (e : AddChar (ZMod q) ℂ) : gaussSum χ e = ∑ u : (ZMod q)ˣ, χ u * e u := by
   classical
   symm
   apply Fintype.sum_of_injective (fun u : (ZMod q)ˣ ↦ (u : ZMod q)) Units.val_injective
@@ -3654,11 +3640,11 @@ theorem cgl_gauss_representative_eq {d r : ℕ} [NeZero (d * r)] [NeZero r]
   classical
   intro hd u C
   rw [cgl_gauss_sum_units, cgl_gauss_sum_units]
-  have hf (a : (ZMod (d * r))ˣ) : ((u a : (ZMod r)ˣ) : ZMod r) = (a.val.cast : ZMod r) := by
-    rfl
+  have hf (a : (ZMod (d * r))ˣ) : ((u a : (ZMod r)ˣ) : ZMod r) = (a.val.cast : ZMod r) := by rfl
   simp only [DirichletCharacter.changeLevel_eq_cast_of_dvd, cgl_stdAddChar_reduce, ← hf]
-  rw [← Finset.sum_fiberwise_of_maps_to (t := Finset.univ)
-    (fun a (_ : a ∈ Finset.univ) ↦ Finset.mem_univ (u a))]
+  rw [←
+    Finset.sum_fiberwise_of_maps_to (t := Finset.univ)
+      (fun a (_ : a ∈ Finset.univ) ↦ Finset.mem_univ (u a))]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   have hcard : (Finset.univ.filter fun a ↦ u a = b).card = C :=
@@ -3685,9 +3671,9 @@ theorem cgl_units_reduction_count {d r : ℕ} [NeZero (d * r)] [NeZero r] :
       exact Nat.mul_comm _ _
     _ = ∑ b : (ZMod r)ˣ, (Finset.univ.filter fun a ↦ u a = b).card := by
       refine Finset.sum_congr rfl fun b _ ↦ ?_
-      exact (MonoidHom.card_fiber_eq_of_mem_range u
-        (ZMod.unitsMap_surjective (dvd_mul_left r d) b)
-        (ZMod.unitsMap_surjective (dvd_mul_left r d) 1)).symm
+      exact
+        (MonoidHom.card_fiber_eq_of_mem_range u (ZMod.unitsMap_surjective (dvd_mul_left r d) b)
+            (ZMod.unitsMap_surjective (dvd_mul_left r d) 1)).symm
     _ = _ := by
       rw [Finset.sum_card_fiberwise_eq_card_filter]
       simp only [Finset.mem_univ, Finset.filter_true, Finset.card_univ]
@@ -3700,8 +3686,9 @@ theorem cgl_gauss_block_norm_reduced {d r : ℕ} [NeZero (d * r)] [NeZero r]
     let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
     let U := S.image (fun k ↦ k / (d : ℤ))
     let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
-    ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
-      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2 =
+    ‖∑ k ∈ S,
+            a ((k : ℝ) / (d * r : ℕ)) * gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^
+        2 =
       (C : ℝ) ^ 2 * ‖gaussSum χ ZMod.stdAddChar‖ ^ 2 *
         ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 := by
   intro ρ S U C
@@ -3721,13 +3708,13 @@ private theorem cgl_zmod_parseval {q : ℕ} [NeZero q] (f : ZMod q → ℂ) :
     rw [AddChar.map_neg_eq_inv, Circle.coe_inv_eq_conj]
   have ho (t : ZMod q) : (∑ k : ZMod q, e (t * k)) = if t = 0 then (q : ℂ) else 0 := by
     by_cases h : t = 0
-    · simp only [h, zero_mul, AddChar.map_zero_eq_one, Finset.sum_const,
-        Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one, ite_true]
+    · simp only [h, zero_mul, AddChar.map_zero_eq_one, Finset.sum_const, Finset.card_univ,
+        ZMod.card, nsmul_eq_mul, mul_one, ite_true]
     · rw [ite_eq_right h]
       exact AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar q h)
   apply Complex.ofReal_injective
-  simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_natCast,
-    Complex.ofReal_pow, ← Complex.mul_conj']
+  simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_natCast, Complex.ofReal_pow,
+    ← Complex.mul_conj']
   calc
     _ = ∑ k : ZMod q, ∑ a : ZMod q, ∑ b : ZMod q, P a b k := by
       refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -3744,8 +3731,8 @@ private theorem cgl_zmod_parseval {q : ℕ} [NeZero q] (f : ZMod q → ℂ) :
     _ = _ := by
       conv_rhs => rw [Finset.mul_sum]
       conv_lhs =>
-        simp only [P, ← Finset.mul_sum, ho, sub_eq_zero, mul_ite, mul_zero,
-          Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+        simp only [P, ← Finset.mul_sum, ho, sub_eq_zero, mul_ite, mul_zero, Finset.sum_ite_eq,
+          Finset.mem_univ, ite_true]
       exact Finset.sum_congr rfl fun a _ ↦ mul_comm _ _
 
 /-- The squared norm of the standard Gauss sum is at most the modulus
@@ -3755,11 +3742,11 @@ theorem cgl_standard_gauss_norm_sq_le {q : ℕ} [NeZero q] (χ : DirichletCharac
     ‖gaussSum χ ZMod.stdAddChar‖ ^ 2 ≤ (q : ℝ) := by
   classical
   let G (k : ZMod q) := ‖gaussSum χ (ZMod.stdAddChar.mulShift k)‖ ^ 2
-  have hp : (∑ k : ZMod q, G k) = (q : ℝ) * ∑ a : ZMod q, ‖χ a‖ ^ 2 :=
-    cgl_zmod_parseval χ
+  have hp : (∑ k : ZMod q, G k) = (q : ℝ) * ∑ a : ZMod q, ‖χ a‖ ^ 2 := cgl_zmod_parseval χ
   have hmass : (∑ a : ZMod q, ‖χ a‖ ^ 2) = (Fintype.card (ZMod q)ˣ : ℝ) := by
-    rw [← show (∑ _ : (ZMod q)ˣ, (1 : ℝ)) = (Fintype.card (ZMod q)ˣ : ℝ) by
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]]
+    rw [←
+      show (∑ _ : (ZMod q)ˣ, (1 : ℝ)) = (Fintype.card (ZMod q)ˣ : ℝ) by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]]
     symm
     apply Fintype.sum_of_injective (fun u : (ZMod q)ˣ ↦ (u : ZMod q)) Units.val_injective
     · intro a ha
@@ -3771,8 +3758,8 @@ theorem cgl_standard_gauss_norm_sq_le {q : ℕ} [NeZero q] (χ : DirichletCharac
     dsimp only [G]
     rw [gaussSum_mulShift_eq, norm_mul, DirichletCharacter.unit_norm_eq_one, one_mul]
   let U : Finset (ZMod q) := Finset.univ.image (fun u : (ZMod q)ˣ ↦ (u : ZMod q))
-  have hle := Finset.sum_le_sum_of_subset_of_nonneg
-    (Finset.subset_univ U) (f := G) (fun _ _ _ ↦ sq_nonneg _)
+  have hle :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ U) (f := G) (fun _ _ _ ↦ sq_nonneg _)
   rw [show U = Finset.univ.image (fun u : (ZMod q)ˣ ↦ (u : ZMod q)) from rfl,
     Finset.sum_image (Units.val_injective.injOn), hp, hmass] at hle
   simp only [hunit, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hle
@@ -3787,32 +3774,35 @@ theorem cgl_gauss_block_norm_le_reduced {d r : ℕ} [NeZero (d * r)] [NeZero r]
     let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
     let U := S.image (fun k ↦ k / (d : ℤ))
     let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
-    ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
-      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2 ≤
-      (C : ℝ) ^ 2 * (r : ℝ) *
-        ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 := by
+    ‖∑ k ∈ S,
+            a ((k : ℝ) / (d * r : ℕ)) * gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^
+        2 ≤
+      (C : ℝ) ^ 2 * (r : ℝ) * ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 := by
   intro ρ S U C
   rw [cgl_gauss_block_norm_reduced χ V a]
-  exact mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left (cgl_standard_gauss_norm_sq_le χ) (sq_nonneg _)) (sq_nonneg _)
+  exact
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (cgl_standard_gauss_norm_sq_le χ) (sq_nonneg _)) (sq_nonneg _)
 
 /-- A bound for reduced Fourier sums controls a gcd block of any character.
 If the representative Gauss sum vanishes, the whole block vanishes. -/
 theorem cgl_gauss_block_le_of_reduced {d r : ℕ} [NeZero (d * r)] [NeZero r]
-    (ρ : DirichletCharacter ℂ (d * r)) (V : Finset ℤ) (a : ℝ → ℂ)
-    {B : ℝ} (hB : 0 ≤ B) :
+    (ρ : DirichletCharacter ℂ (d * r)) (V : Finset ℤ) (a : ℝ → ℂ) {B : ℝ} (hB : 0 ≤ B) :
     let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
     let U := S.image (fun k ↦ k / (d : ℤ))
     let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
-    (∀ χ : DirichletCharacter ℂ r, ρ = DirichletCharacter.changeLevel (dvd_mul_left r d) χ →
-      ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 ≤ B) →
-    ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
-      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2 ≤
-      (C : ℝ) ^ 2 * (r : ℝ) * B := by
+    (∀ χ : DirichletCharacter ℂ r,
+        ρ = DirichletCharacter.changeLevel (dvd_mul_left r d) χ →
+          ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 ≤ B) →
+      ‖∑ k ∈ S,
+              a ((k : ℝ) / (d * r : ℕ)) *
+                gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^
+          2 ≤
+        (C : ℝ) ^ 2 * (r : ℝ) * B := by
   intro S U C h
   by_cases hG : gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) = 0
   · have hz (k : ℤ) (hk : k ∈ S) :
-        gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r))) = 0 := by
+      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r))) = 0 := by
       apply norm_eq_zero.mp
       rw [cgl_gauss_norm_frequency_gcd, (Finset.mem_filter.mp hk).2, hG, norm_zero]
     rw [Finset.sum_eq_zero (fun k hk ↦ by rw [hz k hk, mul_zero]), norm_zero,
@@ -3820,31 +3810,37 @@ theorem cgl_gauss_block_le_of_reduced {d r : ℕ} [NeZero (d * r)] [NeZero r]
     exact mul_nonneg (mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _)) hB
   · obtain ⟨hd, χ, hχ⟩ := cgl_factorsThrough_gauss_block ρ hG
     have hχ' : ρ = DirichletCharacter.changeLevel (dvd_mul_left r d) χ := hχ
-    refine (congrArg (fun θ : DirichletCharacter ℂ (d * r) ↦
-        ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
-          gaussSum θ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2) hχ').le.trans ?_
-    exact (cgl_gauss_block_norm_le_reduced χ V a).trans
-      (mul_le_mul_of_nonneg_left (h χ hχ') (mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _)))
+    refine
+      (congrArg
+            (fun θ : DirichletCharacter ℂ (d * r) ↦
+              ‖∑ k ∈ S,
+                    a ((k : ℝ) / (d * r : ℕ)) *
+                      gaussSum θ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^
+                2)
+            hχ').le.trans
+        ?_
+    exact
+      (cgl_gauss_block_norm_le_reduced χ V a).trans
+        (mul_le_mul_of_nonneg_left (h χ hχ') (mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _)))
 
 /-- Every fiber of reduction on units embeds into the quotient range of
 length `d`, by taking the integer quotient of its least residue by `r`. -/
-theorem cgl_units_reduction_fiber_le {d r : ℕ} [NeZero (d * r)] [NeZero r]
-    (b : (ZMod r)ˣ) :
+theorem cgl_units_reduction_fiber_le {d r : ℕ} [NeZero (d * r)] [NeZero r] (b : (ZMod r)ˣ) :
     (Finset.univ.filter (fun a ↦ ZMod.unitsMap (dvd_mul_left r d) a = b)).card ≤ d := by
   classical
   let u := ZMod.unitsMap (dvd_mul_left r d)
   let S := Finset.univ.filter (fun a ↦ u a = b)
   change S.card ≤ d
-  refine (Finset.card_le_card_of_injOn (s := S) (t := Finset.range d)
-    (fun a : (ZMod (d * r))ˣ ↦ a.val.val / r) ?_ ?_).trans_eq (Finset.card_range d)
+  refine
+    (Finset.card_le_card_of_injOn (s := S) (t := Finset.range d)
+          (fun a : (ZMod (d * r))ˣ ↦ a.val.val / r) ?_ ?_).trans_eq
+      (Finset.card_range d)
   · intro a _
-    exact Finset.mem_range.mpr
-      ((Nat.div_lt_iff_lt_mul (NeZero.pos r)).mpr (ZMod.val_lt a.val))
+    exact Finset.mem_range.mpr ((Nat.div_lt_iff_lt_mul (NeZero.pos r)).mpr (ZMod.val_lt a.val))
   · intro a ha c hc he
     change a.val.val / r = c.val.val / r at he
     have hres (x : (ZMod (d * r))ˣ) (hx : x ∈ S) : x.val.val % r = b.val.val := by
-      have hu : (x.val.cast : ZMod r) = b.val :=
-        congrArg Units.val (Finset.mem_filter.mp hx).2
+      have hu : (x.val.cast : ZMod r) = b.val := congrArg Units.val (Finset.mem_filter.mp hx).2
       rw [← ZMod.natCast_zmod_val x.val, ZMod.cast_natCast (dvd_mul_left r d)] at hu
       exact (ZMod.val_natCast r x.val.val).symm.trans (congrArg ZMod.val hu)
     apply Units.val_injective
@@ -3857,26 +3853,28 @@ theorem cgl_units_reduction_fiber_le {d r : ℕ} [NeZero (d * r)] [NeZero r]
 /-- With Poisson normalization the reduced Fourier energy costs at most
 the reciprocal of the reduced modulus. -/
 theorem cgl_gauss_block_normalized_le {d r : ℕ} [NeZero (d * r)] [NeZero r]
-    (ρ : DirichletCharacter ℂ (d * r)) (V : Finset ℤ) (a : ℝ → ℂ)
-    {B : ℝ} (hB : 0 ≤ B) :
+    (ρ : DirichletCharacter ℂ (d * r)) (V : Finset ℤ) (a : ℝ → ℂ) {B : ℝ} (hB : 0 ≤ B) :
     let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
     let U := S.image (fun k ↦ k / (d : ℤ))
-    (∀ χ : DirichletCharacter ℂ r, ρ = DirichletCharacter.changeLevel (dvd_mul_left r d) χ →
-      ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 ≤ B) →
-    ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
-      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2 /
-        ((d * r : ℕ) : ℝ) ^ 2 ≤ B / (r : ℝ) := by
+    (∀ χ : DirichletCharacter ℂ r,
+        ρ = DirichletCharacter.changeLevel (dvd_mul_left r d) χ →
+          ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 ≤ B) →
+      ‖∑ k ∈ S,
+                a ((k : ℝ) / (d * r : ℕ)) *
+                  gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^
+            2 /
+          ((d * r : ℕ) : ℝ) ^ 2 ≤
+        B / (r : ℝ) := by
   intro S U h
   let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
   have hC : (C : ℝ) ≤ d := Nat.cast_le.mpr (cgl_units_reduction_fiber_le (d := d) (r := r) 1)
   have hb := cgl_gauss_block_le_of_reduced ρ V a hB h
-  have hd : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr
-    (fun hz ↦ NeZero.ne (d * r) (by rw [hz, zero_mul]))
+  have hd : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (fun hz ↦ NeZero.ne (d * r) (by rw [hz, zero_mul]))
   have hr : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne r)
   have hc : (C : ℝ) ^ 2 * (r : ℝ) * B ≤ (d : ℝ) ^ 2 * (r : ℝ) * B :=
     mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Nat.cast_nonneg _) hC 2)
-        (Nat.cast_nonneg _)) hB
+      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Nat.cast_nonneg _) hC 2) (Nat.cast_nonneg _))
+      hB
   refine (div_le_div_of_nonneg_right (hb.trans hc) (sq_nonneg _)).trans_eq ?_
   rw [Nat.cast_mul]
   field_simp [hd, hr]
@@ -5874,8 +5872,7 @@ theorem scaled_phase_fourier_height_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc
 
 /-- Frequencies with the same sign as the height difference cannot be
 stationary on the cutoff. Their slopes dominate both frequency and height. -/
-theorem cgl_logFourier_same_sign_slope {t v y : ℝ} (hy : y ∈ Set.Icc (1 : ℝ) 2)
-    (hsgn : 0 ≤ t * v) :
+theorem cgl_logFourier_same_sign_slope {t v y : ℝ} (hy : y ∈ Set.Icc (1 : ℝ) 2) (hsgn : 0 ≤ t * v) :
     |t| / 2 + |2 * Real.pi * v| ≤ |deriv (logFourierPhase t v) y| := by
   have hy₀ := zero_lt_one.trans_le hy.1
   rw [(hasDerivAt_logFourierPhase t v hy₀).deriv, ← neg_add', abs_neg]
@@ -5884,8 +5881,10 @@ theorem cgl_logFourier_same_sign_slope {t v y : ℝ} (hy : y ∈ Set.Icc (1 : �
     apply (abs_add_eq_add_abs_iff _ _).2
     rcases mul_nonneg_iff.mp hsgn with h | h
     · exact Or.inl ⟨mul_nonneg h.1 (inv_nonneg.mpr hy₀.le), mul_nonneg hp h.2⟩
-    · exact Or.inr ⟨mul_nonpos_of_nonpos_of_nonneg h.1 (inv_nonneg.mpr hy₀.le),
-        mul_nonpos_of_nonneg_of_nonpos hp h.2⟩
+    · exact
+        Or.inr
+          ⟨mul_nonpos_of_nonpos_of_nonneg h.1 (inv_nonneg.mpr hy₀.le),
+            mul_nonpos_of_nonneg_of_nonpos hp h.2⟩
   rw [ha, ← div_eq_mul_inv, abs_div, abs_of_pos hy₀]
   exact add_le_add (div_le_div_of_nonneg_left (abs_nonneg _) hy₀ hy.2) le_rfl
 
@@ -5893,21 +5892,19 @@ theorem cgl_logFourier_same_sign_slope {t v y : ℝ} (hy : y ∈ Set.Icc (1 : �
 decay in the sum of the height difference and the Fourier slope. -/
 theorem cgl_logFourier_same_sign_le {t v C D : ℝ} (hsgn : 0 ≤ t * v)
     (hpos : 0 < |t| / 2 + |2 * Real.pi * v|) (w w' : ℝ → ℂ)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
-    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C)
-    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
+    (hC : 0 ≤ C) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
       (4 * C + D) / (|t| / 2 + |2 * Real.pi * v|) := by
   simpa only [show (2 : ℝ) - 1 = 1 by norm_num only, mul_one] using
     logFourier_far_bound (by norm_num only : (1 : ℝ) ≤ 2) hpos
-      (fun _ hx ↦ zero_lt_one.trans_le hx.1)
-      (fun _ hx ↦ cgl_logFourier_same_sign_slope hx hsgn) w w' hw hw' hC hamp hder
+      (fun _ hx ↦ zero_lt_one.trans_le hx.1) (fun _ hx ↦ cgl_logFourier_same_sign_slope hx hsgn) w
+      w' hw hw' hC hamp hder
 
 /-- The scaled Fourier coefficient has inverse-slope decay at nonzero
 frequencies of the same sign as the height difference. -/
-theorem cgl_scaled_fourier_same_sign_le (w : ℝ → ℝ)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) {L C D t ξ : ℝ} (hL : 0 < L)
-    (hsgn : 0 ≤ t * ξ) (hξ : ξ ≠ 0) (f : SchwartzMap ℝ ℂ)
+theorem cgl_scaled_fourier_same_sign_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0)
+    {L C D t ξ : ℝ} (hL : 0 < L) (hsgn : 0 ≤ t * ξ) (hξ : ξ ≠ 0) (f : SchwartzMap ℝ ℂ)
     (hf : ∀ x : ℝ, f x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-(t * Real.log x) : ℝ) * Complex.I))
     (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C)
@@ -5925,15 +5922,13 @@ theorem cgl_scaled_fourier_same_sign_le (w : ℝ → ℝ)
   simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hL.le, Complex.norm_exp,
     Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero, Real.exp_zero,
     mul_one]
-  exact mul_le_mul_of_nonneg_left
-    (cgl_logFourier_same_sign_le hs hp _ w' hw hw' hC hamp hder) hL.le
+  exact mul_le_mul_of_nonneg_left (cgl_logFourier_same_sign_le hs hp _ w' hw hw' hC hamp hder) hL.le
 
 /-- At a positive stationary center the rescaled phase has the
 frequency-independent profile `t * (z - 1 - log z)`. -/
 theorem cgl_phase_at_stationary_scale {t v y z : ℝ} (hy : 0 < y) (hz : 0 < z)
     (hstat : -(2 * Real.pi * v) * y = t) :
-    logFourierPhase t v (y * z) =
-      logFourierPhase t v y + t * (z - 1 - Real.log z) := by
+    logFourierPhase t v (y * z) = logFourierPhase t v y + t * (z - 1 - Real.log z) := by
   unfold logFourierPhase
   rw [Real.log_mul hy.ne' hz.ne']
   linear_combination (z - 1) * hstat
@@ -5942,9 +5937,9 @@ theorem cgl_phase_at_stationary_scale {t v y z : ℝ} (hy : 0 < y) (hz : 0 < z)
 dependence into `t * log |v|` and a term depending only on the height. -/
 theorem cgl_phase_stationary_value {t v : ℝ} (h : t * v < 0) :
     let y := -t / (2 * Real.pi * v)
-    0 < y ∧ -(2 * Real.pi * v) * y = t ∧
-      logFourierPhase t v y =
-        t * (1 - Real.log |t| + Real.log (2 * Real.pi) + Real.log |v|) := by
+    0 < y ∧
+      -(2 * Real.pi * v) * y = t ∧
+      logFourierPhase t v y = t * (1 - Real.log |t| + Real.log (2 * Real.pi) + Real.log |v|) := by
   intro y
   have hπ : 0 < 2 * Real.pi := mul_pos zero_lt_two Real.pi_pos
   have ht : t ≠ 0 := left_ne_zero_of_mul h.ne
@@ -5996,12 +5991,14 @@ theorem cgl_stationary_integral_factor {t v : ℝ} (h : t * v < 0) (w : ℝ → 
 quadratic term and a cubic error bounded by twice the cube of the displacement. -/
 theorem cgl_stationary_profile_error {u : ℝ} (hu : |u| ≤ 1 / 2) :
     |u - Real.log (1 + u) - u ^ 2 / 2| ≤ 2 * |u| ^ 3 := by
-  have h := Real.abs_log_sub_add_sum_range_le (x := -u)
-    (by rw [abs_neg]; exact hu.trans_lt (by norm_num only)) 2
+  have h :=
+    Real.abs_log_sub_add_sum_range_le (x := -u)
+      (by
+        rw [abs_neg]; exact hu.trans_lt (by norm_num only))
+      2
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.cast_zero, Nat.cast_one,
     zero_add, one_add_one_eq_two, pow_one, div_one, neg_sq, sub_neg_eq_add, abs_neg] at h
-  have he : u - Real.log (1 + u) - u ^ 2 / 2 =
-      -(-u + u ^ 2 / 2 + Real.log (1 + u)) := by ring
+  have he : u - Real.log (1 + u) - u ^ 2 / 2 = -(-u + u ^ 2 / 2 + Real.log (1 + u)) := by ring
   rw [he, abs_neg]
   refine h.trans ?_
   have hp : 0 < 1 - |u| := by linarith only [hu]
@@ -6009,29 +6006,31 @@ theorem cgl_stationary_profile_error {u : ℝ} (hu : |u| ≤ 1 / 2) :
   have hden : 1 ≤ 2 * (1 - |u|) := by linarith only [hu]
   calc
     _ = |u| ^ 3 * 1 := by rw [mul_one]
-    _ ≤ |u| ^ 3 * (2 * (1 - |u|)) :=
-      mul_le_mul_of_nonneg_left hden (pow_nonneg (abs_nonneg _) _)
+    _ ≤ |u| ^ 3 * (2 * (1 - |u|)) := mul_le_mul_of_nonneg_left hden (pow_nonneg (abs_nonneg _) _)
     _ = _ := by ring
 
 /-- Replace the centered exponential by its quadratic oscillation with
 pointwise error at most twice the cubic displacement times the height. -/
 theorem cgl_stationary_exp_error (t : ℝ) {u : ℝ} (hu : |u| ≤ 1 / 2) :
     ‖Complex.exp (Complex.I * (t * (u - Real.log (1 + u)) : ℝ)) -
-      Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))‖ ≤ 2 * |t| * |u| ^ 3 := by
+          Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))‖ ≤
+      2 * |t| * |u| ^ 3 := by
   let a := t * (u - Real.log (1 + u))
   let b := t * (u ^ 2 / 2)
-  have he : Complex.exp (Complex.I * (a : ℂ)) - Complex.exp (Complex.I * (b : ℂ)) =
-      Complex.exp (Complex.I * (b : ℂ)) *
-        (Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1) := by
+  have he :
+    Complex.exp (Complex.I * (a : ℂ)) - Complex.exp (Complex.I * (b : ℂ)) =
+      Complex.exp (Complex.I * (b : ℂ)) * (Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1) := by
     rw [mul_sub, ← Complex.exp_add, Complex.ofReal_sub, ← mul_add, mul_one]
     congr 2
     ring
   change ‖Complex.exp (Complex.I * (a : ℂ)) - Complex.exp (Complex.I * (b : ℂ))‖ ≤ _
-  rw [he, norm_mul, Complex.norm_exp, Complex.mul_re, Complex.I_re, Complex.I_im,
-    Complex.ofReal_im, zero_mul, one_mul, sub_zero, Real.exp_zero, one_mul]
+  rw [he, norm_mul, Complex.norm_exp, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im,
+    zero_mul, one_mul, sub_zero, Real.exp_zero, one_mul]
   refine (Real.norm_exp_I_mul_ofReal_sub_one_le (x := a - b)).trans ?_
-  rw [Real.norm_eq_abs, show a - b = t * (u - Real.log (1 + u) - u ^ 2 / 2) by
-    dsimp only [a, b]; ring, abs_mul]
+  rw [Real.norm_eq_abs,
+    show a - b = t * (u - Real.log (1 + u) - u ^ 2 / 2) by
+      dsimp only [a, b]; ring,
+    abs_mul]
   calc
     _ ≤ |t| * (2 * |u| ^ 3) :=
       mul_le_mul_of_nonneg_left (cgl_stationary_profile_error hu) (abs_nonneg _)
@@ -6039,28 +6038,34 @@ theorem cgl_stationary_exp_error (t : ℝ) {u : ℝ} (hu : |u| ≤ 1 / 2) :
 
 /-- Integrate the quadratic approximation on a centered interval with bounded
 amplitude. The error is proportional to the fourth power of its radius. -/
-theorem cgl_stationary_integral_error (t : ℝ) {δ C : ℝ} (hδ : 0 ≤ δ) (hδ₂ : δ ≤ 1 / 2)
-    (hC : 0 ≤ C) (w : ℝ → ℂ) (hw : Continuous w) (hamp : ∀ u ∈ Set.Icc (-δ) δ, ‖w u‖ ≤ C) :
+theorem cgl_stationary_integral_error (t : ℝ) {δ C : ℝ} (hδ : 0 ≤ δ) (hδ₂ : δ ≤ 1 / 2) (hC : 0 ≤ C)
+    (w : ℝ → ℂ) (hw : Continuous w) (hamp : ∀ u ∈ Set.Icc (-δ) δ, ‖w u‖ ≤ C) :
     let a (u : ℝ) := w u * Complex.exp (Complex.I * (t * (u - Real.log (1 + u)) : ℝ))
     let b (u : ℝ) := w u * Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))
     ‖(∫ u in (-δ)..δ, a u) - (∫ u in (-δ)..δ, b u)‖ ≤ 4 * C * |t| * δ ^ 4 := by
   intro a b
   have hab : -δ ≤ δ := neg_le_self hδ
   have hlog : ContinuousOn (fun u : ℝ ↦ Real.log (1 + u)) (Set.uIcc (-δ) δ) :=
-    (continuous_const.add continuous_id).continuousOn.log (fun u hu ↦ by
-      rw [Set.uIcc_of_le hab] at hu
-      have h := hu.1
-      change (1 : ℝ) + u ≠ 0
-      linarith only [h, hδ₂])
+    (continuous_const.add continuous_id).continuousOn.log
+      (fun u hu ↦ by
+        rw [Set.uIcc_of_le hab] at hu
+        have h := hu.1
+        change (1 : ℝ) + u ≠ 0
+        linarith only [h, hδ₂])
   have ha : ContinuousOn a (Set.uIcc (-δ) δ) :=
-    hw.continuousOn.mul (Complex.continuous_exp.continuousOn.comp
-      (continuous_const.continuousOn.mul (Complex.continuous_ofReal.continuousOn.comp
-        (continuous_const.continuousOn.mul (continuous_id.continuousOn.sub hlog))
-        (Set.mapsTo_univ _ _)))
-      (Set.mapsTo_univ _ _))
+    hw.continuousOn.mul
+      (Complex.continuous_exp.continuousOn.comp
+        (continuous_const.continuousOn.mul
+          (Complex.continuous_ofReal.continuousOn.comp
+            (continuous_const.continuousOn.mul (continuous_id.continuousOn.sub hlog))
+            (Set.mapsTo_univ _ _)))
+        (Set.mapsTo_univ _ _))
   have hb : Continuous b :=
-    hw.mul (Complex.continuous_exp.comp (continuous_const.mul
-      (Complex.continuous_ofReal.comp (continuous_const.mul ((continuous_id.pow 2).div_const 2)))))
+    hw.mul
+      (Complex.continuous_exp.comp
+        (continuous_const.mul
+          (Complex.continuous_ofReal.comp
+            (continuous_const.mul ((continuous_id.pow 2).div_const 2)))))
   rw [← intervalIntegral.integral_sub ha.intervalIntegrable (hb.intervalIntegrable (-δ) δ)]
   have hbound (u : ℝ) (hu : u ∈ Set.uIoc (-δ) δ) : ‖a u - b u‖ ≤ C * (2 * |t| * δ ^ 3) := by
     have hu' := Set.uIoc_subset_uIcc hu
@@ -6068,66 +6073,64 @@ theorem cgl_stationary_integral_error (t : ℝ) {δ C : ℝ} (hδ : 0 ≤ δ) (h
     have huδ : |u| ≤ δ := abs_le.mpr hu'
     dsimp only [a, b]
     rw [← mul_sub, norm_mul]
-    refine mul_le_mul (hamp u hu') ((cgl_stationary_exp_error t (huδ.trans hδ₂)).trans ?_)
-      (norm_nonneg _) hC
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) huδ 3)
-      (mul_nonneg zero_le_two (abs_nonneg _))
+    refine
+      mul_le_mul (hamp u hu') ((cgl_stationary_exp_error t (huδ.trans hδ₂)).trans ?_)
+        (norm_nonneg _) hC
+    exact
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) huδ 3)
+        (mul_nonneg zero_le_two (abs_nonneg _))
   refine (intervalIntegral.norm_integral_le_of_norm_le_const hbound).trans_eq ?_
   rw [abs_of_nonneg (sub_nonneg.mpr hab)]
   ring
 
 /-- On a cutoff subinterval at distance at least `δ` from the stationary
 point, integration by parts bounds the integral by the inverse minimum slope. -/
-theorem cgl_stationary_outer_le {t v y a b δ C D : ℝ}
-    (hy : y ∈ Set.Icc (1 : ℝ) 2) (hs : deriv (logFourierPhase t v) y = 0)
-    (ht : t ≠ 0) (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) (hδ : 0 < δ)
-    (hgap : ∀ x ∈ Set.Icc a b, δ ≤ |x - y|) (w w' : ℝ → ℂ)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
-    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C)
-    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+theorem cgl_stationary_outer_le {t v y a b δ C D : ℝ} (hy : y ∈ Set.Icc (1 : ℝ) 2)
+    (hs : deriv (logFourierPhase t v) y = 0) (ht : t ≠ 0) (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2)
+    (hδ : 0 < δ) (hgap : ∀ x ∈ Set.Icc a b, δ ≤ |x - y|) (w w' : ℝ → ℂ)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
+    (hC : 0 ≤ C) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
       (4 * C + D * (b - a)) / (|t| * δ / 4) := by
-  have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 :=
-    fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
-  have hgrad (x : ℝ) (hx : x ∈ Set.Icc a b) :
-      |t| * δ / 4 ≤ |deriv (logFourierPhase t v) x| := by
+  have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 := fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
+  have hgrad (x : ℝ) (hx : x ∈ Set.Icc a b) : |t| * δ / 4 ≤ |deriv (logFourierPhase t v) x| := by
     have h := logFourier_slope_separation t v hy (hsub hx)
     rw [hs, sub_zero] at h
-    exact (div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (hgap x hx) (abs_nonneg _)) (by norm_num only)).trans h
-  exact logFourier_far_bound hab
-    (div_pos (mul_pos (abs_pos.mpr ht) hδ) (by norm_num only))
-    (fun _ hx ↦ zero_lt_one.trans_le (hsub hx).1) hgrad w w'
-    (fun x hx ↦ hw x (hsub hx)) (hw'.mono hsub) hC
-    (fun x hx ↦ hamp x (hsub hx)) (fun x hx ↦ hder x (hsub hx))
+    exact
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hgap x hx) (abs_nonneg _))
+            (by norm_num only)).trans
+        h
+  exact
+    logFourier_far_bound hab (div_pos (mul_pos (abs_pos.mpr ht) hδ) (by norm_num only))
+      (fun _ hx ↦ zero_lt_one.trans_le (hsub hx).1) hgrad w w' (fun x hx ↦ hw x (hsub hx))
+      (hw'.mono hsub) hC (fun x hx ↦ hamp x (hsub hx)) (fun x hx ↦ hder x (hsub hx))
 
 /-- Restrict a cutoff integral to the interval of radius `δ` about an
 interior stationary point. The two omitted intervals are bounded together. -/
-theorem cgl_stationary_neighborhood_le {t v y δ C D : ℝ}
-    (h₁ : 1 ≤ y - δ) (h₂ : y + δ ≤ 2) (hδ : 0 < δ)
-    (hs : deriv (logFourierPhase t v) y = 0) (ht : t ≠ 0)
-    (w w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
-    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
-    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+theorem cgl_stationary_neighborhood_le {t v y δ C D : ℝ} (h₁ : 1 ≤ y - δ) (h₂ : y + δ ≤ 2)
+    (hδ : 0 < δ) (hs : deriv (logFourierPhase t v) y = 0) (ht : t ≠ 0) (w w' : ℝ → ℂ)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
+    (hC : 0 ≤ C) (hD : 0 ≤ D) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     let F (x : ℝ) := w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)
-    ‖(∫ x in (1 : ℝ)..2, F x) - (∫ x in (y - δ)..(y + δ), F x)‖ ≤
-      (8 * C + D) / (|t| * δ / 4) := by
+    ‖(∫ x in (1 : ℝ)..2, F x) - (∫ x in (y - δ)..(y + δ), F x)‖ ≤ (8 * C + D) / (|t| * δ / 4) := by
   intro F
-  have hy : y ∈ Set.Icc (1 : ℝ) 2 :=
-    ⟨by linarith only [h₁, hδ], by linarith only [h₂, hδ]⟩
-  have hl := cgl_stationary_outer_le hy hs ht h₁ le_rfl (by linarith only [h₂, hδ]) hδ
-    (fun x hx ↦ le_trans (by linarith only [hx.2] : δ ≤ -(x - y)) (neg_le_abs _))
-    w w' hw hw' hC hamp hder
-  have hr := cgl_stationary_outer_le hy hs ht h₂ (by linarith only [h₁, hδ]) le_rfl hδ
-    (fun x hx ↦ le_trans (by linarith only [hx.1] : δ ≤ x - y) (le_abs_self _))
-    w w' hw hw' hC hamp hder
+  have hy : y ∈ Set.Icc (1 : ℝ) 2 := ⟨by linarith only [h₁, hδ], by linarith only [h₂, hδ]⟩
+  have hl :=
+    cgl_stationary_outer_le hy hs ht h₁ le_rfl (by linarith only [h₂, hδ]) hδ
+      (fun x hx ↦ le_trans (by linarith only [hx.2] : δ ≤ -(x - y)) (neg_le_abs _)) w w' hw hw' hC
+      hamp hder
+  have hr :=
+    cgl_stationary_outer_le hy hs ht h₂ (by linarith only [h₁, hδ]) le_rfl hδ
+      (fun x hx ↦ le_trans (by linarith only [hx.1] : δ ≤ x - y) (le_abs_self _)) w w' hw hw' hC
+      hamp hder
   have hc : ContinuousOn F (Set.Icc 1 2) := by
     refine (fun x hx ↦ ?_)
     have hx₀ : 0 < x := zero_lt_one.trans_le hx.1
     apply ContinuousAt.continuousWithinAt
     exact (hw x hx).continuousAt.mul (hasDerivAt_logFourierExp t v hx₀).continuousAt
   have hi {a b : ℝ} (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) :
-      IntervalIntegrable F MeasureTheory.volume a b := by
+    IntervalIntegrable F MeasureTheory.volume a b := by
     apply ContinuousOn.intervalIntegrable
     rw [Set.uIcc_of_le hab]
     exact hc.mono (fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩)
@@ -6135,8 +6138,8 @@ theorem cgl_stationary_neighborhood_le {t v y δ C D : ℝ}
   have hleft := hi h₁ le_rfl (hm.trans h₂)
   have hmid := hi hm h₁ h₂
   have hright := hi h₂ (h₁.trans hm) le_rfl
-  rw [← intervalIntegral.integral_add_adjacent_intervals (hleft.trans hmid) hright,
-    ← intervalIntegral.integral_add_adjacent_intervals hleft hmid, add_right_comm,
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hleft.trans hmid) hright, ←
+    intervalIntegral.integral_add_adjacent_intervals hleft hmid, add_right_comm,
     add_sub_cancel_right]
   refine (norm_add_le _ _).trans ((add_le_add hl hr).trans ?_)
   rw [← add_div]
@@ -6146,20 +6149,18 @@ theorem cgl_stationary_neighborhood_le {t v y δ C D : ℝ}
 
 /-- Combine the quadratic approximation near an interior stationary point
 with the inverse-slope bounds for the two outer intervals. -/
-theorem cgl_stationary_quadratic_le {t v δ C D : ℝ} (h : t * v < 0)
-    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
-    (w w' : ℝ → ℂ) (hc : Continuous w)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+theorem cgl_stationary_quadratic_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
+    (w w' : ℝ → ℂ) (hc : Continuous w) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     let y := -t / (2 * Real.pi * v)
     let p := logFourierPhase t v y
-    1 ≤ y - y * δ → y + y * δ ≤ 2 →
-    ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
-        (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
-          (∫ u in (-δ)..δ,
-            w (y + y * u) * Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))‖ ≤
-      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) := by
+    1 ≤ y - y * δ →
+      y + y * δ ≤ 2 →
+      ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
+            (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+              (∫ u in (-δ)..δ, w (y + y * u) * Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))‖ ≤
+        (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) := by
   intro y p h₁ h₂
   obtain ⟨hy, hsy, _⟩ := cgl_phase_stationary_value h
   change 0 < y at hy
@@ -6167,23 +6168,27 @@ theorem cgl_stationary_quadratic_le {t v δ C D : ℝ} (h : t * v < 0)
   have hs : deriv (logFourierPhase t v) y = 0 := by
     rw [(hasDerivAt_logFourierPhase t v hy).deriv, ← hsy]
     rw [neg_mul, neg_mul, neg_neg, mul_assoc, mul_inv_cancel₀ hy.ne', mul_one, sub_self]
-  have ho := cgl_stationary_neighborhood_le h₁ h₂ (mul_pos hy hδ) hs
-    (left_ne_zero_of_mul h.ne) w w' hw hw' hC hD hamp hder
+  have ho :=
+    cgl_stationary_neighborhood_le h₁ h₂ (mul_pos hy hδ) hs (left_ne_zero_of_mul h.ne) w w' hw hw'
+      hC hD hamp hder
   let W (u : ℝ) := w (y + y * u)
   have hW : ∀ u ∈ Set.Icc (-δ) δ, ‖W u‖ ≤ C := by
     intro u hu
-    exact hamp _ ⟨by
-      have hp := mul_le_mul_of_nonneg_left hu.1 hy.le
-      linarith only [hp, h₁], by
-      have hp := mul_le_mul_of_nonneg_left hu.2 hy.le
-      linarith only [hp, h₂]⟩
-  have hn := cgl_stationary_integral_error t hδ.le hδ₂ hC W
-    (hc.comp (continuous_const.add (continuous_const.mul continuous_id))) hW
+    exact
+      hamp _
+        ⟨by
+          have hp := mul_le_mul_of_nonneg_left hu.1 hy.le
+          linarith only [hp, h₁], by
+          have hp := mul_le_mul_of_nonneg_left hu.2 hy.le
+          linarith only [hp, h₂]⟩
+  have hn :=
+    cgl_stationary_integral_error t hδ.le hδ₂ hC W
+      (hc.comp (continuous_const.add (continuous_const.mul continuous_id))) hW
   let F (x : ℝ) := w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)
   let a (u : ℝ) := W u * Complex.exp (Complex.I * (t * (u - Real.log (1 + u)) : ℝ))
   have he :
-      (∫ x in (y - y * δ)..(y + y * δ), F x) =
-        (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) * ∫ u in (-δ)..δ, a u := by
+    (∫ x in (y - y * δ)..(y + y * δ), F x) =
+      (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) * ∫ u in (-δ)..δ, a u := by
     conv_lhs =>
       rw [show y - y * δ = y + y * (-δ) by ring, ← intervalIntegral.smul_integral_comp_add_mul,
         Complex.real_smul]
@@ -6195,8 +6200,7 @@ theorem cgl_stationary_quadratic_le {t v δ C D : ℝ} (h : t * v < 0)
     rw [Set.uIcc_of_le (neg_le_self hδ.le)] at hu
     have hu₀ : 0 < 1 + u := by linarith only [hu.1, hδ₂]
     have hphase := cgl_phase_at_stationary_scale hy hu₀ hsy
-    rw [show y * (1 + u) = y + y * u by ring,
-      show 1 + u - 1 = u by ring] at hphase
+    rw [show y * (1 + u) = y + y * u by ring, show 1 + u - 1 = u by ring] at hphase
     change logFourierPhase t v (y + y * u) = p + t * (u - Real.log (1 + u)) at hphase
     dsimp only [F, a, W]
     rw [hphase, Complex.ofReal_add, add_mul, Complex.exp_add, mul_left_comm,
@@ -6204,48 +6208,47 @@ theorem cgl_stationary_quadratic_le {t v δ C D : ℝ} (h : t * v < 0)
   refine (norm_sub_le_norm_sub_add_norm_sub _ (∫ x in (y - y * δ)..(y + y * δ), F x) _).trans ?_
   apply add_le_add ho
   rw [he, ← mul_sub, norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hy.le,
-    Complex.norm_exp, Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul,
-    sub_zero, Real.exp_zero, mul_one]
+    Complex.norm_exp, Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero,
+    Real.exp_zero, mul_one]
   exact mul_le_mul_of_nonneg_left hn hy.le
 
 /-- Freeze the amplitude of the centered quadratic oscillation at the
 stationary point. The error is quadratic in the relative radius. -/
-theorem cgl_quadratic_amplitude_error {t y δ D : ℝ} (hy : 0 < y) (hδ : 0 ≤ δ)
-    (h₁ : 1 ≤ y - y * δ) (h₂ : y + y * δ ≤ 2) (hD : 0 ≤ D)
-    (w w' : ℝ → ℂ) (hc : Continuous w)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
-    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+theorem cgl_quadratic_amplitude_error {t y δ D : ℝ} (hy : 0 < y) (hδ : 0 ≤ δ) (h₁ : 1 ≤ y - y * δ)
+    (h₂ : y + y * δ ≤ 2) (hD : 0 ≤ D) (w w' : ℝ → ℂ) (hc : Continuous w)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     let e (u : ℝ) := Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))
-    ‖(∫ u in (-δ)..δ, w (y + y * u) * e u) - w y * (∫ u in (-δ)..δ, e u)‖ ≤
-      2 * D * y * δ ^ 2 := by
+    ‖(∫ u in (-δ)..δ, w (y + y * u) * e u) - w y * (∫ u in (-δ)..δ, e u)‖ ≤ 2 * D * y * δ ^ 2 := by
   intro e
   have hab : -δ ≤ δ := neg_le_self hδ
   have hyδ : 0 ≤ y * δ := mul_nonneg hy.le hδ
   have hyI : y ∈ Set.Icc (1 : ℝ) 2 := ⟨by linarith only [h₁, hyδ], by linarith only [h₂, hyδ]⟩
   have he : Continuous e :=
-    Complex.continuous_exp.comp (continuous_const.mul
-      (Complex.continuous_ofReal.comp (continuous_const.mul ((continuous_id.pow 2).div_const 2))))
+    Complex.continuous_exp.comp
+      (continuous_const.mul
+        (Complex.continuous_ofReal.comp (continuous_const.mul ((continuous_id.pow 2).div_const 2))))
   have ha : Continuous (fun u ↦ w (y + y * u) * e u) :=
     (hc.comp (continuous_const.add (continuous_const.mul continuous_id))).mul he
   have hb : Continuous (fun u ↦ w y * e u) := continuous_const.mul he
-  rw [← intervalIntegral.integral_const_mul,
-    ← intervalIntegral.integral_sub (ha.intervalIntegrable (-δ) δ)
-      (hb.intervalIntegrable (-δ) δ)]
+  rw [← intervalIntegral.integral_const_mul, ←
+    intervalIntegral.integral_sub (ha.intervalIntegrable (-δ) δ) (hb.intervalIntegrable (-δ) δ)]
   have hpoint (u : ℝ) (hu : u ∈ Set.uIoc (-δ) δ) :
-      ‖w (y + y * u) * e u - w y * e u‖ ≤ D * (y * δ) := by
+    ‖w (y + y * u) * e u - w y * e u‖ ≤ D * (y * δ) := by
     have hu' := Set.uIoc_subset_uIcc hu
     rw [Set.uIcc_of_le hab] at hu'
-    have hx : y + y * u ∈ Set.Icc (1 : ℝ) 2 := ⟨by
-      have h := mul_le_mul_of_nonneg_left hu'.1 hy.le
-      linarith only [h, h₁], by
-      have h := mul_le_mul_of_nonneg_left hu'.2 hy.le
-      linarith only [h, h₂]⟩
-    have h := (convex_Icc (1 : ℝ) 2).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun x hx ↦ (hw x hx).hasDerivWithinAt) hder hyI hx
+    have hx : y + y * u ∈ Set.Icc (1 : ℝ) 2 :=
+      ⟨by
+        have h := mul_le_mul_of_nonneg_left hu'.1 hy.le
+        linarith only [h, h₁], by
+        have h := mul_le_mul_of_nonneg_left hu'.2 hy.le
+        linarith only [h, h₂]⟩
+    have h :=
+      (convex_Icc (1 : ℝ) 2).norm_image_sub_le_of_norm_hasDerivWithin_le
+        (fun x hx ↦ (hw x hx).hasDerivWithinAt) hder hyI hx
     rw [← sub_mul, norm_mul]
     have hen : ‖e u‖ = 1 := by
-      simp only [e, Complex.norm_exp, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
-        zero_mul, mul_zero, sub_zero, Real.exp_zero]
+      simp only [e, Complex.norm_exp, Complex.mul_re, Complex.I_re, Complex.ofReal_im, zero_mul,
+        mul_zero, sub_zero, Real.exp_zero]
     rw [hen, mul_one]
     refine h.trans ?_
     rw [add_sub_cancel_left, Real.norm_eq_abs, abs_mul, abs_of_pos hy]
@@ -6256,20 +6259,19 @@ theorem cgl_quadratic_amplitude_error {t y δ D : ℝ} (hy : 0 < y) (hδ : 0 ≤
 
 /-- Approximate the cutoff integral by the stationary phase times the
 amplitude at the stationary center and a truncated Fresnel integral. -/
-theorem cgl_stationary_fresnel_le {t v δ C D : ℝ} (h : t * v < 0)
-    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
-    (w w' : ℝ → ℂ) (hc : Continuous w)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+theorem cgl_stationary_fresnel_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
+    (w w' : ℝ → ℂ) (hc : Continuous w) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     let y := -t / (2 * Real.pi * v)
     let p := logFourierPhase t v y
-    1 ≤ y - y * δ → y + y * δ ≤ 2 →
-    ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
-        (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
-          (w y * ∫ u in (-δ)..δ, Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))‖ ≤
-      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
-        y * (2 * D * y * δ ^ 2) := by
+    1 ≤ y - y * δ →
+      y + y * δ ≤ 2 →
+      ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
+            (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+              (w y * ∫ u in (-δ)..δ, Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))‖ ≤
+        (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
+          y * (2 * D * y * δ ^ 2) := by
   intro y p h₁ h₂
   have hy : 0 < y := (cgl_phase_stationary_value h).1
   let e (u : ℝ) := Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))
@@ -6282,20 +6284,19 @@ theorem cgl_stationary_fresnel_le {t v δ C D : ℝ} (h : t * v < 0)
   rw [← mul_sub, norm_mul]
   have hK : ‖K‖ = y := by
     simp only [K, norm_mul, Complex.norm_real, Real.norm_of_nonneg hy.le, Complex.norm_exp,
-      Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero,
-      Real.exp_zero, mul_one]
+      Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero, Real.exp_zero,
+      mul_one]
   rw [hK]
   exact mul_le_mul_of_nonneg_left hf hy.le
 
 /-- The quadratic phase has derivative `i t x` times the oscillation. -/
 private theorem cgl_hasDerivAt_quadratic_exp (t x : ℝ) :
     HasDerivAt (fun u : ℝ ↦ Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))
-      (Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ)) *
-        (Complex.I * ((t * x : ℝ) : ℂ))) x := by
+      (Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ)) * (Complex.I * ((t * x : ℝ) : ℂ))) x := by
   have h := (((hasDerivAt_pow 2 x).div_const 2).const_mul t).ofReal_comp.const_mul Complex.I
   convert (Complex.hasDerivAt_exp _).comp x h using 1 <;>
-    norm_num only [Function.comp_def, Nat.cast_ofNat, Nat.reduceSub, pow_one,
-      mul_div_cancel_left₀, two_ne_zero]
+    norm_num only [Function.comp_def, Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_div_cancel_left₀,
+      two_ne_zero]
 
 /-- Differentiate the complex quadratic exponential, including damping. -/
 private theorem cgl_hasDerivAt_complex_quad (z : ℂ) (x : ℝ) :
@@ -6303,14 +6304,12 @@ private theorem cgl_hasDerivAt_complex_quad (z : ℂ) (x : ℝ) :
       (Complex.exp (z * (x ^ 2 / 2 : ℝ)) * (z * (x : ℂ))) x := by
   have h := ((hasDerivAt_pow 2 x).div_const 2).ofReal_comp.const_mul z
   convert (Complex.hasDerivAt_exp _).comp x h using 1 <;>
-    norm_num only [Function.comp_def, Nat.cast_ofNat, Nat.reduceSub, pow_one,
-      mul_div_cancel_left₀, two_ne_zero]
+    norm_num only [Function.comp_def, Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_div_cancel_left₀,
+      two_ne_zero]
 
 /-- A nonpositive real part gives a uniform tail bound for the quadratic exponential. -/
-theorem cgl_quadratic_tail_le {z : ℂ} {a b : ℝ} (hz : z ≠ 0) (hzr : z.re ≤ 0)
-    (ha : 0 < a) (hab : a ≤ b) :
-    ‖∫ x in a..b, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤
-      2 * ‖z‖⁻¹ * a⁻¹ := by
+theorem cgl_quadratic_tail_le {z : ℂ} {a b : ℝ} (hz : z ≠ 0) (hzr : z.re ≤ 0) (ha : 0 < a)
+    (hab : a ≤ b) : ‖∫ x in a..b, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤ 2 * ‖z‖⁻¹ * a⁻¹ := by
   let e (x : ℝ) := Complex.exp (z * (x ^ 2 / 2 : ℝ))
   let c := z⁻¹
   let z₀ (x : ℝ) := c * (x⁻¹ : ℝ)
@@ -6321,36 +6320,36 @@ theorem cgl_quadratic_tail_le {z : ℂ} {a b : ℝ} (hz : z ≠ 0) (hzr : z.re �
   have he : Continuous e :=
     continuous_iff_continuousAt.mpr fun x ↦ (cgl_hasDerivAt_complex_quad z x).continuousAt
   have hg : ContinuousOn g (Set.uIcc a b) :=
-    (continuous_const.continuousOn.mul (Complex.continuous_ofReal.continuousOn.comp
-      ((continuous_id.pow 2).continuousOn.inv₀ (fun x h ↦ pow_ne_zero _ (hx x h).ne'))
-      (Set.mapsTo_univ _ _))).mul he.continuousOn
-  have hd (x : ℝ) (h : x ∈ Set.uIcc a b) :
-      HasDerivAt (fun y ↦ z₀ y * e y) (e x - g x) x := by
+    (continuous_const.continuousOn.mul
+          (Complex.continuous_ofReal.continuousOn.comp
+            ((continuous_id.pow 2).continuousOn.inv₀ (fun x h ↦ pow_ne_zero _ (hx x h).ne'))
+            (Set.mapsTo_univ _ _))).mul
+      he.continuousOn
+  have hd (x : ℝ) (h : x ∈ Set.uIcc a b) : HasDerivAt (fun y ↦ z₀ y * e y) (e x - g x) x := by
     have hz := (hasDerivAt_inv (hx x h).ne').ofReal_comp.const_mul c
     convert hz.mul (cgl_hasDerivAt_complex_quad z x) using 1
     dsimp only [z₀, e, g, c]
     push_cast
     field_simp [hz, Complex.ofReal_ne_zero.mpr (hx x h).ne']
     ring
-  have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
-    ((he.intervalIntegrable a b).sub hg.intervalIntegrable)
+  have hi :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+      ((he.intervalIntegrable a b).sub hg.intervalIntegrable)
   rw [intervalIntegral.integral_sub (he.intervalIntegrable a b) hg.intervalIntegrable] at hi
-  have hsum : (∫ x in a..b, e x) = z₀ b * e b - z₀ a * e a + ∫ x in a..b, g x :=
-    eq_add_of_sub_eq hi
+  have hsum : (∫ x in a..b, e x) = z₀ b * e b - z₀ a * e a + ∫ x in a..b, g x := eq_add_of_sub_eq hi
   have hnorm (x : ℝ) : ‖e x‖ ≤ 1 := by
-    rw [show e x = Complex.exp (z * (x ^ 2 / 2 : ℝ)) from rfl, Complex.norm_exp,
-      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero,
-      ← Real.exp_zero]
-    exact Real.exp_le_exp.mpr
-      (mul_nonpos_of_nonpos_of_nonneg hzr (div_nonneg (sq_nonneg _) zero_le_two))
+    rw [show e x = Complex.exp (z * (x ^ 2 / 2 : ℝ)) from rfl, Complex.norm_exp, Complex.mul_re,
+      Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, ← Real.exp_zero]
+    exact
+      Real.exp_le_exp.mpr
+        (mul_nonpos_of_nonpos_of_nonneg hzr (div_nonneg (sq_nonneg _) zero_le_two))
   have hc : ‖c‖ = ‖z‖⁻¹ := norm_inv _
   have hends (x : ℝ) (hp : 0 < x) : ‖z₀ x * e x‖ ≤ ‖z‖⁻¹ * x⁻¹ := by
     rw [norm_mul]
     refine (mul_le_mul_of_nonneg_left (hnorm x) (norm_nonneg _)).trans_eq ?_
     dsimp only [z₀]
     rw [mul_one, norm_mul, hc, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hp.le)]
-  have hg' :
-      (∫ x in a..b, ‖g x‖) ≤ ‖z‖⁻¹ * (a⁻¹ - b⁻¹) := by
+  have hg' : (∫ x in a..b, ‖g x‖) ≤ ‖z‖⁻¹ * (a⁻¹ - b⁻¹) := by
     let k (x : ℝ) := ‖z‖⁻¹ * (x ^ 2)⁻¹
     have hki : ContinuousOn k (Set.uIcc a b) :=
       continuous_const.continuousOn.mul
@@ -6359,18 +6358,21 @@ theorem cgl_quadratic_tail_le {z : ℂ} {a b : ℝ} (hz : z ≠ 0) (hzr : z.re �
       dsimp only [g, k]
       rw [norm_mul, norm_mul, hc, Complex.norm_real,
         Real.norm_of_nonneg (inv_nonneg.mpr (sq_nonneg _))]
-      exact (mul_le_mul_of_nonneg_left (hnorm x)
-        (mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (inv_nonneg.mpr (sq_nonneg _)))).trans_eq
+      exact
+        (mul_le_mul_of_nonneg_left (hnorm x)
+              (mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (inv_nonneg.mpr (sq_nonneg _)))).trans_eq
           (mul_one _)
-    refine (intervalIntegral.integral_mono_on hab hg.norm.intervalIntegrable hki.intervalIntegrable
-      hgi).trans_eq ?_
+    refine
+      (intervalIntegral.integral_mono_on hab hg.norm.intervalIntegrable hki.intervalIntegrable
+            hgi).trans_eq
+        ?_
     rw [show (∫ x in a..b, k x) = ∫ x in a..b, ‖z‖⁻¹ * (x ^ 2)⁻¹ from rfl,
       intervalIntegral.integral_const_mul]
     apply congrArg (fun v : ℝ ↦ ‖z‖⁻¹ * v)
-    have h' := integral_zpow (a := a) (b := b) (n := -2)
-      (Or.inr ⟨by decide, fun h ↦ (lt_irrefl 0) (hx 0 h)⟩)
-    norm_num only [Int.reduceNeg, Int.reduceAdd, Int.cast_neg, Int.cast_ofNat,
-      zpow_neg, zpow_natCast, Nat.cast_ofNat, zpow_one, pow_one] at h'
+    have h' :=
+      integral_zpow (a := a) (b := b) (n := -2) (Or.inr ⟨by decide, fun h ↦ (lt_irrefl 0) (hx 0 h)⟩)
+    norm_num only [Int.reduceNeg, Int.reduceAdd, Int.cast_neg, Int.cast_ofNat, zpow_neg,
+      zpow_natCast, Nat.cast_ofNat, zpow_one, pow_one] at h'
     convert h' using 1
     · apply intervalIntegral.integral_congr
       intro x _
@@ -6378,19 +6380,24 @@ theorem cgl_quadratic_tail_le {z : ℂ} {a b : ℝ} (hz : z ≠ 0) (hzr : z.re �
     · ring
   change ‖∫ x in a..b, e x‖ ≤ _
   rw [hsum]
-  refine (norm_add_le _ _).trans ((add_le_add (norm_sub_le _ _)
-    (intervalIntegral.norm_integral_le_integral_norm hab)).trans ?_)
+  refine
+    (norm_add_le _ _).trans
+      ((add_le_add (norm_sub_le _ _) (intervalIntegral.norm_integral_le_integral_norm hab)).trans
+        ?_)
   refine (add_le_add (add_le_add (hends b (ha.trans_le hab)) (hends a ha)) hg').trans ?_
   linarith only
+
 /-- For imaginary quadratic coefficient the general tail bound depends
 only on the absolute height. -/
 theorem cgl_fresnel_tail_le {t a b : ℝ} (ht : t ≠ 0) (ha : 0 < a) (hab : a ≤ b) :
-    ‖∫ x in a..b, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤
-      2 * |t|⁻¹ * a⁻¹ := by
-  have h := cgl_quadratic_tail_le (z := Complex.I * (t : ℂ))
-    (mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr ht))
-    (by simp only [Complex.mul_re, Complex.I_re, Complex.ofReal_im, mul_zero, zero_mul,
-      sub_zero, le_refl]) ha hab
+    ‖∫ x in a..b, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
+  have h :=
+    cgl_quadratic_tail_le (z := Complex.I * (t : ℂ))
+      (mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr ht))
+      (by
+        simp only [Complex.mul_re, Complex.I_re, Complex.ofReal_im, mul_zero, zero_mul, sub_zero,
+          le_refl])
+      ha hab
   simpa only [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
     Complex.ofReal_mul, mul_assoc] using h
 
@@ -6398,16 +6405,17 @@ theorem cgl_fresnel_tail_le {t a b : ℝ} (ht : t ≠ 0) (ha : 0 < a) (hab : a �
 from the integral truncated at a positive endpoint satisfies the same tail bound. -/
 theorem exists_cgl_fresnel_limit {t : ℝ} (ht : t ≠ 0) :
     let e (x : ℝ) := Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))
-    ∃ I : ℂ, Filter.Tendsto (fun b : ℝ ↦ ∫ x in (0 : ℝ)..b, e x) Filter.atTop (nhds I) ∧
-      ∀ a > 0, ‖I - ∫ x in (0 : ℝ)..a, e x‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
+    ∃ I : ℂ,
+      Filter.Tendsto (fun b : ℝ ↦ ∫ x in (0 : ℝ)..b, e x) Filter.atTop (nhds I) ∧
+        ∀ a > 0, ‖I - ∫ x in (0 : ℝ)..a, e x‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
   intro e
   let F (b : ℝ) := ∫ x in (0 : ℝ)..b, e x
   have he : Continuous e :=
     continuous_iff_continuousAt.mpr fun x ↦ (cgl_hasDerivAt_quadratic_exp t x).continuousAt
   have htail {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) : ‖F b - F a‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
-    have heq := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
-      (he.intervalIntegrable 0 a)
-      (he.intervalIntegrable a b)
+    have heq :=
+      intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
+        (he.intervalIntegrable 0 a) (he.intervalIntegrable a b)
     change F a + (∫ x in a..b, e x) = F b at heq
     rw [← heq, add_sub_cancel_left]
     exact cgl_fresnel_tail_le ht ha hab
@@ -6440,8 +6448,9 @@ theorem exists_cgl_fresnel_limit {t : ℝ} (ht : t ≠ 0) :
 one-sided error, by evenness of the quadratic oscillation. -/
 theorem exists_cgl_fresnel_symmetric_limit {t : ℝ} (ht : t ≠ 0) :
     let e (x : ℝ) := Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))
-    ∃ I : ℂ, Filter.Tendsto (fun b : ℝ ↦ ∫ x in (-b)..b, e x) Filter.atTop (nhds I) ∧
-      ∀ a > 0, ‖I - ∫ x in (-a)..a, e x‖ ≤ 4 * |t|⁻¹ * a⁻¹ := by
+    ∃ I : ℂ,
+      Filter.Tendsto (fun b : ℝ ↦ ∫ x in (-b)..b, e x) Filter.atTop (nhds I) ∧
+        ∀ a > 0, ‖I - ∫ x in (-a)..a, e x‖ ≤ 4 * |t|⁻¹ * a⁻¹ := by
   intro e
   obtain ⟨I, hI, htI⟩ := exists_cgl_fresnel_limit ht
   have he : Continuous e :=
@@ -6449,8 +6458,9 @@ theorem exists_cgl_fresnel_symmetric_limit {t : ℝ} (ht : t ≠ 0) :
   have hs (b : ℝ) : (∫ x in (-b)..b, e x) = (2 : ℂ) * (∫ x in (0 : ℝ)..b, e x) := by
     have hn := intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := b) e
     simp only [e, neg_sq, neg_zero] at hn
-    rw [← intervalIntegral.integral_add_adjacent_intervals
-      (he.intervalIntegrable (-b) 0) (he.intervalIntegrable 0 b)]
+    rw [←
+      intervalIntegral.integral_add_adjacent_intervals (he.intervalIntegrable (-b) 0)
+        (he.intervalIntegrable 0 b)]
     rw [← hn, two_mul]
   refine ⟨2 * I, ?_, ?_⟩
   · simpa only [hs] using hI.const_mul (2 : ℂ)
@@ -6464,7 +6474,8 @@ theorem exists_cgl_fresnel_symmetric_limit {t : ℝ} (ht : t ≠ 0) :
 value differs from the truncated integral by the uniform quadratic tail. -/
 theorem cgl_damped_gaussian_tail_le {z : ℂ} (hz : z.re < 0) {a : ℝ} (ha : 0 < a) :
     ‖((Real.pi : ℂ) / (-z / 2)) ^ (1 / 2 : ℂ) / 2 -
-      ∫ x in (0 : ℝ)..a, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤ 2 * ‖z‖⁻¹ * a⁻¹ := by
+          ∫ x in (0 : ℝ)..a, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤
+      2 * ‖z‖⁻¹ * a⁻¹ := by
   let e (x : ℝ) := Complex.exp (z * (x ^ 2 / 2 : ℝ))
   have hb : 0 < (-z / 2).re := by
     rw [← Complex.ofReal_ofNat 2, Complex.div_ofReal_re, Complex.neg_re]
@@ -6476,16 +6487,17 @@ theorem cgl_damped_gaussian_tail_le {z : ℂ} (hz : z.re < 0) {a : ℝ} (ha : 0 
     ring
   have hInt : MeasureTheory.Integrable e MeasureTheory.volume := by
     simpa only [he] using integrable_cexp_neg_mul_sq hb
-  have hValue :
-      (∫ x in Set.Ioi (0 : ℝ), e x) = ((Real.pi : ℂ) / (-z / 2)) ^ (1 / 2 : ℂ) / 2 := by
+  have hValue : (∫ x in Set.Ioi (0 : ℝ), e x) = ((Real.pi : ℂ) / (-z / 2)) ^ (1 / 2 : ℂ) / 2 := by
     simpa only [he] using integral_gaussian_complex_Ioi hb
-  have hlim := MeasureTheory.intervalIntegral_tendsto_integral_Ioi 0 hInt.integrableOn
-    (Filter.tendsto_id : Filter.Tendsto (fun b : ℝ ↦ b) Filter.atTop Filter.atTop)
+  have hlim :=
+    MeasureTheory.intervalIntegral_tendsto_integral_Ioi 0 hInt.integrableOn
+      (Filter.tendsto_id : Filter.Tendsto (fun b : ℝ ↦ b) Filter.atTop Filter.atTop)
   rw [hValue] at hlim
   refine le_of_tendsto (hlim.sub tendsto_const_nhds).norm ?_
   filter_upwards [Filter.eventually_ge_atTop a] with b hab
-  have hadd := intervalIntegral.integral_add_adjacent_intervals (a := (0 : ℝ)) (b := a) (c := b)
-    hInt.intervalIntegrable hInt.intervalIntegrable
+  have hadd :=
+    intervalIntegral.integral_add_adjacent_intervals (a := (0 : ℝ)) (b := a) (c := b)
+      hInt.intervalIntegrable hInt.intervalIntegrable
   change ‖(∫ x in (0 : ℝ)..b, e x) - ∫ x in (0 : ℝ)..a, e x‖ ≤ _
   rw [← hadd, add_sub_cancel_left]
   exact cgl_quadratic_tail_le (fun h ↦ hz.ne (congrArg Complex.re h)) hz.le ha hab
@@ -6495,20 +6507,22 @@ damping parameter when the imaginary coefficient is fixed and nonzero. -/
 theorem cgl_fresnel_damping_tail_le {t ε a : ℝ} (ht : t ≠ 0) (hε : 0 < ε) (ha : 0 < a) :
     let z := Complex.I * (t : ℂ) - (ε : ℂ)
     ‖((Real.pi : ℂ) / (-z / 2)) ^ (1 / 2 : ℂ) / 2 -
-      ∫ x in (0 : ℝ)..a, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
+          ∫ x in (0 : ℝ)..a, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤
+      2 * |t|⁻¹ * a⁻¹ := by
   intro z
   have hzr : z.re < 0 := by
     simpa only [z, Complex.sub_re, Complex.mul_re, Complex.I_re, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, mul_zero, sub_zero, zero_sub, neg_lt_zero] using hε
   have hzi : z.im = t := by
-    simp only [z, Complex.sub_im, Complex.mul_im, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, Complex.ofReal_re, zero_mul, one_mul, zero_add, sub_zero]
+    simp only [z, Complex.sub_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_im,
+      Complex.ofReal_re, zero_mul, one_mul, zero_add, sub_zero]
   have hn := Complex.abs_im_le_norm z
   rw [hzi] at hn
-  exact (cgl_damped_gaussian_tail_le hzr ha).trans
-    (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (inv_anti₀ (abs_pos.mpr ht) hn) zero_le_two)
-      (inv_nonneg.mpr ha.le))
+  exact
+    (cgl_damped_gaussian_tail_le hzr ha).trans
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (inv_anti₀ (abs_pos.mpr ht) hn) zero_le_two)
+        (inv_nonneg.mpr ha.le))
 
 /-- The complex Gaussian formula extends continuously across any nonzero
 purely imaginary quadratic coefficient. -/
@@ -6524,13 +6538,14 @@ private theorem cgl_gaussian_value_continuousAt {z : ℂ} (hz : z.im ≠ 0) :
     apply Complex.mem_slitPlane_iff.mpr
     right
     rw [Complex.div_im, Complex.ofReal_im, Complex.ofReal_re, zero_mul, zero_div, zero_sub]
-    exact neg_ne_zero.mpr (div_ne_zero (mul_ne_zero Real.pi_ne_zero hbim)
-      (fun h ↦ hb₀ (Complex.normSq_eq_zero.mp h)))
+    exact
+      neg_ne_zero.mpr
+        (div_ne_zero (mul_ne_zero Real.pi_ne_zero hbim) (fun h ↦ hb₀ (Complex.normSq_eq_zero.mp h)))
   have hb : Continuous b := (continuous_id (X := ℂ)).neg.div_const (2 : ℂ)
   let f (w : ℂ) := (Real.pi : ℂ) / b w
   have hf : ContinuousAt f z :=
-    ContinuousAt.div (f := fun _ : ℂ ↦ (Real.pi : ℂ)) (g := b)
-      continuousAt_const (hb.continuousAt (x := z)) hb₀
+    ContinuousAt.div (f := fun _ : ℂ ↦ (Real.pi : ℂ)) (g := b) continuousAt_const
+      (hb.continuousAt (x := z)) hb₀
   have hg : ContinuousAt (fun w : ℂ ↦ (f w) ^ (1 / 2 : ℂ)) z :=
     (continuousAt_cpow_const (b := (1 / 2 : ℂ)) hslit).tendsto.comp hf.tendsto
   change ContinuousAt (fun w : ℂ ↦ (f w) ^ (1 / 2 : ℂ) / 2) z
@@ -6540,16 +6555,14 @@ private theorem cgl_gaussian_value_continuousAt {z : ℂ} (hz : z.im ≠ 0) :
 Gaussian integral as positive damping tends to zero. -/
 theorem cgl_fresnel_limit_value {t : ℝ} (ht : t ≠ 0) :
     let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ) / 2
-    Filter.Tendsto
-      (fun b : ℝ ↦ ∫ x in (0 : ℝ)..b, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ)))
+    Filter.Tendsto (fun b : ℝ ↦ ∫ x in (0 : ℝ)..b, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ)))
       Filter.atTop (nhds G) := by
   intro G
   let z (ε : ℝ) := Complex.I * (t : ℂ) - (ε : ℂ)
   let H (ε : ℝ) := ((Real.pi : ℂ) / (-z ε / 2)) ^ (1 / 2 : ℂ) / 2
   let F (a ε : ℝ) := ∫ x in (0 : ℝ)..a, Complex.exp (z ε * (x ^ 2 / 2 : ℝ))
   have hz : Continuous z := continuous_const.sub Complex.continuous_ofReal
-  have hz₀ : z 0 = Complex.I * (t : ℂ) := by
-    simp only [z, Complex.ofReal_zero, sub_zero]
+  have hz₀ : z 0 = Complex.I * (t : ℂ) := by simp only [z, Complex.ofReal_zero, sub_zero]
   have hzi : (z 0).im ≠ 0 := by
     rw [hz₀, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_im, Complex.ofReal_re,
       zero_mul, one_mul, zero_add]
@@ -6557,32 +6570,36 @@ theorem cgl_fresnel_limit_value {t : ℝ} (ht : t ≠ 0) :
   have hH : ContinuousAt H 0 :=
     (cgl_gaussian_value_continuousAt hzi).comp (hz.continuousAt (x := 0))
   have hF (a : ℝ) : Continuous (F a) :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (f := fun ε x : ℝ ↦ Complex.exp (z ε * (x ^ 2 / 2 : ℝ)))
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (f := fun ε x : ℝ ↦
+      Complex.exp (z ε * (x ^ 2 / 2 : ℝ)))
       (Complex.continuous_exp.comp
         ((hz.comp continuous_fst).mul
-          (Complex.continuous_ofReal.comp ((continuous_snd.pow 2).div_const 2)))) 0 a
+          (Complex.continuous_ofReal.comp ((continuous_snd.pow 2).div_const 2))))
+      0 a
   have hclose (a : ℝ) (ha : 0 < a) : ‖H 0 - F a 0‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
     have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
-    refine le_of_tendsto (x := nhdsWithin (0 : ℝ) (Set.Ioi 0))
-      ((hH.sub (hF a).continuousAt).norm.tendsto.mono_left nhdsWithin_le_nhds) ?_
+    refine
+      le_of_tendsto (x := nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        ((hH.sub (hF a).continuousAt).norm.tendsto.mono_left nhdsWithin_le_nhds) ?_
     filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with ε hε
     exact cgl_fresnel_damping_tail_le ht hε ha
   obtain ⟨I, hI, _⟩ := exists_cgl_fresnel_limit ht
   have hFi : Filter.Tendsto (fun a ↦ F a 0) Filter.atTop (nhds I) := by
     simpa only [F, hz₀, Complex.ofReal_mul, mul_assoc] using hI
   have hzero : ‖H 0 - I‖ ≤ 0 := by
-    refine le_of_tendsto_of_tendsto (tendsto_const_nhds.sub hFi).norm
-      (by simpa only [mul_zero] using tendsto_inv_atTop_zero.const_mul (2 * |t|⁻¹)) ?_
+    refine
+      le_of_tendsto_of_tendsto (tendsto_const_nhds.sub hFi).norm
+        (by simpa only [mul_zero] using tendsto_inv_atTop_zero.const_mul (2 * |t|⁻¹)) ?_
     exact (Filter.eventually_ge_atTop (1 : ℝ)).mono fun a ha ↦ hclose a (zero_lt_one.trans_le ha)
   have hEq : H 0 = I := sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hzero (norm_nonneg _)))
-  have hG : H 0 = G := by dsimp only [H, G]; rw [hz₀]
+  have hG : H 0 = G := by
+    dsimp only [H, G]; rw [hz₀]
   rwa [← hEq, hG] at hI
 
 /-- The explicit one-sided value and its quantitative truncation bound. -/
 theorem cgl_fresnel_value_tail_le {t a : ℝ} (ht : t ≠ 0) (ha : 0 < a) :
     ‖((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ) / 2 -
-      ∫ x in (0 : ℝ)..a, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤
+          ∫ x in (0 : ℝ)..a, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤
       2 * |t|⁻¹ * a⁻¹ := by
   obtain ⟨I, hI, htail⟩ := exists_cgl_fresnel_limit ht
   have he := tendsto_nhds_unique (cgl_fresnel_limit_value ht) hI
@@ -6593,7 +6610,7 @@ theorem cgl_fresnel_value_tail_le {t a : ℝ} (ht : t ≠ 0) (ha : 0 < a) :
 symmetric finite interval with the sum of the two one-sided tail bounds. -/
 theorem cgl_fresnel_symmetric_tail_le {t a : ℝ} (ht : t ≠ 0) (ha : 0 < a) :
     ‖((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ) -
-      ∫ x in (-a)..a, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤
+          ∫ x in (-a)..a, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤
       4 * |t|⁻¹ * a⁻¹ := by
   let e (x : ℝ) := Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))
   have hc : Continuous e :=
@@ -6601,12 +6618,14 @@ theorem cgl_fresnel_symmetric_tail_le {t a : ℝ} (ht : t ≠ 0) (ha : 0 < a) :
   have hs : (∫ x in (-a)..a, e x) = (2 : ℂ) * (∫ x in (0 : ℝ)..a, e x) := by
     have hn := intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := a) e
     simp only [e, neg_sq, neg_zero] at hn
-    rw [← intervalIntegral.integral_add_adjacent_intervals
-      (hc.intervalIntegrable (-a) 0) (hc.intervalIntegrable 0 a), ← hn, two_mul]
+    rw [←
+      intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable (-a) 0)
+        (hc.intervalIntegrable 0 a),
+      ← hn, two_mul]
   let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
   change ‖G - ∫ x in (-a)..a, e x‖ ≤ _
-  rw [hs, show G - 2 * (∫ x in (0 : ℝ)..a, e x) =
-    2 * (G / 2 - ∫ x in (0 : ℝ)..a, e x) by ring, norm_mul, Complex.norm_ofNat]
+  rw [hs, show G - 2 * (∫ x in (0 : ℝ)..a, e x) = 2 * (G / 2 - ∫ x in (0 : ℝ)..a, e x) by ring,
+    norm_mul, Complex.norm_ofNat]
   calc
     _ ≤ 2 * (2 * |t|⁻¹ * a⁻¹) :=
       mul_le_mul_of_nonneg_left (cgl_fresnel_value_tail_le ht ha) zero_le_two
@@ -6614,26 +6633,23 @@ theorem cgl_fresnel_symmetric_tail_le {t a : ℝ} (ht : t ≠ 0) (ha : 0 < a) :
 
 /-- Replace the truncated Fresnel integral in the interior stationary
 phase estimate by its explicit complex Gaussian boundary value. -/
-theorem cgl_stationary_main_term_le {t v δ C D : ℝ} (h : t * v < 0)
-    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
-    (w w' : ℝ → ℂ) (hc : Continuous w)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+theorem cgl_stationary_main_term_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
+    (w w' : ℝ → ℂ) (hc : Continuous w) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     let y := -t / (2 * Real.pi * v)
     let p := logFourierPhase t v y
     let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
-    1 ≤ y - y * δ → y + y * δ ≤ 2 →
-    ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
-        (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
-          (w y * G)‖ ≤
-      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
-        y * (2 * D * y * δ ^ 2) + y * C * (4 * |t|⁻¹ * δ⁻¹) := by
+    1 ≤ y - y * δ →
+      y + y * δ ≤ 2 →
+      ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
+            (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) * (w y * G)‖ ≤
+        (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
+          y * C * (4 * |t|⁻¹ * δ⁻¹) := by
   intro y p G h₁ h₂
   have hy : 0 < y := (cgl_phase_stationary_value h).1
   have hz : 0 ≤ y * δ := mul_nonneg hy.le hδ.le
-  have hyI : y ∈ Set.Icc (1 : ℝ) 2 :=
-    ⟨by linarith only [h₁, hz], by linarith only [h₂, hz]⟩
+  have hyI : y ∈ Set.Icc (1 : ℝ) 2 := ⟨by linarith only [h₁, hz], by linarith only [h₂, hz]⟩
   let K := (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I)
   let I := ∫ u in (-δ)..δ, Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))
   have hf := cgl_stationary_fresnel_le h hδ hδ₂ w w' hc hw hw' hC hD hamp hder h₁ h₂
@@ -6643,40 +6659,40 @@ theorem cgl_stationary_main_term_le {t v δ C D : ℝ} (h : t * v < 0)
   rw [← mul_sub, ← mul_sub, norm_mul K, norm_mul (w y), norm_sub_rev I G]
   have hK : ‖K‖ = y := by
     simp only [K, norm_mul, Complex.norm_real, Real.norm_of_nonneg hy.le, Complex.norm_exp,
-      Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero,
-      Real.exp_zero, mul_one]
+      Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero, Real.exp_zero,
+      mul_one]
   rw [hK, ← mul_assoc]
-  exact mul_le_mul (mul_le_mul_of_nonneg_left (hamp y hyI) hy.le)
-    (cgl_fresnel_symmetric_tail_le (left_ne_zero_of_mul h.ne) hδ)
-    (norm_nonneg _) (mul_nonneg hy.le hC)
+  exact
+    mul_le_mul (mul_le_mul_of_nonneg_left (hamp y hyI) hy.le)
+      (cgl_fresnel_symmetric_tail_le (left_ne_zero_of_mul h.ne) hδ) (norm_nonneg _)
+      (mul_nonneg hy.le hC)
 
 /-- Near a zero of the cutoff amplitude, the first derivative controls the
 oscillatory integral by the distance to the zero times the interval length. -/
-private theorem cgl_cutoff_zero_integral_le {t v a b c R D : ℝ}
-    (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) (hc : c ∈ Set.Icc (1 : ℝ) 2)
-    (hR : ∀ x ∈ Set.Icc a b, |x - c| ≤ R) (hD : 0 ≤ D)
-    (w w' : ℝ → ℂ) (hzero : w c = 0)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+private theorem cgl_cutoff_zero_integral_le {t v a b c R D : ℝ} (hab : a ≤ b) (ha : 1 ≤ a)
+    (hb : b ≤ 2) (hc : c ∈ Set.Icc (1 : ℝ) 2) (hR : ∀ x ∈ Set.Icc a b, |x - c| ≤ R) (hD : 0 ≤ D)
+    (w w' : ℝ → ℂ) (hzero : w c = 0) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
       D * R * (b - a) := by
   have hp (x : ℝ) (hx : x ∈ Set.uIoc a b) :
-      ‖w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤ D * R := by
+    ‖w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤ D * R := by
     have hx' := Set.uIoc_subset_uIcc hx
     rw [Set.uIcc_of_le hab] at hx'
-    have h := (convex_Icc (1 : ℝ) 2).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun x hx ↦ (hw x hx).hasDerivWithinAt) hder hc ⟨ha.trans hx'.1, hx'.2.trans hb⟩
+    have h :=
+      (convex_Icc (1 : ℝ) 2).norm_image_sub_le_of_norm_hasDerivWithin_le
+        (fun x hx ↦ (hw x hx).hasDerivWithinAt) hder hc ⟨ha.trans hx'.1, hx'.2.trans hb⟩
     rw [hzero, sub_zero, Real.norm_eq_abs] at h
     simp only [norm_mul, Complex.norm_exp, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
       mul_zero, zero_mul, sub_zero, Real.exp_zero, mul_one]
     exact h.trans (mul_le_mul_of_nonneg_left (hR x hx') hD)
-  exact (intervalIntegral.norm_integral_le_of_norm_le_const hp).trans_eq
-    (by rw [abs_of_nonneg (sub_nonneg.mpr hab)])
+  exact
+    (intervalIntegral.norm_integral_le_of_norm_le_const hp).trans_eq
+      (by rw [abs_of_nonneg (sub_nonneg.mpr hab)])
 
 /-- The distance from a stationary center controls the slope at any positive
 point, even if the center lies outside the cutoff. -/
-theorem cgl_stationary_slope_eq {t v y x : ℝ} (hx : 0 < x)
-    (hsy : -(2 * Real.pi * v) * y = t) :
+theorem cgl_stationary_slope_eq {t v y x : ℝ} (hx : 0 < x) (hsy : -(2 * Real.pi * v) * y = t) :
     |deriv (logFourierPhase t v) x| = |2 * Real.pi * v| * |x - y| / x := by
   rw [(hasDerivAt_logFourierPhase t v hx).deriv]
   have he : -(t * x⁻¹) - 2 * Real.pi * v = -(2 * Real.pi * v * (x - y) / x) := by
@@ -6687,40 +6703,36 @@ theorem cgl_stationary_slope_eq {t v y x : ℝ} (hx : 0 < x)
 
 /-- A cutoff subinterval separated from the stationary center by `δ` has
 inverse-slope decay. This applies to exterior as well as interior centers. -/
-theorem cgl_stationary_distance_le {t v y a b δ C D : ℝ}
-    (hsy : -(2 * Real.pi * v) * y = t) (hv : v ≠ 0)
-    (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) (hδ : 0 < δ)
+theorem cgl_stationary_distance_le {t v y a b δ C D : ℝ} (hsy : -(2 * Real.pi * v) * y = t)
+    (hv : v ≠ 0) (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) (hδ : 0 < δ)
     (hgap : ∀ x ∈ Set.Icc a b, δ ≤ |x - y|) (w w' : ℝ → ℂ)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
-    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C)
-    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
+    (hC : 0 ≤ C) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
       (4 * C + D * (b - a)) / (|2 * Real.pi * v| * δ / 2) := by
-  have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 :=
-    fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
+  have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 := fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
   have hx₀ (x : ℝ) (hx : x ∈ Set.Icc a b) : 0 < x := zero_lt_one.trans_le (hsub hx).1
   have hgrad (x : ℝ) (hx : x ∈ Set.Icc a b) :
-      |2 * Real.pi * v| * δ / 2 ≤ |deriv (logFourierPhase t v) x| := by
+    |2 * Real.pi * v| * δ / 2 ≤ |deriv (logFourierPhase t v) x| := by
     rw [cgl_stationary_slope_eq (hx₀ x hx) hsy]
     calc
       _ ≤ |2 * Real.pi * v| * |x - y| / 2 :=
-        div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (hgap x hx) (abs_nonneg _)) zero_le_two
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hgap x hx) (abs_nonneg _))
+          zero_le_two
       _ ≤ _ :=
         div_le_div_of_nonneg_left (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (hx₀ x hx) (hsub hx).2
   have hs : 0 < |2 * Real.pi * v| :=
     abs_pos.mpr (mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hv)
-  exact logFourier_far_bound hab (div_pos (mul_pos hs hδ) zero_lt_two) hx₀ hgrad w w'
-    (fun x hx ↦ hw x (hsub hx)) (hw'.mono hsub) hC
-    (fun x hx ↦ hamp x (hsub hx)) (fun x hx ↦ hder x (hsub hx))
+  exact
+    logFourier_far_bound hab (div_pos (mul_pos hs hδ) zero_lt_two) hx₀ hgrad w w'
+      (fun x hx ↦ hw x (hsub hx)) (hw'.mono hsub) hC (fun x hx ↦ hamp x (hsub hx))
+      (fun x hx ↦ hder x (hsub hx))
 
 /-- Bound the endpoint contribution for a stationary center near or beyond
 an endpoint. The center may lie outside the support of the cutoff. -/
-theorem cgl_stationary_edge_distance_le {t v y δ C D : ℝ}
-    (hsy : -(2 * Real.pi * v) * y = t) (hv : v ≠ 0)
-    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2) (hedge : y ≤ 1 + δ ∨ 2 - δ ≤ y)
-    (w w' : ℝ → ℂ) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+theorem cgl_stationary_edge_distance_le {t v y δ C D : ℝ} (hsy : -(2 * Real.pi * v) * y = t)
+    (hv : v ≠ 0) (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2) (hedge : y ≤ 1 + δ ∨ 2 - δ ≤ y) (w w' : ℝ → ℂ)
+    (h₁ : w 1 = 0) (h₂ : w 2 = 0) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
@@ -6729,10 +6741,11 @@ theorem cgl_stationary_edge_distance_le {t v y δ C D : ℝ}
   have hcont : ContinuousOn F (Set.Icc 1 2) := by
     intro x hx
     apply ContinuousAt.continuousWithinAt
-    exact (hw x hx).continuousAt.mul
-      (hasDerivAt_logFourierExp t v (zero_lt_one.trans_le hx.1)).continuousAt
+    exact
+      (hw x hx).continuousAt.mul
+        (hasDerivAt_logFourierExp t v (zero_lt_one.trans_le hx.1)).continuousAt
   have hsplit {b : ℝ} (hb : b ∈ Set.Icc (1 : ℝ) 2) :
-      ‖∫ x in (1 : ℝ)..2, F x‖ ≤ ‖∫ x in (1 : ℝ)..b, F x‖ + ‖∫ x in b..2, F x‖ := by
+    ‖∫ x in (1 : ℝ)..2, F x‖ ≤ ‖∫ x in (1 : ℝ)..b, F x‖ + ‖∫ x in b..2, F x‖ := by
     have hi₁ : IntervalIntegrable F MeasureTheory.volume 1 b := by
       apply ContinuousOn.intervalIntegrable
       rw [Set.uIcc_of_le hb.1]
@@ -6747,47 +6760,75 @@ theorem cgl_stationary_edge_distance_le {t v y δ C D : ℝ}
     div_nonneg (mul_nonneg (abs_nonneg _) hδ.le) zero_le_two
   rcases hedge with hleft | hright
   · let b := 1 + 2 * δ
-    have hb : b ∈ Set.Icc (1 : ℝ) 2 := ⟨by dsimp only [b]; linarith only [hδ],
-      by dsimp only [b]; linarith only [hδ₂]⟩
-    have hn := cgl_cutoff_zero_integral_le (t := t) (v := v) (R := 2 * δ)
-      hb.1 le_rfl hb.2 (show (1 : ℝ) ∈ Set.Icc 1 2 from ⟨le_rfl, by norm_num only⟩)
-      (fun x hx ↦ by
-        rw [abs_of_nonneg (sub_nonneg.mpr hx.1)]
-        exact (sub_le_sub_right hx.2 1).trans_eq (by dsimp only [b]; ring)) hD w w' h₁ hw hder
-    have hf := cgl_stationary_distance_le hsy hv hb.2 hb.1 le_rfl hδ
-      (fun x hx ↦ le_trans (by dsimp only [b] at hx; linarith only [hx.1, hleft]) (le_abs_self _))
-      w w' hw hw' hC hamp hder
+    have hb : b ∈ Set.Icc (1 : ℝ) 2 :=
+      ⟨by
+        dsimp only [b]; linarith only [hδ], by
+        dsimp only [b]; linarith only [hδ₂]⟩
+    have hn :=
+      cgl_cutoff_zero_integral_le (t := t) (v := v) (R := 2 * δ) hb.1 le_rfl hb.2
+        (show (1 : ℝ) ∈ Set.Icc 1 2 from ⟨le_rfl, by norm_num only⟩)
+        (fun x hx ↦ by
+          rw [abs_of_nonneg (sub_nonneg.mpr hx.1)]
+          exact
+            (sub_le_sub_right hx.2 1).trans_eq
+              (by
+                dsimp only [b]; ring))
+        hD w w' h₁ hw hder
+    have hf :=
+      cgl_stationary_distance_le hsy hv hb.2 hb.1 le_rfl hδ
+        (fun x hx ↦
+          le_trans
+            (by
+              dsimp only [b] at hx; linarith only [hx.1, hleft])
+            (le_abs_self _))
+        w w' hw hw' hC hamp hder
     refine (hsplit hb).trans ((add_le_add hn hf).trans ?_)
     dsimp only [b]
-    refine add_le_add (by ring_nf; rfl) (div_le_div_of_nonneg_right ?_ hden)
+    refine
+      add_le_add
+        (by
+          ring_nf; rfl)
+        (div_le_div_of_nonneg_right ?_ hden)
     nlinarith only [mul_nonneg hD hδ.le]
   · let b := 2 - 2 * δ
-    have hb : b ∈ Set.Icc (1 : ℝ) 2 := ⟨by dsimp only [b]; linarith only [hδ₂],
-      by dsimp only [b]; linarith only [hδ]⟩
-    have hn := cgl_cutoff_zero_integral_le (t := t) (v := v) (R := 2 * δ)
-      hb.2 hb.1 le_rfl (show (2 : ℝ) ∈ Set.Icc 1 2 from ⟨by norm_num only, le_rfl⟩)
-      (fun x hx ↦ by
-        rw [abs_of_nonpos (sub_nonpos.mpr hx.2)]
-        dsimp only [b] at hx
-        linarith only [hx.1]) hD w w' h₂ hw hder
-    have hf := cgl_stationary_distance_le hsy hv hb.1 le_rfl hb.2 hδ
-      (fun x hx ↦ le_trans (by dsimp only [b] at hx; linarith only [hx.2, hright]) (neg_le_abs _))
-      w w' hw hw' hC hamp hder
+    have hb : b ∈ Set.Icc (1 : ℝ) 2 :=
+      ⟨by
+        dsimp only [b]; linarith only [hδ₂], by
+        dsimp only [b]; linarith only [hδ]⟩
+    have hn :=
+      cgl_cutoff_zero_integral_le (t := t) (v := v) (R := 2 * δ) hb.2 hb.1 le_rfl
+        (show (2 : ℝ) ∈ Set.Icc 1 2 from ⟨by norm_num only, le_rfl⟩)
+        (fun x hx ↦ by
+          rw [abs_of_nonpos (sub_nonpos.mpr hx.2)]
+          dsimp only [b] at hx
+          linarith only [hx.1])
+        hD w w' h₂ hw hder
+    have hf :=
+      cgl_stationary_distance_le hsy hv hb.1 le_rfl hb.2 hδ
+        (fun x hx ↦
+          le_trans
+            (by
+              dsimp only [b] at hx; linarith only [hx.2, hright])
+            (neg_le_abs _))
+        w w' hw hw' hC hamp hder
     refine (hsplit hb).trans ((add_le_add hf hn).trans ?_)
     rw [add_comm]
     dsimp only [b]
-    refine add_le_add (by ring_nf; rfl) (div_le_div_of_nonneg_right ?_ hden)
+    refine
+      add_le_add
+        (by
+          ring_nf; rfl)
+        (div_le_div_of_nonneg_right ?_ hden)
     nlinarith only [mul_nonneg hD hδ.le]
 
 /-- When a stationary point lies within `δ` of either endpoint, use
 the vanishing amplitude near that endpoint and a slope bound elsewhere. -/
-theorem cgl_stationary_endpoint_le {t v y δ C D : ℝ}
-    (hy : y ∈ Set.Icc (1 : ℝ) 2) (hs : deriv (logFourierPhase t v) y = 0) (ht : t ≠ 0)
-    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2) (hedge : y ≤ 1 + δ ∨ 2 - δ ≤ y)
-    (w w' : ℝ → ℂ) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
-    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
-    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+theorem cgl_stationary_endpoint_le {t v y δ C D : ℝ} (hy : y ∈ Set.Icc (1 : ℝ) 2)
+    (hs : deriv (logFourierPhase t v) y = 0) (ht : t ≠ 0) (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
+    (hedge : y ≤ 1 + δ ∨ 2 - δ ≤ y) (w w' : ℝ → ℂ) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
+    (hC : 0 ≤ C) (hD : 0 ≤ D) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
       4 * D * δ ^ 2 + (4 * C + D) / (|t| * δ / 4) := by
   have hy₀ : 0 < y := zero_lt_one.trans_le hy.1
@@ -6796,31 +6837,37 @@ theorem cgl_stationary_endpoint_le {t v y δ C D : ℝ}
   have hsy : -(2 * Real.pi * v) * y = t := by
     have he : -(2 * Real.pi * v) = t * y⁻¹ := by linarith only [hs']
     rw [he, mul_assoc, inv_mul_cancel₀ hy₀.ne', mul_one]
-  have hv : v ≠ 0 := fun h ↦ ht (by rw [h, mul_zero, neg_zero, zero_mul] at hsy; exact hsy.symm)
-  refine (cgl_stationary_edge_distance_le hsy hv hδ hδ₂ hedge w w' h₁ h₂ hw hw' hC hD
-    hamp hder).trans ?_
+  have hv : v ≠ 0 := fun h ↦
+    ht
+      (by
+        rw [h, mul_zero, neg_zero, zero_mul] at hsy; exact hsy.symm)
+  refine
+    (cgl_stationary_edge_distance_le hsy hv hδ hδ₂ hedge w w' h₁ h₂ hw hw' hC hD hamp hder).trans ?_
   apply add_le_add le_rfl
   have hT : |t| ≤ |2 * Real.pi * v| * 2 := by
     rw [← hsy, abs_mul, abs_neg, abs_of_pos hy₀]
     exact mul_le_mul_of_nonneg_left hy.2 (abs_nonneg _)
   have hp : 0 < |t| * δ / 4 := div_pos (mul_pos (abs_pos.mpr ht) hδ) (by norm_num only)
-  exact div_le_div_of_nonneg_left (add_nonneg (mul_nonneg (by norm_num only) hC) hD) hp
-    (by nlinarith only [mul_le_mul_of_nonneg_right hT hδ.le])
+  exact
+    div_le_div_of_nonneg_left (add_nonneg (mul_nonneg (by norm_num only) hC) hD) hp
+      (by nlinarith only [mul_le_mul_of_nonneg_right hT hδ.le])
 
 /-- Approximate every opposite-sign phase by the interior stationary main
 term, set to zero outside the interior band. The bound includes both endpoint regimes. -/
-theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0)
-    (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
+theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
     (w w' : ℝ → ℂ) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
-    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
-    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
+    (hC : 0 ≤ C) (hD : 0 ≤ D) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     let y := -t / (2 * Real.pi * v)
     let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
-    let M := if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then
-      (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * (w y * G) else 0
-    let A := (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
-      y * (2 * D * y * δ ^ 2) + y * C * (4 * |t|⁻¹ * δ⁻¹)
+    let M :=
+      if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then
+        (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * (w y * G)
+      else 0
+    let A :=
+      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
+        y * C * (4 * |t|⁻¹ * δ⁻¹)
     let B := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2)
     ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) - M‖ ≤
       max A B := by
@@ -6835,25 +6882,26 @@ theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0)
     have hR : y + y * δ ≤ 2 := by linarith only [hi.2, hδy]
     dsimp only [M]
     rw [ite_eq_left hi]
-    exact (cgl_stationary_main_term_le h hδ (by linarith only [hδ₄, hδ])
-      w w' hc hw hw' hC hD hamp hder hL hR).trans (le_max_left A B)
+    exact
+      (cgl_stationary_main_term_le h hδ (by linarith only [hδ₄, hδ]) w w' hc hw hw' hC hD hamp hder
+            hL hR).trans
+        (le_max_left A B)
   · have hedge : y ≤ 1 + 2 * δ ∨ 2 - 2 * δ ≤ y := by
       by_cases hL : 1 + 2 * δ ≤ y
       · exact Or.inr (le_of_not_ge (fun hR ↦ hi ⟨hL, hR⟩))
       · exact Or.inl (le_of_not_ge hL)
     dsimp only [M]
     rw [ite_eq_right hi, sub_zero]
-    exact (cgl_stationary_edge_distance_le hsy (right_ne_zero_of_mul h.ne)
-      (by positivity : 0 < 2 * δ) (by linarith only [hδ₄]) hedge
-      w w' h₁ h₂ hw hw' hC hD hamp hder).trans (le_max_right A B)
+    exact
+      (cgl_stationary_edge_distance_le hsy (right_ne_zero_of_mul h.ne) (by positivity : 0 < 2 * δ)
+            (by linarith only [hδ₄]) hedge w w' h₁ h₂ hw hw' hC hD hamp hder).trans
+        (le_max_right A B)
 
 /-- Approximate a scaled cutoff Fourier coefficient by its stationary main
 term on the interior band. The same-sign branch has zero main term. -/
-theorem cgl_scaled_fourier_main_le (w : ℝ → ℝ)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w)
-    (h₁ : w 1 = 0) (h₂ : w 2 = 0) {L C D t ξ δ : ℝ}
-    (hL : 0 < L) (hξ : ξ ≠ 0) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
-    (f : SchwartzMap ℝ ℂ)
+theorem cgl_scaled_fourier_main_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0)
+    (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0) {L C D t ξ δ : ℝ} (hL : 0 < L) (hξ : ξ ≠ 0)
+    (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4) (f : SchwartzMap ℝ ℂ)
     (hf : ∀ x : ℝ, f x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-(t * Real.log x) : ℝ) * Complex.I))
     (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
@@ -6862,10 +6910,13 @@ theorem cgl_scaled_fourier_main_le (w : ℝ → ℝ)
     let v := L * ξ
     let y := -t / (2 * Real.pi * v)
     let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
-    let M := if t * ξ < 0 ∧ (1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ) then
-      (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * ((w y ^ 2 : ℝ) * G) else 0
-    let A := (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
-      y * (2 * D * y * δ ^ 2) + y * C * (4 * |t|⁻¹ * δ⁻¹)
+    let M :=
+      if t * ξ < 0 ∧ (1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ) then
+        (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * ((w y ^ 2 : ℝ) * G)
+      else 0
+    let A :=
+      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
+        y * C * (4 * |t|⁻¹ * δ⁻¹)
     let B := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2)
     let P := (L : ℂ) * Complex.exp ((-(t * Real.log L) : ℝ) * Complex.I)
     ‖(FourierTransform.fourier f : ℝ → ℂ) ξ - P * M‖ ≤
@@ -6880,8 +6931,9 @@ theorem cgl_scaled_fourier_main_le (w : ℝ → ℝ)
       rw [h₁, zero_pow (by decide : (2 : ℕ) ≠ 0), Complex.ofReal_zero]
     have hm₂ : Complex.ofReal (w 2 ^ 2) = 0 := by
       rw [h₂, zero_pow (by decide : (2 : ℕ) ≠ 0), Complex.ofReal_zero]
-    have hm := cgl_stationary_band_main_le htv hδ hδ₄ (fun x ↦ (w x ^ 2 : ℝ)) w'
-      (Complex.continuous_ofReal.comp (hc.pow 2)) hm₁ hm₂ hw hw' hC hD hamp hder
+    have hm :=
+      cgl_stationary_band_main_le htv hδ hδ₄ (fun x ↦ (w x ^ 2 : ℝ)) w'
+        (Complex.continuous_ofReal.comp (hc.pow 2)) hm₁ hm₂ hw hw' hC hD hamp hder
     rw [ite_eq_left hs, scaled_phase_fourier_integral w hz hL t ξ f hf]
     change ‖P * _ - P * M‖ ≤ _
     rw [← mul_sub, norm_mul]
@@ -6914,8 +6966,8 @@ theorem cgl_scaled_stationary_phase_eq {t ξ L : ℝ} (hL : 0 < L) (h : t * ξ <
 
 /-- Separate the common height phase from the finite stationary-frequency
 sum, keeping any complex Gauss or amplitude weights in the inner sum. -/
-theorem cgl_stationary_sum_phase_eq (V : Finset ℤ) (a : ℤ → ℂ) (ξ : ℤ → ℝ)
-    {t L : ℝ} (hL : 0 < L) (hV : ∀ k ∈ V, t * ξ k < 0) :
+theorem cgl_stationary_sum_phase_eq (V : Finset ℤ) (a : ℤ → ℂ) (ξ : ℤ → ℝ) {t L : ℝ} (hL : 0 < L)
+    (hV : ∀ k ∈ V, t * ξ k < 0) :
     let y (k : ℤ) := -t / (2 * Real.pi * (L * ξ k))
     let p := t * (1 - Real.log |t| + Real.log (2 * Real.pi))
     let P := Complex.exp ((-(t * Real.log L) : ℝ) * Complex.I)
@@ -6927,20 +6979,20 @@ theorem cgl_stationary_sum_phase_eq (V : Finset ℤ) (a : ℤ → ℂ) (ξ : ℤ
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   have he := cgl_scaled_stationary_phase_eq hL (hV k hk)
   change -(t * Real.log L) + logFourierPhase t (L * ξ k) (y k) = p + t * Real.log |ξ k| at he
-  have hp : P * Complex.exp ((logFourierPhase t (L * ξ k) (y k) : ℂ) * Complex.I) =
+  have hp :
+    P * Complex.exp ((logFourierPhase t (L * ξ k) (y k) : ℂ) * Complex.I) =
       Complex.exp ((p : ℂ) * Complex.I) * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I) := by
     dsimp only [P]
-    rw [← Complex.exp_add, ← Complex.exp_add, ← add_mul, ← add_mul,
-      ← Complex.ofReal_add, ← Complex.ofReal_add, he]
+    rw [← Complex.exp_add, ← Complex.exp_add, ← add_mul, ← add_mul, ← Complex.ofReal_add, ←
+      Complex.ofReal_add, he]
   rw [mul_left_comm P, hp, ← mul_left_comm]
 
 /-- For an opposite-sign frequency, membership of the stationary center
 in a positive interval is equivalent to a reversed reciprocal frequency band. -/
-theorem cgl_stationary_frequency_band {t ξ L a b : ℝ}
-    (hL : 0 < L) (h : t * ξ < 0) (ha : 0 < a) (hb : 0 < b) :
+theorem cgl_stationary_frequency_band {t ξ L a b : ℝ} (hL : 0 < L) (h : t * ξ < 0) (ha : 0 < a)
+    (hb : 0 < b) :
     let y := -t / (2 * Real.pi * (L * ξ))
-    (a ≤ y ∧ y ≤ b) ↔
-      |t| / (2 * Real.pi * L * b) ≤ |ξ| ∧ |ξ| ≤ |t| / (2 * Real.pi * L * a) := by
+    (a ≤ y ∧ y ≤ b) ↔ |t| / (2 * Real.pi * L * b) ≤ |ξ| ∧ |ξ| ≤ |t| / (2 * Real.pi * L * a) := by
   intro y
   have hξ := right_ne_zero_of_mul h.ne
   have hv : t * (L * ξ) < 0 := by
@@ -6952,18 +7004,16 @@ theorem cgl_stationary_frequency_band {t ξ L a b : ℝ}
   have hy' : y = |t| / (T * |ξ|) := by
     rw [← abs_of_pos hy]
     dsimp only [y, T]
-    rw [abs_div, abs_neg, ← mul_assoc, abs_mul (2 * Real.pi * L),
-      abs_of_pos hT]
+    rw [abs_div, abs_neg, ← mul_assoc, abs_mul (2 * Real.pi * L), abs_of_pos hT]
   rw [hy']
   have hden := mul_pos hT (abs_pos.mpr hξ)
-  rw [le_div_iff₀ hden, div_le_iff₀ hden, div_le_iff₀ (mul_pos hT hb),
-    le_div_iff₀ (mul_pos hT ha)]
+  rw [le_div_iff₀ hden, div_le_iff₀ hden, div_le_iff₀ (mul_pos hT hb), le_div_iff₀ (mul_pos hT ha)]
   simp only [mul_comm, mul_left_comm, and_comm]
 
 /-- Express the stationary band on integer Poisson indices, so that each
 sign can be handled by an ordinary interval sum. -/
-theorem cgl_poisson_frequency_band {q : ℕ} [NeZero q] {t L a b : ℝ} (k : ℤ)
-    (hL : 0 < L) (h : t * ((k : ℝ) / q) < 0) (ha : 0 < a) (hb : 0 < b) :
+theorem cgl_poisson_frequency_band {q : ℕ} [NeZero q] {t L a b : ℝ} (k : ℤ) (hL : 0 < L)
+    (h : t * ((k : ℝ) / q) < 0) (ha : 0 < a) (hb : 0 < b) :
     let y := -t / (2 * Real.pi * (L * ((k : ℝ) / q)))
     (a ≤ y ∧ y ≤ b) ↔
       (q : ℝ) * |t| / (2 * Real.pi * L * b) ≤ (k.natAbs : ℝ) ∧
@@ -6974,57 +7024,63 @@ theorem cgl_poisson_frequency_band {q : ℕ} [NeZero q] {t L a b : ℝ} (k : ℤ
   have hk : (k.natAbs : ℝ) = |(k : ℝ)| := by
     rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
   rw [abs_div, abs_of_pos hq, hk]
-  rw [le_div_iff₀ hq, div_le_iff₀ hq, div_mul_eq_mul_div, div_mul_eq_mul_div,
-    mul_comm |t| (q : ℝ)]
+  rw [le_div_iff₀ hq, div_le_iff₀ hq, div_mul_eq_mul_div, div_mul_eq_mul_div, mul_comm |t| (q : ℝ)]
 
 /-- Lift the individual Fourier approximations to a finite nonzero Poisson sum.
 The main term is a log-frequency sum on the interior stationary band. -/
 theorem cgl_poisson_sum_main_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w)
-    (h₁ : w 1 = 0) (h₂ : w 2 = 0) {L C D t δ : ℝ}
-    (hL : 0 < L) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
-    (f : SchwartzMap ℝ ℂ)
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
+    {L C D t δ : ℝ} (hL : 0 < L) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4) (f : SchwartzMap ℝ ℂ)
     (hf : ∀ x : ℝ, f x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-(t * Real.log x) : ℝ) * Complex.I))
     (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
-    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
-    (V : Finset ℤ) (hV : ∀ k ∈ V, k ≠ 0) (χ : DirichletCharacter ℂ q) :
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (V : Finset ℤ) (hV : ∀ k ∈ V, k ≠ 0)
+    (χ : DirichletCharacter ℂ q) :
     let a (k : ℤ) := ((q : ℂ)⁻¹) * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q))
     let ξ (k : ℤ) := (k : ℝ) / q
     let v (k : ℤ) := L * ξ k
     let y (k : ℤ) := -t / (2 * Real.pi * v k)
     let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
-    let A (k : ℤ) := (8 * C + D) / (|t| * (y k * δ) / 4) + y k * (4 * C * |t| * δ ^ 4) +
-      y k * (2 * D * y k * δ ^ 2) + y k * C * (4 * |t|⁻¹ * δ⁻¹)
+    let A (k : ℤ) :=
+      (8 * C + D) / (|t| * (y k * δ) / 4) + y k * (4 * C * |t| * δ ^ 4) +
+        y k * (2 * D * y k * δ ^ 2) +
+        y k * C * (4 * |t|⁻¹ * δ⁻¹)
     let B (k : ℤ) := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2)
-    let E (k : ℤ) := if t * ξ k < 0 then L * max (A k) (B k)
+    let E (k : ℤ) :=
+      if t * ξ k < 0 then L * max (A k) (B k)
       else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v k|))
-    let R := V.filter (fun k ↦ t * ξ k < 0 ∧
-      (q : ℝ) * |t| / (2 * Real.pi * L * (2 - 2 * δ)) ≤ (k.natAbs : ℝ) ∧
-        (k.natAbs : ℝ) ≤ (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)))
+    let R :=
+      V.filter
+        (fun k ↦
+          t * ξ k < 0 ∧
+            (q : ℝ) * |t| / (2 * Real.pi * L * (2 - 2 * δ)) ≤ (k.natAbs : ℝ) ∧
+            (k.natAbs : ℝ) ≤ (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)))
     let c (k : ℤ) := a k * (y k : ℂ) * ((w (y k) ^ 2 : ℝ) * G)
     let p := t * (1 - Real.log |t| + Real.log (2 * Real.pi))
     ‖(∑ k ∈ V, a k * (FourierTransform.fourier f : ℝ → ℂ) (ξ k)) -
-        (L : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
-          (∑ k ∈ R, c k * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I))‖ ≤
+          (L : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+            (∑ k ∈ R, c k * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I))‖ ≤
       ∑ k ∈ V, ‖a k‖ * E k := by
   intro a ξ v y G A B E R c p
-  let M (k : ℤ) := if t * ξ k < 0 ∧ (1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ) then
-    (y k : ℂ) * Complex.exp ((logFourierPhase t (v k) (y k) : ℂ) * Complex.I) *
-      ((w (y k) ^ 2 : ℝ) * G) else 0
+  let M (k : ℤ) :=
+    if t * ξ k < 0 ∧ (1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ) then
+      (y k : ℂ) * Complex.exp ((logFourierPhase t (v k) (y k) : ℂ) * Complex.I) *
+        ((w (y k) ^ 2 : ℝ) * G)
+    else 0
   let P := (L : ℂ) * Complex.exp ((-(t * Real.log L) : ℝ) * Complex.I)
   have hR : R = V.filter (fun k ↦ t * ξ k < 0 ∧ (1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ)) := by
     ext k
     by_cases h : t * ξ k < 0
-    · have he := cgl_poisson_frequency_band k hL h
-        (by linarith only [hδ] : 0 < 1 + 2 * δ) (by linarith only [hδ₄] : 0 < 2 - 2 * δ)
+    · have he :=
+        cgl_poisson_frequency_band k hL h (by linarith only [hδ] : 0 < 1 + 2 * δ)
+          (by linarith only [hδ₄] : 0 < 2 - 2 * δ)
       change (1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ) ↔ _ at he
       simp only [R, Finset.mem_filter, h, true_and, he]
     · simp only [R, Finset.mem_filter, h, false_and, and_false]
   have hsum :
-      (∑ k ∈ V, a k * M k) =
-        ∑ k ∈ R, c k * Complex.exp ((logFourierPhase t (v k) (y k) : ℂ) * Complex.I) := by
+    (∑ k ∈ V, a k * M k) =
+      ∑ k ∈ R, c k * Complex.exp ((logFourierPhase t (v k) (y k) : ℂ) * Complex.I) := by
     rw [hR, Finset.sum_filter]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     dsimp only [M, c]
@@ -7033,9 +7089,9 @@ theorem cgl_poisson_sum_main_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
     · rw [mul_zero]
   have hphase := cgl_stationary_sum_phase_eq R c ξ hL (fun k hk ↦ (Finset.mem_filter.mp hk).2.1)
   have hmain :
-      P * (∑ k ∈ V, a k * M k) =
-        (L : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
-          (∑ k ∈ R, c k * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I)) := by
+    P * (∑ k ∈ V, a k * M k) =
+      (L : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+        (∑ k ∈ R, c k * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I)) := by
     rw [hsum]
     dsimp only [P]
     rw [mul_assoc, hphase, ← mul_assoc]
@@ -7048,9 +7104,10 @@ theorem cgl_poisson_sum_main_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
   rw [he, ← Finset.sum_sub_distrib]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk ↦ ?_)
   rw [← mul_sub, norm_mul]
-  exact mul_le_mul_of_nonneg_left
-    (cgl_scaled_fourier_main_le w hz hc h₁ h₂ hL (hξ k hk) hδ hδ₄ f hf w' hw hw' hC hD hamp hder)
-    (norm_nonneg _)
+  exact
+    mul_le_mul_of_nonneg_left
+      (cgl_scaled_fourier_main_le w hz hc h₁ h₂ hL (hξ k hk) hδ hδ₄ f hf w' hw hw' hC hD hamp hder)
+      (norm_nonneg _)
 
 /-- Bound the finite Poisson energy while retaining the reciprocal height-difference
 weight for every sample pair, including pairs at equal heights. -/
@@ -7492,10 +7549,9 @@ theorem intFrequencyBlock_nonzero_bounds {R : ℝ} (hR : 0 < R) :
 
 /-- Transfer any finite nonzero Poisson block energy bound to the exact residual.
 The residue-wise Fourier tail enters the square root with a factor of the modulus. -/
-theorem cgl_poisson_residual_energy {q : ℕ} [NeZero q] {ι : Type*}
-    [Fintype ι] (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ)
-    (w : ℝ → ℝ) {L X E F : ℝ} (hX : 0 < X) (hE : 0 ≤ E) (S : Finset ℕ)
-    (hi : ∀ n : ℤ, (∀ m ∈ S, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
+theorem cgl_poisson_residual_energy {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (w : ℝ → ℝ) {L X E F : ℝ} (hX : 0 < X) (hE : 0 ≤ E)
+    (S : Finset ℕ) (hi : ∀ n : ℤ, (∀ m ∈ S, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
     (f : ι → ι → SchwartzMap ℝ ℂ)
     (hf :
       ∀ i j x,
@@ -7514,15 +7570,15 @@ theorem cgl_poisson_residual_energy {q : ℕ} [NeZero q] {ι : Type*}
           ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
             gaussSum (χ i * (χ j)⁻¹) (ZMod.stdAddChar.mulShift (k : ZMod q)))
     (∑ i, ∑ j, ‖A i j‖ ^ 2) ≤ F →
-    (∀ i j a, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j a k‖ ≤ E) →
+      (∀ i j a, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j a k‖ ≤ E) →
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤ (Real.sqrt F + (Fintype.card ι : ℝ) * ((q : ℝ) * E)) ^ 2 := by
   intro g K J A hF ht
   obtain ⟨hU, _⟩ := intFrequencyBlock_nonzero_bounds hX
   apply kernel_energy_le_of_approximation J A (mul_nonneg (Nat.cast_nonneg _) hE) hF
   intro i j
   refine
-    dirichlet_nonzero_truncation_le S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) (f i j) ?_
-      ?_ (intFrequencyBlock X) hU (ht i j)
+    dirichlet_nonzero_truncation_le S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) (f i j) ?_ ?_
+      (intFrequencyBlock X) hU (ht i j)
   · intro n hn
     rw [hf, hi n hn]
     simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), Complex.ofReal_zero, zero_mul]
@@ -7560,11 +7616,13 @@ theorem scaled_poisson_residual_energy {q : ℕ} [NeZero q] (hq : Squarefree q) 
   refine cgl_poisson_residual_energy χ t w hX hE S hi f hf ?_ ht
   obtain ⟨_, hrange⟩ := intFrequencyBlock_nonzero_bounds hX
   refine
-    (scaled_poisson_separated_energy hq χ t hu hwindow hsep w hz hL f hf w' hw hw' hC hD hamp hder
-      _ hrange).trans ?_
-  exact mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left (separated_height_factor_le_log hu hR) (Nat.cast_nonneg _))
-    (sq_nonneg _)
+    (scaled_poisson_separated_energy hq χ t hu hwindow hsep w hz hL f hf w' hw hw' hC hD hamp hder _
+          hrange).trans
+      ?_
+  exact
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (separated_height_factor_le_log hu hR) (Nat.cast_nonneg _))
+      (sq_nonneg _)
 
 /-- Choose one cutoff seminorm for all sample pairs with height difference at most R.
 It controls the omitted Poisson terms uniformly in the residue and in the truncation radius. -/
@@ -25813,16 +25871,21 @@ theorem exists_cgl_primitive_bin_map {q d : ℕ} [NeZero q] (hd : d ∣ q)
 layer to primitive characters at that conductor, preserving the number of
 character-bin pairs and their heights. -/
 theorem exists_cgl_primitive_bin_moment {q d : ℕ} [NeZero q] (hd : d ∣ q)
-    (I : Finset (DirichletCharacter ℂ q × ℤ)) (hI : ∀ b ∈ I, b.1.conductor = d)
-    (S : Finset ℕ) (hS : ∀ n ∈ S, IsUnit (n : ZMod q)) (a : ℕ → ℂ) (s : ℝ) :
+    (I : Finset (DirichletCharacter ℂ q × ℤ)) (hI : ∀ b ∈ I, b.1.conductor = d) (S : Finset ℕ)
+    (hS : ∀ n ∈ S, IsUnit (n : ZMod q)) (a : ℕ → ℂ) (s : ℝ) :
     ∃ J : Finset (DirichletCharacter ℂ d × ℤ),
-      J.card = I.card ∧ (∀ b ∈ J, b.1.IsPrimitive ∧ ∃ c ∈ I, c.2 = b.2) ∧
-        (∑ b ∈ I, ∑ c ∈ I,
-          ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
-            ((c.2 : ℝ) - b.2 + s)‖ ^ 2) =
-        ∑ b ∈ J, ∑ c ∈ J,
-          ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
-            ((c.2 : ℝ) - b.2 + s)‖ ^ 2 := by
+      J.card = I.card ∧
+        (∀ b ∈ J, b.1.IsPrimitive ∧ ∃ c ∈ I, c.2 = b.2) ∧
+        (∑ b ∈ I,
+            ∑ c ∈ I,
+              ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
+                    ((c.2 : ℝ) - b.2 + s)‖ ^
+                2) =
+          ∑ b ∈ J,
+            ∑ c ∈ J,
+              ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
+                    ((c.2 : ℝ) - b.2 + s)‖ ^
+                2 := by
   classical
   obtain ⟨f, hf, hp, he⟩ := exists_cgl_primitive_bin_map hd I hI
   let e : ↥I ↪ DirichletCharacter ℂ d × ℤ := ⟨f, hf⟩
@@ -25841,17 +25904,23 @@ theorem exists_cgl_primitive_bin_moment {q d : ℕ} [NeZero q] (hd : d ∣ q)
 /-- Apply a primitive-character moment bound to a fixed conductor layer.
 The height interval and the number of character-bin pairs are preserved. -/
 theorem cgl_bin_moment_le_of_primitive {q d : ℕ} [NeZero q] (hd : d ∣ q)
-    (I : Finset (DirichletCharacter ℂ q × ℤ)) (hI : ∀ b ∈ I, b.1.conductor = d)
-    (S : Finset ℕ) (hS : ∀ n ∈ S, IsUnit (n : ZMod q)) (a : ℕ → ℂ) (s : ℝ)
-    (lo hi : ℤ) (hheight : ∀ b ∈ I, b.2 ∈ Set.Icc lo hi) (K : ℕ → ℝ)
-    (hbound : ∀ J : Finset (DirichletCharacter ℂ d × ℤ),
-      (∀ b ∈ J, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
-        (∑ b ∈ J, ∑ c ∈ J,
-          ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
-            ((c.2 : ℝ) - b.2 + s)‖ ^ 2) ≤ K J.card) :
-    (∑ b ∈ I, ∑ c ∈ I,
-      ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
-        ((c.2 : ℝ) - b.2 + s)‖ ^ 2) ≤ K I.card := by
+    (I : Finset (DirichletCharacter ℂ q × ℤ)) (hI : ∀ b ∈ I, b.1.conductor = d) (S : Finset ℕ)
+    (hS : ∀ n ∈ S, IsUnit (n : ZMod q)) (a : ℕ → ℂ) (s : ℝ) (lo hi : ℤ)
+    (hheight : ∀ b ∈ I, b.2 ∈ Set.Icc lo hi) (K : ℕ → ℝ)
+    (hbound :
+      ∀ J : Finset (DirichletCharacter ℂ d × ℤ),
+        (∀ b ∈ J, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
+          (∑ b ∈ J,
+              ∑ c ∈ J,
+                ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
+                      ((c.2 : ℝ) - b.2 + s)‖ ^
+                  2) ≤
+            K J.card) :
+    (∑ b ∈ I,
+        ∑ c ∈ I,
+          ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2 + s)‖ ^
+            2) ≤
+      K I.card := by
   obtain ⟨J, hcard, hp, he⟩ := exists_cgl_primitive_bin_moment hd I hI S hS a s
   rw [he, ← hcard]
   refine hbound J fun b hb ↦ ?_
@@ -25859,9 +25928,8 @@ theorem cgl_bin_moment_le_of_primitive {q d : ℕ} [NeZero q] (hd : d ∣ q)
   exact ⟨hprim, hh ▸ hheight c hc⟩
 
 /-- Sum a pointwise layer bound and exchange the two sample sums with the layer sum. -/
-private theorem cgl_sum_layers {α β : Type*} (S : Finset α) (J : Finset β)
-    (A : α → α → ℝ) (F : α → α → β → ℝ) (C : ℝ)
-    (h : ∀ n ∈ S, ∀ m ∈ S, A n m ≤ C * ∑ j ∈ J, F n m j) :
+private theorem cgl_sum_layers {α β : Type*} (S : Finset α) (J : Finset β) (A : α → α → ℝ)
+    (F : α → α → β → ℝ) (C : ℝ) (h : ∀ n ∈ S, ∀ m ∈ S, A n m ≤ C * ∑ j ∈ J, F n m j) :
     (∑ n ∈ S, ∑ m ∈ S, A n m) ≤ C * ∑ j ∈ J, ∑ n ∈ S, ∑ m ∈ S, F n m j := by
   refine (Finset.sum_le_sum fun n hn ↦ Finset.sum_le_sum fun m hm ↦ h n hn m hm).trans_eq ?_
   simp only [← Finset.mul_sum, Finset.sum_comm (s := S) (t := J)]
@@ -25874,28 +25942,31 @@ theorem cgl_ratio_fourth_by_layers {ι : Type*} {q : ℕ} [NeZero q] (W : Finset
     let ψ (p : ι × ι) := χ p.1 * (χ p.2)⁻¹
     let s (p : ι × ι) := t p.1 - t p.2
     let key (p : ι × ι) : DirichletCharacter ℂ q × ℤ := (ψ p, ⌊s p⌋)
-    let M (b : DirichletCharacter ℂ q × ℤ) :=
-      by classical exact ((W ×ˢ W).filter fun p ↦ key p = b).card
+    let M (b : DirichletCharacter ℂ q × ℤ) := by
+      classical exact ((W ×ˢ W).filter fun p ↦ key p = b).card
     let J := q.divisors ×ˢ Finset.range (Nat.log 2 (W.card ^ 2) + 1)
     let L (j : ℕ × ℕ) := (W ×ˢ W).filter fun p ↦ ((ψ p).conductor, Nat.log 2 (M (key p))) = j
-    (∑ n ∈ S, ∑ m ∈ S,
-        ‖heightCorrelation W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 4) ≤
-      (J.card : ℝ) * ∑ j ∈ J, ∑ p ∈ L j, ∑ r ∈ L j,
-        ‖hybridDirichletPoly S (fun n ↦ (ψ p * (ψ r)⁻¹) (n : ZMod q)) (s r - s p)‖ ^ 2 := by
+    (∑ n ∈ S,
+        ∑ m ∈ S, ‖heightCorrelation W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 4) ≤
+      (J.card : ℝ) *
+        ∑ j ∈ J,
+          ∑ p ∈ L j,
+            ∑ r ∈ L j,
+              ‖hybridDirichletPoly S (fun n ↦ (ψ p * (ψ r)⁻¹) (n : ZMod q)) (s r - s p)‖ ^ 2 := by
   classical
   intro ψ s key M J L
   let F (n m : ℕ) (j : ℕ × ℕ) :=
     ‖heightCorrelation (L j) ψ s ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 2
   refine (cgl_sum_layers S J _ F (J.card : ℝ) (fun n _ m _ ↦ ?_)).trans_eq ?_
-  · exact cgl_correlation_fourth_by_layers W χ t ((n : ℝ) / m)
-      ((n : ZMod q) * (m : ZMod q)⁻¹)
-  exact congrArg (fun v : ℝ ↦ (J.card : ℝ) * v)
-    (Finset.sum_congr rfl fun j _ ↦ heightCorrelation_ratio_sq_hybrid (L j) ψ s S hS)
+  · exact cgl_correlation_fourth_by_layers W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)
+  exact
+    congrArg (fun v : ℝ ↦ (J.card : ℝ) * v)
+      (Finset.sum_congr rfl fun j _ ↦ heightCorrelation_ratio_sq_hybrid (L j) ψ s S hS)
 
 /-- A bound constant on two fibers costs at most the product of their cardinalities. -/
-private theorem cgl_pair_fiber_bound {α β : Type*} [DecidableEq β]
-    (L : Finset α) (key : α → β) (F : α → α → ℝ) (G : β → β → ℝ)
-    (B : ℕ) (hB : ∀ b ∈ L.image key, (L.filter fun p ↦ key p = b).card ≤ B)
+private theorem cgl_pair_fiber_bound {α β : Type*} [DecidableEq β] (L : Finset α) (key : α → β)
+    (F : α → α → ℝ) (G : β → β → ℝ) (B : ℕ)
+    (hB : ∀ b ∈ L.image key, (L.filter fun p ↦ key p = b).card ≤ B)
     (hG : ∀ p ∈ L, ∀ r ∈ L, F p r ≤ G (key p) (key r))
     (h₀ : ∀ b ∈ L.image key, ∀ c ∈ L.image key, 0 ≤ G b c) :
     (∑ p ∈ L, ∑ r ∈ L, F p r) ≤ (B : ℝ) ^ 2 * ∑ b ∈ L.image key, ∑ c ∈ L.image key, G b c := by
@@ -25906,7 +25977,7 @@ private theorem cgl_pair_fiber_bound {α β : Type*} [DecidableEq β]
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun b hb ↦ ?_
   have hinner (p : α) (hp : p ∈ L.filter (fun x ↦ key x = b)) :
-      (∑ r ∈ L, G (key p) (key r)) = ∑ c ∈ I, (L.filter (fun x ↦ key x = c)).card * G b c := by
+    (∑ r ∈ L, G (key p) (key r)) = ∑ c ∈ I, (L.filter (fun x ↦ key x = c)).card * G b c := by
     rw [(Finset.mem_filter.mp hp).2, ← Finset.sum_fiberwise_of_maps_to hmap]
     refine Finset.sum_congr rfl fun c _ ↦ ?_
     rw [← nsmul_eq_mul, ← Finset.sum_const]
@@ -25914,43 +25985,54 @@ private theorem cgl_pair_fiber_bound {α β : Type*} [DecidableEq β]
   rw [Finset.sum_congr rfl hinner, Finset.sum_const, nsmul_eq_mul, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun c hc ↦ ?_
   rw [← mul_assoc, pow_two]
-  exact mul_le_mul_of_nonneg_right
-    (mul_le_mul (Nat.cast_le.mpr (hB b hb)) (Nat.cast_le.mpr (hB c hc))
-      (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (h₀ b hb c hc)
+  exact
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul (Nat.cast_le.mpr (hB b hb)) (Nat.cast_le.mpr (hB c hc)) (Nat.cast_nonneg _)
+        (Nat.cast_nonneg _))
+      (h₀ b hb c hc)
 
 /-- Bound the polynomial moment in a layer by a uniform bound for shifts of
 size at most one at each pair of height bins. Each bin occurs at most `B` times. -/
-theorem cgl_layer_moment_le {ι : Type*} {q : ℕ} (L : Finset ι)
-    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ) (B : ℕ)
+theorem cgl_layer_moment_le {ι : Type*} {q : ℕ} (L : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+    (t : ι → ℝ) (S : Finset ℕ) (B : ℕ)
     (G : (DirichletCharacter ℂ q × ℤ) → (DirichletCharacter ℂ q × ℤ) → ℝ) :
     let key (p : ι) := (χ p, ⌊t p⌋)
     let I := by classical exact L.image key
-    let M (b : DirichletCharacter ℂ q × ℤ) := by
-      classical exact (L.filter fun p ↦ key p = b).card
+    let M (b : DirichletCharacter ℂ q × ℤ) := by classical exact (L.filter fun p ↦ key p = b).card
     (∀ b ∈ I, M b ≤ B) →
-    (∀ b ∈ I, ∀ c ∈ I, ∀ v : ℝ, |v| ≤ 1 →
-      ‖hybridDirichletPoly S (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q))
-        ((c.2 : ℝ) - b.2 + v)‖ ^ 2 ≤ G b c) →
-    (∑ p ∈ L, ∑ r ∈ L,
-      ‖hybridDirichletPoly S (fun n ↦ (χ p * (χ r)⁻¹) (n : ZMod q)) (t r - t p)‖ ^ 2) ≤
-      (B : ℝ) ^ 2 * ∑ b ∈ I, ∑ c ∈ I, G b c := by
+      (∀ b ∈ I,
+        ∀ c ∈ I,
+          ∀ v : ℝ,
+            |v| ≤ 1 →
+              ‖hybridDirichletPoly S (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2 + v)‖ ^
+                  2 ≤
+                G b c) →
+      (∑ p ∈ L,
+          ∑ r ∈ L, ‖hybridDirichletPoly S (fun n ↦ (χ p * (χ r)⁻¹) (n : ZMod q)) (t r - t p)‖ ^ 2) ≤
+        (B : ℝ) ^ 2 * ∑ b ∈ I, ∑ c ∈ I, G b c := by
   classical
   intro key I M hB hG
   refine cgl_pair_fiber_bound L key _ G B hB (fun p hp r hr ↦ ?_) (fun b hb c hc ↦ ?_)
   · let v := (t r - (⌊t r⌋ : ℤ)) - (t p - (⌊t p⌋ : ℤ))
     have hv : |v| ≤ 1 := by
       dsimp only [v]
-      exact abs_le.mpr
-        ⟨by linarith only [Int.floor_le (t r), Int.lt_floor_add_one (t p)],
-          by linarith only [Int.floor_le (t p), Int.lt_floor_add_one (t r)]⟩
-    have h := hG (key p) (Finset.mem_image.mpr ⟨p, hp, rfl⟩)
-      (key r) (Finset.mem_image.mpr ⟨r, hr, rfl⟩) v hv
+      exact
+        abs_le.mpr
+          ⟨by linarith only [Int.floor_le (t r), Int.lt_floor_add_one (t p)], by
+            linarith only [Int.floor_le (t p), Int.lt_floor_add_one (t r)]⟩
+    have h :=
+      hG (key p) (Finset.mem_image.mpr ⟨p, hp, rfl⟩) (key r) (Finset.mem_image.mpr ⟨r, hr, rfl⟩) v
+        hv
     have he : ((key r).2 : ℝ) - (key p).2 + v = t r - t p := by
       dsimp only [key, v]
       ring
     rw [he] at h
     exact h
-  · exact (sq_nonneg _).trans (hG b hb c hc 0 (by rw [abs_zero]; exact zero_le_one))
+  · exact
+      (sq_nonneg _).trans
+        (hG b hb c hc 0
+          (by
+            rw [abs_zero]; exact zero_le_one))
 
 /-- A shift of size at most one is bounded by the polynomial and derivative
 energies on a radius-two interval. The derivative changes only the coefficients. -/
@@ -25962,16 +26044,16 @@ theorem cgl_shift_energy_le (S : Finset ℕ) (a : ℕ → ℂ) (x v : ℝ) (hv :
   intro b
   have hc (c : ℕ → ℂ) : Continuous (hybridDirichletPoly S c) :=
     continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_hybridPoly S c t).continuousAt
-  have h := Analysis.cell_norm_sq_le_integral_add_derivative_energy
-    (x := x + v) (h := 1) (hc a) (hc b) zero_lt_one (fun t _ ↦ hasDerivAt_hybridPoly S a t)
+  have h :=
+    Analysis.cell_norm_sq_le_integral_add_derivative_energy (x := x + v) (h := 1) (hc a) (hc b)
+      zero_lt_one (fun t _ ↦ hasDerivAt_hybridPoly S a t)
   simp only [one_mul, one_pow, mul_one] at h
   obtain ⟨hv₁, hv₂⟩ := abs_le.mp hv
   have hle (c : ℕ → ℂ) :
-      (∫ y in (x + v - 1)..(x + v + 1), ‖hybridDirichletPoly S c y‖ ^ 2) ≤
-        ∫ y in (x - 2)..(x + 2), ‖hybridDirichletPoly S c y‖ ^ 2 :=
-    intervalIntegral.integral_mono_interval
-      (by linarith only [hv₁]) (by linarith only) (by linarith only [hv₂])
-      (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _)
+    (∫ y in (x + v - 1)..(x + v + 1), ‖hybridDirichletPoly S c y‖ ^ 2) ≤
+      ∫ y in (x - 2)..(x + 2), ‖hybridDirichletPoly S c y‖ ^ 2 :=
+    intervalIntegral.integral_mono_interval (by linarith only [hv₁]) (by linarith only)
+      (by linarith only [hv₂]) (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _)
       (((hc c).norm.pow 2).intervalIntegrable (x - 2) (x + 2))
   exact h.trans (add_le_add (hle a) (mul_le_mul_of_nonneg_left (hle b) (by norm_num only)))
 
@@ -25981,18 +26063,20 @@ theorem cgl_layer_moment_integral_le {ι : Type*} {q : ℕ} (L : Finset ι)
     (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ) (B : ℕ) :
     let key (p : ι) := (χ p, ⌊t p⌋)
     let I := by classical exact L.image key
-    let M (b : DirichletCharacter ℂ q × ℤ) := by
-      classical exact (L.filter fun p ↦ key p = b).card
+    let M (b : DirichletCharacter ℂ q × ℤ) := by classical exact (L.filter fun p ↦ key p = b).card
     let F (b c : DirichletCharacter ℂ q × ℤ) (a : ℕ → ℂ) (v : ℝ) :=
-      ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
-        v‖ ^ 2
+      ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q)) v‖ ^ 2
     let x (b c : DirichletCharacter ℂ q × ℤ) := (c.2 : ℝ) - b.2
     (∀ b ∈ I, M b ≤ B) →
-    (∑ p ∈ L, ∑ r ∈ L,
-      ‖hybridDirichletPoly S (fun n ↦ (χ p * (χ r)⁻¹) (n : ZMod q)) (t r - t p)‖ ^ 2) ≤
-      (B : ℝ) ^ 2 * ∑ b ∈ I, ∑ c ∈ I,
-        ((∫ v in (x b c - 2)..(x b c + 2), F b c (fun _ ↦ 1) v) +
-          2 * (∫ v in (x b c - 2)..(x b c + 2), F b c (fun n ↦ -Complex.I * Real.log n) v)) := by
+      (∑ p ∈ L,
+          ∑ r ∈ L, ‖hybridDirichletPoly S (fun n ↦ (χ p * (χ r)⁻¹) (n : ZMod q)) (t r - t p)‖ ^ 2) ≤
+        (B : ℝ) ^ 2 *
+          ∑ b ∈ I,
+            ∑ c ∈ I,
+              ((∫ v in (x b c - 2)..(x b c + 2), F b c (fun _ ↦ 1) v) +
+                2 *
+                  (∫ v in (x b c - 2)..(x b c + 2),
+                    F b c (fun n ↦ -Complex.I * Real.log n) v)) := by
   classical
   intro key I M F x hB
   refine cgl_layer_moment_le L χ t S B _ hB fun b _ c _ v hv ↦ ?_
@@ -26005,7 +26089,7 @@ private theorem cgl_integral_pair_sum {α : Type*} (I : Finset α) (F : α → �
     (∑ b ∈ I, ∑ c ∈ I, ∫ v in (-2 : ℝ)..2, F b c v) =
       ∫ v in (-2 : ℝ)..2, ∑ b ∈ I, ∑ c ∈ I, F b c v := by
   have hi (b : α) (hb : b ∈ I) :
-      IntervalIntegrable (fun v ↦ ∑ c ∈ I, F b c v) MeasureTheory.volume (-2) 2 :=
+    IntervalIntegrable (fun v ↦ ∑ c ∈ I, F b c v) MeasureTheory.volume (-2) 2 :=
     (continuous_finsetSum I fun c hc ↦ hF b hb c hc).intervalIntegrable _ _
   rw [intervalIntegral.integral_finsetSum hi]
   refine Finset.sum_congr rfl fun b hb ↦ ?_
@@ -26017,44 +26101,45 @@ theorem cgl_layer_shift_integral_le {ι : Type*} {q : ℕ} (L : Finset ι)
     (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ) (B : ℕ) :
     let key (p : ι) := (χ p, ⌊t p⌋)
     let I := by classical exact L.image key
-    let M (b : DirichletCharacter ℂ q × ℤ) := by
-      classical exact (L.filter fun p ↦ key p = b).card
+    let M (b : DirichletCharacter ℂ q × ℤ) := by classical exact (L.filter fun p ↦ key p = b).card
     let F (b c : DirichletCharacter ℂ q × ℤ) (a : ℕ → ℂ) (v : ℝ) :=
-      ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
-        v‖ ^ 2
+      ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q)) v‖ ^ 2
     let x (b c : DirichletCharacter ℂ q × ℤ) := (c.2 : ℝ) - b.2
     (∀ b ∈ I, M b ≤ B) →
-    (∑ p ∈ L, ∑ r ∈ L,
-      ‖hybridDirichletPoly S (fun n ↦ (χ p * (χ r)⁻¹) (n : ZMod q)) (t r - t p)‖ ^ 2) ≤
-      (B : ℝ) ^ 2 *
-        ((∫ v in (-2 : ℝ)..2, ∑ b ∈ I, ∑ c ∈ I, F b c (fun _ ↦ 1) (x b c + v)) +
-          2 * (∫ v in (-2 : ℝ)..2, ∑ b ∈ I, ∑ c ∈ I,
-            F b c (fun n ↦ -Complex.I * Real.log n) (x b c + v))) := by
+      (∑ p ∈ L,
+          ∑ r ∈ L, ‖hybridDirichletPoly S (fun n ↦ (χ p * (χ r)⁻¹) (n : ZMod q)) (t r - t p)‖ ^ 2) ≤
+        (B : ℝ) ^ 2 *
+          ((∫ v in (-2 : ℝ)..2, ∑ b ∈ I, ∑ c ∈ I, F b c (fun _ ↦ 1) (x b c + v)) +
+            2 *
+              (∫ v in (-2 : ℝ)..2,
+                ∑ b ∈ I, ∑ c ∈ I, F b c (fun n ↦ -Complex.I * Real.log n) (x b c + v))) := by
   classical
   intro key I M F x hB
   refine (cgl_layer_moment_integral_le L χ t S B hB).trans_eq ?_
   have he (a : ℕ → ℂ) :
-      (∑ b ∈ I, ∑ c ∈ I, ∫ v in (x b c - 2)..(x b c + 2), F b c a v) =
-        ∫ v in (-2 : ℝ)..2, ∑ b ∈ I, ∑ c ∈ I, F b c a (x b c + v) := by
+    (∑ b ∈ I, ∑ c ∈ I, ∫ v in (x b c - 2)..(x b c + 2), F b c a v) =
+      ∫ v in (-2 : ℝ)..2, ∑ b ∈ I, ∑ c ∈ I, F b c a (x b c + v) := by
     rw [← cgl_integral_pair_sum I _ (fun b _ c _ ↦ ?_)]
     · refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun c _ ↦ ?_
       exact (intervalIntegral.integral_comp_add_left (F b c a) (x b c)).symm
     · have hc : Continuous (F b c a) :=
         (continuous_iff_continuousAt.mpr
-          (fun v ↦
-            (hasDerivAt_hybridPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q)) v).continuousAt)
-          ).norm.pow 2
+              (fun v ↦
+                (hasDerivAt_hybridPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
+                    v).continuousAt)).norm.pow
+          2
       exact hc.comp (continuous_const.add continuous_id)
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-  exact congrArg (fun y : ℝ ↦ (B : ℝ) ^ 2 * y)
-    (congrArg₂ (fun u v : ℝ ↦ u + 2 * v) (he (fun _ ↦ 1)) (he (fun n ↦ -Complex.I * Real.log n)))
+  exact
+    congrArg (fun y : ℝ ↦ (B : ℝ) ^ 2 * y)
+      (congrArg₂ (fun u v : ℝ ↦ u + 2 * v) (he (fun _ ↦ 1)) (he (fun n ↦ -Complex.I * Real.log n)))
 
 /-- Integrate a uniform bound over the four-unit shift interval. -/
 private theorem cgl_shift_integral_bound {f : ℝ → ℝ} {C : ℝ} (hf : Continuous f)
-    (h : ∀ v ∈ Set.Icc (-2 : ℝ) 2, f v ≤ C) :
-    (∫ v in (-2 : ℝ)..2, f v) ≤ 4 * C := by
-  have hb := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume)
-    (by norm_num only : (-2 : ℝ) ≤ 2) (hf.intervalIntegrable (-2) 2) intervalIntegrable_const h
+    (h : ∀ v ∈ Set.Icc (-2 : ℝ) 2, f v ≤ C) : (∫ v in (-2 : ℝ)..2, f v) ≤ 4 * C := by
+  have hb :=
+    intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) (by norm_num only : (-2 : ℝ) ≤ 2)
+      (hf.intervalIntegrable (-2) 2) intervalIntegrable_const h
   rw [intervalIntegral.integral_const, smul_eq_mul] at hb
   norm_num only [sub_neg_eq_add, Nat.reduceAdd] at hb
   exact hb
@@ -26062,41 +26147,48 @@ private theorem cgl_shift_integral_bound {f : ℝ → ℝ} {C : ℝ} (hf : Conti
 /-- Integrate uniform primitive-character bounds for the polynomial and its
 height derivative. The layer has conductor `d` and each bin occurs at most `B` times. -/
 theorem cgl_layer_moment_le_of_primitive {ι : Type*} {q d : ℕ} [NeZero q] (hd : d ∣ q)
-    (L : Finset ι) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ)
-    (S : Finset ℕ) (hS : ∀ n ∈ S, IsUnit (n : ZMod q)) (B : ℕ)
-    (lo hi : ℤ) (K : (ℕ → ℂ) → ℕ → ℝ)
-    (hbound : ∀ (a : ℕ → ℂ) (J : Finset (DirichletCharacter ℂ d × ℤ)),
-      (∀ b ∈ J, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
-        ∀ v ∈ Set.Icc (-2 : ℝ) 2,
-          (∑ b ∈ J, ∑ c ∈ J,
-            ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
-              ((c.2 : ℝ) - b.2 + v)‖ ^ 2) ≤ K a J.card) :
+    (L : Finset ι) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ)
+    (hS : ∀ n ∈ S, IsUnit (n : ZMod q)) (B : ℕ) (lo hi : ℤ) (K : (ℕ → ℂ) → ℕ → ℝ)
+    (hbound :
+      ∀ (a : ℕ → ℂ) (J : Finset (DirichletCharacter ℂ d × ℤ)),
+        (∀ b ∈ J, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
+          ∀ v ∈ Set.Icc (-2 : ℝ) 2,
+            (∑ b ∈ J,
+                ∑ c ∈ J,
+                  ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
+                        ((c.2 : ℝ) - b.2 + v)‖ ^
+                    2) ≤
+              K a J.card) :
     let key (p : ι) := (χ p, ⌊t p⌋)
     let I : Finset (DirichletCharacter ℂ q × ℤ) := by classical exact L.image key
-    let M (b : DirichletCharacter ℂ q × ℤ) := by
-      classical exact (L.filter fun p ↦ key p = b).card
+    let M (b : DirichletCharacter ℂ q × ℤ) := by classical exact (L.filter fun p ↦ key p = b).card
     (∀ b ∈ I, M b ≤ B) →
-    (∀ b ∈ I, b.1.conductor = d) →
-    (∀ b ∈ I, b.2 ∈ Set.Icc lo hi) →
-    (∑ p ∈ L, ∑ r ∈ L,
-      ‖hybridDirichletPoly S (fun n ↦ (χ p * (χ r)⁻¹) (n : ZMod q)) (t r - t p)‖ ^ 2) ≤
-      (B : ℝ) ^ 2 *
-        (4 * K (fun _ ↦ 1) I.card + 8 * K (fun n ↦ -Complex.I * Real.log n) I.card) := by
+      (∀ b ∈ I, b.1.conductor = d) →
+      (∀ b ∈ I, b.2 ∈ Set.Icc lo hi) →
+      (∑ p ∈ L,
+          ∑ r ∈ L, ‖hybridDirichletPoly S (fun n ↦ (χ p * (χ r)⁻¹) (n : ZMod q)) (t r - t p)‖ ^ 2) ≤
+        (B : ℝ) ^ 2 *
+          (4 * K (fun _ ↦ 1) I.card + 8 * K (fun n ↦ -Complex.I * Real.log n) I.card) := by
   classical
   intro key I M hB hc ht
   refine (cgl_layer_shift_integral_le L χ t S B hB).trans ?_
   have h (a : ℕ → ℂ) :
-      (∫ v in (-2 : ℝ)..2, ∑ b ∈ I, ∑ c ∈ I,
-        ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
-          ((c.2 : ℝ) - b.2 + v)‖ ^ 2) ≤ 4 * K a I.card := by
+    (∫ v in (-2 : ℝ)..2,
+        ∑ b ∈ I,
+          ∑ c ∈ I,
+            ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
+                  ((c.2 : ℝ) - b.2 + v)‖ ^
+              2) ≤
+      4 * K a I.card := by
     apply cgl_shift_integral_bound
     · refine continuous_finsetSum I fun b _ ↦ continuous_finsetSum I fun c _ ↦ ?_
       have hp : Continuous (hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))) :=
         continuous_iff_continuousAt.mpr fun v ↦ (hasDerivAt_hybridPoly S _ v).continuousAt
       exact (hp.comp (continuous_const.add continuous_id)).norm.pow 2
     · intro v hv
-      exact cgl_bin_moment_le_of_primitive hd I hc S hS a v lo hi ht (K a)
-        (fun J hJ ↦ hbound a J hJ v hv)
+      exact
+        cgl_bin_moment_le_of_primitive hd I hc S hS a v lo hi ht (K a)
+          (fun J hJ ↦ hbound a J hJ v hv)
   refine mul_le_mul_of_nonneg_left (add_le_add (h _) ?_) (sq_nonneg _)
   rw [show (8 : ℝ) = 2 * 4 by norm_num only, mul_assoc]
   exact mul_le_mul_of_nonneg_left (h _) (by norm_num only)
@@ -26104,29 +26196,27 @@ theorem cgl_layer_moment_le_of_primitive {ι : Type*} {q d : ℕ} [NeZero q] (hd
 /-- An occupied conductor and logarithmic multiplicity layer contains whole
 fibers. Its occupied bins have the specified conductor, and their multiplicities
 lie between the corresponding consecutive powers of two. -/
-theorem cgl_dyadic_layer_bins {ι : Type*} {q : ℕ} (W : Finset ι)
-    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (j : ℕ × ℕ) :
+theorem cgl_dyadic_layer_bins {ι : Type*} {q : ℕ} (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+    (t : ι → ℝ) (j : ℕ × ℕ) :
     let key (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹, ⌊t p.1 - t p.2⌋)
     let M (b : DirichletCharacter ℂ q × ℤ) := by
       classical exact ((W ×ˢ W).filter fun p ↦ key p = b).card
     let L := (W ×ˢ W).filter fun p ↦ ((key p).1.conductor, Nat.log 2 (M (key p))) = j
     let I : Finset (DirichletCharacter ℂ q × ℤ) := by classical exact L.image key
-    let m (b : DirichletCharacter ℂ q × ℤ) := by
-      classical exact (L.filter fun p ↦ key p = b).card
+    let m (b : DirichletCharacter ℂ q × ℤ) := by classical exact (L.filter fun p ↦ key p = b).card
     ∀ b ∈ I, b.1.conductor = j.1 ∧ m b = M b ∧ 2 ^ j.2 ≤ M b ∧ M b < 2 ^ j.2.succ := by
   classical
   intro key M L I m b hb
   obtain ⟨p, hp, hpb⟩ := Finset.mem_image.mp hb
-  have hj : (b.1.conductor, Nat.log 2 (M b)) = j :=
-    hpb ▸ (Finset.mem_filter.mp hp).2
+  have hj : (b.1.conductor, Nat.log 2 (M b)) = j := hpb ▸ (Finset.mem_filter.mp hp).2
   have hm : m b = M b := by
     apply congrArg Finset.card
     ext r
     simp only [L, Finset.mem_filter]
     refine ⟨fun hr ↦ ⟨hr.1.1, hr.2⟩, fun hr ↦ ⟨⟨hr.1, ?_⟩, hr.2⟩⟩
     exact (congrArg (fun z ↦ (z.1.conductor, Nat.log 2 (M z))) hr.2).trans hj
-  have hpos : 0 < M b := Finset.card_pos.mpr
-    ⟨p, Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hp).1, hpb⟩⟩
+  have hpos : 0 < M b :=
+    Finset.card_pos.mpr ⟨p, Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hp).1, hpb⟩⟩
   have he := congrArg Prod.snd hj
   refine ⟨congrArg Prod.fst hj, hm, ?_, ?_⟩
   · rw [← he]
@@ -26136,8 +26226,8 @@ theorem cgl_dyadic_layer_bins {ι : Type*} {q : ℕ} (W : Finset ι)
 
 /-- Charge the upper multiplicity of a dyadic layer to its lower multiplicity.
 The square in the fourth moment costs a factor of four. -/
-theorem cgl_dyadic_layer_power {ι : Type*} {q : ℕ} (W : Finset ι)
-    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (j : ℕ × ℕ) :
+theorem cgl_dyadic_layer_power {ι : Type*} {q : ℕ} (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+    (t : ι → ℝ) (j : ℕ × ℕ) :
     let key (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹, ⌊t p.1 - t p.2⌋)
     let M (b : DirichletCharacter ℂ q × ℤ) := by
       classical exact ((W ×ˢ W).filter fun p ↦ key p = b).card
@@ -26162,33 +26252,40 @@ the interval from minus two to two and for the prescribed range of height bins. 
 theorem cgl_ratio_fourth_of_primitive {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι)
     (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ)
     (hS : ∀ n ∈ S, 0 < n ∧ IsUnit (n : ZMod q)) (lo hi : ℤ)
-    (ht : ∀ p ∈ W ×ˢ W, ⌊t p.1 - t p.2⌋ ∈ Set.Icc lo hi)
-    (K : ℕ → (ℕ → ℂ) → ℕ → ℝ)
-    (hbound : ∀ d ∈ q.divisors, ∀ (a : ℕ → ℂ) (U : Finset (DirichletCharacter ℂ d × ℤ)),
-      (∀ b ∈ U, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
-        ∀ v ∈ Set.Icc (-2 : ℝ) 2,
-          (∑ b ∈ U, ∑ c ∈ U,
-            ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
-              ((c.2 : ℝ) - b.2 + v)‖ ^ 2) ≤ K d a U.card) :
+    (ht : ∀ p ∈ W ×ˢ W, ⌊t p.1 - t p.2⌋ ∈ Set.Icc lo hi) (K : ℕ → (ℕ → ℂ) → ℕ → ℝ)
+    (hbound :
+      ∀ d ∈ q.divisors,
+        ∀ (a : ℕ → ℂ) (U : Finset (DirichletCharacter ℂ d × ℤ)),
+          (∀ b ∈ U, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
+            ∀ v ∈ Set.Icc (-2 : ℝ) 2,
+              (∑ b ∈ U,
+                  ∑ c ∈ U,
+                    ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
+                          ((c.2 : ℝ) - b.2 + v)‖ ^
+                      2) ≤
+                K d a U.card) :
     let key (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹, ⌊t p.1 - t p.2⌋)
     let M (b : DirichletCharacter ℂ q × ℤ) := by
       classical exact ((W ×ˢ W).filter fun p ↦ key p = b).card
     let L (j : ℕ × ℕ) := (W ×ˢ W).filter fun p ↦ ((key p).1.conductor, Nat.log 2 (M (key p))) = j
     let U (j : ℕ × ℕ) := by classical exact ((L j).image key).card
     let J := q.divisors ×ˢ Finset.range (Nat.log 2 (W.card ^ 2) + 1)
-    (∑ n ∈ S, ∑ m ∈ S,
-        ‖heightCorrelation W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 4) ≤
-      (J.card : ℝ) * ∑ j ∈ J, ((2 ^ j.2.succ : ℕ) : ℝ) ^ 2 *
-        (4 * K j.1 (fun _ ↦ 1) (U j) + 8 * K j.1 (fun n ↦ -Complex.I * Real.log n) (U j)) := by
+    (∑ n ∈ S,
+        ∑ m ∈ S, ‖heightCorrelation W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 4) ≤
+      (J.card : ℝ) *
+        ∑ j ∈ J,
+          ((2 ^ j.2.succ : ℕ) : ℝ) ^ 2 *
+            (4 * K j.1 (fun _ ↦ 1) (U j) + 8 * K j.1 (fun n ↦ -Complex.I * Real.log n) (U j)) := by
   classical
   intro key M L U J
   refine (cgl_ratio_fourth_by_layers W χ t S hS).trans ?_
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
   refine Finset.sum_le_sum fun j hj ↦ ?_
   have hd := (Finset.mem_product.mp hj).1
-  refine cgl_layer_moment_le_of_primitive (Nat.dvd_of_mem_divisors hd) (L j)
-    (fun p ↦ (key p).1) (fun p ↦ t p.1 - t p.2) S (fun n hn ↦ (hS n hn).2)
-    (2 ^ j.2.succ) lo hi (K j.1) (hbound j.1 hd) ?_ ?_ ?_
+  refine
+    cgl_layer_moment_le_of_primitive (Nat.dvd_of_mem_divisors hd) (L j) (fun p ↦ (key p).1)
+      (fun p ↦ t p.1 - t p.2) S (fun n hn ↦ (hS n hn).2) (2 ^ j.2.succ) lo hi (K j.1)
+      (hbound j.1 hd) ?_ ?_ ?_
   · intro b hb
     obtain ⟨_, hm, _, hupper⟩ := cgl_dyadic_layer_bins W χ t j b hb
     exact hm.le.trans hupper.le
@@ -26199,9 +26296,8 @@ theorem cgl_ratio_fourth_of_primitive {ι : Type*} {q : ℕ} [NeZero q] (W : Fin
 
 /-- In a dyadic layer, the three terms of the primitive second moment
 are controlled by the total pair count and additive energy. -/
-theorem cgl_layer_three_terms {B U E N X Y : ℝ} (hB : 0 ≤ B) (hU : 0 ≤ U)
-    (hN : 0 ≤ N) (hX : 0 ≤ X) (hY : 0 ≤ Y)
-    (h₁ : B * U ≤ N ^ 2) (h₂ : B ^ 2 * U ≤ E) :
+theorem cgl_layer_three_terms {B U E N X Y : ℝ} (hB : 0 ≤ B) (hU : 0 ≤ U) (hN : 0 ≤ N) (hX : 0 ≤ X)
+    (hY : 0 ≤ Y) (h₁ : B * U ≤ N ^ 2) (h₂ : B ^ 2 * U ≤ E) :
     (2 * B) ^ 2 * (U * X ^ 2 + U ^ 2 * X + U ^ (5 / 4 : ℝ) * Y * X) ≤
       4 * (E * X ^ 2 + N ^ 4 * X + E ^ (3 / 4 : ℝ) * N * Y * X) := by
   have h₃ := cgl_height_bin_layer_power hB hU hN h₁ h₂
@@ -26209,15 +26305,14 @@ theorem cgl_layer_three_terms {B U E N X Y : ℝ} (hB : 0 ≤ B) (hU : 0 ≤ U)
   have hquad' : B ^ 2 * U ^ 2 ≤ N ^ 4 := by
     simpa only [mul_pow, ← pow_mul, Nat.reduceMul] using hquad
   calc
-    _ = 4 * ((B ^ 2 * U) * X ^ 2 + (B ^ 2 * U ^ 2) * X +
-        (B ^ 2 * U ^ (5 / 4 : ℝ)) * Y * X) := by ring
+    _ = 4 * ((B ^ 2 * U) * X ^ 2 + (B ^ 2 * U ^ 2) * X + (B ^ 2 * U ^ (5 / 4 : ℝ)) * Y * X) := by
+      ring
     _ ≤ _ := by gcongr
 
 /-- Bound all three terms for an occupied dyadic layer by the total number
 of samples and additive energy, using the upper end of the multiplicity range. -/
 theorem cgl_dyadic_layer_three_terms {ι : Type*} {q : ℕ} (W : Finset ι)
-    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (j : ℕ × ℕ)
-    {X Y : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y) :
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (j : ℕ × ℕ) {X Y : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y) :
     let key (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹, ⌊t p.1 - t p.2⌋)
     let M (b : DirichletCharacter ℂ q × ℤ) := by
       classical exact ((W ×ˢ W).filter fun p ↦ key p = b).card
@@ -26240,29 +26335,34 @@ theorem cgl_dyadic_layer_three_terms {ι : Type*} {q : ℕ} (W : Finset ι)
     dsimp only [U, E]
     exact_mod_cast h₂
   rw [pow_succ (2 : ℕ) j.2, Nat.cast_mul, Nat.cast_ofNat, mul_comm _ (2 : ℝ)]
-  exact cgl_layer_three_terms (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    hX hY h₁' h₂'
+  exact
+    cgl_layer_three_terms (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) hX hY h₁' h₂'
 
 /-- A three-term primitive second-moment bound gives a fourth-moment bound
 in the total sample count and additive energy, with an explicit layer count. -/
 theorem cgl_ratio_fourth_three_terms {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι)
     (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ)
     (hS : ∀ n ∈ S, 0 < n ∧ IsUnit (n : ZMod q)) (lo hi : ℤ)
-    (ht : ∀ p ∈ W ×ˢ W, ⌊t p.1 - t p.2⌋ ∈ Set.Icc lo hi)
-    {X Y : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y)
+    (ht : ∀ p ∈ W ×ˢ W, ⌊t p.1 - t p.2⌋ ∈ Set.Icc lo hi) {X Y : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y)
     (C : (ℕ → ℂ) → ℝ) (hC : ∀ a, 0 ≤ C a)
-    (hbound : ∀ d ∈ q.divisors, ∀ (a : ℕ → ℂ) (U : Finset (DirichletCharacter ℂ d × ℤ)),
-      (∀ b ∈ U, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
-        ∀ v ∈ Set.Icc (-2 : ℝ) 2,
-          (∑ b ∈ U, ∑ c ∈ U,
-            ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
-              ((c.2 : ℝ) - b.2 + v)‖ ^ 2) ≤ C a * ((U.card : ℝ) * X ^ 2 + (U.card : ℝ) ^ 2 * X +
-              (U.card : ℝ) ^ (5 / 4 : ℝ) * Y * X)) :
+    (hbound :
+      ∀ d ∈ q.divisors,
+        ∀ (a : ℕ → ℂ) (U : Finset (DirichletCharacter ℂ d × ℤ)),
+          (∀ b ∈ U, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
+            ∀ v ∈ Set.Icc (-2 : ℝ) 2,
+              (∑ b ∈ U,
+                  ∑ c ∈ U,
+                    ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod d))
+                          ((c.2 : ℝ) - b.2 + v)‖ ^
+                      2) ≤
+                C a *
+                  ((U.card : ℝ) * X ^ 2 + (U.card : ℝ) ^ 2 * X +
+                    (U.card : ℝ) ^ (5 / 4 : ℝ) * Y * X)) :
     let J := q.divisors ×ˢ Finset.range (Nat.log 2 (W.card ^ 2) + 1)
     let E := (heightAdditiveEnergy W χ t : ℝ)
     let N := (W.card : ℝ)
-    (∑ n ∈ S, ∑ m ∈ S,
-        ‖heightCorrelation W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 4) ≤
+    (∑ n ∈ S,
+        ∑ m ∈ S, ‖heightCorrelation W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 4) ≤
       (J.card : ℝ) ^ 2 * (4 * C (fun _ ↦ 1) + 8 * C (fun n ↦ -Complex.I * Real.log n)) *
         (4 * (E * X ^ 2 + N ^ 4 * X + E ^ (3 / 4 : ℝ) * N * Y * X)) := by
   classical
@@ -26272,8 +26372,7 @@ theorem cgl_ratio_fourth_three_terms {ι : Type*} {q : ℕ} [NeZero q] (W : Fins
   let D := 4 * (E * X ^ 2 + N ^ 4 * X + E ^ (3 / 4 : ℝ) * N * Y * X)
   have hA : 0 ≤ A :=
     add_nonneg (mul_nonneg (by norm_num only) (hC _)) (mul_nonneg (by norm_num only) (hC _))
-  refine (cgl_ratio_fourth_of_primitive W χ t S hS lo hi ht
-    (fun _ a u ↦ C a * P u) hbound).trans ?_
+  refine (cgl_ratio_fourth_of_primitive W χ t S hS lo hi ht (fun _ a u ↦ C a * P u) hbound).trans ?_
   calc
     _ ≤ (J.card : ℝ) * ∑ _ ∈ J, A * D := by
       apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
@@ -26282,10 +26381,13 @@ theorem cgl_ratio_fourth_three_terms {ι : Type*} {q : ℕ} [NeZero q] (W : Fins
       let M (b : DirichletCharacter ℂ q × ℤ) := ((W ×ˢ W).filter fun p ↦ key p = b).card
       let L := (W ×ˢ W).filter fun p ↦ ((key p).1.conductor, Nat.log 2 (M (key p))) = j
       let U := (L.image key).card
-      change ((2 ^ j.2.succ : ℕ) : ℝ) ^ 2 *
-        (4 * (C (fun _ ↦ 1) * P U) + 8 * (C (fun n ↦ -Complex.I * Real.log n) * P U)) ≤ A * D
+      change
+        ((2 ^ j.2.succ : ℕ) : ℝ) ^ 2 *
+            (4 * (C (fun _ ↦ 1) * P U) + 8 * (C (fun n ↦ -Complex.I * Real.log n) * P U)) ≤
+          A * D
       calc
-        _ = A * (((2 ^ j.2.succ : ℕ) : ℝ) ^ 2 * P U) := by dsimp only [A]; ring
+        _ = A * (((2 ^ j.2.succ : ℕ) : ℝ) ^ 2 * P U) := by
+          dsimp only [A]; ring
         _ ≤ _ := mul_le_mul_of_nonneg_left (cgl_dyadic_layer_three_terms W χ t j hX hY) hA
     _ = _ := by
       rw [Finset.sum_const, nsmul_eq_mul]
@@ -26294,15 +26396,22 @@ theorem cgl_ratio_fourth_three_terms {ι : Type*} {q : ℕ} [NeZero q] (W : Fins
 /-- An unshifted quotient-polynomial moment estimate with a coefficient norm
 cap applies at every common shift with the same cap. Twist the coefficients
 by the same unit-modulus factor for every pair of characters. -/
-theorem cgl_pair_moment_shift_le {q : ℕ} (U : Finset (DirichletCharacter ℂ q × ℤ))
-    (S : Finset ℕ) (a : ℕ → ℂ) (v A K : ℝ) (ha : ∀ n ∈ S, ‖a n‖ ≤ A)
-    (h : ∀ c : ℕ → ℂ, (∀ n ∈ S, ‖c n‖ ≤ A) →
-      (∑ b ∈ U, ∑ c' ∈ U,
-        ‖hybridDirichletPoly S (fun n ↦ c n * (b.1 * c'.1⁻¹) (n : ZMod q))
-          ((c'.2 : ℝ) - b.2)‖ ^ 2) ≤ K) :
-    (∑ b ∈ U, ∑ c ∈ U,
-      ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
-        ((c.2 : ℝ) - b.2 + v)‖ ^ 2) ≤ K := by
+theorem cgl_pair_moment_shift_le {q : ℕ} (U : Finset (DirichletCharacter ℂ q × ℤ)) (S : Finset ℕ)
+    (a : ℕ → ℂ) (v A K : ℝ) (ha : ∀ n ∈ S, ‖a n‖ ≤ A)
+    (h :
+      ∀ c : ℕ → ℂ,
+        (∀ n ∈ S, ‖c n‖ ≤ A) →
+          (∑ b ∈ U,
+              ∑ c' ∈ U,
+                ‖hybridDirichletPoly S (fun n ↦ c n * (b.1 * c'.1⁻¹) (n : ZMod q))
+                      ((c'.2 : ℝ) - b.2)‖ ^
+                  2) ≤
+            K) :
+    (∑ b ∈ U,
+        ∑ c ∈ U,
+          ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2 + v)‖ ^
+            2) ≤
+      K := by
   let e (n : ℕ) := Complex.exp ((-(v * Real.log n) : ℝ) * Complex.I)
   refine le_trans ?_ (h (fun n ↦ a n * e n) (fun n hn ↦ ?_))
   · apply le_of_eq
@@ -26314,15 +26423,15 @@ theorem cgl_pair_moment_shift_le {q : ℕ} (U : Finset (DirichletCharacter ℂ q
 
 /-- A coefficient cap controls the pairwise weighted Gram moment through the
 unweighted sample Gram moment on the evaluation indices. -/
-private theorem cgl_weighted_gram_le {ι κ : Type*} (W : Finset ι) (S : Finset κ)
-    (z : ι → κ → ℂ) (a : κ → ℂ) {A : ℝ} (hA : 0 ≤ A) (ha : ∀ n ∈ S, ‖a n‖ ≤ A) :
+private theorem cgl_weighted_gram_le {ι κ : Type*} (W : Finset ι) (S : Finset κ) (z : ι → κ → ℂ)
+    (a : κ → ℂ) {A : ℝ} (hA : 0 ≤ A) (ha : ∀ n ∈ S, ‖a n‖ ≤ A) :
     (∑ i ∈ W, ∑ j ∈ W, ‖∑ n ∈ S, a n * (z i n * star (z j n))‖ ^ 2) ≤
       A ^ 2 * ∑ n ∈ S, ∑ m ∈ S, ‖∑ i ∈ W, z i n * star (z i m)‖ ^ 2 := by
   let G (n m : κ) := ∑ i ∈ W, z i n * star (z i m)
   let F (i j : ι) (n : κ) := a n * (z i n * star (z j n))
   have he :
-      (∑ i ∈ W, ∑ j ∈ W, (((‖∑ n ∈ S, F i j n‖ ^ 2 : ℝ) : ℂ))) =
-        ∑ n ∈ S, ∑ m ∈ S, a n * star (a m) * ((‖G n m‖ ^ 2 : ℝ) : ℂ) := by
+    (∑ i ∈ W, ∑ j ∈ W, (((‖∑ n ∈ S, F i j n‖ ^ 2 : ℝ) : ℂ))) =
+      ∑ n ∈ S, ∑ m ∈ S, a n * star (a m) * ((‖G n m‖ ^ 2 : ℝ) : ℂ) := by
     simp only [Complex.ofReal_pow, ← Complex.mul_conj']
     calc
       _ = ∑ i ∈ W, ∑ j ∈ W, ∑ n ∈ S, ∑ m ∈ S, F i j n * star (F i j m) := by
@@ -26344,32 +26453,34 @@ private theorem cgl_weighted_gram_le {ι κ : Type*} (W : Finset ι) (S : Finset
   simp only [Finset.mul_sum]
   refine Finset.sum_le_sum fun n hn ↦ Finset.sum_le_sum fun m hm ↦ ?_
   refine (Complex.re_le_norm _).trans ?_
-  rw [norm_mul, norm_mul, norm_star, Complex.norm_real,
-    Real.norm_of_nonneg (sq_nonneg _), pow_two A]
-  exact mul_le_mul_of_nonneg_right
-    (mul_le_mul (ha n hn) (ha m hm) (norm_nonneg _) hA) (sq_nonneg _)
+  rw [norm_mul, norm_mul, norm_star, Complex.norm_real, Real.norm_of_nonneg (sq_nonneg _),
+    pow_two A]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul (ha n hn) (ha m hm) (norm_nonneg _) hA) (sq_nonneg _)
 
 /-- Reduce a coefficient-weighted quotient-polynomial second moment to the
 unit-coefficient second moment on the same samples and support. -/
 theorem cgl_pair_moment_coeff_le {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι)
-    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ)
-    (a : ℕ → ℂ) {A : ℝ} (hA : 0 ≤ A) (ha : ∀ n ∈ S, ‖a n‖ ≤ A) :
-    (∑ i ∈ W, ∑ j ∈ W,
-      ‖hybridDirichletPoly S (fun n ↦ a n * (χ i * (χ j)⁻¹) (n : ZMod q)) (t j - t i)‖ ^ 2) ≤
-      A ^ 2 * ∑ i ∈ W, ∑ j ∈ W,
-        ‖hybridDirichletPoly S (fun n ↦ (χ i * (χ j)⁻¹) (n : ZMod q)) (t j - t i)‖ ^ 2 := by
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ) (a : ℕ → ℂ) {A : ℝ} (hA : 0 ≤ A)
+    (ha : ∀ n ∈ S, ‖a n‖ ≤ A) :
+    (∑ i ∈ W,
+        ∑ j ∈ W,
+          ‖hybridDirichletPoly S (fun n ↦ a n * (χ i * (χ j)⁻¹) (n : ZMod q)) (t j - t i)‖ ^ 2) ≤
+      A ^ 2 *
+        ∑ i ∈ W,
+          ∑ j ∈ W,
+            ‖hybridDirichletPoly S (fun n ↦ (χ i * (χ j)⁻¹) (n : ZMod q)) (t j - t i)‖ ^ 2 := by
   let z (i : ι) (n : ℕ) := χ i (n : ZMod q) * Complex.exp (Complex.I * (t i * Real.log n : ℝ))
   have he (i j : ι) :
-      hybridDirichletPoly S (fun n ↦ a n * (χ i * (χ j)⁻¹) (n : ZMod q)) (t j - t i) =
-        ∑ n ∈ S, a n * (z i n * star (z j n)) := by
+    hybridDirichletPoly S (fun n ↦ a n * (χ i * (χ j)⁻¹) (n : ZMod q)) (t j - t i) =
+      ∑ n ∈ S, a n * (z i n * star (z j n)) := by
     unfold hybridDirichletPoly
     refine Finset.sum_congr rfl fun n _ ↦ ?_
     dsimp only [z]
     rw [star_mul, MulChar.mul_apply, ← MulChar.star_apply']
     have hp := height_phase_diff (t i) (t j) (Real.log n)
     have harg :
-        ((-((t j - t i) * Real.log n) : ℝ) : ℂ) * Complex.I =
-          Complex.I * (((t i - t j) * Real.log n : ℝ) : ℂ) := by
+      ((-((t j - t i) * Real.log n) : ℝ) : ℂ) * Complex.I =
+        Complex.I * (((t i - t j) * Real.log n : ℝ) : ℂ) := by
       push_cast
       ring
     rw [harg, ← hp]
@@ -26383,15 +26494,17 @@ theorem cgl_pair_moment_coeff_le {ι : Type*} {q : ℕ} [NeZero q] (W : Finset �
 
 /-- A shifted moment over a smaller support is bounded by the unit-coefficient
 moment on the larger support times the square of the coefficient cap. -/
-theorem cgl_pair_moment_support_le {q : ℕ} [NeZero q]
-    (U : Finset (DirichletCharacter ℂ q × ℤ)) {S V : Finset ℕ} (hSV : S ⊆ V)
-    (a : ℕ → ℂ) (v : ℝ) {A : ℝ} (hA : 0 ≤ A) (ha : ∀ n ∈ S, ‖a n‖ ≤ A) :
-    (∑ b ∈ U, ∑ c ∈ U,
-      ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q))
-        ((c.2 : ℝ) - b.2 + v)‖ ^ 2) ≤
-      A ^ 2 * ∑ b ∈ U, ∑ c ∈ U,
-        ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q))
-          ((c.2 : ℝ) - b.2)‖ ^ 2 := by
+theorem cgl_pair_moment_support_le {q : ℕ} [NeZero q] (U : Finset (DirichletCharacter ℂ q × ℤ))
+    {S V : Finset ℕ} (hSV : S ⊆ V) (a : ℕ → ℂ) (v : ℝ) {A : ℝ} (hA : 0 ≤ A)
+    (ha : ∀ n ∈ S, ‖a n‖ ≤ A) :
+    (∑ b ∈ U,
+        ∑ c ∈ U,
+          ‖hybridDirichletPoly S (fun n ↦ a n * (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2 + v)‖ ^
+            2) ≤
+      A ^ 2 *
+        ∑ b ∈ U,
+          ∑ c ∈ U,
+            ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2)‖ ^ 2 := by
   refine cgl_pair_moment_shift_le U S a v A _ ha fun c hc ↦ ?_
   let e (n : ℕ) := if n ∈ S then c n else 0
   have he (n : ℕ) (_ : n ∈ V) : ‖e n‖ ≤ A := by
@@ -26413,32 +26526,34 @@ on a common support containing the integer samples. -/
 theorem cgl_ratio_fourth_of_unit_moment {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι)
     (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (S : Finset ℕ)
     (hS : ∀ n ∈ S, 0 < n ∧ IsUnit (n : ZMod q)) (lo hi : ℤ)
-    (ht : ∀ p ∈ W ×ˢ W, ⌊t p.1 - t p.2⌋ ∈ Set.Icc lo hi)
-    {X Y : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y)
-    (V : Finset ℕ) (hSV : S ⊆ V) (A : (ℕ → ℂ) → ℝ)
-    (hA : ∀ a, 0 ≤ A a) (ha : ∀ a n, n ∈ S → ‖a n‖ ≤ A a)
-    (C : ℝ) (hC : 0 ≤ C)
-    (hbound : ∀ d ∈ q.divisors, ∀ U : Finset (DirichletCharacter ℂ d × ℤ),
-      (∀ b ∈ U, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
-        (∑ b ∈ U, ∑ c ∈ U,
-          ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod d))
-            ((c.2 : ℝ) - b.2)‖ ^ 2) ≤
-          C * ((U.card : ℝ) * X ^ 2 + (U.card : ℝ) ^ 2 * X +
-            (U.card : ℝ) ^ (5 / 4 : ℝ) * Y * X)) :
+    (ht : ∀ p ∈ W ×ˢ W, ⌊t p.1 - t p.2⌋ ∈ Set.Icc lo hi) {X Y : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y)
+    (V : Finset ℕ) (hSV : S ⊆ V) (A : (ℕ → ℂ) → ℝ) (hA : ∀ a, 0 ≤ A a)
+    (ha : ∀ a n, n ∈ S → ‖a n‖ ≤ A a) (C : ℝ) (hC : 0 ≤ C)
+    (hbound :
+      ∀ d ∈ q.divisors,
+        ∀ U : Finset (DirichletCharacter ℂ d × ℤ),
+          (∀ b ∈ U, b.1.IsPrimitive ∧ b.2 ∈ Set.Icc lo hi) →
+            (∑ b ∈ U,
+                ∑ c ∈ U,
+                  ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod d)) ((c.2 : ℝ) - b.2)‖ ^
+                    2) ≤
+              C *
+                ((U.card : ℝ) * X ^ 2 + (U.card : ℝ) ^ 2 * X +
+                  (U.card : ℝ) ^ (5 / 4 : ℝ) * Y * X)) :
     let J := q.divisors ×ˢ Finset.range (Nat.log 2 (W.card ^ 2) + 1)
     let E := (heightAdditiveEnergy W χ t : ℝ)
     let N := (W.card : ℝ)
-    (∑ n ∈ S, ∑ m ∈ S,
-        ‖heightCorrelation W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 4) ≤
+    (∑ n ∈ S,
+        ∑ m ∈ S, ‖heightCorrelation W χ t ((n : ℝ) / m) ((n : ZMod q) * (m : ZMod q)⁻¹)‖ ^ 4) ≤
       (J.card : ℝ) ^ 2 *
         (4 * (A (fun _ ↦ 1) ^ 2 * C) + 8 * (A (fun n ↦ -Complex.I * Real.log n) ^ 2 * C)) *
         (4 * (E * X ^ 2 + N ^ 4 * X + E ^ (3 / 4 : ℝ) * N * Y * X)) := by
   intro J E N
-  refine cgl_ratio_fourth_three_terms W χ t S hS lo hi ht hX hY
-    (fun a ↦ A a ^ 2 * C) (fun a ↦ mul_nonneg (sq_nonneg _) hC) ?_
+  refine
+    cgl_ratio_fourth_three_terms W χ t S hS lo hi ht hX hY (fun a ↦ A a ^ 2 * C)
+      (fun a ↦ mul_nonneg (sq_nonneg _) hC) ?_
   intro d hd a U hU v _
-  have : NeZero d :=
-    ⟨fun hz ↦ NeZero.ne q (Nat.zero_dvd.mp (hz ▸ Nat.dvd_of_mem_divisors hd))⟩
+  have : NeZero d := ⟨fun hz ↦ NeZero.ne q (Nat.zero_dvd.mp (hz ▸ Nat.dvd_of_mem_divisors hd))⟩
   refine (cgl_pair_moment_support_le U hSV a v (hA a) (ha a)).trans ?_
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (hbound d hd U hU) (sq_nonneg _)
@@ -26448,8 +26563,8 @@ theorem cgl_principal_poly_zero {q : ℕ} (V : Finset ℕ) :
     hybridDirichletPoly V (fun n ↦ (1 : DirichletCharacter ℂ q) (n : ZMod q)) 0 =
       (by classical exact ((V.filter fun n : ℕ ↦ IsUnit (n : ZMod q)).card : ℂ)) := by
   classical
-  simp only [hybridDirichletPoly, zero_mul, neg_zero, Complex.ofReal_zero,
-    Complex.exp_zero, mul_one]
+  simp only [hybridDirichletPoly, zero_mul, neg_zero, Complex.ofReal_zero, Complex.exp_zero,
+    mul_one]
   rw [Finset.card_filter]
   simp only [Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
@@ -26459,37 +26574,41 @@ theorem cgl_principal_poly_zero {q : ℕ} (V : Finset ℕ) :
 
 /-- Separate the exact diagonal term of the unweighted quotient moment.
 The remaining sum ranges over distinct pairs of samples. -/
-theorem cgl_pair_moment_diagonal {q : ℕ} [NeZero q]
-    (U : Finset (DirichletCharacter ℂ q × ℤ)) (V : Finset ℕ) :
+theorem cgl_pair_moment_diagonal {q : ℕ} [NeZero q] (U : Finset (DirichletCharacter ℂ q × ℤ))
+    (V : Finset ℕ) :
     let D : ℝ := by classical exact ((V.filter fun n : ℕ ↦ IsUnit (n : ZMod q)).card : ℝ)
-    let R (b : DirichletCharacter ℂ q × ℤ) : Finset (DirichletCharacter ℂ q × ℤ) :=
-      by classical exact U.erase b
-    (∑ b ∈ U, ∑ c ∈ U,
-      ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2)‖ ^ 2) =
+    let R (b : DirichletCharacter ℂ q × ℤ) : Finset (DirichletCharacter ℂ q × ℤ) := by
+      classical exact U.erase b
+    (∑ b ∈ U,
+        ∑ c ∈ U,
+          ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2)‖ ^ 2) =
       (U.card : ℝ) * D ^ 2 +
-        ∑ b ∈ U, ∑ c ∈ R b,
-          ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2)‖ ^ 2 := by
+        ∑ b ∈ U,
+          ∑ c ∈ R b,
+            ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2)‖ ^ 2 := by
   classical
   intro D R
   have hd (b : DirichletCharacter ℂ q × ℤ) :
-      ‖hybridDirichletPoly V (fun n ↦ (b.1 * b.1⁻¹) (n : ZMod q)) ((b.2 : ℝ) - b.2)‖ ^ 2 =
-        D ^ 2 := by
+    ‖hybridDirichletPoly V (fun n ↦ (b.1 * b.1⁻¹) (n : ZMod q)) ((b.2 : ℝ) - b.2)‖ ^ 2 = D ^ 2 := by
     rw [mul_inv_cancel, sub_self, cgl_principal_poly_zero, Complex.norm_natCast]
     dsimp only [D]
     congr 3
     ext n
     simp only [Finset.mem_filter]
   calc
-    _ = ∑ b ∈ U, (D ^ 2 + ∑ c ∈ U.erase b,
-          ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2)‖ ^ 2) := by
+    _ =
+        ∑ b ∈ U,
+          (D ^ 2 +
+            ∑ c ∈ U.erase b,
+              ‖hybridDirichletPoly V (fun n ↦ (b.1 * c.1⁻¹) (n : ZMod q)) ((c.2 : ℝ) - b.2)‖ ^ 2) :=
+      by
       refine Finset.sum_congr rfl fun b hb ↦ ?_
       rw [← Finset.add_sum_erase U _ hb, hd]
     _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
 
 /-- A bound on each row's sum of norms controls the squared row energy. -/
-private theorem cgl_sq_energy_of_rows {ι : Type*} [Fintype ι]
-    (K : ι → ι → ℂ) {R : ℝ} (hR : 0 ≤ R) (hrow : ∀ i, ∑ j, ‖K i j‖ ≤ R) :
-    (∑ i, ∑ j, ‖K i j‖ ^ 2) ≤ (Fintype.card ι : ℝ) * R ^ 2 := by
+private theorem cgl_sq_energy_of_rows {ι : Type*} [Fintype ι] (K : ι → ι → ℂ) {R : ℝ} (hR : 0 ≤ R)
+    (hrow : ∀ i, ∑ j, ‖K i j‖ ≤ R) : (∑ i, ∑ j, ‖K i j‖ ^ 2) ≤ (Fintype.card ι : ℝ) * R ^ 2 := by
   calc
     _ ≤ ∑ i : ι, R ^ 2 := by
       refine Finset.sum_le_sum fun i _ ↦ ?_
@@ -26500,7 +26619,8 @@ private theorem cgl_sq_energy_of_rows {ι : Type*} [Fintype ι]
           Finset.sum_le_sum fun j _ ↦ by
             rw [pow_two]
             exact mul_le_mul_of_nonneg_right (he j) (norm_nonneg _)
-        _ ≤ _ := by rw [← Finset.mul_sum, pow_two]; exact mul_le_mul_of_nonneg_left (hrow i) hR
+        _ ≤ _ := by
+          rw [← Finset.mul_sum, pow_two]; exact mul_le_mul_of_nonneg_left (hrow i) hR
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 /-- For a smooth cutoff and unit-separated heights within each character,
@@ -26513,9 +26633,10 @@ theorem exists_cgl_zero_mode_energy {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hw :
         ∀ {ι : Type*} [Fintype ι] (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ)
           (_hsep : ∀ i j, χ i = χ j → i ≠ j → 1 ≤ |t i - t j|) {L : ℝ} (_hL : 0 < L)
           (f : ι → ι → SchwartzMap ℝ ℂ)
-          (_hf : ∀ i j x,
-            f i j x =
-              (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)),
+          (_hf :
+            ∀ i j x,
+              f i j x =
+                (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)),
           let K (i j : ι) :=
             ∑ a : ZMod q,
               (χ i a * star (χ j a)) *
@@ -26530,22 +26651,22 @@ theorem exists_cgl_zero_mode_energy {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hw :
 
 /-- Bound the squared finite Gauss expansion by the sum of the squared
 gcd blocks. The common factor is the divisor count of the modulus. -/
-theorem cgl_gauss_block_norm_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (V : Finset ℤ) (a : ℤ → ℂ) :
+theorem cgl_gauss_block_norm_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (V : Finset ℤ)
+    (a : ℤ → ℂ) :
     let r := q / χ.conductor
     let g (k : ℤ) := q.gcd (k : ZMod q).val
     let f (k : ℤ) := a k * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q))
     ‖∑ k ∈ V, f k‖ ^ 2 ≤
       (q.divisors.card : ℝ) * ∑ d ∈ r.divisors, ‖∑ k ∈ V.filter (fun k ↦ g k = d), f k‖ ^ 2 := by
   intro r g f
-  have hr : r ∣ q := ⟨χ.conductor,
-    (Nat.div_mul_cancel χ.conductor_dvd_level).symm⟩
+  have hr : r ∣ q := ⟨χ.conductor, (Nat.div_mul_cancel χ.conductor_dvd_level).symm⟩
   have hsub : r.divisors ⊆ q.divisors := fun d hd ↦
     Nat.mem_divisors.mpr ⟨(Nat.mem_divisors.mp hd).1.trans hr, NeZero.ne q⟩
   rw [cgl_gauss_sum_by_frequency_gcd χ V a]
-  exact (cgl_norm_sum_sq_le _ _).trans
-    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Finset.card_le_card hsub))
-      (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+  exact
+    (cgl_norm_sum_sq_le _ _).trans
+      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Finset.card_le_card hsub))
+        (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
 
 /-- Apply the frequency gcd decomposition to every finite Poisson entry
 and sum the resulting squared bounds over the sample pairs. -/
@@ -26556,15 +26677,15 @@ theorem cgl_poisson_block_energy_le {q : ℕ} [NeZero q] {ι : Type*} [Fintype �
     let g (k : ℤ) := q.gcd (k : ZMod q).val
     let a (i j : ι) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) • (FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q)
-    let F (i j : ι) (k : ℤ) :=
-      a i j k * gaussSum (ρ i j) (ZMod.stdAddChar.mulShift (k : ZMod q))
+    let F (i j : ι) (k : ℤ) := a i j k * gaussSum (ρ i j) (ZMod.stdAddChar.mulShift (k : ZMod q))
     (∑ i, ∑ j, ‖∑ k ∈ V, F i j k‖ ^ 2) ≤
       (q.divisors.card : ℝ) *
         ∑ i, ∑ j, ∑ d ∈ (r i j).divisors, ‖∑ k ∈ V.filter (fun k ↦ g k = d), F i j k‖ ^ 2 := by
   intro ρ r g a F
   simp only [Finset.mul_sum]
-  exact Finset.sum_le_sum fun i _ ↦
-    Finset.sum_le_sum fun j _ ↦ by
-      simpa only [Finset.mul_sum] using cgl_gauss_block_norm_le (ρ i j) V (a i j)
+  exact
+    Finset.sum_le_sum fun i _ ↦
+      Finset.sum_le_sum fun j _ ↦ by
+        simpa only [Finset.mul_sum] using cgl_gauss_block_norm_le (ρ i j) V (a i j)
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
