@@ -7324,6 +7324,23 @@ private theorem complex_energy_of_prefix (c : ℕ → ℂ) {U X : ℕ} (hU : 0 <
   simpa only [Finset.sum_Ico_add' (fun n ↦ w n), Finset.Ico_add_one_add_one_eq_Ioc, w,
     neg_sub] using hi
 
+/-- Evaluate the Graham coefficient energy on a tail starting at any
+positive cutoff. This keeps the lower endpoint of an individual block
+instead of replacing it by the first possible detector index. -/
+theorem mixed_coeff_local_tail_le {U V N L X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
+    (hL : 0 < L) (hLX : L ≤ X) {σ : ℝ} (hσ : 1 / 2 < σ) :
+    let w := fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)
+    let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
+    (∑ n ∈ Finset.Ioc L X, ‖prefixWeightCoeff w N V n * (n : ℂ) ^ (-(σ : ℂ))‖ ^ 2) ≤
+      (A * L) * (L : ℝ) ^ (-2 * σ) + A * ((L : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1)) := by
+  intro w A
+  have ha : 0 ≤ A := by
+    dsimp only [A]
+    positivity
+  simpa only [add_zero] using
+    complex_energy_of_prefix (prefixWeightCoeff w N V) hL hLX hσ ha (B := 0)
+      (fun n ↦ (mixed_coeff_prefix_le hU hUV N n).trans_eq (add_zero _).symm)
+
 /-- Above the cancellation interval the mixed coefficient energy is bounded explicitly
 by harmonic sums and powers of its lower endpoint for real parts greater than one half. -/
 theorem mixed_coeff_tail_le {U V N X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hN : 0 < N) (hX : min N U ≤ X)
@@ -7333,12 +7350,7 @@ theorem mixed_coeff_tail_le {U V N X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hN : 0
     let L := min N U
     (∑ n ∈ Finset.Ioc L X, ‖prefixWeightCoeff w N V n * (n : ℂ) ^ (-(σ : ℂ))‖ ^ 2) ≤
       (A * L) * (L : ℝ) ^ (-2 * σ) + A * ((L : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1)) := by
-  intro w A L
-  have ha : 0 ≤ A := by
-    dsimp only [A]; positivity
-  simpa only [add_zero] using
-    complex_energy_of_prefix (prefixWeightCoeff w N V) (lt_min hN hU) hX hs ha (B := 0)
-      (fun n ↦ (mixed_coeff_prefix_le hU hUV N n).trans_eq (add_zero _).symm)
+  exact mixed_coeff_local_tail_le hU hUV (lt_min hN hU) hX hs
 
 /-- An explicit multiplicity bound for primitive zeros in the strip. The squared
 logarithmic width cancels between the mixed coefficient energy and the detection threshold. -/
