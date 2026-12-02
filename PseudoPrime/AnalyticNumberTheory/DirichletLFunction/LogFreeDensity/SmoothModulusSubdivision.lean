@@ -33158,6 +33158,1716 @@ theorem exists_cgl_amplified_count {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hws :
     hV.le hZ hweighted hres'
   exact large_value_count_absorb_tail hN hd (by simpa only [add_assoc] using h)
 
+/-- Smooth cutoff supported in the unit dyadic interval and equal to one on
+its central half. It provides a weight for interior detector blocks. -/
+noncomputable def cglDetectorBump : ContDiffBump (3 / 2 : ℝ) where
+  rIn := 1 / 4
+  rOut := 1 / 2
+  rIn_pos := by norm_num only
+  rIn_lt_rOut := by norm_num only
+
+/-- The detector bump vanishes outside the unit dyadic interval. -/
+theorem cgl_detector_bump_zero (x : ℝ) (hx : x ∉ Set.Icc (1 : ℝ) 2) :
+    cglDetectorBump x = 0 := by
+  apply cglDetectorBump.zero_of_le_dist
+  change (1 / 2 : ℝ) ≤ dist x (3 / 2)
+  rw [Real.dist_eq, le_abs]
+  by_contra! hn
+  exact hx ⟨by linarith only [hn.2], by linarith only [hn.1]⟩
+
+/-- The detector bump leaves the central half of the dyadic interval unchanged. -/
+theorem cgl_detector_bump_one {x : ℝ} (hx : x ∈ Set.Icc (5 / 4 : ℝ) (7 / 4)) :
+    cglDetectorBump x = 1 := by
+  apply cglDetectorBump.one_of_mem_closedBall
+  change dist x (3 / 2) ≤ (1 / 4 : ℝ)
+  rw [Real.dist_eq, abs_le]
+  exact ⟨by linarith only [hx.1], by linarith only [hx.2]⟩
+
+/-- A detector polynomial whose nonzero coefficients lie on the plateau is
+unchanged by smoothing. The same coefficients witness the unweighted
+amplifier and the weighted sample threshold without division by the cutoff. -/
+theorem cgl_detector_poly_eq {q : ℕ} (U : Finset ℕ) (a : ℕ → ℂ)
+    (χ : DirichletCharacter ℂ q) (t L : ℝ)
+    (hs : ∀ n ∈ U, a n ≠ 0 → (n : ℝ) / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4)) :
+    hybridDirichletPoly U
+      (fun n ↦ ((cglDetectorBump (n / L) : ℂ) * a n) * χ (n : ZMod q)) t =
+    hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t := by
+  unfold hybridDirichletPoly
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  by_cases ha : a n = 0
+  · simp only [ha, mul_zero, zero_mul]
+  · simp only [cgl_detector_bump_one (hs n hn ha), Complex.ofReal_one, one_mul]
+
+/-- Transfer the unweighted detector threshold to the weighted sample
+polynomial on each character-height sample, keeping the coefficient energy. -/
+theorem cgl_detector_sample_threshold {q : ℕ} (H : DirichletCharacter ℂ q → Finset ℝ)
+    (U : Finset ℕ) (a : ℕ → ℂ) {L V : ℝ}
+    (hs : ∀ n ∈ U, a n ≠ 0 → (n : ℝ) / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4))
+    (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t‖) :
+    ∀ i : CglPoissonSample H, V ≤
+      ‖hybridDirichletPoly U
+        (fun n ↦ ((cglDetectorBump (n / L) : ℂ) * a n) * i.1 (n : ZMod q)) i.2.val‖ := by
+  intro i
+  rw [cgl_detector_poly_eq U a i.1 i.2.val L hs]
+  exact hlarge i.1 i.2.val i.2.property
+
+/-- Place a positive detector interval of endpoint ratio at most seven fifths
+inside the central half of a dyadic cutoff by taking the physical length
+to be four fifths of the lower endpoint. -/
+theorem cgl_detector_interval_plateau {A B : ℝ} (hA : 0 < A) (hB : 5 * B ≤ 7 * A) :
+    ∃ L : ℝ, 0 < L ∧
+      ∀ x ∈ Set.Icc A B, x / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4) := by
+  have hL : 0 < 4 * A / 5 := by positivity
+  refine ⟨4 * A / 5, hL, fun x hx ↦ ⟨?_, ?_⟩⟩
+  · apply (le_div_iff₀ hL).mpr
+    linarith only [hx.1]
+  · apply (div_le_iff₀ hL).mpr
+    linarith only [hx.2, hB]
+
+/-- Pad the detector support with zero coefficients. This preserves both
+its polynomial and its coefficient energy when applying the smooth count
+on an interval containing the cutoff support. -/
+theorem cgl_detector_pad {q : ℕ} {U V : Finset ℕ} (hUV : U ⊆ V) (a : ℕ → ℂ)
+    (χ : DirichletCharacter ℂ q) (t : ℝ) :
+    let b (n : ℕ) := if n ∈ U then a n else 0
+    hybridDirichletPoly V (fun n ↦ b n * χ (n : ZMod q)) t =
+      hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t ∧
+    (∑ n ∈ V, ‖b n‖ ^ 2) = ∑ n ∈ U, ‖a n‖ ^ 2 := by
+  intro b
+  constructor
+  · unfold hybridDirichletPoly
+    rw [← Finset.sum_subset hUV (fun n _ hn ↦ by simp only [b, ite_eq_right hn, zero_mul])]
+    exact Finset.sum_congr rfl fun n hn ↦ by simp only [b, ite_eq_left hn]
+  · rw [← Finset.sum_subset hUV (fun n _ hn ↦ by
+      simp only [b, ite_eq_right hn, norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)])]
+    exact Finset.sum_congr rfl fun n hn ↦ by simp only [b, ite_eq_left hn]
+
+/-- The integer points of the dyadic interval contain every nonzero sample
+of the cutoff and fit in the positive polynomial support up to twice the length. -/
+theorem cgl_detector_cutoff_support {L : ℝ} (hL : 0 < L) :
+    let V := Finset.Icc ⌈L⌉₊ ⌊2 * L⌋₊
+    V ⊆ Finset.Ioc 0 ⌊2 * L⌋₊ ∧
+      (∀ n : ℤ, (∀ m ∈ V, (m : ℤ) ≠ n) → cglDetectorBump ((n : ℝ) / L) = 0) := by
+  intro V
+  have hceil : 0 < ⌈L⌉₊ := Nat.ceil_pos.mpr hL
+  refine ⟨fun m hm ↦ Finset.mem_Ioc.mpr
+    ⟨hceil.trans_le (Finset.mem_Icc.mp hm).1, (Finset.mem_Icc.mp hm).2⟩, ?_⟩
+  intro n hn
+  apply cgl_detector_bump_zero
+  intro h
+  have hlo : L ≤ (n : ℝ) := by
+    simpa only [one_mul] using (le_div_iff₀ hL).mp h.1
+  have hhi : (n : ℝ) ≤ 2 * L := (div_le_iff₀ hL).mp h.2
+  have hn₀ : 0 ≤ n := by
+    exact_mod_cast hL.le.trans hlo
+  have he : (n.toNat : ℤ) = n := Int.toNat_of_nonneg hn₀
+  have hc : (n.toNat : ℝ) = (n : ℝ) := by exact_mod_cast he
+  exact hn n.toNat (Finset.mem_Icc.mpr ⟨Nat.ceil_le.mpr (hc ▸ hlo),
+    Nat.le_floor (hc ▸ hhi)⟩) he
+
+/-- Turn a detector on a short positive interval into a detector on the
+full cutoff support. The padded detector keeps its energy and its values
+at every character and height. -/
+theorem cgl_detector_interval_pad {q : ℕ} (U : Finset ℕ) (a : ℕ → ℂ)
+    {A B : ℝ} (hA : 0 < A) (hB : 5 * B ≤ 7 * A)
+    (hU : ∀ n ∈ U, (n : ℝ) ∈ Set.Icc A B) :
+    let L := 4 * A / 5
+    let V := Finset.Icc ⌈L⌉₊ ⌊2 * L⌋₊
+    let b (n : ℕ) := if n ∈ U then a n else 0
+    V ⊆ Finset.Ioc 0 ⌊2 * L⌋₊ ∧
+    (∀ n : ℤ, (∀ m ∈ V, (m : ℤ) ≠ n) → cglDetectorBump ((n : ℝ) / L) = 0) ∧
+    (∀ n ∈ V, b n ≠ 0 → (n : ℝ) / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4)) ∧
+    (∀ (χ : DirichletCharacter ℂ q) t,
+      hybridDirichletPoly V (fun n ↦ b n * χ (n : ZMod q)) t =
+        hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t) ∧
+    (∑ n ∈ V, ‖b n‖ ^ 2) = ∑ n ∈ U, ‖a n‖ ^ 2 := by
+  intro L V b
+  have hL : 0 < L := by dsimp only [L]; positivity
+  have hband (n : ℕ) (hn : n ∈ U) : (n : ℝ) / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4) := by
+    have h := hU n hn
+    exact ⟨(le_div_iff₀ hL).mpr (by dsimp only [L]; linarith only [h.1]),
+      (div_le_iff₀ hL).mpr (by dsimp only [L]; linarith only [h.2, hB])⟩
+  have hsub : U ⊆ V := by
+    intro n hn
+    have h := hband n hn
+    refine Finset.mem_Icc.mpr ⟨Nat.ceil_le.mpr ?_, Nat.le_floor ?_⟩
+    · have hh := (le_div_iff₀ hL).mp h.1
+      linarith only [hh, hL]
+    · have hh := (div_le_iff₀ hL).mp h.2
+      linarith only [hh, hL]
+  obtain ⟨hpos, hzero⟩ := cgl_detector_cutoff_support hL
+  refine ⟨hpos, hzero, ?_, fun χ t ↦ (cgl_detector_pad hsub a χ t).1,
+    (cgl_detector_pad hsub a (1 : DirichletCharacter ℂ q) 0).2⟩
+  intro n _ hb
+  by_cases hn : n ∈ U
+  · exact hband n hn
+  · exact False.elim (hb (ite_eq_right hn))
+
+/-- Assign an integer to one of the three equal-width pieces of a dyadic
+interval with lower endpoint (A). Boundary points belong to the left piece. -/
+noncomputable def cglDetectorPiece (A : ℝ) (n : ℕ) : Fin 3 :=
+  if (n : ℝ) ≤ 4 * A / 3 then 0 else if (n : ℝ) ≤ 5 * A / 3 then 1 else 2
+
+/-- Each piece lies in an interval whose upper endpoint is at most seven
+fifths of its positive lower endpoint. -/
+theorem cgl_detector_piece_bounds {A : ℝ} (hA : 0 < A) {n : ℕ}
+    (hn : (n : ℝ) ∈ Set.Icc A (2 * A)) :
+    let i : ℝ := (cglDetectorPiece A n).val
+    (n : ℝ) ∈ Set.Icc ((3 + i) * A / 3) ((4 + i) * A / 3) ∧
+      5 * ((4 + i) * A / 3) ≤ 7 * ((3 + i) * A / 3) := by
+  intro i
+  by_cases h₁ : (n : ℝ) ≤ 4 * A / 3
+  · simp only [i, cglDetectorPiece, ite_eq_left h₁, Fin.val_zero, Nat.cast_zero, add_zero]
+    exact ⟨⟨by linarith only [hn.1], h₁⟩, by linarith only [hA]⟩
+  · by_cases h₂ : (n : ℝ) ≤ 5 * A / 3
+    · simp only [i, cglDetectorPiece, ite_eq_right h₁, ite_eq_left h₂, Fin.val_one, Nat.cast_one]
+      exact ⟨⟨by linarith only [lt_of_not_ge h₁], by linarith only [h₂]⟩, by linarith only [hA]⟩
+    · have hval : ((2 : Fin 3).val : ℝ) = 2 := by
+        rw [show (2 : Fin 3).val = 2 by decide, Nat.cast_ofNat]
+      simp only [i, cglDetectorPiece, ite_eq_right h₁, ite_eq_right h₂, hval]
+      exact ⟨⟨by linarith only [lt_of_not_ge h₂], by linarith only [hn.2]⟩,
+        by linarith only [hA]⟩
+
+/-- Split the detector polynomial over the three fixed dyadic pieces.
+At least one piece retains a third of any lower bound on the original norm. -/
+theorem cgl_detector_piece_large {q : ℕ} (U : Finset ℕ) (a : ℕ → ℂ)
+    (χ : DirichletCharacter ℂ q) (t A V : ℝ)
+    (hlarge : V ≤ ‖hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t‖) :
+    ∃ i : Fin 3, V / 3 ≤ ‖hybridDirichletPoly (U.filter (fun n ↦ cglDetectorPiece A n = i))
+      (fun n ↦ a n * χ (n : ZMod q)) t‖ := by
+  let P (i : Fin 3) :=
+    hybridDirichletPoly (U.filter (fun n ↦ cglDetectorPiece A n = i))
+      (fun n ↦ a n * χ (n : ZMod q)) t
+  have hsum : (∑ i, P i) = hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t := by
+    unfold P hybridDirichletPoly
+    exact Finset.sum_fiberwise_of_maps_to (fun _ _ ↦ Finset.mem_univ _) _
+  have h : V ≤ ∑ i, ‖P i‖ := hlarge.trans (hsum ▸ norm_sum_le _ P)
+  by_contra! H
+  rw [Fin.sum_univ_three] at h
+  linarith only [h, H 0, H 1, H 2]
+
+/-- A detector supported in a positive dyadic interval has a detecting
+piece with endpoint ratio at most seven fifths and threshold divided by three. -/
+theorem cgl_dyadic_detector_piece {q : ℕ} (U : Finset ℕ) (a : ℕ → ℂ)
+    (χ : DirichletCharacter ℂ q) {t A V : ℝ} (hA : 0 < A)
+    (hU : ∀ n ∈ U, (n : ℝ) ∈ Set.Icc A (2 * A))
+    (hlarge : V ≤ ‖hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t‖) :
+    ∃ i : Fin 3,
+      let W := U.filter (fun n ↦ cglDetectorPiece A n = i)
+      let l := (3 + (i.val : ℝ)) * A / 3
+      let r := (4 + (i.val : ℝ)) * A / 3
+      0 < l ∧ 5 * r ≤ 7 * l ∧ (∀ n ∈ W, (n : ℝ) ∈ Set.Icc l r) ∧
+        V / 3 ≤ ‖hybridDirichletPoly W (fun n ↦ a n * χ (n : ZMod q)) t‖ := by
+  obtain ⟨i, hi⟩ := cgl_detector_piece_large U a χ t A V hlarge
+  refine ⟨i, by positivity, ?_, ?_, hi⟩
+  · have hc : (i.val : ℝ) ≥ 0 := Nat.cast_nonneg _
+    nlinarith only [hA, mul_nonneg hc hA.le]
+  · intro n hn
+    obtain ⟨hnU, he⟩ := Finset.mem_filter.mp hn
+    have h := (cgl_detector_piece_bounds hA (hU n hnU)).1
+    exact he ▸ h
+
+/-- The positive support up to a natural cutoff splits into logarithmically
+many dyadic intervals. A detector norm lower bound survives on a third of
+one of them, with the corresponding product of the two partition losses. -/
+theorem cgl_detector_short_piece {q Y : ℕ} (U : Finset ℕ) (a : ℕ → ℂ)
+    (χ : DirichletCharacter ℂ q) (t : ℝ) {V : ℝ} (hU : U ⊆ Finset.Ioc 0 Y)
+    (hlarge : V ≤ ‖hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t‖) :
+    ∃ j ∈ Finset.range (Nat.log 2 Y + 1), ∃ i : Fin 3,
+      let A : ℝ := ((2 : ℕ) ^ j : ℕ)
+      let W := U.filter (fun n ↦ Nat.log 2 n = j ∧ cglDetectorPiece A n = i)
+      let l := (3 + (i.val : ℝ)) * A / 3
+      let r := (4 + (i.val : ℝ)) * A / 3
+      0 < l ∧ 5 * r ≤ 7 * l ∧ (∀ n ∈ W, (n : ℝ) ∈ Set.Icc l r) ∧
+        V / (3 * (Nat.log 2 Y + 1 : ℕ)) ≤
+          ‖hybridDirichletPoly W (fun n ↦ a n * χ (n : ZMod q)) t‖ := by
+  let J := Finset.range (Nat.log 2 Y + 1)
+  let P (j : ℕ) := hybridDirichletPoly (U.filter (fun n ↦ Nat.log 2 n = j))
+    (fun n ↦ a n * χ (n : ZMod q)) t
+  have hmap (n : ℕ) (hn : n ∈ U) : Nat.log 2 n ∈ J :=
+    Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right (Finset.mem_Ioc.mp (hU hn)).2))
+  have hsum : (∑ j ∈ J, P j) = hybridDirichletPoly U (fun n ↦ a n * χ (n : ZMod q)) t := by
+    unfold P hybridDirichletPoly
+    exact Finset.sum_fiberwise_of_maps_to hmap _
+  obtain ⟨j, hj, hjmax⟩ := J.exists_max_image (fun j ↦ ‖P j‖)
+    ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ _)⟩
+  have hlarge' : V / (Nat.log 2 Y + 1 : ℕ) ≤ ‖P j‖ := by
+    apply (div_le_iff₀ (Nat.cast_pos.mpr (Nat.zero_lt_succ _))).mpr
+    have hh := hlarge.trans (hsum ▸ norm_sum_le J P)
+    refine hh.trans ((Finset.sum_le_sum hjmax).trans_eq ?_)
+    rw [Finset.sum_const, nsmul_eq_mul, Finset.card_range, mul_comm]
+  let A : ℝ := ((2 : ℕ) ^ j : ℕ)
+  have hA : 0 < A := by dsimp only [A]; positivity
+  have hband (n : ℕ) (hn : n ∈ U.filter (fun n ↦ Nat.log 2 n = j)) :
+      (n : ℝ) ∈ Set.Icc A (2 * A) := by
+    obtain ⟨hnU, he⟩ := Finset.mem_filter.mp hn
+    have hn₀ := (Finset.mem_Ioc.mp (hU hnU)).1
+    have hl := Nat.pow_log_le_self 2 hn₀.ne'
+    have hr := (Nat.lt_pow_succ_log_self (by decide : 1 < 2) n).le
+    rw [he] at hl hr
+    refine ⟨Nat.cast_le.mpr hl, ?_⟩
+    simpa only [pow_succ, Nat.cast_mul, Nat.cast_ofNat, A, mul_comm] using
+      (Nat.cast_le.mpr hr : (n : ℝ) ≤ ((2 : ℕ) ^ (j + 1) : ℕ))
+  obtain ⟨i, h₁, h₂, h₃, h₄⟩ :=
+    cgl_dyadic_detector_piece _ a χ hA hband hlarge'
+  refine ⟨j, hj, i, h₁, h₂, ?_, ?_⟩
+  · simpa only [Finset.filter_filter] using h₃
+  · rw [div_div, mul_comm] at h₄
+    simpa only [Finset.filter_filter] using h₄
+
+/-- Sum bounds for the samples detected on each interval. A sample that
+satisfies several interval tests may be assigned to any one of them. -/
+theorem cgl_detector_count_cover {ι κ : Type*} (W : Finset ι) (J : Finset κ)
+    (P : κ → ι → Prop) [∀ j i, Decidable (P j i)] (B : κ → ℝ)
+    (hcover : ∀ i ∈ W, ∃ j ∈ J, P j i)
+    (hbound : ∀ j ∈ J, ((W.filter (P j)).card : ℝ) ≤ B j) :
+    (W.card : ℝ) ≤ ∑ j ∈ J, B j := by
+  classical
+  by_cases hW : W.Nonempty
+  · obtain ⟨i₀, hi₀⟩ := hW
+    obtain ⟨j₀, _, _⟩ := hcover i₀ hi₀
+    let tag (i : ι) : κ := if hi : i ∈ W then (hcover i hi).choose else j₀
+    have ht (i : ι) (hi : i ∈ W) : tag i ∈ J ∧ P (tag i) i := by
+      simpa only [tag, dite_eq_left hi] using (hcover i hi).choose_spec
+    have he := Finset.sum_fiberwise_of_maps_to (fun i hi ↦ (ht i hi).1) (fun _ ↦ (1 : ℝ))
+    simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at he
+    rw [← he]
+    refine Finset.sum_le_sum fun j hj ↦ ?_
+    exact (Nat.cast_le.mpr (Finset.card_le_card (fun i hi ↦ by
+      obtain ⟨hiW, hie⟩ := Finset.mem_filter.mp hi
+      exact Finset.mem_filter.mpr ⟨hiW, hie ▸ (ht i hiW).2⟩))).trans (hbound j hj)
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hW, Finset.card_empty, Nat.cast_zero]
+    exact Finset.sum_nonneg fun j hj ↦ (Nat.cast_nonneg _).trans (hbound j hj)
+
+/-- Sum short-piece count bounds over all dyadic indices and all three
+pieces when every sample initially detects the same positive-support polynomial. -/
+theorem cgl_short_piece_count {q Y : ℕ} (U : Finset ℕ) (a : ℕ → ℂ)
+    (W : Finset (DirichletCharacter ℂ q × ℝ)) {V : ℝ} (hU : U ⊆ Finset.Ioc 0 Y)
+    (hlarge : ∀ x ∈ W, V ≤ ‖hybridDirichletPoly U (fun n ↦ a n * x.1 (n : ZMod q)) x.2‖)
+    (B : ℕ × Fin 3 → ℝ) :
+    let J := Finset.range (Nat.log 2 Y + 1) ×ˢ (Finset.univ : Finset (Fin 3))
+    let P (p : ℕ × Fin 3) (x : DirichletCharacter ℂ q × ℝ) :=
+      V / (3 * (Nat.log 2 Y + 1 : ℕ)) ≤
+        ‖hybridDirichletPoly
+          (U.filter (fun n ↦ Nat.log 2 n = p.1 ∧ cglDetectorPiece ((2 : ℕ) ^ p.1 : ℕ) n = p.2))
+          (fun n ↦ a n * x.1 (n : ZMod q)) x.2‖
+    (∀ p ∈ J, ((W.filter (P p)).card : ℝ) ≤ B p) →
+      (W.card : ℝ) ≤ ∑ p ∈ J, B p := by
+  intro J P hbound
+  refine cgl_detector_count_cover W J P B ?_ hbound
+  intro x hx
+  obtain ⟨j, hj, i, _, _, _, h⟩ := cgl_detector_short_piece U a x.1 x.2 hU (hlarge x hx)
+  exact ⟨(j, i), Finset.mem_product.mpr ⟨hj, Finset.mem_univ _⟩, h⟩
+
+/-- Detect a primitive zero using a short piece of the common left-edge
+Graham polynomial. The coefficients and the family of supports depend only
+on the global parameters, while the zero selects a block and a piece. -/
+theorem cgl_primitive_zero_short_piece {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive)
+    {s : ℂ} {σ T : ℝ} (hσ : 0 < σ) (hσ' : σ < 1)
+    (hs : σ ≤ s.re) (hs' : s.re ≤ 1) (ht : |s.im| ≤ T) (hz : χ.LFunction s = 0) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let k := Nat.clog 2 (N * V + 1)
+    let c (n : ℕ) :=
+      prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+        (n : ℂ) ^ (-(σ : ℂ))
+    ∃ l ≤ k, ∃ b : ℕ, 2 ^ l ∣ b ∧ b + 2 ^ l ≤ 2 ^ k ∧
+      ∃ j ∈ Finset.range (Nat.log 2 (N * V) + 1), ∃ i : Fin 3,
+        let W := (Finset.Ico b (b + 2 ^ l)).filter
+          (fun n ↦ (min N U < n ∧ n ≤ N * V) ∧
+            (Nat.log 2 n = j ∧ cglDetectorPiece ((2 : ℕ) ^ j : ℕ) n = i))
+        Real.log ((V : ℝ) / U) / 2 / ((k : ℝ) + 1) / (3 * (Nat.log 2 (N * V) + 1 : ℕ)) ≤
+          ‖hybridDirichletPoly W (fun n ↦ c n * χ (n : ZMod q)) s.im‖ := by
+  intro A N k c
+  obtain ⟨l, hl, b, hb, hend, hblock⟩ :=
+    primitive_mixed_block_detect hq hU hUV hp hσ hσ' hs hs' ht hz
+  let W := (Finset.Ico b (b + 2 ^ l)).filter (fun n ↦ min N U < n ∧ n ≤ N * V)
+  have hsub : W ⊆ Finset.Ioc 0 (N * V) := fun n hn ↦
+    have hn' := (Finset.mem_filter.mp hn).2
+    Finset.mem_Ioc.mpr ⟨(Nat.zero_le (min N U)).trans_lt hn'.1, hn'.2⟩
+  have hlarge : Real.log ((V : ℝ) / U) / 2 / ((k : ℝ) + 1) ≤
+      ‖hybridDirichletPoly W (fun n ↦ c n * χ (n : ZMod q)) s.im‖ := by
+    have hpos : 0 < (k : ℝ) + 1 := by positivity
+    apply (div_le_iff₀ hpos).mpr
+    rw [mul_comm]
+    rw [← weighted_line_eq_hybrid χ _ σ s.im W (fun n hn ↦ (Finset.mem_Ioc.mp (hsub hn)).1)]
+    exact hblock
+  obtain ⟨j, hj, i, _, _, _, h⟩ := cgl_detector_short_piece W c χ s.im hsub hlarge
+  exact ⟨l, hl, b, hb, hend, j, hj, i, by simpa only [W, Finset.filter_filter] using h⟩
+
+/-- At one dyadic scale, aligned blocks partition the coefficient support.
+Their energies sum to the original energy, even when the support has gaps. -/
+theorem cgl_aligned_block_energy {Y k l : ℕ} (hY : Y < 2 ^ k) (hl : l ≤ k)
+    (U : Finset ℕ) (hU : U ⊆ Finset.Iic Y) (a : ℕ → ℂ) :
+    (∑ b ∈ Finset.range (2 ^ (k - l)),
+        ∑ n ∈ U.filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l), ‖a n‖ ^ 2) =
+      ∑ n ∈ U, ‖a n‖ ^ 2 := by
+  have hpow : 0 < (2 : ℕ) ^ l := pow_pos (by decide) _
+  have hp : (2 : ℕ) ^ (k - l) * 2 ^ l = 2 ^ k := by
+    rw [← pow_add, Nat.sub_add_cancel hl]
+  have hmap (n : ℕ) (hn : n ∈ U) : n / 2 ^ l ∈ Finset.range (2 ^ (k - l)) :=
+    Finset.mem_range.mpr ((Nat.div_lt_iff_lt_mul hpow).mpr
+      (hp ▸ (Finset.mem_Iic.mp (hU hn)).trans_lt hY))
+  have he (n b : ℕ) : (b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l) ↔ n / 2 ^ l = b := by
+    rw [← Nat.le_div_iff_mul_le hpow, ← Nat.div_lt_iff_lt_mul hpow]
+    exact ⟨fun h ↦ Nat.le_antisymm (Nat.lt_succ_iff.mp h.2) h.1,
+      fun h ↦ h.symm ▸ ⟨le_rfl, Nat.lt_succ_self _⟩⟩
+  simpa only [he] using Finset.sum_fiberwise_of_maps_to hmap (fun n ↦ ‖a n‖ ^ 2)
+
+/-- Summing the aligned-block energies over all dyadic scales costs
+one copy of the coefficient energy per scale. -/
+theorem cgl_aligned_scales_energy {Y k : ℕ} (hY : Y < 2 ^ k)
+    (U : Finset ℕ) (hU : U ⊆ Finset.Iic Y) (a : ℕ → ℂ) :
+    (∑ l ∈ Finset.range (k + 1), ∑ b ∈ Finset.range (2 ^ (k - l)),
+        ∑ n ∈ U.filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l), ‖a n‖ ^ 2) =
+      (k + 1 : ℝ) * ∑ n ∈ U, ‖a n‖ ^ 2 := by
+  calc
+    _ = ∑ _ ∈ Finset.range (k + 1), ∑ n ∈ U, ‖a n‖ ^ 2 :=
+      Finset.sum_congr rfl fun _ hl ↦
+        cgl_aligned_block_energy hY (Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)) U hU a
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, Finset.card_range, Nat.cast_add, Nat.cast_one]
+
+/-- The squared energies also sum with only one loss per scale, since
+every block energy is bounded by the total coefficient energy. -/
+theorem cgl_aligned_scales_energy_sq {Y k : ℕ} (hY : Y < 2 ^ k)
+    (U : Finset ℕ) (hU : U ⊆ Finset.Iic Y) (a : ℕ → ℂ) :
+    let E := ∑ n ∈ U, ‖a n‖ ^ 2
+    let B (l b : ℕ) :=
+      ∑ n ∈ U.filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l), ‖a n‖ ^ 2
+    (∑ l ∈ Finset.range (k + 1), ∑ b ∈ Finset.range (2 ^ (k - l)), B l b ^ 2) ≤
+      (k + 1 : ℝ) * E ^ 2 := by
+  intro E B
+  have hle (l b : ℕ) : B l b ^ 2 ≤ E * B l b := by
+    rw [pow_two]
+    exact mul_le_mul_of_nonneg_right
+      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦ sq_nonneg _)
+      (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+  calc
+    _ ≤ ∑ l ∈ Finset.range (k + 1), ∑ b ∈ Finset.range (2 ^ (k - l)), E * B l b :=
+      Finset.sum_le_sum fun l _ ↦ Finset.sum_le_sum fun b _ ↦ hle l b
+    _ = E * ((k + 1 : ℝ) * E) := by
+      simp only [← Finset.mul_sum]
+      exact congrArg (E * ·) (cgl_aligned_scales_energy hY U hU a)
+    _ = _ := by ring
+
+/-- Combine bounds on aligned-block sample counts when each bound is linear
+and quadratic in its block energy, paying only one factor per dyadic scale. -/
+theorem cgl_aligned_scales_count_le {Y k : ℕ} (hY : Y < 2 ^ k)
+    (U : Finset ℕ) (hU : U ⊆ Finset.Iic Y) (a : ℕ → ℂ)
+    (N : ℕ → ℕ → ℝ) {C D : ℝ} (hD : 0 ≤ D) :
+    let E := ∑ n ∈ U, ‖a n‖ ^ 2
+    let B (l b : ℕ) :=
+      ∑ n ∈ U.filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l), ‖a n‖ ^ 2
+    (∀ l ∈ Finset.range (k + 1), ∀ b ∈ Finset.range (2 ^ (k - l)),
+      N l b ≤ C * B l b + D * B l b ^ 2) →
+    (∑ l ∈ Finset.range (k + 1), ∑ b ∈ Finset.range (2 ^ (k - l)), N l b) ≤
+      (k + 1 : ℝ) * (C * E + D * E ^ 2) := by
+  intro E B h
+  refine (Finset.sum_le_sum fun l hl ↦ Finset.sum_le_sum (h l hl)).trans ?_
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+  rw [show (∑ l ∈ Finset.range (k + 1), ∑ b ∈ Finset.range (2 ^ (k - l)), B l b) =
+    (k + 1 : ℝ) * E from cgl_aligned_scales_energy hY U hU a]
+  refine (add_le_add le_rfl
+    (mul_le_mul_of_nonneg_left (cgl_aligned_scales_energy_sq hY U hU a) hD)).trans_eq ?_
+  ring
+
+/-- Combine sample-count bounds over aligned dyadic blocks and their short
+pieces. Only the number of scales and the number of short-piece indices
+appear as losses when the bounds use the aligned block energy. -/
+theorem cgl_aligned_piece_count {q Y k : ℕ} (hY : Y < 2 ^ k)
+    (U : Finset ℕ) (hU : U ⊆ Finset.Iic Y) (a : ℕ → ℂ)
+    (W : Finset (DirichletCharacter ℂ q × ℝ)) (v : ℝ) {C D : ℝ} (hD : 0 ≤ D) :
+    let J := Finset.range (Nat.log 2 Y + 1) ×ˢ (Finset.univ : Finset (Fin 3))
+    let S (l b : ℕ) := U.filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l)
+    let P (l b : ℕ) (p : ℕ × Fin 3) (x : DirichletCharacter ℂ q × ℝ) :=
+      v ≤ ‖hybridDirichletPoly
+        ((S l b).filter (fun n ↦ Nat.log 2 n = p.1 ∧ cglDetectorPiece ((2 : ℕ) ^ p.1 : ℕ) n = p.2))
+        (fun n ↦ a n * x.1 (n : ZMod q)) x.2‖
+    let E (l b : ℕ) := ∑ n ∈ S l b, ‖a n‖ ^ 2
+    (∀ x ∈ W, ∃ l ∈ Finset.range (k + 1), ∃ b ∈ Finset.range (2 ^ (k - l)), ∃ p ∈ J, P l b p x) →
+    (∀ l ∈ Finset.range (k + 1), ∀ b ∈ Finset.range (2 ^ (k - l)), ∀ p ∈ J,
+      ((W.filter (P l b p)).card : ℝ) ≤ C * E l b + D * E l b ^ 2) →
+    let E₀ := ∑ n ∈ U, ‖a n‖ ^ 2
+    (W.card : ℝ) ≤ ((J.card : ℝ) * (k + 1)) * (C * E₀ + D * E₀ ^ 2) := by
+  classical
+  intro J S P E hcover hbound E₀
+  let K := (Finset.range (k + 1)).sigma (fun l ↦ Finset.range (2 ^ (k - l)))
+  let test (p : Sigma fun _ : ℕ ↦ ℕ) (x : DirichletCharacter ℂ q × ℝ) :=
+    ∃ j ∈ J, P p.1 p.2 j x
+  let N (l b : ℕ) : ℝ := (W.filter (test ⟨l, b⟩)).card
+  have hwhole : (W.card : ℝ) ≤ ∑ p ∈ K, N p.1 p.2 :=
+    cgl_detector_count_cover W K test (fun p ↦ N p.1 p.2)
+      (fun x hx ↦ by
+        obtain ⟨l, hl, b, hb, j, hj, he⟩ := hcover x hx
+        exact ⟨⟨l, b⟩, Finset.mem_sigma.mpr ⟨hl, hb⟩, j, hj, he⟩)
+      (fun _ _ ↦ le_rfl)
+  have hN (l : ℕ) (hl : l ∈ Finset.range (k + 1)) (b : ℕ)
+      (hb : b ∈ Finset.range (2 ^ (k - l))) :
+      N l b ≤ ((J.card : ℝ) * C) * E l b + ((J.card : ℝ) * D) * E l b ^ 2 := by
+    let F := W.filter (test ⟨l, b⟩)
+    have h := cgl_detector_count_cover F J (P l b) (fun _ ↦ C * E l b + D * E l b ^ 2)
+      (fun x hx ↦ (Finset.mem_filter.mp hx).2) (fun j hj ↦
+        (Nat.cast_le.mpr (Finset.card_le_card (fun x hx ↦ by
+          obtain ⟨hxF, htest⟩ := Finset.mem_filter.mp hx
+          exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hxF).1, htest⟩))).trans
+          (hbound l hl b hb j hj))
+    refine h.trans_eq ?_
+    rw [Finset.sum_const, nsmul_eq_mul]
+    ring
+  rw [Finset.sum_sigma] at hwhole
+  refine hwhole.trans ((cgl_aligned_scales_count_le hY U hU a N
+    (mul_nonneg (Nat.cast_nonneg _) hD) hN).trans_eq ?_)
+  ring
+
+/-- Count primitive-character samples selected at zeros by summing the
+aligned-block and short-piece bounds for the common Graham coefficients. -/
+theorem cgl_primitive_short_count {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {σ T : ℝ} (hσ : 0 < σ) (hσ' : σ < 1)
+    (W : Finset (DirichletCharacter ℂ q × ℝ))
+    (hzero : ∀ x ∈ W, x.1.IsPrimitive ∧ ∃ s : ℂ, s.im = x.2 ∧
+      σ ≤ s.re ∧ s.re ≤ 1 ∧ |s.im| ≤ T ∧ x.1.LFunction s = 0)
+    {C D : ℝ} (hD : 0 ≤ D) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let Y := N * V
+    let k := Nat.clog 2 (Y + 1)
+    let U₀ := Finset.Ioc (min N U) Y
+    let a (n : ℕ) := prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+      (n : ℂ) ^ (-(σ : ℂ))
+    let v := Real.log ((V : ℝ) / U) / 2 / ((k : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ))
+    let J := Finset.range (Nat.log 2 Y + 1) ×ˢ (Finset.univ : Finset (Fin 3))
+    let S (l b : ℕ) := U₀.filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l)
+    let P (l b : ℕ) (p : ℕ × Fin 3) (x : DirichletCharacter ℂ q × ℝ) :=
+      v ≤ ‖hybridDirichletPoly
+        ((S l b).filter (fun n ↦ Nat.log 2 n = p.1 ∧ cglDetectorPiece ((2 : ℕ) ^ p.1 : ℕ) n = p.2))
+        (fun n ↦ a n * x.1 (n : ZMod q)) x.2‖
+    let E (l b : ℕ) := ∑ n ∈ S l b, ‖a n‖ ^ 2
+    (∀ l ∈ Finset.range (k + 1), ∀ b ∈ Finset.range (2 ^ (k - l)), ∀ p ∈ J,
+      ((W.filter (P l b p)).card : ℝ) ≤ C * E l b + D * E l b ^ 2) →
+    let E₀ := ∑ n ∈ U₀, ‖a n‖ ^ 2
+    (W.card : ℝ) ≤ ((J.card : ℝ) * (k + 1)) * (C * E₀ + D * E₀ ^ 2) := by
+  intro A N Y k U₀ a v J S P E hbound E₀
+  have hY : Y < 2 ^ k := Nat.lt_of_succ_le (Nat.le_pow_clog (by decide) _)
+  have hsub : U₀ ⊆ Finset.Iic Y := fun n hn ↦
+    Finset.mem_Iic.mpr (Finset.mem_Ioc.mp hn).2
+  refine cgl_aligned_piece_count hY U₀ hsub a W v hD ?_ hbound
+  intro x hx
+  obtain ⟨hp, s, ht, hs, hs', hheight, hz⟩ := hzero x hx
+  obtain ⟨l, hl, b, hb, hend, j, hj, i, h⟩ :=
+    cgl_primitive_zero_short_piece hq hU hUV hp hσ hσ' hs hs' hheight hz
+  obtain ⟨d, hd⟩ := hb
+  have hp : (2 : ℕ) ^ (k - l) * 2 ^ l = 2 ^ k := by
+    rw [← pow_add, Nat.sub_add_cancel hl]
+  have he : b = d * 2 ^ l := hd.trans (mul_comm _ _)
+  have he' : b + 2 ^ l = (d + 1) * 2 ^ l := by rw [he, add_mul, one_mul]
+  have hdlt : d < 2 ^ (k - l) := by
+    rw [he', ← hp] at hend
+    exact Nat.lt_of_succ_le (Nat.le_of_mul_le_mul_right hend (pow_pos (by decide) _))
+  refine ⟨l, Finset.mem_range.mpr (Nat.lt_succ_of_le hl), d, Finset.mem_range.mpr hdlt,
+    (j, i), Finset.mem_product.mpr ⟨hj, Finset.mem_univ _⟩, ?_⟩
+  have hsupport : ((S l d).filter
+      (fun n ↦ Nat.log 2 n = j ∧ cglDetectorPiece ((2 : ℕ) ^ j : ℕ) n = i)) =
+      (Finset.Ico b (b + 2 ^ l)).filter (fun n ↦ (min N U < n ∧ n ≤ Y) ∧
+        (Nat.log 2 n = j ∧ cglDetectorPiece ((2 : ℕ) ^ j : ℕ) n = i)) := by
+    ext n
+    simp only [S, U₀, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Ico, he, add_mul, one_mul]
+    exact (and_congr_left' and_comm).trans and_assoc
+  change v ≤ ‖hybridDirichletPoly _ (fun n ↦ a n * x.1 (n : ZMod q)) x.2‖
+  rw [hsupport, ← ht]
+  exact h
+
+/-- Apply the amplified count to a detector supported on the smooth plateau.
+One unweighted threshold supplies both of the large-value hypotheses. -/
+theorem exists_cgl_plateau_count {q : ℕ} [NeZero q]
+    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P D₀ : ℝ), 0 ≤ P ∧ 0 ≤ D₀ ∧
+        ∀
+          (_hq : Squarefree q) (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (_hu : 1 ≤ u)
+          (_hR : 0 ≤ R) (_hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
+          (_hsep : ∀ i j : CglPoissonSample H, i.1 = j.1 → i ≠ j → u ≤ |i.2.val - j.2.val|)
+          {L C D : ℝ} (_hL : 0 < L)
+          (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (cglDetectorBump y ^ 2))
+            (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (cglDetectorBump x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+          {Y : ℕ} (U : Finset ℕ) (_hU : U ⊆ Finset.Ioc 0 Y)
+          {Tb r V : ℝ} (_hTb : 1 ≤ Tb) (_hr : 0 < r) (_hV : 0 < V) (_hru : 2 * r ≤ u)
+          (_hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ Tb)
+          (c : ℕ → ℂ)
+          (_hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
+          {k : ℕ} (_hk : 0 < k)
+          {K : ℝ} (_hY : (Y : ℝ) ≤ K * L)
+          {S : ℝ} (_hK : 0 ≤ K) (_hS : max 1 R ≤ S)
+          (_hscale : K * ((q : ℝ) * max 1 R / Real.pi) + Y + 1 ≤ S)
+          (_hlog : r * Real.log S ≤ 1)
+          (_hheight : R / u + 2 ≤ S)
+          (_hphase : ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ S ^ α)
+          (_hs : ∀ n ∈ U, c n ≠ 0 → (n : ℝ) / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4))
+          (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → cglDetectorBump ((n : ℝ) / L) = 0),
+            let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
+            let X := max 1 (S ^ ε * Q)
+            let m := Nat.log 2 ⌈X⌉₊ + 1
+            let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
+            let A :=
+              ((m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) *
+                (∑ n ∈ U, ‖c n‖ ^ 2) *
+                ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+                  (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+                    (1 / (k : ℝ)) + 1)))) / (r * V ^ 2)
+            let E := ∑ n ∈ U, ‖c n‖ ^ 2
+            let β := (L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))
+            let G := Real.sqrt A + Real.sqrt ((1 + u⁻¹) * (3 + 2 / a)) *
+              (4 * (L * (64 * C + 22 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+              S ^ (α + ε + a / 2)
+            let d := V ^ 2 - β * E
+            0 < d → (Fintype.card (CglPoissonSample H) : ℝ) ≤
+              2 * (L * D₀ * E / d) + (G * E / d) ^ 2 := by
+  have h₁ : cglDetectorBump 1 = 0 := by
+    apply cglDetectorBump.zero_of_le_dist
+    change (1 / 2 : ℝ) ≤ dist 1 (3 / 2)
+    rw [Real.dist_eq]
+    norm_num only [abs_of_nonpos (by norm_num only : (1 : ℝ) - 3 / 2 ≤ 0)]
+  have h₂ : cglDetectorBump 2 = 0 := by
+    apply cglDetectorBump.zero_of_le_dist
+    change (1 / 2 : ℝ) ≤ dist 2 (3 / 2)
+    rw [Real.dist_eq]
+    norm_num only [abs_of_nonneg (by norm_num only : 0 ≤ (2 : ℝ) - 3 / 2)]
+  obtain ⟨s, P, D₀, hP, hD₀, hcount⟩ := exists_cgl_amplified_count (q := q)
+    cglDetectorBump cglDetectorBump.contDiff cgl_detector_bump_zero h₁ h₂ (η := η) hα hε ha
+  refine ⟨s, P, D₀, hP, hD₀, ?_⟩
+  intro hq H u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder Y U hU
+    Tb r V hTb hr hV hru hH c hlarge k hk K hY S hK hS hscale hlog hheight hphase hs hiU
+  exact hcount hq H hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hU
+    hTb hr hV hru hH c hlarge hk hY hK hS hscale hlog hheight hphase c
+    (cgl_detector_sample_threshold H U c hs hlarge) hiU
+
+/-- Convert an amplified sample count into a bound linear and quadratic in
+the local coefficient energy. The zero-mode coefficient, square-root
+coefficient, and tail are controlled uniformly across the supports. -/
+theorem cgl_uniform_piece_count {N E E₀ V F F₀ A A₀ B B₀ β β₀ : ℝ}
+    (hE : 0 ≤ E) (hcap : E ≤ E₀) (hV : 0 < V)
+    (hF : 0 ≤ F) (hF' : F ≤ F₀) (hA : A ≤ A₀ * E)
+    (hA₀ : 0 ≤ A₀) (hB : 0 ≤ B) (hB' : B ≤ B₀)
+    (hβ : β ≤ β₀) (hβ₀ : 0 ≤ β₀) (htail : β₀ * E₀ ≤ V ^ 2 / 2) :
+    let d := V ^ 2 - β * E
+    (0 < d → N ≤ 2 * (F * E / d) + ((Real.sqrt A + B) * E / d) ^ 2) →
+    N ≤ (4 * F₀ / V ^ 2) * E +
+      ((2 * (Real.sqrt (A₀ * E₀) + B₀) / V ^ 2) ^ 2) * E ^ 2 := by
+  intro d h
+  have hhalf : 0 < V ^ 2 / 2 := by positivity
+  have ht := (mul_le_mul_of_nonneg_right hβ hE).trans
+    ((mul_le_mul_of_nonneg_left hcap hβ₀).trans htail)
+  have hd : V ^ 2 / 2 ≤ d := by
+    dsimp only [d]
+    linarith only [ht]
+  have hd₀ := hhalf.trans_le hd
+  have hs := Real.sqrt_le_sqrt (hA.trans (mul_le_mul_of_nonneg_left hcap hA₀))
+  have hG := add_le_add hs hB'
+  have hG₀ : 0 ≤ Real.sqrt A + B := add_nonneg (Real.sqrt_nonneg _) hB
+  have hlin : F * E / d ≤ F₀ * E / (V ^ 2 / 2) :=
+    (div_le_div_of_nonneg_left (mul_nonneg hF hE) hhalf hd).trans
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hF' hE) hhalf.le)
+  have hquad : (Real.sqrt A + B) * E / d ≤
+      (Real.sqrt (A₀ * E₀) + B₀) * E / (V ^ 2 / 2) :=
+    (div_le_div_of_nonneg_left (mul_nonneg hG₀ hE) hhalf hd).trans
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hG hE) hhalf.le)
+  refine (h hd₀).trans ((add_le_add (mul_le_mul_of_nonneg_left hlin (by norm_num only))
+    (pow_le_pow_left₀ (div_nonneg (mul_nonneg hG₀ hE) hd₀.le) hquad 2)).trans_eq ?_)
+  ring
+
+/-- A positive lower bound on the physical length gives a uniform upper
+bound on the phase scale used for all detector intervals. -/
+theorem cgl_detector_phase_of_lower (q : ℕ) {L L₀ R S α : ℝ} (hL₀ : 0 < L₀)
+    (hL : L₀ ≤ L) (hR : 0 ≤ R)
+    (hphase : ((q : ℝ) / (2 * Real.pi * L₀)) * (R + 1) ≤ S ^ α) :
+    ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ S ^ α := by
+  have hπ : 0 < 2 * Real.pi := by positivity
+  exact (mul_le_mul_of_nonneg_right
+    (div_le_div_of_nonneg_left (Nat.cast_nonneg q) (mul_pos hπ hL₀)
+      (mul_le_mul_of_nonneg_left hL hπ.le)) (by positivity)).trans hphase
+
+/-- A common phase bound controls both the rounded frequency cutoff and
+the number of frequency scales in every detector interval. -/
+theorem cgl_detector_cutoff_uniform (q s : ℕ) {L L₀ R S α ε : ℝ}
+    (hL₀ : 0 < L₀) (hL : L₀ ≤ L) (hR : 0 ≤ R) (hS : 1 ≤ S) (hα : 0 ≤ α) (hε : 0 ≤ ε)
+    (hphase : ((q : ℝ) / (2 * Real.pi * L₀)) * (R + 1) ≤ S ^ α) :
+    let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
+    let X := max 1 (S ^ ε * Q)
+    let X₀ := (s + 2 : ℕ) * S ^ (α + ε)
+    X ≤ X₀ ∧ Nat.log 2 ⌈X⌉₊ + 1 ≤ Nat.log 2 ⌈X₀⌉₊ + 1 := by
+  intro Q X X₀
+  have hL' := hL₀.trans_le hL
+  have hphase' := cgl_detector_phase_of_lower q hL₀ hL hR hphase
+  have hQ : Q ≤ (s + 2 : ℕ) * S ^ α :=
+    cgl_phase_scale_order (by positivity) hR hphase' s
+  have hX : X ≤ X₀ := by
+    have hS₀ := zero_lt_one.trans_le hS
+    refine max_le (one_le_mul_of_one_le_of_one_le ?_ (Real.one_le_rpow hS (add_nonneg hα hε))) ?_
+    · simp only [Nat.cast_add, Nat.cast_ofNat]
+      linarith only [Nat.cast_nonneg (α := ℝ) s]
+    · calc
+        S ^ ε * Q ≤ S ^ ε * ((s + 2 : ℕ) * S ^ α) :=
+          mul_le_mul_of_nonneg_left hQ (Real.rpow_nonneg hS₀.le _)
+        _ = X₀ := by
+          dsimp only [X₀]
+          rw [Real.rpow_add hS₀]
+          ring
+  exact ⟨hX, Nat.succ_le_succ (Nat.log_mono_right (Nat.ceil_mono hX))⟩
+
+/-- The stationary main coefficient has a uniform bound from the upper
+physical length and the maximal number of frequency rows. -/
+theorem cgl_detector_main_uniform (q m m₀ : ℕ) {L L₁ C D F : ℝ}
+    (hL : 0 < L) (hL₁ : L ≤ L₁) (hm : m ≤ m₀) (hF : 0 ≤ F) :
+    let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
+    (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * F ≤
+      8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F * L₁ * (m₀ + 1 : ℝ) ^ 2 := by
+  intro B
+  have hm' : (m + 1 : ℝ) ≤ (m₀ + 1 : ℝ) := add_le_add (Nat.cast_le.mpr hm) le_rfl
+  have hh := mul_le_mul hL₁ (pow_le_pow_left₀ (by positivity) hm' 2) (sq_nonneg _)
+    (hL.le.trans hL₁)
+  have hEq : (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * F =
+      (8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F) * (L * (m + 1 : ℝ) ^ 2) := by
+    dsimp only [B]
+    field_simp [Real.pi_ne_zero, hL.ne']
+    ring
+  rw [hEq, mul_assoc (8 * _ * _ * F)]
+  exact mul_le_mul_of_nonneg_left hh (by positivity)
+
+/-- The padded detector support uses a common product scale whenever its
+physical length is bounded above. This discharges the length and product
+conditions of the plateau estimate with the multiplier two. -/
+theorem cgl_detector_product_uniform (q : ℕ) {R L L₁ S : ℝ} (hL : 0 < L)
+    (hL₁ : L ≤ L₁) (hS : 2 * ((q : ℝ) * max 1 R / Real.pi) + 2 * L₁ + 1 ≤ S) :
+    (⌊2 * L⌋₊ : ℝ) ≤ 2 * L ∧
+      2 * ((q : ℝ) * max 1 R / Real.pi) + (⌊2 * L⌋₊ : ℕ) + 1 ≤ S := by
+  have hfloor : (⌊2 * L⌋₊ : ℝ) ≤ 2 * L := Nat.floor_le (by positivity)
+  refine ⟨hfloor, ?_⟩
+  exact (add_le_add (add_le_add le_rfl
+    (hfloor.trans (mul_le_mul_of_nonneg_left hL₁ (by norm_num only)))) le_rfl).trans hS
+
+/-- Apply the plateau count with a uniform coefficient-energy cap and
+a fixed upper bound for each of its analytic factors. -/
+theorem exists_cgl_uniform_plateau_count {q : ℕ} [NeZero q]
+    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P D₀ : ℝ), 0 ≤ P ∧ 0 ≤ D₀ ∧
+        ∀
+          (_hq : Squarefree q) (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (_hu : 1 ≤ u)
+          (_hR : 0 ≤ R) (_hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
+          (_hsep : ∀ i j : CglPoissonSample H, i.1 = j.1 → i ≠ j → u ≤ |i.2.val - j.2.val|)
+          {L C D : ℝ} (_hL : 0 < L)
+          (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (cglDetectorBump y ^ 2))
+            (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (cglDetectorBump x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+          {Y : ℕ} (U : Finset ℕ) (_hU : U ⊆ Finset.Ioc 0 Y)
+          {Tb r V : ℝ} (_hTb : 1 ≤ Tb) (_hr : 0 < r) (_hV : 0 < V) (_hru : 2 * r ≤ u)
+          (_hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ Tb)
+          (c : ℕ → ℂ)
+          (_hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
+          {k : ℕ} (_hk : 0 < k)
+          {K : ℝ} (_hY : (Y : ℝ) ≤ K * L)
+          {S : ℝ} (_hK : 0 ≤ K) (_hS : max 1 R ≤ S)
+          (_hscale : K * ((q : ℝ) * max 1 R / Real.pi) + Y + 1 ≤ S)
+          (_hlog : r * Real.log S ≤ 1)
+          (_hheight : R / u + 2 ≤ S)
+          (_hphase : ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ S ^ α)
+          (_hs : ∀ n ∈ U, c n ≠ 0 → (n : ℝ) / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4))
+          (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → cglDetectorBump ((n : ℝ) / L) = 0),
+            let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
+            let X := max 1 (S ^ ε * Q)
+            let m := Nat.log 2 ⌈X⌉₊ + 1
+            let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
+            let A :=
+              ((m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) *
+                (∑ n ∈ U, ‖c n‖ ^ 2) *
+                ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+                  (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+                    (1 / (k : ℝ)) + 1)))) / (r * V ^ 2)
+            let E := ∑ n ∈ U, ‖c n‖ ^ 2
+            let β := (L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))
+            let err := Real.sqrt ((1 + u⁻¹) * (3 + 2 / a)) *
+              (4 * (L * (64 * C + 22 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+              S ^ (α + ε + a / 2)
+            ∀ {E₀ F₀ A₀ B₀ β₀ : ℝ},
+              E ≤ E₀ → L * D₀ ≤ F₀ → A ≤ A₀ * E → 0 ≤ A₀ → err ≤ B₀ →
+              β ≤ β₀ → 0 ≤ β₀ → β₀ * E₀ ≤ V ^ 2 / 2 →
+              (Fintype.card (CglPoissonSample H) : ℝ) ≤ (4 * F₀ / V ^ 2) * E +
+                ((2 * (Real.sqrt (A₀ * E₀) + B₀) / V ^ 2) ^ 2) * E ^ 2 := by
+  obtain ⟨s, P, D₀, hP, hD₀, hcount⟩ := exists_cgl_plateau_count (q := q) (η := η) hα hε ha
+  refine ⟨s, P, D₀, hP, hD₀, ?_⟩
+  intro hq H u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder Y U hU
+    Tb r V hTb hr hV hru hH c hlarge k hk K hY S hK hS hscale hlog hheight hphase hs hiU
+    Q X m B A E β err E₀ F₀ A₀ B₀ β₀ hcap hF hA hA₀ hB hβ hβ₀ htail
+  have hS₁ : 0 < S := zero_lt_one.trans_le ((le_max_left 1 R).trans hS)
+  have herr : 0 ≤ err := by
+    dsimp only [err]
+    positivity
+  exact cgl_uniform_piece_count (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) hcap hV
+    (mul_nonneg hL.le hD₀) hF hA hA₀ herr hB hβ hβ₀ htail
+    (hcount hq H hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hU
+      hTb hr hV hru hH c hlarge hk hY hK hS hscale hlog hheight hphase hs hiU)
+
+/-- Bound the plateau sample counts with common constants determined by
+the upper and lower physical lengths, including the rounded cutoff. -/
+theorem exists_cgl_bounded_plateau_count {q : ℕ} [NeZero q]
+    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P D₀ : ℝ), 0 ≤ P ∧ 0 ≤ D₀ ∧
+        ∀
+          (_hq : Squarefree q) (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (_hu : 1 ≤ u)
+          (_hR : 0 ≤ R) (_hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
+          (_hsep : ∀ i j : CglPoissonSample H, i.1 = j.1 → i ≠ j → u ≤ |i.2.val - j.2.val|)
+          {L C D : ℝ} (_hL : 0 < L)
+          (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (cglDetectorBump y ^ 2))
+            (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (cglDetectorBump x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+          (U : Finset ℕ) (_hU : U ⊆ Finset.Ioc 0 ⌊2 * L⌋₊)
+          {Tb r V : ℝ} (_hTb : 1 ≤ Tb) (_hr : 0 < r) (_hV : 0 < V) (_hru : 2 * r ≤ u)
+          (_hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ Tb)
+          (c : ℕ → ℂ)
+          (_hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
+          {k : ℕ} (_hk : 0 < k)
+          {S L₀ L₁ : ℝ} (_hL₀ : 0 < L₀) (_hlo : L₀ ≤ L) (_hhi : L ≤ L₁)
+          (_hS : max 1 R ≤ S)
+          (_hscale : 2 * ((q : ℝ) * max 1 R / Real.pi) + 2 * L₁ + 1 ≤ S)
+          (_hlog : r * Real.log S ≤ 1)
+          (_hheight : R / u + 2 ≤ S)
+          (_hphase : ((q : ℝ) / (2 * Real.pi * L₀)) * (R + 1) ≤ S ^ α)
+          (_hs : ∀ n ∈ U, c n ≠ 0 → (n : ℝ) / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4))
+          (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → cglDetectorBump ((n : ℝ) / L) = 0),
+            let m₀ := Nat.log 2 ⌈(s + 2 : ℕ) * S ^ (α + ε)⌉₊ + 1
+            let F := ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+              (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+                (1 / (k : ℝ)) + 1))) / (r * V ^ 2)
+            let A₀ := 8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F * L₁ *
+              (m₀ + 1 : ℝ) ^ 2
+            let B₀ := Real.sqrt ((1 + u⁻¹) * (3 + 2 / a)) *
+              (4 * (L₁ * (64 * C + 22 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+              S ^ (α + ε + a / 2)
+            let β₀ := (L₁ * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))
+            let E := ∑ n ∈ U, ‖c n‖ ^ 2
+            ∀ {E₀ : ℝ}, E ≤ E₀ → β₀ * E₀ ≤ V ^ 2 / 2 →
+              (Fintype.card (CglPoissonSample H) : ℝ) ≤ (4 * (L₁ * D₀) / V ^ 2) * E +
+                ((2 * (Real.sqrt (A₀ * E₀) + B₀) / V ^ 2) ^ 2) * E ^ 2 := by
+  obtain ⟨s, P, D₀, hP, hD₀, hcount⟩ :=
+    exists_cgl_uniform_plateau_count (q := q) (η := η) hα hε ha
+  refine ⟨s, P, D₀, hP, hD₀, ?_⟩
+  intro hq H u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hU
+    Tb r V hTb hr hV hru hH c hlarge k hk S L₀ L₁ hL₀ hlo hhi hS hscale hlog hheight
+    hphase hs hiU m₀ F A₀ B₀ β₀ E E₀ hcap htail
+  have hS₁ : 1 ≤ S := (le_max_left 1 R).trans hS
+  have hL₁ : 0 ≤ L₁ := hL.le.trans hhi
+  have hphase' := cgl_detector_phase_of_lower q hL₀ hlo hR hphase
+  obtain ⟨hY, hscale'⟩ := cgl_detector_product_uniform q hL hhi hscale
+  have hm := (cgl_detector_cutoff_uniform q s hL₀ hlo hR hS₁ hα hε.le hphase).2
+  have hlogS := Real.log_nonneg hS₁
+  have hlog₂ : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num only)
+  have hF : 0 ≤ F := by
+    dsimp only [F]
+    positivity
+  have hA₀ : 0 ≤ A₀ := by
+    dsimp only [A₀]
+    positivity
+  have hβ₀ : 0 ≤ β₀ := by
+    dsimp only [β₀]
+    positivity
+  refine hcount hq H hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hU
+    hTb hr hV hru hH c hlarge hk hY (by norm_num only) hS hscale' hlog hheight hphase' hs hiU
+    hcap (mul_le_mul_of_nonneg_right hhi hD₀) ?_ hA₀ ?_ ?_ hβ₀ htail
+  · let m := Nat.log 2 ⌈max 1 (S ^ ε * (((q : ℝ) / (2 * Real.pi * L)) *
+        (R + (s + 2 : ℕ))))⌉₊ + 1
+    let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
+    have hA := cgl_detector_main_uniform q m m₀ hL hhi hm hF (C := C) (D := D)
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right hA (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+    change _ ≤ ((m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * F) * E
+    dsimp only [F, E]
+    exact le_of_eq (by ring)
+  · dsimp only [B₀]
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hhi (by positivity))
+          (by norm_num only)) (Nat.cast_nonneg _)) (Nat.cast_nonneg _))
+        (Real.sqrt_nonneg _)) (by positivity)
+  · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hhi hP) (by positivity)
+
+/-- For a nonempty detector interval, a point of the support supplies
+common lower and upper physical lengths from the global support bounds. -/
+theorem cgl_detector_interval_length {A B X Y : ℝ} (hB : 5 * B ≤ 7 * A)
+    (h : ∃ n : ℝ, n ∈ Set.Icc A B ∧ n ∈ Set.Icc X Y) :
+    4 * X / 7 ≤ 4 * A / 5 ∧ 4 * A / 5 ≤ 4 * Y / 5 := by
+  obtain ⟨n, hn, hXY⟩ := h
+  exact ⟨by linarith only [hB, hn.2, hXY.1], by linarith only [hn.1, hXY.2]⟩
+
+/-- Apply the common count bound directly to a short detector interval.
+Zero padding supplies the cutoff support and preserves the coefficient energy. -/
+theorem exists_cgl_bounded_interval_count {q : ℕ} [NeZero q]
+    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P D₀ : ℝ), 0 ≤ P ∧ 0 ≤ D₀ ∧
+        ∀
+          (_hq : Squarefree q) (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (_hu : 1 ≤ u)
+          (_hR : 0 ≤ R) (_hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
+          (_hsep : ∀ i j : CglPoissonSample H, i.1 = j.1 → i ≠ j → u ≤ |i.2.val - j.2.val|)
+          {L C D : ℝ} (_hL : 0 < L)
+          (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (cglDetectorBump y ^ 2))
+            (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (cglDetectorBump x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+          (U : Finset ℕ) {A B : ℝ} (_hA : 0 < A) (_hB : 5 * B ≤ 7 * A)
+          (_hU : ∀ n ∈ U, (n : ℝ) ∈ Set.Icc A B) (_hL_eq : L = 4 * A / 5)
+          {Tb r V : ℝ} (_hTb : 1 ≤ Tb) (_hr : 0 < r) (_hV : 0 < V) (_hru : 2 * r ≤ u)
+          (_hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ Tb)
+          (c : ℕ → ℂ)
+          (_hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
+          {k : ℕ} (_hk : 0 < k)
+          {S L₀ L₁ : ℝ} (_hL₀ : 0 < L₀) (_hlo : L₀ ≤ L) (_hhi : L ≤ L₁)
+          (_hS : max 1 R ≤ S)
+          (_hscale : 2 * ((q : ℝ) * max 1 R / Real.pi) + 2 * L₁ + 1 ≤ S)
+          (_hlog : r * Real.log S ≤ 1)
+          (_hheight : R / u + 2 ≤ S)
+          (_hphase : ((q : ℝ) / (2 * Real.pi * L₀)) * (R + 1) ≤ S ^ α),
+            let m₀ := Nat.log 2 ⌈(s + 2 : ℕ) * S ^ (α + ε)⌉₊ + 1
+            let F := ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+              (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+                (1 / (k : ℝ)) + 1))) / (r * V ^ 2)
+            let A₀ := 8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F * L₁ *
+              (m₀ + 1 : ℝ) ^ 2
+            let B₀ := Real.sqrt ((1 + u⁻¹) * (3 + 2 / a)) *
+              (4 * (L₁ * (64 * C + 22 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+              S ^ (α + ε + a / 2)
+            let β₀ := (L₁ * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))
+            let E := ∑ n ∈ U, ‖c n‖ ^ 2
+            ∀ {E₀ : ℝ}, E ≤ E₀ → β₀ * E₀ ≤ V ^ 2 / 2 →
+              (Fintype.card (CglPoissonSample H) : ℝ) ≤ (4 * (L₁ * D₀) / V ^ 2) * E +
+                ((2 * (Real.sqrt (A₀ * E₀) + B₀) / V ^ 2) ^ 2) * E ^ 2 := by
+  obtain ⟨s, P, D₀, hP, hD₀, hcount⟩ :=
+    exists_cgl_bounded_plateau_count (q := q) (η := η) hα hε ha
+  refine ⟨s, P, D₀, hP, hD₀, ?_⟩
+  intro hq H u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U A B hA hB hU hL_eq
+    Tb r V hTb hr hV hru hH c hlarge k hk S L₀ L₁ hL₀ hlo hhi hS hscale hlog hheight hphase
+    m₀ F A₀ B₀ β₀ E E₀ hcap htail
+  subst L
+  let L := 4 * A / 5
+  let U' := Finset.Icc ⌈L⌉₊ ⌊2 * L⌋₊
+  let c' (n : ℕ) := if n ∈ U then c n else 0
+  obtain ⟨hsub, hzero, hs, hp, henergy⟩ := cgl_detector_interval_pad (q := q) U c hA hB hU
+  have hlarge' (χ : DirichletCharacter ℂ q) (t : ℝ) (ht : t ∈ H χ) :
+      V ≤ ‖hybridDirichletPoly U' (fun n ↦ c' n * χ (n : ZMod q)) t‖ := by
+    rw [hp χ t]
+    exact hlarge χ t ht
+  change (∑ n ∈ U', ‖c' n‖ ^ 2) = E at henergy
+  have h := hcount hq H hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U' hsub
+    hTb hr hV hru hH c' hlarge' hk hL₀ hlo hhi hS hscale hlog hheight hphase hs hzero
+    (henergy.trans_le hcap) htail
+  rw [henergy] at h
+  exact h
+
+/-- The heights of a character in a finite sample set. Fiber membership
+recovers exactly the original character-height pairs. -/
+noncomputable def cglSampleHeights {q : ℕ} (W : Finset (DirichletCharacter ℂ q × ℝ))
+    (χ : DirichletCharacter ℂ q) : Finset ℝ := by
+  classical
+  exact (W.filter (fun x ↦ x.1 = χ)).image Prod.snd
+
+/-- Membership in a height fiber is equivalent to membership of the
+corresponding pair in the sample set. -/
+theorem cgl_mem_sample_heights {q : ℕ} (W : Finset (DirichletCharacter ℂ q × ℝ))
+    (χ : DirichletCharacter ℂ q) (t : ℝ) : t ∈ cglSampleHeights W χ ↔ (χ, t) ∈ W := by
+  classical
+  unfold cglSampleHeights
+  constructor
+  · rintro h
+    obtain ⟨⟨ψ, x⟩, hx, ht⟩ := Finset.mem_image.mp h
+    obtain ⟨hw, hχ⟩ := Finset.mem_filter.mp hx
+    change ψ = χ at hχ
+    change x = t at ht
+    exact hχ ▸ ht ▸ hw
+  · intro h
+    exact Finset.mem_image.mpr ⟨(χ, t), Finset.mem_filter.mpr ⟨h, rfl⟩, rfl⟩
+
+/-- The sample fibers and the original finite set have the same cardinality. -/
+theorem cgl_sample_heights_card {q : ℕ} [NeZero q]
+    (W : Finset (DirichletCharacter ℂ q × ℝ)) :
+    Fintype.card (CglPoissonSample (cglSampleHeights W)) = W.card := by
+  classical
+  let e := cgl_sample_embedding (cglSampleHeights W)
+  have he : Finset.univ.map e = W := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨i, _, hi⟩ := Finset.mem_map.mp hx
+      change (i.1, i.2.val) = x at hi
+      exact hi ▸ (cgl_mem_sample_heights W i.1 i.2.val).mp i.2.property
+    · intro hx
+      exact Finset.mem_map.mpr ⟨⟨x.1, ⟨x.2, (cgl_mem_sample_heights W x.1 x.2).mpr hx⟩⟩,
+        Finset.mem_univ _, rfl⟩
+  calc
+    _ = (Finset.univ.map e).card := by rw [Finset.card_map, Finset.card_univ]
+    _ = _ := congrArg Finset.card he
+
+/-- Apply the short-interval count directly to a finite set of character-height
+pairs, preserving the count and the height-separation condition. -/
+theorem exists_cgl_interval_pair_count {q : ℕ} [NeZero q]
+    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P D₀ : ℝ), 0 ≤ P ∧ 0 ≤ D₀ ∧
+        ∀
+          (_hq : Squarefree q) (W : Finset (DirichletCharacter ℂ q × ℝ)) {u R : ℝ} (_hu : 1 ≤ u)
+          (_hR : 0 ≤ R) (_hwindow : ∀ x ∈ W, ∀ y ∈ W, |y.2 - x.2| ≤ R)
+          (_hsep : ∀ x ∈ W, ∀ y ∈ W, x.1 = y.1 → x ≠ y → u ≤ |x.2 - y.2|)
+          {L C D : ℝ} (_hL : 0 < L)
+          (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (cglDetectorBump y ^ 2))
+            (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (cglDetectorBump x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+          (U : Finset ℕ) {A B : ℝ} (_hA : 0 < A) (_hB : 5 * B ≤ 7 * A)
+          (_hU : ∀ n ∈ U, (n : ℝ) ∈ Set.Icc A B) (_hL_eq : L = 4 * A / 5)
+          {Tb r V : ℝ} (_hTb : 1 ≤ Tb) (_hr : 0 < r) (_hV : 0 < V) (_hru : 2 * r ≤ u)
+          (_hH : ∀ x ∈ W, |x.2| + r ≤ Tb)
+          (c : ℕ → ℂ)
+          (_hlarge : ∀ x ∈ W,
+            V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * x.1 (n : ZMod q)) x.2‖)
+          {k : ℕ} (_hk : 0 < k)
+          {S L₀ L₁ : ℝ} (_hL₀ : 0 < L₀) (_hlo : L₀ ≤ L) (_hhi : L ≤ L₁)
+          (_hS : max 1 R ≤ S)
+          (_hscale : 2 * ((q : ℝ) * max 1 R / Real.pi) + 2 * L₁ + 1 ≤ S)
+          (_hlog : r * Real.log S ≤ 1)
+          (_hheight : R / u + 2 ≤ S)
+          (_hphase : ((q : ℝ) / (2 * Real.pi * L₀)) * (R + 1) ≤ S ^ α),
+            let m₀ := Nat.log 2 ⌈(s + 2 : ℕ) * S ^ (α + ε)⌉₊ + 1
+            let F := ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+              (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+                (1 / (k : ℝ)) + 1))) / (r * V ^ 2)
+            let A₀ := 8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F * L₁ *
+              (m₀ + 1 : ℝ) ^ 2
+            let B₀ := Real.sqrt ((1 + u⁻¹) * (3 + 2 / a)) *
+              (4 * (L₁ * (64 * C + 22 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+              S ^ (α + ε + a / 2)
+            let β₀ := (L₁ * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))
+            let E := ∑ n ∈ U, ‖c n‖ ^ 2
+            ∀ {E₀ : ℝ}, E ≤ E₀ → β₀ * E₀ ≤ V ^ 2 / 2 →
+              (W.card : ℝ) ≤ (4 * (L₁ * D₀) / V ^ 2) * E +
+                ((2 * (Real.sqrt (A₀ * E₀) + B₀) / V ^ 2) ^ 2) * E ^ 2 := by
+  obtain ⟨s, P, D₀, hP, hD₀, hcount⟩ :=
+    exists_cgl_bounded_interval_count (q := q) (η := η) hα hε ha
+  refine ⟨s, P, D₀, hP, hD₀, ?_⟩
+  intro hq W u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U A B hA hB hU hL_eq
+    Tb r V hTb hr hV hru hH c hlarge k hk S L₀ L₁ hL₀ hlo hhi hS hscale hlog hheight hphase
+    m₀ F A₀ B₀ β₀ E E₀ hcap htail
+  let H := cglSampleHeights W
+  let e := cgl_sample_embedding H
+  have hmem (i : CglPoissonSample H) : e i ∈ W :=
+    (cgl_mem_sample_heights W i.1 i.2.val).mp i.2.property
+  have hwnd (i j : CglPoissonSample H) : |j.2.val - i.2.val| ≤ R :=
+    hwindow (e i) (hmem i) (e j) (hmem j)
+  have hspacing (i j : CglPoissonSample H) (he : i.1 = j.1) (hne : i ≠ j) :
+      u ≤ |i.2.val - j.2.val| :=
+    hsep (e i) (hmem i) (e j) (hmem j) he (fun h ↦ hne (e.injective h))
+  have hTb' (χ : DirichletCharacter ℂ q) (t : ℝ) (ht : t ∈ H χ) : |t| + r ≤ Tb :=
+    hH (χ, t) ((cgl_mem_sample_heights W χ t).mp ht)
+  have hlarge' (χ : DirichletCharacter ℂ q) (t : ℝ) (ht : t ∈ H χ) :
+      V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖ :=
+    hlarge (χ, t) ((cgl_mem_sample_heights W χ t).mp ht)
+  rw [← cgl_sample_heights_card W]
+  exact hcount hq H hu hR hwnd hspacing hL w' hw hw' hC hD hamp hder U hA hB hU hL_eq
+    hTb hr hV hru hTb' c hlarge' hk hL₀ hlo hhi hS hscale hlog hheight hphase hcap htail
+
+/-- Count separated primitive zero samples by applying the common amplified
+count to each detected short interval and summing the aligned block energies.
+The common phase, product and tail scale conditions are explicit. -/
+theorem exists_cgl_primitive_zero_count {q : ℕ} [NeZero q]
+    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P D₀ : ℝ), 0 ≤ P ∧ 0 ≤ D₀ ∧
+      ∀ (_hq : 1 < q) (_hsq : Squarefree q) {U V : ℕ} (_hU : 0 < U) (_hUV : U < V)
+        {σ T : ℝ} (_hσ : 0 < σ) (_hσ' : σ < 1)
+        (W : Finset (DirichletCharacter ℂ q × ℝ))
+        (_hzero : ∀ x ∈ W, x.1.IsPrimitive ∧ ∃ z : ℂ, z.im = x.2 ∧
+          σ ≤ z.re ∧ z.re ≤ 1 ∧ |z.im| ≤ T ∧ x.1.LFunction z = 0)
+        {u R Tb r : ℝ} (_hu : 1 ≤ u) (_hR : 0 ≤ R) (_hTb : 1 ≤ Tb) (_hr : 0 < r)
+        (_hru : 2 * r ≤ u) (_hwindow : ∀ x ∈ W, ∀ y ∈ W, |y.2 - x.2| ≤ R)
+        (_hsep : ∀ x ∈ W, ∀ y ∈ W, x.1 = y.1 → x ≠ y → u ≤ |x.2 - y.2|)
+        (_hheightW : ∀ x ∈ W, |x.2| + r ≤ Tb)
+        {C D : ℝ} (w' : ℝ → ℂ)
+        (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (cglDetectorBump y ^ 2))
+          (w' x) x)
+        (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+        (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (cglDetectorBump x ^ 2)‖ ≤ C)
+        (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+        {k : ℕ} (_hk : 0 < k) {S : ℝ} (_hS : max 1 R ≤ S)
+        (_hlog : r * Real.log S ≤ 1) (_hheight : R / u + 2 ≤ S),
+        let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) *
+          ((V : ℝ) ^ (1 - σ) / (1 - σ))
+        let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+        let Y := N * V
+        let j₀ := Nat.clog 2 (Y + 1)
+        let v := Real.log ((V : ℝ) / U) / 2 / ((j₀ : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ))
+        let L₀ := 4 * ((min N U : ℕ) + 1 : ℝ) / 7
+        let L₁ := 4 * (Y : ℝ) / 5
+        let c (n : ℕ) := prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+          (n : ℂ) ^ (-(σ : ℂ))
+        let E := ∑ n ∈ Finset.Ioc (min N U) Y, ‖c n‖ ^ 2
+        let m₀ := Nat.log 2 ⌈(s + 2 : ℕ) * S ^ (α + ε)⌉₊ + 1
+        let F := ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+          (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+            (1 / (k : ℝ)) + 1))) / (r * v ^ 2)
+        let A₀ := 8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F * L₁ *
+          (m₀ + 1 : ℝ) ^ 2
+        let B₀ := Real.sqrt ((1 + u⁻¹) * (3 + 2 / a)) *
+          (4 * (L₁ * (64 * C + 22 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+          S ^ (α + ε + a / 2)
+        let β₀ := (L₁ * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))
+        2 * ((q : ℝ) * max 1 R / Real.pi) + 2 * L₁ + 1 ≤ S →
+        ((q : ℝ) / (2 * Real.pi * L₀)) * (R + 1) ≤ S ^ α →
+        β₀ * E ≤ v ^ 2 / 2 →
+        (W.card : ℝ) ≤
+          ((3 * (Nat.log 2 Y + 1 : ℕ) : ℝ) * (j₀ + 1)) *
+            ((4 * (L₁ * D₀) / v ^ 2) * E +
+              ((2 * (Real.sqrt (A₀ * E) + B₀) / v ^ 2) ^ 2) * E ^ 2) := by
+  classical
+  obtain ⟨s, P, D₀, hP, hD₀, hcount⟩ := exists_cgl_interval_pair_count (q := q) (η := η) hα hε ha
+  refine ⟨s, P, D₀, hP, hD₀, ?_⟩
+  intro hq hsq U V hU hUV σ T hσ hσ' W hzero u R Tb r hu hR hTb hr hru hwindow hsep hheightW
+    C D w' hw hw' hC hD hamp hder k hk S hS hlog hheight A N Y j₀ v L₀ L₁ c E m₀ F A₀ B₀ β₀
+    hscale hphase htail
+  have hv : 0 < v := by
+    have hrat : (1 : ℝ) < (V : ℝ) / U :=
+      (lt_div_iff₀ (Nat.cast_pos.mpr hU)).mpr (by simpa only [one_mul] using Nat.cast_lt.mpr hUV)
+    have hp := Real.log_pos hrat
+    dsimp only [v]
+    positivity
+  let c₁ := 4 * (L₁ * D₀) / v ^ 2
+  let c₂ := (2 * (Real.sqrt (A₀ * E) + B₀) / v ^ 2) ^ 2
+  have hc₁ : 0 ≤ c₁ := by dsimp only [c₁, L₁]; positivity
+  have hc₂ : 0 ≤ c₂ := sq_nonneg _
+  have h := cgl_primitive_short_count hq hU hUV.le hσ hσ' W hzero hc₂ (C := c₁)
+  dsimp only at h
+  have hJ : ((Finset.range (Nat.log 2 Y + 1) ×ˢ (Finset.univ : Finset (Fin 3))).card : ℝ) =
+      3 * (Nat.log 2 Y + 1 : ℕ) := by
+    rw [Finset.card_product, Finset.card_range, Finset.card_univ, Fintype.card_fin, Nat.cast_mul,
+      Nat.cast_ofNat, mul_comm]
+  refine (h ?_).trans_eq ?_
+  · intro l hl b hb p hp
+    let U₀ := Finset.Ioc (min N U) Y
+    let G := U₀.filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l)
+    let e := ∑ n ∈ G, ‖c n‖ ^ 2
+    let M : ℝ := ((2 : ℕ) ^ p.1 : ℕ)
+    let I := G.filter (fun n ↦ Nat.log 2 n = p.1 ∧ cglDetectorPiece M n = p.2)
+    let W' := W.filter (fun x ↦ v ≤
+      ‖hybridDirichletPoly I (fun n ↦ c n * x.1 (n : ZMod q)) x.2‖)
+    change (W'.card : ℝ) ≤ c₁ * e + c₂ * e ^ 2
+    have he₀ : 0 ≤ e := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    by_cases hI : I.Nonempty
+    · let A' := (3 + (p.2.val : ℝ)) * M / 3
+      let B' := (4 + (p.2.val : ℝ)) * M / 3
+      let L := 4 * A' / 5
+      have hM : 0 < M := by dsimp only [M]; positivity
+      have hA' : 0 < A' := by dsimp only [A']; positivity
+      have hL : 0 < L := by dsimp only [L]; positivity
+      have hbnd (n : ℕ) (hn : n ∈ I) : (n : ℝ) ∈ Set.Icc M (2 * M) := by
+        obtain ⟨hnG, hj, _⟩ := Finset.mem_filter.mp hn
+        have hnU := Finset.mem_filter.mp hnG
+        have hn₀ := (Nat.zero_le _).trans_lt (Finset.mem_Ioc.mp hnU.1).1
+        have hlo := Nat.pow_log_le_self 2 hn₀.ne'
+        have hhi := (Nat.lt_pow_succ_log_self (by decide : 1 < 2) n).le
+        rw [hj] at hlo hhi
+        exact ⟨Nat.cast_le.mpr hlo, by simpa only [M, pow_succ, Nat.cast_mul, Nat.cast_ofNat,
+          mul_comm] using (Nat.cast_le.mpr hhi : (n : ℝ) ≤ ((2 : ℕ) ^ (p.1 + 1) : ℕ))⟩
+      have hgeom (n : ℕ) (hn : n ∈ I) : (n : ℝ) ∈ Set.Icc A' B' ∧ 5 * B' ≤ 7 * A' := by
+        have hh := cgl_detector_piece_bounds hM (hbnd n hn)
+        dsimp only at hh
+        rw [(Finset.mem_filter.mp hn).2.2] at hh
+        exact hh
+      obtain ⟨n, hn⟩ := hI
+      have hnU := Finset.mem_Ioc.mp ((Finset.mem_filter.mp ((Finset.mem_filter.mp hn).1)).1)
+      have hng : (n : ℝ) ∈ Set.Icc ((min N U : ℕ) + 1 : ℝ) Y :=
+        ⟨by exact_mod_cast Nat.succ_le_of_lt hnU.1, Nat.cast_le.mpr hnU.2⟩
+      obtain ⟨hlo, hhi⟩ := cgl_detector_interval_length (hgeom n hn).2 ⟨n, (hgeom n hn).1, hng⟩
+      have hL₀ : 0 < L₀ := by dsimp only [L₀]; positivity
+      have hsI : I ⊆ G := Finset.filter_subset _ _
+      have hsG : G ⊆ U₀ := Finset.filter_subset _ _
+      have hEI : (∑ n ∈ I, ‖c n‖ ^ 2) ≤ e :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsI fun _ _ _ ↦ sq_nonneg _
+      have heE : e ≤ E :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsG fun _ _ _ ↦ sq_nonneg _
+      have hmem (x : DirichletCharacter ℂ q × ℝ) (hx : x ∈ W') : x ∈ W :=
+        (Finset.mem_filter.mp hx).1
+      have hh := hcount hsq W' hu hR (fun x hx y hy ↦ hwindow x (hmem x hx) y (hmem y hy))
+        (fun x hx y hy ↦ hsep x (hmem x hx) y (hmem y hy)) hL w' hw hw' hC hD hamp hder
+        I hA' (hgeom n hn).2 (fun m hm ↦ (hgeom m hm).1) rfl
+        hTb hr hv hru (fun x hx ↦ hheightW x (hmem x hx)) c
+        (fun x hx ↦ (Finset.mem_filter.mp hx).2) hk hL₀ hlo hhi hS hscale hlog hheight hphase
+        (hEI.trans heE) htail
+      exact hh.trans (add_le_add (mul_le_mul_of_nonneg_left hEI hc₁)
+        (mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) hEI 2) hc₂))
+    · have hI₀ := Finset.not_nonempty_iff_eq_empty.mp hI
+      have hW' : W' = ∅ := by
+        apply Finset.eq_empty_iff_forall_notMem.mpr
+        intro x hx
+        have hh := (Finset.mem_filter.mp hx).2
+        rw [hI₀] at hh
+        exact (not_le_of_gt hv)
+          (by simpa only [hybridDirichletPoly, Finset.sum_empty, norm_zero] using hh)
+      rw [hW', Finset.card_empty, Nat.cast_zero]
+      exact add_nonneg (mul_nonneg hc₁ he₀) (mul_nonneg hc₂ (sq_nonneg _))
+  · exact congrArg (fun x : ℝ ↦ (x * (j₀ + 1)) * (c₁ * E + c₂ * E ^ 2)) hJ
+
+/-- Normalize the Graham coefficient energy by the squared threshold in the
+short-interval count. The logarithm of the mollifier width cancels, leaving
+only the two partition losses, the harmonic sum, and the lower support scale. -/
+theorem cgl_graham_local_normalized {U V N L : ℕ} (hU : 0 < U) (hUV : U < V)
+    (hL₀ : 0 < L) (hLY : L ≤ N * V) {σ : ℝ} (hσ : 1 / 2 < σ) :
+    let Y := N * V
+    let j := Nat.clog 2 (Y + 1)
+    let H := ∑ n ∈ Finset.Icc 1 V, 1 / (n : ℝ)
+    let v := Real.log ((V : ℝ) / U) / 2 / ((j : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ))
+    let c (n : ℕ) := prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+      (n : ℂ) ^ (-(σ : ℂ))
+    (∑ n ∈ Finset.Ioc L Y, ‖c n‖ ^ 2) / v ^ 2 ≤
+      36 * ((j : ℝ) + 1) ^ 2 * (Nat.log 2 Y + 1 : ℕ) ^ 2 * H ^ 3 *
+        ((L : ℝ) ^ (1 - 2 * σ) * (1 + 1 / (2 * σ - 1))) := by
+  intro Y j H v c
+  have hL : 0 < (L : ℝ) := Nat.cast_pos.mpr hL₀
+  have hw : 0 < Real.log ((V : ℝ) / U) :=
+    Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
+  have hj : 0 < (j : ℝ) + 1 := by positivity
+  have hlog : 0 < ((Nat.log 2 Y + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_succ _)
+  have hex : (L : ℝ) ^ (1 - 2 * σ) = L * (L : ℝ) ^ (-2 * σ) := by
+    rw [sub_eq_add_neg, Real.rpow_add hL, Real.rpow_one, neg_mul]
+  refine (div_le_div_of_nonneg_right (mixed_coeff_local_tail_le hU hUV.le hL₀ hLY hσ)
+    (sq_nonneg v)).trans_eq ?_
+  dsimp only [v]
+  rw [hex]
+  field_simp [hw.ne', hj.ne', hlog.ne']
+  ring
+
+/-- Normalize the Graham coefficient energy by the squared threshold in the
+short-interval count. The logarithm of the mollifier width cancels, leaving
+only the two partition losses, the harmonic sum, and the lower support scale. -/
+theorem cgl_graham_normalized_energy {U V N : ℕ} (hU : 0 < U) (hUV : U < V)
+    (hN : 0 < N) {σ : ℝ} (hσ : 1 / 2 < σ) :
+    let Y := N * V
+    let j := Nat.clog 2 (Y + 1)
+    let L := min N U
+    let H := ∑ n ∈ Finset.Icc 1 V, 1 / (n : ℝ)
+    let v := Real.log ((V : ℝ) / U) / 2 / ((j : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ))
+    let c (n : ℕ) := prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+      (n : ℂ) ^ (-(σ : ℂ))
+    (∑ n ∈ Finset.Ioc L Y, ‖c n‖ ^ 2) / v ^ 2 ≤
+      36 * ((j : ℝ) + 1) ^ 2 * (Nat.log 2 Y + 1 : ℕ) ^ 2 * H ^ 3 *
+        ((L : ℝ) ^ (1 - 2 * σ) * (1 + 1 / (2 * σ - 1))) := by
+  exact cgl_graham_local_normalized hU hUV (lt_min hN hU)
+    ((min_le_left N U).trans (Nat.le_mul_of_pos_right N (hU.trans hUV))) hσ
+
+/-- In the balanced Graham regime the global zero-mode term contains the
+power (1-2(sigma-1/2)^2). At the end of the initial substrip this power
+already exceeds the smooth-modulus target, before logarithmic losses. -/
+theorem cgl_balanced_zero_exponent_gap :
+    (30 / 13 : ℝ) * (1 - 59 / 100) < 1 - 2 * (59 / 100 - 1 / 2) ^ 2 := by
+  norm_num only
+
+/-- If the zero-mode length is comparable to the lower endpoint of the
+local energy estimate, the product costs the power (2-2sigma). -/
+theorem cgl_local_zero_term_le {L K H E σ X : ℝ} (hL : 0 < L)
+    (hK : 0 ≤ K) (hX' : X ≤ K * L)
+    (hE : 0 ≤ E) (hE' : E ≤ H * L ^ (1 - 2 * σ)) :
+    X * E ≤ (K * H) * L ^ (2 - 2 * σ) := by
+  refine (mul_le_mul hX' hE' hE (mul_nonneg hK hL.le)).trans_eq ?_
+  rw [show 2 - 2 * σ = 1 + (1 - 2 * σ) by ring, Real.rpow_add hL, Real.rpow_one]
+  ring
+
+/-- Bound the length times normalized coefficient energy for a local Graham
+block by the lower endpoint to the power (2-2sigma). -/
+theorem cgl_graham_local_zero_main {U V N L : ℕ} (hU : 0 < U) (hUV : U < V)
+    (hL : 0 < L) (hLY : L ≤ N * V) {σ X K : ℝ} (hσ : 1 / 2 < σ)
+    (hK : 0 ≤ K) (hX : X ≤ K * L) :
+    let Y := N * V
+    let j := Nat.clog 2 (Y + 1)
+    let H := ∑ n ∈ Finset.Icc 1 V, 1 / (n : ℝ)
+    let v := Real.log ((V : ℝ) / U) / 2 / ((j : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ))
+    let c (n : ℕ) := prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+      (n : ℂ) ^ (-(σ : ℂ))
+    X * ((∑ n ∈ Finset.Ioc L Y, ‖c n‖ ^ 2) / v ^ 2) ≤
+      (K * (36 * ((j : ℝ) + 1) ^ 2 * (Nat.log 2 Y + 1 : ℕ) ^ 2 * H ^ 3 *
+        (1 + 1 / (2 * σ - 1)))) * (L : ℝ) ^ (2 - 2 * σ) := by
+  intro Y j H v c
+  refine cgl_local_zero_term_le (Nat.cast_pos.mpr hL) hK hX
+    (div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (sq_nonneg _)) ?_
+  exact (cgl_graham_local_normalized hU hUV hL hLY hσ).trans_eq (by ring)
+
+/-- Use a bound on energy divided by the squared detection threshold in
+both the Fourier-tail condition and the final amplified count. -/
+theorem cgl_count_of_normalized_energy {N E v H F A B β : ℝ}
+    (hv : 0 < v) (hE : 0 ≤ E) (hH : E / v ^ 2 ≤ H)
+    (hF : 0 ≤ F) (hA : 0 ≤ A) (hB : 0 ≤ B) (hβ : 0 ≤ β)
+    (htail : β * H ≤ 1 / 2)
+    (hcount : β * E ≤ v ^ 2 / 2 →
+      N ≤ (4 * F / v ^ 2) * E +
+        (2 * (Real.sqrt ((A / v ^ 2) * E) + B) / v ^ 2) ^ 2 * E ^ 2) :
+    N ≤ 4 * F * H + (2 * (Real.sqrt (A * H) + B)) ^ 2 * H ^ 2 := by
+  have hv₂ : 0 < v ^ 2 := pow_pos hv _
+  have hq : 0 ≤ E / v ^ 2 := div_nonneg hE hv₂.le
+  have ht : β * E ≤ v ^ 2 / 2 := by
+    have hx := (mul_le_mul_of_nonneg_left hH hβ).trans htail
+    rw [← mul_div_assoc] at hx
+    exact ((div_le_iff₀ hv₂).mp hx).trans_eq (by ring)
+  have hs : Real.sqrt (A * (E / v ^ 2)) + B ≤ Real.sqrt (A * H) + B :=
+    add_le_add (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hH hA)) le_rfl
+  have hsq := pow_le_pow_left₀ (show 0 ≤ 2 * (Real.sqrt (A * (E / v ^ 2)) + B) by positivity)
+    (mul_le_mul_of_nonneg_left hs (by norm_num only)) 2
+  refine (hcount ht).trans ?_
+  calc
+    _ = 4 * F * (E / v ^ 2) +
+        (2 * (Real.sqrt (A * (E / v ^ 2)) + B)) ^ 2 * (E / v ^ 2) ^ 2 := by
+      rw [show A / v ^ 2 * E = A * (E / v ^ 2) by ring]
+      ring
+    _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left hH (by positivity))
+      (mul_le_mul hsq (pow_le_pow_left₀ hq hH 2) (sq_nonneg _) (sq_nonneg _))
+
+/-- Use the explicit Graham energy ratio in the separated primitive zero
+count. The tail condition is expressed in the same normalized energy. -/
+theorem exists_cgl_primitive_normalized {q : ℕ} [NeZero q]
+    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P D₀ : ℝ), 0 ≤ P ∧ 0 ≤ D₀ ∧
+      ∀ (_hq : 1 < q) (_hsq : Squarefree q) {U V : ℕ} (_hU : 0 < U) (_hUV : U < V)
+        {σ T : ℝ} (_hσ : 1 / 2 < σ) (_hσ' : σ < 1)
+        (W : Finset (DirichletCharacter ℂ q × ℝ))
+        (_hzero : ∀ x ∈ W, x.1.IsPrimitive ∧ ∃ z : ℂ, z.im = x.2 ∧
+          σ ≤ z.re ∧ z.re ≤ 1 ∧ |z.im| ≤ T ∧ x.1.LFunction z = 0)
+        {u R Tb r : ℝ} (_hu : 1 ≤ u) (_hR : 0 ≤ R) (_hTb : 1 ≤ Tb) (_hr : 0 < r)
+        (_hru : 2 * r ≤ u) (_hwindow : ∀ x ∈ W, ∀ y ∈ W, |y.2 - x.2| ≤ R)
+        (_hsep : ∀ x ∈ W, ∀ y ∈ W, x.1 = y.1 → x ≠ y → u ≤ |x.2 - y.2|)
+        (_hheightW : ∀ x ∈ W, |x.2| + r ≤ Tb)
+        {C D : ℝ} (w' : ℝ → ℂ)
+        (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (cglDetectorBump y ^ 2))
+          (w' x) x)
+        (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+        (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (cglDetectorBump x ^ 2)‖ ≤ C)
+        (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+        {k : ℕ} (_hk : 0 < k) {S : ℝ} (_hS : max 1 R ≤ S)
+        (_hlog : r * Real.log S ≤ 1) (_hheight : R / u + 2 ≤ S),
+        let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) *
+          ((V : ℝ) ^ (1 - σ) / (1 - σ))
+        let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+        let Y := N * V
+        let j₀ := Nat.clog 2 (Y + 1)
+        let L₀ := 4 * ((min N U : ℕ) + 1 : ℝ) / 7
+        let L₁ := 4 * (Y : ℝ) / 5
+        let L := min N U
+        let H := ∑ n ∈ Finset.Icc 1 V, 1 / (n : ℝ)
+        let E₀ := 36 * ((j₀ : ℝ) + 1) ^ 2 * (Nat.log 2 Y + 1 : ℕ) ^ 2 * H ^ 3 *
+          ((L : ℝ) ^ (1 - 2 * σ) * (1 + 1 / (2 * σ - 1)))
+        let m₀ := Nat.log 2 ⌈(s + 2 : ℕ) * S ^ (α + ε)⌉₊ + 1
+        let F := ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+          (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+            (1 / (k : ℝ)) + 1))) / r
+        let A₀ := 8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F * L₁ *
+          (m₀ + 1 : ℝ) ^ 2
+        let B₀ := Real.sqrt ((1 + u⁻¹) * (3 + 2 / a)) *
+          (4 * (L₁ * (64 * C + 22 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+          S ^ (α + ε + a / 2)
+        let β₀ := (L₁ * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))
+        2 * ((q : ℝ) * max 1 R / Real.pi) + 2 * L₁ + 1 ≤ S →
+        ((q : ℝ) / (2 * Real.pi * L₀)) * (R + 1) ≤ S ^ α →
+        β₀ * E₀ ≤ 1 / 2 →
+        (W.card : ℝ) ≤
+          ((3 * (Nat.log 2 Y + 1 : ℕ) : ℝ) * (j₀ + 1)) *
+            (4 * (L₁ * D₀) * E₀ + (2 * (Real.sqrt (A₀ * E₀) + B₀)) ^ 2 * E₀ ^ 2) := by
+  obtain ⟨s, P, D₀, hP, hD₀, hcount⟩ :=
+    exists_cgl_primitive_zero_count (q := q) (η := η) hα hε ha
+  refine ⟨s, P, D₀, hP, hD₀, ?_⟩
+  intro hq hsq U V hU hUV σ T hσ hσ' W hzero u R Tb r hu hR hTb hr hru hwindow hsep hheightW
+    C D w' hw hw' hC hD hamp hder k hk S hS hlog hheight A N Y j₀ L₀ L₁ L H E₀ m₀ F A₀ B₀ β₀
+    hscale hphase htail
+  have hσ₀ : 0 < σ := (by norm_num only : (0 : ℝ) < 1 / 2).trans hσ
+  let v := Real.log ((V : ℝ) / U) / 2 / ((j₀ : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ))
+  let c (n : ℕ) := prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+    (n : ℂ) ^ (-(σ : ℂ))
+  let E := ∑ n ∈ Finset.Ioc L Y, ‖c n‖ ^ 2
+  let K : ℝ := (3 * (Nat.log 2 Y + 1 : ℕ) : ℝ) * (j₀ + 1)
+  have hK : 0 < K := by dsimp only [K]; positivity
+  have hv : 0 < v := by
+    have hlogv := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
+    dsimp only [v]
+    positivity
+  have hE : 0 ≤ E := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hnorm : E / v ^ 2 ≤ E₀ :=
+    cgl_graham_normalized_energy hU hUV (Nat.zero_lt_one.trans_le (le_max_left 1 _)) hσ
+  have hL₁ : 0 ≤ L₁ := by dsimp only [L₁]; positivity
+  have hS₁ := (le_max_left 1 R).trans hS
+  have hS₀ : 0 < S := zero_lt_one.trans_le hS₁
+  have hlogS := Real.log_nonneg hS₁
+  have hlog₂ : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num only)
+  have hF : 0 ≤ F := by dsimp only [F]; positivity
+  have hA₀ : 0 ≤ A₀ := by dsimp only [A₀]; positivity
+  have hB₀ : 0 ≤ B₀ := by dsimp only [B₀]; positivity
+  have hβ₀ : 0 ≤ β₀ := by dsimp only [β₀]; positivity
+  change (W.card : ℝ) ≤ K * _
+  rw [mul_comm K]
+  apply (div_le_iff₀ hK).mp
+  refine cgl_count_of_normalized_energy hv hE hnorm (mul_nonneg hL₁ hD₀) hA₀ hB₀ hβ₀ htail ?_
+  intro ht
+  apply (div_le_iff₀ hK).mpr
+  rw [mul_comm _ K]
+  have h := hcount hq hsq hU hUV hσ₀ hσ' W hzero hu hR hTb hr hru hwindow hsep hheightW
+    w' hw hw' hC hD hamp hder hk hS hlog hheight hscale hphase ht
+  refine h.trans_eq ?_
+  have he : F / v ^ 2 = ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+      (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+        (1 / (k : ℝ)) + 1))) / (r * v ^ 2) := by
+    dsimp only [F]
+    rw [div_div]
+  have he' : A₀ / v ^ 2 = 8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 *
+      (F / v ^ 2) * L₁ * (m₀ + 1 : ℝ) ^ 2 := by
+    dsimp only [A₀]
+    ring
+  rw [he', he]
+
+/-- A power bound on the physical length and on the normalized energy
+makes the amplified Fourier tail absorbable once the cutoff exponent
+exceeds their sum. The lower bound on the common scale is explicit. -/
+theorem cgl_normalized_tail_absorb (s : ℕ) {S L P H A B b e η : ℝ}
+    (hS : 0 < S) (hP : 0 ≤ P) (hH : 0 ≤ H) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hLA : L ≤ A * S ^ b) (hHB : H ≤ B * S ^ e) (hη : 0 < η - (b + e))
+    (hscale : (2 * (A * P * ((s + 2 : ℕ) : ℝ) ^ 2 * B)) ^ (η - (b + e))⁻¹ ≤ S) :
+    ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))) * H ≤ 1 / 2 := by
+  let K : ℝ := A * P * ((s + 2 : ℕ) : ℝ) ^ 2 * B
+  have hK : 0 ≤ 2 * K := by dsimp only [K]; positivity
+  have hpow := Real.rpow_le_rpow (Real.rpow_nonneg hK _) hscale hη.le
+  rw [Real.rpow_inv_rpow hK hη.ne'] at hpow
+  have hprod :
+      ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))) * H ≤
+        K * S ^ (-(η - (b + e))) := by
+    calc
+      _ ≤ (((A * S ^ b) * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))) * (B * S ^ e) :=
+        mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hLA hP) (by positivity))
+          hHB hH (by positivity)
+      _ = _ := by
+        rw [show -(η - (b + e)) = b + -η + e by ring, Real.rpow_add hS, Real.rpow_add hS]
+        dsimp only [K]
+        ring
+  refine hprod.trans ?_
+  rw [Real.rpow_neg hS.le, ← div_eq_mul_inv]
+  apply (div_le_iff₀ (Real.rpow_pos_of_pos hS _)).mpr
+  linarith only [hpow]
+
+/-- Compare the phase scale with a power of the ambient scale using a lower
+bound on the physical length and an upper bound on modulus times height. -/
+theorem cgl_phase_bound_of_powers (q : ℕ) {R L S A B p l : ℝ}
+    (hR : 0 ≤ R) (hS : 0 < S) (hB : 0 < B)
+    (hL : B * S ^ l ≤ L) (hQR : (q : ℝ) * (R + 1) ≤ A * S ^ p) :
+    ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤
+      (A / (2 * Real.pi * B)) * S ^ (p - l) := by
+  have hbase : 0 < B * S ^ l := mul_pos hB (Real.rpow_pos_of_pos hS _)
+  have hπ : 0 < 2 * Real.pi := by positivity
+  rw [div_mul_eq_mul_div]
+  calc
+    _ ≤ (A * S ^ p) / (2 * Real.pi * L) :=
+      div_le_div_of_nonneg_right hQR (mul_pos hπ (hbase.trans_le hL)).le
+    _ ≤ (A * S ^ p) / (2 * Real.pi * (B * S ^ l)) :=
+      div_le_div_of_nonneg_left (le_trans (by positivity) hQR) (mul_pos hπ hbase)
+        (mul_le_mul_of_nonneg_left hL hπ.le)
+    _ = _ := by
+      rw [Real.rpow_sub hS]
+      field_simp [Real.pi_ne_zero, hB.ne', (Real.rpow_pos_of_pos hS l).ne']
+
+/-- Absorb the numerical phase coefficient in a positive exponent margin. -/
+theorem cgl_phase_bound_of_margin (q : ℕ) {R L S A B p l α : ℝ}
+    (hR : 0 ≤ R) (hS : 0 < S) (hA : 0 ≤ A) (hB : 0 < B)
+    (hL : B * S ^ l ≤ L) (hQR : (q : ℝ) * (R + 1) ≤ A * S ^ p)
+    (hα : 0 < α - (p - l))
+    (hscale : (A / (2 * Real.pi * B)) ^ (α - (p - l))⁻¹ ≤ S) :
+    ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ S ^ α := by
+  have hpow := Real.rpow_le_rpow
+    (Real.rpow_nonneg (div_nonneg hA (by positivity)) _) hscale hα.le
+  rw [Real.rpow_inv_rpow (div_nonneg hA (by positivity)) hα.ne'] at hpow
+  refine (cgl_phase_bound_of_powers q hR hS hB hL hQR).trans ?_
+  calc
+    _ ≤ S ^ (α - (p - l)) * S ^ (p - l) :=
+      mul_le_mul_of_nonneg_right hpow (Real.rpow_nonneg hS.le _)
+    _ = _ := by rw [← Real.rpow_add hS, sub_add_cancel]
+
+/-- Apply the normalized zero count with power bounds for the phase
+and the Fourier tail. Positive exponent margins absorb their constants. -/
+theorem exists_cgl_primitive_power_count {q : ℕ} [NeZero q]
+    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P D₀ : ℝ), 0 ≤ P ∧ 0 ≤ D₀ ∧
+      ∀ (_hq : 1 < q) (_hsq : Squarefree q) {U V : ℕ} (_hU : 0 < U) (_hUV : U < V)
+        {σ T : ℝ} (_hσ : 1 / 2 < σ) (_hσ' : σ < 1)
+        (W : Finset (DirichletCharacter ℂ q × ℝ))
+        (_hzero : ∀ x ∈ W, x.1.IsPrimitive ∧ ∃ z : ℂ, z.im = x.2 ∧
+          σ ≤ z.re ∧ z.re ≤ 1 ∧ |z.im| ≤ T ∧ x.1.LFunction z = 0)
+        {u R Tb r : ℝ} (_hu : 1 ≤ u) (_hR : 0 ≤ R) (_hTb : 1 ≤ Tb) (_hr : 0 < r)
+        (_hru : 2 * r ≤ u) (_hwindow : ∀ x ∈ W, ∀ y ∈ W, |y.2 - x.2| ≤ R)
+        (_hsep : ∀ x ∈ W, ∀ y ∈ W, x.1 = y.1 → x ≠ y → u ≤ |x.2 - y.2|)
+        (_hheightW : ∀ x ∈ W, |x.2| + r ≤ Tb)
+        {C D : ℝ} (w' : ℝ → ℂ)
+        (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (cglDetectorBump y ^ 2))
+          (w' x) x)
+        (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+        (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (cglDetectorBump x ^ 2)‖ ≤ C)
+        (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+        {k : ℕ} (_hk : 0 < k) {S : ℝ} (_hS : max 1 R ≤ S)
+        (_hlog : r * Real.log S ≤ 1) (_hheight : R / u + 2 ≤ S),
+        let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) *
+          ((V : ℝ) ^ (1 - σ) / (1 - σ))
+        let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+        let Y := N * V
+        let j₀ := Nat.clog 2 (Y + 1)
+        let L₀ := 4 * ((min N U : ℕ) + 1 : ℝ) / 7
+        let L₁ := 4 * (Y : ℝ) / 5
+        let L := min N U
+        let H := ∑ n ∈ Finset.Icc 1 V, 1 / (n : ℝ)
+        let E₀ := 36 * ((j₀ : ℝ) + 1) ^ 2 * (Nat.log 2 Y + 1 : ℕ) ^ 2 * H ^ 3 *
+          ((L : ℝ) ^ (1 - 2 * σ) * (1 + 1 / (2 * σ - 1)))
+        let m₀ := Nat.log 2 ⌈(s + 2 : ℕ) * S ^ (α + ε)⌉₊ + 1
+        let F := ((Real.log S / Real.log 2) * (144 * Real.pi * (S + (2 + q) * Tb) *
+          (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^
+            (1 / (k : ℝ)) + 1))) / r
+        let A₀ := 8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F * L₁ *
+          (m₀ + 1 : ℝ) ^ 2
+        let B₀ := Real.sqrt ((1 + u⁻¹) * (3 + 2 / a)) *
+          (4 * (L₁ * (64 * C + 22 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+          S ^ (α + ε + a / 2)
+        2 * ((q : ℝ) * max 1 R / Real.pi) + 2 * L₁ + 1 ≤ S →
+        ∀ {A₁ B₁ A₂ B₂ p l b e : ℝ},
+          0 ≤ A₁ → 0 < B₁ → 0 ≤ A₂ → 0 ≤ B₂ →
+          (q : ℝ) * (R + 1) ≤ A₁ * S ^ p → B₁ * S ^ l ≤ L₀ →
+          0 < α - (p - l) → (A₁ / (2 * Real.pi * B₁)) ^ (α - (p - l))⁻¹ ≤ S →
+          L₁ ≤ A₂ * S ^ b → E₀ ≤ B₂ * S ^ e → 0 < η - (b + e) →
+          (2 * (A₂ * P * ((s + 2 : ℕ) : ℝ) ^ 2 * B₂)) ^ (η - (b + e))⁻¹ ≤ S →
+        (W.card : ℝ) ≤
+          ((3 * (Nat.log 2 Y + 1 : ℕ) : ℝ) * (j₀ + 1)) *
+            (4 * (L₁ * D₀) * E₀ + (2 * (Real.sqrt (A₀ * E₀) + B₀)) ^ 2 * E₀ ^ 2) := by
+  obtain ⟨s, P, D₀, hP, hD₀, hcount⟩ :=
+    exists_cgl_primitive_normalized (q := q) (η := η) hα hε ha
+  refine ⟨s, P, D₀, hP, hD₀, ?_⟩
+  intro hq hsq U V hU hUV σ T hσ hσ' W hzero u R Tb r hu hR hTb hr hru hwindow hsep hheightW
+    C D w' hw hw' hC hD hamp hder k hk S hS hlog hheight A N Y j₀ L₀ L₁ L H E₀ m₀ F A₀ B₀ hscale
+    A₁ B₁ A₂ B₂ p l b e hA₁ hB₁ hA₂ hB₂ hQR hL₀ hα' hS₀ hL₁ hE₀ hη hS₁
+  have hSpos : 0 < S := zero_lt_one.trans_le ((le_max_left 1 R).trans hS)
+  have hE : 0 ≤ E₀ := by
+    have hσ₂ : 0 < 2 * σ - 1 := by linarith only [hσ]
+    dsimp only [E₀, H]
+    positivity
+  exact hcount hq hsq hU hUV hσ hσ' W hzero hu hR hTb hr hru hwindow hsep hheightW
+    w' hw hw' hC hD hamp hder hk hS hlog hheight hscale
+    (cgl_phase_bound_of_margin q hR hSpos hA₁ hB₁ hL₀ hQR hα' hS₀)
+    (cgl_normalized_tail_absorb s hSpos hP hE hA₂ hB₂ hL₁ hE₀ hη hS₁)
+
+/-- Sum the aligned-block counts separately in each short piece. The
+linear and quadratic coefficients and the energy can therefore retain
+their own physical length for each piece. -/
+theorem cgl_local_piece_count {q Y k : ℕ} (hY : Y < 2 ^ k)
+    (U : Finset ℕ) (hU : U ⊆ Finset.Iic Y) (a : ℕ → ℂ)
+    (W : Finset (DirichletCharacter ℂ q × ℝ)) (v : ℝ) (C D : ℕ × Fin 3 → ℝ)
+    (hD : ∀ p, 0 ≤ D p) :
+    let J := Finset.range (Nat.log 2 Y + 1) ×ˢ (Finset.univ : Finset (Fin 3))
+    let I (p : ℕ × Fin 3) := U.filter
+      (fun n ↦ Nat.log 2 n = p.1 ∧ cglDetectorPiece ((2 : ℕ) ^ p.1 : ℕ) n = p.2)
+    let B (p : ℕ × Fin 3) (l b : ℕ) :=
+      (I p).filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l)
+    let P (p : ℕ × Fin 3) (l b : ℕ) (x : DirichletCharacter ℂ q × ℝ) :=
+      v ≤ ‖hybridDirichletPoly (B p l b) (fun n ↦ a n * x.1 (n : ZMod q)) x.2‖
+    let E (p : ℕ × Fin 3) (l b : ℕ) := ∑ n ∈ B p l b, ‖a n‖ ^ 2
+    (∀ x ∈ W, ∃ l ∈ Finset.range (k + 1), ∃ b ∈ Finset.range (2 ^ (k - l)), ∃ p ∈ J, P p l b x) →
+    (∀ l ∈ Finset.range (k + 1), ∀ b ∈ Finset.range (2 ^ (k - l)), ∀ p ∈ J,
+      ((W.filter (P p l b)).card : ℝ) ≤ C p * E p l b + D p * E p l b ^ 2) →
+    let E₀ (p : ℕ × Fin 3) := ∑ n ∈ I p, ‖a n‖ ^ 2
+    (W.card : ℝ) ≤ (k + 1 : ℝ) * ∑ p ∈ J, (C p * E₀ p + D p * E₀ p ^ 2) := by
+  classical
+  intro J I B P E hcover hbound E₀
+  let K := (Finset.range (k + 1)).sigma (fun l ↦ Finset.range (2 ^ (k - l)))
+  let test (p : ℕ × Fin 3) (x : DirichletCharacter ℂ q × ℝ) :=
+    ∃ b ∈ K, P p b.1 b.2 x
+  let F (p : ℕ × Fin 3) := W.filter (test p)
+  have hwhole : (W.card : ℝ) ≤ ∑ p ∈ J, ((F p).card : ℝ) :=
+    cgl_detector_count_cover W J test (fun p ↦ (F p).card)
+      (fun x hx ↦ by
+        obtain ⟨l, hl, b, hb, p, hp, he⟩ := hcover x hx
+        exact ⟨p, hp, ⟨l, b⟩, Finset.mem_sigma.mpr ⟨hl, hb⟩, he⟩)
+      (fun _ _ ↦ le_rfl)
+  refine hwhole.trans ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun p hp ↦ ?_
+  let N (l b : ℕ) : ℝ := (W.filter (P p l b)).card
+  have hF : ((F p).card : ℝ) ≤ ∑ b ∈ K, N b.1 b.2 :=
+    cgl_detector_count_cover (F p) K (fun b ↦ P p b.1 b.2) (fun b ↦ N b.1 b.2)
+      (fun x hx ↦ (Finset.mem_filter.mp hx).2) (fun b _ ↦
+        Nat.cast_le.mpr (Finset.card_le_card (fun x hx ↦ by
+          obtain ⟨hxF, htest⟩ := Finset.mem_filter.mp hx
+          exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hxF).1, htest⟩)))
+  rw [Finset.sum_sigma] at hF
+  exact hF.trans (cgl_aligned_scales_count_le hY (I p) ((Finset.filter_subset _ _).trans hU)
+    a N (hD p) (fun l hl b hb ↦ hbound l hl b hb p hp))
+
+/-- Count primitive zero samples by summing local short-piece estimates.
+Each term retains its own coefficient energy and analytic constants. -/
+theorem cgl_primitive_local_count {q U V : ℕ} [NeZero q] (hq : 1 < q)
+    (hU : 0 < U) (hUV : U ≤ V) {σ T : ℝ} (hσ : 0 < σ) (hσ' : σ < 1)
+    (W : Finset (DirichletCharacter ℂ q × ℝ))
+    (hzero : ∀ x ∈ W, x.1.IsPrimitive ∧ ∃ s : ℂ, s.im = x.2 ∧
+      σ ≤ s.re ∧ s.re ≤ 1 ∧ |s.im| ≤ T ∧ x.1.LFunction s = 0)
+    (C D : ℕ × Fin 3 → ℝ) (hD : ∀ p, 0 ≤ D p) :
+    let A := Real.sqrt q * (1 + Real.log q) * (1 + (1 + T) / σ) * ((V : ℝ) ^ (1 - σ) / (1 - σ))
+    let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
+    let Y := N * V
+    let k := Nat.clog 2 (Y + 1)
+    let U₀ := Finset.Ioc (min N U) Y
+    let a (n : ℕ) := prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+      (n : ℂ) ^ (-(σ : ℂ))
+    let v := Real.log ((V : ℝ) / U) / 2 / ((k : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ))
+    let J := Finset.range (Nat.log 2 Y + 1) ×ˢ (Finset.univ : Finset (Fin 3))
+    let I (p : ℕ × Fin 3) := U₀.filter
+      (fun n ↦ Nat.log 2 n = p.1 ∧ cglDetectorPiece ((2 : ℕ) ^ p.1 : ℕ) n = p.2)
+    let B (p : ℕ × Fin 3) (l b : ℕ) :=
+      (I p).filter (fun n ↦ b * 2 ^ l ≤ n ∧ n < (b + 1) * 2 ^ l)
+    let P (p : ℕ × Fin 3) (l b : ℕ) (x : DirichletCharacter ℂ q × ℝ) :=
+      v ≤ ‖hybridDirichletPoly (B p l b) (fun n ↦ a n * x.1 (n : ZMod q)) x.2‖
+    let E (p : ℕ × Fin 3) (l b : ℕ) := ∑ n ∈ B p l b, ‖a n‖ ^ 2
+    (∀ l ∈ Finset.range (k + 1), ∀ b ∈ Finset.range (2 ^ (k - l)), ∀ p ∈ J,
+      ((W.filter (P p l b)).card : ℝ) ≤ C p * E p l b + D p * E p l b ^ 2) →
+    let E₀ (p : ℕ × Fin 3) := ∑ n ∈ I p, ‖a n‖ ^ 2
+    (W.card : ℝ) ≤ (k + 1 : ℝ) * ∑ p ∈ J, (C p * E₀ p + D p * E₀ p ^ 2) := by
+  intro A N Y k U₀ a v J I B P E hbound E₀
+  have hY : Y < 2 ^ k := Nat.lt_of_succ_le (Nat.le_pow_clog (by decide) _)
+  have hsub : U₀ ⊆ Finset.Iic Y := fun n hn ↦
+    Finset.mem_Iic.mpr (Finset.mem_Ioc.mp hn).2
+  refine cgl_local_piece_count hY U₀ hsub a W v C D hD ?_ hbound
+  intro x hx
+  obtain ⟨hp, s, ht, hs, hs', hheight, hz⟩ := hzero x hx
+  obtain ⟨l, hl, b, hb, hend, j, hj, i, h⟩ :=
+    cgl_primitive_zero_short_piece hq hU hUV hp hσ hσ' hs hs' hheight hz
+  obtain ⟨d, hd⟩ := hb
+  have hp : (2 : ℕ) ^ (k - l) * 2 ^ l = 2 ^ k := by
+    rw [← pow_add, Nat.sub_add_cancel hl]
+  have he : b = d * 2 ^ l := hd.trans (mul_comm _ _)
+  have he' : b + 2 ^ l = (d + 1) * 2 ^ l := by rw [he, add_mul, one_mul]
+  have hdlt : d < 2 ^ (k - l) := by
+    rw [he', ← hp] at hend
+    exact Nat.lt_of_succ_le (Nat.le_of_mul_le_mul_right hend (pow_pos (by decide) _))
+  refine ⟨l, Finset.mem_range.mpr (Nat.lt_succ_of_le hl), d, Finset.mem_range.mpr hdlt,
+    (j, i), Finset.mem_product.mpr ⟨hj, Finset.mem_univ _⟩, ?_⟩
+  have hsupport : B (j, i) l d =
+      (Finset.Ico b (b + 2 ^ l)).filter (fun n ↦ (min N U < n ∧ n ≤ Y) ∧
+        (Nat.log 2 n = j ∧ cglDetectorPiece ((2 : ℕ) ^ j : ℕ) n = i)) := by
+    ext n
+    simp only [B, I, U₀, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Ico, he, add_mul, one_mul]
+    exact and_comm
+  change v ≤ ‖hybridDirichletPoly (B (j, i) l d) (fun n ↦ a n * x.1 (n : ZMod q)) x.2‖
+  rw [hsupport, ← ht]
+  exact h
+
+/-- On the short-piece support the threshold-normalized Graham energy
+can use the dyadic band's lower endpoint as well as the cancellation cutoff. -/
+theorem cgl_graham_piece_normalized {U V N : ℕ} (hU : 0 < U) (hUV : U < V)
+    (hN : 0 < N) {σ : ℝ} (hσ : 1 / 2 < σ) (p : ℕ × Fin 3) :
+    let Y := N * V
+    let j := Nat.clog 2 (Y + 1)
+    let L := max (min N U) (2 ^ p.1 - 1)
+    let H := ∑ n ∈ Finset.Icc 1 V, 1 / (n : ℝ)
+    let v := Real.log ((V : ℝ) / U) / 2 / ((j : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ))
+    let c (n : ℕ) := prefixWeightCoeff (fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)) N V n *
+      (n : ℂ) ^ (-(σ : ℂ))
+    let I := (Finset.Ioc (min N U) Y).filter
+      (fun n ↦ Nat.log 2 n = p.1 ∧ cglDetectorPiece ((2 : ℕ) ^ p.1 : ℕ) n = p.2)
+    (∑ n ∈ I, ‖c n‖ ^ 2) / v ^ 2 ≤
+      36 * ((j : ℝ) + 1) ^ 2 * (Nat.log 2 Y + 1 : ℕ) ^ 2 * H ^ 3 *
+        ((L : ℝ) ^ (1 - 2 * σ) * (1 + 1 / (2 * σ - 1))) := by
+  intro Y j L H v c I
+  have hL₀ : 0 < L := (lt_min hN hU).trans_le (le_max_left _ _)
+  have hI : I ⊆ Finset.Ioc L Y := by
+    intro n hn
+    obtain ⟨hnU, hj, _⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hn₀, hnY⟩ := Finset.mem_Ioc.mp hnU
+    have hpow := Nat.pow_log_le_self 2 ((Nat.zero_le _).trans_lt hn₀).ne'
+    rw [hj] at hpow
+    exact Finset.mem_Ioc.mpr ⟨max_lt hn₀
+      ((Nat.sub_lt (pow_pos (by decide : 0 < (2 : ℕ)) _) (by decide)).trans_le hpow), hnY⟩
+  by_cases hne : I.Nonempty
+  · obtain ⟨n, hn⟩ := hne
+    have hLY := (Finset.mem_Ioc.mp (hI hn)).1.le.trans (Finset.mem_Ioc.mp (hI hn)).2
+    exact (div_le_div_of_nonneg_right
+      (Finset.sum_le_sum_of_subset_of_nonneg hI fun _ _ _ ↦ sq_nonneg _) (sq_nonneg v)).trans
+      (cgl_graham_local_normalized hU hUV hL₀ hLY hσ)
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.sum_empty, zero_div]
+    have hσ₂ : 0 < 2 * σ - 1 := by linarith only [hσ]
+    dsimp only [H]
+    positivity
+
+/-- Separate the stationary and approximation parts of the squared
+normalized sample-count term before comparing their powers. -/
+theorem cgl_normalized_square_split {A B E : ℝ} (hA : 0 ≤ A) (hE : 0 ≤ E) :
+    (2 * (Real.sqrt (A * E) + B)) ^ 2 * E ^ 2 ≤ 8 * A * E ^ 3 + 8 * B ^ 2 * E ^ 2 := by
+  have hh : (2 * (Real.sqrt (A * E) + B)) ^ 2 ≤ 8 * A * E + 8 * B ^ 2 := by
+    nlinarith only [sq_nonneg (Real.sqrt (A * E) - B), Real.sq_sqrt (mul_nonneg hA hE)]
+  exact (mul_le_mul_of_nonneg_right hh (sq_nonneg E)).trans_eq (by ring)
+
+/-- Compare the stationary and approximation powers independently on a
+common scale. The stationary term has three factors of normalized energy,
+whereas the approximation term has two. -/
+theorem cgl_normalized_square_powers {S A B E A₀ B₀ E₀ p b e : ℝ}
+    (hS : 0 < S) (hA : 0 ≤ A) (hB : 0 ≤ B) (hE : 0 ≤ E)
+    (hAp : A ≤ A₀ * S ^ p) (hBp : B ≤ B₀ * S ^ b) (hEp : E ≤ E₀ * S ^ e) :
+    (2 * (Real.sqrt (A * E) + B)) ^ 2 * E ^ 2 ≤
+      (8 * A₀ * E₀ ^ 3) * S ^ (p + 3 * e) +
+        (8 * B₀ ^ 2 * E₀ ^ 2) * S ^ (2 * b + 2 * e) := by
+  have hAp₀ := hA.trans hAp
+  have he₃ := pow_le_pow_left₀ hE hEp 3
+  have he₂ := pow_le_pow_left₀ hE hEp 2
+  have hb₂ := pow_le_pow_left₀ hB hBp 2
+  refine (cgl_normalized_square_split hA hE).trans ?_
+  calc
+    _ ≤ 8 * (A₀ * S ^ p) * (E₀ * S ^ e) ^ 3 +
+        8 * (B₀ * S ^ b) ^ 2 * (E₀ * S ^ e) ^ 2 :=
+      add_le_add
+        (mul_le_mul (mul_le_mul_of_nonneg_left hAp (by norm_num only)) he₃
+          (by positivity) (by positivity))
+        (mul_le_mul (mul_le_mul_of_nonneg_left hb₂ (by norm_num only)) he₂
+          (sq_nonneg _) (by positivity))
+    _ = _ := by
+      rw [Real.rpow_add hS, Real.rpow_add hS, mul_comm (3 : ℝ) e,
+        mul_comm (2 : ℝ) b, mul_comm (2 : ℝ) e, Real.rpow_mul hS.le, Real.rpow_mul hS.le,
+        Real.rpow_mul hS.le, Real.rpow_two, Real.rpow_two, Real.rpow_ofNat]
+      ring
+
+/-- At real part 0.59, the current Frobenius estimates with a unit power
+for the sieve scale and the frequency-length product leave no admissible
+length exponent between zero and one for either residual term. -/
+theorem cgl_residual_exponents_at_059 {l : ℝ} (hl : 0 ≤ l) (hl' : l ≤ 1) :
+    let σ : ℝ := 59 / 100
+    let e := l * (1 - 2 * σ)
+    (30 / 13) * (1 - σ) < (1 + l) + 3 * e ∧
+      (30 / 13) * (1 - σ) < 2 + 2 * e := by
+  dsimp only
+  constructor
+  · linarith only [hl]
+  · linarith only [hl']
+
+/-- Give the exact per-factor exponent budgets at real part 0.59.
+Here `p` includes the physical length in the stationary coefficient,
+and `b` is the exponent of the approximation before squaring. -/
+theorem cgl_residual_exponent_budget_059 (l p b : ℝ) :
+    let goal : ℝ := (30 / 13) * (1 - 59 / 100)
+    let e : ℝ := l * (1 - 2 * (59 / 100))
+    (p + 3 * e ≤ goal ∧ 2 * b + 2 * e ≤ goal) ↔
+      p ≤ goal + 27 / 50 * l ∧ b ≤ goal / 2 + 9 / 50 * l := by
+  dsimp only
+  constructor
+  · intro h
+    exact ⟨by linarith only [h.1], by linarith only [h.2]⟩
+  · intro h
+    exact ⟨by linarith only [h.1], by linarith only [h.2]⟩
+
 /-- Bound the squared finite Gauss expansion by the sum of the squared
 gcd blocks. The common factor is the divisor count of the modulus. -/
 theorem cgl_gauss_block_norm_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (V : Finset ℤ)
