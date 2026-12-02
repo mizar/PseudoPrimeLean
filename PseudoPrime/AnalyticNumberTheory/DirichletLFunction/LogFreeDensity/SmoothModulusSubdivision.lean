@@ -20703,29 +20703,38 @@ theorem heightCorrelation_fourth_log_eq {ι : Type*} {q : ℕ} [NeZero q] (W : F
 /-- A fixed log-coordinate cutoff, equal to one on the logarithmic
 image of the correlation interval. -/
 noncomputable def correlationLogWindow : SchwartzMap ℝ ℂ :=
-  scaledSchwartzCutoff poissonUnitCutoff (L := 2) (by norm_num only)
+  scaledSchwartzCutoff poissonUnitCutoff (L := 6) (by norm_num only)
 
 /-- The cutoff is real and nonnegative, and its plateau includes all
 logarithmic coordinates of the original interval. -/
-theorem correlationLogWindow_spec (v : ℝ) :
+theorem correlationLogWindow_wide_spec (v : ℝ) :
     ((correlationLogWindow v).re : ℂ) = correlationLogWindow v ∧
       0 ≤ (correlationLogWindow v).re ∧
-      (Real.exp v ∈ Set.Icc (1 / 2 : ℝ) 2 → (correlationLogWindow v).re = 1) := by
+      (Real.exp v ∈ Set.Icc (1 / 4 : ℝ) 4 → (correlationLogWindow v).re = 1) := by
   rw [correlationLogWindow, scaledSchwartzCutoff_apply]
-  have h := poissonUnitCutoff_spec (v / 2)
+  have h := poissonUnitCutoff_spec (v / 6)
   refine ⟨h.1, h.2.1, ?_⟩
   intro hv
   have hp := Real.exp_pos v
   have hhi := Real.log_le_sub_one_of_pos hp
   have hlo := Real.one_sub_inv_le_log_of_pos hp
   rw [Real.log_exp] at hhi hlo
-  have hinv : (Real.exp v)⁻¹ ≤ 2 := by
+  have hinv : (Real.exp v)⁻¹ ≤ 4 := by
     rw [← one_div]
     apply (div_le_iff₀ hp).mpr
     linarith only [hv.1]
-  have harg : |v / 2| ≤ 1 / 2 :=
+  have harg : |v / 6| ≤ 1 / 2 :=
     abs_le.mpr ⟨by linarith only [hlo, hinv], by linarith only [hhi, hv.2]⟩
   rw [h.2.2.2.1 harg, Complex.one_re]
+
+/-- The original correlation interval lies in the plateau of the wide cutoff. -/
+theorem correlationLogWindow_spec (v : ℝ) :
+    ((correlationLogWindow v).re : ℂ) = correlationLogWindow v ∧
+      0 ≤ (correlationLogWindow v).re ∧
+      (Real.exp v ∈ Set.Icc (1 / 2 : ℝ) 2 → (correlationLogWindow v).re = 1) := by
+  obtain ⟨hr, h₀, h⟩ := correlationLogWindow_wide_spec v
+  exact ⟨hr, h₀, fun hv ↦ h ⟨(by norm_num only : (1 / 4 : ℝ) ≤ 1 / 2).trans hv.1,
+    hv.2.trans (by norm_num only)⟩⟩
 
 /-- A single smooth logarithmic majorant handles both the quadratic
 and fourth clipped correlation integrals. -/
@@ -20914,22 +20923,86 @@ theorem heightCorrelationEnergy_sum_log_le {ι : Type*} {q : ℕ} (W : Finset ι
   filter_upwards [] with v
   simp only [g, Finset.mul_sum]
 
+/-- The wide logarithmic plateau dominates the continuous moments on
+`[1/4, 4]`, with four accounting for the exponential Jacobian. -/
+private theorem heightCorrelation_wide_log_le {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (A : Finset (ZMod q)) (n : ℕ) :
+    (∑ a ∈ A, ∫ u in Set.Icc (1 / 4 : ℝ) 4, ‖heightCorrelation W χ t u a‖ ^ n) ≤
+      4 * ∫ v : ℝ, (correlationLogWindow v).re *
+        ∑ a ∈ A, ‖heightCorrelation W χ t (Real.exp v) a‖ ^ n := by
+  let J := Set.Icc (Real.log (1 / 4)) (Real.log 4)
+  let g (a : ZMod q) (v : ℝ) := (correlationLogWindow v).re *
+    ‖heightCorrelation W χ t (Real.exp v) a‖ ^ n
+  have hi (a : ZMod q) : MeasureTheory.Integrable (g a) := by
+    refine (correlationLogWindow.integrable.norm.mul_const ((W.card : ℝ) ^ n)).mono'
+      (show Measurable (g a) by
+        simp only [g, heightCorrelation, Real.log_exp]
+        fun_prop).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun v ↦ ?_)
+    obtain ⟨hr, h₀, _⟩ := correlationLogWindow_wide_spec v
+    rw [show ‖g a v‖ = (correlationLogWindow v).re *
+      ‖heightCorrelation W χ t (Real.exp v) a‖ ^ n from
+      Real.norm_of_nonneg (mul_nonneg h₀ (pow_nonneg (norm_nonneg _) _)),
+      ← hr, Complex.norm_real, Real.norm_of_nonneg h₀]
+    exact mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (norm_nonneg _) (heightCorrelation_norm_le W χ t _ a) _) h₀
+  have hJ : Real.exp '' J = Set.Icc (1 / 4 : ℝ) 4 := by
+    dsimp only [J]
+    rw [Real.image_exp_Icc, Real.exp_log (by norm_num only), Real.exp_log (by norm_num only)]
+  have hlocal (a : ZMod q) :
+      (∫ u in Set.Icc (1 / 4 : ℝ) 4, ‖heightCorrelation W χ t u a‖ ^ n) ≤
+        4 * ∫ v : ℝ, g a v := by
+    rw [← hJ, MeasureTheory.integral_image_eq_integral_abs_deriv_smul measurableSet_Icc
+      (fun v _ ↦ (Real.hasDerivAt_exp v).hasDerivWithinAt) Real.exp_injective.injOn]
+    have hJ₀ : MeasurableSet J := measurableSet_Icc
+    have hdom (v : ℝ) (hv : v ∈ J) :
+        |Real.exp v| • ‖heightCorrelation W χ t (Real.exp v) a‖ ^ n ≤ 4 * g a v := by
+      have hw : Real.exp v ∈ Set.Icc (1 / 4 : ℝ) 4 := hJ ▸ ⟨v, hv, rfl⟩
+      simp only [g, (correlationLogWindow_wide_spec v).2.2 hw, one_mul,
+        abs_of_pos (Real.exp_pos v), smul_eq_mul]
+      exact mul_le_mul_of_nonneg_right hw.2 (pow_nonneg (norm_nonneg _) _)
+    have hfi : MeasureTheory.IntegrableOn
+        (fun v ↦ |Real.exp v| • ‖heightCorrelation W χ t (Real.exp v) a‖ ^ n) J := by
+      refine ((hi a).const_mul 4).integrableOn.mono' ?_ ?_
+      · have hm : Measurable (fun v ↦ |Real.exp v| •
+            ‖heightCorrelation W χ t (Real.exp v) a‖ ^ n) := by
+          simp only [heightCorrelation, Real.log_exp]
+          fun_prop
+        exact hm.aestronglyMeasurable
+      · rw [MeasureTheory.ae_restrict_iff' hJ₀]
+        exact Filter.Eventually.of_forall fun v hv ↦ by
+          rw [smul_eq_mul,
+            Real.norm_of_nonneg (mul_nonneg (abs_nonneg _) (pow_nonneg (norm_nonneg _) _))]
+          exact hdom v hv
+    rw [← MeasureTheory.integral_const_mul]
+    exact (MeasureTheory.setIntegral_mono_on hfi ((hi a).const_mul 4).integrableOn hJ₀ hdom).trans
+      (MeasureTheory.setIntegral_le_integral ((hi a).const_mul 4)
+        (Filter.Eventually.of_forall fun v ↦ by
+          exact mul_nonneg (by norm_num only)
+            (mul_nonneg (correlationLogWindow_wide_spec v).2.1 (pow_nonneg (norm_nonneg _) _))))
+  refine (Finset.sum_le_sum fun a _ ↦ hlocal a).trans_eq ?_
+  rw [← Finset.mul_sum, ← MeasureTheory.integral_finsetSum A (fun a _ ↦ hi a)]
+  congr 1
+  apply MeasureTheory.integral_congr_ae
+  exact Filter.Eventually.of_forall fun v ↦ (Finset.mul_sum _ _ _).symm
+
 /-- Unit separation within each character bounds the quadratic
 correlation integral by the totient times the number of samples. -/
-theorem exists_heightCorrelation_mass_bound :
+private theorem exists_heightCorrelation_log_mass :
     ∃ C : ℝ,
       0 ≤ C ∧
         ∀ {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
           (t : ι → ℝ),
           (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
-            (∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, heightCorrelationEnergy W χ t a u) ≤
+            (∫ v : ℝ, (correlationLogWindow v).re *
+              ∑ a ∈ dyadicUnitResidues q, ‖heightCorrelation W χ t (Real.exp v) a‖ ^ 2) ≤
               C * (q.totient : ℝ) * (W.card : ℝ) := by
   let K := (∫ v : ℝ, ‖correlationLogWindow v‖) + (∫ v : ℝ, ‖iteratedDeriv 2 correlationLogWindow v‖)
   let H := ∑' z : ℤ, if z = 0 then 1 else 2 * (|(z : ℝ)| ^ 2)⁻¹
   have hK : 0 ≤ K := by
     dsimp only [K]; positivity
   have hH : 0 ≤ H := tsum_nonneg fun _ ↦ by split <;> positivity
-  refine ⟨2 * K * H, by positivity, ?_⟩
+  refine ⟨K * H, by positivity, ?_⟩
   intro ι q _ W χ t hsep
   classical
   let A := dyadicUnitResidues q
@@ -20953,18 +21026,59 @@ theorem exists_heightCorrelation_mass_bound :
     obtain ⟨hjW, hjχ⟩ := Finset.mem_filter.mp hj
     obtain ⟨hkW, hkχ⟩ := Finset.mem_filter.mp hk
     exact hsep j hjW k hkW hjk (hjχ.symm.trans hkχ)
-  have hRaw := heightCorrelationEnergy_sum_log_le W χ t A 1 (by decide)
-  rw [Nat.mul_one] at hRaw
-  simp only [pow_one] at hRaw
-  refine hRaw.trans ((mul_le_mul_of_nonneg_left hLog zero_le_two).trans ?_)
   have hC := mul_le_mul_of_nonneg_left hCount (mul_nonneg (Nat.cast_nonneg q.totient) hK)
   rw [mul_assoc, mul_assoc] at hC
-  exact
-    (mul_le_mul_of_nonneg_left hC zero_le_two).trans_eq
-      (show
-        2 * ((q.totient : ℝ) * (K * ((W.card : ℝ) * H))) =
-          (2 * K * H) * (q.totient : ℝ) * (W.card : ℝ)
-        by ring)
+  exact hLog.trans (hC.trans_eq (by ring))
+
+/-- Unit separation within each character bounds the quadratic
+correlation integral by the totient times the number of samples. -/
+theorem exists_heightCorrelation_mass_bound :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+          (t : ι → ℝ),
+          (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+            (∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, heightCorrelationEnergy W χ t a u) ≤
+              C * (q.totient : ℝ) * (W.card : ℝ) := by
+  obtain ⟨C, hC, h⟩ := exists_heightCorrelation_log_mass
+  refine ⟨2 * C, mul_nonneg zero_le_two hC, ?_⟩
+  intro ι q _ W χ t hsep
+  have hraw := heightCorrelationEnergy_sum_log_le W χ t (dyadicUnitResidues q) 1 (by decide)
+  simp only [Nat.mul_one, pow_one] at hraw
+  exact hraw.trans ((mul_le_mul_of_nonneg_left (h W χ t hsep) zero_le_two).trans_eq (by ring))
+
+/-- Bound the fourth correlation integral by the inverse-quadratic
+weighted count of quadruples with matching character products. -/
+private theorem exists_heightCorrelation_log_fourth :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+          (t : ι → ℝ),
+          let P := W ×ˢ W
+          let ψ (p : ι × ι) := χ p.1 * χ p.2
+          let s (p : ι × ι) := t p.1 + t p.2
+          let E :=
+            ∑ p ∈ P, ∑ r ∈ P, (by classical exact if ψ p = ψ r then (1 + |s p - s r| ^ 2)⁻¹ else 0)
+          (∫ v : ℝ, (correlationLogWindow v).re *
+            ∑ a ∈ dyadicUnitResidues q, ‖heightCorrelation W χ t (Real.exp v) a‖ ^ 4) ≤
+            C * (q.totient : ℝ) * E := by
+  let K := (∫ v : ℝ, ‖correlationLogWindow v‖) + (∫ v : ℝ, ‖iteratedDeriv 2 correlationLogWindow v‖)
+  have hK : 0 ≤ K := by
+    dsimp only [K]; positivity
+  refine ⟨K, by positivity, ?_⟩
+  intro ι q _ W χ t P ψ s E
+  classical
+  let A := dyadicUnitResidues q
+  let I (v : ℝ) := ∑ a ∈ A, ‖heightCorrelation W χ t (Real.exp v) a‖ ^ 4
+  have he (v : ℝ) :
+    (I v : ℂ) =
+      (q.totient : ℂ) *
+        (∑ p ∈ P,
+          ∑ r ∈ P, if ψ p = ψ r then Complex.exp (Complex.I * ((s p - s r) * v : ℝ)) else 0) := by
+    simpa only [I, Complex.ofReal_sum, Complex.ofReal_natCast] using
+      heightCorrelation_fourth_log_eq W χ t v
+  have hLog := correlationLog_integral_le P ψ s I (Nat.cast_nonneg q.totient) he
+  exact hLog.trans_eq (by change (q.totient : ℝ) * (K * E) = K * (q.totient : ℝ) * E; ring)
 
 /-- Bound the fourth correlation integral by the inverse-quadratic
 weighted count of quadruples with matching character products. -/
@@ -20980,26 +21094,11 @@ theorem exists_heightCorrelation_fourth_bound :
             ∑ p ∈ P, ∑ r ∈ P, (by classical exact if ψ p = ψ r then (1 + |s p - s r| ^ 2)⁻¹ else 0)
           (∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, heightCorrelationEnergy W χ t a u ^ 2) ≤
             C * (q.totient : ℝ) * E := by
-  let K := (∫ v : ℝ, ‖correlationLogWindow v‖) + (∫ v : ℝ, ‖iteratedDeriv 2 correlationLogWindow v‖)
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
-  refine ⟨2 * K, by positivity, ?_⟩
+  obtain ⟨C, hC, h⟩ := exists_heightCorrelation_log_fourth
+  refine ⟨2 * C, mul_nonneg zero_le_two hC, ?_⟩
   intro ι q _ W χ t P ψ s E
-  classical
-  let A := dyadicUnitResidues q
-  let I (v : ℝ) := ∑ a ∈ A, ‖heightCorrelation W χ t (Real.exp v) a‖ ^ 4
-  have he (v : ℝ) :
-    (I v : ℂ) =
-      (q.totient : ℂ) *
-        (∑ p ∈ P,
-          ∑ r ∈ P, if ψ p = ψ r then Complex.exp (Complex.I * ((s p - s r) * v : ℝ)) else 0) := by
-    simpa only [I, Complex.ofReal_sum, Complex.ofReal_natCast] using
-      heightCorrelation_fourth_log_eq W χ t v
-  have hLog := correlationLog_integral_le P ψ s I (Nat.cast_nonneg q.totient) he
-  have hRaw := heightCorrelationEnergy_sum_log_le W χ t A 2 (by decide)
-  refine hRaw.trans ((mul_le_mul_of_nonneg_left hLog zero_le_two).trans_eq ?_)
-  change 2 * ((q.totient : ℝ) * (K * E)) = 2 * K * (q.totient : ℝ) * E
-  ring
+  have hraw := heightCorrelationEnergy_sum_log_le W χ t (dyadicUnitResidues q) 2 (by decide)
+  exact hraw.trans ((mul_le_mul_of_nonneg_left (h W χ t) zero_le_two).trans_eq (by ring))
 
 /-- Integer bins change the inverse-quadratic weight by at most three. -/
 private theorem inverse_quadratic_floor_le (x y : ℝ) :
@@ -21131,6 +21230,65 @@ noncomputable def heightAdditiveEnergy {ι : Type*} {q : ℕ} (W : Finset ι)
       ((W ×ˢ W).filter fun r ↦
           χ p.1 * χ p.2 = χ r.1 * χ r.2 ∧ |t p.1 + t p.2 - (t r.1 + t r.2)| ≤ 1).card
 
+/-- For samples separated by one within each character, each ordered triple has
+at most three completions in the additive-energy count. -/
+theorem heightAdditiveEnergy_le_cube {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ)
+    (hsep : ∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) :
+    heightAdditiveEnergy W χ t ≤ 3 * W.card ^ 3 := by
+  classical
+  unfold heightAdditiveEnergy
+  calc
+    _ ≤ ∑ _ ∈ W ×ˢ W, 3 * W.card := Finset.sum_le_sum fun p _ ↦ by
+      let P (i j : ι) :=
+        χ p.1 * χ p.2 = χ i * χ j ∧ |t p.1 + t p.2 - (t i + t j)| ≤ 1
+      let F := (W ×ˢ W).filter fun r ↦ P r.1 r.2
+      change F.card ≤ _
+      have hF : {r ∈ F | r.1 ∈ W} = F :=
+        Finset.filter_true_of_mem fun r hr ↦ (Finset.mem_product.mp (Finset.mem_filter.mp hr).1).1
+      rw [← hF, ← Finset.sum_card_fiberwise_eq_card_filter F W Prod.fst]
+      calc
+        _ ≤ ∑ _ ∈ W, 3 := Finset.sum_le_sum fun i _ ↦ by
+          let S := W.filter (P i)
+          let u (j : ι) := t p.1 + t p.2 - (t i + t j)
+          have hf : {r ∈ F | r.1 = i} ⊆ S.image (Prod.mk i) := by
+            intro r hr
+            obtain ⟨hr, he⟩ := Finset.mem_filter.mp hr
+            obtain ⟨hr, hp⟩ := Finset.mem_filter.mp hr
+            exact Finset.mem_image.mpr
+              ⟨r.2, Finset.mem_filter.mpr ⟨(Finset.mem_product.mp hr).2, he ▸ hp⟩,
+                Prod.ext he.symm rfl⟩
+          refine (Finset.card_le_card hf).trans (Finset.card_image_le.trans ?_)
+          have hs (j : ι) (hj : j ∈ S) := Finset.mem_filter.mp hj
+          have hd (a b : ι) (ha : a ∈ S) (hb : b ∈ S) (hne : a ≠ b) :
+              1 ≤ |u a - u b| := by
+            have hc := mul_left_cancel ((hs a ha).2.1.symm.trans (hs b hb).2.1)
+            rw [show u a - u b = -(t a - t b) by dsimp only [u]; ring, abs_neg]
+            exact hsep a (hs a ha).1 b (hs b hb).1 hne hc
+          have hinj : Set.InjOn u (↑S : Set ι) := by
+            intro a ha b hb he
+            by_contra hne
+            have h := hd a b ha hb hne
+            rw [he, sub_self, abs_zero] at h
+            exact (not_le_of_gt zero_lt_one) h
+          have h := height_card_le_of_separation (T := 1) (S := 1) le_rfl zero_le_one
+            (S.image u)
+            (fun x hx ↦ by
+              obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+              exact (hs a ha).2.2)
+            (fun x hx y hy hne ↦ by
+              obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+              obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
+              rw [one_mul]
+              exact hd a b ha hb (fun he ↦ hne (congrArg u he)))
+          rw [Finset.card_image_of_injOn hinj] at h
+          norm_num only at h
+          exact_mod_cast h
+        _ = _ := by simp only [Finset.sum_const, nsmul_eq_mul, Nat.cast_id, mul_comm]
+    _ = _ := by
+      simp only [Finset.sum_const, nsmul_eq_mul, Nat.cast_id, Finset.card_product]
+      ring
+
 /-- The fourth correlation integral is bounded by the totient times
 the unweighted additive energy. -/
 theorem exists_heightCorrelation_energy_bound :
@@ -21152,6 +21310,176 @@ theorem exists_heightCorrelation_energy_bound :
   refine hB.trans ((mul_le_mul_of_nonneg_left hp (mul_nonneg hC (Nat.cast_nonneg _))).trans_eq ?_)
   simp only [heightAdditiveEnergy, Nat.cast_sum, H]
   ring
+
+/-- The cubic correlation integral is bounded by the geometric mean of
+the quadratic and quartic integrals summed over the same unit residues. -/
+private theorem heightCorrelation_cube_integral_on_le {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (l r : ℝ) :
+    let f (a : ZMod q) := (Set.Icc l r).indicator (fun u ↦ ‖heightCorrelation W χ t u a‖ ^ 2)
+    (∑ a ∈ dyadicUnitResidues q,
+      ∫ u in Set.Icc l r, ‖heightCorrelation W χ t u a‖ ^ 3) ≤
+      Real.sqrt (∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, f a u) *
+        Real.sqrt (∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, f a u ^ 2) := by
+  intro f
+  let P (a : ZMod q) := ∫ u in Set.Icc l r, ‖heightCorrelation W χ t u a‖ ^ 3
+  let F (a : ZMod q) := ∫ u : ℝ, f a u
+  let G (a : ZMod q) := ∫ u : ℝ, f a u ^ 2
+  have h₀ (a : ZMod q) (u : ℝ) : 0 ≤ f a u :=
+    Set.indicator_nonneg (fun _ _ ↦ sq_nonneg _) u
+  refine (one_mul (∑ a ∈ dyadicUnitResidues q, P a)).ge.trans
+    ((sum_affine_sqrt_bounds (C := 1) (K := 1) (dyadicUnitResidues q) P F G zero_le_one
+      (fun a _ ↦ MeasureTheory.integral_nonneg (h₀ a))
+      (fun a _ ↦ MeasureTheory.integral_nonneg fun _ ↦ sq_nonneg _) ?_).trans_eq ?_)
+  · intro a _
+    rw [one_mul, one_mul]
+    have hmeas : Measurable (fun u ↦ ‖heightCorrelation W χ t u a‖ ^ 2) := by
+      have hlog := Real.measurable_log
+      unfold heightCorrelation
+      fun_prop
+    have hb (u : ℝ) : f a u ≤ (W.card : ℝ) ^ 2 := by
+      by_cases hu : u ∈ Set.Icc l r
+      · exact (Set.indicator_of_mem hu _).le.trans
+          (pow_le_pow_left₀ (norm_nonneg _) (heightCorrelation_norm_le W χ t u a) 2)
+      · rw [show f a u = 0 from Set.indicator_of_notMem hu _]
+        exact sq_nonneg _
+    have hi : MeasureTheory.Integrable (f a) := by
+      refine MeasureTheory.IntegrableOn.integrable_indicator
+        (MeasureTheory.Measure.integrableOn_of_bounded (M := (W.card : ℝ) ^ 2)
+          measure_Icc_lt_top.ne hmeas.aestronglyMeasurable ?_) measurableSet_Icc
+      rw [MeasureTheory.ae_restrict_iff' measurableSet_Icc]
+      exact Filter.Eventually.of_forall fun u hu ↦ by
+        rw [Real.norm_of_nonneg (sq_nonneg _)]
+        exact (Set.indicator_of_mem hu
+          (fun u ↦ ‖heightCorrelation W χ t u a‖ ^ 2)).ge.trans (hb u)
+    have hf : MeasureTheory.MemLp (f a) 2 MeasureTheory.volume := by
+      refine (MeasureTheory.memLp_two_iff_integrable_sq hi.aestronglyMeasurable).2 ?_
+      simpa only [pow_two] using hi.bdd_mul hi.aestronglyMeasurable
+        (Filter.Eventually.of_forall fun u ↦ by
+          rw [Real.norm_of_nonneg (h₀ a u)]
+          exact hb u)
+    have hs : MeasureTheory.MemLp (fun u ↦ Real.sqrt (f a u)) 2 MeasureTheory.volume := by
+      refine (MeasureTheory.memLp_two_iff_integrable_sq
+        (Real.continuous_sqrt.comp_aestronglyMeasurable hi.aestronglyMeasurable)).2 ?_
+      rw [show (fun u ↦ Real.sqrt (f a u) ^ 2) = f a from funext fun u ↦ Real.sq_sqrt (h₀ a u)]
+      exact hi
+    have h := MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg Real.HolderConjugate.two_two
+      (Filter.Eventually.of_forall (h₀ a)) (Filter.Eventually.of_forall fun _ ↦ Real.sqrt_nonneg _)
+      (by simpa only [ENNReal.ofReal_ofNat] using hf)
+      (by simpa only [ENNReal.ofReal_ofNat] using hs)
+    have he : P a = ∫ u : ℝ, f a u * Real.sqrt (f a u) := by
+      dsimp only [P]
+      rw [← MeasureTheory.integral_indicator measurableSet_Icc]
+      apply MeasureTheory.integral_congr_ae
+      refine Filter.Eventually.of_forall fun u ↦ ?_
+      by_cases hu : u ∈ Set.Icc l r
+      · simp only [f, Set.indicator_of_mem hu,
+          Real.sqrt_sq (norm_nonneg _)]
+        rw [pow_succ _ 2]
+      · simp only [f, Set.indicator_of_notMem hu, zero_mul]
+    rw [he]
+    simpa only [F, G, Real.rpow_two, Real.sq_sqrt, h₀, ← Real.sqrt_eq_rpow, mul_comm] using h
+  · exact one_mul _
+
+/-- The cubic correlation integral is bounded by the geometric mean of
+the quadratic and quartic integrals summed over the same unit residues. -/
+theorem heightCorrelation_cube_integral_le {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) :
+    let f := heightCorrelationEnergy W χ t
+    (∑ a ∈ dyadicUnitResidues q,
+      ∫ u in Set.Icc (1 / 2 : ℝ) 2, ‖heightCorrelation W χ t u a‖ ^ 3) ≤
+      Real.sqrt (∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, f a u) *
+        Real.sqrt (∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, f a u ^ 2) := by
+  exact heightCorrelation_cube_integral_on_le W χ t (1 / 2) 2
+
+/-- Unit separation and character-product orthogonality give the cubic
+correlation bound used in the small-gcd part of the energy estimate. -/
+theorem exists_heightCorrelation_cube_bound :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+        (t : ι → ℝ),
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        (∑ a ∈ dyadicUnitResidues q,
+          ∫ u in Set.Icc (1 / 2 : ℝ) 2, ‖heightCorrelation W χ t u a‖ ^ 3) ≤
+          C * (q.totient : ℝ) * (Real.sqrt (W.card : ℝ) *
+            Real.sqrt (heightAdditiveEnergy W χ t : ℝ)) := by
+  obtain ⟨A, hA, ha⟩ := exists_heightCorrelation_mass_bound
+  obtain ⟨B, hB, hb⟩ := exists_heightCorrelation_energy_bound
+  refine ⟨Real.sqrt A * Real.sqrt B, mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
+  intro ι q _ W χ t hsep
+  have hφ : 0 ≤ (q.totient : ℝ) := Nat.cast_nonneg _
+  refine (heightCorrelation_cube_integral_le W χ t).trans ?_
+  calc
+    _ ≤ Real.sqrt (A * (q.totient : ℝ) * (W.card : ℝ)) *
+        Real.sqrt (B * (q.totient : ℝ) * (heightAdditiveEnergy W χ t : ℝ)) :=
+      mul_le_mul (Real.sqrt_le_sqrt (ha W χ t hsep)) (Real.sqrt_le_sqrt (hb W χ t))
+        (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    _ = _ := by
+      rw [Real.sqrt_mul (mul_nonneg hA hφ), Real.sqrt_mul (mul_nonneg hB hφ),
+        Real.sqrt_mul hA, Real.sqrt_mul hB]
+      linear_combination
+        (Real.sqrt A * Real.sqrt B * Real.sqrt (W.card : ℝ) *
+          Real.sqrt (heightAdditiveEnergy W χ t : ℝ)) * Real.sq_sqrt hφ
+
+/-- The cubic correlation bound on the wider interval needed to cover
+the neighborhoods of the ratio samples. -/
+theorem exists_heightCorrelation_wide_cube :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+        (t : ι → ℝ),
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        (∑ a ∈ dyadicUnitResidues q,
+          ∫ u in Set.Icc (1 / 4 : ℝ) 4, ‖heightCorrelation W χ t u a‖ ^ 3) ≤
+          C * (q.totient : ℝ) * (Real.sqrt (W.card : ℝ) *
+            Real.sqrt (heightAdditiveEnergy W χ t : ℝ)) := by
+  obtain ⟨A, hA, ha⟩ := exists_heightCorrelation_log_mass
+  obtain ⟨B, hB, hb⟩ := exists_heightCorrelation_log_fourth
+  let H := ∑' z : ℤ, if z = 0 then 1 else 2 * (|(z : ℝ)| ^ 2)⁻¹
+  have hH : 0 ≤ H := tsum_nonneg fun _ ↦ by split <;> positivity
+  let C₂ := 4 * A
+  let C₄ := 4 * B * (3 * H)
+  have h₂ : 0 ≤ C₂ := mul_nonneg (by norm_num only) hA
+  have h₄ : 0 ≤ C₄ := mul_nonneg (mul_nonneg (by norm_num only) hB)
+    (mul_nonneg (by norm_num only) hH)
+  refine ⟨Real.sqrt C₂ * Real.sqrt C₄, mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
+  intro ι q _ W χ t hsep
+  classical
+  let U := dyadicUnitResidues q
+  let J := Set.Icc (1 / 4 : ℝ) 4
+  let f (a : ZMod q) (u : ℝ) := ‖heightCorrelation W χ t u a‖
+  let φ := (q.totient : ℝ)
+  let E := (heightAdditiveEnergy W χ t : ℝ)
+  have hφ : 0 ≤ φ := Nat.cast_nonneg _
+  have hm := (heightCorrelation_wide_log_le W χ t U 2).trans
+    ((mul_le_mul_of_nonneg_left (ha W χ t hsep) (by norm_num only)).trans_eq
+      (show 4 * (A * φ * (W.card : ℝ)) = C₂ * φ * (W.card : ℝ) by dsimp only [C₂]; ring))
+  have hB' := hb W χ t
+  dsimp only at hB'
+  have hp := weighted_height_pairs_le_close (W ×ˢ W) (fun p ↦ χ p.1 * χ p.2)
+    (fun p ↦ t p.1 + t p.2)
+  have hf : (∑ a ∈ U, ∫ u in J, f a u ^ 4) ≤ C₄ * φ * E := by
+    refine (heightCorrelation_wide_log_le W χ t U 4).trans
+      ((mul_le_mul_of_nonneg_left (hB'.trans
+        (mul_le_mul_of_nonneg_left hp (mul_nonneg hB hφ))) (by norm_num only)).trans_eq ?_)
+    simp only [C₄, E, H, heightAdditiveEnergy, Nat.cast_sum]
+    ring
+  have hpow (a : ZMod q) (u : ℝ) :
+      (J.indicator (fun u ↦ f a u ^ 2) u) ^ 2 = J.indicator (fun u ↦ f a u ^ 4) u := by
+    by_cases hu : u ∈ J
+    · rw [Set.indicator_of_mem hu, Set.indicator_of_mem hu, ← pow_mul]
+    · rw [Set.indicator_of_notMem hu, Set.indicator_of_notMem hu, zero_pow (by decide)]
+  have hc := heightCorrelation_cube_integral_on_le W χ t (1 / 4) 4
+  change (∑ a ∈ U, ∫ u in J, f a u ^ 3) ≤
+    Real.sqrt (∑ a ∈ U, ∫ u : ℝ, J.indicator (fun v ↦ f a v ^ 2) u) *
+      Real.sqrt (∑ a ∈ U, ∫ u : ℝ, (J.indicator (fun v ↦ f a v ^ 2) u) ^ 2) at hc
+  simp only [hpow,
+    MeasureTheory.integral_indicator (show MeasurableSet J from measurableSet_Icc)] at hc
+  refine hc.trans ?_
+  refine (mul_le_mul (Real.sqrt_le_sqrt hm) (Real.sqrt_le_sqrt hf)
+    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)).trans_eq ?_
+  rw [Real.sqrt_mul (mul_nonneg h₂ hφ), Real.sqrt_mul (mul_nonneg h₄ hφ),
+    Real.sqrt_mul h₂, Real.sqrt_mul h₄]
+  linear_combination
+    (Real.sqrt C₂ * Real.sqrt C₄ * Real.sqrt (W.card : ℝ) * Real.sqrt E) * Real.sq_sqrt hφ
 
 /-- Summing over the negated canonical integer representatives is the
 same as summing over the unit residue classes. -/
@@ -21213,5 +21541,437 @@ theorem exists_cutoffCorrelation_energy_moment {η ω : ℝ} (hη : 0 < η) (hω
               (B * (q.totient : ℝ) * (heightAdditiveEnergy W χ t : ℝ))) :=
       by gcongr
     _ = _ := by ring
+
+/-- Within-character separation gives a cardinality-only cutoff moment bound
+by substituting the cubic bound for the additive energy. -/
+theorem exists_cutoffCorrelation_card_moment {η ω : ℝ} (hη : 0 < η) (hω : ω < 1) :
+    ∃ C Cm Cj : ℝ,
+      1 ≤ C ∧
+        0 ≤ Cm ∧
+          0 ≤ Cj ∧
+            ∀ {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+              (t : ι → ℝ) {T L M : ℝ},
+              1 ≤ T →
+                0 < L →
+                  L ≤ T →
+                    0 < M →
+                      M ≤ ((q : ℝ) * T) ^ ω →
+                        (∀ j ∈ W, |t j| ≤ T) →
+                          (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+                            let V := (dyadicUnitResidues q).image (fun a ↦ (a.val : ℤ))
+                            let f (b : ℤ) := cutoffCorrelation W χ t L (-(b : ZMod q))
+                            ∀ (hW : (affineDyadicWindows M C).Nonempty),
+                              affineSlopeMomentSup q V V (affineDyadicWindows M C) hW f ≤
+                                ((q : ℝ) * T) ^ η * (q.totient : ℝ) ^ 3 *
+                                  (Cm * M ^ 6 * (W.card : ℝ) ^ 2 +
+                                    Cj * M ^ 4 * (W.card : ℝ) ^ 3) := by
+  obtain ⟨C, Cm, Cj, hC, hm, hj, h⟩ := exists_cutoffCorrelation_energy_moment hη hω
+  refine ⟨C, Cm, Cj * 3, hC, hm, mul_nonneg hj (by norm_num only), ?_⟩
+  intro ι q _ W χ t T L M hT hL hLT hM hMp ht hsep V f hW
+  have hRaw := h W χ t hT hL hLT hM hMp ht hsep hW
+  refine hRaw.trans ?_
+  calc
+    _ ≤ ((q : ℝ) * T) ^ η * (q.totient : ℝ) ^ 3 *
+        (Cm * M ^ 6 * (W.card : ℝ) ^ 2 + Cj * M ^ 4 * (3 * (W.card : ℝ) ^ 3)) := by
+          gcongr
+          exact_mod_cast heightAdditiveEnergy_le_cube W χ t hsep
+    _ = _ := by ring
+
+/-- The outer cutoff preserves the lower bound at the identity,
+so the compactly supported input retains the peak used in the Poisson comparison. -/
+theorem cutoffCorrelation_identity_peak {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T L : ℝ}
+    (hT : 1 ≤ T) (hL : 0 < L) (hLT : L ≤ T) (ht : ∀ j ∈ W, |t j| ≤ T) :
+    L / (16 * T) * (W.card : ℝ) ^ 2 ≤ cutoffCorrelation W χ t L 1 1 := by
+  simpa only [cutoffCorrelation, correlationOuterCutoff_spec.2.2, one_mul] using
+    heightCorrelation_peak_of_scale_le W χ t hT hL hLT ht
+
+/-- A single admissible window inherits the square-root correlation bound.
+The second term retains the additive energy needed in the cubic trace bound. -/
+theorem exists_cutoffCorrelation_energy_sqrt {η ω : ℝ} (hη : 0 < η) (hω : ω < 1) :
+    ∃ C A B : ℝ, 1 ≤ C ∧ 0 ≤ A ∧ 0 ≤ B ∧
+      ∀ {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+        (t : ι → ℝ) {T L M : ℝ},
+        1 ≤ T → 0 < L → L ≤ T → 0 < M → M ≤ ((q : ℝ) * T) ^ ω →
+        (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        let V := (dyadicUnitResidues q).image (fun a ↦ (a.val : ℤ))
+        let f (b : ℤ) := cutoffCorrelation W χ t L (-(b : ZMod q))
+        ∀ w ∈ affineDyadicWindows M C,
+          Real.sqrt (affineSlopeMoment q V V w f) ≤
+            ((q : ℝ) * T) ^ η * ((q.totient : ℝ) * Real.sqrt (q.totient : ℝ)) *
+              (A * M ^ 3 * (W.card : ℝ) +
+                B * M ^ 2 * Real.sqrt (heightAdditiveEnergy W χ t : ℝ)) := by
+  obtain ⟨C, a, b, hC, ha, hb, h⟩ :=
+    exists_cutoffCorrelation_energy_moment (show 0 < 2 * η from mul_pos zero_lt_two hη) hω
+  refine ⟨C, Real.sqrt a, Real.sqrt b, hC, Real.sqrt_nonneg _, Real.sqrt_nonneg _, ?_⟩
+  intro ι q _ W χ t T L M hT hL hLT hM hMp ht hsep V f w hw
+  let X := (q : ℝ) * T
+  let φ := (q.totient : ℝ)
+  let N := (W.card : ℝ)
+  let E := (heightAdditiveEnergy W χ t : ℝ)
+  have hφ : 0 ≤ φ := Nat.cast_nonneg _
+  have hN : 0 ≤ N := Nat.cast_nonneg _
+  have hX : 0 ≤ X := mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hT)
+  have hp := h W χ t hT hL hLT hM hMp ht hsep ⟨w, hw⟩
+  have hJ := (Finset.le_sup' (fun w ↦ affineSlopeMoment q V V w f) hw).trans hp
+  have hs (x : ℝ) (hx : 0 ≤ x) : Real.sqrt (x ^ 3) = x * Real.sqrt x := by
+    rw [show x ^ 3 = x ^ 2 * x by ring, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hx]
+  have hm : Real.sqrt (M ^ 6) = M ^ 3 := by
+    rw [show M ^ 6 = (M ^ 3) ^ 2 by ring, Real.sqrt_sq (pow_nonneg hM.le _)]
+  have hm' : Real.sqrt (M ^ 4) = M ^ 2 := by
+    rw [show M ^ 4 = (M ^ 2) ^ 2 by ring, Real.sqrt_sq (sq_nonneg _)]
+  have hpow : Real.sqrt (X ^ (2 * η)) = X ^ η := by
+    rw [mul_comm, Real.rpow_mul hX, Real.rpow_two, Real.sqrt_sq (Real.rpow_nonneg hX _)]
+  have hsplit (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+      Real.sqrt (x + y) ≤ Real.sqrt x + Real.sqrt y := by
+    apply (Real.sqrt_le_iff).2
+    refine ⟨add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
+    nlinarith only [Real.sq_sqrt hx, Real.sq_sqrt hy,
+      mul_nonneg (Real.sqrt_nonneg x) (Real.sqrt_nonneg y)]
+  change affineSlopeMoment q V V w f ≤ X ^ (2 * η) * φ ^ 3 *
+    (a * M ^ 6 * N ^ 2 + b * M ^ 4 * E) at hJ
+  refine (Real.sqrt_le_sqrt hJ).trans ?_
+  rw [Real.sqrt_mul (mul_nonneg (Real.rpow_nonneg hX _) (pow_nonneg hφ _)),
+    Real.sqrt_mul (Real.rpow_nonneg hX _), hpow, hs φ hφ]
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (Real.rpow_nonneg hX _)
+    (mul_nonneg hφ (Real.sqrt_nonneg _)))
+  calc
+    _ ≤ Real.sqrt (a * M ^ 6 * N ^ 2) + Real.sqrt (b * M ^ 4 * E) :=
+      hsplit _ _ (by positivity) (by positivity)
+    _ = _ := by
+      rw [Real.sqrt_mul (mul_nonneg ha (pow_nonneg hM.le _)), Real.sqrt_mul ha, hm,
+        Real.sqrt_sq hN, Real.sqrt_mul (mul_nonneg hb (pow_nonneg hM.le _)),
+        Real.sqrt_mul hb, hm']
+
+/-- Normalize the Cauchy–Schwarz majorant for the nonzero-frequency trace.
+The totient factors cancel against the modulus, and the window size is
+bounded by the modulus–height product divided by the polynomial length. -/
+theorem cgl_trace_cs_normalize {q φ X L M N E A B D S J η : ℝ}
+    (hq : 0 < q) (hφ : 0 ≤ φ) (hφq : φ ≤ q) (hX : 0 ≤ X)
+    (hL : 0 < L) (hM : 0 < M) (hML : M ≤ X / L) (hN : 0 ≤ N)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (hD : 0 ≤ D)
+    (hS : S ≤ D * φ * N)
+    (hJ : Real.sqrt J ≤ X ^ η * (φ * Real.sqrt φ) *
+      (A * M ^ 3 * N + B * M ^ 2 * Real.sqrt E)) :
+    L ^ 2 / (q ^ 2 * M) * (Real.sqrt S * Real.sqrt J) ≤
+      X ^ η * Real.sqrt D *
+        (A * X ^ 2 * (N * Real.sqrt N) + B * (X * L) * (Real.sqrt N * Real.sqrt E)) := by
+  have hs := Real.sqrt_le_sqrt hS
+  rw [Real.sqrt_mul (mul_nonneg hD hφ), Real.sqrt_mul hD] at hs
+  have hqs : 0 < q ^ 2 := pow_pos hq _
+  have hrat : φ ^ 2 / q ^ 2 ≤ 1 :=
+    (div_le_iff₀ hqs).2 ((pow_le_pow_left₀ hφ hφq 2).trans_eq (one_mul _).symm)
+  have hprod : L * M ≤ X := by
+    rw [mul_comm]
+    exact (le_div_iff₀ hL).1 hML
+  have hfirst : L ^ 2 * M ^ 2 ≤ X ^ 2 := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (mul_nonneg hL.le hM.le) hprod 2
+  have hsecond : L ^ 2 * M ≤ X * L := by
+    calc
+      _ = (L * M) * L := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hprod hL.le
+  calc
+    _ ≤ L ^ 2 / (q ^ 2 * M) *
+        (Real.sqrt D * Real.sqrt φ * Real.sqrt N *
+          (X ^ η * (φ * Real.sqrt φ) * (A * M ^ 3 * N + B * M ^ 2 * Real.sqrt E))) := by
+      gcongr
+    _ = (φ ^ 2 / q ^ 2) *
+        (X ^ η * Real.sqrt D *
+          (A * (L ^ 2 * M ^ 2) * (N * Real.sqrt N) +
+            B * (L ^ 2 * M) * (Real.sqrt N * Real.sqrt E))) := by
+      calc
+        _ = L ^ 2 / (q ^ 2 * M) *
+            (Real.sqrt φ ^ 2 * φ *
+              (Real.sqrt D * Real.sqrt N * X ^ η * (A * M ^ 3 * N + B * M ^ 2 * Real.sqrt E))) := by
+          ring
+        _ = _ := by
+          rw [Real.sq_sqrt hφ]
+          field_simp [hq.ne', hM.ne']
+    _ ≤ _ := by
+      calc
+        _ ≤ 1 * (X ^ η * Real.sqrt D *
+          (A * X ^ 2 * (N * Real.sqrt N) + B * (X * L) * (Real.sqrt N * Real.sqrt E))) := by
+          gcongr
+        _ = _ := one_mul _
+
+/-- The quadratic correlation mass and the affine moment together give
+the normalized bound used for a single nonzero-frequency trace window.
+The remaining energy term is kept for the separate large-value estimate. -/
+theorem exists_cgl_trace_window_budget {η ω : ℝ} (hη : 0 < η) (hω : ω < 1) :
+    ∃ C A B : ℝ, 1 ≤ C ∧ 0 ≤ A ∧ 0 ≤ B ∧
+      ∀ {ι : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+        (t : ι → ℝ) {T L M U : ℝ},
+        1 ≤ T → 0 < L → 0 < U → U ≤ T → 0 < M → M ≤ ((q : ℝ) * T) ^ ω →
+        M ≤ (q : ℝ) * T / L →
+        (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        let V := (dyadicUnitResidues q).image (fun a ↦ (a.val : ℤ))
+        let f (b : ℤ) := cutoffCorrelation W χ t U (-(b : ZMod q))
+        let S := ∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, heightCorrelationEnergy W χ t a u
+        let N := (W.card : ℝ)
+        let X := (q : ℝ) * T
+        ∀ w ∈ affineDyadicWindows M C,
+          L ^ 2 / ((q : ℝ) ^ 2 * M) *
+              (Real.sqrt S * Real.sqrt (affineSlopeMoment q V V w f)) ≤
+            X ^ η * (A * X ^ 2 * (N * Real.sqrt N) +
+              B * (X * L) * (Real.sqrt N * Real.sqrt (heightAdditiveEnergy W χ t : ℝ))) := by
+  obtain ⟨C, A, B, hC, hA, hB, h⟩ := exists_cutoffCorrelation_energy_sqrt hη hω
+  obtain ⟨D, hD, hm⟩ := exists_heightCorrelation_mass_bound
+  refine ⟨C, Real.sqrt D * A, Real.sqrt D * B, hC,
+    mul_nonneg (Real.sqrt_nonneg _) hA, mul_nonneg (Real.sqrt_nonneg _) hB, ?_⟩
+  intro ι q _ W χ t T L M U hT hL hU hUT hM hMp hML ht hsep V f S N X w hw
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hφ : (q.totient : ℝ) ≤ q := Nat.cast_le.mpr (Nat.totient_le q)
+  have hX : 0 ≤ X := mul_nonneg hq.le (zero_le_one.trans hT)
+  have hJ := h W χ t hT hU hUT hM hMp ht hsep w hw
+  refine (cgl_trace_cs_normalize hq (Nat.cast_nonneg _) hφ hX hL hM hML
+    (Nat.cast_nonneg W.card) hA hB hD (hm W χ t hsep) hJ).trans_eq ?_
+  ring
+
+/-- A finite weighted collection of admissible windows costs at most its
+total weight times the normalized single-window bound. -/
+theorem exists_cgl_trace_windows_budget {η ω : ℝ} (hη : 0 < η) (hω : ω < 1) :
+    ∃ C A B : ℝ, 1 ≤ C ∧ 0 ≤ A ∧ 0 ≤ B ∧
+      ∀ {ι κ : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+        (t : ι → ℝ) {T L : ℝ},
+        1 ≤ T → 0 < L →
+        (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        let V := (dyadicUnitResidues q).image (fun a ↦ (a.val : ℤ))
+        let f (U : ℝ) (b : ℤ) := cutoffCorrelation W χ t U (-(b : ZMod q))
+        let S := ∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, heightCorrelationEnergy W χ t a u
+        let N := (W.card : ℝ)
+        let X := (q : ℝ) * T
+        ∀ (I : Finset κ) (M U α : κ → ℝ) (w : κ → Finset ℤ × Finset ℤ × Finset ℤ),
+          (∀ i ∈ I, 0 ≤ α i) →
+          (∀ i ∈ I, 0 < U i ∧ U i ≤ T ∧ 0 < M i ∧ M i ≤ X ^ ω ∧ M i ≤ X / L ∧
+            w i ∈ affineDyadicWindows (M i) C) →
+          (∑ i ∈ I, α i * (L ^ 2 / ((q : ℝ) ^ 2 * M i) *
+            (Real.sqrt S * Real.sqrt (affineSlopeMoment q V V (w i) (f (U i)))))) ≤
+            (∑ i ∈ I, α i) * (X ^ η * (A * X ^ 2 * (N * Real.sqrt N) +
+              B * (X * L) * (Real.sqrt N * Real.sqrt (heightAdditiveEnergy W χ t : ℝ)))) := by
+  obtain ⟨C, A, B, hC, hA, hB, h⟩ := exists_cgl_trace_window_budget hη hω
+  refine ⟨C, A, B, hC, hA, hB, ?_⟩
+  intro ι κ q _ W χ t T L hT hL ht hsep V f S N X I M U α w hα hw
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_left ?_ (hα i hi)
+  obtain ⟨hu, hut, hm, hmp, hml, hwi⟩ := hw i hi
+  exact h W χ t hT hL hu hut hm hmp hml ht hsep (w i) hwi
+
+/-- Absorb the square-root term in the energy inequality of CGL Proposition 10.2.
+The two remaining contributions and the square of the mixed coefficient
+retain the three powers needed by the cubic trace estimate. -/
+theorem cgl_energy_absorb {X L N E C σ : ℝ} (hL : 0 ≤ L)
+    (hN : 0 ≤ N) (hE : 0 ≤ E)
+    (h : E ≤ C *
+      (N ^ 3 * L ^ (1 - 2 * σ) + N ^ (21 / 8 : ℝ) * X ^ (1 / 4 : ℝ) * L ^ (1 - 2 * σ) +
+        Real.sqrt E * Real.sqrt N * L ^ (2 - 2 * σ))) :
+    E ≤ 2 * C * (N ^ 3 * L ^ (1 - 2 * σ) +
+      N ^ (21 / 8 : ℝ) * X ^ (1 / 4 : ℝ) * L ^ (1 - 2 * σ)) +
+      C ^ 2 * N * L ^ (4 - 4 * σ) := by
+  let d := C * Real.sqrt N * L ^ (2 - 2 * σ)
+  have hd := sq_nonneg (Real.sqrt E - d)
+  have hs : d ^ 2 = C ^ 2 * N * L ^ (4 - 4 * σ) := by
+    dsimp only [d]
+    rw [mul_pow, mul_pow, Real.sq_sqrt hN, ← Real.rpow_two (L ^ (2 - 2 * σ)), ← Real.rpow_mul hL]
+    rw [show (2 - 2 * σ) * 2 = 4 - 4 * σ by ring]
+  have hh : E ≤ C * (N ^ 3 * L ^ (1 - 2 * σ) +
+      N ^ (21 / 8 : ℝ) * X ^ (1 / 4 : ℝ) * L ^ (1 - 2 * σ)) + Real.sqrt E * d := by
+    refine h.trans_eq ?_
+    dsimp only [d]
+    ring
+  rw [← hs]
+  nlinarith only [hh, hd, Real.sq_sqrt hE]
+
+/-- Insert the absorbed energy bound into the mixed term of (11.2).
+Taking square roots produces precisely the three additional powers in
+the nonzero-frequency bound of CGL Proposition 11.1. -/
+theorem cgl_trace_energy_insert {X L N E C σ : ℝ} (hX : 0 ≤ X) (hL : 0 < L)
+    (hN : 0 ≤ N) (hE₀ : 0 ≤ E) (hC : 0 ≤ C)
+    (h : E ≤ C *
+      (N ^ 3 * L ^ (1 - 2 * σ) + N ^ (21 / 8 : ℝ) * X ^ (1 / 4 : ℝ) * L ^ (1 - 2 * σ) +
+        Real.sqrt E * Real.sqrt N * L ^ (2 - 2 * σ))) :
+    X * L * (Real.sqrt N * Real.sqrt E) ≤
+      C * (X * N * L ^ (3 - 2 * σ)) +
+        Real.sqrt (2 * C) * (X * N ^ 2 * L ^ (3 / 2 - σ) +
+          X ^ (9 / 8 : ℝ) * N ^ (29 / 16 : ℝ) * L ^ (3 / 2 - σ)) := by
+  let a := 2 * C * (N ^ 3 * L ^ (1 - 2 * σ))
+  let b := 2 * C * (N ^ (21 / 8 : ℝ) * X ^ (1 / 4 : ℝ) * L ^ (1 - 2 * σ))
+  let d := C ^ 2 * N * L ^ (4 - 4 * σ)
+  have ha : 0 ≤ a := by dsimp only [a]; positivity
+  have hb : 0 ≤ b := by dsimp only [b]; positivity
+  have hd : 0 ≤ d := by dsimp only [d]; positivity
+  have hs (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+      Real.sqrt (x + y) ≤ Real.sqrt x + Real.sqrt y := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
+    nlinarith only [Real.sq_sqrt hx, Real.sq_sqrt hy,
+      mul_nonneg (Real.sqrt_nonneg x) (Real.sqrt_nonneg y)]
+  have hE : Real.sqrt E ≤ Real.sqrt a + Real.sqrt b + Real.sqrt d := by
+    have he : E ≤ a + b + d := (cgl_energy_absorb hL.le hN hE₀ h).trans_eq (by
+      dsimp only [a, b, d]
+      ring)
+    refine (Real.sqrt_le_sqrt he).trans ?_
+    exact (hs (a + b) d (add_nonneg ha hb) hd).trans
+      (add_le_add (hs a b ha hb) le_rfl)
+  have hf (x : ℝ) (hx : 0 ≤ x) (r : ℝ) : Real.sqrt (x ^ r) = x ^ (r / 2) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hx]
+    congr 1
+    ring
+  have hL₁ : L * L ^ ((1 - 2 * σ) / 2) = L ^ (3 / 2 - σ) := by
+    calc
+      _ = L ^ (1 : ℝ) * L ^ ((1 - 2 * σ) / 2) := by rw [Real.rpow_one]
+      _ = _ := by rw [← Real.rpow_add hL]; congr 1; ring
+  have hL₂ : L * L ^ ((4 - 4 * σ) / 2) = L ^ (3 - 2 * σ) := by
+    calc
+      _ = L ^ (1 : ℝ) * L ^ ((4 - 4 * σ) / 2) := by rw [Real.rpow_one]
+      _ = _ := by rw [← Real.rpow_add hL]; congr 1; ring
+  have ha' : Real.sqrt N * Real.sqrt a =
+      Real.sqrt (2 * C) * N ^ 2 * L ^ ((1 - 2 * σ) / 2) := by
+    dsimp only [a]
+    rw [Real.sqrt_mul (mul_nonneg zero_le_two hC), Real.sqrt_mul (pow_nonneg hN _),
+      hf L hL.le, show N ^ 3 = N ^ 2 * N by ring, Real.sqrt_mul (sq_nonneg _),
+      Real.sqrt_sq hN]
+    linear_combination (Real.sqrt (2 * C) * N * L ^ ((1 - 2 * σ) / 2)) * Real.sq_sqrt hN
+  have hb' : Real.sqrt N * Real.sqrt b =
+      Real.sqrt (2 * C) * N ^ (29 / 16 : ℝ) * X ^ (1 / 8 : ℝ) *
+        L ^ ((1 - 2 * σ) / 2) := by
+    dsimp only [b]
+    rw [Real.sqrt_mul (mul_nonneg zero_le_two hC),
+      Real.sqrt_mul (mul_nonneg (Real.rpow_nonneg hN _) (Real.rpow_nonneg hX _)),
+      Real.sqrt_mul (Real.rpow_nonneg hN _), hf N hN, hf X hX, hf L hL.le,
+      Real.sqrt_eq_rpow N]
+    have hn : N ^ (1 / 2 : ℝ) * N ^ (21 / 8 / 2 : ℝ) = N ^ (29 / 16 : ℝ) := by
+      rw [← Real.rpow_add_of_nonneg hN (by norm_num only) (by norm_num only)]
+      congr 1
+      norm_num only
+    rw [show (1 / 4 / 2 : ℝ) = 1 / 8 by norm_num only]
+    rw [← hn]
+    ring
+  have hd' : Real.sqrt N * Real.sqrt d = C * N * L ^ ((4 - 4 * σ) / 2) := by
+    dsimp only [d]
+    rw [Real.sqrt_mul (mul_nonneg (sq_nonneg _) hN), Real.sqrt_mul (sq_nonneg _),
+      Real.sqrt_sq hC, hf L hL.le]
+    linear_combination (C * L ^ ((4 - 4 * σ) / 2)) * Real.sq_sqrt hN
+  have hx : X * X ^ (1 / 8 : ℝ) = X ^ (9 / 8 : ℝ) := by
+    calc
+      _ = X ^ (1 : ℝ) * X ^ (1 / 8 : ℝ) := by rw [Real.rpow_one]
+      _ = _ := by
+        rw [← Real.rpow_add_of_nonneg hX (by norm_num only) (by norm_num only)]
+        congr 1
+        norm_num only
+  refine (mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_left hE (Real.sqrt_nonneg N)) (mul_nonneg hX hL.le)).trans_eq ?_
+  simp only [mul_add, ha', hb', hd', ← hL₁, ← hL₂, ← hx]
+  ring
+
+/-- In the complementary range of CGL Remark 10.3, the mixed energy term
+is absorbed by eight times the first trace power. The factor eight accounts
+for the lower endpoint at half the two-thirds power of the modulus–height product. -/
+theorem cgl_trace_small_energy {X L N E : ℝ} (hX : 0 ≤ X) (hL : 0 < L)
+    (hN : 0 ≤ N) (hE : 0 ≤ E) (hXL : X ^ (2 / 3 : ℝ) / 2 ≤ L)
+    (hNX : N ≤ X ^ (2 / 3 : ℝ))
+    (hEL : E ^ (1 / 8 : ℝ) * L ≤ Real.sqrt X * N ^ (5 / 8 : ℝ)) :
+    X * L * (Real.sqrt N * Real.sqrt E) ≤ 8 * X ^ 2 * (N * Real.sqrt N) := by
+  have hp (x : ℝ) (hx : 0 ≤ x) (r : ℝ) (n : ℕ) :
+      (x ^ r) ^ n = x ^ (r * (n : ℝ)) := by
+    rw [← Real.rpow_natCast (x ^ r) n, ← Real.rpow_mul hx]
+  have h₁ := pow_le_pow_left₀ (mul_nonneg (Real.rpow_nonneg hE _) hL.le) hEL 4
+  rw [mul_pow, mul_pow, hp E hE, hp N hN, Real.sqrt_eq_rpow, hp X hX] at h₁
+  norm_num only [Nat.cast_ofNat] at h₁
+  have he : Real.sqrt E * L ^ 4 ≤ X ^ 2 * (N ^ 2 * Real.sqrt N) := by
+    rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_natCast N 2,
+      ← Real.rpow_add_of_nonneg hN (by norm_num only) (by norm_num only)]
+    norm_num only [Nat.cast_ofNat] at *
+    simpa only [Real.rpow_two] using h₁
+  have h₂ := pow_le_pow_left₀ (Real.rpow_nonneg hX (2 / 3 : ℝ))
+    ((div_le_iff₀ zero_lt_two).mp hXL) 3
+  rw [hp X hX, mul_pow] at h₂
+  norm_num only [Nat.cast_ofNat, Real.rpow_two] at h₂
+  have h₃ := pow_le_pow_left₀ hN hNX 3
+  rw [hp X hX] at h₃
+  norm_num only [Nat.cast_ofNat, Real.rpow_two] at h₃
+  have hn : N * Real.sqrt N ≤ X := by
+    apply le_of_pow_le_pow_left₀ (n := 2) (by norm_num only) hX
+    rw [mul_pow, Real.sq_sqrt hN]
+    calc
+      N ^ 2 * N = N ^ 3 := by ring
+      _ ≤ X ^ 2 := h₃
+  apply (le_of_mul_le_mul_right · (pow_pos hL 3))
+  calc
+    _ = (X * Real.sqrt N) * (Real.sqrt E * L ^ 4) := by ring
+    _ ≤ (X * Real.sqrt N) * (X ^ 2 * (N ^ 2 * Real.sqrt N)) :=
+      mul_le_mul_of_nonneg_left he (mul_nonneg hX (Real.sqrt_nonneg _))
+    _ = X ^ 3 * N ^ 3 := by
+      calc
+        _ = X ^ 3 * N ^ 2 * Real.sqrt N ^ 2 := by ring
+        _ = _ := by rw [Real.sq_sqrt hN]; ring
+    _ = (X ^ 2 * (N * Real.sqrt N)) * (X * (N * Real.sqrt N)) := by
+      rw [show (X ^ 2 * (N * Real.sqrt N)) * (X * (N * Real.sqrt N)) =
+        X ^ 3 * N ^ 2 * Real.sqrt N ^ 2 by ring, Real.sq_sqrt hN]
+      ring
+    _ ≤ (X ^ 2 * (N * Real.sqrt N)) * (8 * L ^ 3) := by
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      exact (mul_le_mul_of_nonneg_left hn hX).trans (by linarith only [h₂])
+    _ = _ := by ring
+
+/-- The energy inequality in CGL Proposition 10.2 or its complementary range
+gives the four trace powers for a weighted collection of admissible windows. -/
+theorem exists_cgl_trace_windows_of_energy {η ω : ℝ} (hη : 0 < η) (hω : ω < 1) :
+    ∃ C A B : ℝ, 1 ≤ C ∧ 0 ≤ A ∧ 0 ≤ B ∧
+      ∀ {ι κ : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+        (t : ι → ℝ) {T L K σ : ℝ},
+        1 ≤ T → 0 < L →
+        (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        let V := (dyadicUnitResidues q).image (fun a ↦ (a.val : ℤ))
+        let f (U : ℝ) (b : ℤ) := cutoffCorrelation W χ t U (-(b : ZMod q))
+        let S := ∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, heightCorrelationEnergy W χ t a u
+        let N := (W.card : ℝ)
+        let X := (q : ℝ) * T
+        let E := (heightAdditiveEnergy W χ t : ℝ)
+        0 ≤ K →
+        (E ≤ K * (N ^ 3 * L ^ (1 - 2 * σ) +
+          N ^ (21 / 8 : ℝ) * X ^ (1 / 4 : ℝ) * L ^ (1 - 2 * σ) +
+          Real.sqrt E * Real.sqrt N * L ^ (2 - 2 * σ)) ∨
+          (X ^ (2 / 3 : ℝ) / 2 ≤ L ∧ N ≤ X ^ (2 / 3 : ℝ) ∧
+            E ^ (1 / 8 : ℝ) * L ≤ Real.sqrt X * N ^ (5 / 8 : ℝ))) →
+        ∀ (I : Finset κ) (M U α : κ → ℝ) (w : κ → Finset ℤ × Finset ℤ × Finset ℤ),
+          (∀ i ∈ I, 0 ≤ α i) →
+          (∀ i ∈ I, 0 < U i ∧ U i ≤ T ∧ 0 < M i ∧ M i ≤ X ^ ω ∧ M i ≤ X / L ∧
+            w i ∈ affineDyadicWindows (M i) C) →
+          (∑ i ∈ I, α i * (L ^ 2 / ((q : ℝ) ^ 2 * M i) *
+            (Real.sqrt S * Real.sqrt (affineSlopeMoment q V V (w i) (f (U i)))))) ≤
+            (∑ i ∈ I, α i) * (X ^ η * ((A + 8 * B) * X ^ 2 * (N * Real.sqrt N) +
+              B * (K * (X * N * L ^ (3 - 2 * σ)) +
+                Real.sqrt (2 * K) * (X * N ^ 2 * L ^ (3 / 2 - σ) +
+                  X ^ (9 / 8 : ℝ) * N ^ (29 / 16 : ℝ) * L ^ (3 / 2 - σ))))) := by
+  obtain ⟨C, A, B, hC, hA, hB, h⟩ := exists_cgl_trace_windows_budget hη hω
+  refine ⟨C, A, B, hC, hA, hB, ?_⟩
+  intro ι κ q _ W χ t T L K σ hT hL ht hsep V f S N X E hK hE I M U α w hα hw
+  have hX : 0 ≤ X := mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hT)
+  have hN : 0 ≤ N := Nat.cast_nonneg _
+  have hE₀ : 0 ≤ E := Nat.cast_nonneg _
+  refine (h W χ t hT hL ht hsep I M U α w hα hw).trans ?_
+  have hα' : 0 ≤ ∑ i ∈ I, α i := Finset.sum_nonneg hα
+  apply mul_le_mul_of_nonneg_left _ hα'
+  apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hX η)
+  rw [mul_assoc B]
+  rcases hE with he | ⟨hXL, hNX, hEL⟩
+  · have hI := mul_le_mul_of_nonneg_left (cgl_trace_energy_insert hX hL hN hE₀ hK he) hB
+    have hA' : A * X ^ 2 * (N * Real.sqrt N) ≤ (A + 8 * B) * X ^ 2 * (N * Real.sqrt N) := by
+      gcongr
+      exact le_add_of_nonneg_right (mul_nonneg (by norm_num only) hB)
+    exact add_le_add hA' hI
+  · have hI := mul_le_mul_of_nonneg_left (cgl_trace_small_energy hX hL hN hE₀ hXL hNX hEL) hB
+    have hp : 0 ≤ B * (K * (X * N * L ^ (3 - 2 * σ)) +
+        Real.sqrt (2 * K) * (X * N ^ 2 * L ^ (3 / 2 - σ) +
+          X ^ (9 / 8 : ℝ) * N ^ (29 / 16 : ℝ) * L ^ (3 / 2 - σ))) := by positivity
+    refine (add_le_add (le_refl (A * X ^ 2 * (N * Real.sqrt N))) hI).trans ?_
+    calc
+      _ = (A + 8 * B) * X ^ 2 * (N * Real.sqrt N) := by ring
+      _ ≤ _ := le_add_of_nonneg_right hp
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
