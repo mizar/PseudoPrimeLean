@@ -27676,6 +27676,379 @@ theorem cgl_shift_energy_le (S : Finset ℕ) (a : ℕ → ℂ) (x v : ℝ) (hv :
       (((hc c).norm.pow 2).intervalIntegrable (x - 2) (x + 2))
   exact h.trans (add_le_add (hle a) (mul_le_mul_of_nonneg_left (hle b) (by norm_num only)))
 
+/-- Group the fixed-interval Poisson moment by inverse ratios and integer
+height differences. Each bin keeps the sum of its sample-pair weights.
+The within-bin shifts contribute both the polynomial and derivative energies. -/
+theorem cgl_primitive_block_bins {ι : Type*} [Fintype ι] {q : ℕ}
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (r : ℕ) (S : Finset ℕ)
+    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) :
+    let V := S.filter (fun n ↦ r.Coprime n)
+    let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
+    let x (p : ι × ι) := t p.2 - t p.1
+    let key (p : ι × ι) := (ρ p, ⌊x p⌋)
+    let P := (Finset.univ : Finset (ι × ι)).filter (fun p ↦ (ρ p).conductor ∣ r)
+    let K := by classical exact P.image key
+    let M (b : DirichletCharacter ℂ q × ℤ) := by
+      classical exact ∑ p ∈ P.filter (fun p ↦ key p = b), W p.1 p.2
+    let a (c : DirichletCharacter ℂ q) (n : ℕ) := c.primitiveCharacter (n : ZMod c.conductor)
+    let E (b : DirichletCharacter ℂ q × ℤ) :=
+      (∫ y in ((b.2 : ℝ) - 2)..((b.2 : ℝ) + 2), ‖hybridDirichletPoly V (a b.1) y‖ ^ 2) +
+        2 * (∫ y in ((b.2 : ℝ) - 2)..((b.2 : ℝ) + 2),
+          ‖hybridDirichletPoly V (fun n ↦ -Complex.I * Real.log n * a b.1 n) y‖ ^ 2)
+    (∑ i, ∑ j, if (χ i * (χ j)⁻¹).conductor ∣ r then
+      W i j * ‖∑ n ∈ V, a (ρ (i, j)) n *
+        Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^ 2 else 0) ≤
+        ∑ b ∈ K, M b * E b := by
+  classical
+  intro V ρ x key P K M a E
+  have hsplit :
+      (∑ i, ∑ j, if (χ i * (χ j)⁻¹).conductor ∣ r then
+        W i j * ‖∑ n ∈ V, a (ρ (i, j)) n *
+        Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^ 2 else 0) =
+      ∑ p ∈ P, W p.1 p.2 * ‖hybridDirichletPoly V (a (ρ p)) (x p)‖ ^ 2 := by
+    dsimp only [P]
+    rw [Finset.sum_filter, ← Finset.univ_product_univ, Finset.sum_product]
+    simp only [ρ, DirichletCharacter.conductor_inv, hybridDirichletPoly, x, ← neg_mul, neg_sub]
+  rw [hsplit]
+  have hp (p : ι × ι) :
+      ‖hybridDirichletPoly V (a (ρ p)) (x p)‖ ^ 2 ≤ E (key p) := by
+    let z : ℝ := (⌊x p⌋ : ℤ)
+    have hsub : |x p - z| ≤ 1 := by
+      have hl : z ≤ x p := Int.floor_le (x p)
+      have hu : x p < z + 1 := Int.lt_floor_add_one (x p)
+      exact abs_le.mpr ⟨by linarith only [hl], by linarith only [hu]⟩
+    have h := cgl_shift_energy_le V (a (ρ p)) z (x p - z) hsub
+    have he : z + (x p - z) = x p := by ring
+    rw [he] at h
+    exact h
+  refine (Finset.sum_le_sum fun p _ ↦ mul_le_mul_of_nonneg_left (hp p) (hW p.1 p.2)).trans_eq ?_
+  rw [← Finset.sum_fiberwise_of_maps_to (s := P) (t := K) (g := key)
+    (fun p hp ↦ Finset.mem_image.mpr ⟨p, hp, rfl⟩)]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  dsimp only [M]
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun p hp ↦ ?_
+  rw [(Finset.mem_filter.mp hp).2]
+
+/-- Bound the weighted bin moment by the additive energy of the original samples
+and the square sum of the integrated primitive-polynomial energies. -/
+theorem cgl_primitive_block_cauchy {ι : Type*} [Fintype ι] {q : ℕ}
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (r : ℕ) (S : Finset ℕ)
+    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
+    (hcap : ∀ i j, W i j ≤ A) :
+    let V := S.filter (fun n ↦ r.Coprime n)
+    let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
+    let x (p : ι × ι) := t p.2 - t p.1
+    let key (p : ι × ι) := (ρ p, ⌊x p⌋)
+    let P := (Finset.univ : Finset (ι × ι)).filter (fun p ↦ (ρ p).conductor ∣ r)
+    let K := by classical exact P.image key
+    let a (c : DirichletCharacter ℂ q) (n : ℕ) := c.primitiveCharacter (n : ZMod c.conductor)
+    let E (b : DirichletCharacter ℂ q × ℤ) :=
+      (∫ y in ((b.2 : ℝ) - 2)..((b.2 : ℝ) + 2), ‖hybridDirichletPoly V (a b.1) y‖ ^ 2) +
+        2 * (∫ y in ((b.2 : ℝ) - 2)..((b.2 : ℝ) + 2),
+          ‖hybridDirichletPoly V (fun n ↦ -Complex.I * Real.log n * a b.1 n) y‖ ^ 2)
+    (∑ i, ∑ j, if (χ i * (χ j)⁻¹).conductor ∣ r then
+      W i j * ‖∑ n ∈ V, a (ρ (i, j)) n *
+        Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^ 2 else 0) ≤
+        A * (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
+          Real.sqrt (∑ b ∈ K, E b ^ 2)) := by
+  classical
+  intro V ρ x key P K a E
+  let M (b : DirichletCharacter ℂ q × ℤ) := ∑ p ∈ P.filter (fun p ↦ key p = b), W p.1 p.2
+  let F (b : DirichletCharacter ℂ q × ℤ) := if b.1.conductor ∣ r then E b else 0
+  have hn (b : DirichletCharacter ℂ q × ℤ) : 0 ≤ E b := by
+    dsimp only [E]
+    exact add_nonneg
+      (intervalIntegral.integral_nonneg (by linarith only) (fun _ _ ↦ sq_nonneg _))
+      (mul_nonneg zero_le_two
+        (intervalIntegral.integral_nonneg (by linarith only) (fun _ _ ↦ sq_nonneg _)))
+  have hb := cgl_primitive_block_bins χ t r S W hW
+  refine hb.trans ?_
+  have hM (b : DirichletCharacter ℂ q × ℤ) :
+      M b * E b ≤ ∑ p ∈ P.filter (fun p ↦ key p = b), A * E (key p) := by
+    dsimp only [M]
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun p hp ↦ ?_
+    rw [(Finset.mem_filter.mp hp).2]
+    exact mul_le_mul_of_nonneg_right (hcap p.1 p.2) (hn b)
+  refine (Finset.sum_le_sum fun b _ ↦ hM b).trans ?_
+  rw [Finset.sum_fiberwise_of_maps_to (s := P) (t := K) (g := key)
+    (fun p hp ↦ Finset.mem_image.mpr ⟨p, hp, rfl⟩), ← Finset.mul_sum]
+  apply mul_le_mul_of_nonneg_left _ hA
+  let key₀ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹, ⌊t p.1 - t p.2⌋)
+  let I := ((Finset.univ : Finset ι) ×ˢ Finset.univ).image key₀
+  have hk (p : ι × ι) : key p = key₀ (p.2, p.1) := by
+    dsimp only [key, key₀, ρ, x]
+    rw [mul_inv_rev, inv_inv]
+  have hs : (∑ p ∈ P, E (key p)) =
+      ∑ p ∈ (Finset.univ : Finset ι) ×ˢ Finset.univ, F (key₀ p) := by
+    dsimp only [P]
+    rw [Finset.sum_filter, ← Finset.univ_product_univ, Finset.sum_product, Finset.sum_product,
+      Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    change (if (key (j, i)).1.conductor ∣ r then E (key (j, i)) else 0) = F (key₀ (i, j))
+    rw [hk (j, i)]
+  rw [hs]
+  refine (cgl_height_bin_weighted_le Finset.univ χ t F).trans ?_
+  apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
+  have hK : K = I.filter (fun b ↦ b.1.conductor ∣ r) := by
+    ext b
+    simp only [K, P, I, Finset.mem_filter, Finset.mem_image, Finset.mem_univ,
+      Finset.mem_product, true_and, and_true]
+    constructor
+    · rintro ⟨p, hp, he⟩
+      refine ⟨⟨(p.2, p.1), (hk p).symm.trans he⟩, ?_⟩
+      exact he ▸ hp
+    · rintro ⟨⟨p, he⟩, hp⟩
+      have hh : key (p.2, p.1) = b := (hk (p.2, p.1)).trans he
+      refine ⟨(p.2, p.1), ?_, hh⟩
+      change (key (p.2, p.1)).1.conductor ∣ r
+      rwa [hh]
+  rw [hK, Finset.sum_filter]
+  refine Finset.sum_le_sum fun b _ ↦ ?_
+  dsimp only [F]
+  split_ifs
+  · exact le_rfl
+  · rw [zero_pow (by decide : (2 : ℕ) ≠ 0)]
+
+/-- The squared integral over a four-unit window is bounded by four times
+the integral of the squared integrand. Expand the nonnegative variance. -/
+theorem cgl_window_integral_sq_le (f : ℝ → ℝ) (hf : Continuous f) (x : ℝ) :
+    (∫ y in (x - 2)..(x + 2), f y) ^ 2 ≤ 4 * ∫ y in (x - 2)..(x + 2), f y ^ 2 := by
+  let c := (∫ y in (x - 2)..(x + 2), f y) / 4
+  have h := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume)
+    (by linarith only : x - 2 ≤ x + 2) (f := fun y ↦ (f y - c) ^ 2) (fun _ _ ↦ sq_nonneg _)
+  have he : (fun y ↦ (f y - c) ^ 2) = fun y ↦ f y ^ 2 - 2 * c * f y + c ^ 2 := by
+    funext y
+    ring
+  have hf₂ : IntervalIntegrable (fun y ↦ f y ^ 2) MeasureTheory.volume (x - 2) (x + 2) :=
+    (hf.pow 2).intervalIntegrable _ _
+  have hm : IntervalIntegrable (fun y ↦ 2 * c * f y) MeasureTheory.volume (x - 2) (x + 2) :=
+    (continuous_const.mul hf).intervalIntegrable _ _
+  rw [he, intervalIntegral.integral_add (hf₂.sub hm) intervalIntegrable_const,
+    intervalIntegral.integral_sub hf₂ hm,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul] at h
+  have hx : x + 2 - (x - 2) = 4 := by ring
+  rw [hx] at h
+  dsimp only [c] at h
+  nlinarith only [h]
+
+/-- A row of adjacent unit intervals, shifted by a fixed real offset,
+telescopes over an integer range. -/
+private theorem cgl_sum_unit_windows (f : ℝ → ℝ) (hf : Continuous f)
+    {lo hi : ℤ} (h : lo ≤ hi) (u : ℝ) :
+    (∑ k ∈ Finset.Icc lo hi, ∫ x in ((k : ℝ) + u)..((k : ℝ) + u + 1), f x) =
+      ∫ x in ((lo : ℝ) + u)..((hi : ℝ) + u + 1), f x := by
+  rw [Int.Icc_eq_finset_map, Finset.sum_map]
+  let a (n : ℕ) := (lo : ℝ) + n + u
+  have hN : 0 ≤ hi + 1 - lo := by linarith only [h]
+  have he : a (hi + 1 - lo).toNat = (hi : ℝ) + u + 1 := by
+    dsimp only [a]
+    rw [← Int.cast_natCast, Int.toNat_of_nonneg hN, Int.cast_sub, Int.cast_add, Int.cast_one]
+    ring
+  have ha := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
+    (a := a) (n := (hi + 1 - lo).toNat) (fun _ _ ↦ hf.intervalIntegrable _ _)
+  rw [← he, show (lo : ℝ) + u = a 0 by simp only [a, Nat.cast_zero, add_zero], ← ha]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  change (∫ x in (((lo + (n : ℤ) : ℤ) : ℝ) + u)..(((lo + (n : ℤ) : ℤ) : ℝ) + u + 1), f x) = _
+  simp only [Int.cast_add, Int.cast_natCast, a, Nat.cast_add, Nat.cast_one]
+  congr 1
+  ring
+
+/-- The four-unit windows centered at distinct integer heights overlap with
+multiplicity at most four in integrals of a nonnegative continuous function. -/
+theorem cgl_sum_height_windows (f : ℝ → ℝ) (hf : Continuous f) (hn : ∀ x, 0 ≤ f x)
+    (I : Finset ℤ) {lo hi : ℤ} (hlo : lo ≤ hi) (hI : I ⊆ Finset.Icc lo hi) :
+    (∑ k ∈ I, ∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), f x) ≤
+      4 * ∫ x in ((lo : ℝ) - 2)..((hi : ℝ) + 2), f x := by
+  have hsplit (k : ℤ) :
+      (∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), f x) =
+        ∑ i ∈ Finset.range 4,
+          ∫ x in ((k : ℝ) + ((i : ℝ) - 2))..((k : ℝ) + ((i : ℝ) - 2) + 1), f x := by
+    let a (n : ℕ) := (k : ℝ) + ((n : ℝ) - 2)
+    have he := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
+      (a := a) (n := 4)
+      (fun _ _ ↦ hf.intervalIntegrable _ _)
+    rw [show a 0 = (k : ℝ) - 2 by simp only [a, Nat.cast_zero]; ring,
+      show a 4 = (k : ℝ) + 2 by simp only [a, Nat.cast_ofNat]; ring] at he
+    rw [← he]
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
+    dsimp only [a]
+    rw [Nat.cast_add, Nat.cast_one]
+    congr 1
+    ring
+  simp only [hsplit]
+  rw [Finset.sum_comm]
+  calc
+    _ ≤ ∑ _ ∈ Finset.range 4, ∫ x in ((lo : ℝ) - 2)..((hi : ℝ) + 2), f x := by
+      refine Finset.sum_le_sum fun i hi' ↦ ?_
+      let u := (i : ℝ) - 2
+      have hspace := Finset.sum_le_sum_of_subset_of_nonneg hI
+        (f := fun k : ℤ ↦ ∫ x in ((k : ℝ) + u)..((k : ℝ) + u + 1), f x)
+        (fun k _ _ ↦ intervalIntegral.integral_nonneg_of_forall (by linarith only) hn)
+      refine hspace.trans ?_
+      rw [cgl_sum_unit_windows f hf hlo u]
+      have hcast : (i : ℝ) ≤ 3 := Nat.cast_le.mpr (Nat.le_of_lt_succ (Finset.mem_range.mp hi'))
+      apply intervalIntegral.integral_mono_interval
+      · dsimp only [u]; linarith only [Nat.cast_nonneg (α := ℝ) i]
+      · linarith only [(Int.cast_le.mpr hlo : (lo : ℝ) ≤ hi)]
+      · dsimp only [u]; linarith only [hcast]
+      · exact Filter.Eventually.of_forall hn
+      · exact hf.intervalIntegrable _ _
+    _ = _ := by simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_ofNat]
+
+/-- Sum the squared bin energies for a polynomial and its derivative.
+The fourth moments over the full window control the two contributions. -/
+theorem cgl_bin_fourth_le (f g : ℝ → ℂ) (hf : Continuous f) (hg : Continuous g)
+    (I : Finset ℤ) {lo hi : ℤ} (hlo : lo ≤ hi) (hI : I ⊆ Finset.Icc lo hi) :
+    (∑ k ∈ I, ((∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖f x‖ ^ 2) +
+        2 * (∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖g x‖ ^ 2)) ^ 2) ≤
+      32 * (∫ x in ((lo : ℝ) - 2)..((hi : ℝ) + 2), ‖f x‖ ^ 4) +
+        128 * (∫ x in ((lo : ℝ) - 2)..((hi : ℝ) + 2), ‖g x‖ ^ 4) := by
+  have hp (k : ℤ) :
+      ((∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖f x‖ ^ 2) +
+        2 * (∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖g x‖ ^ 2)) ^ 2 ≤
+      8 * (∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖f x‖ ^ 4) +
+        32 * (∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖g x‖ ^ 4) := by
+    have hf' := cgl_window_integral_sq_le (fun x ↦ ‖f x‖ ^ 2) (hf.norm.pow 2) (k : ℝ)
+    have hg' := cgl_window_integral_sq_le (fun x ↦ ‖g x‖ ^ 2) (hg.norm.pow 2) (k : ℝ)
+    simp only [← pow_mul, Nat.reduceMul] at hf' hg'
+    nlinarith only [hf', hg', sq_nonneg
+      ((∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖f x‖ ^ 2) -
+        2 * (∫ x in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖g x‖ ^ 2))]
+  refine (Finset.sum_le_sum fun k _ ↦ hp k).trans ?_
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+  have hf' := cgl_sum_height_windows (fun x ↦ ‖f x‖ ^ 4) (hf.norm.pow 4)
+    (fun _ ↦ pow_nonneg (norm_nonneg _) _) I hlo hI
+  have hg' := cgl_sum_height_windows (fun x ↦ ‖g x‖ ^ 4) (hg.norm.pow 4)
+    (fun _ ↦ pow_nonneg (norm_nonneg _) _) I hlo hI
+  linarith only [hf', hg']
+
+/-- Reduce a fixed reduced-modulus Poisson block to fourth moments over its
+full height window. Group the integer bins by their ratio character before summing. -/
+theorem cgl_primitive_block_fourth {ι : Type*} [Fintype ι] {q : ℕ}
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (r : ℕ) (S : Finset ℕ)
+    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
+    (hcap : ∀ i j, W i j ≤ A) {R : ℝ} (hR : 0 ≤ R)
+    (hwindow : ∀ i j, |t j - t i| ≤ R) :
+    let V := S.filter (fun n ↦ r.Coprime n)
+    let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
+    let x (p : ι × ι) := t p.2 - t p.1
+    let key (p : ι × ι) := (ρ p, ⌊x p⌋)
+    let P := (Finset.univ : Finset (ι × ι)).filter (fun p ↦ (ρ p).conductor ∣ r)
+    let K : Finset (DirichletCharacter ℂ q × ℤ) := by classical exact P.image key
+    let chars : Finset (DirichletCharacter ℂ q) := by classical exact K.image Prod.fst
+    let a (c : DirichletCharacter ℂ q) (n : ℕ) := c.primitiveCharacter (n : ZMod c.conductor)
+    let lo : ℤ := ⌊-R⌋
+    let hi : ℤ := ⌊R⌋
+    let E (c : DirichletCharacter ℂ q) :=
+      32 * (∫ y in ((lo : ℝ) - 2)..((hi : ℝ) + 2), ‖hybridDirichletPoly V (a c) y‖ ^ 4) +
+        128 * (∫ y in ((lo : ℝ) - 2)..((hi : ℝ) + 2),
+          ‖hybridDirichletPoly V (fun n ↦ -Complex.I * Real.log n * a c n) y‖ ^ 4)
+    (∑ i, ∑ j, if (χ i * (χ j)⁻¹).conductor ∣ r then
+      W i j * ‖∑ n ∈ V, a (ρ (i, j)) n *
+        Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^ 2 else 0) ≤
+        A * (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
+          Real.sqrt (∑ c ∈ chars, E c)) := by
+  classical
+  intro V ρ x key P K chars a lo hi E
+  refine (cgl_primitive_block_cauchy χ t r S W hW hA hcap).trans ?_
+  apply mul_le_mul_of_nonneg_left _ hA
+  apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
+  let F (c : DirichletCharacter ℂ q) (y : ℝ) := hybridDirichletPoly V (a c) y
+  let G (c : DirichletCharacter ℂ q) (y : ℝ) :=
+    hybridDirichletPoly V (fun n ↦ -Complex.I * Real.log n * a c n) y
+  let B (c : DirichletCharacter ℂ q) (k : ℤ) :=
+    (∫ y in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖F c y‖ ^ 2) +
+      2 * (∫ y in ((k : ℝ) - 2)..((k : ℝ) + 2), ‖G c y‖ ^ 2)
+  change (∑ b ∈ K, B b.1 b.2 ^ 2) ≤ ∑ c ∈ K.image Prod.fst, E c
+  rw [← Finset.sum_fiberwise_of_maps_to (s := K) (t := K.image Prod.fst) (g := Prod.fst)
+    (fun b hb ↦ Finset.mem_image.mpr ⟨b, hb, rfl⟩)]
+  refine Finset.sum_le_sum fun c _ ↦ ?_
+  let J := K.filter (fun b ↦ b.1 = c)
+  have hinj : Set.InjOn Prod.snd (↑J : Set (DirichletCharacter ℂ q × ℤ)) := by
+    intro b hb b' hb' h
+    exact Prod.ext ((Finset.mem_filter.mp hb).2.trans (Finset.mem_filter.mp hb').2.symm) h
+  have hJ : J.image Prod.snd ⊆ Finset.Icc lo hi := by
+    intro k hk
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨p, _, rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hb).1
+    obtain ⟨hl, hu⟩ := abs_le.mp (hwindow p.1 p.2)
+    exact Finset.mem_Icc.mpr ⟨Int.floor_mono hl, Int.floor_mono hu⟩
+  have hcont (f : ℕ → ℂ) : Continuous (hybridDirichletPoly V f) :=
+    continuous_iff_continuousAt.mpr fun z ↦ (hasDerivAt_hybridPoly V f z).continuousAt
+  have hr : lo ≤ hi := Int.floor_mono (by linarith only [hR])
+  have h := cgl_bin_fourth_le (F c) (G c) (hcont _) (hcont _) (J.image Prod.snd) hr hJ
+  change (∑ k ∈ J.image Prod.snd, B c k ^ 2) ≤ E c at h
+  rw [Finset.sum_image hinj] at h
+  refine (le_of_eq ?_).trans h
+  refine Finset.sum_congr rfl fun b hb ↦ ?_
+  rw [(Finset.mem_filter.mp hb).2]
+
+/-- At a fixed original level, the primitive labels of the selected characters
+form a subfamily of the primitive characters with conductor dividing `r`.
+The injective reindexing adds no multiplicity factor. -/
+theorem cgl_primitive_divisor_sum_le {q r : ℕ} (hr : r ≠ 0)
+    (S : Finset (DirichletCharacter ℂ q)) (hS : ∀ χ ∈ S, χ.conductor ∣ r)
+    (F : (d : ℕ) → DirichletCharacter ℂ d → ℝ) (hF : ∀ d χ, 0 ≤ F d χ) :
+    (∑ χ ∈ S, F χ.conductor χ.primitiveCharacter) ≤
+      ∑ d ∈ r.divisors, ∑ ψ ∈ primitiveCharacters d, F d ψ := by
+  classical
+  let label := Arithmetic.primitiveCharacterLabel (q := q)
+  let G (p : Σ d : ℕ, DirichletCharacter ℂ d) := F p.1 p.2
+  have hsub : S.image label ⊆ r.divisors.sigma primitiveCharacters := by
+    intro p hp
+    obtain ⟨χ, hχ, rfl⟩ := Finset.mem_image.mp hp
+    exact Finset.mem_sigma.mpr ⟨Nat.mem_divisors.mpr ⟨hS χ hχ, hr⟩,
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, χ.primitiveCharacter_isPrimitive⟩⟩
+  rw [Finset.sum_sigma']
+  calc
+    _ = ∑ p ∈ S.image label, G p :=
+      (Finset.sum_image (Arithmetic.primitiveCharacterLabel_injective q).injOn).symm
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub fun p _ _ ↦ hF p.1 p.2
+
+/-- Bound a fixed Poisson block by the full primitive family at the divisors
+of its reduced modulus, allowing uniform estimates across the conductors. -/
+theorem cgl_primitive_block_mean {ι : Type*} [Fintype ι] {q : ℕ}
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (r : ℕ) (S : Finset ℕ)
+    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
+    (hcap : ∀ i j, W i j ≤ A) (hr : r ≠ 0) {R : ℝ} (hR : 0 ≤ R)
+    (hwindow : ∀ i j, |t j - t i| ≤ R) :
+    let V := S.filter (fun n ↦ r.Coprime n)
+    let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
+    let lo : ℤ := ⌊-R⌋
+    let hi : ℤ := ⌊R⌋
+    let E (d : ℕ) (ψ : DirichletCharacter ℂ d) :=
+      32 * (∫ y in ((lo : ℝ) - 2)..((hi : ℝ) + 2),
+        ‖hybridDirichletPoly V (fun n ↦ ψ (n : ZMod d)) y‖ ^ 4) +
+        128 * (∫ y in ((lo : ℝ) - 2)..((hi : ℝ) + 2),
+          ‖hybridDirichletPoly V (fun n ↦ -Complex.I * Real.log n * ψ (n : ZMod d)) y‖ ^ 4)
+    (∑ i, ∑ j, if (χ i * (χ j)⁻¹).conductor ∣ r then
+      W i j * ‖∑ n ∈ V, (ρ (i, j)).primitiveCharacter (n : ZMod (ρ (i, j)).conductor) *
+        Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^ 2 else 0) ≤
+        A * (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
+          Real.sqrt (∑ d ∈ r.divisors, ∑ ψ ∈ primitiveCharacters d, E d ψ)) := by
+  classical
+  intro V ρ lo hi E
+  refine (cgl_primitive_block_fourth χ t r S W hW hA hcap hR hwindow).trans ?_
+  apply mul_le_mul_of_nonneg_left _ hA
+  apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
+  refine cgl_primitive_divisor_sum_le hr _ ?_ E ?_
+  · intro c hc
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hc
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hb
+    exact (Finset.mem_filter.mp hp).2
+  · intro d ψ
+    have hlo : lo ≤ hi := Int.floor_mono (by linarith only [hR])
+    have hle : (lo : ℝ) - 2 ≤ (hi : ℝ) + 2 := by
+      have h := (Int.cast_le.mpr hlo : (lo : ℝ) ≤ hi)
+      linarith only [h]
+    exact add_nonneg (mul_nonneg (by norm_num only)
+      (intervalIntegral.integral_nonneg hle
+        (fun y _ ↦ pow_nonneg (norm_nonneg _) _)))
+      (mul_nonneg (by norm_num only)
+        (intervalIntegral.integral_nonneg hle (fun y _ ↦ pow_nonneg (norm_nonneg _) _)))
+
 /-- Replace the within-bin shifts by polynomial and derivative energies over
 radius-two intervals around the differences of integer height bins. -/
 theorem cgl_layer_moment_integral_le {ι : Type*} {q : ℕ} (L : Finset ι)
