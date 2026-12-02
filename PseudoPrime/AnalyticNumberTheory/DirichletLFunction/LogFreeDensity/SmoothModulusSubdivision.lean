@@ -3389,6 +3389,497 @@ theorem poisson_block_eq_gauss {q : ℕ} [NeZero q] (χ ψ : DirichletCharacter 
   rw [← poisson_residue_gauss χ ψ k, Finset.mul_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun a _ ↦ by ring
 
+/-- A nonzero shifted Gauss sum requires the multiplicative conductor to
+divide the additive conductor. For the standard character shifted by `k`,
+the latter conductor is the modulus divided by the gcd of the shift and modulus. -/
+theorem cgl_gauss_conductor_dvd {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (k : ZMod q)
+    (hk : gaussSum χ (ZMod.stdAddChar.mulShift k) ≠ 0) :
+    χ.conductor ∣ q / q.gcd k.val := by
+  let g := q.gcd k.val
+  let d := q / g
+  have hg : g ∣ q := Nat.gcd_dvd_left _ _
+  have hd : d ∣ q := ⟨g, (Nat.div_mul_cancel hg).symm⟩
+  obtain ⟨r, hr⟩ := Nat.gcd_dvd_right q k.val
+  have hmul : k * (d : ZMod q) = 0 := by
+    calc
+      _ = ((k.val * d : ℕ) : ZMod q) := by rw [Nat.cast_mul, ZMod.natCast_zmod_val]
+      _ = ((q * r : ℕ) : ZMod q) := by
+        congr 1
+        rw [hr, mul_comm g r, mul_assoc, mul_comm g d, Nat.div_mul_cancel hg, mul_comm r q]
+      _ = 0 := by rw [Nat.cast_mul, ZMod.natCast_self, zero_mul]
+  apply (χ.mem_conductorSet_iff_conductor_dvd hd).mp
+  apply factorsThrough_of_gaussSum_ne_zero _ hd _ hk
+  rw [AddChar.mulShift_mulShift, hmul, AddChar.mulShift_zero]
+
+/-- In a finite Gauss expansion only frequencies whose additive conductor
+is divisible by the multiplicative conductor contribute. -/
+theorem cgl_gauss_sum_filter {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (V : Finset ℤ) (a : ℤ → ℂ) :
+    (∑ k ∈ V, a k * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q))) =
+      ∑ k ∈ V.filter (fun k : ℤ ↦ χ.conductor ∣ q / q.gcd (k : ZMod q).val),
+        a k * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q)) := by
+  symm
+  refine Finset.sum_subset (Finset.filter_subset _ _) fun k hk hnot ↦ ?_
+  have hbad : ¬χ.conductor ∣ q / q.gcd (k : ZMod q).val :=
+    fun h ↦ hnot (Finset.mem_filter.mpr ⟨hk, h⟩)
+  have hz : gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q)) = 0 :=
+    not_not.mp (fun hn ↦ hbad (cgl_gauss_conductor_dvd χ (k : ZMod q) hn))
+  rw [hz, mul_zero]
+
+/-- For a nonzero Gauss factor, the gcd of the frequency and modulus
+divides the complementary factor of the multiplicative conductor. -/
+theorem cgl_gauss_gcd_dvd {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (k : ZMod q)
+    (hk : gaussSum χ (ZMod.stdAddChar.mulShift k) ≠ 0) :
+    q.gcd k.val ∣ q / χ.conductor := by
+  apply (Nat.dvd_div_iff_mul_dvd χ.conductor_dvd_level).2
+  rw [Nat.mul_comm]
+  exact (Nat.dvd_div_iff_mul_dvd (Nat.gcd_dvd_left q k.val)).1 (cgl_gauss_conductor_dvd χ k hk)
+
+/-- Group a finite Gauss expansion by the gcd of its frequency with the modulus.
+Only divisors of the multiplicative conductor's complementary factor are needed. -/
+theorem cgl_gauss_sum_by_frequency_gcd {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (V : Finset ℤ) (a : ℤ → ℂ) :
+    let r := q / χ.conductor
+    let g (k : ℤ) := q.gcd (k : ZMod q).val
+    let f (k : ℤ) := a k * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q))
+    (∑ k ∈ V, f k) = ∑ d ∈ r.divisors, ∑ k ∈ V.filter (fun k ↦ g k = d), f k := by
+  intro r g f
+  let U := V.filter (fun k ↦ g k ∣ r)
+  have hr : r ≠ 0 :=
+    (Nat.div_pos (Nat.le_of_dvd (NeZero.pos q) χ.conductor_dvd_level)
+      (Nat.pos_of_ne_zero χ.conductor_ne_zero)).ne'
+  have hmap (k : ℤ) (hk : k ∈ U) : g k ∈ r.divisors :=
+    Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hk).2, hr⟩
+  calc
+    _ = ∑ k ∈ U, f k := by
+      symm
+      refine Finset.sum_subset (Finset.filter_subset _ _) fun k hk hU ↦ ?_
+      have hz : gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q)) = 0 :=
+        not_not.mp (fun hn ↦ hU (Finset.mem_filter.mpr ⟨hk, cgl_gauss_gcd_dvd χ _ hn⟩))
+      simp only [f, hz, mul_zero]
+    _ = ∑ d ∈ r.divisors, ∑ k ∈ U.filter (fun k ↦ g k = d), f k :=
+      (Finset.sum_fiberwise_of_maps_to hmap f).symm
+    _ = _ := by
+      refine Finset.sum_congr rfl fun d hd ↦ ?_
+      apply Finset.sum_congr _ (fun _ _ ↦ rfl)
+      ext k
+      simp only [U, Finset.mem_filter]
+      exact ⟨fun h ↦ ⟨h.1.1, h.2⟩,
+        fun h ↦ ⟨⟨h.1, h.2 ▸ (Nat.mem_divisors.mp hd).1⟩, h.2⟩⟩
+
+/-- The gcd used to group residue frequencies agrees with the integer gcd,
+including at negative frequencies. -/
+theorem cgl_frequency_gcd_eq {q : ℕ} [NeZero q] (k : ℤ) :
+    q.gcd (k : ZMod q).val = q.gcd k.natAbs := by
+  have h := Int.gcd_emod k (q : ℤ)
+  rw [← ZMod.val_intCast k] at h
+  simpa only [Int.gcd_def, Int.natAbs_natCast, Nat.gcd_comm] using h
+
+/-- Divide each frequency in a fixed gcd block by its gcd with the modulus.
+The image sum uses exact multiplication by the gcd to recover each frequency. -/
+theorem cgl_frequency_gcd_reindex {q : ℕ} [NeZero q] (V : Finset ℤ)
+    (d : ℕ) (F : ℤ → ℂ) :
+    let S := V.filter (fun k : ℤ ↦ q.gcd (k : ZMod q).val = d)
+    let U := S.image (fun k ↦ k / (d : ℤ))
+    (∑ k ∈ S, F k) = ∑ j ∈ U, F (j * d) := by
+  intro S U
+  have hmul (k : ℤ) (hk : k ∈ S) : k / (d : ℤ) * d = k := by
+    have he := (Finset.mem_filter.mp hk).2
+    rw [cgl_frequency_gcd_eq] at he
+    exact Int.ediv_mul_cancel (Int.natCast_dvd.mpr (he ▸ Nat.gcd_dvd_right q k.natAbs))
+  have hinj : Set.InjOn (fun k : ℤ ↦ k / (d : ℤ)) (↑S : Set ℤ) :=
+    fun k hk l hl h ↦ (hmul k hk).symm.trans
+      ((congrArg (fun j : ℤ ↦ j * d) h).trans (hmul l hl))
+  rw [show U = S.image (fun k ↦ k / (d : ℤ)) from rfl, Finset.sum_image hinj]
+  exact Finset.sum_congr rfl fun k hk ↦ congrArg F (hmul k hk).symm
+
+/-- Reduction by the frequency gcd makes the new frequency coprime to
+the reduced modulus and preserves the real Fourier sample. -/
+theorem cgl_frequency_gcd_reduce {q d : ℕ} [NeZero q] (k : ℤ) (hd : q.gcd k.natAbs = d) :
+    let j := k / (d : ℤ)
+    let r := q / d
+    r.Coprime j.natAbs ∧ (k : ℝ) / q = (j : ℝ) / r := by
+  intro j r
+  have hq := NeZero.pos q
+  have hdq : d ∣ q := hd ▸ Nat.gcd_dvd_left q k.natAbs
+  have hd₀ : 0 < d := hd ▸ Nat.gcd_pos_of_pos_left k.natAbs hq
+  have hqr : d * r = q := Nat.mul_div_cancel' hdq
+  have hk : j * (d : ℤ) = k :=
+    Int.ediv_mul_cancel (Int.natCast_dvd.mpr (hd ▸ Nat.gcd_dvd_right q k.natAbs))
+  have habs := congrArg Int.natAbs hk
+  rw [Int.natAbs_mul, Int.natAbs_natCast, mul_comm] at habs
+  constructor
+  · have he : d * r.gcd j.natAbs = d * 1 := by
+      rw [← Nat.gcd_mul_left, hqr, habs, hd, mul_one]
+    exact Nat.eq_of_mul_eq_mul_left hd₀ he
+  · have hc : (k : ℝ) = (j : ℝ) * (d : ℝ) := by exact_mod_cast hk.symm
+    have hq' : (q : ℝ) = (d : ℝ) * (r : ℝ) := by exact_mod_cast hqr.symm
+    rw [hc, hq', mul_comm (j : ℝ), mul_div_mul_left _ _ (Nat.cast_ne_zero.mpr hd₀.ne')]
+
+/-- Factor the shifted Gauss sum into the Gauss sum at the gcd and a
+character value on a unit taking the gcd to the original frequency. -/
+theorem cgl_gauss_frequency_factor {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (k : ZMod q) :
+    ∃ u : (ZMod q)ˣ, k = (q.gcd k.val : ZMod q) * u ∧
+      gaussSum χ (ZMod.stdAddChar.mulShift k) =
+        χ⁻¹ u * gaussSum χ (ZMod.stdAddChar.mulShift (q.gcd k.val : ZMod q)) := by
+  obtain ⟨d, hd, u, hu, hk⟩ := ZMod.eq_unit_mul_divisor k
+  have hu' : u.val.Coprime q :=
+    (ZMod.isUnit_iff_coprime u.val q).mp (by rwa [ZMod.natCast_zmod_val])
+  have hcast : (((u.val * d : ℕ) : ℤ) : ZMod q) = k := by
+    rw [Int.cast_natCast, Nat.cast_mul, ZMod.natCast_zmod_val, hk]
+  have hg : q.gcd k.val = d := by
+    rw [← hcast, cgl_frequency_gcd_eq, Int.natAbs_natCast, Nat.gcd_comm q]
+    exact Nat.gcd_mul_of_coprime_of_dvd hu' hd
+  have hku : k = (q.gcd k.val : ZMod q) * ↑hu.unit := by
+    rw [hg, hu.unit_spec, mul_comm, ← hk]
+  refine ⟨hu.unit, hku, ?_⟩
+  nth_rewrite 1 [hku]
+  rw [← AddChar.mulShift_mulShift, gaussSum_mulShift_eq]
+
+/-- All frequencies with the same gcd with the modulus have the same Gauss
+norm. A unit factor in the frequency changes the sum only by a character value. -/
+theorem cgl_gauss_norm_frequency_gcd {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (k : ZMod q) :
+    ‖gaussSum χ (ZMod.stdAddChar.mulShift k)‖ =
+      ‖gaussSum χ (ZMod.stdAddChar.mulShift (q.gcd k.val : ZMod q))‖ := by
+  obtain ⟨u, _, h⟩ := cgl_gauss_frequency_factor χ k
+  rw [h, norm_mul, DirichletCharacter.unit_norm_eq_one χ⁻¹ u, one_mul]
+
+/-- For a lifted character, the unit phase in a gcd block is the inverse
+character at the reduced integer frequency. -/
+theorem cgl_gauss_factor_at_reduced_mod {d r : ℕ} [NeZero (d * r)]
+    (χ : DirichletCharacter ℂ r) (j : ℤ)
+    (h : (d * r).gcd ((j * (d : ℤ) : ℤ) : ZMod (d * r)).val = d) :
+    let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
+    gaussSum ρ (ZMod.stdAddChar.mulShift ((j * (d : ℤ) : ℤ) : ZMod (d * r))) =
+      χ⁻¹ (j : ZMod r) * gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) := by
+  intro ρ
+  obtain ⟨u, hu, hG⟩ := cgl_gauss_frequency_factor ρ ((j * (d : ℤ) : ℤ) : ZMod (d * r))
+  rw [h] at hu hG
+  have hcast :
+      (((u.val.val : ℤ) * (d : ℤ) : ℤ) : ZMod (d * r)) =
+        ((j * (d : ℤ) : ℤ) : ZMod (d * r)) := by
+    rw [Int.cast_mul, Int.cast_natCast, Int.cast_natCast, ZMod.natCast_zmod_val]
+    exact (mul_comm _ _).trans hu.symm
+  have hdiv := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp hcast
+  rw [← sub_mul, Nat.cast_mul, mul_comm (d : ℤ)] at hdiv
+  have hd : (d : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr
+    (fun hzero ↦ NeZero.ne (d * r) (by rw [hzero, zero_mul]))
+  have he : ((u.val.val : ℤ) : ZMod r) = (j : ZMod r) :=
+    (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mpr (Int.dvd_of_mul_dvd_mul_right hd hdiv)
+  have hχ : ρ⁻¹ u = χ⁻¹ (j : ZMod r) := by
+    dsimp only [ρ]
+    rw [← map_inv, DirichletCharacter.changeLevel_eq_cast_of_dvd]
+    rw [← ZMod.natCast_zmod_val u.val, ZMod.cast_natCast (dvd_mul_left r d), ← Int.cast_natCast, he]
+  exact hG.trans (congrArg (fun z : ℂ ↦ z * _) hχ)
+
+/-- A fixed frequency gcd block of a lifted character is a single Gauss factor
+times the Fourier sum weighted by the inverse character at the reduced modulus. -/
+theorem cgl_gauss_block_reduced {d r : ℕ} [NeZero (d * r)]
+    (χ : DirichletCharacter ℂ r) (V : Finset ℤ) (a : ℝ → ℂ) :
+    let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
+    let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
+    let U := S.image (fun k ↦ k / (d : ℤ))
+    (∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
+      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))) =
+      (∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)) *
+        gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) := by
+  intro ρ S U
+  let F (k : ℤ) := a ((k : ℝ) / (d * r : ℕ)) *
+    gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))
+  have hsum : (∑ k ∈ S, F k) = ∑ j ∈ U, F (j * d) :=
+    cgl_frequency_gcd_reindex V d F
+  rw [show _ = ∑ k ∈ S, F k from rfl, hsum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hj
+  have hg := (Finset.mem_filter.mp hk).2
+  have hg' := (cgl_frequency_gcd_eq k).symm.trans hg
+  have hmul : k / (d : ℤ) * d = k :=
+    Int.ediv_mul_cancel (Int.natCast_dvd.mpr (hg' ▸ Nat.gcd_dvd_right _ _))
+  have hG := cgl_gauss_factor_at_reduced_mod χ (k / (d : ℤ)) (hmul.symm ▸ hg)
+  have hd : 0 < d := Nat.pos_of_dvd_of_pos (dvd_mul_right d r) (NeZero.pos (d * r))
+  dsimp only [F]
+  rw [hG, hmul, (cgl_frequency_gcd_reduce k hg').2, Nat.mul_div_cancel_left r hd, mul_assoc]
+
+/-- A nonzero representative Gauss factor in a gcd block forces the character
+to lift from the modulus divided by that gcd. -/
+theorem cgl_factorsThrough_gauss_block {d r : ℕ} [NeZero (d * r)]
+    (ρ : DirichletCharacter ℂ (d * r))
+    (hG : gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) ≠ 0) :
+    ρ.FactorsThrough r := by
+  refine factorsThrough_of_gaussSum_ne_zero _ (dvd_mul_left r d) ?_ hG
+  rw [AddChar.mulShift_mulShift, ← Nat.cast_mul, ZMod.natCast_self, AddChar.mulShift_zero]
+
+/-- A frequency equal to the removed factor makes the standard additive
+character descend to the reduced modulus. -/
+theorem cgl_stdAddChar_reduce {d r : ℕ} [NeZero (d * r)] [NeZero r]
+    (a : ZMod (d * r)) :
+    ZMod.stdAddChar.mulShift (d : ZMod (d * r)) a = ZMod.stdAddChar (a.cast : ZMod r) := by
+  have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr
+    (fun h ↦ NeZero.ne (d * r) (by rw [h, zero_mul]))
+  rw [← ZMod.natCast_zmod_val a, AddChar.mulShift_apply,
+    ZMod.cast_natCast (dvd_mul_left r d), ← Nat.cast_mul,
+    ← Int.cast_natCast (R := ZMod (d * r)), ← Int.cast_natCast (R := ZMod r),
+    ZMod.stdAddChar_coe, ZMod.stdAddChar_coe]
+  push_cast
+  congr 1
+  rw [show 2 * (Real.pi : ℂ) * Complex.I * ((d : ℂ) * a.val) =
+    (d : ℂ) * (2 * (Real.pi : ℂ) * Complex.I * a.val) by ring, mul_div_mul_left _ _ hd]
+
+/-- A Gauss sum can be summed on the unit group because a multiplicative
+character vanishes outside that group. -/
+private theorem cgl_gauss_sum_units {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (e : AddChar (ZMod q) ℂ) :
+    gaussSum χ e = ∑ u : (ZMod q)ˣ, χ u * e u := by
+  classical
+  symm
+  apply Fintype.sum_of_injective (fun u : (ZMod q)ˣ ↦ (u : ZMod q)) Units.val_injective
+  · intro a ha
+    have hn : ¬IsUnit a := fun h ↦ ha ⟨h.unit, h.unit_spec⟩
+    rw [MulChar.map_nonunit _ hn, zero_mul]
+  · intro u
+    rfl
+
+/-- The representative Gauss sum of a lifted character is the reduced
+standard Gauss sum times the size of the unit-reduction kernel. -/
+theorem cgl_gauss_representative_eq {d r : ℕ} [NeZero (d * r)] [NeZero r]
+    (χ : DirichletCharacter ℂ r) :
+    let hd : r ∣ d * r := dvd_mul_left r d
+    let u := ZMod.unitsMap hd
+    let C := (Finset.univ.filter fun a ↦ u a = 1).card
+    gaussSum (DirichletCharacter.changeLevel hd χ) (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) =
+      (C : ℂ) * gaussSum χ ZMod.stdAddChar := by
+  classical
+  intro hd u C
+  rw [cgl_gauss_sum_units, cgl_gauss_sum_units]
+  have hf (a : (ZMod (d * r))ˣ) : ((u a : (ZMod r)ˣ) : ZMod r) = (a.val.cast : ZMod r) := by
+    rfl
+  simp only [DirichletCharacter.changeLevel_eq_cast_of_dvd, cgl_stdAddChar_reduce, ← hf]
+  rw [← Finset.sum_fiberwise_of_maps_to (t := Finset.univ)
+    (fun a (_ : a ∈ Finset.univ) ↦ Finset.mem_univ (u a))]
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  have hcard : (Finset.univ.filter fun a ↦ u a = b).card = C :=
+    MonoidHom.card_fiber_eq_of_mem_range u (ZMod.unitsMap_surjective hd b)
+      (ZMod.unitsMap_surjective hd 1)
+  calc
+    _ = ∑ _ ∈ Finset.univ.filter (fun a ↦ u a = b), χ b * ZMod.stdAddChar b := by
+      refine Finset.sum_congr rfl fun a ha ↦ ?_
+      rw [(Finset.mem_filter.mp ha).2]
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, hcard]
+
+/-- The size of the unit-reduction kernel times the reduced totient equals
+the original totient, by counting all fibers of the reduction map. -/
+theorem cgl_units_reduction_count {d r : ℕ} [NeZero (d * r)] [NeZero r] :
+    let u := ZMod.unitsMap (dvd_mul_left r d)
+    (Finset.univ.filter (fun a ↦ u a = 1)).card * r.totient = (d * r).totient := by
+  classical
+  intro u
+  let C := (Finset.univ.filter (fun a ↦ u a = 1)).card
+  rw [← ZMod.card_units_eq_totient r, ← ZMod.card_units_eq_totient (d * r)]
+  calc
+    _ = ∑ _ : (ZMod r)ˣ, C := by
+      rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+      exact Nat.mul_comm _ _
+    _ = ∑ b : (ZMod r)ˣ, (Finset.univ.filter fun a ↦ u a = b).card := by
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      exact (MonoidHom.card_fiber_eq_of_mem_range u
+        (ZMod.unitsMap_surjective (dvd_mul_left r d) b)
+        (ZMod.unitsMap_surjective (dvd_mul_left r d) 1)).symm
+    _ = _ := by
+      rw [Finset.sum_card_fiberwise_eq_card_filter]
+      simp only [Finset.mem_univ, Finset.filter_true, Finset.card_univ]
+
+/-- The energy of a frequency gcd block factors into the squared size of
+the unit-reduction kernel, the reduced Gauss norm, and the reduced Fourier sum. -/
+theorem cgl_gauss_block_norm_reduced {d r : ℕ} [NeZero (d * r)] [NeZero r]
+    (χ : DirichletCharacter ℂ r) (V : Finset ℤ) (a : ℝ → ℂ) :
+    let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
+    let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
+    let U := S.image (fun k ↦ k / (d : ℤ))
+    let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
+    ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
+      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2 =
+      (C : ℝ) ^ 2 * ‖gaussSum χ ZMod.stdAddChar‖ ^ 2 *
+        ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 := by
+  intro ρ S U C
+  rw [cgl_gauss_block_reduced χ V a, cgl_gauss_representative_eq χ]
+  simp only [norm_mul, Complex.norm_natCast, mul_pow]
+  exact mul_comm _ _
+
+/-- Parseval for the unnormalized standard Fourier transform on a residue ring. -/
+private theorem cgl_zmod_parseval {q : ℕ} [NeZero q] (f : ZMod q → ℂ) :
+    (∑ k : ZMod q, ‖∑ a : ZMod q, f a * ZMod.stdAddChar (k * a)‖ ^ 2) =
+      (q : ℝ) * ∑ a : ZMod q, ‖f a‖ ^ 2 := by
+  classical
+  let e := ZMod.stdAddChar (N := q)
+  let P (a b k : ZMod q) := (f a * star (f b)) * e ((a - b) * k)
+  have he (a : ZMod q) : star (e a) = e (-a) := by
+    change (starRingEnd ℂ) (↑(ZMod.toCircle a) : ℂ) = ↑(ZMod.toCircle (-a))
+    rw [AddChar.map_neg_eq_inv, Circle.coe_inv_eq_conj]
+  have ho (t : ZMod q) : (∑ k : ZMod q, e (t * k)) = if t = 0 then (q : ℂ) else 0 := by
+    by_cases h : t = 0
+    · simp only [h, zero_mul, AddChar.map_zero_eq_one, Finset.sum_const,
+        Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one, ite_true]
+    · rw [ite_eq_right h]
+      exact AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar q h)
+  apply Complex.ofReal_injective
+  simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_natCast,
+    Complex.ofReal_pow, ← Complex.mul_conj']
+  calc
+    _ = ∑ k : ZMod q, ∑ a : ZMod q, ∑ b : ZMod q, P a b k := by
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      change (∑ a : ZMod q, f a * e (k * a)) * star (∑ b : ZMod q, f b * e (k * b)) = _
+      rw [star_sum, Finset.sum_mul]
+      simp only [Finset.mul_sum, star_mul, he]
+      refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+      dsimp only [P]
+      rw [sub_mul, sub_eq_add_neg, AddChar.map_add_eq_mul, mul_comm a k, mul_comm b k]
+      ring
+    _ = ∑ a : ZMod q, ∑ b : ZMod q, ∑ k : ZMod q, P a b k := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+    _ = _ := by
+      conv_rhs => rw [Finset.mul_sum]
+      conv_lhs =>
+        simp only [P, ← Finset.mul_sum, ho, sub_eq_zero, mul_ite, mul_zero,
+          Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+      exact Finset.sum_congr rfl fun a _ ↦ mul_comm _ _
+
+/-- The squared norm of the standard Gauss sum is at most the modulus
+for every Dirichlet character. Unit frequencies have the same norm, so
+their energy alone already costs one totient times the squared norm. -/
+theorem cgl_standard_gauss_norm_sq_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
+    ‖gaussSum χ ZMod.stdAddChar‖ ^ 2 ≤ (q : ℝ) := by
+  classical
+  let G (k : ZMod q) := ‖gaussSum χ (ZMod.stdAddChar.mulShift k)‖ ^ 2
+  have hp : (∑ k : ZMod q, G k) = (q : ℝ) * ∑ a : ZMod q, ‖χ a‖ ^ 2 :=
+    cgl_zmod_parseval χ
+  have hmass : (∑ a : ZMod q, ‖χ a‖ ^ 2) = (Fintype.card (ZMod q)ˣ : ℝ) := by
+    rw [← show (∑ _ : (ZMod q)ˣ, (1 : ℝ)) = (Fintype.card (ZMod q)ˣ : ℝ) by
+      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]]
+    symm
+    apply Fintype.sum_of_injective (fun u : (ZMod q)ˣ ↦ (u : ZMod q)) Units.val_injective
+    · intro a ha
+      have hn : ¬IsUnit a := fun h ↦ ha ⟨h.unit, h.unit_spec⟩
+      rw [MulChar.map_nonunit χ hn, norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)]
+    · intro u
+      rw [χ.unit_norm_eq_one, one_pow]
+  have hunit (u : (ZMod q)ˣ) : G u = ‖gaussSum χ ZMod.stdAddChar‖ ^ 2 := by
+    dsimp only [G]
+    rw [gaussSum_mulShift_eq, norm_mul, DirichletCharacter.unit_norm_eq_one, one_mul]
+  let U : Finset (ZMod q) := Finset.univ.image (fun u : (ZMod q)ˣ ↦ (u : ZMod q))
+  have hle := Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.subset_univ U) (f := G) (fun _ _ _ ↦ sq_nonneg _)
+  rw [show U = Finset.univ.image (fun u : (ZMod q)ˣ ↦ (u : ZMod q)) from rfl,
+    Finset.sum_image (Units.val_injective.injOn), hp, hmass] at hle
+  simp only [hunit, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hle
+  have hcard : 0 < (Fintype.card (ZMod q)ˣ : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  rw [mul_comm (q : ℝ)] at hle
+  exact le_of_mul_le_mul_left hle hcard
+
+/-- Bound the Gauss factor in a reduced frequency block by the reduced modulus. -/
+theorem cgl_gauss_block_norm_le_reduced {d r : ℕ} [NeZero (d * r)] [NeZero r]
+    (χ : DirichletCharacter ℂ r) (V : Finset ℤ) (a : ℝ → ℂ) :
+    let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
+    let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
+    let U := S.image (fun k ↦ k / (d : ℤ))
+    let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
+    ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
+      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2 ≤
+      (C : ℝ) ^ 2 * (r : ℝ) *
+        ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 := by
+  intro ρ S U C
+  rw [cgl_gauss_block_norm_reduced χ V a]
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (cgl_standard_gauss_norm_sq_le χ) (sq_nonneg _)) (sq_nonneg _)
+
+/-- A bound for reduced Fourier sums controls a gcd block of any character.
+If the representative Gauss sum vanishes, the whole block vanishes. -/
+theorem cgl_gauss_block_le_of_reduced {d r : ℕ} [NeZero (d * r)] [NeZero r]
+    (ρ : DirichletCharacter ℂ (d * r)) (V : Finset ℤ) (a : ℝ → ℂ)
+    {B : ℝ} (hB : 0 ≤ B) :
+    let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
+    let U := S.image (fun k ↦ k / (d : ℤ))
+    let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
+    (∀ χ : DirichletCharacter ℂ r, ρ = DirichletCharacter.changeLevel (dvd_mul_left r d) χ →
+      ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 ≤ B) →
+    ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
+      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2 ≤
+      (C : ℝ) ^ 2 * (r : ℝ) * B := by
+  intro S U C h
+  by_cases hG : gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) = 0
+  · have hz (k : ℤ) (hk : k ∈ S) :
+        gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r))) = 0 := by
+      apply norm_eq_zero.mp
+      rw [cgl_gauss_norm_frequency_gcd, (Finset.mem_filter.mp hk).2, hG, norm_zero]
+    rw [Finset.sum_eq_zero (fun k hk ↦ by rw [hz k hk, mul_zero]), norm_zero,
+      zero_pow (by decide : (2 : ℕ) ≠ 0)]
+    exact mul_nonneg (mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _)) hB
+  · obtain ⟨hd, χ, hχ⟩ := cgl_factorsThrough_gauss_block ρ hG
+    have hχ' : ρ = DirichletCharacter.changeLevel (dvd_mul_left r d) χ := hχ
+    refine (congrArg (fun θ : DirichletCharacter ℂ (d * r) ↦
+        ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
+          gaussSum θ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2) hχ').le.trans ?_
+    exact (cgl_gauss_block_norm_le_reduced χ V a).trans
+      (mul_le_mul_of_nonneg_left (h χ hχ') (mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _)))
+
+/-- Every fiber of reduction on units embeds into the quotient range of
+length `d`, by taking the integer quotient of its least residue by `r`. -/
+theorem cgl_units_reduction_fiber_le {d r : ℕ} [NeZero (d * r)] [NeZero r]
+    (b : (ZMod r)ˣ) :
+    (Finset.univ.filter (fun a ↦ ZMod.unitsMap (dvd_mul_left r d) a = b)).card ≤ d := by
+  classical
+  let u := ZMod.unitsMap (dvd_mul_left r d)
+  let S := Finset.univ.filter (fun a ↦ u a = b)
+  change S.card ≤ d
+  refine (Finset.card_le_card_of_injOn (s := S) (t := Finset.range d)
+    (fun a : (ZMod (d * r))ˣ ↦ a.val.val / r) ?_ ?_).trans_eq (Finset.card_range d)
+  · intro a _
+    exact Finset.mem_range.mpr
+      ((Nat.div_lt_iff_lt_mul (NeZero.pos r)).mpr (ZMod.val_lt a.val))
+  · intro a ha c hc he
+    change a.val.val / r = c.val.val / r at he
+    have hres (x : (ZMod (d * r))ˣ) (hx : x ∈ S) : x.val.val % r = b.val.val := by
+      have hu : (x.val.cast : ZMod r) = b.val :=
+        congrArg Units.val (Finset.mem_filter.mp hx).2
+      rw [← ZMod.natCast_zmod_val x.val, ZMod.cast_natCast (dvd_mul_left r d)] at hu
+      exact (ZMod.val_natCast r x.val.val).symm.trans (congrArg ZMod.val hu)
+    apply Units.val_injective
+    apply ZMod.val_injective
+    calc
+      _ = r * (a.val.val / r) + a.val.val % r := (Nat.div_add_mod _ _).symm
+      _ = r * (c.val.val / r) + c.val.val % r := by rw [he, hres a ha, hres c hc]
+      _ = _ := Nat.div_add_mod _ _
+
+/-- With Poisson normalization the reduced Fourier energy costs at most
+the reciprocal of the reduced modulus. -/
+theorem cgl_gauss_block_normalized_le {d r : ℕ} [NeZero (d * r)] [NeZero r]
+    (ρ : DirichletCharacter ℂ (d * r)) (V : Finset ℤ) (a : ℝ → ℂ)
+    {B : ℝ} (hB : 0 ≤ B) :
+    let S := V.filter (fun k : ℤ ↦ (d * r).gcd (k : ZMod (d * r)).val = d)
+    let U := S.image (fun k ↦ k / (d : ℤ))
+    (∀ χ : DirichletCharacter ℂ r, ρ = DirichletCharacter.changeLevel (dvd_mul_left r d) χ →
+      ‖∑ j ∈ U, a ((j : ℝ) / r) * χ⁻¹ (j : ZMod r)‖ ^ 2 ≤ B) →
+    ‖∑ k ∈ S, a ((k : ℝ) / (d * r : ℕ)) *
+      gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod (d * r)))‖ ^ 2 /
+        ((d * r : ℕ) : ℝ) ^ 2 ≤ B / (r : ℝ) := by
+  intro S U h
+  let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
+  have hC : (C : ℝ) ≤ d := Nat.cast_le.mpr (cgl_units_reduction_fiber_le (d := d) (r := r) 1)
+  have hb := cgl_gauss_block_le_of_reduced ρ V a hB h
+  have hd : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr
+    (fun hz ↦ NeZero.ne (d * r) (by rw [hz, zero_mul]))
+  have hr : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne r)
+  have hc : (C : ℝ) ^ 2 * (r : ℝ) * B ≤ (d : ℝ) ^ 2 * (r : ℝ) * B :=
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Nat.cast_nonneg _) hC 2)
+        (Nat.cast_nonneg _)) hB
+  refine (div_le_div_of_nonneg_right (hb.trans hc) (sq_nonneg _)).trans_eq ?_
+  rw [Nat.cast_mul]
+  field_simp [hd, hr]
+
 /-- A shifted primitive Gauss sum has squared norm bounded by the
 conductor, with equality precisely at unit frequencies. -/
 theorem primitive_shifted_gauss_normSq_le {q : ℕ} [NeZero q] (hq : 1 < q)
