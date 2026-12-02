@@ -7327,8 +7327,8 @@ private theorem complex_energy_of_prefix (c : ℕ → ℂ) {U X : ℕ} (hU : 0 <
 /-- Evaluate the Graham coefficient energy on a tail starting at any
 positive cutoff. This keeps the lower endpoint of an individual block
 instead of replacing it by the first possible detector index. -/
-theorem mixed_coeff_local_tail_le {U V N L X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
-    (hL : 0 < L) (hLX : L ≤ X) {σ : ℝ} (hσ : 1 / 2 < σ) :
+theorem mixed_coeff_local_tail_le {U V N L X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hL : 0 < L)
+    (hLX : L ≤ X) {σ : ℝ} (hσ : 1 / 2 < σ) :
     let w := fun n ↦ (Arithmetic.grahamWeight U V n : ℂ)
     let A := Real.log ((V : ℝ) / U) ^ 2 * (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ^ 3
     (∑ n ∈ Finset.Ioc L X, ‖prefixWeightCoeff w N V n * (n : ℂ) ^ (-(σ : ℂ))‖ ^ 2) ≤
