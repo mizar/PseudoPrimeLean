@@ -23,6 +23,15 @@ has no dependence on a precomputed table. -/
 noncomputable def complexFalling (w : ℂ) (n : ℕ) : ℂ :=
   ∏ j ∈ Finset.range n, (w - j)
 
+/-- The empty falling product is one. -/
+theorem complexFalling_zero (w : ℂ) : complexFalling w 0 = 1 := by
+  rw [complexFalling, Finset.range_zero, Finset.prod_empty]
+
+/-- Extending the falling product adds the factor `w - n`. -/
+theorem complexFalling_succ (w : ℂ) (n : ℕ) :
+    complexFalling w (n + 1) = complexFalling w n * (w - n) := by
+  rw [complexFalling, Finset.prod_range_succ, complexFalling]
+
 /-- On the slit plane, the `n`-th complex derivative of `z ↦ z^w` is the
 falling product times `z^(w-n)`. Induction differentiates the locally valid
 formula and uses the principal-power derivative on the slit plane. -/
