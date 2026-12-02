@@ -18,6 +18,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import PseudoPrime.Analysis.ComplexCpowDerivatives
+import PseudoPrime.Analysis.MidpointQuadrature
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FixedLevelHybrid
 public import PseudoPrime.NumberTheory.Heilbronn.DivisorPowerBounds
 
@@ -5870,6 +5871,1186 @@ theorem scaled_phase_fourier_height_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc
     exact
       scaled_phase_fourier_sqrt_le w hz hL (abs_pos.mp (zero_lt_one.trans (lt_of_not_ge ht))) ξ f hf
         w' hw hw' hC hD hamp hder
+
+/-- Frequencies with the same sign as the height difference cannot be
+stationary on the cutoff. Their slopes dominate both frequency and height. -/
+theorem cgl_logFourier_same_sign_slope {t v y : ℝ} (hy : y ∈ Set.Icc (1 : ℝ) 2)
+    (hsgn : 0 ≤ t * v) :
+    |t| / 2 + |2 * Real.pi * v| ≤ |deriv (logFourierPhase t v) y| := by
+  have hy₀ := zero_lt_one.trans_le hy.1
+  rw [(hasDerivAt_logFourierPhase t v hy₀).deriv, ← neg_add', abs_neg]
+  have hp : 0 ≤ 2 * Real.pi := mul_nonneg zero_le_two Real.pi_pos.le
+  have ha : |t * y⁻¹ + 2 * Real.pi * v| = |t * y⁻¹| + |2 * Real.pi * v| := by
+    apply (abs_add_eq_add_abs_iff _ _).2
+    rcases mul_nonneg_iff.mp hsgn with h | h
+    · exact Or.inl ⟨mul_nonneg h.1 (inv_nonneg.mpr hy₀.le), mul_nonneg hp h.2⟩
+    · exact Or.inr ⟨mul_nonpos_of_nonpos_of_nonneg h.1 (inv_nonneg.mpr hy₀.le),
+        mul_nonpos_of_nonneg_of_nonpos hp h.2⟩
+  rw [ha, ← div_eq_mul_inv, abs_div, abs_of_pos hy₀]
+  exact add_le_add (div_le_div_of_nonneg_left (abs_nonneg _) hy₀ hy.2) le_rfl
+
+/-- On the same-sign frequencies, one integration by parts gives inverse
+decay in the sum of the height difference and the Fourier slope. -/
+theorem cgl_logFourier_same_sign_le {t v C D : ℝ} (hsgn : 0 ≤ t * v)
+    (hpos : 0 < |t| / 2 + |2 * Real.pi * v|) (w w' : ℝ → ℂ)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
+      (4 * C + D) / (|t| / 2 + |2 * Real.pi * v|) := by
+  simpa only [show (2 : ℝ) - 1 = 1 by norm_num only, mul_one] using
+    logFourier_far_bound (by norm_num only : (1 : ℝ) ≤ 2) hpos
+      (fun _ hx ↦ zero_lt_one.trans_le hx.1)
+      (fun _ hx ↦ cgl_logFourier_same_sign_slope hx hsgn) w w' hw hw' hC hamp hder
+
+/-- The scaled Fourier coefficient has inverse-slope decay at nonzero
+frequencies of the same sign as the height difference. -/
+theorem cgl_scaled_fourier_same_sign_le (w : ℝ → ℝ)
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) {L C D t ξ : ℝ} (hL : 0 < L)
+    (hsgn : 0 ≤ t * ξ) (hξ : ξ ≠ 0) (f : SchwartzMap ℝ ℂ)
+    (hf : ∀ x : ℝ, f x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-(t * Real.log x) : ℝ) * Complex.I))
+    (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    ‖(FourierTransform.fourier f : ℝ → ℂ) ξ‖ ≤
+      L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * (L * ξ)|)) := by
+  have hs : 0 ≤ t * (L * ξ) := by
+    rw [mul_left_comm]
+    exact mul_nonneg hL.le hsgn
+  have hp : 0 < |t| / 2 + |2 * Real.pi * (L * ξ)| :=
+    add_pos_of_nonneg_of_pos (div_nonneg (abs_nonneg _) zero_le_two)
+      (abs_pos.mpr (mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) (mul_ne_zero hL.ne' hξ)))
+  rw [scaled_phase_fourier_integral w hz hL t ξ f hf]
+  simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hL.le, Complex.norm_exp,
+    Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero, Real.exp_zero,
+    mul_one]
+  exact mul_le_mul_of_nonneg_left
+    (cgl_logFourier_same_sign_le hs hp _ w' hw hw' hC hamp hder) hL.le
+
+/-- At a positive stationary center the rescaled phase has the
+frequency-independent profile `t * (z - 1 - log z)`. -/
+theorem cgl_phase_at_stationary_scale {t v y z : ℝ} (hy : 0 < y) (hz : 0 < z)
+    (hstat : -(2 * Real.pi * v) * y = t) :
+    logFourierPhase t v (y * z) =
+      logFourierPhase t v y + t * (z - 1 - Real.log z) := by
+  unfold logFourierPhase
+  rw [Real.log_mul hy.ne' hz.ne']
+  linear_combination (z - 1) * hstat
+
+/-- At opposite nonzero slopes the stationary value separates the frequency
+dependence into `t * log |v|` and a term depending only on the height. -/
+theorem cgl_phase_stationary_value {t v : ℝ} (h : t * v < 0) :
+    let y := -t / (2 * Real.pi * v)
+    0 < y ∧ -(2 * Real.pi * v) * y = t ∧
+      logFourierPhase t v y =
+        t * (1 - Real.log |t| + Real.log (2 * Real.pi) + Real.log |v|) := by
+  intro y
+  have hπ : 0 < 2 * Real.pi := mul_pos zero_lt_two Real.pi_pos
+  have ht : t ≠ 0 := left_ne_zero_of_mul h.ne
+  have hv : v ≠ 0 := right_ne_zero_of_mul h.ne
+  have hy : 0 < y := by
+    rcases mul_neg_iff.mp h with h' | h'
+    · exact div_pos_of_neg_of_neg (neg_neg_of_pos h'.1) (mul_neg_of_pos_of_neg hπ h'.2)
+    · exact div_pos (neg_pos.mpr h'.1) (mul_pos hπ h'.2)
+  have he : -(2 * Real.pi * v) * y = t := by
+    dsimp only [y]
+    field_simp [hπ.ne', hv]
+  refine ⟨hy, he, ?_⟩
+  have hratio : y = |t| / ((2 * Real.pi) * |v|) := by
+    have he' : |y| = |t| / ((2 * Real.pi) * |v|) := by
+      dsimp only [y]
+      rw [abs_div, abs_neg, abs_mul (2 * Real.pi) v, abs_of_pos hπ]
+    rwa [abs_of_pos hy] at he'
+  have hl : Real.log y = Real.log |t| - (Real.log (2 * Real.pi) + Real.log |v|) := by
+    rw [hratio, Real.log_div (abs_ne_zero.mpr ht) (mul_ne_zero hπ.ne' (abs_ne_zero.mpr hv)),
+      Real.log_mul hπ.ne' (abs_ne_zero.mpr hv)]
+  unfold logFourierPhase
+  rw [hl]
+  linear_combination he
+
+/-- Factor the stationary value out of the cutoff integral. The remaining
+phase is the universal profile evaluated at the ratio to the stationary center. -/
+theorem cgl_stationary_integral_factor {t v : ℝ} (h : t * v < 0) (w : ℝ → ℂ) :
+    let y := -t / (2 * Real.pi * v)
+    let p := t * (1 - Real.log |t| + Real.log (2 * Real.pi) + Real.log |v|)
+    (∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) =
+      Complex.exp ((p : ℂ) * Complex.I) *
+        ∫ x in (1 : ℝ)..2,
+          w x * Complex.exp (((t * (x / y - 1 - Real.log (x / y)) : ℝ) : ℂ) * Complex.I) := by
+  intro y p
+  obtain ⟨hy, hs, hp⟩ := cgl_phase_stationary_value h
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro x hx
+  rw [Set.uIcc_of_le (show (1 : ℝ) ≤ 2 by norm_num only)] at hx
+  have hx₀ := zero_lt_one.trans_le hx.1
+  have he := cgl_phase_at_stationary_scale hy (div_pos hx₀ hy) hs
+  rw [mul_div_cancel₀ _ hy.ne', hp] at he
+  change logFourierPhase t v x = p + t * (x / y - 1 - Real.log (x / y)) at he
+  dsimp only
+  rw [he, Complex.ofReal_add, add_mul, Complex.exp_add]
+  ring
+
+/-- On the half-unit neighborhood of one, the stationary profile has a
+quadratic term and a cubic error bounded by twice the cube of the displacement. -/
+theorem cgl_stationary_profile_error {u : ℝ} (hu : |u| ≤ 1 / 2) :
+    |u - Real.log (1 + u) - u ^ 2 / 2| ≤ 2 * |u| ^ 3 := by
+  have h := Real.abs_log_sub_add_sum_range_le (x := -u)
+    (by rw [abs_neg]; exact hu.trans_lt (by norm_num only)) 2
+  norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.cast_zero, Nat.cast_one,
+    zero_add, one_add_one_eq_two, pow_one, div_one, neg_sq, sub_neg_eq_add, abs_neg] at h
+  have he : u - Real.log (1 + u) - u ^ 2 / 2 =
+      -(-u + u ^ 2 / 2 + Real.log (1 + u)) := by ring
+  rw [he, abs_neg]
+  refine h.trans ?_
+  have hp : 0 < 1 - |u| := by linarith only [hu]
+  apply (div_le_iff₀ hp).2
+  have hden : 1 ≤ 2 * (1 - |u|) := by linarith only [hu]
+  calc
+    _ = |u| ^ 3 * 1 := by rw [mul_one]
+    _ ≤ |u| ^ 3 * (2 * (1 - |u|)) :=
+      mul_le_mul_of_nonneg_left hden (pow_nonneg (abs_nonneg _) _)
+    _ = _ := by ring
+
+/-- Replace the centered exponential by its quadratic oscillation with
+pointwise error at most twice the cubic displacement times the height. -/
+theorem cgl_stationary_exp_error (t : ℝ) {u : ℝ} (hu : |u| ≤ 1 / 2) :
+    ‖Complex.exp (Complex.I * (t * (u - Real.log (1 + u)) : ℝ)) -
+      Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))‖ ≤ 2 * |t| * |u| ^ 3 := by
+  let a := t * (u - Real.log (1 + u))
+  let b := t * (u ^ 2 / 2)
+  have he : Complex.exp (Complex.I * (a : ℂ)) - Complex.exp (Complex.I * (b : ℂ)) =
+      Complex.exp (Complex.I * (b : ℂ)) *
+        (Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1) := by
+    rw [mul_sub, ← Complex.exp_add, Complex.ofReal_sub, ← mul_add, mul_one]
+    congr 2
+    ring
+  change ‖Complex.exp (Complex.I * (a : ℂ)) - Complex.exp (Complex.I * (b : ℂ))‖ ≤ _
+  rw [he, norm_mul, Complex.norm_exp, Complex.mul_re, Complex.I_re, Complex.I_im,
+    Complex.ofReal_im, zero_mul, one_mul, sub_zero, Real.exp_zero, one_mul]
+  refine (Real.norm_exp_I_mul_ofReal_sub_one_le (x := a - b)).trans ?_
+  rw [Real.norm_eq_abs, show a - b = t * (u - Real.log (1 + u) - u ^ 2 / 2) by
+    dsimp only [a, b]; ring, abs_mul]
+  calc
+    _ ≤ |t| * (2 * |u| ^ 3) :=
+      mul_le_mul_of_nonneg_left (cgl_stationary_profile_error hu) (abs_nonneg _)
+    _ = _ := by ring
+
+/-- Integrate the quadratic approximation on a centered interval with bounded
+amplitude. The error is proportional to the fourth power of its radius. -/
+theorem cgl_stationary_integral_error (t : ℝ) {δ C : ℝ} (hδ : 0 ≤ δ) (hδ₂ : δ ≤ 1 / 2)
+    (hC : 0 ≤ C) (w : ℝ → ℂ) (hw : Continuous w) (hamp : ∀ u ∈ Set.Icc (-δ) δ, ‖w u‖ ≤ C) :
+    let a (u : ℝ) := w u * Complex.exp (Complex.I * (t * (u - Real.log (1 + u)) : ℝ))
+    let b (u : ℝ) := w u * Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))
+    ‖(∫ u in (-δ)..δ, a u) - (∫ u in (-δ)..δ, b u)‖ ≤ 4 * C * |t| * δ ^ 4 := by
+  intro a b
+  have hab : -δ ≤ δ := neg_le_self hδ
+  have hlog : ContinuousOn (fun u : ℝ ↦ Real.log (1 + u)) (Set.uIcc (-δ) δ) :=
+    (continuous_const.add continuous_id).continuousOn.log (fun u hu ↦ by
+      rw [Set.uIcc_of_le hab] at hu
+      have h := hu.1
+      change (1 : ℝ) + u ≠ 0
+      linarith only [h, hδ₂])
+  have ha : ContinuousOn a (Set.uIcc (-δ) δ) :=
+    hw.continuousOn.mul (Complex.continuous_exp.continuousOn.comp
+      (continuous_const.continuousOn.mul (Complex.continuous_ofReal.continuousOn.comp
+        (continuous_const.continuousOn.mul (continuous_id.continuousOn.sub hlog))
+        (Set.mapsTo_univ _ _)))
+      (Set.mapsTo_univ _ _))
+  have hb : Continuous b :=
+    hw.mul (Complex.continuous_exp.comp (continuous_const.mul
+      (Complex.continuous_ofReal.comp (continuous_const.mul ((continuous_id.pow 2).div_const 2)))))
+  rw [← intervalIntegral.integral_sub ha.intervalIntegrable (hb.intervalIntegrable (-δ) δ)]
+  have hbound (u : ℝ) (hu : u ∈ Set.uIoc (-δ) δ) : ‖a u - b u‖ ≤ C * (2 * |t| * δ ^ 3) := by
+    have hu' := Set.uIoc_subset_uIcc hu
+    rw [Set.uIcc_of_le hab] at hu'
+    have huδ : |u| ≤ δ := abs_le.mpr hu'
+    dsimp only [a, b]
+    rw [← mul_sub, norm_mul]
+    refine mul_le_mul (hamp u hu') ((cgl_stationary_exp_error t (huδ.trans hδ₂)).trans ?_)
+      (norm_nonneg _) hC
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) huδ 3)
+      (mul_nonneg zero_le_two (abs_nonneg _))
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const hbound).trans_eq ?_
+  rw [abs_of_nonneg (sub_nonneg.mpr hab)]
+  ring
+
+/-- On a cutoff subinterval at distance at least `δ` from the stationary
+point, integration by parts bounds the integral by the inverse minimum slope. -/
+theorem cgl_stationary_outer_le {t v y a b δ C D : ℝ}
+    (hy : y ∈ Set.Icc (1 : ℝ) 2) (hs : deriv (logFourierPhase t v) y = 0)
+    (ht : t ≠ 0) (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) (hδ : 0 < δ)
+    (hgap : ∀ x ∈ Set.Icc a b, δ ≤ |x - y|) (w w' : ℝ → ℂ)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
+      (4 * C + D * (b - a)) / (|t| * δ / 4) := by
+  have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 :=
+    fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
+  have hgrad (x : ℝ) (hx : x ∈ Set.Icc a b) :
+      |t| * δ / 4 ≤ |deriv (logFourierPhase t v) x| := by
+    have h := logFourier_slope_separation t v hy (hsub hx)
+    rw [hs, sub_zero] at h
+    exact (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (hgap x hx) (abs_nonneg _)) (by norm_num only)).trans h
+  exact logFourier_far_bound hab
+    (div_pos (mul_pos (abs_pos.mpr ht) hδ) (by norm_num only))
+    (fun _ hx ↦ zero_lt_one.trans_le (hsub hx).1) hgrad w w'
+    (fun x hx ↦ hw x (hsub hx)) (hw'.mono hsub) hC
+    (fun x hx ↦ hamp x (hsub hx)) (fun x hx ↦ hder x (hsub hx))
+
+/-- Restrict a cutoff integral to the interval of radius `δ` about an
+interior stationary point. The two omitted intervals are bounded together. -/
+theorem cgl_stationary_neighborhood_le {t v y δ C D : ℝ}
+    (h₁ : 1 ≤ y - δ) (h₂ : y + δ ≤ 2) (hδ : 0 < δ)
+    (hs : deriv (logFourierPhase t v) y = 0) (ht : t ≠ 0)
+    (w w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    let F (x : ℝ) := w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)
+    ‖(∫ x in (1 : ℝ)..2, F x) - (∫ x in (y - δ)..(y + δ), F x)‖ ≤
+      (8 * C + D) / (|t| * δ / 4) := by
+  intro F
+  have hy : y ∈ Set.Icc (1 : ℝ) 2 :=
+    ⟨by linarith only [h₁, hδ], by linarith only [h₂, hδ]⟩
+  have hl := cgl_stationary_outer_le hy hs ht h₁ le_rfl (by linarith only [h₂, hδ]) hδ
+    (fun x hx ↦ le_trans (by linarith only [hx.2] : δ ≤ -(x - y)) (neg_le_abs _))
+    w w' hw hw' hC hamp hder
+  have hr := cgl_stationary_outer_le hy hs ht h₂ (by linarith only [h₁, hδ]) le_rfl hδ
+    (fun x hx ↦ le_trans (by linarith only [hx.1] : δ ≤ x - y) (le_abs_self _))
+    w w' hw hw' hC hamp hder
+  have hc : ContinuousOn F (Set.Icc 1 2) := by
+    refine (fun x hx ↦ ?_)
+    have hx₀ : 0 < x := zero_lt_one.trans_le hx.1
+    apply ContinuousAt.continuousWithinAt
+    exact (hw x hx).continuousAt.mul (hasDerivAt_logFourierExp t v hx₀).continuousAt
+  have hi {a b : ℝ} (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) :
+      IntervalIntegrable F MeasureTheory.volume a b := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le hab]
+    exact hc.mono (fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩)
+  have hm : y - δ ≤ y + δ := by linarith only [hδ]
+  have hleft := hi h₁ le_rfl (hm.trans h₂)
+  have hmid := hi hm h₁ h₂
+  have hright := hi h₂ (h₁.trans hm) le_rfl
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hleft.trans hmid) hright,
+    ← intervalIntegral.integral_add_adjacent_intervals hleft hmid, add_right_comm,
+    add_sub_cancel_right]
+  refine (norm_add_le _ _).trans ((add_le_add hl hr).trans ?_)
+  rw [← add_div]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  have hlen : y - δ - 1 + (2 - (y + δ)) ≤ 1 := by linarith only [hδ]
+  nlinarith only [mul_le_mul_of_nonneg_left hlen hD]
+
+/-- Combine the quadratic approximation near an interior stationary point
+with the inverse-slope bounds for the two outer intervals. -/
+theorem cgl_stationary_quadratic_le {t v δ C D : ℝ} (h : t * v < 0)
+    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
+    (w w' : ℝ → ℂ) (hc : Continuous w)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    let y := -t / (2 * Real.pi * v)
+    let p := logFourierPhase t v y
+    1 ≤ y - y * δ → y + y * δ ≤ 2 →
+    ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
+        (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+          (∫ u in (-δ)..δ,
+            w (y + y * u) * Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))‖ ≤
+      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) := by
+  intro y p h₁ h₂
+  obtain ⟨hy, hsy, _⟩ := cgl_phase_stationary_value h
+  change 0 < y at hy
+  change -(2 * Real.pi * v) * y = t at hsy
+  have hs : deriv (logFourierPhase t v) y = 0 := by
+    rw [(hasDerivAt_logFourierPhase t v hy).deriv, ← hsy]
+    rw [neg_mul, neg_mul, neg_neg, mul_assoc, mul_inv_cancel₀ hy.ne', mul_one, sub_self]
+  have ho := cgl_stationary_neighborhood_le h₁ h₂ (mul_pos hy hδ) hs
+    (left_ne_zero_of_mul h.ne) w w' hw hw' hC hD hamp hder
+  let W (u : ℝ) := w (y + y * u)
+  have hW : ∀ u ∈ Set.Icc (-δ) δ, ‖W u‖ ≤ C := by
+    intro u hu
+    exact hamp _ ⟨by
+      have hp := mul_le_mul_of_nonneg_left hu.1 hy.le
+      linarith only [hp, h₁], by
+      have hp := mul_le_mul_of_nonneg_left hu.2 hy.le
+      linarith only [hp, h₂]⟩
+  have hn := cgl_stationary_integral_error t hδ.le hδ₂ hC W
+    (hc.comp (continuous_const.add (continuous_const.mul continuous_id))) hW
+  let F (x : ℝ) := w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)
+  let a (u : ℝ) := W u * Complex.exp (Complex.I * (t * (u - Real.log (1 + u)) : ℝ))
+  have he :
+      (∫ x in (y - y * δ)..(y + y * δ), F x) =
+        (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) * ∫ u in (-δ)..δ, a u := by
+    conv_lhs =>
+      rw [show y - y * δ = y + y * (-δ) by ring, ← intervalIntegral.smul_integral_comp_add_mul,
+        Complex.real_smul]
+    rw [mul_assoc]
+    apply congrArg (fun z : ℂ ↦ (y : ℂ) * z)
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro u hu
+    rw [Set.uIcc_of_le (neg_le_self hδ.le)] at hu
+    have hu₀ : 0 < 1 + u := by linarith only [hu.1, hδ₂]
+    have hphase := cgl_phase_at_stationary_scale hy hu₀ hsy
+    rw [show y * (1 + u) = y + y * u by ring,
+      show 1 + u - 1 = u by ring] at hphase
+    change logFourierPhase t v (y + y * u) = p + t * (u - Real.log (1 + u)) at hphase
+    dsimp only [F, a, W]
+    rw [hphase, Complex.ofReal_add, add_mul, Complex.exp_add, mul_left_comm,
+      mul_comm (↑(t * (u - Real.log (1 + u))) : ℂ) Complex.I]
+  refine (norm_sub_le_norm_sub_add_norm_sub _ (∫ x in (y - y * δ)..(y + y * δ), F x) _).trans ?_
+  apply add_le_add ho
+  rw [he, ← mul_sub, norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hy.le,
+    Complex.norm_exp, Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul,
+    sub_zero, Real.exp_zero, mul_one]
+  exact mul_le_mul_of_nonneg_left hn hy.le
+
+/-- Freeze the amplitude of the centered quadratic oscillation at the
+stationary point. The error is quadratic in the relative radius. -/
+theorem cgl_quadratic_amplitude_error {t y δ D : ℝ} (hy : 0 < y) (hδ : 0 ≤ δ)
+    (h₁ : 1 ≤ y - y * δ) (h₂ : y + y * δ ≤ 2) (hD : 0 ≤ D)
+    (w w' : ℝ → ℂ) (hc : Continuous w)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    let e (u : ℝ) := Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))
+    ‖(∫ u in (-δ)..δ, w (y + y * u) * e u) - w y * (∫ u in (-δ)..δ, e u)‖ ≤
+      2 * D * y * δ ^ 2 := by
+  intro e
+  have hab : -δ ≤ δ := neg_le_self hδ
+  have hyδ : 0 ≤ y * δ := mul_nonneg hy.le hδ
+  have hyI : y ∈ Set.Icc (1 : ℝ) 2 := ⟨by linarith only [h₁, hyδ], by linarith only [h₂, hyδ]⟩
+  have he : Continuous e :=
+    Complex.continuous_exp.comp (continuous_const.mul
+      (Complex.continuous_ofReal.comp (continuous_const.mul ((continuous_id.pow 2).div_const 2))))
+  have ha : Continuous (fun u ↦ w (y + y * u) * e u) :=
+    (hc.comp (continuous_const.add (continuous_const.mul continuous_id))).mul he
+  have hb : Continuous (fun u ↦ w y * e u) := continuous_const.mul he
+  rw [← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_sub (ha.intervalIntegrable (-δ) δ)
+      (hb.intervalIntegrable (-δ) δ)]
+  have hpoint (u : ℝ) (hu : u ∈ Set.uIoc (-δ) δ) :
+      ‖w (y + y * u) * e u - w y * e u‖ ≤ D * (y * δ) := by
+    have hu' := Set.uIoc_subset_uIcc hu
+    rw [Set.uIcc_of_le hab] at hu'
+    have hx : y + y * u ∈ Set.Icc (1 : ℝ) 2 := ⟨by
+      have h := mul_le_mul_of_nonneg_left hu'.1 hy.le
+      linarith only [h, h₁], by
+      have h := mul_le_mul_of_nonneg_left hu'.2 hy.le
+      linarith only [h, h₂]⟩
+    have h := (convex_Icc (1 : ℝ) 2).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun x hx ↦ (hw x hx).hasDerivWithinAt) hder hyI hx
+    rw [← sub_mul, norm_mul]
+    have hen : ‖e u‖ = 1 := by
+      simp only [e, Complex.norm_exp, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
+        zero_mul, mul_zero, sub_zero, Real.exp_zero]
+    rw [hen, mul_one]
+    refine h.trans ?_
+    rw [add_sub_cancel_left, Real.norm_eq_abs, abs_mul, abs_of_pos hy]
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (abs_le.mpr hu') hy.le) hD
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const hpoint).trans_eq ?_
+  rw [abs_of_nonneg (sub_nonneg.mpr hab)]
+  ring
+
+/-- Approximate the cutoff integral by the stationary phase times the
+amplitude at the stationary center and a truncated Fresnel integral. -/
+theorem cgl_stationary_fresnel_le {t v δ C D : ℝ} (h : t * v < 0)
+    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
+    (w w' : ℝ → ℂ) (hc : Continuous w)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    let y := -t / (2 * Real.pi * v)
+    let p := logFourierPhase t v y
+    1 ≤ y - y * δ → y + y * δ ≤ 2 →
+    ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
+        (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+          (w y * ∫ u in (-δ)..δ, Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))‖ ≤
+      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
+        y * (2 * D * y * δ ^ 2) := by
+  intro y p h₁ h₂
+  have hy : 0 < y := (cgl_phase_stationary_value h).1
+  let e (u : ℝ) := Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))
+  let K : ℂ := (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I)
+  have hq := cgl_stationary_quadratic_le h hδ hδ₂ w w' hc hw hw' hC hD hamp hder h₁ h₂
+  have hf := cgl_quadratic_amplitude_error (t := t) hy hδ.le h₁ h₂ hD w w' hc hw hder
+  refine (norm_sub_le_norm_sub_add_norm_sub _ (K * ∫ u in (-δ)..δ, w (y + y * u) * e u) _).trans ?_
+  apply add_le_add hq
+  change ‖K * _ - K * _‖ ≤ _
+  rw [← mul_sub, norm_mul]
+  have hK : ‖K‖ = y := by
+    simp only [K, norm_mul, Complex.norm_real, Real.norm_of_nonneg hy.le, Complex.norm_exp,
+      Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero,
+      Real.exp_zero, mul_one]
+  rw [hK]
+  exact mul_le_mul_of_nonneg_left hf hy.le
+
+/-- The quadratic phase has derivative `i t x` times the oscillation. -/
+private theorem cgl_hasDerivAt_quadratic_exp (t x : ℝ) :
+    HasDerivAt (fun u : ℝ ↦ Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))
+      (Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ)) *
+        (Complex.I * ((t * x : ℝ) : ℂ))) x := by
+  have h := (((hasDerivAt_pow 2 x).div_const 2).const_mul t).ofReal_comp.const_mul Complex.I
+  convert (Complex.hasDerivAt_exp _).comp x h using 1 <;>
+    norm_num only [Function.comp_def, Nat.cast_ofNat, Nat.reduceSub, pow_one,
+      mul_div_cancel_left₀, two_ne_zero]
+
+/-- Differentiate the complex quadratic exponential, including damping. -/
+private theorem cgl_hasDerivAt_complex_quad (z : ℂ) (x : ℝ) :
+    HasDerivAt (fun u : ℝ ↦ Complex.exp (z * (u ^ 2 / 2 : ℝ)))
+      (Complex.exp (z * (x ^ 2 / 2 : ℝ)) * (z * (x : ℂ))) x := by
+  have h := ((hasDerivAt_pow 2 x).div_const 2).ofReal_comp.const_mul z
+  convert (Complex.hasDerivAt_exp _).comp x h using 1 <;>
+    norm_num only [Function.comp_def, Nat.cast_ofNat, Nat.reduceSub, pow_one,
+      mul_div_cancel_left₀, two_ne_zero]
+
+/-- A nonpositive real part gives a uniform tail bound for the quadratic exponential. -/
+theorem cgl_quadratic_tail_le {z : ℂ} {a b : ℝ} (hz : z ≠ 0) (hzr : z.re ≤ 0)
+    (ha : 0 < a) (hab : a ≤ b) :
+    ‖∫ x in a..b, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤
+      2 * ‖z‖⁻¹ * a⁻¹ := by
+  let e (x : ℝ) := Complex.exp (z * (x ^ 2 / 2 : ℝ))
+  let c := z⁻¹
+  let z₀ (x : ℝ) := c * (x⁻¹ : ℝ)
+  let g (x : ℝ) := c * ((x ^ 2)⁻¹ : ℝ) * e x
+  have hx (x : ℝ) (hx : x ∈ Set.uIcc a b) : 0 < x := by
+    rw [Set.uIcc_of_le hab] at hx
+    exact ha.trans_le hx.1
+  have he : Continuous e :=
+    continuous_iff_continuousAt.mpr fun x ↦ (cgl_hasDerivAt_complex_quad z x).continuousAt
+  have hg : ContinuousOn g (Set.uIcc a b) :=
+    (continuous_const.continuousOn.mul (Complex.continuous_ofReal.continuousOn.comp
+      ((continuous_id.pow 2).continuousOn.inv₀ (fun x h ↦ pow_ne_zero _ (hx x h).ne'))
+      (Set.mapsTo_univ _ _))).mul he.continuousOn
+  have hd (x : ℝ) (h : x ∈ Set.uIcc a b) :
+      HasDerivAt (fun y ↦ z₀ y * e y) (e x - g x) x := by
+    have hz := (hasDerivAt_inv (hx x h).ne').ofReal_comp.const_mul c
+    convert hz.mul (cgl_hasDerivAt_complex_quad z x) using 1
+    dsimp only [z₀, e, g, c]
+    push_cast
+    field_simp [hz, Complex.ofReal_ne_zero.mpr (hx x h).ne']
+    ring
+  have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((he.intervalIntegrable a b).sub hg.intervalIntegrable)
+  rw [intervalIntegral.integral_sub (he.intervalIntegrable a b) hg.intervalIntegrable] at hi
+  have hsum : (∫ x in a..b, e x) = z₀ b * e b - z₀ a * e a + ∫ x in a..b, g x :=
+    eq_add_of_sub_eq hi
+  have hnorm (x : ℝ) : ‖e x‖ ≤ 1 := by
+    rw [show e x = Complex.exp (z * (x ^ 2 / 2 : ℝ)) from rfl, Complex.norm_exp,
+      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero,
+      ← Real.exp_zero]
+    exact Real.exp_le_exp.mpr
+      (mul_nonpos_of_nonpos_of_nonneg hzr (div_nonneg (sq_nonneg _) zero_le_two))
+  have hc : ‖c‖ = ‖z‖⁻¹ := norm_inv _
+  have hends (x : ℝ) (hp : 0 < x) : ‖z₀ x * e x‖ ≤ ‖z‖⁻¹ * x⁻¹ := by
+    rw [norm_mul]
+    refine (mul_le_mul_of_nonneg_left (hnorm x) (norm_nonneg _)).trans_eq ?_
+    dsimp only [z₀]
+    rw [mul_one, norm_mul, hc, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hp.le)]
+  have hg' :
+      (∫ x in a..b, ‖g x‖) ≤ ‖z‖⁻¹ * (a⁻¹ - b⁻¹) := by
+    let k (x : ℝ) := ‖z‖⁻¹ * (x ^ 2)⁻¹
+    have hki : ContinuousOn k (Set.uIcc a b) :=
+      continuous_const.continuousOn.mul
+        ((continuous_id.pow 2).continuousOn.inv₀ (fun x h ↦ pow_ne_zero _ (hx x h).ne'))
+    have hgi (x : ℝ) (h : x ∈ Set.Icc a b) : ‖g x‖ ≤ k x := by
+      dsimp only [g, k]
+      rw [norm_mul, norm_mul, hc, Complex.norm_real,
+        Real.norm_of_nonneg (inv_nonneg.mpr (sq_nonneg _))]
+      exact (mul_le_mul_of_nonneg_left (hnorm x)
+        (mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (inv_nonneg.mpr (sq_nonneg _)))).trans_eq
+          (mul_one _)
+    refine (intervalIntegral.integral_mono_on hab hg.norm.intervalIntegrable hki.intervalIntegrable
+      hgi).trans_eq ?_
+    rw [show (∫ x in a..b, k x) = ∫ x in a..b, ‖z‖⁻¹ * (x ^ 2)⁻¹ from rfl,
+      intervalIntegral.integral_const_mul]
+    apply congrArg (fun v : ℝ ↦ ‖z‖⁻¹ * v)
+    have h' := integral_zpow (a := a) (b := b) (n := -2)
+      (Or.inr ⟨by decide, fun h ↦ (lt_irrefl 0) (hx 0 h)⟩)
+    norm_num only [Int.reduceNeg, Int.reduceAdd, Int.cast_neg, Int.cast_ofNat,
+      zpow_neg, zpow_natCast, Nat.cast_ofNat, zpow_one, pow_one] at h'
+    convert h' using 1
+    · apply intervalIntegral.integral_congr
+      intro x _
+      norm_num only [zpow_ofNat]
+    · ring
+  change ‖∫ x in a..b, e x‖ ≤ _
+  rw [hsum]
+  refine (norm_add_le _ _).trans ((add_le_add (norm_sub_le _ _)
+    (intervalIntegral.norm_integral_le_integral_norm hab)).trans ?_)
+  refine (add_le_add (add_le_add (hends b (ha.trans_le hab)) (hends a ha)) hg').trans ?_
+  linarith only
+/-- For imaginary quadratic coefficient the general tail bound depends
+only on the absolute height. -/
+theorem cgl_fresnel_tail_le {t a b : ℝ} (ht : t ≠ 0) (ha : 0 < a) (hab : a ≤ b) :
+    ‖∫ x in a..b, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤
+      2 * |t|⁻¹ * a⁻¹ := by
+  have h := cgl_quadratic_tail_le (z := Complex.I * (t : ℂ))
+    (mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr ht))
+    (by simp only [Complex.mul_re, Complex.I_re, Complex.ofReal_im, mul_zero, zero_mul,
+      sub_zero, le_refl]) ha hab
+  simpa only [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+    Complex.ofReal_mul, mul_assoc] using h
+
+/-- The one-sided improper Fresnel integral converges. Its difference
+from the integral truncated at a positive endpoint satisfies the same tail bound. -/
+theorem exists_cgl_fresnel_limit {t : ℝ} (ht : t ≠ 0) :
+    let e (x : ℝ) := Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))
+    ∃ I : ℂ, Filter.Tendsto (fun b : ℝ ↦ ∫ x in (0 : ℝ)..b, e x) Filter.atTop (nhds I) ∧
+      ∀ a > 0, ‖I - ∫ x in (0 : ℝ)..a, e x‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
+  intro e
+  let F (b : ℝ) := ∫ x in (0 : ℝ)..b, e x
+  have he : Continuous e :=
+    continuous_iff_continuousAt.mpr fun x ↦ (cgl_hasDerivAt_quadratic_exp t x).continuousAt
+  have htail {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) : ‖F b - F a‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
+    have heq := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
+      (he.intervalIntegrable 0 a)
+      (he.intervalIntegrable a b)
+    change F a + (∫ x in a..b, e x) = F b at heq
+    rw [← heq, add_sub_cancel_left]
+    exact cgl_fresnel_tail_le ht ha hab
+  have hc : Cauchy (Filter.map F Filter.atTop) := by
+    refine Metric.cauchy_iff.mpr ⟨inferInstance, ?_⟩
+    intro ε hε
+    have hsmall : Filter.Tendsto (fun a : ℝ ↦ 2 * |t|⁻¹ * a⁻¹) Filter.atTop (nhds 0) := by
+      simpa only [mul_zero] using tendsto_inv_atTop_zero.const_mul (2 * |t|⁻¹)
+    obtain ⟨A, hA⟩ := Filter.eventually_atTop.mp ((tendsto_order.mp hsmall).2 ε hε)
+    let B := max 1 A
+    refine ⟨F '' Set.Ici B, ?_, ?_⟩
+    · exact Filter.mem_map.mpr ((Filter.eventually_ge_atTop B).mono fun x hx ↦ ⟨x, hx, rfl⟩)
+    · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+      have ha₀ := zero_lt_one.trans_le ((le_max_left 1 A).trans ha)
+      have hb₀ := zero_lt_one.trans_le ((le_max_left 1 A).trans hb)
+      cases le_total a b with
+      | inl hab =>
+        rw [dist_comm, dist_eq_norm]
+        exact (htail ha₀ hab).trans_lt (hA a ((le_max_right 1 A).trans ha))
+      | inr hba =>
+        rw [dist_eq_norm]
+        exact (htail hb₀ hba).trans_lt (hA b ((le_max_right 1 A).trans hb))
+  obtain ⟨I, hI⟩ := CompleteSpace.complete hc
+  refine ⟨I, hI, fun a ha ↦ ?_⟩
+  have hl : Filter.Tendsto (fun b ↦ ‖F b - F a‖) Filter.atTop (nhds ‖I - F a‖) :=
+    ((show Filter.Tendsto F Filter.atTop (nhds I) from hI).sub tendsto_const_nhds).norm
+  exact le_of_tendsto hl ((Filter.eventually_ge_atTop a).mono fun _ hab ↦ htail ha hab)
+
+/-- The symmetric Fresnel limit has truncation error at most twice the
+one-sided error, by evenness of the quadratic oscillation. -/
+theorem exists_cgl_fresnel_symmetric_limit {t : ℝ} (ht : t ≠ 0) :
+    let e (x : ℝ) := Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))
+    ∃ I : ℂ, Filter.Tendsto (fun b : ℝ ↦ ∫ x in (-b)..b, e x) Filter.atTop (nhds I) ∧
+      ∀ a > 0, ‖I - ∫ x in (-a)..a, e x‖ ≤ 4 * |t|⁻¹ * a⁻¹ := by
+  intro e
+  obtain ⟨I, hI, htI⟩ := exists_cgl_fresnel_limit ht
+  have he : Continuous e :=
+    continuous_iff_continuousAt.mpr fun x ↦ (cgl_hasDerivAt_quadratic_exp t x).continuousAt
+  have hs (b : ℝ) : (∫ x in (-b)..b, e x) = (2 : ℂ) * (∫ x in (0 : ℝ)..b, e x) := by
+    have hn := intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := b) e
+    simp only [e, neg_sq, neg_zero] at hn
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (he.intervalIntegrable (-b) 0) (he.intervalIntegrable 0 b)]
+    rw [← hn, two_mul]
+  refine ⟨2 * I, ?_, ?_⟩
+  · simpa only [hs] using hI.const_mul (2 : ℂ)
+  · intro a ha
+    rw [hs, ← mul_sub, norm_mul, Complex.norm_ofNat]
+    calc
+      _ ≤ 2 * (2 * |t|⁻¹ * a⁻¹) := mul_le_mul_of_nonneg_left (htI a ha) zero_le_two
+      _ = _ := by ring
+
+/-- For a strictly damped quadratic exponential, its one-sided Gaussian
+value differs from the truncated integral by the uniform quadratic tail. -/
+theorem cgl_damped_gaussian_tail_le {z : ℂ} (hz : z.re < 0) {a : ℝ} (ha : 0 < a) :
+    ‖((Real.pi : ℂ) / (-z / 2)) ^ (1 / 2 : ℂ) / 2 -
+      ∫ x in (0 : ℝ)..a, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤ 2 * ‖z‖⁻¹ * a⁻¹ := by
+  let e (x : ℝ) := Complex.exp (z * (x ^ 2 / 2 : ℝ))
+  have hb : 0 < (-z / 2).re := by
+    rw [← Complex.ofReal_ofNat 2, Complex.div_ofReal_re, Complex.neg_re]
+    linarith only [hz]
+  have he (x : ℝ) : Complex.exp (-(-z / 2) * (x : ℂ) ^ 2) = e x := by
+    dsimp only [e]
+    rw [Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_ofNat]
+    congr 1
+    ring
+  have hInt : MeasureTheory.Integrable e MeasureTheory.volume := by
+    simpa only [he] using integrable_cexp_neg_mul_sq hb
+  have hValue :
+      (∫ x in Set.Ioi (0 : ℝ), e x) = ((Real.pi : ℂ) / (-z / 2)) ^ (1 / 2 : ℂ) / 2 := by
+    simpa only [he] using integral_gaussian_complex_Ioi hb
+  have hlim := MeasureTheory.intervalIntegral_tendsto_integral_Ioi 0 hInt.integrableOn
+    (Filter.tendsto_id : Filter.Tendsto (fun b : ℝ ↦ b) Filter.atTop Filter.atTop)
+  rw [hValue] at hlim
+  refine le_of_tendsto (hlim.sub tendsto_const_nhds).norm ?_
+  filter_upwards [Filter.eventually_ge_atTop a] with b hab
+  have hadd := intervalIntegral.integral_add_adjacent_intervals (a := (0 : ℝ)) (b := a) (c := b)
+    hInt.intervalIntegrable hInt.intervalIntegrable
+  change ‖(∫ x in (0 : ℝ)..b, e x) - ∫ x in (0 : ℝ)..a, e x‖ ≤ _
+  rw [← hadd, add_sub_cancel_left]
+  exact cgl_quadratic_tail_le (fun h ↦ hz.ne (congrArg Complex.re h)) hz.le ha hab
+
+/-- The damped Gaussian truncation bound is independent of the positive
+damping parameter when the imaginary coefficient is fixed and nonzero. -/
+theorem cgl_fresnel_damping_tail_le {t ε a : ℝ} (ht : t ≠ 0) (hε : 0 < ε) (ha : 0 < a) :
+    let z := Complex.I * (t : ℂ) - (ε : ℂ)
+    ‖((Real.pi : ℂ) / (-z / 2)) ^ (1 / 2 : ℂ) / 2 -
+      ∫ x in (0 : ℝ)..a, Complex.exp (z * (x ^ 2 / 2 : ℝ))‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
+  intro z
+  have hzr : z.re < 0 := by
+    simpa only [z, Complex.sub_re, Complex.mul_re, Complex.I_re, Complex.ofReal_re,
+      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, zero_sub, neg_lt_zero] using hε
+  have hzi : z.im = t := by
+    simp only [z, Complex.sub_im, Complex.mul_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_im, Complex.ofReal_re, zero_mul, one_mul, zero_add, sub_zero]
+  have hn := Complex.abs_im_le_norm z
+  rw [hzi] at hn
+  exact (cgl_damped_gaussian_tail_le hzr ha).trans
+    (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (inv_anti₀ (abs_pos.mpr ht) hn) zero_le_two)
+      (inv_nonneg.mpr ha.le))
+
+/-- The complex Gaussian formula extends continuously across any nonzero
+purely imaginary quadratic coefficient. -/
+private theorem cgl_gaussian_value_continuousAt {z : ℂ} (hz : z.im ≠ 0) :
+    ContinuousAt (fun w : ℂ ↦ ((Real.pi : ℂ) / (-w / 2)) ^ (1 / 2 : ℂ) / 2) z := by
+  let b (w : ℂ) := -w / 2
+  have hbim : (b z).im ≠ 0 := by
+    dsimp only [b]
+    rw [← Complex.ofReal_ofNat 2, Complex.div_ofReal_im, Complex.neg_im]
+    exact div_ne_zero (neg_ne_zero.mpr hz) two_ne_zero
+  have hb₀ : b z ≠ 0 := fun h ↦ hbim (by rw [h, Complex.zero_im])
+  have hslit : (Real.pi : ℂ) / b z ∈ Complex.slitPlane := by
+    apply Complex.mem_slitPlane_iff.mpr
+    right
+    rw [Complex.div_im, Complex.ofReal_im, Complex.ofReal_re, zero_mul, zero_div, zero_sub]
+    exact neg_ne_zero.mpr (div_ne_zero (mul_ne_zero Real.pi_ne_zero hbim)
+      (fun h ↦ hb₀ (Complex.normSq_eq_zero.mp h)))
+  have hb : Continuous b := (continuous_id (X := ℂ)).neg.div_const (2 : ℂ)
+  let f (w : ℂ) := (Real.pi : ℂ) / b w
+  have hf : ContinuousAt f z :=
+    ContinuousAt.div (f := fun _ : ℂ ↦ (Real.pi : ℂ)) (g := b)
+      continuousAt_const (hb.continuousAt (x := z)) hb₀
+  have hg : ContinuousAt (fun w : ℂ ↦ (f w) ^ (1 / 2 : ℂ)) z :=
+    (continuousAt_cpow_const (b := (1 / 2 : ℂ)) hslit).tendsto.comp hf.tendsto
+  change ContinuousAt (fun w : ℂ ↦ (f w) ^ (1 / 2 : ℂ) / 2) z
+  exact hg.div_const (2 : ℂ)
+
+/-- The one-sided Fresnel limit is the boundary value of the complex
+Gaussian integral as positive damping tends to zero. -/
+theorem cgl_fresnel_limit_value {t : ℝ} (ht : t ≠ 0) :
+    let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ) / 2
+    Filter.Tendsto
+      (fun b : ℝ ↦ ∫ x in (0 : ℝ)..b, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ)))
+      Filter.atTop (nhds G) := by
+  intro G
+  let z (ε : ℝ) := Complex.I * (t : ℂ) - (ε : ℂ)
+  let H (ε : ℝ) := ((Real.pi : ℂ) / (-z ε / 2)) ^ (1 / 2 : ℂ) / 2
+  let F (a ε : ℝ) := ∫ x in (0 : ℝ)..a, Complex.exp (z ε * (x ^ 2 / 2 : ℝ))
+  have hz : Continuous z := continuous_const.sub Complex.continuous_ofReal
+  have hz₀ : z 0 = Complex.I * (t : ℂ) := by
+    simp only [z, Complex.ofReal_zero, sub_zero]
+  have hzi : (z 0).im ≠ 0 := by
+    rw [hz₀, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_im, Complex.ofReal_re,
+      zero_mul, one_mul, zero_add]
+    exact ht
+  have hH : ContinuousAt H 0 :=
+    (cgl_gaussian_value_continuousAt hzi).comp (hz.continuousAt (x := 0))
+  have hF (a : ℝ) : Continuous (F a) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun ε x : ℝ ↦ Complex.exp (z ε * (x ^ 2 / 2 : ℝ)))
+      (Complex.continuous_exp.comp
+        ((hz.comp continuous_fst).mul
+          (Complex.continuous_ofReal.comp ((continuous_snd.pow 2).div_const 2)))) 0 a
+  have hclose (a : ℝ) (ha : 0 < a) : ‖H 0 - F a 0‖ ≤ 2 * |t|⁻¹ * a⁻¹ := by
+    have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
+    refine le_of_tendsto (x := nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      ((hH.sub (hF a).continuousAt).norm.tendsto.mono_left nhdsWithin_le_nhds) ?_
+    filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with ε hε
+    exact cgl_fresnel_damping_tail_le ht hε ha
+  obtain ⟨I, hI, _⟩ := exists_cgl_fresnel_limit ht
+  have hFi : Filter.Tendsto (fun a ↦ F a 0) Filter.atTop (nhds I) := by
+    simpa only [F, hz₀, Complex.ofReal_mul, mul_assoc] using hI
+  have hzero : ‖H 0 - I‖ ≤ 0 := by
+    refine le_of_tendsto_of_tendsto (tendsto_const_nhds.sub hFi).norm
+      (by simpa only [mul_zero] using tendsto_inv_atTop_zero.const_mul (2 * |t|⁻¹)) ?_
+    exact (Filter.eventually_ge_atTop (1 : ℝ)).mono fun a ha ↦ hclose a (zero_lt_one.trans_le ha)
+  have hEq : H 0 = I := sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hzero (norm_nonneg _)))
+  have hG : H 0 = G := by dsimp only [H, G]; rw [hz₀]
+  rwa [← hEq, hG] at hI
+
+/-- The explicit one-sided value and its quantitative truncation bound. -/
+theorem cgl_fresnel_value_tail_le {t a : ℝ} (ht : t ≠ 0) (ha : 0 < a) :
+    ‖((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ) / 2 -
+      ∫ x in (0 : ℝ)..a, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤
+      2 * |t|⁻¹ * a⁻¹ := by
+  obtain ⟨I, hI, htail⟩ := exists_cgl_fresnel_limit ht
+  have he := tendsto_nhds_unique (cgl_fresnel_limit_value ht) hI
+  rw [he]
+  exact htail a ha
+
+/-- The explicit symmetric Fresnel value approximates the integral on a
+symmetric finite interval with the sum of the two one-sided tail bounds. -/
+theorem cgl_fresnel_symmetric_tail_le {t a : ℝ} (ht : t ≠ 0) (ha : 0 < a) :
+    ‖((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ) -
+      ∫ x in (-a)..a, Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))‖ ≤
+      4 * |t|⁻¹ * a⁻¹ := by
+  let e (x : ℝ) := Complex.exp (Complex.I * (t * (x ^ 2 / 2) : ℝ))
+  have hc : Continuous e :=
+    continuous_iff_continuousAt.mpr fun x ↦ (cgl_hasDerivAt_quadratic_exp t x).continuousAt
+  have hs : (∫ x in (-a)..a, e x) = (2 : ℂ) * (∫ x in (0 : ℝ)..a, e x) := by
+    have hn := intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := a) e
+    simp only [e, neg_sq, neg_zero] at hn
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hc.intervalIntegrable (-a) 0) (hc.intervalIntegrable 0 a), ← hn, two_mul]
+  let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
+  change ‖G - ∫ x in (-a)..a, e x‖ ≤ _
+  rw [hs, show G - 2 * (∫ x in (0 : ℝ)..a, e x) =
+    2 * (G / 2 - ∫ x in (0 : ℝ)..a, e x) by ring, norm_mul, Complex.norm_ofNat]
+  calc
+    _ ≤ 2 * (2 * |t|⁻¹ * a⁻¹) :=
+      mul_le_mul_of_nonneg_left (cgl_fresnel_value_tail_le ht ha) zero_le_two
+    _ = _ := by ring
+
+/-- Replace the truncated Fresnel integral in the interior stationary
+phase estimate by its explicit complex Gaussian boundary value. -/
+theorem cgl_stationary_main_term_le {t v δ C D : ℝ} (h : t * v < 0)
+    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2)
+    (w w' : ℝ → ℂ) (hc : Continuous w)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    let y := -t / (2 * Real.pi * v)
+    let p := logFourierPhase t v y
+    let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
+    1 ≤ y - y * δ → y + y * δ ≤ 2 →
+    ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
+        (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+          (w y * G)‖ ≤
+      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
+        y * (2 * D * y * δ ^ 2) + y * C * (4 * |t|⁻¹ * δ⁻¹) := by
+  intro y p G h₁ h₂
+  have hy : 0 < y := (cgl_phase_stationary_value h).1
+  have hz : 0 ≤ y * δ := mul_nonneg hy.le hδ.le
+  have hyI : y ∈ Set.Icc (1 : ℝ) 2 :=
+    ⟨by linarith only [h₁, hz], by linarith only [h₂, hz]⟩
+  let K := (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I)
+  let I := ∫ u in (-δ)..δ, Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ))
+  have hf := cgl_stationary_fresnel_le h hδ hδ₂ w w' hc hw hw' hC hD hamp hder h₁ h₂
+  refine (norm_sub_le_norm_sub_add_norm_sub _ (K * (w y * I)) _).trans ?_
+  apply add_le_add hf
+  change ‖K * (w y * I) - K * (w y * G)‖ ≤ _
+  rw [← mul_sub, ← mul_sub, norm_mul K, norm_mul (w y), norm_sub_rev I G]
+  have hK : ‖K‖ = y := by
+    simp only [K, norm_mul, Complex.norm_real, Real.norm_of_nonneg hy.le, Complex.norm_exp,
+      Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero,
+      Real.exp_zero, mul_one]
+  rw [hK, ← mul_assoc]
+  exact mul_le_mul (mul_le_mul_of_nonneg_left (hamp y hyI) hy.le)
+    (cgl_fresnel_symmetric_tail_le (left_ne_zero_of_mul h.ne) hδ)
+    (norm_nonneg _) (mul_nonneg hy.le hC)
+
+/-- Near a zero of the cutoff amplitude, the first derivative controls the
+oscillatory integral by the distance to the zero times the interval length. -/
+private theorem cgl_cutoff_zero_integral_le {t v a b c R D : ℝ}
+    (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) (hc : c ∈ Set.Icc (1 : ℝ) 2)
+    (hR : ∀ x ∈ Set.Icc a b, |x - c| ≤ R) (hD : 0 ≤ D)
+    (w w' : ℝ → ℂ) (hzero : w c = 0)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
+      D * R * (b - a) := by
+  have hp (x : ℝ) (hx : x ∈ Set.uIoc a b) :
+      ‖w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤ D * R := by
+    have hx' := Set.uIoc_subset_uIcc hx
+    rw [Set.uIcc_of_le hab] at hx'
+    have h := (convex_Icc (1 : ℝ) 2).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun x hx ↦ (hw x hx).hasDerivWithinAt) hder hc ⟨ha.trans hx'.1, hx'.2.trans hb⟩
+    rw [hzero, sub_zero, Real.norm_eq_abs] at h
+    simp only [norm_mul, Complex.norm_exp, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
+      mul_zero, zero_mul, sub_zero, Real.exp_zero, mul_one]
+    exact h.trans (mul_le_mul_of_nonneg_left (hR x hx') hD)
+  exact (intervalIntegral.norm_integral_le_of_norm_le_const hp).trans_eq
+    (by rw [abs_of_nonneg (sub_nonneg.mpr hab)])
+
+/-- The distance from a stationary center controls the slope at any positive
+point, even if the center lies outside the cutoff. -/
+theorem cgl_stationary_slope_eq {t v y x : ℝ} (hx : 0 < x)
+    (hsy : -(2 * Real.pi * v) * y = t) :
+    |deriv (logFourierPhase t v) x| = |2 * Real.pi * v| * |x - y| / x := by
+  rw [(hasDerivAt_logFourierPhase t v hx).deriv]
+  have he : -(t * x⁻¹) - 2 * Real.pi * v = -(2 * Real.pi * v * (x - y) / x) := by
+    rw [← hsy]
+    field_simp [hx.ne']
+    ring
+  rw [he, abs_neg, abs_div, abs_mul, abs_of_pos hx]
+
+/-- A cutoff subinterval separated from the stationary center by `δ` has
+inverse-slope decay. This applies to exterior as well as interior centers. -/
+theorem cgl_stationary_distance_le {t v y a b δ C D : ℝ}
+    (hsy : -(2 * Real.pi * v) * y = t) (hv : v ≠ 0)
+    (hab : a ≤ b) (ha : 1 ≤ a) (hb : b ≤ 2) (hδ : 0 < δ)
+    (hgap : ∀ x ∈ Set.Icc a b, δ ≤ |x - y|) (w w' : ℝ → ℂ)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
+      (4 * C + D * (b - a)) / (|2 * Real.pi * v| * δ / 2) := by
+  have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 :=
+    fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
+  have hx₀ (x : ℝ) (hx : x ∈ Set.Icc a b) : 0 < x := zero_lt_one.trans_le (hsub hx).1
+  have hgrad (x : ℝ) (hx : x ∈ Set.Icc a b) :
+      |2 * Real.pi * v| * δ / 2 ≤ |deriv (logFourierPhase t v) x| := by
+    rw [cgl_stationary_slope_eq (hx₀ x hx) hsy]
+    calc
+      _ ≤ |2 * Real.pi * v| * |x - y| / 2 :=
+        div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (hgap x hx) (abs_nonneg _)) zero_le_two
+      _ ≤ _ :=
+        div_le_div_of_nonneg_left (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (hx₀ x hx) (hsub hx).2
+  have hs : 0 < |2 * Real.pi * v| :=
+    abs_pos.mpr (mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hv)
+  exact logFourier_far_bound hab (div_pos (mul_pos hs hδ) zero_lt_two) hx₀ hgrad w w'
+    (fun x hx ↦ hw x (hsub hx)) (hw'.mono hsub) hC
+    (fun x hx ↦ hamp x (hsub hx)) (fun x hx ↦ hder x (hsub hx))
+
+/-- Bound the endpoint contribution for a stationary center near or beyond
+an endpoint. The center may lie outside the support of the cutoff. -/
+theorem cgl_stationary_edge_distance_le {t v y δ C D : ℝ}
+    (hsy : -(2 * Real.pi * v) * y = t) (hv : v ≠ 0)
+    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2) (hedge : y ≤ 1 + δ ∨ 2 - δ ≤ y)
+    (w w' : ℝ → ℂ) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
+      4 * D * δ ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * δ / 2) := by
+  let F (x : ℝ) := w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)
+  have hcont : ContinuousOn F (Set.Icc 1 2) := by
+    intro x hx
+    apply ContinuousAt.continuousWithinAt
+    exact (hw x hx).continuousAt.mul
+      (hasDerivAt_logFourierExp t v (zero_lt_one.trans_le hx.1)).continuousAt
+  have hsplit {b : ℝ} (hb : b ∈ Set.Icc (1 : ℝ) 2) :
+      ‖∫ x in (1 : ℝ)..2, F x‖ ≤ ‖∫ x in (1 : ℝ)..b, F x‖ + ‖∫ x in b..2, F x‖ := by
+    have hi₁ : IntervalIntegrable F MeasureTheory.volume 1 b := by
+      apply ContinuousOn.intervalIntegrable
+      rw [Set.uIcc_of_le hb.1]
+      exact hcont.mono (fun _ hx ↦ ⟨hx.1, hx.2.trans hb.2⟩)
+    have hi₂ : IntervalIntegrable F MeasureTheory.volume b 2 := by
+      apply ContinuousOn.intervalIntegrable
+      rw [Set.uIcc_of_le hb.2]
+      exact hcont.mono (fun _ hx ↦ ⟨hb.1.trans hx.1, hx.2⟩)
+    rw [← intervalIntegral.integral_add_adjacent_intervals hi₁ hi₂]
+    exact norm_add_le _ _
+  have hden : 0 ≤ |2 * Real.pi * v| * δ / 2 :=
+    div_nonneg (mul_nonneg (abs_nonneg _) hδ.le) zero_le_two
+  rcases hedge with hleft | hright
+  · let b := 1 + 2 * δ
+    have hb : b ∈ Set.Icc (1 : ℝ) 2 := ⟨by dsimp only [b]; linarith only [hδ],
+      by dsimp only [b]; linarith only [hδ₂]⟩
+    have hn := cgl_cutoff_zero_integral_le (t := t) (v := v) (R := 2 * δ)
+      hb.1 le_rfl hb.2 (show (1 : ℝ) ∈ Set.Icc 1 2 from ⟨le_rfl, by norm_num only⟩)
+      (fun x hx ↦ by
+        rw [abs_of_nonneg (sub_nonneg.mpr hx.1)]
+        exact (sub_le_sub_right hx.2 1).trans_eq (by dsimp only [b]; ring)) hD w w' h₁ hw hder
+    have hf := cgl_stationary_distance_le hsy hv hb.2 hb.1 le_rfl hδ
+      (fun x hx ↦ le_trans (by dsimp only [b] at hx; linarith only [hx.1, hleft]) (le_abs_self _))
+      w w' hw hw' hC hamp hder
+    refine (hsplit hb).trans ((add_le_add hn hf).trans ?_)
+    dsimp only [b]
+    refine add_le_add (by ring_nf; rfl) (div_le_div_of_nonneg_right ?_ hden)
+    nlinarith only [mul_nonneg hD hδ.le]
+  · let b := 2 - 2 * δ
+    have hb : b ∈ Set.Icc (1 : ℝ) 2 := ⟨by dsimp only [b]; linarith only [hδ₂],
+      by dsimp only [b]; linarith only [hδ]⟩
+    have hn := cgl_cutoff_zero_integral_le (t := t) (v := v) (R := 2 * δ)
+      hb.2 hb.1 le_rfl (show (2 : ℝ) ∈ Set.Icc 1 2 from ⟨by norm_num only, le_rfl⟩)
+      (fun x hx ↦ by
+        rw [abs_of_nonpos (sub_nonpos.mpr hx.2)]
+        dsimp only [b] at hx
+        linarith only [hx.1]) hD w w' h₂ hw hder
+    have hf := cgl_stationary_distance_le hsy hv hb.1 le_rfl hb.2 hδ
+      (fun x hx ↦ le_trans (by dsimp only [b] at hx; linarith only [hx.2, hright]) (neg_le_abs _))
+      w w' hw hw' hC hamp hder
+    refine (hsplit hb).trans ((add_le_add hf hn).trans ?_)
+    rw [add_comm]
+    dsimp only [b]
+    refine add_le_add (by ring_nf; rfl) (div_le_div_of_nonneg_right ?_ hden)
+    nlinarith only [mul_nonneg hD hδ.le]
+
+/-- When a stationary point lies within `δ` of either endpoint, use
+the vanishing amplitude near that endpoint and a slope bound elsewhere. -/
+theorem cgl_stationary_endpoint_le {t v y δ C D : ℝ}
+    (hy : y ∈ Set.Icc (1 : ℝ) 2) (hs : deriv (logFourierPhase t v) y = 0) (ht : t ≠ 0)
+    (hδ : 0 < δ) (hδ₂ : δ ≤ 1 / 2) (hedge : y ≤ 1 + δ ∨ 2 - δ ≤ y)
+    (w w' : ℝ → ℂ) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
+      4 * D * δ ^ 2 + (4 * C + D) / (|t| * δ / 4) := by
+  have hy₀ : 0 < y := zero_lt_one.trans_le hy.1
+  have hs' := hs
+  rw [(hasDerivAt_logFourierPhase t v hy₀).deriv] at hs'
+  have hsy : -(2 * Real.pi * v) * y = t := by
+    have he : -(2 * Real.pi * v) = t * y⁻¹ := by linarith only [hs']
+    rw [he, mul_assoc, inv_mul_cancel₀ hy₀.ne', mul_one]
+  have hv : v ≠ 0 := fun h ↦ ht (by rw [h, mul_zero, neg_zero, zero_mul] at hsy; exact hsy.symm)
+  refine (cgl_stationary_edge_distance_le hsy hv hδ hδ₂ hedge w w' h₁ h₂ hw hw' hC hD
+    hamp hder).trans ?_
+  apply add_le_add le_rfl
+  have hT : |t| ≤ |2 * Real.pi * v| * 2 := by
+    rw [← hsy, abs_mul, abs_neg, abs_of_pos hy₀]
+    exact mul_le_mul_of_nonneg_left hy.2 (abs_nonneg _)
+  have hp : 0 < |t| * δ / 4 := div_pos (mul_pos (abs_pos.mpr ht) hδ) (by norm_num only)
+  exact div_le_div_of_nonneg_left (add_nonneg (mul_nonneg (by norm_num only) hC) hD) hp
+    (by nlinarith only [mul_le_mul_of_nonneg_right hT hδ.le])
+
+/-- Approximate every opposite-sign phase by the interior stationary main
+term, set to zero outside the interior band. The bound includes both endpoint regimes. -/
+theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0)
+    (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
+    (w w' : ℝ → ℂ) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    let y := -t / (2 * Real.pi * v)
+    let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
+    let M := if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then
+      (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * (w y * G) else 0
+    let A := (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
+      y * (2 * D * y * δ ^ 2) + y * C * (4 * |t|⁻¹ * δ⁻¹)
+    let B := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2)
+    ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) - M‖ ≤
+      max A B := by
+  intro y G M A B
+  obtain ⟨hy, hsy, _⟩ := cgl_phase_stationary_value h
+  change 0 < y at hy
+  change -(2 * Real.pi * v) * y = t at hsy
+  by_cases hi : 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ
+  · have hy₂ : y ≤ 2 := by linarith only [hi.2, hδ]
+    have hδy : y * δ ≤ 2 * δ := mul_le_mul_of_nonneg_right hy₂ hδ.le
+    have hL : 1 ≤ y - y * δ := by linarith only [hi.1, hδy]
+    have hR : y + y * δ ≤ 2 := by linarith only [hi.2, hδy]
+    dsimp only [M]
+    rw [ite_eq_left hi]
+    exact (cgl_stationary_main_term_le h hδ (by linarith only [hδ₄, hδ])
+      w w' hc hw hw' hC hD hamp hder hL hR).trans (le_max_left A B)
+  · have hedge : y ≤ 1 + 2 * δ ∨ 2 - 2 * δ ≤ y := by
+      by_cases hL : 1 + 2 * δ ≤ y
+      · exact Or.inr (le_of_not_ge (fun hR ↦ hi ⟨hL, hR⟩))
+      · exact Or.inl (le_of_not_ge hL)
+    dsimp only [M]
+    rw [ite_eq_right hi, sub_zero]
+    exact (cgl_stationary_edge_distance_le hsy (right_ne_zero_of_mul h.ne)
+      (by positivity : 0 < 2 * δ) (by linarith only [hδ₄]) hedge
+      w w' h₁ h₂ hw hw' hC hD hamp hder).trans (le_max_right A B)
+
+/-- Approximate a scaled cutoff Fourier coefficient by its stationary main
+term on the interior band. The same-sign branch has zero main term. -/
+theorem cgl_scaled_fourier_main_le (w : ℝ → ℝ)
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w)
+    (h₁ : w 1 = 0) (h₂ : w 2 = 0) {L C D t ξ δ : ℝ}
+    (hL : 0 < L) (hξ : ξ ≠ 0) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
+    (f : SchwartzMap ℝ ℂ)
+    (hf : ∀ x : ℝ, f x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-(t * Real.log x) : ℝ) * Complex.I))
+    (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    let v := L * ξ
+    let y := -t / (2 * Real.pi * v)
+    let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
+    let M := if t * ξ < 0 ∧ (1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ) then
+      (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * ((w y ^ 2 : ℝ) * G) else 0
+    let A := (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
+      y * (2 * D * y * δ ^ 2) + y * C * (4 * |t|⁻¹ * δ⁻¹)
+    let B := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2)
+    let P := (L : ℂ) * Complex.exp ((-(t * Real.log L) : ℝ) * Complex.I)
+    ‖(FourierTransform.fourier f : ℝ → ℂ) ξ - P * M‖ ≤
+      if t * ξ < 0 then L * max A B else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v|)) := by
+  intro v y G M A B P
+  by_cases hs : t * ξ < 0
+  · have htv : t * v < 0 := by
+      dsimp only [v]
+      rw [mul_left_comm]
+      exact mul_neg_of_pos_of_neg hL hs
+    have hm₁ : Complex.ofReal (w 1 ^ 2) = 0 := by
+      rw [h₁, zero_pow (by decide : (2 : ℕ) ≠ 0), Complex.ofReal_zero]
+    have hm₂ : Complex.ofReal (w 2 ^ 2) = 0 := by
+      rw [h₂, zero_pow (by decide : (2 : ℕ) ≠ 0), Complex.ofReal_zero]
+    have hm := cgl_stationary_band_main_le htv hδ hδ₄ (fun x ↦ (w x ^ 2 : ℝ)) w'
+      (Complex.continuous_ofReal.comp (hc.pow 2)) hm₁ hm₂ hw hw' hC hD hamp hder
+    rw [ite_eq_left hs, scaled_phase_fourier_integral w hz hL t ξ f hf]
+    change ‖P * _ - P * M‖ ≤ _
+    rw [← mul_sub, norm_mul]
+    have hP : ‖P‖ = L := by
+      simp only [P, norm_mul, Complex.norm_real, Real.norm_of_nonneg hL.le, Complex.norm_exp,
+        Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero,
+        Real.exp_zero, mul_one]
+    rw [hP]
+    apply mul_le_mul_of_nonneg_left _ hL.le
+    simpa only [M, hs, true_and] using hm
+  · dsimp only [M]
+    rw [ite_eq_right hs, ite_eq_right (fun h ↦ hs h.1), mul_zero, sub_zero]
+    exact cgl_scaled_fourier_same_sign_le w hz hL (le_of_not_gt hs) hξ f hf w' hw hw' hC hamp hder
+
+/-- The phase from rescaling the cutoff cancels the logarithm of the
+length in the stationary value. Only `t * log |ξ|` varies with frequency. -/
+theorem cgl_scaled_stationary_phase_eq {t ξ L : ℝ} (hL : 0 < L) (h : t * ξ < 0) :
+    let y := -t / (2 * Real.pi * (L * ξ))
+    (-(t * Real.log L)) + logFourierPhase t (L * ξ) y =
+      t * (1 - Real.log |t| + Real.log (2 * Real.pi)) + t * Real.log |ξ| := by
+  intro y
+  have hξ : ξ ≠ 0 := right_ne_zero_of_mul h.ne
+  have hv : t * (L * ξ) < 0 := by
+    rw [mul_left_comm]
+    exact mul_neg_of_pos_of_neg hL h
+  have hp := (cgl_phase_stationary_value hv).2.2
+  change logFourierPhase t (L * ξ) y = _ at hp
+  rw [hp, abs_mul, abs_of_pos hL, Real.log_mul hL.ne' (abs_ne_zero.mpr hξ)]
+  ring
+
+/-- Separate the common height phase from the finite stationary-frequency
+sum, keeping any complex Gauss or amplitude weights in the inner sum. -/
+theorem cgl_stationary_sum_phase_eq (V : Finset ℤ) (a : ℤ → ℂ) (ξ : ℤ → ℝ)
+    {t L : ℝ} (hL : 0 < L) (hV : ∀ k ∈ V, t * ξ k < 0) :
+    let y (k : ℤ) := -t / (2 * Real.pi * (L * ξ k))
+    let p := t * (1 - Real.log |t| + Real.log (2 * Real.pi))
+    let P := Complex.exp ((-(t * Real.log L) : ℝ) * Complex.I)
+    P * (∑ k ∈ V, a k * Complex.exp ((logFourierPhase t (L * ξ k) (y k) : ℂ) * Complex.I)) =
+      Complex.exp ((p : ℂ) * Complex.I) *
+        ∑ k ∈ V, a k * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I) := by
+  intro y p P
+  simp only [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk ↦ ?_
+  have he := cgl_scaled_stationary_phase_eq hL (hV k hk)
+  change -(t * Real.log L) + logFourierPhase t (L * ξ k) (y k) = p + t * Real.log |ξ k| at he
+  have hp : P * Complex.exp ((logFourierPhase t (L * ξ k) (y k) : ℂ) * Complex.I) =
+      Complex.exp ((p : ℂ) * Complex.I) * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I) := by
+    dsimp only [P]
+    rw [← Complex.exp_add, ← Complex.exp_add, ← add_mul, ← add_mul,
+      ← Complex.ofReal_add, ← Complex.ofReal_add, he]
+  rw [mul_left_comm P, hp, ← mul_left_comm]
+
+/-- For an opposite-sign frequency, membership of the stationary center
+in a positive interval is equivalent to a reversed reciprocal frequency band. -/
+theorem cgl_stationary_frequency_band {t ξ L a b : ℝ}
+    (hL : 0 < L) (h : t * ξ < 0) (ha : 0 < a) (hb : 0 < b) :
+    let y := -t / (2 * Real.pi * (L * ξ))
+    (a ≤ y ∧ y ≤ b) ↔
+      |t| / (2 * Real.pi * L * b) ≤ |ξ| ∧ |ξ| ≤ |t| / (2 * Real.pi * L * a) := by
+  intro y
+  have hξ := right_ne_zero_of_mul h.ne
+  have hv : t * (L * ξ) < 0 := by
+    rw [mul_left_comm]
+    exact mul_neg_of_pos_of_neg hL h
+  have hy : 0 < y := (cgl_phase_stationary_value hv).1
+  let T := 2 * Real.pi * L
+  have hT : 0 < T := mul_pos (mul_pos zero_lt_two Real.pi_pos) hL
+  have hy' : y = |t| / (T * |ξ|) := by
+    rw [← abs_of_pos hy]
+    dsimp only [y, T]
+    rw [abs_div, abs_neg, ← mul_assoc, abs_mul (2 * Real.pi * L),
+      abs_of_pos hT]
+  rw [hy']
+  have hden := mul_pos hT (abs_pos.mpr hξ)
+  rw [le_div_iff₀ hden, div_le_iff₀ hden, div_le_iff₀ (mul_pos hT hb),
+    le_div_iff₀ (mul_pos hT ha)]
+  simp only [mul_comm, mul_left_comm, and_comm]
+
+/-- Express the stationary band on integer Poisson indices, so that each
+sign can be handled by an ordinary interval sum. -/
+theorem cgl_poisson_frequency_band {q : ℕ} [NeZero q] {t L a b : ℝ} (k : ℤ)
+    (hL : 0 < L) (h : t * ((k : ℝ) / q) < 0) (ha : 0 < a) (hb : 0 < b) :
+    let y := -t / (2 * Real.pi * (L * ((k : ℝ) / q)))
+    (a ≤ y ∧ y ≤ b) ↔
+      (q : ℝ) * |t| / (2 * Real.pi * L * b) ≤ (k.natAbs : ℝ) ∧
+        (k.natAbs : ℝ) ≤ (q : ℝ) * |t| / (2 * Real.pi * L * a) := by
+  intro y
+  refine (cgl_stationary_frequency_band hL h ha hb).trans ?_
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hk : (k.natAbs : ℝ) = |(k : ℝ)| := by
+    rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
+  rw [abs_div, abs_of_pos hq, hk]
+  rw [le_div_iff₀ hq, div_le_iff₀ hq, div_mul_eq_mul_div, div_mul_eq_mul_div,
+    mul_comm |t| (q : ℝ)]
+
+/-- Lift the individual Fourier approximations to a finite nonzero Poisson sum.
+The main term is a log-frequency sum on the interior stationary band. -/
+theorem cgl_poisson_sum_main_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w)
+    (h₁ : w 1 = 0) (h₂ : w 2 = 0) {L C D t δ : ℝ}
+    (hL : 0 < L) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
+    (f : SchwartzMap ℝ ℂ)
+    (hf : ∀ x : ℝ, f x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-(t * Real.log x) : ℝ) * Complex.I))
+    (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+    (V : Finset ℤ) (hV : ∀ k ∈ V, k ≠ 0) (χ : DirichletCharacter ℂ q) :
+    let a (k : ℤ) := ((q : ℂ)⁻¹) * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q))
+    let ξ (k : ℤ) := (k : ℝ) / q
+    let v (k : ℤ) := L * ξ k
+    let y (k : ℤ) := -t / (2 * Real.pi * v k)
+    let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
+    let A (k : ℤ) := (8 * C + D) / (|t| * (y k * δ) / 4) + y k * (4 * C * |t| * δ ^ 4) +
+      y k * (2 * D * y k * δ ^ 2) + y k * C * (4 * |t|⁻¹ * δ⁻¹)
+    let B (k : ℤ) := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2)
+    let E (k : ℤ) := if t * ξ k < 0 then L * max (A k) (B k)
+      else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v k|))
+    let R := V.filter (fun k ↦ t * ξ k < 0 ∧
+      (q : ℝ) * |t| / (2 * Real.pi * L * (2 - 2 * δ)) ≤ (k.natAbs : ℝ) ∧
+        (k.natAbs : ℝ) ≤ (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)))
+    let c (k : ℤ) := a k * (y k : ℂ) * ((w (y k) ^ 2 : ℝ) * G)
+    let p := t * (1 - Real.log |t| + Real.log (2 * Real.pi))
+    ‖(∑ k ∈ V, a k * (FourierTransform.fourier f : ℝ → ℂ) (ξ k)) -
+        (L : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+          (∑ k ∈ R, c k * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I))‖ ≤
+      ∑ k ∈ V, ‖a k‖ * E k := by
+  intro a ξ v y G A B E R c p
+  let M (k : ℤ) := if t * ξ k < 0 ∧ (1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ) then
+    (y k : ℂ) * Complex.exp ((logFourierPhase t (v k) (y k) : ℂ) * Complex.I) *
+      ((w (y k) ^ 2 : ℝ) * G) else 0
+  let P := (L : ℂ) * Complex.exp ((-(t * Real.log L) : ℝ) * Complex.I)
+  have hR : R = V.filter (fun k ↦ t * ξ k < 0 ∧ (1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ)) := by
+    ext k
+    by_cases h : t * ξ k < 0
+    · have he := cgl_poisson_frequency_band k hL h
+        (by linarith only [hδ] : 0 < 1 + 2 * δ) (by linarith only [hδ₄] : 0 < 2 - 2 * δ)
+      change (1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ) ↔ _ at he
+      simp only [R, Finset.mem_filter, h, true_and, he]
+    · simp only [R, Finset.mem_filter, h, false_and, and_false]
+  have hsum :
+      (∑ k ∈ V, a k * M k) =
+        ∑ k ∈ R, c k * Complex.exp ((logFourierPhase t (v k) (y k) : ℂ) * Complex.I) := by
+    rw [hR, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    dsimp only [M, c]
+    split_ifs
+    · ring
+    · rw [mul_zero]
+  have hphase := cgl_stationary_sum_phase_eq R c ξ hL (fun k hk ↦ (Finset.mem_filter.mp hk).2.1)
+  have hmain :
+      P * (∑ k ∈ V, a k * M k) =
+        (L : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
+          (∑ k ∈ R, c k * Complex.exp ((t * Real.log |ξ k| : ℝ) * Complex.I)) := by
+    rw [hsum]
+    dsimp only [P]
+    rw [mul_assoc, hphase, ← mul_assoc]
+  rw [← hmain]
+  have hξ (k : ℤ) (hk : k ∈ V) : ξ k ≠ 0 :=
+    div_ne_zero (Int.cast_ne_zero.mpr (hV k hk)) (Nat.cast_ne_zero.mpr (NeZero.ne q))
+  have he : P * (∑ k ∈ V, a k * M k) = ∑ k ∈ V, a k * (P * M k) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ ↦ mul_left_comm _ _ _
+  rw [he, ← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk ↦ ?_)
+  rw [← mul_sub, norm_mul]
+  exact mul_le_mul_of_nonneg_left
+    (cgl_scaled_fourier_main_le w hz hc h₁ h₂ hL (hξ k hk) hδ hδ₄ f hf w' hw hw' hC hD hamp hder)
+    (norm_nonneg _)
 
 /-- Bound the finite Poisson energy while retaining the reciprocal height-difference
 weight for every sample pair, including pairs at equal heights. -/
