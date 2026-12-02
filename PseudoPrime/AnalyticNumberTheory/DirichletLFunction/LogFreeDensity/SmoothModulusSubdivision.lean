@@ -19,6 +19,7 @@ public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import PseudoPrime.Analysis.ComplexCpowDerivatives
 import PseudoPrime.Analysis.MidpointQuadrature
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimitiveCharacterLabels
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FixedLevelHybrid
 public import PseudoPrime.NumberTheory.Heilbronn.DivisorPowerBounds
 
@@ -3592,6 +3593,97 @@ theorem cgl_gauss_block_reduced {d r : ℕ} [NeZero (d * r)] (χ : DirichletChar
   dsimp only [F]
   rw [hG, hmul, (cgl_frequency_gcd_reduce k hg').2, Nat.mul_div_cancel_left r hd, mul_assoc]
 
+/-- Divide positive frequencies in a fixed gcd class by the removed factor.
+The resulting support comprises the coprime frequencies whose multiples lie in the source set. -/
+theorem cgl_nat_gcd_support {d r : ℕ} (hd : 0 < d) (S : Finset ℕ) (j : ℕ) :
+    j ∈ (S.filter (fun n ↦ (d * r).gcd n = d)).image (fun n ↦ n / d) ↔
+      j * d ∈ S ∧ r.Coprime j := by
+  constructor
+  · rintro hj
+    obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hj
+    obtain ⟨hnS, hg⟩ := Finset.mem_filter.mp hn
+    have he : n / d * d = n := Nat.div_mul_cancel (hg ▸ Nat.gcd_dvd_right _ _)
+    refine ⟨by rwa [he], ?_⟩
+    have h : d * r.gcd (n / d) = d * 1 := by
+      rw [← Nat.gcd_mul_left, mul_comm d (n / d), he, hg, mul_one]
+    exact Nat.eq_of_mul_eq_mul_left hd h
+  · intro hj
+    have hg : (d * r).gcd (j * d) = d := by
+      rw [mul_comm j d, Nat.gcd_mul_left, hj.2, mul_one]
+    exact Finset.mem_image.mpr
+      ⟨j * d, Finset.mem_filter.mpr ⟨hj.1, hg⟩, Nat.mul_div_cancel j hd⟩
+
+/-- Reindex a finite gcd block by its positive reduced frequencies.
+Every reduced frequency recovers its original frequency by multiplication. -/
+theorem cgl_nat_gcd_sum {d r : ℕ} (S : Finset ℕ) (F : ℕ → ℂ) :
+    let V := S.filter (fun n ↦ (d * r).gcd n = d)
+    let U := V.image (fun n ↦ n / d)
+    (∑ n ∈ V, F n) = ∑ j ∈ U, F (j * d) := by
+  intro V U
+  have hm (n : ℕ) (hn : n ∈ V) : n / d * d = n :=
+    Nat.div_mul_cancel ((Finset.mem_filter.mp hn).2 ▸ Nat.gcd_dvd_right _ _)
+  have hi : Set.InjOn (fun n : ℕ ↦ n / d) ↑V := fun n hn m hmem h ↦
+    (hm n hn).symm.trans ((congrArg (· * d) h).trans (hm m hmem))
+  rw [show U = V.image (fun n ↦ n / d) from rfl, Finset.sum_image hi]
+  exact Finset.sum_congr rfl fun n hn ↦ congrArg F (hm n hn).symm
+
+/-- Factor a fixed positive-frequency gcd block into a common Gauss factor
+and a Dirichlet polynomial modulo the reduced level. The height phase from
+dilating the frequencies is also common to the block. -/
+theorem cgl_gcd_polynomial_reduce {d r : ℕ} [NeZero (d * r)]
+    (χ : DirichletCharacter ℂ r) (S : Finset ℕ) (hS : ∀ n ∈ S, 0 < n) (t : ℝ) :
+    let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
+    let k (n : ℕ) : ℤ := if 0 < t then -(n : ℤ) else (n : ℤ)
+    let U := (S.filter (fun n ↦ (d * r).gcd n = d)).image (fun n ↦ n / d)
+    (∑ n ∈ S.filter (fun n ↦ (d * r).gcd n = d),
+        gaussSum ρ (ZMod.stdAddChar.mulShift (k n : ZMod (d * r))) *
+          Complex.exp ((t * Real.log n : ℝ) * Complex.I)) =
+      (∑ j ∈ U, χ⁻¹ (k j : ZMod r) * Complex.exp ((t * Real.log j : ℝ) * Complex.I)) *
+        (gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r))) *
+          Complex.exp ((t * Real.log d : ℝ) * Complex.I)) := by
+  intro ρ k U
+  have hd := Nat.pos_of_dvd_of_pos (dvd_mul_right d r) (NeZero.pos (d * r))
+  rw [cgl_nat_gcd_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  have hmem := (cgl_nat_gcd_support hd S j).mp hj
+  have hj₀ : j ≠ 0 := by
+    intro he
+    have h := hS _ hmem.1
+    rw [he, zero_mul] at h
+    exact (lt_irrefl 0) h
+  have hmul : k (j * d) = k j * (d : ℤ) := by
+    dsimp only [k]
+    split_ifs <;> simp only [Nat.cast_mul, neg_mul]
+  have habs : (k (j * d)).natAbs = j * d := by
+    dsimp only [k]
+    split_ifs <;> simp only [Int.natAbs_neg, Int.natAbs_natCast]
+  have hg : (d * r).gcd (k (j * d) : ZMod (d * r)).val = d := by
+    rw [cgl_frequency_gcd_eq, habs, mul_comm j d, Nat.gcd_mul_left, hmem.2, mul_one]
+  have hG := cgl_gauss_factor_at_reduced_mod χ (k j) (hmul ▸ hg)
+  rw [hmul, hG, Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.mpr hj₀) (Nat.cast_ne_zero.mpr hd.ne'),
+    mul_add, Complex.ofReal_add, add_mul, Complex.exp_add]
+  ac_rfl
+
+/-- Remove the common dilation phase from the norm of a normalized gcd block.
+The remaining factor is the representative Gauss norm divided by the original modulus. -/
+theorem cgl_gcd_polynomial_norm {d r : ℕ} [NeZero (d * r)]
+    (χ : DirichletCharacter ℂ r) (S : Finset ℕ) (hS : ∀ n ∈ S, 0 < n) (t : ℝ) :
+    let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
+    let k (n : ℕ) : ℤ := if 0 < t then -(n : ℤ) else (n : ℤ)
+    let U := (S.filter (fun n ↦ (d * r).gcd n = d)).image (fun n ↦ n / d)
+    ‖∑ n ∈ S.filter (fun n ↦ (d * r).gcd n = d),
+        (((d * r : ℕ) : ℂ)⁻¹) *
+          (gaussSum ρ (ZMod.stdAddChar.mulShift (k n : ZMod (d * r))) *
+            Complex.exp ((t * Real.log n : ℝ) * Complex.I))‖ =
+      (‖gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r)))‖ / (d * r : ℕ)) *
+        ‖∑ j ∈ U, χ⁻¹ (k j : ZMod r) * Complex.exp ((t * Real.log j : ℝ) * Complex.I)‖ := by
+  intro ρ k U
+  rw [← Finset.mul_sum, cgl_gcd_polynomial_reduce χ S hS t]
+  simp only [norm_mul, norm_inv, ← Complex.ofReal_natCast, Complex.norm_real,
+    Real.norm_of_nonneg (Nat.cast_nonneg _), Complex.norm_exp_ofReal_mul_I, mul_one, div_eq_mul_inv]
+  dsimp only [U, k, ρ]
+  ac_rfl
+
 /-- A nonzero representative Gauss factor in a gcd block forces the character
 to lift from the modulus divided by that gcd. -/
 theorem cgl_factorsThrough_gauss_block {d r : ℕ} [NeZero (d * r)] (ρ : DirichletCharacter ℂ (d * r))
@@ -6852,6 +6944,89 @@ theorem cgl_stationary_endpoint_le {t v y δ C D : ℝ} (hy : y ∈ Set.Icc (1 :
     div_le_div_of_nonneg_left (add_nonneg (mul_nonneg (by norm_num only) hC) hD) hp
       (by nlinarith only [mul_le_mul_of_nonneg_right hT hδ.le])
 
+/-- Bound the integral outside the stationary band using the endpoint estimate
+for centers at most three and the phase slope for centers farther to the right. -/
+theorem cgl_stationary_edge_height_le {t v y δ C D : ℝ} (hsy : -(2 * Real.pi * v) * y = t)
+    (hv : v ≠ 0) (hy : 0 < y) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
+    (hedge : y ≤ 1 + 2 * δ ∨ 2 - 2 * δ ≤ y) (w w' : ℝ → ℂ)
+    (h₁ : w 1 = 0) (h₂ : w 2 = 0) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
+      4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3) := by
+  have ht : |t| = |2 * Real.pi * v| * y := by
+    rw [← hsy, abs_mul, abs_neg, abs_of_pos hy]
+  have hs : 0 < |2 * Real.pi * v| :=
+    abs_pos.mpr (mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hv)
+  have hp : 0 < |t| * δ / 3 := by rw [ht]; positivity
+  have hnum : 0 ≤ 4 * C + D := by positivity
+  by_cases hnear : y ≤ 3
+  · refine (cgl_stationary_edge_distance_le hsy hv (by positivity : 0 < 2 * δ)
+      (by linarith only [hδ₄]) hedge w w' h₁ h₂ hw hw' hC hD hamp hder).trans ?_
+    apply add_le_add le_rfl (div_le_div_of_nonneg_left hnum hp ?_)
+    have h := mul_le_mul_of_nonneg_left hnear (mul_nonneg hs.le hδ.le)
+    rw [ht]
+    nlinarith only [h]
+  · have hfar : ∀ x ∈ Set.Icc (1 : ℝ) 2, y / 3 ≤ |x - y| := by
+      intro x hx
+      exact (by linarith only [hx.2, lt_of_not_ge hnear] : y / 3 ≤ -(x - y)).trans (neg_le_abs _)
+    have hf := cgl_stationary_distance_le hsy hv (by norm_num only : (1 : ℝ) ≤ 2)
+      le_rfl le_rfl (by positivity : 0 < y / 3) hfar w w' hw hw' hC hamp hder
+    rw [show (2 : ℝ) - 1 = 1 by norm_num only, mul_one] at hf
+    refine hf.trans ((div_le_div_of_nonneg_left hnum hp ?_).trans ?_)
+    · rw [ht]
+      have hh := mul_le_mul_of_nonneg_left (show δ ≤ 1 / 2 by linarith only [hδ₄])
+        (mul_nonneg hs.le hy.le)
+      nlinarith only [hh]
+    · exact le_add_of_nonneg_left (by positivity)
+
+/-- On the stationary band, bound the local approximation error uniformly in the
+center `y` using `1 ≤ y` and `y ≤ 2`. The parameter `s` is the absolute height. -/
+theorem cgl_stationary_error_inside_le {s δ C D y : ℝ} (hs : 0 < s) (hδ : 0 < δ)
+    (hC : 0 ≤ C) (hD : 0 ≤ D) (hy₁ : 1 ≤ y) (hy₂ : y ≤ 2) :
+    (8 * C + D) / (s * (y * δ) / 4) + y * (4 * C * s * δ ^ 4) +
+      y * (2 * D * y * δ ^ 2) + y * C * (4 * s⁻¹ * δ⁻¹) ≤
+      (40 * C + 4 * D) / (s * δ) + 8 * C * s * δ ^ 4 + 8 * D * δ ^ 2 := by
+  have hy : 0 ≤ y := (zero_le_one : (0 : ℝ) ≤ 1).trans hy₁
+  have h₁ : (8 * C + D) / (s * (y * δ) / 4) ≤ 4 * (8 * C + D) / (s * δ) := by
+    have hden : s * δ / 4 ≤ s * (y * δ) / 4 := by
+      gcongr
+      exact (one_mul δ).symm.le.trans (mul_le_mul_of_nonneg_right hy₁ hδ.le)
+    calc
+      _ ≤ (8 * C + D) / (s * δ / 4) :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) hden
+      _ = _ := by rw [div_div_eq_mul_div, mul_comm (8 * C + D)]
+  have h₂ : y * (4 * C * s * δ ^ 4) ≤ 2 * (4 * C * s * δ ^ 4) :=
+    mul_le_mul_of_nonneg_right hy₂ (by positivity)
+  have h₃ : y * (2 * D * y * δ ^ 2) ≤ 2 * (2 * D * 2 * δ ^ 2) := by
+    gcongr
+  have h₄ : y * C * (4 * s⁻¹ * δ⁻¹) ≤ 8 * C / (s * δ) := by
+    calc
+      _ ≤ 2 * C * (4 * s⁻¹ * δ⁻¹) := by gcongr
+      _ = _ := by rw [div_eq_mul_inv, mul_inv_rev]; ring
+  refine (add_le_add (add_le_add (add_le_add h₁ h₂) h₃) h₄).trans_eq ?_
+  simp only [div_eq_mul_inv]
+  ring
+
+/-- For a height written as `H ^ 5`, a local width of `(H ^ 2)⁻¹` reduces
+the interior error to at most `(48 * C + 12 * D) / H ^ 3` when `H ≥ 1`. -/
+theorem cgl_stationary_error_power_le {H C D : ℝ} (hH : 1 ≤ H) (hD : 0 ≤ D) :
+    (40 * C + 4 * D) / (H ^ 5 * (H ^ 2)⁻¹) +
+        8 * C * H ^ 5 * ((H ^ 2)⁻¹) ^ 4 + 8 * D * ((H ^ 2)⁻¹) ^ 2 ≤
+      (48 * C + 12 * D) / H ^ 3 := by
+  have hp : 0 < H := zero_lt_one.trans_le hH
+  have hpow : H ^ 3 ≤ H ^ 4 := by
+    calc
+      _ ≤ H ^ 3 * H := le_mul_of_one_le_right (pow_nonneg hp.le _) hH
+      _ = _ := (pow_succ H 3).symm
+  have h := div_le_div_of_nonneg_left (by positivity : 0 ≤ 8 * D) (pow_pos hp 3) hpow
+  calc
+    _ = (48 * C + 4 * D) / H ^ 3 + 8 * D / H ^ 4 := by
+      field_simp [hp.ne']
+      ring
+    _ ≤ (48 * C + 4 * D) / H ^ 3 + 8 * D / H ^ 3 := add_le_add le_rfl h
+    _ = _ := by rw [← add_div]; ring
+
 /-- Approximate every opposite-sign phase by the interior stationary main
 term, set to zero outside the interior band. The bound includes both endpoint regimes. -/
 theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
@@ -6865,12 +7040,12 @@ theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 
       if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then
         (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * (w y * G)
       else 0
-    let A :=
-      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
-        y * C * (4 * |t|⁻¹ * δ⁻¹)
-    let B := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2)
+    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let B := min
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
     ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) - M‖ ≤
-      max A B := by
+      if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then A else B := by
   intro y G M A B
   obtain ⟨hy, hsy, _⟩ := cgl_phase_stationary_value h
   change 0 < y at hy
@@ -6880,22 +7055,21 @@ theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 
     have hδy : y * δ ≤ 2 * δ := mul_le_mul_of_nonneg_right hy₂ hδ.le
     have hL : 1 ≤ y - y * δ := by linarith only [hi.1, hδy]
     have hR : y + y * δ ≤ 2 := by linarith only [hi.2, hδy]
-    dsimp only [M]
-    rw [ite_eq_left hi]
-    exact
-      (cgl_stationary_main_term_le h hδ (by linarith only [hδ₄, hδ]) w w' hc hw hw' hC hD hamp hder
-            hL hR).trans
-        (le_max_left A B)
+    simp only [M, hi]
+    refine (cgl_stationary_main_term_le h hδ (by linarith only [hδ₄, hδ]) w w' hc hw hw' hC hD
+      hamp hder hL hR).trans ?_
+    exact cgl_stationary_error_inside_le (abs_pos.mpr (left_ne_zero_of_mul h.ne)) hδ hC hD
+      (by linarith only [hi.1, hδ]) hy₂
   · have hedge : y ≤ 1 + 2 * δ ∨ 2 - 2 * δ ≤ y := by
       by_cases hL : 1 + 2 * δ ≤ y
       · exact Or.inr (le_of_not_ge (fun hR ↦ hi ⟨hL, hR⟩))
       · exact Or.inl (le_of_not_ge hL)
-    dsimp only [M]
-    rw [ite_eq_right hi, sub_zero]
-    exact
-      (cgl_stationary_edge_distance_le hsy (right_ne_zero_of_mul h.ne) (by positivity : 0 < 2 * δ)
-            (by linarith only [hδ₄]) hedge w w' h₁ h₂ hw hw' hC hD hamp hder).trans
-        (le_max_right A B)
+    simp only [M, hi, ite_false, sub_zero]
+    have hv := right_ne_zero_of_mul h.ne
+    exact le_min
+      (cgl_stationary_edge_distance_le hsy hv (by positivity : 0 < 2 * δ)
+        (by linarith only [hδ₄]) hedge w w' h₁ h₂ hw hw' hC hD hamp hder)
+      (cgl_stationary_edge_height_le hsy hv hy hδ hδ₄ hedge w w' h₁ h₂ hw hw' hC hD hamp hder)
 
 /-- Approximate a scaled cutoff Fourier coefficient by its stationary main
 term on the interior band. The same-sign branch has zero main term. -/
@@ -6914,13 +7088,14 @@ theorem cgl_scaled_fourier_main_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (1 
       if t * ξ < 0 ∧ (1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ) then
         (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * ((w y ^ 2 : ℝ) * G)
       else 0
-    let A :=
-      (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
-        y * C * (4 * |t|⁻¹ * δ⁻¹)
-    let B := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2)
+    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let B := min
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
     let P := (L : ℂ) * Complex.exp ((-(t * Real.log L) : ℝ) * Complex.I)
     ‖(FourierTransform.fourier f : ℝ → ℂ) ξ - P * M‖ ≤
-      if t * ξ < 0 then L * max A B else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v|)) := by
+      if t * ξ < 0 then L * (if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then A else B)
+      else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v|)) := by
   intro v y G M A B P
   by_cases hs : t * ξ < 0
   · have htv : t * v < 0 := by
@@ -7042,13 +7217,12 @@ theorem cgl_poisson_sum_main_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
     let v (k : ℤ) := L * ξ k
     let y (k : ℤ) := -t / (2 * Real.pi * v k)
     let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
-    let A (k : ℤ) :=
-      (8 * C + D) / (|t| * (y k * δ) / 4) + y k * (4 * C * |t| * δ ^ 4) +
-        y k * (2 * D * y k * δ ^ 2) +
-        y k * C * (4 * |t|⁻¹ * δ⁻¹)
-    let B (k : ℤ) := 4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2)
+    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let B (k : ℤ) := min
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2))
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
     let E (k : ℤ) :=
-      if t * ξ k < 0 then L * max (A k) (B k)
+      if t * ξ k < 0 then L * (if 1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ then A else B k)
       else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v k|))
     let R :=
       V.filter
@@ -7108,6 +7282,553 @@ theorem cgl_poisson_sum_main_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
     mul_le_mul_of_nonneg_left
       (cgl_scaled_fourier_main_le w hz hc h₁ h₂ hL (hξ k hk) hδ hδ₄ f hf w' hw hw' hC hD hamp hder)
       (norm_nonneg _)
+
+/-- Reindex a finite opposite-sign frequency sum by positive absolute frequencies.
+Removing the denominator from the logarithm contributes a common phase. -/
+theorem cgl_poisson_sum_natAbs {q : ℕ} [NeZero q] {t : ℝ} (R : Finset ℤ)
+    (hR : ∀ k ∈ R, t * ((k : ℝ) / q) < 0) (c : ℤ → ℂ) :
+    (∑ k ∈ R, c k * Complex.exp ((t * Real.log |(k : ℝ) / q| : ℝ) * Complex.I)) =
+      Complex.exp ((-(t * Real.log q) : ℝ) * Complex.I) *
+        ∑ n ∈ R.image Int.natAbs,
+          c (if 0 < t then -(n : ℤ) else (n : ℤ)) *
+            Complex.exp ((t * Real.log n : ℝ) * Complex.I) := by
+  have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))
+  have hs (k : ℤ) (hk : k ∈ R) :
+      (if 0 < t then -(k.natAbs : ℤ) else (k.natAbs : ℤ)) = k := by
+    rcases mul_neg_iff.mp (hR k hk) with ⟨ht, hneg⟩ | ⟨ht, hpos⟩
+    · have hkneg : k < 0 := Int.cast_lt_zero.mp (by
+        simpa only [zero_mul] using (div_lt_iff₀ hq).mp hneg)
+      have ha := Int.natAbs_of_nonneg (neg_nonneg.mpr hkneg.le)
+      rw [Int.natAbs_neg] at ha
+      rw [ite_eq_left ht, ha, neg_neg]
+    · rw [ite_eq_right ht.not_gt, Int.natAbs_of_nonneg]
+      exact (Int.cast_pos.mp (by simpa only [zero_mul] using (lt_div_iff₀ hq).mp hpos)).le
+  rw [Finset.sum_image (fun i hi j hj hij ↦ by rw [← hs i hi, ← hs j hj, hij]), Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk ↦ ?_
+  have hk0 : k ≠ 0 := by
+    intro he
+    simpa only [he, Int.cast_zero, zero_div, mul_zero, lt_irrefl] using hR k hk
+  have hn : (k.natAbs : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Int.natAbs_pos.mpr hk0).ne'
+  have ha : |(k : ℝ)| = (k.natAbs : ℝ) := by
+    rw [← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
+  rw [hs k hk, abs_div, abs_of_pos hq, ha, Real.log_div hn hq.ne']
+  rw [mul_sub, sub_eq_add_neg, Complex.ofReal_add, add_mul, Complex.exp_add]
+  ac_rfl
+
+/-- The image of an opposite-sign integer band is the absolute-frequency support restricted
+to the same closed real interval. This lets a Poisson band be used in a Dirichlet polynomial. -/
+theorem cgl_poisson_band_image {q : ℕ} {t a b : ℝ} (V : Finset ℤ) :
+    (V.filter (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0 ∧
+      a ≤ (k.natAbs : ℝ) ∧ (k.natAbs : ℝ) ≤ b)).image Int.natAbs =
+      ((V.filter (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0)).image Int.natAbs).filter
+        (fun n : ℕ ↦ a ≤ (n : ℝ) ∧ (n : ℝ) ≤ b) := by
+  ext n
+  simp only [Finset.mem_image, Finset.mem_filter]
+  constructor
+  · rintro ⟨k, ⟨hk, hs, ha, hb⟩, rfl⟩
+    exact ⟨⟨k, ⟨hk, hs⟩, rfl⟩, ha, hb⟩
+  · rintro ⟨⟨k, ⟨hk, hs⟩, rfl⟩, ha, hb⟩
+    exact ⟨k, ⟨hk, hs, ha, hb⟩, rfl⟩
+
+/-- Express the Poisson sum on an opposite-sign band as a Dirichlet polynomial in positive
+integer frequencies, with the modulus contributing a phase common to every term. -/
+theorem cgl_poisson_band_dirichlet {q : ℕ} [NeZero q] {t a b : ℝ} (V : Finset ℤ) (c : ℤ → ℂ) :
+    let S := V.filter (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0)
+    let R := S.filter (fun k ↦ a ≤ (k.natAbs : ℝ) ∧ (k.natAbs : ℝ) ≤ b)
+    (∑ k ∈ R, c k * Complex.exp ((t * Real.log |(k : ℝ) / q| : ℝ) * Complex.I)) =
+      Complex.exp ((-(t * Real.log q) : ℝ) * Complex.I) *
+        ∑ n ∈ (S.image Int.natAbs).filter (fun n : ℕ ↦ a ≤ (n : ℝ) ∧ (n : ℝ) ≤ b),
+          c (if 0 < t then -(n : ℤ) else (n : ℤ)) *
+            Complex.exp ((t * Real.log n : ℝ) * Complex.I) := by
+  intro S R
+  rw [cgl_poisson_sum_natAbs R (fun k hk ↦ (Finset.mem_filter.mp (Finset.mem_filter.mp hk).1).2)]
+  rw [show R = V.filter _ from Finset.filter_filter _ _ _, cgl_poisson_band_image]
+
+/-- Bound a finite nonzero Poisson sum by the norm of its positive-frequency Dirichlet
+polynomial and the weighted Fourier errors. The modulus and height phases have unit norm. -/
+theorem cgl_poisson_dirichlet_norm_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
+    {L C D t δ : ℝ} (hL : 0 < L) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4) (f : SchwartzMap ℝ ℂ)
+    (hf : ∀ x : ℝ, f x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-(t * Real.log x) : ℝ) * Complex.I))
+    (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (V : Finset ℤ) (hV : ∀ k ∈ V, k ≠ 0)
+    (χ : DirichletCharacter ℂ q) :
+    let a (k : ℤ) := ((q : ℂ)⁻¹) * gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q))
+    let ξ (k : ℤ) := (k : ℝ) / q
+    let v (k : ℤ) := L * ξ k
+    let y (k : ℤ) := -t / (2 * Real.pi * v k)
+    let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
+    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let B (k : ℤ) := min
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2))
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
+    let E (k : ℤ) :=
+      if t * ξ k < 0 then L * (if 1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ then A else B k)
+      else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v k|))
+    let lo := (q : ℝ) * |t| / (2 * Real.pi * L * (2 - 2 * δ))
+    let hi := (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ))
+    let S := ((V.filter (fun k ↦ t * ξ k < 0)).image Int.natAbs).filter
+      (fun n : ℕ ↦ lo ≤ (n : ℝ) ∧ (n : ℝ) ≤ hi)
+    let c (k : ℤ) := a k * (y k : ℂ) * ((w (y k) ^ 2 : ℝ) * G)
+    ‖∑ k ∈ V, a k * (FourierTransform.fourier f : ℝ → ℂ) (ξ k)‖ ≤
+      L * ‖∑ n ∈ S, c (if 0 < t then -(n : ℤ) else (n : ℤ)) *
+        Complex.exp ((t * Real.log n : ℝ) * Complex.I)‖ + ∑ k ∈ V, ‖a k‖ * E k := by
+  intro a ξ v y G A B E lo hi S c
+  have he := cgl_poisson_sum_main_le w hz hc h₁ h₂ hL hδ hδ₄ f hf w' hw hw' hC hD hamp hder V hV χ
+  dsimp only at he
+  have hp := cgl_poisson_band_dirichlet (q := q) (t := t) (a := lo) (b := hi) V c
+  dsimp only at hp
+  rw [Finset.filter_filter] at hp
+  rw [show _ = _ from hp] at he
+  have hb := (norm_le_insert' _ _).trans (add_le_add_right he _)
+  convert hb using 1
+  rw [norm_mul, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, norm_mul,
+    Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hL]
+
+/-- Dominate all three frequency regimes by one height bound, keeping the
+frequency-dependent estimate available when it is smaller. The height must be nonzero. -/
+theorem cgl_poisson_error_height_le {L t ξ v y δ C D : ℝ} (hL : 0 ≤ L) (ht : t ≠ 0)
+    (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4) (hC : 0 ≤ C) (hD : 0 ≤ D) :
+    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let B := min
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
+      (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
+    let E := if t * ξ < 0 then L * (if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then A else B)
+      else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v|))
+    E ≤ L * ((40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 16 * D * δ ^ 2) := by
+  intro A B E
+  have hp : 0 < |t| * δ := mul_pos (abs_pos.mpr ht) hδ
+  have hnum : 0 ≤ 4 * C + D := by positivity
+  have hterm : 0 ≤ 8 * C * |t| * δ ^ 4 := by positivity
+  have hquad : 0 ≤ 16 * D * δ ^ 2 := by positivity
+  dsimp only [E]
+  split_ifs
+  · apply mul_le_mul_of_nonneg_left _ hL
+    dsimp only [A]
+    nlinarith only [mul_nonneg hD (sq_nonneg δ)]
+  · apply mul_le_mul_of_nonneg_left _ hL
+    refine (min_le_right _ _).trans ?_
+    rw [div_div_eq_mul_div]
+    have h : (4 * C + D) * 3 / (|t| * δ) ≤ (40 * C + 4 * D) / (|t| * δ) :=
+      div_le_div_of_nonneg_right (by linarith only [hC, hD]) hp.le
+    nlinarith only [h, hterm]
+  · apply mul_le_mul_of_nonneg_left _ hL
+    have hden : |t| * δ ≤ |t| / 2 + |2 * Real.pi * v| := by
+      have h := mul_le_mul_of_nonneg_left hδ₄ (abs_nonneg t)
+      linarith only [h, abs_nonneg t, abs_nonneg (2 * Real.pi * v)]
+    have h := (div_le_div_of_nonneg_left hnum hp hden).trans
+      (div_le_div_of_nonneg_right (by linarith only [hC, hD] : 4 * C + D ≤ 40 * C + 4 * D) hp.le)
+    linarith only [h, hterm, hquad]
+
+/-- At height `H ^ 5`, the width `(H ^ 2)⁻¹` controls the error envelope
+for all frequency regimes by a constant times `H⁻³`. -/
+theorem cgl_poisson_error_power_le {H C D : ℝ} (hH : 1 ≤ H) (hD : 0 ≤ D) :
+    (40 * C + 4 * D) / (H ^ 5 * (H ^ 2)⁻¹) +
+        8 * C * H ^ 5 * ((H ^ 2)⁻¹) ^ 4 + 16 * D * ((H ^ 2)⁻¹) ^ 2 ≤
+      (48 * C + 20 * D) / H ^ 3 := by
+  have hp : 0 < H := zero_lt_one.trans_le hH
+  have hpow : H ^ 3 ≤ H ^ 4 := by
+    calc
+      _ ≤ H ^ 3 * H := le_mul_of_one_le_right (pow_nonneg hp.le _) hH
+      _ = _ := (pow_succ H 3).symm
+  have h := div_le_div_of_nonneg_left (by positivity : 0 ≤ 16 * D) (pow_pos hp 3) hpow
+  calc
+    _ = (48 * C + 4 * D) / H ^ 3 + 16 * D / H ^ 4 := by
+      field_simp [hp.ne']
+      ring
+    _ ≤ (48 * C + 4 * D) / H ^ 3 + 16 * D / H ^ 3 := add_le_add le_rfl h
+    _ = _ := by rw [← add_div]; ring
+
+/-- For fifth-root height at least two, the power choice of local width
+lies in the admissible stationary-band range. -/
+theorem cgl_poisson_power_width {H : ℝ} (hH : 2 ≤ H) :
+    0 < (H ^ 2)⁻¹ ∧ (H ^ 2)⁻¹ ≤ 1 / 4 := by
+  have hpos : 0 < H := zero_lt_two.trans_le hH
+  have hsq : (2 : ℝ) ^ 2 ≤ H ^ 2 := pow_le_pow_left₀ zero_le_two hH 2
+  exact ⟨inv_pos.mpr (pow_pos hpos _), by
+    rw [← one_div]
+    exact div_le_div_of_nonneg_left zero_le_one (by norm_num only) (by
+      norm_num only [show (2 : ℝ) ^ 2 = 4 by norm_num only] at hsq
+      exact hsq)⟩
+
+/-- Choose the stationary-phase width from the absolute height difference.
+The floor of 32 makes the width at most one quarter even at zero height. -/
+noncomputable def cgl_poisson_width (t : ℝ) : ℝ :=
+  (((max 32 |t|) ^ (1 / 5 : ℝ)) ^ (2 : ℕ))⁻¹
+
+/-- The adaptive width is positive and admissible for every sample-pair height. -/
+theorem cgl_poisson_width_bounds (t : ℝ) :
+    0 < cgl_poisson_width t ∧ cgl_poisson_width t ≤ 1 / 4 := by
+  have h : (2 : ℝ) ≤ (max 32 |t|) ^ (1 / 5 : ℝ) := by
+    calc
+      _ = ((2 : ℝ) ^ (5 : ℕ)) ^ (1 / 5 : ℝ) := by
+        rw [← Real.rpow_natCast_mul zero_le_two]
+        norm_num only [Nat.cast_ofNat, show (5 : ℝ) * (1 / 5) = 1 by norm_num only,
+          Real.rpow_one]
+      _ ≤ _ := Real.rpow_le_rpow (by positivity)
+        (by simpa only [show (2 : ℝ) ^ (5 : ℕ) = 32 by norm_num only] using le_max_left 32 |t|)
+        (by positivity)
+  exact cgl_poisson_power_width h
+
+/-- For height at least 32, the adaptive width gives a power-saving envelope
+with denominator equal to the absolute height raised to the power three fifths. -/
+theorem cgl_poisson_width_error_le {t C D : ℝ} (ht : 32 ≤ |t|) (hD : 0 ≤ D) :
+    (40 * C + 4 * D) / (|t| * cgl_poisson_width t) +
+        8 * C * |t| * cgl_poisson_width t ^ 4 + 16 * D * cgl_poisson_width t ^ 2 ≤
+      (48 * C + 20 * D) / |t| ^ (3 / 5 : ℝ) := by
+  let H := |t| ^ (1 / 5 : ℝ)
+  have hH : 1 ≤ H := Real.one_le_rpow (by linarith only [ht]) (by positivity)
+  have hpow (n : ℕ) : H ^ n = |t| ^ ((1 / 5 : ℝ) * n) := by
+    dsimp only [H]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg t)]
+  have h₅ : H ^ 5 = |t| := by
+    rw [hpow]
+    norm_num only [Nat.cast_ofNat, show (1 / 5 : ℝ) * 5 = 1 by norm_num only, Real.rpow_one]
+  have h₃ : H ^ 3 = |t| ^ (3 / 5 : ℝ) := by
+    rw [hpow]
+    congr 1
+    norm_num only
+  rw [cgl_poisson_width, max_eq_right ht]
+  change (40 * C + 4 * D) / (|t| * (H ^ 2)⁻¹) +
+      8 * C * |t| * ((H ^ 2)⁻¹) ^ 4 + 16 * D * ((H ^ 2)⁻¹) ^ 2 ≤ _
+  simpa only [h₅, h₃] using cgl_poisson_error_power_le (C := C) hH hD
+
+/-- Bound the energy of a kernel from pointwise nonnegative main and error bounds.
+The two arrays are kept separate in the Euclidean norm by Cauchy–Schwarz. -/
+private theorem cgl_energy_split {ι : Type*} [Fintype ι] (J : ι → ι → ℂ)
+    (A E : ι → ι → ℝ)
+    (h : ∀ i j, ‖J i j‖ ≤ A i j + E i j) :
+    (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
+      (Real.sqrt (∑ i, ∑ j, A i j ^ 2) + Real.sqrt (∑ i, ∑ j, E i j ^ 2)) ^ 2 := by
+  have hcross :=
+    Real.sum_mul_le_sqrt_mul_sqrt (Finset.univ : Finset (ι × ι))
+      (fun p ↦ A p.1 p.2) (fun p ↦ E p.1 p.2)
+  rw [← Finset.univ_product_univ] at hcross
+  simp only [Finset.sum_product] at hcross
+  have hmain : 0 ≤ ∑ i, ∑ j, A i j ^ 2 :=
+    Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ sq_nonneg (A i j)
+  have herr : 0 ≤ ∑ i, ∑ j, E i j ^ 2 :=
+    Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ sq_nonneg (E i j)
+  calc
+    _ ≤ ∑ i, ∑ j, (A i j + E i j) ^ 2 :=
+      Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦
+        pow_le_pow_left₀ (norm_nonneg _) (h i j) 2
+    _ = (∑ i, ∑ j, A i j ^ 2) + 2 * (∑ i, ∑ j, A i j * E i j) + ∑ i, ∑ j, E i j ^ 2 := by
+      simp only [add_sq, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
+    _ ≤ _ := by
+      rw [add_sq, Real.sq_sqrt hmain, Real.sq_sqrt herr]
+      rw [mul_assoc (2 : ℝ)]
+      exact add_le_add (add_le_add le_rfl
+        (mul_le_mul_of_nonneg_left hcross (Nat.ofNat_nonneg 2))) le_rfl
+
+/-- Write the stationary center at a signed integer frequency in terms of its
+positive magnitude. The chosen sign is opposite to the height. -/
+theorem cgl_signed_stationary_center {q n : ℕ} {L t : ℝ} :
+    -t / (2 * Real.pi * (L * (((if 0 < t then -(n : ℤ) else (n : ℤ)) : ℤ) / (q : ℝ)))) =
+      (q : ℝ) * |t| / (2 * Real.pi * L * n) := by
+  by_cases ht : 0 < t
+  · simp only [ite_eq_left ht, Int.cast_neg, Int.cast_natCast, abs_of_pos ht,
+      div_eq_mul_inv, mul_inv_rev, inv_inv, mul_neg, inv_neg]
+    ring
+  · simp only [ite_eq_right ht, Int.cast_natCast, abs_of_nonpos (le_of_not_gt ht),
+      div_eq_mul_inv, mul_inv_rev, inv_inv]
+    ring
+
+/-- The Fresnel factor in the stationary main term has norm
+`sqrt (2π / |t|)`, independent of the frequency. -/
+theorem cgl_fresnel_factor_norm (t : ℝ) :
+    ‖((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)‖ =
+      Real.sqrt (2 * Real.pi / |t|) := by
+  rw [← Complex.ofReal_one, ← Complex.ofReal_ofNat, ← Complex.ofReal_div, Complex.norm_cpow_real,
+    ← Real.sqrt_eq_rpow, norm_div, norm_div, norm_neg, norm_mul, Complex.norm_I, one_mul]
+  simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
+    abs_of_nonneg (zero_le_two : (0 : ℝ) ≤ 2),
+    div_div_eq_mul_div, mul_comm Real.pi]
+
+/-- Factor the Fresnel norm out of the signed stationary Fourier main term.
+The remaining positive-frequency sum has amplitude `y * w(y)^2` at the reciprocal center. -/
+theorem cgl_poisson_main_norm {q : ℕ} {L t : ℝ} (S : Finset ℕ) (a : ℤ → ℂ) (w : ℝ → ℝ) :
+    let k (n : ℕ) : ℤ := if 0 < t then -(n : ℤ) else (n : ℤ)
+    let y (n : ℕ) := -t / (2 * Real.pi * (L * ((k n : ℝ) / q)))
+    let Y (n : ℕ) := (q : ℝ) * |t| / (2 * Real.pi * L * n)
+    let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
+    let p (n : ℕ) := Complex.exp ((t * Real.log n : ℝ) * Complex.I)
+    ‖∑ n ∈ S, a (k n) * (y n : ℂ) * ((w (y n) ^ 2 : ℝ) * G) * p n‖ =
+      Real.sqrt (2 * Real.pi / |t|) *
+        ‖∑ n ∈ S, a (k n) * (Y n : ℂ) * (w (Y n) ^ 2 : ℝ) * p n‖ := by
+  intro k y Y G p
+  have hsum :
+      (∑ n ∈ S, a (k n) * (y n : ℂ) * ((w (y n) ^ 2 : ℝ) * G) * p n) =
+        (∑ n ∈ S, a (k n) * (Y n : ℂ) * (w (Y n) ^ 2 : ℝ) * p n) * G := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
+    have hy : y n = Y n := cgl_signed_stationary_center (q := q) (n := n) (L := L) (t := t)
+    rw [hy]
+    ac_rfl
+  have hG : ‖G‖ = Real.sqrt (2 * Real.pi / |t|) := cgl_fresnel_factor_norm t
+  rw [hsum, norm_mul, hG]
+  exact mul_comm _ _
+
+/-- The stationary amplitude `x * w(x)^2` has derivative bounded by
+`C + 2 * D` on the center interval when the squared cutoff and its derivative
+have bounds `C` and `D`. -/
+theorem cgl_stationary_amplitude_sub_le (w : ℝ → ℝ) (w' : ℝ → ℂ) {C D x z : ℝ}
+    (hx : x ∈ Set.Icc 1 2) (hz : z ∈ Set.Icc 1 2)
+    (hw : ∀ y ∈ Set.Icc 1 2, HasDerivAt (fun u ↦ Complex.ofReal (w u ^ 2)) (w' y) y)
+    (hamp : ∀ y ∈ Set.Icc 1 2, ‖Complex.ofReal (w y ^ 2)‖ ≤ C)
+    (hder : ∀ y ∈ Set.Icc 1 2, ‖w' y‖ ≤ D) :
+    ‖(z : ℂ) * (w z ^ 2 : ℝ) - (x : ℂ) * (w x ^ 2 : ℝ)‖ ≤ (C + 2 * D) * |z - x| := by
+  rw [← Real.norm_eq_abs]
+  apply (convex_Icc (1 : ℝ) 2).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := fun y : ℝ ↦ (y : ℂ) * (w y ^ 2 : ℝ))
+    (f' := fun y : ℝ ↦ (y : ℂ) * w' y + (w y ^ 2 : ℝ)) _ _ hx hz
+  · intro y hy
+    have h := ((hasDerivAt_id y).smul (hw y hy)).hasDerivWithinAt (s := Set.Icc 1 2)
+    change HasDerivWithinAt (fun u : ℝ ↦ u • Complex.ofReal (w u ^ 2))
+      (y • w' y + (1 : ℝ) • Complex.ofReal (w y ^ 2)) (Set.Icc 1 2) y at h
+    simpa only [Complex.real_smul, one_smul] using h
+  · intro y hy
+    calc
+      _ ≤ ‖(y : ℂ) * w' y‖ + ‖Complex.ofReal (w y ^ 2)‖ := norm_add_le _ _
+      _ ≤ 2 * D + C := add_le_add (by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (zero_le_one.trans hy.1)]
+        exact mul_le_mul hy.2 (hder y hy) (norm_nonneg _) zero_le_two) (hamp y hy)
+      _ = _ := add_comm _ _
+
+/-- Replace the stationary amplitude along a decreasing sequence of centers
+by a uniform bound on the unweighted prefix sums, using summation by parts. -/
+theorem cgl_stationary_amplitude_sum_le (w : ℝ → ℝ) (w' : ℝ → ℂ) (y : ℕ → ℝ)
+    (a : ℕ → ℂ) {C D B : ℝ} {N : ℕ} (hC : 0 ≤ C) (hD : 0 ≤ D) (hB : 0 ≤ B)
+    (hy : ∀ n ≤ N, y n ∈ Set.Icc 1 2) (hmono : ∀ n < N, y (n + 1) ≤ y n)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun u ↦ Complex.ofReal (w u ^ 2)) (w' x) x)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+    (hprefix : ∀ n ≤ N + 1, ‖∑ k ∈ Finset.range n, a k‖ ≤ B) :
+    ‖∑ n ∈ Finset.range (N + 1), a n * ((y n : ℂ) * (w (y n) ^ 2 : ℝ))‖ ≤
+      (3 * C + 2 * D) * B := by
+  let v (n : ℕ) := (y n : ℂ) * (w (y n) ^ 2 : ℝ)
+  have he : ‖v N‖ ≤ 2 * C := by
+    have h := hy N le_rfl
+    rw [show ‖v N‖ = y N * ‖Complex.ofReal (w (y N) ^ 2)‖ by
+      dsimp only [v]
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (zero_le_one.trans h.1)]]
+    exact mul_le_mul h.2 (hamp _ h) (norm_nonneg _) zero_le_two
+  have hv : (∑ n ∈ Finset.range N, ‖v (n + 1) - v n‖) ≤ C + 2 * D := by
+    calc
+      _ ≤ ∑ n ∈ Finset.range N, (C + 2 * D) * (y n - y (n + 1)) := by
+        refine Finset.sum_le_sum fun n hn ↦ ?_
+        have hn' := Finset.mem_range.mp hn
+        have h := cgl_stationary_amplitude_sub_le w w' (hy n hn'.le)
+          (hy (n + 1) hn') hw hamp hder
+        rwa [abs_of_nonpos (sub_nonpos.mpr (hmono n hn')), neg_sub] at h
+      _ = (C + 2 * D) * (y 0 - y N) := by rw [← Finset.mul_sum, Finset.sum_range_sub']
+      _ ≤ _ := by
+        have hh : y 0 - y N ≤ 1 := by
+          linarith only [(hy 0 (Nat.zero_le _)).2, (hy N le_rfl).1]
+        exact (mul_le_mul_of_nonneg_left hh (by positivity)).trans_eq (mul_one _)
+  change ‖∑ n ∈ Finset.range (N + 1), a n * v n‖ ≤ _
+  simp only [← smul_eq_mul]
+  rw [Finset.sum_range_by_parts', Nat.add_sub_cancel]
+  simp only [smul_eq_mul]
+  have ht : B * (2 * C) + B * (C + 2 * D) = (3 * C + 2 * D) * B := by ring
+  rw [← ht]
+  refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
+  · rw [norm_mul]
+    exact mul_le_mul (hprefix _ le_rfl) he (norm_nonneg _) hB
+  · refine (norm_sum_le _ _).trans ?_
+    calc
+      _ ≤ ∑ n ∈ Finset.range N, B * ‖v (n + 1) - v n‖ := by
+        refine Finset.sum_le_sum fun n hn ↦ ?_
+        rw [norm_mul]
+        exact mul_le_mul_of_nonneg_right
+          (hprefix _ (Nat.le_succ_of_le (Finset.mem_range.mp hn))) (norm_nonneg _)
+      _ ≤ B * (C + 2 * D) := by
+        rw [← Finset.mul_sum]
+        exact mul_le_mul_of_nonneg_left hv hB
+
+/-- Apply the stationary amplitude bound on a positive frequency interval
+starting at `m`, where the centers are proportional to inverse frequency. -/
+theorem cgl_reciprocal_amplitude_sum_le (w : ℝ → ℝ) (w' : ℝ → ℂ) (a : ℕ → ℂ)
+    {s C D B : ℝ} {m N : ℕ} (hs : 0 ≤ s) (hm : 0 < m) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hB : 0 ≤ B) (hy : ∀ n ≤ N, s / ((m + n : ℕ) : ℝ) ∈ Set.Icc 1 2)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun u ↦ Complex.ofReal (w u ^ 2)) (w' x) x)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+    (hprefix : ∀ n ≤ N + 1, ‖∑ k ∈ Finset.range n, a (m + k)‖ ≤ B) :
+    let y (n : ℕ) := s / ((m + n : ℕ) : ℝ)
+    ‖∑ n ∈ Finset.range (N + 1), a (m + n) * ((y n : ℂ) * (w (y n) ^ 2 : ℝ))‖ ≤
+      (3 * C + 2 * D) * B := by
+  intro y
+  refine cgl_stationary_amplitude_sum_le w w' y (fun n ↦ a (m + n)) hC hD hB hy ?_
+    hw hamp hder hprefix
+  intro n _
+  exact div_le_div_of_nonneg_left hs
+    (Nat.cast_pos.mpr (Nat.lt_of_lt_of_le hm (Nat.le_add_right _ _)))
+    (Nat.cast_le.mpr (Nat.add_le_add_left (Nat.le_succ n) m))
+
+/-- Remove the stationary amplitude on a finite positive-frequency support.
+Frequencies missing from its interval hull are filled with zero coefficients, so
+the only required prefix bounds are for the original support. -/
+theorem cgl_supported_amplitude_sum_le (w : ℝ → ℝ) (w' : ℝ → ℂ) (S : Finset ℕ) (a : ℕ → ℂ)
+    {s C D B : ℝ} (hs : 0 ≤ s) (hC : 0 ≤ C) (hD : 0 ≤ D) (hB : 0 ≤ B)
+    (hS : ∀ n ∈ S, 0 < n ∧ s / (n : ℝ) ∈ Set.Icc 1 2)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun u ↦ Complex.ofReal (w u ^ 2)) (w' x) x)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D)
+    (hprefix : ∀ b : ℕ, ‖∑ n ∈ S.filter (fun n ↦ n < b), a n‖ ≤ B) :
+    let y (n : ℕ) := s / (n : ℝ)
+    ‖∑ n ∈ S, a n * ((y n : ℂ) * (w (y n) ^ 2 : ℝ))‖ ≤ (3 * C + 2 * D) * B := by
+  intro y
+  by_cases hne : S.Nonempty
+  · let m := S.min' hne
+    let b := S.max' hne
+    let N := b - m
+    let a₀ (n : ℕ) := if n ∈ S then a n else 0
+    have hm := S.min'_mem hne
+    have hb := S.max'_mem hne
+    have hmpos := (hS m hm).1
+    have hmb : m ≤ b := S.min'_le b hb
+    have hb' : m + N = b := Nat.add_sub_of_le hmb
+    have hy (n : ℕ) (hn : n ≤ N) : y (m + n) ∈ Set.Icc 1 2 := by
+      have hn₁ : m ≤ m + n := Nat.le_add_right _ _
+      have hn₂ : m + n ≤ b := (Nat.add_le_add_left hn m).trans_eq hb'
+      exact ⟨(hS b hb).2.1.trans (div_le_div_of_nonneg_left hs (Nat.cast_pos.mpr
+        (hmpos.trans_le hn₁)) (Nat.cast_le.mpr hn₂)),
+        (div_le_div_of_nonneg_left hs (Nat.cast_pos.mpr hmpos) (Nat.cast_le.mpr hn₁)).trans
+          (hS m hm).2.2⟩
+    have hp (z : ℕ) : ‖∑ k ∈ Finset.range z, a₀ (m + k)‖ ≤ B := by
+      have he : S.filter (fun n ↦ n < m + z) = (Finset.Ico m (m + z)).filter (· ∈ S) := by
+        ext n
+        simp only [Finset.mem_filter, Finset.mem_Ico]
+        exact ⟨fun h ↦ ⟨⟨S.min'_le n h.1, h.2⟩, h.1⟩, fun h ↦ ⟨h.2, h.1.2⟩⟩
+      have h := hprefix (m + z)
+      rw [he, Finset.sum_filter, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel_left] at h
+      exact h
+    have h := cgl_reciprocal_amplitude_sum_le w w' a₀ hs hmpos hC hD hB hy hw hamp hder
+      (fun z _ ↦ hp z)
+    have hsum :
+        (∑ n ∈ S, a n * ((y n : ℂ) * (w (y n) ^ 2 : ℝ))) =
+          ∑ n ∈ Finset.Ico m (m + (N + 1)), a₀ n * ((y n : ℂ) * (w (y n) ^ 2 : ℝ)) := by
+      have hsub : S ⊆ Finset.Ico m (m + (N + 1)) := by
+        intro n hn
+        rw [← Nat.add_assoc, hb']
+        exact Finset.mem_Ico.mpr ⟨S.min'_le n hn, Nat.lt_succ_of_le (S.le_max' n hn)⟩
+      calc
+        _ = ∑ n ∈ S, a₀ n * ((y n : ℂ) * (w (y n) ^ 2 : ℝ)) :=
+          Finset.sum_congr rfl fun n hn ↦ by rw [show a₀ n = a n from ite_eq_left hn]
+        _ = _ := Finset.sum_subset hsub fun n _ hn ↦ by
+          rw [show a₀ n = 0 from ite_eq_right hn, zero_mul]
+    rw [hsum, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel_left]
+    exact h
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.sum_empty, norm_zero]
+    positivity
+
+/-- Apply the prefix-sum bound on the actual truncated Poisson frequency band.
+The real band inequalities put every reciprocal center in the cutoff interval. -/
+theorem cgl_poisson_band_amplitude_le {q : ℕ} [NeZero q] {L t δ C D B : ℝ}
+    (hL : 0 < L) (ht : t ≠ 0) (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4)
+    (hC : 0 ≤ C) (hD : 0 ≤ D) (hB : 0 ≤ B) (w : ℝ → ℝ) (w' : ℝ → ℂ)
+    (V : Finset ℤ) (a : ℕ → ℂ)
+    (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun u ↦ Complex.ofReal (w u ^ 2)) (w' x) x)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
+    let lo := (q : ℝ) * |t| / (2 * Real.pi * L * (2 - 2 * δ))
+    let hi := (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ))
+    let S := ((V.filter (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0)).image Int.natAbs).filter
+      (fun n : ℕ ↦ lo ≤ (n : ℝ) ∧ (n : ℝ) ≤ hi)
+    let y (n : ℕ) := (q : ℝ) * |t| / (2 * Real.pi * L * n)
+    (∀ b : ℕ, ‖∑ n ∈ S.filter (fun n ↦ n < b), a n‖ ≤ B) →
+      ‖∑ n ∈ S, a n * ((y n : ℂ) * (w (y n) ^ 2 : ℝ))‖ ≤ (3 * C + 2 * D) * B := by
+  intro lo hi S y hprefix
+  let s := (q : ℝ) * |t| / (2 * Real.pi * L)
+  have hs : 0 < s := by
+    dsimp only [s]
+    exact div_pos (mul_pos (Nat.cast_pos.mpr (NeZero.pos q)) (abs_pos.mpr ht))
+      (mul_pos (mul_pos zero_lt_two Real.pi_pos) hL)
+  have hlo : lo = s / (2 - 2 * δ) := by dsimp only [lo, s]; rw [div_div]
+  have hhi : hi = s / (1 + 2 * δ) := by dsimp only [hi, s]; rw [div_div]
+  have hS (n : ℕ) (hn : n ∈ S) : 0 < n ∧ s / (n : ℝ) ∈ Set.Icc 1 2 := by
+    have hb := (Finset.mem_filter.mp hn).2
+    rw [hlo, hhi] at hb
+    have hl : 0 < 2 - 2 * δ := by linarith only [hδ₄]
+    have hh : 0 < 1 + 2 * δ := by linarith only [hδ]
+    have hp := (div_pos hs hl).trans_le hb.1
+    refine ⟨Nat.cast_pos.mp hp, ⟨?_, ?_⟩⟩
+    · have he := (le_div_iff₀ hh).mp hb.2
+      apply (le_div_iff₀ hp).mpr
+      nlinarith only [he, mul_nonneg hp.le hδ.le]
+    · have he := (div_le_iff₀ hl).mp hb.1
+      apply (div_le_iff₀ hp).mpr
+      nlinarith only [he, mul_nonneg hp.le hδ.le]
+  have he (n : ℕ) : s / (n : ℝ) = y n := by dsimp only [s, y]; rw [div_div]
+  simpa only [he] using
+    cgl_supported_amplitude_sum_le w w' S a hs.le hC hD hB hS hw hamp hder hprefix
+
+/-- Bound the squared energy of finite nonzero Poisson blocks over all sample pairs.
+The estimate keeps separate the energy of the stationary Dirichlet polynomials and that of the
+weighted approximation errors. Small height differences use a direct Fourier bound. -/
+theorem cgl_poisson_dirichlet_energy {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (w : ℝ → ℝ)
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
+    {L C D : ℝ} (hL : 0 < L) (δ : ι → ι → ℝ)
+    (hδ : ∀ i j, 0 < δ i j) (hδ₄ : ∀ i j, δ i j ≤ 1 / 4) (f : ι → ι → SchwartzMap ℝ ℂ)
+    (hf :
+      ∀ i j x,
+        f i j x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I))
+    (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (V : Finset ℤ) (hV : ∀ k ∈ V, k ≠ 0) :
+    let d (i j : ι) := t i - t j
+    let a (i j : ι) (k : ℤ) :=
+      ((q : ℂ)⁻¹) * gaussSum (χ i * (χ j)⁻¹) (ZMod.stdAddChar.mulShift (k : ZMod q))
+    let ξ (k : ℤ) := (k : ℝ) / q
+    let y (i j : ι) (n : ℕ) := (q : ℝ) * |d i j| / (2 * Real.pi * L * n)
+    let lo (i j : ι) := (q : ℝ) * |d i j| / (2 * Real.pi * L * (2 - 2 * δ i j))
+    let hi (i j : ι) := (q : ℝ) * |d i j| / (2 * Real.pi * L * (1 + 2 * δ i j))
+    let S (i j : ι) := ((V.filter (fun k ↦ d i j * ξ k < 0)).image Int.natAbs).filter
+      (fun n : ℕ ↦ lo i j ≤ (n : ℝ) ∧ (n : ℝ) ≤ hi i j)
+    let J (i j : ι) := ∑ k ∈ V, a i j k * (FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k)
+    let P (i j : ι) :=
+      if 32 ≤ |d i j| then
+        L * (Real.sqrt (2 * Real.pi / |d i j|) *
+          ‖∑ n ∈ S i j, a i j (if 0 < d i j then -(n : ℤ) else (n : ℤ)) *
+            (y i j n : ℂ) * (w (y i j n) ^ 2 : ℝ) *
+            Complex.exp ((d i j * Real.log n : ℝ) * Complex.I)‖)
+      else 0
+    let F (i j : ι) :=
+      (∑ k ∈ V, ‖a i j k‖) * (L * (if 32 ≤ |d i j| then
+        (40 * C + 4 * D) / (|d i j| * δ i j) + 8 * C * |d i j| * (δ i j) ^ 4 + 16 * D * (δ i j) ^ 2
+      else (16 * C + 2 * D) / Real.sqrt (max 1 |d i j|)))
+    (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
+      (Real.sqrt (∑ i, ∑ j, P i j ^ 2) + Real.sqrt (∑ i, ∑ j, F i j ^ 2)) ^ 2 := by
+  intro d a ξ y lo hi S J P F
+  refine cgl_energy_split J P F fun i j ↦ ?_
+  by_cases ht : 32 ≤ |d i j|
+  · have hn : d i j ≠ 0 := by
+      intro he
+      rw [he, abs_zero] at ht
+      norm_num only at ht
+    have hpoint := cgl_poisson_dirichlet_norm_le w hz hc h₁ h₂ hL (hδ i j) (hδ₄ i j)
+      (f i j) (hf i j) w' hw hw' hC hD hamp hder V hV (χ i * (χ j)⁻¹)
+    have hp := cgl_poisson_main_norm (q := q) (L := L) (t := d i j) (S i j) (a i j) w
+    dsimp only at hp hpoint
+    rw [show _ = _ from hp] at hpoint
+    dsimp only [P, F]
+    simp only [ht, ite_true]
+    refine hpoint.trans (add_le_add le_rfl ?_)
+    rw [Finset.sum_mul]
+    exact Finset.sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_left
+      (cgl_poisson_error_height_le hL.le hn (hδ i j) (hδ₄ i j) hC hD) (norm_nonneg _)
+  · dsimp only [P, F, J]
+    rw [ite_eq_right ht, ite_eq_right ht, zero_add, Finset.sum_mul]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ ?_)
+    rw [norm_mul]
+    exact mul_le_mul_of_nonneg_left
+      (scaled_phase_fourier_height_le w hz hL (d i j) (ξ k) (f i j) (hf i j) w' hw hw'
+        hC hD hamp hder) (norm_nonneg _)
 
 /-- Bound the finite Poisson energy while retaining the reciprocal height-difference
 weight for every sample pair, including pairs at equal heights. -/
@@ -7547,6 +8268,151 @@ theorem intFrequencyBlock_nonzero_bounds {R : ℝ} (hR : 0 < R) :
   have hb : (k.natAbs : ℝ) ≤ (⌈R⌉₊ : ℕ) := ha.trans_le (h.le.trans (Nat.le_ceil _))
   exact ⟨hn, Nat.cast_le.mp hb⟩
 
+/-- The absolute values of the truncated frequencies with sign opposite to
+the height are precisely the positive integers below the cutoff. -/
+theorem cgl_truncated_abs_support {q : ℕ} [NeZero q] {t X : ℝ} (ht : t ≠ 0) :
+    (((intFrequencyBlock X).erase 0).filter
+      (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0)).image Int.natAbs = Finset.Ico 1 ⌈X⌉₊ := by
+  have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (NeZero.pos q)
+  ext n
+  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_Ico, Finset.mem_erase,
+    mem_intFrequencyBlock, Nat.lt_ceil]
+  constructor
+  · rintro ⟨k, ⟨⟨hk, hX⟩, _⟩, rfl⟩
+    have ha : (k.natAbs : ℝ) = |(k : ℝ)| := by
+      rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
+    exact ⟨Int.natAbs_pos.mpr hk, ha.trans_lt hX⟩
+  · rintro ⟨hn, hX⟩
+    have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have hn₀ : n ≠ 0 := Nat.ne_of_gt hn
+    by_cases hp : 0 < t
+    · refine ⟨-(n : ℤ), ⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+      · exact neg_ne_zero.mpr (Nat.cast_ne_zero.mpr hn₀)
+      · simpa only [Int.cast_neg, Int.cast_natCast, abs_neg, abs_of_pos hn'] using hX
+      · rw [Int.cast_neg, Int.cast_natCast]
+        exact mul_neg_of_pos_of_neg hp (div_neg_of_neg_of_pos (neg_lt_zero.mpr hn') hq)
+      · rw [Int.natAbs_neg, Int.natAbs_natCast]
+    · refine ⟨(n : ℤ), ⟨⟨Nat.cast_ne_zero.mpr hn₀, ?_⟩, ?_⟩, Int.natAbs_natCast n⟩
+      · simpa only [Int.cast_natCast, abs_of_pos hn'] using hX
+      · rw [Int.cast_natCast]
+        exact mul_neg_of_neg_of_pos (lt_of_le_of_ne (le_of_not_gt hp) ht) (div_pos hn' hq)
+
+/-- Express the truncated Poisson band prefix as a half-open integer interval,
+using the ceiling for the lower real bound and the floor for the upper real bound. -/
+theorem cgl_truncated_band_prefix {q : ℕ} [NeZero q] {t X a b : ℝ}
+    (ht : t ≠ 0) (hb : 0 ≤ b) (j : ℕ) :
+    let V := (intFrequencyBlock X).erase 0
+    let S := ((V.filter (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0)).image Int.natAbs).filter
+      (fun n : ℕ ↦ a ≤ (n : ℝ) ∧ (n : ℝ) ≤ b)
+    S.filter (fun n ↦ n < j) =
+      Finset.Ico (max 1 ⌈a⌉₊) (min j (min ⌈X⌉₊ (⌊b⌋₊ + 1))) := by
+  intro V S
+  dsimp only [S, V]
+  rw [cgl_truncated_abs_support ht]
+  ext n
+  simp only [Finset.mem_filter, Finset.mem_Ico, max_le_iff, lt_min_iff, Nat.lt_succ_iff,
+    Nat.ceil_le, Nat.le_floor_iff hb]
+  tauto
+
+/-- Control every truncated Poisson band prefix by two ordinary prefix bounds
+on the fixed positive-frequency range. This retains cancellation within each prefix. -/
+theorem cgl_truncated_prefix_norm_le {q : ℕ} [NeZero q] {t X a b B : ℝ}
+    (ht : t ≠ 0) (hb : 0 ≤ b) (hB : 0 ≤ B) (f : ℕ → ℂ)
+    (hpre : ∀ u ≤ ⌈X⌉₊, ‖∑ n ∈ Finset.range u, f n‖ ≤ B) (j : ℕ) :
+    let V := (intFrequencyBlock X).erase 0
+    let S := ((V.filter (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0)).image Int.natAbs).filter
+      (fun n : ℕ ↦ a ≤ (n : ℝ) ∧ (n : ℝ) ≤ b)
+    ‖∑ n ∈ S.filter (fun n ↦ n < j), f n‖ ≤ 2 * B := by
+  intro V S
+  rw [cgl_truncated_band_prefix ht hb j]
+  let l := max 1 ⌈a⌉₊
+  let u := min j (min ⌈X⌉₊ (⌊b⌋₊ + 1))
+  have hu : u ≤ ⌈X⌉₊ := (min_le_right _ _).trans (min_le_left _ _)
+  by_cases hlu : l ≤ u
+  · rw [Finset.sum_Ico_eq_sub _ hlu, two_mul]
+    exact (norm_sub_le _ _).trans (add_le_add (hpre u hu) (hpre l (hlu.trans hu)))
+  · rw [Finset.Ico_eq_empty (not_lt.mpr (le_of_not_ge hlu)), Finset.sum_empty, norm_zero]
+    exact mul_nonneg zero_le_two hB
+
+/-- Sum normalized conductor weights against a pairwise reciprocal-height bound.
+The totient sum cancels the normalization by the modulus. -/
+private theorem cgl_weighted_error_energy {q M : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R K : ℝ}
+    (hu : 0 < u) (hR : 0 ≤ R) (hK : 0 ≤ K)
+    (hwindow : ∀ i j, |t j - t i| ≤ R) (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+    (W : ι → ι → ℝ) (hW : ∀ i j, W i j ≤ K ^ 2 / max 1 |t i - t j|) :
+    let d (i j : ι) := (χ i * (χ j)⁻¹).conductor
+    (∑ i, ∑ j, (((q : ℝ)⁻¹ * Real.sqrt (d i j)) *
+      (2 * (M * (q / d i j).divisors.card) : ℕ)) ^ 2 * W i j) ≤ (Fintype.card ι : ℝ) *
+      ((1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))) * (K * (2 * (M * q.divisors.card) : ℕ)) ^ 2 := by
+  intro d
+  let B (r : ℕ) := (r : ℝ) * (K * (2 * (M * (q / r).divisors.card) : ℕ)) ^ 2
+  let N : ℤ := ⌈R / u + 1⌉
+  let H := (1 + u⁻¹) * ∑ k ∈ Finset.Icc (-N) N, (max 1 |(k : ℝ)|)⁻¹
+  have hB (r : ℕ) : 0 ≤ B r := mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
+  have hH : 0 ≤ H := by dsimp only [H]; positivity
+  have hrow (i : ι) : (∑ j, B (d i j) / max 1 |t i - t j|) ≤
+      H * ((q : ℝ) ^ 2 * (K * (2 * (M * q.divisors.card) : ℕ)) ^ 2) := by
+    have hr := quotient_weighted_height_row_le Finset.univ χ (χ i) t (t i) hu
+      (fun j _ ↦ hwindow i j) (fun j _ k _ ↦ hsep j k) B (fun r _ ↦ hB r)
+    simp only [d, div_eq_mul_inv, abs_sub_comm (t i)]
+    exact hr.trans (mul_le_mul_of_nonneg_left (totient_conductor_divisor_sum_le K hK) hH)
+  have hp (i j : ι) :
+      (((q : ℝ)⁻¹ * Real.sqrt (d i j)) *
+        (2 * (M * (q / d i j).divisors.card) : ℕ)) ^ 2 * W i j ≤
+        (q : ℝ)⁻¹ ^ 2 * (B (d i j) / max 1 |t i - t j|) := by
+    refine (mul_le_mul_of_nonneg_left (hW i j) (sq_nonneg _)).trans_eq ?_
+    dsimp only [B]
+    rw [mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+    ring
+  refine (Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ hp i j).trans ?_
+  simp only [← Finset.mul_sum]
+  refine (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hrow i) (sq_nonneg _)).trans ?_
+  simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+  have hq₀ : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  calc
+    _ = ((q : ℝ)⁻¹ * q) ^ 2 *
+          ((Fintype.card ι : ℝ) * H * (K * (2 * (M * q.divisors.card) : ℕ)) ^ 2) := by ring
+    _ ≤ _ := by
+      rw [inv_mul_cancel₀ hq₀, one_pow, one_mul]
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (separated_height_factor_le_log hu hR) (Nat.cast_nonneg _))
+        (sq_nonneg _)
+
+/-- Bound the large-height part of the Poisson error energy for separated samples.
+The squared power weight is dominated by the reciprocal weight in the conductor sum. -/
+theorem cgl_large_height_error_energy {q M : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R K : ℝ}
+    (hu : 0 < u) (hR : 0 ≤ R) (hK : 0 ≤ K)
+    (hwindow : ∀ i j, |t j - t i| ≤ R) (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|) :
+    let d (i j : ι) := (χ i * (χ j)⁻¹).conductor
+    let F (i j : ι) :=
+      if 32 ≤ |t i - t j| then
+        (((q : ℝ)⁻¹ * Real.sqrt (d i j)) * (2 * (M * (q / d i j).divisors.card) : ℕ) *
+          (K / |t i - t j| ^ (3 / 5 : ℝ))) ^ 2
+      else 0
+    (∑ i, ∑ j, F i j) ≤ (Fintype.card ι : ℝ) *
+      ((1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))) * (K * (2 * (M * q.divisors.card) : ℕ)) ^ 2 := by
+  intro d F
+  let W (i j : ι) := if 32 ≤ |t i - t j| then (K / |t i - t j| ^ (3 / 5 : ℝ)) ^ 2 else 0
+  have hW (i j : ι) : W i j ≤ K ^ 2 / max 1 |t i - t j| := by
+    dsimp only [W]
+    split_ifs with hl
+    · have h₁ : 1 ≤ |t i - t j| := by linarith only [hl]
+      have hex : |t i - t j| ≤ (|t i - t j| ^ (3 / 5 : ℝ)) ^ 2 := by
+        rw [← Real.rpow_mul_natCast (abs_nonneg _)]
+        exact (Real.rpow_one _).symm.trans_le (Real.rpow_le_rpow_of_exponent_le h₁
+          (by norm_num only : (1 : ℝ) ≤ (3 / 5) * (↑(2 : ℕ) : ℝ)))
+      rw [max_eq_right h₁, div_pow]
+      exact div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hex
+    · positivity
+  refine (le_of_eq ?_).trans (cgl_weighted_error_energy χ t hu hR hK hwindow hsep W hW)
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  dsimp only [F, W]
+  split_ifs
+  · rw [mul_pow]
+  · rw [mul_zero]
+
 /-- Transfer any finite nonzero Poisson block energy bound to the exact residual.
 The residue-wise Fourier tail enters the square root with a factor of the modulus. -/
 theorem cgl_poisson_residual_energy {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
@@ -7584,6 +8450,759 @@ theorem cgl_poisson_residual_energy {q : ℕ} [NeZero q] {ι : Type*} [Fintype �
     simp only [zero_pow (by decide : (2 : ℕ) ≠ 0), Complex.ofReal_zero, zero_mul]
   · intro n _
     rw [hf, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+
+/-- Bound the absolute mass of the normalized Gauss coefficients on nonzero
+frequencies of radius `M`, retaining the conductor and complementary divisor count. -/
+theorem cgl_normalized_gauss_mass_le {q M : ℕ} [NeZero q] (hq : Squarefree q)
+    (ρ : DirichletCharacter ℂ q) (V : Finset ℤ) (hV : ∀ k ∈ V, k ≠ 0 ∧ k.natAbs ≤ M) :
+    let r := q / ρ.conductor
+    (∑ k ∈ V, ‖((q : ℂ)⁻¹) * gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod q))‖) ≤
+      ((q : ℝ)⁻¹ * Real.sqrt ρ.conductor) * (2 * (M * r.divisors.card) : ℕ) := by
+  intro r
+  have hp (k : ℤ) :
+      ‖gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod q))‖ ≤
+        Real.sqrt ρ.conductor * (r.gcd (k : ZMod q).val : ℝ) := by
+    have h := squarefree_gauss_normSq_le hq ρ (k : ZMod q)
+    rw [Complex.normSq_eq_norm_sq] at h
+    refine le_of_not_gt fun hbad ↦ ?_
+    have hsq := pow_lt_pow_left₀ hbad (by positivity) (by decide : (2 : ℕ) ≠ 0)
+    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)] at hsq
+    exact (not_lt_of_ge h) hsq
+  calc
+    _ ≤ ∑ k ∈ V, ((q : ℝ)⁻¹ * Real.sqrt ρ.conductor) * (r.gcd (k : ZMod q).val : ℝ) := by
+      refine Finset.sum_le_sum fun k _ ↦ ?_
+      rw [norm_mul, norm_inv, ← Complex.ofReal_natCast, Complex.norm_real,
+        Real.norm_of_nonneg (Nat.cast_nonneg q), mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hp k) (by positivity)
+    _ ≤ _ := by
+      rw [← Finset.mul_sum, ← Nat.cast_sum]
+      exact mul_le_mul_of_nonneg_left
+        (Nat.cast_le.mpr
+          (signed_frequency_gcd_sum_le (Nat.div_dvd_of_dvd ρ.conductor_dvd_level) V hV))
+        (by positivity)
+
+/-- Sum the squared norms over the dyadic subdivision of the first `2^m`
+coefficients. Include the full interval and recurse on its two halves. -/
+noncomputable def cglDyadicPrefixEnergy (a : ℕ → ℂ) : ℕ → ℝ
+  | 0 => ‖a 0‖ ^ 2
+  | m + 1 =>
+    ‖∑ k ∈ Finset.range (2 ^ (m + 1)), a k‖ ^ 2 +
+      cglDyadicPrefixEnergy a m + cglDyadicPrefixEnergy (fun k ↦ a (2 ^ m + k)) m
+
+/-- Every dyadic block contributes a nonnegative squared norm. -/
+theorem cgl_dyadic_prefix_energy_nonneg (a : ℕ → ℂ) (m : ℕ) :
+    0 ≤ cglDyadicPrefixEnergy a m := by
+  induction m generalizing a with
+  | zero => exact sq_nonneg _
+  | succ m ih => exact add_nonneg (add_nonneg (sq_nonneg _) (ih a)) (ih _)
+
+/-- Combine a complete left block with a right prefix bounded at the preceding depth. -/
+private theorem cgl_dyadic_prefix_join {x y k E : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hk : 0 ≤ k) (hE : 0 ≤ E) (h : y ^ 2 ≤ k * E) :
+    (x + y) ^ 2 ≤ (k + 1) * (x ^ 2 + E) := by
+  have hupper := (Real.le_sqrt hy (mul_nonneg hk hE)).mpr h
+  rw [Real.sqrt_mul hk] at hupper
+  have hstep := pow_le_pow_left₀ (add_nonneg hx hy) (add_le_add le_rfl hupper) 2
+  have hk' := Real.sq_sqrt hk
+  have hE' := Real.sq_sqrt hE
+  calc
+    _ ≤ (x + Real.sqrt k * Real.sqrt E) ^ 2 := hstep
+    _ ≤ _ := by
+      have he : (k + 1) * (x ^ 2 + E) - (x + Real.sqrt k * Real.sqrt E) ^ 2 =
+          (Real.sqrt k * x - Real.sqrt E) ^ 2 := by
+        calc
+          _ = ((Real.sqrt k) ^ 2 + 1) * (x ^ 2 + (Real.sqrt E) ^ 2) -
+              (x + Real.sqrt k * Real.sqrt E) ^ 2 := by rw [hk', hE']
+          _ = _ := by ring
+      exact sub_nonneg.mp (he.symm ▸ sq_nonneg (Real.sqrt k * x - Real.sqrt E))
+
+/-- Bound any prefix of length at most `2^m` by the total dyadic block energy.
+The depth factor counts the maximal number of blocks needed for one prefix. -/
+theorem cgl_dyadic_prefix_norm_sq_le (a : ℕ → ℂ) {m n : ℕ} (hn : n ≤ 2 ^ m) :
+    ‖∑ k ∈ Finset.range n, a k‖ ^ 2 ≤ (m + 1 : ℝ) * cglDyadicPrefixEnergy a m := by
+  induction m generalizing a n with
+  | zero =>
+    rw [pow_zero] at hn
+    rcases (Nat.le_one_iff_eq_zero_or_eq_one.mp hn) with rfl | rfl
+    · simp only [Finset.sum_range_zero, norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)]
+      exact mul_nonneg (by positivity) (cgl_dyadic_prefix_energy_nonneg a 0)
+    · rw [Finset.sum_range_one]
+      norm_num only [Nat.cast_zero, zero_add, one_mul, cglDyadicPrefixEnergy]
+      exact le_rfl
+  | succ m ih =>
+    let p := 2 ^ m
+    let a₁ (k : ℕ) := a (p + k)
+    have h₀ := cgl_dyadic_prefix_energy_nonneg a m
+    have h₁ := cgl_dyadic_prefix_energy_nonneg a₁ m
+    have ht : 2 ^ (m + 1) = p + p := by dsimp only [p]; rw [pow_succ, mul_two]
+    have hk : 0 ≤ (m + 1 : ℝ) := by positivity
+    have he : cglDyadicPrefixEnergy a m + cglDyadicPrefixEnergy a₁ m ≤
+        cglDyadicPrefixEnergy a (m + 1) := by
+      rw [cglDyadicPrefixEnergy]
+      linarith only [sq_nonneg ‖∑ k ∈ Finset.range (2 ^ (m + 1)), a k‖]
+    by_cases h : n ≤ p
+    · refine (ih a h).trans ?_
+      have hb : cglDyadicPrefixEnergy a m ≤ cglDyadicPrefixEnergy a (m + 1) :=
+        (le_add_of_nonneg_right h₁).trans he
+      exact mul_le_mul (by push_cast; linarith only) hb h₀ (by positivity)
+    · let j := n - p
+      have hpj : p + j = n := Nat.add_sub_of_le (le_of_not_ge h)
+      have hj : j ≤ p := by
+        rw [ht] at hn
+        exact Nat.le_of_add_le_add_left (hpj ▸ hn)
+      rw [← hpj, Finset.sum_range_add]
+      refine (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le _ _) 2).trans ?_
+      refine (cgl_dyadic_prefix_join (norm_nonneg _) (norm_nonneg _) hk h₁ (ih a₁ hj)).trans ?_
+      apply mul_le_mul (by push_cast; linarith only) _ (add_nonneg (sq_nonneg _) h₁)
+        (by positivity)
+      rw [cglDyadicPrefixEnergy]
+      change _ ≤ ‖∑ k ∈ Finset.range (2 ^ (m + 1)), a k‖ ^ 2 +
+        cglDyadicPrefixEnergy a m + cglDyadicPrefixEnergy a₁ m
+      have hm : ‖∑ k ∈ Finset.range p, a k‖ ^ 2 ≤ cglDyadicPrefixEnergy a m := by
+        cases m with
+        | zero => rw [show p = 1 by rfl, Finset.sum_range_one, cglDyadicPrefixEnergy]
+        | succ m =>
+          rw [cglDyadicPrefixEnergy]
+          exact (le_add_of_nonneg_right (cgl_dyadic_prefix_energy_nonneg _ _)).trans
+            (le_add_of_nonneg_right (cgl_dyadic_prefix_energy_nonneg _ _))
+      linarith only [hm, sq_nonneg ‖∑ k ∈ Finset.range (2 ^ (m + 1)), a k‖]
+
+/-- Enumerate the dyadic energy by interval length and position.
+At level `l`, the blocks start at multiples of `2^l`. -/
+theorem cgl_dyadic_energy_eq_sum (a : ℕ → ℂ) (m : ℕ) :
+    cglDyadicPrefixEnergy a m =
+      ∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (2 ^ (m - l)),
+        ‖∑ k ∈ Finset.range (2 ^ l), a (2 ^ l * j + k)‖ ^ 2 := by
+  induction m generalizing a with
+  | zero =>
+    simp only [cglDyadicPrefixEnergy, zero_add, Finset.sum_range_one, Nat.sub_self, pow_zero,
+      mul_zero, zero_add]
+  | succ m ih =>
+    rw [cglDyadicPrefixEnergy, ih a, ih (fun k ↦ a (2 ^ m + k))]
+    conv_rhs => rw [Finset.sum_range_succ]
+    simp only [Nat.sub_self, pow_zero, Finset.sum_range_one, mul_zero, zero_add]
+    rw [add_assoc, add_comm (‖∑ k ∈ Finset.range (2 ^ (m + 1)), a k‖ ^ 2), ← Finset.sum_add_distrib]
+    apply congrArg (fun x : ℝ ↦ x + ‖∑ k ∈ Finset.range (2 ^ (m + 1)), a k‖ ^ 2)
+    refine Finset.sum_congr rfl fun l hl ↦ ?_
+    have hl' : l ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hl)
+    rw [Nat.succ_sub hl', pow_succ, mul_two, Finset.sum_range_add]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    congr 1
+    congr 1
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    have hp : (2 : ℕ) ^ m = 2 ^ l * 2 ^ (m - l) := by
+      rw [← pow_add, Nat.add_sub_of_le hl']
+    rw [Nat.mul_add, hp, Nat.add_assoc]
+
+/-- Interchange the dyadic block sum with the weighted sum over sample pairs.
+The weights may depend on the pair, while all frequency intervals stay fixed. -/
+theorem cgl_dyadic_pair_energy_eq {ι : Type*} [Fintype ι]
+    (a : ι → ι → ℕ → ℂ) (W : ι → ι → ℝ) (m : ℕ) :
+    (∑ i, ∑ j, W i j * cglDyadicPrefixEnergy (a i j) m) =
+      ∑ l ∈ Finset.range (m + 1), ∑ b ∈ Finset.range (2 ^ (m - l)),
+        ∑ i, ∑ j, W i j * ‖∑ n ∈ Finset.range (2 ^ l), a i j (2 ^ l * b + n)‖ ^ 2 := by
+  simp only [cgl_dyadic_energy_eq_sum, Finset.mul_sum]
+  simp_rw [Finset.sum_comm (s := Finset.univ) (t := Finset.range (m + 1))]
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
+  simp_rw [Finset.sum_comm (s := Finset.univ) (t := Finset.range (2 ^ (m - l)))]
+
+/-- Write a zero-padded dyadic block as a sum on the intersection of two integer intervals.
+The gcd test is preserved when the relative index is shifted to the actual frequency. -/
+theorem cgl_clipped_gcd_sum {q g b N M : ℕ} (f : ℕ → ℂ) :
+    let S := Finset.Ico (max 1 b) (min M (b + N))
+    (∑ n ∈ (Finset.range N).filter (fun n ↦ q.gcd (b + n) = g),
+      if b + n ∈ Finset.Ico 1 M then f (b + n) else 0) =
+      ∑ n ∈ S.filter (fun n ↦ q.gcd n = g), f n := by
+  intro S
+  have hS : S = (Finset.Ico b (b + N)).filter (· ∈ Finset.Ico 1 M) := by
+    ext n
+    simp only [S, Finset.mem_Ico, Finset.mem_filter, max_le_iff, lt_min_iff]
+    tauto
+  rw [hS, Finset.filter_filter]
+  simp only [Finset.sum_filter]
+  rw [Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel_left]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  by_cases h : q.gcd (b + n) = g
+  · simp only [h, and_true, ite_true]
+  · simp only [h, and_false, ite_false]
+
+/-- Reduce the norm of a clipped, zero-padded block to a Dirichlet polynomial
+over coprime reduced frequencies. The representative Gauss norm is common to the block. -/
+theorem cgl_clipped_gcd_norm {d r b N M : ℕ} [NeZero (d * r)]
+    (χ : DirichletCharacter ℂ r) (t : ℝ) :
+    let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
+    let k (n : ℕ) : ℤ := if 0 < t then -(n : ℤ) else (n : ℤ)
+    let S := Finset.Ico (max 1 b) (min M (b + N))
+    let U := (S.filter (fun n ↦ (d * r).gcd n = d)).image (fun n ↦ n / d)
+    ‖∑ n ∈ (Finset.range N).filter (fun n ↦ (d * r).gcd (b + n) = d),
+        if b + n ∈ Finset.Ico 1 M then
+          ((((d * r : ℕ) : ℂ)⁻¹) * gaussSum ρ
+            (ZMod.stdAddChar.mulShift (k (b + n) : ZMod (d * r)))) *
+              Complex.exp ((t * Real.log (b + n : ℕ) : ℝ) * Complex.I)
+        else 0‖ =
+      (‖gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r)))‖ / (d * r : ℕ)) *
+        ‖∑ j ∈ U, χ⁻¹ (k j : ZMod r) * Complex.exp ((t * Real.log j : ℝ) * Complex.I)‖ := by
+  intro ρ k S U
+  let f (n : ℕ) := ((((d * r : ℕ) : ℂ)⁻¹) * gaussSum ρ
+    (ZMod.stdAddChar.mulShift (k n : ZMod (d * r)))) *
+      Complex.exp ((t * Real.log n : ℝ) * Complex.I)
+  rw [cgl_clipped_gcd_sum (q := d * r) (g := d) (b := b) (N := N) (M := M) f]
+  have hS (n : ℕ) (hn : n ∈ S) : 0 < n :=
+    (le_max_left _ _).trans (Finset.mem_Ico.mp hn).1
+  rw [← cgl_gcd_polynomial_norm χ S hS t]
+  congr 1
+  exact Finset.sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
+
+/-- A squared bound for the reduced Dirichlet polynomial controls a clipped
+Poisson block with the reciprocal reduced modulus as its normalization. -/
+theorem cgl_clipped_gcd_sq_le {d r b N M : ℕ} [NeZero (d * r)] [NeZero r]
+    (χ : DirichletCharacter ℂ r) (t : ℝ) :
+    let ρ := DirichletCharacter.changeLevel (dvd_mul_left r d) χ
+    let k (n : ℕ) : ℤ := if 0 < t then -(n : ℤ) else (n : ℤ)
+    let S := Finset.Ico (max 1 b) (min M (b + N))
+    let U := (S.filter (fun n ↦ (d * r).gcd n = d)).image (fun n ↦ n / d)
+    ‖∑ n ∈ (Finset.range N).filter (fun n ↦ (d * r).gcd (b + n) = d),
+        if b + n ∈ Finset.Ico 1 M then
+          ((((d * r : ℕ) : ℂ)⁻¹) * gaussSum ρ
+            (ZMod.stdAddChar.mulShift (k (b + n) : ZMod (d * r)))) *
+              Complex.exp ((t * Real.log (b + n : ℕ) : ℝ) * Complex.I)
+        else 0‖ ^ 2 ≤
+      ‖∑ j ∈ U, χ⁻¹ (k j : ZMod r) * Complex.exp ((t * Real.log j : ℝ) * Complex.I)‖ ^ 2 /
+        (r : ℝ) := by
+  intro ρ k S U
+  rw [cgl_clipped_gcd_norm χ t, mul_pow]
+  let C := (Finset.univ.filter (fun u ↦ ZMod.unitsMap (dvd_mul_left r d) u = 1)).card
+  have hC : (C : ℝ) ≤ d := Nat.cast_le.mpr (cgl_units_reduction_fiber_le (d := d) (r := r) 1)
+  have hG : ‖gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r)))‖ ^ 2 ≤ (d : ℝ) ^ 2 * r := by
+    rw [show _ = (C : ℂ) * gaussSum χ ZMod.stdAddChar from cgl_gauss_representative_eq χ]
+    rw [norm_mul, ← Complex.ofReal_natCast, Complex.norm_real,
+      Real.norm_of_nonneg (Nat.cast_nonneg _), mul_pow]
+    exact mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg C) hC 2)
+      (cgl_standard_gauss_norm_sq_le χ) (sq_nonneg _) (sq_nonneg _)
+  have hd : (d : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (fun hz ↦ NeZero.ne (d * r) (by rw [hz, zero_mul]))
+  have hnorm : (‖gaussSum ρ (ZMod.stdAddChar.mulShift (d : ZMod (d * r)))‖ / (d * r : ℕ)) ^ 2 ≤
+      (r : ℝ)⁻¹ := by
+    rw [div_pow]
+    refine (div_le_div_of_nonneg_right hG (sq_nonneg _)).trans_eq ?_
+    rw [Nat.cast_mul]
+    field_simp [hd, Nat.cast_ne_zero.mpr (NeZero.ne r)]
+  conv_rhs => rw [div_eq_mul_inv, mul_comm]
+  exact mul_le_mul_of_nonneg_right hnorm (sq_nonneg _)
+
+/-- Group a fixed finite frequency sum by the gcd of the positive frequency
+with the modulus. The signed frequency can be chosen separately for each sum. -/
+theorem cgl_signed_gauss_blocks {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (S : Finset ℕ) (u : ℕ → ℕ) (k : ℕ → ℤ) (hk : ∀ n, (k n).natAbs = u n)
+    (a : ℕ → ℂ) :
+    let r := q / χ.conductor
+    let z (n : ℕ) := a n * gaussSum χ (ZMod.stdAddChar.mulShift (k n : ZMod q))
+    (∑ n ∈ S, z n) = ∑ d ∈ r.divisors, ∑ n ∈ S.filter (fun n ↦ q.gcd (u n) = d), z n := by
+  intro r z
+  let g (n : ℕ) := q.gcd (u n)
+  let U := S.filter (fun n ↦ g n ∣ r)
+  have hr : r ≠ 0 :=
+    (Nat.div_pos (Nat.le_of_dvd (NeZero.pos q) χ.conductor_dvd_level)
+      (Nat.pos_of_ne_zero χ.conductor_ne_zero)).ne'
+  have hmap (n : ℕ) (hn : n ∈ U) : g n ∈ r.divisors :=
+    Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hn).2, hr⟩
+  calc
+    _ = ∑ n ∈ U, z n := by
+      symm
+      refine Finset.sum_subset (Finset.filter_subset _ _) fun n hn hU ↦ ?_
+      have hz : gaussSum χ (ZMod.stdAddChar.mulShift (k n : ZMod q)) = 0 := by
+        by_contra! hne
+        have hd := cgl_gauss_gcd_dvd χ _ hne
+        rw [cgl_frequency_gcd_eq, hk n] at hd
+        exact hU (Finset.mem_filter.mpr ⟨hn, hd⟩)
+      simp only [z, hz, mul_zero]
+    _ = ∑ d ∈ r.divisors, ∑ n ∈ U.filter (fun n ↦ g n = d), z n :=
+      (Finset.sum_fiberwise_of_maps_to hmap z).symm
+    _ = _ := by
+      refine Finset.sum_congr rfl fun d hd ↦ ?_
+      refine Finset.sum_congr ?_ fun _ _ ↦ rfl
+      ext n
+      simp only [U, Finset.mem_filter]
+      exact ⟨fun h ↦ ⟨h.1.1, h.2⟩,
+        fun h ↦ ⟨⟨h.1, (show q.gcd (u n) ∣ r from h.2 ▸ (Nat.mem_divisors.mp hd).1)⟩, h.2⟩⟩
+
+/-- Apply Cauchy–Schwarz across the complementary-modulus divisors when
+bounding a signed Gauss-weighted frequency sum in squared norm. -/
+theorem cgl_signed_gauss_blocks_sq_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (S : Finset ℕ) (u : ℕ → ℕ) (k : ℕ → ℤ) (hk : ∀ n, (k n).natAbs = u n)
+    (a : ℕ → ℂ) :
+    let r := q / χ.conductor
+    let z (n : ℕ) := a n * gaussSum χ (ZMod.stdAddChar.mulShift (k n : ZMod q))
+    ‖∑ n ∈ S, z n‖ ^ 2 ≤ (q.divisors.card : ℝ) *
+      ∑ d ∈ r.divisors, ‖∑ n ∈ S.filter (fun n ↦ q.gcd (u n) = d), z n‖ ^ 2 := by
+  intro r z
+  rw [cgl_signed_gauss_blocks χ S u k hk a]
+  let f (d : ℕ) := ∑ n ∈ S.filter (fun n ↦ q.gcd (u n) = d), z n
+  have h :=
+    Finset.sum_mul_sq_le_sq_mul_sq r.divisors (fun d ↦ ‖f d‖) (fun _ ↦ (1 : ℝ))
+  simp only [mul_one, one_mul, one_pow, Finset.sum_const, nsmul_eq_mul, mul_comm] at h
+  have hr : r ∣ q := Nat.div_dvd_of_dvd χ.conductor_dvd_level
+  have hc : (r.divisors.card : ℝ) ≤ q.divisors.card := Nat.cast_le.mpr
+    (Finset.card_le_card (Nat.divisors_subset_of_dvd (NeZero.ne q) hr))
+  exact ((pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2).trans h).trans
+    (mul_le_mul_of_nonneg_right hc (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+
+/-- Split a normalized, truncated Poisson frequency block by gcd after choosing
+the sign from the height and keeping the logarithmic phase in each block. -/
+theorem cgl_poisson_gcd_blocks_sq_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (S U : Finset ℕ) (u : ℕ → ℕ) (t : ℝ) :
+    let k (n : ℕ) : ℤ := if 0 < t then -(u n : ℤ) else (u n : ℤ)
+    let z (n : ℕ) :=
+      if u n ∈ U then
+        ((q : ℂ)⁻¹ * gaussSum χ (ZMod.stdAddChar.mulShift (k n : ZMod q))) *
+          Complex.exp ((t * Real.log (u n) : ℝ) * Complex.I)
+      else 0
+    ‖∑ n ∈ S, z n‖ ^ 2 ≤ (q.divisors.card : ℝ) *
+      ∑ d ∈ (q / χ.conductor).divisors, ‖∑ n ∈ S.filter (fun n ↦ q.gcd (u n) = d), z n‖ ^ 2 := by
+  intro k z
+  let a (n : ℕ) : ℂ :=
+    if u n ∈ U then (q : ℂ)⁻¹ * Complex.exp ((t * Real.log (u n) : ℝ) * Complex.I) else 0
+  have hk (n : ℕ) : (k n).natAbs = u n := by
+    dsimp only [k]
+    split_ifs <;> simp only [Int.natAbs_neg, Int.natAbs_natCast]
+  have hz (n : ℕ) : a n * gaussSum χ (ZMod.stdAddChar.mulShift (k n : ZMod q)) = z n := by
+    dsimp only [a, z]
+    split_ifs
+    · ac_rfl
+    · rw [zero_mul]
+  simpa only [hz] using cgl_signed_gauss_blocks_sq_le χ S u k hk a
+
+/-- A divisor of the complementary conductor factor can be removed from
+the level. The quotient character lifts back to the original character. -/
+theorem cgl_gcd_character_lift {q g : ℕ} [NeZero q] (ρ : DirichletCharacter ℂ q)
+    (hg : g ∣ q / ρ.conductor) :
+    ∃ (h : q / g ∣ q) (ψ : DirichletCharacter ℂ (q / g)),
+      ρ = DirichletCharacter.changeLevel h ψ := by
+  have hd := ρ.conductor_dvd_level
+  have hgq := hg.trans (Nat.div_dvd_of_dvd hd)
+  have hc : ρ.conductor ∣ q / g :=
+    (Nat.dvd_div_iff_mul_dvd hgq).mpr
+      (mul_comm g ρ.conductor ▸ (Nat.dvd_div_iff_mul_dvd hd).mp hg)
+  let h := Nat.div_dvd_of_dvd hgq
+  exact (ρ.mem_conductorSet_iff_conductor_dvd h).mpr hc
+
+/-- Choose a reduced character for a clipped block under the divisor condition
+used by the Poisson gcd decomposition. The squared block then costs `1 / (q / g)`. -/
+theorem cgl_choose_clipped_gcd {q g b N M : ℕ} [NeZero q]
+    (ρ : DirichletCharacter ℂ q) (hg : g ∣ q / ρ.conductor) (t : ℝ) :
+    let k (n : ℕ) : ℤ := if 0 < t then -(n : ℤ) else (n : ℤ)
+    let S := Finset.Ico (max 1 b) (min M (b + N))
+    let U := (S.filter (fun n ↦ q.gcd n = g)).image (fun n ↦ n / g)
+    ∃ (h : q / g ∣ q) (ψ : DirichletCharacter ℂ (q / g)),
+      ρ = DirichletCharacter.changeLevel h ψ ∧
+      ‖∑ n ∈ (Finset.range N).filter (fun n ↦ q.gcd (b + n) = g),
+          if b + n ∈ Finset.Ico 1 M then
+            ((q : ℂ)⁻¹ * gaussSum ρ (ZMod.stdAddChar.mulShift (k (b + n) : ZMod q))) *
+              Complex.exp ((t * Real.log (b + n : ℕ) : ℝ) * Complex.I)
+          else 0‖ ^ 2 ≤
+        ‖∑ j ∈ U, ψ⁻¹ (k j : ZMod (q / g)) * Complex.exp ((t * Real.log j : ℝ) * Complex.I)‖ ^ 2 /
+          ((q / g : ℕ) : ℝ) := by
+  have hgq := hg.trans (Nat.div_dvd_of_dvd ρ.conductor_dvd_level)
+  have hpos := Nat.pos_of_dvd_of_pos hgq (NeZero.pos q)
+  obtain ⟨r, hr⟩ := hgq
+  subst q
+  have : NeZero r := ⟨fun h ↦ NeZero.ne (g * r) (by rw [h, mul_zero])⟩
+  have h := cgl_gcd_character_lift ρ hg
+  rw [Nat.mul_div_cancel_left r hpos] at h
+  obtain ⟨h, ψ, hψ⟩ := h
+  dsimp only
+  rw [Nat.mul_div_cancel_left r hpos]
+  refine ⟨h, ψ, hψ, ?_⟩
+  rw [hψ]
+  exact cgl_clipped_gcd_sq_le ψ t
+
+/-- Choose the descended character at the quotient level when the removed
+factor divides the complementary conductor. The value outside that range is trivial. -/
+noncomputable def cglGcdCharacter {q : ℕ} [NeZero q] (ρ : DirichletCharacter ℂ q) (g : ℕ) :
+    DirichletCharacter ℂ (q / g) :=
+  if hg : g ∣ q / ρ.conductor then
+    Classical.choose (Classical.choose_spec (cgl_gcd_character_lift ρ hg))
+  else 1
+
+/-- The descended character lifts back to the original one for every valid divisor. -/
+theorem cgl_gcd_character_spec {q g : ℕ} [NeZero q] (ρ : DirichletCharacter ℂ q)
+    (hg : g ∣ q / ρ.conductor) (h : q / g ∣ q) :
+    ρ = DirichletCharacter.changeLevel h (cglGcdCharacter ρ g) := by
+  rw [cglGcdCharacter, dite_eq_left hg]
+  exact Classical.choose_spec (Classical.choose_spec (cgl_gcd_character_lift ρ hg))
+
+/-- Bound a clipped block by the uniquely descended character, so the same
+choice can be used for all dyadic blocks of each sample pair. -/
+theorem cgl_clipped_gcd_bound {q g b N M : ℕ} [NeZero q]
+    (ρ : DirichletCharacter ℂ q) (hg : g ∣ q / ρ.conductor) (t : ℝ) :
+    let k (n : ℕ) : ℤ := if 0 < t then -(n : ℤ) else (n : ℤ)
+    let S := Finset.Ico (max 1 b) (min M (b + N))
+    let U := (S.filter (fun n ↦ q.gcd n = g)).image (fun n ↦ n / g)
+    let ψ := cglGcdCharacter ρ g
+    ‖∑ n ∈ (Finset.range N).filter (fun n ↦ q.gcd (b + n) = g),
+          if b + n ∈ Finset.Ico 1 M then
+            ((q : ℂ)⁻¹ * gaussSum ρ (ZMod.stdAddChar.mulShift (k (b + n) : ZMod q))) *
+              Complex.exp ((t * Real.log (b + n : ℕ) : ℝ) * Complex.I)
+          else 0‖ ^ 2 ≤
+        ‖∑ j ∈ U, ψ⁻¹ (k j : ZMod (q / g)) * Complex.exp ((t * Real.log j : ℝ) * Complex.I)‖ ^ 2 /
+          ((q / g : ℕ) : ℝ) := by
+  intro k S U ψ
+  obtain ⟨h, ψ', hψ', hb⟩ :=
+    cgl_choose_clipped_gcd (g := g) (b := b) (N := N) (M := M) ρ hg t
+  have he : ψ' = ψ := (DirichletCharacter.changeLevel_injective h)
+    (hψ'.symm.trans (cgl_gcd_character_spec ρ hg h))
+  rwa [← he]
+
+/-- The sign of an integer frequency changes a Dirichlet polynomial only
+by the value of its character at minus one, which has absolute value one. -/
+theorem cgl_signed_character_norm {r : ℕ} (ψ : DirichletCharacter ℂ r)
+    (S : Finset ℕ) (a : ℕ → ℂ) (neg : Prop) [Decidable neg] :
+    let k (n : ℕ) : ℤ := if neg then -(n : ℤ) else (n : ℤ)
+    ‖∑ n ∈ S, ψ (k n : ZMod r) * a n‖ = ‖∑ n ∈ S, ψ (n : ZMod r) * a n‖ := by
+  intro k
+  by_cases h : neg
+  · have he (n : ℕ) : ψ (k n : ZMod r) = ψ (-1 : ZMod r) * ψ (n : ZMod r) := by
+      dsimp only [k]
+      rw [ite_eq_left h, Int.cast_neg, Int.cast_natCast, ← neg_one_mul, map_mul]
+    simp only [he, mul_assoc, ← Finset.mul_sum, norm_mul]
+    have hunit : ‖ψ (-1 : ZMod r)‖ = 1 := by
+      exact ψ.unit_norm_eq_one (-1 : (ZMod r)ˣ)
+    rw [hunit, one_mul]
+  · simp only [k, ite_eq_right h, Int.cast_natCast]
+
+/-- The interval of reduced frequencies has ceiling endpoints. The remaining
+gcd condition says exactly that the reduced frequency is coprime to the quotient level. -/
+theorem cgl_reduced_Ico_support {q g lo hi : ℕ} [NeZero q] (hg : g ∣ q) :
+    ((Finset.Ico lo hi).filter (fun n ↦ q.gcd n = g)).image (fun n ↦ n / g) =
+      (Finset.Ico ⌈(lo : ℝ) / g⌉₊ ⌈(hi : ℝ) / g⌉₊).filter (fun n ↦ (q / g).Coprime n) := by
+  have hp := Nat.pos_of_dvd_of_pos hg (NeZero.pos q)
+  have hp' : (0 : ℝ) < g := Nat.cast_pos.mpr hp
+  obtain ⟨r, hq⟩ := hg
+  subst q
+  ext n
+  rw [cgl_nat_gcd_support hp]
+  simp only [Finset.mem_Ico, Finset.mem_filter, Nat.mul_div_cancel_left r hp, Nat.ceil_le,
+    Nat.lt_ceil, div_le_iff₀ hp', lt_div_iff₀ hp', ← Nat.cast_mul, Nat.cast_le, Nat.cast_lt]
+
+/-- Extend a coprime-filtered Dirichlet sum to the whole reduced interval.
+The character vanishes at every removed nonunit frequency. -/
+theorem cgl_coprime_sum_eq {r : ℕ} [NeZero r] (ψ : DirichletCharacter ℂ r)
+    (S : Finset ℕ) (a : ℕ → ℂ) :
+    (∑ n ∈ S.filter (fun n ↦ r.Coprime n), ψ (n : ZMod r) * a n) =
+      ∑ n ∈ S, ψ (n : ZMod r) * a n := by
+  refine Finset.sum_subset (Finset.filter_subset _ _) fun n hn hnot ↦ ?_
+  have hnu : ¬ IsUnit (n : ZMod r) := fun h ↦
+    hnot (Finset.mem_filter.mpr ⟨hn, ((ZMod.isUnit_iff_coprime n r).mp h).symm⟩)
+  rw [MulChar.map_nonunit ψ hnu, zero_mul]
+
+/-- On any finite support, replace a Dirichlet character by its primitive
+character and retain only the coefficients coprime to the original modulus. -/
+theorem cgl_primitive_sum_eq {r : ℕ} [NeZero r] (ψ : DirichletCharacter ℂ r)
+    (S : Finset ℕ) (a : ℕ → ℂ) :
+    (∑ n ∈ S, ψ (n : ZMod r) * a n) =
+      ∑ n ∈ S.filter (fun n ↦ r.Coprime n),
+        ψ.primitiveCharacter (n : ZMod ψ.conductor) * a n := by
+  rw [← cgl_coprime_sum_eq ψ S a]
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  have hc : n.Coprime r := (Finset.mem_filter.mp hn).2.symm
+  have hp := ψ.primitiveCharacter_apply_of_isCoprime
+    (a := (n : ℤ)) (Nat.isCoprime_iff_coprime.mpr hc)
+  rw [Int.cast_natCast, Int.cast_natCast] at hp
+  rw [hp]
+
+/-- Descending through a removed divisor preserves the conductor of the
+quotient character that occurs in every reduced Poisson block. -/
+theorem cgl_gcd_character_conductor {q g : ℕ} [NeZero q] (ρ : DirichletCharacter ℂ q)
+    (hg : g ∣ q / ρ.conductor) : (cglGcdCharacter ρ g).conductor = ρ.conductor := by
+  have h := Nat.div_dvd_of_dvd (hg.trans (Nat.div_dvd_of_dvd ρ.conductor_dvd_level))
+  exact (DirichletCharacter.conductor_changeLevel _ h).symm.trans
+    (congrArg DirichletCharacter.conductor (cgl_gcd_character_spec ρ hg h).symm)
+
+/-- The primitive inverse character in a reduced block agrees pointwise with
+the primitive inverse character of the original ratio. -/
+theorem cgl_gcd_primitive_apply {q g : ℕ} [NeZero q] (ρ : DirichletCharacter ℂ q)
+    (hg : g ∣ q / ρ.conductor) (n : ℕ) :
+    let ψ := (cglGcdCharacter ρ g)⁻¹
+    ψ.primitiveCharacter (n : ZMod ψ.conductor) =
+      (ρ⁻¹).primitiveCharacter (n : ZMod (ρ⁻¹).conductor) := by
+  intro ψ
+  have h := Nat.div_dvd_of_dvd (hg.trans (Nat.div_dvd_of_dvd ρ.conductor_dvd_level))
+  have he : ρ⁻¹ = DirichletCharacter.changeLevel h ψ := by
+    dsimp only [ψ]
+    rw [map_inv, ← cgl_gcd_character_spec ρ hg h]
+  have h' := (DirichletCharacter.primitiveCharacter_changeLevel_apply h ψ (n : ℤ)).symm
+  rw [← he, Int.cast_natCast, Int.cast_natCast] at h'
+  exact h'
+
+/-- Exchange the sample-pair sum with the divisor sum. For a fixed removed
+divisor, retain exactly the pairs whose conductor divides the reduced modulus. -/
+theorem cgl_swap_conductor_divisors {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
+    (d : ι → ι → ℕ) (hd : ∀ i j, d i j ∣ q) (F : ι → ι → ℕ → ℝ) :
+    (∑ i, ∑ j, ∑ g ∈ (q / d i j).divisors, F i j g) =
+      ∑ g ∈ q.divisors, ∑ i, ∑ j, if d i j ∣ q / g then F i j g else 0 := by
+  calc
+    _ = ∑ i, ∑ j, ∑ g ∈ q.divisors, if d i j ∣ q / g then F i j g else 0 := by
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [← Finset.sum_filter]
+      refine Finset.sum_congr ?_ fun _ _ ↦ rfl
+      ext g
+      simp only [Finset.mem_filter, Nat.mem_divisors]
+      have hr : q / d i j ≠ 0 :=
+        (Nat.div_pos (Nat.le_of_dvd (NeZero.pos q) (hd i j))
+          (Nat.pos_of_dvd_of_pos (hd i j) (NeZero.pos q))).ne'
+      refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+      · have hgq := h.1.trans (Nat.div_dvd_of_dvd (hd i j))
+        refine ⟨⟨hgq, NeZero.ne q⟩, (Nat.dvd_div_iff_mul_dvd hgq).mpr ?_⟩
+        rw [Nat.mul_comm]
+        exact (Nat.dvd_div_iff_mul_dvd (hd i j)).mp h.1
+      · refine ⟨(Nat.dvd_div_iff_mul_dvd (hd i j)).mpr ?_, hr⟩
+        rw [Nat.mul_comm]
+        exact (Nat.dvd_div_iff_mul_dvd h.1.1).mp h.2
+    _ = _ := by
+      simp_rw [Finset.sum_comm (s := Finset.univ) (t := q.divisors)]
+
+/-- Control the exact nonzero Poisson residual by stationary Dirichlet polynomial energy,
+finite Fourier approximation error, and residue-wise truncation tails. Height separation
+bounds both the direct Fourier error at small heights and the approximation error at large heights.
+The stationary term uses primitive-character polynomials on coprime frequency supports.
+The three contributions add at the level of square roots of the squared energy. -/
+theorem cgl_poisson_dirichlet_residual {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
+    (hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ}
+    (hu : 0 < u) (hR : 0 ≤ R) (hwindow : ∀ i j, |t j - t i| ≤ R)
+    (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+    (w : ℝ → ℝ)
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
+    {L C D : ℝ} (hL : 0 < L) (f : ι → ι → SchwartzMap ℝ ℂ)
+    (hf :
+      ∀ i j x,
+        f i j x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I))
+    (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+    (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+    (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) {X T : ℝ} (hX : 0 < X) (hT : 0 ≤ T)
+    {m : ℕ} (hm : ⌈X⌉₊ ≤ 2 ^ m)
+    (U : Finset ℕ) (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) :
+    let d (i j : ι) := t i - t j
+    let ξ (k : ℤ) := (k : ℝ) / q
+    let weight (i j : ι) :=
+      if 32 ≤ |d i j| then
+        (L * (Real.sqrt (2 * Real.pi / |d i j|) * ((3 * C + 2 * D) * 2))) ^ 2 * (m + 1 : ℝ)
+      else 0
+    let block (l b : ℕ) (i j : ι) (g : ℕ) :=
+      let r := q / g
+      let ψ := (χ i * (χ j)⁻¹)⁻¹
+      let ψ₀ := ψ.primitiveCharacter
+      let U := Finset.Ico ⌈((max 1 (2 ^ l * b) : ℕ) : ℝ) / g⌉₊
+        ⌈((min ⌈X⌉₊ (2 ^ l * b + 2 ^ l) : ℕ) : ℝ) / g⌉₊
+      ‖∑ n ∈ U.filter (fun n ↦ r.Coprime n), ψ₀ (n : ZMod ψ.conductor) *
+        Complex.exp ((d i j * Real.log n : ℝ) * Complex.I)‖ ^ 2 / (r : ℝ)
+    let mainEnergy := ∑ l ∈ Finset.range (m + 1), ∑ b ∈ Finset.range (2 ^ (m - l)),
+      ∑ g ∈ q.divisors, ∑ i, ∑ j,
+        if (χ i * (χ j)⁻¹).conductor ∣ q / g then
+          weight i j * ((q.divisors.card : ℝ) * block l b i j g)
+        else 0
+    let K₀ := L * (48 * C + 20 * D)
+    let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
+    let B₀ := (Fintype.card ι : ℝ) * H₀ * (K₀ * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
+    let K₁ := L * (16 * C + 2 * D)
+    let B₁ := (Fintype.card ι : ℝ) * H₀ * (K₁ * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
+    let g (i j : ι) (r : ZMod q) (k : ℤ) :=
+      ((q : ℝ)⁻¹ : ℝ) •
+        ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
+          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+    let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
+    let J (i j : ι) :=
+      dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
+    (∀ i j r, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j r k‖ ≤ T) →
+      (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
+        (Real.sqrt mainEnergy + Real.sqrt (B₁ + B₀) +
+          (Fintype.card ι : ℝ) * ((q : ℝ) * T)) ^ 2 := by
+  intro d ξ weight block mainEnergy K₀ H₀ B₀ K₁ B₁ g K J ht
+  let a (i j : ι) (k : ℤ) :=
+    ((q : ℂ)⁻¹) * gaussSum (χ i * (χ j)⁻¹) (ZMod.stdAddChar.mulShift (k : ZMod q))
+  let A (i j : ι) (n : ℕ) :=
+    if n ∈ Finset.Ico 1 ⌈X⌉₊ then
+      a i j (if 0 < d i j then -(n : ℤ) else (n : ℤ)) *
+        Complex.exp ((d i j * Real.log n : ℝ) * Complex.I)
+    else 0
+  let B (i j : ι) := Real.sqrt ((m + 1 : ℝ) * cglDyadicPrefixEnergy (A i j) m)
+  let P₀ (i j : ι) :=
+    if 32 ≤ |d i j| then L * (Real.sqrt (2 * Real.pi / |d i j|) * ((3 * C + 2 * D) * (2 * B i j)))
+    else 0
+  let V := (intFrequencyBlock X).erase 0
+  let δ (i j : ι) := cgl_poisson_width (d i j)
+  let lo (i j : ι) := (q : ℝ) * |d i j| / (2 * Real.pi * L * (2 - 2 * δ i j))
+  let hi (i j : ι) := (q : ℝ) * |d i j| / (2 * Real.pi * L * (1 + 2 * δ i j))
+  let S (i j : ι) := ((V.filter (fun k ↦ d i j * ξ k < 0)).image Int.natAbs).filter
+    (fun n : ℕ ↦ lo i j ≤ (n : ℝ) ∧ (n : ℝ) ≤ hi i j)
+  let y (i j : ι) (n : ℕ) := (q : ℝ) * |d i j| / (2 * Real.pi * L * n)
+  let P (i j : ι) :=
+    if 32 ≤ |d i j| then
+      L * (Real.sqrt (2 * Real.pi / |d i j|) *
+        ‖∑ n ∈ S i j, a i j (if 0 < d i j then -(n : ℤ) else (n : ℤ)) *
+          (y i j n : ℂ) * (w (y i j n) ^ 2 : ℝ) *
+          Complex.exp ((d i j * Real.log n : ℝ) * Complex.I)‖)
+    else 0
+  let F (i j : ι) :=
+    let ρ := χ i * (χ j)⁻¹
+    let M := ((q : ℝ)⁻¹ * Real.sqrt ρ.conductor) *
+      (2 * (⌈X⌉₊ * (q / ρ.conductor).divisors.card) : ℕ)
+    let B := if 32 ≤ |d i j| then (48 * C + 20 * D) / |d i j| ^ (3 / 5 : ℝ)
+      else (16 * C + 2 * D) / Real.sqrt (max 1 |d i j|)
+    M * (L * B)
+  let F₀ := ∑ i, ∑ j, if 32 ≤ |d i j| then 0 else F i j ^ 2
+  let H := Real.sqrt (∑ i, ∑ j, P i j ^ 2) + Real.sqrt (∑ i, ∑ j, F i j ^ 2)
+  have hH : 0 ≤ H := add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  have hV (k : ℤ) (hk : k ∈ V) : k ≠ 0 := (Finset.mem_erase.mp hk).1
+  have hδ i j := (cgl_poisson_width_bounds (d i j)).1
+  have hδ₄ i j := (cgl_poisson_width_bounds (d i j)).2
+  have h := cgl_poisson_dirichlet_energy χ t w hz hc h₁ h₂ hL δ hδ hδ₄ f hf w' hw hw'
+    hC hD hamp hder V hV
+  have hb := cgl_poisson_residual_energy (F := H ^ 2) χ t w hX hT U hiU f hf
+  dsimp only at hb
+  rw [Real.sqrt_sq hH] at hb
+  refine (hb (le_trans ?_ (h.trans ?_)) ht).trans ?_
+  · apply Finset.sum_le_sum
+    intro i _
+    apply Finset.sum_le_sum
+    intro j _
+    apply le_of_eq
+    congr 2
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
+    ring
+  · apply pow_le_pow_left₀ (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) _ 2
+    apply add_le_add le_rfl (Real.sqrt_le_sqrt ?_)
+    refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
+    let B := L * (if 32 ≤ |d i j| then
+      (40 * C + 4 * D) / (|d i j| * δ i j) + 8 * C * |d i j| * (δ i j) ^ 4 + 16 * D * (δ i j) ^ 2
+      else (16 * C + 2 * D) / Real.sqrt (max 1 |d i j|))
+    have hδpos := hδ i j
+    have hB : 0 ≤ B := by
+      dsimp only [B]
+      split_ifs <;> positivity
+    apply pow_le_pow_left₀ (mul_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) hB) _ 2
+    refine (mul_le_mul_of_nonneg_right
+      (cgl_normalized_gauss_mass_le hq (χ i * (χ j)⁻¹) V
+        (intFrequencyBlock_nonzero_bounds hX).2) hB).trans ?_
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply mul_le_mul_of_nonneg_left _ hL.le
+    split_ifs with hlarge
+    · exact cgl_poisson_width_error_le hlarge hD
+    · exact le_rfl
+  · apply pow_le_pow_left₀ (add_nonneg hH (by positivity)) _ 2
+    apply add_le_add _ le_rfl
+    apply add_le_add
+    · apply Real.sqrt_le_sqrt
+      have hp (i j : ι) : P i j ^ 2 ≤ P₀ i j ^ 2 := by
+        by_cases hi : 32 ≤ |d i j|
+        · have hn : d i j ≠ 0 := by
+            intro h
+            rw [h, abs_zero] at hi
+            norm_num only at hi
+          dsimp only [P, P₀]
+          simp only [hi, ite_true]
+          apply pow_le_pow_left₀ (by positivity) _ 2
+          apply mul_le_mul_of_nonneg_left _ hL.le
+          apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
+          have hδpos := hδ i j
+          have hupp : 0 ≤ (↑q : ℝ) * |d i j| / (2 * Real.pi * L * (1 + 2 * δ i j)) :=
+            by positivity
+          have hB : ∀ i j, 0 ≤ B i j := fun i j ↦ Real.sqrt_nonneg _
+          have hprefix (b : ℕ) (hb : b ≤ ⌈X⌉₊) : ‖∑ n ∈ Finset.range b, A i j n‖ ≤ B i j := by
+            have hE := cgl_dyadic_prefix_energy_nonneg (A i j) m
+            exact (Real.le_sqrt (norm_nonneg _) (mul_nonneg (by positivity) hE)).mpr
+              (cgl_dyadic_prefix_norm_sq_le (A i j) (hb.trans hm))
+          have hcut (b : ℕ) : ‖∑ n ∈ (S i j).filter (fun n ↦ n < b), A i j n‖ ≤ 2 * B i j :=
+            cgl_truncated_prefix_norm_le (q := q) (X := X) (a := lo i j) hn hupp (hB i j)
+              (A i j) hprefix b
+          have h := cgl_poisson_band_amplitude_le (q := q) (t := d i j) hL hn (hδ i j)
+            (hδ₄ i j) hC hD (mul_nonneg zero_le_two (hB i j)) w w' V (A i j) hw hamp hder hcut
+          refine le_trans (le_of_eq ?_) h
+          congr 1
+          refine Finset.sum_congr rfl fun n hnS ↦ ?_
+          have hmemb : n ∈ S i j := hnS
+          have hpos : n ∈ Finset.Ico 1 ⌈X⌉₊ := by
+            rw [← cgl_truncated_abs_support (q := q) (X := X) hn]
+            exact (Finset.mem_filter.mp hmemb).1
+          dsimp only [A, y]
+          rw [ite_eq_left hpos]
+          ac_rfl
+        · simp only [P, P₀, hi, ite_false, le_rfl]
+      refine (Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ hp i j).trans ?_
+      have hE : (∑ i, ∑ j, P₀ i j ^ 2) =
+          ∑ i, ∑ j, weight i j * cglDyadicPrefixEnergy (A i j) m := by
+        refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+        dsimp only [P₀, weight]
+        split_ifs
+        · have hn : 0 ≤ (m + 1 : ℝ) * cglDyadicPrefixEnergy (A i j) m :=
+            mul_nonneg (by positivity) (cgl_dyadic_prefix_energy_nonneg _ _)
+          dsimp only [B]
+          rw [mul_pow, mul_pow, mul_pow, mul_pow, Real.sq_sqrt hn]
+          ring
+        · rw [zero_mul, zero_pow (by decide : (2 : ℕ) ≠ 0)]
+      rw [hE, cgl_dyadic_pair_energy_eq]
+      refine Finset.sum_le_sum fun l _ ↦ Finset.sum_le_sum fun b _ ↦ ?_
+      rw [← cgl_swap_conductor_divisors (fun i j ↦ (χ i * (χ j)⁻¹).conductor)
+        (fun i j ↦ (χ i * (χ j)⁻¹).conductor_dvd_level)]
+      refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
+      rw [← Finset.mul_sum, ← Finset.mul_sum]
+      have hwgt : 0 ≤ weight i j := by
+        dsimp only [weight]
+        split_ifs <;> positivity
+      apply mul_le_mul_of_nonneg_left _ hwgt
+      refine (cgl_poisson_gcd_blocks_sq_le (χ i * (χ j)⁻¹) (Finset.range (2 ^ l))
+        (Finset.Ico 1 ⌈X⌉₊) (fun n ↦ 2 ^ l * b + n) (d i j)).trans ?_
+      apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+      refine Finset.sum_le_sum fun g hg ↦ ?_
+      let ρ := χ i * (χ j)⁻¹
+      have hg' : g ∣ q / ρ.conductor := Nat.dvd_of_mem_divisors hg
+      have hqg : g ∣ q := hg'.trans (Nat.div_dvd_of_dvd ρ.conductor_dvd_level)
+      have : NeZero (q / g) := ⟨(Nat.div_pos (Nat.le_of_dvd (NeZero.pos q) hqg)
+        (Nat.pos_of_dvd_of_pos hqg (NeZero.pos q))).ne'⟩
+      have h := cgl_clipped_gcd_bound (b := 2 ^ l * b) (N := 2 ^ l) (M := ⌈X⌉₊) ρ hg' (d i j)
+      dsimp only at h
+      rw [cgl_signed_character_norm (cglGcdCharacter ρ g)⁻¹ _ _ (0 < d i j),
+        cgl_reduced_Ico_support hqg, cgl_coprime_sum_eq, cgl_primitive_sum_eq] at h
+      simpa only [cgl_gcd_primitive_apply ρ hg'] using h
+    · apply Real.sqrt_le_sqrt
+      let r (i j : ι) := (χ i * (χ j)⁻¹).conductor
+      let F₁ (i j : ι) :=
+        if 32 ≤ |d i j| then
+          (((q : ℝ)⁻¹ * Real.sqrt (r i j)) * (2 * (⌈X⌉₊ * (q / r i j).divisors.card) : ℕ) *
+            (K₀ / |d i j| ^ (3 / 5 : ℝ))) ^ 2
+        else 0
+      have hlarge : (∑ i, ∑ j, F₁ i j) ≤ B₀ :=
+        cgl_large_height_error_energy χ t hu hR (by dsimp only [K₀]; positivity) hwindow hsep
+      let W (i j : ι) := if 32 ≤ |d i j| then 0 else K₁ ^ 2 / max 1 |d i j|
+      have hW (i j : ι) : W i j ≤ K₁ ^ 2 / max 1 |d i j| := by
+        dsimp only [W]
+        split_ifs
+        · positivity
+        · rfl
+      have hsmall : F₀ ≤ B₁ := by
+        refine (le_of_eq ?_).trans
+          (cgl_weighted_error_energy (M := ⌈X⌉₊) χ t hu hR
+            (by dsimp only [K₁]; positivity) hwindow hsep W hW)
+        refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+        by_cases hi : 32 ≤ |d i j|
+        · simp only [W, hi, ite_true, mul_zero]
+        · dsimp only [F, W, K₁]
+          rw [ite_eq_right hi, ite_eq_right hi, ite_eq_right hi, ← mul_div_assoc, mul_pow, div_pow,
+            Real.sq_sqrt (zero_le_one.trans (le_max_left _ _))]
+      refine le_trans (le_of_eq ?_) (add_le_add hsmall hlarge)
+      dsimp only [F₀]
+      simp only [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      by_cases hi : 32 ≤ |d i j|
+      · dsimp only [F, F₁]
+        rw [ite_eq_left hi, ite_eq_left hi, ite_eq_left hi, zero_add]
+        rw [mul_div_assoc]
+      · rw [ite_eq_right hi]
+        dsimp only [F₁]
+        rw [ite_eq_right hi, add_zero]
 
 /-- The energy of the exact nonzero-frequency residual is bounded by the
 finite-block energy with an additive error in its square root. -/
