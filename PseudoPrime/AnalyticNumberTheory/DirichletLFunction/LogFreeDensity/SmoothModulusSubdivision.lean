@@ -8367,11 +8367,11 @@ theorem cgl_truncated_prefix_norm_le {q : ℕ} [NeZero q] {t X a b B : ℝ} (ht 
 
 /-- Clipping a strict frequency cutoff above the band's upper frequency
 preserves every truncated prefix of the stationary band. -/
-theorem cgl_stationary_prefix_clip {q : ℕ} [NeZero q] {t X a b Y : ℝ}
-    (ht : t ≠ 0) (hY : b < Y) (j : ℕ) :
+theorem cgl_stationary_prefix_clip {q : ℕ} [NeZero q] {t X a b Y : ℝ} (ht : t ≠ 0) (hY : b < Y)
+    (j : ℕ) :
     let S (Z : ℝ) :=
-      ((((intFrequencyBlock Z).erase 0).filter
-        (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0)).image Int.natAbs).filter
+      ((((intFrequencyBlock Z).erase 0).filter (fun k : ℤ ↦ t * ((k : ℝ) / q) < 0)).image
+            Int.natAbs).filter
         (fun n : ℕ ↦ a ≤ (n : ℝ) ∧ (n : ℝ) ≤ b)
     (S X).filter (fun n ↦ n < j) = (S (min X Y)).filter (fun n ↦ n < j) := by
   intro S
@@ -8387,10 +8387,8 @@ theorem cgl_stationary_prefix_clip {q : ℕ} [NeZero q] {t X a b Y : ℝ}
 
 /-- The upper frequency of the stationary band is strictly below the cutoff
 formed from an upper bound on the height difference and an added unit. -/
-theorem cgl_stationary_band_cutoff {q : ℕ} {L t H δ : ℝ}
-    (hL : 0 < L) (hδ : 0 ≤ δ) (hH : |t| ≤ H) :
-    (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)) <
-      (q : ℝ) * H / (2 * Real.pi * L) + 1 := by
+theorem cgl_stationary_band_cutoff {q : ℕ} {L t H δ : ℝ} (hL : 0 < L) (hδ : 0 ≤ δ) (hH : |t| ≤ H) :
+    (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)) < (q : ℝ) * H / (2 * Real.pi * L) + 1 := by
   have hp : 0 < 2 * Real.pi * L := by positivity
   have hden : 2 * Real.pi * L ≤ 2 * Real.pi * L * (1 + 2 * δ) :=
     le_mul_of_one_le_right hp.le (by linarith only [hδ])
@@ -9052,8 +9050,7 @@ frequency cutoff determined by the height bound. The global cutoff still governs
 the stationary approximation errors. -/
 theorem cgl_poisson_band_local_le {q : ℕ} [NeZero q] {L t δ C D X H : ℝ} (hL : 0 < L) (ht : t ≠ 0)
     (hδ : 0 < δ) (hδ₄ : δ ≤ 1 / 4) (hC : 0 ≤ C) (hD : 0 ≤ D) (hH : |t| ≤ H) (w : ℝ → ℝ) (w' : ℝ → ℂ)
-    (a : ℕ → ℂ) (m : ℕ)
-    (hm : ⌈min X ((q : ℝ) * H / (2 * Real.pi * L) + 1)⌉₊ ≤ 2 ^ m)
+    (a : ℕ → ℂ) (m : ℕ) (hm : ⌈min X ((q : ℝ) * H / (2 * Real.pi * L) + 1)⌉₊ ≤ 2 ^ m)
     (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun u ↦ Complex.ofReal (w u ^ 2)) (w' x) x)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
@@ -9074,36 +9071,37 @@ theorem cgl_poisson_band_local_le {q : ℕ} [NeZero q] {L t δ C D X H : ℝ} (h
     dsimp only [hi]
     positivity
   have hB : 0 ≤ B := Real.sqrt_nonneg _
-  have hprefix (b : ℕ) (hb : b ≤ ⌈min X Y⌉₊) :
-      ‖∑ n ∈ Finset.range b, a n‖ ≤ B := by
+  have hprefix (b : ℕ) (hb : b ≤ ⌈min X Y⌉₊) : ‖∑ n ∈ Finset.range b, a n‖ ≤ B := by
     have he : (∑ n ∈ Finset.range b, a n) = ∑ n ∈ Finset.range b, A n := by
       refine Finset.sum_congr rfl fun n hn ↦ ?_
       have hn' : n < ⌈min X ((q : ℝ) * H / (2 * Real.pi * L) + 1)⌉₊ :=
         (Finset.mem_range.mp hn).trans_le hb
       simp only [A, ite_eq_left hn']
     rw [he]
-    exact (Real.le_sqrt (norm_nonneg _) (mul_nonneg (by positivity)
-      (cgl_dyadic_prefix_energy_nonneg A m))).mpr
-      (cgl_dyadic_prefix_norm_sq_le A (hb.trans hm))
-  refine cgl_poisson_band_amplitude_le hL ht hδ hδ₄ hC hD (mul_nonneg zero_le_two hB)
-    w w' V a hw hamp hder ?_
+    exact
+      (Real.le_sqrt (norm_nonneg _)
+            (mul_nonneg (by positivity) (cgl_dyadic_prefix_energy_nonneg A m))).mpr
+        (cgl_dyadic_prefix_norm_sq_le A (hb.trans hm))
+  refine
+    cgl_poisson_band_amplitude_le hL ht hδ hδ₄ hC hD (mul_nonneg zero_le_two hB) w w' V a hw hamp
+      hder ?_
   intro j
   rw [cgl_stationary_prefix_clip (q := q) ht hhi j]
   exact cgl_truncated_prefix_norm_le ht hhi₀ hB a hprefix j
 
 /-- The minimum of the global cutoff and the cutoff from a height upper bound
 is admissible for the pair-dependent stationary residual estimate. -/
-theorem cgl_stationary_cutoff_admissible {q : ℕ} {L t H X : ℝ}
-    (hL : 0 < L) (hH : |t| ≤ H) :
+theorem cgl_stationary_cutoff_admissible {q : ℕ} {L t H X : ℝ} (hL : 0 < L) (hH : |t| ≤ H) :
     let Z := min X ((q : ℝ) * H / (2 * Real.pi * L) + 1)
-    Z ≤ X ∧ (Z = X ∨
-      (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * cgl_poisson_width t)) < Z) := by
+    Z ≤ X ∧ (Z = X ∨ (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * cgl_poisson_width t)) < Z) := by
   intro Z
   refine ⟨min_le_left _ _, ?_⟩
   rcases le_total X ((q : ℝ) * H / (2 * Real.pi * L) + 1) with h | h
   · exact Or.inl (min_eq_left h)
-  · exact Or.inr ((cgl_stationary_band_cutoff hL (cgl_poisson_width_bounds t).1.le hH).trans_eq
-      (min_eq_right h).symm)
+  · exact
+      Or.inr
+        ((cgl_stationary_band_cutoff hL (cgl_poisson_width_bounds t).1.le hH).trans_eq
+          (min_eq_right h).symm)
 
 /-- Control the exact nonzero Poisson residual by stationary Dirichlet polynomial energy,
 finite Fourier approximation error, and residue-wise truncation tails. Height separation
@@ -9111,12 +9109,11 @@ bounds both the direct Fourier error at small heights and the approximation erro
 The stationary term uses primitive-character polynomials on coprime frequency supports.
 The stationary cutoff may vary with the sample pair. The two errors and tail
 use the global cutoff. -/
-theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
-    (hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (hu : 0 < u)
-    (hR : 0 ≤ R) (hwindow : ∀ i j, |t j - t i| ≤ R)
-    (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|) (w : ℝ → ℝ)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    {L C D : ℝ} (hL : 0 < L) (f : ι → ι → SchwartzMap ℝ ℂ)
+theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι] (hq : Squarefree q)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
+    (hwindow : ∀ i j, |t j - t i| ≤ R) (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+    (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0)
+    (h₂ : w 2 = 0) {L C D : ℝ} (hL : 0 < L) (f : ι → ι → SchwartzMap ℝ ℂ)
     (hf :
       ∀ i j x,
         f i j x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I))
@@ -9125,10 +9122,12 @@ theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype 
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) {X T : ℝ} (hX : 0 < X) (hT : 0 ≤ T) {m : ℕ}
     (hm : ⌈X⌉₊ ≤ 2 ^ m) (Z : ι → ι → ℝ) (hZ : ∀ i j, Z i j ≤ X)
-    (hband : ∀ i j, Z i j = X ∨
-      (q : ℝ) * |t i - t j| / (2 * Real.pi * L * (1 + 2 * cgl_poisson_width (t i - t j))) < Z i j)
-    (U : Finset ℕ)
-    (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) :
+    (hband :
+      ∀ i j,
+        Z i j = X ∨
+          (q : ℝ) * |t i - t j| / (2 * Real.pi * L * (1 + 2 * cgl_poisson_width (t i - t j))) <
+            Z i j)
+    (U : Finset ℕ) (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) :
     let d (i j : ι) := t i - t j
     let ξ (k : ℤ) := (k : ℝ) / q
     let weight (i j : ι) :=
@@ -9280,8 +9279,8 @@ theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype 
                 (cgl_dyadic_prefix_norm_sq_le (A i j)
                   (hb.trans ((Nat.ceil_mono (hZ i j)).trans hm)))
           let S' :=
-            ((((intFrequencyBlock (Z i j)).erase 0).filter
-              (fun k : ℤ ↦ d i j * ξ k < 0)).image Int.natAbs).filter
+            ((((intFrequencyBlock (Z i j)).erase 0).filter (fun k : ℤ ↦ d i j * ξ k < 0)).image
+                  Int.natAbs).filter
               (fun n : ℕ ↦ lo i j ≤ (n : ℝ) ∧ (n : ℝ) ≤ upper i j)
           have hS : S i j = S' := by
             rcases hband i j with he | hlt
@@ -9291,13 +9290,14 @@ theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype 
               rw [cgl_truncated_abs_support hn, cgl_truncated_abs_support hn]
               ext n
               simp only [Finset.mem_filter, Finset.mem_Ico, Nat.lt_ceil]
-              exact ⟨fun ⟨⟨hp, _⟩, hl, hu⟩ ↦ ⟨⟨hp, hu.trans_lt hlt⟩, hl, hu⟩,
-                fun ⟨⟨hp, hx⟩, hl, hu⟩ ↦ ⟨⟨hp, hx.trans_le (hZ i j)⟩, hl, hu⟩⟩
-          have hcut (b : ℕ) :
-              ‖∑ n ∈ (S i j).filter (fun n ↦ n < b), A i j n‖ ≤ 2 * B i j := by
+              exact
+                ⟨fun ⟨⟨hp, _⟩, hl, hu⟩ ↦ ⟨⟨hp, hu.trans_lt hlt⟩, hl, hu⟩, fun ⟨⟨hp, hx⟩, hl, hu⟩ ↦
+                  ⟨⟨hp, hx.trans_le (hZ i j)⟩, hl, hu⟩⟩
+          have hcut (b : ℕ) : ‖∑ n ∈ (S i j).filter (fun n ↦ n < b), A i j n‖ ≤ 2 * B i j := by
             rw [hS]
-            exact cgl_truncated_prefix_norm_le (q := q) (X := Z i j) (a := lo i j)
-              hn hupp (hB i j) (A i j) hprefix b
+            exact
+              cgl_truncated_prefix_norm_le (q := q) (X := Z i j) (a := lo i j) hn hupp (hB i j)
+                (A i j) hprefix b
           have h :=
             cgl_poisson_band_amplitude_le (q := q) (t := d i j) hL hn (hδ i j) (hδ₄ i j) hC hD
               (mul_nonneg zero_le_two (hB i j)) w w' V (A i j) hw hamp hder hcut
@@ -9459,8 +9459,9 @@ theorem cgl_poisson_dirichlet_residual {q : ℕ} [NeZero q] {ι : Type*} [Fintyp
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
         (Real.sqrt mainEnergy + Real.sqrt (B₁ + B₀) + (Fintype.card ι : ℝ) * ((q : ℝ) * T)) ^
           2 := by
-  exact cgl_poisson_residual_clipped hq χ t hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw'
-    hC hD hamp hder hX hT hm (fun _ _ ↦ X) (fun _ _ ↦ le_rfl) (fun _ _ ↦ Or.inl rfl) U hiU
+  exact
+    cgl_poisson_residual_clipped hq χ t hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD
+      hamp hder hX hT hm (fun _ _ ↦ X) (fun _ _ ↦ le_rfl) (fun _ _ ↦ Or.inl rfl) U hiU
 
 /-- The energy of the exact nonzero-frequency residual is bounded by the
 finite-block energy with an additive error in its square root. -/
@@ -27666,11 +27667,10 @@ noncomputable def cglPolyProductCoeff (S T : Finset ℕ) (a c : ℕ → ℂ) (n 
 
 /-- Multiply two character polynomials at the same character and height by
 convolving their numerical coefficients on the product support. -/
-theorem cgl_character_poly_mul {d X Y : ℕ} (χ : DirichletCharacter ℂ d)
-    (S T : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (hT : T ⊆ Finset.Ioc 0 Y)
-    (a c : ℕ → ℂ) (t : ℝ) :
+theorem cgl_character_poly_mul {d X Y : ℕ} (χ : DirichletCharacter ℂ d) (S T : Finset ℕ)
+    (hS : S ⊆ Finset.Ioc 0 X) (hT : T ⊆ Finset.Ioc 0 Y) (a c : ℕ → ℂ) (t : ℝ) :
     hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod d)) t *
-      hybridDirichletPoly T (fun n ↦ c n * χ (n : ZMod d)) t =
+        hybridDirichletPoly T (fun n ↦ c n * χ (n : ZMod d)) t =
       hybridDirichletPoly (Finset.Ioc 0 (X * Y))
         (fun n ↦ cglPolyProductCoeff S T a c n * χ (n : ZMod d)) t := by
   let p (n : ℕ) := Complex.exp ((-(t * Real.log n) : ℝ) * Complex.I)
@@ -27682,8 +27682,9 @@ theorem cgl_character_poly_mul {d X Y : ℕ} (χ : DirichletCharacter ℂ d)
     obtain ⟨h₁₀, h₁X⟩ := Finset.mem_Ioc.mp (hS h₁)
     obtain ⟨h₂₀, h₂X⟩ := Finset.mem_Ioc.mp (hT h₂)
     exact Finset.mem_Ioc.mpr ⟨Nat.mul_pos h₁₀ h₂₀, Nat.mul_le_mul h₁X h₂X⟩
-  change (∑ n ∈ S, b n) * (∑ n ∈ T, e n) = ∑ n ∈ Finset.Ioc 0 (X * Y),
-    cglPolyProductCoeff S T a c n * χ (n : ZMod d) * p n
+  change
+    (∑ n ∈ S, b n) * (∑ n ∈ T, e n) =
+      ∑ n ∈ Finset.Ioc 0 (X * Y), cglPolyProductCoeff S T a c n * χ (n : ZMod d) * p n
   rw [Finset.sum_mul]
   simp only [Finset.mul_sum]
   rw [← Finset.sum_product (f := fun v : ℕ × ℕ ↦ b v.1 * e v.2)]
@@ -27706,21 +27707,20 @@ theorem cgl_character_poly_mul {d X Y : ℕ} (χ : DirichletCharacter ℂ d)
 
 /-- At a large-value sample, inserting the detecting polynomial bounds the
 squared norm of a dual polynomial by the squared norm of their convolution. -/
-theorem cgl_character_poly_amplify {d X Y : ℕ} (χ : DirichletCharacter ℂ d)
-    (S T : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (hT : T ⊆ Finset.Ioc 0 Y)
-    (a c : ℕ → ℂ) (t V : ℝ) (hV : 0 ≤ V)
+theorem cgl_character_poly_amplify {d X Y : ℕ} (χ : DirichletCharacter ℂ d) (S T : Finset ℕ)
+    (hS : S ⊆ Finset.Ioc 0 X) (hT : T ⊆ Finset.Ioc 0 Y) (a c : ℕ → ℂ) (t V : ℝ) (hV : 0 ≤ V)
     (hlarge : V ≤ ‖hybridDirichletPoly T (fun n ↦ c n * χ (n : ZMod d)) t‖) :
     V ^ 2 * ‖hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod d)) t‖ ^ 2 ≤
       ‖hybridDirichletPoly (Finset.Ioc 0 (X * Y))
-        (fun n ↦ cglPolyProductCoeff S T a c n * χ (n : ZMod d)) t‖ ^ 2 := by
+            (fun n ↦ cglPolyProductCoeff S T a c n * χ (n : ZMod d)) t‖ ^
+        2 := by
   rw [← cgl_character_poly_mul χ S T hS hT a c t, norm_mul, mul_pow, mul_comm (V ^ 2)]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hV hlarge 2) (sq_nonneg _)
 
 /-- Bound the product coefficient energy by a divisor cap and the product of
 the two input coefficient energies. -/
-theorem cgl_poly_product_coeff_energy {X Y D : ℕ} (S T : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (hT : T ⊆ Finset.Ioc 0 Y) (a c : ℕ → ℂ)
-    (hD : ∀ n ∈ Finset.Ioc 0 (X * Y), n.divisors.card ≤ D) :
+theorem cgl_poly_product_coeff_energy {X Y D : ℕ} (S T : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
+    (hT : T ⊆ Finset.Ioc 0 Y) (a c : ℕ → ℂ) (hD : ∀ n ∈ Finset.Ioc 0 (X * Y), n.divisors.card ≤ D) :
     (∑ n ∈ Finset.Ioc 0 (X * Y), ‖cglPolyProductCoeff S T a c n‖ ^ 2) ≤
       (D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ T, ‖c n‖ ^ 2) := by
   let V := Finset.Ioc 0 (X * Y)
@@ -27740,14 +27740,15 @@ theorem cgl_poly_product_coeff_energy {X Y D : ℕ} (S T : Finset ℕ)
       change v.1 = w.1 at he
       have hv' := (Finset.mem_filter.mp hv).2
       have hw' := (Finset.mem_filter.mp hw).2
-      have hp : 0 < v.1 := (Finset.mem_Ioc.mp (hS (Finset.mem_product.mp
-        (Finset.mem_filter.mp hv).1).1)).1
+      have hp : 0 < v.1 :=
+        (Finset.mem_Ioc.mp (hS (Finset.mem_product.mp (Finset.mem_filter.mp hv).1).1)).1
       exact Prod.ext he (Nat.eq_of_mul_eq_mul_left hp (by rw [hv', he, hw']))
   calc
     _ ≤ ∑ n ∈ V, (D : ℝ) * ∑ v ∈ P n, ‖f v‖ ^ 2 := by
       refine Finset.sum_le_sum fun n hn ↦ (cgl_norm_sum_sq_le (P n) f).trans ?_
-      exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr ((hc n hn).trans (hD n hn)))
-        (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+      exact
+        mul_le_mul_of_nonneg_right (Nat.cast_le.mpr ((hc n hn).trans (hD n hn)))
+          (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
     _ = _ := by
       rw [← Finset.mul_sum]
       dsimp only [P]
@@ -27760,35 +27761,30 @@ theorem cgl_poly_product_coeff_energy {X Y D : ℕ} (S T : Finset ℕ)
 
 /-- The derivative coefficient energy of a polynomial of length at most
 `X` is bounded by its coefficient energy times `log X` squared. -/
-theorem cgl_weighted_log_energy_le {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
-    (a : ℕ → ℂ) :
-    (∑ n ∈ S, ‖-Complex.I * Real.log n * a n‖ ^ 2) ≤
-      Real.log X ^ 2 * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+theorem cgl_weighted_log_energy_le {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (a : ℕ → ℂ) :
+    (∑ n ∈ S, ‖-Complex.I * Real.log n * a n‖ ^ 2) ≤ Real.log X ^ 2 * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun n hn ↦ ?_
   obtain ⟨hn₀, hnX⟩ := Finset.mem_Ioc.mp (hS hn)
   have hn₁ : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr hn₀
-  rw [norm_mul, norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real,
-    Real.norm_eq_abs, mul_pow, sq_abs]
-  exact mul_le_mul_of_nonneg_right
-    (pow_le_pow_left₀ (Real.log_nonneg hn₁)
-      (Real.log_le_log (zero_lt_one.trans_le hn₁) (Nat.cast_le.mpr hnX)) 2)
-    (sq_nonneg _)
+  rw [norm_mul, norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+    mul_pow, sq_abs]
+  exact
+    mul_le_mul_of_nonneg_right
+      (pow_le_pow_left₀ (Real.log_nonneg hn₁)
+        (Real.log_le_log (zero_lt_one.trans_le hn₁) (Nat.cast_le.mpr hnX)) 2)
+      (sq_nonneg _)
 
 /-- At separated fixed-level large-value samples, use the product polynomial
 in the hybrid large sieve. Its length is `X * Y` and the divisor cap controls
 the coefficient energy. -/
 theorem cgl_amplified_second_moment {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
-    (a c : ℕ → ℂ)
+    (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r)
+    (hV : 0 ≤ V) (H : DirichletCharacter ℂ q → Finset ℝ) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
+    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) (a c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     (hD : ∀ n ∈ Finset.Ioc 0 (X * Y), n.divisors.card ≤ D) :
-    r * (V ^ 2 * ∑ χ, ∑ t ∈ H χ,
-      ‖hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod q)) t‖ ^ 2) ≤
+    r * (V ^ 2 * ∑ χ, ∑ t ∈ H χ, ‖hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod q)) t‖ ^ 2) ≤
       (8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + q) * T)) *
         (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
         ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2)) := by
@@ -27802,18 +27798,22 @@ theorem cgl_amplified_second_moment {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ
   have hd := cgl_weighted_log_energy_le P Finset.Subset.rfl d
   have hm := cgl_poly_product_coeff_energy S U hS hU a c hD
   have hsum :
-      (V ^ 2 * ∑ χ, ∑ t ∈ H χ, ‖hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod q)) t‖ ^ 2) ≤
+    (V ^ 2 * ∑ χ, ∑ t ∈ H χ, ‖hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod q)) t‖ ^ 2) ≤
       ∑ χ, ∑ t ∈ H χ, ‖hybridDirichletPoly P (fun n ↦ d n * χ (n : ZMod q)) t‖ ^ 2 := by
     simp only [Finset.mul_sum]
-    exact Finset.sum_le_sum fun χ _ ↦ Finset.sum_le_sum fun t ht ↦
-      cgl_character_poly_amplify χ S U hS hU a c t V hV (hlarge χ t ht)
+    exact
+      Finset.sum_le_sum fun χ _ ↦
+        Finset.sum_le_sum fun t ht ↦
+          cgl_character_poly_amplify χ S U hS hU a c t V hV (hlarge χ t ht)
   refine ((mul_le_mul_of_nonneg_left hsum hr.le).trans hb).trans ?_
-  refine (add_le_add le_rfl (mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_left hd hC) (by positivity))).trans ?_
+  refine
+    (add_le_add le_rfl
+          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC) (by positivity))).trans
+      ?_
   have he :
-      C * (∑ n ∈ P, ‖d n‖ ^ 2) +
-        2 * r ^ 2 * (C * (Real.log (X * Y : ℕ) ^ 2 * ∑ n ∈ P, ‖d n‖ ^ 2)) =
-        (C * (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2)) * ∑ n ∈ P, ‖d n‖ ^ 2 := by ring
+    C * (∑ n ∈ P, ‖d n‖ ^ 2) + 2 * r ^ 2 * (C * (Real.log (X * Y : ℕ) ^ 2 * ∑ n ∈ P, ‖d n‖ ^ 2)) =
+      (C * (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2)) * ∑ n ∈ P, ‖d n‖ ^ 2 := by
+    ring
   change _ ≤ C * _ * _
   rw [he]
   exact mul_le_mul_of_nonneg_left hm (by positivity)
@@ -27822,24 +27822,24 @@ theorem cgl_amplified_second_moment {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ
 Their norms do not increase, so the separated mean square applies to the
 row of quotient characters and relative heights. -/
 theorem cgl_amplified_quotient_row {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
-    (χ₀ : DirichletCharacter ℂ q) (t₀ : ℝ) (a c : ℕ → ℂ)
+    (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r)
+    (hV : 0 ≤ V) (H : DirichletCharacter ℂ q → Finset ℝ) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
+    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) (χ₀ : DirichletCharacter ℂ q)
+    (t₀ : ℝ) (a c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     (hD : ∀ n ∈ Finset.Ioc 0 (X * Y), n.divisors.card ≤ D) :
-    r * (V ^ 2 * ∑ χ, ∑ t ∈ H χ,
-      ‖hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀)‖ ^ 2) ≤
+    r *
+        (V ^ 2 *
+          ∑ χ,
+            ∑ t ∈ H χ,
+              ‖hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀)‖ ^ 2) ≤
       (8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + q) * T)) *
         (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
         ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2)) := by
-  let b (n : ℕ) := (a n * χ₀⁻¹ (n : ZMod q)) *
-    Complex.exp ((-(-t₀ * Real.log n) : ℝ) * Complex.I)
+  let b (n : ℕ) := (a n * χ₀⁻¹ (n : ZMod q)) * Complex.exp ((-(-t₀ * Real.log n) : ℝ) * Complex.I)
   have he (χ : DirichletCharacter ℂ q) (t : ℝ) :
-      hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀) =
-        hybridDirichletPoly S (fun n ↦ b n * χ (n : ZMod q)) t := by
+    hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀) =
+      hybridDirichletPoly S (fun n ↦ b n * χ (n : ZMod q)) t := by
     rw [sub_eq_neg_add, hybrid_poly_time_shift]
     unfold hybridDirichletPoly
     refine Finset.sum_congr rfl fun n _ ↦ ?_
@@ -27858,21 +27858,25 @@ theorem cgl_amplified_quotient_row {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ)
 /-- Sum the amplified quotient-row estimates over all anchor samples.
 The number of anchors is the only additional factor in the mean-square bound. -/
 theorem cgl_amplified_pair_moment {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
-    (a c : ℕ → ℂ)
+    (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r)
+    (hV : 0 ≤ V) (H : DirichletCharacter ℂ q → Finset ℝ) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
+    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) (a c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     (hD : ∀ n ∈ Finset.Ioc 0 (X * Y), n.divisors.card ≤ D) :
-    r * (V ^ 2 * ∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ, ∑ t ∈ H χ,
-      ‖hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀)‖ ^ 2) ≤
-      (∑ χ₀, ((H χ₀).card : ℝ)) * ((8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + q) * T)) *
-        (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
-        ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2))) := by
-  let K : ℝ := (8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + q) * T)) *
-    (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
+    r *
+        (V ^ 2 *
+          ∑ χ₀,
+            ∑ t₀ ∈ H χ₀,
+              ∑ χ,
+                ∑ t ∈ H χ,
+                  ‖hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀)‖ ^ 2) ≤
+      (∑ χ₀, ((H χ₀).card : ℝ)) *
+        ((8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + q) * T)) *
+          (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
+          ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2))) := by
+  let K : ℝ :=
+    (8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + q) * T)) *
+      (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
       ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2))
   change _ ≤ (∑ χ₀, ((H χ₀).card : ℝ)) * K
   rw [Finset.sum_mul]
@@ -27880,19 +27884,20 @@ theorem cgl_amplified_pair_moment {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ)
   refine Finset.sum_le_sum fun χ₀ _ ↦ ?_
   calc
     _ ≤ ∑ _ ∈ H χ₀, K := by
-      exact Finset.sum_le_sum fun t₀ _ ↦ by
-        simpa only [Finset.mul_sum, K] using
-          cgl_amplified_quotient_row S U hS hU hT hr hV H hH hsep χ₀ t₀ a c hlarge hD
+      exact
+        Finset.sum_le_sum fun t₀ _ ↦ by
+          simpa only [Finset.mul_sum, K] using
+            cgl_amplified_quotient_row S U hS hU hT hr hV H hH hsep χ₀ t₀ a c hlarge hD
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
 
 /-- The squared coefficient energy of a bounded sequence on positive indices
 up to `X` is at most `X`. -/
-theorem cgl_unit_coeff_energy_le {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
-    (a : ℕ → ℂ) (ha : ∀ n ∈ S, ‖a n‖ ≤ 1) :
-    (∑ n ∈ S, ‖a n‖ ^ 2) ≤ (X : ℝ) := by
+theorem cgl_unit_coeff_energy_le {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (a : ℕ → ℂ)
+    (ha : ∀ n ∈ S, ‖a n‖ ≤ 1) : (∑ n ∈ S, ‖a n‖ ^ 2) ≤ (X : ℝ) := by
   calc
-    _ ≤ ∑ _ ∈ S, (1 : ℝ) := Finset.sum_le_sum fun n hn ↦ by
-      simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg _) (ha n hn) 2
+    _ ≤ ∑ _ ∈ S, (1 : ℝ) :=
+      Finset.sum_le_sum fun n hn ↦ by
+        simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg _) (ha n hn) 2
     _ ≤ _ := by
       rw [Finset.sum_const, nsmul_eq_mul, mul_one]
       apply Nat.cast_le.mpr
@@ -27902,26 +27907,31 @@ theorem cgl_unit_coeff_energy_le {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.I
 a multiple of the modulus-height scale.
 The large-value factor enters as `V ^ 2`, and the two input lengths cancel
 the denominator of the dual length, leaving the cube of the detecting length. -/
-theorem cgl_short_dual_pair_le {q M N D : ℕ} [NeZero q] (S U : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 M) (hU : U ⊆ Finset.Ioc 0 N)
-    {T r V Λ : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 < V)
-    (hM : 0 < M) (hshort : ((M * N : ℕ) : ℝ) ≤ Λ * ((q : ℝ) * T))
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
+theorem cgl_short_dual_pair_le {q M N D : ℕ} [NeZero q] (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 M)
+    (hU : U ⊆ Finset.Ioc 0 N) {T r V Λ : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 < V) (hM : 0 < M)
+    (hshort : ((M * N : ℕ) : ℝ) ≤ Λ * ((q : ℝ) * T)) (H : DirichletCharacter ℂ q → Finset ℝ)
+    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
     (a c : ℕ → ℂ) (ha : ∀ n ∈ S, ‖a n‖ ≤ 1) (hc : ∀ n ∈ U, ‖c n‖ ≤ 1)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     (hD : ∀ n ∈ Finset.Ioc 0 (M * N), n.divisors.card ≤ D) :
-    (N : ℝ) ^ 2 / M * (∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ, ∑ t ∈ H χ,
-      ‖hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀)‖ ^ 2) ≤
+    (N : ℝ) ^ 2 / M *
+        (∑ χ₀,
+          ∑ t₀ ∈ H χ₀,
+            ∑ χ,
+              ∑ t ∈ H χ,
+                ‖hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀)‖ ^ 2) ≤
       (∑ χ₀, ((H χ₀).card : ℝ)) * ((8 * Real.pi * (6 * Λ + 12) * ((q : ℝ) * T))) *
-        (1 + 2 * r ^ 2 * Real.log (M * N : ℕ) ^ 2) * (D : ℝ) * ((N : ℝ) ^ 3 / (r * V ^ 2)) := by
+        (1 + 2 * r ^ 2 * Real.log (M * N : ℕ) ^ 2) *
+        (D : ℝ) *
+        ((N : ℝ) ^ 3 / (r * V ^ 2)) := by
   let K := 8 * Real.pi * (6 * (M * N : ℕ) + 4 * (2 + q) * T)
-  have hqT : 0 < (q : ℝ) * T := mul_pos (Nat.cast_pos.mpr (NeZero.pos q))
-    (zero_lt_one.trans_le hT)
-  have hΛ : 0 ≤ Λ := nonneg_of_mul_nonneg_right (by
-    rw [mul_comm]
-    exact (Nat.cast_nonneg (M * N)).trans hshort) hqT
+  have hqT : 0 < (q : ℝ) * T := mul_pos (Nat.cast_pos.mpr (NeZero.pos q)) (zero_lt_one.trans_le hT)
+  have hΛ : 0 ≤ Λ :=
+    nonneg_of_mul_nonneg_right
+      (by
+        rw [mul_comm]
+        exact (Nat.cast_nonneg (M * N)).trans hshort)
+      hqT
   let B := 1 + 2 * r ^ 2 * Real.log (M * N : ℕ) ^ 2
   let W : ℝ := ∑ χ₀, ((H χ₀).card : ℝ)
   have hq : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr (NeZero.pos q)
@@ -27929,17 +27939,20 @@ theorem cgl_short_dual_pair_le {q M N D : ℕ} [NeZero q] (S U : Finset ℕ)
     dsimp only [K]
     nlinarith only [mul_le_mul_of_nonneg_left hshort Real.pi_pos.le,
       mul_nonneg Real.pi_pos.le (mul_nonneg (sub_nonneg.mpr hq) (zero_le_one.trans hT))]
-  have he := mul_le_mul (cgl_unit_coeff_energy_le S hS a ha) (cgl_unit_coeff_energy_le U hU c hc)
-    (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg _)
+  have he :=
+    mul_le_mul (cgl_unit_coeff_energy_le S hS a ha) (cgl_unit_coeff_energy_le U hU c hc)
+      (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg _)
   have h := cgl_amplified_pair_moment S U hS hU hT hr hV.le H hH hsep a c hlarge hD
   have hW : 0 ≤ W := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
   have hB : 0 ≤ B := by
     dsimp only [B]
     positivity
-  have h' := h.trans (mul_le_mul_of_nonneg_left
-    (mul_le_mul (mul_le_mul_of_nonneg_right hK hB)
-      (mul_le_mul_of_nonneg_left he (Nat.cast_nonneg D)) (by positivity)
-      (by positivity)) hW)
+  have h' :=
+    h.trans
+      (mul_le_mul_of_nonneg_left
+        (mul_le_mul (mul_le_mul_of_nonneg_right hK hB)
+          (mul_le_mul_of_nonneg_left he (Nat.cast_nonneg D)) (by positivity) (by positivity))
+        hW)
   have hp : 0 < r * V ^ 2 := mul_pos hr (pow_pos hV _)
   have hm : (0 : ℝ) < M := Nat.cast_pos.mpr hM
   have hh := mul_le_mul_of_nonneg_left h' (show 0 ≤ (N : ℝ) ^ 2 / M / (r * V ^ 2) by positivity)
@@ -27947,34 +27960,35 @@ theorem cgl_short_dual_pair_le {q M N D : ℕ} [NeZero q] (S U : Finset ℕ)
 
 /-- At the large-value threshold `N ^ σ / 6`, the frequency-normalized
 pair moment has detecting-length exponent `3 - 2 * σ`. -/
-theorem cgl_short_dual_sigma_le {q M N D : ℕ} [NeZero q] (S U : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 M) (hU : U ⊆ Finset.Ioc 0 N)
-    {T r σ Λ : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hN : 0 < N)
-    (hM : 0 < M) (hshort : ((M * N : ℕ) : ℝ) ≤ Λ * ((q : ℝ) * T))
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
+theorem cgl_short_dual_sigma_le {q M N D : ℕ} [NeZero q] (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 M)
+    (hU : U ⊆ Finset.Ioc 0 N) {T r σ Λ : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hN : 0 < N) (hM : 0 < M)
+    (hshort : ((M * N : ℕ) : ℝ) ≤ Λ * ((q : ℝ) * T)) (H : DirichletCharacter ℂ q → Finset ℝ)
+    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
     (a c : ℕ → ℂ) (ha : ∀ n ∈ S, ‖a n‖ ≤ 1) (hc : ∀ n ∈ U, ‖c n‖ ≤ 1)
-    (hlarge : ∀ χ, ∀ t ∈ H χ,
-      (N : ℝ) ^ σ / 6 ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
+    (hlarge :
+      ∀ χ, ∀ t ∈ H χ, (N : ℝ) ^ σ / 6 ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     (hD : ∀ n ∈ Finset.Ioc 0 (M * N), n.divisors.card ≤ D) :
-    (N : ℝ) ^ 2 / M * (∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ, ∑ t ∈ H χ,
-      ‖hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀)‖ ^ 2) ≤
+    (N : ℝ) ^ 2 / M *
+        (∑ χ₀,
+          ∑ t₀ ∈ H χ₀,
+            ∑ χ,
+              ∑ t ∈ H χ,
+                ‖hybridDirichletPoly S (fun n ↦ a n * (χ₀⁻¹ * χ) (n : ZMod q)) (t - t₀)‖ ^ 2) ≤
       (∑ χ₀, ((H χ₀).card : ℝ)) * ((8 * Real.pi * (6 * Λ + 12) * ((q : ℝ) * T))) *
-        (1 + 2 * r ^ 2 * Real.log (M * N : ℕ) ^ 2) * (D : ℝ) *
+        (1 + 2 * r ^ 2 * Real.log (M * N : ℕ) ^ 2) *
+        (D : ℝ) *
         ((36 / r) * (N : ℝ) ^ (3 - 2 * σ)) := by
   have hN₀ : (0 : ℝ) < N := Nat.cast_pos.mpr hN
   have hp : 0 < (N : ℝ) ^ σ := Real.rpow_pos_of_pos hN₀ _
-  have h := cgl_short_dual_pair_le S U hS hU hT hr (div_pos hp (by norm_num only))
-    hM hshort H hH hsep a c ha hc hlarge hD
-  have he : (N : ℝ) ^ 3 / (r * ((N : ℝ) ^ σ / 6) ^ 2) =
-      (36 / r) * (N : ℝ) ^ (3 - 2 * σ) := by
+  have h :=
+    cgl_short_dual_pair_le S U hS hU hT hr (div_pos hp (by norm_num only)) hM hshort H hH hsep a c
+      ha hc hlarge hD
+  have he : (N : ℝ) ^ 3 / (r * ((N : ℝ) ^ σ / 6) ^ 2) = (36 / r) * (N : ℝ) ^ (3 - 2 * σ) := by
     calc
-      _ = (36 / r) * ((N : ℝ) ^ 3 / ((N : ℝ) ^ σ) ^ 2) := by
-        ring
+      _ = (36 / r) * ((N : ℝ) ^ 3 / ((N : ℝ) ^ σ) ^ 2) := by ring
       _ = _ := by
-        rw [← Real.rpow_natCast ((N : ℝ) ^ σ), ← Real.rpow_mul hN₀.le,
-          ← Real.rpow_natCast (N : ℝ), ← Real.rpow_sub hN₀]
+        rw [← Real.rpow_natCast ((N : ℝ) ^ σ), ← Real.rpow_mul hN₀.le, ← Real.rpow_natCast (N : ℝ),
+          ← Real.rpow_sub hN₀]
         norm_num only [Nat.cast_ofNat]
         rw [mul_comm σ 2]
   rwa [he] at h
@@ -27982,30 +27996,31 @@ theorem cgl_short_dual_sigma_le {q M N D : ℕ} [NeZero q] (S U : Finset ℕ)
 /-- A dual block below the scaled Poisson cutoff has product length at most
 a controlled multiple of `q * T`. The rounding and the lower cutoff at one
 are both included in the multiplier. -/
-theorem cgl_poisson_dual_length_le {q M N s : ℕ} {T R A B : ℝ}
-    (hN : 0 < N) (hA : 0 ≤ A) (hNT : (N : ℝ) ≤ q * T)
-    (hR : R + (s + 2 : ℕ) ≤ B * T) :
+theorem cgl_poisson_dual_length_le {q M N s : ℕ} {T R A B : ℝ} (hN : 0 < N) (hA : 0 ≤ A)
+    (hNT : (N : ℝ) ≤ q * T) (hR : R + (s + 2 : ℕ) ≤ B * T) :
     let X := max 1 (A * (((q : ℝ) / (2 * Real.pi * N)) * (R + (s + 2 : ℕ))))
     M ≤ ⌈X⌉₊ → ((M * N : ℕ) : ℝ) ≤ (2 * max 1 (A * B / (2 * Real.pi))) * ((q : ℝ) * T) := by
   intro X hM
   have hn : 0 < (N : ℝ) := Nat.cast_pos.mpr hN
   have hπ : 0 < 2 * Real.pi := mul_pos zero_lt_two Real.pi_pos
   have hx : 1 ≤ X := le_max_left _ _
-  have hc : (⌈X⌉₊ : ℝ) ≤ 2 * X := by
-    linarith only [Nat.ceil_lt_add_one (zero_le_one.trans hx), hx]
-  have hQ : A * (((q : ℝ) / (2 * Real.pi * N)) * (R + (s + 2 : ℕ))) * N ≤
+  have hc : (⌈X⌉₊ : ℝ) ≤ 2 * X := by linarith only [Nat.ceil_lt_add_one (zero_le_one.trans hx), hx]
+  have hQ :
+    A * (((q : ℝ) / (2 * Real.pi * N)) * (R + (s + 2 : ℕ))) * N ≤
       (A * B / (2 * Real.pi)) * ((q : ℝ) * T) := by
     calc
       _ ≤ A * (((q : ℝ) / (2 * Real.pi * N)) * (B * T)) * N := by
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hR (by positivity)) hA) hn.le
+        exact
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hR (by positivity)) hA) hn.le
       _ = _ := by field_simp [hn.ne', hπ.ne', Real.pi_ne_zero]
   have hqt : 0 ≤ (q : ℝ) * T := (Nat.cast_nonneg N).trans hNT
   have he : X * (N : ℝ) ≤ max 1 (A * B / (2 * Real.pi)) * ((q : ℝ) * T) := by
     dsimp only [X]
     rw [max_mul_of_nonneg _ _ hn.le, one_mul]
-    exact max_le (hNT.trans (le_mul_of_one_le_left hqt (le_max_left _ _)))
-      (hQ.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hqt))
+    exact
+      max_le (hNT.trans (le_mul_of_one_le_left hqt (le_max_left _ _)))
+        (hQ.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hqt))
   rw [Nat.cast_mul, mul_assoc]
   refine (mul_le_mul_of_nonneg_right ((Nat.cast_le.mpr hM).trans hc) hn.le).trans ?_
   rw [mul_assoc]
@@ -28015,13 +28030,13 @@ theorem cgl_poisson_dual_length_le {q M N s : ℕ} {T R A B : ℝ}
 the quotient character at the reduced modulus. The coprime filter matches
 the vanishing of that character on nonunits. -/
 theorem cgl_primitive_coset_block_eq {q d : ℕ} [NeZero q] [NeZero d] (hd : d ∣ q)
-    (χ₀ : DirichletCharacter ℂ q) (ψ₀ ψ : DirichletCharacter ℂ d)
-    (S : Finset ℕ) (a : ℕ → ℂ) (t₀ t : ℝ) :
+    (χ₀ : DirichletCharacter ℂ q) (ψ₀ ψ : DirichletCharacter ℂ d) (S : Finset ℕ) (a : ℕ → ℂ)
+    (t₀ t : ℝ) :
     let χ (ω : DirichletCharacter ℂ d) := χ₀ * DirichletCharacter.changeLevel hd ω
     let ρ := (χ ψ₀ * (χ ψ)⁻¹)⁻¹
     (∑ n ∈ S.filter (fun n ↦ d.Coprime n),
-      ρ.primitiveCharacter (n : ZMod ρ.conductor) *
-        (a n * Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I))) =
+        ρ.primitiveCharacter (n : ZMod ρ.conductor) *
+          (a n * Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I))) =
       hybridDirichletPoly S (fun n ↦ a n * (ψ₀⁻¹ * ψ) (n : ZMod d)) (t - t₀) := by
   intro χ ρ
   let θ := ψ₀⁻¹ * ψ
@@ -28035,8 +28050,7 @@ theorem cgl_primitive_coset_block_eq {q d : ℕ} [NeZero q] [NeZero d] (hd : d �
       _ = (χ₀ * χ₀⁻¹) * (x⁻¹ * y) := by rw [mul_inv_cancel, one_mul]
       _ = _ := by ac_rfl
   have he (n : ℕ) :
-      ρ.primitiveCharacter (n : ZMod ρ.conductor) =
-        θ.primitiveCharacter (n : ZMod θ.conductor) := by
+    ρ.primitiveCharacter (n : ZMod ρ.conductor) = θ.primitiveCharacter (n : ZMod θ.conductor) := by
     have h := DirichletCharacter.primitiveCharacter_changeLevel_apply hd θ (n : ℤ)
     rw [hρ, Int.cast_natCast, Int.cast_natCast] at h
     exact h
@@ -28051,18 +28065,18 @@ theorem cgl_primitive_coset_block_eq {q d : ℕ} [NeZero q] [NeZero d] (hd : d �
 /-- Apply the short-dual estimate to primitive Poisson blocks from a single
 character coset. The detecting coefficients descend to the same modulus
 without increasing their norms. -/
-theorem cgl_short_dual_coset_le {q d M N D : ℕ} [NeZero q] [NeZero d]
-    (hd : d ∣ q) (χ₀ : DirichletCharacter ℂ q) (S U : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 M) (hU : U ⊆ Finset.Ioc 0 N)
-    {T r σ Λ : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hN : 0 < N)
-    (hM : 0 < M) (hshort : ((M * N : ℕ) : ℝ) ≤ Λ * ((d : ℝ) * T))
-    (H : DirichletCharacter ℂ d → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
+theorem cgl_short_dual_coset_le {q d M N D : ℕ} [NeZero q] [NeZero d] (hd : d ∣ q)
+    (χ₀ : DirichletCharacter ℂ q) (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 M)
+    (hU : U ⊆ Finset.Ioc 0 N) {T r σ Λ : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hN : 0 < N) (hM : 0 < M)
+    (hshort : ((M * N : ℕ) : ℝ) ≤ Λ * ((d : ℝ) * T)) (H : DirichletCharacter ℂ d → Finset ℝ)
+    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
     (a c : ℕ → ℂ) (ha : ∀ n ∈ S, ‖a n‖ ≤ 1) (hc : ∀ n ∈ U, ‖c n‖ ≤ 1)
-    (hlarge : ∀ ψ, ∀ t ∈ H ψ,
-      (N : ℝ) ^ σ / 6 ≤ ‖hybridDirichletPoly U
-        (fun n ↦ c n * (χ₀ * DirichletCharacter.changeLevel hd ψ) (n : ZMod q)) t‖)
+    (hlarge :
+      ∀ ψ,
+        ∀ t ∈ H ψ,
+          (N : ℝ) ^ σ / 6 ≤
+            ‖hybridDirichletPoly U
+                (fun n ↦ c n * (χ₀ * DirichletCharacter.changeLevel hd ψ) (n : ZMod q)) t‖)
     (hD : ∀ n ∈ Finset.Ioc 0 (M * N), n.divisors.card ≤ D) :
     let χ (ω : DirichletCharacter ℂ d) := χ₀ * DirichletCharacter.changeLevel hd ω
     let B (ψ₀ ψ : DirichletCharacter ℂ d) (t₀ t : ℝ) :=
@@ -28072,26 +28086,26 @@ theorem cgl_short_dual_coset_le {q d M N D : ℕ} [NeZero q] [NeZero d]
           (a n * Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I))
     (N : ℝ) ^ 2 / M * (∑ ψ₀, ∑ t₀ ∈ H ψ₀, ∑ ψ, ∑ t ∈ H ψ, ‖B ψ₀ ψ t₀ t‖ ^ 2) ≤
       (∑ ψ₀, ((H ψ₀).card : ℝ)) * ((8 * Real.pi * (6 * Λ + 12) * ((d : ℝ) * T))) *
-        (1 + 2 * r ^ 2 * Real.log (M * N : ℕ) ^ 2) * (D : ℝ) *
+        (1 + 2 * r ^ 2 * Real.log (M * N : ℕ) ^ 2) *
+        (D : ℝ) *
         ((36 / r) * (N : ℝ) ^ (3 - 2 * σ)) := by
   intro χ B
   obtain ⟨e, he, hpoly⟩ := exists_coset_window_coeff hd U c χ₀ 0
   have hlarge' (ψ : DirichletCharacter ℂ d) (t : ℝ) (ht : t ∈ H ψ) :
-      (N : ℝ) ^ σ / 6 ≤ ‖hybridDirichletPoly U (fun n ↦ e n * ψ (n : ZMod d)) t‖ := by
+    (N : ℝ) ^ σ / 6 ≤ ‖hybridDirichletPoly U (fun n ↦ e n * ψ (n : ZMod d)) t‖ := by
     rw [← hpoly, zero_add]
     exact hlarge ψ t ht
   have hB (ψ₀ ψ : DirichletCharacter ℂ d) (t₀ t : ℝ) :
-      B ψ₀ ψ t₀ t =
-        hybridDirichletPoly S (fun n ↦ a n * (ψ₀⁻¹ * ψ) (n : ZMod d)) (t - t₀) :=
+    B ψ₀ ψ t₀ t = hybridDirichletPoly S (fun n ↦ a n * (ψ₀⁻¹ * ψ) (n : ZMod d)) (t - t₀) :=
     cgl_primitive_coset_block_eq hd χ₀ ψ₀ ψ S a t₀ t
   simp only [hB]
-  exact cgl_short_dual_sigma_le S U hS hU hT hr hN hM hshort H hH hsep a e ha
-    (fun n hn ↦ (he n).trans (hc n hn)) hlarge' hD
+  exact
+    cgl_short_dual_sigma_le S U hS hU hT hr hN hM hshort H hH hsep a e ha
+      (fun n hn ↦ (he n).trans (hc n hn)) hlarge' hD
 
 /-- The conductor condition for a reduced Poisson block selects exactly the
 characters obtained by multiplying the anchor by a character lifted from `d`. -/
-theorem cgl_conductor_coset_iff {q d : ℕ} [NeZero q] (hd : d ∣ q)
-    (χ₀ χ : DirichletCharacter ℂ q) :
+theorem cgl_conductor_coset_iff {q d : ℕ} [NeZero q] (hd : d ∣ q) (χ₀ χ : DirichletCharacter ℂ q) :
     (χ₀ * χ⁻¹).conductor ∣ d ↔
       ∃ ψ : DirichletCharacter ℂ d, χ = χ₀ * DirichletCharacter.changeLevel hd ψ := by
   let ρ := (χ₀ * χ⁻¹)⁻¹
@@ -28100,14 +28114,12 @@ theorem cgl_conductor_coset_iff {q d : ℕ} [NeZero q] (hd : d ∣ q)
     rw [← mul_assoc, mul_comm χ₀ χ, mul_assoc, mul_inv_cancel, mul_one]
   constructor
   · intro h
-    have hρ : ρ.conductor ∣ d := by
-      simpa only [ρ, DirichletCharacter.conductor_inv] using h
+    have hρ : ρ.conductor ∣ d := by simpa only [ρ, DirichletCharacter.conductor_inv] using h
     refine ⟨DirichletCharacter.changeLevel hρ ρ.primitiveCharacter, ?_⟩
-    rw [← DirichletCharacter.changeLevel_trans,
-      DirichletCharacter.changeLevel_primitiveCharacter, he]
+    rw [← DirichletCharacter.changeLevel_trans, DirichletCharacter.changeLevel_primitiveCharacter,
+      he]
   · rintro ⟨ψ, hψ⟩
-    have hρ : ρ = DirichletCharacter.changeLevel hd ψ :=
-      mul_left_cancel (he.trans hψ)
+    have hρ : ρ = DirichletCharacter.changeLevel hd ψ := mul_left_cancel (he.trans hψ)
     rw [← DirichletCharacter.conductor_inv (χ₀ * χ⁻¹)]
     change ρ.conductor ∣ d
     rw [hρ, DirichletCharacter.conductor_changeLevel]
@@ -28115,30 +28127,30 @@ theorem cgl_conductor_coset_iff {q d : ℕ} [NeZero q] (hd : d ∣ q)
 
 /-- Reindex a conductor-filtered row using the reduced characters in the
 anchor coset. Injectivity of level raising preserves every summand once. -/
-theorem cgl_conductor_coset_row_eq {q d : ℕ} [NeZero q] (hd : d ∣ q)
-    (χ₀ : DirichletCharacter ℂ q) (F : DirichletCharacter ℂ q → ℝ) :
+theorem cgl_conductor_coset_row_eq {q d : ℕ} [NeZero q] (hd : d ∣ q) (χ₀ : DirichletCharacter ℂ q)
+    (F : DirichletCharacter ℂ q → ℝ) :
     (∑ χ : DirichletCharacter ℂ q, if (χ₀ * χ⁻¹).conductor ∣ d then F χ else 0) =
       ∑ ψ : DirichletCharacter ℂ d, F (χ₀ * DirichletCharacter.changeLevel hd ψ) := by
   classical
   let lift (ψ : DirichletCharacter ℂ d) := χ₀ * DirichletCharacter.changeLevel hd ψ
   have hinj : Function.Injective lift := fun _ _ h ↦
     DirichletCharacter.changeLevel_injective hd (mul_left_cancel h)
-  have he : Finset.univ.filter (fun χ : DirichletCharacter ℂ q ↦ (χ₀ * χ⁻¹).conductor ∣ d) =
+  have he :
+    Finset.univ.filter (fun χ : DirichletCharacter ℂ q ↦ (χ₀ * χ⁻¹).conductor ∣ d) =
       Finset.univ.image lift := by
     ext χ
     simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and]
-    exact (cgl_conductor_coset_iff hd χ₀ χ).trans
-      ⟨fun ⟨ψ, hψ⟩ ↦ ⟨ψ, hψ.symm⟩, fun ⟨ψ, hψ⟩ ↦ ⟨ψ, hψ.symm⟩⟩
+    exact
+      (cgl_conductor_coset_iff hd χ₀ χ).trans
+        ⟨fun ⟨ψ, hψ⟩ ↦ ⟨ψ, hψ.symm⟩, fun ⟨ψ, hψ⟩ ↦ ⟨ψ, hψ.symm⟩⟩
   rw [← Finset.sum_filter, he, Finset.sum_image hinj.injOn]
 
 /-- Use the reduced fixed-level hybrid sieve for a conductor-filtered Poisson
 row. The anchor fixes the lift coset, and the detector descends within it. -/
 theorem cgl_amplified_primitive_row {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd : d ∣ q)
-    (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
+    (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T)
+    (hr : 0 < r) (hV : 0 ≤ V) (H : DirichletCharacter ℂ q → Finset ℝ)
+    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
     (χ₀ : DirichletCharacter ℂ q) (t₀ : ℝ) (a c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     (hD : ∀ n ∈ Finset.Ioc 0 (X * Y), n.divisors.card ≤ D) :
@@ -28147,8 +28159,7 @@ theorem cgl_amplified_primitive_row {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd 
       ∑ n ∈ S.filter (fun n ↦ d.Coprime n),
         (ρ χ).primitiveCharacter (n : ZMod (ρ χ).conductor) *
           (a n * Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I))
-    r * (V ^ 2 * ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then
-        ∑ t ∈ H χ, ‖F χ t‖ ^ 2 else 0) ≤
+    r * (V ^ 2 * ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then ∑ t ∈ H χ, ‖F χ t‖ ^ 2 else 0) ≤
       (8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
         (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
         ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2)) := by
@@ -28157,15 +28168,14 @@ theorem cgl_amplified_primitive_row {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd 
   let H' (ψ : DirichletCharacter ℂ d) := H (lift ψ)
   rw [cgl_conductor_coset_row_eq hd χ₀ (fun χ ↦ ∑ t ∈ H χ, ‖F χ t‖ ^ 2)]
   have he (ψ : DirichletCharacter ℂ d) (t : ℝ) :
-      F (lift ψ) t = hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) (t - t₀) := by
+    F (lift ψ) t = hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) (t - t₀) := by
     have h := cgl_primitive_coset_block_eq hd χ₀ 1 ψ S a t₀ t
     let G (χa : DirichletCharacter ℂ q) :=
       let ρ := (χa * (lift ψ)⁻¹)⁻¹
       ∑ n ∈ S.filter (fun n ↦ d.Coprime n),
         ρ.primitiveCharacter (n : ZMod ρ.conductor) *
           (a n * Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I))
-    have h₁ : lift 1 = χ₀ := by
-      simp only [lift, DirichletCharacter.changeLevel_one, mul_one]
+    have h₁ : lift 1 = χ₀ := by simp only [lift, DirichletCharacter.changeLevel_one, mul_one]
     change G (lift 1) = _ at h
     rw [h₁, inv_one, one_mul] at h
     exact h
@@ -28173,11 +28183,12 @@ theorem cgl_amplified_primitive_row {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd 
   simp only [he]
   obtain ⟨e, he', hpoly⟩ := exists_coset_window_coeff hd U c χ₀ 0
   have hlarge' (ψ : DirichletCharacter ℂ d) (t : ℝ) (ht : t ∈ H' ψ) :
-      V ≤ ‖hybridDirichletPoly U (fun n ↦ e n * ψ (n : ZMod d)) t‖ := by
+    V ≤ ‖hybridDirichletPoly U (fun n ↦ e n * ψ (n : ZMod d)) t‖ := by
     rw [← hpoly, zero_add]
     exact hlarge (lift ψ) t ht
-  have hb := cgl_amplified_quotient_row S U hS hU hT hr hV H'
-    (fun ψ ↦ hH (lift ψ)) (fun ψ ↦ hsep (lift ψ)) 1 t₀ a e hlarge' hD
+  have hb :=
+    cgl_amplified_quotient_row S U hS hU hT hr hV H' (fun ψ ↦ hH (lift ψ)) (fun ψ ↦ hsep (lift ψ)) 1
+      t₀ a e hlarge' hD
   have hm : (∑ n ∈ U, ‖e n‖ ^ 2) ≤ ∑ n ∈ U, ‖c n‖ ^ 2 :=
     Finset.sum_le_sum fun n _ ↦ pow_le_pow_left₀ (norm_nonneg _) (he' n) 2
   refine (by simpa only [inv_one, one_mul] using hb : _ ≤ _).trans ?_
@@ -28188,11 +28199,9 @@ theorem cgl_amplified_primitive_row {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd 
 /-- Sum conductor-filtered Poisson rows over all anchor samples. Each row
 uses the corresponding lift coset, so no count of cosets enters the bound. -/
 theorem cgl_amplified_primitive_pairs {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd : d ∣ q)
-    (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
+    (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T)
+    (hr : 0 < r) (hV : 0 ≤ V) (H : DirichletCharacter ℂ q → Finset ℝ)
+    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
     (a c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     (hD : ∀ n ∈ Finset.Ioc 0 (X * Y), n.divisors.card ≤ D) :
@@ -28201,14 +28210,19 @@ theorem cgl_amplified_primitive_pairs {q d X Y D : ℕ} [NeZero q] [NeZero d] (h
       ∑ n ∈ S.filter (fun n ↦ d.Coprime n),
         (ρ χ₀ χ).primitiveCharacter (n : ZMod (ρ χ₀ χ).conductor) *
           (a n * Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I))
-    r * (V ^ 2 * ∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then
-        ∑ t ∈ H χ, ‖F χ₀ χ t₀ t‖ ^ 2 else 0) ≤
-      (∑ χ₀, ((H χ₀).card : ℝ)) * ((8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
-        (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
-        ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2))) := by
+    r *
+        (V ^ 2 *
+          ∑ χ₀,
+            ∑ t₀ ∈ H χ₀,
+              ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then ∑ t ∈ H χ, ‖F χ₀ χ t₀ t‖ ^ 2 else 0) ≤
+      (∑ χ₀, ((H χ₀).card : ℝ)) *
+        ((8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
+          (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
+          ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2))) := by
   intro ρ F
-  let K : ℝ := (8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
-    (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
+  let K : ℝ :=
+    (8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
+      (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
       ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2))
   change _ ≤ (∑ χ₀, ((H χ₀).card : ℝ)) * K
   rw [Finset.sum_mul]
@@ -28216,9 +28230,10 @@ theorem cgl_amplified_primitive_pairs {q d X Y D : ℕ} [NeZero q] [NeZero d] (h
   refine Finset.sum_le_sum fun χ₀ _ ↦ ?_
   calc
     _ ≤ ∑ _ ∈ H χ₀, K := by
-      exact Finset.sum_le_sum fun t₀ _ ↦ by
-        simpa only [Finset.mul_sum, K, F, ρ] using
-          cgl_amplified_primitive_row hd S U hS hU hT hr hV H hH hsep χ₀ t₀ a c hlarge hD
+      exact
+        Finset.sum_le_sum fun t₀ _ ↦ by
+          simpa only [Finset.mul_sum, K, F, ρ] using
+            cgl_amplified_primitive_row hd S U hS hU hT hr hV H hH hsep χ₀ t₀ a c hlarge hD
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
 
 /-- The coefficient of the square of a finite polynomial at a product index.
@@ -28228,17 +28243,17 @@ noncomputable def cglPolySquareCoeff (S : Finset ℕ) (a : ℕ → ℂ) (n : ℕ
 
 /-- Squaring a character polynomial convolves its numerical coefficients.
 The same character occurs in the product by multiplicativity. -/
-theorem cgl_character_poly_sq {d X : ℕ} (χ : DirichletCharacter ℂ d)
-    (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (a : ℕ → ℂ) (t : ℝ) :
+theorem cgl_character_poly_sq {d X : ℕ} (χ : DirichletCharacter ℂ d) (S : Finset ℕ)
+    (hS : S ⊆ Finset.Ioc 0 X) (a : ℕ → ℂ) (t : ℝ) :
     (hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod d)) t) ^ 2 =
-      hybridDirichletPoly (Finset.Ioc 0 (X ^ 2))
-        (fun n ↦ cglPolySquareCoeff S a n * χ (n : ZMod d)) t := by
+      hybridDirichletPoly (Finset.Ioc 0 (X ^ 2)) (fun n ↦ cglPolySquareCoeff S a n * χ (n : ZMod d))
+        t := by
   simpa only [pow_two, cglPolySquareCoeff] using cgl_character_poly_mul χ S S hS hS a a t
 
 /-- The squared norm of the convolution coefficients is bounded by the
 maximal divisor count times the square of the original coefficient energy. -/
-theorem cgl_poly_sq_coeff_energy {X D : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
-    (a : ℕ → ℂ) (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
+theorem cgl_poly_sq_coeff_energy {X D : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (a : ℕ → ℂ)
+    (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
     (∑ n ∈ Finset.Ioc 0 (X ^ 2), ‖cglPolySquareCoeff S a n‖ ^ 2) ≤
       (D : ℝ) * (∑ n ∈ S, ‖a n‖ ^ 2) ^ 2 := by
   simpa only [pow_two, cglPolySquareCoeff] using
@@ -28246,34 +28261,41 @@ theorem cgl_poly_sq_coeff_energy {X D : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset
 
 /-- Replace the fourth moment of a finite character polynomial by the
 second moment of its square over any interval. -/
-theorem cgl_character_poly_fourth_eq {d X : ℕ} (χ : DirichletCharacter ℂ d)
-    (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (a : ℕ → ℂ) (lo hi : ℝ) :
+theorem cgl_character_poly_fourth_eq {d X : ℕ} (χ : DirichletCharacter ℂ d) (S : Finset ℕ)
+    (hS : S ⊆ Finset.Ioc 0 X) (a : ℕ → ℂ) (lo hi : ℝ) :
     (∫ t in lo..hi, ‖hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod d)) t‖ ^ 4) =
-      ∫ t in lo..hi, ‖hybridDirichletPoly (Finset.Ioc 0 (X ^ 2))
-        (fun n ↦ cglPolySquareCoeff S a n * χ (n : ZMod d)) t‖ ^ 2 := by
+      ∫ t in lo..hi,
+        ‖hybridDirichletPoly (Finset.Ioc 0 (X ^ 2))
+              (fun n ↦ cglPolySquareCoeff S a n * χ (n : ZMod d)) t‖ ^
+          2 := by
   refine intervalIntegral.integral_congr fun t _ ↦ ?_
   rw [← cgl_character_poly_sq χ S hS a t, norm_pow, ← pow_mul]
 
 /-- Apply the square-polynomial identity simultaneously to every primitive character
 whose conductor divides the reduced Poisson modulus. -/
-theorem cgl_primitive_fourth_eq {r X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
-    (a : ℕ → ℂ) (lo hi : ℝ) :
-    (∑ d ∈ r.divisors, ∑ ψ ∈ primitiveCharacters d,
-      ∫ t in lo..hi, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) t‖ ^ 4) =
-    (∑ d ∈ r.divisors, ∑ ψ ∈ primitiveCharacters d,
-      ∫ t in lo..hi, ‖hybridDirichletPoly (Finset.Ioc 0 (X ^ 2))
-        (fun n ↦ cglPolySquareCoeff S a n * ψ (n : ZMod d)) t‖ ^ 2) := by
-  exact Finset.sum_congr rfl fun d _ ↦
-    Finset.sum_congr rfl fun ψ _ ↦ cgl_character_poly_fourth_eq ψ S hS a lo hi
+theorem cgl_primitive_fourth_eq {r X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (a : ℕ → ℂ)
+    (lo hi : ℝ) :
+    (∑ d ∈ r.divisors,
+        ∑ ψ ∈ primitiveCharacters d,
+          ∫ t in lo..hi, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) t‖ ^ 4) =
+      (∑ d ∈ r.divisors,
+        ∑ ψ ∈ primitiveCharacters d,
+          ∫ t in lo..hi,
+            ‖hybridDirichletPoly (Finset.Ioc 0 (X ^ 2))
+                  (fun n ↦ cglPolySquareCoeff S a n * ψ (n : ZMod d)) t‖ ^
+              2) := by
+  exact
+    Finset.sum_congr rfl fun d _ ↦
+      Finset.sum_congr rfl fun ψ _ ↦ cgl_character_poly_fourth_eq ψ S hS a lo hi
 
 /-- Bound the second moment over primitive conductors dividing a positive level by
 the fixed-level hybrid large sieve. Coefficients at nonunits vanish, so raising
 characters to the common level preserves their polynomials. -/
-theorem cgl_divisor_hybrid_le {r X : ℕ} [NeZero r] (S : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (T : ℝ) (hT : 1 ≤ T) (a : ℕ → ℂ)
-    (hc : ∀ n ∈ S, ¬ r.Coprime n → a n = 0) :
-    (∑ d ∈ r.divisors, ∑ ψ ∈ primitiveCharacters d,
-      ∫ t in (-T)..T, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) t‖ ^ 2) ≤
+theorem cgl_divisor_hybrid_le {r X : ℕ} [NeZero r] (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (T : ℝ)
+    (hT : 1 ≤ T) (a : ℕ → ℂ) (hc : ∀ n ∈ S, ¬r.Coprime n → a n = 0) :
+    (∑ d ∈ r.divisors,
+        ∑ ψ ∈ primitiveCharacters d,
+          ∫ t in (-T)..T, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) t‖ ^ 2) ≤
       8 * Real.pi * (6 * X + 4 * (2 + r) * T) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   classical
   let Q := r.divisors
@@ -28286,14 +28308,15 @@ theorem cgl_divisor_hybrid_le {r X : ℕ} [NeZero r] (S : Finset ℕ)
     intro d _ e _ hne
     exact Finset.disjoint_coe.mpr (liftImages_disjoint (hd d) (hd e) (hne ∘ Subtype.ext))
   have hEF (d : Q) (ψ : DirichletCharacter ℂ d.val) :
-      F (DirichletCharacter.changeLevel (hd d) ψ⁻¹) =
-        ∫ t in (-T)..T, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d.val)) t‖ ^ 2 := by
+    F (DirichletCharacter.changeLevel (hd d) ψ⁻¹) =
+      ∫ t in (-T)..T, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d.val)) t‖ ^ 2 := by
     simp only [F, ← map_inv, inv_inv]
     refine intervalIntegral.integral_congr fun t _ ↦ congrArg (‖·‖ ^ 2) ?_
     refine Finset.sum_congr rfl fun n hn ↦ ?_
     by_cases h : r.Coprime n
-    · have he := DirichletCharacter.changeLevel_eq_cast_of_dvd' ψ (hd d)
-        (Nat.isCoprime_iff_coprime.mpr h.symm)
+    · have he :=
+        DirichletCharacter.changeLevel_eq_cast_of_dvd' ψ (hd d)
+          (Nat.isCoprime_iff_coprime.mpr h.symm)
       simp only [Int.cast_natCast] at he
       simp only [he]
     · simp only [hc n hn h, zero_mul]
@@ -28307,23 +28330,24 @@ theorem cgl_divisor_hybrid_le {r X : ℕ} [NeZero r] (S : Finset ℕ)
       · exact ((DirichletCharacter.changeLevel_injective (hd d)).comp inv_injective).injOn
     _ ≤ ∑ χ : DirichletCharacter ℂ r, F χ := by
       rw [← Finset.sum_biUnion (Finset.pairwiseDisjoint_coe.mp hJ)]
-      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun χ _ _ ↦
-        intervalIntegral.integral_nonneg hT' fun _ _ ↦ sq_nonneg _
-    _ = ∑ χ : DirichletCharacter ℂ r,
-          ∫ t in (-T)..T, ‖hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod r)) t‖ ^ 2 := by
-      exact Fintype.sum_equiv (Equiv.inv _) _ _ fun _ ↦ rfl
+      exact
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun χ _ _ ↦
+          intervalIntegral.integral_nonneg hT' fun _ _ ↦ sq_nonneg _
+    _ =
+        ∑ χ : DirichletCharacter ℂ r,
+          ∫ t in (-T)..T, ‖hybridDirichletPoly S (fun n ↦ a n * χ (n : ZMod r)) t‖ ^ 2 :=
+      by exact Fintype.sum_equiv (Equiv.inv _) _ _ fun _ ↦ rfl
     _ ≤ _ := fixed_level_hybrid_le S hS T hT a
 
 /-- Bound the primitive fourth moment at all divisor levels using the divisor cap,
 the squared coefficient energy, and the common level's hybrid second moment. -/
-theorem cgl_divisor_fourth_le {r X D : ℕ} [NeZero r] (S : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (hc : ∀ n ∈ S, r.Coprime n)
-    (T : ℝ) (hT : 1 ≤ T) (a : ℕ → ℂ)
+theorem cgl_divisor_fourth_le {r X D : ℕ} [NeZero r] (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
+    (hc : ∀ n ∈ S, r.Coprime n) (T : ℝ) (hT : 1 ≤ T) (a : ℕ → ℂ)
     (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
-    (∑ d ∈ r.divisors, ∑ ψ ∈ primitiveCharacters d,
-      ∫ t in (-T)..T, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) t‖ ^ 4) ≤
-      8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * T) *
-        ((D : ℝ) * (∑ n ∈ S, ‖a n‖ ^ 2) ^ 2) := by
+    (∑ d ∈ r.divisors,
+        ∑ ψ ∈ primitiveCharacters d,
+          ∫ t in (-T)..T, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) t‖ ^ 4) ≤
+      8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * T) * ((D : ℝ) * (∑ n ∈ S, ‖a n‖ ^ 2) ^ 2) := by
   rw [cgl_primitive_fourth_eq S hS a]
   refine (cgl_divisor_hybrid_le _ Finset.Subset.rfl T hT _ ?_).trans ?_
   · intro n _ hn
@@ -28337,20 +28361,23 @@ theorem cgl_divisor_fourth_le {r X D : ℕ} [NeZero r] (S : Finset ℕ)
 
 /-- Apply the primitive fourth-moment estimate on any ordered subinterval of
 the symmetric sieve window, using nonnegativity of the integrands. -/
-theorem cgl_divisor_fourth_interval {r X D : ℕ} [NeZero r] (S : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (hc : ∀ n ∈ S, r.Coprime n)
-    {T lo hi : ℝ} (hT : 1 ≤ T) (hlo : -T ≤ lo) (hhi : hi ≤ T) (hle : lo ≤ hi)
-    (a : ℕ → ℂ) (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
-    (∑ d ∈ r.divisors, ∑ ψ ∈ primitiveCharacters d,
-      ∫ t in lo..hi, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) t‖ ^ 4) ≤
-      8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * T) *
-        ((D : ℝ) * (∑ n ∈ S, ‖a n‖ ^ 2) ^ 2) := by
-  refine (Finset.sum_le_sum fun d _ ↦ Finset.sum_le_sum fun ψ _ ↦ ?_).trans
-    (cgl_divisor_fourth_le S hS hc T hT a hD)
-  apply intervalIntegral.integral_mono_interval hlo hle hhi
-    (Filter.Eventually.of_forall fun _ ↦ pow_nonneg (norm_nonneg _) _)
-  exact ((continuous_iff_continuousAt.mpr fun t ↦
-    (hasDerivAt_hybridPoly S _ t).continuousAt).norm.pow 4).intervalIntegrable _ _
+theorem cgl_divisor_fourth_interval {r X D : ℕ} [NeZero r] (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
+    (hc : ∀ n ∈ S, r.Coprime n) {T lo hi : ℝ} (hT : 1 ≤ T) (hlo : -T ≤ lo) (hhi : hi ≤ T)
+    (hle : lo ≤ hi) (a : ℕ → ℂ) (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
+    (∑ d ∈ r.divisors,
+        ∑ ψ ∈ primitiveCharacters d,
+          ∫ t in lo..hi, ‖hybridDirichletPoly S (fun n ↦ a n * ψ (n : ZMod d)) t‖ ^ 4) ≤
+      8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * T) * ((D : ℝ) * (∑ n ∈ S, ‖a n‖ ^ 2) ^ 2) := by
+  refine
+    (Finset.sum_le_sum fun d _ ↦ Finset.sum_le_sum fun ψ _ ↦ ?_).trans
+      (cgl_divisor_fourth_le S hS hc T hT a hD)
+  apply
+    intervalIntegral.integral_mono_interval hlo hle hhi
+      (Filter.Eventually.of_forall fun _ ↦ pow_nonneg (norm_nonneg _) _)
+  exact
+    ((continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_hybridPoly S _ t).continuousAt).norm.pow
+          4).intervalIntegrable
+      _ _
 
 /-- Partition the square of the correlation into blocks of equal
 conductor and dyadic height-bin multiplicity. Cauchy–Schwarz costs at
@@ -28631,8 +28658,8 @@ theorem cgl_shift_energy_le (S : Finset ℕ) (a : ℕ → ℂ) (x v : ℝ) (hv :
 height differences. Each bin keeps the sum of its sample-pair weights.
 The within-bin shifts contribute both the polynomial and derivative energies. -/
 theorem cgl_primitive_block_bins {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
-    (t : ι → ℝ) (r : ℕ) (S : Finset ℕ) (keep : ℤ → Prop) [DecidablePred keep]
-    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) :
+    (t : ι → ℝ) (r : ℕ) (S : Finset ℕ) (keep : ℤ → Prop) [DecidablePred keep] (W : ι → ι → ℝ)
+    (hW : ∀ i j, 0 ≤ W i j) :
     let V := S.filter (fun n ↦ r.Coprime n)
     let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
     let x (p : ι × ι) := t p.2 - t p.1
@@ -28693,9 +28720,8 @@ theorem cgl_primitive_block_bins {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι �
 /-- Bound the weighted bin moment by the additive energy of the original samples
 and the square sum of the integrated primitive-polynomial energies on the selected bins. -/
 theorem cgl_primitive_block_cauchy {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
-    (t : ι → ℝ) (r : ℕ) (S : Finset ℕ) (keep : ℤ → Prop) [DecidablePred keep]
-    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
-    (hcap : ∀ i j, W i j ≤ A) :
+    (t : ι → ℝ) (r : ℕ) (S : Finset ℕ) (keep : ℤ → Prop) [DecidablePred keep] (W : ι → ι → ℝ)
+    (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A) (hcap : ∀ i j, W i j ≤ A) :
     let V := S.filter (fun n ↦ r.Coprime n)
     let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
     let x (p : ι × ι) := t p.2 - t p.1
@@ -28751,8 +28777,9 @@ theorem cgl_primitive_block_cauchy {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι 
     rw [Finset.sum_filter, ← Finset.univ_product_univ, Finset.sum_product, Finset.sum_product,
       Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    change (if (key (j, i)).1.conductor ∣ r ∧ keep (key (j, i)).2 then
-      E (key (j, i)) else 0) = F (key₀ (i, j))
+    change
+      (if (key (j, i)).1.conductor ∣ r ∧ keep (key (j, i)).2 then E (key (j, i)) else 0) =
+        F (key₀ (i, j))
     rw [hk (j, i)]
   rw [hs]
   refine (cgl_height_bin_weighted_le Finset.univ χ t F).trans ?_
@@ -28904,9 +28931,8 @@ theorem cgl_bin_fourth_le (f g : ℝ → ℂ) (hf : Continuous f) (hg : Continuo
 /-- Reduce a fixed reduced-modulus Poisson block to fourth moments over its
 full height window. Group the integer bins by their ratio character before summing. -/
 theorem cgl_primitive_block_fourth {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
-    (t : ι → ℝ) (r : ℕ) (S : Finset ℕ) (keep : ℤ → Prop) [DecidablePred keep]
-    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
-    (hcap : ∀ i j, W i j ≤ A) {R : ℝ} (hR : 0 ≤ R)
+    (t : ι → ℝ) (r : ℕ) (S : Finset ℕ) (keep : ℤ → Prop) [DecidablePred keep] (W : ι → ι → ℝ)
+    (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A) (hcap : ∀ i j, W i j ≤ A) {R : ℝ} (hR : 0 ≤ R)
     (hwindow : ∀ k, keep k → k ∈ Finset.Icc ⌊-R⌋ ⌊R⌋) :
     let V := S.filter (fun n ↦ r.Coprime n)
     let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
@@ -28994,10 +29020,9 @@ theorem cgl_primitive_divisor_sum_le {q r : ℕ} (hr : r ≠ 0) (S : Finset (Dir
 /-- Bound a fixed Poisson block by the full primitive family at the divisors
 of its reduced modulus, allowing uniform estimates across the conductors. -/
 theorem cgl_primitive_block_mean {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
-    (t : ι → ℝ) (r : ℕ) (S : Finset ℕ) (keep : ℤ → Prop) [DecidablePred keep]
-    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
-    (hcap : ∀ i j, W i j ≤ A) (hr : r ≠ 0) {R : ℝ} (hR : 0 ≤ R)
-    (hwindow : ∀ k, keep k → k ∈ Finset.Icc ⌊-R⌋ ⌊R⌋) :
+    (t : ι → ℝ) (r : ℕ) (S : Finset ℕ) (keep : ℤ → Prop) [DecidablePred keep] (W : ι → ι → ℝ)
+    (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A) (hcap : ∀ i j, W i j ≤ A) (hr : r ≠ 0) {R : ℝ}
+    (hR : 0 ≤ R) (hwindow : ∀ k, keep k → k ∈ Finset.Icc ⌊-R⌋ ⌊R⌋) :
     let V := S.filter (fun n ↦ r.Coprime n)
     let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
     let lo : ℤ := ⌊-R⌋
@@ -29046,9 +29071,8 @@ theorem cgl_primitive_block_mean {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι �
 /-- Bound a fixed Poisson block by second moments of the squared character
 polynomials and squared derivative polynomials on the expanded height window. -/
 theorem cgl_primitive_block_second {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
-    (t : ι → ℝ) (r : ℕ) {X : ℕ} (S : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (keep : ℤ → Prop) [DecidablePred keep]
-    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
+    (t : ι → ℝ) (r : ℕ) {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (keep : ℤ → Prop)
+    [DecidablePred keep] (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
     (hcap : ∀ i j, W i j ≤ A) (hr : r ≠ 0) {R : ℝ} (hR : 0 ≤ R)
     (hwindow : ∀ k, keep k → k ∈ Finset.Icc ⌊-R⌋ ⌊R⌋) :
     let V := S.filter (fun n ↦ r.Coprime n)
@@ -29059,12 +29083,15 @@ theorem cgl_primitive_block_second {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι 
       32 *
           (∫ y in ((lo : ℝ) - 2)..((hi : ℝ) + 2),
             ‖hybridDirichletPoly (Finset.Ioc 0 (X ^ 2))
-              (fun n ↦ cglPolySquareCoeff V (fun _ ↦ 1) n * ψ (n : ZMod d)) y‖ ^ 2) +
+                  (fun n ↦ cglPolySquareCoeff V (fun _ ↦ 1) n * ψ (n : ZMod d)) y‖ ^
+              2) +
         128 *
           (∫ y in ((lo : ℝ) - 2)..((hi : ℝ) + 2),
             ‖hybridDirichletPoly (Finset.Ioc 0 (X ^ 2))
-              (fun n ↦ cglPolySquareCoeff V (fun m ↦ -Complex.I * Real.log m) n *
-                ψ (n : ZMod d)) y‖ ^ 2)
+                  (fun n ↦
+                    cglPolySquareCoeff V (fun m ↦ -Complex.I * Real.log m) n * ψ (n : ZMod d))
+                  y‖ ^
+              2)
     (∑ i,
         ∑ j,
           if (χ i * (χ j)⁻¹).conductor ∣ r ∧ keep ⌊t j - t i⌋ then
@@ -29086,22 +29113,21 @@ theorem cgl_primitive_block_second {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι 
   apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
   refine le_of_eq (Finset.sum_congr rfl fun d _ ↦ Finset.sum_congr rfl fun ψ _ ↦ ?_)
   dsimp only [E]
-  have h₁ := cgl_character_poly_fourth_eq ψ V hV (fun _ ↦ 1)
-    ((lo : ℝ) - 2) ((hi : ℝ) + 2)
-  have h₂ := cgl_character_poly_fourth_eq ψ V hV (fun n ↦ -Complex.I * Real.log n)
-    ((lo : ℝ) - 2) ((hi : ℝ) + 2)
+  have h₁ := cgl_character_poly_fourth_eq ψ V hV (fun _ ↦ 1) ((lo : ℝ) - 2) ((hi : ℝ) + 2)
+  have h₂ :=
+    cgl_character_poly_fourth_eq ψ V hV (fun n ↦ -Complex.I * Real.log n) ((lo : ℝ) - 2)
+      ((hi : ℝ) + 2)
   simp only [one_mul] at h₁
   exact congrArg₂ (fun x y : ℝ ↦ 32 * x + 128 * y) h₁ h₂
 
 /-- Control a fixed Poisson block by the original height additive energy and
 the coefficient energies of its coprime frequency polynomial and derivative. -/
 theorem cgl_primitive_block_bound {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
-    (t : ι → ℝ) (r : ℕ) {X : ℕ} (S : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (keep : ℤ → Prop) [DecidablePred keep]
-    (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
+    (t : ι → ℝ) (r : ℕ) {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (keep : ℤ → Prop)
+    [DecidablePred keep] (W : ι → ι → ℝ) (hW : ∀ i j, 0 ≤ W i j) {A : ℝ} (hA : 0 ≤ A)
     (hcap : ∀ i j, W i j ≤ A) (hr : r ≠ 0) {R : ℝ} (hR : 0 ≤ R)
-    (hwindow : ∀ k, keep k → k ∈ Finset.Icc ⌊-R⌋ ⌊R⌋)
-    {D : ℕ} (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
+    (hwindow : ∀ k, keep k → k ∈ Finset.Icc ⌊-R⌋ ⌊R⌋) {D : ℕ}
+    (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
     let V := S.filter (fun n ↦ r.Coprime n)
     let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
     let K := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * (R + 3))
@@ -29116,41 +29142,40 @@ theorem cgl_primitive_block_bound {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι �
           else 0) ≤
       A *
         (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
-          Real.sqrt (32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
-            128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)))) := by
+          Real.sqrt
+            (32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
+              128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)))) := by
   intro V ρ K
   let : NeZero r := ⟨hr⟩
   have hV : V ⊆ Finset.Ioc 0 X := fun n hn ↦ hS (Finset.mem_filter.mp hn).1
   have hc : ∀ n ∈ V, r.Coprime n := fun n hn ↦ (Finset.mem_filter.mp hn).2
   have hT : 1 ≤ R + 3 := by linarith only [hR]
-  have hlo : -(R + 3) ≤ (↑(⌊-R⌋ : ℤ) : ℝ) - 2 := by
-    linarith only [Int.lt_floor_add_one (-R)]
-  have hhi : (↑(⌊R⌋ : ℤ) : ℝ) + 2 ≤ R + 3 := by
-    linarith only [Int.floor_le R]
+  have hlo : -(R + 3) ≤ (↑(⌊-R⌋ : ℤ) : ℝ) - 2 := by linarith only [Int.lt_floor_add_one (-R)]
+  have hhi : (↑(⌊R⌋ : ℤ) : ℝ) + 2 ≤ R + 3 := by linarith only [Int.floor_le R]
   have hfloor : ⌊-R⌋ ≤ ⌊R⌋ := Int.floor_mono (by linarith only [hR])
   have hle : (↑(⌊-R⌋ : ℤ) : ℝ) - 2 ≤ (↑(⌊R⌋ : ℤ) : ℝ) + 2 := by
     have hcast : (↑(⌊-R⌋ : ℤ) : ℝ) ≤ ↑(⌊R⌋ : ℤ) := Int.cast_le.mpr hfloor
     linarith only [hcast]
   have h₁ := cgl_divisor_fourth_interval (r := r) V hV hc hT hlo hhi hle (fun _ ↦ 1) hD
-  have h₂ := cgl_divisor_fourth_interval (r := r) V hV hc hT hlo hhi hle
-    (fun n ↦ -Complex.I * Real.log n) hD
+  have h₂ :=
+    cgl_divisor_fourth_interval (r := r) V hV hc hT hlo hhi hle (fun n ↦ -Complex.I * Real.log n) hD
   simp only [one_mul, norm_one, one_pow, Finset.sum_const, nsmul_eq_mul, mul_one] at h₁
   refine (cgl_primitive_block_mean χ t r S keep W hW hA hcap hr hR hwindow).trans ?_
   apply mul_le_mul_of_nonneg_left _ hA
   apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-  exact add_le_add (mul_le_mul_of_nonneg_left h₁ (by norm_num only))
-    (mul_le_mul_of_nonneg_left h₂ (by norm_num only))
+  exact
+    add_le_add (mul_le_mul_of_nonneg_left h₁ (by norm_num only))
+      (mul_le_mul_of_nonneg_left h₂ (by norm_num only))
 
 /-- Normalize the stationary-phase weight to a constant divided by the absolute
 height, retaining the threshold below which the stationary term is absent. -/
 theorem cgl_stationary_weight_eq (L C D x : ℝ) (m : ℕ) :
     (if 32 ≤ |x| then
-      (L * (Real.sqrt (2 * Real.pi / |x|) * ((3 * C + 2 * D) * 2))) ^ 2 * (m + 1 : ℝ)
-    else 0) =
-    if 32 ≤ |x| then
-      (L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)) / |x|
-    else 0 := by
+        (L * (Real.sqrt (2 * Real.pi / |x|) * ((3 * C + 2 * D) * 2))) ^ 2 * (m + 1 : ℝ)
+      else 0) =
+      if 32 ≤ |x| then (L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)) / |x|
+      else 0 := by
   split_ifs
   · rw [mul_pow, mul_pow, Real.sq_sqrt (div_nonneg (by positivity) (abs_nonneg x))]
     simp only [div_eq_mul_inv]
@@ -29167,27 +29192,25 @@ theorem cgl_abs_floor_sub_one_le (x : ℝ) : |(⌊x⌋ : ℝ)| - 1 ≤ |x| := by
 
 /-- On a height band whose selected bins have absolute value at least `b`,
 the stationary reciprocal weight is bounded using the larger of `32` and `b - 1`. -/
-theorem cgl_stationary_weight_le {B x b : ℝ} (hB : 0 ≤ B)
-    (hx : b ≤ |(⌊x⌋ : ℝ)|) :
+theorem cgl_stationary_weight_le {B x b : ℝ} (hB : 0 ≤ B) (hx : b ≤ |(⌊x⌋ : ℝ)|) :
     (if 32 ≤ |x| then B / |x| else 0) ≤ B / max 32 (b - 1) := by
   have hp : 0 < max 32 (b - 1) := lt_of_lt_of_le (by norm_num only) (le_max_left _ _)
   split_ifs with h
-  · exact div_le_div_of_nonneg_left hB hp
-      (max_le h ((sub_le_sub_right hx 1).trans (cgl_abs_floor_sub_one_le x)))
+  · exact
+      div_le_div_of_nonneg_left hB hp
+        (max_le h ((sub_le_sub_right hx 1).trans (cgl_abs_floor_sub_one_le x)))
   · exact div_nonneg hB hp.le
 
 /-- Estimate the stationary contribution on selected height bins. The reciprocal
 weight uses the band's lower endpoint, while the sieve uses its upper endpoint. -/
 theorem cgl_poisson_band_bound {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
-    (t : ι → ℝ) (r : ℕ) {X : ℕ} (S : Finset ℕ)
-    (hS : S ⊆ Finset.Ioc 0 X) (keep : ℤ → Prop) [DecidablePred keep]
-    {B b : ℝ} (hB : 0 ≤ B) (hlower : ∀ k, keep k → b ≤ |(k : ℝ)|) (hr : r ≠ 0) {R : ℝ} (hR : 0 ≤ R)
-    (hwindow : ∀ k, keep k → k ∈ Finset.Icc ⌊-R⌋ ⌊R⌋)
-    {D : ℕ} (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
+    (t : ι → ℝ) (r : ℕ) {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (keep : ℤ → Prop)
+    [DecidablePred keep] {B b : ℝ} (hB : 0 ≤ B) (hlower : ∀ k, keep k → b ≤ |(k : ℝ)|) (hr : r ≠ 0)
+    {R : ℝ} (hR : 0 ≤ R) (hwindow : ∀ k, keep k → k ∈ Finset.Icc ⌊-R⌋ ⌊R⌋) {D : ℕ}
+    (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) :
     let V := S.filter (fun n ↦ r.Coprime n)
     let ρ (p : ι × ι) := (χ p.1 * (χ p.2)⁻¹)⁻¹
-    let W (i j : ι) :=
-      if keep ⌊t j - t i⌋ ∧ 32 ≤ |t j - t i| then B / |t j - t i| else 0
+    let W (i j : ι) := if keep ⌊t j - t i⌋ ∧ 32 ≤ |t j - t i| then B / |t j - t i| else 0
     let K := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * (R + 3))
     (∑ i,
         ∑ j,
@@ -29200,13 +29223,13 @@ theorem cgl_poisson_band_bound {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → 
           else 0) ≤
       (B / max 32 (b - 1)) *
         (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
-          Real.sqrt (32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
-            128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)))) := by
+          Real.sqrt
+            (32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
+              128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)))) := by
   intro V ρ W K
-  have hp : 0 ≤ max (32 : ℝ) (b - 1) := zero_le_one.trans
-    ((by norm_num only : (1 : ℝ) ≤ 32).trans (le_max_left _ _))
-  refine cgl_primitive_block_bound χ t r S hS keep W ?_ (div_nonneg hB hp)
-    ?_ hr hR hwindow hD
+  have hp : 0 ≤ max (32 : ℝ) (b - 1) :=
+    zero_le_one.trans ((by norm_num only : (1 : ℝ) ≤ 32).trans (le_max_left _ _))
+  refine cgl_primitive_block_bound χ t r S hS keep W ?_ (div_nonneg hB hp) ?_ hr hR hwindow hD
   · intro i j
     dsimp only [W]
     split_ifs
@@ -29214,21 +29237,17 @@ theorem cgl_poisson_band_bound {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → 
     · exact le_rfl
   · intro i j
     by_cases hk : keep ⌊t j - t i⌋
-    · simpa only [W, hk, true_and] using
-        cgl_stationary_weight_le hB (hlower _ hk)
+    · simpa only [W, hk, true_and] using cgl_stationary_weight_le hB (hlower _ hk)
     · simp only [W, hk, false_and, ite_false]
       exact div_nonneg hB hp
 
 /-- Sum the stationary bounds over a finite partition of the occupied height bins.
 Each bin keeps the lower endpoint used for its reciprocal weight and the upper
 endpoint used for the primitive fourth moment. -/
-theorem cgl_poisson_bands_bound {ι α : Type*} [Fintype ι] {q : ℕ}
-    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (r : ℕ) (hr : r ≠ 0)
-    {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) {D : ℕ}
-    (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D)
-    {B : ℝ} (hB : 0 ≤ B) (H : Finset α) (band : ℤ → α) (b R : α → ℝ)
-    (hcover : ∀ i j, band ⌊t j - t i⌋ ∈ H)
-    (hR : ∀ h ∈ H, 0 ≤ R h)
+theorem cgl_poisson_bands_bound {ι α : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
+    (t : ι → ℝ) (r : ℕ) (hr : r ≠ 0) {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) {D : ℕ}
+    (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) {B : ℝ} (hB : 0 ≤ B) (H : Finset α)
+    (band : ℤ → α) (b R : α → ℝ) (hcover : ∀ i j, band ⌊t j - t i⌋ ∈ H) (hR : ∀ h ∈ H, 0 ≤ R h)
     (hlo : ∀ h ∈ H, ∀ k : ℤ, band k = h → b h ≤ |(k : ℝ)|)
     (hhi : ∀ h ∈ H, ∀ k : ℤ, band k = h → k ∈ Finset.Icc ⌊-(R h)⌋ ⌊R h⌋) :
     let V := S.filter (fun n ↦ r.Coprime n)
@@ -29244,19 +29263,23 @@ theorem cgl_poisson_bands_bound {ι α : Type*} [Fintype ι] {q : ℕ}
                       Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^
                 2
           else 0) ≤
-      ∑ h ∈ H, (B / max 32 (b h - 1)) *
-        (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
-          Real.sqrt (32 * (K h * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
-            128 * (K h * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)))) := by
+      ∑ h ∈ H,
+        (B / max 32 (b h - 1)) *
+          (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
+            Real.sqrt
+              (32 * (K h * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
+                128 * (K h * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)))) := by
   classical
   intro V ρ W K
   let F (i j : ι) :=
-    W i j * ‖∑ n ∈ V, (ρ (i, j)).primitiveCharacter (n : ZMod (ρ (i, j)).conductor) *
-      Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^ 2
+    W i j *
+      ‖∑ n ∈ V,
+            (ρ (i, j)).primitiveCharacter (n : ZMod (ρ (i, j)).conductor) *
+              Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^
+        2
   let G (h : α) (i j : ι) :=
     if (χ i * (χ j)⁻¹).conductor ∣ r ∧ band ⌊t j - t i⌋ = h then F i j else 0
-  have he (i j : ι) :
-      (if (χ i * (χ j)⁻¹).conductor ∣ r then F i j else 0) = ∑ h ∈ H, G h i j := by
+  have he (i j : ι) : (if (χ i * (χ j)⁻¹).conductor ∣ r then F i j else 0) = ∑ h ∈ H, G h i j := by
     dsimp only [G]
     by_cases hd : (χ i * (χ j)⁻¹).conductor ∣ r
     · simp only [hd, true_and, ite_true]
@@ -29269,8 +29292,8 @@ theorem cgl_poisson_bands_bound {ι α : Type*} [Fintype ι] {q : ℕ}
   simp only [he]
   simp only [Finset.sum_comm (s := Finset.univ) (t := H)]
   refine Finset.sum_le_sum fun h hh ↦ ?_
-  have hband := cgl_poisson_band_bound χ t r S hS (fun k ↦ band k = h)
-    hB (hlo h hh) hr (hR h hh) (hhi h hh) hD
+  have hband :=
+    cgl_poisson_band_bound χ t r S hS (fun k ↦ band k = h) hB (hlo h hh) hr (hR h hh) (hhi h hh) hD
   refine le_trans (le_of_eq ?_) hband
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   by_cases hk : band ⌊t j - t i⌋ = h
@@ -29279,11 +29302,10 @@ theorem cgl_poisson_bands_bound {ι α : Type*} [Fintype ι] {q : ℕ}
 
 /-- Choose dyadic height bands up to the given bound on absolute integer bins.
 The zero bin joins the first band, where the cutoff already controls the weight. -/
-theorem cgl_poisson_dyadic_bound {ι : Type*} [Fintype ι] {q : ℕ}
-    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (r : ℕ) (hr : r ≠ 0)
-    {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) {D : ℕ}
-    (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D)
-    {B : ℝ} (hB : 0 ≤ B) (N : ℕ) (hN : ∀ i j, (⌊t j - t i⌋ : ℤ).natAbs ≤ N) :
+theorem cgl_poisson_dyadic_bound {ι : Type*} [Fintype ι] {q : ℕ} (χ : ι → DirichletCharacter ℂ q)
+    (t : ι → ℝ) (r : ℕ) (hr : r ≠ 0) {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) {D : ℕ}
+    (hD : ∀ n ∈ Finset.Ioc 0 (X ^ 2), n.divisors.card ≤ D) {B : ℝ} (hB : 0 ≤ B) (N : ℕ)
+    (hN : ∀ i j, (⌊t j - t i⌋ : ℤ).natAbs ≤ N) :
     let H := Finset.range (Nat.log 2 N + 1)
     let b (h : ℕ) : ℝ := if h = 0 then 0 else ((2 ^ h : ℕ) : ℝ)
     let R (h : ℕ) : ℝ := ((2 ^ (h + 1) : ℕ) : ℝ)
@@ -29300,13 +29322,16 @@ theorem cgl_poisson_dyadic_bound {ι : Type*} [Fintype ι] {q : ℕ}
                       Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^
                 2
           else 0) ≤
-      ∑ h ∈ H, (B / max 32 (b h - 1)) *
-        (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
-          Real.sqrt (32 * (K h * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
-            128 * (K h * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)))) := by
+      ∑ h ∈ H,
+        (B / max 32 (b h - 1)) *
+          (Real.sqrt (heightAdditiveEnergy Finset.univ χ t : ℝ) *
+            Real.sqrt
+              (32 * (K h * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
+                128 * (K h * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)))) := by
   intro H b R V ρ W K
-  refine cgl_poisson_bands_bound χ t r hr S hS hD hB H (fun k ↦ Nat.log 2 k.natAbs)
-    b R ?_ (fun _ _ ↦ Nat.cast_nonneg _) ?_ ?_
+  refine
+    cgl_poisson_bands_bound χ t r hr S hS hD hB H (fun k ↦ Nat.log 2 k.natAbs) b R ?_
+      (fun _ _ ↦ Nat.cast_nonneg _) ?_ ?_
   · intro i j
     exact Finset.mem_range_succ_iff.mpr (Nat.log_mono_right (b := 2) (hN i j))
   · intro h _ k hk
@@ -29325,7 +29350,7 @@ theorem cgl_poisson_dyadic_bound {ι : Type*} [Fintype ι] {q : ℕ}
     have hpow := Nat.lt_pow_succ_log_self (by decide : 1 < 2) k.natAbs
     rw [hk] at hpow
     have hc : |(k : ℝ)| = (k.natAbs : ℝ) := by
-        rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
+      rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
     have hle : |(k : ℝ)| ≤ R h := hc ▸ Nat.cast_le.mpr hpow.le
     obtain ⟨hl, hu⟩ := abs_le.mp hle
     have hl' := Int.floor_mono hl
@@ -29339,23 +29364,23 @@ noncomputable def cglPoissonDyadicCost (r X D N : ℕ) (V : Finset ℕ) (B E : �
     let b : ℝ := if h = 0 then 0 else ((2 ^ h : ℕ) : ℝ)
     let K := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * (((2 ^ (h + 1) : ℕ) : ℝ) + 3))
     (B / max 32 (b - 1)) *
-      (Real.sqrt E * Real.sqrt (32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
-        128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2))))
+      (Real.sqrt E *
+        Real.sqrt
+          (32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
+            128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2))))
 
 /-- The cutoff-independent stationary cost for a reduced frequency support.
 The coefficient and sieve factors are kept explicit for later power estimates. -/
 noncomputable def cglPoissonCost (r X D : ℕ) (V : Finset ℕ) (B E : ℝ) : ℝ :=
   let A := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 20 * (2 + r))
-  let F := 32 * ((D : ℝ) * (V.card : ℝ) ^ 2) +
-    128 * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)
+  let F :=
+    32 * ((D : ℝ) * (V.card : ℝ) ^ 2) +
+      128 * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)
   8 * (B * Real.sqrt E * Real.sqrt F * Real.sqrt A)
 
-
 /-- A geometric majorant for the dyadic height series, uniform in the cutoff. -/
-private theorem cgl_dyadic_geom_le (n : ℕ) :
-    (∑ j ∈ Finset.range n, ((3 : ℝ) / 4) ^ j) ≤ 4 := by
-  have h (n : ℕ) :
-      (∑ j ∈ Finset.range n, ((3 : ℝ) / 4) ^ j) = 4 * (1 - (3 / 4 : ℝ) ^ n) := by
+private theorem cgl_dyadic_geom_le (n : ℕ) : (∑ j ∈ Finset.range n, ((3 : ℝ) / 4) ^ j) ≤ 4 := by
+  have h (n : ℕ) : (∑ j ∈ Finset.range n, ((3 : ℝ) / 4) ^ j) = 4 * (1 - (3 / 4 : ℝ) ^ n) := by
     induction n with
     | zero => norm_num only [Finset.range_zero, Finset.sum_empty, pow_zero, sub_self, mul_zero]
     | succ n ih =>
@@ -29370,8 +29395,7 @@ private theorem cgl_dyadic_factor_le (r X j : ℕ) :
     let b : ℝ := if j = 0 then 0 else ((2 ^ j : ℕ) : ℝ)
     let K := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * (((2 ^ (j + 1) : ℕ) : ℝ) + 3))
     Real.sqrt K / max 32 (b - 1) ≤
-      2 * Real.sqrt (8 * Real.pi * (6 * (X ^ 2 : ℕ) + 20 * (2 + r))) *
-        (3 / 4 : ℝ) ^ j := by
+      2 * Real.sqrt (8 * Real.pi * (6 * (X ^ 2 : ℕ) + 20 * (2 + r))) * (3 / 4 : ℝ) ^ j := by
   intro b K
   let A : ℝ := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 20 * (2 + r))
   have hP : (1 : ℝ) ≤ 2 ^ j := one_le_pow₀ (by norm_num only)
@@ -29405,38 +29429,40 @@ private theorem cgl_dyadic_factor_le (r X j : ℕ) :
       have hsqrt (n : ℕ) : Real.sqrt ((2 : ℝ) ^ n) = Real.sqrt 2 ^ n := by
         induction n with
         | zero => rw [pow_zero, Real.sqrt_one, pow_zero]
-        | succ n ih =>
-          rw [pow_succ (2 : ℝ), Real.sqrt_mul (by positivity), ih, pow_succ]
+        | succ n ih => rw [pow_succ (2 : ℝ), Real.sqrt_mul (by positivity), ih, pow_succ]
       have hA : 0 ≤ A := by
         dsimp only [A]
         positivity
       rw [Real.sqrt_mul hA, hsqrt, div_pow]
       ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (by positivity) (by linarith only [hs]) _) (by positivity)
+    _ ≤ _ :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only [hs]) _)
+        (by positivity)
 
 /-- Sum the reciprocal height weights against the square-root sieve factors.
 The resulting bound is uniform in the largest occupied height bin. -/
 theorem cgl_poisson_dyadic_cost_le (r X D N : ℕ) (V : Finset ℕ) {B E : ℝ} (hB : 0 ≤ B) :
     cglPoissonDyadicCost r X D N V B E ≤ cglPoissonCost r X D V B E := by
   let A := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 20 * (2 + r))
-  let F := 32 * ((D : ℝ) * (V.card : ℝ) ^ 2) +
-    128 * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)
+  let F :=
+    32 * ((D : ℝ) * (V.card : ℝ) ^ 2) +
+      128 * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)
   change _ ≤ 8 * (B * Real.sqrt E * Real.sqrt F * Real.sqrt A)
   let M := B * Real.sqrt E * Real.sqrt F
   have hM : 0 ≤ M := mul_nonneg (mul_nonneg hB (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
   unfold cglPoissonDyadicCost
   calc
-    _ ≤ ∑ j ∈ Finset.range (Nat.log 2 N + 1),
-        (M * (2 * Real.sqrt A)) * (3 / 4 : ℝ) ^ j := by
+    _ ≤ ∑ j ∈ Finset.range (Nat.log 2 N + 1), (M * (2 * Real.sqrt A)) * (3 / 4 : ℝ) ^ j := by
       refine Finset.sum_le_sum fun j _ ↦ ?_
       let b : ℝ := if j = 0 then 0 else ((2 ^ j : ℕ) : ℝ)
       let K := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * (((2 ^ (j + 1) : ℕ) : ℝ) + 3))
       have hK : 0 ≤ K := by
         dsimp only [K]
         positivity
-      have he : 32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
-          128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)) = K * F := by
+      have he :
+        32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
+            128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)) =
+          K * F := by
         dsimp only [F]
         ring
       change (B / max 32 (b - 1)) * (Real.sqrt E * Real.sqrt _) ≤ _
@@ -29457,42 +29483,47 @@ theorem cgl_poisson_dyadic_cost_le (r X D N : ℕ) (V : Finset ℕ) {B E : ℝ} 
 /-- The reduced positive-frequency interval lies in the sieve support ending at
 the rounded upper endpoint, even if the interval is empty. -/
 theorem cgl_reduced_freq_subset {g a b : ℕ} (hg : 0 < g) :
-    Finset.Ico ⌈((max 1 a : ℕ) : ℝ) / g⌉₊ ⌈(b : ℝ) / g⌉₊ ⊆
-      Finset.Ioc 0 ⌈(b : ℝ) / g⌉₊ := by
+    Finset.Ico ⌈((max 1 a : ℕ) : ℝ) / g⌉₊ ⌈(b : ℝ) / g⌉₊ ⊆ Finset.Ioc 0 ⌈(b : ℝ) / g⌉₊ := by
   intro n hn
   obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hn
   have h₁ : 0 < max 1 a := zero_lt_one.trans_le (le_max_left _ _)
-  have hp := Nat.ceil_pos.mpr (div_pos (Nat.cast_pos.mpr h₁) (Nat.cast_pos.mpr hg) :
-    0 < ((max 1 a : ℕ) : ℝ) / g)
+  have hp :=
+    Nat.ceil_pos.mpr
+      (div_pos (Nat.cast_pos.mpr h₁) (Nat.cast_pos.mpr hg) : 0 < ((max 1 a : ℕ) : ℝ) / g)
   exact Finset.mem_Ioc.mpr ⟨hp.trans_le hlo, hhi.le⟩
 
 /-- Bound the normalized Poisson block on a height band bounded away from
 zero. For each retained pair the stationary weight contributes at most
 `B / (d * τ)`; the reduced-level sieve controls the remaining pair sum. -/
 theorem cgl_weighted_primitive_pairs {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd : d ∣ q)
-    (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
+    (S U : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X) (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T)
+    (hr : 0 < r) (hV : 0 ≤ V) (H : DirichletCharacter ℂ q → Finset ℝ)
+    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
     (a c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
-    {B τ : ℝ} (hB : 0 ≤ B) (hτ : 0 < τ)
-    (keep : ℝ → Prop) [DecidablePred keep]
+    {B τ : ℝ} (hB : 0 ≤ B) (hτ : 0 < τ) (keep : ℝ → Prop) [DecidablePred keep]
     (hD : ∀ n ∈ Finset.Ioc 0 (X * Y), n.divisors.card ≤ D) :
     let ρ (χ₀ χ : DirichletCharacter ℂ q) := (χ₀ * χ⁻¹)⁻¹
     let F (χ₀ χ : DirichletCharacter ℂ q) (t₀ t : ℝ) :=
       ∑ n ∈ S.filter (fun n ↦ d.Coprime n),
         (ρ χ₀ χ).primitiveCharacter (n : ZMod (ρ χ₀ χ).conductor) *
           (a n * Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I))
-    r * (V ^ 2 * ∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then
-        ∑ t ∈ H χ, if τ ≤ |t₀ - t| ∧ keep (t₀ - t) then
-          (B / |t₀ - t|) * (‖F χ₀ χ t₀ t‖ ^ 2 / (d : ℝ)) else 0
-        else 0) ≤
+    r *
+        (V ^ 2 *
+          ∑ χ₀,
+            ∑ t₀ ∈ H χ₀,
+              ∑ χ,
+                if (χ₀ * χ⁻¹).conductor ∣ d then
+                  ∑ t ∈ H χ,
+                    if τ ≤ |t₀ - t| ∧ keep (t₀ - t) then
+                      (B / |t₀ - t|) * (‖F χ₀ χ t₀ t‖ ^ 2 / (d : ℝ))
+                    else 0
+                else 0) ≤
       (B / ((d : ℝ) * τ)) *
-        ((∑ χ₀, ((H χ₀).card : ℝ)) * ((8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
-        (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
-        ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2)))) := by
+        ((∑ χ₀, ((H χ₀).card : ℝ)) *
+          ((8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
+            (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
+            ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2)))) := by
   intro ρ F
   let K := B / ((d : ℝ) * τ)
   have hK : 0 ≤ K := by
@@ -29501,12 +29532,17 @@ theorem cgl_weighted_primitive_pairs {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd
   have hb := cgl_amplified_primitive_pairs hd S U hS hU hT hr hV H hH hsep a c hlarge hD
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hb hK)
   calc
-    _ ≤ r * (V ^ 2 * ∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then
-        ∑ t ∈ H χ, K * ‖F χ₀ χ t₀ t‖ ^ 2 else 0) := by
+    _ ≤
+        r *
+          (V ^ 2 *
+            ∑ χ₀,
+              ∑ t₀ ∈ H χ₀,
+                ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then ∑ t ∈ H χ, K * ‖F χ₀ χ t₀ t‖ ^ 2 else 0) :=
+      by
       apply mul_le_mul_of_nonneg_left _ hr.le
       apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
-      refine Finset.sum_le_sum fun χ₀ _ ↦ Finset.sum_le_sum fun t₀ _ ↦
-        Finset.sum_le_sum fun χ _ ↦ ?_
+      refine
+        Finset.sum_le_sum fun χ₀ _ ↦ Finset.sum_le_sum fun t₀ _ ↦ Finset.sum_le_sum fun χ _ ↦ ?_
       split_ifs with h
       · refine Finset.sum_le_sum fun t _ ↦ ?_
         split_ifs with ht
@@ -29514,9 +29550,9 @@ theorem cgl_weighted_primitive_pairs {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd
             rw [div_div]
             dsimp only [K]
             rw [mul_comm (d : ℝ) τ]
-            exact div_le_div_of_nonneg_left hB
-              (mul_pos hτ (Nat.cast_pos.mpr (NeZero.pos d)))
-              (mul_le_mul_of_nonneg_right ht.1 (Nat.cast_nonneg _))
+            exact
+              div_le_div_of_nonneg_left hB (mul_pos hτ (Nat.cast_pos.mpr (NeZero.pos d)))
+                (mul_le_mul_of_nonneg_right ht.1 (Nat.cast_nonneg _))
           calc
             _ = (B / |t₀ - t| / (d : ℝ)) * ‖F χ₀ χ t₀ t‖ ^ 2 := by
               simp only [div_eq_mul_inv]
@@ -29526,26 +29562,24 @@ theorem cgl_weighted_primitive_pairs {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd
       · exact le_rfl
     _ = _ := by
       simp only [Finset.mul_sum, mul_ite, mul_zero]
-      refine Finset.sum_congr rfl fun χ₀ _ ↦ Finset.sum_congr rfl fun t₀ _ ↦
-        Finset.sum_congr rfl fun χ _ ↦ ?_
+      refine
+        Finset.sum_congr rfl fun χ₀ _ ↦
+          Finset.sum_congr rfl fun t₀ _ ↦ Finset.sum_congr rfl fun χ _ ↦ ?_
       split_ifs
-      · exact Finset.sum_congr rfl fun t _ ↦ by
-          dsimp only [K, F, ρ]
-          ac_rfl
+      · exact
+          Finset.sum_congr rfl fun t _ ↦ by
+            dsimp only [K, F, ρ]
+            ac_rfl
       · rfl
 
 /-- Apply the weighted sample-pair estimate to the exact rounded frequency
 block arising after removing a divisor from the original modulus. -/
-theorem cgl_weighted_reduced_block {q g Y D : ℕ} [NeZero q] (hg : g ∣ q)
-    (lo hi : ℕ) (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
-    (c : ℕ → ℂ)
+theorem cgl_weighted_reduced_block {q g Y D : ℕ} [NeZero q] (hg : g ∣ q) (lo hi : ℕ) (U : Finset ℕ)
+    (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
+    (H : DirichletCharacter ℂ q → Finset ℝ) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
+    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) (c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
-    {B τ : ℝ} (hB : 0 ≤ B) (hτ : 0 < τ)
-    (keep : ℝ → Prop) [DecidablePred keep]
+    {B τ : ℝ} (hB : 0 ≤ B) (hτ : 0 < τ) (keep : ℝ → Prop) [DecidablePred keep]
     (hD : ∀ n ∈ Finset.Ioc 0 (⌈(hi : ℝ) / g⌉₊ * Y), n.divisors.card ≤ D) :
     let d := q / g
     let X := ⌈(hi : ℝ) / g⌉₊
@@ -29555,14 +29589,22 @@ theorem cgl_weighted_reduced_block {q g Y D : ℕ} [NeZero q] (hg : g ∣ q)
       ∑ n ∈ S.filter (fun n ↦ d.Coprime n),
         (ρ χ₀ χ).primitiveCharacter (n : ZMod (ρ χ₀ χ).conductor) *
           Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I)
-    r * (V ^ 2 * ∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then
-        ∑ t ∈ H χ, if τ ≤ |t₀ - t| ∧ keep (t₀ - t) then
-          (B / |t₀ - t|) * (‖F χ₀ χ t₀ t‖ ^ 2 / (d : ℝ)) else 0
-        else 0) ≤
+    r *
+        (V ^ 2 *
+          ∑ χ₀,
+            ∑ t₀ ∈ H χ₀,
+              ∑ χ,
+                if (χ₀ * χ⁻¹).conductor ∣ d then
+                  ∑ t ∈ H χ,
+                    if τ ≤ |t₀ - t| ∧ keep (t₀ - t) then
+                      (B / |t₀ - t|) * (‖F χ₀ χ t₀ t‖ ^ 2 / (d : ℝ))
+                    else 0
+                else 0) ≤
       (B / ((d : ℝ) * τ)) *
-        ((∑ χ₀, ((H χ₀).card : ℝ)) * ((8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
-        (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
-        ((D : ℝ) * ((S.card : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2)))) := by
+        ((∑ χ₀, ((H χ₀).card : ℝ)) *
+          ((8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + d) * T)) *
+            (1 + 2 * r ^ 2 * Real.log (X * Y : ℕ) ^ 2) *
+            ((D : ℝ) * ((S.card : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2)))) := by
   intro d X S ρ F
   have hg₀ := Nat.pos_of_dvd_of_pos hg (NeZero.pos q)
   have hd₀ := Nat.div_pos (Nat.le_of_dvd (NeZero.pos q) hg) hg₀
@@ -29570,8 +29612,8 @@ theorem cgl_weighted_reduced_block {q g Y D : ℕ} [NeZero q] (hg : g ∣ q)
   have hd : d ∣ q := Nat.div_dvd_of_dvd hg
   have hS : S ⊆ Finset.Ioc 0 X := cgl_reduced_freq_subset hg₀
   simpa only [one_mul, norm_one, one_pow, Finset.sum_const, nsmul_eq_mul, mul_one] using
-    (cgl_weighted_primitive_pairs hd S U hS hU hT hr hV H hH hsep (fun _ ↦ 1) c
-      hlarge hB hτ keep hD)
+    (cgl_weighted_primitive_pairs hd S U hS hU hT hr hV H hH hsep (fun _ ↦ 1) c hlarge hB hτ keep
+      hD)
 
 /-- Bound the derivative coefficient energy by the support size times the squared
 logarithm of its upper endpoint. Positivity of the frequencies controls the sign. -/
@@ -29582,24 +29624,23 @@ theorem cgl_log_coeff_energy_le {X : ℕ} (V : Finset ℕ) (hV : V ⊆ Finset.Io
       refine Finset.sum_le_sum fun n hn ↦ ?_
       obtain ⟨hn₀, hnX⟩ := Finset.mem_Ioc.mp (hV hn)
       have hcast : ((1 : ℕ) : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr hn₀
-      have hn₁ : (1 : ℝ) ≤ n := by
-        simpa only [Nat.cast_one] using hcast
+      have hn₁ : (1 : ℝ) ≤ n := by simpa only [Nat.cast_one] using hcast
       rw [norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-      exact pow_le_pow_left₀ (Real.log_nonneg hn₁)
-        (Real.log_le_log (zero_lt_one.trans_le hn₁) (Nat.cast_le.mpr hnX)) _
+      exact
+        pow_le_pow_left₀ (Real.log_nonneg hn₁)
+          (Real.log_le_log (zero_lt_one.trans_le hn₁) (Nat.cast_le.mpr hnX)) _
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
 
 /-- Bound the stationary cost from the reduced frequency count and endpoint. -/
 noncomputable def cglPoissonCardCost (r X D count : ℕ) (B E : ℝ) : ℝ :=
-  8 * (B * Real.sqrt E *
-    Real.sqrt ((D : ℝ) * ((count : ℝ) ^ 2 * (32 + 128 * Real.log X ^ 4))) *
-    Real.sqrt (8 * Real.pi * (6 * (X ^ 2 : ℕ) + 20 * (2 + r))))
+  8 *
+    (B * Real.sqrt E * Real.sqrt ((D : ℝ) * ((count : ℝ) ^ 2 * (32 + 128 * Real.log X ^ 4))) *
+      Real.sqrt (8 * Real.pi * (6 * (X ^ 2 : ℕ) + 20 * (2 + r))))
 
 /-- Express the stationary cost using only the support size and endpoint in
 place of its derivative coefficient sum. -/
-theorem cgl_poisson_cost_card_le (r X D : ℕ) (V : Finset ℕ) (hV : V ⊆ Finset.Ioc 0 X)
-    {B E : ℝ} (hB : 0 ≤ B) :
-    cglPoissonCost r X D V B E ≤ cglPoissonCardCost r X D V.card B E := by
+theorem cgl_poisson_cost_card_le (r X D : ℕ) (V : Finset ℕ) (hV : V ⊆ Finset.Ioc 0 X) {B E : ℝ}
+    (hB : 0 ≤ B) : cglPoissonCost r X D V B E ≤ cglPoissonCardCost r X D V.card B E := by
   have hsum := cgl_log_coeff_energy_le V hV
   have hsq := pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) hsum 2
   have hD := mul_le_mul_of_nonneg_left hsq (Nat.cast_nonneg D)
@@ -29615,8 +29656,7 @@ theorem cgl_poisson_cost_card_le (r X D : ℕ) (V : Finset ℕ) (hV : V ⊆ Fins
 /-- Bound the stationary main energy after both frequency block and divisor
 summation. Each reduced support keeps its own rounded length and coefficient energy. -/
 theorem cgl_poisson_main_energy_le {ι : Type*} [Fintype ι] {q : ℕ} [NeZero q]
-    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (L C D X : ℝ) (m : ℕ)
-    (cap : ℕ → ℕ)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (L C D X : ℝ) (m : ℕ) (cap : ℕ → ℕ)
     (hcap : ∀ x n : ℕ, n ∈ Finset.Ioc 0 (x ^ 2) → n.divisors.card ≤ cap x) :
     let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
     let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
@@ -29630,15 +29670,24 @@ theorem cgl_poisson_main_energy_le {ι : Type*} [Fintype ι] {q : ℕ} [NeZero q
       let r := q / g
       let ψ := (χ i * (χ j)⁻¹)⁻¹
       ‖∑ n ∈ (S l b g).filter (fun n ↦ r.Coprime n),
-          ψ.primitiveCharacter (n : ZMod ψ.conductor) *
-            Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^ 2 / (r : ℝ)
-    (∑ l ∈ Finset.range (m + 1), ∑ b ∈ Finset.range (2 ^ (m - l)), ∑ g ∈ q.divisors,
-      ∑ i, ∑ j, if (χ i * (χ j)⁻¹).conductor ∣ q / g then
-          weight i j * ((q.divisors.card : ℝ) * block l b i j g) else 0) ≤
-    ∑ l ∈ Finset.range (m + 1), ∑ b ∈ Finset.range (2 ^ (m - l)), ∑ g ∈ q.divisors,
-      ((q.divisors.card : ℝ) / (q / g : ℕ)) *
-        cglPoissonCardCost (q / g) (Q l b g) (cap (Q l b g))
-          ((S l b g).filter (fun n ↦ (q / g).Coprime n)).card B E := by
+              ψ.primitiveCharacter (n : ZMod ψ.conductor) *
+                Complex.exp (((t i - t j) * Real.log n : ℝ) * Complex.I)‖ ^
+          2 /
+        (r : ℝ)
+    (∑ l ∈ Finset.range (m + 1),
+        ∑ b ∈ Finset.range (2 ^ (m - l)),
+          ∑ g ∈ q.divisors,
+            ∑ i,
+              ∑ j,
+                if (χ i * (χ j)⁻¹).conductor ∣ q / g then
+                  weight i j * ((q.divisors.card : ℝ) * block l b i j g)
+                else 0) ≤
+      ∑ l ∈ Finset.range (m + 1),
+        ∑ b ∈ Finset.range (2 ^ (m - l)),
+          ∑ g ∈ q.divisors,
+            ((q.divisors.card : ℝ) / (q / g : ℕ)) *
+              cglPoissonCardCost (q / g) (Q l b g) (cap (Q l b g))
+                ((S l b g).filter (fun n ↦ (q / g).Coprime n)).card B E := by
   intro B E Q S weight block
   let f (p : ι × ι) := (⌊t p.2 - t p.1⌋ : ℤ).natAbs
   let N := (Finset.univ : Finset (ι × ι)).sup f
@@ -29651,16 +29700,17 @@ theorem cgl_poisson_main_energy_le {ι : Type*} [Fintype ι] {q : ℕ} [NeZero q
   have hd := (Nat.mem_divisors.mp hg).1
   have hp := Nat.pos_of_dvd_of_pos hd (NeZero.pos q)
   have hr := Nat.div_pos (Nat.le_of_dvd (NeZero.pos q) hd) hp
-  have h := cgl_poisson_dyadic_bound χ t (q / g) hr.ne' (S l b g)
-    (cgl_reduced_freq_subset hp) (hcap (Q l b g)) hB N hN
-  have hcost := cgl_poisson_dyadic_cost_le (q / g) (Q l b g) (cap (Q l b g)) N
-    ((S l b g).filter (fun n ↦ (q / g).Coprime n)) (E := E) hB
+  have h :=
+    cgl_poisson_dyadic_bound χ t (q / g) hr.ne' (S l b g) (cgl_reduced_freq_subset hp)
+      (hcap (Q l b g)) hB N hN
+  have hcost :=
+    cgl_poisson_dyadic_cost_le (q / g) (Q l b g) (cap (Q l b g)) N
+      ((S l b g).filter (fun n ↦ (q / g).Coprime n)) (E := E) hB
   have hsubset : ((S l b g).filter (fun n ↦ (q / g).Coprime n)) ⊆ Finset.Ioc 0 (Q l b g) :=
     (Finset.filter_subset _ _).trans (cgl_reduced_freq_subset hp)
-  have hcard := cgl_poisson_cost_card_le (q / g) (Q l b g) (cap (Q l b g)) _ hsubset
-    (E := E) hB
-  refine le_trans (le_of_eq ?_)
-    (mul_le_mul_of_nonneg_left (h.trans (hcost.trans hcard)) (by positivity))
+  have hcard := cgl_poisson_cost_card_le (q / g) (Q l b g) (cap (Q l b g)) _ hsubset (E := E) hB
+  refine
+    le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (h.trans (hcost.trans hcard)) (by positivity))
   simp only [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   by_cases hh : (χ i * (χ j)⁻¹).conductor ∣ q / g
@@ -29674,12 +29724,11 @@ theorem cgl_poisson_main_energy_le {ι : Type*} [Fintype ι] {q : ℕ} [NeZero q
 /-- Round the explicit divisor-power estimate up to a natural cap on products
 of two positive frequencies at most `X`. -/
 noncomputable def cglPoissonDivisorCap (k X : ℕ) : ℕ :=
-  ⌈((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * (X ^ 2 : ℕ)) ^
-    (1 / (k : ℝ))⌉₊
+  ⌈((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * (X ^ 2 : ℕ)) ^ (1 / (k : ℝ))⌉₊
 
 /-- The explicit rounded cap dominates each divisor count on the product support. -/
-theorem cgl_poisson_divisor_cap {k X n : ℕ} (hk : 0 < k)
-    (hn : n ∈ Finset.Ioc 0 (X ^ 2)) : n.divisors.card ≤ cglPoissonDivisorCap k X := by
+theorem cgl_poisson_divisor_cap {k X n : ℕ} (hk : 0 < k) (hn : n ∈ Finset.Ioc 0 (X ^ 2)) :
+    n.divisors.card ≤ cglPoissonDivisorCap k X := by
   obtain ⟨hpos, hle⟩ := Finset.mem_Ioc.mp hn
   exact Nat.cast_le.mp ((divisors_card_le_at_cutoff hpos hle hk).trans (Nat.le_ceil _))
 
@@ -29687,25 +29736,26 @@ theorem cgl_poisson_divisor_cap {k X n : ℕ} (hk : 0 < k)
 below the rounded global cutoff, even after restriction to the coprime support. -/
 theorem cgl_reduced_row_card_le {g : ℕ} (hg : 0 < g) (X w B r : ℕ) :
     (∑ b ∈ Finset.range B,
-      ((Finset.Ico ⌈((max 1 (w * b) : ℕ) : ℝ) / g⌉₊
-        ⌈((min X (w * b + w) : ℕ) : ℝ) / g⌉₊).filter (fun n ↦ r.Coprime n)).card) ≤
+        ((Finset.Ico ⌈((max 1 (w * b) : ℕ) : ℝ) / g⌉₊ ⌈((min X (w * b + w) : ℕ) : ℝ) / g⌉₊).filter
+            (fun n ↦ r.Coprime n)).card) ≤
       ⌈(X : ℝ) / g⌉₊ - 1 := by
   let L (b : ℕ) := ⌈((max 1 (w * b) : ℕ) : ℝ) / g⌉₊
   let U (b : ℕ) := ⌈((min X (w * b + w) : ℕ) : ℝ) / g⌉₊
   let S (b : ℕ) := (Finset.Ico (L b) (U b)).filter (fun n ↦ r.Coprime n)
-  have hmono (a b : ℕ) (hab : a ≤ b) :
-      ⌈(a : ℝ) / g⌉₊ ≤ ⌈(b : ℝ) / g⌉₊ :=
+  have hmono (a b : ℕ) (hab : a ≤ b) : ⌈(a : ℝ) / g⌉₊ ≤ ⌈(b : ℝ) / g⌉₊ :=
     Nat.ceil_mono (div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) (Nat.cast_nonneg _))
   have hsep (a b : ℕ) (hab : a < b) : Disjoint (S a) (S b) := by
     apply Finset.disjoint_left.mpr
     intro n ha hb
     have hn := (Finset.mem_Ico.mp (Finset.mem_filter.mp ha).1).2
     have h' := (Finset.mem_Ico.mp (Finset.mem_filter.mp hb).1).1
-    have hu : U a ≤ L b := hmono _ _ (calc
-      _ ≤ w * a + w := min_le_right _ _
-      _ = w * (a + 1) := by rw [Nat.mul_add, Nat.mul_one]
-      _ ≤ w * b := Nat.mul_le_mul_left _ (Nat.succ_le_of_lt hab)
-      _ ≤ _ := le_max_right _ _)
+    have hu : U a ≤ L b :=
+      hmono _ _
+        (calc
+          _ ≤ w * a + w := min_le_right _ _
+          _ = w * (a + 1) := by rw [Nat.mul_add, Nat.mul_one]
+          _ ≤ w * b := Nat.mul_le_mul_left _ (Nat.succ_le_of_lt hab)
+          _ ≤ _ := le_max_right _ _)
     exact (hn.trans_le (hu.trans h')).false
   have hd : (↑(Finset.range B) : Set ℕ).PairwiseDisjoint S := by
     intro a _ b _ hab
@@ -29727,12 +29777,10 @@ theorem cgl_reduced_row_card_le {g : ℕ} (hg : 0 < g) (X w B r : ℕ) :
 /-- The fixed-level sieve factor for a product polynomial, including the
 coefficient derivative term from sampling at separated heights. -/
 noncomputable def cglDualSieveFactor (d n : ℕ) (T r : ℝ) : ℝ :=
-  (8 * Real.pi * (6 * (n : ℝ) + 4 * (2 + d) * T)) *
-    (1 + 2 * r ^ 2 * Real.log n ^ 2)
+  (8 * Real.pi * (6 * (n : ℝ) + 4 * (2 + d) * T)) * (1 + 2 * r ^ 2 * Real.log n ^ 2)
 
 /-- Increasing the product length increases the sieve and derivative factors. -/
-theorem cgl_dual_sieve_factor_mono (d : ℕ) {x y : ℕ} (hxy : x ≤ y)
-    {T r : ℝ} (hT : 0 ≤ T) :
+theorem cgl_dual_sieve_factor_mono (d : ℕ) {x y : ℕ} (hxy : x ≤ y) {T r : ℝ} (hT : 0 ≤ T) :
     cglDualSieveFactor d x T r ≤ cglDualSieveFactor d y T r := by
   have hl : Real.log x ^ 2 ≤ Real.log y ^ 2 := by
     by_cases hx : x = 0
@@ -29740,13 +29788,15 @@ theorem cgl_dual_sieve_factor_mono (d : ℕ) {x y : ℕ} (hxy : x ≤ y)
       simp only [Nat.cast_zero, Real.log_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)]
       exact sq_nonneg _
     · have hx₁ : (1 : ℝ) ≤ x := Nat.one_le_cast.mpr (Nat.pos_of_ne_zero hx)
-      exact pow_le_pow_left₀ (Real.log_nonneg hx₁)
-        (Real.log_le_log (zero_lt_one.trans_le hx₁) (Nat.cast_le.mpr hxy)) _
+      exact
+        pow_le_pow_left₀ (Real.log_nonneg hx₁)
+          (Real.log_le_log (zero_lt_one.trans_le hx₁) (Nat.cast_le.mpr hxy)) _
   unfold cglDualSieveFactor
   apply mul_le_mul
-  · exact mul_le_mul_of_nonneg_left
-      (add_le_add (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hxy) (by norm_num only)) le_rfl)
-      (by positivity)
+  · exact
+      mul_le_mul_of_nonneg_left
+        (add_le_add (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hxy) (by norm_num only)) le_rfl)
+        (by positivity)
   · exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hl (by positivity))
   · positivity
   · positivity
@@ -29754,38 +29804,42 @@ theorem cgl_dual_sieve_factor_mono (d : ℕ) {x y : ℕ} (hxy : x ≤ y)
 /-- The stationary pair sum on one rounded frequency interval and one selected
 height band, after removing a divisor from the modulus. -/
 noncomputable def cglPoissonWeightedBlock {q : ℕ} (g lo hi : ℕ)
-    (H : DirichletCharacter ℂ q → Finset ℝ) (B τ : ℝ) (keep : ℝ → Prop)
-    [DecidablePred keep] : ℝ :=
+    (H : DirichletCharacter ℂ q → Finset ℝ) (B τ : ℝ) (keep : ℝ → Prop) [DecidablePred keep] : ℝ :=
   let d := q / g
   let S := Finset.Ico ⌈((max 1 lo : ℕ) : ℝ) / g⌉₊ ⌈(hi : ℝ) / g⌉₊
-  ∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ, if (χ₀ * χ⁻¹).conductor ∣ d then
-    ∑ t ∈ H χ, if τ ≤ |t₀ - t| ∧ keep (t₀ - t) then
-      let ρ := (χ₀ * χ⁻¹)⁻¹
-      let F := ∑ n ∈ S.filter (fun n ↦ d.Coprime n),
-        ρ.primitiveCharacter (n : ZMod ρ.conductor) *
-          Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I)
-      (B / |t₀ - t|) * (‖F‖ ^ 2 / (d : ℝ))
-    else 0
-  else 0
+  ∑ χ₀,
+    ∑ t₀ ∈ H χ₀,
+      ∑ χ,
+        if (χ₀ * χ⁻¹).conductor ∣ d then
+          ∑ t ∈ H χ,
+            if τ ≤ |t₀ - t| ∧ keep (t₀ - t) then
+              let ρ := (χ₀ * χ⁻¹)⁻¹
+              let F :=
+                ∑ n ∈ S.filter (fun n ↦ d.Coprime n),
+                  ρ.primitiveCharacter (n : ZMod ρ.conductor) *
+                    Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I)
+              (B / |t₀ - t|) * (‖F‖ ^ 2 / (d : ℝ))
+            else 0
+        else 0
 
 /-- Sum the weighted Poisson blocks in one dyadic frequency row. Their
 rounded supports are disjoint, so the bound uses the total reduced count. -/
-theorem cgl_weighted_block_row_le {q g Y D : ℕ} [NeZero q] (hg : g ∣ q)
-    (X w J : ℕ) (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
-    (c : ℕ → ℂ)
+theorem cgl_weighted_block_row_le {q g Y D : ℕ} [NeZero q] (hg : g ∣ q) (X w J : ℕ) (U : Finset ℕ)
+    (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
+    (H : DirichletCharacter ℂ q → Finset ℝ) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
+    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) (c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     {B τ : ℝ} (hB : 0 ≤ B) (hτ : 0 < τ) (keep : ℝ → Prop) [DecidablePred keep]
     (hD : ∀ n ∈ Finset.Ioc 0 (⌈(X : ℝ) / g⌉₊ * Y), n.divisors.card ≤ D) :
     let d := q / g
     let M := ⌈(X : ℝ) / g⌉₊
-    let K := (B / ((d : ℝ) * τ)) * ((∑ χ, ((H χ).card : ℝ)) *
-      (cglDualSieveFactor d (M * Y) T r * ((D : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2)))
-    r * (V ^ 2 * ∑ j ∈ Finset.range J,
-      cglPoissonWeightedBlock g (w * j) (min X (w * j + w)) H B τ keep) ≤
+    let K :=
+      (B / ((d : ℝ) * τ)) *
+        ((∑ χ, ((H χ).card : ℝ)) *
+          (cglDualSieveFactor d (M * Y) T r * ((D : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2)))
+    r *
+        (V ^ 2 *
+          ∑ j ∈ Finset.range J, cglPoissonWeightedBlock g (w * j) (min X (w * j + w)) H B τ keep) ≤
       K * ((M - 1 : ℕ) : ℝ) := by
   intro d M K
   have hg₀ := Nat.pos_of_dvd_of_pos hg (NeZero.pos q)
@@ -29793,25 +29847,29 @@ theorem cgl_weighted_block_row_le {q g Y D : ℕ} [NeZero q] (hg : g ∣ q)
     dsimp only [K, cglDualSieveFactor]
     positivity
   rw [Finset.mul_sum, Finset.mul_sum]
-  let S (j : ℕ) := Finset.Ico ⌈((max 1 (w * j) : ℕ) : ℝ) / g⌉₊
-    ⌈((min X (w * j + w) : ℕ) : ℝ) / g⌉₊
+  let S (j : ℕ) := Finset.Ico ⌈((max 1 (w * j) : ℕ) : ℝ) / g⌉₊ ⌈((min X (w * j + w) : ℕ) : ℝ) / g⌉₊
   calc
     _ ≤ ∑ j ∈ Finset.range J, K * ((S j).card : ℝ) := by
       refine Finset.sum_le_sum fun j _ ↦ ?_
       have hM : ⌈((min X (w * j + w) : ℕ) : ℝ) / g⌉₊ ≤ M :=
-        Nat.ceil_mono (div_le_div_of_nonneg_right
-          (Nat.cast_le.mpr (min_le_left _ _)) (Nat.cast_nonneg _))
+        Nat.ceil_mono
+          (div_le_div_of_nonneg_right (Nat.cast_le.mpr (min_le_left _ _)) (Nat.cast_nonneg _))
       have hp := Nat.mul_le_mul_right Y hM
-      have h := cgl_weighted_reduced_block hg (w * j) (min X (w * j + w)) U hU
-        hT hr hV H hH hsep c hlarge hB hτ keep
-        (fun n hn ↦ hD n (Finset.mem_Ioc.mpr
-          ⟨(Finset.mem_Ioc.mp hn).1, (Finset.mem_Ioc.mp hn).2.trans hp⟩))
+      have h :=
+        cgl_weighted_reduced_block hg (w * j) (min X (w * j + w)) U hU hT hr hV H hH hsep c hlarge
+          hB hτ keep
+          (fun n hn ↦
+            hD n (Finset.mem_Ioc.mpr ⟨(Finset.mem_Ioc.mp hn).1, (Finset.mem_Ioc.mp hn).2.trans hp⟩))
       refine h.trans ?_
       dsimp only [K]
-      refine (mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
-          (cgl_dual_sieve_factor_mono d hp (zero_le_one.trans hT)) (by positivity))
-          (by positivity)) (by positivity)).trans_eq ?_
+      refine
+        (mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_right (cgl_dual_sieve_factor_mono d hp (zero_le_one.trans hT))
+                  (by positivity))
+                (by positivity))
+              (by positivity)).trans_eq
+          ?_
       unfold cglDualSieveFactor
       dsimp only [S]
       ring
@@ -29828,85 +29886,103 @@ theorem cgl_weighted_block_row_le {q g Y D : ℕ} [NeZero q] (hg : g ∣ q)
 /-- Sum all dyadic frequency rows and divisor blocks on one height band.
 Only the number of rows and the Gauss-sum divisor factor remain outside
 the reduced-count cost. -/
-theorem cgl_weighted_block_grid_le {q Y : ℕ} [NeZero q]
-    (X m : ℕ) (D : ℕ → ℕ) (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y)
-    {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
-    (c : ℕ → ℂ)
+theorem cgl_weighted_block_grid_le {q Y : ℕ} [NeZero q] (X m : ℕ) (D : ℕ → ℕ) (U : Finset ℕ)
+    (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 ≤ V)
+    (H : DirichletCharacter ℂ q → Finset ℝ) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
+    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) (c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     {B τ : ℝ} (hB : 0 ≤ B) (hτ : 0 < τ) (keep : ℝ → Prop) [DecidablePred keep]
-    (hD : ∀ g ∈ q.divisors, ∀ n ∈ Finset.Ioc 0 (⌈(X : ℝ) / g⌉₊ * Y),
-      n.divisors.card ≤ D g) :
+    (hD : ∀ g ∈ q.divisors, ∀ n ∈ Finset.Ioc 0 (⌈(X : ℝ) / g⌉₊ * Y), n.divisors.card ≤ D g) :
     let M (g : ℕ) := ⌈(X : ℝ) / g⌉₊
-    let K (g : ℕ) := (B / (((q / g : ℕ) : ℝ) * τ)) * ((∑ χ, ((H χ).card : ℝ)) *
-      (cglDualSieveFactor (q / g) (M g * Y) T r * ((D g : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2)))
-    r * (V ^ 2 * ∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (2 ^ (m - l)),
-      ∑ g ∈ q.divisors, (q.divisors.card : ℝ) *
-        cglPoissonWeightedBlock g (2 ^ l * j) (min X (2 ^ l * j + 2 ^ l)) H B τ keep) ≤
-      (m + 1 : ℝ) * (q.divisors.card : ℝ) *
-        ∑ g ∈ q.divisors, K g * ((M g - 1 : ℕ) : ℝ) := by
+    let K (g : ℕ) :=
+      (B / (((q / g : ℕ) : ℝ) * τ)) *
+        ((∑ χ, ((H χ).card : ℝ)) *
+          (cglDualSieveFactor (q / g) (M g * Y) T r * ((D g : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2)))
+    r *
+        (V ^ 2 *
+          ∑ l ∈ Finset.range (m + 1),
+            ∑ j ∈ Finset.range (2 ^ (m - l)),
+              ∑ g ∈ q.divisors,
+                (q.divisors.card : ℝ) *
+                  cglPoissonWeightedBlock g (2 ^ l * j) (min X (2 ^ l * j + 2 ^ l)) H B τ keep) ≤
+      (m + 1 : ℝ) * (q.divisors.card : ℝ) * ∑ g ∈ q.divisors, K g * ((M g - 1 : ℕ) : ℝ) := by
   intro M K
   let C : ℝ := q.divisors.card
-  let F (l j g : ℕ) :=
-    cglPoissonWeightedBlock g (2 ^ l * j) (min X (2 ^ l * j + 2 ^ l)) H B τ keep
+  let F (l j g : ℕ) := cglPoissonWeightedBlock g (2 ^ l * j) (min X (2 ^ l * j + 2 ^ l)) H B τ keep
   calc
-    _ = ∑ l ∈ Finset.range (m + 1), ∑ g ∈ q.divisors,
-        C * (r * (V ^ 2 * ∑ j ∈ Finset.range (2 ^ (m - l)), F l j g)) := by
-      change r * (V ^ 2 * ∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (2 ^ (m - l)),
-        ∑ g ∈ q.divisors, C * F l j g) = _
+    _ =
+        ∑ l ∈ Finset.range (m + 1),
+          ∑ g ∈ q.divisors, C * (r * (V ^ 2 * ∑ j ∈ Finset.range (2 ^ (m - l)), F l j g)) :=
+      by
+      change
+        r *
+            (V ^ 2 *
+              ∑ l ∈ Finset.range (m + 1),
+                ∑ j ∈ Finset.range (2 ^ (m - l)), ∑ g ∈ q.divisors, C * F l j g) =
+          _
       simp only [Finset.mul_sum]
       refine Finset.sum_congr rfl fun l _ ↦ ?_
       rw [Finset.sum_comm (s := Finset.range (2 ^ (m - l))) (t := q.divisors)]
       exact Finset.sum_congr rfl fun g _ ↦ Finset.sum_congr rfl fun j _ ↦ by ac_rfl
     _ ≤ ∑ _ ∈ Finset.range (m + 1), ∑ g ∈ q.divisors, C * (K g * ((M g - 1 : ℕ) : ℝ)) := by
       refine Finset.sum_le_sum fun l _ ↦ Finset.sum_le_sum fun g hg ↦ ?_
-      exact mul_le_mul_of_nonneg_left
-        (cgl_weighted_block_row_le (Nat.dvd_of_mem_divisors hg) X (2 ^ l) (2 ^ (m - l)) U hU
-          hT hr hV H hH hsep c hlarge hB hτ keep (hD g hg)) (Nat.cast_nonneg _)
+      exact
+        mul_le_mul_of_nonneg_left
+          (cgl_weighted_block_row_le (Nat.dvd_of_mem_divisors hg) X (2 ^ l) (2 ^ (m - l)) U hU hT hr
+            hV H hH hsep c hlarge hB hτ keep (hD g hg))
+          (Nat.cast_nonneg _)
     _ = _ := by
       rw [Finset.sum_const, nsmul_eq_mul, Finset.card_range, ← Finset.mul_sum, Nat.cast_add,
         Nat.cast_one, mul_assoc]
 
 /-- The contribution of one height band, summed over its dyadic frequency
 blocks and the divisors in the normalized Gauss decomposition. -/
-noncomputable def cglPoissonBandGrid {q : ℕ} (X m : ℕ)
-    (H : DirichletCharacter ℂ q → Finset ℝ) (B τ : ℝ) (keep : ℝ → Prop)
-    [DecidablePred keep] : ℝ :=
-  ∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (2 ^ (m - l)), ∑ g ∈ q.divisors,
-    (q.divisors.card : ℝ) * cglPoissonWeightedBlock g (2 ^ l * j)
-      (min X (2 ^ l * j + 2 ^ l)) H B τ keep
+noncomputable def cglPoissonBandGrid {q : ℕ} (X m : ℕ) (H : DirichletCharacter ℂ q → Finset ℝ)
+    (B τ : ℝ) (keep : ℝ → Prop) [DecidablePred keep] : ℝ :=
+  ∑ l ∈ Finset.range (m + 1),
+    ∑ j ∈ Finset.range (2 ^ (m - l)),
+      ∑ g ∈ q.divisors,
+        (q.divisors.card : ℝ) *
+          cglPoissonWeightedBlock g (2 ^ l * j) (min X (2 ^ l * j + 2 ^ l)) H B τ keep
 
 /-- Partition the pair-dependent stationary main sum by the assigned height
 band. The cutoff is constant within each band, and the exact reciprocal
 height weight is preserved. -/
-theorem cgl_clipped_grid_eq {q : ℕ} (m : ℕ)
-    (H : DirichletCharacter ℂ q → Finset ℝ) (B : ℝ) (K : Finset ℕ)
-    (band : ℝ → ℕ) (X : ℕ → ℕ) (τ : ℕ → ℝ)
-    (hcover : ∀ χ₀ t₀, t₀ ∈ H χ₀ → ∀ χ t, t ∈ H χ →
-      32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|) :
+theorem cgl_clipped_grid_eq {q : ℕ} (m : ℕ) (H : DirichletCharacter ℂ q → Finset ℝ) (B : ℝ)
+    (K : Finset ℕ) (band : ℝ → ℕ) (X : ℕ → ℕ) (τ : ℕ → ℝ)
+    (hcover :
+      ∀ χ₀ t₀,
+        t₀ ∈ H χ₀ →
+          ∀ χ t, t ∈ H χ → 32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|) :
     let F (l j g : ℕ) (χ₀ χ : DirichletCharacter ℂ q) (t₀ t : ℝ) :=
       let ρ := (χ₀ * χ⁻¹)⁻¹
       let d := q / g
-      let S := Finset.Ico ⌈((max 1 (2 ^ l * j) : ℕ) : ℝ) / g⌉₊
-        ⌈((min (X (band (t₀ - t))) (2 ^ l * j + 2 ^ l) : ℕ) : ℝ) / g⌉₊
+      let S :=
+        Finset.Ico ⌈((max 1 (2 ^ l * j) : ℕ) : ℝ) / g⌉₊
+          ⌈((min (X (band (t₀ - t))) (2 ^ l * j + 2 ^ l) : ℕ) : ℝ) / g⌉₊
       ‖∑ n ∈ S.filter (fun n ↦ d.Coprime n),
-        ρ.primitiveCharacter (n : ZMod ρ.conductor) *
-          Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I)‖ ^ 2 / (d : ℝ)
-    (∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (2 ^ (m - l)), ∑ g ∈ q.divisors,
-      (q.divisors.card : ℝ) * ∑ χ₀, ∑ t₀ ∈ H χ₀, ∑ χ,
-        if (χ₀ * χ⁻¹).conductor ∣ q / g then
-          ∑ t ∈ H χ, if 32 ≤ |t₀ - t| then B / |t₀ - t| * F l j g χ₀ χ t₀ t else 0
-        else 0) =
+              ρ.primitiveCharacter (n : ZMod ρ.conductor) *
+                Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I)‖ ^
+          2 /
+        (d : ℝ)
+    (∑ l ∈ Finset.range (m + 1),
+        ∑ j ∈ Finset.range (2 ^ (m - l)),
+          ∑ g ∈ q.divisors,
+            (q.divisors.card : ℝ) *
+              ∑ χ₀,
+                ∑ t₀ ∈ H χ₀,
+                  ∑ χ,
+                    if (χ₀ * χ⁻¹).conductor ∣ q / g then
+                      ∑ t ∈ H χ, if 32 ≤ |t₀ - t| then B / |t₀ - t| * F l j g χ₀ χ t₀ t else 0
+                    else 0) =
       ∑ h ∈ K, cglPoissonBandGrid (X h) m H B (τ h) (fun x ↦ 32 ≤ |x| ∧ band x = h) := by
   classical
   intro F
   unfold cglPoissonBandGrid
   simp only [Finset.sum_comm (s := K), ← Finset.mul_sum]
   apply congrArg ((q.divisors.card : ℝ) * ·)
-  refine Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun j _ ↦
-    Finset.sum_congr rfl fun g _ ↦ ?_
+  refine
+    Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun g _ ↦ ?_
   unfold cglPoissonWeightedBlock
   simp only [Finset.sum_comm (s := K)]
   refine Finset.sum_congr rfl fun χ₀ _ ↦ ?_
@@ -29940,37 +30016,42 @@ theorem cgl_sum_poisson_samples {q : ℕ} (H : DirichletCharacter ℂ q → Fins
 
 /-- Express the stationary contribution on the dependent sample type as the
 sum of the band grids. This matches the indexing of the exact residual. -/
-theorem cgl_clipped_sample_grid_eq {q : ℕ} (m : ℕ)
-    (H : DirichletCharacter ℂ q → Finset ℝ) (B : ℝ) (K : Finset ℕ)
-    (band : ℝ → ℕ) (X : ℕ → ℕ) (τ : ℕ → ℝ)
-    (hcover : ∀ χ₀ t₀, t₀ ∈ H χ₀ → ∀ χ t, t ∈ H χ →
-      32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|) :
+theorem cgl_clipped_sample_grid_eq {q : ℕ} (m : ℕ) (H : DirichletCharacter ℂ q → Finset ℝ) (B : ℝ)
+    (K : Finset ℕ) (band : ℝ → ℕ) (X : ℕ → ℕ) (τ : ℕ → ℝ)
+    (hcover :
+      ∀ χ₀ t₀,
+        t₀ ∈ H χ₀ →
+          ∀ χ t, t ∈ H χ → 32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|) :
     let F (l j g : ℕ) (χ₀ χ : DirichletCharacter ℂ q) (t₀ t : ℝ) :=
       let ρ := (χ₀ * χ⁻¹)⁻¹
       let d := q / g
-      let S := Finset.Ico ⌈((max 1 (2 ^ l * j) : ℕ) : ℝ) / g⌉₊
-        ⌈((min (X (band (t₀ - t))) (2 ^ l * j + 2 ^ l) : ℕ) : ℝ) / g⌉₊
+      let S :=
+        Finset.Ico ⌈((max 1 (2 ^ l * j) : ℕ) : ℝ) / g⌉₊
+          ⌈((min (X (band (t₀ - t))) (2 ^ l * j + 2 ^ l) : ℕ) : ℝ) / g⌉₊
       ‖∑ n ∈ S.filter (fun n ↦ d.Coprime n),
-        ρ.primitiveCharacter (n : ZMod ρ.conductor) *
-          Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I)‖ ^ 2 / (d : ℝ)
-    (∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (2 ^ (m - l)), ∑ g ∈ q.divisors,
-      ∑ p : CglPoissonSample H, ∑ s : CglPoissonSample H,
-        if (p.1 * s.1⁻¹).conductor ∣ q / g then
-          (if 32 ≤ |p.2.val - s.2.val| then B / |p.2.val - s.2.val| else 0) *
-            ((q.divisors.card : ℝ) * F l j g p.1 s.1 p.2.val s.2.val)
-        else 0) =
+              ρ.primitiveCharacter (n : ZMod ρ.conductor) *
+                Complex.exp (((t₀ - t) * Real.log n : ℝ) * Complex.I)‖ ^
+          2 /
+        (d : ℝ)
+    (∑ l ∈ Finset.range (m + 1),
+        ∑ j ∈ Finset.range (2 ^ (m - l)),
+          ∑ g ∈ q.divisors,
+            ∑ p : CglPoissonSample H,
+              ∑ s : CglPoissonSample H,
+                if (p.1 * s.1⁻¹).conductor ∣ q / g then
+                  (if 32 ≤ |p.2.val - s.2.val| then B / |p.2.val - s.2.val| else 0) *
+                    ((q.divisors.card : ℝ) * F l j g p.1 s.1 p.2.val s.2.val)
+                else 0) =
       ∑ h ∈ K, cglPoissonBandGrid (X h) m H B (τ h) (fun x ↦ 32 ≤ |x| ∧ band x = h) := by
   intro F
   refine Eq.trans ?_ (cgl_clipped_grid_eq m H B K band X τ hcover)
-  refine Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun j _ ↦
-    Finset.sum_congr rfl fun g _ ↦ ?_
+  refine
+    Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun g _ ↦ ?_
   let A (χ₀ χ : DirichletCharacter ℂ q) (t₀ t : ℝ) :=
     if (χ₀ * χ⁻¹).conductor ∣ q / g then
-      (if 32 ≤ |t₀ - t| then B / |t₀ - t| else 0) *
-        ((q.divisors.card : ℝ) * F l j g χ₀ χ t₀ t)
+      (if 32 ≤ |t₀ - t| then B / |t₀ - t| else 0) * ((q.divisors.card : ℝ) * F l j g χ₀ χ t₀ t)
     else 0
-  change (∑ p : CglPoissonSample H, ∑ s : CglPoissonSample H,
-    A p.1 s.1 p.2.val s.2.val) = _
+  change (∑ p : CglPoissonSample H, ∑ s : CglPoissonSample H, A p.1 s.1 p.2.val s.2.val) = _
   rw [cgl_sum_poisson_samples H (fun χ₀ t₀ ↦ ∑ s : CglPoissonSample H, A χ₀ s.1 t₀ s.2.val)]
   simp only [Finset.mul_sum]
   refine Finset.sum_congr rfl fun χ₀ _ ↦ Finset.sum_congr rfl fun t₀ _ ↦ ?_
@@ -29987,17 +30068,18 @@ theorem cgl_clipped_sample_grid_eq {q : ℕ} (m : ℕ)
 
 /-- The smallest integer cutoff strictly above the height-induced upper
 frequency suffices for the stationary term, including integer endpoints. -/
-theorem cgl_stationary_integer_cutoff {q : ℕ} {L t H δ X : ℝ}
-    (hL : 0 < L) (hδ : 0 ≤ δ) (hH : |t| ≤ H) :
+theorem cgl_stationary_integer_cutoff {q : ℕ} {L t H δ X : ℝ} (hL : 0 < L) (hδ : 0 ≤ δ)
+    (hH : |t| ≤ H) :
     let W := (q : ℝ) * H / (2 * Real.pi * L)
     let Z := min X (((⌊W⌋₊ + 1 : ℕ) : ℝ))
-    Z ≤ X ∧ (Z = X ∨
-      (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)) < Z) := by
+    Z ≤ X ∧ (Z = X ∨ (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)) < Z) := by
   intro W Z
   have hden : 0 < 2 * Real.pi * L := by positivity
   have hb : (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)) ≤ W := by
-    refine (div_le_div_of_nonneg_left (by positivity) hden
-      (le_mul_of_one_le_right hden.le (by linarith only [hδ]))).trans ?_
+    refine
+      (div_le_div_of_nonneg_left (by positivity) hden
+            (le_mul_of_one_le_right hden.le (by linarith only [hδ]))).trans
+        ?_
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hH (Nat.cast_nonneg _)) hden.le
   refine ⟨min_le_left _ _, ?_⟩
   rcases le_total X (((⌊W⌋₊ + 1 : ℕ) : ℝ)) with h | h
@@ -30008,31 +30090,31 @@ theorem cgl_stationary_integer_cutoff {q : ℕ} {L t H δ X : ℝ}
 
 /-- Bound the exact residual by a sum of stationary band grids, keeping
 the global Fourier tail and both approximation errors. -/
-theorem cgl_poisson_residual_bands {q : ℕ} [NeZero q]
-    (hq : Squarefree q) (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (hu : 0 < u)
-    (hR : 0 ≤ R) (hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
+theorem cgl_poisson_residual_bands {q : ℕ} [NeZero q] (hq : Squarefree q)
+    (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
+    (hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
     (hsep : ∀ i j : CglPoissonSample H, i.1 = j.1 → i ≠ j → u ≤ |i.2.val - j.2.val|) (w : ℝ → ℝ)
     (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
     {L C D : ℝ} (hL : 0 < L) (f : CglPoissonSample H → CglPoissonSample H → SchwartzMap ℝ ℂ)
     (hf :
       ∀ (i j : CglPoissonSample H) x,
-        f i j x = (w (x / L) ^ 2 : ℝ) *
-          Complex.exp ((-((i.2.val - j.2.val) * Real.log x) : ℝ) * Complex.I))
+        f i j x =
+          (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((i.2.val - j.2.val) * Real.log x) : ℝ) * Complex.I))
     (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) {X T : ℝ} (hX : 0 < X) (hT : 0 ≤ T) {m : ℕ}
     (hm : ⌈X⌉₊ ≤ 2 ^ m) (K : Finset ℕ) (band : ℝ → ℕ) (height τ : ℕ → ℝ)
     (hheight : ∀ i j : CglPoissonSample H, |i.2.val - j.2.val| ≤ height (band (i.2.val - j.2.val)))
-    (hcover : ∀ χ₀ t₀, t₀ ∈ H χ₀ → ∀ χ t, t ∈ H χ →
-      32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|)
-    (U : Finset ℕ)
-    (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) :
+    (hcover :
+      ∀ χ₀ t₀,
+        t₀ ∈ H χ₀ →
+          ∀ χ t, t ∈ H χ → 32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|)
+    (U : Finset ℕ) (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) :
     let ξ (k : ℤ) := (k : ℝ) / q
     let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
     let Z (h : ℕ) := min X (((⌊(q : ℝ) * height h / (2 * Real.pi * L)⌋₊ + 1 : ℕ) : ℝ))
-    let mainEnergy :=
-      ∑ h ∈ K, cglPoissonBandGrid ⌈Z h⌉₊ m H B (τ h) (fun x ↦ 32 ≤ |x| ∧ band x = h)
+    let mainEnergy := ∑ h ∈ K, cglPoissonBandGrid ⌈Z h⌉₊ m H B (τ h) (fun x ↦ 32 ≤ |x| ∧ band x = h)
     let K₀ := L * (48 * C + 20 * D)
     let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
     let N : ℝ := Fintype.card (CglPoissonSample H)
@@ -30048,17 +30130,17 @@ theorem cgl_poisson_residual_bands {q : ℕ} [NeZero q]
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
     (∀ (i j : CglPoissonSample H) r, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j r k‖ ≤ T) →
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-        (Real.sqrt mainEnergy + Real.sqrt (B₁ + B₀) + N * ((q : ℝ) * T)) ^
-          2 := by
+        (Real.sqrt mainEnergy + Real.sqrt (B₁ + B₀) + N * ((q : ℝ) * T)) ^ 2 := by
   intro ξ B Z mainEnergy K₀ H₀ N B₀ K₁ B₁ g zeroMode J ht
   let d (i j : CglPoissonSample H) := i.2.val - j.2.val
   let Z' (i j : CglPoissonSample H) := Z (band (d i j))
-  have hZ (i j : CglPoissonSample H) := cgl_stationary_integer_cutoff (q := q) (X := X)
-    hL (cgl_poisson_width_bounds (d i j)).1.le (hheight i j)
-  have h := cgl_poisson_residual_clipped hq (fun i : CglPoissonSample H ↦ i.1)
-    (fun i : CglPoissonSample H ↦ i.2.val)
-    hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD hamp hder hX hT hm Z'
-    (fun i j ↦ (hZ i j).1) (fun i j ↦ (hZ i j).2) U hiU ht
+  have hZ (i j : CglPoissonSample H) :=
+    cgl_stationary_integer_cutoff (q := q) (X := X) hL (cgl_poisson_width_bounds (d i j)).1.le
+      (hheight i j)
+  have h :=
+    cgl_poisson_residual_clipped hq (fun i : CglPoissonSample H ↦ i.1)
+      (fun i : CglPoissonSample H ↦ i.2.val) hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC
+      hD hamp hder hX hT hm Z' (fun i j ↦ (hZ i j).1) (fun i j ↦ (hZ i j).2) U hiU ht
   dsimp only at h
   simp only [cgl_stationary_weight_eq] at h
   have he := cgl_clipped_sample_grid_eq m H B K band (fun b ↦ ⌈Z b⌉₊) τ hcover
@@ -30070,72 +30152,78 @@ theorem cgl_poisson_residual_bands {q : ℕ} [NeZero q]
 /-- The amplified bound for one height band after summing its frequency
 rows. The divisor cap can depend on the reduced modulus. -/
 noncomputable def cglPoissonBandBound {q : ℕ} (X Y m : ℕ) (D : ℕ → ℕ)
-    (H : DirichletCharacter ℂ q → Finset ℝ) (U : Finset ℕ) (c : ℕ → ℂ)
-    (T r B τ : ℝ) : ℝ :=
-  (m + 1 : ℝ) * (q.divisors.card : ℝ) * ∑ g ∈ q.divisors,
-    let M := ⌈(X : ℝ) / g⌉₊
-    let K := (B / (((q / g : ℕ) : ℝ) * τ)) * ((∑ χ, ((H χ).card : ℝ)) *
-      (cglDualSieveFactor (q / g) (M * Y) T r * ((D g : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2)))
-    K * ((M - 1 : ℕ) : ℝ)
+    (H : DirichletCharacter ℂ q → Finset ℝ) (U : Finset ℕ) (c : ℕ → ℂ) (T r B τ : ℝ) : ℝ :=
+  (m + 1 : ℝ) * (q.divisors.card : ℝ) *
+    ∑ g ∈ q.divisors,
+      let M := ⌈(X : ℝ) / g⌉₊
+      let K :=
+        (B / (((q / g : ℕ) : ℝ) * τ)) *
+          ((∑ χ, ((H χ).card : ℝ)) *
+            (cglDualSieveFactor (q / g) (M * Y) T r * ((D g : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2)))
+      K * ((M - 1 : ℕ) : ℝ)
 
 /-- Apply the amplified grid estimate separately on every occupied height
 band, then divide out the positive detecting threshold and sampling radius. -/
-theorem cgl_poisson_band_sum_le {q Y : ℕ} [NeZero q]
-    (m : ℕ) (K : Finset ℕ) (X : ℕ → ℕ) (D : ℕ → ℕ → ℕ)
-    (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ}
-    (hT : 1 ≤ T) (hr : 0 < r) (hV : 0 < V)
-    (H : DirichletCharacter ℂ q → Finset ℝ)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
-    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|)
-    (c : ℕ → ℂ)
-    (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
-    {B : ℝ} (hB : 0 ≤ B) (τ : ℕ → ℝ) (hτ : ∀ h ∈ K, 0 < τ h) (band : ℝ → ℕ)
-    (hD : ∀ h ∈ K, ∀ g ∈ q.divisors, ∀ n ∈ Finset.Ioc 0 (⌈(X h : ℝ) / g⌉₊ * Y),
-      n.divisors.card ≤ D h g) :
+theorem cgl_poisson_band_sum_le {q Y : ℕ} [NeZero q] (m : ℕ) (K : Finset ℕ) (X : ℕ → ℕ)
+    (D : ℕ → ℕ → ℕ) (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y) {T r V : ℝ} (hT : 1 ≤ T) (hr : 0 < r)
+    (hV : 0 < V) (H : DirichletCharacter ℂ q → Finset ℝ) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ T)
+    (hsep : ∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) (c : ℕ → ℂ)
+    (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖) {B : ℝ}
+    (hB : 0 ≤ B) (τ : ℕ → ℝ) (hτ : ∀ h ∈ K, 0 < τ h) (band : ℝ → ℕ)
+    (hD :
+      ∀ h ∈ K,
+        ∀ g ∈ q.divisors, ∀ n ∈ Finset.Ioc 0 (⌈(X h : ℝ) / g⌉₊ * Y), n.divisors.card ≤ D h g) :
     (∑ h ∈ K, cglPoissonBandGrid (X h) m H B (τ h) (fun x ↦ 32 ≤ |x| ∧ band x = h)) ≤
       (∑ h ∈ K, cglPoissonBandBound (X h) Y m (D h) H U c T r B (τ h)) / (r * V ^ 2) := by
   apply (le_div_iff₀ (mul_pos hr (pow_pos hV _))).mpr
   calc
-    _ = ∑ h ∈ K, r * (V ^ 2 *
-        cglPoissonBandGrid (X h) m H B (τ h) (fun x ↦ 32 ≤ |x| ∧ band x = h)) := by
+    _ =
+        ∑ h ∈ K,
+          r * (V ^ 2 * cglPoissonBandGrid (X h) m H B (τ h) (fun x ↦ 32 ≤ |x| ∧ band x = h)) :=
+      by
       rw [Finset.sum_mul]
       exact Finset.sum_congr rfl fun h _ ↦ by ac_rfl
     _ ≤ _ := by
       refine Finset.sum_le_sum fun h hh ↦ ?_
-      exact cgl_weighted_block_grid_le (X h) m (D h) U hU hT hr hV.le H hH hsep c hlarge
-        hB (hτ h hh) (fun x ↦ 32 ≤ |x| ∧ band x = h) (hD h hh)
+      exact
+        cgl_weighted_block_grid_le (X h) m (D h) U hU hT hr hV.le H hH hsep c hlarge hB (hτ h hh)
+          (fun x ↦ 32 ≤ |x| ∧ band x = h) (hD h hh)
 
 /-- Bound the exact nonzero Poisson residual by amplified height-band costs.
 The samples must be large for the detecting polynomial at the original level;
 each band's product divisor cap applies to the rounded reduced length. -/
-theorem cgl_poisson_residual_amplified {q : ℕ} [NeZero q]
-    (hq : Squarefree q) (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (hu : 0 < u)
-    (hR : 0 ≤ R) (hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
+theorem cgl_poisson_residual_amplified {q : ℕ} [NeZero q] (hq : Squarefree q)
+    (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
+    (hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
     (hsep : ∀ i j : CglPoissonSample H, i.1 = j.1 → i ≠ j → u ≤ |i.2.val - j.2.val|) (w : ℝ → ℝ)
     (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
     {L C D : ℝ} (hL : 0 < L) (f : CglPoissonSample H → CglPoissonSample H → SchwartzMap ℝ ℂ)
     (hf :
       ∀ (i j : CglPoissonSample H) x,
-        f i j x = (w (x / L) ^ 2 : ℝ) *
-          Complex.exp ((-((i.2.val - j.2.val) * Real.log x) : ℝ) * Complex.I))
+        f i j x =
+          (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((i.2.val - j.2.val) * Real.log x) : ℝ) * Complex.I))
     (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) {X T : ℝ} (hX : 0 < X) (hT : 0 ≤ T) {m : ℕ}
     (hm : ⌈X⌉₊ ≤ 2 ^ m) (K : Finset ℕ) (band : ℝ → ℕ) (height τ : ℕ → ℝ)
     (hheight : ∀ i j : CglPoissonSample H, |i.2.val - j.2.val| ≤ height (band (i.2.val - j.2.val)))
-    (hcover : ∀ χ₀ t₀, t₀ ∈ H χ₀ → ∀ χ t, t ∈ H χ →
-      32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|)
-    {Y : ℕ} (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y)
-    {Tb r V : ℝ} (hTb : 1 ≤ Tb) (hr : 0 < r) (hV : 0 < V) (hru : 2 * r ≤ u)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ Tb)
-    (c : ℕ → ℂ)
+    (hcover :
+      ∀ χ₀ t₀,
+        t₀ ∈ H χ₀ →
+          ∀ χ t, t ∈ H χ → 32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|)
+    {Y : ℕ} (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y) {Tb r V : ℝ} (hTb : 1 ≤ Tb) (hr : 0 < r)
+    (hV : 0 < V) (hru : 2 * r ≤ u) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ Tb) (c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
     (hτ : ∀ h ∈ K, 0 < τ h) (cap : ℕ → ℕ → ℕ)
-    (hCap : ∀ h ∈ K, ∀ g ∈ q.divisors, ∀ n ∈
-      (let Z := min X (((⌊(q : ℝ) * height h / (2 * Real.pi * L)⌋₊ + 1 : ℕ) : ℝ))
+    (hCap :
+      ∀ h ∈ K,
+        ∀ g ∈ q.divisors,
+          ∀
+            n ∈
+              (let Z := min X (((⌊(q : ℝ) * height h / (2 * Real.pi * L)⌋₊ + 1 : ℕ) : ℝ))
        Finset.Ioc 0 (⌈((⌈Z⌉₊ : ℕ) : ℝ) / g⌉₊ * Y)),
-      n.divisors.card ≤ cap h g)
+            n.divisors.card ≤ cap h g)
     (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) :
     let ξ (k : ℤ) := (k : ℝ) / q
     let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
@@ -30157,29 +30245,29 @@ theorem cgl_poisson_residual_amplified {q : ℕ} [NeZero q]
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
     (∀ (i j : CglPoissonSample H) r, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j r k‖ ≤ T) →
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-        (Real.sqrt mainEnergy + Real.sqrt (B₁ + B₀) + N * ((q : ℝ) * T)) ^
-          2 := by
+        (Real.sqrt mainEnergy + Real.sqrt (B₁ + B₀) + N * ((q : ℝ) * T)) ^ 2 := by
   intro ξ B Z mainEnergy K₀ H₀ N B₀ K₁ B₁ g zeroMode J ht
-  have hsep' (χ : DirichletCharacter ℂ q) (s : ℝ) (hs : s ∈ H χ)
-      (t : ℝ) (ht' : t ∈ H χ) (hne : s ≠ t) : 2 * r ≤ |s - t| := by
+  have hsep' (χ : DirichletCharacter ℂ q) (s : ℝ) (hs : s ∈ H χ) (t : ℝ) (ht' : t ∈ H χ)
+    (hne : s ≠ t) : 2 * r ≤ |s - t| := by
     let p : CglPoissonSample H := ⟨χ, ⟨s, hs⟩⟩
     let p' : CglPoissonSample H := ⟨χ, ⟨t, ht'⟩⟩
     exact hru.trans (hsep p p' rfl (fun he ↦ hne (congrArg (fun v ↦ v.2.val) he)))
-  have h := cgl_poisson_residual_bands hq H hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw'
-    hC hD hamp hder hX hT hm K band height τ hheight hcover U hiU ht
+  have h :=
+    cgl_poisson_residual_bands hq H hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD hamp
+      hder hX hT hm K band height τ hheight hcover U hiU ht
   have hB : 0 ≤ B := by
     dsimp only [B]
     positivity
-  have hb := cgl_poisson_band_sum_le m K (fun h ↦ ⌈Z h⌉₊) cap U hU hTb hr hV H hH
-    hsep' c hlarge hB τ hτ band hCap
+  have hb :=
+    cgl_poisson_band_sum_le m K (fun h ↦ ⌈Z h⌉₊) cap U hU hTb hr hV H hH hsep' c hlarge hB τ hτ band
+      hCap
   refine h.trans ?_
   apply pow_le_pow_left₀ (by positivity)
   exact add_le_add (add_le_add (Real.sqrt_le_sqrt hb) le_rfl) le_rfl
 
 /-- Remove cutoff rounding when the real bandwidth bounds the largest retained integer. -/
-theorem cgl_reduced_floor_count_ratio {q g : ℕ} (hq : 0 < q) (hg : g ∣ q)
-    {Z W : ℝ} (hW : 0 ≤ W) (hcap : ⌈Z⌉₊ ≤ ⌊W⌋₊ + 1) :
-    (((⌈((⌈Z⌉₊ : ℕ) : ℝ) / g⌉₊ - 1 : ℕ) : ℝ) / (q / g : ℕ)) ≤ W / q := by
+theorem cgl_reduced_floor_count_ratio {q g : ℕ} (hq : 0 < q) (hg : g ∣ q) {Z W : ℝ} (hW : 0 ≤ W)
+    (hcap : ⌈Z⌉₊ ≤ ⌊W⌋₊ + 1) : (((⌈((⌈Z⌉₊ : ℕ) : ℝ) / g⌉₊ - 1 : ℕ) : ℝ) / (q / g : ℕ)) ≤ W / q := by
   let X := ⌈Z⌉₊
   let M := ⌈(X : ℝ) / g⌉₊
   have hg₀ := Nat.pos_of_dvd_of_pos hg hq
@@ -30206,32 +30294,31 @@ theorem cgl_reduced_floor_count_ratio {q g : ℕ} (hq : 0 < q) (hg : g ∣ q)
 /-- A common bandwidth controls the sum of divisor contributions without
 a rounding loss in the normalized count. The sieve factors are bounded
 at the original modulus and the unscaled integer cutoff. -/
-theorem cgl_band_bound_frequency_le {q Y m D₀ : ℕ} [NeZero q] {Z W : ℝ}
-    (hW : 0 ≤ W) (hcap : ⌈Z⌉₊ ≤ ⌊W⌋₊ + 1) (D : ℕ → ℕ)
-    (hD : ∀ g ∈ q.divisors, D g ≤ D₀)
-    (H : DirichletCharacter ℂ q → Finset ℝ) (U : Finset ℕ) (c : ℕ → ℂ)
-    {T r B τ : ℝ} (hT : 0 ≤ T) (hB : 0 ≤ B) (hτ : 0 < τ) :
+theorem cgl_band_bound_frequency_le {q Y m D₀ : ℕ} [NeZero q] {Z W : ℝ} (hW : 0 ≤ W)
+    (hcap : ⌈Z⌉₊ ≤ ⌊W⌋₊ + 1) (D : ℕ → ℕ) (hD : ∀ g ∈ q.divisors, D g ≤ D₀)
+    (H : DirichletCharacter ℂ q → Finset ℝ) (U : Finset ℕ) (c : ℕ → ℂ) {T r B τ : ℝ} (hT : 0 ≤ T)
+    (hB : 0 ≤ B) (hτ : 0 < τ) :
     cglPoissonBandBound ⌈Z⌉₊ Y m D H U c T r B τ ≤
       (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / τ * (W / q)) *
         ((∑ χ, ((H χ).card : ℝ)) *
           (cglDualSieveFactor q (⌈Z⌉₊ * Y) T r * ((D₀ : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))) := by
-  let K := (∑ χ, ((H χ).card : ℝ)) *
-    (cglDualSieveFactor q (⌈Z⌉₊ * Y) T r * ((D₀ : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))
+  let K :=
+    (∑ χ, ((H χ).card : ℝ)) *
+      (cglDualSieveFactor q (⌈Z⌉₊ * Y) T r * ((D₀ : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))
   have hK : 0 ≤ K := by
     dsimp only [K, cglDualSieveFactor]
     positivity
   unfold cglPoissonBandBound
   calc
-    _ ≤ (m + 1 : ℝ) * (q.divisors.card : ℝ) *
-        ∑ _ ∈ q.divisors, (B / τ * (W / q)) * K := by
+    _ ≤ (m + 1 : ℝ) * (q.divisors.card : ℝ) * ∑ _ ∈ q.divisors, (B / τ * (W / q)) * K := by
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       refine Finset.sum_le_sum fun g hg ↦ ?_
       let d := q / g
       let M := ⌈((⌈Z⌉₊ : ℕ) : ℝ) / g⌉₊
       have hgd := Nat.dvd_of_mem_divisors hg
       have hg₀ := Nat.pos_of_dvd_of_pos hgd (NeZero.pos q)
-      have hm : M ≤ ⌈Z⌉₊ := Nat.ceil_le.mpr
-        (div_le_self (Nat.cast_nonneg _) (Nat.one_le_cast.mpr hg₀))
+      have hm : M ≤ ⌈Z⌉₊ :=
+        Nat.ceil_le.mpr (div_le_self (Nat.cast_nonneg _) (Nat.one_le_cast.mpr hg₀))
       have hd : d ≤ q := Nat.div_le_self _ _
       have hS : cglDualSieveFactor d (M * Y) T r ≤ cglDualSieveFactor q (⌈Z⌉₊ * Y) T r := by
         refine (cgl_dual_sieve_factor_mono d (Nat.mul_le_mul_right Y hm) hT).trans ?_
@@ -30239,25 +30326,31 @@ theorem cgl_band_bound_frequency_le {q Y m D₀ : ℕ} [NeZero q] {Z W : ℝ}
         apply mul_le_mul_of_nonneg_right _ (by positivity)
         apply mul_le_mul_of_nonneg_left _ (by positivity)
         apply add_le_add le_rfl
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-          (add_le_add le_rfl (Nat.cast_le.mpr hd)) (by norm_num only)) hT
-      let G := (∑ χ, ((H χ).card : ℝ)) *
-        (cglDualSieveFactor d (M * Y) T r * ((D g : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))
+        exact
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (add_le_add le_rfl (Nat.cast_le.mpr hd)) (by norm_num only))
+            hT
+      let G :=
+        (∑ χ, ((H χ).card : ℝ)) *
+          (cglDualSieveFactor d (M * Y) T r * ((D g : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))
       have hG : 0 ≤ G := by
         dsimp only [G, cglDualSieveFactor]
         positivity
       have hGK : G ≤ K := by
         apply mul_le_mul_of_nonneg_left _ (by positivity)
-        exact mul_le_mul hS (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hD g hg))
-          (by positivity)) (by positivity) (by unfold cglDualSieveFactor; positivity)
+        exact
+          mul_le_mul hS (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hD g hg)) (by positivity))
+            (by positivity)
+            (by
+              unfold cglDualSieveFactor; positivity)
       have hn := cgl_reduced_floor_count_ratio (NeZero.pos q) hgd hW hcap
       change (B / ((d : ℝ) * τ) * G) * ((M - 1 : ℕ) : ℝ) ≤ _
       calc
         _ = (B / τ * (((M - 1 : ℕ) : ℝ) / d)) * G := by
           simp only [div_eq_mul_inv, mul_inv_rev]
           ac_rfl
-        _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_left hn (div_nonneg hB hτ.le)) hGK
-          hG (by positivity)
+        _ ≤ _ :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hn (div_nonneg hB hτ.le)) hGK hG (by positivity)
     _ = _ := by
       rw [Finset.sum_const, nsmul_eq_mul]
       ring
@@ -30267,18 +30360,17 @@ noncomputable def cglProductDivisorCap (k n : ℕ) : ℕ :=
   ⌈((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * n) ^ (1 / (k : ℝ))⌉₊
 
 /-- The explicit cap bounds each divisor count on the product support. -/
-theorem cgl_product_divisors_le {k n j : ℕ} (hk : 0 < k)
-    (hj : j ∈ Finset.Ioc 0 n) : j.divisors.card ≤ cglProductDivisorCap k n := by
+theorem cgl_product_divisors_le {k n j : ℕ} (hk : 0 < k) (hj : j ∈ Finset.Ioc 0 n) :
+    j.divisors.card ≤ cglProductDivisorCap k n := by
   obtain ⟨hp, hle⟩ := Finset.mem_Ioc.mp hj
   exact Nat.cast_le.mp ((divisors_card_le_at_cutoff hp hle hk).trans (Nat.le_ceil _))
 
 /-- After summing over divisors on a band of relative width two, the factor
 from the frequency count and stationary weight is at most `B / (π * L)`. -/
-theorem cgl_band_bound_height_le {q Y m D₀ : ℕ} [NeZero q] {X L A τ : ℝ}
-    (hL : 0 < L) (hA : 0 ≤ A) (hτ : 0 < τ) (hband : A ≤ 2 * τ)
-    (D : ℕ → ℕ) (hD : ∀ g ∈ q.divisors, D g ≤ D₀)
-    (H : DirichletCharacter ℂ q → Finset ℝ) (U : Finset ℕ) (c : ℕ → ℂ)
-    {T r B : ℝ} (hT : 0 ≤ T) (hB : 0 ≤ B) :
+theorem cgl_band_bound_height_le {q Y m D₀ : ℕ} [NeZero q] {X L A τ : ℝ} (hL : 0 < L) (hA : 0 ≤ A)
+    (hτ : 0 < τ) (hband : A ≤ 2 * τ) (D : ℕ → ℕ) (hD : ∀ g ∈ q.divisors, D g ≤ D₀)
+    (H : DirichletCharacter ℂ q → Finset ℝ) (U : Finset ℕ) (c : ℕ → ℂ) {T r B : ℝ} (hT : 0 ≤ T)
+    (hB : 0 ≤ B) :
     let W := (q : ℝ) * A / (2 * Real.pi * L)
     let Z := min X (((⌊W⌋₊ + 1 : ℕ) : ℝ))
     cglPoissonBandBound ⌈Z⌉₊ Y m D H U c T r B τ ≤
@@ -30286,7 +30378,8 @@ theorem cgl_band_bound_height_le {q Y m D₀ : ℕ} [NeZero q] {X L A τ : ℝ}
         ((∑ χ, ((H χ).card : ℝ)) *
           (cglDualSieveFactor q (⌈Z⌉₊ * Y) T r * ((D₀ : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))) := by
   intro W Z
-  have hW : 0 ≤ W := by dsimp only [W]; positivity
+  have hW : 0 ≤ W := by
+    dsimp only [W]; positivity
   have hcap : ⌈Z⌉₊ ≤ ⌊W⌋₊ + 1 := Nat.ceil_le.mpr (min_le_right _ _)
   refine (cgl_band_bound_frequency_le hW hcap D hD H U c hT hB hτ).trans ?_
   have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (NeZero.pos q)
@@ -30302,52 +30395,52 @@ theorem cgl_band_bound_height_le {q Y m D₀ : ℕ} [NeZero q] {X L A τ : ℝ}
   have hS : 0 ≤ cglDualSieveFactor q (⌈Z⌉₊ * Y) T r := by
     unfold cglDualSieveFactor
     positivity
-  have hN : (0 : ℝ) ≤ ∑ χ, ((H χ).card : ℝ) :=
-    Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+  have hN : (0 : ℝ) ≤ ∑ χ, ((H χ).card : ℝ) := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
   have hE : 0 ≤ (D₀ : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2 :=
     mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
   have hD' : 0 ≤ (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 :=
     mul_nonneg (add_nonneg (Nat.cast_nonneg _) zero_le_one) (sq_nonneg _)
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcoef hD')
-    (mul_nonneg hN (mul_nonneg hS hE))
+  exact
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcoef hD')
+      (mul_nonneg hN (mul_nonneg hS hE))
 
 /-- For height bands of relative width two, evaluate the amplified residual
 with an explicit product-divisor cap and the stationary weight after bandwidth
 cancellation. The Fourier errors retain their original global bounds. -/
-theorem cgl_poisson_residual_width_two {q : ℕ} [NeZero q]
-    (hq : Squarefree q) (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (hu : 0 < u)
-    (hR : 0 ≤ R) (hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
+theorem cgl_poisson_residual_width_two {q : ℕ} [NeZero q] (hq : Squarefree q)
+    (H : DirichletCharacter ℂ q → Finset ℝ) {u R : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
+    (hwindow : ∀ i j : CglPoissonSample H, |j.2.val - i.2.val| ≤ R)
     (hsep : ∀ i j : CglPoissonSample H, i.1 = j.1 → i ≠ j → u ≤ |i.2.val - j.2.val|) (w : ℝ → ℝ)
     (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
     {L C D : ℝ} (hL : 0 < L) (f : CglPoissonSample H → CglPoissonSample H → SchwartzMap ℝ ℂ)
     (hf :
       ∀ (i j : CglPoissonSample H) x,
-        f i j x = (w (x / L) ^ 2 : ℝ) *
-          Complex.exp ((-((i.2.val - j.2.val) * Real.log x) : ℝ) * Complex.I))
+        f i j x =
+          (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((i.2.val - j.2.val) * Real.log x) : ℝ) * Complex.I))
     (w' : ℝ → ℂ) (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) {X T : ℝ} (hX : 0 < X) (hT : 0 ≤ T) {m : ℕ}
     (hm : ⌈X⌉₊ ≤ 2 ^ m) (K : Finset ℕ) (band : ℝ → ℕ) (height τ : ℕ → ℝ)
     (hheight : ∀ i j : CglPoissonSample H, |i.2.val - j.2.val| ≤ height (band (i.2.val - j.2.val)))
-    (hcover : ∀ χ₀ t₀, t₀ ∈ H χ₀ → ∀ χ t, t ∈ H χ →
-      32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|)
-    {Y : ℕ} (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y)
-    {Tb r V : ℝ} (hTb : 1 ≤ Tb) (hr : 0 < r) (hV : 0 < V) (hru : 2 * r ≤ u)
-    (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ Tb)
-    (c : ℕ → ℂ)
+    (hcover :
+      ∀ χ₀ t₀,
+        t₀ ∈ H χ₀ →
+          ∀ χ t, t ∈ H χ → 32 ≤ |t₀ - t| → band (t₀ - t) ∈ K ∧ τ (band (t₀ - t)) ≤ |t₀ - t|)
+    {Y : ℕ} (U : Finset ℕ) (hU : U ⊆ Finset.Ioc 0 Y) {Tb r V : ℝ} (hTb : 1 ≤ Tb) (hr : 0 < r)
+    (hV : 0 < V) (hru : 2 * r ≤ u) (hH : ∀ χ, ∀ t ∈ H χ, |t| + r ≤ Tb) (c : ℕ → ℂ)
     (hlarge : ∀ χ, ∀ t ∈ H χ, V ≤ ‖hybridDirichletPoly U (fun n ↦ c n * χ (n : ZMod q)) t‖)
-    (hτ : ∀ h ∈ K, 0 < τ h) (hA : ∀ h ∈ K, 0 ≤ height h)
-    (hwidth : ∀ h ∈ K, height h ≤ 2 * τ h) {k : ℕ} (hk : 0 < k)
-    (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) :
+    (hτ : ∀ h ∈ K, 0 < τ h) (hA : ∀ h ∈ K, 0 ≤ height h) (hwidth : ∀ h ∈ K, height h ≤ 2 * τ h)
+    {k : ℕ} (hk : 0 < k) (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) :
     let ξ (k : ℤ) := (k : ℝ) / q
     let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
     let Z (h : ℕ) := min X (((⌊(q : ℝ) * height h / (2 * Real.pi * L)⌋₊ + 1 : ℕ) : ℝ))
     let mainEnergy :=
-      ((m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) *
-        (∑ χ, ((H χ).card : ℝ)) * (∑ n ∈ U, ‖c n‖ ^ 2) *
-        ∑ h ∈ K, cglDualSieveFactor q (⌈Z h⌉₊ * Y) Tb r *
-          (cglProductDivisorCap k (⌈Z h⌉₊ * Y) : ℝ)) / (r * V ^ 2)
+      ((m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * (∑ χ, ((H χ).card : ℝ)) *
+          (∑ n ∈ U, ‖c n‖ ^ 2) *
+          ∑ h ∈ K,
+            cglDualSieveFactor q (⌈Z h⌉₊ * Y) Tb r * (cglProductDivisorCap k (⌈Z h⌉₊ * Y) : ℝ)) /
+        (r * V ^ 2)
     let K₀ := L * (48 * C + 20 * D)
     let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
     let N : ℝ := Fintype.card (CglPoissonSample H)
@@ -30363,31 +30456,33 @@ theorem cgl_poisson_residual_width_two {q : ℕ} [NeZero q]
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
     (∀ (i j : CglPoissonSample H) r, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j r k‖ ≤ T) →
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-        (Real.sqrt mainEnergy + Real.sqrt (B₁ + B₀) + N * ((q : ℝ) * T)) ^
-          2 := by
+        (Real.sqrt mainEnergy + Real.sqrt (B₁ + B₀) + N * ((q : ℝ) * T)) ^ 2 := by
   intro ξ B Z mainEnergy K₀ H₀ N B₀ K₁ B₁ g zeroMode J ht
   let cap (h _ : ℕ) := cglProductDivisorCap k (⌈Z h⌉₊ * Y)
   have hCap (h : ℕ) (_ : h ∈ K) (d : ℕ) (hd : d ∈ q.divisors) (n : ℕ)
-      (hn : n ∈ Finset.Ioc 0 (⌈((⌈Z h⌉₊ : ℕ) : ℝ) / d⌉₊ * Y)) :
-      n.divisors.card ≤ cap h d := by
+    (hn : n ∈ Finset.Ioc 0 (⌈((⌈Z h⌉₊ : ℕ) : ℝ) / d⌉₊ * Y)) : n.divisors.card ≤ cap h d := by
     have hd₀ := Nat.pos_of_dvd_of_pos (Nat.dvd_of_mem_divisors hd) (NeZero.pos q)
     have hm : ⌈((⌈Z h⌉₊ : ℕ) : ℝ) / d⌉₊ ≤ ⌈Z h⌉₊ :=
       Nat.ceil_le.mpr (div_le_self (Nat.cast_nonneg _) (Nat.one_le_cast.mpr hd₀))
     obtain ⟨hp, hn'⟩ := Finset.mem_Ioc.mp hn
-    exact cgl_product_divisors_le hk (Finset.mem_Ioc.mpr
-      ⟨hp, hn'.trans (Nat.mul_le_mul_right Y hm)⟩)
-  have h := cgl_poisson_residual_amplified hq H hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w'
-    hw hw' hC hD hamp hder hX hT hm K band height τ hheight hcover U hU hTb hr hV hru hH
-    c hlarge hτ cap hCap hiU ht
-  have hB : 0 ≤ B := by dsimp only [B]; positivity
+    exact
+      cgl_product_divisors_le hk (Finset.mem_Ioc.mpr ⟨hp, hn'.trans (Nat.mul_le_mul_right Y hm)⟩)
+  have h :=
+    cgl_poisson_residual_amplified hq H hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD
+      hamp hder hX hT hm K band height τ hheight hcover U hU hTb hr hV hru hH c hlarge hτ cap hCap
+      hiU ht
+  have hB : 0 ≤ B := by
+    dsimp only [B]; positivity
   have hmain :
-      (∑ h ∈ K, cglPoissonBandBound ⌈Z h⌉₊ Y m (cap h) H U c Tb r B (τ h)) / (r * V ^ 2) ≤
-        mainEnergy := by
+    (∑ h ∈ K, cglPoissonBandBound ⌈Z h⌉₊ Y m (cap h) H U c Tb r B (τ h)) / (r * V ^ 2) ≤
+      mainEnergy := by
     apply div_le_div_of_nonneg_right _ (mul_nonneg hr.le (sq_nonneg _))
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun h hh ↦ ?_
-    refine (cgl_band_bound_height_le (X := X) hL (hA h hh) (hτ h hh) (hwidth h hh)
-      (cap h) (fun _ _ ↦ le_rfl) H U c (zero_le_one.trans hTb) hB).trans_eq ?_
+    refine
+      (cgl_band_bound_height_le (X := X) hL (hA h hh) (hτ h hh) (hwidth h hh) (cap h)
+            (fun _ _ ↦ le_rfl) H U c (zero_le_one.trans hTb) hB).trans_eq
+        ?_
     let A := (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L))
     let S := cglDualSieveFactor q (⌈Z h⌉₊ * Y) Tb r
     let P : ℝ := cap h 0
@@ -30403,16 +30498,17 @@ theorem cgl_poisson_residual_width_two {q : ℕ} [NeZero q]
 theorem cgl_card_cost_linear (r X D count : ℕ) (B E : ℝ) :
     cglPoissonCardCost r X D count B E = (count : ℝ) * cglPoissonCardCost r X D 1 B E := by
   unfold cglPoissonCardCost
-  rw [show (D : ℝ) * ((count : ℝ) ^ 2 * (32 + 128 * Real.log X ^ 4)) =
-      (count : ℝ) ^ 2 * ((D : ℝ) * (32 + 128 * Real.log X ^ 4)) by ring,
+  rw [show
+      (D : ℝ) * ((count : ℝ) ^ 2 * (32 + 128 * Real.log X ^ 4)) =
+        (count : ℝ) ^ 2 * ((D : ℝ) * (32 + 128 * Real.log X ^ 4))
+      by ring,
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _)]
   simp only [Nat.cast_one, one_pow, one_mul]
   ring
 
 /-- At a fixed reduced modulus the unit-count cost increases with the frequency
 cutoff and the divisor cap, provided the stationary coefficient is nonnegative. -/
-theorem cgl_card_cost_mono {r X Y D F : ℕ} (hXY : X ≤ Y) (hDF : D ≤ F)
-    {B E : ℝ} (hB : 0 ≤ B) :
+theorem cgl_card_cost_mono {r X Y D F : ℕ} (hXY : X ≤ Y) (hDF : D ≤ F) {B E : ℝ} (hB : 0 ≤ B) :
     cglPoissonCardCost r X D 1 B E ≤ cglPoissonCardCost r Y F 1 B E := by
   have hlog : Real.log X ^ 4 ≤ Real.log Y ^ 4 := by
     by_cases h : X = 0
@@ -30423,32 +30519,32 @@ theorem cgl_card_cost_mono {r X Y D F : ℕ} (hXY : X ≤ Y) (hDF : D ≤ F)
       have h₁ : (1 : ℝ) ≤ X := by
         have hc : ((1 : ℕ) : ℝ) ≤ X := Nat.cast_le.mpr (Nat.pos_of_ne_zero h)
         simpa only [Nat.cast_one] using hc
-      exact pow_le_pow_left₀ (Real.log_nonneg h₁)
-        (Real.log_le_log hp (Nat.cast_le.mpr hXY)) _
-  have hX : ((X ^ 2 : ℕ) : ℝ) ≤ ((Y ^ 2 : ℕ) : ℝ) :=
-    Nat.cast_le.mpr (Nat.pow_le_pow_left hXY 2)
+      exact pow_le_pow_left₀ (Real.log_nonneg h₁) (Real.log_le_log hp (Nat.cast_le.mpr hXY)) _
+  have hX : ((X ^ 2 : ℕ) : ℝ) ≤ ((Y ^ 2 : ℕ) : ℝ) := Nat.cast_le.mpr (Nat.pow_le_pow_left hXY 2)
   unfold cglPoissonCardCost
   simp only [Nat.cast_one, one_pow, one_mul]
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply mul_le_mul
   · apply mul_le_mul_of_nonneg_left _ (mul_nonneg hB (Real.sqrt_nonneg _))
     apply Real.sqrt_le_sqrt
-    exact mul_le_mul (Nat.cast_le.mpr hDF)
-      (add_le_add le_rfl (mul_le_mul_of_nonneg_left hlog (by norm_num only))) (by positivity)
-      (Nat.cast_nonneg _)
+    exact
+      mul_le_mul (Nat.cast_le.mpr hDF)
+        (add_le_add le_rfl (mul_le_mul_of_nonneg_left hlog (by norm_num only))) (by positivity)
+        (Nat.cast_nonneg _)
   · apply Real.sqrt_le_sqrt
-    exact mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left hX (by norm_num only))
-      le_rfl) (by positivity)
+    exact
+      mul_le_mul_of_nonneg_left
+        (add_le_add (mul_le_mul_of_nonneg_left hX (by norm_num only)) le_rfl) (by positivity)
   · exact Real.sqrt_nonneg _
   · positivity
 
 /-- Sum one dyadic row using the rounded global cutoff, with each frequency
 charged at most once and the unit-count cost evaluated at that cutoff. -/
-theorem cgl_card_cost_row_le {g : ℕ} (hg : 0 < g) (r X w H : ℕ)
-    (cap : ℕ → ℕ) (hcap : Monotone cap) {B E : ℝ} (hB : 0 ≤ B) :
+theorem cgl_card_cost_row_le {g : ℕ} (hg : 0 < g) (r X w H : ℕ) (cap : ℕ → ℕ) (hcap : Monotone cap)
+    {B E : ℝ} (hB : 0 ≤ B) :
     let Q (i : ℕ) := ⌈((min X (w * i + w) : ℕ) : ℝ) / g⌉₊
-    let V (i : ℕ) := (Finset.Ico ⌈((max 1 (w * i) : ℕ) : ℝ) / g⌉₊
-      (Q i)).filter (fun n ↦ r.Coprime n)
+    let V (i : ℕ) :=
+      (Finset.Ico ⌈((max 1 (w * i) : ℕ) : ℝ) / g⌉₊ (Q i)).filter (fun n ↦ r.Coprime n)
     let Y := ⌈(X : ℝ) / g⌉₊
     (∑ i ∈ Finset.range H, cglPoissonCardCost r (Q i) (cap (Q i)) (V i).card B E) ≤
       ((Y - 1 : ℕ) : ℝ) * cglPoissonCardCost r Y (cap Y) 1 B E := by
@@ -30460,40 +30556,48 @@ theorem cgl_card_cost_row_le {g : ℕ} (hg : 0 < g) (r X w H : ℕ)
   calc
     _ ≤ ∑ i ∈ Finset.range H, ((V i).card : ℝ) * K := by
       refine Finset.sum_le_sum fun i _ ↦ ?_
-      have hQ : Q i ≤ Y := Nat.ceil_mono (div_le_div_of_nonneg_right
-        (Nat.cast_le.mpr (min_le_left _ _)) (Nat.cast_nonneg _))
+      have hQ : Q i ≤ Y :=
+        Nat.ceil_mono
+          (div_le_div_of_nonneg_right (Nat.cast_le.mpr (min_le_left _ _)) (Nat.cast_nonneg _))
       rw [cgl_card_cost_linear]
-      exact mul_le_mul_of_nonneg_left (cgl_card_cost_mono hQ (hcap hQ) hB)
-        (Nat.cast_nonneg _)
+      exact mul_le_mul_of_nonneg_left (cgl_card_cost_mono hQ (hcap hQ) hB) (Nat.cast_nonneg _)
     _ ≤ _ := by
       rw [← Finset.sum_mul, ← Nat.cast_sum]
       exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (cgl_reduced_row_card_le hg X w H r)) hK
 
 /-- Collect all frequency rows with the same divisor, then charge each row
 only for the frequencies below its reduced global cutoff. -/
-theorem cgl_card_cost_rows_le {q : ℕ} [NeZero q] (X m : ℕ)
-    (cap : ℕ → ℕ) (hcap : Monotone cap) {B E : ℝ} (hB : 0 ≤ B) :
+theorem cgl_card_cost_rows_le {q : ℕ} [NeZero q] (X m : ℕ) (cap : ℕ → ℕ) (hcap : Monotone cap)
+    {B E : ℝ} (hB : 0 ≤ B) :
     let Q (l i g : ℕ) := ⌈((min X (2 ^ l * i + 2 ^ l) : ℕ) : ℝ) / g⌉₊
-    let V (l i g : ℕ) := (Finset.Ico ⌈((max 1 (2 ^ l * i) : ℕ) : ℝ) / g⌉₊
-      (Q l i g)).filter (fun n ↦ (q / g).Coprime n)
+    let V (l i g : ℕ) :=
+      (Finset.Ico ⌈((max 1 (2 ^ l * i) : ℕ) : ℝ) / g⌉₊ (Q l i g)).filter (fun n ↦ (q / g).Coprime n)
     let Y (g : ℕ) := ⌈(X : ℝ) / g⌉₊
-    (∑ l ∈ Finset.range (m + 1), ∑ i ∈ Finset.range (2 ^ (m - l)), ∑ g ∈ q.divisors,
-      ((q.divisors.card : ℝ) / (q / g : ℕ)) *
-        cglPoissonCardCost (q / g) (Q l i g) (cap (Q l i g)) (V l i g).card B E) ≤
-      (m + 1 : ℝ) * ∑ g ∈ q.divisors, ((q.divisors.card : ℝ) / (q / g : ℕ)) *
-        (((Y g - 1 : ℕ) : ℝ) * cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E) := by
+    (∑ l ∈ Finset.range (m + 1),
+        ∑ i ∈ Finset.range (2 ^ (m - l)),
+          ∑ g ∈ q.divisors,
+            ((q.divisors.card : ℝ) / (q / g : ℕ)) *
+              cglPoissonCardCost (q / g) (Q l i g) (cap (Q l i g)) (V l i g).card B E) ≤
+      (m + 1 : ℝ) *
+        ∑ g ∈ q.divisors,
+          ((q.divisors.card : ℝ) / (q / g : ℕ)) *
+            (((Y g - 1 : ℕ) : ℝ) * cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E) := by
   intro Q V Y
   calc
-    _ ≤ ∑ _ ∈ Finset.range (m + 1), ∑ g ∈ q.divisors,
-        ((q.divisors.card : ℝ) / (q / g : ℕ)) *
-          (((Y g - 1 : ℕ) : ℝ) * cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E) := by
+    _ ≤
+        ∑ _ ∈ Finset.range (m + 1),
+          ∑ g ∈ q.divisors,
+            ((q.divisors.card : ℝ) / (q / g : ℕ)) *
+              (((Y g - 1 : ℕ) : ℝ) * cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E) :=
+      by
       refine Finset.sum_le_sum fun l _ ↦ ?_
       rw [Finset.sum_comm]
       refine Finset.sum_le_sum fun g hg ↦ ?_
       have hp := Nat.pos_of_dvd_of_pos (Nat.mem_divisors.mp hg).1 (NeZero.pos q)
       rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left
-        (cgl_card_cost_row_le hp (q / g) X (2 ^ l) (2 ^ (m - l)) cap hcap hB) (by positivity)
+      exact
+        mul_le_mul_of_nonneg_left
+          (cgl_card_cost_row_le hp (q / g) X (2 ^ l) (2 ^ (m - l)) cap hcap hB) (by positivity)
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, Finset.card_range, Nat.cast_add, Nat.cast_one]
 
 /-- The stationary unit-count cost increases with the modulus in its sieve factor. -/
@@ -30526,13 +30630,13 @@ theorem cgl_reduced_count_ratio {q g X : ℕ} (hg : g ∣ q) :
 
 /-- Remove the divisor summation by bounding every normalized count by
 `X / q` and every unit-count cost by the cost at the original level. -/
-theorem cgl_card_cost_divisors_le {q : ℕ} [NeZero q] (X : ℕ)
-    (cap : ℕ → ℕ) (hcap : Monotone cap) {B E : ℝ} (hB : 0 ≤ B) :
+theorem cgl_card_cost_divisors_le {q : ℕ} [NeZero q] (X : ℕ) (cap : ℕ → ℕ) (hcap : Monotone cap)
+    {B E : ℝ} (hB : 0 ≤ B) :
     let Y (g : ℕ) := ⌈(X : ℝ) / g⌉₊
-    (∑ g ∈ q.divisors, ((q.divisors.card : ℝ) / (q / g : ℕ)) *
-      (((Y g - 1 : ℕ) : ℝ) * cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E)) ≤
-      (q.divisors.card : ℝ) ^ 2 * ((X : ℝ) / q) *
-        cglPoissonCardCost q X (cap X) 1 B E := by
+    (∑ g ∈ q.divisors,
+        ((q.divisors.card : ℝ) / (q / g : ℕ)) *
+          (((Y g - 1 : ℕ) : ℝ) * cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E)) ≤
+      (q.divisors.card : ℝ) ^ 2 * ((X : ℝ) / q) * cglPoissonCardCost q X (cap X) 1 B E := by
   intro Y
   let K := cglPoissonCardCost q X (cap X) 1 B E
   calc
@@ -30547,16 +30651,20 @@ theorem cgl_card_cost_divisors_le {q : ℕ} [NeZero q] (X : ℕ)
       have hK : cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E ≤ K :=
         (cgl_card_cost_mono hY (hcap hY) hB).trans
           (cgl_card_cost_level_mono (Nat.div_le_self q g) hB)
-      rw [show ((q.divisors.card : ℝ) / (q / g : ℕ)) *
-          (((Y g - 1 : ℕ) : ℝ) * cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E) =
-          (q.divisors.card : ℝ) * (((Y g - 1 : ℕ) : ℝ) / (q / g : ℕ)) *
-            cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E by
-        simp only [div_eq_mul_inv]
-        ac_rfl]
-      exact mul_le_mul
-        (mul_le_mul_of_nonneg_left (cgl_reduced_count_ratio (X := X) hd)
-          (Nat.cast_nonneg _))
-        hK (by unfold cglPoissonCardCost; positivity) (by positivity)
+      rw [show
+          ((q.divisors.card : ℝ) / (q / g : ℕ)) *
+              (((Y g - 1 : ℕ) : ℝ) * cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E) =
+            (q.divisors.card : ℝ) * (((Y g - 1 : ℕ) : ℝ) / (q / g : ℕ)) *
+              cglPoissonCardCost (q / g) (Y g) (cap (Y g)) 1 B E
+          by
+          simp only [div_eq_mul_inv]
+          ac_rfl]
+      exact
+        mul_le_mul
+          (mul_le_mul_of_nonneg_left (cgl_reduced_count_ratio (X := X) hd) (Nat.cast_nonneg _)) hK
+          (by
+            unfold cglPoissonCardCost; positivity)
+          (by positivity)
     _ = _ := by
       rw [Finset.sum_const, nsmul_eq_mul]
       ring
@@ -30566,17 +30674,15 @@ theorem cgl_poisson_divisor_cap_mono (k : ℕ) : Monotone (cglPoissonDivisorCap 
   intro X Y hXY
   apply Nat.ceil_mono
   apply Real.rpow_le_rpow (by positivity) _ (by positivity)
-  exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.pow_le_pow_left hXY 2))
-    (Nat.cast_nonneg _)
+  exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.pow_le_pow_left hXY 2)) (Nat.cast_nonneg _)
 
 /-- Bound the full nonzero Poisson residual using the dyadic stationary estimate,
 together with the small-height, stationary approximation, and Fourier-tail errors. -/
-theorem cgl_poisson_residual_dyadic {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
-    (hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (hu : 0 < u)
-    (hR : 0 ≤ R) (hwindow : ∀ i j, |t j - t i| ≤ R)
-    (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|) (w : ℝ → ℝ)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    {L C D : ℝ} (hL : 0 < L) (f : ι → ι → SchwartzMap ℝ ℂ)
+theorem cgl_poisson_residual_dyadic {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι] (hq : Squarefree q)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
+    (hwindow : ∀ i j, |t j - t i| ≤ R) (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+    (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0)
+    (h₂ : w 2 = 0) {L C D : ℝ} (hL : 0 < L) (f : ι → ι → SchwartzMap ℝ ℂ)
     (hf :
       ∀ i j x,
         f i j x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I))
@@ -30584,15 +30690,15 @@ theorem cgl_poisson_residual_dyadic {q : ℕ} [NeZero q] {ι : Type*} [Fintype �
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) {X T : ℝ} (hX : 0 < X) (hT : 0 ≤ T) {m : ℕ}
-    (hm : ⌈X⌉₊ ≤ 2 ^ m) (U : Finset ℕ)
-    (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
+    (hm : ⌈X⌉₊ ≤ 2 ^ m) (U : Finset ℕ) (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
     {k : ℕ} (hk : 0 < k) :
     let ξ (k : ℤ) := (k : ℝ) / q
     let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
     let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
     let mainBound :=
-      (m + 1 : ℝ) * ((q.divisors.card : ℝ) ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
-        cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
+      (m + 1 : ℝ) *
+        ((q.divisors.card : ℝ) ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
+          cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
     let K₀ := L * (48 * C + 20 * D)
     let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
     let B₀ := (Fintype.card ι : ℝ) * H₀ * (K₀ * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
@@ -30607,31 +30713,33 @@ theorem cgl_poisson_residual_dyadic {q : ℕ} [NeZero q] {ι : Type*} [Fintype �
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
     (∀ i j r, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j r k‖ ≤ T) →
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-        (Real.sqrt mainBound + Real.sqrt (B₁ + B₀) + (Fintype.card ι : ℝ) * ((q : ℝ) * T)) ^
-          2 := by
+        (Real.sqrt mainBound + Real.sqrt (B₁ + B₀) + (Fintype.card ι : ℝ) * ((q : ℝ) * T)) ^ 2 := by
   intro ξ B E mainBound K₀ H₀ B₀ K₁ B₁ g K J ht
-  have h := cgl_poisson_dirichlet_residual hq χ t hu hR hwindow hsep w hz hc h₁ h₂
-    hL f hf w' hw hw' hC hD hamp hder hX hT hm U hiU ht
+  have h :=
+    cgl_poisson_dirichlet_residual hq χ t hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD
+      hamp hder hX hT hm U hiU ht
   refine h.trans ?_
   apply pow_le_pow_left₀ (by positivity)
-  have hb := cgl_poisson_main_energy_le χ t L C D X m (cglPoissonDivisorCap k)
-    (fun _ _ hn ↦ cgl_poisson_divisor_cap hk hn)
+  have hb :=
+    cgl_poisson_main_energy_le χ t L C D X m (cglPoissonDivisorCap k)
+      (fun _ _ hn ↦ cgl_poisson_divisor_cap hk hn)
   have hB : 0 ≤ B := by
     dsimp only [B]
     positivity
-  have hrows := cgl_card_cost_rows_le (q := q) ⌈X⌉₊ m (cglPoissonDivisorCap k)
-    (cgl_poisson_divisor_cap_mono k) (E := E) hB
-  have hdiv := cgl_card_cost_divisors_le (q := q) ⌈X⌉₊ (cglPoissonDivisorCap k)
-    (cgl_poisson_divisor_cap_mono k) (E := E) hB
+  have hrows :=
+    cgl_card_cost_rows_le (q := q) ⌈X⌉₊ m (cglPoissonDivisorCap k) (cgl_poisson_divisor_cap_mono k)
+      (E := E) hB
+  have hdiv :=
+    cgl_card_cost_divisors_le (q := q) ⌈X⌉₊ (cglPoissonDivisorCap k)
+      (cgl_poisson_divisor_cap_mono k) (E := E) hB
   have hmain := hb.trans (hrows.trans (mul_le_mul_of_nonneg_left hdiv (by positivity)))
   exact add_le_add (add_le_add (Real.sqrt_le_sqrt hmain) le_rfl) le_rfl
 
 /-- Combine the two squared approximation errors, sharing their sample and
 frequency factors before taking the square root. -/
-private theorem cgl_poisson_errors_le {A K₀ K₁ x y : ℝ}
-    (hA : 0 ≤ A) (h₀ : 0 ≤ K₀) (h₁ : 0 ≤ K₁) (hx : 0 ≤ x) (hxy : x ≤ y) :
-    Real.sqrt (A * (K₁ * x) ^ 2 + A * (K₀ * x) ^ 2) ≤
-      Real.sqrt A * ((K₁ + K₀) * y) := by
+private theorem cgl_poisson_errors_le {A K₀ K₁ x y : ℝ} (hA : 0 ≤ A) (h₀ : 0 ≤ K₀) (h₁ : 0 ≤ K₁)
+    (hx : 0 ≤ x) (hxy : x ≤ y) :
+    Real.sqrt (A * (K₁ * x) ^ 2 + A * (K₀ * x) ^ 2) ≤ Real.sqrt A * ((K₁ + K₀) * y) := by
   have h₁x := mul_nonneg h₁ hx
   have h₀x := mul_nonneg h₀ hx
   have hs : A * (K₁ * x) ^ 2 + A * (K₀ * x) ^ 2 ≤ A * ((K₁ + K₀) * x) ^ 2 := by
@@ -30639,17 +30747,17 @@ private theorem cgl_poisson_errors_le {A K₀ K₁ x y : ℝ}
     exact mul_le_mul_of_nonneg_left (by nlinarith only [mul_nonneg h₁x h₀x]) hA
   refine (Real.sqrt_le_sqrt hs).trans ?_
   rw [Real.sqrt_mul hA, Real.sqrt_sq (mul_nonneg (add_nonneg h₁ h₀) hx)]
-  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hxy (add_nonneg h₁ h₀))
-    (Real.sqrt_nonneg _)
+  exact
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hxy (add_nonneg h₁ h₀))
+      (Real.sqrt_nonneg _)
 
 /-- Bound the full nonzero Poisson residual using the dyadic stationary estimate,
 together with the small-height, stationary approximation, and Fourier-tail errors. -/
-theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
-    (hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (hu : 0 < u)
-    (hR : 0 ≤ R) (hwindow : ∀ i j, |t j - t i| ≤ R)
-    (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|) (w : ℝ → ℝ)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    {L C D : ℝ} (hL : 0 < L) (f : ι → ι → SchwartzMap ℝ ℂ)
+theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι] (hq : Squarefree q)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
+    (hwindow : ∀ i j, |t j - t i| ≤ R) (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+    (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (hc : Continuous w) (h₁ : w 1 = 0)
+    (h₂ : w 2 = 0) {L C D : ℝ} (hL : 0 < L) (f : ι → ι → SchwartzMap ℝ ℂ)
     (hf :
       ∀ i j x,
         f i j x = (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I))
@@ -30657,16 +30765,16 @@ theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) {X T : ℝ} (hX : 0 < X) (hT : 0 ≤ T) {m : ℕ}
-    (hm : ⌈X⌉₊ ≤ 2 ^ m) (U : Finset ℕ)
-    (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
+    (hm : ⌈X⌉₊ ≤ 2 ^ m) (U : Finset ℕ) (hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
     {k : ℕ} (hk : 0 < k) :
     let ξ (k : ℤ) := (k : ℝ) / q
     let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
     let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
     let δ := ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
     let mainBound :=
-      (m + 1 : ℝ) * (δ ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
-        cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
+      (m + 1 : ℝ) *
+        (δ ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
+          cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
     let K₀ := L * (48 * C + 20 * D)
     let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
     let K₁ := L * (16 * C + 2 * D)
@@ -30680,11 +30788,11 @@ theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
     (∀ i j r, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j r k‖ ≤ T) →
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-        (Real.sqrt mainBound + err + (Fintype.card ι : ℝ) * ((q : ℝ) * T)) ^
-          2 := by
+        (Real.sqrt mainBound + err + (Fintype.card ι : ℝ) * ((q : ℝ) * T)) ^ 2 := by
   intro ξ B E δ mainBound K₀ H₀ K₁ err g K J ht
-  have h := cgl_poisson_residual_dyadic hq χ t hu hR hwindow hsep w hz hc h₁ h₂
-    hL f hf w' hw hw' hC hD hamp hder hX hT hm U hiU hk ht
+  have h :=
+    cgl_poisson_residual_dyadic hq χ t hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD hamp
+      hder hX hT hm U hiU hk ht
   refine h.trans ?_
   apply pow_le_pow_left₀ (by positivity)
   have hB : 0 ≤ B := by
@@ -30692,32 +30800,38 @@ theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι
     positivity
   have hδ : (q.divisors.card : ℝ) ≤ δ := divisors_card_le_at_cutoff (NeZero.pos q) le_rfl hk
   have hmain :
-      (m + 1 : ℝ) * ((q.divisors.card : ℝ) ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
-        cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E) ≤ mainBound := by
+    (m + 1 : ℝ) *
+        ((q.divisors.card : ℝ) ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
+          cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E) ≤
+      mainBound := by
     dsimp only [mainBound]
     apply mul_le_mul_of_nonneg_left _ (by positivity)
-    apply mul_le_mul_of_nonneg_right _ (by unfold cglPoissonCardCost; positivity)
+    apply
+      mul_le_mul_of_nonneg_right _
+        (by
+          unfold cglPoissonCardCost; positivity)
     apply mul_le_mul_of_nonneg_right _ (by positivity)
     exact pow_le_pow_left₀ (Nat.cast_nonneg _) hδ _
   have hH : 0 ≤ H₀ := by
-    have hlog : 0 ≤ Real.log (R / u + 2) :=
-      Real.log_nonneg (by linarith only [div_nonneg hR hu.le])
+    have hlog : 0 ≤ Real.log (R / u + 2) := Real.log_nonneg (by linarith only [div_nonneg hR hu.le])
     dsimp only [H₀]
     positivity
-  have herr := cgl_poisson_errors_le
-    (mul_nonneg (Nat.cast_nonneg (Fintype.card ι)) hH)
-    (show 0 ≤ K₀ by dsimp only [K₀]; positivity)
-    (show 0 ≤ K₁ by dsimp only [K₁]; positivity)
-    (show 0 ≤ 2 * (⌈X⌉₊ : ℕ) * (q.divisors.card : ℝ) by positivity)
-    (mul_le_mul_of_nonneg_left hδ (by positivity : (0 : ℝ) ≤ 2 * (⌈X⌉₊ : ℕ)))
+  have herr :=
+    cgl_poisson_errors_le (mul_nonneg (Nat.cast_nonneg (Fintype.card ι)) hH)
+      (show 0 ≤ K₀ by
+        dsimp only [K₀]; positivity)
+      (show 0 ≤ K₁ by
+        dsimp only [K₁]; positivity)
+      (show 0 ≤ 2 * (⌈X⌉₊ : ℕ) * (q.divisors.card : ℝ) by positivity)
+      (mul_le_mul_of_nonneg_left hδ (by positivity : (0 : ℝ) ≤ 2 * (⌈X⌉₊ : ℕ)))
   apply add_le_add _ le_rfl
   apply add_le_add (Real.sqrt_le_sqrt hmain)
   simpa only [K₀, K₁, H₀, err, Nat.cast_mul, Nat.cast_ofNat, mul_assoc] using herr
 
 /-- With amplification `Y ^ ε`, a phase scale at most `Y ^ α` gives
 a cutoff of size `Y ^ (α + ε)` and tail exponent `2 * α - ε * s`. -/
-theorem cgl_power_cutoff_bounds {Y Q α ε : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q)
-    (hα : 0 ≤ α) (hε : 0 ≤ ε) (hscale : Q ≤ Y ^ α) (s : ℕ) :
+theorem cgl_power_cutoff_bounds {Y Q α ε : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q) (hα : 0 ≤ α) (hε : 0 ≤ ε)
+    (hscale : Q ≤ Y ^ α) (s : ℕ) :
     max 1 (Y ^ ε * Q) ≤ Y ^ (α + ε) ∧ Q ^ 2 / (Y ^ ε) ^ s ≤ Y ^ (2 * α - ε * s) := by
   have hp : 0 < Y := zero_lt_one.trans_le hY
   constructor
@@ -30725,8 +30839,8 @@ theorem cgl_power_cutoff_bounds {Y Q α ε : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q)
     rw [add_comm α ε, Real.rpow_add hp]
     exact mul_le_mul_of_nonneg_left hscale (Real.rpow_nonneg hp.le _)
   · refine (div_le_div_of_nonneg_right (pow_le_pow_left₀ hQ hscale 2) (by positivity)).trans_eq ?_
-    rw [← Real.rpow_natCast (Y ^ α), ← Real.rpow_mul hp.le, ← Real.rpow_natCast (Y ^ ε),
-      ← Real.rpow_mul hp.le, ← Real.rpow_sub hp]
+    rw [← Real.rpow_natCast (Y ^ α), ← Real.rpow_mul hp.le, ← Real.rpow_natCast (Y ^ ε), ←
+      Real.rpow_mul hp.le, ← Real.rpow_sub hp]
     norm_num only [Nat.cast_ofNat]
     rw [mul_comm α 2]
 
@@ -30735,48 +30849,52 @@ It works uniformly in the modulus, smoothing length, height window, sample
 family and positive cutoff amplification. -/
 theorem exists_cgl_poisson_power_cutoff (w : ℝ → ℝ) (hws : ContDiff ℝ ⊤ w)
     (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0) (s : ℕ) :
-    ∃ P : ℝ, 0 ≤ P ∧
-      ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
-        (_hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u)
-        (_hR : 0 ≤ R) (_hwindow : ∀ i j, |t j - t i| ≤ R)
-        (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
-        {L C D : ℝ} (_hL : 0 < L)
-        (w' : ℝ → ℂ)
-        (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
-        (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
-        (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
-        (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
-        (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
-        {k : ℕ} (_hk : 0 < k),
+    ∃ P : ℝ,
+      0 ≤ P ∧
+        ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι] (_hq : Squarefree q)
+          (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u) (_hR : 0 ≤ R)
+          (_hwindow : ∀ i j, |t j - t i| ≤ R) (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+          {L C D : ℝ} (_hL : 0 < L) (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
+          (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) {k : ℕ} (_hk : 0 < k),
           ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
-            (∀ i j x, f i j x =
-              (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
-            ∀ {A : ℝ}, 0 < A →
-              let ξ (k : ℤ) := (k : ℝ) / q
-              let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
-              let X := max 1 (A * Q)
-              let m := Nat.log 2 ⌈X⌉₊ + 1
-              let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
-              let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
-              let δ :=
-                ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
-              let mainBound :=
-                (m + 1 : ℝ) * (δ ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
-                  cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
-              let K₀ := L * (48 * C + 20 * D)
-              let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
-              let K₁ := L * (16 * C + 2 * D)
-              let err := Real.sqrt ((Fintype.card ι : ℝ) * H₀) * ((K₁ + K₀) * (2 * (⌈X⌉₊ : ℕ) * δ))
-              let g (i j : ι) (r : ZMod q) (k : ℤ) :=
-                ((q : ℝ)⁻¹ : ℝ) •
-                  ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                    fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
-              let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
-              let J (i j : ι) :=
-                dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
-              (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-                  (Real.sqrt mainBound + err + (Fintype.card ι : ℝ) * ((L * P) * (Q ^ 2 / A ^ s))) ^
-                    2 := by
+            (∀ i j x,
+                f i j x =
+                  (w (x / L) ^ 2 : ℝ) *
+                    Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
+              ∀ {A : ℝ},
+                0 < A →
+                  let ξ (k : ℤ) := (k : ℝ) / q
+                  let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
+                  let X := max 1 (A * Q)
+                  let m := Nat.log 2 ⌈X⌉₊ + 1
+                  let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
+                  let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
+                  let δ :=
+                    ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
+                  let mainBound :=
+                    (m + 1 : ℝ) *
+                      (δ ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
+                        cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
+                  let K₀ := L * (48 * C + 20 * D)
+                  let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
+                  let K₁ := L * (16 * C + 2 * D)
+                  let err :=
+                    Real.sqrt ((Fintype.card ι : ℝ) * H₀) * ((K₁ + K₀) * (2 * (⌈X⌉₊ : ℕ) * δ))
+                  let g (i j : ι) (r : ZMod q) (k : ℤ) :=
+                    ((q : ℝ)⁻¹ : ℝ) •
+                      ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
+                        fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                  let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
+                  let J (i j : ι) :=
+                    dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
+                  (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
+                    (Real.sqrt mainBound + err +
+                        (Fintype.card ι : ℝ) * ((L * P) * (Q ^ 2 / A ^ s))) ^
+                      2 := by
   classical
   obtain ⟨P, hP, ht⟩ := exists_poisson_tail_at_scale w hws hz s
   refine ⟨P, hP, ?_⟩
@@ -30797,11 +30915,11 @@ theorem exists_cgl_poisson_power_cutoff (w : ℝ → ℝ) (hws : ContDiff ℝ �
     dsimp only [T]
     positivity
   have htail (i j : ι) (a : ZMod q) :
-      ‖∑' n, if n ∈ intFrequencyBlock X then 0 else g i j a n‖ ≤ T :=
-    ((data i j).choose_spec.2 hX a).trans
-      (mul_le_mul_of_nonneg_left hcut (by positivity))
-  have h := cgl_poisson_residual_power hq χ t hu hR hwindow hsep w hz hws.continuous h₁ h₂
-    hL f hf w' hw hw' hC hD hamp hder hX hT hm U hiU hk htail
+    ‖∑' n, if n ∈ intFrequencyBlock X then 0 else g i j a n‖ ≤ T :=
+    ((data i j).choose_spec.2 hX a).trans (mul_le_mul_of_nonneg_left hcut (by positivity))
+  have h :=
+    cgl_poisson_residual_power hq χ t hu hR hwindow hsep w hz hws.continuous h₁ h₂ hL f hf w' hw hw'
+      hC hD hamp hder hX hT hm U hiU hk htail
   have he : (q : ℝ) * T = (L * P) * (Q ^ 2 / A ^ s) := by
     have hq₀ : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
     dsimp only [T]
@@ -30810,9 +30928,8 @@ theorem exists_cgl_poisson_power_cutoff (w : ℝ → ℝ) (hws : ContDiff ℝ �
 
 /-- Control both the cutoff and its tail even when the phase scale grows
 linearly with derivative order. The polynomial prefactor stays explicit. -/
-theorem cgl_cutoff_with_order {Y Q α ε η : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q)
-    (hα : 0 ≤ α) (hε : 0 ≤ ε) (s : ℕ)
-    (hscale : Q ≤ (s + 2 : ℕ) * Y ^ α) (hs : 2 * α + η ≤ ε * s) :
+theorem cgl_cutoff_with_order {Y Q α ε η : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q) (hα : 0 ≤ α) (hε : 0 ≤ ε)
+    (s : ℕ) (hscale : Q ≤ (s + 2 : ℕ) * Y ^ α) (hs : 2 * α + η ≤ ε * s) :
     max 1 (Y ^ ε * Q) ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
       Q ^ 2 / (Y ^ ε) ^ s ≤ ((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η) := by
   have hp : 0 < Y := zero_lt_one.trans_le hY
@@ -30820,13 +30937,12 @@ theorem cgl_cutoff_with_order {Y Q α ε η : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q)
     simp only [Nat.cast_add, Nat.cast_ofNat]
     linarith only [Nat.cast_nonneg (α := ℝ) s]
   constructor
-  · refine max_le (one_le_mul_of_one_le_of_one_le h₁
-      (Real.one_le_rpow hY (add_nonneg hα hε))) ?_
+  · refine max_le (one_le_mul_of_one_le_of_one_le h₁ (Real.one_le_rpow hY (add_nonneg hα hε))) ?_
     rw [add_comm α ε, Real.rpow_add hp, mul_left_comm ((s + 2 : ℕ) : ℝ)]
     exact mul_le_mul_of_nonneg_left hscale (Real.rpow_nonneg hp.le _)
   · refine (div_le_div_of_nonneg_right (pow_le_pow_left₀ hQ hscale 2) (by positivity)).trans ?_
-    rw [mul_pow, mul_div_assoc, ← Real.rpow_natCast (Y ^ α), ← Real.rpow_mul hp.le,
-      ← Real.rpow_natCast (Y ^ ε), ← Real.rpow_mul hp.le, ← Real.rpow_sub hp]
+    rw [mul_pow, mul_div_assoc, ← Real.rpow_natCast (Y ^ α), ← Real.rpow_mul hp.le, ←
+      Real.rpow_natCast (Y ^ ε), ← Real.rpow_mul hp.le, ← Real.rpow_sub hp]
     apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
     apply Real.rpow_le_rpow_of_exponent_le hY
     norm_num only [Nat.cast_ofNat]
@@ -30834,9 +30950,8 @@ theorem cgl_cutoff_with_order {Y Q α ε η : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q)
 
 /-- The normalized phase scale at derivative order `s` is at most `s + 2`
 times the scale formed with the height bound plus one. -/
-theorem cgl_phase_scale_order {M R Y α : ℝ} (hM : 0 ≤ M) (hR : 0 ≤ R)
-    (hscale : M * (R + 1) ≤ Y ^ α) (s : ℕ) :
-    M * (R + (s + 2 : ℕ)) ≤ (s + 2 : ℕ) * Y ^ α := by
+theorem cgl_phase_scale_order {M R Y α : ℝ} (hM : 0 ≤ M) (hR : 0 ≤ R) (hscale : M * (R + 1) ≤ Y ^ α)
+    (s : ℕ) : M * (R + (s + 2 : ℕ)) ≤ (s + 2 : ℕ) * Y ^ α := by
   have hn : (1 : ℝ) ≤ (s + 2 : ℕ) := by
     simp only [Nat.cast_add, Nat.cast_ofNat]
     linarith only [Nat.cast_nonneg (α := ℝ) s]
@@ -30850,71 +30965,83 @@ theorem cgl_phase_scale_order {M R Y α : ℝ} (hM : 0 ≤ M) (hR : 0 ≤ R)
 /-- Fix the derivative order before taking the smooth-weight tail constant.
 The resulting amplification and tail bounds hold for every admissible phase scale. -/
 theorem exists_cgl_cutoff_order {α ε η : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) :
-    ∃ s : ℕ, ∀ {Y M R : ℝ}, 1 ≤ Y → 0 ≤ M → 0 ≤ R → M * (R + 1) ≤ Y ^ α →
-      let Q := M * (R + (s + 2 : ℕ))
-      max 1 (Y ^ ε * Q) ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
-        Q ^ 2 / (Y ^ ε) ^ s ≤ ((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η) := by
+    ∃ s : ℕ,
+      ∀ {Y M R : ℝ},
+        1 ≤ Y →
+          0 ≤ M →
+            0 ≤ R →
+              M * (R + 1) ≤ Y ^ α →
+                let Q := M * (R + (s + 2 : ℕ))
+                max 1 (Y ^ ε * Q) ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
+                  Q ^ 2 / (Y ^ ε) ^ s ≤ ((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η) := by
   obtain ⟨s, hs⟩ := exists_nat_ge ((2 * α + η) / ε)
   refine ⟨s, fun hY hM hR hscale ↦ ?_⟩
   intro Q
-  have hQ : 0 ≤ Q := by dsimp only [Q]; positivity
-  exact cgl_cutoff_with_order hY hQ hα hε.le s (cgl_phase_scale_order hM hR hscale s)
-    (by simpa only [mul_comm] using (div_le_iff₀ hε).mp hs)
+  have hQ : 0 ≤ Q := by
+    dsimp only [Q]; positivity
+  exact
+    cgl_cutoff_with_order hY hQ hα hε.le s (cgl_phase_scale_order hM hR hscale s)
+      (by simpa only [mul_comm] using (div_le_iff₀ hε).mp hs)
 
 /-- Choose a derivative order and tail constant uniformly before the sample
 family. At phase scale at most `Y ^ α`, amplification by `Y ^ ε` gives the
 prescribed tail exponent `-η` and an explicit frequency bound. -/
 theorem exists_cgl_poisson_decaying_tail (w : ℝ → ℝ) (hws : ContDiff ℝ ⊤ w)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    {α ε η : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) :
-    ∃ (s : ℕ) (P : ℝ), 0 ≤ P ∧
-      ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
-        (_hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u)
-        (_hR : 0 ≤ R) (_hwindow : ∀ i j, |t j - t i| ≤ R)
-        (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
-        {L C D : ℝ} (_hL : 0 < L)
-        (w' : ℝ → ℂ)
-        (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
-        (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
-        (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
-        (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
-        (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
-        {k : ℕ} (_hk : 0 < k) {Y : ℝ},
-        1 ≤ Y → ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ Y ^ α →
-          ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
-            (∀ i j x, f i j x =
-              (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
-              let ξ (k : ℤ) := (k : ℝ) / q
-              let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
-              let X := max 1 (Y ^ ε * Q)
-              let m := Nat.log 2 ⌈X⌉₊ + 1
-              let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
-              let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
-              let δ :=
-                ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
-              let mainBound :=
-                (m + 1 : ℝ) * (δ ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
-                  cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
-              let K₀ := L * (48 * C + 20 * D)
-              let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
-              let K₁ := L * (16 * C + 2 * D)
-              let err := Real.sqrt ((Fintype.card ι : ℝ) * H₀) * ((K₁ + K₀) * (2 * (⌈X⌉₊ : ℕ) * δ))
-              let g (i j : ι) (r : ZMod q) (k : ℤ) :=
-                ((q : ℝ)⁻¹ : ℝ) •
-                  ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                    fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
-              let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
-              let J (i j : ι) :=
-                dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
-              X ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
-                (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-                  (Real.sqrt mainBound + err +
-                    (Fintype.card ι : ℝ) * ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)))) ^ 2 := by
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0) {α ε η : ℝ} (hα : 0 ≤ α)
+    (hε : 0 < ε) :
+    ∃ (s : ℕ) (P : ℝ),
+      0 ≤ P ∧
+        ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι] (_hq : Squarefree q)
+          (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u) (_hR : 0 ≤ R)
+          (_hwindow : ∀ i j, |t j - t i| ≤ R) (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+          {L C D : ℝ} (_hL : 0 < L) (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
+          (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) {k : ℕ} (_hk : 0 < k)
+          {Y : ℝ},
+          1 ≤ Y →
+            ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ Y ^ α →
+              ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
+                (∀ i j x,
+                    f i j x =
+                      (w (x / L) ^ 2 : ℝ) *
+                        Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
+                  let ξ (k : ℤ) := (k : ℝ) / q
+                  let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
+                  let X := max 1 (Y ^ ε * Q)
+                  let m := Nat.log 2 ⌈X⌉₊ + 1
+                  let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
+                  let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
+                  let δ :=
+                    ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
+                  let mainBound :=
+                    (m + 1 : ℝ) *
+                      (δ ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
+                        cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
+                  let K₀ := L * (48 * C + 20 * D)
+                  let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
+                  let K₁ := L * (16 * C + 2 * D)
+                  let err :=
+                    Real.sqrt ((Fintype.card ι : ℝ) * H₀) * ((K₁ + K₀) * (2 * (⌈X⌉₊ : ℕ) * δ))
+                  let g (i j : ι) (r : ZMod q) (k : ℤ) :=
+                    ((q : ℝ)⁻¹ : ℝ) •
+                      ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
+                        fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                  let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
+                  let J (i j : ι) :=
+                    dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
+                  X ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
+                    (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
+                      (Real.sqrt mainBound + err +
+                          (Fintype.card ι : ℝ) * ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)))) ^
+                        2 := by
   obtain ⟨s, hs⟩ := exists_cgl_cutoff_order (η := η) hα hε
   obtain ⟨P, hP, hcut⟩ := exists_cgl_poisson_power_cutoff w hws hz h₁ h₂ s
   refine ⟨s, P, hP, ?_⟩
-  intro q _ ι _ hq χ t u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hiU k hk
-    Y hY hscale
+  intro q _ ι _ hq χ t u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hiU k hk Y hY
+    hscale
   obtain ⟨f, hf, hres⟩ := hcut hq χ t hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hiU hk
   refine ⟨f, hf, ?_⟩
   intro ξ Q X m B E δ mainBound K₀ H₀ K₁ err g K J
@@ -30923,18 +31050,17 @@ theorem exists_cgl_poisson_decaying_tail (w : ℝ → ℝ) (hws : ContDiff ℝ �
   refine ⟨hX, (hres hpos).trans ?_⟩
   apply pow_le_pow_left₀ (by positivity)
   apply add_le_add le_rfl
-  exact mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_left htail (mul_nonneg hL.le hP)) (Nat.cast_nonneg _)
+  exact
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left htail (mul_nonneg hL.le hP))
+      (Nat.cast_nonneg _)
 
 /-- Bound the height factor in the Poisson approximation errors by a small
 power of the ambient scale. The separation factor remains explicit. -/
-theorem cgl_poisson_height_factor_le {u R Y a : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
-    (hY : 1 ≤ Y) (ha : 0 < a) (hscale : R / u + 2 ≤ Y) :
-    (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2)) ≤
-      (1 + u⁻¹) * (3 + 2 / a) * Y ^ a := by
+theorem cgl_poisson_height_factor_le {u R Y a : ℝ} (hu : 0 < u) (hR : 0 ≤ R) (hY : 1 ≤ Y)
+    (ha : 0 < a) (hscale : R / u + 2 ≤ Y) :
+    (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2)) ≤ (1 + u⁻¹) * (3 + 2 / a) * Y ^ a := by
   have hx : 0 < R / u + 2 := by positivity
-  have hl := (Real.log_le_log hx hscale).trans (Real.log_le_rpow_div
-    (zero_le_one.trans hY) ha)
+  have hl := (Real.log_le_log hx hscale).trans (Real.log_le_rpow_div (zero_le_one.trans hY) ha)
   have hp := Real.one_le_rpow hY ha.le
   rw [mul_assoc]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
@@ -30944,22 +31070,20 @@ theorem cgl_poisson_height_factor_le {u R Y a : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
 
 /-- Bound the combined approximation error when the cutoff and the normalized
 height have bounds in terms of a common scale. -/
-theorem cgl_poisson_approx_power_le {N u R X Y a b M K δ : ℝ}
-    (hN : 0 ≤ N) (hu : 0 < u) (hR : 0 ≤ R) (hX : 1 ≤ X)
-    (hY : 1 ≤ Y) (ha : 0 < a) (hheight : R / u + 2 ≤ Y)
-    (hcut : X ≤ M * Y ^ b) (hK : 0 ≤ K) (hδ : 0 ≤ δ) :
-    Real.sqrt (N * ((1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2)))) *
-        (K * (2 * (⌈X⌉₊ : ℕ) * δ)) ≤
-      Real.sqrt (N * ((1 + u⁻¹) * (3 + 2 / a))) *
-        (4 * K * δ * M) * Y ^ (b + a / 2) := by
-  have hs := Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left
-    (cgl_poisson_height_factor_le hu hR hY ha hheight) hN)
+theorem cgl_poisson_approx_power_le {N u R X Y a b M K δ : ℝ} (hN : 0 ≤ N) (hu : 0 < u) (hR : 0 ≤ R)
+    (hX : 1 ≤ X) (hY : 1 ≤ Y) (ha : 0 < a) (hheight : R / u + 2 ≤ Y) (hcut : X ≤ M * Y ^ b)
+    (hK : 0 ≤ K) (hδ : 0 ≤ δ) :
+    Real.sqrt (N * ((1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2)))) * (K * (2 * (⌈X⌉₊ : ℕ) * δ)) ≤
+      Real.sqrt (N * ((1 + u⁻¹) * (3 + 2 / a))) * (4 * K * δ * M) * Y ^ (b + a / 2) := by
+  have hs :=
+    Real.sqrt_le_sqrt
+      (mul_le_mul_of_nonneg_left (cgl_poisson_height_factor_le hu hR hY ha hheight) hN)
   have hceil : (⌈X⌉₊ : ℝ) ≤ 2 * X := by
     linarith only [Nat.ceil_lt_add_one (zero_le_one.trans hX), hX]
   have hc : (⌈X⌉₊ : ℝ) ≤ 2 * (M * Y ^ b) :=
     hceil.trans (mul_le_mul_of_nonneg_left hcut (by norm_num only))
-  have hm := mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left hc (by norm_num only : (0 : ℝ) ≤ 2)) hδ
+  have hm :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc (by norm_num only : (0 : ℝ) ≤ 2)) hδ
   have hm' := mul_le_mul_of_nonneg_left hm hK
   refine (mul_le_mul hs hm' (by positivity) (Real.sqrt_nonneg _)).trans_eq ?_
   rw [← mul_assoc N, Real.sqrt_mul (by positivity)]
@@ -30970,80 +31094,91 @@ theorem cgl_poisson_approx_power_le {N u R X Y a b M K δ : ℝ}
 /-- Apply the common-scale power estimates to the Fourier tail and to the
 combined small-height and stationary approximation errors. -/
 theorem exists_cgl_poisson_scaled_error (w : ℝ → ℝ) (hws : ContDiff ℝ ⊤ w)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
-    ∃ (s : ℕ) (P : ℝ), 0 ≤ P ∧
-      ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
-        (_hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u)
-        (_hR : 0 ≤ R) (_hwindow : ∀ i j, |t j - t i| ≤ R)
-        (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
-        {L C D : ℝ} (_hL : 0 < L)
-        (w' : ℝ → ℂ)
-        (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
-        (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
-        (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
-        (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
-        (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
-        {k : ℕ} (_hk : 0 < k) {Y : ℝ},
-        1 ≤ Y → R / u + 2 ≤ Y → ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ Y ^ α →
-          ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
-            (∀ i j x, f i j x =
-              (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
-              let ξ (k : ℤ) := (k : ℝ) / q
-              let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
-              let X := max 1 (Y ^ ε * Q)
-              let m := Nat.log 2 ⌈X⌉₊ + 1
-              let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
-              let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
-              let δ :=
-                ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
-              let mainBound :=
-                (m + 1 : ℝ) * (δ ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
-                  cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
-              let K₀ := L * (48 * C + 20 * D)
-              let K₁ := L * (16 * C + 2 * D)
-              let err := Real.sqrt ((Fintype.card ι : ℝ) * ((1 + u⁻¹) * (3 + 2 / a))) *
-                (4 * (K₁ + K₀) * δ * (s + 2 : ℕ)) * Y ^ (α + ε + a / 2)
-              let g (i j : ι) (r : ZMod q) (k : ℤ) :=
-                ((q : ℝ)⁻¹ : ℝ) •
-                  ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                    fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
-              let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
-              let J (i j : ι) :=
-                dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
-              X ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
-                (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-                  (Real.sqrt mainBound + err +
-                    (Fintype.card ι : ℝ) * ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)))) ^ 2 := by
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0) {α ε η a : ℝ} (hα : 0 ≤ α)
+    (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P : ℝ),
+      0 ≤ P ∧
+        ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι] (_hq : Squarefree q)
+          (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u) (_hR : 0 ≤ R)
+          (_hwindow : ∀ i j, |t j - t i| ≤ R) (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+          {L C D : ℝ} (_hL : 0 < L) (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
+          (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) {k : ℕ} (_hk : 0 < k)
+          {Y : ℝ},
+          1 ≤ Y →
+            R / u + 2 ≤ Y →
+              ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ Y ^ α →
+                ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
+                  (∀ i j x,
+                      f i j x =
+                        (w (x / L) ^ 2 : ℝ) *
+                          Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
+                    let ξ (k : ℤ) := (k : ℝ) / q
+                    let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
+                    let X := max 1 (Y ^ ε * Q)
+                    let m := Nat.log 2 ⌈X⌉₊ + 1
+                    let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
+                    let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
+                    let δ :=
+                      ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
+                    let mainBound :=
+                      (m + 1 : ℝ) *
+                        (δ ^ 2 * ((⌈X⌉₊ : ℕ) / (q : ℝ)) *
+                          cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E)
+                    let K₀ := L * (48 * C + 20 * D)
+                    let K₁ := L * (16 * C + 2 * D)
+                    let err :=
+                      Real.sqrt ((Fintype.card ι : ℝ) * ((1 + u⁻¹) * (3 + 2 / a))) *
+                        (4 * (K₁ + K₀) * δ * (s + 2 : ℕ)) *
+                        Y ^ (α + ε + a / 2)
+                    let g (i j : ι) (r : ZMod q) (k : ℤ) :=
+                      ((q : ℝ)⁻¹ : ℝ) •
+                        ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
+                          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
+                    let J (i j : ι) :=
+                      dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
+                    X ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
+                      (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
+                        (Real.sqrt mainBound + err +
+                            (Fintype.card ι : ℝ) * ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)))) ^
+                          2 := by
   obtain ⟨s, P, hP, hres⟩ := exists_cgl_poisson_decaying_tail w hws hz h₁ h₂ (η := η) hα hε
   refine ⟨s, P, hP, ?_⟩
-  intro q _ ι _ hq χ t u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hiU k hk
-    Y hY hheight hscale
-  obtain ⟨f, hf, h⟩ := hres hq χ t hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hiU hk
-    hY hscale
+  intro q _ ι _ hq χ t u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hiU k hk Y hY
+    hheight hscale
+  obtain ⟨f, hf, h⟩ :=
+    hres hq χ t hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hiU hk hY hscale
   refine ⟨f, hf, ?_⟩
   intro ξ Q X m B E δ mainBound K₀ K₁ err g K J
   refine ⟨h.1, h.2.trans ?_⟩
   apply pow_le_pow_left₀ (by positivity)
   apply add_le_add _ le_rfl
   apply add_le_add le_rfl
-  exact cgl_poisson_approx_power_le (K := K₁ + K₀) (δ := δ) (Nat.cast_nonneg _) hu hR
-    (le_max_left _ _) hY ha hheight h.1 (by dsimp only [K₁, K₀]; positivity)
-    (by dsimp only [δ]; positivity)
+  exact
+    cgl_poisson_approx_power_le (K := K₁ + K₀) (δ := δ) (Nat.cast_nonneg _) hu hR (le_max_left _ _)
+      hY ha hheight h.1
+      (by
+        dsimp only [K₁, K₀]; positivity)
+      (by
+        dsimp only [δ]; positivity)
 
 /-- Separate the length and modulus in the stationary sieve factor, and
 bound the fourth-power logarithmic factor before taking its square root. -/
 theorem cgl_card_cost_split_le (q X D : ℕ) {B E : ℝ} (hB : 0 ≤ B) :
     cglPoissonCardCost q X D 1 B E ≤
-      8 * (B * Real.sqrt E * (Real.sqrt D * (6 + 12 * Real.log X ^ 2)) *
-        (Real.sqrt (8 * Real.pi) * (3 * X + 8 * Real.sqrt (q + 1)))) := by
+      8 *
+        (B * Real.sqrt E * (Real.sqrt D * (6 + 12 * Real.log X ^ 2)) *
+          (Real.sqrt (8 * Real.pi) * (3 * X + 8 * Real.sqrt (q + 1)))) := by
   have hs : Real.sqrt (32 + 128 * Real.log X ^ 4) ≤ 6 + 12 * Real.log X ^ 2 := by
     rw [← Real.sqrt_sq (show 0 ≤ 6 + 12 * Real.log X ^ 2 by positivity)]
     apply Real.sqrt_le_sqrt
     nlinarith only [sq_nonneg (Real.log X), pow_nonneg (sq_nonneg (Real.log X)) 2]
   have hq : (0 : ℝ) ≤ (q : ℝ) + 1 := by positivity
-  have hr : Real.sqrt (6 * (X ^ 2 : ℕ) + 20 * (2 + q)) ≤
-      3 * X + 8 * Real.sqrt (q + 1) := by
+  have hr : Real.sqrt (6 * (X ^ 2 : ℕ) + 20 * (2 + q)) ≤ 3 * X + 8 * Real.sqrt (q + 1) := by
     have hx : 0 ≤ (X : ℝ) * Real.sqrt ((q : ℝ) + 1) := by positivity
     rw [← Real.sqrt_sq (show 0 ≤ 3 * (X : ℝ) + 8 * Real.sqrt (q + 1) by positivity)]
     apply Real.sqrt_le_sqrt
@@ -31054,16 +31189,16 @@ theorem cgl_card_cost_split_le (q X D : ℕ) {B E : ℝ} (hB : 0 ≤ B) :
   rw [Real.sqrt_mul (Nat.cast_nonneg D), Real.sqrt_mul (by positivity : 0 ≤ 8 * Real.pi)]
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply mul_le_mul
-  · exact mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg _)) (by positivity)
+  · exact
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg _)) (by positivity)
   · exact mul_le_mul_of_nonneg_left hr (Real.sqrt_nonneg _)
   · positivity
   · positivity
 
 /-- Bound the length logarithm by a small power of the common scale after
 separating the constant factor in the frequency envelope. -/
-theorem cgl_log_length_power_le {x M Y b a : ℝ} (hx : 0 < x) (hM : 1 ≤ M)
-    (hY : 1 ≤ Y) (hb : 0 ≤ b) (ha : 0 < a) (hcut : x ≤ M * Y ^ b) (hx₁ : 1 ≤ x) :
+theorem cgl_log_length_power_le {x M Y b a : ℝ} (hx : 0 < x) (hM : 1 ≤ M) (hY : 1 ≤ Y) (hb : 0 ≤ b)
+    (ha : 0 < a) (hcut : x ≤ M * Y ^ b) (hx₁ : 1 ≤ x) :
     6 + 12 * Real.log x ^ 2 ≤ (6 + 12 * (Real.log M + b / a) ^ 2) * Y ^ (2 * a) := by
   have hY₀ : 0 < Y := zero_lt_one.trans_le hY
   have hP := Real.one_le_rpow hY ha.le
@@ -31084,13 +31219,12 @@ theorem cgl_log_length_power_le {x M Y b a : ℝ} (hx : 0 < x) (hM : 1 ≤ M)
 
 /-- Apply the ambient-scale cutoff to the unit-count stationary cost while
 keeping its two size contributions and the explicit divisor cap. -/
-theorem cgl_card_cost_scale_le (q X D : ℕ) {B E M Y b a : ℝ}
-    (hB : 0 ≤ B) (hX : 0 < X) (hM : 1 ≤ M) (hY : 1 ≤ Y) (hb : 0 ≤ b) (ha : 0 < a)
-    (hcut : (X : ℝ) ≤ M * Y ^ b) :
+theorem cgl_card_cost_scale_le (q X D : ℕ) {B E M Y b a : ℝ} (hB : 0 ≤ B) (hX : 0 < X) (hM : 1 ≤ M)
+    (hY : 1 ≤ Y) (hb : 0 ≤ b) (ha : 0 < a) (hcut : (X : ℝ) ≤ M * Y ^ b) :
     cglPoissonCardCost q X D 1 B E ≤
-      8 * (B * Real.sqrt E *
-        (Real.sqrt D * ((6 + 12 * (Real.log M + b / a) ^ 2) * Y ^ (2 * a))) *
-        (Real.sqrt (8 * Real.pi) * (3 * (M * Y ^ b) + 8 * Real.sqrt (q + 1)))) := by
+      8 *
+        (B * Real.sqrt E * (Real.sqrt D * ((6 + 12 * (Real.log M + b / a) ^ 2) * Y ^ (2 * a))) *
+          (Real.sqrt (8 * Real.pi) * (3 * (M * Y ^ b) + 8 * Real.sqrt (q + 1)))) := by
   have hX₁ : (1 : ℝ) ≤ X := by
     have h : ((1 : ℕ) : ℝ) ≤ (X : ℝ) := Nat.cast_le.mpr hX
     simpa only [Nat.cast_one] using h
@@ -31098,71 +31232,81 @@ theorem cgl_card_cost_scale_le (q X D : ℕ) {B E M Y b a : ℝ}
   refine (cgl_card_cost_split_le q X D hB).trans ?_
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply mul_le_mul
-  · exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlog (Real.sqrt_nonneg _))
-      (by positivity)
-  · exact mul_le_mul_of_nonneg_left
-      (add_le_add (mul_le_mul_of_nonneg_left hcut (by norm_num only)) le_rfl) (Real.sqrt_nonneg _)
+  · exact
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlog (Real.sqrt_nonneg _))
+        (by positivity)
+  · exact
+      mul_le_mul_of_nonneg_left
+        (add_le_add (mul_le_mul_of_nonneg_left hcut (by norm_num only)) le_rfl) (Real.sqrt_nonneg _)
   · positivity
   · positivity
 
 /-- Apply the common-scale power estimates to the Fourier tail and to the
 combined approximation errors and the stationary main term. -/
 theorem exists_cgl_poisson_scaled_residual (w : ℝ → ℝ) (hws : ContDiff ℝ ⊤ w)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
-    ∃ (s : ℕ) (P : ℝ), 0 ≤ P ∧
-      ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
-        (_hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u)
-        (_hR : 0 ≤ R) (_hwindow : ∀ i j, |t j - t i| ≤ R)
-        (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
-        {L C D : ℝ} (_hL : 0 < L)
-        (w' : ℝ → ℂ)
-        (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
-        (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
-        (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
-        (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
-        (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
-        {k : ℕ} (_hk : 0 < k) {Y : ℝ},
-        1 ≤ Y → R / u + 2 ≤ Y → ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ Y ^ α →
-          ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
-            (∀ i j x, f i j x =
-              (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
-              let ξ (k : ℤ) := (k : ℝ) / q
-              let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
-              let X := max 1 (Y ^ ε * Q)
-              let m := Nat.log 2 ⌈X⌉₊ + 1
-              let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
-              let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
-              let δ :=
-                ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
-              let M : ℝ := 2 * (s + 2 : ℕ)
-              let Z := M * Y ^ (α + ε)
-              let F := (6 + 12 * (Real.log M + (α + ε) / a) ^ 2) * Y ^ (2 * a)
-              let mainBound :=
-                (m + 1 : ℝ) * (δ ^ 2 * (Z / (q : ℝ)) *
-                  (8 * (B * Real.sqrt E * (Real.sqrt (cglPoissonDivisorCap k ⌈X⌉₊) * F) *
-                    (Real.sqrt (8 * Real.pi) * (3 * Z + 8 * Real.sqrt (q + 1))))))
-              let K₀ := L * (48 * C + 20 * D)
-              let K₁ := L * (16 * C + 2 * D)
-              let err := Real.sqrt ((Fintype.card ι : ℝ) * ((1 + u⁻¹) * (3 + 2 / a))) *
-                (4 * (K₁ + K₀) * δ * (s + 2 : ℕ)) * Y ^ (α + ε + a / 2)
-              let g (i j : ι) (r : ZMod q) (k : ℤ) :=
-                ((q : ℝ)⁻¹ : ℝ) •
-                  ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                    fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
-              let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
-              let J (i j : ι) :=
-                dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
-              X ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
-                (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-                  (Real.sqrt mainBound + err +
-                    (Fintype.card ι : ℝ) * ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)))) ^ 2 := by
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0) {α ε η a : ℝ} (hα : 0 ≤ α)
+    (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P : ℝ),
+      0 ≤ P ∧
+        ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι] (_hq : Squarefree q)
+          (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u) (_hR : 0 ≤ R)
+          (_hwindow : ∀ i j, |t j - t i| ≤ R) (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+          {L C D : ℝ} (_hL : 0 < L) (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
+          (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) {k : ℕ} (_hk : 0 < k)
+          {Y : ℝ},
+          1 ≤ Y →
+            R / u + 2 ≤ Y →
+              ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ Y ^ α →
+                ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
+                  (∀ i j x,
+                      f i j x =
+                        (w (x / L) ^ 2 : ℝ) *
+                          Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
+                    let ξ (k : ℤ) := (k : ℝ) / q
+                    let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
+                    let X := max 1 (Y ^ ε * Q)
+                    let m := Nat.log 2 ⌈X⌉₊ + 1
+                    let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)
+                    let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
+                    let δ :=
+                      ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
+                    let M : ℝ := 2 * (s + 2 : ℕ)
+                    let Z := M * Y ^ (α + ε)
+                    let F := (6 + 12 * (Real.log M + (α + ε) / a) ^ 2) * Y ^ (2 * a)
+                    let mainBound :=
+                      (m + 1 : ℝ) *
+                        (δ ^ 2 * (Z / (q : ℝ)) *
+                          (8 *
+                            (B * Real.sqrt E * (Real.sqrt (cglPoissonDivisorCap k ⌈X⌉₊) * F) *
+                              (Real.sqrt (8 * Real.pi) * (3 * Z + 8 * Real.sqrt (q + 1))))))
+                    let K₀ := L * (48 * C + 20 * D)
+                    let K₁ := L * (16 * C + 2 * D)
+                    let err :=
+                      Real.sqrt ((Fintype.card ι : ℝ) * ((1 + u⁻¹) * (3 + 2 / a))) *
+                        (4 * (K₁ + K₀) * δ * (s + 2 : ℕ)) *
+                        Y ^ (α + ε + a / 2)
+                    let g (i j : ι) (r : ZMod q) (k : ℤ) :=
+                      ((q : ℝ)⁻¹ : ℝ) •
+                        ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
+                          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
+                    let J (i j : ι) :=
+                      dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
+                    X ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
+                      (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
+                        (Real.sqrt mainBound + err +
+                            (Fintype.card ι : ℝ) * ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)))) ^
+                          2 := by
   obtain ⟨s, P, hP, hres⟩ := exists_cgl_poisson_decaying_tail w hws hz h₁ h₂ (η := η) hα hε
   refine ⟨s, P, hP, ?_⟩
-  intro q _ ι _ hq χ t u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hiU k hk
-    Y hY hheight hscale
-  obtain ⟨f, hf, h⟩ := hres hq χ t hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hiU hk
-    hY hscale
+  intro q _ ι _ hq χ t u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hiU k hk Y hY
+    hheight hscale
+  obtain ⟨f, hf, h⟩ :=
+    hres hq χ t hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hiU hk hY hscale
   refine ⟨f, hf, ?_⟩
   intro ξ Q X m B E δ M Z F mainBound K₀ K₁ err g K J
   refine ⟨h.1, h.2.trans ?_⟩
@@ -31175,42 +31319,45 @@ theorem exists_cgl_poisson_scaled_residual (w : ℝ → ℝ) (hws : ContDiff ℝ
     dsimp only [Z, M]
     rw [mul_assoc]
     exact hceil.trans (mul_le_mul_of_nonneg_left h.1 (by norm_num only))
-  have hB : 0 ≤ B := by dsimp only [B]; positivity
+  have hB : 0 ≤ B := by
+    dsimp only [B]; positivity
   have hM : 1 ≤ M := by
     dsimp only [M]
     simp only [Nat.cast_add, Nat.cast_ofNat]
     linarith only [Nat.cast_nonneg (α := ℝ) s]
-  have hcost := cgl_card_cost_scale_le q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) (E := E)
-    hB (Nat.ceil_pos.mpr (zero_lt_one.trans_le hX)) hM hY (add_nonneg hα hε.le) ha hZ
+  have hcost :=
+    cgl_card_cost_scale_le q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) (E := E) hB
+      (Nat.ceil_pos.mpr (zero_lt_one.trans_le hX)) hM hY (add_nonneg hα hε.le) ha hZ
   apply add_le_add
   · apply Real.sqrt_le_sqrt
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     apply mul_le_mul
-    · exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hZ (Nat.cast_nonneg _))
-        (sq_nonneg _)
+    · exact
+        mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hZ (Nat.cast_nonneg _)) (sq_nonneg _)
     · exact hcost
     · unfold cglPoissonCardCost
       positivity
     · positivity
-  · exact cgl_poisson_approx_power_le (K := K₁ + K₀) (δ := δ) (Nat.cast_nonneg _) hu hR
-      (le_max_left _ _) hY ha hheight h.1 (by dsimp only [K₁, K₀]; positivity)
-      (by dsimp only [δ]; positivity)
+  · exact
+      cgl_poisson_approx_power_le (K := K₁ + K₀) (δ := δ) (Nat.cast_nonneg _) hu hR
+        (le_max_left _ _) hY ha hheight h.1
+        (by
+          dsimp only [K₁, K₀]; positivity)
+        (by
+          dsimp only [δ]; positivity)
 
 /-- Bound the dyadic row count, including its two endpoint allowances, by
 an arbitrarily small positive power of the common scale. -/
-theorem cgl_dyadic_rows_power_le {X : ℕ} {M Y b a : ℝ} (hX : 0 < X)
-    (hM : 1 ≤ M) (hY : 1 ≤ Y) (hb : 0 ≤ b) (ha : 0 < a) (hcut : (X : ℝ) ≤ M * Y ^ b) :
-    (Nat.log 2 X : ℝ) + 2 ≤
-      (2 + (Real.log M + b / a) / Real.log 2) * Y ^ a := by
+theorem cgl_dyadic_rows_power_le {X : ℕ} {M Y b a : ℝ} (hX : 0 < X) (hM : 1 ≤ M) (hY : 1 ≤ Y)
+    (hb : 0 ≤ b) (ha : 0 < a) (hcut : (X : ℝ) ≤ M * Y ^ b) :
+    (Nat.log 2 X : ℝ) + 2 ≤ (2 + (Real.log M + b / a) / Real.log 2) * Y ^ a := by
   have hY₀ : 0 < Y := zero_lt_one.trans_le hY
   have hM₀ : 0 < M := zero_lt_one.trans_le hM
   have hP := Real.one_le_rpow hY ha.le
   have hlog₂ : 0 < Real.log 2 := Real.log_pos (by norm_num only)
-  have hpow : (2 : ℝ) ^ Nat.log 2 X ≤ X := by
-    exact_mod_cast Nat.pow_log_le_self 2 hX.ne'
+  have hpow : (2 : ℝ) ^ Nat.log 2 X ≤ X := by exact_mod_cast Nat.pow_log_le_self 2 hX.ne'
   have hl := Real.log_le_log (by positivity) (hpow.trans hcut)
-  rw [Real.log_pow, Real.log_mul hM₀.ne' (Real.rpow_pos_of_pos hY₀ _).ne',
-    Real.log_rpow hY₀] at hl
+  rw [Real.log_pow, Real.log_mul hM₀.ne' (Real.rpow_pos_of_pos hY₀ _).ne', Real.log_rpow hY₀] at hl
   have h₁ := mul_le_mul_of_nonneg_left (Real.log_le_rpow_div hY₀.le ha) hb
   have h₂ := mul_le_mul_of_nonneg_left hP (Real.log_nonneg hM)
   have hh : (Nat.log 2 X : ℝ) * Real.log 2 ≤ (Real.log M + b / a) * Y ^ a := by
@@ -31225,19 +31372,18 @@ theorem cgl_dyadic_rows_power_le {X : ℕ} {M Y b a : ℝ} (hX : 0 < X)
 
 /-- The rounded product-divisor cap grows with exponent twice the cutoff exponent
 divided by the chosen divisor-power order. -/
-theorem cgl_poisson_divisor_cap_power {k X : ℕ} {M Y b : ℝ}
-    (hk : 0 < k) (hY : 1 ≤ Y) (hb : 0 ≤ b) (hcut : (X : ℝ) ≤ M * Y ^ b) :
+theorem cgl_poisson_divisor_cap_power {k X : ℕ} {M Y b : ℝ} (hk : 0 < k) (hY : 1 ≤ Y) (hb : 0 ≤ b)
+    (hcut : (X : ℝ) ≤ M * Y ^ b) :
     (cglPoissonDivisorCap k X : ℝ) ≤
-      (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^
-        (1 / (k : ℝ)) + 1) * Y ^ (2 * b / k) := by
+      (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^ (1 / (k : ℝ)) + 1) *
+        Y ^ (2 * b / k) := by
   let C : ℝ := NumberTheory.Heilbronn.divisorPowerBoundConstant k
   have hC : 0 ≤ C := Nat.cast_nonneg _
   have hY₀ : 0 < Y := zero_lt_one.trans_le hY
   have hk₀ : (0 : ℝ) ≤ k := (Nat.cast_pos.mpr hk).le
   have hp := Real.one_le_rpow hY (div_nonneg (mul_nonneg zero_le_two hb) hk₀)
   have hmul := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Nat.cast_nonneg X) hcut 2) hC
-  have hr := Real.rpow_le_rpow (by positivity : 0 ≤ C * (X : ℝ) ^ 2) hmul
-    (one_div_nonneg.mpr hk₀)
+  have hr := Real.rpow_le_rpow (by positivity : 0 ≤ C * (X : ℝ) ^ 2) hmul (one_div_nonneg.mpr hk₀)
   rw [mul_pow, ← mul_assoc, ← Real.rpow_natCast (Y ^ b), ← Real.rpow_mul hY₀.le,
     Real.mul_rpow (by positivity : 0 ≤ C * M ^ 2) (by positivity : 0 ≤ Y ^ (b * (2 : ℕ)))] at hr
   have he : (Y ^ (b * (2 : ℕ))) ^ (1 / (k : ℝ)) = Y ^ (2 * b / k) := by
@@ -31253,26 +31399,28 @@ theorem cgl_poisson_divisor_cap_power {k X : ℕ} {M Y b : ℝ}
 
 /-- Bound the product of the two dyadic row factors and the square root of
 the product-divisor cap. Both powers come from the same frequency envelope. -/
-theorem cgl_poisson_row_divisor_le {k X : ℕ} {M Y b a : ℝ} (hk : 0 < k) (hX : 0 < X)
-    (hM : 1 ≤ M) (hY : 1 ≤ Y) (hb : 0 ≤ b) (ha : 0 < a) (hcut : (X : ℝ) ≤ M * Y ^ b) :
+theorem cgl_poisson_row_divisor_le {k X : ℕ} {M Y b a : ℝ} (hk : 0 < k) (hX : 0 < X) (hM : 1 ≤ M)
+    (hY : 1 ≤ Y) (hb : 0 ≤ b) (ha : 0 < a) (hcut : (X : ℝ) ≤ M * Y ^ b) :
     ((Nat.log 2 X : ℝ) + 2) ^ 2 * Real.sqrt (cglPoissonDivisorCap k X) ≤
       (2 + (Real.log M + b / a) / Real.log 2) ^ 2 *
-        Real.sqrt (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^
-          (1 / (k : ℝ)) + 1) * Y ^ (2 * a + b / k) := by
-  let C : ℝ := ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^
-    (1 / (k : ℝ)) + 1
+        Real.sqrt
+          (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^ (1 / (k : ℝ)) + 1) *
+        Y ^ (2 * a + b / k) := by
+  let C : ℝ :=
+    ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^ (1 / (k : ℝ)) + 1
   let H := 2 + (Real.log M + b / a) / Real.log 2
-  have hC : 0 ≤ C := by dsimp only [C]; positivity
+  have hC : 0 ≤ C := by
+    dsimp only [C]; positivity
   have hY₀ : 0 < Y := zero_lt_one.trans_le hY
-  have hrow := pow_le_pow_left₀ (by positivity : 0 ≤ (Nat.log 2 X : ℝ) + 2)
-    (cgl_dyadic_rows_power_le hX hM hY hb ha hcut) 2
+  have hrow :=
+    pow_le_pow_left₀ (by positivity : 0 ≤ (Nat.log 2 X : ℝ) + 2)
+      (cgl_dyadic_rows_power_le hX hM hY hb ha hcut) 2
   have hcap := Real.sqrt_le_sqrt (cgl_poisson_divisor_cap_power hk hY hb hcut)
   change Real.sqrt (cglPoissonDivisorCap k X) ≤ Real.sqrt (C * Y ^ (2 * b / k)) at hcap
   rw [Real.sqrt_mul hC, Real.sqrt_eq_rpow (Y ^ (2 * b / k)), ← Real.rpow_mul hY₀.le,
     show (2 * b / ↑k) * (1 / 2) = b / (k : ℝ) by ring] at hcap
   refine (mul_le_mul hrow hcap (Real.sqrt_nonneg _) (by positivity)).trans_eq ?_
-  change (H * Y ^ a) ^ 2 * (Real.sqrt C * Y ^ (b / k)) =
-    H ^ 2 * Real.sqrt C * Y ^ (2 * a + b / k)
+  change (H * Y ^ a) ^ 2 * (Real.sqrt C * Y ^ (b / k)) = H ^ 2 * Real.sqrt C * Y ^ (2 * a + b / k)
   rw [mul_pow, ← Real.rpow_natCast (Y ^ a), ← Real.rpow_mul hY₀.le, Real.rpow_add hY₀]
   norm_num only [Nat.cast_ofNat]
   rw [mul_comm a 2]
@@ -31280,86 +31428,104 @@ theorem cgl_poisson_row_divisor_le {k X : ℕ} {M Y b a : ℝ} (hk : 0 < k) (hX 
 
 /-- Apply the row and divisor estimate to the stationary main term, leaving
 the original modulus and the additive energy explicit. -/
-theorem cgl_stationary_scale_factors {q k X : ℕ} {M Y b a C E δ Z F : ℝ}
-    (hk : 0 < k) (hX : 0 < X) (hM : 1 ≤ M) (hY : 1 ≤ Y) (hb : 0 ≤ b) (ha : 0 < a)
-    (hcut : (X : ℝ) ≤ M * Y ^ b) (hC : 0 ≤ C) (hZ : 0 ≤ Z) (hF : 0 ≤ F) :
+theorem cgl_stationary_scale_factors {q k X : ℕ} {M Y b a C E δ Z F : ℝ} (hk : 0 < k) (hX : 0 < X)
+    (hM : 1 ≤ M) (hY : 1 ≤ Y) (hb : 0 ≤ b) (ha : 0 < a) (hcut : (X : ℝ) ≤ M * Y ^ b) (hC : 0 ≤ C)
+    (hZ : 0 ≤ Z) (hF : 0 ≤ F) :
     let n := (Nat.log 2 X : ℝ) + 2
-    let A := δ ^ 2 * (Z / (q : ℝ)) * (8 * (C * Real.sqrt E * F *
-      (Real.sqrt (8 * Real.pi) * (3 * Z + 8 * Real.sqrt (q + 1)))))
-    n * (δ ^ 2 * (Z / (q : ℝ)) *
-      (8 * ((C * n) * Real.sqrt E * (Real.sqrt (cglPoissonDivisorCap k X) * F) *
-        (Real.sqrt (8 * Real.pi) * (3 * Z + 8 * Real.sqrt (q + 1)))))) ≤
-      A * ((2 + (Real.log M + b / a) / Real.log 2) ^ 2 *
-        Real.sqrt (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^
-          (1 / (k : ℝ)) + 1) * Y ^ (2 * a + b / k)) := by
+    let A :=
+      δ ^ 2 * (Z / (q : ℝ)) *
+        (8 * (C * Real.sqrt E * F * (Real.sqrt (8 * Real.pi) * (3 * Z + 8 * Real.sqrt (q + 1)))))
+    n *
+        (δ ^ 2 * (Z / (q : ℝ)) *
+          (8 *
+            ((C * n) * Real.sqrt E * (Real.sqrt (cglPoissonDivisorCap k X) * F) *
+              (Real.sqrt (8 * Real.pi) * (3 * Z + 8 * Real.sqrt (q + 1)))))) ≤
+      A *
+        ((2 + (Real.log M + b / a) / Real.log 2) ^ 2 *
+          Real.sqrt
+            (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^ (1 / (k : ℝ)) +
+              1) *
+          Y ^ (2 * a + b / k)) := by
   intro n A
   calc
     _ = A * (n ^ 2 * Real.sqrt (cglPoissonDivisorCap k X)) := by
       dsimp only [A]
       ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left
-      (cgl_poisson_row_divisor_le hk hX hM hY hb ha hcut) (by dsimp only [A]; positivity)
+    _ ≤ _ :=
+      mul_le_mul_of_nonneg_left (cgl_poisson_row_divisor_le hk hX hM hY hb ha hcut)
+        (by
+          dsimp only [A]; positivity)
 
 /-- Give a common-scale residual bound with the dyadic row count and the
 rounded product-divisor cap absorbed into explicit powers in the main term. -/
 theorem exists_cgl_poisson_power_residual (w : ℝ → ℝ) (hws : ContDiff ℝ ⊤ w)
-    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0)
-    {α ε η a : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) (ha : 0 < a) :
-    ∃ (s : ℕ) (P : ℝ), 0 ≤ P ∧
-      ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
-        (_hq : Squarefree q) (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u)
-        (_hR : 0 ≤ R) (_hwindow : ∀ i j, |t j - t i| ≤ R)
-        (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
-        {L C D : ℝ} (_hL : 0 < L)
-        (w' : ℝ → ℂ)
-        (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
-        (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
-        (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
-        (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
-        (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0)
-        {k : ℕ} (_hk : 0 < k) {Y : ℝ},
-        1 ≤ Y → R / u + 2 ≤ Y → ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ Y ^ α →
-          ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
-            (∀ i j x, f i j x =
-              (w (x / L) ^ 2 : ℝ) * Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
-              let ξ (k : ℤ) := (k : ℝ) / q
-              let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
-              let X := max 1 (Y ^ ε * Q)
-              let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2
-              let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
-              let δ :=
-                ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
-              let M : ℝ := 2 * (s + 2 : ℕ)
-              let Z := M * Y ^ (α + ε)
-              let F := (6 + 12 * (Real.log M + (α + ε) / a) ^ 2) * Y ^ (2 * a)
-              let H := 2 + (Real.log M + (α + ε) / a) / Real.log 2
-              let G := ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^
-                (1 / (k : ℝ)) + 1
-              let mainBound :=
-                (δ ^ 2 * (Z / (q : ℝ)) * (8 * (B * Real.sqrt E * F *
-                  (Real.sqrt (8 * Real.pi) * (3 * Z + 8 * Real.sqrt (q + 1)))))) *
-                (H ^ 2 * Real.sqrt G * Y ^ (2 * a + (α + ε) / k))
-              let K₀ := L * (48 * C + 20 * D)
-              let K₁ := L * (16 * C + 2 * D)
-              let err := Real.sqrt ((Fintype.card ι : ℝ) * ((1 + u⁻¹) * (3 + 2 / a))) *
-                (4 * (K₁ + K₀) * δ * (s + 2 : ℕ)) * Y ^ (α + ε + a / 2)
-              let g (i j : ι) (r : ZMod q) (k : ℤ) :=
-                ((q : ℝ)⁻¹ : ℝ) •
-                  ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                    fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
-              let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
-              let J (i j : ι) :=
-                dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
-              X ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
-                (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-                  (Real.sqrt mainBound + err +
-                    (Fintype.card ι : ℝ) * ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)))) ^ 2 := by
+    (hz : ∀ x ∉ Set.Icc (1 : ℝ) 2, w x = 0) (h₁ : w 1 = 0) (h₂ : w 2 = 0) {α ε η a : ℝ} (hα : 0 ≤ α)
+    (hε : 0 < ε) (ha : 0 < a) :
+    ∃ (s : ℕ) (P : ℝ),
+      0 ≤ P ∧
+        ∀ {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι] (_hq : Squarefree q)
+          (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (_hu : 0 < u) (_hR : 0 ≤ R)
+          (_hwindow : ∀ i j, |t j - t i| ≤ R) (_hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
+          {L C D : ℝ} (_hL : 0 < L) (w' : ℝ → ℂ)
+          (_hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt (fun y ↦ Complex.ofReal (w y ^ 2)) (w' x) x)
+          (_hw' : ContinuousOn w' (Set.Icc 1 2)) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+          (_hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
+          (_hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℕ)
+          (_hiU : ∀ n : ℤ, (∀ m ∈ U, (m : ℤ) ≠ n) → w ((n : ℝ) / L) = 0) {k : ℕ} (_hk : 0 < k)
+          {Y : ℝ},
+          1 ≤ Y →
+            R / u + 2 ≤ Y →
+              ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ Y ^ α →
+                ∃ (f : ι → ι → SchwartzMap ℝ ℂ),
+                  (∀ i j x,
+                      f i j x =
+                        (w (x / L) ^ 2 : ℝ) *
+                          Complex.exp ((-((t i - t j) * Real.log x) : ℝ) * Complex.I)) ∧
+                    let ξ (k : ℤ) := (k : ℝ) / q
+                    let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + (s + 2 : ℕ))
+                    let X := max 1 (Y ^ ε * Q)
+                    let B := L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2
+                    let E := (heightAdditiveEnergy Finset.univ χ t : ℝ)
+                    let δ :=
+                      ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ))
+                    let M : ℝ := 2 * (s + 2 : ℕ)
+                    let Z := M * Y ^ (α + ε)
+                    let F := (6 + 12 * (Real.log M + (α + ε) / a) ^ 2) * Y ^ (2 * a)
+                    let H := 2 + (Real.log M + (α + ε) / a) / Real.log 2
+                    let G :=
+                      ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^
+                          (1 / (k : ℝ)) +
+                        1
+                    let mainBound :=
+                      (δ ^ 2 * (Z / (q : ℝ)) *
+                          (8 *
+                            (B * Real.sqrt E * F *
+                              (Real.sqrt (8 * Real.pi) * (3 * Z + 8 * Real.sqrt (q + 1)))))) *
+                        (H ^ 2 * Real.sqrt G * Y ^ (2 * a + (α + ε) / k))
+                    let K₀ := L * (48 * C + 20 * D)
+                    let K₁ := L * (16 * C + 2 * D)
+                    let err :=
+                      Real.sqrt ((Fintype.card ι : ℝ) * ((1 + u⁻¹) * (3 + 2 / a))) *
+                        (4 * (K₁ + K₀) * δ * (s + 2 : ℕ)) *
+                        Y ^ (α + ε + a / 2)
+                    let g (i j : ι) (r : ZMod q) (k : ℤ) :=
+                      ((q : ℝ)⁻¹ : ℝ) •
+                        ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
+                          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
+                    let J (i j : ι) :=
+                      dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
+                    X ≤ (s + 2 : ℕ) * Y ^ (α + ε) ∧
+                      (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
+                        (Real.sqrt mainBound + err +
+                            (Fintype.card ι : ℝ) * ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)))) ^
+                          2 := by
   obtain ⟨s, P, hP, hres⟩ := exists_cgl_poisson_scaled_residual w hws hz h₁ h₂ (η := η) hα hε ha
   refine ⟨s, P, hP, ?_⟩
-  intro q _ ι _ hq χ t u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hiU k hk
-    Y hY hheight hscale
-  obtain ⟨f, hf, h⟩ := hres hq χ t hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hiU hk
-    hY hheight hscale
+  intro q _ ι _ hq χ t u R hu hR hwindow hsep L C D hL w' hw hw' hC hD hamp hder U hiU k hk Y hY
+    hheight hscale
+  obtain ⟨f, hf, h⟩ :=
+    hres hq χ t hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hiU hk hY hheight hscale
   refine ⟨f, hf, ?_⟩
   intro ξ Q X B E δ M Z F H G mainBound K₀ K₁ err g K J
   have hX : 1 ≤ X := le_max_left _ _
@@ -31373,15 +31539,26 @@ theorem exists_cgl_poisson_power_residual (w : ℝ → ℝ) (hws : ContDiff ℝ 
     dsimp only [M]
     simp only [Nat.cast_add, Nat.cast_ofNat]
     linarith only [Nat.cast_nonneg (α := ℝ) s]
-  have hmain := cgl_stationary_scale_factors (q := q) (C := B) (E := E) (δ := δ) (F := F)
-    (Z := Z) hk (Nat.ceil_pos.mpr (zero_lt_one.trans_le hX)) hM hY (add_nonneg hα hε.le) ha hZ
-    (by dsimp only [B]; positivity) (by dsimp only [Z, M]; positivity)
-    (by dsimp only [F]; positivity)
+  have hmain :=
+    cgl_stationary_scale_factors (q := q) (C := B) (E := E) (δ := δ) (F := F) (Z := Z) hk
+      (Nat.ceil_pos.mpr (zero_lt_one.trans_le hX)) hM hY (add_nonneg hα hε.le) ha hZ
+      (by
+        dsimp only [B]; positivity)
+      (by
+        dsimp only [Z, M]; positivity)
+      (by
+        dsimp only [F]; positivity)
   refine ⟨h.1, h.2.trans ?_⟩
   apply pow_le_pow_left₀ (by positivity)
-  exact add_le_add (add_le_add (Real.sqrt_le_sqrt (by
-    simpa only [X, Q, Z, M, F, E, δ, B, mainBound, H, G, Nat.cast_add, Nat.cast_one,
-      add_assoc, one_add_one_eq_two] using hmain)) le_rfl) le_rfl
+  exact
+    add_le_add
+      (add_le_add
+        (Real.sqrt_le_sqrt
+          (by
+            simpa only [X, Q, Z, M, F, E, δ, B, mainBound, H, G, Nat.cast_add, Nat.cast_one,
+              add_assoc, one_add_one_eq_two] using hmain))
+        le_rfl)
+      le_rfl
 
 /-- Replace the within-bin shifts by polynomial and derivative energies over
 radius-two intervals around the differences of integer height bins. -/
