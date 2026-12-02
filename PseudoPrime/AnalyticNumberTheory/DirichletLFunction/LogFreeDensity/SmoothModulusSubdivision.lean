@@ -21974,4 +21974,1166 @@ theorem exists_cgl_trace_windows_of_energy {η ω : ℝ} (hη : 0 < η) (hω : �
       _ = (A + 8 * B) * X ^ 2 * (N * Real.sqrt N) := by ring
       _ ≤ _ := le_add_of_nonneg_right hp
 
+/-- At slope scale `b`, CGL's smoothing scale `L * b / q` is positive
+and at most the height whenever the window cap is at most `q * T / L`. -/
+theorem cgl_smoothing_scale_mem {q T L b M : ℝ}
+    (hq : 0 < q) (hL : 0 < L) (hb : 0 < b) (hbM : b ≤ M) (hM : M ≤ q * T / L) :
+    L * b / q ∈ Set.Ioc (0 : ℝ) T := by
+  refine ⟨div_pos (mul_pos hL hb) hq, (div_le_iff₀ hq).2 ?_⟩
+  rw [mul_comm L b, mul_comm T q]
+  exact (le_div_iff₀ hL).1 (hbM.trans hM)
+
+/-- Apply the energy estimate to integer windows from real dyadic scales.
+Each inner slope sets both the smoothing scale and the trace denominator.
+The ratio of the window cap to the inner slope is charged to its weight. -/
+theorem exists_cgl_dyadic_trace_budget {η ω : ℝ} (hη : 0 < η) (hω : ω < 1) :
+    ∃ C A B : ℝ, 1 ≤ C ∧ 0 ≤ A ∧ 0 ≤ B ∧
+      ∀ {ι κ : Type*} {q : ℕ} [NeZero q] (W : Finset ι) (χ : ι → DirichletCharacter ℂ q)
+        (t : ι → ℝ) {T L K σ : ℝ},
+        1 ≤ T → 0 < L →
+        (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        let V := (dyadicUnitResidues q).image (fun a ↦ (a.val : ℤ))
+        let f (U : ℝ) (b : ℤ) := cutoffCorrelation W χ t U (-(b : ZMod q))
+        let S := ∑ a ∈ dyadicUnitResidues q, ∫ u : ℝ, heightCorrelationEnergy W χ t a u
+        let N := (W.card : ℝ)
+        let X := (q : ℝ) * T
+        let E := (heightAdditiveEnergy W χ t : ℝ)
+        0 ≤ K →
+        (E ≤ K * (N ^ 3 * L ^ (1 - 2 * σ) +
+          N ^ (21 / 8 : ℝ) * X ^ (1 / 4 : ℝ) * L ^ (1 - 2 * σ) +
+          Real.sqrt E * Real.sqrt N * L ^ (2 - 2 * σ)) ∨
+          (X ^ (2 / 3 : ℝ) / 2 ≤ L ∧ N ≤ X ^ (2 / 3 : ℝ) ∧
+            E ^ (1 / 8 : ℝ) * L ≤ Real.sqrt X * N ^ (5 / 8 : ℝ))) →
+        ∀ (I : Finset κ) (M a b s α : κ → ℝ),
+          let w (i : κ) := (signedSlopeWindow (a i), positiveSlopeWindow (b i),
+            Finset.Icc ⌈-(C * s i)⌉ ⌊C * s i⌋)
+          (∀ i ∈ I, 0 ≤ α i) →
+          (∀ i ∈ I, 0 < a i ∧ a i < M i ∧ 0 < b i ∧ b i < M i ∧
+            0 < s i ∧ s i < M i ∧ M i ≤ X ^ ω ∧ M i ≤ X / L) →
+          (∑ i ∈ I, α i * (L ^ 2 / ((q : ℝ) ^ 2 * b i) *
+            (Real.sqrt S * Real.sqrt (affineSlopeMoment q V V (w i) (f (L * b i / q)))))) ≤
+            (∑ i ∈ I, α i * (M i / b i)) * (X ^ η * ((A + 8 * B) * X ^ 2 * (N * Real.sqrt N) +
+              B * (K * (X * N * L ^ (3 - 2 * σ)) +
+                Real.sqrt (2 * K) * (X * N ^ 2 * L ^ (3 / 2 - σ) +
+                  X ^ (9 / 8 : ℝ) * N ^ (29 / 16 : ℝ) * L ^ (3 / 2 - σ))))) := by
+  obtain ⟨C, A, B, hC, hA, hB, h⟩ := exists_cgl_trace_windows_of_energy hη hω
+  refine ⟨C, A, B, hC, hA, hB, ?_⟩
+  intro ι κ q _ W χ t T L K σ hT hL ht hsep V f S N X E hK hE I M a b s α w hα hw
+  let U (i : κ) := L * b i / q
+  let β (i : κ) := α i * (M i / b i)
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hβ (i : κ) (hi : i ∈ I) : 0 ≤ β i := by
+    obtain ⟨_, _, hb, hbM, _, _, _, _⟩ := hw i hi
+    exact mul_nonneg (hα i hi) (div_nonneg (hb.trans hbM).le hb.le)
+  have hadm (i : κ) (hi : i ∈ I) :
+      0 < U i ∧ U i ≤ T ∧ 0 < M i ∧ M i ≤ X ^ ω ∧ M i ≤ X / L ∧
+        w i ∈ affineDyadicWindows (M i) C := by
+    obtain ⟨ha, haM, hb, hbM, hs, hsM, hp, hML⟩ := hw i hi
+    have hu := cgl_smoothing_scale_mem hq hL hb hbM.le hML
+    exact ⟨hu.1, hu.2, hb.trans hbM, hp, hML,
+      affineDyadicWindows_mem (zero_le_one.trans hC) ha haM hb hbM hs hsM⟩
+  refine le_trans (le_of_eq ?_) (h W χ t hT hL ht hsep hK hE I M U β w hβ hadm)
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  obtain ⟨_, _, hb, hbM, _, _, _, _⟩ := hw i hi
+  dsimp only [U, β]
+  field_simp [hq.ne', hb.ne', (hb.trans hbM).ne']
+  rfl
+
+/-- A nonzero integer belongs to the signed slope window at the power of two
+selected by the logarithm of its absolute value. -/
+theorem signedSlopeWindow_mem_log (j : ℤ) (hj : j ≠ 0) :
+    j ∈ signedSlopeWindow ((2 ^ Nat.log 2 j.natAbs : ℕ) : ℝ) := by
+  have h₀ : j.natAbs ≠ 0 := fun h ↦ hj (Int.natAbs_eq_zero.mp h)
+  have hL : (2 : ℕ) ^ Nat.log 2 j.natAbs ≤ j.natAbs := Nat.pow_log_le_self 2 h₀
+  have hU : j.natAbs ≤ 2 * (2 : ℕ) ^ Nat.log 2 j.natAbs := by
+    have h := Nat.lt_pow_succ_log_self (by norm_num only : 1 < 2) j.natAbs
+    rw [pow_succ, mul_comm] at h
+    exact h.le
+  have h : (j.natAbs : ℤ) ∈ positiveSlopeWindow ((2 ^ Nat.log 2 j.natAbs : ℕ) : ℝ) := by
+    apply Finset.mem_Icc.mpr
+    refine ⟨Int.ceil_le.mpr ?_, Int.le_floor.mpr ?_⟩
+    · exact_mod_cast hL
+    · exact_mod_cast hU
+  rcases Int.natAbs_eq j with he | he
+  · exact Finset.mem_union.mpr (Or.inl (he ▸ h))
+  · exact Finset.mem_union.mpr (Or.inr (Finset.mem_image.mpr ⟨_, h, he.symm⟩))
+
+/-- Assign each retained nonzero frequency triple to a single logarithmic
+block, then enlarge each fiber to the corresponding closed slope windows.
+Nonnegative summands make the enlargement an upper bound. -/
+theorem nonzero_frequency_sum_le_dyadic (F : Finset (ℤ × ℤ × ℤ))
+    (K : ℕ) (g : ℤ × ℤ × ℤ → ℝ)
+    (hg : ∀ m ∈ F, 0 ≤ g m)
+    (hF : ∀ m ∈ F, m.1 ≠ 0 ∧ m.2.1 ≠ 0 ∧ m.2.2 ≠ 0 ∧
+      m.1.natAbs ≤ K ∧ m.2.1.natAbs ≤ K ∧ m.2.2.natAbs ≤ K) :
+    let I := Finset.range (Nat.log 2 K + 1)
+    let D (i : ℕ) := signedSlopeWindow ((2 ^ i : ℕ) : ℝ)
+    ∑ m ∈ F, g m ≤ ∑ i ∈ I ×ˢ (I ×ˢ I),
+      ∑ m ∈ F.filter (fun m ↦ m ∈ D i.1 ×ˢ (D i.2.1 ×ˢ D i.2.2)), g m := by
+  classical
+  intro I D
+  let k (m : ℤ × ℤ × ℤ) :=
+    (Nat.log 2 m.1.natAbs, Nat.log 2 m.2.1.natAbs, Nat.log 2 m.2.2.natAbs)
+  have hmap : ∀ m ∈ F, k m ∈ I ×ˢ (I ×ˢ I) := by
+    intro m hm
+    obtain ⟨_, _, _, h₁, h₂, h₃⟩ := hF m hm
+    exact Finset.mem_product.mpr ⟨Finset.mem_range_succ_iff.mpr (Nat.log_mono_right (b := 2) h₁),
+      Finset.mem_product.mpr ⟨Finset.mem_range_succ_iff.mpr (Nat.log_mono_right (b := 2) h₂),
+        Finset.mem_range_succ_iff.mpr (Nat.log_mono_right (b := 2) h₃)⟩⟩
+  rw [← Finset.sum_fiberwise_of_maps_to hmap g]
+  refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
+  · intro m hm
+    obtain ⟨hm, he⟩ := Finset.mem_filter.mp hm
+    obtain ⟨h₁, h₂, h₃, _, _, _⟩ := hF m hm
+    refine Finset.mem_filter.mpr ⟨hm, ?_⟩
+    rw [← he]
+    exact Finset.mem_product.mpr ⟨signedSlopeWindow_mem_log _ h₁,
+      Finset.mem_product.mpr ⟨signedSlopeWindow_mem_log _ h₂, signedSlopeWindow_mem_log _ h₃⟩⟩
+  · intro m hm _
+    exact hg m (Finset.mem_filter.mp hm).1
+
+/-- A common bound on the dyadic blocks incurs at most the cube of the
+number of available powers of two in the retained frequency range. -/
+theorem nonzero_frequency_sum_le_log_cube (F : Finset (ℤ × ℤ × ℤ))
+    (K : ℕ) (g : ℤ × ℤ × ℤ → ℝ) (B : ℝ)
+    (hg : ∀ m ∈ F, 0 ≤ g m)
+    (hF : ∀ m ∈ F, m.1 ≠ 0 ∧ m.2.1 ≠ 0 ∧ m.2.2 ≠ 0 ∧
+      m.1.natAbs ≤ K ∧ m.2.1.natAbs ≤ K ∧ m.2.2.natAbs ≤ K)
+    (hB : ∀ i j k : ℕ, i ≤ Nat.log 2 K → j ≤ Nat.log 2 K → k ≤ Nat.log 2 K →
+      ∑ m ∈ F.filter (fun m ↦ m ∈ signedSlopeWindow ((2 ^ i : ℕ) : ℝ) ×ˢ
+        (signedSlopeWindow ((2 ^ j : ℕ) : ℝ) ×ˢ signedSlopeWindow ((2 ^ k : ℕ) : ℝ))), g m ≤ B) :
+    ∑ m ∈ F, g m ≤ ((Nat.log 2 K + 1 : ℕ) : ℝ) ^ 3 * B := by
+  classical
+  let I := Finset.range (Nat.log 2 K + 1)
+  refine (nonzero_frequency_sum_le_dyadic F K g hg hF).trans ?_
+  calc
+    _ ≤ ∑ _ ∈ I ×ˢ (I ×ˢ I), B := Finset.sum_le_sum fun i hi ↦ by
+      obtain ⟨hi, hjk⟩ := Finset.mem_product.mp hi
+      obtain ⟨hj, hk⟩ := Finset.mem_product.mp hjk
+      exact hB i.1 i.2.1 i.2.2 (Finset.mem_range_succ_iff.mp hi)
+        (Finset.mem_range_succ_iff.mp hj) (Finset.mem_range_succ_iff.mp hk)
+    _ = _ := by
+      simp only [I, Finset.sum_const, Finset.card_product, Finset.card_range, nsmul_eq_mul,
+        Nat.cast_mul]
+      ring
+
+/-- Two distinct positive-denominator ratios in the same residue class
+are separated by the modulus divided by the product of the denominators. -/
+theorem cgl_ratio_gap {q a b c d : ℕ} (hb : 0 < b) (hd : 0 < d)
+    (hub : IsUnit (b : ZMod q)) (hud : IsUnit (d : ZMod q))
+    (hmod : (a : ZMod q) * (b : ZMod q)⁻¹ = (c : ZMod q) * (d : ZMod q)⁻¹)
+    (hne : a * d ≠ c * b) :
+    (q : ℝ) / ((b : ℝ) * d) ≤ |(a : ℝ) / b - (c : ℝ) / d| := by
+  let n : ℤ := (a : ℤ) * d - (c : ℤ) * b
+  have hcross : (a : ZMod q) * d = (c : ZMod q) * b := by
+    calc
+      _ = ((a : ZMod q) * (b : ZMod q)⁻¹) * (b * d) := by
+        rw [mul_assoc, ← mul_assoc ((b : ZMod q)⁻¹), ZMod.inv_mul_of_unit _ hub, one_mul]
+      _ = _ := by
+        rw [hmod, mul_comm (b : ZMod q) (d : ZMod q), mul_assoc,
+          ← mul_assoc ((d : ZMod q)⁻¹), ZMod.inv_mul_of_unit _ hud, one_mul]
+  have hz : (n : ZMod q) = 0 := by
+    simpa only [n, Int.cast_sub, Int.cast_mul, Int.cast_natCast, sub_eq_zero] using hcross
+  have hdiv : q ∣ n.natAbs :=
+    Int.natAbs_dvd_natAbs.mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd n q).mp hz)
+  have hn : n ≠ 0 := by
+    intro he
+    apply hne
+    have hc := sub_eq_zero.mp he
+    exact_mod_cast hc
+  have hq : (q : ℤ) ≤ |n| := by
+    rw [← Int.natCast_natAbs]
+    exact_mod_cast Nat.le_of_dvd (Int.natAbs_pos.mpr hn) hdiv
+  have hqr : (q : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast hq
+  have hb' : 0 < (b : ℝ) := Nat.cast_pos.mpr hb
+  have hd' : 0 < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hp := mul_pos hb' hd'
+  have he : (a : ℝ) / b - (c : ℝ) / d = (n : ℝ) / ((b : ℝ) * d) := by
+    push_cast [n]
+    field_simp [hb'.ne', hd'.ne']
+  rw [he, abs_div, abs_of_pos hp]
+  exact div_le_div_of_nonneg_right hqr hp.le
+
+/-- Reduced ratios with denominators bounded by `B` are separated by
+`q / B²` inside each residue class. -/
+theorem cgl_reduced_ratio_gap {q a b c d B : ℕ} (hb : 0 < b) (hd : 0 < d)
+    (hbB : b ≤ B) (hdB : d ≤ B) (hab : a.Coprime b) (hcd : c.Coprime d)
+    (hub : IsUnit (b : ZMod q)) (hud : IsUnit (d : ZMod q))
+    (hmod : (a : ZMod q) * (b : ZMod q)⁻¹ = (c : ZMod q) * (d : ZMod q)⁻¹)
+    (hne : (a, b) ≠ (c, d)) :
+    (q : ℝ) / (B : ℝ) ^ 2 ≤ |(a : ℝ) / b - (c : ℝ) / d| := by
+  have hbd : a * d ≠ c * b := by
+    intro he
+    have h₁ := hab.symm.dvd_of_dvd_mul_left (show b ∣ a * d from ⟨c, he.trans (Nat.mul_comm c b)⟩)
+    have h₂ := hcd.symm.dvd_of_dvd_mul_left
+      (show d ∣ c * b from ⟨a, he.symm.trans (Nat.mul_comm a d)⟩)
+    have hb' := Nat.dvd_antisymm h₁ h₂
+    subst d
+    exact hne (Prod.ext (Nat.eq_of_mul_eq_mul_right hb he) rfl)
+  refine le_trans ?_ (cgl_ratio_gap hb hd hub hud hmod hbd)
+  refine div_le_div_of_nonneg_left (Nat.cast_nonneg q) (mul_pos (Nat.cast_pos.mpr hb)
+    (Nat.cast_pos.mpr hd)) ?_
+  rw [pow_two]
+  exact mul_le_mul (Nat.cast_le.mpr hbB) (Nat.cast_le.mpr hdB)
+    (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
+/-- Count reduced ratios in a fixed residue class and a real window.
+The multiplicity is controlled by the window radius times `B² / q`. -/
+theorem cgl_ratio_window_card {q B : ℕ} [NeZero q] {x R : ℝ} (hR : 0 ≤ R)
+    (P : Finset (ℕ × ℕ)) (a : ZMod q)
+    (hP : ∀ p ∈ P, 0 < p.2 ∧ p.2 ≤ B ∧ p.1.Coprime p.2 ∧
+      IsUnit (p.2 : ZMod q) ∧ (p.1 : ZMod q) * (p.2 : ZMod q)⁻¹ = a ∧
+      |(p.1 : ℝ) / p.2 - x| ≤ R) :
+    (P.card : ℝ) ≤ 2 * R * ((B : ℝ) ^ 2 / q) + 1 := by
+  classical
+  let D := (B : ℝ) ^ 2 / q
+  let f (p : ℕ × ℕ) := D * ((p.1 : ℝ) / p.2 - x)
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hD : 0 ≤ D := div_nonneg (sq_nonneg _) hq.le
+  have hsep (p r : ℕ × ℕ) (hp : p ∈ P) (hr : r ∈ P) (hne : p ≠ r) :
+      1 ≤ |f p - f r| := by
+    obtain ⟨hp₀, hpB, hpc, hpu, hpa, _⟩ := hP p hp
+    obtain ⟨hr₀, hrB, hrc, hru, hra, _⟩ := hP r hr
+    have hB : 0 < (B : ℝ) := Nat.cast_pos.mpr (hp₀.trans_le hpB)
+    have hg := cgl_reduced_ratio_gap hp₀ hr₀ hpB hrB hpc hrc hpu hru (hpa.trans hra.symm) hne
+    rw [show f p - f r = D * ((p.1 : ℝ) / p.2 - (r.1 : ℝ) / r.2) by
+      dsimp only [f]
+      ring, abs_mul, abs_of_nonneg hD]
+    refine (show 1 = D * ((q : ℝ) / (B : ℝ) ^ 2) by
+      dsimp only [D]
+      field_simp [hq.ne', hB.ne']).le.trans (mul_le_mul_of_nonneg_left hg hD)
+  have hinj : Set.InjOn f (↑P : Set (ℕ × ℕ)) := by
+    intro p hp r hr he
+    by_contra hne
+    have h := hsep p r hp hr hne
+    rw [he, sub_self, abs_zero] at h
+    exact (not_le_of_gt zero_lt_one) h
+  have h := height_card_le_of_separation (T := 1) (S := D * R) le_rfl
+    (mul_nonneg hD hR) (P.image f)
+    (fun y hy ↦ by
+      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hy
+      dsimp only [f]
+      rw [abs_mul, abs_of_nonneg hD]
+      exact mul_le_mul_of_nonneg_left (hP p hp).2.2.2.2.2 hD)
+    (fun y hy z hz hne ↦ by
+      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hy
+      obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hz
+      rw [one_mul]
+      exact hsep p r hp hr (fun he ↦ hne (congrArg f he)))
+  rw [Finset.card_image_of_injOn hinj, one_mul] at h
+  exact h.trans_eq (by dsimp only [D]; ring)
+
+/-- Integrals over neighborhoods of reduced ratios in one residue class
+overlap at most `1 + 2 R B² / q` times. This converts local integral
+majorants of the sampled values into a single integral. -/
+theorem cgl_ratio_integral_overlap {q B : ℕ} [NeZero q] {R : ℝ} (hR : 0 ≤ R)
+    (P : Finset (ℕ × ℕ)) (a : ZMod q)
+    (hP : ∀ p ∈ P, 0 < p.2 ∧ p.2 ≤ B ∧ p.1.Coprime p.2 ∧
+      IsUnit (p.2 : ZMod q) ∧ (p.1 : ZMod q) * (p.2 : ZMod q)⁻¹ = a)
+    (f : ℝ → ℝ) (hf : MeasureTheory.Integrable f) (hf₀ : ∀ x, 0 ≤ f x) :
+    (∑ p ∈ P, ∫ x in Set.Icc ((p.1 : ℝ) / p.2 - R) ((p.1 : ℝ) / p.2 + R), f x) ≤
+      (2 * R * ((B : ℝ) ^ 2 / q) + 1) * ∫ x : ℝ, f x := by
+  classical
+  let J (p : ℕ × ℕ) := Set.Icc ((p.1 : ℝ) / p.2 - R) ((p.1 : ℝ) / p.2 + R)
+  let Pₓ (x : ℝ) := P.filter fun p ↦ x ∈ J p
+  have hc (x : ℝ) : ((Pₓ x).card : ℝ) ≤ 2 * R * ((B : ℝ) ^ 2 / q) + 1 := by
+    refine cgl_ratio_window_card (x := x) hR (Pₓ x) a fun p hp ↦ ?_
+    obtain ⟨hp, hx⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hb, hB, hcop, hu, ha⟩ := hP p hp
+    exact ⟨hb, hB, hcop, hu, ha, abs_le.mpr
+      ⟨by linarith only [hx.2], by linarith only [hx.1]⟩⟩
+  change (∑ p ∈ P, ∫ x in J p, f x) ≤ _
+  simp only [← MeasureTheory.integral_indicator (s := J _) measurableSet_Icc]
+  rw [← MeasureTheory.integral_finsetSum P
+    (fun p _ ↦ hf.indicator (measurableSet_Icc : MeasurableSet (J p))),
+    ← MeasureTheory.integral_const_mul]
+  refine MeasureTheory.integral_mono
+    (MeasureTheory.integrable_finsetSum P fun p _ ↦ hf.indicator measurableSet_Icc)
+    (hf.const_mul _) (fun x ↦ ?_)
+  change (∑ p ∈ P, (J p).indicator f x) ≤ _
+  simp only [Set.indicator_apply, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (hc x) (hf₀ x)
+
+/-- Sum pointwise sampling estimates for a residue class, keeping the
+accumulated pointwise error and charging only the local overlap to the integral. -/
+theorem cgl_ratio_sampling_le {q B : ℕ} [NeZero q] {R C : ℝ} (hR : 0 ≤ R) (hC : 0 ≤ C)
+    (P : Finset (ℕ × ℕ)) (a : ZMod q)
+    (hP : ∀ p ∈ P, 0 < p.2 ∧ p.2 ≤ B ∧ p.1.Coprime p.2 ∧
+      IsUnit (p.2 : ZMod q) ∧ (p.1 : ZMod q) * (p.2 : ZMod q)⁻¹ = a)
+    (f : ℝ → ℝ) (hf : MeasureTheory.Integrable f) (hf₀ : ∀ x, 0 ≤ f x)
+    (g e : ℕ × ℕ → ℝ)
+    (h : ∀ p ∈ P, g p ≤ C *
+      (∫ x in Set.Icc ((p.1 : ℝ) / p.2 - R) ((p.1 : ℝ) / p.2 + R), f x) + e p) :
+    (∑ p ∈ P, g p) ≤
+      C * ((2 * R * ((B : ℝ) ^ 2 / q) + 1) * ∫ x : ℝ, f x) + ∑ p ∈ P, e p := by
+  refine (Finset.sum_le_sum h).trans ?_
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+  exact add_le_add (mul_le_mul_of_nonneg_left
+    (cgl_ratio_integral_overlap hR P a hP f hf hf₀) hC) le_rfl
+
+/-- Convolution in the logarithmic coordinate reproduces the correlation
+when the Fourier transform of the kernel is one at each sample height
+divided by `2π`. -/
+theorem heightCorrelation_log_reproduce {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ)
+    (K : SchwartzMap ℝ ℂ)
+    (hK : ∀ j ∈ W, FourierTransform.fourier (K : ℝ → ℂ) (t j / (2 * Real.pi)) = 1)
+    (a : ZMod q) (x : ℝ) :
+    (∫ v : ℝ, K v * heightCorrelation W χ t (Real.exp (x - v)) a) =
+      heightCorrelation W χ t (Real.exp x) a := by
+  let c (j : ι) := χ j a * Complex.exp (Complex.I * (t j * x : ℝ))
+  let g (j : ι) (v : ℝ) := K v * Complex.exp (Complex.I * (-(t j * v) : ℝ))
+  have hg (j : ι) : MeasureTheory.Integrable (g j) := by
+    refine K.integrable.mul_bdd (c := 1) (by fun_prop) ?_
+    exact Filter.Eventually.of_forall fun v ↦ by
+      rw [mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I]
+  have hg' (j : ι) (hj : j ∈ W) : ∫ v : ℝ, g j v = 1 := by
+    rw [← hK j hj, Real.fourier_real_eq_integral_exp_smul]
+    apply MeasureTheory.integral_congr_ae
+    refine Filter.Eventually.of_forall fun v ↦ ?_
+    dsimp only [g]
+    rw [smul_eq_mul, mul_comm (Complex.exp _)]
+    congr 2
+    push_cast
+    field_simp [Real.pi_ne_zero]
+  have he (v : ℝ) : K v * heightCorrelation W χ t (Real.exp (x - v)) a =
+      ∑ j ∈ W, c j * g j v := by
+    simp only [heightCorrelation, Real.log_exp, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    have ht : Complex.I * (t j * (x - v) : ℝ) =
+        Complex.I * (t j * x : ℝ) + Complex.I * (-(t j * v) : ℝ) := by
+      push_cast
+      ring
+    rw [ht, Complex.exp_add]
+    dsimp only [c, g]
+    ring
+  rw [show (fun v ↦ K v * heightCorrelation W χ t (Real.exp (x - v)) a) =
+    (fun v ↦ ∑ j ∈ W, c j * g j v) from funext he,
+    MeasureTheory.integral_finsetSum W (fun j _ ↦ (hg j).const_mul (c j))]
+  simp only [MeasureTheory.integral_const_mul, heightCorrelation, Real.log_exp]
+  change (∑ j ∈ W, c j * ∫ v : ℝ, g j v) = ∑ j ∈ W, c j
+  exact Finset.sum_congr rfl fun j hj ↦ by rw [hg' j hj, mul_one]
+
+/-- A radial moment bounds the mass of a Schwartz kernel outside a
+symmetric window. The order may be chosen independently of the radius. -/
+theorem schwartz_norm_tail_le_moment (K : SchwartzMap ℝ ℂ) (m : ℕ)
+    {R : ℝ} (hR : 0 < R) :
+    (∫ v in (Set.Icc (-R) R)ᶜ, ‖K v‖) ≤
+      (∫ v : ℝ, |v| ^ m * ‖K v‖) / R ^ m := by
+  let A := (Set.Icc (-R) R)ᶜ
+  have hA : MeasurableSet A := measurableSet_Icc.compl
+  have hI : MeasureTheory.Integrable (fun v : ℝ ↦ |v| ^ m * ‖K v‖) := by
+    simpa only [Real.norm_eq_abs, norm_smul, norm_pow, norm_norm,
+      abs_of_nonneg (mul_nonneg (pow_nonneg (abs_nonneg _) _) (norm_nonneg _))] using
+      (K.integrable_pow_mul MeasureTheory.volume m).norm
+  apply (le_div_iff₀ (pow_pos hR _)).2
+  rw [mul_comm, ← MeasureTheory.integral_const_mul]
+  refine (MeasureTheory.setIntegral_mono_on (K.integrable.norm.const_mul _).integrableOn
+    hI.integrableOn hA (fun v hv ↦ ?_)).trans ?_
+  · have hv' : R ≤ |v| := by
+      by_contra! h
+      exact hv (by
+        have hh := abs_lt.mp h
+        exact ⟨hh.1.le, hh.2.le⟩)
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hR.le hv' m) (norm_nonneg _)
+  · exact MeasureTheory.setIntegral_le_integral hI
+      (Filter.Eventually.of_forall fun _ ↦ mul_nonneg (pow_nonneg (abs_nonneg _) _) (norm_nonneg _))
+
+/-- Dilating the frequency cutoff compresses its inverse Fourier kernel by
+the reciprocal scale and multiplies its amplitude by the scale. -/
+theorem scaled_cutoff_inv_fourier (F : SchwartzMap ℝ ℂ) {T : ℝ} (hT : 0 < T) (v : ℝ) :
+    (FourierTransform.fourierInv (scaledSchwartzCutoff F hT.ne') : SchwartzMap ℝ ℂ) v =
+      (T : ℂ) * (FourierTransform.fourierInv F : SchwartzMap ℝ ℂ) (T * v) := by
+  rw [SchwartzMap.fourierInv_coe, SchwartzMap.fourierInv_coe,
+    Real.fourierInv_eq_fourier_neg, Real.fourierInv_eq_fourier_neg,
+    ← SchwartzMap.fourier_coe, ← SchwartzMap.fourier_coe, hybrid_fourier_exp, hybrid_fourier_exp]
+  let g (x : ℝ) := Complex.exp (-2 * (Real.pi : ℂ) * (x : ℂ) * ((-v : ℝ) : ℂ) * Complex.I) *
+    scaledSchwartzCutoff F hT.ne' x
+  change (∫ x : ℝ, g x) = _
+  have hs : (∫ x : ℝ, g x) = (T : ℂ) * ∫ y : ℝ, g (T * y) := by
+    rw [MeasureTheory.Measure.integral_comp_mul_left, abs_of_pos (inv_pos.mpr hT),
+      Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hT.ne',
+      Complex.ofReal_one, one_mul]
+  rw [hs]
+  apply congrArg ((T : ℂ) * ·)
+  apply MeasureTheory.integral_congr_ae
+  refine Filter.Eventually.of_forall fun y ↦ ?_
+  dsimp only [g]
+  rw [scaledSchwartzCutoff_apply, mul_comm T y, mul_div_cancel_right₀ _ hT.ne']
+  congr 3
+  push_cast
+  ring
+
+/-- The mass of the dilated kernel outside radius `R` is bounded by
+a fixed radial moment of the base kernel divided by `(T * R)^m`. -/
+theorem scaled_cutoff_inv_tail_le (F : SchwartzMap ℝ ℂ) (m : ℕ) {T R : ℝ}
+    (hT : 0 < T) (hR : 0 < R) :
+    let K : SchwartzMap ℝ ℂ := FourierTransform.fourierInv (scaledSchwartzCutoff F hT.ne')
+    let K₀ : SchwartzMap ℝ ℂ := FourierTransform.fourierInv F
+    (∫ v in (Set.Icc (-R) R)ᶜ, ‖K v‖) ≤
+      (∫ v : ℝ, |v| ^ m * ‖K₀ v‖) / (T * R) ^ m := by
+  intro K K₀
+  let A := (Set.Icc (-(T * R)) (T * R))ᶜ
+  let J := (Set.Icc (-R) R)ᶜ
+  have hA : MeasurableSet A := measurableSet_Icc.compl
+  have hJ : MeasurableSet J := measurableSet_Icc.compl
+  have he : J.indicator (fun v ↦ ‖K v‖) =
+      (fun v ↦ T * A.indicator (fun y ↦ ‖K₀ y‖) (T * v)) := by
+    funext v
+    have hv : T * v ∈ A ↔ v ∈ J := by
+      dsimp only [A, J]
+      simp only [Set.mem_compl_iff, Set.mem_Icc, ← mul_neg, mul_le_mul_iff_right₀ hT]
+    by_cases h : v ∈ J
+    · rw [Set.indicator_of_mem h, Set.indicator_of_mem (hv.mpr h),
+        scaled_cutoff_inv_fourier F hT, norm_mul, Complex.norm_real,
+        Real.norm_of_nonneg hT.le]
+    · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (fun h' ↦ h (hv.mp h')), mul_zero]
+  change (∫ v in J, ‖K v‖) ≤ _
+  rw [← MeasureTheory.integral_indicator hJ, he, MeasureTheory.integral_const_mul,
+    MeasureTheory.Measure.integral_comp_mul_left, abs_of_pos (inv_pos.mpr hT), smul_eq_mul,
+    ← mul_assoc, mul_inv_cancel₀ hT.ne', one_mul, MeasureTheory.integral_indicator hA]
+  exact schwartz_norm_tail_le_moment K₀ m (mul_pos hT hR)
+
+/-- The inverse Fourier transform of the scaled plateau reproduces samples
+of absolute height at most `T` and has explicit amplitude and tail bounds. -/
+theorem exists_heightCorrelation_log_kernel {T : ℝ} (hT : 0 < T) :
+    ∃ K : SchwartzMap ℝ ℂ,
+      (∀ ξ : ℝ, FourierTransform.fourier (K : ℝ → ℂ) ξ =
+        scaledSchwartzCutoff poissonUnitCutoff hT.ne' ξ) ∧
+      (∀ v : ℝ, ‖K v‖ ≤ T * ∫ y : ℝ, ‖poissonUnitCutoff y‖) ∧
+      (∀ (m : ℕ) {R : ℝ}, 0 < R →
+        (∫ v in (Set.Icc (-R) R)ᶜ, ‖K v‖) ≤
+          (∫ v : ℝ, |v| ^ m *
+            ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖) / (T * R) ^ m) ∧
+      ∀ {ι : Type*} {q : ℕ} (W : Finset ι)
+        (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ),
+        (∀ j ∈ W, |t j| ≤ T) → ∀ (a : ZMod q) (x : ℝ),
+          (∫ v : ℝ, K v * heightCorrelation W χ t (Real.exp (x - v)) a) =
+            heightCorrelation W χ t (Real.exp x) a := by
+  let F := scaledSchwartzCutoff poissonUnitCutoff hT.ne'
+  let K : SchwartzMap ℝ ℂ := FourierTransform.fourierInv F
+  have hK (ξ : ℝ) : FourierTransform.fourier (K : ℝ → ℂ) ξ = F ξ := by
+    rw [← SchwartzMap.fourier_coe]
+    exact congrArg (fun G : SchwartzMap ℝ ℂ ↦ G ξ) (FourierTransform.fourier_fourierInv_eq F)
+  refine ⟨K, hK, ?_, fun m _ hR ↦ scaled_cutoff_inv_tail_le poissonUnitCutoff m hT hR, ?_⟩
+  · intro v
+    dsimp only [K, F]
+    rw [scaled_cutoff_inv_fourier _ hT, norm_mul, Complex.norm_real, Real.norm_of_nonneg hT.le,
+      SchwartzMap.fourierInv_coe, Real.fourierInv_eq_fourier_neg]
+    exact mul_le_mul_of_nonneg_left (Real.norm_fourier_le_integral_norm _ _) hT.le
+  · intro ι q W χ t ht a x
+    refine heightCorrelation_log_reproduce W χ t K (fun j hj ↦ ?_) a x
+    rw [hK]
+    dsimp only [F]
+    rw [scaledSchwartzCutoff_apply]
+    apply (poissonUnitCutoff_spec _).2.2.2.1
+    have hπ : 1 ≤ Real.pi := (by norm_num only : (1 : ℝ) ≤ 3).trans Real.pi_gt_three.le
+    have h2π : 0 < 2 * Real.pi := mul_pos zero_lt_two Real.pi_pos
+    rw [abs_div, abs_div, abs_of_pos h2π, abs_of_pos hT, div_div]
+    apply (div_le_iff₀ (mul_pos h2π hT)).2
+    calc
+      _ ≤ T := ht j hj
+      _ ≤ Real.pi * T := le_mul_of_one_le_left hT.le hπ
+      _ = _ := by ring
+
+/-- Localize the logarithmic reproducing integral to a symmetric window.
+The tail is bounded by the kernel mass outside the window times the sample count. -/
+theorem heightCorrelation_log_local_le {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (K : SchwartzMap ℝ ℂ)
+    (hK : ∀ j ∈ W, FourierTransform.fourier (K : ℝ → ℂ) (t j / (2 * Real.pi)) = 1)
+    (a : ZMod q) (x : ℝ) {R C : ℝ}
+    (hB : ∀ v ∈ Set.Icc (-R) R, ‖K v‖ ≤ C) :
+    ‖heightCorrelation W χ t (Real.exp x) a‖ ≤
+      C * (∫ v in Set.Icc (-R) R, ‖heightCorrelation W χ t (Real.exp (x - v)) a‖) +
+        (W.card : ℝ) * ∫ v in (Set.Icc (-R) R)ᶜ, ‖K v‖ := by
+  let J := Set.Icc (-R) R
+  let g (v : ℝ) := ‖heightCorrelation W χ t (Real.exp (x - v)) a‖
+  have hc : Continuous g := by
+    simp only [g, heightCorrelation, Real.log_exp]
+    fun_prop
+  have hG (v : ℝ) : g v ≤ (W.card : ℝ) := heightCorrelation_norm_le W χ t _ a
+  have hI : MeasureTheory.Integrable (fun v ↦ ‖K v‖ * g v) :=
+    K.integrable.norm.mul_bdd hc.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun v ↦ by rw [Real.norm_of_nonneg (norm_nonneg _)]; exact hG v)
+  have hJ : MeasurableSet J := measurableSet_Icc
+  have hg : MeasureTheory.IntegrableOn g J :=
+    MeasureTheory.Measure.integrableOn_of_bounded (M := (W.card : ℝ))
+      measure_Icc_lt_top.ne hc.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun v ↦ by
+        rw [Real.norm_of_nonneg (norm_nonneg _)]
+        exact hG v)
+  calc
+    _ ≤ ∫ v : ℝ, ‖K v‖ * g v := by
+      rw [← heightCorrelation_log_reproduce W χ t K hK a x]
+      simpa only [norm_mul, g] using MeasureTheory.norm_integral_le_integral_norm
+        (fun v ↦ K v * heightCorrelation W χ t (Real.exp (x - v)) a)
+    _ = (∫ v in J, ‖K v‖ * g v) + ∫ v in Jᶜ, ‖K v‖ * g v :=
+      (MeasureTheory.integral_add_compl hJ hI).symm
+    _ ≤ _ := by
+      rw [← MeasureTheory.integral_const_mul, ← MeasureTheory.integral_const_mul]
+      exact add_le_add
+        (MeasureTheory.setIntegral_mono_on hI.integrableOn (hg.const_mul C) hJ
+          (fun v hv ↦ mul_le_mul_of_nonneg_right (hB v hv) (norm_nonneg _)))
+        (MeasureTheory.setIntegral_mono_on hI.integrableOn
+          (K.integrable.norm.const_mul _).integrableOn hJ.compl
+          (fun v _ ↦ (mul_comm _ _).le.trans (mul_le_mul_of_nonneg_right (hG v) (norm_nonneg _))))
+
+/-- Hölder's inequality on a symmetric interval bounds the cube of the
+first integral by the cubic integral times the square of the interval length. -/
+theorem integral_cube_le_interval {R : ℝ} (hR : 0 < R)
+    (g : ℝ → ℝ) (hg : Continuous g) (h₀ : ∀ x, 0 ≤ g x)
+    {B : ℝ} (hB : ∀ x, g x ≤ B) :
+    (∫ x in Set.Icc (-R) R, g x) ^ 3 ≤
+      (2 * R) ^ 2 * ∫ x in Set.Icc (-R) R, g x ^ 3 := by
+  let J := Set.Icc (-R) R
+  let μ := MeasureTheory.volume.restrict J
+  let _ : MeasureTheory.IsFiniteMeasure μ := ⟨by
+    rw [show μ Set.univ = MeasureTheory.volume J from MeasureTheory.Measure.restrict_apply_univ J]
+    exact measure_Icc_lt_top⟩
+  have hp : (3 : ℝ).HolderConjugate (3 / 2) :=
+    Real.holderConjugate_iff.mpr ⟨by norm_num only, by norm_num only⟩
+  have hf : MeasureTheory.MemLp g (ENNReal.ofReal 3) μ :=
+    MeasureTheory.memLp_of_bounded
+      (Filter.Eventually.of_forall fun x ↦ ⟨h₀ x, hB x⟩) hg.aestronglyMeasurable _
+  have hh := MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg hp
+    (Filter.Eventually.of_forall h₀) (Filter.Eventually.of_forall fun _ : ℝ ↦ zero_le_one)
+    hf (MeasureTheory.memLp_const (μ := μ) (1 : ℝ))
+  have he : μ.real Set.univ = 2 * R := by
+    rw [MeasureTheory.Measure.real_def, MeasureTheory.Measure.restrict_apply_univ,
+      Real.volume_Icc, ENNReal.toReal_ofReal (by linarith only [hR])]
+    ring
+  simp only [mul_one, Real.rpow_ofNat, Real.one_rpow, MeasureTheory.integral_const, he,
+    smul_eq_mul] at hh
+  have hh' := pow_le_pow_left₀ (MeasureTheory.integral_nonneg h₀) hh 3
+  have hpow (z r : ℝ) (hz : 0 ≤ z) : (z ^ r) ^ (3 : ℕ) = z ^ (r * 3) := by
+    rw [← Real.rpow_ofNat _ 3, ← Real.rpow_mul hz]
+  rw [mul_pow, hpow _ _ (MeasureTheory.integral_nonneg fun x ↦ pow_nonneg (h₀ x) _),
+    hpow _ _ (mul_nonneg zero_le_two hR.le)] at hh'
+  norm_num only [Real.rpow_one, Real.rpow_two] at hh'
+  exact hh'.trans_eq (mul_comm _ _)
+
+/-- The local reproducing estimate controls a cubic sample by the nearby
+cubic integral and the cube of the omitted kernel mass. -/
+theorem heightCorrelation_log_cube_le {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (K : SchwartzMap ℝ ℂ)
+    (hK : ∀ j ∈ W, FourierTransform.fourier (K : ℝ → ℂ) (t j / (2 * Real.pi)) = 1)
+    (a : ZMod q) (x : ℝ) {R C : ℝ} (hR : 0 < R) (hC : 0 ≤ C)
+    (hB : ∀ v ∈ Set.Icc (-R) R, ‖K v‖ ≤ C) :
+    ‖heightCorrelation W χ t (Real.exp x) a‖ ^ 3 ≤
+      4 * C ^ 3 * (2 * R) ^ 2 *
+        (∫ v in Set.Icc (-R) R, ‖heightCorrelation W χ t (Real.exp (x - v)) a‖ ^ 3) +
+        4 * ((W.card : ℝ) * ∫ v in (Set.Icc (-R) R)ᶜ, ‖K v‖) ^ 3 := by
+  let g (v : ℝ) := ‖heightCorrelation W χ t (Real.exp (x - v)) a‖
+  let A := C * ∫ v in Set.Icc (-R) R, g v
+  let B := (W.card : ℝ) * ∫ v in (Set.Icc (-R) R)ᶜ, ‖K v‖
+  have hA : 0 ≤ A := mul_nonneg hC (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+  have hB₀ : 0 ≤ B := mul_nonneg (Nat.cast_nonneg _)
+    (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+  have h := heightCorrelation_log_local_le W χ t K hK a x hB
+  have hAB : (A + B) ^ 3 ≤ 4 * A ^ 3 + 4 * B ^ 3 := by
+    nlinarith only [mul_nonneg (add_nonneg hA hB₀) (sq_nonneg (A - B))]
+  have hg : Continuous g := by
+    simp only [g, heightCorrelation, Real.log_exp]
+    fun_prop
+  have hi := integral_cube_le_interval hR g hg (fun _ ↦ norm_nonneg _)
+    (fun v ↦ heightCorrelation_norm_le W χ t (Real.exp (x - v)) a)
+  refine (pow_le_pow_left₀ (norm_nonneg _) h 3).trans (hAB.trans ?_)
+  refine add_le_add ?_ (le_refl (4 * B ^ 3))
+  dsimp only [A]
+  rw [mul_pow, ← mul_assoc (4 : ℝ), mul_assoc (4 * C ^ 3)]
+  exact mul_le_mul_of_nonneg_left hi (mul_nonneg (by norm_num only) (pow_nonneg hC _))
+
+/-- The scaled kernel gives a cubic sample bound with an explicit
+inverse power of the height–radius product in the residual. -/
+theorem heightCorrelation_log_cube_decay {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T R : ℝ} (hT : 0 < T) (hR : 0 < R)
+    (ht : ∀ j ∈ W, |t j| ≤ T) (a : ZMod q) (x : ℝ) (m : ℕ) :
+    let C := T * ∫ y : ℝ, ‖poissonUnitCutoff y‖
+    let D := ∫ v : ℝ, |v| ^ m *
+      ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖
+    ‖heightCorrelation W χ t (Real.exp x) a‖ ^ 3 ≤
+      4 * C ^ 3 * (2 * R) ^ 2 *
+        (∫ v in Set.Icc (-R) R, ‖heightCorrelation W χ t (Real.exp (x - v)) a‖ ^ 3) +
+        4 * ((W.card : ℝ) * (D / (T * R) ^ m)) ^ 3 := by
+  intro C D
+  obtain ⟨K, hK, hB, htail, _⟩ := exists_heightCorrelation_log_kernel.{0} hT
+  have hplateau (j : ι) (hj : j ∈ W) :
+      FourierTransform.fourier (K : ℝ → ℂ) (t j / (2 * Real.pi)) = 1 := by
+    rw [hK, scaledSchwartzCutoff_apply]
+    apply (poissonUnitCutoff_spec _).2.2.2.1
+    have hπ : 1 ≤ Real.pi := (by norm_num only : (1 : ℝ) ≤ 3).trans Real.pi_gt_three.le
+    have h2π : 0 < 2 * Real.pi := mul_pos zero_lt_two Real.pi_pos
+    rw [abs_div, abs_div, abs_of_pos h2π, abs_of_pos hT, div_div]
+    apply (div_le_iff₀ (mul_pos h2π hT)).2
+    calc
+      _ ≤ T := ht j hj
+      _ ≤ Real.pi * T := le_mul_of_one_le_left hT.le hπ
+      _ = _ := by ring
+  have hC : 0 ≤ C := mul_nonneg hT.le (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+  refine (heightCorrelation_log_cube_le W χ t K hplateau a x hR hC (fun v _ ↦ hB v)).trans ?_
+  have htail₀ : 0 ≤ ∫ v in (Set.Icc (-R) R)ᶜ, ‖K v‖ :=
+    MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _
+  gcongr
+  exact htail m hR
+
+/-- Exponentiation maps the logarithmic window to its multiplicative
+interval with the reciprocal Jacobian. -/
+theorem integral_log_window_eq (g : ℝ → ℝ) (x : ℝ) {R : ℝ} (hR : 0 ≤ R) :
+    (∫ v in Set.Icc (-R) R, g (Real.exp (x - v))) =
+      ∫ u in Set.Icc (Real.exp (x - R)) (Real.exp (x + R)), u⁻¹ * g u := by
+  have h₁ : -R ≤ R := by linarith only [hR]
+  have h₂ : x - R ≤ x - -R := by linarith only [hR]
+  rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le h₁,
+    intervalIntegral.integral_comp_sub_left (fun v ↦ g (Real.exp v)) x,
+    intervalIntegral.integral_of_le h₂, ← MeasureTheory.integral_Icc_eq_integral_Ioc,
+    sub_neg_eq_add]
+  rw [← Real.image_exp_Icc, MeasureTheory.integral_image_eq_integral_abs_deriv_smul
+    measurableSet_Icc (fun v _ ↦ Real.hasDerivAt_exp v |>.hasDerivWithinAt)
+    Real.exp_injective.injOn]
+  apply MeasureTheory.setIntegral_congr_fun measurableSet_Icc
+  intro v _
+  dsimp only
+  rw [abs_of_pos (Real.exp_pos v), smul_eq_mul, ← mul_assoc,
+    mul_inv_cancel₀ (Real.exp_ne_zero v), one_mul]
+
+/-- Bound a logarithmic window integral by an ordinary symmetric window
+integral. The lower endpoint bounds the reciprocal Jacobian. -/
+theorem integral_log_window_le (g : ℝ → ℝ) (hg : MeasureTheory.Integrable g)
+    (hg₀ : ∀ u, 0 ≤ g u) {x R y B ε : ℝ} (hR : 0 ≤ R)
+    (hy : Real.exp x = y) (hyB : y ≤ B) (hε : 0 < ε) (hlo : ε ≤ Real.exp (x - R)) :
+    let r := B * (Real.exp R - 1)
+    (∫ v in Set.Icc (-R) R, g (Real.exp (x - v))) ≤
+      ε⁻¹ * ∫ u in Set.Icc (y - r) (y + r), g u := by
+  intro r
+  let I := Set.Icc (Real.exp (x - R)) (Real.exp (x + R))
+  let J := Set.Icc (y - r) (y + r)
+  have hE : 1 ≤ Real.exp R := by rw [← Real.exp_zero]; exact Real.exp_le_exp.mpr hR
+  have hp : 0 ≤ y := hy ▸ (Real.exp_pos x).le
+  have hn : 1 - (Real.exp R)⁻¹ ≤ Real.exp R - 1 := by
+    have hq := (Real.exp_pos R)
+    have hh : (Real.exp R - 1) * Real.exp R ≥ Real.exp R - 1 :=
+      le_mul_of_one_le_right (sub_nonneg.mpr hE) hE
+    apply (le_of_mul_le_mul_right · hq)
+    rw [sub_mul, one_mul, inv_mul_cancel₀ hq.ne', sub_mul, one_mul]
+    nlinarith only [hh]
+  have hIJ : I ⊆ J := by
+    intro u hu
+    change _ ≤ u ∧ u ≤ _ at hu ⊢
+    rw [Real.exp_sub, Real.exp_add, hy] at hu
+    have hU := mul_le_mul_of_nonneg_right hyB (sub_nonneg.mpr hE)
+    have hL := mul_le_mul_of_nonneg_left hn hp
+    dsimp only [r]
+    rw [div_eq_mul_inv] at hu
+    constructor <;> linarith only [hu.1, hu.2, hU, hL]
+  have hi : MeasureTheory.IntegrableOn (fun u ↦ u⁻¹ * g u) I := by
+    refine hg.integrableOn.bdd_mul (c := ε⁻¹) (measurable_inv.aestronglyMeasurable) ?_
+    rw [MeasureTheory.ae_restrict_iff' measurableSet_Icc]
+    refine Filter.Eventually.of_forall fun u hu ↦ ?_
+    have hu₀ := hε.trans_le (hlo.trans hu.1)
+    rw [Real.norm_of_nonneg (inv_nonneg.mpr hu₀.le)]
+    exact inv_anti₀ hε (hlo.trans hu.1)
+  rw [integral_log_window_eq g x hR, ← MeasureTheory.integral_const_mul]
+  refine (MeasureTheory.setIntegral_mono_on hi (hg.const_mul ε⁻¹).integrableOn
+    measurableSet_Icc (fun u hu ↦ ?_)).trans ?_
+  · exact mul_le_mul_of_nonneg_right (inv_anti₀ hε (hlo.trans hu.1)) (hg₀ u)
+  · exact MeasureTheory.setIntegral_mono_set (hg.const_mul _).integrableOn
+      (Filter.Eventually.of_forall fun u ↦ mul_nonneg (inv_nonneg.mpr hε.le) (hg₀ u))
+      (Filter.Eventually.of_forall hIJ)
+
+/-- Positive ratios in `[1/2, 2]` retain their complete logarithmic
+neighborhood inside `[1/4, 4]` when the radius is at most `log 2`.
+The ordinary symmetric window then bounds the cubic integral. -/
+theorem heightCorrelation_cube_window_le {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) (a : ZMod q)
+    {y R : ℝ} (hy : y ∈ Set.Icc (1 / 2 : ℝ) 2) (hR : 0 ≤ R) (hR₂ : R ≤ Real.log 2) :
+    let r := 2 * (Real.exp R - 1)
+    let g := (Set.Icc (1 / 4 : ℝ) 4).indicator (fun u ↦ ‖heightCorrelation W χ t u a‖ ^ 3)
+    (∫ v in Set.Icc (-R) R, ‖heightCorrelation W χ t (Real.exp (Real.log y - v)) a‖ ^ 3) ≤
+      4 * ∫ u in Set.Icc (y - r) (y + r), g u := by
+  intro r g
+  have hy₀ : 0 < y := (by norm_num only : (0 : ℝ) < 1 / 2).trans_le hy.1
+  have he : Real.exp R ≤ 2 := by
+    simpa only [Real.exp_log zero_lt_two] using Real.exp_le_exp.mpr hR₂
+  have hdown : 1 / 4 ≤ Real.exp (Real.log y - R) := by
+    rw [Real.exp_sub, Real.exp_log hy₀]
+    apply (le_div_iff₀ (Real.exp_pos R)).2
+    linarith only [he, hy.1]
+  have hup : Real.exp (Real.log y + R) ≤ 4 := by
+    rw [Real.exp_add, Real.exp_log hy₀]
+    exact (mul_le_mul hy.2 he (Real.exp_pos R).le zero_le_two).trans_eq (by norm_num only)
+  have hgc : Measurable (fun u ↦ ‖heightCorrelation W χ t u a‖ ^ 3) := by
+    have hlog := Real.measurable_log
+    unfold heightCorrelation
+    fun_prop
+  have hg : MeasureTheory.Integrable g := by
+    apply MeasureTheory.IntegrableOn.integrable_indicator
+    · refine MeasureTheory.Measure.integrableOn_of_bounded (M := (W.card : ℝ) ^ 3)
+        measure_Icc_lt_top.ne hgc.aestronglyMeasurable ?_
+      exact Filter.Eventually.of_forall fun u ↦ by
+        rw [Real.norm_of_nonneg (pow_nonneg (norm_nonneg _) _)]
+        exact pow_le_pow_left₀ (norm_nonneg _) (heightCorrelation_norm_le W χ t u a) _
+    · exact measurableSet_Icc
+  have hg₀ (u : ℝ) : 0 ≤ g u := Set.indicator_nonneg (fun _ _ ↦ pow_nonneg (norm_nonneg _) _) u
+  have h := integral_log_window_le g hg hg₀ hR (Real.exp_log hy₀) hy.2
+    (by norm_num only : (0 : ℝ) < 1 / 4) hdown
+  refine le_trans (le_of_eq ?_) (h.trans_eq ?_)
+  · apply MeasureTheory.setIntegral_congr_fun measurableSet_Icc
+    intro v hv
+    have hv' : Real.exp (Real.log y - v) ∈ Set.Icc (1 / 4 : ℝ) 4 := by
+      exact ⟨hdown.trans (Real.exp_le_exp.mpr (sub_le_sub_left hv.2 _)),
+        (Real.exp_le_exp.mpr (by linarith only [hv.1])).trans hup⟩
+    dsimp only [g]
+    rw [Set.indicator_of_mem hv']
+  · norm_num only
+    rfl
+
+/-- A cubic sample at a positive ratio is controlled by an ordinary
+nearby integral and the explicit inverse-power tail. -/
+theorem heightCorrelation_ratio_cube_le {ι : Type*} {q : ℕ} (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T R : ℝ} (hT : 0 < T) (hR : 0 < R)
+    (hR₂ : R ≤ Real.log 2) (ht : ∀ j ∈ W, |t j| ≤ T) (a : ZMod q)
+    {y : ℝ} (hy : y ∈ Set.Icc (1 / 2 : ℝ) 2) (m : ℕ) :
+    let C := T * ∫ z : ℝ, ‖poissonUnitCutoff z‖
+    let D := ∫ v : ℝ, |v| ^ m *
+      ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖
+    let r := 2 * (Real.exp R - 1)
+    let g := (Set.Icc (1 / 4 : ℝ) 4).indicator (fun u ↦ ‖heightCorrelation W χ t u a‖ ^ 3)
+    ‖heightCorrelation W χ t y a‖ ^ 3 ≤
+      (16 * C ^ 3 * (2 * R) ^ 2) * (∫ u in Set.Icc (y - r) (y + r), g u) +
+        4 * ((W.card : ℝ) * (D / (T * R) ^ m)) ^ 3 := by
+  intro C D r g
+  have hy₀ : 0 < y := (by norm_num only : (0 : ℝ) < 1 / 2).trans_le hy.1
+  have h := heightCorrelation_log_cube_decay W χ t hT hR ht a (Real.log y) m
+  rw [Real.exp_log hy₀] at h
+  refine h.trans ?_
+  have hC : 0 ≤ C := mul_nonneg hT.le (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+  have hI := heightCorrelation_cube_window_le W χ t a hy hR.le hR₂
+  have hm := mul_le_mul_of_nonneg_left hI
+    (show 0 ≤ 4 * C ^ 3 * (2 * R) ^ 2 from by positivity)
+  exact add_le_add (hm.trans_eq (by ring)) le_rfl
+
+/-- Sum cubic correlation samples over reduced ratios in a single residue
+class. The denominator bound controls the overlap, and each sample contributes
+one copy of the explicit tail. -/
+theorem cgl_ratio_cube_sum_le {ι : Type*} {q B : ℕ} [NeZero q] (W : Finset ι)
+    (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T R : ℝ} (hT : 0 < T) (hR : 0 < R)
+    (hR₂ : R ≤ Real.log 2) (ht : ∀ j ∈ W, |t j| ≤ T) (a : ZMod q) (m : ℕ)
+    (P : Finset (ℕ × ℕ))
+    (hP : ∀ p ∈ P, 0 < p.2 ∧ p.2 ≤ B ∧ p.1.Coprime p.2 ∧
+      IsUnit (p.2 : ZMod q) ∧ (p.1 : ZMod q) * (p.2 : ZMod q)⁻¹ = a)
+    (hy : ∀ p ∈ P, (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2) :
+    let C := T * ∫ z : ℝ, ‖poissonUnitCutoff z‖
+    let D := ∫ v : ℝ, |v| ^ m *
+      ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖
+    let r := 2 * (Real.exp R - 1)
+    (∑ p ∈ P, ‖heightCorrelation W χ t ((p.1 : ℝ) / p.2) a‖ ^ 3) ≤
+      (16 * C ^ 3 * (2 * R) ^ 2) * ((2 * r * ((B : ℝ) ^ 2 / q) + 1) *
+        ∫ u in Set.Icc (1 / 4 : ℝ) 4, ‖heightCorrelation W χ t u a‖ ^ 3) +
+        (P.card : ℝ) * (4 * ((W.card : ℝ) * (D / (T * R) ^ m)) ^ 3) := by
+  intro C D r
+  let f (u : ℝ) := ‖heightCorrelation W χ t u a‖ ^ 3
+  let J := Set.Icc (1 / 4 : ℝ) 4
+  have hfm : Measurable f := by
+    have hlog := Real.measurable_log
+    dsimp only [f, heightCorrelation]
+    fun_prop
+  have hf : MeasureTheory.Integrable (J.indicator f) := by
+    refine MeasureTheory.IntegrableOn.integrable_indicator
+      (MeasureTheory.Measure.integrableOn_of_bounded (M := (W.card : ℝ) ^ 3)
+        measure_Icc_lt_top.ne hfm.aestronglyMeasurable ?_) measurableSet_Icc
+    exact Filter.Eventually.of_forall fun u ↦ by
+      dsimp only [f]
+      rw [Real.norm_of_nonneg (pow_nonneg (norm_nonneg _) _)]
+      exact pow_le_pow_left₀ (norm_nonneg _) (heightCorrelation_norm_le W χ t u a) _
+  have hr : 0 ≤ r := mul_nonneg zero_le_two (sub_nonneg.mpr
+    (Real.exp_zero ▸ Real.exp_le_exp.mpr hR.le))
+  have hC : 0 ≤ C := mul_nonneg hT.le (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+  have h := cgl_ratio_sampling_le hr (show 0 ≤ 16 * C ^ 3 * (2 * R) ^ 2 by positivity)
+    P a hP (J.indicator f) hf (Set.indicator_nonneg fun _ _ ↦ pow_nonneg (norm_nonneg _) _)
+    (fun p ↦ f ((p.1 : ℝ) / p.2)) (fun _ ↦ 4 * ((W.card : ℝ) * (D / (T * R) ^ m)) ^ 3)
+    (fun p hp ↦ heightCorrelation_ratio_cube_le W χ t hT hR hR₂ ht a (hy p hp) m)
+  simpa only [MeasureTheory.integral_indicator (show MeasurableSet J from measurableSet_Icc),
+    Finset.sum_const, nsmul_eq_mul, f] using h
+
+/-- Sum reduced-ratio samples over the unit residues and apply the wide
+cubic integral estimate. The error counts the retained pairs across all residues. -/
+theorem exists_cgl_ratio_cube_unit_sum :
+    ∃ A : ℝ, 0 ≤ A ∧
+      ∀ {ι : Type*} {q B : ℕ} [NeZero q] (W : Finset ι)
+        (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T R : ℝ},
+        0 < T → 0 < R → R ≤ Real.log 2 → (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        ∀ (m : ℕ) (P : ZMod q → Finset (ℕ × ℕ)),
+          let U := dyadicUnitResidues q
+          (∀ a ∈ U, ∀ p ∈ P a, 0 < p.2 ∧ p.2 ≤ B ∧ p.1.Coprime p.2 ∧
+            IsUnit (p.2 : ZMod q) ∧ (p.1 : ZMod q) * (p.2 : ZMod q)⁻¹ = a) →
+          (∀ a ∈ U, ∀ p ∈ P a, (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2) →
+          let C := T * ∫ z : ℝ, ‖poissonUnitCutoff z‖
+          let D := ∫ v : ℝ, |v| ^ m *
+            ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖
+          let r := 2 * (Real.exp R - 1)
+          (∑ a ∈ U, ∑ p ∈ P a, ‖heightCorrelation W χ t ((p.1 : ℝ) / p.2) a‖ ^ 3) ≤
+            (16 * C ^ 3 * (2 * R) ^ 2) * ((2 * r * ((B : ℝ) ^ 2 / q) + 1) *
+              (A * (q.totient : ℝ) * (Real.sqrt (W.card : ℝ) *
+                Real.sqrt (heightAdditiveEnergy W χ t : ℝ)))) +
+              (∑ a ∈ U, ((P a).card : ℝ)) *
+                (4 * ((W.card : ℝ) * (D / (T * R) ^ m)) ^ 3) := by
+  obtain ⟨A, hA, h⟩ := exists_heightCorrelation_wide_cube
+  refine ⟨A, hA, ?_⟩
+  intro ι q B _ W χ t T R hT hR hR₂ ht hsep m P U hP hy C D r
+  have hC : 0 ≤ C := mul_nonneg hT.le (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+  have hr : 0 ≤ r := mul_nonneg zero_le_two (sub_nonneg.mpr
+    (Real.exp_zero ▸ Real.exp_le_exp.mpr hR.le))
+  refine (Finset.sum_le_sum fun a ha ↦
+    cgl_ratio_cube_sum_le W χ t hT hR hR₂ ht a m (P a) (hP a ha) (hy a ha)).trans ?_
+  rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, ← Finset.mul_sum]
+  gcongr
+  exact h W χ t hsep
+
+/-- Cancelling a positive common factor preserves the real ratio and the
+modular ratio whenever the original denominator is a unit. -/
+private theorem cgl_ratio_cancel {q a b d : ℕ} (hd : 0 < d)
+    (ha : d ∣ a) (hb : d ∣ b) (hbu : IsUnit (b : ZMod q)) :
+    ((a / d : ℕ) : ℝ) / ((b / d : ℕ) : ℝ) = (a : ℝ) / b ∧
+      ((a / d : ℕ) : ZMod q) * (((b / d : ℕ) : ZMod q)⁻¹) =
+        (a : ZMod q) * (b : ZMod q)⁻¹ := by
+  have hR (x : ℕ) (hx : d ∣ x) : ((x / d : ℕ) : ℝ) * (d : ℝ) = x := by
+    rw [← Nat.cast_mul, Nat.div_mul_cancel hx]
+  have hZ (x : ℕ) (hx : d ∣ x) : ((x / d : ℕ) : ZMod q) * (d : ZMod q) = x := by
+    rw [← Nat.cast_mul, Nat.div_mul_cancel hx]
+  refine ⟨?_, ?_⟩
+  · rw [← hR a ha, ← hR b hb, mul_div_mul_right _ _ (Nat.cast_ne_zero.mpr hd.ne')]
+  · let br := ((b / d : ℕ) : ZMod q)
+    let ar := ((a / d : ℕ) : ZMod q)
+    have hu : IsUnit br := (ZMod.isUnit_iff_coprime _ _).2
+      ((ZMod.isUnit_iff_coprime _ _).1 hbu |>.of_dvd_left (Nat.div_dvd_of_dvd hb))
+    have hi : (d : ZMod q) * (b : ZMod q)⁻¹ = br⁻¹ := by
+      calc
+        _ = br⁻¹ * (br * (d : ZMod q) * (b : ZMod q)⁻¹) := by
+          rw [← mul_assoc br⁻¹, ← mul_assoc br⁻¹, ZMod.inv_mul_of_unit br hu, one_mul]
+        _ = _ := by
+          rw [show br * (d : ZMod q) = b from hZ b hb, ZMod.mul_inv_of_unit _ hbu, mul_one]
+    change ar * br⁻¹ = _
+    rw [← hi, ← mul_assoc, show ar * (d : ZMod q) = a from hZ a ha]
+
+/-- In the fiber of a fixed positive gcd, divide each pair by the gcd.
+The resulting map is injective and preserves both ratios, so summing
+a function of the real and modular ratios is unchanged. -/
+theorem cgl_gcd_fiber_sum {q d : ℕ} (hd : 0 < d) (F : Finset (ℕ × ℕ))
+    (hF : ∀ p ∈ F, IsUnit (p.2 : ZMod q)) (g : ℝ → ZMod q → ℝ) :
+    let S := F.filter (fun p ↦ p.1.gcd p.2 = d)
+    let P := S.image (fun p ↦ (p.1 / d, p.2 / d))
+    (∑ p ∈ S, g ((p.1 : ℝ) / p.2) ((p.1 : ZMod q) * (p.2 : ZMod q)⁻¹)) =
+      ∑ p ∈ P, g ((p.1 : ℝ) / p.2) ((p.1 : ZMod q) * (p.2 : ZMod q)⁻¹) := by
+  intro S P
+  classical
+  let f (p : ℕ × ℕ) := (p.1 / d, p.2 / d)
+  have hdvd (p : ℕ × ℕ) (hp : p ∈ S) : d ∣ p.1 ∧ d ∣ p.2 := by
+    rw [← (Finset.mem_filter.mp hp).2]
+    exact ⟨Nat.gcd_dvd_left _ _, Nat.gcd_dvd_right _ _⟩
+  have hrec (p : ℕ × ℕ) (hp : p ∈ S) : ((f p).1 * d, (f p).2 * d) = p :=
+    Prod.ext (Nat.div_mul_cancel (hdvd p hp).1) (Nat.div_mul_cancel (hdvd p hp).2)
+  have hinj : Set.InjOn f (↑S : Set (ℕ × ℕ)) := by
+    intro p hp r hr he
+    rw [← hrec p hp, ← hrec r hr, he]
+  change _ = ∑ p ∈ S.image f, _
+  rw [Finset.sum_image hinj]
+  refine Finset.sum_congr rfl fun p hp ↦ ?_
+  obtain ⟨hR, hZ⟩ := cgl_ratio_cancel hd (hdvd p hp).1 (hdvd p hp).2
+    (hF p (Finset.mem_filter.mp hp).1)
+  dsimp only [f]
+  rw [hR, hZ]
+
+/-- The gcd fiber decomposes into admissible reduced-ratio families
+indexed by the unit residues, with denominators bounded by `B / d`. -/
+theorem cgl_gcd_fiber_unit_partition {q d B : ℕ} [NeZero q] (hd : 0 < d)
+    (F : Finset (ℕ × ℕ)) (g : ℝ → ZMod q → ℝ)
+    (hF : ∀ p ∈ F, 0 < p.2 ∧ p.2 ≤ B ∧ IsUnit (p.1 : ZMod q) ∧ IsUnit (p.2 : ZMod q)
+      ∧ (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2) :
+    let S := F.filter (fun p ↦ p.1.gcd p.2 = d)
+    let P := S.image (fun p ↦ (p.1 / d, p.2 / d))
+    let U := dyadicUnitResidues q
+    let res (p : ℕ × ℕ) := (p.1 : ZMod q) * (p.2 : ZMod q)⁻¹
+    let V (a : ZMod q) := P.filter (fun p ↦ res p = a)
+    ((∑ p ∈ S, g ((p.1 : ℝ) / p.2) (res p)) =
+      ∑ a ∈ U, ∑ p ∈ V a, g ((p.1 : ℝ) / p.2) a) ∧
+    (∀ a ∈ U, ∀ p ∈ V a, 0 < p.2 ∧ p.2 ≤ B / d ∧ p.1.Coprime p.2 ∧
+      IsUnit (p.2 : ZMod q) ∧ res p = a) ∧
+    (∀ a ∈ U, ∀ p ∈ V a, (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2) := by
+  classical
+  intro S P U res V
+  have hrec (p : ℕ × ℕ) (hp : p ∈ P) :
+      0 < p.2 ∧ p.2 ≤ B / d ∧ p.1.Coprime p.2 ∧ IsUnit (p.2 : ZMod q) ∧
+        IsUnit (res p) ∧ (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2 := by
+    obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨hrF, hrd⟩ := Finset.mem_filter.mp hr
+    obtain ⟨hb, hB, hau, hbu, hratio⟩ := hF r hrF
+    have hd₁ : d ∣ r.1 := hrd ▸ Nat.gcd_dvd_left r.1 r.2
+    have hd₂ : d ∣ r.2 := hrd ▸ Nat.gcd_dvd_right r.1 r.2
+    obtain ⟨hR, hZ⟩ := cgl_ratio_cancel hd hd₁ hd₂ hbu
+    have hcop := Nat.coprime_div_gcd_div_gcd (Nat.gcd_pos_of_pos_right r.1 hb)
+    rw [hrd] at hcop
+    refine ⟨Nat.div_pos (Nat.le_of_dvd hb hd₂) hd, Nat.div_le_div_right hB, hcop,
+      (ZMod.isUnit_iff_coprime _ _).2
+        ((ZMod.isUnit_iff_coprime _ _).1 hbu |>.of_dvd_left (Nat.div_dvd_of_dvd hd₂)), ?_, ?_⟩
+    · change IsUnit (((r.1 / d : ℕ) : ZMod q) * (((r.2 / d : ℕ) : ZMod q)⁻¹))
+      rw [hZ]
+      exact hau.mul ⟨⟨_, _, ZMod.inv_mul_of_unit _ hbu, ZMod.mul_inv_of_unit _ hbu⟩, rfl⟩
+    · change ((r.1 / d : ℕ) : ℝ) / ((r.2 / d : ℕ) : ℝ) ∈ _
+      rw [hR]
+      exact hratio
+  have hmap (p : ℕ × ℕ) (hp : p ∈ P) : res p ∈ U := by
+    obtain ⟨u, hu⟩ := (hrec p hp).2.2.2.2.1
+    exact Finset.mem_image.mpr ⟨u, Finset.mem_univ _, hu⟩
+  refine ⟨?_, ?_, ?_⟩
+  · refine (cgl_gcd_fiber_sum hd F (fun p hp ↦ (hF p hp).2.2.2.1) g).trans ?_
+    rw [← Finset.sum_fiberwise_of_maps_to hmap]
+    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun p hp ↦ ?_
+    change g ((p.1 : ℝ) / p.2) (res p) = _
+    rw [(Finset.mem_filter.mp hp).2]
+  · intro a _ p hp
+    obtain ⟨hp, ha⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hpos, hb, hc, hu, _, _⟩ := hrec p hp
+    exact ⟨hpos, hb, hc, hu, ha⟩
+  · exact fun a _ p hp ↦ (hrec p (Finset.mem_filter.mp hp).1).2.2.2.2.2
+
+/-- Apply the discrete cubic correlation estimate to a fixed gcd fiber.
+The denominator cap drops from `B` to `B / d`, and the error counts
+exactly the original pairs in the fiber. -/
+theorem exists_cgl_gcd_fiber_cube_bound :
+    ∃ A : ℝ, 0 ≤ A ∧
+      ∀ {ι : Type*} {q B d : ℕ} [NeZero q] (W : Finset ι)
+        (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T R : ℝ},
+        0 < T → 0 < R → R ≤ Real.log 2 → (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        0 < d → ∀ (m : ℕ) (F : Finset (ℕ × ℕ)),
+          (∀ p ∈ F, 0 < p.2 ∧ p.2 ≤ B ∧ IsUnit (p.1 : ZMod q) ∧ IsUnit (p.2 : ZMod q)
+            ∧ (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2) →
+          let S := F.filter (fun p ↦ p.1.gcd p.2 = d)
+          let C := T * ∫ z : ℝ, ‖poissonUnitCutoff z‖
+          let D := ∫ v : ℝ, |v| ^ m *
+            ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖
+          let r := 2 * (Real.exp R - 1)
+          (∑ p ∈ S, ‖heightCorrelation W χ t ((p.1 : ℝ) / p.2)
+            ((p.1 : ZMod q) * (p.2 : ZMod q)⁻¹)‖ ^ 3) ≤
+            (16 * C ^ 3 * (2 * R) ^ 2) * ((2 * r * (((B / d : ℕ) : ℝ) ^ 2 / q) + 1) *
+              (A * (q.totient : ℝ) * (Real.sqrt (W.card : ℝ) *
+                Real.sqrt (heightAdditiveEnergy W χ t : ℝ)))) +
+              (S.card : ℝ) * (4 * ((W.card : ℝ) * (D / (T * R) ^ m)) ^ 3) := by
+  obtain ⟨A, hA, h⟩ := exists_cgl_ratio_cube_unit_sum
+  refine ⟨A, hA, ?_⟩
+  intro ι q B d _ W χ t T R hT hR hR₂ ht hsep hd m F hF S C D r
+  let P := S.image (fun p ↦ (p.1 / d, p.2 / d))
+  let V (a : ZMod q) := P.filter (fun p ↦ (p.1 : ZMod q) * (p.2 : ZMod q)⁻¹ = a)
+  obtain ⟨hs, hV, hy⟩ := cgl_gcd_fiber_unit_partition hd F
+    (fun y a ↦ ‖heightCorrelation W χ t y a‖ ^ 3) hF
+  have hc := (cgl_gcd_fiber_unit_partition hd F (fun (_ : ℝ) (_ : ZMod q) ↦ (1 : ℝ)) hF).1
+  have hcard : (S.card : ℝ) = ∑ a ∈ dyadicUnitResidues q, ((V a).card : ℝ) := by
+    simpa only [Finset.sum_const, nsmul_eq_mul, mul_one] using hc
+  rw [hs, hcard]
+  exact h W χ t hT hR hR₂ ht hsep m V hV hy
+
+/-- Summing the reduced denominator caps over positive gcds costs only
+a bounded inverse-square sum. -/
+private theorem cgl_gcd_overlap_sum (B G : ℕ) {q r : ℝ} (hq : 0 < q) (hr : 0 ≤ r) :
+    (∑ d ∈ Finset.Icc 1 G, (2 * r * (((B / d : ℕ) : ℝ) ^ 2 / q) + 1)) ≤
+      (G : ℝ) + 4 * r * (B : ℝ) ^ 2 / q := by
+  have hI : Finset.Icc 1 G = Finset.Ioo 0 (G + 1) := by
+    ext d
+    simp only [Finset.mem_Icc, Finset.mem_Ioo, Nat.lt_succ_iff, Nat.one_le_iff_ne_zero,
+      Nat.pos_iff_ne_zero]
+  have hs : (∑ d ∈ Finset.Icc 1 G, ((d : ℝ) ^ 2)⁻¹) ≤ 2 := by
+    rw [hI]
+    simpa only [Nat.cast_zero, zero_add, div_one] using
+      (sum_Ioo_inv_sq_le (α := ℝ) 0 (G + 1))
+  let c := 2 * r * (B : ℝ) ^ 2 / q
+  have hc : 0 ≤ c := div_nonneg (mul_nonneg (mul_nonneg zero_le_two hr) (sq_nonneg _)) hq.le
+  have hd (d : ℕ) :
+      2 * r * (((B / d : ℕ) : ℝ) ^ 2 / q) ≤ c * ((d : ℝ) ^ 2)⁻¹ := by
+    calc
+      _ ≤ 2 * r * (((B : ℝ) / d) ^ 2 / q) :=
+        mul_le_mul_of_nonneg_left
+          (div_le_div_of_nonneg_right
+            (pow_le_pow_left₀ (Nat.cast_nonneg _) Nat.cast_div_le 2) hq.le)
+          (mul_nonneg zero_le_two hr)
+      _ = _ := by dsimp only [c]; rw [div_pow]; ring
+  refine (Finset.sum_le_sum fun d _ ↦ add_le_add (hd d) le_rfl).trans ?_
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, mul_one,
+    Nat.card_Icc, Nat.add_sub_cancel]
+  refine (add_le_add (mul_le_mul_of_nonneg_left hs hc) le_rfl).trans_eq ?_
+  dsimp only [c]
+  ring
+
+/-- Sum the cubic sample estimates over gcds at most the cutoff.
+The inverse-square overlap is summed once, and the tail is counted once
+for each retained original pair. -/
+theorem exists_cgl_small_gcd_cube_bound :
+    ∃ A : ℝ, 0 ≤ A ∧
+      ∀ {ι : Type*} {q B G : ℕ} [NeZero q] (W : Finset ι)
+        (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T R : ℝ},
+        0 < T → 0 < R → R ≤ Real.log 2 → (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        ∀ (m : ℕ) (F : Finset (ℕ × ℕ)),
+          (∀ p ∈ F, 0 < p.2 ∧ p.2 ≤ B ∧ IsUnit (p.1 : ZMod q) ∧ IsUnit (p.2 : ZMod q)
+            ∧ (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2) →
+          let S := F.filter (fun p ↦ p.1.gcd p.2 ≤ G)
+          let C := T * ∫ z : ℝ, ‖poissonUnitCutoff z‖
+          let D := ∫ v : ℝ, |v| ^ m *
+            ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖
+          let r := 2 * (Real.exp R - 1)
+          (∑ p ∈ S, ‖heightCorrelation W χ t ((p.1 : ℝ) / p.2)
+            ((p.1 : ZMod q) * (p.2 : ZMod q)⁻¹)‖ ^ 3) ≤
+            (16 * C ^ 3 * (2 * R) ^ 2) * (((G : ℝ) + 4 * r * (B : ℝ) ^ 2 / q) *
+              (A * (q.totient : ℝ) * (Real.sqrt (W.card : ℝ) *
+                Real.sqrt (heightAdditiveEnergy W χ t : ℝ)))) +
+              (S.card : ℝ) * (4 * ((W.card : ℝ) * (D / (T * R) ^ m)) ^ 3) := by
+  obtain ⟨A, hA, h⟩ := exists_cgl_gcd_fiber_cube_bound
+  refine ⟨A, hA, ?_⟩
+  intro ι q B G _ W χ t T R hT hR hR₂ ht hsep m F hF S C D r
+  let I := Finset.Icc 1 G
+  let k (p : ℕ × ℕ) := p.1.gcd p.2
+  let f (p : ℕ × ℕ) := ‖heightCorrelation W χ t ((p.1 : ℝ) / p.2)
+    ((p.1 : ZMod q) * (p.2 : ZMod q)⁻¹)‖ ^ 3
+  have hmap : ∀ p ∈ S, k p ∈ I := by
+    intro p hp
+    obtain ⟨hpF, hpG⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_Icc.mpr ⟨Nat.gcd_pos_of_pos_right _ (hF p hpF).1, hpG⟩
+  have hcard : (∑ d ∈ I, (((S.filter fun p ↦ k p = d).card : ℕ) : ℝ)) = S.card := by
+    simpa only [Finset.sum_const, nsmul_eq_mul, mul_one] using
+      Finset.sum_fiberwise_of_maps_to hmap (fun _ ↦ (1 : ℝ))
+  change (∑ p ∈ S, f p) ≤ _
+  rw [← Finset.sum_fiberwise_of_maps_to hmap f]
+  refine (Finset.sum_le_sum fun d hd ↦ h W χ t hT hR hR₂ ht hsep
+    (Finset.mem_Icc.mp hd).1 m S (fun p hp ↦ hF p (Finset.mem_filter.mp hp).1)).trans ?_
+  rw [Finset.sum_add_distrib, ← Finset.sum_mul, hcard, ← Finset.mul_sum, ← Finset.sum_mul]
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hr : 0 ≤ r := mul_nonneg zero_le_two (sub_nonneg.mpr
+    (Real.exp_zero ▸ Real.exp_le_exp.mpr hR.le))
+  have hC : 0 ≤ C := mul_nonneg hT.le (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+  gcongr
+  exact cgl_gcd_overlap_sum B G hq hr
+
+/-- The radius `1 / (2T)` lies in the logarithmic sampling range, and
+its corresponding ordinary radius is at most `2 / T`. -/
+private theorem cgl_sampling_radius {T : ℝ} (hT : 1 ≤ T) :
+    let R := 1 / (2 * T)
+    0 < R ∧ R ≤ Real.log 2 ∧ 2 * (Real.exp R - 1) ≤ 2 / T := by
+  intro R
+  have ht := zero_lt_one.trans_le hT
+  have hR : 0 < R := div_pos zero_lt_one (mul_pos zero_lt_two ht)
+  have hhalf : R ≤ 1 / 2 := by
+    dsimp only [R]
+    exact div_le_div_of_nonneg_left zero_le_one zero_lt_two
+      (le_mul_of_one_le_right zero_le_two hT)
+  have hlog : (1 / 2 : ℝ) ≤ Real.log 2 := by
+    have h := Real.one_sub_inv_le_log_of_pos (show (0 : ℝ) < 2 by norm_num only)
+    norm_num only at h ⊢
+    exact h
+  refine ⟨hR, hhalf.trans hlog, ?_⟩
+  have hR₁ : R < 1 := hhalf.trans_lt (by norm_num only)
+  have he := Real.exp_bound_div_one_sub_of_interval hR.le hR₁
+  have hbound : 1 / (1 - R) ≤ 1 + 2 * R := by
+    apply (div_le_iff₀ (sub_pos.mpr hR₁)).2
+    nlinarith only [mul_nonneg hR.le (show 0 ≤ 1 - 2 * R by linarith only [hhalf])]
+  have hcalc : 4 * R = 2 / T := by
+    dsimp only [R]
+    field_simp [ht.ne']
+    ring
+  rw [← hcalc]
+  linarith only [he.trans hbound]
+
+/-- Fix the sampling radius at the reciprocal height scale and enlarge
+the frequency plateau by a factor `P`. The overlap contributes
+`q T G + 8 B²`, and the tail decays as an arbitrary inverse power of `P/2`. -/
+theorem exists_cgl_small_gcd_scaled_bound :
+    ∃ A : ℝ, 0 ≤ A ∧
+      ∀ {ι : Type*} {q B G : ℕ} [NeZero q] (W : Finset ι)
+        (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T P : ℝ},
+        1 ≤ T → 1 ≤ P → (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        ∀ (m : ℕ) (F : Finset (ℕ × ℕ)),
+          (∀ p ∈ F, 0 < p.2 ∧ p.2 ≤ B ∧ IsUnit (p.1 : ZMod q) ∧ IsUnit (p.2 : ZMod q)
+            ∧ (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2) →
+          let S := F.filter (fun p ↦ p.1.gcd p.2 ≤ G)
+          let D := ∫ v : ℝ, |v| ^ m *
+            ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖
+          (∑ p ∈ S, ‖heightCorrelation W χ t ((p.1 : ℝ) / p.2)
+            ((p.1 : ZMod q) * (p.2 : ZMod q)⁻¹)‖ ^ 3) ≤
+            A * P ^ 3 * ((q : ℝ) * T * G + 8 * (B : ℝ) ^ 2) *
+              (Real.sqrt (W.card : ℝ) * Real.sqrt (heightAdditiveEnergy W χ t : ℝ)) +
+              (S.card : ℝ) * (4 * ((W.card : ℝ) * (D / (P / 2) ^ m)) ^ 3) := by
+  obtain ⟨A, hA, h⟩ := exists_cgl_small_gcd_cube_bound
+  let K := ∫ z : ℝ, ‖poissonUnitCutoff z‖
+  have hK : 0 ≤ K := MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _
+  refine ⟨16 * K ^ 3 * A, by positivity, ?_⟩
+  intro ι q B G _ W χ t T P hT hP ht hsep m F hF S D
+  let R := 1 / (2 * T)
+  let H := T * P
+  let J := Real.sqrt (W.card : ℝ) * Real.sqrt (heightAdditiveEnergy W χ t : ℝ)
+  have ht₀ := zero_lt_one.trans_le hT
+  have hH : 0 < H := mul_pos ht₀ (zero_lt_one.trans_le hP)
+  obtain ⟨hR, hR₂, hr⟩ := cgl_sampling_radius hT
+  have hHt (j : ι) (hj : j ∈ W) : |t j| ≤ H :=
+    (ht j hj).trans (le_mul_of_one_le_right ht₀.le hP)
+  have hraw := h (G := G) W χ t hH hR hR₂ hHt hsep m F hF
+  have hp : H * R = P / 2 := by
+    dsimp only [H, R]
+    field_simp [ht₀.ne']
+  change _ ≤ 16 * (H * K) ^ 3 * (2 * R) ^ 2 *
+    (((G : ℝ) + 4 * (2 * (Real.exp R - 1)) * (B : ℝ) ^ 2 / q) *
+      (A * (q.totient : ℝ) * J)) + (S.card : ℝ) *
+        (4 * ((W.card : ℝ) * (D / (H * R) ^ m)) ^ 3) at hraw
+  rw [hp] at hraw
+  refine hraw.trans ?_
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hφ : (q.totient : ℝ) ≤ q := Nat.cast_le.mpr (Nat.totient_le q)
+  have hj : 0 ≤ J := mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  refine add_le_add ?_ le_rfl
+  calc
+    _ ≤ 16 * (H * K) ^ 3 * (2 * R) ^ 2 *
+        (((G : ℝ) + 4 * (2 / T) * (B : ℝ) ^ 2 / q) * (A * (q : ℝ) * J)) := by gcongr
+    _ = _ := by
+      dsimp only [H, R]
+      field_simp [ht₀.ne', hq.ne']
+      ring
+
+/-- At the balanced gcd cutoff the contribution of the small gcds is
+controlled by the square of the denominator cap, with the explicit sampling tail. -/
+theorem exists_cgl_balanced_gcd_bound :
+    ∃ A : ℝ, 0 ≤ A ∧
+      ∀ {ι : Type*} {q B : ℕ} [NeZero q] (W : Finset ι)
+        (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {T P : ℝ},
+        1 ≤ T → 1 ≤ P → (∀ j ∈ W, |t j| ≤ T) →
+        (∀ i ∈ W, ∀ j ∈ W, i ≠ j → χ i = χ j → 1 ≤ |t i - t j|) →
+        ∀ (m : ℕ) (F : Finset (ℕ × ℕ)),
+          (∀ p ∈ F, 0 < p.2 ∧ p.2 ≤ B ∧ IsUnit (p.1 : ZMod q) ∧ IsUnit (p.2 : ZMod q)
+            ∧ (p.1 : ℝ) / p.2 ∈ Set.Icc (1 / 2 : ℝ) 2) →
+          let G := ⌊(B : ℝ) ^ 2 / ((q : ℝ) * T)⌋₊
+          let S := F.filter (fun p ↦ p.1.gcd p.2 ≤ G)
+          let D := ∫ v : ℝ, |v| ^ m *
+            ‖(FourierTransform.fourierInv poissonUnitCutoff : SchwartzMap ℝ ℂ) v‖
+          (∑ p ∈ S, ‖heightCorrelation W χ t ((p.1 : ℝ) / p.2)
+            ((p.1 : ZMod q) * (p.2 : ZMod q)⁻¹)‖ ^ 3) ≤
+            A * P ^ 3 * (B : ℝ) ^ 2 *
+              (Real.sqrt (W.card : ℝ) * Real.sqrt (heightAdditiveEnergy W χ t : ℝ)) +
+              (S.card : ℝ) * (4 * ((W.card : ℝ) * (D / (P / 2) ^ m)) ^ 3) := by
+  obtain ⟨A, hA, h⟩ := exists_cgl_small_gcd_scaled_bound
+  refine ⟨9 * A, mul_nonneg (by norm_num only) hA, ?_⟩
+  intro ι q B _ W χ t T P hT hP ht hsep m F hF G S D
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hqt := mul_pos hq (zero_lt_one.trans_le hT)
+  have hG : (q : ℝ) * T * G ≤ (B : ℝ) ^ 2 := by
+    rw [mul_comm]
+    exact (le_div_iff₀ hqt).1 (Nat.floor_le (div_nonneg (sq_nonneg _) hqt.le))
+  refine (h (G := G) W χ t hT hP ht hsep m F hF).trans ?_
+  refine add_le_add ?_ le_rfl
+  calc
+    _ ≤ A * P ^ 3 * (9 * (B : ℝ) ^ 2) *
+        (Real.sqrt (W.card : ℝ) * Real.sqrt (heightAdditiveEnergy W χ t : ℝ)) := by
+      have hg : (q : ℝ) * T * G + 8 * (B : ℝ) ^ 2 ≤ 9 * (B : ℝ) ^ 2 := by
+        linarith only [hG]
+      gcongr
+    _ = _ := by ring
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
