@@ -70,32 +70,31 @@ public theorem signed_zero_sum_le_of_phase {ι : Type*} (s : Set ι) (z : ι →
 corresponding quadratic cutoff coefficients for the K186 forward slope. -/
 private theorem k186_phase_target_slack :
     (3 / 8 - 1 / 23000 : ℝ) ^ 2 < (0.7216056623106 : ℝ) ^ 2 * 0.269999 ∧
-    (3 / 8 - 1 / 70 : ℝ) ^ 2 < (0.7216056623106 : ℝ) ^ 2 * 0.2499 := by
+      (3 / 8 - 1 / 70 : ℝ) ^ 2 < (0.7216056623106 : ℝ) ^ 2 * 0.2499 := by
   constructor <;> norm_num only
 
 /-- At each proposed cutoff, the K186 forward slope exceeds the conductor
 slope reduced by the corresponding target phase surplus. -/
 public theorem k186_phase_target_slopes :
     (3 / 8 - 1 / 23000 : ℝ) < 0.7216056623106 * Real.sqrt 0.269999 ∧
-    (3 / 8 - 1 / 70 : ℝ) < 0.7216056623106 * Real.sqrt 0.2499 := by
+      (3 / 8 - 1 / 70 : ℝ) < 0.7216056623106 * Real.sqrt 0.2499 := by
   have hs (c η : ℝ) (hc : 0 ≤ c) (hη : 0 ≤ 3 / 8 - η)
-      (h : (3 / 8 - η) ^ 2 < (0.7216056623106 : ℝ) ^ 2 * c) :
-      3 / 8 - η < 0.7216056623106 * Real.sqrt c := by
+    (h : (3 / 8 - η) ^ 2 < (0.7216056623106 : ℝ) ^ 2 * c) :
+    3 / 8 - η < 0.7216056623106 * Real.sqrt c := by
     apply (sq_lt_sq₀ hη (mul_nonneg (by norm_num only) (Real.sqrt_nonneg c))).1
     rw [mul_pow, Real.sq_sqrt hc]
     exact h
-  exact ⟨hs _ _ (by norm_num only) (by norm_num only) k186_phase_target_slack.1,
-    hs _ _ (by norm_num only) (by norm_num only) k186_phase_target_slack.2⟩
+  exact
+    ⟨hs _ _ (by norm_num only) (by norm_num only) k186_phase_target_slack.1,
+      hs _ _ (by norm_num only) (by norm_num only) k186_phase_target_slack.2⟩
 
 private theorem log_square_error_eventually_lt {A C : ℝ} (hA : 0 < A) :
     ∃ L₀ : ℝ, ∀ L ≥ L₀, C * Real.log L ^ 2 < A * L := by
-  have hbase : Asymptotics.IsLittleO Filter.atTop
-      (fun L : ℝ ↦ Real.log L ^ 2) (fun L : ℝ ↦ L) := by
+  have hbase : Asymptotics.IsLittleO Filter.atTop (fun L : ℝ ↦ Real.log L ^ 2) (fun L : ℝ ↦ L) := by
     simpa only [Real.rpow_two, Real.rpow_one] using
       (isLittleO_log_rpow_rpow_atTop (s := 1) 2 one_pos)
   have h := (hbase.const_mul_left C).bound (half_pos hA)
-  have hpos : Filter.Eventually (fun L : ℝ ↦ 0 < L) Filter.atTop :=
-    Filter.eventually_gt_atTop 0
+  have hpos : Filter.Eventually (fun L : ℝ ↦ 0 < L) Filter.atTop := Filter.eventually_gt_atTop 0
   apply Filter.eventually_atTop.mp
   filter_upwards [h, hpos] with L hL hp
   have hb := (le_abs_self (C * Real.log L ^ 2)).trans hL
@@ -104,18 +103,15 @@ private theorem log_square_error_eventually_lt {A C : ℝ} (hA : 0 < A) :
 
 /-- A positive phase-reduced slope gap eventually absorbs any fixed
 logarithm-squared error in the scalar witness comparison. -/
-public theorem phase_slope_eventual_comparison {α c η C : ℝ}
-    (h : 3 / 8 - η < α * Real.sqrt c) :
-    ∃ L₀ : ℝ, ∀ L ≥ L₀,
-      (3 / 8 - η) * L + C * Real.log L ^ 2 < (α * Real.sqrt c) * L := by
+public theorem phase_slope_eventual_comparison {α c η C : ℝ} (h : 3 / 8 - η < α * Real.sqrt c) :
+    ∃ L₀ : ℝ, ∀ L ≥ L₀, (3 / 8 - η) * L + C * Real.log L ^ 2 < (α * Real.sqrt c) * L := by
   obtain ⟨L₀, hL₀⟩ := log_square_error_eventually_lt (C := C) (sub_pos.mpr h)
   refine ⟨L₀, fun L hL ↦ ?_⟩
   have hb := hL₀ L hL
   rw [sub_mul] at hb
   linarith only [hb]
 
-private theorem log_sq_le_sqrt_mul {L : ℝ} (hL : 1 ≤ L) :
-    Real.log L ^ 2 ≤ 16 * Real.sqrt L := by
+private theorem log_sq_le_sqrt_mul {L : ℝ} (hL : 1 ≤ L) : Real.log L ^ 2 ≤ 16 * Real.sqrt L := by
   have hp : 0 < L := zero_lt_one.trans_le hL
   have hq := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr (Real.sqrt_pos.mpr hp))
   rw [Real.log_sqrt (Real.sqrt_nonneg L), Real.log_sqrt hp.le] at hq
@@ -127,12 +123,10 @@ private theorem log_sq_le_sqrt_mul {L : ℝ} (hL : 1 ≤ L) :
 
 /-- A logarithm-squared error with nonnegative coefficient `C` is absorbed
 by the positive linear margin `A` from `(32 * C / A)^2` onward, for `L ≥ 1`. -/
-public theorem phase_explicit_error_bound {A C L : ℝ} (hA : 0 < A) (hC : 0 ≤ C)
-    (hL : 1 ≤ L) (hstart : (32 * C / A) ^ 2 ≤ L) :
-    C * Real.log L ^ 2 < A * L := by
+public theorem phase_explicit_error_bound {A C L : ℝ} (hA : 0 < A) (hC : 0 ≤ C) (hL : 1 ≤ L)
+    (hstart : (32 * C / A) ^ 2 ≤ L) : C * Real.log L ^ 2 < A * L := by
   have hroot : 32 * C / A ≤ Real.sqrt L := by
-    apply (sq_le_sq₀ (div_nonneg (mul_nonneg (by norm_num only) hC) hA.le)
-      (Real.sqrt_nonneg L)).mp
+    apply (sq_le_sq₀ (div_nonneg (mul_nonneg (by norm_num only) hC) hA.le) (Real.sqrt_nonneg L)).mp
     rw [Real.sq_sqrt (zero_le_one.trans hL)]
     exact hstart
   have hmul := (div_le_iff₀ hA).mp hroot
@@ -147,10 +141,9 @@ public theorem phase_explicit_error_bound {A C L : ℝ} (hA : 0 < A) (hC : 0 ≤
 directly into the explicit starting-point formula. -/
 public theorem k186_phase_rational_margins :
     (3 / 8 - 1 / 23000 + 1 / 12500000 : ℝ) < 0.7216056623106 * Real.sqrt 0.269999 ∧
-    (3 / 8 - 1 / 70 + 1 / 62500 : ℝ) < 0.7216056623106 * Real.sqrt 0.2499 := by
+      (3 / 8 - 1 / 70 + 1 / 62500 : ℝ) < 0.7216056623106 * Real.sqrt 0.2499 := by
   constructor <;>
-    apply (sq_lt_sq₀ (by norm_num only)
-      (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))).1 <;>
+    apply (sq_lt_sq₀ (by norm_num only) (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))).1 <;>
     rw [mul_pow, Real.sq_sqrt (by norm_num only)] <;>
     norm_num only
 
@@ -158,19 +151,18 @@ public theorem k186_phase_rational_margins :
 combined logarithm-squared error coefficient suffices for strict comparison. -/
 public theorem k186_phase_target_comparisons {C L : ℝ} (hC : 0 ≤ C) (hL : 1 ≤ L) :
     ((400000000 * C) ^ 2 ≤ L →
-      (3 / 8 - 1 / 23000) * L + C * Real.log L ^ 2 <
-        (0.7216056623106 * Real.sqrt 0.269999) * L) ∧
-    ((2000000 * C) ^ 2 ≤ L →
-      (3 / 8 - 1 / 70) * L + C * Real.log L ^ 2 <
-        (0.7216056623106 * Real.sqrt 0.2499) * L) := by
-  have hs (B A D : ℝ) (hA : 0 < A) (h : B + A < D)
-      (hstart : (32 * C / A) ^ 2 ≤ L) : B * L + C * Real.log L ^ 2 < D * L := by
+        (3 / 8 - 1 / 23000) * L + C * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt 0.269999) * L) ∧
+      ((2000000 * C) ^ 2 ≤ L →
+        (3 / 8 - 1 / 70) * L + C * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt 0.2499) * L) := by
+  have hs (B A D : ℝ) (hA : 0 < A) (h : B + A < D) (hstart : (32 * C / A) ^ 2 ≤ L) :
+    B * L + C * Real.log L ^ 2 < D * L := by
     have he := phase_explicit_error_bound hA hC hL hstart
     have hm := mul_lt_mul_of_pos_right h (zero_lt_one.trans_le hL)
     rw [add_mul] at hm
     linarith only [he, hm]
-  refine ⟨fun h ↦ hs _ (1 / 12500000) _ (by norm_num only) k186_phase_rational_margins.1 ?_,
-    fun h ↦ hs _ (1 / 62500) _ (by norm_num only) k186_phase_rational_margins.2 ?_⟩
+  refine
+    ⟨fun h ↦ hs _ (1 / 12500000) _ (by norm_num only) k186_phase_rational_margins.1 ?_, fun h ↦
+      hs _ (1 / 62500) _ (by norm_num only) k186_phase_rational_margins.2 ?_⟩
   · convert h using 1
     ring
   · convert h using 1

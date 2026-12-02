@@ -143,14 +143,17 @@ public theorem k186_zero_upper_add_surplus {n p q r : ℕ} [NeZero p] [NeZero q]
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr);
     -(∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm a X ρ).re -
-        (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm b X ρ).re -
-        (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm c X ρ).re +
-      (∑' ρ : ℂ, (‖HighGaussianKernel.k186.zeroTerm a X ρ‖ +
-        (HighGaussianKernel.k186.zeroTerm a X ρ).re)) +
-      (∑' ρ : ℂ, (‖HighGaussianKernel.k186.zeroTerm b X ρ‖ +
-        (HighGaussianKernel.k186.zeroTerm b X ρ).re)) +
-      (∑' ρ : ℂ, (‖HighGaussianKernel.k186.zeroTerm c X ρ‖ +
-        (HighGaussianKernel.k186.zeroTerm c X ρ).re)) ≤
+          (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm b X ρ).re -
+          (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm c X ρ).re +
+        (∑' ρ : ℂ,
+          (‖HighGaussianKernel.k186.zeroTerm a X ρ‖ +
+            (HighGaussianKernel.k186.zeroTerm a X ρ).re)) +
+        (∑' ρ : ℂ,
+          (‖HighGaussianKernel.k186.zeroTerm b X ρ‖ +
+            (HighGaussianKernel.k186.zeroTerm b X ρ).re)) +
+        (∑' ρ : ℂ,
+          (‖HighGaussianKernel.k186.zeroTerm c X ρ‖ +
+            (HighGaussianKernel.k186.zeroTerm c X ρ).re)) ≤
       3 / 8 * Real.log n - 94173 / 1250 + 3 * HighGaussianKernel.k186.xiMass.re +
         4 * k186TailCost X := by
   intro a b c
