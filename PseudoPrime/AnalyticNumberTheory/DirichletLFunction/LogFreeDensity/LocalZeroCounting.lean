@@ -2221,8 +2221,7 @@ theorem rectMass_genus_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
 centered at `2 + I * y`. The explicit disk condition permits narrower sampling windows. -/
 theorem slab_mass_le_of_jensen_disk {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
     (hχ : χ ≠ 1) {σ y v T : ℝ} (hhi : σ ≤ 1) (hv : 0 ≤ v)
-    (hg : (2 - σ) ^ 2 + v ^ 2 ≤ (29 / 20 : ℝ) ^ 2)
-    (hy : |y| ≤ T) :
+    (hg : (2 - σ) ^ 2 + v ^ 2 ≤ (29 / 20 : ℝ) ^ 2) (hy : |y| ≤ T) :
     completedMultiplicityCount χ hχ (⟨σ, y - v⟩ : ℂ) (⟨1, y + v⟩ : ℂ) ≤
       Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
   let c : ℂ := ⟨2, y⟩
@@ -2411,7 +2410,8 @@ theorem fifth_window_order_le {q J : ℕ} [NeZero q] {χ : DirichletCharacter �
   let w (ρ : ℂ) : ℝ := analyticOrderNatAt χ.completedLFunction ρ
   have he (x y : ℝ) : |(5 / 4 : ℝ) * x - (5 / 4 : ℝ) * y| = (5 / 4 : ℝ) * |x - y| := by
     rw [← mul_sub, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 5 / 4)]
-  have hw (y : ℝ) : (∑ ρ ∈ Z with |(5 / 4 : ℝ) * ρ.im - y| ≤ 1 / 4, w ρ) ≤
+  have hw (y : ℝ) :
+    (∑ ρ ∈ Z with |(5 / 4 : ℝ) * ρ.im - y| ≤ 1 / 4, w ρ) ≤
       Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
     have h := window_order_le_of_jensen_disk hq hχ Z hhi (by norm_num only) hg hZ (4 / 5 * y)
     have hf (ρ : ℂ) : |(5 / 4 : ℝ) * ρ.im - y| ≤ 1 / 4 ↔ |ρ.im - 4 / 5 * y| ≤ 1 / 5 := by
@@ -2422,14 +2422,13 @@ theorem fifth_window_order_le {q J : ℕ} [NeZero q] {χ : DirichletCharacter �
       constructor <;> intro hb <;> linarith only [hb]
     simpa only [w, hf] using h
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.mul_pos (by decide : 0 < 5) hJ).ne'
-  have h := quarter_window_cover Z (fun ρ ↦ (5 / 4 : ℝ) * ρ.im) w
-    (fun _ _ ↦ Nat.cast_nonneg _) hw n 0
+  have h :=
+    quarter_window_cover Z (fun ρ ↦ (5 / 4 : ℝ) * ρ.im) w (fun _ _ ↦ Nat.cast_nonneg _) hw n 0
   have hn' : (n : ℝ) + 1 = 5 * J := by exact_mod_cast hn.symm
   rw [hn'] at h
   have hf (ρ : ℂ) : |(5 / 4 : ℝ) * ρ.im - 0| ≤ (5 * J : ℝ) / 4 ↔ |ρ.im| ≤ J := by
     rw [sub_zero, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 5 / 4)]
     constructor <;> intro hb <;> linarith only [hb]
   simpa only [w, hf] using h
-
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
