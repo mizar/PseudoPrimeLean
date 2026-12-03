@@ -1763,11 +1763,13 @@ theorem left_power_ledger_remainder (q J : ℕ) {k : ℕ} (hk : 0 < k) {σ : ℝ
           (fun _ ho ↦ occurrence_height_le (hS ho))).trans
       (mul_le_mul_of_nonneg_right hm (by positivity))
 
-/-- At heights with J + 1/5 ≤ q^(99/(100k)), the large-conductor packet
-and its small-conductor complement together satisfy the full left-strip estimate. -/
+/-- At heights with J + 1/5 ≤ q^(ρ/k), the large-conductor packet and its
+complement satisfy the full left-strip estimate. The height factor of the
+small-conductor count is paid for by J^(99/100) and a small power of q. -/
 theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (hσ₁ : σ₁ ≤ 59 / 100)
-    (hgap : leftPowerExponent (1 / (k : ℝ)) σ₁ ≤ 30 / 13 * (1 - σ₁))
-    (hbudget : (99 / 100 + 1 / (k : ℝ) + 1 / 5000 : ℝ) ≤ 30 / 13 * (1 - σ₁)) :
+    (hgap : leftPowerExponent (1 / (k : ℝ)) σ₁ ≤ 30 / 13 * (1 - σ₁)) {ρ : ℝ}
+    (hρ : ρ ∈ Set.Icc (99 / 100) 1)
+    (hbudget : ρ + ρ / (100 * (k : ℝ)) + 1 / 5000 ≤ 30 / 13 * (1 - σ₁)) :
     ∃ K : ℝ,
       0 < K ∧
         ∀ᶠ q : ℕ in Filter.atTop,
@@ -1775,7 +1777,7 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
             1 ≤ J →
               5666669 / 10000000 ≤ σ →
               σ ≤ σ₁ →
-              (J : ℝ) + 1 / 5 ≤ (q : ℝ) ^ (99 / 100 / (k : ℝ)) →
+              (J : ℝ) + 1 / 5 ≤ (q : ℝ) ^ (ρ / (k : ℝ)) →
               (((occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
                 K * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000) := by
   classical
@@ -1806,21 +1808,27 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
     simpa only [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg hlogq,
       abs_of_nonneg (Real.rpow_nonneg hq₀.le _)] using hl
   let D := ((J : ℝ) + 1 / 5) ^ k
-  have hD : D ≤ (q : ℝ) ^ (99 / 100 : ℝ) := by
+  have hD : D ≤ (q : ℝ) ^ ρ := by
     have h := pow_le_pow_left₀ (by positivity : 0 ≤ (J : ℝ) + 1 / 5) hheight k
-    rw [← Real.rpow_natCast ((q : ℝ) ^ (99 / 100 / (k : ℝ))), ← Real.rpow_mul hq₀.le] at h
-    norm_num only [div_mul_cancel₀ (99 / 100 : ℝ) hk₀.ne'] at h
+    rw [← Real.rpow_natCast ((q : ℝ) ^ (ρ / (k : ℝ))), ← Real.rpow_mul hq₀.le] at h
+    norm_num only [div_mul_cancel₀ ρ hk₀.ne'] at h
     exact h
-  have hJ' : (J : ℝ) ≤ (q : ℝ) ^ (1 / (k : ℝ)) :=
-    ((le_add_of_nonneg_right (by norm_num only : (0 : ℝ) ≤ 1 / 5)).trans hheight).trans
-      (Real.rpow_le_rpow_of_exponent_le hq₁
-        (div_le_div_of_nonneg_right (by norm_num only : (99 / 100 : ℝ) ≤ 1) hk₀.le))
+  have hJ' : (J : ℝ) ≤ (q : ℝ) ^ (ρ / (k : ℝ)) :=
+    (le_add_of_nonneg_right (by norm_num only : (0 : ℝ) ≤ 1 / 5)).trans hheight
+  have hJ₁ : (J : ℝ) ≤ (q : ℝ) ^ (1 / (k : ℝ)) :=
+    hJ'.trans (Real.rpow_le_rpow_of_exponent_le hq₁ (div_le_div_of_nonneg_right hρ.2 hk₀.le))
   have hDq : D ≤ q :=
-    hD.trans
-      ((Real.rpow_le_rpow_of_exponent_le hq₁ (by norm_num only : (99 / 100 : ℝ) ≤ 1)).trans_eq
-        (Real.rpow_one _))
+    hD.trans ((Real.rpow_le_rpow_of_exponent_le hq₁ hρ.2).trans_eq (Real.rpow_one _))
   have hJq : (J : ℝ) ≤ q :=
-    hJ'.trans ((Real.rpow_le_rpow_of_exponent_le hq₁ hδ₁).trans_eq (Real.rpow_one _))
+    hJ₁.trans ((Real.rpow_le_rpow_of_exponent_le hq₁ hδ₁).trans_eq (Real.rpow_one _))
+  have hJsplit : (J : ℝ) ≤ (q : ℝ) ^ (ρ / (100 * (k : ℝ))) * (J : ℝ) ^ (99 / 100 : ℝ) := by
+    have h := Real.rpow_le_rpow (Nat.cast_nonneg J) hJ' (by norm_num only : (0 : ℝ) ≤ 1 / 100)
+    rw [← Real.rpow_mul hq₀.le, show ρ / (k : ℝ) * (1 / 100) = ρ / (100 * (k : ℝ)) by ring] at h
+    calc
+      (J : ℝ) = (J : ℝ) ^ (1 / 100 : ℝ) * (J : ℝ) ^ (99 / 100 : ℝ) := by
+        rw [← Real.rpow_add (zero_lt_one.trans_le hj₁)]
+        norm_num only [show (1 / 100 + 99 / 100 : ℝ) = 1 by norm_num only, Real.rpow_one]
+      _ ≤ _ := mul_le_mul_of_nonneg_right h (Real.rpow_nonneg (Nat.cast_nonneg J) _)
   have hD₀ : 0 ≤ D := by
     dsimp only [D]; positivity
   have hDpos : 0 < D := by
@@ -1842,15 +1850,16 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
   let S := (occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let P (o : FamilyZeroOccurrence q) := (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / (k : ℝ))
   let a := 30 / 13 * (1 - σ) + 1 / 100000000
-  let u : ℝ := 99 / 100 + 1 / (k : ℝ) + 1 / 5000
-  have hb : ((S.filter (fun o ↦ ¬P o)).card : ℝ) ≤ B * (q : ℝ) ^ u := by
+  let u : ℝ := ρ + ρ / (100 * (k : ℝ)) + 1 / 5000
+  have hb :
+    ((S.filter (fun o ↦ ¬P o)).card : ℝ) ≤ B * ((q : ℝ) ^ u * (J : ℝ) ^ (99 / 100 : ℝ)) := by
     calc
       _ ≤ _ :=
         left_power_ledger_remainder q J hk hqₙ hJ (by linarith only [hlo])
           (by linarith only [hhi, hσ₁])
       _ ≤
-          (C * (q : ℝ) ^ (1 / 10000 : ℝ) * (q : ℝ) ^ (99 / 100 : ℝ)) *
-            (5 * (q : ℝ) ^ (1 / (k : ℝ)) *
+          (C * (q : ℝ) ^ (1 / 10000 : ℝ) * (q : ℝ) ^ ρ) *
+            (5 * ((q : ℝ) ^ (ρ / (100 * (k : ℝ))) * (J : ℝ) ^ (99 / 100 : ℝ)) *
               ((3 * (q : ℝ) ^ (1 / 10000 : ℝ)) / Real.log (30 / 29))) :=
         by
         gcongr
@@ -1858,8 +1867,8 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
       _ = _ := by
         dsimp only [B]
         have he :
-          (q : ℝ) ^ (1 / 10000 : ℝ) * (q : ℝ) ^ (99 / 100 : ℝ) *
-              ((q : ℝ) ^ (1 / (k : ℝ)) * (q : ℝ) ^ (1 / 10000 : ℝ)) =
+          (q : ℝ) ^ (1 / 10000 : ℝ) * (q : ℝ) ^ ρ *
+              ((q : ℝ) ^ (ρ / (100 * (k : ℝ))) * (q : ℝ) ^ (1 / 10000 : ℝ)) =
             (q : ℝ) ^ u := by
           rw [← Real.rpow_add hq₀, ← Real.rpow_add hq₀, ← Real.rpow_add hq₀]
           dsimp only [u]
@@ -1869,15 +1878,18 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
         ring
   have ha : u ≤ a := by
     dsimp only [a, u]; linarith only [hhi, hbudget]
-  have hqJ : (q : ℝ) ≤ (q : ℝ) * J := le_mul_of_one_le_right hq₀.le hj₁
+  have haJ : (99 / 100 : ℝ) ≤ a := by
+    have hρ₀ : 0 ≤ ρ := (by norm_num only : (0 : ℝ) ≤ 99 / 100).trans hρ.1
+    have h : 0 ≤ ρ / (100 * (k : ℝ)) := div_nonneg hρ₀ (mul_nonneg (by norm_num only) hk₀.le)
+    dsimp only [u] at ha
+    linarith only [ha, h, hρ.1]
   have hb' :=
     hb.trans
       (mul_le_mul_of_nonneg_left
-        ((Real.rpow_le_rpow_of_exponent_le hq₁ ha).trans
-          (Real.rpow_le_rpow hq₀.le hqJ
-            ((by
-                  dsimp only [u]; positivity : 0 ≤ u).trans
-              ha)))
+        ((mul_le_mul (Real.rpow_le_rpow_of_exponent_le hq₁ ha)
+              (Real.rpow_le_rpow_of_exponent_le hj₁ haJ) (Real.rpow_nonneg (Nat.cast_nonneg J) _)
+              (Real.rpow_nonneg hq₀.le _)).trans_eq
+          (Real.mul_rpow hq₀.le (Nat.cast_nonneg J)).symm)
         hB.le)
   have hsum := congrArg (fun n : ℕ ↦ (n : ℝ)) (Finset.card_filter_add_card_filter_not (s := S) P)
   rw [Nat.cast_add] at hsum

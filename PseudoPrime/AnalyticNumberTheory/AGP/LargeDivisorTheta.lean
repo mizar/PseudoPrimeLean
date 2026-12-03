@@ -614,43 +614,62 @@ abbrev SmoothLowerRectangleUpTo (C₁ : ℝ) (H q : ℕ) : Prop :=
               ℝ) ≤
             C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)
 
-/-- The two lower-strip height denominators. Further left, the conductor exponent
-can pay for height through its 1/300 power. -/
-def leftPacketDenominator (wide : Bool) : ℕ :=
-  if wide then 300 else 880
+/-- The height denominators for five lower-strip rectangles, ordered by increasing
+right endpoint. Further left, the conductor exponent pays for greater height. -/
+def leftPacketDenominator (i : Fin 5) : ℕ :=
+  ![210, 300, 500, 880, 2000] i
 
 /-- The real-part cutoff at which the corresponding height denominator meets the target. -/
-noncomputable def leftPacketThreshold (wide : Bool) : ℝ :=
-  if wide then 71 / 125 else 142513 / 250000
+noncomputable def leftPacketThreshold (i : Fin 5) : ℝ :=
+  ![5669 / 10000, 28407 / 50000, 5693 / 10000, 142513 / 250000, 2853 / 5000] i
 
-/-- Both choices satisfy the two exponent comparisons used for individual conductors
+/-- The common-height numerator chosen for each rectangle after charging most
+of the small-conductor height factor to the target density bound. -/
+noncomputable def leftCommonNumerator (i : Fin 5) : ℝ :=
+  ![9992 / 10000, 9963 / 10000, 9937 / 10000, 9919 / 10000, 9907 / 10000] i
+
+/-- Each choice satisfies the two exponent comparisons used for individual conductors
 and for the small-conductor remainder of the common-height proof. -/
-private theorem left_packet_parameters (wide : Bool) :
-    let k := leftPacketDenominator wide
-    let τ := leftPacketThreshold wide
+private theorem left_packet_parameters (i : Fin 5) :
+    let k := leftPacketDenominator i
+    let τ := leftPacketThreshold i
+    let ρ := leftCommonNumerator i
     0 < k ∧
       τ ≤ 59 / 100 ∧
       DirichletLFunction.LogFreeDensity.leftPowerExponent (1 / (k : ℝ)) τ ≤ 30 / 13 * (1 - τ) ∧
-      99 / 100 + 1 / (k : ℝ) + 1 / 5000 ≤ 30 / 13 * (1 - τ) := by
-  cases wide <;>
-    norm_num only [leftPacketDenominator, leftPacketThreshold,
-      DirichletLFunction.LogFreeDensity.leftPowerExponent, Bool.false_eq_true, ite_false, ite_true,
-      and_self]
+      ρ ∈ Set.Icc (99 / 100) 1 ∧ ρ + ρ / (100 * (k : ℝ)) + 1 / 5000 ≤ 30 / 13 * (1 - τ) := by
+  fin_cases i <;>
+    norm_num only [leftPacketDenominator, leftPacketThreshold, leftCommonNumerator, Set.mem_Icc,
+      DirichletLFunction.LogFreeDensity.leftPowerExponent, Matrix.cons_val_zero',
+      Matrix.cons_val_succ', and_self]
 
-/-- A lower-strip occurrence in either of the proved individual-height rectangles. -/
-noncomputable abbrev leftPacketRegion {q : ℕ} (J : ℕ) (σ : ℝ)
+/-- Largest integral height admitted by a rectangle for the given conductor. -/
+noncomputable def leftPacketHeight (w : Fin 5) (d : ℕ) : ℕ :=
+  ⌊(d : ℝ) ^ (1 / (leftPacketDenominator w : ℝ)) - 1 / 5⌋₊
+
+/-- A lower-strip occurrence whose own ordinate is in a proved rectangle.
+The ambient ledger may extend above its conductor's height cutoff. -/
+noncomputable abbrev leftPacketRegion {q : ℕ} (σ : ℝ)
     (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
-  ∃ w : Bool,
+  ∃ w : Fin 5,
     σ ≤ leftPacketThreshold w ∧
-      (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / (leftPacketDenominator w : ℝ))
+      |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ leftPacketHeight w (o.1.val + 1)
 
-/-- The whole lower-strip ledger is already supplied at common heights in either rectangle. -/
+/-- The integral cutoff fits inside the admissible power height for positive conductors. -/
+private theorem left_packet_height_le (w : Fin 5) {d : ℕ} (hd : 0 < d) :
+    (leftPacketHeight w d : ℝ) + 1 / 5 ≤ (d : ℝ) ^ (1 / (leftPacketDenominator w : ℝ)) := by
+  have hpow :=
+    Real.one_le_rpow (Nat.one_le_cast (α := ℝ).mpr hd)
+      (div_nonneg zero_le_one (Nat.cast_nonneg (leftPacketDenominator w)))
+  exact (le_sub_iff_add_le).mp (Nat.floor_le (by linarith only [hpow]))
+
+/-- The whole lower-strip ledger is already supplied at common heights in any rectangle. -/
 noncomputable abbrev leftCommonHeight (q J : ℕ) (σ : ℝ) : Prop :=
-  ∃ w : Bool,
+  ∃ w : Fin 5,
     σ ≤ leftPacketThreshold w ∧
-      (J : ℝ) + 1 / 5 ≤ (q : ℝ) ^ (99 / 100 / (leftPacketDenominator w : ℝ))
+      (J : ℝ) + 1 / 5 ≤ (q : ℝ) ^ (leftCommonNumerator w / (leftPacketDenominator w : ℝ))
 
-/-- Sum the two individual-height estimates, using a union so that each
+/-- Sum the individual-height estimates, using a union so that each
 occurrence is counted only once on the left-hand side. -/
 private theorem left_packet_union_count :
     ∃ K : ℝ,
@@ -661,40 +680,59 @@ private theorem left_packet_union_count :
             5666669 / 10000000 ≤ σ →
             ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                         (fun o ↦ o.1.val + 1 ∣ q)).filter
-                    (leftPacketRegion J σ)).card :
+                    (leftPacketRegion σ)).card :
                 ℝ) ≤
               K * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000) := by
   classical
-  have hc (w : Bool) :=
+  have hc (w : Fin 5) :=
     let hp := left_packet_parameters w
     let hk₀ := Nat.cast_pos (α := ℝ).mpr hp.1
-    DirichletLFunction.LogFreeDensity.left_power_divisor_ledger (div_pos zero_lt_one hk₀)
+    DirichletLFunction.LogFreeDensity.left_power_packet_density (div_pos zero_lt_one hk₀)
       ((div_le_one hk₀).mpr (Nat.one_le_cast.mpr (Nat.succ_le_of_lt hp.1))) hp.2.1 hp.2.2.1
+      (by norm_num only : (0 : ℝ) < 1 / 100000000)
   choose K hK using hc
-  refine ⟨∑ w, K w, Finset.sum_pos (fun w _ ↦ (hK w).1) ⟨false, Finset.mem_univ _⟩, ?_⟩
+  refine ⟨∑ w, K w, Finset.sum_pos (fun w _ ↦ (hK w).1) ⟨0, Finset.mem_univ _⟩, ?_⟩
   intro q J σ hq hJ hlo
   let S :=
     (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
-  let U (w : Bool) :=
+  let U (w : Fin 5) :=
     S.filter
       (fun o ↦
         σ ≤ leftPacketThreshold w ∧
-          (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / (leftPacketDenominator w : ℝ)))
-  have hsub : S.filter (leftPacketRegion J σ) ⊆ Finset.univ.biUnion U := by
+          |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
+            leftPacketHeight w (o.1.val + 1))
+  have hsub : S.filter (leftPacketRegion σ) ⊆ Finset.univ.biUnion U := by
     intro o ho
     obtain ⟨hoS, w, hw⟩ := Finset.mem_filter.mp ho
     exact Finset.mem_biUnion.mpr ⟨w, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hoS, hw⟩⟩
-  have hcard : ((S.filter (leftPacketRegion J σ)).card : ℝ) ≤ ∑ w : Bool, ((U w).card : ℝ) := by
+  have hcard : ((S.filter (leftPacketRegion σ)).card : ℝ) ≤ ∑ w : Fin 5, ((U w).card : ℝ) := by
     exact_mod_cast (Finset.card_le_card hsub).trans Finset.card_biUnion_le
   rw [Finset.sum_mul]
   apply hcard.trans (Finset.sum_le_sum (fun w _ ↦ ?_))
   by_cases hσ : σ ≤ leftPacketThreshold w
-  · simpa only [U, S, hσ, true_and] using (hK w).2 q J σ hq hJ hlo hσ
+  · have hU : U w ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J :=
+      (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
+    have hσ₁ : σ ≤ 1 := by
+      have hw := (left_packet_parameters w).2.1
+      linarith only [hw, hσ]
+    have h :=
+      (hK w).2 (leftPacketHeight w) (U w) hq hU (by linarith only [hlo]) hσ
+        (fun _ ho ↦ (Finset.mem_filter.mp (Finset.mem_filter.mp ho).1).2)
+        (fun _ ho ↦ DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ₁ (hU ho))
+        (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2)
+        (fun o _ ↦ left_packet_height_le w (Nat.succ_pos o.1.val))
+    exact
+      h.trans
+        (mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow (Nat.cast_nonneg q)
+            (le_mul_of_one_le_right (Nat.cast_nonneg q) (Nat.one_le_cast.mpr hJ))
+            (by linarith only [hσ₁]))
+          (hK w).1.le)
   · simp only [U, hσ, false_and, Finset.filter_false, Finset.card_empty, Nat.cast_zero]
     exact mul_nonneg (hK w).1.le (Real.rpow_nonneg (by positivity) _)
 
 /-- The portion of the lower-strip density input left after the proved power-height count.
-Only occurrences outside both proved height rectangles require a bound. -/
+Only occurrences outside the proved height rectangles require a bound. -/
 abbrev SmoothLowerRemainderUpTo (C : ℝ) (H q : ℕ) : Prop :=
   ∀ J : ℕ,
     2 ≤ J →
@@ -705,7 +743,7 @@ abbrev SmoothLowerRemainderUpTo (C : ℝ) (H q : ℕ) : Prop :=
           σ ≤ 4 / 5 →
           ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).filter
-                  (fun o ↦ ¬leftPacketRegion J σ o)).card :
+                  (fun o ↦ ¬leftPacketRegion σ o)).card :
               ℝ) ≤
             C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
 
@@ -722,7 +760,7 @@ theorem smooth_lower_of_remainder :
   intro C H q hq hrem J hJ hH hprime σ hlo hhi
   let S :=
     (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
-  let P := leftPacketRegion (q := q) J σ
+  let P := leftPacketRegion (q := q) σ
   let A := ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
   have hrest : ((S.filter (fun o ↦ ¬P o)).card : ℝ) ≤ C * A := hrem J hJ hH hprime σ hlo hhi
   have hgood : ((S.filter P).card : ℝ) ≤ K * A := hK q J σ hq ((by decide : 1 ≤ 2).trans hJ) hlo
@@ -745,7 +783,7 @@ abbrev SmoothLowerDensityInput (C : ℝ) (H q : ℕ) : Prop :=
           ¬leftCommonHeight q J σ →
           ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).filter
-                  (fun o ↦ ¬leftPacketRegion J σ o)).card :
+                  (fun o ↦ ¬leftPacketRegion σ o)).card :
               ℝ) ≤
             C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
 
@@ -758,14 +796,17 @@ theorem eventually_smooth_lower_of_remaining :
           ∀ {C : ℝ} {H : ℕ},
             0 ≤ C → SmoothLowerDensityInput C H q → SmoothLowerRectangleUpTo (C + K) H q := by
   classical
-  have hc (w : Bool) :=
+  have hc (w : Fin 5) :=
     let hp := left_packet_parameters w
-    DirichletLFunction.LogFreeDensity.left_divisor_ledger_small_height hp.1 hp.2.1 hp.2.2.1 hp.2.2.2
-  obtain ⟨A₀, ha₀, hA₀⟩ := hc false
-  obtain ⟨A₁, ha₁, hA₁⟩ := hc true
+    DirichletLFunction.LogFreeDensity.left_divisor_ledger_small_height hp.1 hp.2.1 hp.2.2.1
+      hp.2.2.2.1 hp.2.2.2.2
+  choose A hA hsmall using hc
+  let D := ∑ w, A w
+  have hD : 0 < D := Finset.sum_pos (fun w _ ↦ hA w) ⟨0, Finset.mem_univ _⟩
   obtain ⟨B, hb, hB⟩ := smooth_lower_of_remainder
-  refine ⟨(A₀ + A₁) + B, add_pos (add_pos ha₀ ha₁) hb, ?_⟩
-  filter_upwards [hA₀, hA₁, Filter.eventually_ge_atTop (1 : ℕ)] with q hsmall₀ hsmall₁ hq
+  refine ⟨D + B, add_pos hD hb, ?_⟩
+  have hall := Filter.eventually_all.mpr hsmall
+  filter_upwards [hall, Filter.eventually_ge_atTop (1 : ℕ)] with q hsq hq
   intro C H hC hrem
   rw [← add_assoc]
   apply hB hq
@@ -775,16 +816,13 @@ theorem eventually_smooth_lower_of_remaining :
   by_cases hs : leftCommonHeight q J σ
   · obtain ⟨w, hσ, hheight⟩ := hs
     apply (Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset _ _))).trans
-    cases w
-    · exact
-        (hsmall₀ J σ ((by decide : 1 ≤ 2).trans hJ) hlo hσ hheight).trans
-          (mul_le_mul_of_nonneg_right (by linarith only [hC, ha₁]) he)
-    · exact
-        (hsmall₁ J σ ((by decide : 1 ≤ 2).trans hJ) hlo hσ hheight).trans
-          (mul_le_mul_of_nonneg_right (by linarith only [hC, ha₀]) he)
+    have hw : A w ≤ D := Finset.single_le_sum (fun i _ ↦ (hA i).le) (Finset.mem_univ w)
+    exact
+      (hsq w J σ ((by decide : 1 ≤ 2).trans hJ) hlo hσ hheight).trans
+        (mul_le_mul_of_nonneg_right (hw.trans (le_add_of_nonneg_left hC)) he)
   · exact
       (hrem J hJ hH hprime σ hlo hhi hs).trans
-        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (add_pos ha₀ ha₁).le) he)
+        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hD.le) he)
 
 /-- Upper-strip bound for heights through H outside the final logarithmic neighborhood. -/
 abbrev SmoothUpperRectangleUpTo (C₂ : ℝ) (H q : ℕ) : Prop :=
@@ -1786,7 +1824,7 @@ abbrev SmoothLowerDensityBeyond (C : ℝ) (H q : ℕ) : Prop :=
           ¬leftCommonHeight q J σ →
           (((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                           (fun o ↦ o.1.val + 1 ∣ q)).filter
-                      (fun o ↦ ¬leftPacketRegion J σ o)).filter
+                      (fun o ↦ ¬leftPacketRegion σ o)).filter
                   (fun o ↦
                     ¬smallDensityRegion J σ (30 / 13) (30 / 13 * (1 - σ))
                         (30 / 13 * (1 - σ) + 1 / 100000000) o)).card :
@@ -1809,7 +1847,7 @@ theorem smooth_lower_input_of_beyond :
   let e := 30 / 13 * (1 - σ)
   let U :=
     (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
-  let S := U.filter (fun o ↦ ¬leftPacketRegion J σ o)
+  let S := U.filter (fun o ↦ ¬leftPacketRegion σ o)
   let P := smallDensityRegion (q := q) J σ (30 / 13) e (e + 1 / 100000000)
   have hsmall' : ((U.filter P).card : ℝ) ≤ K * X ^ (e + 1 / 100000000) :=
     hsmall (σ := σ) (e := e) (E := e + 1 / 100000000) hq hJ (by linarith only [hlo])
