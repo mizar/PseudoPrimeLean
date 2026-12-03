@@ -82,7 +82,8 @@ old comparison, and the ratio of inputs is at most 21/20. -/
 theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10 ^ 12 ≤ L) :
     let z := 5 + Real.log (c * L ^ 2)
     2 * L * Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * z) *
-      HighGaussianKernel.k186.realProfile.eval z ≤ 210 := by
+        HighGaussianKernel.k186.realProfile.eval z ≤
+      210 := by
   intro z
   let y := Real.sqrt c * L / gaussianK186FarScale
   have hρ : 0 < gaussianK186FarScale := by norm_num only [gaussianK186FarScale]
@@ -109,8 +110,7 @@ theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10
   rw [he] at h
   have hh := mul_le_mul_of_nonneg_left h (div_nonneg hL₀.le hy₀.le)
   have hratio : L / y ≤ (21 / 20 : ℝ) := (div_le_iff₀ hy₀).mpr (by linarith only [hy])
-  have hh' : (L / y) * 200 ≤ (210 : ℝ) := by
-    linarith only [hratio]
+  have hh' : (L / y) * 200 ≤ (210 : ℝ) := by linarith only [hratio]
   refine le_trans (le_of_eq ?_) (hh.trans hh')
   dsimp only [z]
   field_simp [hy₀.ne']
@@ -118,11 +118,9 @@ theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10
 /-- At the revised quadratic cutoffs the entire K186 base loss is bounded
 by 137 once the common contour, reflected term and conductor estimates
 apply. The right Euler tail is handled separately. -/
-theorem k186_base_loss_quadratic_le (hRH : RiemannHypothesis)
-    {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10 ^ 12 ≤ L)
-    (hz : 65 ≤ 5 + Real.log (c * L ^ 2)) :
+theorem k186_base_loss_quadratic_le (hRH : RiemannHypothesis) {q : ℕ} [NeZero q]
+    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
+    {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10 ^ 12 ≤ L) (hz : 65 ≤ 5 + Real.log (c * L ^ 2)) :
     k186DirectBaseLoss L (c * L ^ 2) ≤ 137 := by
   have hc₀ := (by norm_num only : (0 : ℝ) < 0.2499).trans_le hc
   have hL₀ := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hL
