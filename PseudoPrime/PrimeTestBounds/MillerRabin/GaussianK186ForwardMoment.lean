@@ -200,4 +200,32 @@ public theorem k186_profile_deriv_five_abs_le :
           simpa only [Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat] using
             (Rat.cast_le (K := ℝ)).mpr hU)
 
+/-- At profile coordinate five, the first Abel polynomial is nonpositive
+and its absolute value is at most 117000. The existing profile row certifies
+the value and first derivative used in this endpoint estimate. -/
+public theorem k186_abel_first_at_five :
+    let B := HighGaussianKernel.k186.realProfile
+    (9 / 4) * B.eval 5 - B.derivative.eval 5 ∈ Set.Icc (-117000 : ℝ) 0 := by
+  intro B
+  have hb := baseRow.eval_interval_contains 83 5 1 (by decide +kernel) (by decide)
+  have hd := baseRow.deriv_interval_contains 82 5 1 (by decide +kernel) (by decide)
+  norm_num only [Int.cast_ofNat, Int.cast_one, div_one, Nat.reduceAdd] at hd
+  rw [base_row_poly, high_comp_profile_map] at hb hd
+  simp only [Analysis.IntegerInterval.Contains, Int.cast_ofNat, Int.cast_one, div_one] at hb hd
+  have hB : (84480 : ℚ) ≤ ((baseRow.evalInterval 83 5 1).lower : ℚ) / (baseRow.den : ℚ) := by
+    decide +kernel
+  have hD : (306948 : ℚ) ≤
+      (((baseRow.deriv 82).evalInterval 82 5 1).lower : ℚ) / (baseRow.den : ℚ) := by
+    decide +kernel
+  have hU : (((baseRow.deriv 82).evalInterval 82 5 1).upper : ℚ) / (baseRow.den : ℚ) ≤ 306950 := by
+    decide +kernel
+  have hb₀ := (Rat.cast_le (K := ℝ)).mpr hB
+  have hd₀ := (Rat.cast_le (K := ℝ)).mpr hD
+  have hd₁ := (Rat.cast_le (K := ℝ)).mpr hU
+  norm_num only [Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat] at hb₀ hd₀ hd₁
+  have hb₁ := k186_profile_five_le
+  dsimp only [B]
+  exact ⟨by linarith only [hb₀.trans hb.1, hd.2.trans hd₁],
+    by linarith only [hb₁, hd₀.trans hd.1]⟩
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

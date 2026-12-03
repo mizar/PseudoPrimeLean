@@ -32,28 +32,29 @@ private theorem k186_checked_gap_pos {x : ℝ} (hx : x ∈ Set.Icc (30 : ℝ) 61
       hx
 
 /-- Under GRH every uniform triple in the shifted finite interval has a rejecting
-prime at the translated K186 cutoff. -/
+prime at the K186 cutoff for any shift through 2.97 that leaves enough height. -/
 theorem uniform_k186_shifted_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 7000002 ≤ Real.log n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {s : ℝ} (hs : s ∈ Set.Icc 0 (297 / 100)) (hL : 7000000 + s ≤ Real.log n)
     (hU : Real.log n ≤ 30000000000000) :
-    HasRejectingPrime n ((gaussianK186FarScale * (Real.log n - 131 / 100)) ^ 2) := by
-  let L := Real.log n - 131 / 100
+    HasRejectingPrime n ((gaussianK186FarScale * (Real.log n - s)) ^ 2) := by
+  let L := Real.log n - s
   let X := (gaussianK186FarScale * L) ^ 2
   have hlo : 7000000 ≤ L := by
     dsimp only [L]; linarith only [hL]
   have hup : L ≤ 30000000000000 := by
-    dsimp only [L]; linarith only [hU]
+    dsimp only [L]; linarith only [hU, hs.1]
   have hx := k186_finite_cutoff_log hlo hup
   have hd := k186_direct_cutoff_domain hlo
   have hX : 0 < X := (by norm_num only : (0 : ℝ) < 1000000).trans_le hd.1
   have hρ : 0 < gaussianK186FarScale := by norm_num only [gaussianK186FarScale]
   have hy := mul_pos hρ ((by norm_num only : (0 : ℝ) < 7000000).trans_le hlo)
-  have hb : Real.exp (Real.log X / 2) / gaussianK186FarScale + 131 / 100 = Real.log n := by
+  have hb : Real.exp (Real.log X / 2) / gaussianK186FarScale + s = Real.log n := by
     dsimp only [X]
     rw [Real.log_pow, Nat.cast_ofNat, mul_div_cancel_left₀ _ (by norm_num only : (2 : ℝ) ≠ 0),
       Real.exp_log hy, mul_div_cancel_left₀ L hρ.ne']
     exact sub_add_cancel _ _
-  have hc := k186_shifted_forward_gap hGRH.riemann hx.1
+  have hc := k186_shifted_forward_gap hGRH.riemann hx.1 hs
   dsimp only at hc
   rw [hb] at hc
   have hg := k186_checked_gap_pos hx
@@ -77,15 +78,23 @@ theorem uniform_k186_shifted_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   linarith only [hc, hg, hf, hcost, hcomp]
 
 /-- Under GRH, every odd composite in the finite K186 range has a rejecting
-prime at the translated cutoff. The quarter bound covers the nonuniform cases. -/
+prime with shift 2.97, or the largest shift allowed by the lower endpoint.
+The quarter bound covers the nonuniform cases. -/
 theorem k186_shifted_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 7000002 ≤ Real.log n)
     (hU : Real.log n ≤ 30000000000000) :
-    HasRejectingPrime n ((gaussianK186FarScale * (Real.log n - 131 / 100)) ^ 2) := by
+    HasRejectingPrime n
+      ((gaussianK186FarScale * (Real.log n - min (297 / 100) (Real.log n - 7000000))) ^ 2) := by
+  let s := min (297 / 100 : ℝ) (Real.log n - 7000000)
+  have hs : s ∈ Set.Icc 0 (297 / 100) :=
+    ⟨le_min (by norm_num only) (by linarith only [hL]), min_le_left _ _⟩
+  have hlo : 7000000 + s ≤ Real.log n := by
+    have h := min_le_right (297 / 100 : ℝ) (Real.log n - 7000000)
+    linarith only [show s ≤ Real.log n - 7000000 from h]
   by_cases hu : UniformKorseltTriple n
-  · exact uniform_k186_shifted_witness hn ho hu hGRH hL hU
+  · exact uniform_k186_shifted_witness hn ho hu hGRH hs hlo hU
   have hw : HasRejectingPrime n (1 / 4 * Real.log n ^ 2) :=
     quarter_nonuniform_high hn ho hc hu hGRH (by linarith only [hL])
-  exact hw.mono (quarter_le_k186_shifted (by linarith only [hL]))
+  exact hw.mono (quarter_le_k186_shifted (by linarith only [hL]) (by linarith only [hs.2]))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
