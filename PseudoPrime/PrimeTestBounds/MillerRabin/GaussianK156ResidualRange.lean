@@ -219,7 +219,8 @@ public theorem middle_k156_direct_witness
 A polynomial endpoint and an exponential endpoint suffice for a small shift. -/
 private theorem k156_reflected_full_bound {x : ℝ} (hx : x ∈ Set.Icc (24 : ℝ) (121 / 4)) :
     (middleK156Norm : ℝ) * Real.exp (-(49 / 20 : ℝ) * (x + 7 / 2)) *
-      (middleK156Profile.map (Rat.castHom ℝ)).eval (x + 7 / 2) ≤ 1 := by
+        (middleK156Profile.map (Rat.castHom ℝ)).eval (x + 7 / 2) ≤
+      1 := by
   let B := middleK156Profile.map (Rat.castHom ℝ)
   have hBmono : MonotoneOn B.eval (Set.Ici 25) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ici _)
@@ -229,17 +230,17 @@ private theorem k156_reflected_full_bound {x : ℝ} (hx : x ∈ Set.Icc (24 : �
       rw [Polynomial.deriv]
       exact middle_k156_tail_sign 1 (interior_subset hz)
   have h32 : middleK156Profile.eval 32 ≤ (10 : ℚ) ^ 31 := by
-    rw [Polynomial.eval_eq_sum_range' (n := 52)
-      (Nat.lt_succ_of_le middle_k156_comp_profile.1), middleK156Profile]
+    rw [Polynomial.eval_eq_sum_range' (n := 52) (Nat.lt_succ_of_le middle_k156_comp_profile.1),
+      middleK156Profile]
     simp only [BData]
     decide +kernel
   have h34 : middleK156Profile.eval 34 ≤ (10 : ℚ) ^ 33 := by
-    rw [Polynomial.eval_eq_sum_range' (n := 52)
-      (Nat.lt_succ_of_le middle_k156_comp_profile.1), middleK156Profile]
+    rw [Polynomial.eval_eq_sum_range' (n := 52) (Nat.lt_succ_of_le middle_k156_comp_profile.1),
+      middleK156Profile]
     simp only [BData]
     decide +kernel
   have hB {z A : ℚ} (hz : (25 : ℝ) ≤ (z : ℝ)) (hxz : x + 7 / 2 ≤ (z : ℝ))
-      (h : middleK156Profile.eval z ≤ A) : B.eval (x + 7 / 2) ≤ (A : ℝ) := by
+    (h : middleK156Profile.eval z ≤ A) : B.eval (x + 7 / 2) ≤ (A : ℝ) := by
     have hcast := (Rat.cast_le (K := ℝ)).mpr h
     change (Rat.castHom ℝ) (middleK156Profile.eval z) ≤ _ at hcast
     rw [← Polynomial.eval_map_apply] at hcast
@@ -247,15 +248,19 @@ private theorem k156_reflected_full_bound {x : ℝ} (hx : x ∈ Set.Icc (24 : �
   by_cases h : x + 7 / 2 ≤ 32
   · have hy : (2695 : ℝ) / 40 ≤ (49 / 20 : ℝ) * (x + 7 / 2) := by linarith only [hx.1]
     have hb := hB (z := 32) (by norm_num only) (by simpa only [Rat.cast_ofNat] using h) h32
-    have hh := middle_gamma_width_scaled (κ := middleK156Norm) (R := 1)
-      2695 (by decide +kernel) (by norm_num only) hy hb (by decide +kernel)
+    have hh :=
+      middle_gamma_width_scaled (κ := middleK156Norm) (R := 1) 2695 (by decide +kernel)
+        (by norm_num only) hy hb (by decide +kernel)
     simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, neg_mul] using hh
-  · have hy : (3136 : ℝ) / 40 ≤ (49 / 20 : ℝ) * (x + 7 / 2) := by
-      linarith only [le_of_not_ge h]
-    have hb := hB (z := 34) (by norm_num only)
-      (by norm_num only [Rat.cast_ofNat]; linarith only [hx.2]) h34
-    have hh := middle_gamma_width_scaled (κ := middleK156Norm) (R := 1)
-      3136 (by decide +kernel) (by norm_num only) hy hb (by decide +kernel)
+  · have hy : (3136 : ℝ) / 40 ≤ (49 / 20 : ℝ) * (x + 7 / 2) := by linarith only [le_of_not_ge h]
+    have hb :=
+      hB (z := 34) (by norm_num only)
+        (by
+          norm_num only [Rat.cast_ofNat]; linarith only [hx.2])
+        h34
+    have hh :=
+      middle_gamma_width_scaled (κ := middleK156Norm) (R := 1) 3136 (by decide +kernel)
+        (by norm_num only) hy hb (by decide +kernel)
     simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, neg_mul] using hh
 
 /-- The K156 certified margins allow a translation of the input logarithm
@@ -266,18 +271,22 @@ public theorem middle_k156_shifted_full
     [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
     (hL : Real.log n ∈ Set.Icc (400000 : ℝ) 7000000) :
-    ∃ l : ℕ, l.Prime ∧ (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - 1 / 100)) ^ 2 ∧
-      ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
+    ∃ l : ℕ,
+      l.Prime ∧
+        (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - 1 / 100)) ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
   let L := Real.log n - 1 / 100
   let X := (gaussianDirectScale * L) ^ 2
   let x := Real.log X
-  have hL₀ : 0 < L := by dsimp only [L]; linarith only [hL.1]
+  have hL₀ : 0 < L := by
+    dsimp only [L]; linarith only [hL.1]
   have hs : 0 < gaussianDirectScale := by norm_num only [gaussianDirectScale]
   have hx := direct_middle_exp_half hL₀
   change Real.exp (x / 2) = gaussianDirectScale * L at hx
   have h₁ : Real.exp 12 ≤ (162755 : ℝ) := by
-    simpa only [Rat.cast_ofNat] using middle_exp_le (x := 12) (U := 162755)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    simpa only [Rat.cast_ofNat] using
+      middle_exp_le (x := 12) (U := 162755) (by decide +kernel) (by decide +kernel)
+        (by decide +kernel)
   have hlo : 24 ≤ x := by
     have hb : (162755 : ℝ) ≤ gaussianDirectScale * L := by
       dsimp only [L, gaussianDirectScale]
@@ -287,13 +296,14 @@ public theorem middle_k156_shifted_full
   have hhi : x ≤ 121 / 4 := by
     apply le_trans _ (gaussian_k156_log_range hL).2
     apply Real.log_le_log (pow_pos (mul_pos hs hL₀) 2)
-    exact pow_le_pow_left₀ (mul_nonneg hs.le hL₀.le)
-      (mul_le_mul_of_nonneg_left (sub_le_self _ (by norm_num only)) hs.le) 2
+    exact
+      pow_le_pow_left₀ (mul_nonneg hs.le hL₀.le)
+        (mul_le_mul_of_nonneg_left (sub_le_self _ (by norm_num only)) hs.le) 2
   have hrfl := k156_reflected_full_bound ⟨hlo, hhi⟩
   have hres := middle_k156_residual_ge ⟨hlo, hhi⟩
   by_contra h
   have hpass (l : ℕ) (hl : l.Prime) (hb : (l : ℝ) ≤ Real.exp x) :
-      PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
+    PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
     rw [show Real.exp x = X from Real.exp_log (pow_pos (mul_pos hs hL₀) _)] at hb
     exact Classical.byContradiction (fun hf ↦ h ⟨l, hl, hb, hf⟩)
   have hscalar := middle_k156_scalar_of_pass hGRH hn ho hu hprod hp hq hr hlo hhi hpass
@@ -302,9 +312,9 @@ public theorem middle_k156_shifted_full
   let B := middleK156Profile.map (Rat.castHom ℝ)
   let M := (middleMomentPoly middleK156Profile (59 / 20) 0).map (Rat.castHom ℝ)
   let κ := (middleK156Norm : ℝ)
-  let E := middleEulerDecay B (middleLowerEndpointPoly B M (a - 1 / 2)) κ a b
-    (middleK156Scale : ℝ)
-  have hz : 25 ≤ x + b := by dsimp only [b]; linarith only [hlo]
+  let E := middleEulerDecay B (middleLowerEndpointPoly B M (a - 1 / 2)) κ a b (middleK156Scale : ℝ)
+  have hz : 25 ≤ x + b := by
+    dsimp only [b]; linarith only [hlo]
   have hk : 0 ≤ κ := Rat.cast_nonneg.mpr (by decide +kernel)
   have hM : 0 ≤ M.eval (x + b) :=
     middle_forward_moment_nonneg _ (59 / 20) _ (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
@@ -312,19 +322,24 @@ public theorem middle_k156_shifted_full
   have hsc : κ * Real.exp (-a * b) ≤ (middleK156Scale : ℝ) := by
     rw [show -a * b = -(343 / 40) by norm_num only [a, b]]
     exact middle_k156_scale_le
-  have hb := middle_rat_residual_le hGRH.riemann B M (a := a) (b := b) (κ := κ)
-    (x := x) (s := 721603265 / 10 ^ 9 - 3 / 8 / gaussianDirectScale) (β := 61 / 1000)
-    (by norm_num only [a]) hk hsc (middle_k156_tail_sign 0 hz) (middle_k156_tail_sign 1 hz) hM
+  have hb :=
+    middle_rat_residual_le hGRH.riemann B M (a := a) (b := b) (κ := κ) (x := x) (s :=
+      721603265 / 10 ^ 9 - 3 / 8 / gaussianDirectScale) (β := 61 / 1000) (by norm_num only [a]) hk
+      hsc (middle_k156_tail_sign 0 hz) (middle_k156_tail_sign 1 hz) hM
   dsimp only at hb
-  rw [middle_residual_profiles_eq, sub_mul, ← direct_middle_reflected hx,
-    ← direct_middle_conductor hx] at hb
+  rw [middle_residual_profiles_eq, sub_mul, ← direct_middle_reflected hx, ←
+    direct_middle_conductor hx] at hb
   have hpole := middle_k156_half_point_lower
-  have he : 0 ≤ κ *
-      (Real.exp (-(1 / 2) * (x + b)) *
-        (middleK156Kernel.eval₂ (Rat.castHom ℝ) (a - 1 / 2)) ^ 2 / (a - 1 / 2) ^ 52) :=
-    mul_nonneg hk (div_nonneg (mul_nonneg (Real.exp_nonneg _) (sq_nonneg _))
-      (pow_nonneg (by norm_num only [a]) _))
-  have hsplit : Real.log n = L + 1 / 100 := by dsimp only [L]; ring
+  have he :
+    0 ≤
+      κ *
+        (Real.exp (-(1 / 2) * (x + b)) * (middleK156Kernel.eval₂ (Rat.castHom ℝ) (a - 1 / 2)) ^ 2 /
+          (a - 1 / 2) ^ 52) :=
+    mul_nonneg hk
+      (div_nonneg (mul_nonneg (Real.exp_nonneg _) (sq_nonneg _))
+        (pow_nonneg (by norm_num only [a]) _))
+  have hsplit : Real.log n = L + 1 / 100 := by
+    dsimp only [L]; ring
   dsimp only at hscalar
   rw [hsplit] at hscalar
   dsimp only [a, b, κ, B, M, E] at hb he
