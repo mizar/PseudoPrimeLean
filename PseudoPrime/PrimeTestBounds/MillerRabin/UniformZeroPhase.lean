@@ -10,6 +10,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -167,5 +168,93 @@ public theorem k186_phase_target_comparisons {C L : ℝ} (hC : 0 ≤ C) (hL : 1 
     ring
   · convert h using 1
     ring
+
+/-- The transverse component of a complex zero term controls its phase surplus.
+The quotient is zero at a vanishing term. -/
+public theorem im_energy_le_surplus (z : ℂ) : z.im ^ 2 / (2 * ‖z‖) ≤ ‖z‖ + z.re := by
+  by_cases hz : z = 0
+  · simp only [hz, norm_zero, mul_zero, div_zero, Complex.zero_re, add_zero, le_refl]
+  have hn : 0 < ‖z‖ := norm_pos_iff.mpr hz
+  rw [div_le_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 2) hn), ← Complex.sq_norm_sub_sq_re]
+  nlinarith only [sq_nonneg (‖z‖ + z.re)]
+
+/-- For absolutely summable complex terms, the sum of their normalized squared
+imaginary parts gives a lower bound for the total phase surplus. -/
+public theorem phase_surplus_ge_im_energy {ι : Type*} (z : ι → ℂ) (hz : Summable (fun i ↦ ‖z i‖)) :
+    (∑' i, (z i).im ^ 2 / (2 * ‖z i‖)) ≤ ∑' i, (‖z i‖ + (z i).re) := by
+  have hre : Summable (fun i ↦ (z i).re) :=
+    Summable.of_norm
+      (hz.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+        (fun i ↦ (Real.norm_eq_abs (z i).re).trans_le (Complex.abs_re_le_norm (z i))))
+  have hs := hz.add hre
+  exact
+    Summable.tsum_le_tsum (fun i ↦ im_energy_le_surplus (z i))
+      (hs.of_nonneg_of_le
+        (fun i ↦ div_nonneg (sq_nonneg _) (mul_nonneg zero_le_two (norm_nonneg _)))
+        (fun i ↦ im_energy_le_surplus (z i)))
+      hs
+
+/-- The normalized square doubles the phase and retains the absolute mass. -/
+public noncomputable def phaseDouble (z : ℂ) : ℂ :=
+  (↑(‖z‖⁻¹) : ℂ) * z ^ 2
+
+/-- The doubled phase retains the norm, including when the input is zero. -/
+public theorem norm_phaseDouble (z : ℂ) : ‖phaseDouble z‖ = ‖z‖ := by
+  by_cases hz : ‖z‖ = 0
+  · simp only [phaseDouble, hz, inv_zero, Complex.ofReal_zero, zero_mul, norm_zero]
+  rw [phaseDouble, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (inv_nonneg.mpr (norm_nonneg z)), norm_pow, pow_two, ← mul_assoc,
+    inv_mul_cancel₀ hz, one_mul]
+
+/-- The imaginary energy equals one quarter of the difference between the
+absolute mass and the real part of the doubled-phase term. -/
+public theorem im_energy_eq_phaseDouble (z : ℂ) :
+    z.im ^ 2 / (2 * ‖z‖) = (‖z‖ - (phaseDouble z).re) / 4 := by
+  by_cases hz : z = 0
+  · simp only [hz, phaseDouble, norm_zero, inv_zero, Complex.ofReal_zero, zero_mul, Complex.zero_re,
+      sub_zero, div_zero, zero_div, mul_zero]
+  have hn : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
+  simp only [phaseDouble, pow_two z, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
+    sub_zero]
+  rw [← sq z.re, ← sq z.im]
+  field_simp [hn]
+  nlinarith only [Complex.sq_norm_sub_sq_re z]
+
+/-- Summing the doubled-phase identity separates the absolute mass from the
+oscillating term, with both series absolutely convergent. -/
+public theorem tsum_im_energy_eq_phaseDouble {ι : Type*} (z : ι → ℂ)
+    (hz : Summable (fun i ↦ ‖z i‖)) :
+    (∑' i, (z i).im ^ 2 / (2 * ‖z i‖)) = ((∑' i, ‖z i‖) - (∑' i, phaseDouble (z i)).re) / 4 := by
+  have hd : Summable (fun i ↦ phaseDouble (z i)) :=
+    Summable.of_norm (by simpa only [norm_phaseDouble] using hz)
+  have hr : Summable (fun i ↦ (phaseDouble (z i)).re) := Complex.reCLM.summable hd
+  simp only [im_energy_eq_phaseDouble, tsum_div_const]
+  rw [hz.tsum_sub hr, Complex.re_tsum hd]
+
+/-- The normalized square of a product is the product of its normalized squares. -/
+public theorem phaseDouble_mul (z w : ℂ) : phaseDouble (z * w) = phaseDouble z * phaseDouble w := by
+  simp only [phaseDouble, norm_mul, mul_inv_rev, Complex.ofReal_mul, mul_pow]
+  ac_rfl
+
+/-- A nonnegative real factor is unchanged by phase doubling. -/
+public theorem phaseDouble_ofReal {r : ℝ} (hr : 0 ≤ r) : phaseDouble (r : ℂ) = (r : ℂ) := by
+  by_cases h : r = 0
+  · simp only [phaseDouble, h, Complex.ofReal_zero, norm_zero, inv_zero, zero_mul]
+  simp only [phaseDouble, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr, Complex.ofReal_inv,
+    pow_two, ← mul_assoc, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr h), one_mul]
+
+/-- A nonnegative multiplicity times the square-kernel margin, divided by four
+times an amplitude cap, is bounded by the phase surplus of the weighted term. -/
+public theorem square_margin_le_surplus {m B : ℝ} (hm : 0 ≤ m) (hB : 0 < B) (z : ℂ) (hz : ‖z‖ ≤ B) :
+    m * (‖z‖ ^ 2 - (z ^ 2).re) / (4 * B) ≤ ‖(m : ℂ) * z‖ + ((m : ℂ) * z).re := by
+  have hre : 0 ≤ ‖z‖ + z.re := by linarith only [(neg_le_abs z.re).trans (Complex.abs_re_le_norm z)]
+  have hs : ‖z‖ ^ 2 - (z ^ 2).re ≤ 4 * B * (‖z‖ + z.re) := by
+    simp only [pow_two z, Complex.mul_re]
+    rw [← sq z.re, ← sq z.im, ← Complex.sq_norm_sub_sq_re]
+    nlinarith only [sq_nonneg (‖z‖ + z.re), mul_nonneg (sub_nonneg.mpr hz) hre]
+  rw [div_le_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 4) hB)]
+  simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hm, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+  exact (mul_le_mul_of_nonneg_left hs hm).trans_eq (by ring)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

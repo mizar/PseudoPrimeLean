@@ -90,6 +90,31 @@ theorem k186_direct_inequality_add_surplus
   rw [gaussianPairZeroScore] at hlo
   linarith only [hlo, hup]
 
+/-- For a passing uniform triple under GRH, the forward value and phase surplus
+at the tested cutoff are bounded using the conductor term, the base loss there,
+and the Euler envelope at an admissible lower cutoff. -/
+theorem k186_direct_surplus_from (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {A X : ℝ} (hX : 1000000 ≤ X) (hA : 0 < A) (ha : 30 ≤ Real.log A) (hAX : A ≤ X)
+    (hz : (profileCorrectionStart .k186 : ℝ) ≤ 5 + Real.log X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    k186ForwardValue X + (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
+        (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
+        (∑' ρ : ℂ, (‖K.zeroTerm c X ρ‖ + (K.zeroTerm c X ρ).re)) ≤
+      3 / 8 * Real.log n + k186DirectBaseLoss (Real.log n) X + 4 * k186TailCost A := by
+  have hlo := gaussian_high_zero_score_costs hGRH .k186 hn ho hu hprod hp hq hr hX hz hpass
+  have hup := k186_zero_surplus_from hn ho hu hprod hp hq hr hGRH hA ha hAX hpass
+  dsimp only [k186ForwardValue, k186DirectBaseLoss] at ⊢
+  dsimp only at hlo hup
+  rw [gaussianPairZeroScore] at hlo
+  linarith only [hlo, hup]
+
 /-- Under GRH a lower bound on the three-character phase surplus, together
 with a strict scalar comparison, gives a rejecting prime at the tested cutoff. -/
 theorem k186_witness_of_surplus (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
