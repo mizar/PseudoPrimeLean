@@ -614,8 +614,73 @@ abbrev SmoothLowerRectangleUpTo (C₁ : ℝ) (H q : ℕ) : Prop :=
               ℝ) ≤
             C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)
 
+/-- The two lower-strip height denominators. Further left, the conductor exponent
+can pay for height through its 1/300 power. -/
+def leftPacketDenominator (wide : Bool) : ℕ := if wide then 300 else 880
+
+/-- The real-part cutoff at which the corresponding height denominator meets the target. -/
+noncomputable def leftPacketThreshold (wide : Bool) : ℝ :=
+  if wide then 71 / 125 else 142513 / 250000
+
+/-- Both choices satisfy the two exponent comparisons used for individual conductors
+and for the small-conductor remainder of the common-height proof. -/
+private theorem left_packet_parameters (wide : Bool) :
+    let k := leftPacketDenominator wide
+    let τ := leftPacketThreshold wide
+    0 < k ∧ τ ≤ 59 / 100 ∧
+      DirichletLFunction.LogFreeDensity.leftPowerExponent (1 / (k : ℝ)) τ ≤ 30 / 13 * (1 - τ) ∧
+      99 / 100 + 1 / (k : ℝ) + 1 / 5000 ≤ 30 / 13 * (1 - τ) := by
+  cases wide <;> norm_num only [leftPacketDenominator, leftPacketThreshold,
+    DirichletLFunction.LogFreeDensity.leftPowerExponent, Bool.false_eq_true, ite_false, ite_true,
+    and_self]
+
+/-- A lower-strip occurrence in either of the proved individual-height rectangles. -/
+noncomputable abbrev leftPacketRegion {q : ℕ} (J : ℕ) (σ : ℝ)
+    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+  ∃ w : Bool, σ ≤ leftPacketThreshold w ∧
+    (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / (leftPacketDenominator w : ℝ))
+
+/-- The whole lower-strip ledger is already supplied at common heights in either rectangle. -/
+noncomputable abbrev leftCommonHeight (q J : ℕ) (σ : ℝ) : Prop :=
+  ∃ w : Bool, σ ≤ leftPacketThreshold w ∧
+    (J : ℝ) + 1 / 5 ≤ (q : ℝ) ^ (99 / 100 / (leftPacketDenominator w : ℝ))
+
+/-- Sum the two individual-height estimates, using a union so that each
+occurrence is counted only once on the left-hand side. -/
+private theorem left_packet_union_count :
+    ∃ K : ℝ, 0 < K ∧ ∀ (q J : ℕ) (σ : ℝ), 0 < q → 1 ≤ J →
+      5666669 / 10000000 ≤ σ →
+      ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+        (fun o ↦ o.1.val + 1 ∣ q)).filter (leftPacketRegion J σ)).card : ℝ) ≤
+          K * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000) := by
+  classical
+  have hc (w : Bool) :=
+    let hp := left_packet_parameters w
+    let hk₀ := Nat.cast_pos (α := ℝ).mpr hp.1
+    DirichletLFunction.LogFreeDensity.left_power_divisor_ledger (div_pos zero_lt_one hk₀)
+      ((div_le_one hk₀).mpr (Nat.one_le_cast.mpr (Nat.succ_le_of_lt hp.1))) hp.2.1 hp.2.2.1
+  choose K hK using hc
+  refine ⟨∑ w, K w, Finset.sum_pos (fun w _ ↦ (hK w).1) ⟨false, Finset.mem_univ _⟩, ?_⟩
+  intro q J σ hq hJ hlo
+  let S := (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+    (fun o ↦ o.1.val + 1 ∣ q)
+  let U (w : Bool) := S.filter (fun o ↦ σ ≤ leftPacketThreshold w ∧
+    (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / (leftPacketDenominator w : ℝ)))
+  have hsub : S.filter (leftPacketRegion J σ) ⊆ Finset.univ.biUnion U := by
+    intro o ho
+    obtain ⟨hoS, w, hw⟩ := Finset.mem_filter.mp ho
+    exact Finset.mem_biUnion.mpr ⟨w, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hoS, hw⟩⟩
+  have hcard : ((S.filter (leftPacketRegion J σ)).card : ℝ) ≤ ∑ w : Bool, ((U w).card : ℝ) := by
+    exact_mod_cast (Finset.card_le_card hsub).trans Finset.card_biUnion_le
+  rw [Finset.sum_mul]
+  apply hcard.trans (Finset.sum_le_sum (fun w _ ↦ ?_))
+  by_cases hσ : σ ≤ leftPacketThreshold w
+  · simpa only [U, S, hσ, true_and] using (hK w).2 q J σ hq hJ hlo hσ
+  · simp only [U, hσ, false_and, Finset.filter_false, Finset.card_empty, Nat.cast_zero]
+    exact mul_nonneg (hK w).1.le (Real.rpow_nonneg (by positivity) _)
+
 /-- The portion of the lower-strip density input left after the proved power-height count.
-For real parts through 0.570052 only conductors whose cutoff is below J still need a bound. -/
+Only occurrences outside both proved height rectangles require a bound. -/
 abbrev SmoothLowerRemainderUpTo (C : ℝ) (H q : ℕ) : Prop :=
   ∀ J : ℕ,
     2 ≤ J →
@@ -627,8 +692,7 @@ abbrev SmoothLowerRemainderUpTo (C : ℝ) (H q : ℕ) : Prop :=
           ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦
-                    ¬(σ ≤ 142513 / 250000 ∧
-                        (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)))).card :
+                    ¬leftPacketRegion J σ o)).card :
               ℝ) ≤
             C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
 
@@ -640,21 +704,16 @@ theorem smooth_lower_of_remainder :
         ∀ {C : ℝ} {H q : ℕ},
           0 < q → SmoothLowerRemainderUpTo C H q → SmoothLowerRectangleUpTo (C + K) H q := by
   classical
-  obtain ⟨K, hk, hK⟩ := DirichletLFunction.LogFreeDensity.left_power_divisor_ledger
+  obtain ⟨K, hk, hK⟩ := left_packet_union_count
   refine ⟨K, hk, ?_⟩
   intro C H q hq hrem J hJ hH hprime σ hlo hhi
   let S :=
     (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
-  let P (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
-    σ ≤ 142513 / 250000 ∧ (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)
+  let P := leftPacketRegion (q := q) J σ
   let A := ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
   have hrest : ((S.filter (fun o ↦ ¬P o)).card : ℝ) ≤ C * A := hrem J hJ hH hprime σ hlo hhi
-  have hgood : ((S.filter P).card : ℝ) ≤ K * A := by
-    by_cases hs : σ ≤ 142513 / 250000
-    · simpa only [S, P, A, hs, true_and] using hK q J σ hq ((by decide : 1 ≤ 2).trans hJ) hlo hs
-    · simpa only [P, hs, false_and, Finset.filter_false, Finset.card_empty, Nat.cast_zero] using
-        (mul_nonneg hk.le
-          (Real.rpow_nonneg (by positivity : 0 ≤ (q : ℝ) * J) (30 / 13 * (1 - σ) + 1 / 100000000)))
+  have hgood : ((S.filter P).card : ℝ) ≤ K * A :=
+    hK q J σ hq ((by decide : 1 ≤ 2).trans hJ) hlo
   have hc := congrArg (fun n : ℕ ↦ (n : ℝ)) (Finset.card_filter_add_card_filter_not (s := S) P)
   rw [Nat.cast_add] at hc
   change (S.card : ℝ) ≤ (C + K) * A
@@ -671,12 +730,11 @@ abbrev SmoothLowerDensityInput (C : ℝ) (H q : ℕ) : Prop :=
       ∀ σ : ℝ,
         5666669 / 10000000 ≤ σ →
           σ ≤ 4 / 5 →
-          (142513 / 250000 < σ ∨ (q : ℝ) ^ (99 / 100000 : ℝ) < (J : ℝ) + 1 / 5) →
+          ¬leftCommonHeight q J σ →
           ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦
-                    ¬(σ ≤ 142513 / 250000 ∧
-                        (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)))).card :
+                    ¬leftPacketRegion J σ o)).card :
               ℝ) ≤
             C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
 
@@ -689,26 +747,30 @@ theorem eventually_smooth_lower_of_remaining :
           ∀ {C : ℝ} {H : ℕ},
             0 ≤ C → SmoothLowerDensityInput C H q → SmoothLowerRectangleUpTo (C + K) H q := by
   classical
-  obtain ⟨A, ha, hA⟩ := DirichletLFunction.LogFreeDensity.left_divisor_ledger_small_height
+  have hc (w : Bool) :=
+    let hp := left_packet_parameters w
+    DirichletLFunction.LogFreeDensity.left_divisor_ledger_small_height hp.1 hp.2.1 hp.2.2.1 hp.2.2.2
+  obtain ⟨A₀, ha₀, hA₀⟩ := hc false
+  obtain ⟨A₁, ha₁, hA₁⟩ := hc true
   obtain ⟨B, hb, hB⟩ := smooth_lower_of_remainder
-  refine ⟨A + B, add_pos ha hb, ?_⟩
-  filter_upwards [hA, Filter.eventually_ge_atTop (1 : ℕ)] with q hsmall hq
+  refine ⟨(A₀ + A₁) + B, add_pos (add_pos ha₀ ha₁) hb, ?_⟩
+  filter_upwards [hA₀, hA₁, Filter.eventually_ge_atTop (1 : ℕ)] with q hsmall₀ hsmall₁ hq
   intro C H hC hrem
   rw [← add_assoc]
   apply hB hq
   intro J hJ hH hprime σ hlo hhi
   let e := 30 / 13 * (1 - σ) + 1 / 100000000
   have he : 0 ≤ ((q : ℝ) * J) ^ e := Real.rpow_nonneg (by positivity) _
-  by_cases hs : 142513 / 250000 < σ ∨ (q : ℝ) ^ (99 / 100000 : ℝ) < (J : ℝ) + 1 / 5
-  · exact
-      (hrem J hJ hH hprime σ hlo hhi hs).trans
-        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right ha.le) he)
-  · have hσ := le_of_not_gt (fun h ↦ hs (Or.inl h))
-    have hheight := le_of_not_gt (fun h ↦ hs (Or.inr h))
+  by_cases hs : leftCommonHeight q J σ
+  · obtain ⟨w, hσ, hheight⟩ := hs
     apply (Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset _ _))).trans
-    exact
-      (hsmall J σ ((by decide : 1 ≤ 2).trans hJ) hlo hσ hheight).trans
-        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hC) he)
+    cases w
+    · exact (hsmall₀ J σ ((by decide : 1 ≤ 2).trans hJ) hlo hσ hheight).trans
+        (mul_le_mul_of_nonneg_right (by linarith only [hC, ha₁]) he)
+    · exact (hsmall₁ J σ ((by decide : 1 ≤ 2).trans hJ) hlo hσ hheight).trans
+        (mul_le_mul_of_nonneg_right (by linarith only [hC, ha₀]) he)
+  · exact (hrem J hJ hH hprime σ hlo hhi hs).trans
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (add_pos ha₀ ha₁).le) he)
 
 /-- Upper-strip bound for heights through H outside the final logarithmic neighborhood. -/
 abbrev SmoothUpperRectangleUpTo (C₂ : ℝ) (H q : ℕ) : Prop :=
@@ -1133,87 +1195,126 @@ private theorem smooth_linear_product :
         rw [mul_comm]
         exact mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hX₀.le _)
 
-/-- The integral height supported by the unconditional left-strip bound
-at conductor d. -/
-noncomputable def conductorPowerHeight (d : ℕ) : ℕ :=
-  ⌊(d : ℝ) ^ (1 / 1000 : ℝ) - 1 / 5⌋₊
-
-/-- The cumulative cost through D, restricted to actual divisor conductors. -/
-private noncomputable def powerHeightPrefix (q : ℕ) (a : ℝ) (D : ℕ) : ℝ :=
-  ∑ d ∈ q.divisors.filter (· ≤ D), (d : ℝ) ^ a
-
 /-- Allow either the target budget itself or the aggregate budget from the
 previous uniform per-conductor estimate. -/
 private noncomputable def powerHeightBudget (q J : ℕ) (E : ℝ) : ℝ :=
   let X := (q : ℝ) * J
   max (X ^ E) (q.divisors.card * (X ^ E / (q : ℝ) ^ (1 / 100000000 : ℝ)))
 
-/-- The largest divisor cutoff whose cumulative power-height cost fits the budget. -/
-noncomputable def powerHeightCutoff (q J : ℕ) (a E : ℝ) : ℕ := by
-  classical exact Nat.findGreatest (fun D ↦ powerHeightPrefix q a D ≤ powerHeightBudget q J E) q
+/-- Conductors of actual occurrences satisfying the cell's real-part and height constraints. -/
+noncomputable def heightPacketConductors (q J : ℕ) (σ τ : ℝ) (height : ℕ → ℕ) :
+    Finset ℕ := by
+  classical
+  exact ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+    (fun o ↦ o.1.val + 1 ∣ q ∧
+      |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1) ∧
+      τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).image (fun o ↦ o.1.val + 1)
 
-/-- The selected cutoff stays within budget because the empty prefix has zero cost. -/
-private theorem power_height_cutoff_le (q J : ℕ) (a E : ℝ) :
-    powerHeightPrefix q a (powerHeightCutoff q J a E) ≤ powerHeightBudget q J E := by
+/-- The cumulative power cost through D, over the conductors represented in a cell. -/
+private noncomputable def powerHeightPrefix (A : Finset ℕ) (a : ℝ) (D : ℕ) : ℝ :=
+  ∑ d ∈ A.filter (· ≤ D), (d : ℝ) ^ a
+
+/-- Choose the largest conductor cutoff whose cumulative cost fits the available budget. -/
+noncomputable def powerHeightCutoff (q J : ℕ) (A : Finset ℕ) (a E : ℝ) : ℕ := by
+  classical exact Nat.findGreatest (fun D ↦ powerHeightPrefix A a D ≤ powerHeightBudget q J E) q
+
+/-- The chosen cutoff fits the budget when every represented conductor is positive. -/
+private theorem power_height_cutoff_le (q J : ℕ) (A : Finset ℕ) (a E : ℝ)
+    (hA : 0 ∉ A) :
+    powerHeightPrefix A a (powerHeightCutoff q J A a E) ≤ powerHeightBudget q J E := by
   classical
   unfold powerHeightCutoff
-  apply
-    Nat.findGreatest_spec (P := fun D ↦ powerHeightPrefix q a D ≤ powerHeightBudget q J E)
-      (Nat.zero_le q)
-  have hempty : q.divisors.filter (· ≤ 0) = ∅ := by
-    apply Finset.eq_empty_iff_forall_notMem.mpr
-    exact fun d hd ↦
-      (Nat.not_lt_of_ge (Finset.mem_filter.mp hd).2)
-        (Nat.pos_of_mem_divisors (Finset.mem_filter.mp hd).1)
+  apply Nat.findGreatest_spec (P := fun D ↦ powerHeightPrefix A a D ≤ powerHeightBudget q J E)
+    (Nat.zero_le q)
+  have hempty : A.filter (· ≤ 0) = ∅ :=
+    Finset.eq_empty_iff_forall_notMem.mpr fun d hd ↦
+      hA (Nat.eq_zero_of_le_zero (Finset.mem_filter.mp hd).2 ▸ (Finset.mem_filter.mp hd).1)
   rw [powerHeightPrefix, hempty, Finset.sum_empty]
   exact (Real.rpow_nonneg (by positivity) E).trans (le_max_left _ _)
 
-/-- Every conductor accepted by the uniform per-conductor budget remains
-within the cumulative cutoff, since all smaller conductors cost at most as much. -/
-theorem le_power_height_cutoff {q J d : ℕ} {σ E : ℝ} (hd : d ≤ q)
-    (hcost :
-      (d : ℝ) ^ (30 / 13 * (1 - min σ (142513 / 250000))) ≤
-        ((q : ℝ) * J) ^ E / (q : ℝ) ^ (1 / 100000000 : ℝ)) :
-    d ≤ powerHeightCutoff q J (30 / 13 * (1 - min σ (142513 / 250000))) E := by
+/-- Removing conductors from the charged set can only increase the cutoff. This compares
+the represented-conductor budget with the budget over all divisors. -/
+theorem power_height_cutoff_mono {q J : ℕ} {A B : Finset ℕ} {a E : ℝ}
+    (hAB : A ⊆ B) (hB : 0 ∉ B) :
+    powerHeightCutoff q J B a E ≤ powerHeightCutoff q J A a E := by
   classical
-  unfold powerHeightCutoff
-  let a := 30 / 13 * (1 - min σ (142513 / 250000))
-  apply Nat.le_findGreatest (P := fun D ↦ powerHeightPrefix q a D ≤ powerHeightBudget q J E) hd
-  have hexp : 0 ≤ (30 / 13 : ℝ) * (1 - min σ (142513 / 250000)) :=
-    mul_nonneg (by norm_num only) (sub_nonneg.mpr ((min_le_right _ _).trans (by norm_num only)))
-  let B := ((q : ℝ) * J) ^ E / (q : ℝ) ^ (1 / 100000000 : ℝ)
-  calc
-    _ ≤ ∑ _ ∈ q.divisors.filter (· ≤ d), B :=
-      Finset.sum_le_sum fun k hk ↦
-        (Real.rpow_le_rpow (Nat.cast_nonneg k) (Nat.cast_le.mpr (Finset.mem_filter.mp hk).2)
-              hexp).trans
-          hcost
-    _ = ((q.divisors.filter (· ≤ d)).card : ℝ) * B := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (q.divisors.card : ℝ) * B :=
-      mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Finset.card_filter_le _ _)) (by positivity)
-    _ ≤ _ := le_max_right _ _
+  let D := powerHeightCutoff q J B a E
+  have hD : D ≤ q := Nat.findGreatest_le _
+  have hsub : A.filter (· ≤ D) ⊆ B.filter (· ≤ D) := Finset.filter_subset_filter _ hAB
+  have hcost : powerHeightPrefix A a D ≤ powerHeightPrefix B a D :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub
+      (fun d _ _ ↦ Real.rpow_nonneg (Nat.cast_nonneg d) _)
+  exact Nat.le_findGreatest (P := fun d ↦ powerHeightPrefix A a d ≤ powerHeightBudget q J E)
+    hD (hcost.trans (power_height_cutoff_le q J B a E hB))
 
-/-- Count low-height zeros at divisor conductors within the cumulative budget. -/
-noncomputable abbrev heightPrefixRegion {q : ℕ} (J : ℕ) (τ a E : ℝ) (height : ℕ → ℕ)
+/-- The cell charges a subset of the divisors, so its cutoff includes the entire cutoff
+computed using all divisors. -/
+theorem divisor_cutoff_le_height_packet {q J : ℕ} (hq : 0 < q)
+    (σ τ a E : ℝ) (height : ℕ → ℕ) :
+    powerHeightCutoff q J q.divisors a E ≤
+      powerHeightCutoff q J (heightPacketConductors q J σ τ height) a E := by
+  classical
+  apply power_height_cutoff_mono
+  · intro d hd
+    obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hd
+    exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp ho).2.1, hq.ne'⟩
+  · exact fun h ↦ (Nat.pos_of_mem_divisors h).false
+
+/-- Count low-height zeros at divisor conductors within the represented-conductor budget. -/
+noncomputable abbrev heightPrefixRegion {q : ℕ} (J : ℕ) (σ τ a E : ℝ) (height : ℕ → ℕ)
     (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   let d := o.1.val + 1
   |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height d ∧
-    d ≤ powerHeightCutoff q J a E ∧ τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
+    d ≤ powerHeightCutoff q J (heightPacketConductors q J σ τ height) a E ∧
+    τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
 
-/-- Use the actual exponent at the current threshold, clipped only at the
-right edge supported by the left-strip count. -/
-noncomputable def leftHeightExponent (σ : ℝ) : ℝ :=
-  DirichletLFunction.LogFreeDensity.leftPowerExponent (1 / 1000) (min σ (59 / 100))
+/-- Include the clipped ledger threshold, the mesh from 0.570 to 0.950, and the exact point 2/3. -/
+noncomputable def leftHeightThreshold (σ : ℝ) (k : Fin 383) : ℝ :=
+  if k.val = 0 then min σ (19 / 20)
+  else if k.val = 382 then 2 / 3 else (569 + (k.val : ℝ)) / 1000
 
-/-- Count narrow-window rectangles with conductor power 1/1000. -/
-noncomputable abbrev powerHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ) :=
-  heightPrefixRegion (q := q) J (min σ (59 / 100)) (leftHeightExponent σ) E conductorPowerHeight
+/-- Every mesh threshold lies in the interval supported by the narrow Jensen window. -/
+private theorem leftHeightThreshold_mem {σ : ℝ} (hσ : 17 / 30 ≤ σ) (k : Fin 383) :
+    leftHeightThreshold σ k ∈ Set.Icc (17 / 30 : ℝ) (19 / 20) := by
+  by_cases hk : k.val = 0
+  · rw [leftHeightThreshold, ite_eq_left hk]
+    exact ⟨le_min hσ (by norm_num only), min_le_right _ _⟩
+  by_cases he : k.val = 382
+  · rw [leftHeightThreshold, ite_eq_right hk, ite_eq_left he]
+    exact ⟨by norm_num only, by norm_num only⟩
+  rw [leftHeightThreshold, ite_eq_right hk, ite_eq_right he]
+  have hlo : (1 : ℝ) ≤ k.val := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hk
+  have hlt : k.val < 382 := lt_of_le_of_ne (Nat.le_of_lt_succ k.isLt) he
+  have hhi : (k.val : ℝ) ≤ 381 := by exact_mod_cast Nat.le_of_lt_succ hlt
+  exact ⟨by linarith only [hlo], by linarith only [hhi]⟩
 
-/-- Count taller narrow-window rectangles at the corresponding actual cost. -/
-noncomputable abbrev tallPowerHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ) :=
-  let τ := min σ (59 / 100)
-  heightPrefixRegion (q := q) J τ (DirichletLFunction.LogFreeDensity.leftPowerExponent (1 / 250) τ)
-    E (fun d ↦ ⌊(d : ℝ) ^ (1 / 250 : ℝ) - 1 / 5⌋₊)
+/-- The integral height supported at conductor d for a given conductor power δ. -/
+noncomputable def narrowPowerHeight (δ : ℝ) (d : ℕ) : ℕ :=
+  ⌊(d : ℝ) ^ δ - 1 / 5⌋₊
+
+/-- The cell at one mesh threshold, charged at its own conductor exponent. -/
+noncomputable abbrev narrowHeightCell {q : ℕ} (J : ℕ) (σ E δ : ℝ) (k : Fin 383) :=
+  let τ := leftHeightThreshold σ k
+  heightPrefixRegion (q := q) J σ τ (DirichletLFunction.LogFreeDensity.leftPowerExponent δ τ)
+    E (narrowPowerHeight δ)
+
+/-- Sample conductor powers from 1/1000 through 8/1000 to trade height for conductor cost. -/
+noncomputable def narrowHeightPower (m : Fin 8) : ℝ :=
+  ((m.val : ℝ) + 1) / 1000
+
+/-- Every sampled power is positive and at most one, as required by the raw count. -/
+private theorem narrowHeightPower_bounds (m : Fin 8) :
+    narrowHeightPower m ∈ Set.Ioc (0 : ℝ) 1 := by
+  have hlo := Nat.cast_nonneg (α := ℝ) m.val
+  have hhi : (m.val : ℝ) ≤ 7 := by exact_mod_cast Nat.le_of_lt_succ m.isLt
+  unfold narrowHeightPower
+  exact ⟨by linarith only [hlo], by linarith only [hhi]⟩
+
+/-- A zero qualifies when some pair of real-part threshold and height power places it within
+that cell's conductor budget. -/
+noncomputable abbrev powerHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ)
+    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+  ∃ i : Fin 8 × Fin 383, narrowHeightCell J σ E (narrowHeightPower i.1) i.2 o
 
 /-- Height radius for the higher strip, including the larger power
 rectangle available in its shorter lower interval. -/
@@ -1237,7 +1338,7 @@ noncomputable def initialHeightExponent (σ : ℝ) : ℝ :=
 /-- Count the low-height zeros whose real parts reach the higher strip,
 even when the ledger starts to its left. -/
 noncomputable abbrev initialHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ) :=
-  heightPrefixRegion (q := q) J (initialHeightThreshold σ) (initialHeightExponent σ) E
+  heightPrefixRegion (q := q) J σ (initialHeightThreshold σ) (initialHeightExponent σ) E
     (initialDivisorHeight σ)
 
 /-- Sum the individually admissible height packets over the divisors of q. -/
@@ -1256,7 +1357,7 @@ private theorem smooth_height_prefix (height : ℝ → ℕ → ℕ) (τ a : ℝ 
             lo ≤ σ →
             (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).filter
-                  (heightPrefixRegion J (τ σ) (a σ) E (height σ))).card ≤
+                  (heightPrefixRegion J σ (τ σ) (a σ) E (height σ))).card ≤
               K * ((q : ℝ) * J) ^ E := by
   classical
   let ε : ℝ := 1 / 100000000
@@ -1269,28 +1370,34 @@ private theorem smooth_height_prefix (height : ℝ → ℕ → ℕ) (τ a : ℝ 
   let S :=
     ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
           (fun o ↦ o.1.val + 1 ∣ q)).filter
-      (heightPrefixRegion J (τ σ) (a σ) E (height σ))
+      (heightPrefixRegion J σ (τ σ) (a σ) E (height σ))
   let I := S.image Sigma.fst
   let T (i : Fin q) := height σ (i.val + 1)
   have hS : S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J :=
     (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
   have hq₀ : 0 < (q : ℝ) := Nat.cast_pos.mpr hq
   have hX : 0 < X := mul_pos hq₀ (Nat.cast_pos.mpr ((by decide : 0 < 2).trans_le hJ))
+  let A := heightPacketConductors q J σ (τ σ) (height σ)
+  have hA : 0 ∉ A := by
+    intro h
+    obtain ⟨o, _, ho⟩ := Finset.mem_image.mp h
+    exact Nat.succ_ne_zero o.1.val ho
   have hI :
     (∑ i ∈ I, ((i.val + 1 : ℕ) : ℝ) ^ a σ) ≤
-      powerHeightPrefix q (a σ) (powerHeightCutoff q J (a σ) E) := by
+      powerHeightPrefix A (a σ) (powerHeightCutoff q J A (a σ) E) := by
     have hi : Set.InjOn (fun i : Fin q ↦ i.val + 1) I := fun _ _ _ _ h ↦
       Fin.ext (Nat.add_right_cancel h)
-    have hs :
-      I.image (fun i ↦ i.val + 1) ⊆ q.divisors.filter (· ≤ powerHeightCutoff q J (a σ) E) := by
+    have hs : I.image (fun i ↦ i.val + 1) ⊆ A.filter (· ≤ powerHeightCutoff q J A (a σ) E) := by
       intro d hm
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hm
       obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
-      obtain ⟨ho', _, hle, _⟩ := Finset.mem_filter.mp ho
-      exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp ho').2, hq.ne'⟩, hle⟩
+      obtain ⟨ho', him, hle, hre⟩ := Finset.mem_filter.mp ho
+      obtain ⟨hoLedger, hdvd⟩ := Finset.mem_filter.mp ho'
+      exact Finset.mem_filter.mpr
+        ⟨Finset.mem_image.mpr ⟨o, Finset.mem_filter.mpr ⟨hoLedger, hdvd, him, hre⟩, rfl⟩, hle⟩
     rw [← Finset.sum_image hi (f := fun d : ℕ ↦ (d : ℝ) ^ a σ)]
-    exact
-      Finset.sum_le_sum_of_subset_of_nonneg hs (fun d _ _ ↦ Real.rpow_nonneg (Nat.cast_nonneg d) _)
+    exact Finset.sum_le_sum_of_subset_of_nonneg hs
+      (fun d _ _ ↦ Real.rpow_nonneg (Nat.cast_nonneg d) _)
   have hbudget : powerHeightBudget q J E ≤ max 1 D * X ^ E := by
     unfold powerHeightBudget
     apply max_le (le_mul_of_one_le_left (Real.rpow_nonneg hX.le _) (le_max_left _ _))
@@ -1314,35 +1421,54 @@ private theorem smooth_height_prefix (height : ℝ → ℕ → ℕ) (τ a : ℝ 
     _ ≤ _ := hcount.trans (Finset.sum_le_sum hsingle)
     _ = C * (∑ i ∈ I, ((i.val + 1 : ℕ) : ℝ) ^ a σ) := by rw [Finset.mul_sum]
     _ ≤ C * powerHeightBudget q J E :=
-      mul_le_mul_of_nonneg_left (hI.trans (power_height_cutoff_le q J (a σ) E))
+      mul_le_mul_of_nonneg_left (hI.trans (power_height_cutoff_le q J A (a σ) E hA))
         (zero_le_one.trans hC)
     _ ≤ _ := (mul_le_mul_of_nonneg_left hbudget (zero_le_one.trans hC)).trans_eq (by rw [mul_assoc])
 
-/-- Apply the left-strip estimate at a fixed exponent and clipped threshold. -/
-private theorem smooth_power_height_region {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) :
-    ∃ K : ℝ,
-      0 < K ∧
-        ∀ {q J : ℕ} {σ E : ℝ},
-          0 < q →
-            2 ≤ J →
-              17 / 30 ≤ σ →
-                (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                          (fun o ↦ o.1.val + 1 ∣ q)).filter
-                      (
-                        (let τ := min σ (59 / 100)
-                    heightPrefixRegion J τ (DirichletLFunction.LogFreeDensity.leftPowerExponent δ τ)
-                        E (fun d ↦ ⌊(d : ℝ) ^ δ - 1 / 5⌋₊)))).card ≤
-                  K * ((q : ℝ) * J) ^ E := by
+/-- Apply the left-strip estimate at one threshold of the mesh. -/
+private theorem smooth_power_height_cell {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (k : Fin 383) :
+    ∃ K : ℝ, 0 < K ∧
+      ∀ {q J : ℕ} {σ E : ℝ}, 0 < q → 2 ≤ J → 17 / 30 ≤ σ →
+        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+          (fun o ↦ o.1.val + 1 ∣ q)).filter (narrowHeightCell J σ E δ k)).card ≤
+            K * ((q : ℝ) * J) ^ E := by
   obtain ⟨C, hC, hc⟩ := DirichletLFunction.LogFreeDensity.primitive_left_height_raw hδ hδ₁
-  apply
-    smooth_height_prefix (fun _ d ↦ ⌊(d : ℝ) ^ δ - 1 / 5⌋₊) (fun σ ↦ min σ (59 / 100))
-      (fun σ ↦ DirichletLFunction.LogFreeDensity.leftPowerExponent δ (min σ (59 / 100))) (17 / 30)
-      hC
+  apply smooth_height_prefix (fun _ ↦ narrowPowerHeight δ) (fun σ ↦ leftHeightThreshold σ k)
+    (fun σ ↦ DirichletLFunction.LogFreeDensity.leftPowerExponent δ (leftHeightThreshold σ k))
+    (17 / 30) hC
   intro q i σ hσ
+  have hmem := leftHeightThreshold_mem hσ k
   have hpow := Real.one_le_rpow (Nat.one_le_cast.mpr (Nat.succ_pos i.val)) hδ.le
-  have ht : (⌊((i.val + 1 : ℕ) : ℝ) ^ δ - 1 / 5⌋₊ : ℕ) + (1 / 5 : ℝ) ≤ ((i.val + 1 : ℕ) : ℝ) ^ δ :=
+  have ht : (narrowPowerHeight δ (i.val + 1) : ℝ) + 1 / 5 ≤ ((i.val + 1 : ℕ) : ℝ) ^ δ :=
     (le_sub_iff_add_le).mp (Nat.floor_le (by linarith only [hpow]))
-  exact hc q i _ _ (le_min hσ (by norm_num only)) (min_le_right _ _) (Nat.cast_nonneg _) ht
+  exact hc q i _ _ hmem.1 hmem.2 (Nat.cast_nonneg _) ht
+
+/-- Sum the cell estimates to bound the union, counting overlapping zeros at most once
+in the region being bounded. -/
+private theorem smooth_power_height_region :
+    ∃ K : ℝ, 0 < K ∧
+      ∀ {q J : ℕ} {σ E : ℝ}, 0 < q → 2 ≤ J → 17 / 30 ≤ σ →
+        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+          (fun o ↦ o.1.val + 1 ∣ q)).filter (powerHeightDensityRegion J σ E)).card ≤
+            K * ((q : ℝ) * J) ^ E := by
+  classical
+  have hc (i : Fin 8 × Fin 383) :=
+    smooth_power_height_cell (narrowHeightPower_bounds i.1).1 (narrowHeightPower_bounds i.1).2 i.2
+  choose K hK using hc
+  refine ⟨∑ k, K k, Finset.sum_pos (fun k _ ↦ (hK k).1) ⟨(0, 0), Finset.mem_univ _⟩, ?_⟩
+  intro q J σ E hq hJ hσ
+  let S := (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+    (fun o ↦ o.1.val + 1 ∣ q)
+  let U (i : Fin 8 × Fin 383) := S.filter (narrowHeightCell J σ E (narrowHeightPower i.1) i.2)
+  have hsub : S.filter (powerHeightDensityRegion J σ E) ⊆ Finset.univ.biUnion U := by
+    intro o ho
+    obtain ⟨hoS, k, hk⟩ := Finset.mem_filter.mp ho
+    exact Finset.mem_biUnion.mpr ⟨k, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hoS, hk⟩⟩
+  have hcard : ((S.filter (powerHeightDensityRegion J σ E)).card : ℝ) ≤
+      ∑ i : Fin 8 × Fin 383, ((U i).card : ℝ) := by
+    exact_mod_cast (Finset.card_le_card hsub).trans Finset.card_biUnion_le
+  rw [Finset.sum_mul]
+  exact hcard.trans (Finset.sum_le_sum (fun k _ ↦ (hK k).2 hq hJ hσ))
 
 /-- Apply the higher-strip log-or-power estimate with its smaller exponent. -/
 private theorem smooth_initial_height_region :
@@ -1411,7 +1537,7 @@ noncomputable abbrev smallDensityRegion {q : ℕ} (J : ℕ) (σ a e E : ℝ)
   (o.1.val + 1 ≤ D ∧ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ D) ∨
     productDensityRegion J σ e E o ∨
     (powerHeightDensityRegion J σ E o ∨
-      initialHeightDensityRegion J σ E o ∨ tallPowerHeightDensityRegion J σ E o)
+      initialHeightDensityRegion J σ E o)
 
 /-- Bound the union of the family rectangle, product region and both low-height
 regions at an exponent that pays for their counts. -/
@@ -1433,14 +1559,11 @@ private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
   classical
   obtain ⟨K, hK, hs⟩ := smooth_small_packet ha
   obtain ⟨L, hL, hl⟩ := smooth_linear_product
-  obtain ⟨M, hM, hm⟩ :=
-    smooth_power_height_region (δ := 1 / 1000) (by norm_num only) (by norm_num only)
-  obtain ⟨T, hT, ht⟩ :=
-    smooth_power_height_region (δ := 1 / 250) (by norm_num only) (by norm_num only)
+  obtain ⟨M, hM, hm⟩ := smooth_power_height_region
   obtain ⟨N, hN, hn⟩ := smooth_initial_height_region
   refine
-    ⟨K + (L + L + L + L) + (M + (N + T)),
-      add_pos (add_pos hK (add_pos (add_pos (add_pos hL hL) hL) hL)) (add_pos hM (add_pos hN hT)),
+    ⟨K + (L + L + L + L) + (M + N),
+      add_pos (add_pos hK (add_pos (add_pos (add_pos hL hL) hL) hL)) (add_pos hM hN),
       ?_⟩
   intro q J σ e E hq hJ hlo hhi he hE₁ hE₂
   let S :=
@@ -1454,7 +1577,7 @@ private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
       (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
   let R (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
     powerHeightDensityRegion J σ E o ∨
-      initialHeightDensityRegion J σ E o ∨ tallPowerHeightDensityRegion J σ E o
+      initialHeightDensityRegion J σ E o
   have hsub : S.filter (smallDensityRegion J σ a e E) ⊆ (S.filter P ∪ S.filter Q) ∪ S.filter R := by
     intro o ho
     obtain ⟨hoS, h⟩ := Finset.mem_filter.mp ho
@@ -1510,29 +1633,21 @@ private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
     exact
       ((Nat.cast_le.mpr (Finset.card_le_card hsubQ)).trans (hsum.trans (add_le_add hU hV))).trans_eq
         (by ring)
-  have hR : ((S.filter R).card : ℝ) ≤ (M + (N + T)) * ((q : ℝ) * J) ^ E := by
+  have hR : ((S.filter R).card : ℝ) ≤ (M + N) * ((q : ℝ) * J) ^ E := by
     have hM' : ((S.filter (powerHeightDensityRegion J σ E)).card : ℝ) ≤ M * ((q : ℝ) * J) ^ E :=
       hm hq hJ hlo
     have hN' := hn (E := E) hq hJ hlo
-    have hT' : ((S.filter (tallPowerHeightDensityRegion J σ E)).card : ℝ) ≤ T * ((q : ℝ) * J) ^ E :=
-      ht hq hJ hlo
     have heq :
       S.filter R =
         S.filter (powerHeightDensityRegion J σ E) ∪
-          (S.filter (initialHeightDensityRegion J σ E) ∪
-            S.filter (tallPowerHeightDensityRegion J σ E)) := by
+          S.filter (initialHeightDensityRegion J σ E) := by
       ext o
       simp only [R, Finset.mem_filter, Finset.mem_union, and_or_left]
-    have hpair :=
-      (Nat.cast_le (α := ℝ)).mpr
-        (Finset.card_union_le (S.filter (initialHeightDensityRegion J σ E))
-          (S.filter (tallPowerHeightDensityRegion J σ E)))
-    rw [Nat.cast_add] at hpair
-    rw [heq, add_mul, add_mul]
-    exact
-      (Nat.cast_le.mpr (Finset.card_union_le _ _)).trans
-        (by
-          rw [Nat.cast_add]; exact add_le_add hM' (hpair.trans (add_le_add hN' hT')))
+    rw [heq, add_mul]
+    have hcard := (Nat.cast_le (α := ℝ)).mpr (Finset.card_union_le
+      (S.filter (powerHeightDensityRegion J σ E)) (S.filter (initialHeightDensityRegion J σ E)))
+    rw [Nat.cast_add] at hcard
+    exact hcard.trans (add_le_add hM' hN')
   have hcard := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
   have hpair := Finset.card_union_le (S.filter P) (S.filter Q)
   have htotal := hcard.trans (Nat.add_le_add_right hpair _)
@@ -1644,12 +1759,11 @@ abbrev SmoothLowerDensityBeyond (C : ℝ) (H q : ℕ) : Prop :=
       ∀ σ : ℝ,
         5666669 / 10000000 ≤ σ →
           σ ≤ 4 / 5 →
-          (142513 / 250000 < σ ∨ (q : ℝ) ^ (99 / 100000 : ℝ) < (J : ℝ) + 1 / 5) →
+          ¬leftCommonHeight q J σ →
           (((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                           (fun o ↦ o.1.val + 1 ∣ q)).filter
                       (fun o ↦
-                        ¬(σ ≤ 142513 / 250000 ∧
-                            (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)))).filter
+                        ¬leftPacketRegion J σ o)).filter
                   (fun o ↦
                     ¬smallDensityRegion J σ (30 / 13) (30 / 13 * (1 - σ))
                         (30 / 13 * (1 - σ) + 1 / 100000000) o)).card :
@@ -1674,7 +1788,7 @@ theorem smooth_lower_input_of_beyond :
     (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let S :=
     U.filter
-      (fun o ↦ ¬(σ ≤ 142513 / 250000 ∧ (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)))
+      (fun o ↦ ¬leftPacketRegion J σ o)
   let P := smallDensityRegion (q := q) J σ (30 / 13) e (e + 1 / 100000000)
   have hsmall' : ((U.filter P).card : ℝ) ≤ K * X ^ (e + 1 / 100000000) :=
     hsmall (σ := σ) (e := e) (E := e + 1 / 100000000) hq hJ (by linarith only [hlo])
