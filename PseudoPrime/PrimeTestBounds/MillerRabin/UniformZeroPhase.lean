@@ -171,9 +171,9 @@ public theorem k186_phase_target_comparisons {C L : ℝ} (hC : 0 ≤ C) (hL : 1 
     ring
 
 /-- At the far-range input logarithm, rescaling by one trillion improves
-the uniform logarithm-squared bound to one thousandth of the square root. -/
+the uniform logarithm-squared bound to the square root divided by 1250. -/
 public theorem far_log_sq_le_sqrt {L : ℝ} (hL : 2 * 10 ^ 12 ≤ L) :
-    Real.log L ^ 2 ≤ Real.sqrt L / 1000 := by
+    Real.log L ^ 2 ≤ Real.sqrt L / 1250 := by
   let Y := L / 10 ^ 12
   have hL₀ : 0 < L := by linarith only [hL]
   have hY : 1 ≤ Y := (le_div_iff₀ (by norm_num only)).mpr (by linarith only [hL])
@@ -209,12 +209,12 @@ public theorem far_log_sq_le_sqrt {L : ℝ} (hL : 2 * 10 ^ 12 ≤ L) :
 /-- The sharper logarithm estimate gives smaller starting constants for
 the two phase targets, using the same rational slope gaps. -/
 public theorem k186_phase_far_comparisons {C L : ℝ} (hC : 0 ≤ C) (hL : 2 * 10 ^ 12 ≤ L) :
-    ((12500 * C) ^ 2 ≤ L →
+    ((10000 * C) ^ 2 ≤ L →
         (3 / 8 - 1 / 23000) * L + C * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt 0.269999) * L) ∧
-      ((63 * C) ^ 2 ≤ L →
+      ((50 * C) ^ 2 ≤ L →
         (3 / 8 - 1 / 70) * L + C * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt 0.2499) * L) := by
   have hL₀ : 0 < L := by linarith only [hL]
-  have hs {B A D S : ℝ} (hS : 0 ≤ S) (hA : 0 < A) (hAS : 1 / 1000 ≤ A * S) (hgap : B + A < D)
+  have hs {B A D S : ℝ} (hS : 0 ≤ S) (hA : 0 < A) (hAS : 1 / 1250 ≤ A * S) (hgap : B + A < D)
     (hstart : (S * C) ^ 2 ≤ L) : B * L + C * Real.log L ^ 2 < D * L := by
     have hroot :=
       (sq_le_sq₀ (mul_nonneg hS hC) (Real.sqrt_nonneg L)).mp

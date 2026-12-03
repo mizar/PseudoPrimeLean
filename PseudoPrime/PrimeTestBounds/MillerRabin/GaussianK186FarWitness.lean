@@ -16,6 +16,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.UniformWideWindow
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
 import all PseudoPrime.LLS.PaperStatements.ShiftedPoleArithmetic
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogIntegral
+public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShortIntervalPsiGRH
 import Mathlib.Algebra.BigOperators.Module
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelSquare
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
@@ -193,7 +194,7 @@ private theorem k186_witness_of_phase_margin
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η C₃ : ℝ}
     (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hc : 0.2499 ≤ c ∧ c ≤ 1)
     (hm :
-      (3 / 8 - η) * Real.log n + (1 / 4 + C₃) * Real.log (Real.log n) ^ 2 <
+      (3 / 8 - η) * Real.log n + (11 / 50 + C₃) * Real.log (Real.log n) ^ 2 <
         (0.7216056623106 * Real.sqrt c) * Real.log n) :
     let L := Real.log n
     let X := c * L ^ 2
@@ -238,7 +239,7 @@ private theorem k186_witness_of_phase_margin
   have h30 :=
     pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 30)
       (show 30 ≤ Real.log L by linarith only [hlog, hx]) 2
-  have hcost : (138 : ℝ) ≤ (11 / 60) * Real.log L ^ 2 := by linarith only [h30]
+  have hcost : (138 : ℝ) ≤ (23 / 150) * Real.log L ^ 2 := by linarith only [h30]
   have hs : Real.sqrt X = Real.sqrt c * L := by
     rw [show X = c * L ^ 2 from rfl, Real.sqrt_mul hc.1.le, Real.sqrt_sq (zero_le_one.trans hL)]
   by_contra h
@@ -259,7 +260,7 @@ private theorem k186_witness_of_phase_margin
   dsimp only at hf
   rw [show Real.sqrt (c * L ^ 2) = Real.sqrt c * L from hs] at hf
   dsimp only at hup
-  change (3 / 8 - η) * L + (1 / 4 + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L at hm
+  change _ < (0.7216056623106 * Real.sqrt c) * L at hm
   nlinarith only [hm, hf, hup, hcredit, hbase, k186_far_tail_budget, hcost]
 
 /-- For either quadratic cutoff under GRH, it suffices to establish the required
@@ -299,16 +300,16 @@ theorem k186_witness_of_pass_phase (hGRH : AnalyticNumberTheory.GRH.GeneralizedR
   linarith only [hm, sq_nonneg (Real.log (Real.log (n : ℝ)))]
 
 /-- With the certified finite forward estimate, the analytic loss for either
-far phase target costs at most one quarter times the squared iterated
+far phase target costs at most 11/50 times the squared iterated
 logarithm. This reduces the lower threshold in the phase-surplus criterion. -/
 theorem k186_witness_of_pass_phase_precise
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
     [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
     [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η S C₃ : ℝ}
-    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hC : 0 ≤ 1 / 4 + C₃)
-    (htarget : (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
-    (hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n) :
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hC : 0 ≤ 11 / 50 + C₃)
+    (htarget : (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+    (hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n) :
     let L := Real.log n
     let X := c * L ^ 2
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
@@ -526,9 +527,9 @@ theorem k186_witness_of_square_credit (hGRH : AnalyticNumberTheory.GRH.Generaliz
       (add_le_add (add_le_add (henergy hab ha.1 ha.2.1) (henergy had hb.1 hb.2.1))
         (henergy hbd hd.1 hd.2.1))
 
-/-- The square-kernel reduction uses any error budget at least one quarter,
+/-- The square-kernel reduction uses any error budget at least 11/50,
 with the same conductor slope and uniform additive constant. -/
-private theorem k186_witness_of_square_budget {E : ℝ} (hE : 1 / 4 ≤ E) :
+private theorem k186_witness_of_square_budget {E : ℝ} (hE : 11 / 50 ≤ E) :
     ∃ C : ℝ,
       0 ≤ C ∧
         ∀ (_hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
@@ -537,7 +538,7 @@ private theorem k186_witness_of_square_budget {E : ℝ} (hE : 1 / 4 ≤ E) :
           (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
           (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ E + C₃)
           (_htarget :
-            (c = 0.269999 ∧ η = 1 / 23000 ∧ 12500 ≤ S) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ 63 ≤ S))
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ 10000 ≤ S) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ 50 ≤ S))
           (_hstart : (S * (E + C₃)) ^ 2 ≤ Real.log n),
           let L := Real.log n
           let X := c * L ^ 2
@@ -563,7 +564,7 @@ private theorem k186_witness_of_square_budget {E : ℝ} (hE : 1 / 4 ≤ E) :
     · apply (k186_phase_far_comparisons hC hlarge).2
       exact (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right hS hC) 2).trans hstart
   have hm' :
-    (3 / 8 - η) * L + (1 / 4 + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
+    (3 / 8 - η) * L + (11 / 50 + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
     have hb := mul_le_mul_of_nonneg_right (add_le_add_right hE C₃) (sq_nonneg (Real.log L))
     linarith only [hm, hb]
   have hc' : 0.2499 ≤ c ∧ c ≤ 1 := by
@@ -756,65 +757,17 @@ private theorem k186_square_prime_exact {q : ℕ} (hq : q ≠ 0) (χ : Dirichlet
   simp only [MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), mul_one]
   exact h
 
-/-- The full squared-kernel support at the far quadratic cutoff lies below
-all three prime factors. The sixth-power factor bound and the thirtieth
-exponential term suffice for this larger window. -/
-private theorem k186_support_coprime {n l : ℕ} (hu : UniformKorseltTriple n)
-    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) (hl : 0 < l)
-    (hb : (l : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) : l.Coprime n := by
-  obtain ⟨p, q, r, hp, hq, hr, hpq, hqr, hn⟩ := uniform_korselt_ordered hu
-  let L := Real.log n
-  have hL₀ : 0 ≤ L := by linarith only [hL]
-  have hX : c * L ^ 2 ≤ L ^ 2 := mul_le_of_le_one_left (sq_nonneg L) hc₁
-  have hExp : Real.exp 10 ≤ 3 ^ 10 := by
-    have he : Real.exp 10 = Real.exp 1 ^ 10 := by
-      simpa only [Nat.cast_ofNat, mul_one] using Real.exp_natCast_mul 10 1
-    rw [he]
-    exact pow_le_pow_left₀ (Real.exp_pos 1).le (Real.exp_one_lt_d9.le.trans (by norm_num only)) 10
-  have hl' : (l : ℝ) ≤ L ^ 4 * 3 ^ 10 := by
-    apply hb.trans
-    calc
-      _ ≤ (L ^ 2) ^ 2 * 3 ^ 10 :=
-        mul_le_mul (pow_le_pow_left₀ (mul_nonneg hc (sq_nonneg L)) hX 2) hExp (Real.exp_pos _).le
-          (sq_nonneg _)
-      _ = _ := by ring
-  have h30 : 2 * ((3 : ℝ) ^ 10) ^ 6 * (30 : ℕ).factorial ≤ L ^ 6 :=
-    (show 2 * ((3 : ℝ) ^ 10) ^ 6 * (30 : ℕ).factorial ≤ (2 * 10 ^ 12 : ℝ) ^ 6 by
-          norm_num only [Nat.factorial]).trans
-      (pow_le_pow_left₀ (by norm_num only) hL 6)
-  have hpoly : 2 * (L ^ 4 * 3 ^ 10) ^ 6 ≤ Real.exp L := by
-    apply le_trans _ (Real.pow_div_factorial_le_exp L hL₀ 30)
-    apply (le_div_iff₀ (Nat.cast_pos.mpr (Nat.factorial_pos _))).mpr
-    calc
-      _ = L ^ 24 * (2 * ((3 : ℝ) ^ 10) ^ 6 * (30 : ℕ).factorial) := by ring
-      _ ≤ _ := (mul_le_mul_of_nonneg_left h30 (pow_nonneg hL₀ _)).trans_eq (by ring)
-  have hlt : l < p := by
-    by_contra! hpl
-    have hpp := pow_le_pow_left₀ (Nat.cast_nonneg p) ((Nat.cast_le.mpr hpl).trans hl') 6
-    have hb' : (n : ℝ) < 2 * (p : ℝ) ^ 6 := by
-      exact_mod_cast uniform_lt_twice_sixth hn hp hq hr hpq hqr hu
-    have hnpos : 0 < (n : ℝ) :=
-      Nat.cast_pos.mpr (hn ▸ Nat.mul_pos (Nat.mul_pos hp.pos hq.pos) hr.pos)
-    have he : Real.exp L = (n : ℝ) := Real.exp_log hnpos
-    linarith only [hpp, hb', hpoly, he]
-  have hcop {u : ℕ} (hu : u.Prime) (hlt : l < u) : l.Coprime u :=
-    (hu.coprime_iff_not_dvd.mpr (fun hd ↦ hlt.not_ge (Nat.le_of_dvd hl hd))).symm
-  rw [hn]
-  exact
-    ((hcop hp hlt).mul_right (hcop hq (hlt.trans hpq))).mul_right
-      (hcop hr (hlt.trans (hpq.trans hqr)))
-
 /-- The coprime window also excludes any square of a conductor prime from
 the squared-kernel support. -/
 private theorem k186_no_ramified_square {n m l : ℕ} (hu : UniformKorseltTriple n)
-    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) (hm : m ∣ n)
+    (hL : 184 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) (hm : m ∣ n)
     (hl : l ∈ m.primeFactors) : (c * Real.log n ^ 2) ^ 2 * Real.exp 10 < (l : ℝ) ^ 2 := by
   by_contra! h
   have hl' := Nat.mem_primeFactors.mp hl
   have hcast : (1 : ℝ) ≤ l := Nat.one_le_cast.mpr hl'.1.pos
   have hl_sq : (l : ℝ) ≤ (l : ℝ) ^ 2 := by
     nlinarith only [mul_le_mul_of_nonneg_left hcast (Nat.cast_nonneg l)]
-  have hcop := k186_support_coprime hu hL hc hc₁ hl'.1.pos (hl_sq.trans h)
+  have hcop := uniform_k186_window_coprime hu hL ⟨hc, hc₁⟩ hl'.1.pos (hl_sq.trans h)
   exact (hl'.1.coprime_iff_not_dvd.mp hcop) (hl'.2.1.trans hm)
 
 /-- An unramified quadratic Jacobi character takes one of the two signs. -/
@@ -860,10 +813,10 @@ theorem k186_witness_of_prime_corrections :
           [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
           [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
           (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
-          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
           (_htarget :
-            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
-          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
           let L := Real.log n
           let X := c * L ^ 2
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
@@ -877,11 +830,11 @@ theorem k186_witness_of_prime_corrections :
                   (k186SquarePrimeCorrection b X).re +
                   (k186SquarePrimeCorrection d X).re) →
             HasRejectingPrime n X := by
-  obtain ⟨C, hC, hw⟩ := k186_witness_of_square_budget (E := 1 / 4) le_rfl
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_square_budget (E := 11 / 50) le_rfl
   refine ⟨C, hC, ?_⟩
   intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC₃ htarget hstart
     L X a b d hx hprime
-  have ht : (c = 0.269999 ∧ η = 1 / 23000 ∧ 12500 ≤ S) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ 63 ≤ S) := by
+  have ht : (c = 0.269999 ∧ η = 1 / 23000 ∧ 10000 ≤ S) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ 50 ≤ S) := by
     rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · exact Or.inl ⟨rfl, rfl, le_rfl⟩
     · exact Or.inr ⟨rfl, rfl, le_rfl⟩
@@ -902,13 +855,13 @@ theorem k186_witness_of_prime_corrections :
     rw [hprod, mul_assoc]; exact dvd_mul_left (q * r) p
   have h₁ :=
     k186_square_prime_exact (NeZero.ne (p * q)) a ha.2.2.1 hexp (fun l hl hlX ↦ (hs l hl hlX).1)
-      (fun _ hl ↦ k186_no_ramified_square hu hlarge hc.le hc₁ hq₁ hl)
+      (fun _ hl ↦ k186_no_ramified_square hu (by linarith only [hlarge]) hc.le hc₁ hq₁ hl)
   have h₂ :=
     k186_square_prime_exact (NeZero.ne (p * r)) b hb.2.2.1 hexp (fun l hl hlX ↦ (hs l hl hlX).2.1)
-      (fun _ hl ↦ k186_no_ramified_square hu hlarge hc.le hc₁ hq₂ hl)
+      (fun _ hl ↦ k186_no_ramified_square hu (by linarith only [hlarge]) hc.le hc₁ hq₂ hl)
   have h₃ :=
     k186_square_prime_exact (NeZero.ne (q * r)) d hd.2.2.1 hexp (fun l hl hlX ↦ (hs l hl hlX).2.2)
-      (fun _ hl ↦ k186_no_ramified_square hu hlarge hc.le hc₁ hq₃ hl)
+      (fun _ hl ↦ k186_no_ramified_square hu (by linarith only [hlarge]) hc.le hc₁ hq₃ hl)
   have hre₁ := congrArg Complex.re h₁
   have hre₂ := congrArg Complex.re h₂
   have hre₃ := congrArg Complex.re h₃
@@ -971,7 +924,7 @@ theorem k186_prime_deficit_real {u v w : ℕ} (a : DirichletCharacter ℂ u)
 is minus four times the single deficit sum. -/
 private theorem k186_prime_corrections_eq {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) :
+    (hL : 184 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) :
     let X := c * Real.log n ^ 2
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
@@ -1004,7 +957,7 @@ private theorem k186_prime_corrections_eq {n p q r : ℕ} [NeZero p] [NeZero q] 
   have hmem := Finset.mem_Ioc.mp (Finset.mem_filter.mp hl).1
   have hbound : (l : ℝ) ≤ X ^ 2 * Real.exp 10 :=
     (Nat.cast_le.mpr hmem.2).trans (Nat.floor_le (by positivity))
-  have hcop := k186_support_coprime hu hL hc hc₁ hmem.1 hbound
+  have hcop := uniform_k186_window_coprime hu hL ⟨hc, hc₁⟩ hmem.1 hbound
   rw [hprod, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right] at hcop
   have hsign := k186_pair_prime_signs hp hq hr hcop.1.1 hcop.1.2 hcop.2
   change a l + b l + d l - 3 = (if a l = 1 ∧ b l = 1 ∧ d l = 1 then 0 else -4) at hsign
@@ -1039,10 +992,10 @@ theorem k186_witness_of_prime_deficit :
           [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
           [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
           (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
-          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
           (_htarget :
-            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
-          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
           let L := Real.log n
           let X := c * L ^ 2
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
@@ -1062,7 +1015,7 @@ theorem k186_witness_of_prime_deficit :
   intro hpass
   have hc : 0 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
   have hc₁ : c ≤ 1 := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
-  have he := k186_prime_corrections_eq hu hprod hp hq hr hlarge hc hc₁
+  have he := k186_prime_corrections_eq hu hprod hp hq hr (by linarith only [hlarge]) hc hc₁
   linarith only [hdeficit hpass, he]
 
 /-- Under GRH the principal sum is supplied by its uniform lower bound,
@@ -1074,10 +1027,10 @@ theorem k186_witness_of_deficit_bound
         ∀ {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime]
           [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
           (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
-          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
           (_htarget :
-            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
-          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
           let L := Real.log n
           let X := c * L ^ 2
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
@@ -1117,6 +1070,30 @@ noncomputable def k186PairMangoldt {u v w : ℕ} (a : DirichletCharacter ℂ u)
       (AnalyticNumberTheory.Arithmetic.characterMangoldtSum (N : ℝ) b) +
       (AnalyticNumberTheory.Arithmetic.characterMangoldtSum (N : ℝ) d)).re
 
+/-- Sum the three explicit GRH bounds for primitive pair-character prefixes. -/
+noncomputable def k186PairBound (u v w N : ℕ) : ℝ :=
+  AnalyticNumberTheory.DirichletLFunction.characterMangoldtBudget u N +
+    AnalyticNumberTheory.DirichletLFunction.characterMangoldtBudget v N +
+    AnalyticNumberTheory.DirichletLFunction.characterMangoldtBudget w N
+
+/-- Under GRH the three primitive, nonprincipal pair characters give a
+two-sided envelope at any checkpoint from 2^24 onward. -/
+theorem k186_pair_abs_le_GRH {u v w N : ℕ} [NeZero u] [NeZero v] [NeZero w]
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {a : DirichletCharacter ℂ u}
+    {b : DirichletCharacter ℂ v} {d : DirichletCharacter ℂ w} (ha : 2 ≤ u ∧ a.IsPrimitive ∧ a ≠ 1)
+    (hb : 2 ≤ v ∧ b.IsPrimitive ∧ b ≠ 1) (hd : 2 ≤ w ∧ d.IsPrimitive ∧ d ≠ 1)
+    (hN : (2 : ℝ) ^ 24 ≤ N) : |k186PairMangoldt a b d N| ≤ k186PairBound u v w N := by
+  have h₁ :=
+    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_le_budget ha.1 hg ha.2.1 ha.2.2 hN
+  have h₂ :=
+    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_le_budget hb.1 hg hb.2.1 hb.2.2 hN
+  have h₃ :=
+    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_le_budget hd.1 hg hd.2.1 hd.2.2 hN
+  unfold k186PairMangoldt k186PairBound
+  exact
+    (Complex.abs_re_le_norm _).trans
+      ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add h₁ h₂)) h₃))
+
 /-- The prime-power correction supported on nonprime arguments with a
 nontrivial pair value. Non-prime-powers have zero Mangoldt weight. -/
 noncomputable def k186PowerDeficit {u v w : ℕ} (a : DirichletCharacter ℂ u)
@@ -1128,7 +1105,7 @@ noncomputable def k186PowerDeficit {u v w : ℕ} (a : DirichletCharacter ℂ u)
 nonnegative prime-power correction when the low primes have trivial pair values. -/
 theorem k186_prefix_pair_sum {n p q r N : ℕ} [NeZero p] [NeZero q] [NeZero r]
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
+    (hL : 184 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
     (hN : (N : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) :
     let X := c * Real.log n ^ 2
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
@@ -1157,7 +1134,8 @@ theorem k186_prefix_pair_sum {n p q r N : ℕ} [NeZero p] [NeZero q] [NeZero r]
   apply Finset.sum_congr rfl
   intro m hm
   have hmem := Finset.mem_Ioc.mp hm
-  have hcop := k186_support_coprime hu hL hc hc₁ hmem.1 ((Nat.cast_le.mpr hmem.2).trans hN)
+  have hcop :=
+    uniform_k186_window_coprime hu hL ⟨hc, hc₁⟩ hmem.1 ((Nat.cast_le.mpr hmem.2).trans hN)
   rw [hprod, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right] at hcop
   have hs := congrArg Complex.re (k186_pair_prime_signs hp hq hr hcop.1.1 hcop.1.2 hcop.2)
   change (a m + b m + d m - 3).re = (if a m = 1 ∧ b m = 1 ∧ d m = 1 then (0 : ℂ) else -4).re at hs
@@ -1209,7 +1187,7 @@ theorem k186_power_deficit_bounds {u v w : ℕ} (a : DirichletCharacter ℂ u)
 above X. Unramified squares contribute no deficit, so the correction vanishes. -/
 theorem k186_power_deficit_eq_zero {n p q r N : ℕ} [NeZero p] [NeZero q] [NeZero r]
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
+    (hL : 184 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
     (hX : Real.exp 10 ≤ c * Real.log n ^ 2)
     (hN : (N : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) :
     let X := c * Real.log n ^ 2
@@ -1239,7 +1217,7 @@ theorem k186_power_deficit_eq_zero {n p q r N : ℕ} [NeZero p] [NeZero q] [NeZe
       omega
     have hlN : (l : ℝ) ≤ X ^ 2 * Real.exp 10 :=
       (le_self_pow₀ (Nat.one_le_cast.mpr hl.one_le) hk.ne').trans hpow
-    have hcop := k186_support_coprime hu hL hc hc₁ hl.pos hlN
+    have hcop := uniform_k186_window_coprime hu hL ⟨hc, hc₁⟩ hl.pos hlN
     rw [hprod, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right] at hcop
     have hsquare {v : ℕ} [NeZero v] (hv : Odd v) (hc' : l.Coprime v) :
       NumberTheory.complexJacobiNumeratorCharacter v hv (↑(l ^ 2) : ZMod v) = 1 := by
@@ -1334,31 +1312,65 @@ theorem k186_prime_deficit_abel {u v w : ℕ} (a : DirichletCharacter ℂ u)
   rw [hprincipal, hd, hsum]
   exact h
 
-/-- Lower and upper envelopes for the unweighted prefixes bound the
-arithmetic correction even when the K186 weight differences change sign.
-At the endpoint use the smaller product and at each difference use the larger. -/
+/-- The signed coefficient of prefix m in the discrete Abel expression.
+At the last sample the coefficient is the endpoint weight itself. -/
+noncomputable def k186AbelCoeff (X : ℝ) (N m : ℕ) : ℝ :=
+  if m = N then k186SampleWeight X m else k186SampleWeight X m - k186SampleWeight X (m + 1)
+
+/-- A lower Abel estimate that reads only the envelope selected by each coefficient.
+At zero coefficient either envelope gives the same zero term. -/
+noncomputable def k186AbelLower (X : ℝ) (N : ℕ) (lo hi : ℕ → ℝ) : ℝ :=
+  let W := k186SampleWeight X
+  W N * (if 0 ≤ W N then lo N else hi N) -
+    ∑ m ∈ Finset.Ioc 0 (N - 1),
+      let δ := W (m + 1) - W m
+      δ * (if 0 ≤ δ then hi m else lo m)
+
+/-- Bound the arithmetic correction by discrete Abel summation.
+A coefficient of positive sign needs a lower prefix bound, and a negative
+coefficient needs an upper prefix bound. Zero coefficients need neither. -/
 theorem k186_arithmetic_of_prefix_envelopes {u v w : ℕ} (a : DirichletCharacter ℂ u)
     (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 1 ≤ X) (lo hi : ℕ → ℝ) :
     let N := ⌊X ^ 2 * Real.exp 10⌋₊
-    let W := k186SampleWeight X
-    (∀ m ≤ N, lo m ≤ k186MangoldtPrefix a b d X m ∧ k186MangoldtPrefix a b d X m ≤ hi m) →
-      min (W N * lo N) (W N * hi N) -
-          (∑ m ∈ Finset.Ioc 0 (N - 1), max ((W (m + 1) - W m) * lo m) ((W (m + 1) - W m) * hi m)) ≤
+    (∀ m ≤ N,
+        (0 < k186AbelCoeff X N m → lo m ≤ k186MangoldtPrefix a b d X m) ∧
+          (k186AbelCoeff X N m < 0 → k186MangoldtPrefix a b d X m ≤ hi m)) →
+      k186AbelLower X N lo hi ≤
         3 * (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re -
           4 * k186PrimeDeficit a b d X := by
-  intro N W h
+  intro N h
+  let W := k186SampleWeight X
   rw [k186_prime_deficit_abel a b d hX]
+  unfold k186AbelLower
   apply sub_le_sub
-  · obtain ⟨hl, hu⟩ := h N le_rfl
-    by_cases hs : 0 ≤ W N
-    · exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_left hl hs)
-    · exact (min_le_right _ _).trans (mul_le_mul_of_nonpos_left hu (le_of_not_ge hs))
+  · have hN := h N le_rfl
+    rw [k186AbelCoeff, ite_eq_left rfl] at hN
+    change W N * (if 0 ≤ W N then lo N else hi N) ≤ W N * k186MangoldtPrefix a b d X N
+    rcases lt_trichotomy (W N) 0 with hn | hz | hp
+    · rw [ite_eq_right (not_le.mpr hn)]
+      exact mul_le_mul_of_nonpos_left (hN.2 hn) hn.le
+    · rw [hz, zero_mul, zero_mul]
+    · rw [ite_eq_left hp.le]
+      exact mul_le_mul_of_nonneg_left (hN.1 hp) hp.le
   · apply Finset.sum_le_sum
     intro m hm
-    obtain ⟨hl, hu⟩ := h m ((Finset.mem_Ioc.mp hm).2.trans (Nat.sub_le _ _))
-    by_cases hs : 0 ≤ W (m + 1) - W m
-    · exact (mul_le_mul_of_nonneg_left hu hs).trans (le_max_right _ _)
-    · exact (mul_le_mul_of_nonpos_left hl (le_of_not_ge hs)).trans (le_max_left _ _)
+    have hmN := (Finset.mem_Ioc.mp hm).2
+    have hne : m ≠ N :=
+      (lt_of_le_of_lt hmN
+          (Nat.sub_lt ((Finset.mem_Ioc.mp hm).1.trans_le (hmN.trans (Nat.sub_le _ _)))
+            Nat.one_pos)).ne
+    have hb := h m (hmN.trans (Nat.sub_le _ _))
+    rw [k186AbelCoeff, ite_eq_right hne] at hb
+    let δ := W (m + 1) - W m
+    change δ * k186MangoldtPrefix a b d X m ≤ δ * (if 0 ≤ δ then hi m else lo m)
+    rcases lt_trichotomy δ 0 with hn | hz | hp
+    · rw [ite_eq_right (not_le.mpr hn)]
+      have hd : W (m + 1) - W m < 0 := hn
+      exact mul_le_mul_of_nonpos_left (hb.1 (by linarith only [hd])) hn.le
+    · rw [hz, zero_mul, zero_mul]
+    · rw [ite_eq_left hp.le]
+      have hd : 0 < W (m + 1) - W m := hp
+      exact mul_le_mul_of_nonneg_left (hb.2 (by linarith only [hd])) hp.le
 
 /-- Below the trial cutoff the prefix is exactly three times the principal
 Mangoldt sum, including at the cutoff itself. -/
@@ -1394,15 +1406,31 @@ private theorem k186_psi_eq_range (N : ℕ) :
         (fun h ↦ hnI (Finset.mem_Ioc.mpr ⟨h, Nat.le_of_lt_succ (Finset.mem_range.mp hm)⟩))
     rw [hm₀, ArithmeticFunction.map_zero]
 
-/-- The K186 prefix decreases by at most one Mangoldt mass and increases
-by at most three Mangoldt masses across any interval. -/
+/-- The composite Mangoldt mass, with a zero term added at the origin. -/
+private theorem k186_composite_eq_range (N : ℕ) :
+    Chebyshev.psi N - Chebyshev.theta N =
+      ∑ m ∈ Finset.range (N + 1), if m.Prime then 0 else ArithmeticFunction.vonMangoldt m := by
+  classical
+  rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Nat.floor_natCast, Finset.sum_filter]
+  simp only [ite_not]
+  apply Finset.sum_subset
+  · exact fun m hm ↦ Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.mem_Ioc.mp hm).2)
+  · intro m hm hnI
+    have hm₀ : m = 0 :=
+      Nat.eq_zero_of_not_pos
+        (fun h ↦ hnI (Finset.mem_Ioc.mpr ⟨h, Nat.le_of_lt_succ (Finset.mem_range.mp hm)⟩))
+    rw [hm₀, ArithmeticFunction.map_zero, ite_self]
+
+/-- The K186 prefix increment loses at most one prime mass and gains
+three composite Mangoldt masses. Its upper bound is three total masses. -/
 theorem k186_prefix_increment_bounds {u v w : ℕ} (a : DirichletCharacter ℂ u)
     (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) (X : ℝ) {M N : ℕ} (hMN : M ≤ N) :
     let A := Chebyshev.psi N - Chebyshev.psi M
-    (-A) ≤ k186MangoldtPrefix a b d X N - k186MangoldtPrefix a b d X M ∧
+    let B := Chebyshev.theta N - Chebyshev.theta M
+    3 * A - 4 * B ≤ k186MangoldtPrefix a b d X N - k186MangoldtPrefix a b d X M ∧
       k186MangoldtPrefix a b d X N - k186MangoldtPrefix a b d X M ≤ 3 * A := by
   classical
-  intro A
+  intro A B
   let I := Finset.Ico (M + 1) (N + 1)
   let f (m : ℕ) :=
     (if m.Prime ∧ X < (m : ℝ) ∧ ¬(a m = 1 ∧ b m = 1 ∧ d m = 1) then -1 else 3) *
@@ -1414,15 +1442,32 @@ theorem k186_prefix_increment_bounds {u v w : ℕ} (a : DirichletCharacter ℂ u
   have hP : k186MangoldtPrefix a b d X N - k186MangoldtPrefix a b d X M = ∑ m ∈ I, f m := by
     change (∑ m ∈ Finset.range (N + 1), f m) - (∑ m ∈ Finset.range (M + 1), f m) = _
     rw [← Finset.sum_range_add_sum_Ico f (Nat.succ_le_succ hMN), add_sub_cancel_left]
-  rw [hA, hP, ← Finset.sum_neg_distrib, Finset.mul_sum]
+  let g (m : ℕ) := if m.Prime then 0 else ArithmeticFunction.vonMangoldt m
+  have hB : A - B = ∑ m ∈ I, g m := by
+    dsimp only [A, B, I]
+    rw [show
+        Chebyshev.psi N - Chebyshev.psi M - (Chebyshev.theta N - Chebyshev.theta M) =
+          (Chebyshev.psi N - Chebyshev.theta N) - (Chebyshev.psi M - Chebyshev.theta M)
+        by ring,
+      k186_composite_eq_range N, k186_composite_eq_range M]
+    change (∑ m ∈ Finset.range (N + 1), g m) - (∑ m ∈ Finset.range (M + 1), g m) = _
+    rw [← Finset.sum_range_add_sum_Ico g (Nat.succ_le_succ hMN), add_sub_cancel_left]
+  have hlo : 3 * A - 4 * B = -A + 4 * (A - B) := by ring
+  rw [hlo, hB, hA, hP, ← Finset.sum_neg_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
   constructor
   · apply Finset.sum_le_sum
     intro m _
-    dsimp only [f]
-    rw [← neg_one_mul]
-    apply mul_le_mul_of_nonneg_right _ ArithmeticFunction.vonMangoldt_nonneg
-    split <;> norm_num only
-  · apply Finset.sum_le_sum
+    by_cases hm : m.Prime
+    · simp only [g, ite_eq_left hm, mul_zero, add_zero]
+      rw [← neg_one_mul]
+      dsimp only [f]
+      apply mul_le_mul_of_nonneg_right _ ArithmeticFunction.vonMangoldt_nonneg
+      split <;> norm_num only
+    · simp only [g, ite_eq_right hm, f, hm, false_and, ite_false]
+      ring_nf
+      exact le_rfl
+  · rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
     intro m _
     dsimp only [f]
     apply mul_le_mul_of_nonneg_right _ ArithmeticFunction.vonMangoldt_nonneg
@@ -1431,30 +1476,34 @@ theorem k186_prefix_increment_bounds {u v w : ℕ} (a : DirichletCharacter ℂ u
 /-- A tail lower bound can be raised by the unconditional bound from the
 trial cutoff. The initial prefix is known exactly. -/
 noncomputable def k186LowerEnvelope (X : ℝ) (env : ℕ → ℝ) (m : ℕ) : ℝ :=
-  if (m : ℝ) ≤ X then 3 * Chebyshev.psi m else max (env m) (4 * Chebyshev.psi X - Chebyshev.psi m)
+  if (m : ℝ) ≤ X then 3 * Chebyshev.psi m
+  else max (env m) (3 * Chebyshev.psi m - 4 * (Chebyshev.theta m - Chebyshev.theta X))
 
 /-- A tail upper bound can be capped by three principal Mangoldt sums.
 The initial prefix is known exactly. -/
 noncomputable def k186UpperEnvelope (X : ℝ) (env : ℕ → ℝ) (m : ℕ) : ℝ :=
   if (m : ℝ) ≤ X then 3 * Chebyshev.psi m else min (env m) (3 * Chebyshev.psi m)
 
-/-- Use the best lower bound propagated from the two surrounding checkpoints.
-The loss is one forward or three backward Mangoldt masses. -/
-noncomputable def k186CheckpointLower (X : ℝ) (left right : ℕ → ℕ) (lo : ℕ → ℝ) (m : ℕ) : ℝ :=
-  max (k186LowerEnvelope X lo (left m) - (Chebyshev.psi m - Chebyshev.psi (left m)))
-    (k186LowerEnvelope X lo (right m) - 3 * (Chebyshev.psi (right m) - Chebyshev.psi m))
+/-- Propagate the lower envelope at checkpoint j to m using the increment
+bound for the order of j and m. -/
+noncomputable def k186CheckpointLower (X : ℝ) (lo : ℕ → ℝ) (j m : ℕ) : ℝ :=
+  let A := k186LowerEnvelope X lo j
+  if j ≤ m then
+    A + 3 * (Chebyshev.psi m - Chebyshev.psi j) - 4 * (Chebyshev.theta m - Chebyshev.theta j)
+  else A - 3 * (Chebyshev.psi j - Chebyshev.psi m)
 
-/-- Use the best upper bound propagated from the two surrounding checkpoints.
-The loss is three forward or one backward Mangoldt masses. -/
-noncomputable def k186CheckpointUpper (X : ℝ) (left right : ℕ → ℕ) (hi : ℕ → ℝ) (m : ℕ) : ℝ :=
-  min (k186UpperEnvelope X hi (left m) + 3 * (Chebyshev.psi m - Chebyshev.psi (left m)))
-    (k186UpperEnvelope X hi (right m) + (Chebyshev.psi (right m) - Chebyshev.psi m))
+/-- Propagate the upper envelope at checkpoint j to m using the increment
+bound for the order of j and m. -/
+noncomputable def k186CheckpointUpper (X : ℝ) (hi : ℕ → ℝ) (j m : ℕ) : ℝ :=
+  let B := k186UpperEnvelope X hi j
+  if j ≤ m then B + 3 * (Chebyshev.psi m - Chebyshev.psi j)
+  else B - 3 * (Chebyshev.psi j - Chebyshev.psi m) + 4 * (Chebyshev.theta j - Chebyshev.theta m)
 
 /-- Within the far sampling window, the prefix is exactly the three
 ordinary twisted sums when all primes up to the trial cutoff have trivial pair values. -/
 theorem k186_prefix_eq_pair_mangoldt {n p q r N : ℕ} [NeZero p] [NeZero q] [NeZero r]
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
+    (hL : 184 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
     (hX : Real.exp 10 ≤ c * Real.log n ^ 2)
     (hN : (N : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) :
     let X := c * Real.log n ^ 2
@@ -1471,75 +1520,85 @@ theorem k186_prefix_eq_pair_mangoldt {n p q r N : ℕ} [NeZero p] [NeZero q] [Ne
 the ordinary twisted sums to lower and upper bounds for the Abel prefix. -/
 private theorem k186_clamp_pair_at {u v w : ℕ} (a : DirichletCharacter ℂ u)
     (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 0 ≤ X) (lo hi : ℕ → ℝ)
-    (m : ℕ) (heq : k186MangoldtPrefix a b d X m = k186PairMangoldt a b d m)
-    (hpair : X < (m : ℝ) → lo m ≤ k186PairMangoldt a b d m ∧ k186PairMangoldt a b d m ≤ hi m) :
-    k186LowerEnvelope X lo m ≤ k186MangoldtPrefix a b d X m ∧
-      k186MangoldtPrefix a b d X m ≤ k186UpperEnvelope X hi m := by
+    (m : ℕ) {P Q : Prop} (heq : k186MangoldtPrefix a b d X m = k186PairMangoldt a b d m)
+    (hpair :
+      X < (m : ℝ) → (P → lo m ≤ k186PairMangoldt a b d m) ∧ (Q → k186PairMangoldt a b d m ≤ hi m)) :
+    (P → k186LowerEnvelope X lo m ≤ k186MangoldtPrefix a b d X m) ∧
+      (Q → k186MangoldtPrefix a b d X m ≤ k186UpperEnvelope X hi m) := by
   by_cases hsmall : (m : ℝ) ≤ X
   · rw [k186_mangoldt_prefix_small a b d hsmall]
-    simp only [k186LowerEnvelope, k186UpperEnvelope, ite_eq_left hsmall, le_refl, and_self]
+    simp only [k186LowerEnvelope, k186UpperEnvelope, ite_eq_left hsmall, le_refl, implies_true,
+      and_self]
   · have hfloor := Nat.floor_le hX
     have hM : ⌊X⌋₊ ≤ m := Nat.cast_le.mp (hfloor.trans (le_of_not_ge hsmall))
     have hstep := k186_prefix_increment_bounds a b d X hM
     rw [k186_mangoldt_prefix_small a b d hfloor] at hstep
     have hψ : Chebyshev.psi (⌊X⌋₊ : ℕ) = Chebyshev.psi X := by
       simp only [Chebyshev.psi, Nat.floor_natCast]
-    rw [hψ] at hstep
+    have hθ : Chebyshev.theta (⌊X⌋₊ : ℕ) = Chebyshev.theta X := by
+      simp only [Chebyshev.theta, Nat.floor_natCast]
+    rw [hψ, hθ] at hstep
     obtain ⟨hl, hh⟩ := hpair (lt_of_not_ge hsmall)
     simp only [k186LowerEnvelope, k186UpperEnvelope, ite_eq_right hsmall]
     exact
-      ⟨max_le (hl.trans_eq heq.symm) (by linarith only [hstep.1]),
-        le_min (heq.trans_le hh) (by linarith only [hstep.2])⟩
+      ⟨fun h ↦ max_le ((hl h).trans_eq heq.symm) (by linarith only [hstep.1]), fun h ↦
+        le_min (heq.trans_le (hh h)) (by linarith only [hstep.2])⟩
 
-/-- Extend bounds at selected checkpoints bracketing m to bounds at m,
-using the asymmetric increment inequalities in both directions. -/
+/-- Extend the needed side of the estimate at a single selected checkpoint
+to each nonzero Abel coefficient. The checkpoint may lie on either side. -/
 theorem k186_pair_bounds_from_checkpoints {u v w N : ℕ} (a : DirichletCharacter ℂ u)
-    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 0 ≤ X)
-    (nodes : Finset ℕ) (left right : ℕ → ℕ) (lo hi : ℕ → ℝ)
-    (heq : ∀ m ≤ N, k186MangoldtPrefix a b d X m = k186PairMangoldt a b d m)
-    (hcover :
+    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 0 ≤ X) (anchor : ℕ → ℕ)
+    (lo hi : ℕ → ℝ) (heq : ∀ m ≤ N, k186MangoldtPrefix a b d X m = k186PairMangoldt a b d m)
+    (hanchor :
       ∀ m ≤ N,
-        X < (m : ℝ) → left m ∈ nodes ∧ right m ∈ nodes ∧ left m ≤ m ∧ m ≤ right m ∧ right m ≤ N)
-    (hnodes :
-      ∀ m ∈ nodes,
-        X < (m : ℝ) → lo m ≤ k186PairMangoldt a b d m ∧ k186PairMangoldt a b d m ≤ hi m) :
+        X < (m : ℝ) →
+          k186AbelCoeff X N m ≠ 0 →
+          anchor m ≤ N ∧
+            (X < (anchor m : ℝ) →
+              (0 < k186AbelCoeff X N m → lo (anchor m) ≤ k186PairMangoldt a b d (anchor m)) ∧
+                (k186AbelCoeff X N m < 0 → k186PairMangoldt a b d (anchor m) ≤ hi (anchor m)))) :
     ∀ m ≤ N,
       X < (m : ℝ) →
-        k186CheckpointLower X left right lo m ≤ k186PairMangoldt a b d m ∧
-          k186PairMangoldt a b d m ≤ k186CheckpointUpper X left right hi m := by
+        (0 < k186AbelCoeff X N m →
+            k186CheckpointLower X lo (anchor m) m ≤ k186PairMangoldt a b d m) ∧
+          (k186AbelCoeff X N m < 0 →
+            k186PairMangoldt a b d m ≤ k186CheckpointUpper X hi (anchor m) m) := by
   intro m hm htail
-  obtain ⟨hl, hr, hlm, hmr, hrN⟩ := hcover m hm htail
-  have hlN := hlm.trans hm
-  have hleft := k186_clamp_pair_at a b d hX lo hi _ (heq _ hlN) (hnodes _ hl)
-  have hright := k186_clamp_pair_at a b d hX lo hi _ (heq _ hrN) (hnodes _ hr)
-  have hlstep := k186_prefix_increment_bounds a b d X hlm
-  have hrstep := k186_prefix_increment_bounds a b d X hmr
+  by_cases hz : k186AbelCoeff X N m = 0
+  · exact ⟨fun h ↦ False.elim (h.ne' hz), fun h ↦ False.elim (h.ne hz)⟩
+  obtain ⟨hj, hb⟩ := hanchor m hm htail hz
+  have ha := k186_clamp_pair_at a b d hX lo hi _ (heq _ hj) hb
   rw [← heq m hm]
-  exact
-    ⟨max_le (by linarith only [hleft.1, hlstep.1]) (by linarith only [hright.1, hrstep.2]),
-      le_min (by linarith only [hleft.2, hlstep.2]) (by linarith only [hright.2, hrstep.1])⟩
+  by_cases horder : anchor m ≤ m
+  · have hstep := k186_prefix_increment_bounds a b d X horder
+    simp only [k186CheckpointLower, k186CheckpointUpper, ite_eq_left horder]
+    exact ⟨fun h ↦ by linarith only [ha.1 h, hstep.1], fun h ↦ by linarith only [ha.2 h, hstep.2]⟩
+  · have hstep := k186_prefix_increment_bounds a b d X (Nat.le_of_lt (lt_of_not_ge horder))
+    simp only [k186CheckpointLower, k186CheckpointUpper, ite_eq_right horder]
+    exact ⟨fun h ↦ by linarith only [ha.1 h, hstep.2], fun h ↦ by linarith only [ha.2 h, hstep.1]⟩
 
 /-- Ordinary pair-character Mangoldt envelopes suffice for the arithmetic
 correction above X. Below or at X the envelopes use the known principal prefix. -/
 theorem k186_arithmetic_of_pair_envelopes {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
+    (hL : 184 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
     (hX : Real.exp 10 ≤ c * Real.log n ^ 2) (lo hi : ℕ → ℝ) :
     let X := c * Real.log n ^ 2
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
     let N := ⌊X ^ 2 * Real.exp 10⌋₊
-    let W := k186SampleWeight X
     let A := k186LowerEnvelope X lo
     let B := k186UpperEnvelope X hi
     (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1 ∧ b l = 1 ∧ d l = 1) →
-      (∀ m ≤ N, X < (m : ℝ) → lo m ≤ k186PairMangoldt a b d m ∧ k186PairMangoldt a b d m ≤ hi m) →
-      min (W N * A N) (W N * B N) -
-          (∑ m ∈ Finset.Ioc 0 (N - 1), max ((W (m + 1) - W m) * A m) ((W (m + 1) - W m) * B m)) ≤
+      (∀ m ≤ N,
+        X < (m : ℝ) →
+          (0 < k186AbelCoeff X N m → lo m ≤ k186PairMangoldt a b d m) ∧
+            (k186AbelCoeff X N m < 0 → k186PairMangoldt a b d m ≤ hi m)) →
+      k186AbelLower X N A B ≤
         3 * (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re -
           4 * k186PrimeDeficit a b d X := by
-  intro X a b d N W A B hsmall hpair
+  intro X a b d N A B hsmall hpair
   have hX₁ : 1 ≤ X := (Real.one_le_exp (by norm_num only)).trans hX
   apply k186_arithmetic_of_prefix_envelopes a b d hX₁ A B
   intro m hm
@@ -1558,10 +1617,10 @@ theorem k186_witness_of_mangoldt_prefix :
           [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
           [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
           (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
-          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
           (_htarget :
-            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
-          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
           let L := Real.log n
           let X := c * L ^ 2
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
@@ -1596,34 +1655,32 @@ theorem k186_witness_of_pair_envelopes :
           [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
           [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
           (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
-          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
           (_htarget :
-            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
-          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
           let L := Real.log n
           let X := c * L ^ 2
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
           let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
           let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
           let N := ⌊X ^ 2 * Real.exp 10⌋₊
-          let W := k186SampleWeight X
           60 ≤ Real.log X →
             ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
                 ∃ lo hi : ℕ → ℝ,
                   (∀ m ≤ N,
                       X < (m : ℝ) →
-                        lo m ≤ k186PairMangoldt a b d m ∧ k186PairMangoldt a b d m ≤ hi m) ∧
+                        (0 < k186AbelCoeff X N m → lo m ≤ k186PairMangoldt a b d m) ∧
+                          (k186AbelCoeff X N m < 0 → k186PairMangoldt a b d m ≤ hi m)) ∧
                     let A := k186LowerEnvelope X lo
                     let B := k186UpperEnvelope X hi
                     ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
-                      min (W N * A N) (W N * B N) -
-                        ∑ m ∈ Finset.Ioc 0 (N - 1),
-                          max ((W (m + 1) - W m) * A m) ((W (m + 1) - W m) * B m)) →
+                      k186AbelLower X N A B) →
               HasRejectingPrime n X := by
   obtain ⟨C, hC, hw⟩ := k186_witness_of_prime_deficit
   refine ⟨C, hC, ?_⟩
   intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC₃ htarget hstart
-    L X a b d N W hx hab
+    L X a b d N hx hab
   apply hw hGRH hn ho hu hprod hp hq hr hlarge hC₃ htarget hstart hx
   intro hpass
   have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
@@ -1636,10 +1693,11 @@ theorem k186_witness_of_pair_envelopes :
   obtain ⟨_, _, _, _, _, _, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
   exact
     habel.trans
-      (k186_arithmetic_of_pair_envelopes hu hprod hp hq hr hlarge hc.le hc₁ hexp lo hi hsmall hpair)
+      (k186_arithmetic_of_pair_envelopes hu hprod hp hq hr (by linarith only [hlarge]) hc.le hc₁
+        hexp lo hi hsmall hpair)
 
-/-- Ordinary twisted sums only need estimates at selected checkpoints.
-The increment bounds extend those estimates before the Abel comparison. -/
+/-- Use one checkpoint on either side of each active Abel term.
+The signed increment bounds transfer its estimate to the needed prefix. -/
 theorem k186_witness_of_pair_checkpoints :
     ∃ C : ℝ,
       0 ≤ C ∧
@@ -1647,37 +1705,43 @@ theorem k186_witness_of_pair_checkpoints :
           [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
           [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
           (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
-          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
           (_htarget :
-            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
-          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
           let L := Real.log n
           let X := c * L ^ 2
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
           let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
           let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
           let N := ⌊X ^ 2 * Real.exp 10⌋₊
-          let W := k186SampleWeight X
           60 ≤ Real.log X →
             ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
-                ∃ (nodes : Finset ℕ) (left right : ℕ → ℕ) (lo hi : ℕ → ℝ),
+                ∃ (anchor : ℕ → ℕ) (lo hi : ℕ → ℝ),
                   (∀ m ≤ N,
                       X < (m : ℝ) →
-                        left m ∈ nodes ∧ right m ∈ nodes ∧ left m ≤ m ∧ m ≤ right m ∧ right m ≤ N) ∧
-                    (∀ m ∈ nodes,
-                        X < (m : ℝ) →
-                          lo m ≤ k186PairMangoldt a b d m ∧ k186PairMangoldt a b d m ≤ hi m) ∧
-                      let A := k186LowerEnvelope X (k186CheckpointLower X left right lo)
-                      let B := k186UpperEnvelope X (k186CheckpointUpper X left right hi)
-                      ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
-                        min (W N * A N) (W N * B N) -
-                          ∑ m ∈ Finset.Ioc 0 (N - 1),
-                            max ((W (m + 1) - W m) * A m) ((W (m + 1) - W m) * B m)) →
+                        k186AbelCoeff X N m ≠ 0 →
+                        anchor m ≤ N ∧
+                          (X < (anchor m : ℝ) →
+                            (0 < k186AbelCoeff X N m →
+                                lo (anchor m) ≤ k186PairMangoldt a b d (anchor m) ∨
+                                  ((2 : ℝ) ^ 24 ≤ anchor m ∧
+                                    lo (anchor m) ≤
+                                      -k186PairBound (p * q) (p * r) (q * r) (anchor m))) ∧
+                              (k186AbelCoeff X N m < 0 →
+                                k186PairMangoldt a b d (anchor m) ≤ hi (anchor m) ∨
+                                  ((2 : ℝ) ^ 24 ≤ anchor m ∧
+                                    k186PairBound (p * q) (p * r) (q * r) (anchor m) ≤
+                                      hi (anchor m))))) ∧
+                    let A := k186LowerEnvelope X (fun m ↦ k186CheckpointLower X lo (anchor m) m)
+                    let B := k186UpperEnvelope X (fun m ↦ k186CheckpointUpper X hi (anchor m) m)
+                    ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                      k186AbelLower X N A B) →
               HasRejectingPrime n X := by
   obtain ⟨C, hC, hw⟩ := k186_witness_of_pair_envelopes
   refine ⟨C, hC, ?_⟩
   intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC₃ htarget hstart
-    L X a b d N W hx hab
+    L X a b d N hx hab
   apply hw hGRH hn ho hu hprod hp hq hr hlarge hC₃ htarget hstart hx
   intro hpass
   have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
@@ -1686,13 +1750,22 @@ theorem k186_witness_of_pair_checkpoints :
   have hexp : Real.exp 10 ≤ X := by
     rw [← Real.exp_log hX]
     exact Real.exp_le_exp.mpr (by linarith only [hx])
-  obtain ⟨nodes, left, right, lo, hi, hcover, hnodes, habel⟩ := hab hpass
-  obtain ⟨_, _, _, _, _, _, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  obtain ⟨anchor, lo, hi, hanchor, habel⟩ := hab hpass
+  obtain ⟨hu₂, hv₂, hw₂, ha, hb, hd, hsmall⟩ :=
+    pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
   have heq (m : ℕ) (hm : m ≤ N) : k186MangoldtPrefix a b d X m = k186PairMangoldt a b d m :=
-    k186_prefix_eq_pair_mangoldt hu hprod hp hq hr hlarge hc.le hc₁ hexp
+    k186_prefix_eq_pair_mangoldt hu hprod hp hq hr (by linarith only [hlarge]) hc.le hc₁ hexp
       ((Nat.cast_le.mpr hm).trans (Nat.floor_le (by positivity))) hsmall
+  refine ⟨_, _, k186_pair_bounds_from_checkpoints a b d hX.le anchor lo hi heq ?_, habel⟩
+  intro m hm htail hne
+  obtain ⟨hj, hjbounds⟩ := hanchor m hm htail hne
+  refine ⟨hj, fun hXj ↦ ?_⟩
+  obtain ⟨hlo, hhi⟩ := hjbounds hXj
+  have hgrh (ht : (2 : ℝ) ^ 24 ≤ anchor m) :=
+    abs_le.mp
+      (k186_pair_abs_le_GRH hGRH ⟨hu₂, ha.1, ha.2.1⟩ ⟨hv₂, hb.1, hb.2.1⟩ ⟨hw₂, hd.1, hd.2.1⟩ ht)
   exact
-    ⟨_, _, k186_pair_bounds_from_checkpoints a b d hX.le nodes left right lo hi heq hcover hnodes,
-      habel⟩
+    ⟨fun hs ↦ (hlo hs).elim id (fun h ↦ h.2.trans (hgrh h.1).1), fun hs ↦
+      (hhi hs).elim id (fun h ↦ (hgrh h.1).2.trans h.2)⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

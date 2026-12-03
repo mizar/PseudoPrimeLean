@@ -93,7 +93,7 @@ theorem k137_first_cutoff_window {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Pr
     (hL : 663 ≤ Real.log n) :
     let y := (250074514713 / 250000000000 : ℝ) * Real.log n / 2
     y ^ 2 ≤ gaussianWitnessCutoff (Real.log n) ∧ y ^ 4 < (p : ℝ) := by
-  have hl : 465 ≤ Real.log n := (by norm_num only : (465 : ℝ) ≤ 663).trans hL
+  have hl : 91 ≤ Real.log n := (by norm_num only : (91 : ℝ) ≤ 663).trans hL
   exact
     ⟨gaussianCutoff_k137_first hL,
       uniform_scaled_window_lt_prime hn hp hq hr hpq hqr hu hl (by norm_num only)

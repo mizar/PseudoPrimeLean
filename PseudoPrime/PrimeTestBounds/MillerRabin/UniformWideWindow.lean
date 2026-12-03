@@ -95,64 +95,132 @@ theorem uniform_lt_twice_sixth {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Prim
   have h := (uniform_polynomial_sixth hn hp hq hr hpq hqr hu).2
   omega
 
-private theorem exp_window {L scale : ℝ} (hL : 465 ≤ L) (hs : 0 ≤ scale) (hu : scale ≤ 26 / 25) :
-    2 * ((scale * L / 2) ^ 4) ^ 6 ≤ Real.exp L := by
-  have h0 : 0 ≤ L := le_trans (by norm_num only : (0 : ℝ) ≤ 465) hL
-  have h := Real.pow_div_factorial_le_exp (L / 24) (div_nonneg h0 (by norm_num only)) 3
-  norm_num only [Nat.factorial_succ, Nat.factorial_zero, Nat.cast_ofNat, Nat.cast_mul, Nat.cast_one,
-    mul_one] at h
-  have hpow := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 465) hL 2
-  have hex : L ≤ Real.exp (L / 24) := by nlinarith only [h, h0, mul_le_mul_of_nonneg_right hpow h0]
-  have he := pow_le_pow_left₀ h0 hex 24
-  rw [← Real.exp_natCast_mul] at he
-  have heq : (24 : ℝ) * (L / 24) = L := by ring
-  rw [show ((24 : ℕ) : ℝ) * (L / 24) = L from heq] at he
-  have hscaled : scale * L / 2 ≤ 3 / 4 * L := by
-    apply (div_le_iff₀ (by norm_num only : (0 : ℝ) < 2)).2
-    exact (mul_le_mul_of_nonneg_right hu h0).trans (by linarith only [h0])
-  have hpow' := pow_le_pow_left₀ (div_nonneg (mul_nonneg hs h0) (by norm_num only)) hscaled 24
-  rw [mul_pow] at hpow'
+/-- The exponential at log 91 supplies a lower bound for its ratio to L.
+Together with the stronger sixth-power bound this pays for the wide window. -/
+private theorem exp_window {L scale : ℝ} (hL : 91 ≤ L) (hs : 0 ≤ scale) (hu : scale ≤ 26 / 25) :
+    ((scale * L / 2) ^ 4) ^ 6 ≤ 9 * Real.exp L := by
+  have hL₀ : 0 ≤ L := (by norm_num only : (0 : ℝ) ≤ 91).trans hL
+  have he : (44 : ℝ) ≤ Real.exp (91 / 24) := by
+    apply le_trans _ (Real.sum_le_exp_of_nonneg (by norm_num only : (0 : ℝ) ≤ 91 / 24) 11)
+    norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial_succ,
+      Nat.factorial_zero, Nat.cast_ofNat, Nat.cast_mul, Nat.cast_one]
+  have hratio : 44 / 91 * L ≤ Real.exp (L / 24) := by
+    calc
+      _ ≤ 44 * ((L - 91) / 24 + 1) := by linarith only [hL]
+      _ ≤ Real.exp (91 / 24) * Real.exp ((L - 91) / 24) :=
+        mul_le_mul he (Real.add_one_le_exp _) (by linarith only [hL]) (Real.exp_nonneg _)
+      _ = _ := by
+        rw [← Real.exp_add]; congr 1; ring
+  have hscaled : scale * L / 2 ≤ 13 / 25 * L := by
+    exact
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hu hL₀) (by norm_num only)).trans_eq
+        (by ring)
+  have hf := pow_le_pow_left₀ (div_nonneg (mul_nonneg hs hL₀) (by norm_num only)) hscaled 24
+  have hg := pow_le_pow_left₀ (mul_nonneg (by norm_num only) hL₀) hratio 24
+  have hcoeff : (13 / 25 * L) ^ 24 ≤ 9 * (44 / 91 * L) ^ 24 := by
+    rw [mul_pow, mul_pow, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (by norm_num only) (pow_nonneg hL₀ _)
+  rw [← Real.exp_natCast_mul,
+    show ((24 : ℕ) : ℝ) * (L / 24) = L by
+      norm_num only [Nat.cast_ofNat]; ring] at hg
   rw [← pow_mul]
-  norm_num only [Nat.reduceMul]
-  exact
-    (show 2 * (scale * L / 2) ^ 24 ≤ L ^ 24 from by linarith only [hpow', pow_nonneg h0 24]).trans
-      he
+  exact hf.trans (hcoeff.trans (mul_le_mul_of_nonneg_left hg (by norm_num only)))
 
 /-- For an ordered uniform Korselt triple, the enlarged cutoff used by
 the Gaussian comparisons still has square below the smallest prime factor. -/
 theorem uniform_scaled_window_lt_prime {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Prime)
     (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r) (hu : UniformKorseltTriple n)
-    (hL : 465 ≤ Real.log n) {scale : ℝ} (hs : 0 ≤ scale) (hmax : scale ≤ 26 / 25) :
+    (hL : 91 ≤ Real.log n) {scale : ℝ} (hs : 0 ≤ scale) (hmax : scale ≤ 26 / 25) :
     (scale * Real.log n / 2) ^ 4 < (p : ℝ) := by
   have hnpos : 0 < n := hn ▸ Nat.mul_pos (Nat.mul_pos hp.pos hq.pos) hr.pos
-  have hb : (n : ℝ) < 2 * (p : ℝ) ^ 6 := by
-    exact_mod_cast uniform_lt_twice_sixth hn hp hq hr hpq hqr hu
+  have hb : 9 * (n : ℝ) < (p : ℝ) ^ 6 := by
+    exact_mod_cast (uniform_polynomial_sixth hn hp hq hr hpq hqr hu).2
   have hw := exp_window hL hs hmax
   rw [Real.exp_log (Nat.cast_pos.mpr hnpos)] at hw
   by_contra! h
   have hpow := pow_le_pow_left₀ (Nat.cast_nonneg p) h 6
   linarith only [hw, hb, hpow]
 
-/-- If the logarithm of an ordered uniform Korselt triple is at least 465,
+/-- If the logarithm of an ordered uniform Korselt triple is at least 91,
 its least prime exceeds the square of the quarter-square cutoff. Combine the
 sixth-power product bound with exponential growth to justify the wide window. -/
 theorem uniform_wideWindow_lt_prime {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Prime) (hq : q.Prime)
     (hr : r.Prime) (hpq : p < q) (hqr : q < r) (hu : UniformKorseltTriple n)
-    (hL : 465 ≤ Real.log n) : (Real.log n / 2) ^ 4 < (p : ℝ) := by
+    (hL : 91 ≤ Real.log n) : (Real.log n / 2) ^ 4 < (p : ℝ) := by
   simpa only [one_mul] using
     uniform_scaled_window_lt_prime hn hp hq hr hpq hqr hu hL (scale := 1) (by norm_num only)
       (by norm_num only)
 
 /-- Every positive integer up to the square of the quarter cutoff is coprime to
-a uniform Korselt triple of logarithm at least 465. The ordered least factor
+a uniform Korselt triple of logarithm at least 91. The ordered least factor
 exceeds the entire summation window, so each of the three factors is coprime. -/
-theorem uniform_wideWindow_coprime {n m : ℕ} (hu : UniformKorseltTriple n) (hL : 465 ≤ Real.log n)
+theorem uniform_wideWindow_coprime {n m : ℕ} (hu : UniformKorseltTriple n) (hL : 91 ≤ Real.log n)
     (hm : 0 < m) (hwin : (m : ℝ) ≤ (Real.log n / 2) ^ 4) : m.Coprime n := by
   obtain ⟨p, q, r, hp, hq, hr, hpq, hqr, hn⟩ := uniform_korselt_ordered hu
   have hmp : m < p := by
     exact_mod_cast hwin.trans_lt (uniform_wideWindow_lt_prime hn hp hq hr hpq hqr hu hL)
   have cop {s : ℕ} (hs : s.Prime) (hlt : m < s) : m.Coprime s :=
     (hs.coprime_iff_not_dvd.mpr (fun hd => hlt.not_ge (Nat.le_of_dvd hm hd))).symm
+  rw [hn]
+  exact
+    ((cop hp hmp).mul_right (cop hq (hmp.trans hpq))).mul_right (cop hr (hmp.trans (hpq.trans hqr)))
+
+/-- The squared K186 support fits the sixth-power bound from log 184 onward.
+Use the exponential at the fixed anchor and move its tangent to L. -/
+private theorem exp_k186_window {L : ℝ} (hL : 184 ≤ L) :
+    (L ^ 4 * Real.exp 10) ^ 6 ≤ 9 * Real.exp L := by
+  have hL₀ : 0 ≤ L := by linarith only [hL]
+  have he : (174 : ℝ) ≤ Real.exp (31 / 6) := by
+    apply le_trans _ (Real.sum_le_exp_of_nonneg (by norm_num only : (0 : ℝ) ≤ 31 / 6) 13)
+    norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial_succ,
+      Nat.factorial_zero, Nat.cast_ofNat, Nat.cast_mul, Nat.cast_one]
+  have hratio : 174 / 184 * L ≤ Real.exp ((L - 60) / 24) := by
+    calc
+      _ ≤ 174 * ((L - 184) / 24 + 1) := by linarith only [hL]
+      _ ≤ Real.exp (31 / 6) * Real.exp ((L - 184) / 24) :=
+        mul_le_mul he (Real.add_one_le_exp _) (by linarith only [hL]) (Real.exp_nonneg _)
+      _ = _ := by
+        rw [← Real.exp_add]; congr 1; ring
+  have hpow := pow_le_pow_left₀ (mul_nonneg (by norm_num only) hL₀) hratio 24
+  rw [← Real.exp_natCast_mul,
+    show ((24 : ℕ) : ℝ) * ((L - 60) / 24) = L - 60 by
+      norm_num only [Nat.cast_ofNat]; ring] at hpow
+  have hcoeff : L ^ 24 ≤ 9 * (174 / 184 * L) ^ 24 := by
+    rw [mul_pow, ← mul_assoc, ← one_mul (L ^ 24)]
+    simpa only [one_mul] using
+      mul_le_mul_of_nonneg_right (by norm_num only : (1 : ℝ) ≤ 9 * (174 / 184) ^ 24)
+        (pow_nonneg hL₀ 24)
+  have hmain := hcoeff.trans (mul_le_mul_of_nonneg_left hpow (by norm_num only))
+  rw [mul_pow, ← pow_mul, ← Real.exp_natCast_mul]
+  norm_num only [Nat.reduceMul, Nat.cast_ofNat] at ⊢
+  calc
+    _ ≤ (9 * Real.exp (L - 60)) * Real.exp 60 :=
+      mul_le_mul_of_nonneg_right hmain (Real.exp_nonneg _)
+    _ = _ := by rw [mul_assoc, ← Real.exp_add, sub_add_cancel]
+
+/-- For log n ≥ 184, every positive argument in the squared K186 support
+is coprime to the uniform Korselt triple. The support may use any 0 ≤ c ≤ 1. -/
+theorem uniform_k186_window_coprime {n m : ℕ} (hu : UniformKorseltTriple n) (hL : 184 ≤ Real.log n)
+    {c : ℝ} (hc : c ∈ Set.Icc 0 1) (hm : 0 < m)
+    (hwin : (m : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) : m.Coprime n := by
+  obtain ⟨p, q, r, hp, hq, hr, hpq, hqr, hn⟩ := uniform_korselt_ordered hu
+  have hbound : (m : ℝ) ≤ Real.log n ^ 4 * Real.exp 10 := by
+    apply hwin.trans
+    have h :=
+      pow_le_pow_left₀ (mul_nonneg hc.1 (sq_nonneg (Real.log n)))
+        (mul_le_of_le_one_left (sq_nonneg (Real.log n)) hc.2) 2
+    rw [← pow_mul] at h
+    exact mul_le_mul_of_nonneg_right h (Real.exp_nonneg _)
+  have hmp : m < p := by
+    by_contra! h
+    have hp' := pow_le_pow_left₀ (Nat.cast_nonneg p) ((Nat.cast_le.mpr h).trans hbound) 6
+    have hn' : 9 * (n : ℝ) < (p : ℝ) ^ 6 := by
+      exact_mod_cast (uniform_polynomial_sixth hn hp hq hr hpq hqr hu).2
+    have he := exp_k186_window hL
+    rw [Real.exp_log (Nat.cast_pos.mpr (hn ▸ Nat.mul_pos (Nat.mul_pos hp.pos hq.pos) hr.pos))] at he
+    exact (hn'.trans_le hp').not_ge he
+  have cop {s : ℕ} (hs : s.Prime) (hlt : m < s) : m.Coprime s :=
+    (hs.coprime_iff_not_dvd.mpr (fun hd ↦ hlt.not_ge (Nat.le_of_dvd hm hd))).symm
   rw [hn]
   exact
     ((cop hp hmp).mul_right (cop hq (hmp.trans hpq))).mul_right (cop hr (hmp.trans (hpq.trans hqr)))
