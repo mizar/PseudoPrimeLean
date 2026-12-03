@@ -80,4 +80,24 @@ theorem k131_raw_last_box :
   · dsimp only [c, u]
     dyadic_interval [prec := 70]
 
+/-- Rational enclosures for the added K131 cell from log 42410 to 42411. -/
+theorem k131_raw_extension_box :
+    let l : ℚ := 1101568717 / 50000
+    let u : ℚ := 11015947007 / 500000
+    let a : ℚ := 2000044564 / 100000000
+    let b : ℚ := 2000049283 / 100000000
+    let r : ℚ := 349044 / 100000
+    let c : ℚ := 299575 / 100000
+    r ^ 8 ≤ l ∧
+      (a : ℝ) ≤ 2 * Real.log (l : ℝ) ∧
+      2 * Real.log (u : ℝ) ≤ (b : ℝ) ∧ (c : ℝ) ≤ Real.log (2 * Real.log (u : ℝ)) := by
+  intro l u a b r c
+  refine ⟨by decide +kernel, ?_, ?_, ?_⟩
+  · dsimp only [a, l]
+    dyadic_interval [prec := 70]
+  · dsimp only [b, u]
+    dyadic_interval [prec := 70]
+  · dsimp only [c, u]
+    dyadic_interval [prec := 70]
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

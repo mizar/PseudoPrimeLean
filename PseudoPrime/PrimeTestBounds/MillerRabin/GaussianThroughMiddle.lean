@@ -25,4 +25,93 @@ theorem uniform_gaussian_through_middle {n : ℕ} (hn : 1 < n) (ho : Odd n)
     uniform_gaussian_to_k131_cutoff hn ho hu hL.1 hGRH
       (fun _ hlo ↦ uniform_gaussian_witness_middle hn ho hu hGRH ⟨hlo.le, hL.2⟩)
 
+/-- The existing K131 prefix and the translated K141 middle comparison
+supply a rejecting prime through coefficient 0.269999 up to log 145000. -/
+theorem witness_269999_to145000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 145000) :
+    HasRejectingPrime n (max 2 (0.269999 * Real.log n ^ 2)) := by
+  by_cases hlow : Real.log n ≤ 42411
+  · exact (witness_269866_to42411 hn ho hc hGRH hlow).mono
+      (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
+  by_cases hu : UniformKorseltTriple n
+  · have hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000 := ⟨(lt_of_not_ge hlow).le, hU⟩
+    have hw := uniform_gaussian_witness_from_factors hn ho hu
+      (fun hprod hp hq hr ↦ middle_k141_shifted_first_cell hGRH hn ho hu hprod hp hq hr hL
+        (by norm_num only : (0 : ℝ) ≤ 17) (by norm_num only))
+    apply hw.mono
+    apply le_trans _ (le_max_right _ _)
+    have h₀ : 0 ≤ gaussianDirectScale * (Real.log n - 17) := by
+      dsimp only [gaussianDirectScale]
+      linarith only [hL.1]
+    have h₁ : gaussianDirectScale * (Real.log n - 17) ≤ 0.519614 * Real.log n := by
+      dsimp only [gaussianDirectScale]
+      linarith only [hU]
+    exact (pow_le_pow_left₀ h₀ h₁ 2).trans
+      (by rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
+  exact (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
+
+/-- Under GRH, coefficient 0.269999 characterizes the odd primes greater
+than one whose logarithms are at most 145000. -/
+theorem criterion_269999_to145000 {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 145000) :
+    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ max 2 (0.269999 * Real.log n ^ 2) →
+      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
+  refine ⟨fun hpass ↦ ?_, fun hp p hprime hbound ↦
+    prime_pass_of_log_sq ho hp hprime
+      (hbound.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log (n : ℝ))])))⟩
+  by_contra hc
+  obtain ⟨p, hp, hb, hf⟩ := witness_269999_to145000 hn ho hc hGRH hU
+  exact hf (hpass p hp hb)
+
+/-- The coefficient 0.269999 gives a rejecting prime throughout log n ≤ 75000. -/
+theorem witness_269999_to75000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 75000) :
+    HasRejectingPrime n (max 2 (0.269999 * Real.log n ^ 2)) := by
+  exact witness_269999_to145000 hn ho hc hGRH (hU.trans (by norm_num only))
+
+/-- The coefficient 0.269999 characterizes odd primes through log 75000 under GRH. -/
+theorem criterion_269999_to75000 {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 75000) :
+    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ max 2 (0.269999 * Real.log n ^ 2) →
+      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
+  exact criterion_269999_to145000 hn ho hGRH (hU.trans (by norm_num only))
+
+/-- The first K141 transition interval extends the coefficient 0.269999
+rejecting-prime bound through logarithm 179000. -/
+theorem witness_269999_to179000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 179000) :
+    HasRejectingPrime n (max 2 (0.269999 * Real.log n ^ 2)) := by
+  by_cases hlow : Real.log n ≤ 145000
+  · exact witness_269999_to145000 hn ho hc hGRH hlow
+  by_cases hu : UniformKorseltTriple n
+  · have hL : Real.log n ∈ Set.Icc (145000 : ℝ) 179000 := ⟨(lt_of_not_ge hlow).le, hU⟩
+    have hw := uniform_gaussian_witness_from_factors hn ho hu
+      (fun hprod hp hq hr ↦ middle_k141_shifted_transition hGRH hn ho hu hprod hp hq hr hL)
+    apply hw.mono
+    apply le_trans _ (le_max_right _ _)
+    have h₀ : 0 ≤ gaussianDirectScale * (Real.log n - 21) := by
+      dsimp only [gaussianDirectScale]
+      linarith only [hL.1]
+    have h₁ : gaussianDirectScale * (Real.log n - 21) ≤ 0.519614 * Real.log n := by
+      dsimp only [gaussianDirectScale]
+      linarith only [hU]
+    exact (pow_le_pow_left₀ h₀ h₁ 2).trans
+      (by rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
+  exact (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
+
+/-- Under GRH, the coefficient 0.269999 characterizes odd primes greater
+than one with logarithm at most 179000. -/
+theorem criterion_269999_to179000 {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 179000) :
+    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ max 2 (0.269999 * Real.log n ^ 2) →
+      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
+  refine ⟨fun hpass ↦ ?_, fun hp p hprime hbound ↦
+    prime_pass_of_log_sq ho hp hprime
+      (hbound.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log (n : ℝ))])))⟩
+  by_contra hc
+  obtain ⟨p, hp, hb, hf⟩ := witness_269999_to179000 hn ho hc hGRH hU
+  exact hf (hpass p hp hb)
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

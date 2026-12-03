@@ -608,7 +608,7 @@ require a cell-specific lower bound. The two constant power terms supply
 a common positive allowance. -/
 theorem k131_tail_witness_of_variable {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42410) {b m : ℝ}
+    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42411) {b m : ℝ}
     (hb : gaussianK131TailScale (Real.log n) ≤ b)
     (hm : m ≤ gaussianK131TailVariable (gaussianK131TailScale (Real.log n)))
     (hgap :
@@ -616,10 +616,14 @@ theorem k131_tail_witness_of_variable {n : ℕ} (hn : 1 < n) (ho : Odd n)
         12020425 / 1000000 - 228016 / 1000000000 * b + (m + 3 / 1000) +
           k131PrincipalError gaussianK131RhCoeff b) :
     HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
-  have hy := k131_tail_scale_mem hL
+  have hlo := hL.1
+  have hhi := hL.2
   have h :=
-    k131_tail_powers_lower ((by norm_num only : (4000 : ℝ) ≤ 518674 / 125).trans hy.1)
-      (hy.2.trans (by norm_num only : (1101568717 / 50000 : ℝ) ≤ 22032))
+    k131_tail_powers_lower (y := gaussianK131TailScale (Real.log n))
+      (by
+        dsimp only [gaussianK131TailScale]; linarith only [hlo])
+      (by
+        dsimp only [gaussianK131TailScale]; linarith only [hhi])
   exact
     k131_tail_witness_of_cell hn ho hu hGRH hL.1 hb
       ((add_le_add hm (le_refl (3 / 1000 : ℝ))).trans h) hgap
@@ -732,7 +736,7 @@ theorem k131_tail_reflection_lower {y : ℝ} (hy : 1036273 / 250 ≤ y) :
 strict endpoint budget suffice for the least-prime witness comparison. -/
 theorem k131_tail_witness_of_main {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42410) {b m : ℝ}
+    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42411) {b m : ℝ}
     (hb : gaussianK131TailScale (Real.log n) ≤ b)
     (hm : m ≤ gaussianK131TailMain (gaussianK131TailScale (Real.log n)))
     (hgap :
@@ -740,8 +744,9 @@ theorem k131_tail_witness_of_main {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
         12020425 / 1000000 - 228016 / 1000000000 * b + (m - 151 / 25000000 + 3 / 1000) +
           k131PrincipalError gaussianK131RhCoeff b) :
     HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
-  have hy :=
-    (by norm_num only : (1036273 / 250 : ℝ) ≤ 518674 / 125).trans (k131_tail_scale_mem hL).1
+  have hy : (1036273 / 250 : ℝ) ≤ gaussianK131TailScale (Real.log n) := by
+    dsimp only [gaussianK131TailScale]
+    linarith only [hL.1]
   have hr := k131_tail_reflection_lower hy
   exact
     k131_tail_witness_of_variable hn ho hu hGRH hL hb
@@ -753,7 +758,7 @@ theorem k131_tail_witness_of_main {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
 bound give the main-term hypothesis of the K131 tail witness theorem. -/
 theorem k131_tail_witness_of_cap {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42410) {a b r : ℚ} {u : ℝ} (ha : 0 ≤ a) (hr : 0 < r)
+    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42411) {a b r : ℚ} {u : ℝ} (ha : 0 ≤ a) (hr : 0 < r)
     (hroot : (r : ℝ) ≤ gaussianK131TailScale (Real.log n) ^ (1 / 8 : ℝ))
     (hlog : 2 * Real.log (gaussianK131TailScale (Real.log n)) ∈ Set.Icc (a : ℝ) (b : ℝ))
     (hupp : gaussianK131TailScale (Real.log n) ≤ u)
@@ -763,7 +768,9 @@ theorem k131_tail_witness_of_cap {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifo
           (-(k131RawTailCap a b r : ℝ) - 151 / 25000000 + 3 / 1000) +
           k131PrincipalError gaussianK131RhCoeff u) :
     HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
-  have hy := (by norm_num only : (0 : ℝ) ≤ 518674 / 125).trans (k131_tail_scale_mem hL).1
+  have hy : 0 ≤ gaussianK131TailScale (Real.log n) := by
+    dsimp only [gaussianK131TailScale]
+    linarith only [hL.1]
   exact
     k131_tail_witness_of_main hn ho hu hGRH hL hupp (k131_raw_tail_cap_sound hy ha hr hroot hlog)
       hgap
@@ -772,7 +779,7 @@ theorem k131_tail_witness_of_cap {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifo
 supplies the prime witness once its rational budget is strict. -/
 theorem k131_tail_witness_of_box {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42410) {l u a b r c cost : ℚ}
+    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42411) {l u a b r c cost : ℚ}
     (hy : gaussianK131TailScale (Real.log n) ∈ Set.Icc (l : ℝ) (u : ℝ)) (ha : 0 < a) (hr : 0 < r)
     (hp : r ^ 8 ≤ l) (hl : (a : ℝ) ≤ 2 * Real.log (l : ℝ)) (hupp : 2 * Real.log (u : ℝ) ≤ (b : ℝ))
     (hc : (c : ℝ) ≤ Real.log (2 * Real.log (u : ℝ)))
@@ -813,12 +820,27 @@ theorem k131_raw_last_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformK
     HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
   obtain ⟨hp, hl, hb, hc⟩ := k131_raw_last_box
   refine
-    k131_tail_witness_of_box hn ho hu hGRH ⟨by linarith only [hL.1], hL.2⟩ (cost :=
-      k131RawTailCap (2000044517 / 100000000) (2000044565 / 100000000) (349044 / 100000)) ?_
-      (by norm_num only) (by norm_num only) hp hl hb hc ?_ ?_
+    k131_tail_witness_of_box hn ho hu hGRH ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
+      (cost := k131RawTailCap (2000044517 / 100000000) (2000044565 / 100000000) (349044 / 100000))
+      ?_ (by norm_num only) (by norm_num only) hp hl hb hc ?_ ?_
   · norm_num only [Rat.cast_div, Rat.cast_ofNat, gaussianK131TailScale]
     exact ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
   · exact fun hy hr hx ↦ k131_raw_tail_cap_sound hy (by norm_num only) (by norm_num only) hr hx
+  · decide +kernel
+
+/-- The final added K131 cell retains its affine witness radius through log 42411. -/
+theorem k131_extension_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : Real.log n ∈ Set.Icc (42410 : ℝ) 42411) :
+    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
+  obtain ⟨hp, hl, hb, hc⟩ := k131_raw_extension_box
+  refine
+    k131_tail_witness_of_box hn ho hu hGRH ⟨by linarith only [hL.1], hL.2⟩ (cost :=
+      k131ShiftedTailCap (2000044564 / 100000000) (2000049283 / 100000000) (349044 / 100000)) ?_
+      (by norm_num only) (by norm_num only) hp hl hb hc ?_ ?_
+  · norm_num only [Rat.cast_div, Rat.cast_ofNat, gaussianK131TailScale]
+    exact ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
+  · exact fun hy hr hx ↦ k131_shifted_tail_cap_sound hy (by norm_num only) hr hx
   · decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

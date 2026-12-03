@@ -26,7 +26,7 @@ theorem uniform_k131_tail_affine_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   obtain ⟨lo, hi, a, b, r, c, hmem, ha, hr, hp, hl, hupp, hc, hgap⟩ :=
     k131_tail_partition_enclosure hL
   refine
-    k131_tail_witness_of_box hn ho hu hGRH hL ?_ ha hr hp hl hupp hc
+    k131_tail_witness_of_box hn ho hu hGRH ⟨hL.1, by linarith only [hL.2]⟩ ?_ ha hr hp hl hupp hc
       (fun hy hroot hlog ↦ k131_rounded_tail_cap_sound hy ha.le hr hroot hlog) hgap
   simp only [Rat.cast_sub, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_natCast,
     gaussianK131TailScale]
@@ -375,6 +375,40 @@ theorem criterion_269866_to42410 {n : ℕ} (hn : 1 < n) (ho : Odd n)
         (hbound.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log (n : ℝ))])))⟩
   by_contra hc
   obtain ⟨p, hp, hb, hf⟩ := witness_269866_to42410 hn ho hc hGRH hU
+  exact hf (hpass p hp hb)
+
+/-- Under GRH the coefficient 0.269866 supplies a rejecting prime for every
+odd composite with logarithm at most 42411. -/
+theorem witness_269866_to42411 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 42411) :
+    HasRejectingPrime n (max 2 (134933 / 500000 * Real.log n ^ 2)) := by
+  by_cases h : Real.log n ≤ 42410
+  · exact witness_269866_to42410 hn ho hc hGRH h
+  by_cases hu : UniformKorseltTriple n
+  · have hL : Real.log n ∈ Set.Icc (42410 : ℝ) 42411 := ⟨(lt_of_not_ge h).le, hU⟩
+    apply (k131_extension_witness hn ho hu hGRH hL).mono
+    apply le_trans _ (le_max_right _ _)
+    unfold gaussianK131TailScale
+    exact affine_radius_sq_le_269866 (by linarith only [hL.1]) (by linarith only [hU])
+  exact
+    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+      (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
+
+/-- Under GRH, prime bases through the coefficient 0.269866 cutoff
+characterize odd primes up to logarithm 42411. -/
+theorem criterion_269866_to42411 {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 42411) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ max 2 (134933 / 500000 * Real.log n ^ 2) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
+  refine
+    ⟨fun hpass ↦ ?_, fun hp p hprime hbound ↦
+      prime_pass_of_log_sq ho hp hprime
+        (hbound.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log (n : ℝ))])))⟩
+  by_contra hc
+  obtain ⟨p, hp, hb, hf⟩ := witness_269866_to42411 hn ho hc hGRH hU
   exact hf (hpass p hp hb)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
