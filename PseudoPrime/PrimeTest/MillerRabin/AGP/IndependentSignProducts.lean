@@ -297,16 +297,15 @@ theorem carmichael_subset_of_seed_basis {L : ℕ} [NeZero L] (W P S : Finset ℕ
 /-- The subgroup attached to any realized seed-basis pattern has cap at most
 the uniform CRT cap at the rank of the seed-supported square classes. -/
 theorem seed_basis_cap_le {L : ℕ} [NeZero L] (W S : Finset ℕ) (hS : S ⊆ L.primeFactors)
-    (hodd : ∀ p ∈ S, p ≠ 2)
-    (v : Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → ℤˣ) :
+    (hodd : ∀ p ∈ S, p ≠ 2) (v : Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → ℤˣ) :
     let χ := (factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS)
     let H := (Subgroup.zpowers v).comap χ
     subgroupProductCap (Monoid.exponent H) (Nat.card H) ≤
       crtSignatureCap L (Module.finrank (ZMod 2) (seedClassIntersection W S)) := by
   classical
   intro χ H
-  have hk : Nat.card H ≤
-      2 * (L.totient / 2 ^ Module.finrank (ZMod 2) (seedClassIntersection W S)) := by
+  have hk :
+    Nat.card H ≤ 2 * (L.totient / 2 ^ Module.finrank (ZMod 2) (seedClassIntersection W S)) := by
     change Nat.card ((Subgroup.zpowers v).comap _) ≤ _
     rw [card_seed_basis_preimage W S hS hodd v, Nat.mul_comm]
     apply Nat.mul_le_mul_right
@@ -325,7 +324,9 @@ theorem carmichael_subset_of_seed_supply {L : ℕ} [NeZero L] (W P S : Finset �
     let K := crtSignatureCap L (Module.finrank (ZMod 2) (seedClassIntersection W S))
     legendreSignatureCount W Q * (K - 1) < Q.card →
       ∃ U ⊆ Q,
-        2 ≤ U.card ∧ U.card ≤ K ∧ Nat.IsCarmichael (∏ p ∈ U, p) ∧
+        2 ≤ U.card ∧
+          U.card ≤ K ∧
+          Nat.IsCarmichael (∏ p ∈ U, p) ∧
           ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
   classical
   intro Q K hsize
@@ -335,9 +336,10 @@ theorem carmichael_subset_of_seed_supply {L : ℕ} [NeZero L] (W P S : Finset �
       (fun p h ↦ havoid p (hQP h)) hsize
   obtain ⟨p₀, hp₀⟩ := Finset.card_pos.mp ((Nat.zero_le _).trans_lt hcard)
   have hVP := hv.trans hQP
-  have hc := carmichael_subset_of_seed_basis W V S hS hodd hp₀ k hkL
-    (fun p h ↦ hcop p (hVP h)) (fun p h ↦ hform p (hVP h)) hp
-    (fun p h ↦ hmod p (hVP h)) hW (fun p h ↦ havoid p (hVP h)) hsign
+  have hc :=
+    carmichael_subset_of_seed_basis W V S hS hodd hp₀ k hkL (fun p h ↦ hcop p (hVP h))
+      (fun p h ↦ hform p (hVP h)) hp (fun p h ↦ hmod p (hVP h)) hW (fun p h ↦ havoid p (hVP h))
+      hsign
   have he : V.erase (k * L + 1) = V :=
     Finset.erase_eq_of_notMem (fun h ↦ Finset.notMem_erase _ _ (hv h))
   dsimp only at hc
