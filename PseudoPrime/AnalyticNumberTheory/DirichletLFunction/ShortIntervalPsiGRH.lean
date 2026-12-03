@@ -185,6 +185,14 @@ noncomputable def characterMangoldtBudget (q : ℕ) (x : ℝ) : ℝ :=
   let Q := max L (Real.log q) - L
   (Real.sqrt x + 1) * ((75 / 64) * L ^ 2 + (59 / 8) * L + 7 + (15 / 16 * L + 11 / 2) * Q)
 
+/-- When the conductor logarithm is at least the sample logarithm, the
+conductor excess in the explicit GRH budget is their difference. -/
+theorem characterMangoldt_budget_of_log_le {q : ℕ} {x : ℝ} (h : Real.log x ≤ Real.log q) :
+    characterMangoldtBudget q x =
+      (Real.sqrt x + 1) * ((75 / 64) * Real.log x ^ 2 + (59 / 8) * Real.log x + 7 +
+        (15 / 16 * Real.log x + 11 / 2) * (Real.log q - Real.log x)) := by
+  simp only [characterMangoldtBudget, max_eq_right h]
+
 /-- Under GRH the primitive character Mangoldt sum is bounded by the explicit
 budget from height 2^24 onward, with the excess conductor cost kept separate. -/
 theorem characterMangoldt_le_budget {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
