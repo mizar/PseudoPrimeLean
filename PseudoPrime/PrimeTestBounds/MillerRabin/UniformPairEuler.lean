@@ -7,6 +7,16 @@ Authors: Mizar
 module
 
 import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.Complex.BranchLogRoot
+import PseudoPrime.LLS.PaperStatements.LogLValueBounds
+import PseudoPrime.LLS.PaperStatements.ReciprocalGapFullEndpoint
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.PointwiseReciprocalLowerBound
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedEndpointDifference
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedVariableGapBounds
+import Mathlib.Analysis.Convex.Contractible
+import PseudoPrime.AnalyticNumberTheory.General.LogarithmicEndpoints
+public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
+import Mathlib.Topology.Algebra.InfiniteSum.Field
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
 
 public import Mathlib.Analysis.Complex.Basic
@@ -616,6 +626,404 @@ public theorem pair_regularized_product_root {u v w : ℕ} [NeZero u] [NeZero v]
     exact hn he₁.symm
   · simpa only [g, Function.update_of_ne hs] using he s
 
+/-- The pole-removed zeta factor times the three pair L-functions.
+At one the zeta factor is replaced by its residue, which is one. -/
+public noncomputable def pairRegularizedProduct {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w]
+    (a : DirichletCharacter ℂ u) (b : DirichletCharacter ℂ v) (c : DirichletCharacter ℂ w) (s : ℂ) :
+    ℂ :=
+  Function.update (fun z : ℂ ↦ (z - 1) * riemannZeta z) 1 1 s * a.LFunction s * b.LFunction s *
+    c.LFunction s
+
+/-- The pole-removed product is analytic at every complex point for nonprincipal factors. -/
+private theorem pair_regularized_analytic {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w]
+    {a : DirichletCharacter ℂ u} {b : DirichletCharacter ℂ v} {c : DirichletCharacter ℂ w}
+    (ha : a ≠ 1) (hb : b ≠ 1) (hc : c ≠ 1) (s : ℂ) :
+    AnalyticAt ℂ (pairRegularizedProduct a b c) s := by
+  have hz : AnalyticAt ℂ (Function.update (fun z : ℂ ↦ (z - 1) * riemannZeta z) 1 1) s := by
+    by_cases hs : s = 1
+    · exact hs.symm ▸ regularized_zeta_analytic_at_one
+    · have hN : ∀ᶠ z : ℂ in nhds s, z ≠ 1 := isOpen_ne.mem_nhds hs
+      have he :
+        (Function.update (fun z : ℂ ↦ (z - 1) * riemannZeta z) 1 1) =ᶠ[nhds s]
+          (fun z : ℂ ↦ (z - 1) * riemannZeta z) :=
+        hN.mono fun z hz ↦ Function.update_of_ne hz _ _
+      exact
+        (analyticAt_congr he).mpr
+          ((analyticAt_id.sub analyticAt_const).mul (analyticOn_riemannZeta s hs))
+  exact
+    ((hz.mul ((DirichletCharacter.differentiable_LFunction ha).analyticAt s)).mul
+          ((DirichletCharacter.differentiable_LFunction hb).analyticAt s)).mul
+      ((DirichletCharacter.differentiable_LFunction hc).analyticAt s)
+
+/-- GRH excludes zeros of the regularized product in the open half-plane
+to the right of the critical line when all three characters are primitive. -/
+private theorem pair_regularized_ne_zero {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w]
+    {a : DirichletCharacter ℂ u} {b : DirichletCharacter ℂ v} {c : DirichletCharacter ℂ w}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (ha : a.IsPrimitive)
+    (hb : b.IsPrimitive) (hc : c.IsPrimitive) {s : ℂ} (hs : 1 / 2 < s.re) :
+    pairRegularizedProduct a b c s ≠ 0 := by
+  have hpos : 0 < s.re := (by norm_num only : (0 : ℝ) < 1 / 2).trans hs
+  have hn {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hp : χ.IsPrimitive) :
+    χ.LFunction s ≠ 0 := fun hz ↦ hs.ne' (hGRH.zero_re_eq_half q χ hp s hz hpos)
+  have hz : riemannZeta s ≠ 0 := by
+    rw [← DirichletCharacter.LFunction_modOne_eq]
+    exact hn 1 DirichletCharacter.isPrimitive_one_level_one
+  have hreg : Function.update (fun z : ℂ ↦ (z - 1) * riemannZeta z) 1 1 s ≠ 0 := by
+    by_cases h : s = 1
+    · rw [h, Function.update_self]
+      exact one_ne_zero
+    · rw [Function.update_of_ne h]
+      exact mul_ne_zero (sub_ne_zero.mpr h) hz
+  exact mul_ne_zero (mul_ne_zero (mul_ne_zero hreg (hn a ha)) (hn b hb)) (hn c hc)
+
+/-- A continuous fourth root of a nonvanishing analytic function is analytic
+on the open domain. A local root with the same value identifies the branch. -/
+private theorem analytic_on_of_fourth_root {U : Set ℂ} (hU : IsOpen U) {g H : ℂ → ℂ}
+    (hg : AnalyticOnNhd ℂ g U) (hn : ∀ s ∈ U, g s ≠ 0) (hH : ContinuousOn H U)
+    (he : ∀ s ∈ U, H s ^ 4 = g s) : AnalyticOnNhd ℂ H U := by
+  intro s hs
+  obtain ⟨F, hF, hFs, hpow⟩ := analytic_fourth_root_near (hg s hs) (hn s hs) (he s hs)
+  have hHs : H s ≠ 0 := fun hz ↦
+    hn s hs ((he s hs).symm.trans (by rw [hz, zero_pow (by decide : (4 : ℕ) ≠ 0)]))
+  apply (analyticAt_congr (g := F) ?_).mpr hF
+  apply fourth_root_eventually_eq (hH.continuousAt (hU.mem_nhds hs)) hF.continuousAt hFs.symm hHs
+  filter_upwards [hU.mem_nhds hs] with z hz
+  exact (he z hz).trans (hpow z).symm
+
+/-- Under GRH the pole-removed product has an analytic fourth root throughout
+the open half-plane to the right of the critical line. -/
+public theorem pair_regularized_root_GRH {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w]
+    {a : DirichletCharacter ℂ u} {b : DirichletCharacter ℂ v} {c : DirichletCharacter ℂ w}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (ha : a.IsPrimitive)
+    (hb : b.IsPrimitive) (hc : c.IsPrimitive) (ha₁ : a ≠ 1) (hb₁ : b ≠ 1) (hc₁ : c ≠ 1) :
+    ∃ H : ℂ → ℂ,
+      AnalyticOnNhd ℂ H {s : ℂ | 1 / 2 < s.re} ∧
+        ∀ s ∈ {s : ℂ | 1 / 2 < s.re}, H s ^ 4 = pairRegularizedProduct a b c s := by
+  let U : Set ℂ := {s : ℂ | 1 / 2 < s.re}
+  have hU : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
+  have hconv : Convex ℝ U := convex_halfSpace_gt Complex.reCLM.toLinearMap.isLinear (1 / 2)
+  let : ContractibleSpace U :=
+    hconv.contractibleSpace ⟨1, by norm_num only [U, Set.mem_ofPred_eq, Complex.one_re]⟩
+  have hsim : IsSimplyConnected U := show SimplyConnectedSpace U from inferInstance
+  have hg : AnalyticOnNhd ℂ (pairRegularizedProduct a b c) U := fun s _ ↦
+    pair_regularized_analytic ha₁ hb₁ hc₁ s
+  have hn : ∀ s ∈ U, pairRegularizedProduct a b c s ≠ 0 := fun _ hs ↦
+    pair_regularized_ne_zero hGRH ha hb hc hs
+  have hzero : 0 ∉ pairRegularizedProduct a b c '' U := by
+    rintro ⟨s, hs, he⟩
+    exact hn s hs he
+  obtain ⟨H, hcont, hpow⟩ :=
+    Complex.exists_continuousOn_pow_eq hsim hU hg.continuousOn hzero (by decide : 4 ≠ 0)
+  exact ⟨H, analytic_on_of_fourth_root hU hg hn hcont (fun s _ ↦ hpow s), fun s _ ↦ hpow s⟩
+
+/-- The radius-one-quarter disk about one stays strictly to the right
+of the critical line and has real part at most two. -/
+private theorem pair_disk_bounds {s : ℂ} (hs : s ∈ Metric.closedBall 1 (1 / 4)) :
+    1 / 2 < s.re ∧ s.re ≤ 2 ∧ |s.im| ≤ 1 / 4 := by
+  rw [Metric.mem_closedBall, dist_eq_norm] at hs
+  have hr := Complex.abs_re_le_norm (s - 1)
+  have hi := Complex.abs_im_le_norm (s - 1)
+  rw [Complex.sub_re, Complex.one_re] at hr
+  rw [Complex.sub_im, Complex.one_im, sub_zero] at hi
+  exact
+    ⟨by linarith only [(abs_le.mp (hr.trans hs)).1], by linarith only [(abs_le.mp (hr.trans hs)).2],
+      hi.trans hs⟩
+
+/-- On the disk of variable radius r the regularized logarithmic derivative has
+an inverse-radius term and a term proportional to r times the conductor logarithms. -/
+public theorem pair_regularized_logDeriv_radius
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ C : ℝ,
+      0 < C ∧
+        ∀ {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w],
+          2 ≤ u →
+            2 ≤ v →
+            2 ≤ w →
+            ∀ (a : DirichletCharacter ℂ u) (b : DirichletCharacter ℂ v)
+              (c : DirichletCharacter ℂ w),
+              a.IsPrimitive →
+                b.IsPrimitive →
+                c.IsPrimitive →
+                a ≠ 1 →
+                b ≠ 1 →
+                c ≠ 1 →
+                ∀ r : ℝ,
+                  0 < r →
+                    r ≤ 1 / 4 →
+                    ∀ s ∈ Metric.closedBall 1 r,
+                      ‖logDeriv (pairRegularizedProduct a b c) s‖ ≤
+                        C * (1 / r + r * (Real.log u + Real.log v + Real.log w)) := by
+  let Z := Function.update (fun z : ℂ ↦ (z - 1) * riemannZeta z) 1 1
+  have hZ (s : ℂ) : AnalyticAt ℂ Z s := by
+    by_cases hs : s = 1
+    · exact hs.symm ▸ regularized_zeta_analytic_at_one
+    · apply
+        (analyticAt_congr (g := fun z : ℂ ↦ (z - 1) * riemannZeta z) ?_).mpr
+          ((analyticAt_id.sub analyticAt_const).mul (analyticOn_riemannZeta s hs))
+      filter_upwards [isOpen_ne.mem_nhds hs] with z hz
+      exact Function.update_of_ne hz _ _
+  have hZn (s : ℂ) (hs : 1 / 2 < s.re) : Z s ≠ 0 := by
+    by_cases he : s = 1
+    · rw [he, show Z 1 = 1 from Function.update_self ..]
+      exact one_ne_zero
+    · dsimp only [Z]
+      rw [Function.update_of_ne he]
+      refine mul_ne_zero (sub_ne_zero.mpr he) fun hz ↦ hs.ne' ?_
+      rw [← DirichletCharacter.LFunction_modOne_eq] at hz
+      exact
+        hGRH.zero_re_eq_half 1 1 DirichletCharacter.isPrimitive_one_level_one s hz
+          ((by norm_num only : (0 : ℝ) < 1 / 2).trans hs)
+  have hcont : ContinuousOn (logDeriv Z) (Metric.closedBall 1 (1 / 4)) := by
+    intro s hs
+    exact ((hZ s).deriv.div (hZ s) (hZn s (pair_disk_bounds hs).1)).continuousAt.continuousWithinAt
+  obtain ⟨B, hB⟩ := (isCompact_closedBall (1 : ℂ) (1 / 4)).exists_bound_of_continuousOn hcont
+  refine ⟨|B| + 336, by linarith only [abs_nonneg B], ?_⟩
+  intro u v w _ _ _ hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ r hr₀ hr₁ s hs
+  have hsDisk : s ∈ Metric.closedBall 1 (1 / 4) := Metric.closedBall_subset_closedBall hr₁ hs
+  obtain ⟨hsr, hsu, hsi⟩ := pair_disk_bounds hsDisk
+  have hspos := (by norm_num only : (0 : ℝ) < 1 / 2).trans hsr
+  have hn {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hp : χ.IsPrimitive) :
+    χ.LFunction s ≠ 0 := fun hz ↦ hsr.ne' (hGRH.zero_re_eq_half q χ hp s hz hspos)
+  have hL {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q) (hp : χ.IsPrimitive)
+    (hne : χ ≠ 1) : ‖logDeriv χ.LFunction s‖ ≤ 4 / r + 108 + 6 * r * Real.log q := by
+    have hne' : χ⁻¹ ≠ 1 := fun he ↦ hne (inv_eq_one.mp he)
+    have hF : χ.completedLFunction s ≠ 0 := fun hz ↦
+      hsr.ne'
+        (AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH (hGRH q χ hp) hp
+          hne' hz)
+    rw [AnalyticNumberTheory.DirichletLFunction.L_logDeriv_sub_gamma_of_regular hne hF
+        (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hspos)
+        (AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ
+            hspos).differentiableAt]
+    have hγ := AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_strip_linear χ hsr.le hsu
+    have hD :=
+      AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_disk_variable hq (hGRH q χ hp) hp
+        hne hne' hr₀ hr₁ hs
+    exact (norm_sub_le _ _).trans (by linarith only [hγ, hD, hsi])
+  have hda := (DirichletCharacter.differentiable_LFunction ha₁) s
+  have hdb := (DirichletCharacter.differentiable_LFunction hb₁) s
+  have hdc := (DirichletCharacter.differentiable_LFunction hc₁) s
+  change ‖logDeriv (Z * a.LFunction * b.LFunction * c.LFunction) s‖ ≤ _
+  rw [logDeriv_mul (f := Z * a.LFunction * b.LFunction) (g := c.LFunction) s
+      (mul_ne_zero (mul_ne_zero (hZn s hsr) (hn a ha)) (hn b hb)) (hn c hc)
+      (((hZ s).differentiableAt.mul hda).mul hdb) hdc,
+    logDeriv_mul (f := Z * a.LFunction) (g := b.LFunction) s (mul_ne_zero (hZn s hsr) (hn a ha))
+      (hn b hb) ((hZ s).differentiableAt.mul hda) hdb,
+    logDeriv_mul (f := Z) (g := a.LFunction) s (hZn s hsr) (hn a ha) (hZ s).differentiableAt hda]
+  have hlog (q : ℕ) (hq : 2 ≤ q) : 0 ≤ Real.log q :=
+    Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq))
+  have hza := norm_add_le (logDeriv Z s) (logDeriv a.LFunction s)
+  have hzb := norm_add_le (logDeriv Z s + logDeriv a.LFunction s) (logDeriv b.LFunction s)
+  have hzc :=
+    norm_add_le (logDeriv Z s + logDeriv a.LFunction s + logDeriv b.LFunction s)
+      (logDeriv c.LFunction s)
+  let L := Real.log u + Real.log v + Real.log w
+  have hL₀ : 0 ≤ L := add_nonneg (add_nonneg (hlog u hu) (hlog v hv)) (hlog w hw)
+  have hinv : 1 ≤ 1 / r := (le_div_iff₀ hr₀).mpr (by linarith only [hr₁])
+  have hsum :
+    ‖logDeriv Z s + logDeriv a.LFunction s + logDeriv b.LFunction s + logDeriv c.LFunction s‖ ≤
+      12 / r + (|B| + 324) + 6 * (r * L) := by
+    refine (hzc.trans (add_le_add (hzb.trans (add_le_add hza le_rfl)) le_rfl)).trans ?_
+    apply
+      (add_le_add
+          (add_le_add (add_le_add ((hB s hsDisk).trans (le_abs_self B)) (hL hu a ha ha₁))
+            (hL hv b hb hb₁))
+          (hL hw c hc hc₁)).trans_eq
+    dsimp only [L]
+    ring
+  exact
+    hsum.trans
+      (by
+        have hB₀ : 0 ≤ |B| + 324 := by positivity
+        have h1 := mul_le_mul_of_nonneg_left hinv hB₀
+        have h2 := mul_nonneg (show 0 ≤ |B| + 330 by positivity) (mul_nonneg hr₀.le hL₀)
+        simp only [mul_one, div_eq_mul_inv, one_mul] at h1 ⊢
+        nlinarith only [h1, h2])
+
+/-- Under GRH the logarithmic derivative of the regularized product
+on the disk about one is bounded by a constant times the sum of conductor logarithms. -/
+public theorem pair_regularized_logDeriv_bound
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ C : ℝ,
+      0 < C ∧
+        ∀ {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w],
+          2 ≤ u →
+            2 ≤ v →
+            2 ≤ w →
+            ∀ (a : DirichletCharacter ℂ u) (b : DirichletCharacter ℂ v)
+              (c : DirichletCharacter ℂ w),
+              a.IsPrimitive →
+                b.IsPrimitive →
+                c.IsPrimitive →
+                a ≠ 1 →
+                b ≠ 1 →
+                c ≠ 1 →
+                ∀ s ∈ Metric.closedBall 1 (1 / 4),
+                  ‖logDeriv (pairRegularizedProduct a b c) s‖ ≤
+                    C * (1 + Real.log u + Real.log v + Real.log w) := by
+  obtain ⟨C, hC, h⟩ := pair_regularized_logDeriv_radius hGRH
+  refine ⟨4 * C, by positivity, ?_⟩
+  intro u v w _ _ _ hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ s hs
+  apply (h hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ (1 / 4) (by norm_num only) le_rfl s hs).trans
+  have hlog (q : ℕ) (hq : 2 ≤ q) : 0 ≤ Real.log q :=
+    Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq))
+  have hL := add_nonneg (add_nonneg (hlog u hu) (hlog v hv)) (hlog w hw)
+  nlinarith only [mul_nonneg hC.le hL]
+
+/-- Integrate a bound for the logarithmic derivative along the radial segment
+of the disk. Control the change of log modulus without choosing a logarithm branch. -/
+private theorem pair_log_norm_variation {H : ℂ → ℂ} {M R : ℝ}
+    (hH : AnalyticOnNhd ℂ H (Metric.closedBall 1 R)) (hn : ∀ z ∈ Metric.closedBall 1 R, H z ≠ 0)
+    (hb : ∀ z ∈ Metric.closedBall 1 R, ‖logDeriv H z‖ ≤ M) {s : ℂ}
+    (hs : s ∈ Metric.closedBall 1 R) : |Real.log ‖H s‖ - Real.log ‖H 1‖| ≤ M * ‖s - 1‖ := by
+  let p := fun z : ℂ ↦ 1 + z * (s - 1)
+  let f := fun t : ℝ ↦ Real.log ‖H (p (t : ℂ))‖
+  let D := fun t : ℝ ↦ (logDeriv H (p (t : ℂ)) * (s - 1)).re
+  have hp (t : ℝ) (ht : t ∈ Set.Icc 0 1) : p (t : ℂ) ∈ Metric.closedBall 1 R := by
+    rw [Metric.mem_closedBall, dist_eq_norm] at hs ⊢
+    dsimp only [p]
+    rw [add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_of_nonneg ht.1]
+    exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans hs
+  have hd (t : ℝ) (ht : t ∈ Set.Icc 0 1) : HasDerivAt f (D t) t := by
+    have hpath : HasDerivAt p (s - 1) (t : ℂ) := by
+      simpa only [p, one_mul, id_eq] using (((hasDerivAt_id (t : ℂ)).mul_const (s - 1)).const_add 1)
+    have h :=
+      AnalyticNumberTheory.General.hasDerivAt_log_norm_of_complex
+        (((hH _ (hp t ht)).differentiableAt.hasDerivAt).comp (t : ℂ) hpath) (hn _ (hp t ht))
+    have he : (deriv H (p (t : ℂ)) * (s - 1) / (H ∘ p) (t : ℂ)).re = D t := by
+      dsimp only [Function.comp_apply, D, logDeriv_apply]
+      congr 1
+      ring
+    exact he ▸ h
+  have hh :=
+    norm_image_sub_le_of_norm_deriv_le_segment_01' (fun t ht ↦ (hd t ht).hasDerivWithinAt) (C :=
+      M * ‖s - 1‖)
+      (fun t ht ↦ by
+        dsimp only [D]
+        rw [Real.norm_eq_abs]
+        apply (Complex.abs_re_le_norm _).trans
+        rw [norm_mul]
+        exact mul_le_mul_of_nonneg_right (hb _ (hp t ⟨ht.1, ht.2.le⟩)) (norm_nonneg _))
+  simpa only [f, p, Complex.ofReal_one, Complex.ofReal_zero, one_mul, zero_mul, add_zero,
+    add_sub_cancel, Real.norm_eq_abs] using hh
+
+/-- The logarithmic derivative of a fourth power is four times that of its root. -/
+private theorem pair_root_logDeriv_eq {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w]
+    {a : DirichletCharacter ℂ u} {b : DirichletCharacter ℂ v} {c : DirichletCharacter ℂ w}
+    {H : ℂ → ℂ} (hH : AnalyticOnNhd ℂ H {s : ℂ | 1 / 2 < s.re})
+    (hpow : ∀ s, 1 / 2 < s.re → H s ^ 4 = pairRegularizedProduct a b c s) {z : ℂ}
+    (hz : 1 / 2 < z.re) : logDeriv (pairRegularizedProduct a b c) z = (4 : ℂ) * logDeriv H z := by
+  have hopen : IsOpen {z : ℂ | 1 / 2 < z.re} := isOpen_lt continuous_const Complex.continuous_re
+  have he : (fun s ↦ H s ^ (4 : ℕ)) =ᶠ[nhds z] pairRegularizedProduct a b c := by
+    filter_upwards [hopen.mem_nhds (hz)] with y hy
+    exact hpow y hy
+  have hsame : logDeriv (fun s ↦ H s ^ (4 : ℕ)) z = logDeriv (pairRegularizedProduct a b c) z := by
+    rw [logDeriv_apply, logDeriv_apply, he.deriv_eq, hpow z hz]
+  rw [← hsame, logDeriv_fun_pow (hH z (hz)).differentiableAt]
+  norm_cast
+
+/-- A fourth root of the regularized product varies in log modulus by at most
+a constant times the distance from one times the sum of conductor logarithms.
+The estimate applies to the branch matching the Dirichlet series under GRH. -/
+public theorem pair_root_log_norm_variation
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ C : ℝ,
+      0 < C ∧
+        ∀ {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w],
+          2 ≤ u →
+            2 ≤ v →
+            2 ≤ w →
+            ∀ (a : DirichletCharacter ℂ u) (b : DirichletCharacter ℂ v)
+              (c : DirichletCharacter ℂ w),
+              a.IsPrimitive →
+                b.IsPrimitive →
+                c.IsPrimitive →
+                a ≠ 1 →
+                b ≠ 1 →
+                c ≠ 1 →
+                ∀ (H : ℂ → ℂ),
+                  AnalyticOnNhd ℂ H {s : ℂ | 1 / 2 < s.re} →
+                    (∀ s, 1 / 2 < s.re → H s ^ 4 = pairRegularizedProduct a b c s) →
+                    ∀ s ∈ Metric.closedBall 1 (1 / 4),
+                      |Real.log ‖H s‖ - Real.log ‖H 1‖| ≤
+                        C * (1 + Real.log u + Real.log v + Real.log w) * ‖s - 1‖ := by
+  obtain ⟨A, hA, hbound⟩ := pair_regularized_logDeriv_bound hGRH
+  refine ⟨A / 4, by positivity, ?_⟩
+  intro u v w _ _ _ hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ H hH hpow s hs
+  have hsub : Metric.closedBall (1 : ℂ) (1 / 4) ⊆ {z : ℂ | 1 / 2 < z.re} := fun _ hz ↦
+    (pair_disk_bounds hz).1
+  have hn (z : ℂ) (hz : z ∈ Metric.closedBall 1 (1 / 4)) : H z ≠ 0 := by
+    intro hzero
+    have he := hpow z (hsub hz)
+    rw [hzero, zero_pow (by decide : (4 : ℕ) ≠ 0)] at he
+    exact pair_regularized_ne_zero hGRH ha hb hc (hsub hz) he.symm
+  apply pair_log_norm_variation (hH.mono hsub) hn _ hs
+  intro z hz
+  have hd := pair_root_logDeriv_eq hH hpow (hsub hz)
+  have h := hbound hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ z hz
+  rw [hd, norm_mul, Complex.norm_ofNat] at h
+  linarith only [h]
+
+/-- For a disk of radius r at most one quarter, GRH bounds the change of log modulus
+of a fourth-root branch by a constant times 1 + r² times the sum of conductor logarithms.
+In particular the bound is uniform at radii of order the inverse square root of that sum. -/
+public theorem pair_root_log_norm_radius
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ C : ℝ,
+      0 < C ∧
+        ∀ {u v w : ℕ} [NeZero u] [NeZero v] [NeZero w],
+          2 ≤ u →
+            2 ≤ v →
+            2 ≤ w →
+            ∀ (a : DirichletCharacter ℂ u) (b : DirichletCharacter ℂ v)
+              (c : DirichletCharacter ℂ w),
+              a.IsPrimitive →
+                b.IsPrimitive →
+                c.IsPrimitive →
+                a ≠ 1 →
+                b ≠ 1 →
+                c ≠ 1 →
+                ∀ (H : ℂ → ℂ),
+                  AnalyticOnNhd ℂ H {s : ℂ | 1 / 2 < s.re} →
+                    (∀ s, 1 / 2 < s.re → H s ^ 4 = pairRegularizedProduct a b c s) →
+                    ∀ r : ℝ,
+                      0 < r →
+                        r ≤ 1 / 4 →
+                        ∀ s ∈ Metric.closedBall 1 r,
+                          |Real.log ‖H s‖ - Real.log ‖H 1‖| ≤
+                            C * (1 + r ^ 2 * (Real.log u + Real.log v + Real.log w)) := by
+  obtain ⟨A, hA, hbound⟩ := pair_regularized_logDeriv_radius hGRH
+  refine ⟨A / 4, by positivity, ?_⟩
+  intro u v w _ _ _ hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ H hH hpow r hr₀ hr₁ s hs
+  let L := Real.log u + Real.log v + Real.log w
+  let M := (A / 4) * (1 / r + r * L)
+  have hsub : Metric.closedBall (1 : ℂ) r ⊆ {z : ℂ | 1 / 2 < z.re} := fun _ hz ↦
+    (pair_disk_bounds (Metric.closedBall_subset_closedBall hr₁ hz)).1
+  have hn (z : ℂ) (hz : z ∈ Metric.closedBall 1 r) : H z ≠ 0 := by
+    intro hzero
+    have he := hpow z (hsub hz)
+    rw [hzero, zero_pow (by decide : (4 : ℕ) ≠ 0)] at he
+    exact pair_regularized_ne_zero hGRH ha hb hc (hsub hz) he.symm
+  have hb' (z : ℂ) (hz : z ∈ Metric.closedBall 1 r) : ‖logDeriv H z‖ ≤ M := by
+    have h := hbound hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ r hr₀ hr₁ z hz
+    rw [pair_root_logDeriv_eq hH hpow (hsub hz), norm_mul, Complex.norm_ofNat] at h
+    dsimp only [M, L]
+    linarith only [h]
+  have hlog (q : ℕ) (hq : 2 ≤ q) : 0 ≤ Real.log q :=
+    Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq))
+  have hL : 0 ≤ L := add_nonneg (add_nonneg (hlog u hu) (hlog v hv)) (hlog w hw)
+  have hM : 0 ≤ M := by
+    dsimp only [M]; positivity
+  have hdist := Metric.mem_closedBall.mp hs
+  rw [dist_eq_norm] at hdist
+  calc
+    _ ≤ M * ‖s - 1‖ := pair_log_norm_variation (hH.mono hsub) hn hb' hs
+    _ ≤ M * r := mul_le_mul_of_nonneg_left hdist hM
+    _ = _ := by
+      change A / 4 * (1 / r + r * L) * r = A / 4 * (1 + r ^ 2 * L)
+      rw [mul_assoc, add_mul, div_mul_cancel₀ _ hr₀.ne']
+      ring
+
 private theorem norm_fourth_eq_sqrt_sqrt (z : ℂ) : ‖z‖ = Real.sqrt (Real.sqrt ‖z ^ (4 : ℕ)‖) := by
   rw [norm_pow, show ‖z‖ ^ (4 : ℕ) = (‖z‖ ^ 2) ^ 2 by ring, Real.sqrt_sq (sq_nonneg _),
     Real.sqrt_sq (norm_nonneg _)]
@@ -687,6 +1095,73 @@ public theorem pair_euler_series_real_nonneg (kind : ℕ → PairEulerKind) {σ 
     obtain ⟨u, hun, hu⟩ := ht n
     rw [hu, Complex.ofReal_re]
     exact hun
+
+/-- A local factor at a real exponent above one has norm at least one.
+For a split prime it is the full geometric factor at that prime. -/
+private theorem pair_euler_real_local (kind : PairEulerKind) (p : Nat.Primes) {σ : ℝ} (hσ : 1 < σ) :
+    let F := ∑' k : ℕ, (kind.coeff k : ℂ) / (p.val : ℂ) ^ (k * (σ : ℂ))
+    1 ≤ ‖F‖ ∧ (kind = .split → ‖F‖ = (1 - (p.val : ℝ) ^ (-σ))⁻¹) := by
+  intro F
+  let x := (p.val : ℝ) ^ (-σ)
+  have hx₀ : 0 ≤ x := Real.rpow_nonneg (Nat.cast_nonneg _) _
+  have hx₁ : x < 1 :=
+    Real.rpow_lt_one_of_one_lt_of_neg (Nat.one_lt_cast.mpr p.property.one_lt)
+      (by linarith only [hσ])
+  have hc (k : ℕ) : 0 ≤ (kind.coeff k : ℝ) ∧ (kind.coeff k : ℝ) ≤ 1 := by
+    have h := pair_euler_global_mem (fun _ ↦ kind) (p.val ^ k)
+    rw [pair_euler_coeff_prime_pow _ p.property] at h
+    exact ⟨Rat.cast_nonneg.mpr h.1, by exact_mod_cast h.2⟩
+  have ht (k : ℕ) :
+    (kind.coeff k : ℂ) / (p.val : ℂ) ^ (k * (σ : ℂ)) = (((kind.coeff k : ℝ) * x ^ k : ℝ) : ℂ) := by
+    rw [Complex.cpow_nat_mul, div_eq_mul_inv, ← inv_pow, ← Complex.cpow_neg]
+    rw [Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_ratCast]
+    congr 2
+    simpa only [x, Complex.ofReal_natCast, Complex.ofReal_neg] using
+      (Complex.ofReal_cpow (Nat.cast_nonneg p.val) (-σ)).symm
+  have hF : F = Complex.ofReal (∑' k : ℕ, (kind.coeff k : ℝ) * x ^ k) := by
+    rw [Complex.ofReal_tsum]
+    exact tsum_congr ht
+  have hs :=
+    (summable_geometric_of_lt_one hx₀ hx₁).of_nonneg_of_le
+      (fun k ↦ mul_nonneg (hc k).1 (pow_nonneg hx₀ k))
+      (fun k ↦ mul_le_of_le_one_left (pow_nonneg hx₀ k) (hc k).2)
+  have hn : ‖F‖ = ∑' k : ℕ, (kind.coeff k : ℝ) * x ^ k := by
+    rw [hF, Complex.norm_real,
+      Real.norm_of_nonneg (tsum_nonneg (fun k ↦ mul_nonneg (hc k).1 (pow_nonneg hx₀ k)))]
+  rw [hn]
+  constructor
+  · have h := hs.sum_le_tsum ({0} : Finset ℕ) (fun k _ ↦ mul_nonneg (hc k).1 (pow_nonneg hx₀ k))
+    have hz : kind.coeff 0 = 1 := by
+      cases kind <;>
+        norm_num only [PairEulerKind.coeff, dvd_zero, ite_true, Nat.zero_div, eulerBinomial]
+    simpa only [Finset.sum_singleton, hz, Rat.cast_one, pow_zero, mul_one] using h
+  · rintro rfl
+    simp only [PairEulerKind.coeff, Rat.cast_one, one_mul, x]
+    exact tsum_geometric_of_lt_one hx₀ hx₁
+
+/-- The real value of the fourth-root series dominates the finite Euler product
+on any set of split primes. Omitted local factors have norm at least one. -/
+public theorem pair_euler_split_product_le (kind : ℕ → PairEulerKind) (P : Finset Nat.Primes)
+    (hP : ∀ p ∈ P, kind p.val = .split) {σ : ℝ} (hσ : 1 < σ) :
+    ∏ p ∈ P, (1 - (p.val : ℝ) ^ (-σ))⁻¹ ≤
+      (LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) (σ : ℂ)).re := by
+  let F := LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) (σ : ℂ)
+  let W (p : Nat.Primes) := ‖∑' k : ℕ, ((kind p.val).coeff k : ℂ) / (p.val : ℂ) ^ (k * (σ : ℂ))‖
+  have hprod : HasProd W ‖F‖ :=
+    (pair_euler_series_has_prod kind (s := (σ : ℂ)) (Complex.ofReal_re σ ▸ hσ)).norm
+  have hn := pair_euler_series_real_nonneg kind hσ
+  have hF : F = (F.re : ℂ) := Complex.ext rfl hn.1
+  calc
+    _ = ∏ p ∈ P, W p := by
+      refine Finset.prod_congr rfl fun p hp ↦ ?_
+      exact ((pair_euler_real_local (kind p.val) p hσ).2 (hP p hp)).symm
+    _ ≤ ‖F‖ := by
+      rw [← hprod.tprod_eq]
+      exact
+        hprod.multipliable.prod_le_tprod_of_nonneg (fun _ _ ↦ norm_nonneg _)
+          (fun p _ ↦ (pair_euler_real_local (kind p.val) p hσ).1)
+    _ = ‖(F.re : ℂ)‖ := congrArg norm hF
+    _ = F.re := (Complex.norm_real _).trans (Real.norm_of_nonneg hn.2)
 
 /-- On the real axis above one, the normalized series itself converges to
 the positive fourth-root value, by nonnegativity of its coefficients. -/
@@ -880,6 +1355,91 @@ public theorem pair_jacobi_matches_branch {p q r : ℕ} [NeZero p] [NeZero q] [N
     ((analyticAt_id.sub analyticAt_const).cpow analyticAt_const hslit).mul
       (pair_euler_series_analytic (fun l ↦ pairEulerKind (a l) (b l) (c l)) s hs)
 
+/-- The pole-normalized Jacobi Euler series extends analytically across one
+to the half-plane Re s > 1/2 under GRH. Normalize the fourth root at two
+and use the identity theorem to match the full region of absolute convergence. -/
+public theorem pair_jacobi_continues_GRH {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : p.Prime) (hq : q.Prime)
+    (hr : r.Prime) (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hop : Odd p) (hoq : Odd q)
+    (hor : Odd r) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hop.mul hoq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hop.mul hor)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hoq.mul hor)
+    a.IsPrimitive →
+      b.IsPrimitive →
+      c.IsPrimitive →
+      a ≠ 1 →
+      b ≠ 1 →
+      c ≠ 1 →
+      ∃ H : ℂ → ℂ,
+        AnalyticOnNhd ℂ H {s : ℂ | 1 / 2 < s.re} ∧
+          (∀ s, 1 / 2 < s.re → H s ^ 4 = pairRegularizedProduct a b c s) ∧
+          ∀ s,
+            1 < s.re →
+              H s =
+                (s - 1) ^ (1 / 4 : ℂ) *
+                  LSeries
+                    (fun m ↦
+                      (pairEulerCoeff (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) m : ℂ))
+                    s := by
+  intro a b c ha hb hc ha₁ hb₁ hc₁
+  obtain ⟨H, hH, hpow⟩ := pair_regularized_root_GRH hGRH ha hb hc ha₁ hb₁ hc₁
+  let V := {s : ℂ | 1 < s.re}
+  let kind := fun l : ℕ ↦ pairEulerKind (a l) (b l) (c l)
+  let F := fun s : ℂ ↦
+    (s - 1) ^ (1 / 4 : ℂ) * LSeries (fun m ↦ (pairEulerCoeff (fun l ↦ (kind l).coeff) m : ℂ)) s
+  have hV : IsOpen V := isOpen_lt continuous_const Complex.continuous_re
+  have hconv : Convex ℝ V := convex_halfSpace_gt Complex.reCLM.toLinearMap.isLinear 1
+  have h2 : (2 : ℂ) ∈ V := by norm_num only [V, Set.mem_ofPred_eq, Complex.re_ofNat]
+  have hsub : V ⊆ {s : ℂ | 1 / 2 < s.re} := fun _ hs ↦ (by norm_num only : (1 / 2 : ℝ) < 1).trans hs
+  have hF₄ (s) (hs : s ∈ V) : F s ^ (4 : ℕ) = pairRegularizedProduct a b c s := by
+    have hs' : 1 < s.re := hs
+    have hn : s ≠ 1 := fun h ↦ hs'.ne' (h ▸ Complex.one_re)
+    have h := pair_jacobi_series_fourth hp hq hr hpq hpr hqr hop hoq hor hs'
+    dsimp only [F, kind, pairRegularizedProduct]
+    rw [mul_pow, ← Complex.cpow_mul_nat]
+    norm_num only [Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num only : (4 : ℂ) ≠ 0),
+      Complex.cpow_one, Function.update_of_ne hn]
+    rw [h, a.LFunction_eq_LSeries hs', b.LFunction_eq_LSeries hs', c.LFunction_eq_LSeries hs']
+    ring
+  have hF : AnalyticOnNhd ℂ F V := by
+    intro s hs
+    have hslit : s - 1 ∈ Complex.slitPlane :=
+      Complex.mem_slitPlane_iff.mpr
+        (Or.inl
+          (by
+            rw [Complex.sub_re, Complex.one_re]; exact sub_pos.mpr hs))
+    exact
+      ((analyticAt_id.sub analyticAt_const).cpow analyticAt_const hslit).mul
+        (pair_euler_series_analytic kind s hs)
+  have hn2 : H 2 ≠ 0 := by
+    intro he
+    have h := hpow 2 (hsub h2)
+    rw [he, zero_pow (by decide : (4 : ℕ) ≠ 0)] at h
+    exact pair_regularized_ne_zero hGRH ha hb hc (hsub h2) h.symm
+  let k := F 2 / H 2
+  have hk₄ : k ^ (4 : ℕ) = 1 := by
+    dsimp only [k]
+    rw [div_pow, hF₄ 2 h2, ← hpow 2 (hsub h2), div_self (pow_ne_zero _ hn2)]
+  let G := fun s ↦ k * H s
+  have hG : AnalyticOnNhd ℂ G {s : ℂ | 1 / 2 < s.re} := fun s hs ↦ analyticAt_const.mul (hH s hs)
+  have hG₄ (s) (hs : 1 / 2 < s.re) : G s ^ (4 : ℕ) = pairRegularizedProduct a b c s := by
+    dsimp only [G]
+    rw [mul_pow, hk₄, one_mul, hpow s hs]
+  have he : G 2 = F 2 := div_mul_cancel₀ _ hn2
+  have hnG : G 2 ≠ 0 := by
+    intro hz
+    have h := hG₄ 2 (hsub h2)
+    rw [hz, zero_pow (by decide : (4 : ℕ) ≠ 0)] at h
+    exact pair_regularized_ne_zero hGRH ha hb hc (hsub h2) h.symm
+  have hnear : G =ᶠ[nhds (2 : ℂ)] F := by
+    apply fourth_root_eventually_eq (hG 2 (hsub h2)).continuousAt (hF 2 h2).continuousAt he hnG
+    filter_upwards [hV.mem_nhds h2] with s hs
+    exact (hG₄ s (hsub hs)).trans (hF₄ s hs).symm
+  exact
+    ⟨G, hG, hG₄, fun s hs ↦
+      (hG.mono hsub).eqOn_of_preconnected_of_eventuallyEq hF hconv.isPreconnected h2 hnear hs⟩
+
 /-- The fourth power of the extended branch at one is the product of the
 three L-values there, by the unit residue of zeta. -/
 public theorem pair_jacobi_branch_value {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] (hp : p.Prime)
@@ -967,6 +1527,499 @@ public theorem pair_jacobi_local_error {p q r : ℕ} [NeZero p] [NeZero q] [NeZe
   filter_upwards [he, nhdsWithin_le_nhds hbound.bound] with s hs hb
   rw [← hs]
   exact hb
+
+/-- Nonnegative coefficient deficits imply that the complex zeta difference is
+bounded by the real difference on the same vertical line. -/
+public theorem pair_euler_zeta_deficit_le (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+    let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
+    ‖riemannZeta s - LSeries a s‖ ≤ (riemannZeta (s.re : ℂ)).re - (LSeries a (s.re : ℂ)).re := by
+  intro a
+  have hσ : 1 < (s.re : ℂ).re := by simpa only [Complex.ofReal_re] using hs
+  have h₁ := LSeriesSummable_one_iff.mpr hs
+  have h₂ := LSeriesSummable_one_iff.mpr hσ
+  rw [← LSeries_one_eq_riemannZeta hs, ← LSeries_one_eq_riemannZeta hσ, ←
+    LSeries_sub h₁ (pair_euler_series_summable kind hs), ← Complex.sub_re, ←
+    LSeries_sub h₂ (pair_euler_series_summable kind hσ)]
+  have hterm (n : ℕ) : ‖LSeries.term (1 - a) s n‖ = (LSeries.term (1 - a) (s.re : ℂ) n).re := by
+    by_cases hn : n = 0
+    · simp only [hn, LSeries.term_zero, norm_zero, Complex.zero_re]
+    let x : ℝ := pairEulerCoeff (fun p ↦ (kind p).coeff) n
+    have hx : x ≤ 1 := by
+      dsimp only [x]
+      exact_mod_cast (pair_euler_global_mem kind n).2
+    have hnum : (1 - a) n = Complex.ofReal (1 - x) := by
+      simp only [Pi.sub_apply, Pi.one_apply, a, x, Complex.ofReal_sub, Complex.ofReal_one,
+        Complex.ofReal_ratCast]
+    have hr : (LSeries.term (1 - a) (s.re : ℂ) n).re = (1 - x) / (n : ℝ) ^ s.re := by
+      rw [LSeries.term_of_ne_zero hn, hnum, ← Complex.ofReal_natCast n, ←
+        Complex.ofReal_cpow (Nat.cast_nonneg n), ← Complex.ofReal_div, Complex.ofReal_re]
+    rw [hr, LSeries.norm_term_eq, ite_eq_right hn, hnum, Complex.norm_real,
+      Real.norm_of_nonneg (sub_nonneg.mpr hx)]
+  change ‖∑' n : ℕ, LSeries.term (1 - a) s n‖ ≤ (∑' n : ℕ, LSeries.term (1 - a) (s.re : ℂ) n).re
+  have habs := (h₁.sub (pair_euler_series_summable kind hs)).norm
+  rw [Complex.re_tsum (h₂.sub (pair_euler_series_summable kind hσ))]
+  exact (norm_tsum_le_tsum_norm habs).trans_eq (tsum_congr hterm)
+
+/-- Under passage through X, every selected prime at most X contributes its full
+geometric factor. This bounds the complex zeta deficit by a finite prime product
+at the real part of the same argument. -/
+public theorem pair_euler_product_deficit_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
+    [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (P : Finset Nat.Primes) (hP : ∀ l ∈ P, (l.val : ℝ) ≤ X) {s : ℂ} (hs : 1 < s.re) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let coeff := fun m ↦ (pairEulerCoeff (fun l ↦ (pairEulerKind (a l) (b l) (c l)).coeff) m : ℂ)
+    ‖riemannZeta s - LSeries coeff s‖ ≤
+      (riemannZeta (s.re : ℂ)).re - ∏ l ∈ P, (1 - (l.val : ℝ) ^ (-s.re))⁻¹ := by
+  intro a b c coeff
+  obtain ⟨_, _, _, _, _, _, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  let kind := fun l : ℕ ↦ pairEulerKind (a l) (b l) (c l)
+  have hsplit (l : Nat.Primes) (hl : l ∈ P) : kind l.val = .split :=
+    ite_eq_left (hsmall l.val l.property (hP l hl))
+  exact
+    (pair_euler_zeta_deficit_le kind hs).trans
+      (sub_le_sub_left (pair_euler_split_product_le kind P hsplit hs) _)
+
+/-- In a squarefree product of three factors a prime factor cannot repeat. -/
+private theorem pair_factor_ne {n u v w : ℕ} (hsf : Squarefree n) (hu : u.Prime)
+    (h : n = u * v * w) : u ≠ v := by
+  intro he
+  subst v
+  exact hu.ne_one (Nat.isUnit_iff.mp (hsf u ⟨w, h⟩))
+
+/-- At a real argument above one, the finite product of tested split factors gives
+a fourth-power lower bound for zeta times the three pair-character L-series.
+The bound uses the product of the three series at the same argument. -/
+public theorem pair_euler_fourth_lower_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
+    [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (P : Finset Nat.Primes) (hP : ∀ l ∈ P, (l.val : ℝ) ≤ X) {σ : ℝ} (hσ : 1 < σ) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    (∏ l ∈ P, (1 - (l.val : ℝ) ^ (-σ))⁻¹) ^ 4 ≤
+      (riemannZeta (σ : ℂ) * LSeries (fun m ↦ a m) (σ : ℂ) * LSeries (fun m ↦ b m) (σ : ℂ) *
+          LSeries (fun m ↦ c m) (σ : ℂ)).re := by
+  intro a b c
+  obtain ⟨_, _, _, _, _, _, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  let kind := fun l : ℕ ↦ pairEulerKind (a l) (b l) (c l)
+  let F := LSeries (fun m ↦ (pairEulerCoeff (fun l ↦ (kind l).coeff) m : ℂ)) (σ : ℂ)
+  have hsplit (l : Nat.Primes) (hl : l ∈ P) : kind l.val = .split :=
+    ite_eq_left (hsmall l.val l.property (hP l hl))
+  have hlow := pair_euler_split_product_le kind P hsplit hσ
+  have hnonneg : 0 ≤ ∏ l ∈ P, (1 - (l.val : ℝ) ^ (-σ))⁻¹ := by
+    apply Finset.prod_nonneg
+    intro l _
+    apply inv_nonneg.mpr
+    exact
+      sub_nonneg.mpr
+        (Real.rpow_lt_one_of_one_lt_of_neg (Nat.one_lt_cast.mpr l.property.one_lt)
+            (by linarith only [hσ])).le
+  have hpow := pow_le_pow_left₀ hnonneg hlow 4
+  have hf : F = (F.re : ℂ) := Complex.ext rfl (pair_euler_series_real_nonneg kind hσ).1
+  have hpq := pair_factor_ne hu.1 (Fact.out : p.Prime) hprod
+  have hpr :=
+    pair_factor_ne hu.1 (Fact.out : p.Prime) (show n = p * r * q from hprod.trans (by ac_rfl))
+  have hqr :=
+    pair_factor_ne hu.1 (Fact.out : q.Prime) (show n = q * r * p from hprod.trans (by ac_rfl))
+  have h4 :=
+    pair_jacobi_series_fourth (Fact.out : p.Prime) (Fact.out : q.Prime) (Fact.out : r.Prime) hpq hpr
+      hqr hp hq hr (s := (σ : ℂ)) (Complex.ofReal_re σ ▸ hσ)
+  change F ^ (4 : ℕ) = _ at h4
+  rw [← h4, hf, ← Complex.ofReal_pow, Complex.ofReal_re]
+  exact hpow
+
+/-- For a passing uniform triple the normalized analytic branch on Re s > 1/2
+inherits the finite Euler-product estimate on Re s > 1. The latter is a bound
+on the difference from zeta multiplied by the same pole-normalizing factor. -/
+public theorem pair_branch_deficit_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {X : ℝ}
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (P : Finset Nat.Primes) (hP : ∀ l ∈ P, (l.val : ℝ) ≤ X) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    ∃ H : ℂ → ℂ,
+      AnalyticOnNhd ℂ H {s : ℂ | 1 / 2 < s.re} ∧
+        (∀ s, 1 / 2 < s.re → H s ^ 4 = pairRegularizedProduct a b c s) ∧
+        ∀ s : ℂ,
+          1 < s.re →
+            ‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s - H s‖ ≤
+              ‖(s - 1) ^ (1 / 4 : ℂ)‖ *
+                ((riemannZeta (s.re : ℂ)).re - ∏ l ∈ P, (1 - (l.val : ℝ) ^ (-s.re))⁻¹) := by
+  intro a b c
+  obtain ⟨_, _, _, ha, hb, hc, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hpq := pair_factor_ne hu.1 (Fact.out : p.Prime) hprod
+  have hpr :=
+    pair_factor_ne hu.1 (Fact.out : p.Prime) (show n = p * r * q from hprod.trans (by ac_rfl))
+  have hqr :=
+    pair_factor_ne hu.1 (Fact.out : q.Prime) (show n = q * r * p from hprod.trans (by ac_rfl))
+  obtain ⟨H, hH, hpow, he⟩ :=
+    pair_jacobi_continues_GRH hGRH (Fact.out : p.Prime) (Fact.out : q.Prime) (Fact.out : r.Prime)
+      hpq hpr hqr hp hq hr ha.1 hb.1 hc.1 ha.2.1 hb.2.1 hc.2.1
+  refine ⟨H, hH, hpow, fun s hs ↦ ?_⟩
+  rw [he s hs, ← mul_sub, norm_mul]
+  exact
+    mul_le_mul_of_nonneg_left
+      (pair_euler_product_deficit_of_pass hn ho hu hprod hp hq hr hpass P hP hs) (norm_nonneg _)
+
+/-- Small-prime triviality removes the character from the smoothed logarithmic sum. -/
+private theorem full_log_sum_eq {q : ℕ} (χ : DirichletCharacter ℂ q) {x : ℝ} (hx : 0 ≤ x)
+    (ht : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ x → χ p = 1) :
+    (LLS.PaperStatements.characterLogLValueSum χ x).re = LLS.PaperStatements.logLValueSum x := by
+  have h :=
+    AnalyticNumberTheory.Arithmetic.weighted_sum_re_eq_of_full_prime_trivial χ ht
+      (Finset.Ioc 0 ⌊x⌋₊)
+      (fun n hn ↦ (Nat.cast_le.mpr (Finset.mem_Ioc.mp hn).2).trans (Nat.floor_le hx))
+      (fun n ↦ (1 / ((n : ℝ) * Real.log n)) * (Real.log (x / n) / Real.log x))
+  unfold LLS.PaperStatements.characterLogLValueSum LLS.PaperStatements.logLValueSum
+  simp only [Complex.re_sum, Complex.mul_re, Complex.ofReal_im, Complex.ofReal_re, mul_zero,
+    sub_zero]
+  simpa only [div_eq_mul_inv, one_mul, mul_assoc] using h
+
+/-- At a cutoff x with log q ≤ 3 sqrt x, small-prime triviality forces a large endpoint
+L-value for a primitive even character. Retaining the reciprocal sum cancels the
+leading conductor contribution in the lower logarithmic explicit formula. -/
+private theorem log_L_one_of_full_pass {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hq : 4 ≤ q)
+    (hp : χ.IsPrimitive) (he : χ.Even)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 100 ≤ x)
+    (hqx : Real.log q ≤ 3 * Real.sqrt x) (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ x → χ p = 1) :
+    Real.log (Real.log x) + Real.eulerMascheroniConstant - 22 / Real.log x ≤
+      Real.log ‖χ.LFunction 1‖ := by
+  let y := Real.sqrt x
+  let l := Real.log x
+  let u := 1 / y
+  let A := Real.log ((q : ℝ) / Real.pi) / 2
+  let γ := Real.eulerMascheroniConstant
+  have hx₀ : 0 < x := by linarith only [hx]
+  have hx₁ : 1 < x := by linarith only [hx]
+  have hy : 10 ≤ y :=
+    (Real.le_sqrt (by norm_num only) hx₀.le).mpr
+      (by
+        norm_num only; exact hx)
+  have hy₀ : 0 < y := by linarith only [hy]
+  have hy2 : y ^ 2 = x := Real.sq_sqrt hx₀.le
+  have hlog := Real.log_le_log (by norm_num only : (0 : ℝ) < 3) (by linarith only [hx] : 3 ≤ x)
+  have hl : 1 ≤ l := by
+    dsimp only [l]; linarith only [hlog, Real.log_three_gt_d9]
+  have hl₀ : 0 < l := zero_lt_one.trans_le hl
+  have hu : 0 ≤ u := one_div_nonneg.mpr hy₀.le
+  have hu₁ : u ≤ 1 / 10 := (div_le_iff₀ hy₀).mpr (by linarith only [hy])
+  have hγ₀ : 0 ≤ γ := by
+    dsimp only [γ]; linarith only [Real.one_half_lt_eulerMascheroniConstant]
+  have hγ₁ : γ ≤ 1 := by
+    dsimp only [γ]; linarith only [Analysis.eulerMascheroniConstant_le_28861_div_50000]
+  have hlog2₀ := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
+  have hlog2 : Real.log 2 ≤ 1 := by linarith only [Real.log_two_lt_d9]
+  have hqR : (4 : ℝ) ≤ q := by exact_mod_cast hq
+  have hq₀ : 0 < (q : ℝ) := by linarith only [hqR]
+  have hA₀ : 0 ≤ A :=
+    div_nonneg (Real.log_nonneg ((one_le_div Real.pi_pos).mpr (Real.pi_lt_four.le.trans hqR)))
+      (by norm_num only)
+  have hA : A ≤ 3 / 2 * y := by
+    dsimp only [A]
+    rw [Real.log_div hq₀.ne' Real.pi_pos.ne']
+    have hpi := Real.log_nonneg (by linarith only [Real.pi_gt_three] : (1 : ℝ) ≤ Real.pi)
+    linarith only [hqx, hpi]
+  let R :=
+    (1 - 1 / x) * A - (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ).re +
+      LLS.PaperStatements.reciprocalCorrection χ x
+  have hRcap : R ≤ A - l + 4 := by
+    have hR :=
+      AnalyticNumberTheory.RiemannZeta.reciprocalMangoldt_ge_pointwise_loss hGRH.riemann hy₀
+        (by
+          rw [hy2]; linarith only [hx])
+    rw [hy2, ← LLS.PaperStatements.reciprocalSum_re_eq_of_full_prime_trivial χ hx₀.le hsmall] at hR
+    have hLoss : Analysis.pointwiseReciprocalLoss y ≤ 2 := by
+      dsimp only [Analysis.pointwiseReciprocalLoss]
+      have hdiv := (div_le_iff₀ hy₀).mpr (by linarith only [hy] : (231 / 5000 : ℝ) ≤ 1 / 10 * y)
+      have hneg : 0 ≤ (16033 / 9000 : ℝ) / y ^ 2 := by positivity
+      linarith only [hdiv, hneg]
+    have hCorr := LLS.PaperStatements.reciprocalCorrection_le_even χ he hx
+    have hlogx := Real.log_le_sub_one_of_pos hx₀
+    have hd : (l + 1 + γ / 2) / x ≤ 2 :=
+      (div_le_iff₀ hx₀).mpr
+        (by
+          dsimp only [l] at *; linarith only [hlogx, hγ₁, hx])
+    have hA' : (1 - 1 / x) * A ≤ A :=
+      mul_le_of_le_one_left hA₀ (by linarith only [show 0 ≤ 1 / x by positivity])
+    dsimp only [R]
+    linarith only [hA', hR, hLoss, hCorr, hd, hlog2₀, hγ₀]
+  have hD : 0 < (1 - u) ^ 2 := sq_pos_of_pos (by linarith only [hu₁])
+  have hc0 : 0 ≤ A - l + 4 := by
+    have hm :=
+      (LLS.PaperStatements.character_zeroMass_bounds χ ((by decide : 3 ≤ 4).trans hq) hp hGRH hx₁).2
+    have hm' : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ R / (1 - u) ^ 2 := by
+      simpa only [R, A, u, y, div_eq_mul_inv, one_mul, mul_comm, mul_assoc] using hm
+    exact (mul_nonneg (abs_nonneg _) hD.le).trans (((le_div_iff₀ hD).mp hm').trans hRcap)
+  have hf : ((1 - u) ^ 2)⁻¹ ≤ 1 + 3 * u := by
+    rw [← one_div]
+    apply (div_le_iff₀ hD).mpr
+    nlinarith only [mul_nonneg hu (show 0 ≤ 1 - 5 * u by linarith only [hu₁]),
+      mul_nonneg hu (sq_nonneg u)]
+  let W := (1 / l + 2 / (y * l ^ 2)) / (1 - u) ^ 2
+  have hW₀ : 0 ≤ W := by
+    exact
+      div_nonneg
+        (add_nonneg (one_div_nonneg.mpr hl₀.le)
+          (div_nonneg (by norm_num only) (mul_nonneg hy₀.le (sq_nonneg _))))
+        hD.le
+  have hW : W ≤ (1 + 6 * u) / l := by
+    have hnum : 1 / l + 2 / (y * l ^ 2) ≤ (1 + 2 * u) / l := by
+      have h :=
+        div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 2) (mul_pos hy₀ hl₀)
+          (mul_le_mul_of_nonneg_left (le_self_pow₀ hl (by decide : 2 ≠ 0)) hy₀.le)
+      dsimp only [u]
+      linarith only [h, show (1 + 2 * (1 / y)) / l = 1 / l + 2 / (y * l) by ring]
+    calc
+      _ ≤ ((1 + 2 * u) / l) * (1 + 3 * u) := by
+        dsimp only [W]
+        rw [div_eq_mul_inv (1 / l + _)]
+        exact mul_le_mul hnum hf (inv_nonneg.mpr hD.le) (by positivity)
+      _ = ((1 + 2 * u) * (1 + 3 * u)) / l := by ring
+      _ ≤ _ :=
+        div_le_div_of_nonneg_right
+          (by nlinarith only [mul_nonneg hu (show 0 ≤ 1 - 6 * u by linarith only [hu₁])]) hl₀.le
+  have hWA : W * R ≤ (A - l + 16) / l := by
+    calc
+      _ ≤ ((1 + 6 * u) / l) * (A - l + 4) :=
+        (mul_le_mul_of_nonneg_left hRcap hW₀).trans (mul_le_mul_of_nonneg_right hW hc0)
+      _ = (A - l + 4 + 6 * (u * (A - l + 4))) / l := by ring
+      _ ≤ _ := by
+        apply div_le_div_of_nonneg_right _ hl₀.le
+        have hyu : u * y = 1 := one_div_mul_cancel hy₀.ne'
+        have h := mul_le_mul_of_nonneg_left hA hu
+        have hlpos := mul_nonneg hu hl₀.le
+        nlinarith only [h, hyu, hlpos, hu₁]
+  have hGamma : A - 2 ≤ LLS.PaperStatements.characterGammaLogTerm χ := by
+    have he' : χ (-1) = 1 := he
+    unfold LLS.PaperStatements.characterGammaLogTerm
+    rw [ite_eq_left he']
+    change A - 2 ≤ A + (-2 * Real.log 2 - γ) / 2
+    linarith only [hlog2, hγ₁]
+  have hZ := AnalyticNumberTheory.RiemannXi.riemannZeroMass_le_one_sixteenth
+  have herr₁ : 2 * AnalyticNumberTheory.RiemannXi.riemannZeroMass / (y * l ^ 2) ≤ (1 / 2) / l := by
+    have hden :=
+      mul_le_mul (show (1 : ℝ) ≤ y by linarith only [hy]) (le_self_pow₀ hl (by decide : 2 ≠ 0))
+        hl₀.le hy₀.le
+    exact
+      (div_le_div_of_nonneg_right (by linarith only [hZ]) (by positivity)).trans
+        (div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 1 / 2) hl₀
+          (by simpa only [one_mul] using hden))
+  have herr₂ : 1 / (3 * x ^ 3 * l ^ 2) ≤ (1 / 2) / l := by
+    have hp' : (1 : ℝ) ≤ x ^ 3 := one_le_pow₀ hx₁.le
+    have hl' := le_self_pow₀ hl (by decide : 2 ≠ 0)
+    apply (div_le_div_iff₀ (by positivity) hl₀).mpr
+    rw [show (1 / 2 : ℝ) * (3 * x ^ 3 * l ^ 2) = (3 / 2) * (x ^ 3 * l ^ 2) by ring]
+    exact
+      (mul_le_mul hp' hl' hl₀.le (pow_nonneg hx₀.le 3)).trans
+        (le_mul_of_one_le_left (mul_nonneg (pow_nonneg hx₀.le _) (sq_nonneg l)) (by norm_num only))
+  have hmain := (abs_le.mp (LLS.PaperStatements.abs_logLValueSum_error_le hGRH.riemann hx₁)).1
+  have hmain' : Real.log l + γ - 1 - 1 / l ≤ LLS.PaperStatements.logLValueSum x := by
+    have hγ := div_nonneg hγ₀ hl₀.le
+    change
+      -(_ / (y * l ^ 2) + 1 / (3 * x ^ 3 * l ^ 2)) ≤
+        LLS.PaperStatements.logLValueSum x - (Real.log l + γ - 1 + γ / l) at hmain
+    linarith only [hmain, herr₁, herr₂, hγ, show (1 / 2) / l + (1 / 2) / l = 1 / l by ring]
+  have hlast : 2 / (x * l ^ 2) ≤ 1 / l := by
+    apply (div_le_div_iff₀ (mul_pos hx₀ (sq_pos_of_pos hl₀)) hl₀).mpr
+    nlinarith only [mul_le_mul (show (2 : ℝ) ≤ x by linarith only [hx])
+        (le_self_pow₀ hl (by decide : 2 ≠ 0)) hl₀.le hx₀.le]
+  have hb :=
+    LLS.PaperStatements.reciprocal_le_logLValue χ ((by decide : 3 ≤ 4).trans hq) hp hGRH
+      (show 2 ≤ x by linarith only [hx])
+  rw [full_log_sum_eq χ hx₀.le hsmall] at hb
+  have hterm : (1 / l + 2 / (y * l ^ 2)) * (R / (1 - u) ^ 2) = W * R := by
+    dsimp only [W]; ring
+  have hxR : (1 / 2) * (1 - 1 / x) * Real.log ((q : ℝ) / Real.pi) = (1 - 1 / x) * A := by
+    dsimp only [A]; ring
+  rw [hxR] at hb
+  change
+    LLS.PaperStatements.logLValueSum x + _ / l - (1 / l + 2 / (y * l ^ 2)) * (R / (1 - u) ^ 2) -
+        2 / (x * l ^ 2) ≤
+      _ at hb
+  rw [hterm] at hb
+  have hG := div_le_div_of_nonneg_right hGamma hl₀.le
+  have h : (A - 2) / l - (A - l + 16) / l = 1 - 18 / l := by
+    field_simp [hl₀.ne']
+    ring
+  change Real.log l + γ - 22 / l ≤ _
+  have hsum :
+    Real.log l + γ - 1 - 1 / l + ((A - 2) / l - (A - l + 16) / l) - 1 / l ≤
+      Real.log ‖χ.LFunction 1‖ := by
+    linarith only [hb, hmain', hG, hWA, hlast]
+  rw [h] at hsum
+  simp only [div_eq_mul_inv, one_mul] at hsum ⊢
+  linarith only [hsum, inv_nonneg.mpr hl₀.le]
+
+/-- At a quadratic-scale cutoff on a uniform Korselt triple, passage gives a
+logarithmic lower bound for the product of its three Jacobi L-values at one.
+The conductor contributions cancel by using the same tested range in both sums. -/
+public theorem pair_endpoint_lower_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {c : ℝ} (hc : 1 / 9 ≤ c) (hx : 100 ≤ c * Real.log n ^ 2)
+    (hpass :
+      ∀ l : ℕ,
+        l.Prime → (l : ℝ) ≤ c * Real.log n ^ 2 → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    Real.exp (3 * Real.eulerMascheroniConstant - 66 / Real.log X) * Real.log X ^ 3 ≤
+      ‖pairRegularizedProduct a b d 1‖ := by
+  intro X a b d
+  obtain ⟨_, _, _, ha, hb, hd, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hL : 0 ≤ Real.log n := Real.log_nonneg (Nat.one_le_cast.mpr hn.le)
+  have hX₀ : 0 ≤ X := by
+    dsimp only [X]; linarith only [hx]
+  have hsq : (Real.log n / 3) ^ 2 ≤ X := by
+    dsimp only [X]
+    nlinarith only [mul_le_mul_of_nonneg_right hc (sq_nonneg (Real.log n))]
+  have hnx : Real.log n ≤ 3 * Real.sqrt X := by
+    have h := (Real.le_sqrt (div_nonneg hL (by norm_num only)) hX₀).mpr hsq
+    linarith only [h]
+  have hqX {m : ℕ} (hm : m ∣ n) (hm₀ : 0 < m) : Real.log m ≤ 3 * Real.sqrt X :=
+    (Real.log_le_log (Nat.cast_pos.mpr hm₀) (Nat.cast_le.mpr (Nat.le_of_dvd hn.pos hm))).trans hnx
+  have hpa : 2 ≤ p := (Fact.out : 2 < p).le
+  have hqa : 2 ≤ q := (Fact.out : 2 < q).le
+  have hra : 2 ≤ r := (Fact.out : 2 < r).le
+  have h₁ :=
+    log_L_one_of_full_pass a (Nat.mul_le_mul hpa hqa) ha.1 ha.2.2.2 hGRH hx
+      (hqX ⟨r, hprod⟩ (NeZero.pos _)) (fun l hl hlX ↦ (hsmall l hl hlX).1)
+  have h₂ :=
+    log_L_one_of_full_pass b (Nat.mul_le_mul hpa hra) hb.1 hb.2.2.2 hGRH hx
+      (hqX ⟨q, hprod.trans (by ac_rfl)⟩ (NeZero.pos _)) (fun l hl hlX ↦ (hsmall l hl hlX).2.1)
+  have h₃ :=
+    log_L_one_of_full_pass d (Nat.mul_le_mul hqa hra) hd.1 hd.2.2.2 hGRH hx
+      (hqX ⟨p, hprod.trans (by ac_rfl)⟩ (NeZero.pos _)) (fun l hl hlX ↦ (hsmall l hl hlX).2.2)
+  have hne {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) (hχ : χ ≠ 1) : 0 < ‖χ.LFunction 1‖ :=
+    norm_pos_iff.mpr
+      (χ.LFunction_ne_zero_of_one_le_re (.inl hχ) (by norm_num only [Complex.one_re]))
+  have hl : 0 < Real.log X :=
+    Real.log_pos
+      (by
+        dsimp only [X]; linarith only [hx])
+  have heq :
+    Real.exp (Real.log (Real.log X) + Real.eulerMascheroniConstant - 22 / Real.log X) =
+      Real.exp (Real.eulerMascheroniConstant - 22 / Real.log X) * Real.log X := by
+    rw [show
+        Real.log (Real.log X) + Real.eulerMascheroniConstant - 22 / Real.log X =
+          (Real.eulerMascheroniConstant - 22 / Real.log X) + Real.log (Real.log X)
+        by ring,
+      Real.exp_add, Real.exp_log hl]
+  have hex {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) (hχ : χ ≠ 1)
+    (h :
+      Real.log (Real.log X) + Real.eulerMascheroniConstant - 22 / Real.log X ≤
+        Real.log ‖χ.LFunction 1‖) :
+    Real.exp (Real.eulerMascheroniConstant - 22 / Real.log X) * Real.log X ≤ ‖χ.LFunction 1‖ := by
+    have h' := Real.exp_le_exp.mpr h
+    rwa [heq, Real.exp_log (hne χ hχ)] at h'
+  have hpos := mul_pos (Real.exp_pos (Real.eulerMascheroniConstant - 22 / Real.log X)) hl
+  have hab := mul_le_mul (hex a ha.2.1 h₁) (hex b hb.2.1 h₂) hpos.le (hne a ha.2.1).le
+  have hsum :=
+    mul_le_mul hab (hex d hd.2.1 h₃) hpos.le (mul_nonneg (hne a ha.2.1).le (hne b hb.2.1).le)
+  simp only [pairRegularizedProduct, Function.update_self, one_mul, norm_mul]
+  refine le_trans (le_of_eq ?_) hsum
+  rw [show
+      3 * Real.eulerMascheroniConstant - 66 / Real.log X =
+        (3 : ℕ) * (Real.eulerMascheroniConstant - 22 / Real.log X)
+      by
+      norm_num only [Nat.cast_ofNat]
+      ring,
+    Real.exp_natCast_mul]
+  ring
+
+/-- Transfer the tested-prime Euler product at 1+r to the pole-normalized value at one.
+Under GRH the transfer has an absolute multiplicative cost when r² times the sum
+of conductor logarithms is at most one. -/
+public theorem pair_branch_at_one_ge_product
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ A : ℝ,
+      0 < A ∧
+        ∀ {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+          [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
+          (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
+          (hr : Odd r) {X : ℝ},
+          (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+            ∀ (P : Finset Nat.Primes),
+              (∀ l ∈ P, (l.val : ℝ) ≤ X) →
+                ∀ δ : ℝ,
+                  0 < δ →
+                    δ ≤ 1 / 4 →
+                      δ ^ 2 * (Real.log (p * q : ℕ) + Real.log (p * r : ℕ) + Real.log (q * r : ℕ)) ≤
+                          1 →
+                        let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+                        let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+                        let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+                        (δ ^ (1 / 4 : ℝ) * ∏ l ∈ P, (1 - (l.val : ℝ) ^ (-(1 + δ)))⁻¹) ^ 4 ≤
+                          A * ‖pairRegularizedProduct a b c 1‖ := by
+  obtain ⟨C, hC, hvar⟩ := pair_root_log_norm_radius hGRH
+  refine ⟨Real.exp (8 * C), Real.exp_pos _, ?_⟩
+  intro n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr X hpass P hP δ hδ hδ₁ hsize a b c
+  obtain ⟨hu₂, hv₂, hw₂, ha, hb, hc, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  obtain ⟨H, hH, hpow, _⟩ := pair_branch_deficit_of_pass hGRH hn ho hu hprod hp hq hr hpass P hP
+  let t : ℂ := ((1 + δ : ℝ) : ℂ)
+  have ht : 1 < t.re := by
+    rw [Complex.ofReal_re]; linarith only [hδ]
+  have ht' := (by norm_num only : (1 / 2 : ℝ) < 1).trans ht
+  have htδ : t ∈ Metric.closedBall 1 δ := by
+    rw [Metric.mem_closedBall, dist_eq_norm, ← Complex.ofReal_one, ← Complex.ofReal_sub]
+    simp only [add_sub_cancel_left, Complex.norm_real, Real.norm_of_nonneg hδ.le, le_refl]
+  have hnH {s : ℂ} (hs : 1 / 2 < s.re) : H s ≠ 0 := by
+    intro hz
+    have he := hpow s hs
+    rw [hz, zero_pow (by decide : (4 : ℕ) ≠ 0)] at he
+    exact pair_regularized_ne_zero hGRH ha.1 hb.1 hc.1 hs he.symm
+  have hv := hvar hu₂ hv₂ hw₂ a b c ha.1 hb.1 hc.1 ha.2.1 hb.2.1 hc.2.1 H hH hpow δ hδ hδ₁ t htδ
+  have hdiff : Real.log ‖H t‖ - Real.log ‖H 1‖ ≤ 2 * C := by
+    have h := (le_abs_self _).trans hv
+    nlinarith only [h, mul_le_mul_of_nonneg_left hsize hC.le]
+  have hnorm : ‖H t‖ ≤ Real.exp (2 * C) * ‖H 1‖ := by
+    have h :=
+      Real.exp_le_exp.mpr (show Real.log ‖H t‖ ≤ 2 * C + Real.log ‖H 1‖ by linarith only [hdiff])
+    rw [Real.exp_log (norm_pos_iff.mpr (hnH ht')), Real.exp_add,
+      Real.exp_log (norm_pos_iff.mpr (hnH (by norm_num only [Complex.one_re])))] at h
+    exact h
+  have h4 := pow_le_pow_left₀ (norm_nonneg _) hnorm 4
+  rw [mul_pow, ← Real.exp_natCast_mul, ← norm_pow, ← norm_pow, hpow t ht',
+    hpow 1 (by norm_num only [Complex.one_re])] at h4
+  have hl :=
+    pair_euler_fourth_lower_of_pass hn ho hu hprod hp hq hr hpass P hP
+      (show 1 < 1 + δ by linarith only [hδ])
+  have ht₁ : t ≠ 1 := fun he ↦ ht.ne' (he ▸ Complex.one_re)
+  have htn : ‖t - 1‖ = δ := by
+    rw [← Complex.ofReal_one, ← Complex.ofReal_sub]
+    simp only [add_sub_cancel_left, Complex.norm_real, Real.norm_of_nonneg hδ.le]
+  have hl' :
+    (∏ l ∈ P, (1 - (l.val : ℝ) ^ (-(1 + δ)))⁻¹) ^ 4 ≤
+      ‖riemannZeta t * a.LFunction t * b.LFunction t * c.LFunction t‖ := by
+    rw [a.LFunction_eq_LSeries ht, b.LFunction_eq_LSeries ht, c.LFunction_eq_LSeries ht]
+    exact hl.trans (Complex.re_le_norm _)
+  rw [pairRegularizedProduct, Function.update_of_ne ht₁] at h4
+  have he :
+    (t - 1) * riemannZeta t * a.LFunction t * b.LFunction t * c.LFunction t =
+      (t - 1) * (riemannZeta t * a.LFunction t * b.LFunction t * c.LFunction t) := by
+    ring
+  rw [he, norm_mul, htn] at h4
+  rw [mul_pow, ← Real.rpow_natCast (δ ^ (1 / 4 : ℝ)), ← Real.rpow_mul hδ.le]
+  norm_num only [Nat.cast_ofNat, show (1 / 4 : ℝ) * 4 = 1 by norm_num only, Real.rpow_one]
+  exact
+    (mul_le_mul_of_nonneg_left hl' hδ.le).trans
+      (h4.trans_eq
+        (by
+          rw [show ((4 : ℕ) : ℝ) * (2 * C) = 8 * C by
+              norm_num only [Nat.cast_ofNat]; ring]))
 
 /-- When the coefficients through `N` are one, the difference from zeta is
 bounded by its absolute tail throughout the half-plane `Re s > 1`. -/
