@@ -806,52 +806,271 @@ noncomputable def occurrenceProduct {q : ℕ}
     (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : ℝ :=
   (o.1.val + 1 : ℕ) * (max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊ : ℕ)
 
-/-- Count divisor-supported zeros under a product cutoff. Each conductor uses
-its own integral height cutoff, and the divisor count and logarithm cost an
-additive exponent of 1/100000000. -/
-private theorem smooth_linear_product :
-    ∃ K : ℝ,
-      0 < K ∧
-        ∀ {q J : ℕ} {σ e : ℝ},
-          0 < q →
-            2 ≤ J →
-            17 / 30 ≤ σ →
-            σ ≤ 1 →
-            e ≤ 1 →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
-                  (fun o ↦ occurrenceProduct o ≤ ((q : ℝ) * J) ^ e)).card ≤
-              K * ((q : ℝ) * J) ^ (e + 1 / 100000000) := by
+/-- The sum of the totient fractions of the divisors of q, used when the
+linear-height bound is summed at a common conductor-height product. -/
+noncomputable def divisorTotientFraction (q : ℕ) : ℝ :=
+  ∑ d ∈ q.divisors, (d.totient : ℝ) / d
+
+/-- Every totient fraction is at most one, so the weighted loss is bounded
+by the number of divisors. -/
+private theorem divisor_totient_fraction_le (q : ℕ) :
+    divisorTotientFraction q ≤ q.divisors.card := by
+  unfold divisorTotientFraction
+  calc
+    _ ≤ ∑ _d ∈ q.divisors, (1 : ℝ) := by
+      apply Finset.sum_le_sum
+      intro d hd
+      have hpos : (0 : ℝ) < d := Nat.cast_pos.mpr (Nat.pos_of_mem_divisors hd)
+      exact (div_le_iff₀ hpos).mpr
+        (by simpa only [one_mul] using (Nat.cast_le.mpr (Nat.totient_le d) : (d.totient : ℝ) ≤ d))
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+
+/-- The divisor one gives a positive contribution at every positive level. -/
+private theorem divisor_totient_fraction_pos {q : ℕ} (hq : 0 < q) :
+    0 < divisorTotientFraction q := by
+  unfold divisorTotientFraction
+  have h :=
+    Finset.single_le_sum (f := fun d : ℕ ↦ (d.totient : ℝ) / d)
+      (fun d _ ↦ div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg d))
+      (Nat.mem_divisors.mpr ⟨one_dvd q, hq.ne'⟩)
+  simp only [Nat.totient_one, Nat.cast_one, div_one] at h
+  exact zero_lt_one.trans_le h
+
+/-- The cost of summing the linear-height bound over divisor conductors.
+The logarithm is evaluated at the common upper bound qJ for the product. -/
+noncomputable def divisorProductLoss (q J : ℕ) : ℝ :=
+  divisorTotientFraction q * Real.log (19 * ((q : ℝ) * J))
+
+/-- Count a divisor-supported product region up to B, retaining each
+conductor's totient fraction and the single common logarithmic factor. -/
+private theorem smooth_product_count {q J : ℕ} {σ B : ℝ}
+    (hq : 0 < q) (hJ : 2 ≤ J) (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)
+    (hB : 0 ≤ B) (hBX : B ≤ (q : ℝ) * J) :
+    (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+          (fun o ↦ o.1.val + 1 ∣ q)).filter (fun o ↦ occurrenceProduct o ≤ B)).card ≤
+      divisorProductLoss q J * B * (5 / Real.log (30 / 29)) := by
   classical
-  let ε : ℝ := 1 / 200000000
-  obtain ⟨C, hC, hτ⟩ :=
-    NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound
-      (show 0 < ε by norm_num only [ε])
-  let K := C * (5 * (4 / ε / Real.log (30 / 29)))
-  have hlog₀ : 0 < Real.log (30 / 29) := Real.log_pos (by norm_num only)
-  have hK : 0 < K := by
-    dsimp only [K, ε]; positivity
-  refine ⟨K, hK, ?_⟩
-  intro q J σ e hq hJ hlo hhi he
-  let X := (q : ℝ) * J
   let S :=
     ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
           (fun o ↦ o.1.val + 1 ∣ q)).filter
-      (fun o ↦ occurrenceProduct o ≤ X ^ e)
+      (fun o ↦ occurrenceProduct o ≤ B)
   let I := S.image Sigma.fst
-  let T (i : Fin q) : ℕ := ⌊X ^ e / (i.val + 1 : ℕ)⌋₊
-  have hX : 1 ≤ X :=
+  let w (d : ℕ) := (d.totient : ℝ) / d
+  let T (i : Fin q) : ℕ := min J ⌊B / (i.val + 1 : ℕ)⌋₊
+  have hX : 1 ≤ (q : ℝ) * J :=
     one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq)
       (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
-  have hX₀ := zero_lt_one.trans_le hX
+  have hlog : 0 ≤ Real.log (19 * ((q : ℝ) * J)) :=
+    Real.log_nonneg (one_le_mul_of_one_le_of_one_le (by norm_num only) hX)
   have hS : S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J :=
     (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
-  have hT (o) (ho : o ∈ S) :
-    max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊ ≤ T o.1 := by
+  have hfloor (o) (ho : o ∈ S) :
+    max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊ ≤
+      ⌊B / (o.1.val + 1 : ℕ)⌋₊ := by
     apply Nat.le_floor
     apply (le_div_iff₀ (Nat.cast_pos.mpr (Nat.succ_pos o.1.val))).mpr
     rw [mul_comm]
     exact (Finset.mem_filter.mp ho).2
+  have hT (o) (ho : o ∈ S) :
+      max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊ ≤ T o.1 := by
+    refine le_min (max_le ((by decide : 1 ≤ 2).trans hJ) ?_) (hfloor o ho)
+    exact Nat.ceil_le.mpr (DirichletLFunction.LogFreeDensity.occurrence_height_le (hS ho))
+  have hI : (∑ i ∈ I, w (i.val + 1)) ≤ divisorTotientFraction q := by
+    have hi : Set.InjOn (fun i : Fin q ↦ i.val + 1) I := fun _ _ _ _ h ↦
+      Fin.ext (Nat.add_right_cancel h)
+    have hs : I.image (fun i ↦ i.val + 1) ⊆ q.divisors := by
+      intro d hm
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hm
+      obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp ho).1).2, hq.ne'⟩
+    rw [← Finset.sum_image hi]
+    exact Finset.sum_le_sum_of_subset_of_nonneg hs
+      (fun d _ _ ↦ div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg d))
+  have hcount :=
+    DirichletLFunction.LogFreeDensity.packet_card_le_rectangles T S hS
+      (fun _ ho ↦ hlo.trans (DirichletLFunction.LogFreeDensity.occurrence_re_ge hhi (hS ho)))
+      (fun o ho ↦ (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right 1 _).trans (hT o ho))))
+  have hsingle (i : Fin q) (hi : i ∈ I) :
+    DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i (17 / 30) (T i) ≤
+      w (i.val + 1) * (B * (5 * (Real.log (19 * ((q : ℝ) * J)) / Real.log (30 / 29)))) := by
+    obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
+    have ht : 1 ≤ T o.1 := (le_max_left 1 _).trans (hT o ho)
+    let d := o.1.val + 1
+    have hd : 0 < (d : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
+    have hfd : (T o.1 : ℝ) ≤ B / d :=
+      (Nat.cast_le.mpr (min_le_right _ _)).trans (Nat.floor_le (div_nonneg hB hd.le))
+    have hprod : (d : ℝ) * T o.1 ≤ B := by
+      rw [mul_comm]
+      exact (le_div_iff₀ hd).mp hfd
+    have hlog₁ : 0 ≤ Real.log (19 * (d : ℝ) * T o.1) := by
+      apply Real.log_nonneg
+      exact
+        one_le_mul_of_one_le_of_one_le
+          (one_le_mul_of_one_le_of_one_le (by norm_num only) (Nat.one_le_cast.mpr (Nat.succ_pos _)))
+          (Nat.one_le_cast.mpr ht)
+    have hl :=
+      Real.log_le_log (by positivity : 0 < 19 * (d : ℝ) * T o.1)
+        (show 19 * (d : ℝ) * T o.1 ≤ 19 * ((q : ℝ) * J)
+          by
+          rw [mul_assoc]
+          exact mul_le_mul_of_nonneg_left (hprod.trans hBX) (by norm_num only))
+    have hw : (d.totient : ℝ) * T o.1 ≤ w d * B := by
+      have h := mul_le_mul_of_nonneg_left hfd (Nat.cast_nonneg d.totient)
+      exact h.trans_eq (by dsimp only [w]; ring)
+    calc
+      _ ≤ _ :=
+        DirichletLFunction.LogFreeDensity.left_primitive_linear_height o.1 (σ := 17 / 30) le_rfl
+          (by norm_num only) ht
+      _ = (d.totient : ℝ) * T o.1 * (5 * (Real.log (19 * (d : ℝ) * T o.1) / Real.log (30 / 29))) :=
+        by ring
+      _ ≤ (w d * B) * (5 * (Real.log (19 * ((q : ℝ) * J)) / Real.log (30 / 29))) := by
+        gcongr
+      _ = _ := by ring
+  have hnonneg : 0 ≤ B * (5 * (Real.log (19 * ((q : ℝ) * J)) / Real.log (30 / 29))) :=
+    mul_nonneg hB (mul_nonneg (by norm_num only)
+      (div_nonneg hlog (Real.log_pos (by norm_num only)).le))
+  calc
+    _ ≤ _ := hcount.trans (Finset.sum_le_sum hsingle)
+    _ = (∑ i ∈ I, w (i.val + 1)) * _ := by rw [Finset.sum_mul]
+    _ ≤ divisorTotientFraction q * _ := mul_le_mul_of_nonneg_right hI hnonneg
+    _ = divisorProductLoss q J * B * (5 / Real.log (30 / 29)) := by
+      dsimp only [divisorProductLoss]
+      ring
+
+/-- Use the larger product cutoff from the exponent bound and the actual
+divisor-log loss, with qJ as the cap on the adaptive alternative. -/
+noncomputable def divisorProductCutoff (q J : ℕ) (e E : ℝ) : ℝ :=
+  let X := (q : ℝ) * J
+  max (X ^ e) (min X (X ^ E / divisorProductLoss q J))
+
+/-- At exponent E, both the exponent-based and adaptive product cutoffs
+admit a common zero count bound. Their union is the larger of the two. -/
+private theorem smooth_linear_product :
+    ∃ K : ℝ, 0 < K ∧ ∀ {q J : ℕ} {σ e E : ℝ},
+      0 < q → 2 ≤ J → 17 / 30 ≤ σ → σ ≤ 1 → e ≤ 1 → e + 1 / 100000000 ≤ E →
+        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+              (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (fun o ↦ occurrenceProduct o ≤ divisorProductCutoff q J e E)).card ≤
+          K * ((q : ℝ) * J) ^ E := by
+  let ε : ℝ := 1 / 200000000
+  obtain ⟨C, hC, hτ⟩ :=
+    NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound
+      (show 0 < ε by norm_num only [ε])
+  let K := max (C * (4 / ε) * (5 / Real.log (30 / 29))) (5 / Real.log (30 / 29))
+  have hnorm : 0 < (5 / Real.log (30 / 29) : ℝ) := by positivity
+  refine ⟨K, hnorm.trans_le (le_max_right _ _), ?_⟩
+  intro q J σ e E hq hJ hlo hhi he hE
+  let X := (q : ℝ) * J
+  let W := divisorProductLoss q J
+  have hX : 1 ≤ X :=
+    one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq)
+      (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
+  have hX₀ := zero_lt_one.trans_le hX
+  have hlog : 0 < Real.log (19 * X) :=
+    Real.log_pos ((by norm_num only : (1 : ℝ) < 19).trans_le
+      (le_mul_of_one_le_right (by norm_num only) hX))
+  have hW : 0 < W := mul_pos (divisor_totient_fraction_pos hq) hlog
+  have hqX : (q : ℝ) ≤ X :=
+    le_mul_of_one_le_right (Nat.cast_nonneg _) (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
+  have hτ' : (q.divisors.card : ℝ) ≤ C * X ^ ε := by
+    apply
+      (Nat.cast_le.mpr (NumberTheory.Heilbronn.divisors_card_le_maxDivisorCount (le_refl q))).trans
+    exact
+      (hτ q).trans
+        (mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow (Nat.cast_nonneg _) hqX (by norm_num only [ε])) hC.le)
+  have hlog' : Real.log (19 * X) ≤ (4 / ε) * X ^ ε := by
+    have hε : 0 < ε := by norm_num only [ε]
+    have hxε := Real.one_le_rpow hX hε.le
+    have h19 := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 19)
+    have h19₀ := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 19)
+    have hb := mul_le_mul_of_nonneg_left hxε h19₀
+    have hc : Real.log 19 + 1 / ε ≤ 4 / ε := by
+      norm_num only [ε]
+      linarith only [h19]
+    rw [Real.log_mul (by norm_num only) hX₀.ne']
+    exact (show Real.log 19 + Real.log X ≤ (Real.log 19 + 1 / ε) * X ^ ε by
+      nlinarith only [hb, Real.log_le_rpow_div hX₀.le hε,
+        show X ^ ε / ε = (1 / ε) * X ^ ε by ring]).trans
+      (mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg hX₀.le _))
+  let B := min X (X ^ E / W)
+  have hB : 0 ≤ B := le_min hX₀.le (div_nonneg (Real.rpow_nonneg hX₀.le _) hW.le)
+  have hXe : X ^ e ≤ X :=
+    (Real.rpow_le_rpow_of_exponent_le hX he).trans_eq (Real.rpow_one _)
+  have hb : 0 ≤ max (X ^ e) B := (Real.rpow_nonneg hX₀.le _).trans (le_max_left _ _)
+  refine (smooth_product_count hq hJ hlo hhi hb (max_le hXe (min_le_left _ _))).trans ?_
+  by_cases hcut : B ≤ X ^ e
+  · rw [max_eq_left hcut]
+    have hcost : W ≤ (C * (4 / ε)) * (X ^ ε * X ^ ε) := by
+      dsimp only [W, divisorProductLoss, X] at hlog' ⊢
+      exact (mul_le_mul ((divisor_totient_fraction_le q).trans hτ') hlog' hlog.le
+        (by positivity)).trans_eq (by ring)
+    calc
+      _ ≤ (C * (4 / ε) * (5 / Real.log (30 / 29))) * X ^ (e + 1 / 100000000) := by
+        have hp : X ^ ε * X ^ ε * X ^ e = X ^ (e + 1 / 100000000) := by
+          rw [← Real.rpow_add hX₀, ← Real.rpow_add hX₀]
+          congr 1
+          dsimp only [ε]
+          ring
+        rw [← hp]
+        exact (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hcost (Real.rpow_nonneg hX₀.le _)) hnorm.le).trans_eq
+          (by ring)
+      _ ≤ _ := mul_le_mul (le_max_left _ _) (Real.rpow_le_rpow_of_exponent_le hX hE)
+        (Real.rpow_nonneg hX₀.le _) (hnorm.le.trans (le_max_right _ _))
+  · rw [max_eq_right (le_of_not_ge hcut)]
+    have hp : W * B ≤ X ^ E := by
+      rw [mul_comm]
+      exact (le_div_iff₀ hW).mp (min_le_right _ _)
+    calc
+      _ ≤ X ^ E * (5 / Real.log (30 / 29)) := mul_le_mul_of_nonneg_right hp hnorm.le
+      _ ≤ _ := by
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hX₀.le _)
+
+/-- The integral height supported by the unconditional left-strip bound
+at conductor d. -/
+noncomputable def conductorPowerHeight (d : ℕ) : ℕ :=
+  ⌊(d : ℝ) ^ (1 / 1000 : ℝ) - 1 / 5⌋₊
+
+/-- Individual power-height packets can also use the bound at the upper
+edge of the proved real strip, provided their conductor cost fits the target
+exponent for the original threshold. -/
+noncomputable abbrev powerHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ)
+    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+  let d := o.1.val + 1
+  |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ conductorPowerHeight d ∧
+    (d : ℝ) ^ (30 / 13 * (1 - min σ (142513 / 250000))) ≤
+      ((q : ℝ) * J) ^ E / (q : ℝ) ^ (1 / 100000000 : ℝ)
+
+/-- Sum the individually admissible height packets over the divisors of q.
+The upper bound for each conductor pays for clipping the real threshold,
+and the number of conductors costs only the prescribed additive exponent. -/
+private theorem smooth_power_height_region :
+    ∃ K : ℝ, 0 < K ∧ ∀ {q J : ℕ} {σ E : ℝ},
+      0 < q → 2 ≤ J → 17 / 30 ≤ σ → σ ≤ 1 →
+        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+              (fun o ↦ o.1.val + 1 ∣ q)).filter (powerHeightDensityRegion J σ E)).card ≤
+          K * ((q : ℝ) * J) ^ E := by
+  classical
+  let ε : ℝ := 1 / 100000000
+  have hε : 0 < ε := by norm_num only [ε]
+  obtain ⟨C, hC, hc⟩ := DirichletLFunction.LogFreeDensity.primitive_left_power_height_bound
+  obtain ⟨D, hD, hd⟩ := NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound hε
+  refine ⟨C * D, mul_pos (zero_lt_one.trans_le hC) hD, ?_⟩
+  intro q J σ E hq hJ hσ hσ₁
+  let X := (q : ℝ) * J
+  let B := X ^ E / (q : ℝ) ^ ε
+  let τ := min σ (142513 / 250000)
+  let S := ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+      (fun o ↦ o.1.val + 1 ∣ q)).filter (powerHeightDensityRegion J σ E)
+  let I := S.image Sigma.fst
+  let T (i : Fin q) := conductorPowerHeight (i.val + 1)
+  have hS : S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J :=
+    (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
+  have hq₀ : 0 < (q : ℝ) := Nat.cast_pos.mpr hq
+  have hX : 0 < X :=
+    mul_pos hq₀ (Nat.cast_pos.mpr ((by decide : 0 < 2).trans_le hJ))
   have hI : (I.card : ℝ) ≤ q.divisors.card := by
     have hi : Set.InjOn (fun i : Fin q ↦ i.val + 1) I := fun _ _ _ _ h ↦
       Fin.ext (Nat.add_right_cancel h)
@@ -862,97 +1081,50 @@ private theorem smooth_linear_product :
       exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp ho).1).2, hq.ne'⟩
     rw [← Finset.card_image_of_injOn hi]
     exact Nat.cast_le.mpr (Finset.card_le_card hs)
-  have hqX : (q : ℝ) ≤ X :=
-    le_mul_of_one_le_right (Nat.cast_nonneg _) (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
-  have hτ' : (q.divisors.card : ℝ) ≤ C * X ^ ε := by
-    apply
-      (Nat.cast_le.mpr (NumberTheory.Heilbronn.divisors_card_le_maxDivisorCount (le_refl q))).trans
-    exact
-      (hτ q).trans
-        (mul_le_mul_of_nonneg_left
-          (Real.rpow_le_rpow (Nat.cast_nonneg _) hqX (by norm_num only [ε])) hC.le)
-  have harg : 19 * X ^ e ≤ 19 * X ^ 3 := by
-    have he₃ : e ≤ ((3 : ℕ) : ℝ) := by
-      norm_num only [Nat.cast_ofNat]
-      linarith only [he]
-    rw [← Real.rpow_natCast]
-    exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hX he₃) (by norm_num only)
-  have hlog : Real.log (19 * X ^ e) ≤ (3 / ε + Real.log 19) * X ^ ε := by
-    have h := Real.log_le_log (by positivity : 0 < 19 * X ^ e) harg
-    rw [Real.log_mul (by norm_num only) (pow_ne_zero _ hX₀.ne'), Real.log_pow, Nat.cast_ofNat] at h
-    have hε : 0 < ε := by norm_num only [ε]
-    have hxε := Real.one_le_rpow hX hε.le
-    have h19log := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 19)
-    have hc := mul_le_mul_of_nonneg_left hxε h19log
-    nlinarith only [h, hc, Real.log_le_rpow_div hX₀.le hε,
-      show (3 : ℝ) * (X ^ ε / ε) = (3 / ε) * X ^ ε by ring]
-  have hlog' : Real.log (19 * X ^ e) ≤ (4 / ε) * X ^ ε := by
-    apply hlog.trans
-    apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg hX₀.le _)
-    norm_num only [ε]
-    linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 19)]
-  have hcount :=
-    DirichletLFunction.LogFreeDensity.packet_card_le_rectangles T S hS
-      (fun _ ho ↦ hlo.trans (DirichletLFunction.LogFreeDensity.occurrence_re_ge hhi (hS ho)))
-      (fun o ho ↦ (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right 1 _).trans (hT o ho))))
+  have hcard : (I.card : ℝ) ≤ D * (q : ℝ) ^ ε := by
+    apply hI.trans
+    exact (Nat.cast_le.mpr
+      (NumberTheory.Heilbronn.divisors_card_le_maxDivisorCount (le_refl q))).trans (hd q)
+  have hcount := DirichletLFunction.LogFreeDensity.packet_card_le_rectangles (σ := τ) T S hS
+    (fun _ ho ↦ (min_le_left _ _).trans
+      (DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ₁ (hS ho)))
+    (fun _ ho ↦ (Finset.mem_filter.mp ho).2.1)
   have hsingle (i : Fin q) (hi : i ∈ I) :
-    DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i (17 / 30) (T i) ≤
-      X ^ e * (5 * ((4 / ε) * X ^ ε / Real.log (30 / 29))) := by
+      DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i τ (T i) ≤ C * B := by
     obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
-    have ht : 1 ≤ T o.1 := (le_max_left 1 _).trans (hT o ho)
-    let d := o.1.val + 1
-    have hd : 0 < (d : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
-    have hprod : (d : ℝ) * T o.1 ≤ X ^ e := by
-      rw [mul_comm]
-      exact (le_div_iff₀ hd).mp (Nat.floor_le (div_nonneg (Real.rpow_nonneg hX₀.le _) hd.le))
-    have hlog₁ : 0 ≤ Real.log (19 * (d : ℝ) * T o.1) := by
-      apply Real.log_nonneg
-      exact
-        one_le_mul_of_one_le_of_one_le
-          (one_le_mul_of_one_le_of_one_le (by norm_num only) (Nat.one_le_cast.mpr (Nat.succ_pos _)))
-          (Nat.one_le_cast.mpr ht)
-    have hl :=
-      Real.log_le_log (by positivity : 0 < 19 * (d : ℝ) * T o.1)
-        (show 19 * (d : ℝ) * T o.1 ≤ 19 * X ^ e
-          by
-          rw [mul_assoc]
-          exact mul_le_mul_of_nonneg_left hprod (by norm_num only))
-    have hw : (d.totient : ℝ) * T o.1 ≤ X ^ e :=
-      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.totient_le d)) (Nat.cast_nonneg _)).trans
-        hprod
-    calc
-      _ ≤ _ :=
-        DirichletLFunction.LogFreeDensity.left_primitive_linear_height o.1 (σ := 17 / 30) le_rfl
-          (by norm_num only) ht
-      _ = (d.totient : ℝ) * T o.1 * (5 * (Real.log (19 * (d : ℝ) * T o.1) / Real.log (30 / 29))) :=
-        by ring
-      _ ≤ _ := by
-        gcongr
-        exact hl.trans hlog'
-  have hnonneg : 0 ≤ X ^ e * (5 * ((4 / ε) * X ^ ε / Real.log (30 / 29))) := by positivity
+    have hpow := Real.one_le_rpow
+      (Nat.one_le_cast.mpr (Nat.succ_pos o.1.val)) (by norm_num only : (0 : ℝ) ≤ 1 / 1000)
+    have ht : (T o.1 : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ) := by
+      apply (le_sub_iff_add_le).mp
+      exact Nat.floor_le (by linarith only [hpow])
+    have hv := hc q o.1 τ (T o.1) (le_min hσ (by norm_num only)) (min_le_right _ _)
+      (Nat.cast_nonneg _) ht
+    exact hv.trans (mul_le_mul_of_nonneg_left (Finset.mem_filter.mp ho).2.2
+      (zero_le_one.trans hC))
   calc
     _ ≤ _ := hcount.trans (Finset.sum_le_sum hsingle)
-    _ = (I.card : ℝ) * _ := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (C * X ^ ε) * _ := mul_le_mul_of_nonneg_right (hI.trans hτ') hnonneg
-    _ = _ := by
-      have hp : X ^ ε * X ^ e * X ^ ε = X ^ (e + 1 / 100000000) := by
-        rw [← Real.rpow_add hX₀, ← Real.rpow_add hX₀]
-        congr 1
-        dsimp only [ε]
-        ring
-      rw [← hp]
-      dsimp only [K]
-      ring
+    _ = (I.card : ℝ) * (C * B) := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (D * (q : ℝ) ^ ε) * (C * B) :=
+      mul_le_mul_of_nonneg_right hcard (mul_nonneg (zero_le_one.trans hC)
+        (div_nonneg (Real.rpow_nonneg hX.le _) (Real.rpow_nonneg hq₀.le _)))
+    _ = C * D * X ^ E := by
+      have hqε : (q : ℝ) ^ ε ≠ 0 := (Real.rpow_pos_of_pos hq₀ _).ne'
+      calc
+        _ = C * D * X ^ E * ((q : ℝ) ^ ε * ((q : ℝ) ^ ε)⁻¹) := by
+          dsimp only [B]
+          rw [div_eq_mul_inv]
+          ring
+        _ = _ := by rw [mul_inv_cancel₀ hqε, mul_one]
 
-/-- Combine the family rectangle and the divisor-supported product region. -/
-noncomputable abbrev smallDensityRegion {q : ℕ} (J : ℕ) (a e : ℝ)
+/-- Combine the family rectangle and the two divisor-supported regions. -/
+noncomputable abbrev smallDensityRegion {q : ℕ} (J : ℕ) (σ a e E : ℝ)
     (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   let D := densitySmallCutoff a q J
   (o.1.val + 1 ≤ D ∧ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ D) ∨
-    occurrenceProduct o ≤ ((q : ℝ) * J) ^ e
+    occurrenceProduct o ≤ divisorProductCutoff q J e E ∨ powerHeightDensityRegion J σ E o
 
-/-- Bound the union of the family rectangle and the product region at any exponent
-that pays for both estimates, counting each occurrence at most once. -/
+/-- Bound the union of the family rectangle, product region and power-height packets at any exponent
+that pays for all three estimates, counting each occurrence at most once. -/
 private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
     ∃ K : ℝ,
       0 < K ∧
@@ -966,12 +1138,13 @@ private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
             e + 1 / 100000000 ≤ E →
             (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).filter
-                  (smallDensityRegion J a e)).card ≤
+                  (smallDensityRegion J σ a e E)).card ≤
               K * ((q : ℝ) * J) ^ E := by
   classical
   obtain ⟨K, hK, hs⟩ := smooth_small_packet ha
   obtain ⟨L, hL, hl⟩ := smooth_linear_product
-  refine ⟨K + L, add_pos hK hL, ?_⟩
+  obtain ⟨M, hM, hm⟩ := smooth_power_height_region
+  refine ⟨K + L + M, add_pos (add_pos hK hL) hM, ?_⟩
   intro q J σ e E hq hJ hlo hhi he hE₁ hE₂
   let S :=
     (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
@@ -979,31 +1152,36 @@ private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
   let P (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
     o.1.val + 1 ≤ D ∧ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ D
   let Q (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
-    occurrenceProduct o ≤ ((q : ℝ) * J) ^ e
+    occurrenceProduct o ≤ divisorProductCutoff q J e E
   have hx : 1 ≤ (q : ℝ) * J :=
     one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq)
       (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
-  have hsub : S.filter (smallDensityRegion J a e) ⊆ S.filter P ∪ S.filter Q := by
+  let R := powerHeightDensityRegion (q := q) J σ E
+  have hsub : S.filter (smallDensityRegion J σ a e E) ⊆ (S.filter P ∪ S.filter Q) ∪ S.filter R := by
     intro o ho
     obtain ⟨hoS, h⟩ := Finset.mem_filter.mp ho
-    exact
-      Finset.mem_union.mpr
-        (h.imp (fun hp ↦ Finset.mem_filter.mpr ⟨hoS, hp⟩)
-          (fun hq ↦ Finset.mem_filter.mpr ⟨hoS, hq⟩))
+    obtain hp | hq | hr := h
+    · exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr (Or.inl
+        (Finset.mem_filter.mpr ⟨hoS, hp⟩))))
+    · exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr (Or.inr
+        (Finset.mem_filter.mpr ⟨hoS, hq⟩))))
+    · exact Finset.mem_union.mpr (Or.inr (Finset.mem_filter.mpr ⟨hoS, hr⟩))
   have hP : ((S.filter P).card : ℝ) ≤ K * ((q : ℝ) * J) ^ E :=
     (hs (σ := σ) hq hJ (by linarith only [hlo]) hhi).trans
       (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx hE₁) hK.le)
   have hQ : ((S.filter Q).card : ℝ) ≤ L * ((q : ℝ) * J) ^ E :=
-    (hl (σ := σ) hq hJ hlo hhi he).trans
-      (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx hE₂) hL.le)
-  rw [add_mul]
-  exact
-    (Nat.cast_le.mpr ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _))).trans
-      (by
-        rw [Nat.cast_add]; exact add_le_add hP hQ)
+    hl (σ := σ) hq hJ hlo hhi he hE₂
+  have hR : ((S.filter R).card : ℝ) ≤ M * ((q : ℝ) * J) ^ E := hm hq hJ hlo hhi
+  have hcard := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
+  have hpair := Finset.card_union_le (S.filter P) (S.filter Q)
+  have htotal := hcard.trans (Nat.add_le_add_right hpair _)
+  rw [add_mul, add_mul]
+  apply (Nat.cast_le.mpr htotal).trans
+  rw [Nat.cast_add, Nat.cast_add]
+  exact add_le_add (add_le_add hP hQ) hR
 
 /-- The upper-strip density input beyond a fixed logarithmic width.
-The input omits the family rectangle, product region and fixed band. -/
+The input omits the family rectangle, both divisor-supported regions and the fixed band. -/
 abbrev SmoothUpperDensityBeyond (M C : ℝ) (H q : ℕ) : Prop :=
   ∀ J : ℕ,
     2 ≤ J →
@@ -1015,7 +1193,8 @@ abbrev SmoothUpperDensityBeyond (M C : ℝ) (H q : ℕ) : Prop :=
           ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦
-                    ¬smallDensityRegion J (21 / 10) ((21 / 10) * (1 - σ) - 1 / 100000000) o)).card :
+                    ¬smallDensityRegion J σ (21 / 10) ((21 / 10) * (1 - σ) - 1 / 100000000)
+                      ((21 / 10) * (1 - σ)) o)).card :
               ℝ) ≤
             C * ((q : ℝ) * J) ^ ((21 / 10) * (1 - σ))
 
@@ -1076,7 +1255,7 @@ theorem smooth_upper_of_beyond (M : ℝ) :
         (hle.trans (le_mul_of_one_le_right (hnear.le.trans hle) hpow))
   · let S :=
       (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
-    let P := smallDensityRegion (q := q) J (21 / 10) (e - 1 / 100000000)
+    let P := smallDensityRegion (q := q) J σ (21 / 10) (e - 1 / 100000000) e
     have hp₀ : 0 ≤ Q ^ e := Real.rpow_nonneg (zero_le_one.trans hQ) e
     have hgood : ((S.filter P).card : ℝ) ≤ L * Q ^ e :=
       hsmall (σ := σ) (e := e - 1 / 100000000) (E := e) hq hJ (by linarith only [hσ₀]) hσ₁.le
@@ -1094,7 +1273,7 @@ theorem smooth_upper_of_beyond (M : ℝ) :
         (hbad.trans (mul_le_mul_of_nonneg_right (le_max_left C K) hp₀))
 
 /-- Lower-strip density input outside the proved power-height region and
-the family rectangle and product region. In the known common-height
+the family rectangle, product region and individual power-height packets. In the known common-height
 range no lower-strip input is required. -/
 abbrev SmoothLowerDensityBeyond (C : ℝ) (H q : ℕ) : Prop :=
   ∀ J : ℕ,
@@ -1110,11 +1289,12 @@ abbrev SmoothLowerDensityBeyond (C : ℝ) (H q : ℕ) : Prop :=
                       (fun o ↦
                         ¬(σ ≤ 142513 / 250000 ∧
                             (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)))).filter
-                  (fun o ↦ ¬smallDensityRegion J (30 / 13) (30 / 13 * (1 - σ)) o)).card :
+                  (fun o ↦ ¬smallDensityRegion J σ (30 / 13) (30 / 13 * (1 - σ))
+                    (30 / 13 * (1 - σ) + 1 / 100000000) o)).card :
               ℝ) ≤
             C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
 
-/-- Recover the previous lower-strip input by adding the family rectangle and product region.
+/-- Recover the previous lower-strip input by adding the proved rectangles and packets.
 Restrict its count to the complement of the proved power-height region
 before adding the remaining count. -/
 theorem smooth_lower_input_of_beyond :
@@ -1133,12 +1313,11 @@ theorem smooth_lower_input_of_beyond :
   let S :=
     U.filter
       (fun o ↦ ¬(σ ≤ 142513 / 250000 ∧ (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)))
-  let P := smallDensityRegion (q := q) J (30 / 13) e
+  let P := smallDensityRegion (q := q) J σ (30 / 13) e (e + 1 / 100000000)
   have hsmall' : ((U.filter P).card : ℝ) ≤ K * X ^ (e + 1 / 100000000) :=
     hsmall (σ := σ) (e := e) (E := e + 1 / 100000000) hq hJ (by linarith only [hlo])
       (by linarith only [hhi])
-      (by
-        dsimp only [e]; linarith only [hlo])
+      (by dsimp only [e]; linarith only [hlo])
       (le_add_of_nonneg_right (by norm_num only)) le_rfl
   have hsub : S.filter P ⊆ U.filter P := Finset.filter_subset_filter P (Finset.filter_subset _ _)
   have hgood := (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans hsmall'
