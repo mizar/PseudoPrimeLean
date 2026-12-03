@@ -35,9 +35,11 @@ private theorem k141_shifted_sq_le_269866 {L : ℝ} (hlo : 42411 ≤ L) (hhi : L
   have h₁ : gaussianDirectScale * (L - 21.425) ≤ 0.5194862847 * L := by
     dsimp only [gaussianDirectScale]
     linarith only [hhi]
-  exact (pow_le_pow_left₀ h₀ h₁ 2).trans (by
-    rw [mul_pow]
-    exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg L))
+  exact
+    (pow_le_pow_left₀ h₀ h₁ 2).trans
+      (by
+        rw [mul_pow]
+        exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg L))
 
 /-- Under GRH the K131 prefix and the shifted K141 comparison supply a rejecting prime
 at most max(2, 0.269866 (log n)²) for odd composites through log 59182. -/
@@ -49,12 +51,15 @@ theorem witness_269866_to59182 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pri
   by_cases hu : UniformKorseltTriple n
   · have hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000 :=
       ⟨(lt_of_not_ge hlo).le, hU.trans (by norm_num only)⟩
-    have hw := uniform_gaussian_witness_from_factors hn ho hu
-      (fun hprod hp hq hr ↦ middle_k141_shifted_first_cell hGRH hn ho hu hprod hp hq hr hL
-        (by norm_num only : (0 : ℝ) ≤ 21.425) (by norm_num only))
+    have hw :=
+      uniform_gaussian_witness_from_factors hn ho hu
+        (fun hprod hp hq hr ↦
+          middle_k141_shifted_first_cell hGRH hn ho hu hprod hp hq hr hL
+            (by norm_num only : (0 : ℝ) ≤ 21.425) (by norm_num only))
     exact hw.mono ((k141_shifted_sq_le_269866 hL.1 hU).trans (le_max_right _ _))
-  exact (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
-    (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
+  exact
+    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+      (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, testing prime bases through max(2, 0.269866 (log n)²) characterizes
 odd primes greater than one through log 59182. -/

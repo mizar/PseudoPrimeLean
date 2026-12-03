@@ -7821,8 +7821,7 @@ private theorem mixed_multiplier_to_three_quarters {q T σ : ℝ} (hq : 1 ≤ q)
   have hp : (3 / 16 : ℝ) ≤ σ * (1 - σ) := by
     have h₁ : 0 ≤ σ - 1 / 4 := by linarith only [hs]
     nlinarith only [mul_nonneg (sub_nonneg.mpr hh) h₁]
-  have hnum : 1 + (1 + T) / σ = (σ + (1 + T)) / σ := by
-    rw [add_div σ (1 + T) σ, div_self hs₀.ne']
+  have hnum : 1 + (1 + T) / σ = (σ + (1 + T)) / σ := by rw [add_div σ (1 + T) σ, div_self hs₀.ne']
   have hb : (1 + (1 + T) / σ) / (1 - σ) ≤ 15 * T := by
     rw [hnum, div_div]
     apply (div_le_iff₀ (mul_pos hs₀ hd)).mpr
@@ -7874,32 +7873,35 @@ theorem mixed_initial_multiplier_le {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T)
     nlinarith only [hdiv, hT, mul_nonneg hT₀ (sub_nonneg.mpr hh)]
   have hF : F ≤ 150 * S :=
     (show F = (2 * (1 + Real.log q)) * ((1 + (1 + T) / σ) / (1 - σ)) by
-      dsimp only [F]; ring).le.trans
-      ((mul_le_mul_of_nonneg_left hb (by positivity)).trans_eq (by dsimp only [S]; ring))
+          dsimp only [F]; ring).le.trans
+      ((mul_le_mul_of_nonneg_left hb (by positivity)).trans_eq
+        (by
+          dsimp only [S]; ring))
   have hcap : (150 * S) ^ (4 / 3 : ℝ) ≤ (30 * S) ^ 2 := by
     have h₀ : 0 ≤ 150 * S := mul_nonneg (by norm_num only) hS₀
-    apply (pow_le_pow_iff_left₀ (Real.rpow_nonneg h₀ _) (sq_nonneg _)
-      (by decide : (3 : ℕ) ≠ 0)).mp
+    apply (pow_le_pow_iff_left₀ (Real.rpow_nonneg h₀ _) (sq_nonneg _) (by decide : (3 : ℕ) ≠ 0)).mp
     rw [← Real.rpow_mul_natCast h₀,
-      show (4 / 3 : ℝ) * ((3 : ℕ) : ℝ) = ((4 : ℕ) : ℝ) by norm_num only,
-      Real.rpow_natCast, ← pow_mul]
+      show (4 / 3 : ℝ) * ((3 : ℕ) : ℝ) = ((4 : ℕ) : ℝ) by norm_num only, Real.rpow_natCast, ←
+      pow_mul]
     calc
       (150 * S) ^ 4 ≤ 30 ^ 6 * S ^ 4 := by
         rw [mul_pow]
         exact mul_le_mul_of_nonneg_right (by norm_num only) (pow_nonneg hS₀ _)
       _ ≤ (30 * S) ^ 6 := by
         rw [mul_pow (30 : ℝ) S 6]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hS (by decide : 4 ≤ 6))
-          (by norm_num only : (0 : ℝ) ≤ 30 ^ 6)
+        exact
+          mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hS (by decide : 4 ≤ 6))
+            (by norm_num only : (0 : ℝ) ≤ 30 ^ 6)
   have hbase : 1 ≤ 150 * S := by linarith only [hS]
   have hpower : 1 / σ ≤ (4 / 3 : ℝ) := (div_le_iff₀ hσ).mpr (by linarith only [h])
-  have hF₀ : 0 ≤ F := by dsimp only [F]; positivity
+  have hF₀ : 0 ≤ F := by
+    dsimp only [F]; positivity
   calc
-    _ ≤ (150 * S) ^ (1 / σ) :=
-      Real.rpow_le_rpow hF₀ hF (div_nonneg zero_le_one hσ.le)
+    _ ≤ (150 * S) ^ (1 / σ) := Real.rpow_le_rpow hF₀ hF (div_nonneg zero_le_one hσ.le)
     _ ≤ (150 * S) ^ (4 / 3 : ℝ) := Real.rpow_le_rpow_of_exponent_le hbase hpower
     _ ≤ (30 * S) ^ 2 := hcap
-    _ = _ := by dsimp only [S]; ring
+    _ = _ := by
+      dsimp only [S]; ring
 
 /-- The local zero-count factor at height T has logarithmic growth in q times T. -/
 theorem mixed_local_count_factor_le {q T : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T) :
@@ -7941,8 +7943,7 @@ private theorem mixed_length_of_multiplier {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1
       V - 1 < V ∧ y / 2 ≤ ((min N (V - 1) : ℕ) : ℝ) ∧ ((N * V : ℕ) : ℝ) ≤ 2 * F ^ (1 / σ) * q at h
   exact
     h.2.2.2.trans
-      (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hG (by norm_num only))
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hG (by norm_num only))
         (zero_le_one.trans hq))
 
 /-- The quadratic multiplier bound also bounds the rounded polynomial length. -/
@@ -8035,8 +8036,7 @@ theorem mixed_sampling_factor_le {X V : ℕ} (hV : 0 < V) (hVX : V ≤ X) {Y q T
 
 /-- Use an explicit upper bound for the factor from the coefficient tail. -/
 private theorem primitive_disk_count_of_multiplier {q : ℕ} [NeZero q] (hq : 1 < q) (T r σ : ℝ)
-    (hT : 1 ≤ T)
-    (hr : 0 < r) (hσ : 1 / 2 < σ) (hhi : σ < 1) (G : ℝ)
+    (hT : 1 ≤ T) (hr : 0 < r) (hσ : 1 / 2 < σ) (hhi : σ < 1) (G : ℝ)
     (hg : (2 * (1 + Real.log q) * (1 + (1 + T) / σ) / (1 - σ)) ^ (1 / σ) ≤ G)
     (hg₀ : (2 - σ) ^ 2 + r ^ 2 ≤ (29 / 20 : ℝ) ^ 2) (B₀ : ℝ) (hB₀ : 1 + 1 / (2 * σ - 1) ≤ B₀)
     (hy : 4 ≤ (q : ℝ) ^ (σ - 1 / 2)) (Z : DirichletCharacter ℂ q → Finset ℂ)
@@ -8117,8 +8117,7 @@ theorem primitive_initial_count_disk_le {q : ℕ} [NeZero q] (hq : 1 < q) (T r �
     (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
       K * ((12 * G + 12 * T) * 2 * (q : ℝ) ^ (1 - 2 * (σ - 1 / 2) ^ 2)) :=
   primitive_disk_count_of_multiplier hq T r σ hT hr hσ (by linarith only [hhi]) _
-    (mixed_initial_multiplier_le (Nat.one_le_cast.mpr hq.le) hT hσ.le hhi)
-    hg₀ B₀ hB₀ hy Z hZ
+    (mixed_initial_multiplier_le (Nat.one_le_cast.mpr hq.le) hT hσ.le hhi) hg₀ B₀ hB₀ hy Z hZ
 
 /-- On the initial substrip every factor outside the balanced power is bounded
 uniformly in the real part by an explicit function of q, T, and the sampling radius. -/
@@ -8140,8 +8139,9 @@ theorem primitive_initial_count_le {q : ℕ} [NeZero q] (hq : 1 < q) (T r σ : �
         r
     (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
       K * ((12 * G + 12 * T) * 2 * (q : ℝ) ^ (1 - 2 * (σ - 1 / 2) ^ 2)) := by
-  apply primitive_initial_count_disk_le hq T r σ hT hr (by linarith only [hlo])
-    (hhi.trans (by norm_num only)) _ 7 _ hy Z hZ
+  apply
+    primitive_initial_count_disk_le hq T r σ hT hr (by linarith only [hlo])
+      (hhi.trans (by norm_num only)) _ 7 _ hy Z hZ
   · have h₁ := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
     have h₂ := pow_le_pow_left₀ hr.le hr' 2
     linarith only [h₁, h₂]
@@ -8886,8 +8886,7 @@ private theorem primitive_power_density_of_disk (r δ σ₀ B₀ : ℝ) (hδ : 0
   have hy := hE.trans (Real.rpow_le_rpow_of_exponent_le hq₁ (sub_le_sub_right hlo (1 / 2)))
   have h :=
     primitive_initial_count_disk_le hq' T r σ hT hr (hσ₀.trans_le hlo)
-      (hhi.trans (by norm_num only)) (hg σ hlo hhi) B₀
-      (hB σ hlo) hy Z hZ
+      (hhi.trans (by norm_num only)) (hg σ hlo hhi) B₀ (hB σ hlo) hy Z hZ
   dsimp only [Function.comp_apply] at hK
   simp only [Real.log_exp] at hK
   apply h.trans
@@ -8922,15 +8921,16 @@ private theorem primitive_power_density_of_disk (r δ σ₀ B₀ : ℝ) (hδ : 0
 
 /-- The auxiliary height absorbs the numerical multiplier while retaining the
 chosen height exponent α after squaring. -/
-private noncomputable def narrowAuxHeight (T α : ℝ) : ℝ := (20 / 3 : ℝ) * T ^ (α / 2)
+private noncomputable def narrowAuxHeight (T α : ℝ) : ℝ :=
+  (20 / 3 : ℝ) * T ^ (α / 2)
 
 /-- Separate the power of T in the auxiliary quadratic multiplier. -/
 private theorem narrow_multiplier_factor {T : ℝ} (hT : 0 ≤ T) (q α : ℝ) :
-    (30 * narrowAuxHeight T α * (1 + Real.log q)) ^ 2 =
-      (200 * (1 + Real.log q)) ^ 2 * T ^ α := by
+    (30 * narrowAuxHeight T α * (1 + Real.log q)) ^ 2 = (200 * (1 + Real.log q)) ^ 2 * T ^ α := by
   have hpow : (T ^ (α / 2)) ^ 2 = T ^ α := by
     rw [← Real.rpow_mul_natCast hT]
-    rw [show α / 2 * ((2 : ℕ) : ℝ) = α by norm_num only [Nat.cast_ofNat]; ring]
+    rw [show α / 2 * ((2 : ℕ) : ℝ) = α by
+        norm_num only [Nat.cast_ofNat]; ring]
   calc
     _ = (200 * (1 + Real.log q)) ^ 2 * (T ^ (α / 2)) ^ 2 := by
       dsimp only [narrowAuxHeight]; ring
@@ -8938,14 +8938,15 @@ private theorem narrow_multiplier_factor {T : ℝ} (hT : 0 ≤ T) (q α : ℝ) :
 
 /-- For the narrow Jensen window, the lower threshold 17/30 bounds the
 logarithmic multiplier, while the height retains its individual exponent 1/σ. -/
-private theorem mixed_narrow_multiplier {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T)
-    (hs : 17 / 30 ≤ σ) (hh : σ ≤ 19 / 20) :
+private theorem mixed_narrow_multiplier {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T) (hs : 17 / 30 ≤ σ)
+    (hh : σ ≤ 19 / 20) :
     (2 * (1 + Real.log q) * (1 + (1 + T) / σ) / (1 - σ)) ^ (1 / σ) ≤
       (30 * narrowAuxHeight T (1 / σ) * (1 + Real.log q)) ^ 2 := by
   let F := 2 * (1 + Real.log q) * (1 + (1 + T) / σ) / (1 - σ)
   let D := 200 * (1 + Real.log q)
   have hqlog := Real.log_nonneg hq
-  have hD : 1 ≤ D := by dsimp only [D]; linarith only [hqlog]
+  have hD : 1 ≤ D := by
+    dsimp only [D]; linarith only [hqlog]
   have hD₀ := zero_le_one.trans hD
   have hT₀ := zero_le_one.trans hT
   have hp : 0 < σ := by linarith only [hs]
@@ -8960,37 +8961,50 @@ private theorem mixed_narrow_multiplier {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 �
     nlinarith only [hdiv, hT, mul_nonneg hT₀ (sub_nonneg.mpr hh)]
   have hF : F ≤ D * T :=
     (show F = (2 * (1 + Real.log q)) * ((1 + (1 + T) / σ) / (1 - σ)) by
-      dsimp only [F]; ring).le.trans
-      ((mul_le_mul_of_nonneg_left hb (by positivity)).trans_eq (by dsimp only [D]; ring))
+          dsimp only [F]; ring).le.trans
+      ((mul_le_mul_of_nonneg_left hb (by positivity)).trans_eq
+        (by
+          dsimp only [D]; ring))
   have hpT : 1 / σ ≤ (30 / 17 : ℝ) := (div_le_iff₀ hp).mpr (by linarith only [hs])
   have hpD : 1 / σ ≤ (2 : ℝ) := hpT.trans (by norm_num only)
   rw [narrow_multiplier_factor hT₀]
   change F ^ (1 / σ) ≤ D ^ 2 * T ^ (1 / σ)
   calc
     _ ≤ (D * T) ^ (1 / σ) :=
-      Real.rpow_le_rpow (by dsimp only [F]; positivity) hF (div_nonneg zero_le_one hp.le)
+      Real.rpow_le_rpow
+        (by
+          dsimp only [F]; positivity)
+        hF (div_nonneg zero_le_one hp.le)
     _ = D ^ (1 / σ) * T ^ (1 / σ) := Real.mul_rpow hD₀ hT₀
     _ ≤ _ := by
       rw [← Real.rpow_natCast D 2]
       have he : 1 / σ ≤ ((2 : ℕ) : ℝ) := by simpa only [Nat.cast_ofNat] using hpD
-      exact mul_le_mul (Real.rpow_le_rpow_of_exponent_le hD he)
-        le_rfl (Real.rpow_nonneg hT₀ _)
-        (Real.rpow_nonneg hD₀ _)
+      exact
+        mul_le_mul (Real.rpow_le_rpow_of_exponent_le hD he) le_rfl (Real.rpow_nonneg hT₀ _)
+          (Real.rpow_nonneg hD₀ _)
 
 /-- For a large modulus, apply the quadratic prefactor at the auxiliary height.
 The original height costs at most a factor four, absorbed by half the logarithmic allowance. -/
 private theorem mixed_narrow_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0 ≤ B₀) (hε : 0 < ε) :
     ∀ᶠ q : ℝ in Filter.atTop,
-      ∀ T α : ℝ, 1 ≤ T → T ≤ q → 1 ≤ α → α ≤ 30 / 17 →
-        let G := (30 * narrowAuxHeight T α * (1 + Real.log q)) ^ 2
-        let Y := 2 * G * q
-        let K := 32 * Real.pi * (2 + Real.log (Y + 1) / Real.log 2) ^ 3 *
-          (Real.log (18 * q * T) / Real.log (30 / 29)) * (1 + 2 * r ^ 2 * Real.log Y ^ 2) *
-          (1 + Real.log Y) ^ 3 * B₀ / r
-        K * ((12 * G + 12 * T) * 2) ≤ T ^ α * q ^ ε := by
+      ∀ T α : ℝ,
+        1 ≤ T →
+          T ≤ q →
+            1 ≤ α →
+              α ≤ 30 / 17 →
+                let G := (30 * narrowAuxHeight T α * (1 + Real.log q)) ^ 2
+                let Y := 2 * G * q
+                let K :=
+                  32 * Real.pi * (2 + Real.log (Y + 1) / Real.log 2) ^ 3 *
+                      (Real.log (18 * q * T) / Real.log (30 / 29)) *
+                      (1 + 2 * r ^ 2 * Real.log Y ^ 2) *
+                      (1 + Real.log Y) ^ 3 *
+                      B₀ /
+                    r
+                K * ((12 * G + 12 * T) * 2) ≤ T ^ α * q ^ ε := by
   have hε₂ : 0 < ε / 2 := by linarith only [hε]
-  have hu := (tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 2 / 17)).eventually_ge_atTop
-    (20 / 3 : ℝ)
+  have hu :=
+    (tendsto_rpow_atTop (by norm_num only : (0 : ℝ) < 2 / 17)).eventually_ge_atTop (20 / 3 : ℝ)
   have hc := (tendsto_rpow_atTop hε₂).eventually_ge_atTop (4 * (20 / 3 : ℝ) ^ 2)
   filter_upwards [mixed_power_prefactor r B₀ (ε / 2) hr hB₀ hε₂, hu, hc,
     Filter.eventually_ge_atTop (1 : ℝ)] with q hbound hu hc hq
@@ -8998,46 +9012,49 @@ private theorem mixed_narrow_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0
   let U := narrowAuxHeight T α
   have hq₀ := zero_lt_one.trans_le hq
   have hT₀ := zero_lt_one.trans_le hT
-  have hU : 1 ≤ U := one_le_mul_of_one_le_of_one_le (by norm_num only)
-    (Real.one_le_rpow hT (by linarith only [hα]))
+  have hU : 1 ≤ U :=
+    one_le_mul_of_one_le_of_one_le (by norm_num only) (Real.one_le_rpow hT (by linarith only [hα]))
   have hUq : U ≤ q := by
     calc
       _ ≤ q ^ (2 / 17 : ℝ) * q ^ (15 / 17 : ℝ) :=
         mul_le_mul hu
-          ((Real.rpow_le_rpow_of_exponent_le hT (by linarith only [hαhi] :
-            α / 2 ≤ (15 / 17 : ℝ))).trans (Real.rpow_le_rpow hT₀.le hTq (by norm_num only)))
+          ((Real.rpow_le_rpow_of_exponent_le hT
+                (by linarith only [hαhi] : α / 2 ≤ (15 / 17 : ℝ))).trans
+            (Real.rpow_le_rpow hT₀.le hTq (by norm_num only)))
           (Real.rpow_nonneg hT₀.le _) (Real.rpow_nonneg hq₀.le _)
-      _ = q := by rw [← Real.rpow_add hq₀]; norm_num only; rw [Real.rpow_one]
+      _ = q := by
+        rw [← Real.rpow_add hq₀]; norm_num only; rw [Real.rpow_one]
   have hU_sq : U ^ 2 = (20 / 3 : ℝ) ^ 2 * T ^ α := by
     dsimp only [U, narrowAuxHeight]
     rw [mul_pow, ← Real.rpow_mul_natCast hT₀.le]
-    rw [show α / 2 * ((2 : ℕ) : ℝ) = α by norm_num only [Nat.cast_ofNat]; ring]
+    rw [show α / 2 * ((2 : ℕ) : ℝ) = α by
+        norm_num only [Nat.cast_ofNat]; ring]
   have hTG : T ≤ G := by
     dsimp only [G]
     rw [narrow_multiplier_factor hT₀.le]
     have hlog := Real.log_nonneg hq
-    have hB : 1 ≤ (200 * (1 + Real.log q)) ^ 2 := by
-      exact one_le_pow₀ (by linarith only [hlog])
-    exact ((Real.rpow_one T).symm.le.trans
-      (Real.rpow_le_rpow_of_exponent_le hT hα)).trans
-      (le_mul_of_one_le_left (Real.rpow_nonneg hT₀.le _) hB)
+    have hB : 1 ≤ (200 * (1 + Real.log q)) ^ 2 := by exact one_le_pow₀ (by linarith only [hlog])
+    exact
+      ((Real.rpow_one T).symm.le.trans (Real.rpow_le_rpow_of_exponent_le hT hα)).trans
+        (le_mul_of_one_le_left (Real.rpow_nonneg hT₀.le _) hB)
   have hlog : Real.log (18 * q * T) ≤ 2 * Real.log (18 * q * U) := by
     have hpos : 0 < 18 * q * T := by positivity
     have hcomp : 18 * q * T ≤ (18 * q * U) ^ 2 := by
       calc
         _ ≤ 18 * q * q := mul_le_mul_of_nonneg_left hTq (by positivity)
         _ ≤ (18 * q) ^ 2 := by nlinarith only [sq_nonneg q]
-        _ ≤ _ := pow_le_pow_left₀ (by positivity)
-          (le_mul_of_one_le_right (by positivity) hU) 2
+        _ ≤ _ := pow_le_pow_left₀ (by positivity) (le_mul_of_one_le_right (by positivity) hU) 2
     have he := Real.log_le_log hpos hcomp
     simpa only [Real.log_pow, Nat.cast_ofNat] using he
-  let A := 32 * Real.pi * (2 + Real.log (Y + 1) / Real.log 2) ^ 3 *
-    (1 + 2 * r ^ 2 * Real.log Y ^ 2) * (1 + Real.log Y) ^ 3 * B₀ / (Real.log (30 / 29) * r)
+  let A :=
+    32 * Real.pi * (2 + Real.log (Y + 1) / Real.log 2) ^ 3 * (1 + 2 * r ^ 2 * Real.log Y ^ 2) *
+        (1 + Real.log Y) ^ 3 *
+        B₀ /
+      (Real.log (30 / 29) * r)
   have hY : 1 ≤ Y := by
     dsimp only [Y]
     have hG := hT.trans hTG
-    exact one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le (by norm_num only) hG) hq
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by norm_num only) hG) hq
   have hlogY := Real.log_nonneg hY
   have hlogY' := Real.log_nonneg (by linarith only [hY] : 1 ≤ Y + 1)
   have hA : 0 ≤ A := by
@@ -9051,14 +9068,15 @@ private theorem mixed_narrow_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0
     ring
   have hlogU : 0 ≤ Real.log (18 * q * U) := by
     apply Real.log_nonneg
-    exact one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le (by norm_num only) hq) hU
-  have hterm : (12 * G + 12 * T) * 2 ≤ 2 * ((12 * G + 12 * U) * 2) := by
-    linarith only [hTG, hU]
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by norm_num only) hq) hU
+  have hterm : (12 * G + 12 * T) * 2 ≤ 2 * ((12 * G + 12 * U) * 2) := by linarith only [hTG, hU]
   have haux : A * Real.log (18 * q * U) * ((12 * G + 12 * U) * 2) ≤ U ^ 2 * q ^ (ε / 2) := by
     refine le_trans ?_ (hbound U hU hUq)
     dsimp only [A, Y, G, U]
-    exact le_of_eq (by simp only [div_eq_mul_inv, mul_inv_rev]; ring)
+    exact
+      le_of_eq
+        (by
+          simp only [div_eq_mul_inv, mul_inv_rev]; ring)
   calc
     _ ≤ (2 * (A * Real.log (18 * q * U))) * (2 * ((12 * G + 12 * U) * 2)) := by
       apply mul_le_mul
@@ -9069,19 +9087,20 @@ private theorem mixed_narrow_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0
       · positivity
     _ = 4 * (A * Real.log (18 * q * U) * ((12 * G + 12 * U) * 2)) := by ring
     _ ≤ 4 * (U ^ 2 * q ^ (ε / 2)) := mul_le_mul_of_nonneg_left haux (by norm_num only)
-    _ = T ^ α * ((4 * (20 / 3 : ℝ) ^ 2) * q ^ (ε / 2)) := by rw [hU_sq]; ring
+    _ = T ^ α * ((4 * (20 / 3 : ℝ) ^ 2) * q ^ (ε / 2)) := by
+      rw [hU_sq]; ring
     _ ≤ _ := by
       have hpow : q ^ ε = q ^ (ε / 2) * q ^ (ε / 2) := by
         rw [← Real.rpow_add hq₀]; congr 1; ring
       rw [hpow]
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg hq₀.le _))
-        (Real.rpow_nonneg hT₀.le _)
+      exact
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg hq₀.le _))
+          (Real.rpow_nonneg hT₀.le _)
 
 /-- At power height q^δ with δ at most one, the explicit detector costs
 δ/σ in the conductor exponent and any prescribed positive allowance ε for logarithms. -/
 private theorem primitive_power_density_sharp (r δ σ₀ B₀ ε : ℝ) (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hr : 0 < r) (hε : 0 < ε) (hσ₀ : 1 / 2 < σ₀) (hB₀ : 0 ≤ B₀)
-    (hmin : 17 / 30 ≤ σ₀)
+    (hr : 0 < r) (hε : 0 < ε) (hσ₀ : 1 / 2 < σ₀) (hB₀ : 0 ≤ B₀) (hmin : 17 / 30 ≤ σ₀)
     (hg : ∀ σ : ℝ, σ₀ ≤ σ → σ ≤ 19 / 20 → (2 - σ) ^ 2 + r ^ 2 ≤ (29 / 20 : ℝ) ^ 2)
     (hB : ∀ σ : ℝ, σ₀ ≤ σ → 1 + 1 / (2 * σ - 1) ≤ B₀) :
     ∀ᶠ q : ℕ in Filter.atTop,
@@ -9108,17 +9127,15 @@ private theorem primitive_power_density_sharp (r δ σ₀ B₀ ε : ℝ) (hδ : 
   have hTq : T ≤ q := (Real.rpow_le_rpow_of_exponent_le hq₁ hδ₁).trans_eq (Real.rpow_one _)
   have hy := hE.trans (Real.rpow_le_rpow_of_exponent_le hq₁ (sub_le_sub_right hlo (1 / 2)))
   have h :=
-    primitive_disk_count_of_multiplier hq' T r σ hT hr (hσ₀.trans_le hlo)
-      (by linarith only [hhi]) _ (mixed_narrow_multiplier hq₁ hT (hmin.trans hlo) hhi)
-      (hg σ hlo hhi) B₀
-      (hB σ hlo) hy Z hZ
+    primitive_disk_count_of_multiplier hq' T r σ hT hr (hσ₀.trans_le hlo) (by linarith only [hhi]) _
+      (mixed_narrow_multiplier hq₁ hT (hmin.trans hlo) hhi) (hg σ hlo hhi) B₀ (hB σ hlo) hy Z hZ
   apply h.trans
   have hσ : 0 < σ := by linarith only [hσ₀, hlo]
   have hα : 1 ≤ 1 / σ := (le_div_iff₀ hσ).mpr (by linarith only [hhi])
   have hαhi : 1 / σ ≤ (30 / 17 : ℝ) := (div_le_iff₀ hσ).mpr (by linarith only [hmin, hlo])
   rw [← mul_assoc]
-  apply (mul_le_mul_of_nonneg_right (hK T (1 / σ) hT hTq hα hαhi)
-    (Real.rpow_nonneg hq₀.le _)).trans_eq
+  apply
+    (mul_le_mul_of_nonneg_right (hK T (1 / σ) hT hTq hα hαhi) (Real.rpow_nonneg hq₀.le _)).trans_eq
   change T ^ (1 / σ : ℝ) * (q : ℝ) ^ ε * (q : ℝ) ^ _ = _
   rw [← Real.rpow_mul hq₀.le, ← Real.rpow_add hq₀, ← Real.rpow_add hq₀]
 
@@ -9211,8 +9228,7 @@ private theorem primitive_power_rectangle_of_count (δ r σ₀ σ₁ : ℝ) (E :
       ρ.re ≤ 1 ∧ |ρ.im| + r ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ ∧ χ.completedLFunction ρ = 0 := by
     dsimp only [Z] at hρ
     split_ifs at hρ with hχ hp
-    · obtain ⟨hl, hr, hb, ha, hz⟩ :=
-        (mem_completedZeroCountRegion_iff (hhi.trans hσ₁) ht).mp hρ
+    · obtain ⟨hl, hr, hb, ha, hz⟩ := (mem_completedZeroCountRegion_iff (hhi.trans hσ₁) ht).mp hρ
       exact ⟨hp, hl, hr, by linarith only [(abs_le.mpr ⟨hb, ha⟩), hlog], hz⟩
     all_goals exact False.elim (Finset.notMem_empty _ hρ)
   apply le_trans _ (hQ (j.val + 1) hj σ hlo hhi Z hZ)
@@ -9275,15 +9291,14 @@ noncomputable def leftPowerExponent (δ σ : ℝ) : ℝ :=
 
 /-- The exact exponent comparison at the right endpoint propagates left on the
 initial strip. The comparison itself forces the height power δ to be small. -/
-theorem left_power_exp_le_of_gap {δ σ σ₁ : ℝ} (hδ : 0 ≤ δ) (hlo : 17 / 30 ≤ σ)
-    (hσ₁ : σ₁ ≤ 59 / 100) (hhi : σ ≤ σ₁)
-    (hgap : leftPowerExponent δ σ₁ ≤ 30 / 13 * (1 - σ₁)) :
+theorem left_power_exp_le_of_gap {δ σ σ₁ : ℝ} (hδ : 0 ≤ δ) (hlo : 17 / 30 ≤ σ) (hσ₁ : σ₁ ≤ 59 / 100)
+    (hhi : σ ≤ σ₁) (hgap : leftPowerExponent δ σ₁ ≤ 30 / 13 * (1 - σ₁)) :
     leftPowerExponent δ σ ≤ 30 / 13 * (1 - σ) := by
   have hlo₁ := hlo.trans hhi
   have hs : 0 < σ := by linarith only [hlo]
   have ht : 0 < σ₁ := by linarith only [hlo₁]
-  have hsq := pow_le_pow_left₀ (show 0 ≤ σ₁ - 1 / 2 by linarith only [hlo₁])
-    (sub_le_sub_right hσ₁ (1 / 2)) 2
+  have hsq :=
+    pow_le_pow_left₀ (show 0 ≤ σ₁ - 1 / 2 by linarith only [hlo₁]) (sub_le_sub_right hσ₁ (1 / 2)) 2
   have hrec : 1 ≤ 1 / σ₁ := (le_div_iff₀ ht).mpr (by linarith only [hσ₁])
   have hδsmall : δ ≤ 1 / 50 := by
     unfold leftPowerExponent at hgap
@@ -9299,8 +9314,9 @@ theorem left_power_exp_le_of_gap {δ σ σ₁ : ℝ} (hδ : 0 ≤ δ) (hlo : 17 
   have hcost : δ * (1 / σ - 1 / σ₁) ≤ σ₁ - σ := by
     rw [heq, mul_div_left_comm]
     exact mul_le_of_le_one_right (sub_nonneg.mpr hhi) ((div_le_one (mul_pos hs ht)).mpr hprod)
-  have hmono := mul_nonneg (sub_nonneg.mpr hhi)
-    (show 0 ≤ (30 / 13 : ℝ) - 1 - 2 * (σ + σ₁ - 1) by linarith only [hhi, hσ₁])
+  have hmono :=
+    mul_nonneg (sub_nonneg.mpr hhi)
+      (show 0 ≤ (30 / 13 : ℝ) - 1 - 2 * (σ + σ₁ - 1) by linarith only [hhi, hσ₁])
   unfold leftPowerExponent at hgap ⊢
   nlinarith only [hgap, hmono, hcost]
 

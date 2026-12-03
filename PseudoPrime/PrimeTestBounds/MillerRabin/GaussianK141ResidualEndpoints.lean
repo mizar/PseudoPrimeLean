@@ -545,12 +545,11 @@ private theorem k141_profile_mono :
 
 /-- Bound the reflected charge on one cell by evaluating its increasing polynomial at the
 right endpoint and its decreasing exponential factor at the left endpoint. -/
-private theorem k141_reflected_cell {z : ℝ} {lo hi V W : ℚ} (hz : 20 ≤ z)
-    (hl : (lo : ℝ) ≤ z) (hh : z ≤ (hi : ℝ)) (hlo : 0 ≤ lo)
-    (hV : 0 < V) (hexp : V ≤ middleExpSum (lo / 2) 40)
+private theorem k141_reflected_cell {z : ℝ} {lo hi V W : ℚ} (hz : 20 ≤ z) (hl : (lo : ℝ) ≤ z)
+    (hh : z ≤ (hi : ℝ)) (hlo : 0 ≤ lo) (hV : 0 < V) (hexp : V ≤ middleExpSum (lo / 2) 40)
     (hpoly : middleK141Profile.eval hi ≤ W) (hcost : (7 / 1000 : ℚ) * W / V ^ 4 ≤ 3 / 12500) :
-    (middleK141Norm : ℝ) * Real.exp (-2 * z) *
-        (middleK141Profile.map (Rat.castHom ℝ)).eval z ≤ 3 / 12500 := by
+    (middleK141Norm : ℝ) * Real.exp (-2 * z) * (middleK141Profile.map (Rat.castHom ℝ)).eval z ≤
+      3 / 12500 := by
   have hcast := (Rat.cast_le (K := ℝ)).mpr hpoly
   change (Rat.castHom ℝ) (middleK141Profile.eval hi) ≤ _ at hcast
   rw [← Polynomial.eval_map_apply] at hcast
@@ -590,7 +589,8 @@ private theorem k141_reflected_endpoints :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     rw [Polynomial.eval_eq_sum_range' (n := 32) (Nat.lt_succ_of_le middle_k141_comp_profile.1),
       middleK141Profile] <;>
-    simp only [BData.poly_coeff_all 31 (by decide +kernel)] <;> decide +kernel
+    simp only [BData.poly_coeff_all 31 (by decide +kernel)] <;>
+    decide +kernel
 
 /-- Five half-unit cells yield a common bound for the first K141 reflected charge. -/
 private theorem k141_reflected_shift_bound {x : ℝ} (hl : 20 ≤ x) (hh : x ≤ 45 / 2) :
@@ -598,38 +598,46 @@ private theorem k141_reflected_shift_bound {x : ℝ} (hl : 20 ≤ x) (hh : x ≤
         (middleK141Profile.map (Rat.castHom ℝ)).eval (x + 7 / 2) ≤
       3 / 12500 := by
   let z := x + 7 / 2
-  have hz : 20 ≤ z := by dsimp only [z]; linarith only [hl]
-  have h₀ : 47 / 2 ≤ z := by dsimp only [z]; linarith only [hl]
-  have h₅ : z ≤ 26 := by dsimp only [z]; linarith only [hh]
-  change (middleK141Norm : ℝ) * Real.exp (-2 * z) *
-    (middleK141Profile.map (Rat.castHom ℝ)).eval z ≤ 3 / 12500
+  have hz : 20 ≤ z := by
+    dsimp only [z]; linarith only [hl]
+  have h₀ : 47 / 2 ≤ z := by
+    dsimp only [z]; linarith only [hl]
+  have h₅ : z ≤ 26 := by
+    dsimp only [z]; linarith only [hh]
+  change
+    (middleK141Norm : ℝ) * Real.exp (-2 * z) * (middleK141Profile.map (Rat.castHom ℝ)).eval z ≤
+      3 / 12500
   obtain ⟨hp₁, hp₂, hp₃, hp₄, hp₅⟩ := k141_reflected_endpoints
   rcases le_or_gt z 24 with h₁ | h₁
-  · refine k141_reflected_cell (lo := 47 / 2) (hi := 24) (V := 126700) (W := 8490000000000000000)
-      hz ?_ ?_ (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₁ (by decide +kernel)
+  · refine
+      k141_reflected_cell (lo := 47 / 2) (hi := 24) (V := 126700) (W := 8490000000000000000) hz ?_
+        ?_ (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₁ (by decide +kernel)
     · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₀
     · simpa only [Rat.cast_ofNat] using h₁
   · rcases le_or_gt z (49 / 2) with h₂ | h₂
-    · refine k141_reflected_cell (lo := 24) (hi := 49 / 2) (V := 162700)
-        (W := 17060000000000000000) hz ?_ ?_
-        (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₂ (by decide +kernel)
+    · refine
+        k141_reflected_cell (lo := 24) (hi := 49 / 2) (V := 162700) (W := 17060000000000000000) hz
+          ?_ ?_ (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₂ (by decide +kernel)
       · simpa only [Rat.cast_ofNat] using h₁.le
       · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₂
     · rcases le_or_gt z 25 with h₃ | h₃
-      · refine k141_reflected_cell (lo := 49 / 2) (hi := 25) (V := 208900)
-          (W := 34160000000000000000) hz ?_ ?_
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₃ (by decide +kernel)
+      · refine
+          k141_reflected_cell (lo := 49 / 2) (hi := 25) (V := 208900) (W := 34160000000000000000) hz
+            ?_ ?_ (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₃
+            (by decide +kernel)
         · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₂.le
         · simpa only [Rat.cast_ofNat] using h₃
       · rcases le_or_gt z (51 / 2) with h₄ | h₄
-        · refine k141_reflected_cell (lo := 25) (hi := 51 / 2) (V := 268300)
-            (W := 68130000000000000000) hz ?_ ?_
-            (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₄ (by decide +kernel)
+        · refine
+            k141_reflected_cell (lo := 25) (hi := 51 / 2) (V := 268300) (W := 68130000000000000000)
+              hz ?_ ?_ (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₄
+              (by decide +kernel)
           · simpa only [Rat.cast_ofNat] using h₃.le
           · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₄
-        · refine k141_reflected_cell (lo := 51 / 2) (hi := 26) (V := 344500)
-            (W := 135290000000000000000) hz ?_ ?_
-            (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₅ (by decide +kernel)
+        · refine
+            k141_reflected_cell (lo := 51 / 2) (hi := 26) (V := 344500) (W := 135290000000000000000)
+              hz ?_ ?_ (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₅
+              (by decide +kernel)
           · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₄.le
           · simpa only [Rat.cast_ofNat] using h₅
 
@@ -914,8 +922,9 @@ public theorem middle_k141_shifted_first_cell
       (k141_first_residual_ge ⟨hlo, hhi⟩) (k141_reflected_shift_bound hlo hhi) (g := 107 / 100)
       (by
         change 107 / 100 ≤ (107 / 10000) * (x / 2) ^ 2 + (1 / 10 - k141TailCap x)
-        have hs := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 10)
-          (show 10 ≤ x / 2 by linarith only [hlo]) 2
+        have hs :=
+          pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 10)
+            (show 10 ≤ x / 2 by linarith only [hlo]) 2
         linarith only [hs, k141_tail_cap_le x])
       (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
 

@@ -189,8 +189,9 @@ noncomputable def characterMangoldtBudget (q : ℕ) (x : ℝ) : ℝ :=
 conductor excess in the explicit GRH budget is their difference. -/
 theorem characterMangoldt_budget_of_log_le {q : ℕ} {x : ℝ} (h : Real.log x ≤ Real.log q) :
     characterMangoldtBudget q x =
-      (Real.sqrt x + 1) * ((75 / 64) * Real.log x ^ 2 + (59 / 8) * Real.log x + 7 +
-        (15 / 16 * Real.log x + 11 / 2) * (Real.log q - Real.log x)) := by
+      (Real.sqrt x + 1) *
+        ((75 / 64) * Real.log x ^ 2 + (59 / 8) * Real.log x + 7 +
+          (15 / 16 * Real.log x + 11 / 2) * (Real.log q - Real.log x)) := by
   simp only [characterMangoldtBudget, max_eq_right h]
 
 /-- Under GRH the primitive character Mangoldt sum is bounded by the explicit

@@ -397,8 +397,7 @@ theorem primitive_left_power_height_bound :
 /-- Sum the left-strip rectangles over the divisors whose chosen heights meet their
 individual power cutoffs. The divisor count costs only the prescribed positive exponent η. -/
 theorem divisor_left_power_height_bound {δ σ₁ η : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hσ₁ : σ₁ ≤ 59 / 100)
-    (hgap : leftPowerExponent δ σ₁ ≤ 30 / 13 * (1 - σ₁)) (hη : 0 < η) :
+    (hσ₁ : σ₁ ≤ 59 / 100) (hgap : leftPowerExponent δ σ₁ ≤ 30 / 13 * (1 - σ₁)) (hη : 0 < η) :
     ∃ K : ℝ,
       0 < K ∧
         ∀ (q : ℕ) (σ : ℝ) (t : ℕ → ℝ),
@@ -1624,8 +1623,7 @@ theorem conductor_edge_small {g ε : ℝ} (hg : 0 < g) (hε : 0 < ε) :
 
 /-- Bound a packet on the left strip when each occupied conductor divides the level
 and its chosen height lies below the power cutoff. The exponent includes the divisor loss η. -/
-theorem left_power_packet_density {δ σ₁ η : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hσ₁ : σ₁ ≤ 59 / 100)
+theorem left_power_packet_density {δ σ₁ η : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hσ₁ : σ₁ ≤ 59 / 100)
     (hgap : leftPowerExponent δ σ₁ ≤ 30 / 13 * (1 - σ₁)) (hη : 0 < η) :
     ∃ K : ℝ,
       0 < K ∧
@@ -1682,8 +1680,8 @@ theorem left_power_packet_density {δ σ₁ η : ℝ} (hδ : 0 < δ) (hδ₁ : �
 
 /-- The left-strip part of a divisor ledger restricted to conductors whose power-height
 cutoff contains the common height J. The exponent is the lower-strip exponent used by AGP. -/
-theorem left_power_divisor_ledger {δ σ₁ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hσ₁ : σ₁ ≤ 59 / 100) (hgap : leftPowerExponent δ σ₁ ≤ 30 / 13 * (1 - σ₁)) :
+theorem left_power_divisor_ledger {δ σ₁ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hσ₁ : σ₁ ≤ 59 / 100)
+    (hgap : leftPowerExponent δ σ₁ ≤ 30 / 13 * (1 - σ₁)) :
     ∃ K : ℝ,
       0 < K ∧
         ∀ (q J : ℕ) (σ : ℝ),
@@ -1696,8 +1694,8 @@ theorem left_power_divisor_ledger {δ σ₁ : ℝ} (hδ : 0 < δ) (hδ₁ : δ �
                 ℝ) ≤
               K * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000) := by
   classical
-  obtain ⟨K, hk, hK⟩ := left_power_packet_density hδ hδ₁ hσ₁ hgap
-    (by norm_num only : (0 : ℝ) < 1 / 100000000)
+  obtain ⟨K, hk, hK⟩ :=
+    left_power_packet_density hδ hδ₁ hσ₁ hgap (by norm_num only : (0 : ℝ) < 1 / 100000000)
   refine ⟨K, hk, ?_⟩
   intro q J σ hq hJ hlo hhi
   let S :=
@@ -1722,9 +1720,8 @@ theorem left_power_divisor_ledger {δ σ₁ : ℝ} (hδ : 0 < δ) (hδ₁ : δ �
 /-- For left-strip divisor occurrences whose conductor cutoff is below the ledger
 height J, the conductor is at most (J + 1/5)^1000. Linear-height Jensen counting
 then bounds the remaining multiplicity in terms of the divisor count of the level. -/
-theorem left_power_ledger_remainder (q J : ℕ) {k : ℕ} (hk : 0 < k)
-    {σ : ℝ} (hq : 0 < q) (hJ : 0 < J) (hlo : 17 / 30 ≤ σ)
-    (hhi : σ ≤ 1) :
+theorem left_power_ledger_remainder (q J : ℕ) {k : ℕ} (hk : 0 < k) {σ : ℝ} (hq : 0 < q) (hJ : 0 < J)
+    (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1) :
     let D := ((J : ℝ) + 1 / 5) ^ k
     ((((occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
             (fun o ↦ ¬(J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / (k : ℝ)))).card :
@@ -1768,8 +1765,7 @@ theorem left_power_ledger_remainder (q J : ℕ) {k : ℕ} (hk : 0 < k)
 
 /-- At heights with J + 1/5 ≤ q^(99/(100k)), the large-conductor packet
 and its small-conductor complement together satisfy the full left-strip estimate. -/
-theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ}
-    (hσ₁ : σ₁ ≤ 59 / 100)
+theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (hσ₁ : σ₁ ≤ 59 / 100)
     (hgap : leftPowerExponent (1 / (k : ℝ)) σ₁ ≤ 30 / 13 * (1 - σ₁))
     (hbudget : (99 / 100 + 1 / (k : ℝ) + 1 / 5000 : ℝ) ≤ 30 / 13 * (1 - σ₁)) :
     ∃ K : ℝ,
@@ -1824,9 +1820,7 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ}
       ((Real.rpow_le_rpow_of_exponent_le hq₁ (by norm_num only : (99 / 100 : ℝ) ≤ 1)).trans_eq
         (Real.rpow_one _))
   have hJq : (J : ℝ) ≤ q :=
-    hJ'.trans
-      ((Real.rpow_le_rpow_of_exponent_le hq₁ hδ₁).trans_eq
-        (Real.rpow_one _))
+    hJ'.trans ((Real.rpow_le_rpow_of_exponent_le hq₁ hδ₁).trans_eq (Real.rpow_one _))
   have hD₀ : 0 ≤ D := by
     dsimp only [D]; positivity
   have hDpos : 0 < D := by
@@ -1880,7 +1874,10 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ}
     hb.trans
       (mul_le_mul_of_nonneg_left
         ((Real.rpow_le_rpow_of_exponent_le hq₁ ha).trans
-          (Real.rpow_le_rpow hq₀.le hqJ ((by dsimp only [u]; positivity : 0 ≤ u).trans ha)))
+          (Real.rpow_le_rpow hq₀.le hqJ
+            ((by
+                  dsimp only [u]; positivity : 0 ≤ u).trans
+              ha)))
         hB.le)
   have hsum := congrArg (fun n : ℕ ↦ (n : ℝ)) (Finset.card_filter_add_card_filter_not (s := S) P)
   rw [Nat.cast_add] at hsum

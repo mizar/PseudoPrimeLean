@@ -1259,8 +1259,10 @@ noncomputable def k186SampleLog (X : ℝ) (m : ℕ) : ℝ :=
 /-- After scaling by the positive factor exp(-5)/X, the sample weight is an
 exponential times the squared-kernel polynomial in its reversed coordinate. -/
 theorem k186_sample_weight_log {X : ℝ} (hX : 0 < X) {m : ℕ} (hm : 0 < m) :
-    k186SampleWeight X m = Real.exp (-5) / X *
-      (Real.exp (-(9 / 4 : ℝ) * k186SampleLog X m) * k186SamplePoly.eval (k186SampleLog X m)) := by
+    k186SampleWeight X m =
+      Real.exp (-5) / X *
+        (Real.exp (-(9 / 4 : ℝ) * k186SampleLog X m) *
+          k186SamplePoly.eval (k186SampleLog X m)) := by
   let u := (m : ℝ) / X ^ 2
   let z := k186SampleLog X m
   let K := HighGaussianKernel.k186
@@ -1278,28 +1280,31 @@ theorem k186_sample_weight_log {X : ℝ} (hX : 0 < X) {m : ℕ} (hm : 0 < m) :
     calc
       _ = Real.exp (Real.log (m : ℝ) * (1 / 2)) := by
         rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hm₀]
-      _ = Real.exp (Real.log X + (5 - z / 2)) := by rw [hlog]; congr 1; ring
+      _ = Real.exp (Real.log X + (5 - z / 2)) := by
+        rw [hlog]; congr 1; ring
       _ = _ := by rw [Real.exp_add, Real.exp_log hX]
   have hrat : (K.pole : ℝ) = 11 / 4 := by
     norm_num only [K, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
-  have he : Real.exp (-z * (11 / 4 : ℝ)) / (X * Real.exp (5 - z / 2)) =
+  have he :
+    Real.exp (-z * (11 / 4 : ℝ)) / (X * Real.exp (5 - z / 2)) =
       Real.exp (-5) / X * Real.exp (-(9 / 4 : ℝ) * z) := by
     rw [mul_comm X _, div_mul_eq_div_div, ← Real.exp_sub,
-      show -z * (11 / 4 : ℝ) - (5 - z / 2) = -5 + (-(9 / 4 : ℝ) * z) by ring,
-      Real.exp_add]
+      show -z * (11 / 4 : ℝ) - (5 - z / 2) = -5 + (-(9 / 4 : ℝ) * z) by ring, Real.exp_add]
     ring
   have hpoly :
-      k186SamplePoly.eval z =
-        ∑ ij ∈ (Finset.range (2 * K.degree + 1)) ×ˢ (Finset.range (2 * K.degree + 1)),
+    k186SamplePoly.eval z =
+      ∑ ij ∈ (Finset.range (2 * K.degree + 1)) ×ˢ (Finset.range (2 * K.degree + 1)),
           let k := K.logPower ij.1 + K.logPower ij.2 + 1
           (K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) * z ^ k / k.factorial := by
     simp only [k186SamplePoly, K, Polynomial.eval_finsetSum, Polynomial.eval_monomial]
     exact Finset.sum_congr rfl (fun _ _ ↦ by ring)
-  change (u * Real.exp (-10)) ^ (K.pole : ℝ) *
-      (∑ ij ∈ (Finset.range (2 * K.degree + 1)) ×ˢ (Finset.range (2 * K.degree + 1)),
-        let k := K.logPower ij.1 + K.logPower ij.2 + 1
-        (K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) * z ^ k / k.factorial) /
-      Real.sqrt m = Real.exp (-5) / X * (Real.exp (-(9 / 4 : ℝ) * z) * k186SamplePoly.eval z)
+  change
+    (u * Real.exp (-10)) ^ (K.pole : ℝ) *
+          (∑ ij ∈ (Finset.range (2 * K.degree + 1)) ×ˢ (Finset.range (2 * K.degree + 1)),
+            let k := K.logPower ij.1 + K.logPower ij.2 + 1
+            (K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) * z ^ k / k.factorial) /
+        Real.sqrt m =
+      Real.exp (-5) / X * (Real.exp (-(9 / 4 : ℝ) * z) * k186SamplePoly.eval z)
   rw [← hpoly, hsqrt, Real.rpow_def_of_pos (mul_pos hu (Real.exp_pos _)), hlogu, hrat]
   rw [mul_div_right_comm, he]
   ring
@@ -1312,28 +1317,31 @@ noncomputable def k186SampleSlope : Polynomial ℝ :=
 /-- Remove the common seventh power of the reversed coordinate from the square profile. -/
 private noncomputable def k186SampleCoreOn (s : Finset ℕ) : Polynomial ℝ :=
   let K := HighGaussianKernel.k186
-  ∑ ij ∈ s ×ˢ s, Polynomial.monomial (80 - ij.1 + (80 - ij.2))
-    ((K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) /
-      (K.logPower ij.1 + K.logPower ij.2 + 1).factorial)
+  ∑ ij ∈ s ×ˢ s,
+    Polynomial.monomial (80 - ij.1 + (80 - ij.2))
+      ((K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) /
+        (K.logPower ij.1 + K.logPower ij.2 + 1).factorial)
 
 /-- The core over all numerator indices of K186. -/
 private noncomputable abbrev k186SampleCore : Polynomial ℝ :=
   k186SampleCoreOn (Finset.range 81)
 
 /-- The inverse-square profile vanishes to order at least seven at the edge of the support. -/
-private theorem k186_sample_poly_factor :
-    k186SamplePoly = Polynomial.X ^ 7 * k186SampleCore := by
+private theorem k186_sample_poly_factor : k186SamplePoly = Polynomial.X ^ 7 * k186SampleCore := by
   simp only [k186SamplePoly, k186SampleCore, k186SampleCoreOn, HighGaussianKernel.degree,
     Nat.reduceMul, Nat.reduceAdd, Finset.mul_sum, Polynomial.X_pow_mul_monomial]
   apply Finset.sum_congr rfl
   intro ij _
   let K := HighGaussianKernel.k186
-  let c := (K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) /
-    (K.logPower ij.1 + K.logPower ij.2 + 1).factorial
-  exact congrArg (fun k ↦ Polynomial.monomial k c) (by
-    change (80 - ij.1 + 3) + (80 - ij.2 + 3) + 1 = (80 - ij.1 + (80 - ij.2)) + 7
-    rw [show (7 : ℕ) = 3 + 3 + 1 from rfl]
-    ac_rfl)
+  let c :=
+    (K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) /
+      (K.logPower ij.1 + K.logPower ij.2 + 1).factorial
+  exact
+    congrArg (fun k ↦ Polynomial.monomial k c)
+      (by
+        change (80 - ij.1 + 3) + (80 - ij.2 + 3) + 1 = (80 - ij.1 + (80 - ij.2)) + 7
+        rw [show (7 : ℕ) = 3 + 3 + 1 from rfl]
+        ac_rfl)
 
 /-- Only the pair of top numerator coefficients contributes to the constant term
 after the seventh power has been removed. -/
@@ -1354,8 +1362,10 @@ private theorem k186_sample_core_on_pos (s : Finset ℕ) (hs : ∀ i ∈ s, i �
     have he : 80 - ij.1 + (80 - ij.2) ≠ 0 := by
       intro h
       obtain ⟨h₁, h₂⟩ := Nat.add_eq_zero_iff.mp h
-      exact hne (Prod.ext (le_antisymm hi₀ (Nat.sub_eq_zero_iff_le.mp h₁))
-        (le_antisymm hj₀ (Nat.sub_eq_zero_iff_le.mp h₂)))
+      exact
+        hne
+          (Prod.ext (le_antisymm hi₀ (Nat.sub_eq_zero_iff_le.mp h₁))
+            (le_antisymm hj₀ (Nat.sub_eq_zero_iff_le.mp h₂)))
     rw [zero_pow he, mul_zero]
   · intro h
     exact False.elim (h (Finset.mem_product.mpr ⟨h80, h80⟩))
@@ -1385,10 +1395,15 @@ theorem k186_sample_edge_radius_pos : 0 < k186SampleEdgeRadius := by
   have hQ : 0 < k186SampleSlopeCore.eval 0 := by
     simp only [k186SampleSlopeCore, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X, zero_mul, add_zero]
-    exact mul_pos (by norm_num only) (k186_sample_core_on_pos (Finset.range 81)
-      (fun _ hi ↦ Nat.le_of_lt_succ (Finset.mem_range.mp hi)) (Finset.mem_range.mpr (by decide)))
-  exact lt_min zero_lt_one (div_pos hQ (add_pos_of_nonneg_of_pos
-    (Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _)) zero_lt_one))
+    exact
+      mul_pos (by norm_num only)
+        (k186_sample_core_on_pos (Finset.range 81)
+          (fun _ hi ↦ Nat.le_of_lt_succ (Finset.mem_range.mp hi))
+          (Finset.mem_range.mpr (by decide)))
+  exact
+    lt_min zero_lt_one
+      (div_pos hQ
+        (add_pos_of_nonneg_of_pos (Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _)) zero_lt_one))
 
 /-- The slope polynomial is nonnegative throughout the explicit endpoint interval. -/
 theorem k186_sample_edge_slope {z : ℝ} (hz : 0 ≤ z) (hR : z ≤ k186SampleEdgeRadius) :
@@ -1399,8 +1414,8 @@ theorem k186_sample_edge_slope {z : ℝ} (hz : 0 ≤ z) (hR : z ≤ k186SampleEd
   have hA : 0 ≤ A := Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _)
   have hR' : z ≤ min 1 (Q.eval 0 / (A + 1)) := hR
   have hz₁ := hR'.trans (min_le_left _ _)
-  have hcost := (le_div_iff₀ (add_pos_of_nonneg_of_pos hA zero_lt_one)).mp
-    (hR'.trans (min_le_right _ _))
+  have hcost :=
+    (le_div_iff₀ (add_pos_of_nonneg_of_pos hA zero_lt_one)).mp (hR'.trans (min_le_right _ _))
   have hdiff : -(A * z) ≤ Q.eval z - Q.eval 0 := by
     dsimp only [A]
     rw [Polynomial.eval_eq_sum_range z, Polynomial.eval_eq_sum_range 0, ← Finset.sum_sub_distrib,
@@ -1417,7 +1432,10 @@ theorem k186_sample_edge_slope {z : ℝ} (hz : 0 ≤ z) (hR : z ≤ k186SampleEd
       have h₂ := mul_le_mul_of_nonneg_right (neg_abs_le (Q.coeff i)) (pow_nonneg hz i)
       linarith only [h₁, h₂]
   rw [k186_sample_slope_factor, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X]
-  exact mul_nonneg (pow_nonneg hz 6) (by change 0 ≤ Q.eval z; nlinarith only [hcost, hdiff, hz])
+  exact
+    mul_nonneg (pow_nonneg hz 6)
+      (by
+        change 0 ≤ Q.eval z; nlinarith only [hcost, hdiff, hz])
 
 /-- The derivative of the reversed-coordinate weight has the sign of the slope polynomial. -/
 private theorem k186_sample_profile_deriv (z : ℝ) :
@@ -1431,20 +1449,20 @@ private theorem k186_sample_profile_deriv (z : ℝ) :
     ring
 
 /-- Positive sample indices are reversed by the logarithmic change of coordinates. -/
-private theorem k186_sample_log_antitone {X : ℝ} (hX : 0 < X) {a b : ℕ}
-    (ha : 0 < a) (hab : a ≤ b) : k186SampleLog X b ≤ k186SampleLog X a := by
+private theorem k186_sample_log_antitone {X : ℝ} (hX : 0 < X) {a b : ℕ} (ha : 0 < a) (hab : a ≤ b) :
+    k186SampleLog X b ≤ k186SampleLog X a := by
   apply sub_le_sub_left
-  exact Real.log_le_log (div_pos (Nat.cast_pos.mpr ha) (sq_pos_of_pos hX))
-    (div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) (sq_nonneg X))
+  exact
+    Real.log_le_log (div_pos (Nat.cast_pos.mpr ha) (sq_pos_of_pos hX))
+      (div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) (sq_nonneg X))
 
 /-- A sign certificate for the slope polynomial between adjacent sample coordinates
 certifies the opposite direction for the sample weights in the original ordering. -/
 theorem k186_sample_order_of_slope {X : ℝ} (hX : 0 < X) {m : ℕ} (hm : 0 < m) :
     let I := Set.Icc (k186SampleLog X (m + 1)) (k186SampleLog X m)
-    ((∀ z ∈ I, k186SampleSlope.eval z ≤ 0) →
-      k186SampleWeight X m ≤ k186SampleWeight X (m + 1)) ∧
-    ((∀ z ∈ I, 0 ≤ k186SampleSlope.eval z) →
-      k186SampleWeight X (m + 1) ≤ k186SampleWeight X m) := by
+    ((∀ z ∈ I, k186SampleSlope.eval z ≤ 0) → k186SampleWeight X m ≤ k186SampleWeight X (m + 1)) ∧
+      ((∀ z ∈ I, 0 ≤ k186SampleSlope.eval z) →
+        k186SampleWeight X (m + 1) ≤ k186SampleWeight X m) := by
   intro I
   have hm₁ := Nat.succ_pos m
   rw [k186_sample_weight_log hX hm, k186_sample_weight_log hX hm₁]
@@ -1454,8 +1472,8 @@ theorem k186_sample_order_of_slope {X : ℝ} (hX : 0 < X) {m : ℕ} (hm : 0 < m)
   have hfac : 0 ≤ Real.exp (-5) / X := div_nonneg (Real.exp_nonneg _) hX.le
   have hcont : ContinuousOn (fun z ↦ Real.exp (-(9 / 4 : ℝ) * z) * k186SamplePoly.eval z) I :=
     fun z _ ↦ (k186_sample_profile_deriv z).continuousAt.continuousWithinAt
-  have hdiff : DifferentiableOn ℝ
-      (fun z ↦ Real.exp (-(9 / 4 : ℝ) * z) * k186SamplePoly.eval z) (interior I) :=
+  have hdiff :
+    DifferentiableOn ℝ (fun z ↦ Real.exp (-(9 / 4 : ℝ) * z) * k186SamplePoly.eval z) (interior I) :=
     fun z _ ↦ (k186_sample_profile_deriv z).differentiableAt.differentiableWithinAt
   constructor
   · intro hs
@@ -1474,21 +1492,24 @@ theorem k186_sample_order_of_slope {X : ℝ} (hX : 0 < X) {m : ℕ} (hm : 0 < m)
 /-- A derivative magnitude bound over a reversed-coordinate cell controls the adjacent
 sample-weight differences even when the derivative changes sign. -/
 private theorem k186_sample_diff_of_deriv {X : ℝ} (hX : 0 < X) {m : ℕ} (hm : 0 < m) {M : ℝ}
-    (hM : ∀ z ∈ Set.Icc (k186SampleLog X (m + 1)) (k186SampleLog X m),
-      Real.exp (-(9 / 4 : ℝ) * z) * |k186SampleSlope.eval z| ≤ M) :
+    (hM :
+      ∀ z ∈ Set.Icc (k186SampleLog X (m + 1)) (k186SampleLog X m),
+        Real.exp (-(9 / 4 : ℝ) * z) * |k186SampleSlope.eval z| ≤ M) :
     |k186SampleWeight X (m + 1) - k186SampleWeight X m| ≤
       (Real.exp (-5) / X * M) * (k186SampleLog X m - k186SampleLog X (m + 1)) := by
   have hz := k186_sample_log_antitone hX hm (Nat.le_succ m)
-  have hv := norm_image_sub_le_of_norm_deriv_le_segment'
-    (fun z _ ↦ (k186_sample_profile_deriv z).hasDerivWithinAt)
-    (fun z h ↦ by
-      simpa only [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.exp_nonneg _)] using
-        hM z (Set.Ico_subset_Icc_self h))
-    (k186SampleLog X m) (Set.right_mem_Icc.mpr hz)
-  rw [k186_sample_weight_log hX hm, k186_sample_weight_log hX (Nat.succ_pos m), ← mul_sub,
-    abs_mul, abs_of_nonneg (div_nonneg (Real.exp_nonneg _) hX.le), abs_sub_comm, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (by simpa only [Real.norm_eq_abs] using hv)
-    (div_nonneg (Real.exp_nonneg _) hX.le)
+  have hv :=
+    norm_image_sub_le_of_norm_deriv_le_segment'
+      (fun z _ ↦ (k186_sample_profile_deriv z).hasDerivWithinAt)
+      (fun z h ↦ by
+        simpa only [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.exp_nonneg _)] using
+          hM z (Set.Ico_subset_Icc_self h))
+      (k186SampleLog X m) (Set.right_mem_Icc.mpr hz)
+  rw [k186_sample_weight_log hX hm, k186_sample_weight_log hX (Nat.succ_pos m), ← mul_sub, abs_mul,
+    abs_of_nonneg (div_nonneg (Real.exp_nonneg _) hX.le), abs_sub_comm, mul_assoc]
+  exact
+    mul_le_mul_of_nonneg_left (by simpa only [Real.norm_eq_abs] using hv)
+      (div_nonneg (Real.exp_nonneg _) hX.le)
 
 /-- A terminal block inside the support satisfies the slope sign condition for the
 decreasing-weight branch of the cell Abel bound if its left coordinate is in the edge radius. -/
@@ -1593,8 +1614,7 @@ difference between its endpoint weights. -/
 private theorem k186_diff_sum (W : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
     (∑ m ∈ Finset.Ico a b, (W (m + 1) - W m)) = W b - W a := by
   rw [Finset.sum_Ico_eq_sub _ hab]
-  have ht (n : ℕ) :
-      (∑ m ∈ Finset.range n, (W (m + 1) - W m)) = W n - W 0 := by
+  have ht (n : ℕ) : (∑ m ∈ Finset.range n, (W (m + 1) - W m)) = W n - W 0 := by
     simpa only [← Finset.sum_neg_distrib, neg_sub] using
       congrArg Neg.neg (Finset.sum_range_sub' W n)
   rw [ht a, ht b]
@@ -1603,15 +1623,14 @@ private theorem k186_diff_sum (W : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
 /-- A cell whose weight changes in one direction needs only a constant bound on the
 corresponding prefix envelope. Its total charge is the endpoint weight difference
 times that constant. -/
-private theorem k186_abel_cell_upper (X : ℝ) {a b : ℕ} (hab : a ≤ b) (lo hi : ℕ → ℝ)
-    (C : ℝ)
+private theorem k186_abel_cell_upper (X : ℝ) {a b : ℕ} (hab : a ≤ b) (lo hi : ℕ → ℝ) (C : ℝ)
     (h :
       (∀ m ∈ Finset.Ico a b, k186SampleWeight X m ≤ k186SampleWeight X (m + 1) ∧ hi m ≤ C) ∨
         (∀ m ∈ Finset.Ico a b, k186SampleWeight X (m + 1) ≤ k186SampleWeight X m ∧ C ≤ lo m)) :
     (∑ m ∈ Finset.Ico a b,
-      let δ := k186SampleWeight X (m + 1) - k186SampleWeight X m
-      δ * (if 0 ≤ δ then hi m else lo m)) ≤
-        (k186SampleWeight X b - k186SampleWeight X a) * C := by
+        let δ := k186SampleWeight X (m + 1) - k186SampleWeight X m
+        δ * (if 0 ≤ δ then hi m else lo m)) ≤
+      (k186SampleWeight X b - k186SampleWeight X a) * C := by
   rw [← k186_diff_sum (k186SampleWeight X) hab, Finset.sum_mul]
   apply Finset.sum_le_sum
   intro m hm
@@ -1632,73 +1651,82 @@ private theorem k186_abel_cell_upper (X : ℝ) {a b : ℕ} (hab : a ≤ b) (lo h
 /-- The total sample-weight variation of a block is bounded by the derivative cap
 times the length of the block in the reversed logarithmic coordinate. -/
 private theorem k186_cell_variation {X : ℝ} (hX : 0 < X) {a b : ℕ} (ha : 0 < a) (hab : a ≤ b)
-    {M : ℝ} (hM : ∀ z ∈ Set.Icc (k186SampleLog X b) (k186SampleLog X a),
-      Real.exp (-(9 / 4 : ℝ) * z) * |k186SampleSlope.eval z| ≤ M) :
+    {M : ℝ}
+    (hM :
+      ∀ z ∈ Set.Icc (k186SampleLog X b) (k186SampleLog X a),
+        Real.exp (-(9 / 4 : ℝ) * z) * |k186SampleSlope.eval z| ≤ M) :
     (∑ m ∈ Finset.Ico a b, |k186SampleWeight X (m + 1) - k186SampleWeight X m|) ≤
       (Real.exp (-5) / X * M) * (k186SampleLog X a - k186SampleLog X b) := by
-  rw [← neg_sub (k186SampleLog X b) (k186SampleLog X a),
-    ← k186_diff_sum (k186SampleLog X) hab, ← Finset.sum_neg_distrib, Finset.mul_sum]
+  rw [← neg_sub (k186SampleLog X b) (k186SampleLog X a), ← k186_diff_sum (k186SampleLog X) hab, ←
+    Finset.sum_neg_distrib, Finset.mul_sum]
   apply Finset.sum_le_sum
   intro m hm
   obtain ⟨ham, hmb⟩ := Finset.mem_Ico.mp hm
   rw [neg_sub]
   apply k186_sample_diff_of_deriv hX (ha.trans_le ham)
   intro z hz
-  exact hM z ⟨(k186_sample_log_antitone hX (Nat.succ_pos m) hmb).trans hz.1,
-    hz.2.trans (k186_sample_log_antitone hX ha ham)⟩
+  exact
+    hM z
+      ⟨(k186_sample_log_antitone hX (Nat.succ_pos m) hmb).trans hz.1,
+        hz.2.trans (k186_sample_log_antitone hX ha ham)⟩
 
 /-- On a block with possibly mixed weight directions, combine the signed endpoint change
 with an upper bound for total variation and constants bounding the two prefix envelopes. -/
-private theorem k186_abel_cell_variation (X : ℝ) {a b : ℕ} (hab : a ≤ b) (lo hi : ℕ → ℝ)
-    (A B V : ℝ) (hV : (∑ m ∈ Finset.Ico a b,
-      |k186SampleWeight X (m + 1) - k186SampleWeight X m|) ≤ V)
+private theorem k186_abel_cell_variation (X : ℝ) {a b : ℕ} (hab : a ≤ b) (lo hi : ℕ → ℝ) (A B V : ℝ)
+    (hV : (∑ m ∈ Finset.Ico a b, |k186SampleWeight X (m + 1) - k186SampleWeight X m|) ≤ V)
     (hC : ∀ m ∈ Finset.Ico a b, A ≤ lo m ∧ hi m ≤ B) :
     (∑ m ∈ Finset.Ico a b,
-      let δ := k186SampleWeight X (m + 1) - k186SampleWeight X m
-      δ * (if 0 ≤ δ then hi m else lo m)) ≤
-        (k186SampleWeight X b - k186SampleWeight X a) * ((A + B) / 2) +
-          V * (|B - A| / 2) := by
+        let δ := k186SampleWeight X (m + 1) - k186SampleWeight X m
+        δ * (if 0 ≤ δ then hi m else lo m)) ≤
+      (k186SampleWeight X b - k186SampleWeight X a) * ((A + B) / 2) + V * (|B - A| / 2) := by
   let W := k186SampleWeight X
   let D (m : ℕ) := W (m + 1) - W m
   have hterm (m : ℕ) (hm : m ∈ Finset.Ico a b) :
-      D m * (if 0 ≤ D m then hi m else lo m) ≤
-        D m * ((A + B) / 2) + |D m| * (|B - A| / 2) := by
+    D m * (if 0 ≤ D m then hi m else lo m) ≤ D m * ((A + B) / 2) + |D m| * (|B - A| / 2) := by
     obtain ⟨hlo, hhi⟩ := hC m hm
     by_cases hs : 0 ≤ D m
     · rw [ite_eq_left hs, abs_of_nonneg hs]
-      exact (mul_le_mul_of_nonneg_left hhi hs).trans (by
-        nlinarith only [mul_le_mul_of_nonneg_left (le_abs_self (B - A)) hs])
+      exact
+        (mul_le_mul_of_nonneg_left hhi hs).trans
+          (by nlinarith only [mul_le_mul_of_nonneg_left (le_abs_self (B - A)) hs])
     · have hn := (lt_of_not_ge hs).le
       rw [ite_eq_right hs, abs_of_nonpos hn]
-      exact (mul_le_mul_of_nonpos_left hlo hn).trans (by
-        nlinarith only [mul_le_mul_of_nonpos_left (le_abs_self (B - A)) hn])
+      exact
+        (mul_le_mul_of_nonpos_left hlo hn).trans
+          (by nlinarith only [mul_le_mul_of_nonpos_left (le_abs_self (B - A)) hn])
   calc
     _ ≤ ∑ m ∈ Finset.Ico a b, (D m * ((A + B) / 2) + |D m| * (|B - A| / 2)) :=
       Finset.sum_le_sum hterm
     _ = (W b - W a) * ((A + B) / 2) + (∑ m ∈ Finset.Ico a b, |D m|) * (|B - A| / 2) := by
       rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, k186_diff_sum W hab]
-    _ ≤ _ := add_le_add le_rfl (mul_le_mul_of_nonneg_right hV
-      (show 0 ≤ |B - A| / 2 from div_nonneg (abs_nonneg _) (by norm_num only)))
+    _ ≤ _ :=
+      add_le_add le_rfl
+        (mul_le_mul_of_nonneg_right hV
+          (show 0 ≤ |B - A| / 2 from div_nonneg (abs_nonneg _) (by norm_num only)))
 
 /-- Bound the signed Abel expression by a finite partition into cells of one weight
 direction. The last sample is kept as its own endpoint term. -/
-theorem k186_abel_lower_of_cells {ι : Type*} (X : ℝ) (N : ℕ) (lo hi : ℕ → ℝ)
-    (J : Finset ι) (a b : ι → ℕ) (C : ι → ℝ)
+theorem k186_abel_lower_of_cells {ι : Type*} (X : ℝ) (N : ℕ) (lo hi : ℕ → ℝ) (J : Finset ι)
+    (a b : ι → ℕ) (C : ι → ℝ)
     (hdis : (↑J : Set ι).PairwiseDisjoint (fun j ↦ Finset.Ico (a j) (b j)))
     (hcover : J.biUnion (fun j ↦ Finset.Ico (a j) (b j)) = Finset.Ioc 0 (N - 1))
-    (hcell : ∀ j ∈ J, a j ≤ b j ∧
-      ((∀ m ∈ Finset.Ico (a j) (b j),
-          k186SampleWeight X m ≤ k186SampleWeight X (m + 1) ∧ hi m ≤ C j) ∨
-        (∀ m ∈ Finset.Ico (a j) (b j),
-          k186SampleWeight X (m + 1) ≤ k186SampleWeight X m ∧ C j ≤ lo m))) :
+    (hcell :
+      ∀ j ∈ J,
+        a j ≤ b j ∧
+          ((∀ m ∈ Finset.Ico (a j) (b j),
+              k186SampleWeight X m ≤ k186SampleWeight X (m + 1) ∧ hi m ≤ C j) ∨
+            (∀ m ∈ Finset.Ico (a j) (b j),
+              k186SampleWeight X (m + 1) ≤ k186SampleWeight X m ∧ C j ≤ lo m))) :
     k186SampleWeight X N * (if 0 ≤ k186SampleWeight X N then lo N else hi N) -
         ∑ j ∈ J, (k186SampleWeight X (b j) - k186SampleWeight X (a j)) * C j ≤
       k186AbelLower X N lo hi := by
   dsimp only [k186AbelLower]
   rw [← hcover, Finset.sum_biUnion hdis]
-  exact sub_le_sub_left
-    (Finset.sum_le_sum (fun j hj ↦ k186_abel_cell_upper X (hcell j hj).1 lo hi (C j)
-      (hcell j hj).2)) _
+  exact
+    sub_le_sub_left
+      (Finset.sum_le_sum
+        (fun j hj ↦ k186_abel_cell_upper X (hcell j hj).1 lo hi (C j) (hcell j hj).2))
+      _
 
 /-- Bound the arithmetic correction by discrete Abel summation.
 A coefficient of positive sign needs a lower prefix bound, and a negative
@@ -2151,8 +2179,8 @@ noncomputable def k186PairWindowBound (L : ℝ) (m : ℕ) : ℝ :=
 /-- A prime factor of the input lies above every positive argument in the K186 window. -/
 private theorem k186_sample_lt_factor {n m p : ℕ} (hu : UniformKorseltTriple n)
     (hL : 184 ≤ Real.log n) {c : ℝ} (hc : c ∈ Set.Icc 0 1)
-    (hm : (m : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10)
-    (hp : p.Prime) (hd : p ∣ n) : m < p := by
+    (hm : (m : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) (hp : p.Prime) (hd : p ∣ n) :
+    m < p := by
   by_contra! h
   have hcop := uniform_k186_window_coprime hu hL hc hp.pos ((Nat.cast_le.mpr h).trans hm)
   exact (hp.coprime_iff_not_dvd.mp hcop) hd
@@ -2160,9 +2188,8 @@ private theorem k186_sample_lt_factor {n m p : ℕ} (hu : UniformKorseltTriple n
 /-- Every pair conductor exceeds the sample in the K186 window. Removing the three
 maxima from the conductor excesses makes the total budget independent of the factors. -/
 theorem k186_pair_window_bound_eq {n m p q r : ℕ} [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
-    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n)
-    {c : ℝ} (hc : c ∈ Set.Icc 0 1) (hm₀ : 0 < m)
-    (hm : (m : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) :
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) {c : ℝ}
+    (hc : c ∈ Set.Icc 0 1) (hm₀ : 0 < m) (hm : (m : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) :
     k186PairBound (p * q) (p * r) (q * r) m = k186PairWindowBound (Real.log n) m := by
   have hp : p.Prime := Fact.out
   have hq : q.Prime := Fact.out
@@ -2183,8 +2210,8 @@ theorem k186_pair_window_bound_eq {n m p q r : ℕ} [Fact p.Prime] [Fact q.Prime
     AnalyticNumberTheory.DirichletLFunction.characterMangoldt_budget_of_log_le hpr,
     AnalyticNumberTheory.DirichletLFunction.characterMangoldt_budget_of_log_le hqr]
   rw [hprod]
-  simp only [Nat.cast_mul, Real.log_mul (mul_ne_zero hp₀ hq₀) hr₀,
-    Real.log_mul hp₀ hq₀, Real.log_mul hp₀ hr₀, Real.log_mul hq₀ hr₀]
+  simp only [Nat.cast_mul, Real.log_mul (mul_ne_zero hp₀ hq₀) hr₀, Real.log_mul hp₀ hq₀,
+    Real.log_mul hp₀ hr₀, Real.log_mul hq₀ hr₀]
   ring
 
 /-- Intersect the lower bounds propagated from selected checkpoints in the sampling window
@@ -2212,8 +2239,8 @@ noncomputable def k186CellUpper (L X : ℝ) (a b : ℕ) : ℝ :=
 
 /-- A single selected left checkpoint yields both constants for its entire block.
 The clamping at X preserves these comparisons on either side of the trial cutoff. -/
-private theorem k186_cell_envelopes (L X : ℝ) {N a b m : ℕ} {K : Finset ℕ}
-    (hK : a ∈ K) (hab : a ≤ m) (hmb : m ≤ b) (hbN : b ≤ N) :
+private theorem k186_cell_envelopes (L X : ℝ) {N a b m : ℕ} {K : Finset ℕ} (hK : a ∈ K)
+    (hab : a ≤ m) (hmb : m ≤ b) (hbN : b ≤ N) :
     k186CellLower L X a b ≤ k186LowerEnvelope X (k186GRHLower L X N K) m ∧
       k186UpperEnvelope X (k186GRHUpper L X N K) m ≤ k186CellUpper L X a b := by
   have hψ₁ := Chebyshev.psi_mono (Nat.cast_le.mpr hab)
@@ -2222,23 +2249,26 @@ private theorem k186_cell_envelopes (L X : ℝ) {N a b m : ℕ} {K : Finset ℕ}
   have hθ₂ := Chebyshev.theta_mono (Nat.cast_le.mpr hmb)
   by_cases hx : (m : ℝ) ≤ X
   · have haX := (Nat.cast_le.mpr hab).trans hx
-    simp only [k186CellLower, k186CellUpper, k186LowerEnvelope, k186UpperEnvelope,
-      ite_eq_left haX, ite_eq_left hx]
+    simp only [k186CellLower, k186CellUpper, k186LowerEnvelope, k186UpperEnvelope, ite_eq_left haX,
+      ite_eq_left hx]
     exact ⟨by linarith only [hψ₁, hθ₁, hθ₂], by linarith only [hψ₂]⟩
   · have hj : a ∈ insert m (K.filter (· ≤ N)) :=
       Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨hK, hab.trans (hmb.trans hbN)⟩)
-    have h₁ : k186CheckpointLower X (fun j ↦ -k186PairWindowBound L j) a m ≤
-        k186GRHLower L X N K m :=
+    have h₁ :
+      k186CheckpointLower X (fun j ↦ -k186PairWindowBound L j) a m ≤ k186GRHLower L X N K m :=
       Finset.le_sup' (fun j ↦ k186CheckpointLower X (fun i ↦ -k186PairWindowBound L i) j m) hj
-    have h₂ : k186GRHUpper L X N K m ≤
-        k186CheckpointUpper X (k186PairWindowBound L) a m := Finset.inf'_le _ hj
+    have h₂ : k186GRHUpper L X N K m ≤ k186CheckpointUpper X (k186PairWindowBound L) a m :=
+      Finset.inf'_le _ hj
     dsimp only [k186CheckpointLower, k186CheckpointUpper] at h₁ h₂
     rw [ite_eq_left hab] at h₁ h₂
     simp only [k186LowerEnvelope, k186UpperEnvelope, ite_eq_right hx]
-    exact ⟨(show k186CellLower L X a b ≤ k186GRHLower L X N K m by
-        dsimp only [k186CellLower]; linarith only [h₁, hψ₁, hθ₂]).trans (le_max_left _ _),
-      (min_le_left _ _).trans (show k186GRHUpper L X N K m ≤ k186CellUpper L X a b by
-        dsimp only [k186CellUpper]; linarith only [h₂, hψ₂])⟩
+    exact
+      ⟨(show k186CellLower L X a b ≤ k186GRHLower L X N K m by
+              dsimp only [k186CellLower]; linarith only [h₁, hψ₁, hθ₂]).trans
+          (le_max_left _ _),
+        (min_le_left _ _).trans
+          (show k186GRHUpper L X N K m ≤ k186CellUpper L X a b by
+            dsimp only [k186CellUpper]; linarith only [h₂, hψ₂])⟩
 
 /-- On cells with a sign certificate for the slope polynomial, the GRH Abel lower bound
 uses endpoint weights and principal mass increments. Each left endpoint is a checkpoint. -/
@@ -2247,8 +2277,10 @@ theorem k186_grh_abel_of_cells {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (
     (hdis : (↑J : Set ι).PairwiseDisjoint (fun j ↦ Finset.Ico (a j) (b j)))
     (hcover : J.biUnion (fun j ↦ Finset.Ico (a j) (b j)) = Finset.Ioc 0 (N - 1))
     (hends : ∀ j ∈ J, a j ≤ b j ∧ b j ≤ N)
-    (hsign : ∀ j ∈ J, ∀ z ∈ Set.Icc (k186SampleLog X (b j)) (k186SampleLog X (a j)),
-      if up j then k186SampleSlope.eval z ≤ 0 else 0 ≤ k186SampleSlope.eval z) :
+    (hsign :
+      ∀ j ∈ J,
+        ∀ z ∈ Set.Icc (k186SampleLog X (b j)) (k186SampleLog X (a j)),
+          if up j then k186SampleSlope.eval z ≤ 0 else 0 ≤ k186SampleSlope.eval z) :
     let K := J.image a
     let A := k186LowerEnvelope X (k186GRHLower L X N K)
     let B := k186UpperEnvelope X (k186GRHUpper L X N K)
@@ -2260,16 +2292,17 @@ theorem k186_grh_abel_of_cells {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (
   apply k186_abel_lower_of_cells X N A B J a b C hdis hcover
   intro j hj
   have hbound (m : ℕ) (hm : m ∈ Finset.Ico (a j) (b j)) :=
-    k186_cell_envelopes L X (Finset.mem_image.mpr ⟨j, hj, rfl⟩ : a j ∈ K)
-      (Finset.mem_Ico.mp hm).1 (Finset.mem_Ico.mp hm).2.le (hends j hj).2
+    k186_cell_envelopes L X (Finset.mem_image.mpr ⟨j, hj, rfl⟩ : a j ∈ K) (Finset.mem_Ico.mp hm).1
+      (Finset.mem_Ico.mp hm).2.le (hends j hj).2
   have hpos (m : ℕ) (hm : m ∈ Finset.Ico (a j) (b j)) : 0 < m :=
     (Finset.mem_Ioc.mp (hcover ▸ Finset.mem_biUnion.mpr ⟨j, hj, hm⟩)).1
   have hdir (m : ℕ) (hm : m ∈ Finset.Ico (a j) (b j)) :
-      if up j then k186SampleWeight X m ≤ k186SampleWeight X (m + 1)
-      else k186SampleWeight X (m + 1) ≤ k186SampleWeight X m := by
+    if up j then k186SampleWeight X m ≤ k186SampleWeight X (m + 1)
+    else k186SampleWeight X (m + 1) ≤ k186SampleWeight X m := by
     obtain ⟨ham, hmb⟩ := Finset.mem_Ico.mp hm
     have ha := hpos (a j) (Finset.mem_Ico.mpr ⟨le_rfl, ham.trans_lt hmb⟩)
-    have hsub : Set.Icc (k186SampleLog X (m + 1)) (k186SampleLog X m) ⊆
+    have hsub :
+      Set.Icc (k186SampleLog X (m + 1)) (k186SampleLog X m) ⊆
         Set.Icc (k186SampleLog X (b j)) (k186SampleLog X (a j)) :=
       Set.Icc_subset_Icc (k186_sample_log_antitone hX (Nat.succ_pos m) hmb)
         (k186_sample_log_antitone hX ha ham)
@@ -2281,17 +2314,20 @@ theorem k186_grh_abel_of_cells {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (
       exact h.2 fun z hz ↦ by simpa only [ite_eq_right hUp] using hsign j hj z (hsub hz)
   refine ⟨(hends j hj).1, ?_⟩
   by_cases h : up j = true
-  · exact Or.inl fun m hm ↦ ⟨by simpa only [h, ite_true] using hdir m hm,
-      by simpa only [C, h, ite_true] using (hbound m hm).2⟩
-  · exact Or.inr fun m hm ↦ ⟨by simpa only [ite_eq_right h] using hdir m hm,
-      by simpa only [C, ite_eq_right h] using (hbound m hm).1⟩
+  · exact
+      Or.inl fun m hm ↦
+        ⟨by simpa only [h, ite_true] using hdir m hm, by
+          simpa only [C, h, ite_true] using (hbound m hm).2⟩
+  · exact
+      Or.inr fun m hm ↦
+        ⟨by simpa only [ite_eq_right h] using hdir m hm, by
+          simpa only [C, ite_eq_right h] using (hbound m hm).1⟩
 
 /-- Bound the damped slope on a cell using the absolute coefficients after translation
 to its left endpoint. This cap requires no isolation of polynomial roots. -/
 noncomputable def k186SampleDerivCap (l u : ℝ) : ℝ :=
   let Q := k186SampleSlope.comp (Polynomial.X + Polynomial.C l)
-  Real.exp (-(9 / 4 : ℝ) * l) *
-    ∑ i ∈ Finset.range (Q.natDegree + 1), |Q.coeff i| * (u - l) ^ i
+  Real.exp (-(9 / 4 : ℝ) * l) * ∑ i ∈ Finset.range (Q.natDegree + 1), |Q.coeff i| * (u - l) ^ i
 
 /-- The translated coefficient cap bounds the absolute derivative on the entire cell. -/
 theorem k186_sample_deriv_cap {l u z : ℝ} (hz : z ∈ Set.Icc l u) :
@@ -2302,21 +2338,19 @@ theorem k186_sample_deriv_cap {l u z : ℝ} (hz : z ∈ Set.Icc l u) :
       sub_add_cancel]
   have he : Real.exp (-(9 / 4 : ℝ) * z) ≤ Real.exp (-(9 / 4 : ℝ) * l) :=
     Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hz.1 (by norm_num only))
-  have hp : |Q.eval (z - l)| ≤
-      ∑ i ∈ Finset.range (Q.natDegree + 1), |Q.coeff i| * (u - l) ^ i := by
+  have hp : |Q.eval (z - l)| ≤ ∑ i ∈ Finset.range (Q.natDegree + 1), |Q.coeff i| * (u - l) ^ i := by
     rw [Polynomial.eval_eq_sum_range]
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun i _ ↦ ?_))
     have hz₀ : 0 ≤ z - l := sub_nonneg.mpr hz.1
     rw [abs_mul, abs_of_nonneg (pow_nonneg hz₀ _)]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz₀ (sub_le_sub_right hz.2 _) _)
-      (abs_nonneg _)
+    exact
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz₀ (sub_le_sub_right hz.2 _) _) (abs_nonneg _)
   exact mul_le_mul he (hQ ▸ hp) (abs_nonneg _) (Real.exp_nonneg _)
 
 /-- An explicit Abel lower bound using derivative magnitude caps on arbitrary cells.
 The translated coefficient cap applies even when a cell contains a root of the slope. -/
 theorem k186_grh_abel_of_variation {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (J : Finset ι)
-    (a b : ι → ℕ)
-    (hdis : (↑J : Set ι).PairwiseDisjoint (fun j ↦ Finset.Ico (a j) (b j)))
+    (a b : ι → ℕ) (hdis : (↑J : Set ι).PairwiseDisjoint (fun j ↦ Finset.Ico (a j) (b j)))
     (hcover : J.biUnion (fun j ↦ Finset.Ico (a j) (b j)) = Finset.Ioc 0 (N - 1))
     (hends : ∀ j ∈ J, 0 < a j ∧ a j ≤ b j ∧ b j ≤ N) :
     let K := J.image a
@@ -2329,59 +2363,65 @@ theorem k186_grh_abel_of_variation {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : �
       let zb := k186SampleLog X (b j)
       let V := Real.exp (-5) / X * k186SampleDerivCap zb za * (za - zb)
       (k186SampleWeight X (b j) - k186SampleWeight X (a j)) * ((l + u) / 2) + V * (|u - l| / 2)
-    k186SampleWeight X N * (if 0 ≤ k186SampleWeight X N then A N else B N) -
-        ∑ j ∈ J, C j ≤ k186AbelLower X N A B := by
+    k186SampleWeight X N * (if 0 ≤ k186SampleWeight X N then A N else B N) - ∑ j ∈ J, C j ≤
+      k186AbelLower X N A B := by
   intro K A B C
   dsimp only [k186AbelLower]
   rw [← hcover, Finset.sum_biUnion hdis]
   apply sub_le_sub_left (Finset.sum_le_sum ?_)
   intro j hj
   obtain ⟨ha, hab, hb⟩ := hends j hj
-  exact k186_abel_cell_variation X hab A B _ _ _
-    (k186_cell_variation hX ha hab (fun _ hz ↦ k186_sample_deriv_cap hz)) (fun m hm ↦
-      k186_cell_envelopes L X (Finset.mem_image.mpr ⟨j, hj, rfl⟩ : a j ∈ K)
-        (Finset.mem_Ico.mp hm).1 (Finset.mem_Ico.mp hm).2.le hb)
+  exact
+    k186_abel_cell_variation X hab A B _ _ _
+      (k186_cell_variation hX ha hab (fun _ hz ↦ k186_sample_deriv_cap hz))
+      (fun m hm ↦
+        k186_cell_envelopes L X (Finset.mem_image.mpr ⟨j, hj, rfl⟩ : a j ∈ K)
+          (Finset.mem_Ico.mp hm).1 (Finset.mem_Ico.mp hm).2.le hb)
 
 /-- The intersection of the explicit checkpoint bounds controls both sides needed by Abel
 summation. The initial principal prefix supplies every checkpoint at or below X. -/
 private theorem k186_grh_checkpoint_bounds {u v w N : ℕ} {a : DirichletCharacter ℂ u}
-    {b : DirichletCharacter ℂ v} {d : DirichletCharacter ℂ w}
-    {L X : ℝ} (hX : 0 ≤ X) (K : Finset ℕ)
+    {b : DirichletCharacter ℂ v} {d : DirichletCharacter ℂ w} {L X : ℝ} (hX : 0 ≤ X) (K : Finset ℕ)
     (hgrh : ∀ j ≤ N, X < (j : ℝ) → |k186PairMangoldt a b d j| ≤ k186PairWindowBound L j)
-    (heq : ∀ m ≤ N, k186MangoldtPrefix a b d X m = k186PairMangoldt a b d m)
-    {m : ℕ} (hm : m ≤ N) (ht : X < (m : ℝ)) :
+    (heq : ∀ m ≤ N, k186MangoldtPrefix a b d X m = k186PairMangoldt a b d m) {m : ℕ} (hm : m ≤ N)
+    (ht : X < (m : ℝ)) :
     (0 < k186AbelCoeff X N m → k186GRHLower L X N K m ≤ k186PairMangoldt a b d m) ∧
       (k186AbelCoeff X N m < 0 → k186PairMangoldt a b d m ≤ k186GRHUpper L X N K m) := by
   have hj (j : ℕ) (hjk : j ∈ insert m (K.filter (· ≤ N))) : j ≤ N :=
     (Finset.mem_insert.mp hjk).elim (fun hjm ↦ hjm ▸ hm) (fun h ↦ (Finset.mem_filter.mp h).2)
   have hbnd (j : ℕ) (hjk : j ∈ insert m (K.filter (· ≤ N))) :=
-    k186_pair_bounds_from_checkpoints a b d hX (fun _ ↦ j)
-      (fun i ↦ -k186PairWindowBound L i) (k186PairWindowBound L) heq
-      (fun _ _ _ _ ↦ ⟨hj j hjk, fun h ↦
-        let hjbound := abs_le.mp (hgrh j (hj j hjk) h)
-        ⟨fun _ ↦ hjbound.1, fun _ ↦ hjbound.2⟩⟩) m hm ht
-  exact ⟨fun h ↦ Finset.sup'_le _ _ (fun j hjk ↦ (hbnd j hjk).1 h),
-    fun h ↦ Finset.le_inf' _ _ (fun j hjk ↦ (hbnd j hjk).2 h)⟩
+    k186_pair_bounds_from_checkpoints a b d hX (fun _ ↦ j) (fun i ↦ -k186PairWindowBound L i)
+      (k186PairWindowBound L) heq
+      (fun _ _ _ _ ↦
+        ⟨hj j hjk, fun h ↦
+          let hjbound := abs_le.mp (hgrh j (hj j hjk) h)
+          ⟨fun _ ↦ hjbound.1, fun _ ↦ hjbound.2⟩⟩)
+      m hm ht
+  exact
+    ⟨fun h ↦ Finset.sup'_le _ _ (fun j hjk ↦ (hbnd j hjk).1 h), fun h ↦
+      Finset.le_inf' _ _ (fun j hjk ↦ (hbnd j hjk).2 h)⟩
 
 /-- Under GRH, a single explicit scalar Abel inequality suffices for the far K186 witness.
 The inequality only uses the input logarithm, and the factors are supplied internally. -/
 theorem k186_witness_of_grh_abel :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ (_hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n : ℕ}
-        (_hn : 1 < n) (_ho : Odd n) (_hu : UniformKorseltTriple n)
-        {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
-        (_htarget :
-          (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
-        (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
-        let L := Real.log n
-        let X := c * L ^ 2
-        let N := ⌊X ^ 2 * Real.exp 10⌋₊
-        ∀ (K : Finset ℕ), 60 ≤ Real.log X →
-          let A := k186LowerEnvelope X (k186GRHLower L X N K)
-          let B := k186UpperEnvelope X (k186GRHUpper L X N K)
-          ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
-            k186AbelLower X N A B →
-          HasRejectingPrime n X := by
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ (_hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n : ℕ} (_hn : 1 < n)
+          (_ho : Odd n) (_hu : UniformKorseltTriple n) {c η S C₃ : ℝ}
+          (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let N := ⌊X ^ 2 * Real.exp 10⌋₊
+          ∀ (K : Finset ℕ),
+            60 ≤ Real.log X →
+              let A := k186LowerEnvelope X (k186GRHLower L X N K)
+              let B := k186UpperEnvelope X (k186GRHUpper L X N K)
+              ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                  k186AbelLower X N A B →
+                HasRejectingPrime n X := by
   obtain ⟨C, hC, hw⟩ := k186_witness_of_pair_envelopes
   refine ⟨C, hC, ?_⟩
   intro hg n hn ho hu c η S C₃ hlarge hC₃ htarget hstart L X N K hx A B hab
@@ -2399,22 +2439,25 @@ theorem k186_witness_of_grh_abel :
   have hpow : (2 : ℝ) ^ 24 ≤ Real.exp (24 : ℝ) := by
     calc
       _ ≤ Real.exp 1 ^ 24 := pow_le_pow_left₀ (by norm_num only) h₂ 24
-      _ = _ := by rw [← Real.exp_natCast_mul]; norm_num only [Nat.cast_ofNat, mul_one]
+      _ = _ := by
+        rw [← Real.exp_natCast_mul]; norm_num only [Nat.cast_ofNat, mul_one]
   obtain ⟨hu₂, hv₂, hw₂, ha, hb, hd, hsmall⟩ :=
     pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
   have heq (m : ℕ) (hm : m ≤ N) :=
     k186_prefix_eq_pair_mangoldt hu hprod hp hq hr (by linarith only [hlarge]) hc.le hc₁
       (hle 10 (by norm_num only)) ((Nat.cast_le.mpr hm).trans (Nat.floor_le (by positivity))) hsmall
   have hbound (j : ℕ) (hj : j ≤ N) (hXj : X < (j : ℝ)) :
-      |k186PairMangoldt (NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq))
-        (NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr))
-        (NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)) j| ≤
-          k186PairWindowBound L j := by
+    |k186PairMangoldt (NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq))
+          (NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr))
+          (NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)) j| ≤
+      k186PairWindowBound L j := by
     have hj₀ : 0 < j := Nat.cast_pos.mp (hX.trans hXj)
-    rw [← k186_pair_window_bound_eq hu hprod (by linarith only [hlarge]) ⟨hc.le, hc₁⟩ hj₀
-      ((Nat.cast_le.mpr hj).trans (Nat.floor_le (by positivity)))]
-    exact k186_pair_abs_le_GRH hg ⟨hu₂, ha.1, ha.2.1⟩ ⟨hv₂, hb.1, hb.2.1⟩ ⟨hw₂, hd.1, hd.2.1⟩
-      ((hpow.trans (hle 24 (by norm_num only))).trans hXj.le)
+    rw [←
+      k186_pair_window_bound_eq hu hprod (by linarith only [hlarge]) ⟨hc.le, hc₁⟩ hj₀
+        ((Nat.cast_le.mpr hj).trans (Nat.floor_le (by positivity)))]
+    exact
+      k186_pair_abs_le_GRH hg ⟨hu₂, ha.1, ha.2.1⟩ ⟨hv₂, hb.1, hb.2.1⟩ ⟨hw₂, hd.1, hd.2.1⟩
+        ((hpow.trans (hle 24 (by norm_num only))).trans hXj.le)
   exact ⟨_, _, fun _ hm ht ↦ k186_grh_checkpoint_bounds hX.le K hbound heq hm ht, hab⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
