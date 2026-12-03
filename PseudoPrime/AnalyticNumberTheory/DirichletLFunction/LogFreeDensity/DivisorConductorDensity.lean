@@ -655,39 +655,94 @@ theorem primitive_linear_height {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 73 / 1
       all_goals exact hB
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, hc, nsmul_eq_mul]
 
+/-- The number of primitive nonprincipal characters at conductor d.
+These are precisely the characters contributing to the primitive height ledger. -/
+noncomputable def primitiveHeightCharacterCount (d : ℕ) : ℕ := by
+  classical exact (Finset.univ.filter fun χ : DirichletCharacter ℂ d ↦ χ ≠ 1 ∧ χ.IsPrimitive).card
+
+/-- Restricting the character count to primitive nonprincipal characters
+can only reduce the totient bound. -/
+theorem primitive_height_character_count_le (d : ℕ) [NeZero d] :
+    primitiveHeightCharacterCount d ≤ d.totient := by
+  classical
+  unfold primitiveHeightCharacterCount
+  exact
+    (Finset.card_filter_le _ _).trans_eq
+      (by
+        rw [Finset.card_univ, ← Nat.card_eq_fintype_card,
+          DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity])
+
+/-- Sum a uniform character-rectangle estimate over the contributing primitive characters. -/
+private theorem primitive_height_of_character {M J : ℕ} (j : Fin M) {σ k : ℝ}
+    (hcount :
+      ∀ {χ : DirichletCharacter ℂ (j.val + 1)} (hχ : χ ≠ 1),
+        1 < j.val + 1 →
+          completedZeroCount χ hχ σ J ≤
+            k * (J : ℝ) * (Real.log (19 * ((j.val + 1 : ℕ) : ℝ) * J) / Real.log (30 / 29))) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤
+      (primitiveHeightCharacterCount d : ℝ) *
+        (k * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))) := by
+  classical
+  intro d
+  let B := k * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))
+  calc
+    _ ≤ ∑ χ : DirichletCharacter ℂ d, if χ ≠ 1 ∧ χ.IsPrimitive then B else 0 := by
+      unfold primitiveHeightZeros
+      apply Finset.sum_le_sum
+      intro χ _
+      by_cases hχ : χ ≠ 1
+      · by_cases hp : χ.IsPrimitive
+        · simp only [dite_eq_left hχ, dite_eq_left hp, ite_eq_left (And.intro hχ hp)]
+          have hd : 1 < d := by
+            by_contra! h
+            have he : d = 1 := Nat.le_antisymm h (Nat.succ_pos _)
+            have hs : Subsingleton (DirichletCharacter ℂ d) := he ▸ inferInstance
+            exact hχ (Subsingleton.elim _ _)
+          exact hcount hχ hd
+        · rw [dite_eq_left hχ, dite_eq_right hp, ite_eq_right (fun h ↦ hp h.2)]
+      · rw [dite_eq_right hχ, ite_eq_right (fun h ↦ hχ h.1)]
+    _ = _ := by
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+      rfl
+
+/-- Sum the fifth-radius rectangle bound over precisely the contributing characters. -/
+theorem left_primitive_height_exact {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)
+    (hJ : 0 < J) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤
+      (primitiveHeightCharacterCount d : ℝ) *
+        (5 * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))) :=
+  primitive_height_of_character j (fun hχ hd ↦ left_rectangle_linear_height hd hχ hlo hhi hJ)
+
+/-- Sum the fourth-radius rectangle bound over precisely the contributing characters. -/
+theorem right_primitive_height_exact {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 73 / 125 ≤ σ)
+    (hhi : σ ≤ 1) (hJ : 0 < J) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤
+      (primitiveHeightCharacterCount d : ℝ) *
+        (4 * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))) :=
+  primitive_height_of_character j (fun hχ hd ↦ rectangle_linear_height hd hχ hlo hhi hJ)
+
 /-- Sum the fifth-radius rectangle bound over all primitive characters of a conductor. -/
 theorem left_primitive_linear_height {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)
     (hJ : 0 < J) :
     let d := j.val + 1
     primitiveHeightZeros M j σ J ≤
       (d.totient : ℝ) * (5 * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))) := by
-  classical
   intro d
-  let B := 5 * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))
-  have hd : 0 < d := Nat.succ_pos _
-  have h₁ : 1 ≤ 19 * (d : ℝ) * J := by
-    calc
-      1 ≤ 19 * (1 : ℝ) * 1 := by norm_num only
-      _ ≤ _ := by gcongr <;> exact_mod_cast ‹_›
-  have hB : 0 ≤ B :=
-    mul_nonneg (by positivity)
-      (div_nonneg (Real.log_nonneg h₁) (Real.log_pos (by norm_num only)).le)
-  have hc : Fintype.card (DirichletCharacter ℂ d) = d.totient := by
-    rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
-  unfold primitiveHeightZeros
-  calc
-    _ ≤ ∑ _χ : DirichletCharacter ℂ d, B := by
-      apply Finset.sum_le_sum
-      intro χ _
-      split_ifs with hχ hp
-      · have hq : 1 < d := by
-          by_contra! h
-          have he : d = 1 := Nat.le_antisymm h hd
-          have hi : Subsingleton (DirichletCharacter ℂ d) := he ▸ inferInstance
-          exact hχ (Subsingleton.elim _ _)
-        exact left_rectangle_linear_height hq hχ hlo hhi hJ
-      all_goals exact hB
-    _ = _ := by rw [Finset.sum_const, Finset.card_univ, hc, nsmul_eq_mul]
+  have : NeZero d := ⟨(Nat.succ_pos j.val).ne'⟩
+  have hB : 0 ≤ 5 * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29)) := by
+    have hbase : 1 ≤ 19 * (d : ℝ) * J :=
+      one_le_mul_of_one_le_of_one_le
+        (one_le_mul_of_one_le_of_one_le (by norm_num only) (Nat.one_le_cast.mpr (Nat.succ_pos _)))
+        (Nat.one_le_cast.mpr hJ)
+    exact
+      mul_nonneg (by positivity)
+        (div_nonneg (Real.log_nonneg hbase) (Real.log_pos (by norm_num only)).le)
+  exact
+    (left_primitive_height_exact j hlo hhi hJ).trans
+      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (primitive_height_character_count_le d)) hB)
 
 /-- Up to any dyadic height, a packet supported on the conductor indices I has linear
 cumulative count. Each represented character costs a single common logarithmic factor. -/
