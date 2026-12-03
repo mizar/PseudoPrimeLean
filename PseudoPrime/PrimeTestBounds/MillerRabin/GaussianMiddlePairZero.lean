@@ -44,7 +44,7 @@ public theorem middle_k141_pair_zero_lower
                 ((middleK141Kernel ^ 2).coeff (31 - i) : ℂ) *
                   (K i).oscillatingZeroTerm χ (Real.exp x) γ)).re
     let G :=
-      23 / 100 -
+      k141GammaCap z -
           κ *
             (Real.exp (-(1 / 2) * z) * (middleK141Kernel.eval₂ (Rat.castHom ℝ) (a - 1 / 2)) ^ 2 /
               (a - 1 / 2) ^ 32) -
@@ -52,7 +52,7 @@ public theorem middle_k141_pair_zero_lower
             (Real.exp (-(5 / 2) * z) * (middleK141Kernel.eval₂ (Rat.castHom ℝ) (-(1 / 2))) ^ 2 /
               (-(1 / 2) : ℝ) ^ 32) +
         1 / 10 ^ 6
-    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (61 / 1000) * (x / 2) ^ 2 - 76739 / 10 ^ 6 +
+    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (53 / 1000) * (x / 2) ^ 2 - 76739 / 10 ^ 6 +
           Real.exp (-a * x) * E.eval x -
         (2 * Real.log n) * (κ * Real.exp (-a * z)) * B.eval z -
         3 * G ≤

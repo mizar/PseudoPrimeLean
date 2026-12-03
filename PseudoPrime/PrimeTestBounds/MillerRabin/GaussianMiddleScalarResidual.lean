@@ -111,7 +111,7 @@ public theorem middle_k141_direct_residual_of_pass
   refine direct_middle_residual_le (b := b) (κ := κ) hx ?_
   dsimp only at h
   dsimp only [a, b, z, κ, B, M, P, E, G]
-  nlinarith only [h]
+  nlinarith only [h, sq_nonneg x, k141_gamma_cap_le (x + 7 / 2)]
 
 /-- For K156, passage at the direct cutoff bounds the residual in the coordinate
 used for the middle interval certificates. The pole and Euler costs retain their signs. -/

@@ -32,7 +32,7 @@ public theorem middle_k141_gamma_contour_cap {x : ℝ} (hx : 20 ≤ x) (hx' : x 
     κ *
         ((D * (∫ t : ℝ, logDeriv Complex.Gammaℝ (r t + 1 / 2) * W (r t))).re +
           (D * (∫ t : ℝ, logDeriv Complex.Gammaℝ (1 / 2 - l t) * W (l t))).re) ≤
-      23 / 100 -
+      k141GammaCap z -
           κ *
             (Real.exp (-(1 / 2) * z) * (middleK141Kernel.eval₂ (Rat.castHom ℝ) (a - 1 / 2)) ^ 2 /
               (a - 1 / 2) ^ 32) -

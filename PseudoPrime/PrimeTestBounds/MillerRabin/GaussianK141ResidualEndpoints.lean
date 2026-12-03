@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleCurvatureCheck
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleRange
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK141LowerCharge
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleGammaUniform
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailBudget
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleResidualProfile
 
@@ -24,10 +25,46 @@ private def costRows : MiddleIntRow × MiddleIntRow :=
 private theorem cost_rows_pos : 0 < costRows.1.den ∧ 0 < costRows.2.den := by
   exact middle_input_rows_pos BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
 
-/-- The K141 endpoint residue computed at local offset `u / 2`. -/
-private def endpointValue (u : ℤ) (j k l : ℕ) : ℚ :=
+/-- The K141 endpoint residue computed at local offset `u / d`. -/
+private def endpointValueAt (u : ℤ) (d j k l : ℕ) : ℚ :=
   middleEndpointLower (7215924929 / 10 ^ 10 - 3 / 8 / (519674416 / 10 ^ 9)) (61 / 1000)
-    ((u : ℚ) / 2 + 20) (middleRowUpper costRows.1 31 u 2) (middleRowUpper costRows.2 31 u 2) j k l
+    ((u : ℚ) / d + 20) (middleRowUpper costRows.1 31 u d) (middleRowUpper costRows.2 31 u d) j k l
+
+/-- The rational K141 endpoint computation transfers to its analytic residual. -/
+private theorem endpoint_le_at (u : ℤ) (d j k l : ℕ) (hd : 0 < d)
+    (hj : (j : ℝ) / 80 = ((u : ℝ) / d + 20) / 2) (hk : (k : ℝ) / 80 = 2 * ((u : ℝ) / d + 20))
+    (hl : (l : ℝ) / 80 = (2 - 1 / 2) * ((u : ℝ) / d + 20)) (hkp : 0 < middleTailExpDen k)
+    (hlp : 0 < middleTailExpDen l) :
+    (endpointValueAt u d j k l : ℝ) ≤
+      gaussianMidResidual (7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale) 0 (61 / 1000)
+        (middleResidualRates 2)
+        (middleRatProfiles 2 (7 / 2) (middleK141Scale : ℝ) (middleK141Profile.map (Rat.castHom ℝ))
+          ((middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)))
+        ((u : ℝ) / d + 20) := by
+  have hi :=
+    middle_input_rows_eval BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
+      (by decide) ((u : ℝ) / d)
+  norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] at hi
+  have hu := middle_row_upper_le costRows.1 31 u d cost_rows_pos.1 (Int.natCast_pos.mpr hd) hi.1
+  have hv := middle_row_upper_le costRows.2 31 u d cost_rows_pos.2 (Int.natCast_pos.mpr hd) hi.2
+  have hU : 0 ≤ middleRowUpper costRows.1 31 u d :=
+    div_nonneg (Int.cast_nonneg_iff.mpr (le_max_left _ _))
+      (Int.cast_nonneg_iff.mpr cost_rows_pos.1.le)
+  have hV : 0 ≤ middleRowUpper costRows.2 31 u d :=
+    div_nonneg (Int.cast_nonneg_iff.mpr (le_max_left _ _))
+      (Int.cast_nonneg_iff.mpr cost_rows_pos.2.le)
+  have hx : (((u : ℚ) / d + 20 : ℚ) : ℝ) = (u : ℝ) / d + 20 := by
+    simp only [Rat.cast_add, Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast, Rat.cast_ofNat]
+  have h :=
+    middle_endpoint_lower_le (7215924929 / 10 ^ 10 - 3 / 8 / (519674416 / 10 ^ 9)) (61 / 1000)
+      ((u : ℚ) / d + 20) _ _ 2 _ j k l (by decide +kernel) hU hV (hx ▸ hj) (hx ▸ hk) (hx ▸ hl) hkp
+      hlp (hx ▸ hu) (hx ▸ hv)
+  simpa only [endpointValueAt, hx, Rat.cast_sub, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
+    gaussianDirectScale, middleK141Profile] using h
+
+/-- The half-integer specialization used by the original K141 cells. -/
+private abbrev endpointValue (u : ℤ) (j k l : ℕ) : ℚ :=
+  endpointValueAt u 2 j k l
 
 /-- The rational K141 endpoint computation transfers to its analytic residual. -/
 private theorem endpoint_le (u : ℤ) (j k l : ℕ) (hj : (j : ℝ) / 80 = ((u : ℝ) / 2 + 20) / 2)
@@ -39,27 +76,8 @@ private theorem endpoint_le (u : ℤ) (j k l : ℕ) (hj : (j : ℝ) / 80 = ((u :
         (middleResidualRates 2)
         (middleRatProfiles 2 (7 / 2) (middleK141Scale : ℝ) (middleK141Profile.map (Rat.castHom ℝ))
           ((middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)))
-        ((u : ℝ) / 2 + 20) := by
-  have hi :=
-    middle_input_rows_eval BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
-      (by decide) ((u : ℝ) / 2)
-  norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] at hi
-  have hu := middle_row_upper_le costRows.1 31 u 2 cost_rows_pos.1 (by decide) hi.1
-  have hv := middle_row_upper_le costRows.2 31 u 2 cost_rows_pos.2 (by decide) hi.2
-  have hU : 0 ≤ middleRowUpper costRows.1 31 u 2 :=
-    div_nonneg (Int.cast_nonneg_iff.mpr (le_max_left _ _))
-      (Int.cast_nonneg_iff.mpr cost_rows_pos.1.le)
-  have hV : 0 ≤ middleRowUpper costRows.2 31 u 2 :=
-    div_nonneg (Int.cast_nonneg_iff.mpr (le_max_left _ _))
-      (Int.cast_nonneg_iff.mpr cost_rows_pos.2.le)
-  have hx : (((u : ℚ) / 2 + 20 : ℚ) : ℝ) = (u : ℝ) / 2 + 20 := by
-    simp only [Rat.cast_add, Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat]
-  have h :=
-    middle_endpoint_lower_le (7215924929 / 10 ^ 10 - 3 / 8 / (519674416 / 10 ^ 9)) (61 / 1000)
-      ((u : ℚ) / 2 + 20) _ _ 2 _ j k l (by decide +kernel) hU hV (hx ▸ hj) (hx ▸ hk) (hx ▸ hl) hkp
-      hlp (hx ▸ hu) (hx ▸ hv)
-  simpa only [endpointValue, hx, Rat.cast_sub, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
-    gaussianDirectScale, middleK141Profile] using h
+        ((u : ℝ) / 2 + 20) :=
+  endpoint_le_at u 2 j k l (by decide) hj hk hl hkp hlp
 
 /-- The three outward K141 endpoint comparisons have a common lower bound. -/
 private theorem endpoint_checks :
@@ -260,6 +278,155 @@ private theorem k141_transition_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (22 : 
         hc (fun t _ ↦ hf t) (fun t _ ↦ hg t) hcurv hh₁ hh₂
     linarith only [he]
 
+/-- Bound the residual on the short cell from 23 to 461/20. -/
+private theorem k141_short_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) (461 / 20)) :
+    -1511 / 100 ≤
+      gaussianMidResidual (7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale) 0 (61 / 1000)
+        (middleResidualRates 2) k141Profiles x := by
+  let s : ℝ := 7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale
+  let f := gaussianMidResidual s 0 (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hf := gaussian_mid_residual_deriv s 0 (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hg := gaussian_mid_residual_curv s (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hc : ContinuousOn f (Set.Icc (23 : ℝ) (461 / 20)) := fun t _ ↦
+    (hf t).continuousAt.continuousWithinAt
+  have hleft :=
+    endpoint_le 6 920 3680 2760 (by norm_num only) (by norm_num only) (by norm_num only)
+      (by decide +kernel) (by decide +kernel)
+  have hright :=
+    endpoint_le_at 122 40 922 3688 2766 (by decide) (by norm_num only) (by norm_num only)
+      (by norm_num only) (by decide +kernel) (by decide +kernel)
+  have hl :=
+    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-151 / 10 : ℚ) ≤ endpointValue 6 920 3680 2760)
+  have hr :=
+    (Rat.cast_le (K := ℝ)).mpr
+      (by decide +kernel : (-151 / 10 : ℚ) ≤ endpointValueAt 122 40 922 3688 2766)
+  have hl' : -151 / 10 ≤ f 23 := by
+    dsimp only [f, s, k141Profiles]
+    norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat] at hl hleft ⊢
+    exact hl.trans hleft
+  have hr' : -151 / 10 ≤ f (461 / 20) := by
+    dsimp only [f, s, k141Profiles]
+    norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat,
+      Nat.cast_ofNat] at hr hright ⊢
+    exact hr.trans hright
+  have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (23 : ℝ) (461 / 20)) := by
+    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by
+      exact_mod_cast (show curvatureValue 7 3680 2760 ≤ 2 by decide +kernel)
+    exact
+      (curvature_le 7 3680 2760 (by decide) (by linarith only [ht.1]) ht.1.le
+            (by
+              norm_num only [Int.cast_ofNat]; linarith only [ht.2])
+            (by norm_num only) (by norm_num only) (by decide +kernel) (by decide +kernel)).trans
+        hk
+  have he :=
+    Analysis.cell_lower_of_curvature hx (by norm_num only : (0 : ℝ) ≤ 2) hc (fun t _ ↦ hf t)
+      (fun t _ ↦ hg t) hcurv hl' hr'
+  change -1511 / 100 ≤ f x
+  linarith only [he]
+
+/-- Bound the residual on the extended cell from 23 to 929/40. -/
+private theorem k141_final_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) (929 / 40)) :
+    -383 / 25 ≤
+      gaussianMidResidual (7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale) 0 (61 / 1000)
+        (middleResidualRates 2) k141Profiles x := by
+  let s : ℝ := 7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale
+  let f := gaussianMidResidual s 0 (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hf := gaussian_mid_residual_deriv s 0 (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hg := gaussian_mid_residual_curv s (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hc : ContinuousOn f (Set.Icc (23 : ℝ) (929 / 40)) := fun t _ ↦
+    (hf t).continuousAt.continuousWithinAt
+  have hleft :=
+    endpoint_le 6 920 3680 2760 (by norm_num only) (by norm_num only) (by norm_num only)
+      (by decide +kernel) (by decide +kernel)
+  have hright :=
+    endpoint_le_at 129 40 929 3716 2787 (by decide) (by norm_num only) (by norm_num only)
+      (by norm_num only) (by decide +kernel) (by decide +kernel)
+  have hl :=
+    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-153 / 10 : ℚ) ≤ endpointValue 6 920 3680 2760)
+  have hr :=
+    (Rat.cast_le (K := ℝ)).mpr
+      (by decide +kernel : (-153 / 10 : ℚ) ≤ endpointValueAt 129 40 929 3716 2787)
+  have hl' : -153 / 10 ≤ f 23 := by
+    dsimp only [f, s, k141Profiles]
+    norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat] at hl hleft ⊢
+    exact hl.trans hleft
+  have hr' : -153 / 10 ≤ f (929 / 40) := by
+    dsimp only [f, s, k141Profiles]
+    norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat,
+      Nat.cast_ofNat] at hr hright ⊢
+    exact hr.trans hright
+  have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (23 : ℝ) (929 / 40)) := by
+    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by
+      exact_mod_cast (show curvatureValue 7 3680 2760 ≤ 2 by decide +kernel)
+    exact
+      (curvature_le 7 3680 2760 (by decide) (by linarith only [ht.1]) ht.1.le
+            (by
+              norm_num only [Int.cast_ofNat]; linarith only [ht.2])
+            (by norm_num only) (by norm_num only) (by decide +kernel) (by decide +kernel)).trans
+        hk
+  have he :=
+    Analysis.cell_lower_of_curvature hx (by norm_num only : (0 : ℝ) ≤ 2) hc (fun t _ ↦ hf t)
+      (fun t _ ↦ hg t) hcurv hl' hr'
+  change -383 / 25 ≤ f x
+  linarith only [he]
+
+/-- Bound the residual on the extended cell from 23 to 467/20. -/
+private theorem k141_gamma_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) (467 / 20)) :
+    -386 / 25 ≤
+      gaussianMidResidual (7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale) 0 (61 / 1000)
+        (middleResidualRates 2) k141Profiles x := by
+  let s : ℝ := 7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale
+  let f := gaussianMidResidual s 0 (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hf := gaussian_mid_residual_deriv s 0 (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hg := gaussian_mid_residual_curv s (61 / 1000) (middleResidualRates 2) k141Profiles
+  have hc : ContinuousOn f (Set.Icc (23 : ℝ) (467 / 20)) := fun t _ ↦
+    (hf t).continuousAt.continuousWithinAt
+  have hleft :=
+    endpoint_le 6 920 3680 2760 (by norm_num only) (by norm_num only) (by norm_num only)
+      (by decide +kernel) (by decide +kernel)
+  have hright :=
+    endpoint_le_at 134 40 934 3736 2802 (by decide) (by norm_num only) (by norm_num only)
+      (by norm_num only) (by decide +kernel) (by decide +kernel)
+  have hl :=
+    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-154 / 10 : ℚ) ≤ endpointValue 6 920 3680 2760)
+  have hr :=
+    (Rat.cast_le (K := ℝ)).mpr
+      (by decide +kernel : (-154 / 10 : ℚ) ≤ endpointValueAt 134 40 934 3736 2802)
+  have hl' : -154 / 10 ≤ f 23 := by
+    dsimp only [f, s, k141Profiles]
+    norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat] at hl hleft ⊢
+    exact hl.trans hleft
+  have hr' : -154 / 10 ≤ f (467 / 20) := by
+    dsimp only [f, s, k141Profiles]
+    norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat,
+      Nat.cast_ofNat] at hr hright ⊢
+    exact hr.trans hright
+  have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (23 : ℝ) (467 / 20)) := by
+    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by
+      exact_mod_cast (show curvatureValue 7 3680 2760 ≤ 2 by decide +kernel)
+    exact
+      (curvature_le 7 3680 2760 (by decide) (by linarith only [ht.1]) ht.1.le
+            (by
+              norm_num only [Int.cast_ofNat]; linarith only [ht.2])
+            (by norm_num only) (by norm_num only) (by decide +kernel) (by decide +kernel)).trans
+        hk
+  have he :=
+    Analysis.cell_lower_of_curvature hx (by norm_num only : (0 : ℝ) ≤ 2) hc (fun t _ ↦ hf t)
+      (fun t _ ↦ hg t) hcurv hl' hr'
+  change -386 / 25 ≤ f x
+  linarith only [he]
+
+/-- Join the short cell to the earlier K141 transition. -/
+private theorem k141_extended_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (22 : ℝ) (921 / 40)) :
+    -76 / 5 ≤
+      gaussianMidResidual (7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale) 0 (61 / 1000)
+        (middleResidualRates 2) k141Profiles x := by
+  by_cases h : x ≤ 23
+  · exact k141_transition_residual_ge ⟨hx.1, h⟩
+  exact
+    (by norm_num only : (-76 / 5 : ℝ) ≤ -1511 / 100).trans
+      (k141_short_residual_ge ⟨(lt_of_not_ge h).le, hx.2.trans (by norm_num only)⟩)
+
 /-- Both K141 cells have residual at least minus twenty, with their common
 endpoint lower bound and a curvature loss of at most (25/16). -/
 public theorem middle_k141_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (20 : ℝ) 25) :
@@ -368,23 +535,23 @@ private theorem k141_reflected_shift_bound {x : ℝ} (hl : 20 ≤ x) (hh : x ≤
 
 /-- On the shortened K141 interval the coefficient of the reflected
 conductor charge is small enough to translate the trial radius. -/
-private theorem k141_reflected_transition_bound {x : ℝ} (hl : 22 ≤ x) (hh : x ≤ 23) :
+private theorem k141_reflected_transition_bound {x : ℝ} (hl : 22 ≤ x) (hh : x ≤ 467 / 20) :
     (middleK141Norm : ℝ) * Real.exp (-2 * (x + 7 / 2)) *
         (middleK141Profile.map (Rat.castHom ℝ)).eval (x + 7 / 2) ≤
       1 / 1000 := by
   let B := middleK141Profile.map (Rat.castHom ℝ)
-  have hupper : middleK141Profile.eval (53 / 2) ≤ (300000000000000000000 : ℚ) := by
+  have hupper : middleK141Profile.eval 27 ≤ (1000000000000000000000 : ℚ) := by
     rw [Polynomial.eval_eq_sum_range' (n := 32) (Nat.lt_succ_of_le middle_k141_comp_profile.1),
       middleK141Profile]
     simp only [BData.poly_coeff_all 31 (by decide +kernel)]
     decide +kernel
   have hcast := (Rat.cast_le (K := ℝ)).mpr hupper
-  change (Rat.castHom ℝ) (middleK141Profile.eval (53 / 2)) ≤ _ at hcast
+  change (Rat.castHom ℝ) (middleK141Profile.eval 27) ≤ _ at hcast
   rw [← Polynomial.eval_map_apply] at hcast
   norm_num only [Rat.coe_castHom, Rat.cast_div, Rat.cast_ofNat] at hcast
-  have hB : B.eval (x + 7 / 2) ≤ 300000000000000000000 :=
-    (k141_profile_mono (by linarith only [hl] : 20 ≤ x + 7 / 2)
-          (by norm_num only : (20 : ℝ) ≤ 53 / 2) (by linarith only [hh])).trans
+  have hB : B.eval (x + 7 / 2) ≤ 1000000000000000000000 :=
+    (k141_profile_mono (by linarith only [hl] : 20 ≤ x + 7 / 2) (by norm_num only : (20 : ℝ) ≤ 27)
+          (by linarith only [hh])).trans
       hcast
   have he : Real.exp (-2 * (x + 7 / 2)) ≤ 1 / 10 ^ 22 := by
     apply (Real.exp_le_exp.mpr (show -2 * (x + 7 / 2) ≤ -51 by linarith only [hl])).trans
@@ -465,7 +632,14 @@ private theorem k141_witness_of_shift (hGRH : AnalyticNumberTheory.GRH.Generaliz
       (middleK141Norm : ℝ) * Real.exp (-2 * (x + 7 / 2)) *
           (middleK141Profile.map (Rat.castHom ℝ)).eval (x + 7 / 2) ≤
         ε)
-    (hbudget : -(118 / 5 : ℝ) + (3 / 8 + 2 * ε) * δ < t) :
+    {g : ℝ}
+    (hgain : g ≤ (8 / 1000) * (Real.log ((gaussianDirectScale * (Real.log n - δ)) ^ 2) / 2) ^ 2)
+    (hbudget :
+      -(118 / 5 : ℝ) + (3 / 8 + 2 * ε) * δ <
+        t + g +
+          3 *
+            (23 / 100 -
+              k141GammaCap (Real.log ((gaussianDirectScale * (Real.log n - δ)) ^ 2) + 7 / 2))) :
     ∃ l : ℕ,
       l.Prime ∧
         (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - δ)) ^ 2 ∧
@@ -544,7 +718,10 @@ private theorem k141_witness_of_shift (hGRH : AnalyticNumberTheory.GRH.Generaliz
   rw [hsplit] at hs
   dsimp only [s, a, b, κ, B, M, E] at hc he₁ he₂
   have hcost := mul_le_mul_of_nonneg_left hshift (by linarith only [hδ] : 0 ≤ 2 * δ)
-  nlinarith only [hc, hres, hs, hcost, hpole, he₁, he₂, hbudget]
+  have hb :
+    -(118 / 5 : ℝ) + (3 / 8 + 2 * ε) * δ < t + g + 3 * (23 / 100 - k141GammaCap (x + 7 / 2)) :=
+    hbudget
+  nlinarith only [hc, hres, hs, hcost, hpole, he₁, he₂, hgain, hb]
 
 /-- Translate the input logarithm in the first K141 cell. The reflected
 and main conductor charges fit the strengthened residual bound. -/
@@ -592,17 +769,17 @@ public theorem middle_k141_shifted_first_cell
     linarith only [h]
   exact
     k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀ hlo (hhi.trans (by norm_num only))
-      (k141_first_residual_ge ⟨hlo, hhi⟩) (k141_reflected_shift_bound hlo hhi)
-      (by linarith only [hδ₁])
+      (k141_first_residual_ge ⟨hlo, hhi⟩) (k141_reflected_shift_bound hlo hhi) (g := 0)
+      (by positivity) (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
 
 /-- The sharper reflected bound permits translations up to twenty-two
-through input logarithm 189900 on the certified K141 transition. -/
+through input logarithm 192250 on the certified K141 transition. -/
 public theorem middle_k141_shifted_next
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
     [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
     [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : Real.log n ∈ Set.Icc (145000 : ℝ) 189900) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 22) :
+    (hL : Real.log n ∈ Set.Icc (145000 : ℝ) 192250) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 89 / 4) :
     ∃ l : ℕ,
       l.Prime ∧
         (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - δ)) ^ 2 ∧
@@ -617,9 +794,9 @@ public theorem middle_k141_shifted_next
     simpa only [Rat.cast_ofNat] using
       middle_exp_le (x := 11) (U := 60000) (by decide +kernel) (by decide +kernel)
         (by decide +kernel)
-  have hY₁ : (98700 : ℝ) ≤ Real.exp (23 / 2) := by
+  have hY₁ : (99920 : ℝ) ≤ Real.exp (921 / 80) := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
-      middle_le_exp (x := 23 / 2) (V := 98700) (by decide +kernel) (by decide +kernel)
+      middle_le_exp (x := 921 / 80) (V := 99920) (by decide +kernel) (by decide +kernel)
   have hlo : 22 ≤ x := by
     have h :=
       Real.exp_le_exp.mp
@@ -628,19 +805,188 @@ public theorem middle_k141_shifted_next
                 dsimp only [L, gaussianDirectScale]; linarith only [hL.1, hδ₁]).trans_eq
             hx.symm))
     linarith only [h]
-  have hhi : x ≤ 23 := by
+  have hhi : x ≤ 921 / 40 := by
     have h :=
       Real.exp_le_exp.mp
         (hx.trans_le
-          ((show gaussianDirectScale * L ≤ (98700 : ℝ) by
+          ((show gaussianDirectScale * L ≤ (99920 : ℝ) by
                 dsimp only [L, gaussianDirectScale]; linarith only [hL.2, hδ]).trans
             hY₁))
     linarith only [h]
   exact
     k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀
       ((by norm_num only : (20 : ℝ) ≤ 22).trans hlo) (hhi.trans (by norm_num only))
-      (k141_transition_residual_ge ⟨hlo, hhi⟩) (k141_reflected_transition_bound hlo hhi)
-      (by linarith only [hδ₁])
+      (k141_extended_residual_ge ⟨hlo, hhi⟩)
+      (k141_reflected_transition_bound hlo (hhi.trans (by norm_num only))) (g := 0) (by positivity)
+      (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
+
+/-- Translate the trial radius by up to 45/2 on the final short K141 cell,
+covering input logarithms from 191000 through 194400. -/
+public theorem middle_k141_shifted_short
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    (hL : Real.log n ∈ Set.Icc (191000 : ℝ) 194400) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 45 / 2) :
+    ∃ l : ℕ,
+      l.Prime ∧
+        (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - δ)) ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
+  let L := Real.log n - δ
+  let x := Real.log ((gaussianDirectScale * L) ^ 2)
+  have hL₀ : 0 < L := by
+    dsimp only [L]; linarith only [hL.1, hδ₁]
+  have hx := direct_middle_exp_half hL₀
+  change Real.exp (x / 2) = gaussianDirectScale * L at hx
+  have hY₀ : Real.exp (23 / 2) ≤ (99000 : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      middle_exp_le (x := 23 / 2) (U := 99000) (by decide +kernel) (by decide +kernel)
+        (by decide +kernel)
+  have hY₁ : (101100 : ℝ) ≤ Real.exp (461 / 40) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      middle_le_exp (x := 461 / 40) (V := 101100) (by decide +kernel) (by decide +kernel)
+  have hlo : 23 ≤ x := by
+    have h :=
+      Real.exp_le_exp.mp
+        (hY₀.trans
+          ((show (99000 : ℝ) ≤ gaussianDirectScale * L by
+                dsimp only [L, gaussianDirectScale]; linarith only [hL.1, hδ₁]).trans_eq
+            hx.symm))
+    linarith only [h]
+  have hhi : x ≤ 461 / 20 := by
+    have h :=
+      Real.exp_le_exp.mp
+        (hx.trans_le
+          ((show gaussianDirectScale * L ≤ (101100 : ℝ) by
+                dsimp only [L, gaussianDirectScale]; linarith only [hL.2, hδ]).trans
+            hY₁))
+    linarith only [h]
+  exact
+    k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀
+      ((by norm_num only : (20 : ℝ) ≤ 23).trans hlo) (hhi.trans (by norm_num only))
+      (k141_short_residual_ge ⟨hlo, hhi⟩)
+      (k141_reflected_transition_bound ((by norm_num only : (22 : ℝ) ≤ 23).trans hlo)
+        (hhi.trans (by norm_num only)))
+      (g := 0) (by positivity) (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
+
+/-- Translate the trial radius by up to 49/2 on the final short K141 cell,
+covering input logarithms from 194000 through 211700. -/
+public theorem middle_k141_shifted_final
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    (hL : Real.log n ∈ Set.Icc (194000 : ℝ) 211700) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 49 / 2) :
+    ∃ l : ℕ,
+      l.Prime ∧
+        (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - δ)) ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
+  let L := Real.log n - δ
+  let x := Real.log ((gaussianDirectScale * L) ^ 2)
+  have hL₀ : 0 < L := by
+    dsimp only [L]; linarith only [hL.1, hδ₁]
+  have hx := direct_middle_exp_half hL₀
+  change Real.exp (x / 2) = gaussianDirectScale * L at hx
+  have hY₀ : Real.exp (23 / 2) ≤ (99000 : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      middle_exp_le (x := 23 / 2) (U := 99000) (by decide +kernel) (by decide +kernel)
+        (by decide +kernel)
+  have hY₁ : (110100 : ℝ) ≤ Real.exp (929 / 80) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      middle_le_exp (x := 929 / 80) (V := 110100) (by decide +kernel) (by decide +kernel)
+  have hlo : 23 ≤ x := by
+    have h :=
+      Real.exp_le_exp.mp
+        (hY₀.trans
+          ((show (99000 : ℝ) ≤ gaussianDirectScale * L by
+                dsimp only [L, gaussianDirectScale]; linarith only [hL.1, hδ₁]).trans_eq
+            hx.symm))
+    linarith only [h]
+  have hhi : x ≤ 929 / 40 := by
+    have h :=
+      Real.exp_le_exp.mp
+        (hx.trans_le
+          ((show gaussianDirectScale * L ≤ (110100 : ℝ) by
+                dsimp only [L, gaussianDirectScale]; linarith only [hL.2, hδ]).trans
+            hY₁))
+    linarith only [h]
+  exact
+    k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀
+      ((by norm_num only : (20 : ℝ) ≤ 23).trans hlo) (hhi.trans (by norm_num only))
+      (k141_final_residual_ge ⟨hlo, hhi⟩)
+      (k141_reflected_transition_bound ((by norm_num only : (22 : ℝ) ≤ 23).trans hlo)
+        (hhi.trans (by norm_num only)))
+      (g := 1)
+      (by
+        change 1 ≤ (8 / 1000) * (x / 2) ^ 2
+        have hsquare :=
+          pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 23 / 2)
+            (show (23 : ℝ) / 2 ≤ x / 2 by linarith only [hlo]) 2
+        linarith only [hsquare])
+      (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
+
+/-- Translate the trial radius by up to 26 on the final short K141 cell,
+covering input logarithms from 211000 through 224600. -/
+public theorem middle_k141_shifted_gamma
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    (hL : Real.log n ∈ Set.Icc (211000 : ℝ) 224600) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 26) :
+    ∃ l : ℕ,
+      l.Prime ∧
+        (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - δ)) ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
+  let L := Real.log n - δ
+  let x := Real.log ((gaussianDirectScale * L) ^ 2)
+  have hL₀ : 0 < L := by
+    dsimp only [L]; linarith only [hL.1, hδ₁]
+  have hx := direct_middle_exp_half hL₀
+  change Real.exp (x / 2) = gaussianDirectScale * L at hx
+  have hY₀ : Real.exp (23 / 2) ≤ (99000 : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      middle_exp_le (x := 23 / 2) (U := 99000) (by decide +kernel) (by decide +kernel)
+        (by decide +kernel)
+  have hY₁ : (117000 : ℝ) ≤ Real.exp (467 / 40) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      middle_le_exp (x := 467 / 40) (V := 117000) (by decide +kernel) (by decide +kernel)
+  have hlo : 23 ≤ x := by
+    have h :=
+      Real.exp_le_exp.mp
+        (hY₀.trans
+          ((show (99000 : ℝ) ≤ gaussianDirectScale * L by
+                dsimp only [L, gaussianDirectScale]; linarith only [hL.1, hδ₁]).trans_eq
+            hx.symm))
+    linarith only [h]
+  have hhi : x ≤ 467 / 20 := by
+    have h :=
+      Real.exp_le_exp.mp
+        (hx.trans_le
+          ((show gaussianDirectScale * L ≤ (117000 : ℝ) by
+                dsimp only [L, gaussianDirectScale]; linarith only [hL.2, hδ]).trans
+            hY₁))
+    linarith only [h]
+  exact
+    k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀
+      ((by norm_num only : (20 : ℝ) ≤ 23).trans hlo) (hhi.trans (by norm_num only))
+      (k141_gamma_residual_ge ⟨hlo, hhi⟩)
+      (k141_reflected_transition_bound ((by norm_num only : (22 : ℝ) ≤ 23).trans hlo)
+        (hhi.trans (by norm_num only)))
+      (g := 1)
+      (by
+        change 1 ≤ (8 / 1000) * (x / 2) ^ 2
+        have hsquare :=
+          pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 23 / 2)
+            (show (23 : ℝ) / 2 ≤ x / 2 by linarith only [hlo]) 2
+        linarith only [hsquare])
+      (by
+        have hcap : k141GammaCap (x + 7 / 2) = 6 / 1000 := by
+          rw [k141GammaCap, ite_eq_right (by linarith only [hlo])]
+        change
+          -(118 / 5 : ℝ) + (3 / 8 + 2 * (1 / 1000)) * δ <
+            -386 / 25 + 1 + 3 * (23 / 100 - k141GammaCap (x + 7 / 2))
+        rw [hcap]
+        linarith only [hδ₁])
 
 /-- The shift by nine used in the finite criterion through log 75000. -/
 public theorem middle_k141_shifted_witness
@@ -687,9 +1033,10 @@ public theorem middle_k141_shifted_full
   have hL' : Real.log n - 1 / 100 ∈ Set.Icc (42410 : ℝ) 400000 :=
     ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
   have hx := gaussian_k141_log_range hL'
+  let x := Real.log ((gaussianDirectScale * (Real.log n - 1 / 100)) ^ 2)
   exact
     k141_witness_of_shift hGRH hn ho hu hprod hp hq hr (by norm_num only) (by linarith only [hL.1])
-      hx.1 hx.2 (middle_k141_residual_ge hx) (k141_reflected_full_bound hx.1 hx.2)
-      (by norm_num only)
+      hx.1 hx.2 (middle_k141_residual_ge hx) (k141_reflected_full_bound hx.1 hx.2) (g := 0)
+      (by positivity) (by linarith only [k141_gamma_cap_le (x + 7 / 2)])
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

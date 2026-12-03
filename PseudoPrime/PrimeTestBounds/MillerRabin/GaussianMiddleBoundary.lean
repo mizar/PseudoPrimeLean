@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -102,13 +103,14 @@ public theorem middle_boundary_le_061 (hRH : RiemannHypothesis) {s w κ v : ℝ}
 
 /-- The principal cutoff term and the compensation variation fit the common
 quadratic budget. The nonnegative centering constant can be dropped in a lower bound. -/
-public theorem middle_signed_boundary (hRH : RiemannHypothesis) {s W w κ v : ℝ} (hs : 20 ≤ s)
-    (hw0 : 0 ≤ w) (hw : w ≤ 903 / 10000) (hκ0 : 0 ≤ κ) (hκ : κ ≤ 7 / 1000) (hv0 : 0 ≤ v)
-    (hv : v ≤ 2 / 25) (hW : W = w / Real.sqrt (Real.exp s)) :
-    -(61 / 1000) * (s / 2) ^ 2 ≤
+private theorem middle_signed_boundary_of_profile (hRH : RiemannHypothesis) {s W w κ v c β : ℝ}
+    (hs : 20 ≤ s) (hw0 : 0 ≤ w) (hκ0 : 0 ≤ κ) (hv0 : 0 ≤ v)
+    (hρc : s * (s - Real.log s) / (8 * Real.pi) ≤ c * s ^ 2)
+    (hβ : 16 * w * c + κ * v * (2 + (7 / 2) / 10) ^ 2 / 6 ≤ β)
+    (hW : W = w / Real.sqrt (Real.exp s)) :
+    -β * (s / 2) ^ 2 ≤
       4 * (W * (Chebyshev.psi (Real.exp s) - Real.exp s + Real.log (2 * Real.pi))) -
         4 * κ * ((s + 7 / 2) ^ 2 / 24 * v) := by
-  have hβ := middle_boundary_budget hw hκ hv hv0
   have hr : 0 < Real.sqrt (Real.exp s) := Real.sqrt_pos_of_pos (Real.exp_pos _)
   have hlog : 0 ≤ Real.log (2 * Real.pi) := Real.log_nonneg (by linarith only [Real.pi_gt_three])
   have hsign :=
@@ -123,9 +125,7 @@ public theorem middle_signed_boundary (hRH : RiemannHypothesis) {s W w κ v : �
   have hρ := AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH hRH h101
   rw [Real.log_exp] at hρ
   have hψ :=
-    mul_le_mul_of_nonneg_left
-      (hρ.trans (middle_rho_le_square ((by norm_num only : (1 : ℝ) ≤ 20).trans hs)))
-      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hw0)
+    mul_le_mul_of_nonneg_left (hρ.trans hρc) (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hw0)
   have hshift : s + 7 / 2 ≤ (2 + (7 / 2) / 10) * (s / 2) := by linarith only [hs]
   have hsz : 0 ≤ s + 7 / 2 := by linarith only [hs]
   have hsq := (sq_le_sq₀ hsz (hsz.trans hshift)).mpr hshift
@@ -138,14 +138,66 @@ public theorem middle_signed_boundary (hRH : RiemannHypothesis) {s W w κ v : �
   let A := |Chebyshev.psi (Real.exp s) - Real.exp s|
   let Q := (2 + (7 / 2) / 10) * (s / 2)
   calc
-    _ ≤ -(((4 * w + κ * v * (2 + (7 / 2) / 10) ^ 2) / 6) * (s / 2) ^ 2) := by
+    _ ≤ -((16 * w * c + κ * v * (2 + (7 / 2) / 10) ^ 2 / 6) * (s / 2) ^ 2) := by
       rw [neg_mul]
       exact neg_le_neg hcost
-    _ = -(4 * w * (s ^ 2 / 24)) - (4 * κ * v / 24) * Q ^ 2 := by
+    _ = -(4 * w * (c * s ^ 2)) - (4 * κ * v / 24) * Q ^ 2 := by
       dsimp only [Q]; ring
     _ ≤ -(4 * w * (A / Real.sqrt (Real.exp s))) - (4 * κ * v / 24) * (s + 7 / 2) ^ 2 :=
       sub_le_sub (neg_le_neg hψ) hV
     _ = 4 * (w / Real.sqrt (Real.exp s) * -A) - 4 * κ * ((s + 7 / 2) ^ 2 / 24 * v) := by ring
     _ ≤ _ := sub_le_sub_right (mul_le_mul_of_nonneg_left hsign (by norm_num only)) _
+
+/-- The principal cutoff term and compensation variation fit the common
+quadratic budget for all logarithms at least twenty. -/
+public theorem middle_signed_boundary (hRH : RiemannHypothesis) {s W w κ v : ℝ} (hs : 20 ≤ s)
+    (hw0 : 0 ≤ w) (hw : w ≤ 903 / 10000) (hκ0 : 0 ≤ κ) (hκ : κ ≤ 7 / 1000) (hv0 : 0 ≤ v)
+    (hv : v ≤ 2 / 25) (hW : W = w / Real.sqrt (Real.exp s)) :
+    -(61 / 1000) * (s / 2) ^ 2 ≤
+      4 * (W * (Chebyshev.psi (Real.exp s) - Real.exp s + Real.log (2 * Real.pi))) -
+        4 * κ * ((s + 7 / 2) ^ 2 / 24 * v) := by
+  apply middle_signed_boundary_of_profile hRH hs hw0 hκ0 hv0 (c := 1 / 24) _ _ hW
+  · rw [one_div, inv_mul_eq_div]
+    exact middle_rho_le_square ((by norm_num only : (1 : ℝ) ≤ 20).trans hs)
+  · have h := middle_boundary_budget hw hκ hv hv0
+    linarith only [h]
+
+/-- Keeping the logarithmic subtraction in the RH error on the K141
+interval improves its signed boundary coefficient to 53/1000. -/
+public theorem middle_signed_boundary_053 (hRH : RiemannHypothesis) {s W w κ v : ℝ} (hs : 20 ≤ s)
+    (hs' : s ≤ 25) (hw0 : 0 ≤ w) (hw : w ≤ 903 / 10000) (hκ0 : 0 ≤ κ) (hκ : κ ≤ 7 / 1000)
+    (hv0 : 0 ≤ v) (hv : v ≤ 14677708930678733 / 10 ^ 18) (hW : W = w / Real.sqrt (Real.exp s)) :
+    -(53 / 1000) * (s / 2) ^ 2 ≤
+      4 * (W * (Chebyshev.psi (Real.exp s) - Real.exp s + Real.log (2 * Real.pi))) -
+        4 * κ * ((s + 7 / 2) ^ 2 / 24 * v) := by
+  apply middle_signed_boundary_of_profile hRH hs hw0 hκ0 hv0 (c := 9 / 250) _ _ hW
+  · have he : Real.exp (5 / 2) ≤ (20 : ℝ) := by
+      have he₂ : Real.exp (5 / 2) ^ 2 = Real.exp 1 ^ 5 := by
+        rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul]
+        norm_num only [Nat.cast_ofNat, mul_div_cancel₀, OfNat.ofNat_ne_zero, mul_one]
+      have hb :=
+        pow_le_pow_left₀ (Real.exp_nonneg 1)
+          (show Real.exp 1 ≤ (3 : ℝ) by linarith only [Real.exp_one_lt_d9]) 5
+      exact
+        le_of_pow_le_pow_left₀ two_ne_zero (by norm_num only)
+          (he₂.trans_le (hb.trans (by norm_num only)))
+    have hlog : 5 / 2 ≤ Real.log s :=
+      (Real.le_log_iff_exp_le (by linarith only [hs])).mpr (he.trans hs)
+    have hπ : (25 : ℝ) ≤ 8 * Real.pi := by linarith only [Real.pi_gt_d20]
+    have hs₀ : 0 ≤ s := by linarith only [hs]
+    calc
+      _ ≤ (9 / 10 * s ^ 2) / (8 * Real.pi) :=
+        div_le_div_of_nonneg_right
+          (by
+            have h :=
+              mul_le_mul_of_nonneg_left
+                (show s - Real.log s ≤ 9 / 10 * s by linarith only [hlog, hs']) hs₀
+            nlinarith only [h])
+          (by linarith only [hπ])
+      _ ≤ (9 / 10 * s ^ 2) / 25 := div_le_div_of_nonneg_left (by positivity) (by norm_num only) hπ
+      _ = _ := by ring
+  · have hprod := mul_le_mul hκ hv hv0 (by norm_num only : (0 : ℝ) ≤ 7 / 1000)
+    norm_num only at hprod ⊢
+    linarith only [hw, hprod]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
