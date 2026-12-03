@@ -9,6 +9,7 @@ module
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 public import Mathlib.Analysis.Real.Sqrt
@@ -168,6 +169,66 @@ public theorem k186_phase_target_comparisons {C L : ℝ} (hC : 0 ≤ C) (hL : 1 
     ring
   · convert h using 1
     ring
+
+/-- At the far-range input logarithm, rescaling by one trillion improves
+the uniform logarithm-squared bound to one thousandth of the square root. -/
+public theorem far_log_sq_le_sqrt {L : ℝ} (hL : 2 * 10 ^ 12 ≤ L) :
+    Real.log L ^ 2 ≤ Real.sqrt L / 1000 := by
+  let Y := L / 10 ^ 12
+  have hL₀ : 0 < L := by linarith only [hL]
+  have hY : 1 ≤ Y := (le_div_iff₀ (by norm_num only)).mpr (by linarith only [hL])
+  have hY₀ := zero_lt_one.trans_le hY
+  have hroot : 1 ≤ Real.sqrt (Real.sqrt Y) := by
+    have h₁ := Real.sqrt_le_sqrt hY
+    rw [Real.sqrt_one] at h₁
+    simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt h₁
+  have hlog := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr (Real.sqrt_pos.mpr hY₀))
+  rw [Real.log_sqrt (Real.sqrt_nonneg Y), Real.log_sqrt hY₀.le] at hlog
+  have h28 : Real.log (10 ^ 12 : ℝ) ≤ 28 := by
+    apply (Real.log_le_iff_le_exp (by norm_num only)).mpr
+    have he : Real.exp 28 = Real.exp 1 ^ 28 := by
+      simpa only [Nat.cast_ofNat, mul_one] using Real.exp_natCast_mul 28 1
+    rw [he]
+    exact
+      (by norm_num only : (10 : ℝ) ^ 12 ≤ (27 / 10) ^ 28).trans
+        (pow_le_pow_left₀ (by norm_num only)
+          ((by norm_num only : (27 / 10 : ℝ) ≤ 2.7182818283).trans Real.exp_one_gt_d9.le) 28)
+  have hsplit : Real.log Y = Real.log L - Real.log (10 ^ 12 : ℝ) :=
+    Real.log_div hL₀.ne' (by norm_num only)
+  have hupper : Real.log L ≤ 28 * Real.sqrt (Real.sqrt Y) := by
+    linarith only [hlog, hsplit, h28, hroot]
+  have hs := pow_le_pow_left₀ (Real.log_nonneg (by linarith only [hL])) hupper 2
+  rw [mul_pow, Real.sq_sqrt (Real.sqrt_nonneg Y)] at hs
+  have hy : Real.sqrt Y = Real.sqrt L / 1000000 := by
+    dsimp only [Y]
+    rw [Real.sqrt_div hL₀.le, show (10 ^ 12 : ℝ) = (1000000 : ℝ) ^ 2 by norm_num only,
+      Real.sqrt_sq (by norm_num only)]
+  rw [hy] at hs
+  linarith only [hs, Real.sqrt_nonneg L]
+
+/-- The sharper logarithm estimate gives smaller starting constants for
+the two phase targets, using the same rational slope gaps. -/
+public theorem k186_phase_far_comparisons {C L : ℝ} (hC : 0 ≤ C) (hL : 2 * 10 ^ 12 ≤ L) :
+    ((12500 * C) ^ 2 ≤ L →
+        (3 / 8 - 1 / 23000) * L + C * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt 0.269999) * L) ∧
+      ((63 * C) ^ 2 ≤ L →
+        (3 / 8 - 1 / 70) * L + C * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt 0.2499) * L) := by
+  have hL₀ : 0 < L := by linarith only [hL]
+  have hs {B A D S : ℝ} (hS : 0 ≤ S) (hA : 0 < A) (hAS : 1 / 1000 ≤ A * S) (hgap : B + A < D)
+    (hstart : (S * C) ^ 2 ≤ L) : B * L + C * Real.log L ^ 2 < D * L := by
+    have hroot :=
+      (sq_le_sq₀ (mul_nonneg hS hC) (Real.sqrt_nonneg L)).mp
+        (hstart.trans_eq (Real.sq_sqrt hL₀.le).symm)
+    have h₁ :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hroot hA.le) (Real.sqrt_nonneg L)
+    have h₂ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hAS hC) (Real.sqrt_nonneg L)
+    have h₃ := mul_le_mul_of_nonneg_left (far_log_sq_le_sqrt hL) hC
+    have h₄ := mul_lt_mul_of_pos_right hgap hL₀
+    rw [add_mul] at h₄
+    nlinarith only [h₁, h₂, h₃, h₄, congrArg (A * ·) (Real.sq_sqrt hL₀.le)]
+  exact
+    ⟨hs (by norm_num only) (by norm_num only) (by norm_num only) k186_phase_rational_margins.1,
+      hs (by norm_num only) (by norm_num only) (by norm_num only) k186_phase_rational_margins.2⟩
 
 /-- The transverse component of a complex zero term controls its phase surplus.
 The quotient is zero at a vanishing term. -/

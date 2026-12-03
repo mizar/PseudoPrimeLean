@@ -12,6 +12,12 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighSquareKernel
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighSquareKernel
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformZeroPhase
+import PseudoPrime.PrimeTestBounds.MillerRabin.UniformWideWindow
+import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
+import all PseudoPrime.LLS.PaperStatements.ShiftedPoleArithmetic
+import Mathlib.Algebra.BigOperators.Module
+import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelSquare
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
 
 /-! # K186 rejecting prime on the far Gaussian range -/
 
@@ -62,6 +68,50 @@ theorem k186_forward_bound_at_cutoff (hRH : RiemannHypothesis) {X : ℝ} (hX : 0
       (hv.trans (by norm_num only)) hraw
   rw [hyX] at h
   linarith only [h]
+
+/-- The certified moment and the compensation variation cap give the
+finite forward budget throughout the far range, with an additive cost of three. -/
+theorem k186_forward_bound_precise (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
+    (hx : 60 ≤ Real.log X) :
+    0.7216056623106 * Real.sqrt X -
+        (301 / 20000 * Real.log X ^ 2 + (Real.log X + 5) ^ 2 / 6000 + 3) ≤
+      k186ForwardValue X := by
+  let x := Real.log X
+  obtain ⟨hi, hv⟩ := k186_comp_cert_caps
+  have hf :=
+    k186_finite_forward_le hRH (show 20 ≤ x by linarith only [hx])
+      (k186_scaled_comp_of_cap (hi.trans (by norm_num only))) (hv.trans (by norm_num only))
+  have he := k186_forward_endpoint_le (show 65 ≤ x + 5 by linarith only [hx])
+  have hr :=
+    k186_abel_residual_certified hRH (show 30 ≤ x by linarith only [hx]) k186_abel_square_le
+  have hroot : Real.exp (x / 2) = Real.sqrt X := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hX]
+    congr 1
+    dsimp only [x]
+    ring
+  rw [show Real.exp x = X from Real.exp_log hX, k186FiniteForward, hroot] at hf
+  linarith only [he, hr, hf]
+
+/-- At either quadratic phase target the precise forward error is at most
+one fifteenth of the squared logarithm of the input logarithm. -/
+theorem k186_forward_quadratic_precise (hRH : RiemannHypothesis) {c L : ℝ} (hc : 0 < c)
+    (hc₁ : c ≤ 1) (hL : 1 ≤ L) (hx : 60 ≤ Real.log (c * L ^ 2)) :
+    let X := c * L ^ 2
+    0.7216056623106 * Real.sqrt X - Real.log L ^ 2 / 15 ≤ k186ForwardValue X := by
+  intro X
+  have hL₀ := zero_lt_one.trans_le hL
+  have hX : 0 < X := mul_pos hc (pow_pos hL₀ _)
+  have hl : Real.log X ≤ 2 * Real.log L := by
+    dsimp only [X]
+    rw [Real.log_mul hc.ne' (pow_ne_zero _ hL₀.ne'), Real.log_pow, Nat.cast_ofNat]
+    exact add_le_of_nonpos_left (Real.log_nonpos hc.le hc₁)
+  have hmin : 30 ≤ Real.log L := by linarith only [hx, hl]
+  have hs := pow_le_pow_left₀ (by linarith only [hx] : 0 ≤ Real.log X) hl 2
+  have hz : Real.log X + 5 ≤ 3 * Real.log L := by linarith only [hl, hmin]
+  have hz₂ := pow_le_pow_left₀ (by linarith only [hx] : 0 ≤ Real.log X + 5) hz 2
+  have h30 := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 30) hmin 2
+  have hf := k186_forward_bound_precise hRH hX hx
+  nlinarith only [hs, hz₂, h30, hf]
 
 /-- At a quadratic cutoff of coefficient at most one, the forward error
 fits the common logarithm-squared budget with coefficient 23. -/
@@ -133,6 +183,84 @@ theorem k186_witness_of_certified_forward
       ((by norm_num only : (30 : ℝ) ≤ 60).trans hx) hz
       (k186_forward_bound_quadratic hGRH.riemann hc.1 hc.2 hL hx) hl hcredit
 
+/-- The precise forward and direct estimates turn a strict slope comparison
+and a phase surplus into a rejecting prime at the chosen far-range cutoff. -/
+private theorem k186_witness_of_phase_margin
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η C₃ : ℝ}
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hc : 0.2499 ≤ c ∧ c ≤ 1)
+    (hm :
+      (3 / 8 - η) * Real.log n + (1 / 4 + C₃) * Real.log (Real.log n) ^ 2 <
+        (0.7216056623106 * Real.sqrt c) * Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    60 ≤ Real.log X →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+        η * L - C₃ * Real.log L ^ 2 ≤
+          (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
+            (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
+            (∑' ρ : ℂ, (‖K.zeroTerm d X ρ‖ + (K.zeroTerm d X ρ).re))) →
+      HasRejectingPrime n X := by
+  intro L X a b d K hx hcredit
+  have hL : 1 ≤ L := (by norm_num only : (1 : ℝ) ≤ 2 * 10 ^ 12).trans hlarge
+  have hmin := hc.1
+  have hc : 0 < c ∧ c ≤ 1 := ⟨lt_of_lt_of_le (by norm_num only) hc.1, hc.2⟩
+  have hX₀ : 0 < X := mul_pos hc.1 (pow_pos (zero_lt_one.trans_le hL) _)
+  have hpow : Real.exp 60 = Real.exp 10 ^ (6 : ℕ) := by
+    rw [← Real.exp_natCast_mul]
+    norm_num only
+  have hexp : (1000000 : ℝ) ≤ Real.exp 60 := by
+    rw [hpow]
+    exact
+      (by norm_num only : (1000000 : ℝ) ≤ 11 ^ (6 : ℕ)).trans
+        (pow_le_pow_left₀ (by norm_num only)
+          (by
+            simpa only [show (10 : ℝ) + 1 = 11 by norm_num only,
+              show (1 : ℝ) + 10 = 11 by norm_num only] using Real.add_one_le_exp 10)
+          6)
+  have hX := hexp.trans ((Real.le_log_iff_exp_le hX₀).mp hx)
+  have hz : (profileCorrectionStart .k186 : ℝ) ≤ 5 + Real.log X := by
+    norm_num only [profileCorrectionStart, Rat.cast_ofNat]
+    linarith only [hx]
+  have hanchor : Real.exp 53 ≤ X :=
+    (Real.le_log_iff_exp_le hX₀).mp ((by norm_num only : (53 : ℝ) ≤ 60).trans hx)
+  have hlog : Real.log X ≤ 2 * Real.log L := by
+    rw [show X = c * L ^ 2 from rfl,
+      Real.log_mul hc.1.ne' (pow_pos (zero_lt_one.trans_le hL) 2).ne', Real.log_pow, Nat.cast_ofNat]
+    exact add_le_of_nonpos_left (Real.log_nonpos hc.1.le hc.2)
+  have h30 :=
+    pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 30)
+      (show 30 ≤ Real.log L by linarith only [hlog, hx]) 2
+  have hcost : (138 : ℝ) ≤ (11 / 60) * Real.log L ^ 2 := by linarith only [h30]
+  have hs : Real.sqrt X = Real.sqrt c * L := by
+    rw [show X = c * L ^ 2 from rfl, Real.sqrt_mul hc.1.le, Real.sqrt_sq (zero_le_one.trans hL)]
+  by_contra h
+  have hpass (l : ℕ) (hl : l.Prime) (hle : (l : ℝ) ≤ X) :
+    PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
+    Classical.byContradiction (fun hf ↦ h ⟨l, hl, hle, hf⟩)
+  have hcredit := hcredit hpass
+  obtain ⟨_, _, _, hχ, _, _, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hbase :=
+    k186_base_loss_quadratic_le hGRH.riemann hχ.1 hχ.2.1 hχ.2.2.1 hχ.2.2.2 hmin hlarge
+      (by linarith only [hx])
+  have hup :=
+    k186_direct_surplus_from hGRH hn ho hu hprod hp hq hr hX (Real.exp_pos 53)
+      (by
+        rw [Real.log_exp]; norm_num only)
+      hanchor hz hpass
+  have hf := k186_forward_quadratic_precise hGRH.riemann hc.1 hc.2 hL hx
+  dsimp only at hf
+  rw [show Real.sqrt (c * L ^ 2) = Real.sqrt c * L from hs] at hf
+  dsimp only at hup
+  change (3 / 8 - η) * L + (1 / 4 + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L at hm
+  nlinarith only [hm, hf, hup, hcredit, hbase, k186_far_tail_budget, hcost]
+
 /-- For either quadratic cutoff under GRH, it suffices to establish the required
 phase surplus on the branch where all prime bases through the cutoff pass.
 The certified analytic terms charge 24 times the squared iterated logarithm. -/
@@ -157,62 +285,48 @@ theorem k186_witness_of_pass_phase (hGRH : AnalyticNumberTheory.GRH.GeneralizedR
             (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
             (∑' ρ : ℂ, (‖K.zeroTerm d X ρ‖ + (K.zeroTerm d X ρ).re))) →
       HasRejectingPrime n X := by
-  intro L X a b d K hx hcredit
-  have hL : 1 ≤ L := (by norm_num only : (1 : ℝ) ≤ 2 * 10 ^ 12).trans hlarge
-  have hc : 0 < c ∧ c ≤ 1 := by
-    rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
-  have hX₀ : 0 < X := mul_pos hc.1 (pow_pos (zero_lt_one.trans_le hL) _)
-  have hpow : Real.exp 60 = Real.exp 10 ^ (6 : ℕ) := by
-    rw [← Real.exp_natCast_mul]
-    norm_num only
-  have hexp : (1000000 : ℝ) ≤ Real.exp 60 := by
-    rw [hpow]
-    exact
-      (by norm_num only : (1000000 : ℝ) ≤ 11 ^ (6 : ℕ)).trans
-        (pow_le_pow_left₀ (by norm_num only)
-          (by
-            simpa only [show (10 : ℝ) + 1 = 11 by norm_num only,
-              show (1 : ℝ) + 10 = 11 by norm_num only] using Real.add_one_le_exp 10)
-          6)
-  have hX := hexp.trans ((Real.le_log_iff_exp_le hX₀).mp hx)
-  have hz : (profileCorrectionStart .k186 : ℝ) ≤ 5 + Real.log X := by
-    norm_num only [profileCorrectionStart, Rat.cast_ofNat]
-    linarith only [hx]
-  have hmin : 0.2499 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
-  have hanchor : Real.exp 53 ≤ X :=
-    (Real.le_log_iff_exp_le hX₀).mp ((by norm_num only : (53 : ℝ) ≤ 60).trans hx)
-  have hlog : Real.log X ≤ 2 * Real.log L := by
-    rw [show X = c * L ^ 2 from rfl,
-      Real.log_mul hc.1.ne' (pow_pos (zero_lt_one.trans_le hL) 2).ne', Real.log_pow, Nat.cast_ofNat]
-    exact add_le_of_nonpos_left (Real.log_nonpos hc.1.le hc.2)
-  have hcost : (138 : ℝ) ≤ Real.log L ^ 2 :=
-    (by norm_num only : (138 : ℝ) ≤ 30 ^ (2 : ℕ)).trans
-      (pow_le_pow_left₀ (by norm_num only) (by linarith only [hlog, hx]) 2)
-  have hs : Real.sqrt X = Real.sqrt c * L := by
-    rw [show X = c * L ^ 2 from rfl, Real.sqrt_mul hc.1.le, Real.sqrt_sq (zero_le_one.trans hL)]
-  have hm : (3 / 8 - η) * L + (24 + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
+  have hL : 1 ≤ Real.log n := (by norm_num only : (1 : ℝ) ≤ 2 * 10 ^ 12).trans hlarge
+  have hm :
+    (3 / 8 - η) * Real.log n + (24 + C₃) * Real.log (Real.log n) ^ 2 <
+      (0.7216056623106 * Real.sqrt c) * Real.log n := by
     rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · exact (k186_phase_target_comparisons hC hL).1 hstart
     · exact (k186_phase_target_comparisons hC hL).2 hstart
-  by_contra h
-  have hpass (l : ℕ) (hl : l.Prime) (hle : (l : ℝ) ≤ X) :
-    PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
-    Classical.byContradiction (fun hf ↦ h ⟨l, hl, hle, hf⟩)
-  have hcredit := hcredit hpass
-  obtain ⟨_, _, _, hχ, _, _, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
-  have hbase :=
-    k186_base_loss_quadratic_le hGRH.riemann hχ.1 hχ.2.1 hχ.2.2.1 hχ.2.2.2 hmin hlarge
-      (by linarith only [hx])
-  have hup :=
-    k186_direct_surplus_from hGRH hn ho hu hprod hp hq hr hX (Real.exp_pos 53)
-      (by
-        rw [Real.log_exp]; norm_num only)
-      hanchor hz hpass
-  have hf := k186_forward_bound_quadratic hGRH.riemann hc.1 hc.2 hL hx
-  dsimp only at hf
-  rw [show Real.sqrt (c * L ^ 2) = Real.sqrt c * L from hs] at hf
-  dsimp only at hup
-  nlinarith only [hm, hf, hup, hcredit, hbase, k186_far_tail_budget, hcost]
+  have hc : 0.2499 ≤ c ∧ c ≤ 1 := by
+    rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
+  apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc
+  linarith only [hm, sq_nonneg (Real.log (Real.log (n : ℝ)))]
+
+/-- With the certified finite forward estimate, the analytic loss for either
+far phase target costs at most one quarter times the squared iterated
+logarithm. This reduces the lower threshold in the phase-surplus criterion. -/
+theorem k186_witness_of_pass_phase_precise
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η S C₃ : ℝ}
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hC : 0 ≤ 1 / 4 + C₃)
+    (htarget : (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
+    (hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    60 ≤ Real.log X →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+        η * L - C₃ * Real.log L ^ 2 ≤
+          (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
+            (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
+            (∑' ρ : ℂ, (‖K.zeroTerm d X ρ‖ + (K.zeroTerm d X ρ).re))) →
+      HasRejectingPrime n X := by
+  have hc : 0.2499 ≤ c ∧ c ≤ 1 := by
+    rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
+  apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc
+  rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+  · exact (k186_phase_far_comparisons hC hlarge).1 hstart
+  · exact (k186_phase_far_comparisons hC hlarge).2 hstart
 
 /-- At either quadratic phase target, the certified forward and direct error budgets
 charge a combined coefficient of 24 against the square of the iterated logarithm.

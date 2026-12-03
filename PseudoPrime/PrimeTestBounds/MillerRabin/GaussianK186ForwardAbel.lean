@@ -347,6 +347,16 @@ theorem k186_finite_forward_le (hRH : RiemannHypothesis) {x : ℝ} (hx : 20 ≤ 
   simp only [Real.log_exp]
   linarith only [ha, hp, hs, hv]
 
+/-- The fixed lower endpoint in the finite forward budget is bounded by two
+once the logarithmic cutoff reaches sixty-five in the profile coordinate. -/
+theorem k186_forward_endpoint_le {z : ℝ} (hz : 65 ≤ z) : k186ForwardEndpoint z ≤ 2 := by
+  have hm := k186_forward_fixed_endpoint_le hz
+  have ha := k186_abel_at_one_lower hz
+  dsimp only at ha
+  simp only [middlePrincipalWeight, Real.log_one, Real.one_rpow, sub_zero, one_mul] at ha
+  unfold k186ForwardEndpoint
+  linarith only [hm, ha]
+
 /-- After the endpoint bounds, the forward arithmetic sum only needs a
 constant lower bound on the anchored Abel residual to fit its far budget. -/
 theorem k186_forward_raw_of_residual (hRH : RiemannHypothesis) {x : ℝ} (hx : 60 ≤ x)
@@ -409,7 +419,8 @@ theorem uniform_k186_far_of_abel {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifo
     (hV : highCompensationVariation .k186 ≤ 1 / 4)
     (hR : -19798 ≤ k186AbelResidual (Real.log ((gaussianK186FarScale * Real.log n) ^ 2))) :
     HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
-  exact (uniform_k186_far_abel_raw hn ho hu hGRH hL hI hV hR).mono
-    (gaussian_k186_far_cutoff (by linarith only [hL]))
+  exact
+    (uniform_k186_far_abel_raw hn ho hu hGRH hL hI hV hR).mono
+      (gaussian_k186_far_cutoff (by linarith only [hL]))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
