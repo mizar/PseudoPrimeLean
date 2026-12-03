@@ -543,45 +543,95 @@ private theorem k141_profile_mono :
     rw [Polynomial.deriv]
     exact middle_k141_tail_sign 1 (interior_subset hz)
 
-/-- On the shortened K141 interval the coefficient of the reflected
-conductor charge is small enough to translate the trial radius. -/
-private theorem k141_reflected_shift_bound {x : ℝ} (hl : 20 ≤ x) (hh : x ≤ 45 / 2) :
-    (middleK141Norm : ℝ) * Real.exp (-2 * (x + 7 / 2)) *
-        (middleK141Profile.map (Rat.castHom ℝ)).eval (x + 7 / 2) ≤
-      1 / 100 := by
-  let B := middleK141Profile.map (Rat.castHom ℝ)
-  have h26 : middleK141Profile.eval 26 ≤ (140000000000000000000 : ℚ) := by
-    rw [Polynomial.eval_eq_sum_range' (n := 32) (Nat.lt_succ_of_le middle_k141_comp_profile.1),
-      middleK141Profile]
-    simp only [BData.poly_coeff_all 31 (by decide +kernel)]
-    decide +kernel
-  have hcast := (Rat.cast_le (K := ℝ)).mpr h26
-  change (Rat.castHom ℝ) (middleK141Profile.eval 26) ≤ _ at hcast
+/-- Bound the reflected charge on one cell by evaluating its increasing polynomial at the
+right endpoint and its decreasing exponential factor at the left endpoint. -/
+private theorem k141_reflected_cell {z : ℝ} {lo hi V W : ℚ} (hz : 20 ≤ z)
+    (hl : (lo : ℝ) ≤ z) (hh : z ≤ (hi : ℝ)) (hlo : 0 ≤ lo)
+    (hV : 0 < V) (hexp : V ≤ middleExpSum (lo / 2) 40)
+    (hpoly : middleK141Profile.eval hi ≤ W) (hcost : (7 / 1000 : ℚ) * W / V ^ 4 ≤ 3 / 12500) :
+    (middleK141Norm : ℝ) * Real.exp (-2 * z) *
+        (middleK141Profile.map (Rat.castHom ℝ)).eval z ≤ 3 / 12500 := by
+  have hcast := (Rat.cast_le (K := ℝ)).mpr hpoly
+  change (Rat.castHom ℝ) (middleK141Profile.eval hi) ≤ _ at hcast
   rw [← Polynomial.eval_map_apply] at hcast
-  norm_num only [Rat.coe_castHom, Rat.cast_div, Rat.cast_ofNat] at hcast
-  have hB : B.eval (x + 7 / 2) ≤ 140000000000000000000 :=
-    (k141_profile_mono (by linarith only [hl] : 20 ≤ x + 7 / 2) (by norm_num only : (20 : ℝ) ≤ 26)
-          (by linarith only [hh])).trans
-      hcast
-  have he : Real.exp (-2 * (x + 7 / 2)) ≤ 1 / 10 ^ 20 := by
-    apply (Real.exp_le_exp.mpr (show -2 * (x + 7 / 2) ≤ -47 by linarith only [hl])).trans
-    have h := middle_le_exp (x := 47 / 4) (V := 100000) (by decide +kernel) (by decide +kernel)
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
-    have h47 : (10 : ℝ) ^ 20 ≤ Real.exp 47 := by
-      calc
-        _ = (100000 : ℝ) ^ 4 := by norm_num only
-        _ ≤ Real.exp (47 / 4) ^ 4 := pow_le_pow_left₀ (by norm_num only) h 4
-        _ = _ := by
-          rw [← Real.exp_natCast_mul]; norm_num only [Nat.cast_ofNat]
-    rw [Real.exp_neg, one_div]
-    exact (inv_le_inv₀ (Real.exp_pos _) (by norm_num only)).mpr h47
+  have hB := (k141_profile_mono hz (hz.trans hh) hh).trans hcast
+  have hV₀ : 0 < (V : ℝ) := Rat.cast_pos.mpr hV
+  have he₁ : (V : ℝ) ≤ Real.exp ((lo : ℝ) / 2) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      (middle_le_exp (x := lo / 2) (V := V) (div_nonneg hlo (by norm_num only)) hexp)
+  have he₄ : (V : ℝ) ^ 4 ≤ Real.exp (2 * z) := by
+    calc
+      _ ≤ Real.exp ((lo : ℝ) / 2) ^ 4 := pow_le_pow_left₀ hV₀.le he₁ 4
+      _ = Real.exp (2 * (lo : ℝ)) := by
+        rw [← Real.exp_natCast_mul]; congr 1; norm_num only [Nat.cast_ofNat]; ring
+      _ ≤ _ := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hl (by norm_num only))
+  have he : Real.exp (-2 * z) ≤ 1 / (V : ℝ) ^ 4 := by
+    rw [show -2 * z = -(2 * z) by ring, Real.exp_neg, one_div]
+    exact (inv_le_inv₀ (Real.exp_pos _) (pow_pos hV₀ 4)).mpr he₄
   have hk : (middleK141Norm : ℝ) ≤ 7 / 1000 := by
     norm_num only [middleK141Norm, Rat.cast_div, Rat.cast_ofNat]
   have hκ : (0 : ℝ) ≤ middleK141Norm := Rat.cast_nonneg.mpr (by decide +kernel)
   have hw := mul_le_mul hk he (Real.exp_nonneg _) (by norm_num only)
-  exact
-    (mul_le_mul hw hB (middle_k141_tail_sign 0 (by linarith only [hl])) (by norm_num only)).trans
-      (by norm_num only)
+  calc
+    _ ≤ (7 / 1000 : ℝ) * (1 / (V : ℝ) ^ 4) * (W : ℝ) :=
+      mul_le_mul hw hB (middle_k141_tail_sign 0 hz) (by positivity)
+    _ = (7 / 1000 : ℝ) * (W : ℝ) / (V : ℝ) ^ 4 := by ring
+    _ ≤ _ := by
+      simpa only [Rat.cast_div, Rat.cast_mul, Rat.cast_pow, Rat.cast_ofNat] using
+        (Rat.cast_le (K := ℝ)).mpr hcost
+
+/-- Rational upper bounds for the profile at the five right endpoints. -/
+private theorem k141_reflected_endpoints :
+    middleK141Profile.eval 24 ≤ 8490000000000000000 ∧
+      middleK141Profile.eval (49 / 2) ≤ 17060000000000000000 ∧
+      middleK141Profile.eval 25 ≤ 34160000000000000000 ∧
+      middleK141Profile.eval (51 / 2) ≤ 68130000000000000000 ∧
+      middleK141Profile.eval 26 ≤ 135290000000000000000 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
+    rw [Polynomial.eval_eq_sum_range' (n := 32) (Nat.lt_succ_of_le middle_k141_comp_profile.1),
+      middleK141Profile] <;>
+    simp only [BData.poly_coeff_all 31 (by decide +kernel)] <;> decide +kernel
+
+/-- Five half-unit cells yield a common bound for the first K141 reflected charge. -/
+private theorem k141_reflected_shift_bound {x : ℝ} (hl : 20 ≤ x) (hh : x ≤ 45 / 2) :
+    (middleK141Norm : ℝ) * Real.exp (-2 * (x + 7 / 2)) *
+        (middleK141Profile.map (Rat.castHom ℝ)).eval (x + 7 / 2) ≤
+      3 / 12500 := by
+  let z := x + 7 / 2
+  have hz : 20 ≤ z := by dsimp only [z]; linarith only [hl]
+  have h₀ : 47 / 2 ≤ z := by dsimp only [z]; linarith only [hl]
+  have h₅ : z ≤ 26 := by dsimp only [z]; linarith only [hh]
+  change (middleK141Norm : ℝ) * Real.exp (-2 * z) *
+    (middleK141Profile.map (Rat.castHom ℝ)).eval z ≤ 3 / 12500
+  obtain ⟨hp₁, hp₂, hp₃, hp₄, hp₅⟩ := k141_reflected_endpoints
+  rcases le_or_gt z 24 with h₁ | h₁
+  · refine k141_reflected_cell (lo := 47 / 2) (hi := 24) (V := 126700) (W := 8490000000000000000)
+      hz ?_ ?_ (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₁ (by decide +kernel)
+    · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₀
+    · simpa only [Rat.cast_ofNat] using h₁
+  · rcases le_or_gt z (49 / 2) with h₂ | h₂
+    · refine k141_reflected_cell (lo := 24) (hi := 49 / 2) (V := 162700)
+        (W := 17060000000000000000) hz ?_ ?_
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₂ (by decide +kernel)
+      · simpa only [Rat.cast_ofNat] using h₁.le
+      · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₂
+    · rcases le_or_gt z 25 with h₃ | h₃
+      · refine k141_reflected_cell (lo := 49 / 2) (hi := 25) (V := 208900)
+          (W := 34160000000000000000) hz ?_ ?_
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₃ (by decide +kernel)
+        · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₂.le
+        · simpa only [Rat.cast_ofNat] using h₃
+      · rcases le_or_gt z (51 / 2) with h₄ | h₄
+        · refine k141_reflected_cell (lo := 25) (hi := 51 / 2) (V := 268300)
+            (W := 68130000000000000000) hz ?_ ?_
+            (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₄ (by decide +kernel)
+          · simpa only [Rat.cast_ofNat] using h₃.le
+          · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₄
+        · refine k141_reflected_cell (lo := 51 / 2) (hi := 26) (V := 344500)
+            (W := 135290000000000000000) hz ?_ ?_
+            (by decide +kernel) (by decide +kernel) (by decide +kernel) hp₅ (by decide +kernel)
+          · simpa only [Rat.cast_div, Rat.cast_ofNat] using h₄.le
+          · simpa only [Rat.cast_ofNat] using h₅
 
 /-- On the shortened K141 interval the coefficient of the reflected
 conductor charge is small enough to translate the trial radius. -/
@@ -816,13 +866,13 @@ private theorem k141_witness_of_shift (hGRH : AnalyticNumberTheory.GRH.Generaliz
   nlinarith only [hc, hres, hs, hcost, hpole, he₁, he₂, hgain, hb]
 
 /-- Translate the input logarithm in the first K141 cell. The reflected
-and main conductor charges fit the strengthened residual bound. -/
+and main conductor charges fit a shift of 21.425 once the forward gain is retained. -/
 public theorem middle_k141_shifted_first_cell
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
     [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
     [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 17) :
+    (hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 21.425) :
     ∃ l : ℕ,
       l.Prime ∧
         (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - δ)) ^ 2 ∧
@@ -861,8 +911,12 @@ public theorem middle_k141_shifted_first_cell
     linarith only [h]
   exact
     k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀ hlo (hhi.trans (by norm_num only))
-      (k141_first_residual_ge ⟨hlo, hhi⟩) (k141_reflected_shift_bound hlo hhi) (g := 0)
-      (add_nonneg (by positivity) (sub_nonneg.mpr (k141_tail_cap_le x)))
+      (k141_first_residual_ge ⟨hlo, hhi⟩) (k141_reflected_shift_bound hlo hhi) (g := 107 / 100)
+      (by
+        change 107 / 100 ≤ (107 / 10000) * (x / 2) ^ 2 + (1 / 10 - k141TailCap x)
+        have hs := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 10)
+          (show 10 ≤ x / 2 by linarith only [hlo]) 2
+        linarith only [hs, k141_tail_cap_le x])
       (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
 
 /-- The sharper reflected bound permits translations up to twenty-two

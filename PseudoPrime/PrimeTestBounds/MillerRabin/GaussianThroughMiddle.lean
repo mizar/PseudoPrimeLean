@@ -25,17 +25,66 @@ theorem uniform_gaussian_through_middle {n : ℕ} (hn : 1 < n) (ho : Odd n)
     uniform_gaussian_to_k131_cutoff hn ho hu hL.1 hGRH
       (fun _ hlo ↦ uniform_gaussian_witness_middle hn ho hu hGRH ⟨hlo.le, hL.2⟩)
 
+/-- The translated K141 radius satisfies the coefficient 0.269866 through log 59182.
+Compare first with a rational radius slightly below the square root of the coefficient. -/
+private theorem k141_shifted_sq_le_269866 {L : ℝ} (hlo : 42411 ≤ L) (hhi : L ≤ 59182) :
+    (gaussianDirectScale * (L - 21.425)) ^ 2 ≤ (134933 / 500000 : ℝ) * L ^ 2 := by
+  have h₀ : 0 ≤ gaussianDirectScale * (L - 21.425) := by
+    dsimp only [gaussianDirectScale]
+    linarith only [hlo]
+  have h₁ : gaussianDirectScale * (L - 21.425) ≤ 0.5194862847 * L := by
+    dsimp only [gaussianDirectScale]
+    linarith only [hhi]
+  exact (pow_le_pow_left₀ h₀ h₁ 2).trans (by
+    rw [mul_pow]
+    exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg L))
+
+/-- Under GRH the K131 prefix and the shifted K141 comparison supply a rejecting prime
+at most max(2, 0.269866 (log n)²) for odd composites through log 59182. -/
+theorem witness_269866_to59182 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 59182) :
+    HasRejectingPrime n (max 2 (134933 / 500000 * Real.log n ^ 2)) := by
+  by_cases hlo : Real.log n ≤ 42411
+  · exact witness_269866_to42411 hn ho hc hGRH hlo
+  by_cases hu : UniformKorseltTriple n
+  · have hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000 :=
+      ⟨(lt_of_not_ge hlo).le, hU.trans (by norm_num only)⟩
+    have hw := uniform_gaussian_witness_from_factors hn ho hu
+      (fun hprod hp hq hr ↦ middle_k141_shifted_first_cell hGRH hn ho hu hprod hp hq hr hL
+        (by norm_num only : (0 : ℝ) ≤ 21.425) (by norm_num only))
+    exact hw.mono ((k141_shifted_sq_le_269866 hL.1 hU).trans (le_max_right _ _))
+  exact (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
+
+/-- Under GRH, testing prime bases through max(2, 0.269866 (log n)²) characterizes
+odd primes greater than one through log 59182. -/
+theorem criterion_269866_to59182 {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 59182) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ max 2 (134933 / 500000 * Real.log n ^ 2) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
+  refine
+    ⟨fun hpass ↦ ?_, fun hp p hprime hbound ↦
+      prime_pass_of_log_sq ho hp hprime
+        (hbound.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log (n : ℝ))])))⟩
+  by_contra hc
+  obtain ⟨p, hp, hb, hf⟩ := witness_269866_to59182 hn ho hc hGRH hU
+  exact hf (hpass p hp hb)
+
 /-- The existing K131 prefix and the translated K141 middle comparison
 supply a rejecting prime through coefficient 0.269999 up to log 145000. -/
 theorem witness_269999_to145000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 145000) :
     HasRejectingPrime n (max 2 (0.269999 * Real.log n ^ 2)) := by
-  by_cases hlow : Real.log n ≤ 42411
+  by_cases hlow : Real.log n ≤ 59182
   · exact
-      (witness_269866_to42411 hn ho hc hGRH hlow).mono
+      (witness_269866_to59182 hn ho hc hGRH hlow).mono
         (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
   by_cases hu : UniformKorseltTriple n
-  · have hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000 := ⟨(lt_of_not_ge hlow).le, hU⟩
+  · have hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000 :=
+      ⟨(by norm_num only : (42411 : ℝ) ≤ 59182).trans (lt_of_not_ge hlow).le, hU⟩
     have hw :=
       uniform_gaussian_witness_from_factors hn ho hu
         (fun hprod hp hq hr ↦
