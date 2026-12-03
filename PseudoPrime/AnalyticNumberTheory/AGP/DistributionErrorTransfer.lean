@@ -1348,6 +1348,62 @@ theorem dyadic_of_level_rectangle {τ A C : ℝ} {R T n : ℕ} (hn : 0 < n) (hnR
   have he : Real.log n * (A * (1 - σ)) = A * Real.log n * (1 - σ) := by ring
   rw [Real.mul_rpow hn₀.le (Nat.cast_nonneg J), Real.rpow_def_of_pos hn₀, he, ← mul_assoc]
 
+/-- To control dyadic tests inside a ledger of height T, the fixed-level
+rectangle estimates are only needed through T. The test above T already
+contains every ordinate in the ledger. -/
+theorem dyadic_of_bounded_rectangle {τ A C : ℝ} {R T n : ℕ} (hA : 0 ≤ A) (hC : 0 ≤ C) (hn : 0 < n)
+    (hnR : n ≤ R) (hT : 2 ≤ T)
+    (h :
+      ∀ J : ℕ,
+        2 ≤ J →
+          J ≤ T →
+          ∀ σ : ℝ,
+            τ ≤ σ →
+              σ ≤ 1 →
+              (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                      (fun o ↦ o.1.val + 1 ∣ n)).card :
+                  ℝ) ≤
+                C * ((n : ℝ) * J) ^ (A * (1 - σ))) :
+    LevelDyadicBound τ A C R T n := by
+  dsimp only [LevelDyadicBound]
+  intro σ hσ hσ' j
+  let J : ℕ := 2 ^ (j + 1)
+  let U := min J T
+  have hJ : 2 ≤ J := Nat.le_self_pow (Nat.succ_ne_zero j) 2
+  have hU : 2 ≤ U := le_min hJ hT
+  let S :=
+    (DirichletLFunction.LogFreeDensity.occurrenceLedger R τ T).filter (fun o ↦ o.1.val + 1 ∣ n)
+  let H := fun v : ℕ ↦
+    (S.filter (fun o ↦ σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).filter
+      (fun o ↦ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ (v : ℝ))
+  have hsub : H J ⊆ H U := by
+    intro o ho
+    obtain ⟨hm, hj⟩ := Finset.mem_filter.mp ho
+    have hmem := (Finset.mem_filter.mp (Finset.mem_filter.mp hm).1).1
+    have ht := DirichletLFunction.LogFreeDensity.occurrence_height_le hmem
+    refine Finset.mem_filter.mpr ⟨hm, ?_⟩
+    simpa only [U, Nat.cast_min] using le_min hj ht
+  have hcount :=
+    (Nat.cast_le (α := ℝ)).mpr
+      (DirichletLFunction.LogFreeDensity.card_level_ledger_le (T := T) (J := U) (σ₀ := τ) (σ := σ)
+        hn hnR)
+  have hcard :
+    ((H J).card : ℝ) ≤
+      (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ U).filter
+            (fun o ↦ o.1.val + 1 ∣ n)).card :
+        ℝ) :=
+    (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans hcount
+  change ((H J).card : ℝ) ≤ _
+  refine hcard.trans ((h U hU (min_le_right _ _) σ hσ hσ').trans ?_)
+  have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have he : Real.log n * (A * (1 - σ)) = A * Real.log n * (1 - σ) := by ring
+  have hpow : ((n : ℝ) * U) ^ (A * (1 - σ)) ≤ ((n : ℝ) * J) ^ (A * (1 - σ)) :=
+    Real.rpow_le_rpow (mul_nonneg hn₀.le (Nat.cast_nonneg U))
+      (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (min_le_left _ _)) hn₀.le)
+      (mul_nonneg hA (sub_nonneg.mpr hσ'))
+  refine (mul_le_mul_of_nonneg_left hpow hC).trans_eq ?_
+  rw [Real.mul_rpow hn₀.le (Nat.cast_nonneg J), Real.rpow_def_of_pos hn₀, he, ← mul_assoc]
+
 /-- A single local dyadic count suffices for each progression in the common window. -/
 theorem eventually_theta_of_local_density {C θ τ A d : ℝ} (hC : 0 ≤ C) (hθ : 0 ≤ θ)
     (hhalf : 1 / 2 ≤ τ) (hm : θ + τ < 1) (hA : 0 ≤ A) (hd : 0 < d) (hsave : A * θ ≤ 1 - d)

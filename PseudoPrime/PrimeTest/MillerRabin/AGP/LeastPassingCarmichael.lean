@@ -478,4 +478,35 @@ theorem leastPassingCarmichael_225088_of_strips :
   obtain ⟨D, hD⟩ := hθ C₁ C₂ hC hs
   exact leastPassingCarmichael_le_225088 D hD
 
+/-- Coefficient 2.25088 follows from lower and upper strip counts only through
+the ceiling of the smooth-stage cutoff plus two. -/
+theorem leastPassingCarmichael_225088_bounded :
+    let θ : ℝ := 433333 / 1000000
+    let ρ := (358709 / 1000000) / θ + 1 / 10000000
+    ∃ c > (0 : ℝ),
+      ∀ C₁ C₂ : ℝ,
+        0 ≤ C₁ →
+          (∀ᶠ z : ℕ in Filter.atTop,
+              let X := Real.exp (ρ * (z : ℝ))
+              let H := ⌈X⌉₊ + 2
+              ∀ q : ℕ,
+                X ^ c < q →
+                  q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+                  (q : ℝ) ≤ X ^ θ →
+                  AnalyticNumberTheory.AGP.SmoothLowerRectangleUpTo C₁ H q ∧
+                    AnalyticNumberTheory.AGP.SmoothUpperRectangleUpTo C₂ H q) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ j ∈ W, 0 < j),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  intro θ ρ
+  obtain ⟨c, hc, hθ⟩ :=
+    AnalyticNumberTheory.AGP.smooth_theta_of_bounded_strips (by norm_num only [ρ, θ] : 0 < ρ)
+  refine ⟨c, hc, ?_⟩
+  intro C₁ C₂ hC hs
+  obtain ⟨D, hD⟩ := hθ C₁ C₂ hC hs
+  exact leastPassingCarmichael_le_225088 D hD
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
