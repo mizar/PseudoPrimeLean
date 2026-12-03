@@ -79,7 +79,7 @@ private theorem k186_h30_charge_le_coarse : highH30Charge .k186 ≤ 10 ^ 12 := b
 /-- Move the certified conductor bound to a quadratic cutoff with coefficient
 at least 0.2499. The same cutoff is obtained from a rescaled input in the
 old comparison, and the ratio of inputs is at most 21/20. -/
-theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10 ^ 12 ≤ L) :
+theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.245 ≤ c) (hL : 2 * 10 ^ 12 ≤ L) :
     let z := 5 + Real.log (c * L ^ 2)
     2 * L * Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * z) *
         HighGaussianKernel.k186.realProfile.eval z ≤
@@ -88,11 +88,11 @@ theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10
   let y := Real.sqrt c * L / gaussianK186FarScale
   have hρ : 0 < gaussianK186FarScale := by norm_num only [gaussianK186FarScale]
   have hL₀ : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hL
-  have hc₀ : 0 ≤ c := (by norm_num only : (0 : ℝ) ≤ 0.2499).trans hc
+  have hc₀ : 0 ≤ c := (by norm_num only : (0 : ℝ) ≤ 0.245).trans hc
   have hs : gaussianK186FarScale / (21 / 20) ≤ Real.sqrt c := by
     refine (le_trans ?_ (Real.sqrt_le_sqrt hc))
     apply (sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _)).mp
-    rw [Real.sq_sqrt (by norm_num only : (0 : ℝ) ≤ 0.2499)]
+    rw [Real.sq_sqrt (by norm_num only : (0 : ℝ) ≤ 0.245)]
     norm_num only [gaussianK186FarScale]
   have hy : L / (21 / 20) ≤ y := by
     apply (le_div_iff₀ hρ).mpr
@@ -120,9 +120,9 @@ by 137 once the common contour, reflected term and conductor estimates
 apply. The right Euler tail is handled separately. -/
 theorem k186_base_loss_quadratic_le (hRH : RiemannHypothesis) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10 ^ 12 ≤ L) (hz : 65 ≤ 5 + Real.log (c * L ^ 2)) :
+    {c L : ℝ} (hc : 0.245 ≤ c) (hL : 2 * 10 ^ 12 ≤ L) (hz : 65 ≤ 5 + Real.log (c * L ^ 2)) :
     k186DirectBaseLoss L (c * L ^ 2) ≤ 137 := by
-  have hc₀ := (by norm_num only : (0 : ℝ) < 0.2499).trans_le hc
+  have hc₀ := (by norm_num only : (0 : ℝ) < 0.245).trans_le hc
   have hL₀ := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hL
   have hX := mul_pos hc₀ (pow_pos hL₀ 2)
   have hcon := k186_conductor_quadratic_le hc hL

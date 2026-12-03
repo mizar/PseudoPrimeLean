@@ -68,6 +68,50 @@ public theorem signed_zero_sum_le_of_phase {ι : Type*} (s : Set ι) (z : ι →
   rw [signed_zero_sum_eq_mass_sub z hz]
   exact sub_le_sub hM (phase_surplus_ge_complex_mass s z δ hz hs)
 
+/-- Two rotations of the same zero term cannot both have maximal negative
+real part if their relative rotation is bounded away from one. -/
+private theorem phase_pair_pointwise (z w : ℂ) {δ : ℝ} (hw : ‖w‖ = 1) (hδ : ‖1 + w‖ ≤ 2 - δ) :
+    δ * ‖z‖ ≤ (‖z‖ + z.re) + (‖z * w‖ + (z * w).re) := by
+  have h := (neg_le_abs (z + z * w).re).trans (Complex.abs_re_le_norm _)
+  have he : z + z * w = z * (1 + w) := by rw [mul_add, mul_one]
+  rw [Complex.add_re, he, norm_mul] at h
+  have hb := mul_le_mul_of_nonneg_left hδ (norm_nonneg z)
+  rw [norm_mul, hw, mul_one]
+  linarith only [h, hb]
+
+/-- For two cutoffs with the same absolute mass, separation of the relative
+phases gives a deduction for the sum of their negative real contributions.
+The two-cutoff inequality can be added across characters before selecting a cutoff. -/
+public theorem signed_zero_sum_le_of_two_phases {ι : Type*} (s : Set ι) (z w : ι → ℂ)
+    (hz : Summable (fun i ↦ ‖z i‖)) (hw : ∀ i, ‖w i‖ = 1) {δ M : ℝ}
+    (hs : ∀ i ∈ s, ‖1 + w i‖ ≤ 2 - δ) (hM : (∑' i, ‖z i‖) ≤ M) :
+    -(∑' i, (z i).re) - (∑' i, (z i * w i).re) ≤
+      2 * M - δ * ∑' i, s.indicator (fun j ↦ ‖z j‖) i := by
+  let y := fun i ↦ z i * w i
+  have hnorm (i : ι) : ‖y i‖ = ‖z i‖ := by
+    rw [show y i = z i * w i from rfl, norm_mul, hw i, mul_one]
+  have hy : Summable (fun i ↦ ‖y i‖) := hz.congr fun i ↦ (hnorm i).symm
+  have hreal (v : ι → ℂ) (hv : Summable (fun i ↦ ‖v i‖)) : Summable (fun i ↦ ‖v i‖ + (v i).re) :=
+    hv.add
+      (Summable.of_norm_bounded hv
+        (fun i ↦ (Real.norm_eq_abs _).trans_le (Complex.abs_re_le_norm _)))
+  have hb (i : ι) :
+    δ * s.indicator (fun j ↦ ‖z j‖) i ≤ (‖z i‖ + (z i).re) + (‖y i‖ + (y i).re) := by
+    by_cases hi : i ∈ s
+    · rw [Set.indicator_of_mem hi]
+      exact phase_pair_pointwise (z i) (w i) (hw i) (hs i hi)
+    · rw [Set.indicator_of_notMem hi, mul_zero]
+      exact
+        add_nonneg (by linarith only [(neg_le_abs (z i).re).trans (Complex.abs_re_le_norm _)])
+          (by linarith only [(neg_le_abs (y i).re).trans (Complex.abs_re_le_norm _)])
+  have hh := Summable.tsum_le_tsum hb ((hz.indicator s).mul_left δ) ((hreal z hz).add (hreal y hy))
+  rw [tsum_mul_left, (hreal z hz).tsum_add (hreal y hy)] at hh
+  have h₁ := signed_zero_sum_eq_mass_sub z hz
+  have h₂ := signed_zero_sum_eq_mass_sub y hy
+  simp only [hnorm] at hh h₂
+  change -(∑' i, (z i).re) - (∑' i, (y i).re) ≤ _
+  linarith only [hM, hh, h₁, h₂]
+
 /-- The two proposed phase-surplus slopes leave strict room at the
 corresponding quadratic cutoff coefficients for the K186 forward slope. -/
 private theorem k186_phase_target_slack :

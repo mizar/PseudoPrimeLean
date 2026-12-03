@@ -188,6 +188,58 @@ public theorem high_gaussian_zero_le_of_phase (K : HighGaussianKernel) {q : ℕ}
   rw [Complex.re_tsum hz]
   exact signed_zero_sum_le_of_phase s _ hz.norm hs hM
 
+/-- At cutoffs `x` and `x * r`, the zero contributions differ by the unit
+rotation determined by `r` and their ordinates. A bound on that rotation
+on a selected set gives a deduction for the sum at the two cutoffs. -/
+public theorem high_gaussian_zero_le_at_two_cutoffs (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
+    {x r : ℝ} (hx : 0 < x) (hr : 0 < r) (s : Set ℂ) {δ M : ℝ}
+    (hs : ∀ ρ ∈ s, ‖1 + (r : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ)
+    (hM : (∑' ρ : ℂ, ‖K.zeroTerm χ x ρ‖) ≤ M) :
+    -(∑' ρ : ℂ, K.zeroTerm χ x ρ).re - (∑' ρ : ℂ, K.zeroTerm χ (x * r) ρ).re ≤
+      2 * M - δ * ∑' ρ, s.indicator (fun z ↦ ‖K.zeroTerm χ x z‖) ρ := by
+  let w := fun ρ : ℂ ↦ (r : ℂ) ^ (Complex.I * (ρ.im : ℂ))
+  have hw (ρ : ℂ) : ‖w ρ‖ = 1 := by
+    simp only [w, Complex.norm_cpow_eq_rpow_re_of_pos hr, Complex.mul_re, Complex.I_re,
+      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, Real.rpow_zero]
+  have he (ρ : ℂ) : K.zeroTerm χ (x * r) ρ = K.zeroTerm χ x ρ * w ρ := by
+    rw [high_gaussian_zero_term_eq, high_gaussian_zero_term_eq]
+    dsimp only [w]
+    rw [Complex.ofReal_mul, Complex.ofReal_mul_cpow hx.le]
+    simp only [mul_assoc]
+  have hz := high_gaussian_zero_summable K hq hg hp hne hx
+  have hz' := high_gaussian_zero_summable K hq hg hp hne (mul_pos hx hr)
+  rw [Complex.re_tsum hz, Complex.re_tsum hz']
+  simp only [he]
+  exact signed_zero_sum_le_of_two_phases s _ w hz.norm hw hs hM
+
+/-- The mass of the relative phase window bounds the sum of the two surpluses.
+The exact norm formula identifies the absolute zero mass at both cutoffs. -/
+public theorem high_gaussian_surplus_two_cutoffs (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
+    {x r : ℝ} (hx : 0 < x) (hr : 0 < r) (s : Set ℂ) {δ : ℝ}
+    (hs : ∀ ρ ∈ s, ‖1 + (r : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ) :
+    let E := fun y ↦ ∑' ρ : ℂ, (‖K.zeroTerm χ y ρ‖ + (K.zeroTerm χ y ρ).re)
+    δ * (∑' ρ, s.indicator (fun z ↦ ‖K.zeroTerm χ x z‖) ρ) ≤ E x + E (x * r) := by
+  intro E
+  have hz := high_gaussian_zero_summable K hq hg hp hne hx
+  have hy := high_gaussian_zero_summable K hq hg hp hne (mul_pos hx hr)
+  have hm (ρ : ℂ) : ‖K.zeroTerm χ (x * r) ρ‖ = ‖K.zeroTerm χ x ρ‖ :=
+    (high_gaussian_zero_term_norm K hne (mul_pos hx hr) ρ).trans
+      (high_gaussian_zero_term_norm K hne hx ρ).symm
+  have h := high_gaussian_zero_le_at_two_cutoffs K hq hg hp hne hx hr s hs le_rfl
+  rw [Complex.re_tsum hz, Complex.re_tsum hy] at h
+  have h₁ := signed_zero_sum_eq_mass_sub _ hz.norm
+  have h₂ := signed_zero_sum_eq_mass_sub _ hy.norm
+  change
+    -(∑' ρ : ℂ, (K.zeroTerm χ (x * r) ρ).re) =
+      (∑' ρ : ℂ, ‖K.zeroTerm χ (x * r) ρ‖) - E (x * r) at h₂
+  rw [tsum_congr hm] at h₂
+  change -(∑' ρ : ℂ, (K.zeroTerm χ x ρ).re) = (∑' ρ : ℂ, ‖K.zeroTerm χ x ρ‖) - E x at h₁
+  linarith only [h, h₁, h₂]
+
 /-- On the critical line, a uniform amplitude cap lets the squared kernel
 supply a phase credit without division by the reflected polynomial. -/
 public theorem high_gaussian_square_credit (K : HighGaussianKernel) {q : ℕ} [NeZero q]

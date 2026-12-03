@@ -8,13 +8,14 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelBudget
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186CompCert
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186PhaseMoment
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighSquareKernel
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighSquareKernel
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformZeroPhase
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformWideWindow
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleWitness
-import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
 import all PseudoPrime.LLS.PaperStatements.ShiftedPoleArithmetic
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogIntegral
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShortIntervalPsiGRH
@@ -193,7 +194,7 @@ private theorem k186_witness_of_phase_margin
     [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
     [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η C₃ : ℝ}
-    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hc : 0.2499 ≤ c ∧ c ≤ 1)
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hc : 0.245 ≤ c ∧ c ≤ 1)
     (hm :
       (3 / 8 - η) * Real.log n + (11 / 50 + C₃) * Real.log (Real.log n) ^ 2 <
         (0.7216056623106 * Real.sqrt c) * Real.log n) :
@@ -295,7 +296,7 @@ theorem k186_witness_of_pass_phase (hGRH : AnalyticNumberTheory.GRH.GeneralizedR
     rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · exact (k186_phase_target_comparisons hC hL).1 hstart
     · exact (k186_phase_target_comparisons hC hL).2 hstart
-  have hc : 0.2499 ≤ c ∧ c ≤ 1 := by
+  have hc : 0.245 ≤ c ∧ c ≤ 1 := by
     rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
   apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc
   linarith only [hm, sq_nonneg (Real.log (Real.log (n : ℝ)))]
@@ -324,7 +325,7 @@ theorem k186_witness_of_pass_phase_precise
             (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
             (∑' ρ : ℂ, (‖K.zeroTerm d X ρ‖ + (K.zeroTerm d X ρ).re))) →
       HasRejectingPrime n X := by
-  have hc : 0.2499 ≤ c ∧ c ≤ 1 := by
+  have hc : 0.245 ≤ c ∧ c ≤ 1 := by
     rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
   apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc
   rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -404,6 +405,327 @@ theorem k186_witness_of_phase_window_mass
     hmass.trans
       (add_le_add (add_le_add (hwindow hab ha.1 ha.2.1) (hwindow had hb.1 hb.2.1))
         (hwindow hbd hd.1 hd.2.1))
+
+/-- If the smaller of two K186 cutoffs has enough forward margin, relative
+phase separation can supply a rejecting prime by the larger cutoff. The
+same cutoff is used for all three pair characters. -/
+theorem k186_witness_of_two_phase_windows
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p] [NeZero q]
+    [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
+    [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {c t η C₃ δ : ℝ} (ht : t ∈ Set.Ioc 0 1)
+    (hc : c ∈ Set.Ioc 0 1) (hct : 0.245 ≤ c * t) (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (s : Set ℂ)
+    (hs : ∀ ρ ∈ s, ‖1 + (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ)
+    (hm :
+      (3 / 8 - η) * Real.log n + (11 / 50 + C₃) * Real.log (Real.log n) ^ 2 <
+        (0.7216056623106 * Real.sqrt (c * t)) * Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    let mass := fun z : ℂ → ℂ ↦ ∑' i, s.indicator (fun j ↦ ‖z j‖) i
+    60 ≤ Real.log (X * t) →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+        2 * (η * L - C₃ * Real.log L ^ 2) ≤
+          δ * (mass (K.zeroTerm a X) + mass (K.zeroTerm b X) + mass (K.zeroTerm d X))) →
+      HasRejectingPrime n X := by
+  intro L X a b d K mass hx hmass
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  have hX : 0 < X := mul_pos hc.1 (sq_pos_of_pos hL)
+  have hy : X * t ≤ X := mul_le_of_le_one_right hX.le ht.2
+  have htc : c * t ≤ c := mul_le_of_le_one_right hc.1.le ht.2
+  have hlog : 60 ≤ Real.log X := hx.trans (Real.log_le_log (mul_pos hX ht.1) hy)
+  have he : X * t = c * t * L ^ 2 := by
+    dsimp only [X]; ring
+  by_contra h
+  have hpass (l : ℕ) (hl : l.Prime) (hle : (l : ℝ) ≤ X) :
+    PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
+    Classical.byContradiction (fun hf ↦ h ⟨l, hl, hle, hf⟩)
+  obtain ⟨hpq, hpr, hqr, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have h₁ := high_gaussian_surplus_two_cutoffs K hpq hg ha.1 ha.2.1 hX ht.1 s hs
+  have h₂ := high_gaussian_surplus_two_cutoffs K hpr hg hb.1 hb.2.1 hX ht.1 s hs
+  have h₃ := high_gaussian_surplus_two_cutoffs K hqr hg hd.1 hd.2.1 hX ht.1 s hs
+  let E (y : ℝ) :=
+    (∑' ρ : ℂ, (‖K.zeroTerm a y ρ‖ + (K.zeroTerm a y ρ).re)) +
+      (∑' ρ : ℂ, (‖K.zeroTerm b y ρ‖ + (K.zeroTerm b y ρ).re)) +
+      (∑' ρ : ℂ, (‖K.zeroTerm d y ρ‖ + (K.zeroTerm d y ρ).re))
+  have hpair : 2 * (η * L - C₃ * Real.log L ^ 2) ≤ E X + E (X * t) := by
+    have hcredit := hmass hpass
+    rw [mul_add, mul_add] at hcredit
+    dsimp only [E, mass] at hcredit ⊢
+    linarith only [hcredit, h₁, h₂, h₃]
+  by_cases hcredit : η * L - C₃ * Real.log L ^ 2 ≤ E X
+  · have hm' :=
+      hm.trans_le
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt htc) (by norm_num only)) hL.le)
+    exact
+      h
+        (k186_witness_of_phase_margin hg hn ho hu hprod hp hq hr hlarge ⟨hct.trans htc, hc.2⟩ hm'
+          hlog (fun _ ↦ hcredit))
+  · have hcredit' : η * L - C₃ * Real.log L ^ 2 ≤ E (X * t) := by
+      linarith only [hpair, lt_of_not_ge hcredit]
+    rw [he] at hx hcredit'
+    have hw :=
+      k186_witness_of_phase_margin hg hn ho hu hprod hp hq hr hlarge ⟨hct, htc.trans hc.2⟩ hm hx
+        (fun _ ↦ hcredit')
+    exact h (hw.mono (he ▸ hy))
+
+/-- The first symmetric ordinate band for the ratio of two cutoffs. Its
+relative rotation has nonpositive real part throughout the band. -/
+noncomputable def relativePhaseBand (t : ℝ) : Set ℂ :=
+  {ρ | Real.pi / 2 ≤ |Real.log t| * |ρ.im| ∧ |Real.log t| * |ρ.im| ≤ Real.pi + Real.pi / 2}
+
+/-- The continuous K186 kernel mass in the relative phase band is bounded
+by `2 (log t)^2 / (3 π)`. This measures how much of the continuous kernel
+mass remains available when the two cutoffs are close. -/
+theorem relative_phase_band_integral_le {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
+    (∫ v in {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t},
+        (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) ≤
+      2 * Real.log t ^ 2 / (3 * Real.pi) := by
+  let A := Real.pi / (2 * |Real.log t|)
+  have hlog : 0 < |Real.log t| := abs_pos.mpr (Real.log_neg ht.1 ht.2).ne
+  have hA : 0 < A := div_pos Real.pi_pos (mul_pos (by norm_num only) hlog)
+  let s := {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t}
+  have he :
+    s =
+      {v : ℝ | Real.pi / 2 ≤ |Real.log t| * |v| ∧ |Real.log t| * |v| ≤ Real.pi + Real.pi / 2} := by
+    ext v
+    simp only [s, Set.mem_ofPred_eq, relativePhaseBand, Complex.mul_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_im, Complex.ofReal_re, zero_mul, one_mul, zero_add]
+  have hmeas : MeasurableSet s := by
+    rw [he]
+    have h : Continuous (fun v : ℝ ↦ |Real.log t| * |v|) := continuous_const.mul continuous_abs
+    exact
+      (measurableSet_le measurable_const h.measurable).inter
+        (measurableSet_le h.measurable measurable_const)
+  have hb (v : ℝ) (hv : v ∈ s) : A ≤ |v| := by
+    rw [he, Set.mem_ofPred_eq] at hv
+    exact (div_le_iff₀ (mul_pos (by norm_num only) hlog)).mpr (by linarith only [hv.1])
+  refine (k186_mass_band_integral_le hA hmeas hb).trans_eq ?_
+  dsimp only [A]
+  rw [div_pow, mul_pow, sq_abs]
+  field_simp [Real.pi_pos.ne', (abs_pos.mp hlog)]
+  ring
+
+/-- In the continuous density model with aggregate density `L / π`,
+the first symmetric band supplies less credit per unit `L` than the
+principal slope loses when moving to the smaller cutoff. This comparison
+uses the continuous kernel and does not bound a character's discrete zero sum. -/
+theorem k186_band_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀ : 9 / 10 ≤ t) (hc : 0 ≤ c)
+    (hα : α * Real.sqrt c ≤ 3 / 8) :
+    (7 / (24 * Real.pi)) *
+        (∫ v in {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t},
+          (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) <
+      3 / 8 - α * Real.sqrt (c * t) := by
+  have hlog : |Real.log t| ≤ 10 / 9 * (1 - t) := by
+    rw [abs_of_nonpos (Real.log_nonpos ht.1.le ht.2.le), ← Real.log_inv]
+    refine (Real.log_le_sub_one_of_pos (inv_pos.mpr ht.1)).trans ?_
+    rw [inv_eq_one_div, div_sub_one ht.1.ne']
+    exact
+      (div_le_iff₀ ht.1).mpr
+        (by
+          have h := mul_le_mul_of_nonneg_left ht₀ (sub_nonneg.mpr ht.2.le)
+          nlinarith only [h])
+  have hs := pow_le_pow_left₀ (abs_nonneg _) hlog 2
+  rw [sq_abs, mul_pow] at hs
+  have hsmall : Real.log t ^ 2 ≤ (10 / 9 : ℝ) ^ 2 * (1 - t) :=
+    hs.trans
+      (mul_le_mul_of_nonneg_left
+        (by
+          have h := mul_le_mul_of_nonneg_left (sub_le_self 1 ht.1.le) (sub_nonneg.mpr ht.2.le)
+          nlinarith only [h])
+        (sq_nonneg _))
+  have hp : 0 < Real.pi := Real.pi_pos
+  have hpi : (9 : ℝ) ≤ Real.pi ^ 2 := by
+    simpa only [show (3 : ℝ) ^ 2 = 9 by norm_num only] using
+      pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 3) Real.pi_gt_three.le 2
+  have hcoef : 7 / (36 * Real.pi ^ 2) ≤ (7 / 324 : ℝ) := by
+    apply div_le_div_of_nonneg_left (by norm_num only) (by norm_num only)
+    linarith only [hpi]
+  have hsqrt : 3 / 16 * (1 - t) ≤ 3 / 8 - α * Real.sqrt (c * t) := by
+    rw [Real.sqrt_mul hc]
+    have ha := mul_le_mul_of_nonneg_right hα (Real.sqrt_nonneg t)
+    have hb := sq_nonneg (1 - Real.sqrt t)
+    nlinarith only [ha, hb, Real.sq_sqrt ht.1.le]
+  calc
+    _ ≤ (7 / (24 * Real.pi)) * (2 * Real.log t ^ 2 / (3 * Real.pi)) :=
+      mul_le_mul_of_nonneg_left (relative_phase_band_integral_le ht)
+        (div_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hp.le))
+    _ = (7 / (36 * Real.pi ^ 2)) * Real.log t ^ 2 := by
+      field_simp [hp.ne']
+      ring
+    _ ≤ (7 / 324 : ℝ) * ((10 / 9) ^ 2 * (1 - t)) :=
+      mul_le_mul hcoef hsmall (sq_nonneg _) (by norm_num only)
+    _ < 3 / 16 * (1 - t) := by
+      have h := sub_pos.mpr ht.2
+      linarith only [h]
+    _ ≤ _ := hsqrt
+
+/-- In the relative phase band, the chord to one is at most `17/12`,
+giving the rational separation `7/12` for the two-cutoff argument. -/
+theorem relative_phase_band_bound {t : ℝ} (ht : 0 < t) {ρ : ℂ} (hρ : ρ ∈ relativePhaseBand t) :
+    ‖1 + (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - 7 / 12 := by
+  let w := (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))
+  have hw : ‖w‖ = 1 := by
+    simp only [w, Complex.norm_cpow_eq_rpow_re_of_pos ht, Complex.mul_re, Complex.I_re,
+      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, Real.rpow_zero]
+  have hangle : w.re = Real.cos (Real.log t * ρ.im) := by
+    dsimp only [w]
+    rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr ht.ne'), ← Complex.ofReal_log ht.le,
+      show (Real.log t : ℂ) * (Complex.I * (ρ.im : ℂ)) = ((Real.log t * ρ.im : ℝ) : ℂ) * Complex.I
+        by
+        rw [Complex.ofReal_mul]; ring,
+      Complex.exp_ofReal_mul_I_re]
+  have hcos : w.re ≤ 0 := by
+    rw [hangle, ← Real.cos_abs, abs_mul]
+    exact Real.cos_nonpos_of_pi_div_two_le_of_le hρ.1 hρ.2
+  have hnorm : ‖w‖ ^ 2 = 1 := by rw [hw, one_pow]
+  have hsum : ‖1 + w‖ ^ 2 ≤ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply] at hnorm ⊢
+    simp only [Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, zero_add]
+    nlinarith only [hnorm, hcos]
+  change ‖1 + w‖ ≤ 2 - 7 / 12
+  apply le_of_pow_le_pow_left₀ (by decide : 2 ≠ 0) (by norm_num only)
+  exact hsum.trans (by norm_num only)
+
+/-- A lower bound for the kernel on a symmetric height interval converts
+a difference of completed zero counts into selected relative phase mass.
+The lower endpoint is excluded by taking the difference of the two ledgers. -/
+theorem relative_phase_mass_ge_count (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X t A B μ : ℝ} (hX : 0 < X) (hA : 0 ≤ A) (hAB : A ≤ B)
+    (hlo : Real.pi / 2 ≤ |Real.log t| * A) (hhi : |Real.log t| * B ≤ Real.pi + Real.pi / 2)
+    (hμ : ∀ v : ℝ, A < |v| → |v| ≤ B → μ ≤ (K.massExtension (Complex.I * (v : ℂ))).re) :
+    μ *
+        (AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) B -
+          AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) A) ≤
+      ∑' ρ, (relativePhaseBand t).indicator (fun z ↦ ‖K.zeroTerm χ X z‖) ρ := by
+  classical
+  let Z (T : ℝ) :=
+    AnalyticNumberTheory.DirichletLFunction.completedZerosInRectangle χ hne
+      (((1 / 2 : ℝ) : ℂ) - T * Complex.I) ((1 : ℂ) + T * Complex.I)
+  let m (ρ : ℂ) := (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ : ℝ)
+  let f := (relativePhaseBand t).indicator (fun z ↦ ‖K.zeroTerm χ X z‖)
+  have hmem {T : ℝ} (hT : 0 ≤ T) (ρ : ℂ) :
+    ρ ∈ Z T ↔
+      1 / 2 ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| ≤ T ∧ DirichletCharacter.completedLFunction χ ρ = 0 := by
+    rw [AnalyticNumberTheory.DirichletLFunction.mem_completedZeroCountRegion_iff
+        (by norm_num only : (1 / 2 : ℝ) ≤ 1) hT]
+    constructor
+    · rintro ⟨h₁, h₂, h₃, h₄, h₅⟩
+      exact ⟨h₁, h₂, abs_le.mpr ⟨h₃, h₄⟩, h₅⟩
+    · rintro ⟨h₁, h₂, h₃, h₄⟩
+      exact ⟨h₁, h₂, (abs_le.mp h₃).1, (abs_le.mp h₃).2, h₄⟩
+  have hB := hA.trans hAB
+  have hsub : Z A ⊆ Z B := by
+    intro ρ hρ
+    obtain ⟨h₁, h₂, hi, hz⟩ := (hmem hA ρ).mp hρ
+    exact (hmem hB ρ).mpr ⟨h₁, h₂, hi.trans hAB, hz⟩
+  have hdiff :
+    (∑ ρ ∈ Z B \ Z A, m ρ) =
+      AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) B -
+        AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) A := by
+    change _ = (∑ ρ ∈ Z B, m ρ) - ∑ ρ ∈ Z A, m ρ
+    exact eq_sub_of_add_eq (Finset.sum_sdiff hsub)
+  rw [← hdiff, Finset.mul_sum]
+  have hf := (high_gaussian_zero_summable K hq hg hp hne hX).norm.indicator (relativePhaseBand t)
+  refine (Finset.sum_le_sum (g := f) ?_).trans (hf.sum_le_tsum _ (fun ρ _ ↦ ?_))
+  · intro ρ hρ
+    obtain ⟨hρB, hρA⟩ := Finset.mem_sdiff.mp hρ
+    obtain ⟨h₁, h₂, hi, hz⟩ := (hmem hB ρ).mp hρB
+    have hIA : A < |ρ.im| := lt_of_not_ge fun h ↦ hρA ((hmem hA ρ).mpr ⟨h₁, h₂, h, hz⟩)
+    have hb : ρ ∈ relativePhaseBand t :=
+      ⟨hlo.trans (mul_le_mul_of_nonneg_left hIA.le (abs_nonneg _)),
+        (mul_le_mul_of_nonneg_left hi (abs_nonneg _)).trans hhi⟩
+    change _ ≤ (relativePhaseBand t).indicator _ ρ
+    rw [Set.indicator_of_mem hb, high_gaussian_zero_term_norm K hne hX,
+      AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast]
+    rw [mul_comm μ]
+    exact mul_le_mul_of_nonneg_left (hμ ρ.im hIA hi) (Nat.cast_nonneg _)
+  · change 0 ≤ (relativePhaseBand t).indicator _ ρ
+    by_cases hb : ρ ∈ relativePhaseBand t
+    · rw [Set.indicator_of_mem hb]
+      exact norm_nonneg _
+    · rw [Set.indicator_of_notMem hb]
+
+/-- A K186 rejecting prime follows from enough mass in the symmetric
+ordinate band, with no phase condition depending on the argument of the kernel. -/
+theorem k186_witness_of_ordinate_band (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {c t η C₃ : ℝ} (ht : t ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioc 0 1) (hct : 0.245 ≤ c * t)
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n)
+    (hm :
+      (3 / 8 - η) * Real.log n + (11 / 50 + C₃) * Real.log (Real.log n) ^ 2 <
+        (0.7216056623106 * Real.sqrt (c * t)) * Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    let mass := fun z : ℂ → ℂ ↦ ∑' i, (relativePhaseBand t).indicator (fun j ↦ ‖z j‖) i
+    60 ≤ Real.log (X * t) →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+        2 * (η * L - C₃ * Real.log L ^ 2) ≤
+          7 / 12 * (mass (K.zeroTerm a X) + mass (K.zeroTerm b X) + mass (K.zeroTerm d X))) →
+      HasRejectingPrime n X := by
+  exact
+    k186_witness_of_two_phase_windows hg hn ho hu hprod hp hq hr ht hc hct hlarge
+      (relativePhaseBand t) (fun _ hρ ↦ relative_phase_band_bound ht.1 hρ) hm
+
+/-- The multiplicity count in the symmetric height interval `A < |Im ρ| ≤ B`,
+restricted to the completed zero ledgers starting at real part one half. -/
+noncomputable def phaseBandCount {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) (hne : χ ≠ 1)
+    (A B : ℝ) : ℝ :=
+  AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) B -
+    AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) A
+
+/-- A lower bound on the three ordinary rectangular count differences,
+together with a pointwise kernel floor in their height band, suffices for
+the K186 two-cutoff witness under the forward margin at the smaller cutoff. -/
+theorem k186_witness_of_band_count (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {c t η C₃ A B μ : ℝ} (ht : t ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioc 0 1) (hct : 0.245 ≤ c * t)
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hA : 0 ≤ A) (hAB : A ≤ B)
+    (hlo : Real.pi / 2 ≤ |Real.log t| * A) (hhi : |Real.log t| * B ≤ Real.pi + Real.pi / 2)
+    (hμ :
+      ∀ v : ℝ,
+        A < |v| → |v| ≤ B → μ ≤ (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re)
+    (hm :
+      (3 / 8 - η) * Real.log n + (11 / 50 + C₃) * Real.log (Real.log n) ^ 2 <
+        (0.7216056623106 * Real.sqrt (c * t)) * Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    60 ≤ Real.log (X * t) →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+        ∀ (ha : a ≠ 1) (hb : b ≠ 1) (hd : d ≠ 1),
+          2 * (η * L - C₃ * Real.log L ^ 2) ≤
+            7 / 12 *
+              (μ * (phaseBandCount a ha A B + phaseBandCount b hb A B + phaseBandCount d hd A B))) →
+      HasRejectingPrime n X := by
+  intro L X a b d hx hcount
+  apply k186_witness_of_ordinate_band hg hn ho hu hprod hp hq hr ht hc hct hlarge hm hx
+  intro hpass
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  have hX : 0 < X := mul_pos hc.1 (sq_pos_of_pos hL)
+  obtain ⟨hpq, hpr, hqr, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have h₁ := relative_phase_mass_ge_count .k186 hpq hg ha.1 ha.2.1 hX hA hAB hlo hhi hμ
+  have h₂ := relative_phase_mass_ge_count .k186 hpr hg hb.1 hb.2.1 hX hA hAB hlo hhi hμ
+  have h₃ := relative_phase_mass_ge_count .k186 hqr hg hd.1 hd.2.1 hX hA hAB hlo hhi hμ
+  apply (hcount hpass ha.2.1 hb.2.1 hd.2.1).trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num only)
+  rw [mul_add, mul_add]
+  exact add_le_add (add_le_add h₁ h₂) h₃
 
 /-- At either quadratic cutoff under GRH, a lower bound for the sum of normalized
 squared imaginary zero terms supplies the phase surplus and hence a rejecting prime.
@@ -568,7 +890,7 @@ private theorem k186_witness_of_square_budget {E : ℝ} (hE : 11 / 50 ≤ E) :
     (3 / 8 - η) * L + (11 / 50 + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
     have hb := mul_le_mul_of_nonneg_right (add_le_add_right hE C₃) (sq_nonneg (Real.log L))
     linarith only [hm, hb]
-  have hc' : 0.2499 ≤ c ∧ c ≤ 1 := by
+  have hc' : 0.245 ≤ c ∧ c ≤ 1 := by
     rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
   apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc' hm' hx
   intro hpass
@@ -2170,6 +2492,157 @@ theorem k186_witness_of_pair_checkpoints :
     ⟨fun hs ↦ (hlo hs).elim id (fun h ↦ h.2.trans (hgrh h.1).1), fun hs ↦
       (hhi hs).elim id (fun h ↦ (hgrh h.1).2.trans h.2)⟩
 
+/-- In the squared K186 cutoff window the weighted fourth-root Euler deficit
+is supported exactly on multiples of large inert primes. Coprimality with
+the input excludes ramified factors throughout the interval. -/
+theorem k186_euler_window_deficit {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) (N : ℕ) (w : ℕ → ℝ) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let kind := fun l : ℕ ↦ pairEulerKind (a l) (b l) (d l)
+    (N : ℝ) ≤ X ^ 2 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1 ∧ b l = 1 ∧ d l = 1) →
+      (∑ m ∈ Finset.Icc 1 N, (1 - (pairEulerCoeff (fun l ↦ (kind l).coeff) m : ℝ)) * w m) =
+        (by
+          classical
+            exact
+            ∑
+              m ∈
+                (Finset.Icc 1 N).filter
+                  (fun m ↦ ∃ l : ℕ, l.Prime ∧ l ∣ m ∧ X < (l : ℝ) ∧ kind l = .inert),
+              w m) := by
+  intro X a b d kind hN hsmall
+  apply pair_euler_window_deficit kind (mul_nonneg hc.1 (sq_nonneg _)) hN w
+  · intro l hl hle
+    exact pair_euler_kind_split (hsmall l hl hle)
+  · intro l hl hle
+    have hX : X ^ 2 ≤ X ^ 2 * Real.exp 10 :=
+      le_mul_of_one_le_right (sq_nonneg _) (Real.one_le_exp (by norm_num only))
+    have hcop :=
+      uniform_k186_window_coprime hu hL hc hl.pos ((Nat.cast_le.mpr hle).trans (hN.trans hX))
+    rw [hprod, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right] at hcop
+    have hnz {v : ℕ} [NeZero v] (hv : Odd v) (h : l.Coprime v) :
+      NumberTheory.complexJacobiNumeratorCharacter v hv (l : ZMod v) ≠ 0 := by
+      rcases k186_jacobi_sign hv h with hs | hs
+      · rw [hs]; exact one_ne_zero
+      · rw [hs]; exact neg_ne_zero.mpr one_ne_zero
+    have ha : a l ≠ 0 := hnz (hp.mul hq) (Nat.coprime_mul_iff_right.mpr hcop.1)
+    have hb : b l ≠ 0 := hnz (hp.mul hr) (Nat.coprime_mul_iff_right.mpr ⟨hcop.1.1, hcop.2⟩)
+    have hd : d l ≠ 0 := hnz (hq.mul hr) (Nat.coprime_mul_iff_right.mpr ⟨hcop.1.2, hcop.2⟩)
+    exact pair_euler_kind_unramified ha hb hd
+
+/-- In the K186 window the difference from zeta is bounded by a sum over
+large inert primes with partial zeta weights, plus the integral tail. -/
+theorem k186_euler_zeta_window {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) {N : ℕ} (hN₀ : 0 < N) {s : ℂ}
+    (hs : 1 < s.re) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let kind := fun l : ℕ ↦ pairEulerKind (a l) (b l) (d l)
+    (N : ℝ) ≤ X ^ 2 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1 ∧ b l = 1 ∧ d l = 1) →
+      ‖riemannZeta s - LSeries (fun m ↦ (pairEulerCoeff (fun l ↦ (kind l).coeff) m : ℂ)) s‖ ≤
+        (by
+          classical
+            exact
+            (∑ l ∈ (Finset.Icc 1 N).filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ kind l = .inert),
+                ((l : ℝ) ^ s.re)⁻¹ * ∑ k ∈ Finset.Icc 1 (N / l), ((k : ℝ) ^ s.re)⁻¹) +
+              (N : ℝ) ^ (1 - s.re) / (s.re - 1)) := by
+  intro X a b d kind hN hsmall
+  have h := pair_euler_zeta_prefix kind hs N
+  rw [k186_euler_window_deficit hu hprod hL hp hq hr hc N _ hN hsmall] at h
+  have hX : 0 ≤ X := mul_nonneg hc.1 (sq_nonneg _)
+  rw [pair_euler_inert_rpow_sum kind hX hN s.re] at h
+  exact h.trans (add_le_add_right (zeta_tail_rpow_le hN₀ hs) _)
+
+/-- A cumulative envelope for inert primes in the K186 window bounds the
+zeta difference by the Abel sum of that envelope and the integral tail. -/
+theorem k186_euler_zeta_of_count {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) {N : ℕ} (hN₀ : 0 < N) {s : ℂ}
+    (hs : 1 < s.re) (C : ℕ → ℝ) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let kind := fun l : ℕ ↦ pairEulerKind (a l) (b l) (d l)
+    let W := pairInertWeight N s.re
+    (N : ℝ) ≤ X ^ 2 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1 ∧ b l = 1 ∧ d l = 1) →
+      (∀ j ≤ N, by
+        classical
+          exact
+          ((Finset.Icc 1 j).filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ kind l = .inert)).card ≤
+            C j) →
+      ‖riemannZeta s - LSeries (fun m ↦ (pairEulerCoeff (fun l ↦ (kind l).coeff) m : ℂ)) s‖ ≤
+        (W (N - 1) * C N + ∑ i ∈ Finset.range (N - 1), (W i - W (i + 1)) * C (i + 1)) +
+          (N : ℝ) ^ (1 - s.re) / (s.re - 1) := by
+  intro X a b d kind W hN hsmall hC
+  have h := k186_euler_zeta_window hu hprod hL hp hq hr hc hN₀ hs hN hsmall
+  exact
+    h.trans (add_le_add_left (pair_inert_sum_le_of_count kind X N (zero_le_one.trans hs.le) C hC) _)
+
+/-- The ordinary signed prime prefix controls the cumulative inert count.
+Each inert prime above the cutoff contributes at least four times its
+cutoff logarithm to the difference from the principal prefix. -/
+private theorem k186_inert_count_prefix {u v w : ℕ} (a : DirichletCharacter ℂ u)
+    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 1 < X) (j : ℕ) : by
+    classical
+      exact
+      (((Finset.Icc 1 j).filter
+              (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert)).card :
+          ℝ) ≤
+        (3 * (∑ m ∈ Finset.range (j + 1), ArithmeticFunction.vonMangoldt m) -
+            k186MangoldtPrefix a b d X j) /
+          (4 * Real.log X) := by
+  classical
+  let B := fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ ¬(a l = 1 ∧ b l = 1 ∧ d l = 1)
+  let I :=
+    (Finset.Icc 1 j).filter
+      (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert)
+  have hsub : I ⊆ (Finset.range (j + 1)).filter B := by
+    intro l hl
+    obtain ⟨hm, hp, hlt, hi⟩ := Finset.mem_filter.mp hl
+    refine
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.mem_Icc.mp hm).2), hp, hlt, ?_⟩
+    intro hs
+    rw [pair_euler_kind_split hs] at hi
+    cases hi
+  have hlog : 0 < Real.log X := Real.log_pos hX
+  apply (le_div_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 4) hlog)).mpr
+  have hsum :
+    (I.card : ℝ) * Real.log X ≤
+      ∑ m ∈ (Finset.range (j + 1)).filter B, ArithmeticFunction.vonMangoldt m := by
+    rw [← nsmul_eq_mul, ← Finset.sum_const]
+    refine
+      (Finset.sum_le_sum ?_).trans
+        (Finset.sum_le_sum_of_subset_of_nonneg hsub
+          (fun m _ _ ↦ ArithmeticFunction.vonMangoldt_nonneg))
+    intro l hl
+    obtain ⟨_, hp, hlt, _⟩ := Finset.mem_filter.mp hl
+    rw [ArithmeticFunction.vonMangoldt_apply_prime hp]
+    exact Real.log_le_log (zero_lt_one.trans hX) hlt.le
+  have he :
+    3 * (∑ m ∈ Finset.range (j + 1), ArithmeticFunction.vonMangoldt m) -
+        k186MangoldtPrefix a b d X j =
+      4 * ∑ m ∈ (Finset.range (j + 1)).filter B, ArithmeticFunction.vonMangoldt m := by
+    rw [k186MangoldtPrefix, Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.sum_filter,
+      Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro m _
+    change 3 * _ - (if B m then -1 else 3) * _ = 4 * (if B m then _ else 0)
+    split <;> ring
+  change (I.card : ℝ) * (4 * Real.log X) ≤ _
+  rw [he, mul_left_comm]
+  exact mul_le_mul_of_nonneg_left hsum (by norm_num only)
+
 /-- The sum of the three GRH budgets in the K186 window, expressed in terms of
 the input logarithm L and the sample m. The conductor logarithms add to 2L. -/
 noncomputable def k186PairWindowBound (L : ℝ) (m : ℕ) : ℝ :=
@@ -2213,6 +2686,124 @@ theorem k186_pair_window_bound_eq {n m p q r : ℕ} [Fact p.Prime] [Fact q.Prime
   simp only [Nat.cast_mul, Real.log_mul (mul_ne_zero hp₀ hq₀) hr₀, Real.log_mul hp₀ hq₀,
     Real.log_mul hp₀ hr₀, Real.log_mul hq₀ hr₀]
   ring
+
+/-- Bound the inert count by the deficit between the principal Mangoldt mass
+and the lower pair-character envelope. The latter retains the exact initial
+prefix and the prime-mass bound for the subsequent increment. -/
+noncomputable def k186InertCountBound (L X : ℝ) (j : ℕ) : ℝ :=
+  if X < (j : ℝ) then
+    (3 * Chebyshev.psi j - k186LowerEnvelope X (fun m ↦ -k186PairWindowBound L m) j) /
+      (4 * Real.log X)
+  else 0
+
+/-- The inert count envelope is also bounded by the total logarithmic
+prime mass between the cutoff and the current checkpoint. -/
+theorem k186_inert_bound_le_theta (L : ℝ) {X : ℝ} (hX : 1 < X) {j : ℕ} (hj : X < (j : ℝ)) :
+    k186InertCountBound L X j ≤ (Chebyshev.theta j - Chebyshev.theta X) / Real.log X := by
+  unfold k186InertCountBound
+  rw [ite_eq_left hj]
+  have hbase :
+    3 * Chebyshev.psi j - 4 * (Chebyshev.theta j - Chebyshev.theta X) ≤
+      k186LowerEnvelope X (fun m ↦ -k186PairWindowBound L m) j := by
+    rw [k186LowerEnvelope, ite_eq_right (not_le.mpr hj)]
+    exact le_max_right _ _
+  calc
+    _ ≤ 4 * (Chebyshev.theta j - Chebyshev.theta X) / (4 * Real.log X) :=
+      div_le_div_of_nonneg_right (by linarith only [hbase])
+        (mul_nonneg (by norm_num only) (Real.log_pos hX).le)
+    _ = _ := by ring
+
+/-- GRH bounds the cumulative inert count in the K186 window by the
+principal Mangoldt prefix and the explicit budget for the three pair characters. -/
+theorem k186_inert_count_grh {n p q r j : ℕ} [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime]
+    [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] [NeZero n]
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    Real.exp 10 ≤ X →
+      (2 : ℝ) ^ 24 ≤ X →
+      (j : ℝ) ≤ X ^ 2 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+      (by
+        classical
+          exact
+          (((Finset.Icc 1 j).filter
+                  (fun l : ℕ ↦
+                    l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert)).card :
+              ℝ) ≤
+            k186InertCountBound (Real.log n) X j) := by
+  classical
+  intro X a b d hXe hX₂ hj hpass
+  have hX : 1 < X := (Real.one_lt_exp_iff.mpr (by norm_num only)).trans_le hXe
+  unfold k186InertCountBound
+  by_cases hXj : X < (j : ℝ)
+  · rw [ite_eq_left hXj]
+    obtain ⟨hu₂, hv₂, hw₂, ha, hb, hd, hsmall⟩ :=
+      pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+    have hjw : (j : ℝ) ≤ X ^ 2 * Real.exp 10 :=
+      hj.trans (le_mul_of_one_le_right (sq_nonneg X) (Real.one_le_exp (by norm_num only)))
+    have he := k186_prefix_eq_pair_mangoldt hu hprod hp hq hr hL hc.1 hc.2 hXe hjw hsmall
+    have h := k186_inert_count_prefix a b d hX j
+    rw [← k186_psi_eq_range j] at h
+    have hbnd :=
+      k186_pair_abs_le_GRH hg ⟨hu₂, ha.1, ha.2.1⟩ ⟨hv₂, hb.1, hb.2.1⟩ ⟨hw₂, hd.1, hd.2.1⟩
+        (hX₂.trans hXj.le)
+    rw [k186_pair_window_bound_eq hu hprod hL hc
+        (Nat.cast_pos.mp (zero_lt_one.trans (hX.trans hXj))) hjw] at hbnd
+    have hlower :=
+      (k186_clamp_pair_at a b d (zero_lt_one.trans hX).le
+            (fun m ↦ -k186PairWindowBound (Real.log n) m) (k186PairWindowBound (Real.log n)) j (P :=
+            True) (Q := True) he
+            (fun _ ↦ ⟨fun _ ↦ (abs_le.mp hbnd).1, fun _ ↦ (abs_le.mp hbnd).2⟩)).1
+        trivial
+    apply h.trans
+    exact
+      div_le_div_of_nonneg_right (sub_le_sub_left hlower _)
+        (mul_nonneg (by norm_num only) (Real.log_pos hX).le)
+  · rw [ite_eq_right hXj]
+    have he :
+      (Finset.Icc 1 j).filter
+          (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert) =
+        ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro l hl
+      obtain ⟨hm, _, hlt, _⟩ := Finset.mem_filter.mp hl
+      exact hXj (hlt.trans_le (Nat.cast_le.mpr (Finset.mem_Icc.mp hm).2))
+    rw [he, Finset.card_empty, Nat.cast_zero]
+
+/-- Under GRH and passage of all prime bases through the K186 cutoff,
+the explicit inert count envelope gives a zeta error through finite Abel
+summation and an integral tail. -/
+theorem k186_euler_zeta_grh {n p q r N : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) (hN₀ : 0 < N) {s : ℂ} (hs : 1 < s.re) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let W := pairInertWeight N s.re
+    let C := k186InertCountBound (Real.log n) X
+    let kind := fun l : ℕ ↦ pairEulerKind (a l) (b l) (d l)
+    Real.exp 10 ≤ X →
+      (2 : ℝ) ^ 24 ≤ X →
+      (N : ℝ) ≤ X ^ 2 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+      ‖riemannZeta s - LSeries (fun m ↦ (pairEulerCoeff (fun l ↦ (kind l).coeff) m : ℂ)) s‖ ≤
+        (W (N - 1) * C N + ∑ i ∈ Finset.range (N - 1), (W i - W (i + 1)) * C (i + 1)) +
+          (N : ℝ) ^ (1 - s.re) / (s.re - 1) := by
+  intro X a b d W C kind hXe hX₂ hN hpass
+  obtain ⟨_, _, _, _, _, _, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  apply k186_euler_zeta_of_count hu hprod hL hp hq hr hc hN₀ hs C hN hsmall
+  intro j hj
+  exact
+    k186_inert_count_grh hg hn ho hu hprod hL hp hq hr hc hXe hX₂ ((Nat.cast_le.mpr hj).trans hN)
+      hpass
 
 /-- Intersect the lower bounds propagated from selected checkpoints in the sampling window
 and from the current prefix itself. Use the negative explicit GRH budget at each checkpoint. -/

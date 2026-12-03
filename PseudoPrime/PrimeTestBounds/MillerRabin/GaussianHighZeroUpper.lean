@@ -97,6 +97,46 @@ public theorem high_gaussian_zero_upper_with_phase (K : HighGaussianKernel) {n p
       le_rfl
   linarith only [hm, h₁, h₂, h₃]
 
+/-- A common relative rotation at two cutoffs gives a deduction from the
+explicit three-character mass at one cutoff. The three estimates are added
+before choosing the cutoff, so all characters use the same choice. -/
+public theorem high_gaussian_three_zero_le_two_cutoffs (K : HighGaussianKernel) {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X t : ℝ}
+    (hX : 0 < X) (ht : 0 < t) (s : Set ℂ) {δ : ℝ}
+    (hs : ∀ ρ ∈ s, ‖1 + (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let S := fun x ↦
+      -(∑' ρ : ℂ, K.zeroTerm a x ρ).re - (∑' ρ : ℂ, K.zeroTerm b x ρ).re -
+        (∑' ρ : ℂ, K.zeroTerm c x ρ).re
+    min (S X) (S (X * t)) ≤
+      3 / 8 * Real.log n - 6 * (K.massPole : ℝ) + 3 * K.xiMass.re +
+          (∑' m : { m : ℕ // ⌊X⌋₊ < m },
+            ArithmeticFunction.vonMangoldt m.val *
+              (3 - ((a m.val).re + (b m.val).re + (c m.val).re)) *
+              (m.val : ℝ) ^ (-(K.pole : ℝ) - 1 / 2) *
+              (highGaussianMassPolynomial K).eval₂ (Rat.castHom ℝ) (Real.log m.val)) -
+        δ / 2 *
+          ((∑' ρ, s.indicator (fun z ↦ ‖K.zeroTerm a X z‖) ρ) +
+            (∑' ρ, s.indicator (fun z ↦ ‖K.zeroTerm b X z‖) ρ) +
+            (∑' ρ, s.indicator (fun z ↦ ‖K.zeroTerm c X z‖) ρ)) := by
+  intro a b c S
+  obtain ⟨hpq, hpr, hqr, ha, hb, hc, hsmall⟩ :=
+    pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hm := high_gaussian_three_mass K hprod a b c hpq hpr hqr ha hb hc hg hg.riemann hX hsmall
+  have h₁ := high_gaussian_zero_le_at_two_cutoffs K hpq hg ha.1 ha.2.1 hX ht s hs le_rfl
+  have h₂ := high_gaussian_zero_le_at_two_cutoffs K hpr hg hb.1 hb.2.1 hX ht s hs le_rfl
+  have h₃ := high_gaussian_zero_le_at_two_cutoffs K hqr hg hc.1 hc.2.1 hX ht s hs le_rfl
+  have hl := min_le_left (S X) (S (X * t))
+  have hr' := min_le_right (S X) (S (X * t))
+  dsimp only [S] at hl hr' ⊢
+  linarith only [hm, h₁, h₂, h₃, hl, hr']
+
 /-- Under GRH and passage up to the tested cutoff, the signed sum plus the
 full phase surplus equals the explicit three-character absolute mass formula. -/
 public theorem high_gaussian_zero_add_surplus_eq_mass (K : HighGaussianKernel) {n p q r : ℕ}
