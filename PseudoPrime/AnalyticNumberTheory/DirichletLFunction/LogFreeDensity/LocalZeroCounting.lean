@@ -2431,4 +2431,76 @@ theorem fifth_window_order_le {q J : ℕ} [NeZero q] {χ : DirichletCharacter �
     constructor <;> intro hb <;> linarith only [hb]
   simpa only [w, hf] using h
 
+/-- For real parts at least 16/25, cover an integer-height window by 2J Jensen windows
+with ordinate radius one half. -/
+theorem half_window_order_le {q J : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T : ℝ} (hlo : 16 / 25 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J)
+    (hZ : ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 2 ≤ T ∧ χ.completedLFunction ρ = 0) :
+    (∑ ρ ∈ Z with |ρ.im| ≤ (J : ℝ), (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      2 * (J : ℝ) *
+        (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)) := by
+  classical
+  have hg : (2 - σ) ^ 2 + (1 / 2 : ℝ) ^ 2 ≤ (29 / 20 : ℝ) ^ 2 := by
+    have h := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
+    norm_num only at h ⊢
+    linarith only [h]
+  let w (ρ : ℂ) : ℝ := analyticOrderNatAt χ.completedLFunction ρ
+  have he (x y : ℝ) : |(1 / 2 : ℝ) * x - (1 / 2 : ℝ) * y| = (1 / 2 : ℝ) * |x - y| := by
+    rw [← mul_sub, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 1 / 2)]
+  have hw (y : ℝ) :
+    (∑ ρ ∈ Z with |(1 / 2 : ℝ) * ρ.im - y| ≤ 1 / 4, w ρ) ≤
+      Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
+    have h := window_order_le_of_jensen_disk hq hχ Z hhi (by norm_num only) hg hZ (2 * y)
+    have hf (ρ : ℂ) : |(1 / 2 : ℝ) * ρ.im - y| ≤ 1 / 4 ↔ |ρ.im - 2 * y| ≤ 1 / 2 := by
+      have hc : (1 / 2 : ℝ) * (2 * y) = y := by ring
+      have hh := he ρ.im (2 * y)
+      rw [hc] at hh
+      rw [hh]
+      constructor <;> intro hb <;> linarith only [hb]
+    simpa only [w, hf] using h
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.mul_pos (by decide : 0 < 2) hJ).ne'
+  have h :=
+    quarter_window_cover Z (fun ρ ↦ (1 / 2 : ℝ) * ρ.im) w (fun _ _ ↦ Nat.cast_nonneg _) hw n 0
+  have hn' : (n : ℝ) + 1 = 2 * J := by exact_mod_cast hn.symm
+  rw [hn'] at h
+  have hf (ρ : ℂ) : |(1 / 2 : ℝ) * ρ.im - 0| ≤ (2 * J : ℝ) / 4 ↔ |ρ.im| ≤ J := by
+    rw [sub_zero, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 1 / 2)]
+    constructor <;> intro hb <;> linarith only [hb]
+  simpa only [w, hf] using h
+
+/-- For real parts at least 19/20, cover the full rectangle by J unit-radius ordinate windows. -/
+theorem unit_window_order_le {q J : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T : ℝ} (hlo : 19 / 20 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J)
+    (hZ : ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 ≤ T ∧ χ.completedLFunction ρ = 0) :
+    (∑ ρ ∈ Z with |ρ.im| ≤ (J : ℝ), (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      (J : ℝ) * (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)) := by
+  classical
+  have hg : (2 - σ) ^ 2 + (1 : ℝ) ^ 2 ≤ (29 / 20 : ℝ) ^ 2 := by
+    have h := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
+    norm_num only at h ⊢
+    linarith only [h]
+  let w (ρ : ℂ) : ℝ := analyticOrderNatAt χ.completedLFunction ρ
+  have he (x y : ℝ) : |(1 / 4 : ℝ) * x - (1 / 4 : ℝ) * y| = (1 / 4 : ℝ) * |x - y| := by
+    rw [← mul_sub, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 1 / 4)]
+  have hw (y : ℝ) :
+    (∑ ρ ∈ Z with |(1 / 4 : ℝ) * ρ.im - y| ≤ 1 / 4, w ρ) ≤
+      Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
+    have h := window_order_le_of_jensen_disk hq hχ Z hhi (by norm_num only) hg hZ (4 * y)
+    have hf (ρ : ℂ) : |(1 / 4 : ℝ) * ρ.im - y| ≤ 1 / 4 ↔ |ρ.im - 4 * y| ≤ 1 := by
+      have hc : (1 / 4 : ℝ) * (4 * y) = y := by ring
+      have hh := he ρ.im (4 * y)
+      rw [hc] at hh
+      rw [hh]
+      constructor <;> intro hb <;> linarith only [hb]
+    simpa only [w, hf] using h
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (hJ).ne'
+  have h :=
+    quarter_window_cover Z (fun ρ ↦ (1 / 4 : ℝ) * ρ.im) w (fun _ _ ↦ Nat.cast_nonneg _) hw n 0
+  have hn' : (n : ℝ) + 1 = J := by exact_mod_cast hn.symm
+  rw [hn'] at h
+  have hf (ρ : ℂ) : |(1 / 4 : ℝ) * ρ.im - 0| ≤ (J : ℝ) / 4 ↔ |ρ.im| ≤ J := by
+    rw [sub_zero, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 1 / 4)]
+    constructor <;> intro hb <;> linarith only [hb]
+  simpa only [w, hf] using h
+
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity

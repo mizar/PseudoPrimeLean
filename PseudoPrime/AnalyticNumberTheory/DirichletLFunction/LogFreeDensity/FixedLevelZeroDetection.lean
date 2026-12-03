@@ -9008,6 +9008,66 @@ theorem primitive_power_rectangle_bound (δ : ℝ) (hδ : 0 < δ) :
     have h := (div_le_iff₀ hd).2 (by linarith only [hlo] : 1 ≤ 6 * (2 * σ - 1))
     linarith only [h]
 
+/-- Conductor exponent of the narrow-window estimate at real threshold σ
+and height growing as the δ power of the conductor. -/
+noncomputable def leftPowerExponent (δ σ : ℝ) : ℝ :=
+  δ * 2 + 1 / 1000000 + (1 - 2 * (σ - 1 / 2) ^ 2)
+
+/-- The exponent comparison at a strip's right endpoint propagates left. -/
+theorem left_power_exp_le_of_gap {δ σ σ₁ : ℝ} (hσ₁ : σ₁ ≤ 59 / 100) (hhi : σ ≤ σ₁)
+    (hgap : leftPowerExponent δ σ₁ ≤ 30 / 13 * (1 - σ₁)) :
+    leftPowerExponent δ σ ≤ 30 / 13 * (1 - σ) := by
+  unfold leftPowerExponent at hgap ⊢
+  have hmono :=
+    mul_nonneg (sub_nonneg.mpr hhi)
+      (show 0 ≤ (30 / 13 : ℝ) - 2 * (σ + σ₁ - 1) by linarith only [hhi, hσ₁])
+  nlinarith only [hgap, hmono]
+
+/-- Keep the actual conductor exponent on the full strip covered by the
+narrow Jensen window at power height, for sufficiently large conductors. -/
+theorem primitive_left_rectangle_raw {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) :
+    ∃ Q : ℕ,
+      ∀ (M : ℕ) (j : Fin M),
+        Q ≤ j.val + 1 →
+          ∀ σ t : ℝ,
+            17 / 30 ≤ σ →
+              σ ≤ 59 / 100 →
+              0 ≤ t →
+              t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ →
+              primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ leftPowerExponent δ σ := by
+  have hd :=
+    primitive_power_density_sharp (1 / 5) δ (17 / 30) 9 (1 / 1000000) hδ hδ₁ (by norm_num only)
+      (by norm_num only) (by norm_num only) (by norm_num only)
+      (fun σ hlo hhi ↦ by
+        have h₁ :=
+          pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
+        norm_num only at h₁ ⊢
+        linarith only [h₁])
+      (fun σ hlo ↦ by
+        have hd : 0 < 2 * σ - 1 := by linarith only [hlo]
+        have h := (div_le_iff₀ hd).2 (by linarith only [hlo] : 1 ≤ 8 * (2 * σ - 1))
+        linarith only [h])
+  exact primitive_power_rectangle_of_count _ _ _ _ hd
+
+/-- A left-strip power-height rectangle fits the target exponent whenever
+the exponent comparison holds at the right endpoint of the strip. -/
+theorem primitive_left_rectangle_of_gap {δ σ₁ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hσ₁ : σ₁ ≤ 59 / 100)
+    (hgap : δ * 2 + 1 / 1000000 + (1 - 2 * (σ₁ - 1 / 2) ^ 2) ≤ 30 / 13 * (1 - σ₁)) :
+    ∃ Q : ℕ,
+      ∀ (M : ℕ) (j : Fin M),
+        Q ≤ j.val + 1 →
+          ∀ σ t : ℝ,
+            17 / 30 ≤ σ →
+              σ ≤ σ₁ →
+              0 ≤ t →
+              t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ →
+              primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ (30 / 13 * (1 - σ)) := by
+  obtain ⟨Q, hQ⟩ := primitive_left_rectangle_raw hδ hδ₁
+  refine ⟨Q, fun M j hj σ t hlo hhi ht hheight ↦ ?_⟩
+  apply (hQ M j hj σ t hlo (hhi.trans hσ₁) ht hheight).trans
+  apply Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos _))
+  apply left_power_exp_le_of_gap hσ₁ hhi hgap
+
 /-- For sufficiently large conductor, the primitive rectangle count up to
 `t + 1/5 ≤ q^(1/1000)` is bounded by `q^((30/13)(1-σ))` on `[17/30, 142513/250000]`.
 A narrower Jensen window allows the balanced estimate to reach this left strip. -/
@@ -9020,31 +9080,9 @@ theorem primitive_power_rectangle_left :
               σ ≤ 142513 / 250000 →
               0 ≤ t →
               t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ) →
-              primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ (30 / 13 * (1 - σ)) := by
-  have hd :=
-    primitive_power_density_sharp (1 / 5) (1 / 1000) (17 / 30) 9 (1 / 1000000) (by norm_num only)
-      (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-      (fun σ hlo hhi ↦ by
-        have h₁ :=
-          pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
-        norm_num only at h₁ ⊢
-        linarith only [h₁])
-      (fun σ hlo ↦ by
-        have hd : 0 < 2 * σ - 1 := by linarith only [hlo]
-        have h := (div_le_iff₀ hd).2 (by linarith only [hlo] : 1 ≤ 8 * (2 * σ - 1))
-        linarith only [h])
-  obtain ⟨Q, hQ⟩ := primitive_power_rectangle_of_count _ _ _ _ hd
-  refine ⟨Q, fun M j hj σ t hlo hhi ht hheight ↦ ?_⟩
-  apply (hQ M j hj σ t hlo (by linarith only [hhi]) ht hheight).trans
-  apply Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos _))
-  have hgap :
-    (1 / 1000 : ℝ) * 2 + 1 / 1000000 + (1 - 2 * (142513 / 250000 - 1 / 2) ^ 2) ≤
-      30 / 13 * (1 - 142513 / 250000) := by
-    norm_num only
-  have hmono :=
-    mul_nonneg (sub_nonneg.mpr hhi)
-      (show 0 ≤ (30 / 13 : ℝ) - 2 * (σ + 142513 / 250000 - 1) by linarith only [hhi])
-  nlinarith only [hgap, hmono]
+              primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ (30 / 13 * (1 - σ)) :=
+  primitive_left_rectangle_of_gap (by norm_num only) (by norm_num only) (by norm_num only)
+    (by norm_num only)
 
 /-- At every sufficiently large conductor, the full initial-strip rectangle retains
 the exponent saving up to height q^(11/1400000) minus one quarter. -/

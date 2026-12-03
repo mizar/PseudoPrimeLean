@@ -318,29 +318,34 @@ theorem divisor_lower_power_height_bound :
     simpa only [he] using hb
   · exact mul_nonneg (zero_le_one.trans hc) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
 
-/-- Bound the primitive zero count on the left strip at every conductor, up to its
-power-height cutoff. A single finite family count covers the small conductors. -/
-theorem primitive_left_power_height_bound :
+/-- Retain the actual exponent in the low-height rectangle bound, with one
+constant absorbing the finitely many small conductors. -/
+theorem primitive_left_height_raw {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) :
     ∃ C : ℝ,
       1 ≤ C ∧
         ∀ (M : ℕ) (j : Fin M) (σ t : ℝ),
           17 / 30 ≤ σ →
-            σ ≤ 142513 / 250000 →
+            σ ≤ 59 / 100 →
             0 ≤ t →
-            t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ) →
-            primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^ (30 / 13 * (1 - σ)) := by
-  obtain ⟨Q, hQ⟩ := primitive_power_rectangle_left
+            t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ →
+            primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^ leftPowerExponent δ σ := by
+  obtain ⟨Q, hQ⟩ := primitive_left_rectangle_raw hδ hδ₁
   let C := max 1 (familyZeros Q (17 / 30))
   have hc : 1 ≤ C := le_max_left _ _
   refine ⟨C, hc, ?_⟩
   intro M j σ t hlo hhi ht hcut
   have hd := Nat.one_le_cast (α := ℝ).mpr (Nat.succ_pos j.val)
-  have hp := Real.one_le_rpow hd (by linarith only [hhi] : 0 ≤ 30 / 13 * (1 - σ))
+  have hsq :=
+    pow_le_pow_left₀ (show 0 ≤ σ - 1 / 2 by linarith only [hlo]) (sub_le_sub_right hhi (1 / 2)) 2
+  have hE : 0 ≤ leftPowerExponent δ σ := by
+    unfold leftPowerExponent
+    linarith only [hsq, hδ]
+  have hp := Real.one_le_rpow hd hE
   by_cases hj : Q ≤ j.val + 1
   · exact (hQ M j hj σ t hlo hhi ht hcut).trans (le_mul_of_one_le_left (zero_le_one.trans hp) hc)
   · let k : Fin Q := ⟨j.val, (Nat.lt_succ_self _).trans (lt_of_not_ge hj)⟩
     have htQ : t ≤ (Q : ℝ) := by
-      have hb := Real.rpow_le_rpow_of_exponent_le hd (by norm_num only : (1 / 1000 : ℝ) ≤ 1)
+      have hb := Real.rpow_le_rpow_of_exponent_le hd hδ₁
       rw [Real.rpow_one] at hb
       exact
         (le_add_of_nonneg_right (by norm_num only : (0 : ℝ) ≤ 1 / 5)).trans
@@ -352,6 +357,39 @@ theorem primitive_left_power_height_bound :
       _ ≤ familyZeros Q (17 / 30) := family_antitone_sigma Q hlo hs
       _ ≤ C := le_max_right _ _
       _ ≤ _ := le_mul_of_one_le_right (zero_le_one.trans hc) hp
+
+/-- Make the left-strip estimate uniform over conductors by absorbing the
+finitely many small conductors into one constant. -/
+theorem primitive_left_height_of_gap {δ σ₁ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hσ₁ : σ₁ ≤ 59 / 100)
+    (hgap : δ * 2 + 1 / 1000000 + (1 - 2 * (σ₁ - 1 / 2) ^ 2) ≤ 30 / 13 * (1 - σ₁)) :
+    ∃ C : ℝ,
+      1 ≤ C ∧
+        ∀ (M : ℕ) (j : Fin M) (σ t : ℝ),
+          17 / 30 ≤ σ →
+            σ ≤ σ₁ →
+            0 ≤ t →
+            t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ →
+            primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^ (30 / 13 * (1 - σ)) := by
+  obtain ⟨C, hC, hcount⟩ := primitive_left_height_raw hδ hδ₁
+  refine ⟨C, hC, fun M j σ t hlo hhi ht hh ↦ (hcount M j σ t hlo (hhi.trans hσ₁) ht hh).trans ?_⟩
+  apply mul_le_mul_of_nonneg_left _ (zero_le_one.trans hC)
+  exact
+    Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos _))
+      (left_power_exp_le_of_gap hσ₁ hhi hgap)
+
+/-- Bound the primitive zero count on the left strip at every conductor, up to its
+power-height cutoff. A single finite family count covers the small conductors. -/
+theorem primitive_left_power_height_bound :
+    ∃ C : ℝ,
+      1 ≤ C ∧
+        ∀ (M : ℕ) (j : Fin M) (σ t : ℝ),
+          17 / 30 ≤ σ →
+            σ ≤ 142513 / 250000 →
+            0 ≤ t →
+            t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ) →
+            primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^ (30 / 13 * (1 - σ)) :=
+  primitive_left_height_of_gap (by norm_num only) (by norm_num only) (by norm_num only)
+    (by norm_num only)
 
 /-- Sum the left-strip rectangles over the divisors whose chosen heights meet their
 individual power cutoffs. The divisor count costs only the prescribed positive exponent η. -/
@@ -556,17 +594,15 @@ theorem packet_card_le_family_rect {R L D J : ℕ} {σ₀ σ : ℝ} (S : Finset 
     · exact completedZeroCount_nonneg χ hχ _ _
     all_goals exact le_rfl
 
-/-- At positive integral height J the multiplicity of a nonprincipal character's
-initial-strip zeros is bounded by four J times a logarithm of conductor times height.
-The wide Jensen window centered at zero contains the whole rectangle. -/
-theorem rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
-    (hχ : χ ≠ 1) {σ : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+/-- Keep the height dependence of the fourth-radius Jensen logarithm. -/
+private theorem rectangle_linear_height_sharp {q J : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {σ : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1)
+    (hJ : 0 < J) :
     completedZeroCount χ hχ σ J ≤
-      4 * (J : ℝ) * (Real.log (19 * (q : ℝ) * J) / Real.log (30 / 29)) := by
+      4 * (J : ℝ) * (Real.log (max 2 ((q : ℝ) * (4 * J + 15))) / Real.log (30 / 29)) := by
   classical
   let Z := completedZerosInRectangle χ hχ ((σ : ℂ) - J * Complex.I) ((1 : ℂ) + J * Complex.I)
   have hj : 1 ≤ (J : ℝ) := by exact_mod_cast hJ
-  have hq₁ : 1 ≤ (q : ℝ) := Nat.one_le_cast.mpr hq.le
   have hz (ρ : ℂ) (hρ : ρ ∈ Z) := (mem_completedZeroCountRegion_iff hhi (Nat.cast_nonneg J)).mp hρ
   have hw :=
     wide_window_order_le hq hχ Z (T := (J : ℝ) + 1 / 4) hlo hhi
@@ -588,18 +624,18 @@ theorem rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : Dirich
   apply Real.log_le_log (by positivity)
   rw [mul_max_of_nonneg _ _ (by norm_num only)]
   apply max_le
-  · nlinarith only [hj, hq₁, mul_nonneg (sub_nonneg.mpr hj) (sub_nonneg.mpr hq₁)]
-  · nlinarith only [mul_nonneg (Nat.cast_nonneg q) (sub_nonneg.mpr hj)]
+  · exact (by norm_num only : (2 : ℝ) * 1 = 2).le.trans (le_max_left _ _)
+  · apply le_max_of_le_right
+    nlinarith only [(Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
 
-/-- Bound one character rectangle on the left strip using fifth-radius Jensen windows. -/
-theorem left_rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
-    (hχ : χ ≠ 1) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+/-- Use the same height-dependent logarithm for the fifth-radius Jensen bound. -/
+private theorem left_rectangle_linear_height_sharp {q J : ℕ} [NeZero q] (hq : 1 < q)
+    {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)
+    (hJ : 0 < J) :
     completedZeroCount χ hχ σ J ≤
-      5 * (J : ℝ) * (Real.log (19 * (q : ℝ) * J) / Real.log (30 / 29)) := by
+      5 * (J : ℝ) * (Real.log (max 2 ((q : ℝ) * (4 * J + 15))) / Real.log (30 / 29)) := by
   classical
   let Z := completedZerosInRectangle χ hχ ((σ : ℂ) - J * Complex.I) ((1 : ℂ) + J * Complex.I)
-  have hj : 1 ≤ (J : ℝ) := by exact_mod_cast hJ
-  have hq₁ : 1 ≤ (q : ℝ) := Nat.one_le_cast.mpr hq.le
   have hz (ρ : ℂ) (hρ : ρ ∈ Z) := (mem_completedZeroCountRegion_iff hhi (Nat.cast_nonneg J)).mp hρ
   have hw :=
     fifth_window_order_le hq hχ Z (T := (J : ℝ) + 1 / 5) hlo hhi hJ
@@ -616,8 +652,144 @@ theorem left_rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : D
   apply Real.log_le_log (by positivity)
   rw [mul_max_of_nonneg _ _ (by norm_num only)]
   apply max_le
-  · nlinarith only [hj, hq₁, mul_nonneg (sub_nonneg.mpr hj) (sub_nonneg.mpr hq₁)]
-  · nlinarith only [mul_nonneg (Nat.cast_nonneg q) (sub_nonneg.mpr hj)]
+  · exact (by norm_num only : (2 : ℝ) * 1 = 2).le.trans (le_max_left _ _)
+  · apply le_max_of_le_right
+    nlinarith only [(Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
+
+/-- The height margin increases the Jensen logarithm by at most one fiftieth. -/
+private theorem half_height_log_le {q J : ℕ} (hq : 1 ≤ q) (hJ : 0 < J) :
+    2 * Real.log (max 2 ((q : ℝ) * (4 * J + 16))) ≤
+      51 / 25 * Real.log (max 2 ((q : ℝ) * (4 * J + 15))) := by
+  let A := max 2 ((q : ℝ) * (4 * J + 15))
+  let B := max 2 ((q : ℝ) * (4 * J + 16))
+  have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr hq
+  have hJ₁ : (1 : ℝ) ≤ J := Nat.one_le_cast.mpr hJ
+  have hA : 19 ≤ A := by
+    apply le_max_of_le_right
+    nlinarith only [hq₁, hJ₁, mul_nonneg (sub_nonneg.mpr hq₁) (sub_nonneg.mpr hJ₁)]
+  have hB : 0 < B := lt_of_lt_of_le (by norm_num only) (le_max_left _ _)
+  have hBA : B ≤ 20 / 19 * A := by
+    apply max_le
+    · linarith only [hA]
+    · apply le_trans _ (mul_le_mul_of_nonneg_left (le_max_right 2 _) (by norm_num only))
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hJ₁) (Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
+  have hratio : (0 : ℝ) < 20 / 19 := by norm_num only
+  have hpow :=
+    Real.log_le_log (pow_pos hratio 50) ((by norm_num only : (20 / 19 : ℝ) ^ 50 ≤ 19).trans hA)
+  rw [Real.log_pow, Nat.cast_ofNat] at hpow
+  have hlog := Real.log_le_log hB hBA
+  rw [Real.log_mul hratio.ne' (show A ≠ 0 by linarith only [hA])] at hlog
+  change 2 * Real.log B ≤ 51 / 25 * Real.log A
+  linarith only [hpow, hlog]
+
+/-- Cover the right strip by half-radius Jensen windows and keep the common
+height-dependent logarithm with cost at most 51/25 times the unit-height Jensen bound. -/
+private theorem half_rectangle_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) {σ : ℝ} (hlo : 16 / 25 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+    completedZeroCount χ hχ σ J ≤
+      51 / 25 * (J : ℝ) * (Real.log (max 2 ((q : ℝ) * (4 * J + 15))) / Real.log (30 / 29)) := by
+  classical
+  let Z := completedZerosInRectangle χ hχ ((σ : ℂ) - J * Complex.I) ((1 : ℂ) + J * Complex.I)
+  have hz (ρ : ℂ) (hρ : ρ ∈ Z) := (mem_completedZeroCountRegion_iff hhi (Nat.cast_nonneg J)).mp hρ
+  have ht (ρ : ℂ) (hρ : ρ ∈ Z) : |ρ.im| ≤ (J : ℝ) := abs_le.mpr ⟨(hz ρ hρ).2.2.1, (hz ρ hρ).2.2.2.1⟩
+  have hw :=
+    half_window_order_le hq hχ Z (T := (J : ℝ) + 1 / 2) hlo hhi hJ
+      (fun ρ hρ ↦ ⟨(hz ρ hρ).1, (hz ρ hρ).2.1, add_le_add_left (ht ρ hρ) _, (hz ρ hρ).2.2.2.2⟩)
+  rw [Finset.filter_eq_self.mpr ht, mul_max_of_nonneg _ _ (by norm_num only)] at hw
+  have he : 2 * (2 * (q : ℝ) * (2 + ((J : ℝ) + 1 / 2) + 3 / 2)) = (q : ℝ) * (4 * J + 16) := by ring
+  rw [he, mul_one] at hw
+  have hb :=
+    div_le_div_of_nonneg_right (half_height_log_le hq.le hJ)
+      (Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)).le
+  apply hw.trans
+  convert mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg J) using 1 <;>
+    simp only [div_eq_mul_inv] <;>
+    ring
+
+/-- The unit-window margin increases the reference logarithm by at most one twentieth. -/
+private theorem unit_height_log_le {q J : ℕ} (hq : 1 ≤ q) (hJ : 0 < J) :
+    Real.log (max 2 ((q : ℝ) * (4 * J + 18))) ≤
+      21 / 20 * Real.log (max 2 ((q : ℝ) * (4 * J + 15))) := by
+  let A := max 2 ((q : ℝ) * (4 * J + 15))
+  let B := max 2 ((q : ℝ) * (4 * J + 18))
+  have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr hq
+  have hJ₁ : (1 : ℝ) ≤ J := Nat.one_le_cast.mpr hJ
+  have hA : 19 ≤ A := by
+    apply le_max_of_le_right
+    nlinarith only [hq₁, hJ₁, mul_nonneg (sub_nonneg.mpr hq₁) (sub_nonneg.mpr hJ₁)]
+  have hB : 0 < B := lt_of_lt_of_le (by norm_num only) (le_max_left _ _)
+  have hBA : B ≤ 22 / 19 * A := by
+    apply max_le
+    · linarith only [hA]
+    · apply le_trans _ (mul_le_mul_of_nonneg_left (le_max_right 2 _) (by norm_num only))
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hJ₁) (Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
+  have hratio : (0 : ℝ) < 22 / 19 := by norm_num only
+  have hpow :=
+    Real.log_le_log (pow_pos hratio 20) ((by norm_num only : (22 / 19 : ℝ) ^ 20 ≤ 19).trans hA)
+  rw [Real.log_pow, Nat.cast_ofNat] at hpow
+  have hlog := Real.log_le_log hB hBA
+  rw [Real.log_mul hratio.ne' (show A ≠ 0 by linarith only [hA])] at hlog
+  change Real.log B ≤ 21 / 20 * Real.log A
+  linarith only [hpow, hlog]
+
+/-- Count the far-right strip at cost 21/20 times the common unit-height bound. -/
+private theorem unit_rectangle_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) {σ : ℝ} (hlo : 19 / 20 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+    completedZeroCount χ hχ σ J ≤
+      21 / 20 * (J : ℝ) * (Real.log (max 2 ((q : ℝ) * (4 * J + 15))) / Real.log (30 / 29)) := by
+  classical
+  let Z := completedZerosInRectangle χ hχ ((σ : ℂ) - J * Complex.I) ((1 : ℂ) + J * Complex.I)
+  have hz (ρ : ℂ) (hρ : ρ ∈ Z) := (mem_completedZeroCountRegion_iff hhi (Nat.cast_nonneg J)).mp hρ
+  have ht (ρ : ℂ) (hρ : ρ ∈ Z) : |ρ.im| ≤ (J : ℝ) := abs_le.mpr ⟨(hz ρ hρ).2.2.1, (hz ρ hρ).2.2.2.1⟩
+  have hw :=
+    unit_window_order_le hq hχ Z (T := (J : ℝ) + 1) hlo hhi hJ
+      (fun ρ hρ ↦ ⟨(hz ρ hρ).1, (hz ρ hρ).2.1, add_le_add_left (ht ρ hρ) _, (hz ρ hρ).2.2.2.2⟩)
+  rw [Finset.filter_eq_self.mpr ht, mul_max_of_nonneg _ _ (by norm_num only)] at hw
+  have he : 2 * (2 * (q : ℝ) * (2 + ((J : ℝ) + 1) + 3 / 2)) = (q : ℝ) * (4 * J + 18) := by ring
+  rw [he, mul_one] at hw
+  have hb :=
+    div_le_div_of_nonneg_right (unit_height_log_le hq.le hJ)
+      (Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)).le
+  apply hw.trans
+  convert mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg J) using 1 <;>
+    simp only [div_eq_mul_inv] <;>
+    ring
+
+/-- At positive integral height, the older product logarithm dominates the Jensen logarithm. -/
+private theorem height_log_le_product {q J : ℕ} (hq : 1 ≤ q) (hJ : 0 < J) :
+    Real.log (max 2 ((q : ℝ) * (4 * J + 15))) ≤ Real.log (19 * (q : ℝ) * J) := by
+  have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr hq
+  have hJ₁ : (1 : ℝ) ≤ J := Nat.one_le_cast.mpr hJ
+  apply Real.log_le_log (lt_of_lt_of_le (by norm_num only) (le_max_left _ _))
+  apply max_le
+  · nlinarith only [mul_nonneg (sub_nonneg.mpr hq₁) (sub_nonneg.mpr hJ₁), hq₁, hJ₁]
+  · nlinarith only [mul_nonneg (Nat.cast_nonneg q : (0 : ℝ) ≤ q) (sub_nonneg.mpr hJ₁)]
+
+/-- At positive integral height J the multiplicity of a nonprincipal character's
+initial-strip zeros is bounded by four J times a logarithm of conductor times height.
+The wide Jensen window centered at zero contains the whole rectangle. -/
+theorem rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) {σ : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+    completedZeroCount χ hχ σ J ≤
+      4 * (J : ℝ) * (Real.log (19 * (q : ℝ) * J) / Real.log (30 / 29)) := by
+  apply (rectangle_linear_height_sharp hq hχ hlo hhi hJ).trans
+  exact
+    mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_right (height_log_le_product hq.le hJ)
+        (Real.log_pos (by norm_num only)).le)
+      (by positivity)
+
+/-- Bound one character rectangle on the left strip using fifth-radius Jensen windows. -/
+theorem left_rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+    completedZeroCount χ hχ σ J ≤
+      5 * (J : ℝ) * (Real.log (19 * (q : ℝ) * J) / Real.log (30 / 29)) := by
+  apply (left_rectangle_linear_height_sharp hq hχ hlo hhi hJ).trans
+  exact
+    mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_right (height_log_le_product hq.le hJ)
+        (Real.log_pos (by norm_num only)).le)
+      (by positivity)
 
 /-- At every conductor, summing the uniform rectangle estimate over its characters
 costs at most the totient of that conductor. The bound includes multiplicities
@@ -673,19 +845,13 @@ theorem primitive_height_character_count_le (d : ℕ) [NeZero d] :
           DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity])
 
 /-- Sum a uniform character-rectangle estimate over the contributing primitive characters. -/
-private theorem primitive_height_of_character {M J : ℕ} (j : Fin M) {σ k : ℝ}
+private theorem primitive_height_of_character {M J : ℕ} (j : Fin M) {σ B : ℝ}
     (hcount :
       ∀ {χ : DirichletCharacter ℂ (j.val + 1)} (hχ : χ ≠ 1),
-        1 < j.val + 1 →
-          completedZeroCount χ hχ σ J ≤
-            k * (J : ℝ) * (Real.log (19 * ((j.val + 1 : ℕ) : ℝ) * J) / Real.log (30 / 29))) :
-    let d := j.val + 1
-    primitiveHeightZeros M j σ J ≤
-      (primitiveHeightCharacterCount d : ℝ) *
-        (k * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))) := by
+        1 < j.val + 1 → completedZeroCount χ hχ σ J ≤ B) :
+    primitiveHeightZeros M j σ J ≤ (primitiveHeightCharacterCount (j.val + 1) : ℝ) * B := by
   classical
-  intro d
-  let B := k * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))
+  let d := j.val + 1
   calc
     _ ≤ ∑ χ : DirichletCharacter ℂ d, if χ ≠ 1 ∧ χ.IsPrimitive then B else 0 := by
       unfold primitiveHeightZeros
@@ -723,6 +889,42 @@ theorem right_primitive_height_exact {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 7
       (primitiveHeightCharacterCount d : ℝ) *
         (4 * (J : ℝ) * (Real.log (19 * (d : ℝ) * J) / Real.log (30 / 29))) :=
   primitive_height_of_character j (fun hχ hd ↦ rectangle_linear_height hd hχ hlo hhi hJ)
+
+/-- Sum the fifth-radius rectangle bound over precisely the contributing characters. -/
+theorem left_primitive_height_sharp {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)
+    (hJ : 0 < J) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤
+      (primitiveHeightCharacterCount d : ℝ) *
+        (5 * (J : ℝ) * (Real.log (max 2 ((d : ℝ) * (4 * J + 15))) / Real.log (30 / 29))) :=
+  primitive_height_of_character j (fun hχ hd ↦ left_rectangle_linear_height_sharp hd hχ hlo hhi hJ)
+
+/-- Sum the fourth-radius rectangle bound over precisely the contributing characters. -/
+theorem right_primitive_height_sharp {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 73 / 125 ≤ σ)
+    (hhi : σ ≤ 1) (hJ : 0 < J) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤
+      (primitiveHeightCharacterCount d : ℝ) *
+        (4 * (J : ℝ) * (Real.log (max 2 ((d : ℝ) * (4 * J + 15))) / Real.log (30 / 29))) :=
+  primitive_height_of_character j (fun hχ hd ↦ rectangle_linear_height_sharp hd hχ hlo hhi hJ)
+
+/-- Count the right strip using 51/25 times the common Jensen cost per unit height. -/
+theorem half_primitive_height_sharp {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 16 / 25 ≤ σ) (hhi : σ ≤ 1)
+    (hJ : 0 < J) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤
+      (primitiveHeightCharacterCount d : ℝ) *
+        (51 / 25 * (J : ℝ) * (Real.log (max 2 ((d : ℝ) * (4 * J + 15))) / Real.log (30 / 29))) :=
+  primitive_height_of_character j (fun hχ hd ↦ half_rectangle_height hd hχ hlo hhi hJ)
+
+/-- Sum the unit-window estimate over the contributing primitive characters. -/
+theorem unit_primitive_height_sharp {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 19 / 20 ≤ σ) (hhi : σ ≤ 1)
+    (hJ : 0 < J) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤
+      (primitiveHeightCharacterCount d : ℝ) *
+        (21 / 20 * (J : ℝ) * (Real.log (max 2 ((d : ℝ) * (4 * J + 15))) / Real.log (30 / 29))) :=
+  primitive_height_of_character j (fun hχ hd ↦ unit_rectangle_height hd hχ hlo hhi hJ)
 
 /-- Sum the fifth-radius rectangle bound over all primitive characters of a conductor. -/
 theorem left_primitive_linear_height {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)

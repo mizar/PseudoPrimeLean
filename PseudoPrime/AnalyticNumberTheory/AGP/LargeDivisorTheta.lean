@@ -837,15 +837,15 @@ allowed by the product cutoff B and the ledger height J. -/
 private noncomputable def conductorProductCost (d J : ℕ) (B : ℝ) : ℝ :=
   let T := min J ⌊B / (d : ℝ)⌋₊
   let c := DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount d
-  (c : ℝ) * T * Real.log (19 * max 1 ((d : ℝ) * T))
+  (c : ℝ) * T * Real.log (max 2 ((d : ℝ) * (4 * T + 15)))
 
 /-- Sum the individual conductor costs over the divisors of the level. -/
 private noncomputable def cappedProductCost (q J : ℕ) (B : ℝ) : ℝ :=
   ∑ d ∈ q.divisors, conductorProductCost d J B
 
 /-- The logarithmic factor is nonnegative at every clipped radius. -/
-private theorem product_log_nonneg (P : ℝ) : 0 ≤ Real.log (19 * max 1 P) :=
-  Real.log_nonneg (one_le_mul_of_one_le_of_one_le (by norm_num only) (le_max_left _ _))
+private theorem product_log_nonneg (P : ℝ) : 0 ≤ Real.log (max 2 P) :=
+  Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 2).trans (le_max_left _ _))
 
 /-- Dropping the individual caps and using a common logarithm
 gives the uniform product bound. -/
@@ -864,9 +864,20 @@ private theorem capped_product_cost_le {q J : ℕ} {B A : ℝ} (hB : 0 ≤ B) (h
     dsimp only [P]
     rw [mul_comm]
     exact (le_div_iff₀ hd₀).mp hT
-  have hlog : Real.log (19 * max 1 P) ≤ Real.log (19 * A) :=
-    Real.log_le_log (by positivity)
-      (mul_le_mul_of_nonneg_left (max_le hA (hP.trans hBA)) (by norm_num only))
+  by_cases ht : T = 0
+  · have hlog : 0 ≤ Real.log (19 * A) :=
+      Real.log_nonneg (one_le_mul_of_one_le_of_one_le (by norm_num only) hA)
+    simpa only [conductorProductCost, ← show T = min J ⌊B / (d : ℝ)⌋₊ from rfl, ht, Nat.cast_zero,
+      mul_zero, zero_mul] using
+      mul_nonneg (div_nonneg (Nat.cast_nonneg d.totient) hd₀.le) (mul_nonneg hlog hB)
+  have ht₁ : (1 : ℝ) ≤ T := Nat.one_le_cast.mpr (Nat.pos_of_ne_zero ht)
+  have harg : (d : ℝ) * (4 * T + 15) ≤ 19 * P := by
+    dsimp only [P]
+    nlinarith only [mul_nonneg hd₀.le (sub_nonneg.mpr ht₁)]
+  have hlog : Real.log (max 2 ((d : ℝ) * (4 * T + 15))) ≤ Real.log (19 * A) :=
+    Real.log_le_log (lt_of_lt_of_le (by norm_num only) (le_max_left _ _))
+      (max_le (by linarith only [hA])
+        (harg.trans (mul_le_mul_of_nonneg_left (hP.trans hBA) (by norm_num only))))
   let c := DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount d
   have hw : 0 ≤ (c : ℝ) / d := div_nonneg (Nat.cast_nonneg _) hd₀.le
   have : NeZero d := ⟨(Nat.pos_of_mem_divisors hd).ne'⟩
@@ -875,20 +886,21 @@ private theorem capped_product_cost_le {q J : ℕ} {B A : ℝ} (hB : 0 ≤ B) (h
       (Nat.cast_le.mpr (DirichletLFunction.LogFreeDensity.primitive_height_character_count_le d))
       hd₀.le
   calc
-    conductorProductCost d J B = ((c : ℝ) / d) * (P * Real.log (19 * max 1 P)) := by
+    conductorProductCost d J B = ((c : ℝ) / d) * (P * Real.log (max 2 ((d : ℝ) * (4 * T + 15)))) :=
+      by
       unfold conductorProductCost
       change _ * _ * _ = _ * (((d : ℝ) * (T : ℝ)) * _)
       rw [← mul_assoc, ← mul_assoc, div_mul_cancel₀ _ hd₀.ne']
     _ ≤ ((c : ℝ) / d) * (B * Real.log (19 * A)) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul hP hlog (product_log_nonneg P) hB) hw
+      mul_le_mul_of_nonneg_left (mul_le_mul hP hlog (product_log_nonneg _) hB) hw
     _ ≤ ((d.totient : ℝ) / d) * (B * Real.log (19 * A)) :=
-      mul_le_mul_of_nonneg_right hcd (mul_nonneg hB ((product_log_nonneg P).trans hlog))
+      mul_le_mul_of_nonneg_right hcd (mul_nonneg hB ((product_log_nonneg _).trans hlog))
     _ = _ := by rw [mul_comm B]
 
-/-- The Jensen cover uses four windows per unit height in the higher
-real strip and five otherwise. -/
+/-- The Jensen cost per unit height is 21/20, 51/25, four or five,
+depending on the real strip. -/
 private noncomputable def productHeightFactor (σ : ℝ) : ℝ :=
-  if 73 / 125 ≤ σ then 4 else 5
+  if 19 / 20 ≤ σ then 21 / 20 else if 16 / 25 ≤ σ then 51 / 25 else if 73 / 125 ≤ σ then 4 else 5
 
 /-- Count a divisor-supported product region up to B, retaining each
 conductor's totient fraction, capped height and logarithmic factor. -/
@@ -945,29 +957,35 @@ private theorem smooth_product_count {q J : ℕ} {σ τ B : ℝ} (hq : 0 < q) (h
     obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
     have ht : 1 ≤ T o.1 := (le_max_left 1 _).trans (hT o ho)
     let d := o.1.val + 1
-    have hP : 1 ≤ (d : ℝ) * T o.1 :=
-      one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr (Nat.succ_pos _)) (Nat.one_le_cast.mpr ht)
     have hsingle' :
       DirichletLFunction.LogFreeDensity.primitiveHeightZeros q o.1 τ (T o.1) ≤
         (DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount d : ℝ) *
           (productHeightFactor τ * (T o.1 : ℝ) *
-            (Real.log (19 * (d : ℝ) * T o.1) / Real.log (30 / 29))) := by
-      by_cases hσ : (73 / 125 : ℝ) ≤ τ
-      · simpa only [productHeightFactor, ite_eq_left hσ] using
-          DirichletLFunction.LogFreeDensity.right_primitive_height_exact o.1 hσ hhi
+            (Real.log (max 2 ((d : ℝ) * (4 * T o.1 + 15))) / Real.log (30 / 29))) := by
+      by_cases hu : (19 / 20 : ℝ) ≤ τ
+      · simpa only [productHeightFactor, ite_eq_left hu] using
+          DirichletLFunction.LogFreeDensity.unit_primitive_height_sharp o.1 hu hhi
             (zero_lt_one.trans_le ht)
-      · simpa only [productHeightFactor, ite_eq_right hσ] using
-          DirichletLFunction.LogFreeDensity.left_primitive_height_exact o.1 hlo hhi
-            (zero_lt_one.trans_le ht)
+      · by_cases hf : (16 / 25 : ℝ) ≤ τ
+        · simpa only [productHeightFactor, ite_eq_right hu, ite_eq_left hf] using
+            DirichletLFunction.LogFreeDensity.half_primitive_height_sharp o.1 hf hhi
+              (zero_lt_one.trans_le ht)
+        · by_cases hσ : (73 / 125 : ℝ) ≤ τ
+          · simpa only [productHeightFactor, ite_eq_right hu, ite_eq_right hf, ite_eq_left hσ] using
+              DirichletLFunction.LogFreeDensity.right_primitive_height_sharp o.1 hσ hhi
+                (zero_lt_one.trans_le ht)
+          · simpa only [productHeightFactor, ite_eq_right hu, ite_eq_right hf,
+              ite_eq_right hσ] using
+              DirichletLFunction.LogFreeDensity.left_primitive_height_sharp o.1 hlo hhi
+                (zero_lt_one.trans_le ht)
     refine hsingle'.trans_eq ?_
     unfold w conductorProductCost
     dsimp only
-    rw [max_eq_right hP, ← mul_assoc 19]
     dsimp only [d]
     ring
   have hfactor : 0 ≤ productHeightFactor τ := by
     unfold productHeightFactor
-    split <;> norm_num only
+    split_ifs <;> norm_num only
   have hnonneg : 0 ≤ productHeightFactor τ / Real.log (30 / 29) :=
     div_nonneg hfactor (Real.log_pos (by norm_num only)).le
   calc
@@ -1060,10 +1078,10 @@ private theorem smooth_linear_product :
   let k := productHeightFactor τ
   have hk : 0 < k := by
     unfold k productHeightFactor
-    split <;> norm_num only
+    split_ifs <;> norm_num only
   have hk₅ : k ≤ 5 := by
     unfold k productHeightFactor
-    split <;> norm_num only
+    split_ifs <;> norm_num only
   have hlog₀ : 0 < Real.log (30 / 29) := Real.log_pos (by norm_num only)
   let B : ℝ := integralProductCutoff q J (X ^ E * (5 / k))
   have hB : cappedProductCost q J B ≤ X ^ E * (5 / k) :=
@@ -1182,14 +1200,20 @@ noncomputable abbrev heightPrefixRegion {q : ℕ} (J : ℕ) (τ a E : ℝ) (heig
   |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height d ∧
     d ≤ powerHeightCutoff q J a E ∧ τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
 
-/-- Left-strip exponent for the power-height rectangles. -/
+/-- Use the actual exponent at the current threshold, clipped only at the
+right edge supported by the left-strip count. -/
 noncomputable def leftHeightExponent (σ : ℝ) : ℝ :=
-  30 / 13 * (1 - min σ (142513 / 250000))
+  DirichletLFunction.LogFreeDensity.leftPowerExponent (1 / 1000) (min σ (59 / 100))
 
-/-- Count the admissible left-strip power-height rectangles. -/
+/-- Count narrow-window rectangles with conductor power 1/1000. -/
 noncomputable abbrev powerHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ) :=
-  heightPrefixRegion (q := q) J (min σ (142513 / 250000)) (leftHeightExponent σ) E
-    conductorPowerHeight
+  heightPrefixRegion (q := q) J (min σ (59 / 100)) (leftHeightExponent σ) E conductorPowerHeight
+
+/-- Count taller narrow-window rectangles at the corresponding actual cost. -/
+noncomputable abbrev tallPowerHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ) :=
+  let τ := min σ (59 / 100)
+  heightPrefixRegion (q := q) J τ (DirichletLFunction.LogFreeDensity.leftPowerExponent (1 / 250) τ)
+    E (fun d ↦ ⌊(d : ℝ) ^ (1 / 250 : ℝ) - 1 / 5⌋₊)
 
 /-- Height radius for the higher strip, including the larger power
 rectangle available in its shorter lower interval. -/
@@ -1294,28 +1318,29 @@ private theorem smooth_height_prefix (height : ℝ → ℕ → ℕ) (τ a : ℝ 
         (zero_le_one.trans hC)
     _ ≤ _ := (mul_le_mul_of_nonneg_left hbudget (zero_le_one.trans hC)).trans_eq (by rw [mul_assoc])
 
-/-- Apply the near-left-strip power-height estimate with its original exponent. -/
-private theorem smooth_power_height_region :
+/-- Apply the left-strip estimate at a fixed exponent and clipped threshold. -/
+private theorem smooth_power_height_region {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) :
     ∃ K : ℝ,
       0 < K ∧
         ∀ {q J : ℕ} {σ E : ℝ},
           0 < q →
             2 ≤ J →
-            17 / 30 ≤ σ →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
-                  (powerHeightDensityRegion J σ E)).card ≤
-              K * ((q : ℝ) * J) ^ E := by
-  obtain ⟨C, hC, hc⟩ := DirichletLFunction.LogFreeDensity.primitive_left_power_height_bound
+              17 / 30 ≤ σ →
+                (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                          (fun o ↦ o.1.val + 1 ∣ q)).filter
+                      (
+                        (let τ := min σ (59 / 100)
+                    heightPrefixRegion J τ (DirichletLFunction.LogFreeDensity.leftPowerExponent δ τ)
+                        E (fun d ↦ ⌊(d : ℝ) ^ δ - 1 / 5⌋₊)))).card ≤
+                  K * ((q : ℝ) * J) ^ E := by
+  obtain ⟨C, hC, hc⟩ := DirichletLFunction.LogFreeDensity.primitive_left_height_raw hδ hδ₁
   apply
-    smooth_height_prefix (fun _ ↦ conductorPowerHeight) (fun σ ↦ min σ (142513 / 250000))
-      leftHeightExponent (17 / 30) hC
+    smooth_height_prefix (fun _ d ↦ ⌊(d : ℝ) ^ δ - 1 / 5⌋₊) (fun σ ↦ min σ (59 / 100))
+      (fun σ ↦ DirichletLFunction.LogFreeDensity.leftPowerExponent δ (min σ (59 / 100))) (17 / 30)
+      hC
   intro q i σ hσ
-  have hpow :=
-    Real.one_le_rpow (Nat.one_le_cast.mpr (Nat.succ_pos i.val))
-      (by norm_num only : (0 : ℝ) ≤ 1 / 1000)
-  have ht :
-    (conductorPowerHeight (i.val + 1) : ℝ) + 1 / 5 ≤ ((i.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ) :=
+  have hpow := Real.one_le_rpow (Nat.one_le_cast.mpr (Nat.succ_pos i.val)) hδ.le
+  have ht : (⌊((i.val + 1 : ℕ) : ℝ) ^ δ - 1 / 5⌋₊ : ℕ) + (1 / 5 : ℝ) ≤ ((i.val + 1 : ℕ) : ℝ) ^ δ :=
     (le_sub_iff_add_le).mp (Nat.floor_le (by linarith only [hpow]))
   exact hc q i _ _ (le_min hσ (by norm_num only)) (min_le_right _ _) (Nat.cast_nonneg _) ht
 
@@ -1368,13 +1393,16 @@ private theorem smooth_initial_height_region :
       (hc q i _ t hlo hhi (Nat.cast_nonneg _) ht).trans
         (mul_le_mul_of_nonneg_right (le_max_left C A) hfac)
 
-/-- Product regions counted at the ledger threshold or, for zeros farther
-to the right, at the lower endpoint of the fourth-radius estimate. -/
+/-- Use the product budget at the ledger threshold and at each stronger Jensen strip. -/
 noncomputable abbrev productDensityRegion {q : ℕ} (J : ℕ) (σ e E : ℝ)
     (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   occurrenceProduct o ≤ divisorProductCutoff q J σ e E ∨
     (occurrenceProduct o ≤ divisorProductCutoff q J (73 / 125) e E ∧
-      73 / 125 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+      73 / 125 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) ∨
+    (occurrenceProduct o ≤ divisorProductCutoff q J (16 / 25) e E ∧
+      16 / 25 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) ∨
+    (occurrenceProduct o ≤ divisorProductCutoff q J (19 / 20) e E ∧
+      19 / 20 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
 
 /-- Combine the family rectangle and the divisor-supported regions. -/
 noncomputable abbrev smallDensityRegion {q : ℕ} (J : ℕ) (σ a e E : ℝ)
@@ -1382,7 +1410,8 @@ noncomputable abbrev smallDensityRegion {q : ℕ} (J : ℕ) (σ a e E : ℝ)
   let D := densitySmallCutoff a q J
   (o.1.val + 1 ≤ D ∧ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ D) ∨
     productDensityRegion J σ e E o ∨
-    (powerHeightDensityRegion J σ E o ∨ initialHeightDensityRegion J σ E o)
+    (powerHeightDensityRegion J σ E o ∨
+      initialHeightDensityRegion J σ E o ∨ tallPowerHeightDensityRegion J σ E o)
 
 /-- Bound the union of the family rectangle, product region and both low-height
 regions at an exponent that pays for their counts. -/
@@ -1404,9 +1433,15 @@ private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
   classical
   obtain ⟨K, hK, hs⟩ := smooth_small_packet ha
   obtain ⟨L, hL, hl⟩ := smooth_linear_product
-  obtain ⟨M, hM, hm⟩ := smooth_power_height_region
+  obtain ⟨M, hM, hm⟩ :=
+    smooth_power_height_region (δ := 1 / 1000) (by norm_num only) (by norm_num only)
+  obtain ⟨T, hT, ht⟩ :=
+    smooth_power_height_region (δ := 1 / 250) (by norm_num only) (by norm_num only)
   obtain ⟨N, hN, hn⟩ := smooth_initial_height_region
-  refine ⟨K + (L + L) + (M + N), add_pos (add_pos hK (add_pos hL hL)) (add_pos hM hN), ?_⟩
+  refine
+    ⟨K + (L + L + L + L) + (M + (N + T)),
+      add_pos (add_pos hK (add_pos (add_pos (add_pos hL hL) hL) hL)) (add_pos hM (add_pos hN hT)),
+      ?_⟩
   intro q J σ e E hq hJ hlo hhi he hE₁ hE₂
   let S :=
     (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
@@ -1418,7 +1453,8 @@ private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
     one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq)
       (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
   let R (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
-    powerHeightDensityRegion J σ E o ∨ initialHeightDensityRegion J σ E o
+    powerHeightDensityRegion J σ E o ∨
+      initialHeightDensityRegion J σ E o ∨ tallPowerHeightDensityRegion J σ E o
   have hsub : S.filter (smallDensityRegion J σ a e E) ⊆ (S.filter P ∪ S.filter Q) ∪ S.filter R := by
     intro o ho
     obtain ⟨hoS, h⟩ := Finset.mem_filter.mp ho
@@ -1433,44 +1469,70 @@ private theorem smooth_small_region {a : ℝ} (ha : 0 ≤ a) :
   have hP : ((S.filter P).card : ℝ) ≤ K * ((q : ℝ) * J) ^ E :=
     (hs (σ := σ) hq hJ (by linarith only [hlo]) hhi).trans
       (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx hE₁) hK.le)
-  have hQ : ((S.filter Q).card : ℝ) ≤ (L + L) * ((q : ℝ) * J) ^ E := by
+  have hQ : ((S.filter Q).card : ℝ) ≤ (L + L + L + L) * ((q : ℝ) * J) ^ E := by
     let Q₁ (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
       occurrenceProduct o ≤ divisorProductCutoff q J σ e E ∧
         σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
     let Q₂ (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
       occurrenceProduct o ≤ divisorProductCutoff q J (73 / 125) e E ∧
         73 / 125 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
-    have hsubQ : S.filter Q ⊆ S.filter Q₁ ∪ S.filter Q₂ := by
+    let Q₃ (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
+      occurrenceProduct o ≤ divisorProductCutoff q J (16 / 25) e E ∧
+        16 / 25 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
+    let Q₄ (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
+      occurrenceProduct o ≤ divisorProductCutoff q J (19 / 20) e E ∧
+        19 / 20 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
+    let U := S.filter Q₁ ∪ S.filter Q₂
+    let V := S.filter Q₃ ∪ S.filter Q₄
+    have hsubQ : S.filter Q ⊆ U ∪ V := by
       intro o ho
-      obtain ⟨hoS, h₁ | h₂⟩ := Finset.mem_filter.mp ho
-      · have hledger := (Finset.mem_filter.mp hoS).1
+      obtain ⟨hoS, h₁ | h₂ | h₃ | h₄⟩ := Finset.mem_filter.mp ho
+      · have hr :=
+          DirichletLFunction.LogFreeDensity.occurrence_re_ge hhi (Finset.mem_filter.mp hoS).1
         exact
-          Finset.mem_union_left _
-            (Finset.mem_filter.mpr
-              ⟨hoS, h₁, DirichletLFunction.LogFreeDensity.occurrence_re_ge hhi hledger⟩)
-      · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hoS, h₂⟩)
+          Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hoS, h₁, hr⟩))
+      · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hoS, h₂⟩))
+      · exact Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hoS, h₃⟩))
+      · exact Finset.mem_union_right _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hoS, h₄⟩))
     have h₁ : ((S.filter Q₁).card : ℝ) ≤ L * ((q : ℝ) * J) ^ E := hl hq hJ hlo hhi he hE₂
     have h₂ : ((S.filter Q₂).card : ℝ) ≤ L * ((q : ℝ) * J) ^ E :=
       hl hq hJ (by norm_num only) (by norm_num only) he hE₂
-    rw [add_mul]
+    have h₃ : ((S.filter Q₃).card : ℝ) ≤ L * ((q : ℝ) * J) ^ E :=
+      hl hq hJ (by norm_num only) (by norm_num only) he hE₂
+    have h₄ : ((S.filter Q₄).card : ℝ) ≤ L * ((q : ℝ) * J) ^ E :=
+      hl hq hJ (by norm_num only) (by norm_num only) he hE₂
+    have hsum {A B : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q)} :
+      ((A ∪ B).card : ℝ) ≤ (A.card : ℝ) + (B.card : ℝ) := by exact_mod_cast Finset.card_union_le A B
+    have hU : (U.card : ℝ) ≤ 2 * (L * ((q : ℝ) * J) ^ E) := by
+      exact (hsum.trans (add_le_add h₁ h₂)).trans_eq (two_mul _).symm
+    have hV : (V.card : ℝ) ≤ 2 * (L * ((q : ℝ) * J) ^ E) := by
+      exact (hsum.trans (add_le_add h₃ h₄)).trans_eq (two_mul _).symm
     exact
-      (Nat.cast_le.mpr ((Finset.card_le_card hsubQ).trans (Finset.card_union_le _ _))).trans
-        (by
-          rw [Nat.cast_add]; exact add_le_add h₁ h₂)
-  have hR : ((S.filter R).card : ℝ) ≤ (M + N) * ((q : ℝ) * J) ^ E := by
-    have hM' := hm (E := E) hq hJ hlo
+      ((Nat.cast_le.mpr (Finset.card_le_card hsubQ)).trans (hsum.trans (add_le_add hU hV))).trans_eq
+        (by ring)
+  have hR : ((S.filter R).card : ℝ) ≤ (M + (N + T)) * ((q : ℝ) * J) ^ E := by
+    have hM' : ((S.filter (powerHeightDensityRegion J σ E)).card : ℝ) ≤ M * ((q : ℝ) * J) ^ E :=
+      hm hq hJ hlo
     have hN' := hn (E := E) hq hJ hlo
+    have hT' : ((S.filter (tallPowerHeightDensityRegion J σ E)).card : ℝ) ≤ T * ((q : ℝ) * J) ^ E :=
+      ht hq hJ hlo
     have heq :
       S.filter R =
         S.filter (powerHeightDensityRegion J σ E) ∪
-          S.filter (initialHeightDensityRegion J σ E) := by
+          (S.filter (initialHeightDensityRegion J σ E) ∪
+            S.filter (tallPowerHeightDensityRegion J σ E)) := by
       ext o
       simp only [R, Finset.mem_filter, Finset.mem_union, and_or_left]
-    rw [heq, add_mul]
+    have hpair :=
+      (Nat.cast_le (α := ℝ)).mpr
+        (Finset.card_union_le (S.filter (initialHeightDensityRegion J σ E))
+          (S.filter (tallPowerHeightDensityRegion J σ E)))
+    rw [Nat.cast_add] at hpair
+    rw [heq, add_mul, add_mul]
     exact
       (Nat.cast_le.mpr (Finset.card_union_le _ _)).trans
         (by
-          rw [Nat.cast_add]; exact add_le_add hM' hN')
+          rw [Nat.cast_add]; exact add_le_add hM' (hpair.trans (add_le_add hN' hT')))
   have hcard := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
   have hpair := Finset.card_union_le (S.filter P) (S.filter Q)
   have htotal := hcard.trans (Nat.add_le_add_right hpair _)
