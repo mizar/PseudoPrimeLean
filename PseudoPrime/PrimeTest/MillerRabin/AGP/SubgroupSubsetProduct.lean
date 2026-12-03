@@ -839,6 +839,39 @@ noncomputable def crtSignatureCap (L h : ℕ) : ℕ :=
   let N := min L.totient (2 * (L.totient / 2 ^ h))
   subgroupProductCap (min (ArithmeticFunction.carmichael L) N) N
 
+/-- A lower bound for the number of independent CRT coordinates gives an upper
+bound for the uniform cap. Handle a zero order bound directly. -/
+theorem crtSignatureCap_antitone (L : ℕ) : Antitone (crtSignatureCap L) := by
+  intro h j hhj
+  let N := fun i : ℕ ↦ min L.totient (2 * (L.totient / 2 ^ i))
+  let m := fun i : ℕ ↦ min (ArithmeticFunction.carmichael L) (N i)
+  have hN : N j ≤ N h := by
+    exact min_le_min_left _ (Nat.mul_le_mul_left _ (Nat.div_le_div_left
+      (Nat.pow_le_pow_right (by decide : 0 < 2) hhj) (pow_pos (by decide : 0 < 2) _)))
+  change subgroupProductCap (m j) (N j) ≤ subgroupProductCap (m h) (N h)
+  by_cases hm : m j = 0
+  · rw [hm]
+    simp only [subgroupProductCap, Nat.cast_zero, zero_mul, Nat.floor_zero, add_zero, Nat.zero_le]
+  · exact subgroupProductCap_mono (Nat.pos_of_ne_zero hm)
+      (min_le_min_left _ hN) hN (min_le_right _ _) (min_le_right _ _)
+
+/-- A subgroup with at most two cosets of a kernel of index `2 ^ h`
+fits the uniform CRT class cap. Its exponent divides the ambient exponent
+and its order bounds its own exponent. -/
+theorem subgroup_cap_le_crt {L h : ℕ} [NeZero L] (H : Subgroup (ZMod L)ˣ)
+    (hk : Nat.card H ≤ 2 * (L.totient / 2 ^ h)) :
+    subgroupProductCap (Monoid.exponent H) (Nat.card H) ≤ crtSignatureCap L h := by
+  have he : Monoid.exponent H ≤ ArithmeticFunction.carmichael L := by
+    rw [ArithmeticFunction.carmichael_eq_exponent']
+    exact Nat.le_of_dvd Monoid.ExponentExists.of_finite.exponent_pos
+      (Monoid.exponent_dvd_of_monoidHom H.subtype H.subtype_injective)
+  have hc := Nat.card_le_card_of_injective H.subtype H.subtype_injective
+  rw [Nat.card_eq_fintype_card (α := (ZMod L)ˣ), ZMod.card_units_eq_totient] at hc
+  have hN := le_min hc hk
+  have hm := Nat.le_of_dvd (Nat.card_pos (α := H)) Group.exponent_dvd_nat_card
+  exact subgroupProductCap_mono Monoid.ExponentExists.of_finite.exponent_pos
+    (le_min he (hm.trans hN)) hN hm (min_le_right _ _)
+
 /-- The exact cap for every realized odd-factor sign pattern is bounded by the
 same CRT cap. This permits choosing a signature class by pigeonhole afterwards. -/
 theorem primeFactorSign_cap_le {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆ L.primeFactors)
@@ -847,22 +880,11 @@ theorem primeFactorSign_cap_le {L : ℕ} [NeZero L] (S : Finset ℕ) (hS : S ⊆
     subgroupProductCap (Monoid.exponent H) (Nat.card H) ≤ crtSignatureCap L S.card := by
   classical
   intro H
-  have he : Monoid.exponent H ≤ ArithmeticFunction.carmichael L := by
-    rw [ArithmeticFunction.carmichael_eq_exponent']
-    exact
-      Nat.le_of_dvd Monoid.ExponentExists.of_finite.exponent_pos
-        (Monoid.exponent_dvd_of_monoidHom H.subtype H.subtype_injective)
-  have hc := Nat.card_le_card_of_injective H.subtype H.subtype_injective
-  rw [Nat.card_eq_fintype_card (α := (ZMod L)ˣ), ZMod.card_units_eq_totient] at hc
   have hk : Nat.card H ≤ 2 * (L.totient / 2 ^ S.card) := by
     rw [card_primeFactorSign_preimage S hS hodd v, Nat.mul_comm]
     apply Nat.mul_le_mul_right
     split_ifs <;> decide
-  have hN := le_min hc hk
-  have hm := Nat.le_of_dvd (Nat.card_pos (α := H)) Group.exponent_dvd_nat_card
-  exact
-    subgroupProductCap_mono Monoid.ExponentExists.of_finite.exponent_pos (le_min he (hm.trans hN))
-      hN hm (min_le_right _ _)
+  exact subgroup_cap_le_crt H hk
 
 /-- From an unpartitioned candidate family, erase the exceptional prime and select
 a realized signature class before applying the CRT subgroup bound. The supply condition

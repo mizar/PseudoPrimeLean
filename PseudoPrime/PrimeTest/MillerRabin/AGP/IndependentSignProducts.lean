@@ -294,4 +294,61 @@ theorem carmichael_subset_of_seed_basis {L : ℕ} [NeZero L] (W P S : Finset ℕ
   rw [he]
   exact Subgroup.mem_zpowers v
 
+/-- The subgroup attached to any realized seed-basis pattern has cap at most
+the uniform CRT cap at the rank of the seed-supported square classes. -/
+theorem seed_basis_cap_le {L : ℕ} [NeZero L] (W S : Finset ℕ) (hS : S ⊆ L.primeFactors)
+    (hodd : ∀ p ∈ S, p ≠ 2)
+    (v : Fin (Module.finrank (ZMod 2) (seedClassIntersection W S)) → ℤˣ) :
+    let χ := (factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS)
+    let H := (Subgroup.zpowers v).comap χ
+    subgroupProductCap (Monoid.exponent H) (Nat.card H) ≤
+      crtSignatureCap L (Module.finrank (ZMod 2) (seedClassIntersection W S)) := by
+  classical
+  intro χ H
+  have hk : Nat.card H ≤
+      2 * (L.totient / 2 ^ Module.finrank (ZMod 2) (seedClassIntersection W S)) := by
+    change Nat.card ((Subgroup.zpowers v).comap _) ≤ _
+    rw [card_seed_basis_preimage W S hS hodd v, Nat.mul_comm]
+    apply Nat.mul_le_mul_right
+    split_ifs <;> decide
+  exact subgroup_cap_le_crt H hk
+
+/-- Choose a realized signature class after discarding the exceptional prime.
+The CRT cap counts independent seed-supported square classes, including products
+of seed primes whose individual classes need not belong to the span of W. -/
+theorem carmichael_subset_of_seed_supply {L : ℕ} [NeZero L] (W P S : Finset ℕ)
+    (hS : S ⊆ L.primeFactors) (hodd : ∀ p ∈ S, p ≠ 2) (k : ℕ) (hkL : k.Coprime L)
+    (hcop : ∀ p ∈ P, p.Coprime L) (hform : ∀ p ∈ P, ∃ d, d ∣ L ∧ p = d * k + 1)
+    (hprime : ∀ p ∈ P, p.Prime) (hmod : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b)
+    (havoid : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b) :
+    let Q := P.erase (k * L + 1)
+    let K := crtSignatureCap L (Module.finrank (ZMod 2) (seedClassIntersection W S))
+    legendreSignatureCount W Q * (K - 1) < Q.card →
+      ∃ U ⊆ Q,
+        2 ≤ U.card ∧ U.card ≤ K ∧ Nat.IsCarmichael (∏ p ∈ U, p) ∧
+          ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ U, p) (b : ZMod (∏ p ∈ U, p)) := by
+  classical
+  intro Q K hsize
+  have hQP : Q ⊆ P := Finset.erase_subset _ _
+  obtain ⟨V, hv, hp, hcard, hsign⟩ :=
+    exists_large_realized_signature_class W (K - 1) (fun p h ↦ hprime p (hQP h))
+      (fun p h ↦ havoid p (hQP h)) hsize
+  obtain ⟨p₀, hp₀⟩ := Finset.card_pos.mp ((Nat.zero_le _).trans_lt hcard)
+  have hVP := hv.trans hQP
+  have hc := carmichael_subset_of_seed_basis W V S hS hodd hp₀ k hkL
+    (fun p h ↦ hcop p (hVP h)) (fun p h ↦ hform p (hVP h)) hp
+    (fun p h ↦ hmod p (hVP h)) hW (fun p h ↦ havoid p (hVP h)) hsign
+  have he : V.erase (k * L + 1) = V :=
+    Finset.erase_eq_of_notMem (fun h ↦ Finset.notMem_erase _ _ (hv h))
+  dsimp only at hc
+  rw [he] at hc
+  let χ := (factorSignProducts (seedBasisSupports W S)).comp (primeFactorSignMap S hS)
+  let v := χ (ZMod.unitOfCoprime p₀ (hcop p₀ (hVP hp₀)))
+  have hcap := seed_basis_cap_le W S hS hodd v
+  dsimp only at hcap
+  rw [card_seed_basis_preimage W S hS hodd v] at hcap
+  have hk : K ≤ V.card := (Nat.sub_le_iff_le_add.mp (le_refl (K - 1))).trans hcard
+  obtain ⟨U, hu, hu₂, huK, hn, hpass⟩ := hc (hcap.trans hk)
+  exact ⟨U, hu.trans hv, hu₂, huK.trans hcap, hn, hpass⟩
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP

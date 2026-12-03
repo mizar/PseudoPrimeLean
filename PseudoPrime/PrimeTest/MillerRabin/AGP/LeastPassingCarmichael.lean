@@ -422,6 +422,74 @@ theorem leastPassingCarmichael_le_class_products {ι : Type*} {W : Finset ℕ} (
   obtain ⟨n, hn, hpass⟩ := hw c hc V hV hK
   exact ((isLeast_passingCarmichael W hW).2 hpass).trans hn
 
+/-- Bound the least passing Carmichael number using a normalized candidate family.
+After dividing out the common label gcd, the CRT cap uses the intersection rank
+between the base square classes and the surviving odd seed factors. -/
+theorem leastPassingCarmichael_le_seed_basis {Y L k : ℕ} (W P S : Finset ℕ) (d : ℕ → ℕ)
+    (hP : P.Nonempty) (hsq : Squarefree L) (hk : 0 < k) (hkL : k.Coprime L) (hd : ∀ p ∈ P, d p ∣ L)
+    (hform : ∀ p ∈ P, p = d p * k + 1) (hcop : ∀ p ∈ P, p.Coprime L) (hp : ∀ p ∈ P, p.Prime)
+    (hY : ∀ p ∈ P, p ≤ Y) (hm : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b)
+    (ha : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b) :
+    let M := P.lcm d
+    let A := M / P.gcd d
+    let Q := P.erase (k * M + 1)
+    let K := crtSignatureCap A (Module.finrank (ZMod 2) (seedClassIntersection W S))
+    S ⊆ A.primeFactors →
+      (∀ r ∈ S, r ≠ 2) →
+      legendreSignatureCount W Q * (K - 1) < Q.card →
+      ∃ U ⊆ Q, U.card ≤ K ∧ leastPassingCarmichael W hW ≤ ∏ p ∈ U, p ∧ (∏ p ∈ U, p) ≤ Y ^ K := by
+  intro M A Q K hS hodd hsize
+  obtain ⟨_, _, _, hsqA, hAL, hcopA, he, hlabels, _⟩ :=
+    normalize_progression_divisors d hP hsq hk hkL hd hform
+  let _ : NeZero A := ⟨hsqA.ne_zero⟩
+  have h :=
+    carmichael_subset_of_seed_supply (L := A) W P S hS hodd (k * P.gcd d) hcopA
+      (fun p h ↦ (hcop p h).coprime_dvd_right hAL) (fun p h ↦ ⟨d p / P.gcd d, hlabels p h⟩) hp hm hW
+      ha
+  dsimp only at h
+  change k * P.gcd d * A + 1 = k * M + 1 at he
+  rw [he] at h
+  obtain ⟨U, hU, _, hcap, hc, hpass⟩ := h hsize
+  have hY₁ : 1 ≤ Y := by
+    obtain ⟨p, hpP⟩ := hP
+    exact (hp p hpP).pos.trans_le (hY p hpP)
+  have hprod : ∏ p ∈ U, p ≤ ∏ _p ∈ U, Y :=
+    Finset.prod_le_prod (fun p hpU ↦ hY p (Finset.mem_of_mem_erase (hU hpU)))
+  rw [Finset.prod_const] at hprod
+  exact
+    ⟨U, hU, hcap, (isLeast_passingCarmichael W hW).2 ⟨hc, hpass⟩,
+      hprod.trans (Nat.pow_le_pow_right hY₁ hcap)⟩
+
+/-- Certified rank bounds suffice for the finite witness test. An upper bound
+on the base rank bounds the number of classes, and a lower bound on the
+seed intersection rank bounds the cap of each class. -/
+theorem leastPassingCarmichael_le_rank_bounds {Y L k : ℕ} (W P S : Finset ℕ) (d : ℕ → ℕ)
+    (hP : P.Nonempty) (hsq : Squarefree L) (hk : 0 < k) (hkL : k.Coprime L) (hd : ∀ p ∈ P, d p ∣ L)
+    (hform : ∀ p ∈ P, p = d p * k + 1) (hcop : ∀ p ∈ P, p.Coprime L) (hp : ∀ p ∈ P, p.Prime)
+    (hY : ∀ p ∈ P, p ≤ Y) (hm : ∀ p ∈ P, p % 4 = 3) (hW : ∀ b ∈ W, 0 < b)
+    (ha : ∀ p ∈ P, ∀ b ∈ W, ¬p ∣ b) {r h : ℕ} (hr : squareClassRank W ≤ r)
+    (hh : h ≤ Module.finrank (ZMod 2) (seedClassIntersection W S)) :
+    let M := P.lcm d
+    let A := M / P.gcd d
+    let Q := P.erase (k * M + 1)
+    let K := crtSignatureCap A h
+    S ⊆ A.primeFactors →
+      (∀ p ∈ S, p ≠ 2) → 2 ^ r * (K - 1) < Q.card → leastPassingCarmichael W hW ≤ Y ^ K := by
+  intro M A Q K hS hodd hsize
+  have hQP : Q ⊆ P := Finset.erase_subset _ _
+  have hclasses :=
+    signatureCount_le_squareRank hW (fun p hpQ ↦ hp p (hQP hpQ)) (fun p hpQ ↦ ha p (hQP hpQ))
+  have hclasses' : legendreSignatureCount W Q ≤ 2 ^ r :=
+    hclasses.trans (Nat.pow_le_pow_right (by decide : 0 < 2) hr)
+  have hcap : crtSignatureCap A (Module.finrank (ZMod 2) (seedClassIntersection W S)) ≤ K :=
+    crtSignatureCap_antitone A hh
+  have hcount := (Nat.mul_le_mul hclasses' (Nat.sub_le_sub_right hcap 1)).trans_lt hsize
+  obtain ⟨U, _, _, hmin, hbound⟩ :=
+    leastPassingCarmichael_le_seed_basis W P S d hP hsq hk hkL hd hform hcop hp hY hm hW ha hS hodd
+      hcount
+  obtain ⟨p, hpP⟩ := hP
+  exact hmin.trans (hbound.trans (Nat.pow_le_pow_right ((hp p hpP).pos.trans_le (hY p hpP)) hcap))
+
 /-- The first-stage smooth primorial theta estimate at the stated rational parameters
 implies coefficient 2.25088 for the least Carmichael number passing every base in W. -/
 theorem leastPassingCarmichael_le_225088 (D : ℕ) :
