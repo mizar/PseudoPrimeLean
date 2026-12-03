@@ -159,11 +159,11 @@ theorem k186_finite_budget_of_square (hm : k186AbelSquare ≤ 11 / 50)
 
 /-- A comparison with the finite budget supplies a uniform witness.
 The character used to absorb the contour comes from the assumed passing bases. -/
-private theorem uniform_k186_of_finite_budget (hfinite : K186FiniteBudget) {n : ℕ} (hn : 1 < n)
+theorem uniform_k186_finite_raw (hfinite : K186FiniteBudget) {n : ℕ} (hn : 1 < n)
     (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 7000000 ≤ Real.log n)
     (hU : Real.log n ≤ 30000000000000) :
-    HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
+    HasRejectingPrime n ((gaussianK186FarScale * Real.log n) ^ 2) := by
   let L := Real.log n
   let X := (gaussianK186FarScale * L) ^ 2
   have hd := k186_direct_cutoff_domain hL
@@ -183,7 +183,16 @@ private theorem uniform_k186_of_finite_budget (hfinite : K186FiniteBudget) {n : 
     have hb := k186_direct_loss_le_finite hχ.1 hχ.2.1 hχ.2.2.1 hχ.2.2.2 L hX hd.2
     have hf := k186_direct_inequality_of_pass hGRH hn ho hu hprod hp hq hr hd.1 hd.2 hz hpass
     exact (not_lt_of_ge (hf.trans (add_le_add_right hb _))) hc
-  exact hw.mono (gaussian_k186_far_cutoff ((by norm_num only : (2000000 : ℝ) ≤ 7000000).trans hL))
+  exact hw
+
+/-- The raw finite witness also lies within the Gaussian cutoff. -/
+private theorem uniform_k186_of_finite_budget (hfinite : K186FiniteBudget) {n : ℕ} (hn : 1 < n)
+    (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 7000000 ≤ Real.log n)
+    (hU : Real.log n ≤ 30000000000000) :
+    HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
+  exact (uniform_k186_finite_raw hfinite hn ho hu hGRH hL hU).mono
+    (gaussian_k186_far_cutoff (by linarith only [hL]))
 
 /-- Join the middle, finite high and far ranges for a uniform triple
 using the finite budget as the scalar comparison. -/

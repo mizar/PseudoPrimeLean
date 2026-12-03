@@ -602,16 +602,26 @@ theorem k186_abel_residual_le (hRH : RiemannHypothesis) {x : ℝ} (hx : 60 ≤ x
 
 /-- In the K186 far range, the only remaining numerical hypotheses are
 the caps on the main and variation charges of the compensation. -/
+theorem uniform_k186_far_caps_raw {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : 30000000000000 ≤ Real.log n)
+    (hI : Real.exp (5 / 2) * highCompensationMain .k186 ≤ 13765063832627 / 500000000000000000)
+    (hV : highCompensationVariation .k186 ≤ 1 / 4) :
+    HasRejectingPrime n ((gaussianK186FarScale * Real.log n) ^ 2) := by
+  apply uniform_k186_far_abel_raw hn ho hu hGRH hL hI hV
+  apply k186_abel_residual_le hGRH.riemann
+  have hz := k186_gamma_far_domain hL
+  linarith only [hz]
+
+/-- The raw far witness also lies within the Gaussian cutoff. -/
 theorem uniform_k186_far_of_comp_caps {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : 30000000000000 ≤ Real.log n)
     (hI : Real.exp (5 / 2) * highCompensationMain .k186 ≤ 13765063832627 / 500000000000000000)
     (hV : highCompensationVariation .k186 ≤ 1 / 4) :
     HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
-  apply uniform_k186_far_of_abel hn ho hu hGRH hL hI hV
-  apply k186_abel_residual_le hGRH.riemann
-  have hz := k186_gamma_far_domain hL
-  linarith only [hz]
+  exact (uniform_k186_far_caps_raw hn ho hu hGRH hL hI hV).mono
+    (gaussian_k186_far_cutoff (by linarith only [hL]))
 
 /-- The far proof can consume integer caps on the two compensation charges.
 Their common scale is the scale of the existing compensation ticks. -/

@@ -136,14 +136,14 @@ theorem k186_base_loss_quadratic_le (hRH : RiemannHypothesis) {q : ℕ} [NeZero 
 /-- Beyond the Gamma correction boundary, the verified far cost bounds
 leave a lower bound on the forward term as the remaining cost hypothesis.
 The lower bound may spend a logarithmic-square error and a constant of 19850. -/
-theorem uniform_k186_far_of_contour_budget {n : ℕ} {α : ℝ} (hn : 1 < n) (ho : Odd n)
+theorem uniform_k186_far_contour_raw {n : ℕ} {α : ℝ} (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : 30000000000000 ≤ Real.log n) (hα : 0.7216056623106 ≤ α)
     (hf :
       let y := gaussianK186FarScale * Real.log n
       α * y - (7 / 20 * Real.log y ^ 2 + 19850) ≤ k186ForwardValue (y ^ 2))
     (hz : 65 ≤ 5 + Real.log ((gaussianK186FarScale * Real.log n) ^ 2)) :
-    HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
+    HasRejectingPrime n ((gaussianK186FarScale * Real.log n) ^ 2) := by
   let L := Real.log n
   let X := (gaussianK186FarScale * L) ^ 2
   let z := 5 + Real.log X
@@ -187,7 +187,20 @@ theorem uniform_k186_far_of_contour_budget {n : ℕ} {α : ℝ} (hn : 1 < n) (ho
     dsimp only [L, X] at hc
     dsimp only at hf
     linarith only [hf, hup, hc]
-  exact hw.mono (gaussian_k186_far_cutoff ((by norm_num only : (2000000 : ℝ) ≤ 7000000).trans hL'))
+  exact hw
+
+/-- The raw far witness also lies within the Gaussian cutoff. -/
+theorem uniform_k186_far_of_contour_budget {n : ℕ} {α : ℝ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : 30000000000000 ≤ Real.log n) (hα : 0.7216056623106 ≤ α)
+    (hf :
+      let y := gaussianK186FarScale * Real.log n
+      α * y - (7 / 20 * Real.log y ^ 2 + 19850) ≤ k186ForwardValue (y ^ 2))
+    (hz : 65 ≤ 5 + Real.log ((gaussianK186FarScale * Real.log n) ^ 2)) :
+    HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
+  exact
+    (uniform_k186_far_contour_raw hn ho hu hGRH hL hα hf hz).mono
+      (gaussian_k186_far_cutoff (by linarith only [hL]))
 
 /-- At input logarithm thirty trillion, the far cutoff exceeds the Gamma
 correction boundary, and the same holds at larger inputs. -/
@@ -210,6 +223,24 @@ theorem k186_gamma_far_domain {L : ℝ} (hL : 30000000000000 ≤ L) :
 
 /-- On the far half-line the forward estimate in the shifted coordinate
 already has the right error budget for the uniform witness theorem. -/
+theorem uniform_k186_far_forward_raw {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : 30000000000000 ≤ Real.log n)
+    (hf :
+      let y := gaussianK186FarScale * Real.log n
+      0.7216056623106 * y - (1 / 12 * (5 + Real.log (y ^ 2)) ^ 2 + 19800) ≤
+        k186ForwardValue (y ^ 2)) :
+    HasRejectingPrime n ((gaussianK186FarScale * Real.log n) ^ 2) := by
+  refine uniform_k186_far_contour_raw hn ho hu hGRH hL (le_refl _) ?_ (k186_gamma_far_domain hL)
+  let y := gaussianK186FarScale * Real.log n
+  change 0.7216056623106 * y - (7 / 20 * Real.log y ^ 2 + 19850) ≤ k186ForwardValue (y ^ 2)
+  change
+    0.7216056623106 * y - (1 / 12 * (5 + Real.log (y ^ 2)) ^ 2 + 19800) ≤
+      k186ForwardValue (y ^ 2) at hf
+  rw [Real.log_pow, Nat.cast_ofNat, add_comm 5] at hf
+  linarith only [hf, k186_forward_shifted_error (Real.log y)]
+
+/-- The raw far witness also lies within the Gaussian cutoff. -/
 theorem uniform_k186_far_of_forward {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : 30000000000000 ≤ Real.log n)
@@ -218,15 +249,9 @@ theorem uniform_k186_far_of_forward {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Un
       0.7216056623106 * y - (1 / 12 * (5 + Real.log (y ^ 2)) ^ 2 + 19800) ≤
         k186ForwardValue (y ^ 2)) :
     HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
-  refine
-    uniform_k186_far_of_contour_budget hn ho hu hGRH hL (le_refl _) ?_ (k186_gamma_far_domain hL)
-  let y := gaussianK186FarScale * Real.log n
-  change 0.7216056623106 * y - (7 / 20 * Real.log y ^ 2 + 19850) ≤ k186ForwardValue (y ^ 2)
-  change
-    0.7216056623106 * y - (1 / 12 * (5 + Real.log (y ^ 2)) ^ 2 + 19800) ≤
-      k186ForwardValue (y ^ 2) at hf
-  rw [Real.log_pow, Nat.cast_ofNat, add_comm 5] at hf
-  linarith only [hf, k186_forward_shifted_error (Real.log y)]
+  exact
+    (uniform_k186_far_forward_raw hn ho hu hGRH hL hf).mono
+      (gaussian_k186_far_cutoff (by linarith only [hL]))
 
 /-- The raw forward main term and the two compensation caps give the
 compensated lower bound in the shifted coordinate. -/

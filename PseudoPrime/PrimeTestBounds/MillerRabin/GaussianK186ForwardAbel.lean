@@ -370,13 +370,13 @@ theorem k186_forward_raw_of_residual (hRH : RiemannHypothesis) {x : ℝ} (hx : 6
 
 /-- The far uniform case follows from the two compensation caps and the
 anchored Abel residual at the selected cutoff. -/
-theorem uniform_k186_far_of_abel {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+theorem uniform_k186_far_abel_raw {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : 30000000000000 ≤ Real.log n)
     (hI : Real.exp (5 / 2) * highCompensationMain .k186 ≤ 13765063832627 / 500000000000000000)
     (hV : highCompensationVariation .k186 ≤ 1 / 4)
     (hR : -19798 ≤ k186AbelResidual (Real.log ((gaussianK186FarScale * Real.log n) ^ 2))) :
-    HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
+    HasRejectingPrime n ((gaussianK186FarScale * Real.log n) ^ 2) := by
   let y := gaussianK186FarScale * Real.log n
   let x := Real.log (y ^ 2)
   have hy : 0 < y :=
@@ -393,12 +393,23 @@ theorem uniform_k186_far_of_abel {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifo
       rw [Real.log_pow, Nat.cast_ofNat]
       ring
     rw [h, Real.exp_log hy]
-  apply uniform_k186_far_of_forward hn ho hu hGRH hL
+  apply uniform_k186_far_forward_raw hn ho hu hGRH hL
   apply k186_forward_le_of_raw hy hI hV
   have h := k186_forward_raw_of_residual hGRH.riemann hx hR
   dsimp only at h ⊢
   rw [he, hy'] at h
   rw [show 5 + Real.log (y ^ 2) = x + 5 from add_comm 5 x]
   exact h
+
+/-- The raw far witness also lies within the Gaussian cutoff. -/
+theorem uniform_k186_far_of_abel {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : 30000000000000 ≤ Real.log n)
+    (hI : Real.exp (5 / 2) * highCompensationMain .k186 ≤ 13765063832627 / 500000000000000000)
+    (hV : highCompensationVariation .k186 ≤ 1 / 4)
+    (hR : -19798 ≤ k186AbelResidual (Real.log ((gaussianK186FarScale * Real.log n) ^ 2))) :
+    HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
+  exact (uniform_k186_far_abel_raw hn ho hu hGRH hL hI hV hR).mono
+    (gaussian_k186_far_cutoff (by linarith only [hL]))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

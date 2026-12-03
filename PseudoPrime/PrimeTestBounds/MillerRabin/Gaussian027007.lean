@@ -45,4 +45,45 @@ theorem prime_millerRabin_027007_criterion
       n.Prime := by
   exact criterion_027007_of_finite_budget k186_finite_budget hn ho hGRH
 
+/-- Under GRH every odd composite has a rejecting prime through the
+quadratic cutoff with coefficient 0.2700614987. Keep the direct radii
+throughout the middle, finite high and far ranges. -/
+theorem witness_2700614987 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    HasRejectingPrime n (max 2 (0.2700614987 * Real.log n ^ 2)) := by
+  let L := Real.log n
+  have hscale {t : ℝ} (ht : t ^ 2 ≤ 0.2700614987) :
+      (t * L) ^ 2 ≤ max 2 (0.2700614987 * L ^ 2) := by
+    rw [mul_pow]
+    exact (mul_le_mul_of_nonneg_right ht (sq_nonneg L)).trans (le_max_right _ _)
+  by_cases hlow : L ≤ 42410
+  · exact (witness_269866_to42410 hn ho hc hGRH hlow).mono
+      (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg L)))
+  have hL : 42410 ≤ L := (lt_of_not_ge hlow).le
+  by_cases hu : UniformKorseltTriple n
+  · by_cases hm : L ≤ 7000000
+    · exact (uniform_gaussian_middle_raw hn ho hu hGRH ⟨hL, hm⟩).mono
+        (hscale (by norm_num only [gaussianDirectScale]))
+    have hfarScale := hscale (t := gaussianK186FarScale) (by norm_num only [gaussianK186FarScale])
+    by_cases hf : 30000000000000 ≤ L
+    · exact (uniform_k186_far_raw hn ho hu hGRH hf).mono hfarScale
+    · exact (uniform_k186_finite_raw k186_finite_budget hn ho hu hGRH
+        (lt_of_not_ge hm).le (lt_of_not_ge hf).le).mono hfarScale
+  exact (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg L)))
+
+/-- Under GRH, testing prime bases up to the quadratic cutoff with
+coefficient 0.2700614987 characterizes odd primes greater than one. -/
+theorem prime_millerRabin_2700614987_criterion
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n : ℕ} (hn : 1 < n) (ho : Odd n) :
+    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ max 2 (0.2700614987 * Real.log n ^ 2) →
+      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
+  refine ⟨fun hpass ↦ ?_, fun hp p hprime hbound ↦
+    prime_pass_of_log_sq ho hp hprime
+      (hbound.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log (n : ℝ))])))⟩
+  by_contra hc
+  obtain ⟨p, hp, hb, hf⟩ := witness_2700614987 hn ho hc hGRH
+  exact hf (hpass p hp hb)
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

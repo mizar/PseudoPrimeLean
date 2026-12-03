@@ -22,14 +22,22 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Under GRH, an odd uniform Korselt triple with logarithm at least
 thirty trillion has a rejecting prime within the Gaussian cutoff. The
 compensation integrals use the certified signed dyadic partition. -/
+theorem uniform_k186_far_raw {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : 30000000000000 ≤ Real.log n) :
+    HasRejectingPrime n ((gaussianK186FarScale * Real.log n) ^ 2) := by
+  obtain ⟨hi, hv⟩ := k186_comp_cert_caps
+  exact
+    uniform_k186_far_caps_raw hn ho hu hGRH hL
+      (k186_scaled_comp_of_cap (hi.trans (by norm_num only))) (hv.trans (by norm_num only))
+
+/-- The raw far witness also lies within the Gaussian cutoff. -/
 theorem uniform_gaussian_far {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : 30000000000000 ≤ Real.log n) :
     HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
-  obtain ⟨hi, hv⟩ := k186_comp_cert_caps
   exact
-    uniform_k186_far_of_comp_caps hn ho hu hGRH hL
-      (k186_scaled_comp_of_cap (hi.trans (by norm_num only))) (hv.trans (by norm_num only))
+    (uniform_k186_far_raw hn ho hu hGRH hL).mono (gaussian_k186_far_cutoff (by linarith only [hL]))
 
 /-- Under RH the certified K186 forward bound applies at any tested
 cutoff with logarithm at least sixty. The Abel and compensation estimates
