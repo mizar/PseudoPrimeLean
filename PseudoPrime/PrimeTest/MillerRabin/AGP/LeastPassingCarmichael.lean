@@ -646,4 +646,70 @@ theorem leastPassingCarmichael_225088_density :
   obtain ⟨hl, hu⟩ := hz q hq hd hqX
   exact ⟨hQ q hqQ hC hl, hu⟩
 
+/-- At coefficient 2.25088, unconditional family density supplies a fixed
+logarithmic band and a small conductor-height rectangle in the upper strip. -/
+theorem leastPassingCarmichael_225088_beyond (M : ℝ) :
+    let θ : ℝ := 433333 / 1000000
+    let ρ := (358709 / 1000000) / θ + 1 / 10000000
+    ∃ c > (0 : ℝ),
+      ∀ C₁ C₂ : ℝ,
+        0 ≤ C₁ →
+          (∀ᶠ z : ℕ in Filter.atTop,
+              let X := Real.exp (ρ * (z : ℝ))
+              let H := ⌈X⌉₊ + 2
+              ∀ q : ℕ,
+                X ^ c < q →
+                  q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+                  (q : ℝ) ≤ X ^ θ →
+                  AnalyticNumberTheory.AGP.SmoothLowerDensityInput C₁ H q ∧
+                    AnalyticNumberTheory.AGP.SmoothUpperDensityBeyond M C₂ H q) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ j ∈ W, 0 < j),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  intro θ ρ
+  obtain ⟨c, hc, hmain⟩ := leastPassingCarmichael_225088_density
+  obtain ⟨K, _, hK⟩ := AnalyticNumberTheory.AGP.smooth_upper_of_beyond M
+  refine ⟨c, hc, fun C₁ C₂ hC hinput ↦ hmain C₁ (max C₂ K + K) hC ?_⟩
+  filter_upwards [hinput] with z hz
+  intro X H q hq hd hqX
+  have hpos : 0 < q := Nat.cast_pos.mp ((Real.rpow_nonneg (Real.exp_pos _).le c).trans_lt hq)
+  obtain ⟨hl, hu⟩ := hz q hq hd hqX
+  exact ⟨hl, hK hpos hu⟩
+
+/-- At coefficient 2.25088 both density inputs omit their small
+conductor-height rectangles, with cutoffs set by the respective slopes. -/
+theorem leastPassingCarmichael_225088_remainders (M : ℝ) :
+    let θ : ℝ := 433333 / 1000000
+    let ρ := (358709 / 1000000) / θ + 1 / 10000000
+    ∃ c > (0 : ℝ),
+      ∀ C₁ C₂ : ℝ,
+        0 ≤ C₁ →
+          (∀ᶠ z : ℕ in Filter.atTop,
+              let X := Real.exp (ρ * (z : ℝ))
+              let H := ⌈X⌉₊ + 2
+              ∀ q : ℕ,
+                X ^ c < q →
+                  q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+                  (q : ℝ) ≤ X ^ θ →
+                  AnalyticNumberTheory.AGP.SmoothLowerDensityBeyond C₁ H q ∧
+                    AnalyticNumberTheory.AGP.SmoothUpperDensityBeyond M C₂ H q) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ j ∈ W, 0 < j),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  intro θ ρ
+  obtain ⟨c, hc, hmain⟩ := leastPassingCarmichael_225088_beyond M
+  obtain ⟨K, hK, hcomplete⟩ := AnalyticNumberTheory.AGP.smooth_lower_input_of_beyond
+  refine ⟨c, hc, fun C₁ C₂ hC hinput ↦ hmain (C₁ + K) C₂ (add_nonneg hC hK.le) ?_⟩
+  filter_upwards [hinput] with z hz
+  intro X H q hq hd hqX
+  have hpos : 0 < q := Nat.cast_pos.mp ((Real.rpow_nonneg (Real.exp_pos _).le c).trans_lt hq)
+  obtain ⟨hl, hu⟩ := hz q hq hd hqX
+  exact ⟨hcomplete hpos hl, hu⟩
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP

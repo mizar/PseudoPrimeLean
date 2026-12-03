@@ -9009,7 +9009,7 @@ theorem primitive_power_rectangle_bound (δ : ℝ) (hδ : 0 < δ) :
     linarith only [h]
 
 /-- For sufficiently large conductor, the primitive rectangle count up to
-`t + 1/5 ≤ q^(1/1000)` is bounded by `q^((30/13)(1-σ))` on `[17/30, 57/100]`.
+`t + 1/5 ≤ q^(1/1000)` is bounded by `q^((30/13)(1-σ))` on `[17/30, 142513/250000]`.
 A narrower Jensen window allows the balanced estimate to reach this left strip. -/
 theorem primitive_power_rectangle_left :
     ∃ Q : ℕ,
@@ -9017,12 +9017,12 @@ theorem primitive_power_rectangle_left :
         Q ≤ j.val + 1 →
           ∀ σ t : ℝ,
             17 / 30 ≤ σ →
-              σ ≤ 57 / 100 →
+              σ ≤ 142513 / 250000 →
               0 ≤ t →
               t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ) →
               primitiveHeightZeros M j σ t ≤ ((j.val + 1 : ℕ) : ℝ) ^ (30 / 13 * (1 - σ)) := by
   have hd :=
-    primitive_power_density_sharp (1 / 5) (1 / 1000) (17 / 30) 9 (1 / 10000) (by norm_num only)
+    primitive_power_density_sharp (1 / 5) (1 / 1000) (17 / 30) 9 (1 / 1000000) (by norm_num only)
       (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
       (fun σ hlo hhi ↦ by
         have h₁ :=
@@ -9037,8 +9037,14 @@ theorem primitive_power_rectangle_left :
   refine ⟨Q, fun M j hj σ t hlo hhi ht hheight ↦ ?_⟩
   apply (hQ M j hj σ t hlo (by linarith only [hhi]) ht hheight).trans
   apply Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.succ_pos _))
-  nlinarith only [mul_nonneg (sub_nonneg.mpr hhi)
-      (show 0 ≤ (30 / 13 : ℝ) - 2 * (σ + 57 / 100 - 1) by linarith only [hhi])]
+  have hgap :
+    (1 / 1000 : ℝ) * 2 + 1 / 1000000 + (1 - 2 * (142513 / 250000 - 1 / 2) ^ 2) ≤
+      30 / 13 * (1 - 142513 / 250000) := by
+    norm_num only
+  have hmono :=
+    mul_nonneg (sub_nonneg.mpr hhi)
+      (show 0 ≤ (30 / 13 : ℝ) - 2 * (σ + 142513 / 250000 - 1) by linarith only [hhi])
+  nlinarith only [hgap, hmono]
 
 /-- At every sufficiently large conductor, the full initial-strip rectangle retains
 the exponent saving up to height q^(11/1400000) minus one quarter. -/
