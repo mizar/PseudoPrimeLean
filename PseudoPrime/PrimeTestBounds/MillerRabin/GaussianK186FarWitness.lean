@@ -525,6 +525,89 @@ theorem k186_witness_of_square_credit (hGRH : AnalyticNumberTheory.GRH.Generaliz
       (add_le_add (add_le_add (henergy hab ha.1 ha.2.1) (henergy had hb.1 hb.2.1))
         (henergy hbd hd.1 hd.2.1))
 
+/-- The square-kernel reduction uses any error budget at least one quarter,
+with the same conductor slope and uniform additive constant. -/
+private theorem k186_witness_of_square_budget {E : ℝ} (hE : 1 / 4 ≤ E) :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ (_hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+          [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+          [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
+          (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ E + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ 12500 ≤ S) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ 63 ≤ S))
+          (_hstart : (S * (E + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+          let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+          let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+          let K := HighGaussianKernel.k186
+          60 ≤ Real.log X →
+            ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+              ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                (squareKernelArithmetic K a X).re + (squareKernelArithmetic K b X).re +
+                  (squareKernelArithmetic K d X).re) →
+            HasRejectingPrime n X := by
+  obtain ⟨C, hC₀, hphase⟩ := k186_phase_credit_of_arithmetic
+  refine ⟨C, hC₀, ?_⟩
+  intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC htarget hstart L
+    X a b d K hx harith
+  have hL₁ : 1 ≤ L := (by norm_num only : (1 : ℝ) ≤ 2 * 10 ^ 12).trans hlarge
+  have hm : (3 / 8 - η) * L + (E + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
+    rcases htarget with ⟨rfl, rfl, hS⟩ | ⟨rfl, rfl, hS⟩
+    · apply (k186_phase_far_comparisons hC hlarge).1
+      exact (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right hS hC) 2).trans hstart
+    · apply (k186_phase_far_comparisons hC hlarge).2
+      exact (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right hS hC) 2).trans hstart
+  have hm' :
+    (3 / 8 - η) * L + (1 / 4 + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
+    have hb := mul_le_mul_of_nonneg_right (add_le_add_right hE C₃) (sq_nonneg (Real.log L))
+    linarith only [hm, hb]
+  have hc' : 0.2499 ≤ c ∧ c ≤ 1 := by
+    rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
+  apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc' hm' hx
+  intro hpass
+  obtain ⟨hab, had, hbd, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hc : 0.2499 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hLX : L ≤ X := by
+    have h₁ := mul_le_mul_of_nonneg_right hc (sq_nonneg L)
+    have h₂ :=
+      mul_nonneg (show 0 ≤ L from zero_le_one.trans hL₁)
+        (show 0 ≤ 0.2499 * L - 1 by linarith only [hlarge])
+    change L ≤ c * L ^ 2
+    nlinarith only [h₁, h₂]
+  have hp₀ : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne p)
+  have hq₀ : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  have hr₀ : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne r)
+  have hlog : L = Real.log p + Real.log q + Real.log r := by
+    dsimp only [L]
+    rw [hprod, Nat.cast_mul, Nat.cast_mul, Real.log_mul (mul_ne_zero hp₀ hq₀) hr₀,
+      Real.log_mul hp₀ hq₀]
+  have hpq : Real.log (p * q : ℕ) = Real.log p + Real.log q := by
+    rw [Nat.cast_mul, Real.log_mul hp₀ hq₀]
+  have hpr : Real.log (p * r : ℕ) = Real.log p + Real.log r := by
+    rw [Nat.cast_mul, Real.log_mul hp₀ hr₀]
+  have hqr : Real.log (q * r : ℕ) = Real.log q + Real.log r := by
+    rw [Nat.cast_mul, Real.log_mul hq₀ hr₀]
+  have hnon (m : ℕ) [NeZero m] : 0 ≤ Real.log m :=
+    Real.log_nonneg (Nat.one_le_cast.mpr (Nat.pos_of_ne_zero (NeZero.ne m)))
+  have hcut (m : ℕ) [NeZero m] (hm : Real.log m ≤ L) : ‖Complex.log (m : ℂ)‖ ≤ X := by
+    rw [← Complex.ofReal_natCast, ← Complex.ofReal_log (Nat.cast_nonneg m), Complex.norm_real,
+      Real.norm_eq_abs, abs_of_nonneg (hnon m)]
+    exact hm.trans hLX
+  have h₁ :=
+    hphase hab hGRH ha.1 ha.2.1 (hL₁.trans hLX)
+      (hcut (p * q) (by linarith only [hlog, hpq, hnon r]))
+  have h₂ :=
+    hphase had hGRH hb.1 hb.2.1 (hL₁.trans hLX)
+      (hcut (p * r) (by linarith only [hlog, hpr, hnon q]))
+  have h₃ :=
+    hphase hbd hGRH hd.1 hd.2.1 (hL₁.trans hLX)
+      (hcut (q * r) (by linarith only [hlog, hqr, hnon p]))
+  linarith only [harith hpass, h₁, h₂, h₃, hlog, hpq, hpr, hqr]
+
 /-- A uniform additive constant suffices to turn the finite squared-kernel
 Mangoldt lower bound into a rejecting prime for either planned quadratic cutoff.
 The slope is the required phase credit scaled by 104/25, less the combined
@@ -553,48 +636,13 @@ theorem k186_witness_of_square_arithmetic :
                 (squareKernelArithmetic K a X).re + (squareKernelArithmetic K b X).re +
                   (squareKernelArithmetic K d X).re) →
             HasRejectingPrime n X := by
-  obtain ⟨C, hC₀, hphase⟩ := k186_phase_credit_of_arithmetic
-  refine ⟨C, hC₀, ?_⟩
-  intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC htarget hstart L
-    X a b d K hx harith
-  apply k186_witness_of_pass_phase hGRH hn ho hu hprod hp hq hr hlarge hC htarget hstart hx
-  intro hpass
-  obtain ⟨hab, had, hbd, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
-  have hc : 0.2499 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
-  have hL : 1 ≤ L := (by norm_num only : (1 : ℝ) ≤ 2 * 10 ^ 12).trans hlarge
-  have hLX : L ≤ X := by
-    have h₁ := mul_le_mul_of_nonneg_right hc (sq_nonneg L)
-    have h₂ :=
-      mul_nonneg (show 0 ≤ L from zero_le_one.trans hL)
-        (show 0 ≤ 0.2499 * L - 1 by linarith only [hlarge])
-    change L ≤ c * L ^ 2
-    nlinarith only [h₁, h₂]
-  have hp₀ : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne p)
-  have hq₀ : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
-  have hr₀ : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne r)
-  have hlog : L = Real.log p + Real.log q + Real.log r := by
-    dsimp only [L]
-    rw [hprod, Nat.cast_mul, Nat.cast_mul, Real.log_mul (mul_ne_zero hp₀ hq₀) hr₀,
-      Real.log_mul hp₀ hq₀]
-  have hpq : Real.log (p * q : ℕ) = Real.log p + Real.log q := by
-    rw [Nat.cast_mul, Real.log_mul hp₀ hq₀]
-  have hpr : Real.log (p * r : ℕ) = Real.log p + Real.log r := by
-    rw [Nat.cast_mul, Real.log_mul hp₀ hr₀]
-  have hqr : Real.log (q * r : ℕ) = Real.log q + Real.log r := by
-    rw [Nat.cast_mul, Real.log_mul hq₀ hr₀]
-  have hnon (m : ℕ) [NeZero m] : 0 ≤ Real.log m :=
-    Real.log_nonneg (Nat.one_le_cast.mpr (Nat.pos_of_ne_zero (NeZero.ne m)))
-  have hcut (m : ℕ) [NeZero m] (hm : Real.log m ≤ L) : ‖Complex.log (m : ℂ)‖ ≤ X := by
-    rw [← Complex.ofReal_natCast, ← Complex.ofReal_log (Nat.cast_nonneg m), Complex.norm_real,
-      Real.norm_eq_abs, abs_of_nonneg (hnon m)]
-    exact hm.trans hLX
-  have h₁ :=
-    hphase hab hGRH ha.1 ha.2.1 (hL.trans hLX) (hcut (p * q) (by linarith only [hlog, hpq, hnon r]))
-  have h₂ :=
-    hphase had hGRH hb.1 hb.2.1 (hL.trans hLX) (hcut (p * r) (by linarith only [hlog, hpr, hnon q]))
-  have h₃ :=
-    hphase hbd hGRH hd.1 hd.2.1 (hL.trans hLX) (hcut (q * r) (by linarith only [hlog, hqr, hnon p]))
-  linarith only [harith hpass, h₁, h₂, h₃, hlog, hpq, hpr, hqr]
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_square_budget (E := 24) (by norm_num only)
+  refine ⟨C, hC, ?_⟩
+  intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hc htarget hstart
+  apply hw hGRH hn ho hu hprod hp hq hr hlarge hc (S := S) _ hstart
+  rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+  · exact Or.inl ⟨rfl, rfl, by norm_num only⟩
+  · exact Or.inr ⟨rfl, rfl, by norm_num only⟩
 
 /-- The correction to the squared-kernel arithmetic sum on primes above
 the original cutoff, before accounting for ramified prime squares. -/
@@ -665,5 +713,535 @@ theorem k186_three_prime_arithmetic {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
   dsimp only [K]
   simp only [div_eq_mul_inv] at h₁ h₂ h₃ hlogs ⊢
   nlinarith only [h₁, h₂, h₃, hlogs]
+
+/-- If no conductor prime square lies in the support, the prime correction is
+the exact difference of the twisted and principal squared-kernel sums. -/
+private theorem k186_square_prime_exact {q : ℕ} (hq : q ≠ 0) (χ : DirichletCharacter ℂ q)
+    (hi : χ⁻¹ = χ) {X : ℝ} (hX : Real.exp 10 ≤ X)
+    (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1)
+    (hno : ∀ p ∈ q.primeFactors, X ^ 2 * Real.exp 10 < (p : ℝ) ^ 2) :
+    squareKernelArithmetic .k186 χ X - squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X =
+      k186SquarePrimeCorrection χ X := by
+  let K := HighGaussianKernel.k186
+  let s := Finset.Ioc 0 ⌊X ^ 2 * Real.exp 10⌋₊
+  let W (m : ℕ) := Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 ((m : ℝ) / X ^ 2)
+  let R := q.primeFactors.filter (fun p : ℕ ↦ X < (p : ℝ) ∧ p ^ 2 ∈ s)
+  have hR : R = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro l hl
+    obtain ⟨hq', _, hs⟩ := Finset.mem_filter.mp hl
+    have hb : ((l ^ 2 : ℕ) : ℝ) ≤ X ^ 2 * Real.exp 10 :=
+      (Nat.cast_le.mpr (Finset.mem_Ioc.mp hs).2).trans (Nat.floor_le (by positivity))
+    exact (hno l hq').not_ge (by simpa only [Nat.cast_pow] using hb)
+  have h := square_cutoff_twist_split hq χ hi hX hsmall (fun m ↦ W m / (Real.sqrt m : ℂ))
+  change
+    _ =
+      _ -
+        (∑ p ∈ R,
+          (ArithmeticFunction.vonMangoldt (p ^ 2) : ℂ) *
+            (W (p ^ 2) / (Real.sqrt (p ^ 2 : ℕ) : ℂ))) at h
+  rw [hR, Finset.sum_empty, sub_zero] at h
+  have hterm (m : ℕ) (z : ℂ) :
+    (ArithmeticFunction.vonMangoldt m : ℂ) * z * (W m / (Real.sqrt m : ℂ)) =
+      ((ArithmeticFunction.vonMangoldt m / Real.sqrt m : ℝ) : ℂ) * z * W m := by
+    simp only [div_eq_mul_inv, Complex.ofReal_mul, Complex.ofReal_inv]
+    ring
+  have hterm' (m : ℕ) :
+    (ArithmeticFunction.vonMangoldt m : ℂ) * (W m / (Real.sqrt m : ℂ)) =
+      ((ArithmeticFunction.vonMangoldt m / Real.sqrt m : ℝ) : ℂ) * W m := by
+    simpa only [mul_one] using hterm m 1
+  simp only [hterm, hterm'] at h
+  unfold squareKernelArithmetic k186SquarePrimeCorrection
+  simp only [MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), mul_one]
+  exact h
+
+/-- The full squared-kernel support at the far quadratic cutoff lies below
+all three prime factors. The sixth-power factor bound and the thirtieth
+exponential term suffice for this larger window. -/
+private theorem k186_support_coprime {n l : ℕ} (hu : UniformKorseltTriple n)
+    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) (hl : 0 < l)
+    (hb : (l : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) : l.Coprime n := by
+  obtain ⟨p, q, r, hp, hq, hr, hpq, hqr, hn⟩ := uniform_korselt_ordered hu
+  let L := Real.log n
+  have hL₀ : 0 ≤ L := by linarith only [hL]
+  have hX : c * L ^ 2 ≤ L ^ 2 := mul_le_of_le_one_left (sq_nonneg L) hc₁
+  have hExp : Real.exp 10 ≤ 3 ^ 10 := by
+    have he : Real.exp 10 = Real.exp 1 ^ 10 := by
+      simpa only [Nat.cast_ofNat, mul_one] using Real.exp_natCast_mul 10 1
+    rw [he]
+    exact pow_le_pow_left₀ (Real.exp_pos 1).le (Real.exp_one_lt_d9.le.trans (by norm_num only)) 10
+  have hl' : (l : ℝ) ≤ L ^ 4 * 3 ^ 10 := by
+    apply hb.trans
+    calc
+      _ ≤ (L ^ 2) ^ 2 * 3 ^ 10 :=
+        mul_le_mul (pow_le_pow_left₀ (mul_nonneg hc (sq_nonneg L)) hX 2) hExp (Real.exp_pos _).le
+          (sq_nonneg _)
+      _ = _ := by ring
+  have h30 : 2 * ((3 : ℝ) ^ 10) ^ 6 * (30 : ℕ).factorial ≤ L ^ 6 :=
+    (show 2 * ((3 : ℝ) ^ 10) ^ 6 * (30 : ℕ).factorial ≤ (2 * 10 ^ 12 : ℝ) ^ 6 by
+          norm_num only [Nat.factorial]).trans
+      (pow_le_pow_left₀ (by norm_num only) hL 6)
+  have hpoly : 2 * (L ^ 4 * 3 ^ 10) ^ 6 ≤ Real.exp L := by
+    apply le_trans _ (Real.pow_div_factorial_le_exp L hL₀ 30)
+    apply (le_div_iff₀ (Nat.cast_pos.mpr (Nat.factorial_pos _))).mpr
+    calc
+      _ = L ^ 24 * (2 * ((3 : ℝ) ^ 10) ^ 6 * (30 : ℕ).factorial) := by ring
+      _ ≤ _ := (mul_le_mul_of_nonneg_left h30 (pow_nonneg hL₀ _)).trans_eq (by ring)
+  have hlt : l < p := by
+    by_contra! hpl
+    have hpp := pow_le_pow_left₀ (Nat.cast_nonneg p) ((Nat.cast_le.mpr hpl).trans hl') 6
+    have hb' : (n : ℝ) < 2 * (p : ℝ) ^ 6 := by
+      exact_mod_cast uniform_lt_twice_sixth hn hp hq hr hpq hqr hu
+    have hnpos : 0 < (n : ℝ) :=
+      Nat.cast_pos.mpr (hn ▸ Nat.mul_pos (Nat.mul_pos hp.pos hq.pos) hr.pos)
+    have he : Real.exp L = (n : ℝ) := Real.exp_log hnpos
+    linarith only [hpp, hb', hpoly, he]
+  have hcop {u : ℕ} (hu : u.Prime) (hlt : l < u) : l.Coprime u :=
+    (hu.coprime_iff_not_dvd.mpr (fun hd ↦ hlt.not_ge (Nat.le_of_dvd hl hd))).symm
+  rw [hn]
+  exact
+    ((hcop hp hlt).mul_right (hcop hq (hlt.trans hpq))).mul_right
+      (hcop hr (hlt.trans (hpq.trans hqr)))
+
+/-- The coprime window also excludes any square of a conductor prime from
+the squared-kernel support. -/
+private theorem k186_no_ramified_square {n m l : ℕ} (hu : UniformKorseltTriple n)
+    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) (hm : m ∣ n)
+    (hl : l ∈ m.primeFactors) : (c * Real.log n ^ 2) ^ 2 * Real.exp 10 < (l : ℝ) ^ 2 := by
+  by_contra! h
+  have hl' := Nat.mem_primeFactors.mp hl
+  have hcast : (1 : ℝ) ≤ l := Nat.one_le_cast.mpr hl'.1.pos
+  have hl_sq : (l : ℝ) ≤ (l : ℝ) ^ 2 := by
+    nlinarith only [mul_le_mul_of_nonneg_left hcast (Nat.cast_nonneg l)]
+  have hcop := k186_support_coprime hu hL hc hc₁ hl'.1.pos (hl_sq.trans h)
+  exact (hl'.1.coprime_iff_not_dvd.mp hcop) (hl'.2.1.trans hm)
+
+/-- At an unramified argument the sum of the three Jacobi pair values is
+three when all are one, and minus one otherwise. -/
+private theorem k186_pair_prime_signs {p q r l : ℕ} [NeZero p] [NeZero q] [NeZero r] (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) (h₁ : l.Coprime p) (h₂ : l.Coprime q) (h₃ : l.Coprime r) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq) l
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr) l
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr) l
+    a + b + d - 3 = if a = 1 ∧ b = 1 ∧ d = 1 then 0 else -4 := by
+  have hs {m : ℕ} [NeZero m] (hm : Odd m) (hcop : l.Coprime m) :
+    NumberTheory.complexJacobiNumeratorCharacter m hm l = 1 ∨
+      NumberTheory.complexJacobiNumeratorCharacter m hm l = -1 := by
+    have hj : (l : ℤ).gcd m = 1 := by
+      rw [Int.gcd_natCast_natCast]; exact hcop.gcd_eq_one
+    have he : NumberTheory.complexJacobiNumeratorCharacter m hm l = (jacobiSym (l : ℤ) m : ℂ) := by
+      simpa only [Int.cast_natCast] using
+        NumberTheory.complexJacobiNumeratorCharacter_apply_int m hm (l : ℤ)
+    rw [he]
+    exact
+      (jacobiSym.eq_one_or_neg_one hj).imp (fun h ↦ by rw [h, Int.cast_one])
+        (fun h ↦ by rw [h, Int.cast_neg, Int.cast_one])
+  have hne : (-1 : ℂ) ≠ 1 := by
+    intro h
+    have hh := congrArg Complex.re h
+    norm_num only [Complex.neg_re, Complex.one_re] at hh
+  dsimp only
+  rw [pair_jacobi_value_mul hp hq, pair_jacobi_value_mul hp hr, pair_jacobi_value_mul hq hr]
+  rcases hs hp h₁ with hpa | hpa <;> rcases hs hq h₂ with hqa | hqa <;>
+    rcases hs hr h₃ with hra | hra <;>
+    norm_num only [hpa, hqa, hra, mul_one, one_mul, neg_mul, mul_neg, neg_neg, hne, hne.symm,
+      one_ne_zero, and_self, and_false, false_and, ite_true, ite_false]
+
+/-- For either planned K186 cutoff under GRH, a lower bound on the principal
+sum plus the corrections from primes above the cutoff yields a rejecting prime.
+The wide coprime window excludes ramified prime squares from the support. -/
+theorem k186_witness_of_prime_corrections :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ (_hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero n]
+          [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+          [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
+          (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
+          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+          let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+          let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+          60 ≤ Real.log X →
+            ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+              ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                3 * (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re +
+                  (k186SquarePrimeCorrection a X).re +
+                  (k186SquarePrimeCorrection b X).re +
+                  (k186SquarePrimeCorrection d X).re) →
+            HasRejectingPrime n X := by
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_square_budget (E := 1 / 4) le_rfl
+  refine ⟨C, hC, ?_⟩
+  intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC₃ htarget hstart
+    L X a b d hx hprime
+  have ht : (c = 0.269999 ∧ η = 1 / 23000 ∧ 12500 ≤ S) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ 63 ≤ S) := by
+    rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact Or.inl ⟨rfl, rfl, le_rfl⟩
+    · exact Or.inr ⟨rfl, rfl, le_rfl⟩
+  apply hw hGRH hn ho hu hprod hp hq hr hlarge hC₃ ht hstart hx
+  intro hpass
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hX : 0 < X := mul_pos hc (pow_pos (by linarith only [hlarge] : 0 < Real.log n) 2)
+  have hexp : Real.exp 10 ≤ X := by
+    rw [← Real.exp_log hX]
+    exact Real.exp_le_exp.mpr (by linarith only [hx])
+  have hc₁ : c ≤ 1 := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  obtain ⟨_, _, _, ha, hb, hd, hs⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hq₁ : p * q ∣ n := hprod ▸ dvd_mul_right (p * q) r
+  have hq₂ : p * r ∣ n := by
+    rw [hprod, mul_right_comm]
+    exact dvd_mul_right (p * r) q
+  have hq₃ : q * r ∣ n := by
+    rw [hprod, mul_assoc]; exact dvd_mul_left (q * r) p
+  have h₁ :=
+    k186_square_prime_exact (NeZero.ne (p * q)) a ha.2.2.1 hexp (fun l hl hlX ↦ (hs l hl hlX).1)
+      (fun _ hl ↦ k186_no_ramified_square hu hlarge hc.le hc₁ hq₁ hl)
+  have h₂ :=
+    k186_square_prime_exact (NeZero.ne (p * r)) b hb.2.2.1 hexp (fun l hl hlX ↦ (hs l hl hlX).2.1)
+      (fun _ hl ↦ k186_no_ramified_square hu hlarge hc.le hc₁ hq₂ hl)
+  have h₃ :=
+    k186_square_prime_exact (NeZero.ne (q * r)) d hd.2.2.1 hexp (fun l hl hlX ↦ (hs l hl hlX).2.2)
+      (fun _ hl ↦ k186_no_ramified_square hu hlarge hc.le hc₁ hq₃ hl)
+  have hre₁ := congrArg Complex.re h₁
+  have hre₂ := congrArg Complex.re h₂
+  have hre₃ := congrArg Complex.re h₃
+  simp only [Complex.sub_re] at hre₁ hre₂ hre₃
+  linarith only [hprime hpass, hre₁, hre₂, hre₃]
+
+/-- The real exponential-polynomial profile of the squared high Gaussian
+kernel on its support. The reversed logarithmic coordinate is 10 minus log u. -/
+noncomputable def highGaussianSquareProfile (K : HighGaussianKernel) (u : ℝ) : ℝ :=
+  let s := Finset.range (2 * K.degree + 1)
+  let k (ij : ℕ × ℕ) := K.logPower ij.1 + K.logPower ij.2 + 1
+  (u * Real.exp (-10)) ^ (K.pole : ℝ) *
+    ∑ ij ∈ s ×ˢ s,
+      (K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) * (10 - Real.log u) ^ k ij /
+        ((k ij).factorial : ℝ)
+
+/-- The inverse transform is the real profile throughout the support used in
+the finite square-kernel sums. -/
+theorem high_gaussian_square_profile_eq (K : HighGaussianKernel) {u : ℝ} (hu : 0 < u)
+    (ht : u ≤ Real.exp 10) :
+    Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 u =
+      (highGaussianSquareProfile K u : ℂ) := by
+  rw [high_gaussian_square_inverse_eq K hu ht]
+  simp only [highGaussianSquareProfile, LLS.PaperStatements.shiftedPolePolynomial,
+    Complex.ofReal_mul, Complex.ofReal_sum, Complex.ofReal_div, Complex.ofReal_pow,
+    Complex.ofReal_natCast, Complex.ofReal_ratCast]
+
+/-- The weighted prime sum above X over primes where a Jacobi pair value
+differs from one. Its weight is the real part of the squared inverse profile. -/
+noncomputable def k186PrimeDeficit {u v w : ℕ} (a : DirichletCharacter ℂ u)
+    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) (X : ℝ) : ℝ :=
+  let s := Finset.Ioc 0 ⌊X ^ 2 * Real.exp 10⌋₊
+  let K := HighGaussianKernel.k186
+  ∑ l ∈ s.filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ ¬(a l = 1 ∧ b l = 1 ∧ d l = 1)),
+    (ArithmeticFunction.vonMangoldt l / Real.sqrt l) *
+      (Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 ((l : ℝ) / X ^ 2)).re
+
+/-- The finite prime deficit can be evaluated using the real logarithmic
+polynomial and exponential, with the same prime selection as the transform sum. -/
+theorem k186_prime_deficit_real {u v w : ℕ} (a : DirichletCharacter ℂ u)
+    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 0 < X) :
+    k186PrimeDeficit a b d X =
+      ∑
+        l ∈
+          (Finset.Ioc 0 ⌊X ^ 2 * Real.exp 10⌋₊).filter
+            (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ ¬(a l = 1 ∧ b l = 1 ∧ d l = 1)),
+        (ArithmeticFunction.vonMangoldt l / Real.sqrt l) *
+          highGaussianSquareProfile .k186 ((l : ℝ) / X ^ 2) := by
+  unfold k186PrimeDeficit
+  apply Finset.sum_congr rfl
+  intro l hl
+  have hm := Finset.mem_Ioc.mp (Finset.mem_filter.mp hl).1
+  have hb : (l : ℝ) ≤ X ^ 2 * Real.exp 10 :=
+    (Nat.cast_le.mpr hm.2).trans (Nat.floor_le (by positivity))
+  rw [high_gaussian_square_profile_eq _ (div_pos (Nat.cast_pos.mpr hm.1) (sq_pos_of_pos hX))
+      ((div_le_iff₀ (sq_pos_of_pos hX)).mpr (by rwa [mul_comm])),
+    Complex.ofReal_re]
+
+/-- Throughout the unramified support, the sum of the three prime corrections
+is minus four times the single deficit sum. -/
+private theorem k186_prime_corrections_eq {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    (hL : 2 * 10 ^ 12 ≤ Real.log n) {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    (k186SquarePrimeCorrection a X).re + (k186SquarePrimeCorrection b X).re +
+        (k186SquarePrimeCorrection d X).re =
+      -4 * k186PrimeDeficit a b d X := by
+  classical
+  intro X a b d
+  let s := Finset.Ioc 0 ⌊X ^ 2 * Real.exp 10⌋₊
+  let P := s.filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ))
+  let bad (l : ℕ) := ¬(a l = 1 ∧ b l = 1 ∧ d l = 1)
+  let W (l : ℕ) :=
+    Analysis.inverseMellin (fun z ↦ HighGaussianKernel.k186.phaseKernel z ^ 2) 0 ((l : ℝ) / X ^ 2)
+  let A (l : ℕ) := ArithmeticFunction.vonMangoldt l / Real.sqrt l
+  have hfilter : s.filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ bad l) = P.filter bad := by
+    ext l
+    simp only [P, Finset.mem_filter, and_assoc]
+  unfold k186SquarePrimeCorrection k186PrimeDeficit
+  dsimp only
+  change
+    ((∑ l ∈ P, (A l : ℂ) * (a l - 1) * W l).re + (∑ l ∈ P, (A l : ℂ) * (b l - 1) * W l).re +
+        (∑ l ∈ P, (A l : ℂ) * (d l - 1) * W l).re) =
+      -4 * ∑ l ∈ s.filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ bad l), A l * (W l).re
+  rw [hfilter, Finset.sum_filter (s := P), Finset.mul_sum]
+  simp only [Complex.re_sum]
+  rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro l hl
+  have hmem := Finset.mem_Ioc.mp (Finset.mem_filter.mp hl).1
+  have hbound : (l : ℝ) ≤ X ^ 2 * Real.exp 10 :=
+    (Nat.cast_le.mpr hmem.2).trans (Nat.floor_le (by positivity))
+  have hcop := k186_support_coprime hu hL hc hc₁ hmem.1 hbound
+  rw [hprod, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right] at hcop
+  have hsign := k186_pair_prime_signs hp hq hr hcop.1.1 hcop.1.2 hcop.2
+  change a l + b l + d l - 3 = (if a l = 1 ∧ b l = 1 ∧ d l = 1 then 0 else -4) at hsign
+  have he :
+    (A l : ℂ) * (a l - 1) * W l + (A l : ℂ) * (b l - 1) * W l + (A l : ℂ) * (d l - 1) * W l =
+      (A l : ℂ) * (a l + b l + d l - 3) * W l := by
+    ring
+  rw [← Complex.add_re, ← Complex.add_re, he, hsign]
+  change
+    ((A l : ℂ) * (if a l = 1 ∧ b l = 1 ∧ d l = 1 then 0 else -4) * W l).re =
+      -4 * (if bad l then A l * (W l).re else 0)
+  by_cases hb : a l = 1 ∧ b l = 1 ∧ d l = 1
+  · have hnot : ¬bad l := not_not.mpr hb
+    rw [ite_eq_left hb, ite_eq_right hnot, mul_zero, zero_mul, Complex.zero_re, mul_zero]
+  · have hbad : bad l := hb
+    rw [ite_eq_right hb, ite_eq_left hbad]
+    have hf : (A l : ℂ) * (-4) = ((-4 * A l : ℝ) : ℂ) := by
+      rw [Complex.ofReal_mul]
+      norm_num only [Complex.ofReal_neg, Complex.ofReal_ofNat]
+      ring
+    rw [hf, Complex.mul_re]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    ring
+
+/-- For either planned far-range coefficient, it suffices to lower-bound
+three principal sums less four times the weighted prime deficit.
+The three pair-character sums enter through this one finite prime sum. -/
+theorem k186_witness_of_prime_deficit :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ (_hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero n]
+          [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+          [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
+          (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
+          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+          let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+          let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+          60 ≤ Real.log X →
+            ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+              ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                3 * (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re -
+                  4 * k186PrimeDeficit a b d X) →
+            HasRejectingPrime n X := by
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_prime_corrections
+  refine ⟨C, hC, ?_⟩
+  intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC₃ htarget hstart
+    L X a b d hx hdeficit
+  apply hw hGRH hn ho hu hprod hp hq hr hlarge hC₃ htarget hstart hx
+  intro hpass
+  have hc : 0 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hc₁ : c ≤ 1 := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have he := k186_prime_corrections_eq hu hprod hp hq hr hlarge hc hc₁
+  linarith only [hdeficit hpass, he]
+
+/-- Under GRH the principal sum is supplied by its uniform lower bound,
+leaving only an upper bound on the real prime deficit for either far cutoff. -/
+theorem k186_witness_of_deficit_bound
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime]
+          [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
+          (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
+          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+          let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+          let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+          60 ≤ Real.log X →
+            ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+              k186PrimeDeficit a b d X ≤
+                (33 / 400) * X + (11 / 200 - (26 / 25) * η) * L + (26 / 25) * C₃ * Real.log L ^ 2 -
+                  C) →
+            HasRejectingPrime n X := by
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_prime_deficit
+  obtain ⟨D, hD, hp⟩ := k186_square_principal_lower hGRH.riemann
+  refine ⟨(3 / 4) * (C + D), by positivity, ?_⟩
+  intro n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp₀ hq₀ hr₀ c η S C₃ hlarge hC₃ htarget hstart L
+    X a b d hx hdeficit
+  apply hw hGRH hn ho hu hprod hp₀ hq₀ hr₀ hlarge hC₃ htarget hstart hx
+  intro hpass
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hX : 0 < X := mul_pos hc (pow_pos (by linarith only [hlarge] : 0 < Real.log n) 2)
+  have hX₁ := (Real.log_pos_iff hX.le).mp (by linarith only [hx] : 0 < Real.log X)
+  linarith only [hp hX₁.le, hdeficit hpass]
+
+/-- The unweighted K186 prefix through N. A prime above X with a nontrivial
+pair value contributes minus its Mangoldt weight. All other arguments
+contribute three times their Mangoldt weight. -/
+noncomputable def k186MangoldtPrefix {u v w : ℕ} (a : DirichletCharacter ℂ u)
+    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) (X : ℝ) (N : ℕ) : ℝ :=
+  ∑ m ∈ Finset.range (N + 1),
+    (if m.Prime ∧ X < (m : ℝ) ∧ ¬(a m = 1 ∧ b m = 1 ∧ d m = 1) then -1 else 3) *
+      ArithmeticFunction.vonMangoldt m
+
+/-- The real K186 sampling weight after removing the Mangoldt coefficient. -/
+noncomputable def k186SampleWeight (X : ℝ) (m : ℕ) : ℝ :=
+  highGaussianSquareProfile .k186 ((m : ℝ) / X ^ 2) / Real.sqrt m
+
+/-- Discrete Abel summation for the exact principal sum less four times the
+prime deficit. The prefix includes the prime-power terms of the principal sum. -/
+theorem k186_prime_deficit_abel {u v w : ℕ} (a : DirichletCharacter ℂ u)
+    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 1 ≤ X) :
+    let N := ⌊X ^ 2 * Real.exp 10⌋₊
+    let W := k186SampleWeight X
+    let P := k186MangoldtPrefix a b d X
+    3 * (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re -
+        4 * k186PrimeDeficit a b d X =
+      W N * P N - ∑ m ∈ Finset.Ioc 0 (N - 1), (W (m + 1) - W m) * P m := by
+  classical
+  intro N W P
+  let I := Finset.Ioc 0 N
+  let B (m : ℕ) := m.Prime ∧ X < (m : ℝ) ∧ ¬(a m = 1 ∧ b m = 1 ∧ d m = 1)
+  let f (m : ℕ) := (if B m then -1 else 3) * ArithmeticFunction.vonMangoldt m
+  have hX₀ := zero_lt_one.trans_le hX
+  have hprincipal :
+    (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re =
+      ∑ m ∈ I, W m * ArithmeticFunction.vonMangoldt m := by
+    unfold squareKernelArithmetic
+    rw [Complex.re_sum]
+    apply Finset.sum_congr rfl
+    intro m hm
+    obtain ⟨hm₀, hmN⟩ := Finset.mem_Ioc.mp hm
+    have hb : (m : ℝ) ≤ X ^ 2 * Real.exp 10 :=
+      (Nat.cast_le.mpr hmN).trans (Nat.floor_le (by positivity))
+    rw [high_gaussian_square_profile_eq _ (div_pos (Nat.cast_pos.mpr hm₀) (sq_pos_of_pos hX₀))
+        ((div_le_iff₀ (sq_pos_of_pos hX₀)).mpr (by rwa [mul_comm]))]
+    simp only [MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), mul_one,
+      ← Complex.ofReal_mul, Complex.ofReal_re, W, k186SampleWeight, div_eq_mul_inv]
+    ring
+  have hd :
+    k186PrimeDeficit a b d X = ∑ m ∈ I.filter B, W m * ArithmeticFunction.vonMangoldt m := by
+    rw [k186_prime_deficit_real _ _ _ hX₀]
+    apply Finset.sum_congr rfl
+    intro m _
+    dsimp only [W, k186SampleWeight]
+    ring
+  have hsum :
+    3 * (∑ m ∈ I, W m * ArithmeticFunction.vonMangoldt m) -
+        4 * (∑ m ∈ I.filter B, W m * ArithmeticFunction.vonMangoldt m) =
+      ∑ m ∈ I, W m * f m := by
+    rw [Finset.sum_filter, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro m _
+    let z := W m * ArithmeticFunction.vonMangoldt m
+    change
+      3 * z - 4 * (if B m then z else 0) =
+        W m * ((if B m then -1 else 3) * ArithmeticFunction.vonMangoldt m)
+    by_cases hm : B m
+    · rw [ite_eq_left hm, ite_eq_left hm]
+      dsimp only [z]
+      ring
+    · rw [ite_eq_right hm, ite_eq_right hm]
+      dsimp only [z]
+      ring
+  have hN : 0 < N := by
+    have he : 1 ≤ Real.exp 10 := by linarith only [Real.add_one_le_exp 10]
+    apply Nat.le_floor
+    rw [Nat.cast_one]
+    exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ hX) he
+  have h := Finset.sum_Ioc_by_parts W f hN
+  have hf₀ : f 0 = 0 := by
+    change _ * ArithmeticFunction.vonMangoldt 0 = 0
+    rw [ArithmeticFunction.map_zero, mul_zero]
+  simp only [smul_eq_mul, zero_add, Finset.range_one, Finset.sum_singleton, hf₀, mul_zero,
+    sub_zero] at h
+  rw [hprincipal, hd, hsum]
+  exact h
+
+/-- Lower and upper envelopes for the unweighted prefixes bound the
+arithmetic correction even when the K186 weight differences change sign.
+At the endpoint use the smaller product and at each difference use the larger. -/
+theorem k186_arithmetic_of_prefix_envelopes {u v w : ℕ} (a : DirichletCharacter ℂ u)
+    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 1 ≤ X) (lo hi : ℕ → ℝ) :
+    let N := ⌊X ^ 2 * Real.exp 10⌋₊
+    let W := k186SampleWeight X
+    (∀ m ≤ N, lo m ≤ k186MangoldtPrefix a b d X m ∧ k186MangoldtPrefix a b d X m ≤ hi m) →
+      min (W N * lo N) (W N * hi N) -
+          (∑ m ∈ Finset.Ioc 0 (N - 1), max ((W (m + 1) - W m) * lo m) ((W (m + 1) - W m) * hi m)) ≤
+        3 * (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re -
+          4 * k186PrimeDeficit a b d X := by
+  intro N W h
+  rw [k186_prime_deficit_abel a b d hX]
+  apply sub_le_sub
+  · obtain ⟨hl, hu⟩ := h N le_rfl
+    by_cases hs : 0 ≤ W N
+    · exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_left hl hs)
+    · exact (min_le_right _ _).trans (mul_le_mul_of_nonpos_left hu (le_of_not_ge hs))
+  · apply Finset.sum_le_sum
+    intro m hm
+    obtain ⟨hl, hu⟩ := h m ((Finset.mem_Ioc.mp hm).2.trans (Nat.sub_le _ _))
+    by_cases hs : 0 ≤ W (m + 1) - W m
+    · exact (mul_le_mul_of_nonneg_left hu hs).trans (le_max_right _ _)
+    · exact (mul_le_mul_of_nonpos_left hl (le_of_not_ge hs)).trans (le_max_left _ _)
+
+/-- Under GRH a lower bound on the Abel expression of the Mangoldt prefixes
+suffices for a rejecting prime at either planned far cutoff. -/
+theorem k186_witness_of_mangoldt_prefix :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ (_hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero n]
+          [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+          [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
+          (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 1 / 4 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 12500) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 63))
+          (_hstart : (S * (1 / 4 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+          let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+          let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+          let N := ⌊X ^ 2 * Real.exp 10⌋₊
+          let W := k186SampleWeight X
+          let P := k186MangoldtPrefix a b d X
+          60 ≤ Real.log X →
+            ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+              ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                W N * P N - ∑ m ∈ Finset.Ioc 0 (N - 1), (W (m + 1) - W m) * P m) →
+            HasRejectingPrime n X := by
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_prime_deficit
+  refine ⟨C, hC, ?_⟩
+  intro hGRH n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC₃ htarget hstart
+    L X a b d N W P hx hab
+  apply hw hGRH hn ho hu hprod hp hq hr hlarge hC₃ htarget hstart hx
+  intro hpass
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hX : 0 < X := mul_pos hc (pow_pos (by linarith only [hlarge] : 0 < Real.log n) 2)
+  have hX₁ := (Real.log_pos_iff hX.le).mp (by linarith only [hx] : 0 < Real.log X)
+  exact (hab hpass).trans_eq (k186_prime_deficit_abel a b d hX₁.le).symm
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
