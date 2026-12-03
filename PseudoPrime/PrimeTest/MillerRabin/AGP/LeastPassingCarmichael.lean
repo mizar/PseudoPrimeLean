@@ -509,4 +509,73 @@ theorem leastPassingCarmichael_225088_bounded :
   obtain ⟨D, hD⟩ := hθ C₁ C₂ hC hs
   exact leastPassingCarmichael_le_225088 D hD
 
+/-- At coefficient 2.25088, the lower-strip density input can omit the proved power-height
+packet through real part 0.57. The remaining lower strip and the upper strip suffice. -/
+theorem leastPassingCarmichael_225088_remainder :
+    let θ : ℝ := 433333 / 1000000
+    let ρ := (358709 / 1000000) / θ + 1 / 10000000
+    ∃ c > (0 : ℝ),
+      ∀ C₁ C₂ : ℝ,
+        0 ≤ C₁ →
+          (∀ᶠ z : ℕ in Filter.atTop,
+              let X := Real.exp (ρ * (z : ℝ))
+              let H := ⌈X⌉₊ + 2
+              ∀ q : ℕ,
+                X ^ c < q →
+                  q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+                  (q : ℝ) ≤ X ^ θ →
+                  AnalyticNumberTheory.AGP.SmoothLowerRemainderUpTo C₁ H q ∧
+                    AnalyticNumberTheory.AGP.SmoothUpperRectangleUpTo C₂ H q) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ j ∈ W, 0 < j),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  intro θ ρ
+  obtain ⟨c, hc, hbound⟩ := leastPassingCarmichael_225088_bounded
+  obtain ⟨K, hk, hK⟩ := AnalyticNumberTheory.AGP.smooth_lower_of_remainder
+  refine ⟨c, hc, fun C₁ C₂ hC hrem ↦ hbound (C₁ + K) C₂ (add_nonneg hC hk.le) ?_⟩
+  filter_upwards [hrem] with z hz
+  intro X H q hq hd hqX
+  have hpos : 0 < q := Nat.cast_pos.mp ((Real.rpow_nonneg (Real.exp_pos _).le c).trans_lt hq)
+  exact ⟨hK hpos (hz q hq hd hqX).1, (hz q hq hd hqX).2⟩
+
+/-- The coefficient 2.25088 bound uses the remaining lower-strip density and the upper-strip
+density. The proved rectangles include all divisors at sufficiently low common heights. -/
+theorem leastPassingCarmichael_225088_density :
+    let θ : ℝ := 433333 / 1000000
+    let ρ := (358709 / 1000000) / θ + 1 / 10000000
+    ∃ c > (0 : ℝ),
+      ∀ C₁ C₂ : ℝ,
+        0 ≤ C₁ →
+          (∀ᶠ z : ℕ in Filter.atTop,
+              let X := Real.exp (ρ * (z : ℝ))
+              let H := ⌈X⌉₊ + 2
+              ∀ q : ℕ,
+                X ^ c < q →
+                  q ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id →
+                  (q : ℝ) ≤ X ^ θ →
+                  AnalyticNumberTheory.AGP.SmoothLowerDensityInput C₁ H q ∧
+                    AnalyticNumberTheory.AGP.SmoothUpperRectangleUpTo C₂ H q) →
+            ∃ C > Real.exp (Real.exp 1),
+              ∀ (W : Finset ℕ) (hW : ∀ j ∈ W, 0 < j),
+                (leastPassingCarmichael W hW : ℝ) ≤
+                  Real.exp
+                    ((structuralHeight C W) ^
+                      ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  intro θ ρ
+  obtain ⟨c, hc, hbound⟩ := leastPassingCarmichael_225088_bounded
+  obtain ⟨K, hk, hK⟩ := AnalyticNumberTheory.AGP.eventually_smooth_lower_of_remaining
+  obtain ⟨Q, hQ⟩ := Filter.eventually_atTop.mp hK
+  have hρ : 0 < ρ := by norm_num only [ρ, θ]
+  have hX := Real.tendsto_exp_atTop.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hρ)
+  have hcut := ((tendsto_rpow_atTop hc).comp hX).eventually_ge_atTop (Q : ℝ)
+  refine ⟨c, hc, fun C₁ C₂ hC hinput ↦ hbound (C₁ + K) C₂ (add_nonneg hC hk.le) ?_⟩
+  filter_upwards [hinput, hcut] with z hz hcutz
+  intro X H q hq hd hqX
+  have hqQ : Q ≤ q := Nat.cast_le.mp (hcutz.trans hq.le)
+  obtain ⟨hl, hu⟩ := hz q hq hd hqX
+  exact ⟨hQ q hqQ hC hl, hu⟩
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP

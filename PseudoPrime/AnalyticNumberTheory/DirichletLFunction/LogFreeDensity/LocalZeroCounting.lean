@@ -2217,12 +2217,11 @@ theorem rectMass_genus_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
   unfold completedMultiplicityCount
   simpa only [S, F, s] using hcount.trans_eq (by rw [hglobal])
 
-/-- Throughout the real-part range starting at `73/125`, a height slab of
-half-width at most one quarter fits in the Jensen disk of radius `29/20`
-centered at `2 + iy`. The outer radius `3/2` yields a uniform logarithmic
-bound for the completed zero count with multiplicity when `|y| ≤ T`. -/
-theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
-    (hχ : χ ≠ 1) {σ y v T : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hv : 0 ≤ v) (hsmall : v ≤ 1 / 4)
+/-- Bound completed zero multiplicity when the slab fits inside the inner Jensen disk
+centered at `2 + I * y`. The explicit disk condition permits narrower sampling windows. -/
+theorem slab_mass_le_of_jensen_disk {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) {σ y v T : ℝ} (hhi : σ ≤ 1) (hv : 0 ≤ v)
+    (hg : (2 - σ) ^ 2 + v ^ 2 ≤ (29 / 20 : ℝ) ^ 2)
     (hy : |y| ≤ T) :
     completedMultiplicityCount χ hχ (⟨σ, y - v⟩ : ℂ) (⟨1, y + v⟩ : ℂ) ≤
       Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
@@ -2241,14 +2240,11 @@ theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q
     change |z.re - 2| ≤ |(3 / 2 : ℝ)| at h
     norm_num only [abs_of_pos (by norm_num only : (0 : ℝ) < 3 / 2)] at h
     linarith only [(abs_le.mp h).1]
-  have hg : (2 - σ) ^ 2 + v ^ 2 ≤ |(29 / 20 : ℝ)| ^ 2 := by
-    have h₁ := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
-    have h₂ := pow_le_pow_left₀ hv hsmall 2
-    norm_num only [abs_of_pos (by norm_num only : (0 : ℝ) < 29 / 20)]
-    linarith only [h₁, h₂]
+  have hg' : (2 - σ) ^ 2 + v ^ 2 ≤ |(29 / 20 : ℝ)| ^ 2 := by
+    simpa only [abs_of_pos (by norm_num only : (0 : ℝ) < 29 / 20)] using hg
   have h :=
     twoLineSlab_jensen_le hq hχ σ y v hhi hv (r := 29 / 20) (R := 3 / 2)
-      (by norm_num only [abs_of_pos]) (by norm_num only [abs_of_pos]) (norm_pos_iff.mp hp) hz hg
+      (by norm_num only [abs_of_pos]) (by norm_num only [abs_of_pos]) (norm_pos_iff.mp hp) hz hg'
   have hn : ‖c‖ ≤ 2 + T := by
     rw [hc]
     apply (norm_add_le _ _).trans
@@ -2269,12 +2265,25 @@ theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q
   change _ ≤ 2 * M
   linarith only [hratio]
 
-/-- The Jensen slab estimate bounds the local weighted count used in sampling
-for any finite subset of completed zeros in the target strip. Radius padding
-makes the estimate uniform even for window centers outside the height range. -/
-theorem quarter_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
-    (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T v : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hv : 0 ≤ v)
-    (hsmall : v ≤ 1 / 4)
+/-- Throughout the real-part range starting at `73/125`, a height slab of
+half-width at most one quarter fits in the Jensen disk of radius `29/20`
+centered at `2 + iy`. The outer radius `3/2` yields a uniform logarithmic
+bound for the completed zero count with multiplicity when `|y| ≤ T`. -/
+theorem quarter_slab_mass_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) {σ y v T : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hv : 0 ≤ v) (hsmall : v ≤ 1 / 4)
+    (hy : |y| ≤ T) :
+    completedMultiplicityCount χ hχ (⟨σ, y - v⟩ : ℂ) (⟨1, y + v⟩ : ℂ) ≤
+      Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
+  apply slab_mass_le_of_jensen_disk hq hχ hhi hv _ hy
+  have h₁ := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
+  have h₂ := pow_le_pow_left₀ hv hsmall 2
+  linarith only [h₁, h₂]
+
+/-- Bound the multiplicity in a window with the same Jensen disk condition as the slab.
+The height padding ensures that the center of each nonempty window has height at most `T`. -/
+theorem window_order_le_of_jensen_disk {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T v : ℝ} (hhi : σ ≤ 1) (hv : 0 ≤ v)
+    (hg : (2 - σ) ^ 2 + v ^ 2 ≤ (29 / 20 : ℝ) ^ 2)
     (hZ :
       ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + v ≤ T ∧ DirichletCharacter.completedLFunction χ ρ = 0)
     (y : ℝ) :
@@ -2292,7 +2301,7 @@ theorem quarter_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter �
       have htri := abs_sub_le y ρ.im 0
       simp only [sub_zero] at htri
       linarith only [htri, h, hy, ht]
-    apply le_trans _ (quarter_slab_mass_le hq hχ hlo hhi hv hsmall hab)
+    apply le_trans _ (slab_mass_le_of_jensen_disk hq hχ hhi hv hg hab)
     apply Finset.sum_le_sum_of_subset_of_nonneg _ (fun i _ _ ↦ Nat.cast_nonneg _)
     intro z hz
     obtain ⟨hz, hy⟩ := Finset.mem_filter.mp hz
@@ -2305,6 +2314,23 @@ theorem quarter_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter �
     rw [Finset.not_nonempty_iff_eq_empty.mp hn, Finset.sum_empty]
     apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
     linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
+
+/-- The Jensen slab estimate bounds the local weighted count used in sampling
+for any finite subset of completed zeros in the target strip. Radius padding
+makes the estimate uniform even for window centers outside the height range. -/
+theorem quarter_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T v : ℝ} (hlo : 73 / 125 ≤ σ) (hhi : σ ≤ 1) (hv : 0 ≤ v)
+    (hsmall : v ≤ 1 / 4)
+    (hZ :
+      ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + v ≤ T ∧ DirichletCharacter.completedLFunction χ ρ = 0)
+    (y : ℝ) :
+    (∑ ρ ∈ Z with |ρ.im - y| ≤ v,
+        (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ : ℝ)) ≤
+      Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
+  apply window_order_le_of_jensen_disk hq hχ Z hhi hv _ hZ
+  have h₁ := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
+  have h₂ := pow_le_pow_left₀ hv hsmall 2
+  linarith only [h₁, h₂]
 
 /-- A bound B for every quarter-radius window bounds the mass in a window
 of radius m/4 by m B for every positive integer m. Split off the rightmost
@@ -2368,5 +2394,42 @@ theorem wide_window_order_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q
   intro ρ hρ
   obtain ⟨hz, hd⟩ := Finset.mem_filter.mp hρ
   exact Finset.mem_filter.mpr ⟨hz, hd.trans (by linarith only [hceil])⟩
+
+/-- Cover an integer-height window by 5J Jensen windows of radius one fifth.
+The smaller radius admits real parts down to 17/30 with the same Jensen ratio. -/
+theorem fifth_window_order_le {q J : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q)
+    (hχ : χ ≠ 1) (Z : Finset ℂ) {σ T : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J)
+    (hZ : ∀ ρ ∈ Z, σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 5 ≤ T ∧ χ.completedLFunction ρ = 0) :
+    (∑ ρ ∈ Z with |ρ.im| ≤ (J : ℝ), (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+      5 * (J : ℝ) *
+        (Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29)) := by
+  classical
+  have hg : (2 - σ) ^ 2 + (1 / 5 : ℝ) ^ 2 ≤ (29 / 20 : ℝ) ^ 2 := by
+    have h := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
+    norm_num only at h ⊢
+    linarith only [h]
+  let w (ρ : ℂ) : ℝ := analyticOrderNatAt χ.completedLFunction ρ
+  have he (x y : ℝ) : |(5 / 4 : ℝ) * x - (5 / 4 : ℝ) * y| = (5 / 4 : ℝ) * |x - y| := by
+    rw [← mul_sub, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 5 / 4)]
+  have hw (y : ℝ) : (∑ ρ ∈ Z with |(5 / 4 : ℝ) * ρ.im - y| ≤ 1 / 4, w ρ) ≤
+      Real.log (2 * max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))) / Real.log (30 / 29) := by
+    have h := window_order_le_of_jensen_disk hq hχ Z hhi (by norm_num only) hg hZ (4 / 5 * y)
+    have hf (ρ : ℂ) : |(5 / 4 : ℝ) * ρ.im - y| ≤ 1 / 4 ↔ |ρ.im - 4 / 5 * y| ≤ 1 / 5 := by
+      have hc : (5 / 4 : ℝ) * (4 / 5 * y) = y := by ring
+      have hh := he ρ.im (4 / 5 * y)
+      rw [hc] at hh
+      rw [hh]
+      constructor <;> intro hb <;> linarith only [hb]
+    simpa only [w, hf] using h
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.mul_pos (by decide : 0 < 5) hJ).ne'
+  have h := quarter_window_cover Z (fun ρ ↦ (5 / 4 : ℝ) * ρ.im) w
+    (fun _ _ ↦ Nat.cast_nonneg _) hw n 0
+  have hn' : (n : ℝ) + 1 = 5 * J := by exact_mod_cast hn.symm
+  rw [hn'] at h
+  have hf (ρ : ℂ) : |(5 / 4 : ℝ) * ρ.im - 0| ≤ (5 * J : ℝ) / 4 ↔ |ρ.im| ≤ J := by
+    rw [sub_zero, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 5 / 4)]
+    constructor <;> intro hb <;> linarith only [hb]
+  simpa only [w, hf] using h
+
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity

@@ -613,6 +613,102 @@ abbrev SmoothLowerRectangleUpTo (C₁ : ℝ) (H q : ℕ) : Prop :=
               ℝ) ≤
             C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)
 
+/-- The portion of the lower-strip density input left after the proved power-height count.
+For real parts through 0.57 only conductors whose cutoff is below J still need a bound. -/
+abbrev SmoothLowerRemainderUpTo (C : ℝ) (H q : ℕ) : Prop :=
+  ∀ J : ℕ,
+    2 ≤ J →
+      J ≤ H →
+      (∀ p ∈ q.primeFactors, p ≤ J) →
+      ∀ σ : ℝ,
+        5666669 / 10000000 ≤ σ →
+          σ ≤ 4 / 5 →
+          ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+                  (fun o ↦
+                    ¬(σ ≤ 57 / 100 ∧
+                        (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)))).card :
+              ℝ) ≤
+            C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
+
+/-- Add the proved low-height packet to the remaining lower-strip count.
+The constant for the proved packet is independent of both the level and the height cap. -/
+theorem smooth_lower_of_remainder :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ {C : ℝ} {H q : ℕ},
+          0 < q → SmoothLowerRemainderUpTo C H q → SmoothLowerRectangleUpTo (C + K) H q := by
+  classical
+  obtain ⟨K, hk, hK⟩ := DirichletLFunction.LogFreeDensity.left_power_divisor_ledger
+  refine ⟨K, hk, ?_⟩
+  intro C H q hq hrem J hJ hH hprime σ hlo hhi
+  let S :=
+    (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+  let P (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
+    σ ≤ 57 / 100 ∧ (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)
+  let A := ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
+  have hrest : ((S.filter (fun o ↦ ¬P o)).card : ℝ) ≤ C * A := hrem J hJ hH hprime σ hlo hhi
+  have hgood : ((S.filter P).card : ℝ) ≤ K * A := by
+    by_cases hs : σ ≤ 57 / 100
+    · simpa only [S, P, A, hs, true_and] using hK q J σ hq ((by decide : 1 ≤ 2).trans hJ) hlo hs
+    · simpa only [P, hs, false_and, Finset.filter_false, Finset.card_empty, Nat.cast_zero] using
+        (mul_nonneg hk.le
+          (Real.rpow_nonneg (by positivity : 0 ≤ (q : ℝ) * J) (30 / 13 * (1 - σ) + 1 / 100000000)))
+  have hc := congrArg (fun n : ℕ ↦ (n : ℝ)) (Finset.card_filter_add_card_filter_not (s := S) P)
+  rw [Nat.cast_add] at hc
+  change (S.card : ℝ) ≤ (C + K) * A
+  rw [← hc, add_mul, add_comm (C * A)]
+  exact add_le_add hgood hrest
+
+/-- Lower-strip density still needed after the conductor-specific and common-height
+bounds. The input counts only zeros outside the supplied rectangles. -/
+abbrev SmoothLowerDensityInput (C : ℝ) (H q : ℕ) : Prop :=
+  ∀ J : ℕ,
+    2 ≤ J →
+      J ≤ H →
+      (∀ p ∈ q.primeFactors, p ≤ J) →
+      ∀ σ : ℝ,
+        5666669 / 10000000 ≤ σ →
+          σ ≤ 4 / 5 →
+          (57 / 100 < σ ∨ (q : ℝ) ^ (1 / 2000 : ℝ) < (J : ℝ) + 1 / 5) →
+          ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+                  (fun o ↦
+                    ¬(σ ≤ 57 / 100 ∧
+                        (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / 1000 : ℝ)))).card :
+              ℝ) ≤
+            C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
+
+/-- Supply the lower-strip bound from its remaining heights and conductors.
+On the left strip at small common height the whole divisor ledger is covered by the proved count. -/
+theorem eventually_smooth_lower_of_remaining :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ᶠ q : ℕ in Filter.atTop,
+          ∀ {C : ℝ} {H : ℕ},
+            0 ≤ C → SmoothLowerDensityInput C H q → SmoothLowerRectangleUpTo (C + K) H q := by
+  classical
+  obtain ⟨A, ha, hA⟩ := DirichletLFunction.LogFreeDensity.left_divisor_ledger_small_height
+  obtain ⟨B, hb, hB⟩ := smooth_lower_of_remainder
+  refine ⟨A + B, add_pos ha hb, ?_⟩
+  filter_upwards [hA, Filter.eventually_ge_atTop (1 : ℕ)] with q hsmall hq
+  intro C H hC hrem
+  rw [← add_assoc]
+  apply hB hq
+  intro J hJ hH hprime σ hlo hhi
+  let e := 30 / 13 * (1 - σ) + 1 / 100000000
+  have he : 0 ≤ ((q : ℝ) * J) ^ e := Real.rpow_nonneg (by positivity) _
+  by_cases hs : 57 / 100 < σ ∨ (q : ℝ) ^ (1 / 2000 : ℝ) < (J : ℝ) + 1 / 5
+  · exact
+      (hrem J hJ hH hprime σ hlo hhi hs).trans
+        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right ha.le) he)
+  · have hσ := le_of_not_gt (fun h ↦ hs (Or.inl h))
+    have hheight := le_of_not_gt (fun h ↦ hs (Or.inr h))
+    apply (Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset _ _))).trans
+    exact
+      (hsmall J σ ((by decide : 1 ≤ 2).trans hJ) hlo hσ hheight).trans
+        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hC) he)
+
 /-- Upper-strip bound for heights through H outside the final logarithmic neighborhood. -/
 abbrev SmoothUpperRectangleUpTo (C₂ : ℝ) (H q : ℕ) : Prop :=
   ∀ J : ℕ,
