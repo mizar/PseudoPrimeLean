@@ -207,7 +207,7 @@ public theorem middle_k141_euler_lower (hRH : RiemannHypothesis) {x : ℝ} (hl :
     let M := (middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)
     let P :=
       middleLowerEndpointPoly (middleK141Profile.map (Rat.castHom ℝ)) M (((2 : ℚ) : ℝ) - 1 / 2)
-    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (53 / 1000) * (x / 2) ^ 2 + k * P.eval z -
+    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (503 / 10000) * (x / 2) ^ 2 + k * P.eval z -
         76739 / 10 ^ 6 ≤
       ∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n) := by
   intro z k W M P
@@ -221,7 +221,7 @@ public theorem middle_k141_euler_lower (hRH : RiemannHypothesis) {x : ℝ} (hl :
   rw [he] at hW
   have hw0 := mul_nonneg (mul_nonneg hκ0 (Real.exp_nonneg (-(7)))) middle_k141_comp_profile.2
   have hb :=
-    middle_signed_boundary_053 hRH hx hu hw0 middle_k141_cutoff_weight_le hκ0 hκ (v :=
+    middle_signed_boundary_0503 hRH hx hu hw0 middle_k141_cutoff_weight_le hκ0 hκ (v :=
       14677708930678733 / 10 ^ 18) (by norm_num only) (by norm_num only) hW
   have h := k141_euler_raw hRH hl hu τ hτ hknown
   have hg :=
@@ -321,7 +321,7 @@ public theorem middle_k141_euler_reflected (hRH : RiemannHypothesis) {x : ℝ} (
     let W := middlePrincipalWeight B (κ * Real.exp (-a * z)) z (a - 1 / 2)
     let P := middleLowerEndpointPoly B M (a - 1 / 2)
     let E := middleEulerDecay B P κ a (7 / 2) (middleK141Scale : ℝ)
-    (Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (53 / 1000) * (x / 2) ^ 2 - 76739 / 10 ^ 6) +
+    (Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (503 / 10000) * (x / 2) ^ 2 - 76739 / 10 ^ 6) +
         Real.exp (-a * x) * E.eval x ≤
       (∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n)) -
         |middleReflectedSum B τr κ a (7 / 2) x| := by

@@ -162,39 +162,44 @@ public theorem middle_signed_boundary (hRH : RiemannHypothesis) {s W w κ v : �
   · have h := middle_boundary_budget hw hκ hv hv0
     linarith only [h]
 
-/-- Keeping the logarithmic subtraction in the RH error on the K141
-interval improves its signed boundary coefficient to 53/1000. -/
-public theorem middle_signed_boundary_053 (hRH : RiemannHypothesis) {s W w κ v : ℝ} (hs : 20 ≤ s)
+/-- The signed Lee–Nosal boundary on the K141 interval uses the lower
+bound log(s) ≥ 16s/125 instead of a constant lower bound for log(s). -/
+public theorem middle_signed_boundary_0503 (hRH : RiemannHypothesis) {s W w κ v : ℝ} (hs : 20 ≤ s)
     (hs' : s ≤ 25) (hw0 : 0 ≤ w) (hw : w ≤ 903 / 10000) (hκ0 : 0 ≤ κ) (hκ : κ ≤ 7 / 1000)
     (hv0 : 0 ≤ v) (hv : v ≤ 14677708930678733 / 10 ^ 18) (hW : W = w / Real.sqrt (Real.exp s)) :
-    -(53 / 1000) * (s / 2) ^ 2 ≤
+    -(503 / 10000) * (s / 2) ^ 2 ≤
       4 * (W * (Chebyshev.psi (Real.exp s) - Real.exp s + Real.log (2 * Real.pi))) -
         4 * κ * ((s + 7 / 2) ^ 2 / 24 * v) := by
-  apply middle_signed_boundary_of_profile hRH hs hw0 hκ0 hv0 (c := 9 / 250) _ _ hW
-  · have he : Real.exp (5 / 2) ≤ (20 : ℝ) := by
-      have he₂ : Real.exp (5 / 2) ^ 2 = Real.exp 1 ^ 5 := by
+  apply middle_signed_boundary_of_profile hRH hs hw0 hκ0 hv0 (c := 872 / 25125) _ _ hW
+  · have hs₀ : 0 < s := by linarith only [hs]
+    have he : Real.exp (16 / 5) ≤ (25 : ℝ) := by
+      have he₅ : Real.exp (16 / 5) ^ 5 = Real.exp 1 ^ 16 := by
         rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul]
         norm_num only [Nat.cast_ofNat, mul_div_cancel₀, OfNat.ofNat_ne_zero, mul_one]
       have hb :=
         pow_le_pow_left₀ (Real.exp_nonneg 1)
-          (show Real.exp 1 ≤ (3 : ℝ) by linarith only [Real.exp_one_lt_d9]) 5
+          (show Real.exp 1 ≤ (27183 : ℝ) / 10000 by linarith only [Real.exp_one_lt_d9]) 16
       exact
-        le_of_pow_le_pow_left₀ two_ne_zero (by norm_num only)
-          (he₂.trans_le (hb.trans (by norm_num only)))
-    have hlog : 5 / 2 ≤ Real.log s :=
-      (Real.le_log_iff_exp_le (by linarith only [hs])).mpr (he.trans hs)
-    have hπ : (25 : ℝ) ≤ 8 * Real.pi := by linarith only [Real.pi_gt_d20]
-    have hs₀ : 0 ≤ s := by linarith only [hs]
-    calc
-      _ ≤ (9 / 10 * s ^ 2) / (8 * Real.pi) :=
-        div_le_div_of_nonneg_right
+        le_of_pow_le_pow_left₀ (by decide : 5 ≠ 0) (by norm_num only)
+          (he₅.trans_le (hb.trans (by norm_num only)))
+    have hlog25 := (Real.le_log_iff_exp_le (by norm_num only : (0 : ℝ) < 25)).mpr he
+    have hlog := Real.log_le_sub_one_of_pos (div_pos (by norm_num only : (0 : ℝ) < 25) hs₀)
+    rw [Real.log_div (by norm_num only) hs₀.ne'] at hlog
+    have hrat : 25 / s - 1 ≤ (16 / 125) * (25 - s) := by
+      rw [← div_self hs₀.ne', ← sub_div]
+      exact
+        (div_le_iff₀ hs₀).mpr
           (by
-            have h :=
-              mul_le_mul_of_nonneg_left
-                (show s - Real.log s ≤ 9 / 10 * s by linarith only [hlog, hs']) hs₀
-            nlinarith only [h])
-          (by linarith only [hπ])
-      _ ≤ (9 / 10 * s ^ 2) / 25 := div_le_div_of_nonneg_left (by positivity) (by norm_num only) hπ
+            nlinarith only [mul_nonneg (sub_nonneg.mpr hs')
+                (show 0 ≤ (16 / 125) * s - 1 by linarith only [hs])])
+    have hlogs : (16 / 125) * s ≤ Real.log s := by linarith only [hlog25, hlog, hrat]
+    have hπ : (201 / 8 : ℝ) ≤ 8 * Real.pi := by linarith only [Real.pi_gt_d20]
+    calc
+      _ ≤ ((109 / 125) * s ^ 2) / (8 * Real.pi) := by
+        apply div_le_div_of_nonneg_right _ (by linarith only [hπ])
+        nlinarith only [mul_le_mul_of_nonneg_left hlogs hs₀.le]
+      _ ≤ ((109 / 125) * s ^ 2) / (201 / 8) :=
+        div_le_div_of_nonneg_left (by positivity) (by norm_num only) hπ
       _ = _ := by ring
   · have hprod := mul_le_mul hκ hv hv0 (by norm_num only : (0 : ℝ) ≤ 7 / 1000)
     norm_num only at hprod ⊢

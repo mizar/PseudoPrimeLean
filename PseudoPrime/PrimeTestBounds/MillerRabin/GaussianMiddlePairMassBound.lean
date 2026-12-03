@@ -38,7 +38,7 @@ public theorem middle_k141_pair_zero_upper
     Z χ₁ + Z χ₂ + Z χ₃ ≤
       3 / 8 * Real.log n + 3 * (30 / 10 ^ 6) -
           6 * κ * (middleMassExtension middleK141Kernel 2 16 ((1 / 2 : ℝ) : ℂ)).re +
-        1 / 10 := by
+        k141TailCap x := by
   intro χ₁ χ₂ χ₃ κ K Z
   let α := fun j : ℕ ↦ 3 - ((χ₁ j).re + (χ₂ j).re + (χ₃ j).re)
   have hτ := (middle_pair_trace_bounds hn ho hu hprod hp hq hr hpass).1
@@ -54,7 +54,7 @@ public theorem middle_k141_pair_zero_upper
   have ht :=
     middle_k141_tail_normalized hGRH.riemann (Real.exp_pos x)
       (by simpa only [Real.log_exp] using hl) α hα
-  dsimp only [κ, α] at ht
+  simp only [α, Real.log_exp] at ht
   dsimp only at hupper
   simp only [Rat.cast_ofNat] at hupper
   change Z χ₁ + Z χ₂ + Z χ₃ ≤ _ at hupper
@@ -137,13 +137,13 @@ public theorem middle_k141_scalar_of_pass
             (Real.exp (-(5 / 2) * z) * (middleK141Kernel.eval₂ (Rat.castHom ℝ) (-(1 / 2))) ^ 2 /
               (-(1 / 2) : ℝ) ^ 32) +
         1 / 10 ^ 6
-    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (53 / 1000) * (x / 2) ^ 2 - 76739 / 10 ^ 6 +
+    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (503 / 10000) * (x / 2) ^ 2 - 76739 / 10 ^ 6 +
           Real.exp (-a * x) * E.eval x -
         (2 * Real.log n) * (κ * Real.exp (-a * z)) * B.eval z -
         3 * G ≤
       3 / 8 * Real.log n + 3 * (30 / 10 ^ 6) -
           6 * κ * (middleMassExtension middleK141Kernel 2 16 ((1 / 2 : ℝ) : ℂ)).re +
-        1 / 10 := by
+        k141TailCap x := by
   exact
     (middle_k141_pair_zero_lower hGRH hn ho hu hprod hp hq hr hl hh hpass).trans
       (middle_k141_pair_zero_upper hGRH hn ho hu hprod hp hq hr hl hpass)

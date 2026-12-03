@@ -52,7 +52,7 @@ public theorem middle_k141_pair_zero_lower
             (Real.exp (-(5 / 2) * z) * (middleK141Kernel.eval₂ (Rat.castHom ℝ) (-(1 / 2))) ^ 2 /
               (-(1 / 2) : ℝ) ^ 32) +
         1 / 10 ^ 6
-    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (53 / 1000) * (x / 2) ^ 2 - 76739 / 10 ^ 6 +
+    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (503 / 10000) * (x / 2) ^ 2 - 76739 / 10 ^ 6 +
           Real.exp (-a * x) * E.eval x -
         (2 * Real.log n) * (κ * Real.exp (-a * z)) * B.eval z -
         3 * G ≤
