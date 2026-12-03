@@ -12,6 +12,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleEndpointChec
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleWitness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186TailTransfer
 
+import PseudoPrime.PrimeTestBounds.MillerRabin.UniformZeroPhase
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighWitness
 
 /-! # Scalar K186 comparison at the direct cutoff -/
@@ -115,6 +116,48 @@ theorem k186_witness_of_surplus (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiem
   have hb := k186_direct_inequality_add_surplus hGRH hn ho hu hprod hp hq hr hX hl hz hpass
   dsimp only at hcredit hb
   linarith only [hcredit, hb, hcmp]
+
+/-- At either planned K186 phase target, forward, loss and phase-credit
+estimates with logarithm-squared errors give a rejecting prime after the
+explicit starting point. The phase credit is supplied on the actual three
+Jacobi characters at the tested cutoff. -/
+theorem k186_witness_of_phase_target (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {c η S C₁ C₂ C₃ : ℝ} (hL : 1 ≤ Real.log n) (hC : 0 ≤ C₁ + C₂ + C₃)
+    (htarget :
+      (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 400000000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 2000000))
+    (hstart : (S * (C₁ + C₂ + C₃)) ^ 2 ≤ Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    1000000 ≤ X →
+      30 ≤ Real.log X →
+      (profileCorrectionStart .k186 : ℝ) ≤ 5 + Real.log X →
+      0.7216056623106 * Real.sqrt X - C₁ * Real.log L ^ 2 ≤ k186ForwardValue X →
+      k186DirectLoss L X ≤ C₂ * Real.log L ^ 2 →
+      η * L - C₃ * Real.log L ^ 2 ≤
+        (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
+          (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
+          (∑' ρ : ℂ, (‖K.zeroTerm d X ρ‖ + (K.zeroTerm d X ρ).re)) →
+      HasRejectingPrime n X := by
+  intro L X a b d K hX hx hz hf hl hcredit
+  have hc : 0 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hs : Real.sqrt X = Real.sqrt c * L := by
+    dsimp only [X]
+    rw [Real.sqrt_mul hc, Real.sqrt_sq (zero_le_one.trans hL)]
+  have hm :
+    (3 / 8 - η) * L + (C₁ + C₂ + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
+    rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact (k186_phase_target_comparisons hC hL).1 hstart
+    · exact (k186_phase_target_comparisons hC hL).2 hstart
+  apply k186_witness_of_surplus hGRH hn ho hu hprod hp hq hr hX hx hz hcredit
+  rw [hs] at hf
+  nlinarith only [hm, hf, hl]
 
 /-- The scalar comparison can use a single right Euler budget across all
 cutoffs above its anchor, with all other losses still evaluated at the tested cutoff. -/

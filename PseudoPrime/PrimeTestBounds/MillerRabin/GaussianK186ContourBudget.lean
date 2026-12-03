@@ -76,6 +76,65 @@ private theorem k186_h30_charge_le_coarse : highH30Charge .k186 ≤ 10 ^ 12 := b
   norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] at h
   linarith only [h]
 
+/-- Move the certified conductor bound to a quadratic cutoff with coefficient
+at least 0.2499. The same cutoff is obtained from a rescaled input in the
+old comparison, and the ratio of inputs is at most 21/20. -/
+theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10 ^ 12 ≤ L) :
+    let z := 5 + Real.log (c * L ^ 2)
+    2 * L * Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * z) *
+      HighGaussianKernel.k186.realProfile.eval z ≤ 210 := by
+  intro z
+  let y := Real.sqrt c * L / gaussianK186FarScale
+  have hρ : 0 < gaussianK186FarScale := by norm_num only [gaussianK186FarScale]
+  have hL₀ : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hL
+  have hc₀ : 0 ≤ c := (by norm_num only : (0 : ℝ) ≤ 0.2499).trans hc
+  have hs : gaussianK186FarScale / (21 / 20) ≤ Real.sqrt c := by
+    refine (le_trans ?_ (Real.sqrt_le_sqrt hc))
+    apply (sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _)).mp
+    rw [Real.sq_sqrt (by norm_num only : (0 : ℝ) ≤ 0.2499)]
+    norm_num only [gaussianK186FarScale]
+  have hy : L / (21 / 20) ≤ y := by
+    apply (le_div_iff₀ hρ).mpr
+    calc
+      _ = (gaussianK186FarScale / (21 / 20)) * L := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hs hL₀.le
+  have hy₁ : 10 ^ 12 ≤ y := le_trans (by linarith only [hL]) hy
+  have hy₀ : 0 < y := (by norm_num only : (0 : ℝ) < 10 ^ 12).trans_le hy₁
+  have he : (gaussianK186FarScale * y) ^ 2 = c * L ^ 2 := by
+    dsimp only [y]
+    rw [mul_div_cancel₀, mul_pow, Real.sq_sqrt hc₀]
+    exact hρ.ne'
+  have h := k186_far_conductor_le_200 hy₁
+  dsimp only at h
+  rw [he] at h
+  have hh := mul_le_mul_of_nonneg_left h (div_nonneg hL₀.le hy₀.le)
+  have hratio : L / y ≤ (21 / 20 : ℝ) := (div_le_iff₀ hy₀).mpr (by linarith only [hy])
+  have hh' : (L / y) * 200 ≤ (210 : ℝ) := by
+    linarith only [hratio]
+  refine le_trans (le_of_eq ?_) (hh.trans hh')
+  dsimp only [z]
+  field_simp [hy₀.ne']
+
+/-- At the revised quadratic cutoffs the entire K186 base loss is bounded
+by 137 once the common contour, reflected term and conductor estimates
+apply. The right Euler tail is handled separately. -/
+theorem k186_base_loss_quadratic_le (hRH : RiemannHypothesis)
+    {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
+    {c L : ℝ} (hc : 0.2499 ≤ c) (hL : 2 * 10 ^ 12 ≤ L)
+    (hz : 65 ≤ 5 + Real.log (c * L ^ 2)) :
+    k186DirectBaseLoss L (c * L ^ 2) ≤ 137 := by
+  have hc₀ := (by norm_num only : (0 : ℝ) < 0.2499).trans_le hc
+  have hL₀ := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hL
+  have hX := mul_pos hc₀ (pow_pos hL₀ 2)
+  have hcon := k186_conductor_quadratic_le hc hL
+  have hcont := k186_common_contour_le_millionth hp hn hi he hX hz
+  have href := k186_far_reflected_le_two hz k186_h30_charge_le_coarse
+  have hxi := k186_xi_mass_le hRH
+  dsimp only [k186DirectBaseLoss] at ⊢
+  dsimp only at hcon
+  linarith only [hcon, hcont, href, hxi]
+
 /-- Beyond the Gamma correction boundary, the verified far cost bounds
 leave a lower bound on the forward term as the remaining cost hypothesis.
 The lower bound may spend a logarithmic-square error and a constant of 19850. -/
