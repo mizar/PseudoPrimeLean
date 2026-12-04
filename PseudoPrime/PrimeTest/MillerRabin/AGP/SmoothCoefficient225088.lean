@@ -380,4 +380,45 @@ theorem leastPassing_225088_of_relaxed_detector {δ : ℝ} (M : ℝ) (hδ : 0 < 
         hgap)
       hclass
 
+open Classical in
+/-- A fixed-level log-free estimate of slope `21 / 10` on the entire upper
+strip, together with the lower detector estimate, gives coefficient
+`2.25088` for every finite set of positive Miller–Rabin bases.
+Reindex the nonprincipal character count by primitive conductors and
+restrict to the upper-strip occurrences used by the construction. -/
+theorem leastPassing_225088_of_level_upper {B : ℝ}
+    (hlower :
+      AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.CGLLowerRelaxedFixed
+        ((1 / 100000000 : ℝ) / 2))
+    (hupper :
+      ∀ (q J : ℕ) [NeZero q],
+        2 ≤ J →
+          ∀ σ : ℝ,
+            4 / 5 < σ →
+              σ < 1 →
+              (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1,
+                  if hχ : χ ≠ 1 then
+                    AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hχ σ J
+                  else 0) ≤
+                B * ((q : ℝ) * J) ^ ((21 / 10) * (1 - σ))) :
+    ∃ C > Real.exp (Real.exp 1),
+      ∀ (W : Finset ℕ) (hW : ∀ j ∈ W, 0 < j),
+        (leastPassingCarmichael W hW : ℝ) ≤
+          Real.exp
+            ((structuralHeight C W) ^
+              ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
+  obtain ⟨c, _, hbound⟩ :=
+    leastPassing_225088_of_lower 0
+      (AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.cgl_supply_agp_lower_of_relaxed_fixed
+        hlower)
+  apply hbound B
+  filter_upwards [] with z
+  intro X H q hq _ _
+  let : NeZero q := ⟨(Nat.cast_pos.mp ((Real.rpow_pos_of_pos (Real.exp_pos _) c).trans hq)).ne'⟩
+  intro J hJ _ σ hlo hhi _
+  refine (Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset _ _))).trans ?_
+  rw [AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.ledger_card_eq_level_count (le_refl q)
+      ((by norm_num only : (0 : ℝ) < 4 / 5).trans hlo) hhi.le]
+  exact hupper q J hJ σ hlo hhi
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
