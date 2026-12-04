@@ -226,6 +226,24 @@ public theorem jutilaCorrCoeff_one {r : ℕ} {U : Finset ℕ} (hU : U ⊆ r.prim
 public theorem jutilaWeight_one (n : ℕ) : jutilaWeight 1 n = 1 := by
   simp only [jutilaWeight, pseudoWeight, Nat.primeFactors_one, Finset.prod_empty]
 
+/-- Every Jutila pseudocharacter has coefficient one at index one, since no prime divides one. -/
+public theorem jutilaWeight_at_one (r : ℕ) : jutilaWeight r 1 = 1 := by
+  unfold jutilaWeight pseudoWeight
+  exact Finset.prod_eq_one fun p hp ↦ ite_eq_right (Nat.prime_of_mem_primeFactors hp).not_dvd_one
+
+/-- Every coefficient of the pseudocharacter has norm bounded by the product of `p + 1`
+over primes dividing the auxiliary modulus. This is the same product used in the contour bound. -/
+public theorem norm_jutilaWeight_le (r n : ℕ) :
+    ‖(jutilaWeight r n : ℂ)‖ ≤ ∏ p ∈ r.primeFactors, ((p : ℝ) + 1) := by
+  simp only [jutilaWeight, pseudoWeight, Rat.cast_prod, norm_prod]
+  apply Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _)
+  intro p _
+  split_ifs with hp
+  · simp only [Rat.cast_sub, Rat.cast_one, Rat.cast_natCast]
+    exact (norm_sub_le _ _).trans_eq (by rw [norm_one, Complex.norm_natCast, add_comm])
+  · simpa only [Rat.cast_one, norm_one] using
+      (le_add_of_nonneg_left (Nat.cast_nonneg p) : (1 : ℝ) ≤ p + 1)
+
 /-- The product of two pseudocharacters is a divisor sum supported on products
 of subsets of their combined prime factors. This is the finite expansion used
 before separating the principal and nonprincipal contour terms. -/
@@ -349,6 +367,12 @@ public theorem jutila_correlation_bound {r s : ℕ} (hr : Squarefree r) (hs : Sq
 The detector uses weights reciprocal to the squarefree moduli. -/
 public def jutilaWeightSum (S : Finset ℕ) (c : ℕ → ℚ) (n : ℕ) : ℚ :=
   ∑ r ∈ S, c r * jutilaWeight r n
+
+/-- Expand a weighted combination into its finite sum for rearranging detector polynomials. -/
+public theorem jutilaWeightSum_eq_sum (S : Finset ℕ) (c : ℕ → ℚ) (n : ℕ) :
+    jutilaWeightSum S c n = ∑ r ∈ S, c r * jutilaWeight r n := by
+  unfold jutilaWeightSum
+  rfl
 
 /-- Orthogonality makes the main term of the mean square diagonal. The coefficient mass
 bounds the error jointly over all pairs of squarefree moduli. -/
