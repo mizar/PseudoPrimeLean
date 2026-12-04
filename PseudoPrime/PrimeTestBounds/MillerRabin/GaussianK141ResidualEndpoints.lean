@@ -918,13 +918,14 @@ private theorem k141_witness_of_shift (hGRH : AnalyticNumberTheory.GRH.Generaliz
   linarith only [hgain, hcost]
 
 /-- Translate the input logarithm in the first K141 cell. The reflected
-and main conductor charges fit a shift of 21.425 once the forward gain is retained. -/
-public theorem middle_k141_shifted_first_cell
+and main conductor charges allow a larger shift once the input logarithm reaches 59000. -/
+public theorem middle_k141_shifted_first_gain
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
     [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
     [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 21.425) :
+    (hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 21.59)
+    (hgainRange : δ ≤ 21.425 ∨ 59000 ≤ Real.log n) :
     ∃ l : ℕ,
       l.Prime ∧
         (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - δ)) ^ 2 ∧
@@ -961,16 +962,51 @@ public theorem middle_k141_shifted_first_cell
                 dsimp only [L, gaussianDirectScale]; linarith only [hL.2, hδ]).trans
             hY₁))
     linarith only [h]
+  rcases hgainRange with hsmall | hlarge
+  · exact
+      k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀ hlo (hhi.trans (by norm_num only))
+        (k141_first_residual_ge ⟨hlo, hhi⟩) (k141_reflected_shift_bound hlo hhi) (g := 107 / 100)
+        (by
+          change 107 / 100 ≤ (107 / 10000) * (x / 2) ^ 2 + (1 / 10 - k141TailCap x)
+          have hs :=
+            pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 10)
+              (show 10 ≤ x / 2 by linarith only [hlo]) 2
+          linarith only [hs, k141_tail_cap_le x])
+        (by linarith only [hsmall, k141_gamma_cap_le (x + 7 / 2)])
+  · have hY₂ : Real.exp (103 / 10) ≤ (30000 : ℝ) := by
+      simpa only [Rat.cast_div, Rat.cast_ofNat] using
+        middle_exp_le (x := 103 / 10) (U := 30000) (by decide +kernel) (by decide +kernel)
+          (by decide +kernel)
+    have hxl : 103 / 10 ≤ x / 2 :=
+      Real.exp_le_exp.mp
+        (hY₂.trans
+          ((show (30000 : ℝ) ≤ gaussianDirectScale * L by
+                dsimp only [L, gaussianDirectScale]; linarith only [hlarge, hδ₁]).trans_eq
+            hx.symm))
+    exact
+      k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀ hlo (hhi.trans (by norm_num only))
+        (k141_first_residual_ge ⟨hlo, hhi⟩) (k141_reflected_shift_bound hlo hhi) (g := 1135 / 1000)
+        (by
+          change 1135 / 1000 ≤ (107 / 10000) * (x / 2) ^ 2 + (1 / 10 - k141TailCap x)
+          have hs := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 103 / 10) hxl 2
+          linarith only [hs, k141_tail_cap_le x])
+        (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
+
+/-- Translate the input logarithm in the first K141 cell. The reflected
+and main conductor charges fit a shift of 21.425 once the forward gain is retained. -/
+public theorem middle_k141_shifted_first_cell
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    (hL : Real.log n ∈ Set.Icc (42411 : ℝ) 145000) {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 21.425) :
+    ∃ l : ℕ,
+      l.Prime ∧
+        (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - δ)) ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
   exact
-    k141_witness_of_shift hGRH hn ho hu hprod hp hq hr hδ hL₀ hlo (hhi.trans (by norm_num only))
-      (k141_first_residual_ge ⟨hlo, hhi⟩) (k141_reflected_shift_bound hlo hhi) (g := 107 / 100)
-      (by
-        change 107 / 100 ≤ (107 / 10000) * (x / 2) ^ 2 + (1 / 10 - k141TailCap x)
-        have hs :=
-          pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 10)
-            (show 10 ≤ x / 2 by linarith only [hlo]) 2
-        linarith only [hs, k141_tail_cap_le x])
-      (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
+    middle_k141_shifted_first_gain hGRH hn ho hu hprod hp hq hr hL hδ (hδ₁.trans (by norm_num only))
+      (Or.inl hδ₁)
 
 /-- The sharper reflected bound permits translations up to twenty-two
 through input logarithm 192250 on the certified K141 transition. -/
