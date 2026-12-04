@@ -95,7 +95,7 @@ theorem legendreSignatureCount_le (W P : Finset ℕ) : legendreSignatureCount W 
 
 /-- At two primes avoiding a base, its Boolean signature coordinate determines
 the full Legendre symbol since each symbol is either one or minus one. -/
-private theorem symbol_eq_of_signature {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {V : Finset ℕ}
+theorem symbol_eq_of_signature {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {V : Finset ℕ}
     (hc : legendreSignature V p = legendreSignature V q) {a : ℕ} (ha : a ∈ V) (hp' : ¬p ∣ a)
     (hq' : ¬q ∣ a) : @legendreSym p ⟨hp⟩ (a : ℤ) = @legendreSym q ⟨hq⟩ (a : ℤ) := by
   have z (m : ℕ) (h : ¬m ∣ a) : ((a : ℤ) : ZMod m) ≠ 0 := fun hz ↦
