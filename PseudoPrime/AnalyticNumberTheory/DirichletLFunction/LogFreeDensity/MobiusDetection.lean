@@ -9,6 +9,8 @@ module
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.SmoothModulusSubdivision
 public import PseudoPrime.Analysis.GammaMellin
 public import PseudoPrime.Analysis.InverseMellin
+import PseudoPrime.Analysis.GammaVerticalNumericalBounds
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.Growth
 import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.NonnegativeStripLimits
 import Mathlib.Algebra.Order.Disjointed
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -496,11 +498,14 @@ private theorem cgl_strip_abs_re_le {d c : ℝ} {z : ℂ} (hz : z.re ∈ Set.Icc
     ⟨by linarith only [hz.1, neg_abs_le d, abs_nonneg c], by
       linarith only [hz.2, le_abs_self c, abs_nonneg d]⟩
 
+/-- The second Abel bound gives quadratic growth for the divided difference on the closed
+positive translated strip at ordinates of absolute value at least one. -/
 private theorem cgl_detector_slope_bound {q : ℕ} [NeZero q] (hq : 1 < q)
     (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) {ρ z : ℂ} (hρ : χ.LFunction ρ = 0) {d c : ℝ}
-    (hr : 0 < ρ.re + d) (hz : z.re ∈ Set.Icc d c) (ht : 1 ≤ |z.im|) :
+    (hr : 0 ≤ ρ.re + d) (hz : z.re ∈ Set.Icc d c) (ht : 1 ≤ |z.im|) :
+    let P := ‖ρ‖ + |d| + |c| + 1
     ‖dslope (fun w ↦ χ.LFunction (ρ + w)) 0 z‖ ≤
-      1 + q * (1 + (‖ρ‖ + |d| + |c| + 1) / (ρ.re + d)) := by
+      (q + 2 * (q : ℝ) ^ 2 * (P * (P + 1))) * |z.im| ^ 2 := by
   let t := |z.im|
   let P := ‖ρ‖ + |d| + |c| + 1
   have hnorm : ‖ρ + z‖ ≤ P * t := by
@@ -510,32 +515,36 @@ private theorem cgl_detector_slope_bound {q : ℕ} [NeZero q] (hq : 1 < q)
     exact
       ((norm_add_le ρ z).trans (add_le_add le_rfl hz')).trans
         (by linarith only [mul_nonneg hP (sub_nonneg.mpr ht)])
-  have hreal : ρ.re + d ≤ (ρ + z).re := by
-    rw [Complex.add_re]; exact add_le_add le_rfl hz.1
-  have hL := cgl_lfunction_linear_bound hq χ hχ (hr.trans_le hreal)
-  have hL' : ‖χ.LFunction (ρ + z)‖ ≤ (1 + q * (1 + P / (ρ.re + d))) * t := by
-    refine hL.trans ?_
-    have hh := div_le_div_of_nonneg_left (norm_nonneg (ρ + z)) hr hreal
-    have hv := (hh.trans (div_le_div_of_nonneg_right hnorm hr.le))
-    have hh' := mul_le_mul_of_nonneg_left (add_le_add ht hv) (Nat.cast_nonneg q)
-    rw [mul_comm P t, mul_div_assoc] at hh'
-    linarith only [hh', ht]
-  have ht₀ : 0 < t := zero_lt_one.trans_le ht
-  have hzn : 0 < ‖z‖ := ht₀.trans_le (Complex.abs_im_le_norm _)
-  rw [dslope_of_ne _ (norm_pos_iff.mp hzn), slope_def_field]
+  have hnorm' : ‖ρ + z + 1‖ ≤ (P + 1) * t := by
+    have h := (norm_add_le (ρ + z) 1).trans (add_le_add hnorm (norm_one (α := ℂ)).le)
+    rw [add_mul, one_mul]
+    exact h.trans (add_le_add le_rfl ht)
+  have hreal : 0 ≤ (ρ + z).re := by
+    rw [Complex.add_re]
+    exact hr.trans (add_le_add le_rfl hz.1)
+  have hL := norm_lFunction_le_second_abel hq hχ hreal
+  have ht₂ : 1 ≤ t ^ 2 := one_le_pow₀ ht
+  have hL' : ‖χ.LFunction (ρ + z)‖ ≤ (q + 2 * (q : ℝ) ^ 2 * (P * (P + 1))) * t ^ 2 := by
+    have hprod := mul_le_mul hnorm hnorm' (norm_nonneg _) (by positivity)
+    have hcoeff : 0 ≤ 2 * (q : ℝ) ^ 2 := by positivity
+    calc
+      _ ≤ (q : ℝ) + ‖ρ + z‖ * ‖ρ + z + 1‖ * (2 * (q : ℝ) ^ 2) := hL
+      _ ≤ (q : ℝ) * t ^ 2 + (P * t * ((P + 1) * t)) * (2 * (q : ℝ) ^ 2) :=
+        add_le_add (le_mul_of_one_le_right (Nat.cast_nonneg q) ht₂)
+          (mul_le_mul_of_nonneg_right hprod hcoeff)
+      _ = _ := by ring
+  have hzn : 1 ≤ ‖z‖ := ht.trans (Complex.abs_im_le_norm _)
+  rw [dslope_of_ne _ (norm_pos_iff.mp (zero_lt_one.trans_le hzn)), slope_def_field]
   simp only [add_zero, hρ, sub_zero, norm_div]
-  exact
-    (div_le_iff₀ hzn).mpr
-      (hL'.trans (mul_le_mul_of_nonneg_left (Complex.abs_im_le_norm z) (by positivity)))
+  exact (div_le_self (norm_nonneg _) hzn).trans hL'
 
-/-- On a closed strip with positive translated real parts, the regularized
-detector has a quadratic majorant. At large ordinate the gamma recurrence
-and the Abel bound on L control the divided difference. Compactness covers
-the remaining bounded part of the strip. -/
-theorem cgl_regular_product_strip_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) (P : ℂ → ℂ) (hP' : Differentiable ℂ P) {Y : ℝ} (hY : 1 ≤ Y) {ρ : ℂ}
-    (hρ : χ.LFunction ρ = 0) {d c : ℝ} (hd : -1 < d) (hr : 0 < ρ.re + d) {M : ℝ} (hM : 0 ≤ M)
-    (hbound : ∀ z : ℂ, z.re ∈ Set.Icc d c → ‖P (ρ + z)‖ ≤ M) :
+/-- On a strip with nonnegative translated real parts, the regularized integrand has a quadratic
+majorant. The second Abel bound and the fourth-order gamma bound give decay at large ordinate.
+Compactness covers the bounded part of the strip. -/
+theorem cgl_regular_product_strip_bound_closed {q : ℕ} [NeZero q] (hq : 1 < q)
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (P : ℂ → ℂ) (hP' : Differentiable ℂ P) {Y : ℝ}
+    (hY : 1 ≤ Y) {ρ : ℂ} (hρ : χ.LFunction ρ = 0) {d c : ℝ} (hd : -1 < d) (hr : 0 ≤ ρ.re + d)
+    {M : ℝ} (hM : 0 ≤ M) (hbound : ∀ z : ℂ, z.re ∈ Set.Icc d c → ‖P (ρ + z)‖ ≤ M) :
     ∃ B : ℝ,
       0 ≤ B ∧ ∀ z : ℂ, z.re ∈ Set.Icc d c → ‖cglRegularProduct χ P Y ρ z‖ ≤ B / (1 + ‖z‖ ^ 2) := by
   let C := |d| + |c| + 1
@@ -550,7 +559,7 @@ theorem cgl_regular_product_strip_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : 
       (cgl_regular_product_differentiable χ hχ P hP' (zero_lt_one.trans_le hY) ρ
           (hd.trans_le hz.1.1)).continuousAt.continuousWithinAt
   obtain ⟨B₀, hB₀⟩ := hS.exists_bound_of_continuousOn hcont
-  have hGamma : ContinuousOn Real.Gamma (Set.Icc (d + 3) (c + 3)) := by
+  have hGamma : ContinuousOn Real.Gamma (Set.Icc (d + 5) (c + 5)) := by
     intro x hx
     exact
       (Real.differentiableAt_Gamma (s := x)
@@ -558,10 +567,11 @@ theorem cgl_regular_product_strip_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : 
             linarith only [h, hx.1, hd,
               Nat.cast_nonneg (α := ℝ) n])).continuousAt.continuousWithinAt
   obtain ⟨B₁, hB₁⟩ := isCompact_Icc.exists_bound_of_continuousOn hGamma
-  let A := 1 + (q : ℝ) * (1 + (‖ρ‖ + |d| + |c| + 1) / (ρ.re + d))
+  let R := ‖ρ‖ + |d| + |c| + 1
+  let A := (q : ℝ) + 2 * (q : ℝ) ^ 2 * (R * (R + 1))
   let D := |B₁| * Y ^ c * M * A
   have hD : 0 ≤ D := by
-    dsimp only [D, A]; positivity
+    dsimp only [D, A, R]; positivity
   let B := max (|B₀| * (1 + C ^ 2)) (D * (1 + C ^ 2))
   refine ⟨B, (mul_nonneg (abs_nonneg _) (by positivity)).trans (le_max_left _ _), ?_⟩
   intro z hz
@@ -573,27 +583,29 @@ theorem cgl_regular_product_strip_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : 
   · let t := |z.im|
     have ht₀ : 0 < t := zero_lt_one.trans_le ht
     have him : z.im ≠ 0 := abs_pos.mp ht₀
-    have hG : ‖Complex.Gamma (z + 1)‖ ≤ |B₁| / t ^ 2 := by
+    have hG : ‖Complex.Gamma (z + 1)‖ ≤ |B₁| / t ^ 4 := by
       have h :=
-        Analysis.norm_Gamma_le_im_sq (s := z + 1)
+        Analysis.norm_Gamma_le_im_fourth (s := z + 1)
           (by
             rw [Complex.add_re, Complex.one_re]; linarith only [hd, hz.1])
           (by simpa only [Complex.add_im, Complex.one_im, add_zero] using him)
       simp only [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im, add_zero,
-        add_assoc, show (1 + 2 : ℝ) = 3 by norm_num only] at h
-      rw [show t ^ 2 = z.im ^ 2 from sq_abs _]
-      have hreal : |Real.Gamma (z.re + 3)| ≤ B₁ := by
+        add_assoc, show (1 + 4 : ℝ) = 5 by norm_num only] at h
+      rw [show t ^ 4 = z.im ^ 4 from by
+          change |z.im| ^ 4 = z.im ^ 4
+          rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, pow_mul, sq_abs]]
+      have hreal : |Real.Gamma (z.re + 5)| ≤ B₁ := by
         simpa only [Real.norm_eq_abs] using
-          hB₁ (z.re + 3) ⟨add_le_add hz.1 le_rfl, add_le_add hz.2 le_rfl⟩
+          hB₁ (z.re + 5) ⟨add_le_add hz.1 le_rfl, add_le_add hz.2 le_rfl⟩
       exact
         h.trans
           (div_le_div_of_nonneg_right ((le_abs_self _).trans (hreal.trans (le_abs_self B₁)))
-            (sq_nonneg _))
+            (by positivity))
     have hYb : ‖(Y : ℂ) ^ z‖ ≤ Y ^ c := by
       rw [Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans_le hY)]
       exact Real.rpow_le_rpow_of_exponent_le hY hz.2
     have hP := hbound z hz
-    have hslope : ‖dslope (fun w ↦ χ.LFunction (ρ + w)) 0 z‖ ≤ A :=
+    have hslope : ‖dslope (fun w ↦ χ.LFunction (ρ + w)) 0 z‖ ≤ A * t ^ 2 :=
       cgl_detector_slope_bound hq χ hχ hρ hr hz ht
     have hnorm : ‖cglRegularProduct χ P Y ρ z‖ ≤ D / t ^ 2 := by
       unfold cglRegularProduct
@@ -602,10 +614,10 @@ theorem cgl_regular_product_strip_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : 
         (mul_le_mul hG
               (mul_le_mul hYb (mul_le_mul hP hslope (norm_nonneg _) hM) (by positivity)
                 (Real.rpow_nonneg (zero_le_one.trans hY) _))
-              (by positivity) (div_nonneg (abs_nonneg _) (sq_nonneg _))).trans_eq
+              (by positivity) (div_nonneg (abs_nonneg _) (by positivity))).trans_eq
           ?_
       dsimp only [D]
-      ring
+      field_simp [ht₀.ne']
     have hprod := mul_nonneg (add_nonneg (abs_nonneg d) (abs_nonneg c)) (sub_nonneg.mpr ht)
     have ht' : ‖z‖ ≤ C * t :=
       hzC.trans
@@ -628,6 +640,18 @@ theorem cgl_regular_product_strip_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : 
             (add_le_add le_rfl (pow_le_pow_left₀ (norm_nonneg _) hz' 2)) (by positivity)
             (abs_nonneg _)).trans
         (le_max_left _ _)
+
+/-- On a closed strip with positive translated real parts, the regularized
+detector has a quadratic majorant. At large ordinate the gamma recurrence
+and the Abel bound on L control the divided difference. Compactness covers
+the remaining bounded part of the strip. -/
+theorem cgl_regular_product_strip_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) (P : ℂ → ℂ) (hP' : Differentiable ℂ P) {Y : ℝ} (hY : 1 ≤ Y) {ρ : ℂ}
+    (hρ : χ.LFunction ρ = 0) {d c : ℝ} (hd : -1 < d) (hr : 0 < ρ.re + d) {M : ℝ} (hM : 0 ≤ M)
+    (hbound : ∀ z : ℂ, z.re ∈ Set.Icc d c → ‖P (ρ + z)‖ ≤ M) :
+    ∃ B : ℝ,
+      0 ≤ B ∧ ∀ z : ℂ, z.re ∈ Set.Icc d c → ‖cglRegularProduct χ P Y ρ z‖ ≤ B / (1 + ‖z‖ ^ 2) := by
+  exact cgl_regular_product_strip_bound_closed hq χ hχ P hP' hY hρ hd hr.le hM hbound
 
 /-- Move the vertical gamma integral between two nonzero lines through a strip
 with a quadratic bound for the regularized integrand. -/

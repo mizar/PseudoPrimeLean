@@ -11,6 +11,7 @@ public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import PseudoPrime.AnalyticNumberTheory.Gamma.GrowthElementary
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.Growth
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.VerticalGrowth
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
 # Boundedness of partial Dirichlet character sums
@@ -345,6 +346,118 @@ theorem charPartialSumIndicator_eq_of_lt {N : ℕ} [NeZero N] {ψ : DirichletCha
   unfold charPartialSumIndicator
   rw [ite_eq_right (not_le.mpr ht)]
 
+/-- Above the cutoff at one, translating the partial-sum indicator by the modulus leaves it
+unchanged for a nonprincipal character. The natural floor translates by the same modulus. -/
+private theorem charPartialSumIndicator_add_period {N : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ N}
+    (hψ : ψ ≠ 1) {t : ℝ} (ht : 1 < t) :
+    charPartialSumIndicator ψ (t + N) = charPartialSumIndicator ψ t := by
+  have hshift : 1 < t + N := ht.trans_le (le_add_of_nonneg_right (Nat.cast_nonneg N))
+  rw [charPartialSumIndicator_eq_of_lt hshift, charPartialSumIndicator_eq_of_lt ht,
+    Nat.floor_add_natCast (zero_le_one.trans ht.le), character_sum_periodic hψ]
+
+/-- Measurability and the uniform modulus bound give integrability on every bounded interval. -/
+private theorem intervalIntegrable_charPartialSum {N : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ N}
+    (hψ : ψ ≠ 1) (a b : ℝ) :
+    IntervalIntegrable (charPartialSumIndicator ψ) MeasureTheory.volume a b := by
+  rw [intervalIntegrable_iff]
+  have hfinite : MeasureTheory.volume (Set.uIoc a b) < ⊤ :=
+    (MeasureTheory.measure_mono Set.uIoc_subset_uIcc).trans_lt isCompact_uIcc.measure_lt_top
+  exact
+    (MeasureTheory.integrableOn_const (C := (N : ℝ)) hfinite.ne (by finiteness)).mono'
+      (measurable_charPartialSumIndicator ψ).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun t ↦ norm_charPartialSumIndicator_le hψ t)
+
+/-- The primitive based at one of a centered partial sum is periodic above one if the centered
+integral over the first period vanishes. The value at the cutoff does not affect the integrals. -/
+private theorem charPartialSum_primitive_add_period {N : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ N}
+    (hψ : ψ ≠ 1) {m : ℂ}
+    (hmean : (∫ t in (1 : ℝ)..1 + (N : ℝ), charPartialSumIndicator ψ t - m) = 0) {b : ℝ}
+    (hb : 1 ≤ b) :
+    (∫ t in (1 : ℝ)..b + (N : ℝ), charPartialSumIndicator ψ t - m) =
+      ∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m := by
+  let f := fun t ↦ charPartialSumIndicator ψ t - m
+  have hi (a b : ℝ) : IntervalIntegrable f MeasureTheory.volume a b :=
+    (intervalIntegrable_charPartialSum hψ a b).sub intervalIntegrable_const
+  change (∫ t in (1 : ℝ)..b + (N : ℝ), f t) = ∫ t in (1 : ℝ)..b, f t
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi 1 (1 + N)) (hi (1 + N) (b + N)), hmean,
+    zero_add, ← intervalIntegral.integral_comp_add_right]
+  apply intervalIntegral.integral_congr_Ioo_of_le hb
+  intro t ht
+  exact congrArg (fun z ↦ z - m) (charPartialSumIndicator_add_period hψ ht.1)
+
+/-- A centered primitive with zero integral over the first period is bounded by the pointwise
+norm bound times one period. Reduce the upper endpoint by whole periods before estimating. -/
+private theorem norm_charPartialSum_primitive_le {N : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ N}
+    (hψ : ψ ≠ 1) {m : ℂ} {b : ℝ} (hb : 1 ≤ b)
+    (hmean : (∫ t in (1 : ℝ)..1 + (N : ℝ), charPartialSumIndicator ψ t - m) = 0) :
+    ‖∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m‖ ≤ (N + ‖m‖) * N := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N)
+  let k := ⌊(b - 1) / (N : ℝ)⌋₊
+  let r := b - (k : ℝ) * N
+  have hk : (k : ℝ) ≤ (b - 1) / N := Nat.floor_le (div_nonneg (sub_nonneg.mpr hb) hN.le)
+  have hk' : (b - 1) / N < (k : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hr : 1 ≤ r := by
+    dsimp only [r]
+    linarith only [(le_div_iff₀ hN).mp hk]
+  have hr' : r < 1 + N := by
+    dsimp only [r]
+    have h := (div_lt_iff₀ hN).mp hk'
+    linarith only [h, add_mul (k : ℝ) 1 (N : ℝ), one_mul (N : ℝ)]
+  have hreduce (j : ℕ) :
+    (∫ t in (1 : ℝ)..r + (j : ℝ) * N, charPartialSumIndicator ψ t - m) =
+      ∫ t in (1 : ℝ)..r, charPartialSumIndicator ψ t - m := by
+    induction j with
+    | zero => rw [Nat.cast_zero, zero_mul, add_zero]
+    | succ j ih =>
+      rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc,
+        charPartialSum_primitive_add_period hψ hmean
+          (hr.trans (le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg j) hN.le))),
+        ih]
+  have heq : r + (k : ℝ) * N = b := sub_add_cancel _ _
+  rw [← heq, hreduce]
+  refine
+    (intervalIntegral.norm_integral_le_of_norm_le_const
+          (fun t _ ↦
+            (norm_sub_le _ _).trans
+              (add_le_add (norm_charPartialSumIndicator_le hψ t) le_rfl))).trans
+      ?_
+  rw [abs_of_nonneg (sub_nonneg.mpr hr)]
+  exact mul_le_mul_of_nonneg_left (by linarith only [hr']) (add_nonneg hN.le (norm_nonneg _))
+
+/-- A nonprincipal character of modulus `N` admits a centering constant of norm at most `N`
+such that the primitive of the centered partial-sum indicator, based at one, has norm at most
+`2 * N ^ 2` above one. Take the average over the first period to obtain a bounded primitive
+for a second Abel summation. -/
+theorem exists_bounded_charPartialSum_primitive {N : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ N}
+    (hψ : ψ ≠ 1) :
+    ∃ m : ℂ,
+      ‖m‖ ≤ N ∧
+        ∀ b : ℝ,
+          1 ≤ b → ‖∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m‖ ≤ 2 * (N : ℝ) ^ 2 := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N)
+  let A := ∫ t in (1 : ℝ)..1 + (N : ℝ), charPartialSumIndicator ψ t
+  let m := (N : ℝ)⁻¹ • A
+  have hA : ‖A‖ ≤ (N : ℝ) * N := by
+    have h :=
+      intervalIntegral.norm_integral_le_of_norm_le_const (a := 1) (b := 1 + (N : ℝ))
+        (fun t _ ↦ norm_charPartialSumIndicator_le hψ t)
+    simpa only [add_sub_cancel_left, abs_of_nonneg hN.le] using h
+  have hm : ‖m‖ ≤ N := by
+    change ‖(N : ℝ)⁻¹ • A‖ ≤ N
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr hN.le)]
+    exact
+      (mul_le_mul_of_nonneg_left hA (inv_nonneg.mpr hN.le)).trans_eq (inv_mul_cancel_left₀ hN.ne' _)
+  have hint := intervalIntegrable_charPartialSum hψ 1 (1 + N)
+  have hmean : (∫ t in (1 : ℝ)..1 + (N : ℝ), charPartialSumIndicator ψ t - m) = 0 := by
+    rw [intervalIntegral.integral_sub hint intervalIntegrable_const,
+      intervalIntegral.integral_const, add_sub_cancel_left]
+    change A - (N : ℝ) • ((N : ℝ)⁻¹ • A) = 0
+    rw [smul_smul, mul_inv_cancel₀ hN.ne', one_smul, sub_self]
+  refine ⟨m, hm, fun b hb ↦ (norm_charPartialSum_primitive_le hψ hb hmean).trans ?_⟩
+  calc
+    (N + ‖m‖) * N ≤ (N + N) * N := mul_le_mul_of_nonneg_right (add_le_add le_rfl hm) hN.le
+    _ = 2 * (N : ℝ) ^ 2 := by ring
+
 /-- For a nontrivial character, the indicator is locally integrable on the positive
 real axis. Measurability and its constant norm bound give integrability on every
 compact set of finite measure. This supplies the Mellin holomorphicity criterion. -/
@@ -577,6 +690,314 @@ theorem L_eq_mul_abelIntegral_of_re_pos {N : ℕ} [NeZero N] (hN1 : 1 < N)
       z hz
     exact lFunction_eq_mul_charAbelIntegral hN1 hψ hz
   exact hf.eqOn_of_preconnected_of_eventuallyEq hg hUconn h0 hfg hs
+
+/-- The partial-sum indicator is right-continuous above one, since the natural floor is constant
+between a point and the next integer. -/
+private theorem continuousWithin_partialSum_right {N : ℕ} [NeZero N] (ψ : DirichletCharacter ℂ N)
+    {x : ℝ} (hx : 1 < x) : ContinuousWithinAt (charPartialSumIndicator ψ) (Set.Ici x) x := by
+  apply continuousWithinAt_const.congr_of_eventuallyEq _ rfl
+  have hnear : Set.Iio ((⌊x⌋₊ : ℝ) + 1) ∈ nhdsWithin x (Set.Ici x) :=
+    mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (Nat.lt_floor_add_one x))
+  filter_upwards [self_mem_nhdsWithin, hnear] with y hy hy'
+  have hyx : 1 < y := hx.trans_le hy
+  have hfloor : ⌊y⌋₊ = ⌊x⌋₊ :=
+    (Nat.floor_eq_iff (zero_le_one.trans hyx.le)).mpr
+      ⟨(Nat.floor_le (zero_le_one.trans hx.le)).trans hy, hy'⟩
+  rw [charPartialSumIndicator_eq_of_lt hx, charPartialSumIndicator_eq_of_lt hyx, hfloor]
+
+/-- The centered primitive has right derivative equal to the centered indicator above one.
+Use the right-continuous value of the indicator at jumps. -/
+private theorem centeredPrimitive_hasDeriv_right {N : ℕ} [NeZero N] (ψ : DirichletCharacter ℂ N)
+    {x : ℝ} (hx : 1 < x) (m : ℂ)
+    (hi : IntervalIntegrable (fun t ↦ charPartialSumIndicator ψ t - m) MeasureTheory.volume 1 x) :
+    HasDerivWithinAt (fun b : ℝ ↦ ∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m)
+      (charPartialSumIndicator ψ x - m) (Set.Ioi x) x := by
+  have hc := (continuousWithin_partialSum_right ψ hx).sub (continuousWithinAt_const (b := m))
+  have hm :
+    StronglyMeasurableAtFilter (fun t ↦ charPartialSumIndicator ψ t - m) (nhdsWithin x (Set.Ioi x))
+      MeasureTheory.volume :=
+    ((measurable_charPartialSumIndicator ψ).sub
+        (measurable_const (a := m))).stronglyMeasurable.stronglyMeasurableAtFilter
+  exact
+    (intervalIntegral.integral_hasDerivWithinAt_right hi (s := Set.Ici x) hm
+          (hc.mono Set.Ioi_subset_Ici_self)).mono
+      Set.Ioi_subset_Ici_self
+
+/-- Integrate a differentiable weight against the centered partial sum on a finite interval.
+The right derivative suffices at jumps of the partial sum. -/
+private theorem centeredPartialSum_integral_mul {N : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ N}
+    (m : ℂ) {b : ℝ} (hb : 1 ≤ b) {w w' : ℝ → ℂ} (hw : ContinuousOn w (Set.Icc 1 b))
+    (hd : ∀ x ∈ Set.Ioo 1 b, HasDerivAt w (w' x) x)
+    (hw' : IntervalIntegrable w' MeasureTheory.volume 1 b)
+    (hi :
+      ∀ a b : ℝ,
+        IntervalIntegrable (fun t ↦ charPartialSumIndicator ψ t - m) MeasureTheory.volume a b) :
+    (∫ t in (1 : ℝ)..b, w t * (charPartialSumIndicator ψ t - m)) =
+      w b * (∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m) -
+        ∫ x in (1 : ℝ)..b, w' x * (∫ t in (1 : ℝ)..x, charPartialSumIndicator ψ t - m) := by
+  have hwc : ContinuousOn w (Set.uIcc 1 b) := by simpa only [Set.uIcc_of_le hb] using hw
+  have hvc := (intervalIntegral.continuous_primitive hi 1).continuousOn (s := Set.uIcc 1 b)
+  have hwd (x : ℝ) (hx : x ∈ Set.Ioo (min 1 b) (max 1 b)) :
+    HasDerivWithinAt w (w' x) (Set.Ioi x) x :=
+    (hd x (by simpa only [min_eq_left hb, max_eq_right hb] using hx)).hasDerivWithinAt
+  have hvd (x : ℝ) (hx : x ∈ Set.Ioo (min 1 b) (max 1 b)) :=
+    centeredPrimitive_hasDeriv_right ψ (by simpa only [min_eq_left hb] using hx.1) m (hi 1 x)
+  simpa only [intervalIntegral.integral_same, mul_zero, sub_zero] using
+    intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDeriv_right hwc hvc hwd hvd hw' (hi 1 b)
+
+/-- Apply finite-interval integration by parts to a nonzero complex exponent. The primitive
+vanishes at one, leaving the upper endpoint term and the integral with exponent decreased by one. -/
+private theorem centeredPartialSum_integral_cpow {N : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ N}
+    (m a : ℂ) (ha : a ≠ 0) {b : ℝ} (hb : 1 ≤ b)
+    (hi :
+      ∀ x y : ℝ,
+        IntervalIntegrable (fun t ↦ charPartialSumIndicator ψ t - m) MeasureTheory.volume x y) :
+    (∫ t in (1 : ℝ)..b, (t : ℂ) ^ a * (charPartialSumIndicator ψ t - m)) =
+      (b : ℂ) ^ a * (∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m) -
+        a *
+          ∫ x in (1 : ℝ)..b,
+            (x : ℂ) ^ (a - 1) * (∫ t in (1 : ℝ)..x, charPartialSumIndicator ψ t - m) := by
+  have hc (r : ℂ) : ContinuousOn (fun t : ℝ ↦ (t : ℂ) ^ r) (Set.Icc 1 b) := by
+    intro x hx
+    exact
+      (Complex.continuousAt_ofReal_cpow_const x r
+          (Or.inr (ne_of_gt (zero_lt_one.trans_le hx.1)))).continuousWithinAt
+  have hd (x : ℝ) (hx : x ∈ Set.Ioo 1 b) :=
+    hasDerivAt_ofReal_cpow_const (ne_of_gt (zero_lt_one.trans hx.1)) ha
+  have hw' : IntervalIntegrable (fun x : ℝ ↦ a * (x : ℂ) ^ (a - 1)) MeasureTheory.volume 1 b :=
+    (continuousOn_const.mul (hc (a - 1))).intervalIntegrable_of_Icc hb
+  rw [centeredPartialSum_integral_mul m hb (hc a) hd hw' hi]
+  simp only [mul_assoc, intervalIntegral.integral_const_mul]
+
+/-- Extend the weighted integration by parts identity to infinity when both integrals converge.
+A bounded centered primitive and a negative real exponent make the upper endpoint term vanish. -/
+private theorem centeredPartialSum_integral_Ioi_cpow {N : ℕ} [NeZero N] {ψ : DirichletCharacter ℂ N}
+    (m a : ℂ) (ha : a.re < 0) {B : ℝ}
+    (hbound : ∀ b : ℝ, 1 ≤ b → ‖∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m‖ ≤ B)
+    (hi :
+      ∀ x y : ℝ,
+        IntervalIntegrable (fun t ↦ charPartialSumIndicator ψ t - m) MeasureTheory.volume x y)
+    (hleft :
+      MeasureTheory.IntegrableOn (fun t : ℝ ↦ (t : ℂ) ^ a * (charPartialSumIndicator ψ t - m))
+        (Set.Ioi 1))
+    (hright :
+      MeasureTheory.IntegrableOn
+        (fun x : ℝ ↦ (x : ℂ) ^ (a - 1) * (∫ t in (1 : ℝ)..x, charPartialSumIndicator ψ t - m))
+        (Set.Ioi 1)) :
+    (∫ t in Set.Ioi (1 : ℝ), (t : ℂ) ^ a * (charPartialSumIndicator ψ t - m)) =
+      -a *
+        ∫ x in Set.Ioi (1 : ℝ),
+          (x : ℂ) ^ (a - 1) * (∫ t in (1 : ℝ)..x, charPartialSumIndicator ψ t - m) := by
+  have ha₀ : a ≠ 0 := fun he ↦ (he ▸ ha).false
+  have hlim :
+    Filter.Tendsto (fun b : ℝ ↦ (b : ℂ) ^ a * (∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m))
+      Filter.atTop (nhds 0) := by
+    refine squeeze_zero_norm' (a := fun b : ℝ ↦ b ^ a.re * B) ?_ ?_
+    · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with b hb
+      rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans_le hb)]
+      exact mul_le_mul_of_nonneg_left (hbound b hb) (Real.rpow_nonneg (zero_le_one.trans hb) _)
+    · simpa only [neg_neg, zero_mul] using (tendsto_rpow_neg_atTop (neg_pos.mpr ha)).mul_const B
+  have hl := MeasureTheory.intervalIntegral_tendsto_integral_Ioi 1 hleft Filter.tendsto_id
+  have hr := MeasureTheory.intervalIntegral_tendsto_integral_Ioi 1 hright Filter.tendsto_id
+  have he :=
+    (hlim.sub (hr.const_mul a)).congr'
+      (by
+        filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with b hb
+        exact (centeredPartialSum_integral_cpow m a ha₀ hb hi).symm)
+  simpa only [zero_sub, neg_mul] using tendsto_nhds_unique hl he
+
+/-- A bounded measurable factor preserves integrability of a complex power above one
+when the exponent has real part less than minus one. -/
+private theorem integrableOn_cpow_mul_bounded {f : ℝ → ℂ}
+    (hf : MeasureTheory.AEStronglyMeasurable f (MeasureTheory.volume.restrict (Set.Ioi 1))) {r : ℂ}
+    (hr : r.re < -1) {C : ℝ} (hC : ∀ x : ℝ, 1 < x → ‖f x‖ ≤ C) :
+    MeasureTheory.IntegrableOn (fun x : ℝ ↦ (x : ℂ) ^ r * f x) (Set.Ioi 1) := by
+  have hp := integrableOn_Ioi_cpow_of_lt hr (c := 1) zero_lt_one
+  refine
+    ((integrableOn_Ioi_rpow_of_lt hr (c := 1) zero_lt_one).mul_const C).mono'
+      (hp.aestronglyMeasurable.mul hf) ?_
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with x hx
+  rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans hx)]
+  exact mul_le_mul_of_nonneg_left (hC x hx) (Real.rpow_nonneg (zero_lt_one.trans hx).le _)
+
+private theorem L_eq_second_abelIntegral_of_re_pos {N : ℕ} [NeZero N] (hN : 1 < N)
+    {ψ : DirichletCharacter ℂ N} (hψ : ψ ≠ 1) {s : ℂ} (hs : 0 < s.re) {m : ℂ} {B : ℝ}
+    (hbound : ∀ b : ℝ, 1 ≤ b → ‖∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m‖ ≤ B) :
+    ψ.LFunction s =
+      m +
+        s * (s + 1) *
+          ∫ x in Set.Ioi (1 : ℝ),
+            (x : ℂ) ^ (-s - 1 - 1) * (∫ t in (1 : ℝ)..x, charPartialSumIndicator ψ t - m) := by
+  have hi (x y : ℝ) :
+    IntervalIntegrable (fun t ↦ charPartialSumIndicator ψ t - m) MeasureTheory.volume x y :=
+    (intervalIntegrable_charPartialSum hψ x y).sub intervalIntegrable_const
+  let a := -s - 1
+  let f := fun t ↦ charPartialSumIndicator ψ t - m
+  let P := fun x : ℝ ↦ ∫ t in (1 : ℝ)..x, f t
+  have ha : a.re < -1 := by
+    dsimp only [a, Complex.sub_re, Complex.neg_re, Complex.one_re]
+    linarith only [hs]
+  have ha' : (a - 1).re < -1 := by
+    rw [Complex.sub_re, Complex.one_re]
+    linarith only [ha]
+  have hleft : MeasureTheory.IntegrableOn (fun x : ℝ ↦ (x : ℂ) ^ a * f x) (Set.Ioi 1) :=
+    integrableOn_cpow_mul_bounded
+      (((measurable_charPartialSumIndicator ψ).sub measurable_const).aestronglyMeasurable) ha
+      (fun x _ ↦
+        (norm_sub_le _ _).trans (add_le_add (norm_charPartialSumIndicator_le hψ x) (le_refl ‖m‖)))
+  have hright : MeasureTheory.IntegrableOn (fun x : ℝ ↦ (x : ℂ) ^ (a - 1) * P x) (Set.Ioi 1) :=
+    integrableOn_cpow_mul_bounded (intervalIntegral.continuous_primitive hi 1).aestronglyMeasurable
+      ha' (fun b hb ↦ hbound b hb.le)
+  have hparts :=
+    centeredPartialSum_integral_Ioi_cpow m a (ha.trans (by norm_num only)) hbound hi hleft hright
+  have hpow := integrableOn_Ioi_cpow_of_lt ha (c := 1) zero_lt_one
+  have hmean : (∫ x in Set.Ioi (1 : ℝ), (x : ℂ) ^ a * m) = s⁻¹ * m := by
+    rw [MeasureTheory.integral_mul_const, integral_Ioi_cpow_of_lt ha zero_lt_one,
+      Complex.ofReal_one, Complex.one_cpow]
+    change -(1 : ℂ) / (-s - 1 + 1) * m = _
+    rw [sub_add_cancel, div_neg, neg_div, neg_neg, one_div]
+  rw [L_eq_mul_abelIntegral_of_re_pos hN hψ hs]
+  have hsplit :
+    (∫ t in Set.Ioi (1 : ℝ), (t : ℂ) ^ (-s - 1) * ∑ k ∈ Finset.Icc 1 ⌊t⌋₊, ψ k) =
+      ∫ t in Set.Ioi (1 : ℝ), ((t : ℂ) ^ a * f t + (t : ℂ) ^ a * m) := by
+    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+    intro t ht
+    dsimp only [a, f]
+    rw [← mul_add]
+    rw [sub_add_cancel, charPartialSumIndicator_eq_of_lt ht]
+  rw [hsplit, MeasureTheory.integral_add hleft (hpow.mul_const m), hmean, hparts]
+  have hs₀ : s ≠ 0 := fun he ↦ (he ▸ hs).false
+  dsimp only [a, P, f]
+  rw [mul_add, ← mul_assoc s s⁻¹, mul_inv_cancel₀ hs₀, one_mul, ← mul_assoc, neg_sub,
+    sub_neg_eq_add, add_comm 1 s, add_comm]
+
+/-- The second Abel formula extends to real parts greater than minus one. The bounded primitive
+is zero below one after truncation, so its Mellin transform is holomorphic on the needed
+half-plane and agrees with the integral above one. -/
+theorem L_eq_second_abelIntegral {N : ℕ} [NeZero N] (hN : 1 < N) {ψ : DirichletCharacter ℂ N}
+    (hψ : ψ ≠ 1) {s : ℂ} (hs : -1 < s.re) {m : ℂ} {B : ℝ}
+    (hbound : ∀ b : ℝ, 1 ≤ b → ‖∫ t in (1 : ℝ)..b, charPartialSumIndicator ψ t - m‖ ≤ B) :
+    ψ.LFunction s =
+      m +
+        s * (s + 1) *
+          ∫ x in Set.Ioi (1 : ℝ),
+            (x : ℂ) ^ (-s - 1 - 1) * (∫ t in (1 : ℝ)..x, charPartialSumIndicator ψ t - m) := by
+  have hi (x y : ℝ) :
+    IntervalIntegrable (fun t ↦ charPartialSumIndicator ψ t - m) MeasureTheory.volume x y :=
+    (intervalIntegrable_charPartialSum hψ x y).sub intervalIntegrable_const
+  let P := fun x : ℝ ↦ ∫ t in (1 : ℝ)..max 1 x, charPartialSumIndicator ψ t - m
+  have hPc : Continuous P :=
+    (intervalIntegral.continuous_primitive hi 1).comp (continuous_const.max continuous_id)
+  have hPzero {x : ℝ} (hx : x ≤ 1) : P x = 0 := by
+    simp only [P, max_eq_left hx, intervalIntegral.integral_same]
+  have hPbig : P =O[Filter.atTop] fun x : ℝ ↦ x ^ (-(0 : ℝ)) := by
+    apply Asymptotics.IsBigO.of_bound B
+    filter_upwards with x
+    simpa only [neg_zero, Real.rpow_zero, norm_one, mul_one] using
+      hbound (max 1 x) (le_max_left 1 x)
+  have hPsmall (b : ℝ) : P =O[nhdsWithin (0 : ℝ) (Set.Ioi (0 : ℝ))] fun x : ℝ ↦ x ^ (-b) := by
+    have hz : P =ᶠ[nhdsWithin (0 : ℝ) (Set.Ioi (0 : ℝ))] 0 := by
+      filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds zero_lt_one)] with x hx
+      exact hPzero hx.le
+    exact hz.trans_isBigO (Asymptotics.isBigO_zero _ _)
+  have hdiff {w : ℂ} (hw : w.re < 0) : DifferentiableAt ℂ (mellin P) w :=
+    mellin_differentiableAt_of_isBigO_rpow (hPc.locallyIntegrable.locallyIntegrableOn (Set.Ioi 0))
+      hPbig (by simpa only using hw) (hPsmall (w.re - 1)) (sub_lt_self w.re zero_lt_one)
+  have htransform (z : ℂ) :
+    mellin P (-z - 1) =
+      ∫ x in Set.Ioi (1 : ℝ),
+        (x : ℂ) ^ (-z - 1 - 1) * (∫ t in (1 : ℝ)..x, charPartialSumIndicator ψ t - m) := by
+    unfold mellin
+    have hh (x : ℝ) (hx : x ∈ Set.Ioi (0 : ℝ) \ Set.Ioi 1) : (x : ℂ) ^ (-z - 1 - 1) • P x = 0 := by
+      rw [hPzero (le_of_not_gt hx.2), smul_zero]
+    calc
+      _ = ∫ x in Set.Ioi (1 : ℝ), (x : ℂ) ^ (-z - 1 - 1) • P x :=
+        MeasureTheory.setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
+          (Set.Ioi_subset_Ioi (show (0 : ℝ) ≤ 1 from zero_le_one)) hh
+      _ = _ := by
+        apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+        intro x hx
+        simp only [smul_eq_mul, P, max_eq_right (show (1 : ℝ) ≤ x from hx.le)]
+  let U : Set ℂ := {z | -1 < z.re}
+  have hU : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
+  have hUc : IsPreconnected U :=
+    (convex_halfSpace_gt (show IsLinearMap ℝ Complex.re from ⟨Complex.add_re, Complex.smul_re⟩)
+        (-1)).isPreconnected
+  let F := fun z : ℂ ↦ m + z * (z + 1) * mellin P (-z - 1)
+  have hF : AnalyticOnNhd ℂ F U := by
+    apply DifferentiableOn.analyticOnNhd _ hU
+    intro z hz
+    have hw : (-z - 1).re < 0 := by
+      change -1 < z.re at hz
+      rw [Complex.sub_re, Complex.neg_re, Complex.one_re]
+      linarith only [hz]
+    have hz₁ : DifferentiableAt ℂ (fun z : ℂ ↦ -z - 1) z :=
+      differentiableAt_id.neg.sub (differentiableAt_const 1)
+    have hz₂ : DifferentiableAt ℂ (fun z : ℂ ↦ mellin P (-z - 1)) z := by
+      change DifferentiableAt ℂ (mellin P ∘ (fun z : ℂ ↦ -z - 1)) z
+      exact (hdiff hw).comp z hz₁
+    have hz₃ : DifferentiableAt ℂ (fun z : ℂ ↦ z * (z + 1)) z :=
+      differentiableAt_id.mul (differentiableAt_id.add (differentiableAt_const 1))
+    exact ((differentiableAt_const m).add (hz₃.mul hz₂)).differentiableWithinAt
+  have hL := (DirichletCharacter.differentiable_LFunction hψ).differentiableOn.analyticOnNhd hU
+  have hEq : ψ.LFunction =ᶠ[nhds (1 : ℂ)] F := by
+    have hpos : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const Complex.continuous_re
+    filter_upwards [hpos.mem_nhds
+        (show 0 < (1 : ℂ).re by
+          rw [Complex.one_re]; exact zero_lt_one)] with
+      z hz
+    change ψ.LFunction z = m + z * (z + 1) * mellin P (-z - 1)
+    rw [htransform]
+    exact L_eq_second_abelIntegral_of_re_pos hN hψ hz hbound
+  have h1 : (1 : ℂ) ∈ U := by
+    change -1 < (1 : ℂ).re
+    rw [Complex.one_re]
+    norm_num only
+  calc
+    ψ.LFunction s = F s := hL.eqOn_of_preconnected_of_eventuallyEq hF hUc h1 hEq hs
+    _ = _ := by
+      change m + s * (s + 1) * mellin P (-s - 1) = _
+      rw [htransform]
+
+/-- Bound the L-value of a nonprincipal character of modulus `N` on the closed right half-plane.
+The centering constant contributes at most `N`. The remaining integral contributes at most
+`2 * N ^ 2` times the two factors from Abel summation, including on the imaginary axis. -/
+theorem norm_lFunction_le_second_abel {N : ℕ} [NeZero N] (hN : 1 < N) {ψ : DirichletCharacter ℂ N}
+    (hψ : ψ ≠ 1) {s : ℂ} (hs : 0 ≤ s.re) :
+    ‖ψ.LFunction s‖ ≤ N + ‖s‖ * ‖s + 1‖ * (2 * (N : ℝ) ^ 2) := by
+  obtain ⟨m, hm, hp⟩ := exists_bounded_charPartialSum_primitive hψ
+  have hi (x y : ℝ) :
+    IntervalIntegrable (fun t ↦ charPartialSumIndicator ψ t - m) MeasureTheory.volume x y :=
+    (intervalIntegrable_charPartialSum hψ x y).sub intervalIntegrable_const
+  let P := fun x : ℝ ↦ ∫ t in (1 : ℝ)..x, charPartialSumIndicator ψ t - m
+  let f := fun x : ℝ ↦ (x : ℂ) ^ (-s - 1 - 1) * P x
+  let B : ℝ := 2 * (N : ℝ) ^ 2
+  have hr : (-s - 1 - 1).re ≤ (-2 : ℝ) := by
+    simp only [Complex.sub_re, Complex.neg_re, Complex.one_re]
+    linarith only [hs]
+  have hf : MeasureTheory.IntegrableOn f (Set.Ioi 1) :=
+    integrableOn_cpow_mul_bounded (intervalIntegral.continuous_primitive hi 1).aestronglyMeasurable
+      (hr.trans_lt (by norm_num only)) (fun x hx ↦ hp x hx.le)
+  have hd := integrableOn_Ioi_rpow_of_lt (a := -2) (c := 1) (by norm_num only) zero_lt_one
+  have hmajor (x : ℝ) (hx : x ∈ Set.Ioi 1) : ‖f x‖ ≤ x ^ (-2 : ℝ) * B := by
+    change 1 < x at hx
+    dsimp only [f]
+    rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans hx)]
+    exact
+      mul_le_mul (Real.rpow_le_rpow_of_exponent_le hx.le hr) (hp x hx.le) (norm_nonneg _)
+        (Real.rpow_nonneg (zero_lt_one.trans hx).le _)
+  have hint : ‖∫ x in Set.Ioi (1 : ℝ), f x‖ ≤ B := by
+    have hmono :=
+      MeasureTheory.setIntegral_mono_on hf.norm (hd.mul_const B) measurableSet_Ioi hmajor
+    refine (MeasureTheory.norm_integral_le_integral_norm _).trans (hmono.trans_eq ?_)
+    rw [MeasureTheory.integral_mul_const, integral_Ioi_rpow_of_lt (by norm_num only) zero_lt_one,
+      Real.one_rpow]
+    norm_num only [show (-2 : ℝ) + 1 = -1 by norm_num only, neg_div_neg_eq, div_one, one_mul]
+  rw [L_eq_second_abelIntegral hN hψ ((show (-1 : ℝ) < 0 by norm_num only).trans_le hs) hp]
+  change ‖m + s * (s + 1) * (∫ x in Set.Ioi (1 : ℝ), f x)‖ ≤ _
+  refine (norm_add_le _ _).trans (add_le_add hm ?_)
+  rw [norm_mul, norm_mul]
+  exact mul_le_mul_of_nonneg_left hint (mul_nonneg (norm_nonneg _) (norm_nonneg _))
 
 /-- **the growth bound**: the crude growth bound `|L(s, ψ)| ≤ N |s| / Re s` for `Re s > 0`, obtained
 by bounding `I(s)` via
