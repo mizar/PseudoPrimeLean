@@ -9,6 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -199,6 +200,37 @@ public theorem middle_signed_boundary_0503 (hRH : RiemannHypothesis) {s W w κ v
         apply div_le_div_of_nonneg_right _ (by linarith only [hπ])
         nlinarith only [mul_le_mul_of_nonneg_left hlogs hs₀.le]
       _ ≤ ((109 / 125) * s ^ 2) / (201 / 8) :=
+        div_le_div_of_nonneg_left (by positivity) (by norm_num only) hπ
+      _ = _ := by ring
+  · have hprod := mul_le_mul hκ hv hv0 (by norm_num only : (0 : ℝ) ≤ 7 / 1000)
+    norm_num only at hprod ⊢
+    linarith only [hw, hprod]
+
+/-- On the K141 interval through 24, the sharper logarithm bound reduces
+the signed boundary loss to 0.04999 times the squared half-logarithm. -/
+public theorem middle_signed_boundary_04999 (hRH : RiemannHypothesis) {s W w κ v : ℝ} (hs : 20 ≤ s)
+    (hs' : s ≤ 24) (hw0 : 0 ≤ w) (hw : w ≤ 903 / 10000) (hκ0 : 0 ≤ κ) (hκ : κ ≤ 7 / 1000)
+    (hv0 : 0 ≤ v) (hv : v ≤ 14677708930678733 / 10 ^ 18) (hW : W = w / Real.sqrt (Real.exp s)) :
+    -(4999 / 100000) * (s / 2) ^ 2 ≤
+      4 * (W * (Chebyshev.psi (Real.exp s) - Real.exp s + Real.log (2 * Real.pi))) -
+        4 * κ * ((s + 7 / 2) ^ 2 / 24 * v) := by
+  apply middle_signed_boundary_of_profile hRH hs hw0 hκ0 hv0 (c := 8676 / 251250) _ _ hW
+  · have hs₀ : 0 < s := by linarith only [hs]
+    have hlog24 : (1986 / 625 : ℝ) ≤ Real.log 24 := by
+      rw [show (24 : ℝ) = 3 * 2 ^ 3 by norm_num only,
+        Real.log_mul (by norm_num only) (by norm_num only), Real.log_pow]
+      linarith only [Real.log_two_gt_d9, Real.log_three_gt_d9]
+    have hexp : Real.exp 1 ≤ s := Real.exp_one_lt_three.le.trans (by linarith only [hs])
+    have hm :=
+      Real.log_div_self_antitoneOn (Set.mem_Ici.mpr hexp) (Set.mem_Ici.mpr (hexp.trans hs')) hs'
+    have ha : (331 / 2500 : ℝ) ≤ Real.log 24 / 24 := by linarith only [hlog24]
+    have hlogs : (331 / 2500 : ℝ) * s ≤ Real.log s := (le_div_iff₀ hs₀).mp (ha.trans hm)
+    have hπ : (201 / 8 : ℝ) ≤ 8 * Real.pi := by linarith only [Real.pi_gt_d20]
+    calc
+      _ ≤ ((2169 / 2500) * s ^ 2) / (8 * Real.pi) := by
+        apply div_le_div_of_nonneg_right _ (by linarith only [hπ])
+        nlinarith only [mul_le_mul_of_nonneg_left hlogs hs₀.le]
+      _ ≤ ((2169 / 2500) * s ^ 2) / (201 / 8) :=
         div_le_div_of_nonneg_left (by positivity) (by norm_num only) hπ
       _ = _ := by ring
   · have hprod := mul_le_mul hκ hv hv0 (by norm_num only : (0 : ℝ) ≤ 7 / 1000)

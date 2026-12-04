@@ -148,6 +148,44 @@ public theorem middle_k141_scalar_of_pass
     (middle_k141_pair_zero_lower hGRH hn ho hu hprod hp hq hr hl hh hpass).trans
       (middle_k141_pair_zero_upper hGRH hn ho hu hprod hp hq hr hl hpass)
 
+/-- If all tested prime bases pass, the K141 explicit formula forces this
+scalar inequality between the lower and upper zero bounds. -/
+public theorem middle_k141_scalar_of_pass_adaptive
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {x : ℝ} (hl : 20 ≤ x)
+    (hh : x ≤ 25)
+    (hpass :
+      ∀ l : ℕ, l.Prime → (l : ℝ) ≤ Real.exp x → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    let a : ℝ := 2
+    let b : ℝ := 7 / 2
+    let z := x + b
+    let κ := (middleK141Norm : ℝ)
+    let B := middleK141Profile.map (Rat.castHom ℝ)
+    let M := (middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)
+    let P := middleLowerEndpointPoly B M (a - 1 / 2)
+    let E := middleEulerDecay B P κ a b (middleK141Scale : ℝ)
+    let G :=
+      k141GammaCap z -
+          κ *
+            (Real.exp (-(1 / 2) * z) * (middleK141Kernel.eval₂ (Rat.castHom ℝ) (a - 1 / 2)) ^ 2 /
+              (a - 1 / 2) ^ 32) -
+          κ *
+            (Real.exp (-(5 / 2) * z) * (middleK141Kernel.eval₂ (Rat.castHom ℝ) (-(1 / 2))) ^ 2 /
+              (-(1 / 2) : ℝ) ^ 32) +
+        1 / 10 ^ 6
+    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - k141BoundaryCost x * (x / 2) ^ 2 - 76739 / 10 ^ 6 +
+          Real.exp (-a * x) * E.eval x -
+        (2 * Real.log n) * (κ * Real.exp (-a * z)) * B.eval z -
+        3 * G ≤
+      3 / 8 * Real.log n + 3 * (30 / 10 ^ 6) -
+          6 * κ * (middleMassExtension middleK141Kernel 2 16 ((1 / 2 : ℝ) : ℂ)).re +
+        k141TailCap x := by
+  exact
+    (middle_k141_pair_zero_lower_adaptive hGRH hn ho hu hprod hp hq hr hl hh hpass).trans
+      (middle_k141_pair_zero_upper hGRH hn ho hu hprod hp hq hr hl hpass)
+
 /-- If all tested prime bases pass, the K156 explicit formula forces this
 scalar inequality between the lower and upper zero bounds. -/
 public theorem middle_k156_scalar_of_pass

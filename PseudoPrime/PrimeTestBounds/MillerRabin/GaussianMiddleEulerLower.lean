@@ -229,6 +229,39 @@ public theorem middle_k141_euler_lower (hRH : RiemannHypothesis) {x : ℝ} (hl :
   dsimp only [z, k, W, M, P] at *
   linarith only [h, hb, hg]
 
+/-- Use the sharper signed boundary cost on the K141 range through 24. -/
+public theorem middle_k141_euler_lower_through24 (hRH : RiemannHypothesis) {x : ℝ} (hl : 20 ≤ x)
+    (hu : x ≤ 24) (τ : ℕ → ℝ) (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3)
+    (hknown : ∀ m ≤ ⌊Real.exp x⌋₊, ArithmeticFunction.vonMangoldt m ≠ 0 → τ m = 3) :
+    let z := x + 7 / 2
+    let k := (middleK141Norm : ℝ) * Real.exp (-(((2 : ℚ) : ℝ)) * z)
+    let W :=
+      middlePrincipalWeight (middleK141Profile.map (Rat.castHom ℝ)) k z (((2 : ℚ) : ℝ) - 1 / 2)
+    let M := (middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)
+    let P :=
+      middleLowerEndpointPoly (middleK141Profile.map (Rat.castHom ℝ)) M (((2 : ℚ) : ℝ) - 1 / 2)
+    Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (4999 / 100000) * (x / 2) ^ 2 + k * P.eval z -
+        76739 / 10 ^ 6 ≤
+      ∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n) := by
+  intro z k W M P
+  have hκ0 : 0 ≤ (middleK141Norm : ℝ) := Rat.cast_nonneg.mpr (by decide +kernel)
+  have hκ : (middleK141Norm : ℝ) ≤ 7 / 1000 := by
+    norm_num only [middleK141Norm, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow]
+  have hx : 20 ≤ x := (by norm_num only : (20 : ℝ) ≤ 20).trans hl
+  have hW :=
+    principal_weight_at_cutoff middleK141Profile (middleK141Norm : ℝ) (((2 : ℚ) : ℝ)) (7 / 2) x
+  have he : (-(((2 : ℚ) : ℝ)) * (7 / 2)) = -(7) := by norm_num only [Rat.cast_div, Rat.cast_ofNat]
+  rw [he] at hW
+  have hw0 := mul_nonneg (mul_nonneg hκ0 (Real.exp_nonneg (-(7)))) middle_k141_comp_profile.2
+  have hb :=
+    middle_signed_boundary_04999 hRH hx hu hw0 middle_k141_cutoff_weight_le hκ0 hκ (v :=
+      14677708930678733 / 10 ^ 18) (by norm_num only) (by norm_num only) hW
+  have h := k141_euler_raw hRH hl (hu.trans (by norm_num only)) τ hτ hknown
+  have hg :=
+    lower_endpoint_group (middleK141Profile.map (Rat.castHom ℝ)) M k z (((2 : ℚ) : ℝ) - 1 / 2)
+  dsimp only [z, k, W, M, P] at *
+  linarith only [h, hb, hg]
+
 /-- On the K156 interval, the cutoff and variation terms cost at most
 `61/1000` times the squared half-logarithm in the Euler lower bound. -/
 public theorem middle_k156_euler_lower (hRH : RiemannHypothesis) {x : ℝ} (hl : 24 ≤ x)
@@ -308,6 +341,43 @@ private theorem euler_sub_reflected (B P : Polynomial ℝ) (τ : ℕ → ℝ) {�
     Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X]
   linarith only [hF, hR]
 
+/-- Insert the reflected Euler series for any certified forward boundary cost. -/
+private theorem k141_euler_reflected_of_lower {x β : ℝ} (hl : 20 ≤ x) (τ τr : ℕ → ℝ)
+    (hτr : ∀ m, |τr m| ≤ 3) :
+    let B := middleK141Profile.map (Rat.castHom ℝ)
+    let M := (middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)
+    let a := ((2 : ℚ) : ℝ)
+    let κ := (middleK141Norm : ℝ)
+    let z := x + 7 / 2
+    let W := middlePrincipalWeight B (κ * Real.exp (-a * z)) z (a - 1 / 2)
+    let P := middleLowerEndpointPoly B M (a - 1 / 2)
+    let E := middleEulerDecay B P κ a (7 / 2) (middleK141Scale : ℝ)
+    (Real.exp (x / 2) * (7215924929 / 10 ^ 10) - β * (x / 2) ^ 2 +
+            (κ * Real.exp (-a * z)) * P.eval z -
+          76739 / 10 ^ 6 ≤
+        ∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n)) →
+      (Real.exp (x / 2) * (7215924929 / 10 ^ 10) - β * (x / 2) ^ 2 - 76739 / 10 ^ 6) +
+          Real.exp (-a * x) * E.eval x ≤
+        (∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n)) -
+          |middleReflectedSum B τr κ a (7 / 2) x| := by
+  intro B M a κ z W P E h
+  have ha : 1 / 2 < a := by
+    dsimp only [a]; norm_num only [Rat.cast_div, Rat.cast_ofNat]
+  have hκ : 0 ≤ κ := Rat.cast_nonneg.mpr (by decide +kernel : 0 ≤ middleK141Norm)
+  have hz : (20 : ℝ) ≤ 7 / 2 + x := by linarith only [hl]
+  have he : -a * (7 / 2) = -(7) := by
+    dsimp only [a]
+    norm_num only [Rat.cast_div, Rat.cast_ofNat]
+  have hp : κ * Real.exp (-a * (7 / 2)) ≤ (middleK141Scale : ℝ) := by
+    rw [he]
+    exact middle_k141_scale_le
+  apply euler_sub_reflected B P τr ha hκ hp hτr
+  · intro t ht
+    exact middle_k141_tail_sign 0 (hz.trans ht)
+  · intro t ht
+    exact middle_k141_tail_sign 1 (hz.trans ht)
+  · linarith only [h]
+
 /-- The K141 Euler lower bound with the reflected series included in the decay
 polynomial, on the same cutoff interval under RH. -/
 public theorem middle_k141_euler_reflected (hRH : RiemannHypothesis) {x : ℝ} (hl : 20 ≤ x)
@@ -325,25 +395,61 @@ public theorem middle_k141_euler_reflected (hRH : RiemannHypothesis) {x : ℝ} (
         Real.exp (-a * x) * E.eval x ≤
       (∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n)) -
         |middleReflectedSum B τr κ a (7 / 2) x| := by
-  intro B M a κ z W P E
-  have ha : 1 / 2 < a := by
-    dsimp only [a]; norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  have hκ : 0 ≤ κ := Rat.cast_nonneg.mpr (by decide +kernel : 0 ≤ middleK141Norm)
-  have hz : (20 : ℝ) ≤ 7 / 2 + x := by linarith only [hl]
-  have he : -a * (7 / 2) = -(7) := by
-    dsimp only [a]
-    norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  have hp : κ * Real.exp (-a * (7 / 2)) ≤ (middleK141Scale : ℝ) := by
-    rw [he]
-    exact middle_k141_scale_le
-  apply euler_sub_reflected B P τr ha hκ hp hτr
-  · intro t ht
-    exact middle_k141_tail_sign 0 (hz.trans ht)
-  · intro t ht
-    exact middle_k141_tail_sign 1 (hz.trans ht)
-  · have h := middle_k141_euler_lower hRH hl hu τ hτ hknown
-    dsimp only [W, P, B, M, κ, z, a] at *
-    linarith only [h]
+  exact k141_euler_reflected_of_lower hl τ τr hτr (middle_k141_euler_lower hRH hl hu τ hτ hknown)
+
+/-- Retain the sharper signed boundary cost in the reflected K141 Euler sum through 24. -/
+public theorem middle_k141_euler_reflected_through24 (hRH : RiemannHypothesis) {x : ℝ} (hl : 20 ≤ x)
+    (hu : x ≤ 24) (τ τr : ℕ → ℝ) (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3) (hτr : ∀ m, |τr m| ≤ 3)
+    (hknown : ∀ m ≤ ⌊Real.exp x⌋₊, ArithmeticFunction.vonMangoldt m ≠ 0 → τ m = 3) :
+    let B := middleK141Profile.map (Rat.castHom ℝ)
+    let M := (middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)
+    let a := ((2 : ℚ) : ℝ)
+    let κ := (middleK141Norm : ℝ)
+    let z := x + 7 / 2
+    let W := middlePrincipalWeight B (κ * Real.exp (-a * z)) z (a - 1 / 2)
+    let P := middleLowerEndpointPoly B M (a - 1 / 2)
+    let E := middleEulerDecay B P κ a (7 / 2) (middleK141Scale : ℝ)
+    (Real.exp (x / 2) * (7215924929 / 10 ^ 10) - (4999 / 100000) * (x / 2) ^ 2 - 76739 / 10 ^ 6) +
+        Real.exp (-a * x) * E.eval x ≤
+      (∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n)) -
+        |middleReflectedSum B τr κ a (7 / 2) x| := by
+  exact
+    k141_euler_reflected_of_lower hl τ τr hτr
+      (middle_k141_euler_lower_through24 hRH hl hu τ hτ hknown)
+
+/-- The signed K141 Euler boundary coefficient, using the sharper estimate through 24. -/
+public noncomputable def k141BoundaryCost (x : ℝ) : ℝ :=
+  if x ≤ 24 then 4999 / 100000 else 503 / 10000
+
+/-- The cutoff-dependent K141 coefficient is bounded by the uniform coefficient. -/
+public theorem k141_boundary_cost_le (x : ℝ) : k141BoundaryCost x ≤ 503 / 10000 := by
+  by_cases hx : x ≤ 24
+  · norm_num only [k141BoundaryCost, ite_eq_left hx]
+  · rw [k141BoundaryCost, ite_eq_right hx]
+
+/-- The reflected K141 Euler lower bound uses the sharper boundary estimate for cutoffs through
+24 and the uniform estimate for the remaining cutoffs through 25. -/
+public theorem middle_k141_euler_reflected_adaptive (hRH : RiemannHypothesis) {x : ℝ} (hl : 20 ≤ x)
+    (hu : x ≤ 25) (τ τr : ℕ → ℝ) (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3) (hτr : ∀ m, |τr m| ≤ 3)
+    (hknown : ∀ m ≤ ⌊Real.exp x⌋₊, ArithmeticFunction.vonMangoldt m ≠ 0 → τ m = 3) :
+    let B := middleK141Profile.map (Rat.castHom ℝ)
+    let M := (middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)
+    let a := ((2 : ℚ) : ℝ)
+    let κ := (middleK141Norm : ℝ)
+    let z := x + 7 / 2
+    let W := middlePrincipalWeight B (κ * Real.exp (-a * z)) z (a - 1 / 2)
+    let P := middleLowerEndpointPoly B M (a - 1 / 2)
+    let E := middleEulerDecay B P κ a (7 / 2) (middleK141Scale : ℝ)
+    (Real.exp (x / 2) * (7215924929 / 10 ^ 10) - k141BoundaryCost x * (x / 2) ^ 2 -
+          76739 / 10 ^ 6) +
+        Real.exp (-a * x) * E.eval x ≤
+      (∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n)) -
+        |middleReflectedSum B τr κ a (7 / 2) x| := by
+  by_cases hx : x ≤ 24
+  · simpa only [k141BoundaryCost, ite_eq_left hx] using
+      middle_k141_euler_reflected_through24 hRH hl hx τ τr hτ hτr hknown
+  · simpa only [k141BoundaryCost, ite_eq_right hx] using
+      middle_k141_euler_reflected hRH hl hu τ τr hτ hτr hknown
 
 /-- The K156 Euler lower bound with the reflected series included in the decay
 polynomial, on the same cutoff interval under RH. -/
