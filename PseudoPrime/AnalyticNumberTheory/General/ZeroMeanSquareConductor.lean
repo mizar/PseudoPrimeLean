@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.General.ZeroMeanSquareBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Analytic-conductor budgets for fixed-completion mean squares
@@ -66,6 +67,83 @@ theorem norm_logDeriv_le_zeroRowBudget {F L : ℂ → ℂ} {q d : ℕ} (hq : 1 �
   dsimp only [zeroRowBudget]
   linarith only [hb, hl]
 
+/-- At real part five halves, combine a real arithmetic bound with the endpoint
+and conductor terms. The gamma contribution uses the real digamma-log error. -/
+theorem re_logDeriv_le_critical_of_arithmetic {F L : ℂ → ℂ} {q d : ℕ} (hq : 1 ≤ q)
+    (k : ℤ) (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
+    (hreg : ∀ z, z ≠ 0 → z ≠ 1 →
+      F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
+    {s : ℂ} (hs : s.re = 5 / 2) (hL : L s ≠ 0) (hdL : DifferentiableAt ℂ L s)
+    {A : ℝ} (hL' : (logDeriv L s).re ≤ A) {C : ℝ} (hC : analyticConductor q κ s ≤ C) :
+    (logDeriv F s).re ≤ 2 * |(k : ℝ)| + Real.log C / 2 +
+      (d : ℝ) * (Gamma.digammaLogErrorBound / 2) + A := by
+  have hs₂ : 2 < s.re := by linarith only [hs]
+  have hs₁ : 1 < s.re := (by norm_num only : (1 : ℝ) < 2).trans hs₂
+  have hsn : s ≠ 0 := fun h ↦ by rw [h, Complex.zero_re] at hs; norm_num only at hs
+  have hsne : s ≠ 1 := fun h ↦ by rw [h, Complex.one_re] at hs; norm_num only at hs
+  have hq₀ : 0 < q := Nat.zero_lt_one.trans_le hq
+  have hf := logDeriv_regularizedCompletion (Nat.cast_ne_zero.mpr hq₀.ne') k hreg hsn hsne
+    (archimedeanGammaFactor_ne_zero hs₁ hκ) hL
+    (differentiableAt_archimedeanGammaFactor hs₁ hκ) hdL
+  have he := (Complex.re_le_norm _).trans (norm_endpointLogDeriv_le k hs₂.le)
+  have hdig (j : Fin d) :
+      (Complex.digamma ((s + κ j) / 2)).re ≤
+        Real.log (‖s + κ j‖ + 3) + Gamma.digammaLogErrorBound := by
+    have hr : 1 / 2 ≤ ((s + κ j) / 2).re := by
+      rw [Complex.div_ofNat_re, Complex.add_re, hs]
+      linarith only [hκ j]
+    have hn : 0 < ‖(s + κ j) / 2‖ :=
+      (by norm_num only : (0 : ℝ) < 1 / 2).trans_le (hr.trans (Complex.re_le_norm _))
+    have hd := (abs_le.mp (Gamma.abs_re_digamma_sub_log_norm_le hr)).2
+    have hl := Real.log_le_log hn (show ‖(s + κ j) / 2‖ ≤ ‖s + κ j‖ + 3 by
+      rw [norm_div, Complex.norm_ofNat]
+      linarith only [norm_nonneg (s + κ j)])
+    linarith only [hd, hl]
+  have hsum := Finset.sum_le_sum (s := Finset.univ) fun j _ ↦ hdig j
+  simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul] at hsum
+  have hp : 0 < analyticConductor q κ s :=
+    mul_pos (Nat.cast_pos.mpr hq₀) (Finset.prod_pos fun j _ ↦ by
+      linarith only [norm_nonneg (s + κ j)])
+  have hcap := Real.log_le_log hp hC
+  rw [log_analyticConductor q hq κ] at hcap
+  have hG : (logDeriv (archimedeanGammaFactor κ) s).re =
+      -(d : ℝ) / 2 * Real.log Real.pi + (1 / 2) * ∑ j : Fin d,
+        (Complex.digamma ((s + κ j) / 2)).re := by
+    rw [logDeriv_archimedeanGammaFactor hs₁ hκ, Complex.add_re, Complex.re_sum, Finset.mul_sum]
+    simp only [Complex.mul_re, Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.neg_re,
+      Complex.natCast_re, Complex.neg_im, Complex.natCast_im, neg_zero, zero_div, zero_mul,
+      sub_zero, Complex.log_re, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg Real.pi_pos.le,
+      Complex.one_re, Complex.one_im]
+  rw [hf, Complex.add_re, Complex.add_re, Complex.add_re, hG, ← Complex.natCast_log,
+    Complex.div_ofNat_re, Complex.ofReal_re]
+  have hpi := Real.log_nonneg (by linarith only [Real.pi_gt_three] : 1 ≤ Real.pi)
+  nlinarith only [he, hL', hsum, hcap, mul_nonneg (Nat.cast_nonneg d) hpi]
+
+/-- On the line of real part five halves, the real logarithmic derivative
+has an explicit conductor bound. The real gamma contribution uses the
+digamma-log error directly, and the Euler majorant has exponent three halves. -/
+theorem re_logDeriv_le_critical_budget {F L : ℂ → ℂ} {q d : ℕ} (hq : 1 ≤ q)
+    (k : ℤ) (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
+    (hreg : ∀ z, z ≠ 0 → z ≠ 1 →
+      F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
+    {a : ℕ → ℂ} (ha : ∀ n, ‖a n‖ ≤ (d : ℝ) * n * Real.log n)
+    {s : ℂ} (hs : s.re = 5 / 2) (hL : L s ≠ 0) (hdL : DifferentiableAt ℂ L s)
+    (hlog : logDeriv L s = -LSeries a s) {C : ℝ} (hC : analyticConductor q κ s ≤ C) :
+    (logDeriv F s).re ≤ 2 * |(k : ℝ)| + Real.log C / 2 +
+      (d : ℝ) * (Gamma.digammaLogErrorBound / 2 +
+        ∑' n : ℕ, Real.log n / (n : ℝ) ^ (3 / 2 : ℝ)) := by
+  have hs₂ : 2 < s.re := by linarith only [hs]
+  have hL' : (logDeriv L s).re ≤
+      (d : ℝ) * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (3 / 2 : ℝ) :=
+    (Complex.re_le_norm (logDeriv L s)).trans (by
+      rw [hlog, norm_neg]
+      simpa only [hs, show (5 / 2 : ℝ) - 1 = 3 / 2 by norm_num only] using
+        norm_series_le_log_majorant ha hs₂)
+  have h := re_logDeriv_le_critical_of_arithmetic hq k κ hκ hreg hs hL hdL hL' hC
+  linarith only [h]
+
+
 /-- Actual zero-height prefix energies are bounded by an explicit analytic-conductor
 budget times the coefficient l2 mass. Completion, Euler-series, and conductor data replace
 the previous abstract energy assumption. This statement is for one fixed completion. -/
@@ -90,8 +168,9 @@ theorem finite_zero_prefix_energy_le_conductor {F L : ℂ → ℂ} {ε : ℂ} {q
         (PseudoPrime.Analysis.ExponentialMeanSquare.exponentialSum S Complex.im
           (PseudoPrime.Analysis.ExponentialMeanSquare.heightCoefficients Complex.im
             (fun ρ ↦ ((analyticOrderNatAt F ρ : ℝ) : ℂ) * b ρ) t)) ≤
-      (9 * zeroRowBudget k d C) * ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖b ρ‖ ^ 2 := by
-  apply finite_zero_prefix_energy_le hε hfe hright hF h0 horder S b (zeroRowBudget_nonneg k d hC0)
+      ((5 / 2) * zeroRowBudget k d C) * ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖b ρ‖ ^ 2 := by
+  apply finite_zero_prefix_energy_le_sharp hε hfe hright hF h0 horder S b
+    (zeroRowBudget_nonneg k d hC0)
   intro ρ hρ
   have hs : ((((3 : ℝ) : ℂ) + ρ.im * Complex.I)).re = 3 := by
     simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
@@ -101,6 +180,50 @@ theorem finite_zero_prefix_energy_le_conductor {F L : ℂ → ℂ} {ε : ℂ} {q
     (Complex.re_le_norm _).trans
       (norm_logDeriv_le_zeroRowBudget hq k κ hκ hreg ha hs (hL ρ hρ) (hdL ρ hρ) (hlog ρ hρ)
         (hC ρ hρ))
+
+/-- Under the critical-line hypothesis, arithmetic completion data and a
+conductor cap on the line five halves give an explicit prefix energy estimate. -/
+theorem critical_prefix_energy_le_conductor {F L : ℂ → ℂ} {ε : ℂ} {q d : ℕ} (hq : 1 ≤ q) (k : ℤ)
+    (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
+    (hreg :
+      ∀ z,
+        z ≠ 0 →
+          z ≠ 1 → F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
+    (hε : ε ≠ 0) (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
+    (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F)
+    (hcrit : ∀ ρ, F ρ = 0 → ρ.re = 1 / 2) {a : ℕ → ℂ}
+    (ha : ∀ n, ‖a n‖ ≤ (d : ℝ) * n * Real.log n) (S : Finset ℂ) (b : ℂ → ℂ) {C : ℝ} (hC0 : 1 ≤ C)
+    (hC : ∀ ρ ∈ S, analyticConductor q κ (((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I) ≤ C)
+    (hL : ∀ ρ ∈ S, L (((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I) ≠ 0)
+    (hdL : ∀ ρ ∈ S, DifferentiableAt ℂ L (((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I))
+    (hlog :
+      ∀ ρ ∈ S,
+        logDeriv L (((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I) =
+          -LSeries a (((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I))
+    (t : ℝ) :
+    PseudoPrime.Analysis.ExponentialMeanSquare.energy
+        (PseudoPrime.Analysis.ExponentialMeanSquare.exponentialSum S Complex.im
+          (PseudoPrime.Analysis.ExponentialMeanSquare.heightCoefficients Complex.im
+            (fun ρ ↦ ((analyticOrderNatAt F ρ : ℝ) : ℂ) * b ρ) t)) ≤
+      2 * (2 * |(k : ℝ)| + Real.log C / 2 +
+        (d : ℝ) * (Gamma.digammaLogErrorBound / 2 +
+          ∑' n : ℕ, Real.log n / (n : ℝ) ^ (3 / 2 : ℝ))) *
+        ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖b ρ‖ ^ 2 := by
+  have hB : 0 ≤ 2 * |(k : ℝ)| + Real.log C / 2 +
+      (d : ℝ) * (Gamma.digammaLogErrorBound / 2 +
+        ∑' n : ℕ, Real.log n / (n : ℝ) ^ (3 / 2 : ℝ)) :=
+    add_nonneg (add_nonneg (mul_nonneg zero_le_two (abs_nonneg _))
+      (div_nonneg (Real.log_nonneg hC0) zero_le_two))
+      (mul_nonneg (Nat.cast_nonneg _) (add_nonneg
+        (div_nonneg (tsum_nonneg fun _ ↦ div_nonneg (by norm_num only) (sq_nonneg _)) zero_le_two)
+        (tsum_nonneg fun n ↦ div_nonneg (Real.log_natCast_nonneg n)
+          (Real.rpow_nonneg (Nat.cast_nonneg n) _))))
+  refine critical_zero_prefix_energy_le hε hfe hright hF h0 horder hcrit S b hB ?_ t
+  intro ρ hρ
+  apply re_logDeriv_le_critical_budget hq k κ hκ hreg ha _ (hL ρ hρ) (hdL ρ hρ)
+    (hlog ρ hρ) (hC ρ hρ)
+  norm_num only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, mul_zero, sub_zero, add_zero]
 
 /-- The explicit conductor-based prefix estimate supplies the actual Abel block point
 bound. All intermediate energies and derivative energies are proved internally.
@@ -132,7 +255,7 @@ theorem finite_zero_block_point_le_conductor {F L : ℂ → ℂ} {ε : ℂ} {q d
               0‖ ^
         2 ≤
       4 * (1 + 2 * T - U) *
-        ((9 * zeroRowBudget k d C) * ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖b ρ‖ ^ 2) := by
+        (((5 / 2) * zeroRowBudget k d C) * ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖b ρ‖ ^ 2) := by
   apply
     PseudoPrime.Analysis.ExponentialMeanSquare.block_point_le_of_prefix S Complex.im
       (fun ρ ↦ ((analyticOrderNatAt F ρ : ℝ) : ℂ) * b ρ) hU hUT
@@ -193,7 +316,7 @@ theorem finite_zero_prefix_energy_le_height {F L : ℂ → ℂ} {ε : ℂ} {q d 
         (PseudoPrime.Analysis.ExponentialMeanSquare.exponentialSum S Complex.im
           (PseudoPrime.Analysis.ExponentialMeanSquare.heightCoefficients Complex.im
             (fun ρ ↦ ((analyticOrderNatAt F ρ : ℝ) : ℂ) * b ρ) t)) ≤
-      (9 * zeroRowBudget k d ((q : ℝ) * (6 + H + K) ^ d)) *
+      ((5 / 2) * zeroRowBudget k d ((q : ℝ) * (6 + H + K) ^ d)) *
         ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖b ρ‖ ^ 2 := by
   exact
     finite_zero_prefix_energy_le_conductor hq k κ hκ hreg hε hfe hright hF h0 horder ha S b

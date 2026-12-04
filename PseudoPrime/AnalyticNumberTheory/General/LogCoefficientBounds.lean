@@ -83,6 +83,63 @@ theorem summable_series_and_norm_le_log_majorant {a : ℕ → ℂ} {d : ℝ}
     _ ≤ ∑' n : ℕ, d * (Real.log n / (n : ℝ) ^ 2) := hn.tsum_le_tsum hbound hmajor
     _ = _ := tsum_mul_left
 
+/-- The logarithmic Euler coefficient majorant applies on every line
+strictly to the right of two, with exponent one less than the real part. -/
+theorem norm_series_le_log_majorant {a : ℕ → ℂ} {d : ℝ}
+    (ha : ∀ n, ‖a n‖ ≤ d * n * Real.log n) {s : ℂ} (hs : 2 < s.re) :
+    ‖LSeries a s‖ ≤ d * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (s.re - 1) := by
+  let t : ℂ := ((s.re - 1 : ℝ) : ℂ)
+  have ht : LSeries.abscissaOfAbsConv 1 < (t.re : EReal) := by
+    rw [LSeries.abscissaOfAbsConv_one]
+    exact EReal.coe_lt_coe_iff.mpr (by dsimp only [t, Complex.ofReal_re]; linarith only [hs])
+  have hm : ∀ n, ‖LSeries.term (LSeries.logMul 1) t n‖ =
+      Real.log n / (n : ℝ) ^ (s.re - 1) := by
+    intro n
+    by_cases hn : n = 0
+    · simp only [hn, LSeries.term_zero, norm_zero, Nat.cast_zero, Real.log_zero, zero_div]
+    · rw [LSeries.norm_term_eq, ite_eq_right hn]
+      simp only [LSeries.logMul, Pi.one_apply, mul_one, ← Complex.natCast_log, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg (Real.log_natCast_nonneg n), t, Complex.ofReal_re]
+  have hsum := ((LSeriesSummable_logMul_of_lt_re ht).norm.congr hm).mul_left d
+  have hb (n : ℕ) : ‖LSeries.term a s n‖ ≤ d * (Real.log n / (n : ℝ) ^ (s.re - 1)) := by
+    by_cases hn : n = 0
+    · simp only [hn, LSeries.term_zero, norm_zero, Nat.cast_zero, Real.log_zero, zero_div, mul_zero,
+        le_refl]
+    have hp : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+    rw [LSeries.norm_term_eq, ite_eq_right hn]
+    refine (div_le_div_of_nonneg_right (ha n) (Real.rpow_nonneg hp.le _)).trans_eq ?_
+    rw [show s.re = 1 + (s.re - 1) by ring, Real.rpow_add hp, Real.rpow_one]
+    rw [show 1 + (s.re - 1) - 1 = s.re - 1 by ring,
+      show d * (n : ℝ) * Real.log n = (n : ℝ) * (d * Real.log n) by ring,
+      mul_div_mul_left _ _ hp.ne', mul_div_assoc]
+  have hnorm := hsum.of_nonneg_of_le (fun n ↦ norm_nonneg _) hb
+  exact (norm_tsum_le_tsum_norm hnorm).trans
+    ((hnorm.tsum_le_tsum hb hsum).trans_eq tsum_mul_left)
+
+/-- A logarithmic coefficient bound gives the same-exponent scalar
+majorant on every line strictly to the right of one. -/
+theorem norm_series_le_log_coeff {a : ℕ → ℂ} (ha : ∀ n, ‖a n‖ ≤ Real.log n)
+    {s : ℂ} (hs : 1 < s.re) :
+    ‖LSeries a s‖ ≤ ∑' n : ℕ, Real.log n / (n : ℝ) ^ s.re := by
+  have ht : LSeries.abscissaOfAbsConv 1 < (s.re : EReal) := by
+    rw [LSeries.abscissaOfAbsConv_one]
+    exact EReal.coe_lt_coe_iff.mpr hs
+  have hm (n : ℕ) : ‖LSeries.term (LSeries.logMul 1) s n‖ =
+      Real.log n / (n : ℝ) ^ s.re := by
+    by_cases hn : n = 0
+    · simp only [hn, LSeries.term_zero, norm_zero, Nat.cast_zero, Real.log_zero, zero_div]
+    · rw [LSeries.norm_term_eq, ite_eq_right hn]
+      simp only [LSeries.logMul, Pi.one_apply, mul_one, ← Complex.natCast_log, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg (Real.log_natCast_nonneg n)]
+  have hsum := (LSeriesSummable_logMul_of_lt_re ht).norm.congr hm
+  have hb (n : ℕ) : ‖LSeries.term a s n‖ ≤ Real.log n / (n : ℝ) ^ s.re := by
+    by_cases hn : n = 0
+    · simp only [hn, LSeries.term_zero, norm_zero, Nat.cast_zero, Real.log_zero, zero_div, le_refl]
+    rw [LSeries.norm_term_eq, ite_eq_right hn]
+    exact div_le_div_of_nonneg_right (ha n) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+  have hnorm := hsum.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hb
+  exact (norm_tsum_le_tsum_norm hnorm).trans (hnorm.tsum_le_tsum hb hsum)
+
 /-- If d local roots have norm at most p, the sum of their k-th powers times
 log p has norm at most d*p^k*log p. Apply the triangle inequality and the
 norm bound to each power. No Ramanujan bound is needed; this is the local
