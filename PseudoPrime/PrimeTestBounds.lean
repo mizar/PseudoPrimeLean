@@ -55,6 +55,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaConvolutionSpl
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaTailSeries
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterReflectedTail
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSmallInputs
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian02700615
 public import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineBridge
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ShiftedWitness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformFourierDual

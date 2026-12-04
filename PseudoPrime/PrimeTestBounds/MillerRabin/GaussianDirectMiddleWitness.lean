@@ -51,23 +51,18 @@ public theorem uniform_gaussian_witness_k141 {n : ℕ} (hn : 1 < n) (ho : Odd n)
       (fun hprod hp hq hr ↦ middle_k141_direct_witness hGRH hn ho hu hprod hp hq hr hL)
   exact h.mono (gaussian_direct_cutoff hL.1)
 
-/-- Retain the direct quadratic scale for both certified middle intervals. -/
-public theorem uniform_gaussian_middle_raw {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (42410 : ℝ) 7000000) :
-    HasRejectingPrime n ((gaussianDirectScale * Real.log n) ^ 2) := by
-  apply uniform_gaussian_witness_from_factors hn ho hu
-  intro p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr
-  by_cases h : Real.log n ≤ 400000
-  · exact middle_k141_direct_witness hGRH hn ho hu hprod hp hq hr ⟨hL.1, h⟩
-  · exact middle_k156_direct_witness hGRH hn ho hu hprod hp hq hr ⟨le_of_not_ge h, hL.2⟩
-
 /-- The direct Gaussian cutoff contains a rejecting prime for every odd
 uniform Korselt triple in the middle input range under GRH. -/
 public theorem uniform_gaussian_witness_middle {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : Real.log n ∈ Set.Icc (42410 : ℝ) 7000000) :
     HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
-  exact (uniform_gaussian_middle_raw hn ho hu hGRH hL).mono (gaussian_direct_cutoff hL.1)
+  by_cases h : Real.log n ≤ 400000
+  · exact uniform_gaussian_witness_k141 hn ho hu hGRH ⟨hL.1, h⟩
+  · have hw : HasRejectingPrime n ((gaussianDirectScale * Real.log n) ^ 2) :=
+      uniform_gaussian_witness_from_factors hn ho hu
+        (fun hprod hp hq hr ↦
+          middle_k156_direct_witness hGRH hn ho hu hprod hp hq hr ⟨le_of_not_ge h, hL.2⟩)
+    exact hw.mono (gaussian_direct_cutoff hL.1)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
