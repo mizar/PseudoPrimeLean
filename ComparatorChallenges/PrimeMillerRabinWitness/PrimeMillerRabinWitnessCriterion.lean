@@ -105,4 +105,12 @@ theorem prime_millerRabin_025_L663_criterion (hG : DirichletLZerosOnLine) {n : �
       Nat.Prime n := by
   sorry
 
+theorem prime_millerRabin_027006149813_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
+    (ho : Odd n) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ max 2 (0.27006149813 * Real.log n ^ 2) → IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
+  sorry
+
 end ComparatorChallenges.PrimeMillerRabinWitness

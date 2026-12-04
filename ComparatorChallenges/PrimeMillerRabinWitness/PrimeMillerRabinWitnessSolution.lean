@@ -10,6 +10,7 @@ import PseudoPrime.AnalyticNumberTheory.GRH.EquivalentForms
 import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineBridge
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
 import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
+import PseudoPrime.PrimeTestBounds.MillerRabin.Criterion027006149813
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
@@ -94,6 +95,18 @@ theorem prime_millerRabin_027007_criterion (hG : DirichletLZerosOnLine) {n : ℕ
       Nat.Prime n := by
   have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
   exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_027007_criterion hGRH hn ho
+
+/-- Under open-critical-strip GRH, testing all prime bases through
+`max 2 (0.27006149813 * (log n)^2)` characterizes primality for odd `n > 1`.
+Convert the GRH hypothesis and apply the library criterion at the same cutoff. -/
+theorem prime_millerRabin_027006149813_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
+    (ho : Odd n) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ max 2 (0.27006149813 * Real.log n ^ 2) → IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
+  have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
+  exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_027006149813_criterion hGRH hn ho
 
 /-- Under GRH, an odd natural number `n > 1` with `log n ≤ 663` is prime
 if and only if it passes the strong Miller–Rabin test for every prime base
