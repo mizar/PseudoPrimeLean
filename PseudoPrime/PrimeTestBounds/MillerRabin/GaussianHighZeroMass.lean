@@ -13,6 +13,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassPole
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassPole
 public import PseudoPrime.LLS.PaperStatements.MellinKernelZeros
 import all PseudoPrime.LLS.PaperStatements.ShiftedPoleKernel
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Analytic.Polynomial
 
 /-! # Absolute zero weights for the high Gaussian shifted-pole kernels -/
 
@@ -114,6 +116,106 @@ public theorem secondKernel_eq_reflect (K : HighGaussianKernel) {z : ℂ}
     hu, mul_pow, hd, he, mul_comm 2 (K.degree + 2), mul_comm 3 (K.degree + 2), pow_mul, pow_mul]
   simp only [Rat.coe_castHom]
   field_simp [hn, hpos, hneg, hplus, hminus]
+
+/-- At a zero of the reflected polynomial, with the other polynomial and
+shifted factors nonzero, the doubled phase kernel diverges in norm along the
+punctured neighborhood. The isolated zero gives a denominator tending to zero
+through nonzero values while the numerator tends to a nonzero limit. -/
+public theorem secondKernel_norm_tendsto_atTop (K : HighGaussianKernel) {z : ℂ}
+    (hplus : z + (K.pole : ℂ) ≠ 0) (hminus : -z + (K.pole : ℂ) ≠ 0)
+    (hpos : K.polynomial.eval₂ (Rat.castHom ℂ) (z + (K.pole : ℂ)) ≠ 0)
+    (hneg : K.polynomial.eval₂ (Rat.castHom ℂ) (-z + (K.pole : ℂ)) = 0) :
+    Filter.Tendsto (fun w ↦ ‖K.secondKernel w‖) (nhdsWithin z ({z}ᶜ)) Filter.atTop := by
+  let a : ℂ := K.pole
+  let p := K.polynomial.map (Rat.castHom ℂ)
+  let U := fun w : ℂ ↦ p.eval (w + a)
+  let V := fun w : ℂ ↦ p.eval (-w + a)
+  have hu : U z ≠ 0 := by simpa only [U, a, p, Polynomial.eval_map] using hpos
+  have hv : V z = 0 := by simpa only [V, a, p, Polynomial.eval_map] using hneg
+  have hVa : AnalyticOnNhd ℂ V Set.univ := by
+    intro w _
+    have h : AnalyticAt ℂ (fun x : ℂ ↦ -x + a) w := analyticAt_id.neg.add analyticAt_const
+    simpa only [V, Polynomial.aeval_def, Algebra.algebraMap_self, Polynomial.eval₂_id] using
+      h.aeval_polynomial p
+  have hV : ∀ᶠ w in nhdsWithin z ({z}ᶜ), V w ≠ 0 := by
+    refine (hVa z (Set.mem_univ _)).eventually_eq_zero_or_eventually_ne_zero.resolve_left ?_
+    intro he
+    have hall :=
+      hVa.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (Set.mem_univ z) he
+    apply hu
+    have hz := hall (Set.mem_univ (-z))
+    simpa only [V, U, neg_neg, Pi.zero_apply] using hz
+  let num := fun w : ℂ ↦
+    (K.normalization : ℂ) * Complex.exp (10 * w) * U w ^ 3 * (-w + a) ^ (K.degree + 2)
+  let den := fun w : ℂ ↦ (w + a) ^ (3 * (K.degree + 2)) * V w
+  have hn : (K.normalization : ℂ) ≠ 0 := by exact_mod_cast (high_gaussian_normalization_pos K).ne'
+  have hP : ContinuousAt (fun w : ℂ ↦ w + a) z := continuousAt_id.add continuousAt_const
+  have hM : ContinuousAt (fun w : ℂ ↦ -w + a) z := continuousAt_id.neg.add continuousAt_const
+  have hU : ContinuousAt U z := by
+    have h : AnalyticAt ℂ (fun x : ℂ ↦ x + a) z := analyticAt_id.add analyticAt_const
+    have he : AnalyticAt ℂ U z := by
+      simpa only [U, Polynomial.aeval_def, Algebra.algebraMap_self, Polynomial.eval₂_id] using
+        h.aeval_polynomial p
+    exact he.continuousAt
+  have hnum : ContinuousAt num z := by
+    have hExp : ContinuousAt (fun w : ℂ ↦ Complex.exp (10 * w)) z :=
+      Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul continuousAt_id)
+    exact ((continuousAt_const.mul hExp).mul (hU.pow _)).mul (hM.pow _)
+  have hden : ContinuousAt den z := (hP.pow _).mul (hVa z (Set.mem_univ _)).continuousAt
+  have he : (fun w ↦ ‖K.secondKernel w‖) =ᶠ[nhdsWithin z ({z}ᶜ)] (fun w ↦ ‖num w‖ * ‖den w‖⁻¹) := by
+    filter_upwards [hV, (hU.eventually_ne hu).filter_mono nhdsWithin_le_nhds,
+      (hP.eventually_ne hplus).filter_mono nhdsWithin_le_nhds,
+      (hM.eventually_ne hminus).filter_mono nhdsWithin_le_nhds] with w hVw hUw hPw hMw
+    have hVw' : K.polynomial.eval₂ (Rat.castHom ℂ) (-w + a) ≠ 0 := by
+      simpa only [V, p, Polynomial.eval_map] using hVw
+    have hUw' : K.polynomial.eval₂ (Rat.castHom ℂ) (w + a) ≠ 0 := by
+      simpa only [U, p, Polynomial.eval_map] using hUw
+    have hf : K.secondKernel w = num w / den w := by
+      simpa only [num, den, U, V, p, a, Polynomial.eval_map] using
+        (secondKernel_eq_reflect K hPw hMw hn hUw' hVw')
+    rw [hf, norm_div, div_eq_mul_inv]
+  have hnz : num z ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero hn (Complex.exp_ne_zero _)) (pow_ne_zero _ hu))
+      (pow_ne_zero _ hminus)
+  have hd0 : den z = 0 := by simp only [den, hv, mul_zero]
+  have ht : Filter.Tendsto (fun w ↦ ‖den w‖) (nhdsWithin z ({z}ᶜ)) (nhds 0) := by
+    simpa only [hd0, norm_zero] using
+      hden.norm.tendsto.mono_left (nhdsWithin_le_nhds : nhdsWithin z ({z}ᶜ) ≤ nhds z)
+  have hd' : Filter.Tendsto (fun w ↦ ‖den w‖) (nhdsWithin z ({z}ᶜ)) (nhdsWithin 0 (Set.Ioi 0)) := by
+    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ht
+    filter_upwards [hV, (hP.eventually_ne hplus).filter_mono nhdsWithin_le_nhds] with w hVw hPw
+    exact norm_pos_iff.mpr (mul_ne_zero (pow_ne_zero _ hPw) hVw)
+  have hnT : Filter.Tendsto (fun w ↦ ‖num w‖) (nhdsWithin z ({z}ᶜ)) (nhds ‖num z‖) :=
+    hnum.norm.tendsto.mono_left nhdsWithin_le_nhds
+  exact
+    (Filter.Tendsto.pos_mul_atTop (norm_pos_iff.mpr hnz) hnT hd'.inv_tendsto_nhdsGT_zero).congr'
+      he.symm
+
+/-- A reflected K186 numerator zero in the open right half of the critical
+strip prevents the norm of the doubled kernel from being bounded near that point,
+provided the opposite numerator is nonzero. The shifted poles lie outside this strip. -/
+public theorem k186_secondKernel_norm_tendsto_atTop {z : ℂ} (hlo : 0 < z.re) (hhi : z.re < 1 / 2)
+    (hpos : HighGaussianKernel.k186.polynomial.eval₂ (Rat.castHom ℂ) (z + 11 / 4) ≠ 0)
+    (hneg : HighGaussianKernel.k186.polynomial.eval₂ (Rat.castHom ℂ) (-z + 11 / 4) = 0) :
+    Filter.Tendsto (fun w ↦ ‖HighGaussianKernel.k186.secondKernel w‖) (nhdsWithin z ({z}ᶜ))
+      Filter.atTop := by
+  have hcast : (11 / 4 : ℂ) = ((11 / 4 : ℝ) : ℂ) := by
+    rw [Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_ofNat]
+  have hplus : z + (11 / 4 : ℂ) ≠ 0 := by
+    intro h
+    have hr := congrArg Complex.re h
+    rw [hcast, Complex.add_re, Complex.ofReal_re, Complex.zero_re] at hr
+    linarith only [hr, hlo]
+  have hminus : -z + (11 / 4 : ℂ) ≠ 0 := by
+    intro h
+    have hr := congrArg Complex.re h
+    rw [hcast, Complex.add_re, Complex.neg_re, Complex.ofReal_re, Complex.zero_re] at hr
+    linarith only [hr, hhi]
+  apply secondKernel_norm_tendsto_atTop HighGaussianKernel.k186
+  · simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using hplus
+  · simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using hminus
+  · simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using hpos
+  · simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using hneg
 
 /-- On the imaginary axis the rational mass continuation normalizes the squared kernel. -/
 public theorem secondKernel_eq_phaseDouble (K : HighGaussianKernel) (t : ℝ) :
