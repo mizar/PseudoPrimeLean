@@ -1560,9 +1560,9 @@ private def k186HalfRat : ℚ :=
         2 /
     (13 / 4) ^ 4
 
-/-- The real squared-kernel principal coefficient is strictly above 11/100. -/
-public theorem k186_square_principal_coeff_gt :
-    (11 / 100 : ℝ) < (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re := by
+/-- The real squared-kernel principal coefficient is strictly above 119/1000. -/
+public theorem k186_square_principal_coeff_gt_119 :
+    (119 / 1000 : ℝ) < (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re := by
   let K := HighGaussianKernel.k186
   let w : ℂ := (13 / 4 : ℚ)
   have hw : w ≠ 0 := by norm_num only [w, Rat.cast_div, Rat.cast_ofNat]
@@ -1585,19 +1585,43 @@ public theorem k186_square_principal_coeff_gt :
   change _ < (K.phaseKernel (1 / 2) ^ 2).re
   rw [he, ← Complex.ofReal_ratCast, ← Complex.ofReal_mul, ← Complex.ofReal_pow, Complex.ofReal_re,
     mul_pow, pow_two (Real.exp _), ← Real.exp_add]
-  have hrat : (28 / 1000 : ℝ) ≤ k186HalfRat := by
-    have h : (28 / 1000 : ℚ) ≤ k186HalfRat := by decide +kernel
+  have hrat : (2839 / 100000 : ℝ) ≤ k186HalfRat := by
+    have h : (2839 / 100000 : ℚ) ≤ k186HalfRat := by decide +kernel
     simpa only [Rat.cast_div, Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr h
-  have hsum := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ 5 by norm_num only) 10
-  have hexp : (141 : ℝ) ≤ Real.exp 5 := by
+  have hsum := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ 5 by norm_num only) 15
+  have hexp : (148 : ℝ) ≤ Real.exp 5 := by
     refine le_trans ?_ hsum
     norm_num only [Finset.sum_range_succ, Finset.sum_range_zero]
-  have h : (141 : ℝ) * (28 / 1000) ^ 2 ≤ Real.exp 5 * (k186HalfRat : ℝ) ^ 2 :=
+  have h : (148 : ℝ) * (2839 / 100000) ^ 2 ≤ Real.exp 5 * (k186HalfRat : ℝ) ^ 2 :=
     mul_le_mul hexp (pow_le_pow_left₀ (by norm_num only) hrat 2) (by norm_num only)
       (Real.exp_pos _).le
   have he₅ : (5 / 2 : ℝ) + 5 / 2 = 5 := by norm_num only
   rw [he₅]
-  exact (by norm_num only : (11 / 100 : ℝ) < 141 * (28 / 1000) ^ 2).trans_le h
+  exact (by norm_num only : (119 / 1000 : ℝ) < 148 * (2839 / 100000) ^ 2).trans_le h
+
+/-- The real squared-kernel principal coefficient is strictly above 11/100. -/
+public theorem k186_square_principal_coeff_gt :
+    (11 / 100 : ℝ) < (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re := by
+  exact (by norm_num only : (11 / 100 : ℝ) < 119 / 1000).trans k186_square_principal_coeff_gt_119
+
+/-- The real principal sum is bounded below by the exact K186 squared-kernel coefficient
+times the cutoff, minus a constant independent of that cutoff. -/
+public theorem k186_square_principal_exact_lower (hRH : RiemannHypothesis) :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ {X : ℝ},
+          1 ≤ X →
+            (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re * X - C ≤
+              (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re := by
+  obtain ⟨C, hC, h⟩ := square_principal_main .k186 hRH
+  refine ⟨C, hC, ?_⟩
+  intro X hX
+  have h₁ := h hX
+  have hb (z : ℂ) : -‖z‖ ≤ z.re := (neg_le_neg (Complex.abs_re_le_norm z)).trans (neg_abs_le _)
+  have h₂ := (neg_le_neg h₁).trans (hb _)
+  simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
+    sub_zero] at h₂
+  linarith only [h₂]
 
 /-- The K186 principal sum has real part at least 11 X / 100 minus a
 constant uniform in the original cutoff X. -/
@@ -1608,16 +1632,10 @@ public theorem k186_square_principal_lower (hRH : RiemannHypothesis) :
           1 ≤ X →
             (11 / 100) * X - C ≤
               (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re := by
-  obtain ⟨C, hC, h⟩ := square_principal_main .k186 hRH
-  refine ⟨C, hC, ?_⟩
-  intro X hX
-  have h₁ := h hX
-  have hb (z : ℂ) : -‖z‖ ≤ z.re := (neg_le_neg (Complex.abs_re_le_norm z)).trans (neg_abs_le _)
-  have h₂ := (neg_le_neg h₁).trans (hb _)
-  simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
-    sub_zero] at h₂
-  have h₃ := mul_le_mul_of_nonneg_right k186_square_principal_coeff_gt.le (zero_le_one.trans hX)
-  linarith only [h₂, h₃]
+  obtain ⟨C, hC, h⟩ := k186_square_principal_exact_lower hRH
+  refine ⟨C, hC, fun hX ↦ ?_⟩
+  have hc := mul_le_mul_of_nonneg_right k186_square_principal_coeff_gt.le (zero_le_one.trans hX)
+  exact (sub_le_sub_right hc C).trans (h hX)
 
 /-- Reciprocal square roots telescope against twice the adjacent square-root
 increments, including the first positive integer. -/

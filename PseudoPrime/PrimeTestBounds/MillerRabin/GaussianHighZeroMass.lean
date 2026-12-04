@@ -240,6 +240,38 @@ public theorem high_gaussian_surplus_two_cutoffs (K : HighGaussianKernel) {q : �
   change -(∑' ρ : ℂ, (K.zeroTerm χ x ρ).re) = (∑' ρ : ℂ, ‖K.zeroTerm χ x ρ‖) - E x at h₁
   linarith only [h, h₁, h₂]
 
+/-- The sum of the phase surpluses at two positive cutoffs dominates the
+full chord deduction over the completed zeros of a primitive nonprincipal
+character. The absolute zero term already includes its multiplicity. -/
+public theorem high_gaussian_surplus_of_chords (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
+    {x r : ℝ} (hx : 0 < x) (hr : 0 < r) :
+    let E := fun y ↦ ∑' ρ : ℂ, (‖K.zeroTerm χ y ρ‖ + (K.zeroTerm χ y ρ).re)
+    (∑' ρ : ℂ, (2 - ‖1 + (r : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖) * ‖K.zeroTerm χ x ρ‖) ≤
+      E x + E (x * r) := by
+  intro E
+  let z := K.zeroTerm χ x
+  let w := fun ρ : ℂ ↦ (r : ℂ) ^ (Complex.I * (ρ.im : ℂ))
+  have hw (ρ : ℂ) : ‖w ρ‖ = 1 := by
+    simp only [w, Complex.norm_cpow_eq_rpow_re_of_pos hr, Complex.mul_re, Complex.I_re,
+      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, Real.rpow_zero]
+  have he (ρ : ℂ) : K.zeroTerm χ (x * r) ρ = z ρ * w ρ := by
+    simp only [z, w, high_gaussian_zero_term_eq, Complex.ofReal_mul, Complex.ofReal_mul_cpow hx.le,
+      mul_assoc]
+  have hz := high_gaussian_zero_summable K hq hg hp hne hx
+  have hy := high_gaussian_zero_summable K hq hg hp hne (mul_pos hx hr)
+  have h := signed_zero_sum_le_of_chords z w hz.norm hw le_rfl
+  have h₁ := signed_zero_sum_eq_mass_sub z hz.norm
+  have h₂ := signed_zero_sum_eq_mass_sub _ hy.norm
+  change
+    -(∑' ρ : ℂ, (K.zeroTerm χ (x * r) ρ).re) =
+      (∑' ρ : ℂ, ‖K.zeroTerm χ (x * r) ρ‖) - E (x * r) at h₂
+  simp only [he, norm_mul, hw, mul_one] at h₂
+  change -(∑' ρ : ℂ, (z ρ).re) = (∑' ρ : ℂ, ‖z ρ‖) - E x at h₁
+  change (∑' ρ : ℂ, (2 - ‖1 + w ρ‖) * ‖z ρ‖) ≤ E x + E (x * r)
+  linarith only [h, h₁, h₂]
+
 /-- On the critical line, a uniform amplitude cap lets the squared kernel
 supply a phase credit without division by the reflected polynomial. -/
 public theorem high_gaussian_square_credit (K : HighGaussianKernel) {q : ℕ} [NeZero q]

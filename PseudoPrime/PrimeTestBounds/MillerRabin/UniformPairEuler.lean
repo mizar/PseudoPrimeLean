@@ -466,6 +466,55 @@ private theorem pair_inert_weight_antitone (N : ℕ) {σ : ℝ} (hσ : 0 ≤ σ)
         (fun k _ _ ↦ hn k))
       (Finset.sum_nonneg (fun k _ ↦ hn k)) (hn _)
 
+/-- Summation by parts bounds a filtered weighted sum from its prefix
+mass envelope and a nonnegative antitone multiplier. -/
+private theorem inert_abel_of_mass (P : ℕ → Prop) [DecidablePred P] (N : ℕ) (u W C : ℕ → ℝ)
+    (hW : Antitone W) (hW₀ : ∀ i, 0 ≤ W i)
+    (hC : ∀ j ≤ N, (∑ p ∈ (Finset.Icc 1 j).filter P, u p) ≤ C j) :
+    (∑ p ∈ (Finset.Icc 1 N).filter P, W (p - 1) * u p) ≤
+      W (N - 1) * C N + ∑ i ∈ Finset.range (N - 1), (W i - W (i + 1)) * C (i + 1) := by
+  let g := fun i : ℕ ↦ if P (i + 1) then u (i + 1) else 0
+  have hmap (j : ℕ) : (Finset.range j).image (fun i ↦ i + 1) = Finset.Icc 1 j := by
+    ext p
+    simp only [Finset.mem_image, Finset.mem_range, Finset.mem_Icc]
+    constructor
+    · rintro ⟨i, hi, rfl⟩
+      exact ⟨Nat.succ_pos _, hi⟩
+    · rintro ⟨hp, hj⟩
+      obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt hp)
+      exact ⟨i, hj, rfl⟩
+  have hsum (j : ℕ) (w : ℕ → ℝ) :
+    (∑ p ∈ (Finset.Icc 1 j).filter P, w p * u p) = ∑ i ∈ Finset.range j, w (i + 1) * g i := by
+    rw [Finset.sum_filter, ← hmap j, Finset.sum_image (fun i _ k _ h ↦ Nat.succ.inj h)]
+    apply Finset.sum_congr rfl
+    intro i _
+    change
+      (if P (i + 1) then w (i + 1) * u (i + 1) else 0) =
+        w (i + 1) * (if P (i + 1) then u (i + 1) else 0)
+    split <;> simp only [mul_zero]
+  have hc (j : ℕ) (hj : j ≤ N) : (∑ i ∈ Finset.range j, g i) ≤ C j := by
+    have h := hsum j (fun _ ↦ 1)
+    simp only [one_mul] at h
+    exact h ▸ hC j hj
+  rw [hsum N (fun p ↦ W (p - 1))]
+  simp only [Nat.add_sub_cancel]
+  change (∑ i ∈ Finset.range N, W i * g i) ≤ _
+  have h := Finset.sum_range_by_parts W g N
+  simp only [smul_eq_mul] at h
+  rw [h, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  apply add_le_add
+  · exact mul_le_mul_of_nonneg_left (hc N le_rfl) (hW₀ _)
+  · apply Finset.sum_le_sum
+    intro i hi
+    rw [← neg_mul, neg_sub]
+    have hin : i + 1 ≤ N := Nat.succ_le_of_lt ((Finset.mem_range.mp hi).trans_le (Nat.sub_le N 1))
+    exact mul_le_mul_of_nonneg_left (hc _ hin) (sub_nonneg.mpr (hW (Nat.le_succ i)))
+
+/-- The inert prime's cofactor weight is nonnegative at each index. -/
+private theorem pair_inert_weight_nonneg (N : ℕ) (σ : ℝ) (i : ℕ) : 0 ≤ pairInertWeight N σ i :=
+  mul_nonneg (inv_nonneg.mpr (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+    (Finset.sum_nonneg fun _ _ ↦ inv_nonneg.mpr (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+
 /-- A cumulative upper bound for the number of inert primes gives an upper
 bound for the weighted sum by finite summation by parts. The input `C j`
 bounds the count of inert primes in `(X, j]`. -/
@@ -487,45 +536,60 @@ public theorem pair_inert_sum_le_of_count (kind : ℕ → PairEulerKind) (X : �
             (pairInertWeight N σ i - pairInertWeight N σ (i + 1)) * C (i + 1) := by
   classical
   let P := fun p : ℕ ↦ p.Prime ∧ X < (p : ℝ) ∧ kind p = .inert
-  let g := fun i : ℕ ↦ if P (i + 1) then (1 : ℝ) else 0
-  let W := pairInertWeight N σ
-  have hmap (j : ℕ) : (Finset.range j).image (fun i ↦ i + 1) = Finset.Icc 1 j := by
-    ext p
-    simp only [Finset.mem_image, Finset.mem_range, Finset.mem_Icc]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨Nat.succ_pos _, hi⟩
-    · rintro ⟨hp, hj⟩
-      obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt hp)
-      exact ⟨i, hj, rfl⟩
-  have hsum (j : ℕ) (w : ℕ → ℝ) :
-    (∑ p ∈ (Finset.Icc 1 j).filter P, w p) = ∑ i ∈ Finset.range j, w (i + 1) * g i := by
-    rw [Finset.sum_filter, ← hmap j, Finset.sum_image (fun i _ k _ h ↦ Nat.succ.inj h)]
-    apply Finset.sum_congr rfl
-    intro i _
-    change (if P (i + 1) then w (i + 1) else 0) = w (i + 1) * (if P (i + 1) then 1 else 0)
-    split <;> simp only [mul_one, mul_zero]
-  have hc (j : ℕ) (hj : j ≤ N) : (∑ i ∈ Finset.range j, g i) ≤ C j := by
-    have h := hsum j (fun _ ↦ 1)
-    simp only [Finset.sum_const, nsmul_eq_mul, mul_one, one_mul] at h
-    exact h ▸ hC j hj
-  rw [hsum N]
-  change (∑ i ∈ Finset.range N, W i * g i) ≤ _
-  have h := Finset.sum_range_by_parts W g N
-  simp only [smul_eq_mul] at h
-  rw [h, sub_eq_add_neg, ← Finset.sum_neg_distrib]
-  apply add_le_add
-  · exact
-      mul_le_mul_of_nonneg_left (hc N le_rfl)
-        (mul_nonneg (inv_nonneg.mpr (Real.rpow_nonneg (Nat.cast_nonneg _) _))
-          (Finset.sum_nonneg fun _ _ ↦ inv_nonneg.mpr (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
-  · apply Finset.sum_le_sum
-    intro i hi
-    rw [← neg_mul, neg_sub]
-    have hin : i + 1 ≤ N := Nat.succ_le_of_lt ((Finset.mem_range.mp hi).trans_le (Nat.sub_le N 1))
+  have h :=
+    inert_abel_of_mass P N (fun _ ↦ 1) (pairInertWeight N σ) C (pair_inert_weight_antitone N hσ)
+      (pair_inert_weight_nonneg N σ)
+      (fun j hj ↦ by simpa only [Finset.sum_const, nsmul_eq_mul, mul_one] using hC j hj)
+  refine (le_of_eq ?_).trans h
+  apply Finset.sum_congr rfl
+  intro p hp
+  have hp₁ := (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1
+  rw [mul_one, pairInertWeight, Nat.sub_add_cancel hp₁]
+
+/-- The cofactor weight divided by the logarithm of the prime index.
+Clamping the logarithm at the cutoff keeps its denominator positive. -/
+public noncomputable def pairInertLogWeight (N : ℕ) (σ X : ℝ) (i : ℕ) : ℝ :=
+  pairInertWeight N σ i / Real.log (max X (((i + 1 : ℕ) : ℝ)))
+
+/-- Logarithmically weighted inert counts bound the cofactor sum by
+partial summation after dividing each multiplier by its own logarithm. -/
+public theorem pair_inert_sum_le_of_log_mass (kind : ℕ → PairEulerKind) {X : ℝ} (hX : 1 < X) (N : ℕ)
+    {σ : ℝ} (hσ : 0 ≤ σ) (C : ℕ → ℝ)
+    (hC :
+      ∀ j ≤ N, by
+        classical
+          exact
+          (∑ p ∈ (Finset.Icc 1 j).filter (fun p : ℕ ↦ p.Prime ∧ X < (p : ℝ) ∧ kind p = .inert),
+              Real.log p) ≤
+            C j) :
+    by
+    classical
+      exact
+      (∑ p ∈ (Finset.Icc 1 N).filter (fun p : ℕ ↦ p.Prime ∧ X < (p : ℝ) ∧ kind p = .inert),
+          ((p : ℝ) ^ σ)⁻¹ * ∑ k ∈ Finset.Icc 1 (N / p), ((k : ℝ) ^ σ)⁻¹) ≤
+        pairInertLogWeight N σ X (N - 1) * C N +
+          ∑ i ∈ Finset.range (N - 1),
+            (pairInertLogWeight N σ X i - pairInertLogWeight N σ X (i + 1)) * C (i + 1) := by
+  classical
+  let P := fun p : ℕ ↦ p.Prime ∧ X < (p : ℝ) ∧ kind p = .inert
+  let W := pairInertLogWeight N σ X
+  have hlog (i : ℕ) : 0 < Real.log (max X (((i + 1 : ℕ) : ℝ))) :=
+    Real.log_pos (hX.trans_le (le_max_left _ _))
+  have hW₀ (i : ℕ) : 0 ≤ W i := div_nonneg (pair_inert_weight_nonneg N σ i) (hlog i).le
+  have hW : Antitone W := by
+    intro i j hij
     exact
-      mul_le_mul_of_nonneg_left (hc _ hin)
-        (sub_nonneg.mpr (pair_inert_weight_antitone N hσ (Nat.le_succ i)))
+      div_le_div₀ (pair_inert_weight_nonneg N σ i) (pair_inert_weight_antitone N hσ hij) (hlog i)
+        (Real.log_le_log ((zero_lt_one.trans hX).trans_le (le_max_left _ _))
+          (max_le_max_left _ (Nat.cast_le.mpr (Nat.succ_le_succ hij))))
+  have h := inert_abel_of_mass P N (fun p ↦ Real.log p) W C hW hW₀ hC
+  refine (le_of_eq ?_).trans h
+  apply Finset.sum_congr rfl
+  intro p hp
+  obtain ⟨hm, _, hpX, _⟩ := Finset.mem_filter.mp hp
+  dsimp only [W]
+  rw [pairInertLogWeight, pairInertWeight, Nat.sub_add_cancel (Finset.mem_Icc.mp hm).1,
+    max_eq_right hpX.le, div_mul_cancel₀ _ (Real.log_pos (hX.trans hpX)).ne']
 
 /-- In the absolute-convergence half-plane the assembled series is the product
 of the local prime-power series in order of finite prime sets. -/
@@ -2714,6 +2778,163 @@ public theorem zeta_tail_rpow_le {N : ℕ} (hN : 0 < N) {σ : ℝ} (hσ : 1 < σ
   apply hb.trans_eq
   rw [integral_Ioi_rpow_of_lt hs hp, show -σ + 1 = 1 - σ by ring, show 1 - σ = -(σ - 1) by ring,
     neg_div_neg_eq]
+
+/-- In the half-plane of absolute convergence, the first term and the
+integral bound for the remaining terms control the zeta norm. -/
+public theorem zeta_norm_le_one_add_pole {s : ℂ} (hs : 1 < s.re) :
+    ‖riemannZeta s‖ ≤ 1 + 1 / (s.re - 1) := by
+  have hsum := (LSeriesSummable_one_iff.mpr hs).norm
+  let f := fun m : ℕ ↦ ‖LSeries.term 1 s m‖
+  let t := (Set.Ioi (1 : ℕ)).indicator f
+  have ht : Summable t := hsum.indicator _
+  have hte (m : ℕ) : t m = if 1 < m then ((m : ℝ) ^ s.re)⁻¹ else 0 := by
+    dsimp only [t]
+    by_cases hm : 1 < m
+    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hm), ite_eq_left hm]
+      have hm₀ := Nat.ne_zero_of_lt (Nat.zero_lt_one.trans hm)
+      simp only [f, LSeries.norm_term_eq, ite_eq_right hm₀, Pi.one_apply, norm_one, one_div]
+    · rw [Set.indicator_of_notMem hm, ite_eq_right hm]
+  have he (m : ℕ) : f m = (if m = 1 then (1 : ℝ) else 0) + t m := by
+    rcases Nat.lt_trichotomy m 1 with hm | rfl | hm
+    · have h₀ : m = 0 := Nat.lt_one_iff.mp hm
+      subst m
+      simp only [f, LSeries.term_zero, norm_zero, hte, Nat.zero_ne_one, ite_false, Nat.not_lt_zero,
+        add_zero]
+    · simp only [f, LSeries.norm_term_eq, hte, Nat.one_ne_zero, ite_false, Nat.cast_one,
+        Pi.one_apply, norm_one, Real.one_rpow, div_one, ite_true, lt_self_iff_false, add_zero]
+    · rw [hte, ite_eq_left hm, ite_eq_right hm.ne']
+      have hm₀ := Nat.ne_zero_of_lt (Nat.zero_lt_one.trans hm)
+      simp only [f, LSeries.norm_term_eq, ite_eq_right hm₀, Pi.one_apply, norm_one, one_div,
+        zero_add]
+  rw [← LSeries_one_eq_riemannZeta hs, LSeries]
+  refine (norm_tsum_le_tsum_norm hsum).trans ?_
+  change (∑' m, f m) ≤ _
+  simp only [he]
+  rw [(hasSum_ite_eq 1 (1 : ℝ)).summable.tsum_add ht, tsum_ite_eq, tsum_congr hte]
+  have h := zeta_tail_rpow_le (N := 1) Nat.one_pos hs
+  simp only [Nat.cast_one, Real.one_rpow] at h
+  linarith only [h]
+
+/-- In any unramified integer window, the coefficient deficit is
+supported on multiples of inert primes beyond the cutoff. This upper
+bound allows an integer to have several such prime factors. -/
+public theorem pair_euler_prefix_deficit_le (kind : ℕ → PairEulerKind) (X : ℝ) (N : ℕ) (w : ℕ → ℝ)
+    (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → kind p = .split)
+    (hunram : ∀ p : ℕ, p.Prime → p ≤ N → kind p = .split ∨ kind p = .inert) (hw : ∀ m, 0 ≤ w m) : by
+    classical
+      exact
+      (∑ m ∈ Finset.Icc 1 N, (1 - (pairEulerCoeff (fun p ↦ (kind p).coeff) m : ℝ)) * w m) ≤
+        ∑
+          m ∈
+            (Finset.Icc 1 N).filter
+              (fun m ↦ ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ X < (p : ℝ) ∧ kind p = .inert),
+          w m := by
+  classical
+  rw [Finset.sum_filter]
+  apply Finset.sum_le_sum
+  intro m hm
+  have hm₀ : 0 < m := (Finset.mem_Icc.mp hm).1
+  have hmN := (Finset.mem_Icc.mp hm).2
+  by_cases he : ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ X < (p : ℝ) ∧ kind p = .inert
+  · rw [ite_eq_left he]
+    exact
+      mul_le_of_le_one_left (hw m)
+        (sub_le_self _ (Rat.cast_nonneg.mpr (pair_euler_global_mem kind m).1))
+  · rw [ite_eq_right he]
+    have hc : pairEulerCoeff (fun p ↦ (kind p).coeff) m = 1 := by
+      apply pair_euler_coeff_eq_one
+      intro p hp
+      have hprime := Nat.prime_of_mem_primeFactors hp
+      have hd := Nat.dvd_of_mem_primeFactors hp
+      have hs : kind p = .split := by
+        by_cases hpx : (p : ℝ) ≤ X
+        · exact hsmall p hprime hpx
+        · exact
+            (hunram p hprime ((Nat.le_of_dvd hm₀ hd).trans hmN)).resolve_right
+              (fun hi ↦ he ⟨p, hprime, hd, lt_of_not_ge hpx, hi⟩)
+      rw [hs, PairEulerKind.coeff]
+    rw [hc, Rat.cast_one, sub_self, zero_mul]
+
+/-- The union of multiples can be bounded by summing over inert primes,
+even when the sets of multiples overlap. -/
+private theorem inert_multiples_sum_le (kind : ℕ → PairEulerKind) (X : ℝ) (N : ℕ) (w : ℕ → ℝ)
+    (hw : ∀ m, 0 ≤ w m) : by
+    classical
+      exact
+      (∑
+          m ∈
+            (Finset.Icc 1 N).filter
+              (fun m ↦ ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ X < (p : ℝ) ∧ kind p = .inert),
+          w m) ≤
+        ∑ p ∈ (Finset.Icc 1 N).filter (fun p : ℕ ↦ p.Prime ∧ X < (p : ℝ) ∧ kind p = .inert),
+          ∑ k ∈ Finset.Icc 1 (N / p), w (p * k) := by
+  classical
+  let P := (Finset.Icc 1 N).filter (fun p : ℕ ↦ p.Prime ∧ X < (p : ℝ) ∧ kind p = .inert)
+  rw [Finset.sum_filter]
+  calc
+    _ ≤ ∑ m ∈ Finset.Icc 1 N, ∑ p ∈ P, if p ∣ m then w m else 0 := by
+      apply Finset.sum_le_sum
+      intro m hm
+      have hnonneg (q : ℕ) : 0 ≤ if q ∣ m then w m else 0 := by
+        split
+        · exact hw m
+        · exact le_rfl
+      split
+      · rename_i he
+        obtain ⟨p, hp, hd, hX, hi⟩ := he
+        have hpN := (Nat.le_of_dvd (Finset.mem_Icc.mp hm).1 hd).trans (Finset.mem_Icc.mp hm).2
+        have hpP : p ∈ P := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.one_le, hpN⟩, hp, hX, hi⟩
+        have h :=
+          Finset.single_le_sum (f := fun q ↦ if q ∣ m then w m else 0) (fun q _ ↦ hnonneg q) hpP
+        simpa only [ite_eq_left hd] using h
+      · exact Finset.sum_nonneg fun p _ ↦ hnonneg p
+    _ = _ := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro p hp
+      have hpp := (Finset.mem_filter.mp hp).2.1
+      have he : (Finset.Icc 1 N).filter (p ∣ ·) = (Finset.Icc 1 (N / p)).image (p * ·) := by
+        ext m
+        rw [Finset.mem_filter, Finset.mem_Icc, Finset.mem_image]
+        constructor
+        · rintro ⟨⟨hm₀, hmN⟩, ⟨k, rfl⟩⟩
+          refine ⟨k, Finset.mem_Icc.mpr ⟨?_, ?_⟩, rfl⟩
+          · exact Nat.pos_of_ne_zero (right_ne_zero_of_mul (Nat.ne_zero_of_lt hm₀))
+          · exact (Nat.le_div_iff_mul_le hpp.pos).mpr (by simpa only [Nat.mul_comm] using hmN)
+        · rintro ⟨k, hk, rfl⟩
+          obtain ⟨hk₀, hkN⟩ := Finset.mem_Icc.mp hk
+          have hpk : p * k ≤ N := by
+            simpa only [Nat.mul_comm] using (Nat.le_div_iff_mul_le hpp.pos).mp hkN
+          exact ⟨⟨Nat.mul_pos hpp.pos hk₀, hpk⟩, dvd_mul_right p k⟩
+      rw [← Finset.sum_filter, he]
+      exact Finset.sum_image fun _ _ _ _ h ↦ Nat.eq_of_mul_eq_mul_left hpp.pos h
+
+/-- The zeta error on an arbitrary unramified window is bounded by
+the inverse Dirichlet weights of integers with a large inert divisor,
+plus the usual integral tail. -/
+public theorem pair_euler_zeta_unram_window (kind : ℕ → PairEulerKind) (X : ℝ) {N : ℕ} (hN : 0 < N)
+    {s : ℂ} (hs : 1 < s.re) (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → kind p = .split)
+    (hunram : ∀ p : ℕ, p.Prime → p ≤ N → kind p = .split ∨ kind p = .inert) : by
+    classical
+      exact
+      ‖riemannZeta s - LSeries (fun m ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) m : ℂ)) s‖ ≤
+        (∑ p ∈ (Finset.Icc 1 N).filter (fun p : ℕ ↦ p.Prime ∧ X < (p : ℝ) ∧ kind p = .inert),
+            ((p : ℝ) ^ s.re)⁻¹ * ∑ k ∈ Finset.Icc 1 (N / p), ((k : ℝ) ^ s.re)⁻¹) +
+          (N : ℝ) ^ (1 - s.re) / (s.re - 1) := by
+  classical
+  refine (pair_euler_zeta_prefix kind hs N).trans (add_le_add ?_ (zeta_tail_rpow_le hN hs))
+  let w := fun m : ℕ ↦ ((m : ℝ) ^ s.re)⁻¹
+  have hw (m : ℕ) : 0 ≤ w m := inv_nonneg.mpr (Real.rpow_nonneg (Nat.cast_nonneg m) _)
+  refine
+    ((pair_euler_prefix_deficit_le kind X N w hsmall hunram hw).trans
+          (inert_multiples_sum_le kind X N w hw)).trans_eq
+      ?_
+  apply Finset.sum_congr rfl
+  intro p _
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  simp only [w, Nat.cast_mul, Real.mul_rpow (Nat.cast_nonneg p) (Nat.cast_nonneg k), mul_inv]
 
 /-- In the squared cutoff window, only multiples of large inert primes
 contribute to the finite part of the zeta error. The remaining absolute

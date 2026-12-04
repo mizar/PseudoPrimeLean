@@ -79,6 +79,44 @@ private theorem phase_pair_pointwise (z w : ℂ) {δ : ℝ} (hw : ‖w‖ = 1) (
   rw [norm_mul, hw, mul_one]
   linarith only [h, hb]
 
+/-- A unit rotation gives a nonnegative deduction bounded by twice the mass. -/
+private theorem chord_deduction_bounds (w : ℂ) (hw : ‖w‖ = 1) :
+    0 ≤ 2 - ‖1 + w‖ ∧ 2 - ‖1 + w‖ ≤ 2 := by
+  constructor
+  · apply sub_nonneg.mpr
+    simpa only [norm_one, hw, show (1 : ℝ) + 1 = 2 by norm_num only] using norm_add_le (1 : ℂ) w
+  · exact sub_le_self _ (norm_nonneg _)
+
+/-- Twice the absolute mass dominates the series of chord deductions. -/
+private theorem chord_deduction_summable {ι : Type*} (z w : ι → ℂ) (hz : Summable (fun i ↦ ‖z i‖))
+    (hw : ∀ i, ‖w i‖ = 1) : Summable (fun i ↦ (2 - ‖1 + w i‖) * ‖z i‖) := by
+  apply (hz.mul_left 2).of_nonneg_of_le
+  · exact fun i ↦ mul_nonneg (chord_deduction_bounds (w i) (hw i)).1 (norm_nonneg _)
+  · exact fun i ↦ mul_le_mul_of_nonneg_right (chord_deduction_bounds (w i) (hw i)).2 (norm_nonneg _)
+
+/-- For two rotations of each absolutely summable term, the combined signed
+sum is bounded by twice the absolute mass minus the full chord deduction.
+The deduction uses each relative phase separately and retains multiplicity
+through the index type. -/
+public theorem signed_zero_sum_le_of_chords {ι : Type*} (z w : ι → ℂ)
+    (hz : Summable (fun i ↦ ‖z i‖)) (hw : ∀ i, ‖w i‖ = 1) {M : ℝ} (hM : (∑' i, ‖z i‖) ≤ M) :
+    -(∑' i, (z i).re) - (∑' i, (z i * w i).re) ≤ 2 * M - ∑' i, (2 - ‖1 + w i‖) * ‖z i‖ := by
+  have hd := chord_deduction_summable z w hz hw
+  have hy : Summable (fun i ↦ ‖z i * w i‖) := hz.congr fun i ↦ by rw [norm_mul, hw, mul_one]
+  have hreal (v : ι → ℂ) (hv : Summable (fun i ↦ ‖v i‖)) : Summable (fun i ↦ (v i).re) :=
+    Summable.of_norm_bounded hv (fun i ↦ (Real.norm_eq_abs _).trans_le (Complex.abs_re_le_norm _))
+  have hb (i : ι) : (2 - ‖1 + w i‖) * ‖z i‖ ≤ 2 * ‖z i‖ + (z i).re + (z i * w i).re := by
+    have h :=
+      phase_pair_pointwise (z i) (w i) (hw i)
+        (show ‖1 + w i‖ ≤ 2 - (2 - ‖1 + w i‖) by linarith only)
+    rw [norm_mul, hw, mul_one] at h
+    linarith only [h]
+  have ha := (hz.mul_left 2).add (hreal z hz)
+  have h := hd.tsum_le_tsum hb (ha.add (hreal (fun i ↦ z i * w i) hy))
+  rw [ha.tsum_add (hreal (fun i ↦ z i * w i) hy), (hz.mul_left 2).tsum_add (hreal z hz),
+    tsum_mul_left] at h
+  linarith only [h, hM]
+
 /-- For two cutoffs with the same absolute mass, separation of the relative
 phases gives a deduction for the sum of their negative real contributions.
 The two-cutoff inequality can be added across characters before selecting a cutoff. -/
@@ -87,30 +125,17 @@ public theorem signed_zero_sum_le_of_two_phases {ι : Type*} (s : Set ι) (z w :
     (hs : ∀ i ∈ s, ‖1 + w i‖ ≤ 2 - δ) (hM : (∑' i, ‖z i‖) ≤ M) :
     -(∑' i, (z i).re) - (∑' i, (z i * w i).re) ≤
       2 * M - δ * ∑' i, s.indicator (fun j ↦ ‖z j‖) i := by
-  let y := fun i ↦ z i * w i
-  have hnorm (i : ι) : ‖y i‖ = ‖z i‖ := by
-    rw [show y i = z i * w i from rfl, norm_mul, hw i, mul_one]
-  have hy : Summable (fun i ↦ ‖y i‖) := hz.congr fun i ↦ (hnorm i).symm
-  have hreal (v : ι → ℂ) (hv : Summable (fun i ↦ ‖v i‖)) : Summable (fun i ↦ ‖v i‖ + (v i).re) :=
-    hv.add
-      (Summable.of_norm_bounded hv
-        (fun i ↦ (Real.norm_eq_abs _).trans_le (Complex.abs_re_le_norm _)))
-  have hb (i : ι) :
-    δ * s.indicator (fun j ↦ ‖z j‖) i ≤ (‖z i‖ + (z i).re) + (‖y i‖ + (y i).re) := by
+  have hd := chord_deduction_summable z w hz hw
+  have hh : (∑' i, δ * s.indicator (fun j ↦ ‖z j‖) i) ≤ ∑' i, (2 - ‖1 + w i‖) * ‖z i‖ := by
+    apply ((hz.indicator s).mul_left δ).tsum_le_tsum _ hd
+    intro i
     by_cases hi : i ∈ s
     · rw [Set.indicator_of_mem hi]
-      exact phase_pair_pointwise (z i) (w i) (hw i) (hs i hi)
+      exact mul_le_mul_of_nonneg_right (by linarith only [hs i hi]) (norm_nonneg _)
     · rw [Set.indicator_of_notMem hi, mul_zero]
-      exact
-        add_nonneg (by linarith only [(neg_le_abs (z i).re).trans (Complex.abs_re_le_norm _)])
-          (by linarith only [(neg_le_abs (y i).re).trans (Complex.abs_re_le_norm _)])
-  have hh := Summable.tsum_le_tsum hb ((hz.indicator s).mul_left δ) ((hreal z hz).add (hreal y hy))
-  rw [tsum_mul_left, (hreal z hz).tsum_add (hreal y hy)] at hh
-  have h₁ := signed_zero_sum_eq_mass_sub z hz
-  have h₂ := signed_zero_sum_eq_mass_sub y hy
-  simp only [hnorm] at hh h₂
-  change -(∑' i, (z i).re) - (∑' i, (y i).re) ≤ _
-  linarith only [hM, hh, h₁, h₂]
+      exact mul_nonneg (chord_deduction_bounds (w i) (hw i)).1 (norm_nonneg _)
+  rw [tsum_mul_left] at hh
+  exact (signed_zero_sum_le_of_chords z w hz hw hM).trans (sub_le_sub_left hh _)
 
 /-- The two proposed phase-surplus slopes leave strict room at the
 corresponding quadratic cutoff coefficients for the K186 forward slope. -/
@@ -335,6 +360,47 @@ public theorem tsum_im_energy_eq_phaseDouble {ι : Type*} (z : ι → ℂ)
   have hr : Summable (fun i ↦ (phaseDouble (z i)).re) := Complex.reCLM.summable hd
   simp only [im_energy_eq_phaseDouble, tsum_div_const]
   rw [hz.tsum_sub hr, Complex.re_tsum hd]
+
+/-- Bound the signed zero sum by a tangent estimate using the total absolute mass
+and the real part of the doubled-phase sum. The positive parameter can be chosen
+using the ratio between the second harmonic and the total mass. -/
+public theorem signed_zero_sum_le_harmonic {ι : Type*} (z : ι → ℂ) (hz : Summable (fun i ↦ ‖z i‖))
+    {a : ℝ} (ha : 0 < a) :
+    -(∑' i, (z i).re) ≤
+      ((2 * a ^ 2 + 1) * (∑' i, ‖z i‖) + (∑' i, phaseDouble (z i)).re) / (4 * a) := by
+  have hd : Summable (fun i ↦ phaseDouble (z i)) :=
+    Summable.of_norm (by simpa only [norm_phaseDouble] using hz)
+  have hre := Complex.reCLM.summable (Summable.of_norm hz)
+  have hde : Summable (fun i ↦ (phaseDouble (z i)).re) := Complex.reCLM.summable hd
+  have hp (w : ℂ) : -w.re ≤ ((2 * a ^ 2 + 1) * ‖w‖ + (phaseDouble w).re) / (4 * a) := by
+    by_cases hw : w = 0
+    · simp only [hw, Complex.zero_re, neg_zero, norm_zero, phaseDouble,
+        zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero, zero_div, le_refl]
+    have hn := norm_pos_iff.mpr hw
+    have hi := im_energy_eq_phaseDouble w
+    rw [div_eq_iff (mul_ne_zero two_ne_zero hn.ne')] at hi
+    apply (le_div_iff₀ (mul_pos (by norm_num only) ha)).2
+    apply (le_of_mul_le_mul_right _ hn)
+    nlinarith only [hi, Complex.sq_norm_sub_sq_re w, sq_nonneg (w.re + a * ‖w‖)]
+  have h :=
+    Summable.tsum_le_tsum (fun i ↦ hp (z i)) hre.neg
+      (((hz.mul_left (2 * a ^ 2 + 1)).add hde).div_const (4 * a))
+  rw [Complex.re_tsum hd, ← tsum_mul_left, ← (hz.mul_left (2 * a ^ 2 + 1)).tsum_add hde]
+  simpa only [tsum_neg, tsum_div_const] using h
+
+/-- Independent upper bounds for the absolute mass and second harmonic
+can be substituted into the tangent estimate for the signed zero sum. -/
+public theorem signed_zero_sum_le_harmonic_bounds {ι : Type*} (z : ι → ℂ)
+    (hz : Summable (fun i ↦ ‖z i‖)) {a M D : ℝ} (ha : 0 < a) (hM : (∑' i, ‖z i‖) ≤ M)
+    (hD : (∑' i, phaseDouble (z i)).re ≤ D) :
+    -(∑' i, (z i).re) ≤ ((2 * a ^ 2 + 1) * M + D) / (4 * a) :=
+  (signed_zero_sum_le_harmonic z hz ha).trans
+    (div_le_div_of_nonneg_right
+      (add_le_add
+        (mul_le_mul_of_nonneg_left hM
+          (add_nonneg (mul_nonneg zero_le_two (sq_nonneg a)) zero_le_one))
+        hD)
+      (mul_nonneg (by norm_num only) ha.le))
 
 /-- The normalized square of a product is the product of its normalized squares. -/
 public theorem phaseDouble_mul (z w : ℂ) : phaseDouble (z * w) = phaseDouble z * phaseDouble w := by

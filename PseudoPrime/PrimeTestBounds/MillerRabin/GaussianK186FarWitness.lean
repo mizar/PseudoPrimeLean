@@ -10,16 +10,23 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelBudget
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186CompCert
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186PhaseMoment
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighSquareKernel
+public import PseudoPrime.LLS.Extensions.GeneralLFunction.DirichletAdmissibility
+import PseudoPrime.LLS.PaperStatements.AffineConductorLogBounds
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLaplaceMoment
+import PseudoPrime.Analysis.ExponentialMomentTail
+import PseudoPrime.Analysis.WeightedPointBudgetObstruction
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighSquareKernel
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformZeroPhase
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformWideWindow
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleWitness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
+import all PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
 import all PseudoPrime.LLS.PaperStatements.ShiftedPoleArithmetic
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogIntegral
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShortIntervalPsiGRH
 import Mathlib.Algebra.BigOperators.Module
+import Mathlib.Order.Interval.Set.Union
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelSquare
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ForwardAbel
 
@@ -73,12 +80,12 @@ theorem k186_forward_bound_at_cutoff (hRH : RiemannHypothesis) {X : ℝ} (hX : 0
   rw [hyX] at h
   linarith only [h]
 
-/-- The certified moment and the compensation variation cap give the
-finite forward budget throughout the far range, with an additive cost of three. -/
-theorem k186_forward_bound_precise (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
+/-- The signed Abel bound and the endpoint estimate keep the fixed
+part of the forward error below `209/100`. -/
+theorem k186_forward_bound_affine (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
     (hx : 60 ≤ Real.log X) :
     0.7216056623106 * Real.sqrt X -
-        (301 / 20000 * Real.log X ^ 2 + (Real.log X + 5) ^ 2 / 6000 + 3) ≤
+        (301 / 20000 * Real.log X ^ 2 + (Real.log X + 5) ^ 2 / 6000 + 209 / 100) ≤
       k186ForwardValue X := by
   let x := Real.log X
   obtain ⟨hi, hv⟩ := k186_comp_cert_caps
@@ -87,7 +94,7 @@ theorem k186_forward_bound_precise (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 <
       (k186_scaled_comp_of_cap (hi.trans (by norm_num only))) (hv.trans (by norm_num only))
   have he := k186_forward_endpoint_le (show 65 ≤ x + 5 by linarith only [hx])
   have hr :=
-    k186_abel_residual_certified hRH (show 30 ≤ x by linarith only [hx]) k186_abel_square_le
+    k186_abel_residual_signed_moment hRH (show 30 ≤ x by linarith only [hx]) k186_abel_square_le
   have hroot : Real.exp (x / 2) = Real.sqrt X := by
     rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hX]
     congr 1
@@ -96,12 +103,22 @@ theorem k186_forward_bound_precise (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 <
   rw [show Real.exp x = X from Real.exp_log hX, k186FiniteForward, hroot] at hf
   linarith only [he, hr, hf]
 
-/-- At either quadratic phase target the precise forward error is at most
-one fifteenth of the squared logarithm of the input logarithm. -/
-theorem k186_forward_quadratic_precise (hRH : RiemannHypothesis) {c L : ℝ} (hc : 0 < c)
-    (hc₁ : c ≤ 1) (hL : 1 ≤ L) (hx : 60 ≤ Real.log (c * L ^ 2)) :
+/-- The previous finite forward estimate follows by rounding the
+fixed part of the error up to three. -/
+theorem k186_forward_bound_precise (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
+    (hx : 60 ≤ Real.log X) :
+    0.7216056623106 * Real.sqrt X -
+        (301 / 20000 * Real.log X ^ 2 + (Real.log X + 5) ^ 2 / 6000 + 3) ≤
+      k186ForwardValue X := by
+  linarith only [k186_forward_bound_affine hRH hX hx]
+
+/-- At a quadratic cutoff the fixed part of the forward error can
+remain separate from the squared logarithm of the input logarithm. -/
+theorem k186_forward_quadratic_affine (hRH : RiemannHypothesis) {c L : ℝ} (hc : 0 < c) (hc₁ : c ≤ 1)
+    (hL : 1 ≤ L) (hx : 60 ≤ Real.log (c * L ^ 2)) :
     let X := c * L ^ 2
-    0.7216056623106 * Real.sqrt X - Real.log L ^ 2 / 15 ≤ k186ForwardValue X := by
+    0.7216056623106 * Real.sqrt X - (61 / 1000 * Real.log L ^ 2 + 209 / 100) ≤
+      k186ForwardValue X := by
   intro X
   have hL₀ := zero_lt_one.trans_le hL
   have hX : 0 < X := mul_pos hc (pow_pos hL₀ _)
@@ -111,11 +128,34 @@ theorem k186_forward_quadratic_precise (hRH : RiemannHypothesis) {c L : ℝ} (hc
     exact add_le_of_nonpos_left (Real.log_nonpos hc.le hc₁)
   have hmin : 30 ≤ Real.log L := by linarith only [hx, hl]
   have hs := pow_le_pow_left₀ (by linarith only [hx] : 0 ≤ Real.log X) hl 2
-  have hz : Real.log X + 5 ≤ 3 * Real.log L := by linarith only [hl, hmin]
+  have hz : Real.log X + 5 ≤ (13 / 6) * Real.log L := by linarith only [hl, hmin]
   have hz₂ := pow_le_pow_left₀ (by linarith only [hx] : 0 ≤ Real.log X + 5) hz 2
-  have h30 := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 30) hmin 2
-  have hf := k186_forward_bound_precise hRH hX hx
-  nlinarith only [hs, hz₂, h30, hf]
+  have hf := k186_forward_bound_affine hRH hX hx
+  nlinarith only [hs, hz₂, hf, sq_nonneg (Real.log L)]
+
+/-- The affine quadratic-cutoff estimate also fits the uniform
+`129/2000` squared iterated logarithm budget. -/
+theorem k186_forward_quadratic_sharp (hRH : RiemannHypothesis) {c L : ℝ} (hc : 0 < c) (hc₁ : c ≤ 1)
+    (hL : 1 ≤ L) (hx : 60 ≤ Real.log (c * L ^ 2)) :
+    let X := c * L ^ 2
+    0.7216056623106 * Real.sqrt X - (129 / 2000) * Real.log L ^ 2 ≤ k186ForwardValue X := by
+  have hXlog : Real.log (c * L ^ 2) ≤ 2 * Real.log L := by
+    rw [Real.log_mul hc.ne' (pow_ne_zero _ (zero_lt_one.trans_le hL).ne'), Real.log_pow,
+      Nat.cast_ofNat]
+    exact add_le_of_nonpos_left (Real.log_nonpos hc.le hc₁)
+  have h30 :=
+    pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 30)
+      (show 30 ≤ Real.log L by linarith only [hx, hXlog]) 2
+  linarith only [h30, k186_forward_quadratic_affine hRH hc hc₁ hL hx]
+
+/-- At either quadratic phase target one fifteenth of the squared
+iterated logarithm also bounds the forward error. -/
+theorem k186_forward_quadratic_precise (hRH : RiemannHypothesis) {c L : ℝ} (hc : 0 < c)
+    (hc₁ : c ≤ 1) (hL : 1 ≤ L) (hx : 60 ≤ Real.log (c * L ^ 2)) :
+    let X := c * L ^ 2
+    0.7216056623106 * Real.sqrt X - Real.log L ^ 2 / 15 ≤ k186ForwardValue X := by
+  have h := k186_forward_quadratic_sharp hRH hc hc₁ hL hx
+  linarith only [h, sq_nonneg (Real.log L)]
 
 /-- At a quadratic cutoff of coefficient at most one, the forward error
 fits the common logarithm-squared budget with coefficient 23. -/
@@ -187,6 +227,22 @@ theorem k186_witness_of_certified_forward
       ((by norm_num only : (30 : ℝ) ≤ 60).trans hx) hz
       (k186_forward_bound_quadratic hGRH.riemann hc.1 hc.2 hL hx) hl hcredit
 
+/-- The combined forward and direct error is bounded by either a single
+quadratic term or a smaller quadratic term with the fixed direct cost. -/
+noncomputable def k186PhaseBudget (L : ℝ) : ℝ :=
+  min (109 / 500 * Real.log L ^ 2) (61 / 1000 * Real.log L ^ 2 + 1391 / 10)
+
+/-- Throughout the far range the affine estimate is the smaller budget. -/
+theorem k186_phase_budget_affine {L : ℝ} (hL : 30 ≤ Real.log L) :
+    k186PhaseBudget L = 61 / 1000 * Real.log L ^ 2 + 1391 / 10 := by
+  have h := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 30) hL 2
+  apply min_eq_right
+  linarith only [h]
+
+/-- The uniform quadratic budget remains available at every input. -/
+private theorem phase_budget_le_quad (L : ℝ) : k186PhaseBudget L ≤ 109 / 500 * Real.log L ^ 2 :=
+  min_le_left _ _
+
 /-- The precise forward and direct estimates turn a strict slope comparison
 and a phase surplus into a rejecting prime at the chosen far-range cutoff. -/
 private theorem k186_witness_of_phase_margin
@@ -196,7 +252,7 @@ private theorem k186_witness_of_phase_margin
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η C₃ : ℝ}
     (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hc : 0.245 ≤ c ∧ c ≤ 1)
     (hm :
-      (3 / 8 - η) * Real.log n + (11 / 50 + C₃) * Real.log (Real.log n) ^ 2 <
+      (3 / 8 - η) * Real.log n + k186PhaseBudget (Real.log n) + C₃ * Real.log (Real.log n) ^ 2 <
         (0.7216056623106 * Real.sqrt c) * Real.log n) :
     let L := Real.log n
     let X := c * L ^ 2
@@ -238,10 +294,7 @@ private theorem k186_witness_of_phase_margin
     rw [show X = c * L ^ 2 from rfl,
       Real.log_mul hc.1.ne' (pow_pos (zero_lt_one.trans_le hL) 2).ne', Real.log_pow, Nat.cast_ofNat]
     exact add_le_of_nonpos_left (Real.log_nonpos hc.1.le hc.2)
-  have h30 :=
-    pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 30)
-      (show 30 ≤ Real.log L by linarith only [hlog, hx]) 2
-  have hcost : (138 : ℝ) ≤ (23 / 150) * Real.log L ^ 2 := by linarith only [h30]
+  have hbudget := k186_phase_budget_affine (show 30 ≤ Real.log L by linarith only [hlog, hx])
   have hs : Real.sqrt X = Real.sqrt c * L := by
     rw [show X = c * L ^ 2 from rfl, Real.sqrt_mul hc.1.le, Real.sqrt_sq (zero_le_one.trans hL)]
   by_contra h
@@ -258,12 +311,12 @@ private theorem k186_witness_of_phase_margin
       (by
         rw [Real.log_exp]; norm_num only)
       hanchor hz hpass
-  have hf := k186_forward_quadratic_precise hGRH.riemann hc.1 hc.2 hL hx
+  have hf := k186_forward_quadratic_affine hGRH.riemann hc.1 hc.2 hL hx
   dsimp only at hf
   rw [show Real.sqrt (c * L ^ 2) = Real.sqrt c * L from hs] at hf
   dsimp only at hup
   change _ < (0.7216056623106 * Real.sqrt c) * L at hm
-  nlinarith only [hm, hf, hup, hcredit, hbase, k186_far_tail_budget, hcost]
+  nlinarith only [hm, hf, hup, hcredit, hbase, k186_far_tail_budget, hbudget]
 
 /-- For either quadratic cutoff under GRH, it suffices to establish the required
 phase surplus on the branch where all prime bases through the cutoff pass.
@@ -299,7 +352,7 @@ theorem k186_witness_of_pass_phase (hGRH : AnalyticNumberTheory.GRH.GeneralizedR
   have hc : 0.245 ≤ c ∧ c ≤ 1 := by
     rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
   apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc
-  linarith only [hm, sq_nonneg (Real.log (Real.log (n : ℝ)))]
+  linarith only [hm, sq_nonneg (Real.log (Real.log (n : ℝ))), phase_budget_le_quad (Real.log n)]
 
 /-- With the certified finite forward estimate, the analytic loss for either
 far phase target costs at most 11/50 times the squared iterated
@@ -329,8 +382,10 @@ theorem k186_witness_of_pass_phase_precise
     rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
   apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc
   rcases htarget with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact (k186_phase_far_comparisons hC hlarge).1 hstart
-  · exact (k186_phase_far_comparisons hC hlarge).2 hstart
+  · linarith only [(k186_phase_far_comparisons hC hlarge).1 hstart,
+      sq_nonneg (Real.log (Real.log (n : ℝ))), phase_budget_le_quad (Real.log n)]
+  · linarith only [(k186_phase_far_comparisons hC hlarge).2 hstart,
+      sq_nonneg (Real.log (Real.log (n : ℝ))), phase_budget_le_quad (Real.log n)]
 
 /-- At either quadratic phase target, the certified forward and direct error budgets
 charge a combined coefficient of 24 against the square of the iterated logarithm.
@@ -361,6 +416,106 @@ theorem k186_witness_of_certified_budgets
   exact
     k186_witness_of_pass_phase hGRH hn ho hu hprod hp hq hr hlarge hC htarget hstart hx
       (fun _ ↦ hcredit)
+
+/-- A conductor-local phase estimate suffices for a far K186 witness. One
+pair conductor has logarithm at least two thirds of the input logarithm.
+Apply the estimate at that conductor and use nonnegativity for the other two. -/
+theorem k186_witness_of_one_conductor (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {c η S C₃ : ℝ} (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hC : 0 ≤ C₃)
+    (htarget : (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+    (hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n) (hx : 60 ≤ Real.log (c * Real.log n ^ 2))
+    (hphase :
+      ∀ {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m),
+        χ.IsPrimitive →
+          χ ≠ 1 →
+          χ⁻¹ = χ →
+          χ.Even →
+          (2 / 3 : ℝ) * (2 * 10 ^ 12) ≤ Real.log m →
+          ∀ X ∈ Set.Icc (c * Real.log m ^ 2) ((9 / 4) * c * Real.log m ^ 2),
+            (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → χ l = 1) →
+              (3 / 2) * η * Real.log m - C₃ * Real.log (Real.log m) ^ 2 ≤
+                ∑' ρ : ℂ,
+                  (‖HighGaussianKernel.k186.zeroTerm χ X ρ‖ +
+                    (HighGaussianKernel.k186.zeroTerm χ X ρ).re)) :
+    HasRejectingPrime n (c * Real.log n ^ 2) := by
+  apply
+    k186_witness_of_pass_phase_precise hg hn ho hu hprod hp hq hr hlarge
+      (add_nonneg (by norm_num only) hC) htarget hstart hx
+  intro hpass
+  let L := Real.log n
+  let X := c * L ^ 2
+  let phase {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) :=
+    ∑' ρ : ℂ,
+      (‖HighGaussianKernel.k186.zeroTerm χ X ρ‖ + (HighGaussianKernel.k186.zeroTerm χ X ρ).re)
+  have h₀ {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) : 0 ≤ phase χ := by
+    apply tsum_nonneg
+    intro ρ
+    let z := HighGaussianKernel.k186.zeroTerm χ X ρ
+    change 0 ≤ ‖z‖ + z.re
+    linarith only [(neg_le_abs z.re).trans (Complex.abs_re_le_norm z)]
+  have hc : 0 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hη : 0 ≤ η := by rcases htarget with ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ <;> norm_num only
+  have hL : 0 ≤ L := (by norm_num only : (0 : ℝ) ≤ 2 * 10 ^ 12).trans hlarge
+  have hp₀ : 0 < (p : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne p))
+  have hq₀ : 0 < (q : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))
+  have hr₀ : 0 < (r : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne r))
+  have hprodlog : L = Real.log p + Real.log q + Real.log r := by
+    dsimp only [L]
+    rw [hprod, Nat.cast_mul, Nat.cast_mul, Real.log_mul (mul_ne_zero hp₀.ne' hq₀.ne') hr₀.ne',
+      Real.log_mul hp₀.ne' hq₀.ne']
+  have hpq : Real.log (p * q : ℕ) = Real.log p + Real.log q := by
+    rw [Nat.cast_mul, Real.log_mul hp₀.ne' hq₀.ne']
+  have hpr : Real.log (p * r : ℕ) = Real.log p + Real.log r := by
+    rw [Nat.cast_mul, Real.log_mul hp₀.ne' hr₀.ne']
+  have hqr : Real.log (q * r : ℕ) = Real.log q + Real.log r := by
+    rw [Nat.cast_mul, Real.log_mul hq₀.ne' hr₀.ne']
+  have hlocal {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m)
+    (hd : χ.IsPrimitive ∧ χ ≠ 1 ∧ χ⁻¹ = χ ∧ χ.Even) (hm₀ : (2 / 3 : ℝ) * L ≤ Real.log m)
+    (hm₁ : Real.log m ≤ L) (hsmall : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → χ l = 1) :
+    η * L - C₃ * Real.log L ^ 2 ≤ phase χ := by
+    have hm : 1 ≤ Real.log m := by linarith only [hlarge, hm₀]
+    have hlog := Real.log_le_log (zero_lt_one.trans_le hm) hm₁
+    have hlog₀ := Real.log_nonneg hm
+    have hXL : c * Real.log m ^ 2 ≤ X :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (zero_le_one.trans hm) hm₁ 2) hc
+    have hLM : L ≤ (3 / 2 : ℝ) * Real.log m := by linarith only [hm₀]
+    have hXU : X ≤ (9 / 4) * c * Real.log m ^ 2 := by
+      calc
+        X ≤ c * ((3 / 2 : ℝ) * Real.log m) ^ 2 :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hL hLM 2) hc
+        _ = _ := by ring
+    have hcredit :=
+      hphase χ hd.1 hd.2.1 hd.2.2.1 hd.2.2.2
+        ((mul_le_mul_of_nonneg_left hlarge (by norm_num only)).trans hm₀) X ⟨hXL, hXU⟩ hsmall
+    have hmain := mul_le_mul_of_nonneg_left hLM hη
+    have herr := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hlog₀ hlog 2) hC
+    change _ ≤ phase χ at hcredit
+    refine le_trans ?_ hcredit
+    linarith only [hmain, herr]
+  obtain ⟨_, _, _, ha, hb, hd, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+  let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+  let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+  change η * L - C₃ * Real.log L ^ 2 ≤ phase a + phase b + phase d
+  by_cases hab : (2 / 3 : ℝ) * L ≤ Real.log (p * q : ℕ)
+  · have h :=
+      hlocal a ha hab (by linarith only [hpq, hprodlog, Real.log_natCast_nonneg r])
+        (fun l hl h ↦ (hsmall l hl h).1)
+    linarith only [h, h₀ b, h₀ d]
+  by_cases hac : (2 / 3 : ℝ) * L ≤ Real.log (p * r : ℕ)
+  · have h :=
+      hlocal b hb hac (by linarith only [hpr, hprodlog, Real.log_natCast_nonneg q])
+        (fun l hl h ↦ (hsmall l hl h).2.1)
+    linarith only [h, h₀ a, h₀ d]
+  have hbc : (2 / 3 : ℝ) * L ≤ Real.log (q * r : ℕ) := by
+    linarith only [lt_of_not_ge hab, lt_of_not_ge hac, hpq, hpr, hqr, hprodlog]
+  have h :=
+    hlocal d hd hbc (by linarith only [hqr, hprodlog, Real.log_natCast_nonneg p])
+      (fun l hl h ↦ (hsmall l hl h).2.2)
+  linarith only [h, h₀ a, h₀ b]
 
 /-- At either quadratic cutoff under GRH, a lower bound for the weighted mass of
 zeros in the phase window gives a rejecting prime. Absolute summability and the
@@ -406,6 +561,63 @@ theorem k186_witness_of_phase_window_mass
       (add_le_add (add_le_add (hwindow hab ha.1 ha.2.1) (hwindow had hb.1 hb.2.1))
         (hwindow hbd hd.1 hd.2.1))
 
+/-- A sufficient total phase surplus at two nested cutoffs yields a witness
+by applying the forward bound at whichever cutoff supplies the surplus. -/
+private theorem k186_witness_of_phase_pair
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p] [NeZero q]
+    [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
+    [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {c t η C₃ b₀ : ℝ} (ht : t ∈ Set.Ioc 0 1)
+    (hc : c ∈ Set.Ioc 0 1) (hct : 0.245 ≤ c * t) (hlarge : 2 * 10 ^ 12 ≤ Real.log n)
+    (hb₀ : b₀ ≤ 0.7216056623106 * (Real.sqrt c - Real.sqrt (c * t)))
+    (hm :
+      (3 / 8 - η) * Real.log n + k186PhaseBudget (Real.log n) + C₃ * Real.log (Real.log n) ^ 2 <
+        (0.7216056623106 * Real.sqrt (c * t)) * Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    let E := fun y : ℝ ↦
+      (∑' ρ : ℂ, (‖K.zeroTerm a y ρ‖ + (K.zeroTerm a y ρ).re)) +
+        (∑' ρ : ℂ, (‖K.zeroTerm b y ρ‖ + (K.zeroTerm b y ρ).re)) +
+        (∑' ρ : ℂ, (‖K.zeroTerm d y ρ‖ + (K.zeroTerm d y ρ).re))
+    60 ≤ Real.log (X * t) →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+        ((η - b₀) * L - C₃ * Real.log L ^ 2) + (η * L - C₃ * Real.log L ^ 2) ≤ E X + E (X * t)) →
+      HasRejectingPrime n X := by
+  intro L X a b d K E hx hmass
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  have hX : 0 < X := mul_pos hc.1 (sq_pos_of_pos hL)
+  have hy : X * t ≤ X := mul_le_of_le_one_right hX.le ht.2
+  have htc : c * t ≤ c := mul_le_of_le_one_right hc.1.le ht.2
+  have hlog : 60 ≤ Real.log X := hx.trans (Real.log_le_log (mul_pos hX ht.1) hy)
+  have he : X * t = c * t * L ^ 2 := by
+    dsimp only [X]; ring
+  by_contra h
+  have hpass (l : ℕ) (hl : l.Prime) (hle : (l : ℝ) ≤ X) :
+    PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
+    Classical.byContradiction (fun hf ↦ h ⟨l, hl, hle, hf⟩)
+  have hpair := hmass hpass
+  by_cases hcredit : (η - b₀) * L - C₃ * Real.log L ^ 2 ≤ E X
+  · have hm' :
+      (3 / 8 - (η - b₀)) * L + k186PhaseBudget L + C₃ * Real.log L ^ 2 <
+        (0.7216056623106 * Real.sqrt c) * L := by
+      have hbL := mul_le_mul_of_nonneg_right hb₀ hL.le
+      linarith only [hm, hbL]
+    exact
+      h
+        (k186_witness_of_phase_margin hg hn ho hu hprod hp hq hr hlarge ⟨hct.trans htc, hc.2⟩ hm'
+          hlog (fun _ ↦ hcredit))
+  · have hcredit' : η * L - C₃ * Real.log L ^ 2 ≤ E (X * t) := by
+      linarith only [hpair, lt_of_not_ge hcredit]
+    rw [he] at hx hcredit'
+    have hw :=
+      k186_witness_of_phase_margin hg hn ho hu hprod hp hq hr hlarge ⟨hct, htc.trans hc.2⟩ hm hx
+        (fun _ ↦ hcredit')
+    exact h (hw.mono (he ▸ hy))
+
 /-- If the smaller of two K186 cutoffs has enough forward margin, relative
 phase separation can supply a rejecting prime by the larger cutoff. The
 same cutoff is used for all three pair characters. -/
@@ -432,46 +644,76 @@ theorem k186_witness_of_two_phase_windows
           δ * (mass (K.zeroTerm a X) + mass (K.zeroTerm b X) + mass (K.zeroTerm d X))) →
       HasRejectingPrime n X := by
   intro L X a b d K mass hx hmass
+  have hb₀ : (0 : ℝ) ≤ 0.7216056623106 * (Real.sqrt c - Real.sqrt (c * t)) :=
+    mul_nonneg (by norm_num only)
+      (sub_nonneg.mpr (Real.sqrt_le_sqrt (mul_le_of_le_one_right hc.1.le ht.2)))
+  refine
+    k186_witness_of_phase_pair hg hn ho hu hprod hp hq hr (η := η) (C₃ := C₃) ht hc hct hlarge hb₀
+      ?_ hx ?_
+  · linarith only [hm, sq_nonneg (Real.log L), phase_budget_le_quad L]
+  intro hpass
   have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
   have hX : 0 < X := mul_pos hc.1 (sq_pos_of_pos hL)
-  have hy : X * t ≤ X := mul_le_of_le_one_right hX.le ht.2
-  have htc : c * t ≤ c := mul_le_of_le_one_right hc.1.le ht.2
-  have hlog : 60 ≤ Real.log X := hx.trans (Real.log_le_log (mul_pos hX ht.1) hy)
-  have he : X * t = c * t * L ^ 2 := by
-    dsimp only [X]; ring
-  by_contra h
-  have hpass (l : ℕ) (hl : l.Prime) (hle : (l : ℝ) ≤ X) :
-    PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
-    Classical.byContradiction (fun hf ↦ h ⟨l, hl, hle, hf⟩)
   obtain ⟨hpq, hpr, hqr, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
   have h₁ := high_gaussian_surplus_two_cutoffs K hpq hg ha.1 ha.2.1 hX ht.1 s hs
   have h₂ := high_gaussian_surplus_two_cutoffs K hpr hg hb.1 hb.2.1 hX ht.1 s hs
   have h₃ := high_gaussian_surplus_two_cutoffs K hqr hg hd.1 hd.2.1 hX ht.1 s hs
-  let E (y : ℝ) :=
-    (∑' ρ : ℂ, (‖K.zeroTerm a y ρ‖ + (K.zeroTerm a y ρ).re)) +
-      (∑' ρ : ℂ, (‖K.zeroTerm b y ρ‖ + (K.zeroTerm b y ρ).re)) +
-      (∑' ρ : ℂ, (‖K.zeroTerm d y ρ‖ + (K.zeroTerm d y ρ).re))
-  have hpair : 2 * (η * L - C₃ * Real.log L ^ 2) ≤ E X + E (X * t) := by
-    have hcredit := hmass hpass
-    rw [mul_add, mul_add] at hcredit
-    dsimp only [E, mass] at hcredit ⊢
-    linarith only [hcredit, h₁, h₂, h₃]
-  by_cases hcredit : η * L - C₃ * Real.log L ^ 2 ≤ E X
-  · have hm' :=
-      hm.trans_le
-        (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt htc) (by norm_num only)) hL.le)
-    exact
-      h
-        (k186_witness_of_phase_margin hg hn ho hu hprod hp hq hr hlarge ⟨hct.trans htc, hc.2⟩ hm'
-          hlog (fun _ ↦ hcredit))
-  · have hcredit' : η * L - C₃ * Real.log L ^ 2 ≤ E (X * t) := by
-      linarith only [hpair, lt_of_not_ge hcredit]
-    rw [he] at hx hcredit'
-    have hw :=
-      k186_witness_of_phase_margin hg hn ho hu hprod hp hq hr hlarge ⟨hct, htc.trans hc.2⟩ hm hx
-        (fun _ ↦ hcredit')
-    exact h (hw.mono (he ▸ hy))
+  have hcredit := hmass hpass
+  rw [mul_add, mul_add] at hcredit
+  dsimp only [mass] at hcredit
+  simp only [sub_zero]
+  linarith only [hcredit, h₁, h₂, h₃]
+
+/-- For three pair characters, the full chord deduction supplies a K186
+witness if it strictly exceeds the sum of the two forward deficits,
+including the explicit logarithmic losses. -/
+theorem k186_witness_of_full_chords (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {c t : ℝ} (ht : t ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioc 0 1) (hct : 0.245 ≤ c * t)
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    let credit := fun z : ℂ → ℂ ↦ ∑' ρ : ℂ, (2 - ‖1 + (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖) * ‖z ρ‖
+    60 ≤ Real.log (X * t) →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+        (3 / 4 - 0.7216056623106 * (Real.sqrt c + Real.sqrt (c * t))) * L + 2 * k186PhaseBudget L <
+          credit (K.zeroTerm a X) + credit (K.zeroTerm b X) + credit (K.zeroTerm d X)) →
+      HasRejectingPrime n X := by
+  intro L X a b d K credit hx hmass
+  by_contra h
+  have hpass (l : ℕ) (hl : l.Prime) (hle : (l : ℝ) ≤ X) :
+    PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
+    Classical.byContradiction (fun hf ↦ h ⟨l, hl, hle, hf⟩)
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  let D := credit (K.zeroTerm a X) + credit (K.zeroTerm b X) + credit (K.zeroTerm d X)
+  let B := 0.7216056623106 * (Real.sqrt c - Real.sqrt (c * t))
+  let η := (D + B * L) / (2 * L)
+  have hη : 2 * (η * L) = D + B * L := by
+    dsimp only [η]
+    field_simp [hL.ne']
+  have hm :
+    (3 / 8 - η) * L + k186PhaseBudget L + 0 * Real.log L ^ 2 <
+      (0.7216056623106 * Real.sqrt (c * t)) * L := by
+    have hd := hmass hpass
+    dsimp only [B, D] at hη
+    linarith only [hd, hη]
+  apply h
+  refine
+    k186_witness_of_phase_pair hg hn ho hu hprod hp hq hr ht hc hct hlarge (b₀ := B) le_rfl hm hx ?_
+  intro _
+  have hX : 0 < X := mul_pos hc.1 (sq_pos_of_pos hL)
+  obtain ⟨hpq, hpr, hqr, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have h₁ := high_gaussian_surplus_of_chords K hpq hg ha.1 ha.2.1 hX ht.1
+  have h₂ := high_gaussian_surplus_of_chords K hpr hg hb.1 hb.2.1 hX ht.1
+  have h₃ := high_gaussian_surplus_of_chords K hqr hg hd.1 hd.2.1 hX ht.1
+  dsimp only [D, credit] at hη
+  linarith only [hη, h₁, h₂, h₃]
 
 /-- The first symmetric ordinate band for the ratio of two cutoffs. Its
 relative rotation has nonpositive real part throughout the band. -/
@@ -510,16 +752,11 @@ theorem relative_phase_band_integral_le {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
   field_simp [Real.pi_pos.ne', (abs_pos.mp hlog)]
   ring
 
-/-- In the continuous density model with aggregate density `L / π`,
-the first symmetric band supplies less credit per unit `L` than the
-principal slope loses when moving to the smaller cutoff. This comparison
-uses the continuous kernel and does not bound a character's discrete zero sum. -/
-theorem k186_band_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀ : 9 / 10 ≤ t) (hc : 0 ≤ c)
-    (hα : α * Real.sqrt c ≤ 3 / 8) :
-    (7 / (24 * Real.pi)) *
-        (∫ v in {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t},
-          (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) <
-      3 / 8 - α * Real.sqrt (c * t) := by
+/-- Half of the principal slope deficit at the smaller cutoff dominates
+the quadratic logarithmic credit for ratios between `9/10` and one. -/
+private theorem phase_credit_cap_lt_half {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀ : 9 / 10 ≤ t)
+    (hc : 0 ≤ c) (hα : α * Real.sqrt c ≤ 3 / 8) :
+    Real.log t ^ 2 / 40 < (3 / 8 - α * Real.sqrt (c * t)) / 2 := by
   have hlog : |Real.log t| ≤ 10 / 9 * (1 - t) := by
     rw [abs_of_nonpos (Real.log_nonpos ht.1.le ht.2.le), ← Real.log_inv]
     refine (Real.log_le_sub_one_of_pos (inv_pos.mpr ht.1)).trans ?_
@@ -538,18 +775,30 @@ theorem k186_band_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀
           have h := mul_le_mul_of_nonneg_left (sub_le_self 1 ht.1.le) (sub_nonneg.mpr ht.2.le)
           nlinarith only [h])
         (sq_nonneg _))
-  have hp : 0 < Real.pi := Real.pi_pos
-  have hpi : (9 : ℝ) ≤ Real.pi ^ 2 := by
-    simpa only [show (3 : ℝ) ^ 2 = 9 by norm_num only] using
-      pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 3) Real.pi_gt_three.le 2
-  have hcoef : 7 / (36 * Real.pi ^ 2) ≤ (7 / 324 : ℝ) := by
-    apply div_le_div_of_nonneg_left (by norm_num only) (by norm_num only)
-    linarith only [hpi]
   have hsqrt : 3 / 16 * (1 - t) ≤ 3 / 8 - α * Real.sqrt (c * t) := by
     rw [Real.sqrt_mul hc]
     have ha := mul_le_mul_of_nonneg_right hα (Real.sqrt_nonneg t)
     have hb := sq_nonneg (1 - Real.sqrt t)
     nlinarith only [ha, hb, Real.sq_sqrt ht.1.le]
+  have h := sub_pos.mpr ht.2
+  linarith only [hsmall, hsqrt, h]
+
+/-- In the continuous density model with aggregate density `L / π`,
+the first symmetric band supplies less credit per unit `L` than the
+principal slope loses when moving to the smaller cutoff. -/
+theorem k186_band_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀ : 9 / 10 ≤ t) (hc : 0 ≤ c)
+    (hα : α * Real.sqrt c ≤ 3 / 8) :
+    (7 / (24 * Real.pi)) *
+        (∫ v in {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t},
+          (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) <
+      3 / 8 - α * Real.sqrt (c * t) := by
+  have hp : 0 < Real.pi := Real.pi_pos
+  have hpi : (9 : ℝ) ≤ Real.pi ^ 2 := by
+    simpa only [show (3 : ℝ) ^ 2 = 9 by norm_num only] using
+      pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 3) Real.pi_gt_three.le 2
+  have hcoef : 7 / (36 * Real.pi ^ 2) ≤ (1 / 40 : ℝ) := by
+    apply (div_le_iff₀ (mul_pos (by norm_num only) (sq_pos_of_pos hp))).mpr
+    linarith only [hpi]
   calc
     _ ≤ (7 / (24 * Real.pi)) * (2 * Real.log t ^ 2 / (3 * Real.pi)) :=
       mul_le_mul_of_nonneg_left (relative_phase_band_integral_le ht)
@@ -557,12 +806,90 @@ theorem k186_band_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀
     _ = (7 / (36 * Real.pi ^ 2)) * Real.log t ^ 2 := by
       field_simp [hp.ne']
       ring
-    _ ≤ (7 / 324 : ℝ) * ((10 / 9) ^ 2 * (1 - t)) :=
-      mul_le_mul hcoef hsmall (sq_nonneg _) (by norm_num only)
-    _ < 3 / 16 * (1 - t) := by
-      have h := sub_pos.mpr ht.2
-      linarith only [h]
-    _ ≤ _ := hsqrt
+    _ ≤ (1 / 40 : ℝ) * Real.log t ^ 2 := mul_le_mul_of_nonneg_right hcoef (sq_nonneg _)
+    _ = Real.log t ^ 2 / 40 := by ring
+    _ < _ := by linarith only [phase_credit_cap_lt_half ht ht₀ hc hα, sq_nonneg (Real.log t)]
+
+/-- Dividing the full-height average phase loss by `π` gives its
+coefficient per unit logarithmic conductor in the continuous model. -/
+private theorem full_model_credit_cap (t : ℝ) :
+    (∫ v : ℝ,
+          (1 - |Real.cos (Real.log t * v / 2)|) *
+            (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) /
+        Real.pi ≤
+      Real.log t ^ 2 / 40 := by
+  apply (div_le_iff₀ Real.pi_pos).mpr
+  refine (k186_full_phase_integral_le (Real.log t)).trans ?_
+  have h := mul_nonneg Real.pi_pos.le (sq_nonneg (Real.log t))
+  nlinarith only [h]
+
+/-- The continuous full-height chord deduction with aggregate density
+`L / π` is insufficient even for the sum of the two distinct slope deficits.
+The chord deduction is twice the pointwise loss of the averaged phases. -/
+theorem k186_full_model_chords_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀ : 9 / 10 ≤ t) (hc : 0 ≤ c)
+    (hα : α * Real.sqrt c ≤ 3 / 8) :
+    2 *
+        ((∫ v : ℝ,
+            (1 - |Real.cos (Real.log t * v / 2)|) *
+              (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) /
+          Real.pi) <
+      3 / 4 - α * (Real.sqrt c + Real.sqrt (c * t)) := by
+  linarith only [full_model_credit_cap t, phase_credit_cap_lt_half ht ht₀ hc hα, hα]
+
+/-- With density `L / π`, the optimal pointwise credit integrated over
+all heights still falls short of the slope deficit of the smaller cutoff. -/
+theorem k186_full_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀ : 9 / 10 ≤ t) (hc : 0 ≤ c)
+    (hα : α * Real.sqrt c ≤ 3 / 8) :
+    (∫ v : ℝ,
+          (1 - |Real.cos (Real.log t * v / 2)|) *
+            (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) /
+        Real.pi <
+      3 / 8 - α * Real.sqrt (c * t) := by
+  linarith only [full_model_credit_cap t, phase_credit_cap_lt_half ht ht₀ hc hα,
+    sq_nonneg (Real.log t)]
+
+/-- The two target cutoff constraints bound the ratio from below and
+the larger cutoff's forward slope from above. -/
+private theorem k186_target_cutoff_bounds {c t : ℝ} (ht : t ∈ Set.Ioo 0 1) (hc : c ≤ 0.269999)
+    (hct : 0.245 ≤ c * t) : 0 ≤ c ∧ 9 / 10 ≤ t ∧ 0.7216056623106 * Real.sqrt c ≤ 3 / 8 := by
+  have hc₀ : 0 ≤ c := by
+    by_contra! hn
+    have hm := mul_nonpos_of_nonpos_of_nonneg hn.le ht.1.le
+    linarith only [hct, hm]
+  have ht₀ : (9 / 10 : ℝ) ≤ t := by
+    have hm := mul_le_mul_of_nonneg_right hc ht.1.le
+    linarith only [hct, hm]
+  have hα : 0.7216056623106 * Real.sqrt c ≤ 3 / 8 := by
+    apply le_of_pow_le_pow_left₀ (by decide : 2 ≠ 0) (by norm_num only)
+    rw [mul_pow, Real.sq_sqrt hc₀]
+    linarith only [hc]
+  exact ⟨hc₀, ht₀, hα⟩
+
+/-- For a K186 target cutoff `c ≤ 0.269999` and smaller admissible cutoff
+`0.245 ≤ c * t`, the continuous first-band credit is below the required
+forward slope correction. -/
+theorem k186_target_band_credit_lt {c t : ℝ} (ht : t ∈ Set.Ioo 0 1) (hc : c ≤ 0.269999)
+    (hct : 0.245 ≤ c * t) :
+    (7 / (24 * Real.pi)) *
+        (∫ v in {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t},
+          (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) <
+      3 / 8 - 0.7216056623106 * Real.sqrt (c * t) := by
+  obtain ⟨hc₀, ht₀, hα⟩ := k186_target_cutoff_bounds ht hc hct
+  exact k186_band_model_credit_lt ht ht₀ hc₀ hα
+
+/-- At both proposed K186 cutoff coefficients the full continuous chord
+model falls short of the combined slope threshold at every admissible
+strictly smaller cutoff. -/
+theorem k186_target_model_chords_lt {c t : ℝ} (ht : t ∈ Set.Ioo 0 1) (hc : c ≤ 0.269999)
+    (hct : 0.245 ≤ c * t) :
+    2 *
+        ((∫ v : ℝ,
+            (1 - |Real.cos (Real.log t * v / 2)|) *
+              (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) /
+          Real.pi) <
+      3 / 4 - 0.7216056623106 * (Real.sqrt c + Real.sqrt (c * t)) := by
+  obtain ⟨hc₀, ht₀, hα⟩ := k186_target_cutoff_bounds ht hc hct
+  exact k186_full_model_chords_lt ht ht₀ hc₀ hα
 
 /-- In the relative phase band, the chord to one is at most `17/12`,
 giving the rational separation `7/12` for the two-cutoff argument. -/
@@ -807,6 +1134,348 @@ theorem k186_witness_of_second_harmonic
   rw [hsum hab ha.1 ha.2.1, hsum had hb.1 hb.2.1, hsum hbd hd.1 hd.2.1]
   linarith only [hm hpass]
 
+/-- Under GRH, the finite second harmonic of the high Gaussian zero sum
+is bounded by the width-two Gram estimate. Only the squared kernel mass
+of the selected block enters the bound, and the point factor uses its bandwidth. -/
+theorem high_second_harmonic_centered_le (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X H : ℝ} (hX : 0 < X) (hH : 0 ≤ H) (S : Finset ℂ)
+    (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) {c W : ℝ} (hW : 0 ≤ W) (hband : ∀ ρ ∈ S, |ρ.im - c| ≤ W) :
+    let B :=
+      Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
+        2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
+    ‖∑ ρ ∈ S, phaseDouble (K.zeroTerm χ X ρ)‖ ^ 2 ≤
+      (1 + W) *
+        (B *
+          ∑ ρ ∈ S,
+            (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+              (K.massExtension (Complex.I * (ρ.im : ℂ))).re ^ 2) := by
+  intro B
+  let b := fun ρ : ℂ ↦
+    phaseDouble (K.phaseKernel (Complex.I * (ρ.im : ℂ))) * ((X : ℂ) ^ (Complex.I * (ρ.im : ℂ))) ^ 2
+  have hd (ρ : ℂ) :
+    phaseDouble (K.zeroTerm χ X ρ) =
+      ((analyticOrderNatAt χ.completedLFunction ρ : ℝ) : ℂ) * b ρ := by
+    rw [high_gaussian_zero_second_eq K hne hX,
+      AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast,
+      secondKernel_eq_phaseDouble]
+    push_cast
+    exact mul_assoc _ _ _
+  have hb (ρ : ℂ) : ‖b ρ‖ = (K.massExtension (Complex.I * (ρ.im : ℂ))).re := by
+    have hn : ‖(X : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ = 1 := by
+      simp only [Complex.norm_cpow_eq_rpow_re_of_pos hX, Complex.mul_re, Complex.I_re,
+        Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_mul, sub_zero, Real.rpow_zero]
+    dsimp only [b]
+    rw [norm_mul, norm_pow, hn, one_pow, mul_one, norm_phaseDouble,
+      high_gaussian_mass_extension_line, Complex.ofReal_re]
+    rfl
+  simpa only [← hd, hb] using
+    LLS.Extensions.GeneralLFunction.dirichlet_critical_centered_sum_le χ hq hp hne (hg q χ hp) S b
+      hH hheight hW hband
+
+/-- The uncentered second-harmonic bound uses the absolute height as bandwidth. -/
+theorem high_second_harmonic_block_le (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X H : ℝ} (hX : 0 < X) (hH : 0 ≤ H) (S : Finset ℂ)
+    (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) :
+    let B :=
+      Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
+        2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
+    ‖∑ ρ ∈ S, phaseDouble (K.zeroTerm χ X ρ)‖ ^ 2 ≤
+      (1 + H) *
+        (B *
+          ∑ ρ ∈ S,
+            (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+              (K.massExtension (Complex.I * (ρ.im : ℂ))).re ^ 2) :=
+  high_second_harmonic_centered_le K hq hg hp hne hX hH S hheight (c := 0) hH
+    (fun ρ hρ ↦ by simpa only [sub_zero] using hheight ρ hρ)
+
+/-- For ordinates lying in a single interval, the second-harmonic point factor
+uses half its length. The conductor allowance still uses the absolute height. -/
+theorem high_second_harmonic_interval_le (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X H : ℝ} (hX : 0 < X) (hH : 0 ≤ H) (S : Finset ℂ)
+    (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) {U V : ℝ} (hUV : U ≤ V) (hband : ∀ ρ ∈ S, ρ.im ∈ Set.Icc U V) :
+    let B :=
+      Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
+        2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
+    ‖∑ ρ ∈ S, phaseDouble (K.zeroTerm χ X ρ)‖ ^ 2 ≤
+      (1 + (V - U) / 2) *
+        (B *
+          ∑ ρ ∈ S,
+            (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+              (K.massExtension (Complex.I * (ρ.im : ℂ))).re ^ 2) := by
+  refine
+    high_second_harmonic_centered_le K hq hg hp hne hX hH S hheight (c := (U + V) / 2)
+      (div_nonneg (sub_nonneg.mpr hUV) zero_le_two) ?_
+  intro ρ hρ
+  exact abs_le.mpr ⟨by linarith only [(hband ρ hρ).1], by linarith only [(hband ρ hρ).2]⟩
+
+/-- A phase-sensitive real upper bound on the second harmonic over a finite
+set gives a lower bound for the full deficit, since omitted zeros contribute
+nonnegative deficits. -/
+theorem high_second_margin_ge_finset (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X D : ℝ} (hX : 0 < X) (S : Finset ℂ)
+    (hD : (∑ ρ ∈ S, phaseDouble (K.zeroTerm χ X ρ)).re ≤ D) :
+    let z := K.zeroTerm χ X
+    (∑ ρ ∈ S, ‖z ρ‖) - D ≤ (∑' ρ, ‖z ρ‖) - (∑' ρ, phaseDouble (z ρ)).re := by
+  intro z
+  have hz := (high_gaussian_zero_summable K hq hg hp hne hX).norm
+  have hd : Summable (fun ρ ↦ phaseDouble (z ρ)) :=
+    Summable.of_norm (by simpa only [norm_phaseDouble] using hz)
+  have hdre : Summable (fun ρ ↦ (phaseDouble (z ρ)).re) := Complex.reCLM.summable hd
+  have hnonneg (ρ : ℂ) : 0 ≤ ‖z ρ‖ - (phaseDouble (z ρ)).re := by
+    rw [← norm_phaseDouble (z ρ)] at *
+    exact sub_nonneg.mpr (Complex.re_le_norm _)
+  have hsum := (hz.sub hdre).sum_le_tsum S (fun ρ _ ↦ hnonneg ρ)
+  have hsplit : (∑ ρ ∈ S, (phaseDouble (z ρ)).re) = (∑ ρ ∈ S, phaseDouble (z ρ)).re :=
+    (Complex.re_sum _ _).symm
+  rw [Finset.sum_sub_distrib, hsplit, hz.tsum_sub hdre, ← Complex.re_tsum hd] at hsum
+  linarith only [hsum, hD]
+
+/-- The coefficient-independent Gram estimate, even after centering, cannot
+certify a positive deficit by subtracting its norm bound from the same
+interval's absolute mass. Apply the uniform point-budget obstruction to
+the undoubled kernel coefficients. -/
+theorem high_second_interval_credit_nonpos (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X H : ℝ} (hX : 0 < X) (hH : 0 ≤ H) (S : Finset ℂ)
+    (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) {U V : ℝ} (hUV : U ≤ V) (hband : ∀ ρ ∈ S, ρ.im ∈ Set.Icc U V) :
+    let B :=
+      Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
+        2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
+    let Q :=
+      ∑ ρ ∈ S,
+        (analyticOrderNatAt χ.completedLFunction ρ : ℝ) *
+          (K.massExtension (Complex.I * (ρ.im : ℂ))).re ^ 2
+    (∑ ρ ∈ S, ‖K.zeroTerm χ X ρ‖) - Real.sqrt ((1 + (V - U) / 2) * (B * Q)) ≤ 0 := by
+  intro B Q
+  let m := fun ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
+  let a := fun ρ : ℂ ↦ K.phaseKernel (Complex.I * (ρ.im : ℂ))
+  have hW := div_nonneg (sub_nonneg.mpr hUV) (by norm_num only : (0 : ℝ) ≤ 2)
+  have hB : 0 ≤ B := by
+    have hq₀ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq)
+    exact
+      add_nonneg
+        (add_nonneg (Real.log_nonneg (one_le_mul_of_one_le_of_one_le hq₀ (by linarith only [hH])))
+          (tsum_nonneg fun _ ↦ div_nonneg (by norm_num only) (sq_nonneg _)))
+        (mul_nonneg zero_le_two
+          (tsum_nonneg fun n ↦
+            div_nonneg (Real.log_natCast_nonneg n) (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
+  have hb (b : ℂ → ℂ) :
+    ‖∑ ρ ∈ S, (m ρ : ℂ) * b ρ‖ ^ 2 ≤ ((1 + (V - U) / 2) * B) * ∑ ρ ∈ S, m ρ * ‖b ρ‖ ^ 2 := by
+    rw [mul_assoc]
+    exact
+      LLS.Extensions.GeneralLFunction.dirichlet_critical_centered_sum_le χ hq hp hne (hg q χ hp) S b
+        hH hheight (c := (U + V) / 2) hW fun ρ hρ ↦
+        abs_le.mpr ⟨by linarith only [(hband ρ hρ).1], by linarith only [(hband ρ hρ).2]⟩
+  have ht :=
+    PseudoPrime.Analysis.ExponentialMeanSquare.triangle_sq_le_uniform_point_budget S m
+      (fun _ _ ↦ Nat.cast_nonneg _) (mul_nonneg (by linarith only [hW]) hB) hb a
+  have hm (ρ : ℂ) : (K.massExtension (Complex.I * (ρ.im : ℂ))).re = ‖a ρ‖ := by
+    rw [high_gaussian_mass_extension_line, Complex.ofReal_re]
+    rfl
+  have hz (ρ : ℂ) : ‖K.zeroTerm χ X ρ‖ = m ρ * ‖a ρ‖ := by
+    rw [high_gaussian_zero_term_norm K hne hX,
+      AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast,
+      hm]
+  apply sub_nonpos.mpr
+  apply Real.le_sqrt_of_sq_le
+  simpa only [hz, mul_assoc, Q, hm] using ht
+
+/-- For a passing uniform triple under GRH, the absolute mass of the three
+K186 zero sums is bounded by the conductor term minus 75 once the tested
+cutoff is at least `exp 53`. This uses the certified Euler-tail and Xi budgets. -/
+theorem k186_three_mass_far_le (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {X : ℝ} (hX : Real.exp 53 ≤ X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    (∑' ρ : ℂ, ‖K.zeroTerm a X ρ‖) + (∑' ρ : ℂ, ‖K.zeroTerm b X ρ‖) +
+        (∑' ρ : ℂ, ‖K.zeroTerm d X ρ‖) ≤
+      3 / 8 * Real.log n - 75 := by
+  intro a b d K
+  obtain ⟨hab, had, hbd, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hX₀ := (Real.exp_pos 53).trans_le hX
+  have hterm (z : ℂ → ℂ) (hz : Summable z) :
+    -(∑' ρ, z ρ).re + (∑' ρ, (‖z ρ‖ + (z ρ).re)) = ∑' ρ, ‖z ρ‖ := by
+    rw [Complex.re_tsum hz, signed_zero_sum_eq_mass_sub z hz.norm, sub_add_cancel]
+  have h :=
+    k186_zero_surplus_from hn ho hu hprod hp hq hr hg (Real.exp_pos 53)
+      (by
+        rw [Real.log_exp]; norm_num only)
+      hX hpass
+  dsimp only at h
+  linarith only [h, k186_far_tail_budget, k186_xi_mass_le hg.riemann,
+    hterm _ (high_gaussian_zero_summable K hab hg ha.1 ha.2.1 hX₀),
+    hterm _ (high_gaussian_zero_summable K had hg hb.1 hb.2.1 hX₀),
+    hterm _ (high_gaussian_zero_summable K hbd hg hd.1 hd.2.1 hX₀)]
+
+/-- The two far phase targets admit explicit harmonic-margin coefficients.
+Using the certified conductor cap, these rational choices improve on the
+linear requirements `4 / 23000` and `4 / 70` for the coefficient of `L`. -/
+theorem k186_harmonic_margin_coeffs {L M C : ℝ} (hM : M ≤ 3 / 8 * L) :
+    4 * (9999 / 10000) * (L / 23000 - C) + 2 * (1 - 9999 / 10000) ^ 2 * M ≤
+        (1599909 / 9200000000) * L - (9999 / 2500) * C ∧
+      4 * (24 / 25) * (L / 70 - C) + 2 * (1 - 24 / 25) ^ 2 * M ≤
+        (981 / 17500) * L - (96 / 25) * C := by
+  constructor <;> linarith only [hM]
+
+/-- At either far quadratic cutoff under GRH, the tangent estimate permits a
+second-harmonic margin chosen using the absolute mass of the three zero sums.
+The margin is required only on the branch where every prime base passes. -/
+theorem k186_witness_of_harmonic_tangent
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η S C₃ u : ℝ} (hu₀ : 0 < u)
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hC : 0 ≤ 11 / 50 + C₃)
+    (htarget : (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+    (hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    let mass := fun z : ℂ → ℂ ↦ ∑' ρ, ‖z ρ‖
+    let harmonic := fun z : ℂ → ℂ ↦ (∑' ρ, phaseDouble (z ρ)).re
+    60 ≤ Real.log X →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+          let M := mass (K.zeroTerm a X) + mass (K.zeroTerm b X) + mass (K.zeroTerm d X)
+          let D := harmonic (K.zeroTerm a X) + harmonic (K.zeroTerm b X) + harmonic (K.zeroTerm d X)
+          4 * u * (η * L - C₃ * Real.log L ^ 2) + 2 * (1 - u) ^ 2 * M ≤ M - D) →
+        HasRejectingPrime n X := by
+  intro L X a b d K mass harmonic hx hm
+  apply k186_witness_of_pass_phase_precise hGRH hn ho hu hprod hp hq hr hlarge hC htarget hstart hx
+  intro hpass
+  obtain ⟨hab, had, hbd, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  have hX : 0 < X := mul_pos hc (sq_pos_of_pos hL)
+  have hpart (z : ℂ → ℂ) (hz : Summable (fun ρ ↦ ‖z ρ‖)) :
+    4 * u * (∑' ρ, (‖z ρ‖ + (z ρ).re)) ≥ mass z - harmonic z - 2 * (1 - u) ^ 2 * mass z := by
+    have h :=
+      (le_div_iff₀ (mul_pos (by norm_num only) hu₀)).mp (signed_zero_sum_le_harmonic z hz hu₀)
+    rw [signed_zero_sum_eq_mass_sub z hz] at h
+    dsimp only [mass, harmonic]
+    nlinarith only [h]
+  have h₁ := hpart _ (high_gaussian_zero_summable K hab hGRH ha.1 ha.2.1 hX).norm
+  have h₂ := hpart _ (high_gaussian_zero_summable K had hGRH hb.1 hb.2.1 hX).norm
+  have h₃ := hpart _ (high_gaussian_zero_summable K hbd hGRH hd.1 hd.2.1 hX).norm
+  apply (le_of_mul_le_mul_left _ (mul_pos (by norm_num only : (0 : ℝ) < 4) hu₀))
+  have hmargin := hm hpass
+  dsimp only [L, a, b, d] at hmargin
+  nlinarith only [hmargin, h₁, h₂, h₃]
+
+/-- At either far K186 cutoff, a bound on the discrete harmonic margin
+with the indicated rational coefficient gives a rejecting prime under GRH.
+The coefficients use the certified cap on the three absolute zero masses. -/
+theorem k186_witness_of_harmonic_margin
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η S C₃ : ℝ}
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hC : 0 ≤ 11 / 50 + C₃)
+    (htarget : (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+    (hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    let mass := fun z : ℂ → ℂ ↦ ∑' ρ, ‖z ρ‖
+    let harmonic := fun z : ℂ → ℂ ↦ (∑' ρ, phaseDouble (z ρ)).re
+    60 ≤ Real.log X →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+          let M := mass (K.zeroTerm a X) + mass (K.zeroTerm b X) + mass (K.zeroTerm d X)
+          let D := harmonic (K.zeroTerm a X) + harmonic (K.zeroTerm b X) + harmonic (K.zeroTerm d X)
+          (c = 0.269999 →
+              (1599909 / 9200000000) * L - (9999 / 2500) * (C₃ * Real.log L ^ 2) ≤ M - D) ∧
+            (c = 0.2499 → (981 / 17500) * L - (96 / 25) * (C₃ * Real.log L ^ 2) ≤ M - D)) →
+        HasRejectingPrime n X := by
+  intro L X a b d K mass harmonic hx hm
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  have hX₀ : 0 < X := mul_pos hc (sq_pos_of_pos hL)
+  have hX : Real.exp 53 ≤ X :=
+    (Real.le_log_iff_exp_le hX₀).mp ((by norm_num only : (53 : ℝ) ≤ 60).trans hx)
+  have hcap
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    mass (K.zeroTerm a X) + mass (K.zeroTerm b X) + mass (K.zeroTerm d X) ≤ 3 / 8 * L :=
+    (k186_three_mass_far_le hGRH hn ho hu hprod hp hq hr hX hpass).trans
+      (sub_le_self _ (by norm_num only))
+  rcases htarget with h | h
+  · refine
+      k186_witness_of_harmonic_tangent hGRH hn ho hu hprod hp hq hr
+        (show 0 < (9999 / 10000 : ℝ) by norm_num only) hlarge hC (Or.inl h) hstart hx ?_
+    intro hpass
+    have hb := (k186_harmonic_margin_coeffs (C := C₃ * Real.log L ^ 2) (hcap hpass)).1
+    rw [h.2.1]
+    exact (le_of_eq (by ring)).trans (hb.trans ((hm hpass).1 h.1))
+  · refine
+      k186_witness_of_harmonic_tangent hGRH hn ho hu hprod hp hq hr
+        (show 0 < (24 / 25 : ℝ) by norm_num only) hlarge hC (Or.inr h) hstart hx ?_
+    intro hpass
+    have hb := (k186_harmonic_margin_coeffs (C := C₃ * Real.log L ^ 2) (hcap hpass)).2
+    rw [h.2.1]
+    exact (le_of_eq (by ring)).trans (hb.trans ((hm hpass).2 h.1))
+
+/-- Three finite zero sets suffice for either far K186 target when a
+phase-sensitive bound on their real second harmonics leaves the required
+deficit. Omitted zeros require no phase estimate. -/
+theorem k186_witness_of_finite_harmonics
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {c η S C₃ : ℝ}
+    (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hC : 0 ≤ 11 / 50 + C₃)
+    (htarget : (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+    (hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n) (S₁ S₂ S₃ : Finset ℂ) (D₁ D₂ D₃ : ℝ) :
+    let L := Real.log n
+    let X := c * L ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let K := HighGaussianKernel.k186
+    60 ≤ Real.log X →
+      ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+          let E :=
+            (∑ ρ ∈ S₁, ‖K.zeroTerm a X ρ‖) - D₁ + ((∑ ρ ∈ S₂, ‖K.zeroTerm b X ρ‖) - D₂) +
+              ((∑ ρ ∈ S₃, ‖K.zeroTerm d X ρ‖) - D₃)
+          (∑ ρ ∈ S₁, phaseDouble (K.zeroTerm a X ρ)).re ≤ D₁ ∧
+            (∑ ρ ∈ S₂, phaseDouble (K.zeroTerm b X ρ)).re ≤ D₂ ∧
+            (∑ ρ ∈ S₃, phaseDouble (K.zeroTerm d X ρ)).re ≤ D₃ ∧
+            (c = 0.269999 →
+              (1599909 / 9200000000) * L - (9999 / 2500) * (C₃ * Real.log L ^ 2) ≤ E) ∧
+            (c = 0.2499 → (981 / 17500) * L - (96 / 25) * (C₃ * Real.log L ^ 2) ≤ E)) →
+        HasRejectingPrime n X := by
+  intro L X a b d K hx hm
+  apply k186_witness_of_harmonic_margin hGRH hn ho hu hprod hp hq hr hlarge hC htarget hstart hx
+  intro hpass
+  obtain ⟨hab, had, hbd, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  have hX : 0 < X := mul_pos hc (sq_pos_of_pos hL)
+  obtain ⟨hDa, hDb, hDd, hma, hmb⟩ := hm hpass
+  have h₁ := high_second_margin_ge_finset K hab hGRH ha.1 ha.2.1 hX S₁ hDa
+  have h₂ := high_second_margin_ge_finset K had hGRH hb.1 hb.2.1 hX S₂ hDb
+  have h₃ := high_second_margin_ge_finset K hbd hGRH hd.1 hd.2.1 hX S₃ hDd
+  constructor <;> intro he
+  · have h := hma he
+    dsimp only [a, b, d, L] at h
+    linarith only [h, h₁, h₂, h₃]
+  · have h := hmb he
+    dsimp only [a, b, d, L] at h
+    linarith only [h, h₁, h₂, h₃]
+
 /-- At either quadratic cutoff under GRH, a lower bound on the sum of the three
 squared-kernel credits gives a rejecting prime. The bound is needed only on the
 branch where all prime bases pass, and uses the certified amplitude cap 26/25. -/
@@ -892,7 +1561,10 @@ private theorem k186_witness_of_square_budget {E : ℝ} (hE : 11 / 50 ≤ E) :
     linarith only [hm, hb]
   have hc' : 0.245 ≤ c ∧ c ≤ 1 := by
     rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> constructor <;> norm_num only
-  apply k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr hlarge hc' hm' hx
+  refine
+    k186_witness_of_phase_margin hGRH hn ho hu hprod hp hq hr (η := η) (C₃ := C₃) hlarge hc' ?_ hx
+      ?_
+  · linarith only [hm', sq_nonneg (Real.log L), phase_budget_le_quad L]
   intro hpass
   obtain ⟨hab, had, hbd, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
   have hc : 0.2499 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
@@ -1341,6 +2013,44 @@ theorem k186_witness_of_prime_deficit :
   have he := k186_prime_corrections_eq hu hprod hp hq hr (by linarith only [hlarge]) hc hc₁
   linarith only [hdeficit hpass, he]
 
+/-- Center the prime deficit at three quarters of the exact squared-kernel principal term.
+Under GRH, the remaining upper bound is linear in the input logarithm, with the same
+uniform error as the principal sum and the phase comparison. -/
+theorem k186_witness_of_centered_deficit
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime]
+          [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
+          (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
+          (hr : Odd r) {c η S C₃ : ℝ} (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+          let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+          let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+          let K := HighGaussianKernel.k186
+          60 ≤ Real.log X →
+            ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+              k186PrimeDeficit a b d X - (3 / 4) * (K.phaseKernel (1 / 2) ^ 2).re * X ≤
+                (11 / 200 - (26 / 25) * η) * L + (26 / 25) * C₃ * Real.log L ^ 2 - C) →
+            HasRejectingPrime n X := by
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_prime_deficit
+  obtain ⟨D, hD, hp⟩ := k186_square_principal_exact_lower hGRH.riemann
+  refine ⟨(3 / 4) * (C + D), by positivity, ?_⟩
+  intro n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp₀ hq₀ hr₀ c η S C₃ hlarge hC₃ htarget hstart L
+    X a b d K hx hdeficit
+  apply hw hGRH hn ho hu hprod hp₀ hq₀ hr₀ hlarge hC₃ htarget hstart hx
+  intro hpass
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hX : 0 < X := mul_pos hc (pow_pos (by linarith only [hlarge] : 0 < Real.log n) 2)
+  have hX₁ := (Real.log_pos_iff hX.le).mp (by linarith only [hx] : 0 < Real.log X)
+  dsimp only [K] at hdeficit
+  linarith only [hp hX₁.le, hdeficit hpass]
+
 /-- Under GRH the principal sum is supplied by its uniform lower bound,
 leaving only an upper bound on the real prime deficit for either far cutoff. -/
 theorem k186_witness_of_deficit_bound
@@ -1365,17 +2075,21 @@ theorem k186_witness_of_deficit_bound
                 (33 / 400) * X + (11 / 200 - (26 / 25) * η) * L + (26 / 25) * C₃ * Real.log L ^ 2 -
                   C) →
             HasRejectingPrime n X := by
-  obtain ⟨C, hC, hw⟩ := k186_witness_of_prime_deficit
-  obtain ⟨D, hD, hp⟩ := k186_square_principal_lower hGRH.riemann
-  refine ⟨(3 / 4) * (C + D), by positivity, ?_⟩
-  intro n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp₀ hq₀ hr₀ c η S C₃ hlarge hC₃ htarget hstart L
-    X a b d hx hdeficit
-  apply hw hGRH hn ho hu hprod hp₀ hq₀ hr₀ hlarge hC₃ htarget hstart hx
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_centered_deficit hGRH
+  refine ⟨C, hC, ?_⟩
+  intro n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp hq hr c η S C₃ hlarge hC₃ htarget hstart L X a
+    b d hx hdeficit
+  apply hw hn ho hu hprod hp hq hr hlarge hC₃ htarget hstart hx
   intro hpass
-  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
-  have hX : 0 < X := mul_pos hc (pow_pos (by linarith only [hlarge] : 0 < Real.log n) 2)
-  have hX₁ := (Real.log_pos_iff hX.le).mp (by linarith only [hx] : 0 < Real.log X)
-  linarith only [hp hX₁.le, hdeficit hpass]
+  have hc : 0 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hX : 0 ≤ X := mul_nonneg hc (sq_nonneg L)
+  have hcoef :=
+    mul_le_mul_of_nonneg_right k186_square_principal_coeff_gt.le
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3 / 4) hX)
+  change
+    k186PrimeDeficit a b d X - (3 / 4) * (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re * X ≤
+      (11 / 200 - (26 / 25) * η) * L + (26 / 25) * C₃ * Real.log L ^ 2 - C
+  linarith only [hdeficit hpass, hcoef]
 
 /-- The unweighted K186 prefix through N. A prime above X with a nontrivial
 pair value contributes minus its Mangoldt weight. All other arguments
@@ -1769,6 +2483,554 @@ private theorem k186_sample_profile_deriv (z : ℝ) :
   · simp only [k186SampleSlope, id_eq, mul_one, Polynomial.eval_sub, Polynomial.eval_mul,
       Polynomial.eval_C]
     ring
+
+/-- The second derivative of the squared K186 sampling profile in the reversed logarithmic
+coordinate. Its integral against logarithmically smoothed Mangoldt sums reconstructs the
+original weighted sum. -/
+noncomputable def k186SampleCurvature (z : ℝ) : ℝ :=
+  Real.exp (-(9 / 4 : ℝ) * z) *
+    (k186SampleSlope.derivative.eval z - (9 / 4) * k186SampleSlope.eval z)
+
+private theorem k186_sample_slope_deriv (z : ℝ) :
+    HasDerivAt (fun y : ℝ ↦ Real.exp (-(9 / 4 : ℝ) * y) * k186SampleSlope.eval y)
+      (k186SampleCurvature z) z := by
+  have he := ((hasDerivAt_id z).const_mul (-(9 / 4) : ℝ)).exp
+  convert he.mul (k186SampleSlope.hasDerivAt z) using 1
+  · rfl
+  · dsimp only [k186SampleCurvature, id_eq]
+    ring
+
+/-- At a nonnegative reversed logarithmic position, integrate the curvature against the
+clipped linear atom to recover the sampling profile. The profile and slope vanish at the
+support edge, eliminating both boundary terms. -/
+private theorem k186_sample_log_atom {v T : ℝ} (hv : 0 ≤ v) (hT : v ≤ T) :
+    (∫ z in (0 : ℝ)..T, max (v - z) 0 * k186SampleCurvature z) =
+      Real.exp (-(9 / 4 : ℝ) * v) * k186SamplePoly.eval v := by
+  let F := fun z : ℝ ↦ Real.exp (-(9 / 4 : ℝ) * z) * k186SamplePoly.eval z
+  let G := fun z : ℝ ↦ Real.exp (-(9 / 4 : ℝ) * z) * k186SampleSlope.eval z
+  have hF : F 0 = 0 := by
+    simp only [F, k186_sample_poly_factor, Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_X, zero_pow (by decide : 7 ≠ 0), zero_mul, mul_zero]
+  have hG : G 0 = 0 := by
+    simp only [G, k186_sample_slope_factor, Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_X, zero_pow (by decide : 6 ≠ 0), zero_mul, mul_zero]
+  have hc : Continuous k186SampleCurvature := by
+    unfold k186SampleCurvature
+    fun_prop
+  have hi (a b : ℝ) :
+    IntervalIntegrable (fun z ↦ max (v - z) 0 * k186SampleCurvature z) MeasureTheory.volume a b :=
+    (((continuous_const.sub continuous_id).max continuous_const).mul hc).intervalIntegrable a b
+  have hh : (∫ z in (0 : ℝ)..v, (v - z) * k186SampleCurvature z) = F v := by
+    have hd (z : ℝ) :
+      HasDerivAt (fun y ↦ (v - y) * G y + F y) ((v - z) * k186SampleCurvature z) z := by
+      convert
+        (((hasDerivAt_const z v).sub (hasDerivAt_id z)).mul (k186_sample_slope_deriv z)).add
+          (k186_sample_profile_deriv z) using
+        1
+      · rfl
+      · change
+          (v - z) * k186SampleCurvature z = (0 - 1) * G z + (v - z) * k186SampleCurvature z + G z
+        ring
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ ↦ hd z)
+        (((continuous_const.sub continuous_id).mul hc).intervalIntegrable 0 v)]
+    rw [hF, hG]
+    ring
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi 0 v) (hi v T)]
+  have h₁ :
+    (∫ z in (0 : ℝ)..v, max (v - z) 0 * k186SampleCurvature z) =
+      ∫ z in (0 : ℝ)..v, (v - z) * k186SampleCurvature z := by
+    apply intervalIntegral.integral_congr
+    intro z hz
+    rw [Set.uIcc_of_le hv] at hz
+    simp only [max_eq_left (sub_nonneg.mpr hz.2)]
+  have h₂ : (∫ z in v..T, max (v - z) 0 * k186SampleCurvature z) = 0 := by
+    calc
+      _ = ∫ z in v..T, (0 : ℝ) := by
+        apply intervalIntegral.integral_congr
+        intro z hz
+        rw [Set.uIcc_of_le hT] at hz
+        simp only [max_eq_right (sub_nonpos.mpr hz.1), zero_mul]
+      _ = 0 := intervalIntegral.integral_zero
+  rw [h₁, h₂, add_zero, hh]
+
+/-- Reconstruct any finite weighted K186 sample sum as a curvature integral of its
+logarithmically smoothed prefix. The clip removes all indices beyond the running cutoff. -/
+theorem k186_sample_double_abel {X : ℝ} (hX : 0 < X) {N : ℕ} (hN : (N : ℝ) ≤ X ^ 2 * Real.exp 10)
+    (a : ℕ → ℝ) :
+    let T := Real.log (X ^ 2 * Real.exp 10)
+    (∑ m ∈ Finset.Ioc 0 N, a m * k186SampleWeight X m) =
+      Real.exp (-5) / X *
+        ∫ z in (0 : ℝ)..T,
+          (∑ m ∈ Finset.Ioc 0 N, a m * max (k186SampleLog X m - z) 0) * k186SampleCurvature z := by
+  intro T
+  have hc : Continuous k186SampleCurvature := by
+    unfold k186SampleCurvature
+    fun_prop
+  calc
+    _ =
+        ∑ m ∈ Finset.Ioc 0 N,
+          (Real.exp (-5) / X) *
+            (∫ z in (0 : ℝ)..T, (a m * max (k186SampleLog X m - z) 0) * k186SampleCurvature z) :=
+      by
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hm₀ := (Finset.mem_Ioc.mp hm).1
+      have hm₁ := (Nat.cast_le.mpr (Finset.mem_Ioc.mp hm).2).trans hN
+      have heq : k186SampleLog X m = T - Real.log m := by
+        rw [k186SampleLog, Real.log_div (Nat.cast_ne_zero.mpr hm₀.ne') (pow_ne_zero _ hX.ne')]
+        dsimp only [T]
+        rw [Real.log_mul (pow_ne_zero _ hX.ne') (Real.exp_ne_zero _), Real.log_exp]
+        ring
+      have hv : 0 ≤ k186SampleLog X m := by
+        rw [heq]
+        exact sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr hm₀) hm₁)
+      have hT : k186SampleLog X m ≤ T := by
+        rw [heq]
+        exact sub_le_self _ (Real.log_natCast_nonneg _)
+      simp only [mul_assoc, intervalIntegral.integral_const_mul, k186_sample_log_atom hv hT,
+        k186_sample_weight_log hX hm₀]
+      ring
+    _ = _ := by
+      rw [← Finset.mul_sum]
+      congr 1
+      simp only [Finset.sum_mul]
+      symm
+      apply intervalIntegral.integral_finsetSum
+      intro m hm
+      exact
+        ((continuous_const.mul ((continuous_const.sub continuous_id).max continuous_const)).mul
+              hc).intervalIntegrable
+          _ _
+
+/-- The real K186 squared-kernel arithmetic sum is a curvature integral of the actual
+logarithmically weighted character sum. Both endpoint contributions vanish at the
+support edge, and no unsmoothed prime-count error enters the identity. -/
+theorem k186_square_arithmetic_double_abel {q : ℕ} (χ : DirichletCharacter ℂ q) {X : ℝ}
+    (hX : 1 ≤ X) :
+    let T := Real.log (X ^ 2 * Real.exp 10)
+    (squareKernelArithmetic .k186 χ X).re =
+      Real.exp (-5) / X *
+        ∫ z in (0 : ℝ)..T,
+          (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (Real.exp (T - z)) χ).re *
+            k186SampleCurvature z := by
+  classical
+  intro T
+  let B := X ^ 2 * Real.exp 10
+  let N := ⌊B⌋₊
+  let f (m : ℕ) := ArithmeticFunction.vonMangoldt m * (χ m).re
+  have hX₀ := zero_lt_one.trans_le hX
+  have hB : 0 < B := mul_pos (sq_pos_of_pos hX₀) (Real.exp_pos 10)
+  have hB₁ : 1 ≤ B :=
+    one_le_mul_of_one_le_of_one_le (one_le_pow₀ hX) (Real.one_le_exp (by norm_num only))
+  have hT : 0 ≤ T := Real.log_nonneg hB₁
+  have hN : (N : ℝ) ≤ B := Nat.floor_le hB.le
+  calc
+    _ = ∑ m ∈ Finset.Ioc 0 N, f m * k186SampleWeight X m := by
+      unfold squareKernelArithmetic
+      rw [Complex.re_sum]
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hm₀ := (Finset.mem_Ioc.mp hm).1
+      have hmB := (Nat.cast_le.mpr (Finset.mem_Ioc.mp hm).2).trans hN
+      rw [high_gaussian_square_profile_eq _ (div_pos (Nat.cast_pos.mpr hm₀) (sq_pos_of_pos hX₀))
+          ((div_le_iff₀ (sq_pos_of_pos hX₀)).mpr (by rwa [mul_comm]))]
+      simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
+        mul_zero, sub_zero, f, k186SampleWeight, div_eq_mul_inv]
+      ring
+    _ = _ := by
+      rw [k186_sample_double_abel hX₀ hN f]
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro z hz
+      rw [Set.uIcc_of_le hT] at hz
+      let Y := Real.exp (T - z)
+      have hY : 0 < Y := Real.exp_pos _
+      have hYB : Y ≤ B := by
+        exact (Real.exp_le_exp.mpr (sub_le_self T hz.1)).trans_eq (Real.exp_log hB)
+      change
+        (∑ m ∈ Finset.Ioc 0 N, f m * max (k186SampleLog X m - z) 0) * k186SampleCurvature z =
+          (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum Y χ).re * k186SampleCurvature z
+      congr 1
+      change
+        _ =
+          (∑ m ∈ Finset.Ioc 0 ⌊Y⌋₊,
+              AnalyticNumberTheory.Arithmetic.characterLogWeightedTerm Y χ m).re
+      rw [Complex.re_sum]
+      have hset : (Finset.Ioc 0 N).filter (fun m ↦ m ≤ ⌊Y⌋₊) = Finset.Ioc 0 ⌊Y⌋₊ := by
+        ext m
+        simp only [Finset.mem_filter, Finset.mem_Ioc]
+        exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, h.2.trans (Nat.floor_mono hYB)⟩, h.2⟩⟩
+      change
+        _ =
+          ∑ m ∈ Finset.Ioc 0 ⌊Y⌋₊,
+            (AnalyticNumberTheory.Arithmetic.characterLogWeightedTerm Y χ m).re
+      rw [← hset, Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hm₀ := (Finset.mem_Ioc.mp hm).1
+      have hval : k186SampleLog X m - z = Real.log (Y / m) := by
+        rw [k186SampleLog, Real.log_div (Nat.cast_ne_zero.mpr hm₀.ne') (pow_ne_zero _ hX₀.ne'),
+          Real.log_div hY.ne' (Nat.cast_ne_zero.mpr hm₀.ne')]
+        dsimp only [Y, T]
+        rw [Real.log_exp, Real.log_mul (pow_ne_zero _ hX₀.ne') (Real.exp_ne_zero _), Real.log_exp]
+        ring
+      rw [hval]
+      by_cases hmY : m ≤ ⌊Y⌋₊
+      · have hlog : 0 ≤ Real.log (Y / m) :=
+          Real.log_nonneg
+            ((one_le_div (Nat.cast_pos.mpr hm₀)).mpr ((Nat.le_floor_iff hY.le).mp hmY))
+        rw [ite_eq_left hmY, max_eq_left hlog]
+        simp only [AnalyticNumberTheory.Arithmetic.characterLogWeightedTerm,
+          AnalyticNumberTheory.Arithmetic.logWeightedMangoldtTerm, Complex.mul_re,
+          Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, f]
+        ring
+      · have hlog : Real.log (Y / m) ≤ 0 :=
+          Real.log_nonpos (div_nonneg hY.le (Nat.cast_nonneg _))
+            ((div_le_one (Nat.cast_pos.mpr hm₀)).mpr
+              (le_of_lt (lt_of_not_ge (fun h ↦ hmY ((Nat.le_floor_iff hY.le).mpr h)))))
+        rw [ite_eq_right hmY, max_eq_right hlog, mul_zero]
+
+/-- A square-root envelope for the smoothed character sum bounds the K186 arithmetic
+sum by the corresponding weighted curvature integral. The original trial cutoff cancels
+from the prefactor after substituting the square-root envelope. -/
+theorem k186_square_arithmetic_curvature_le {q : ℕ} (χ : DirichletCharacter ℂ q) {X D : ℝ}
+    (hX : 1 ≤ X)
+    (hbound :
+      ∀ y ∈ Set.Icc (1 : ℝ) (X ^ 2 * Real.exp 10),
+        ‖AnalyticNumberTheory.Arithmetic.characterLogWeightedSum y χ‖ ≤ D * Real.sqrt y) :
+    |(squareKernelArithmetic .k186 χ X).re| ≤
+      D *
+        ∫ z in (0 : ℝ)..Real.log (X ^ 2 * Real.exp 10),
+          Real.exp (-z / 2) * |k186SampleCurvature z| := by
+  let B := X ^ 2 * Real.exp 10
+  let T := Real.log B
+  let M := fun z : ℝ ↦ Real.exp (-z / 2) * |k186SampleCurvature z|
+  have hX₀ := zero_lt_one.trans_le hX
+  have hB : 0 < B := mul_pos (sq_pos_of_pos hX₀) (Real.exp_pos 10)
+  have hT : 0 ≤ T :=
+    Real.log_nonneg
+      (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hX) (Real.one_le_exp (by norm_num only)))
+  have hM : Continuous M := by
+    unfold M k186SampleCurvature
+    fun_prop
+  have hs : Real.sqrt B = X * Real.exp 5 := by
+    rw [Real.sqrt_eq_iff_mul_self_eq hB.le (mul_nonneg hX₀.le (Real.exp_nonneg _))]
+    dsimp only [B]
+    rw [mul_mul_mul_comm, ← Real.exp_add]
+    norm_num only [show (5 : ℝ) + 5 = 10 by norm_num only, pow_two]
+  have hsqrt (z : ℝ) : Real.sqrt (Real.exp (T - z)) = (X * Real.exp 5) * Real.exp (-z / 2) := by
+    rw [sub_eq_add_neg, Real.exp_add, Real.exp_log hB, Real.sqrt_mul hB.le, hs]
+    have he : Real.sqrt (Real.exp (-z)) = Real.exp (-z / 2) := by
+      rw [Real.sqrt_eq_iff_mul_self_eq (Real.exp_nonneg _) (Real.exp_nonneg _), ← Real.exp_add]
+      congr 1
+      ring
+    rw [he]
+  have hi :=
+    intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume) (f := fun z ↦
+      (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (Real.exp (T - z)) χ).re *
+        k186SampleCurvature z)
+      (g := fun z ↦ (D * (X * Real.exp 5)) * M z) hT
+      (Filter.Eventually.of_forall fun z hz ↦ by
+        have hY : Real.exp (T - z) ∈ Set.Icc (1 : ℝ) B :=
+          ⟨Real.one_le_exp (sub_nonneg.mpr hz.2),
+            (Real.exp_le_exp.mpr (sub_le_self T hz.1.le)).trans_eq (Real.exp_log hB)⟩
+        rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+        have hc := (Complex.abs_re_le_norm _).trans (hbound _ hY)
+        rw [hsqrt] at hc
+        exact
+          (mul_le_mul_of_nonneg_right hc (abs_nonneg _)).trans_eq
+            (by
+              dsimp only [M]; ring))
+      (hM.intervalIntegrable 0 T |>.const_mul _)
+  rw [k186_square_arithmetic_double_abel χ hX]
+  change |(Real.exp (-5) / X) * _| ≤ D * ∫ z in (0 : ℝ)..T, M z
+  rw [abs_mul, abs_of_nonneg (div_nonneg (Real.exp_nonneg _) hX₀.le)]
+  rw [Real.norm_eq_abs, intervalIntegral.integral_const_mul] at hi
+  refine (mul_le_mul_of_nonneg_left hi (div_nonneg (Real.exp_nonneg _) hX₀.le)).trans_eq ?_
+  have he : Real.exp (-5) * Real.exp 5 = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  field_simp [hX₀.ne']
+  linear_combination (D * (∫ z in (0 : ℝ)..T, M z)) * he
+
+/-- Below one hundred, the trivial smoothed bound is at most 250 times the square root
+of the argument. Bound both logarithms by five and count at most the argument many terms. -/
+private theorem k186_log_sum_small {q : ℕ} (χ : DirichletCharacter ℂ q) {y : ℝ} (hy : 1 ≤ y)
+    (hy' : y ≤ 100) :
+    ‖AnalyticNumberTheory.Arithmetic.characterLogWeightedSum y χ‖ ≤ 250 * Real.sqrt y := by
+  have hy₀ := zero_lt_one.trans_le hy
+  have h100 : Real.log (100 : ℝ) ≤ 5 :=
+    Analysis.log_hundred_le_fourHundredSixtyThree_hundredths.trans (by norm_num only)
+  unfold AnalyticNumberTheory.Arithmetic.characterLogWeightedSum
+  refine (norm_sum_le _ _).trans ?_
+  calc
+    _ ≤ ∑ m ∈ Finset.Ioc 0 ⌊y⌋₊, (25 : ℝ) := by
+      apply Finset.sum_le_sum
+      intro m hm
+      obtain ⟨hm₀, hm₁⟩ := Finset.mem_Ioc.mp hm
+      have hm' : (m : ℝ) ≤ y := (Nat.cast_le.mpr hm₁).trans (Nat.floor_le hy₀.le)
+      have hpos : (0 : ℝ) < m := Nat.cast_pos.mpr hm₀
+      have hlog : 0 ≤ Real.log (y / m) := Real.log_nonneg ((one_le_div hpos).mpr hm')
+      have hΛ : ArithmeticFunction.vonMangoldt m ≤ 5 :=
+        ArithmeticFunction.vonMangoldt_le_log.trans
+          ((Real.log_le_log hpos (hm'.trans hy')).trans h100)
+      have hw : Real.log (y / m) ≤ 5 :=
+        (Real.log_le_log (div_pos hy₀ hpos)
+              ((div_le_self hy₀.le (Nat.one_le_cast.mpr hm₀)).trans hy')).trans
+          h100
+      simp only [AnalyticNumberTheory.Arithmetic.characterLogWeightedTerm,
+        AnalyticNumberTheory.Arithmetic.logWeightedMangoldtTerm, norm_mul, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg, abs_of_nonneg hlog]
+      calc
+        _ ≤ ArithmeticFunction.vonMangoldt m * Real.log (y / m) :=
+          mul_le_of_le_one_right (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg hlog)
+            (χ.norm_le_one _)
+        _ ≤ (5 : ℝ) * 5 := mul_le_mul hΛ hw hlog (by norm_num only)
+        _ = 25 := by norm_num only
+    _ ≤ _ := by
+      rw [Finset.sum_const, Nat.card_Ioc, Nat.sub_zero, nsmul_eq_mul]
+      have hs : Real.sqrt y ≤ 10 :=
+        Real.sqrt_le_iff.mpr ⟨by norm_num only, hy'.trans (by norm_num only)⟩
+      have he := Real.sq_sqrt hy₀.le
+      have hb := mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg y)
+      nlinarith only [Nat.floor_le hy₀.le, he, hb]
+
+/-- Under GRH the absolute real K186 squared-kernel arithmetic sum is bounded by a
+weighted curvature integral times an affine conductor term. This avoids the extra
+logarithmic factor from an unsmoothed pointwise Mangoldt envelope. -/
+theorem k186_square_arithmetic_of_grh {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 3 ≤ q)
+    (hp : χ.IsPrimitive) (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ}
+    (hX : 1 ≤ X) :
+    |(squareKernelArithmetic .k186 χ X).re| ≤
+      (3 * Real.log q + 250) *
+        ∫ z in (0 : ℝ)..Real.log (X ^ 2 * Real.exp 10),
+          Real.exp (-z / 2) * |k186SampleCurvature z| := by
+  apply k186_square_arithmetic_curvature_le χ hX
+  intro y hy
+  have hq₀ := Real.log_natCast_nonneg q
+  by_cases h : 100 ≤ y
+  · exact
+      (LLS.PaperStatements.norm_characterLogWeightedSum_le_affine_sqrt hq hp hg h).trans
+        (mul_le_mul_of_nonneg_right (by linarith only) (Real.sqrt_nonneg _))
+  · exact
+      (k186_log_sum_small χ hy.1 (le_of_not_ge h)).trans
+        (mul_le_mul_of_nonneg_right (by linarith only [hq₀]) (Real.sqrt_nonneg _))
+
+/-- The complete square-root-weighted variation of the K186 curvature is finite.
+Expand its polynomial factor into exponential moments on the positive half-line. -/
+theorem k186_curvature_integrable :
+    MeasureTheory.IntegrableOn (fun z : ℝ ↦ Real.exp (-z / 2) * |k186SampleCurvature z|)
+      (Set.Ioi 0) := by
+  let P := k186SampleSlope.derivative - Polynomial.C (9 / 4 : ℝ) * k186SampleSlope
+  have hi :
+    MeasureTheory.IntegrableOn (fun z : ℝ ↦ Real.exp (-(11 / 4 : ℝ) * z) * P.eval z)
+      (Set.Ioi 0) := by
+    simp only [Polynomial.eval_eq_sum_range, Finset.mul_sum]
+    apply MeasureTheory.integrable_finsetSum
+    intro k _
+    simpa only [mul_assoc, mul_left_comm, mul_comm] using
+      (Analysis.exponential_moment_integrable (r := 11 / 4) (by norm_num only) k).const_mul
+        (P.coeff k)
+  refine hi.norm.congr (Filter.Eventually.of_forall fun z ↦ ?_)
+  change ‖Real.exp (-(11 / 4 : ℝ) * z) * P.eval z‖ = Real.exp (-z / 2) * |k186SampleCurvature z|
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.exp_nonneg _), k186SampleCurvature, abs_mul,
+    abs_of_nonneg (Real.exp_nonneg _), ← mul_assoc, ← Real.exp_add]
+  simp only [P, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C]
+  congr 2
+  ring
+
+/-- Under GRH the real squared-kernel arithmetic sum is uniformly bounded by the
+complete curvature variation times an affine conductor term, independently of the cutoff. -/
+theorem k186_square_arithmetic_affine {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 3 ≤ q)
+    (hp : χ.IsPrimitive) (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ}
+    (hX : 1 ≤ X) :
+    |(squareKernelArithmetic .k186 χ X).re| ≤
+      (3 * Real.log q + 250) *
+        ∫ z in Set.Ioi (0 : ℝ), Real.exp (-z / 2) * |k186SampleCurvature z| := by
+  have hT : 0 ≤ Real.log (X ^ 2 * Real.exp 10) :=
+    Real.log_nonneg
+      (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hX) (Real.one_le_exp (by norm_num only)))
+  refine (k186_square_arithmetic_of_grh hq hp hg hX).trans ?_
+  apply mul_le_mul_of_nonneg_left _ (by linarith only [Real.log_natCast_nonneg q])
+  rw [intervalIntegral.integral_of_le hT]
+  exact
+    MeasureTheory.setIntegral_mono_set k186_curvature_integrable
+      (Filter.Eventually.of_forall fun z ↦ mul_nonneg (Real.exp_nonneg _) (abs_nonneg _))
+      (Filter.Eventually.of_forall fun _ hz ↦ hz.1)
+
+/-- A polynomial multiplied by a decaying exponential tends to zero on the positive ray. -/
+private theorem k186_exp_poly_tends_zero (P : Polynomial ℝ) {r : ℝ} (hr : 0 < r) :
+    Filter.Tendsto (fun z : ℝ ↦ Real.exp (-r * z) * P.eval z) Filter.atTop (nhds 0) := by
+  induction P using Polynomial.induction_on' with
+  | add P Q hP hQ => simpa only [Polynomial.eval_add, mul_add, add_zero] using hP.add hQ
+  | monomial k
+    c =>
+    have ht := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (k : ℝ) r hr).const_mul c
+    simpa only [Polynomial.eval_monomial, Real.rpow_natCast, mul_zero, mul_comm, mul_left_comm,
+      mul_assoc] using ht
+
+/-- Integrating the signed weighted curvature twice gives one quarter of the
+Laplace moment of the sampling polynomial. The profile and its slope vanish at zero. -/
+theorem k186_signed_curvature_eq :
+    (∫ z in Set.Ioi (0 : ℝ), Real.exp (-z / 2) * k186SampleCurvature z) =
+      (1 / 4) * ∫ z in Set.Ioi (0 : ℝ), k186SamplePoly.eval z * Real.exp (-(11 / 4 : ℝ) * z) := by
+  let P := k186SamplePoly
+  let Q := k186SampleSlope
+  let H := fun z : ℝ ↦ Real.exp (-(11 / 4 : ℝ) * z) * (Q.eval z + P.eval z / 2)
+  have hd₀ (z : ℝ) :
+    HasDerivAt (fun t : ℝ ↦ Real.exp (-t / 2)) (-(1 / 2) * Real.exp (-z / 2)) z := by
+    convert (((hasDerivAt_id z).neg.div_const 2).exp) using 1 <;> simp only [Pi.neg_apply, id_eq]
+    ring
+  have hd (z : ℝ) :
+    HasDerivAt H
+      (Real.exp (-z / 2) * k186SampleCurvature z -
+        (1 / 4) * (P.eval z * Real.exp (-(11 / 4 : ℝ) * z)))
+      z := by
+    have hex (t : ℝ) :
+      Real.exp (-(11 / 4 : ℝ) * t) = Real.exp (-t / 2) * Real.exp (-(9 / 4 : ℝ) * t) := by
+      rw [← Real.exp_add]
+      congr 1
+      ring
+    have h :=
+      (hd₀ z).mul ((k186_sample_slope_deriv z).add ((k186_sample_profile_deriv z).div_const 2))
+    convert h using 1
+    · ext t
+      simp only [H, P, Q, Pi.mul_apply, Pi.add_apply]
+      rw [hex]
+      ring
+    · simp only [P, Pi.add_apply]
+      rw [hex]
+      ring
+  have hlim : Filter.Tendsto H Filter.atTop (nhds 0) := by
+    simpa only [H, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, div_eq_mul_inv,
+      one_mul, mul_comm (2 : ℝ)⁻¹] using
+      k186_exp_poly_tends_zero (Q + Polynomial.C (1 / 2 : ℝ) * P)
+        (show (0 : ℝ) < 11 / 4 by norm_num only)
+  have hH₀ : H 0 = 0 := by
+    simp only [H, P, Q, k186_sample_poly_factor, k186_sample_slope_factor, Polynomial.eval_mul,
+      Polynomial.eval_pow, Polynomial.eval_X, zero_pow (by decide : 7 ≠ 0),
+      zero_pow (by decide : 6 ≠ 0), zero_mul, zero_div, add_zero, mul_zero]
+  have hi₁ :
+    MeasureTheory.IntegrableOn (fun z : ℝ ↦ Real.exp (-z / 2) * k186SampleCurvature z)
+      (Set.Ioi 0) := by
+    refine k186_curvature_integrable.mono' ?_ ?_
+    · have hc : Continuous k186SampleCurvature := by
+        unfold k186SampleCurvature; fun_prop
+      exact ((Real.continuous_exp.comp (continuous_id.neg.div_const _)).mul hc).aestronglyMeasurable
+    · exact
+        Filter.Eventually.of_forall fun z ↦ by
+          change ‖Real.exp (-z / 2) * k186SampleCurvature z‖ ≤ _
+          rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
+  have hi₂ :
+    MeasureTheory.IntegrableOn (fun z : ℝ ↦ P.eval z * Real.exp (-(11 / 4 : ℝ) * z))
+      (Set.Ioi 0) := by
+    simp only [Polynomial.eval_eq_sum_range, Finset.sum_mul, mul_assoc]
+    exact
+      MeasureTheory.integrable_finsetSum _ fun k _ ↦
+        (Analysis.exponential_moment_integrable (r := 11 / 4) (by norm_num only) k).const_mul _
+  have he :=
+    MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto' (fun z _ ↦ hd z)
+      (hi₁.sub (hi₂.const_mul (1 / 4))) hlim
+  rw [MeasureTheory.integral_sub hi₁ (hi₂.const_mul (1 / 4)), MeasureTheory.integral_const_mul, hH₀,
+    sub_self] at he
+  exact sub_eq_zero.mp he
+
+/-- The zero-frequency value of K186, evaluated by the rational pole components. -/
+def k186PhaseZeroRat : ℚ :=
+  let K := HighGaussianKernel.k186
+  let row := K.expandedCoeffRow
+  ∑ j ∈ Finset.range (2 * K.degree + 1), row[j]?.getD 0 / K.pole ^ (K.logPower j + 1)
+
+/-- The finite rational evaluation equals the kernel value at zero. -/
+theorem k186_phase_zero_eq : HighGaussianKernel.k186.phaseKernel 0 = (k186PhaseZeroRat : ℂ) := by
+  unfold HighGaussianKernel.phaseKernel k186PhaseZeroRat
+  push_cast
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [high_expanded_row_get _ (Finset.mem_range.mp hj), ← high_expanded_coeff_rat]
+  simp only [mul_zero, Complex.exp_zero, mul_one, zero_add]
+
+/-- The square of the zero-frequency value is the Laplace moment of the
+sampling polynomial at the K186 pole. The factorials cancel termwise. -/
+theorem k186_sample_moment_eq :
+    (∫ z in Set.Ioi (0 : ℝ), k186SamplePoly.eval z * Real.exp (-(11 / 4 : ℝ) * z)) =
+      (k186PhaseZeroRat : ℝ) ^ 2 := by
+  let K := HighGaussianKernel.k186
+  let s := Finset.range (2 * K.degree + 1)
+  let k := fun ij : ℕ × ℕ ↦ K.logPower ij.1 + K.logPower ij.2 + 1
+  let c := fun ij : ℕ × ℕ ↦
+    ((K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ)) / (k ij).factorial
+  have hr : (0 : ℝ) < 11 / 4 := by norm_num only
+  have hpow (i j : ℕ) : k (i, j) + 1 = (K.logPower i + 1) + (K.logPower j + 1) := by
+    dsimp only [k]
+    omega
+  calc
+    _ = ∑ ij ∈ s ×ˢ s, c ij * ((k ij).factorial / (11 / 4 : ℝ) ^ (k ij + 1)) := by
+      simp only [k186SamplePoly, Polynomial.eval_finsetSum, Polynomial.eval_monomial,
+        Finset.sum_mul]
+      rw [MeasureTheory.integral_finsetSum]
+      · apply Finset.sum_congr rfl
+        intro ij _
+        change (∫ z in Set.Ioi (0 : ℝ), (c ij * z ^ k ij) * Real.exp (-(11 / 4 : ℝ) * z)) = _
+        simp only [mul_assoc, MeasureTheory.integral_const_mul, exp_monomial_integral _ hr]
+      · intro ij _
+        simpa only [mul_assoc] using (exp_monomial_integrable (k ij) hr).const_mul (c ij)
+    _ = _ := by
+      simp only [k186PhaseZeroRat, Rat.cast_sum, Rat.cast_div, Rat.cast_pow]
+      rw [sq, Finset.sum_mul_sum, Finset.sum_product]
+      apply Finset.sum_congr rfl
+      intro i hi
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [high_expanded_row_get _ (Finset.mem_range.mp hi),
+        high_expanded_row_get _ (Finset.mem_range.mp hj)]
+      simp only [← high_expanded_coeff_rat]
+      dsimp only [c, HighGaussianKernel.pole, K]
+      simp only [Rat.cast_div, Rat.cast_ofNat]
+      rw [hpow, pow_add]
+      have hf : ((k (i, j)).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+      field_simp [hf, hr.ne']
+      rfl
+
+/-- The zero-frequency value alone forces the absolute curvature mass above 1/4.
+This rules out closing the K186 comparison with the symmetric square-root envelope,
+even if its conductor coefficient were reduced to one. -/
+theorem k186_abs_curvature_gt_quarter :
+    (1 / 4 : ℝ) < ∫ z in Set.Ioi (0 : ℝ), Real.exp (-z / 2) * |k186SampleCurvature z| := by
+  have hrat : (1 : ℚ) < k186PhaseZeroRat := by decide +kernel
+  have hreal : (1 : ℝ) < (k186PhaseZeroRat : ℝ) := by exact_mod_cast hrat
+  have hs : (1 : ℝ) < (k186PhaseZeroRat : ℝ) ^ 2 := by
+    nlinarith only [hreal, sq_nonneg ((k186PhaseZeroRat : ℝ) - 1)]
+  have hsigned := k186_signed_curvature_eq
+  rw [k186_sample_moment_eq] at hsigned
+  have hi :
+    MeasureTheory.IntegrableOn (fun z : ℝ ↦ Real.exp (-z / 2) * k186SampleCurvature z)
+      (Set.Ioi 0) := by
+    refine k186_curvature_integrable.mono' ?_ ?_
+    · have hc : Continuous (fun z : ℝ ↦ Real.exp (-z / 2) * k186SampleCurvature z) := by
+        unfold k186SampleCurvature
+        fun_prop
+      exact hc.aestronglyMeasurable
+    · exact
+        Filter.Eventually.of_forall fun z ↦ by
+          change ‖Real.exp (-z / 2) * k186SampleCurvature z‖ ≤ _
+          rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
+  have hle :=
+    MeasureTheory.integral_mono hi k186_curvature_integrable
+      (fun z ↦ mul_le_mul_of_nonneg_left (le_abs_self _) (Real.exp_nonneg _))
+  linarith only [hs, hsigned, hle]
+
+/-- For long truncated integrals, even an envelope with coefficient one per conductor
+logarithm exceeds the available linear budget at the coefficient 0.269999.
+The factor two is the sum of the three pair-conductor logarithms divided by the input logarithm. -/
+theorem k186_curvature_budget_eventually_fails :
+    ∀ᶠ T : ℝ in Filter.atTop,
+      (11 / 50 : ℝ) - (104 / 25) / 23000 <
+        2 * ∫ z in (0 : ℝ)..T, Real.exp (-z / 2) * |k186SampleCurvature z| := by
+  have ht :=
+    MeasureTheory.intervalIntegral_tendsto_integral_Ioi 0 k186_curvature_integrable
+      Filter.tendsto_id
+  filter_upwards [ht.eventually_const_lt k186_abs_curvature_gt_quarter] with T hT
+  dsimp only [id_eq] at hT
+  linarith only [hT]
 
 /-- Positive sample indices are reversed by the logarithmic change of coordinates. -/
 private theorem k186_sample_log_antitone {X : ℝ} (hX : 0 < X) {a b : ℕ} (ha : 0 < a) (hab : a ≤ b) :
@@ -2492,6 +3754,29 @@ theorem k186_witness_of_pair_checkpoints :
     ⟨fun hs ↦ (hlo hs).elim id (fun h ↦ h.2.trans (hgrh h.1).1), fun hs ↦
       (hhi hs).elim id (fun h ↦ (hgrh h.1).2.trans h.2)⟩
 
+/-- Primes in the full K186 Mangoldt window are unramified in the
+three pair characters of a uniform triple. -/
+private theorem k186_euler_kind_unram {n p q r l : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) (hl : l.Prime)
+    (hlX : (l : ℝ) ≤ (c * Real.log n ^ 2) ^ 2 * Real.exp 10) :
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    pairEulerKind (a l) (b l) (d l) = .split ∨ pairEulerKind (a l) (b l) (d l) = .inert := by
+  intro a b d
+  have hcop := uniform_k186_window_coprime hu hL hc hl.pos hlX
+  rw [hprod, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right] at hcop
+  have hnz {v : ℕ} [NeZero v] (hv : Odd v) (h : l.Coprime v) :
+    NumberTheory.complexJacobiNumeratorCharacter v hv (l : ZMod v) ≠ 0 := by
+    rcases k186_jacobi_sign hv h with hs | hs
+    · rw [hs]; exact one_ne_zero
+    · rw [hs]; exact neg_ne_zero.mpr one_ne_zero
+  have ha : a l ≠ 0 := hnz (hp.mul hq) (Nat.coprime_mul_iff_right.mpr hcop.1)
+  have hb : b l ≠ 0 := hnz (hp.mul hr) (Nat.coprime_mul_iff_right.mpr ⟨hcop.1.1, hcop.2⟩)
+  have hd : d l ≠ 0 := hnz (hq.mul hr) (Nat.coprime_mul_iff_right.mpr ⟨hcop.1.2, hcop.2⟩)
+  exact pair_euler_kind_unramified ha hb hd
+
 /-- In the squared K186 cutoff window the weighted fourth-root Euler deficit
 is supported exactly on multiples of large inert primes. Coprimality with
 the input excludes ramified factors throughout the interval. -/
@@ -2521,18 +3806,8 @@ theorem k186_euler_window_deficit {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero 
   · intro l hl hle
     have hX : X ^ 2 ≤ X ^ 2 * Real.exp 10 :=
       le_mul_of_one_le_right (sq_nonneg _) (Real.one_le_exp (by norm_num only))
-    have hcop :=
-      uniform_k186_window_coprime hu hL hc hl.pos ((Nat.cast_le.mpr hle).trans (hN.trans hX))
-    rw [hprod, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right] at hcop
-    have hnz {v : ℕ} [NeZero v] (hv : Odd v) (h : l.Coprime v) :
-      NumberTheory.complexJacobiNumeratorCharacter v hv (l : ZMod v) ≠ 0 := by
-      rcases k186_jacobi_sign hv h with hs | hs
-      · rw [hs]; exact one_ne_zero
-      · rw [hs]; exact neg_ne_zero.mpr one_ne_zero
-    have ha : a l ≠ 0 := hnz (hp.mul hq) (Nat.coprime_mul_iff_right.mpr hcop.1)
-    have hb : b l ≠ 0 := hnz (hp.mul hr) (Nat.coprime_mul_iff_right.mpr ⟨hcop.1.1, hcop.2⟩)
-    have hd : d l ≠ 0 := hnz (hq.mul hr) (Nat.coprime_mul_iff_right.mpr ⟨hcop.1.2, hcop.2⟩)
-    exact pair_euler_kind_unramified ha hb hd
+    exact
+      k186_euler_kind_unram hu hprod hL hp hq hr hc hl ((Nat.cast_le.mpr hle).trans (hN.trans hX))
 
 /-- In the K186 window the difference from zeta is bounded by a sum over
 large inert primes with partial zeta weights, plus the integral tail. -/
@@ -2589,18 +3864,20 @@ theorem k186_euler_zeta_of_count {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r
     h.trans (add_le_add_left (pair_inert_sum_le_of_count kind X N (zero_le_one.trans hs.le) C hC) _)
 
 /-- The ordinary signed prime prefix controls the cumulative inert count.
-Each inert prime above the cutoff contributes at least four times its
-cutoff logarithm to the difference from the principal prefix. -/
-private theorem k186_inert_count_prefix {u v w : ℕ} (a : DirichletCharacter ℂ u)
-    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) {X : ℝ} (hX : 1 < X) (j : ℕ) : by
+Each inert prime above the cutoff contributes four times its logarithm
+to the difference from the principal prefix. -/
+private theorem k186_inert_log_prefix {u v w : ℕ} (a : DirichletCharacter ℂ u)
+    (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) (X : ℝ) (j : ℕ) : by
     classical
       exact
-      (((Finset.Icc 1 j).filter
-              (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert)).card :
-          ℝ) ≤
+      (∑
+          l ∈
+            (Finset.Icc 1 j).filter
+              (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert),
+          Real.log l) ≤
         (3 * (∑ m ∈ Finset.range (j + 1), ArithmeticFunction.vonMangoldt m) -
             k186MangoldtPrefix a b d X j) /
-          (4 * Real.log X) := by
+          4 := by
   classical
   let B := fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ ¬(a l = 1 ∧ b l = 1 ∧ d l = 1)
   let I :=
@@ -2615,20 +3892,15 @@ private theorem k186_inert_count_prefix {u v w : ℕ} (a : DirichletCharacter �
     intro hs
     rw [pair_euler_kind_split hs] at hi
     cases hi
-  have hlog : 0 < Real.log X := Real.log_pos hX
-  apply (le_div_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 4) hlog)).mpr
   have hsum :
-    (I.card : ℝ) * Real.log X ≤
+    (∑ l ∈ I, Real.log l) ≤
       ∑ m ∈ (Finset.range (j + 1)).filter B, ArithmeticFunction.vonMangoldt m := by
-    rw [← nsmul_eq_mul, ← Finset.sum_const]
     refine
-      (Finset.sum_le_sum ?_).trans
+      (Finset.sum_congr rfl ?_).le.trans
         (Finset.sum_le_sum_of_subset_of_nonneg hsub
           (fun m _ _ ↦ ArithmeticFunction.vonMangoldt_nonneg))
     intro l hl
-    obtain ⟨_, hp, hlt, _⟩ := Finset.mem_filter.mp hl
-    rw [ArithmeticFunction.vonMangoldt_apply_prime hp]
-    exact Real.log_le_log (zero_lt_one.trans hX) hlt.le
+    exact (ArithmeticFunction.vonMangoldt_apply_prime (Finset.mem_filter.mp hl).2.1).symm
   have he :
     3 * (∑ m ∈ Finset.range (j + 1), ArithmeticFunction.vonMangoldt m) -
         k186MangoldtPrefix a b d X j =
@@ -2639,9 +3911,15 @@ private theorem k186_inert_count_prefix {u v w : ℕ} (a : DirichletCharacter �
     intro m _
     change 3 * _ - (if B m then -1 else 3) * _ = 4 * (if B m then _ else 0)
     split <;> ring
-  change (I.card : ℝ) * (4 * Real.log X) ≤ _
-  rw [he, mul_left_comm]
-  exact mul_le_mul_of_nonneg_left hsum (by norm_num only)
+  rw [he]
+  linarith only [hsum]
+
+/-- The ordinary count is bounded by the full logarithmic mass divided
+by the cutoff logarithm. -/
+private theorem count_le_inert_log_mass {I : Finset ℕ} {X : ℝ} (hX : 1 < X)
+    (hI : ∀ l ∈ I, X < (l : ℝ)) : (I.card : ℝ) * Real.log X ≤ ∑ l ∈ I, Real.log l := by
+  rw [← nsmul_eq_mul, ← Finset.sum_const]
+  exact Finset.sum_le_sum fun l hl ↦ Real.log_le_log (zero_lt_one.trans hX) (hI l hl).le
 
 /-- The sum of the three GRH budgets in the K186 window, expressed in terms of
 the input logarithm L and the sample m. The conductor logarithms add to 2L. -/
@@ -2713,6 +3991,68 @@ theorem k186_inert_bound_le_theta (L : ℝ) {X : ℝ} (hX : 1 < X) {j : ℕ} (hj
         (mul_nonneg (by norm_num only) (Real.log_pos hX).le)
     _ = _ := by ring
 
+/-- GRH bounds the logarithmically weighted inert mass in the K186 window by the
+principal Mangoldt prefix and the explicit budget for the three pair characters. -/
+theorem k186_inert_log_mass_grh {n p q r j : ℕ} [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime]
+    [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] [NeZero n]
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    Real.exp 10 ≤ X →
+      (2 : ℝ) ^ 24 ≤ X →
+      (j : ℝ) ≤ X ^ 2 * Real.exp 10 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+      (by
+        classical
+          exact
+          (∑
+              l ∈
+                (Finset.Icc 1 j).filter
+                  (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert),
+              Real.log l) ≤
+            Real.log X * k186InertCountBound (Real.log n) X j) := by
+  classical
+  intro X a b d hXe hX₂ hj hpass
+  have hX : 1 < X := (Real.one_lt_exp_iff.mpr (by norm_num only)).trans_le hXe
+  unfold k186InertCountBound
+  by_cases hXj : X < (j : ℝ)
+  · rw [ite_eq_left hXj]
+    obtain ⟨hu₂, hv₂, hw₂, ha, hb, hd, hsmall⟩ :=
+      pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+    have he := k186_prefix_eq_pair_mangoldt hu hprod hp hq hr hL hc.1 hc.2 hXe hj hsmall
+    have h := k186_inert_log_prefix a b d X j
+    rw [← k186_psi_eq_range j] at h
+    have hbnd :=
+      k186_pair_abs_le_GRH hg ⟨hu₂, ha.1, ha.2.1⟩ ⟨hv₂, hb.1, hb.2.1⟩ ⟨hw₂, hd.1, hd.2.1⟩
+        (hX₂.trans hXj.le)
+    rw [k186_pair_window_bound_eq hu hprod hL hc
+        (Nat.cast_pos.mp (zero_lt_one.trans (hX.trans hXj))) hj] at hbnd
+    have hlower :=
+      (k186_clamp_pair_at a b d (zero_lt_one.trans hX).le
+            (fun m ↦ -k186PairWindowBound (Real.log n) m) (k186PairWindowBound (Real.log n)) j (P :=
+            True) (Q := True) he
+            (fun _ ↦ ⟨fun _ ↦ (abs_le.mp hbnd).1, fun _ ↦ (abs_le.mp hbnd).2⟩)).1
+        trivial
+    refine h.trans ?_
+    have heq (u : ℝ) : Real.log X * (u / (4 * Real.log X)) = u / 4 := by
+      field_simp [(Real.log_pos hX).ne']
+    rw [heq]
+    linarith only [hlower]
+  · rw [ite_eq_right hXj]
+    have he :
+      (Finset.Icc 1 j).filter
+          (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert) =
+        ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro l hl
+      obtain ⟨hm, _, hlt, _⟩ := Finset.mem_filter.mp hl
+      exact hXj (hlt.trans_le (Nat.cast_le.mpr (Finset.mem_Icc.mp hm).2))
+    rw [he, Finset.sum_empty, mul_zero]
+
 /-- GRH bounds the cumulative inert count in the K186 window by the
 principal Mangoldt prefix and the explicit budget for the three pair characters. -/
 theorem k186_inert_count_grh {n p q r j : ℕ} [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime]
@@ -2739,41 +4079,13 @@ theorem k186_inert_count_grh {n p q r j : ℕ} [NeZero p] [NeZero q] [NeZero r] 
   classical
   intro X a b d hXe hX₂ hj hpass
   have hX : 1 < X := (Real.one_lt_exp_iff.mpr (by norm_num only)).trans_le hXe
-  unfold k186InertCountBound
-  by_cases hXj : X < (j : ℝ)
-  · rw [ite_eq_left hXj]
-    obtain ⟨hu₂, hv₂, hw₂, ha, hb, hd, hsmall⟩ :=
-      pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
-    have hjw : (j : ℝ) ≤ X ^ 2 * Real.exp 10 :=
-      hj.trans (le_mul_of_one_le_right (sq_nonneg X) (Real.one_le_exp (by norm_num only)))
-    have he := k186_prefix_eq_pair_mangoldt hu hprod hp hq hr hL hc.1 hc.2 hXe hjw hsmall
-    have h := k186_inert_count_prefix a b d hX j
-    rw [← k186_psi_eq_range j] at h
-    have hbnd :=
-      k186_pair_abs_le_GRH hg ⟨hu₂, ha.1, ha.2.1⟩ ⟨hv₂, hb.1, hb.2.1⟩ ⟨hw₂, hd.1, hd.2.1⟩
-        (hX₂.trans hXj.le)
-    rw [k186_pair_window_bound_eq hu hprod hL hc
-        (Nat.cast_pos.mp (zero_lt_one.trans (hX.trans hXj))) hjw] at hbnd
-    have hlower :=
-      (k186_clamp_pair_at a b d (zero_lt_one.trans hX).le
-            (fun m ↦ -k186PairWindowBound (Real.log n) m) (k186PairWindowBound (Real.log n)) j (P :=
-            True) (Q := True) he
-            (fun _ ↦ ⟨fun _ ↦ (abs_le.mp hbnd).1, fun _ ↦ (abs_le.mp hbnd).2⟩)).1
-        trivial
-    apply h.trans
-    exact
-      div_le_div_of_nonneg_right (sub_le_sub_left hlower _)
-        (mul_nonneg (by norm_num only) (Real.log_pos hX).le)
-  · rw [ite_eq_right hXj]
-    have he :
-      (Finset.Icc 1 j).filter
-          (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ pairEulerKind (a l) (b l) (d l) = .inert) =
-        ∅ := by
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro l hl
-      obtain ⟨hm, _, hlt, _⟩ := Finset.mem_filter.mp hl
-      exact hXj (hlt.trans_le (Nat.cast_le.mpr (Finset.mem_Icc.mp hm).2))
-    rw [he, Finset.card_empty, Nat.cast_zero]
+  apply le_of_mul_le_mul_right _ (Real.log_pos hX)
+  have hjw : (j : ℝ) ≤ X ^ 2 * Real.exp 10 :=
+    hj.trans (le_mul_of_one_le_right (sq_nonneg X) (Real.one_le_exp (by norm_num only)))
+  have hm := k186_inert_log_mass_grh hg hn ho hu hprod hL hp hq hr hc hXe hX₂ hjw hpass
+  change _ ≤ Real.log X * k186InertCountBound (Real.log n) X j at hm
+  rw [mul_comm (Real.log X)] at hm
+  exact (count_le_inert_log_mass hX (fun _ hl ↦ (Finset.mem_filter.mp hl).2.2.1)).trans hm
 
 /-- Under GRH and passage of all prime bases through the K186 cutoff,
 the explicit inert count envelope gives a zeta error through finite Abel
@@ -2805,6 +4117,403 @@ theorem k186_euler_zeta_grh {n p q r N : ℕ} [NeZero n] [NeZero p] [NeZero q] [
     k186_inert_count_grh hg hn ho hu hprod hL hp hq hr hc hXe hX₂ ((Nat.cast_le.mpr hj).trans hN)
       hpass
 
+/-- A cumulative mass at index `j` can use any later bound up to `N`.
+Include the current index so the finite minimum is always defined. -/
+noncomputable def k186InertSuffixBound (C : ℕ → ℝ) (N j : ℕ) : ℝ :=
+  (insert j (Finset.Icc j N)).inf' (Finset.insert_nonempty _ _) C
+
+/-- Taking later checkpoints never increases the bound at the current index. -/
+theorem k186_inert_suffix_le (C : ℕ → ℝ) (N j : ℕ) : k186InertSuffixBound C N j ≤ C j :=
+  Finset.inf'_le _ (Finset.mem_insert_self _ _)
+
+/-- The refined envelope is nondecreasing through the last checkpoint. -/
+theorem k186_inert_suffix_mono (C : ℕ → ℝ) (N : ℕ) :
+    MonotoneOn (k186InertSuffixBound C N) (Set.Iic N) := by
+  intro i _ j hj hij
+  apply Finset.le_inf'
+  intro k hk
+  apply Finset.inf'_le
+  apply Finset.mem_insert_of_mem
+  rcases Finset.mem_insert.mp hk with rfl | hk
+  · exact Finset.mem_Icc.mpr ⟨hij, hj⟩
+  · exact Finset.mem_Icc.mpr ⟨hij.trans (Finset.mem_Icc.mp hk).1, (Finset.mem_Icc.mp hk).2⟩
+
+/-- A nondecreasing cumulative mass satisfies the suffix bound at
+every index through the last checkpoint. -/
+private theorem mass_le_inert_suffix {F C : ℕ → ℝ} (hF : Monotone F) {N j : ℕ} (hj : j ≤ N)
+    (hC : ∀ k ≤ N, F k ≤ C k) : F j ≤ k186InertSuffixBound C N j := by
+  apply Finset.le_inf'
+  intro k hk
+  rcases Finset.mem_insert.mp hk with rfl | hk
+  · exact hC _ hj
+  · exact (hF (Finset.mem_Icc.mp hk).1).trans (hC _ (Finset.mem_Icc.mp hk).2)
+
+/-- The finite logarithmic-mass estimate plus the integral tail for the
+K186 Euler-series difference on the half-plane of absolute convergence. -/
+noncomputable def k186EulerLogError (L X : ℝ) (N : ℕ) (σ : ℝ) : ℝ :=
+  let W := pairInertLogWeight N σ X
+  let C := k186InertSuffixBound (fun j ↦ Real.log X * k186InertCountBound L X j) N
+  W (N - 1) * C N + (∑ i ∈ Finset.range (N - 1), (W i - W (i + 1)) * C (i + 1)) +
+    (N : ℝ) ^ (1 - σ) / (σ - 1)
+
+/-- Under GRH and passage of all prime bases through the K186 cutoff,
+the logarithmic inert mass gives a zeta error via finite Abel summation. -/
+theorem k186_euler_zeta_log_mass {n p q r N : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) (hN₀ : 0 < N) {s : ℂ} (hs : 1 < s.re) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    let kind := fun l : ℕ ↦ pairEulerKind (a l) (b l) (d l)
+    Real.exp 10 ≤ X →
+      (2 : ℝ) ^ 24 ≤ X →
+      (N : ℝ) ≤ X ^ 2 * Real.exp 10 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+      ‖riemannZeta s - LSeries (fun m ↦ (pairEulerCoeff (fun l ↦ (kind l).coeff) m : ℂ)) s‖ ≤
+        k186EulerLogError (Real.log n) X N s.re := by
+  intro X a b d kind hXe hX₂ hN hpass
+  let C := fun j ↦ Real.log X * k186InertCountBound (Real.log n) X j
+  obtain ⟨_, _, _, _, _, _, hsmall⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hX : 1 < X := (Real.one_lt_exp_iff.mpr (by norm_num only)).trans_le hXe
+  have h :=
+    pair_euler_zeta_unram_window kind X hN₀ hs
+      (fun l hl hlX ↦ pair_euler_kind_split (hsmall l hl hlX))
+      (fun l hl hlN ↦
+        k186_euler_kind_unram hu hprod hL hp hq hr hc hl ((Nat.cast_le.mpr hlN).trans hN))
+  refine
+    h.trans
+      (add_le_add_left
+        (pair_inert_sum_le_of_log_mass kind hX N (zero_le_one.trans hs.le)
+          (k186InertSuffixBound C N) ?_)
+        _)
+  intro j hj
+  classical
+  let P := fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ kind l = .inert
+  let F := fun k ↦ ∑ l ∈ (Finset.Icc 1 k).filter P, Real.log l
+  have hF : Monotone F := by
+    intro i k hik
+    apply
+      Finset.sum_le_sum_of_subset_of_nonneg
+        (Finset.filter_subset_filter P (Finset.Icc_subset_Icc_right hik))
+    intro l hl _
+    exact Real.log_nonneg (Nat.one_le_cast.mpr (Finset.mem_Icc.mp (Finset.mem_filter.mp hl).1).1)
+  exact
+    mass_le_inert_suffix hF hj fun k hk ↦
+      k186_inert_log_mass_grh hg hn ho hu hprod hL hp hq hr hc hXe hX₂
+        ((Nat.cast_le.mpr hk).trans hN) hpass
+
+/-- For a passing uniform triple, the normalized analytic fourth root
+inherits the logarithmic Euler error on the right of one. The same root
+is analytic throughout the GRH half-plane to the right of one half. -/
+theorem k186_branch_euler_log_error {n p q r N : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) (hN₀ : 0 < N) :
+    let X := c * Real.log n ^ 2
+    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+    let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+    Real.exp 10 ≤ X →
+      (2 : ℝ) ^ 24 ≤ X →
+      (N : ℝ) ≤ X ^ 2 * Real.exp 10 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+      ∃ H : ℂ → ℂ,
+        AnalyticOnNhd ℂ H {s : ℂ | 1 / 2 < s.re} ∧
+          (∀ s, 1 / 2 < s.re → H s ^ 4 = pairRegularizedProduct a b d s) ∧
+          ∀ s : ℂ,
+            1 < s.re →
+              ‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s - H s‖ ≤
+                ‖(s - 1) ^ (1 / 4 : ℂ)‖ * k186EulerLogError (Real.log n) X N s.re := by
+  intro X a b d hXe hX₂ hN hpass
+  obtain ⟨_, _, _, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  have hpq := pair_factor_ne hu.1 (Fact.out : p.Prime) hprod
+  have hpr :=
+    pair_factor_ne hu.1 (Fact.out : p.Prime) (show n = p * r * q from hprod.trans (by ac_rfl))
+  have hqr :=
+    pair_factor_ne hu.1 (Fact.out : q.Prime) (show n = q * r * p from hprod.trans (by ac_rfl))
+  obtain ⟨H, hH, hpow, he⟩ :=
+    pair_jacobi_continues_GRH hg (Fact.out : p.Prime) (Fact.out : q.Prime) (Fact.out : r.Prime) hpq
+      hpr hqr hp hq hr ha.1 hb.1 hd.1 ha.2.1 hb.2.1 hd.2.1
+  refine ⟨H, hH, hpow, fun s hs ↦ ?_⟩
+  rw [he s hs, ← mul_sub, norm_mul]
+  exact
+    mul_le_mul_of_nonneg_left
+      (k186_euler_zeta_log_mass hg hn ho hu hprod hL hp hq hr hc hN₀ hs hXe hX₂ hN hpass)
+      (norm_nonneg _)
+
+/-- The right-half-plane Euler estimate gives a lower bound for the
+regularized product at one. On disks with `2 * (log n) * r² ≤ 1`,
+logarithmic norm variation costs only a fixed multiplicative factor. -/
+theorem k186_euler_endpoint_lower (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    ∃ A : ℝ,
+      0 < A ∧
+        ∀ {n p q r N : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r] [Fact p.Prime] [Fact q.Prime]
+          [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (_hn : 1 < n) (_ho : Odd n)
+          (_hu : UniformKorseltTriple n) (_hprod : n = p * q * r) (_hL : 184 ≤ Real.log n)
+          (hp : Odd p) (hq : Odd q) (hr : Odd r) {c : ℝ} (_hc : c ∈ Set.Icc 0 1) (_hN₀ : 0 < N),
+          let X := c * Real.log n ^ 2
+          let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+          let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+          let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+          Real.exp 10 ≤ X →
+            (2 : ℝ) ^ 24 ≤ X →
+            (N : ℝ) ≤ X ^ 2 * Real.exp 10 →
+            (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+            ∀ {δ : ℝ},
+              0 < δ →
+                δ ≤ 1 / 4 →
+                δ ^ 2 * (2 * Real.log n) ≤ 1 →
+                ∀ {s : ℂ},
+                  s ∈ Metric.closedBall 1 δ →
+                    1 < s.re →
+                    (max 0
+                          (‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s‖ -
+                            ‖(s - 1) ^ (1 / 4 : ℂ)‖ * k186EulerLogError (Real.log n) X N s.re)) ^
+                        4 ≤
+                      A * ‖pairRegularizedProduct a b d 1‖ := by
+  obtain ⟨C, hC, hvar⟩ := pair_root_log_norm_radius hg
+  refine ⟨Real.exp (8 * C), Real.exp_pos _, ?_⟩
+  intro n p q r N _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hL hp hq hr c hc hN₀ X a b d hXe hX₂ hN hpass δ
+    hδ hδ₁ hsize s hs hs'
+  obtain ⟨hu₂, hv₂, hw₂, ha, hb, hd, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  obtain ⟨H, hH, hpow, herr⟩ :=
+    k186_branch_euler_log_error hg hn ho hu hprod hL hp hq hr hc hN₀ hXe hX₂ hN hpass
+  have hnH {z : ℂ} (hz : 1 / 2 < z.re) : H z ≠ 0 := by
+    intro hzero
+    have he := hpow z hz
+    rw [hzero, zero_pow (by decide : (4 : ℕ) ≠ 0)] at he
+    exact pair_regularized_ne_zero hg ha.1 hb.1 hd.1 hz he.symm
+  have hv := hvar hu₂ hv₂ hw₂ a b d ha.1 hb.1 hd.1 ha.2.1 hb.2.1 hd.2.1 H hH hpow δ hδ hδ₁ s hs
+  rw [pair_level_log_sum hprod] at hv
+  have hdiff : Real.log ‖H s‖ ≤ 2 * C + Real.log ‖H 1‖ := by
+    have h := (le_abs_self _).trans hv
+    nlinarith only [h, mul_le_mul_of_nonneg_left hsize hC.le]
+  have hnorm := Real.exp_le_exp.mpr hdiff
+  have hs₀ := (by norm_num only : (1 / 2 : ℝ) < 1).trans hs'
+  have hH₁ : 0 < ‖H 1‖ := norm_pos_iff.mpr (hnH (by norm_num only [Complex.one_re]))
+  rw [Real.exp_log (norm_pos_iff.mpr (hnH hs₀)), Real.exp_add, Real.exp_log hH₁] at hnorm
+  have htriangle := norm_sub_le ((s - 1) ^ (1 / 4 : ℂ) * riemannZeta s - H s) (-H s)
+  rw [sub_neg_eq_add, sub_add_cancel, norm_neg] at htriangle
+  have hl :
+    max 0
+        (‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s‖ -
+          ‖(s - 1) ^ (1 / 4 : ℂ)‖ * k186EulerLogError (Real.log n) X N s.re) ≤
+      ‖H s‖ :=
+    max_le (norm_nonneg _) (by linarith only [htriangle, herr s hs'])
+  have hfour := pow_le_pow_left₀ (le_max_left _ _) (hl.trans hnorm) 4
+  rw [mul_pow, ← Real.exp_natCast_mul, ← norm_pow,
+    hpow 1 (by norm_num only [Complex.one_re])] at hfour
+  norm_num only [Nat.cast_ofNat, show (4 : ℝ) * (2 * C) = 8 * C by ring] at hfour
+  exact hfour
+
+/-- The positive part of the zeta norm minus the full integral tail
+is bounded by the logarithmic head, also at complex evaluation points. -/
+private theorem zeta_norm_sub_tail_le {s : ℂ} (hs : 1 < s.re) {N : ℕ} (hN : 0 < N) {E : ℝ}
+    (hE : (N : ℝ) ^ (1 - s.re) / (s.re - 1) ≤ E) : ‖riemannZeta s‖ - E ≤ 1 + Real.log N := by
+  let δ := s.re - 1
+  have hδ : 0 < δ := sub_pos.mpr hs
+  have hN₀ : 0 < (N : ℝ) := Nat.cast_pos.mpr hN
+  have ht : 1 / δ - Real.log N ≤ (N : ℝ) ^ (-δ) / δ := by
+    apply (le_div_iff₀ hδ).mpr
+    rw [Real.rpow_def_of_pos hN₀]
+    calc
+      (1 / δ - Real.log N) * δ = Real.log N * -δ + 1 := by
+        field_simp [hδ.ne']
+        ring
+      _ ≤ _ := Real.add_one_le_exp _
+  have he : -δ = 1 - s.re := by
+    dsimp only [δ]; ring
+  rw [he] at ht
+  exact sub_le_iff_le_add.mpr (by linarith only [zeta_norm_le_one_add_pole hs, ht, hE])
+
+/-- At a real evaluation point `1 + δ`, the full integral tail cancels
+the pole term of the zeta upper bound except for at most `log N`.
+Consequently a lower-bound expression based on this tail cannot exceed
+`δ^(1/4) * (1 + log N)`. -/
+theorem k186_euler_endpoint_tail_limit {N : ℕ} (hN : 0 < N) {δ E : ℝ} (hδ : 0 < δ)
+    (hE : (N : ℝ) ^ (-δ) / δ ≤ E) :
+    let s : ℂ := ((1 + δ : ℝ) : ℂ)
+    max 0 (‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s‖ - ‖(s - 1) ^ (1 / 4 : ℂ)‖ * E) ≤
+      δ ^ (1 / 4 : ℝ) * (1 + Real.log N) := by
+  intro s
+  have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (Nat.one_le_cast.mpr hN)
+  have hs : 1 < s.re := by
+    change 1 < ((1 + δ : ℝ) : ℂ).re
+    rw [Complex.ofReal_re]
+    linarith only [hδ]
+  have he : (N : ℝ) ^ (1 - s.re) / (s.re - 1) ≤ E := by
+    change (N : ℝ) ^ (1 - ((1 + δ : ℝ) : ℂ).re) / (((1 + δ : ℝ) : ℂ).re - 1) ≤ E
+    rw [Complex.ofReal_re, add_sub_cancel_left, show (1 : ℝ) - (1 + δ) = -δ by ring]
+    exact hE
+  have hp : ‖(s - 1) ^ (1 / 4 : ℂ)‖ = δ ^ (1 / 4 : ℝ) := by
+    have hbase : s - 1 = (δ : ℂ) := by
+      change ((1 + δ : ℝ) : ℂ) - 1 = _
+      rw [← Complex.ofReal_one, ← Complex.ofReal_sub, add_sub_cancel_left]
+    rw [hbase,
+      show (1 / 4 : ℂ) = ((1 / 4 : ℝ) : ℂ) by
+        norm_num only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat],
+      Complex.norm_cpow_eq_rpow_re_of_pos hδ, Complex.ofReal_re]
+  rw [norm_mul, hp, ← mul_sub]
+  have hr := Real.rpow_nonneg hδ.le (1 / 4 : ℝ)
+  exact
+    max_le (mul_nonneg hr (by linarith only [hlog]))
+      (mul_le_mul_of_nonneg_left (zeta_norm_sub_tail_le hs hN he) hr)
+
+/-- The conductor-uniform radius bounds the fourth root of the distance
+by the inverse eighth root of the input logarithm. -/
+private theorem endpoint_radius_rpow_le {L δ : ℝ} (hL : 0 < L) (hδ : 0 ≤ δ)
+    (hsize : δ ^ 2 * (2 * L) ≤ 1) : δ ^ (1 / 4 : ℝ) ≤ (L ^ (1 / 8 : ℝ))⁻¹ := by
+  have hd : δ ^ 2 ≤ 1 / L := (le_div_iff₀ hL).mpr (by linarith only [hsize])
+  have hp := Real.rpow_le_rpow (sq_nonneg δ) hd (by norm_num only : (0 : ℝ) ≤ 1 / 8)
+  rw [← Real.rpow_natCast δ 2, ← Real.rpow_mul hδ, one_div L, Real.inv_rpow hL.le] at hp
+  simpa only [Nat.cast_ofNat, show (2 : ℝ) * (1 / 8) = 1 / 4 by norm_num only] using hp
+
+/-- In the polynomial Euler window and the conductor-uniform disk,
+the real-axis endpoint expression is at most the logarithmic head
+divided by the eighth power root of the input logarithm. -/
+theorem k186_euler_endpoint_window_le {L δ E : ℝ} (hL : 1 ≤ L) (hδ : 0 < δ)
+    (hsize : δ ^ 2 * (2 * L) ≤ 1) {N : ℕ} (hN : 0 < N) (hwindow : (N : ℝ) ≤ L ^ 4)
+    (hE : (N : ℝ) ^ (-δ) / δ ≤ E) :
+    let s : ℂ := ((1 + δ : ℝ) : ℂ)
+    max 0 (‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s‖ - ‖(s - 1) ^ (1 / 4 : ℂ)‖ * E) ≤
+      (1 + 4 * Real.log L) / L ^ (1 / 8 : ℝ) := by
+  intro s
+  have hL₀ : 0 < L := zero_lt_one.trans_le hL
+  have hp := endpoint_radius_rpow_le hL₀ hδ.le hsize
+  have hl := Real.log_le_log (Nat.cast_pos.mpr hN) hwindow
+  rw [Real.log_pow, Nat.cast_ofNat] at hl
+  refine (k186_euler_endpoint_tail_limit hN hδ hE).trans ?_
+  rw [div_eq_mul_inv (1 + 4 * Real.log L) (L ^ (1 / 8 : ℝ))]
+  rw [mul_comm (1 + 4 * Real.log L)]
+  exact
+    mul_le_mul hp (by linarith only [hl])
+      (by linarith only [Real.log_nonneg (Nat.one_le_cast.mpr hN)])
+      (inv_nonneg.mpr (Real.rpow_nonneg hL₀.le _))
+
+/-- The same limitation holds at complex points in the transfer disk,
+including for the widened K186 window `N ≤ exp 10 * L^4`. -/
+theorem k186_euler_endpoint_disk_le {L δ E : ℝ} (hL : 1 ≤ L) (hδ : 0 ≤ δ)
+    (hsize : δ ^ 2 * (2 * L) ≤ 1) {N : ℕ} (hN : 0 < N) (hwindow : (N : ℝ) ≤ Real.exp 10 * L ^ 4)
+    {s : ℂ} (hs : 1 < s.re) (hdisk : s ∈ Metric.closedBall 1 δ)
+    (hE : (N : ℝ) ^ (1 - s.re) / (s.re - 1) ≤ E) :
+    max 0 (‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s‖ - ‖(s - 1) ^ (1 / 4 : ℂ)‖ * E) ≤
+      (11 + 4 * Real.log L) / L ^ (1 / 8 : ℝ) := by
+  have hL₀ : 0 < L := zero_lt_one.trans_le hL
+  have hn : ‖s - 1‖ ≤ δ := by simpa only [Metric.mem_closedBall, dist_eq_norm] using hdisk
+  have hp' := Real.rpow_le_rpow (norm_nonneg _) hn (by norm_num only : (0 : ℝ) ≤ 1 / 4)
+  have hp : ‖(s - 1) ^ (1 / 4 : ℂ)‖ ≤ (L ^ (1 / 8 : ℝ))⁻¹ := by
+    rw [show (1 / 4 : ℂ) = ((1 / 4 : ℝ) : ℂ) by
+        norm_num only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat],
+      Complex.norm_cpow_real]
+    exact hp'.trans (endpoint_radius_rpow_le hL₀ hδ hsize)
+  have hl := Real.log_le_log (Nat.cast_pos.mpr hN) hwindow
+  rw [Real.log_mul (Real.exp_ne_zero _) (pow_ne_zero _ hL₀.ne'), Real.log_exp, Real.log_pow,
+    Nat.cast_ofNat] at hl
+  have hl₀ := Real.log_nonneg (Nat.one_le_cast.mpr hN)
+  rw [norm_mul, ← mul_sub, div_eq_mul_inv (11 + 4 * Real.log L), mul_comm (11 + 4 * Real.log L)]
+  apply max_le
+  · exact mul_nonneg (inv_nonneg.mpr (Real.rpow_nonneg hL₀.le _)) (by linarith only [hl, hl₀])
+  · refine (mul_le_mul_of_nonneg_left (zeta_norm_sub_tail_le hs hN hE) (norm_nonneg _)).trans ?_
+    exact
+      mul_le_mul hp (by linarith only [hl]) (by linarith only [hl₀])
+        (inv_nonneg.mpr (Real.rpow_nonneg hL₀.le _))
+
+/-- A nonnegative suffix envelope makes the full K186 error at least
+as large as its integral tail. The split-only coefficients give the zero
+cofactor sum in the finite Abel estimate. -/
+theorem k186_euler_log_error_ge_tail {L X : ℝ} {N : ℕ} {σ : ℝ} (hX : 1 < X) (hσ : 0 ≤ σ)
+    (hC : ∀ j ≤ N, 0 ≤ k186InertSuffixBound (fun k ↦ Real.log X * k186InertCountBound L X k) N j) :
+    (N : ℝ) ^ (1 - σ) / (σ - 1) ≤ k186EulerLogError L X N σ := by
+  classical
+  let C := k186InertSuffixBound (fun k ↦ Real.log X * k186InertCountBound L X k) N
+  have hne : PairEulerKind.split ≠ PairEulerKind.inert := PairEulerKind.noConfusion
+  have h :=
+    pair_inert_sum_le_of_log_mass (fun _ ↦ PairEulerKind.split) hX N hσ C
+      (fun j hj ↦ by
+        simpa only [hne, and_false, Finset.filter_false, Finset.sum_empty] using hC j hj)
+  simp only [hne, and_false, Finset.filter_false, Finset.sum_empty] at h
+  exact le_add_of_nonneg_left h
+
+/-- The full logarithmic Euler budget with a nonnegative suffix envelope
+gives a vanishing endpoint candidate throughout the conductor-controlled disk. -/
+theorem k186_euler_log_endpoint_le {L X δ : ℝ} (hL : 1 ≤ L) (hX : 1 < X) (hδ : 0 ≤ δ)
+    (hsize : δ ^ 2 * (2 * L) ≤ 1) {N : ℕ} (hN : 0 < N) (hwindow : (N : ℝ) ≤ Real.exp 10 * L ^ 4)
+    {s : ℂ} (hs : 1 < s.re) (hdisk : s ∈ Metric.closedBall 1 δ)
+    (hC : ∀ j ≤ N, 0 ≤ k186InertSuffixBound (fun k ↦ Real.log X * k186InertCountBound L X k) N j) :
+    max 0
+        (‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s‖ -
+          ‖(s - 1) ^ (1 / 4 : ℂ)‖ * k186EulerLogError L X N s.re) ≤
+      (11 + 4 * Real.log L) / L ^ (1 / 8 : ℝ) :=
+  k186_euler_endpoint_disk_le hL hδ hsize hN hwindow hs hdisk
+    (k186_euler_log_error_ge_tail hX (zero_le_one.trans hs.le) hC)
+
+/-- For a uniform Korselt triple under GRH, passage of all prime bases through
+`X = c log(n)^2` ensures nonnegative suffix bounds in the widened Euler window.
+Consequently the full logarithmic budget gives the same uniform endpoint bound. -/
+theorem k186_euler_log_endpoint_of_pass {n p q r N : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hL : 184 ≤ Real.log n) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {c : ℝ} (hc : c ∈ Set.Icc 0 1) (hN : 0 < N) {s : ℂ} (hs : 1 < s.re)
+    {δ : ℝ} (hδ : 0 ≤ δ) (hsize : δ ^ 2 * (2 * Real.log n) ≤ 1)
+    (hdisk : s ∈ Metric.closedBall 1 δ) :
+    let X := c * Real.log n ^ 2
+    Real.exp 10 ≤ X →
+      (2 : ℝ) ^ 24 ≤ X →
+      (N : ℝ) ≤ X ^ 2 * Real.exp 10 →
+      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+      max 0
+          (‖(s - 1) ^ (1 / 4 : ℂ) * riemannZeta s‖ -
+            ‖(s - 1) ^ (1 / 4 : ℂ)‖ * k186EulerLogError (Real.log n) X N s.re) ≤
+        (11 + 4 * Real.log (Real.log n)) / (Real.log n) ^ (1 / 8 : ℝ) := by
+  intro X hXe hX₂ hwin hpass
+  have hX := (Real.one_lt_exp_iff.mpr (by norm_num only : (0 : ℝ) < 10)).trans_le hXe
+  have hXL : X ≤ Real.log n ^ 2 := mul_le_of_le_one_left (sq_nonneg _) hc.2
+  have hwin' : (N : ℝ) ≤ Real.exp 10 * Real.log n ^ 4 :=
+    calc
+      (N : ℝ) ≤ X ^ 2 * Real.exp 10 := hwin
+      _ ≤ (Real.log n ^ 2) ^ 2 * Real.exp 10 :=
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (zero_le_one.trans hX.le) hXL 2)
+          (Real.exp_nonneg _)
+      _ = _ := by ring
+  refine
+    k186_euler_log_endpoint_le (le_trans (by norm_num only) hL) hX hδ hsize hN hwin' hs hdisk ?_
+  intro j hj
+  refine mass_le_inert_suffix (F := fun _ ↦ 0) (fun _ _ _ ↦ le_rfl) hj fun k hk ↦ ?_
+  classical
+  have hm :=
+    k186_inert_log_mass_grh (j := k) hg hn ho hu hprod hL hp hq hr hc hXe hX₂
+      ((Nat.cast_le.mpr hk).trans hwin) hpass
+  refine le_trans (Finset.sum_nonneg fun l hl ↦ Real.log_nonneg ?_) hm
+  exact Nat.one_le_cast.mpr (Finset.mem_Icc.mp (Finset.mem_filter.mp hl).1).1
+
+/-- A fixed logarithmic head divided by the eighth power root
+of the input logarithm tends to zero. -/
+private theorem endpoint_log_head_tends_zero (a : ℝ) :
+    Filter.Tendsto (fun L : ℝ ↦ (a + 4 * Real.log L) / L ^ (1 / 8 : ℝ)) Filter.atTop (nhds 0) := by
+  have hpos : (0 : ℝ) < 1 / 8 := by norm_num only
+  have hp := tendsto_rpow_neg_atTop hpos
+  have hl := (isLittleO_log_rpow_atTop hpos).tendsto_div_nhds_zero
+  have h := (hp.const_mul a).add (hl.const_mul 4)
+  apply Filter.Tendsto.congr' ?_ (by simpa only [mul_zero, add_zero] using h)
+  filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with L hL
+  simp only [Real.rpow_neg hL, div_eq_mul_inv, add_mul, ← mul_assoc]
+
+/-- The uniform real-axis endpoint bound tends to zero. -/
+theorem k186_euler_endpoint_window_tends_zero :
+    Filter.Tendsto (fun L : ℝ ↦ (1 + 4 * Real.log L) / L ^ (1 / 8 : ℝ)) Filter.atTop (nhds 0) :=
+  endpoint_log_head_tends_zero 1
+
+/-- The widened-window bound is also vanishing, uniformly in the
+evaluation point in the conductor-controlled disk. -/
+theorem k186_euler_endpoint_disk_tends_zero :
+    Filter.Tendsto (fun L : ℝ ↦ (11 + 4 * Real.log L) / L ^ (1 / 8 : ℝ)) Filter.atTop (nhds 0) :=
+  endpoint_log_head_tends_zero 11
+
 /-- Intersect the lower bounds propagated from selected checkpoints in the sampling window
 and from the current prefix itself. Use the negative explicit GRH budget at each checkpoint. -/
 noncomputable def k186GRHLower (L X : ℝ) (N : ℕ) (K : Finset ℕ) (m : ℕ) : ℝ :=
@@ -2817,21 +4526,42 @@ noncomputable def k186GRHUpper (L X : ℝ) (N : ℕ) (K : Finset ℕ) (m : ℕ) 
   (insert m (K.filter (· ≤ N))).inf' (Finset.insert_nonempty _ _)
     (fun j ↦ k186CheckpointUpper X (k186PairWindowBound L) j m)
 
-/-- A constant lower prefix bound on a block, obtained from the left checkpoint
-by charging four times the prime mass up to the right endpoint. -/
+/-- The contribution of composite prime powers cannot decrease as the
+integer endpoint grows. Thus the Mangoldt increment pays the prime increment. -/
+private theorem k186_theta_increment_le_psi {a b : ℕ} (hab : a ≤ b) :
+    Chebyshev.theta b - Chebyshev.theta a ≤ Chebyshev.psi b - Chebyshev.psi a := by
+  classical
+  have h :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.succ_le_succ hab)) (s :=
+      Finset.range (a + 1)) (t := Finset.range (b + 1)) (f := fun m ↦
+      if m.Prime then 0 else ArithmeticFunction.vonMangoldt m)
+      (fun m _ _ ↦ by
+        split_ifs; exacts [le_rfl, ArithmeticFunction.vonMangoldt_nonneg])
+  rw [← k186_composite_eq_range, ← k186_composite_eq_range] at h
+  linarith only [h]
+
+/-- A constant lower bound for an Abel cell. Moving right from the left
+checkpoint can lose only the prime mass. Above the trial cutoff the right
+checkpoint also gives a bound, by subtracting three total masses. -/
 noncomputable def k186CellLower (L X : ℝ) (a b : ℕ) : ℝ :=
-  k186LowerEnvelope X (fun j ↦ -k186PairWindowBound L j) a -
-    4 * (Chebyshev.theta b - Chebyshev.theta a)
+  let lo := fun j ↦ -k186PairWindowBound L j
+  let A := k186LowerEnvelope X lo a - (Chebyshev.theta b - Chebyshev.theta a)
+  if X < (a : ℝ) then max A (k186LowerEnvelope X lo b - 3 * (Chebyshev.psi b - Chebyshev.psi a))
+  else A
 
-/-- A constant upper prefix bound on a block, obtained from the left checkpoint
-by charging three times the Mangoldt mass up to the right endpoint. -/
+/-- A constant upper bound for an Abel cell. Moving right from the left
+checkpoint gains at most three total masses. Above the trial cutoff the
+right checkpoint also gives an upper bound by adding only the prime mass. -/
 noncomputable def k186CellUpper (L X : ℝ) (a b : ℕ) : ℝ :=
-  k186UpperEnvelope X (k186PairWindowBound L) a + 3 * (Chebyshev.psi b - Chebyshev.psi a)
+  let hi := k186PairWindowBound L
+  let B := k186UpperEnvelope X hi a + 3 * (Chebyshev.psi b - Chebyshev.psi a)
+  if X < (a : ℝ) then min B (k186UpperEnvelope X hi b + (Chebyshev.theta b - Chebyshev.theta a))
+  else B
 
-/-- A single selected left checkpoint yields both constants for its entire block.
-The clamping at X preserves these comparisons on either side of the trial cutoff. -/
-private theorem k186_cell_envelopes (L X : ℝ) {N a b m : ℕ} {K : Finset ℕ} (hK : a ∈ K)
-    (hab : a ≤ m) (hmb : m ≤ b) (hbN : b ≤ N) :
+/-- Both endpoints yield bounds throughout a cell. When the cell crosses the
+trial cutoff, use the left endpoint and the exact principal prefix below it. -/
+private theorem k186_cell_envelopes (L X : ℝ) {N a b m : ℕ} {K : Finset ℕ} (haK : a ∈ K)
+    (hbK : b ∈ K) (hab : a ≤ m) (hmb : m ≤ b) (hbN : b ≤ N) :
     k186CellLower L X a b ≤ k186LowerEnvelope X (k186GRHLower L X N K) m ∧
       k186UpperEnvelope X (k186GRHUpper L X N K) m ≤ k186CellUpper L X a b := by
   have hψ₁ := Chebyshev.psi_mono (Nat.cast_le.mpr hab)
@@ -2841,28 +4571,67 @@ private theorem k186_cell_envelopes (L X : ℝ) {N a b m : ℕ} {K : Finset ℕ}
   by_cases hx : (m : ℝ) ≤ X
   · have haX := (Nat.cast_le.mpr hab).trans hx
     simp only [k186CellLower, k186CellUpper, k186LowerEnvelope, k186UpperEnvelope, ite_eq_left haX,
-      ite_eq_left hx]
+      ite_eq_left hx, ite_eq_right (not_lt.mpr haX)]
     exact ⟨by linarith only [hψ₁, hθ₁, hθ₂], by linarith only [hψ₂]⟩
-  · have hj : a ∈ insert m (K.filter (· ≤ N)) :=
-      Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨hK, hab.trans (hmb.trans hbN)⟩)
-    have h₁ :
-      k186CheckpointLower X (fun j ↦ -k186PairWindowBound L j) a m ≤ k186GRHLower L X N K m :=
-      Finset.le_sup' (fun j ↦ k186CheckpointLower X (fun i ↦ -k186PairWindowBound L i) j m) hj
-    have h₂ : k186GRHUpper L X N K m ≤ k186CheckpointUpper X (k186PairWindowBound L) a m :=
-      Finset.inf'_le _ hj
+  · have hmem {j : ℕ} (hj : j ∈ K) (hjN : j ≤ N) : j ∈ insert m (K.filter (· ≤ N)) :=
+      Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨hj, hjN⟩)
+    have lo {j : ℕ} (hj : j ∈ K) (hjN : j ≤ N) :
+      k186CheckpointLower X (fun i ↦ -k186PairWindowBound L i) j m ≤ k186GRHLower L X N K m :=
+      Finset.le_sup' (fun i ↦ k186CheckpointLower X (fun k ↦ -k186PairWindowBound L k) i m)
+        (hmem hj hjN)
+    have hi {j : ℕ} (hj : j ∈ K) (hjN : j ≤ N) :
+      k186GRHUpper L X N K m ≤ k186CheckpointUpper X (k186PairWindowBound L) j m :=
+      Finset.inf'_le _ (hmem hj hjN)
+    have h₁ := lo haK (hab.trans (hmb.trans hbN))
+    have h₂ := hi haK (hab.trans (hmb.trans hbN))
     dsimp only [k186CheckpointLower, k186CheckpointUpper] at h₁ h₂
     rw [ite_eq_left hab] at h₁ h₂
-    simp only [k186LowerEnvelope, k186UpperEnvelope, ite_eq_right hx]
-    exact
-      ⟨(show k186CellLower L X a b ≤ k186GRHLower L X N K m by
-              dsimp only [k186CellLower]; linarith only [h₁, hψ₁, hθ₂]).trans
-          (le_max_left _ _),
-        (min_le_left _ _).trans
-          (show k186GRHUpper L X N K m ≤ k186CellUpper L X a b by
-            dsimp only [k186CellUpper]; linarith only [h₂, hψ₂])⟩
+    have h₃ := lo hbK hbN
+    have h₄ := hi hbK hbN
+    have hright :
+      k186LowerEnvelope X (fun j ↦ -k186PairWindowBound L j) b -
+            3 * (Chebyshev.psi b - Chebyshev.psi a) ≤
+          k186GRHLower L X N K m ∧
+        k186GRHUpper L X N K m ≤
+          k186UpperEnvelope X (k186PairWindowBound L) b +
+            (Chebyshev.theta b - Chebyshev.theta a) := by
+      obtain rfl | hlt := hmb.eq_or_lt
+      · simp only [k186CheckpointLower, k186CheckpointUpper, le_rfl, ite_true, sub_self, mul_zero,
+          add_zero, sub_zero] at h₃ h₄
+        exact ⟨by linarith only [h₃, hψ₁], by linarith only [h₄, hθ₁]⟩
+      · simp only [k186CheckpointLower, k186CheckpointUpper, ite_eq_right (not_le.mpr hlt)] at h₃ h₄
+        exact
+          ⟨by linarith only [h₃, hψ₁], by linarith only [h₄, hθ₁, k186_theta_increment_le_psi hmb]⟩
+    rw [show
+        k186LowerEnvelope X (k186GRHLower L X N K) m =
+          max (k186GRHLower L X N K m)
+            (3 * Chebyshev.psi m - 4 * (Chebyshev.theta m - Chebyshev.theta X))
+        by simp only [k186LowerEnvelope, ite_eq_right hx]]
+    rw [show
+        k186UpperEnvelope X (k186GRHUpper L X N K) m =
+          min (k186GRHUpper L X N K m) (3 * Chebyshev.psi m)
+        by simp only [k186UpperEnvelope, ite_eq_right hx]]
+    dsimp only [k186CellLower, k186CellUpper]
+    have hl :
+      k186LowerEnvelope X (fun j ↦ -k186PairWindowBound L j) a -
+          (Chebyshev.theta b - Chebyshev.theta a) ≤
+        k186GRHLower L X N K m := by
+      linarith only [h₁, hθ₂, k186_theta_increment_le_psi hab]
+    have hu :
+      k186GRHUpper L X N K m ≤
+        k186UpperEnvelope X (k186PairWindowBound L) a +
+          3 * (Chebyshev.psi b - Chebyshev.psi a) := by
+      linarith only [h₂, hψ₂]
+    refine ⟨le_trans ?_ (le_max_left _ _), (min_le_left _ _).trans ?_⟩
+    · split_ifs
+      · exact max_le hl hright.1
+      · exact hl
+    · split_ifs
+      · exact le_min hu hright.2
+      · exact hu
 
 /-- On cells with a sign certificate for the slope polynomial, the GRH Abel lower bound
-uses endpoint weights and principal mass increments. Each left endpoint is a checkpoint. -/
+uses endpoint weights and principal mass increments. Both endpoints are checkpoints. -/
 theorem k186_grh_abel_of_cells {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (J : Finset ι)
     (a b : ι → ℕ) (up : ι → Bool)
     (hdis : (↑J : Set ι).PairwiseDisjoint (fun j ↦ Finset.Ico (a j) (b j)))
@@ -2872,7 +4641,7 @@ theorem k186_grh_abel_of_cells {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (
       ∀ j ∈ J,
         ∀ z ∈ Set.Icc (k186SampleLog X (b j)) (k186SampleLog X (a j)),
           if up j then k186SampleSlope.eval z ≤ 0 else 0 ≤ k186SampleSlope.eval z) :
-    let K := J.image a
+    let K := J.image a ∪ J.image b
     let A := k186LowerEnvelope X (k186GRHLower L X N K)
     let B := k186UpperEnvelope X (k186GRHUpper L X N K)
     let C := fun j ↦ if up j then k186CellUpper L X (a j) (b j) else k186CellLower L X (a j) (b j)
@@ -2883,8 +4652,10 @@ theorem k186_grh_abel_of_cells {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (
   apply k186_abel_lower_of_cells X N A B J a b C hdis hcover
   intro j hj
   have hbound (m : ℕ) (hm : m ∈ Finset.Ico (a j) (b j)) :=
-    k186_cell_envelopes L X (Finset.mem_image.mpr ⟨j, hj, rfl⟩ : a j ∈ K) (Finset.mem_Ico.mp hm).1
-      (Finset.mem_Ico.mp hm).2.le (hends j hj).2
+    k186_cell_envelopes L X
+      (Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr ⟨j, hj, rfl⟩)) : a j ∈ K)
+      (Finset.mem_union.mpr (Or.inr (Finset.mem_image.mpr ⟨j, hj, rfl⟩)) : b j ∈ K)
+      (Finset.mem_Ico.mp hm).1 (Finset.mem_Ico.mp hm).2.le (hends j hj).2
   have hpos (m : ℕ) (hm : m ∈ Finset.Ico (a j) (b j)) : 0 < m :=
     (Finset.mem_Ioc.mp (hcover ▸ Finset.mem_biUnion.mpr ⟨j, hj, hm⟩)).1
   have hdir (m : ℕ) (hm : m ∈ Finset.Ico (a j) (b j)) :
@@ -2938,26 +4709,37 @@ theorem k186_sample_deriv_cap {l u z : ℝ} (hz : z ∈ Set.Icc l u) :
       mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz₀ (sub_le_sub_right hz.2 _) _) (abs_nonneg _)
   exact mul_le_mul he (hQ ▸ hp) (abs_nonneg _) (Real.exp_nonneg _)
 
+/-- The variation charge for one Abel cell, using both checkpoint bounds. -/
+noncomputable def k186VariationCharge (L X : ℝ) (a b : ℕ) : ℝ :=
+  let l := k186CellLower L X a b
+  let u := k186CellUpper L X a b
+  let za := k186SampleLog X a
+  let zb := k186SampleLog X b
+  let V := Real.exp (-5) / X * k186SampleDerivCap zb za * (za - zb)
+  (k186SampleWeight X b - k186SampleWeight X a) * ((l + u) / 2) + V * (|u - l| / 2)
+
+/-- A finite scalar lower bound for the GRH Abel sum. Each cell uses
+both checkpoints and a derivative cap, so computing the bound requires
+one summand per cell rather than a sum over all integer sample positions. -/
+noncomputable def k186GRHCellBound {ι : Type*} (L X : ℝ) (N : ℕ) (J : Finset ι) (a b : ι → ℕ) : ℝ :=
+  let K := J.image a ∪ J.image b
+  let A := k186LowerEnvelope X (k186GRHLower L X N K)
+  let B := k186UpperEnvelope X (k186GRHUpper L X N K)
+  k186SampleWeight X N * (if 0 ≤ k186SampleWeight X N then A N else B N) -
+    ∑ j ∈ J, k186VariationCharge L X (a j) (b j)
+
 /-- An explicit Abel lower bound using derivative magnitude caps on arbitrary cells.
 The translated coefficient cap applies even when a cell contains a root of the slope. -/
 theorem k186_grh_abel_of_variation {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (J : Finset ι)
     (a b : ι → ℕ) (hdis : (↑J : Set ι).PairwiseDisjoint (fun j ↦ Finset.Ico (a j) (b j)))
     (hcover : J.biUnion (fun j ↦ Finset.Ico (a j) (b j)) = Finset.Ioc 0 (N - 1))
     (hends : ∀ j ∈ J, 0 < a j ∧ a j ≤ b j ∧ b j ≤ N) :
-    let K := J.image a
+    let K := J.image a ∪ J.image b
     let A := k186LowerEnvelope X (k186GRHLower L X N K)
     let B := k186UpperEnvelope X (k186GRHUpper L X N K)
-    let C (j : ι) :=
-      let l := k186CellLower L X (a j) (b j)
-      let u := k186CellUpper L X (a j) (b j)
-      let za := k186SampleLog X (a j)
-      let zb := k186SampleLog X (b j)
-      let V := Real.exp (-5) / X * k186SampleDerivCap zb za * (za - zb)
-      (k186SampleWeight X (b j) - k186SampleWeight X (a j)) * ((l + u) / 2) + V * (|u - l| / 2)
-    k186SampleWeight X N * (if 0 ≤ k186SampleWeight X N then A N else B N) - ∑ j ∈ J, C j ≤
-      k186AbelLower X N A B := by
-  intro K A B C
-  dsimp only [k186AbelLower]
+    k186GRHCellBound L X N J a b ≤ k186AbelLower X N A B := by
+  intro K A B
+  dsimp only [k186GRHCellBound, k186AbelLower]
   rw [← hcover, Finset.sum_biUnion hdis]
   apply sub_le_sub_left (Finset.sum_le_sum ?_)
   intro j hj
@@ -2966,8 +4748,93 @@ theorem k186_grh_abel_of_variation {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : �
     k186_abel_cell_variation X hab A B _ _ _
       (k186_cell_variation hX ha hab (fun _ hz ↦ k186_sample_deriv_cap hz))
       (fun m hm ↦
-        k186_cell_envelopes L X (Finset.mem_image.mpr ⟨j, hj, rfl⟩ : a j ∈ K)
+        k186_cell_envelopes L X
+          (Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr ⟨j, hj, rfl⟩)) : a j ∈ K)
+          (Finset.mem_union.mpr (Or.inr (Finset.mem_image.mpr ⟨j, hj, rfl⟩)) : b j ∈ K)
           (Finset.mem_Ico.mp hm).1 (Finset.mem_Ico.mp hm).2.le hb)
+
+/-- Use the smaller variation and endpoint charges where the damped
+polynomial slope has fixed sign. Cells without a sign bound use variation. -/
+noncomputable def k186MixedCharge (L X : ℝ) (a b : ℕ) : ℝ := by
+  classical
+  let I := Set.Icc (k186SampleLog X b) (k186SampleLog X a)
+  let Δ := k186SampleWeight X b - k186SampleWeight X a
+  let V := k186VariationCharge L X a b
+  exact
+    if ∀ z ∈ I, k186SampleSlope.eval z ≤ 0 then min V (Δ * k186CellUpper L X a b)
+    else if ∀ z ∈ I, 0 ≤ k186SampleSlope.eval z then min V (Δ * k186CellLower L X a b) else V
+
+/-- The scalar GRH Abel lower bound using the smaller certified charge in each cell. -/
+noncomputable def k186GRHMixedBound {ι : Type*} (L X : ℝ) (N : ℕ) (J : Finset ι) (a b : ι → ℕ) :
+    ℝ :=
+  let K := J.image a ∪ J.image b
+  let A := k186LowerEnvelope X (k186GRHLower L X N K)
+  let B := k186UpperEnvelope X (k186GRHUpper L X N K)
+  k186SampleWeight X N * (if 0 ≤ k186SampleWeight X N then A N else B N) -
+    ∑ j ∈ J, k186MixedCharge L X (a j) (b j)
+
+/-- On the same partition the mixed lower bound is at least the variation bound,
+since the mixed charge includes the variation estimate on every cell. -/
+theorem k186_variation_le_mixed {ι : Type*} (L X : ℝ) (N : ℕ) (J : Finset ι) (a b : ι → ℕ) :
+    k186GRHCellBound L X N J a b ≤ k186GRHMixedBound L X N J a b := by
+  unfold k186GRHCellBound k186GRHMixedBound
+  apply sub_le_sub_left (Finset.sum_le_sum ?_)
+  intro j _
+  unfold k186MixedCharge
+  dsimp only
+  split
+  · exact min_le_left _ _
+  · split
+    · exact min_le_left _ _
+    · exact le_rfl
+
+/-- Taking the smaller certified charge preserves the Abel lower bound.
+Use the endpoint estimate on the cells with a fixed slope sign, and the
+variation estimate on all cells, including those that contain a sign change. -/
+theorem k186_grh_abel_mixed {ι : Type*} (L X : ℝ) (hX : 0 < X) (N : ℕ) (J : Finset ι) (a b : ι → ℕ)
+    (hdis : (↑J : Set ι).PairwiseDisjoint (fun j ↦ Finset.Ico (a j) (b j)))
+    (hcover : J.biUnion (fun j ↦ Finset.Ico (a j) (b j)) = Finset.Ioc 0 (N - 1))
+    (hends : ∀ j ∈ J, 0 < a j ∧ a j ≤ b j ∧ b j ≤ N) :
+    let K := J.image a ∪ J.image b
+    let A := k186LowerEnvelope X (k186GRHLower L X N K)
+    let B := k186UpperEnvelope X (k186GRHUpper L X N K)
+    k186GRHMixedBound L X N J a b ≤ k186AbelLower X N A B := by
+  intro K A B
+  dsimp only [k186GRHMixedBound, k186AbelLower]
+  rw [← hcover, Finset.sum_biUnion hdis]
+  apply sub_le_sub_left (Finset.sum_le_sum ?_)
+  intro j hj
+  obtain ⟨ha, hab, hb⟩ := hends j hj
+  have henv (m : ℕ) (hm : m ∈ Finset.Ico (a j) (b j)) :=
+    k186_cell_envelopes L X
+      (Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr ⟨j, hj, rfl⟩)) : a j ∈ K)
+      (Finset.mem_union.mpr (Or.inr (Finset.mem_image.mpr ⟨j, hj, rfl⟩)) : b j ∈ K)
+      (Finset.mem_Ico.mp hm).1 (Finset.mem_Ico.mp hm).2.le hb
+  have hvar :=
+    k186_abel_cell_variation X hab A B _ _ _
+      (k186_cell_variation hX ha hab (fun _ hz ↦ k186_sample_deriv_cap hz)) henv
+  have hsub (m : ℕ) (hm : m ∈ Finset.Ico (a j) (b j)) :
+    Set.Icc (k186SampleLog X (m + 1)) (k186SampleLog X m) ⊆
+      Set.Icc (k186SampleLog X (b j)) (k186SampleLog X (a j)) :=
+    Set.Icc_subset_Icc (k186_sample_log_antitone hX (Nat.succ_pos m) (Finset.mem_Ico.mp hm).2)
+      (k186_sample_log_antitone hX ha (Finset.mem_Ico.mp hm).1)
+  unfold k186MixedCharge
+  dsimp only
+  split
+  · rename_i hup
+    refine le_min hvar (k186_abel_cell_upper X hab A B _ (Or.inl ?_))
+    exact fun m hm ↦
+      ⟨(k186_sample_order_of_slope hX (ha.trans_le (Finset.mem_Ico.mp hm).1)).1
+          (fun z hz ↦ hup z (hsub m hm hz)),
+        (henv m hm).2⟩
+  · split
+    · rename_i hdown
+      refine le_min hvar (k186_abel_cell_upper X hab A B _ (Or.inr ?_))
+      exact fun m hm ↦
+        ⟨(k186_sample_order_of_slope hX (ha.trans_le (Finset.mem_Ico.mp hm).1)).2
+            (fun z hz ↦ hdown z (hsub m hm hz)),
+          (henv m hm).1⟩
+    · exact hvar
 
 /-- The intersection of the explicit checkpoint bounds controls both sides needed by Abel
 summation. The initial principal prefix supplies every checkpoint at or below X. -/
@@ -3050,5 +4917,143 @@ theorem k186_witness_of_grh_abel :
       k186_pair_abs_le_GRH hg ⟨hu₂, ha.1, ha.2.1⟩ ⟨hv₂, hb.1, hb.2.1⟩ ⟨hw₂, hd.1, hd.2.1⟩
         ((hpow.trans (hle 24 (by norm_num only))).trans hXj.le)
   exact ⟨_, _, fun _ hm ht ↦ k186_grh_checkpoint_bounds hX.le K hbound heq hm ht, hab⟩
+
+/-- A cell certificate for the explicit GRH Abel bound gives a far K186
+witness at either target. The certificate supplies a finite partition and
+one scalar inequality, with no sign isolation for the kernel derivative. -/
+theorem k186_witness_of_grh_abel_cells :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ (_hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n : ℕ} (_hn : 1 < n)
+          (_ho : Odd n) (_hu : UniformKorseltTriple n) {c η S C₃ : ℝ}
+          (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let N := ⌊X ^ 2 * Real.exp 10⌋₊
+          ∀ {ι : Type*} (J : Finset ι) (a b : ι → ℕ),
+            (↑J : Set ι).PairwiseDisjoint (fun j ↦ Finset.Ico (a j) (b j)) →
+              J.biUnion (fun j ↦ Finset.Ico (a j) (b j)) = Finset.Ioc 0 (N - 1) →
+              (∀ j ∈ J, 0 < a j ∧ a j ≤ b j ∧ b j ≤ N) →
+              60 ≤ Real.log X →
+              ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                k186GRHCellBound L X N J a b →
+              HasRejectingPrime n X := by
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_grh_abel
+  refine ⟨C, hC, ?_⟩
+  intro hg n hn ho hu c η S C₃ hlarge hC₃ htarget hstart L X N ι J a b hdis hcover hends hx hcert
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  have hX : 0 < X := mul_pos hc (sq_pos_of_pos hL)
+  exact
+    hw hg hn ho hu hlarge hC₃ htarget hstart (J.image a ∪ J.image b) hx
+      (hcert.trans (k186_grh_abel_of_variation L X hX N J a b hdis hcover hends))
+
+/-- A monotone list of endpoints starting at one and ending at `N`
+automatically supplies the Abel cells. Repeated endpoints give empty cells. -/
+private theorem k186_cells_of_endpoints {k N : ℕ} {e : ℕ → ℕ} (he : Monotone e) (h₀ : e 0 = 1)
+    (hk : e k = N) :
+    let J := Finset.range k
+    let b := fun j ↦ e (j + 1)
+    (↑J : Set ℕ).PairwiseDisjoint (fun j ↦ Finset.Ico (e j) (b j)) ∧
+      J.biUnion (fun j ↦ Finset.Ico (e j) (b j)) = Finset.Ioc 0 (N - 1) ∧
+      (∀ j ∈ J, 0 < e j ∧ e j ≤ b j ∧ b j ≤ N) := by
+  intro J b
+  have hend {j : ℕ} (hj : j ∈ J) : 1 ≤ e j ∧ e j ≤ b j ∧ b j ≤ N :=
+    ⟨h₀ ▸ he (Nat.zero_le j), he (Nat.le_succ j),
+      hk ▸ he (Nat.succ_le_of_lt (Finset.mem_range.mp hj))⟩
+  have hd {i j : ℕ} (h : i < j) : Disjoint (Finset.Ico (e i) (b i)) (Finset.Ico (e j) (b j)) := by
+    rw [Finset.disjoint_left]
+    intro m hm hn
+    exact
+      ((Finset.mem_Ico.mp hm).2.trans_le
+          ((he (Nat.succ_le_of_lt h)).trans (Finset.mem_Ico.mp hn).1)).false
+  refine ⟨fun i _ j _ hij ↦ ?_, ?_, fun j hj ↦ hend hj⟩
+  · rcases lt_or_gt_of_ne hij with h | h
+    · exact hd h
+    · exact (hd h).symm
+  · ext m
+    rw [Finset.mem_biUnion, Finset.mem_Ioc]
+    constructor
+    · rintro ⟨j, hj, hm⟩
+      obtain ⟨hl, hu⟩ := Finset.mem_Ico.mp hm
+      exact ⟨(hend hj).1.trans hl, Nat.le_sub_one_of_lt (hu.trans_le (hend hj).2.2)⟩
+    · intro hm
+      have hx : m ∈ Set.Ico (e 0) (e k) := by
+        rw [h₀, hk]
+        have hN : 1 ≤ N := h₀ ▸ hk ▸ he (Nat.zero_le k)
+        exact ⟨hm.1, by omega⟩
+      have h := Ico_subset_biUnion_Ico k e hx
+      rcases Set.mem_iUnion.mp h with ⟨j, hj⟩
+      rcases Set.mem_iUnion.mp hj with ⟨hj, hm⟩
+      exact ⟨j, hj, Finset.mem_Ico.mpr hm⟩
+
+/-- An ordered sequence of cell endpoints suffices for the far K186
+Abel certificate. The partition and its endpoint bounds follow from
+monotonicity and the first and last endpoint identities. -/
+theorem k186_witness_of_grh_endpoints :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ (_hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n : ℕ} (_hn : 1 < n)
+          (_ho : Odd n) (_hu : UniformKorseltTriple n) {c η S C₃ : ℝ}
+          (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let N := ⌊X ^ 2 * Real.exp 10⌋₊
+          ∀ (k : ℕ) (e : ℕ → ℕ),
+            Monotone e →
+              e 0 = 1 →
+              e k = N →
+              60 ≤ Real.log X →
+              ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                k186GRHCellBound L X N (Finset.range k) e (fun j ↦ e (j + 1)) →
+              HasRejectingPrime n X := by
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_grh_abel_cells
+  refine ⟨C, hC, ?_⟩
+  intro hg n hn ho hu c η S C₃ hlarge hC₃ htarget hstart L X N k e he h₀ hk hx hcert
+  obtain ⟨hdis, hcover, hends⟩ := k186_cells_of_endpoints he h₀ hk
+  exact
+    hw hg hn ho hu hlarge hC₃ htarget hstart (Finset.range k) e (fun j ↦ e (j + 1)) hdis hcover
+      hends hx hcert
+
+/-- An ordered sequence of endpoints with the mixed Abel charge suffices
+for the far witness. Each cell can use its own sign or variation estimate. -/
+theorem k186_witness_of_mixed_endpoints :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ (_hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n : ℕ} (_hn : 1 < n)
+          (_ho : Odd n) (_hu : UniformKorseltTriple n) {c η S C₃ : ℝ}
+          (_hlarge : 2 * 10 ^ 12 ≤ Real.log n) (_hC : 0 ≤ 11 / 50 + C₃)
+          (_htarget :
+            (c = 0.269999 ∧ η = 1 / 23000 ∧ S = 10000) ∨ (c = 0.2499 ∧ η = 1 / 70 ∧ S = 50))
+          (_hstart : (S * (11 / 50 + C₃)) ^ 2 ≤ Real.log n),
+          let L := Real.log n
+          let X := c * L ^ 2
+          let N := ⌊X ^ 2 * Real.exp 10⌋₊
+          ∀ (k : ℕ) (e : ℕ → ℕ),
+            Monotone e →
+              e 0 = 1 →
+              e k = N →
+              60 ≤ Real.log X →
+              ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
+                k186GRHMixedBound L X N (Finset.range k) e (fun j ↦ e (j + 1)) →
+              HasRejectingPrime n X := by
+  obtain ⟨C, hC, hw⟩ := k186_witness_of_grh_abel
+  refine ⟨C, hC, ?_⟩
+  intro hg n hn ho hu c η S C₃ hlarge hC₃ htarget hstart L X N k e he h₀ hk hx hcert
+  have hc : 0 < c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2 * 10 ^ 12).trans_le hlarge
+  have hX : 0 < X := mul_pos hc (sq_pos_of_pos hL)
+  obtain ⟨hdis, hcover, hends⟩ := k186_cells_of_endpoints he h₀ hk
+  let J := Finset.range k
+  let b := fun j ↦ e (j + 1)
+  exact
+    hw hg hn ho hu hlarge hC₃ htarget hstart (J.image e ∪ J.image b) hx
+      (hcert.trans (k186_grh_abel_mixed L X hX N J e b hdis hcover hends))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
