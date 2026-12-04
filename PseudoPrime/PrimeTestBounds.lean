@@ -59,6 +59,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Criterion027006149813
 public import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineBridge
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ShiftedWitness
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186SecondPole
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186PoleResidue
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformFourierDual
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Anchor250Bounds
