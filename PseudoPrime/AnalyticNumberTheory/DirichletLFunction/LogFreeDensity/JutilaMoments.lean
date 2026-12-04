@@ -9,6 +9,12 @@ module
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FixedLevelHybrid
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.JutilaDetector
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.GrahamSieveWeights
+import Mathlib.NumberTheory.LSeries.Linearity
+import Mathlib.Analysis.Calculus.DSlope
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.MobiusDetection
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.Growth
+import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.NonnegativeStripLimits
+import PseudoPrime.Analysis.GammaVerticalNumericalBounds
 import PseudoPrime.Analysis.MidpointQuadrature
 
 /-! # Separated-height moments for the finite Jutila detector -/
@@ -4122,5 +4128,839 @@ public theorem jutila_box_count_le_signed {q : ℕ} [NeZero q] (hq : 1 < q) {R :
     jutila_detector_energy_signed_eq hS c V Z U w α Y
   change _ ≤ C' * E
   simpa only [F, zero_mul, add_zero, sq_abs, hE] using hlim
+
+/-- Finite weighted Halász inequality in Gram form. Choose phases aligning the
+detector values and apply Cauchy–Schwarz with the positive coefficient weights. -/
+public theorem jutila_weighted_halasz {ι κ : Type*} (J : Finset ι) (N : Finset κ) (a : κ → ℂ)
+    (f : ι → κ → ℂ) (b : κ → ℝ) (hb : ∀ n ∈ N, 0 < b n) :
+    ∃ η : ι → ℂ,
+      (∀ j, ‖η j‖ = 1) ∧
+        (∑ j ∈ J, ‖∑ n ∈ N, a n * f j n‖) ^ 2 ≤
+          (∑ n ∈ N, ‖a n‖ ^ 2 / b n) * ∑ n ∈ N, b n * ‖∑ j ∈ J, η j * f j n‖ ^ 2 := by
+  let L (j : ι) := ∑ n ∈ N, a n * f j n
+  let η (j : ι) : ℂ := if L j = 0 then 1 else (‖L j‖ : ℂ) / L j
+  have hη (j : ι) : ‖η j‖ = 1 := by
+    dsimp only [η]
+    by_cases hj : L j = 0
+    · rw [ite_eq_left hj, norm_one]
+    · rw [ite_eq_right hj, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+        div_self (norm_ne_zero_iff.mpr hj)]
+  have hphase (j : ι) : η j * L j = (‖L j‖ : ℂ) := by
+    dsimp only [η]
+    by_cases hj : L j = 0
+    · rw [ite_eq_left hj, hj, norm_zero, Complex.ofReal_zero, mul_zero]
+    · rw [ite_eq_right hj, div_mul_cancel₀ _ hj]
+  refine ⟨η, hη, ?_⟩
+  let u (n : κ) := ∑ j ∈ J, η j * f j n
+  have he : ((∑ j ∈ J, ‖L j‖ : ℝ) : ℂ) = ∑ n ∈ N, a n * u n := by
+    rw [Complex.ofReal_sum]
+    simp_rw [← hphase]
+    dsimp only [L, u]
+    simp only [Finset.mul_sum, ← mul_assoc]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro n _
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [mul_comm (η j)]
+  have hs : (∑ j ∈ J, ‖L j‖) ≤ ∑ n ∈ N, ‖a n‖ * ‖u n‖ := by
+    have he' := congrArg (fun z : ℂ ↦ ‖z‖) he
+    rw [Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)] at he'
+    rw [he']
+    simpa only [norm_mul] using norm_sum_le N (fun n ↦ a n * u n)
+  let x (n : κ) := ‖a n‖ / Real.sqrt (b n)
+  let y (n : κ) := Real.sqrt (b n) * ‖u n‖
+  have hxy : (∑ n ∈ N, ‖a n‖ * ‖u n‖) = ∑ n ∈ N, x n * y n := by
+    apply Finset.sum_congr rfl
+    intro n hn
+    dsimp only [x, y]
+    rw [← mul_assoc, div_mul_cancel₀ _ (Real.sqrt_pos.2 (hb n hn)).ne']
+  have hx : (∑ n ∈ N, x n ^ 2) = ∑ n ∈ N, ‖a n‖ ^ 2 / b n := by
+    apply Finset.sum_congr rfl
+    intro n hn
+    dsimp only [x]
+    rw [div_pow, Real.sq_sqrt (hb n hn).le]
+  have hy : (∑ n ∈ N, y n ^ 2) = ∑ n ∈ N, b n * ‖u n‖ ^ 2 := by
+    apply Finset.sum_congr rfl
+    intro n hn
+    dsimp only [y]
+    rw [mul_pow, Real.sq_sqrt (hb n hn).le]
+  rw [hxy] at hs
+  exact
+    (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) hs 2).trans
+      ((Finset.sum_mul_sq_le_sq_mul_sq N x y).trans_eq (by rw [hx, hy]))
+
+/-- Extend the finite Halász bound to a summable Gram form on all coefficient
+indices. The detector polynomial remains finite, but the Gram kernel uses a full series. -/
+public theorem jutila_weighted_halasz_tsum {ι κ : Type*} (J : Finset ι) (N : Finset κ) (a : κ → ℂ)
+    (f : ι → κ → ℂ) (b : κ → ℝ) (hb : ∀ n, 0 ≤ b n) (hp : ∀ n ∈ N, 0 < b n)
+    (hs : ∀ j ∈ J, ∀ k ∈ J, Summable (fun n ↦ (b n : ℂ) * f j n * (starRingEnd ℂ) (f k n))) :
+    ∃ η : ι → ℂ,
+      (∀ j, ‖η j‖ = 1) ∧
+        (∑ j ∈ J, ‖∑ n ∈ N, a n * f j n‖) ^ 2 ≤
+          (∑ n ∈ N, ‖a n‖ ^ 2 / b n) *
+            (∑ j ∈ J,
+                ∑ k ∈ J,
+                  η j * (starRingEnd ℂ) (η k) *
+                    ∑' n, (b n : ℂ) * f j n * (starRingEnd ℂ) (f k n)).re := by
+  obtain ⟨η, hη, hfin⟩ := jutila_weighted_halasz J N a f b hp
+  refine ⟨η, hη, hfin.trans ?_⟩
+  let u (n : κ) := ∑ j ∈ J, η j * f j n
+  let g (j k : ι) (n : κ) := (b n : ℂ) * f j n * (starRingEnd ℂ) (f k n)
+  let z (j k : ι) := η j * (starRingEnd ℂ) (η k)
+  have he (n : κ) : ((b n * ‖u n‖ ^ 2 : ℝ) : ℂ) = ∑ j ∈ J, ∑ k ∈ J, z j k * g j k n := by
+    rw [Complex.ofReal_mul, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj]
+    dsimp only [u, z, g]
+    rw [map_sum, Finset.sum_mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [map_mul]
+    ring
+  have hpair (j k : ι) (hj : j ∈ J) (hk : k ∈ J) : Summable (fun n ↦ z j k * g j k n) :=
+    (hs j hj k hk).mul_left _
+  have hsum : Summable (fun n ↦ b n * ‖u n‖ ^ 2) := by
+    apply Complex.summable_ofReal.mp
+    simp only [he]
+    exact summable_sum (s := J) fun j hj ↦ summable_sum (s := J) fun k hk ↦ hpair j k hj hk
+  have hinf : (∑' n, b n * ‖u n‖ ^ 2) = (∑ j ∈ J, ∑ k ∈ J, z j k * ∑' n, g j k n).re := by
+    have hcast : ((∑' n, b n * ‖u n‖ ^ 2 : ℝ) : ℂ) = ∑ j ∈ J, ∑ k ∈ J, z j k * ∑' n, g j k n := by
+      rw [Complex.ofReal_tsum]
+      simp only [he]
+      rw [Summable.tsum_finsetSum (fun j hj ↦ summable_sum (s := J) fun k hk ↦ hpair j k hj hk)]
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [Summable.tsum_finsetSum (fun k hk ↦ hpair j k hj hk)]
+      exact Finset.sum_congr rfl fun _ _ ↦ tsum_mul_left
+    exact congrArg Complex.re hcast
+  apply
+    mul_le_mul_of_nonneg_left _ (Finset.sum_nonneg fun n hn ↦ div_nonneg (sq_nonneg _) (hp n hn).le)
+  rw [← hinf]
+  exact hsum.sum_le_tsum N (fun n _ ↦ mul_nonneg (hb n) (sq_nonneg _))
+
+/-- The two-scale weight used in the Halász inequality. The exponential
+difference vanishes to first order at zero and decays at the upper scale. -/
+@[expose]
+public noncomputable def jutilaHalaszWeight (M N : ℝ) (n : ℕ) : ℝ :=
+  (Real.exp (-(n : ℝ) / N) - Real.exp (-(n : ℝ) / M)) / (n : ℝ)
+
+/-- The two-scale Halász weight is positive at each positive index when the
+upper smoothing scale is strictly larger than the lower scale. -/
+public theorem jutila_halasz_weight_pos {M N : ℝ} (hM : 0 < M) (hMN : M < N) {n : ℕ} (hn : 0 < n) :
+    0 < jutilaHalaszWeight M N n := by
+  have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hi : (n : ℝ) / N < (n : ℝ) / M := div_lt_div_of_pos_left hnR hM hMN
+  exact
+    div_pos (sub_pos.mpr (Real.exp_lt_exp.mpr (by simpa only [neg_div] using neg_lt_neg hi))) hnR
+
+/-- Apply the two-scale Halász weight to the joint pseudocharacter detector.
+The common pseudocharacter factor enters the Gram form, while the coefficient
+energy depends only on the cutoff coefficients. -/
+public theorem jutila_halasz_detector {ι : Type*} {q : ℕ} [NeZero q] (J : Finset ι) (S : Finset ℕ)
+    (c : ℕ → ℚ) (χ : ι → DirichletCharacter ℂ q) (s : ι → ℂ) (a : ℕ → ℂ) (Z U : ℕ) {M N : ℝ}
+    (hM : 0 < M) (hMN : M < N) :
+    let I := Finset.Ioc Z U
+    let P (n : ℕ) : ℂ := jutilaWeightSum S c n
+    let f (j : ι) (n : ℕ) := P n * χ j n * (n : ℂ) ^ (-s j)
+    let b := jutilaHalaszWeight M N
+    ∃ η : ι → ℂ,
+      (∀ j, ‖η j‖ = 1) ∧
+        (∑ j ∈ J, ‖∑ n ∈ I, a n * f j n‖) ^ 2 ≤
+          (∑ n ∈ I, ‖a n‖ ^ 2 / b n) * ∑ n ∈ I, b n * ‖∑ j ∈ J, η j * f j n‖ ^ 2 := by
+  intro I P f b
+  exact
+    jutila_weighted_halasz J I a f b fun _ hn ↦
+      jutila_halasz_weight_pos hM hMN ((Nat.zero_le Z).trans_lt (Finset.mem_Ioc.mp hn).1)
+
+/-- The Gram terms for the Dirichlet detector are absolutely summable on the
+closed right half-plane because the two-scale weight is bounded by a geometric sequence. -/
+private theorem jutila_halasz_gram_summable {q : ℕ} [NeZero q] (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ ψ : DirichletCharacter ℂ q) {s t : ℂ} (hs : 0 ≤ s.re) (ht : 0 ≤ t.re) {M N : ℝ} (hM : 0 < M)
+    (hMN : M < N) :
+    let P (n : ℕ) : ℂ := jutilaWeightSum S c n
+    Summable
+      (fun n ↦
+        (jutilaHalaszWeight M N n : ℂ) * (P n * χ n * (n : ℂ) ^ (-s)) *
+          (starRingEnd ℂ) (P n * ψ n * (n : ℂ) ^ (-t))) := by
+  intro P
+  let C := ∑ r ∈ S, |(c r : ℝ)| * ∏ p ∈ r.primeFactors, ((p : ℝ) + 1)
+  have hP (n : ℕ) : ‖P n‖ ≤ C := by
+    dsimp only [P, C]
+    rw [jutilaWeightSum_eq_sum, Rat.cast_sum]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun r _ ↦ ?_)
+    rw [Rat.cast_mul, norm_mul, Complex.norm_ratCast]
+    exact mul_le_mul_of_nonneg_left (norm_jutilaWeight_le r n) (abs_nonneg _)
+  have hC : 0 ≤ C := (norm_nonneg (P 0)).trans (hP 0)
+  have hab (n : ℕ) (hn : 0 < n) (ξ : DirichletCharacter ℂ q) (z : ℂ) (hz : 0 ≤ z.re) :
+    ‖P n * ξ n * (n : ℂ) ^ (-z)‖ ≤ C := by
+    have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have hpow : ‖(n : ℂ) ^ (-z)‖ ≤ 1 := by
+      rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hn₀, Complex.neg_re]
+      exact Real.rpow_le_one_of_one_le_of_nonpos (Nat.one_le_cast.mpr hn) (neg_nonpos.mpr hz)
+    calc
+      _ ≤ ‖P n * ξ n‖ := by
+        rw [norm_mul]
+        exact mul_le_of_le_one_right (norm_nonneg _) hpow
+      _ ≤ _ := by
+        rw [norm_mul]
+        exact (mul_le_of_le_one_right (norm_nonneg _) (ξ.norm_le_one _)).trans (hP n)
+  let x := Real.exp (-1 / N)
+  have hx : x < 1 :=
+    Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by norm_num only) (hM.trans hMN))
+  have hgeom : Summable (fun n : ℕ ↦ C ^ 2 * x ^ n) :=
+    (summable_geometric_of_lt_one (Real.exp_pos _).le hx).mul_left _
+  apply Summable.of_norm_bounded hgeom
+  intro n
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp only [jutilaHalaszWeight, Nat.cast_zero, div_zero, Complex.ofReal_zero, zero_mul,
+      norm_zero, pow_zero, mul_one, sq_nonneg]
+  have hb := (jutila_halasz_weight_pos hM hMN hn).le
+  have hb' : jutilaHalaszWeight M N n ≤ x ^ n := by
+    dsimp only [jutilaHalaszWeight, x]
+    rw [← Real.exp_natCast_mul, show (n : ℝ) * (-1 / N) = -(n : ℝ) / N by ring]
+    have he : Real.exp (-(n : ℝ) / M) ≤ Real.exp (-(n : ℝ) / N) := by
+      rw [neg_div, neg_div]
+      exact
+        Real.exp_le_exp.mpr (neg_le_neg (div_le_div_of_nonneg_left (Nat.cast_nonneg n) hM hMN.le))
+    exact
+      (div_le_self (sub_nonneg.mpr he) (Nat.one_le_cast.mpr hn)).trans
+        (sub_le_self _ (Real.exp_pos _).le)
+  rw [norm_mul, norm_mul, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hb]
+  calc
+    _ ≤ x ^ n * C * C :=
+      mul_le_mul
+        (mul_le_mul hb' (hab n hn χ s hs) (norm_nonneg _) (pow_nonneg (Real.exp_pos _).le _))
+        (hab n hn ψ t ht) (norm_nonneg _) (mul_nonneg (pow_nonneg (Real.exp_pos _).le _) hC)
+    _ = _ := by ring
+
+/-- Apply Halász to the finite detector with the full two-scale Dirichlet
+Gram series. The right-half-plane condition guarantees convergence of every entry. -/
+public theorem jutila_halasz_detector_tsum {ι : Type*} {q : ℕ} [NeZero q] (J : Finset ι)
+    (S : Finset ℕ) (c : ℕ → ℚ) (χ : ι → DirichletCharacter ℂ q) (s : ι → ℂ)
+    (hs : ∀ j ∈ J, 0 ≤ (s j).re) (a : ℕ → ℂ) (Z U : ℕ) {M N : ℝ} (hM : 0 < M) (hMN : M < N) :
+    let I := Finset.Ioc Z U
+    let P (n : ℕ) : ℂ := jutilaWeightSum S c n
+    let f (j : ι) (n : ℕ) := P n * χ j n * (n : ℂ) ^ (-s j)
+    let b := jutilaHalaszWeight M N
+    ∃ η : ι → ℂ,
+      (∀ j, ‖η j‖ = 1) ∧
+        (∑ j ∈ J, ‖∑ n ∈ I, a n * f j n‖) ^ 2 ≤
+          (∑ n ∈ I, ‖a n‖ ^ 2 / b n) *
+            (∑ j ∈ J,
+                ∑ k ∈ J,
+                  η j * (starRingEnd ℂ) (η k) *
+                    ∑' n, (b n : ℂ) * f j n * (starRingEnd ℂ) (f k n)).re := by
+  intro I P f b
+  have hpos : ∀ n ∈ I, 0 < b n := fun _ hn ↦
+    jutila_halasz_weight_pos hM hMN ((Nat.zero_le Z).trans_lt (Finset.mem_Ioc.mp hn).1)
+  have hb (n : ℕ) : 0 ≤ b n := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · dsimp only [b, jutilaHalaszWeight]
+      rw [Nat.cast_zero, div_zero]
+    · exact (jutila_halasz_weight_pos hM hMN hn).le
+  exact
+    jutila_weighted_halasz_tsum J I a f b hb hpos fun j hj k hk ↦
+      jutila_halasz_gram_summable S c (χ j) (χ k) (hs j hj) (hs k hk) hM hMN
+
+/-- The finite correlation factor in the Dirichlet series for the squared
+aggregate pseudocharacter. -/
+@[expose]
+public noncomputable def jutilaHalaszCorrelation {q : ℕ} (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ : DirichletCharacter ℂ q) (z : ℂ) : ℂ :=
+  ∑ r ∈ S,
+    ∑ s ∈ S,
+      ((c r * c s : ℚ) : ℂ) *
+        ∑ U ∈ (r.primeFactors ∪ s.primeFactors).powerset,
+          (jutilaCorrCoeff r s U : ℂ) * χ ((∏ p ∈ U, p : ℕ) : ZMod q) / ((∏ p ∈ U, p : ℕ) : ℂ) ^ z
+
+/-- Expand the squared aggregate pseudocharacter into pairs and factor the
+series on the right of absolute convergence. -/
+public theorem jutila_halasz_correlation_hasSum {q : ℕ} [NeZero q] (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ : DirichletCharacter ℂ q) {z : ℂ} (hz : 1 < z.re) :
+    LSeriesHasSum (fun n : ℕ ↦ χ n * (jutilaWeightSum S c n : ℂ) ^ 2) z
+      (jutilaHalaszCorrelation S c χ z * χ.LFunction z) := by
+  let F (r s n : ℕ) : ℂ :=
+    ((c r * c s : ℚ) : ℂ) * (χ n * ((jutilaWeight r n * jutilaWeight s n : ℚ) : ℂ))
+  have h (r s : ℕ) := LSeriesHasSum.smul ((c r * c s : ℚ) : ℂ) (jutila_correlation_hasSum χ r s hz)
+  have ht := LSeriesHasSum.sum (S := S) (fun r _ ↦ LSeriesHasSum.sum (S := S) (fun s _ ↦ h r s))
+  simp only [← mul_assoc, ← Finset.sum_mul] at ht
+  apply (LSeriesHasSum_congr z _ (f := ∑ r ∈ S, ∑ s ∈ S, F r s) ?_).mp ht
+  intro n _
+  simp only [F, Finset.sum_apply, jutilaWeightSum_eq_sum, Rat.cast_sum, pow_two, Finset.mul_sum,
+    Rat.cast_mul, mul_assoc]
+  apply Finset.sum_congr rfl
+  intro r _
+  rw [Finset.sum_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro s _
+  ring
+
+/-- Right-line Mellin representation of the full two-scale correlation series.
+The finite pseudocharacter factor remains inside the contour integral. -/
+public theorem jutila_halasz_correlation_right_line {q : ℕ} [NeZero q] (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ : DirichletCharacter ℂ q) (z : ℂ) (hz : 0 ≤ z.re) {M N : ℝ} (hM : 0 < M) (hN : 0 < N) :
+    let f (n : ℕ) := χ n * (jutilaWeightSum S c n : ℂ) ^ 2
+    let K (u : ℂ) := jutilaHalaszCorrelation S c χ u * χ.LFunction u
+    let F (Y : ℝ) :=
+      Analysis.inverseMellin (fun u ↦ Complex.Gamma u * ((Y : ℂ) ^ u * K (1 + z + u))) 1 1
+    (∑' n,
+        LSeries.term f (1 + z) n *
+          ((Real.exp (-(((max 1 n : ℕ) : ℝ) / N)) - Real.exp (-(((max 1 n : ℕ) : ℝ) / M))) : ℂ)) =
+      F N - F M := by
+  intro f K F
+  have hz₁ : 1 < (1 + z + 1 : ℂ).re := by
+    rw [Complex.add_re, Complex.add_re, Complex.one_re]
+    linarith only [hz]
+  have hs : LSeriesSummable f (1 + z + 1) := (jutila_halasz_correlation_hasSum S c χ hz₁).summable
+  have hline (Y : ℝ) (hY : 0 < Y) :
+    F Y = ∑' n, LSeries.term f (1 + z) n * (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ) := by
+    rw [← cgl_gamma_right_line f (1 + z) hY zero_lt_one hs]
+    unfold F Analysis.inverseMellin
+    congr 1
+    apply MeasureTheory.integral_congr_ae
+    apply Filter.Eventually.of_forall
+    intro t
+    let u : ℂ := 1 + Complex.I * t
+    have hu : 1 < (1 + z + u).re := by
+      dsimp only [u]
+      simp only [Complex.add_re, Complex.one_re, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
+        zero_mul, mul_zero, sub_zero, add_zero]
+      linarith only [hz]
+    have he : LSeries f (1 + z + u) = K (1 + z + u) :=
+      (jutila_halasz_correlation_hasSum S c χ hu).LSeries_eq
+    change
+      (Complex.Gamma u * ((Y : ℂ) ^ u * K (1 + z + u))) * _ =
+        (Complex.Gamma u * ((Y : ℂ) ^ u * LSeries f (1 + z + u))) * _
+    rw [he]
+  rw [hline N hN, hline M hM, ←
+    (jutila_smoothed_term_summable hN hs).tsum_sub (jutila_smoothed_term_summable hM hs)]
+  exact tsum_congr fun n ↦ by rw [mul_sub]
+
+/-- The Gram entry is the correlation series for the quotient character.
+The spectral argument is the sum of the first point and the conjugate of the second. -/
+public theorem jutila_halasz_gram_eq_series {q : ℕ} [NeZero q] (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ ψ : DirichletCharacter ℂ q) (s t : ℂ) (M N : ℝ) :
+    let P (n : ℕ) : ℂ := jutilaWeightSum S c n
+    let f (n : ℕ) := (χ * ψ⁻¹) n * (P n) ^ 2
+    (∑' n,
+        (jutilaHalaszWeight M N n : ℂ) * (P n * χ n * (n : ℂ) ^ (-s)) *
+          (starRingEnd ℂ) (P n * ψ n * (n : ℂ) ^ (-t))) =
+      ∑' n,
+        LSeries.term f (1 + (s + (starRingEnd ℂ) t)) n *
+          ((Real.exp (-(((max 1 n : ℕ) : ℝ) / N)) - Real.exp (-(((max 1 n : ℕ) : ℝ) / M))) :
+            ℂ) := by
+  intro P f
+  apply tsum_congr
+  intro n
+  by_cases hn : n = 0
+  · simp only [hn, jutilaHalaszWeight, Nat.cast_zero, div_zero, Complex.ofReal_zero, zero_mul,
+      LSeries.term_zero]
+  have hnC : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  have hψ : (starRingEnd ℂ) (ψ n) = ψ⁻¹ n := by
+    by_cases hu : IsUnit (n : ZMod q)
+    · obtain ⟨u, hu⟩ := hu
+      rw [← hu, MulChar.inv_apply_eq_inv', Complex.inv_eq_conj (ψ.unit_norm_eq_one u)]
+    · rw [MulChar.map_nonunit ψ hu, MulChar.map_nonunit ψ⁻¹ hu, map_zero]
+  have hP : (starRingEnd ℂ) (P n) = P n := by
+    dsimp only [P]; rw [map_ratCast]
+  have hbase : (starRingEnd ℂ) (n : ℂ) = (n : ℂ) := map_natCast _ _
+  have harg : (n : ℂ).arg ≠ Real.pi := by
+    rw [← Complex.ofReal_natCast, Complex.arg_ofReal_of_nonneg (Nat.cast_nonneg n)]
+    exact Real.pi_pos.ne
+  have hp : (starRingEnd ℂ) ((n : ℂ) ^ (-t)) = (n : ℂ) ^ (-(starRingEnd ℂ) t) := by
+    have he := Complex.conj_cpow (n : ℂ) (-(starRingEnd ℂ) t) harg
+    rw [hbase, map_neg, Complex.conj_conj] at he
+    exact he.symm
+  rw [map_mul, map_mul, hP, hψ, hp, LSeries.term_of_ne_zero hn]
+  dsimp only [f, jutilaHalaszWeight]
+  rw [MulChar.mul_apply, max_eq_right (Nat.one_le_iff_ne_zero.mpr hn)]
+  rw [Complex.cpow_add 1 _ hnC, Complex.cpow_one, Complex.cpow_add s _ hnC, Complex.cpow_neg,
+    Complex.cpow_neg]
+  rw [Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_natCast]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring_nf
+
+/-- The Gram entry admits a right-line Mellin formula for the quotient character.
+This is the starting contour for shifting the off-diagonal entries. -/
+public theorem jutila_halasz_gram_right_line {q : ℕ} [NeZero q] (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ ψ : DirichletCharacter ℂ q) (s t : ℂ) (hs : 0 ≤ s.re) (ht : 0 ≤ t.re) {M N : ℝ} (hM : 0 < M)
+    (hN : 0 < N) :
+    let P (n : ℕ) : ℂ := jutilaWeightSum S c n
+    let ξ := χ * ψ⁻¹
+    let z := s + (starRingEnd ℂ) t
+    let K (u : ℂ) := jutilaHalaszCorrelation S c ξ u * ξ.LFunction u
+    let F (Y : ℝ) :=
+      Analysis.inverseMellin (fun u ↦ Complex.Gamma u * ((Y : ℂ) ^ u * K (1 + z + u))) 1 1
+    (∑' n,
+        (jutilaHalaszWeight M N n : ℂ) * (P n * χ n * (n : ℂ) ^ (-s)) *
+          (starRingEnd ℂ) (P n * ψ n * (n : ℂ) ^ (-t))) =
+      F N - F M := by
+  intro P ξ z K F
+  have hz : 0 ≤ z.re := by
+    dsimp only [z]
+    rw [Complex.add_re, Complex.conj_re]
+    exact add_nonneg hs ht
+  rw [jutila_halasz_gram_eq_series]
+  exact jutila_halasz_correlation_right_line S c ξ z hz hM hN
+
+/-- Regularized gamma kernel for the difference of two smoothing scales.
+The divided difference supplies the value at the origin. -/
+@[expose]
+public noncomputable def jutilaHalaszMellin (M N : ℝ) (u : ℂ) : ℂ :=
+  Complex.Gamma (u + 1) * dslope (fun v : ℂ ↦ (N : ℂ) ^ v - (M : ℂ) ^ v) 0 u
+
+/-- Away from the origin the regularized kernel agrees with the original
+difference of the two gamma factors. -/
+public theorem jutila_halasz_mellin_eq (M N : ℝ) {u : ℂ} (hu : u ≠ 0) :
+    jutilaHalaszMellin M N u = Complex.Gamma u * ((N : ℂ) ^ u - (M : ℂ) ^ u) := by
+  rw [jutilaHalaszMellin, dslope_of_ne _ hu, slope_def_field]
+  simp only [Complex.cpow_zero, sub_self, sub_zero]
+  rw [Complex.Gamma_add_one _ hu]
+  calc
+    _ = Complex.Gamma u * (u * (((N : ℂ) ^ u - (M : ℂ) ^ u) / u)) := by ring
+    _ = _ := by rw [mul_div_cancel₀ _ hu]
+
+/-- At the origin the regularized kernel is the logarithmic separation of the
+two smoothing scales. This is the value used at a coincident principal pole. -/
+public theorem jutila_halasz_mellin_zero {M N : ℝ} (hM : 0 < M) (hN : 0 < N) :
+    jutilaHalaszMellin M N 0 = (Real.log N - Real.log M : ℝ) := by
+  have hMc : (M : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hM.ne'
+  have hNc : (N : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hN.ne'
+  let : NeZero (M : ℂ) := ⟨hMc⟩
+  let : NeZero (N : ℂ) := ⟨hNc⟩
+  rw [jutilaHalaszMellin, zero_add, Complex.Gamma_one, one_mul, dslope_same]
+  change deriv ((fun v : ℂ ↦ (N : ℂ) ^ v) - fun v : ℂ ↦ (M : ℂ) ^ v) 0 = _
+  rw [deriv_sub (differentiable_const_cpow_of_neZero _).differentiableAt
+      (differentiable_const_cpow_of_neZero _).differentiableAt,
+    Complex.deriv_const_cpow_id, Complex.deriv_const_cpow_id]
+  simp only [Complex.cpow_zero, mul_one, ← Complex.ofReal_log hM.le, ← Complex.ofReal_log hN.le,
+    Complex.ofReal_sub]
+
+/-- The removable gamma pole at the origin leaves an analytic kernel on the
+half-plane to the right of the first negative integer. -/
+public theorem jutila_halasz_mellin_analytic {M N : ℝ} (hM : 0 < M) (hN : 0 < N) {u : ℂ}
+    (hu : -1 < u.re) : AnalyticAt ℂ (jutilaHalaszMellin M N) u := by
+  let : NeZero (M : ℂ) := ⟨Complex.ofReal_ne_zero.mpr hM.ne'⟩
+  let : NeZero (N : ℂ) := ⟨Complex.ofReal_ne_zero.mpr hN.ne'⟩
+  have hd : Differentiable ℂ (fun v : ℂ ↦ (N : ℂ) ^ v - (M : ℂ) ^ v) :=
+    (differentiable_const_cpow_of_neZero _).sub (differentiable_const_cpow_of_neZero _)
+  have hg : AnalyticAt ℂ (fun v : ℂ ↦ Complex.Gamma (v + 1)) u := by
+    apply DifferentiableOn.analyticAt (s := {v : ℂ | -1 < v.re})
+    · intro v hv
+      have hne (n : ℕ) : v + 1 ≠ -(n : ℂ) := by
+        intro hn
+        have he := congrArg Complex.re hn
+        simp only [Complex.add_re, Complex.one_re, Complex.neg_re, Complex.natCast_re] at he
+        have hv' : -1 < v.re := hv
+        linarith only [he, hv', Nat.cast_nonneg (α := ℝ) n]
+      exact
+        ((Complex.differentiableAt_Gamma (v + 1) hne).comp v
+            (differentiableAt_id.add_const (1 : ℂ))).differentiableWithinAt
+    · exact (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hu
+  exact hg.mul ((hd.analyticAt u).dslope 0)
+
+/-- The finite correlation factor is entire, since each divisor in it is
+a product of positive primes. -/
+public theorem differentiable_jutilaHalaszCorrelation {q : ℕ} (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ : DirichletCharacter ℂ q) : Differentiable ℂ (jutilaHalaszCorrelation S c χ) := by
+  unfold jutilaHalaszCorrelation
+  apply Differentiable.fun_sum
+  intro r _
+  apply Differentiable.fun_sum
+  intro s _
+  apply (differentiable_const _).mul
+  apply Differentiable.fun_sum
+  intro U hU
+  have hd : (0 : ℕ) < ∏ p ∈ U, p :=
+    Finset.prod_pos fun p hp ↦
+      ((Finset.mem_union.mp (Finset.mem_powerset.mp hU hp)).elim
+          (@Nat.prime_of_mem_primeFactors r p) (@Nat.prime_of_mem_primeFactors s p)).pos
+  have hdC : (((∏ p ∈ U, p : ℕ) : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
+  let : NeZero (((∏ p ∈ U, p : ℕ) : ℂ)) := ⟨hdC⟩
+  exact
+    Differentiable.div (differentiable_const _) (differentiable_const_cpow_of_neZero _)
+      (fun _ ↦ Complex.cpow_ne_zero_iff.mpr (Or.inl hdC))
+
+/-- There are no poles of the regularized nonprincipal Gram integrand to the
+right of the first negative integer. The remaining task for a contour shift is decay. -/
+public theorem jutila_halasz_offdiag_analytic {q : ℕ} [NeZero q] (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1) (z : ℂ) {M N : ℝ} (hM : 0 < M) (hN : 0 < N) {u : ℂ}
+    (hu : -1 < u.re) :
+    AnalyticAt ℂ
+      (fun v ↦
+        jutilaHalaszMellin M N v *
+          (jutilaHalaszCorrelation S c χ (1 + z + v) * χ.LFunction (1 + z + v)))
+      u := by
+  have hK :
+    Differentiable ℂ
+      (fun v ↦ jutilaHalaszCorrelation S c χ (1 + z + v) * χ.LFunction (1 + z + v)) :=
+    ((differentiable_jutilaHalaszCorrelation S c χ).comp
+          ((differentiable_const _).add differentiable_id)).mul
+      ((DirichletCharacter.differentiable_LFunction hne).comp
+        ((differentiable_const _).add differentiable_id))
+  exact (jutila_halasz_mellin_analytic hM hN hu).mul (hK.analyticAt u)
+
+/-- Combine the two right-line integrals into the single regular kernel.
+Integrability of the two scale terms justifies subtraction under the integral. -/
+public theorem jutila_halasz_inverseMellin_sub (M N : ℝ) (K : ℂ → ℂ) {c : ℝ} (hc : 0 < c)
+    (hM :
+      MeasureTheory.Integrable
+        (fun t : ℝ ↦
+          let u : ℂ := (c : ℂ) + Complex.I * t
+          Complex.Gamma u * ((M : ℂ) ^ u * K u)))
+    (hN :
+      MeasureTheory.Integrable
+        (fun t : ℝ ↦
+          let u : ℂ := (c : ℂ) + Complex.I * t
+          Complex.Gamma u * ((N : ℂ) ^ u * K u))) :
+    Analysis.inverseMellin (fun u ↦ Complex.Gamma u * ((N : ℂ) ^ u * K u)) c 1 -
+        Analysis.inverseMellin (fun u ↦ Complex.Gamma u * ((M : ℂ) ^ u * K u)) c 1 =
+      Analysis.inverseMellin (fun u ↦ jutilaHalaszMellin M N u * K u) c 1 := by
+  unfold Analysis.inverseMellin
+  simp only [Complex.ofReal_one, Complex.one_cpow, mul_one]
+  rw [← mul_sub, ← MeasureTheory.integral_sub hN hM]
+  congr 1
+  apply MeasureTheory.integral_congr_ae
+  apply Filter.Eventually.of_forall
+  intro t
+  let u : ℂ := (c : ℂ) + Complex.I * t
+  have hu : u ≠ 0 := by
+    intro h
+    have he := congrArg Complex.re h
+    simp only [u, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero, Complex.zero_re] at he
+    exact hc.ne' he
+  change
+    Complex.Gamma u * ((N : ℂ) ^ u * K u) - Complex.Gamma u * ((M : ℂ) ^ u * K u) =
+      jutilaHalaszMellin M N u * K u
+  rw [jutila_halasz_mellin_eq M N hu]
+  ring
+
+/-- Replace the difference of right-line Gram integrals by the regular
+two-scale kernel, ready for contour displacement. -/
+public theorem jutila_halasz_gram_regular_line {q : ℕ} [NeZero q] (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ ψ : DirichletCharacter ℂ q) (s t : ℂ) (hs : 0 ≤ s.re) (ht : 0 ≤ t.re) {M N : ℝ} (hM : 0 < M)
+    (hN : 0 < N) :
+    let P (n : ℕ) : ℂ := jutilaWeightSum S c n
+    let ξ := χ * ψ⁻¹
+    let z := s + (starRingEnd ℂ) t
+    let K (u : ℂ) := jutilaHalaszCorrelation S c ξ (1 + z + u) * ξ.LFunction (1 + z + u)
+    let g (Y : ℝ) (v : ℝ) :=
+      let u : ℂ := 1 + Complex.I * v
+      Complex.Gamma u * ((Y : ℂ) ^ u * K u)
+    MeasureTheory.Integrable (g M) →
+      MeasureTheory.Integrable (g N) →
+      (∑' n,
+          (jutilaHalaszWeight M N n : ℂ) * (P n * χ n * (n : ℂ) ^ (-s)) *
+            (starRingEnd ℂ) (P n * ψ n * (n : ℂ) ^ (-t))) =
+        Analysis.inverseMellin (fun u ↦ jutilaHalaszMellin M N u * K u) 1 1 := by
+  intro P ξ z K g hMi hNi
+  exact
+    (jutila_halasz_gram_right_line S c χ ψ s t hs ht hM hN).trans
+      (jutila_halasz_inverseMellin_sub M N K zero_lt_one hMi hNi)
+
+/-- On the closed right half-plane the finite correlation factor has a
+height-independent bound given by the absolute mass of its divisor coefficients. -/
+public theorem norm_jutilaHalaszCorrelation_le {q : ℕ} (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ : DirichletCharacter ℂ q) {z : ℂ} (hz : 0 ≤ z.re) :
+    ‖jutilaHalaszCorrelation S c χ z‖ ≤
+      ∑ r ∈ S,
+        ∑ s ∈ S,
+          ‖((c r * c s : ℚ) : ℂ)‖ *
+            ∑ U ∈ (r.primeFactors ∪ s.primeFactors).powerset, ‖(jutilaCorrCoeff r s U : ℂ)‖ := by
+  unfold jutilaHalaszCorrelation
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun r _ ↦ ?_)
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun s _ ↦ ?_)
+  rw [norm_mul]
+  apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun U hU ↦ ?_)
+  let d := ∏ p ∈ U, p
+  have hd : 0 < d :=
+    Finset.prod_pos fun p hp ↦
+      ((Finset.mem_union.mp (Finset.mem_powerset.mp hU hp)).elim
+          (@Nat.prime_of_mem_primeFactors r p) (@Nat.prime_of_mem_primeFactors s p)).pos
+  have hd₁ : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr hd
+  have hpow : 1 ≤ ‖(d : ℂ) ^ z‖ := by
+    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans_le hd₁)]
+    exact Real.one_le_rpow hd₁ hz
+  change ‖(jutilaCorrCoeff r s U : ℂ) * χ d / (d : ℂ) ^ z‖ ≤ _
+  rw [norm_div, norm_mul]
+  exact
+    (div_le_self (mul_nonneg (norm_nonneg _) (norm_nonneg _)) hpow).trans
+      (mul_le_of_le_one_right (norm_nonneg _) (χ.norm_le_one _))
+
+/-- The regular two-scale kernel decays to fourth order on any strip between
+a line strictly to the right of minus one and the line at one. -/
+public theorem jutila_halasz_mellin_strip_le {M N d : ℝ} (hM : 1 ≤ M) (hN : 1 ≤ N) (hd : -1 < d) :
+    ∃ C : ℝ,
+      0 ≤ C ∧ ∀ u : ℂ, u.re ∈ Set.Icc d 1 → ‖jutilaHalaszMellin M N u‖ ≤ C / (1 + ‖u‖ ^ 2) ^ 2 := by
+  let S := (Complex.re ⁻¹' Set.Icc d 1) ∩ Metric.closedBall (0 : ℂ) 2
+  have hS : IsCompact S :=
+    (isCompact_closedBall _ _).inter_left (isClosed_Icc.preimage Complex.continuous_re)
+  have hc : ContinuousOn (jutilaHalaszMellin M N) S := fun u hu ↦
+    (jutila_halasz_mellin_analytic (zero_lt_one.trans_le hM) (zero_lt_one.trans_le hN)
+        (hd.trans_le hu.1.1)).continuousAt.continuousWithinAt
+  obtain ⟨C₀, hC₀⟩ := hS.exists_bound_of_continuousOn hc
+  have hG : ContinuousOn Real.Gamma (Set.Icc (d + 5) 6) := by
+    intro x hx
+    exact
+      (Real.differentiableAt_Gamma (s := x)
+          (fun n e ↦ by
+            linarith only [hx.1, hd, e,
+              Nat.cast_nonneg (α := ℝ) n])).continuousAt.continuousWithinAt
+  obtain ⟨G, hG⟩ := isCompact_Icc.exists_bound_of_continuousOn hG
+  refine ⟨25 * (|C₀| + |G| * (N + M)), by positivity, ?_⟩
+  intro u hu
+  have hre : |u.re| ≤ 1 := abs_le.mpr ⟨hd.le.trans hu.1, hu.2⟩
+  have hnorm := (Complex.norm_le_abs_re_add_abs_im u).trans (add_le_add hre le_rfl)
+  by_cases ht : 1 ≤ |u.im|
+  · let t := |u.im|
+    have ht₀ : 0 < t := zero_lt_one.trans_le ht
+    have him : u.im ≠ 0 := abs_pos.mp ht₀
+    have hu₀ : u ≠ 0 := fun h ↦ him (by rw [h, Complex.zero_im])
+    have ht₂ : 1 ≤ t ^ 2 := one_le_pow₀ ht
+    have hnorm' : ‖u‖ ≤ 2 * t := hnorm.trans (by linarith only [ht])
+    have hden : (1 + ‖u‖ ^ 2) ^ 2 ≤ 25 * t ^ 4 := by
+      have hs := pow_le_pow_left₀ (norm_nonneg _) hnorm' 2
+      have hs' : 1 + ‖u‖ ^ 2 ≤ 5 * t ^ 2 := by nlinarith only [hs, ht₂]
+      have hh := pow_le_pow_left₀ (add_nonneg zero_le_one (sq_nonneg _)) hs' 2
+      exact hh.trans_eq (by ring)
+    have hg : ‖Complex.Gamma (u + 1)‖ ≤ |G| / t ^ 4 := by
+      have h :=
+        Analysis.norm_Gamma_le_im_fourth (s := u + 1)
+          (by
+            rw [Complex.add_re, Complex.one_re]; linarith only [hd, hu.1])
+          (by simpa only [Complex.add_im, Complex.one_im, add_zero] using him)
+      simp only [Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im, add_zero,
+        add_assoc, show (1 + 4 : ℝ) = 5 by norm_num only] at h
+      have hg : |Real.Gamma (u.re + 5)| ≤ G := by
+        rw [← Real.norm_eq_abs]
+        exact hG (u.re + 5) ⟨add_le_add hu.1 le_rfl, by linarith only [hu.2]⟩
+      have hg' : Real.Gamma (u.re + 5) ≤ |G| := (le_abs_self _).trans (hg.trans (le_abs_self G))
+      rw [show t ^ 4 = u.im ^ 4 by
+          change |u.im| ^ 4 = u.im ^ 4
+          rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, pow_mul, sq_abs]]
+      exact h.trans (div_le_div_of_nonneg_right hg' (by positivity))
+    have hpow (Y : ℝ) (hY : 1 ≤ Y) : ‖(Y : ℂ) ^ u‖ ≤ Y := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans_le hY)]
+      exact (Real.rpow_le_rpow_of_exponent_le hY hu.2).trans_eq (Real.rpow_one Y)
+    have hdif : ‖dslope (fun v : ℂ ↦ (N : ℂ) ^ v - (M : ℂ) ^ v) 0 u‖ ≤ N + M := by
+      rw [dslope_of_ne _ hu₀, slope_def_field]
+      simp only [Complex.cpow_zero, sub_self, sub_zero, norm_div]
+      exact
+        (div_le_self (norm_nonneg _) (ht.trans (Complex.abs_im_le_norm _))).trans
+          ((norm_sub_le _ _).trans (add_le_add (hpow N hN) (hpow M hM)))
+    have hK : ‖jutilaHalaszMellin M N u‖ ≤ (|G| / t ^ 4) * (N + M) := by
+      rw [jutilaHalaszMellin, norm_mul]
+      exact mul_le_mul hg hdif (norm_nonneg _) (by positivity)
+    apply (le_div_iff₀ (by positivity)).mpr
+    calc
+      _ ≤ (|G| / t ^ 4 * (N + M)) * (25 * t ^ 4) :=
+        mul_le_mul hK hden (by positivity) (by positivity)
+      _ = 25 * (|G| * (N + M)) := by
+        rw [div_eq_mul_inv]
+        calc
+          _ = (t ^ 4 * (t ^ 4)⁻¹) * (25 * (|G| * (N + M))) := by ring
+          _ = _ := by rw [mul_inv_cancel₀ (pow_pos ht₀ _).ne', one_mul]
+      _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (abs_nonneg C₀)) (by norm_num only)
+  · have hn : ‖u‖ ≤ 2 := hnorm.trans (by linarith only [le_of_not_ge ht])
+    have hm : u ∈ S := ⟨hu, by simpa only [Metric.mem_closedBall, dist_zero_right] using hn⟩
+    have hK := (hC₀ u hm).trans (le_abs_self C₀)
+    have hden : (1 + ‖u‖ ^ 2) ^ 2 ≤ 25 := by
+      have hs : 1 + ‖u‖ ^ 2 ≤ 1 + (2 : ℝ) ^ 2 :=
+        add_le_add le_rfl (pow_le_pow_left₀ (norm_nonneg _) hn 2)
+      exact
+        (pow_le_pow_left₀ (add_nonneg zero_le_one (sq_nonneg _)) hs 2).trans_eq (by norm_num only)
+    apply (le_div_iff₀ (by positivity)).mpr
+    calc
+      _ ≤ |C₀| * 25 := mul_le_mul hK hden (by positivity) (abs_nonneg _)
+      _ = 25 * |C₀| := mul_comm _ _
+      _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by positivity)) (by norm_num only)
+
+/-- Shift the regularized nonprincipal Gram integral from the line at one to
+a negative line strictly to the right of the first gamma pole. -/
+public theorem jutila_halasz_offdiag_shift {q : ℕ} [NeZero q] (hq : 1 < q) (S : Finset ℕ)
+    (c : ℕ → ℚ) (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1) (z : ℂ) (hz : 0 ≤ z.re) {M N d : ℝ}
+    (hM : 1 ≤ M) (hN : 1 ≤ N) (hd : -1 < d) (hd₀ : d < 0) :
+    let F (u : ℂ) :=
+      jutilaHalaszMellin M N u *
+        (jutilaHalaszCorrelation S c χ (1 + z + u) * χ.LFunction (1 + z + u))
+    Analysis.inverseMellin F 1 1 = Analysis.inverseMellin F d 1 := by
+  intro F
+  let ρ : ℂ := 1 + z
+  let A :=
+    ∑ r ∈ S,
+      ∑ s ∈ S,
+        ‖((c r * c s : ℚ) : ℂ)‖ *
+          ∑ U ∈ (r.primeFactors ∪ s.primeFactors).powerset, ‖(jutilaCorrCoeff r s U : ℂ)‖
+  let B := (q : ℝ) + 4 * (q : ℝ) ^ 2 * (‖ρ‖ + 1) ^ 2
+  obtain ⟨C, hC, hk⟩ := jutila_halasz_mellin_strip_le hM hN hd
+  have hA : 0 ≤ A := by
+    dsimp only [A]; positivity
+  have hB : 0 ≤ B := by
+    dsimp only [B]; positivity
+  have hdiff (u : ℂ) (hu : u.re ∈ Set.Icc d 1) : DifferentiableAt ℂ F u :=
+    (jutila_halasz_offdiag_analytic S c χ hne z (zero_lt_one.trans_le hM) (zero_lt_one.trans_le hN)
+        (hd.trans_le hu.1)).differentiableAt
+  have hb (u : ℂ) (hu : u.re ∈ Set.Icc d 1) : ‖F u‖ ≤ (C * A * B) / (1 + ‖u‖ ^ 2) := by
+    have hu₀ : 0 ≤ (ρ + u).re := by
+      dsimp only [ρ]
+      rw [Complex.add_re, Complex.add_re, Complex.one_re]
+      linarith only [hd, hu.1, hz]
+    let a := ‖ρ‖ + 1
+    have ha : 0 ≤ a := add_nonneg (norm_nonneg _) zero_le_one
+    have ha₁ : 1 ≤ a := le_add_of_nonneg_left (norm_nonneg _)
+    have hn : ‖ρ + u‖ ≤ a + ‖u‖ :=
+      (norm_add_le _ _).trans (add_le_add (le_add_of_nonneg_right zero_le_one) le_rfl)
+    have hn₁ : ‖ρ + u + 1‖ ≤ a + ‖u‖ := by
+      rw [add_right_comm]
+      exact
+        (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans_eq (by rw [norm_one])) le_rfl)
+    have hl : ‖χ.LFunction (ρ + u)‖ ≤ B * (1 + ‖u‖ ^ 2) := by
+      have hprod := mul_le_mul hn hn₁ (norm_nonneg _) (add_nonneg ha (norm_nonneg _))
+      have hsq : 1 ≤ a ^ 2 := one_le_pow₀ ha₁
+      have hs : (a + ‖u‖) * (a + ‖u‖) ≤ 2 * a ^ 2 * (1 + ‖u‖ ^ 2) := by
+        nlinarith only [sq_nonneg (a - ‖u‖), mul_nonneg (sub_nonneg.mpr hsq) (sq_nonneg ‖u‖)]
+      have hq₀ : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
+      calc
+        _ ≤ _ := norm_lFunction_le_second_abel hq hne hu₀
+        _ ≤ (q : ℝ) * (1 + ‖u‖ ^ 2) + (2 * a ^ 2 * (1 + ‖u‖ ^ 2)) * (2 * (q : ℝ) ^ 2) :=
+          add_le_add (le_mul_of_one_le_right hq₀ (le_add_of_nonneg_right (sq_nonneg _)))
+            (mul_le_mul_of_nonneg_right (hprod.trans hs)
+              (mul_nonneg (by norm_num only) (sq_nonneg _)))
+        _ = _ := by
+          dsimp only [B, a]; ring
+    have hD : 0 < 1 + ‖u‖ ^ 2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)
+    dsimp only [F]
+    rw [norm_mul, norm_mul]
+    calc
+      _ ≤ (C / (1 + ‖u‖ ^ 2) ^ 2) * (A * (B * (1 + ‖u‖ ^ 2))) :=
+        mul_le_mul (hk u hu)
+          (mul_le_mul (norm_jutilaHalaszCorrelation_le S c χ hu₀) hl (norm_nonneg _) hA)
+          (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (div_nonneg hC (sq_nonneg _))
+      _ = _ := by field_simp [hD.ne']
+  have hi (x : ℝ) (hx : x ∈ Set.Icc d 1) :
+    MeasureTheory.Integrable (fun t : ℝ ↦ F ((x : ℂ) + t * Complex.I)) := by
+    have hre (t : ℝ) : (((x : ℂ) + t * Complex.I)).re = x := by
+      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
+        zero_mul, mul_zero, sub_zero, add_zero]
+    have hc : Continuous (fun t : ℝ ↦ F ((x : ℂ) + t * Complex.I)) := by
+      apply continuous_iff_continuousAt.mpr
+      intro t
+      exact
+        ((hdiff _ ((hre t).symm ▸ hx)).continuousAt.comp
+          ((Complex.continuous_ofReal.mul continuous_const).const_add _).continuousAt)
+    refine
+      (integrable_inv_one_add_sq.const_mul (C * A * B)).mono' hc.aestronglyMeasurable
+        (Filter.Eventually.of_forall fun t ↦ ?_)
+    let u : ℂ := (x : ℂ) + t * Complex.I
+    have him : u.im = t := by
+      simp only [u, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+        Complex.I_im, Complex.I_re, mul_one, mul_zero, add_zero, zero_add]
+    have ht : t ^ 2 ≤ ‖u‖ ^ 2 := by
+      rw [← him, ← sq_abs u.im]
+      exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm _) 2
+    exact
+      (hb u ((hre t).symm ▸ hx)).trans
+        (by
+          rw [← div_eq_mul_inv]
+          exact div_le_div_of_nonneg_left (by positivity) (by positivity) (add_le_add le_rfl ht))
+  have hshift :=
+    RectangleGeometry.vertical_integral_eq_of_closed_strip hdiff
+      (Set.right_mem_Icc.mpr (hd₀.le.trans zero_le_one))
+      (Set.left_mem_Icc.mpr (hd₀.le.trans zero_le_one)) (by positivity : 0 ≤ C * A * B) hb hi
+  rw [Complex.ofReal_one] at hshift
+  unfold Analysis.inverseMellin
+  simp only [Complex.ofReal_one, Complex.one_cpow, mul_one, mul_comm Complex.I, hshift]
+
+/-- The single-scale integrals on the initial line are absolutely integrable.
+The right-line Dirichlet series has the same absolute majorant at every height. -/
+private theorem jutila_halasz_right_integrable {q : ℕ} [NeZero q] (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1) (z : ℂ) (hz : 0 ≤ z.re) {Y : ℝ} (hY : 0 < Y) :
+    MeasureTheory.Integrable
+      (fun t : ℝ ↦
+        let u : ℂ := 1 + Complex.I * t
+        Complex.Gamma u *
+          ((Y : ℂ) ^ u *
+            (jutilaHalaszCorrelation S c χ (1 + z + u) * χ.LFunction (1 + z + u)))) := by
+  let u (t : ℝ) : ℂ := 1 + Complex.I * t
+  let ρ : ℂ := 1 + z
+  let f (n : ℕ) := χ n * (jutilaWeightSum S c n : ℂ) ^ 2
+  let K (v : ℂ) := jutilaHalaszCorrelation S c χ (ρ + v) * χ.LFunction (ρ + v)
+  let A := ∑' n, ‖LSeries.term f (ρ + 1) n‖
+  have hu (t : ℝ) : (u t).re = 1 := by
+    simp only [u, Complex.add_re, Complex.one_re, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
+      zero_mul, mul_zero, sub_zero, add_zero]
+  have hρ : 1 < (ρ + 1).re := by
+    dsimp only [ρ]
+    rw [Complex.add_re, Complex.add_re, Complex.one_re]
+    linarith only [hz]
+  have hK (t : ℝ) : ‖K (u t)‖ ≤ A := by
+    have hre : (ρ + u t).re = (ρ + 1).re := by simp only [Complex.add_re, hu, Complex.one_re]
+    have h := jutila_halasz_correlation_hasSum S c χ (hre.symm ▸ hρ)
+    change ‖jutilaHalaszCorrelation S c χ (ρ + u t) * χ.LFunction (ρ + u t)‖ ≤ A
+    rw [← h.LSeries_eq]
+    change ‖∑' n, LSeries.term f (ρ + u t) n‖ ≤ A
+    refine (norm_tsum_le_tsum_norm (summable_norm_iff.mpr h.summable)).trans_eq ?_
+    exact tsum_congr fun n ↦ by rw [LSeries.norm_term_eq, LSeries.norm_term_eq, hre]
+  have hU : Continuous u := continuous_const.add (continuous_const.mul Complex.continuous_ofReal)
+  have hR : Continuous (fun t ↦ ρ + u t) := continuous_const.add hU
+  have hg : Continuous (fun t ↦ Complex.Gamma (u t)) := by
+    apply continuous_iff_continuousAt.mpr
+    intro t
+    have hn (n : ℕ) : u t ≠ -(n : ℂ) := by
+      intro h
+      have he := congrArg Complex.re h
+      rw [hu, Complex.neg_re, Complex.natCast_re] at he
+      linarith only [he, Nat.cast_nonneg (α := ℝ) n]
+    exact (Complex.continuousAt_Gamma (u t) hn).comp hU.continuousAt
+  let : NeZero (Y : ℂ) := ⟨Complex.ofReal_ne_zero.mpr hY.ne'⟩
+  have hcont : Continuous (fun t ↦ Complex.Gamma (u t) * ((Y : ℂ) ^ (u t) * K (u t))) :=
+    hg.mul
+      (((differentiable_const_cpow_of_neZero _).continuous.comp hU).mul
+        (((differentiable_jutilaHalaszCorrelation S c χ).continuous.comp hR).mul
+          ((DirichletCharacter.differentiable_LFunction hne).continuous.comp hR)))
+  have hG : MeasureTheory.Integrable (fun t ↦ Complex.Gamma (u t)) := by
+    simpa only [u, Complex.ofReal_one, mul_comm Complex.I] using
+      Analysis.integrable_Gamma_vertical (zero_lt_one : (0 : ℝ) < 1)
+  refine
+    (hG.norm.mul_const (Y * A)).mono' hcont.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun t ↦ ?_)
+  change ‖Complex.Gamma (u t) * ((Y : ℂ) ^ (u t) * K (u t))‖ ≤ ‖Complex.Gamma (u t)‖ * (Y * A)
+  rw [norm_mul, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hY, hu, Real.rpow_one]
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hK t) hY.le) (norm_nonneg _)
+
+/-- For a nonprincipal quotient character, the two-scale Gram entry is the inverse Mellin
+integral on any line between `-1` and `0`. Absolute convergence on the initial line
+allows the two kernels to be combined before shifting the contour. -/
+public theorem jutila_halasz_gram_shifted {q : ℕ} [NeZero q] (hq : 1 < q) (S : Finset ℕ) (c : ℕ → ℚ)
+    (χ ψ : DirichletCharacter ℂ q) (s t : ℂ) (hne : χ * ψ⁻¹ ≠ 1) (hs : 0 ≤ s.re) (ht : 0 ≤ t.re)
+    {M N d : ℝ} (hM : 1 ≤ M) (hN : 1 ≤ N) (hd : -1 < d) (hd₀ : d < 0) :
+    let P (n : ℕ) : ℂ := jutilaWeightSum S c n
+    let ξ := χ * ψ⁻¹
+    let z := s + (starRingEnd ℂ) t
+    (∑' n,
+        (jutilaHalaszWeight M N n : ℂ) * (P n * χ n * (n : ℂ) ^ (-s)) *
+          (starRingEnd ℂ) (P n * ψ n * (n : ℂ) ^ (-t))) =
+      Analysis.inverseMellin
+        (fun u ↦
+          jutilaHalaszMellin M N u *
+            (jutilaHalaszCorrelation S c ξ (1 + z + u) * ξ.LFunction (1 + z + u)))
+        d 1 := by
+  intro P ξ z
+  have hz : 0 ≤ z.re := by
+    dsimp only [z]
+    rw [Complex.add_re, Complex.conj_re]
+    exact add_nonneg hs ht
+  have hM₀ := zero_lt_one.trans_le hM
+  have hN₀ := zero_lt_one.trans_le hN
+  exact
+    (jutila_halasz_gram_regular_line S c χ ψ s t hs ht hM₀ hN₀
+          (jutila_halasz_right_integrable S c ξ hne z hz hM₀)
+          (jutila_halasz_right_integrable S c ξ hne z hz hN₀)).trans
+      (jutila_halasz_offdiag_shift hq S c ξ hne z hz hM hN hd hd₀)
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
