@@ -104,9 +104,8 @@ public theorem high_gaussian_three_zero_le_two_cutoffs (K : HighGaussianKernel) 
     [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
     [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X t : ℝ}
-    (hX : 0 < X) (ht : 0 < t) (s : Set ℂ) {δ : ℝ}
-    (hs : ∀ ρ ∈ s, ‖1 + (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X t : ℝ} (hX : 0 < X) (ht : 0 < t)
+    (s : Set ℂ) {δ : ℝ} (hs : ∀ ρ ∈ s, ‖1 + (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)

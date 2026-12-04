@@ -214,8 +214,8 @@ public theorem k186_abel_first_at_five :
   simp only [Analysis.IntegerInterval.Contains, Int.cast_ofNat, Int.cast_one, div_one] at hb hd
   have hB : (84480 : ℚ) ≤ ((baseRow.evalInterval 83 5 1).lower : ℚ) / (baseRow.den : ℚ) := by
     decide +kernel
-  have hD : (306948 : ℚ) ≤
-      (((baseRow.deriv 82).evalInterval 82 5 1).lower : ℚ) / (baseRow.den : ℚ) := by
+  have hD :
+    (306948 : ℚ) ≤ (((baseRow.deriv 82).evalInterval 82 5 1).lower : ℚ) / (baseRow.den : ℚ) := by
     decide +kernel
   have hU : (((baseRow.deriv 82).evalInterval 82 5 1).upper : ℚ) / (baseRow.den : ℚ) ≤ 306950 := by
     decide +kernel
@@ -225,7 +225,6 @@ public theorem k186_abel_first_at_five :
   norm_num only [Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat] at hb₀ hd₀ hd₁
   have hb₁ := k186_profile_five_le
   dsimp only [B]
-  exact ⟨by linarith only [hb₀.trans hb.1, hd.2.trans hd₁],
-    by linarith only [hb₁, hd₀.trans hd.1]⟩
+  exact ⟨by linarith only [hb₀.trans hb.1, hd.2.trans hd₁], by linarith only [hb₁, hd₀.trans hd.1]⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

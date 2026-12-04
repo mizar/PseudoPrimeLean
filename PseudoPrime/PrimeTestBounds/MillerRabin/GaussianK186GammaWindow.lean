@@ -371,28 +371,35 @@ theorem k186_profile_ray_le {z : ℝ} (hz : 35 ≤ z) :
       (by simpa only [Polynomial.natDegree_X_add_C, mul_one] using gamma_window_degree)
   have h := decay_poly_le_shifted B (by norm_num only : (0 : ℝ) < 11 / 4) hz
   have he (i : ℕ) : (3 / 8 : ℝ) * i / (11 / 4) = (3 / 22 : ℝ) * i := by ring
-  change _ ≤ Real.exp (-(11 / 4 : ℝ) * 35) *
-    ∑ i ∈ Finset.range (Q.natDegree + 1), max 0 (Q.coeff i) * ((3 / 8 : ℝ) * i / (11 / 4)) ^ i at h
+  change
+    _ ≤
+      Real.exp (-(11 / 4 : ℝ) * 35) *
+        ∑ i ∈ Finset.range (Q.natDegree + 1),
+          max 0 (Q.coeff i) * ((3 / 8 : ℝ) * i / (11 / 4)) ^ i at h
   simp only [he] at h
   have hf (i : ℕ) (hi : i ∈ Finset.range (Q.natDegree + 1)) :
-      max 0 (Q.coeff i) * ((3 / 22 : ℝ) * i) ^ i = (F i : ℝ) := by
+    max 0 (Q.coeff i) * ((3 / 22 : ℝ) * i) ^ i = (F i : ℝ) := by
     change max 0 ((B.comp (Polynomial.X + Polynomial.C 35)).coeff i) * _ = _
     rw [k186_window_coeff_eq ((Nat.le_of_lt_succ (Finset.mem_range.mp hi)).trans hd)]
     simp only [F, Rat.cast_mul, Rat.cast_max, Rat.cast_zero, Rat.cast_div, Rat.cast_intCast,
       Rat.cast_pow, Rat.cast_ofNat, Rat.cast_natCast]
-  have hn (i : ℕ) : 0 ≤ (F i : ℝ) := Rat.cast_nonneg.mpr
-    (mul_nonneg (le_max_left _ _)
-      (pow_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) _))
-  have hs := (Finset.sum_congr rfl hf).le.trans
-    (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.succ_le_succ hd))
-      (fun i _ _ ↦ hn i))
+  have hn (i : ℕ) : 0 ≤ (F i : ℝ) :=
+    Rat.cast_nonneg.mpr
+      (mul_nonneg (le_max_left _ _)
+        (pow_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) _))
+  have hs :=
+    (Finset.sum_congr rfl hf).le.trans
+      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.succ_le_succ hd))
+        (fun i _ _ ↦ hn i))
   have hc : (∑ i ∈ Finset.range 84, F i) ≤ (5 : ℚ) * 10 ^ 36 := by decide +kernel
   have hc' := (Rat.cast_le (K := ℝ)).mpr hc
   simp only [Rat.cast_sum, Rat.cast_mul, Rat.cast_pow, Rat.cast_ofNat] at hc'
   refine h.trans ?_
   rw [mul_comm]
-  refine (mul_le_mul hs gamma_window_exp_bound
-    (Real.exp_nonneg _) (Finset.sum_nonneg (fun i _ ↦ hn i))).trans ?_
+  refine
+    (mul_le_mul hs gamma_window_exp_bound (Real.exp_nonneg _)
+          (Finset.sum_nonneg (fun i _ ↦ hn i))).trans
+      ?_
   exact (mul_le_mul_of_nonneg_right hc' (by norm_num only)).trans_eq (by norm_num only)
 
 /-- A positive denominator converts the checked scalar product into the
