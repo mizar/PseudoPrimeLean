@@ -272,6 +272,33 @@ private theorem local_signature_le {n s d : ℕ} {x : ZMod n} (hdOdd : Odd d)
   rw [NumberTheory.TwoAdic.val_pow_mul_odd _ hdOdd] at hv
   exact hv
 
+/-- Compute the two-adic order signature of a base at an odd prime by finding
+the first power-of-two stage at which the odd-part power becomes one.
+Return none if no stage is found. -/
+def localOrderSignature (p a : ℕ) : Option ℕ :=
+  (List.range' 0 (padicValNat 2 (p - 1) + 1)).find? fun t ↦
+    decide (zmodPow p a (2 ^ t * Nat.divMaxPow (p - 1) 2) = 1)
+
+/-- At an odd prime not dividing the base, the computed signature is the
+two-adic valuation of the multiplicative order. The valuation is an admissible
+stage and every earlier stage is excluded by divisibility of the order. -/
+theorem localOrderSignature_eq {p a : ℕ} [Fact p.Prime] (ho : Odd p)
+    (ha : (a : ZMod p) ≠ 0) :
+    localOrderSignature p a = some (padicValNat 2 (orderOf (a : ZMod p))) := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨_, hd, hdecomp⟩ := odd_sub_canonical_decomp hp.one_lt ho
+  have hf : (a : ZMod p) ^ (2 ^ padicValNat 2 (p - 1) * Nat.divMaxPow (p - 1) 2) = 1 :=
+    hdecomp ▸ ZMod.pow_card_sub_one_eq_one ha
+  rw [localOrderSignature, List.find?_range'_eq_some]
+  refine ⟨?_, List.mem_range'_1.mpr ⟨Nat.zero_le _, ?_⟩, ?_⟩
+  · rw [decide_eq_true_eq, zmodPow_eq_pow]
+    exact orderOf_dvd_iff_pow_eq_one.mp (order_dvd_twoAdic_pow_mul hd hf)
+  · rw [Nat.zero_add]
+    exact Nat.lt_succ_of_le (local_signature_le hd hf)
+  · intro j _ hj
+    simp only [Bool.not_eq_true_eq_eq_false, decide_eq_false_iff_not, zmodPow_eq_pow]
+    exact fun h ↦ (Nat.not_le_of_lt hj) (local_signature_le hd h)
+
 /-- A minus-one stage has exactly the indicated two-adic order signature. -/
 private theorem local_minus_one_iff_signature {p s j d : ℕ} [Fact (Nat.Prime p)] {x : ZMod p}
     (hpOdd : Odd p) (hdOdd : Odd d) (hFermat : x ^ (2 ^ s * d) = 1) :

@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+import Mathlib.Tactic.NormNum.LegendreSymbol
+
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.InitialBasesUnbounded
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.StructuralWitnessBound
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBaseExamples
@@ -405,6 +407,151 @@ theorem leastPassingCarmichael_le_candidate_product {Y L k : ℕ} {W P : Finset 
   obtain ⟨n, V, hV, hK, _, hn, hY, hc, hb⟩ :=
     bounded_witness_of_realized_count (C := 0) hL hm hk hW hp hcount
   exact ⟨V, hV, hK, ((isLeast_passingCarmichael W hW).2 ⟨hc, hb⟩).trans hn, hY⟩
+
+/-- A finite same-sign subset certifies an upper bound on the least passing
+Carmichael number. Check primality, the common Jacobi signs, and the product
+congruence at the least common multiple of the prime predecessors. -/
+theorem leastPassingCarmichael_le_signed_prod (W Q : Finset ℕ) (hW : ∀ b ∈ W, 0 < b)
+    (hp : ∀ p ∈ Q, p.Prime) (hcard : 2 ≤ Q.card) (hmod : ∀ p ∈ Q, p % 4 = 3)
+    (havoid : ∀ p ∈ Q, ∀ b ∈ W, ¬p ∣ b)
+    (hsign : ∀ p ∈ Q, ∀ q ∈ Q, ∀ b ∈ W, jacobiSym (b : ℤ) p = jacobiSym (b : ℤ) q)
+    (hres : Q.lcm (fun p ↦ p - 1) ∣ (∏ p ∈ Q, p) - 1) :
+    leastPassingCarmichael W hW ≤ ∏ p ∈ Q, p := by
+  have horder (p : ℕ) (hpQ : p ∈ Q) : p - 1 ∣ Q.lcm (fun q ↦ q - 1) := Finset.dvd_lcm hpQ
+  have hpass :=
+    strongMillerRabinPass_all_of_signature_class W hp hcard horder hres hmod hW havoid
+      (fun p hpQ q hqQ b hb hp' hq' ↦ by
+        rw [@jacobiSym.legendreSym.to_jacobiSym p ⟨hp'⟩,
+          @jacobiSym.legendreSym.to_jacobiSym q ⟨hq'⟩]
+        exact hsign p hpQ q hqQ b hb)
+  exact
+    (isLeast_passingCarmichael W hW).2
+      ⟨isCarmichael_finset_prime_product hp hcard horder hres, hpass⟩
+
+/-- The signed product of 151, 751 and 28351 bounds the least Carmichael number
+passing bases 6, 10, 15, 47 and 83. Check the prime factors and their common
+Jacobi signs, and verify the congruence at the lcm of their predecessors. -/
+theorem leastPassingCarmichael_le_3215031751 :
+    leastPassingCarmichael {6, 10, 15, 47, 83} (by decide) ≤ 3215031751 := by
+  let Q : Finset ℕ := {151, 751, 28351}
+  have hpr (p : ℕ) (hp : p ∈ Q) : p.Prime := by
+    apply Nat.prime_of_mem_primeFactorsList (n := 3215031751)
+    rw [show Nat.primeFactorsList 3215031751 = [151, 751, 28351] by decide +kernel]
+    simpa only [Q, Finset.mem_insert, Finset.mem_singleton, List.mem_cons, List.not_mem_nil,
+      or_false] using hp
+  have hs :
+    ∀ p ∈ Q,
+      ∀ q ∈ Q,
+        ∀ b ∈ ({6, 10, 15, 47, 83} : Finset ℕ), jacobiSym (b : ℤ) p = jacobiSym (b : ℤ) q := by
+    simp only [Q, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+    norm_num only [and_self]
+  have h :=
+    leastPassingCarmichael_le_signed_prod {6, 10, 15, 47, 83} Q (by decide +kernel) hpr
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) hs (by decide +kernel)
+  exact h.trans_eq (by decide +kernel)
+
+/-- A certified passing product is the least one if every passing entry in
+the bounded Carmichael search is at least as large. Completeness places
+the existing least witness in the verified search range. -/
+theorem leastPassingCarmichael_eq_of_search (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b) {n : ℕ}
+    (hc : Nat.IsCarmichael n) (hpass : ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n))
+    (hcheck :
+      ∀ m ∈ carmichaelSearch n, (∀ b ∈ W, PrimeTest.StrongMillerRabinPass m (b : ZMod m)) → n ≤ m) :
+    leastPassingCarmichael W hW = n := by
+  have hm := isLeast_passingCarmichael W hW
+  have hle := hm.2 ⟨hc, hpass⟩
+  exact le_antisymm hle (hcheck _ (carmichael_mem_search hm.1.1 hle) hm.1.2)
+
+/-- Filter the bounded Carmichael search with the executable strong test
+at every requested base. -/
+def passingCarmichaelSearch (W : Finset ℕ) (B : ℕ) : List ℕ :=
+  let bases := W.sort
+  (carmichaelSearch B).filter fun n ↦ bases.all (PrimeTest.strongMillerRabinWithBase n)
+
+/-- The Boolean filter retains exactly the bounded Carmichael numbers passing
+every base in the set, by the specification of the executable strong test. -/
+theorem mem_passingCarmichaelSearch {W : Finset ℕ} {B n : ℕ} :
+    n ∈ passingCarmichaelSearch W B ↔
+      Nat.IsCarmichael n ∧ n ≤ B ∧ ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n) := by
+  simp only [passingCarmichaelSearch, List.mem_filter, mem_carmichaelSearch_iff, List.all_eq_true,
+    Finset.mem_sort, PrimeTest.strongMillerRabinWithBase_eq_true_iff_pass, and_assoc]
+
+/-- A singleton passing search at its own bound certifies the least
+Carmichael number passing all the requested positive bases. -/
+theorem leastPassing_eq_of_search_singleton (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b) {n : ℕ}
+    (hn : passingCarmichaelSearch W n = [n]) : leastPassingCarmichael W hW = n := by
+  have hmem : n ∈ passingCarmichaelSearch W n := by
+    rw [hn]; exact List.mem_singleton_self n
+  obtain ⟨hc, _, hpass⟩ := mem_passingCarmichaelSearch.mp hmem
+  apply leastPassingCarmichael_eq_of_search W hW hc hpass
+  intro m hm hpassm
+  have h :=
+    mem_passingCarmichaelSearch.mpr
+      ⟨carmichael_of_mem_search hm, (mem_carmichaelSearch_iff.mp hm).2, hpassm⟩
+  rw [hn] at h
+  exact (List.mem_singleton.mp h).ge
+
+/-- Check that each completion in the first-prime branch either reaches
+the claimed minimum or fails one of the requested bases. -/
+def checkCarmichaelBranch (W : Finset ℕ) (n p : ℕ) : Bool :=
+  let bases := W.sort
+  (carmichaelSearchRestrictedBranch n p).all fun m ↦
+    decide (n ≤ m) || !(bases.all (PrimeTest.strongMillerRabinWithBase m))
+
+/-- A branch passes the check if each of its entries passing the requested bases
+is at least the bound. This lets arithmetic certificates establish the check
+without evaluating the search. -/
+theorem checkCarmichaelBranch_of_pass {W : Finset ℕ} {n p : ℕ}
+    (h :
+      ∀ m ∈ carmichaelSearchRestrictedBranch n p,
+        W.sort.all (PrimeTest.strongMillerRabinWithBase m) = true → n ≤ m) :
+    checkCarmichaelBranch W n p = true := by
+  apply List.all_eq_true.mpr
+  intro m hm
+  change (decide (n ≤ m) || !(W.sort.all (PrimeTest.strongMillerRabinWithBase m))) = true
+  by_cases hpass : W.sort.all (PrimeTest.strongMillerRabinWithBase m) = true
+  · rw [decide_eq_true (h m hm hpass), Bool.true_or]
+  · rw [Bool.eq_false_iff.mpr hpass, Bool.not_false, Bool.or_true]
+
+/-- Certify minimality by checking branches whose first prime has cube
+at most the bound and divides none of the bases. Any passing Carmichael
+number lies in one of these branches. -/
+theorem leastPassing_eq_of_pruned_checks (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b) {n : ℕ}
+    (hc : Nat.IsCarmichael n) (hpass : ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n))
+    (hcheck :
+      ∀ p ∈ Nat.primesLE n.sqrt,
+        p ^ 3 ≤ n → (∀ b ∈ W, ¬p ∣ b) → checkCarmichaelBranch W n p = true) :
+    leastPassingCarmichael W hW = n := by
+  apply leastPassingCarmichael_eq_of_search W hW hc hpass
+  intro m hm hpassm
+  obtain ⟨p, hp, hbranch⟩ := (mem_carmichaelSearch_iff_branch hc.two_lt.le).mp hm
+  have hpprime := Nat.prime_of_mem_primesLE hp
+  obtain ⟨hdiv, hcube⟩ := carmichael_branch_dvd_cube hpprime.pos hbranch
+  have hbranch' : m ∈ carmichaelSearchRestrictedBranch n p := by
+    rwa [restrictedBranch_eq n hpprime.pos]
+  obtain ⟨hcm, hmn⟩ := mem_carmichaelSearch_iff.mp hm
+  have havoid (b : ℕ) (hb : b ∈ W) : ¬p ∣ b := by
+    have hu :=
+      PrimeTest.strongMillerRabinPass_isUnit (lt_trans (by decide : 1 < 2) hcm.two_lt) hcm.odd
+        (hpassm b hb)
+    have hcop := (ZMod.isUnit_iff_coprime b m).mp hu
+    exact hpprime.coprime_iff_not_dvd.mp (hcop.symm.coprime_dvd_left hdiv)
+  have htest := List.all_eq_true.mp (hcheck p hp (hcube.trans hmn) havoid) m hbranch'
+  have hpassb : W.sort.all (PrimeTest.strongMillerRabinWithBase m) = true := by
+    apply List.all_eq_true.mpr
+    intro b hb
+    rw [Finset.mem_sort] at hb
+    exact PrimeTest.strongMillerRabinWithBase_eq_true_iff_pass.mpr (hpassm b hb)
+  change (decide (n ≤ m) || !(W.sort.all (PrimeTest.strongMillerRabinWithBase m))) = true at htest
+  rw [hpassb, Bool.not_true, Bool.or_false] at htest
+  exact of_decide_eq_true htest
+
+/-- Independently checked first-prime branches suffice to certify minimality. -/
+theorem leastPassing_eq_of_branch_checks (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b) {n : ℕ}
+    (hc : Nat.IsCarmichael n) (hpass : ∀ b ∈ W, PrimeTest.StrongMillerRabinPass n (b : ZMod n))
+    (hcheck : ∀ p ∈ Nat.primesLE n.sqrt, checkCarmichaelBranch W n p = true) :
+    leastPassingCarmichael W hW = n :=
+  leastPassing_eq_of_pruned_checks W hW hc hpass (fun p hp _ _ ↦ hcheck p hp)
 
 /-- Each feasible choice of signature class and subset bounds the same minimum.
 The witness may depend on the subset. No nonemptiness condition on the family is required. -/
