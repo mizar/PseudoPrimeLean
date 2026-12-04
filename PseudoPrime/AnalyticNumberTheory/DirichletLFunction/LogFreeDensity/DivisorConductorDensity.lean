@@ -21,6 +21,81 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
 
+/-- The third density slope in CGL (12.6) is at most 30/13 precisely when
+the normalized divisor-height logarithm is at least 37/39. -/
+private theorem cgl_third_slope_iff {β : ℝ} (hβ : 1 / 2 ≤ β) :
+    (37 + 3 * β - Real.sqrt (9 * β ^ 2 + 222 * β - 71)) / 12 ≤ 30 / 13 ↔ 37 / 39 ≤ β := by
+  have hlin : 0 ≤ 121 / 13 + 3 * β := by linarith only [hβ]
+  have hdisc : 0 ≤ 9 * β ^ 2 + 222 * β - 71 := by linarith only [hβ, sq_nonneg β]
+  calc
+    _ ↔ 121 / 13 + 3 * β ≤ Real.sqrt (9 * β ^ 2 + 222 * β - 71) := by
+      constructor <;> intro h <;> linarith only [h]
+    _ ↔ (121 / 13 + 3 * β) ^ 2 ≤ 9 * β ^ 2 + 222 * β - 71 := Real.le_sqrt hlin hdisc
+    _ ↔ 37 / 39 ≤ β := by constructor <;> intro h <;> linarith only [h]
+
+/-- Characterize when the first three normalized slopes of CGL (12.6) are
+all at most 30/13. Here `a` is the divisor logarithm and `u` the height logarithm,
+both divided by the logarithm of modulus times height. -/
+theorem cgl_density_slopes_iff {a u : ℝ} (hβ : 1 / 2 ≤ a + u) :
+    (2 + a / 3 ≤ 30 / 13 ∧
+        3 - 3 * (a + u) / 4 ≤ 30 / 13 ∧
+        (37 + 3 * (a + u) - Real.sqrt (9 * (a + u) ^ 2 + 222 * (a + u) - 71)) / 12 ≤ 30 / 13) ↔
+      a ≤ 12 / 13 ∧ 37 / 39 ≤ a + u := by
+  rw [cgl_third_slope_iff hβ]
+  constructor
+  · exact fun ⟨ha, _, hb⟩ ↦ ⟨by linarith only [ha], hb⟩
+  · exact fun ⟨ha, hb⟩ ↦ ⟨by linarith only [ha], by linarith only [hb], hb⟩
+
+/-- A four-term density estimate with normalized slopes at most 30/13
+retains its uniform constant up to the factor four and its given power loss. -/
+theorem cgl_density_sum_le {Q σ ε C N a u : ℝ} (hQ : 1 ≤ Q) (hσ : σ ≤ 1) (hC : 0 ≤ C)
+    (ha : a ≤ 12 / 13) (hb : 37 / 39 ≤ a + u)
+    (hN :
+      N ≤
+        C *
+          (Q ^ ((2 + a / 3) * (1 - σ) + ε) + Q ^ ((3 - 3 * (a + u) / 4) * (1 - σ) + ε) +
+            Q ^
+              (((37 + 3 * (a + u) - Real.sqrt (9 * (a + u) ^ 2 + 222 * (a + u) - 71)) / 12) *
+                  (1 - σ) +
+                ε) +
+            Q ^ ((30 / 13) * (1 - σ) + ε))) :
+    N ≤ (4 * C) * Q ^ ((30 / 13) * (1 - σ) + ε) := by
+  obtain ⟨h₁, h₂, h₃⟩ := (cgl_density_slopes_iff (by linarith only [hb])).2 ⟨ha, hb⟩
+  have hpow {b : ℝ} (h : b ≤ 30 / 13) : Q ^ (b * (1 - σ) + ε) ≤ Q ^ ((30 / 13) * (1 - σ) + ε) :=
+    Real.rpow_le_rpow_of_exponent_le hQ
+      (add_le_add (mul_le_mul_of_nonneg_right h (sub_nonneg.mpr hσ)) le_rfl)
+  calc
+    N ≤ _ := hN
+    _ ≤ C * (4 * Q ^ ((30 / 13) * (1 - σ) + ε)) := by
+      apply mul_le_mul_of_nonneg_left _ hC
+      linarith only [hpow h₁, hpow h₂, hpow h₃]
+    _ = _ := by ring
+
+/-- At heights with normalized logarithm below 1/39, no single divisor
+makes all three normalized slopes of CGL (12.6) at most 30/13. -/
+theorem cgl_density_slopes_need_height {a u : ℝ} (hβ : 1 / 2 ≤ a + u) (ha : 2 + a / 3 ≤ 30 / 13)
+    (hb : 3 - 3 * (a + u) / 4 ≤ 30 / 13)
+    (hc : (37 + 3 * (a + u) - Real.sqrt (9 * (a + u) ^ 2 + 222 * (a + u) - 71)) / 12 ≤ 30 / 13) :
+    1 / 39 ≤ u := by
+  obtain ⟨ha', hc'⟩ := (cgl_density_slopes_iff hβ).mp ⟨ha, hb, hc⟩
+  linarith only [ha', hc']
+
+/-- A slope allowance of 1/10000 still requires normalized logarithmic
+height at least 1/40 for the first and third terms of CGL (12.6). -/
+theorem cgl_density_slopes_slack_height {a u : ℝ} (hβ : 1 / 2 ≤ a + u)
+    (ha : 2 + a / 3 ≤ 30 / 13 + 1 / 10000)
+    (hc :
+      (37 + 3 * (a + u) - Real.sqrt (9 * (a + u) ^ 2 + 222 * (a + u) - 71)) / 12 ≤
+        30 / 13 + 1 / 10000) :
+    1 / 40 ≤ u := by
+  let β := a + u
+  have hlin : 0 ≤ 121 / 13 - 12 / 10000 + 3 * β := by linarith only [hβ]
+  have hdisc : 0 ≤ 9 * β ^ 2 + 222 * β - 71 := by linarith only [hβ, sq_nonneg β]
+  have hs : 121 / 13 - 12 / 10000 + 3 * β ≤ Real.sqrt (9 * β ^ 2 + 222 * β - 71) := by
+    linarith only [hc]
+  have hsq := (Real.le_sqrt hlin hdisc).mp hs
+  linarith only [ha, hsq]
+
 /-- Summing fixed-conductor estimates over the divisors of a level costs at most
 a power of any fixed positive exponent, uniformly in the level and in the nonnegative exponent. -/
 theorem divisor_sum_density_loss_at {η : ℝ} (hη : 0 < η) :
@@ -318,6 +393,49 @@ theorem divisor_lower_power_height_bound :
     simpa only [he] using hb
   · exact mul_nonneg (zero_le_one.trans hc) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
 
+/-- A uniform constant absorbs small conductors in the actual-height
+primitive rectangle estimate, preserving the separate height charge. -/
+theorem primitive_left_height_actual_bound :
+    ∃ C : ℝ,
+      1 ≤ C ∧
+        ∀ (M : ℕ) (j : Fin M) (σ t : ℝ),
+          17 / 30 ≤ σ →
+            σ ≤ 19 / 20 →
+            0 ≤ t →
+            t + 1 / 5 ≤ (j.val + 1 : ℕ) →
+            primitiveHeightZeros M j σ t ≤
+              C *
+                ((max 1 (t + 1 / 5)) ^ (1 / σ) *
+                  ((j.val + 1 : ℕ) : ℝ) ^ (1 / 1000000 + (1 - 2 * (σ - 1 / 2) ^ 2))) := by
+  obtain ⟨Q, hQ⟩ := primitive_left_height_actual
+  let C := max 1 (familyZeros Q (17 / 30))
+  have hC : 1 ≤ C := le_max_left _ _
+  refine ⟨C, hC, ?_⟩
+  intro M j σ t hlo hhi ht hcut
+  have hσ : 0 < σ := by linarith only [hlo]
+  have hsq :=
+    pow_le_pow_left₀ (show 0 ≤ σ - 1 / 2 by linarith only [hlo]) (sub_le_sub_right hhi (1 / 2)) 2
+  have hpow :
+    1 ≤
+      (max 1 (t + 1 / 5)) ^ (1 / σ) *
+        ((j.val + 1 : ℕ) : ℝ) ^ (1 / 1000000 + (1 - 2 * (σ - 1 / 2) ^ 2)) :=
+    one_le_mul_of_one_le_of_one_le
+      (Real.one_le_rpow (le_max_left _ _) (div_nonneg zero_le_one hσ.le))
+      (Real.one_le_rpow (Nat.one_le_cast.mpr (Nat.succ_pos _)) (by linarith only [hsq]))
+  by_cases hj : Q ≤ j.val + 1
+  · exact (hQ M j hj σ t hlo hhi ht hcut).trans (le_mul_of_one_le_left (zero_le_one.trans hpow) hC)
+  · let k : Fin Q := ⟨j.val, (Nat.lt_succ_self _).trans (lt_of_not_ge hj)⟩
+    have htQ : t ≤ (Q : ℝ) :=
+      (le_add_of_nonneg_right (by norm_num only : (0 : ℝ) ≤ 1 / 5)).trans
+        (hcut.trans (Nat.cast_le.mpr (Nat.le_of_lt (lt_of_not_ge hj))))
+    have hs : σ ≤ 1 := by linarith only [hhi]
+    calc
+      primitiveHeightZeros M j σ t = primitiveHeightZeros Q k σ t := rfl
+      _ ≤ familyZeros Q σ := modulusHeight_family Q k σ t hs ht htQ
+      _ ≤ familyZeros Q (17 / 30) := family_antitone_sigma Q hlo hs
+      _ ≤ C := le_max_right _ _
+      _ ≤ _ := le_mul_of_one_le_right (zero_le_one.trans hC) hpow
+
 /-- Retain the actual exponent in the low-height rectangle bound, with one
 constant absorbing the finitely many small conductors. -/
 theorem primitive_left_height_raw {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) :
@@ -329,36 +447,28 @@ theorem primitive_left_height_raw {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 1) 
             0 ≤ t →
             t + 1 / 5 ≤ ((j.val + 1 : ℕ) : ℝ) ^ δ →
             primitiveHeightZeros M j σ t ≤ C * ((j.val + 1 : ℕ) : ℝ) ^ leftPowerExponent δ σ := by
-  obtain ⟨Q, hQ⟩ := primitive_left_rectangle_raw hδ hδ₁
-  let C := max 1 (familyZeros Q (17 / 30))
-  have hc : 1 ≤ C := le_max_left _ _
-  refine ⟨C, hc, ?_⟩
+  obtain ⟨C, hC, hc⟩ := primitive_left_height_actual_bound
+  refine ⟨C, hC, ?_⟩
   intro M j σ t hlo hhi ht hcut
-  have hd := Nat.one_le_cast (α := ℝ).mpr (Nat.succ_pos j.val)
-  have hsq :=
-    pow_le_pow_left₀ (show 0 ≤ σ - 1 / 2 by linarith only [hlo]) (sub_le_sub_right hhi (1 / 2)) 2
-  have hE : 0 ≤ leftPowerExponent δ σ := by
-    unfold leftPowerExponent
-    have hσ : 0 < σ := by linarith only [hlo]
-    have hheight := mul_nonneg hδ.le (div_nonneg zero_le_one hσ.le)
-    linarith only [hsq, hheight]
-  have hp := Real.one_le_rpow hd hE
-  by_cases hj : Q ≤ j.val + 1
-  · exact (hQ M j hj σ t hlo hhi ht hcut).trans (le_mul_of_one_le_left (zero_le_one.trans hp) hc)
-  · let k : Fin Q := ⟨j.val, (Nat.lt_succ_self _).trans (lt_of_not_ge hj)⟩
-    have htQ : t ≤ (Q : ℝ) := by
-      have hb := Real.rpow_le_rpow_of_exponent_le hd hδ₁
-      rw [Real.rpow_one] at hb
-      exact
-        (le_add_of_nonneg_right (by norm_num only : (0 : ℝ) ≤ 1 / 5)).trans
-          (hcut.trans (hb.trans (Nat.cast_le.mpr (Nat.le_of_lt (lt_of_not_ge hj)))))
-    have hs : σ ≤ 1 := by linarith only [hhi]
-    calc
-      primitiveHeightZeros M j σ t = primitiveHeightZeros Q k σ t := rfl
-      _ ≤ familyZeros Q σ := modulusHeight_family Q k σ t hs ht htQ
-      _ ≤ familyZeros Q (17 / 30) := family_antitone_sigma Q hlo hs
-      _ ≤ C := le_max_right _ _
-      _ ≤ _ := le_mul_of_one_le_right (zero_le_one.trans hc) hp
+  let d := ((j.val + 1 : ℕ) : ℝ)
+  have hd : 1 ≤ d := Nat.one_le_cast.mpr (Nat.succ_pos _)
+  have hd₀ := zero_lt_one.trans_le hd
+  have hσ : 0 < σ := by linarith only [hlo]
+  have hT : max 1 (t + 1 / 5) ≤ d ^ δ := max_le (Real.one_le_rpow hd hδ.le) hcut
+  have hTd : t + 1 / 5 ≤ d :=
+    hcut.trans ((Real.rpow_le_rpow_of_exponent_le hd hδ₁).trans_eq (Real.rpow_one _))
+  refine (hc M j σ t hlo hhi ht hTd).trans ?_
+  apply mul_le_mul_of_nonneg_left _ (zero_le_one.trans hC)
+  refine
+    (mul_le_mul_of_nonneg_right
+          (Real.rpow_le_rpow (zero_le_one.trans (le_max_left _ _)) hT
+            (div_nonneg zero_le_one hσ.le))
+          (Real.rpow_nonneg hd₀.le _)).trans_eq
+      ?_
+  rw [← Real.rpow_mul hd₀.le, ← Real.rpow_add hd₀]
+  congr 1
+  unfold leftPowerExponent
+  ring
 
 /-- Make the left-strip estimate uniform over conductors by absorbing the
 finitely many small conductors into one constant. -/
@@ -565,6 +675,32 @@ theorem packet_card_le_rectangles {R L : ℕ} {σ₀ σ : ℝ} (T : Fin R → �
   rw [Finset.card_eq_sum_card_fiberwise hm, Nat.cast_sum]
   exact Finset.sum_le_sum fun j _ ↦ conductor_packet_card j S hS hr (fun o ho he ↦ he ▸ ht o ho)
 
+/-- Sum rectangle counts with both height and real threshold depending on conductor. -/
+theorem packet_card_le_local_rectangles {R L : ℕ} {σ₀ : ℝ} (τ : Fin R → ℝ) (T : Fin R → ℕ)
+    (S : Finset (FamilyZeroOccurrence R)) (hS : S ⊆ occurrenceLedger R σ₀ L)
+    (hr : ∀ o ∈ S, τ o.1 ≤ (occurrenceValue o).re)
+    (ht : ∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1) :
+    (S.card : ℝ) ≤ ∑ j ∈ S.image Sigma.fst, primitiveHeightZeros R j (τ j) (T j) := by
+  classical
+  have hm : ∀ o ∈ S, o.1 ∈ S.image Sigma.fst := fun o ho ↦ Finset.mem_image_of_mem _ ho
+  rw [Finset.card_eq_sum_card_fiberwise hm, Nat.cast_sum]
+  apply Finset.sum_le_sum
+  intro j _
+  let U := S.filter (fun o ↦ o.1 = j)
+  have hU : U ⊆ occurrenceLedger R σ₀ L := (Finset.filter_subset _ _).trans hS
+  have hreal : ∀ o ∈ U, τ j ≤ (occurrenceValue o).re := by
+    intro o ho
+    obtain ⟨hoS, hej⟩ := Finset.mem_filter.mp ho
+    exact hej ▸ hr o hoS
+  have hheight : ∀ o ∈ U, o.1 = j → |(occurrenceValue o).im| ≤ T j := by
+    intro o ho hej
+    exact hej ▸ ht o (Finset.mem_filter.mp ho).1
+  have hfilter : U.filter (fun o ↦ o.1 = j) = U :=
+    Finset.filter_eq_self.mpr fun o ho ↦ (Finset.mem_filter.mp ho).2
+  have h := conductor_packet_card j U hU hreal hheight
+  rw [hfilter] at h
+  exact h
+
 /-- A packet cut out of a larger occurrence ledger is bounded by the
 family rectangle at the smaller conductor and height cutoffs. The map on
 occupied conductors preserves each complete multiplicity count. -/
@@ -633,7 +769,7 @@ private theorem rectangle_linear_height_sharp {q J : ℕ} [NeZero q] (hq : 1 < q
     nlinarith only [(Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
 
 /-- Use the same height-dependent logarithm for the fifth-radius Jensen bound. -/
-private theorem left_rectangle_linear_height_sharp {q J : ℕ} [NeZero q] (hq : 1 < q)
+theorem left_rectangle_linear_height_sharp {q J : ℕ} [NeZero q] (hq : 1 < q)
     {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)
     (hJ : 0 < J) :
     completedZeroCount χ hχ σ J ≤
@@ -929,6 +1065,42 @@ theorem unit_primitive_height_sharp {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 19
       (primitiveHeightCharacterCount d : ℝ) *
         (21 / 20 * (J : ℝ) * (Real.log (max 2 ((d : ℝ) * (4 * J + 15))) / Real.log (30 / 29))) :=
   primitive_height_of_character j (fun hχ hd ↦ unit_rectangle_height hd hχ hlo hhi hJ)
+
+/-- Select the Jensen coefficient for a real-part threshold in the supported strips. -/
+noncomputable def jensenHeightFactor (σ : ℝ) : ℝ :=
+  if 19 / 20 ≤ σ then 21 / 20 else if 16 / 25 ≤ σ then 51 / 25 else if 73 / 125 ≤ σ then 4 else 5
+
+/-- The selected coefficient is nonnegative and at most the left-strip coefficient. -/
+theorem jensenHeightFactor_mem (σ : ℝ) : jensenHeightFactor σ ∈ Set.Icc (0 : ℝ) 5 := by
+  unfold jensenHeightFactor
+  split_ifs <;> norm_num only [Set.mem_Icc, and_self]
+
+/-- Count a nonprincipal character's rectangle at the coefficient selected by its real threshold. -/
+theorem rectangle_height_by_strip {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+    completedZeroCount χ hχ σ J ≤
+      jensenHeightFactor σ * (J : ℝ) *
+        (Real.log (max 2 ((q : ℝ) * (4 * J + 15))) / Real.log (30 / 29)) := by
+  by_cases hu : (19 / 20 : ℝ) ≤ σ
+  · simpa only [jensenHeightFactor, ite_eq_left hu] using unit_rectangle_height hq hχ hu hhi hJ
+  by_cases hf : (16 / 25 : ℝ) ≤ σ
+  · simpa only [jensenHeightFactor, ite_eq_right hu, ite_eq_left hf] using
+      half_rectangle_height hq hχ hf hhi hJ
+  by_cases hr : (73 / 125 : ℝ) ≤ σ
+  · simpa only [jensenHeightFactor, ite_eq_right hu, ite_eq_right hf, ite_eq_left hr] using
+      rectangle_linear_height_sharp hq hχ hr hhi hJ
+  simpa only [jensenHeightFactor, ite_eq_right hu, ite_eq_right hf, ite_eq_right hr] using
+    left_rectangle_linear_height_sharp hq hχ hlo hhi hJ
+
+/-- Count all primitive characters at the same real threshold using the selected coefficient. -/
+theorem primitive_height_by_strip {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)
+    (hJ : 0 < J) :
+    let d := j.val + 1
+    primitiveHeightZeros M j σ J ≤
+      (primitiveHeightCharacterCount d : ℝ) *
+        (jensenHeightFactor σ * (J : ℝ) *
+          (Real.log (max 2 ((d : ℝ) * (4 * J + 15))) / Real.log (30 / 29))) :=
+  primitive_height_of_character j (fun hχ hd ↦ rectangle_height_by_strip hd hχ hlo hhi hJ)
 
 /-- Sum the fifth-radius rectangle bound over all primitive characters of a conductor. -/
 theorem left_primitive_linear_height {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1)
@@ -1765,11 +1937,10 @@ theorem left_power_ledger_remainder (q J : ℕ) {k : ℕ} (hk : 0 < k) {σ : ℝ
 
 /-- At heights with J + 1/5 ≤ q^(ρ/k), the large-conductor packet and its
 complement satisfy the full left-strip estimate. The height factor of the
-small-conductor count is paid for by J^(99/100) and a small power of q. -/
+small-conductor count is split into J^ρ and a power of q. -/
 theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (hσ₁ : σ₁ ≤ 59 / 100)
-    (hgap : leftPowerExponent (1 / (k : ℝ)) σ₁ ≤ 30 / 13 * (1 - σ₁)) {ρ : ℝ}
-    (hρ : ρ ∈ Set.Icc (99 / 100) 1)
-    (hbudget : ρ + ρ / (100 * (k : ℝ)) + 1 / 5000 ≤ 30 / 13 * (1 - σ₁)) :
+    (hgap : leftPowerExponent (1 / (k : ℝ)) σ₁ ≤ 30 / 13 * (1 - σ₁)) {ρ : ℝ} (hρ : ρ ∈ Set.Icc 0 1)
+    (hbudget : ρ + ρ * (1 - ρ) / (k : ℝ) + 1 / 5000 ≤ 30 / 13 * (1 - σ₁)) :
     ∃ K : ℝ,
       0 < K ∧
         ∀ᶠ q : ℕ in Filter.atTop,
@@ -1821,13 +1992,13 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
     hD.trans ((Real.rpow_le_rpow_of_exponent_le hq₁ hρ.2).trans_eq (Real.rpow_one _))
   have hJq : (J : ℝ) ≤ q :=
     hJ₁.trans ((Real.rpow_le_rpow_of_exponent_le hq₁ hδ₁).trans_eq (Real.rpow_one _))
-  have hJsplit : (J : ℝ) ≤ (q : ℝ) ^ (ρ / (100 * (k : ℝ))) * (J : ℝ) ^ (99 / 100 : ℝ) := by
-    have h := Real.rpow_le_rpow (Nat.cast_nonneg J) hJ' (by norm_num only : (0 : ℝ) ≤ 1 / 100)
-    rw [← Real.rpow_mul hq₀.le, show ρ / (k : ℝ) * (1 / 100) = ρ / (100 * (k : ℝ)) by ring] at h
+  have hsplit₀ : 0 ≤ 1 - ρ := sub_nonneg.mpr hρ.2
+  have hJsplit : (J : ℝ) ≤ (q : ℝ) ^ (ρ * (1 - ρ) / (k : ℝ)) * (J : ℝ) ^ ρ := by
+    have h := Real.rpow_le_rpow (Nat.cast_nonneg J) hJ' hsplit₀
+    rw [← Real.rpow_mul hq₀.le, show ρ / (k : ℝ) * (1 - ρ) = ρ * (1 - ρ) / (k : ℝ) by ring] at h
     calc
-      (J : ℝ) = (J : ℝ) ^ (1 / 100 : ℝ) * (J : ℝ) ^ (99 / 100 : ℝ) := by
-        rw [← Real.rpow_add (zero_lt_one.trans_le hj₁)]
-        norm_num only [show (1 / 100 + 99 / 100 : ℝ) = 1 by norm_num only, Real.rpow_one]
+      (J : ℝ) = (J : ℝ) ^ (1 - ρ) * (J : ℝ) ^ ρ := by
+        rw [← Real.rpow_add (zero_lt_one.trans_le hj₁), sub_add_cancel, Real.rpow_one]
       _ ≤ _ := mul_le_mul_of_nonneg_right h (Real.rpow_nonneg (Nat.cast_nonneg J) _)
   have hD₀ : 0 ≤ D := by
     dsimp only [D]; positivity
@@ -1850,16 +2021,15 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
   let S := (occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let P (o : FamilyZeroOccurrence q) := (J : ℝ) + 1 / 5 ≤ ((o.1.val + 1 : ℕ) : ℝ) ^ (1 / (k : ℝ))
   let a := 30 / 13 * (1 - σ) + 1 / 100000000
-  let u : ℝ := ρ + ρ / (100 * (k : ℝ)) + 1 / 5000
-  have hb :
-    ((S.filter (fun o ↦ ¬P o)).card : ℝ) ≤ B * ((q : ℝ) ^ u * (J : ℝ) ^ (99 / 100 : ℝ)) := by
+  let u : ℝ := ρ + ρ * (1 - ρ) / (k : ℝ) + 1 / 5000
+  have hb : ((S.filter (fun o ↦ ¬P o)).card : ℝ) ≤ B * ((q : ℝ) ^ u * (J : ℝ) ^ ρ) := by
     calc
       _ ≤ _ :=
         left_power_ledger_remainder q J hk hqₙ hJ (by linarith only [hlo])
           (by linarith only [hhi, hσ₁])
       _ ≤
           (C * (q : ℝ) ^ (1 / 10000 : ℝ) * (q : ℝ) ^ ρ) *
-            (5 * ((q : ℝ) ^ (ρ / (100 * (k : ℝ))) * (J : ℝ) ^ (99 / 100 : ℝ)) *
+            (5 * ((q : ℝ) ^ (ρ * (1 - ρ) / (k : ℝ)) * (J : ℝ) ^ ρ) *
               ((3 * (q : ℝ) ^ (1 / 10000 : ℝ)) / Real.log (30 / 29))) :=
         by
         gcongr
@@ -1868,7 +2038,7 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
         dsimp only [B]
         have he :
           (q : ℝ) ^ (1 / 10000 : ℝ) * (q : ℝ) ^ ρ *
-              ((q : ℝ) ^ (ρ / (100 * (k : ℝ))) * (q : ℝ) ^ (1 / 10000 : ℝ)) =
+              ((q : ℝ) ^ (ρ * (1 - ρ) / (k : ℝ)) * (q : ℝ) ^ (1 / 10000 : ℝ)) =
             (q : ℝ) ^ u := by
           rw [← Real.rpow_add hq₀, ← Real.rpow_add hq₀, ← Real.rpow_add hq₀]
           dsimp only [u]
@@ -1878,11 +2048,10 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
         ring
   have ha : u ≤ a := by
     dsimp only [a, u]; linarith only [hhi, hbudget]
-  have haJ : (99 / 100 : ℝ) ≤ a := by
-    have hρ₀ : 0 ≤ ρ := (by norm_num only : (0 : ℝ) ≤ 99 / 100).trans hρ.1
-    have h : 0 ≤ ρ / (100 * (k : ℝ)) := div_nonneg hρ₀ (mul_nonneg (by norm_num only) hk₀.le)
+  have haJ : ρ ≤ a := by
+    have h := div_nonneg (mul_nonneg hρ.1 hsplit₀) hk₀.le
     dsimp only [u] at ha
-    linarith only [ha, h, hρ.1]
+    linarith only [ha, h]
   have hb' :=
     hb.trans
       (mul_le_mul_of_nonneg_left

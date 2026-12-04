@@ -10,6 +10,7 @@ import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterFamilyCardinality
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveZeroTransfer
 
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.DivisorConductorDensity
+import all PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.DivisorConductorDensity
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.BoundedPrimitiveLabels
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.UnconditionalHalfScaleBudget
 
@@ -99,6 +100,148 @@ theorem occurrence_labels_sum (Q H : ℕ) (σ : ℝ) (S : Finset (FamilyCharacte
       · simp only [hm, ite_false, Finset.sum_const_zero]
     · simp only [dite_eq_right hp, Finset.sum_empty, ite_self]
   · simp only [dite_eq_right hn, Finset.sum_empty, ite_self]
+
+/-- The finite set of primitive-family labels represented by a packet. -/
+noncomputable def representedLabels {q : ℕ} (S : Finset (FamilyZeroOccurrence q)) :
+    Finset (FamilyCharacterLabel q) := by
+  classical exact S.image occurrenceLabel
+
+/-- At one conductor, the represented labels form a subset of the primitive
+nonprincipal character family. Embed that family at the fixed conductor and
+extract primitivity and nonprincipality from each represented occurrence. -/
+theorem representedLabels_card_le_primitive {q J : ℕ} {σ : ℝ} (j : Fin q)
+    (S : Finset (FamilyZeroOccurrence q)) (hS : S ⊆ occurrenceLedger q σ J)
+    (hj : ∀ o ∈ S, o.1 = j) :
+    (representedLabels S).card ≤ primitiveHeightCharacterCount (j.val + 1) := by
+  classical
+  let A := Finset.univ.filter
+    (fun χ : DirichletCharacter ℂ (j.val + 1) ↦ χ ≠ 1 ∧ χ.IsPrimitive)
+  have hsub : representedLabels S ⊆ A.map (Function.Embedding.sigmaMk j) := by
+    intro p hp
+    obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hp
+    have he := hj o ho
+    obtain ⟨d, χ, ρ, i, hne, rfl, hprim, _⟩ := ledger_mem_extract (hS ho)
+    change d = j at he
+    subst j
+    exact Finset.mem_map.mpr ⟨χ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne, hprim⟩, rfl⟩
+  exact (Finset.card_le_card hsub).trans_eq (Finset.card_map _)
+
+/-- A packet costs only the labels represented in it. Compare with the
+complete rectangles of those characters and keep the per-label bound. -/
+theorem packet_card_le_label_bound {q J : ℕ} {σ : ℝ} (S : Finset (FamilyZeroOccurrence q))
+    (hS : S ⊆ occurrenceLedger q σ J) (B : FamilyCharacterLabel q → ℝ) :
+    (∀ p ∈ representedLabels S, 0 ≤ B p) →
+      (∀ p ∈ representedLabels S, ∀ hne : p.2 ≠ 1,
+        p.2.IsPrimitive → completedZeroCount p.2 hne σ J ≤ B p) →
+      (S.card : ℝ) ≤ ∑ p ∈ representedLabels S, B p := by
+  classical
+  intro hB hc
+  let A := representedLabels S
+  have hsub : S ⊆ (occurrenceLedger q σ J).filter (fun o ↦ occurrenceLabel o ∈ A) :=
+    fun o ho ↦ Finset.mem_filter.mpr
+      ⟨hS ho, by unfold A representedLabels; exact Finset.mem_image_of_mem _ ho⟩
+  apply (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans
+  have hsum := occurrence_labels_sum q J σ A (fun _ ↦ 1)
+  simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at hsum
+  rw [hsum]
+  apply Finset.sum_le_sum
+  intro p hp
+  split
+  · rename_i hne
+    split
+    · rename_i hprim
+      have he := sum_zeroOccurrences_eq_divisor p.2 hne
+        ((σ : ℂ) - (J : ℝ) * Complex.I) ((1 : ℂ) + (J : ℝ) * Complex.I) (fun _ ↦ 1)
+      simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at he
+      rw [← he, ← completedMultiplicityCount_eq_card]
+      exact hc p hp hne hprim
+    · exact hB p hp
+  · exact hB p hp
+
+/-- Bound a packet by summing the strip-dependent Jensen
+estimate over its represented conductor-character labels. Each label pays
+the logarithmic cost at its own conductor and the common height. -/
+theorem packet_height_by_labels {q J : ℕ} {σ : ℝ} (S : Finset (FamilyZeroOccurrence q))
+    (hS : S ⊆ occurrenceLedger q σ J) (hlo : 17 / 30 ≤ σ) (hhi : σ ≤ 1) (hJ : 0 < J) :
+    (S.card : ℝ) ≤ ∑ p ∈ representedLabels S,
+      jensenHeightFactor σ * (J : ℝ) *
+        (Real.log (max 2 ((↑(p.1.val + 1) : ℝ) * (4 * J + 15))) / Real.log (30 / 29)) := by
+  apply packet_card_le_label_bound S hS
+  · intro p _
+    exact mul_nonneg (mul_nonneg (jensenHeightFactor_mem σ).1 (Nat.cast_nonneg J))
+      (div_nonneg (Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 2).trans (le_max_left _ _)))
+        (Real.log_nonneg (by norm_num only)))
+  · intro p _ hne _
+    have hd : 1 < p.1.val + 1 := by
+      by_contra! h
+      have he : p.1.val + 1 = 1 := Nat.le_antisymm h (Nat.succ_pos _)
+      have hs : Subsingleton (DirichletCharacter ℂ (p.1.val + 1)) :=
+        Eq.mp (congrArg (fun d ↦ Subsingleton (DirichletCharacter ℂ d)) he.symm) inferInstance
+      exact hne (Subsingleton.elim _ _)
+    exact rectangle_height_by_strip hd hne hlo hhi hJ
+
+open Classical in
+/-- Count a packet at the local height and real threshold of each
+occupied conductor. Partition the packet by conductor and sum the Jensen
+costs only over the character labels represented in each fiber. -/
+theorem packet_local_height_by_labels {R L : ℕ} {σ₀ : ℝ} (τ : Fin R → ℝ) (T : Fin R → ℕ)
+    (S : Finset (FamilyZeroOccurrence R)) (hS : S ⊆ occurrenceLedger R σ₀ L)
+    (hr : ∀ o ∈ S, τ o.1 ≤ (occurrenceValue o).re)
+    (ht : ∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1)
+    (hτ : ∀ j ∈ S.image Sigma.fst, 17 / 30 ≤ τ j ∧ τ j ≤ 1)
+    (hT : ∀ j ∈ S.image Sigma.fst, 0 < T j) :
+    (S.card : ℝ) ≤ ∑ j ∈ S.image Sigma.fst,
+      ((representedLabels (S.filter (fun o ↦ o.1 = j))).card : ℝ) *
+        (jensenHeightFactor (τ j) * (T j : ℝ) *
+          (Real.log (max 2 ((↑(j.val + 1) : ℝ) * (4 * T j + 15))) /
+            Real.log (30 / 29))) := by
+  have hm : ∀ o ∈ S, o.1 ∈ S.image Sigma.fst := fun o ho ↦ Finset.mem_image_of_mem _ ho
+  rw [Finset.card_eq_sum_card_fiberwise hm, Nat.cast_sum]
+  apply Finset.sum_le_sum
+  intro j hj
+  let U := S.filter (fun o ↦ o.1 = j)
+  have hU : U ⊆ occurrenceLedger R (τ j) (T j) := by
+    intro o ho
+    obtain ⟨hoS, he⟩ := Finset.mem_filter.mp ho
+    exact ledger_filter_subset S hS (Finset.mem_filter.mpr
+      ⟨hoS, he ▸ hr o hoS, he ▸ ht o hoS⟩)
+  refine (packet_height_by_labels U hU (hτ j hj).1 (hτ j hj).2 (hT j hj)).trans_eq ?_
+  rw [← nsmul_eq_mul, ← Finset.sum_const]
+  apply Finset.sum_congr rfl
+  intro p hp
+  obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hp
+  have he := (Finset.mem_filter.mp ho).2
+  change o.1 = j at he
+  rw [show (occurrenceLabel o).1 = j from he]
+
+open Classical in
+/-- Charge the local rectangles using the label counts of prescribed
+packets. Each prescribed packet contains the selected fiber, so the
+budget can use these counts without depending on the final selection. -/
+theorem packet_height_of_ambient_cost {R L : ℕ} {σ₀ : ℝ}
+    (τ : Fin R → ℝ) (T : Fin R → ℕ) (S : Finset (FamilyZeroOccurrence R))
+    (A : Fin R → Finset (FamilyZeroOccurrence R))
+    (hSA : ∀ j ∈ S.image Sigma.fst, S.filter (fun o ↦ o.1 = j) ⊆ A j)
+    (hS : S ⊆ occurrenceLedger R σ₀ L)
+    (hr : ∀ o ∈ S, τ o.1 ≤ (occurrenceValue o).re)
+    (ht : ∀ o ∈ S, |(occurrenceValue o).im| ≤ T o.1)
+    (hτ : ∀ j ∈ S.image Sigma.fst, 17 / 30 ≤ τ j ∧ τ j ≤ 1)
+    (hT : ∀ j ∈ S.image Sigma.fst, 0 < T j) (cost : Fin R → ℝ)
+    (hc : ∀ j ∈ S.image Sigma.fst,
+      ((representedLabels (A j)).card : ℝ) *
+        (jensenHeightFactor (τ j) * (T j : ℝ) *
+          (Real.log (max 2 ((↑(j.val + 1) : ℝ) * (4 * T j + 15))) /
+            Real.log (30 / 29))) ≤ cost j) :
+    (S.card : ℝ) ≤ ∑ j ∈ S.image Sigma.fst, cost j := by
+  apply (packet_local_height_by_labels τ T S hS hr ht hτ hT).trans
+  apply Finset.sum_le_sum
+  intro j hj
+  refine (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr ?_) ?_).trans (hc j hj)
+  · apply Finset.card_le_card
+    exact Finset.image_subset_image (hSA j hj)
+  · exact mul_nonneg (mul_nonneg (jensenHeightFactor_mem (τ j)).1 (Nat.cast_nonneg (T j)))
+      (div_nonneg (Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 2).trans (le_max_left _ _)))
+        (Real.log_nonneg (by norm_num only)))
 
 /-- An occurrence in a family ledger with threshold at most one has real part
 between that threshold and one. Extract the actual zero and its rectangle

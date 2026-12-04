@@ -9097,6 +9097,48 @@ private theorem mixed_narrow_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg hq₀.le _))
           (Real.rpow_nonneg hT₀.le _)
 
+/-- For heights between one and the conductor, retain the actual height
+factor in the primitive detector estimate. The logarithmic allowance and
+the cutoff in the conductor are uniform over those heights. -/
+private theorem primitive_height_density_sharp (r σ₀ B₀ ε : ℝ) (hr : 0 < r) (hε : 0 < ε)
+    (hσ₀ : 1 / 2 < σ₀) (hB₀ : 0 ≤ B₀) (hmin : 17 / 30 ≤ σ₀)
+    (hg : ∀ σ : ℝ, σ₀ ≤ σ → σ ≤ 19 / 20 → (2 - σ) ^ 2 + r ^ 2 ≤ (29 / 20 : ℝ) ^ 2)
+    (hB : ∀ σ : ℝ, σ₀ ≤ σ → 1 + 1 / (2 * σ - 1) ≤ B₀) :
+    ∀ᶠ q : ℕ in Filter.atTop,
+      ∀ [NeZero q] (σ : ℝ),
+        σ₀ ≤ σ →
+          σ ≤ 19 / 20 →
+          ∀ T : ℝ,
+            1 ≤ T →
+              T ≤ q →
+              ∀ Z : DirichletCharacter ℂ q → Finset ℂ,
+                (∀ χ,
+                    ∀ ρ ∈ Z χ,
+                      χ.IsPrimitive ∧
+                        σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ T ∧ χ.completedLFunction ρ = 0) →
+                  (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
+                    T ^ (1 / σ) * (q : ℝ) ^ (ε + (1 - 2 * (σ - 1 / 2) ^ 2)) := by
+  have hcast := tendsto_natCast_atTop_atTop (R := ℝ)
+  have hp := hcast.eventually (mixed_narrow_prefactor r B₀ ε hr hB₀ hε)
+  have he := hcast.eventually ((tendsto_rpow_atTop (sub_pos.mpr hσ₀)).eventually_ge_atTop 4)
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℕ), hp, he] with q hq hK hE
+  intro _ σ hlo hhi T hT hTq Z hZ
+  have hq' : 1 < q := hq
+  have hq₁ := Nat.one_le_cast (α := ℝ).mpr hq'.le
+  have hq₀ := zero_lt_one.trans_le hq₁
+  have hy := hE.trans (Real.rpow_le_rpow_of_exponent_le hq₁ (sub_le_sub_right hlo (1 / 2)))
+  have h :=
+    primitive_disk_count_of_multiplier hq' T r σ hT hr (hσ₀.trans_le hlo) (by linarith only [hhi]) _
+      (mixed_narrow_multiplier hq₁ hT (hmin.trans hlo) hhi) (hg σ hlo hhi) B₀ (hB σ hlo) hy Z hZ
+  apply h.trans
+  have hσ : 0 < σ := by linarith only [hσ₀, hlo]
+  have hα : 1 ≤ 1 / σ := (le_div_iff₀ hσ).mpr (by linarith only [hhi])
+  have hαhi : 1 / σ ≤ (30 / 17 : ℝ) := (div_le_iff₀ hσ).mpr (by linarith only [hmin, hlo])
+  rw [← mul_assoc]
+  apply
+    (mul_le_mul_of_nonneg_right (hK T (1 / σ) hT hTq hα hαhi) (Real.rpow_nonneg hq₀.le _)).trans_eq
+  rw [Real.rpow_add hq₀, mul_assoc]
+
 /-- At power height q^δ with δ at most one, the explicit detector costs
 δ/σ in the conductor exponent and any prescribed positive allowance ε for logarithms. -/
 private theorem primitive_power_density_sharp (r δ σ₀ B₀ ε : ℝ) (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
@@ -9114,30 +9156,19 @@ private theorem primitive_power_density_sharp (r δ σ₀ B₀ ε : ℝ) (hδ : 
                     σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + r ≤ (q : ℝ) ^ δ ∧ χ.completedLFunction ρ = 0) →
               (∑ χ, ∑ ρ ∈ Z χ, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) ≤
                 (q : ℝ) ^ (δ * (1 / σ) + ε + (1 - 2 * (σ - 1 / 2) ^ 2)) := by
-  have hcast := tendsto_natCast_atTop_atTop (R := ℝ)
-  have hp := hcast.eventually (mixed_narrow_prefactor r B₀ ε hr hB₀ hε)
-  have he := hcast.eventually ((tendsto_rpow_atTop (sub_pos.mpr hσ₀)).eventually_ge_atTop 4)
-  filter_upwards [Filter.eventually_ge_atTop (2 : ℕ), hp, he] with q hq hK hE
+  have h := primitive_height_density_sharp r σ₀ B₀ ε hr hε hσ₀ hB₀ hmin hg hB
+  filter_upwards [h, Filter.eventually_ge_atTop (1 : ℕ)] with q hq hq₁
   intro _ σ hlo hhi Z hZ
-  have hq' : 1 < q := hq
-  have hq₁ := Nat.one_le_cast (α := ℝ).mpr hq'.le
-  have hq₀ := zero_lt_one.trans_le hq₁
+  have hbase : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr hq₁
+  have hq₀ := zero_lt_one.trans_le hbase
   let T := (q : ℝ) ^ δ
-  have hT : 1 ≤ T := Real.one_le_rpow hq₁ hδ.le
-  have hTq : T ≤ q := (Real.rpow_le_rpow_of_exponent_le hq₁ hδ₁).trans_eq (Real.rpow_one _)
-  have hy := hE.trans (Real.rpow_le_rpow_of_exponent_le hq₁ (sub_le_sub_right hlo (1 / 2)))
-  have h :=
-    primitive_disk_count_of_multiplier hq' T r σ hT hr (hσ₀.trans_le hlo) (by linarith only [hhi]) _
-      (mixed_narrow_multiplier hq₁ hT (hmin.trans hlo) hhi) (hg σ hlo hhi) B₀ (hB σ hlo) hy Z hZ
-  apply h.trans
-  have hσ : 0 < σ := by linarith only [hσ₀, hlo]
-  have hα : 1 ≤ 1 / σ := (le_div_iff₀ hσ).mpr (by linarith only [hhi])
-  have hαhi : 1 / σ ≤ (30 / 17 : ℝ) := (div_le_iff₀ hσ).mpr (by linarith only [hmin, hlo])
-  rw [← mul_assoc]
-  apply
-    (mul_le_mul_of_nonneg_right (hK T (1 / σ) hT hTq hα hαhi) (Real.rpow_nonneg hq₀.le _)).trans_eq
-  change T ^ (1 / σ : ℝ) * (q : ℝ) ^ ε * (q : ℝ) ^ _ = _
-  rw [← Real.rpow_mul hq₀.le, ← Real.rpow_add hq₀, ← Real.rpow_add hq₀]
+  have hT : 1 ≤ T := Real.one_le_rpow hbase hδ.le
+  have hTq : T ≤ q := (Real.rpow_le_rpow_of_exponent_le hbase hδ₁).trans_eq (Real.rpow_one _)
+  refine (hq σ hlo hhi T hT hTq Z hZ).trans_eq ?_
+  dsimp only [T]
+  rw [← Real.rpow_mul hq₀.le, ← Real.rpow_add hq₀]
+  congr 1
+  ring
 
 /-- At height q^δ with δ positive, the primitive multiplicity count on the initial strip
 has conductor exponent 1 - 2(σ - 1/2)^2 + 14δ for sufficiently large q. Comparing the
@@ -9345,6 +9376,63 @@ theorem primitive_left_rectangle_raw {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ ≤ 
         have h := (div_le_iff₀ hd).2 (by linarith only [hlo] : 1 ≤ 8 * (2 * σ - 1))
         linarith only [h])
   exact primitive_power_rectangle_of_count _ _ _ _ _ (by norm_num only) hd
+
+/-- At conductor `d` sufficiently large, a rectangle of height `t` costs
+`max 1 (t + 1/5) ^ (1/σ)` times the conductor contribution. The same
+conductor cutoff works for every height with `t + 1/5 ≤ d`. -/
+theorem primitive_left_height_actual :
+    ∃ Q : ℕ,
+      ∀ (M : ℕ) (j : Fin M),
+        Q ≤ j.val + 1 →
+          ∀ σ t : ℝ,
+            17 / 30 ≤ σ →
+              σ ≤ 19 / 20 →
+              0 ≤ t →
+              t + 1 / 5 ≤ (j.val + 1 : ℕ) →
+              primitiveHeightZeros M j σ t ≤
+                (max 1 (t + 1 / 5)) ^ (1 / σ) *
+                  ((j.val + 1 : ℕ) : ℝ) ^ (1 / 1000000 + (1 - 2 * (σ - 1 / 2) ^ 2)) := by
+  classical
+  have hd :=
+    primitive_height_density_sharp (1 / 5) (17 / 30) 9 (1 / 1000000) (by norm_num only)
+      (by norm_num only) (by norm_num only) (by norm_num only) le_rfl
+      (fun σ hlo hhi ↦ by
+        have h := pow_le_pow_left₀ (show 0 ≤ 2 - σ by linarith only [hhi]) (sub_le_sub_left hlo 2) 2
+        norm_num only at h ⊢
+        linarith only [h])
+      (fun σ hlo ↦ by
+        have h :=
+          (div_le_iff₀ (show 0 < 2 * σ - 1 by linarith only [hlo])).2
+            (by linarith only [hlo] : 1 ≤ 8 * (2 * σ - 1))
+        linarith only [h])
+  obtain ⟨Q, hQ⟩ := Filter.eventually_atTop.mp hd
+  refine ⟨Q, ?_⟩
+  intro M j hj σ t hlo hhi ht hT
+  let Z (χ : DirichletCharacter ℂ (j.val + 1)) : Finset ℂ :=
+    if hχ : χ ≠ 1 then
+      if χ.IsPrimitive then
+        completedZerosInRectangle χ hχ ((σ : ℂ) - t * Complex.I) ((1 : ℂ) + t * Complex.I)
+      else ∅
+    else ∅
+  have hZ (χ) (ρ) (hρ : ρ ∈ Z χ) :
+    χ.IsPrimitive ∧
+      σ ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| + 1 / 5 ≤ max 1 (t + 1 / 5) ∧ χ.completedLFunction ρ = 0 := by
+    dsimp only [Z] at hρ
+    split_ifs at hρ with hχ hp
+    · obtain ⟨hl, hr, hb, ha, hz⟩ :=
+        (mem_completedZeroCountRegion_iff (hhi.trans (by norm_num only)) ht).mp hρ
+      exact ⟨hp, hl, hr, (add_le_add (abs_le.mpr ⟨hb, ha⟩) le_rfl).trans (le_max_right _ _), hz⟩
+    all_goals exact False.elim (Finset.notMem_empty _ hρ)
+  refine
+    le_trans ?_
+      (hQ (j.val + 1) hj σ hlo hhi _ (le_max_left _ _)
+        (max_le (Nat.one_le_cast.mpr (Nat.succ_pos _)) hT) Z hZ)
+  unfold primitiveHeightZeros
+  apply Finset.sum_le_sum
+  intro χ _
+  dsimp only [Z]
+  split_ifs <;>
+    simp only [completedZeroCount, completedMultiplicityCount, Finset.sum_empty, le_refl]
 
 /-- A left-strip power-height rectangle fits the target exponent whenever
 the exponent comparison holds at the right endpoint of the strip. -/

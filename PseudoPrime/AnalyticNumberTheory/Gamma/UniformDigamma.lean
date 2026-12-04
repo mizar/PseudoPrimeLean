@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerLogSeries
 public import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
 
 /-!
 # Uniform comparison of complex digamma and logarithm
@@ -258,5 +260,153 @@ theorem norm_digamma_le_linear_of_re_ge {δ : ℝ} (hδ : 0 < δ) {s : ℂ} (hs 
   have ht : ‖s + 1‖ ≤ ‖s‖ + 1 := by simpa only [norm_one] using norm_add_le s (1 : ℂ)
   rw [he]
   exact (norm_sub_le _ _).trans (by linarith only [hb, hi, hl, ht])
+
+/-- Taking one recurrence step puts a positive strip in the range of the uniform
+digamma estimate. The recurrence term has norm at most the inverse strip width. -/
+theorem norm_digamma_sub_log_shift_le {δ : ℝ} (hδ : 0 < δ)
+    {s : ℂ} (hs : δ ≤ s.re) :
+    ‖Complex.digamma s - Complex.log (s + 1)‖ ≤ digammaLogErrorBound + δ⁻¹ := by
+  have hp := hδ.trans_le hs
+  have hn (m : ℕ) : s ≠ -(m : ℂ) := by
+    intro he
+    rw [he, Complex.neg_re, Complex.natCast_re] at hp
+    exact (not_lt_of_ge (neg_nonpos.mpr (Nat.cast_nonneg m))) hp
+  have hshift : 1 / 2 ≤ (s + 1).re := by
+    rw [Complex.add_re, Complex.one_re]
+    linarith only [hp]
+  have hnorm := hs.trans (Complex.re_le_norm s)
+  have hi : ‖s⁻¹‖ ≤ δ⁻¹ := by
+    rw [norm_inv]
+    exact (inv_le_inv₀ (hδ.trans_le hnorm) hδ).mpr hnorm
+  rw [← add_sub_cancel_right (Complex.digamma s) s⁻¹, ← Complex.digamma_apply_add_one s hn,
+    sub_right_comm]
+  exact (norm_sub_le _ _).trans (add_le_add (norm_digamma_sub_log_le hshift) hi)
+
+/-- The real part bounds the rate of change of the log gamma norm along a
+horizontal segment, and the imaginary part is uniformly bounded for vertical shifts. -/
+theorem digamma_components_le {δ : ℝ} (hδ : 0 < δ) {s : ℂ} (hs : δ ≤ s.re) :
+    (Complex.digamma s).re ≤ Real.log (‖s‖ + 1) + (digammaLogErrorBound + δ⁻¹) ∧
+      |(Complex.digamma s).im| ≤ Real.pi + (digammaLogErrorBound + δ⁻¹) := by
+  have h := norm_digamma_sub_log_shift_le hδ hs
+  have h₁ := (Complex.re_le_norm (Complex.digamma s - Complex.log (s + 1))).trans h
+  rw [Complex.sub_re, Complex.log_re] at h₁
+  have hpos : 0 < ‖s + 1‖ := by
+    refine lt_of_lt_of_le ?_ (Complex.re_le_norm _)
+    rw [Complex.add_re, Complex.one_re]
+    exact add_pos (hδ.trans_le hs) zero_lt_one
+  have hlog := Real.log_le_log hpos (norm_add_le s (1 : ℂ) |>.trans_eq
+    (by rw [norm_one]))
+  constructor
+  · linarith only [h₁, hlog]
+  · have hi := (Complex.abs_im_le_norm (Complex.digamma s - Complex.log (s + 1))).trans h
+    rw [Complex.sub_im, Complex.log_im] at hi
+    have ha : |(s + 1).arg| ≤ Real.pi :=
+      abs_le.mpr ⟨(Complex.neg_pi_lt_arg _).le, Complex.arg_le_pi _⟩
+    have he : (Complex.digamma s).im =
+        (s + 1).arg + ((Complex.digamma s).im - (s + 1).arg) := by ring
+    rw [he]
+    exact (abs_add_le _ _).trans (add_le_add ha hi)
+
+/-- On a right-half-plane segment with nonnegative horizontal increment, the
+real Euler log gamma increases by at most a logarithmic horizontal term and
+a linear vertical term. The constants depend only on the strip's left edge. -/
+theorem re_logGammaSeries_shift_le {δ : ℝ} (hδ : 0 < δ)
+    {s z : ℂ} (hs : δ ≤ s.re) (hz : 0 ≤ z.re) :
+    (logGammaSeries (s + z)).re - (logGammaSeries s).re ≤
+      (Real.log (‖s‖ + ‖z‖ + 1) + (digammaLogErrorBound + δ⁻¹)) * z.re +
+        (Real.pi + (digammaLogErrorBound + δ⁻¹)) * |z.im| := by
+  let w (x : ℝ) := s + (x : ℂ) * z
+  let F (x : ℝ) := (logGammaSeries (w x)).re
+  have hw (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) : δ ≤ (w x).re := by
+    simp only [w, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      zero_mul, sub_zero]
+    exact hs.trans (le_add_of_nonneg_right (mul_nonneg hx.1 hz))
+  have hd (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
+      HasDerivAt F ((Complex.digamma (w x)) * z).re x := by
+    have hw' := ((Complex.ofRealCLM.hasDerivAt (x := x)).mul_const z).const_add s
+    have hp := hδ.trans_le (hw x hx)
+    have hg := hasDerivAt_logGammaSeries hp
+    rw [← digamma_eq_resolventSeries hp] at hg
+    have hh := Complex.reCLM.hasFDerivAt.comp_hasDerivAt x (hg.comp x hw')
+    simpa only [F, w, Complex.ofRealCLM_apply, Complex.ofReal_one, one_mul,
+      Complex.reCLM_apply, Function.comp_def] using hh
+  have hb (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
+      deriv F x ≤
+        (Real.log (‖s‖ + ‖z‖ + 1) + (digammaLogErrorBound + δ⁻¹)) * z.re +
+          (Real.pi + (digammaLogErrorBound + δ⁻¹)) * |z.im| := by
+    rw [(hd x hx).deriv, Complex.mul_re]
+    have hn : ‖w x‖ ≤ ‖s‖ + ‖z‖ := by
+      refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx.1]
+      exact mul_le_of_le_one_left (norm_nonneg z) hx.2
+    obtain ⟨hr, hi⟩ := digamma_components_le hδ (hw x hx)
+    have hl := Real.log_le_log (by positivity : 0 < ‖w x‖ + 1) (add_le_add_left hn 1)
+    have hre := mul_le_mul_of_nonneg_right (hr.trans (add_le_add_left hl _)) hz
+    have him := mul_le_mul_of_nonneg_right hi (abs_nonneg z.im)
+    have ha := neg_le_abs ((Complex.digamma (w x)).im * z.im)
+    rw [abs_mul] at ha
+    linarith only [hre, him, ha]
+  have hcont : ContinuousOn F (Set.Icc (0 : ℝ) 1) := fun x hx ↦
+    (hd x hx).continuousAt.continuousWithinAt
+  have hsub := interior_subset (s := Set.Icc (0 : ℝ) 1)
+  have hdiff : DifferentiableOn ℝ F (interior (Set.Icc (0 : ℝ) 1)) := fun x hx ↦
+    (hd x (hsub hx)).differentiableAt.differentiableWithinAt
+  have h := (convex_Icc (0 : ℝ) 1).image_sub_le_mul_sub_of_deriv_le hcont hdiff
+    (fun x hx ↦ hb x (hsub hx)) 0 ⟨le_rfl, zero_le_one⟩ 1 ⟨zero_le_one, le_rfl⟩ zero_le_one
+  simpa only [F, w, Complex.ofReal_zero, Complex.ofReal_one, zero_mul, one_mul,
+    add_zero, sub_zero, mul_one] using h
+
+/-- A rightward complex shift changes the gamma norm by at most a power
+with exponent equal to the horizontal shift, times an exponential in the
+horizontal and vertical shift sizes. The bound is uniform on Re s ≥ δ. -/
+theorem norm_Gamma_shift_le {δ : ℝ} (hδ : 0 < δ) {s z : ℂ}
+    (hs : δ ≤ s.re) (hz : 0 ≤ z.re) :
+    ‖Complex.Gamma (s + z)‖ ≤ ‖Complex.Gamma s‖ * (‖s‖ + ‖z‖ + 1) ^ z.re *
+      Real.exp ((digammaLogErrorBound + δ⁻¹) * z.re +
+        (Real.pi + (digammaLogErrorBound + δ⁻¹)) * |z.im|) := by
+  have hsz : 0 < (s + z).re := by
+    rw [Complex.add_re]
+    exact (hδ.trans_le hs).trans_le (le_add_of_nonneg_right hz)
+  rw [Gamma_eq_exp_logGammaSeries hsz, Gamma_eq_exp_logGammaSeries (hδ.trans_le hs),
+    Complex.norm_exp, Complex.norm_exp, Real.rpow_def_of_pos (by positivity)]
+  rw [← Real.exp_add, ← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  linarith only [re_logGammaSeries_shift_le hδ hs hz]
+
+/-- The real archimedean factor has the same uniform shift estimate with
+half the power and half the shift in the exponential, since its gamma
+argument is divided by two and the π-power decreases under rightward shifts. -/
+theorem norm_GammaR_shift_le {δ : ℝ} (hδ : 0 < δ) {s z : ℂ}
+    (hs : 2 * δ ≤ s.re) (hz : 0 ≤ z.re) :
+    ‖Complex.Gammaℝ (s + z)‖ ≤ ‖Complex.Gammaℝ s‖ * (‖s‖ + ‖z‖ + 1) ^ (z.re / 2) *
+      Real.exp ((digammaLogErrorBound + δ⁻¹) * (z.re / 2) +
+        (Real.pi + (digammaLogErrorBound + δ⁻¹)) * (|z.im| / 2)) := by
+  have hr (w : ℂ) : (w / 2).re = w.re / 2 := by simp only [Complex.div_ofNat_re]
+  have hi : (z / 2).im = z.im / 2 := by simp only [Complex.div_ofNat_im]
+  have hg := norm_Gamma_shift_le hδ (s := s / 2) (z := z / 2)
+    (by rw [hr]; linarith only [hs]) (by rw [hr]; exact div_nonneg hz zero_le_two)
+  rw [← add_div, hr, hi, abs_div, abs_of_nonneg (show (0 : ℝ) ≤ 2 from zero_le_two)] at hg
+  have hb (w : ℂ) : ‖w / 2‖ ≤ ‖w‖ := by
+    rw [norm_div, Complex.norm_ofNat]
+    exact div_le_self (norm_nonneg _) one_le_two
+  have hp (w : ℂ) : ‖(Real.pi : ℂ) ^ (-w / 2)‖ = Real.pi ^ (-(w.re / 2)) := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos, hr, Complex.neg_re, neg_div]
+  have hpi : Real.pi ^ (-((s + z).re / 2)) ≤ Real.pi ^ (-(s.re / 2)) := by
+    refine Real.rpow_le_rpow_of_exponent_le (by linarith only [Real.pi_gt_three]) ?_
+    rw [Complex.add_re]
+    linarith only [hz]
+  have hpow := Real.rpow_le_rpow (by positivity : 0 ≤ ‖s / 2‖ + ‖z / 2‖ + 1)
+    (add_le_add_left (add_le_add (hb s) (hb z)) 1) (div_nonneg hz zero_le_two)
+  rw [Complex.Gammaℝ_def, Complex.Gammaℝ_def, norm_mul, norm_mul, hp, hp]
+  calc
+    _ ≤ Real.pi ^ (-(s.re / 2)) * ‖Complex.Gamma ((s + z) / 2)‖ :=
+      mul_le_mul_of_nonneg_right hpi (norm_nonneg _)
+    _ ≤ _ := by
+      rw [mul_assoc, mul_assoc]
+      rw [← mul_assoc ‖Complex.Gamma (s / 2)‖]
+      exact mul_le_mul_of_nonneg_left
+        (hg.trans (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hpow (norm_nonneg _)) (Real.exp_pos _).le))
+        (Real.rpow_nonneg Real.pi_pos.le _)
 
 end PseudoPrime.AnalyticNumberTheory.Gamma

@@ -14,18 +14,15 @@ public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.VerticalLimits
 
 namespace PseudoPrime.AnalyticNumberTheory.RectangleGeometry
 
-/-- For a function differentiable at every point of the closed nonnegative unit strip,
-quadratic decay and integrable vertical lines imply equal integrals at any two strip lines.
-Remove horizontal edges by decay and apply Cauchy rectangles within the strip.
-This allows negative-real-part poles outside the strip; global entire differentiability
-is not required. It supplies the resolvent shift from the central line. -/
-theorem vertical_integral_eq_of_strip_decay {f : ℂ → ℂ}
-    (hf : ∀ s : ℂ, s.re ∈ Set.Icc (0 : ℝ) 1 → DifferentiableAt ℂ f s) {c d C : ℝ}
-    (hc : c ∈ Set.Icc (0 : ℝ) 1) (hd : d ∈ Set.Icc (0 : ℝ) 1) (hC : 0 ≤ C)
-    (hb : ∀ s : ℂ, s.re ∈ Set.Icc (0 : ℝ) 1 → ‖f s‖ ≤ C / (1 + ‖s‖ ^ 2))
+/-- On a closed vertical strip, quadratic decay and integrable vertical
+lines allow the horizontal edges of the Cauchy rectangles to tend to zero. -/
+theorem vertical_integral_eq_of_closed_strip {f : ℂ → ℂ} {l u : ℝ}
+    (hf : ∀ s : ℂ, s.re ∈ Set.Icc l u → DifferentiableAt ℂ f s) {c d C : ℝ}
+    (hc : c ∈ Set.Icc l u) (hd : d ∈ Set.Icc l u) (hC : 0 ≤ C)
+    (hb : ∀ s : ℂ, s.re ∈ Set.Icc l u → ‖f s‖ ≤ C / (1 + ‖s‖ ^ 2))
     (hi :
       ∀ x : ℝ,
-        x ∈ Set.Icc (0 : ℝ) 1 →
+        x ∈ Set.Icc l u →
           MeasureTheory.Integrable (fun t : ℝ ↦ f ((x : ℂ) + t * Complex.I))) :
     (∫ t : ℝ, f ((c : ℂ) + t * Complex.I)) = ∫ t : ℝ, f ((d : ℂ) + t * Complex.I) := by
   have hhor (e : ℝ) (he : e = 1 ∨ e = -1) :
@@ -35,7 +32,7 @@ theorem vertical_integral_eq_of_strip_decay {f : ℂ → ℂ}
     · intro n
       apply intervalIntegral.norm_integral_le_of_norm_le_const
       intro x hx
-      have hx1 : x ∈ Set.Icc (0 : ℝ) 1 := by
+      have hx1 : x ∈ Set.Icc l u := by
         have hx' := (Set.mem_uIoc.mp hx)
         rcases hx' with hx' | hx'
         · exact ⟨hc.1.trans hx'.1.le, hx'.2.trans hd.2⟩
@@ -84,12 +81,28 @@ theorem vertical_integral_eq_of_strip_decay {f : ℂ → ℂ}
     change s.re ∈ Set.uIcc _ _ at hr
     simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
       Complex.natCast_im, Complex.I_re, mul_zero, zero_mul, sub_zero, add_zero] at hr
-    have hsr : s.re ∈ Set.Icc (0 : ℝ) 1 := by
+    have hsr : s.re ∈ Set.Icc l u := by
       rcases Set.mem_uIcc.mp hr with h | h
       · exact ⟨hc.1.trans h.1, h.2.trans hd.2⟩
       · exact ⟨hd.1.trans h.1, h.2.trans hc.2⟩
     exact (hf s hsr).differentiableWithinAt
   have he := tendsto_nhds_unique ht (tendsto_const_nhds.congr (fun n ↦ (hz n).symm))
   exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left Complex.I_ne_zero) |>.symm
+
+/-- For a function differentiable at every point of the closed nonnegative unit strip,
+quadratic decay and integrable vertical lines imply equal integrals at any two strip lines.
+Remove horizontal edges by decay and apply Cauchy rectangles within the strip.
+This allows negative-real-part poles outside the strip; global entire differentiability
+is not required. It supplies the resolvent shift from the central line. -/
+theorem vertical_integral_eq_of_strip_decay {f : ℂ → ℂ}
+    (hf : ∀ s : ℂ, s.re ∈ Set.Icc (0 : ℝ) 1 → DifferentiableAt ℂ f s) {c d C : ℝ}
+    (hc : c ∈ Set.Icc (0 : ℝ) 1) (hd : d ∈ Set.Icc (0 : ℝ) 1) (hC : 0 ≤ C)
+    (hb : ∀ s : ℂ, s.re ∈ Set.Icc (0 : ℝ) 1 → ‖f s‖ ≤ C / (1 + ‖s‖ ^ 2))
+    (hi :
+      ∀ x : ℝ,
+        x ∈ Set.Icc (0 : ℝ) 1 →
+          MeasureTheory.Integrable (fun t : ℝ ↦ f ((x : ℂ) + t * Complex.I))) :
+    (∫ t : ℝ, f ((c : ℂ) + t * Complex.I)) = ∫ t : ℝ, f ((d : ℂ) + t * Complex.I) :=
+  vertical_integral_eq_of_closed_strip hf hc hd hC hb hi
 
 end PseudoPrime.AnalyticNumberTheory.RectangleGeometry
