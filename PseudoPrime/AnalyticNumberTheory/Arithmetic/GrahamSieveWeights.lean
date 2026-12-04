@@ -892,6 +892,118 @@ private theorem inv_mul_totient_le_divisors {d : ℕ} (hs : Squarefree d) :
   have hb := div_le_div_of_nonneg_right h (Nat.cast_nonneg (α := ℝ) d)
   simpa only [div_div, pow_two, mul_comm (d.totient : ℝ)] using hb
 
+/-- The least-common-multiple quadratic form with reciprocal weights has bounded mass.
+The totient decomposition replaces each multiple sum by a reciprocal-square sum. -/
+private theorem reciprocal_weighted_lcm_le (N : ℕ) (hN : 0 < N) :
+    (∑ a ∈ Finset.Icc 1 N, ∑ b ∈ Finset.Icc 1 N,
+      ((a : ℝ)⁻¹ * (b : ℝ)⁻¹) / (a.lcm b : ℝ)) ≤ 8 := by
+  rw [lcm_quadratic_eq_totient N (fun d ↦ (d : ℝ)⁻¹)]
+  calc
+    _ ≤ ∑ d ∈ Finset.Icc 1 N, 4 * ((d : ℝ) ^ 2)⁻¹ := by
+      apply Finset.sum_le_sum
+      intro d hd
+      have hd₁ : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr (Finset.mem_Icc.mp hd).1
+      have hd₀ := zero_lt_one.trans_le hd₁
+      let s := ∑ a ∈ (Finset.Icc 1 N).filter (fun a ↦ d ∣ a), (a : ℝ)⁻¹ / a
+      have hs₀ : 0 ≤ s := Finset.sum_nonneg fun a _ ↦
+        div_nonneg (inv_nonneg.mpr (Nat.cast_nonneg a)) (Nat.cast_nonneg a)
+      have hs : s ≤ 2 * ((d : ℝ) ^ 2)⁻¹ := by
+        dsimp only [s]
+        rw [sum_multiples_eq_quotient (Finset.mem_Icc.mp hd).1, mul_comm 2]
+        simp only [Nat.cast_mul, div_eq_mul_inv, ← pow_two, mul_pow, mul_inv_rev]
+        calc
+          _ = ((d : ℝ) ^ 2)⁻¹ * ∑ m ∈ Finset.Icc 1 (N / d), ((m : ℝ) ^ 2)⁻¹ := by
+            rw [Finset.mul_sum]
+            exact Finset.sum_congr rfl fun _ _ ↦ by rw [inv_pow, inv_pow, mul_comm]
+          _ ≤ ((d : ℝ) ^ 2)⁻¹ * ∑ m ∈ Finset.Icc 1 N, ((m : ℝ) ^ 2)⁻¹ :=
+            mul_le_mul_of_nonneg_left
+              (Finset.sum_le_sum_of_subset_of_nonneg
+                (Finset.Icc_subset_Icc_right (Nat.div_le_self N d))
+                (fun _ _ _ ↦ inv_nonneg.mpr (sq_nonneg _))) (inv_nonneg.mpr (sq_nonneg _))
+          _ ≤ _ := mul_le_mul_of_nonneg_left (reciprocalSquareSum_Icc_le_two N hN)
+            (inv_nonneg.mpr (sq_nonneg _))
+      calc
+        _ ≤ (d : ℝ) * (2 * ((d : ℝ) ^ 2)⁻¹) ^ 2 :=
+          mul_le_mul (Nat.cast_le.mpr (Nat.totient_le d)) (pow_le_pow_left₀ hs₀ hs 2)
+            (sq_nonneg _) hd₀.le
+        _ ≤ _ := by
+          have hp : (d : ℝ) ^ 2 ≤ (d : ℝ) ^ 3 := by
+            rw [pow_succ]
+            exact le_mul_of_one_le_right (sq_nonneg _) hd₁
+          calc
+            _ = 4 * ((d : ℝ) ^ 3)⁻¹ := by
+              rw [mul_pow, ← inv_pow, ← pow_mul, show (2 : ℕ) * 2 = 4 by decide,
+                show (2 : ℝ) ^ 2 = 4 by norm_num only, pow_succ ((d : ℝ)⁻¹) 3, inv_pow]
+              calc
+                _ = ((d : ℝ) * (d : ℝ)⁻¹) * (4 * ((d : ℝ) ^ 3)⁻¹) := by ac_rfl
+                _ = _ := by rw [mul_inv_cancel₀ hd₀.ne', one_mul]
+            _ ≤ _ := mul_le_mul_of_nonneg_left (inv_anti₀ (sq_pos_of_pos hd₀) hp)
+              (by norm_num only)
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      exact (mul_le_mul_of_nonneg_left (reciprocalSquareSum_Icc_le_two N hN)
+        (by norm_num only : (0 : ℝ) ≤ 4)).trans_eq (by norm_num only)
+
+/-- Restricting a reciprocal sum to multiples costs the reciprocal of the modulus
+times the unrestricted harmonic sum. -/
+private theorem reciprocal_multiples_le {d N : ℕ} (hd : 0 < d) :
+    (∑ k ∈ (Finset.Icc 1 N).filter (fun k ↦ d ∣ k), (k : ℝ)⁻¹) ≤
+      (d : ℝ)⁻¹ * ∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹ := by
+  rw [sum_multiples_eq_quotient hd, Finset.mul_sum]
+  simp only [Nat.cast_mul, mul_inv_rev, mul_comm (d : ℝ)⁻¹]
+  exact Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.Icc_subset_Icc_right (Nat.div_le_self N d))
+    (fun _ _ _ ↦ mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
+      (inv_nonneg.mpr (Nat.cast_nonneg _)))
+
+/-- The reciprocal-weighted second moment of reciprocal divisor sums costs one
+harmonic factor. Expand the square and sum first over multiples of the least common multiple. -/
+theorem reciprocal_divisor_square_le {N : ℕ} (hN : 0 < N) :
+    (∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹ * (∑ d ∈ k.divisors, (d : ℝ)⁻¹) ^ 2) ≤
+      8 * ∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹ := by
+  let S := Finset.Icc 1 N
+  let f (k : ℕ) := (k : ℝ)⁻¹
+  let H := ∑ k ∈ S, f k
+  have hf (k : ℕ) : 0 ≤ f k := inv_nonneg.mpr (Nat.cast_nonneg k)
+  have hH : 0 ≤ H := Finset.sum_nonneg fun k _ ↦ hf k
+  have hD (k : ℕ) (hk : k ∈ S) : k.divisors = S.filter (fun d ↦ d ∣ k) := by
+    obtain ⟨hk₁, hkN⟩ := Finset.mem_Icc.mp hk
+    ext d
+    simp only [Finset.mem_filter, Nat.mem_divisors]
+    exact ⟨fun hd ↦ ⟨Finset.mem_Icc.mpr
+      ⟨Nat.pos_of_dvd_of_pos hd.1 hk₁, (Nat.le_of_dvd hk₁ hd.1).trans hkN⟩, hd.1⟩,
+      fun hd ↦ ⟨hd.2, Nat.ne_of_gt (show 0 < k from hk₁)⟩⟩
+  have hexpand (k : ℕ) (hk : k ∈ S) :
+      f k * (∑ d ∈ k.divisors, f d) ^ 2 =
+        ∑ a ∈ S, ∑ b ∈ S, if a.lcm b ∣ k then f a * f b * f k else 0 := by
+    rw [hD k hk, Finset.sum_filter, pow_two, Finset.sum_mul, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro a _
+    rw [Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro b _
+    by_cases ha : a ∣ k <;> by_cases hb : b ∣ k <;>
+      simp only [Nat.lcm_dvd_iff, ha, hb, and_self, and_false, false_and, ite_true, ite_false,
+        mul_zero, zero_mul, mul_comm (f k)]
+  calc
+    _ = ∑ k ∈ S, ∑ a ∈ S, ∑ b ∈ S, if a.lcm b ∣ k then f a * f b * f k else 0 :=
+      Finset.sum_congr rfl hexpand
+    _ = ∑ a ∈ S, ∑ b ∈ S, ∑ k ∈ S, if a.lcm b ∣ k then f a * f b * f k else 0 := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+    _ ≤ ∑ a ∈ S, ∑ b ∈ S, (f a * f b / (a.lcm b : ℝ)) * H := by
+      apply Finset.sum_le_sum
+      intro a ha
+      apply Finset.sum_le_sum
+      intro b hb
+      rw [← Finset.sum_filter, ← Finset.mul_sum, div_eq_mul_inv, mul_assoc (f a * f b)]
+      exact mul_le_mul_of_nonneg_left
+        (reciprocal_multiples_le (N := N) (Nat.lcm_pos (Finset.mem_Icc.mp ha).1
+          (Finset.mem_Icc.mp hb).1)) (mul_nonneg (hf a) (hf b))
+    _ ≤ _ := by
+      simp_rw [← Finset.sum_mul]
+      exact mul_le_mul_of_nonneg_right (reciprocal_weighted_lcm_le N hN) hH
+
 /-- The reciprocal divisor mass in the cumulative totient-ratio bound
 is at most four. Expand the divisor count, then enlarge the positive
 pair sum to a rectangle and use the inverse-square harmonic bound. -/

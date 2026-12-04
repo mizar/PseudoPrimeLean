@@ -207,36 +207,38 @@ private theorem jutila_separated_count_of_mass {q : ℕ} [NeZero q] (hq : 1 < q)
     let m := Real.exp (-1) * ((Nat.totient q : ℝ) / q * (Real.log ((R + 1 : ℕ) : ℝ) / 2)) / 2
     ∃ Y : ℝ,
       ∃ U : ℕ,
-        1 ≤ Y ∧
-          Z ≤ U ∧
-            ∀ (ξ : ℕ → ℚ),
-              ξ 1 = 1 →
-                (∀ n : ℕ, 1 < n → n ≤ Z → ∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k = 0) →
-                  (∑ k ∈ Finset.Ioc 0 V, |(ξ k : ℝ)|) ≤ A →
-                    let a (n : ℕ) : ℂ :=
-                      (jutilaWeightSum S (fun k ↦ (k : ℚ)⁻¹) n : ℂ) *
-                        ((∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k : ℚ) : ℂ) *
-                        (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ)
-                    let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
-                    let E (v : ℕ → ℂ) :=
-                      C * (∑ n ∈ Finset.Ioc Z U, ‖realWeightedCoeff v α n‖ ^ 2) +
-                        2 * r ^ 2 *
-                          (C *
-                            ∑ n ∈ Finset.Ioc Z U,
-                              ‖-Complex.I * Real.log n * realWeightedCoeff v α n‖ ^ 2)
-                    ∀ (H : DirichletCharacter ℂ q → Finset ℝ) (β : DirichletCharacter ℂ q → ℝ → ℝ),
-                      (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
-                        (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
-                        (∀ χ,
-                          ∀ t ∈ H χ,
-                            χ.IsPrimitive ∧
-                              χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
-                        r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
-                          2 * E a + 2 * (1 - δ - α) ^ 2 * E (realSlopeCoeff a) := by
+        (Y, U) = jutilaBoxCutoffs q R Z A α δ T ∧
+          1 ≤ Y ∧
+            Z ≤ U ∧
+              ∀ (ξ : ℕ → ℚ),
+                ξ 1 = 1 →
+                  (∀ n : ℕ, 1 < n → n ≤ Z → ∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k = 0) →
+                    (∑ k ∈ Finset.Ioc 0 V, |(ξ k : ℝ)|) ≤ A →
+                      let a (n : ℕ) : ℂ :=
+                        (jutilaWeightSum S (fun k ↦ (k : ℚ)⁻¹) n : ℂ) *
+                          ((∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k : ℚ) : ℂ) *
+                          (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ)
+                      let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
+                      let E (v : ℕ → ℂ) :=
+                        C * (∑ n ∈ Finset.Ioc Z U, ‖realWeightedCoeff v α n‖ ^ 2) +
+                          2 * r ^ 2 *
+                            (C *
+                              ∑ n ∈ Finset.Ioc Z U,
+                                ‖-Complex.I * Real.log n * realWeightedCoeff v α n‖ ^ 2)
+                      ∀ (H : DirichletCharacter ℂ q → Finset ℝ)
+                        (β : DirichletCharacter ℂ q → ℝ → ℝ),
+                        (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
+                          (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
+                          (∀ χ,
+                            ∀ t ∈ H χ,
+                              χ.IsPrimitive ∧
+                                χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
+                          r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
+                            2 * E a + 2 * (1 - δ - α) ^ 2 * E (realSlopeCoeff a) := by
   classical
   intro S m
-  obtain ⟨Y, U, _, hY, hU, hdet⟩ := jutila_box_lower_of_mass hq hR hV hZ hA hα hδ (T := T)
-  refine ⟨Y, U, hY, hU, ?_⟩
+  obtain ⟨Y, U, hcut, hY, hU, hdet⟩ := jutila_box_lower_of_mass hq hR hV hZ hA hα hδ (T := T)
+  refine ⟨Y, U, hcut, hY, hU, ?_⟩
   intro ξ hξ hsmall hξA a C E H β hH hsep hz
   have hpos : 0 ≤ m := by
     have hlog : 0 ≤ Real.log ((R + 1 : ℕ) : ℝ) :=
@@ -326,7 +328,7 @@ public theorem jutila_box_separated_count {q : ℕ} [NeZero q] (hq : 1 < q) {R :
                 r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
                   2 * E a + 2 * (1 - δ - α) ^ 2 * E (realSlopeCoeff a) := by
   intro S m
-  obtain ⟨Y, U, hY, hU, hcount⟩ :=
+  obtain ⟨Y, U, _, hY, hU, hcount⟩ :=
     jutila_separated_count_of_mass hq hR hV hZ (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) hα hδ hαγ
       hT hr
   exact ⟨Y, U, hY, hU, hcount ξ hξ hsmall le_rfl⟩
@@ -822,6 +824,15 @@ private theorem sum_fibers_mul {ι : Type*} {K : Type*} [CommSemiring K] (I : Fi
   intro i hi
   rw [(Finset.mem_filter.mp hi).2]
 
+/-- Grouping a signed coefficient sequence can only decrease its absolute mass. -/
+private theorem grouped_abs_mass_le {ι : Type*} (I : Finset ι) (D : Finset ℕ) (d : ι → ℕ)
+    (b : ι → ℝ) (hd : ∀ i ∈ I, d i ∈ D) :
+    (∑ k ∈ D, |∑ i ∈ I with d i = k, b i|) ≤ ∑ i ∈ I, |b i| := by
+  calc
+    _ ≤ ∑ k ∈ D, ∑ i ∈ I with d i = k, |b i| :=
+      Finset.sum_le_sum fun k _ ↦ Finset.abs_sum_le_sum_abs _ _
+    _ = _ := Finset.sum_fiberwise_of_maps_to hd (fun i ↦ |b i|)
+
 /-- Group both arguments of a finite kernel by divisor, summing the coefficients in each fiber. -/
 private theorem indexed_quadratic_eq {ι : Type*} {K : Type*} [CommSemiring K] (I : Finset ι)
     (D : Finset ℕ) (d : ι → ℕ) (b : ι → K) (hd : ∀ i ∈ I, d i ∈ D) (F : ℕ → ℕ → K) :
@@ -840,6 +851,38 @@ private theorem indexed_quadratic_eq {ι : Type*} {K : Type*} [CommSemiring K] (
     _ = ∑ v ∈ D, B v * (∑ w ∈ D, B w * F v w) :=
       sum_fibers_mul I D d b hd (fun v ↦ ∑ w ∈ D, B w * F v w)
     _ = _ := by simp only [Finset.mul_sum, mul_assoc]
+
+/-- After grouping equal divisor indices, the interval rounding error costs
+the squared absolute mass of the grouped coefficients. -/
+private theorem grouped_square_error {ι : Type*} (I : Finset ι) (M : ℕ) (d : ι → ℕ) (b : ι → ℚ)
+    (hd : ∀ i ∈ I, d i ∈ Finset.Icc 1 M) {Z U : ℕ} (hZU : Z ≤ U) :
+    let D := Finset.Icc 1 M
+    let B (v : ℕ) := ∑ i ∈ I with d i = v, b i
+    |(∑ n ∈ Finset.Ioc Z U, (∑ i ∈ I, if d i ∣ n then b i else 0) ^ 2) -
+          ((U : ℚ) - Z) * ∑ i ∈ I, ∑ j ∈ I, b i * b j / Nat.lcm (d i) (d j)| ≤
+      (∑ v ∈ D, |B v|) ^ 2 := by
+  intro D B
+  rw [divisor_indexed_square_Ioc I d b hZU]
+  let F (v w : ℕ) : ℚ := ((U / Nat.lcm v w : ℕ) : ℚ) - ((Z / Nat.lcm v w : ℕ) : ℚ)
+  have hF := indexed_quadratic_eq I D d b hd F
+  have hL := indexed_quadratic_eq I D d b hd (fun v w ↦ (Nat.lcm v w : ℚ)⁻¹)
+  dsimp only [F] at hF
+  simp only [← div_eq_mul_inv] at hL
+  rw [hF, hL, Finset.mul_sum, ← Finset.sum_sub_distrib, pow_two, Finset.sum_mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun v hv ↦ ?_)
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun w hw ↦ ?_)
+  let k := Nat.lcm v w
+  have hk : 0 < k := Nat.lcm_pos (Finset.mem_Icc.mp hv).1 (Finset.mem_Icc.mp hw).1
+  change |B v * B w * (((U / k : ℕ) : ℚ) - ((Z / k : ℕ) : ℚ)) - ((U : ℚ) - Z) * (B v * B w / k)| ≤ _
+  have he :
+    B v * B w * (((U / k : ℕ) : ℚ) - ((Z / k : ℕ) : ℚ)) - ((U : ℚ) - Z) * (B v * B w / k) =
+      (B v * B w) * (((U / k : ℕ) : ℚ) - ((Z / k : ℕ) : ℚ) - ((U : ℚ) - Z) / k) := by
+    ring
+  rw [he, abs_mul, abs_mul]
+  exact
+    mul_le_of_le_one_right (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+      (interval_multiple_error Z U k hk)
 
 /-- The indexed reciprocal-lcm quadratic form is a totient-weighted sum of squares. First group
 coefficients with the same divisor, then apply the divisor-indexed identity. -/
@@ -1293,8 +1336,8 @@ private theorem weighted_interval_prefix_le (f w : ℕ → ℝ) (Z U : ℕ) (A B
 
 /-- Use the exact smoothing and real-part weights in the joint coefficient energy.
 Partial summation charges the interval rounding error only at the first index. -/
-public theorem jutila_joint_energy_weighted (S : Finset ℕ) (c : ℕ → ℚ) (V : ℕ) (ξ : ℕ → ℚ) {Z U : ℕ}
-    (hZU : Z < U) {α Y : ℝ} (hα : 0 ≤ α) (hY : 0 < Y) :
+private theorem jutila_joint_energy_weighted (S : Finset ℕ) (c : ℕ → ℚ) (V : ℕ) (ξ : ℕ → ℚ)
+    {Z U : ℕ} (hZU : Z < U) {α Y : ℝ} (hα : 0 ≤ α) (hY : 0 < Y) (M : ℕ) :
     let I := (S.sigma (fun r ↦ r.primeFactors.powerset)).product (Finset.Ioc 0 V)
     let d (i : (Σ _ : ℕ, Finset ℕ) × ℕ) := Nat.lcm (∏ p ∈ i.1.2, p) i.2
     let b (i : (Σ _ : ℕ, Finset ℕ) × ℕ) := c i.1.1 * jutilaCorrCoeff i.1.1 1 i.1.2 * ξ i.2
@@ -1302,11 +1345,12 @@ public theorem jutila_joint_energy_weighted (S : Finset ℕ) (c : ℕ → ℚ) (
       (jutilaWeightSum S c n : ℂ) * ((∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k : ℚ) : ℂ) *
         (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ)
     let w (n : ℕ) := (n : ℝ) ^ (-2 * α) * Real.exp (-2 * ((n : ℝ) / Y))
-    (∑ n ∈ Finset.Ioc Z U, ‖realWeightedCoeff a α n‖ ^ 2) ≤
-      (∑ i ∈ I, ∑ j ∈ I, (b i : ℝ) * (b j : ℝ) / Nat.lcm (d i) (d j)) *
-          (∑ n ∈ Finset.Ioc Z U, w n) +
-        (∑ i ∈ I, |(b i : ℝ)|) ^ 2 * w (Z + 1) := by
-  intro I d b a w
+    (∀ i ∈ I, d i ∈ Finset.Icc 1 M) →
+      (∑ n ∈ Finset.Ioc Z U, ‖realWeightedCoeff a α n‖ ^ 2) ≤
+        (∑ i ∈ I, ∑ j ∈ I, (b i : ℝ) * (b j : ℝ) / Nat.lcm (d i) (d j)) *
+            (∑ n ∈ Finset.Ioc Z U, w n) +
+          (∑ k ∈ Finset.Icc 1 M, |∑ i ∈ I with d i = k, (b i : ℝ)|) ^ 2 * w (Z + 1) := by
+  intro I d b a w hd
   let u (n : ℕ) : ℚ := jutilaWeightSum S c n * ∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k
   let f (n : ℕ) : ℝ := ((u n : ℝ) ^ 2)
   have hcoef (n : ℕ) (hn : Z < n) : ‖realWeightedCoeff a α n‖ ^ 2 = f n * w n := by
@@ -1337,11 +1381,36 @@ public theorem jutila_joint_energy_weighted (S : Finset ℕ) (c : ℕ → ℚ) (
       · intro n
         exact mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _) (Real.exp_pos _).le
       · intro n hn
-        have he := jutila_joint_square_error S c V ξ hn.le
+        have he := grouped_square_error I M d b hd hn.le
+        dsimp only at he
+        rw [divisor_indexed_square_Ioc I d b hn.le, ← jutila_joint_square_eq S c V ξ hn.le] at he
         have hb := sub_le_iff_le_add.mp ((le_abs_self _).trans he)
         have hb' := (Rat.cast_le (K := ℝ)).mpr (hb.trans_eq (add_comm _ _))
         simpa only [I, d, b, u, f, Rat.cast_sum, Rat.cast_add, Rat.cast_sub, Rat.cast_mul,
           Rat.cast_div, Rat.cast_natCast, Rat.cast_abs, Rat.cast_pow, mul_comm] using hb'
+
+/-- Each joint divisor index is positive and at most the product of the cutoffs. -/
+private theorem jutila_divisor_index_mem {S : Finset ℕ} {R V : ℕ}
+    (hS : S ⊆ (Finset.Icc 1 R).filter Squarefree) (i : (Σ _ : ℕ, Finset ℕ) × ℕ)
+    (hi : i ∈ (S.sigma (fun r ↦ r.primeFactors.powerset)).product (Finset.Ioc 0 V)) :
+    (∏ p ∈ i.1.2, p).lcm i.2 ∈ Finset.Icc 1 (R * V) := by
+  obtain ⟨hi₁, hi₂⟩ := Finset.mem_product.mp hi
+  obtain ⟨hr, hW⟩ := Finset.mem_sigma.mp hi₁
+  obtain ⟨hrR, hsq⟩ := Finset.mem_filter.mp (hS hr)
+  have hW' := Finset.mem_powerset.mp hW
+  have hprod : 0 < ∏ p ∈ i.1.2, p :=
+    Finset.prod_pos fun p hp ↦ (Nat.prime_of_mem_primeFactors (hW' hp)).pos
+  have hdiv : (∏ p ∈ i.1.2, p) ∣ i.1.1 := by
+    rw [← Nat.prod_primeFactors_of_squarefree hsq]
+    exact Finset.prod_dvd_prod_of_subset _ _ id hW'
+  have hprodR : (∏ p ∈ i.1.2, p) ≤ R :=
+    (Nat.le_of_dvd (Finset.mem_Icc.mp hrR).1 hdiv).trans (Finset.mem_Icc.mp hrR).2
+  have hi₂' := Finset.mem_Ioc.mp hi₂
+  exact
+    Finset.mem_Icc.mpr
+      ⟨Nat.lcm_pos hprod hi₂'.1,
+        (Nat.le_of_dvd (Nat.mul_pos hprod hi₂'.1) (Nat.lcm_dvd_mul _ _)).trans
+          (Nat.mul_le_mul hprodR hi₂'.2)⟩
 
 /-- Diagonalize the joint detector energy. Auxiliary moduli at most `R` give divisor indices at
 most `R * V`. The totient main term is multiplied by the sum of exact squared weights. -/
@@ -1359,47 +1428,421 @@ public theorem jutila_joint_energy_totient_le {S : Finset ℕ} {R : ℕ}
       (∑ k ∈ Finset.Icc 1 (R * V),
             (k.totient : ℝ) * (∑ i ∈ I with k ∣ d i, (b i : ℝ) / (d i : ℝ)) ^ 2) *
           (∑ n ∈ Finset.Ioc Z U, w n) +
-        (∑ i ∈ I, |(b i : ℝ)|) ^ 2 * w (Z + 1) := by
+        (∑ k ∈ Finset.Icc 1 (R * V), |∑ i ∈ I with d i = k, (b i : ℝ)|) ^ 2 * w (Z + 1) := by
   intro I d b a w
   rcases eq_or_lt_of_le hZU with rfl | hlt
   · simp only [Finset.Ioc_self, Finset.sum_empty, mul_zero, zero_add]
     dsimp only [w, jutilaSmoothSq]
     positivity
-  have hd (i : (Σ _ : ℕ, Finset ℕ) × ℕ) (hi : i ∈ I) : d i ∈ Finset.Icc 1 (R * V) := by
-    obtain ⟨hi₁, hi₂⟩ := Finset.mem_product.mp hi
-    obtain ⟨hr, hW⟩ := Finset.mem_sigma.mp hi₁
-    obtain ⟨hrR, hsq⟩ := Finset.mem_filter.mp (hS hr)
-    have hW' := Finset.mem_powerset.mp hW
-    have hprod : 0 < ∏ p ∈ i.1.2, p :=
-      Finset.prod_pos fun p hp ↦ (Nat.prime_of_mem_primeFactors (hW' hp)).pos
-    have hdiv : (∏ p ∈ i.1.2, p) ∣ i.1.1 := by
-      rw [← Nat.prod_primeFactors_of_squarefree hsq]
-      exact Finset.prod_dvd_prod_of_subset _ _ id hW'
-    have hprodR : (∏ p ∈ i.1.2, p) ≤ R :=
-      (Nat.le_of_dvd (Finset.mem_Icc.mp hrR).1 hdiv).trans (Finset.mem_Icc.mp hrR).2
-    have hi₂' := Finset.mem_Ioc.mp hi₂
-    exact
-      Finset.mem_Icc.mpr
-        ⟨Nat.lcm_pos hprod hi₂'.1,
-          (Nat.le_of_dvd (Nat.mul_pos hprod hi₂'.1) (Nat.lcm_dvd_mul _ _)).trans
-            (Nat.mul_le_mul hprodR hi₂'.2)⟩
+  have hd : ∀ i ∈ I, d i ∈ Finset.Icc 1 (R * V) := jutila_divisor_index_mem hS
   have he := indexed_lcm_eq_totient I (R * V) d (fun i ↦ (b i : ℝ)) hd
-  have h := jutila_joint_energy_weighted S c V ξ hlt hα hY
+  have h := jutila_joint_energy_weighted S c V ξ hlt hα hY (R * V) hd
   change
     (∑ n ∈ Finset.Ioc Z U, ‖realWeightedCoeff a α n‖ ^ 2) ≤
       (∑ i ∈ I, ∑ j ∈ I, (b i : ℝ) * (b j : ℝ) / Nat.lcm (d i) (d j)) *
           (∑ n ∈ Finset.Ioc Z U, w n) +
-        (∑ i ∈ I, |(b i : ℝ)|) ^ 2 * w (Z + 1) at h
+        (∑ k ∈ Finset.Icc 1 (R * V), |∑ i ∈ I with d i = k, (b i : ℝ)|) ^ 2 * w (Z + 1) at h
   rwa [he] at h
+
+/-- The signed joint coefficient at one common divisor index, before taking
+the absolute value in the rounding estimate. -/
+@[expose]
+public noncomputable def jutilaGroupedCoeff (S : Finset ℕ) (c : ℕ → ℚ) (V : ℕ) (w : ℕ → ℝ) (k : ℕ) :
+    ℝ :=
+  let I := (S.sigma (fun r ↦ r.primeFactors.powerset)).product (Finset.Ioc 0 V)
+  ∑ i ∈ I with (∏ p ∈ i.1.2, p).lcm i.2 = k, (c i.1.1 * jutilaCorrCoeff i.1.1 1 i.1.2 : ℚ) * w i.2
+
+/-- Expand the detector coefficient into its signed grouped divisor indicators.
+The joint divisor indices are bounded by the product of the cutoffs. -/
+public theorem jutila_grouped_coeff_expand {S : Finset ℕ} {R V n : ℕ}
+    (hS : S ⊆ (Finset.Icc 1 R).filter Squarefree) (hn : 0 < n) (c : ℕ → ℚ) (w : ℕ → ℝ) :
+    (∑ k ∈ Finset.Icc 1 (R * V) with k ∣ n, jutilaGroupedCoeff S c V w k) =
+      (jutilaWeightSum S c n : ℝ) * ∑ d ∈ n.divisors ∩ Finset.Ioc 0 V, w d := by
+  let I := (S.sigma (fun r ↦ r.primeFactors.powerset)).product (Finset.Ioc 0 V)
+  let d (i : (Σ _ : ℕ, Finset ℕ) × ℕ) := (∏ p ∈ i.1.2, p).lcm i.2
+  let b (i : (Σ _ : ℕ, Finset ℕ) × ℕ) : ℝ := (c i.1.1 * jutilaCorrCoeff i.1.1 1 i.1.2 : ℚ) * w i.2
+  let f (k : ℕ) : ℝ := if k ∣ n then 1 else 0
+  have he := sum_fibers_mul I (Finset.Icc 1 (R * V)) d b (jutila_divisor_index_mem hS) f
+  have hf (x : ℝ) (k : ℕ) : x * f k = if k ∣ n then x else 0 := by
+    simp only [f, mul_ite, mul_one, mul_zero]
+  simp only [hf, ← Finset.sum_filter] at he
+  change (∑ k ∈ Finset.Icc 1 (R * V) with k ∣ n, ∑ i ∈ I with d i = k, b i) = _
+  rw [← he]
+  have hi : n.divisors ∩ Finset.Ioc 0 V = (Finset.Ioc 0 V).filter (fun k ↦ k ∣ n) := by
+    ext k
+    rw [Finset.mem_inter, Finset.mem_filter, Nat.mem_divisors]
+    exact ⟨fun h ↦ ⟨h.2, h.1.1⟩, fun h ↦ ⟨⟨h.2, hn.ne'⟩, h.1⟩⟩
+  have hw (r : ℕ) :
+    (jutilaWeight r n : ℝ) =
+      ∑ W ∈ r.primeFactors.powerset,
+        if (∏ p ∈ W, p) ∣ n then (jutilaCorrCoeff r 1 W : ℝ) else 0 := by
+    have h :
+      jutilaWeight r n =
+        ∑ W ∈ r.primeFactors.powerset, if (∏ p ∈ W, p) ∣ n then jutilaCorrCoeff r 1 W else 0 := by
+      simpa only [jutilaWeight_one, mul_one, Nat.primeFactors_one, Finset.union_empty] using
+        jutila_correlation_expand r 1 hn.ne'
+    rw [h, Rat.cast_sum]
+    apply Finset.sum_congr rfl
+    intro W _
+    by_cases hW : (∏ p ∈ W, p) ∣ n <;> simp only [hW, ite_true, ite_false, Rat.cast_zero]
+  dsimp only [I, d, b]
+  rw [hi, Finset.sum_filter, Finset.product_eq_sprod, Finset.sum_product, Finset.sum_sigma,
+    jutilaWeightSum_eq_sum, Rat.cast_sum, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro r _
+  rw [Rat.cast_mul, hw, Finset.mul_sum (s := r.primeFactors.powerset), Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro W _
+  rw [Finset.sum_filter, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases hW : (∏ p ∈ W, p) ∣ n <;> by_cases hk : k ∣ n <;>
+    simp only [Nat.lcm_dvd_iff, hW, hk, and_self, false_and, and_false, ite_true, ite_false,
+      Rat.cast_mul, zero_mul, mul_zero]
+
+/-- Below the joint divisor bound, the grouped expansion runs over the whole
+divisor set of the detector index. -/
+public theorem jutila_grouped_coeff_sum {S : Finset ℕ} {R V n : ℕ}
+    (hS : S ⊆ (Finset.Icc 1 R).filter Squarefree) (hn : 0 < n) (hnM : n ≤ R * V) (c : ℕ → ℚ)
+    (w : ℕ → ℝ) :
+    (∑ k ∈ n.divisors, jutilaGroupedCoeff S c V w k) =
+      (jutilaWeightSum S c n : ℝ) * ∑ d ∈ n.divisors ∩ Finset.Ioc 0 V, w d := by
+  have hD : (Finset.Icc 1 (R * V)).filter (fun k ↦ k ∣ n) = n.divisors := by
+    ext k
+    constructor
+    · intro hk
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hk).2, hn.ne'⟩
+    · intro hk
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hk, (Nat.divisor_le hk).trans hnM⟩,
+            Nat.dvd_of_mem_divisors hk⟩
+  simpa only [hD] using jutila_grouped_coeff_expand (V := V) hS hn c w
+
+/-- Signed discrepancy between the weighted sum over multiples and its density
+prediction on the same interval. The sign is retained for the joint quadratic form. -/
+@[expose]
+public noncomputable def jutilaMultipleError (Z U : ℕ) (w : ℕ → ℝ) (d : ℕ) : ℝ :=
+  (∑ n ∈ Finset.Ioc Z U with d ∣ n, w n) - (∑ n ∈ Finset.Ioc Z U, w n) / (d : ℝ)
+
+/-- Above the top endpoint there are no positive multiples in the interval.
+The signed discrepancy is precisely the negative density prediction. -/
+public theorem jutila_multiple_error_of_gt {Z U d : ℕ} (h : U < d) (w : ℕ → ℝ) :
+    jutilaMultipleError Z U w d = -((∑ n ∈ Finset.Ioc Z U, w n) / (d : ℝ)) := by
+  unfold jutilaMultipleError
+  have he : (Finset.Ioc Z U).filter (fun n ↦ d ∣ n) = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro n hn
+    obtain ⟨hnI, hd⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hn₀, hnU⟩ := Finset.mem_Ioc.mp hnI
+    exact (not_lt_of_ge ((Nat.le_of_dvd ((Nat.zero_le Z).trans_lt hn₀) hd).trans hnU)) h
+  rw [he, Finset.sum_empty, zero_sub]
+
+/-- Expand the weighted second moment of divisor indicators into the totient
+main term and the signed weighted discrepancy over pairs of divisor indices. -/
+public theorem jutila_weighted_divisor_square_eq (M Z U : ℕ) (B w : ℕ → ℝ) :
+    let D := Finset.Icc 1 M
+    (∑ n ∈ Finset.Ioc Z U, (∑ k ∈ D with k ∣ n, B k) ^ 2 * w n) =
+      (∑ k ∈ D, (k.totient : ℝ) * (∑ d ∈ D with k ∣ d, B d / (d : ℝ)) ^ 2) *
+          (∑ n ∈ Finset.Ioc Z U, w n) +
+        ∑ v ∈ D, ∑ t ∈ D, B v * B t * jutilaMultipleError Z U w (v.lcm t) := by
+  intro D
+  let N := Finset.Ioc Z U
+  let L := ∑ n ∈ N, w n
+  calc
+    _ = ∑ n ∈ N, ∑ v ∈ D, ∑ t ∈ D, if v.lcm t ∣ n then (B v * B t) * w n else 0 := by
+      apply Finset.sum_congr rfl
+      intro n _
+      rw [Finset.sum_filter, pow_two, Finset.sum_mul_sum, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro v _
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro t _
+      by_cases hv : v ∣ n <;> by_cases ht : t ∣ n <;>
+        simp only [Nat.lcm_dvd_iff, hv, ht, and_self, false_and, and_false, ite_true, ite_false,
+          zero_mul, mul_zero]
+    _ = ∑ v ∈ D, ∑ t ∈ D, B v * B t * (L / (v.lcm t : ℝ) + jutilaMultipleError Z U w (v.lcm t)) :=
+      by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro v _
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro t _
+      rw [← Finset.sum_filter, ← Finset.mul_sum]
+      congr 1
+      dsimp only [L, N, jutilaMultipleError]
+      exact (add_sub_cancel _ _).symm
+    _ = _ := by
+      simp only [mul_add, Finset.sum_add_distrib]
+      congr 1
+      rw [← Arithmetic.lcm_quadratic_eq_totient]
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro v _
+      rw [Finset.sum_mul]
+      exact
+        Finset.sum_congr rfl fun _ _ ↦ by
+          rw [div_eq_mul_inv, div_eq_mul_inv]; ring
+
+/-- Reindex the weighted multiples by their quotient. This removes all
+divisibility tests from the signed discrepancy at a fixed modulus. -/
+public theorem jutila_multiple_error_eq_quotient (Z U : ℕ) {d : ℕ} (hd : 0 < d) (w : ℕ → ℝ) :
+    jutilaMultipleError Z U w d =
+      (∑ n ∈ Finset.Ioc (Z / d) (U / d), w (n * d)) - (∑ n ∈ Finset.Ioc Z U, w n) / (d : ℝ) := by
+  unfold jutilaMultipleError
+  congr 1
+  symm
+  refine Finset.sum_bij (fun n _ ↦ n * d) ?_ ?_ ?_ (fun _ _ ↦ rfl)
+  · intro n hn
+    obtain ⟨hnZ, hnU⟩ := Finset.mem_Ioc.mp hn
+    exact
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_Ioc.mpr ⟨(Nat.div_lt_iff_lt_mul hd).mp hnZ, (Nat.le_div_iff_mul_le hd).mp hnU⟩,
+          dvd_mul_left d n⟩
+  · intro a _ b _ h
+    exact Nat.eq_of_mul_eq_mul_right hd h
+  · intro n hn
+    obtain ⟨hnI, hnd⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hnZ, hnU⟩ := Finset.mem_Ioc.mp hnI
+    refine ⟨n / d, Finset.mem_Ioc.mpr ⟨?_, Nat.div_le_div_right hnU⟩, Nat.div_mul_cancel hnd⟩
+    apply (Nat.div_lt_iff_lt_mul hd).mpr
+    rwa [Nat.div_mul_cancel hnd]
+
+/-- The exact energy involves only pairs whose least common multiple occurs
+below the upper cutoff. On that support the signed error is combined with the density term. -/
+public theorem jutila_weighted_square_truncated (M Z U : ℕ) (B w : ℕ → ℝ) :
+    let D := Finset.Icc 1 M
+    let L := ∑ n ∈ Finset.Ioc Z U, w n
+    (∑ n ∈ Finset.Ioc Z U, (∑ k ∈ D with k ∣ n, B k) ^ 2 * w n) =
+      ∑ v ∈ D,
+        ∑ t ∈ D with v.lcm t ≤ U,
+          B v * B t * (L / (v.lcm t : ℝ) + jutilaMultipleError Z U w (v.lcm t)) := by
+  intro D L
+  rw [jutila_weighted_divisor_square_eq, ← Arithmetic.lcm_quadratic_eq_totient]
+  rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro v _
+  rw [Finset.sum_mul, ← Finset.sum_add_distrib, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro t _
+  by_cases ht : v.lcm t ≤ U
+  · rw [ite_eq_left ht]
+    simp only [div_eq_mul_inv]
+    ring
+  · rw [ite_eq_right ht, jutila_multiple_error_of_gt (Nat.lt_of_not_ge ht)]
+    simp only [div_eq_mul_inv]
+    ring
+
+/-- Signed coefficient of a least common multiple in the square of a divisor sum.
+Both copies of the original coefficients are combined before weighting by the modulus. -/
+@[expose]
+public noncomputable def jutilaLcmSquareCoeff (M : ℕ) (B : ℕ → ℝ) (d : ℕ) : ℝ :=
+  ∑ p ∈ ((Finset.Icc 1 M).product (Finset.Icc 1 M)).filter (fun p ↦ p.1.lcm p.2 = d), B p.1 * B p.2
+
+/-- Group the truncated moment by one least common multiple. Quotient sums retain
+all cancellation between pairs with that same least common multiple. -/
+public theorem jutila_weighted_square_by_lcm (M Z U : ℕ) (B w : ℕ → ℝ) :
+    let D := Finset.Icc 1 M
+    (∑ n ∈ Finset.Ioc Z U, (∑ k ∈ D with k ∣ n, B k) ^ 2 * w n) =
+      ∑ d ∈ Finset.Icc 1 U,
+        jutilaLcmSquareCoeff M B d * (∑ n ∈ Finset.Ioc (Z / d) (U / d), w (n * d)) := by
+  intro D
+  let I := (D.product D).filter (fun p ↦ p.1.lcm p.2 ≤ U)
+  let f (p : ℕ × ℕ) := p.1.lcm p.2
+  let b (p : ℕ × ℕ) := B p.1 * B p.2
+  let g (d : ℕ) := ∑ n ∈ Finset.Ioc (Z / d) (U / d), w (n * d)
+  have hI (p : ℕ × ℕ) (hp : p ∈ I) : f p ∈ Finset.Icc 1 U := by
+    obtain ⟨hD, hU⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hv, ht⟩ := Finset.mem_product.mp hD
+    exact Finset.mem_Icc.mpr ⟨Nat.lcm_pos (Finset.mem_Icc.mp hv).1 (Finset.mem_Icc.mp ht).1, hU⟩
+  calc
+    _ = ∑ v ∈ D, ∑ t ∈ D with v.lcm t ≤ U, B v * B t * g (v.lcm t) := by
+      rw [jutila_weighted_square_truncated M Z U B w]
+      apply Finset.sum_congr rfl
+      intro v hv
+      apply Finset.sum_congr rfl
+      intro t ht
+      have htD := (Finset.mem_filter.mp ht).1
+      rw [jutila_multiple_error_eq_quotient Z U
+          (Nat.lcm_pos (Finset.mem_Icc.mp hv).1 (Finset.mem_Icc.mp htD).1),
+        add_sub_cancel]
+    _ = ∑ p ∈ I, b p * g (f p) := by
+      dsimp only [I, b, f]
+      simp only [Finset.sum_filter, Finset.product_eq_sprod, Finset.sum_product]
+    _ = _ := by
+      rw [sum_fibers_mul I (Finset.Icc 1 U) f b hI g]
+      apply Finset.sum_congr rfl
+      intro d hd
+      congr 1
+      have he : I.filter (fun p ↦ f p = d) = (D.product D).filter (fun p ↦ f p = d) := by
+        ext p
+        simp only [I, f, Finset.mem_filter]
+        exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, h.2.symm ▸ (Finset.mem_Icc.mp hd).2⟩, h.2⟩⟩
+      rw [he]
+      rfl
+
+/-- Rewrite the signed energy on the right of the separated-zero estimate
+as one sum over the moduli that have a positive multiple below the upper cutoff. -/
+public theorem jutila_signed_energy_by_lcm (M Z U : ℕ) (B W : ℕ → ℝ) :
+    let D := Finset.Icc 1 M
+    (∑ k ∈ D, (k.totient : ℝ) * (∑ d ∈ D with k ∣ d, B d / (d : ℝ)) ^ 2) *
+          (∑ n ∈ Finset.Ioc Z U, W n) +
+        (∑ v ∈ D, ∑ t ∈ D, B v * B t * jutilaMultipleError Z U W (v.lcm t)) =
+      ∑ d ∈ Finset.Icc 1 U,
+        jutilaLcmSquareCoeff M B d * (∑ n ∈ Finset.Ioc (Z / d) (U / d), W (n * d)) :=
+  (jutila_weighted_divisor_square_eq M Z U B W).symm.trans (jutila_weighted_square_by_lcm M Z U B W)
+
+/-- Express the real-weight detector energy as the totient main term plus the
+signed rounding term, without estimating the two-variable discrepancy by absolute mass. -/
+public theorem jutila_detector_energy_signed_eq {S : Finset ℕ} {R : ℕ}
+    (hS : S ⊆ (Finset.Icc 1 R).filter Squarefree) (c : ℕ → ℚ) (V Z U : ℕ) (w : ℕ → ℝ) (α Y : ℝ) :
+    let D := Finset.Icc 1 (R * V)
+    let B := jutilaGroupedCoeff S c V w
+    let W := jutilaSmoothSq α Y
+    (∑ n ∈ Finset.Ioc Z U,
+        ((jutilaWeightSum S c n : ℝ) * ∑ d ∈ n.divisors ∩ Finset.Ioc 0 V, w d) ^ 2 * W n) =
+      (∑ k ∈ D, (k.totient : ℝ) * (∑ d ∈ D with k ∣ d, B d / (d : ℝ)) ^ 2) *
+          (∑ n ∈ Finset.Ioc Z U, W n) +
+        ∑ v ∈ D, ∑ t ∈ D, B v * B t * jutilaMultipleError Z U W (v.lcm t) := by
+  intro D B W
+  calc
+    _ = ∑ n ∈ Finset.Ioc Z U, (∑ k ∈ D with k ∣ n, B k) ^ 2 * W n := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      have hn₀ := (Nat.zero_le Z).trans_lt (Finset.mem_Ioc.mp hn).1
+      rw [jutila_grouped_coeff_expand hS hn₀ c w]
+    _ = _ := jutila_weighted_divisor_square_eq (R * V) Z U B W
+
+/-- Initial divisor cancellation forces each grouped coefficient through the
+lower cutoff to be the Möbius value times the detector's coefficient at one. -/
+public theorem jutila_grouped_coeff_initial {S : Finset ℕ} {R V Z : ℕ}
+    (hS : S ⊆ (Finset.Icc 1 R).filter Squarefree) (hZ : Z ≤ R * V) (hV : 1 ≤ V) (c : ℕ → ℚ)
+    (w : ℕ → ℝ) (h1 : w 1 = 1)
+    (hsmall : ∀ n, 1 < n → n ≤ Z → ∑ d ∈ n.divisors ∩ Finset.Ioc 0 V, w d = 0) {k : ℕ} (hk : 0 < k)
+    (hkZ : k ≤ Z) :
+    jutilaGroupedCoeff S c V w k = (ArithmeticFunction.moebius k : ℝ) * (∑ r ∈ S, (c r : ℝ)) := by
+  let B := jutilaGroupedCoeff S c V w
+  let A := ∑ r ∈ S, (c r : ℝ)
+  let f (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ) * A
+  have hsum (n : ℕ) (hn : 0 < n) (hnZ : n ≤ Z) :
+    (∑ d ∈ n.divisors, B d) = ∑ d ∈ n.divisors, f d := by
+    have hμ :=
+      congrArg (fun a : ArithmeticFunction ℝ ↦ a n)
+        (ArithmeticFunction.coe_zeta_mul_coe_moebius (R := ℝ))
+    rw [ArithmeticFunction.coe_zeta_mul_apply, ArithmeticFunction.one_apply] at hμ
+    change (∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ)) = (if n = 1 then 1 else 0) at hμ
+    dsimp only [f]
+    rw [← Finset.sum_mul, hμ, jutila_grouped_coeff_sum hS hn (hnZ.trans hZ)]
+    by_cases h : n = 1
+    · subst n
+      have hi : (1 : ℕ).divisors ∩ Finset.Ioc 0 V = {1} := by
+        rw [Nat.divisors_one, Finset.singleton_inter_of_mem (Finset.mem_Ioc.mpr ⟨Nat.one_pos, hV⟩)]
+      rw [hi, Finset.sum_singleton, h1, mul_one, ite_eq_left rfl, one_mul, jutilaWeightSum_eq_sum,
+        Rat.cast_sum]
+      simp only [A, jutilaWeight_at_one, mul_one]
+    · rw [hsmall n (lt_of_le_of_ne hn (Ne.symm h)) hnZ, mul_zero, ite_eq_right h, zero_mul]
+  change B k = f k
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    have hmem : k ∈ k.divisors := Nat.mem_divisors.mpr ⟨dvd_rfl, hk.ne'⟩
+    have he : (∑ d ∈ k.divisors.erase k, B d) = ∑ d ∈ k.divisors.erase k, f d := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      obtain ⟨hdne, hdmem⟩ := Finset.mem_erase.mp hd
+      have hdle := Nat.divisor_le hdmem
+      exact ih d (lt_of_le_of_ne hdle hdne) (Nat.pos_of_mem_divisors hdmem) (hdle.trans hkZ)
+    have ht := hsum k hk hkZ
+    rw [← Finset.sum_erase_add _ B hmem, ← Finset.sum_erase_add _ f hmem, he] at ht
+    exact add_left_cancel ht
+
+/-- Absolute mass after grouping the signed joint coefficients by their divisor index.
+Real cutoff weights allow the same expression before and after rational approximation. -/
+@[expose]
+public noncomputable def jutilaGroupedMass (S : Finset ℕ) (c : ℕ → ℚ) (M V : ℕ) (w : ℕ → ℝ) : ℝ :=
+  ∑ k ∈ Finset.Icc 1 M, |jutilaGroupedCoeff S c V w k|
+
+/-- The initial squarefree indices give a lower bound for the grouped absolute
+mass. Cancellation in the divisor sum does not remove these absolute values. -/
+public theorem jutila_grouped_graham_mass_ge {S : Finset ℕ} {R V Z : ℕ}
+    (hS : S ⊆ (Finset.Icc 1 R).filter Squarefree) (hR : 1 ≤ R) (hZ : 1 ≤ Z) (hZV : Z < V)
+    (c : ℕ → ℚ) :
+    let w (d : ℕ) := Arithmetic.grahamWeight Z V d / Real.log ((V : ℝ) / Z)
+    (((Finset.Icc 1 Z).filter Squarefree).card : ℝ) * |∑ r ∈ S, (c r : ℝ)| ≤
+      jutilaGroupedMass S c (R * V) V w := by
+  intro w
+  have hL : 0 < Real.log ((V : ℝ) / Z) :=
+    Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hZ)).mpr (Nat.cast_lt.mpr hZV))
+  have hV : 1 ≤ V := hZ.trans hZV.le
+  have hZ' : Z ≤ R * V := hZV.le.trans (Nat.le_mul_of_pos_left V hR)
+  have hw₁ : w 1 = 1 := by
+    dsimp only [w]
+    rw [Arithmetic.grahamWeight_of_le Nat.one_pos hZ hZV.le, ArithmeticFunction.moebius_apply_one,
+      Int.cast_one, one_mul, div_self hL.ne']
+  have hsmall (n : ℕ) (hn : 1 < n) (hnZ : n ≤ Z) : ∑ d ∈ n.divisors ∩ Finset.Ioc 0 V, w d = 0 := by
+    have hi : n.divisors ∩ Finset.Ioc 0 V = n.divisors :=
+      Finset.inter_eq_left.mpr fun d hd ↦
+        Finset.mem_Ioc.mpr
+          ⟨Nat.pos_of_mem_divisors hd, (Nat.divisor_le hd).trans (hnZ.trans hZV.le)⟩
+    rw [hi]
+    dsimp only [w]
+    rw [← Finset.sum_div, Arithmetic.sum_grahamWeight_eq_zero hn hnZ hZV.le, zero_div]
+  calc
+    _ = ∑ k ∈ (Finset.Icc 1 Z).filter Squarefree, |jutilaGroupedCoeff S c V w k| := by
+      rw [← nsmul_eq_mul, ← Finset.sum_const]
+      apply Finset.sum_congr rfl
+      intro k hk
+      obtain ⟨hkI, hkS⟩ := Finset.mem_filter.mp hk
+      obtain ⟨hk₀, hkZ⟩ := Finset.mem_Icc.mp hkI
+      rw [jutila_grouped_coeff_initial hS hZ' hV c w hw₁ hsmall hk₀ hkZ, abs_mul, ← Int.cast_abs,
+        ArithmeticFunction.abs_moebius_eq_one_of_squarefree hkS, Int.cast_one, one_mul]
+    _ ≤ _ :=
+      Finset.sum_le_sum_of_subset_of_nonneg
+        ((Finset.filter_subset _ _).trans (Finset.Icc_subset_Icc_right hZ'))
+        (fun _ _ _ ↦ abs_nonneg _)
+
+/-- Perturbing each cutoff weight by at most epsilon changes the grouped mass
+by at most epsilon times the absolute mass of the fixed joint coefficient kernel. -/
+private theorem jutila_grouped_mass_perturb (S : Finset ℕ) (c : ℕ → ℚ) (M V : ℕ) (u w : ℕ → ℝ)
+    {ε : ℝ} (h : ∀ d ∈ Finset.Ioc 0 V, |u d - w d| ≤ ε) :
+    jutilaGroupedMass S c M V u ≤
+      jutilaGroupedMass S c M V w +
+        ε *
+          ∑ k ∈ Finset.Icc 1 M,
+            ∑ i ∈ (S.sigma (fun r ↦ r.primeFactors.powerset)).product (Finset.Ioc 0 V) with
+              (∏ p ∈ i.1.2, p).lcm i.2 = k,
+              |((c i.1.1 * jutilaCorrCoeff i.1.1 1 i.1.2 : ℚ) : ℝ)| := by
+  dsimp only [jutilaGroupedMass, jutilaGroupedCoeff]
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro k _
+  let J :=
+    ((S.sigma (fun r ↦ r.primeFactors.powerset)).product (Finset.Ioc 0 V)).filter
+      (fun i ↦ (∏ p ∈ i.1.2, p).lcm i.2 = k)
+  let a (i : (Σ _ : ℕ, Finset ℕ) × ℕ) : ℝ := (c i.1.1 * jutilaCorrCoeff i.1.1 1 i.1.2 : ℚ)
+  let A := ∑ i ∈ J, a i * u i.2
+  let B := ∑ i ∈ J, a i * w i.2
+  change |A| ≤ |B| + ε * ∑ i ∈ J, |a i|
+  have ht := abs_add_le B (A - B)
+  rw [add_sub_cancel] at ht
+  refine ht.trans (add_le_add le_rfl ?_)
+  dsimp only [A, B]
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi ↦ ?_)
+  rw [← mul_sub, abs_mul, mul_comm ε]
+  exact
+    mul_le_mul_of_nonneg_left (h _ (Finset.mem_product.mp (Finset.mem_filter.mp hi).1).2)
+      (abs_nonneg _)
 
 /-- The absolute mass in the interval rounding error factors into the cutoff weights
 and an auxiliary modulus sum with one factor `1 + p` for each prime of the modulus. -/
-private theorem jutila_rounding_mass_eq (S : Finset ℕ) (V : ℕ) (c ξ : ℕ → ℚ) :
+private theorem jutila_rounding_mass_eq (S : Finset ℕ) (V : ℕ) (c : ℕ → ℚ) (w : ℕ → ℝ) :
     let I := (S.sigma (fun r ↦ r.primeFactors.powerset)).product (Finset.Ioc 0 V)
-    let b (i : (Σ _ : ℕ, Finset ℕ) × ℕ) := c i.1.1 * jutilaCorrCoeff i.1.1 1 i.1.2 * ξ i.2
-    (∑ i ∈ I, |(b i : ℝ)|) =
+    let b (i : (Σ _ : ℕ, Finset ℕ) × ℕ) : ℝ := (c i.1.1 * jutilaCorrCoeff i.1.1 1 i.1.2 : ℚ) * w i.2
+    (∑ i ∈ I, |b i|) =
       (∑ r ∈ S, |(c r : ℝ)| * ∏ p ∈ r.primeFactors, (1 + (p : ℝ))) *
-        (∑ d ∈ Finset.Ioc 0 V, |(ξ d : ℝ)|) := by
+        (∑ d ∈ Finset.Ioc 0 V, |w d|) := by
   intro I b
   simp only [I, Finset.product_eq_sprod, Finset.sum_product, Finset.sum_sigma, b, Rat.cast_mul,
     abs_mul, ← Finset.mul_sum]
@@ -1407,7 +1850,7 @@ private theorem jutila_rounding_mass_eq (S : Finset ℕ) (V : ℕ) (c ξ : ℕ �
   apply Finset.sum_congr rfl
   intro r _
   rw [← Finset.sum_mul, Finset.prod_one_add]
-  apply congrArg (fun x : ℝ ↦ x * ∑ d ∈ Finset.Ioc 0 V, |(ξ d : ℝ)|)
+  apply congrArg (fun x : ℝ ↦ x * ∑ d ∈ Finset.Ioc 0 V, |w d|)
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro A hA
@@ -1490,6 +1933,19 @@ private theorem jutila_reciprocal_mass_le {S : Finset ℕ} {R : ℕ}
   rw [Rat.cast_inv, Rat.cast_natCast, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg r))]
   exact jutila_rounding_product_eq (Finset.mem_filter.mp (hS hr)).2
 
+/-- Recover the absolute-mass rounding bound without grouping when no sharper
+estimate for the signed coefficient fibers is available. -/
+public theorem jutila_grouped_mass_le {S : Finset ℕ} {R V : ℕ}
+    (hS : S ⊆ (Finset.Icc 1 R).filter Squarefree) (w : ℕ → ℝ) :
+    jutilaGroupedMass S (fun k ↦ (k : ℚ)⁻¹) (R * V) V w ≤
+      2 * (R : ℝ) * ∑ d ∈ Finset.Ioc 0 V, |w d| := by
+  dsimp only [jutilaGroupedMass, jutilaGroupedCoeff]
+  refine (grouped_abs_mass_le _ _ _ _ (jutila_divisor_index_mem hS)).trans ?_
+  rw [jutila_rounding_mass_eq S V (fun k ↦ (k : ℚ)⁻¹) w]
+  exact
+    mul_le_mul_of_nonneg_right (jutila_reciprocal_mass_le hS)
+      (Finset.sum_nonneg fun d _ ↦ abs_nonneg (w d))
+
 /-- Bound the separated-zero count with the joint arithmetic main term in totient-square form.
 The signed gcd-totient coefficients retain the cancellation needed for the density exponent. -/
 private theorem jutila_totient_count_of_mass {q : ℕ} [NeZero q] (hq : 1 < q) {R : ℕ} (hR : 1 ≤ R)
@@ -1499,42 +1955,45 @@ private theorem jutila_totient_count_of_mass {q : ℕ} [NeZero q] (hq : 1 < q) {
     let m := Real.exp (-1) * ((Nat.totient q : ℝ) / q * (Real.log ((R + 1 : ℕ) : ℝ) / 2)) / 2
     ∃ Y : ℝ,
       ∃ U : ℕ,
-        1 ≤ Y ∧
-          Z ≤ U ∧
-            ∀ (ξ : ℕ → ℚ),
-              ξ 1 = 1 →
-                (∀ n : ℕ, 1 < n → n ≤ Z → ∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k = 0) →
-                  (∑ k ∈ Finset.Ioc 0 V, |(ξ k : ℝ)|) ≤ A →
-                    let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
-                    let c (k : ℕ) : ℚ := (k : ℚ)⁻¹
-                    let W :=
-                      (∑ k ∈ Finset.Icc 1 (R * V),
-                            (k.totient : ℝ) *
-                              (∑ d ∈ Finset.Ioc 0 V,
-                                  (ξ d : ℝ) *
-                                    ∑ s ∈ S with Nat.lcm s d = Nat.lcm k d,
-                                      (c s : ℝ) *
-                                        (((-1 : ℝ) ^ s.primeFactors.card *
-                                            ((s.gcd d).totient : ℝ)) /
-                                          (d : ℝ))) ^
-                                2) *
-                          (∑ n ∈ Finset.Ioc Z U, jutilaSmoothSq α Y n) +
-                        (2 * (R : ℝ) * ∑ d ∈ Finset.Ioc 0 V, |(ξ d : ℝ)|) ^ 2 *
-                          jutilaSmoothSq α Y (Z + 1)
-                    ∀ (H : DirichletCharacter ℂ q → Finset ℝ) (β : DirichletCharacter ℂ q → ℝ → ℝ),
-                      (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
-                        (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
-                        (∀ χ,
-                          ∀ t ∈ H χ,
-                            χ.IsPrimitive ∧
-                              χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
-                        r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
-                          2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) *
-                            (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
-                            W := by
+        (Y, U) = jutilaBoxCutoffs q R Z A α δ T ∧
+          1 ≤ Y ∧
+            Z ≤ U ∧
+              ∀ (ξ : ℕ → ℚ),
+                ξ 1 = 1 →
+                  (∀ n : ℕ, 1 < n → n ≤ Z → ∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k = 0) →
+                    (∑ k ∈ Finset.Ioc 0 V, |(ξ k : ℝ)|) ≤ A →
+                      let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
+                      let c (k : ℕ) : ℚ := (k : ℚ)⁻¹
+                      let W :=
+                        (∑ k ∈ Finset.Icc 1 (R * V),
+                              (k.totient : ℝ) *
+                                (∑ d ∈ Finset.Ioc 0 V,
+                                    (ξ d : ℝ) *
+                                      ∑ s ∈ S with Nat.lcm s d = Nat.lcm k d,
+                                        (c s : ℝ) *
+                                          (((-1 : ℝ) ^ s.primeFactors.card *
+                                              ((s.gcd d).totient : ℝ)) /
+                                            (d : ℝ))) ^
+                                  2) *
+                            (∑ n ∈ Finset.Ioc Z U, jutilaSmoothSq α Y n) +
+                          (jutilaGroupedMass S c (R * V) V (fun d ↦ (ξ d : ℝ))) ^ 2 *
+                            jutilaSmoothSq α Y (Z + 1)
+                      ∀ (H : DirichletCharacter ℂ q → Finset ℝ)
+                        (β : DirichletCharacter ℂ q → ℝ → ℝ),
+                        (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
+                          (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
+                          (∀ χ,
+                            ∀ t ∈ H χ,
+                              χ.IsPrimitive ∧
+                                χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
+                          r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
+                            2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) *
+                              (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
+                              W := by
   intro S m
-  obtain ⟨Y, U, hY, hU, hcount⟩ := jutila_separated_count_of_mass hq hR hV hZ hA hα hδ hαγ hT hr
-  refine ⟨Y, U, hY, hU, ?_⟩
+  obtain ⟨Y, U, hcut, hY, hU, hcount⟩ :=
+    jutila_separated_count_of_mass hq hR hV hZ hA hα hδ hαγ hT hr
+  refine ⟨Y, U, hcut, hY, hU, ?_⟩
   intro ξ hξ hsmall hξA C c W H β hH hsep hz
   let a (n : ℕ) : ℂ :=
     (jutilaWeightSum S c n : ℂ) * ((∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k : ℚ) : ℂ) *
@@ -1553,19 +2012,13 @@ private theorem jutila_totient_count_of_mass {q : ℕ} [NeZero q] (hq : 1 < q) {
     dsimp only at h
     refine h.trans ?_
     dsimp only [W]
-    rw [jutila_rounding_mass_eq S V c ξ]
     apply add_le_add
     · apply le_of_eq
       congr 1
       apply Finset.sum_congr rfl
       intro k hk
       rw [jutila_totient_coeff_eq hsq (Finset.mem_Icc.mp hk).1 V c ξ]
-    · apply
-        mul_le_mul_of_nonneg_right _
-          (by
-            dsimp only [jutilaSmoothSq]; positivity)
-      apply pow_le_pow_left₀ (by positivity) _ 2
-      exact mul_le_mul_of_nonneg_right (jutila_reciprocal_mass_le hS) (by positivity)
+    · simp only [jutilaGroupedMass, jutilaGroupedCoeff, Rat.cast_mul, le_refl]
   have he := jutila_sieve_energy_le (Z := Z) (U := U) (α := α) (γ := 1 - δ) (r := r) hC a
   have hcount := hcount ξ hξ hsmall hξA
   dsimp only at hcount he
@@ -1596,7 +2049,8 @@ public theorem jutila_box_count_le_totient {q : ℕ} [NeZero q] (hq : 1 < q) {R 
                                   (d : ℝ))) ^
                         2) *
                   (∑ n ∈ Finset.Ioc Z U, jutilaSmoothSq α Y n) +
-                (2 * (R : ℝ) * ∑ d ∈ Finset.Ioc 0 V, |(ξ d : ℝ)|) ^ 2 * jutilaSmoothSq α Y (Z + 1)
+                (jutilaGroupedMass S c (R * V) V (fun d ↦ (ξ d : ℝ))) ^ 2 *
+                  jutilaSmoothSq α Y (Z + 1)
             ∀ (H : DirichletCharacter ℂ q → Finset ℝ) (β : DirichletCharacter ℂ q → ℝ → ℝ),
               (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
                 (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
@@ -1609,7 +2063,7 @@ public theorem jutila_box_count_le_totient {q : ℕ} [NeZero q] (hq : 1 < q) {R 
                     (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
                     W := by
   intro S m
-  obtain ⟨Y, U, hY, hU, hcount⟩ :=
+  obtain ⟨Y, U, _, hY, hU, hcount⟩ :=
     jutila_totient_count_of_mass hq hR hV hZ (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) hα hδ hαγ hT
       hr
   exact ⟨Y, U, hY, hU, hcount ξ hξ hsmall le_rfl⟩
@@ -1971,7 +2425,7 @@ public theorem jutila_box_kernel_error_le (q R k : ℕ) {d : ℕ} (hd : Squarefr
       a.Coprime q →
       |jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d -
             ((-1 : ℝ) ^ a.primeFactors.card / ((a : ℝ) * d)) * (b : ℝ)⁻¹| ≤
-        (((b / (R / a + 1) : ℕ) : ℝ) / ((a : ℝ) * d)) := by
+        (((b.divisors.filter (fun g ↦ R / a < g)).card : ℕ) : ℝ) / ((a : ℝ) * d) := by
   intro a b S ha hsa haq
   rw [jutila_box_kernel_truncated q R k hd ha hsa haq, ← mul_sub, abs_mul]
   have hb : Squarefree b :=
@@ -1980,7 +2434,7 @@ public theorem jutila_box_kernel_error_le (q R k : ℕ) {d : ℕ} (hd : Squarefr
     abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]
   rw [one_div_mul_eq_div]
   exact
-    div_le_div_of_nonneg_right (jutila_divisor_tail_error_le hb (R / a))
+    div_le_div_of_nonneg_right (jutila_divisor_tail_le hb (R / a))
       (mul_nonneg (Nat.cast_nonneg a) (Nat.cast_nonneg d))
 
 /-- The complete conductor-adjusted kernel, before truncation at the auxiliary modulus bound.
@@ -1992,52 +2446,25 @@ public noncomputable def jutilaCompleteKernel (q k d : ℕ) : ℝ :=
     ((-1 : ℝ) ^ a.primeFactors.card / ((a : ℝ) * d)) * (b : ℝ)⁻¹
   else 0
 
-/-- On squarefree cutoffs the truncation error vanishes when the full conductor-adjusted
-divisor range fits under the auxiliary bound. Otherwise its absolute value is at most `1/R`. -/
-public theorem jutila_kernel_truncation_le (q R k : ℕ) {d : ℕ} (hR : 0 < R) (hd : Squarefree d) :
+/-- The kernel error is bounded by the number of missing divisors divided by
+the index-cutoff least common multiple. This can improve the reciprocal cutoff
+bound even when the index and conductor are coprime. -/
+public theorem jutila_kernel_truncation_divisors_le (q R k : ℕ) {d : ℕ} (hd : Squarefree d) :
     let a := k / k.gcd d
     let b := d / d.gcd q
     let S := (Finset.range (R + 1)).filter (fun s ↦ 0 < s ∧ Squarefree s ∧ Nat.Coprime s q)
     |jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d - jutilaCompleteKernel q k d| ≤
-      if R < a * b then (R : ℝ)⁻¹ else 0 := by
+      (((b.divisors.filter (fun g ↦ R / a < g)).card : ℕ) : ℝ) / ((a : ℝ) * d) := by
   intro a b S
   have hd₀ := Nat.pos_of_ne_zero hd.ne_zero
   have hS (s : ℕ) (hs : s ∈ S) : Squarefree s := (Finset.mem_filter.mp hs).2.2.1
   by_cases ha : a.Coprime d ∧ Squarefree a ∧ a.Coprime q
-  · have he := jutila_box_kernel_error_le q R k hd ha.1 ha.2.1 ha.2.2
-    have ha₀ := Nat.pos_of_ne_zero ha.2.1.ne_zero
-    have hden : (0 : ℝ) < (a : ℝ) * d := mul_pos (Nat.cast_pos.mpr ha₀) (Nat.cast_pos.mpr hd₀)
-    have hq : (R : ℝ) < (a : ℝ) * ((R / a + 1 : ℕ) : ℝ) := by
-      rw [mul_comm]
-      exact_mod_cast (Nat.lt_mul_of_div_lt (Nat.lt_succ_self (R / a)) ha₀)
-    have hdiv : (b : ℝ) ≤ d := Nat.cast_le.mpr (Nat.div_le_self _ _)
-    have hbound : (((b / (R / a + 1) : ℕ) : ℝ) / ((a : ℝ) * d)) ≤ (R : ℝ)⁻¹ := by
-      apply (div_le_iff₀ hden).mpr
-      refine Nat.cast_div_le.trans ?_
-      have hM : (0 : ℝ) < ((R / a + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
-      apply (div_le_iff₀ hM).mpr
-      apply hdiv.trans
-      have hR₀ : (0 : ℝ) < R := Nat.cast_pos.mpr hR
-      have hmain := mul_le_mul_of_nonneg_right hq.le (Nat.cast_nonneg (α := ℝ) d)
-      rw [mul_assoc]
-      apply (le_inv_mul_iff₀ hR₀).mpr
-      exact hmain.trans_eq (by ring)
-    change
+  · change
       |jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d -
             (if a.Coprime d ∧ Squarefree a ∧ a.Coprime q then _ else 0)| ≤
         _
     rw [ite_eq_left ha]
-    by_cases hcut : R < a * b
-    · rw [ite_eq_left hcut]
-      exact he.trans hbound
-    · rw [ite_eq_right hcut]
-      have hb : b ≤ R / a :=
-        (Nat.le_div_iff_mul_le ha₀).mpr
-          (by
-            rw [Nat.mul_comm]
-            exact Nat.le_of_not_gt hcut)
-      have hz : b / (R / a + 1) = 0 := Nat.div_eq_of_lt (Nat.lt_succ_of_le hb)
-      exact he.trans_eq (by rw [hz, Nat.cast_zero, zero_div])
+    exact jutila_box_kernel_error_le q R k hd ha.1 ha.2.1 ha.2.2
   · have hz : jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d = 0 := by
       rw [jutila_gcd_kernel_eq_divisor_sum hS _ k hd₀]
       change (if a.Coprime d then _ else 0) = 0
@@ -2057,9 +2484,430 @@ public theorem jutila_kernel_truncation_le (q R k : ℕ) {d : ℕ} (hR : 0 < R) 
             (if a.Coprime d ∧ Squarefree a ∧ a.Coprime q then _ else 0)| ≤
         _
     rw [hz, ite_eq_right ha, sub_self, abs_zero]
-    split
-    · exact inv_nonneg.mpr (Nat.cast_nonneg R)
-    · exact le_rfl
+    exact div_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+
+/-- On squarefree cutoffs the truncation error vanishes when the full divisor range fits.
+Outside that range the error retains the reciprocal common factor of the cutoff and conductor. -/
+public theorem jutila_kernel_truncation_gcd_le (q R k : ℕ) {d : ℕ} (hR : 0 < R)
+    (hd : Squarefree d) :
+    let a := k / k.gcd d
+    let b := d / d.gcd q
+    let S := (Finset.range (R + 1)).filter (fun s ↦ 0 < s ∧ Squarefree s ∧ Nat.Coprime s q)
+    |jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d - jutilaCompleteKernel q k d| ≤
+      if R < a * b then ((R : ℝ) * (d.gcd q : ℝ))⁻¹ else 0 := by
+  intro a b S
+  have he := jutila_kernel_truncation_divisors_le q R k hd
+  have hcard : _ ≤ (((b / (R / a + 1) : ℕ) : ℝ) / ((a : ℝ) * d)) :=
+    div_le_div_of_nonneg_right
+      (Nat.cast_le.mpr
+        (jutila_divisor_tail_card_le
+          (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hd.ne_zero) (Nat.gcd_dvd_left d q))
+            (Nat.gcd_pos_of_pos_left q (Nat.pos_of_ne_zero hd.ne_zero)))
+          (R / a)))
+      (mul_nonneg (Nat.cast_nonneg a) (Nat.cast_nonneg d))
+  refine (he.trans hcard).trans ?_
+  by_cases hcut : R < a * b
+  · rw [ite_eq_left hcut]
+    have ha₀ : 0 < a :=
+      Nat.pos_of_ne_zero
+        (fun ha ↦ by
+          rw [ha, zero_mul] at hcut
+          exact (Nat.not_lt_zero _ hcut).elim)
+    have hd₀ := Nat.pos_of_ne_zero hd.ne_zero
+    have hden : (0 : ℝ) < (a : ℝ) * d := mul_pos (Nat.cast_pos.mpr ha₀) (Nat.cast_pos.mpr hd₀)
+    have hq : (R : ℝ) < (a : ℝ) * ((R / a + 1 : ℕ) : ℝ) := by
+      rw [mul_comm]
+      exact_mod_cast (Nat.lt_mul_of_div_lt (Nat.lt_succ_self (R / a)) ha₀)
+    have hbg : (b : ℝ) * (d.gcd q : ℝ) = (d : ℝ) := by
+      exact_mod_cast (Nat.div_mul_cancel (Nat.gcd_dvd_left d q))
+    have hRg : (0 : ℝ) < (R : ℝ) * (d.gcd q : ℝ) :=
+      mul_pos (Nat.cast_pos.mpr hR) (Nat.cast_pos.mpr (Nat.gcd_pos_of_pos_left q hd₀))
+    apply (div_le_iff₀ hden).mpr
+    refine Nat.cast_div_le.trans ?_
+    have hM : (0 : ℝ) < ((R / a + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
+    apply (div_le_iff₀ hM).mpr
+    have hmain := mul_le_mul_of_nonneg_right hq.le (Nat.cast_nonneg (α := ℝ) d)
+    rw [mul_assoc]
+    apply (le_inv_mul_iff₀ hRg).mpr
+    calc
+      _ = (R : ℝ) * ((b : ℝ) * (d.gcd q : ℝ)) := by rw [mul_comm (b : ℝ), mul_assoc]
+      _ ≤ _ := by
+        rw [hbg]; exact hmain.trans_eq (by ring)
+  · rw [ite_eq_right hcut]
+    rcases Nat.eq_zero_or_pos a with ha | ha
+    · rw [ha, Nat.cast_zero, zero_mul, div_zero]
+    · have hb : b ≤ R / a :=
+        (Nat.le_div_iff_mul_le ha).mpr
+          (by
+            rw [Nat.mul_comm]; exact Nat.le_of_not_gt hcut)
+      rw [Nat.div_eq_of_lt (Nat.lt_succ_of_le hb), Nat.cast_zero, zero_div]
+
+/-- Dropping the common factor gives a conductor-independent truncation bound of `1/R`. -/
+public theorem jutila_kernel_truncation_le (q R k : ℕ) {d : ℕ} (hR : 0 < R) (hd : Squarefree d) :
+    let a := k / k.gcd d
+    let b := d / d.gcd q
+    let S := (Finset.range (R + 1)).filter (fun s ↦ 0 < s ∧ Squarefree s ∧ Nat.Coprime s q)
+    |jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d - jutilaCompleteKernel q k d| ≤
+      if R < a * b then (R : ℝ)⁻¹ else 0 := by
+  intro a b S
+  refine (jutila_kernel_truncation_gcd_le q R k hR hd).trans ?_
+  split
+  · apply inv_anti₀ (Nat.cast_pos.mpr hR)
+    exact
+      le_mul_of_one_le_right (Nat.cast_nonneg R)
+        (Nat.one_le_cast.mpr (Nat.gcd_pos_of_pos_left q (Nat.pos_of_ne_zero hd.ne_zero)))
+  · exact le_rfl
+
+/-- Sum the missing-divisor bound across a row with arbitrary real cutoff weights.
+Only squarefree cutoff indices are needed when the weights vanish elsewhere. -/
+public theorem jutila_row_truncation_divisors_le (q R k V : ℕ) (w : ℕ → ℝ)
+    (hw : ∀ d, ¬Squarefree d → w d = 0) :
+    let S := (Finset.range (R + 1)).filter (fun s ↦ 0 < s ∧ Squarefree s ∧ Nat.Coprime s q)
+    |(∑ d ∈ Finset.Ioc 0 V, w d * jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d) -
+          ∑ d ∈ Finset.Ioc 0 V, w d * jutilaCompleteKernel q k d| ≤
+      ∑ d ∈ (Finset.Ioc 0 V).filter Squarefree,
+        let a := k / k.gcd d
+        let b := d / d.gcd q
+        |w d| * (((b.divisors.filter (fun g ↦ R / a < g)).card : ℕ) : ℝ) / ((a : ℝ) * d) := by
+  intro S
+  rw [← Finset.sum_sub_distrib, Finset.sum_filter]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d _ ↦ ?_)
+  rw [← mul_sub, abs_mul]
+  by_cases hd : Squarefree d
+  · rw [ite_eq_left hd, mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left (jutila_kernel_truncation_divisors_le q R k hd) (abs_nonneg _)
+  · rw [ite_eq_right hd, hw d hd, abs_zero, zero_mul]
+
+/-- Expand a cutoff row with reciprocal least-common-multiple weights into
+positive sums over multiples of the divisors of the row index. -/
+public theorem jutila_recip_lcm_row (k V : ℕ) (hk : 0 < k) (f : ℕ → ℝ) :
+    (∑ d ∈ Finset.Ioc 0 V, f d / (k.lcm d : ℝ)) =
+      (k : ℝ)⁻¹ *
+        ∑ e ∈ k.divisors, (e.totient : ℝ) * ∑ d ∈ Finset.Ioc 0 V with e ∣ d, f d / (d : ℝ) := by
+  have hterm (d : ℕ) (hd : 0 < d) :
+    f d / (k.lcm d : ℝ) = (k : ℝ)⁻¹ * ∑ e ∈ k.divisors with e ∣ d, (e.totient : ℝ) * (f d / d) := by
+    have hf : (k.divisors.filter fun e ↦ e ∣ d) = k.divisors.filter (fun e ↦ e ∣ k.gcd d) := by
+      apply Finset.filter_congr
+      intro e he
+      exact
+        ⟨fun h ↦ Nat.dvd_gcd (Nat.dvd_of_mem_divisors he) h, fun h ↦
+          h.trans (Nat.gcd_dvd_right k d)⟩
+    rw [hf, Nat.divisors_filter_dvd_of_dvd hk.ne' (Nat.gcd_dvd_left k d), ← Finset.sum_mul, ←
+      Nat.cast_sum, Nat.sum_totient]
+    have hL : (k.gcd d : ℝ) * (k.lcm d : ℝ) = (k : ℝ) * (d : ℝ) := by
+      exact_mod_cast Nat.gcd_mul_lcm k d
+    have hkR : (0 : ℝ) < k := Nat.cast_pos.mpr hk
+    have hdR : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+    have hLR : (0 : ℝ) < k.lcm d := Nat.cast_pos.mpr (Nat.lcm_pos hk hd)
+    apply (div_eq_iff hLR.ne').mpr
+    have he : (k : ℝ)⁻¹ * (d : ℝ)⁻¹ * ((k.gcd d : ℝ) * (k.lcm d : ℝ)) = 1 := by
+      rw [hL]
+      calc
+        _ = ((k : ℝ)⁻¹ * k) * ((d : ℝ)⁻¹ * d) := by ac_rfl
+        _ = _ := by rw [inv_mul_cancel₀ hkR.ne', inv_mul_cancel₀ hdR.ne', one_mul]
+    rw [div_eq_mul_inv]
+    symm
+    calc
+      _ = f d * ((k : ℝ)⁻¹ * (d : ℝ)⁻¹ * ((k.gcd d : ℝ) * (k.lcm d : ℝ))) := by ring
+      _ = _ := by rw [he, mul_one]
+  calc
+    _ =
+        ∑ d ∈ Finset.Ioc 0 V,
+          (k : ℝ)⁻¹ * ∑ e ∈ k.divisors with e ∣ d, (e.totient : ℝ) * (f d / d) :=
+      Finset.sum_congr rfl fun d hd ↦ hterm d (Finset.mem_Ioc.mp hd).1
+    _ = _ := by
+      rw [← Finset.mul_sum]
+      simp only [Finset.sum_filter, Finset.mul_sum, mul_ite, mul_zero]
+      exact Finset.sum_comm
+
+/-- Expand the divisor count and sum over complementary factors to bound the
+reciprocal-weighted divisor count by a squared harmonic sum. -/
+private theorem sum_divisor_count_inv_le (N : ℕ) :
+    (∑ n ∈ Finset.Icc 1 N, (n.divisors.card : ℝ) / (n : ℝ)) ≤
+      (∑ n ∈ Finset.Icc 1 N, (n : ℝ)⁻¹) ^ 2 := by
+  let S := Finset.Icc 1 N
+  let H := ∑ n ∈ S, (n : ℝ)⁻¹
+  have hD (n : ℕ) (hn : n ∈ S) : n.divisors = S.filter (fun d ↦ d ∣ n) := by
+    obtain ⟨hn₀, hnN⟩ := Finset.mem_Icc.mp hn
+    ext d
+    constructor
+    · intro hd
+      have hdn := Nat.dvd_of_mem_divisors hd
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd, (Nat.le_of_dvd hn₀ hdn).trans hnN⟩, hdn⟩
+    · intro hd
+      exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, Nat.ne_of_gt (show 0 < n from hn₀)⟩
+  calc
+    _ = ∑ n ∈ S, ∑ d ∈ S with d ∣ n, (n : ℝ)⁻¹ := by
+      apply Finset.sum_congr rfl
+      intro n hn
+      rw [← hD n hn, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
+    _ = ∑ d ∈ S, ∑ n ∈ S with d ∣ n, (n : ℝ)⁻¹ := by
+      simp only [Finset.sum_filter]
+      exact Finset.sum_comm
+    _ ≤ ∑ d ∈ S, (d : ℝ)⁻¹ * H := by
+      apply Finset.sum_le_sum
+      intro d hd
+      rw [Arithmetic.sum_multiples_eq_quotient (Finset.mem_Icc.mp hd).1, Finset.mul_sum]
+      simp only [Nat.cast_mul, mul_inv_rev, mul_comm (d : ℝ)⁻¹]
+      exact
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (Nat.div_le_self N d))
+          (fun _ _ _ ↦
+            mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (inv_nonneg.mpr (Nat.cast_nonneg _)))
+    _ = _ := by rw [← Finset.sum_mul, pow_two]
+
+/-- Squarefree multiples split into coprime factors. Their reciprocal-weighted
+divisor counts are bounded by the local divisor count times a harmonic square. -/
+private theorem squarefree_multiple_divisor_le {e : ℕ} (he : 0 < e) (V : ℕ) :
+    (∑ d ∈ Finset.Ioc 0 V with e ∣ d, if Squarefree d then (d.divisors.card : ℝ) / (d : ℝ) else 0) ≤
+      ((e.divisors.card : ℝ) / (e : ℝ)) * (∑ d ∈ Finset.Icc 1 V, (d : ℝ)⁻¹) ^ 2 := by
+  have hI : Finset.Ioc 0 V = Finset.Icc 1 V := by
+    ext n
+    simp only [Finset.mem_Ioc, Finset.mem_Icc, Nat.succ_le_iff]
+  have hn : 0 ≤ (e.divisors.card : ℝ) / (e : ℝ) :=
+    div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  rw [hI, Arithmetic.sum_multiples_eq_quotient he]
+  calc
+    _ ≤
+        ∑ m ∈ Finset.Icc 1 (V / e),
+          ((e.divisors.card : ℝ) / (e : ℝ)) * ((m.divisors.card : ℝ) / (m : ℝ)) :=
+      by
+      apply Finset.sum_le_sum
+      intro m hm
+      by_cases hs : Squarefree (e * m)
+      · rw [ite_eq_left hs, (Nat.coprime_of_squarefree_mul hs).card_divisors_mul, Nat.cast_mul,
+          Nat.cast_mul, div_mul_div_comm]
+      · rw [ite_eq_right hs]
+        exact mul_nonneg hn (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      refine mul_le_mul_of_nonneg_left (LE.le.trans ?_ (sum_divisor_count_inv_le V)) hn
+      exact
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (Nat.div_le_self V e))
+          (fun _ _ _ ↦ div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+
+/-- At a squarefree index, the convolution power of zeta assigns one of the
+available factors to each prime. -/
+private theorem zeta_power_squarefree {k : ℕ} (hk : Squarefree k) (j : ℕ) :
+    (ArithmeticFunction.zeta ^ j) k = j ^ k.primeFactors.card := by
+  have hp (p : ℕ) (hp : p.Prime) (j : ℕ) : (ArithmeticFunction.zeta ^ j) p = j := by
+    induction j with
+    | zero => simp only [pow_zero, ArithmeticFunction.one_apply_ne hp.ne_one]
+    | succ j ih =>
+      rw [pow_succ', ArithmeticFunction.zeta_mul_apply, hp.divisors,
+        Finset.sum_insert (fun h ↦ hp.ne_one (Finset.mem_singleton.mp h).symm),
+        Finset.sum_singleton, ih, (ArithmeticFunction.isMultiplicative_zeta.pow (k := j)).map_one,
+        Nat.add_comm]
+  have hm := ArithmeticFunction.isMultiplicative_zeta.pow (k := j)
+  rw [← hm.prod_primeFactors hk]
+  exact
+    (Finset.prod_congr rfl fun p hp' ↦ hp p (Nat.prime_of_mem_primeFactors hp') j).trans
+      (Finset.prod_const j)
+
+/-- Each convolution with zeta costs one harmonic factor on a reciprocal-weighted
+initial segment. Expanding by divisors and passing to complementary factors proves the bound. -/
+private theorem zeta_power_harmonic_le (N j : ℕ) (hN : 0 < N) :
+    (∑ n ∈ Finset.Icc 1 N, (((ArithmeticFunction.zeta ^ j) n : ℕ) : ℝ) / (n : ℝ)) ≤
+      (∑ n ∈ Finset.Icc 1 N, (n : ℝ)⁻¹) ^ j := by
+  let S := Finset.Icc 1 N
+  let H := ∑ n ∈ S, (n : ℝ)⁻¹
+  induction j with
+  | zero =>
+    rw [pow_zero, pow_zero]
+    have h1 : 1 ∈ Finset.Icc 1 N := Finset.mem_Icc.mpr ⟨le_rfl, Nat.succ_le_of_lt hN⟩
+    simp only [ArithmeticFunction.one_apply, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, ite_div,
+      zero_div, Finset.sum_ite_eq', h1, ite_true, div_one, le_rfl]
+  | succ j ih =>
+    let f (n : ℕ) : ℝ := ((ArithmeticFunction.zeta ^ j) n : ℝ)
+    have hD (n : ℕ) (hn : n ∈ S) : n.divisors = S.filter (fun d ↦ d ∣ n) := by
+      obtain ⟨hn₀, hnN⟩ := Finset.mem_Icc.mp hn
+      ext d
+      constructor
+      · intro hd
+        have hdn := Nat.dvd_of_mem_divisors hd
+        exact
+          Finset.mem_filter.mpr
+            ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd, (Nat.le_of_dvd hn₀ hdn).trans hnN⟩,
+              hdn⟩
+      · intro hd
+        exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hd).2, Nat.ne_of_gt (show 0 < n from hn₀)⟩
+    calc
+      _ = ∑ n ∈ S, ∑ d ∈ S with d ∣ n, f d / (n : ℝ) := by
+        apply Finset.sum_congr rfl
+        intro n hn
+        rw [pow_succ', ArithmeticFunction.zeta_mul_apply, hD n hn, Nat.cast_sum, Finset.sum_div]
+      _ = ∑ d ∈ S, ∑ n ∈ S with d ∣ n, f d / (n : ℝ) := by
+        simp only [Finset.sum_filter]
+        exact Finset.sum_comm
+      _ ≤ ∑ d ∈ S, (f d / (d : ℝ)) * H := by
+        apply Finset.sum_le_sum
+        intro d hd
+        rw [Arithmetic.sum_multiples_eq_quotient (Finset.mem_Icc.mp hd).1, Finset.mul_sum]
+        have he (m : ℕ) : f d / ((d * m : ℕ) : ℝ) = (f d / (d : ℝ)) * (m : ℝ)⁻¹ := by
+          rw [Nat.cast_mul, div_eq_mul_inv, mul_inv_rev, div_eq_mul_inv]
+          ring
+        simp only [he]
+        exact
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (Nat.div_le_self N d))
+            (f := fun m : ℕ ↦ (f d / (d : ℝ)) * (m : ℝ)⁻¹)
+            (fun m _ _ ↦
+              mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg d))
+                (inv_nonneg.mpr (Nat.cast_nonneg m)))
+      _ ≤ _ := by
+        rw [← Finset.sum_mul, pow_succ]
+        exact
+          mul_le_mul_of_nonneg_right ih
+            (Finset.sum_nonneg fun n _ ↦ inv_nonneg.mpr (Nat.cast_nonneg n))
+
+/-- A squarefree prime-factor weight has a harmonic-power bound with no
+dependence on the distribution of the prime factors in the cutoff interval. -/
+public theorem squarefree_factor_power_inv_le (N j : ℕ) (hN : 0 < N) :
+    (∑ k ∈ (Finset.Icc 1 N).filter Squarefree, (j : ℝ) ^ k.primeFactors.card / (k : ℝ)) ≤
+      (∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹) ^ j := by
+  calc
+    _ =
+        ∑ k ∈ (Finset.Icc 1 N).filter Squarefree,
+          (((ArithmeticFunction.zeta ^ j) k : ℕ) : ℝ) / (k : ℝ) :=
+      by
+      apply Finset.sum_congr rfl
+      intro k hk
+      rw [zeta_power_squarefree (Finset.mem_filter.mp hk).2, Nat.cast_pow]
+    _ ≤ ∑ k ∈ Finset.Icc 1 N, (((ArithmeticFunction.zeta ^ j) k : ℕ) : ℝ) / (k : ℝ) :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        (fun _ _ _ ↦ div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    _ ≤ _ := zeta_power_harmonic_le N j hN
+
+/-- On a squarefree row, the totient-weighted divisor coefficient is bounded
+by the third zeta convolution power. -/
+public theorem jutila_row_divisor_factor_le {k : ℕ} (hk : Squarefree k) :
+    (∑ e ∈ k.divisors, (e.totient : ℝ) * ((e.divisors.card : ℝ) / (e : ℝ))) ≤
+      (3 : ℝ) ^ k.primeFactors.card := by
+  have htwo (e : ℕ) : (ArithmeticFunction.zeta ^ 2) e = e.divisors.card := by
+    rw [pow_two, ArithmeticFunction.zeta_mul_apply]
+    calc
+      _ = ∑ _d ∈ e.divisors, 1 := by
+        exact
+          Finset.sum_congr rfl fun d hd ↦
+            ArithmeticFunction.zeta_apply_ne (Nat.pos_of_mem_divisors hd).ne'
+      _ = _ := by
+        rw [Finset.sum_const, nsmul_eq_mul, mul_one]; rfl
+  calc
+    _ ≤ ∑ e ∈ k.divisors, (e.divisors.card : ℝ) := by
+      apply Finset.sum_le_sum
+      intro e he
+      have he₀ : 0 < (e : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_mem_divisors he)
+      rw [← mul_div_assoc]
+      apply (div_le_iff₀ he₀).mpr
+      rw [mul_comm ((e.divisors.card : ℕ) : ℝ)]
+      exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.totient_le e)) (Nat.cast_nonneg _)
+    _ = (((ArithmeticFunction.zeta ^ 3) k : ℕ) : ℝ) := by
+      rw [pow_succ' _ 2, ArithmeticFunction.zeta_mul_apply, Nat.cast_sum]
+      exact Finset.sum_congr rfl fun e _ ↦ congrArg (fun n : ℕ ↦ (n : ℝ)) (htwo e).symm
+    _ = _ := by rw [zeta_power_squarefree hk, Nat.cast_pow, Nat.cast_ofNat]
+
+/-- The squared row divisor coefficients cost the ninth power of the harmonic
+sum. Squaring the third zeta factor replaces its prime value by nine. -/
+public theorem jutila_row_divisor_square_le {N : ℕ} (hN : 0 < N) :
+    (∑ k ∈ (Finset.Icc 1 N).filter Squarefree,
+        (∑ e ∈ k.divisors, (e.totient : ℝ) * ((e.divisors.card : ℝ) / (e : ℝ))) ^ 2 / (k : ℝ)) ≤
+      (∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹) ^ 9 := by
+  refine (Finset.sum_le_sum fun k hk ↦ ?_).trans (squarefree_factor_power_inv_le N 9 hN)
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg k)
+  have h₀ : 0 ≤ ∑ e ∈ k.divisors, (e.totient : ℝ) * ((e.divisors.card : ℝ) / (e : ℝ)) :=
+    Finset.sum_nonneg fun e _ ↦
+      mul_nonneg (Nat.cast_nonneg _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+  calc
+    _ ≤ ((3 : ℝ) ^ k.primeFactors.card) ^ 2 :=
+      pow_le_pow_left₀ h₀ (jutila_row_divisor_factor_le (Finset.mem_filter.mp hk).2) 2
+    _ = _ := by
+      rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num only [Nat.cast_ofNat]
+
+/-- Majorize the full row error by a harmonic square times a row divisor sum
+after expanding the reciprocal least common multiple. -/
+public theorem jutila_row_truncation_harmonic_le (q R k V : ℕ) (hk : 0 < k) (w : ℕ → ℝ)
+    (hunit : ∀ d ∈ Finset.Ioc 0 V, |w d| ≤ 1) (hw : ∀ d, ¬Squarefree d → w d = 0) :
+    let S := (Finset.range (R + 1)).filter (fun s ↦ 0 < s ∧ Squarefree s ∧ Nat.Coprime s q)
+    |(∑ d ∈ Finset.Ioc 0 V, w d * jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d) -
+          ∑ d ∈ Finset.Ioc 0 V, w d * jutilaCompleteKernel q k d| ≤
+      (k : ℝ)⁻¹ *
+        ((∑ e ∈ k.divisors, (e.totient : ℝ) * ((e.divisors.card : ℝ) / (e : ℝ))) *
+          (∑ d ∈ Finset.Icc 1 V, (d : ℝ)⁻¹) ^ 2) := by
+  intro S
+  let f (d : ℕ) : ℝ := if Squarefree d then (d.divisors.card : ℝ) else 0
+  refine (jutila_row_truncation_divisors_le q R k V w hw).trans ?_
+  calc
+    _ ≤ ∑ d ∈ (Finset.Ioc 0 V).filter Squarefree, (d.divisors.card : ℝ) / (k.lcm d : ℝ) := by
+      apply Finset.sum_le_sum
+      intro d hd
+      obtain ⟨hdV, _⟩ := Finset.mem_filter.mp hd
+      let a := k / k.gcd d
+      let b := d / d.gcd q
+      have hdl : k.lcm d = a * d := by
+        dsimp only [a]
+        rw [← jutila_lcm_div_eq k (Finset.mem_Ioc.mp hdV).1,
+          Nat.div_mul_cancel (Nat.dvd_lcm_right k d)]
+      have hsub : b.divisors ⊆ d.divisors := by
+        intro g hg
+        exact
+          Nat.mem_divisors.mpr
+            ⟨(Nat.dvd_of_mem_divisors hg).trans (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left d q)),
+              (Finset.mem_Ioc.mp hdV).1.ne'⟩
+      have hc := Finset.card_le_card ((Finset.filter_subset (fun g ↦ R / a < g) _).trans hsub)
+      change |w d| * (((b.divisors.filter (fun g ↦ R / a < g)).card : ℕ) : ℝ) / ((a : ℝ) * d) ≤ _
+      rw [hdl, Nat.cast_mul]
+      apply div_le_div_of_nonneg_right _ (mul_nonneg (Nat.cast_nonneg a) (Nat.cast_nonneg d))
+      simpa only [one_mul] using
+        mul_le_mul (hunit d hdV) (Nat.cast_le.mpr hc) (Nat.cast_nonneg _) zero_le_one
+    _ = ∑ d ∈ Finset.Ioc 0 V, f d / (k.lcm d : ℝ) := by
+      rw [Finset.sum_filter]
+      exact Finset.sum_congr rfl fun d _ ↦ by simp only [f, ite_div, zero_div]
+    _ ≤ _ := by
+      rw [jutila_recip_lcm_row _ _ hk, Finset.sum_mul]
+      apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (Nat.cast_nonneg k))
+      apply Finset.sum_le_sum
+      intro e he
+      rw [mul_assoc]
+      apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg e.totient)
+      simpa only [f, ite_div, zero_div] using
+        squarefree_multiple_divisor_le (Nat.pos_of_mem_divisors he) V
+
+/-- Sum the squared row truncation errors over squarefree indices. The cutoff
+harmonic factor has degree four and the row-index harmonic factor has degree nine. -/
+public theorem jutila_row_truncation_square_le (q R V N : ℕ) (hN : 0 < N) (w : ℕ → ℝ)
+    (hunit : ∀ d ∈ Finset.Ioc 0 V, |w d| ≤ 1) (hw : ∀ d, ¬Squarefree d → w d = 0) :
+    let S := (Finset.range (R + 1)).filter (fun s ↦ 0 < s ∧ Squarefree s ∧ Nat.Coprime s q)
+    (∑ k ∈ (Finset.Icc 1 N).filter Squarefree,
+        (k.totient : ℝ) *
+          ((∑ d ∈ Finset.Ioc 0 V, w d * jutilaGcdKernel S (fun s ↦ (s : ℚ)⁻¹) k d) -
+              ∑ d ∈ Finset.Ioc 0 V, w d * jutilaCompleteKernel q k d) ^
+            2) ≤
+      (∑ d ∈ Finset.Icc 1 V, (d : ℝ)⁻¹) ^ 4 * (∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹) ^ 9 := by
+  intro S
+  let H := ∑ d ∈ Finset.Icc 1 V, (d : ℝ)⁻¹
+  let a (k : ℕ) := ∑ e ∈ k.divisors, (e.totient : ℝ) * ((e.divisors.card : ℝ) / (e : ℝ))
+  calc
+    _ ≤ ∑ k ∈ (Finset.Icc 1 N).filter Squarefree, H ^ 4 * (a k ^ 2 / (k : ℝ)) := by
+      apply Finset.sum_le_sum
+      intro k hk
+      have hk₀ := (Finset.mem_Icc.mp (Finset.mem_filter.mp hk).1).1
+      have hkR : 0 < (k : ℝ) := Nat.cast_pos.mpr hk₀
+      have he := jutila_row_truncation_harmonic_le q R k V hk₀ w hunit hw
+      rw [← sq_abs]
+      calc
+        _ ≤ (k : ℝ) * ((k : ℝ)⁻¹ * (a k * H ^ 2)) ^ 2 :=
+          mul_le_mul (Nat.cast_le.mpr (Nat.totient_le k)) (pow_le_pow_left₀ (abs_nonneg _) he 2)
+            (sq_nonneg _) hkR.le
+        _ = _ := by
+          rw [div_eq_mul_inv]
+          calc
+            _ = ((k : ℝ) * (k : ℝ)⁻¹) * (H ^ 4 * (a k ^ 2 * (k : ℝ)⁻¹)) := by ring
+            _ = _ := by rw [mul_inv_cancel₀ hkR.ne', one_mul]
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      exact
+        mul_le_mul_of_nonneg_left (jutila_row_divisor_square_le hN)
+          (pow_nonneg (Finset.sum_nonneg fun d _ ↦ inv_nonneg.mpr (Nat.cast_nonneg d)) _)
 
 /-- The conductor condition for the quotient of a squarefree index is equivalent to
 the cutoff containing the whole common factor of the index and the conductor. -/
@@ -2450,6 +3298,139 @@ public theorem jutila_complete_graham_row_le {q k Z V : ℕ} (hq : 0 < q) (hk : 
         _ = (L⁻¹ * L) * ((∑ g ∈ G, v g) * D) := by ac_rfl
         _ = _ := by rw [inv_mul_cancel₀ hL.ne', one_mul]
 
+/-- Divide the admissible divisors by their common conductor factor. This expresses
+the multiplier in a complete Graham row as a reciprocal divisor sum. -/
+public theorem jutila_gcd_divisor_sum (k q : ℕ) (hk : 0 < k) :
+    (∑ g ∈ k.divisors with k.gcd q ∣ g, (k.gcd q : ℝ) / ((k : ℝ) * g)) =
+      ∑ h ∈ (k / k.gcd q).divisors, 1 / ((k : ℝ) * h) := by
+  let d := k.gcd q
+  have hd : 0 < d := Nat.gcd_pos_of_pos_left q hk
+  have hdk : d ∣ k := Nat.gcd_dvd_left k q
+  have hquot : 0 < k / d := Nat.div_pos (Nat.le_of_dvd hk hdk) hd
+  symm
+  refine Finset.sum_bij (fun h _ ↦ h * d) ?_ ?_ ?_ ?_
+  · intro h hh
+    have hh₁ := (Nat.mem_divisors.mp hh).1
+    have hm : h * d ∣ k := by
+      rw [Nat.mul_comm h]
+      exact (Nat.dvd_div_iff_mul_dvd hdk).mp hh₁
+    exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hm, hk.ne'⟩, dvd_mul_left d h⟩
+  · intro a _ b _ hab
+    exact Nat.eq_of_mul_eq_mul_right hd hab
+  · intro g hg
+    obtain ⟨hgk, hdg⟩ := Finset.mem_filter.mp hg
+    refine ⟨g / d, Nat.mem_divisors.mpr ⟨?_, hquot.ne'⟩, Nat.div_mul_cancel hdg⟩
+    apply (Nat.dvd_div_iff_mul_dvd hdk).mpr
+    rw [Nat.mul_comm d, Nat.div_mul_cancel hdg]
+    exact (Nat.mem_divisors.mp hgk).1
+  · intro h _
+    rw [Nat.cast_mul, ← mul_assoc]
+    rw [mul_comm ((k : ℝ) * h), div_mul_cancel_left₀ (Nat.cast_ne_zero.mpr hd.ne'), one_div]
+
+/-- The complete rows contribute at most one harmonic sum after squaring and summing.
+Enlarging the quotient divisor set removes the conductor from this factor. -/
+public theorem jutila_complete_rows_square_le (q : ℕ) {N : ℕ} (hN : 0 < N) :
+    (∑ k ∈ (Finset.Icc 1 N).filter Squarefree,
+        (k.totient : ℝ) * (∑ h ∈ (k / k.gcd q).divisors, 1 / ((k : ℝ) * h)) ^ 2) ≤
+      8 * ∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹ := by
+  calc
+    _ ≤ ∑ k ∈ (Finset.Icc 1 N).filter Squarefree, (k : ℝ)⁻¹ * (∑ d ∈ k.divisors, (d : ℝ)⁻¹) ^ 2 :=
+      by
+      apply Finset.sum_le_sum
+      intro k hk
+      have hk₀ := (Finset.mem_Icc.mp (Finset.mem_filter.mp hk).1).1
+      have hkR : 0 < (k : ℝ) := Nat.cast_pos.mpr hk₀
+      have hs : (k / k.gcd q).divisors ⊆ k.divisors := by
+        intro d hd
+        exact
+          Nat.mem_divisors.mpr
+            ⟨(Nat.dvd_of_mem_divisors hd).trans (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left k q)),
+              Nat.ne_of_gt (show 0 < k from hk₀)⟩
+      have hb :=
+        Finset.sum_le_sum_of_subset_of_nonneg hs (f := fun d : ℕ ↦ (d : ℝ)⁻¹)
+          (fun d _ _ ↦ inv_nonneg.mpr (Nat.cast_nonneg d))
+      have he :
+        (∑ d ∈ (k / k.gcd q).divisors, 1 / ((k : ℝ) * d)) =
+          (k : ℝ)⁻¹ * (∑ d ∈ (k / k.gcd q).divisors, (d : ℝ)⁻¹) := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun _ _ ↦ by rw [one_div, mul_inv_rev, mul_comm]
+      rw [he]
+      have hp := mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr hkR.le)
+      have hn : 0 ≤ (k : ℝ)⁻¹ * (∑ d ∈ (k / k.gcd q).divisors, (d : ℝ)⁻¹) :=
+        mul_nonneg (inv_nonneg.mpr hkR.le)
+          (Finset.sum_nonneg fun d _ ↦ inv_nonneg.mpr (Nat.cast_nonneg d))
+      calc
+        _ ≤ (k : ℝ) * ((k : ℝ)⁻¹ * ∑ d ∈ k.divisors, (d : ℝ)⁻¹) ^ 2 :=
+          mul_le_mul (Nat.cast_le.mpr (Nat.totient_le k)) (pow_le_pow_left₀ hn hp 2) (sq_nonneg _)
+            hkR.le
+        _ = _ := by
+          let r := ∑ d ∈ k.divisors, (d : ℝ)⁻¹
+          change (k : ℝ) * ((k : ℝ)⁻¹ * r) ^ 2 = (k : ℝ)⁻¹ * r ^ 2
+          rw [pow_two, pow_two]
+          calc
+            _ = ((k : ℝ) * (k : ℝ)⁻¹) * ((k : ℝ)⁻¹ * (r * r)) := by ac_rfl
+            _ = _ := by rw [mul_inv_cancel₀ hkR.ne', one_mul]
+    _ ≤ ∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹ * (∑ d ∈ k.divisors, (d : ℝ)⁻¹) ^ 2 :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        (fun k _ _ ↦ mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg k)) (sq_nonneg _))
+    _ ≤ _ := Arithmetic.reciprocal_divisor_square_le hN
+
+/-- The cardinality bound for reduced tail cutoffs, weighted by the reciprocal
+common conductor factor and the reciprocal auxiliary cutoff. -/
+@[expose]
+public noncomputable def jutilaTailCorrection (q R V k : ℕ) : ℝ :=
+  let g := k.gcd q
+  (R : ℝ)⁻¹ * (((V / g - R / (k / g) : ℕ) : ℝ) * (g : ℝ)⁻¹)
+
+/-- Split the square of the complete row plus its cutoff correction and sum the
+complete part using the harmonic estimate. The correction is kept as a separate sum. -/
+public theorem jutila_row_majorant_le (q R V : ℕ) (hN : 0 < R * V) (D : ℝ) :
+    let K := (Finset.Icc 1 (R * V)).filter Squarefree
+    let a (k : ℕ) := ∑ h ∈ (k / k.gcd q).divisors, 1 / ((k : ℝ) * h)
+    let b (k : ℕ) := jutilaTailCorrection q R V k
+    (∑ k ∈ K, (k.totient : ℝ) * (a k * D + b k) ^ 2) ≤
+      16 * D ^ 2 * (∑ k ∈ Finset.Icc 1 (R * V), (k : ℝ)⁻¹) +
+        2 * ∑ k ∈ K, (k.totient : ℝ) * (b k) ^ 2 := by
+  intro K a b
+  calc
+    _ ≤
+        ∑ k ∈ K,
+          ((2 * D ^ 2) * ((k.totient : ℝ) * (a k) ^ 2) + 2 * ((k.totient : ℝ) * (b k) ^ 2)) :=
+      by
+      apply Finset.sum_le_sum
+      intro k _
+      calc
+        _ ≤ (k.totient : ℝ) * (2 * (a k * D) ^ 2 + 2 * (b k) ^ 2) :=
+          mul_le_mul_of_nonneg_left (by nlinarith only [sq_nonneg (a k * D - b k)])
+            (Nat.cast_nonneg _)
+        _ = _ := by ring
+    _ = _ + 2 * ∑ k ∈ K, (k.totient : ℝ) * (b k) ^ 2 := by
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+    _ ≤ _ := by
+      apply add_le_add _ le_rfl
+      have h :=
+        mul_le_mul_of_nonneg_left (jutila_complete_rows_square_le q hN)
+          (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (sq_nonneg D))
+      refine h.trans_eq ?_
+      ring
+
+/-- Auxiliary moduli coprime to the conductor can contribute only when the cutoff
+divisor contains the common part of the totient index and the conductor. -/
+public theorem jutila_kernel_zero_of_gcd_not_dvd {S : Finset ℕ} {q k d : ℕ}
+    (hS : ∀ s ∈ S, Squarefree s) (hSq : ∀ s ∈ S, s.Coprime q) (c : ℕ → ℚ) (hd : 0 < d)
+    (hk : ¬k.gcd q ∣ d) : jutilaGcdKernel S c k d = 0 := by
+  rw [jutila_gcd_kernel_eq_divisor_sum hS c k hd]
+  by_cases ha : (k / k.gcd d).Coprime d
+  · rw [ite_eq_left ha]
+    apply Finset.sum_eq_zero
+    intro g hg
+    have hgq := hSq _ (Finset.mem_filter.mp hg).2
+    have hac : (k / k.gcd d).Coprime q := hgq.of_dvd_left (Nat.dvd_mul_right _ _)
+    have he := hac.gcd_mul_left_cancel (k.gcd d)
+    rw [Nat.div_mul_cancel (Nat.gcd_dvd_left k d)] at he
+    exact (hk (he ▸ (Nat.gcd_dvd_left (k.gcd d) q).trans (Nat.gcd_dvd_right k d))).elim
+  · exact ite_eq_right ha
+
 /-- The normalized Graham-weighted moment can be estimated with the complete kernel.
 Only cutoff divisors for which the full auxiliary range exceeds `R` enter the correction. -/
 public theorem jutila_graham_moment_tail_le (q R Z V : ℕ) (hR : 0 < R)
@@ -2462,7 +3443,9 @@ public theorem jutila_graham_moment_tail_le (q R Z V : ℕ) (hR : 0 < R)
       ∑ k ∈ K,
         (k.totient : ℝ) *
           (|∑ d ∈ Finset.Ioc 0 V, w d * jutilaCompleteKernel q k d| +
-              (R : ℝ)⁻¹ * ∑ d ∈ Finset.Ioc 0 V with R < (k / k.gcd d) * (d / d.gcd q), |w d|) ^
+              (R : ℝ)⁻¹ *
+                ∑ d ∈ Finset.Ioc 0 V with k.gcd q ∣ d ∧ R < (k / k.gcd d) * (d / d.gcd q),
+                  |w d| * (d.gcd q : ℝ)⁻¹) ^
             2 := by
   intro S w
   apply Finset.sum_le_sum
@@ -2474,17 +3457,35 @@ public theorem jutila_graham_moment_tail_le (q R Z V : ℕ) (hR : 0 < R)
   rw [← sq_abs A]
   apply pow_le_pow_left₀ (abs_nonneg _) _ 2
   have he :
-    |A - B| ≤ (R : ℝ)⁻¹ * ∑ d ∈ Finset.Ioc 0 V with R < (k / k.gcd d) * (d / d.gcd q), |w d| := by
+    |A - B| ≤
+      (R : ℝ)⁻¹ *
+        ∑ d ∈ Finset.Ioc 0 V with k.gcd q ∣ d ∧ R < (k / k.gcd d) * (d / d.gcd q),
+          |w d| * (d.gcd q : ℝ)⁻¹ := by
     dsimp only [A, B]
     rw [← Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_filter]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d _ ↦ ?_)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d hdV ↦ ?_)
     rw [← mul_sub, abs_mul]
+    by_cases hg : k.gcd q ∣ d
+    swap
+    · have hzero :=
+        jutila_kernel_zero_of_gcd_not_dvd (S := S) (fun s hs ↦ (Finset.mem_filter.mp hs).2.2.1)
+          (fun s hs ↦ (Finset.mem_filter.mp hs).2.2.2) (fun s ↦ (s : ℚ)⁻¹) (Finset.mem_Ioc.mp hdV).1
+          hg
+      have hc : ¬(k / k.gcd d).Coprime q := by
+        intro ha
+        have he := ha.gcd_mul_left_cancel (k.gcd d)
+        rw [Nat.div_mul_cancel (Nat.gcd_dvd_left k d)] at he
+        exact hg (he ▸ (Nat.gcd_dvd_left (k.gcd d) q).trans (Nat.gcd_dvd_right k d))
+      have hcomplete : jutilaCompleteKernel q k d = 0 := by
+        simp only [jutilaCompleteKernel, hc, and_false, ite_false]
+      simp only [hzero, hcomplete, sub_self, abs_zero, mul_zero, hg, false_and, ite_false, le_refl]
+    simp only [hg, true_and]
     by_cases hd : Squarefree d
-    · have h := jutila_kernel_truncation_le q R k hR hd
+    · have h := jutila_kernel_truncation_gcd_le q R k hR hd
       dsimp only at h
       by_cases hcut : R < (k / k.gcd d) * (d / d.gcd q)
       · rw [ite_eq_left hcut] at h ⊢
-        rw [mul_comm (R : ℝ)⁻¹]
+        rw [← mul_assoc, mul_comm (R : ℝ)⁻¹, mul_assoc, ← mul_inv_rev, mul_comm (d.gcd q : ℝ)]
         exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
       · rw [ite_eq_right hcut] at h ⊢
         simpa only [mul_zero] using mul_le_mul_of_nonneg_left h (abs_nonneg (w d))
@@ -2546,6 +3547,59 @@ private theorem jutila_tail_cutoff_lt {R k d q : ℕ} (h : R < (k / k.gcd d) * (
     simp only [he, zero_mul, Nat.not_lt_zero] at hkd
   exact (Nat.div_lt_iff_lt_mul hk).mpr (Nat.mul_comm k d ▸ hkd)
 
+/-- Divide the supported tail cutoffs by the common factor of the row index and
+conductor. The quotient lies above the cutoff for the reduced row index. -/
+public theorem jutila_tail_card_le {q k R V : ℕ} (hk : 0 < k) :
+    ((Finset.Ioc 0 V).filter (fun d ↦ k.gcd q ∣ d ∧ R < (k / k.gcd d) * (d / d.gcd q))).card ≤
+      V / k.gcd q - R / (k / k.gcd q) := by
+  let g := k.gcd q
+  have hg : 0 < g := Nat.gcd_pos_of_pos_left q hk
+  have hkg : 0 < k / g := Nat.div_pos (Nat.le_of_dvd hk (Nat.gcd_dvd_left k q)) hg
+  rw [← Nat.card_Ioc]
+  apply Finset.card_le_card_of_injOn (fun d ↦ d / g)
+  · intro d hd
+    obtain ⟨hdV, hgd, ht⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hd)
+    have hd₀ := (Finset.mem_Ioc.mp hdV).1
+    have hgk : g ∣ k.gcd d := Nat.dvd_gcd (Nat.gcd_dvd_left k q) hgd
+    have hgq : g ∣ d.gcd q := Nat.dvd_gcd hgd (Nat.gcd_dvd_right k q)
+    have hle : (k / k.gcd d) * (d / d.gcd q) ≤ (k / g) * (d / g) :=
+      Nat.mul_le_mul (Nat.div_le_div_left (Nat.le_of_dvd (Nat.gcd_pos_of_pos_left d hk) hgk) hg)
+        (Nat.div_le_div_left (Nat.le_of_dvd (Nat.gcd_pos_of_pos_left q hd₀) hgq) hg)
+    exact
+      Finset.mem_coe.mpr
+        (Finset.mem_Ioc.mpr
+          ⟨(Nat.div_lt_iff_lt_mul hkg).mpr (Nat.mul_comm (k / g) (d / g) ▸ ht.trans_le hle),
+            Nat.div_le_div_right (Finset.mem_Ioc.mp hdV).2⟩)
+  · intro a ha b hb hab
+    have ha' := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2.1
+    have hb' := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2.1
+    exact
+      (Nat.div_mul_cancel ha').symm.trans
+        ((congrArg (fun n : ℕ ↦ n * g) hab).trans (Nat.div_mul_cancel hb'))
+
+/-- Bound the tail of one positive row by the number of possible reduced cutoffs
+and the reciprocal of their common conductor factor. -/
+private theorem jutila_tail_weight_le {q k R V : ℕ} (hk : 0 < k) (w : ℕ → ℝ)
+    (hw : ∀ d ∈ Finset.Ioc 0 V, |w d| ≤ 1) :
+    (∑ d ∈ Finset.Ioc 0 V with k.gcd q ∣ d ∧ R < (k / k.gcd d) * (d / d.gcd q),
+        |w d| * (d.gcd q : ℝ)⁻¹) ≤
+      ((V / k.gcd q - R / (k / k.gcd q) : ℕ) : ℝ) * (k.gcd q : ℝ)⁻¹ := by
+  let K := (Finset.Ioc 0 V).filter (fun d ↦ k.gcd q ∣ d ∧ R < (k / k.gcd d) * (d / d.gcd q))
+  have hg : 0 < (k.gcd q : ℝ) := Nat.cast_pos.mpr (Nat.gcd_pos_of_pos_left q hk)
+  calc
+    _ ≤ ∑ d ∈ K, (k.gcd q : ℝ)⁻¹ := by
+      apply Finset.sum_le_sum
+      intro d hd
+      obtain ⟨hdV, hgd, _⟩ := Finset.mem_filter.mp hd
+      have hgg : k.gcd q ∣ d.gcd q := Nat.dvd_gcd hgd (Nat.gcd_dvd_right k q)
+      have hdd := Nat.gcd_pos_of_pos_left q (Finset.mem_Ioc.mp hdV).1
+      have hle := inv_anti₀ hg (Nat.cast_le.mpr (Nat.le_of_dvd hdd hgg))
+      simpa only [one_mul] using
+        mul_le_mul (hw d hdV) hle (inv_nonneg.mpr (Nat.cast_nonneg _)) zero_le_one
+    _ = (K.card : ℝ) * (k.gcd q : ℝ)⁻¹ := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ _ :=
+      mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (jutila_tail_card_le hk)) (inv_nonneg.mpr hg.le)
+
 /-- The tail correction in the Graham-weighted moment is zero up to index `R / V`.
 More generally, at index `k` its absolute contribution is at most
 `(V - R / k) / R`, using unit absolute normalized Graham weights. -/
@@ -2571,25 +3625,35 @@ public theorem jutila_graham_moment_card_le (q R : ℕ) {Z V : ℕ} (hR : 0 < R)
   apply pow_le_pow_left₀
   · exact
       add_nonneg (abs_nonneg _)
-        (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg R)) (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
+        (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg R))
+          (Finset.sum_nonneg fun _ _ ↦
+            mul_nonneg (abs_nonneg _) (inv_nonneg.mpr (Nat.cast_nonneg _))))
   · apply add_le_add le_rfl
     rw [div_eq_mul_inv ((V - R / k : ℕ) : ℝ) (R : ℝ), mul_comm (((V - R / k : ℕ) : ℝ))]
     apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (Nat.cast_nonneg R))
     have hsub :
-      (Finset.Ioc 0 V).filter (fun d ↦ R < (k / k.gcd d) * (d / d.gcd q)) ⊆
+      (Finset.Ioc 0 V).filter (fun d ↦ k.gcd q ∣ d ∧ R < (k / k.gcd d) * (d / d.gcd q)) ⊆
         Finset.Ioc (R / k) V := by
       intro d hd
       obtain ⟨hV, ht⟩ := Finset.mem_filter.mp hd
-      exact Finset.mem_Ioc.mpr ⟨jutila_tail_cutoff_lt ht, (Finset.mem_Ioc.mp hV).2⟩
-    refine (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun d _ _ ↦ abs_nonneg (w d))).trans ?_
+      exact Finset.mem_Ioc.mpr ⟨jutila_tail_cutoff_lt ht.2, (Finset.mem_Ioc.mp hV).2⟩
+    refine
+      (Finset.sum_le_sum_of_subset_of_nonneg hsub
+            (fun d _ _ ↦ mul_nonneg (abs_nonneg (w d)) (inv_nonneg.mpr (Nat.cast_nonneg _)))).trans
+        ?_
     calc
       _ ≤ ∑ d ∈ Finset.Ioc (R / k) V, (1 : ℝ) := by
         apply Finset.sum_le_sum
         intro d hd
         have hd₀ := (Nat.zero_le (R / k)).trans_lt (Finset.mem_Ioc.mp hd).1
-        dsimp only [w]
-        rw [abs_div, abs_of_pos hL, div_le_iff₀ hL, one_mul]
-        exact Arithmetic.abs_grahamWeight_le hZ hZV.le hd₀ (Finset.mem_Ioc.mp hd).2
+        have hg : (d.gcd q : ℝ)⁻¹ ≤ 1 :=
+          inv_le_one_of_one_le₀ (Nat.one_le_cast.mpr (Nat.gcd_pos_of_pos_left q hd₀))
+        calc
+          _ ≤ |w d| * 1 := mul_le_mul_of_nonneg_left hg (abs_nonneg _)
+          _ ≤ _ := by
+            dsimp only [w]
+            rw [mul_one, abs_div, abs_of_pos hL, div_le_iff₀ hL, one_mul]
+            exact Arithmetic.abs_grahamWeight_le hZ hZV.le hd₀ (Finset.mem_Ioc.mp hd).2
       _ = _ := by rw [Finset.sum_const, Nat.card_Ioc, nsmul_eq_mul, mul_one]
 
 /-- For a squarefree cutoff, a nonzero kernel requires a squarefree totient index.
@@ -2637,23 +3701,6 @@ public theorem jutila_graham_squarefree_sum {S : Finset ℕ} (hS : ∀ s ∈ S, 
       rw [hwd, zero_mul]
   rw [hz, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero]
 
-/-- Auxiliary moduli coprime to the conductor can contribute only when the cutoff
-divisor contains the common part of the totient index and the conductor. -/
-public theorem jutila_kernel_zero_of_gcd_not_dvd {S : Finset ℕ} {q k d : ℕ}
-    (hS : ∀ s ∈ S, Squarefree s) (hSq : ∀ s ∈ S, s.Coprime q) (c : ℕ → ℚ) (hd : 0 < d)
-    (hk : ¬k.gcd q ∣ d) : jutilaGcdKernel S c k d = 0 := by
-  rw [jutila_gcd_kernel_eq_divisor_sum hS c k hd]
-  by_cases ha : (k / k.gcd d).Coprime d
-  · rw [ite_eq_left ha]
-    apply Finset.sum_eq_zero
-    intro g hg
-    have hgq := hSq _ (Finset.mem_filter.mp hg).2
-    have hac : (k / k.gcd d).Coprime q := hgq.of_dvd_left (Nat.dvd_mul_right _ _)
-    have he := hac.gcd_mul_left_cancel (k.gcd d)
-    rw [Nat.div_mul_cancel (Nat.gcd_dvd_left k d)] at he
-    exact (hk (he ▸ (Nat.gcd_dvd_left (k.gcd d) q).trans (Nat.gcd_dvd_right k d))).elim
-  · exact ite_eq_right ha
-
 /-- A row of the weighted Jutila kernel only needs cutoff divisors that are multiples
 of the common part of the totient index and the conductor. -/
 public theorem jutila_kernel_sum_filter_gcd {S : Finset ℕ} {q : ℕ} (hS : ∀ s ∈ S, Squarefree s)
@@ -2696,20 +3743,109 @@ public theorem jutila_graham_moment_explicit_le {q R Z V : ℕ} (hq : 0 < q) (hR
             2) ≤
       ∑ k ∈ K,
         (k.totient : ℝ) *
-          ((∑ g ∈ k.divisors with k.gcd q ∣ g, (k.gcd q : ℝ) / ((k : ℝ) * g)) * D +
-              ((V - R / k : ℕ) : ℝ) / (R : ℝ)) ^
+          ((∑ h ∈ (k / k.gcd q).divisors, 1 / ((k : ℝ) * h)) * D + jutilaTailCorrection q R V k) ^
             2 := by
   intro S c w K D
   have hsq (s : ℕ) (hs : s ∈ S) : Squarefree s := (Finset.mem_filter.mp hs).2.2.1
   have hcq (s : ℕ) (hs : s ∈ S) : s.Coprime q := (Finset.mem_filter.mp hs).2.2.2
   simp_rw [← jutila_kernel_sum_conductor_quotient hsq hcq c w V hq]
-  refine (jutila_graham_moment_card_le q R hR hZ hZV K).trans ?_
+  refine (jutila_graham_moment_tail_le q R Z V hR K).trans ?_
+  have hL : 0 < Real.log ((V : ℝ) / Z) :=
+    Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hZ)).mpr (Nat.cast_lt.mpr hZV))
+  have hw (d : ℕ) (hd : d ∈ Finset.Ioc 0 V) : |w d| ≤ 1 := by
+    obtain ⟨hd₀, hdV⟩ := Finset.mem_Ioc.mp hd
+    dsimp only [w]
+    rw [abs_div, abs_of_pos hL, div_le_iff₀ hL, one_mul]
+    exact Arithmetic.abs_grahamWeight_le hZ hZV.le hd₀ hdV
   apply Finset.sum_le_sum
   intro k hk
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg k.totient)
   apply pow_le_pow_left₀
-  · exact add_nonneg (abs_nonneg _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg R))
-  · exact add_le_add (jutila_complete_graham_row_le hq (Finset.mem_filter.mp hk).2 hZ hZV) le_rfl
+  · exact
+      add_nonneg (abs_nonneg _)
+        (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg R))
+          (Finset.sum_nonneg fun _ _ ↦
+            mul_nonneg (abs_nonneg _) (inv_nonneg.mpr (Nat.cast_nonneg _))))
+  · have hsqk := (Finset.mem_filter.mp hk).2
+    rw [← jutila_gcd_divisor_sum k q (Nat.pos_of_ne_zero hsqk.ne_zero)]
+    exact
+      add_le_add (jutila_complete_graham_row_le hq hsqk hZ hZV)
+        (mul_le_mul_of_nonneg_left (jutila_tail_weight_le (Nat.pos_of_ne_zero hsqk.ne_zero) w hw)
+          (inv_nonneg.mpr (Nat.cast_nonneg R)))
+
+/-- Separate the squared complete coefficients from the squared truncation errors
+and bound both by harmonic sums. The resulting estimate uses no row cardinality correction. -/
+public theorem jutila_graham_moment_harmonic_le (q R Z V : ℕ) (hq : 0 < q) (hR : 0 < R) (hZ : 0 < Z)
+    (hZV : Z < V) :
+    let S := (Finset.range (R + 1)).filter (fun s ↦ 0 < s ∧ Squarefree s ∧ Nat.Coprime s q)
+    let c (s : ℕ) : ℚ := (s : ℚ)⁻¹
+    let w (d : ℕ) := Arithmetic.grahamWeight Z V d / Real.log ((V : ℝ) / Z)
+    let K := (Finset.Icc 1 (R * V)).filter Squarefree
+    let D := 2 * ∑ e ∈ q.divisors, (e.totient : ℝ) / (e : ℝ) ^ 2
+    let H := ∑ k ∈ Finset.Icc 1 (R * V), (k : ℝ)⁻¹
+    (∑ k ∈ K,
+        (k.totient : ℝ) *
+          (∑ m ∈ Finset.Icc 1 (V / k.gcd q),
+              w (k.gcd q * m) * jutilaGcdKernel S c k (k.gcd q * m)) ^
+            2) ≤
+      16 * D ^ 2 * H + 2 * ((∑ d ∈ Finset.Icc 1 V, (d : ℝ)⁻¹) ^ 4 * H ^ 9) := by
+  intro S c w K D H
+  have hsq (s : ℕ) (hs : s ∈ S) : Squarefree s := (Finset.mem_filter.mp hs).2.2.1
+  have hcq (s : ℕ) (hs : s ∈ S) : s.Coprime q := (Finset.mem_filter.mp hs).2.2.2
+  simp_rw [← jutila_kernel_sum_conductor_quotient hsq hcq c w V hq]
+  let A (k : ℕ) := ∑ d ∈ Finset.Ioc 0 V, w d * jutilaGcdKernel S c k d
+  let B (k : ℕ) := ∑ d ∈ Finset.Ioc 0 V, w d * jutilaCompleteKernel q k d
+  let a (k : ℕ) := ∑ h ∈ (k / k.gcd q).divisors, 1 / ((k : ℝ) * h)
+  have hN : 0 < R * V := Nat.mul_pos hR (hZ.trans hZV)
+  have hL : 0 < Real.log ((V : ℝ) / Z) :=
+    Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hZ)).mpr (Nat.cast_lt.mpr hZV))
+  have hw (d : ℕ) (hd : d ∈ Finset.Ioc 0 V) : |w d| ≤ 1 := by
+    obtain ⟨hd₀, hdV⟩ := Finset.mem_Ioc.mp hd
+    dsimp only [w]
+    rw [abs_div, abs_of_pos hL, div_le_iff₀ hL, one_mul]
+    exact Arithmetic.abs_grahamWeight_le hZ hZV.le hd₀ hdV
+  have hzero (d : ℕ) (hd : ¬Squarefree d) : w d = 0 := by
+    simp only [w, Arithmetic.grahamWeight, Arithmetic.logMobiusWeight,
+      ArithmeticFunction.moebius_eq_zero_of_not_squarefree hd, Int.cast_zero, zero_mul, ite_self,
+      sub_self, zero_div]
+  have htail := jutila_row_truncation_square_le q R V (R * V) hN w hw hzero
+  have hmain : (∑ k ∈ K, (k.totient : ℝ) * (B k) ^ 2) ≤ D ^ 2 * (8 * H) := by
+    calc
+      _ ≤ ∑ k ∈ K, D ^ 2 * ((k.totient : ℝ) * (a k) ^ 2) := by
+        apply Finset.sum_le_sum
+        intro k hk
+        have hsqk := (Finset.mem_filter.mp hk).2
+        have hb : |B k| ≤ a k * D := by
+          dsimp only [a]
+          rw [← jutila_gcd_divisor_sum k q (Nat.pos_of_ne_zero hsqk.ne_zero)]
+          exact jutila_complete_graham_row_le hq hsqk hZ hZV
+        calc
+          _ ≤ (k.totient : ℝ) * (a k * D) ^ 2 := by
+            rw [← sq_abs]
+            exact
+              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hb 2) (Nat.cast_nonneg _)
+          _ = _ := by ring
+      _ ≤ _ := by
+        rw [← Finset.mul_sum]
+        exact mul_le_mul_of_nonneg_left (jutila_complete_rows_square_le q hN) (sq_nonneg D)
+  calc
+    _ ≤ ∑ k ∈ K, (k.totient : ℝ) * (2 * (B k) ^ 2 + 2 * (A k - B k) ^ 2) := by
+      apply Finset.sum_le_sum
+      intro k _
+      exact
+        mul_le_mul_of_nonneg_left (by nlinarith only [sq_nonneg (B k - (A k - B k))])
+          (Nat.cast_nonneg _)
+    _ =
+        2 * (∑ k ∈ K, (k.totient : ℝ) * (B k) ^ 2) +
+          2 * (∑ k ∈ K, (k.totient : ℝ) * (A k - B k) ^ 2) :=
+      by simp only [mul_add, Finset.sum_add_distrib, mul_left_comm, Finset.mul_sum]
+    _ ≤ _ := by
+      have h :=
+        add_le_add (mul_le_mul_of_nonneg_left hmain (by norm_num only : (0 : ℝ) ≤ 2))
+          (mul_le_mul_of_nonneg_left htail (by norm_num only : (0 : ℝ) ≤ 2))
+      refine h.trans_eq ?_
+      change 2 * (D ^ 2 * (8 * H)) + 2 * ((∑ d ∈ Finset.Icc 1 V, (d : ℝ)⁻¹) ^ 4 * H ^ 9) = _
+      ring
 
 /-- Use normalized Graham weights in the separated-zero estimate. The rational approximation
 preserves the detector cancellation. The common detector cutoffs allow the error to tend to zero. -/
@@ -2720,36 +3856,41 @@ public theorem jutila_box_count_le_graham {q : ℕ} [NeZero q] (hq : 1 < q) {R :
     let m := Real.exp (-1) * ((Nat.totient q : ℝ) / q * (Real.log ((R + 1 : ℕ) : ℝ) / 2)) / 2
     ∃ Y : ℝ,
       ∃ U : ℕ,
-        1 ≤ Y ∧
-          Z ≤ U ∧
-            let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
-            let c (k : ℕ) : ℚ := (k : ℚ)⁻¹
-            let w (d : ℕ) := Arithmetic.grahamWeight Z V d / Real.log ((V : ℝ) / Z)
-            let W :=
-              (∑ k ∈ (Finset.Icc 1 (R * V)).filter Squarefree,
-                    (k.totient : ℝ) *
-                      (∑ m ∈ Finset.Icc 1 (V / k.gcd q),
-                          w (k.gcd q * m) * jutilaGcdKernel S c k (k.gcd q * m)) ^
-                        2) *
-                  (∑ n ∈ Finset.Ioc Z U, jutilaSmoothSq α Y n) +
-                (2 * (R : ℝ) * (V : ℝ)) ^ 2 * jutilaSmoothSq α Y (Z + 1)
-            ∀ (H : DirichletCharacter ℂ q → Finset ℝ) (β : DirichletCharacter ℂ q → ℝ → ℝ),
-              (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
-                (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
-                (∀ χ,
-                  ∀ t ∈ H χ,
-                    χ.IsPrimitive ∧
-                      χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
-                r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
-                  2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) *
-                    (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
-                    W := by
+        (Y, U) = jutilaBoxCutoffs q R Z (2 * (V : ℝ)) α δ T ∧
+          1 ≤ Y ∧
+            Z ≤ U ∧
+              let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
+              let c (k : ℕ) : ℚ := (k : ℚ)⁻¹
+              let w (d : ℕ) := Arithmetic.grahamWeight Z V d / Real.log ((V : ℝ) / Z)
+              let W :=
+                (∑ k ∈ (Finset.Icc 1 (R * V)).filter Squarefree,
+                      (k.totient : ℝ) *
+                        (∑ m ∈ Finset.Icc 1 (V / k.gcd q),
+                            w (k.gcd q * m) * jutilaGcdKernel S c k (k.gcd q * m)) ^
+                          2) *
+                    (∑ n ∈ Finset.Ioc Z U, jutilaSmoothSq α Y n) +
+                  (jutilaGroupedMass S c (R * V) V w) ^ 2 * jutilaSmoothSq α Y (Z + 1)
+              ∀ (H : DirichletCharacter ℂ q → Finset ℝ) (β : DirichletCharacter ℂ q → ℝ → ℝ),
+                (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
+                  (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
+                  (∀ χ,
+                    ∀ t ∈ H χ,
+                      χ.IsPrimitive ∧
+                        χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
+                  r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
+                    2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) *
+                      (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
+                      W := by
   intro S m
-  obtain ⟨Y, U, hY, hU, hcount⟩ :=
+  obtain ⟨Y, U, hcut, hY, hU, hcount⟩ :=
     jutila_totient_count_of_mass hq hR (hZ.trans hZV.le) hZ (show 0 ≤ 2 * (V : ℝ) by positivity) hα
       hδ hαγ hT hr
-  refine ⟨Y, U, hY, hU, ?_⟩
+  refine ⟨Y, U, hcut, hY, hU, ?_⟩
   intro C c w W H β hH hsep hz
+  let E :=
+    ∑ k ∈ Finset.Icc 1 (R * V),
+      ∑ i ∈ (S.sigma (fun r ↦ r.primeFactors.powerset)).product (Finset.Ioc 0 V) with
+        (∏ p ∈ i.1.2, p).lcm i.2 = k, |((c i.1.1 * jutilaCorrCoeff i.1.1 1 i.1.2 : ℚ) : ℝ)|
   let F (ε : ℝ) :=
     2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) * (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
       ((∑ k ∈ Finset.Icc 1 (R * V),
@@ -2758,7 +3899,7 @@ public theorem jutila_box_count_le_graham {q : ℕ} [NeZero q] (hq : 1 < q) {R :
                   ε * ∑ d ∈ Finset.Ioc 0 V, |jutilaGcdKernel S c k d|) ^
                 2) *
           (∑ n ∈ Finset.Ioc Z U, jutilaSmoothSq α Y n) +
-        (2 * (R : ℝ) * ((V : ℝ) * (1 + ε))) ^ 2 * jutilaSmoothSq α Y (Z + 1))
+        (jutilaGroupedMass S c (R * V) V w + ε * E) ^ 2 * jutilaSmoothSq α Y (Z + 1))
   have hf : Continuous F := by
     dsimp only [F]; fun_prop
   have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
@@ -2782,8 +3923,12 @@ public theorem jutila_box_count_le_graham {q : ℕ} [NeZero q] (hq : 1 < q) {R :
     have hE :=
       add_le_add (mul_le_mul_of_nonneg_right hm hs)
         (mul_le_mul_of_nonneg_right
-          (pow_le_pow_left₀ (by positivity)
-            (mul_le_mul_of_nonneg_left hmass (show 0 ≤ 2 * (R : ℝ) by positivity)) 2)
+          (pow_le_pow_left₀
+            (by
+              unfold jutilaGroupedMass; positivity)
+            (jutila_grouped_mass_perturb S c (R * V) V (fun d ↦ (ξ d : ℝ)) w
+              (fun d hd ↦ (hclose d hd).le))
+            2)
           (hweight (Z + 1)))
     have hc := hcount ξ hξ hsmall hmass'
     dsimp only at hc
@@ -2807,37 +3952,43 @@ cutoffs, and explicit analytic weights. The integrated main weight is uniform in
 public theorem jutila_box_count_le_explicit {q : ℕ} [NeZero q] (hq : 1 < q) {R : ℕ} (hR : 1 ≤ R)
     {V Z : ℕ} (hZ : 1 ≤ Z) (hZV : Z < V) {α δ T r : ℝ} (hα : 1 / 2 < α) (hδ : 0 < δ)
     (hαγ : α ≤ 1 - δ) (hT : 1 ≤ T) (hr : 0 < r) :
+    let S := (Finset.range (R + 1)).filter (fun k ↦ 0 < k ∧ Squarefree k ∧ Nat.Coprime k q)
     let m := Real.exp (-1) * ((Nat.totient q : ℝ) / q * (Real.log ((R + 1 : ℕ) : ℝ) / 2)) / 2
     ∃ Y : ℝ,
       ∃ U : ℕ,
-        1 ≤ Y ∧
-          Z ≤ U ∧
-            let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
-            let D := 2 * ∑ e ∈ q.divisors, (e.totient : ℝ) / (e : ℝ) ^ 2
-            let W :=
-              (∑ k ∈ (Finset.Icc 1 (R * V)).filter Squarefree,
-                    (k.totient : ℝ) *
-                      ((∑ g ∈ k.divisors with k.gcd q ∣ g, (k.gcd q : ℝ) / ((k : ℝ) * g)) * D +
-                          ((V - R / k : ℕ) : ℝ) / (R : ℝ)) ^
-                        2) *
-                  (((Z : ℝ) ^ (1 - 2 * α) / (2 * α - 1)) * Real.exp (-2 * ((Z : ℝ) / Y))) +
-                (2 * (R : ℝ) * (V : ℝ)) ^ 2 * jutilaSmoothSq α Y (Z + 1)
-            ∀ (H : DirichletCharacter ℂ q → Finset ℝ) (β : DirichletCharacter ℂ q → ℝ → ℝ),
-              (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
-                (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
-                (∀ χ,
-                  ∀ t ∈ H χ,
-                    χ.IsPrimitive ∧
-                      χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
-                r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
-                  2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) *
-                    (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
-                    W := by
-  intro m
+        (Y, U) = jutilaBoxCutoffs q R Z (2 * (V : ℝ)) α δ T ∧
+          1 ≤ Y ∧
+            Z ≤ U ∧
+              let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
+              let D := 2 * ∑ e ∈ q.divisors, (e.totient : ℝ) / (e : ℝ) ^ 2
+              let L := ∑ k ∈ Finset.Icc 1 (R * V), (k : ℝ)⁻¹
+              let w (d : ℕ) := Arithmetic.grahamWeight Z V d / Real.log ((V : ℝ) / Z)
+              let W :=
+                min
+                      (16 * D ^ 2 * L +
+                        2 *
+                          ∑ k ∈ (Finset.Icc 1 (R * V)).filter Squarefree,
+                            (k.totient : ℝ) * (jutilaTailCorrection q R V k) ^ 2)
+                      (16 * D ^ 2 * L + 2 * ((∑ d ∈ Finset.Icc 1 V, (d : ℝ)⁻¹) ^ 4 * L ^ 9)) *
+                    (((Z : ℝ) ^ (1 - 2 * α) / (2 * α - 1)) * Real.exp (-2 * ((Z : ℝ) / Y))) +
+                  (jutilaGroupedMass S (fun k ↦ (k : ℚ)⁻¹) (R * V) V w) ^ 2 *
+                    jutilaSmoothSq α Y (Z + 1)
+              ∀ (H : DirichletCharacter ℂ q → Finset ℝ) (β : DirichletCharacter ℂ q → ℝ → ℝ),
+                (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
+                  (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
+                  (∀ χ,
+                    ∀ t ∈ H χ,
+                      χ.IsPrimitive ∧
+                        χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
+                  r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
+                    2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) *
+                      (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
+                      W := by
+  intro S m
   have hα₀ : 0 < α := (by norm_num only : (0 : ℝ) < 1 / 2).trans hα
-  obtain ⟨Y, U, hY, hU, hcount⟩ := jutila_box_count_le_graham hq hR hZ hZV hα₀ hδ hαγ hT hr
-  refine ⟨Y, U, hY, hU, ?_⟩
-  intro C D W H β hH hsep hz
+  obtain ⟨Y, U, hcut, hY, hU, hcount⟩ := jutila_box_count_le_graham hq hR hZ hZV hα₀ hδ hαγ hT hr
+  refine ⟨Y, U, hcut, hY, hU, ?_⟩
+  intro C D L w W H β hH hsep hz
   have hm :=
     jutila_graham_moment_explicit_le (Nat.zero_lt_one.trans hq) (Nat.zero_lt_one.trans_le hR)
       (Nat.zero_lt_one.trans_le hZ) hZV
@@ -2848,10 +3999,128 @@ public theorem jutila_box_count_le_explicit {q : ℕ} [NeZero q] (hq : 1 < q) {R
   dsimp only [W]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   apply add_le_add _ le_rfl
+  have hN : 0 < R * V :=
+    Nat.mul_pos (Nat.zero_lt_one.trans_le hR) (Nat.zero_lt_one.trans_le (hZ.trans hZV.le))
+  have hh :=
+    jutila_graham_moment_harmonic_le q R Z V (Nat.zero_lt_one.trans hq)
+      (Nat.zero_lt_one.trans_le hR) (Nat.zero_lt_one.trans_le hZ) hZV
   exact
-    mul_le_mul hm hs
+    mul_le_mul (le_min (hm.trans (jutila_row_majorant_le q R V hN D)) hh) hs
       (Finset.sum_nonneg fun n _ ↦ by
         dsimp only [jutilaSmoothSq]; positivity)
-      (Finset.sum_nonneg fun k _ ↦ mul_nonneg (Nat.cast_nonneg k.totient) (sq_nonneg _))
+      (by positivity)
+
+/-- Pass to normalized real Graham weights in the separated-zero count while
+retaining the signed weighted rounding term in the finite quadratic form. -/
+public theorem jutila_box_count_le_signed {q : ℕ} [NeZero q] (hq : 1 < q) {R : ℕ} (hR : 1 ≤ R)
+    {V Z : ℕ} (hZ : 1 ≤ Z) (hZV : Z < V) {α δ T r : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hαγ : α ≤ 1 - δ)
+    (hT : 1 ≤ T) (hr : 0 < r) :
+    let S := (Finset.range (R + 1)).filter (fun k ↦ 0 < k ∧ Squarefree k ∧ Nat.Coprime k q)
+    let m := Real.exp (-1) * ((Nat.totient q : ℝ) / q * (Real.log ((R + 1 : ℕ) : ℝ) / 2)) / 2
+    ∃ Y : ℝ,
+      ∃ U : ℕ,
+        (Y, U) = jutilaBoxCutoffs q R Z (2 * (V : ℝ)) α δ T ∧
+          1 ≤ Y ∧
+            Z ≤ U ∧
+              let C := 8 * Real.pi * (6 * U + 4 * (2 + q) * T)
+              let D := Finset.Icc 1 (R * V)
+              let c (k : ℕ) : ℚ := (k : ℚ)⁻¹
+              let w (d : ℕ) := Arithmetic.grahamWeight Z V d / Real.log ((V : ℝ) / Z)
+              let B := jutilaGroupedCoeff S c V w
+              let W := jutilaSmoothSq α Y
+              let E :=
+                (∑ k ∈ D, (k.totient : ℝ) * (∑ d ∈ D with k ∣ d, B d / (d : ℝ)) ^ 2) *
+                    (∑ n ∈ Finset.Ioc Z U, W n) +
+                  ∑ v ∈ D, ∑ t ∈ D, B v * B t * jutilaMultipleError Z U W (v.lcm t)
+              ∀ (H : DirichletCharacter ℂ q → Finset ℝ) (β : DirichletCharacter ℂ q → ℝ → ℝ),
+                (∀ χ, ∀ t ∈ H χ, |t| + r ≤ T) →
+                  (∀ χ, ∀ s ∈ H χ, ∀ t ∈ H χ, s ≠ t → 2 * r ≤ |s - t|) →
+                  (∀ χ,
+                    ∀ t ∈ H χ,
+                      χ.IsPrimitive ∧
+                        χ ≠ 1 ∧ χ.LFunction ⟨β χ t, t⟩ = 0 ∧ β χ t ∈ Set.Icc α (1 - δ)) →
+                  r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤
+                    2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) *
+                      (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2) *
+                      E := by
+  intro S m
+  obtain ⟨Y, U, hcut, hY, hU, hcount⟩ :=
+    jutila_separated_count_of_mass hq hR (hZ.trans hZV.le) hZ (show 0 ≤ 2 * (V : ℝ) by positivity)
+      hα hδ hαγ hT hr
+  refine ⟨Y, U, hcut, hY, hU, ?_⟩
+  intro C D c w B W E H β hH hsep hz
+  let C' := 2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) * (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2)
+  let P (n : ℕ) := (jutilaWeightSum S c n : ℝ)
+  let I (n : ℕ) := n.divisors ∩ Finset.Ioc 0 V
+  let u (n : ℕ) := P n * ∑ d ∈ I n, w d
+  let e (n : ℕ) := |P n| * ((I n).card : ℝ)
+  let F (ε : ℝ) := C' * ∑ n ∈ Finset.Ioc Z U, (|u n| + ε * e n) ^ 2 * W n
+  have hf : Continuous F := by
+    dsimp only [F]; fun_prop
+  have hC : 0 ≤ C := by
+    dsimp only [C]; positivity
+  have hC' : 0 ≤ C' := by
+    dsimp only [C']; positivity
+  have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
+  have hlim : r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤ F 0 := by
+    apply ge_of_tendsto (x := nhdsWithin (0 : ℝ) (Set.Ioi 0)) hf.continuousAt.continuousWithinAt
+    filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
+      Filter.Eventually.filter_mono nhdsWithin_le_nhds
+        (eventually_lt_nhds zero_lt_one : ∀ᶠ ε in nhds (0 : ℝ), ε < 1)] with
+      ε hε hε₁
+    obtain ⟨ξ, hξ, hsmall, hclose, hmass⟩ := exists_rat_graham_weight hZ hZV (Set.mem_Ioi.mp hε)
+    have hmass' : (∑ d ∈ Finset.Ioc 0 V, |(ξ d : ℝ)|) ≤ 2 * (V : ℝ) := by
+      rw [mul_comm (2 : ℝ)]
+      exact hmass.trans (mul_le_mul_of_nonneg_left (by linarith only [hε₁]) (Nat.cast_nonneg V))
+    let v (n : ℕ) := P n * ∑ d ∈ I n, (ξ d : ℝ)
+    let a (n : ℕ) : ℂ :=
+      (jutilaWeightSum S c n : ℂ) * ((∑ d ∈ I n, ξ d : ℚ) : ℂ) *
+        (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ)
+    have ha (n : ℕ) (hn : Z < n) : ‖realWeightedCoeff a α n‖ ^ 2 = (v n) ^ 2 * W n := by
+      have hn₁ : 1 ≤ n := Nat.succ_le_iff.mpr ((Nat.zero_le Z).trans_lt hn)
+      have hn₀ : (0 : ℝ) < n := Nat.cast_pos.mpr hn₁
+      simp only [realWeightedCoeff, a, v, P, norm_mul, Complex.norm_ratCast, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), max_eq_right hn₁, W, jutilaSmoothSq]
+      rw [mul_comm (-α), ← Real.rpow_def_of_pos hn₀]
+      simp only [mul_pow, sq_abs]
+      rw [← Real.exp_natCast_mul]
+      simp only [← Real.rpow_natCast, ← Real.rpow_mul hn₀.le, Nat.cast_ofNat]
+      rw [show (2 : ℝ) * -((n : ℝ) / Y) = -2 * ((n : ℝ) / Y) by ring]
+      simp only [Rat.cast_sum]
+      ring_nf
+    have hv (n : ℕ) : |v n| ≤ |u n| + ε * e n := by
+      have ht := abs_add_le (u n) (v n - u n)
+      rw [add_sub_cancel] at ht
+      refine ht.trans (add_le_add le_rfl ?_)
+      dsimp only [v, u, e]
+      rw [← mul_sub, ← Finset.sum_sub_distrib, abs_mul, mul_left_comm ε]
+      apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+      calc
+        _ ≤ ∑ d ∈ I n, |(ξ d : ℝ) - w d| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _d ∈ I n, ε := Finset.sum_le_sum fun d hd ↦ (hclose d (Finset.mem_inter.mp hd).2).le
+        _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
+    have hs := jutila_sieve_energy_le (Z := Z) (U := U) (α := α) (γ := 1 - δ) (r := r) hC a
+    have hc := hcount ξ hξ hsmall hmass' H β hH hsep hz
+    dsimp only at hc hs
+    refine (hc.trans hs).trans ?_
+    change C' * _ ≤ C' * _
+    apply mul_le_mul_of_nonneg_left _ hC'
+    apply Finset.sum_le_sum
+    intro n hn
+    rw [ha n (Finset.mem_Ioc.mp hn).1, ← sq_abs (v n)]
+    exact
+      mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hv n) 2)
+        (by
+          dsimp only [W, jutilaSmoothSq]; positivity)
+  have hS : S ⊆ (Finset.Icc 1 R).filter Squarefree := by
+    intro k hk
+    obtain ⟨hupper, hpos, hsq, _⟩ := Finset.mem_filter.mp hk
+    exact
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_Icc.mpr ⟨hpos, Nat.lt_succ_iff.mp (Finset.mem_range.mp hupper)⟩, hsq⟩
+  have hE : (∑ n ∈ Finset.Ioc Z U, (u n) ^ 2 * W n) = E :=
+    jutila_detector_energy_signed_eq hS c V Z U w α Y
+  change _ ≤ C' * E
+  simpa only [F, zero_mul, add_zero, sq_abs, hE] using hlim
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity

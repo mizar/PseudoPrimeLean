@@ -1067,7 +1067,7 @@ public theorem norm_sum_jutila_primitive_pole_le {q : ℕ} [NeZero q] (hq : 1 < 
 
 /-- Absolute convergence on the line one unit to the right implies summability after
 exponential weighting, since the exponential at a positive index is bounded by its reciprocal. -/
-private theorem summable_exp_term {f : ℕ → ℂ} {s : ℂ} {Y : ℝ} (hY : 0 < Y)
+public theorem jutila_smoothed_term_summable {f : ℕ → ℂ} {s : ℂ} {Y : ℝ} (hY : 0 < Y)
     (hf : LSeriesSummable f (s + 1)) :
     Summable (fun n ↦ LSeries.term f s n * (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ)) := by
   apply summable_norm_iff.mp
@@ -1103,7 +1103,8 @@ private theorem jutila_smoothed_split {q : ℕ} [NeZero q] (χ : DirichletCharac
   have hs' : 1 < (s + 1).re := by
     rw [Complex.add_re, Complex.one_re]
     linarith only [hs]
-  have hsum : Summable a := summable_exp_term hY (jutila_mollifier_hasSum χ hr V ξ hs').summable
+  have hsum : Summable a :=
+    jutila_smoothed_term_summable hY (jutila_mollifier_hasSum χ hr V ξ hs').summable
   have h₁ : a 1 = (Real.exp (-1 / Y) : ℂ) := by
     have hmem : 1 ∈ Finset.Ioc 0 V := Finset.mem_Ioc.mpr ⟨Nat.zero_lt_one, hV⟩
     simp only [a, f, LSeries.term_of_ne_zero Nat.one_ne_zero, Nat.cast_one, map_one,
@@ -1286,7 +1287,7 @@ public theorem norm_jutila_tail_cutoff_le {q : ℕ} [NeZero q] (χ : DirichletCh
       have hsq := (Finset.mem_filter.mp (hS hmem)).2
       let P := ∏ p ∈ r.primeFactors, ((p : ℝ) + 1)
       have hsum : Summable (a r) :=
-        summable_exp_term hY (jutila_mollifier_hasSum χ hsq V ξ hs').summable
+        jutila_smoothed_term_summable hY (jutila_mollifier_hasSum χ hsq V ξ hs').summable
       have hb (n : ℕ) (hn : U < n) : ‖a r n‖ ≤ (A * P) * Real.exp (-(n : ℝ) / Y) := by
         have hn' := Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt (Nat.zero_le U |>.trans_lt hn))
         dsimp only [a]
@@ -1472,6 +1473,54 @@ public noncomputable def jutilaDetectorCutoffs (S : Finset ℕ) (R Z : ℕ) (A D
   let Y := ((D * C + δ) / δ) ^ α⁻¹
   let U := max Z ⌈Y * Real.log ((C * (Y + 1) + δ) / δ)⌉₊
   (Y, U)
+
+/-- Bound the detector scale and upper cutoff by a common bound on the ratio of
+the trivial smoothed-sum estimate to the detection threshold. -/
+public theorem jutilaDetectorCutoffs_le (S : Finset ℕ) (R Z : ℕ) {A D α K : ℝ} (hA : 0 ≤ A)
+    (hD : 0 ≤ D) (hα : 0 < α) (hδ : 0 < (Real.exp (-1) * (∑ r ∈ S, (r : ℝ)⁻¹)) / 4)
+    (hK : A * (4 * (R : ℝ)) / ((Real.exp (-1) * (∑ r ∈ S, (r : ℝ)⁻¹)) / 4) ≤ K) :
+    let X := (D * K + 1) ^ α⁻¹
+    (jutilaDetectorCutoffs S R Z A D α).1 ≤ X ∧
+      ((jutilaDetectorCutoffs S R Z A D α).2 : ℝ) ≤
+        max (Z : ℝ) (X * Real.log (K * (X + 1) + 1) + 1) := by
+  let C := A * (4 * (R : ℝ))
+  let δ := (Real.exp (-1) * (∑ r ∈ S, (r : ℝ)⁻¹)) / 4
+  let B := C / δ
+  let Y := ((D * C + δ) / δ) ^ α⁻¹
+  let X := (D * K + 1) ^ α⁻¹
+  have hC : 0 ≤ C := mul_nonneg hA (mul_nonneg (by norm_num only) (Nat.cast_nonneg R))
+  have hB : 0 ≤ B := div_nonneg hC hδ.le
+  have hrewrite (t : ℝ) : (t * C + δ) / δ = t * B + 1 := by
+    rw [add_div, mul_div_assoc, div_self hδ.ne']
+  have hbase (t : ℝ) (ht : 0 ≤ t) : 1 ≤ t * B + 1 := le_add_of_nonneg_left (mul_nonneg ht hB)
+  have hY : 1 ≤ Y := by
+    dsimp only [Y]
+    rw [hrewrite]
+    exact Real.one_le_rpow (hbase D hD) (inv_nonneg.mpr hα.le)
+  have hYX : Y ≤ X := by
+    dsimp only [Y, X]
+    rw [hrewrite]
+    exact
+      Real.rpow_le_rpow (zero_le_one.trans (hbase D hD))
+        (add_le_add (mul_le_mul_of_nonneg_left hK hD) le_rfl) (inv_nonneg.mpr hα.le)
+  have harg : (Y + 1) * B + 1 ≤ K * (X + 1) + 1 := by
+    rw [mul_comm K]
+    exact
+      add_le_add
+        (mul_le_mul (add_le_add hYX le_rfl) hK hB
+          (add_nonneg (zero_le_one.trans (hY.trans hYX)) zero_le_one))
+        le_rfl
+  have hn : 0 ≤ Y + 1 := add_nonneg (zero_le_one.trans hY) zero_le_one
+  have hlog := Real.log_le_log (zero_lt_one.trans_le (hbase (Y + 1) hn)) harg
+  have hlog₀ := Real.log_nonneg (hbase (Y + 1) hn)
+  have hprod := mul_le_mul hYX hlog hlog₀ (zero_le_one.trans (hY.trans hYX))
+  refine ⟨hYX, ?_⟩
+  change ((max Z ⌈Y * Real.log ((C * (Y + 1) + δ) / δ)⌉₊ : ℕ) : ℝ) ≤ _
+  rw [Nat.cast_max, mul_comm C, hrewrite]
+  exact
+    max_le_max_left _
+      ((Nat.ceil_lt_add_one (mul_nonneg (zero_le_one.trans hY) hlog₀)).le.trans
+        (add_le_add hprod le_rfl))
 
 /-- Choose the detector scale and cutoff from an upper bound on the absolute cutoff mass.
 The same cutoffs work for every admissible weight with that mass bound. -/
@@ -1829,6 +1878,54 @@ and gap from one, using the squarefree auxiliary moduli coprime to the conductor
 public noncomputable def jutilaBoxCutoffs (q R Z : ℕ) (A α δ T : ℝ) : ℝ × ℕ :=
   let S := (Finset.range (R + 1)).filter (fun r ↦ 0 < r ∧ Squarefree r ∧ Nat.Coprime r q)
   jutilaDetectorCutoffs S R Z A (max 0 (jutilaBoxCost q α δ T)) α
+
+/-- Bound the two cutoffs in the zero box once the ratio of the trivial smoothed-sum
+estimate to the threshold is at most `K`. -/
+public theorem jutilaBoxCutoffs_le (q R Z : ℕ) {A α δ T K : ℝ} (hA : 0 ≤ A) (hα : 0 < α)
+    (hR : 1 ≤ R)
+    (hK :
+      let S := (Finset.range (R + 1)).filter (fun r ↦ 0 < r ∧ Squarefree r ∧ Nat.Coprime r q)
+      A * (4 * (R : ℝ)) / ((Real.exp (-1) * (∑ r ∈ S, (r : ℝ)⁻¹)) / 4) ≤ K) :
+    let X := (max 0 (jutilaBoxCost q α δ T) * K + 1) ^ α⁻¹
+    (jutilaBoxCutoffs q R Z A α δ T).1 ≤ X ∧
+      ((jutilaBoxCutoffs q R Z A α δ T).2 : ℝ) ≤
+        max (Z : ℝ) (X * Real.log (K * (X + 1) + 1) + 1) := by
+  let S := (Finset.range (R + 1)).filter (fun r ↦ 0 < r ∧ Squarefree r ∧ Nat.Coprime r q)
+  have hS : 1 ∈ S :=
+    Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hR), Nat.zero_lt_one, squarefree_one,
+        Nat.coprime_one_left q⟩
+  have hmass : 0 < ∑ r ∈ S, (r : ℝ)⁻¹ :=
+    Finset.sum_pos (fun r hr ↦ inv_pos.mpr (Nat.cast_pos.mpr (Finset.mem_filter.mp hr).2.1)) ⟨1, hS⟩
+  exact
+    jutilaDetectorCutoffs_le S R Z hA (le_max_left _ _) hα
+      (div_pos (mul_pos (Real.exp_pos _) hmass) (by norm_num only)) hK
+
+/-- Substitute the totient-weighted logarithmic lower bound for the reciprocal mass
+of the squarefree auxiliary set. Both cutoff bounds then involve only the box parameters. -/
+public theorem jutilaBoxCutoffs_le_totient (q R Z : ℕ) {A α δ T : ℝ} (hq : 0 < q) (hR : 1 ≤ R)
+    (hA : 0 ≤ A) (hα : 0 < α) :
+    let m := (Nat.totient q : ℝ) / q * (Real.log ((R + 1 : ℕ) : ℝ) / 2)
+    let K := A * (4 * (R : ℝ)) / (Real.exp (-1) * m / 4)
+    let X := (max 0 (jutilaBoxCost q α δ T) * K + 1) ^ α⁻¹
+    (jutilaBoxCutoffs q R Z A α δ T).1 ≤ X ∧
+      ((jutilaBoxCutoffs q R Z A α δ T).2 : ℝ) ≤
+        max (Z : ℝ) (X * Real.log (K * (X + 1) + 1) + 1) := by
+  let S := (Finset.range (R + 1)).filter (fun r ↦ 0 < r ∧ Squarefree r ∧ Nat.Coprime r q)
+  let m := (Nat.totient q : ℝ) / q * (Real.log ((R + 1 : ℕ) : ℝ) / 2)
+  have hmass : m ≤ ∑ r ∈ S, (r : ℝ)⁻¹ := by
+    simpa only [S, m, one_div] using
+      Arithmetic.totient_log_le_squarefree_coprime_recip_sum R q hq hR
+  have hlog := Real.log_pos (Nat.one_lt_cast.mpr (Nat.lt_succ_of_le hR) : (1 : ℝ) < ↑(R + 1 : ℕ))
+  have hm : 0 < m :=
+    mul_pos (div_pos (Nat.cast_pos.mpr (Nat.totient_pos.mpr hq)) (Nat.cast_pos.mpr hq))
+      (div_pos hlog (by norm_num only))
+  apply jutilaBoxCutoffs_le q R Z hA hα hR
+  exact
+    div_le_div_of_nonneg_left (mul_nonneg hA (mul_nonneg (by norm_num only) (Nat.cast_nonneg R)))
+      (div_pos (mul_pos (Real.exp_pos _) hm) (by norm_num only))
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hmass (Real.exp_pos _).le)
+        (by norm_num only))
 
 /-- One detector scale and cutoff work throughout the zero box for all weights with a
 common absolute mass bound. -/
