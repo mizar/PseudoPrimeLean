@@ -1,0 +1,245 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import Mathlib.Data.Nat.ChineseRemainder
+public import Mathlib.Data.Nat.GCD.BigOperators
+public import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.BigOperators.Associated
+import Mathlib.Tactic.Ring
+
+/-! # Admissible progression blocks for the Larsen prime supply -/
+
+@[expose] public section
+
+namespace PseudoPrime.AnalyticNumberTheory.AGP
+
+/-- At a prime larger than the number of candidate forms plus one, there
+is a residue avoiding zero and every root of the constant-term conditions. -/
+private theorem exists_larsen_local_residue {p R : ℕ} (hp : p.Prime) (F : Finset ℕ)
+    (hcard : F.card + 1 < p) : ∃ b : ℕ, ¬p ∣ b ∧ ∀ d ∈ F, ¬p ∣ 2 * R * d * b + 1 := by
+  let : Fact p.Prime := ⟨hp⟩
+  let root (d : ℕ) : ZMod p := -(((2 * R * d : ℕ) : ZMod p)⁻¹)
+  let B : Finset (ZMod p) := insert 0 (F.image root)
+  have hB : B.card ≤ F.card + 1 :=
+    calc
+      _ ≤ (F.image root).card + 1 := Finset.card_insert_le _ _
+      _ ≤ _ := Nat.add_le_add_right Finset.card_image_le 1
+  obtain ⟨x, _, hx⟩ :=
+    Finset.exists_mem_notMem_of_card_lt_card (s := B) (t := (Finset.univ : Finset (ZMod p)))
+      (by
+        rw [Finset.card_univ, ZMod.card]
+        exact hB.trans_lt hcard)
+  have hx₀ : x ≠ 0 := fun h ↦ hx (h ▸ Finset.mem_insert_self _ _)
+  refine ⟨x.val, ?_, ?_⟩
+  · intro h
+    exact hx₀ ((ZMod.natCast_zmod_val x).symm.trans ((ZMod.natCast_eq_zero_iff _ _).2 h))
+  · intro d hd h
+    let a : ZMod p := ((2 * R * d : ℕ) : ZMod p)
+    have he : a * x + 1 = 0 := by
+      simpa only [a, Nat.cast_add, Nat.cast_mul, Nat.cast_one, ZMod.natCast_zmod_val] using
+        (ZMod.natCast_eq_zero_iff _ _).2 h
+    have ha : a ≠ 0 := by
+      intro h₀
+      rw [h₀, zero_mul, zero_add] at he
+      exact one_ne_zero he
+    have hmul : a * x = -1 := eq_neg_of_add_eq_zero_left he
+    have hx' : x = root d := by
+      calc
+        x = a⁻¹ * (a * x) := by rw [← mul_assoc, inv_mul_cancel₀ ha, one_mul]
+        _ = root d := by rw [hmul, mul_neg, mul_one]
+    exact hx (hx' ▸ Finset.mem_insert_of_mem (Finset.mem_image_of_mem root hd))
+
+/-- Choose the common odd residue modulo twice the squarefree prime
+product. At each constituent prime there are at most `F.card + 1`
+forbidden residues, and CRT assembles a choice avoiding all of them. -/
+theorem exists_larsen_residue (P F : Finset ℕ) (R : ℕ) (hp : ∀ p ∈ P, p.Prime) (h₂ : 2 ∉ P)
+    (hcard : ∀ p ∈ P, F.card + 1 < p) :
+    let D := ∏ p ∈ P, p
+    ∃ c < 2 * D, Odd c ∧ c.Coprime D ∧ ∀ d ∈ F, (2 * R * d * c + 1).Coprime D := by
+  classical
+  let T := insert 2 P
+  have hlocal (p : ℕ) (hpP : p ∈ P) :=
+    exists_larsen_local_residue (R := R) (hp p hpP) F (hcard p hpP)
+  let a (p : ℕ) : ℕ := if hpP : p ∈ P then Classical.choose (hlocal p hpP) else 1
+  have hpr (p : ℕ) (hmem : p ∈ T) : p.Prime :=
+    (Finset.mem_insert.mp hmem).elim (fun he ↦ he ▸ Nat.prime_two) (hp p)
+  have hnz : ∀ p ∈ T, p ≠ 0 := fun p h ↦ (hpr p h).ne_zero
+  have hpair : (↑T : Set ℕ).Pairwise (fun p q ↦ p.Coprime q) := by
+    intro p hpT q hqT hpq
+    exact (Nat.coprime_primes (hpr p hpT) (hpr q hqT)).mpr hpq
+  let c := Nat.chineseRemainderOfFinset a id T hnz hpair
+  have hlt := Nat.chineseRemainderOfFinset_lt_prod a id hnz hpair
+  change c.val < ∏ p ∈ insert 2 P, p at hlt
+  rw [Finset.prod_insert h₂] at hlt
+  refine ⟨c.val, hlt, ?_, ?_, ?_⟩
+  · have hmod := c.property 2 (Finset.mem_insert_self 2 P)
+    change c.val % 2 = a 2 % 2 at hmod
+    rw [show a 2 = 1 by exact dite_eq_right h₂] at hmod
+    exact Nat.odd_iff.mpr hmod
+  · apply Nat.Coprime.prod_right
+    intro p hpP
+    have hc := c.property p (Finset.mem_insert_of_mem hpP)
+    rw [show a p = Classical.choose (hlocal p hpP) from dite_eq_left hpP] at hc
+    exact
+      ((hp p hpP).coprime_iff_not_dvd.2
+          (fun hd ↦ (Classical.choose_spec (hlocal p hpP)).1 ((hc.dvd_iff (dvd_refl p)).1 hd))).symm
+  · intro d hd
+    apply Nat.Coprime.prod_right
+    intro p hpP
+    have hc := c.property p (Finset.mem_insert_of_mem hpP)
+    rw [show a p = Classical.choose (hlocal p hpP) from dite_eq_left hpP] at hc
+    have he := ((Nat.ModEq.refl (2 * R * d)).mul hc).add (Nat.ModEq.refl 1)
+    exact
+      ((hp p hpP).coprime_iff_not_dvd.2
+          (fun h ↦
+            (Classical.choose_spec (hlocal p hpP)).2 d hd ((he.dvd_iff (dvd_refl p)).mp h))).symm
+
+/-- The actual affine forms in the variable `t` obtained by setting
+`h = 2*D*t+c` in the Larsen progression. -/
+def larsenForm (D R c d t : ℕ) : ℕ :=
+  2 * R * d * (2 * D * t + c) + 1
+
+/-- The form's affine coefficients in the sieve variable. -/
+theorem larsen_form_affine (D R c d t : ℕ) :
+    larsenForm D R c d t = (4 * R * D * d) * t + (2 * R * d * c + 1) := by
+  rw [larsenForm]
+  ring
+
+/-- The leading and constant coefficients of an affine form are coprime
+when its constant term is coprime to the squarefree modulus. -/
+theorem larsen_form_coprime {D R c d : ℕ} (hc : (2 * R * d * c + 1).Coprime D) :
+    (4 * R * D * d).Coprime (2 * R * d * c + 1) := by
+  by_contra h
+  obtain ⟨p, hp, hpa, hpb⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
+  rw [show 4 * R * D * d = (2 * R * d) * (2 * D) by ring] at hpa
+  have hn : ¬p ∣ 2 * R * d := fun hd ↦
+    hp.not_dvd_one ((Nat.dvd_add_iff_right (hd.trans (dvd_mul_right _ c))).mpr hpb)
+  rcases hp.dvd_mul.mp ((hp.dvd_mul.mp hpa).resolve_left hn) with h₂ | hD
+  · exact hn (h₂.trans ((dvd_mul_right 2 R).trans (dvd_mul_right _ d)))
+  · exact (hp.coprime_iff_not_dvd.mp (hc.symm.coprime_dvd_left hD)) hpb
+
+/-- Distinct divisors give two affine forms with nonzero determinant when
+the modulus and common coefficient are positive. -/
+theorem larsen_form_determinant_ne {D R c d e : ℕ} (hD : 0 < D) (hR : 0 < R) (hde : d ≠ e) :
+    (4 * R * D * d) * (2 * R * e * c + 1) ≠ (4 * R * D * e) * (2 * R * d * c + 1) := by
+  intro h
+  have hpos : 0 < 4 * R * D := Nat.mul_pos (Nat.mul_pos (by decide) hR) hD
+  have he : (4 * R * D * d) * (2 * R * e * c) = (4 * R * D * e) * (2 * R * d * c) := by ring
+  rw [Nat.mul_add, Nat.mul_add, Nat.mul_one, Nat.mul_one, he] at h
+  exact hde (Nat.eq_of_mul_eq_mul_left hpos (Nat.add_left_cancel h))
+
+/-- Both sieve coefficients are at most `4*R*D²`. The strict bound
+on the chosen residue absorbs the unit in the constant term. -/
+theorem larsen_form_coeff_le {D R c d : ℕ} (hR : 0 < R) (hd : 0 < d) (hdD : d ≤ D)
+    (hc : c < 2 * D) : 4 * R * D * d ≤ 4 * R * D ^ 2 ∧ 2 * R * d * c + 1 ≤ 4 * R * D ^ 2 := by
+  have ha : 4 * R * D * d ≤ 4 * R * D ^ 2 := by
+    rw [pow_two, ← Nat.mul_assoc]
+    exact Nat.mul_le_mul_left _ hdD
+  have hb :=
+    Nat.succ_le_of_lt
+      (Nat.mul_lt_mul_of_pos_left hc (Nat.mul_pos (Nat.mul_pos (by decide : (0 : ℕ) < 2) hR) hd))
+  rw [show 2 * R * d * (2 * D) = 4 * R * D * d by ring] at hb
+  exact ⟨ha, hb.trans ha⟩
+
+/-- With odd common quotient factors, every candidate is three modulo four.
+This is the parity condition needed by the downstream sign selection. -/
+theorem larsen_form_mod_four {D R c d t : ℕ} (hR : Odd R) (hd : Odd d) (hc : Odd c) :
+    larsenForm D R c d t % 4 = 3 := by
+  have hh : Odd (2 * D * t + c) :=
+    (show Even (2 * D * t) by
+          rw [Nat.mul_assoc]
+          exact even_two_mul _).add_odd
+      hc
+  obtain ⟨j, hj⟩ := (hR.mul hd).mul hh
+  rw [larsenForm, show 2 * R * d * (2 * D * t + c) = 2 * (R * d * (2 * D * t + c)) by ring, hj]
+  rw [show 2 * (2 * j + 1) + 1 = 3 + 4 * j by ring, Nat.add_mul_mod_self_left]
+
+/-- Once the sieve produces primes, the shared parameter gives the quotient
+used in the short-product certificate. Its coprimality with `D` is
+independent of the sieve parameter because that parameter varies by `2*D`. -/
+theorem larsen_form_shared_quotient {D R c t : ℕ} (hc : c.Coprime D) (hR : (2 * R).Coprime D) :
+    let k := 2 * R * (2 * D * t + c)
+    k.Coprime D ∧ ∀ d : ℕ, larsenForm D R c d t = d * k + 1 := by
+  have hh : (2 * D * t + c).Coprime D := by
+    rw [show 2 * D * t + c = c + (2 * t) * D by ring, Nat.coprime_add_mul_right_left]
+    exact hc
+  refine ⟨hR.mul_left hh, fun d ↦ ?_⟩
+  rw [larsenForm]
+  ring
+
+/-- The progression block is admissible at every prime. At primes dividing
+`D` use the constant-term condition. At primes dividing `2R` all forms
+are one, and otherwise choose the parameter with `2*D*t+c = 0` modulo the prime. -/
+theorem larsen_forms_admissible {D R c : ℕ} (F : Finset ℕ)
+    (hc : ∀ d ∈ F, (2 * R * d * c + 1).Coprime D) :
+    ∀ p : ℕ, p.Prime → ∃ t : ℕ, ∀ d ∈ F, ¬p ∣ larsenForm D R c d t := by
+  intro p hp
+  by_cases hD : p ∣ D
+  · refine ⟨0, fun d hd ↦ ?_⟩
+    rw [larsenForm, mul_zero, zero_add]
+    exact (hp.coprime_iff_not_dvd.mp ((hc d hd).symm.coprime_dvd_left hD))
+  let : Fact p.Prime := ⟨hp⟩
+  by_cases hR : p ∣ 2 * R
+  · refine ⟨0, fun d _ h ↦ ?_⟩
+    have ha : ((2 * R : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 hR
+    have hz := (ZMod.natCast_eq_zero_iff _ _).2 h
+    rw [larsenForm, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, ha, zero_mul, zero_mul, zero_add,
+      Nat.cast_one] at hz
+    exact one_ne_zero hz
+  have hp₂ : p ≠ 2 := fun h ↦ hR.elim (h ▸ dvd_mul_right 2 R)
+  have h2p : ¬p ∣ 2 := fun hd ↦ hp₂ ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd)
+  let A : ZMod p := ((2 * D : ℕ) : ZMod p)
+  have hA : A ≠ 0 := fun h ↦ (hp.dvd_mul.mp ((ZMod.natCast_eq_zero_iff _ _).mp h)).elim h2p hD
+  let x : ZMod p := A⁻¹ * -(c : ZMod p)
+  have hx : A * (x.val : ZMod p) + c = 0 := by
+    rw [ZMod.natCast_zmod_val]
+    dsimp only [x]
+    rw [← mul_assoc, mul_inv_cancel₀ hA, one_mul, neg_add_cancel]
+  refine ⟨x.val, fun d _ hd ↦ ?_⟩
+  have hz := (ZMod.natCast_eq_zero_iff _ _).2 hd
+  simp only [larsenForm, Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat] at hz
+  simp only [A, Nat.cast_mul, Nat.cast_ofNat] at hx
+  rw [hx, mul_zero, zero_add] at hz
+  exact one_ne_zero hz
+
+/-- The CRT residue produces a block of primitive, pairwise independent,
+admissible forms. The coefficient bound is uniform in the divisor set,
+and every candidate has the residue needed for the quadratic sign class. -/
+theorem larsen_sieve_block (P F : Finset ℕ) (R : ℕ) (hR : Odd R) (hp : ∀ p ∈ P, p.Prime)
+    (h₂ : 2 ∉ P) (hcard : ∀ p ∈ P, F.card + 1 < p) (hdiv : ∀ d ∈ F, d ∣ ∏ p ∈ P, p) :
+    let D := ∏ p ∈ P, p
+    ∃ c < 2 * D,
+      Odd c ∧
+        c.Coprime D ∧
+        (∀ d ∈ F,
+          (4 * R * D * d).Coprime (2 * R * d * c + 1) ∧
+            4 * R * D * d ≤ 4 * R * D ^ 2 ∧ 2 * R * d * c + 1 ≤ 4 * R * D ^ 2) ∧
+        (∀ d ∈ F,
+          ∀ e ∈ F,
+            d ≠ e → (4 * R * D * d) * (2 * R * e * c + 1) ≠ (4 * R * D * e) * (2 * R * d * c + 1)) ∧
+        (∀ d ∈ F, ∀ t, larsenForm D R c d t % 4 = 3) ∧
+        ∀ p : ℕ, p.Prime → ∃ t : ℕ, ∀ d ∈ F, ¬p ∣ larsenForm D R c d t := by
+  let D := ∏ p ∈ P, p
+  obtain ⟨c, hc, ho, hcop, hf⟩ := exists_larsen_residue P F R hp h₂ hcard
+  have hD : 0 < D := Finset.prod_pos (fun p hm ↦ (hp p hm).pos)
+  have hDo : Odd D := by
+    apply Nat.not_even_iff_odd.mp
+    intro he
+    obtain ⟨p, hm, hd⟩ := (Nat.prime_two.prime.dvd_finsetProd_iff _).mp (even_iff_two_dvd.mp he)
+    exact h₂ ((Nat.prime_dvd_prime_iff_eq Nat.prime_two (hp p hm)).mp hd ▸ hm)
+  refine ⟨c, hc, ho, hcop, ?_, ?_, ?_, larsen_forms_admissible F hf⟩
+  · intro d hm
+    have hd := hdiv d hm
+    exact
+      ⟨larsen_form_coprime (hf d hm),
+        larsen_form_coeff_le hR.pos (Nat.pos_of_dvd_of_pos hd hD) (Nat.le_of_dvd hD hd) hc⟩
+  · exact fun _ _ _ _ hne ↦ larsen_form_determinant_ne hD hR.pos hne
+  · exact fun d hm _ ↦ larsen_form_mod_four hR (hDo.of_dvd_nat (hdiv d hm)) ho
+
+end PseudoPrime.AnalyticNumberTheory.AGP
