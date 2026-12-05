@@ -10,6 +10,9 @@ public import PseudoPrime.PrimeTest.MillerRabin.AGP.ShortIntervalProducts
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
 
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
+
 /-! # Resonance counts for complete pairs in the Larsen construction -/
 
 @[expose] public section
@@ -166,5 +169,138 @@ theorem larsen_resonant_endpoints_half {ι : Type*} (I : Finset ι) (endpoint : 
   exact
     (hsep i hi j k (hnzero false j hj) (hnzero true k hk)).elim (fun h ↦ h.not_gt hj)
       (fun h ↦ h.not_gt hk)
+
+/-- The squared norm of a normalized two-term Fourier factor is the
+average of one and the cosine of its phase. -/
+private theorem larsen_factor_norm_sq (x : ℝ) :
+    ‖((1 + Complex.exp ((x : ℂ) * Complex.I)) / 2)‖ ^ 2 = (1 + Real.cos x) / 2 := by
+  rw [norm_div, Complex.norm_two, div_pow, Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, zero_add,
+    Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
+  nlinarith only [Real.sin_sq_add_cos_sq x]
+
+/-- Reduce a phase modulo one revolution. If it stays at least `ε` from
+every multiple of `2π`, its normalized Fourier factor has Gaussian decay. -/
+theorem larsen_factor_decay {x ε : ℝ} (hε : 0 ≤ ε)
+    (hsep : ∀ j : ℤ, ε ≤ |x - (j : ℝ) * (2 * Real.pi)|) :
+    ‖((1 + Complex.exp ((x : ℂ) * Complex.I)) / 2)‖ ≤ Real.exp (-(ε ^ 2 / (2 * Real.pi ^ 2))) := by
+  let j := ⌊(x + Real.pi) / (2 * Real.pi)⌋
+  let u := x - (j : ℝ) * (2 * Real.pi)
+  have hπ := mul_pos zero_lt_two Real.pi_pos
+  have hlo := (le_div_iff₀ hπ).mp (Int.floor_le ((x + Real.pi) / (2 * Real.pi)))
+  have hhi := (div_lt_iff₀ hπ).mp (Int.lt_floor_add_one ((x + Real.pi) / (2 * Real.pi)))
+  have hu : |u| ≤ Real.pi := by
+    apply abs_le.mpr
+    dsimp only [u, j]
+    constructor <;> linarith only [hlo, hhi]
+  have hsq : ε ^ 2 ≤ u ^ 2 := by
+    rw [← sq_abs u]
+    exact pow_le_pow_left₀ hε (hsep j) 2
+  have hcos := Real.cos_le_one_sub_mul_cos_sq hu
+  rw [show Real.cos u = Real.cos x from Real.cos_sub_int_mul_two_pi x j] at hcos
+  apply (sq_le_sq₀ (norm_nonneg _) (Real.exp_pos _).le).mp
+  rw [larsen_factor_norm_sq, ← Real.exp_natCast_mul, Nat.cast_ofNat]
+  have hp : (0 : ℝ) ≤ (Real.pi ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg _)
+  have hm := mul_le_mul_of_nonneg_right hsq hp
+  calc
+    _ ≤ -(ε ^ 2 / Real.pi ^ 2) + 1 := by
+      simp only [div_eq_mul_inv] at hcos ⊢
+      nlinarith only [hcos, hm]
+    _ ≤ Real.exp (-(ε ^ 2 / Real.pi ^ 2)) := Real.add_one_le_exp _
+    _ = _ := by
+      congr 1
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring
+
+/-- If at most half the endpoints resonate at spacing `2π / l`, the
+Fourier product decays even after each endpoint is twisted by an integral
+multiple of that spacing. Such twists include the phases of characters
+whose orders divide `l`. -/
+theorem larsen_fourier_prod_decay (Q : Finset ℕ) (phase : ℕ → ℤ) {l : ℕ} (hl : 0 < l) {ω ε : ℝ}
+    (hε : 0 ≤ ε)
+    (hhalf :
+      let bad (q : ℕ) := ∃ j : ℤ, |ω * Real.log q - (j : ℝ) * (2 * Real.pi / l)| < ε
+      let : DecidablePred bad := Classical.decPred _
+      2 * (Q.filter bad).card ≤ Q.card) :
+    ‖∏ q ∈ Q,
+          (1 +
+              Complex.exp
+                ((↑(ω * Real.log q + (phase q : ℝ) * (2 * Real.pi / l)) : ℂ) * Complex.I)) /
+            2‖ ≤
+      Real.exp (-((Q.card : ℝ) * ε ^ 2 / (4 * Real.pi ^ 2))) := by
+  let β : ℝ := 2 * Real.pi / l
+  let bad (q : ℕ) := ∃ j : ℤ, |ω * Real.log q - (j : ℝ) * β| < ε
+  let : DecidablePred bad := Classical.decPred _
+  let F (q : ℕ) : ℂ :=
+    (1 + Complex.exp ((↑(ω * Real.log q + (phase q : ℝ) * β) : ℂ) * Complex.I)) / 2
+  let C := ε ^ 2 / (2 * Real.pi ^ 2)
+  have hC : 0 ≤ C := div_nonneg (sq_nonneg _) (mul_nonneg zero_le_two (sq_nonneg _))
+  have hβ : (l : ℝ) * β = 2 * Real.pi := by
+    dsimp only [β]
+    rw [mul_comm, div_mul_cancel₀ _ (Nat.cast_pos.mpr hl).ne']
+  have hunit (q : ℕ) : ‖F q‖ ≤ 1 := by
+    apply (sq_le_sq₀ (norm_nonneg _) zero_le_one).mp
+    dsimp only [F]
+    rw [larsen_factor_norm_sq, one_pow]
+    linarith only [Real.cos_le_one (ω * Real.log q + (phase q : ℝ) * β)]
+  have hdecay (q : ℕ) (hq : ¬bad q) : ‖F q‖ ≤ Real.exp (-C) := by
+    apply larsen_factor_decay hε
+    intro j
+    have he :
+      ω * Real.log q + (phase q : ℝ) * β - (j : ℝ) * (2 * Real.pi) =
+        ω * Real.log q - ((j * (l : ℤ) - phase q : ℤ) : ℝ) * β := by
+      rw [← hβ, Int.cast_sub, Int.cast_mul, Int.cast_natCast]
+      ring
+    rw [he]
+    exact le_of_not_gt (fun hj ↦ hq ⟨_, hj⟩)
+  have hcard : (Q.card : ℝ) ≤ 2 * (Q.filter (fun q ↦ ¬bad q)).card := by
+    change 2 * (Q.filter bad).card ≤ Q.card at hhalf
+    have hh := Finset.card_filter_add_card_filter_not (s := Q) bad
+    have hu : Q.card ≤ 2 * (Q.filter (fun q ↦ ¬bad q)).card := by omega
+    exact_mod_cast hu
+  change ‖∏ q ∈ Q, F q‖ ≤ _
+  rw [norm_prod, ← Finset.prod_filter_mul_prod_filter_not Q bad]
+  calc
+    _ ≤ 1 * Real.exp (-C) ^ (Q.filter (fun q ↦ ¬bad q)).card := by
+      apply mul_le_mul
+      · calc
+          _ ≤ ∏ _q ∈ Q.filter bad, (1 : ℝ) :=
+            Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) (fun q _ ↦ hunit q)
+          _ = 1 := Finset.prod_const_one
+      · rw [← Finset.prod_const]
+        exact
+          Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _)
+            (fun q hq ↦ hdecay q (Finset.mem_filter.mp hq).2)
+      · exact Finset.prod_nonneg (fun _ _ ↦ norm_nonneg _)
+      · exact zero_le_one
+    _ ≤ _ := by
+      rw [one_mul, ← Real.exp_natCast_mul]
+      apply Real.exp_le_exp.mpr
+      have hc := mul_le_mul_of_nonneg_right hcard hC
+      dsimp only [C] at hc ⊢
+      simp only [div_eq_mul_inv, mul_inv_rev] at hc ⊢
+      nlinarith only [hc]
+
+/-- The Larsen radius turns the half-count Fourier decay into at least an
+inverse factor of `Φ` when `N` is the number of endpoints. -/
+theorem larsen_fourier_decay_le_inv {N Φ : ℝ} (hN : 0 < N) (hΦ : 1 ≤ Φ) :
+    Real.exp (-(N * (8 * Real.sqrt (Real.log Φ / N)) ^ 2 / (4 * Real.pi ^ 2))) ≤ Φ⁻¹ := by
+  have hlog := Real.log_nonneg hΦ
+  have hΦ₀ := zero_lt_one.trans_le hΦ
+  calc
+    _ ≤ Real.exp (-Real.log Φ) := by
+      apply Real.exp_le_exp.mpr
+      rw [neg_le_neg_iff, mul_pow, Real.sq_sqrt (div_nonneg hlog hN.le), ← mul_assoc, ←
+        mul_div_assoc]
+      rw [show N * (8 : ℝ) ^ 2 * Real.log Φ / N = 64 * Real.log Φ
+          by
+          rw [show N * (8 : ℝ) ^ 2 * Real.log Φ = (8 : ℝ) ^ 2 * Real.log Φ * N by ac_rfl,
+            mul_div_cancel_right₀ _ hN.ne']
+          norm_num only]
+      apply (le_div_iff₀ (mul_pos (by norm_num only) (sq_pos_of_pos Real.pi_pos))).mpr
+      have hp := pow_le_pow_left₀ Real.pi_pos.le Real.pi_lt_four.le 2
+      have hmul := mul_le_mul_of_nonneg_left hp hlog
+      nlinarith only [hmul]
+    _ = _ := by rw [Real.exp_neg, Real.exp_log hΦ₀]
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
