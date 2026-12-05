@@ -629,4 +629,113 @@ theorem refined_spline_mass_gain_le : (refinedSplineMassGain : ℝ) ≤ refinedS
     ← div_div]
   exact div_le_div_of_nonneg_right h (by norm_num only)
 
+/-- For a logarithmic cutoff of at least 80, the refined explicit-formula
+and Chebyshev errors together fit below the quadratic scalar tail bound. -/
+private theorem refined_tail_error_lt {S : ℝ} (hS : 80 ≤ S) :
+    0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi) <
+      S ^ 2 := by
+  have h₀ : 0 ≤ S := by linarith only [hS]
+  have hlog := Real.log_nonneg (show 1 ≤ S by linarith only [hS])
+  have hexp := Real.exp_le_one_iff.mpr (show -S / 2 ≤ 0 by linarith only [h₀])
+  have hπ : 0 < 8 * Real.pi := by linarith only [Real.pi_gt_three]
+  have hcoeff : 1.371 / (8 * Real.pi) ≤ (1 : ℝ) / 10 := by
+    apply (div_le_iff₀ hπ).mpr
+    linarith only [Real.pi_gt_three]
+  have hterm := mul_le_mul_of_nonneg_left (show S - Real.log S ≤ S by linarith only [hlog])
+    (show 0 ≤ 1.371 * S by positivity)
+  have hdiv := div_le_div_of_nonneg_right hterm hπ.le
+  have hprod := mul_le_mul_of_nonneg_right hcoeff (sq_nonneg S)
+  rw [show 1.371 / (8 * Real.pi) * S ^ 2 = 1.371 * S * S / (8 * Real.pi) by ring] at hprod
+  have hsq : 6400 ≤ S ^ 2 := by
+    nlinarith only [mul_nonneg (show 0 ≤ S - 80 by linarith only [hS])
+      (show 0 ≤ S + 80 by linarith only [h₀])]
+  linarith only [hexp, hdiv, hprod, hsq]
+
+/-- A lower bound on the mass-to-norm ratio and the refined prime-sum
+estimates imply a strict witness bound past the explicit logarithmic entry point.
+The upper prime-sum estimate may discard any nonpositive correction. -/
+theorem refined_spline_tail_witness {n : ℕ} {C d c N J P : ℝ}
+    (hC : 0 < C) (hN : 0 < N) (hd : 4 / (9 * C ^ 2) < d) (hdc : d < c)
+    (hJ : N * C ≤ J)
+    (hL : splineTailEntry d (N * (C - 2 / (3 * Real.sqrt d))) ≤ Real.log n)
+    (hBounds :
+      let X := d * Real.log n ^ 2
+      let S := Real.log X
+      (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
+        P ≤ 2 * N * Real.log n / 3 ∧
+          J * Real.sqrt X -
+            (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P) :
+    ∃ p : ℕ,
+      p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  have hd₀ : 0 < d := (show 0 ≤ 4 / (9 * C ^ 2) by positivity).trans_lt hd
+  have hS : 80 ≤ Real.log (d * Real.log n ^ 2) :=
+    (le_max_left _ _).trans (spline_log_ge_entry hd₀ hL)
+  have hmargin : N * (C - 2 / (3 * Real.sqrt d)) ≤ J - 2 * N / (3 * Real.sqrt d) := by
+    rw [mul_sub, ← mul_div_assoc, mul_comm N 2]
+    exact sub_le_sub_right hJ _
+  exact spline_witness_of_explicit_tail hd₀ hdc (spline_margin_pos hC hN hd) hmargin hL
+    (mul_lt_mul_of_pos_right (refined_tail_error_lt hS) (Real.exp_pos _)) hBounds
+
+/-- The logarithmic entry point for a target coefficient `c` and a certified
+mass-to-norm lower bound `C`. The comparison uses the midpoint of `c` and the
+critical coefficient `4 / (9 * C ^ 2)`, with the norm `N` setting the margin. -/
+noncomputable def refinedSplineTailEntry (C N c : ℝ) : ℝ :=
+  let d := (c + 4 / (9 * C ^ 2)) / 2
+  splineTailEntry d (N * (C - 2 / (3 * Real.sqrt d)))
+
+/-- For every real coefficient above the critical value, the midpoint
+comparison gives a strict rejecting-prime bound at the explicit entry point.
+The prime-sum estimates are required only at the midpoint cutoff. -/
+theorem refined_spline_witness_above_threshold {n : ℕ} {C c N J P : ℝ}
+    (hC : 0 < C) (hN : 0 < N) (hc : 4 / (9 * C ^ 2) < c) (hJ : N * C ≤ J)
+    (hL : refinedSplineTailEntry C N c ≤ Real.log n)
+    (hBounds :
+      let d := (c + 4 / (9 * C ^ 2)) / 2
+      let X := d * Real.log n ^ 2
+      let S := Real.log X
+      (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
+        P ≤ 2 * N * Real.log n / 3 ∧
+          J * Real.sqrt X -
+            (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P) :
+    ∃ p : ℕ,
+      p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  exact refined_spline_tail_witness (d := (c + 4 / (9 * C ^ 2)) / 2) hC hN
+    (by linarith only [hc]) (by linarith only [hc]) hJ hL hBounds
+
+/-- Increasing a positive margin can only decrease the logarithmic entry.
+The inverse margin decreases, and the formula is increasing in the capped logarithm. -/
+private theorem spline_log_entry_antitone {A B : ℝ} (hA : 0 < A) (hAB : A ≤ B) :
+    splineTailLogEntry B ≤ splineTailLogEntry A := by
+  have hB := hA.trans_le hAB
+  have hy : max 20 (Real.log B⁻¹) ≤ max 20 (Real.log A⁻¹) :=
+    max_le_max le_rfl
+      (Real.log_le_log (inv_pos.mpr hB) (inv_anti₀ hA hAB))
+  have hw : 0 < 4 * max 20 (Real.log B⁻¹) :=
+    mul_pos (by norm_num only) ((by norm_num only : (0 : ℝ) < 20).trans_le (le_max_left _ _))
+  exact max_le_max le_rfl (add_le_add (mul_le_mul_of_nonneg_left hy (by norm_num only))
+    (mul_le_mul_of_nonneg_left
+      (Real.log_le_log hw (mul_le_mul_of_nonneg_left hy (by norm_num only))) (by norm_num only)))
+
+/-- A smaller positive lower bound on the norm gives a sufficient entry point.
+The midpoint stays fixed, and the actual norm improves its positive margin. -/
+theorem refined_spline_entry_of_norm_lower {C c N₀ N : ℝ}
+    (hC : 0 < C) (hN₀ : 0 < N₀) (hN : N₀ ≤ N) (hc : 4 / (9 * C ^ 2) < c) :
+    refinedSplineTailEntry C N c ≤ refinedSplineTailEntry C N₀ c := by
+  let d := (c + 4 / (9 * C ^ 2)) / 2
+  have hd : 4 / (9 * C ^ 2) < d := by dsimp only [d]; linarith only [hc]
+  have hm := spline_margin_pos hC (show (0 : ℝ) < 1 by norm_num only) hd
+  rw [one_mul] at hm
+  have hmargin := spline_log_entry_antitone (mul_pos hN₀ hm)
+    (mul_le_mul_of_nonneg_right hN hm.le)
+  exact max_le_max le_rfl (div_le_div_of_nonneg_right
+    (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right hmargin (by norm_num only)))
+    (Real.sqrt_nonneg d))
+
+/-- The proposed refined mass-to-norm lower bound places the scalar critical
+coefficient strictly between these two exact decimal rationals. -/
+theorem refined_spline_critical_interval :
+    (0.2700612758898217516114 : ℝ) < 4 / (9 * (1.28285503593182889755 : ℝ) ^ 2) ∧
+      4 / (9 * (1.28285503593182889755 : ℝ) ^ 2) < 0.2700612758898217516115 := by
+  constructor <;> norm_num only
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
