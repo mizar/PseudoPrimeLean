@@ -130,6 +130,8 @@ public import PseudoPrime.PrimeTest.MillerRabin.AGP.InitialBaseExamples
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBaseExamples
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.ChainedSubsetProduct
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.ShortIntervalProducts
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenResonance
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenLogSpacing
 public import PseudoPrime.PrimeTest.MillerRabin.OEISA006945Existence
 
 /-!
