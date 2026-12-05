@@ -37,6 +37,26 @@ theorem refined_mass_block_append (G : ℤ) (r : Analysis.IntegerInterval)
   simp only [refinedMassBlock, ← List.range'_append_1 (s := start) (m := m) (n := n),
     List.reverse_append, List.foldl_append]
 
+/-- A certified replacement for the rows in a block leaves its rounded
+Horner interval unchanged. Rows outside the block are never visited. -/
+theorem refined_mass_block_congr (G : ℤ) (r : Analysis.IntegerInterval)
+    {row other : ℕ → Analysis.IntegerInterval} {start len : ℕ}
+    (h : ∀ j, start ≤ j → j < start + len → row j = other j)
+    (acc : Analysis.IntegerInterval) :
+    refinedMassBlock G r row start len acc = refinedMassBlock G r other start len acc := by
+  induction len generalizing start with
+  | zero => simp only [refinedMassBlock, List.range'_zero, List.reverse_nil, List.foldl_nil]
+  | succ n ih =>
+    rw [show n + 1 = 1 + n from Nat.add_comm ..,
+      refined_mass_block_append, refined_mass_block_append]
+    have htail : ∀ j, start + 1 ≤ j → j < start + 1 + n → row j = other j :=
+      fun j hlo hhi ↦ h j ((Nat.le_add_right start 1).trans hlo)
+        (by simpa only [Nat.add_assoc, Nat.add_comm 1 n] using hhi)
+    rw [ih htail]
+    simp only [refinedMassBlock, List.range'_succ, List.range'_zero, List.reverse_cons,
+      List.reverse_nil, List.nil_append, List.foldl_cons, List.foldl_nil,
+      h start le_rfl (Nat.lt_add_of_pos_right (Nat.succ_pos n))]
+
 /-- The fixed-point block encloses the weighted polynomial prefix and
 the initial value multiplied by one power of the ratio per cell. -/
 theorem refined_mass_block_contains {G : ℤ} (hG : 0 < G)
@@ -253,13 +273,24 @@ private theorem refined_mass_exp_contains :
     simpa only [Rat.cast_div, Rat.cast_intCast] using (Rat.cast_le (K := ℝ)).mpr h₁
   exact ⟨hlo.trans hl, hu.trans hup⟩
 
+/-- Evaluate a block of the actual refined mass grid with the fixed
+moment intervals and the geometric ratio from Appendix A. -/
+def refinedMassGridBlock (start len : ℕ) (acc : Analysis.IntegerInterval) :
+    Analysis.IntegerInterval :=
+  refinedMassBlock refinedMassScale refinedMassRatio
+    (refinedMassRow refinedMassMomentA refinedMassMomentB refinedMassMomentC refinedMassMomentD)
+    start len acc
+
+/-- Compose consecutive blocks of the refined mass grid from right to left. -/
+theorem refined_mass_grid_block_append (start m n : ℕ) (acc : Analysis.IntegerInterval) :
+    refinedMassGridBlock start (m + n) acc =
+      refinedMassGridBlock start m (refinedMassGridBlock (start + m) n acc) :=
+  refined_mass_block_append _ _ _ start m n acc
+
 /-- The concrete fixed-point Horner evaluation before applying the final
 grid and height denominator. -/
 def refinedMassFixedInterval : Analysis.IntegerInterval :=
-  Analysis.roundedProduct refinedMassScale refinedMassExp
-    (refinedMassBlock refinedMassScale refinedMassRatio
-      (refinedMassRow refinedMassMomentA refinedMassMomentB refinedMassMomentC refinedMassMomentD)
-      0 578560 ⟨0, 0⟩)
+  Analysis.roundedProduct refinedMassScale refinedMassExp (refinedMassGridBlock 0 578560 ⟨0, 0⟩)
 
 /-- The concrete interval's lower endpoint bounds the sum of all coarse
 cell integrals before adding the selected-cell refinements. -/

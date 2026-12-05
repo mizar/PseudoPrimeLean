@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineTranslation
 import PseudoPrime.Analysis.ExponentialTaylorCertificates
 import all PseudoPrime.Analysis.ExponentialTaylorCertificates
+import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
 import Mathlib.Tactic.Linarith
 
 /-! # Rational comparison for the translated refined mass -/
@@ -78,5 +79,28 @@ theorem refined_translated_ratio_lower {N : ℝ} (hN : 0 ≤ N)
     _ ≤ Real.exp (-e / 2) * (C₀ * N + G) :=
       mul_le_mul_of_nonneg_right refined_shift_exp_lower hpos
     _ ≤ _ := (mul_le_mul_of_nonneg_left (add_le_add_left hbase G) (Real.exp_pos _).le).trans hshift
+
+/-- The four certified controls at the translated clipping point imply that
+the jump `F(-e) - (-F(-e)/3)` lies strictly between zero and the Appendix A
+error coefficient. The check evaluates the Bernstein cubic at a rational point. -/
+theorem refined_translated_jump_bounds
+    (hcontrols : refinedSplineControls 66559 =
+      (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+        63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
+    let F (u : ℝ) := ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)
+    let e : ℝ := 155 / 10 ^ 8
+    0 < 4 / 3 * F (-e) ∧ 4 / 3 * F (-e) < 1.371 := by
+  let u : ℝ := -(155 / 10 ^ 8)
+  let s : ℝ := 1 + 10240 * u
+  have h := integral_refined_spline_cell (by decide : 66559 < 578560)
+    (by norm_num only [s, u] : 0 ≤ s) (by norm_num only [s, u] : s ≤ 1)
+  have hx : (((66559 : ℕ) : ℝ) + s) / 10240 - 13 / 2 = u := by
+    norm_num only [s, u, Nat.cast_ofNat]
+  rw [hcontrols, hx] at h
+  dsimp only at h
+  change 0 < 4 / 3 * (∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) ∧
+    4 / 3 * (∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) < 1.371
+  rw [h]
+  constructor <;> norm_num only [cubicBernstein, s, u, Int.cast_ofNat]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

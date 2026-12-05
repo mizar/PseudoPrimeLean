@@ -158,6 +158,47 @@ theorem spline_margin_pos {C d N : ℝ} (hC : 0 < C) (hN : 0 < N) (hd : 4 / (9 *
   apply (div_lt_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 3) hs)).mpr
   rwa [mul_comm C]
 
+/-- At a positive quadratic cutoff, a scaled error below the prime-sum
+margin forces a rejecting prime. This form uses an error comparison at the
+actual cutoff and supplies the weak bound needed at numerical endpoints. -/
+theorem spline_witness_of_scaled_gap {n : ℕ} {d A N J P E : ℝ} (hd : 0 < d)
+    (hmargin : A ≤ J - 2 * N / (3 * Real.sqrt d))
+    (hL₀ : 0 < Real.log n)
+    (herror :
+      let S := Real.log (d * Real.log n ^ 2)
+      E * Real.exp (-S / 2) < A)
+    (hBounds :
+      let X := d * Real.log n ^ 2
+      (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
+        P ≤ 2 * N * Real.log n / 3 ∧ J * Real.sqrt X - E ≤ P) :
+    HasRejectingPrime n (d * Real.log n ^ 2) := by
+  let L := Real.log (n : ℝ)
+  let X := d * L ^ 2
+  let S := Real.log X
+  have hs : 0 < Real.sqrt d := Real.sqrt_pos.mpr hd
+  have hroot : Real.sqrt X = Real.sqrt d * L := by
+    dsimp only [X]
+    rw [Real.sqrt_mul hd.le, Real.sqrt_sq hL₀.le]
+  have hX : 0 < X := mul_pos hd (sq_pos_of_pos hL₀)
+  have hsq : Real.exp (S / 2) ^ 2 = X := by
+    rw [← Real.exp_natCast_mul, Nat.cast_ofNat, show 2 * (S / 2) = S by ring]
+    exact Real.exp_log hX
+  have hweight : Real.exp (-S / 2) = (Real.sqrt X)⁻¹ := by
+    rw [neg_div, Real.exp_neg, ← hsq, Real.sqrt_sq (Real.exp_nonneg _)]
+  change E * Real.exp (-S / 2) < A at herror
+  rw [hweight, ← div_eq_mul_inv] at herror
+  have hgap' := (div_lt_iff₀ (Real.sqrt_pos.mpr hX)).mp herror
+  have hscale := mul_le_mul_of_nonneg_right hmargin (Real.sqrt_nonneg X)
+  have he : 2 * N / (3 * Real.sqrt d) * Real.sqrt X = 2 * N * L / 3 := by
+    rw [hroot, div_mul_eq_mul_div, ← mul_assoc, ← div_div, mul_comm (2 * N) (Real.sqrt d),
+      mul_assoc, mul_div_assoc, mul_comm (Real.sqrt d), mul_div_cancel_right₀ _ hs.ne']
+  rw [sub_mul, he] at hscale
+  by_contra hn
+  have hp (p : ℕ) (hp : p.Prime) (hle : (p : ℝ) ≤ X) :
+      PrimeTest.StrongMillerRabinPass n (p : ZMod n) := not_not.mp (fun hf ↦ hn ⟨p, hp, hle, hf⟩)
+  obtain ⟨hu, hl⟩ := hBounds hp
+  linarith only [hu, hl, hscale, hgap']
+
 /-- A positive normalized prime-sum margin gives a rejecting prime at
 the explicit tail entry point, provided the analytic error is below the
 scalar model there. Any larger coefficient gives a strict witness bound. -/
@@ -173,35 +214,10 @@ theorem spline_witness_of_explicit_tail {n : ℕ} {d c A N J P E : ℝ} (hd : 0 
         P ≤ 2 * N * Real.log n / 3 ∧ J * Real.sqrt X - E ≤ P) :
     ∃ p : ℕ,
       p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  let L := Real.log (n : ℝ)
-  let X := d * L ^ 2
-  let S := Real.log X
-  have hL₀ : 0 < L := (by norm_num only : (0 : ℝ) < 8).trans_le ((le_max_left _ _).trans hL)
-  have hs : 0 < Real.sqrt d := Real.sqrt_pos.mpr hd
-  have hroot : Real.sqrt X = Real.sqrt d * L := by
-    dsimp only [X]
-    rw [Real.sqrt_mul hd.le, Real.sqrt_sq hL₀.le]
-  have hX : 0 < X := mul_pos hd (sq_pos_of_pos hL₀)
-  have hsq : Real.exp (S / 2) ^ 2 = X := by
-    rw [← Real.exp_natCast_mul, Nat.cast_ofNat, show 2 * (S / 2) = S by ring]
-    exact Real.exp_log hX
-  have hweight : Real.exp (-S / 2) = (Real.sqrt X)⁻¹ := by
-    rw [neg_div, Real.exp_neg, ← hsq, Real.sqrt_sq (Real.exp_nonneg _)]
-  have hgap : E * Real.exp (-S / 2) < A :=
-    herror.trans_le (spline_explicit_tail_gap hA (spline_log_ge_entry hd hL)).2
-  rw [hweight, ← div_eq_mul_inv] at hgap
-  have hgap' := (div_lt_iff₀ (Real.sqrt_pos.mpr hX)).mp hgap
-  have hscale := mul_le_mul_of_nonneg_right hmargin (Real.sqrt_nonneg X)
-  have he : 2 * N / (3 * Real.sqrt d) * Real.sqrt X = 2 * N * L / 3 := by
-    rw [hroot, div_mul_eq_mul_div, ← mul_assoc, ← div_div, mul_comm (2 * N) (Real.sqrt d),
-      mul_assoc, mul_div_assoc, mul_comm (Real.sqrt d), mul_div_cancel_right₀ _ hs.ne']
-  rw [sub_mul, he] at hscale
-  have hw : HasRejectingPrime n X := by
-    by_contra hn
-    have hp (p : ℕ) (hp : p.Prime) (hle : (p : ℝ) ≤ X) :
-      PrimeTest.StrongMillerRabinPass n (p : ZMod n) := not_not.mp (fun hf ↦ hn ⟨p, hp, hle, hf⟩)
-    obtain ⟨hu, hl⟩ := hBounds hp
-    linarith only [hu, hl, hscale, hgap']
+  have hL₀ : 0 < Real.log (n : ℝ) :=
+    (by norm_num only : (0 : ℝ) < 8).trans_le ((le_max_left _ _).trans hL)
+  have hw := spline_witness_of_scaled_gap hd hmargin hL₀
+    (herror.trans_le (spline_explicit_tail_gap hA (spline_log_ge_entry hd hL)).2) hBounds
   obtain ⟨p, hp, hle, hreject⟩ := hw
   exact ⟨p, hp, hle.trans_lt (mul_lt_mul_of_pos_right hdc (sq_pos_of_pos hL₀)), hreject⟩
 
@@ -1184,5 +1200,141 @@ theorem refined_spline_critical_interval :
     (0.2700612758898217516114 : ℝ) < 4 / (9 * (1.28285503593182889755 : ℝ) ^ 2) ∧
       4 / (9 * (1.28285503593182889755 : ℝ) ^ 2) < 0.2700612758898217516115 := by
   constructor <;> norm_num only
+
+private theorem refined_endpoint_exp :
+    Real.exp (-(113 : ℝ) / 2) ≤ 3 / 10 ^ 25 := by
+  have heq : Real.exp (-(113 : ℝ) / 2) ^ 2 = (Real.exp 1)⁻¹ ^ 113 := by
+    rw [← Real.exp_neg, ← Real.exp_natCast_mul, ← Real.exp_natCast_mul]
+    norm_num only
+  have hlow : (2.718 : ℝ) ≤ Real.exp 1 :=
+    (by norm_num only : (2.718 : ℝ) ≤ 2.7182818283).trans Real.exp_one_gt_d9.le
+  have hinv := inv_anti₀ (by norm_num only : (0 : ℝ) < 2.718) hlow
+  apply (pow_le_pow_iff_left₀ (Real.exp_nonneg _) (by norm_num only) (by decide : 2 ≠ 0)).mp
+  rw [heq]
+  exact (pow_le_pow_left₀ (inv_nonneg.mpr (Real.exp_nonneg _)) hinv 113).trans
+    (by norm_num only)
+
+private theorem refined_endpoint_margin :
+    (23 / 10 ^ 23 : ℝ) <
+      1.2828550359318288975508 - 2 / (3 * Real.sqrt 0.2700612758898217516112) := by
+  let r : ℝ := 0.51967420167814926043568745542799242099
+  have hr : r ≤ Real.sqrt 0.2700612758898217516112 :=
+    Real.le_sqrt_of_sq_le (by norm_num only [r])
+  have hdiv := div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 2)
+    (by norm_num only [r] : 0 < 3 * r)
+    (mul_le_mul_of_nonneg_left hr (by norm_num only : (0 : ℝ) ≤ 3))
+  exact (by norm_num only [r] : (23 / 10 ^ 23 : ℝ) <
+    1.2828550359318288975508 - 2 / (3 * r)).trans_le (sub_le_sub_left hdiv _)
+
+private theorem refined_endpoint_scalar_gap {S N : ℝ} (hS : 113 ≤ S) (hN : 2 ≤ N) :
+    (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) *
+      Real.exp (-S / 2) <
+      N * (1.2828550359318288975508 - 2 / (3 * Real.sqrt 0.2700612758898217516112)) := by
+  have he := (Real.exp_le_exp.mpr (by linarith only [hS] :
+    -S / 2 ≤ -(113 : ℝ) / 2)).trans refined_endpoint_exp
+  have hquad := (sq_exp_tail_le (a := 113) (by norm_num only) hS).trans
+    (mul_le_mul_of_nonneg_left refined_endpoint_exp (sq_nonneg _))
+  have hS₀ : 0 ≤ S := by linarith only [hS]
+  have hlog := Real.log_nonneg (by linarith only [hS] : 1 ≤ S)
+  have hπ : 0 < 8 * Real.pi := by linarith only [Real.pi_gt_three]
+  have hc : 1.371 / (8 * Real.pi) ≤ (1.371 : ℝ) / 24 :=
+    div_le_div_of_nonneg_left (by norm_num only) (by norm_num only)
+      (by linarith only [Real.pi_gt_three])
+  have hweight := mul_le_mul_of_nonneg_left
+    (show S - Real.log S ≤ S by linarith only [hlog]) hS₀
+  have ht := mul_le_mul_of_nonneg_right hweight
+    (mul_nonneg (div_nonneg (by norm_num only : (0 : ℝ) ≤ 1.371) hπ.le) (Real.exp_nonneg (-S / 2)))
+  have hbound := mul_le_mul hc hquad (mul_nonneg (sq_nonneg _) (Real.exp_nonneg _))
+    (by norm_num only : (0 : ℝ) ≤ 1.371 / 24)
+  have hsq := pow_le_pow_left₀ (Real.exp_nonneg _) he 2
+  have hm := mul_le_mul_of_nonneg_right hN
+    ((by norm_num only : (0 : ℝ) ≤ 23 / 10 ^ 23).trans refined_endpoint_margin.le)
+  have hm' := mul_lt_mul_of_pos_left refined_endpoint_margin (by norm_num only : (0 : ℝ) < 2)
+  simp only [add_mul]
+  rw [show 1.371 * S * (S - Real.log S) / (8 * Real.pi) * Real.exp (-S / 2) =
+      S * (S - Real.log S) * (1.371 / (8 * Real.pi) * Real.exp (-S / 2)) by ring]
+  rw [show S * S * (1.371 / (8 * Real.pi) * Real.exp (-S / 2)) =
+      1.371 / (8 * Real.pi) * (S ^ 2 * Real.exp (-S / 2)) by ring] at ht
+  nlinarith only [he, ht, hbound, hsq, hm, hm']
+
+private theorem refined_endpoint_log_cutoff {L : ℝ} (hL : 10 ^ 25 ≤ L) :
+    113 ≤ Real.log (0.2700612758898217516112 * L ^ 2) := by
+  have hL₀ := (by norm_num only : (0 : ℝ) < 10 ^ 25).trans_le hL
+  have hd : (0 : ℝ) < 0.2700612758898217516112 := by norm_num only
+  rw [Real.le_log_iff_exp_le (mul_pos hd (sq_pos_of_pos hL₀))]
+  have he : Real.exp 113 = (Real.exp 1) ^ 113 := by
+    rw [← Real.exp_natCast_mul]
+    norm_num only
+  rw [he]
+  calc
+    _ ≤ (2.72 : ℝ) ^ 113 := pow_le_pow_left₀ (Real.exp_nonneg _)
+      (Real.exp_one_lt_d9.le.trans (by norm_num only)) 113
+    _ ≤ 0.2700612758898217516112 * (10 ^ 25 : ℝ) ^ 2 := by norm_num only
+    _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num only) hL 2) hd.le
+
+/-- With an input logarithm at least `10^25`, the Appendix A mass ratio and the
+two prime-sum bounds imply a rejecting prime at the smaller rational endpoint.
+The proof compares the numerical error directly at logarithmic cutoff 113. -/
+theorem refined_endpoint_witness {n : ℕ} {N J P : ℝ}
+    (hN : 2 ≤ N) (hJ : N * 1.2828550359318288975508 ≤ J)
+    (hL : 10 ^ 25 ≤ Real.log n)
+    (hBounds :
+      let X := 0.2700612758898217516112 * Real.log n ^ 2
+      let S := Real.log X
+      (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
+        P ≤ 2 * N * Real.log n / 3 ∧
+          J * Real.sqrt X -
+            (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P) :
+    HasRejectingPrime n (0.2700612758898217516112 * Real.log n ^ 2) := by
+  let d : ℝ := 0.2700612758898217516112
+  let C : ℝ := 1.2828550359318288975508
+  have hmargin : N * (C - 2 / (3 * Real.sqrt d)) ≤ J - 2 * N / (3 * Real.sqrt d) := by
+    rw [mul_sub, ← mul_div_assoc, mul_comm N 2]
+    exact sub_le_sub_right hJ _
+  exact spline_witness_of_scaled_gap (by norm_num only [d]) hmargin
+    ((by norm_num only : (0 : ℝ) < 10 ^ 25).trans_le hL)
+    (refined_endpoint_scalar_gap (refined_endpoint_log_cutoff hL) hN) hBounds
+
+/-- Under RH, the Lee–Nosal bound absorbs the Chebyshev jump at the
+Appendix A endpoint. The hypotheses supply the jump size and the two
+estimates for the same signed prime sum before the jump is absorbed. -/
+theorem refined_endpoint_witness_of_jump {n : ℕ} {N J P j : ℝ}
+    (hRH : RiemannHypothesis) (hN : 2 ≤ N) (hJ : N * 1.2828550359318288975508 ≤ J)
+    (hj₀ : 0 ≤ j) (hj : j ≤ 1.371) (hL : 10 ^ 25 ≤ Real.log n)
+    (hBounds :
+      let X := 0.2700612758898217516112 * Real.log n ^ 2
+      let S := Real.log X
+      (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
+        P ≤ 2 * N * Real.log n / 3 ∧
+          J * Real.sqrt X + j * ((Chebyshev.psi X - X) / Real.sqrt X) -
+            (0.38 + 156 * Real.exp (-S / 2)) ≤ P) :
+    HasRejectingPrime n (0.2700612758898217516112 * Real.log n ^ 2) := by
+  apply refined_endpoint_witness hN hJ hL (P := P)
+  dsimp only
+  intro hpass
+  let X := 0.2700612758898217516112 * Real.log (n : ℝ) ^ 2
+  let S := Real.log X
+  let E := S * (S - Real.log S) / (8 * Real.pi)
+  have hX : 101 ≤ X :=
+    (by norm_num only : (101 : ℝ) ≤ 0.2700612758898217516112 * (10 ^ 25 : ℝ) ^ 2).trans
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num only) hL 2) (by norm_num only))
+  have habs : |Chebyshev.psi X - X| / Real.sqrt X ≤ E :=
+    AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH hRH hX
+  have hE : 0 ≤ E := (div_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)).trans habs
+  have hneg : -E ≤ (Chebyshev.psi X - X) / Real.sqrt X := by
+    have h := div_le_div_of_nonneg_right (neg_abs_le (Chebyshev.psi X - X)) (Real.sqrt_nonneg X)
+    rw [neg_div] at h
+    exact (neg_le_neg habs).trans h
+  have hjump := mul_le_mul_of_nonneg_left hneg hj₀
+  have hscale := mul_le_mul_of_nonneg_right hj hE
+  obtain ⟨hupper, hlower⟩ := hBounds hpass
+  refine ⟨hupper, ?_⟩
+  change J * Real.sqrt X + j * ((Chebyshev.psi X - X) / Real.sqrt X) -
+    (0.38 + 156 * Real.exp (-S / 2)) ≤ P at hlower
+  change J * Real.sqrt X -
+    (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P
+  rw [show 1.371 * S * (S - Real.log S) / (8 * Real.pi) = 1.371 * E by dsimp only [E]; ring]
+  rw [mul_neg] at hjump
+  linarith only [hlower, hjump, hscale]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

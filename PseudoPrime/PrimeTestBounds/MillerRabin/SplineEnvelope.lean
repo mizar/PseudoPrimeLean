@@ -142,6 +142,32 @@ theorem spline_ukt_prime_sum_lower {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero
         heq _ (sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr (hM m hm)) hle))⟩
   · exact fun m _ hlt ↦ hcell _ (sub_neg.mpr (Real.log_lt_log hX hlt))
 
+/-- For a passing uniform triple, a pointwise clipped envelope bounds
+the signed prime-power sum below. This applies to cubic and refined
+cells because the hypothesis compares the envelope to the actual value. -/
+theorem spline_ukt_sum_ge_clipped {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 0 < X)
+    (M : Finset ℕ) (F H : ℝ → ℝ)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (hM : ∀ m ∈ M, 0 < m)
+    (heq : ∀ u : ℝ, 0 ≤ u → H u = F u)
+    (hclip : ∀ u : ℝ, u < 0 → H u ≤ min (F u) (-F u / 3)) :
+    (∑ m ∈ M, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) * H (Real.log X - Real.log m)) ≤
+      ∑ m ∈ M, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
+        (splinePairTrace hp hq hr m * F (Real.log X - Real.log m)) := by
+  apply Finset.sum_le_sum
+  intro m hm
+  apply mul_le_mul_of_nonneg_left _ (div_nonneg ArithmeticFunction.vonMangoldt_nonneg
+    (Real.sqrt_nonneg m))
+  rcases le_or_gt (m : ℝ) X with hle | hgt
+  · rw [spline_pair_trace_one hn ho hu hprod hp hq hr hpass (hM m hm) hle, one_mul,
+      heq _ (sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr (hM m hm)) hle))]
+  · exact (hclip _ (sub_neg.mpr (Real.log_lt_log hX hgt))).trans
+      (spline_knot_envelope_le (spline_pair_trace_bounds hp hq hr m).1
+        (spline_pair_trace_bounds hp hq hr m).2)
+
 /-- The cubic Bernstein evaluator, with controls ordered from left to right. -/
 noncomputable def cubicBernstein (a b c d x : ℝ) : ℝ :=
   (1 - x) ^ 3 * a + 3 * x * (1 - x) ^ 2 * b + 3 * x ^ 2 * (1 - x) * c + x ^ 3 * d
