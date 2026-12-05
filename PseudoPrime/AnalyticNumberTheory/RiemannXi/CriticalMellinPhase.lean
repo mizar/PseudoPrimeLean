@@ -2839,13 +2839,10 @@ private theorem grid_cell_taylor_error (t : ℚ) (ht : |t| ≤ 100) (i : ℕ) (h
     thetaMellinExplicitCell s 8 200 (criticalQuadratureGrid i) (criticalQuadratureGrid (i + 1)) =
       P * S := by
     rw [theta_mellin_explicit_cell_factor _ _ _ ha0, theta_cell_gaussian_sum]
-  change
-    ‖thetaMellinExplicitCell s 8 200 (criticalQuadratureGrid i) (criticalQuadratureGrid (i + 1)) -
-          Q * U‖ <
-      _
-  rw [hcell]
+  change ‖thetaMellinExplicitCell s 8 200 (criticalQuadratureGrid i)
+    (criticalQuadratureGrid (i + 1)) - Q * U‖ < _
   have hid : P * S - Q * U = P * (S - T) + P * (T - U) + (P - Q) * U := by ring
-  rw [hid]
+  rw [hcell, hid]
   have htri :=
     (norm_add_le (P * (S - T) + P * (T - U)) ((P - Q) * U)).trans
       (add_le_add (norm_add_le (P * (S - T)) (P * (T - U))) le_rfl)

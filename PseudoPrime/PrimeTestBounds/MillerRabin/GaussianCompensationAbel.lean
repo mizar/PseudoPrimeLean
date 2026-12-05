@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEulerError570
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-! # Centered Abel estimate for the high Gaussian compensation -/
 

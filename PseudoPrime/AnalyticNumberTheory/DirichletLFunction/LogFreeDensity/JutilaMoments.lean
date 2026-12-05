@@ -10,6 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.JutilaDetector
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.GrahamSieveWeights
 import Mathlib.NumberTheory.LSeries.Linearity
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.MeasureTheory.Integral.Prod

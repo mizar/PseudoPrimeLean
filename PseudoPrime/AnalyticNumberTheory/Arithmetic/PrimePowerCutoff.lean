@@ -32,7 +32,7 @@ theorem two_mem_prime_cutoff_of_two_le {x : ℝ} (hx : 2 ≤ x) {k : ℕ}
   have hlog : (k : ℝ) * Real.log 2 ≤ Real.log x := (le_div_iff₀ hlog2).mp hklog
   have hpow : (2 : ℝ) ^ k ≤ x := by
     have h :=
-      Real.rpow_le_of_le_log (x := (2 : ℝ) ^ k) (y := x) (z := (1 : ℝ)) hxpos
+      Real.le_rpow_of_log_le (x := (2 : ℝ) ^ k) (y := x) (z := (1 : ℝ)) hxpos
         (by simpa only [Real.log_pow, one_mul] using hlog)
     simpa only [ge_iff_le, Real.rpow_one] using h
   have hrpow : (2 : ℝ) ≤ x ^ ((1 : ℝ) / k) := by

@@ -694,8 +694,7 @@ private theorem gaussianResolvent_grid_block_127 :
 Combine their Boolean conjunctions without repeating the numerical reductions. -/
 private theorem gaussianResolvent_grid_checked :
     gaussianBalancedGridCheck gaussianResolventGridPredicate 14 0 = true := by
-  exact
-    (Bool.and_eq_true _ _).mpr
+  exact (Bool.and_eq_true _ _).mpr
       ⟨(Bool.and_eq_true _ _).mpr
           ⟨(Bool.and_eq_true _ _).mpr
               ⟨(Bool.and_eq_true _ _).mpr

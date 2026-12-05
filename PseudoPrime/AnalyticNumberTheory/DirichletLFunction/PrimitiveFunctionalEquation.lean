@@ -1161,6 +1161,43 @@ theorem completedLogDeriv_one_abs_BRe_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
   rw [hBneg] at hone
   linarith only [hone]
 
+/-- The Jensen upper bound for the zero count is nonnegative because the
+completed L-function is analytic and its divisor has nonnegative orders. -/
+private theorem genus_jensen_nonneg {N : ℕ} [NeZero N] (hN1 : 1 < N)
+    {χ : DirichletCharacter ℂ N} (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1)
+    {R : ℝ} (hR : 0 < R)
+    (hAnClosed : AnalyticOnNhd ℂ (DirichletCharacter.completedLFunction χ)
+      (Metric.closedBall (0 : ℂ) R)) :
+  (0 : ℝ) ≤
+    Real.log
+        (max 1 (completedLFunctionBallBound N (2 * R)) /
+          ‖DirichletCharacter.completedLFunction χ 0‖) /
+      Real.log 2 := by
+  have hfinsum_nonneg :
+    (0 : ℤ) ≤
+      ∑ᶠ u,
+        MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ)
+          (Metric.closedBall (0 : ℂ) R) u := by
+    apply finsum_nonneg
+    intro u
+    exact MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAnClosed u
+  exact
+    le_trans (by exact_mod_cast hfinsum_nonneg)
+      (finsum_divisor_completedLFunction_le hN1 hprimitive hne hinv hR)
+
+/-- Taking square roots of the two Cauchy–Schwarz factors gives the
+separated genus-sum bound when the radius of separation is positive. -/
+theorem genus_sum_le_sqrt {u A B δ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hδ : 0 < δ) (hu : u ^ 2 ≤ A * (B / δ ^ 2)) :
+    u ≤ Real.sqrt A * Real.sqrt B / δ := by
+  have he : (Real.sqrt A * Real.sqrt B / δ) ^ 2 = A * (B / δ ^ 2) := by
+    rw [div_pow, mul_pow, Real.sq_sqrt hA, Real.sq_sqrt hB]
+    ring
+  have hnonneg : 0 ≤ Real.sqrt A * Real.sqrt B / δ :=
+    div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) hδ.le
+  exact le_of_not_gt fun h ↦ (not_lt_of_ge (hu.trans_eq he.symm))
+    ((sq_lt_sq₀ hnonneg (hnonneg.trans h.le)).mpr h)
+
 /-- For a primitive nonprincipal character with nonprincipal inverse under its own RH,
 a positive radius and separation margin give the displayed truncated genus-sum bound.
 Weighted Cauchy-Schwarz uses the individually proved inverse-square zero mass and Jensen's
@@ -1332,23 +1369,7 @@ theorem truncatedGenus_norm_bound_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : 
       _ = (∑ ρ ∈ S, (Dv ρ : ℝ)) / δ ^ 2 := by rw [Finset.sum_div]
       _ ≤ _ := by gcongr
   -- Step 6: combine
-  have hH2nonneg :
-    (0 : ℝ) ≤
-      Real.log
-          (max 1 (completedLFunctionBallBound N (2 * R)) /
-            ‖DirichletCharacter.completedLFunction χ 0‖) /
-        Real.log 2 := by
-    have hfinsum_nonneg :
-      (0 : ℤ) ≤
-        ∑ᶠ u,
-          MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ)
-            (Metric.closedBall (0 : ℂ) R) u := by
-      apply finsum_nonneg
-      intro u
-      exact MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAnClosed u
-    exact
-      le_trans (by exact_mod_cast hfinsum_nonneg)
-        (finsum_divisor_completedLFunction_le hN1 hprimitive hne hinv hR)
+  have hH2nonneg := genus_jensen_nonneg hN1 hprimitive hne hinv hR hAnClosed
   have hCSfull :
     (∑ ρ ∈ S, (Dv ρ : ℝ) / (‖ρ‖ * ‖s - ρ‖)) ^ 2 ≤
       2 * |primitiveBRe χ| *
@@ -1361,48 +1382,9 @@ theorem truncatedGenus_norm_bound_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : 
       (mul_le_mul hfactorA hfactorB
         (Finset.sum_nonneg (fun ρ _ => div_nonneg (by exact_mod_cast hDv_nonneg ρ) (sq_nonneg _)))
         (by positivity))
-  have hsum_nonneg : 0 ≤ ∑ ρ ∈ S, (Dv ρ : ℝ) / (‖ρ‖ * ‖s - ρ‖) :=
-    Finset.sum_nonneg
-      (fun ρ _ =>
-        div_nonneg (by exact_mod_cast hDv_nonneg ρ) (mul_nonneg (norm_nonneg _) (norm_nonneg _)))
-  have hrw :
-    2 * |primitiveBRe χ| *
-        (Real.log
-            (max 1 (completedLFunctionBallBound N (2 * R)) /
-              ‖DirichletCharacter.completedLFunction χ 0‖) /
-          Real.log 2 /
-          δ ^ 2) =
-      (Real.sqrt (2 * |primitiveBRe χ|) *
-            Real.sqrt
-              (Real.log
-                  (max 1 (completedLFunctionBallBound N (2 * R)) /
-                    ‖DirichletCharacter.completedLFunction χ 0‖) /
-                Real.log 2) /
-          δ) ^
-        2 := by
-    rw [div_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hH2nonneg]
-    ring
-  rw [hrw] at hCSfull
-  have hsum_le :
-    ∑ ρ ∈ S, (Dv ρ : ℝ) / (‖ρ‖ * ‖s - ρ‖) ≤
-      Real.sqrt (2 * |primitiveBRe χ|) *
-          Real.sqrt
-            (Real.log
-                (max 1 (completedLFunctionBallBound N (2 * R)) /
-                  ‖DirichletCharacter.completedLFunction χ 0‖) /
-              Real.log 2) /
-        δ := by
-    have hrhs_nonneg :
-      (0 : ℝ) ≤
-        Real.sqrt (2 * |primitiveBRe χ|) *
-            Real.sqrt
-              (Real.log
-                  (max 1 (completedLFunctionBallBound N (2 * R)) /
-                    ‖DirichletCharacter.completedLFunction χ 0‖) /
-                Real.log 2) /
-          δ := by
-      positivity
-    nlinarith only [hCSfull, hsum_nonneg, hrhs_nonneg]
+  have hsum_le := genus_sum_le_sqrt
+    (show 0 ≤ 2 * |primitiveBRe χ| from mul_nonneg (by norm_num only) (abs_nonneg _))
+    hH2nonneg hδ hCSfull
   calc
     ‖completedLFunctionTruncatedGenusSum χ R s‖ ≤ ‖s‖ * ∑ ρ ∈ S, (Dv ρ : ℝ) / (‖ρ‖ * ‖s - ρ‖) :=
       hnorm_le

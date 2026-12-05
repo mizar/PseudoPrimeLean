@@ -191,49 +191,8 @@ theorem truncatedGenus_norm_bound {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : Dir
       (mul_le_mul hfactorA hfactorB
         (Finset.sum_nonneg (fun ρ _ => div_nonneg (by exact_mod_cast hDv_nonneg ρ) (sq_nonneg _)))
         (completedInverseSquareMass_nonneg hne))
-  have hsum_nonneg : 0 ≤ ∑ ρ ∈ S, (Dv ρ : ℝ) / (‖ρ‖ * ‖s - ρ‖) :=
-    Finset.sum_nonneg
-      (fun ρ _ =>
-        div_nonneg (by exact_mod_cast hDv_nonneg ρ) (mul_nonneg (norm_nonneg _) (norm_nonneg _)))
-  have hrw :
-    completedLFunctionInverseSquareMass χ *
-        (Real.log
-            (max 1 (completedLFunctionBallBound N (2 * R)) /
-              ‖DirichletCharacter.completedLFunction χ 0‖) /
-          Real.log 2 /
-          δ ^ 2) =
-      (Real.sqrt (completedLFunctionInverseSquareMass χ) *
-            Real.sqrt
-              (Real.log
-                  (max 1 (completedLFunctionBallBound N (2 * R)) /
-                    ‖DirichletCharacter.completedLFunction χ 0‖) /
-                Real.log 2) /
-          δ) ^
-        2 := by
-    rw [div_pow, mul_pow, Real.sq_sqrt (completedInverseSquareMass_nonneg hne),
-      Real.sq_sqrt hH2nonneg]
-    ring
-  rw [hrw] at hCSfull
-  have hsum_le :
-    ∑ ρ ∈ S, (Dv ρ : ℝ) / (‖ρ‖ * ‖s - ρ‖) ≤
-      Real.sqrt (completedLFunctionInverseSquareMass χ) *
-          Real.sqrt
-            (Real.log
-                (max 1 (completedLFunctionBallBound N (2 * R)) /
-                  ‖DirichletCharacter.completedLFunction χ 0‖) /
-              Real.log 2) /
-        δ := by
-    have hrhs_nonneg :
-      (0 : ℝ) ≤
-        Real.sqrt (completedLFunctionInverseSquareMass χ) *
-            Real.sqrt
-              (Real.log
-                  (max 1 (completedLFunctionBallBound N (2 * R)) /
-                    ‖DirichletCharacter.completedLFunction χ 0‖) /
-                Real.log 2) /
-          δ := by
-      exact div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) hδ.le
-    nlinarith only [hCSfull, hsum_nonneg, hrhs_nonneg]
+  have hsum_le := genus_sum_le_sqrt (completedInverseSquareMass_nonneg hne)
+    hH2nonneg hδ hCSfull
   calc
     ‖completedLFunctionTruncatedGenusSum χ R s‖ ≤ ‖s‖ * ∑ ρ ∈ S, (Dv ρ : ℝ) / (‖ρ‖ * ‖s - ρ‖) :=
       hnorm_le

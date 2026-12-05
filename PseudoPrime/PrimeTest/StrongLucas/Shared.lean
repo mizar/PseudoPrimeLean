@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTest.StrongLucas.Loop
 public import PseudoPrime.PrimeTest.LucasV.Defs
 public import PseudoPrime.PrimeTest.EulerJacobi.Defs
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-! # Shared strengthened Lucas scan and Euler bridge -/
 

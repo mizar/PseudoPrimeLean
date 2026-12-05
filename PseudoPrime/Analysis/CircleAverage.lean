@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.Analysis.CircleApproximation
 public import Mathlib.Analysis.Fourier.AddCircle
+import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
 
 /-!
@@ -39,10 +40,10 @@ This is promoted to a continuous functional by the supremum-norm bound. -/
 noncomputable def circleAverageLinearMap : C(Circle, ℂ) →ₗ[ℂ] ℂ where
   toFun f := ∫ t : AddCircle (1 : ℝ), f (AddCircle.toCircle t) ∂AddCircle.haarAddCircle
   map_add' f g := by
-    simp only [ContinuousMap.add_apply]
+    simp only [add_apply]
     exact MeasureTheory.integral_add (integrable_circlePullback f) (integrable_circlePullback g)
   map_smul' c f := by
-    simp only [ContinuousMap.smul_apply, smul_eq_mul, RingHom.id_apply]
+    simp only [smul_apply, smul_eq_mul, RingHom.id_apply]
     exact MeasureTheory.integral_smul c _
 
 /-- The probability circle average of a continuous function has norm at most its
@@ -93,19 +94,21 @@ forces its integral to vanish. This identifies the limiting zero-distribution mo
 theorem circleAverage_circleMonomial (k : ℤ) :
     circleAverage (circleMonomial k) = if k = 0 then 1 else 0 := by
   rw [circleAverage_apply]
-  have he : (fun t : AddCircle (1 : ℝ) => circleMonomial k (AddCircle.toCircle t)) = fourier k := by
+  have he :
+      (fun t : AddCircle (1 : ℝ) => circleMonomial k (AddCircle.toCircle t)) =
+        AddCircle.fourier k := by
     funext t
-    change (AddCircle.toCircle t : ℂ) ^ k = fourier k t
-    rw [fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]
+    change (AddCircle.toCircle t : ℂ) ^ k = AddCircle.fourier k t
+    rw [AddCircle.fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]
   rw [he]
   by_cases hk : k = 0
   · rw [hk, ite_eq_left (show (0 : ℤ) = 0 from rfl)]
-    rw [show (fourier (T := (1 : ℝ)) 0 : AddCircle (1 : ℝ) → ℂ) = (fun _ => 1) by
-        funext t; exact fourier_zero]
+    rw [show (AddCircle.fourier (T := (1 : ℝ)) 0 : AddCircle (1 : ℝ) → ℂ) = (fun _ => 1) by
+        funext t; exact AddCircle.fourier_zero]
     rw [MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul]
   · rw [ite_eq_right hk]
     exact
       MeasureTheory.integral_eq_zero_of_add_right_eq_neg
-        (fourier_add_half_inv_index hk (show (0 : ℝ) < 1 from zero_lt_one))
+        (AddCircle.fourier_add_half_inv_index hk (show (0 : ℝ) < 1 from zero_lt_one))
 
 end PseudoPrime.Analysis

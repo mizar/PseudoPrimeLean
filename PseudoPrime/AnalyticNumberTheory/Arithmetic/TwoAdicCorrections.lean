@@ -553,7 +553,7 @@ theorem recipTwoCorrection_le_4_3_log_two_of_neg_one {q : ℕ} (x : ℝ) (χ : D
           have hpow' : (2 : ℝ) ^ k ≤ x := by
             have hxpos : 0 < x := lt_of_lt_of_le (by norm_num only) hx
             have h :=
-              Real.rpow_le_of_le_log (x := (2 : ℝ) ^ k) (y := x) (z := (1 : ℝ)) hxpos
+              Real.le_rpow_of_log_le (x := (2 : ℝ) ^ k) (y := x) (z := (1 : ℝ)) hxpos
                 (by simpa only [Real.log_pow, one_mul] using hlog)
             simpa only [ge_iff_le, Real.rpow_one] using h
           have hdiv :=

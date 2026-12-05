@@ -1602,6 +1602,25 @@ theorem p2_factor_lower_of_fifth_power_cutoff {c₀ : ℝ} {q s T : ℕ} {b : �
             (mul_pos (by norm_num only : (0 : ℝ) < 10) (by exact_mod_cast Nat.zero_lt_of_lt hs))
             hlog)))
 
+/-- A seed size at most `z^(z+1)` with `z = 2^m` has fifth power
+bounded by `2^(10*z*m)`. This estimates the main size factor in the P2 comparison. -/
+private theorem fifth_power_seed_size {m z N : ℕ} (hz : z = 2 ^ m) (hzge10 : 10 ≤ z)
+    (hNupper : N ≤ z ^ (z + 1)) : N ^ 5 ≤ 2 ^ (10 * z * m) := by
+  have hNfive : N ^ 5 ≤ z ^ (10 * z) := by
+    have hexp : 5 * (z + 1) ≤ 10 * z := by omega
+    calc
+      N ^ 5 ≤ (z ^ (z + 1)) ^ 5 := Nat.pow_le_pow_left hNupper 5
+      _ = z ^ (5 * (z + 1)) := by rw [show 5 * (z + 1) = (z + 1) * 5 by omega, ← pow_mul]
+      _ ≤ z ^ (10 * z) := Nat.pow_le_pow_right (by omega) hexp
+  calc
+    N ^ 5 ≤ z ^ (10 * z) := hNfive
+    _ = (z ^ 10) ^ z := by rw [pow_mul]
+    _ = ((2 ^ m) ^ 10) ^ (2 ^ m) := by rw [hz]
+    _ = (2 ^ (m * 10)) ^ (2 ^ m) := (pow_mul 2 m 10).symm ▸ rfl
+    _ = 2 ^ ((m * 10) * (2 ^ m)) := (pow_mul 2 (m * 10) (2 ^ m)).symm
+    _ = 2 ^ (10 * z * m) := by
+      rw [hz]; congr 1; ring
+
 /--
 Inputs: a seed scale `z = 2 ^ m`, bounds on the primorial size and seed count,
 and the fixed-factor ratio produced by the first construction.
@@ -1625,23 +1644,8 @@ theorem p2_fixed_factor_seed_scale_comparison {m z T N w : ℕ} {c₀ : ℝ} (hm
   have hzge10 : 10 ≤ z := by
     rw [hz]
     exact Nat.le_trans hm (Nat.le_trans (Nat.le_self_pow (by norm_num only : 3 ≠ 0) m) hcube)
-  have hNfive : N ^ 5 ≤ z ^ (10 * z) := by
-    have hexp : 5 * (z + 1) ≤ 10 * z := by omega
-    calc
-      N ^ 5 ≤ (z ^ (z + 1)) ^ 5 := Nat.pow_le_pow_left hNupper 5
-      _ = z ^ (5 * (z + 1)) := by rw [show 5 * (z + 1) = (z + 1) * 5 by omega, ← pow_mul]
-      _ ≤ z ^ (10 * z) := Nat.pow_le_pow_right (by omega) hexp
-  have hNfiveTwo : N ^ 5 ≤ 2 ^ (10 * z * m) := by
-    calc
-      N ^ 5 ≤ z ^ (10 * z) := hNfive
-      _ = (z ^ 10) ^ z := by rw [pow_mul]
-      _ = ((2 ^ m) ^ 10) ^ (2 ^ m) := by rw [hz]
-      _ = (2 ^ (m * 10)) ^ (2 ^ m) := (pow_mul 2 m 10).symm ▸ rfl
-      _ = 2 ^ ((m * 10) * (2 ^ m)) := (pow_mul 2 (m * 10) (2 ^ m)).symm
-      _ = 2 ^ (10 * z * m) := by
-        rw [hz]; congr 1; ring
+  have hNfiveTwo := fifth_power_seed_size hz hzge10 hNupper
   have hzpos : 0 < z := by omega
-  have hNpos : 0 < N := lt_of_lt_of_le (Nat.pow_pos hzpos) hNlower
   have hNge2 : 2 ≤ N := by
     calc
       2 ≤ z := by omega
@@ -1651,31 +1655,6 @@ theorem p2_fixed_factor_seed_scale_comparison {m z T N w : ℕ} {c₀ : ℝ} (hm
   have hxge2 : 2 ≤ N ^ 5 := le_trans hNge2 hNleNfive
   have hlogxpos : 0 < Real.log ((N ^ 5 : ℕ) : ℝ) :=
     Real.log_pos (by exact_mod_cast (show 1 < N ^ 5 by omega))
-  have hlogz : Real.log (z : ℝ) ≤ (z : ℝ) := Real.log_le_self (by exact_mod_cast Nat.zero_le z)
-  have hlogxupper : Real.log ((N ^ 5 : ℕ) : ℝ) ≤ (z : ℝ) ^ 3 := by
-    have hNfivePos : 0 < (N ^ 5 : ℕ) := Nat.pow_pos hNpos
-    have hNfivePosR : 0 < ((N ^ 5 : ℕ) : ℝ) := by exact_mod_cast hNfivePos
-    have hNfiveR : ((N ^ 5 : ℕ) : ℝ) ≤ ((z ^ (10 * z) : ℕ) : ℝ) := by exact_mod_cast hNfive
-    have hlogcomp := Real.log_le_log hNfivePosR hNfiveR
-    have hlogcomp' : 5 * Real.log (N : ℝ) ≤ (10 * z : ℕ) * Real.log (z : ℝ) := by
-      simpa only [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat] using hlogcomp
-    calc
-      Real.log ((N ^ 5 : ℕ) : ℝ) ≤ 10 * (z : ℝ) * Real.log (z : ℝ) := by
-        calc
-          Real.log ((N ^ 5 : ℕ) : ℝ) = 5 * Real.log (N : ℝ) := by
-            rw [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
-          _ ≤ (10 * z : ℕ) * Real.log (z : ℝ) := hlogcomp'
-          _ = 10 * (z : ℝ) * Real.log (z : ℝ) := by simp only [Nat.cast_mul, Nat.cast_ofNat]
-      _ ≤ 10 * (z : ℝ) ^ 2 :=
-        calc
-          10 * (z : ℝ) * Real.log (z : ℝ) ≤ 10 * (z : ℝ) * (z : ℝ) :=
-            mul_le_mul_of_nonneg_left hlogz (by positivity)
-          _ = 10 * (z : ℝ) ^ 2 := by ring
-      _ ≤ (z : ℝ) ^ 3 := by
-        have hmul :=
-          mul_le_mul_of_nonneg_right (show (10 : ℝ) ≤ z by exact_mod_cast hzge10)
-            (sq_nonneg (z : ℝ))
-        nlinarith only [hmul]
   let s : ℕ := z * m
   have hspos : 0 < s := by
     dsimp [s]

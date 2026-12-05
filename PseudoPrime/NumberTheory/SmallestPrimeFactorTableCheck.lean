@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.NumberTheory.SmallestPrimeFactorTable
+import Mathlib.Data.Nat.Sqrt
 public import Mathlib.Order.Interval.Finset.Nat
 
 /-!

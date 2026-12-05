@@ -10,6 +10,7 @@ public import PseudoPrime.Analysis.PowerSeriesCoefficientBounds
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.PowerSums
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Polynomial.Fourier
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal

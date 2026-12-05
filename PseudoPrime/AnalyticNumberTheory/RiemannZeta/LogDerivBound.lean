@@ -763,6 +763,144 @@ theorem exists_zeroFree_jensen_factorization {T : ℝ} (hT : 8 ≤ T) :
     ⟨R, δ, R2, S, m, g, hδ_pos, hδ_ge, hR, hR1R2, hR2small, hgAn, hgne, hmpos, hSzero, hu_dist,
       hsum_le, heqOn⟩
 
+/-- On the inner frontier, the radial gap bounds every zero factor from
+below. The zeta bound and zero count then bound the real logarithm of the
+zero-free factor. -/
+private theorem jensen_frontier_re_le {T R δ R1 R2 Nmax M : ℝ} {z : ℂ}
+    {S : Finset ℂ} {m : ℂ → ℕ} {g h : ℂ → ℂ}
+    (hR1ne : R1 ≠ 0) (hR1_def : R1 = R + δ / 2)
+    (hR1subR2 : Metric.closedBall z R1 ⊆ Metric.ball z R2)
+    (h3δ2pos : 0 < 3 * δ / 2) (hlogneg : Real.log (3 * δ / 2) < 0)
+    (hu_dist : ∀ u ∈ S, ‖z - u‖ ≤ R - δ)
+    (heqOn : Set.EqOn riemannZeta (fun w ↦ (∏ u ∈ S, (w - u) ^ m u) * g w)
+      (Metric.ball z R2))
+    (hgne : ∀ w ∈ Metric.ball z R2, g w ≠ 0)
+    (hh_re : ∀ w ∈ Metric.ball z R2, (h w).re = Real.log ‖g w‖)
+    (hsum_le : (∑ u ∈ S, (m u : ℝ)) ≤ Nmax)
+    (hζbound : ∀ w ∈ Metric.closedBall z R1, ‖riemannZeta w‖ ≤ jensenM T)
+    (hM_def : M = Real.log (jensenM T) - Nmax * Real.log (3 * δ / 2)) :
+    ∀ w ∈ frontier (Metric.ball z R1), (h w).re ≤ M := by
+  intro w hwf
+  rw [frontier_ball z hR1ne, Metric.mem_sphere] at hwf
+  have hwR1 : w ∈ Metric.closedBall z R1 := by
+    rw [Metric.mem_closedBall]
+    exact hwf.le
+  have hwR2 : w ∈ Metric.ball z R2 := hR1subR2 hwR1
+  have hPlb : ∀ u ∈ S, 3 * δ / 2 ≤ ‖w - u‖ := by
+    intro u hu
+    have h1 : ‖z - u‖ ≤ R - δ := hu_dist u hu
+    have h3 : ‖w - z‖ = R1 := by
+      rw [← dist_eq_norm]
+      exact hwf
+    have htri : ‖w - z‖ ≤ ‖w - u‖ + ‖u - z‖ := by
+      have h := norm_add_le (w - u) (u - z)
+      simpa only [ge_iff_le, sub_add_sub_cancel] using h
+    rw [norm_sub_rev u z, h3] at htri
+    linarith only [htri, h1, hR1_def]
+  have hPfactor_pos : ∀ u ∈ S, (0 : ℝ) < ‖w - u‖ := fun u hu =>
+    lt_of_lt_of_le h3δ2pos (hPlb u hu)
+  have hPne : (∏ u ∈ S, (w - u) ^ m u) ≠ 0 := by
+    apply Finset.prod_ne_zero_iff.mpr
+    intro u hu
+    exact pow_ne_zero _ (norm_pos_iff.mp (hPfactor_pos u hu))
+  have hζval : riemannZeta w = (∏ u ∈ S, (w - u) ^ m u) * g w := heqOn hwR2
+  have hgval : g w = riemannZeta w / (∏ u ∈ S, (w - u) ^ m u) := by
+    rw [hζval, mul_div_cancel_left₀ (g w) hPne]
+  have hgw_ne : g w ≠ 0 := hgne w hwR2
+  have hnormg : ‖g w‖ = ‖riemannZeta w‖ / ‖∏ u ∈ S, (w - u) ^ m u‖ := by rw [hgval, norm_div]
+  have hnormP : ‖∏ u ∈ S, (w - u) ^ m u‖ = ∏ u ∈ S, ‖w - u‖ ^ m u := by
+    rw [norm_prod]
+    exact Finset.prod_congr rfl (fun u _ => norm_pow (w - u) (m u))
+  have hlogP : Real.log (∏ u ∈ S, ‖w - u‖ ^ m u) = ∑ u ∈ S, (m u : ℝ) * Real.log ‖w - u‖ := by
+    rw [Real.log_prod (fun u hu => (pow_pos (hPfactor_pos u hu) (m u)).ne')]
+    exact Finset.sum_congr rfl (fun u _ => Real.log_pow ‖w - u‖ (m u))
+  have hlogP_lb :
+    (∑ u ∈ S, (m u : ℝ)) * Real.log (3 * δ / 2) ≤ ∑ u ∈ S, (m u : ℝ) * Real.log ‖w - u‖ := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_le_sum
+    intro u hu
+    have hlogle : Real.log (3 * δ / 2) ≤ Real.log ‖w - u‖ := Real.log_le_log h3δ2pos (hPlb u hu)
+    exact mul_le_mul_of_nonneg_left hlogle (Nat.cast_nonneg (m u))
+  have hNmax_le : Nmax * Real.log (3 * δ / 2) ≤ (∑ u ∈ S, (m u : ℝ)) * Real.log (3 * δ / 2) :=
+    mul_le_mul_of_nonpos_right hsum_le hlogneg.le
+  have hlogPw_ge : Nmax * Real.log (3 * δ / 2) ≤ Real.log ‖∏ u ∈ S, (w - u) ^ m u‖ := by
+    rw [hnormP, hlogP]
+    linarith only [hNmax_le, hlogP_lb]
+  have hζw_pos : (0 : ℝ) < ‖riemannZeta w‖ := by
+    rw [hζval]
+    exact norm_pos_iff.mpr (mul_ne_zero hPne hgw_ne)
+  have hPw_pos : (0 : ℝ) < ‖∏ u ∈ S, (w - u) ^ m u‖ := norm_pos_iff.mpr hPne
+  have hζw : ‖riemannZeta w‖ ≤ jensenM T := hζbound w hwR1
+  have hloggw :
+    Real.log ‖g w‖ = Real.log ‖riemannZeta w‖ - Real.log ‖∏ u ∈ S, (w - u) ^ m u‖ := by
+    rw [hnormg, Real.log_div hζw_pos.ne' hPw_pos.ne']
+  rw [hh_re w hwR2, hloggw]
+  have hlogζ_le : Real.log ‖riemannZeta w‖ ≤ Real.log (jensenM T) := Real.log_le_log hζw_pos hζw
+  rw [hM_def]
+  linarith only [hlogζ_le, hlogPw_ge]
+
+/-- The lower bound on the radial gap controls the logarithmic loss in
+the real-part bound for the zero-free factor. -/
+private theorem jensen_log_gap_upper {T δ Nmax M : ℝ} (hT : 8 ≤ T)
+    (hδ_pos : 0 < δ) (hδ_ge : 1 / (40 * jensenLogConst * Real.log (T + 2) + 50) ≤ δ)
+    (hNmax_def : Nmax = jensenLogConst * Real.log (T + 2))
+    (hM_def : M = Real.log (jensenM T) - Nmax * Real.log (3 * δ / 2)) (hNmaxnn : 0 ≤ Nmax) :
+    M ≤ Real.log (jensenM T) + jensenLogConst * Real.log (T + 2) *
+      (Real.log (2 / 3) + Real.log (40 * jensenLogConst + 50) + Real.log (T + 2) - 1) := by
+  have hLCpos := jensenLogConst_pos
+  have hlogTpos : (0 : ℝ) < Real.log (T + 2) := Real.log_pos (by linarith only [hT])
+  have hδ_inv_le : 1 / δ ≤ 40 * jensenLogConst * Real.log (T + 2) + 50 := by
+    have h1 : 1 / δ ≤ 1 / (1 / (40 * jensenLogConst * Real.log (T + 2) + 50)) :=
+      one_div_le_one_div_of_le
+        (one_div_pos.mpr
+          (add_pos (mul_pos (mul_pos (by norm_num only) hLCpos) hlogTpos) (by norm_num only)))
+        hδ_ge
+    rwa [one_div_one_div] at h1
+  have hlog_T2_ge1 : (1 : ℝ) ≤ Real.log (T + 2) := by
+    rw [Real.le_log_iff_exp_le (by linarith only [hT] : (0 : ℝ) < T + 2)]
+    have := Real.exp_one_lt_three
+    linarith only [hT, Real.exp_one_lt_three]
+  have hK50pos : (0 : ℝ) < 40 * jensenLogConst * Real.log (T + 2) + 50 := by
+    exact add_pos (mul_pos (mul_pos (by norm_num only) hLCpos) hlogTpos) (by norm_num only)
+  have hK50'pos : (0 : ℝ) < 40 * jensenLogConst + 50 := by
+    exact add_pos (mul_pos (by norm_num only) hLCpos) (by norm_num only)
+  have hsum_le2 :
+    40 * jensenLogConst * Real.log (T + 2) + 50 ≤
+      (40 * jensenLogConst + 50) * Real.log (T + 2) := by
+    have hexpand :
+      (40 * jensenLogConst + 50) * Real.log (T + 2) =
+        40 * jensenLogConst * Real.log (T + 2) + 50 * Real.log (T + 2) := by
+      ring
+    rw [hexpand]
+    linarith only [hlog_T2_ge1]
+  have hstep1 : -Real.log (3 * δ / 2) = Real.log (2 / 3) + Real.log (1 / δ) := by
+    have heq : (3 * δ / 2 : ℝ) = (2 / 3 * (1 / δ))⁻¹ := by field_simp [ne_of_gt hδ_pos]
+    rw [heq, Real.log_inv, neg_neg,
+      Real.log_mul (by norm_num only) (ne_of_gt (one_div_pos.mpr hδ_pos))]
+  have hstep2 : Real.log (1 / δ) ≤ Real.log (40 * jensenLogConst * Real.log (T + 2) + 50) :=
+    Real.log_le_log (one_div_pos.mpr hδ_pos) hδ_inv_le
+  have hstep3 :
+    Real.log (40 * jensenLogConst * Real.log (T + 2) + 50) ≤
+      Real.log ((40 * jensenLogConst + 50) * Real.log (T + 2)) :=
+    Real.log_le_log hK50pos hsum_le2
+  have hstep4 :
+    Real.log ((40 * jensenLogConst + 50) * Real.log (T + 2)) =
+      Real.log (40 * jensenLogConst + 50) + Real.log (Real.log (T + 2)) :=
+    Real.log_mul hK50'pos.ne' hlogTpos.ne'
+  have hstep5 : Real.log (Real.log (T + 2)) ≤ Real.log (T + 2) - 1 :=
+    Real.log_le_sub_one_of_pos hlogTpos
+  have hfinal :
+    -Real.log (3 * δ / 2) ≤
+      Real.log (2 / 3) + Real.log (40 * jensenLogConst + 50) + Real.log (T + 2) - 1 := by
+    rw [hstep1]
+    linarith only [hstep2, hstep3, hstep4, hstep5]
+  have hmul :
+    Nmax * (-Real.log (3 * δ / 2)) ≤
+      Nmax * (Real.log (2 / 3) + Real.log (40 * jensenLogConst + 50) + Real.log (T + 2) - 1) :=
+    mul_le_mul_of_nonneg_left hfinal hNmaxnn
+  rw [hM_def, sub_eq_add_neg, ← mul_neg, ← hNmax_def]
+  exact add_le_add le_rfl hmul
+
 /--
 For `T≥8`, construct a Jensen-centered factorization and logarithmic primitive
 with a uniform real-part bound on the inner closed disk, strict slack at the center,
@@ -896,62 +1034,7 @@ theorem exists_jensen_logDeriv_primitive_bound {T : ℝ} (hT : 8 ≤ T) :
   have hextra : (0 : ℝ) < Nmax * (-Real.log (3 * δ / 2)) := by
     apply mul_pos hNmaxpos
     exact neg_pos.mpr hlogneg
-  have hMle :
-    M ≤
-      Real.log (jensenM T) +
-        jensenLogConst * Real.log (T + 2) *
-          (Real.log (2 / 3) + Real.log (40 * jensenLogConst + 50) + Real.log (T + 2) - 1) := by
-    have hδ_inv_le : 1 / δ ≤ 40 * jensenLogConst * Real.log (T + 2) + 50 := by
-      have h1 : 1 / δ ≤ 1 / (1 / (40 * jensenLogConst * Real.log (T + 2) + 50)) :=
-        one_div_le_one_div_of_le
-          (one_div_pos.mpr
-            (add_pos (mul_pos (mul_pos (by norm_num only) hLCpos) hlogTpos) (by norm_num only)))
-          hδ_ge
-      rwa [one_div_one_div] at h1
-    have hlog_T2_ge1 : (1 : ℝ) ≤ Real.log (T + 2) := by
-      rw [Real.le_log_iff_exp_le (by linarith only [hT] : (0 : ℝ) < T + 2)]
-      have := Real.exp_one_lt_three
-      linarith only [hT, Real.exp_one_lt_three]
-    have hK50pos : (0 : ℝ) < 40 * jensenLogConst * Real.log (T + 2) + 50 := by
-      exact add_pos (mul_pos (mul_pos (by norm_num only) hLCpos) hlogTpos) (by norm_num only)
-    have hK50'pos : (0 : ℝ) < 40 * jensenLogConst + 50 := by
-      exact add_pos (mul_pos (by norm_num only) hLCpos) (by norm_num only)
-    have hsum_le2 :
-      40 * jensenLogConst * Real.log (T + 2) + 50 ≤
-        (40 * jensenLogConst + 50) * Real.log (T + 2) := by
-      have hexpand :
-        (40 * jensenLogConst + 50) * Real.log (T + 2) =
-          40 * jensenLogConst * Real.log (T + 2) + 50 * Real.log (T + 2) := by
-        ring
-      rw [hexpand]
-      linarith only [hlog_T2_ge1]
-    have hstep1 : -Real.log (3 * δ / 2) = Real.log (2 / 3) + Real.log (1 / δ) := by
-      have heq : (3 * δ / 2 : ℝ) = (2 / 3 * (1 / δ))⁻¹ := by field_simp [ne_of_gt hδ_pos]
-      rw [heq, Real.log_inv, neg_neg,
-        Real.log_mul (by norm_num only) (ne_of_gt (one_div_pos.mpr hδ_pos))]
-    have hstep2 : Real.log (1 / δ) ≤ Real.log (40 * jensenLogConst * Real.log (T + 2) + 50) :=
-      Real.log_le_log (one_div_pos.mpr hδ_pos) hδ_inv_le
-    have hstep3 :
-      Real.log (40 * jensenLogConst * Real.log (T + 2) + 50) ≤
-        Real.log ((40 * jensenLogConst + 50) * Real.log (T + 2)) :=
-      Real.log_le_log hK50pos hsum_le2
-    have hstep4 :
-      Real.log ((40 * jensenLogConst + 50) * Real.log (T + 2)) =
-        Real.log (40 * jensenLogConst + 50) + Real.log (Real.log (T + 2)) :=
-      Real.log_mul hK50'pos.ne' hlogTpos.ne'
-    have hstep5 : Real.log (Real.log (T + 2)) ≤ Real.log (T + 2) - 1 :=
-      Real.log_le_sub_one_of_pos hlogTpos
-    have hfinal :
-      -Real.log (3 * δ / 2) ≤
-        Real.log (2 / 3) + Real.log (40 * jensenLogConst + 50) + Real.log (T + 2) - 1 := by
-      rw [hstep1]
-      linarith only [hstep2, hstep3, hstep4, hstep5]
-    have hmul :
-      Nmax * (-Real.log (3 * δ / 2)) ≤
-        Nmax * (Real.log (2 / 3) + Real.log (40 * jensenLogConst + 50) + Real.log (T + 2) - 1) :=
-      mul_le_mul_of_nonneg_left hfinal hNmaxnn
-    rw [hM_def, hNmax_def]
-    linarith only [hmul, hNmax_def]
+  have hMle := jensen_log_gap_upper hT hδ_pos hδ_ge hNmax_def hM_def hNmaxnn
   refine
     ⟨R1, R2, S, m, g, h, M, hR1big, hR1R2, hR2small, hgAn, hgne, hmpos, hh', hSzero, hsum_le, heqOn,
       ?_, ?_, ?_, ?_⟩
@@ -986,65 +1069,8 @@ theorem exists_jensen_logDeriv_primitive_bound {T : ℝ} (hT : 8 ≤ T) :
   · -- explicit upper bound on `M`
     exact hMle
   · -- boundary bound extended to the whole disk
-    have hMbound : ∀ w ∈ frontier (Metric.ball z R1), (h w).re ≤ M := by
-      intro w hwf
-      rw [frontier_ball z hR1ne, Metric.mem_sphere] at hwf
-      have hwR1 : w ∈ Metric.closedBall z R1 := by
-        rw [Metric.mem_closedBall]
-        exact hwf.le
-      have hwR2 : w ∈ Metric.ball z R2 := hR1subR2 hwR1
-      have hPlb : ∀ u ∈ S, 3 * δ / 2 ≤ ‖w - u‖ := by
-        intro u hu
-        have h1 : ‖z - u‖ ≤ R - δ := hu_dist u hu
-        have h3 : ‖w - z‖ = R1 := by
-          rw [← dist_eq_norm]
-          exact hwf
-        have htri : ‖w - z‖ ≤ ‖w - u‖ + ‖u - z‖ := by
-          have h := norm_add_le (w - u) (u - z)
-          simpa only [ge_iff_le, sub_add_sub_cancel] using h
-        rw [norm_sub_rev u z, h3] at htri
-        linarith only [htri, h1, hR1_def]
-      have hPfactor_pos : ∀ u ∈ S, (0 : ℝ) < ‖w - u‖ := fun u hu =>
-        lt_of_lt_of_le h3δ2pos (hPlb u hu)
-      have hPne : (∏ u ∈ S, (w - u) ^ m u) ≠ 0 := by
-        apply Finset.prod_ne_zero_iff.mpr
-        intro u hu
-        exact pow_ne_zero _ (norm_pos_iff.mp (hPfactor_pos u hu))
-      have hζval : riemannZeta w = (∏ u ∈ S, (w - u) ^ m u) * g w := heqOn hwR2
-      have hgval : g w = riemannZeta w / (∏ u ∈ S, (w - u) ^ m u) := by
-        rw [hζval, mul_div_cancel_left₀ (g w) hPne]
-      have hgw_ne : g w ≠ 0 := hgne w hwR2
-      have hnormg : ‖g w‖ = ‖riemannZeta w‖ / ‖∏ u ∈ S, (w - u) ^ m u‖ := by rw [hgval, norm_div]
-      have hnormP : ‖∏ u ∈ S, (w - u) ^ m u‖ = ∏ u ∈ S, ‖w - u‖ ^ m u := by
-        rw [norm_prod]
-        exact Finset.prod_congr rfl (fun u _ => norm_pow (w - u) (m u))
-      have hlogP : Real.log (∏ u ∈ S, ‖w - u‖ ^ m u) = ∑ u ∈ S, (m u : ℝ) * Real.log ‖w - u‖ := by
-        rw [Real.log_prod (fun u hu => (pow_pos (hPfactor_pos u hu) (m u)).ne')]
-        exact Finset.sum_congr rfl (fun u _ => Real.log_pow ‖w - u‖ (m u))
-      have hlogP_lb :
-        (∑ u ∈ S, (m u : ℝ)) * Real.log (3 * δ / 2) ≤ ∑ u ∈ S, (m u : ℝ) * Real.log ‖w - u‖ := by
-        rw [Finset.sum_mul]
-        apply Finset.sum_le_sum
-        intro u hu
-        have hlogle : Real.log (3 * δ / 2) ≤ Real.log ‖w - u‖ := Real.log_le_log h3δ2pos (hPlb u hu)
-        exact mul_le_mul_of_nonneg_left hlogle (Nat.cast_nonneg (m u))
-      have hNmax_le : Nmax * Real.log (3 * δ / 2) ≤ (∑ u ∈ S, (m u : ℝ)) * Real.log (3 * δ / 2) :=
-        mul_le_mul_of_nonpos_right hsum_le hlogneg.le
-      have hlogPw_ge : Nmax * Real.log (3 * δ / 2) ≤ Real.log ‖∏ u ∈ S, (w - u) ^ m u‖ := by
-        rw [hnormP, hlogP]
-        linarith only [hNmax_le, hlogP_lb]
-      have hζw_pos : (0 : ℝ) < ‖riemannZeta w‖ := by
-        rw [hζval]
-        exact norm_pos_iff.mpr (mul_ne_zero hPne hgw_ne)
-      have hPw_pos : (0 : ℝ) < ‖∏ u ∈ S, (w - u) ^ m u‖ := norm_pos_iff.mpr hPne
-      have hζw : ‖riemannZeta w‖ ≤ jensenM T := hζbound w hwR1
-      have hloggw :
-        Real.log ‖g w‖ = Real.log ‖riemannZeta w‖ - Real.log ‖∏ u ∈ S, (w - u) ^ m u‖ := by
-        rw [hnormg, Real.log_div hζw_pos.ne' hPw_pos.ne']
-      rw [hh_re w hwR2, hloggw]
-      have hlogζ_le : Real.log ‖riemannZeta w‖ ≤ Real.log (jensenM T) := Real.log_le_log hζw_pos hζw
-      rw [hM_def]
-      linarith only [hlogζ_le, hlogPw_ge]
+    have hMbound := jensen_frontier_re_le hR1ne hR1_def hR1subR2 h3δ2pos hlogneg
+      hu_dist heqOn hgne hh_re hsum_le hζbound hM_def
     intro w hw
     refine re_le_of_forall_mem_frontier_re_le (Metric.isBounded_ball) hdcc hMbound ?_
     rw [hclosure]

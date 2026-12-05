@@ -57,10 +57,10 @@ noncomputable def weightedEvalLinearMap {ι X : Type*} [TopologicalSpace X] [Com
     where
   toFun f := ∑' i, (w i : ℂ) * f (p i)
   map_add' f g := by
-    simp only [ContinuousMap.add_apply, mul_add]
+    simp only [add_apply, mul_add]
     exact (summable_weightedEval p w hw hs f).tsum_add (summable_weightedEval p w hw hs g)
   map_smul' c f := by
-    simp only [ContinuousMap.smul_apply, smul_eq_mul, RingHom.id_apply]
+    simp only [smul_apply, smul_eq_mul, RingHom.id_apply]
     rw [show (fun i => (w i : ℂ) * (c * f (p i))) = (fun i => c * ((w i : ℂ) * f (p i))) by
         funext i; ring]
     exact tsum_mul_left

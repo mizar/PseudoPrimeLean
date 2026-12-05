@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTest.MillerRabin.Spec
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic
 

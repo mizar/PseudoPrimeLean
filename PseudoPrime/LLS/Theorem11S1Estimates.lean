@@ -421,6 +421,15 @@ theorem characterLogSum_re_le_upper_of_grh_generic {q : ℕ} [NeZero q] (χ : Di
   have hupper := llsPart1IntermediateUpperBound_le_upper hq
   exact hfull.trans (hcoarse.trans (hinter.trans hupper))
 
+/-- Express the inverse square of the normalized radius factor as a quotient
+of squares. A nonzero radius suffices for the algebraic identity. -/
+private theorem inv_radius_factor_sq {r : ℝ} (hr : r ≠ 0) :
+    (1 - 1 / r)⁻¹ ^ 2 = r ^ 2 / (r - 1) ^ 2 := by
+  have hfrac : 1 - 1 / r = (r - 1) / r := by
+    apply (eq_div_iff hr).2
+    rw [sub_mul, div_mul_cancel₀ _ hr, one_mul]
+  rw [hfrac, inv_div, div_pow]
+
 /--
 Coefficient bridge for the quotient raw interface.  It isolates the only extra numerical input
 needed beyond the reciprocal explicit formula: the max-defined auxiliary term must equal its
@@ -436,25 +445,11 @@ theorem part1ZeroMassRawQuotient_of_explicit {q : ℕ} [NeZero q] (χ : Dirichle
     (hlog : 0 ≤ Real.log ((χ.conductor : ℝ) / Real.pi)) :
     LLSPart1PrimitiveZeroMassRawUpperWithQuotientAt χ b := by
   have hy : (8 : ℝ) ≤ llsTheorem11S1RadiusRoot q := (eight_lt_llsTheorem11S1RadiusRoot hq).le
-  have hroot_gt : (1 : ℝ) < llsTheorem11S1RadiusRoot q := lt_of_lt_of_le (by norm_num only) hy
   have hypos : (0 : ℝ) < llsTheorem11S1RadiusRoot q := lt_of_lt_of_le (by norm_num only) hy
-  have ha : (0 : ℝ) < 1 - 1 / llsTheorem11S1RadiusRoot q := by
-    apply sub_pos.mpr
-    apply (div_lt_iff₀ hypos).2
-    rw [one_mul]
-    exact hroot_gt
+  have ha : (0 : ℝ) < 1 - 1 / llsTheorem11S1RadiusRoot q :=
+    sub_pos.mpr ((div_lt_one hypos).mpr ((by norm_num only : (1 : ℝ) < 8).trans_le hy))
   have ha2 : (0 : ℝ) < (1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 := sq_pos_of_pos ha
-  have hsub : llsTheorem11S1RadiusRoot q - 1 ≠ 0 := sub_ne_zero.mpr hroot_gt.ne.symm
-  have hinv2 :
-    (1 - 1 / llsTheorem11S1RadiusRoot q)⁻¹ ^ 2 =
-      (llsTheorem11S1RadiusRoot q) ^ 2 / (llsTheorem11S1RadiusRoot q - 1) ^ 2 := by
-    have hfrac :
-      1 - 1 / llsTheorem11S1RadiusRoot q =
-        (llsTheorem11S1RadiusRoot q - 1) / llsTheorem11S1RadiusRoot q := by
-      apply (eq_div_iff hypos.ne').2
-      rw [sub_mul, div_mul_cancel₀ _ hypos.ne']
-      ring
-    rw [hfrac, inv_div, div_pow]
+  have hinv2 := inv_radius_factor_sq hypos.ne'
   have hauxnonneg := llsAuxiliaryTerm_nonneg q
   have hbase :
     llsAuxiliaryTerm q =
@@ -471,8 +466,7 @@ theorem part1ZeroMassRawQuotient_of_explicit {q : ℕ} [NeZero q] (χ : Dirichle
   apply le_of_mul_le_mul_right ?_ ha2
   have hprod_inv :
     (1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 * (1 - 1 / llsTheorem11S1RadiusRoot q)⁻¹ ^ 2 = 1 := by
-    rw [← mul_pow, mul_inv_cancel₀ ha.ne']
-    rw [one_pow]
+    rw [← mul_pow, mul_inv_cancel₀ ha.ne', one_pow]
   have hmul :
     (1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 *
         ((1 - 1 / llsTheorem11S1RadiusRoot q)⁻¹ ^ 2 * (Real.log ((χ.conductor : ℝ) / Real.pi) / 2) -
@@ -640,8 +634,7 @@ theorem part1ZeroMassRawQuotient_of_explicit {q : ℕ} [NeZero q] (χ : Dirichle
       by ring
     _ ≤ _ := hbound
     _ = _ := by
-      rw [← hmul]
-      ring
+      rw [← hmul]; ring
 
 /--
 Conductor-specialized wrapper for the generic quotient raw bridge.  It removes the conductor-log

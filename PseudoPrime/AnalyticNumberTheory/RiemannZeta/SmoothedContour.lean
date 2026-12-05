@@ -2396,6 +2396,29 @@ theorem mellinWeightTwo_vonMangoldt_tsum_eq {x : ℝ} (hx : 0 < x) {τ : ℝ} (h
   congr 1
   exact MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall hinner)
 
+/-- The modulus of the Dirichlet summand is constant on a vertical line.
+Positive bases reduce each complex power to a real power of the base. -/
+private theorem norm_vonMangoldt_reciprocal_term {x τ : ℝ} (hx : 0 < x) {n : ℕ}
+    (hn : n ≠ 0) (y : ℝ) :
+    ‖(ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
+      (x : ℂ) ^ ((τ : ℂ) + y * Complex.I - 1)‖ =
+        ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) := by
+  have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have hn_cpow : ‖(n : ℂ) ^ (-((τ : ℂ) + (y : ℂ) * Complex.I))‖ = (n : ℝ) ^ (-τ) := by
+    rw [show ((n : ℂ)) = ((n : ℝ) : ℂ) from (Complex.ofReal_natCast n).symm,
+      Complex.norm_cpow_eq_rpow_re_of_pos hnpos]
+    congr 1
+    simp only [neg_add_rev, Complex.add_re, Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.I_re, mul_zero, Complex.ofReal_im, Complex.I_im, mul_one, sub_self, neg_zero,
+      zero_add]
+  have hx_cpow : ‖(x : ℂ) ^ ((τ : ℂ) + (y : ℂ) * Complex.I - 1)‖ = x ^ (τ - 1) := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hx]
+    congr 1
+    simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+      mul_zero, Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.one_re]
+  simp only [norm_mul, hn_cpow, hx_cpow]
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+
 /-- The reciprocally weighted von Mangoldt sum equals a vertical-line integral
 of the reciprocal zeta contour kernel. The extra `1/n` changes the Dirichlet
 series argument from the Mellin line `τ-1` to `τ`. With `u=s+1`, the Mellin
@@ -2430,27 +2453,9 @@ theorem mellinWeightOne_vonMangoldt_div_tsum_eq {x : ℝ} (hx : 0 < x) {τ : ℝ
       (x : ℂ) ^ ((τ : ℂ) + y * Complex.I - 1) with
     hH_def
   set G : ℕ → ℝ → ℂ := fun n y ↦ K y * H n y with hG_def
-  have hnormH :
-    ∀ n : ℕ,
-      n ≠ 0 →
-        ∀ y : ℝ, ‖H n y‖ = ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) := by
-    intro n hn y
-    have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
-    have hn_cpow : ‖(n : ℂ) ^ (-((τ : ℂ) + (y : ℂ) * Complex.I))‖ = (n : ℝ) ^ (-τ) := by
-      rw [show ((n : ℂ)) = ((n : ℝ) : ℂ) from (Complex.ofReal_natCast n).symm,
-        Complex.norm_cpow_eq_rpow_re_of_pos hnpos]
-      congr 1
-      simp only [neg_add_rev, Complex.add_re, Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.I_re, mul_zero, Complex.ofReal_im, Complex.I_im, mul_one, sub_self, neg_zero,
-        zero_add]
-    have hx_cpow : ‖(x : ℂ) ^ ((τ : ℂ) + (y : ℂ) * Complex.I - 1)‖ = x ^ (τ - 1) := by
-      rw [Complex.norm_cpow_eq_rpow_re_of_pos hx]
-      congr 1
-      simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        mul_zero, Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.one_re]
-    rw [hH_def]
-    simp only [norm_mul, hn_cpow, hx_cpow]
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+  have hnormH (n : ℕ) (hn : n ≠ 0) (y : ℝ) :
+      ‖H n y‖ = ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) :=
+    norm_vonMangoldt_reciprocal_term hx hn y
   -- (1) term-by-term Mellin inversion
   have hterm_raw :
     ∀ n : ℕ,

@@ -815,13 +815,13 @@ lemma jacobi_three_five_seven_eq_one_iff_mod105 (n : Fin 750) :
   have hlt : n.val % 105 < 105 := Nat.mod_lt _ (by norm_num only)
   have hj3 : jacobiSym n.val 3 = jacobiSym (n.val % 105 : ℕ) 3 := by
     apply jacobiSym.mod_left'
-    rw [← Int.natCast_mod, ← Int.natCast_mod, h3]
+    rw [← Int.natCast_emod, ← Int.natCast_emod, h3]
   have hj5 : jacobiSym n.val 5 = jacobiSym (n.val % 105 : ℕ) 5 := by
     apply jacobiSym.mod_left'
-    rw [← Int.natCast_mod, ← Int.natCast_mod, h5]
+    rw [← Int.natCast_emod, ← Int.natCast_emod, h5]
   have hj7 : jacobiSym n.val 7 = jacobiSym (n.val % 105 : ℕ) 7 := by
     apply jacobiSym.mod_left'
-    rw [← Int.natCast_mod, ← Int.natCast_mod, h7]
+    rw [← Int.natCast_emod, ← Int.natCast_emod, h7]
   rw [hj3, hj5, hj7]
   exact jacobi_three_five_seven_eq_one_iff ⟨n.val % 105, hlt⟩
 

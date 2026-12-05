@@ -2103,7 +2103,7 @@ theorem schwartz_progression_poisson (f : SchwartzMap ℝ ℂ) {d : ℝ} (hd : 0
       ∑' n : ℤ,
         (d⁻¹ : ℝ) •
           ((FourierTransform.fourier f : ℝ → ℂ) ((n : ℝ) / d) *
-            fourier n ((a / d : ℝ) : UnitAddCircle)) := by
+            AddCircle.fourier n ((a / d : ℝ) : UnitAddCircle)) := by
   let u : ℝˣ := Units.mk0 d hd.ne'
   let g := SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (ContinuousLinearEquiv.unitsEquivAut ℝ u) f
   have hg (x : ℝ) : g x = f (d * x) := by
@@ -2176,7 +2176,7 @@ theorem finite_residue_sum_poisson (S : Finset ℤ) (f : SchwartzMap ℝ ℂ) {d
       ∑' k : ℤ,
         ((d : ℝ)⁻¹ : ℝ) •
           ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / d) *
-            fourier k (((a : ℝ) / d : ℝ) : UnitAddCircle)) := by
+            AddCircle.fourier k (((a : ℝ) / d : ℝ) : UnitAddCircle)) := by
   exact
     (finite_residue_sum_eq_lattice S f hd a hf).trans
       (schwartz_progression_poisson f (Int.cast_pos.mpr hd) a)
@@ -2191,7 +2191,7 @@ theorem finite_periodic_sum_poisson {q : ℕ} [NeZero q] (S : Finset ℤ) (f : S
           ∑' k : ℤ,
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-                fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) := by
+                AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) := by
   classical
   have h :=
     Finset.sum_fiberwise_of_maps_to (s := S) (t := Finset.univ) (g := fun n : ℤ ↦ (n : ZMod q))
@@ -2225,7 +2225,7 @@ theorem nat_periodic_sum_poisson {q : ℕ} [NeZero q] (S : Finset ℕ) (f : Schw
           ∑' k : ℤ,
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-                fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) := by
+                AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) := by
   let e : ℕ ↪ ℤ := ⟨Int.ofNat, Int.ofNat_injective⟩
   have h :=
     finite_periodic_sum_poisson (S.map e) f c
@@ -2247,7 +2247,7 @@ theorem dirichlet_correlation_poisson {q : ℕ} [NeZero q] (S : Finset ℕ) (w :
           ∑' k : ℤ,
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-                fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) := by
+                AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) := by
   rw [← nat_periodic_sum_poisson S f (fun a ↦ v.1 a * star (z.1 a)) hs]
   simp only [dirichletCorrelation, hybridDirichletPoly]
   exact
@@ -2271,7 +2271,7 @@ theorem dirichlet_trace_eq_poisson_cycle {q : ℕ} [NeZero q] (S : Finset ℕ)
           ∑' k : ℤ,
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier (f v z) : ℝ → ℂ) ((k : ℝ) / q) *
-                fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
     Matrix.trace ((Matrix.conjTranspose M * M) ^ 3) =
       ∑ i : W, ∑ j : W, ∑ k : W, K i j * (K j k * K k i) := by
   intro M K
@@ -2336,7 +2336,7 @@ theorem dirichlet_trace_eq_cutoff_poisson {q : ℕ} [NeZero q] (S : Finset ℕ)
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier (cutoffLogPhase w hw hc hb hz (v.val.2 - z.val.2)) : ℝ → ℂ)
                   ((k : ℝ) / q) *
-                fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
     Matrix.trace ((Matrix.conjTranspose M * M) ^ 3) =
       ∑ i : W, ∑ j : W, ∑ k : W, K i j * (K j k * K k i) := by
   apply
@@ -3042,7 +3042,7 @@ theorem dirichlet_correlation_truncate {q : ℕ} [NeZero q] (S : Finset ℕ) (w 
     let g (a : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-          fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
     (∀ a, ‖∑' k, if k ∈ U then 0 else g a k‖ ≤ E) →
       ‖dirichletCorrelation S w v z - (∑ a : ZMod q, (v.1 a * star (z.1 a)) * ∑ k ∈ U, g a k)‖ ≤
         (q : ℝ) * E := by
@@ -3058,7 +3058,7 @@ theorem dirichlet_correlation_truncate {q : ℕ} [NeZero q] (S : Finset ℕ) (w 
   · intro a
     apply summable_poisson_terms f hq
     intro k
-    rw [fourier_apply, Circle.norm_coe]
+    rw [AddCircle.fourier_apply, Circle.norm_coe]
 
 /-- The strict frequency range `|k| < R` as a finite set of integers. -/
 noncomputable def intFrequencyBlock (R : ℝ) : Finset ℤ :=
@@ -3096,7 +3096,7 @@ theorem exists_scaled_correlation_truncation {q : ℕ} [NeZero q] (w : ℝ → �
                       ∑ k ∈ intFrequencyBlock R,
                         ((q : ℝ)⁻¹ : ℝ) •
                           ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-                            fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                            AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
                 ‖dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) v z - J‖ ≤
                   ((L * P) * ((q : ℝ) / (2 * Real.pi * L)) ^ (m + 2) * (R ^ m)⁻¹) *
                     ∑' k : ℤ, (|(k : ℝ)| ^ 2)⁻¹ := by
@@ -3118,8 +3118,8 @@ theorem exists_scaled_correlation_truncation {q : ℕ} [NeZero q] (w : ℝ → �
       (fun n _ ↦ by rw [hf, Complex.norm_real, Real.norm_eq_abs, sq_abs]) (intFrequencyBlock R)
   refine (h (fun a ↦ ?_)).trans_eq ?_
   · have ht :=
-      htail m hq hR (fun k ↦ fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
-        (fun k ↦ by rw [fourier_apply, Circle.norm_coe])
+      htail m hq hR (fun k ↦ AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+        (fun k ↦ by rw [AddCircle.fourier_apply, Circle.norm_coe])
     simpa only [mem_intFrequencyBlock, ← not_le, ite_not] using ht
   · change
       (q : ℝ) * (((q : ℝ)⁻¹ * (L * P) * ((q : ℝ) / (2 * Real.pi * L)) ^ (m + 2) * (R ^ m)⁻¹) * _) =
@@ -3157,14 +3157,14 @@ theorem poisson_zero_correlation {q : ℕ} [NeZero q] (χ ψ : DirichletCharacte
         (χ a * star (ψ a)) *
           ((q : ℝ)⁻¹ : ℝ) •
             ((FourierTransform.fourier f : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-              fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))) =
+              AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))) =
       (by
         classical
           exact
           if χ = ψ then (q.totient : ℂ) * (((q : ℝ)⁻¹ : ℝ) • (FourierTransform.fourier f : ℝ → ℂ) 0)
           else 0) := by
   classical
-  simp only [Int.cast_zero, zero_div, fourier_zero, mul_one]
+  simp only [Int.cast_zero, zero_div, AddCircle.fourier_zero, mul_one]
   rw [← Finset.sum_mul, sum_character_mul_star]
   by_cases h : χ = ψ
   · simp only [h, ite_true]
@@ -3178,7 +3178,7 @@ theorem norm_poisson_zero_correlation_le {q : ℕ} [NeZero q] (χ ψ : Dirichlet
           (χ a * star (ψ a)) *
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier f : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))‖ ≤
+                AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))‖ ≤
       ∫ x : ℝ, ‖f x‖ := by
   classical
   rw [poisson_zero_correlation χ ψ f]
@@ -3233,7 +3233,7 @@ theorem poisson_zero_cycle_le {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
         (χ i a * star (χ j a)) *
           ((q : ℝ)⁻¹ : ℝ) •
             ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-              fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+              AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
     ‖∑ i, ∑ j, ∑ k, K i j * (K j k * K k i)‖ ≤ (Fintype.card ι : ℝ) * (B * D ^ 2) := by
   classical
   intro K
@@ -3437,7 +3437,7 @@ theorem exists_scaled_zero_cycle_bound {q : ℕ} [NeZero q] (w : ℝ → ℝ)
               (χ i a * star (χ j a)) *
                 ((q : ℝ)⁻¹ : ℝ) •
                   ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                    fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
           ‖∑ i, ∑ j, ∑ k, K i j * (K j k * K k i)‖ ≤ (Fintype.card ι : ℝ) * (C * L ^ 3) := by
   classical
   obtain ⟨B, hB, hdecay⟩ := exists_scaled_phase_zero_decay w hw hw₀
@@ -3493,8 +3493,9 @@ theorem exists_scaled_zero_cycle_bound {q : ℕ} [NeZero q] (w : ℝ → ℝ)
 /-- The residue phase in the Poisson expansion is the standard additive
 character evaluated at the frequency times the residue. -/
 theorem poisson_phase_eq_stdAddChar {q : ℕ} [NeZero q] (a : ZMod q) (k : ℤ) :
-    fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle) = ZMod.stdAddChar ((k : ZMod q) * a) := by
-  rw [fourier_coe_apply]
+    AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle) =
+      ZMod.stdAddChar ((k : ZMod q) * a) := by
+  rw [AddCircle.fourier_coe_apply]
   have ha : ((a.val : ℤ) : ZMod q) = a := by rw [Int.cast_natCast, ZMod.natCast_val, ZMod.cast_id]
   conv_rhs => rw [← ha, ← Int.cast_mul, ZMod.stdAddChar_coe]
   simp only [Int.cast_mul, Int.cast_natCast, Complex.ofReal_div, Complex.ofReal_natCast,
@@ -3505,7 +3506,8 @@ theorem poisson_phase_eq_stdAddChar {q : ℕ} [NeZero q] (a : ZMod q) (k : ℤ) 
 /-- The residue sum at each Poisson frequency is the Gauss sum of
 the quotient character against the corresponding additive character. -/
 theorem poisson_residue_gauss {q : ℕ} [NeZero q] (χ ψ : DirichletCharacter ℂ q) (k : ℤ) :
-    (∑ a : ZMod q, (χ a * star (ψ a)) * fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) =
+    (∑ a : ZMod q, (χ a * star (ψ a)) *
+      AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) =
       gaussSum (χ * ψ⁻¹) (ZMod.stdAddChar.mulShift (k : ZMod q)) := by
   simp only [poisson_phase_eq_stdAddChar, character_mul_star_apply, gaussSum,
     AddChar.mulShift_apply]
@@ -3519,7 +3521,7 @@ theorem poisson_block_eq_gauss {q : ℕ} [NeZero q] (χ ψ : DirichletCharacter 
           ∑ k ∈ U,
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-                fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))) =
+                AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))) =
       ∑ k ∈ U,
         ((q : ℝ)⁻¹ : ℝ) •
           ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
@@ -4154,7 +4156,8 @@ theorem poisson_quotient_gauss_le {d r : ℕ} [NeZero d] [NeZero r] (hd : 1 < d)
     (χ ψ : DirichletCharacter ℂ (d * r)) (hcon : (χ * ψ⁻¹).conductor = d) (k : ℤ) :
     Complex.normSq
         (∑ a : ZMod (d * r),
-          (χ a * star (ψ a)) * fourier k (((a.val : ℝ) / ((d * r : ℕ) : ℝ)) : UnitAddCircle)) ≤
+          (χ a * star (ψ a)) *
+            AddCircle.fourier k (((a.val : ℝ) / ((d * r : ℕ) : ℝ)) : UnitAddCircle)) ≤
       (d : ℝ) * Complex.normSq (ramanujanSum r (k : ZMod (d * r)).val) := by
   rw [poisson_residue_gauss]
   have hprim {e q : ℕ} (hdiv : e ∣ q) (ρ : DirichletCharacter ℂ q) (he : ρ.conductor = e) :
@@ -4217,7 +4220,8 @@ theorem poisson_quotient_gauss_gcd_le {d r : ℕ} [NeZero d] [NeZero r] (hd : 1 
     (hcon : (χ * ψ⁻¹).conductor = d) (k : ℤ) :
     Complex.normSq
         (∑ a : ZMod (d * r),
-          (χ a * star (ψ a)) * fourier k (((a.val : ℝ) / ((d * r : ℕ) : ℝ)) : UnitAddCircle)) ≤
+          (χ a * star (ψ a)) *
+            AddCircle.fourier k (((a.val : ℝ) / ((d * r : ℕ) : ℝ)) : UnitAddCircle)) ≤
       (d : ℝ) * (r.gcd (k : ZMod (d * r)).val : ℝ) ^ 2 := by
   refine (poisson_quotient_gauss_le hd hcop χ ψ hcon k).trans ?_
   rw [Complex.normSq_eq_norm_sq]
@@ -4274,7 +4278,8 @@ theorem squarefree_poisson_residue_le {q : ℕ} [NeZero q] (hs : Squarefree q)
     (χ ψ : DirichletCharacter ℂ q) (k : ℤ) :
     let d := (χ * ψ⁻¹).conductor
     Complex.normSq
-        (∑ a : ZMod q, (χ a * star (ψ a)) * fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) ≤
+        (∑ a : ZMod q, (χ a * star (ψ a)) *
+          AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) ≤
       (d : ℝ) * ((q / d).gcd (k : ZMod q).val : ℝ) ^ 2 := by
   intro d
   rw [poisson_residue_gauss]
@@ -4411,7 +4416,7 @@ theorem exists_scaled_one_nonzero_bound {q : ℕ} [NeZero q] (w : ℝ → ℝ)
               (χ i a * star (χ j a)) *
                 ((q : ℝ)⁻¹ : ℝ) •
                   ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                    fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
           ‖∑ i, ∑ j, ∑ k, if i ≠ j ∨ j ≠ k then K i j * (K j k * J k i) else 0‖ ≤
             (Fintype.card ι : ℝ) ^ 3 * ((C * L ^ 2 * F) / (1 + H ^ m)) := by
   classical
@@ -8499,7 +8504,7 @@ theorem poisson_block_zero_split {q : ℕ} [NeZero q] (χ ψ : DirichletCharacte
     let g (a : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-          fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
     let A :=
       ∑ k ∈ U.erase 0,
         ((q : ℝ)⁻¹ : ℝ) •
@@ -8524,7 +8529,7 @@ theorem dirichlet_nonzero_truncation_le {q : ℕ} [NeZero q] (S : Finset ℕ) (w
     let g (a : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-          fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
     let K := ∑ a : ZMod q, (v.1 a * star (z.1 a)) * g a 0
     let A :=
       ∑ k ∈ U.erase 0,
@@ -8750,7 +8755,7 @@ theorem cgl_poisson_residual_energy {q : ℕ} [NeZero q] {ι : Type*} [Fintype �
     let g (i j : ι) (a : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-          fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
     let K (i j : ι) := ∑ a : ZMod q, (χ i a * star (χ j a)) * g i j a 0
     let J (i j : ι) :=
       dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -9581,7 +9586,7 @@ theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype 
     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
     let J (i j : ι) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -9767,7 +9772,7 @@ theorem cgl_poisson_dirichlet_residual {q : ℕ} [NeZero q] {ι : Type*} [Fintyp
     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
     let J (i j : ι) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -9797,7 +9802,7 @@ theorem scaled_poisson_residual_energy {q : ℕ} [NeZero q] (hq : Squarefree q) 
     let g (i j : ι) (a : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-          fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
     let K (i j : ι) := ∑ a : ZMod q, (χ i a * star (χ j a)) * g i j a 0
     let J (i j : ι) :=
       dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -9836,7 +9841,7 @@ theorem exists_uniform_scaled_poisson_tail {ι : Type*} {q : ℕ} [NeZero q] (w 
                     else
                       ((q : ℝ)⁻¹ : ℝ) •
                         ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-                          fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))‖ ≤
+                          AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))‖ ≤
                 ((q : ℝ)⁻¹ * (L * C) * ((q : ℝ) / (2 * Real.pi * L)) ^ (m + 2) * (X ^ m)⁻¹) *
                   ∑' k : ℤ, (|(k : ℝ)| ^ 2)⁻¹ := by
   classical
@@ -9851,8 +9856,8 @@ theorem exists_uniform_scaled_poisson_tail {ι : Type*} {q : ℕ} [NeZero q] (w 
     have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))
     have ht :=
       (hphase hL (t i - t j)).choose_spec.2 m hq hX
-        (fun k ↦ fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
-        (fun k ↦ by rw [fourier_apply, Circle.norm_coe])
+        (fun k ↦ AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+        (fun k ↦ by rw [AddCircle.fourier_apply, Circle.norm_coe])
     simp only [mem_intFrequencyBlock, ← not_le, ite_not]
     refine ht.trans ?_
     refine
@@ -9892,7 +9897,7 @@ theorem exists_scaled_poisson_residual_bound {q : ℕ} [NeZero q] (hq : Squarefr
                   (χ i a * star (χ j a)) *
                     ((q : ℝ)⁻¹ : ℝ) •
                       ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                        fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                        AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
               let J (i j : ι) :=
                 dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
               let H := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
@@ -10010,7 +10015,8 @@ theorem exists_poisson_tail_at_scale (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
                                 else
                                   ((q : ℝ)⁻¹ : ℝ) •
                                     ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-                                      fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))‖ ≤
+                                      AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))‖
+                                        ≤
                             ((q : ℝ)⁻¹ * (L * C)) *
                               ((((q : ℝ) / (2 * Real.pi * L)) * (R + ((m + 2 : ℕ) : ℝ))) ^ (m + 2) *
                                 (X ^ m)⁻¹) := by
@@ -10032,8 +10038,8 @@ theorem exists_poisson_tail_at_scale (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
     linarith only [hR, hn]
   have hp := cutoff_slope_polynomial_le A hA (m + 2) ht hb
   have hh :=
-    htail m hq hX (fun k ↦ fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
-      (fun k ↦ by rw [fourier_apply, Circle.norm_coe])
+    htail m hq hX (fun k ↦ AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+      (fun k ↦ by rw [AddCircle.fourier_apply, Circle.norm_coe])
   simp only [mem_intFrequencyBlock, ← not_le, ite_not]
   refine hh.trans ?_
   refine
@@ -10073,7 +10079,7 @@ theorem exists_scaled_poisson_cutoff_bound {q : ℕ} [NeZero q] (hq : Squarefree
                   (χ i a * star (χ j a)) *
                     ((q : ℝ)⁻¹ : ℝ) •
                       ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                        fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                        AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
               let J (i j : ι) :=
                 dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
               let N : ℝ := Fintype.card ι
@@ -10159,7 +10165,7 @@ theorem exists_scaled_gram_cutoff_bound {q : ℕ} [NeZero q] (hq : Squarefree q)
                   (i.val.1 a * star (j.val.1 a)) *
                     ((q : ℝ)⁻¹ : ℝ) •
                       ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                        fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                        AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
               let J (i j : W) := dirichletCorrelation S ws i.val j.val - K i j
               let N : ℝ := W.card
               let H := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
@@ -10291,7 +10297,7 @@ theorem exists_scaled_zero_kernel_sums {q : ℕ} [NeZero q] (w : ℝ → ℝ)
               (χ i a * star (χ j a)) *
                 ((q : ℝ)⁻¹ : ℝ) •
                   ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                    fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
           (∀ i, (∑ j, ‖K i j‖) ≤ L * D) ∧ (∀ j, (∑ i, ‖K i j‖) ≤ L * D) := by
   classical
   obtain ⟨B, hB, hd⟩ := exists_scaled_phase_zero_decay w hw hz
@@ -10480,7 +10486,7 @@ theorem exists_scaled_gram_schur_bound {q : ℕ} [NeZero q] (hq : Squarefree q)
       (χ j a * star (χ k a)) *
         ((q : ℝ)⁻¹ : ℝ) •
           ((FourierTransform.fourier (f j k) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-            fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+            AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
   let J : Matrix W W ℂ := fun j k ↦ dirichletCorrelation S ws j.val k.val - K j k
   have hs (j k : W) : dirichletCorrelation S ws j.val k.val = K j k + J j k :=
     (add_sub_cancel _ _).symm
@@ -12750,7 +12756,8 @@ theorem schwartz_moment_le_of_fourier {ι : Type*} (A : Finset ι) (G : ι → S
   have hI (a : ι) (_ : a ∈ A) :
     MeasureTheory.Integrable (fun ξ : ℝ ↦ ‖FourierTransform.fourier (G a : ℝ → ℂ) ξ‖ ^ 2) := by
     rw [← SchwartzMap.fourier_coe]
-    exact ((FourierTransform.fourier (G a)).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+    exact ((FourierTransform.fourier (G a)).memLp 2 two_ne_zero).integrable_norm_pow
+      (Nat.succ_ne_zero 1)
   simp only [← SchwartzMap.integral_norm_sq_fourier, SchwartzMap.fourier_coe]
   rw [← MeasureTheory.integral_finsetSum A hI]
   exact MeasureTheory.integral_mono_ae (MeasureTheory.integrable_finsetSum A hI) hB h
@@ -12814,7 +12821,7 @@ theorem affine_fourier_weight_sq_integrable (F : SchwartzMap ℝ ℂ) {s : ℝ} 
   simp only [mul_pow, ← SchwartzMap.fourier_coe, div_eq_mul_inv, mul_comm _ s⁻¹]
   let g : ℝ → ℝ := fun x ↦ ‖(FourierTransform.fourier F) x‖ ^ 2
   have hg : MeasureTheory.Integrable g :=
-    ((FourierTransform.fourier F).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+    ((FourierTransform.fourier F).memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)
   exact ((MeasureTheory.integrable_comp_mul_left_iff g (inv_ne_zero hs)).mpr hg).const_mul _
 
 /-- The integral of the squared Fourier weight is the spatial energy multiplied
@@ -13206,7 +13213,8 @@ theorem affine_fourier_weight_sq_moment (F : SchwartzMap ℝ ℂ) {s : ℝ} (hs 
     rw [show H ξ = ξ • A ξ from SchwartzMap.smulLeftCLM_apply_apply hg A ξ, affineSchwartz_apply,
       add_zero, ← div_eq_inv_mul, SchwartzMap.fourier_coe, norm_smul, mul_pow, Real.norm_eq_abs,
       sq_abs]
-  have hi := ((H.memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)).const_mul (|s|⁻¹ ^ 2)
+  have hi := ((H.memLp 2 two_ne_zero).integrable_norm_pow
+    (Nat.succ_ne_zero 1)).const_mul (|s|⁻¹ ^ 2)
   refine hi.congr (Filter.Eventually.of_forall fun ξ ↦ ?_)
   change |s|⁻¹ ^ 2 * ‖H ξ‖ ^ 2 = _
   dsimp only
@@ -13278,9 +13286,9 @@ theorem schwartz_fourier_abs_moment_le (F : SchwartzMap ℝ ℂ) :
     apply (le_inv_mul_iff₀ hP).2
     nlinarith only [sq_nonneg (‖H ξ‖ - ‖K ξ‖), congrArg (fun z ↦ 2 * ‖H ξ‖ * z) (hK ξ)]
   have hI : MeasureTheory.Integrable (fun ξ ↦ ‖H ξ‖ ^ 2) :=
-    (H.memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+    (H.memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)
   have hJ : MeasureTheory.Integrable (fun ξ ↦ ‖K ξ‖ ^ 2) :=
-    (K.memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+    (K.memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)
   have hA : MeasureTheory.Integrable (fun ξ ↦ |ξ| * ‖H ξ‖ ^ 2) := by
     simpa only [abs_one, inv_one, one_mul, div_one, H, SchwartzMap.fourier_coe] using
       affine_fourier_weight_sq_abs F (s := 1) one_ne_zero
@@ -13863,7 +13871,7 @@ theorem scaled_phase_poisson_eq (f : SchwartzMap ℝ ℂ) {L : ℝ} (hL : 0 < L)
     simp only [mul_zero, zero_mul, Complex.ofReal_zero, Complex.exp_zero, one_mul,
       Complex.real_smul, abs_inv, abs_of_pos hL, inv_inv, div_inv_eq_mul, mul_comm L]
   have hp := SchwartzMap.tsum_eq_tsum_fourier G 0
-  simp only [zero_add, he, hf, AddCircle.coe_zero, fourier_eval_zero, mul_one] at hp
+  simp only [zero_add, he, hf, AddCircle.coe_zero, AddCircle.fourier_eval_zero, mul_one] at hp
   rw [← tsum_mul_left]
   refine (tsum_congr fun n ↦ ?_).trans hp
   exact mul_comm _ _
@@ -16816,7 +16824,8 @@ theorem bounded_affine_fourier_energy_le {ι : Type*} {q T : ℕ} [NeZero q] (U 
     simp only [hEq]
     refine (MeasureTheory.integrable_finsetSum A fun a _ ↦ ?_).integrableOn
     rw [← SchwartzMap.fourier_coe]
-    exact ((FourierTransform.fourier (F₀ a)).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+    exact ((FourierTransform.fourier (F₀ a)).memLp 2 two_ne_zero).integrable_norm_pow
+      (Nat.succ_ne_zero 1)
   refine (MeasureTheory.setIntegral_mono_on hFourier hQ measurableSet_Icc (fun ξ hξ ↦ ?_)).trans ?_
   · let phase (j : ℤ) (x : ℝ) := Complex.exp ((2 * Real.pi * x * (ξ / (j : ℝ)) : ℝ) * Complex.I)
     have hp (j : ℤ) : (phase j).HasTemperateGrowth :=
@@ -16850,7 +16859,8 @@ theorem schwartz_moment_eq_frequency_parts {ι : Type*} (A : Finset ι) (G : ι 
   have hF (a : ι) (_ : a ∈ A) :
     MeasureTheory.Integrable (fun ξ : ℝ ↦ ‖FourierTransform.fourier (G a : ℝ → ℂ) ξ‖ ^ 2) := by
     rw [← SchwartzMap.fourier_coe]
-    exact ((FourierTransform.fourier (G a)).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+    exact ((FourierTransform.fourier (G a)).memLp 2 two_ne_zero).integrable_norm_pow
+      (Nat.succ_ne_zero 1)
   have hI : MeasurableSet I := measurableSet_Icc
   rw [MeasureTheory.integral_add_compl hI (MeasureTheory.integrable_finsetSum A hF)]
   rw [MeasureTheory.integral_finsetSum A hF]
@@ -16894,7 +16904,8 @@ theorem schwartz_deriv_energy_le (f : SchwartzMap ℝ ℂ) (m : ℕ) {H : ℝ �
     (∫ x : ℝ, ‖iteratedDeriv m f x‖ ^ 2) ≤ ∫ ξ : ℝ, H ξ := by
   obtain ⟨g, hg⟩ := schwartz_iterated_deriv_exists f m
   rw [← hg, ← SchwartzMap.integral_norm_sq_fourier g, SchwartzMap.fourier_coe]
-  have hI := ((FourierTransform.fourier g).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+  have hI := ((FourierTransform.fourier g).memLp 2 two_ne_zero).integrable_norm_pow
+    (Nat.succ_ne_zero 1)
   exact MeasureTheory.integral_mono hI hH fun ξ ↦ norm_fourier_schwartz_deriv f g m hg ξ ▸ h ξ
 
 /-- Fourier inversion bounds a Schwartz function by its input mass and
@@ -17004,7 +17015,8 @@ theorem schwartz_fourier_tail_le_deriv (f : SchwartzMap ℝ ℂ) (m : ℕ) {X : 
   have hI (F : SchwartzMap ℝ ℂ) : MeasureTheory.Integrable (E F) := by
     dsimp only [E]
     rw [← SchwartzMap.fourier_coe]
-    exact ((FourierTransform.fourier F).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+    exact ((FourierTransform.fourier F).memLp 2 two_ne_zero).integrable_norm_pow
+      (Nat.succ_ne_zero 1)
   let a := (2 * Real.pi * X) ^ m
   have ha : 0 < a := pow_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) hX) _
   have hC (ξ : ℝ) (hξ : ξ ∈ (Set.Icc (-X) X)ᶜ) : E f ξ ≤ a⁻¹ ^ 2 * E g ξ := by
@@ -17054,7 +17066,7 @@ theorem affine_fourier_tail_le_deriv {ι : Type*} {q : ℕ} (U S : Finset ℤ) (
       (Set.Icc (-X) X)ᶜ := by
     rw [← SchwartzMap.fourier_coe]
     exact
-      (((FourierTransform.fourier (F₀ a)).memLp 2).integrable_norm_pow
+      (((FourierTransform.fourier (F₀ a)).memLp 2 two_ne_zero).integrable_norm_pow
           (Nat.succ_ne_zero 1)).integrableOn
   simp only [hEq]
   rw [MeasureTheory.integral_finsetSum A hi, Finset.mul_sum]
@@ -17115,9 +17127,10 @@ bounded by the number of summands times their total squared energy. -/
 theorem schwartz_sum_energy_le {ι : Type*} (I : Finset ι) (F : ι → SchwartzMap ℝ ℂ) :
     (∫ x : ℝ, ‖∑ i ∈ I, F i x‖ ^ 2) ≤ (I.card : ℝ) * ∑ i ∈ I, ∫ x : ℝ, ‖F i x‖ ^ 2 := by
   have hF (i : ι) (_ : i ∈ I) : MeasureTheory.Integrable (fun x ↦ ‖F i x‖ ^ 2) :=
-    ((F i).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)
+    ((F i).memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)
   have hI : MeasureTheory.Integrable (fun x ↦ ‖∑ i ∈ I, F i x‖ ^ 2) := by
-    simpa only [sum_apply] using (((∑ i ∈ I, F i).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1))
+    simpa only [sum_apply] using (((∑ i ∈ I, F i).memLp 2 two_ne_zero).integrable_norm_pow
+      (Nat.succ_ne_zero 1))
   have h :=
     MeasureTheory.integral_mono hI
       ((MeasureTheory.integrable_finsetSum I hF).const_mul (I.card : ℝ))
@@ -17474,13 +17487,13 @@ theorem affine_real_moment_le_cutoff {ι : Type*} {q : ℕ} (U S₀ S : Finset �
       Finset.sum_nonneg fun b _ ↦
         Finset.sum_nonneg fun n _ ↦ mul_nonneg (Nat.cast_nonneg _) (hf₀ b _)
   have hI : MeasureTheory.Integrable (fun x ↦ h a x ^ 2) := by
-    refine ((H.memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)).congr ?_
+    refine ((H.memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)).congr ?_
     exact
       Filter.Eventually.of_forall fun x ↦ by
         dsimp only
         rw [he, Complex.norm_real, Real.norm_of_nonneg (hn x)]
   have hJ : MeasureTheory.Integrable (fun x ↦ ‖G a x‖ ^ 2) :=
-    ((G₀.memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)).congr
+    ((G₀.memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)).congr
       (Filter.Eventually.of_forall fun x ↦ congrArg (fun z : ℂ ↦ ‖z‖ ^ 2) (hG₀ x))
   apply MeasureTheory.integral_mono hI hJ
   intro x
@@ -19044,7 +19057,8 @@ theorem schwartz_family_energy_le_mass (V : Finset ℤ) (F : ℤ → SchwartzMap
   refine Finset.sum_le_sum fun b hb ↦ ?_
   rw [← MeasureTheory.integral_const_mul]
   refine
-    MeasureTheory.integral_mono (((F b).memLp 2).integrable_norm_pow (Nat.succ_ne_zero 1)) ?_ ?_
+    MeasureTheory.integral_mono (((F b).memLp 2 two_ne_zero).integrable_norm_pow
+      (Nat.succ_ne_zero 1)) ?_ ?_
   · have hi : MeasureTheory.Integrable (fun x ↦ ‖F b x‖) := (F b).integrable.norm
     refine (hi.const_mul S).congr (Filter.Eventually.of_forall fun x ↦ ?_)
     change S * ‖(F b : ℝ → ℂ) x‖ = S * f b x
@@ -19475,6 +19489,7 @@ theorem dyadic_moment_loss_le {q k : ℕ} [NeZero q] {a b c T ε η M₀ M F G E
       linear_combination (16384 * M ^ 6) * hzero
     exact (poisson_mass_common_le hΦ hM hY hZ hF hG hE).trans_eq (by ring)
 
+set_option linter.longDeclaration.maxLines 475 in
 /-- Specialize both Poisson cutoffs in the spatial moment to dyadic windows.
 The first remainder is bounded using the unit cutoff derivative norm, and the
 second uses the identity that its width times its radius is twice the enlargement. -/
@@ -21325,7 +21340,7 @@ theorem exists_unit_dyadic_finite_recurrence {η δ ω S : ℝ} (hη : 0 < η) (
       (fun x ↦ (le_abs_self _).trans (hfU' b hb x)) i
   have hg₀ (b : ℤ) (x : ℝ) : 0 ≤ g b x := poissonSmooth_iterate_nonneg hTpos (f b) (hf₀ b) i x
   have hg₂ (b : ℤ) (_ : b ∈ V) : MeasureTheory.MemLp (g b) 2 MeasureTheory.volume := by
-    have hl := Complex.reCLM.comp_memLp' ((G b).memLp 2)
+    have hl := Complex.reCLM.comp_memLp' ((G b).memLp 2 two_ne_zero)
     simpa only [Function.comp_def, hG b, Complex.reCLM_apply, Complex.ofReal_re] using hl
   have hstep :=
     hrec G g hG hT hM hMp hW (fun b hb ↦ (hg b hb).1) hg₀ hg₂ hgs hB hGB hLeast hFourier'
@@ -22473,6 +22488,7 @@ private theorem unit_poisson_window_coeff_le {τ n i v u P b w A B : ℝ} (hτ :
       field_simp [hb.ne', hw.ne']
       ring
 
+set_option linter.longDeclaration.maxLines 301 in
 /-- Specialize the affine energy bound to the standard first Poisson bump
 and the divisor estimate for the retained nonzero products. -/
 theorem exists_unit_dyadic_affine_energy {α ε δ ω S : ℝ} (hα : 0 < α) (p : ℝ) (hε : 0 < ε)
@@ -23497,7 +23513,7 @@ theorem exists_unit_height_moment_bound {η ω S A : ℝ} (hη : 0 < η) (hS : 0
       Complex.reCLM.integrable_comp (F b).integrable
   have hf₂ (b : ℤ) (_ : b ∈ V) : MeasureTheory.MemLp (f b) 2 MeasureTheory.volume := by
     simpa only [Function.comp_def, hF b, Complex.reCLM_apply, Complex.ofReal_re] using
-      Complex.reCLM.comp_memLp' ((F b).memLp 2)
+      Complex.reCLM.comp_memLp' ((F b).memLp 2 two_ne_zero)
   have hs (b : ℤ) (hb : b ∈ V) (x : ℝ) (hx : f b x ≠ 0) : |x| ≤ S + 1 :=
     ((heightBumpInput_support hTpos (H b) (hSites b hb)).2 x hx).trans
       (add_le_add_right (inv_le_one_of_one_le₀ hT) S)
@@ -24433,10 +24449,10 @@ theorem cutoffCorrelation_integrals_le {ι : Type*} {q : ℕ} (W : Finset ι)
       Complex.reCLM.integrable_comp F.integrable
   have hg₂ : MeasureTheory.MemLp g 2 MeasureTheory.volume := by
     simpa only [Function.comp_def, hF, Complex.reCLM_apply, Complex.ofReal_re] using
-      Complex.reCLM.comp_memLp' (F.memLp 2)
+      Complex.reCLM.comp_memLp' (F.memLp 2 two_ne_zero)
   have hu₂ : MeasureTheory.MemLp u 2 MeasureTheory.volume := by
     simpa only [Function.comp_def, hG, Complex.reCLM_apply, Complex.ofReal_re] using
-      Complex.reCLM.comp_memLp' (G.memLp 2)
+      Complex.reCLM.comp_memLp' (G.memLp 2 two_ne_zero)
   exact
     ⟨(MeasureTheory.integral_mono hgI hi hgu).trans_eq hm,
       (MeasureTheory.integral_mono hg₂.integrable_sq hu₂.integrable_sq fun x ↦
@@ -30442,7 +30458,7 @@ theorem cgl_poisson_residual_bands {q : ℕ} [NeZero q] (hq : Squarefree q)
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -30557,7 +30573,7 @@ theorem cgl_poisson_residual_amplified {q : ℕ} [NeZero q] (hq : Squarefree q)
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -30768,7 +30784,7 @@ theorem cgl_poisson_residual_width_two {q : ℕ} [NeZero q] (hq : Squarefree q)
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -30876,7 +30892,7 @@ theorem cgl_poisson_residual_dyadic_bands {q : ℕ} [NeZero q] (hq : Squarefree 
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -30985,7 +31001,7 @@ theorem cgl_poisson_residual_last_band {q : ℕ} [NeZero q] (hq : Squarefree q)
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -31095,7 +31111,7 @@ theorem cgl_poisson_residual_height_cap {q : ℕ} [NeZero q] (hq : Squarefree q)
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -31219,7 +31235,7 @@ theorem cgl_poisson_residual_scaled_length {q : ℕ} [NeZero q] (hq : Squarefree
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -31584,7 +31600,7 @@ theorem cgl_poisson_residual_dyadic {q : ℕ} [NeZero q] {ι : Type*} [Fintype �
     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
     let J (i j : ι) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -31659,7 +31675,7 @@ theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι
     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
     let J (i j : ι) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -31764,7 +31780,7 @@ theorem exists_cgl_poisson_power_cutoff (w : ℝ → ℝ) (hws : ContDiff ℝ (�
                   let g (i j : ι) (r : ZMod q) (k : ℤ) :=
                     ((q : ℝ)⁻¹ : ℝ) •
                       ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                        fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                        AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
                   let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
                   let J (i j : ι) :=
                     dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -31905,7 +31921,7 @@ theorem exists_cgl_poisson_decaying_tail (w : ℝ → ℝ) (hws : ContDiff ℝ (
                   let g (i j : ι) (r : ZMod q) (k : ℤ) :=
                     ((q : ℝ)⁻¹ : ℝ) •
                       ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                        fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                        AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
                   let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
                   let J (i j : ι) :=
                     dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -32036,7 +32052,7 @@ theorem cgl_poisson_residual_common_scale {q : ℕ} [NeZero q] (hq : Squarefree 
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -32128,7 +32144,7 @@ theorem exists_cgl_amplified_tail (w : ℝ → ℝ) (hws : ContDiff ℝ (↑(⊤
                   let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
                 ((q : ℝ)⁻¹ : ℝ) •
                   ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                    fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
                   let zeroMode (i j : CglPoissonSample H) :=
                 ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
                   let J (i j : CglPoissonSample H) :=
@@ -32224,7 +32240,7 @@ theorem exists_cgl_poisson_scaled_error (w : ℝ → ℝ) (hws : ContDiff ℝ (�
                     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
                       ((q : ℝ)⁻¹ : ℝ) •
                         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
                     let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
                     let J (i j : ι) :=
                       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -32379,7 +32395,7 @@ theorem exists_cgl_poisson_scaled_residual (w : ℝ → ℝ) (hws : ContDiff ℝ
                     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
                       ((q : ℝ)⁻¹ : ℝ) •
                         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
                     let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
                     let J (i j : ι) :=
                       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -32598,7 +32614,7 @@ theorem exists_cgl_poisson_power_residual (w : ℝ → ℝ) (hws : ContDiff ℝ 
                     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
                       ((q : ℝ)⁻¹ : ℝ) •
                         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
                     let K (i j : ι) := ∑ r : ZMod q, (χ i r * star (χ j r)) * g i j r 0
                     let J (i j : ι) :=
                       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
@@ -33232,7 +33248,7 @@ theorem exists_cgl_zero_mode_energy {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hw :
               (χ i a * star (χ j a)) *
                 ((q : ℝ)⁻¹ : ℝ) •
                   ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                    fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    AddCircle.fourier 0 (((a.val : ℝ) / q : ℝ) : UnitAddCircle))
           (∑ i, ∑ j, ‖K i j‖ ^ 2) ≤ (Fintype.card ι : ℝ) * (L * D) ^ 2 := by
   obtain ⟨D, hD, hd⟩ := exists_scaled_zero_kernel_sums (q := q) w hw hz
   refine ⟨D, hD, ?_⟩
@@ -33329,7 +33345,7 @@ theorem exists_cgl_count_of_residual {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hw 
               (i.1 x * star (j.1 x)) *
                 ((q : ℝ)⁻¹ : ℝ) •
                   ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                    fourier 0 (((x.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    AddCircle.fourier 0 (((x.val : ℝ) / q : ℝ) : UnitAddCircle))
           let J (i j : CglPoissonSample H) :=
             dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - K i j
           (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤ Z ^ 2 →
@@ -37459,7 +37475,7 @@ theorem cgl_stationary_residual_le {q : ℕ} [NeZero q] (hq : Squarefree q) {ι 
     let G (i j : ι) (b : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-          fourier k (((b.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((b.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : ι) := ∑ b : ZMod q, (χ i b * star (χ j b)) * G i j b 0
     let residual (i j : ι) :=
       dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - zeroMode i j
@@ -37775,7 +37791,7 @@ theorem cgl_amplified_split_residual {q : ℕ} [NeZero q] (hq : Squarefree q)
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -37824,7 +37840,7 @@ theorem exists_cgl_split_count_of_energy {q : ℕ} [NeZero q] (w : ℝ → ℝ)
               (i.1 x * star (j.1 x)) *
                 ((q : ℝ)⁻¹ : ℝ) •
                   ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((0 : ℤ) / (q : ℝ)) *
-                    fourier 0 (((x.val : ℝ) / q : ℝ) : UnitAddCircle))
+                    AddCircle.fourier 0 (((x.val : ℝ) / q : ℝ) : UnitAddCircle))
           let J (i j : CglPoissonSample H) :=
             dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - K i j
           let N : ℝ := Fintype.card (CglPoissonSample H)
@@ -37910,7 +37926,7 @@ theorem exists_cgl_split_sample_count {q : ℕ} [NeZero q] (w : ℝ → ℝ)
           let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
           let E := ∑ n ∈ U, ‖a₀ n‖ ^ 2
           let β := (q : ℝ) * T
           let G :=
@@ -37986,7 +38002,7 @@ theorem exists_cgl_split_pair_count {q : ℕ} [NeZero q] (w : ℝ → ℝ)
           let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
           let E := ∑ n ∈ U, ‖a₀ n‖ ^ 2
           let β := (q : ℝ) * T
           let G :=
@@ -38865,7 +38881,7 @@ private theorem cgl_stationary_residual_min {q : ℕ} [NeZero q] (hq : Squarefre
     let G (i j : ι) (b : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-          fourier k (((b.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((b.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : ι) := ∑ b : ZMod q, (χ i b * star (χ j b)) * G i j b 0
     let residual (i j : ι) :=
       dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - zeroMode i j
@@ -38961,7 +38977,7 @@ private theorem cgl_amplified_residual_min {q : ℕ} [NeZero q] (hq : Squarefree
     let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-          fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : CglPoissonSample H) := ∑ r : ZMod q, (i.1 r * star (j.1 r)) * g i j r 0
     let J (i j : CglPoissonSample H) :=
       dirichletCorrelation U (fun n ↦ (w (n / L) : ℂ)) (i.1, i.2.val) (j.1, j.2.val) - zeroMode i j
@@ -39067,7 +39083,7 @@ theorem exists_cgl_sample_count_min {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hws 
           let g (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier (f i j) : ℝ → ℂ) (ξ k) *
-                fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
           let E := ∑ n ∈ U, ‖a₀ n‖ ^ 2
           let β := (q : ℝ) * T
           let F := min (W Bfar) (N * ((q : ℝ) * (Bfar * q.divisors.card) ^ 2))
@@ -39174,7 +39190,7 @@ theorem cgl_stationary_residual_grouped {q : ℕ} [NeZero q] (hq : Squarefree q)
     let G (i j : ι) (b : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
         ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-          fourier k (((b.val : ℝ) / q : ℝ) : UnitAddCircle))
+          AddCircle.fourier k (((b.val : ℝ) / q : ℝ) : UnitAddCircle))
     let zeroMode (i j : ι) := ∑ b : ZMod q, (χ i b * star (χ j b)) * G i j b 0
     let residual (i j : ι) :=
       dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - zeroMode i j
@@ -39302,7 +39318,7 @@ theorem exists_cgl_grouped_sample_count {q : ℕ} [NeZero q] {κ : Type*} [Decid
           let G (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-                fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
           let E := ∑ n ∈ U, ‖a₀ n‖ ^ 2
           let β := (q : ℝ) * T
           let Γ := Real.sqrt (A / N) + Real.sqrt (Bfar / N) + Real.sqrt Bsmall + Real.sqrt (W Bnear)
@@ -39415,7 +39431,7 @@ theorem exists_cgl_grouped_amplified_count {q : ℕ} [NeZero q] {κ : Type*} [De
           let G (i j : CglPoissonSample H) (r : ZMod q) (k : ℤ) :=
             ((q : ℝ)⁻¹ : ℝ) •
               ((FourierTransform.fourier (f i j) : ℝ → ℂ) ((k : ℝ) / q) *
-                fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
+                AddCircle.fourier k (((r.val : ℝ) / q : ℝ) : UnitAddCircle))
           let E := ∑ n ∈ U, ‖a₀ n‖ ^ 2
           let β := (q : ℝ) * T
           let Γ :=

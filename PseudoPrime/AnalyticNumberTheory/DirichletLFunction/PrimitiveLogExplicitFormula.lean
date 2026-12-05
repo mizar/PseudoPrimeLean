@@ -23,6 +23,62 @@ of `dirichletLogContourKernel`. The factor `x^s/s²` uses the unshifted contour 
 
 namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction
 
+/-- On the vertical line to the right of one, the character-weighted
+von Mangoldt series sums to the logarithmic derivative in the contour kernel. -/
+private theorem log_line_tsum_kernel {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    {x τ : ℝ} (hτ : 1 < τ) {K : ℝ → ℂ} {H G : ℕ → ℝ → ℂ}
+    (hK_def : K = fun y : ℝ ↦ (((τ : ℂ) + y * Complex.I) ^ 2)⁻¹)
+    (hH_def : H = fun (n : ℕ) (y : ℝ) ↦
+    (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
+      (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
+      (x : ℂ) ^ ((τ : ℂ) + y * Complex.I))
+    (hG_def : G = fun n y ↦ K y * H n y) :
+    ∀ y : ℝ, ∑' n : ℕ, G n y = dirichletLogContourKernel x χ ((τ : ℂ) + y * Complex.I) := by
+  intro y
+  have hs : (1 : ℝ) < ((τ : ℂ) + y * Complex.I).re := by
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
+      Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero]
+    exact hτ
+  have hLS := LSeries_mangoldt_eq_neg_logDeriv χ hs
+  have hsum :
+    ∑' n : ℕ,
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
+          (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) =
+      -deriv (DirichletCharacter.LFunction χ) ((τ : ℂ) + y * Complex.I) /
+        DirichletCharacter.LFunction χ ((τ : ℂ) + y * Complex.I) := by
+    rw [← hLS]
+    unfold LSeries
+    refine tsum_congr fun n ↦ ?_
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp only [ArithmeticFunction.map_zero, Complex.ofReal_zero, Nat.cast_zero, zero_mul,
+        CharP.cast_eq_zero, neg_add_rev, LSeries.term_zero]
+    · rw [LSeries.term_def]
+      simp only [hn, ite_false, div_eq_mul_inv, Complex.cpow_neg]
+      ring
+  calc
+    ∑' n : ℕ, G n y =
+        ∑' n : ℕ,
+          K y *
+            ((ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
+              (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I))) *
+            (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) :=
+      by
+      refine tsum_congr fun n ↦ ?_
+      rw [hG_def, hH_def]
+      ring
+    _ =
+        K y *
+          (∑' n : ℕ,
+            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
+              (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I))) *
+          (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) :=
+      by rw [tsum_mul_right, tsum_mul_left]
+    _ = dirichletLogContourKernel x χ ((τ : ℂ) + y * Complex.I) := by
+      rw [hsum, hK_def]
+      unfold dirichletLogContourKernel
+      simp only [div_eq_mul_inv]
+      ring
+
 /--
 For a character of nonzero level, `x > 0`, and `τ > 1`, the twisted logarithmic
 Mellin-weighted von Mangoldt series equals `(2π)⁻¹` times the vertical kernel integral.
@@ -203,52 +259,7 @@ theorem logWeightedTerm_tsum_eq_integral {N : ℕ} [NeZero N] (χ : DirichletCha
   have hsum_eq_integral : ∑' n : ℕ, ∫ y : ℝ, G n y = ∫ y : ℝ, ∑' n : ℕ, G n y :=
     hInterchange.tsum_eq
   -- (5) identify the inner sum over `n` with the primitive logarithmic contour kernel
-  have hinner :
-    ∀ y : ℝ, ∑' n : ℕ, G n y = dirichletLogContourKernel x χ ((τ : ℂ) + y * Complex.I) := by
-    intro y
-    have hs : (1 : ℝ) < ((τ : ℂ) + y * Complex.I).re := by
-      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-        Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero]
-      exact hτ
-    have hLS := LSeries_mangoldt_eq_neg_logDeriv χ hs
-    have hsum :
-      ∑' n : ℕ,
-          (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
-            (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) =
-        -deriv (DirichletCharacter.LFunction χ) ((τ : ℂ) + y * Complex.I) /
-          DirichletCharacter.LFunction χ ((τ : ℂ) + y * Complex.I) := by
-      rw [← hLS]
-      unfold LSeries
-      refine tsum_congr fun n ↦ ?_
-      rcases eq_or_ne n 0 with rfl | hn
-      · simp only [ArithmeticFunction.map_zero, Complex.ofReal_zero, Nat.cast_zero, zero_mul,
-          CharP.cast_eq_zero, neg_add_rev, LSeries.term_zero]
-      · rw [LSeries.term_def]
-        simp only [hn, ite_false, div_eq_mul_inv, Complex.cpow_neg]
-        ring
-    calc
-      ∑' n : ℕ, G n y =
-          ∑' n : ℕ,
-            K y *
-              ((ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
-                (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I))) *
-              (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) :=
-        by
-        refine tsum_congr fun n ↦ ?_
-        rw [hG_def, hH_def]
-        ring
-      _ =
-          K y *
-            (∑' n : ℕ,
-              (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
-                (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I))) *
-            (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) :=
-        by rw [tsum_mul_right, tsum_mul_left]
-      _ = dirichletLogContourKernel x χ ((τ : ℂ) + y * Complex.I) := by
-        rw [hsum, hK_def]
-        unfold dirichletLogContourKernel
-        simp only [div_eq_mul_inv]
-        ring
+  have hinner := log_line_tsum_kernel χ hτ hK_def hH_def hG_def
   -- assemble
   have hLHS :
     ∑' n : ℕ,

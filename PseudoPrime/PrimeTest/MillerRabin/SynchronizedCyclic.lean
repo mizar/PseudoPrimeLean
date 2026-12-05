@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.Construction
 import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.Data.ZMod.Units
+public import Mathlib.Data.ZMod.Units
 
 /-! # Cyclic subgroups with synchronized local orders -/
 
