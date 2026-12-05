@@ -417,14 +417,14 @@ theorem refined_conv_base200 {k : ℕ} (hk : k < 578557) :
 
 /-- Reindex the pair sum by the center node of each triangular hat.
 All terms in a fiber share their weight and sum to the convolution coefficient. -/
-private theorem spline_regroup (n : ℕ) (W : ℕ → ℝ) :
+private theorem spline_regroup (sample : ℕ → ℤ) (n : ℕ) (W : ℕ → ℝ) :
     (∑ ij ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
-        ((splineSample ij.1 * splineSample ij.2 : ℤ) : ℝ) * W (ij.1 + ij.2 + 1)) =
+        ((sample ij.1 * sample ij.2 : ℤ) : ℝ) * W (ij.1 + ij.2 + 1)) =
       ∑ k ∈ Finset.range (2 * n + 3),
         (if k = 0 then 0
           else
             ((∑ i ∈ Finset.Icc (k - 1 - n) (min (k - 1) n),
-                  splineSample i * splineSample (k - 1 - i) :
+                  sample i * sample (k - 1 - i) :
                 ℤ) :
               ℝ)) *
           W k := by
@@ -447,7 +447,7 @@ private theorem spline_regroup (n : ℕ) (W : ℕ → ℝ) :
   calc
     _ =
         (∑ ij ∈ P.filter (fun ij ↦ node ij = k),
-            ((splineSample ij.1 * splineSample ij.2 : ℤ) : ℝ)) *
+            ((sample ij.1 * sample ij.2 : ℤ) : ℝ)) *
           W k :=
       by
       rw [Finset.sum_mul]
@@ -460,7 +460,7 @@ private theorem spline_regroup (n : ℕ) (W : ℕ → ℝ) :
         rw [ite_eq_left rfl, zero_mul]
         have hsum :
           (∑ ij ∈ P.filter (fun ij ↦ node ij = 0),
-              ((splineSample ij.1 * splineSample ij.2 : ℤ) : ℝ)) =
+              ((sample ij.1 * sample ij.2 : ℤ) : ℝ)) =
             0 := by
           apply Finset.sum_eq_zero
           intro ij hij
@@ -470,7 +470,21 @@ private theorem spline_regroup (n : ℕ) (W : ℕ → ℝ) :
         rw [ite_eq_right (Nat.succ_ne_zero k), Nat.succ_sub_one, ← Int.cast_sum]
         have hf : P.filter (fun ij ↦ node ij = k.succ) = P.filter (fun ij ↦ ij.1 + ij.2 = k) :=
           Finset.filter_congr (fun _ _ ↦ Nat.succ_inj)
-        rw [hf, spline_fiber_coeff splineSample]
+        rw [hf, spline_fiber_coeff sample]
+
+/-- Group pairs of interior refined samples by their sum of indices.
+The physical grid indices start at one, so their sum is two greater
+than the convolution coefficient index. -/
+theorem refined_spline_regroup (W : ℕ → ℝ) :
+    (∑ i ∈ Finset.range 289279, ∑ j ∈ Finset.range 289279,
+        ((refinedSplineSample (i + 1) * refinedSplineSample (j + 1) : ℤ) : ℝ) *
+          W (i + j + 2)) =
+      ∑ k ∈ Finset.range 578559,
+        (if k = 0 then 0 else (refinedSplineConvCoeff (k - 1) : ℝ)) * W (k + 1) := by
+  rw [← Finset.sum_product _ _ (fun ij : ℕ × ℕ ↦
+    ((refinedSplineSample (ij.1 + 1) * refinedSplineSample (ij.2 + 1) : ℤ) : ℝ) *
+      W (ij.1 + ij.2 + 2))]
+  exact spline_regroup (fun i ↦ refinedSplineSample (i + 1)) 289278 (fun k ↦ W (k + 1))
 
 /-- The appendix's fixed grid spline is the integral convolution of the
 fixed staircase with itself, including at grid knots. -/
@@ -478,7 +492,7 @@ theorem fixed_spline_eq_integral (u : ℝ) :
     fixedSpline u = ∫ v : ℝ, fixedSplineStaircase v * fixedSplineStaircase (u - v) := by
   let W (k : ℕ) := splineGridHat (1280 * (u + 13 / 2) - k)
   let C : ℝ := 1280 * (10 ^ 15 : ℝ) ^ 2
-  have h := spline_regroup 36159 W
+  have h := spline_regroup splineSample 36159 W
   change _ = ∑ k ∈ Finset.range 72321, _ at h
   have hf (k : ℕ) :
     ((if k = 0 then 0 else (splineConvCoeff (k - 1) : ℝ)) * W k) / C = splineGridValue k * W k := by

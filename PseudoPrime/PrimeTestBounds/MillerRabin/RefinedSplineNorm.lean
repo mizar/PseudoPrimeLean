@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineConvolution
+public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineHatConvolution
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.Linarith
@@ -27,6 +28,93 @@ the certified height numerators divided by `10^15`. -/
 noncomputable def refinedSplineLinear (u : ℝ) : ℝ :=
   (∑ i ∈ Finset.range 289281, (refinedSplineSample i : ℝ) *
     splineGridHat (10240 * (u + 13 / 4) - i)) / 10 ^ 15
+
+/-- Convolving the refined linear test function with itself replaces
+each pair of hats by a cubic at the sum of its centers. The denominator
+accounts for the grid spacing and the two height scales. -/
+theorem integral_refined_spline_mul (u : ℝ) :
+    (∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) =
+      (∑ i ∈ Finset.range 289281, ∑ j ∈ Finset.range 289281,
+        (refinedSplineSample i : ℝ) * (refinedSplineSample j : ℝ) *
+          splineGridCubic (10240 * (u + 13 / 2) - i - j)) / (10240 * (10 ^ 15) ^ 2) := by
+  let a (i : ℕ) : ℝ := i - 10240 * (13 / 4)
+  let b (j : ℕ) : ℝ := 10240 * (u + 13 / 4) - j
+  let w (i j : ℕ) : ℝ := (refinedSplineSample i : ℝ) * (refinedSplineSample j : ℝ)
+  let f (i j : ℕ) (t : ℝ) : ℝ :=
+    w i j * (splineGridHat (10240 * t - a i) * splineGridHat (b j - 10240 * t))
+  have hi (i j : ℕ) : MeasureTheory.Integrable (f i j) :=
+    (integrable_scaled_hat_mul (by norm_num only : (10240 : ℝ) ≠ 0) (a i) (b j)).const_mul _
+  have hf (t : ℝ) : refinedSplineLinear t * refinedSplineLinear (u - t) =
+      (∑ i ∈ Finset.range 289281, ∑ j ∈ Finset.range 289281, f i j t) /
+        (10 ^ 15) ^ 2 := by
+    rw [refinedSplineLinear, refinedSplineLinear, div_mul_div_comm, ← pow_two, Finset.sum_mul]
+    apply congrArg (fun x : ℝ ↦ x / (10 ^ 15) ^ 2)
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    have hl : 10240 * (t + 13 / 4) - i = 10240 * t - a i := by dsimp [a]; ring
+    have hr : 10240 * (u - t + 13 / 4) - j = b j - 10240 * t := by dsimp [b]; ring
+    rw [hl, hr]
+    dsimp [f, w]
+    ring
+  simp only [hf, MeasureTheory.integral_div]
+  rw [MeasureTheory.integral_finsetSum _ (fun i _ ↦
+    MeasureTheory.integrable_finsetSum _ (fun j _ ↦ hi i j))]
+  have hrow (i : ℕ) : (∫ t : ℝ, ∑ j ∈ Finset.range 289281, f i j t) =
+      ∑ j ∈ Finset.range 289281, ∫ t : ℝ, f i j t :=
+    MeasureTheory.integral_finsetSum _ (fun j _ ↦ hi i j)
+  have hterm (i j : ℕ) : (∫ t : ℝ, f i j t) =
+      w i j * splineGridCubic (10240 * (u + 13 / 2) - i - j) / 10240 := by
+    have hc : b j - a i = 10240 * (u + 13 / 2) - i - j := by dsimp [a, b]; ring
+    dsimp only [f]
+    rw [MeasureTheory.integral_const_mul, integral_scaled_hat_mul (by norm_num only), hc,
+      mul_div_assoc]
+  simp only [hrow, hterm, Finset.sum_div, div_div, w]
+
+/-- Remove the two zero endpoints from a sum on the refined height grid. -/
+private theorem refined_sum_interior (g : ℕ → ℝ) (h₀ : g 0 = 0) (h₁ : g 289280 = 0) :
+    (∑ i ∈ Finset.range 289281, g i) = ∑ i ∈ Finset.range 289279, g (i + 1) := by
+  rw [show 289281 = 289280 + 1 by rfl, Finset.sum_range_succ g 289280, h₁, add_zero]
+  rw [show 289280 = 289279 + 1 by rfl, Finset.sum_range_succ' g 289279, h₀, add_zero]
+
+/-- The integral convolution of the refined linear test function is a
+single cubic-spline sum with the exact integer convolution coefficients.
+The left endpoint of the convolution grid is `-13 / 2`. -/
+theorem integral_refined_spline_coeff (u : ℝ) :
+    (∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) =
+      (∑ k ∈ Finset.range 578559,
+        (if k = 0 then 0 else (refinedSplineConvCoeff (k - 1) : ℝ)) *
+          splineGridCubic (10240 * (u + 13 / 2) - (k + 1 : ℕ))) /
+        (10240 * (10 ^ 15) ^ 2) := by
+  rw [integral_refined_spline_mul]
+  apply congrArg (fun x : ℝ ↦ x / (10240 * (10 ^ 15) ^ 2))
+  let x := 10240 * (u + 13 / 2)
+  let g (i j : ℕ) := (refinedSplineSample i : ℝ) * (refinedSplineSample j : ℝ) *
+    splineGridCubic (x - i - j)
+  change (∑ i ∈ Finset.range 289281, ∑ j ∈ Finset.range 289281, g i j) = _
+  have hl (i : ℕ) : g 0 i = 0 := by simp only [g, refined_spline_start_zero, Int.cast_zero,
+    zero_mul]
+  have hr (i : ℕ) : g 289280 i = 0 := by simp only [g, refined_spline_end_zero, Int.cast_zero,
+    zero_mul]
+  rw [refined_sum_interior _ (by simp only [hl, Finset.sum_const_zero])
+    (by simp only [hr, Finset.sum_const_zero])]
+  have hrow (i : ℕ) : (∑ j ∈ Finset.range 289281, g i j) =
+      ∑ j ∈ Finset.range 289279, g i (j + 1) :=
+    refined_sum_interior _ (by simp only [g, refined_spline_start_zero, Int.cast_zero,
+      mul_zero, zero_mul]) (by simp only [g, refined_spline_end_zero, Int.cast_zero,
+      mul_zero, zero_mul])
+  simp only [hrow]
+  rw [← refined_spline_regroup (fun k ↦ splineGridCubic (x - k))]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  simp only [g, Int.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+  congr 1
+  apply congrArg splineGridCubic
+  ring
 
 /-- A finite sum of the continuous triangular hats is continuous. -/
 theorem continuous_refined_spline_linear : Continuous refinedSplineLinear := by
