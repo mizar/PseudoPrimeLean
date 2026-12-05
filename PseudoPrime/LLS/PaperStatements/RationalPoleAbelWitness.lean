@@ -85,6 +85,30 @@ theorem fourPole_abel_jacobi_of_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     exact hnone ⟨p, hpp, hpo, hpb, hpj⟩
   exact hne (LLS.gamma_jacobi_no_negative_prefix_prime_one bridge hno p hp hpx hpc)
 
+/-- Under GRH and the displayed strict scalar gap, an odd nonsquare admits an
+odd prime at most x with Jacobi symbol −1. The signed empty-prefix Euler
+estimate gives the additive contribution 11 after the character error. -/
+theorem fourPole_abel_jacobi_scalar_eleven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
+    (hgap :
+      (2501 / 10000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 11 +
+          (24 * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 793) *
+            x ^ (-3 / 4 : ℝ) +
+          (2 * x ^ (1 / 4 : ℝ) + 14) +
+          (20 / Real.sqrt x) * (Real.log x / Real.log 2) * Real.log (4 * n) <
+        Real.sqrt x *
+          (2 * ((484820459 / 528581976 : ℝ) * Real.exp (-(14 / 13))) -
+            (2 * (13 / 25 : ℝ) * Real.exp (14 / 25) / (1 + 13 / 25) ^ 4))) :
+    ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ x ∧ jacobiSym n p = -1 := by
+  apply fourPole_abel_jacobi_of_gap bridge hGRH hx ∅ ∅
+  have he := fourPole_emptyEulerBudget_le_eight bridge.character
+  have hl :=
+    fourPoleLocalCost_le_log bridge.character bridge.character_quadratic
+      (Nat.mul_pos (by norm_num only : (0 : ℕ) < 4) hn.pos) hx
+  norm_num only [Nat.cast_mul, Nat.cast_ofNat] at hl
+  linarith only [he, hl, hgap]
+
 /-- Under GRH, the displayed scalar gap with the improved principal error produces
 an actual negative Jacobi odd-prime witness. Apply the unchanged empty-prefix Euler
 bound and ambient logarithmic local bound before using the exact Jacobi criterion.
@@ -102,12 +126,7 @@ theorem fourPole_abel_jacobi_scalar {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
           (2 * ((484820459 / 528581976 : ℝ) * Real.exp (-(14 / 13))) -
             (2 * (13 / 25 : ℝ) * Real.exp (14 / 25) / (1 + 13 / 25) ^ 4))) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ x ∧ jacobiSym n p = -1 := by
-  apply fourPole_abel_jacobi_of_gap bridge hGRH hx ∅ ∅
-  have he := fourPole_emptyEulerBudget_le bridge.character
-  have hl :=
-    fourPoleLocalCost_le_log bridge.character bridge.character_quadratic
-      (Nat.mul_pos (by norm_num only : (0 : ℕ) < 4) hn.pos) hx
-  norm_num only [Nat.cast_mul, Nat.cast_ofNat] at hl
-  linarith only [he, hl, hgap]
+  apply fourPole_abel_jacobi_scalar_eleven bridge hGRH hx
+  linarith only [hgap]
 
 end PseudoPrime.LLS.PaperStatements

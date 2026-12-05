@@ -10,6 +10,8 @@ public import PseudoPrime.LLS.PaperStatements.RationalPoleFiniteJacobi
 public import PseudoPrime.LLS.PaperStatements.RationalPoleCertificates
 public import PseudoPrime.NumberTheory.MarkedPrimeFactorLogMean
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TwoPoleGammaZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorMonotonicity
+public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrincipalEulerDifferences
 
 /-! # Scalar local and Euler budgets for the fourth-pole finite criterion -/
 
@@ -121,23 +123,50 @@ theorem fourPole_principalEuler_le_nine {σ : ℝ} (hl : 13 / 9 ≤ σ) (hu : σ
   apply (div_le_iff₀ hp).mpr
   linarith only [hl]
 
-/-- The empty-prefix fourth-pole Euler budget is at most `(2501/10000)log q+1000`.
-Keep the exact two-node conductor coefficient and bound the remaining Gamma
-and principal Euler terms by elementary fixed-interval estimates. -/
-theorem fourPole_emptyEulerBudget_le {q : ℕ} (χ : DirichletCharacter ℂ q) :
-    rationalPoleFourEulerBudget χ ∅ ∅ ≤ (2501 / 10000 : ℝ) * Real.log q + 1000 := by
+/-- At the first fourth-pole node, the negative principal real logarithmic
+derivative is at most four by comparison with the certified value at 5/4. -/
+private theorem fourPole_negPrincipal_le_four :
+    -(logDeriv (1 : DirichletCharacter ℂ 1).LFunction ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re ≤
+      4 := by
+  have h :=
+    AnalyticNumberTheory.DirichletLFunction.neg_re_principal_logDeriv_antitone (s := 5 / 4) (t :=
+      1 / 2 + poleFourAlpha) (by norm_num only) (by norm_num only [poleFourAlpha])
+  exact
+    h.trans
+      ((neg_le_abs _).trans
+        ((Complex.abs_re_le_norm _).trans
+          AnalyticNumberTheory.DirichletLFunction.principal_logDeriv_5_4_le_four))
+
+/-- The principal Euler logarithmic derivative changes by at most twice the
+ratio of the node spacing to the gap from 5/4. -/
+private theorem fourPole_principal_diff_le :
+    (logDeriv (1 : DirichletCharacter ℂ 1).LFunction ((1 / 2 + poleFourBeta : ℝ) : ℂ)).re -
+        (logDeriv (1 : DirichletCharacter ℂ 1).LFunction ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re ≤
+      (2 * (2487 / 125000) / (131 / 650) : ℝ) := by
+  have h :=
+    AnalyticNumberTheory.DirichletLFunction.re_principal_logDeriv_sub_le (s := 5 / 4) (σ :=
+      1 / 2 + poleFourAlpha) (τ := 1 / 2 + poleFourBeta) (by norm_num only)
+      (by norm_num only [poleFourAlpha]) (by norm_num only [poleFourAlpha, poleFourBeta])
+  have h₀ :=
+    (neg_le_abs _).trans
+      ((Complex.abs_re_le_norm _).trans
+        AnalyticNumberTheory.DirichletLFunction.principal_logDeriv_5_4_le_four)
+  refine h.trans ((mul_le_mul_of_nonneg_left h₀ ?_).trans ?_)
+  · norm_num only [poleFourAlpha, poleFourBeta]
+  · norm_num only [poleFourAlpha, poleFourBeta]
+
+/-- The empty fourth-pole Euler budget is at most (2501/10000) log q + 8.
+Retain the sign of the same-character Gamma difference and use the principal
+Euler secant bound before multiplying by the lower-node weight. -/
+theorem fourPole_emptyEulerBudget_le_eight {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    rationalPoleFourEulerBudget χ ∅ ∅ ≤ (2501 / 10000 : ℝ) * Real.log q + 8 := by
   have hga :=
     fourPole_gammaFactor_le_two χ (σ := 1 / 2 + poleFourAlpha) (by norm_num only [poleFourAlpha])
       (by norm_num only [poleFourAlpha])
-  have hgb :=
-    fourPole_gammaFactor_le_two χ (σ := 1 / 2 + poleFourBeta) (by norm_num only [poleFourBeta])
-      (by norm_num only [poleFourBeta])
-  have hza :=
-    fourPole_principalEuler_le_nine (σ := 1 / 2 + poleFourAlpha) (by norm_num only [poleFourAlpha])
-      (by norm_num only [poleFourAlpha])
-  have hzb :=
-    fourPole_principalEuler_le_nine (σ := 1 / 2 + poleFourBeta) (by norm_num only [poleFourBeta])
-      (by norm_num only [poleFourBeta])
+  have hg :=
+    AnalyticNumberTheory.DirichletLFunction.re_gammaLogDeriv_mono χ (s := 1 / 2 + poleFourAlpha)
+      (t := 1 / 2 + poleFourBeta) (by norm_num only [poleFourAlpha])
+      (by norm_num only [poleFourAlpha, poleFourBeta])
   have hU : 0 ≤ poleFourUpperWeight - poleFourLowerWeight := by
     norm_num only [poleFourUpperWeight, poleFourLowerWeight, poleFourAlpha, poleFourBeta]
   have hL : 0 ≤ poleFourLowerWeight := by
@@ -145,7 +174,9 @@ theorem fourPole_emptyEulerBudget_le {q : ℕ} (χ : DirichletCharacter ℂ q) :
   have hmain : (poleFourUpperWeight - poleFourLowerWeight) / 2 ≤ (2501 / 10000 : ℝ) := by
     norm_num only [poleFourUpperWeight, poleFourLowerWeight, poleFourAlpha, poleFourBeta]
   have hconst :
-    (poleFourUpperWeight - poleFourLowerWeight) * 11 + poleFourLowerWeight * 22 ≤ (1000 : ℝ) := by
+    (poleFourUpperWeight - poleFourLowerWeight) * 6 +
+        poleFourLowerWeight * (2 * (2487 / 125000) / (131 / 650)) ≤
+      (8 : ℝ) := by
     norm_num only [poleFourUpperWeight, poleFourLowerWeight, poleFourAlpha, poleFourBeta]
   dsimp only [rationalPoleFourEulerBudget]
   simp only [Finset.sum_empty, sub_zero]
@@ -155,8 +186,8 @@ theorem fourPole_emptyEulerBudget_le {q : ℕ} (χ : DirichletCharacter ℂ q) :
         (Real.log q / 2 + (logDeriv χ.gammaFactor ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re -
             (logDeriv (1 : DirichletCharacter ℂ 1).LFunction
                 ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re) ≤
-          Real.log q / 2 + 11
-        by linarith only [(abs_le.mp hga).2, (abs_le.mp hza).1])
+          Real.log q / 2 + 6
+        by linarith only [(abs_le.mp hga).2, fourPole_negPrincipal_le_four])
       hU
   have h2 :=
     mul_le_mul_of_nonneg_left
@@ -167,12 +198,42 @@ theorem fourPole_emptyEulerBudget_le {q : ℕ} (χ : DirichletCharacter ℂ q) :
                   ((1 / 2 + poleFourBeta : ℝ) : ℂ)).re -
             (logDeriv (1 : DirichletCharacter ℂ 1).LFunction
                 ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re) ≤
-          22
-        by
-        linarith only [(abs_le.mp hga).2, (abs_le.mp hgb).1, (abs_le.mp hzb).2, (abs_le.mp hza).1])
+          2 * (2487 / 125000) / (131 / 650)
+        by linarith only [hg, fourPole_principal_diff_le])
       hL
   have hm := mul_le_mul_of_nonneg_right hmain (Real.log_natCast_nonneg q)
   nlinarith only [h1, h2, hm, hconst]
+
+/-- The empty-prefix fourth-pole Euler budget is at most `(2501/10000)log q+1000`.
+Keep the exact two-node conductor coefficient and bound the remaining Gamma
+and principal Euler terms by elementary fixed-interval estimates. -/
+theorem fourPole_emptyEulerBudget_le {q : ℕ} (χ : DirichletCharacter ℂ q) :
+    rationalPoleFourEulerBudget χ ∅ ∅ ≤ (2501 / 10000 : ℝ) * Real.log q + 1000 := by
+  linarith only [fourPole_emptyEulerBudget_le_eight χ]
+
+/-- Under GRH and the displayed strict scalar gap, an odd nonsquare admits an
+odd prime at most x with Jacobi symbol −1. The signed empty-prefix Euler
+estimate gives the additive contribution 11 after the character error. -/
+theorem fourPole_exists_jacobi_scalar_eleven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
+    (hgap :
+      (2501 / 10000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 11 +
+          (24 * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 793) *
+            x ^ (-3 / 4 : ℝ) +
+          (65 * x ^ (1 / 4 : ℝ) + 120 / Real.sqrt x) +
+          (20 / Real.sqrt x) * (Real.log x / Real.log 2) * Real.log (4 * n) <
+        Real.sqrt x *
+          (2 * ((484820459 / 528581976 : ℝ) * Real.exp (-(14 / 13))) -
+            (2 * (13 / 25 : ℝ) * Real.exp (14 / 25) / (1 + 13 / 25) ^ 4))) :
+    ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ x ∧ jacobiSym n p = -1 := by
+  apply fourPole_exists_jacobi_of_gap bridge hGRH hx ∅ ∅
+  have he := fourPole_emptyEulerBudget_le_eight bridge.character
+  have hl :=
+    fourPoleLocalCost_le_log bridge.character bridge.character_quadratic
+      (Nat.mul_pos (by norm_num only : (0 : ℕ) < 4) hn.pos) hx
+  norm_num only [Nat.cast_mul, Nat.cast_ofNat] at hl
+  linarith only [he, hl, hgap]
 
 /-- Under GRH, a strict scalar inequality with conductor logarithm, arithmetic error,
 and ambient logarithmic local-cost cap produces a negative Jacobi odd-prime witness.
@@ -190,13 +251,8 @@ theorem fourPole_exists_jacobi_scalar {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n
           (2 * ((484820459 / 528581976 : ℝ) * Real.exp (-(14 / 13))) -
             (2 * (13 / 25 : ℝ) * Real.exp (14 / 25) / (1 + 13 / 25) ^ 4))) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ x ∧ jacobiSym n p = -1 := by
-  apply fourPole_exists_jacobi_of_gap bridge hGRH hx ∅ ∅
-  have he := fourPole_emptyEulerBudget_le bridge.character
-  have hl :=
-    fourPoleLocalCost_le_log bridge.character bridge.character_quadratic
-      (Nat.mul_pos (by norm_num only : (0 : ℕ) < 4) hn.pos) hx
-  norm_num only [Nat.cast_mul, Nat.cast_ofNat] at hl
-  linarith only [he, hl, hgap]
+  apply fourPole_exists_jacobi_scalar_eleven bridge hGRH hx
+  linarith only [hgap]
 
 /-- The exact principal gap exceeds `567/2000`, as a consequence of the existing
 quadratic coefficient certificate and positivity of its principal gap. -/
