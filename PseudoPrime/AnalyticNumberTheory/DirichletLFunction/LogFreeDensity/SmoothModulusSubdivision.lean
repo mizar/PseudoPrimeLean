@@ -22525,7 +22525,8 @@ theorem exists_unit_dyadic_affine_energy {α ε δ ω S : ℝ} (hα : 0 < α) (p
                                                                 (hb.trans_le hbw)).ne'
                                                         let W := Finset.Icc ⌈-(2 * w)⌉ ⌊2 * w⌋
                                                         let N :=
-                                                          ⌊((NumberTheory.Heilbronn.divisorPowerBoundConstant
+                                                          open PseudoPrime.NumberTheory in
+                                                          ⌊((Heilbronn.divisorPowerBoundConstant
                                                                     k :
                                                                   ℝ) *
                                                                 ((q : ℝ) * Y + max 0 (2 * a) * R₀ +

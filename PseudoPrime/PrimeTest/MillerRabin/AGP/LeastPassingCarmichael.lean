@@ -190,7 +190,8 @@ theorem leastPassingCarmichael_230131_of_density :
                                     else 3 * (1 - σ) / (3 * σ - 1)) +
                                     δ
                                 else 12 / 5 * (1 - σ)
-                              (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger
+                              open PseudoPrime.AnalyticNumberTheory in
+                              (((DirichletLFunction.LogFreeDensity.occurrenceLedger
                                           n σ J).filter
                                       (fun o ↦ o.1.val + 1 ∣ n)).card :
                                   ℝ) ≤
