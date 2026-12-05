@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticPairSign
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
+public import Mathlib.NumberTheory.CarmichaelNumber
 import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
 /-! # Rejecting prime bases from a sum of two prime factors -/
@@ -116,5 +117,28 @@ theorem hasRejectingPrime_of_strict_quarter {n : ℕ}
     HasRejectingPrime n ((1 / 4 : ℝ) * Real.log n ^ 2) := by
   obtain ⟨a, ha, hb, hr⟩ := h
   exact ⟨a, ha, hb.le, hr⟩
+
+/-- For a Carmichael number, Korselt's criterion supplies both local
+divisibilities. A prime congruent to three modulo four that divides the sum of
+two distinct prime factors with equal two-adic valuations rejects strong MR. -/
+theorem carmichael_pair_sum_rejects {n p q ℓ : ℕ} (hc : n.IsCarmichael)
+    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hpn : p ∣ n) (hqn : q ∣ n)
+    (hv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
+    (hℓ : ℓ.Prime) (hm : ℓ % 4 = 3) (hd : ℓ ∣ p + q) :
+    ¬PrimeTest.StrongMillerRabinPass n (ℓ : ZMod n) :=
+  pair_sum_prime_rejects (Nat.one_lt_two.trans hc.two_lt) hc.odd hp hq hpq
+    (hc.odd.of_dvd_nat hpn) (hc.odd.of_dvd_nat hqn) hpn hqn
+    (hc.prime_sub_one_dvd hp hpn) (hc.prime_sub_one_dvd hq hqn) hv hℓ hm hd
+
+/-- A pair-sum prime below the quarter cutoff for a Carmichael number supplies
+a strict rejecting-prime bound with the original prime as the witness. -/
+theorem carmichael_pair_sum_quarter {n p q ℓ : ℕ} (hc : n.IsCarmichael)
+    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hpn : p ∣ n) (hqn : q ∣ n)
+    (hv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
+    (hℓ : ℓ.Prime) (hm : ℓ % 4 = 3) (hd : ℓ ∣ p + q)
+    (hcut : (ℓ : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2) :
+    ∃ a : ℕ, a.Prime ∧ (a : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
+      ¬PrimeTest.StrongMillerRabinPass n (a : ZMod n) :=
+  ⟨ℓ, hℓ, hcut, carmichael_pair_sum_rejects hc hp hq hpq hpn hqn hv hℓ hm hd⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

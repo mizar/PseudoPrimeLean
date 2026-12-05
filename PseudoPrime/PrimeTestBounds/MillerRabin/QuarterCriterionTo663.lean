@@ -10,6 +10,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonUKTIndexBand
 import PseudoPrime.PrimeTestBounds.MillerRabin.NonuniformLowFactors
+import PseudoPrime.PrimeTestBounds.MillerRabin.PairSumWitness
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeLogSquareBounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSmallInputs
@@ -82,6 +83,17 @@ theorem quarter_witness_to663 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prim
       HasRejectingPrime.mono (by simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hw)
         (le_max_right _ _)
   · exact HasRejectingPrime.mono (quarter_nonuniform_log8 hn ho hc hu hGRH hlo) (le_max_right _ _)
+
+/-- Under GRH, combine the established quarter range with inputs having an
+actual strict quarter witness, such as a prime from the pair-sum criterion. -/
+theorem quarter_witness_to663_or_strict {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (h : (Real.log n ≤ 663 ∨ ¬UniformKorseltTriple n) ∨
+      ∃ p : ℕ, p.Prime ∧ (p : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n)) :
+    HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) :=
+  h.elim (quarter_witness_to663 hn ho hc hGRH)
+    (fun hw ↦ (hasRejectingPrime_of_strict_quarter hw).mono (le_max_right _ _))
 
 /-- A prime base up to the log-square cutoff or two passes for every odd prime. -/
 theorem prime_pass_of_log_sq {n p : ℕ} (ho : Odd n) (hn : n.Prime) (hp : p.Prime)

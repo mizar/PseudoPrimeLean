@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FromLLS
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.ShortIntervalProducts
 
 /-! Least rejecting primes and their cumulative maximum. -/
 
@@ -80,6 +81,24 @@ theorem lt_compositeLeastPrime_of_pass {n B : ℕ} (hn : 1 < n) (ho : Odd n) (hc
     B < compositeLeastPrime n := by
   obtain ⟨hp, hnpass, _⟩ := compositeLeastPrime_spec_unconditional hn ho hc
   exact lt_of_not_ge fun hle ↦ hnpass (hpass _ hp.pos hle)
+
+/-- A finite certified Larsen family gives the same number of distinct
+Carmichael numbers in the open interval with least rejecting prime above
+the common base cutoff. This uses only the unconditional least-prime specification. -/
+theorem short_interval_least_prime_gt {D k B : ℕ} {X U : ℝ} (hcop : Nat.Coprime k D)
+    (F : Finset (Finset ℕ))
+    (hcert : ∀ S ∈ F, PrimeTest.MillerRabin.AGP.ShortProductCert D k B S)
+    (hwindow : ∀ S ∈ F, X < ((∏ p ∈ S, p : ℕ) : ℝ) ∧ ((∏ p ∈ S, p : ℕ) : ℝ) < U) :
+    ∃ R : Finset ℕ, R.card = F.card ∧
+      ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < U ∧ n.IsCarmichael ∧ B < compositeLeastPrime n :=
+  match PrimeTest.MillerRabin.AGP.short_interval_products hcop F hcert hwindow with
+  | ⟨R, hcard, hmem⟩ =>
+    ⟨R, hcard, fun n hn ↦
+      match hmem n hn with
+      | ⟨hlo, hhi, hc, hpass⟩ =>
+        ⟨hlo, hhi, hc,
+          lt_compositeLeastPrime_of_pass (Nat.one_lt_two.trans hc.two_lt) hc.odd hc.not_prime
+            hpass⟩⟩
 
 /-- A real bound for every individual least-prime value through `N` also bounds their
 cumulative maximum. The value at zero supplies nonnegativity of the bound. Passing each
