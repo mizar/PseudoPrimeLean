@@ -41,14 +41,14 @@ private theorem checked_split {a m b : ℕ} {C : ℚ} (hl : CheckedCurvature a m
 private theorem checked_to_cell (i : Fin 20) {a b : ℕ} {C : ℚ}
     (ha : (k186FiniteCell i).left = (a : ℚ) / 32) (hb : (k186FiniteCell i).right = (b : ℚ) / 32)
     (hC : (k186FiniteCell i).upperCurvature = C) (h : CheckedCurvature a b C) {x : ℝ}
-    (hx : x ∈ Set.Ioo ((k186FiniteCell i).left : ℝ) (k186FiniteCell i).right) :
+    (hx : x ∈ Set.Icc ((k186FiniteCell i).left : ℝ) (k186FiniteCell i).right) :
     gaussianMidResidualCurv k186GapSlope (4 * (301 / 20000 + 1 / 6000)) k186GapRates k186GapProfiles
         x ≤
       ((k186FiniteCell i).upperCurvature : ℝ) := by
   rw [ha, hb] at hx
   simp only [Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] at hx
   rw [hC]
-  exact h x ⟨hx.1.le, hx.2.le⟩
+  exact h x hx
 
 /-- Check the signed curvature over dyadic indices 960 to 1022. -/
 private theorem checked_0_0 : CheckedCurvature 960 1022 (1628336647 / 1000000000) := by
@@ -211,9 +211,10 @@ private theorem checked_19_0 : CheckedCurvature 1890 1952 (7095934361887 / 10000
     k186_curv_le_of_compare (by decide) (k186_gap_exp_lower_pos _) (k186_gap_exp_lower_pos _)
       (by decide +kernel) hx
 
-/-- The finite residual has the checked curvature on each of the twenty cells. -/
-theorem k186_gap_curv_checked (i : Fin 20) {x : ℝ}
-    (hx : x ∈ Set.Ioo ((k186FiniteCell i).left : ℝ) (k186FiniteCell i).right) :
+/-- The finite residual satisfies the certified curvature bound on each closed cell,
+including both endpoints. -/
+theorem k186_gap_curv_closed (i : Fin 20) {x : ℝ}
+    (hx : x ∈ Set.Icc ((k186FiniteCell i).left : ℝ) (k186FiniteCell i).right) :
     gaussianMidResidualCurv k186GapSlope (4 * (301 / 20000 + 1 / 6000)) k186GapRates k186GapProfiles
         x ≤
       ((k186FiniteCell i).upperCurvature : ℝ) := by
@@ -261,5 +262,13 @@ theorem k186_gap_curv_checked (i : Fin 20) {x : ℝ}
       checked_to_cell 18 (by decide +kernel) (by decide +kernel) (by decide +kernel) checked_18_0 hx
   · exact
       checked_to_cell 19 (by decide +kernel) (by decide +kernel) (by decide +kernel) checked_19_0 hx
+
+/-- The finite residual has the checked curvature on each of the twenty cells. -/
+theorem k186_gap_curv_checked (i : Fin 20) {x : ℝ}
+    (hx : x ∈ Set.Ioo ((k186FiniteCell i).left : ℝ) (k186FiniteCell i).right) :
+    gaussianMidResidualCurv k186GapSlope (4 * (301 / 20000 + 1 / 6000)) k186GapRates k186GapProfiles
+        x ≤
+      ((k186FiniteCell i).upperCurvature : ℝ) :=
+  k186_gap_curv_closed i (Set.mem_Icc_of_Ioo hx)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

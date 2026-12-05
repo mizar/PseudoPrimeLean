@@ -99,4 +99,48 @@ theorem k186_finite_pos_of_cells {f f' f'' : ℝ → ℝ}
             Rat.cast_pos.mpr (by decide +kernel)).trans_le
         h
 
+/-- The first and last original cells in each group. A group uses only its two outer
+residual evaluations. The three joined pairs have indices (3, 4), (5, 6), and (9, 10). -/
+private def k186Groups : List (Fin 20 × Fin 20) :=
+  [(0, 0), (1, 1), (2, 2), (3, 4), (5, 6), (7, 7), (8, 8), (9, 10), (11, 11), (12, 12), (13, 13),
+    (14, 14), (15, 15), (16, 16), (17, 17), (18, 18), (19, 19)]
+
+/-- Form a cell with the outer bounds of the two indexed cells and their larger
+curvature bound. The grouped cover uses equal indices or consecutive indices. -/
+private def k186GroupCell (p : Fin 20 × Fin 20) : GaussianResidualCell :=
+  let a := k186FiniteCell p.1
+  let b := k186FiniteCell p.2
+  ⟨a.left, b.right, a.lowerLeft, b.lowerRight, max a.upperCurvature b.upperCurvature⟩
+
+/-- The grouped certificate uses 17 cells, covers the same range, and has positive
+rational reserve on each cell. -/
+private theorem k186_groups_ok : k186ChainOK 30 61 (k186Groups.map k186GroupCell) = true := by
+  decide +kernel
+
+/-- Return the first and last original cell indices for a grouped certificate row. -/
+def k186GroupIndices (i : Fin 17) : Fin 20 × Fin 20 :=
+  k186Groups[i.val]'(by simpa only [k186Groups, List.length_cons, List.length_nil] using i.isLt)
+
+/-- Access a grouped cell without exposing the table of index pairs. -/
+def k186GroupedCell (i : Fin 17) : GaussianResidualCell :=
+  k186GroupCell (k186GroupIndices i)
+
+/-- The grouped analytic bounds give positivity throughout the original closed range. -/
+theorem k186_pos_of_grouped_cells {f f' f'' : ℝ → ℝ}
+    (hb : ∀ i : Fin 17, (k186GroupedCell i).AnalyticBounds f f' f'') {x : ℝ}
+    (hx : x ∈ Set.Icc (30 : ℝ) 61) : 0 < f x := by
+  rcases lt_or_eq_of_le hx.2 with hlt | he
+  · apply k186_chain_pos (a := 30) (b := 61) _ k186_groups_ok
+    · intro c hc
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hp
+      exact hb ⟨i, by simpa only [k186Groups, List.length_cons, List.length_nil] using hi⟩
+    · exact ⟨by simpa only [Rat.cast_ofNat] using hx.1, by simpa only [Rat.cast_ofNat] using hlt⟩
+  · subst x
+    have h := (hb 16).2.2.2.2.2
+    exact
+      (show (0 : ℝ) < ((k186GroupedCell 16).lowerRight : ℝ) from
+            Rat.cast_pos.mpr (by decide +kernel)).trans_le
+        h
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

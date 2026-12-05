@@ -16,21 +16,6 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The twenty checked endpoint and curvature certificates give a strictly
-positive unshifted margin throughout the closed cutoff interval. -/
-private theorem k186_checked_gap_pos {x : ℝ} (hx : x ∈ Set.Icc (30 : ℝ) 61) :
-    0 < k186FiniteGap x := by
-  rw [k186_finite_gap_eq_residual]
-  have hl := k186_gap_left_checked
-  have hr := k186_gap_right_checked
-  rw [k186_finite_gap_eq_residual] at hl hr
-  exact
-    k186_finite_pos_of_cells
-      (fun i ↦
-        gaussian_mid_cell_bounds (k186FiniteCell i) _ _ _ _ _ (hl i) (hr i)
-          (fun _ h ↦ k186_gap_curv_checked i h))
-      hx
-
 /-- Under GRH every uniform triple in the finite interval has a rejecting
 prime at the shifted K186 cutoff for any shift through 2.975 that leaves enough height. -/
 theorem uniform_k186_shifted_2975 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
@@ -57,7 +42,7 @@ theorem uniform_k186_shifted_2975 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
   have hc := k186_shifted_gap_2975 hGRH.riemann hx.1 hs
   dsimp only at hc
   rw [hb] at hc
-  have hg := k186_checked_gap_pos hx
+  have hg := k186_finite_gap_pos_grouped hx
   obtain ⟨hi, hv⟩ := k186_comp_cert_caps
   have hf :=
     k186_finite_forward_le hGRH.riemann ((by norm_num only : (20 : ℝ) ≤ 30).trans hx.1)
