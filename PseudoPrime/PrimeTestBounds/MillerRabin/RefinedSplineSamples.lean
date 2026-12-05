@@ -444,7 +444,7 @@ private theorem refined_energy_next_eq (i : ℕ) :
 
 /-- An energy block processes `n` heights starting at index `i`.
 The returned pair contains the partial energy and the next height. -/
-def refinedEnergyBlock (i : ℕ) (a : ℤ) : ℕ → ℤ × ℤ
+private def refinedEnergyBlock (i : ℕ) (a : ℤ) : ℕ → ℤ × ℤ
   | 0 => (0, a)
   | n + 1 =>
     let b := refinedEnergyNext i a
@@ -483,16 +483,6 @@ private theorem refined_energy_block_append (i m n : ℕ) (a : ℤ) :
     rw [ih]
     simp only [refinedEnergyBlock, Nat.add_right_comm i 1, add_assoc]
 
-/-- Two checked adjacent blocks compose using the intermediate height.
-The resulting certificate retains only the total energy and the endpoint. -/
-theorem refined_energy_join {i m n : ℕ} {a b c e f : ℤ}
-    (h₁ : refinedEnergyBlock i a m = (e, b))
-    (h₂ : refinedEnergyBlock (i + m) b n = (f, c)) :
-    refinedEnergyBlock i a (m + n) = (e + f, c) := by
-  rw [refined_energy_block_append, h₁]
-  dsimp only
-  rw [h₂]
-
 /-- A certificate row supplies a block length, its energy, and the next height. -/
 private abbrev RefinedEnergyRow := ℕ × ℤ × ℤ
 
@@ -523,16 +513,6 @@ private theorem check_refined_energy_sound (rows : List RefinedEnergyRow) (i : �
     rcases hsum : refinedEnergySummary b rest with ⟨n, f, c⟩
     rw [hsum] at ht
     simp only [refinedEnergySummary, hsum, refined_energy_block_append, h.1, ht]
-
-/-- Interpret checked rows at explicitly stated scalar totals. Keeping the
-summary equality separate avoids reducing the energy block during elaboration. -/
-private theorem checked_refined_energy_eq (rows : List RefinedEnergyRow) (i n : ℕ) (a e b : ℤ)
-    (hcheck : checkRefinedEnergy i a rows = true)
-    (hsummary : refinedEnergySummary a rows = (n, e, b)) :
-    refinedEnergyBlock i a n = (e, b) := by
-  have h := check_refined_energy_sound rows i a hcheck
-  rw [hsummary] at h
-  exact h
 
 /-- The first two checked blocks give the exact energy prefix through the
 1024th interior sample, including its product with the next sample. -/

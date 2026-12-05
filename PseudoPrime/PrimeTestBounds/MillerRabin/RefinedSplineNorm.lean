@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineConvolution
-import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineEnergy
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.Linarith
@@ -197,14 +196,5 @@ theorem refined_spline_norm_energy :
     refined_spline_norm_cells,
     spline_energy_sum refinedSplineSample 289279 refined_spline_start_zero refined_spline_end_zero]
   rfl
-
-/-- The fully checked integer energy places the squared norm of the fixed
-linear spline between two decimal rationals. In particular, its norm
-parameter in the tail comparison is greater than two. -/
-theorem refined_spline_norm_interval :
-    2.13618125967 < (∫ u : ℝ, refinedSplineLinear u ^ 2) ∧
-      (∫ u : ℝ, refinedSplineLinear u ^ 2) < 2.13618125968 := by
-  rw [refined_spline_norm_energy, refinedSplineEnergy, refined_spline_energy_sum]
-  constructor <;> norm_num only
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
