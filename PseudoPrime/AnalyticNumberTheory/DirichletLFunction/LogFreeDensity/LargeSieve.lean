@@ -2878,7 +2878,7 @@ noncomputable def signedDistanceShell (S : Finset ℝ) (δ : ℝ) (k : ℕ) : Fi
       ((k : ℝ) * δ ≤ x ∧ x < ((k : ℝ) + 1) * δ) ∨ (-(((k : ℝ) + 1) * δ) < x ∧ x ≤ -((k : ℝ) * δ)))
 
 /--
-Inputs: a finite set whose distinct points have circular distance at least `δ`, a positive shell
+Inputs: a finite set whose distinct points have real distance at least `δ`, a positive shell
 width, and a natural shell index.
 
 Claim: the signed distance shell contains at most two points.
@@ -2888,16 +2888,14 @@ two-interval cardinal bound.
 
 Role: controls the number of reduced frequencies contributing to each shell.
 -/
-theorem signedShell_card_le2 (S : Finset ℝ) (δ : ℝ) (k : ℕ)
-    (hsep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → δ ≤ min |x - y| (1 - |x - y|)) :
+theorem signedShell_card_le2_of_abs_sep (S : Finset ℝ) (δ : ℝ) (k : ℕ)
+    (hsep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → δ ≤ |x - y|) :
     (signedDistanceShell S δ k).card ≤ 2 := by
   apply
     PseudoPrime.Analysis.FiniteSeparatedSetBounds.finset_card_le_two_of_mixed_interval_cover
       (signedDistanceShell S δ k) ((k : ℝ) * δ) (-(((k : ℝ) + 1) * δ)) δ
   · intro x hx y hy hxy
-    exact
-      le_trans (hsep x (Finset.mem_filter.mp hx).1 y (Finset.mem_filter.mp hy).1 hxy)
-        (min_le_left _ _)
+    exact hsep x (Finset.mem_filter.mp hx).1 y (Finset.mem_filter.mp hy).1 hxy
   · intro x hx
     rcases Finset.mem_filter.mp hx with ⟨_, hshell⟩
     rcases hshell with hpos | hneg
@@ -2909,6 +2907,14 @@ theorem signedShell_card_le2 (S : Finset ℝ) (δ : ℝ) (k : ℕ)
       calc
         x ≤ -((k : ℝ) * δ) := hneg.2
         _ = -(((k : ℝ) + 1) * δ) + δ := by ring
+
+/-- Circular separation implies real separation, so each signed distance
+shell of a circularly separated set also contains at most two points. -/
+theorem signedShell_card_le2 (S : Finset ℝ) (δ : ℝ) (k : ℕ)
+    (hsep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → δ ≤ min |x - y| (1 - |x - y|)) :
+    (signedDistanceShell S δ k).card ≤ 2 := by
+  exact signedShell_card_le2_of_abs_sep S δ k
+    (fun x hx y hy hxy ↦ (hsep x hx y hy hxy).trans (min_le_left _ _))
 
 /--
 Inputs: a signed-coordinate family of reduced frequencies, a base in `[0, 1)`, and a shell index.
@@ -3084,8 +3090,8 @@ pointwise bound within each shell.
 
 Role: reduces the Gram row estimate to an explicit finite sum of radial kernel envelopes.
 -/
-theorem sum_le_shell_bounds {S : Finset ℝ} {δ : ℝ} {K : Finset ℕ} (hδ : 0 < δ)
-    (hsep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → δ ≤ min |x - y| (1 - |x - y|))
+theorem sum_le_shell_bounds_of_abs_sep {S : Finset ℝ} {δ : ℝ} {K : Finset ℕ} (hδ : 0 < δ)
+    (hsep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → δ ≤ |x - y|)
     (hindex : ∀ x ∈ S, ⌊|x| / δ⌋₊ ∈ K) (f : ℝ → ℝ) (B : ℕ → ℝ) (hB : ∀ k ∈ K, 0 ≤ B k)
     (hbound : ∀ k ∈ K, ∀ x ∈ signedDistanceShell S δ k, f x ≤ B k) :
     ∑ x ∈ S, f x ≤ ∑ k ∈ K, 2 * B k := by
@@ -3100,7 +3106,17 @@ theorem sum_le_shell_bounds {S : Finset ℝ} {δ : ℝ} {K : Finset ℕ} (hδ : 
     _ = ((signedDistanceShell S δ k).card : ℝ) * B k := by
       simp only [Finset.sum_const, nsmul_eq_mul]
     _ ≤ 2 * B k := by
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast signedShell_card_le2 S δ k hsep) (hB k hk)
+      exact mul_le_mul_of_nonneg_right
+        (by exact_mod_cast signedShell_card_le2_of_abs_sep S δ k hsep) (hB k hk)
+
+/-- Apply the real shell summation bound to circularly separated points. -/
+theorem sum_le_shell_bounds {S : Finset ℝ} {δ : ℝ} {K : Finset ℕ} (hδ : 0 < δ)
+    (hsep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → δ ≤ min |x - y| (1 - |x - y|))
+    (hindex : ∀ x ∈ S, ⌊|x| / δ⌋₊ ∈ K) (f : ℝ → ℝ) (B : ℕ → ℝ) (hB : ∀ k ∈ K, 0 ≤ B k)
+    (hbound : ∀ k ∈ K, ∀ x ∈ signedDistanceShell S δ k, f x ≤ B k) :
+    ∑ x ∈ S, f x ≤ ∑ k ∈ K, 2 * B k := by
+  exact sum_le_shell_bounds_of_abs_sep hδ
+    (fun x hx y hy hxy ↦ (hsep x hx y hy hxy).trans (min_le_left _ _)) hindex f B hB hbound
 
 /--
 Inputs: a positive denominator cutoff, a base in `[0, 1)`, and a signed coordinate in the reduced
@@ -5238,6 +5254,39 @@ theorem sum_inv_sq_Ico_le_two (n : ℕ) : ∑ k ∈ Finset.Ico 1 (n + 1), ((k : 
     omega
   rw [hset]
   simpa only [Nat.cast_zero, zero_add, div_one] using (sum_Ioo_inv_sq_le (α := ℝ) 0 (n + 1))
+
+/-- For real points separated by `δ` and at distance at least `δ` from zero,
+the sum of the inverse squared distances is at most `4 / δ ^ 2`. -/
+theorem sum_inv_sq_of_abs_sep {S : Finset ℝ} {δ : ℝ} (hδ : 0 < δ)
+    (hsep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → δ ≤ |x - y|)
+    (hzero : ∀ x ∈ S, δ ≤ |x|) : ∑ x ∈ S, (x ^ 2)⁻¹ ≤ 4 / δ ^ 2 := by
+  classical
+  let D := S.image (fun x ↦ ⌊|x| / δ⌋₊)
+  let m := D.sup id
+  let B (k : ℕ) := (δ ^ 2)⁻¹ * ((k : ℝ) ^ 2)⁻¹
+  have hindex (x : ℝ) (hx : x ∈ S) : ⌊|x| / δ⌋₊ ∈ Finset.Ico 1 (m + 1) := by
+    have hlo : 1 ≤ |x| / δ := by rw [le_div_iff₀ hδ, one_mul]; exact hzero x hx
+    refine Finset.mem_Ico.mpr ⟨(Nat.le_floor_iff (by positivity)).mpr ?_, Nat.lt_succ_of_le ?_⟩
+    · exact_mod_cast hlo
+    · exact Finset.le_sup (f := id) (Finset.mem_image_of_mem _ hx : ⌊|x| / δ⌋₊ ∈ D)
+  have hbound (k : ℕ) (hk : k ∈ Finset.Ico 1 (m + 1)) (x : ℝ)
+      (hx : x ∈ signedDistanceShell S δ k) : (x ^ 2)⁻¹ ≤ B k := by
+    have hk' : (0 : ℝ) < k := Nat.cast_pos.mpr (Finset.mem_Ico.mp hk).1
+    have h := pow_le_pow_left₀ (mul_nonneg hk'.le hδ.le) (signedShell_abs_ge hδ hx) 2
+    rw [sq_abs, mul_pow] at h
+    calc
+      _ ≤ (δ ^ 2 * (k : ℝ) ^ 2)⁻¹ :=
+        inv_anti₀ (by positivity) (by rw [mul_comm]; exact h)
+      _ = B k := mul_inv _ _
+  calc
+    _ ≤ ∑ k ∈ Finset.Ico 1 (m + 1), 2 * B k :=
+      sum_le_shell_bounds_of_abs_sep hδ hsep hindex _ B (fun _ _ ↦ by dsimp only [B]; positivity)
+        hbound
+    _ = (2 * (δ ^ 2)⁻¹) * ∑ k ∈ Finset.Ico 1 (m + 1), ((k : ℝ) ^ 2)⁻¹ := by
+      simp only [B, Finset.mul_sum, mul_assoc]
+    _ ≤ _ := by
+      refine (mul_le_mul_of_nonneg_left (sum_inv_sq_Ico_le_two m) (by positivity)).trans_eq ?_
+      ring
 
 /--
 Inputs: a finite shell cutoff, a positive scale `M`, and a nonnegative interval length `N`.
