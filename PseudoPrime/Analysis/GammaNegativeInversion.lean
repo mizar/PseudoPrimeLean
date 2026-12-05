@@ -100,37 +100,45 @@ theorem integrable_Gamma_negative_vertical {c : ℝ} (hlo : -1 < c) (hhi : c < 0
 
 /-- On `-1 < c < 0`, the negative-line Gamma norm has a finite first moment
 in the contour variable. The positive-line Gamma norm supplies the majorant. -/
-theorem integrable_Gamma_negative_mul_linear {c a : ℝ} (hlo : -1 < c) (hc : c < 0)
-    (ha : 0 ≤ a) : MeasureTheory.Integrable (fun t : ℝ ↦
-      ‖Complex.Gamma ((c : ℂ) + t * Complex.I)‖ * (a + ‖(c : ℂ) + t * Complex.I‖)) := by
+theorem integrable_Gamma_negative_mul_linear {c a : ℝ} (hlo : -1 < c) (hc : c < 0) (ha : 0 ≤ a) :
+    MeasureTheory.Integrable
+      (fun t : ℝ ↦
+        ‖Complex.Gamma ((c : ℂ) + t * Complex.I)‖ * (a + ‖(c : ℂ) + t * Complex.I‖)) := by
   have hu : Continuous (fun t : ℝ ↦ (c : ℂ) + t * Complex.I) :=
     continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
-  have hcont := (continuous_Gamma_negative_vertical hlo hc).norm.mul
-    ((continuous_const : Continuous (fun _ : ℝ ↦ a)).add hu.norm)
-  refine ((integrable_Gamma_vertical (by linarith only [hlo] : 0 < c + 1)).norm.mul_const
-    (a / (-c) + 1)).mono' hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun t ↦ ?_)
+  have hcont :=
+    (continuous_Gamma_negative_vertical hlo hc).norm.mul
+      ((continuous_const : Continuous (fun _ : ℝ ↦ a)).add hu.norm)
+  refine
+    ((integrable_Gamma_vertical (by linarith only [hlo] : 0 < c + 1)).norm.mul_const
+          (a / (-c) + 1)).mono'
+      hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun t ↦ ?_)
   rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (add_nonneg ha (norm_nonneg _)))]
   simpa only [mul_comm Complex.I] using norm_Gamma_negative_mul_linear_le hc ha t
 
 /-- The Gamma norm on `-1 < c < 0` has a finite second moment in the contour
 variable. One recurrence reduces it to the first height moment on a positive line. -/
 theorem integrable_Gamma_negative_mul_sq {c : ℝ} (hlo : -1 < c) (hc : c < 0) :
-    MeasureTheory.Integrable (fun t : ℝ ↦
-      ‖Complex.Gamma ((c : ℂ) + t * Complex.I)‖ * (1 + ‖(c : ℂ) + t * Complex.I‖ ^ 2)) := by
+    MeasureTheory.Integrable
+      (fun t : ℝ ↦
+        ‖Complex.Gamma ((c : ℂ) + t * Complex.I)‖ * (1 + ‖(c : ℂ) + t * Complex.I‖ ^ 2)) := by
   have hp : 0 < c + 1 := by linarith only [hlo]
   let u (t : ℝ) : ℂ := (c : ℂ) + t * Complex.I
   let G (t : ℝ) := ‖Complex.Gamma (((c + 1 : ℝ) : ℂ) + Complex.I * t)‖
   have hu : Continuous u := continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
-  have hG := ((integrable_Gamma_vertical hp).norm.const_mul |c|).add
-    (integrable_abs_mul_norm_Gamma_vertical hp)
+  have hG :=
+    ((integrable_Gamma_vertical hp).norm.const_mul |c|).add
+      (integrable_abs_mul_norm_Gamma_vertical hp)
   have hsq : MeasureTheory.Integrable (fun t : ℝ ↦ ‖Complex.Gamma (u t)‖ * ‖u t‖ ^ 2) := by
-    refine hG.mono' ((continuous_Gamma_negative_vertical hlo hc).norm.mul
-      (hu.norm.pow 2)).aestronglyMeasurable (Filter.Eventually.of_forall fun t ↦ ?_)
+    refine
+      hG.mono'
+        ((continuous_Gamma_negative_vertical hlo hc).norm.mul (hu.norm.pow 2)).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun t ↦ ?_)
     change ‖‖Complex.Gamma (u t)‖ * ‖u t‖ ^ 2‖ ≤ |c| * G t + |t| * G t
     have hn : ‖u t‖ ≤ |c| + |t| := by
       refine (norm_add_le _ _).trans_eq ?_
-      rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Complex.norm_real,
-        Real.norm_eq_abs, Real.norm_eq_abs]
+      rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+        Real.norm_eq_abs]
     rw [Real.norm_of_nonneg (by positivity), pow_two]
     have he : ‖Complex.Gamma (u t)‖ * ‖u t‖ = G t := by
       dsimp only [u, G]
@@ -138,8 +146,9 @@ theorem integrable_Gamma_negative_mul_sq {c : ℝ} (hlo : -1 < c) (hc : c < 0) :
         div_mul_cancel₀ _ (norm_ne_zero_iff.mpr (verticalPoint_ne_zero hc.ne t)), mul_comm (t : ℂ)]
     rw [← mul_assoc, he, ← add_mul]
     exact (mul_comm _ _).le.trans (mul_le_mul_of_nonneg_right hn (norm_nonneg _))
-  exact ((integrable_Gamma_negative_vertical hlo hc).norm.add hsq).congr
-    (Filter.Eventually.of_forall fun _ ↦ by simp only [Pi.add_apply, u, mul_add, mul_one])
+  exact
+    ((integrable_Gamma_negative_vertical hlo hc).norm.add hsq).congr
+      (Filter.Eventually.of_forall fun _ ↦ by simp only [Pi.add_apply, u, mul_add, mul_one])
 
 /-- For -1 < c < 0 and u > 0, the inverse Gamma Mellin transform is exp(-u)-1.
 Apply actual Mellin inversion to the subtracted density with both convergence inputs.

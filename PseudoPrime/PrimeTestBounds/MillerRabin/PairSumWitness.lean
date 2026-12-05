@@ -18,16 +18,15 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Equal valuations for two odd primes imply that their product is one
 modulo four. The valuation equality transfers divisibility by four. -/
-private theorem pair_mod_four_of_valuation {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (hop : Odd p) (hoq : Odd q) (hv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1)) :
-    (p * q) % 4 = 1 := by
+private theorem pair_mod_four_of_valuation {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hop : Odd p)
+    (hoq : Odd q) (hv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1)) : (p * q) % 4 = 1 := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpn : p - 1 ≠ 0 := (Nat.sub_pos_of_lt hp.one_lt).ne'
   have hqn : q - 1 ≠ 0 := (Nat.sub_pos_of_lt hq.one_lt).ne'
   have he : 4 ∣ p - 1 ↔ 4 ∣ q - 1 := by
     change 2 ^ 2 ∣ p - 1 ↔ 2 ^ 2 ∣ q - 1
-    rw [multiplicity_dvd_iff_le hpn, multiplicity_dvd_iff_le hqn, ← Nat.padicValNat_def,
-      ← Nat.padicValNat_def, hv]
+    rw [multiplicity_dvd_iff_le hpn, multiplicity_dvd_iff_le hqn, ← Nat.padicValNat_def, ←
+      Nat.padicValNat_def, hv]
   have hmod : p % 4 = q % 4 := by
     rw [Nat.odd_iff] at hop hoq
     rw [Nat.dvd_iff_mod_eq_zero, Nat.dvd_iff_mod_eq_zero] at he
@@ -40,8 +39,7 @@ private theorem pair_mod_four_of_valuation {p q : ℕ} (hp : p.Prime) (hq : q.Pr
 /-- If a prime `ℓ ≡ 3 mod 4` divides `p + q` and does not divide `p`, then
 the Jacobi symbol of `ℓ` at the pair level `pq ≡ 1 mod 4` is minus one. -/
 private theorem jacobi_pair_sum_eq_neg_one {p q ℓ : ℕ} (hℓ : ℓ.Prime) (hm : ℓ % 4 = 3)
-    (hprod : (p * q) % 4 = 1) (hd : ℓ ∣ p + q) (hnd : ¬ℓ ∣ p) :
-    jacobiSym (ℓ : ℤ) (p * q) = -1 := by
+    (hprod : (p * q) % 4 = 1) (hd : ℓ ∣ p + q) (hnd : ¬ℓ ∣ p) : jacobiSym (ℓ : ℤ) (p * q) = -1 := by
   let : Fact ℓ.Prime := ⟨hℓ⟩
   have ho := Nat.odd_iff.mpr (Nat.odd_of_mod_four_eq_three hm)
   rw [jacobiSym.quadratic_reciprocity_one_mod_four' ho hprod, ← jacobiSym.legendreSym.to_jacobiSym]
@@ -57,18 +55,17 @@ private theorem jacobi_pair_sum_eq_neg_one {p q ℓ : ℕ} (hℓ : ℓ.Prime) (h
   change quadraticChar (ZMod ℓ) (((p * q : ℕ) : ℤ) : ZMod ℓ) = -1
   rw [hcast]
   change legendreSym ℓ (-((p : ℤ) ^ 2)) = -1
-  rw [legendreSym.at_neg (by omega), legendreSym.sq_one' ℓ
-    (by simpa only [Int.cast_natCast] using hpz), mul_one, ZMod.χ₄_nat_three_mod_four hm]
+  rw [legendreSym.at_neg (by omega),
+    legendreSym.sq_one' ℓ (by simpa only [Int.cast_natCast] using hpz), mul_one,
+    ZMod.χ₄_nat_three_mod_four hm]
 
 /-- A prime `ℓ ≡ 3 mod 4` dividing the sum of two distinct odd prime factors
 with matching valuations and Korselt divisibilities rejects strong MR. The
 Jacobi character handles coprime bases and the prime-factor rule handles the rest. -/
-theorem pair_sum_prime_rejects {n p q ℓ : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hop : Odd p) (hoq : Odd q)
-    (hpn : p ∣ n) (hqn : q ∣ n) (hpk : p - 1 ∣ n - 1) (hqk : q - 1 ∣ n - 1)
-    (hv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
-    (hℓ : ℓ.Prime) (hm : ℓ % 4 = 3) (hd : ℓ ∣ p + q) :
-    ¬PrimeTest.StrongMillerRabinPass n (ℓ : ZMod n) := by
+theorem pair_sum_prime_rejects {n p q ℓ : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hq : q.Prime)
+    (hpq : p ≠ q) (hop : Odd p) (hoq : Odd q) (hpn : p ∣ n) (hqn : q ∣ n) (hpk : p - 1 ∣ n - 1)
+    (hqk : q - 1 ∣ n - 1) (hv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1)) (hℓ : ℓ.Prime)
+    (hm : ℓ % 4 = 3) (hd : ℓ ∣ p + q) : ¬PrimeTest.StrongMillerRabinPass n (ℓ : ZMod n) := by
   by_cases hℓn : ℓ ∣ n
   · exact PrimeTest.strongMillerRabinPass_not_of_prime_dvd hn ho hℓ hℓn
   intro hpass
@@ -77,35 +74,45 @@ theorem pair_sum_prime_rejects {n p q ℓ : ℕ} (hn : 1 < n) (ho : Odd n)
   let : NeZero q := ⟨hq.ne_zero⟩
   let : Fact p.Prime := ⟨hp⟩
   let : Fact q.Prime := ⟨hq⟩
-  let : Fact (2 < p) := ⟨by have h := hp.two_le; rw [Nat.odd_iff] at hop; omega⟩
-  let : Fact (2 < q) := ⟨by have h := hq.two_le; rw [Nat.odd_iff] at hoq; omega⟩
-  have hcop : Nat.Coprime p q := hp.coprime_iff_not_dvd.mpr
-    (fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp h))
-  have hone := pair_character_nat_eq_one hn ho hop hoq hpn hqn
-    (hcop.mul_dvd_of_dvd_of_dvd hpn hqn) hpk hqk hv.symm ℓ hpass
+  let : Fact (2 < p) :=
+    ⟨by
+      have h := hp.two_le; rw [Nat.odd_iff] at hop; omega⟩
+  let : Fact (2 < q) :=
+    ⟨by
+      have h := hq.two_le; rw [Nat.odd_iff] at hoq; omega⟩
+  have hcop : Nat.Coprime p q :=
+    hp.coprime_iff_not_dvd.mpr (fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp h))
+  have hone :=
+    pair_character_nat_eq_one hn ho hop hoq hpn hqn (hcop.mul_dvd_of_dvd_of_dvd hpn hqn) hpk hqk
+      hv.symm ℓ hpass
   have he := NumberTheory.complexJacobiNumeratorCharacter_apply_int (p * q) (hop.mul hoq) (ℓ : ℤ)
-  rw [Int.cast_natCast, hone, jacobi_pair_sum_eq_neg_one hℓ hm
-    (pair_mod_four_of_valuation hp hq hop hoq hv) hd (fun h ↦ hℓn (h.trans hpn)),
+  rw [Int.cast_natCast, hone,
+    jacobi_pair_sum_eq_neg_one hℓ hm (pair_mod_four_of_valuation hp hq hop hoq hv) hd
+      (fun h ↦ hℓn (h.trans hpn)),
     Int.cast_neg, Int.cast_one] at he
   have hre := congrArg Complex.re he
   norm_num only [Complex.one_re, Complex.neg_re] at hre
 
 /-- A pair-sum prime strictly below the quarter cutoff is an actual rejecting
 prime strictly below that cutoff. The strict bound can be retained by callers. -/
-theorem pair_sum_quarter_witness {n p q ℓ : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hop : Odd p) (hoq : Odd q)
-    (hpn : p ∣ n) (hqn : q ∣ n) (hpk : p - 1 ∣ n - 1) (hqk : q - 1 ∣ n - 1)
-    (hv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
+theorem pair_sum_quarter_witness {n p q ℓ : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hq : q.Prime) (hpq : p ≠ q) (hop : Odd p) (hoq : Odd q) (hpn : p ∣ n) (hqn : q ∣ n)
+    (hpk : p - 1 ∣ n - 1) (hqk : q - 1 ∣ n - 1) (hv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
     (hℓ : ℓ.Prime) (hm : ℓ % 4 = 3) (hd : ℓ ∣ p + q)
     (hcut : (ℓ : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2) :
-    ∃ a : ℕ, a.Prime ∧ (a : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
-      ¬PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
+    ∃ a : ℕ,
+      a.Prime ∧
+        (a : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (a : ZMod n) := by
   exact ⟨ℓ, hℓ, hcut, pair_sum_prime_rejects hn ho hp hq hpq hop hoq hpn hqn hpk hqk hv hℓ hm hd⟩
 
 /-- A strict quarter witness also satisfies the public real-cutoff interface. -/
 theorem hasRejectingPrime_of_strict_quarter {n : ℕ}
-    (h : ∃ a : ℕ, a.Prime ∧ (a : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
-      ¬PrimeTest.StrongMillerRabinPass n (a : ZMod n)) :
+    (h :
+      ∃ a : ℕ,
+        a.Prime ∧
+          (a : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
+          ¬PrimeTest.StrongMillerRabinPass n (a : ZMod n)) :
     HasRejectingPrime n ((1 / 4 : ℝ) * Real.log n ^ 2) := by
   obtain ⟨a, ha, hb, hr⟩ := h
   exact ⟨a, ha, hb.le, hr⟩

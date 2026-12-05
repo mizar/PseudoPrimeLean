@@ -49,8 +49,7 @@ noncomputable def cumulativeLeastPrime (N : ℕ) : ℕ :=
 
 /-- An odd composite above one has an actual least rejecting prime.
 A prime factor supplies nonemptiness, so no analytic hypothesis is needed. -/
-theorem compositeLeastPrime_spec_unconditional
-    {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime) :
+theorem compositeLeastPrime_spec_unconditional {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime) :
     (compositeLeastPrime n).Prime ∧
       ¬PrimeTest.StrongMillerRabinPass n (compositeLeastPrime n : ZMod n) ∧
       ∀ q : ℕ,
