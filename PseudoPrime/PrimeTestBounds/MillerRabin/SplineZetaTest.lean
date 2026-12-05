@@ -140,21 +140,18 @@ theorem spline_zeta_positive_pole {S : ℝ} (hS : 51 ≤ S) :
       by linarith only [hsplit],
     mul_add, mul_left_comm (Real.exp (S / 2)), ← Real.exp_add, show S / 2 + -S = -S / 2 by ring]
 
-/-- At the imaginary pole frequency the Fourier-Laplace transform is real.
-The positive exponential contributes the full weighted mass and its exact
-truncation correction, while the negative exponential is a half-line integral. -/
-theorem spline_zeta_fourier_pole {S : ℝ} (hS : 51 ≤ S) :
-    AnalyticNumberTheory.General.fourierLaplace (fun y ↦ (splineZetaTest S y : ℂ))
+/-- At the zeta pole frequency, an even continuous test of compact support
+has Fourier–Laplace value given by its two half-line exponential integrals. -/
+theorem even_compact_fourier_pole (G : ℝ → ℝ) (hG : Continuous G)
+    (hcompact : HasCompactSupport G) (heven : Function.Even G) :
+    AnalyticNumberTheory.General.fourierLaplace (fun y ↦ (G y : ℂ))
         (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) =
-      ((Real.exp (S / 2) * (fixedSplineMass - fixedSplineJump) +
-            fixedSplineJump * Real.exp (-S / 2) +
-            ∫ y in Set.Ioi (0 : ℝ), splineZetaTest S y * Real.exp (-y / 2) :
-          ℝ) :
-        ℂ) := by
-  let f (y : ℝ) := splineZetaTest S y * Real.exp (y / 2)
+      (((∫ y in Set.Ioi (0 : ℝ), G y * Real.exp (y / 2)) +
+        ∫ y in Set.Ioi (0 : ℝ), G y * Real.exp (-y / 2) : ℝ) : ℂ) := by
+  let f (y : ℝ) := G y * Real.exp (y / 2)
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have he :
-    AnalyticNumberTheory.General.fourierLaplace (fun y ↦ (splineZetaTest S y : ℂ))
+    AnalyticNumberTheory.General.fourierLaplace (fun y ↦ (G y : ℂ))
         (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) =
       ((∫ y : ℝ, f y : ℝ) : ℂ) := by
     rw [AnalyticNumberTheory.General.fourierLaplace, ← integral_complex_ofReal]
@@ -180,20 +177,32 @@ theorem spline_zeta_fourier_pole {S : ℝ} (hS : 51 ≤ S) :
   rw [he]
   congr 1
   have hf : MeasureTheory.Integrable f :=
-    ((continuous_spline_zeta_test S).mul
+    ((hG).mul
           (Real.continuous_exp.comp (continuous_id.div_const 2))).integrable_of_hasCompactSupport
-      (compact_support_spline_zeta_test S).mul_right
+      (hcompact).mul_right
   have hsplit := MeasureTheory.integral_add_compl (s := Set.Ioi (0 : ℝ)) measurableSet_Ioi hf
   have hneg := integral_comp_neg_Ioi 0 f
   rw [neg_zero] at hneg
   rw [Set.compl_Ioi, ← hneg] at hsplit
-  have hreflect : (fun y : ℝ ↦ f (-y)) = (fun y ↦ splineZetaTest S y * Real.exp (-y / 2)) := by
+  have hreflect : (fun y : ℝ ↦ f (-y)) = (fun y ↦ G y * Real.exp (-y / 2)) := by
     funext y
     dsimp only [f]
-    rw [spline_zeta_test_even]
+    rw [heven]
   rw [hreflect] at hsplit
-  rw [← hsplit]
-  change (∫ y in Set.Ioi (0 : ℝ), splineZetaTest S y * Real.exp (y / 2)) + _ = _
-  rw [spline_zeta_positive_pole hS]
+  exact hsplit.symm
+
+/-- At the imaginary pole frequency the Fourier-Laplace transform is real.
+The positive exponential contributes the full weighted mass and its exact
+truncation correction, while the negative exponential is a half-line integral. -/
+theorem spline_zeta_fourier_pole {S : ℝ} (hS : 51 ≤ S) :
+    AnalyticNumberTheory.General.fourierLaplace (fun y ↦ (splineZetaTest S y : ℂ))
+        (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) =
+      ((Real.exp (S / 2) * (fixedSplineMass - fixedSplineJump) +
+            fixedSplineJump * Real.exp (-S / 2) +
+            ∫ y in Set.Ioi (0 : ℝ), splineZetaTest S y * Real.exp (-y / 2) :
+          ℝ) :
+        ℂ) := by
+  rw [even_compact_fourier_pole _ (continuous_spline_zeta_test S)
+    (compact_support_spline_zeta_test S) (spline_zeta_test_even S), spline_zeta_positive_pole hS]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
