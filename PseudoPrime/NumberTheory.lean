@@ -89,6 +89,7 @@ public import PseudoPrime.NumberTheory.QuadraticDiscriminantSplitting
 public import PseudoPrime.NumberTheory.IdealNormCount
 public import PseudoPrime.NumberTheory.PrimePowerIdealNormCount
 public import PseudoPrime.NumberTheory.SubgroupAnnihilator
+public import PseudoPrime.NumberTheory.SubgroupFourierCost
 public import PseudoPrime.NumberTheory.ResidueSubgroup
 public import PseudoPrime.NumberTheory.CharacterKernelOrder
 public import PseudoPrime.NumberTheory.CrtCharacters

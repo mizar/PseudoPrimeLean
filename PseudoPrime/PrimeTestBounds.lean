@@ -18,6 +18,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterJointPrimitive
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniform200
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PairSumWitness
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltFourierCost
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix1199
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix16395
