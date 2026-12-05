@@ -895,8 +895,7 @@ private theorem inv_mul_totient_le_divisors {d : ℕ} (hs : Squarefree d) :
 /-- The least-common-multiple quadratic form with reciprocal weights has bounded mass.
 The totient decomposition replaces each multiple sum by a reciprocal-square sum. -/
 private theorem reciprocal_weighted_lcm_le (N : ℕ) (hN : 0 < N) :
-    (∑ a ∈ Finset.Icc 1 N, ∑ b ∈ Finset.Icc 1 N,
-      ((a : ℝ)⁻¹ * (b : ℝ)⁻¹) / (a.lcm b : ℝ)) ≤ 8 := by
+    (∑ a ∈ Finset.Icc 1 N, ∑ b ∈ Finset.Icc 1 N, ((a : ℝ)⁻¹ * (b : ℝ)⁻¹) / (a.lcm b : ℝ)) ≤ 8 := by
   rw [lcm_quadratic_eq_totient N (fun d ↦ (d : ℝ)⁻¹)]
   calc
     _ ≤ ∑ d ∈ Finset.Icc 1 N, 4 * ((d : ℝ) ^ 2)⁻¹ := by
@@ -905,8 +904,9 @@ private theorem reciprocal_weighted_lcm_le (N : ℕ) (hN : 0 < N) :
       have hd₁ : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr (Finset.mem_Icc.mp hd).1
       have hd₀ := zero_lt_one.trans_le hd₁
       let s := ∑ a ∈ (Finset.Icc 1 N).filter (fun a ↦ d ∣ a), (a : ℝ)⁻¹ / a
-      have hs₀ : 0 ≤ s := Finset.sum_nonneg fun a _ ↦
-        div_nonneg (inv_nonneg.mpr (Nat.cast_nonneg a)) (Nat.cast_nonneg a)
+      have hs₀ : 0 ≤ s :=
+        Finset.sum_nonneg fun a _ ↦
+          div_nonneg (inv_nonneg.mpr (Nat.cast_nonneg a)) (Nat.cast_nonneg a)
       have hs : s ≤ 2 * ((d : ℝ) ^ 2)⁻¹ := by
         dsimp only [s]
         rw [sum_multiples_eq_quotient (Finset.mem_Icc.mp hd).1, mul_comm 2]
@@ -919,13 +919,15 @@ private theorem reciprocal_weighted_lcm_le (N : ℕ) (hN : 0 < N) :
             mul_le_mul_of_nonneg_left
               (Finset.sum_le_sum_of_subset_of_nonneg
                 (Finset.Icc_subset_Icc_right (Nat.div_le_self N d))
-                (fun _ _ _ ↦ inv_nonneg.mpr (sq_nonneg _))) (inv_nonneg.mpr (sq_nonneg _))
-          _ ≤ _ := mul_le_mul_of_nonneg_left (reciprocalSquareSum_Icc_le_two N hN)
-            (inv_nonneg.mpr (sq_nonneg _))
+                (fun _ _ _ ↦ inv_nonneg.mpr (sq_nonneg _)))
+              (inv_nonneg.mpr (sq_nonneg _))
+          _ ≤ _ :=
+            mul_le_mul_of_nonneg_left (reciprocalSquareSum_Icc_le_two N hN)
+              (inv_nonneg.mpr (sq_nonneg _))
       calc
         _ ≤ (d : ℝ) * (2 * ((d : ℝ) ^ 2)⁻¹) ^ 2 :=
-          mul_le_mul (Nat.cast_le.mpr (Nat.totient_le d)) (pow_le_pow_left₀ hs₀ hs 2)
-            (sq_nonneg _) hd₀.le
+          mul_le_mul (Nat.cast_le.mpr (Nat.totient_le d)) (pow_le_pow_left₀ hs₀ hs 2) (sq_nonneg _)
+            hd₀.le
         _ ≤ _ := by
           have hp : (d : ℝ) ^ 2 ≤ (d : ℝ) ^ 3 := by
             rw [pow_succ]
@@ -937,12 +939,13 @@ private theorem reciprocal_weighted_lcm_le (N : ℕ) (hN : 0 < N) :
               calc
                 _ = ((d : ℝ) * (d : ℝ)⁻¹) * (4 * ((d : ℝ) ^ 3)⁻¹) := by ac_rfl
                 _ = _ := by rw [mul_inv_cancel₀ hd₀.ne', one_mul]
-            _ ≤ _ := mul_le_mul_of_nonneg_left (inv_anti₀ (sq_pos_of_pos hd₀) hp)
-              (by norm_num only)
+            _ ≤ _ := mul_le_mul_of_nonneg_left (inv_anti₀ (sq_pos_of_pos hd₀) hp) (by norm_num only)
     _ ≤ _ := by
       rw [← Finset.mul_sum]
-      exact (mul_le_mul_of_nonneg_left (reciprocalSquareSum_Icc_le_two N hN)
-        (by norm_num only : (0 : ℝ) ≤ 4)).trans_eq (by norm_num only)
+      exact
+        (mul_le_mul_of_nonneg_left (reciprocalSquareSum_Icc_le_two N hN)
+              (by norm_num only : (0 : ℝ) ≤ 4)).trans_eq
+          (by norm_num only)
 
 /-- Restricting a reciprocal sum to multiples costs the reciprocal of the modulus
 times the unrestricted harmonic sum. -/
@@ -951,10 +954,10 @@ private theorem reciprocal_multiples_le {d N : ℕ} (hd : 0 < d) :
       (d : ℝ)⁻¹ * ∑ k ∈ Finset.Icc 1 N, (k : ℝ)⁻¹ := by
   rw [sum_multiples_eq_quotient hd, Finset.mul_sum]
   simp only [Nat.cast_mul, mul_inv_rev, mul_comm (d : ℝ)⁻¹]
-  exact Finset.sum_le_sum_of_subset_of_nonneg
-    (Finset.Icc_subset_Icc_right (Nat.div_le_self N d))
-    (fun _ _ _ ↦ mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
-      (inv_nonneg.mpr (Nat.cast_nonneg _)))
+  exact
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (Nat.div_le_self N d))
+      (fun _ _ _ ↦
+        mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (inv_nonneg.mpr (Nat.cast_nonneg _)))
 
 /-- The reciprocal-weighted second moment of reciprocal divisor sums costs one
 harmonic factor. Expand the square and sum first over multiples of the least common multiple. -/
@@ -970,12 +973,14 @@ theorem reciprocal_divisor_square_le {N : ℕ} (hN : 0 < N) :
     obtain ⟨hk₁, hkN⟩ := Finset.mem_Icc.mp hk
     ext d
     simp only [Finset.mem_filter, Nat.mem_divisors]
-    exact ⟨fun hd ↦ ⟨Finset.mem_Icc.mpr
-      ⟨Nat.pos_of_dvd_of_pos hd.1 hk₁, (Nat.le_of_dvd hk₁ hd.1).trans hkN⟩, hd.1⟩,
-      fun hd ↦ ⟨hd.2, Nat.ne_of_gt (show 0 < k from hk₁)⟩⟩
+    exact
+      ⟨fun hd ↦
+        ⟨Finset.mem_Icc.mpr ⟨Nat.pos_of_dvd_of_pos hd.1 hk₁, (Nat.le_of_dvd hk₁ hd.1).trans hkN⟩,
+          hd.1⟩,
+        fun hd ↦ ⟨hd.2, Nat.ne_of_gt (show 0 < k from hk₁)⟩⟩
   have hexpand (k : ℕ) (hk : k ∈ S) :
-      f k * (∑ d ∈ k.divisors, f d) ^ 2 =
-        ∑ a ∈ S, ∑ b ∈ S, if a.lcm b ∣ k then f a * f b * f k else 0 := by
+    f k * (∑ d ∈ k.divisors, f d) ^ 2 =
+      ∑ a ∈ S, ∑ b ∈ S, if a.lcm b ∣ k then f a * f b * f k else 0 := by
     rw [hD k hk, Finset.sum_filter, pow_two, Finset.sum_mul, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro a _
@@ -997,9 +1002,11 @@ theorem reciprocal_divisor_square_le {N : ℕ} (hN : 0 < N) :
       apply Finset.sum_le_sum
       intro b hb
       rw [← Finset.sum_filter, ← Finset.mul_sum, div_eq_mul_inv, mul_assoc (f a * f b)]
-      exact mul_le_mul_of_nonneg_left
-        (reciprocal_multiples_le (N := N) (Nat.lcm_pos (Finset.mem_Icc.mp ha).1
-          (Finset.mem_Icc.mp hb).1)) (mul_nonneg (hf a) (hf b))
+      exact
+        mul_le_mul_of_nonneg_left
+          (reciprocal_multiples_le (N := N)
+            (Nat.lcm_pos (Finset.mem_Icc.mp ha).1 (Finset.mem_Icc.mp hb).1))
+          (mul_nonneg (hf a) (hf b))
     _ ≤ _ := by
       simp_rw [← Finset.sum_mul]
       exact mul_le_mul_of_nonneg_right (reciprocal_weighted_lcm_le N hN) hH
