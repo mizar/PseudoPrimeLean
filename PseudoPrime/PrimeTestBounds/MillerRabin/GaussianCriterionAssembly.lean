@@ -65,6 +65,7 @@ theorem criterion_027007_of_gaussian {n : ℕ} (ho : Odd n)
       prime_pass_of_log_sq ho hn hp
         (hb.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log n)])))
 
+set_option linter.longDeclaration.maxLines 1820 in
 /-- Under GRH, join the Gaussian witness ranges for an odd uniform Korselt
 triple above log 663. The compressed prefix is supplied under GRH. Each tail uses its own cutoff,
 which is then bounded by the target Gaussian cutoff. -/

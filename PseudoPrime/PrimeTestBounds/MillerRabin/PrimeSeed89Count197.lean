@@ -34,6 +34,7 @@ private def primeSeed89Row197 : Array ℕ :=
     1072793, 1127237, 1184348, 1244168, 1306842, 1372508]
 
 set_option maxRecDepth 16384 in
+set_option linter.longDeclaration.maxLines 232 in
 /-- The remaining checked count-table rows through budget 197. -/
 private def primeSeed89Tail197 : List (Array ℕ) :=
   [#[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 10,

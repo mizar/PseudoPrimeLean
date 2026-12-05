@@ -3616,6 +3616,7 @@ existing Proposition 1.5 count-data constructor.
 
 Role: this closes the fixed-scale theta interface to progression-count data.
 -/
+set_option linter.longDeclaration.maxLines 312 in
 noncomputable def countData_fifthPower_brunTitchmarsh (W : Finset ℕ) (C : ℕ) (c₀ : ℝ)
     (x₀ X x₂₁ y Dexc T : ℕ) (E : Finset ℕ) (progressionCoefficient reciprocalBound : ℝ)
     (hprogressionCoefficient : 0 ≤ progressionCoefficient) {R : ℕ}

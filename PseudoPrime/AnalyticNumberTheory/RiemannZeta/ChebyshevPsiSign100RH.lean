@@ -586,6 +586,7 @@ theorem psi_piecewise_of_explicit (hRH : RiemannHypothesis) (hs : LowZero100Expl
 -- Combining all 29 independently verified endpoint pairs requires more elaboration steps.
 set_option maxHeartbeats 20000000 in
 -- Each case instantiates and converts a separately verified endpoint pair.
+set_option linter.longDeclaration.maxLines 351 in
 /-- All 29 candidate intervals have opposite xi endpoint signs. Each pair follows from
 kernel-checked rational finite approximations and the uniform analytic error bounds; no RH
 assumption or external zero table is used. This supplies the input for the low-zero count and
@@ -945,6 +946,7 @@ theorem low_zero_100_sign_changes : LowZero100SignChanges := by
 -- Combining 58 independently checked margins requires more elaboration steps.
 set_option maxHeartbeats 20000000 in
 -- Each case converts two exact rational certificates into real inequalities.
+set_option linter.longDeclaration.maxLines 409 in
 /-- All 58 candidate endpoints satisfy the prescribed alternating normalized zeta margins
 of `9/100000`. Each endpoint follows from a kernel-checked rational approximation and the
 uniform analytic error bound, without RH or an external numerical table. -/

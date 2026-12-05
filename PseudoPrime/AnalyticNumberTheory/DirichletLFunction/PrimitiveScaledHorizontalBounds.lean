@@ -127,6 +127,7 @@ noncomputable def scaledHorizontalStripEpsilon {N : ℕ} [NeZero N] {χ : Dirich
         d.δ) /
     d.T ^ 2
 
+set_option linter.longDeclaration.maxLines 314 in
 /-- For primitive non-principal `χ` and its non-principal inverse, the normalized envelope
 bounds the centered completed logarithmic derivative at both selected heights throughout
 the growing strip. The proof uses the supplied bound and the height and radius ranges. -/
@@ -447,6 +448,7 @@ theorem scaledHorizontalStripEpsilon_bound {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
 
 /-! ### The explicit `n`-dependent envelope and its limit -/
 
+set_option linter.longDeclaration.maxLines 307 in
 /-- Any admissible scaled family for a primitive non-principal character is eventually
 bounded by a clean envelope with a positive constant. Radius growth and the explicit
 separation margin reduce the three terms to powers and logarithms of the scale. -/

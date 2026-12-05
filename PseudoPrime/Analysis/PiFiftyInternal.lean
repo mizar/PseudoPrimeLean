@@ -14,6 +14,8 @@ public section
 
 namespace PseudoPrime.Analysis
 
+-- Each certificate is a single tactic argument with 100 exact rational entries.
+set_option linter.longDeclaration.maxLines 303 in
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
 -- The nested square-root certificate requires 100 exact rational comparisons.
@@ -322,6 +324,7 @@ theorem pi_lower_fifty :
         25256393839472517671103366580547686660861924457705325931787025407) /
       10 ^ 130]
 
+set_option linter.longDeclaration.maxLines 303 in
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
 -- The nested square-root certificate requires 100 exact rational comparisons.

@@ -3378,6 +3378,8 @@ private theorem cell3999872 :
     packedTile4096 3999872 4000000 4 7 1999 _ _ (95011 / 6250) (by decide) (by decide) (by decide)
       (by decide +kernel) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
+-- Keep the checked certificate in one declaration.
+set_option linter.longDeclaration.maxLines 370 in
 /-- The verified prime counts propagate the entry bound across this closed interval. -/
 theorem theta_segment_2000000_4000000 :
     ThetaLowerSegment 2000000 4000000 (39958899001 / 20000) (39965831043 / 10000) := by

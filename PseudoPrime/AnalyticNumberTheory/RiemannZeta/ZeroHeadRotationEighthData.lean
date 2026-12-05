@@ -16,6 +16,7 @@ public import Mathlib.Data.Fin.VecNotation
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
+set_option linter.longDeclaration.maxLines 290 in
 /-- Rational lower bounds for each ordinate's five samples
 at the eighth block of 32 log nodes. -/
 def phaseEighthBlockLower : ℕ → Fin 29 → ℚ
@@ -309,6 +310,7 @@ def phaseEighthBlockLower : ℕ → Fin 29 → ℚ
       (-1892 : ℚ) / 100000]
   | _ => fun _ ↦ 0
 
+set_option linter.longDeclaration.maxLines 290 in
 /-- Rational upper bounds for each ordinate's five samples
 at the eighth block of 32 log nodes. -/
 def phaseEighthBlockUpper : ℕ → Fin 29 → ℚ

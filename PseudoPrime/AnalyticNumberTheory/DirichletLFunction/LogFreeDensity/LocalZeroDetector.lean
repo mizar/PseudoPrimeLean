@@ -535,6 +535,7 @@ theorem ordinary_transfer {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (
       hK, hn, hnm, hmK, hmCap, hCeq, ?_⟩
   simpa only [A] using hordinary
 
+set_option linter.longDeclaration.maxLines 252 in
 /--
 Inputs: a primitive nonprincipal character, a completed-function zero close to one, a bounded
 conductor-height logarithm, and a requested minimum block order.
@@ -800,6 +801,7 @@ theorem ordinary_posDetector {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q
       hKupperFixed, hKmin', hK, hn, hnm, hmK, hmCap, hCeq, lt_of_lt_of_le hrawPositive hordinary,
       hnormalized⟩
 
+set_option linter.longDeclaration.maxLines 268 in
 /--
 Inputs: a primitive nonprincipal character, a near-one completed-function zero, a bounded
 conductor-height scale, and a fixed uniform gamma-factor derivative bound.

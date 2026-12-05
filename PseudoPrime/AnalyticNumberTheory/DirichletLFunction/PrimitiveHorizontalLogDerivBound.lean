@@ -654,6 +654,7 @@ noncomputable def primitiveHorizontalStripEpsilon {N : ℕ} [NeZero N] (hN2 : 2 
         d.δ) /
     d.T ^ 2
 
+set_option linter.longDeclaration.maxLines 317 in
 /--
 Under GRH, for `N ≥ 2`, a primitive nontrivial character with nontrivial inverse,
 and `|σ| ≤ 2`, both signed-height normalized logarithmic derivative bounds
@@ -1034,6 +1035,7 @@ theorem tendsto_horizontalStripEnvelope {N : ℕ} [NeZero N] {χ : DirichletChar
 
 /-! ### Eventual comparison with the explicit envelope -/
 
+set_option linter.longDeclaration.maxLines 307 in
 /--
 Input/assumptions: same as `horizontalStripEpsilon_bound_GRH`.
 Conclusion: there is a fixed `K > 0` such that eventually (`k → ∞`),

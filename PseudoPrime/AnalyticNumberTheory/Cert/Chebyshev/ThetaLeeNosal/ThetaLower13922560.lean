@@ -4994,6 +4994,8 @@ private theorem cell13920512 :
       (by decide) (by decide +kernel) (by decide) (by decide +kernel) (by decide +kernel)
       (by decide +kernel)
 
+-- Keep the checked certificate in one declaration.
+set_option linter.longDeclaration.maxLines 536 in
 /-- The verified prime counts propagate the entry bound across this closed interval. -/
 theorem theta_segment_8096000_13922560 :
     ThetaLowerSegment 8096000 13922560 (404582206079 / 50000) (1391841141353 / 100000) := by

@@ -14,6 +14,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerCertifi
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+set_option linter.longDeclaration.maxLines 210 in
 /-- Certificate rows grouped by the quotient of the index by 64. -/
 def refinedEulerBucket : Fin 16 → List (ℕ × RefinedEulerAtom)
   | 0 =>

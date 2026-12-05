@@ -18,6 +18,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleGammaBounds
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+set_option linter.longDeclaration.maxLines 232 in
 /-- The factorial-weighted and rate-scaled K156 input numerators. -/
 private def input : Array Int :=
   #[0, 0, 0,
@@ -252,6 +253,7 @@ private def input : Array Int :=
         10 ^ 65 +
       16000000000000000000000000000000000000000000000000000000000000000)]
 
+set_option linter.longDeclaration.maxLines 400 in
 /-- The integer numerators of the checked Taylor convolution. -/
 private def output : Array Int :=
   #[0, 0, 0,

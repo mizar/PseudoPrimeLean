@@ -14,6 +14,8 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridSumArithmetic
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks
 
+-- Keep the checked certificate in one declaration.
+set_option linter.longDeclaration.maxLines 324 in
 /-- Select the stored ticks for one input index. -/
 def gridInputTicks (n : ℕ) : ℤ × ℤ × ℤ :=
   let i := (n - 1) % 16

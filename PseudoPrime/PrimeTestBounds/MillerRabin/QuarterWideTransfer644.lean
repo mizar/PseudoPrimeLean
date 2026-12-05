@@ -93,6 +93,7 @@ theorem quarter_wide_left_644 {v x : ℝ} (hv : v ∈ Set.Icc 0 (231 / 20))
         rw [mul_left_comm]
         exact mul_le_mul_of_nonneg_left (quarter_wide_poly_lower_644 hv hx.1) (Real.exp_pos _).le)
 
+set_option linter.longDeclaration.maxLines 247 in
 /-- The Taylor polynomial for the exponential dominates the right triangular
 branch. Three Bernstein expansions certify positivity on the closed half-window. -/
 private theorem wide_right_polynomial {y : ℝ} (hy : y ∈ Set.Icc 0 (5 / 2)) :

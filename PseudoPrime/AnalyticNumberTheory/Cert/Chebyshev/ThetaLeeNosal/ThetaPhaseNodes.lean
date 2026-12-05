@@ -41,6 +41,8 @@ private theorem transportNodes {a b c d a' b' c' d' : ℚ}
   cases e
   exact h
 
+-- The generated certificate contains one checked branch for each of the 320 cells.
+set_option linter.longDeclaration.maxLines 324 in
 /-- Both shifted endpoint certificates for any cell of the generated grid. -/
 public theorem phaseNodes_bounds (i : Fin 320) :
     RiemannZeta.sincPhaseUpper (phaseTick i.castSucc / 512 - 1 / 2800) ≤ (phaseCaps i).1 ∧
