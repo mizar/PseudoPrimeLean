@@ -95,6 +95,7 @@ public import PseudoPrime.PrimeTest.Selfridge.WitnessBounds
 public import PseudoPrime.PrimeTest.Selfridge.Bounded
 public import PseudoPrime.PrimeTest.MillerRabin.WitnessBound
 public import PseudoPrime.PrimeTest.MillerRabin.Construction
+public import PseudoPrime.PrimeTest.MillerRabin.SynchronizedCyclic
 public import PseudoPrime.PrimeTest.MillerRabin.KorseltHalfExponent
 public import PseudoPrime.PrimeTest.MillerRabin.KorseltSignIndex
 public import PseudoPrime.PrimeTest.MillerRabin.TripleTwoAdic
