@@ -59,6 +59,145 @@ private theorem sq_exp_tail_le {a S : ℝ} (ha : 4 ≤ a) (hS : a ≤ S) :
     (div_le_div_iff_of_pos_right (show (0 : ℝ) < 4 ^ 2 from by norm_num only)).mp
       (by simpa only [div_pow, div_mul_eq_mul_div] using hsq)
 
+/-- The logarithmic entry point for a tail error budget `A > 0`.
+The constant 80 is the lower endpoint for the scalar spline comparison. -/
+noncomputable def splineTailLogEntry (A : ℝ) : ℝ :=
+  let y := max 20 (Real.log A⁻¹)
+  max 80 (2 * y + 4 * Real.log (4 * y))
+
+/-- The size of the logarithmic entry point is at most four times the
+auxiliary variable, by the tangent bound for the logarithm at four. -/
+private theorem spline_log_four_mul_le {y : ℝ} (hy : 20 ≤ y) : Real.log (4 * y) ≤ y / 2 := by
+  have hy' : 0 < y := (by norm_num only : (0 : ℝ) < 20).trans_le hy
+  have h4 : Real.log 4 ≤ 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num only, Real.log_pow, Nat.cast_ofNat]
+    linarith only [Real.log_two_lt_d9]
+  have h := Real.log_le_sub_one_of_pos (div_pos hy' (by norm_num only : (0 : ℝ) < 4))
+  rw [Real.log_div hy'.ne' (by norm_num only : (4 : ℝ) ≠ 0)] at h
+  rw [Real.log_mul (by norm_num only) hy'.ne']
+  linarith only [h, h4, hy]
+
+/-- The explicit logarithmic entry point makes the model error
+`S² exp(-S/2)` at most the positive target budget `A`. -/
+theorem spline_explicit_tail_gap {A S : ℝ} (hA : 0 < A) (hS : splineTailLogEntry A ≤ S) :
+    80 ≤ S ∧ S ^ 2 * Real.exp (-S / 2) ≤ A := by
+  let y := max 20 (Real.log A⁻¹)
+  let S₀ := splineTailLogEntry A
+  have hy : 20 ≤ y := le_max_left _ _
+  have hy' : 0 < y := (by norm_num only : (0 : ℝ) < 20).trans_le hy
+  have h80 : 80 ≤ S₀ := le_max_left _ _
+  have hS₀ : 2 * y + 4 * Real.log (4 * y) ≤ S₀ := le_max_right _ _
+  have hs : S₀ ≤ 4 * y := by
+    apply max_le
+    · linarith only [hy]
+    · linarith only [spline_log_four_mul_le hy]
+  have hSpos : 0 ≤ S₀ := (by norm_num only : (0 : ℝ) ≤ 80).trans h80
+  have hsq := pow_le_pow_left₀ hSpos hs 2
+  have h4y : 0 < 4 * y := mul_pos (by norm_num only) hy'
+  have he : Real.exp (-S₀ / 2) ≤ Real.exp (-y) / (4 * y) ^ 2 := by
+    calc
+      _ ≤ Real.exp (-y + -(2 * Real.log (4 * y))) := Real.exp_le_exp.mpr (by linarith only [hS₀])
+      _ = _ := by
+        have hp : Real.exp (2 * Real.log (4 * y)) = (4 * y) ^ 2 := by
+          simpa only [Nat.cast_ofNat, Real.exp_log h4y] using
+            Real.exp_natCast_mul 2 (Real.log (4 * y))
+        rw [Real.exp_add, Real.exp_neg (2 * Real.log (4 * y)), hp, div_eq_mul_inv]
+  have hAy : Real.exp (-y) ≤ A := by
+    have hlog : Real.log A⁻¹ ≤ y := le_max_right _ _
+    refine (Real.exp_le_exp.mpr (neg_le_neg hlog)).trans_eq ?_
+    rw [Real.exp_neg, Real.exp_log (inv_pos.mpr hA), inv_inv]
+  refine ⟨h80.trans hS, (sq_exp_tail_le (a := S₀) (by linarith only [h80]) hS).trans ?_⟩
+  calc
+    _ ≤ (4 * y) ^ 2 * (Real.exp (-y) / (4 * y) ^ 2) :=
+      mul_le_mul hsq he (Real.exp_nonneg _) (sq_nonneg _)
+    _ = Real.exp (-y) := by rw [mul_comm, div_mul_cancel₀ _ (pow_ne_zero _ h4y.ne')]
+    _ ≤ _ := hAy
+
+/-- The entry point for `L = log n`, obtained by inverting
+`S = log (d * L²)` at the logarithmic entry point. -/
+noncomputable def splineTailEntry (d A : ℝ) : ℝ :=
+  max 8 (Real.exp (splineTailLogEntry A / 2) / Real.sqrt d)
+
+/-- The explicit entry point in `L` implies the required lower bound on
+`log (d * L²)`. -/
+theorem spline_log_ge_entry {d A L : ℝ} (hd : 0 < d) (hL : splineTailEntry d A ≤ L) :
+    splineTailLogEntry A ≤ Real.log (d * L ^ 2) := by
+  have hs := Real.sqrt_pos.mpr hd
+  have hL' : Real.exp (splineTailLogEntry A / 2) / Real.sqrt d ≤ L := (le_max_right _ _).trans hL
+  have hp := (div_le_iff₀ hs).mp hL'
+  have h := pow_le_pow_left₀ (Real.exp_pos _).le hp 2
+  rw [← Real.exp_natCast_mul, Nat.cast_ofNat, mul_pow, Real.sq_sqrt hd.le] at h
+  rw [show 2 * (splineTailLogEntry A / 2) = splineTailLogEntry A by ring, mul_comm] at h
+  rw [← Real.log_exp (splineTailLogEntry A)]
+  exact Real.log_le_log (Real.exp_pos _) h
+
+/-- A coefficient above the critical value of a positive main-term
+ratio has a positive normalized prime-sum margin. -/
+theorem spline_margin_pos {C d N : ℝ} (hC : 0 < C) (hN : 0 < N) (hd : 4 / (9 * C ^ 2) < d) :
+    0 < N * (C - 2 / (3 * Real.sqrt d)) := by
+  have hden : 0 < 9 * C ^ 2 := mul_pos (by norm_num only) (sq_pos_of_pos hC)
+  have hd₀ : 0 < d := (div_pos (by norm_num only) hden).trans hd
+  have hs := Real.sqrt_pos.mpr hd₀
+  have h := (div_lt_iff₀ hden).mp hd
+  have hsq : (2 : ℝ) ^ 2 < (3 * Real.sqrt d * C) ^ 2 := by
+    rw [mul_pow, mul_pow, Real.sq_sqrt hd₀.le]
+    nlinarith only [h]
+  have hp :=
+    (sq_lt_sq₀ (by norm_num only : (0 : ℝ) ≤ 2)
+          (mul_nonneg (mul_nonneg (by norm_num only) hs.le) hC.le)).mp
+      hsq
+  apply mul_pos hN
+  apply sub_pos.mpr
+  apply (div_lt_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 3) hs)).mpr
+  rwa [mul_comm C]
+
+/-- A positive normalized prime-sum margin gives a rejecting prime at
+the explicit tail entry point, provided the analytic error is below the
+scalar model there. Any larger coefficient gives a strict witness bound. -/
+theorem spline_witness_of_explicit_tail {n : ℕ} {d c A N J P E : ℝ} (hd : 0 < d) (hdc : d < c)
+    (hA : 0 < A) (hmargin : A ≤ J - 2 * N / (3 * Real.sqrt d))
+    (hL : splineTailEntry d A ≤ Real.log n)
+    (herror :
+      let S := Real.log (d * Real.log n ^ 2)
+      E * Real.exp (-S / 2) < S ^ 2 * Real.exp (-S / 2))
+    (hBounds :
+      let X := d * Real.log n ^ 2
+      (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
+        P ≤ 2 * N * Real.log n / 3 ∧ J * Real.sqrt X - E ≤ P) :
+    ∃ p : ℕ,
+      p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  let L := Real.log (n : ℝ)
+  let X := d * L ^ 2
+  let S := Real.log X
+  have hL₀ : 0 < L := (by norm_num only : (0 : ℝ) < 8).trans_le ((le_max_left _ _).trans hL)
+  have hs : 0 < Real.sqrt d := Real.sqrt_pos.mpr hd
+  have hroot : Real.sqrt X = Real.sqrt d * L := by
+    dsimp only [X]
+    rw [Real.sqrt_mul hd.le, Real.sqrt_sq hL₀.le]
+  have hX : 0 < X := mul_pos hd (sq_pos_of_pos hL₀)
+  have hsq : Real.exp (S / 2) ^ 2 = X := by
+    rw [← Real.exp_natCast_mul, Nat.cast_ofNat, show 2 * (S / 2) = S by ring]
+    exact Real.exp_log hX
+  have hweight : Real.exp (-S / 2) = (Real.sqrt X)⁻¹ := by
+    rw [neg_div, Real.exp_neg, ← hsq, Real.sqrt_sq (Real.exp_nonneg _)]
+  have hgap : E * Real.exp (-S / 2) < A :=
+    herror.trans_le (spline_explicit_tail_gap hA (spline_log_ge_entry hd hL)).2
+  rw [hweight, ← div_eq_mul_inv] at hgap
+  have hgap' := (div_lt_iff₀ (Real.sqrt_pos.mpr hX)).mp hgap
+  have hscale := mul_le_mul_of_nonneg_right hmargin (Real.sqrt_nonneg X)
+  have he : 2 * N / (3 * Real.sqrt d) * Real.sqrt X = 2 * N * L / 3 := by
+    rw [hroot, div_mul_eq_mul_div, ← mul_assoc, ← div_div, mul_comm (2 * N) (Real.sqrt d),
+      mul_assoc, mul_div_assoc, mul_comm (Real.sqrt d), mul_div_cancel_right₀ _ hs.ne']
+  rw [sub_mul, he] at hscale
+  have hw : HasRejectingPrime n X := by
+    by_contra hn
+    have hp (p : ℕ) (hp : p.Prime) (hle : (p : ℝ) ≤ X) :
+      PrimeTest.StrongMillerRabinPass n (p : ZMod n) := not_not.mp (fun hf ↦ hn ⟨p, hp, hle, hf⟩)
+    obtain ⟨hu, hl⟩ := hBounds hp
+    linarith only [hu, hl, hscale, hgap']
+  obtain ⟨p, hp, hle, hreject⟩ := hw
+  exact ⟨p, hp, hle.trans_lt (mul_lt_mul_of_pos_right hdc (sq_pos_of_pos hL₀)), hreject⟩
+
 /-- Bounding `exp 1` below by a decimal rational gives a short certificate
 for the exponential error at the scalar endpoint `S = 80`. -/
 private theorem exp_neg_forty_le : Real.exp (-40) ≤ 0.0000000000000000043 := by
@@ -371,5 +510,123 @@ theorem spline_ukt_tail_witness {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
           fixedSplineJump * (Chebyshev.psi X / Real.sqrt X) :=
       by ring
     _ ≤ _ := (add_le_add hlower le_rfl).trans henv
+
+end PseudoPrime.PrimeTestBounds.MillerRabin
+
+end
+
+public section
+
+namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- The selected negative cells for the Appendix A refinement.
+Cells outside this list keep their original controls. -/
+private def refinedGainCells : List ℕ :=
+  [8, 27, 342, 934, 1728, 2709, 3998, 5222, 6345, 7546, 8835, 10033, 11123, 12411, 13727, 15508,
+    16299, 16530, 19643, 19945, 21252, 21768, 23674, 24469, 26179, 26905, 29625, 30682, 34453,
+    35408, 41115, 44695]
+
+/-- Sum the scaled control improvements over the 128 dyadic subcells,
+weighted by the rational exponential bound at the parent cell's right endpoint. -/
+private def refinedCellGain (j : ℕ) : ℚ :=
+  let (a, b, c, d) := refinedSplinePackedControls j
+  let gain :=
+    ((List.range 128).map
+        (fun i : ℕ ↦ cubicRefinementGain a b c d ((i : ℚ) / 128) (((i : ℚ) + 1) / 128))).sum
+  splineExpTaylor (13 / 4 - ((j : ℚ) + 1) / 20480) 31 * gain
+
+/-- Rational lower estimate for the contribution of the selected refinements
+to the main weighted integral, with the grid width and control scale applied. -/
+def refinedSplineMassGain : ℚ :=
+  (refinedGainCells.map refinedCellGain).sum / (4 * 128 * 10240 * (6 * 10240 * (10 ^ 15 : ℚ) ^ 2))
+
+/-- The weighted gain on one normalized subcell before applying its
+physical width and the integer control scale. -/
+private noncomputable def refinedSubcellIntegral (j i : ℕ) : ℝ :=
+  let (a, b, c, d) := refinedSplineControls j
+  let x : ℝ := (i : ℝ) / 128
+  let y : ℝ := ((i : ℝ) + 1) / 128
+  let H (t : ℝ) :=
+    cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+      (splineLowerControl d) ((1 - t) * x + t * y)
+  let K (t : ℝ) :=
+    cubicBernstein (splineLowerControl (cubicBlossom a b c d x x x))
+      (splineLowerControl (cubicBlossom a b c d x x y))
+      (splineLowerControl (cubicBlossom a b c d x y y))
+      (splineLowerControl (cubicBlossom a b c d y y y)) t
+  ∫ t in (0 : ℝ)..1,
+    Real.exp (-((-13 / 2 : ℝ) + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240) / 2) * (K t - H t)
+
+/-- A single subcell contributes at least its rational control increment
+times one quarter of the Taylor lower bound for its parent cell's weight. -/
+private theorem refined_subcell_integral_lower {j i : ℕ} (hj : j < 66560) (hi : i < 128) :
+    let (a, b, c, d) := refinedSplinePackedControls j
+    (splineExpTaylor (13 / 4 - ((j : ℚ) + 1) / 20480) 31 : ℝ) *
+          (cubicRefinementGain a b c d ((i : ℚ) / 128) (((i : ℚ) + 1) / 128) : ℝ) /
+        4 ≤
+      refinedSubcellIntegral j i := by
+  rw [refined_spline_packed_controls_eq]
+  unfold refinedSubcellIntegral
+  rcases refinedSplineControls j with ⟨a, b, c, d⟩
+  have hi' : (i : ℝ) + 1 ≤ 128 := by exact_mod_cast Nat.succ_le_of_lt hi
+  have hi₀ : (0 : ℝ) ≤ i := Nat.cast_nonneg _
+  have hx : (((i : ℚ) / 128 : ℚ) : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
+    simp only [Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat, Set.mem_Icc]
+    constructor <;> linarith only [hi', hi₀]
+  have hy : ((((i : ℚ) + 1) / 128 : ℚ) : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
+    simp only [Rat.cast_div, Rat.cast_add, Rat.cast_one, Rat.cast_natCast, Rat.cast_ofNat,
+      Set.mem_Icc]
+    constructor <;> linarith only [hi', hi₀]
+  let w (t : ℝ) := Real.exp (-((-13 / 2 : ℝ) + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240) / 2)
+  have hw : Continuous w := by
+    unfold w; fun_prop
+  have hm (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    (splineExpTaylor (13 / 4 - ((j : ℚ) + 1) / 20480) 31 : ℝ) ≤ w t :=
+    refined_cell_exp_weight hj (by linarith only [hi', ht.2])
+  simpa only [Rat.cast_intCast, Rat.cast_div, Rat.cast_add, Rat.cast_one, Rat.cast_natCast,
+    Rat.cast_ofNat, w] using cubic_refinement_rat_integral a b c d _ _ hx hy w hw hm
+
+/-- Total weighted integral gain from the selected subcells, with the
+physical subcell width and the integer control scale applied. -/
+noncomputable def refinedSplineGainIntegral : ℝ :=
+  (refinedGainCells.map (fun j ↦ ((List.range 128).map (refinedSubcellIntegral j)).sum)).sum /
+    (128 * 10240 * (6 * 10240 * (10 ^ 15 : ℝ) ^ 2))
+
+/-- A constant weight and the factor one quarter commute with summation,
+so pointwise subcell lower bounds add to a lower bound for the cell. -/
+private theorem refined_sum_gain {α : Type*} {l : List α} {f g : α → ℝ} {w : ℝ}
+    (h : ∀ i ∈ l, w * f i / 4 ≤ g i) : w * (l.map f).sum / 4 ≤ (l.map g).sum := by
+  have hs : (l.map (fun i ↦ (w / 4) * f i)).sum ≤ (l.map g).sum :=
+    List.sum_le_sum (fun i hi ↦ (show w / 4 * f i = w * f i / 4 by ring).le.trans (h i hi))
+  rw [List.sum_map_mul_left, div_mul_eq_mul_div] at hs
+  exact hs
+
+/-- Exact rational arithmetic bounds the total gain in the weighted
+integrals of all selected subcells. -/
+theorem refined_spline_mass_gain_le : (refinedSplineMassGain : ℝ) ≤ refinedSplineGainIntegral := by
+  have hj (j : ℕ) (h : j ∈ refinedGainCells) : j < 66560 := by
+    have hb : refinedGainCells.all (fun k ↦ decide (k < 66560)) = true := by decide +kernel
+    exact of_decide_eq_true (List.all_eq_true.mp hb j h)
+  have hcell (j : ℕ) (hj' : j ∈ refinedGainCells) :
+    (refinedCellGain j : ℝ) / 4 ≤ ((List.range 128).map (refinedSubcellIntegral j)).sum := by
+    unfold refinedCellGain
+    rcases he : refinedSplinePackedControls j with ⟨a, b, c, d⟩
+    simp only [Rat.cast_mul, Rat.cast_list_sum, List.map_map]
+    apply refined_sum_gain
+    intro i hi
+    have h := refined_subcell_integral_lower (hj j hj') (List.mem_range.mp hi)
+    rw [he] at h
+    exact h
+  have h := refined_sum_gain (w := 1) (fun j hj' ↦ by simpa only [one_mul] using hcell j hj')
+  rw [one_mul] at h
+  unfold refinedSplineMassGain refinedSplineGainIntegral
+  simp only [Rat.cast_div, Rat.cast_list_sum, Rat.cast_mul, Rat.cast_pow, Rat.cast_ofNat,
+    List.map_map]
+  rw [show
+      (4 * 128 * 10240 * (6 * 10240 * (10 ^ 15 : ℝ) ^ 2)) =
+        4 * (128 * 10240 * (6 * 10240 * (10 ^ 15 : ℝ) ^ 2))
+      by ring,
+    ← div_div]
+  exact div_le_div_of_nonneg_right h (by norm_num only)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

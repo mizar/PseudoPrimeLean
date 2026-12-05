@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineSamples
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -267,38 +268,40 @@ private theorem spline_packed_carry (a : ℕ → ℕ) {n M k : ℕ} (ha : ∀ i 
 
 /-- Unpack the signed convolution from the square of an offset sample
 encoding. The two offset cross terms are removed by an integer sum. -/
-theorem spline_conv_from_packed {B M k : ℕ} {offset : ℤ} (hk : k < 72319) (hB : 36160 * M ^ 2 < B)
-    (hlo : ∀ i < 36160, 0 ≤ splineSample i + offset)
-    (hhi : ∀ i < 36160, (splineSample i + offset).toNat ≤ M) :
-    let packed := ∑ i ∈ Finset.range 36160, (splineSample i + offset).toNat * B ^ i
-    splineConvCoeff k =
+private theorem signed_conv_from_packed (sample : ℕ → ℤ) {B M n k : ℕ} {offset : ℤ}
+    (hk : k < 2 * n + 1) (hB : (n + 1) * M ^ 2 < B) (hlo : ∀ i < (n + 1), 0 ≤ sample i + offset)
+    (hhi : ∀ i < (n + 1), (sample i + offset).toNat ≤ M) :
+    let packed := ∑ i ∈ Finset.range (n + 1), (sample i + offset).toNat * B ^ i
+    (∑ i ∈ Finset.Icc (k - n) (min k n), sample i * sample (k - i)) =
       ((packed ^ 2 / B ^ k % B : ℕ) : ℤ) -
-        ∑ i ∈ Finset.Icc (k - 36159) (min k 36159),
-          (offset * (splineSample i + splineSample (k - i)) + offset ^ 2) := by
-  let a (i : ℕ) := (splineSample i + offset).toNat
-  have hcarry (j : ℕ) (_ : j < 2 * 36159 + 1) :
-    (∑ i ∈ Finset.Icc (j - 36159) (min j 36159), a i * a (j - i)) < B :=
+        ∑ i ∈ Finset.Icc (k - n) (min k n),
+          (offset * (sample i + sample (k - i)) + offset ^ 2) := by
+  let a (i : ℕ) := (sample i + offset).toNat
+  have hcarry (j : ℕ) (_ : j < 2 * n + 1) :
+    (∑ i ∈ Finset.Icc (j - n) (min j n), a i * a (j - i)) < B :=
     (spline_packed_carry a (fun i hi ↦ hhi i (Nat.lt_succ_of_le hi))).trans_lt hB
-  have hd := spline_packed_conv a (Nat.zero_le _ |>.trans_lt hB) hk hcarry
+  have hd := spline_packed_conv a ((Nat.zero_le _).trans_lt hB) hk hcarry
   dsimp only
-  change splineConvCoeff k = (((∑ i ∈ Finset.range 36160, a i * B ^ i) ^ 2 / B ^ k % B : ℕ) : ℤ) - _
-  rw [hd, Nat.cast_sum, splineConvCoeff, ← Finset.sum_sub_distrib]
+  change
+    (∑ i ∈ Finset.Icc (k - n) (min k n), sample i * sample (k - i)) =
+      (((∑ i ∈ Finset.range (n + 1), a i * B ^ i) ^ 2 / B ^ k % B : ℕ) : ℤ) - _
+  rw [hd, Nat.cast_sum, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i hi
   obtain ⟨hl, hr⟩ := Finset.mem_Icc.mp hi
   have hi' := Nat.lt_succ_of_le (le_min_iff.mp hr).2
   have hj' :=
     Nat.lt_succ_of_le
-      (Nat.sub_le_of_le_add ((Nat.sub_le_iff_le_add.mp hl).trans_eq (Nat.add_comm i 36159)))
+      (Nat.sub_le_of_le_add ((Nat.sub_le_iff_le_add.mp hl).trans_eq (Nat.add_comm i n)))
   dsimp only [a]
   rw [Nat.cast_mul, Int.toNat_of_nonneg (hlo i hi'), Int.toNat_of_nonneg (hlo (k - i) hj')]
   ring
 
 /-- The involution exchanging the factors of a convolution preserves its
 index interval. Thus both offset cross terms have the same sum. -/
-private theorem spline_conv_reverse_sum (n k : ℕ) :
-    (∑ i ∈ Finset.Icc (k - n) (min k n), splineSample (k - i)) =
-      ∑ i ∈ Finset.Icc (k - n) (min k n), splineSample i := by
+private theorem spline_conv_reverse_sum (sample : ℕ → ℤ) (n k : ℕ) :
+    (∑ i ∈ Finset.Icc (k - n) (min k n), sample (k - i)) =
+      ∑ i ∈ Finset.Icc (k - n) (min k n), sample i := by
   let S := Finset.Icc (k - n) (min k n)
   have hmem (i : ℕ) (hi : i ∈ S) : k - i ∈ S := by
     obtain ⟨hl, hr⟩ := Finset.mem_Icc.mp hi
@@ -311,15 +314,50 @@ private theorem spline_conv_reverse_sum (n k : ℕ) :
 
 /-- The sum over a closed sample interval equals the difference of the two
 prefix sums ending immediately after its last and before its first index. -/
-private theorem spline_sample_sum_prefix {l h : ℕ} (hl : l ≤ h + 1) :
-    (∑ i ∈ Finset.Icc l h, splineSample i) =
-      (∑ i ∈ Finset.range (h + 1), splineSample i) - ∑ i ∈ Finset.range l, splineSample i := by
+private theorem spline_sample_sum_prefix (sample : ℕ → ℤ) {l h : ℕ} (hl : l ≤ h + 1) :
+    (∑ i ∈ Finset.Icc l h, sample i) =
+      (∑ i ∈ Finset.range (h + 1), sample i) - ∑ i ∈ Finset.range l, sample i := by
   have he : Finset.range (h + 1) \ Finset.range l = Finset.Icc l h := by
     ext i
     simp only [Finset.mem_sdiff, Finset.mem_range, Finset.mem_Icc, not_lt, Nat.lt_succ_iff]
     exact and_comm
   rw [← he, eq_sub_iff_add_eq]
   exact Finset.sum_sdiff (Finset.range_mono hl)
+
+/-- Recover a signed coefficient from the packed square with just two
+prefix sum queries. Each ordered pair contributes the same offset square,
+and the two linear offset terms agree by the exchange of its factors. -/
+theorem signed_conv_from_packed_prefix (sample : ℕ → ℤ) {B M n k : ℕ} {offset : ℤ}
+    (hk : k < 2 * n + 1) (hB : (n + 1) * M ^ 2 < B) (hlo : ∀ i < (n + 1), 0 ≤ sample i + offset)
+    (hhi : ∀ i < (n + 1), (sample i + offset).toNat ≤ M) :
+    let packed := ∑ i ∈ Finset.range (n + 1), (sample i + offset).toNat * B ^ i
+    let l := k - n
+    let h := min k n + 1
+    (∑ i ∈ Finset.Icc (k - n) (min k n), sample i * sample (k - i)) =
+      ((packed ^ 2 / B ^ k % B : ℕ) : ℤ) -
+        (2 * offset * ((∑ i ∈ Finset.range h, sample i) - ∑ i ∈ Finset.range l, sample i) +
+          ((h - l : ℕ) : ℤ) * offset ^ 2) := by
+  have hl : k - n ≤ min k n + 1 := by
+    refine (le_min (Nat.sub_le _ _) ?_).trans (Nat.le_succ _)
+    apply Nat.sub_le_of_le_add
+    exact (Nat.le_of_lt_succ hk).trans_eq (Nat.two_mul n)
+  dsimp only
+  rw [signed_conv_from_packed sample hk hB hlo hhi, Finset.sum_add_distrib, ← Finset.mul_sum,
+    Finset.sum_add_distrib, spline_conv_reverse_sum sample n k, spline_sample_sum_prefix sample hl,
+    Finset.sum_const, nsmul_eq_mul, Nat.card_Icc]
+  ring
+
+/-- Unpack the signed convolution from the square of an offset sample
+encoding. The two offset cross terms are removed by an integer sum. -/
+theorem spline_conv_from_packed {B M k : ℕ} {offset : ℤ} (hk : k < 72319) (hB : 36160 * M ^ 2 < B)
+    (hlo : ∀ i < 36160, 0 ≤ splineSample i + offset)
+    (hhi : ∀ i < 36160, (splineSample i + offset).toNat ≤ M) :
+    let packed := ∑ i ∈ Finset.range 36160, (splineSample i + offset).toNat * B ^ i
+    splineConvCoeff k =
+      ((packed ^ 2 / B ^ k % B : ℕ) : ℤ) -
+        ∑ i ∈ Finset.Icc (k - 36159) (min k 36159),
+          (offset * (splineSample i + splineSample (k - i)) + offset ^ 2) := by
+  exact signed_conv_from_packed splineSample (n := 36159) hk hB hlo hhi
 
 /-- Recover a signed coefficient from the packed square with just two
 prefix sum queries. Each ordered pair contributes the same offset square,
@@ -335,15 +373,47 @@ theorem spline_conv_from_packed_prefix {B M k : ℕ} {offset : ℤ} (hk : k < 72
         (2 * offset *
             ((∑ i ∈ Finset.range h, splineSample i) - ∑ i ∈ Finset.range l, splineSample i) +
           ((h - l : ℕ) : ℤ) * offset ^ 2) := by
-  have hl : k - 36159 ≤ min k 36159 + 1 := by
-    refine (le_min (Nat.sub_le _ _) ?_).trans (Nat.le_succ _)
-    apply Nat.sub_le_of_le_add
-    exact (Nat.le_of_lt_succ hk).trans (by decide)
-  dsimp only
-  rw [spline_conv_from_packed hk hB hlo hhi, Finset.sum_add_distrib, ← Finset.mul_sum,
-    Finset.sum_add_distrib, spline_conv_reverse_sum, spline_sample_sum_prefix hl, Finset.sum_const,
-    nsmul_eq_mul, Nat.card_Icc]
-  ring
+  exact signed_conv_from_packed_prefix splineSample (n := 36159) hk hB hlo hhi
+
+/-- Decode a refined-grid convolution coefficient from a packed square.
+The two prefix sums cancel the offset terms, and the base bound prevents carries. -/
+theorem refined_conv_from_packed {B M k : ℕ} {offset : ℤ} (hk : k < 578557)
+    (hB : 289279 * M ^ 2 < B) (hlo : ∀ i < 289279, 0 ≤ refinedSplineSample (i + 1) + offset)
+    (hhi : ∀ i < 289279, (refinedSplineSample (i + 1) + offset).toNat ≤ M) :
+    let packed := ∑ i ∈ Finset.range 289279, (refinedSplineSample (i + 1) + offset).toNat * B ^ i
+    let l := k - 289278
+    let h := min k 289278 + 1
+    refinedSplineConvCoeff k =
+      ((packed ^ 2 / B ^ k % B : ℕ) : ℤ) -
+        (2 * offset *
+            ((∑ i ∈ Finset.range h, refinedSplineSample (i + 1)) -
+              ∑ i ∈ Finset.range l, refinedSplineSample (i + 1)) +
+          ((h - l : ℕ) : ℤ) * offset ^ 2) := by
+  rw [refinedSplineConvCoeff]
+  exact
+    signed_conv_from_packed_prefix (fun i ↦ refinedSplineSample (i + 1)) (n := 289278) hk hB hlo hhi
+
+/-- With offset `10^27` and base `2^200`, the refined sample encoding
+is carry-free. Thus the packed formula applies to every interior coefficient. -/
+theorem refined_conv_base200 {k : ℕ} (hk : k < 578557) :
+    let packed :=
+      ∑ i ∈ Finset.range 289279, (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i
+    let l := k - 289278
+    let h := min k 289278 + 1
+    refinedSplineConvCoeff k =
+      ((packed ^ 2 / (2 ^ 200 : ℕ) ^ k % (2 ^ 200) : ℕ) : ℤ) -
+        (2 * 10 ^ 27 *
+            ((∑ i ∈ Finset.range h, refinedSplineSample (i + 1)) -
+              ∑ i ∈ Finset.range l, refinedSplineSample (i + 1)) +
+          ((h - l : ℕ) : ℤ) * (10 ^ 27) ^ 2) := by
+  apply refined_conv_from_packed hk (M := 2 * 10 ^ 27) (by norm_num only)
+  · intro i _
+    exact neg_le_iff_add_nonneg.mp (abs_le.mp (refined_spline_sample_abs_le (i + 1))).1
+  · intro i _
+    apply Int.toNat_le.mpr
+    have h := (abs_le.mp (refined_spline_sample_abs_le (i + 1))).2
+    norm_num only at h ⊢
+    linarith only [h]
 
 /-- Reindex the pair sum by the center node of each triangular hat.
 All terms in a fiber share their weight and sum to the convolution coefficient. -/
@@ -656,6 +726,164 @@ private theorem pack_spline_digits_append (B m n : ℕ) (d : ℕ → ℕ) :
   intro i _
   rw [pow_add]
   ac_rfl
+
+/-- Pack base-`2^w` digits in a balanced tree. Leaves use Horner
+evaluation, and each internal node shifts its upper half as one block. -/
+private def packSplineTree (w : ℕ) : ℕ → ℕ → (ℕ → ℕ) → ℕ
+  | 0, n, digit => packSplineDigits (2 ^ w) n digit
+  | fuel + 1, n, digit =>
+    let m := n / 2
+    packSplineTree w fuel m digit +
+      (packSplineTree w fuel (n - m) (fun i ↦ digit (m + i)) <<< (w * m))
+
+/-- Balanced packing preserves the little-endian digit representation. -/
+private theorem pack_spline_tree_eq (w fuel n : ℕ) (digit : ℕ → ℕ) :
+    packSplineTree w fuel n digit = packSplineDigits (2 ^ w) n digit := by
+  induction fuel generalizing n digit with
+  | zero => rfl
+  | succ fuel ih =>
+    let m := n / 2
+    have hm : m ≤ n := Nat.div_le_self _ _
+    rw [packSplineTree]
+    change
+      packSplineTree w fuel m digit +
+          (packSplineTree w fuel (n - m) (fun i ↦ digit (m + i)) <<< (w * m)) =
+        _
+    rw [ih, ih, Nat.shiftLeft_eq, pow_mul]
+    rw [mul_comm (packSplineDigits (2 ^ w) (n - m) _), ← pack_spline_digits_append,
+      Nat.add_sub_of_le hm]
+
+/-- Encode the fixed refined grid with the certified 200-bit digits.
+Twelve tree levels keep the Horner blocks short. -/
+@[irreducible]
+private def refinedPackedWord : ℕ :=
+  packSplineTree 200 12 289279 (fun i ↦ (refinedSplineCachedSample i + 10 ^ 27).toNat)
+
+/-- The executable word encodes exactly the declared refined sample sequence. -/
+private theorem refined_packed_word_eq :
+    refinedPackedWord =
+      ∑ i ∈ Finset.range 289279,
+        (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i := by
+  unfold refinedPackedWord
+  exact
+    (pack_spline_tree_eq _ _ _ _).trans
+      ((pack_spline_digits_eq _ _ _).trans
+        (Finset.sum_congr rfl
+          (fun i hi ↦ by rw [refined_spline_cached_sample_eq (Finset.mem_range.mp hi)])))
+
+/-- Append the sum of the first `i + 1` samples to the prefix table. -/
+private def pushRefinedTotal (totals : Array ℤ) (i : ℕ) : Array ℤ :=
+  totals.push (totals[i]?.getD 0 + refinedSplineCachedSample i)
+
+/-- Cache the sample prefix sums, including the empty sum at index zero. -/
+private def refinedPrefixTotals (n : ℕ) : Array ℤ :=
+  (List.range n).foldl pushRefinedTotal #[0]
+
+/-- A prefix table extends by one new sum when one sample is processed. -/
+private theorem refined_prefix_totals_succ (n : ℕ) :
+    refinedPrefixTotals (n + 1) = pushRefinedTotal (refinedPrefixTotals n) n := by
+  rw [refinedPrefixTotals, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+  rfl
+
+/-- Each prefix length from zero to `n` is stored in the table. -/
+private theorem refined_prefix_totals_size (n : ℕ) : (refinedPrefixTotals n).size = n + 1 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [refined_prefix_totals_succ, pushRefinedTotal, Array.size_push, ih]
+
+/-- Read a prefix sum from the table. The result agrees with the sum of
+the mathematical samples up to that prefix length. -/
+private theorem refined_prefix_totals_get {n i : ℕ} (hn : n ≤ 289279) (hi : i ≤ n) :
+    (refinedPrefixTotals n)[i]? = some (∑ j ∈ Finset.range i, refinedSplineSample (j + 1)) := by
+  induction n generalizing i with
+  | zero =>
+    rw [Nat.le_zero.mp hi, Finset.sum_range_zero]
+    rfl
+  | succ n ih =>
+    have hn' : n ≤ 289279 := (Nat.le_succ n).trans hn
+    rw [refined_prefix_totals_succ, pushRefinedTotal, Array.getElem?_push,
+      refined_prefix_totals_size]
+    rcases lt_or_eq_of_le hi with hl | rfl
+    · rw [ite_eq_right hl.ne, ih hn' (Nat.le_of_lt_succ hl)]
+    · rw [ite_eq_left rfl, ih hn' le_rfl,
+        refined_spline_cached_sample_eq ((Nat.lt_succ_self n).trans_le hn), Option.getD_some,
+        Finset.sum_range_succ]
+
+/-- The shared packed square, computed once before extracting its digits. -/
+@[irreducible]
+private def refinedPackedSquare : { n : ℕ // n = refinedPackedWord ^ 2 } :=
+  ⟨_, rfl⟩
+
+/-- The executable square equals the square of the packed digit sum. -/
+private theorem refined_packed_square_eq :
+    refinedPackedSquare.val =
+      (∑ i ∈ Finset.range 289279,
+          (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i) ^
+        2 := by
+  exact refinedPackedSquare.property.trans (congrArg (fun n : ℕ ↦ n ^ 2) refined_packed_word_eq)
+
+/-- Look up a partial sum in the one-pass table. -/
+@[irreducible]
+private def refinedPrefixSum (i : ℕ) : ℤ :=
+  (refinedPrefixTotals 289279)[i]?.getD 0
+
+/-- Each in-range partial sum agrees with the specification. -/
+private theorem refined_prefix_sum_eq {i : ℕ} (hi : i ≤ 289279) :
+    refinedPrefixSum i = ∑ j ∈ Finset.range i, refinedSplineSample (j + 1) := by
+  unfold refinedPrefixSum
+  exact congrArg (fun a : Option ℤ ↦ a.getD 0) (refined_prefix_totals_get le_rfl hi)
+
+/-- Read an interior convolution coefficient with one digit extraction
+and two prefix lookups. Out-of-range indices have value zero. -/
+def refinedSplinePackedCoeff (k : ℕ) : ℤ :=
+  if k < 578557 then
+    let l := k - 289278
+    let h := min k 289278 + 1
+    let digit : ℕ := (refinedPackedSquare.val >>> (200 * k)) &&& (2 ^ 200 - 1)
+    (digit : ℤ) -
+      (2 * 10 ^ 27 * (refinedPrefixSum h - refinedPrefixSum l) + ((h - l : ℕ) : ℤ) * (10 ^ 27) ^ 2)
+  else 0
+
+/-- The executable extraction agrees with the signed convolution
+throughout the entire grid of interior coefficients. -/
+theorem refined_spline_packed_coeff_eq {k : ℕ} (hk : k < 578557) :
+    refinedSplinePackedCoeff k = refinedSplineConvCoeff k := by
+  have hh : min k 289278 + 1 ≤ 289279 := Nat.succ_le_succ (min_le_right _ _)
+  have hl : k - 289278 ≤ 289279 := Nat.sub_le_of_le_add ((Nat.le_of_lt_succ hk).trans (by decide))
+  have h := refined_conv_base200 hk
+  dsimp only at h
+  rw [← refined_packed_square_eq, ← refined_prefix_sum_eq hh, ← refined_prefix_sum_eq hl] at h
+  rw [refinedSplinePackedCoeff, ite_eq_left hk, Nat.and_two_pow_sub_one_eq_mod,
+    Nat.shiftRight_eq_div_pow, pow_mul]
+  exact h.symm
+
+/-- Both the packed and direct convolutions vanish past the final digit. -/
+theorem refined_spline_packed_eq (k : ℕ) :
+    refinedSplinePackedCoeff k = refinedSplineConvCoeff k := by
+  by_cases hk : k < 578557
+  · exact refined_spline_packed_coeff_eq hk
+  · have h : min k 289278 < k - 289278 :=
+      (min_le_right _ _).trans_lt
+        ((Nat.lt_sub_iff_add_lt).mpr
+          (lt_of_lt_of_le (by decide : 289278 + 289278 < 578557) (Nat.le_of_not_gt hk)))
+    rw [refinedSplinePackedCoeff, ite_eq_right hk, refinedSplineConvCoeff,
+      Finset.Icc_eq_empty_of_lt h, Finset.sum_empty]
+
+/-- Compute the four cell controls using the shared packed square. -/
+def refinedSplinePackedControls (j : ℕ) : ℤ × ℤ × ℤ × ℤ :=
+  let coeff (i : ℕ) := if i < 3 then 0 else refinedSplinePackedCoeff (i - 3)
+  let u := coeff j
+  let v := coeff (j + 1)
+  let w := coeff (j + 2)
+  let z := coeff (j + 3)
+  (u + 4 * v + w, 4 * v + 2 * w, 2 * v + 4 * w, v + 4 * w + z)
+
+/-- Packed evaluation returns the exact Bernstein controls of every cell,
+including the leading and trailing zero padding. -/
+theorem refined_spline_packed_controls_eq (j : ℕ) :
+    refinedSplinePackedControls j = refinedSplineControls j := by
+  rw [refined_spline_controls_eq]
+  simp only [refinedSplinePackedControls, refined_spline_packed_eq]
 
 /-- Replace the cached digits by the mathematical samples in the packed word. -/
 private theorem spline_packed_samples_eq (B : ℕ) (offset : ℤ) :

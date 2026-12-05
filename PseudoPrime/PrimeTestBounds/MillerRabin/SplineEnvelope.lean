@@ -9,10 +9,12 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPairCharacterData
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleCharacters
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangleZeroMass
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-! # Lower interpolation envelope for a signed spline prime sum -/
 
@@ -139,5 +141,312 @@ theorem spline_ukt_prime_sum_lower {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero
       ⟨spline_pair_trace_one hn ho hu hprod hp hq hr hpass (hM m hm) hle,
         heq _ (sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr (hM m hm)) hle))⟩
   · exact fun m _ hlt ↦ hcell _ (sub_neg.mpr (Real.log_lt_log hX hlt))
+
+/-- The cubic Bernstein evaluator, with controls ordered from left to right. -/
+noncomputable def cubicBernstein (a b c d x : ℝ) : ℝ :=
+  (1 - x) ^ 3 * a + 3 * x * (1 - x) ^ 2 * b + 3 * x ^ 2 * (1 - x) * c + x ^ 3 * d
+
+/-- The blossom of a cubic: the symmetric, separately affine extension
+of its Bernstein evaluator to three arguments. -/
+noncomputable def cubicBlossom (a b c d x y z : ℝ) : ℝ :=
+  (1 - x) * (1 - y) * (1 - z) * a +
+    (x * (1 - y) * (1 - z) + (1 - x) * y * (1 - z) + (1 - x) * (1 - y) * z) * b +
+    (x * y * (1 - z) + x * (1 - y) * z + (1 - x) * y * z) * c +
+    x * y * z * d
+
+/-- Restricting a cubic to the segment from `x` to `y` gives four controls
+obtained by evaluating the blossom at triples of the segment endpoints. -/
+theorem cubic_bernstein_restrict (a b c d x y t : ℝ) :
+    cubicBernstein a b c d ((1 - t) * x + t * y) =
+      cubicBernstein (cubicBlossom a b c d x x x) (cubicBlossom a b c d x x y)
+        (cubicBlossom a b c d x y y) (cubicBlossom a b c d y y y) t := by
+  unfold cubicBernstein cubicBlossom
+  ring
+
+/-- The negative-side control transformation takes the smaller of the
+two linear bounds required by the three-character test. -/
+noncomputable def splineLowerControl (a : ℝ) : ℝ :=
+  min a (-a / 3)
+
+/-- A positive linear combination of clipped controls lies below the
+clipped linear combination. This applies to both cubic evaluation and
+restriction to a subinterval. -/
+private theorem spline_lower_controls {a b c d p q r s : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hr : 0 ≤ r)
+    (hs : 0 ≤ s) :
+    p * splineLowerControl a + q * splineLowerControl b + r * splineLowerControl c +
+        s * splineLowerControl d ≤
+      splineLowerControl (p * a + q * b + r * c + s * d) := by
+  apply le_min
+  · exact
+      add_le_add
+        (add_le_add
+          (add_le_add (mul_le_mul_of_nonneg_left (min_le_left _ _) hp)
+            (mul_le_mul_of_nonneg_left (min_le_left _ _) hq))
+          (mul_le_mul_of_nonneg_left (min_le_left _ _) hr))
+        (mul_le_mul_of_nonneg_left (min_le_left _ _) hs)
+  · have ha := mul_le_mul_of_nonneg_left (min_le_right a (-a / 3)) hp
+    have hb := mul_le_mul_of_nonneg_left (min_le_right b (-b / 3)) hq
+    have hc := mul_le_mul_of_nonneg_left (min_le_right c (-c / 3)) hr
+    have hd := mul_le_mul_of_nonneg_left (min_le_right d (-d / 3)) hs
+    change _ ≤ -_ / 3
+    dsimp only [splineLowerControl]
+    linarith only [ha, hb, hc, hd]
+
+/-- Bernstein clipping bounds the cubic by both required linear bounds
+on the entire cell. -/
+theorem cubic_bernstein_lower (a b c d t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+        (splineLowerControl d) t ≤
+      splineLowerControl (cubicBernstein a b c d t) :=
+  spline_lower_controls (pow_nonneg (sub_nonneg.mpr ht.2) _)
+    (mul_nonneg (mul_nonneg (by norm_num only) ht.1) (sq_nonneg _))
+    (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) (sub_nonneg.mpr ht.2))
+    (pow_nonneg ht.1 _)
+
+/-- Clipping after blossom evaluation improves on evaluating the
+blossom with clipped controls, for arguments in the unit interval. -/
+private theorem cubic_blossom_lower (a b c d x y z : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1)
+    (hy : y ∈ Set.Icc (0 : ℝ) 1) (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+    cubicBlossom (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+        (splineLowerControl d) x y z ≤
+      splineLowerControl (cubicBlossom a b c d x y z) := by
+  have X := sub_nonneg.mpr hx.2
+  have Y := sub_nonneg.mpr hy.2
+  have Z := sub_nonneg.mpr hz.2
+  exact
+    spline_lower_controls (mul_nonneg (mul_nonneg X Y) Z)
+      (add_nonneg (add_nonneg (mul_nonneg (mul_nonneg hx.1 Y) Z) (mul_nonneg (mul_nonneg X hy.1) Z))
+        (mul_nonneg (mul_nonneg X Y) hz.1))
+      (add_nonneg
+        (add_nonneg (mul_nonneg (mul_nonneg hx.1 hy.1) Z) (mul_nonneg (mul_nonneg hx.1 Y) hz.1))
+        (mul_nonneg (mul_nonneg X hy.1) hz.1))
+      (mul_nonneg (mul_nonneg hx.1 hy.1) hz.1)
+
+/-- On a refined cell, clipping its four new Bernstein controls gives
+a lower envelope at least as large as clipping on the original cell,
+and it still satisfies both required upper bounds. -/
+theorem cubic_bernstein_refined_lower (a b c d x y t : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1)
+    (hy : y ∈ Set.Icc (0 : ℝ) 1) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    let F := cubicBernstein a b c d ((1 - t) * x + t * y)
+    let H :=
+      cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+        (splineLowerControl d) ((1 - t) * x + t * y)
+    let K :=
+      cubicBernstein (splineLowerControl (cubicBlossom a b c d x x x))
+        (splineLowerControl (cubicBlossom a b c d x x y))
+        (splineLowerControl (cubicBlossom a b c d x y y))
+        (splineLowerControl (cubicBlossom a b c d y y y)) t
+    H ≤ K ∧ K ≤ splineLowerControl F := by
+  dsimp only
+  constructor
+  · rw [cubic_bernstein_restrict]
+    unfold cubicBernstein
+    exact
+      add_le_add
+        (add_le_add
+          (add_le_add
+            (mul_le_mul_of_nonneg_left (cubic_blossom_lower a b c d x x x hx hx hx)
+              (pow_nonneg (sub_nonneg.mpr ht.2) _))
+            (mul_le_mul_of_nonneg_left (cubic_blossom_lower a b c d x x y hx hx hy)
+              (mul_nonneg (mul_nonneg (by norm_num only) ht.1) (sq_nonneg _))))
+          (mul_le_mul_of_nonneg_left (cubic_blossom_lower a b c d x y y hx hy hy)
+            (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) (sub_nonneg.mpr ht.2))))
+        (mul_le_mul_of_nonneg_left (cubic_blossom_lower a b c d y y y hy hy hy) (pow_nonneg ht.1 _))
+  · rw [cubic_bernstein_restrict]
+    exact cubic_bernstein_lower _ _ _ _ t ht
+
+/-- The refined negative-side cubic is a pointwise lower bound for the
+signed spline value for every admissible three-character trace. -/
+theorem cubic_bernstein_refined_trace (a b c d x y t T : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1)
+    (hy : y ∈ Set.Icc (0 : ℝ) 1) (ht : t ∈ Set.Icc (0 : ℝ) 1) (hlo : -1 / 3 ≤ T) (hhi : T ≤ 1) :
+    cubicBernstein (splineLowerControl (cubicBlossom a b c d x x x))
+        (splineLowerControl (cubicBlossom a b c d x x y))
+        (splineLowerControl (cubicBlossom a b c d x y y))
+        (splineLowerControl (cubicBlossom a b c d y y y)) t ≤
+      T * cubicBernstein a b c d ((1 - t) * x + t * y) := by
+  exact
+    (cubic_bernstein_refined_lower a b c d x y t hx hy ht).2.trans (spline_knot_envelope_le hlo hhi)
+
+/-- All four cubic Bernstein basis functions have integral one quarter
+on the unit interval. -/
+theorem integral_cubic_bernstein (a b c d : ℝ) :
+    (∫ t in (0 : ℝ)..1, cubicBernstein a b c d t) = (a + b + c + d) / 4 := by
+  let F (t : ℝ) :=
+    a * t + (3 * b - 3 * a) * t ^ 2 / 2 + (3 * a - 6 * b + 3 * c) * t ^ 3 / 3 +
+      (d - a + 3 * b - 3 * c) * t ^ 4 / 4
+  have hd (t : ℝ) : HasDerivAt F (cubicBernstein a b c d t) t := by
+    have h :=
+      (((hasDerivAt_id t).const_mul a).add
+            ((((hasDerivAt_id t).pow 2).const_mul (3 * b - 3 * a)).div_const 2)).add
+        ((((hasDerivAt_id t).pow 3).const_mul (3 * a - 6 * b + 3 * c)).div_const 3)
+    have h' := h.add ((((hasDerivAt_id t).pow 4).const_mul (d - a + 3 * b - 3 * c)).div_const 4)
+    change HasDerivAt F _ t at h'
+    convert h' using 1
+    simp only [cubicBernstein, id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]
+    ring
+  have hc : Continuous (cubicBernstein a b c d) := by
+    unfold cubicBernstein
+    fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hd t) (hc.intervalIntegrable _ _)]
+  dsimp only [F]
+  ring
+
+/-- A nonnegative Bernstein coefficient increment gives a weighted
+integral gain of at least the sum of the increments times one quarter
+of any nonnegative lower bound for the weight on the cell. -/
+theorem cubic_bernstein_integral_gain (a b c d A B C D : ℝ) (w : ℝ → ℝ) (hw : Continuous w) {m : ℝ}
+    (hm : ∀ t ∈ Set.Icc (0 : ℝ) 1, m ≤ w t) (ha : a ≤ A) (hb : b ≤ B) (hc : c ≤ C) (hd : d ≤ D) :
+    m * ((A - a) + (B - b) + (C - c) + (D - d)) / 4 ≤
+      ∫ t in (0 : ℝ)..1, w t * (cubicBernstein A B C D t - cubicBernstein a b c d t) := by
+  let p := cubicBernstein (A - a) (B - b) (C - c) (D - d)
+  have he (t : ℝ) : p t = cubicBernstein A B C D t - cubicBernstein a b c d t := by
+    unfold p cubicBernstein
+    ring
+  have hp : Continuous p := by
+    unfold p cubicBernstein
+    fun_prop
+  have hpos (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : 0 ≤ p t := by
+    have h₀ := sub_nonneg.mpr ht.2
+    unfold p cubicBernstein
+    exact
+      add_nonneg
+        (add_nonneg
+          (add_nonneg (mul_nonneg (pow_nonneg h₀ _) (sub_nonneg.mpr ha))
+            (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) ht.1) (sq_nonneg _))
+              (sub_nonneg.mpr hb)))
+          (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) h₀)
+            (sub_nonneg.mpr hc)))
+        (mul_nonneg (pow_nonneg ht.1 _) (sub_nonneg.mpr hd))
+  have hi :=
+    intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) zero_le_one
+      ((continuous_const.mul hp).intervalIntegrable 0 1) ((hw.mul hp).intervalIntegrable 0 1)
+      (fun t ht ↦ mul_le_mul_of_nonneg_right (hm t ht) (hpos t ht))
+  change (∫ t in (0 : ℝ)..1, m * p t) ≤ ∫ t in (0 : ℝ)..1, w t * p t at hi
+  rw [intervalIntegral.integral_const_mul] at hi
+  change m * (∫ t in (0 : ℝ)..1, cubicBernstein (A - a) (B - b) (C - c) (D - d) t) ≤ _ at hi
+  rw [integral_cubic_bernstein, ← mul_div_assoc] at hi
+  simpa only [he] using hi
+
+/-- On a refined cell, each control increment contributes its quarter
+share times a lower bound for the cell weight. The integration variable
+is normalized to the unit interval. -/
+theorem cubic_bernstein_refined_gain (a b c d x y : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1)
+    (hy : y ∈ Set.Icc (0 : ℝ) 1) (w : ℝ → ℝ) (hw : Continuous w) {m : ℝ}
+    (hm : ∀ t ∈ Set.Icc (0 : ℝ) 1, m ≤ w t) :
+    let old (p q r : ℝ) :=
+      cubicBlossom (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+        (splineLowerControl d) p q r
+    let new (p q r : ℝ) := splineLowerControl (cubicBlossom a b c d p q r)
+    let Δ (p q r : ℝ) := new p q r - old p q r
+    m * (Δ x x x + Δ x x y + Δ x y y + Δ y y y) / 4 ≤
+      ∫ t in (0 : ℝ)..1,
+        w t *
+          (cubicBernstein (new x x x) (new x x y) (new x y y) (new y y y) t -
+            cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+              (splineLowerControl d) ((1 - t) * x + t * y)) := by
+  intro old new Δ
+  simp_rw [cubic_bernstein_restrict (splineLowerControl a) (splineLowerControl b)
+      (splineLowerControl c) (splineLowerControl d) x y]
+  exact
+    cubic_bernstein_integral_gain _ _ _ _ _ _ _ _ w hw hm
+      (cubic_blossom_lower a b c d x x x hx hx hx) (cubic_blossom_lower a b c d x x y hx hx hy)
+      (cubic_blossom_lower a b c d x y y hx hy hy) (cubic_blossom_lower a b c d y y y hy hy hy)
+
+/-- Clip a rational control using the bounds imposed by the three-character trace. -/
+private def ratLowerControl (a : ℚ) : ℚ :=
+  min a (-a / 3)
+
+/-- The rational clipping operation computes the corresponding real control. -/
+private theorem rat_lower_control_cast (a : ℚ) :
+    (ratLowerControl a : ℝ) = splineLowerControl (a : ℝ) := by
+  simp only [ratLowerControl, splineLowerControl, Rat.cast_min, Rat.cast_div, Rat.cast_neg,
+    Rat.cast_ofNat]
+
+/-- Evaluate the real cubic blossom using exact rational arithmetic. -/
+private def ratCubicBlossom (a b c d x y z : ℚ) : ℚ :=
+  (1 - x) * (1 - y) * (1 - z) * a +
+    (x * (1 - y) * (1 - z) + (1 - x) * y * (1 - z) + (1 - x) * (1 - y) * z) * b +
+    (x * y * (1 - z) + x * (1 - y) * z + (1 - x) * y * z) * c +
+    x * y * z * d
+
+/-- Casting the rational blossom gives the real blossom. -/
+private theorem rat_cubic_blossom_cast (a b c d x y z : ℚ) :
+    (ratCubicBlossom a b c d x y z : ℝ) = cubicBlossom a b c d x y z := by
+  simp only [ratCubicBlossom, cubicBlossom, Rat.cast_add, Rat.cast_sub, Rat.cast_mul, Rat.cast_one]
+
+/-- The sum of the four changes in clipping controls after restriction
+to the subcell with endpoints `x` and `y`. All arithmetic is rational. -/
+def cubicRefinementGain (a b c d x y : ℚ) : ℚ :=
+  let delta (p q r : ℚ) :=
+    ratLowerControl (ratCubicBlossom a b c d p q r) -
+      ratCubicBlossom (ratLowerControl a) (ratLowerControl b) (ratLowerControl c)
+        (ratLowerControl d) p q r
+  delta x x x + delta x x y + delta x y y + delta y y y
+
+/-- The exact rational gain computes the control sum in the weighted
+integral estimate on a normalized subcell. -/
+theorem cubic_refinement_rat_integral (a b c d x y : ℚ) (hx : (x : ℝ) ∈ Set.Icc (0 : ℝ) 1)
+    (hy : (y : ℝ) ∈ Set.Icc (0 : ℝ) 1) (w : ℝ → ℝ) (hw : Continuous w) {m : ℝ}
+    (hm : ∀ t ∈ Set.Icc (0 : ℝ) 1, m ≤ w t) :
+    let H (t : ℝ) :=
+      cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+        (splineLowerControl d) ((1 - t) * (x : ℝ) + t * (y : ℝ))
+    let K (t : ℝ) :=
+      cubicBernstein (splineLowerControl (cubicBlossom a b c d x x x))
+        (splineLowerControl (cubicBlossom a b c d x x y))
+        (splineLowerControl (cubicBlossom a b c d x y y))
+        (splineLowerControl (cubicBlossom a b c d y y y)) t
+    m * (cubicRefinementGain a b c d x y : ℝ) / 4 ≤ ∫ t in (0 : ℝ)..1, w t * (K t - H t) := by
+  simpa only [cubicRefinementGain, Rat.cast_add, Rat.cast_sub, rat_lower_control_cast,
+    rat_cubic_blossom_cast] using cubic_bernstein_refined_gain a b c d x y hx hy w hw hm
+
+/-- The first `n` terms of the exponential series at a rational point.
+At nonnegative inputs this gives a rational lower bound for the weight. -/
+def splineExpTaylor (v : ℚ) (n : ℕ) : ℚ :=
+  ∑ i ∈ Finset.range n, v ^ i / (i.factorial : ℚ)
+
+/-- Nonnegativity of the remaining terms gives a lower bound for the
+real exponential without any approximation to a transcendental value. -/
+theorem spline_exp_taylor_le {v : ℚ} (hv : 0 ≤ v) (n : ℕ) :
+    (splineExpTaylor v n : ℝ) ≤ Real.exp v := by
+  simpa only [splineExpTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast] using
+    (Real.sum_le_exp_of_nonneg ((Rat.cast_nonneg (K := ℝ)).mpr hv) n)
+
+/-- On a unit subcell, the rational exponential series at its lower
+exponent bounds the weight everywhere, so it can multiply the
+rational control gain in the integral estimate. -/
+theorem cubic_refinement_exp_integral (a b c d x y u v : ℚ) (n : ℕ)
+    (hx : (x : ℝ) ∈ Set.Icc (0 : ℝ) 1) (hy : (y : ℝ) ∈ Set.Icc (0 : ℝ) 1) (hv : 0 ≤ v)
+    (hvu : v ≤ u) :
+    let H (t : ℝ) :=
+      cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+        (splineLowerControl d) ((1 - t) * (x : ℝ) + t * (y : ℝ))
+    let K (t : ℝ) :=
+      cubicBernstein (splineLowerControl (cubicBlossom a b c d x x x))
+        (splineLowerControl (cubicBlossom a b c d x x y))
+        (splineLowerControl (cubicBlossom a b c d x y y))
+        (splineLowerControl (cubicBlossom a b c d y y y)) t
+    ((splineExpTaylor v n * cubicRefinementGain a b c d x y / 4 : ℚ) : ℝ) ≤
+      ∫ t in (0 : ℝ)..1, Real.exp ((1 - t) * (u : ℝ) + t * (v : ℝ)) * (K t - H t) := by
+  have hw : Continuous (fun t : ℝ ↦ Real.exp ((1 - t) * (u : ℝ) + t * (v : ℝ))) := by fun_prop
+  have hm (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    (splineExpTaylor v n : ℝ) ≤ Real.exp ((1 - t) * (u : ℝ) + t * (v : ℝ)) := by
+    have he := mul_nonneg (sub_nonneg.mpr ht.2) (sub_nonneg.mpr ((Rat.cast_le (K := ℝ)).mpr hvu))
+    exact (spline_exp_taylor_le hv n).trans (Real.exp_le_exp.mpr (by nlinarith only [he]))
+  simpa only [Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat] using
+    cubic_refinement_rat_integral a b c d x y hx hy _ hw hm
+
+/-- A negative grid cell ends at `-13/2 + (j+1)/10240`.
+The Taylor sum at that endpoint bounds the exponential weight at every
+point of the cell, including all dyadic subcells. -/
+theorem refined_cell_exp_weight {j : ℕ} (hj : j < 66560) {t : ℝ} (ht : t ≤ 1) :
+    (splineExpTaylor (13 / 4 - ((j : ℚ) + 1) / 20480) 31 : ℝ) ≤
+      Real.exp (-((-13 / 2 : ℝ) + ((j : ℝ) + t) / 10240) / 2) := by
+  have hj' : (j : ℚ) + 1 ≤ 66560 := by exact_mod_cast Nat.succ_le_of_lt hj
+  have hv : (0 : ℚ) ≤ 13 / 4 - ((j : ℚ) + 1) / 20480 := by linarith only [hj']
+  refine (spline_exp_taylor_le hv 31).trans (Real.exp_le_exp.mpr ?_)
+  simp only [Rat.cast_sub, Rat.cast_add, Rat.cast_natCast, Rat.cast_div, Rat.cast_ofNat,
+    Rat.cast_one]
+  linarith only [ht]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
