@@ -1,0 +1,82 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineTranslation
+import PseudoPrime.Analysis.ExponentialTaylorCertificates
+import all PseudoPrime.Analysis.ExponentialTaylorCertificates
+import Mathlib.Tactic.Linarith
+
+/-! # Rational comparison for the translated refined mass -/
+
+public section
+
+namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- A five-term reciprocal Taylor bound at half the selected shift gives
+the rational exponential factor used in the mass comparison. -/
+private theorem refined_shift_exp_lower :
+    (0.99999922500030031242241928 : ℝ) ≤ Real.exp (-(155 / 10 ^ 8) / 2) := by
+  have h := PseudoPrime.Analysis.gamma_exp_taylor_lower_valid
+    (t := 155 / (2 * 10 ^ 8)) (n := 5) (by norm_num only) (by norm_num only)
+  have hq : PseudoPrime.Analysis.gammaExpTaylorLower (155 / (2 * 10 ^ 8)) 5 =
+      2048000000000000000000000000000000000000 / 2048001587200615040158885364117376209717 := by
+    decide +kernel
+  rw [hq] at h
+  have he : -((155 / (2 * 10 ^ 8) : ℚ) : ℝ) = -(155 / 10 ^ 8) / 2 := by norm_num only
+  rw [he] at h
+  exact (show (0.99999922500030031242241928 : ℝ) ≤
+    ((2048000000000000000000000000000000000000 /
+      2048001587200615040158885364117376209717 : ℚ) : ℝ) by norm_num only).trans h
+
+/-- Given the exact boundary controls, an upper bound on the squared norm
+and the unshifted mass lower bound from the appendix, the selected shift
+gives the required translated mass ratio. The numerical comparison uses
+only rational inequalities and the certified exponential lower bound. -/
+theorem refined_translated_ratio_lower {N : ℝ} (hN : 0 ≤ N)
+    (hNmax : N ≤ 2.136181259672741)
+    (hcontrols : refinedSplineControls 66559 =
+      (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+        63137337658093746726095595679475616, 63139153392409262845109844402159978))
+    (hbase : 1.28285503593114652655 * N ≤
+      splineTranslatedMass
+        (fun u ↦ ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)) (-13 / 2) 50 0) :
+    1.2828550359318288975508 * N <
+      splineTranslatedMass
+        (fun u ↦ ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v))
+        (-13 / 2) 50 (155 / 10 ^ 8) := by
+  let e : ℝ := 155 / 10 ^ 8
+  let w : ℝ := 0.99999922500030031242241928
+  let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
+  let M : ℝ := 5447234946579561102899869800423
+  let A : ℝ := 63139153392409262845109844402159978 / q
+  let B : ℝ := 10240 * M / q
+  let G : ℝ := (4 * A * e - 2 * B * e ^ 2 + A * e ^ 2 - (2 / 3) * B * e ^ 3) / 3
+  let C₀ : ℝ := 1.28285503593114652655
+  let C₁ : ℝ := 1.2828550359318288975508
+  have ht := refined_translated_mass_lower (e := e) (M := M)
+    (by norm_num only [e]) (by norm_num only [e]) (by norm_num only [M])
+  rw [hcontrols] at ht
+  dsimp only at ht
+  have hshift := ht (by norm_num only [M]) (by norm_num only [M])
+    (by norm_num only [M]) (by norm_num only [M, e])
+  have hc : 0 ≤ C₁ - w * C₀ := by norm_num only [C₁, w, C₀]
+  have hr := mul_le_mul_of_nonneg_left hNmax hc
+  have hcheck : (C₁ - w * C₀) * 2.136181259672741 < w * G := by
+    norm_num only [C₁, C₀, w, G, A, B, M, q, e]
+  have hpos : 0 ≤ C₀ * N + G :=
+    add_nonneg (mul_nonneg (by norm_num only [C₀]) hN)
+      (by norm_num only [G, A, B, M, q, e])
+  calc
+    C₁ * N = (C₁ - w * C₀) * N + w * C₀ * N := by ring
+    _ < w * G + w * C₀ * N := add_lt_add_left (hr.trans_lt hcheck) _
+    _ = w * (C₀ * N + G) := by ring
+    _ ≤ Real.exp (-e / 2) * (C₀ * N + G) :=
+      mul_le_mul_of_nonneg_right refined_shift_exp_lower hpos
+    _ ≤ _ := (mul_le_mul_of_nonneg_left (add_le_add_left hbase G) (Real.exp_pos _).le).trans hshift
+
+end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -10,6 +10,11 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineConvolution
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineBaseMass
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineBaseMass
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineTranslation
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplinePrefixConvolution
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineZetaTest
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
@@ -530,8 +535,10 @@ private def refinedGainCells : List ℕ :=
 
 /-- Sum the scaled control improvements over the 128 dyadic subcells,
 weighted by the rational exponential bound at the parent cell's right endpoint. -/
-private def refinedCellGain (j : ℕ) : ℚ :=
-  let (a, b, c, d) := refinedSplinePackedControls j
+private def refinedCellGain : ℕ → ℚ :=
+  let controls := refinedPrefixControls 66560
+  fun j ↦
+  let (a, b, c, d) := controls j
   let gain :=
     ((List.range 128).map
         (fun i : ℕ ↦ cubicRefinementGain a b c d ((i : ℚ) / 128) (((i : ℚ) + 1) / 128))).sum
@@ -559,6 +566,149 @@ private noncomputable def refinedSubcellIntegral (j i : ℕ) : ℝ :=
   ∫ t in (0 : ℝ)..1,
     Real.exp (-((-13 / 2 : ℝ) + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240) / 2) * (K t - H t)
 
+/-- The clipped self-convolution exceeds the refined cubic lower envelope
+on each negative-side subcell. Both sides use the integer control scale. -/
+theorem refined_subcell_clip_le {j i : ℕ} (hj : j < 66560) (hi : i < 128) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    let x : ℝ := (i : ℝ) / 128
+    let y : ℝ := ((i : ℝ) + 1) / 128
+    let u : ℝ := -13 / 2 + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240
+    let (a, b, c, d) := refinedSplineControls j
+    cubicBernstein (splineLowerControl (cubicBlossom a b c d x x x))
+        (splineLowerControl (cubicBlossom a b c d x x y))
+        (splineLowerControl (cubicBlossom a b c d x y y))
+        (splineLowerControl (cubicBlossom a b c d y y y)) t ≤
+      (6 * 10240 * (10 ^ 15 : ℝ) ^ 2) *
+        splineLowerControl (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)) := by
+  have hi' : (i : ℝ) + 1 ≤ 128 := by exact_mod_cast Nat.succ_le_of_lt hi
+  have hi₀ : (0 : ℝ) ≤ i := Nat.cast_nonneg _
+  have hx : (i : ℝ) / 128 ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨by linarith only [hi₀], by linarith only [hi']⟩
+  have hy : ((i : ℝ) + 1) / 128 ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨by linarith only [hi₀], by linarith only [hi']⟩
+  have hs₀ : 0 ≤ ((i : ℝ) + t) / 128 := by linarith only [hi₀, ht.1]
+  have hs₁ : ((i : ℝ) + t) / 128 ≤ 1 := by linarith only [hi', ht.2]
+  have hcell := integral_refined_spline_cell (hj.trans (by decide)) hs₀ hs₁
+  rcases hctrl : refinedSplineControls j with ⟨a, b, c, d⟩
+  rw [hctrl] at hcell
+  dsimp only at hcell ⊢
+  rw [show -13 / 2 + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240 =
+    ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240 - 13 / 2 by ring, hcell]
+  let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
+  have hq : 0 < q := by dsimp [q]; norm_num only
+  have hclip (z : ℝ) : q * splineLowerControl (z / q) = splineLowerControl z := by
+    rw [splineLowerControl, splineLowerControl,
+      show -(z / q) / 3 = (-z / 3) / q by ring, min_div_div_right hq.le,
+      mul_comm q, div_mul_cancel₀ _ hq.ne']
+  rw [hclip]
+  have he : (1 - t) * ((i : ℝ) / 128) + t * (((i : ℝ) + 1) / 128) =
+      ((i : ℝ) + t) / 128 := by ring
+  simpa only [he] using (cubic_bernstein_refined_lower a b c d _ _ t hx hy ht).2
+
+/-- Weighted excess of the clipped self-convolution over the original
+envelope on one subcell, before applying the width and control scale. -/
+private noncomputable def refinedActualSubcell (j i : ℕ) : ℝ :=
+  let (a, b, c, d) := refinedSplineControls j
+  ∫ t in (0 : ℝ)..1,
+    let s := ((i : ℝ) + t) / 128
+    let u := -13 / 2 + ((j : ℝ) + s) / 10240
+    let F := ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)
+    let H := cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+      (splineLowerControl d) s
+    Real.exp (-u / 2) * ((6 * 10240 * (10 ^ 15 : ℝ) ^ 2) * splineLowerControl F - H)
+
+/-- On a negative-side subcell the weighted excess of the actual clipped
+convolution dominates the gain in the lower-envelope certificate. -/
+private theorem refined_subcell_integral_le_actual {j i : ℕ} (hj : j < 66560) (hi : i < 128) :
+    refinedSubcellIntegral j i ≤ refinedActualSubcell j i := by
+  unfold refinedSubcellIntegral refinedActualSubcell
+  rcases hctrl : refinedSplineControls j with ⟨a, b, c, d⟩
+  dsimp only
+  have hs (t : ℝ) : (1 - t) * ((i : ℝ) / 128) + t * (((i : ℝ) + 1) / 128) =
+      ((i : ℝ) + t) / 128 := by ring
+  simp only [hs]
+  have h01 : (0 : ℝ) ≤ 1 := zero_le_one
+  let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
+  let s (t : ℝ) := ((i : ℝ) + t) / 128
+  let u (t : ℝ) := -13 / 2 + ((j : ℝ) + s t) / 10240
+  let H (t : ℝ) := cubicBernstein (splineLowerControl a) (splineLowerControl b)
+    (splineLowerControl c) (splineLowerControl d) (s t)
+  let G (t : ℝ) := Real.exp (-(u t) / 2) *
+    (q * splineLowerControl (cubicBernstein a b c d (s t) / q) - H t)
+  have hG : Continuous G := by
+    simp only [G, H, u, s, splineLowerControl, cubicBernstein]
+    fun_prop
+  refine intervalIntegral.integral_mono_on h01 (Continuous.intervalIntegrable ?_ _ _) ?_ ?_
+  · simp only [cubicBernstein]
+    fun_prop
+  · apply (intervalIntegrable_congr ?_).mp (hG.intervalIntegrable _ _)
+    intro t ht
+    have ht' : t ∈ Set.Icc (0 : ℝ) 1 := by
+      rw [Set.uIoc_of_le h01] at ht
+      exact ⟨ht.1.le, ht.2⟩
+    have hi' : (i : ℝ) + 1 ≤ 128 := by exact_mod_cast Nat.succ_le_of_lt hi
+    have hi₀ : (0 : ℝ) ≤ i := Nat.cast_nonneg _
+    have hcell := integral_refined_spline_cell (hj.trans (by decide))
+      (show 0 ≤ s t by dsimp only [s]; linarith only [hi₀, ht'.1])
+      (show s t ≤ 1 by dsimp only [s]; linarith only [hi', ht'.2])
+    rw [hctrl] at hcell
+    dsimp only at hcell
+    have hu : u t = ((j : ℝ) + s t) / 10240 - 13 / 2 := by dsimp only [u]; ring
+    change G t = Real.exp (-(u t) / 2) *
+      (q * splineLowerControl (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u t - v)) -
+        H t)
+    unfold G
+    rw [hu, hcell]
+  · intro t ht
+    have hc := refined_subcell_clip_le hj hi ht
+    rw [hctrl] at hc
+    exact mul_le_mul_of_nonneg_left (sub_le_sub_right hc _) (Real.exp_pos _).le
+
+/-- Changing variables back to the physical grid recovers the actual
+weighted integral on the subcell. The coarse cubic is evaluated at
+the parent-cell coordinate of the same point. -/
+private theorem refined_actual_subcell_eq (j i : ℕ) :
+    let lo : ℝ := -13 / 2 + ((j : ℝ) + (i : ℝ) / 128) / 10240
+    let hi : ℝ := lo + 1 / (128 * 10240)
+    let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
+    let (a, b, c, d) := refinedSplineControls j
+    refinedActualSubcell j i / (128 * 10240 * q) =
+      ∫ u in lo..hi,
+        let s := 10240 * (u + 13 / 2) - (j : ℝ)
+        let F := ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)
+        let H := cubicBernstein (splineLowerControl a) (splineLowerControl b)
+          (splineLowerControl c) (splineLowerControl d) s
+        Real.exp (-u / 2) * (splineLowerControl F - H / q) := by
+  let lo : ℝ := -13 / 2 + ((j : ℝ) + (i : ℝ) / 128) / 10240
+  let δ : ℝ := 1 / (128 * 10240)
+  let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
+  rcases hctrl : refinedSplineControls j with ⟨a, b, c, d⟩
+  let f (u : ℝ) := Real.exp (-u / 2) *
+    (splineLowerControl (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)) -
+      cubicBernstein (splineLowerControl a) (splineLowerControl b)
+        (splineLowerControl c) (splineLowerControl d) (10240 * (u + 13 / 2) - j) / q)
+  change refinedActualSubcell j i / (128 * 10240 * q) = ∫ u in lo..lo + δ, f u
+  have h := intervalIntegral.smul_integral_comp_add_mul (a := (0 : ℝ)) (b := 1) f δ lo
+  simp only [mul_zero, mul_one, add_zero, smul_eq_mul] at h
+  rw [← h]
+  have harg (t : ℝ) : lo + δ * t = -13 / 2 + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240 := by
+    dsimp only [lo, δ]
+    ring
+  have hs (t : ℝ) : 10240 * (lo + δ * t + 13 / 2) - (j : ℝ) = ((i : ℝ) + t) / 128 := by
+    rw [harg]
+    ring
+  have he : refinedActualSubcell j i = q * ∫ t in (0 : ℝ)..1, f (lo + δ * t) := by
+    rw [refinedActualSubcell, hctrl, ← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro t _
+    dsimp only [f]
+    rw [hs, harg]
+    dsimp only [q]
+    ring
+  rw [he]
+  dsimp only [δ, q]
+  ring
+
 /-- The list enumerator in the refinement certificate gives the usual
 finite sum over the same subcells. -/
 private theorem rational_sum_map_range (f : ℕ → ℚ) (n : ℕ) :
@@ -573,7 +723,7 @@ private theorem rational_sum_map_range (f : ℕ → ℚ) (n : ℕ) :
 the control gains are nonnegative and all Taylor terms have positive argument. -/
 private theorem refined_cell_gain_nonneg {j : ℕ} (hj : j < 66560) : 0 ≤ refinedCellGain j := by
   unfold refinedCellGain
-  rcases refinedSplinePackedControls j with ⟨a, b, c, d⟩
+  rcases refinedPrefixControls 66560 j with ⟨a, b, c, d⟩
   apply mul_nonneg
   · have h : (j : ℚ) + 1 ≤ 66560 := by
       simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] using
@@ -644,7 +794,8 @@ theorem refined_spline_mass_gain_ge_eight : (3 / 10 ^ 21 : ℚ) ≤ refinedSplin
   let scale : ℚ := 4 * 128 * 10240 * (6 * 10240 * (10 ^ 15 : ℚ) ^ 2)
   have h₈ : (3 / 10 ^ 21 : ℚ) ≤ refinedCellGain 8 / scale := by
     unfold refinedCellGain scale
-    rw [refined_spline_packed_controls_eq, refined_gain_eight_controls]
+    rw [refined_prefix_controls_eq (by decide : 8 < 66560) (by decide),
+      refined_gain_eight_controls]
     dsimp only
     rw [rational_sum_map_range]
     simp only [Int.cast_ofNat, Int.cast_neg]
@@ -663,12 +814,12 @@ theorem refined_spline_mass_gain_ge_eight : (3 / 10 ^ 21 : ℚ) ≤ refinedSplin
 /-- A single subcell contributes at least its rational control increment
 times one quarter of the Taylor lower bound for its parent cell's weight. -/
 private theorem refined_subcell_integral_lower {j i : ℕ} (hj : j < 66560) (hi : i < 128) :
-    let (a, b, c, d) := refinedSplinePackedControls j
+    let (a, b, c, d) := refinedPrefixControls 66560 j
     (splineExpTaylor (13 / 4 - ((j : ℚ) + 1) / 20480) 31 : ℝ) *
           (cubicRefinementGain a b c d ((i : ℚ) / 128) (((i : ℚ) + 1) / 128) : ℝ) /
         4 ≤
       refinedSubcellIntegral j i := by
-  rw [refined_spline_packed_controls_eq]
+  rw [refined_prefix_controls_eq hj (by decide)]
   unfold refinedSubcellIntegral
   rcases refinedSplineControls j with ⟨a, b, c, d⟩
   have hi' : (i : ℝ) + 1 ≤ 128 := by exact_mod_cast Nat.succ_le_of_lt hi
@@ -713,7 +864,7 @@ theorem refined_spline_mass_gain_le : (refinedSplineMassGain : ℝ) ≤ refinedS
   have hcell (j : ℕ) (hj' : j ∈ refinedGainCells) :
     (refinedCellGain j : ℝ) / 4 ≤ ((List.range 128).map (refinedSubcellIntegral j)).sum := by
     unfold refinedCellGain
-    rcases he : refinedSplinePackedControls j with ⟨a, b, c, d⟩
+    rcases he : refinedPrefixControls 66560 j with ⟨a, b, c, d⟩
     simp only [Rat.cast_mul, Rat.cast_list_sum, List.map_map]
     apply refined_sum_gain
     intro i hi
@@ -739,6 +890,172 @@ theorem refined_spline_gain_integral_ge_eight :
   have h := (Rat.cast_le (K := ℝ)).mpr refined_spline_mass_gain_ge_eight
   simp only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] at h
   exact h.trans refined_spline_mass_gain_le
+
+/-- The difference from the coarse envelope integrated over the subcells
+of one negative-side parent cell. -/
+private noncomputable def refinedActualCell (j : ℕ) : ℝ :=
+      ((List.range 128).map (fun i : ℕ ↦
+        let lo : ℝ := -13 / 2 + ((j : ℝ) + (i : ℝ) / 128) / 10240
+        let hi : ℝ := lo + 1 / (128 * 10240)
+        let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
+        let (a, b, c, d) := refinedSplineControls j
+        ∫ u in lo..hi,
+          let s := 10240 * (u + 13 / 2) - (j : ℝ)
+          let F := ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)
+          let H := cubicBernstein (splineLowerControl a) (splineLowerControl b)
+            (splineLowerControl c) (splineLowerControl d) s
+          Real.exp (-u / 2) * (splineLowerControl F - H / q))).sum
+
+/-- The total weighted excess of the actual clipped convolution over
+the parent-cell envelope, summed over the selected negative-side cells. -/
+noncomputable def refinedSplineActualGain : ℝ :=
+  (refinedGainCells.map refinedActualCell).sum
+
+/-- The normalized sum equals the sum of the physical weighted integrals
+over the selected subcells. -/
+private theorem refined_spline_actual_gain_eq :
+    (refinedGainCells.map (fun j ↦ ((List.range 128).map (refinedActualSubcell j)).sum)).sum /
+      (128 * 10240 * (6 * 10240 * (10 ^ 15 : ℝ) ^ 2)) = refinedSplineActualGain := by
+  unfold refinedSplineActualGain
+  let den : ℝ := 128 * 10240 * (6 * 10240 * (10 ^ 15 : ℝ) ^ 2)
+  rw [div_eq_mul_inv _ den, ← List.sum_map_mul_right]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro j _
+  unfold refinedActualCell
+  rw [← List.sum_map_mul_right]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro i _
+  rw [← div_eq_mul_inv]
+  exact refined_actual_subcell_eq j i
+
+/-- The refined lower envelopes certify part of the gap between the
+actual clipped convolution and the original coarse envelope. -/
+theorem refined_spline_gain_le_actual : refinedSplineGainIntegral ≤ refinedSplineActualGain := by
+  rw [← refined_spline_actual_gain_eq, refinedSplineGainIntegral]
+  apply div_le_div_of_nonneg_right _ (by norm_num only)
+  apply List.sum_le_sum
+  intro j hj
+  have hb : refinedGainCells.all (fun k ↦ decide (k < 66560)) = true := by decide +kernel
+  have hj' : j < 66560 := of_decide_eq_true (List.all_eq_true.mp hb j hj)
+  exact List.sum_le_sum (fun i hi ↦ refined_subcell_integral_le_actual hj' (List.mem_range.mp hi))
+
+/-- The actual weighted excess includes the certified positive contribution
+from cell eight, with the grid width and height scale applied. -/
+theorem refined_spline_actual_gain_ge_eight : (3 / 10 ^ 21 : ℝ) ≤ refinedSplineActualGain :=
+  refined_spline_gain_integral_ge_eight.trans refined_spline_gain_le_actual
+
+/-- The actual weighted clipped convolution integrated across a full
+negative-side parent cell. -/
+private noncomputable def refinedNegativeCell (j : ℕ) : ℝ :=
+  ∫ u in refinedConvKnot j..refinedConvKnot (j + 1),
+    Real.exp (-u / 2) *
+      splineLowerControl (∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+
+/-- The subcell partition integrates the entire difference between the
+actual weighted clipped convolution and the coarse envelope. -/
+private theorem refined_actual_cell_eq (j : ℕ) :
+    refinedActualCell j = refinedNegativeCell j - refinedBaseCell true j := by
+  let p (i : ℕ) : ℝ := -13 / 2 + ((j : ℝ) + (i : ℝ) / 128) / 10240
+  have hp₀ : p 0 = refinedConvKnot j := by
+    simp only [p, refinedConvKnot, Nat.cast_zero]
+    ring
+  have hp₁ : p 128 = refinedConvKnot (j + 1) := by
+    simp only [p, refinedConvKnot, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+    ring
+  have hstep (i : ℕ) : p i + 1 / (128 * 10240) = p (i + 1) := by
+    simp only [p, Nat.cast_add, Nat.cast_one]
+    ring
+  let F (u : ℝ) := ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)
+  let f (u : ℝ) := Real.exp (-u / 2) * splineLowerControl (F u)
+  have hF : Continuous F := continuous_refined_self_convolution
+  have hf : Continuous f := by simp only [f, splineLowerControl]; fun_prop
+  unfold refinedActualCell refinedBaseCell refinedNegativeCell
+  rcases refinedSplineControls j with ⟨a, b, c, d⟩
+  let H (u : ℝ) := cubicBernstein (splineLowerControl a) (splineLowerControl b)
+    (splineLowerControl c) (splineLowerControl d) (10240 * (u + 13 / 2) - j)
+  let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
+  let g (u : ℝ) := Real.exp (-u / 2) * (H u / q)
+  let dfg (u : ℝ) := Real.exp (-u / 2) * (splineLowerControl (F u) - H u / q)
+  have hg : Continuous g := by simp only [g, H, cubicBernstein]; fun_prop
+  have hd : Continuous dfg := by
+    have he : dfg = fun u ↦ f u - g u := by
+      funext u
+      simp only [dfg, f, g, mul_sub]
+    rw [he]
+    exact hf.sub hg
+  change ((List.range 128).map (fun i ↦ ∫ u in p i..p i + 1 / (128 * 10240), dfg u)).sum =
+    (∫ u in refinedConvKnot j..refinedConvKnot (j + 1), f u) -
+      ∫ u in refinedConvKnot j..refinedConvKnot (j + 1), g u
+  simp only [hstep]
+  rw [← List.sum_toFinset _ List.nodup_range, List.toFinset_range,
+    intervalIntegral.sum_integral_adjacent_intervals
+      (fun i _ ↦ hd.intervalIntegrable (p i) (p (i + 1))), hp₀, hp₁]
+  rw [← intervalIntegral.integral_sub (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _)]
+  apply intervalIntegral.integral_congr
+  intro u _
+  simp only [dfg, f, g, mul_sub]
+
+/-- The actual selected-cell excess adds to the coarse lower envelope.
+The remaining negative cells have nonnegative excess and can be discarded. -/
+theorem refined_base_mass_add_gain :
+    ((∑ j ∈ Finset.range 66560, refinedBaseCell true j) +
+        (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j))) +
+      refinedSplineActualGain ≤
+      splineTranslatedMass
+        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 := by
+  let F (u : ℝ) := ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)
+  let g (u : ℝ) := Real.exp (-u / 2) * splineLowerControl (F u)
+  let f (u : ℝ) := Real.exp (-u / 2) * F u
+  let p (j : ℕ) := refinedConvKnot (66560 + j)
+  let S := refinedGainCells.toFinset
+  have hF : Continuous F := continuous_refined_self_convolution
+  have hg : Continuous g := by simp only [g, splineLowerControl]; fun_prop
+  have hf : Continuous f := by dsimp only [f]; fun_prop
+  have h₀ : refinedConvKnot 0 = -13 / 2 := by norm_num only [refinedConvKnot, Nat.cast_zero]
+  have hz : refinedConvKnot 66560 = 0 := by norm_num only [refinedConvKnot, Nat.cast_ofNat]
+  have hp₀ : p 0 = 0 := hz
+  have hp₁ : p 512000 = 50 := by norm_num only [p, refinedConvKnot, Nat.reduceAdd, Nat.cast_ofNat]
+  have hl := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
+    (a := refinedConvKnot) (n := 66560)
+      (fun j _ ↦ hg.intervalIntegrable (refinedConvKnot j) (refinedConvKnot (j + 1)))
+  have hr := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
+    (a := p) (n := 512000) (fun j _ ↦ hf.intervalIntegrable (p j) (p (j + 1)))
+  rw [h₀, hz] at hl
+  rw [hp₀, hp₁] at hr
+  have hsub : S ⊆ Finset.range 66560 := by
+    intro j hj
+    apply Finset.mem_range.mpr
+    have hb : refinedGainCells.all (fun k ↦ decide (k < 66560)) = true := by decide +kernel
+    exact of_decide_eq_true (List.all_eq_true.mp hb j (List.mem_toFinset.mp hj))
+  have hgain : refinedSplineActualGain ≤
+      ∑ j ∈ Finset.range 66560, (refinedNegativeCell j - refinedBaseCell true j) := by
+    unfold refinedSplineActualGain
+    rw [← List.sum_toFinset _ (by decide +kernel : refinedGainCells.Nodup)]
+    simp only [refined_actual_cell_eq]
+    apply Finset.sum_le_sum_of_subset_of_nonneg hsub
+    intro j hj _
+    exact sub_nonneg.mpr (refined_base_cell_le true ((Finset.mem_range.mp hj).trans (by decide)))
+  have hneg : (∑ j ∈ Finset.range 66560, refinedBaseCell true j) + refinedSplineActualGain ≤
+      ∫ u in (-13 / 2 : ℝ)..0, g u := by
+    rw [← hl]
+    change _ ≤ ∑ j ∈ Finset.range 66560, refinedNegativeCell j
+    rw [Finset.sum_sub_distrib] at hgain
+    rw [add_comm (∑ j ∈ Finset.range 66560, refinedBaseCell true j)]
+    exact le_sub_iff_add_le.mp hgain
+  have hpos : (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j)) ≤
+      ∫ u in (0 : ℝ)..50, f u := by
+    rw [← hr]
+    apply Finset.sum_le_sum
+    intro j hj
+    have hj' : 66560 + j < 578560 := Nat.add_lt_add_left (Finset.mem_range.mp hj) _
+    simpa only [p, f, F, ← Nat.add_assoc, Bool.false_eq_true, ite_false] using
+      refined_base_cell_le false hj'
+  rw [add_right_comm]
+  unfold splineTranslatedMass
+  simp only [add_zero, sub_zero]
+  exact add_le_add hneg hpos
 
 /-- For a logarithmic cutoff of at least 80, the refined explicit-formula
 and Chebyshev errors together fit below the quadratic scalar tail bound. -/
