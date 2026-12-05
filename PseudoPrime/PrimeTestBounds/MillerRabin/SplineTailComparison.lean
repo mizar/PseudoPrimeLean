@@ -11,6 +11,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineZetaTest
+import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 import PseudoPrime.Analysis.ExponentialTailComparison
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -557,6 +559,107 @@ private noncomputable def refinedSubcellIntegral (j i : ℕ) : ℝ :=
   ∫ t in (0 : ℝ)..1,
     Real.exp (-((-13 / 2 : ℝ) + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240) / 2) * (K t - H t)
 
+/-- The list enumerator in the refinement certificate gives the usual
+finite sum over the same subcells. -/
+private theorem rational_sum_map_range (f : ℕ → ℚ) (n : ℕ) :
+    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.range_succ, List.map_append, List.sum_append, List.map_cons, List.map_nil,
+      List.sum_cons, List.sum_nil, add_zero, Finset.sum_range_succ, ih]
+
+/-- For a selected parent cell the weighted rational gain cannot be negative:
+the control gains are nonnegative and all Taylor terms have positive argument. -/
+private theorem refined_cell_gain_nonneg {j : ℕ} (hj : j < 66560) : 0 ≤ refinedCellGain j := by
+  unfold refinedCellGain
+  rcases refinedSplinePackedControls j with ⟨a, b, c, d⟩
+  apply mul_nonneg
+  · have h : (j : ℚ) + 1 ≤ 66560 := by
+      simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] using
+        (Nat.cast_le.mpr (Nat.succ_le_of_lt hj) : ((j + 1 : ℕ) : ℚ) ≤ 66560)
+    have hv : 0 ≤ (13 / 4 : ℚ) - ((j : ℚ) + 1) / 20480 := by linarith only [h]
+    unfold splineExpTaylor
+    exact Finset.sum_nonneg (fun i _ ↦ div_nonneg (pow_nonneg hv _) (Nat.cast_nonneg _))
+  · apply List.sum_nonneg
+    intro g hg
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hg
+    have hi' : (i : ℝ) + 1 ≤ 128 := by
+      simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] using
+        (Nat.cast_le.mpr (Nat.succ_le_of_lt (List.mem_range.mp hi)) : ((i + 1 : ℕ) : ℝ) ≤ 128)
+    have hzero : (0 : ℝ) ≤ i := Nat.cast_nonneg _
+    apply cubic_refinement_gain_nonneg
+    · simp only [Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat, Set.mem_Icc]
+      exact ⟨by linarith only [hzero], by linarith only [hi']⟩
+    · simp only [Rat.cast_div, Rat.cast_add, Rat.cast_natCast, Rat.cast_one, Rat.cast_ofNat,
+        Set.mem_Icc]
+      exact ⟨by linarith only [hzero], by linarith only [hi']⟩
+
+/-- Exact convolution controls for parent cell eight, which only needs the
+first nine interior heights of the refined spline. -/
+private theorem refined_gain_eight_controls :
+    refinedSplineControls 8 =
+      (342569432541374352, -590587104653646176, -1605783985935454054, -2680655179983928471) := by
+  decide +kernel
+
+/-- The 128 refinement gains in parent cell eight reduce to the two
+same-sign blocks and the sign-changing cell between them. -/
+private theorem refined_gain_eight_subcells :
+    let f (i : ℕ) := cubicRefinementGain
+      342569432541374352 (-590587104653646176) (-1605783985935454054)
+      (-2680655179983928471) ((i : ℚ) / 128) (((i : ℚ) + 1) / 128)
+    (∑ i ∈ Finset.range 128, f i) = 271882476520242197520341 / 6144 := by
+  let f (i : ℕ) := cubicRefinementGain
+    342569432541374352 (-590587104653646176) (-1605783985935454054)
+    (-2680655179983928471) ((i : ℚ) / 128) (((i : ℚ) + 1) / 128)
+  change (∑ i ∈ Finset.range 128, f i) = _
+  have h₁ := cubic_gain_dyadic_block (a := 342569432541374352) (b := -590587104653646176)
+    (c := -1605783985935454054) (d := -2680655179983928471) (sign := 1) (slope := -(1 / 3))
+    0 15 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (Or.inl ⟨rfl, rfl⟩)
+  have h₂ := cubic_gain_dyadic_block (a := 342569432541374352) (b := -590587104653646176)
+    (c := -1605783985935454054) (d := -2680655179983928471) (sign := -1) (slope := 1)
+    16 112 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (Or.inr ⟨rfl, rfl⟩)
+  have hleft : (∑ i ∈ Finset.range 15, f i) =
+      15 * cubicRefinementGain 342569432541374352 (-590587104653646176) (-1605783985935454054)
+        (-2680655179983928471) 0 (15 / 128) := by
+    simpa only [f, Nat.zero_add, Nat.cast_ofNat, Nat.cast_add, Nat.cast_one,
+      Nat.cast_zero, zero_div] using h₁
+  have hright : (∑ i ∈ Finset.range 112, f (16 + i)) =
+      112 * cubicRefinementGain 342569432541374352 (-590587104653646176) (-1605783985935454054)
+        (-2680655179983928471) (16 / 128) (128 / 128) := by
+    convert h₂ using 1
+    apply Finset.sum_congr rfl
+    intro i _
+    dsimp only [f]
+    simp only [← Nat.add_assoc, Nat.cast_add, Nat.cast_one]
+  rw [show (128 : ℕ) = 16 + 112 from rfl, Finset.sum_range_add, hright,
+    show (16 : ℕ) = 15 + 1 from rfl, Finset.sum_range_succ, hleft]
+  decide +kernel
+
+/-- The gain from parent cell eight alone yields this positive lower bound
+on the entire rational mass gain. All remaining selected gains are nonnegative. -/
+theorem refined_spline_mass_gain_ge_eight : (3 / 10 ^ 21 : ℚ) ≤ refinedSplineMassGain := by
+  let scale : ℚ := 4 * 128 * 10240 * (6 * 10240 * (10 ^ 15 : ℚ) ^ 2)
+  have h₈ : (3 / 10 ^ 21 : ℚ) ≤ refinedCellGain 8 / scale := by
+    unfold refinedCellGain scale
+    rw [refined_spline_packed_controls_eq, refined_gain_eight_controls]
+    dsimp only
+    rw [rational_sum_map_range]
+    simp only [Int.cast_ofNat, Int.cast_neg]
+    rw [refined_gain_eight_subcells]
+    decide +kernel
+  apply h₈.trans
+  apply div_le_div_of_nonneg_right _ (by norm_num only [scale])
+  change refinedCellGain 8 ≤ refinedCellGain 8 + (refinedGainCells.tail.map refinedCellGain).sum
+  apply le_add_of_nonneg_right
+  apply List.sum_nonneg
+  intro g hg
+  obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hg
+  have hbound : refinedGainCells.tail.all (fun k ↦ decide (k < 66560)) = true := by decide +kernel
+  exact refined_cell_gain_nonneg (of_decide_eq_true (List.all_eq_true.mp hbound j hj))
+
 /-- A single subcell contributes at least its rational control increment
 times one quarter of the Taylor lower bound for its parent cell's weight. -/
 private theorem refined_subcell_integral_lower {j i : ℕ} (hj : j < 66560) (hi : i < 128) :
@@ -628,6 +731,14 @@ theorem refined_spline_mass_gain_le : (refinedSplineMassGain : ℝ) ≤ refinedS
       by ring,
     ← div_div]
   exact div_le_div_of_nonneg_right h (by norm_num only)
+
+/-- The certified positive rational gain also bounds the actual weighted
+integral gain, with the physical grid and control normalization included. -/
+theorem refined_spline_gain_integral_ge_eight :
+    (3 / 10 ^ 21 : ℝ) ≤ refinedSplineGainIntegral := by
+  have h := (Rat.cast_le (K := ℝ)).mpr refined_spline_mass_gain_ge_eight
+  simp only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] at h
+  exact h.trans refined_spline_mass_gain_le
 
 /-- For a logarithmic cutoff of at least 80, the refined explicit-formula
 and Chebyshev errors together fit below the quadratic scalar tail bound. -/
@@ -730,6 +841,25 @@ theorem refined_spline_entry_of_norm_lower {C c N₀ N : ℝ}
   exact max_le_max le_rfl (div_le_div_of_nonneg_right
     (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right hmargin (by norm_num only)))
     (Real.sqrt_nonneg d))
+
+/-- A certified lower bound on the norm suffices in the entry formula for an
+arbitrary coefficient above the critical value. The comparison at the
+midpoint still uses the actual norm and mass of the trial function. -/
+theorem refined_spline_witness_of_norm_lower {n : ℕ} {C c N₀ N J P : ℝ}
+    (hC : 0 < C) (hN₀ : 0 < N₀) (hN : N₀ ≤ N) (hc : 4 / (9 * C ^ 2) < c)
+    (hJ : N * C ≤ J) (hL : refinedSplineTailEntry C N₀ c ≤ Real.log n)
+    (hBounds :
+      let d := (c + 4 / (9 * C ^ 2)) / 2
+      let X := d * Real.log n ^ 2
+      let S := Real.log X
+      (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
+        P ≤ 2 * N * Real.log n / 3 ∧
+          J * Real.sqrt X -
+            (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P) :
+    ∃ p : ℕ,
+      p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) :=
+  refined_spline_witness_above_threshold hC (hN₀.trans_le hN) hc hJ
+    ((refined_spline_entry_of_norm_lower hC hN₀ hN hc).trans hL) hBounds
 
 /-- The proposed refined mass-to-norm lower bound places the scalar critical
 coefficient strictly between these two exact decimal rationals. -/

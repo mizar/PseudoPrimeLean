@@ -8,10 +8,12 @@ module
 
 public import Mathlib.Data.Int.Basic
 public import Mathlib.Algebra.Order.Group.Unbundled.Abs
+public import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.Rat.Floor
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -135,18 +137,155 @@ private theorem round_quotient_eq (n : ℤ) {d : ℕ} (hd : 0 < d) :
     exact_mod_cast (Iff.rfl : (d : ℤ) < 2 * (n % (d : ℤ)) ↔ (d : ℤ) < 2 * (n % (d : ℤ)))
   simp only [refinedRoundQuotient, hfloor, hf, hleft, hright]
 
+/-- Rounding the quotient of an integer by a positive natural denominator
+changes its rational value by at most one half, including ties. -/
+theorem refined_round_error_le (n : ℤ) {d : ℕ} (hd : 0 < d) :
+    |(refinedRoundQuotient n d : ℚ) - (n : ℚ) / d| ≤ 1 / 2 := by
+  let x : ℚ := (n : ℚ) / d
+  let a : ℤ := ⌊x⌋
+  have hle : (a : ℚ) ≤ x := Int.floor_le x
+  have hlt : x < (a : ℚ) + 1 := Int.lt_floor_add_one x
+  rw [round_quotient_eq n hd]
+  change |(↑(if x - (a : ℚ) < 1 / 2 then a else
+      if 1 / 2 < x - (a : ℚ) then a + 1 else a + a % 2) : ℚ) - x| ≤ 1 / 2
+  split
+  · rename_i h
+    exact abs_le.mpr ⟨by linarith only [h], by linarith only [hle]⟩
+  · rename_i h
+    split
+    · rename_i h'
+      rw [Int.cast_add, Int.cast_one]
+      exact abs_le.mpr ⟨by linarith only [hlt], by linarith only [h']⟩
+    · rename_i h'
+      have hzero : (0 : ℚ) ≤ ((a % 2 : ℤ) : ℚ) :=
+        Int.cast_le.mpr (show (0 : ℤ) ≤ a % 2 from Int.emod_nonneg a (by decide))
+      have hone : ((a % 2 : ℤ) : ℚ) ≤ 1 :=
+        Int.cast_le.mpr (Int.le_of_lt_add_one (Int.emod_lt_of_pos a (by decide)))
+      rw [Int.cast_add]
+      exact abs_le.mpr ⟨by linarith only [not_lt.mp h', hzero],
+        by linarith only [not_lt.mp h, hone]⟩
+
 /-- Interpolate the four controls selected by the half-step shifted knot
 coordinate. Here `t / 256` is the local coordinate in the Appendix A cubic. -/
-private def refinedCubicSample (i : ℕ) : ℤ :=
+private def refinedCubicNumerator (i : ℕ) : ℤ :=
   let k := min ((i + 127) / 128 - 2) (refinedKnots.size - 4)
   let t : ℤ := 2 * (i : ℤ) - 1 - 256 * (k : ℤ)
   let a := refinedKnots[k]?.getD 0
   let b := refinedKnots[k + 1]?.getD 0
   let c := refinedKnots[k + 2]?.getD 0
   let d := refinedKnots[k + 3]?.getD 0
-  refinedRoundQuotient
-    (1000 * (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
-      3 * c * t * (t - 256) * (t - 768) + d * t * (t - 256) * (t - 512))) (6 * 256 ^ 3)
+  1000 * (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
+      3 * c * t * (t - 256) * (t - 768) + d * t * (t - 256) * (t - 512))
+
+/-- Round the cubic numerator at the common denominator of the interpolation. -/
+private def refinedCubicSample (i : ℕ) : ℤ :=
+  refinedRoundQuotient (refinedCubicNumerator i) (6 * 256 ^ 3)
+
+/-- The rational height before rounding in the cubic region, expressed in
+units of the integer sample scale. -/
+def refinedCubicValue (i : ℕ) : ℚ :=
+  (refinedCubicNumerator i : ℚ) / ((6 * 256 ^ 3 : ℕ) : ℚ)
+
+/-- The cubic piece selected by the half-grid shift at a sample index. -/
+def refinedCubicPieceIndex (i : ℕ) : ℕ :=
+  min ((i + 127) / 128 - 2) (refinedKnots.size - 4)
+
+/-- The cubic prefix used in the norm certificate does not reach the cap
+on the piece index. -/
+theorem refined_cubic_index_of_prefix {i : ℕ} (hi : i ≤ 65536) :
+    refinedCubicPieceIndex i = (i + 127) / 128 - 2 := by
+  apply min_eq_left
+  exact (Nat.sub_le_sub_right
+    (Nat.div_le_div_right (Nat.add_le_add_right hi 127) : (i + 127) / 128 ≤ (65536 + 127) / 128)
+    2).trans (by decide +kernel)
+
+/-- Evaluate a cubic piece at a rational local coordinate in knot units.
+The ordinates are in the same height units as the integer samples. -/
+def refinedCubicPiece (k : ℕ) (x : ℚ) : ℚ :=
+  let a := (refinedKnots[k]?.getD 0 : ℚ)
+  let b := (refinedKnots[k + 1]?.getD 0 : ℚ)
+  let c := (refinedKnots[k + 2]?.getD 0 : ℚ)
+  let d := (refinedKnots[k + 3]?.getD 0 : ℚ)
+  1000 * (-a * (x - 1) * (x - 2) * (x - 3) + 3 * b * x * (x - 2) * (x - 3) -
+    3 * c * x * (x - 1) * (x - 3) + d * x * (x - 1) * (x - 2)) / 6
+
+/-- The half-grid shifted sample uses the value of its cubic piece at the
+corresponding rational coordinate. The integer numerator uses scale 256. -/
+theorem refined_cubic_value_eq_piece (i : ℕ) :
+    refinedCubicValue i =
+      refinedCubicPiece (refinedCubicPieceIndex i) ((2 * (i : ℚ) - 1) / 256 -
+        refinedCubicPieceIndex i) := by
+  unfold refinedCubicValue refinedCubicNumerator refinedCubicPiece refinedCubicPieceIndex
+  push_cast only [Int.cast_mul, Int.cast_sub, Int.cast_add, Int.cast_neg, Int.cast_ofNat,
+    Int.cast_natCast, Int.cast_one, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+  ring
+
+/-- The second and third Bernstein controls can be reconstructed from the
+values at the two internal trisection points and the two endpoints. -/
+def refinedCubicControls (k : ℕ) (u v : ℚ) : ℚ × ℚ × ℚ × ℚ :=
+  let a := refinedCubicPiece k u
+  let b := refinedCubicPiece k (u + (v - u) / 3)
+  let c := refinedCubicPiece k (u + 2 * (v - u) / 3)
+  let d := refinedCubicPiece k v
+  ⟨a, (18 * b - 9 * c - 5 * a + 2 * d) / 6,
+    (18 * c - 9 * b + 2 * a - 5 * d) / 6, d⟩
+
+/-- Rational cubic Bernstein evaluation for interval certificates on the
+unrounded sample ordinates. -/
+private def cubicRationalBlend (r : ℚ × ℚ × ℚ × ℚ) (t : ℚ) : ℚ :=
+  (1 - t) ^ 3 * r.1 + 3 * t * (1 - t) ^ 2 * r.2.1 +
+    3 * t ^ 2 * (1 - t) * r.2.2.1 + t ^ 3 * r.2.2.2
+
+/-- Interpolating the four reconstructed controls equals evaluation at the
+corresponding point of the original cubic piece. -/
+private theorem refined_cubic_controls_eq (k : ℕ) (u v t : ℚ) :
+    cubicRationalBlend (refinedCubicControls k u v) t =
+      refinedCubicPiece k (u + t * (v - u)) := by
+  unfold cubicRationalBlend refinedCubicControls refinedCubicPiece
+  ring
+
+/-- On the unit interval each of the four Bernstein weights is nonnegative,
+so comparing the controls compares their evaluations. -/
+private theorem rational_blend_mono {r s : ℚ × ℚ × ℚ × ℚ} {t : ℚ}
+    (h₀ : 0 ≤ t) (h₁ : t ≤ 1)
+    (ha : r.1 ≤ s.1) (hb : r.2.1 ≤ s.2.1)
+    (hc : r.2.2.1 ≤ s.2.2.1) (hd : r.2.2.2 ≤ s.2.2.2) :
+    cubicRationalBlend r t ≤ cubicRationalBlend s t := by
+  have h := sub_nonneg.mpr h₁
+  apply add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left ha (pow_nonneg h _)) ?_) ?_)
+    (mul_le_mul_of_nonneg_left hd (pow_nonneg h₀ _))
+  · exact mul_le_mul_of_nonneg_left hb
+      (mul_nonneg (mul_nonneg (by norm_num only) h₀) (sq_nonneg _))
+  · exact mul_le_mul_of_nonneg_left hc
+      (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) h)
+
+/-- Evaluating four equal Bernstein controls returns their common value. -/
+private theorem rational_blend_const (z t : ℚ) : cubicRationalBlend (z, z, z, z) t = z := by
+  unfold cubicRationalBlend
+  ring
+
+/-- For any point between distinct rational endpoints, the four reconstructed
+controls supply a simultaneous lower and upper bound for the cubic piece. -/
+theorem refined_cubic_piece_bounds {k : ℕ} {u v x lo hi : ℚ} (huv : u < v)
+    (hx₀ : u ≤ x) (hx₁ : x ≤ v)
+    (h :
+      let r := refinedCubicControls k u v
+      (lo ≤ r.1 ∧ lo ≤ r.2.1 ∧ lo ≤ r.2.2.1 ∧ lo ≤ r.2.2.2) ∧
+        (r.1 ≤ hi ∧ r.2.1 ≤ hi ∧ r.2.2.1 ≤ hi ∧ r.2.2.2 ≤ hi)) :
+    lo ≤ refinedCubicPiece k x ∧ refinedCubicPiece k x ≤ hi := by
+  let t := (x - u) / (v - u)
+  have hp := sub_pos.mpr huv
+  have ht₀ : 0 ≤ t := div_nonneg (sub_nonneg.mpr hx₀) hp.le
+  have ht₁ : t ≤ 1 := (div_le_one hp).mpr (sub_le_sub_right hx₁ _)
+  have he : u + t * (v - u) = x := by
+    dsimp only [t]
+    rw [div_mul_cancel₀ _ hp.ne', add_comm u, sub_add_cancel]
+  rw [← he, ← refined_cubic_controls_eq]
+  have hl := rational_blend_mono (r := (lo, lo, lo, lo)) ht₀ ht₁
+    h.1.1 h.1.2.1 h.1.2.2.1 h.1.2.2.2
+  have hh := rational_blend_mono (s := (hi, hi, hi, hi)) ht₀ ht₁
+    h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
+  exact ⟨(rational_blend_const lo t) ▸ hl, (rational_blend_const hi t) ▸ hh⟩
 
 /-- The first height after the knot region uses its half-cell offset
 from the last control, rounded on the same integer scale. -/
@@ -164,6 +303,15 @@ def refinedSplineSample (i : ℕ) : ℤ :=
   if i = 0 ∨ 289280 ≤ i then 0
   else if i ≤ 66560 then refinedCubicSample i
   else (refinedDecaySample^[i - 66561]) refinedBridgeSample
+
+/-- At each positive index in the cubic region, the integer sample differs
+from the exact cubic interpolation by at most half a height unit. -/
+theorem refined_sample_cubic_error_le {i : ℕ} (hi : 0 < i) (hmax : i ≤ 66560) :
+    |(refinedSplineSample i : ℚ) - refinedCubicValue i| ≤ 1 / 2 := by
+  have hend : ¬289280 ≤ i := not_le.mpr (hmax.trans_lt (by decide))
+  simp only [refinedSplineSample, hi.ne', hend, or_self, ite_false, hmax, ite_true,
+    refinedCubicSample, refinedCubicValue]
+  exact refined_round_error_le _ (by decide)
 
 /-- Past the bridge cell, successive refined heights are related by the
 rounded decay step. This permits generating the grid in a single pass. -/
@@ -227,7 +375,7 @@ private theorem refined_spline_cubic_spec {i : ℕ} (hi : 0 < i) (hj : i ≤ 665
       if r < 1 / 2 then q else if 1 / 2 < r then q + 1 else q + q % 2 := by
   have hlast : ¬289280 ≤ i := (hj.trans_lt (by decide : 66560 < 289280)).not_ge
   simp only [refinedSplineSample, hi.ne', hlast, or_false, ite_false, hj, ite_true]
-  unfold refinedCubicSample
+  unfold refinedCubicSample refinedCubicNumerator
   rw [round_quotient_eq _ (by decide : 0 < 6 * 256 ^ 3)]
   simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
   rw [refined_cubic_num_eq]
@@ -329,7 +477,7 @@ private theorem refined_cubic_abs_le {i : ℕ} (hi : i ≤ 66560) :
   have hb := refined_knot_term_le (refined_knot_abs_le (k + 1)) ht₀ h₂ h₃
   have hc := refined_knot_term_le (refined_knot_abs_le (k + 2)) ht₀ h₁ h₃
   have hd := refined_knot_term_le (refined_knot_abs_le (k + 3)) ht₀ h₁ h₂
-  unfold refinedCubicSample
+  unfold refinedCubicSample refinedCubicNumerator
   apply refined_round_abs_le (by decide : 0 < 6 * 256 ^ 3)
   all_goals
     norm_num only at ⊢

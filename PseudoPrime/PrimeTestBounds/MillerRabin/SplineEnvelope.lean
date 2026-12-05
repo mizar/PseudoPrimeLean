@@ -363,7 +363,7 @@ private theorem rat_lower_control_cast (a : ℚ) :
     Rat.cast_ofNat]
 
 /-- Evaluate the real cubic blossom using exact rational arithmetic. -/
-private def ratCubicBlossom (a b c d x y z : ℚ) : ℚ :=
+def ratCubicBlossom (a b c d x y z : ℚ) : ℚ :=
   (1 - x) * (1 - y) * (1 - z) * a +
     (x * (1 - y) * (1 - z) + (1 - x) * y * (1 - z) + (1 - x) * (1 - y) * z) * b +
     (x * y * (1 - z) + x * (1 - y) * z + (1 - x) * y * z) * c +
@@ -382,6 +382,226 @@ def cubicRefinementGain (a b c d x y : ℚ) : ℚ :=
       ratCubicBlossom (ratLowerControl a) (ratLowerControl b) (ratLowerControl c)
         (ratLowerControl d) p q r
   delta x x x + delta x x y + delta x y y + delta y y y
+
+/-- The sum of the four Bernstein controls after restriction to an interval. -/
+private def rationalControlSum (a b c d x y : ℚ) : ℚ :=
+  ratCubicBlossom a b c d x x x + ratCubicBlossom a b c d x x y +
+    ratCubicBlossom a b c d x y y + ratCubicBlossom a b c d y y y
+
+/-- The width times the control sum is additive across a shared endpoint.
+The polynomial identity holds for any endpoints and any rational controls. -/
+private theorem rational_control_sum_split (a b c d x m y : ℚ) :
+    (y - x) * rationalControlSum a b c d x y =
+      (m - x) * rationalControlSum a b c d x m +
+        (y - m) * rationalControlSum a b c d m y := by
+  unfold rationalControlSum ratCubicBlossom
+  ring
+
+/-- Clipping on four restricted controls agrees with multiplication by one
+common slope. A nonnegative row has slope minus one third and a
+nonpositive row has slope one. -/
+def CubicLinearClip (a b c d x y slope : ℚ) : Prop :=
+  (∀ p ∈ ({x, y} : Finset ℚ), ∀ q ∈ ({x, y} : Finset ℚ), ∀ r ∈ ({x, y} : Finset ℚ),
+    ratLowerControl (ratCubicBlossom a b c d p q r) =
+      slope * ratCubicBlossom a b c d p q r)
+
+/-- For restrictions with linear clipping, the control gain is the difference
+of two control sums, one scaled by the common slope. -/
+private theorem cubic_gain_eq_linear {a b c d x y slope : ℚ}
+    (h : CubicLinearClip a b c d x y slope) :
+    cubicRefinementGain a b c d x y =
+      slope * rationalControlSum a b c d x y -
+        rationalControlSum (ratLowerControl a) (ratLowerControl b) (ratLowerControl c)
+          (ratLowerControl d) x y := by
+  have hx : x ∈ ({x, y} : Finset ℚ) := Finset.mem_insert_self _ _
+  have hy : y ∈ ({x, y} : Finset ℚ) := Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+  unfold cubicRefinementGain rationalControlSum
+  simp only [h x hx x hx x hx, h x hx x hx y hy, h x hx y hy y hy, h y hy y hy y hy]
+  ring
+
+/-- On intervals that clip with the same slope, the total width-weighted
+refinement gain does not depend on the location of the subdivision. -/
+theorem cubic_gain_weighted_split {a b c d x m y slope : ℚ}
+    (hxy : CubicLinearClip a b c d x y slope) (hxm : CubicLinearClip a b c d x m slope)
+    (hmy : CubicLinearClip a b c d m y slope) :
+    (y - x) * cubicRefinementGain a b c d x y =
+      (m - x) * cubicRefinementGain a b c d x m +
+        (y - m) * cubicRefinementGain a b c d m y := by
+  rw [cubic_gain_eq_linear hxy, cubic_gain_eq_linear hxm, cubic_gain_eq_linear hmy]
+  have h₁ := rational_control_sum_split a b c d x m y
+  have h₂ := rational_control_sum_split (ratLowerControl a) (ratLowerControl b)
+    (ratLowerControl c) (ratLowerControl d) x m y
+  linear_combination slope * h₁ - h₂
+
+/-- Affine restriction transforms the blossom by replacing its controls,
+with the new control arguments expressed on the unit interval. -/
+private theorem rat_blossom_restrict (a b c d x y p q r : ℚ) :
+    ratCubicBlossom a b c d ((1 - p) * x + p * y) ((1 - q) * x + q * y)
+      ((1 - r) * x + r * y) =
+      ratCubicBlossom (ratCubicBlossom a b c d x x x) (ratCubicBlossom a b c d x x y)
+        (ratCubicBlossom a b c d x y y) (ratCubicBlossom a b c d y y y) p q r := by
+  unfold ratCubicBlossom
+  ring
+
+/-- The blossom is a nonnegative combination of the controls on the unit cube. -/
+private theorem rat_blossom_nonneg {a b c d p q r : ℚ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (hp : p ∈ Set.Icc (0 : ℚ) 1) (hq : q ∈ Set.Icc (0 : ℚ) 1)
+    (hr : r ∈ Set.Icc (0 : ℚ) 1) : 0 ≤ ratCubicBlossom a b c d p q r := by
+  have hp' := sub_nonneg.mpr hp.2
+  have hq' := sub_nonneg.mpr hq.2
+  have hr' := sub_nonneg.mpr hr.2
+  unfold ratCubicBlossom
+  exact add_nonneg (add_nonneg (add_nonneg
+    (mul_nonneg (mul_nonneg (mul_nonneg hp' hq') hr') ha)
+    (mul_nonneg (add_nonneg (add_nonneg
+      (mul_nonneg (mul_nonneg hp.1 hq') hr')
+      (mul_nonneg (mul_nonneg hp' hq.1) hr'))
+      (mul_nonneg (mul_nonneg hp' hq') hr.1)) hb))
+    (mul_nonneg (add_nonneg (add_nonneg
+      (mul_nonneg (mul_nonneg hp.1 hq.1) hr')
+      (mul_nonneg (mul_nonneg hp.1 hq') hr.1))
+      (mul_nonneg (mul_nonneg hp' hq.1) hr.1)) hc))
+    (mul_nonneg (mul_nonneg (mul_nonneg hp.1 hq.1) hr.1) hd)
+
+/-- Taking the normalized coordinate in a nondegenerate interval identifies
+its points with points in the unit interval. -/
+private theorem rat_normalized_coord {x y p : ℚ} (hxy : x < y) (hp : p ∈ Set.Icc x y) :
+    let t := (p - x) / (y - x)
+    t ∈ Set.Icc (0 : ℚ) 1 ∧ (1 - t) * x + t * y = p := by
+  let t := (p - x) / (y - x)
+  have h := sub_pos.mpr hxy
+  refine ⟨⟨div_nonneg (sub_nonneg.mpr hp.1) h.le, (div_le_one h).mpr
+    (sub_le_sub_right hp.2 _)⟩, ?_⟩
+  calc
+    (1 - t) * x + t * y = x + t * (y - x) := by ring
+    _ = p := by
+      dsimp only [t]
+      rw [div_mul_cancel₀ _ h.ne', add_comm x, sub_add_cancel]
+
+/-- A common sign of the four coarse controls also bounds every blossom
+value taken anywhere inside the coarse interval. -/
+private theorem rat_restricted_blossom_sign {a b c d x y sign p q r : ℚ} (hxy : x < y)
+    (ha : 0 ≤ sign * ratCubicBlossom a b c d x x x)
+    (hb : 0 ≤ sign * ratCubicBlossom a b c d x x y)
+    (hc : 0 ≤ sign * ratCubicBlossom a b c d x y y)
+    (hd : 0 ≤ sign * ratCubicBlossom a b c d y y y)
+    (hp : p ∈ Set.Icc x y) (hq : q ∈ Set.Icc x y) (hr : r ∈ Set.Icc x y) :
+    0 ≤ sign * ratCubicBlossom a b c d p q r := by
+  obtain ⟨hp₀, hp₁⟩ := rat_normalized_coord hxy hp
+  obtain ⟨hq₀, hq₁⟩ := rat_normalized_coord hxy hq
+  obtain ⟨hr₀, hr₁⟩ := rat_normalized_coord hxy hr
+  rw [← hp₁, ← hq₁, ← hr₁, rat_blossom_restrict]
+  have he (A B C D P Q R : ℚ) :
+      sign * ratCubicBlossom A B C D P Q R =
+        ratCubicBlossom (sign * A) (sign * B) (sign * C) (sign * D) P Q R := by
+    unfold ratCubicBlossom
+    ring
+  rw [he]
+  exact rat_blossom_nonneg ha hb hc hd hp₀ hq₀ hr₀
+
+/-- A nonnegative coarse control row gives slope minus one third on each
+subinterval. A nonpositive row gives slope one. Compare only the four coarse
+controls; the sign is preserved by each restricted blossom evaluation. -/
+theorem cubic_linear_clip_of_coarse {a b c d x y u v sign slope : ℚ} (hxy : x < y)
+    (hu : u ∈ Set.Icc x y) (hv : v ∈ Set.Icc x y)
+    (ha : 0 ≤ sign * ratCubicBlossom a b c d x x x)
+    (hb : 0 ≤ sign * ratCubicBlossom a b c d x x y)
+    (hc : 0 ≤ sign * ratCubicBlossom a b c d x y y)
+    (hd : 0 ≤ sign * ratCubicBlossom a b c d y y y)
+    (hsgn : (sign = 1 ∧ slope = -(1 / 3)) ∨ (sign = -1 ∧ slope = 1)) :
+    CubicLinearClip a b c d u v slope := by
+  intro p hp q hq r hr
+  have hmem (t : ℚ) (ht : t ∈ ({u, v} : Finset ℚ)) : t ∈ Set.Icc x y :=
+    (Finset.mem_insert.mp ht).elim (fun e ↦ e.symm ▸ hu)
+      (fun h ↦ (Finset.mem_singleton.mp h).symm ▸ hv)
+  let z := ratCubicBlossom a b c d p q r
+  have hz : 0 ≤ sign * z :=
+    rat_restricted_blossom_sign hxy ha hb hc hd (hmem p hp) (hmem q hq) (hmem r hr)
+  change ratLowerControl z = slope * z
+  rcases hsgn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rw [one_mul] at hz
+    rw [ratLowerControl, min_eq_right (by linarith only [hz])]
+    ring
+  · rw [neg_one_mul] at hz
+    rw [ratLowerControl, one_mul, min_eq_left (by linarith only [hz])]
+
+/-- Sum width-weighted gains along a finite subdivision whenever each
+prefix and each elementary interval clips with one shared slope. -/
+private theorem cubic_gain_subdivision {a b c d slope : ℚ} (x : ℕ → ℚ) (n : ℕ)
+    (hp : ∀ i ≤ n, CubicLinearClip a b c d (x 0) (x i) slope)
+    (hc : ∀ i < n, CubicLinearClip a b c d (x i) (x (i + 1)) slope) :
+    (x n - x 0) * cubicRefinementGain a b c d (x 0) (x n) =
+      ∑ i ∈ Finset.range n, (x (i + 1) - x i) * cubicRefinementGain a b c d (x i) (x (i + 1)) := by
+  induction n with
+  | zero => simp only [Finset.range_zero, Finset.sum_empty, sub_self, zero_mul]
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ← ih (fun i hi ↦ hp i (hi.trans (Nat.le_succ n)))
+      (fun i hi ↦ hc i (hi.trans (Nat.lt_succ_self n)))]
+    exact cubic_gain_weighted_split (hp _ le_rfl) (hp _ (Nat.le_succ n)) (hc _ (Nat.lt_succ_self n))
+
+/-- A row of adjacent dyadic subcells can be replaced by its single outer
+gain times the row length when the four controls of the outer row have one
+sign. The endpoints use the normalization of the 128-way refinement. -/
+theorem cubic_gain_dyadic_block {a b c d sign slope : ℚ} (first len : ℕ) (hlen : 0 < len)
+    (ha : 0 ≤ sign * ratCubicBlossom a b c d ((first : ℚ) / 128)
+      ((first : ℚ) / 128) ((first : ℚ) / 128))
+    (hb : 0 ≤ sign * ratCubicBlossom a b c d ((first : ℚ) / 128)
+      ((first : ℚ) / 128) (((first + len : ℕ) : ℚ) / 128))
+    (hc : 0 ≤ sign * ratCubicBlossom a b c d ((first : ℚ) / 128)
+      (((first + len : ℕ) : ℚ) / 128) (((first + len : ℕ) : ℚ) / 128))
+    (hd : 0 ≤ sign * ratCubicBlossom a b c d (((first + len : ℕ) : ℚ) / 128)
+      (((first + len : ℕ) : ℚ) / 128) (((first + len : ℕ) : ℚ) / 128))
+    (hsgn : (sign = 1 ∧ slope = -(1 / 3)) ∨ (sign = -1 ∧ slope = 1)) :
+    let x (i : ℕ) := ((first + i : ℕ) : ℚ) / 128
+    (∑ i ∈ Finset.range len, cubicRefinementGain a b c d (x i) (x (i + 1))) =
+      (len : ℚ) * cubicRefinementGain a b c d (x 0) (x len) := by
+  let x (i : ℕ) := ((first + i : ℕ) : ℚ) / 128
+  have hmono : Monotone x := fun i j hij ↦
+    div_le_div_of_nonneg_right (Nat.cast_le.mpr (Nat.add_le_add_left hij first)) (by decide)
+  have hx : x 0 < x len := div_lt_div_of_pos_right
+    (Nat.cast_lt.mpr (Nat.add_lt_add_left hlen first)) (by decide)
+  have hm (i : ℕ) (hi : i ≤ len) : x i ∈ Set.Icc (x 0) (x len) :=
+    ⟨hmono (Nat.zero_le i), hmono hi⟩
+  have hclip (i j : ℕ) (hi : i ≤ len) (hj : j ≤ len) :
+      CubicLinearClip a b c d (x i) (x j) slope :=
+    cubic_linear_clip_of_coarse hx (hm i hi) (hm j hj) ha hb hc hd hsgn
+  have h := cubic_gain_subdivision x len
+    (fun i hi ↦ hclip 0 i (Nat.zero_le len) hi)
+    (fun i hi ↦ hclip i (i + 1) hi.le (Nat.succ_le_of_lt hi))
+  have hstep (i : ℕ) : x (i + 1) - x i = 1 / 128 := by
+    simp only [x, Nat.cast_add, Nat.cast_one]
+    ring
+  have hlen' : x len - x 0 = (len : ℚ) / 128 := by
+    simp only [x, Nat.cast_add]
+    ring
+  simp only [hstep, hlen', ← Finset.mul_sum] at h
+  change (∑ i ∈ Finset.range len, cubicRefinementGain a b c d (x i) (x (i + 1))) = _
+  linear_combination -128 * h
+
+/-- Clipping after restriction cannot decrease any control compared with
+restricting the already clipped controls. -/
+private theorem rat_blossom_gain_nonneg (a b c d p q r : ℚ)
+    (hp : (p : ℝ) ∈ Set.Icc (0 : ℝ) 1) (hq : (q : ℝ) ∈ Set.Icc (0 : ℝ) 1)
+    (hr : (r : ℝ) ∈ Set.Icc (0 : ℝ) 1) :
+    0 ≤ ratLowerControl (ratCubicBlossom a b c d p q r) -
+      ratCubicBlossom (ratLowerControl a) (ratLowerControl b) (ratLowerControl c)
+        (ratLowerControl d) p q r := by
+  apply (Rat.cast_nonneg (K := ℝ)).mp
+  simp only [Rat.cast_sub, rat_lower_control_cast, rat_cubic_blossom_cast]
+  exact sub_nonneg.mpr (cubic_blossom_lower a b c d p q r hp hq hr)
+
+/-- Every exact control gain on a subcell of the unit interval is
+nonnegative. This permits dropping unchecked cells in a lower certificate. -/
+theorem cubic_refinement_gain_nonneg (a b c d x y : ℚ)
+    (hx : (x : ℝ) ∈ Set.Icc (0 : ℝ) 1) (hy : (y : ℝ) ∈ Set.Icc (0 : ℝ) 1) :
+    0 ≤ cubicRefinementGain a b c d x y := by
+  unfold cubicRefinementGain
+  exact add_nonneg (add_nonneg (add_nonneg
+    (rat_blossom_gain_nonneg a b c d x x x hx hx hx)
+    (rat_blossom_gain_nonneg a b c d x x y hx hx hy))
+    (rat_blossom_gain_nonneg a b c d x y y hx hy hy))
+    (rat_blossom_gain_nonneg a b c d y y y hy hy hy)
 
 /-- The exact rational gain computes the control sum in the weighted
 integral estimate on a normalized subcell. -/

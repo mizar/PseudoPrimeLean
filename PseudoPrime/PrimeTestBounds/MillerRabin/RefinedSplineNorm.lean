@@ -197,4 +197,83 @@ theorem refined_spline_norm_energy :
     spline_energy_sum refinedSplineSample 289279 refined_spline_start_zero refined_spline_end_zero]
   rfl
 
+/-- Every cell energy is nonnegative even if one height is negative.
+This lets a prefix lower bound discard all remaining cells. -/
+private theorem cell_energy_nonneg (a b : ℤ) : 0 ≤ a ^ 2 + a * b + b ^ 2 := by
+  nlinarith only [sq_nonneg (a + b), sq_nonneg a, sq_nonneg b]
+
+/-- If both integer heights lie above a common nonnegative threshold, the
+cell energy is at least three times the square of that threshold. -/
+private theorem cell_energy_ge_of_pos {a b L : ℤ} (hL : 0 ≤ L) (ha : L ≤ a) (hb : L ≤ b) :
+    3 * L ^ 2 ≤ a ^ 2 + a * b + b ^ 2 := by
+  have haa := mul_le_mul ha ha hL (hL.trans ha)
+  have hab := mul_le_mul ha hb hL (hL.trans ha)
+  have hbb := mul_le_mul hb hb hL (hL.trans hb)
+  nlinarith only [haa, hab, hbb]
+
+/-- A common lower bound on both heights after choosing a shared sign gives
+a lower bound on the energy of a grid cell. -/
+theorem cell_energy_ge_of_same_sign {a b L : ℤ} (hL : 0 ≤ L)
+    (h : (L ≤ a ∧ L ≤ b) ∨ (L ≤ -a ∧ L ≤ -b)) :
+    3 * L ^ 2 ≤ a ^ 2 + a * b + b ^ 2 := by
+  rcases h with hp | hn
+  · exact cell_energy_ge_of_pos hL hp.1 hp.2
+  · simpa only [neg_sq, neg_mul_neg] using cell_energy_ge_of_pos hL hn.1 hn.2
+
+/-- Lower bounds on the two unrounded cubic heights with a half unit of
+slack suffice for the cell-energy estimate after rounding. -/
+theorem refined_cell_energy_ge_of_cubic {i : ℕ} (hi : 0 < i) (hmax : i + 1 ≤ 66560) {L : ℤ}
+    (hL : 0 ≤ L)
+    (h : ((L : ℚ) + 1 / 2 ≤ refinedCubicValue i ∧
+          (L : ℚ) + 1 / 2 ≤ refinedCubicValue (i + 1)) ∨
+        ((L : ℚ) + 1 / 2 ≤ -refinedCubicValue i ∧
+          (L : ℚ) + 1 / 2 ≤ -refinedCubicValue (i + 1))) :
+    3 * L ^ 2 ≤ refinedSplineSample i ^ 2 +
+      refinedSplineSample i * refinedSplineSample (i + 1) + refinedSplineSample (i + 1) ^ 2 := by
+  have ha := abs_le.mp (refined_sample_cubic_error_le hi
+    ((Nat.le_succ i).trans hmax))
+  have hb := abs_le.mp (refined_sample_cubic_error_le (i := i + 1) (Nat.succ_pos i) hmax)
+  apply cell_energy_ge_of_same_sign hL
+  rcases h with hp | hn
+  · have h₁ : (L : ℚ) ≤ (refinedSplineSample i : ℚ) := by linarith only [hp.1, ha.1]
+    have h₂ : (L : ℚ) ≤ (refinedSplineSample (i + 1) : ℚ) := by linarith only [hp.2, hb.1]
+    exact Or.inl ⟨Int.cast_le.mp h₁, Int.cast_le.mp h₂⟩
+  · have h₁ : (L : ℚ) ≤ ((-refinedSplineSample i : ℤ) : ℚ) := by
+      rw [Int.cast_neg]
+      linarith only [hn.1, ha.2]
+    have h₂ : (L : ℚ) ≤ ((-refinedSplineSample (i + 1) : ℤ) : ℚ) := by
+      rw [Int.cast_neg]
+      linarith only [hn.2, hb.2]
+    exact Or.inr ⟨Int.cast_le.mp h₁, Int.cast_le.mp h₂⟩
+
+/-- A normalized energy lower bound for any prefix of the grid bounds the
+norm on the whole line. A certificate for this inequality need only evaluate
+the prefix, since every omitted cell contributes a nonnegative square integral. -/
+theorem refined_spline_norm_ge_of_prefix {m : ℕ} (hm : m ≤ 289280) {N₀ : ℝ}
+    (hN :
+      N₀ ≤ (↑(∑ i ∈ Finset.range m, (refinedSplineSample i ^ 2 +
+        refinedSplineSample i * refinedSplineSample (i + 1) + refinedSplineSample (i + 1) ^ 2) :
+          ℤ) : ℝ) / (3 * 10240 * (10 ^ 15 : ℝ) ^ 2)) :
+    N₀ ≤ ∫ u : ℝ, refinedSplineLinear u ^ 2 := by
+  have h := Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hm)
+    (fun i _ _ ↦ cell_energy_nonneg (refinedSplineSample i) (refinedSplineSample (i + 1)))
+  rw [refined_spline_norm_energy, refinedSplineEnergy,
+    ← spline_energy_sum refinedSplineSample 289279
+      refined_spline_start_zero refined_spline_end_zero]
+  exact hN.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr h) (by norm_num only))
+
+/-- Summing certified lower bounds for the energies of the first `m`
+cells gives a lower bound on the norm. The certificate may assign zero to
+any skipped cell, including cells crossing a polynomial-piece boundary. -/
+theorem refined_spline_norm_ge_of_cells {m : ℕ} (hm : m ≤ 289280) (lower : ℕ → ℤ)
+    (hcell : ∀ i ∈ Finset.range m, lower i ≤ refinedSplineSample i ^ 2 +
+      refinedSplineSample i * refinedSplineSample (i + 1) + refinedSplineSample (i + 1) ^ 2)
+    {N₀ : ℝ}
+    (hbound : N₀ ≤ (↑(∑ i ∈ Finset.range m, lower i : ℤ) : ℝ) /
+      (3 * 10240 * (10 ^ 15 : ℝ) ^ 2)) :
+    N₀ ≤ ∫ u : ℝ, refinedSplineLinear u ^ 2 := by
+  apply refined_spline_norm_ge_of_prefix hm
+  exact hbound.trans (div_le_div_of_nonneg_right
+    (Int.cast_le.mpr (Finset.sum_le_sum hcell)) (by norm_num only))
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -24,6 +24,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineNorm
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineTail
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFactorDispatch
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix1199
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix16395
