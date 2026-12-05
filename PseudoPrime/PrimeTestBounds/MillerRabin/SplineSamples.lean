@@ -527,4 +527,9 @@ theorem spline_prefix_square_sum :
   rw [Finset.sum_range_succ (f := splineSquareBlock) 0, spline_square_block_0]
   norm_num only [Finset.range_zero, Finset.sum_empty]
 
+/-- Exact square sum of the remaining 128 cubic-region samples after the first 8192 cells. -/
+theorem spline_cubic_suffix_sq :
+    (∑ j ∈ Finset.range 128, splineSample (8192 + j) ^ 2) = 12500336978143362172308119665395 := by
+  decide +kernel
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
