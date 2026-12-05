@@ -1,0 +1,201 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineEnergyBlock8
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
+
+/-! # Refined spline energy groups 53 through 61 -/
+
+namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- Replay the integer block claims on grid indices 217089 through 221184. -/
+private theorem refined_energy_group_53 :
+    refinedEnergyBlock 217089 195795544537 4096 =
+      (388269698982323392173841621, 160303833589) := by
+  exact checked_refined_energy_eq
+    [(512, 57437937753827844494680412, 190961335305),
+     (512, 54636656466631161381055960, 186246483132),
+     (512, 51971995279275714538806196, 181648041061),
+     (512, 49437291152939179417653556, 177163134939),
+     (512, 47026206012009586578769711, 172788961548),
+     (512, 44732710878068638460145502, 168522786883),
+     (512, 42551070823797251025545920, 164361944454),
+     (512, 40475830615774016277184364, 160303833589)]
+    217089 _ 195795544537 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Replay the integer block claims on grid indices 221185 through 225280. -/
+private theorem refined_energy_group_54 :
+    refinedEnergyBlock 221185 160303833589 4096 =
+      (260264962442590873215955731, 131245678385) := by
+  exact checked_refined_energy_eq
+    [(512, 38501801060741957132976186, 156345917830),
+     (512, 36624046061962033837955279, 152485723357),
+     (512, 34837870257732258678708410, 148720837437),
+     (512, 33138807279326666708624888, 145048906889),
+     (512, 31522608577218500267638892, 141467636611),
+     (512, 29985232814848705695826074, 137974788216),
+     (512, 28522835754414403308906545, 134568178557),
+     (512, 27131760636346347585319457, 131245678385)]
+    221185 _ 160303833589 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Replay the integer block claims on grid indices 225281 through 229376. -/
+private theorem refined_energy_group_55 :
+    refinedEnergyBlock 225281 131245678385 4096 =
+      (174460821597386431281573794, 107454873105) := by
+  exact checked_refined_energy_eq
+    [(512, 25808529054965138880280390, 128005211038),
+     (512, 24549832240980992745749583, 124844751122),
+     (512, 23352522795486642602513980, 121762323233),
+     (512, 22213606819768368257545535, 118756000766),
+     (512, 21130236431434990037465052, 115823904651),
+     (512, 20099702639707205904649173, 112964202258),
+     (512, 19119428574472867482796878, 110175106170),
+     (512, 18186963040570225370573203, 107454873105)]
+    225281 _ 131245678385 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Replay the integer block claims on grid indices 229377 through 233472. -/
+private theorem refined_energy_group_56 :
+    refinedEnergyBlock 229377 107454873105 4096 =
+      (116944585908518552923845876, 87976609150) := by
+  exact checked_refined_energy_eq
+    [(512, 17299974382984257466451201, 104801802821),
+     (512, 16456244674649601962751062, 102214237088),
+     (512, 15653664149348833034921183, 99690558572),
+     (512, 14890225937611595457252164, 97229189908),
+     (512, 14164021047765880163262258, 94828592648),
+     (512, 13473233589578780112849290, 92487266353),
+     (512, 12816136232434556485130748, 90203747610),
+     (512, 12191085894145048241227970, 87976609150)]
+    229377 _ 107454873105 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Replay the integer block claims on grid indices 233473 through 237568. -/
+private theorem refined_energy_group_57 :
+    refinedEnergyBlock 233473 87976609150 4096 =
+      (78390300201364145150197795, 72029155475) := by
+  exact checked_refined_energy_eq
+    [(512, 11596519617083874812765424, 85804458926),
+     (512, 11030950683628906022969036, 83685939297),
+     (512, 10492964872222808737763038, 81619726097),
+     (512, 9981216937360465058033348, 79604527872),
+     (512, 9494427240305682745733545, 77639085068),
+     (512, 9031378559894036888791319, 75722169235),
+     (512, 8590913031499768864321041, 73852582222),
+     (512, 8171929259368602019821044, 72029155475)]
+    233473 _ 87976609150 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Replay the integer block claims on grid indices 237569 through 241664. -/
+private theorem refined_energy_group_58 :
+    refinedEnergyBlock 237569 72029155475 4096 =
+      (52546589659628737930727881, 58972484711) := by
+  exact checked_refined_energy_eq
+    [(512, 7773379568098358555610046, 70250749290),
+     (512, 7394267373119928582808710, 68516252112),
+     (512, 7033644697685113084373346, 66824579819),
+     (512, 6690609798286431585512456, 65174675065),
+     (512, 6364304907201477246954100, 63565506603),
+     (512, 6053914094677621475669001, 61996068656),
+     (512, 5758661220933276621886623, 60465380270),
+     (512, 5477807999626530777913599, 58972484711)]
+    237569 _ 72029155475 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Replay the integer block claims on grid indices 241665 through 245760. -/
+private theorem refined_energy_group_59 :
+    refinedEnergyBlock 241665 58972484711 4096 =
+      (35223032398940138264765971, 48282586812) := by
+  exact checked_refined_energy_eq
+    [(512, 5210652150320791433494342, 57516448876),
+     (512, 4956525645688786648227265, 56096362690),
+     (512, 4714793038275765758360441, 54711338565),
+     (512, 4484849867603909322438563, 53360510796),
+     (512, 4266121159305226262555872, 52043035095),
+     (512, 4058059975189110081872680, 50758087978),
+     (512, 3860146053613126161620829, 49504866314),
+     (512, 3671884508943422596195979, 48282586812)]
+    241665 _ 58972484711 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Replay the integer block claims on grid indices 245761 through 249856. -/
+private theorem refined_energy_group_60 :
+    refinedEnergyBlock 245761 48282586812 4096 =
+      (23610704698082283448922372, 39530438649) := by
+  exact checked_refined_energy_eq
+    [(512, 3492804588179402765930309, 47090485497),
+     (512, 3322458499533518487899404, 45927817277),
+     (512, 3160420287099523308872395, 44793855422),
+     (512, 3006284770410583546092828, 43687891198),
+     (512, 2859666532262239198229210, 42609233314),
+     (512, 2720198948537694727160267, 41557207590),
+     (512, 2587533279973194627921528, 40531156472),
+     (512, 2461337792086126786816431, 39530438649)]
+    245761 _ 48282586812 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Replay the integer block claims on grid indices 249857 through 253952. -/
+private theorem refined_energy_group_61 :
+    refinedEnergyBlock 249857 39530438649 4096 =
+      (15826728639847307656845637, 32364785806) := by
+  exact checked_refined_energy_eq
+    [(512, 2341296930193573894257287, 38554428631),
+     (512, 2227110531132755757171956, 37602516389),
+     (512, 2118493067962273050750187, 36674106952),
+     (512, 2015172942263598252478360, 35768620027),
+     (512, 1916891798214881964274660, 34885489656),
+     (512, 1823403882370171532733485, 34024163847),
+     (512, 1734475425856584437561917, 33184104253),
+     (512, 1649884061853468767617785, 32364785806)]
+    249857 _ 39530438649 _ _ (by decide +kernel) (by decide +kernel)
+
+/-- Checked energy from the first sample through sample 253952.
+The preceding certificate supplies the height at the start of this block. -/
+public theorem refined_energy_through_61 :
+    refinedEnergyBlock 1 754651876 253952 =
+      (65623488265988659742780897299245590, 32364785806) := by
+  have h53 : refinedEnergyBlock 1 754651876 221184 =
+      (65623487508720934196422427426410533, 160303833589) := by
+    have joined := refined_energy_join refined_energy_through_52 refined_energy_group_53
+    norm_num only at joined
+    exact joined
+  have h54 : refinedEnergyBlock 1 754651876 225280 =
+      (65623487768985896639013300642366264, 131245678385) := by
+    have joined := refined_energy_join h53 refined_energy_group_54
+    norm_num only at joined
+    exact joined
+  have h55 : refinedEnergyBlock 1 754651876 229376 =
+      (65623487943446718236399731923940058, 107454873105) := by
+    have joined := refined_energy_join h54 refined_energy_group_55
+    norm_num only at joined
+    exact joined
+  have h56 : refinedEnergyBlock 1 754651876 233472 =
+      (65623488060391304144918284847785934, 87976609150) := by
+    have joined := refined_energy_join h55 refined_energy_group_56
+    norm_num only at joined
+    exact joined
+  have h57 : refinedEnergyBlock 1 754651876 237568 =
+      (65623488138781604346282429997983729, 72029155475) := by
+    have joined := refined_energy_join h56 refined_energy_group_57
+    norm_num only at joined
+    exact joined
+  have h58 : refinedEnergyBlock 1 754651876 241664 =
+      (65623488191328194005911167928711610, 58972484711) := by
+    have joined := refined_energy_join h57 refined_energy_group_58
+    norm_num only at joined
+    exact joined
+  have h59 : refinedEnergyBlock 1 754651876 245760 =
+      (65623488226551226404851306193477581, 48282586812) := by
+    have joined := refined_energy_join h58 refined_energy_group_59
+    norm_num only at joined
+    exact joined
+  have h60 : refinedEnergyBlock 1 754651876 249856 =
+      (65623488250161931102933589642399953, 39530438649) := by
+    have joined := refined_energy_join h59 refined_energy_group_60
+    norm_num only at joined
+    exact joined
+  have joined := refined_energy_join h60 refined_energy_group_61
+  norm_num only at joined
+  exact joined
+
+end PseudoPrime.PrimeTestBounds.MillerRabin
