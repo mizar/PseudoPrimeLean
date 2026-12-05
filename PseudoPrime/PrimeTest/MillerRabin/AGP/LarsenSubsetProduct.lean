@@ -9,9 +9,16 @@ module
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenResonance
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+import PseudoPrime.PrimeTest.MillerRabin.AGP.ShortIntervalProducts
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.GroupTheory.Index
+import Mathlib.GroupTheory.FiniteAbelian.Duality
+import Mathlib.Data.Nat.Log
 
 /-! # Gaussian-weighted Fourier sums for Larsen subset products -/
 
@@ -228,14 +235,19 @@ theorem larsen_congruent_local_count {ι : Type*} {D : ℕ} [NeZero D] (Q : Fins
   rw [larsen_congruent_mass_eq Q weight g hb center] at hmass
   exact larsen_local_count _ (fun T ↦ ∑ q ∈ T, weight q) hb hr hmass
 
-/-- A residue of order dividing `l` gives a character phase on the
-lattice of spacing `2π / l`. -/
-theorem larsen_character_phase_lattice {D l : ℕ} [NeZero D] (χ : DirichletCharacter ℂ D)
-    (g : (ZMod D)ˣ) (hl : 0 < l) (hg : g ^ l = 1) :
-    ∃ k : ℤ, Complex.arg (χ (g : ZMod D)) = (k : ℝ) * (2 * Real.pi / l) := by
-  have hpow : χ (g : ZMod D) ^ l = 1 := by
-    rw [← map_pow, ← Units.val_pow_eq_pow_val, hg, Units.val_one, map_one]
-  rw [← larsen_character_exp χ g, ← Complex.exp_natCast_mul] at hpow
+/-- Exponentiating the argument recovers a root of unity of positive order. -/
+private theorem larsen_root_exp {l : ℕ} {z : ℂ} (hl : 0 < l) (hpow : z ^ l = 1) :
+    Complex.exp ((Complex.arg z : ℂ) * Complex.I) = z := by
+  have hnorm := congrArg (fun z : ℂ ↦ ‖z‖) hpow
+  rw [norm_pow, norm_one] at hnorm
+  have h := (pow_eq_one_iff_of_nonneg (norm_nonneg _) hl.ne').mp hnorm
+  simpa only [h, Complex.ofReal_one, one_mul] using Complex.norm_mul_exp_arg_mul_I z
+
+/-- The argument of a complex `l`-th root of unity lies on the phase lattice. -/
+private theorem larsen_root_phase_lattice {l : ℕ} {z : ℂ} (hl : 0 < l) (hpow : z ^ l = 1) :
+    ∃ k : ℤ, Complex.arg z = (k : ℝ) * (2 * Real.pi / l) := by
+  have hroot := larsen_root_exp hl hpow
+  rw [← hroot, ← Complex.exp_natCast_mul] at hpow
   obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp hpow
   have him := congrArg Complex.im hk
   simp only [Complex.mul_im, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
@@ -245,6 +257,14 @@ theorem larsen_character_phase_lattice {D l : ℕ} [NeZero D] (χ : DirichletCha
   refine ⟨k, ?_⟩
   rw [← mul_div_assoc, eq_div_iff (Nat.cast_ne_zero.mpr hl.ne')]
   linarith only [him]
+
+/-- A residue of order dividing `l` gives a character phase on the
+lattice of spacing `2π / l`. -/
+theorem larsen_character_phase_lattice {D l : ℕ} [NeZero D] (χ : DirichletCharacter ℂ D)
+    (g : (ZMod D)ˣ) (hl : 0 < l) (hg : g ^ l = 1) :
+    ∃ k : ℤ, Complex.arg (χ (g : ZMod D)) = (k : ℝ) * (2 * Real.pi / l) := by
+  apply larsen_root_phase_lattice hl
+  rw [← map_pow, ← Units.val_pow_eq_pow_val, hg, Units.val_one, map_one]
 
 /-- Apply the half-count decay to an actual Dirichlet character, using
 the lattice of phases supplied by the common unit exponent. -/
@@ -383,6 +403,52 @@ theorem larsen_gaussian_product_integrable {ι : Type*} (Q : Finset ι) (weight 
     (MeasureTheory.integrable_finsetSum _ (fun _ _ ↦ integrable_cexp_quadratic' hb' _ _)).const_mul
       _
 
+/-- Split an integrable function into a central interval, the rest of a
+larger interval, and its complement. -/
+private theorem larsen_integral_split (f : ℝ → ℂ) (hf : MeasureTheory.Integrable f) {t T : ℝ}
+    (htT : t ≤ T) :
+    (∫ u, f u) =
+      (∫ u in Set.Icc (-t) t, f u) + (∫ u in Set.Icc (-T) T \ Set.Icc (-t) t, f u) +
+        (∫ u in (Set.Icc (-T) T)ᶜ, f u) := by
+  have hsub : Set.Icc (-t) t ⊆ Set.Icc (-T) T := Set.Icc_subset_Icc (neg_le_neg htT) htT
+  rw [MeasureTheory.setIntegral_sdiff measurableSet_Icc hf.integrableOn hsub, ←
+    MeasureTheory.integral_add_compl (s := Set.Icc (-T) T) measurableSet_Icc hf]
+  abel
+
+/-- A lower estimate for the real part on the central band extends to
+the whole integral after subtracting the bounds on the middle band and
+the Gaussian tail, whose estimate is supplied separately. -/
+private theorem larsen_gaussian_real_of_tail {ι : Type*} (Q : Finset ι) (weight phase : ι → ℝ)
+    {b B t T tail : ℝ} (hb : 0 < b) (hB : 0 ≤ B) (htT : t ≤ T) (center : ℝ)
+    (hprod : ∀ u ∈ Set.Icc (-T) T \ Set.Icc (-t) t, ‖larsenFourierProduct Q weight phase u‖ ≤ B)
+    (htail :
+      ‖∫ u in (Set.Icc (-T) T)ᶜ,
+            Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+              larsenFourierProduct Q weight phase u‖ ≤
+        tail) :
+    let f (u : ℝ) :=
+      Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+        larsenFourierProduct Q weight phase u
+    (∫ u in Set.Icc (-t) t, f u).re - B * Real.sqrt (Real.pi / b) - tail ≤ (∫ u, f u).re := by
+  dsimp only
+  let f (u : ℝ) :=
+    Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+      larsenFourierProduct Q weight phase u
+  let low := Set.Icc (-t) t
+  let high := Set.Icc (-T) T
+  have hf : MeasureTheory.Integrable f :=
+    larsen_gaussian_product_integrable Q weight phase hb center
+  have hsplit := larsen_integral_split f hf htT
+  have hmid :=
+    larsen_gaussian_band_bound Q weight phase hb hB center (high \ low)
+      (measurableSet_Icc.diff measurableSet_Icc) hprod
+  have hreal (z : ℂ) : -z.re ≤ ‖z‖ := (neg_le_abs _).trans (Complex.abs_re_le_norm _)
+  have hm := (hreal (∫ u in high \ low, f u)).trans hmid
+  have hh := (hreal (∫ u in highᶜ, f u)).trans htail
+  change (∫ u in low, f u).re - _ - _ ≤ (∫ u, f u).re
+  rw [hsplit, Complex.add_re, Complex.add_re]
+  linarith only [hm, hh]
+
 /-- A lower estimate for the real part on the central band extends to
 the whole integral after subtracting the bounds on the middle band and
 the Gaussian tail. The two error regions are disjoint. -/
@@ -395,31 +461,58 @@ theorem larsen_gaussian_real_lower {ι : Type*} (Q : Finset ι) (weight phase : 
     (∫ u in Set.Icc (-t) t, f u).re - B * Real.sqrt (Real.pi / b) -
         Real.exp (-(b / 2) * T ^ 2) * Real.sqrt (Real.pi / (b / 2)) ≤
       (∫ u, f u).re := by
-  dsimp only
+  exact
+    larsen_gaussian_real_of_tail Q weight phase hb hB htT center hprod
+      (larsen_gaussian_tail_bound Q weight phase hb (ht.trans htT) center)
+
+/-- Bound the whole character integral by the sum of the three band estimates.
+The supplied low-band bound can come from the pruned character support. -/
+theorem larsen_gaussian_norm_of_tail {ι : Type*} (Q : Finset ι) (weight phase : ι → ℝ)
+    {b B t T low tail : ℝ} (hb : 0 < b) (hB : 0 ≤ B) (htT : t ≤ T) (center : ℝ)
+    (hprod : ∀ u ∈ Set.Icc (-T) T \ Set.Icc (-t) t, ‖larsenFourierProduct Q weight phase u‖ ≤ B)
+    (hlow :
+      ‖∫ u in Set.Icc (-t) t,
+            Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+              larsenFourierProduct Q weight phase u‖ ≤
+        low)
+    (htail :
+      ‖∫ u in (Set.Icc (-T) T)ᶜ,
+            Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+              larsenFourierProduct Q weight phase u‖ ≤
+        tail) :
+    ‖∫ u : ℝ,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight phase u‖ ≤
+      low + B * Real.sqrt (Real.pi / b) + tail := by
   let f (u : ℝ) :=
     Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
       larsenFourierProduct Q weight phase u
-  let low := Set.Icc (-t) t
-  let high := Set.Icc (-T) T
-  have hsub : low ⊆ high := Set.Icc_subset_Icc (neg_le_neg htT) htT
-  have hf : MeasureTheory.Integrable f :=
-    larsen_gaussian_product_integrable Q weight phase hb center
-  have hsplit :
-    (∫ u, f u) = (∫ u in low, f u) + (∫ u in high \ low, f u) + (∫ u in highᶜ, f u) := by
-    have hlow : MeasurableSet low := measurableSet_Icc
-    rw [MeasureTheory.setIntegral_sdiff hlow hf.integrableOn hsub, ←
-      MeasureTheory.integral_add_compl (s := high) measurableSet_Icc hf]
-    abel
-  have hmid :=
-    larsen_gaussian_band_bound Q weight phase hb hB center (high \ low)
+  have hf := larsen_gaussian_product_integrable Q weight phase hb center
+  have hm :=
+    larsen_gaussian_band_bound Q weight phase hb hB center _
       (measurableSet_Icc.diff measurableSet_Icc) hprod
-  have htail := larsen_gaussian_tail_bound Q weight phase hb (ht.trans htT) center
-  have hreal (z : ℂ) : -z.re ≤ ‖z‖ := (neg_le_abs _).trans (Complex.abs_re_le_norm _)
-  have hm := (hreal (∫ u in high \ low, f u)).trans hmid
-  have hh := (hreal (∫ u in highᶜ, f u)).trans htail
-  change (∫ u in low, f u).re - _ - _ ≤ (∫ u, f u).re
-  rw [hsplit, Complex.add_re, Complex.add_re]
-  linarith only [hm, hh]
+  change ‖∫ u, f u‖ ≤ _
+  rw [larsen_integral_split f hf htT]
+  exact (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add hlow hm)) htail)
+
+/-- Add the three norm bounds to control the whole character integral.
+The supplied low-band bound can come from the pruned character support. -/
+theorem larsen_gaussian_norm_upper {ι : Type*} (Q : Finset ι) (weight phase : ι → ℝ)
+    {b B t T low : ℝ} (hb : 0 < b) (hB : 0 ≤ B) (ht : 0 ≤ t) (htT : t ≤ T) (center : ℝ)
+    (hprod : ∀ u ∈ Set.Icc (-T) T \ Set.Icc (-t) t, ‖larsenFourierProduct Q weight phase u‖ ≤ B)
+    (hlow :
+      ‖∫ u in Set.Icc (-t) t,
+            Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+              larsenFourierProduct Q weight phase u‖ ≤
+        low) :
+    ‖∫ u : ℝ,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight phase u‖ ≤
+      low + B * Real.sqrt (Real.pi / b) +
+        Real.exp (-(b / 2) * T ^ 2) * Real.sqrt (Real.pi / (b / 2)) := by
+  exact
+    larsen_gaussian_norm_of_tail Q weight phase hb hB htT center hprod hlow
+      (larsen_gaussian_tail_bound Q weight phase hb (ht.trans htT) center)
 
 /-- For a Dirichlet character satisfying the half-count on the middle
 band, a central-band lower bound extends to the whole real integral with
@@ -500,13 +593,13 @@ private theorem larsen_prod_one_sub {ι : Type*} (Q : Finset ι) (a : ι → ℝ
           (sub_nonneg.mpr hq₁))
     nlinarith only [mul_nonneg hq₀ hsum]
 
-/-- On a central interval with small quadratic weight and small center
-shift, the principal integrand has real part at least a quarter of the
-Gaussian value at the interval's endpoint. -/
-theorem larsen_principal_low_point {ι : Type*} (Q : Finset ι) (weight : ι → ℝ) {b center t u : ℝ}
-    (hb : 0 ≤ b) (hu : |u| ≤ t) (hvar : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 4)
-    (hshift : t * |(∑ q ∈ Q, weight q) / 2 - center| ≤ 1) :
-    Real.exp (-b * t ^ 2) / 4 ≤
+/-- Lower-bound the principal product and displacement cosine separately
+using the quadratic weight budget and the squared displacement angle. -/
+private theorem larsen_principal_point_of_budget {ι : Type*} (Q : Finset ι) (weight : ι → ℝ)
+    {b center t u P C : ℝ} (hb : 0 ≤ b) (hu : |u| ≤ t) (hP : 0 ≤ P) (hC : 0 ≤ C)
+    (hvar : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 8 * (1 - P))
+    (hshift : (t * |(∑ q ∈ Q, weight q) / 2 - center|) ^ 2 ≤ 2 * (1 - C)) :
+    Real.exp (-b * t ^ 2) * C * P ≤
       (Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
           larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
   rw [larsen_principal_integrand_re]
@@ -515,7 +608,7 @@ theorem larsen_principal_low_point {ι : Type*} (Q : Finset ι) (weight : ι →
   have hs := pow_le_pow_left₀ (abs_nonneg u) hu 2
   rw [sq_abs] at hs
   have hv₀ := Finset.sum_nonneg (fun q (_ : q ∈ Q) ↦ sq_nonneg (weight q))
-  have hsum : (∑ q ∈ Q, a q) ≤ 1 / 2 := by
+  have hsum : (∑ q ∈ Q, a q) ≤ 1 - P := by
     have he : (∑ q ∈ Q, a q) = (u ^ 2 / 8) * ∑ q ∈ Q, weight q ^ 2 := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
@@ -526,33 +619,33 @@ theorem larsen_principal_low_point {ι : Type*} (Q : Finset ι) (weight : ι →
     have hh := mul_le_mul_of_nonneg_right hs hv₀
     nlinarith only [hh, hvar]
   have h₁ (q : ι) (hq : q ∈ Q) : a q ≤ 1 :=
-    (Finset.single_le_sum (fun r _ ↦ h₀ r) hq).trans (hsum.trans (by norm_num only))
-  have hprod : 1 / 2 ≤ ∏ q ∈ Q, Real.cos (u * weight q / 2) := by
-    refine (show (1 : ℝ) / 2 ≤ 1 - ∑ q ∈ Q, a q by linarith only [hsum]).trans ?_
+    (Finset.single_le_sum (fun r _ ↦ h₀ r) hq).trans (hsum.trans (sub_le_self _ hP))
+  have hprod : P ≤ ∏ q ∈ Q, Real.cos (u * weight q / 2) := by
+    refine (show P ≤ 1 - ∑ q ∈ Q, a q by linarith only [hsum]).trans ?_
     exact
       (larsen_prod_one_sub Q a (fun q _ ↦ h₀ q) h₁).trans
         (Finset.prod_le_prod₀ (fun q hq ↦ sub_nonneg.mpr (h₁ q hq))
           (fun _ _ ↦ Real.one_sub_sq_div_two_le_cos))
-  have hz : |u * ((∑ q ∈ Q, weight q) / 2 - center)| ≤ 1 := by
+  have hz : |u * ((∑ q ∈ Q, weight q) / 2 - center)| ≤ t * |(∑ q ∈ Q, weight q) / 2 - center| := by
     rw [abs_mul]
-    exact (mul_le_mul_of_nonneg_right hu (abs_nonneg _)).trans hshift
-  have hzsq := pow_le_pow_left₀ (abs_nonneg _) hz 2
-  rw [sq_abs, one_pow] at hzsq
+    exact mul_le_mul_of_nonneg_right hu (abs_nonneg _)
+  have hzsq := (pow_le_pow_left₀ (abs_nonneg _) hz 2).trans hshift
+  rw [sq_abs] at hzsq
   have hcos := Real.one_sub_sq_div_two_le_cos (x := u * ((∑ q ∈ Q, weight q) / 2 - center))
-  have hhalf : 1 / 2 ≤ Real.cos (u * ((∑ q ∈ Q, weight q) / 2 - center)) := by
+  have hcos' : C ≤ Real.cos (u * ((∑ q ∈ Q, weight q) / 2 - center)) := by
     linarith only [hzsq, hcos]
   have hG := Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hs (neg_nonpos.mpr hb))
-  have hm := mul_le_mul hG hhalf (by norm_num only : (0 : ℝ) ≤ 1 / 2) (Real.exp_pos _).le
-  have hm₀ := mul_nonneg (Real.exp_pos (-b * u ^ 2)).le (hhalf.trans' (by norm_num only))
-  have hfinal := mul_le_mul hm hprod (by norm_num only : (0 : ℝ) ≤ 1 / 2) hm₀
-  nlinarith only [hfinal]
+  have hm := mul_le_mul hG hcos' hC (Real.exp_pos _).le
+  have hm₀ := mul_nonneg (Real.exp_pos (-b * u ^ 2)).le (hC.trans hcos')
+  exact mul_le_mul hm hprod hP hm₀
 
-/-- Integrate the principal pointwise bound on the symmetric central
-frequency interval. -/
-theorem larsen_principal_low_integral {ι : Type*} (Q : Finset ι) (weight : ι → ℝ) {b center t : ℝ}
-    (hb : 0 < b) (ht : 0 ≤ t) (hvar : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 4)
-    (hshift : t * |(∑ q ∈ Q, weight q) / 2 - center| ≤ 1) :
-    t * Real.exp (-b * t ^ 2) / 2 ≤
+/-- Integrate the separate pointwise budgets for the principal product
+and the displacement cosine over the symmetric central interval. -/
+theorem larsen_principal_low_budget {ι : Type*} (Q : Finset ι) (weight : ι → ℝ) {b center t P C : ℝ}
+    (hb : 0 < b) (ht : 0 ≤ t) (hP : 0 ≤ P) (hC : 0 ≤ C)
+    (hvar : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 8 * (1 - P))
+    (hshift : (t * |(∑ q ∈ Q, weight q) / 2 - center|) ^ 2 ≤ 2 * (1 - C)) :
+    2 * t * (Real.exp (-b * t ^ 2) * C * P) ≤
       (∫ u in Set.Icc (-t) t,
           Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
             larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
@@ -565,7 +658,7 @@ theorem larsen_principal_low_integral {ι : Type*} (Q : Finset ι) (weight : ι 
   change _ ≤ RCLike.re (∫ u in Set.Icc (-t) t, f u)
   rw [← integral_re hf]
   calc
-    _ = ∫ _u in Set.Icc (-t) t, Real.exp (-b * t ^ 2) / 4 := by
+    _ = ∫ _u in Set.Icc (-t) t, Real.exp (-b * t ^ 2) * C * P := by
       rw [MeasureTheory.setIntegral_const, MeasureTheory.measureReal_def, Real.volume_Icc,
         ENNReal.toReal_ofReal (by linarith only [ht]), smul_eq_mul]
       ring
@@ -575,7 +668,452 @@ theorem larsen_principal_low_integral {ι : Type*} (Q : Finset ι) (weight : ι 
           (by
             rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top))
         hf.re measurableSet_Icc
-        (fun _ hu ↦ larsen_principal_low_point Q weight hb.le (abs_le.mpr hu) hvar hshift)
+        (fun _ hu ↦
+          larsen_principal_point_of_budget Q weight hb.le (abs_le.mpr hu) hP hC hvar hshift)
+
+/-- On a central interval with small quadratic weight and small center
+shift, the principal integrand has real part at least a quarter of the
+Gaussian value at the interval's endpoint. -/
+theorem larsen_principal_low_point {ι : Type*} (Q : Finset ι) (weight : ι → ℝ) {b center t u : ℝ}
+    (hb : 0 ≤ b) (hu : |u| ≤ t) (hvar : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 4)
+    (hshift : t * |(∑ q ∈ Q, weight q) / 2 - center| ≤ 1) :
+    Real.exp (-b * t ^ 2) / 4 ≤
+      (Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+          larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
+  have hv : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 8 * (1 - (1 / 2 : ℝ)) := by
+    norm_num only at ⊢
+    linarith only [hvar]
+  have hs := pow_le_pow_left₀ (mul_nonneg ((abs_nonneg _).trans hu) (abs_nonneg _)) hshift 2
+  have hi :=
+    larsen_principal_point_of_budget Q weight hb hu (by norm_num only : (0 : ℝ) ≤ 1 / 2)
+      (by norm_num only : (0 : ℝ) ≤ 1 / 2) hv
+      (show _ ≤ 2 * (1 - (1 / 2 : ℝ)) by
+        norm_num only at hs ⊢; exact hs)
+  linarith only [hi]
+
+/-- Integrate the principal pointwise bound on the symmetric central
+frequency interval. -/
+theorem larsen_principal_low_integral {ι : Type*} (Q : Finset ι) (weight : ι → ℝ) {b center t : ℝ}
+    (hb : 0 < b) (ht : 0 ≤ t) (hvar : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 4)
+    (hshift : t * |(∑ q ∈ Q, weight q) / 2 - center| ≤ 1) :
+    t * Real.exp (-b * t ^ 2) / 2 ≤
+      (∫ u in Set.Icc (-t) t,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
+  have hv : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 8 * (1 - (1 / 2 : ℝ)) := by
+    norm_num only at ⊢
+    linarith only [hvar]
+  have hs := pow_le_pow_left₀ (mul_nonneg ht (abs_nonneg _)) hshift 2
+  have hi :=
+    larsen_principal_low_budget Q weight hb ht (by norm_num only : (0 : ℝ) ≤ 1 / 2)
+      (by norm_num only : (0 : ℝ) ≤ 1 / 2) hv
+      (show _ ≤ 2 * (1 - (1 / 2 : ℝ)) by
+        norm_num only at hs ⊢; exact hs)
+  linarith only [hi]
+
+/-- The principal integrand has nonnegative real part while the centered
+displacement and each half-weight angle stay in the nonnegative cosine range. -/
+theorem larsen_principal_re_nonneg {ι : Type*} (Q : Finset ι) (weight : ι → ℝ) (b center u : ℝ)
+    (hshift : |u * ((∑ q ∈ Q, weight q) / 2 - center)| ≤ Real.pi / 2)
+    (hweight : ∀ q ∈ Q, |u * weight q / 2| ≤ Real.pi / 2) :
+    0 ≤
+      (Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+          larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
+  rw [larsen_principal_integrand_re]
+  exact
+    mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.cos_nonneg_of_mem_Icc (abs_le.mp hshift)))
+      (Finset.prod_nonneg (fun q hq ↦ Real.cos_nonneg_of_mem_Icc (abs_le.mp (hweight q hq))))
+
+/-- On the first quadrant, the derivative of `exp (x² / 2) * cos x`
+is nonpositive by the tangent inequality. -/
+private theorem larsen_cos_le_gaussian_pos {x : ℝ} (hx : 0 ≤ x) (hπ : x < Real.pi / 2) :
+    Real.cos x ≤ Real.exp (-(x ^ 2 / 2)) := by
+  let f (z : ℝ) := Real.exp (z ^ 2 / 2) * Real.cos z
+  have hd (z : ℝ) : HasDerivAt f (Real.exp (z ^ 2 / 2) * (z * Real.cos z - Real.sin z)) z := by
+    have h := (((hasDerivAt_id z).pow 2).div_const 2).exp.mul (Real.hasDerivAt_cos z)
+    change HasDerivAt f _ z at h
+    convert h using 1
+    simp only [Pi.pow_apply, id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]
+    ring
+  have ha : AntitoneOn f (Set.Icc 0 x) := by
+    apply
+      antitoneOn_of_deriv_nonpos (convex_Icc _ _) (fun z _ ↦ (hd z).continuousAt.continuousWithinAt)
+    · exact fun z _ ↦ (hd z).differentiableAt.differentiableWithinAt
+    intro z hz
+    have hz' := interior_subset hz
+    have hzπ : z < Real.pi / 2 := hz'.2.trans_lt hπ
+    have hpos :=
+      Real.cos_pos_of_mem_Ioo ⟨(neg_lt_zero.mpr (half_pos Real.pi_pos)).trans_le hz'.1, hzπ⟩
+    have ht := Real.le_tan hz'.1 hzπ
+    rw [Real.tan_eq_sin_div_cos, le_div_iff₀ hpos] at ht
+    rw [(hd z).deriv]
+    exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (sub_nonpos.mpr ht)
+  have h := ha ⟨le_rfl, hx⟩ ⟨hx, le_rfl⟩ hx
+  change Real.exp (x ^ 2 / 2) * Real.cos x ≤ Real.exp (0 ^ 2 / 2) * Real.cos 0 at h
+  rw [zero_pow two_ne_zero, zero_div, Real.exp_zero, Real.cos_zero, mul_one] at h
+  rw [Real.exp_neg, ← one_div]
+  exact (le_div_iff₀ (Real.exp_pos _)).mpr (by simpa only [mul_comm] using h)
+
+/-- For a small real angle, the absolute cosine is bounded by the
+Gaussian with quadratic coefficient one half. -/
+private theorem larsen_abs_cos_le_gaussian {x : ℝ} (hx : |x| < Real.pi / 2) :
+    |Real.cos x| ≤ Real.exp (-(x ^ 2 / 2)) := by
+  rw [abs_of_nonneg (Real.cos_nonneg_of_mem_Icc (abs_le.mp hx.le))]
+  rw [← Real.cos_abs x, ← sq_abs x]
+  exact larsen_cos_le_gaussian_pos (abs_nonneg _) hx
+
+/-- The principal product is bounded by a Gaussian whose quadratic
+coefficient is one eighth of the sum of squared endpoint weights.
+This estimate controls the principal integral past the positive band. -/
+theorem larsen_principal_prod_gaussian {ι : Type*} (Q : Finset ι) (weight : ι → ℝ) (u : ℝ)
+    (hangle : ∀ q ∈ Q, |u * weight q / 2| < Real.pi / 2) :
+    ‖larsenFourierProduct Q weight (fun _ ↦ 0) u‖ ≤
+      Real.exp (-((∑ q ∈ Q, weight q ^ 2) / 8) * u ^ 2) := by
+  rw [larsenFourierProduct, norm_prod]
+  simp only [add_zero, larsen_principal_factor, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul,
+    Complex.norm_real, Real.norm_eq_abs]
+  calc
+    _ ≤ ∏ q ∈ Q, Real.exp (-((u * weight q / 2) ^ 2 / 2)) :=
+      Finset.prod_le_prod₀ (fun _ _ ↦ abs_nonneg _)
+        (fun q hq ↦ larsen_abs_cos_le_gaussian (hangle q hq))
+    _ = _ := by
+      rw [← Real.exp_sum, Finset.sum_neg_distrib, neg_mul]
+      apply congrArg (fun x : ℝ ↦ Real.exp (-x))
+      rw [div_mul_eq_mul_div, mul_comm, Finset.mul_sum, Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro q _
+      ring
+
+/-- Extend the central principal lower bound across a larger symmetric
+interval on which the centered integrand has nonnegative real part. -/
+theorem larsen_principal_positive_band {ι : Type*} (Q : Finset ι) (weight : ι → ℝ)
+    {b center t T main : ℝ} (hb : 0 < b) (htT : t ≤ T)
+    (hcenter : T * |(∑ q ∈ Q, weight q) / 2 - center| ≤ Real.pi / 2)
+    (hweight : ∀ q ∈ Q, T * |weight q / 2| ≤ Real.pi / 2)
+    (hmain :
+      main ≤
+        (∫ u in Set.Icc (-t) t,
+            Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+              larsenFourierProduct Q weight (fun _ ↦ 0) u).re) :
+    main ≤
+      (∫ u in Set.Icc (-T) T,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
+  let f (u : ℝ) :=
+    Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+      larsenFourierProduct Q weight (fun _ ↦ 0) u
+  have hf : MeasureTheory.Integrable f := larsen_gaussian_product_integrable Q weight _ hb center
+  have hnonneg (u : ℝ) (hu : u ∈ Set.Icc (-T) T) : 0 ≤ (f u).re := by
+    have hu' := abs_le.mpr hu
+    apply larsen_principal_re_nonneg
+    · rw [abs_mul]
+      exact (mul_le_mul_of_nonneg_right hu' (abs_nonneg _)).trans hcenter
+    · intro q hq
+      rw [mul_div_assoc, abs_mul]
+      exact (mul_le_mul_of_nonneg_right hu' (abs_nonneg _)).trans (hweight q hq)
+  have hsub : Set.Icc (-t) t ⊆ Set.Icc (-T) T := Set.Icc_subset_Icc (neg_le_neg htT) htT
+  have hm : (∫ u in Set.Icc (-t) t, (f u).re) ≤ ∫ u in Set.Icc (-T) T, (f u).re :=
+    MeasureTheory.setIntegral_mono_set hf.re.integrableOn
+      ((MeasureTheory.ae_restrict_iff' measurableSet_Icc).mpr (Filter.Eventually.of_forall hnonneg))
+      (Filter.Eventually.of_forall hsub)
+  change (∫ u in Set.Icc (-t) t, RCLike.re (f u)) ≤ ∫ u in Set.Icc (-T) T, RCLike.re (f u) at hm
+  rw [integral_re hf.integrableOn, integral_re hf.integrableOn] at hm
+  exact hmain.trans hm
+
+/-- The one-sided Gaussian tail is bounded by the integral of the
+exponential of the tangent to its exponent at the cutoff. -/
+private theorem larsen_gaussian_Ioi_le {a s : ℝ} (ha : 0 < a) (hs : 0 < s) :
+    (∫ u in Set.Ioi s, Real.exp (-a * u ^ 2)) ≤ Real.exp (-a * s ^ 2) / (2 * a * s) := by
+  let m := 2 * a * s
+  let C := Real.exp (a * s ^ 2)
+  have hm : 0 < m := mul_pos (mul_pos zero_lt_two ha) hs
+  have hi := (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hm) s).const_mul C
+  calc
+    _ ≤ ∫ u in Set.Ioi s, C * Real.exp (-m * u) := by
+      apply
+        MeasureTheory.setIntegral_mono_on (integrable_exp_neg_mul_sq ha).integrableOn hi
+          measurableSet_Ioi
+      intro u _
+      rw [← Real.exp_add]
+      apply Real.exp_le_exp.mpr
+      dsimp only [m]
+      nlinarith only [mul_nonneg ha.le (sq_nonneg (u - s))]
+    _ = _ := by
+      rw [MeasureTheory.integral_const_mul, integral_exp_mul_Ioi (neg_lt_zero.mpr hm),
+        neg_div_neg_eq, ← mul_div_assoc, ← Real.exp_add]
+      congr 2
+      dsimp only [C, m]
+      ring
+
+/-- A Gaussian pointwise majorant on any measurable subset outside the
+symmetric cutoff gives a tail integral bound with the full exponent. -/
+theorem larsen_gaussian_cutoff_bound {a s : ℝ} (ha : 0 < a) (hs : 0 < s) (f : ℝ → ℂ) (S : Set ℝ)
+    (hS : MeasurableSet S) (hsub : S ⊆ (Set.Icc (-s) s)ᶜ)
+    (hpoint : ∀ u ∈ S, ‖f u‖ ≤ Real.exp (-a * u ^ 2)) :
+    ‖∫ u in S, f u‖ ≤ Real.exp (-a * s ^ 2) / (a * s) := by
+  let F (u : ℝ) := Real.exp (-a * u ^ 2)
+  have hi : MeasureTheory.Integrable F := integrable_exp_neg_mul_sq ha
+  have hnorm : ‖∫ u in S, f u‖ ≤ ∫ u in S, F u :=
+    MeasureTheory.norm_integral_le_of_norm_le hi.integrableOn
+      ((MeasureTheory.ae_restrict_iff' hS).mpr (Filter.Eventually.of_forall hpoint))
+  have hmono : (∫ u in S, F u) ≤ ∫ u in (Set.Icc (-s) s)ᶜ, F u :=
+    MeasureTheory.setIntegral_mono_set hi.integrableOn
+      (Filter.Eventually.of_forall (fun u ↦ (Real.exp_pos (-a * u ^ 2)).le))
+      (Filter.Eventually.of_forall hsub)
+  have hneg : (∫ u in Set.Iio (-s), F u) = ∫ u in Set.Ioi s, F u := by
+    rw [← MeasureTheory.integral_Iic_eq_integral_Iio, ← integral_comp_neg_Ioi]
+    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+    intro u _
+    dsimp only [F]
+    rw [neg_sq]
+  have hdis : Disjoint (Set.Iio (-s)) (Set.Ioi s) :=
+    Set.disjoint_left.mpr (fun _ hl hr ↦ (hr.trans hl).not_ge (neg_le_self hs.le))
+  refine hnorm.trans (hmono.trans ?_)
+  have he : (Set.Icc (-s) s)ᶜ = Set.Iio (-s) ∪ Set.Ioi s := by
+    ext u
+    simp only [Set.mem_compl_iff, Set.mem_Icc, not_and_or, not_le, Set.mem_union, Set.mem_Iio,
+      Set.mem_Ioi]
+  rw [he, MeasureTheory.setIntegral_union hdis measurableSet_Ioi hi.integrableOn hi.integrableOn,
+    hneg]
+  have h := larsen_gaussian_Ioi_le ha hs
+  dsimp only [F]
+  refine (add_le_add h h).trans_eq ?_
+  rw [← add_div, ← two_mul, mul_assoc, mul_div_mul_left _ _ two_ne_zero]
+
+/-- Retain the full Gaussian exponent in the high-frequency tail bound.
+The Fourier product has norm at most one and the cutoff is positive. -/
+theorem larsen_gaussian_tail_full {ι : Type*} (Q : Finset ι) (weight phase : ι → ℝ) {b T : ℝ}
+    (hb : 0 < b) (hT : 0 < T) (center : ℝ) :
+    ‖∫ u in (Set.Icc (-T) T)ᶜ,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight phase u‖ ≤
+      Real.exp (-b * T ^ 2) / (b * T) := by
+  apply larsen_gaussian_cutoff_bound hb hT _ _ measurableSet_Icc.compl (fun _ hu ↦ hu)
+  intro u _
+  rw [norm_mul, larsen_gaussian_kernel_norm]
+  exact mul_le_of_le_one_right (Real.exp_pos _).le (larsen_fourier_norm_le_one Q weight phase u)
+
+/-- At the chosen Gaussian scale the exponent at the cutoff is
+`log Φ` and the tail denominator has reciprocal `4A`. -/
+private theorem larsen_tail_factor {A Φ : ℝ} (hA : 0 < A) (hΦ : 1 < Φ) :
+    let b : ℝ := (16 * A ^ 2 * Real.log Φ)⁻¹
+    let T : ℝ := 4 * A * Real.log Φ
+    Real.exp (-b * T ^ 2) / (b * T) = 4 * A / Φ := by
+  intro b T
+  have hlog := Real.log_pos hΦ
+  have hA4 : 0 < 4 * A := mul_pos (by norm_num only) hA
+  have hden : 0 < 16 * A ^ 2 * Real.log Φ :=
+    mul_pos (mul_pos (by norm_num only) (sq_pos_of_pos hA)) hlog
+  have hbt : b * T = (4 * A)⁻¹ := by
+    rw [← one_div]
+    apply (eq_div_iff hA4.ne').mpr
+    calc
+      b * T * (4 * A) = b * (16 * A ^ 2 * Real.log Φ) := by
+        dsimp only [T]
+        ring
+      _ = 1 := inv_mul_cancel₀ hden.ne'
+  have hbt2 : b * T ^ 2 = Real.log Φ := by
+    rw [sq, ← mul_assoc, hbt]
+    change (4 * A)⁻¹ * (4 * A * Real.log Φ) = _
+    rw [← mul_assoc, inv_mul_cancel₀ hA4.ne', one_mul]
+  rw [neg_mul, hbt2, hbt, Real.exp_neg, Real.exp_log (zero_lt_one.trans hΦ), div_inv_eq_mul]
+  rw [div_eq_mul_inv, mul_comm]
+
+/-- For the Fourier Gaussian coefficient and upper cutoff in Larsen's
+counting argument the full-exponent tail bound simplifies to `4A/Φ`. -/
+theorem larsen_gaussian_tail_config {ι : Type*} (Q : Finset ι) (weight phase : ι → ℝ) {A Φ : ℝ}
+    (hA : 0 < A) (hΦ : 1 < Φ) (center : ℝ) :
+    let b : ℝ := (16 * A ^ 2 * Real.log Φ)⁻¹
+    let T : ℝ := 4 * A * Real.log Φ
+    ‖∫ u in (Set.Icc (-T) T)ᶜ,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight phase u‖ ≤
+      4 * A / Φ := by
+  intro b T
+  have hlog := Real.log_pos hΦ
+  have hb : 0 < b := inv_pos.mpr (mul_pos (mul_pos (by norm_num only) (sq_pos_of_pos hA)) hlog)
+  have hT : 0 < T := mul_pos (mul_pos (by norm_num only) hA) hlog
+  exact (larsen_gaussian_tail_full Q weight phase hb hT center).trans_eq (larsen_tail_factor hA hΦ)
+
+/-- At Larsen's Gaussian scale the middle-band factor is at most
+`8A / sqrt Φ`. This uses the full Gaussian mass with the inverse-`Φ`
+Fourier-product bound. -/
+theorem larsen_middle_error_config {A Φ : ℝ} (hA : 0 < A) (hΦ : 1 < Φ) :
+    Φ⁻¹ * Real.sqrt (Real.pi / (16 * A ^ 2 * Real.log Φ)⁻¹) ≤ 8 * A / Real.sqrt Φ := by
+  have hΦ' : 0 < Φ := zero_lt_one.trans hΦ
+  have hlog := Real.log_pos hΦ
+  have hlogΦ : Real.log Φ ≤ Φ := (Real.log_le_sub_one_of_pos hΦ').trans (sub_le_self _ zero_le_one)
+  have hπ : Real.pi * Real.log Φ ≤ 4 * Φ :=
+    (mul_le_mul_of_nonneg_right Real.pi_lt_four.le hlog.le).trans
+      (mul_le_mul_of_nonneg_left hlogΦ (by norm_num only))
+  have hsq : Real.pi / (16 * A ^ 2 * Real.log Φ)⁻¹ ≤ (8 * A * Real.sqrt Φ) ^ 2 := by
+    rw [div_inv_eq_mul, mul_pow, Real.sq_sqrt hΦ'.le]
+    have h := mul_le_mul_of_nonneg_right hπ (sq_nonneg A)
+    nlinarith only [h]
+  have hs :=
+    (Real.sqrt_le_iff).mpr
+      ⟨mul_nonneg (mul_nonneg (by norm_num only) hA.le) (Real.sqrt_nonneg _), hsq⟩
+  refine (mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hΦ'.le)).trans_eq ?_
+  rw [← div_eq_inv_mul]
+  apply (div_eq_div_iff hΦ'.ne' (Real.sqrt_pos.mpr hΦ').ne').mpr
+  rw [mul_assoc, ← sq, Real.sq_sqrt hΦ'.le]
+
+/-- Between the positive principal band and the start of nonresonance,
+the product's Gaussian decay adds to the Gaussian in the Fourier kernel. -/
+theorem larsen_principal_gap_bound {ι : Type*} (Q : Finset ι) (weight : ι → ℝ) {b center s t : ℝ}
+    (hb : 0 < b) (hs : 0 < s) (hangle : ∀ q ∈ Q, t * |weight q / 2| < Real.pi / 2) :
+    let a := b + (∑ q ∈ Q, weight q ^ 2) / 8
+    ‖∫ u in Set.Icc (-t) t \ Set.Icc (-s) s,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight (fun _ ↦ 0) u‖ ≤
+      Real.exp (-a * s ^ 2) / (a * s) := by
+  intro a
+  have ha : 0 < a :=
+    add_pos_of_pos_of_nonneg hb
+      (div_nonneg (Finset.sum_nonneg (fun q _ ↦ sq_nonneg (weight q))) (by norm_num only))
+  apply
+    larsen_gaussian_cutoff_bound ha hs _ _ (measurableSet_Icc.diff measurableSet_Icc)
+      (fun _ hu ↦ hu.2)
+  intro u hu
+  have hp :=
+    larsen_principal_prod_gaussian Q weight u
+      (fun q hq ↦ by
+        rw [mul_div_assoc, abs_mul]
+        exact (mul_le_mul_of_nonneg_right (abs_le.mpr hu.1) (abs_nonneg _)).trans_lt (hangle q hq))
+  rw [norm_mul, larsen_gaussian_kernel_norm]
+  refine (mul_le_mul_of_nonneg_left hp (Real.exp_pos _).le).trans_eq ?_
+  rw [← Real.exp_add]
+  congr 1
+  dsimp only [a]
+  ring
+
+/-- Combine a lower bound on the positive principal band with the
+intervening Gaussian error, the middle-band bound and the high-frequency tail. -/
+theorem larsen_principal_four_bands {ι : Type*} (Q : Finset ι) (weight : ι → ℝ)
+    {b center s t T B main : ℝ} (hb : 0 < b) (hs : 0 < s) (hst : s ≤ t) (htT : t ≤ T) (hB : 0 ≤ B)
+    (hangle : ∀ q ∈ Q, t * |weight q / 2| < Real.pi / 2)
+    (hprod :
+      ∀ u ∈ Set.Icc (-T) T \ Set.Icc (-t) t, ‖larsenFourierProduct Q weight (fun _ ↦ 0) u‖ ≤ B)
+    (hmain :
+      main ≤
+        (∫ u in Set.Icc (-s) s,
+            Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+              larsenFourierProduct Q weight (fun _ ↦ 0) u).re) :
+    let a := b + (∑ q ∈ Q, weight q ^ 2) / 8
+    main - Real.exp (-a * s ^ 2) / (a * s) - B * Real.sqrt (Real.pi / b) -
+        Real.exp (-b * T ^ 2) / (b * T) ≤
+      (∫ u : ℝ,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
+  intro a
+  let f (u : ℝ) :=
+    Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+      larsenFourierProduct Q weight (fun _ ↦ 0) u
+  have hf := larsen_gaussian_product_integrable Q weight (fun _ ↦ 0) hb center
+  have hst' : Set.Icc (-s) s ⊆ Set.Icc (-t) t := Set.Icc_subset_Icc (neg_le_neg hst) hst
+  have hgap : ‖∫ u in Set.Icc (-t) t \ Set.Icc (-s) s, f u‖ ≤ Real.exp (-a * s ^ 2) / (a * s) :=
+    larsen_principal_gap_bound Q weight hb hs hangle
+  have hreal :=
+    (neg_le_abs (∫ u in Set.Icc (-t) t \ Set.Icc (-s) s, f u).re).trans
+      ((Complex.abs_re_le_norm _).trans hgap)
+  rw [MeasureTheory.setIntegral_sdiff measurableSet_Icc hf.integrableOn hst',
+    Complex.sub_re] at hreal
+  have hall :=
+    larsen_gaussian_real_of_tail Q weight (fun _ ↦ 0) hb hB htT center hprod
+      (larsen_gaussian_tail_full Q weight (fun _ ↦ 0) hb ((hs.trans_le hst).trans_le htT) center)
+  change main ≤ (∫ u in Set.Icc (-s) s, f u).re at hmain
+  change _ ≤ (∫ u, f u).re
+  exact le_trans (by linarith only [hmain, hreal]) hall
+
+/-- At the scale `x` set by the largest weight and endpoint count,
+keep the product and the displacement losses separate. Integrating up
+to `3x/4` supplies a lower bound of `49x/50`. -/
+private theorem larsen_principal_scaled_core {ι : Type*} (Q : Finset ι) (weight : ι → ℝ)
+    {b center x : ℝ} (hb : 0 < b) (hx : 0 < x) (hvar : x ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 4)
+    (hshift : x * |(∑ q ∈ Q, weight q) / 2 - center| ≤ 1 / 2) (hbsmall : b * x ^ 2 ≤ 1 / 100) :
+    49 / 50 * x ≤
+      (∫ u in Set.Icc (-(3 * x / 4)) (3 * x / 4),
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
+  let t := 3 * x / 4
+  have ht : 0 ≤ t := div_nonneg (mul_nonneg (by norm_num only) hx.le) (by norm_num only)
+  have hv : t ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 8 * (1 - (23 / 32 : ℝ)) := by
+    dsimp only [t]
+    nlinarith only [hvar]
+  have hd : t * |(∑ q ∈ Q, weight q) / 2 - center| ≤ 3 / 8 := by
+    dsimp only [t]
+    linarith only [hshift]
+  have hd2 : (t * |(∑ q ∈ Q, weight q) / 2 - center|) ^ 2 ≤ 2 * (1 - (119 / 128 : ℝ)) := by
+    have h := pow_le_pow_left₀ (mul_nonneg ht (abs_nonneg _)) hd 2
+    norm_num only at h ⊢
+    exact h
+  have hg : (99 / 100 : ℝ) ≤ Real.exp (-b * t ^ 2) := by
+    have ht' : t ≤ x := by
+      dsimp only [t]; linarith only [hx]
+    have hs := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ht ht' 2) hb.le
+    exact
+      (by linarith only [hs, hbsmall] : (99 / 100 : ℝ) ≤ -b * t ^ 2 + 1).trans
+        (Real.add_one_le_exp _)
+  refine
+    le_trans ?_
+      (larsen_principal_low_budget Q weight hb ht (by norm_num only : (0 : ℝ) ≤ 23 / 32)
+        (by norm_num only : (0 : ℝ) ≤ 119 / 128) hv hd2)
+  have hm := mul_le_mul_of_nonneg_left hg hx.le
+  dsimp only [t] at hm
+  nlinarith only [hm, hx]
+
+/-- The Gaussian gap starting at `3x` costs at most `8x/9` if
+the effective quadratic coefficient satisfies `a * x² ≥ 1/8`. -/
+private theorem larsen_principal_scaled_gap {a x : ℝ} (ha : 0 < a) (hx : 0 < x)
+    (hv : 1 / 8 ≤ a * x ^ 2) : Real.exp (-a * (3 * x) ^ 2) / (a * (3 * x)) ≤ 8 / 9 * x := by
+  have he : (3 : ℝ) ≤ Real.exp (9 / 8) := by
+    rw [show (9 / 8 : ℝ) = 1 + 1 / 8 by norm_num only, Real.exp_add]
+    have h₁ : (8 / 3 : ℝ) ≤ Real.exp 1 :=
+      (by norm_num only : (8 / 3 : ℝ) ≤ 2.7182818283).trans Real.exp_one_gt_d9.le
+    have h₂ := Real.add_one_le_exp (1 / 8)
+    exact
+      (by norm_num only : (3 : ℝ) ≤ (8 / 3) * (1 / 8 + 1)).trans
+        (mul_le_mul h₁ h₂ (by norm_num only) (Real.exp_pos _).le)
+  have hE : Real.exp (-a * (3 * x) ^ 2) ≤ 1 / 3 := by
+    calc
+      _ ≤ Real.exp (-(9 / 8)) := Real.exp_le_exp.mpr (by nlinarith only [hv])
+      _ ≤ _ := by
+        rw [Real.exp_neg, ← one_div]
+        exact one_div_le_one_div_of_le (by norm_num only) he
+  apply (div_le_iff₀ (mul_pos ha (mul_pos (by norm_num only) hx))).mpr
+  exact hE.trans (by nlinarith only [hv])
+
+/-- With the scaled central and gap cuts, the principal integral retains
+at least `9x/100` before subtracting the middle-band and high-tail errors. -/
+theorem larsen_principal_scaled_lower {ι : Type*} (Q : Finset ι) (weight : ι → ℝ)
+    {b center x t T B : ℝ} (hb : 0 < b) (hx : 0 < x) (hst : 3 * x ≤ t) (htT : t ≤ T) (hB : 0 ≤ B)
+    (hvar : x ^ 2 * (∑ q ∈ Q, weight q ^ 2) ≤ 4) (hvar' : 1 ≤ x ^ 2 * (∑ q ∈ Q, weight q ^ 2))
+    (hshift : x * |(∑ q ∈ Q, weight q) / 2 - center| ≤ 1 / 2) (hbsmall : b * x ^ 2 ≤ 1 / 100)
+    (hangle : ∀ q ∈ Q, t * |weight q / 2| < Real.pi / 2)
+    (hprod :
+      ∀ u ∈ Set.Icc (-T) T \ Set.Icc (-t) t, ‖larsenFourierProduct Q weight (fun _ ↦ 0) u‖ ≤ B) :
+    9 / 100 * x - B * Real.sqrt (Real.pi / b) - Real.exp (-b * T ^ 2) / (b * T) ≤
+      (∫ u : ℝ,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight (fun _ ↦ 0) u).re := by
+  let a := b + (∑ q ∈ Q, weight q ^ 2) / 8
+  have ha : 0 < a :=
+    add_pos_of_pos_of_nonneg hb
+      (div_nonneg (Finset.sum_nonneg (fun q _ ↦ sq_nonneg (weight q))) (by norm_num only))
+  have hax : 1 / 8 ≤ a * x ^ 2 := by
+    dsimp only [a]
+    nlinarith only [hvar', mul_nonneg hb.le (sq_nonneg x)]
+  have hgap := larsen_principal_scaled_gap ha hx hax
+  have hcore := larsen_principal_scaled_core Q weight hb hx hvar hshift hbsmall
+  have hs : 0 < 3 * x := mul_pos (by norm_num only) hx
+  have hcenter : 3 * x * |(∑ q ∈ Q, weight q) / 2 - center| ≤ Real.pi / 2 := by
+    linarith only [hshift, Real.pi_gt_three]
+  have hp :=
+    larsen_principal_positive_band Q weight hb (show 3 * x / 4 ≤ 3 * x by linarith only [hx])
+      hcenter
+      (fun q hq ↦ ((mul_le_mul_of_nonneg_right hst (abs_nonneg _)).trans_lt (hangle q hq)).le) hcore
+  have htotal := larsen_principal_four_bands Q weight hb hs hst htT hB hangle hprod hp
+  exact le_trans (by linarith only [hgap, hx]) htotal
 
 /-- Combine the principal central-band lower bound with the middle-band
 and Gaussian-tail estimates. This gives a lower bound for the principal
@@ -608,5 +1146,982 @@ theorem larsen_principal_integral_lower {D l : ℕ} [NeZero D] (Q : Finset ℕ) 
   exact
     (sub_le_sub_right (sub_le_sub_right hlow _) _).trans
       (larsen_character_integral_lower 1 Q g hl hg hQ hb hΦ ht htT center hhalf)
+
+/-- Each endpoint separated from all full revolutions contributes
+an exponential factor to the norm bound for the product. -/
+private theorem larsen_prod_decay_on {ι : Type*} (Q P : Finset ι) (hPQ : P ⊆ Q)
+    (weight phase : ι → ℝ) {u ε : ℝ} (hε : 0 ≤ ε)
+    (hphase : ∀ q ∈ P, ∀ j : ℤ, ε ≤ |u * weight q + phase q - (j : ℝ) * (2 * Real.pi)|) :
+    ‖larsenFourierProduct Q weight phase u‖ ≤
+      Real.exp (-((P.card : ℝ) * ε ^ 2 / (2 * Real.pi ^ 2))) := by
+  let F (q : ι) : ℂ := (1 + Complex.exp ((↑(u * weight q + phase q) : ℂ) * Complex.I)) / 2
+  let c := ε ^ 2 / (2 * Real.pi ^ 2)
+  have hunit (q : ι) : ‖F q‖ ≤ 1 := by
+    simpa only [larsenFourierProduct, Finset.prod_singleton, F] using
+      larsen_fourier_norm_le_one {q} weight phase u
+  have hdecay (q : ι) (hq : q ∈ P) : ‖F q‖ ≤ Real.exp (-c) := larsen_factor_decay hε (hphase q hq)
+  calc
+    ‖larsenFourierProduct Q weight phase u‖ = ∏ q ∈ Q, ‖F q‖ := norm_prod _ _
+    _ ≤ ∏ q ∈ P, ‖F q‖ :=
+      Finset.prod_le_prod_of_subset_of_le_one₀ hPQ (fun _ _ ↦ norm_nonneg _) (fun q _ _ ↦ hunit q)
+    _ ≤ ∏ _q ∈ P, Real.exp (-c) := Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) hdecay
+    _ = _ := by
+      rw [Finset.prod_const, ← Real.exp_natCast_mul]
+      congr 1
+      dsimp only [c]
+      ring
+
+/-- A subset of endpoints whose phases avoid zero modulo `2π` supplies
+low-frequency decay. A perturbation of size at most `ε` leaves at least
+`ε` of the assumed phase separation. -/
+theorem larsen_low_prod_decay {ι : Type*} (Q P : Finset ι) (hPQ : P ⊆ Q) (weight phase : ι → ℝ)
+    {u ε : ℝ} (hε : 0 ≤ ε) (hphase : ∀ q ∈ P, ∀ j : ℤ, 2 * ε ≤ |phase q - (j : ℝ) * (2 * Real.pi)|)
+    (hshift : ∀ q ∈ P, |u * weight q| ≤ ε) :
+    ‖larsenFourierProduct Q weight phase u‖ ≤
+      Real.exp (-((P.card : ℝ) * ε ^ 2 / (2 * Real.pi ^ 2))) := by
+  apply larsen_prod_decay_on Q P hPQ weight phase hε
+  intro q hq j
+  have he :
+    phase q - (j : ℝ) * (2 * Real.pi) =
+      (u * weight q + phase q - (j : ℝ) * (2 * Real.pi)) + -(u * weight q) := by
+    ring
+  have ha := abs_add_le (u * weight q + phase q - (j : ℝ) * (2 * Real.pi)) (-(u * weight q))
+  rw [← he, abs_neg] at ha
+  linarith only [ha, hphase q hq j, hshift q hq]
+
+/-- Integrate the low-frequency product bound on a measurable band where
+the shifts at the selected endpoints stay below `ε`. -/
+theorem larsen_low_integral_bound {ι : Type*} (Q P : Finset ι) (hPQ : P ⊆ Q) (weight phase : ι → ℝ)
+    {b ε : ℝ} (hb : 0 < b) (hε : 0 ≤ ε) (center : ℝ) (S : Set ℝ) (hS : MeasurableSet S)
+    (hphase : ∀ q ∈ P, ∀ j : ℤ, 2 * ε ≤ |phase q - (j : ℝ) * (2 * Real.pi)|)
+    (hshift : ∀ u ∈ S, ∀ q ∈ P, |u * weight q| ≤ ε) :
+    ‖∫ u in S,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight phase u‖ ≤
+      Real.exp (-((P.card : ℝ) * ε ^ 2 / (2 * Real.pi ^ 2))) * Real.sqrt (Real.pi / b) := by
+  exact
+    larsen_gaussian_band_bound Q weight phase hb (Real.exp_pos _).le center S hS
+      (fun u hu ↦ larsen_low_prod_decay Q P hPQ weight phase hε hphase (hshift u hu))
+
+/-- A nonidentity root of unity stays a full lattice spacing from phase zero. -/
+private theorem larsen_root_phase_gap {l : ℕ} {z : ℂ} (hl : 0 < l) (hpow : z ^ l = 1) (hne : z ≠ 1)
+    (j : ℤ) : 2 * Real.pi / l ≤ |Complex.arg z - (j : ℝ) * (2 * Real.pi)| := by
+  let β := 2 * Real.pi / (l : ℝ)
+  have hβ : 0 < β := div_pos (mul_pos zero_lt_two Real.pi_pos) (Nat.cast_pos.mpr hl)
+  have hmul : (l : ℝ) * β = 2 * Real.pi := by
+    dsimp only [β]
+    rw [mul_comm, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hl.ne')]
+  obtain ⟨k, hk⟩ := larsen_root_phase_lattice hl hpow
+  change Complex.arg z = (k : ℝ) * β at hk
+  have he : Complex.arg z - (j : ℝ) * (2 * Real.pi) = ((k - j * (l : ℤ) : ℤ) : ℝ) * β := by
+    rw [hk, ← hmul, Int.cast_sub, Int.cast_mul, Int.cast_natCast]
+    ring
+  have hn : k - j * (l : ℤ) ≠ 0 := by
+    intro hz
+    have harg := he
+    rw [hz, Int.cast_zero, zero_mul, sub_eq_zero] at harg
+    apply hne
+    rw [← larsen_root_exp hl hpow, harg]
+    apply Complex.exp_eq_one_iff.mpr
+    refine ⟨j, ?_⟩
+    push_cast
+    ring
+  have ha : (1 : ℤ) ≤ |k - j * (l : ℤ)| := Int.add_one_le_iff.mpr (abs_pos.mpr hn)
+  have hr : (1 : ℝ) ≤ |((k - j * (l : ℤ) : ℤ) : ℝ)| := by exact_mod_cast ha
+  rw [he, abs_mul, abs_of_pos hβ]
+  simpa only [one_mul] using mul_le_mul_of_nonneg_right hr hβ.le
+
+/-- A unit on which the character is nontrivial has argument at least
+one phase lattice spacing from every full revolution. -/
+theorem larsen_character_phase_gap {D l : ℕ} [NeZero D] (χ : DirichletCharacter ℂ D) (g : (ZMod D)ˣ)
+    (hl : 0 < l) (hg : g ^ l = 1) (hne : χ (g : ZMod D) ≠ 1) (j : ℤ) :
+    2 * Real.pi / l ≤ |Complex.arg (χ (g : ZMod D)) - (j : ℝ) * (2 * Real.pi)| := by
+  apply larsen_root_phase_gap hl _ hne j
+  rw [← map_pow, ← Units.val_pow_eq_pow_val, hg, Units.val_one, map_one]
+
+/-- On a measurable low-frequency band, the endpoints where the
+character is nontrivial bound its Gaussian integral contribution. -/
+theorem larsen_character_low_bound {D l : ℕ} [NeZero D] (χ : DirichletCharacter ℂ D)
+    (Q P : Finset ℕ) (hPQ : P ⊆ Q) (g : ℕ → (ZMod D)ˣ) (hl : 0 < l) (hg : ∀ q ∈ P, g q ^ l = 1)
+    (hne : ∀ q ∈ P, χ (g q : ZMod D) ≠ 1) {b : ℝ} (hb : 0 < b) (center : ℝ) (S : Set ℝ)
+    (hS : MeasurableSet S) (hshift : ∀ u ∈ S, ∀ q ∈ P, |u * Real.log q| ≤ Real.pi / l) :
+    ‖∫ u in S,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q (fun q ↦ Real.log q) (larsenCharacterPhase χ g) u‖ ≤
+      Real.exp (-((P.card : ℝ) * (Real.pi / l) ^ 2 / (2 * Real.pi ^ 2))) *
+        Real.sqrt (Real.pi / b) := by
+  refine
+    larsen_low_integral_bound Q P hPQ _ _ hb (div_nonneg Real.pi_nonneg (Nat.cast_nonneg l)) center
+      S hS ?_ hshift
+  intro q hq j
+  rw [← mul_div_assoc]
+  exact larsen_character_phase_gap χ (g q) hl (hg q hq) (hne q hq) j
+
+/-- A proper subgroup of a finite subgroup has at most half its cardinality,
+so the floor of the binary logarithm drops by at least one. -/
+private theorem larsen_subgroup_log_drop {G : Type*} [Group G] [Finite G] {K H : Subgroup G}
+    (h : K < H) : Nat.log 2 (Nat.card K) + 1 ≤ Nat.log 2 (Nat.card H) := by
+  have hi : 2 ≤ K.relIndex H :=
+    Nat.one_lt_iff_ne_zero_and_ne_one.mpr
+      ⟨(show (K.subgroupOf H).index ≠ 0 from Subgroup.index_ne_zero_of_finite), fun he ↦
+        h.not_ge (Subgroup.relIndex_eq_one.mp he)⟩
+  have hc := Subgroup.relIndex_mul_card (H := K) (K := H)
+  rw [inf_eq_left.mpr h.le] at hc
+  rw [← Nat.log_mul_base Nat.one_lt_two (Nat.card_pos (α := K)).ne']
+  apply Nat.log_mono_right
+  rw [Nat.mul_comm, ← hc]
+  exact Nat.mul_le_mul_right _ hi
+
+/-- Minimize the number of discarded endpoints plus the subgroup's binary
+logarithm weighted by `B`. The resulting subgroup loses at most
+`B * log₂ |G|` endpoints, and every proper subgroup misses at least `B`
+of the retained endpoints. -/
+theorem larsen_subgroup_prune {G ι : Type*} [Group G] [Finite G] (Q : Finset ι) (g : ι → G)
+    (B : ℕ) :
+    letI : DecidableEq ι := Classical.decEq ι
+    let keep (H : Subgroup G) := @Finset.filter ι (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+    ∃ H : Subgroup G,
+      (Q \ keep H).card ≤ B * Nat.log 2 (Nat.card G) ∧
+        ∀ K : Subgroup G,
+          K < H →
+            B ≤ (@Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card := by
+  classical
+  let keep (H : Subgroup G) := Q.filter (fun q ↦ g q ∈ H)
+  let cost (H : Subgroup G) := (Q \ keep H).card + B * Nat.log 2 (Nat.card H)
+  have hex : ∃ n, ∃ H, cost H = n := ⟨cost ⊤, ⊤, rfl⟩
+  obtain ⟨H, hH⟩ := Nat.find_spec hex
+  have hmin (K : Subgroup G) : cost H ≤ cost K := hH.trans_le (Nat.find_min' hex ⟨K, rfl⟩)
+  have htop : cost ⊤ = B * Nat.log 2 (Nat.card G) := by
+    simp only [cost, keep, Subgroup.mem_top, Finset.filter_true, Finset.sdiff_self,
+      Finset.card_empty, zero_add]
+    rw [show Nat.card { x : G // True } = Nat.card G from
+        Nat.card_congr (Subgroup.topEquiv (G := G)).toEquiv]
+  refine ⟨H, (Nat.le_add_right _ _).trans ((hmin ⊤).trans_eq htop), ?_⟩
+  intro K hKH
+  have hfilter :
+    @Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q = keep H \ keep K := by
+    ext q
+    simp only [keep, Finset.mem_sdiff, Finset.mem_filter]
+    exact
+      ⟨fun ⟨hQ, hH, hn⟩ ↦ ⟨⟨hQ, hH⟩, fun hk ↦ hn hk.2⟩, fun ⟨⟨hQ, hH⟩, hn⟩ ↦
+        ⟨hQ, hH, fun hk ↦ hn ⟨hQ, hk⟩⟩⟩
+  rw [hfilter]
+  have hsub : keep K ⊆ keep H := by
+    intro q hq
+    obtain ⟨hqQ, hqK⟩ := Finset.mem_filter.mp hq
+    exact Finset.mem_filter.mpr ⟨hqQ, hKH.le hqK⟩
+  have hQ (L : Subgroup G) : keep L ⊆ Q := Finset.filter_subset _ _
+  have hsplit : (Q \ keep K).card = (Q \ keep H).card + (keep H \ keep K).card := by
+    rw [Finset.card_sdiff_of_subset (hQ K), Finset.card_sdiff_of_subset (hQ H),
+      Finset.card_sdiff_of_subset hsub]
+    exact (Nat.sub_add_sub_cancel (Finset.card_le_card (hQ H)) (Finset.card_le_card hsub)).symm
+  have hc := hmin K
+  dsimp only [cost] at hc
+  rw [hsplit] at hc
+  have hd := Nat.mul_le_mul_left B (larsen_subgroup_log_drop hKH)
+  rw [Nat.mul_add, Nat.mul_one] at hd
+  rw [Nat.add_assoc] at hc
+  exact
+    Nat.le_of_add_le_add_right
+      (by simpa only [Nat.add_comm B] using hd.trans (Nat.le_of_add_le_add_left hc))
+
+/-- For a nontrivial multiplicative character of the retained subgroup,
+the endpoints outside its kernel form a subset of size at least `B`.
+The result applies to characters defined only on the retained subgroup. -/
+theorem larsen_pruned_character_support {G ι M : Type*} [Group G] [Monoid M] (Q : Finset ι)
+    (g : ι → G) (B : ℕ) (H : Subgroup G) (f : H →* M) (hf : ∃ x, f x ≠ 1)
+    (hH :
+      ∀ K : Subgroup G,
+        K < H → B ≤ (@Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card) :
+    ∃ P ⊆ Q, B ≤ P.card ∧ ∀ q ∈ P, ∃ hq : g q ∈ H, f ⟨g q, hq⟩ ≠ 1 := by
+  classical
+  let K := f.ker.map H.subtype
+  have hle : K ≤ H := by
+    rintro x ⟨y, _, rfl⟩
+    exact y.property
+  obtain ⟨x, hx⟩ := hf
+  have hlt : K < H :=
+    lt_of_le_not_ge hle
+      (fun h ↦
+        hx
+          (by
+            obtain ⟨y, hy, hyx⟩ := h x.property
+            exact (congrArg f (Subtype.ext hyx)).symm.trans hy))
+  let P := @Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q
+  have hsub : P ⊆ Q := by
+    intro q hq
+    simp only [P, Finset.mem_filter] at hq
+    exact hq.1
+  refine ⟨P, hsub, hH K hlt, ?_⟩
+  intro q hq
+  simp only [P, Finset.mem_filter] at hq
+  obtain ⟨_, hqH, hqK⟩ := hq
+  exact ⟨hqH, fun he ↦ hqK ⟨⟨g q, hqH⟩, he, rfl⟩⟩
+
+/-- Each nontrivial character of the retained subgroup has a product
+bound determined by the pruning threshold and the common exponent. -/
+theorem larsen_pruned_low_decay {G ι : Type*} [Group G] (Q : Finset ι) (g : ι → G) (B : ℕ)
+    (H : Subgroup G) (f : H →* ℂ) (hf : ∃ x, f x ≠ 1) (r : ι → H)
+    (hr : ∀ q, g q ∈ H → (r q : G) = g q)
+    (hH :
+      ∀ K : Subgroup G,
+        K < H → B ≤ (@Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card)
+    (weight : ι → ℝ) {l : ℕ} (hl : 0 < l) (hexp : ∀ x : H, x ^ l = 1) (u : ℝ)
+    (hshift : ∀ q ∈ Q, g q ∈ H → |u * weight q| ≤ Real.pi / l) :
+    let R := @Finset.filter ι (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+    ‖larsenFourierProduct R weight (fun q ↦ Complex.arg (f (r q))) u‖ ≤
+      Real.exp (-((B : ℝ) / (2 * (l : ℝ) ^ 2))) := by
+  classical
+  intro R
+  obtain ⟨P, hPQ, hB, hP⟩ := larsen_pruned_character_support Q g B H f hf hH
+  have hPR : P ⊆ R := by
+    intro q hq
+    obtain ⟨hqH, _⟩ := hP q hq
+    simpa only [R, Finset.mem_filter] using And.intro (hPQ hq) hqH
+  have hphase (q : ι) (hq : q ∈ P) (j : ℤ) :
+    2 * (Real.pi / l) ≤ |Complex.arg (f (r q)) - (j : ℝ) * (2 * Real.pi)| := by
+    obtain ⟨hqH, hne⟩ := hP q hq
+    have he : r q = ⟨g q, hqH⟩ := Subtype.ext (hr q hqH)
+    have hp : f (r q) ^ l = 1 := by rw [← map_pow, hexp, map_one]
+    rw [← mul_div_assoc]
+    exact larsen_root_phase_gap hl hp (he ▸ hne) j
+  have hi :=
+    larsen_low_prod_decay R P hPR weight _ (u := u) (div_nonneg Real.pi_nonneg (Nat.cast_nonneg l))
+      hphase (fun q hq ↦ hshift q (hPQ hq) (hP q hq).choose)
+  refine hi.trans (Real.exp_le_exp.mpr (neg_le_neg ?_))
+  have he :
+    ((P.card : ℝ) * (Real.pi / l) ^ 2 / (2 * Real.pi ^ 2)) = (P.card : ℝ) / (2 * (l : ℝ) ^ 2) := by
+    rw [div_pow, ← mul_div_assoc, div_div]
+    apply
+      (div_eq_div_iff
+          (mul_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.mpr hl.ne'))
+            (mul_ne_zero two_ne_zero (pow_ne_zero _ Real.pi_ne_zero)))
+          (mul_ne_zero two_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.mpr hl.ne')))).mpr
+    ring
+  rw [he]
+  exact div_le_div_of_nonneg_right (Nat.cast_le.mpr hB) (mul_nonneg zero_le_two (sq_nonneg _))
+
+/-- On the retained endpoints, a nontrivial character has low-frequency
+Gaussian integral bounded using the subgroup pruning threshold `B`. The
+map `r` gives the retained endpoints as elements of the subgroup. -/
+theorem larsen_pruned_low_bound {G ι : Type*} [Group G] (Q : Finset ι) (g : ι → G) (B : ℕ)
+    (H : Subgroup G) (f : H →* ℂ) (hf : ∃ x, f x ≠ 1) (r : ι → H)
+    (hr : ∀ q, g q ∈ H → (r q : G) = g q)
+    (hH :
+      ∀ K : Subgroup G,
+        K < H → B ≤ (@Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card)
+    (weight : ι → ℝ) {b : ℝ} (hb : 0 < b) {l : ℕ} (hl : 0 < l) (hexp : ∀ x : H, x ^ l = 1)
+    (center : ℝ) (S : Set ℝ) (hS : MeasurableSet S)
+    (hshift : ∀ u ∈ S, ∀ q ∈ Q, g q ∈ H → |u * weight q| ≤ Real.pi / l) :
+    let R := @Finset.filter ι (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+    ‖∫ u in S,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct R weight (fun q ↦ Complex.arg (f (r q))) u‖ ≤
+      Real.exp (-((B : ℝ) / (2 * (l : ℝ) ^ 2))) * Real.sqrt (Real.pi / b) := by
+  intro R
+  exact
+    larsen_gaussian_band_bound R weight _ hb (Real.exp_pos _).le center S hS
+      (fun u hu ↦ larsen_pruned_low_decay Q g B H f hf r hr hH weight hl hexp u (hshift u hu))
+
+/-- On a symmetric finite band the Gaussian kernel has norm at most one.
+Integrating a product bound over the band therefore costs only its width. -/
+theorem larsen_gaussian_band_length {ι : Type*} (Q : Finset ι) (weight phase : ι → ℝ) {b t M : ℝ}
+    (hb : 0 ≤ b) (ht : 0 ≤ t) (center : ℝ)
+    (hprod : ∀ u ∈ Set.Icc (-t) t, ‖larsenFourierProduct Q weight phase u‖ ≤ M) :
+    ‖∫ u in Set.Icc (-t) t,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight phase u‖ ≤
+      2 * t * M := by
+  calc
+    _ ≤ ∫ _u in Set.Icc (-t) t, M := by
+      apply MeasureTheory.norm_integral_le_of_norm_le
+      · exact
+          MeasureTheory.integrableOn_const
+            (by
+              rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top)
+      · apply (MeasureTheory.ae_restrict_iff' measurableSet_Icc).mpr
+        apply Filter.Eventually.of_forall
+        intro u hu
+        rw [norm_mul, larsen_gaussian_kernel_norm]
+        have hG : Real.exp (-b * u ^ 2) ≤ 1 := by
+          exact
+            Real.exp_le_one_iff.mpr
+              (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hb) (sq_nonneg _))
+        have hm :=
+          mul_le_mul_of_nonneg_right hG (norm_nonneg (larsenFourierProduct Q weight phase u))
+        rw [one_mul] at hm
+        exact hm.trans (hprod u hu)
+    _ = _ := by
+      rw [MeasureTheory.setIntegral_const, MeasureTheory.measureReal_def, Real.volume_Icc,
+        ENNReal.toReal_ofReal (by linarith only [ht]), smul_eq_mul]
+      ring
+
+/-- Choosing a pruning threshold at least `2 l² log M` gives a low-band
+integral error of at most its width divided by `M`. -/
+theorem larsen_pruned_low_short_band {G ι : Type*} [Group G] (Q : Finset ι) (g : ι → G) (B : ℕ)
+    (H : Subgroup G) (f : H →* ℂ) (hf : ∃ x, f x ≠ 1) (r : ι → H)
+    (hr : ∀ q, g q ∈ H → (r q : G) = g q)
+    (hH :
+      ∀ K : Subgroup G,
+        K < H → B ≤ (@Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card)
+    (weight : ι → ℝ) {b : ℝ} (hb : 0 ≤ b) {l : ℕ} (hl : 0 < l) (hexp : ∀ x : H, x ^ l = 1)
+    (center : ℝ) {t M : ℝ} (ht : 0 ≤ t) (hM : 0 < M) (hB : 2 * (l : ℝ) ^ 2 * Real.log M ≤ B)
+    (hshift : ∀ q ∈ Q, g q ∈ H → t * |weight q| ≤ Real.pi / l) :
+    let R := @Finset.filter ι (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+    ‖∫ u in Set.Icc (-t) t,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct R weight (fun q ↦ Complex.arg (f (r q))) u‖ ≤
+      2 * t * M⁻¹ := by
+  intro R
+  apply larsen_gaussian_band_length R weight _ hb ht center
+  intro u hu
+  have hp :=
+    larsen_pruned_low_decay Q g B H f hf r hr hH weight hl hexp u
+      (fun q hq hqH ↦ by
+        rw [abs_mul]
+        exact (mul_le_mul_of_nonneg_right (abs_le.mpr hu) (abs_nonneg _)).trans (hshift q hq hqH))
+  refine hp.trans ?_
+  rw [← Real.exp_log hM, ← Real.exp_neg]
+  apply Real.exp_le_exp.mpr
+  apply neg_le_neg
+  exact
+    (le_div_iff₀ (mul_pos zero_lt_two (sq_pos_of_pos (Nat.cast_pos.mpr hl)))).mpr
+      (by simpa only [mul_comm (Real.log M)] using hB)
+
+/-- Summing all complex characters of a finite abelian group extracts
+the identity, with weight equal to the order of the group. -/
+private theorem larsen_dual_sum {G : Type*} [CommGroup G] [Finite G] [DecidableEq G]
+    [Fintype (G →* ℂˣ)] (x : G) :
+    (∑ χ : G →* ℂˣ, (χ x : ℂ)) = if x = 1 then (Nat.card G : ℂ) else 0 := by
+  classical
+  split_ifs with hx
+  · rw [hx]
+    simp only [map_one, Units.val_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one,
+      ← Nat.card_eq_fintype_card, CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity]
+  · obtain ⟨χ, hχ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity G ℂ hx
+    refine eq_zero_of_mul_eq_self_left (fun h : (χ x : ℂ) = 1 ↦ hχ (Units.ext h)) ?_
+    simp only [Finset.mul_sum, ← Units.val_mul, ← MonoidHom.mul_apply]
+    exact Fintype.sum_bijective _ (Group.mulLeft_bijective χ) _ _ fun _ ↦ rfl
+
+/-- The exponential of the sum of endpoint phases evaluates the
+character on the product of the chosen endpoints. -/
+private theorem larsen_dual_exp_sum {ι G : Type*} [CommGroup G] [Finite G] (T : Finset ι)
+    (χ : G →* ℂˣ) (g : ι → G) :
+    Complex.exp ((↑(∑ q ∈ T, Complex.arg (χ (g q) : ℂ)) : ℂ) * Complex.I) =
+      (χ (∏ q ∈ T, g q) : ℂ) := by
+  change _ = (Units.coeHom ℂ).comp χ (∏ q ∈ T, g q)
+  rw [Complex.ofReal_sum, Finset.sum_mul, Complex.exp_sum, map_prod]
+  apply Finset.prod_congr rfl
+  intro q _
+  apply larsen_root_exp (l := Nat.card G) Nat.card_pos
+  change ((Units.coeHom ℂ).comp χ (g q)) ^ Nat.card G = 1
+  rw [← map_pow, pow_card_eq_one', map_one]
+
+/-- Sum the Gaussian Fourier integrals over the dual of any finite abelian
+group. Only subsets with product one contribute. In particular the group
+can be the retained subgroup, with no extension of its characters. -/
+theorem larsen_dual_gaussian_integral {ι G : Type*} [CommGroup G] [Finite G] [DecidableEq G]
+    [Fintype (G →* ℂˣ)] (Q : Finset ι) (weight : ι → ℝ) (g : ι → G) {b : ℝ} (hb : 0 < b)
+    (center : ℝ) :
+    (∑ χ : G →* ℂˣ,
+        ∫ u : ℝ,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct Q weight (fun q ↦ Complex.arg (χ (g q) : ℂ)) u) =
+      ((2 : ℂ) ^ Q.card)⁻¹ * (Real.pi / (b : ℂ)) ^ (1 / 2 : ℂ) * Nat.card G *
+        ∑ T ∈ Q.powerset.filter (fun T ↦ ∏ q ∈ T, g q = 1),
+          Complex.exp (-(((∑ q ∈ T, weight q) - center : ℝ) : ℂ) ^ 2 / (4 * (b : ℂ))) := by
+  classical
+  simp_rw [larsen_gaussian_subset_integral _ _ _ hb, sub_eq_add_neg, Complex.exp_add,
+    larsen_dual_exp_sum]
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  simp only [mul_assoc]
+  congr 2
+  rw [Finset.mul_sum, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro T _
+  rw [← Finset.sum_mul, larsen_dual_sum]
+  split_ifs <;> simp only [zero_mul, neg_div]
+
+/-- A lower bound for the normalized character integral gives a lower
+bound for the number of subsets with product one and weight in the chosen
+interval, after subtracting the outside Gaussian contribution. -/
+theorem larsen_dual_local_count {ι G : Type*} [CommGroup G] [Finite G] [DecidableEq G]
+    [Fintype (G →* ℂˣ)] (Q : Finset ι) (weight : ι → ℝ) (g : ι → G) {b radius center mass : ℝ}
+    (hb : 0 < b) (hr : 0 ≤ radius)
+    (hmass :
+      mass ≤
+        ((∑ χ : G →* ℂˣ,
+              ∫ u : ℝ,
+                Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+                  larsenFourierProduct Q weight (fun q ↦ Complex.arg (χ (g q) : ℂ)) u) /
+            (((2 : ℂ) ^ Q.card)⁻¹ * (Real.pi / (b : ℂ)) ^ (1 / 2 : ℂ) * Nat.card G)).re) :
+    let S := Q.powerset.filter (fun T ↦ ∏ q ∈ T, g q = 1)
+    let inside (T : Finset ι) := |(∑ q ∈ T, weight q) - center| ≤ radius
+    letI : DecidablePred inside := Classical.decPred _
+    mass - (S.card : ℝ) * Real.exp (-(radius ^ 2 / (4 * b))) ≤ ((S.filter inside).card : ℝ) := by
+  have hπb : (Real.pi / (b : ℂ)) ≠ 0 :=
+    div_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero) (Complex.ofReal_ne_zero.mpr hb.ne')
+  have hpow : (Real.pi / (b : ℂ)) ^ (1 / 2 : ℂ) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hπb)
+  have hcard : (Nat.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+  have hden :=
+    mul_ne_zero
+      (mul_ne_zero (inv_ne_zero (pow_ne_zero Q.card (by norm_num only : (2 : ℂ) ≠ 0))) hpow) hcard
+  rw [larsen_dual_gaussian_integral _ _ _ hb, mul_comm _ (∑ T ∈ _, _),
+    mul_div_cancel_right₀ _ hden] at hmass
+  simp only [Complex.re_sum, ← Complex.ofReal_ofNat, ← Complex.ofReal_mul, ← Complex.ofReal_pow,
+    ← Complex.ofReal_div, ← Complex.ofReal_neg, ← Complex.ofReal_exp, Complex.ofReal_re,
+    neg_div] at hmass
+  exact larsen_local_count _ (fun T ↦ ∑ q ∈ T, weight q) hb hr hmass
+
+/-- The real part of a character sum is bounded below by the principal
+contribution minus an error for each nonprincipal character. -/
+private theorem larsen_dual_sum_lower {G : Type*} [CommGroup G] [Finite G] [Fintype (G →* ℂˣ)]
+    (I : (G →* ℂˣ) → ℂ) {main err : ℝ} (hmain : main ≤ (I 1).re) (herr : 0 ≤ err)
+    (hother : ∀ χ ≠ 1, ‖I χ‖ ≤ err) : main - (Nat.card G : ℝ) * err ≤ (∑ χ, I χ).re := by
+  classical
+  let S := (Finset.univ : Finset (G →* ℂˣ)).erase 1
+  have hs : ∑ χ ∈ S, I χ + I 1 = ∑ χ, I χ := Finset.sum_erase_add _ _ (Finset.mem_univ _)
+  have hsum : ∑ χ ∈ S, -err ≤ ∑ χ ∈ S, (I χ).re := by
+    apply Finset.sum_le_sum
+    intro χ hχ
+    exact
+      (neg_le_neg (hother χ (Finset.mem_erase.mp hχ).1)).trans
+        ((abs_le.mp (Complex.abs_re_le_norm (I χ))).1)
+  have hcard : (S.card : ℝ) ≤ (Nat.card G : ℝ) := by
+    rw [← CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity G ℂ, Nat.card_eq_fintype_card]
+    exact Nat.cast_le.mpr (Finset.card_le_univ S)
+  rw [Finset.sum_const, nsmul_eq_mul, mul_neg] at hsum
+  rw [← hs, Complex.add_re, Complex.re_sum]
+  linarith only [hmain, hsum, mul_le_mul_of_nonneg_right hcard herr]
+
+/-- Convert the principal integral lower bound and a uniform upper bound
+for the norm of the other character integrals into a count of subsets.
+The product must be one and the sum of weights must lie within `radius`
+of `center`. The error includes the Gaussian mass outside that interval. -/
+theorem larsen_dual_count_of_bounds {ι G : Type*} [CommGroup G] [Finite G] [DecidableEq G]
+    (Q : Finset ι) (weight : ι → ℝ) (g : ι → G) {b radius center main err : ℝ} (hb : 0 < b)
+    (hr : 0 ≤ radius) (herr : 0 ≤ err)
+    (hmain :
+      main ≤
+        (∫ u : ℝ,
+            Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+              larsenFourierProduct Q weight (fun _ ↦ 0) u).re)
+    (hother :
+      ∀ χ : G →* ℂˣ,
+        χ ≠ 1 →
+          ‖∫ u : ℝ,
+                Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+                  larsenFourierProduct Q weight (fun q ↦ Complex.arg (χ (g q) : ℂ)) u‖ ≤
+            err) :
+    let S := Q.powerset.filter (fun T ↦ ∏ q ∈ T, g q = 1)
+    let inside (T : Finset ι) := |(∑ q ∈ T, weight q) - center| ≤ radius
+    letI : DecidablePred inside := Classical.decPred _
+    (main - (Nat.card G : ℝ) * err) /
+          (((2 : ℝ) ^ Q.card)⁻¹ * Real.sqrt (Real.pi / b) * Nat.card G) -
+        (S.card : ℝ) * Real.exp (-(radius ^ 2 / (4 * b))) ≤
+      ((S.filter inside).card : ℝ) := by
+  let : Fintype (G →* ℂˣ) := Fintype.ofFinite _
+  let I (χ : G →* ℂˣ) : ℂ :=
+    ∫ u : ℝ,
+      Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+        larsenFourierProduct Q weight (fun q ↦ Complex.arg (χ (g q) : ℂ)) u
+  have hp : main ≤ (I 1).re := by
+    simpa only [I, MonoidHom.one_apply, Units.val_one, Complex.arg_one] using hmain
+  have hs := larsen_dual_sum_lower I hp herr hother
+  let C : ℝ := ((2 : ℝ) ^ Q.card)⁻¹ * Real.sqrt (Real.pi / b) * Nat.card G
+  have hC : 0 < C :=
+    mul_pos
+      (mul_pos (inv_pos.mpr (pow_pos zero_lt_two _)) (Real.sqrt_pos.mpr (div_pos Real.pi_pos hb)))
+      (Nat.cast_pos.mpr Nat.card_pos)
+  have hcast : (C : ℂ) = ((2 : ℂ) ^ Q.card)⁻¹ * (Real.pi / (b : ℂ)) ^ (1 / 2 : ℂ) * Nat.card G := by
+    dsimp only [C]
+    rw [Real.sqrt_eq_rpow, Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_inv,
+      Complex.ofReal_pow, Complex.ofReal_ofNat, Complex.ofReal_natCast,
+      Complex.ofReal_cpow (div_nonneg Real.pi_nonneg hb.le), Complex.ofReal_div, Complex.ofReal_div,
+      Complex.ofReal_one, Complex.ofReal_ofNat]
+  apply larsen_dual_local_count Q weight g hb hr
+  change _ / C ≤ ((∑ χ, I χ) / _).re
+  rw [← hcast, Complex.div_ofReal_re]
+  exact div_le_div_of_nonneg_right hs hC.le
+
+/-- If at most half of the original endpoints resonate and at most
+one sixth are discarded, the retained nonresonant endpoints number
+at least one third of the original endpoint count. -/
+private theorem larsen_retained_good_card {ι : Type*} [DecidableEq ι] (Q R : Finset ι) (hRQ : R ⊆ Q)
+    (bad : ι → Prop) [DecidablePred bad] (hhalf : 2 * (Q.filter bad).card ≤ Q.card)
+    (hcut : 6 * (Q \ R).card ≤ Q.card) : (Q.card : ℝ) ≤ 3 * (R.filter (fun q ↦ ¬bad q)).card := by
+  have hb : (R.filter bad).card ≤ (Q.filter bad).card :=
+    Finset.card_le_card
+      (fun _ hq ↦
+        Finset.mem_filter.mpr ⟨hRQ (Finset.mem_filter.mp hq).1, (Finset.mem_filter.mp hq).2⟩)
+  have hr := Finset.card_filter_add_card_filter_not (s := R) bad
+  have hd := Finset.card_sdiff_add_card_eq_card hRQ
+  have hb' : ((R.filter bad).card : ℝ) ≤ (Q.filter bad).card := Nat.cast_le.mpr hb
+  have hr' : ((R.filter bad).card : ℝ) + (R.filter (fun q ↦ ¬bad q)).card = R.card := by
+    exact_mod_cast hr
+  have hd' : ((Q \ R).card : ℝ) + R.card = Q.card := by exact_mod_cast hd
+  have hhalf' : (2 : ℝ) * (Q.filter bad).card ≤ Q.card := by exact_mod_cast hhalf
+  have hcut' : (6 : ℝ) * (Q \ R).card ≤ Q.card := by exact_mod_cast hcut
+  linarith only [hb', hr', hd', hhalf', hcut']
+
+/-- The middle-band product retains inverse-`Φ` decay after pruning.
+The radius is computed from the original count, and the phases may
+come from any character whose values are `l`-th roots of unity. -/
+theorem larsen_pruned_middle_decay {ι : Type*} [DecidableEq ι] (Q R : Finset ι) (hRQ : R ⊆ Q)
+    (hQ : 0 < Q.card) (hcut : 6 * (Q \ R).card ≤ Q.card) (weight : ι → ℝ) (z : ι → ℂ) {l : ℕ}
+    (hl : 0 < l) (hz : ∀ q ∈ R, z q ^ l = 1) {u Φ : ℝ} (hΦ : 1 ≤ Φ)
+    (hhalf :
+      let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+      let bad (q : ι) := ∃ j : ℤ, |u * weight q - (j : ℝ) * (2 * Real.pi / l)| < ε
+      letI : DecidablePred bad := Classical.decPred _
+      2 * (Q.filter bad).card ≤ Q.card) :
+    ‖larsenFourierProduct R weight (fun q ↦ Complex.arg (z q)) u‖ ≤ Φ⁻¹ := by
+  let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+  let β := 2 * Real.pi / (l : ℝ)
+  let bad (q : ι) := ∃ j : ℤ, |u * weight q - (j : ℝ) * β| < ε
+  let : DecidablePred bad := Classical.decPred _
+  let P := R.filter (fun q ↦ ¬bad q)
+  have he : 0 ≤ ε := mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)
+  have hp : (Q.card : ℝ) ≤ 3 * P.card := larsen_retained_good_card Q R hRQ bad hhalf hcut
+  have hβ : (l : ℝ) * β = 2 * Real.pi := by
+    dsimp only [β]
+    rw [mul_comm, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hl.ne')]
+  have hsep (q : ι) (hq : q ∈ P) (j : ℤ) :
+    ε ≤ |u * weight q + Complex.arg (z q) - (j : ℝ) * (2 * Real.pi)| := by
+    obtain ⟨hqR, hbad⟩ := Finset.mem_filter.mp hq
+    obtain ⟨k, hk⟩ := larsen_root_phase_lattice hl (hz q hqR)
+    change Complex.arg (z q) = (k : ℝ) * β at hk
+    have hid :
+      u * weight q + Complex.arg (z q) - (j : ℝ) * (2 * Real.pi) =
+        u * weight q - ((j * (l : ℤ) - k : ℤ) : ℝ) * β := by
+      rw [hk, ← hβ, Int.cast_sub, Int.cast_mul, Int.cast_natCast]
+      ring
+    rw [hid]
+    exact le_of_not_gt (fun hj ↦ hbad ⟨_, hj⟩)
+  refine (larsen_prod_decay_on R P (Finset.filter_subset _ _) weight _ he hsep).trans ?_
+  have hlog := Real.log_nonneg hΦ
+  have hN : (0 : ℝ) < Q.card := Nat.cast_pos.mpr hQ
+  have hs : ε ^ 2 * (Q.card : ℝ) = 64 * Real.log Φ := by
+    dsimp only [ε]
+    rw [mul_pow, Real.sq_sqrt (div_nonneg hlog hN.le), mul_assoc, div_mul_cancel₀ _ hN.ne']
+    norm_num only
+  have hc := mul_le_mul_of_nonneg_right hp (sq_nonneg ε)
+  have hpi : 6 * Real.pi ^ 2 ≤ 64 := by
+    have h := pow_le_pow_left₀ Real.pi_nonneg Real.pi_lt_d2.le 2
+    nlinarith only [h]
+  rw [← Real.exp_log (zero_lt_one.trans_le hΦ), ← Real.exp_neg]
+  apply Real.exp_le_exp.mpr
+  apply neg_le_neg
+  apply (le_div_iff₀ (mul_pos zero_lt_two (sq_pos_of_pos Real.pi_pos))).mpr
+  nlinarith only [hc, hs, mul_le_mul_of_nonneg_right hpi hlog]
+
+/-- Integrate the pruned middle-band decay against the Gaussian kernel.
+The bound is uniform in the phase twists and translates of the kernel. -/
+theorem larsen_pruned_middle_bound {ι : Type*} [DecidableEq ι] (Q R : Finset ι) (hRQ : R ⊆ Q)
+    (hQ : 0 < Q.card) (hcut : 6 * (Q \ R).card ≤ Q.card) (weight : ι → ℝ) (z : ι → ℂ) {l : ℕ}
+    (hl : 0 < l) (hz : ∀ q ∈ R, z q ^ l = 1) {b Φ : ℝ} (hb : 0 < b) (hΦ : 1 ≤ Φ) (center : ℝ)
+    (S : Set ℝ) (hS : MeasurableSet S)
+    (hhalf :
+      ∀ u ∈ S,
+        let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+        let bad (q : ι) := ∃ j : ℤ, |u * weight q - (j : ℝ) * (2 * Real.pi / l)| < ε
+        letI : DecidablePred bad := Classical.decPred _
+        2 * (Q.filter bad).card ≤ Q.card) :
+    ‖∫ u in S,
+          Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+            larsenFourierProduct R weight (fun q ↦ Complex.arg (z q)) u‖ ≤
+      Φ⁻¹ * Real.sqrt (Real.pi / b) := by
+  exact
+    larsen_gaussian_band_bound R weight _ hb (inv_nonneg.mpr (zero_le_one.trans hΦ)) center S hS
+      (fun _ hu ↦ larsen_pruned_middle_decay Q R hRQ hQ hcut weight z hl hz hΦ (hhalf _ hu))
+
+/-- The Gaussian and interval scalings give outside mass at most
+`Φ⁻¹` per subset. -/
+private theorem larsen_outside_gaussian {A Φ : ℝ} (hA : 0 < A) (hΦ : 1 < Φ) :
+    Real.exp (-((1 / (2 * A)) ^ 2 / (4 * (16 * A ^ 2 * Real.log Φ)⁻¹))) = Φ⁻¹ := by
+  have hAn := hA.ne'
+  have he : (1 / (2 * A)) ^ 2 / (4 * (16 * A ^ 2 * Real.log Φ)⁻¹) = Real.log Φ := by
+    have h4 : (4 : ℝ) ≠ 0 := by norm_num only
+    rw [div_pow, one_pow, div_eq_mul_inv, mul_inv_rev, inv_inv, ← mul_assoc, ← div_eq_mul_inv]
+    apply (div_eq_iff h4).mpr
+    rw [one_div_mul_eq_div]
+    apply (div_eq_iff (pow_ne_zero _ (mul_ne_zero two_ne_zero hAn))).mpr
+    ring
+  rw [he, Real.exp_neg, Real.exp_log (zero_lt_one.trans hΦ)]
+
+/-- Count retained subsets with product one and total weight within
+`1/(2A)` of the given center. The hypotheses are the pruning and
+nonresonance conditions and the bounds for the principal frequency scale.
+The three other band errors are expressed in the counting parameters. -/
+theorem larsen_pruned_local_count {G ι : Type*} [CommGroup G] [Finite G] [DecidableEq ι]
+    (Q : Finset ι) (g : ι → G) (B : ℕ) (H : Subgroup G) (r : ι → H)
+    (hr : ∀ q, g q ∈ H → (r q : G) = g q) (hQ : 0 < Q.card)
+    (hH :
+      ∀ K : Subgroup G,
+        K < H → B ≤ (@Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card)
+    (weight : ι → ℝ) {l : ℕ} (hl : 0 < l) (hexp : ∀ y : H, y ^ l = 1) {A Φ center x t M : ℝ}
+    (hA : 0 < A) (hΦ : 1 < Φ) (hM : 0 < M) (hB : 2 * (l : ℝ) ^ 2 * Real.log M ≤ B) (hx : 0 < x)
+    (hxt : 3 * x ≤ t) (htT : t ≤ 4 * A * Real.log Φ)
+    (hshift : ∀ q ∈ Q, g q ∈ H → t * |weight q| ≤ Real.pi / l)
+    (hangle : ∀ q ∈ Q, g q ∈ H → t * |weight q / 2| < Real.pi / 2)
+    (hhalf :
+      ∀ u ∈ Set.Icc (-(4 * A * Real.log Φ)) (4 * A * Real.log Φ) \ Set.Icc (-t) t,
+        let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+        let bad (q : ι) := ∃ j : ℤ, |u * weight q - (j : ℝ) * (2 * Real.pi / l)| < ε
+        letI : DecidablePred bad := Classical.decPred _
+        2 * (Q.filter bad).card ≤ Q.card) :
+    let R := @Finset.filter ι (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+    let b := (16 * A ^ 2 * Real.log Φ)⁻¹
+    let E := 8 * A / Real.sqrt Φ + 4 * A / Φ
+    letI : DecidableEq H := Classical.decEq _
+    let S := R.powerset.filter (fun U ↦ ∏ q ∈ U, r q = 1)
+    let inside (U : Finset ι) := |(∑ q ∈ U, weight q) - center| ≤ 1 / (2 * A)
+    letI : DecidablePred inside := Classical.decPred _
+    6 * (Q \ R).card ≤ Q.card →
+      1 ≤ x ^ 2 * (∑ q ∈ R, weight q ^ 2) →
+      x ^ 2 * (∑ q ∈ R, weight q ^ 2) ≤ 4 →
+      x * |(∑ q ∈ R, weight q) / 2 - center| ≤ 1 / 2 →
+      b * x ^ 2 ≤ 1 / 100 →
+      (9 / 100 * x - E - (Nat.card H : ℝ) * (2 * t / M + E)) /
+            (((2 : ℝ) ^ R.card)⁻¹ * Real.sqrt (Real.pi / b) * Nat.card H) -
+          (S.card : ℝ) * Φ⁻¹ ≤
+        ((S.filter inside).card : ℝ) := by
+  intro R b E S inside hcut hvar' hvar hcenter hbsmall
+  let : DecidableEq H := Classical.decEq _
+  let T := 4 * A * Real.log Φ
+  have hb : 0 < b :=
+    inv_pos.mpr (mul_pos (mul_pos (by norm_num only) (sq_pos_of_pos hA)) (Real.log_pos hΦ))
+  have ht : 0 ≤ t := (mul_nonneg (by norm_num only) hx.le).trans hxt
+  have hRQ : R ⊆ Q := @Finset.filter_subset _ (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+  have hmem : ∀ q ∈ R, g q ∈ H := fun q hq ↦ by
+    simp only [R, Finset.mem_filter] at hq
+    exact hq.2
+  have hinv : 0 ≤ Φ⁻¹ := inv_nonneg.mpr (zero_lt_one.trans hΦ).le
+  have hE : 0 ≤ E :=
+    add_nonneg (div_nonneg (mul_nonneg (by norm_num only) hA.le) (Real.sqrt_nonneg _))
+      (div_nonneg (mul_nonneg (by norm_num only) hA.le) (zero_lt_one.trans hΦ).le)
+  have hpt :
+    ∀ u ∈ Set.Icc (-T) T \ Set.Icc (-t) t, ‖larsenFourierProduct R weight (fun _ ↦ 0) u‖ ≤ Φ⁻¹ := by
+    intro u hu
+    simpa only [Complex.arg_one] using
+      larsen_pruned_middle_decay Q R hRQ hQ hcut weight (fun _ ↦ (1 : ℂ)) hl (fun _ _ ↦ one_pow _)
+        hΦ.le (hhalf u hu)
+  have hmid := larsen_middle_error_config hA hΦ
+  have htailEq : Real.exp (-b * T ^ 2) / (b * T) ≤ 4 * A / Φ := by
+    exact le_of_eq (larsen_tail_factor hA hΦ)
+  have hmain :=
+    larsen_principal_scaled_lower R weight hb hx hxt htT hinv hvar hvar' hcenter hbsmall
+      (fun q hq ↦ hangle q (hRQ hq) (hmem q hq)) hpt
+  rw [← larsen_outside_gaussian hA hΦ]
+  apply
+    larsen_dual_count_of_bounds R weight r hb
+      (div_nonneg zero_le_one (mul_nonneg zero_le_two hA.le))
+      (add_nonneg (div_nonneg (mul_nonneg zero_le_two ht) hM.le) hE)
+  · exact (by linarith only [hmid, htailEq] : 9 / 100 * x - E ≤ _).trans hmain
+  · intro χ hχ
+    let f : H →* ℂ := (Units.coeHom ℂ).comp χ
+    let phase (q : ι) := Complex.arg (f (r q))
+    have hne : ∃ y, f y ≠ 1 := by
+      by_contra hn
+      apply hχ
+      ext y
+      change f y = 1
+      exact not_ne_iff.mp (not_exists.mp hn y)
+    have hf : ∀ q ∈ R, f (r q) ^ l = 1 := by
+      intro q _
+      rw [← map_pow, hexp, map_one]
+    have hlo :=
+      larsen_pruned_low_short_band Q g B H f hne r hr hH weight hb.le hl hexp center ht hM hB hshift
+    have hhi := larsen_gaussian_tail_config R weight phase hA hΦ center
+    have hpr :
+      ∀ u ∈ Set.Icc (-T) T \ Set.Icc (-t) t, ‖larsenFourierProduct R weight phase u‖ ≤ Φ⁻¹ :=
+      fun u hu ↦
+      larsen_pruned_middle_decay Q R hRQ hQ hcut weight (fun q ↦ f (r q)) hl hf hΦ.le (hhalf u hu)
+    have hall := larsen_gaussian_norm_of_tail R weight phase hb hinv htT center hpr hlo hhi
+    change
+      ‖∫ u : ℝ,
+            Complex.exp (-(b : ℂ) * (u : ℂ) ^ 2 - (center : ℂ) * Complex.I * u) *
+              larsenFourierProduct R weight phase u‖ ≤
+        _
+    exact
+      hall.trans
+        (by
+          rw [← div_eq_mul_inv]; linarith only [hmid])
+
+/-- The center associated with the original endpoints equals the center
+associated with the retained endpoints plus half the discarded weight. -/
+theorem larsen_center_after_prune {ι : Type*} [DecidableEq ι] (Q R : Finset ι) (hRQ : R ⊆ Q)
+    (weight : ι → ℝ) (β : ℝ) :
+    (∑ q ∈ Q, weight q) / 2 + β = (∑ q ∈ R, weight q) / 2 + (β + (∑ q ∈ Q \ R, weight q) / 2) := by
+  rw [← Finset.sum_sdiff hRQ]
+  ring
+
+/-- Removing endpoints increases the absolute centered shift by at most
+half the number removed times the maximum weight. -/
+theorem larsen_center_shift_bound {ι : Type*} [DecidableEq ι] (Q R : Finset ι) (weight : ι → ℝ)
+    (β W : ℝ) (hw : ∀ q ∈ Q, 0 ≤ weight q ∧ weight q ≤ W) :
+    |β + (∑ q ∈ Q \ R, weight q) / 2| ≤ |β| + (Q \ R).card * W / 2 := by
+  have h₀ : 0 ≤ ∑ q ∈ Q \ R, weight q :=
+    Finset.sum_nonneg (fun q hq ↦ (hw q (Finset.mem_sdiff.mp hq).1).1)
+  have h₁ : (∑ q ∈ Q \ R, weight q) ≤ (Q \ R).card * W := by
+    simpa only [Finset.sum_const, nsmul_eq_mul] using
+      (Finset.sum_le_sum (s := Q \ R) (g := fun _ ↦ W)
+        (fun q hq ↦ (hw q (Finset.mem_sdiff.mp hq).1).2))
+  apply (abs_add_le _ _).trans
+  rw [abs_of_nonneg (div_nonneg h₀ zero_le_two)]
+  exact add_le_add le_rfl (div_le_div_of_nonneg_right h₁ zero_le_two)
+
+/-- Distinct retained subsets of primes yield distinct divisors of the
+original prime product. Their subgroup product-one condition gives
+congruence to one, and the log interval is centered on the original product. -/
+theorem larsen_prime_product_transport {D : ℕ} (Q R : Finset ℕ) (hRQ : R ⊆ Q)
+    (hQ : ∀ q ∈ Q, q.Prime) (H : Subgroup (ZMod D)ˣ) (r : ℕ → H)
+    (hr : ∀ q ∈ R, ((r q : (ZMod D)ˣ) : ZMod D) = q) (F : Finset (Finset ℕ)) {β radius : ℝ}
+    (hF :
+      ∀ U ∈ F,
+        U ⊆ R ∧
+          (∏ q ∈ U, r q) = 1 ∧
+          |(∑ q ∈ U, Real.log q) -
+                ((∑ q ∈ R, Real.log q) / 2 + (β + (∑ q ∈ Q \ R, Real.log q) / 2))| ≤
+            radius) :
+    ∃ V : Finset ℕ,
+      V.card = F.card ∧
+        ∀ d ∈ V,
+          d ∣ (∏ q ∈ Q, q) ∧
+            (d : ZMod D) = 1 ∧
+            |Real.log d - Real.log (↑(∏ q ∈ Q, q : ℕ) : ℝ) / 2 - β| ≤ radius := by
+  let prod (U : Finset ℕ) := ∏ q ∈ U, q
+  have hprime (U : Finset ℕ) (hU : U ∈ F) (q : ℕ) (hq : q ∈ U) : q.Prime :=
+    hQ q (hRQ ((hF U hU).1 hq))
+  refine
+    ⟨F.image prod,
+      Finset.card_image_of_injOn
+        (fun U hU W hW he ↦ prime_finset_prod_injective (hprime U hU) (hprime W hW) he),
+      ?_⟩
+  intro d hd
+  obtain ⟨U, hU, rfl⟩ := Finset.mem_image.mp hd
+  obtain ⟨hUR, hprod, hwin⟩ := hF U hU
+  have hUQ := hUR.trans hRQ
+  refine ⟨Finset.prod_dvd_prod_of_subset _ _ _ hUQ, ?_, ?_⟩
+  · let f : H →* ZMod D := (Units.coeHom (ZMod D)).comp H.subtype
+    change ((∏ q ∈ U, q : ℕ) : ZMod D) = 1
+    rw [Nat.cast_prod, ← map_one f, ← hprod, map_prod]
+    exact Finset.prod_congr rfl (fun q hq ↦ (hr q (hUR hq)).symm)
+  · have hlog (A : Finset ℕ) (hAQ : A ⊆ Q) :
+      Real.log (↑(∏ q ∈ A, q : ℕ) : ℝ) = ∑ q ∈ A, Real.log q := by
+      rw [Nat.cast_prod, Real.log_prod]
+      exact fun q hq ↦ Nat.cast_ne_zero.mpr (hQ q (hAQ hq)).ne_zero
+    change |Real.log (↑(∏ q ∈ U, q : ℕ) : ℝ) - _ - _| ≤ _
+    rw [hlog U hUQ, hlog Q (fun _ hq ↦ hq), sub_sub,
+      larsen_center_after_prune Q R hRQ (fun q ↦ Real.log q) β]
+    exact hwin
+
+/-- Transfer a lower bound for the retained Gaussian count to distinct
+congruent divisors of the original prime product with the same interval. -/
+theorem larsen_count_to_prime_products {D : ℕ} (Q R : Finset ℕ) (hRQ : R ⊆ Q)
+    (hQ : ∀ q ∈ Q, q.Prime) (H : Subgroup (ZMod D)ˣ) (r : ℕ → H)
+    (hr : ∀ q ∈ R, ((r q : (ZMod D)ˣ) : ZMod D) = q) (β radius lower : ℝ)
+    (hcount :
+      letI : DecidableEq H := Classical.decEq _
+      let S := R.powerset.filter (fun U ↦ ∏ q ∈ U, r q = 1)
+      let center := (∑ q ∈ R, Real.log q) / 2 + (β + (∑ q ∈ Q \ R, Real.log q) / 2)
+      let inside (U : Finset ℕ) := |(∑ q ∈ U, Real.log q) - center| ≤ radius
+      letI : DecidablePred inside := Classical.decPred _
+      lower ≤ ((S.filter inside).card : ℝ)) :
+    ∃ V : Finset ℕ,
+      lower ≤ (V.card : ℝ) ∧
+        ∀ d ∈ V,
+          d ∣ (∏ q ∈ Q, q) ∧
+            (d : ZMod D) = 1 ∧
+            |Real.log d - Real.log (↑(∏ q ∈ Q, q : ℕ) : ℝ) / 2 - β| ≤ radius := by
+  let : DecidableEq H := Classical.decEq _
+  let S := R.powerset.filter (fun U ↦ ∏ q ∈ U, r q = 1)
+  let center := (∑ q ∈ R, Real.log q) / 2 + (β + (∑ q ∈ Q \ R, Real.log q) / 2)
+  let inside (U : Finset ℕ) := |(∑ q ∈ U, Real.log q) - center| ≤ radius
+  let : DecidablePred inside := Classical.decPred _
+  let F := S.filter inside
+  have hF (U : Finset ℕ) (hU : U ∈ F) : U ⊆ R ∧ (∏ q ∈ U, r q) = 1 ∧ inside U := by
+    obtain ⟨hU, hWin⟩ := Finset.mem_filter.mp hU
+    obtain ⟨hSub, hProd⟩ := Finset.mem_filter.mp hU
+    exact ⟨Finset.mem_powerset.mp hSub, hProd, hWin⟩
+  obtain ⟨V, hV, hp⟩ := larsen_prime_product_transport Q R hRQ hQ H r hr F hF
+  exact ⟨V, hV.symm ▸ hcount, hp⟩
+
+/-- The frequency scale from the retained count and the original maximum
+weight puts the scaled sum of squares between one and four. -/
+theorem larsen_scaled_variance {ι : Type*} (R : Finset ι) (weight : ι → ℝ) {W : ℝ} (hW : 0 < W)
+    (hR : 0 < R.card) (hw : ∀ q ∈ R, W / 2 ≤ weight q ∧ weight q ≤ W) :
+    let x := 2 / (Real.sqrt R.card * W)
+    1 ≤ x ^ 2 * (∑ q ∈ R, weight q ^ 2) ∧ x ^ 2 * (∑ q ∈ R, weight q ^ 2) ≤ 4 := by
+  intro x
+  have hn : (0 : ℝ) < R.card := Nat.cast_pos.mpr hR
+  have hlo : (R.card : ℝ) * (W / 2) ^ 2 ≤ ∑ q ∈ R, weight q ^ 2 := by
+    simpa only [Finset.sum_const, nsmul_eq_mul] using
+      (Finset.sum_le_sum (s := R) (f := fun _ ↦ (W / 2) ^ 2)
+        (fun q hq ↦ pow_le_pow_left₀ (half_pos hW).le (hw q hq).1 2))
+  have hhi : (∑ q ∈ R, weight q ^ 2) ≤ (R.card : ℝ) * W ^ 2 := by
+    simpa only [Finset.sum_const, nsmul_eq_mul] using
+      (Finset.sum_le_sum (s := R) (g := fun _ ↦ W ^ 2)
+        (fun q hq ↦ pow_le_pow_left₀ ((half_pos hW).le.trans (hw q hq).1) (hw q hq).2 2))
+  dsimp only [x]
+  rw [div_pow, mul_pow, Real.sq_sqrt hn.le, div_mul_eq_mul_div]
+  constructor
+  · apply (le_div_iff₀ (mul_pos hn (sq_pos_of_pos hW))).mpr
+    nlinarith only [hlo]
+  · apply (div_le_iff₀ (mul_pos hn (sq_pos_of_pos hW))).mpr
+    linarith only [hhi]
+
+/-- A loss of at most one sixth of the square root of the initial count
+preserves the displacement budget when the initial shift is at most
+one thirty-sixth of that square root times the maximum weight. -/
+theorem larsen_scaled_center {ι : Type*} [DecidableEq ι] (Q R : Finset ι) (weight : ι → ℝ) {β W : ℝ}
+    (hW : 0 < W) (hR : 0 < R.card) (hkeep : (Q.card : ℝ) ≤ 2 * R.card)
+    (hw : ∀ q ∈ Q, 0 ≤ weight q ∧ weight q ≤ W) (hloss : ((Q \ R).card : ℝ) ≤ Real.sqrt Q.card / 6)
+    (hβ : |β| ≤ Real.sqrt Q.card * W / 36) :
+    let x := 2 / (Real.sqrt R.card * W)
+    x * |β + (∑ q ∈ Q \ R, weight q) / 2| ≤ 1 / 2 := by
+  intro x
+  have hn : (0 : ℝ) < R.card := Nat.cast_pos.mpr hR
+  have hs : 0 < Real.sqrt R.card * W := mul_pos (Real.sqrt_pos.mpr hn) hW
+  have hroot : Real.sqrt Q.card ≤ 2 * Real.sqrt R.card := by
+    apply (Real.sqrt_le_iff).mpr
+    constructor
+    · exact mul_nonneg zero_le_two (Real.sqrt_nonneg _)
+    · rw [mul_pow, Real.sq_sqrt hn.le]
+      nlinarith only [hkeep, hn]
+  have hshift := larsen_center_shift_bound Q R weight β W hw
+  have hcut := mul_le_mul_of_nonneg_right hloss hW.le
+  have hmul := mul_le_mul_of_nonneg_right hroot hW.le
+  dsimp only [x]
+  rw [div_mul_eq_mul_div]
+  apply (div_le_iff₀ hs).mpr
+  nlinarith only [hshift, hβ, hcut, hmul, hs]
+
+/-- The square-root pruning budget implies the middle-band loss bound
+and leaves at least half of the original endpoints. -/
+theorem larsen_retained_count {ι : Type*} [DecidableEq ι] (Q R : Finset ι) (hRQ : R ⊆ Q)
+    (hQ : 0 < Q.card) (hloss : ((Q \ R).card : ℝ) ≤ Real.sqrt Q.card / 6) :
+    6 * (Q \ R).card ≤ Q.card ∧ (Q.card : ℝ) ≤ 2 * R.card ∧ 0 < R.card := by
+  have hN : (1 : ℝ) ≤ Q.card := Nat.one_le_cast.mpr hQ
+  have hs : Real.sqrt Q.card ≤ (Q.card : ℝ) :=
+    (Real.sqrt_le_iff).mpr
+      ⟨zero_le_one.trans hN, by
+        nlinarith only [mul_le_mul_of_nonneg_left hN (zero_le_one.trans hN)]⟩
+  have hd : ((Q \ R).card : ℝ) + R.card = Q.card := by
+    exact_mod_cast Finset.card_sdiff_add_card_eq_card hRQ
+  have hc : (6 : ℝ) * (Q \ R).card ≤ Q.card := by linarith only [hloss, hs]
+  have hk : (Q.card : ℝ) ≤ 2 * R.card := by linarith only [hd, hc, hN]
+  exact ⟨by exact_mod_cast hc, hk, Nat.cast_pos.mp (by linarith only [hk, hN] : (0 : ℝ) < R.card)⟩
+
+/-- The binary logarithm of a group order is at most twice its natural
+logarithm. This bounds the number of pruning steps charged to the order. -/
+private theorem larsen_binary_log_le {m : ℕ} (hm : 0 < m) : (Nat.log 2 m : ℝ) ≤ 2 * Real.log m := by
+  have hp : (2 : ℝ) ^ Nat.log 2 m ≤ (m : ℝ) := by exact_mod_cast Nat.pow_log_le_self 2 hm.ne'
+  have hl := Real.log_le_log (pow_pos (by norm_num only : (0 : ℝ) < 2) _) hp
+  rw [Real.log_pow] at hl
+  have h₂ : (1 / 2 : ℝ) ≤ Real.log 2 :=
+    (by norm_num only : (1 / 2 : ℝ) ≤ 0.6931471803).trans Real.log_two_gt_d9.le
+  have h := mul_le_mul_of_nonneg_left h₂ (Nat.cast_nonneg (Nat.log 2 m))
+  linarith only [h, hl]
+
+/-- Rounding the low-frequency threshold up to an integer costs at most
+`24 * (l * log m)^2 * log N` discarded endpoints in the subgroup budget. -/
+theorem larsen_pruning_cost {N m l : ℕ} (hN : 2 ≤ N) (hm : 2 ≤ m) (hl : 0 < l) :
+    let B := ⌈2 * (l : ℝ) ^ 2 * Real.log ((N : ℝ) * m)⌉₊
+    ((B * Nat.log 2 m : ℕ) : ℝ) ≤ 24 * ((l : ℝ) * Real.log m) ^ 2 * Real.log N := by
+  intro B
+  have hN₂ : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hm₂ : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hN₀ : (0 : ℝ) < N := (by norm_num only : (0 : ℝ) < 2).trans_le hN₂
+  have hm₀ : (0 : ℝ) < m := (by norm_num only : (0 : ℝ) < 2).trans_le hm₂
+  have hl₁ : (1 : ℝ) ≤ l := Nat.one_le_cast.mpr hl
+  have h₂ : (1 / 2 : ℝ) ≤ Real.log 2 :=
+    (by norm_num only : (1 / 2 : ℝ) ≤ 0.6931471803).trans Real.log_two_gt_d9.le
+  have hn := h₂.trans (Real.log_le_log (by norm_num only) hN₂)
+  have hk := h₂.trans (Real.log_le_log (by norm_num only) hm₂)
+  have hn₀ : 0 ≤ Real.log (N : ℝ) := by linarith only [hn]
+  have hk₀ : 0 ≤ Real.log (m : ℝ) := by linarith only [hk]
+  have hp : Real.log N + Real.log m ≤ 4 * Real.log N * Real.log m := by
+    nlinarith only [mul_le_mul_of_nonneg_left hn hk₀, mul_le_mul_of_nonneg_left hk hn₀]
+  have hnm : (1 / 4 : ℝ) ≤ Real.log N * Real.log m := by
+    nlinarith only [mul_le_mul hn hk (by norm_num only : (0 : ℝ) ≤ 1 / 2) hn₀]
+  have hl₂ : (1 : ℝ) ≤ (l : ℝ) ^ 2 := by
+    simpa only [one_pow] using pow_le_pow_left₀ zero_le_one hl₁ 2
+  have hlog : 0 ≤ Real.log ((N : ℝ) * m) := by
+    rw [Real.log_mul hN₀.ne' hm₀.ne']
+    exact add_nonneg hn₀ hk₀
+  have hround := Nat.ceil_lt_add_one (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg (l : ℝ))) hlog)
+  change (B : ℝ) < _ at hround
+  rw [Real.log_mul hN₀.ne' hm₀.ne'] at hround
+  have hB : (B : ℝ) ≤ 12 * (l : ℝ) ^ 2 * (Real.log N * Real.log m) := by
+    nlinarith only [hround, mul_le_mul_of_nonneg_left hp (sq_nonneg (l : ℝ)),
+      mul_le_mul hnm hl₂ zero_le_one (mul_nonneg hn₀ hk₀)]
+  rw [Nat.cast_mul]
+  calc
+    _ ≤ (12 * (l : ℝ) ^ 2 * (Real.log N * Real.log m)) * (2 * Real.log m) :=
+      mul_le_mul hB (larsen_binary_log_le ((by exact_mod_cast hm₀))) (Nat.cast_nonneg _)
+        (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) (mul_nonneg hn₀ hk₀))
+    _ = _ := by ring
+
+/-- For large initial count, the pruning cost is bounded by one sixth
+of its square root, uniformly when the fifth power of the exponent
+times the logarithm of the group order is bounded by the count. -/
+theorem larsen_pruning_loss_eventually :
+    ∀ᶠ N : ℝ in Filter.atTop,
+      ∀ z : ℝ, 0 ≤ z → z ^ 5 ≤ N → 24 * z ^ 2 * Real.log N ≤ Real.sqrt N / 6 := by
+  have hlog :=
+    (isLittleO_log_rpow_atTop (by norm_num only : (0 : ℝ) < 1 / 10)).bound
+      (by norm_num only : (0 : ℝ) < 1 / 144)
+  filter_upwards [Filter.eventually_ge_atTop (1 : ℝ), hlog] with N hN hsmall
+  intro z hz hzN
+  have hN₀ : 0 ≤ N := zero_le_one.trans hN
+  have hpow := Real.rpow_le_rpow (pow_nonneg hz 5) hzN (by norm_num only : (0 : ℝ) ≤ 2 / 5)
+  rw [← Real.rpow_natCast_mul hz] at hpow
+  norm_num only at hpow
+  rw [Real.rpow_two] at hpow
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.log_nonneg hN),
+    abs_of_nonneg (Real.rpow_nonneg hN₀ _)] at hsmall
+  calc
+    _ ≤ 24 * (N ^ (2 / 5 : ℝ)) * ((1 / 144) * N ^ (1 / 10 : ℝ)) :=
+      mul_le_mul (mul_le_mul_of_nonneg_left hpow (by norm_num only)) hsmall (Real.log_nonneg hN)
+        (mul_nonneg (by norm_num only) (Real.rpow_nonneg hN₀ _))
+    _ = _ := by
+      rw [Real.sqrt_eq_rpow, show (1 / 2 : ℝ) = 2 / 5 + 1 / 10 by norm_num only,
+        Real.rpow_add (zero_lt_one.trans_le hN)]
+      ring
+
+/-- For sufficiently many endpoints, choose the subgroup at the rounded
+low-frequency threshold and lose at most one sixth of the square root
+of the original endpoint count. -/
+theorem larsen_subgroup_prune_large :
+    ∃ N₀ : ℝ,
+      ∀ {G ι : Type} [Group G] [Finite G] (Q : Finset ι) (g : ι → G) (l : ℕ),
+        N₀ ≤ (Q.card : ℝ) →
+          2 ≤ Q.card →
+            2 ≤ Nat.card G →
+              0 < l →
+                ((l : ℝ) * Real.log (Nat.card G)) ^ 5 ≤ Q.card →
+                  let B := ⌈2 * (l : ℝ) ^ 2 * Real.log ((Q.card : ℝ) * Nat.card G)⌉₊
+                  letI : DecidableEq ι := Classical.decEq _
+                  ∃ H : Subgroup G,
+                    let R := @Finset.filter ι (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+                    ((Q \ R).card : ℝ) ≤ Real.sqrt Q.card / 6 ∧
+                      ∀ K : Subgroup G,
+                        K < H →
+                          B ≤
+                            (@Finset.filter ι (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _)
+                                Q).card := by
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp larsen_pruning_loss_eventually
+  refine ⟨N₀, ?_⟩
+  intro G ι _ _ Q g l hN hQ hm hl hz B
+  obtain ⟨H, hH, hprop⟩ := larsen_subgroup_prune Q g B
+  refine ⟨H, ?_, hprop⟩
+  exact
+    (Nat.cast_le.mpr hH).trans
+      ((larsen_pruning_cost hQ hm hl).trans
+        (hN₀ _ hN _
+          (mul_nonneg (Nat.cast_nonneg l)
+            (Real.log_nonneg (Nat.one_le_cast.mpr (one_le_two.trans hm))))
+          hz))
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
