@@ -3418,4 +3418,112 @@ theorem larsen_mr_bounds_of_local {s α γ p K κ : ℝ} (hs : 2 ≤ s) (hsp : s
   exact ⟨hlo, hu, hcarm, fun a ha h ↦ hpasses a ha
     (Nat.cast_le.mp (h.trans (hcut X hX n ⟨hlo.le, hu.le⟩)))⟩
 
+/-- Interchanging the endpoints and their integer modes preserves simultaneous resonance. -/
+private theorem larsen_form_resonant_swap {D R c b b' t : ℕ} {W ε : ℝ} :
+    LarsenFormResonant D R c b b' W ε t → LarsenFormResonant D R c b' b W ε t := by
+  rintro ⟨ω, j, k, hω, hj, hk, h₁, h₂⟩
+  exact ⟨ω, k, j, hω, hk, hj, h₂, h₁⟩
+
+/-- Given a lower bound for the sieve indices giving five prime values in a divisor block,
+discard those resonant on any distinct pair. At least the stated polynomial fraction remains,
+and every retained index still gives at least five prime values. -/
+theorem larsen_filter_five_eventually (M m : ℕ) {s α γ δ ν e u ξ : ℝ}
+    (hs : 2 ≤ s) (hγ : 0 ≤ γ) (hδ : 0 ≤ δ) (hν : γ + δ < ν) (he : ν < e)
+    (hdecay : e + δ < α / 2) (hmesh : ν + e < u) (hξ : 0 < ξ) (hm : s + 1 ≤ (m : ℝ)) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let U := larsenSieveLength s y
+      let z := y / Real.log y
+      let mode := Real.exp (((ν + γ + δ) / 2) * z)
+      let error := Real.exp (-(e * z)) / 4
+      ∀ (P S block I : Finset ℕ) (c : ℕ),
+        let D := P.prod id
+        let R := S.prod id
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+        (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+        c ≤ 2 * D → block.card = M →
+        (∀ b ∈ block, b ∣ D) →
+        (∀ b ∈ block, ∀ b' ∈ block, b < b' → 1 ≤ Real.log ((b' : ℝ) / b)) →
+        I ⊆ Finset.Ico U (2 * U) → ξ * U / Real.log U ^ M ≤ I.card →
+        (∀ t ∈ I, 5 ≤ (block.filter
+          (fun b ↦ (AnalyticNumberTheory.AGP.larsenForm D R c b t).Prime)).card) →
+        ∃ F ⊆ Finset.Ico U (2 * U),
+          ξ * U / (2 * y ^ (m * M)) ≤ (F.card : ℝ) ∧
+          ∀ t ∈ F, (5 ≤ (block.filter
+            (fun b ↦ (AnalyticNumberTheory.AGP.larsenForm D R c b t).Prime)).card) ∧
+            ∀ b ∈ block, ∀ b' ∈ block, b ≠ b' →
+              ¬LarsenFormResonant D R c b b' mode error t := by
+  classical
+  filter_upwards [larsen_exp_sieve_supply (ι := ℕ × ℕ) (M.choose 2) M m
+    hs hγ hδ hν he hdecay hmesh hξ hm] with y H
+  intro U z mode error P S block I c D R hP hS hc hM hdiv hgap hI hcount hfive
+  let pairs := (block ×ˢ block).filter (fun p : ℕ × ℕ ↦ p.1 < p.2)
+  have hcard : pairs.card = M.choose 2 :=
+    Finset.card_product_filter_lt.trans (congrArg (·.choose 2) hM)
+  have hD : 0 < D := Finset.prod_pos (fun p hp ↦ (hP p hp).1.pos)
+  have hpair (p : ℕ × ℕ) (hp : p ∈ pairs) :
+      0 < p.1 ∧ p.1 < p.2 ∧ p.2 ≤ D ∧ 1 ≤ Real.log ((p.2 : ℝ) / p.1) := by
+    have ⟨hm, hlt⟩ := Finset.mem_filter.mp hp
+    have ⟨h₁, h₂⟩ := Finset.mem_product.mp hm
+    exact ⟨Nat.pos_of_dvd_of_pos (hdiv _ h₁) hD, hlt, Nat.le_of_dvd hD (hdiv _ h₂),
+      hgap _ h₁ _ h₂ hlt⟩
+  let clean (t : ℕ) := ∀ p ∈ pairs, ¬LarsenFormResonant D R c p.2 p.1 mode error t
+  let : DecidablePred clean := Classical.decPred _
+  let F := I.filter clean
+  have hF : ξ * U / (2 * y ^ (m * M)) ≤ (F.card : ℝ) :=
+    H I pairs P S c Prod.snd Prod.fst hcard hP hS hc hpair hI hcount
+  refine ⟨F, (Finset.filter_subset _ _).trans hI, hF, fun t ht ↦ ?_⟩
+  obtain ⟨htI, htclean⟩ := Finset.mem_filter.mp ht
+  refine ⟨hfive t htI, fun b hb b' hb' hne hr ↦ ?_⟩
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact htclean (b, b') (Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hb, hb'⟩, h⟩)
+      (larsen_form_resonant_swap hr)
+  · exact htclean (b', b) (Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hb', hb⟩, h⟩) hr
+
+/-- A coefficient bound formed from products of primes up to `y` has log-power
+at most the sieve log for every fixed exponent below the sieve exponent. This gives
+the uniform size comparison for the prime sieve across all trimmed prime sets. -/
+theorem larsen_sieve_coefficient_scale {s r : ℝ} (hr : 0 ≤ r) (hrs : r < s) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P S : Finset ℕ),
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+      (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      let D := ∏ p ∈ P, (p : ℝ)
+      let R := ∏ p ∈ S, (p : ℝ)
+      Real.log (4 * R * D ^ 2) ^ r ≤ Real.log (larsenSieveLength s y) := by
+  have hpow := (tendsto_rpow_atTop (sub_pos.mpr hrs)).eventually_ge_atTop ((12 : ℝ) ^ r)
+  filter_upwards [hpow, Filter.eventually_ge_atTop (1 : ℝ)] with y hyPow hy
+  intro P S hP hS D R
+  have hy₀ := zero_lt_one.trans_le hy
+  have hD : 1 ≤ D := by
+    dsimp only [D]
+    rw [← Nat.cast_prod]
+    exact Nat.one_le_cast.mpr (Finset.one_le_prod (fun p hp ↦ (hP p hp).1.one_le))
+  have hR : 1 ≤ R := by
+    dsimp only [R]
+    rw [← Nat.cast_prod]
+    exact Nat.one_le_cast.mpr (Finset.one_le_prod (fun p hp ↦ (hS p hp).1.one_le))
+  have h4 : (0 : ℝ) < 4 := by norm_num only
+  have hD₀ := zero_lt_one.trans_le hD
+  have hR₀ := zero_lt_one.trans_le hR
+  have hg : (1 : ℝ) ≤ 4 * R * D ^ 2 :=
+    one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le (by norm_num only) hR) (one_le_pow₀ hD)
+  have hlog4 : Real.log 4 ≤ 3 :=
+    (Real.log_le_sub_one_of_pos h4).trans_eq (by norm_num only)
+  have hlog : Real.log (4 * R * D ^ 2) ≤ 12 * y := by
+    rw [Real.log_mul (mul_ne_zero h4.ne' hR₀.ne') (pow_ne_zero _ hD₀.ne'),
+      Real.log_mul h4.ne' hR₀.ne', Real.log_pow, Nat.cast_ofNat]
+    have hD' := (larsen_log_prime_product P hy₀.le hP).trans
+      (mul_le_mul_of_nonneg_right hlog4 hy₀.le)
+    have hR' := (larsen_log_prime_product S hy₀.le hS).trans
+      (mul_le_mul_of_nonneg_right hlog4 hy₀.le)
+    change Real.log D ≤ 3 * y at hD'
+    change Real.log R ≤ 3 * y at hR'
+    linarith only [hD', hR', hlog4, hy]
+  calc
+    _ ≤ (12 * y) ^ r := Real.rpow_le_rpow (Real.log_nonneg hg) hlog hr
+    _ = 12 ^ r * y ^ r := Real.mul_rpow (by norm_num only) hy₀.le
+    _ ≤ y ^ (s - r) * y ^ r := mul_le_mul_of_nonneg_right hyPow (Real.rpow_nonneg hy₀.le _)
+    _ = y ^ s := by rw [← Real.rpow_add hy₀, sub_add_cancel]
+    _ ≤ _ := (larsen_sieve_log_bounds hy₀.le).1
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP

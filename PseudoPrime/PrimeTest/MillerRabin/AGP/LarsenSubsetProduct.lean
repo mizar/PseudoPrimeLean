@@ -3085,4 +3085,160 @@ theorem larsen_clean_blocks_of_residues {ι : Type*} {s α β a κ ξ : ℝ} (d 
   · intro i hi
     exact ((hF i (hJI hi) c (hmem i hi).1).2.2.2.2 t (hmem i hi).2).2
 
+/-- The uniform five-prime sieve input at an integer length `U`. For any admissible
+block of `M` divisors of `D` and a usable residue, it bounds below the number of indices
+in `[U, 2 * U)` that give five prime values. The factor `ξ` is uniform across blocks. -/
+def LarsenFiveSieveAt (M : ℕ) (ξ : ℝ) (U D R : ℕ) : Prop :=
+  ∀ (block : Finset ℕ) (c : ℕ),
+    block.card = M → (∀ b ∈ block, b ∣ D) →
+    c < 2 * D → Odd c → c.Coprime D →
+    (∀ b ∈ block, (2 * R * b * c + 1).Coprime D) →
+    ξ * U / Real.log U ^ M ≤ ((Finset.Ico U (2 * U)).filter
+      (fun t ↦ 5 ≤ (block.filter
+        (fun b ↦ (AnalyticNumberTheory.AGP.larsenForm D R c b t).Prime)).card)).card
+
+/-- For sufficiently large parameters, a supply of smooth auxiliary primes and a five-prime
+sieve at every usable residue give clean blocks sharing one residue and sieve index.
+Retain the prime outputs only after selecting the common index, so disjointness is preserved. -/
+theorem larsen_clean_blocks_of_five {s α β γ δ a κ η ν e u ξ : ℝ} (M m : ℕ)
+    (hs : 2 ≤ s) (hα : 0 < α) (hβ : α < β) (hη : 0 < η) (hβη : β ≤ η * Real.log 2 / 2)
+    (hγ : 0 ≤ γ) (hδ : 0 ≤ δ) (hν : γ + δ < ν) (he : ν < e)
+    (hdecay : e + δ < α / 2) (hmesh : ν + e < u) (hξ : 0 < ξ) (hm : s + 1 ≤ (m : ℝ))
+    (hκ : 0 < κ) (hκ₁ : κ ≤ 1)
+    (hdata : ∀ᶠ y : ℝ in Filter.atTop, ∃ (P : Finset ℕ) (j : ℕ),
+      let B := ⌊κ * y⌋₊
+      let D := P.prod id
+      let R := (((Nat.primesLE B).erase 2).erase j).prod id
+      (∀ p ∈ P, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) ∧
+      η * (y / Real.log y) ≤ P.card ∧
+      (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) ∧
+      LarsenFiveSieveAt M ξ (larsenSieveLength s y) D R) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let z := y / Real.log y
+      LarsenWindowBlocks (Finset ℕ) s α a κ y (Real.exp (((ν + γ + δ) / 2) * z))
+        (Real.exp (-(e * z)) / 4) := by
+  classical
+  have hlen : ∀ᶠ y : ℝ in Filter.atTop,
+      Real.exp (β * (y / Real.log y)) ≤ larsenSieveLength s y := by
+    filter_upwards [larsen_sieve_length_bounds (α := β) hs m hm] with y hy using hy.1
+  filter_upwards [hdata, Filter.eventually_ge_atTop (max 2 (4 / κ)),
+    AnalyticNumberTheory.AGP.larsen_divisor_supply_eventually hκ hη M,
+    larsen_filter_five_eventually M m hs hγ hδ hν he hdecay hmesh hξ hm,
+    larsen_common_sieve_eventually (ι := Finset ℕ) hα hβ hξ (m * M) (larsenSieveLength s) hlen,
+    larsen_pair_budget_eventually hα] with y hy hy₀ Hblock Hfilter Hcommon hT
+  intro z
+  obtain ⟨P, j, hP, hPc, hsmooth, hfive⟩ := hy
+  let B := ⌊κ * y⌋₊
+  let S := ((Nat.primesLE B).erase 2).erase j
+  let R := S.prod id
+  let D := P.prod id
+  let U := larsenSieveLength s y
+  let mode := Real.exp (((ν + γ + δ) / 2) * z)
+  let error := Real.exp (-(e * z)) / 4
+  let q (c b t : ℕ) := AnalyticNumberTheory.AGP.larsenForm D R c b t
+  have hy₂ : 2 ≤ y := (le_max_left _ _).trans hy₀
+  have hypos : 0 < y := zero_lt_two.trans_le hy₂
+  have hz : 0 < z := div_pos hypos (Real.log_pos (one_lt_two.trans_le hy₂))
+  have hκy : 4 ≤ κ * y := by
+    rw [mul_comm]
+    exact (div_le_iff₀ hκ).mp ((le_max_right _ _).trans hy₀)
+  have hky₀ : 0 ≤ κ * y := mul_nonneg hκ.le hypos.le
+  have hB : 2 ≤ B := Nat.le_floor ((by norm_num only : (2 : ℝ) ≤ 4).trans hκy)
+  have hBup : (B : ℝ) ≤ y := (Nat.floor_le hky₀).trans
+    (mul_le_of_le_one_left hypos.le hκ₁)
+  have hP' (p : ℕ) (hp : p ∈ P) : p.Prime ∧ (p : ℝ) ≤ y := ⟨(hP p hp).1, (hP p hp).2.2⟩
+  have hS (p : ℕ) (hp : p ∈ S) : p.Prime ∧ (p : ℝ) ≤ y := by
+    have h := Nat.mem_primesLE.mp (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hp))
+    exact ⟨h.2, (Nat.cast_le.mpr h.1).trans hBup⟩
+  obtain ⟨I, block, G, hcount, hdisj, hdata⟩ := Hblock P R hP hPc
+  have hD₀ : 0 < D := Finset.prod_pos (fun p hp ↦ (hP p hp).1.pos)
+  have hD : 4 ≤ D := by
+    obtain ⟨p, hp⟩ := Finset.card_pos.mp (Nat.cast_pos.mp ((mul_pos hη hz).trans_le hPc))
+    have h₁ : (4 : ℝ) ≤ p := by linarith only [hκy, (hP p hp).2.1]
+    exact (Nat.ofNat_le_cast.mp h₁).trans
+      (Nat.le_of_dvd hD₀ (Finset.dvd_prod_of_mem id hp))
+  have hP'' (p : ℕ) (hp : p ∈ P) : p.Prime ∧ B < p ∧ (p : ℝ) ≤ y := by
+    have h := (Nat.floor_le hky₀).trans_lt
+      (by linarith only [(hP p hp).2.1, hky₀] : κ * y < p)
+    exact ⟨(hP p hp).1, Nat.cast_lt.mp h, (hP p hp).2.2⟩
+  have hG (i : Finset ℕ) (hi : i ∈ I) :
+      G i ⊆ Finset.range (2 * D) ∧ (D : ℝ) / 2 ≤ (G i).card :=
+    ⟨fun c hc ↦ Finset.mem_range.mpr ((hdata i hi).2.2.2.2 c hc).1, (hdata i hi).2.2.2.1⟩
+  have hF (i : Finset ℕ) (c : ℕ) :
+      ∃ F : Finset ℕ, i ∈ I → c ∈ G i → F ⊆ Finset.Ico U (2 * U) ∧
+        ξ * U / (2 * y ^ (m * M)) ≤ (F.card : ℝ) ∧
+        ∀ t ∈ F, 5 ≤ ((block i).filter (fun b ↦ (q c b t).Prime)).card ∧
+          ∀ b ∈ block i, ∀ b' ∈ block i, b ≠ b' →
+            ¬LarsenFormResonant D R c b b' mode error t := by
+    by_cases h : i ∈ I ∧ c ∈ G i
+    · obtain ⟨hM, hdiv, hgap, _, hres⟩ := hdata i h.1
+      obtain ⟨hc, hoc, hcop, hgood⟩ := hres c h.2
+      let A := (Finset.Ico U (2 * U)).filter
+        (fun t ↦ 5 ≤ ((block i).filter (fun b ↦ (q c b t).Prime)).card)
+      obtain ⟨F, hFI, hn, hclean⟩ := Hfilter P S (block i) A c hP' hS hc.le hM
+        (fun b hb ↦ (hdiv b hb).2) (fun b hb b' hb' h ↦ (hgap b' hb' b hb h).le)
+        (Finset.filter_subset _ _)
+        (hfive (block i) c hM (fun b hb ↦ (hdiv b hb).2) hc hoc hcop hgood)
+        (fun _ ht ↦ (Finset.mem_filter.mp ht).2)
+      exact ⟨F, fun _ _ ↦ ⟨hFI, hn, hclean⟩⟩
+    · exact ⟨∅, fun hi hc ↦ (h ⟨hi, hc⟩).elim⟩
+  choose F hF using hF
+  obtain ⟨c, hc, t, ht, J, hJI, hJ, hmem⟩ := Hcommon I G F D hD
+    ((Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hβη hz.le)).trans hcount) hG
+    (fun i hi c hc ↦ ⟨(hF i c hi hc).1, (hF i c hi hc).2.1⟩)
+  let primes := fun i ↦ (block i).filter (fun b ↦ (q c b t).Prime)
+  have hT₁ := (by norm_num only : (1 : ℝ) ≤ 60).trans hT
+  have hJpos : 0 < J.card := (Nat.mul_pos (by decide) (Nat.floor_pos.mpr hT₁)).trans_le hJ
+  obtain ⟨i, hi⟩ := Finset.card_pos.mp hJpos
+  obtain ⟨_, hoc, hcop, _⟩ := (hdata i (hJI hi)).2.2.2.2 c (hmem i hi).1
+  refine ⟨P, J, primes, j, c, t, (by decide : 2 < 4).trans_le hD, hB, hP'', hsmooth,
+    hoc, hcop, hc.le, ht, hJ, ?_, ?_, ?_, ?_⟩
+  · intro i hi
+    exact ((hF i c (hJI hi) (hmem i hi).1).2.2 t (hmem i hi).2).1
+  · exact (hdisj.subset hJI).mono (fun i ↦ Finset.filter_subset _ _)
+  · intro b hb
+    obtain ⟨i, hi, hb⟩ := Finset.mem_biUnion.mp hb
+    have hb' := Finset.mem_filter.mp hb
+    exact ⟨((hdata i (hJI hi)).2.1 b hb'.1).2, hb'.2⟩
+  · intro i hi b hb b' hb' hne
+    exact ((hF i c (hJI hi) (hmem i hi).1).2.2 t (hmem i hi).2).2
+      b (Finset.mem_filter.mp hb).1 b' (Finset.mem_filter.mp hb').1 hne
+
+/-- Given an eventual supply of smooth auxiliary primes and a five-prime sieve that
+works after excluding the designated exceptional factor, obtain the Larsen short-interval
+Miller–Rabin count. Trim the small primes and the exceptional factor before applying the sieve. -/
+theorem larsen_mr_bounds_of_five {s α β γ δ a κ η ν e u ξ p K : ℝ} (M m : ℕ)
+    (hs : 2 ≤ s) (hsp : s < p) (hα : 0 < α) (hα₁ : α ≤ 1)
+    (hβ : α < β) (hη : 0 < η) (hβη : β ≤ (η / 2) * Real.log 2 / 2)
+    (hγ : α * p⁻¹ < γ) (hγ₁ : γ ≤ 1) (hδ : 0 < δ)
+    (ha : 0 ≤ a) (ha₁ : a < 1) (hν : γ + δ < ν) (he : ν < e)
+    (hdecay : e + δ < α / 2) (hmesh : ν + e < u) (hξ : 0 < ξ) (hm : s + 1 ≤ (m : ℝ))
+    (hK : 0 < K) (hKα : K * α < κ) (hκ₁ : κ ≤ 1) (hκsmall : κ ≤ η / 64)
+    (hdata : ∀ᶠ y : ℝ in Filter.atTop, ∃ (P : Finset ℕ) (j : ℕ),
+      let B := ⌊κ * y⌋₊
+      let R := (((Nat.primesLE B).erase 2).erase j).prod id
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) ∧
+      η * (y / Real.log y) ≤ P.card ∧
+      (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) ∧
+      ∀ Q ⊆ P, j ∉ Q → LarsenFiveSieveAt M ξ (larsenSieveLength s y) (Q.prod id) R) :
+    ∀ᶠ X : ℝ in Filter.atTop, ∃ R : Finset ℕ,
+      Real.exp (Real.log X / Real.log (Real.log X) ^ p) ≤ (R.card : ℝ) ∧
+        ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < X + X / (Real.log X) ^ p⁻¹ ∧
+          Nat.IsCarmichael n ∧
+          ∀ a : ℕ, 0 < a →
+            (a : ℝ) ≤ K * Real.log (Real.log n) * Real.log (Real.log (Real.log n)) →
+            StrongMillerRabinPass n (a : ZMod n) := by
+  have hκ := (mul_pos hK hα).trans hKα
+  have hp : 0 < p := zero_lt_two.trans_le (hs.trans hsp.le)
+  have hγ₀ := (mul_pos hα (inv_pos.mpr hp)).trans hγ
+  apply larsen_mr_bounds_of_clean_blocks hs hsp hα hα₁ hγ hγ₁ hδ ha ha₁ hν he hdecay hmesh
+    hK hKα hκ₁ m hm
+  apply larsen_clean_blocks_of_five M m hs hα hβ (half_pos hη) hβη hγ₀.le hδ.le
+    hν he hdecay hmesh hξ hm hκ hκ₁
+  filter_upwards [hdata, AnalyticNumberTheory.AGP.larsen_smooth_primes_trim_eventually
+    ha ha₁ hη hκ hκsmall hδ] with y hy H
+  obtain ⟨P, j, hP, hPcard, hPsm, hsieve⟩ := hy
+  obtain ⟨Q, hQP, hj, hcard, hQ, hQsm, _⟩ := H P hP hPsm hPcard j
+  exact ⟨Q, j, hQ, hcard, hQsm, hsieve Q hQP hj⟩
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP

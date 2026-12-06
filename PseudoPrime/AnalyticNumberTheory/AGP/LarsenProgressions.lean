@@ -314,6 +314,61 @@ theorem larsen_forms_admissible {D R c : ℕ} (F : Finset ℕ)
   rw [hx, mul_zero, zero_add] at hz
   exact one_ne_zero hz
 
+/-- At a residue strictly below `2 * D`, the constant coefficient of a Larsen form
+is strictly less than its slope when both auxiliary factors are positive. -/
+theorem larsen_form_const_lt_slope {D R c d : ℕ} (hR : 0 < R) (hd : 0 < d)
+    (hc : c < 2 * D) : 2 * R * d * c + 1 < 4 * R * D * d := by
+  have h : 2 ≤ 2 * R * d := by
+    have h' := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hR) hd
+    simpa only [Nat.mul_one] using h'
+  calc
+    _ < 2 * R * d * c + 2 * R * d := by
+      have hh := Nat.add_lt_add_left (one_lt_two.trans_le h) (2 * R * d * c)
+      simpa only [Nat.add_assoc] using hh
+    _ = 2 * R * d * (c + 1) := (Nat.mul_succ _ _).symm
+    _ ≤ 2 * R * d * (2 * D) := Nat.mul_le_mul_left _ hc
+    _ = _ := by
+      ring
+
+
+/-- At any usable residue, a divisor block gives primitive and pairwise independent
+Larsen forms. Their constants are positive and strictly smaller than their slopes,
+their slopes have a common bound, and the family is admissible at every prime. -/
+theorem larsen_sieve_at_residue {D R c : ℕ} (F : Finset ℕ) (hD : 0 < D) (hR : 0 < R)
+    (hc : c < 2 * D) (hdiv : ∀ d ∈ F, d ∣ D)
+    (hcop : ∀ d ∈ F, (2 * R * d * c + 1).Coprime D) :
+    (∀ d ∈ F, 0 < 2 * R * d * c + 1 ∧ 2 * R * d * c + 1 < 4 * R * D * d ∧
+      (4 * R * D * d).Coprime (2 * R * d * c + 1) ∧ 4 * R * D * d ≤ 4 * R * D ^ 2) ∧
+    (∀ d ∈ F, ∀ b ∈ F, d ≠ b →
+      (4 * R * D * d) * (2 * R * b * c + 1) ≠ (4 * R * D * b) * (2 * R * d * c + 1)) ∧
+    ∀ p : ℕ, p.Prime → ∃ t : ℕ, ∀ d ∈ F, ¬p ∣ larsenForm D R c d t := by
+  refine ⟨?_, (fun _ _ _ _ h ↦ larsen_form_determinant_ne hD hR h), larsen_forms_admissible F hcop⟩
+  intro d hd
+  have hd₀ := Nat.pos_of_dvd_of_pos (hdiv d hd) hD
+  exact ⟨Nat.succ_pos _, larsen_form_const_lt_slope hR hd₀ hc, larsen_form_coprime (hcop d hd),
+    (larsen_form_coeff_le hR hd₀ (Nat.le_of_dvd hD (hdiv d hd)) hc).1⟩
+
+/-- An odd exceptional prime removed from both auxiliary prime sets divides no
+slope of a Larsen form indexed by a divisor of the retained product. -/
+theorem larsen_slope_avoids_prime {P S : Finset ℕ} {j d : ℕ}
+    (hj : j.Prime) (hj₂ : j ≠ 2) (hP : ∀ p ∈ P, p.Prime) (hS : ∀ p ∈ S, p.Prime)
+    (hjP : j ∉ P) (hjS : j ∉ S) (hd : d ∣ P.prod id) :
+    ¬ j ∣ 4 * (S.prod id) * (P.prod id) * d := by
+  have hprod {F : Finset ℕ} (hF : ∀ p ∈ F, p.Prime) (hn : j ∉ F) : ¬ j ∣ F.prod id := by
+    intro h
+    obtain ⟨p, hp, hjp⟩ := (hj.prime.dvd_finsetProd_iff _).mp h
+    exact hn ((Nat.prime_dvd_prime_iff_eq hj (hF p hp)).mp hjp ▸ hp)
+  have h₂ : ¬ j ∣ 2 := fun h ↦ hj₂ ((Nat.prime_dvd_prime_iff_eq hj Nat.prime_two).mp h)
+  have h₄ : ¬ j ∣ 4 := by
+    rw [show (4 : ℕ) = 2 * 2 by decide]
+    exact fun h ↦ (hj.dvd_mul.mp h).elim h₂ h₂
+  have hD := hprod hP hjP
+  have hR := hprod hS hjS
+  intro h
+  exact (hj.dvd_mul.mp h).elim
+    (fun h ↦ (hj.dvd_mul.mp h).elim (fun h ↦ (hj.dvd_mul.mp h).elim h₄ hR) hD)
+    (fun h ↦ hD (h.trans hd))
+
 /-- The CRT residue produces a block of primitive, pairwise independent,
 admissible forms. The coefficient bound is uniform in the divisor set,
 and every candidate has the residue needed for the quadratic sign class. -/
