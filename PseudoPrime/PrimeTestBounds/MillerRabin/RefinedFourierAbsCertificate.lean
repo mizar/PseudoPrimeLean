@@ -380,4 +380,104 @@ theorem refined_abs_bounds_append {i m n : ℕ} {v₁ s₁ v₂ s₂ : ℤ}
   rw [hend]
   exact ⟨add_le_add h₁.1 h₂.1, add_le_add h₁.2 h₂.2⟩
 
+/-- Check a single cell or a span of one cubic piece with ordered controls.
+The inputs `a` and `b` are the endpoint heights. On success return the variation and an upper
+bound for the sum of absolute heights. -/
+private def cubicSpan (i n : ℕ) (a b : ℤ) : Option (ℤ × ℤ) :=
+  if n = 1 then some (|b - a|, |a| + |b|)
+  else
+    let k := refinedCubicPieceIndex i
+    let r := refinedCubicControls k (cubicCoord k i) (cubicCoord k (i + n))
+    if 0 < i ∧ 0 < n ∧ i + n ≤ 66560 ∧ refinedCubicPieceIndex (i + n) = k ∧
+      ((r.1 ≤ r.2.1 ∧ r.2.1 ≤ r.2.2.1 ∧ r.2.2.1 ≤ r.2.2.2) ∨
+        (r.2.1 ≤ r.1 ∧ r.2.2.1 ≤ r.2.1 ∧ r.2.2.2 ≤ r.2.2.1))
+    then some (|b - a|, 2 * (n : ℤ) * max |a| |b|)
+    else none
+
+/-- When the endpoint heights are the declared samples, a successful span check bounds
+both absolute sums over that span. -/
+private theorem cubic_span_sound {i n : ℕ} {v s : ℤ}
+    (h : cubicSpan i n (refinedSplineSample i) (refinedSplineSample (i + n)) = some (v, s)) :
+    let p := refinedAbsBlock i (refinedSplineSample i) n
+    p.1 ≤ v ∧ p.2.1 ≤ s := by
+  unfold cubicSpan at h
+  split at h
+  · rename_i hn
+    subst n
+    cases h
+    rw [refined_abs_block_eq]
+    simp only [Finset.sum_range_one, Nat.add_zero, le_rfl, and_self]
+  · dsimp only at h
+    split at h
+    · rename_i he
+      cases h
+      obtain ⟨hV, hS⟩ := refined_abs_cubic_controls he.1 he.2.1 he.2.2.1 rfl he.2.2.2.1
+        he.2.2.2.2
+      exact ⟨hV.le, hS⟩
+    · cases h
+
+/-- Check consecutive spans starting at index `i` and height `a`. Reuse the sampled
+right endpoint at the next span and accumulate the length and the two bounds. -/
+private def cubicFold (i : ℕ) (a : ℤ) : List ℕ → Option (ℕ × ℤ × ℤ)
+  | [] => some (0, 0, 0)
+  | n :: ns =>
+    let b := refinedSplineSample (i + n)
+    match cubicSpan i n a b with
+    | none => none
+    | some (v, s) =>
+      match cubicFold (i + n) b ns with
+      | none => none
+      | some (m, w, t) => some (n + m, v + w, s + t)
+
+/-- Check a partition of consecutive cells starting at `i`. A successful result records
+its covered length, total variation and an upper bound for the absolute height sum. -/
+def refinedCubicCheck (i : ℕ) (parts : List ℕ) : Option (ℕ × ℤ × ℤ) :=
+  cubicFold i (refinedSplineSample i) parts
+
+/-- The two outputs of a successful partition check bound the corresponding sums of
+`refinedAbsBlock` over the entire recorded length. -/
+theorem refined_cubic_check_sound {i n : ℕ} {parts : List ℕ} {v s : ℤ}
+    (h : refinedCubicCheck i parts = some (n, v, s)) :
+    let p := refinedAbsBlock i (refinedSplineSample i) n
+    p.1 ≤ v ∧ p.2.1 ≤ s := by
+  unfold refinedCubicCheck at h
+  induction parts generalizing i n v s with
+  | nil =>
+    cases h
+    exact ⟨le_rfl, le_rfl⟩
+  | cons k ks ih =>
+    rw [cubicFold.eq_def] at h
+    dsimp only at h
+    cases h₁ : cubicSpan i k (refinedSplineSample i) (refinedSplineSample (i + k)) with
+    | none =>
+      rw [h₁] at h
+      cases h
+    | some p =>
+      cases h₂ : cubicFold (i + k) (refinedSplineSample (i + k)) ks with
+      | none =>
+        rw [h₁, h₂] at h
+        cases h
+      | some q =>
+        obtain ⟨v₁, s₁⟩ := p
+        obtain ⟨m, v₂, s₂⟩ := q
+        rw [h₁, h₂] at h
+        cases h
+        exact refined_abs_bounds_append (cubic_span_sound h₁) (ih h₂)
+
+/-- Combine checked bounds whose endpoints and totals are recorded as numerals.
+The supplied equalities align neighboring intervals without evaluating their sample blocks. -/
+theorem refined_abs_bounds_join {i m j n l : ℕ} {v₁ s₁ v₂ s₂ v s : ℤ}
+    (hj : i + m = j) (hl : m + n = l) (hv : v₁ + v₂ = v) (hs : s₁ + s₂ = s)
+    (h₁ : let p := refinedAbsBlock i (refinedSplineSample i) m
+      p.1 ≤ v₁ ∧ p.2.1 ≤ s₁)
+    (h₂ : let p := refinedAbsBlock j (refinedSplineSample j) n
+      p.1 ≤ v₂ ∧ p.2.1 ≤ s₂) :
+    let p := refinedAbsBlock i (refinedSplineSample i) l
+    p.1 ≤ v ∧ p.2.1 ≤ s := by
+  subst j
+  subst l
+  subst v
+  subst s
+  exact refined_abs_bounds_append h₁ h₂
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
