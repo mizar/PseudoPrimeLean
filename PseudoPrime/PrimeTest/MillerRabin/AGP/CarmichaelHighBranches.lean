@@ -18,13 +18,14 @@ private def highThirdCandidates (p q : ℕ) : List ℕ :=
     let n := p * q * s
     (n - 1) % (p - 1) == 0 && (n - 1) % (q - 1) == 0 && (n - 1) % (s - 1) == 0
 
-/-- Enumerate second factors whose square can fit in the product. -/
+/-- Enumerate prime second factors whose square can fit in the product. -/
 private def highCandidates (p : ℕ) : List ℕ :=
-  (List.range' (p + 2) (((3215031751 / p).sqrt - p) / 2) 2).flatMap (highThirdCandidates p)
+  ((List.range' (p + 2) (((3215031751 / p).sqrt - p) / 2) 2).filter
+    (fun q ↦ q.minFac == q)).flatMap (highThirdCandidates p)
 
-/-- The odd first factors in a half-open interval of the indicated length. -/
+/-- Retain the odd first factors with no smaller prime factor in the given interval. -/
 private def firstCandidates (start length : ℕ) : List ℕ :=
-  (List.range' start length).filter fun p ↦ p % 2 == 1
+  (List.range' start length).filter fun p ↦ p % 2 == 1 && p.minFac == p
 
 /-- Scan all possible triples in the given first-factor interval. -/
 private def highScan (start length : ℕ) : List ℕ :=
@@ -150,10 +151,13 @@ public theorem carmichael_high_branch_empty {p : ℕ}
     (Nat.le_div_iff_mul_le (Nat.mul_pos hpp.pos hqp.pos)).mpr (by rwa [mul_comm])
   have hm : s ∈ highScan 1201 275 := by
     apply List.mem_flatMap.mpr
-    refine ⟨p, List.mem_filter.mpr ⟨List.mem_range'_1.mpr ⟨hp0, hpmax⟩,
-      beq_iff_eq.mpr hpo⟩, ?_⟩
+    refine ⟨p, List.mem_filter.mpr ⟨List.mem_range'_1.mpr ⟨hp0, hpmax⟩, ?_⟩, ?_⟩
+    · simp only [hpo, hpp.minFac_eq, beq_self_eq_true, Bool.and_self]
     apply List.mem_flatMap.mpr
-    refine ⟨q, memOddRangeAbove hpq hqbound hpo hqo, List.mem_filter.mpr
+    have hq : q ∈ (List.range' (p + 2) (((3215031751 / p).sqrt - p) / 2) 2).filter
+        (fun q ↦ q.minFac == q) :=
+      List.mem_filter.mpr ⟨memOddRangeAbove hpq hqbound hpo hqo, beq_iff_eq.mpr hqp.minFac_eq⟩
+    refine ⟨q, hq, List.mem_filter.mpr
       ⟨memOddRangeAbove hqs hsbound hqo hso, ?_⟩⟩
     simp only [Bool.and_eq_true, beq_iff_eq, Nat.mod_eq_zero_of_dvd (hc.prime_sub_one_dvd hpp hpD),
       Nat.mod_eq_zero_of_dvd (hc.prime_sub_one_dvd hqp hqD),
