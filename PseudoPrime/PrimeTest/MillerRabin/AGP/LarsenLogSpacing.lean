@@ -1472,6 +1472,72 @@ theorem larsen_sieve_band_half {ι : Type*} (I : Finset ι) (D R : ℕ) (c d e t
     larsen_sieve_resonant_half I D R c d e t h₀ hβ' hlam hN hband (hΩ.trans (hscale hΩ₀)) hbound
       (hscale hε₀) hclean
 
+/-- Comparable positive endpoint logs give a maximum whose log bounds
+all the others and whose value is at most the square of each endpoint. -/
+private theorem larsen_log_max_compare (Q : Finset ℕ) (hQ : Q.Nonempty) {L W : ℝ} (hL : 0 < L)
+    (hW : W ≤ (5 / 4) * L) (hw : ∀ q ∈ Q, L ≤ Real.log q ∧ Real.log q ≤ W) :
+    let q₀ := Q.max' hQ
+    1 < q₀ ∧ Real.log q₀ ≤ W ∧
+      ∀ q ∈ Q, Real.log q ≤ Real.log q₀ ∧ 0 < q ∧ q₀ ≤ q ^ 2 := by
+  intro q₀
+  have hq₀ : q₀ ∈ Q := Q.max'_mem hQ
+  have hgt (q : ℕ) (hq : q ∈ Q) : 1 < (q : ℝ) :=
+    (Real.log_pos_iff (Nat.cast_nonneg q)).mp (hL.trans_le (hw q hq).1)
+  have hp₀ : 0 < (q₀ : ℝ) := zero_lt_one.trans (hgt q₀ hq₀)
+  refine ⟨Nat.one_lt_cast.mp (hgt q₀ hq₀), (hw q₀ hq₀).2, fun q hq ↦ ?_⟩
+  have hp : 0 < (q : ℝ) := zero_lt_one.trans (hgt q hq)
+  refine ⟨Real.log_le_log hp (Nat.cast_le.mpr (Q.le_max' q hq)), Nat.cast_pos.mp hp, ?_⟩
+  have hlog : Real.log q₀ ≤ Real.log ((q : ℝ) ^ 2) := by
+    rw [Real.log_pow, Nat.cast_ofNat]
+    linarith only [(hw q₀ hq₀).2, (hw q hq).1, hL, hW]
+  have hle := (Real.log_le_log_iff hp₀ (pow_pos hp 2)).mp hlog
+  exact_mod_cast hle
+/-- For nonresonant sieve pairs with comparable endpoint logs, choose the
+largest endpoint. The half-count holds from the low-band edge at its log
+through the given upper frequency, with the same log bound used in the
+Gaussian scale. -/
+theorem larsen_sieve_middle_band {ι : Type*} (I : Finset ι) (D R : ℕ) (c d e t : ι → ℕ)
+    {l : ℕ} (hl : 0 < l)
+    {L Ω Φ : ℝ} (hL : 0 < L) (hI : I.Nonempty)
+    (hclean : ∀ i ∈ I, ¬LarsenFormResonant D R (c i) (d i) (e i) (Ω / (2 * Real.pi / l))
+      ((8 * Real.sqrt (Real.log Φ / ↑(2 * I.card))) / (2 * Real.pi / l)) (t i)) :
+    let pairs := I ×ˢ (Finset.univ : Finset Bool)
+    let endpoint (ib : ι × Bool) :=
+      AnalyticNumberTheory.AGP.larsenForm D R (c ib.1) (if ib.2 then e ib.1 else d ib.1) (t ib.1)
+    let Q := pairs.image endpoint
+    (↑pairs : Set (ι × Bool)).InjOn endpoint →
+    (∀ q ∈ Q, L ≤ Real.log q ∧ Real.log q ≤ (5 / 4) * L) →
+    64 * (l : ℝ) ^ 2 * Real.log Φ ≤ Q.card →
+    ∃ q₀ ∈ Q, 1 < q₀ ∧ Real.log q₀ ≤ (5 / 4) * L ∧ (∀ q ∈ Q, Real.log q ≤ Real.log q₀) ∧
+      let low := 2 / ((l : ℝ) * Real.log q₀)
+      ∀ u ∈ Set.Icc (-Ω) Ω \ Set.Icc (-low) low,
+        let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+        let bad (p : ℕ) := ∃ j : ℤ, |u * Real.log p - (j : ℝ) * (2 * Real.pi / l)| < ε
+        let : DecidablePred bad := Classical.decPred _
+        2 * (Q.filter bad).card ≤ Q.card := by
+  intro pairs endpoint Q hinj hw hbound
+  obtain ⟨i, hi⟩ := hI
+  have hQ : Q.Nonempty :=
+    ⟨endpoint (i, false),
+      Finset.mem_image_of_mem _ (Finset.mem_product.mpr ⟨hi, Finset.mem_univ _⟩)⟩
+  let q₀ := Q.max' hQ
+  have hq₀ : q₀ ∈ Q := Q.max'_mem hQ
+  obtain ⟨hq, hW, hlog⟩ := larsen_log_max_compare Q hQ hL le_rfl hw
+  have hcard : Q.card = 2 * I.card := larsen_pair_endpoints_card I endpoint hinj
+  have hN : (0 : ℝ) < Q.card := Nat.cast_pos.mpr (Finset.card_pos.mpr hQ)
+  refine ⟨q₀, hq₀, hq, hW, fun q hq' ↦ (hlog q hq').1, ?_⟩
+  dsimp only
+  intro u hu
+  have hβ : 0 < 2 * Real.pi / (l : ℝ) :=
+    div_pos (mul_pos zero_lt_two Real.pi_pos) (Nat.cast_pos.mpr hl)
+  have hband : 2 / ((l : ℝ) * Real.log q₀) ≤ |u| :=
+    (lt_of_not_ge (fun h ↦ hu.2 (abs_le.mp h))).le
+  have hΩ : |u| ≤ Ω := abs_le.mpr hu.1
+  have hs (j : ι) (hj : j ∈ I) (v : Bool) : 0 < endpoint (j, v) ∧ q₀ ≤ endpoint (j, v) ^ 2 :=
+    (hlog _ (Finset.mem_image_of_mem _ (Finset.mem_product.mpr ⟨hj, Finset.mem_univ _⟩))).2
+  exact larsen_sieve_band_half I D R c d e t hq hβ (le_abs_self _) (Nat.cast_pos.mpr hl) hN
+    hband hΩ hbound (by rw [hcard]; exact hclean) hinj hs
+
 /-- The selected sieve pairs give exponential decay for the normalized
 Fourier product throughout the band, uniformly in all integer twists at
 spacing `2π / l`. -/
