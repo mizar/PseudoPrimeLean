@@ -143,6 +143,31 @@ theorem refined_pos_budget_of_residue {word origin count n : ℕ}
     (refined_prefix_of_residue hword ((Nat.le_add_right _ _).trans hLow))
     (refined_prefix_of_residue hword ((Nat.le_add_right _ _).trans hHigh))
 
+/-- Curvature and mass numerators for consecutive positive cells. -/
+def refinedPosBudgetSums (start count : ℕ) : ℤ × ℤ :=
+  (∑ k ∈ Finset.range count, refinedPosCostInt (start + k),
+    ∑ k ∈ Finset.range count, refinedPosMassNumerator (refinedSplineControls (start + k)))
+
+/-- A checked convolution block computes both positive numerators. -/
+theorem refined_pos_budget_of_square {word square j n : ℕ} {v : ℤ × ℤ}
+    (hword : refinedBinaryInput = word) (hsquare : word ^ 2 = square)
+    (hBlock : refinedPosBudgetWindow word square j n = v) :
+    refinedPosBudgetSums (j + 3) n = v := by
+  unfold refinedPosBudgetSums
+  have h (k : ℕ) : j + 3 + k = j + k + 3 := Nat.add_right_comm _ _ _
+  simpa only [h] using (refined_pos_budget_window_eq j n hword hsquare).symm.trans hBlock
+
+/-- Consecutive positive windows join by adding their two numerators. -/
+theorem refined_pos_budget_join {start m n : ℕ} {u v : ℤ × ℤ}
+    (hLeft : refinedPosBudgetSums start m = u)
+    (hRight : refinedPosBudgetSums (start + m) n = v) :
+    refinedPosBudgetSums start (m + n) = (u.1 + v.1, u.2 + v.2) := by
+  have h (j : ℕ) : start + (m + j) = start + m + j := (Nat.add_assoc _ _ _).symm
+  simp only [refinedPosBudgetSums, Finset.sum_range_add, h]
+  exact congrArg₂ Prod.mk
+    (congrArg₂ (· + ·) (congrArg Prod.fst hLeft) (congrArg Prod.fst hRight))
+    (congrArg₂ (· + ·) (congrArg Prod.snd hLeft) (congrArg Prod.snd hRight))
+
 end
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
