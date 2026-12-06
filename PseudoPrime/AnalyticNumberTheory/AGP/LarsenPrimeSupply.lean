@@ -11,6 +11,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Carmichael
 import Mathlib.Algebra.GCDMonoid.FinsetLemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.NumberTheory.Chebyshev
+import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
 import PseudoPrime.AnalyticNumberTheory.AGP.SeedModulus
 
 /-! # Auxiliary primes for the Larsen construction
@@ -233,5 +234,120 @@ theorem larsen_smooth_primes_trim_eventually {a η κ ε : ℝ}
   · intro p hpQ
     have h := hp p (hsub hpQ)
     exact ⟨h.1, Nat.lt_of_floor_lt (Finset.mem_filter.mp (Finset.mem_erase.mp hpQ).2).2, h.2⟩
+
+/-- A uniform bound `u` on each local excluded fraction loses at most
+`P.card * u` of the odd residue classes, by Bernoulli's inequality. -/
+private theorem larsen_residue_fraction {P F C : Finset ℕ} {u : ℝ}
+    (hu₁ : u ≤ 1)
+    (hlocal : ∀ p ∈ P, ((F.card : ℝ) + 1) ≤ p * u)
+    (hcount : (∏ p ∈ P, (p - (F.card + 1))) ≤ C.card) :
+    (∏ p ∈ P, (p : ℝ)) * (1 - (P.card : ℝ) * u) ≤ C.card := by
+  have ha (p : ℕ) (hp : p ∈ P) : F.card + 1 ≤ p := by
+    have hup := mul_le_of_le_one_right (Nat.cast_nonneg p) hu₁
+    exact_mod_cast (hlocal p hp).trans hup
+  have hlocal' (p : ℕ) (hp : p ∈ P) :
+      (p : ℝ) * (1 - u) ≤ ((p - (F.card + 1) : ℕ) : ℝ) := by
+    rw [Nat.cast_sub (ha p hp), Nat.cast_add, Nat.cast_one, mul_sub, mul_one]
+    exact sub_le_sub_left (hlocal p hp) _
+  have hbern : 1 - (P.card : ℝ) * u ≤ (1 - u) ^ P.card := by
+    have h : (-2 : ℝ) ≤ -u := by linarith only [hu₁]
+    simpa only [mul_neg, ← sub_eq_add_neg] using one_add_mul_le_pow h P.card
+  have hprod : (∏ p ∈ P, (p : ℝ)) * (1 - u) ^ P.card ≤
+      (∏ p ∈ P, ((p - (F.card + 1) : ℕ) : ℝ)) := by
+    rw [← Finset.prod_const, ← Finset.prod_mul_distrib]
+    exact Finset.prod_le_prod₀
+      (fun p _ ↦ mul_nonneg (Nat.cast_nonneg p) (sub_nonneg.mpr hu₁)) hlocal'
+  have hD : 0 ≤ ∏ p ∈ P, (p : ℝ) := Finset.prod_nonneg (fun p _ ↦ Nat.cast_nonneg p)
+  exact ((mul_le_mul_of_nonneg_left hbern hD).trans hprod).trans (by exact_mod_cast hcount)
+
+/-- For primes bounded by `y`, Chebyshev's upper bound controls their
+count by `4 * (y / log y)` once `y` is large. -/
+private theorem larsen_prime_card_eventually :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ P : Finset ℕ,
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) → (P.card : ℝ) ≤ 4 * (y / Real.log y) := by
+  filter_upwards [Chebyshev.eventually_primeCounting_le zero_lt_one,
+    Filter.eventually_ge_atTop (2 : ℝ)] with y hπ hy
+  intro P hp
+  have hsub : P ⊆ Nat.primesLE ⌊y⌋₊ := fun p hpP ↦
+    Nat.mem_primesLE.mpr ⟨Nat.le_floor (hp p hpP).2, (hp p hpP).1⟩
+  have hc : (P.card : ℝ) ≤ (Nat.primeCounting ⌊y⌋₊ : ℝ) := by
+    exact_mod_cast ((Finset.card_le_card hsub).trans_eq (Nat.primesLE_card_eq_primeCounting _))
+  have hconst : Real.log 4 + 1 ≤ 4 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 4)]
+  rw [mul_div_assoc] at hπ
+  exact (hc.trans hπ).trans (mul_le_mul_of_nonneg_right hconst
+    (div_nonneg (zero_lt_two.trans_le hy).le (Real.log_nonneg (one_le_two.trans hy))))
+
+/-- For any fixed block size and positive lower cutoff fraction, at least
+half the odd residue classes modulo twice the auxiliary prime product
+are usable for every divisor block once `y` is sufficiently large.
+The auxiliary primes lie strictly above `2 * κ * y` and at most `y`. -/
+theorem larsen_residue_supply_eventually {κ : ℝ} (hκ : 0 < κ) (M : ℕ) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P F : Finset ℕ) (R : ℕ),
+      (∀ p ∈ P, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) →
+      F.card ≤ M →
+      let D := ∏ p ∈ P, p
+      ∃ C : Finset ℕ, (D : ℝ) / 2 ≤ C.card ∧
+        ∀ c ∈ C, c < 2 * D ∧ Odd c ∧ c.Coprime D ∧
+          ∀ d ∈ F, (2 * R * d * c + 1).Coprime D := by
+  let m : ℝ := M + 1
+  have hm : 0 < m := add_pos_of_nonneg_of_pos (Nat.cast_nonneg M) zero_lt_one
+  have hκ₂ : 0 < 2 * κ := mul_pos zero_lt_two hκ
+  filter_upwards [larsen_prime_card_eventually,
+    Real.tendsto_log_atTop.eventually_ge_atTop (4 * m / κ),
+    Filter.eventually_ge_atTop (max 2 (max (m / (2 * κ)) (2 / (2 * κ))))] with y hY hlog hy
+  intro P F R hp hF D
+  have hy₂ := (le_max_left _ _).trans hy
+  have hy₀ := zero_lt_two.trans_le hy₂
+  have hκy : 0 < 2 * κ * y := mul_pos hκ₂ hy₀
+  have hlog₀ := Real.log_pos (one_lt_two.trans_le hy₂)
+  have hmY : m ≤ 2 * κ * y := by
+    have ht := (le_max_left _ _).trans ((le_max_right _ _).trans hy)
+    exact mul_comm y (2 * κ) ▸ (div_le_iff₀ hκ₂).mp ht
+  have h₂ : 2 ∉ P := by
+    intro h
+    have ht := (le_max_right _ _).trans ((le_max_right _ _).trans hy)
+    have hv := (div_le_iff₀ hκ₂).mp ht
+    have hh := (hp 2 h).2.1
+    norm_num only [Nat.cast_ofNat] at hh
+    nlinarith only [hv, hh]
+  obtain ⟨C, hC, hgood⟩ :=
+    larsen_residue_count P F R (fun p hpP ↦ (hp p hpP).1) h₂
+  let u : ℝ := m / (2 * κ * y)
+  have hu₀ : 0 ≤ u := (div_pos hm hκy).le
+  have hu₁ : u ≤ 1 := (div_le_one hκy).mpr hmY
+  have hloc (p : ℕ) (hpP : p ∈ P) : (F.card : ℝ) + 1 ≤ p * u := by
+    calc
+      _ ≤ m := by
+        have hF' : (F.card : ℝ) ≤ M := Nat.cast_le.mpr hF
+        dsimp only [m]
+        linarith only [hF']
+      _ = (2 * κ * y) * u := by
+        dsimp only [u]
+        rw [mul_comm, div_mul_cancel₀ _ hκy.ne']
+      _ ≤ _ := mul_le_mul_of_nonneg_right (hp p hpP).2.1.le hu₀
+  have hcut : (P.card : ℝ) * u ≤ 1 / 2 := by
+    have hc := hY P (fun p hpP ↦ ⟨(hp p hpP).1, (hp p hpP).2.2⟩)
+    calc
+      _ ≤ (4 * (y / Real.log y)) * u := mul_le_mul_of_nonneg_right hc hu₀
+      _ = (4 * m) / (Real.log y * (2 * κ)) := by
+        calc
+          _ = ((4 * m) * y) / ((Real.log y * (2 * κ)) * y) := by
+            calc
+              _ = (4 * y / Real.log y) * (m / (2 * κ * y)) := by rw [mul_div_assoc]
+              _ = (4 * y * m) / (Real.log y * (2 * κ * y)) := div_mul_div_comm _ _ _ _
+              _ = _ := by ring
+          _ = _ := mul_div_mul_right _ _ hy₀.ne'
+      _ ≤ _ := by
+        refine (div_le_iff₀ (mul_pos hlog₀ hκ₂)).mpr ?_
+        have h := (div_le_iff₀ hκ).mp hlog
+        linarith only [h]
+  refine ⟨C, ?_, hgood⟩
+  have hprod := larsen_residue_fraction hu₁ hloc hC
+  rw [← Nat.cast_prod] at hprod
+  change (D : ℝ) * (1 - (P.card : ℝ) * u) ≤ (C.card : ℝ) at hprod
+  rw [div_eq_mul_inv]
+  refine (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg D)).trans hprod
+  linarith only [hcut]
 
 end PseudoPrime.AnalyticNumberTheory.AGP

@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.BigOperators.Associated
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Ring
 
 /-! # Admissible progression blocks for the Larsen prime supply -/
@@ -20,24 +21,29 @@ import Mathlib.Tactic.Ring
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
-/-- At a prime larger than the number of candidate forms plus one, there
-is a residue avoiding zero and every root of the constant-term conditions. -/
-private theorem exists_larsen_local_residue {p R : ℕ} (hp : p.Prime) (F : Finset ℕ)
-    (hcard : F.card + 1 < p) : ∃ b : ℕ, ¬p ∣ b ∧ ∀ d ∈ F, ¬p ∣ 2 * R * d * b + 1 := by
+/-- At a prime, zero and one possible root from each form account for at
+most `F.card + 1` exclusions. Take the remaining residues in `[0,p)`. -/
+private theorem larsen_local_residues {p R : ℕ} (hp : p.Prime) (F : Finset ℕ) :
+    ∃ A : Finset ℕ, p - (F.card + 1) ≤ A.card ∧
+      ∀ b ∈ A, b < p ∧ ¬p ∣ b ∧ ∀ d ∈ F, ¬p ∣ 2 * R * d * b + 1 := by
   let : Fact p.Prime := ⟨hp⟩
+  let : NeZero p := ⟨hp.ne_zero⟩
   let root (d : ℕ) : ZMod p := -(((2 * R * d : ℕ) : ZMod p)⁻¹)
   let B : Finset (ZMod p) := insert 0 (F.image root)
   have hB : B.card ≤ F.card + 1 :=
-    calc
-      _ ≤ (F.image root).card + 1 := Finset.card_insert_le _ _
-      _ ≤ _ := Nat.add_le_add_right Finset.card_image_le 1
-  obtain ⟨x, _, hx⟩ :=
-    Finset.exists_mem_notMem_of_card_lt_card (s := B) (t := (Finset.univ : Finset (ZMod p)))
-      (by
-        rw [Finset.card_univ, ZMod.card]
-        exact hB.trans_lt hcard)
+    (Finset.card_insert_le _ _).trans (Nat.add_le_add_right Finset.card_image_le 1)
+  let A : Finset (ZMod p) := Finset.univ \ B
+  have hA : p - (F.card + 1) ≤ A.card := by
+    have h := Finset.le_card_sdiff B (Finset.univ : Finset (ZMod p))
+    rw [Finset.card_univ, ZMod.card] at h
+    exact (Nat.sub_le_sub_left hB p).trans h
+  refine ⟨A.image ZMod.val, ?_, ?_⟩
+  · rwa [Finset.card_image_of_injective _ (ZMod.val_injective p)]
+  intro b hb
+  obtain ⟨x, hxA, rfl⟩ := Finset.mem_image.mp hb
+  have hx := (Finset.mem_sdiff.mp hxA).2
   have hx₀ : x ≠ 0 := fun h ↦ hx (h ▸ Finset.mem_insert_self _ _)
-  refine ⟨x.val, ?_, ?_⟩
+  refine ⟨x.val_lt, ?_, ?_⟩
   · intro h
     exact hx₀ ((ZMod.natCast_zmod_val x).symm.trans ((ZMod.natCast_eq_zero_iff _ _).2 h))
   · intro d hd h
@@ -56,50 +62,109 @@ private theorem exists_larsen_local_residue {p R : ℕ} (hp : p.Prime) (F : Fins
         _ = root d := by rw [hmul, mul_neg, mul_one]
     exact hx (hx' ▸ Finset.mem_insert_of_mem (Finset.mem_image_of_mem root hd))
 
-/-- Choose the common odd residue modulo twice the squarefree prime
-product. At each constituent prime there are at most `F.card + 1`
-forbidden residues, and CRT assembles a choice avoiding all of them. -/
-theorem exists_larsen_residue (P F : Finset ℕ) (R : ℕ) (hp : ∀ p ∈ P, p.Prime) (h₂ : 2 ∉ P)
-    (hcard : ∀ p ∈ P, F.card + 1 < p) :
+/-- For pairwise coprime positive moduli, combine prescribed sets of local
+remainders by CRT. The images have the product cardinality because equality
+of the global representatives implies equality of each chosen remainder. -/
+private theorem larsen_crt_residues (T : Finset ℕ) (A : ℕ → Finset ℕ)
+    (hpos : ∀ p ∈ T, p ≠ 0)
+    (hpair : (↑T : Set ℕ).Pairwise Nat.Coprime)
+    (hA : ∀ p ∈ T, ∀ b ∈ A p, b < p) :
+    ∃ C : Finset ℕ, C.card = (∏ p ∈ T, (A p).card) ∧
+      ∀ c ∈ C, c < (∏ p ∈ T, p) ∧ ∀ p ∈ T, c % p ∈ A p := by
+  classical
+  let a (f : ∀ p ∈ T, ℕ) (p : ℕ) := if hp : p ∈ T then f p hp else 0
+  let crt (f : ∀ p ∈ T, ℕ) := Nat.chineseRemainderOfFinset (a f) id T hpos hpair
+  let c (f : ∀ p ∈ T, ℕ) := (crt f).val
+  have hrem {f : ∀ p ∈ T, ℕ} (hf : f ∈ T.pi A) {p : ℕ} (hp : p ∈ T) :
+      c f % p = f p hp := by
+    have h := (crt f).property p hp
+    change c f % p = a f p % p at h
+    rwa [show a f p = f p hp from dite_eq_left hp,
+      Nat.mod_eq_of_lt (hA p hp _ (Finset.mem_pi.mp hf p hp))] at h
+  have hinj : (↑(T.pi A) : Set (∀ p ∈ T, ℕ)).InjOn c := by
+    intro f hf g hg he
+    funext p hp
+    rw [← hrem hf hp, ← hrem hg hp, he]
+  refine ⟨(T.pi A).image c, ?_, ?_⟩
+  · rw [Finset.card_image_of_injOn hinj, Finset.card_pi]
+  · intro n hn
+    obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hn
+    refine ⟨Nat.chineseRemainderOfFinset_lt_prod (a f) id hpos hpair, ?_⟩
+    intro p hp
+    rw [hrem hf hp]
+    exact Finset.mem_pi.mp hf p hp
+
+/-- For each divisor block, count the odd residue classes modulo twice the
+auxiliary prime product that are coprime to that product and make every
+constant term coprime to it. CRT multiplies the local lower bounds. -/
+theorem larsen_residue_count (P F : Finset ℕ) (R : ℕ) (hp : ∀ p ∈ P, p.Prime) (h₂ : 2 ∉ P) :
+    let D := ∏ p ∈ P, p
+    ∃ C : Finset ℕ, (∏ p ∈ P, (p - (F.card + 1))) ≤ C.card ∧
+      ∀ c ∈ C, c < 2 * D ∧ Odd c ∧ c.Coprime D ∧
+        ∀ d ∈ F, (2 * R * d * c + 1).Coprime D := by
+  classical
+  intro D
+  let T := insert 2 P
+  have hlocal (p : ℕ) (hpP : p ∈ P) := larsen_local_residues (R := R) (hp p hpP) F
+  let A (p : ℕ) := if hpP : p ∈ P then Classical.choose (hlocal p hpP) else {1}
+  have hprime (p : ℕ) (hpT : p ∈ T) : p.Prime :=
+    (Finset.mem_insert.mp hpT).elim (fun h ↦ h ▸ Nat.prime_two) (hp p)
+  have hpair : (↑T : Set ℕ).Pairwise Nat.Coprime := fun p hpT q hqT h ↦
+    (Nat.coprime_primes (hprime p hpT) (hprime q hqT)).mpr h
+  have hA {p b : ℕ} (hpP : p ∈ P) (hb : b ∈ A p) :
+      b < p ∧ ¬p ∣ b ∧ ∀ d ∈ F, ¬p ∣ 2 * R * d * b + 1 := by
+    rw [show A p = Classical.choose (hlocal p hpP) from dite_eq_left hpP] at hb
+    exact (Classical.choose_spec (hlocal p hpP)).2 b hb
+  have hlt (p : ℕ) (hpT : p ∈ T) (b : ℕ) (hb : b ∈ A p) : b < p := by
+    rcases Finset.mem_insert.mp hpT with (rfl | hpP)
+    · rw [show A 2 = {1} from dite_eq_right h₂, Finset.mem_singleton] at hb
+      exact hb ▸ Nat.one_lt_two
+    · exact (hA hpP hb).1
+  obtain ⟨C, hC, hgood⟩ := larsen_crt_residues T A (fun p hpT ↦ (hprime p hpT).ne_zero)
+    hpair hlt
+  change C.card = ∏ p ∈ insert 2 P, (A p).card at hC
+  rw [Finset.prod_insert h₂, show A 2 = {1} from dite_eq_right h₂,
+    Finset.card_singleton, one_mul] at hC
+  refine ⟨C, ?_, ?_⟩
+  · rw [hC]
+    apply Finset.prod_le_prod
+    intro p hpP
+    rw [show A p = Classical.choose (hlocal p hpP) from dite_eq_left hpP]
+    exact (Classical.choose_spec (hlocal p hpP)).1
+  · intro c hc
+    obtain ⟨hc₀, hcRem⟩ := hgood c hc
+    change c < ∏ p ∈ insert 2 P, p at hc₀
+    rw [Finset.prod_insert h₂] at hc₀
+    have hodd := hcRem 2 (Finset.mem_insert_self 2 P)
+    rw [show A 2 = {1} from dite_eq_right h₂, Finset.mem_singleton] at hodd
+    refine ⟨hc₀, Nat.odd_iff.mpr hodd, ?_, ?_⟩
+    · apply Nat.Coprime.prod_right
+      intro p hpP
+      have hmod : c ≡ c % p [MOD p] := (Nat.mod_modEq c p).symm
+      exact ((hp p hpP).coprime_iff_not_dvd.2
+        (fun h ↦ (hA hpP (hcRem p (Finset.mem_insert_of_mem hpP))).2.1
+          ((hmod.dvd_iff (dvd_refl p)).mp h))).symm
+    · intro d hd
+      apply Nat.Coprime.prod_right
+      intro p hpP
+      have hmod : c ≡ c % p [MOD p] := (Nat.mod_modEq c p).symm
+      have he := ((Nat.ModEq.refl (2 * R * d)).mul hmod).add (Nat.ModEq.refl 1)
+      exact ((hp p hpP).coprime_iff_not_dvd.2
+        (fun h ↦ (hA hpP (hcRem p (Finset.mem_insert_of_mem hpP))).2.2 d hd
+          ((he.dvd_iff (dvd_refl p)).mp h))).symm
+
+/-- Choose an odd residue coprime to the auxiliary prime product such that
+every constant term is also coprime to it. The local counts are positive
+when each auxiliary prime exceeds the number of forms plus one. -/
+theorem exists_larsen_residue (P F : Finset ℕ) (R : ℕ)
+    (hp : ∀ p ∈ P, p.Prime) (h₂ : 2 ∉ P) (hcard : ∀ p ∈ P, F.card + 1 < p) :
     let D := ∏ p ∈ P, p
     ∃ c < 2 * D, Odd c ∧ c.Coprime D ∧ ∀ d ∈ F, (2 * R * d * c + 1).Coprime D := by
-  classical
-  let T := insert 2 P
-  have hlocal (p : ℕ) (hpP : p ∈ P) :=
-    exists_larsen_local_residue (R := R) (hp p hpP) F (hcard p hpP)
-  let a (p : ℕ) : ℕ := if hpP : p ∈ P then Classical.choose (hlocal p hpP) else 1
-  have hpr (p : ℕ) (hmem : p ∈ T) : p.Prime :=
-    (Finset.mem_insert.mp hmem).elim (fun he ↦ he ▸ Nat.prime_two) (hp p)
-  have hnz : ∀ p ∈ T, p ≠ 0 := fun p h ↦ (hpr p h).ne_zero
-  have hpair : (↑T : Set ℕ).Pairwise (fun p q ↦ p.Coprime q) := by
-    intro p hpT q hqT hpq
-    exact (Nat.coprime_primes (hpr p hpT) (hpr q hqT)).mpr hpq
-  let c := Nat.chineseRemainderOfFinset a id T hnz hpair
-  have hlt := Nat.chineseRemainderOfFinset_lt_prod a id hnz hpair
-  change c.val < ∏ p ∈ insert 2 P, p at hlt
-  rw [Finset.prod_insert h₂] at hlt
-  refine ⟨c.val, hlt, ?_, ?_, ?_⟩
-  · have hmod := c.property 2 (Finset.mem_insert_self 2 P)
-    change c.val % 2 = a 2 % 2 at hmod
-    rw [show a 2 = 1 by exact dite_eq_right h₂] at hmod
-    exact Nat.odd_iff.mpr hmod
-  · apply Nat.Coprime.prod_right
-    intro p hpP
-    have hc := c.property p (Finset.mem_insert_of_mem hpP)
-    rw [show a p = Classical.choose (hlocal p hpP) from dite_eq_left hpP] at hc
-    exact
-      ((hp p hpP).coprime_iff_not_dvd.2
-          (fun hd ↦ (Classical.choose_spec (hlocal p hpP)).1 ((hc.dvd_iff (dvd_refl p)).1 hd))).symm
-  · intro d hd
-    apply Nat.Coprime.prod_right
-    intro p hpP
-    have hc := c.property p (Finset.mem_insert_of_mem hpP)
-    rw [show a p = Classical.choose (hlocal p hpP) from dite_eq_left hpP] at hc
-    have he := ((Nat.ModEq.refl (2 * R * d)).mul hc).add (Nat.ModEq.refl 1)
-    exact
-      ((hp p hpP).coprime_iff_not_dvd.2
-          (fun h ↦
-            (Classical.choose_spec (hlocal p hpP)).2 d hd ((he.dvd_iff (dvd_refl p)).mp h))).symm
+  obtain ⟨C, hC, hgood⟩ := larsen_residue_count P F R hp h₂
+  have hpos : 0 < ∏ p ∈ P, (p - (F.card + 1)) :=
+    Finset.prod_pos (fun p hpP ↦ Nat.sub_pos_of_lt (hcard p hpP))
+  obtain ⟨c, hc⟩ := Finset.card_pos.mp (hpos.trans_le hC)
+  exact ⟨c, hgood c hc⟩
 
 /-- The actual affine forms in the variable `t` obtained by setting
 `h = 2*D*t+c` in the Larsen progression. -/
