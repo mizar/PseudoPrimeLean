@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineHeightBounds
 
 /-! # Read convolution windows from the required input prefix -/
@@ -96,5 +97,63 @@ theorem refined_square_window_of_prefix {start len : ℕ} (h : start + len ≤ 2
     refinedDigitWindow (refinedBinaryInput ^ 2) start len =
       refinedDigitWindow ((refinedPackInterval 0 (start + len)) ^ 2) start len :=
   refined_square_window_of_residue (refined_input_low_digits h) le_rfl
+
+/-- Read one signed coefficient before the end of a packed input prefix. Its lower
+prefix sum is zero and its upper prefix sum is decoded from the same word. -/
+def refinedPrefixRead (word j : ℕ) : ℤ :=
+  refinedRestoreWindowDigit (refinedBinaryDigit (word ^ 2) j) j 0
+    (refinedPrefixFromWord word (j + 1))
+
+/-- Below the end of a certified packed prefix, both the square digit and the offset
+correction agree with the corresponding terms of the full convolution. -/
+theorem refined_prefix_read_of_residue {word n j : ℕ}
+    (hword : refinedBinaryInput % (2 ^ 128) ^ n = word) (hj : j < n) (hn : n ≤ 289279) :
+    refinedPrefixRead word j = refinedSplineConvCoeff j := by
+  have hj₁ : j + 1 ≤ 289279 := (Nat.succ_le_of_lt hj).trans hn
+  have hj' : j ≤ 289278 := Nat.le_of_lt_succ (hj.trans_le hn)
+  have hbits := refined_square_window_of_residue (start := j) (len := 1) hword
+    (Nat.succ_le_of_lt hj)
+  have hlo : (refinedSignedTable 289279)[j - 289278]?.getD 0 = 0 := by
+    rw [Nat.sub_eq_zero_of_le hj', refined_signed_table_get le_rfl (Nat.zero_le _),
+      Option.getD_some, refinedSignedPrefix, Finset.sum_range_zero]
+  have hhi : (refinedSignedTable 289279)[min j 289278 + 1]?.getD 0 =
+      refinedPrefixFromWord word (j + 1) := by
+    rw [min_eq_left hj', refined_signed_table_get le_rfl hj₁, Option.getD_some,
+      ← refined_prefix_from_word_eq hj₁, refined_prefix_of_residue hword (Nat.succ_le_of_lt hj)]
+  have hj'' : j + 0 < 578557 := by
+    rw [Nat.add_zero]
+    exact hj.trans_le (hn.trans (by decide : 289279 ≤ 578557))
+  have h := refined_window_signed_of_values (i := 0) (by decide : 0 < 1) hj'' hbits
+    (by simpa only [Nat.add_zero] using hlo) (by simpa only [Nat.add_zero] using hhi)
+  simpa only [Nat.add_zero, refined_digit_window_get _ _ _ _ (by decide : 0 < 1),
+    refinedPrefixRead] using h
+
+
+/-- Compute the four Bernstein controls of an interior cell using the four relevant
+coefficients of the packed input prefix. -/
+def refinedControlsFromPrefix (word j : ℕ) : ℤ × ℤ × ℤ × ℤ :=
+  let a := refinedPrefixRead word (j - 3)
+  let b := refinedPrefixRead word (j - 2)
+  let c := refinedPrefixRead word (j - 1)
+  let d := refinedPrefixRead word j
+  (a + 4 * b + c, 4 * b + 2 * c, 2 * b + 4 * c, b + 4 * c + d)
+
+/-- If the packed prefix covers cell `j` and its three predecessors, the controls
+computed from those four coefficients agree with the formal spline controls. -/
+theorem refined_prefix_controls_of_residue {word n j : ℕ}
+    (hword : refinedBinaryInput % (2 ^ 128) ^ n = word)
+    (h₃ : 3 ≤ j) (hj : j < n) (hn : n ≤ 289279) :
+    refinedControlsFromPrefix word j = refinedSplineControls j := by
+  have h (k : ℕ) (hk : k ≤ j) :=
+    refined_prefix_read_of_residue hword (hk.trans_lt hj) hn
+  have h₀ : ¬ j < 3 := not_lt.mpr h₃
+  have h₁ : ¬ j + 1 < 3 := not_lt.mpr (h₃.trans (Nat.le_add_right _ _))
+  have h₂ : ¬ j + 2 < 3 := not_lt.mpr (h₃.trans (Nat.le_add_right _ _))
+  have h₃' : ¬ j + 3 < 3 := not_lt.mpr (h₃.trans (Nat.le_add_right _ _))
+  rw [refined_spline_controls_eq]
+  simp only [refinedControlsFromPrefix, h₀, h₁, h₂, h₃', ite_false, Nat.add_sub_cancel]
+  have he₁ : j + 1 - 3 = j - 2 := Nat.add_sub_add_right j 1 2
+  have he₂ : j + 2 - 3 = j - 1 := Nat.add_sub_add_right j 2 1
+  rw [he₁, he₂, h _ (Nat.sub_le _ _), h _ (Nat.sub_le _ _), h _ (Nat.sub_le _ _), h _ le_rfl]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
