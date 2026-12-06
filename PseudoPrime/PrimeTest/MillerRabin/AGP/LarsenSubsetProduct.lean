@@ -1871,6 +1871,21 @@ theorem larsen_center_shift_bound {ι : Type*} [DecidableEq ι] (Q R : Finset ι
   rw [abs_of_nonneg (div_nonneg h₀ zero_le_two)]
   exact add_le_add le_rfl (div_le_div_of_nonneg_right h₁ zero_le_two)
 
+/-- The subgroup product-one condition descends to the corresponding
+residue product when the chosen units represent the primes. -/
+private theorem larsen_subgroup_prod_mod {D : ℕ} (A : Finset ℕ) (H : Subgroup (ZMod D)ˣ)
+    (g : ℕ → H) (hg : ∀ q ∈ A, ((g q : (ZMod D)ˣ) : ZMod D) = q)
+    (hprod : (∏ q ∈ A, g q) = 1) : (∏ q ∈ A, (q : ZMod D)) = 1 := by
+  let f : H →* ZMod D := (Units.coeHom (ZMod D)).comp H.subtype
+  rw [← map_one f, ← hprod, map_prod]
+  exact Finset.prod_congr rfl (fun q hq ↦ (hg q hq).symm)
+
+/-- The log of a product over a prime set is the sum of its endpoint logs. -/
+private theorem larsen_log_prime_prod (A : Finset ℕ) (hA : ∀ q ∈ A, q.Prime) :
+    Real.log (↑(∏ p ∈ A, p : ℕ) : ℝ) = ∑ p ∈ A, Real.log p := by
+  rw [Nat.cast_prod, Real.log_prod]
+  exact fun p hp ↦ Nat.cast_ne_zero.mpr (hA p hp).ne_zero
+
 /-- Distinct retained subsets of primes yield distinct divisors of the
 original prime product. Their subgroup product-one condition gives
 congruence to one, and the log interval is centered on the original product. -/
@@ -1903,16 +1918,11 @@ theorem larsen_prime_product_transport {D : ℕ} (Q R : Finset ℕ) (hRQ : R ⊆
   obtain ⟨hUR, hprod, hwin⟩ := hF U hU
   have hUQ := hUR.trans hRQ
   refine ⟨Finset.prod_dvd_prod_of_subset _ _ _ hUQ, ?_, ?_⟩
-  · let f : H →* ZMod D := (Units.coeHom (ZMod D)).comp H.subtype
-    change ((∏ q ∈ U, q : ℕ) : ZMod D) = 1
-    rw [Nat.cast_prod, ← map_one f, ← hprod, map_prod]
-    exact Finset.prod_congr rfl (fun q hq ↦ (hr q (hUR hq)).symm)
-  · have hlog (A : Finset ℕ) (hAQ : A ⊆ Q) :
-      Real.log (↑(∏ q ∈ A, q : ℕ) : ℝ) = ∑ q ∈ A, Real.log q := by
-      rw [Nat.cast_prod, Real.log_prod]
-      exact fun q hq ↦ Nat.cast_ne_zero.mpr (hQ q (hAQ hq)).ne_zero
-    change |Real.log (↑(∏ q ∈ U, q : ℕ) : ℝ) - _ - _| ≤ _
-    rw [hlog U hUQ, hlog Q (fun _ hq ↦ hq), sub_sub,
+  · change ((∏ q ∈ U, q : ℕ) : ZMod D) = 1
+    rw [Nat.cast_prod]
+    exact larsen_subgroup_prod_mod U H r (fun q hq ↦ hr q (hUR hq)) hprod
+  · change |Real.log (↑(∏ q ∈ U, q : ℕ) : ℝ) - _ - _| ≤ _
+    rw [larsen_log_prime_prod U (fun q hq ↦ hQ q (hUQ hq)), larsen_log_prime_prod Q hQ, sub_sub,
       larsen_center_after_prune Q R hRQ (fun q ↦ Real.log q) β]
     exact hwin
 
@@ -1946,6 +1956,73 @@ theorem larsen_count_to_prime_products {D : ℕ} (Q R : Finset ℕ) (hRQ : R ⊆
     exact ⟨Finset.mem_powerset.mp hSub, hProd, hWin⟩
   obtain ⟨V, hV, hp⟩ := larsen_prime_product_transport Q R hRQ hQ H r hr F hF
   exact ⟨V, hV.symm ▸ hcount, hp⟩
+
+/-- A subset with log sum exceeding a nonnegative upper bound for a
+single endpoint contains at least two elements, by summing the bound. -/
+private theorem larsen_card_ge_two_of_log (A : Finset ℕ) {W : ℝ} (hW : 0 ≤ W)
+    (hw : ∀ p ∈ A, Real.log p ≤ W) (hlarge : W < ∑ p ∈ A, Real.log p) : 2 ≤ A.card := by
+  by_contra h
+  have hcard : (A.card : ℝ) ≤ 1 := Nat.cast_le_one.mpr (Nat.le_of_lt_succ (lt_of_not_ge h))
+  have hs : (∑ p ∈ A, Real.log p) ≤ (A.card : ℝ) * W := by
+    simpa only [Finset.sum_const, nsmul_eq_mul] using (Finset.sum_le_sum hw)
+  exact (hlarge.trans_le (hs.trans (mul_le_of_le_one_left hW hcard))).false
+
+/-- A centered subset above the single-endpoint bound yields the local
+certificate and the centered bound on its natural-number product. -/
+private theorem larsen_cert_of_centered_subset {D k B : ℕ} (Q R A : Finset ℕ)
+    (hRQ : R ⊆ Q) (hAR : A ⊆ R) (H : Subgroup (ZMod D)ˣ) (g : ℕ → H)
+    (hg : ∀ q ∈ R, ((g q : (ZMod D)ˣ) : ZMod D) = q)
+    (hprod : (∏ q ∈ A, g q) = 1) {β r W : ℝ} (hW : 0 ≤ W)
+    (hw : ∀ p ∈ Q, Real.log p ≤ W)
+    (hlarge : W + r < (∑ p ∈ Q, Real.log p) / 2 + β)
+    (hwin : |(∑ p ∈ A, Real.log p) -
+      ((∑ p ∈ R, Real.log p) / 2 + (β + (∑ p ∈ Q \ R, Real.log p) / 2))| ≤ r)
+    (hcert : 2 ≤ A.card → (∏ q ∈ A, (q : ZMod D)) = 1 → ShortProductCert D k B A) :
+    ShortProductCert D k B A ∧
+      |Real.log (↑(∏ p ∈ A, p : ℕ) : ℝ) - (∑ p ∈ Q, Real.log p) / 2 - β| ≤ r := by
+  have hcenter := larsen_center_after_prune Q R hRQ (fun p ↦ Real.log p) β
+  rw [← hcenter] at hwin
+  have hbig : W < ∑ p ∈ A, Real.log p := by linarith only [hlarge, (abs_le.mp hwin).1]
+  have hcard := larsen_card_ge_two_of_log A hW (fun p hp ↦ hw p (hRQ (hAR hp))) hbig
+  have hA := hcert hcard (larsen_subgroup_prod_mod A H g (fun q hq ↦ hg q (hAR hq)) hprod)
+  refine ⟨hA, ?_⟩
+  rw [larsen_log_prime_prod A hA.prime, sub_sub]
+  exact hwin
+
+
+/-- Convert a lower count for centered subgroup-product-one subsets into a
+finite family of short product certificates. The lower log bound removes
+empty and one-prime subsets, and the subgroup equation supplies the product
+congruence needed by the arithmetic certificate constructor. -/
+theorem larsen_short_certs_of_count {D k B m : ℕ} (Q R : Finset ℕ) (hRQ : R ⊆ Q)
+    (H : Subgroup (ZMod D)ˣ) (g : ℕ → H) (hg : ∀ q ∈ R, ((g q : (ZMod D)ˣ) : ZMod D) = q)
+    {β r W : ℝ} (hW : 0 ≤ W) (hw : ∀ p ∈ Q, Real.log p ≤ W)
+    (hlarge : W + r < (∑ p ∈ Q, Real.log p) / 2 + β)
+    (hcert : ∀ A : Finset ℕ, A ⊆ Q → 2 ≤ A.card → (∏ q ∈ A, (q : ZMod D)) = 1 →
+      ShortProductCert D k B A)
+    (hcount :
+      letI : DecidableEq H := Classical.decEq _
+      let center := (∑ q ∈ R, Real.log q) / 2 + (β + (∑ q ∈ Q \ R, Real.log q) / 2)
+      let inside (A : Finset ℕ) := |(∑ q ∈ A, Real.log q) - center| ≤ r
+      letI : DecidablePred inside := Classical.decPred _
+      m ≤ ((R.powerset.filter (fun A ↦ ∏ q ∈ A, g q = 1)).filter inside).card) :
+    ∃ F : Finset (Finset ℕ), m ≤ F.card ∧ (∀ A ∈ F, ShortProductCert D k B A) ∧
+      ∀ A ∈ F,
+        |Real.log (↑(∏ p ∈ A, p : ℕ) : ℝ) - (∑ p ∈ Q, Real.log p) / 2 - β| ≤ r := by
+  let : DecidableEq H := Classical.decEq _
+  let center := (∑ q ∈ R, Real.log q) / 2 + (β + (∑ q ∈ Q \ R, Real.log q) / 2)
+  let inside (A : Finset ℕ) := |(∑ q ∈ A, Real.log q) - center| ≤ r
+  let : DecidablePred inside := Classical.decPred _
+  let F := (R.powerset.filter (fun A ↦ ∏ q ∈ A, g q = 1)).filter inside
+  have hresult (A : Finset ℕ) (hA : A ∈ F) :
+      ShortProductCert D k B A ∧
+        |Real.log (↑(∏ p ∈ A, p : ℕ) : ℝ) - (∑ p ∈ Q, Real.log p) / 2 - β| ≤ r := by
+    obtain ⟨hMem, hWin⟩ := Finset.mem_filter.mp hA
+    obtain ⟨hSub, hProd⟩ := Finset.mem_filter.mp hMem
+    have hAR := Finset.mem_powerset.mp hSub
+    exact larsen_cert_of_centered_subset Q R A hRQ hAR H g hg hProd hW hw hlarge hWin
+      (hcert A (hAR.trans hRQ))
+  exact ⟨F, hcount, fun A hA ↦ (hresult A hA).1, fun A hA ↦ (hresult A hA).2⟩
 
 /-- The frequency scale from the retained count and the original maximum
 weight puts the scaled sum of squares between one and four. -/
