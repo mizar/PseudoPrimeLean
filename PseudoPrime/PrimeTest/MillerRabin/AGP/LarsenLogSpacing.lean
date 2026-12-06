@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Order.Interval.Finset.Nat
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenResonance
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
+import PseudoPrime.AnalyticNumberTheory.AGP.SeedModulus
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -2321,11 +2322,65 @@ private theorem larsen_pair_prefix_real_bounds {T : ℝ} {n : ℕ} (hT : 0 ≤ T
   have hhi' : (n : ℝ) ≤ T := (Nat.cast_le.mpr hhi).trans (Nat.floor_le hT)
   exact ⟨by linarith only [hlo'], mul_le_mul_of_nonneg_left hhi' zero_le_two⟩
 
-/-- Every rounded prefix in a sufficiently large sieve parameter has
-large endpoint count and a controlled Gaussian normalization log. The
-auxiliary group order is bounded by a product of primes up to `y`, and
-a target displacement of at most `W + 2 * r` fits the pruning budget. -/
-theorem larsen_prefix_gaussian_size {s α γ : ℝ} (hs : 2 ≤ s)
+/-- The fifth and second powers of a nonnegative exponent bounded at rate
+`α / 10` are both bounded by the exponential at rate `α / 2`. -/
+private theorem larsen_exponent_pow_le {α z l : ℝ} (hα : 0 < α) (hz : 0 ≤ z)
+    (hl₀ : 0 ≤ l) (hl : l ≤ Real.exp ((α / 10) * z)) {k : ℕ} (hk : k ≤ 5) :
+    l ^ k ≤ Real.exp ((α / 2) * z) := by
+  refine (pow_le_pow_left₀ hl₀ hl k).trans ?_
+  rw [← Real.exp_natCast_mul]
+  apply Real.exp_le_exp.mpr
+  have hk' : (k : ℝ) ≤ 5 := Nat.cast_le.mpr hk
+  calc
+    _ ≤ 5 * ((α / 10) * z) := mul_le_mul_of_nonneg_right hk'
+      (mul_nonneg (div_nonneg hα.le (by norm_num only)) hz)
+    _ = _ := by ring
+
+/-- On the sieve scale `z = y / log y`, an exponent bounded by
+`exp ((α / 10) * z)` meets both Gaussian size conditions for any endpoint set
+of size at least `exp (α * z) / 2`. The group and normalization logs
+must be nonnegative and bounded by `3 * y` and `14 * y ^ d`. -/
+private theorem larsen_exponent_budget_eventually {α : ℝ} (hα : 0 < α) (d : ℕ) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let z := y / Real.log y
+      ∀ {l G Φ N : ℝ},
+        0 ≤ l → l ≤ Real.exp ((α / 10) * z) →
+        0 ≤ Real.log G → Real.log G ≤ 3 * y →
+        0 ≤ Real.log Φ → Real.log Φ ≤ 14 * y ^ d →
+        Real.exp (α * z) / 2 ≤ N →
+        (l * Real.log G) ^ 5 ≤ N ∧ 64 * l ^ 2 * Real.log Φ ≤ N := by
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℝ),
+    larsen_pow_le_exp 5 (half_pos hα) (δ := 1 / 486) (by norm_num only),
+    larsen_pow_le_exp d (half_pos hα) (δ := 1 / 1792) (by norm_num only)]
+    with y hy h₅ hd
+  intro z l G Φ N hl₀ hl hG₀ hG hΦ₀ hΦ hN
+  have hy₀ := (zero_lt_two.trans_le hy).le
+  have hz : 0 ≤ z := div_nonneg hy₀ (Real.log_nonneg (one_le_two.trans hy))
+  have hE : 0 ≤ Real.exp ((α / 2) * z) := (Real.exp_pos _).le
+  have hprod : Real.exp ((α / 2) * z) * (Real.exp ((α / 2) * z) / 2) ≤ N := by
+    have he : (α / 2) * z + (α / 2) * z = α * z := by ring
+    rw [← mul_div_assoc, ← Real.exp_add, he]
+    exact hN
+  constructor
+  · rw [mul_pow]
+    refine (mul_le_mul (larsen_exponent_pow_le hα hz hl₀ hl (k := 5) le_rfl)
+      (pow_le_pow_left₀ hG₀ hG 5) (pow_nonneg hG₀ _) hE).trans ?_
+    refine (mul_le_mul_of_nonneg_left ?_ hE).trans hprod
+    rw [mul_pow]
+    norm_num only at h₅ ⊢
+    linarith only [h₅]
+  · calc
+      _ ≤ 64 * Real.exp ((α / 2) * z) * (14 * y ^ d) :=
+        mul_le_mul
+          (mul_le_mul_of_nonneg_left
+            (larsen_exponent_pow_le hα hz hl₀ hl (k := 2) (by norm_num only)) (by norm_num only))
+          hΦ hΦ₀ (mul_nonneg (by norm_num only) hE)
+      _ = Real.exp ((α / 2) * z) * (896 * y ^ d) := by ring
+      _ ≤ _ := (mul_le_mul_of_nonneg_left (by linarith only [hd]) hE).trans hprod
+
+/-- The normalization and displacement estimates, with the polynomial log bounds
+used to absorb powers of the Carmichael exponent. -/
+private theorem larsen_prefix_gaussian_aux {s α γ : ℝ} (hs : 2 ≤ s)
     (hα : 0 < α) (hα₁ : α ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
     (m : ℕ) (hm : s + 1 ≤ (m : ℝ)) :
     ∀ᶠ y : ℝ in Filter.atTop,
@@ -2338,9 +2393,10 @@ theorem larsen_prefix_gaussian_size {s α γ : ℝ} (hs : 2 ≤ s)
         1 ≤ W → W ≤ (5 / 4) * Real.log (larsenSieveLength s y) →
         let N : ℝ := 2 * n
         let Φ := (A * (G * (N * W))) ^ 2
-        1960000 ≤ N ∧ 1 ≤ A * W ∧
+        (1960000 ≤ N ∧ 1 ≤ A * W ∧
           1 ≤ Real.log Φ ∧ Real.log Φ ≤ Real.log 2 * N / 4 ∧
-          (∀ r β : ℝ, r ≤ W → β ≤ W + 2 * r → β ≤ Real.sqrt N * W / 36) := by
+          (∀ r β : ℝ, r ≤ W → β ≤ W + 2 * r → β ≤ Real.sqrt N * W / 36)) ∧
+        Real.log G ≤ 3 * y ∧ Real.log Φ ≤ 14 * y ^ (m + 1) := by
   have hlog₂ : 0 < Real.log 2 := Real.log_pos (by norm_num only)
   filter_upwards [Filter.eventually_ge_atTop (max 2 (Real.exp 1)),
     larsen_sieve_length_bounds (α := 0) hs m hm,
@@ -2389,11 +2445,12 @@ theorem larsen_prefix_gaussian_size {s α γ : ℝ} (hs : 2 ≤ s)
     rw [mul_comm (5 / 4 : ℝ)]
     exact mul_le_mul_of_nonneg_left ((by norm_num only : (5 / 4 : ℝ) ≤ 2).trans hy₂)
       (pow_nonneg hy₀.le _)
+  have hΦpoly : Real.log Φ ≤ 14 * y ^ (m + 1) :=
+    larsen_log_normalization m hy₁ (zero_lt_one.trans_le hA) hG₀ hN₀
+      (zero_lt_one.trans_le hW) hlogA hlogG hlogN hWpow
   have hΦhi : Real.log Φ ≤ Real.log 2 * N / 4 := by
     calc
-      _ ≤ 14 * y ^ (m + 1) :=
-        larsen_log_normalization m hy₁ (zero_lt_one.trans_le hA) hG₀ hN₀
-          (zero_lt_one.trans_le hW) hlogA hlogG hlogN hWpow
+      _ ≤ 14 * y ^ (m + 1) := hΦpoly
       _ ≤ 14 * (Real.log 2 / 112 * T) := mul_le_mul_of_nonneg_left hpoly (by norm_num only)
       _ = Real.log 2 * (T / 2) / 4 := by ring
       _ ≤ _ :=
@@ -2404,11 +2461,65 @@ theorem larsen_prefix_gaussian_size {s α γ : ℝ} (hs : 2 ≤ s)
     exact (le_mul_of_one_le_right hN₀.le hW).trans
       ((le_mul_of_one_le_left (mul_nonneg hN₀.le (zero_le_one.trans hW)) hG).trans
         (le_mul_of_one_le_left (mul_nonneg hG₀.le (mul_nonneg hN₀.le (zero_le_one.trans hW))) hA))
-  refine ⟨hN, one_le_mul_of_one_le_of_one_le hA hW, hΦlo, hΦhi, fun r β hr hβ ↦ ?_⟩
+  refine ⟨⟨hN, one_le_mul_of_one_le_of_one_le hA hW, hΦlo, hΦhi, ?_⟩, hlogG, hΦpoly⟩
+  intro r β hr hβ
   have hrN : 108 ≤ Real.sqrt N :=
     (Real.le_sqrt (by norm_num only) hN₀.le).mpr (by norm_num only [pow_two]; linarith only [hN])
   have hmul := mul_le_mul_of_nonneg_right hrN (zero_le_one.trans hW)
   linarith only [hr, hβ, hmul]
+
+/-- Every rounded prefix in a sufficiently large sieve parameter has
+large endpoint count and a controlled Gaussian normalization log. The
+auxiliary group order is bounded by a product of primes up to `y`, and
+a target displacement of at most `W + 2 * r` fits the pruning budget. -/
+theorem larsen_prefix_gaussian_size {s α γ : ℝ} (hs : 2 ≤ s)
+    (hα : 0 < α) (hα₁ : α ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
+    (m : ℕ) (hm : s + 1 ≤ (m : ℝ)) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let T := Real.exp (α * (y / Real.log y))
+      let A := Real.exp (γ * (y / Real.log y))
+      ∀ (P : Finset ℕ) (n : ℕ) (G W : ℝ),
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+        1 ≤ G → G ≤ ∏ p ∈ P, (p : ℝ) →
+        ⌈T / 4⌉₊ ≤ n → n ≤ ⌊T⌋₊ →
+        1 ≤ W → W ≤ (5 / 4) * Real.log (larsenSieveLength s y) →
+        let N : ℝ := 2 * n
+        let Φ := (A * (G * (N * W))) ^ 2
+        1960000 ≤ N ∧ 1 ≤ A * W ∧
+          1 ≤ Real.log Φ ∧ Real.log Φ ≤ Real.log 2 * N / 4 ∧
+          (∀ r β : ℝ, r ≤ W → β ≤ W + 2 * r → β ≤ Real.sqrt N * W / 36) := by
+  filter_upwards [larsen_prefix_gaussian_aux hs hα hα₁ hγ hγ₁ m hm] with y H
+  intro T A P n G W hP hG hGD hlo hhi hW hWmax
+  exact (H P n G W hP hG hGD hlo hhi hW hWmax).1
+
+/-- For a prefix formed using auxiliary primes up to `y` with `y ^ a`-smooth
+predecessors, the Carmichael exponent meets both size conditions for Gaussian
+subset counting. The group order is at most the auxiliary prime product. -/
+theorem larsen_smooth_prefix_exponent {s α γ a : ℝ} (hs : 2 ≤ s)
+    (hα : 0 < α) (hα₁ : α ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
+    (ha : 0 ≤ a) (ha₁ : a < 1) (m : ℕ) (hm : s + 1 ≤ (m : ℝ)) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let T := Real.exp (α * (y / Real.log y))
+      let A := Real.exp (γ * (y / Real.log y))
+      ∀ (P : Finset ℕ) (n : ℕ) (G W : ℝ),
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+        (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) →
+        1 ≤ G → G ≤ ∏ p ∈ P, (p : ℝ) →
+        ⌈T / 4⌉₊ ≤ n → n ≤ ⌊T⌋₊ →
+        1 ≤ W → W ≤ (5 / 4) * Real.log (larsenSieveLength s y) →
+        let N : ℝ := 2 * n
+        let Φ := (A * (G * (N * W))) ^ 2
+        let l := (ArithmeticFunction.carmichael (P.prod id) : ℝ)
+        (l * Real.log G) ^ 5 ≤ N ∧ 64 * l ^ 2 * Real.log Φ ≤ N := by
+  have hε : 0 < α / 10 := div_pos hα (by norm_num only)
+  filter_upwards [larsen_prefix_gaussian_aux hs hα hα₁ hγ hγ₁ m hm,
+    larsen_exponent_budget_eventually hα (m + 1),
+    AnalyticNumberTheory.AGP.carmichael_smooth_prod_eventually ha ha₁ hε] with y H B C
+  intro T A P n G W hP hsmooth hG hGD hlo hhi hW hWmax N Φ l
+  obtain ⟨⟨_, _, hΦ₀, _, _⟩, hlogG, hΦ⟩ := H P n G W hP hG hGD hlo hhi hW hWmax
+  have hN := (larsen_pair_prefix_real_bounds (Real.exp_pos _).le hlo hhi).1
+  exact B (Nat.cast_nonneg _) (C P hP hsmooth) (Real.log_nonneg hG) hlogG
+    (zero_le_one.trans hΦ₀) hΦ hN
 
 /-- A bounded step gives a prefix below the target within one step, by
 induction on the upper prefix length. -/
