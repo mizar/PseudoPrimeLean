@@ -64,6 +64,14 @@ theorem refined_prefix_from_interval {n : ℕ} (hn : n ≤ 289279) :
   unfold refinedPrefixFromWord
   rw [refined_input_low_digits hn]
 
+/-- A packed remainder through digit `n` gives every signed sample sum
+ending at or before that digit. Local certificates use it for the prefix seeds. -/
+theorem refined_prefix_of_residue {word low k n : ℕ}
+    (h : word % (2 ^ 128) ^ n = low) (hk : k ≤ n) :
+    refinedPrefixFromWord word k = refinedPrefixFromWord low k := by
+  unfold refinedPrefixFromWord
+  rw [← h, Nat.mod_mod_of_dvd _ (pow_dvd_pow _ hk)]
+
 /-- A window of the input can use only the sample prefix ending at its right edge. -/
 theorem refined_input_window_of_prefix {start len : ℕ} (h : start + len ≤ 289279) :
     refinedDigitWindow refinedBinaryInput start len =

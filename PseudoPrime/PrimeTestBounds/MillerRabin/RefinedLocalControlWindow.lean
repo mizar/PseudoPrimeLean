@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCurvatureWindow
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativeCostBlocks
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCurvatureWindow
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedPrefixWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 
 /-! # Recover Bernstein controls from a local coefficient range -/
@@ -104,5 +105,23 @@ theorem refined_neg_budget_of_digits {word square : ℕ} (start count bits lowBi
             bits lowBits highBits lowSeed highSeed) (start - 3))) := by
   have h := refined_neg_budget_of_window start count hInput hSq
   simpa only [refinedCoeffWindow, hSquare, hLow, hHigh, hLowSeed, hHighSeed] using h
+
+/-- A certified input prefix suffices to compute a negative-side cost block
+when all three digit windows end within the prefix. The checker also reads
+its two signed prefix seeds from the same packed remainder. -/
+theorem refined_neg_budget_of_residue {low n : ℕ} (start count : ℕ)
+    (h : refinedBinaryInput % (2 ^ 128) ^ n = low)
+    (hSquare : start - 3 + (count + 4) ≤ n)
+    (hLow : start - 3 - 289278 + (count + 4) ≤ n)
+    (hHigh : min (start - 3) 289278 + 1 + (count + 4) ≤ n) :
+    refinedNegBudgetSums start count =
+      refinedNegDecode (refinedNegIntBlock start count
+        (refinedLocalControls (refinedCoeffWindow low (low ^ 2) (start - 3) (count + 4))
+          (start - 3))) := by
+  exact refined_neg_budget_of_digits start count _ _ _ _ _ rfl rfl
+    (refined_square_window_of_residue h hSquare) (refined_digit_window_of_residue h hLow)
+    (refined_digit_window_of_residue h hHigh)
+    (refined_prefix_of_residue h ((Nat.le_add_right _ _).trans hLow))
+    (refined_prefix_of_residue h ((Nat.le_add_right _ _).trans hHigh))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
