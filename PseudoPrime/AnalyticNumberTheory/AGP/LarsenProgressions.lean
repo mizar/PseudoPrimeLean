@@ -11,6 +11,7 @@ public import Mathlib.Data.Nat.GCD.BigOperators
 public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.BigOperators.Associated
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Tactic.Ring
 
 /-! # Admissible progression blocks for the Larsen prime supply -/
@@ -278,5 +279,65 @@ theorem larsen_sieve_block (P F : Finset ℕ) (R : ℕ) (hR : Odd R) (hp : ∀ p
         larsen_form_coeff_le hR.pos (Nat.pos_of_dvd_of_pos hd hD) (Nat.le_of_dvd hD hd) hc⟩
   · exact fun _ _ _ _ hne ↦ larsen_form_determinant_ne hD hR.pos hne
   · exact fun d hm _ ↦ larsen_form_mod_four hR (hDo.of_dvd_nat (hdiv d hm)) ho
+
+/-- Count the allowed pairs of residue and sieve index for one divisor block.
+If at least `r` residues each admit at least `s` indices, there are at least
+`r * s` pairs, since fibers over distinct residues are disjoint. -/
+private theorem larsen_sieve_pair_count (C : Finset ℕ) (T : ℕ → Finset ℕ) {r s : ℕ}
+    (hC : r ≤ C.card) (hT : ∀ c ∈ C, s ≤ (T c).card) :
+    let F := C.biUnion (fun c ↦ (T c).image (Prod.mk c))
+    r * s ≤ F.card := by
+  intro F
+  have hdisj : (↑C : Set ℕ).PairwiseDisjoint (fun c ↦ (T c).image (Prod.mk c)) := by
+    intro a _ b _ hab
+    apply Finset.disjoint_left.mpr
+    intro pair ha hb
+    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp ha
+    obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hb
+    exact hab (congrArg Prod.fst (hi.trans hj.symm))
+  have hcard (c : ℕ) : ((T c).image (Prod.mk c)).card = (T c).card :=
+    Finset.card_image_of_injective _ (fun _ _ h ↦ congrArg Prod.snd h)
+  change r * s ≤ (C.biUnion (fun c ↦ (T c).image (Prod.mk c))).card
+  rw [Finset.card_biUnion hdisj]
+  have hsum : C.card * s ≤ ∑ c ∈ C, ((T c).image (Prod.mk c)).card := by
+    simpa only [nsmul_eq_mul, Nat.cast_id, hcard] using
+      C.card_nsmul_le_sum (fun c ↦ (T c).card) s hT
+  exact (Nat.mul_le_mul_right s hC).trans hsum
+
+/-- Once each divisor block has at least `r` eligible residues and at least
+`s` clean sieve indices per eligible residue, find a single pair shared by
+at least `k` blocks. The size hypothesis compares the number of incidences
+with `k` times the size of the ambient product of residues and sieve indices. -/
+theorem larsen_common_sieve_parameter {ι : Type*} (I : Finset ι) (C U : Finset ℕ)
+    (G : ι → Finset ℕ) (T : ι → ℕ → Finset ℕ) {r s k : ℕ}
+    (hC : C.Nonempty) (hU : U.Nonempty)
+    (hG : ∀ i ∈ I, G i ⊆ C ∧ r ≤ (G i).card)
+    (hT : ∀ i ∈ I, ∀ c ∈ G i, T i c ⊆ U ∧ s ≤ (T i c).card)
+    (hsize : C.card * U.card * k ≤ I.card * (r * s)) :
+    ∃ c ∈ C, ∃ t ∈ U, ∃ J ⊆ I, k ≤ J.card ∧
+      ∀ i ∈ J, c ∈ G i ∧ t ∈ T i c := by
+  classical
+  let good (i : ι) (p : ℕ × ℕ) : Prop := p.1 ∈ G i ∧ p.2 ∈ T i p.1
+  have hcount : ∀ i ∈ I, r * s ≤ ((C ×ˢ U).bipartiteAbove good i).card := by
+    intro i hi
+    refine (larsen_sieve_pair_count (G i) (T i) (hG i hi).2
+      (fun c hc ↦ (hT i hi c hc).2)).trans (Finset.card_le_card ?_)
+    intro p hp
+    obtain ⟨c, hc, hpc⟩ := Finset.mem_biUnion.mp hp
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hpc
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr ⟨(hG i hi).1 hc, (hT i hi c hc).1 ht⟩, hc, ht⟩
+  have hprod := hC.product hU
+  have hex : ∃ p ∈ C ×ˢ U, k ≤ (I.bipartiteBelow good p).card := by
+    by_contra h
+    have hlt : ∀ p ∈ C ×ˢ U, (I.bipartiteBelow good p).card < k :=
+      fun p hp ↦ Nat.lt_of_not_ge (fun hpk ↦ h ⟨p, hp, hpk⟩)
+    have H := Finset.card_nsmul_lt_card_nsmul_of_le_of_lt good hprod hcount hlt
+    rw [nsmul_eq_mul, nsmul_eq_mul, Finset.card_product] at H
+    exact (not_lt_of_ge hsize) H
+  obtain ⟨⟨c, t⟩, hp, hk⟩ := hex
+  obtain ⟨hc, ht⟩ := Finset.mem_product.mp hp
+  refine ⟨c, hc, t, ht, I.bipartiteBelow good (c, t), Finset.filter_subset _ _, hk, ?_⟩
+  exact fun i hi ↦ (Finset.mem_filter.mp hi).2
 
 end PseudoPrime.AnalyticNumberTheory.AGP
