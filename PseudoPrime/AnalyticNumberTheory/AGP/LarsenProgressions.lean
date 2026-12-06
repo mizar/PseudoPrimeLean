@@ -12,8 +12,11 @@ public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.BigOperators.Associated
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Ring
+import PseudoPrime.NumberTheory.PrimeFiniteProductInjective
 
 /-! # Admissible progression blocks for the Larsen prime supply -/
 
@@ -404,5 +407,114 @@ theorem larsen_common_sieve_parameter {ι : Type*} (I : Finset ι) (C U : Finset
   obtain ⟨hc, ht⟩ := Finset.mem_product.mp hp
   refine ⟨c, hc, t, ht, I.bipartiteBelow good (c, t), Finset.filter_subset _ _, hk, ?_⟩
   exact fun i hi ↦ (Finset.mem_filter.mp hi).2
+
+/-- Each factor in the prefix is at least four. Consequently any longer
+prefix has at least four times the product of the shorter one. -/
+private theorem larsen_prefix_factor_gap (f : ℕ → ℕ) {j k : ℕ} (hjk : j < k)
+    (hf : ∀ r < k, 4 ≤ f r) :
+    4 * (∏ r ∈ Finset.range j, f r) ≤ ∏ r ∈ Finset.range k, f r := by
+  have hpos : 0 < ∏ r ∈ Finset.range k, f r :=
+    Finset.prod_pos (fun r hr ↦ (by decide : 0 < 4).trans_le (hf r (Finset.mem_range.mp hr)))
+  have hd := Finset.prod_dvd_prod_of_subset (Finset.range (j + 1)) (Finset.range k) f
+    (Finset.range_mono hjk)
+  calc
+    _ ≤ (∏ r ∈ Finset.range j, f r) * f j := by
+      rw [mul_comm 4]
+      exact Nat.mul_le_mul_left _ (hf j hjk)
+    _ = ∏ r ∈ Finset.range (j + 1), f r := (Finset.prod_range_succ f j).symm
+    _ ≤ _ := Nat.le_of_dvd hpos hd
+
+/-- Reserve `M - 1` primes of a finite auxiliary prime set `P`. Multiplying
+each product from the remaining primes by the successive reserved products
+gives `2 ^ (P.card - (M - 1))` disjoint blocks of `M` divisors. If all
+primes are at least four, in each pair the larger divisor is at least four
+times the smaller divisor, which supplies uniform logarithmic separation. -/
+theorem larsen_divisor_blocks (P : Finset ℕ) (M : ℕ)
+    (hp : ∀ p ∈ P, p.Prime ∧ 4 ≤ p) (hM : M - 1 ≤ P.card) :
+    let D := P.prod id
+    ∃ (I : Finset (Finset ℕ)) (B : Finset ℕ → Finset ℕ),
+      I.card = 2 ^ (P.card - (M - 1)) ∧ (↑I : Set (Finset ℕ)).PairwiseDisjoint B ∧
+      ∀ i ∈ I, (B i).card = M ∧ (∀ d ∈ B i, 0 < d ∧ d ∣ D) ∧
+        ∀ d ∈ B i, ∀ e ∈ B i, e < d → 4 * e ≤ d := by
+  classical
+  intro D
+  obtain ⟨R, hR, hRcard⟩ := Finset.exists_subset_card_eq hM
+  let I := (P \ R).powerset
+  let pick (r : ℕ) : ℕ := if hr : r < R.card then (R.equivFin.symm ⟨r, hr⟩).val else 1
+  let pref (j : ℕ) : Finset ℕ := (Finset.range j).image pick
+  let d (i : Finset ℕ) (j : ℕ) := i.prod id * ∏ r ∈ Finset.range j, pick r
+  let B (i : Finset ℕ) := (Finset.range M).image (d i)
+  have hI {i : Finset ℕ} (hi : i ∈ I) : i ⊆ P \ R := Finset.mem_powerset.mp hi
+  have hbound {j : ℕ} (hj : j < M) : j ≤ R.card :=
+    hRcard.symm ▸ Nat.le_sub_one_of_lt hj
+  have hpick {r : ℕ} (hr : r < R.card) : pick r ∈ R := by
+    rw [show pick r = _ from dite_eq_left hr]
+    exact (R.equivFin.symm ⟨r, hr⟩).property
+  have hinj {j : ℕ} (hj : j < M) : (↑(Finset.range j) : Set ℕ).InjOn pick := by
+    intro a ha b hb e
+    have hag := (Finset.mem_range.mp ha).trans_le (hbound hj)
+    have hbg := (Finset.mem_range.mp hb).trans_le (hbound hj)
+    change pick a = pick b at e
+    rw [show pick a = _ from dite_eq_left hag, show pick b = _ from dite_eq_left hbg] at e
+    exact congrArg Fin.val (R.equivFin.symm.injective (Subtype.ext e))
+  have hpre {j : ℕ} (hj : j < M) : pref j ⊆ R := by
+    intro p hpref
+    obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hpref
+    exact hpick ((Finset.mem_range.mp hr).trans_le (hbound hj))
+  have hu {i : Finset ℕ} {j : ℕ} (hi : i ∈ I) (hj : j < M) : i ∪ pref j ⊆ P :=
+    Finset.union_subset ((hI hi).trans Finset.sdiff_subset) ((hpre hj).trans hR)
+  have hsep {i : Finset ℕ} (hi : i ∈ I) : Disjoint i R :=
+    Finset.disjoint_left.mpr fun _ hpI hpR ↦ (Finset.mem_sdiff.mp (hI hi hpI)).2 hpR
+  have hd {i : Finset ℕ} {j : ℕ} (hi : i ∈ I) (hj : j < M) :
+      d i j = (i ∪ pref j).prod id := by
+    rw [Finset.prod_union ((hsep hi).mono_right (hpre hj)), Finset.prod_image (hinj hj)]
+    rfl
+  have hdpos {i : Finset ℕ} {j : ℕ} (hi : i ∈ I) (hj : j < M) : 0 < d i j := by
+    rw [hd hi hj]
+    exact Finset.prod_pos (fun p hpU ↦ (hp p (hu hi hj hpU)).1.pos)
+  have hgap {i : Finset ℕ} {j k : ℕ} (hj : j < k) (hk : k < M) :
+      4 * d i j ≤ d i k := by
+    have hf (r : ℕ) (hr : r < k) : 4 ≤ pick r :=
+      (hp _ (hR (hpick (hr.trans_le (hbound hk))))).2
+    have h := Nat.mul_le_mul_left (i.prod id) (larsen_prefix_factor_gap pick hj hf)
+    simpa only [d, mul_left_comm 4] using h
+  have hrecover {i : Finset ℕ} {j : ℕ} (hi : i ∈ I) (hj : j < M) :
+      (i ∪ pref j) \ R = i := by
+    rw [Finset.union_sdiff_distrib, Finset.sdiff_eq_self_iff_disjoint.mpr (hsep hi),
+      Finset.sdiff_eq_empty_iff_subset.mpr (hpre hj), Finset.union_empty]
+  refine ⟨I, B, ?_, ?_, ?_⟩
+  · change (P \ R).powerset.card = _
+    rw [Finset.card_powerset, Finset.card_sdiff_of_subset hR, hRcard]
+  · intro i hi i' hi' hne
+    apply Finset.disjoint_left.mpr
+    intro x hx hx'
+    obtain ⟨j, hj, he⟩ := Finset.mem_image.mp hx
+    obtain ⟨k, hk, he'⟩ := Finset.mem_image.mp hx'
+    have hj' := Finset.mem_range.mp hj
+    have hk' := Finset.mem_range.mp hk
+    have hsup := NumberTheory.prime_finset_product_injective
+      (fun p hpU ↦ (hp p (hu hi hj' hpU)).1) (fun p hpU ↦ (hp p (hu hi' hk' hpU)).1)
+      ((hd hi hj').symm.trans ((he.trans he'.symm).trans (hd hi' hk')))
+    exact hne ((hrecover hi hj').symm.trans
+      ((congrArg (fun U : Finset ℕ ↦ U \ R) hsup).trans (hrecover hi' hk')))
+  · intro i hi
+    have hmono : StrictMonoOn (d i) (↑(Finset.range M) : Set ℕ) := by
+      intro j hj k hk hjk
+      have h := Nat.mul_lt_mul_of_pos_right (by decide : 1 < 4) (hdpos hi (Finset.mem_range.mp hj))
+      rw [one_mul] at h
+      exact h.trans_le (hgap hjk (Finset.mem_range.mp hk))
+    refine ⟨(Finset.card_image_of_injOn hmono.injOn).trans (Finset.card_range M), ?_, ?_⟩
+    · intro x hx
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx
+      have hj' := Finset.mem_range.mp hj
+      refine ⟨hdpos hi hj', ?_⟩
+      rw [hd hi hj']
+      exact Finset.prod_dvd_prod_of_subset _ _ id (hu hi hj')
+    · intro x hx e he hex
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx
+      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp he
+      have hkj : k < j := lt_of_not_ge (fun h ↦
+        (not_lt_of_ge (hmono.monotoneOn hj hk h)) hex)
+      exact hgap hkj (Finset.mem_range.mp hj)
 
 end PseudoPrime.AnalyticNumberTheory.AGP

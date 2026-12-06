@@ -350,4 +350,95 @@ theorem larsen_residue_supply_eventually {κ : ℝ} (hκ : 0 < κ) (M : ℕ) :
   refine (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg D)).trans hprod
   linarith only [hcut]
 
+/-- For two positive divisors in a block separated by a factor of four,
+the logarithm of the larger-to-smaller ratio exceeds one. -/
+private theorem larsen_log_divisor_gap {d e : ℕ} (he : 0 < e) (hgap : 4 * e ≤ d) :
+    1 < Real.log ((d : ℝ) / e) := by
+  have hratio : (4 : ℝ) ≤ (d : ℝ) / e :=
+    (le_div_iff₀ (Nat.cast_pos.mpr he)).mpr (by exact_mod_cast hgap)
+  have hlog : (1 : ℝ) < Real.log 4 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num only, Real.log_pow, Nat.cast_ofNat]
+    have h := Real.log_lt_sub_one_of_pos (by norm_num only : 0 < (2 : ℝ)⁻¹)
+      (by norm_num only : (2 : ℝ)⁻¹ ≠ 1)
+    rw [Real.log_inv] at h
+    norm_num only at h
+    linarith only [h]
+  exact hlog.trans_le (Real.log_le_log (by norm_num only) hratio)
+
+/-- Reserving a fixed number of primes costs at most half the logarithmic
+block count, once the available prime set has `η * (y / log y)` elements. -/
+private theorem larsen_block_count_bound {N M : ℕ} {η z : ℝ}
+    (hN : η * z ≤ N) (hM : (M : ℝ) ≤ (η / 2) * z) :
+    M - 1 ≤ N ∧ Real.exp ((η * Real.log 2 / 2) * z) ≤ ((2 ^ (N - (M - 1)) : ℕ) : ℝ) := by
+  have hreserve' : ((M - 1 : ℕ) : ℝ) ≤ (η / 2) * z :=
+    (Nat.cast_le.mpr (Nat.sub_le _ _)).trans hM
+  have hscale : 0 ≤ (η / 2) * z := (Nat.cast_nonneg M).trans hM
+  have hreserve : M - 1 ≤ N :=
+    Nat.cast_le.mp (hreserve'.trans (by linarith only [hN, hscale]))
+  refine ⟨hreserve, ?_⟩
+  have hleft : (η / 2) * z ≤ ((N - (M - 1) : ℕ) : ℝ) := by
+    rw [Nat.cast_sub hreserve]
+    linarith only [hN, hreserve']
+  have h₂ : 0 < Real.log 2 := Real.log_pos one_lt_two
+  calc
+    _ ≤ Real.exp (Real.log 2 * ((N - (M - 1) : ℕ) : ℝ)) := by
+      apply Real.exp_le_exp.mpr
+      linarith only [mul_le_mul_of_nonneg_left hleft h₂.le]
+    _ = _ := by
+      rw [mul_comm, Real.exp_natCast_mul, Real.exp_log zero_lt_two, Nat.cast_pow, Nat.cast_ofNat]
+
+/-- A linear-in-`y / log y` supply of auxiliary primes yields exponentially
+many disjoint blocks of fixed size `M`. For each block, all divisors are
+positive with logarithmic separation greater than one, and at least half of
+the odd residue classes modulo twice the auxiliary product are usable. -/
+theorem larsen_divisor_supply_eventually {κ η : ℝ} (hκ : 0 < κ) (hη : 0 < η) (M : ℕ) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P : Finset ℕ) (R : ℕ),
+      (∀ p ∈ P, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) →
+      η * (y / Real.log y) ≤ P.card →
+      let D := P.prod id
+      ∃ (I : Finset (Finset ℕ)) (B C : Finset ℕ → Finset ℕ),
+        Real.exp ((η * Real.log 2 / 2) * (y / Real.log y)) ≤ I.card ∧
+        (↑I : Set (Finset ℕ)).PairwiseDisjoint B ∧
+        ∀ i ∈ I, (B i).card = M ∧ (∀ d ∈ B i, 0 < d ∧ d ∣ D) ∧
+          (∀ d ∈ B i, ∀ e ∈ B i, e < d → 1 < Real.log ((d : ℝ) / e)) ∧
+          (D : ℝ) / 2 ≤ (C i).card ∧
+          ∀ c ∈ C i, c < 2 * D ∧ Odd c ∧ c.Coprime D ∧
+            ∀ d ∈ B i, (2 * R * d * c + 1).Coprime D := by
+  classical
+  have hκ₂ := mul_pos zero_lt_two hκ
+  have hm : 0 < (M : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg M) zero_lt_one
+  have hsmall := Real.isLittleO_log_id_atTop.bound (div_pos (half_pos hη) hm)
+  filter_upwards [larsen_residue_supply_eventually hκ M, hsmall,
+    Filter.eventually_ge_atTop (max 2 (4 / (2 * κ)))] with y hclasses hlog hy
+  intro P R hp hcount D
+  have hy₂ := (le_max_left _ _).trans hy
+  have hy₀ := zero_lt_two.trans_le hy₂
+  have hylog := Real.log_pos (one_lt_two.trans_le hy₂)
+  rw [id_eq, Real.norm_of_nonneg hylog.le, Real.norm_of_nonneg hy₀.le] at hlog
+  have hM : (M : ℝ) ≤ (η / 2) * (y / Real.log y) := by
+    rw [← mul_div_assoc, le_div_iff₀ hylog]
+    have hh : Real.log y * ((M : ℝ) + 1) ≤ (η / 2 / ((M : ℝ) + 1) * y) * (M + 1) :=
+      mul_le_mul_of_nonneg_right hlog hm.le
+    rw [mul_right_comm, div_mul_cancel₀ _ hm.ne'] at hh
+    linarith only [hh, hylog.le]
+  obtain ⟨hreserve, hIexp⟩ := larsen_block_count_bound hcount hM
+  have hP₄ : ∀ p ∈ P, p.Prime ∧ 4 ≤ p := by
+    intro p hpP
+    refine ⟨(hp p hpP).1, ?_⟩
+    have h := (div_le_iff₀ hκ₂).mp ((le_max_right _ _).trans hy)
+    have h' : (4 : ℝ) ≤ p :=
+      (h.trans_eq (mul_comm _ _)).trans (hp p hpP).2.1.le
+    exact_mod_cast h'
+  obtain ⟨I, B, hI, hdisj, hblocks⟩ := larsen_divisor_blocks P M hP₄ hreserve
+  have hchoices (i : Finset ℕ) (hi : i ∈ I) := hclasses P (B i) R hp (hblocks i hi).1.le
+  let C (i : Finset ℕ) : Finset ℕ := if hi : i ∈ I then Classical.choose (hchoices i hi) else ∅
+  refine ⟨I, B, C, ?_, hdisj, ?_⟩
+  · rwa [hI]
+  · intro i hi
+    obtain ⟨hcard, hd, hgap⟩ := hblocks i hi
+    refine ⟨hcard, hd, fun d hdB e heB hlt ↦ larsen_log_divisor_gap (hd e heB).1
+      (hgap d hdB e heB hlt), ?_⟩
+    rw [show C i = Classical.choose (hchoices i hi) from dite_eq_left hi]
+    exact Classical.choose_spec (hchoices i hi)
+
 end PseudoPrime.AnalyticNumberTheory.AGP
