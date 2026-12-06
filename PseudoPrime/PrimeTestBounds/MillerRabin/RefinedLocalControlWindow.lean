@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCurvatureWindow
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativeCostBlocks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCurvatureWindow
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
+
+/-! # Recover Bernstein controls from a local coefficient range -/
+
+public section
+namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- Restore a contiguous coefficient range from a packed input and its square. -/
+def refinedCoeffWindow (word square start len : ℕ) : Array ℤ :=
+  (refinedStreamCoefficients len start
+    (refinedDigitWindow square start len)
+    (refinedDigitWindow word (start - 289278) len)
+    (refinedDigitWindow word (min start 289278 + 1) len)
+    (refinedPrefixFromWord word (start - 289278))
+    (refinedPrefixFromWord word (min start 289278 + 1))).toArray
+
+/-- The coefficient window agrees with the actual convolution throughout its range. -/
+theorem refined_coeff_window_get {word square start len i : ℕ} (hi : i < len)
+    (hInput : refinedBinaryInput = word) (hSq : word ^ 2 = square) :
+    (refinedCoeffWindow word square start len)[i]?.getD 0 = refinedSplineConvCoeff (start + i) := by
+  have hSquare : refinedBinaryInput ^ 2 = square := by
+    exact (congrArg (fun x : ℕ ↦ x ^ 2) hInput).trans hSq
+  unfold refinedCoeffWindow
+  rw [refined_stream_coefficients_eq, List.getElem?_toArray,
+    List.getElem?_eq_getElem (by simpa only [List.length_ofFn] using hi),
+    List.getElem_ofFn, Option.getD_some]
+  exact refined_signed_window_coeff_eq
+    (congrArg (fun x ↦ refinedDigitWindow x start len) hSquare)
+    (congrArg (fun x ↦ refinedDigitWindow x (start - 289278) len) hInput)
+    (congrArg (fun x ↦ refinedDigitWindow x (min start 289278 + 1) len) hInput)
+    (congrArg (fun x ↦ refinedPrefixFromWord x (start - 289278)) hInput)
+    (congrArg (fun x ↦ refinedPrefixFromWord x (min start 289278 + 1)) hInput) hi
+
+/-- Build cubic controls using only the coefficients in a local table and the left padding. -/
+def refinedLocalControls (table : Array ℤ) (origin j : ℕ) : ℤ × ℤ × ℤ × ℤ :=
+  let coeff (i : ℕ) := if i < 3 then 0 else table[i - 3-origin]?.getD 0
+  let u := coeff j
+  let v := coeff (j + 1)
+  let w := coeff (j + 2)
+  let z := coeff (j + 3)
+  (u + 4 * v + w, 4 * v + 2 * w, 2 * v + 4 * w, v + 4 * w + z)
+
+/-- A window with three leading coefficients and one extra cell supplies the parent controls. -/
+theorem refined_local_controls_eq {word square start count j : ℕ}
+    (hj : start ≤ j) (hend : j ≤ start + count)
+    (hInput : refinedBinaryInput = word) (hSq : word ^ 2 = square) :
+    refinedLocalControls (refinedCoeffWindow word square (start - 3) (count + 4)) (start - 3) j =
+      refinedSplineControls j := by
+  have hRead (i : ℕ) (hLeft : j ≤ i) (hRight : i ≤ j + 3) :
+      (if i < 3 then 0 else
+        (refinedCoeffWindow word square (start - 3) (count + 4))[i - 3 - (start - 3)]?.getD 0) =
+      (if i < 3 then 0 else refinedSplineConvCoeff (i - 3)) := by
+    by_cases hi : i < 3
+    · rw [ite_eq_left hi, ite_eq_left hi]
+    · rw [ite_eq_right hi, ite_eq_right hi,
+        refined_coeff_window_get (by omega) hInput hSq,
+        show start - 3 + (i - 3 - (start - 3)) = i - 3 by omega]
+  rw [refined_spline_controls_eq]
+  unfold refinedLocalControls
+  dsimp only
+  rw [hRead j le_rfl (by omega), hRead (j + 1) (by omega) (by omega),
+    hRead (j + 2) (by omega) (by omega), hRead (j + 3) (by omega) le_rfl]
+
+/-- Once the input and square agree with the packed spline, the local
+coefficient window supplies the controls for a negative block and its final join. -/
+theorem refined_neg_budget_of_window {word square : ℕ} (start count : ℕ)
+    (hInput : refinedBinaryInput = word) (hSq : word ^ 2 = square) :
+    let origin := start - 3
+    let table := refinedCoeffWindow word square origin (count + 4)
+    refinedNegBudgetSums start count =
+      refinedNegDecode (refinedNegIntBlock start count (refinedLocalControls table origin)) := by
+  exact refined_neg_budget_sums_eq start count _
+    (fun _ hj hend ↦ refined_local_controls_eq hj hend hInput hSq)
+
+end PseudoPrime.PrimeTestBounds.MillerRabin
