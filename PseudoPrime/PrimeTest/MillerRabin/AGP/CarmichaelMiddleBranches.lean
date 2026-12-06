@@ -46,9 +46,9 @@ private def thirdResidueCandidates (p q B : ℕ) : List ℕ :=
       q < s && A * s ≤ B && decide (s - 1 ∣ A - 1)
   else []
 
-/-- Collect possible pairs of later factors for the given first factor. -/
+/-- Collect possible pairs for prime second factors and the given first factor. -/
 private def tripleResidueCandidates (p B : ℕ) : List (ℕ × ℕ) :=
-  (List.range' (p + 1) ((B / p).sqrt - p)).flatMap fun q ↦
+  ((List.range' (p + 1) ((B / p).sqrt - p)).filter fun q ↦ q.minFac == q).flatMap fun q ↦
     (thirdResidueCandidates p q B).map (q, ·)
 
 /-- The Korselt congruences place the final prime in its residue scan. -/
@@ -94,14 +94,14 @@ private theorem mem_tripleResidueCandidates {p q s B : ℕ}
     rw [mul_comm, pow_two, ← mul_assoc]
     exact (Nat.mul_le_mul_left (p * q) hqs.le).trans hb
   apply List.mem_flatMap.mpr
-  refine ⟨q, List.mem_range'_1.mpr ⟨hpq, ?_⟩,
+  refine ⟨q, List.mem_filter.mpr ⟨List.mem_range'_1.mpr ⟨hpq, ?_⟩, beq_iff_eq.mpr hq.minFac_eq⟩,
     List.mem_map.mpr ⟨s, mem_thirdResidueCandidates hp hq hs hqs hb hc, rfl⟩⟩
   rw [Nat.add_right_comm, Nat.add_sub_of_le (hpq.le.trans hqb)]
   exact Nat.lt_succ_of_le hqb
 
-/-- Return the pairs passing all five bases for first factors in the indicated interval. -/
+/-- Return the pairs passing all five bases after discarding even and composite first factors. -/
 private def passingResidueChunk (start len : ℕ) : List (ℕ × ℕ) :=
-  ((List.range' start len).filter fun p ↦ p % 2 == 1).flatMap fun p ↦
+  ((List.range' start len).filter fun p ↦ p % 2 == 1 && p.minFac == p).flatMap fun p ↦
     (tripleResidueCandidates p 3215031751).filter fun (q, s) ↦
       [6, 10, 15, 47, 83].all (PrimeTest.strongMillerRabinWithBase (p * q * s))
 
@@ -384,10 +384,10 @@ public theorem check_carmichael_middle_branch
     rw [Finset.mem_sort]
     simpa only [List.mem_cons, List.not_mem_nil, or_false, Finset.mem_insert, Finset.mem_singleton]
       using hb
-  have hm : (q, s) ∈ passingResidueChunk 239 962 :=
-    List.mem_flatMap.mpr ⟨p, List.mem_filter.mpr ⟨List.mem_range'_1.mpr ⟨hp0, hp1⟩,
-      beq_iff_eq.mpr hpo⟩, List.mem_filter.mpr
-      ⟨mem_tripleResidueCandidates hpp hqp hsp hpq hqs hb hc, hlist⟩⟩
+  have hm : (q, s) ∈ passingResidueChunk 239 962 := by
+    refine List.mem_flatMap.mpr ⟨p, List.mem_filter.mpr ⟨List.mem_range'_1.mpr ⟨hp0, hp1⟩, ?_⟩, ?_⟩
+    · simp only [hpo, hpp.minFac_eq, beq_self_eq_true, Bool.and_self]
+    · exact List.mem_filter.mpr ⟨mem_tripleResidueCandidates hpp hqp hsp hpq hqs hb hc, hlist⟩
   exact (List.not_mem_nil (passingResidueChunk_empty ▸ hm)).elim
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
