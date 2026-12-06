@@ -22,6 +22,15 @@ theorem refined_digit_window_mod (word start len : ℕ) :
   simp only [refinedDigitWindow, Nat.shiftRight_eq_div_pow, pow_mul]
   rw [pow_add, Nat.mod_mul_right_div_self, Nat.mod_mod]
 
+/-- A remainder modulo `(2 ^ 128) ^ n` determines each digit window ending at
+or before digit `n`. This lets several convolution checks share one input prefix. -/
+theorem refined_digit_window_of_residue {word low start len n : ℕ}
+    (h : word % (2 ^ 128) ^ n = low) (hn : start + len ≤ n) :
+    refinedDigitWindow word start len = refinedDigitWindow low start len := by
+  rw [← h, ← refined_digit_window_mod word start len,
+    ← refined_digit_window_mod (word % (2 ^ 128) ^ n) start len,
+    Nat.mod_mod_of_dvd _ (pow_dvd_pow _ hn)]
+
 /-- A packed spline interval fits into the number of digits it contains. -/
 private theorem refined_pack_interval_lt (start len : ℕ) :
     refinedPackInterval start len < (2 ^ 128) ^ len := by
@@ -45,6 +54,16 @@ theorem refined_input_low_digits {n : ℕ} (hn : n ≤ 289279) :
   rw [refined_binary_input_eq_interval, h, Nat.add_mul_mod_self_left]
   exact Nat.mod_eq_of_lt (refined_pack_interval_lt 0 n)
 
+/-- Recover the signed sum of the first `n` samples from their packed interval
+by taking the digit-sum residue and subtracting the offset of each digit.
+Curvature certificates use this equality to verify their initial prefix sums. -/
+theorem refined_prefix_from_interval {n : ℕ} (hn : n ≤ 289279) :
+    refinedPrefixFromWord refinedBinaryInput n =
+      ((refinedPackInterval 0 n % ((2 ^ 128) - 1) : ℕ) : ℤ) -
+        (n : ℤ) * 2000000000000000 := by
+  unfold refinedPrefixFromWord
+  rw [refined_input_low_digits hn]
+
 /-- A window of the input can use only the sample prefix ending at its right edge. -/
 theorem refined_input_window_of_prefix {start len : ℕ} (h : start + len ≤ 289279) :
     refinedDigitWindow refinedBinaryInput start len =
@@ -52,23 +71,22 @@ theorem refined_input_window_of_prefix {start len : ℕ} (h : start + len ≤ 28
   (refined_digit_window_mod _ _ _).symm.trans
     (congrArg (fun word ↦ refinedDigitWindow word start len) (refined_input_low_digits h))
 
-/-- If a prefix gives the required remainder of an input, squaring the
-prefix gives the same digit window as squaring the whole input. -/
-private theorem square_window_of_mod (word low start len : ℕ)
-    (h : word % (2 ^ 128) ^ (start + len) = low) :
+/-- An input remainder modulo `(2 ^ 128) ^ n` gives the same square digits
+as the full input for every window ending at or before digit `n`.
+Curvature certificates use this to verify a window with a shared packed prefix. -/
+theorem refined_square_window_of_residue {word low start len n : ℕ}
+    (h : word % (2 ^ 128) ^ n = low) (hn : start + len ≤ n) :
     refinedDigitWindow (word ^ 2) start len =
       refinedDigitWindow (low ^ 2) start len := by
-  let B := (2 ^ 128) ^ (start + len)
+  let B := (2 ^ 128) ^ n
   have hm := (Nat.pow_mod word 2 B).trans (congrArg (fun x : ℕ ↦ x ^ 2 % B) h)
-  exact (refined_digit_window_mod (word ^ 2) start len).symm.trans
-    ((congrArg (fun x ↦ refinedDigitWindow x start len) hm).trans
-      (refined_digit_window_mod (low ^ 2) start len))
+  have hl := refined_digit_window_of_residue (word := low ^ 2) rfl hn
+  exact (refined_digit_window_of_residue hm hn).trans hl.symm
 
 /-- A square window depends only on the input prefix ending at its right edge. -/
 theorem refined_square_window_of_prefix {start len : ℕ} (h : start + len ≤ 289279) :
     refinedDigitWindow (refinedBinaryInput ^ 2) start len =
       refinedDigitWindow ((refinedPackInterval 0 (start + len)) ^ 2) start len :=
-  square_window_of_mod refinedBinaryInput (refinedPackInterval 0 (start + len)) start len
-    (refined_input_low_digits h)
+  refined_square_window_of_residue (refined_input_low_digits h) le_rfl
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
