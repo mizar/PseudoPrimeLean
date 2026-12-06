@@ -7,8 +7,10 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenResonance
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenLogSpacing
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+import PseudoPrime.AnalyticNumberTheory.AGP.LarsenPrimeSupply
 import PseudoPrime.PrimeTest.MillerRabin.AGP.ShortIntervalProducts
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -2778,5 +2780,309 @@ theorem larsen_unit_short_certs :
   exact larsen_exponential_short_certs Q g B H z hz hg hH hl (hexp H)
     hA hΦ (mul_pos (Nat.cast_pos.mpr hQ) (zero_lt_one.trans_le hG₁)) (Nat.le_ceil _)
     hL hw hW hr hβ₀ hβ' hN₁ hlogΦ hcert hloss' htT hhalf hb herror hden hm
+
+/-- Transport the uniform sieve half-count to the ordered endpoints of one prefix. -/
+private theorem larsen_prefix_uniform_band {D R c t n l : ℕ} (hl : 0 < l) (hn : 0 < n)
+    (d : ℕ × Bool → ℕ) {L W Ω Φ : ℝ} (hL : 0 < L) (hW : 0 < W) (hWL : W ≤ 2 * L)
+    (hclean : ∀ i < n, ¬LarsenFormResonant D R c (d (i, false)) (d (i, true))
+      (Ω / (2 * Real.pi / l)) (8 * Real.sqrt (Real.log Φ / (2 * n : ℕ)) / (2 * Real.pi / l)) t) :
+    let J := Finset.range n ×ˢ (Finset.univ : Finset Bool)
+    let q := fun i : ℕ × Bool ↦ AnalyticNumberTheory.AGP.larsenForm D R c (d i) t
+    let Q := J.image q
+    (↑J : Set (ℕ × Bool)).InjOn q →
+    (∀ p ∈ Q, L ≤ Real.log p) →
+    64 * (l : ℝ) ^ 2 * Real.log Φ ≤ Q.card →
+    let low := 2 / ((l : ℝ) * W)
+    ∀ u ∈ Set.Icc (-Ω) Ω \ Set.Icc (-low) low,
+      let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+      let bad (p : ℕ) := ∃ j : ℤ, |u * Real.log p - (j : ℝ) * (2 * Real.pi / l)| < ε
+      let : DecidablePred bad := Classical.decPred _
+      2 * (Q.filter bad).card ≤ Q.card := by
+  have hn' : (Finset.range n).Nonempty := ⟨0, Finset.mem_range.mpr hn⟩
+  have he :
+      (fun ib : ℕ × Bool ↦
+        AnalyticNumberTheory.AGP.larsenForm D R c
+          (if ib.2 then d (ib.1, true) else d (ib.1, false)) t) =
+      (fun ib : ℕ × Bool ↦ AnalyticNumberTheory.AGP.larsenForm D R c (d ib) t) := by
+    funext ib
+    obtain ⟨i, b⟩ := ib
+    cases b <;> rfl
+  have H := larsen_sieve_uniform_band (Finset.range n) D R
+    (fun _ ↦ c) (fun i ↦ d (i, false)) (fun i ↦ d (i, true)) (fun _ ↦ t) hl hL hW hWL hn'
+    (fun i hi ↦ by simpa only [Finset.card_range] using hclean i (Finset.mem_range.mp hi))
+  exact he ▸ H
+
+/-- If each rounded prefix meets the Gaussian size and separation bounds, choose one
+prefix and produce the required number of certified products inside the open target interval.
+Every prefix uses the same upper log bound and the same relative window width. -/
+theorem larsen_window_count_of_pairs :
+    ∃ N₀ : ℝ, ∀ {s α y X A : ℝ} {D R k B c t : ℕ}
+      (d : ℕ × Bool → ℕ) (g : ℕ → (ZMod D)ˣ),
+      2 < D → 1 ≤ A → 1 ≤ Real.log (larsenSieveLength s y) →
+      let T := Real.exp (α * (y / Real.log y))
+      60 ≤ T → N₀ ≤ T / 2 →
+      X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y) →
+      let L := Real.log (larsenSieveLength s y)
+      let W := (5 / 4) * L
+      let hi := ⌊T⌋₊
+      let J := Finset.range hi ×ˢ (Finset.univ : Finset Bool)
+      let q := fun i : ℕ × Bool ↦ AnalyticNumberTheory.AGP.larsenForm D R c (d i) t
+      let l := ArithmeticFunction.carmichael D
+      let G := Nat.card (ZMod D)ˣ
+      (↑J : Set (ℕ × Bool)).InjOn q →
+      (∀ i < hi, ∀ b, L ≤ Real.log (q (i, b)) ∧ Real.log (q (i, b)) ≤ W) →
+      (∀ p ∈ J.image q, (g p : ZMod D) = p) →
+      (∀ V : Finset ℕ, V ⊆ J.image q → 2 ≤ V.card → (∏ p ∈ V, (p : ZMod D)) = 1 →
+        ShortProductCert D k B V) →
+      (∀ n, ⌈T / 4⌉₊ ≤ n → n ≤ hi →
+        let N : ℝ := 2 * n
+        let Φ := (A * ((G : ℝ) * (N * W))) ^ 2
+        1960000 ≤ N ∧ ((l : ℝ) * Real.log G) ^ 5 ≤ N ∧
+          1 ≤ Real.log Φ ∧ Real.log Φ ≤ Real.log 2 * N / 4 ∧
+          64 * (l : ℝ) ^ 2 * Real.log Φ ≤ N ∧
+          ∀ i < n, ¬LarsenFormResonant D R c (d (i, false)) (d (i, true))
+            ((4 * A * Real.log Φ) / (2 * Real.pi / l))
+            (8 * Real.sqrt (Real.log Φ / N) / (2 * Real.pi / l)) t) →
+      ∃ F : Finset (Finset ℕ), ⌊Real.exp (Real.log 2 * T / 8)⌋₊ ≤ F.card ∧
+        (∀ V ∈ F, ShortProductCert D k B V) ∧
+        ∀ V ∈ F, X < ((∏ p ∈ V, p : ℕ) : ℝ) ∧
+          ((∏ p ∈ V, p : ℕ) : ℝ) < X * Real.exp (2 / A) := by
+  obtain ⟨N₀, H⟩ := larsen_unit_short_certs
+  refine ⟨N₀, ?_⟩
+  intro s α y X A D R k B c t d g hD hA hL T hT hN₀ hX L W hi J q l G hinj hlog hg hcert hsize
+  have hA₀ := zero_lt_one.trans_le hA
+  have hL₀ := zero_lt_one.trans_le hL
+  have hLW : L ≤ W := by dsimp only [W]; linarith only [hL]
+  have hW₀ := hL₀.trans_le hLW
+  have hWL : W ≤ 2 * L := by dsimp only [W]; linarith only [hL]
+  have hAW : 1 ≤ A * W :=
+    one_mul (1 : ℝ) ▸ mul_le_mul hA (hL.trans hLW) zero_le_one hA₀.le
+  have hr : (1 : ℝ) / (2 * A) ≤ L := by
+    apply (div_le_iff₀ (mul_pos (by norm_num only) hA₀)).mpr
+    have h := mul_le_mul hL hA zero_le_one hL₀.le
+    nlinarith only [h]
+  have hwidth : 4 * (1 / (2 * A)) = 2 / A := by
+    rw [mul_one_div, div_mul_eq_div_div]
+    norm_num only
+  rw [← hwidth]
+  apply larsen_window_pair_products q hL₀.le hW₀.le le_rfl hT (by positivity) hX hinj hlog
+  intro n hlo hhi β hβ₀ hβ
+  let Jn := Finset.range n ×ˢ (Finset.univ : Finset Bool)
+  let Q := Jn.image q
+  have hsub : Jn ⊆ J := Finset.product_subset_product
+    (Finset.range_mono hhi) (Finset.Subset.refl _)
+  have hQsub : Q ⊆ J.image q := Finset.image_subset_image hsub
+  obtain ⟨hcard, hcount⟩ := larsen_prefix_pair_count q hlo hhi hinj
+  have hcard' : (Q.card : ℝ) = 2 * (n : ℝ) := by exact_mod_cast hcard
+  have hQlog (p : ℕ) (hp : p ∈ Q) : L ≤ Real.log p ∧ Real.log p ≤ W := by
+    obtain ⟨⟨i, b⟩, hi', rfl⟩ := Finset.mem_image.mp (hQsub hp)
+    exact hlog i (Finset.mem_range.mp (Finset.mem_product.mp hi').1) b
+  obtain ⟨hN, hpow, hΦ₁, hΦup, hΦband, hc⟩ := hsize n hlo hhi
+  have hn : 0 < n := Nat.cast_pos.mp (by linarith only [hN] : (0 : ℝ) < (n : ℝ))
+  obtain ⟨hl, _, _, _⟩ := larsen_unit_group_data hD
+  let Φ := (A * ((G : ℝ) * ((Q.card : ℝ) * W))) ^ 2
+  have hc' : ∀ i < n, ¬LarsenFormResonant D R c (d (i, false)) (d (i, true))
+      ((4 * A * Real.log Φ) / (2 * Real.pi / l))
+      (8 * Real.sqrt (Real.log Φ / (2 * n : ℕ)) / (2 * Real.pi / l)) t := by
+    simpa only [Φ, hcard', Nat.cast_mul, Nat.cast_ofNat] using hc
+  have hband : 64 * (l : ℝ) ^ 2 * Real.log Φ ≤ Q.card := by
+    simpa only [Φ, hcard'] using hΦband
+  have hhalf := larsen_prefix_uniform_band hl hn d hL₀ hW₀ hWL hc' (hinj.mono hsub)
+    (fun p hp ↦ (hQlog p hp).1) hband
+  have hm : (⌊Real.exp (Real.log 2 * T / 8)⌋₊ : ℝ) ≤ Real.exp (Real.log 2 * Q.card / 4) := by
+    refine (Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr ?_)
+    have hlog₂ := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
+    nlinarith only [mul_le_mul_of_nonneg_left hcount hlog₂]
+  exact H Q g hD (hN₀.trans hcount) (hcard'.symm ▸ hN) (fun p hp ↦ hg p (hQsub hp))
+    hA₀ hL₀ hQlog le_rfl hr hAW hβ₀ hβ (fun V hV ↦ hcert V (hV.trans hQsub))
+    (hcard'.symm ▸ hpow) (by simpa only [Φ, hcard'] using hΦ₁)
+    (by simpa only [Φ, hcard'] using hΦup) hband hhalf hm
+
+/-- Clean pairs from one sieve index supply the required certified products at every target
+in the Larsen window for sufficiently large sieve parameters. The smoothness of the auxiliary
+primes supplies the Gaussian size bounds, and a single nonresonance window covers all prefixes. -/
+theorem larsen_windows_of_clean_pairs {s α γ δ a ν e u : ℝ} (hs : 2 ≤ s)
+    (hα : 0 < α) (hα₁ : α ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
+    (hδ : 0 < δ) (ha : 0 ≤ a) (ha₁ : a < 1)
+    (hν : γ + δ < ν) (he : ν < e) (hdecay : e + δ < α / 2) (hmesh : ν + e < u)
+    (m : ℕ) (hm : s + 1 ≤ (m : ℝ)) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let z := y / Real.log y
+      let T := Real.exp (α * z)
+      let A := Real.exp (γ * z)
+      let mode := Real.exp (((ν + γ + δ) / 2) * z)
+      let error := Real.exp (-(e * z)) / 4
+      ∀ (P : Finset ℕ),
+        let D := P.prod id
+        ∀ {R k B c t : ℕ} (d : ℕ × Bool → ℕ) (g : ℕ → (ZMod D)ˣ),
+        let hi := ⌊T⌋₊
+        let J := Finset.range hi ×ˢ (Finset.univ : Finset Bool)
+        let q := fun i : ℕ × Bool ↦ AnalyticNumberTheory.AGP.larsenForm D R c (d i) t
+        let L := Real.log (larsenSieveLength s y)
+        2 < D → (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+        (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) →
+        (↑J : Set (ℕ × Bool)).InjOn q →
+        (∀ i < hi, ∀ b, L ≤ Real.log (q (i, b)) ∧ Real.log (q (i, b)) ≤ (5 / 4) * L) →
+        (∀ p ∈ J.image q, (g p : ZMod D) = p) →
+        (∀ V : Finset ℕ, V ⊆ J.image q → 2 ≤ V.card → (∏ p ∈ V, (p : ZMod D)) = 1 →
+          ShortProductCert D k B V) →
+        (∀ i < hi, ¬LarsenFormResonant D R c (d (i, false)) (d (i, true)) mode error t) →
+        ∀ X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y),
+          ∃ F : Finset (Finset ℕ), ⌊Real.exp (Real.log 2 * T / 8)⌋₊ ≤ F.card ∧
+            (∀ V ∈ F, ShortProductCert D k B V) ∧
+            ∀ V ∈ F, X < ((∏ p ∈ V, p : ℕ) : ℝ) ∧
+              ((∏ p ∈ V, p : ℕ) : ℝ) < X * Real.exp (2 / A) := by
+  obtain ⟨N₀, H⟩ := larsen_window_count_of_pairs
+  filter_upwards [Filter.eventually_ge_atTop (64 : ℝ), larsen_pair_budget_ge hα (max 60 (2 * N₀)),
+    larsen_prefix_gaussian_bounds hs hα hα₁ hγ hγ₁ m hm,
+    larsen_smooth_prefix_exponent hs hα hα₁ hγ hγ₁ ha ha₁ m hm,
+    AnalyticNumberTheory.AGP.carmichael_smooth_prod_eventually ha ha₁ hδ,
+    larsen_exp_window_eventually hs hγ hδ.le hν he hdecay hmesh m (m + 1) hm]
+    with y hy hT hGaus hsmooth hExp hWindow
+  intro z T A mode error P D R k B c t d g hi J q L hD hP hp hinj hlogs hg hcert hclean X hX
+  have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 64).trans hy
+  have hA : 1 ≤ A := Real.one_le_exp (mul_nonneg hγ (div_nonneg (zero_le_one.trans hy₁)
+    (Real.log_nonneg hy₁)))
+  have hL : 1 ≤ L := (Real.one_le_rpow hy₁ (zero_le_two.trans hs)).trans
+    (larsen_sieve_log_bounds (zero_le_one.trans hy₁)).1
+  let W : ℝ := (5 / 4) * L
+  have hW : 1 ≤ W := by dsimp only [W]; linarith only [hL]
+  obtain ⟨hl, hG, hGD, _⟩ := larsen_unit_group_data hD
+  have hG₁ : 1 ≤ (Nat.card (ZMod D)ˣ : ℝ) := Nat.one_le_cast.mpr (one_le_two.trans hG)
+  have hGD' : (Nat.card (ZMod D)ˣ : ℝ) ≤ ∏ p ∈ P, (p : ℝ) := by
+    simpa only [D, Nat.cast_prod, id_eq] using (Nat.cast_le.mpr hGD : (_ : ℝ) ≤ (D : ℝ))
+  refine H d g hD hA hL ((le_max_left _ _).trans hT) ?_ hX hinj hlogs hg hcert ?_
+  · exact (le_div_iff₀ (by norm_num only : (0 : ℝ) < 2)).mpr
+      (by simpa only [mul_comm N₀ 2] using (le_max_right 60 (2 * N₀)).trans hT)
+  · intro n hlo hhi N Φ
+    obtain ⟨⟨hN, _, hΦ, hΦup, _⟩, _, hΦpoly⟩ :=
+      hGaus P n _ W hP hG₁ hGD' hlo hhi hW le_rfl
+    obtain ⟨hpow, hband⟩ := hsmooth P n _ W hP hp hG₁ hGD' hlo hhi hW le_rfl
+    have hceil : T / 4 ≤ (n : ℝ) := (Nat.le_ceil _).trans (Nat.cast_le.mpr hlo)
+    have hNlo : T / 2 ≤ N := by dsimp only [N]; linarith only [hceil]
+    obtain ⟨_, _, _, _, _, _, _, hcommon⟩ := hWindow
+    obtain ⟨hmode, herr⟩ := hcommon (Nat.cast_pos.mpr hl) (hExp P hP hp) hNlo
+      (zero_le_one.trans hΦ) hΦpoly
+    exact ⟨hN, hpow, hΦ, hΦup, hband, fun i hii hir ↦
+      hclean i (hii.trans_le hhi) (larsen_form_resonant_mono hmode herr hir)⟩
+
+/-- The local analytic input for the Larsen window at parameter `y`. It supplies smooth
+auxiliary primes, one shared residue and sieve index, and enough disjoint divisor blocks.
+Each block gives at least five prime outputs and has no resonant pair at `mode` and `error`. -/
+def LarsenWindowBlocks (ι : Type*) (s α a κ y mode error : ℝ) : Prop :=
+  ∃ (P : Finset ℕ) (I : Finset ι) (block : ι → Finset ℕ) (e c t : ℕ),
+    let B := ⌊κ * y⌋₊
+    let D := P.prod id
+    let S := ((Nat.primesLE B).erase 2).erase e
+    let R := S.prod id
+    let U := larsenSieveLength s y
+    let q := fun d ↦ AnalyticNumberTheory.AGP.larsenForm D R c d t
+    2 < D ∧ 2 ≤ B ∧ (∀ p ∈ P, p.Prime ∧ B < p ∧ (p : ℝ) ≤ y) ∧
+    (∀ p ∈ P, ∀ r ∈ (p - 1).primeFactors, (r : ℝ) ≤ y ^ a) ∧
+    Odd c ∧ c.Coprime D ∧ c ≤ 2 * D ∧ t ∈ Finset.Ico U (2 * U) ∧
+    4 * ⌊Real.exp (α * (y / Real.log y))⌋₊ ≤ I.card ∧
+    (∀ i ∈ I, 5 ≤ (block i).card) ∧ (↑I : Set ι).PairwiseDisjoint block ∧
+    (∀ d ∈ I.biUnion block, d ∣ D ∧ (q d).Prime) ∧
+    ∀ i ∈ I, ∀ b ∈ block i, ∀ d ∈ block i, b ≠ d →
+      ¬LarsenFormResonant D R c b d mode error t
+
+/-- An eventual supply of clean sieve blocks implies the Larsen short-interval count
+for Carmichael numbers passing every positive integer base up to the moving cutoff.
+Select same-color pairs once per sieve window, then use the local count at each target. -/
+theorem larsen_mr_bounds_of_clean_blocks {ι : Type*}
+    {s α γ δ a ν e u p K κ : ℝ} (hs : 2 ≤ s) (hsp : s < p)
+    (hα : 0 < α) (hα₁ : α ≤ 1) (hγ : α * p⁻¹ < γ) (hγ₁ : γ ≤ 1)
+    (hδ : 0 < δ) (ha : 0 ≤ a) (ha₁ : a < 1)
+    (hν : γ + δ < ν) (he : ν < e) (hdecay : e + δ < α / 2) (hmesh : ν + e < u)
+    (hK : 0 < K) (hKα : K * α < κ) (hκ₁ : κ ≤ 1) (m : ℕ) (hm : s + 1 ≤ (m : ℝ))
+    (hblocks : ∀ᶠ y : ℝ in Filter.atTop,
+      let z := y / Real.log y
+      LarsenWindowBlocks ι s α a κ y (Real.exp (((ν + γ + δ) / 2) * z))
+        (Real.exp (-(e * z)) / 4)) :
+    ∀ᶠ X : ℝ in Filter.atTop, ∃ R : Finset ℕ,
+      Real.exp (Real.log X / Real.log (Real.log X) ^ p) ≤ (R.card : ℝ) ∧
+        ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < X + X / (Real.log X) ^ p⁻¹ ∧
+          Nat.IsCarmichael n ∧
+          ∀ a : ℕ, 0 < a →
+            (a : ℝ) ≤ K * Real.log (Real.log n) * Real.log (Real.log (Real.log n)) →
+            StrongMillerRabinPass n (a : ZMod n) := by
+  have hp₀ : 0 < p := zero_lt_two.trans_le (hs.trans hsp.le)
+  have hγ₀ := (mul_nonneg hα.le (inv_nonneg.mpr hp₀.le)).trans hγ.le
+  have hκ₀ := (mul_nonneg hK.le hα.le).trans hKα.le
+  apply larsen_mr_bounds_of_local hs hsp hα hα₁ hγ hK hKα
+  filter_upwards [hblocks, Filter.eventually_ge_atTop (64 : ℝ),
+    larsen_windows_of_clean_pairs hs hα hα₁ hγ₀ hγ₁ hδ ha ha₁ hν he hdecay hmesh m hm]
+    with y hb hy hw
+  intro T A X hX
+  obtain ⟨P, I, block, j, c, t, hD, hB, hP, hp, hoc, hcop, hc, ht, hI, hsize, hd, hprime, hgood⟩ :=
+    hb
+  let D := P.prod id
+  let B := ⌊κ * y⌋₊
+  let R := (((Nat.primesLE B).erase 2).erase j).prod id
+  let k := 2 * R * (2 * D * t + c)
+  let hi := ⌊T⌋₊
+  have hp' : ∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y := fun p hp ↦ ⟨(hP p hp).1, (hP p hp).2.2⟩
+  obtain ⟨d, g, hR, hk, hinj, hdiv, hclean, hg, hlogs, hcert⟩ :=
+    larsen_sieve_cert_pairs hs hy hκ₀ hκ₁ P I block _ j c t hi hp' hI hsize hd hgood
+      hB (fun p hp ↦ (hP p hp).2.1) hoc hcop hc ht
+      (fun d hd ↦ (hprime d hd).1) (fun d hd ↦ (hprime d hd).2)
+  let J := Finset.range hi ×ˢ (Finset.univ : Finset Bool)
+  let q := fun i : ℕ × Bool ↦ AnalyticNumberTheory.AGP.larsenForm D R c (d i) t
+  have hq : (↑J : Set (ℕ × Bool)).InjOn q :=
+    AnalyticNumberTheory.AGP.larsen_forms_injOn (fun _ ↦ c) d (fun _ ↦ t) hR
+      (fun i hi ↦ (hdiv i hi).2) (fun _ _ ↦ hcop) hinj
+  have hlog (i : ℕ) (hii : i < hi) (b : Bool) :
+      Real.log (larsenSieveLength s y) ≤ Real.log (q (i, b)) ∧
+        Real.log (q (i, b)) ≤ (5 / 4) * Real.log (larsenSieveLength s y) :=
+    hlogs _ (Finset.mem_image_of_mem _
+      (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hii, Finset.mem_univ _⟩))
+  exact ⟨D, k, hk, hw P d g hD hp' hp hq hlog hg hcert hclean X hX⟩
+
+/-- Residue-wise lower bounds on the available clean sieve indices give enough blocks
+sharing one residue and one index. The selected blocks retain five prime outputs,
+their pairwise nonresonance, and the smoothness of the auxiliary primes. -/
+theorem larsen_clean_blocks_of_residues {ι : Type*} {s α β a κ ξ : ℝ} (d : ℕ)
+    (hα : 0 < α) (hβ : α < β) (hξ : 0 < ξ) (mode error : ℝ → ℝ)
+    (hlen : ∀ᶠ y : ℝ in Filter.atTop, Real.exp (β * (y / Real.log y)) ≤ larsenSieveLength s y)
+    (hdata : ∀ᶠ y : ℝ in Filter.atTop,
+      ∃ (P : Finset ℕ) (I : Finset ι) (block G : ι → Finset ℕ) (F : ι → ℕ → Finset ℕ) (e : ℕ),
+        let B := ⌊κ * y⌋₊
+        let D := P.prod id
+        let R := (((Nat.primesLE B).erase 2).erase e).prod id
+        let U := larsenSieveLength s y
+        4 ≤ D ∧ 2 ≤ B ∧ (∀ p ∈ P, p.Prime ∧ B < p ∧ (p : ℝ) ≤ y) ∧
+        (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) ∧
+        Real.exp (β * (y / Real.log y)) ≤ I.card ∧
+        (∀ i ∈ I, 5 ≤ (block i).card) ∧ (↑I : Set ι).PairwiseDisjoint block ∧
+        (∀ b ∈ I.biUnion block, b ∣ D) ∧
+        (∀ i ∈ I, G i ⊆ Finset.range (2 * D) ∧ (D : ℝ) / 2 ≤ (G i).card) ∧
+        ∀ i ∈ I, ∀ c ∈ G i, Odd c ∧ c.Coprime D ∧ F i c ⊆ Finset.Ico U (2 * U) ∧
+          ξ * U / (2 * y ^ d) ≤ (F i c).card ∧
+          ∀ t ∈ F i c,
+            (∀ b ∈ block i, (AnalyticNumberTheory.AGP.larsenForm D R c b t).Prime) ∧
+            ∀ b ∈ block i, ∀ b' ∈ block i, b ≠ b' →
+              ¬LarsenFormResonant D R c b b' (mode y) (error y) t) :
+    ∀ᶠ y : ℝ in Filter.atTop, LarsenWindowBlocks ι s α a κ y (mode y) (error y) := by
+  filter_upwards [hdata, larsen_common_sieve_eventually hα hβ hξ d (larsenSieveLength s) hlen,
+    Filter.eventually_ge_atTop (2 : ℝ)] with y hy hcommon hy₂
+  obtain ⟨P, I, block, G, F, e, hD, hB, hP, hsmooth, hcount, hsize, hd, hdiv, hG, hF⟩ := hy
+  obtain ⟨c, hc, t, ht, J, hJI, hJ, hmem⟩ :=
+    hcommon I G F (P.prod id) hD hcount hG
+      (fun i hi c hc ↦ ⟨(hF i hi c hc).2.2.1, (hF i hi c hc).2.2.2.1⟩)
+  have hJ₀ : J.Nonempty := by
+    have hy₁ := (by norm_num only : (1 : ℝ) ≤ 2).trans hy₂
+    have hT : 1 ≤ Real.exp (α * (y / Real.log y)) :=
+      Real.one_le_exp (mul_nonneg hα.le (div_nonneg (zero_le_one.trans hy₁) (Real.log_nonneg hy₁)))
+    exact Finset.card_pos.mp ((Nat.mul_pos (by decide) (Nat.floor_pos.mpr hT)).trans_le hJ)
+  obtain ⟨i, hi⟩ := hJ₀
+  obtain ⟨hoc, hcop, _, _, _⟩ := hF i (hJI hi) c (hmem i hi).1
+  refine ⟨P, J, block, e, c, t, (by decide : 2 < 4).trans_le hD, hB, hP, hsmooth, hoc,
+    hcop, hc.le, ht, hJ, fun i hi ↦ hsize i (hJI hi), hd.subset hJI, ?_, ?_⟩
+  · intro b hb
+    obtain ⟨i, hi, hbi⟩ := Finset.mem_biUnion.mp hb
+    exact ⟨hdiv b (Finset.mem_biUnion.mpr ⟨i, hJI hi, hbi⟩),
+      ((hF i (hJI hi) c (hmem i hi).1).2.2.2.2 t (hmem i hi).2).1 b hbi⟩
+  · intro i hi
+    exact ((hF i (hJI hi) c (hmem i hi).1).2.2.2.2 t (hmem i hi).2).2
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP

@@ -1601,13 +1601,22 @@ theorem larsen_sieve_form_log_range {s y : ℝ} (hs : 2 ≤ s) (hy : 64 ≤ y) (
   exact (le_abs_self _).trans
     ((larsen_sieve_log_bound hc hdD ht).trans (hcap.trans (larsen_excess_le_log hs hy hlogD hlogR)))
 
+/-- For a positive growth rate, the rounded pair budget eventually exceeds any fixed
+real threshold. This absorbs the threshold in the Gaussian subset count. -/
+theorem larsen_pair_budget_ge {α : ℝ} (hα : 0 < α) (b : ℝ) :
+    ∀ᶠ y : ℝ in Filter.atTop, b ≤ Real.exp (α * (y / Real.log y)) := by
+  have hb : 0 < max 1 b := zero_lt_one.trans_le (le_max_left _ _)
+  filter_upwards [larsen_pow_le_exp 0 hα (inv_pos.mpr hb)] with y hy
+  rw [pow_zero] at hy
+  have h := mul_le_mul_of_nonneg_left hy hb.le
+  rw [mul_one, ← mul_assoc, mul_inv_cancel₀ hb.ne', one_mul] at h
+  exact (le_max_right _ _).trans h
+
 /-- The lower bound on the rounded pair budget holds for every sufficiently
 large sieve parameter as soon as its exponential coefficient is positive. -/
 theorem larsen_pair_budget_eventually {α : ℝ} (hα : 0 < α) :
     ∀ᶠ y : ℝ in Filter.atTop, 60 ≤ Real.exp (α * (y / Real.log y)) := by
-  filter_upwards [larsen_pow_le_exp 0 hα (show (0 : ℝ) < 1 / 60 by norm_num only)] with y hy
-  rw [pow_zero] at hy
-  linarith only [hy]
+  exact larsen_pair_budget_ge hα 60
 
 /-- For the rounded Larsen length and auxiliary products of primes up to
 `y`, the common affine-form logarithm is eventually bounded by `y^(m+1)`. -/
@@ -2988,7 +2997,7 @@ private theorem larsen_exponent_budget_eventually {α : ℝ} (hα : 0 < α) (d :
 
 /-- The normalization and displacement estimates, with the polynomial log bounds
 used to absorb powers of the Carmichael exponent. -/
-private theorem larsen_prefix_gaussian_aux {s α γ : ℝ} (hs : 2 ≤ s)
+theorem larsen_prefix_gaussian_bounds {s α γ : ℝ} (hs : 2 ≤ s)
     (hα : 0 < α) (hα₁ : α ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
     (m : ℕ) (hm : s + 1 ≤ (m : ℝ)) :
     ∀ᶠ y : ℝ in Filter.atTop,
@@ -3096,7 +3105,7 @@ theorem larsen_prefix_gaussian_size {s α γ : ℝ} (hs : 2 ≤ s)
         1960000 ≤ N ∧ 1 ≤ A * W ∧
           1 ≤ Real.log Φ ∧ Real.log Φ ≤ Real.log 2 * N / 4 ∧
           (∀ r β : ℝ, r ≤ W → β ≤ W + 2 * r → β ≤ Real.sqrt N * W / 36) := by
-  filter_upwards [larsen_prefix_gaussian_aux hs hα hα₁ hγ hγ₁ m hm] with y H
+  filter_upwards [larsen_prefix_gaussian_bounds hs hα hα₁ hγ hγ₁ m hm] with y H
   intro T A P n G W hP hG hGD hlo hhi hW hWmax
   exact (H P n G W hP hG hGD hlo hhi hW hWmax).1
 
@@ -3120,7 +3129,7 @@ theorem larsen_smooth_prefix_exponent {s α γ a : ℝ} (hs : 2 ≤ s)
         let l := (ArithmeticFunction.carmichael (P.prod id) : ℝ)
         (l * Real.log G) ^ 5 ≤ N ∧ 64 * l ^ 2 * Real.log Φ ≤ N := by
   have hε : 0 < α / 10 := div_pos hα (by norm_num only)
-  filter_upwards [larsen_prefix_gaussian_aux hs hα hα₁ hγ hγ₁ m hm,
+  filter_upwards [larsen_prefix_gaussian_bounds hs hα hα₁ hγ hγ₁ m hm,
     larsen_exponent_budget_eventually hα (m + 1),
     AnalyticNumberTheory.AGP.carmichael_smooth_prod_eventually ha ha₁ hε] with y H B C
   intro T A P n G W hP hsmooth hG hGD hlo hhi hW hWmax N Φ l
