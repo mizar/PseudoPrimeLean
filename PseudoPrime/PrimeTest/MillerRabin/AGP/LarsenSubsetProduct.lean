@@ -2159,6 +2159,109 @@ theorem larsen_retained_count {ι : Type*} [DecidableEq ι] (Q R : Finset ι) (h
   have hk : (Q.card : ℝ) ≤ 2 * R.card := by linarith only [hd, hc, hN]
   exact ⟨by exact_mod_cast hc, hk, Nat.cast_pos.mp (by linarith only [hk, hN] : (0 : ℝ) < R.card)⟩
 
+/-- The natural low-band cutoff and principal scale satisfy the angle
+bounds once the retained count exceeds nine times the squared exponent. -/
+private theorem larsen_low_band_scales {N W : ℝ} {l : ℕ} (hl : 0 < l) (hW : 0 < W)
+    (hN : 9 * (l : ℝ) ^ 2 ≤ N) :
+    let x := 2 / (Real.sqrt N * W)
+    let t := 2 / ((l : ℝ) * W)
+    3 * x ≤ t ∧
+      ∀ w : ℝ, 0 ≤ w → w ≤ W →
+        t * |w| ≤ Real.pi / l ∧ t * |w / 2| < Real.pi / 2 := by
+  intro x t
+  have hl' : (0 : ℝ) < l := Nat.cast_pos.mpr hl
+  have hN₀ : 0 < N := (mul_pos (by norm_num only) (sq_pos_of_pos hl')).trans_le hN
+  have h3 : 3 * (l : ℝ) ≤ Real.sqrt N := by
+    apply (Real.le_sqrt (mul_nonneg (by norm_num only) hl'.le) hN₀.le).mpr
+    nlinarith only [hN]
+  have htW : t * W = 2 / (l : ℝ) := by
+    dsimp only [t]
+    rw [← div_div, div_mul_cancel₀ _ hW.ne']
+  refine ⟨?_, fun w hw hwW ↦ ?_⟩
+  · dsimp only [x, t]
+    rw [← mul_div_assoc]
+    apply (div_le_div_iff₀ (mul_pos (Real.sqrt_pos.mpr hN₀) hW) (mul_pos hl' hW)).mpr
+    nlinarith only [mul_le_mul_of_nonneg_right h3 hW.le]
+  · have htw : t * w ≤ 2 / (l : ℝ) :=
+      (mul_le_mul_of_nonneg_left hwW
+        (div_nonneg zero_le_two (mul_nonneg hl'.le hW.le))).trans_eq htW
+    have hlt : t * w < Real.pi := by
+      have hle : 2 / (l : ℝ) ≤ 2 := by
+        apply (div_le_iff₀ hl').mpr
+        have h₁ : 1 ≤ (l : ℝ) := Nat.one_le_cast.mpr hl
+        linarith only [h₁]
+      exact (htw.trans hle).trans_lt (by linarith only [Real.pi_gt_three])
+    rw [abs_of_nonneg hw, abs_of_nonneg (div_nonneg hw zero_le_two), ← mul_div_assoc]
+    exact ⟨htw.trans (div_le_div_of_nonneg_right (by linarith only [Real.pi_gt_three]) hl'.le),
+      div_lt_div_of_pos_right hlt zero_lt_two⟩
+
+/-- With the retained-count Gaussian scale and cutoff `2 / (l * W)`,
+the pruning-loss budget and endpoint log bounds supply the variance,
+center displacement, and low-band angle conditions. Given middle-band
+nonresonance and the scalar error bounds, the resulting count gives the
+claimed number of short product certificates. -/
+theorem larsen_scaled_short_certs {D k C m : ℕ} (Q : Finset ℕ) (g : ℕ → (ZMod D)ˣ)
+    (B : ℕ) (H : Subgroup (ZMod D)ˣ) (z : ℕ → H)
+    (hz : ∀ q, g q ∈ H → (z q : (ZMod D)ˣ) = g q)
+    (hg : ∀ q ∈ Q, ((g q : (ZMod D)ˣ) : ZMod D) = q)
+    (hH : ∀ K : Subgroup (ZMod D)ˣ,
+      K < H → B ≤ (@Finset.filter ℕ (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card)
+    {l : ℕ} (hl : 0 < l) (hexp : ∀ h : H, h ^ l = 1)
+    {A Φ M L W β : ℝ}
+    (hA : 0 < A) (hΦ : 1 < Φ) (hM : 0 < M) (hB : 2 * (l : ℝ) ^ 2 * Real.log M ≤ B)
+    (hL : 0 < L) (hw : ∀ p ∈ Q, L ≤ Real.log p ∧ Real.log p ≤ W)
+    (hW : W ≤ (5 / 4) * L) (hr : 1 / (2 * A) ≤ L)
+    (hβ₀ : 0 ≤ β) (hβ : β ≤ Real.sqrt Q.card * W / 36)
+    (hN : 18 * (l : ℝ) ^ 2 ≤ Q.card)
+    (hcert : ∀ U : Finset ℕ, U ⊆ Q → 2 ≤ U.card → (∏ q ∈ U, (q : ZMod D)) = 1 →
+      ShortProductCert D k C U) :
+    let R := @Finset.filter ℕ (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+    let x := 2 / (Real.sqrt R.card * W)
+    let t := 2 / ((l : ℝ) * W)
+    let b := (16 * A ^ 2 * Real.log Φ)⁻¹
+    let E := 8 * A / Real.sqrt Φ + 4 * A / Φ
+    letI : DecidableEq H := Classical.decEq _
+    let S := R.powerset.filter (fun U ↦ ∏ q ∈ U, z q = 1)
+    ((Q \ R).card : ℝ) ≤ Real.sqrt Q.card / 6 →
+      t ≤ 4 * A * Real.log Φ →
+      (∀ u ∈ Set.Icc (-(4 * A * Real.log Φ)) (4 * A * Real.log Φ) \ Set.Icc (-t) t,
+        let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+        let bad (q : ℕ) := ∃ j : ℤ, |u * Real.log q - (j : ℝ) * (2 * Real.pi / l)| < ε
+        let : DecidablePred bad := Classical.decPred _
+        2 * (Q.filter bad).card ≤ Q.card) →
+      b * x ^ 2 ≤ 1 / 100 →
+      (m : ℝ) ≤ (9 / 100 * x - E - (Nat.card H : ℝ) * (2 * t / M + E)) /
+          (((2 : ℝ) ^ R.card)⁻¹ * Real.sqrt (Real.pi / b) * Nat.card H) - (S.card : ℝ) * Φ⁻¹ →
+      ∃ F : Finset (Finset ℕ), m ≤ F.card ∧ (∀ U ∈ F, ShortProductCert D k C U) ∧
+        ∀ U ∈ F,
+          |Real.log (↑(∏ p ∈ U, p : ℕ) : ℝ) - (∑ p ∈ Q, Real.log p) / 2 - β| ≤ 1 / (2 * A) := by
+  intro R x t b E S hloss htT hhalf hbsmall hm
+  have hl₂ : (1 : ℝ) ≤ (l : ℝ) ^ 2 := one_le_pow₀ (Nat.one_le_cast.mpr hl)
+  have hcard' : (5 : ℝ) ≤ Q.card := by linarith only [hN, hl₂]
+  have hcard : 5 ≤ Q.card := Nat.ofNat_le_cast.mp hcard'
+  have hQ : 0 < Q.card := (by decide : 0 < 5).trans_le hcard
+  have hRQ : R ⊆ Q := @Finset.filter_subset ℕ (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+  obtain ⟨hcut, hkeep, hR⟩ := larsen_retained_count Q R hRQ hQ hloss
+  obtain ⟨p, hp⟩ := Finset.card_pos.mp hQ
+  have hW₀ : 0 < W := hL.trans_le ((hw p hp).1.trans (hw p hp).2)
+  have hx : 0 < x := div_pos zero_lt_two (mul_pos (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hR)) hW₀)
+  have hNR : 9 * (l : ℝ) ^ 2 ≤ R.card := by linarith only [hN, hkeep]
+  obtain ⟨hxt, hfreq⟩ := larsen_low_band_scales hl hW₀ hNR
+  have hf (q : ℕ) (hq : q ∈ Q) := hfreq (Real.log q) (hL.le.trans (hw q hq).1) (hw q hq).2
+  have hv : W / 2 ≤ L := by linarith only [hW, hL]
+  obtain ⟨hvlo, hvhi⟩ := larsen_scaled_variance R (fun q ↦ Real.log q) hW₀ hR
+    (fun q hq ↦ ⟨hv.trans (hw q (hRQ hq)).1, (hw q (hRQ hq)).2⟩)
+  have hc := larsen_scaled_center Q R (fun q ↦ Real.log q) hW₀ hR hkeep
+    (fun q hq ↦ ⟨hL.le.trans (hw q hq).1, (hw q hq).2⟩) hloss ((abs_of_nonneg hβ₀).symm ▸ hβ)
+  have hcenter :
+      x * |(∑ q ∈ R, Real.log q) / 2 -
+        ((∑ q ∈ R, Real.log q) / 2 + (β + (∑ q ∈ Q \ R, Real.log q) / 2))| ≤ 1 / 2 := by
+    rw [sub_add_eq_sub_sub, sub_self, zero_sub, abs_neg]
+    exact hc
+  exact larsen_pruned_short_certs Q g B H z hz hg hH hl hexp hA hΦ hM hB hx hxt htT
+    (fun q hq _ ↦ (hf q hq).1) (fun q hq _ ↦ (hf q hq).2) hhalf
+    hL hcard hw hW hr hβ₀ hcert hcut hvlo hvhi hcenter hbsmall hm
+
 /-- The binary logarithm of a group order is at most twice its natural
 logarithm. This bounds the number of pruning steps charged to the order. -/
 private theorem larsen_binary_log_le {m : ℕ} (hm : 0 < m) : (Nat.log 2 m : ℝ) ≤ 2 * Real.log m := by
