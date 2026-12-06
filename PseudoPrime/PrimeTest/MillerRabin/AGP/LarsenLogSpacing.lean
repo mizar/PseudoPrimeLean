@@ -13,6 +13,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenPrimeSupply
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.Linarith
 import Mathlib.NumberTheory.Harmonic.Bounds
@@ -973,6 +974,32 @@ def LarsenFormResonant (D R c d e : ℕ) (W ε : ℝ) (t : ℕ) : Prop :=
       |ω * Real.log (AnalyticNumberTheory.AGP.larsenForm D R c d t) - (j : ℝ)| ≤ ε ∧
       |ω * Real.log (AnalyticNumberTheory.AGP.larsenForm D R c e t) - (k : ℝ)| ≤ ε
 
+/-- A clean real-parameter progression gives a clean integer affine form
+at the same index. The two logarithm expressions agree by lifting casts. -/
+private theorem larsen_form_clean_convert {ι : Type*} (I : Finset ℕ) (pairs : Finset ι)
+    (D R c : ℕ) (d b : ι → ℕ) (W ε : ℝ) {B : ℝ} :
+    let src (t : ℕ) :=
+      ∀ p ∈ pairs, ¬LarsenResonant (2 * (R : ℝ) * d p) (2 * (R : ℝ) * b p) (2 * D) c W ε t
+    let clean (t : ℕ) := ∀ p ∈ pairs, ¬LarsenFormResonant D R c (d p) (b p) W ε t
+    let : DecidablePred src := Classical.decPred _
+    let : DecidablePred clean := Classical.decPred _
+    B ≤ ((I.filter src).card : ℝ) → B ≤ ((I.filter clean).card : ℝ) := by
+  intro src clean _ _ h
+  refine h.trans (Nat.cast_le.mpr (Finset.card_le_card ?_))
+  intro t ht
+  obtain ⟨htI, hclean⟩ := Finset.mem_filter.mp ht
+  apply Finset.mem_filter.mpr
+  refine ⟨htI, fun p hp hr ↦ hclean p hp ?_⟩
+  simpa only [LarsenFormResonant, LarsenResonant, larsen_form_real] using hr
+
+/-- A resonance at smaller frequency and error cutoffs is also a resonance
+at the common larger cutoffs. Use the contrapositive after choosing a prefix. -/
+theorem larsen_form_resonant_mono {D R c d b t : ℕ} {W W' ε ε' : ℝ}
+    (hW : W ≤ W') (hε : ε ≤ ε') :
+    LarsenFormResonant D R c d b W ε t → LarsenFormResonant D R c d b W' ε' t := by
+  rintro ⟨ω, j, k, hω, hj, hk, ha, hb⟩
+  exact ⟨ω, j, k, hω.trans hW, hj, hk, ha.trans hε, hb.trans hε⟩
+
 /-- Apply nonresonant supply to the affine forms in a Larsen sieve block.
 The quotient scale is the integer block length `U`, and the reciprocal
 spacing only depends on the two divisor parameters. -/
@@ -1044,16 +1071,7 @@ theorem larsen_sieve_nonresonant {ι : Type*} (N d₀ M : ℕ) {α γ : ℝ} (h�
       (heq.symm ▸ hsupply)
   dsimp only at h
   rw [heq] at h
-  refine h.trans (Nat.cast_le.mpr (Finset.card_le_card ?_))
-  intro t ht
-  let src (t : ℕ) :=
-    ∀ p ∈ pairs, ¬LarsenResonant (2 * (R : ℝ) * d p) (2 * (R : ℝ) * e p) (2 * D) c W ε t
-  obtain ⟨htI, hclean⟩ := (@Finset.mem_filter ℕ src (Classical.decPred src) I t).mp ht
-  let clean (t : ℕ) := ∀ p ∈ pairs, ¬LarsenFormResonant D R c (d p) (e p) W ε t
-  exact
-    (@Finset.mem_filter ℕ clean (Classical.decPred clean) I t).mpr
-      ⟨htI, fun p hp hr ↦
-        hclean p hp (by simpa only [LarsenFormResonant, LarsenResonant, larsen_form_real] using hr)⟩
+  exact larsen_form_clean_convert I pairs D R c d e W ε h
 
 /-- The Larsen sieve length is the natural ceiling of the exponential
 at exponent `y^s`; the paper uses `s = 2 + 2Δ`. -/
@@ -1250,6 +1268,176 @@ theorem larsen_rounded_window_eventually (w q m : ℕ) {s α : ℝ} (hs : 2 ≤ 
   have hlen' : Real.exp (3 * (α * (y / Real.log y))) ≤ (larsenSieveLength s y : ℝ) := by
     simpa only [mul_assoc] using hlen.1
   exact hwin hW (hlen'.trans hspan) hL₀ hL hQ
+
+/-- If the requested log-power in the final interval width exceeds two,
+choose the Gaussian, exponent, mode and error rates with positive slack
+for both the interval width and the common resonance window. -/
+theorem larsen_window_rates {α r : ℝ} (hα : 0 < α) (hα₁ : α ≤ 1) (hr : 2 < r) :
+    ∃ γ δ k e u : ℝ, 0 < γ ∧ γ ≤ 1 ∧ α / r < γ ∧ 0 < δ ∧ γ + δ < k ∧
+      k < e ∧ e + δ < α / 2 ∧ k + e < u := by
+  have hlo : α / r < α / 2 := div_lt_div_of_pos_left hα zero_lt_two hr
+  have hlo₀ : 0 < α / r := div_pos hα (zero_lt_two.trans hr)
+  let γ := (α / r + α / 2) / 2
+  let δ := (α / 2 - γ) / 4
+  let k := (γ + α / 2) / 2
+  let e := (k + α / 2 - δ) / 2
+  refine ⟨γ, δ, k, e, k + e + 1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    dsimp only [γ, δ, k, e] <;> linarith only [hlo, hlo₀, hα₁]
+
+/-- Dropping the denominator `2 * π` bounds the two quantities in the
+frequency units of the integer-mode test. -/
+private theorem larsen_normalized_window_le {A H N l W ε : ℝ}
+    (hA : 0 ≤ A) (hH : 0 ≤ H) (hl : 0 < l)
+    (hW : 4 * A * H * l ≤ W) (hε : 8 * Real.sqrt (H / N) * l ≤ ε) :
+    4 * A * H / (2 * Real.pi / l) ≤ W ∧
+      8 * Real.sqrt (H / N) / (2 * Real.pi / l) ≤ ε := by
+  have hπ : 1 ≤ 2 * Real.pi := by linarith only [Real.pi_gt_three]
+  rw [div_div_eq_mul_div, div_div_eq_mul_div]
+  exact ⟨(div_le_self (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hA) hH) hl.le)
+    hπ).trans hW,
+    (div_le_self (mul_nonneg (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)) hl.le)
+      hπ).trans hε⟩
+
+/-- A common resonance window works for every prefix containing at least
+half the nominal number of endpoints. The cutoff rate exceeds the sum of the
+Gaussian and exponent growth rates, and the width rate is below half the
+endpoint growth rate minus the exponent growth rate. The sieve length
+also pays for the error from the affine progression mesh. -/
+theorem larsen_exp_window_eventually {s α γ δ k e u : ℝ} (hs : 2 ≤ s)
+    (hγ : 0 ≤ γ) (hδ : 0 ≤ δ) (hk : γ + δ < k) (he : k < e)
+    (hdecay : e + δ < α / 2) (hmesh : k + e < u) (m d : ℕ) (hm : s + 1 ≤ (m : ℝ)) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let U := larsenSieveLength s y
+      let z := y / Real.log y
+      let W := Real.exp (((k + γ + δ) / 2) * z)
+      let E := Real.exp (-(e * z))
+      let ε := E / 4
+      let K : ℕ := ⌈W * y ^ d + ε⌉₊
+      0 ≤ W ∧ 0 ≤ ε ∧ ε ≤ 1 / 2 ∧ W * y ^ d + ε ≤ K ∧
+        (K : ℝ) ≤ Real.exp (k * z) ∧ Real.exp (u * z) ≤ (U : ℝ) ∧
+        (∀ D : ℕ, 0 < D → 2 * ε + W * (2 * (D : ℝ) * U)⁻¹ ≤ E) ∧
+        ∀ {l N H : ℝ}, 0 < l → l ≤ Real.exp (δ * z) →
+          Real.exp (α * z) / 2 ≤ N → 0 ≤ H → H ≤ 14 * y ^ d →
+          4 * Real.exp (γ * z) * H / (2 * Real.pi / l) ≤ W ∧
+            8 * Real.sqrt (H / N) / (2 * Real.pi / l) ≤ ε := by
+  let k₀ := (k + γ + δ) / 2
+  have hp : 0 < k := (add_nonneg hγ hδ).trans_lt hk
+  have he₀ : 0 < e := hp.trans he
+  have hgap₁ : 0 < k₀ - (γ + δ) := by dsimp only [k₀]; linarith only [hk]
+  have hgap₂ : 0 < k - k₀ := by dsimp only [k₀]; linarith only [hk]
+  have hgap₃ : 0 < u - (k₀ + e) := by dsimp only [k₀]; linarith only [hk, hmesh]
+  have hgap₄ : 0 < α - 2 * δ - 2 * e := by linarith only [hdecay]
+  filter_upwards [larsen_sieve_length_bounds (α := u) hs m hm,
+    larsen_pow_le_exp d hgap₁ (δ := 1 / 56) (by norm_num only),
+    larsen_pow_le_exp d hgap₂ (δ := 1 / 2) (by norm_num only),
+    larsen_pow_le_exp 0 hp (δ := 1 / 3) (by norm_num only),
+    larsen_pow_le_exp 0 hgap₃ (δ := 1 / 2) (by norm_num only),
+    larsen_pow_le_exp d hgap₄ (δ := 1 / 28672) (by norm_num only),
+    Filter.eventually_ge_atTop (2 : ℝ)] with y hlen h₁ h₂ h₃ h₄ h₅ hy
+  intro U z W E ε K
+  have hz₀ : 0 ≤ z := div_nonneg (zero_le_two.trans hy) (Real.log_nonneg (one_le_two.trans hy))
+  have hW₀ : 0 ≤ W := (Real.exp_pos _).le
+  have hE₀ : 0 ≤ E := (Real.exp_pos _).le
+  have hE₁ : E ≤ 1 := by
+    rw [← Real.exp_zero]
+    exact Real.exp_le_exp.mpr (neg_nonpos.mpr (mul_nonneg he₀.le hz₀))
+  have hε₀ : 0 ≤ ε := div_nonneg hE₀ (by norm_num only)
+  have hε₁ : ε ≤ 1 / 2 := by
+    change Real.exp (-(e * z)) / 4 ≤ _
+    linarith only [hE₁]
+  have hmode : W * y ^ d + ε ≤ (K : ℝ) := Nat.le_ceil _
+  have hU : Real.exp (u * z) ≤ (U : ℝ) := hlen.1
+  have hK : (K : ℝ) ≤ Real.exp (k * z) := by
+    have hmass : W * y ^ d ≤ Real.exp (k * z) / 2 := by
+      calc
+        _ ≤ W * ((1 / 2) * Real.exp ((k - k₀) * z)) := mul_le_mul_of_nonneg_left h₂ hW₀
+        _ = _ := by
+          change Real.exp (k₀ * z) * _ = _
+          rw [← mul_left_comm (1 / 2 : ℝ), ← Real.exp_add, ← add_mul, add_sub_cancel]
+          ring
+    have h₃' : 1 ≤ (1 / 3) * Real.exp (k * z) := by
+      simpa only [pow_zero] using h₃
+    exact (Nat.ceil_lt_add_one (add_nonneg
+      (mul_nonneg hW₀ (pow_nonneg (zero_le_two.trans hy) _)) hε₀)).le.trans
+        (by linarith only [hmass, h₃', hε₁])
+  refine ⟨hW₀, hε₀, hε₁, hmode, hK, hU, ?_, ?_⟩
+  · intro D hD
+    have hD' : (1 : ℝ) ≤ D := Nat.one_le_cast.mpr hD
+    have hspan : Real.exp (u * z) ≤ 2 * (D : ℝ) * U := hU.trans
+      (le_mul_of_one_le_left (Nat.cast_nonneg _) (by linarith only [hD']))
+    have hhalf : W * (2 * (D : ℝ) * U)⁻¹ ≤ E / 2 := by
+      rw [← div_eq_mul_inv]
+      calc
+        _ ≤ W / Real.exp (u * z) :=
+          div_le_div_of_nonneg_left hW₀ (Real.exp_pos _) hspan
+        _ = E * Real.exp (-((u - (k₀ + e)) * z)) := by
+          change Real.exp (k₀ * z) / Real.exp (u * z) = _
+          rw [← Real.exp_sub, ← Real.exp_add]
+          congr 1
+          ring
+        _ ≤ _ := by
+          rw [div_eq_mul_inv]
+          refine mul_le_mul_of_nonneg_left ?_ hE₀
+          rw [Real.exp_neg]
+          refine (inv_le_inv₀ (Real.exp_pos _) zero_lt_two).mpr ?_
+          have h : 1 ≤ (1 / 2) * Real.exp ((u - (k₀ + e)) * z) := by
+            simpa only [pow_zero] using h₄
+          linarith only [h]
+    change 2 * (E / 4) + _ ≤ E
+    linarith only [hhalf]
+  · intro l N H hl hlmax hN hH hHmax
+    have hN₀ : 0 < N := (half_pos (Real.exp_pos _)).trans_le hN
+    have hw' : 4 * Real.exp (γ * z) * H * l ≤ W := by
+      calc
+        _ ≤ 4 * Real.exp (γ * z) * (14 * y ^ d) * Real.exp (δ * z) :=
+          mul_le_mul
+            (mul_le_mul_of_nonneg_left hHmax (mul_nonneg (by norm_num only) (Real.exp_pos _).le))
+            hlmax hl.le (mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+              (mul_nonneg (by norm_num only) (pow_nonneg (zero_le_two.trans hy) _)))
+        _ = (56 * y ^ d) * Real.exp ((γ + δ) * z) := by rw [add_mul, Real.exp_add]; ring
+        _ ≤ (56 * ((1 / 56) * Real.exp ((k₀ - (γ + δ)) * z))) * Real.exp ((γ + δ) * z) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₁ (by norm_num only))
+            (Real.exp_pos _).le
+        _ = W := by
+          change _ = Real.exp (k₀ * z)
+          rw [← mul_assoc 56, show (56 : ℝ) * (1 / 56) = 1 by norm_num only, one_mul,
+            ← Real.exp_add, ← add_mul, sub_add_cancel]
+    have he' : 8 * Real.sqrt (H / N) * l ≤ ε := by
+      have hx : 0 ≤ H / N := div_nonneg hH hN₀.le
+      have hratio : H / N ≤ 28 * y ^ d * Real.exp (-(α * z)) := by
+        calc
+          _ ≤ (14 * y ^ d) / (Real.exp (α * z) / 2) :=
+            (div_le_div_of_nonneg_left hH (half_pos (Real.exp_pos _)) hN).trans
+              (div_le_div_of_nonneg_right hHmax (half_pos (Real.exp_pos _)).le)
+          _ = _ := by rw [div_div_eq_mul_div, Real.exp_neg, div_eq_mul_inv]; ring
+      have hl₂ : l ^ 2 ≤ Real.exp ((2 * δ) * z) := by
+        refine (pow_le_pow_left₀ hl.le hlmax _).trans_eq ?_
+        rw [← Real.exp_natCast_mul, Nat.cast_ofNat, mul_assoc]
+      apply (sq_le_sq₀ (mul_nonneg (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)) hl.le)
+        hε₀).mp
+      calc
+        _ = 64 * (H / N) * l ^ 2 := by
+          rw [mul_pow, mul_pow, Real.sq_sqrt hx]
+          norm_num only
+        _ ≤ 64 * (28 * y ^ d * Real.exp (-(α * z))) * Real.exp ((2 * δ) * z) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hratio (by norm_num only)) hl₂ (sq_nonneg _)
+            (mul_nonneg (by norm_num only)
+              (mul_nonneg (mul_nonneg (by norm_num only) (pow_nonneg (zero_le_two.trans hy) _))
+                (Real.exp_pos _).le))
+        _ = (1792 * y ^ d) * Real.exp (((2 * δ) - α) * z) := by
+          rw [sub_mul, Real.exp_sub, div_eq_mul_inv, ← Real.exp_neg]
+          ring
+        _ ≤ (1792 * ((1 / 28672) * Real.exp ((α - 2 * δ - 2 * e) * z))) *
+            Real.exp (((2 * δ) - α) * z) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₅ (by norm_num only))
+            (Real.exp_pos _).le
+        _ = ε ^ 2 := by
+          change _ = (Real.exp (-(e * z)) / 4) ^ 2
+          rw [div_pow, ← Real.exp_natCast_mul, Nat.cast_ofNat, ← mul_assoc 1792,
+            show (1792 : ℝ) * (1 / 28672) = 1 / 16 by norm_num only, mul_assoc, ← Real.exp_add]
+          rw [show (α - 2 * δ - 2 * e) * z + (2 * δ - α) * z = 2 * -(e * z) by ring]
+          ring
+    exact larsen_normalized_window_le (Real.exp_pos _).le hH hl hw' he'
 
 /-- A ceiling of the frequency times the log bound plus the window radius
 is an admissible integer mode cutoff. Its size stays polynomial. -/
@@ -1456,6 +1644,169 @@ theorem larsen_log_affine_eventually {s : ℝ} (hs : 2 ≤ s) (m : ℕ) (hm : s 
   refine (larsen_log_affine_bound hD hR hU).trans ?_
   rw [pow_succ]
   nlinarith only [hlog16, hlog4y, hD', hR', hlen.2.2, hyp, hmul, hy]
+
+/-- A single exponential window removes resonant indices from all pairs
+of a divisor block at a fixed residue. The sieve lower bound loses at
+most the stated factor, and the window works for every allowed prefix. -/
+theorem larsen_exp_sieve_supply {ι : Type*} (J M m : ℕ) {s α γ δ k e u ξ : ℝ} (hs : 2 ≤ s)
+    (hγ : 0 ≤ γ) (hδ : 0 ≤ δ) (hk : γ + δ < k) (he : k < e)
+    (hdecay : e + δ < α / 2) (hmesh : k + e < u) (hξ : 0 < ξ) (hm : s + 1 ≤ (m : ℝ)) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let U := larsenSieveLength s y
+      let z := y / Real.log y
+      let W := Real.exp (((k + γ + δ) / 2) * z)
+      let ε := Real.exp (-(e * z)) / 4
+      ∀ (I : Finset ℕ) (pairs : Finset ι) (P S : Finset ℕ) (c : ℕ) (d b : ι → ℕ),
+        let D := P.prod id
+        let R := S.prod id
+        pairs.card = J →
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+        (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+        c ≤ 2 * D →
+        (∀ p ∈ pairs, 0 < b p ∧ b p < d p ∧ d p ≤ D ∧ 1 ≤ Real.log ((d p : ℝ) / b p)) →
+        I ⊆ Finset.Ico U (2 * U) →
+        ξ * U / Real.log U ^ M ≤ I.card →
+        let clean (t : ℕ) := ∀ p ∈ pairs, ¬LarsenFormResonant D R c (d p) (b p) W ε t
+        let : DecidablePred clean := Classical.decPred _
+        ξ * U / (2 * y ^ (m * M)) ≤ ((I.filter clean).card : ℝ) := by
+  have hk₀ : 0 < k := (add_nonneg hγ hδ).trans_lt hk
+  have hu : 2 * k < u := by linarith only [he, hmesh]
+  filter_upwards [larsen_exp_window_eventually hs hγ hδ hk he hdecay hmesh m (m + 1) hm,
+    larsen_exp_modes_nonresonant (ι := ι) J (m + 1) (m * M) hk₀ hu he hξ,
+    larsen_log_affine_eventually hs m hm, larsen_sieve_length_bounds (α := u) hs m hm,
+    Filter.eventually_ge_atTop (2 : ℝ)] with y Hwindow Hfilter Hlog Hlen hy
+  intro U z W ε I pairs P S c d b D R hJ hP hS hc hp hI hsupply
+  let E := Real.exp (-(e * z))
+  let K : ℕ := ⌈W * y ^ (m + 1) + ε⌉₊
+  let A := Real.log (8 * (R : ℝ) * D ^ 2 * U + 1)
+  obtain ⟨hW, hε₀, hε, hmode, hK, hU, hwidth, _⟩ := Hwindow
+  have hD : 0 < D := Finset.prod_pos (fun p hpP ↦ (hP p hpP).1.pos)
+  have hR : 0 < R := Finset.prod_pos (fun p hpS ↦ (hS p hpS).1.pos)
+  have hD₁ : (1 : ℝ) ≤ D := Nat.one_le_cast.mpr hD
+  have hR₁ : (1 : ℝ) ≤ R := Nat.one_le_cast.mpr hR
+  have hU₀ : (0 : ℝ) < U := (Real.exp_pos _).trans_le hU
+  have hU₁ : (1 : ℝ) ≤ U := by exact_mod_cast (Nat.cast_pos.mp hU₀)
+  have hstep : 0 < 2 * (D : ℝ) := mul_pos zero_lt_two (Nat.cast_pos.mpr hD)
+  have hY : 1 ≤ 2 * (D : ℝ) * U := by
+    have h := mul_le_mul (show (1 : ℝ) ≤ 2 * D by linarith only [hD₁]) hU₁ zero_le_one hstep.le
+    simpa only [one_mul] using h
+  have hA : 0 ≤ A := Real.log_nonneg (le_add_of_nonneg_left
+    (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg R))
+      (sq_nonneg (D : ℝ))) hU₀.le))
+  have hAP : A ≤ y ^ (m + 1) := by
+    simpa only [A, D, R, U, Nat.cast_prod, id_eq] using Hlog P S hP hS
+  have hmode' : W * A + ε ≤ (K : ℝ) :=
+    (add_le_add (mul_le_mul_of_nonneg_left hAP hW) le_rfl).trans hmode
+  have hslopes (p : ι) (hmem : p ∈ pairs) :
+      1 ≤ 2 * (R : ℝ) * b p ∧ 2 * (R : ℝ) * b p < 2 * (R : ℝ) * d p := by
+    have hb₁ : (1 : ℝ) ≤ b p := Nat.one_le_cast.mpr (hp p hmem).1
+    have hR₂ : (1 : ℝ) ≤ 2 * R := by linarith only [hR₁]
+    exact ⟨one_le_mul_of_one_le_of_one_le hR₂ hb₁,
+      mul_lt_mul_of_pos_left (Nat.cast_lt.mpr (hp p hmem).2.1)
+        (mul_pos zero_lt_two (Nat.cast_pos.mpr hR))⟩
+  have hgap (p : ι) (hmem : p ∈ pairs) :
+      (Real.log ((2 * (R : ℝ) * d p) / (2 * (R : ℝ) * b p)))⁻¹ ≤ y ^ (m + 1) := by
+    rw [larsen_sieve_slope_ratio hR]
+    exact ((inv_le_one₀ (zero_lt_one.trans_le (hp p hmem).2.2.2)).mpr
+      (hp p hmem).2.2.2).trans (one_le_pow₀ (one_le_two.trans hy))
+  have heq : (2 * (D : ℝ) * U) / (2 * D) = U := mul_div_cancel_left₀ _ hstep.ne'
+  have hsup' : ξ * U / y ^ (m * M) ≤ I.card :=
+    larsen_sieve_supply_of_log Hlen.2.1 Hlen.2.2 (mul_nonneg hξ.le hU₀.le) hsupply
+  have h := Hfilter I pairs K (fun p ↦ 2 * (R : ℝ) * d p) (fun p ↦ 2 * (R : ℝ) * b p) hJ
+    hslopes hY hstep hW hε₀ hε hA hmode' hAP hgap hK (heq.symm ▸ hU) (hwidth D hD)
+    (show E ≤ Real.exp (-(e * z)) from le_rfl) (fun t ht ↦ larsen_sieve_lift_mem hc (hI ht))
+    (fun p hmem t ht ↦
+      ⟨larsen_sieve_log_bound hc (hp p hmem).2.2.1 (hI ht),
+        larsen_sieve_log_bound hc ((hp p hmem).2.1.le.trans (hp p hmem).2.2.1) (hI ht)⟩)
+    (heq.symm ▸ hsup')
+  dsimp only at h
+  rw [heq] at h
+  exact larsen_form_clean_convert I pairs D R c d b W ε h
+
+/-- The losses from residue selection, resonance removal and integer
+rounding are absorbed by the excess exponential rate of the divisor
+blocks. A single residue and sieve index then serve at least four times
+the nominal pair budget. -/
+theorem larsen_common_sieve_eventually {ι : Type*} {α β ξ : ℝ}
+    (hα : 0 < α) (hβ : α < β) (hξ : 0 < ξ) (d : ℕ) (sieve : ℝ → ℕ)
+    (hlen₀ : ∀ᶠ y : ℝ in Filter.atTop, Real.exp (β * (y / Real.log y)) ≤ (sieve y : ℝ)) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let z := y / Real.log y
+      let U := sieve y
+      let T := Real.exp (α * z)
+      ∀ (I : Finset ι) (G : ι → Finset ℕ) (F : ι → ℕ → Finset ℕ) (D : ℕ),
+        4 ≤ D → Real.exp (β * z) ≤ I.card →
+        (∀ i ∈ I, G i ⊆ Finset.range (2 * D) ∧ (D : ℝ) / 2 ≤ (G i).card) →
+        (∀ i ∈ I, ∀ c ∈ G i, F i c ⊆ Finset.Ico U (2 * U) ∧
+          ξ * U / (2 * y ^ d) ≤ (F i c).card) →
+        ∃ c < 2 * D, ∃ t ∈ Finset.Ico U (2 * U), ∃ J ⊆ I,
+          4 * ⌊T⌋₊ ≤ J.card ∧ ∀ i ∈ J, c ∈ G i ∧ t ∈ F i c := by
+  have hβ₀ := hα.trans hβ
+  filter_upwards [hlen₀,
+    larsen_pow_le_exp d hβ₀ (δ := ξ / 4) (div_pos hξ (by norm_num only)),
+    larsen_pow_le_exp d (sub_pos.mpr hβ) (δ := ξ / 128) (div_pos hξ (by norm_num only)),
+    Filter.eventually_ge_atTop (2 : ℝ)] with y hlen hpoly hgap hy
+  intro z U T I G F D hD hcount hG hF
+  let r : ℕ := ⌊(D : ℝ) / 2⌋₊
+  let q : ℝ := ξ * U / (2 * y ^ d)
+  let n : ℕ := ⌊q⌋₊
+  have hY : 0 < y ^ d := pow_pos (zero_lt_two.trans_le hy) _
+  have hU₀ : (0 : ℝ) < U := (Real.exp_pos _).trans_le hlen
+  have hU : 0 < U := Nat.cast_pos.mp hU₀
+  have hD₀ : (0 : ℝ) ≤ D := Nat.cast_nonneg _
+  have hq : 2 ≤ q := by
+    change (2 : ℝ) ≤ ξ * U / (2 * y ^ d)
+    apply (le_div_iff₀ (mul_pos zero_lt_two hY)).mpr
+    have h := hpoly.trans (mul_le_mul_of_nonneg_left hlen (div_nonneg hξ.le (by norm_num only)))
+    linarith only [h]
+  have hr : (D : ℝ) / 4 ≤ r := by
+    have h := Nat.lt_floor_add_one ((D : ℝ) / 2)
+    have hD' : (4 : ℝ) ≤ D := by exact_mod_cast hD
+    change (D : ℝ) / 4 ≤ (⌊(D : ℝ) / 2⌋₊ : ℝ)
+    linarith only [h, hD']
+  have hn : q / 2 ≤ n := by
+    have h := Nat.lt_floor_add_one q
+    change q / 2 ≤ (⌊q⌋₊ : ℝ)
+    linarith only [h, hq]
+  have hcoef : (128 * y ^ d) * T ≤ ξ * Real.exp (β * z) := by
+    calc
+      _ ≤ (128 * ((ξ / 128) * Real.exp ((β - α) * z))) * T :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hgap (by norm_num only))
+          (Real.exp_pos _).le
+      _ = _ := by
+        rw [← mul_assoc 128, mul_div_cancel₀ _ (by norm_num only : (128 : ℝ) ≠ 0)]
+        change (ξ * Real.exp ((β - α) * z)) * Real.exp (α * z) = _
+        rw [mul_assoc, ← Real.exp_add, ← add_mul, sub_add_cancel]
+  have hDq : 0 ≤ (D : ℝ) / 4 := div_nonneg hD₀ (by norm_num only)
+  have hsize : (Finset.range (2 * D)).card * (Finset.Ico U (2 * U)).card * (4 * ⌊T⌋₊) ≤
+      I.card * (r * n) := by
+    rw [Finset.card_range, Nat.card_Ico, two_mul U, Nat.add_sub_cancel]
+    have hc : (⌊T⌋₊ : ℝ) ≤ T := Nat.floor_le (Real.exp_pos _).le
+    have hm₀ : 0 ≤ (2 * (D : ℝ)) * U := mul_nonneg (mul_nonneg zero_le_two hD₀) hU₀.le
+    have hreal : (2 * (D : ℝ)) * U * (4 * (⌊T⌋₊ : ℝ)) ≤
+        (I.card : ℝ) * ((r : ℝ) * n) := by
+      calc
+        _ ≤ (2 * (D : ℝ)) * U * (4 * T) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hc (by norm_num only)) hm₀
+        _ ≤ Real.exp (β * z) * ((D : ℝ) / 4 * (q / 2)) := by
+          change _ ≤ Real.exp (β * z) * ((D : ℝ) / 4 * ((ξ * U / (2 * y ^ d)) / 2))
+          rw [div_div, ← mul_div_assoc _ (ξ * U), ← mul_div_assoc, le_div_iff₀
+            (mul_pos (mul_pos zero_lt_two hY) zero_lt_two)]
+          have ht := mul_le_mul_of_nonneg_right hcoef (mul_nonneg hD₀ hU₀.le)
+          linarith only [ht]
+        _ ≤ _ := mul_le_mul hcount
+          (mul_le_mul hr hn (half_pos (zero_lt_two.trans_le hq)).le (Nat.cast_nonneg r))
+          (mul_nonneg hDq (half_pos (zero_lt_two.trans_le hq)).le) (Nat.cast_nonneg _)
+    exact_mod_cast hreal
+  have hC : (Finset.range (2 * D)).Nonempty :=
+    ⟨0, Finset.mem_range.mpr (Nat.mul_pos (by decide) ((by decide : 0 < 4).trans_le hD))⟩
+  have hI : (Finset.Ico U (2 * U)).Nonempty :=
+    ⟨U, Finset.mem_Ico.mpr ⟨le_rfl, by rw [two_mul]; exact Nat.lt_add_of_pos_right hU⟩⟩
+  obtain ⟨c, hc, t, ht, J, hJI, hJ, hj⟩ :=
+    AnalyticNumberTheory.AGP.larsen_common_sieve_parameter I _ _ G F hC hI
+      (fun i hi ↦ ⟨(hG i hi).1, Nat.floor_le_of_le (hG i hi).2⟩)
+      (fun i hi c hc ↦ ⟨(hF i hi c hc).1, Nat.floor_le_of_le (hF i hi c hc).2⟩) hsize
+  exact ⟨c, Finset.mem_range.mp hc, t, ht, J, hJI, hJ, hj⟩
 
 /-- Take both auxiliary factors directly as products of primes up to `y`.
 The common logarithm bound used in the windowed supply theorem can then
