@@ -1934,6 +1934,141 @@ theorem larsen_window_width_eventually {s α γ r : ℝ} (hs : 2 ≤ s) (hα : 0
       mul_le_mul_of_nonneg_left (hDelta.trans (add_le_add le_rfl hRec)) hx.le
     _ = _ := by rw [mul_add, mul_one, div_eq_mul_inv]
 
+/-- Every possible product in the target interval has a double logarithm
+between one and the sieve scale plus its logarithmic correction. -/
+private theorem larsen_cutoff_loglog_bounds {s α r y X x : ℝ} (hs : 2 ≤ s)
+    (hr : 0 < r) (hy : 2 ≤ y) (hT : 60 ≤ Real.exp (α * (y / Real.log y)))
+    (hX : X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y))
+    (hx : x ∈ Set.Icc X (X + X / (Real.log X) ^ r)) :
+    1 ≤ Real.log (Real.log x) ∧
+      Real.log (Real.log x) ≤ α * (y / Real.log y) + s * Real.log y + Real.log 3 := by
+  let T := Real.exp (α * (y / Real.log y))
+  have hy₁ : 1 ≤ y := one_le_two.trans hy
+  have hy₀ := zero_lt_one.trans_le hy₁
+  have hT₁ : 1 ≤ T := (by norm_num only : (1 : ℝ) ≤ 60).trans hT
+  have hys : 1 ≤ y ^ s := Real.one_le_rpow hy₁ (zero_le_two.trans hs)
+  have hyT := one_le_mul_of_one_le_of_one_le hys hT₁
+  have hX₀ : 0 < X := (show 0 < larsenWindowLower s α y from Real.exp_pos _).trans_le hX.1
+  obtain ⟨hXlo, hXhi⟩ := larsen_window_log_scale hs hy hX
+  have hf : 1 ≤ (Real.log X) ^ r := Real.one_le_rpow (hT₁.trans hXlo) hr.le
+  have hx₂ : x ≤ 2 * X := hx.2.trans (by linarith only [div_le_self hX₀.le hf])
+  have hlo := hXlo.trans (Real.log_le_log hX₀ hx.1)
+  have hexp₁ : Real.exp 1 ≤ T := by linarith only [Real.exp_one_lt_d9, hT]
+  have hlow := Real.log_le_log (Real.exp_pos 1) (hexp₁.trans hlo)
+  have hhi := Real.log_le_log (hX₀.trans_le hx.1) hx₂
+  rw [Real.log_mul zero_lt_two.ne' hX₀.ne'] at hhi
+  have h₂ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+  have hu : Real.log x ≤ 3 * y ^ s * T := by
+    linarith only [hhi, hXhi, h₂, hyT]
+  refine ⟨by simpa only [Real.log_exp] using hlow, ?_⟩
+  have hlog₀ : 0 < Real.log x := (Real.exp_pos _).trans_le hlo
+  have hlog := Real.log_le_log hlog₀ hu
+  rw [Real.log_mul (mul_pos (by norm_num only) (Real.rpow_pos_of_pos hy₀ _)).ne'
+      (Real.exp_pos _).ne',
+    Real.log_mul (by norm_num only) (Real.rpow_pos_of_pos hy₀ _).ne', Real.log_rpow hy₀] at hlog
+  rw [Real.log_exp] at hlog
+  linarith only [hlog]
+
+/-- The logarithmic correction is eventually absorbed by any positive
+multiple of the scale `y / log y`, since `(log y)^2 = o(y)`. -/
+private theorem larsen_log_budget_eventually {s c : ℝ} (hs : 0 ≤ s) (hc : 0 < c) :
+    ∀ᶠ y : ℝ in Filter.atTop, s * Real.log y + Real.log 3 ≤ c * (y / Real.log y) := by
+  let δ := c / (s + 2)
+  have hδ : 0 < δ := div_pos hc (add_pos_of_nonneg_of_pos hs zero_lt_two)
+  have hbound := (isLittleO_log_rpow_atTop (by norm_num only : (0 : ℝ) < 1 / 2)).bound
+    (Real.sqrt_pos.mpr hδ)
+  filter_upwards [hbound, Filter.eventually_ge_atTop (max (Real.exp 1) 2)] with y hy hY
+  have hy₀ : 0 ≤ y := zero_le_two.trans ((le_max_right _ _).trans hY)
+  have hlog : 1 ≤ Real.log y := by
+    have h := Real.log_le_log (Real.exp_pos 1) ((le_max_left _ _).trans hY)
+    rwa [Real.log_exp] at h
+  have hl₀ := zero_le_one.trans hlog
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hl₀, ← Real.sqrt_eq_rpow,
+    abs_of_nonneg (Real.sqrt_nonneg y)] at hy
+  have hsq := pow_le_pow_left₀ hl₀ hy 2
+  rw [mul_pow, Real.sq_sqrt hδ.le, Real.sq_sqrt hy₀] at hsq
+  have hlog₀ : 0 < Real.log y := zero_lt_one.trans_le hlog
+  rw [← mul_div_assoc]
+  apply (le_div_iff₀ hlog₀).mpr
+  have h₃ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 3)
+  calc
+    _ ≤ (s + 2) * (Real.log y) ^ 2 := by
+      have h := mul_le_mul_of_nonneg_right h₃ hl₀
+      have h' := mul_le_mul_of_nonneg_right hlog hl₀
+      nlinarith only [h, h']
+    _ ≤ (s + 2) * (δ * y) := mul_le_mul_of_nonneg_left hsq (add_nonneg hs zero_le_two)
+    _ = _ := by
+      rw [← mul_assoc, mul_comm (s + 2),
+        div_mul_cancel₀ _ (add_pos_of_nonneg_of_pos hs zero_lt_two).ne']
+
+/-- The moving base cutoff fits below the integer budget `floor (κ * y)`
+for every number in each sufficiently large target window, provided
+`K * α < κ`. The strict margin also absorbs the rounding loss. -/
+theorem larsen_window_cutoff_eventually {s α r K κ : ℝ} (hs : 2 ≤ s)
+    (hα : 0 < α) (hr : 0 < r) (hK : 0 < K) (hcut : K * α < κ) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y),
+        ∀ x ∈ Set.Icc X (X + X / (Real.log X) ^ r),
+          K * Real.log (Real.log x) * Real.log (Real.log (Real.log x)) ≤ (⌊κ * y⌋₊ : ℝ) := by
+  let c := (α + κ / K) / 2
+  have hdiv : α < κ / K := (lt_div_iff₀ hK).mpr (by simpa only [mul_comm] using hcut)
+  have hαc : α < c := by dsimp only [c]; linarith only [hdiv]
+  have hgap : 0 < κ - K * c := by
+    have hc : c < κ / K := by dsimp only [c]; linarith only [hdiv]
+    exact sub_pos.mpr (by simpa only [mul_comm] using (lt_div_iff₀ hK).mp hc)
+  filter_upwards [larsen_log_budget_eventually (zero_le_two.trans hs) (sub_pos.mpr hαc),
+    larsen_pair_budget_eventually hα,
+    Filter.eventually_ge_atTop (max 2 (Real.exp c)),
+    Filter.eventually_ge_atTop (1 / (κ - K * c))] with y hbudget hT hy hygap
+  intro X hX x hx
+  let z := y / Real.log y
+  have hy₂ := (le_max_left _ _).trans hy
+  have hy₀ : 0 ≤ y := zero_le_two.trans hy₂
+  have hlog₀ := Real.log_pos (one_lt_two.trans_le hy₂)
+  have hc : c ≤ Real.log y := by
+    have h := Real.log_le_log (Real.exp_pos c) ((le_max_right _ _).trans hy)
+    rwa [Real.log_exp] at h
+  obtain ⟨hlo, hhi⟩ := larsen_cutoff_loglog_bounds hs hr hy₂ hT hX hx
+  have hxx : Real.log (Real.log x) ≤ c * z := by
+    dsimp only [z]
+    nlinarith only [hhi, hbudget]
+  have hcy : c * z ≤ y := by
+    dsimp only [z]
+    rw [← mul_div_assoc]
+    exact (div_le_iff₀ hlog₀).mpr ((mul_le_mul_of_nonneg_right hc hy₀).trans_eq (mul_comm _ _))
+  have hxxx := Real.log_le_log (zero_lt_one.trans_le hlo) (hxx.trans hcy)
+  have hycut : K * Real.log (Real.log x) * Real.log (Real.log (Real.log x)) ≤ K * c * y := by
+    calc
+      _ ≤ K * Real.log (Real.log x) * Real.log y :=
+        mul_le_mul_of_nonneg_left hxxx (mul_nonneg hK.le (zero_le_one.trans hlo))
+      _ ≤ K * (c * z) * Real.log y :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxx hK.le) hlog₀.le
+      _ = _ := by
+        rw [show K * (c * z) * Real.log y = K * c * (z * Real.log y) by ring]
+        dsimp only [z]
+        rw [div_mul_cancel₀ _ hlog₀.ne']
+  have hmargin := (div_le_iff₀ hgap).mp hygap
+  exact hycut.trans (by nlinarith only [hmargin, Nat.lt_floor_add_one (κ * y)])
+
+/-- An endpoint whose log is at least the log sieve length exceeds the
+integer base cutoff when the sieve parameter exceeds `κ`. -/
+theorem larsen_sieve_prime_gt_cutoff {s y κ : ℝ} (hs : 2 ≤ s) (hy : 2 ≤ y)
+    (hκ : 0 ≤ κ) (hyκ : κ < y)
+    {p : ℕ} (hp : 0 < p) (hlog : Real.log (larsenSieveLength s y) ≤ Real.log p) :
+    ⌊κ * y⌋₊ < p := by
+  have hy₁ : 1 ≤ y := one_le_two.trans hy
+  have hy₀ := zero_lt_one.trans_le hy₁
+  have hsquare : y ^ (2 : ℕ) ≤ y ^ s := by
+    rw [← Real.rpow_natCast, Nat.cast_ofNat]
+    exact Real.rpow_le_rpow_of_exponent_le hy₁ hs
+  have hsmall : κ * y < y ^ (2 : ℕ) := by
+    rw [pow_two]
+    exact mul_lt_mul_of_pos_right hyκ hy₀
+  apply (Nat.floor_lt (mul_nonneg hκ hy₀.le)).mpr
+  exact hsmall.trans_le (hsquare.trans ((larsen_sieve_log_bounds hy₀.le).1.trans
+    (hlog.trans ((Real.log_le_sub_one_of_pos (Nat.cast_pos.mpr hp)).trans
+      (sub_le_self _ zero_le_one)))))
+
 /-- The chosen prefix contains exactly twice as many endpoints as pairs.
 Rounding `T/4` upward preserves the lower bound `T/2` on its endpoint count. -/
 theorem larsen_prefix_pair_count (q : ℕ × Bool → ℕ) {T : ℝ} {n hi : ℕ}
@@ -2262,22 +2397,13 @@ theorem larsen_window_sieve_products {s α : ℝ} (hs : 2 ≤ s) (hα : 0 < α) 
   exact ⟨(AnalyticNumberTheory.AGP.larsen_form_shared_quotient (t := t) hcop hR).1,
     larsen_window_pair_products q hL hW le_rfl hT hr hX hq hlogs hsupply⟩
 
-/-- If the sieve supplies the local prime-product certificates in each
-sufficiently large Larsen window, then their Carmichael count and passing-base
-cutoff hold for every sufficiently large real target. The proof chooses the
-window after the target is given, using adjacent overlap and cofinality. -/
-theorem larsen_products_eventually {s α : ℝ} (hs : 2 ≤ s) (hα : 0 ≤ α) (hα₁ : α ≤ 1)
-    (right : ℝ → ℝ) (count cutoff : ℝ → ℕ)
+/-- A conclusion available in every sufficiently late rounded window holds
+for every sufficiently large real target by overlap and cofinality. -/
+private theorem larsen_eventually_of_windows {s α : ℝ} (hs : 2 ≤ s) (hα : 0 ≤ α) (hα₁ : α ≤ 1)
+    (P : ℝ → Prop)
     (hlocal : ∀ᶠ y : ℝ in Filter.atTop,
-      ∀ X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y),
-        ∃ D k : ℕ, Nat.Coprime k D ∧ ∃ F : Finset (Finset ℕ),
-          count X ≤ F.card ∧ (∀ S ∈ F, ShortProductCert D k (cutoff X) S) ∧
-          ∀ S ∈ F, X < ((∏ p ∈ S, p : ℕ) : ℝ) ∧
-            ((∏ p ∈ S, p : ℕ) : ℝ) < right X) :
-    ∀ᶠ X : ℝ in Filter.atTop, ∃ R : Finset ℕ,
-      count X ≤ R.card ∧ ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < right X ∧
-        Nat.IsCarmichael n ∧
-        ∀ a : ℕ, 0 < a → a ≤ cutoff X → StrongMillerRabinPass n (a : ZMod n) := by
+      ∀ X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y), P X) :
+    ∀ᶠ X : ℝ in Filter.atTop, P X := by
   obtain ⟨A, hA⟩ := Filter.eventually_atTop.mp (larsen_rounded_windows_overlap hs hα hα₁)
   obtain ⟨B, hB⟩ := Filter.eventually_atTop.mp hlocal
   let Y := max 1 (max A B)
@@ -2294,10 +2420,72 @@ theorem larsen_products_eventually {s α : ℝ} (hs : 2 ≤ s) (hα : 0 ≤ α) 
     have he := Real.exp_monotone hn
     rw [Real.exp_log (zero_lt_one.trans_le (le_max_right x 1))] at he
     exact ⟨n, (le_max_left x 1).trans he⟩
-  refine Filter.eventually_atTop.mpr ⟨lower 0,
-    short_interval_products_of_cover lower upper right count cutoff hoverlap hcofinal ?_⟩
-  intro n X hX
+  refine Filter.eventually_atTop.mpr ⟨lower 0, fun X hX ↦ ?_⟩
+  obtain ⟨n, hX⟩ := mem_overlapping_windows lower upper hX hoverlap hcofinal
   have hn : B ≤ Y + (n : ℝ) := ((le_max_right A B).trans (le_max_right 1 _)).trans (hle n)
   exact hB _ hn X hX
+
+/-- If the sieve supplies the local prime-product certificates in each
+sufficiently large Larsen window, then their Carmichael count and passing-base
+cutoff hold for every sufficiently large real target. The proof chooses the
+window after the target is given, using adjacent overlap and cofinality. -/
+theorem larsen_products_eventually {s α : ℝ} (hs : 2 ≤ s) (hα : 0 ≤ α) (hα₁ : α ≤ 1)
+    (right : ℝ → ℝ) (count cutoff : ℝ → ℕ)
+    (hlocal : ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y),
+        ∃ D k : ℕ, Nat.Coprime k D ∧ ∃ F : Finset (Finset ℕ),
+          count X ≤ F.card ∧ (∀ S ∈ F, ShortProductCert D k (cutoff X) S) ∧
+          ∀ S ∈ F, X < ((∏ p ∈ S, p : ℕ) : ℝ) ∧
+            ((∏ p ∈ S, p : ℕ) : ℝ) < right X) :
+    ∀ᶠ X : ℝ in Filter.atTop, ∃ R : Finset ℕ,
+      count X ≤ R.card ∧ ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < right X ∧
+        Nat.IsCarmichael n ∧
+        ∀ a : ℕ, 0 < a → a ≤ cutoff X → StrongMillerRabinPass n (a : ZMod n) := by
+  apply larsen_eventually_of_windows hs hα hα₁
+  filter_upwards [hlocal] with y hy
+  intro X hX
+  obtain ⟨D, k, hcop, F, hcard, hcert, hwindow⟩ := hy X hX
+  obtain ⟨R, hR, hvalues⟩ := short_interval_products hcop F hcert hwindow
+  exact ⟨R, hR.symm ▸ hcard, hvalues⟩
+
+/-- Local prime-product certificates imply the asymptotic Miller–Rabin
+count with width `X / (log X)^(1/p)` and the cutoff
+`K * log (log n) * log (log (log n))` on each generated product. The
+local input uses the integer sieve cutoff and Gaussian window width.
+The covering argument supplies the result for every sufficiently large target. -/
+theorem larsen_mr_bounds_of_local {s α γ p K κ : ℝ} (hs : 2 ≤ s) (hsp : s < p)
+    (hα : 0 < α) (hα₁ : α ≤ 1) (hγ : α * p⁻¹ < γ) (hK : 0 < K) (hKα : K * α < κ)
+    (hlocal : ∀ᶠ y : ℝ in Filter.atTop,
+      let T := Real.exp (α * (y / Real.log y))
+      let A := Real.exp (γ * (y / Real.log y))
+      ∀ X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y),
+        ∃ D k : ℕ, k.Coprime D ∧ ∃ F : Finset (Finset ℕ),
+          ⌊Real.exp (Real.log 2 * T / 8)⌋₊ ≤ F.card ∧
+          (∀ S ∈ F, ShortProductCert D k ⌊κ * y⌋₊ S) ∧
+          ∀ S ∈ F, X < ((∏ q ∈ S, q : ℕ) : ℝ) ∧
+            ((∏ q ∈ S, q : ℕ) : ℝ) < X * Real.exp (2 / A)) :
+    ∀ᶠ X : ℝ in Filter.atTop, ∃ R : Finset ℕ,
+      Real.exp (Real.log X / Real.log (Real.log X) ^ p) ≤ (R.card : ℝ) ∧
+        ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < X + X / (Real.log X) ^ p⁻¹ ∧
+          Nat.IsCarmichael n ∧
+          ∀ a : ℕ, 0 < a →
+            (a : ℝ) ≤ K * Real.log (Real.log n) * Real.log (Real.log (Real.log n)) →
+            StrongMillerRabinPass n (a : ZMod n) := by
+  have hp := zero_lt_two.trans_le (hs.trans hsp.le)
+  have hr : 0 < p⁻¹ := inv_pos.mpr hp
+  apply larsen_eventually_of_windows hs hα.le hα₁
+  filter_upwards [hlocal, larsen_window_count_eventually hs hα hsp,
+    larsen_window_width_eventually hs hα hr hγ, larsen_window_cutoff_eventually hs hα hr hK hKα]
+    with y hy hcount hwidth hcut
+  intro X hX
+  obtain ⟨D, k, hcop, F, hF, hcert, hinterval⟩ := hy X hX
+  obtain ⟨R, hR, hproducts⟩ := short_interval_products hcop F hcert hinterval
+  have hceil : ⌈Real.exp (Real.log X / Real.log (Real.log X) ^ p)⌉₊ ≤ R.card :=
+    (Nat.le_floor (hcount X hX).2).trans (hF.trans_eq hR.symm)
+  refine ⟨R, (Nat.le_ceil _).trans (Nat.cast_le.mpr hceil), fun n hn ↦ ?_⟩
+  obtain ⟨hlo, hhi, hcarm, hpasses⟩ := hproducts n hn
+  have hu := hhi.trans_le (hwidth X hX)
+  exact ⟨hlo, hu, hcarm, fun a ha h ↦ hpasses a ha
+    (Nat.cast_le.mp (h.trans (hcut X hX n ⟨hlo.le, hu.le⟩)))⟩
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP

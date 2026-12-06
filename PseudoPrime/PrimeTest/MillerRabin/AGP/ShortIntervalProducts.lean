@@ -252,7 +252,7 @@ theorem short_interval_products {D k B : ℕ} {X U : ℝ} (hcop : Nat.Coprime k 
 
 /-- Overlapping consecutive parameter windows cover every point above the
 first left endpoint once their right endpoints are cofinal. -/
-private theorem mem_overlapping_windows (lower upper : ℕ → ℝ) {X : ℝ}
+theorem mem_overlapping_windows (lower upper : ℕ → ℝ) {X : ℝ}
     (hX : lower 0 ≤ X) (hoverlap : ∀ n, lower (n + 1) ≤ upper n)
     (hcofinal : ∀ x, ∃ n, x ≤ upper n) :
     ∃ n, X ∈ Set.Icc (lower n) (upper n) := by
