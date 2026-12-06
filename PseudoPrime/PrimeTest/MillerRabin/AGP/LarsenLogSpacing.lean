@@ -10,7 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Order.Interval.Finset.Nat
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenResonance
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
-import PseudoPrime.AnalyticNumberTheory.AGP.SeedModulus
+import PseudoPrime.AnalyticNumberTheory.AGP.LarsenPrimeSupply
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
