@@ -1420,6 +1420,13 @@ theorem larsen_sieve_resonant_half {ι : Type*} (I : Finset ι) (D R : ℕ) (c d
   simpa only [ite_true, Bool.false_eq_true, ite_false] using
     larsen_form_pair_separated hβ hW hδ (hclean i hi) j k hj hk
 
+/-- An injective endpoint map produces two distinct values per index. -/
+private theorem larsen_pair_endpoints_card {ι : Type*} (I : Finset ι) (endpoint : ι × Bool → ℕ)
+    (hinj : (↑(I ×ˢ (Finset.univ : Finset Bool)) : Set (ι × Bool)).InjOn endpoint) :
+    ((I ×ˢ (Finset.univ : Finset Bool)).image endpoint).card = 2 * I.card := by
+  rw [Finset.card_image_of_injOn hinj, Finset.card_product, Finset.card_univ, Fintype.card_bool,
+    Nat.mul_comm]
+
 /-- An injective selection of endpoint divisors gives exactly two distinct
 affine values per selected sieve pair. This supplies the cardinality needed
 when applying the resonance half-count to the image of the pairs. -/
@@ -1433,8 +1440,7 @@ theorem larsen_sieve_endpoints_card {ι : Type*} (I : Finset ι) {D R : ℕ} (c 
     (pairs.image endpoint).card = 2 * I.card := by
   dsimp only
   have h := AnalyticNumberTheory.AGP.larsen_forms_injOn c d t hR hd hc hi
-  rw [Finset.card_image_of_injOn h, Finset.card_product, Finset.card_univ, Fintype.card_bool,
-    Nat.mul_comm]
+  exact larsen_pair_endpoints_card I _ h
 
 /-- A frequency band `Ω` and a positive lower bound `B` for the lattice
 spacing give one normalized exclusion test for the entire band. Each
@@ -1679,6 +1685,24 @@ noncomputable def larsenWindowLower (s α y : ℝ) : ℝ :=
 /-- The upper endpoint of the Larsen target interval for sieve parameter `y`. -/
 noncomputable def larsenWindowUpper (s α y : ℝ) : ℝ :=
   Real.exp ((11 / 12) * Real.log (larsenSieveLength s y) * Real.exp (α * (y / Real.log y)))
+
+/-- The chosen prefix contains exactly twice as many endpoints as pairs.
+Rounding `T/4` upward preserves the lower bound `T/2` on its endpoint count. -/
+theorem larsen_prefix_pair_count (q : ℕ × Bool → ℕ) {T : ℝ} {n hi : ℕ}
+    (hlo : ⌈T / 4⌉₊ ≤ n) (hn : n ≤ hi)
+    (hinj : (↑(Finset.range hi ×ˢ (Finset.univ : Finset Bool)) : Set (ℕ × Bool)).InjOn q) :
+    let Q := (Finset.range n ×ˢ (Finset.univ : Finset Bool)).image q
+    Q.card = 2 * n ∧ T / 2 ≤ (Q.card : ℝ) := by
+  intro Q
+  have hsub := Finset.product_subset_product (Finset.range_mono hn)
+    (Finset.Subset.refl (Finset.univ : Finset Bool))
+  have hcard : Q.card = 2 * n := by
+    simpa only [Finset.card_range] using
+      larsen_pair_endpoints_card (Finset.range n) q (hinj.mono hsub)
+  have hceil : T / 4 ≤ (n : ℝ) := (Nat.le_ceil _).trans (Nat.cast_le.mpr hlo)
+  refine ⟨hcard, ?_⟩
+  rw [hcard, Nat.cast_mul, Nat.cast_ofNat]
+  linarith only [hceil]
 
 /-- A bounded step gives a prefix below the target within one step, by
 induction on the upper prefix length. -/

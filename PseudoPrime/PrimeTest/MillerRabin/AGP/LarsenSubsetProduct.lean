@@ -2024,6 +2024,75 @@ theorem larsen_short_certs_of_count {D k B m : ℕ} (Q R : Finset ℕ) (hRQ : R 
       (hcert A (hAR.trans hRQ))
   exact ⟨F, hcount, fun A hA ↦ (hresult A hA).1, fun A hA ↦ (hresult A hA).2⟩
 
+/-- Five endpoint logs at least `L` make the half sum exceed the
+single-endpoint upper bound plus the radius when `r ≤ L` and `β ≥ 0`. -/
+private theorem larsen_center_gt_of_card (Q : Finset ℕ) {L W r β : ℝ}
+    (hL : 0 < L) (hcard : 5 ≤ Q.card) (hlog : ∀ p ∈ Q, L ≤ Real.log p)
+    (hW : W ≤ (5 / 4) * L) (hr : r ≤ L) (hβ : 0 ≤ β) :
+    W + r < (∑ p ∈ Q, Real.log p) / 2 + β := by
+  have hC : (5 : ℝ) ≤ Q.card := Nat.ofNat_le_cast.mpr hcard
+  have hsum : (Q.card : ℝ) * L ≤ ∑ p ∈ Q, Real.log p := by
+    simpa only [Finset.sum_const, nsmul_eq_mul] using (Finset.sum_le_sum hlog)
+  have ht := mul_le_mul_of_nonneg_right hC hL.le
+  linarith only [hL, hsum, ht, hW, hr, hβ]
+
+/-- Turn the pruned Gaussian lower count into a family of short product
+certificates at the original center shifted by `β`. Five endpoints with
+comparable positive logs guarantee that every counted subset contains at
+least two primes. The arithmetic constructor supplies the remaining
+Miller–Rabin certificate fields for such subsets. -/
+theorem larsen_pruned_short_certs {D k C m : ℕ} (Q : Finset ℕ) (g : ℕ → (ZMod D)ˣ)
+    (B : ℕ) (H : Subgroup (ZMod D)ˣ) (z : ℕ → H)
+    (hz : ∀ q, g q ∈ H → (z q : (ZMod D)ˣ) = g q)
+    (hg : ∀ q ∈ Q, ((g q : (ZMod D)ˣ) : ZMod D) = q)
+    (hH : ∀ K : Subgroup (ZMod D)ˣ,
+      K < H → B ≤ (@Finset.filter ℕ (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card)
+    {l : ℕ} (hl : 0 < l) (hexp : ∀ h : H, h ^ l = 1) {A Φ x t M L W β : ℝ}
+    (hA : 0 < A) (hΦ : 1 < Φ) (hM : 0 < M) (hB : 2 * (l : ℝ) ^ 2 * Real.log M ≤ B) (hx : 0 < x)
+    (hxt : 3 * x ≤ t) (htT : t ≤ 4 * A * Real.log Φ)
+    (hshift : ∀ q ∈ Q, g q ∈ H → t * |Real.log q| ≤ Real.pi / l)
+    (hangle : ∀ q ∈ Q, g q ∈ H → t * |Real.log q / 2| < Real.pi / 2)
+    (hhalf :
+      ∀ u ∈ Set.Icc (-(4 * A * Real.log Φ)) (4 * A * Real.log Φ) \ Set.Icc (-t) t,
+        let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+        let bad (q : ℕ) := ∃ j : ℤ, |u * Real.log q - (j : ℝ) * (2 * Real.pi / l)| < ε
+        let : DecidablePred bad := Classical.decPred _
+        2 * (Q.filter bad).card ≤ Q.card)
+    (hL : 0 < L) (hcard : 5 ≤ Q.card) (hw : ∀ p ∈ Q, L ≤ Real.log p ∧ Real.log p ≤ W)
+    (hW : W ≤ (5 / 4) * L) (hr : 1 / (2 * A) ≤ L) (hβ : 0 ≤ β)
+    (hcert : ∀ U : Finset ℕ, U ⊆ Q → 2 ≤ U.card → (∏ q ∈ U, (q : ZMod D)) = 1 →
+      ShortProductCert D k C U) :
+    let R := @Finset.filter ℕ (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+    let b := (16 * A ^ 2 * Real.log Φ)⁻¹
+    let E := 8 * A / Real.sqrt Φ + 4 * A / Φ
+    let center := (∑ q ∈ R, Real.log q) / 2 + (β + (∑ q ∈ Q \ R, Real.log q) / 2)
+    letI : DecidableEq H := Classical.decEq _
+    let S := R.powerset.filter (fun U ↦ ∏ q ∈ U, z q = 1)
+    6 * (Q \ R).card ≤ Q.card →
+      1 ≤ x ^ 2 * (∑ q ∈ R, (Real.log q) ^ 2) →
+      x ^ 2 * (∑ q ∈ R, (Real.log q) ^ 2) ≤ 4 →
+      x * |(∑ q ∈ R, Real.log q) / 2 - center| ≤ 1 / 2 →
+      b * x ^ 2 ≤ 1 / 100 →
+      (m : ℝ) ≤ (9 / 100 * x - E - (Nat.card H : ℝ) * (2 * t / M + E)) /
+          (((2 : ℝ) ^ R.card)⁻¹ * Real.sqrt (Real.pi / b) * Nat.card H) - (S.card : ℝ) * Φ⁻¹ →
+      ∃ F : Finset (Finset ℕ), m ≤ F.card ∧ (∀ U ∈ F, ShortProductCert D k C U) ∧
+        ∀ U ∈ F,
+          |Real.log (↑(∏ p ∈ U, p : ℕ) : ℝ) - (∑ p ∈ Q, Real.log p) / 2 - β| ≤ 1 / (2 * A) := by
+  intro R b E center S hcut hvar' hvar hcenter hbsmall hm
+  let : DecidablePred (fun q ↦ g q ∈ H) := Classical.decPred _
+  have hQ : 0 < Q.card := (by decide : 0 < 5).trans_le hcard
+  have hRQ : R ⊆ Q := Finset.filter_subset _ _
+  have hzq (q : ℕ) (hq : q ∈ R) : ((z q : (ZMod D)ˣ) : ZMod D) = q :=
+    (congrArg (fun a : (ZMod D)ˣ ↦ (a : ZMod D)) (hz q (Finset.mem_filter.mp hq).2)).trans
+      (hg q (hRQ hq))
+  obtain ⟨p, hp⟩ := Finset.card_pos.mp hQ
+  have hW₀ : 0 ≤ W := (hL.le.trans (hw p hp).1).trans (hw p hp).2
+  have hlarge := larsen_center_gt_of_card Q hL hcard (fun p hp ↦ (hw p hp).1) hW hr hβ
+  have hc := larsen_pruned_local_count Q g B H z hz hQ hH (fun q ↦ Real.log q) hl hexp
+    hA hΦ hM hB hx hxt htT hshift hangle hhalf hcut hvar' hvar hcenter hbsmall
+  apply larsen_short_certs_of_count Q R hRQ H z hzq hW₀ (fun p hp ↦ (hw p hp).2) hlarge hcert
+  exact Nat.cast_le.mp (hm.trans hc)
+
 /-- The frequency scale from the retained count and the original maximum
 weight puts the scaled sum of squares between one and four. -/
 theorem larsen_scaled_variance {ι : Type*} (R : Finset ι) (weight : ι → ℝ) {W : ℝ} (hW : 0 < W)
