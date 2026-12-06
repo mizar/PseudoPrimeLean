@@ -1341,6 +1341,22 @@ theorem larsen_sieve_resonant_half {ι : Type*} (I : Finset ι) (D R : ℕ) (c d
   simpa only [ite_true, Bool.false_eq_true, ite_false] using
     larsen_form_pair_separated hβ hW hδ (hclean i hi) j k hj hk
 
+/-- An injective selection of endpoint divisors gives exactly two distinct
+affine values per selected sieve pair. This supplies the cardinality needed
+when applying the resonance half-count to the image of the pairs. -/
+theorem larsen_sieve_endpoints_card {ι : Type*} (I : Finset ι) {D R : ℕ} (c d t : ι × Bool → ℕ)
+    (hR : (2 * R).Coprime D)
+    (hd : ∀ i ∈ I ×ˢ (Finset.univ : Finset Bool), d i ∣ D)
+    (hc : ∀ i ∈ I ×ˢ (Finset.univ : Finset Bool), (c i).Coprime D)
+    (hi : ((I ×ˢ (Finset.univ : Finset Bool) : Finset _) : Set _).InjOn d) :
+    let pairs := I ×ˢ (Finset.univ : Finset Bool)
+    let endpoint := fun i ↦ AnalyticNumberTheory.AGP.larsenForm D R (c i) (d i) (t i)
+    (pairs.image endpoint).card = 2 * I.card := by
+  dsimp only
+  have h := AnalyticNumberTheory.AGP.larsen_forms_injOn c d t hR hd hc hi
+  rw [Finset.card_image_of_injOn h, Finset.card_product, Finset.card_univ, Fintype.card_bool,
+    Nat.mul_comm]
+
 /-- A frequency band `Ω` and a positive lower bound `B` for the lattice
 spacing give one normalized exclusion test for the entire band. Each
 frequency and spacing in the band then satisfies the half-count. -/
@@ -1403,5 +1419,53 @@ theorem larsen_sieve_fourier_decay {ι : Type*} (I : Finset ι) (D R : ℕ) (c d
     larsen_sieve_band_half I D R c d e t h₀ hB hβ hl' hN hband hΩ hbound hclean hinj hsize
   exact
     larsen_fourier_prod_decay _ phase hl (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)) hhalf
+
+/-- Distinct endpoint divisors of `D` give Fourier decay in terms of the number
+of selected pairs. The same coprimality condition that preserves the divisors
+ensures that their affine values still give two endpoints per pair. -/
+theorem larsen_pair_fourier_decay {ι : Type*} (I : Finset ι) {D R H : ℕ} (c d e t : ι → ℕ)
+    (phase : ℕ → ℤ) {q₀ l : ℕ} {ω Ω N Φ : ℝ} (h₀ : 1 < q₀) (hl : 0 < l) (hN : 0 < N)
+    (hband : 2 / ((l : ℝ) * Real.log q₀) ≤ |ω|) (hΩ : |ω| ≤ Ω)
+    (hbound : 64 * (l : ℝ) ^ 2 * Real.log Φ ≤ N)
+    (hclean : ∀ i ∈ I, ¬LarsenFormResonant D R (c i) (d i) (e i) (Ω / (2 * Real.pi / l))
+      ((8 * Real.sqrt (Real.log Φ / N)) / (2 * Real.pi / l)) (t i))
+    (hR : (2 * R).Coprime D) :
+    let pairs := I ×ˢ (Finset.univ : Finset Bool)
+    let divisor (ib : ι × Bool) := if ib.2 then e ib.1 else d ib.1
+    let endpoint (ib : ι × Bool) :=
+      AnalyticNumberTheory.AGP.larsenForm D R (c ib.1) (divisor ib) (t ib.1)
+    (∀ i ∈ pairs, divisor i ∣ D) →
+      (∀ i ∈ pairs, (c i.1).Coprime D) →
+      (↑pairs : Set (ι × Bool)).InjOn divisor →
+      (∀ i ∈ pairs, 1 ≤ divisor i ∧ divisor i ≤ R * H) →
+      (∀ i ∈ I, H ≤ 2 * D * t i + c i ∧ 2 * D * t i + c i ≤ 2 * H) →
+      q₀ ∈ pairs.image endpoint →
+        let ε := 8 * Real.sqrt (Real.log Φ / N)
+        ‖∏ q ∈ pairs.image endpoint,
+            (1 + Complex.exp
+              ((↑(ω * Real.log q + (phase q : ℝ) * (2 * Real.pi / l)) : ℂ) * Complex.I)) / 2‖ ≤
+          Real.exp (-((↑(2 * I.card) : ℝ) * ε ^ 2 / (4 * Real.pi ^ 2))) := by
+  dsimp only
+  intro hd hc hinj hdsize hparam hq₀
+  obtain ⟨ib, hib, rfl⟩ := Finset.mem_image.mp hq₀
+  have hi := (Finset.mem_product.mp hib).1
+  have size (i : ι) (hi' : i ∈ I) (b : Bool) :
+      0 < AnalyticNumberTheory.AGP.larsenForm D R (c i) (if b then e i else d i) (t i) ∧
+        AnalyticNumberTheory.AGP.larsenForm D R (c ib.1)
+          (if ib.2 then e ib.1 else d ib.1) (t ib.1) ≤
+          AnalyticNumberTheory.AGP.larsenForm D R (c i) (if b then e i else d i) (t i) ^ 2 := by
+    have hb : (i, b) ∈ I ×ˢ (Finset.univ : Finset Bool) :=
+      Finset.mem_product.mpr ⟨hi', Finset.mem_univ b⟩
+    exact ⟨Nat.succ_pos _, AnalyticNumberTheory.AGP.larsen_form_le_other_sq
+      (hdsize ib hib).2 (hdsize (i, b) hb).1 (hparam ib.1 hi).2 (hparam i hi').1⟩
+  have h := AnalyticNumberTheory.AGP.larsen_forms_injOn (ι := ι × Bool) (fun ib ↦ c ib.1)
+    (fun ib ↦ if ib.2 then e ib.1 else d ib.1) (fun ib ↦ t ib.1) hR hd hc hinj
+  have hc' := larsen_sieve_endpoints_card I (fun ib ↦ c ib.1)
+    (fun ib ↦ if ib.2 then e ib.1 else d ib.1) (fun ib ↦ t ib.1) hR hd hc hinj
+  have hdecay :=
+    larsen_sieve_fourier_decay I D R c d e t phase h₀ hl hN hband hΩ hbound hclean h size
+  dsimp only at hc' hdecay
+  rw [hc'] at hdecay
+  exact hdecay
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP

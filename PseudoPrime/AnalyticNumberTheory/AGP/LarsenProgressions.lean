@@ -173,6 +173,43 @@ theorem larsen_form_shared_quotient {D R c t : ℕ} (hc : c.Coprime D) (hR : (2 
   rw [larsenForm]
   ring
 
+/-- Recover a divisor of `D` from the corresponding affine value. The common
+quotient is coprime to `D`, so taking the gcd removes its contribution. -/
+theorem larsen_form_gcd_sub_one {D R c d t : ℕ} (hd : d ∣ D)
+    (hc : c.Coprime D) (hR : (2 * R).Coprime D) :
+    (larsenForm D R c d t - 1).gcd D = d := by
+  obtain ⟨hk, h⟩ := larsen_form_shared_quotient (t := t) hc hR
+  rw [h d, Nat.add_sub_cancel, hk.gcd_mul_right_cancel, Nat.gcd_eq_left hd]
+
+/-- Distinct selected divisors give distinct affine values, even when the
+residue and sieve parameter vary. This retains the size of a set of endpoints. -/
+theorem larsen_forms_injOn {ι : Type*} {S : Set ι} {D R : ℕ} (c d t : ι → ℕ)
+    (hR : (2 * R).Coprime D) (hd : ∀ i ∈ S, d i ∣ D)
+    (hc : ∀ i ∈ S, (c i).Coprime D) (hi : S.InjOn d) :
+    S.InjOn (fun i ↦ larsenForm D R (c i) (d i) (t i)) := by
+  intro i hiS j hjS hij
+  apply hi hiS hjS
+  have h := congrArg (fun q : ℕ ↦ (q - 1).gcd D) hij
+  exact (larsen_form_gcd_sub_one (t := t i) (hd i hiS) (hc i hiS) hR).symm.trans
+    (h.trans (larsen_form_gcd_sub_one (t := t j) (hd j hjS) (hc j hjS) hR))
+
+/-- If the sieve parameters lie between `H` and `2 * H` and the larger
+endpoint uses a divisor at most `R * H`, its affine value is at most the
+square of the other endpoint's value. This supplies the zero-mode size bound. -/
+theorem larsen_form_le_other_sq {D R H c₁ c₂ d₁ d₂ t₁ t₂ : ℕ} (hd₁ : d₁ ≤ R * H)
+    (hd₂ : 1 ≤ d₂) (h₁ : 2 * D * t₁ + c₁ ≤ 2 * H) (h₂ : H ≤ 2 * D * t₂ + c₂) :
+    larsenForm D R c₁ d₁ t₁ ≤ larsenForm D R c₂ d₂ t₂ ^ 2 := by
+  have hlo : 2 * R * H ≤ 2 * R * d₂ * (2 * D * t₂ + c₂) := by
+    simpa only [Nat.mul_one] using Nat.mul_le_mul (Nat.mul_le_mul_left (2 * R) hd₂) h₂
+  have hhi := Nat.mul_le_mul (Nat.mul_le_mul_left (2 * R) hd₁) h₁
+  have hs : 2 * R * (R * H) * (2 * H) = (2 * R * H) ^ 2 := by ring
+  rw [hs] at hhi
+  rw [larsenForm, larsenForm]
+  exact (Nat.add_le_add_right hhi 1).trans
+    (Nat.le_trans (by
+      rw [show (2 * R * H + 1) ^ 2 = (2 * R * H) ^ 2 + 1 + 2 * (2 * R * H) by ring]
+      exact Nat.le_add_right _ _) (Nat.pow_le_pow_left (Nat.add_le_add_right hlo 1) 2))
+
 /-- The progression block is admissible at every prime. At primes dividing
 `D` use the constant-term condition. At primes dividing `2R` all forms
 are one, and otherwise choose the parameter with `2*D*t+c = 0` modulo the prime. -/
