@@ -140,4 +140,244 @@ theorem refined_correlation_decay_of_prefix
     have h : (refinedSplineVariation : ℝ) ≤ 2040000000000000 := by exact_mod_cast hV'
     linarith only [h]
 
+/-- Telescope the differences of a nondecreasing integer sequence over a grid interval.
+The absolute height sum is bounded by twice the number of cells times the larger endpoint norm. -/
+private theorem cell_abs_of_mono {f : ℕ → ℤ} {i n : ℕ}
+    (h : MonotoneOn f (Set.Icc i (i + n))) :
+    (∑ j ∈ Finset.range n, |f (i + j + 1) - f (i + j)|) = |f (i + n) - f i| ∧
+    (∑ j ∈ Finset.range n, (|f (i + j)| + |f (i + j + 1)|)) ≤
+      2 * (n : ℤ) * max |f i| |f (i + n)| := by
+  constructor
+  · have he (j : ℕ) (hj : j ∈ Finset.range n) :
+        |f (i + j + 1) - f (i + j)| =
+          f (i + j + 1) - f (i + j) := by
+      have h₁ := Nat.le_add_right i j
+      have h₂ := Nat.add_le_add_left (Nat.succ_le_of_lt (Finset.mem_range.mp hj)) i
+      exact abs_of_nonneg (sub_nonneg.mpr
+        (h ⟨h₁, (Nat.le_succ _).trans h₂⟩ ⟨h₁.trans (Nat.le_succ _), h₂⟩ (Nat.le_succ _)))
+    rw [Finset.sum_congr rfl he]
+    rw [abs_of_nonneg (sub_nonneg.mpr
+      (h ⟨le_rfl, Nat.le_add_right _ _⟩ ⟨Nat.le_add_right _ _, le_rfl⟩ (Nat.le_add_right _ _)))]
+    simpa only [Nat.add_assoc, Nat.add_zero] using
+      Finset.sum_range_sub (fun j ↦ f (i + j)) n
+  · have hb (j : ℕ) (hj : j ≤ n) :
+        |f (i + j)| ≤ max |f i| |f (i + n)| :=
+      abs_le_max_abs_abs (h ⟨le_rfl, Nat.le_add_right _ _⟩
+        ⟨Nat.le_add_right _ _, Nat.add_le_add_left hj _⟩ (Nat.le_add_right _ _))
+        (h ⟨Nat.le_add_right _ _, Nat.add_le_add_left hj _⟩
+          ⟨Nat.le_add_right _ _, le_rfl⟩ (Nat.add_le_add_left hj _))
+    let M := max |f i| |f (i + n)|
+    calc
+      _ ≤ ∑ _ ∈ Finset.range n, (M + M) := by
+        apply Finset.sum_le_sum
+        intro j hj
+        have hj' := Nat.succ_le_of_lt (Finset.mem_range.mp hj)
+        exact add_le_add (hb j ((Nat.le_succ _).trans hj')) (hb (j + 1) hj')
+      _ = 2 * (n : ℤ) * M := by
+        simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+        ring
+
+/-- On a monotone or antitone interval, the variation is the absolute endpoint change.
+The same two endpoint heights also bound the sum of all absolute heights in the block. -/
+theorem refined_abs_block_of_ordered {i n : ℕ}
+    (h : MonotoneOn refinedSplineSample (Set.Icc i (i + n)) ∨
+      AntitoneOn refinedSplineSample (Set.Icc i (i + n))) :
+    let p := refinedAbsBlock i (refinedSplineSample i) n
+    p.1 = |refinedSplineSample (i + n) - refinedSplineSample i| ∧
+      p.2.1 ≤ 2 * (n : ℤ) * max |refinedSplineSample i| |refinedSplineSample (i + n)| := by
+  rw [refined_abs_block_eq]
+  dsimp only
+  rcases h with h | h
+  · exact cell_abs_of_mono h
+  · have hn : MonotoneOn (fun j ↦ -refinedSplineSample j) (Set.Icc i (i + n)) :=
+      h.neg
+    have he (a b : ℤ) : -a - -b = -(a - b) := by ring
+    simpa only [he, abs_neg] using cell_abs_of_mono hn
+
+
+
+/-- Rounding to within half a unit preserves order for a fixed positive denominator.
+If an integer pair reversed the order, the two error bounds would force the inputs to agree. -/
+private theorem rounded_quotient_mono {d : ℕ} (hd : 0 < d) :
+    Monotone (fun n : ℤ ↦ refinedRoundQuotient n d) := by
+  intro a b hab
+  have hdQ : (0 : ℚ) < d := Nat.cast_pos.mpr hd
+  have h : (a : ℚ) / d ≤ (b : ℚ) / d :=
+    div_le_div_of_nonneg_right (Int.cast_le.mpr hab) hdQ.le
+  change refinedRoundQuotient a d ≤ refinedRoundQuotient b d
+  by_contra! hbad
+  have he := (abs_le.mp (refined_round_error_le a hd)).2
+  have hf := (abs_le.mp (refined_round_error_le b hd)).1
+  have hg : (refinedRoundQuotient b d : ℚ) + 1 ≤ (refinedRoundQuotient a d : ℚ) := by
+    exact_mod_cast Int.add_one_le_iff.mpr hbad
+  have heq : (a : ℚ) / d = (b : ℚ) / d := le_antisymm h (by linarith only [he, hf, hg])
+  have hab' : a = b := by
+    have hc := congrArg (· * (d : ℚ)) heq
+    rw [div_mul_cancel₀ _ hdQ.ne', div_mul_cancel₀ _ hdQ.ne'] at hc
+    exact_mod_cast hc
+  exact hbad.ne (congrArg (fun n : ℤ ↦ refinedRoundQuotient n d) hab'.symm)
+
+/-- Comparing unrounded values at two interior cubic indices compares their rounded samples. -/
+private theorem refined_cubic_sample_le {i j : ℕ} (hi : 0 < i) (hj : 0 < j)
+    (hi' : i ≤ 66560) (hj' : j ≤ 66560) (h : refinedCubicValue i ≤ refinedCubicValue j) :
+    refinedSplineSample i ≤ refinedSplineSample j := by
+  have hN : refinedCubicNumerator i ≤ refinedCubicNumerator j := by
+    unfold refinedCubicValue at h
+    have hd : (0 : ℚ) < ((6 * 256 ^ 3 : ℕ) : ℚ) :=
+      Nat.cast_pos.mpr (by decide)
+    exact_mod_cast (div_le_div_iff_of_pos_right hd).mp h
+  have hSi : ¬ 289280 ≤ i := not_le.mpr (hi'.trans_lt (by decide))
+  have hSj : ¬ 289280 ≤ j := not_le.mpr (hj'.trans_lt (by decide))
+  simp only [refinedSplineSample, hi.ne', hj.ne', hSi, hSj, or_self, ite_false, hi', hj',
+    ite_true, refinedCubicSample]
+  exact rounded_quotient_mono (by decide) hN
+
+
+/-- The middle cumulative cubic Bernstein weight is nondecreasing on the unit interval. -/
+private theorem cubic_middle_weight_mono {s t : ℚ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ 1) :
+    3 * s ^ 2 - 2 * s ^ 3 ≤ 3 * t ^ 2 - 2 * t ^ 3 := by
+  have ht₀ := hs.trans hst
+  have hs₁ := hst.trans ht
+  have h : 0 ≤ 3 * (s + t) - 2 * (s ^ 2 + s * t + t ^ 2) := by
+    nlinarith only [mul_nonneg hs (sub_nonneg.mpr hs₁), mul_nonneg ht₀ (sub_nonneg.mpr ht),
+      mul_nonneg hs (sub_nonneg.mpr ht), mul_nonneg ht₀ (sub_nonneg.mpr hs₁)]
+  nlinarith only [mul_nonneg (sub_nonneg.mpr hst) h]
+
+/-- Increasing Bernstein controls give an increasing blend by the cumulative weight formula. -/
+private theorem cubic_blend_ordered {r : ℚ × ℚ × ℚ × ℚ} {s t : ℚ}
+    (hr : r.1 ≤ r.2.1 ∧ r.2.1 ≤ r.2.2.1 ∧ r.2.2.1 ≤ r.2.2.2)
+    (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ 1) :
+    cubicRationalBlend r s ≤ cubicRationalBlend r t := by
+  have decomp (x : ℚ) : cubicRationalBlend r x =
+      r.1 + (r.2.1 - r.1) * (1 - (1 - x) ^ 3) +
+        (r.2.2.1 - r.2.1) * (3 * x ^ 2 - 2 * x ^ 3) + (r.2.2.2 - r.2.2.1) * x ^ 3 := by
+    unfold cubicRationalBlend
+    ring
+  rw [decomp s, decomp t]
+  have hfirst := sub_le_sub_left
+    (pow_le_pow_left₀ (sub_nonneg.mpr ht) (sub_le_sub_left hst 1) 3) (1 : ℚ)
+  exact add_le_add (add_le_add (add_le_add (le_refl r.1)
+    (mul_le_mul_of_nonneg_left hfirst (sub_nonneg.mpr hr.1)))
+    (mul_le_mul_of_nonneg_left (cubic_middle_weight_mono hs hst ht) (sub_nonneg.mpr hr.2.1)))
+    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs hst 3) (sub_nonneg.mpr hr.2.2))
+
+/-- Negate the controls to obtain a decreasing blend from decreasing controls. -/
+private theorem cubic_blend_ordered_rev {r : ℚ × ℚ × ℚ × ℚ} {s t : ℚ}
+    (hr : r.2.1 ≤ r.1 ∧ r.2.2.1 ≤ r.2.1 ∧ r.2.2.2 ≤ r.2.2.1)
+    (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ 1) :
+    cubicRationalBlend r t ≤ cubicRationalBlend r s := by
+  let r' := (-r.1, -r.2.1, -r.2.2.1, -r.2.2.2)
+  have h : cubicRationalBlend r' s ≤ cubicRationalBlend r' t :=
+    cubic_blend_ordered ⟨neg_le_neg hr.1, neg_le_neg hr.2.1, neg_le_neg hr.2.2⟩ hs hst ht
+  have he (x : ℚ) : cubicRationalBlend r' x = -cubicRationalBlend r x := by
+    unfold cubicRationalBlend r'
+    dsimp only
+    ring
+  rw [he s, he t] at h
+  exact neg_le_neg_iff.mp h
+
+/-- Ordered Bernstein controls determine the direction of monotonicity of their cubic piece. -/
+private theorem refined_cubic_piece_ordered {k : ℕ} {u v : ℚ} (huv : u < v)
+    (h : let r := refinedCubicControls k u v
+      (r.1 ≤ r.2.1 ∧ r.2.1 ≤ r.2.2.1 ∧ r.2.2.1 ≤ r.2.2.2) ∨
+      (r.2.1 ≤ r.1 ∧ r.2.2.1 ≤ r.2.1 ∧ r.2.2.2 ≤ r.2.2.1)) :
+    MonotoneOn (refinedCubicPiece k) (Set.Icc u v) ∨
+      AntitoneOn (refinedCubicPiece k) (Set.Icc u v) := by
+  let q (x : ℚ) := (x - u) / (v - u)
+  have hp := sub_pos.mpr huv
+  have he (x : ℚ) : cubicRationalBlend (refinedCubicControls k u v) (q x) =
+      refinedCubicPiece k x := by
+    rw [refined_cubic_controls_eq]
+    dsimp only [q]
+    rw [div_mul_cancel₀ _ hp.ne', add_comm u, sub_add_cancel]
+  have h0 {x : ℚ} (hx : x ∈ Set.Icc u v) : 0 ≤ q x :=
+    div_nonneg (sub_nonneg.mpr hx.1) hp.le
+  have h1 {x : ℚ} (hx : x ∈ Set.Icc u v) : q x ≤ 1 :=
+    (div_le_one hp).mpr (sub_le_sub_right hx.2 _)
+  have hm : Monotone q := fun _ _ hxy ↦
+    div_le_div_of_nonneg_right (sub_le_sub_right hxy _) hp.le
+  rcases h with h | h
+  · exact Or.inl (fun x hx y hy hxy ↦ he x ▸ he y ▸ cubic_blend_ordered h (h0 hx) (hm hxy) (h1 hy))
+  · exact Or.inr (fun x hx y hy hxy ↦ he x ▸ he y ▸
+      cubic_blend_ordered_rev h (h0 hx) (hm hxy) (h1 hy))
+
+
+/-- The half-grid coordinate of sample index `i` measured in knot units of piece `k`. -/
+private def cubicCoord (k i : ℕ) : ℚ :=
+  (2 * (i : ℚ) - 1) / 256 - k
+
+/-- Increasing the integer index increases the local coordinate for any fixed piece. -/
+private theorem cubic_coord_strictMono (k : ℕ) : StrictMono (cubicCoord k) := by
+  intro i j hij
+  have h : (i : ℚ) < (j : ℚ) := Nat.cast_lt.mpr hij
+  unfold cubicCoord
+  linarith only [h]
+
+/-- The selected spline piece index is nondecreasing along the grid and then remains capped. -/
+private theorem cubic_piece_index_mono : Monotone refinedCubicPieceIndex := by
+  intro i j h
+  unfold refinedCubicPieceIndex
+  exact min_le_min (Nat.sub_le_sub_right (Nat.div_le_div_right (Nat.add_le_add_right h _)) _) le_rfl
+
+/-- If both endpoints select the same cubic piece and its Bernstein controls are ordered,
+then the rounded samples are monotone or antitone throughout the index interval. -/
+private theorem refined_cubic_samples_ordered {i n k : ℕ}
+    (hi : 0 < i) (hn : 0 < n) (hend : i + n ≤ 66560)
+    (hleft : refinedCubicPieceIndex i = k) (hright : refinedCubicPieceIndex (i + n) = k)
+    (h : let r := refinedCubicControls k (cubicCoord k i) (cubicCoord k (i + n))
+      (r.1 ≤ r.2.1 ∧ r.2.1 ≤ r.2.2.1 ∧ r.2.2.1 ≤ r.2.2.2) ∨
+      (r.2.1 ≤ r.1 ∧ r.2.2.1 ≤ r.2.1 ∧ r.2.2.2 ≤ r.2.2.1)) :
+    MonotoneOn refinedSplineSample (Set.Icc i (i + n)) ∨
+      AntitoneOn refinedSplineSample (Set.Icc i (i + n)) := by
+  have hm := (cubic_coord_strictMono k).monotone
+  have hmap {j : ℕ} (hj : j ∈ Set.Icc i (i + n)) :
+      cubicCoord k j ∈ Set.Icc (cubicCoord k i) (cubicCoord k (i + n)) :=
+    ⟨hm hj.1, hm hj.2⟩
+  have he {j : ℕ} (hj : j ∈ Set.Icc i (i + n)) :
+      refinedCubicValue j = refinedCubicPiece k (cubicCoord k j) := by
+    have hidx := le_antisymm ((cubic_piece_index_mono hj.2).trans_eq hright)
+      (hleft.symm.trans_le (cubic_piece_index_mono hj.1))
+    rw [refined_cubic_value_eq_piece, hidx]
+    rfl
+  have hle {j l : ℕ} (hj : j ∈ Set.Icc i (i + n)) (hl : l ∈ Set.Icc i (i + n))
+      (hc : refinedCubicPiece k (cubicCoord k j) ≤ refinedCubicPiece k (cubicCoord k l)) :
+      refinedSplineSample j ≤ refinedSplineSample l :=
+    refined_cubic_sample_le (hi.trans_le hj.1) (hi.trans_le hl.1) (hj.2.trans hend)
+      (hl.2.trans hend) ((he hj).trans_le (hc.trans_eq (he hl).symm))
+  rcases refined_cubic_piece_ordered ((cubic_coord_strictMono k) (Nat.lt_add_of_pos_right hn)) h
+    with h | h
+  · exact Or.inl fun _ hj _ hl hjl ↦ hle hj hl (h (hmap hj) (hmap hl) (hm hjl))
+  · exact Or.inr fun _ hj _ hl hjl ↦ hle hl hj (h (hmap hj) (hmap hl) (hm hjl))
+
+/-- In an interior grid block belonging to one cubic piece, ordered Bernstein controls
+certify the exact variation and bound the absolute height sum using just the endpoint heights. -/
+theorem refined_abs_cubic_controls {i n k : ℕ}
+    (hi : 0 < i) (hn : 0 < n) (hend : i + n ≤ 66560)
+    (hleft : refinedCubicPieceIndex i = k) (hright : refinedCubicPieceIndex (i + n) = k)
+    (h : let r := refinedCubicControls k ((2 * (i : ℚ) - 1) / 256 - k)
+            ((2 * ((i + n : ℕ) : ℚ) - 1) / 256 - k)
+      (r.1 ≤ r.2.1 ∧ r.2.1 ≤ r.2.2.1 ∧ r.2.2.1 ≤ r.2.2.2) ∨
+      (r.2.1 ≤ r.1 ∧ r.2.2.1 ≤ r.2.1 ∧ r.2.2.2 ≤ r.2.2.1)) :
+    let p := refinedAbsBlock i (refinedSplineSample i) n
+    p.1 = |refinedSplineSample (i + n) - refinedSplineSample i| ∧
+      p.2.1 ≤ 2 * (n : ℤ) * max |refinedSplineSample i| |refinedSplineSample (i + n)| := by
+  exact refined_abs_block_of_ordered (refined_cubic_samples_ordered hi hn hend hleft hright h)
+
+
+/-- Add variation and absolute height bounds for adjacent blocks starting at the actual samples.
+The terminal height of the first block supplies the starting height for the second. -/
+theorem refined_abs_bounds_append {i m n : ℕ} {v₁ s₁ v₂ s₂ : ℤ}
+    (h₁ : let p := refinedAbsBlock i (refinedSplineSample i) m
+      p.1 ≤ v₁ ∧ p.2.1 ≤ s₁)
+    (h₂ : let p := refinedAbsBlock (i + m) (refinedSplineSample (i + m)) n
+      p.1 ≤ v₂ ∧ p.2.1 ≤ s₂) :
+    let p := refinedAbsBlock i (refinedSplineSample i) (m + n)
+    p.1 ≤ v₁ + v₂ ∧ p.2.1 ≤ s₁ + s₂ := by
+  have hend : (refinedAbsBlock i (refinedSplineSample i) m).2.2 = refinedSplineSample (i + m) :=
+    congrArg (fun p : ℤ × ℤ × ℤ ↦ p.2.2) (refined_abs_block_eq i m)
+  rw [refined_abs_block_append]
+  dsimp only at h₁ h₂ ⊢
+  rw [hend]
+  exact ⟨add_le_add h₁.1 h₂.1, add_le_add h₁.2 h₂.2⟩
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
