@@ -1194,6 +1194,77 @@ private theorem larsen_log_affine_bound {D R U : ℝ} (hD : 1 ≤ D) (hR : 1 ≤
     Real.log_mul (mul_ne_zero h16.ne' hR₀.ne') (pow_ne_zero _ hD₀.ne'),
     Real.log_mul h16.ne' hR₀.ne', Real.log_pow, Nat.cast_ofNat]
 
+/-- Every positive-coefficient sieve form at index `t ≥ U` has logarithm
+at least `log U`, since its value is at least `t`. -/
+private theorem larsen_form_log_ge {D R U c d t : ℕ}
+    (hD : 0 < D) (hR : 0 < R) (hU : 0 < U) (hd : 0 < d) (ht : U ≤ t) :
+    Real.log U ≤ Real.log (AnalyticNumberTheory.AGP.larsenForm D R c d t) := by
+  apply Real.log_le_log (Nat.cast_pos.mpr hU)
+  apply Nat.cast_le.mpr
+  have h₁ : t ≤ 2 * D * t + c :=
+    (Nat.le_mul_of_pos_left t (Nat.mul_pos (by decide) hD)).trans (Nat.le_add_right _ _)
+  have h₂ : 2 * D * t + c ≤ 2 * R * d * (2 * D * t + c) + 1 :=
+    (Nat.le_mul_of_pos_left _ (Nat.mul_pos (Nat.mul_pos (by decide) hR) hd)).trans
+      (Nat.le_add_right _ _)
+  exact ht.trans (h₁.trans h₂)
+
+/-- The Chebyshev bounds for the auxiliary products absorb the affine
+logarithmic excess into a quarter of the log sieve length for `y ≥ 64`. -/
+private theorem larsen_excess_le_log {s y D R : ℝ} (hs : 2 ≤ s) (hy : 64 ≤ y)
+    (hD : Real.log D ≤ Real.log 4 * y) (hR : Real.log R ≤ Real.log 4 * y) :
+    Real.log 16 + Real.log R + 2 * Real.log D + Real.log (larsenSieveLength s y) ≤
+      (5 / 4) * Real.log (larsenSieveLength s y) := by
+  have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 64).trans hy
+  have hy₀ : 0 ≤ y := zero_le_one.trans hy₁
+  have hy2 : y ^ (2 : ℕ) ≤ Real.log (larsenSieveLength s y) := by
+    rw [← Real.rpow_natCast]
+    exact
+      (Real.rpow_le_rpow_of_exponent_le hy₁ (by simpa only [Nat.cast_ofNat] using hs)).trans
+        (larsen_sieve_log_bounds hy₀).1
+  have hlog4 := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 4)
+  have hlog16 := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 16)
+  have hDY := mul_le_mul_of_nonneg_right hlog4 hy₀
+  have hquad := mul_le_mul_of_nonneg_right hy hy₀
+  nlinarith only [hD, hR, hDY, hlog16, hy, hy2, hquad]
+
+/-- For `s ≥ 2` and `y ≥ 64`, each valid sieve form has log between
+`log U` and `(5/4) * log U`, where `U` is the rounded sieve length. Both
+auxiliary moduli are products of distinct primes at most `y`. -/
+theorem larsen_sieve_form_log_range {s y : ℝ} (hs : 2 ≤ s) (hy : 64 ≤ y) (P S : Finset ℕ)
+    (hP : ∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) (hS : ∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) :
+    let D : ℕ := ∏ p ∈ P, p
+    let R : ℕ := ∏ p ∈ S, p
+    let U := larsenSieveLength s y
+    ∀ {c d t : ℕ}, c ≤ 2 * D → 0 < d → d ≤ D → t ∈ Finset.Ico U (2 * U) →
+      Real.log U ≤ Real.log (AnalyticNumberTheory.AGP.larsenForm D R c d t) ∧
+        Real.log (AnalyticNumberTheory.AGP.larsenForm D R c d t) ≤ (5 / 4) * Real.log U := by
+  intro D R U c d t hc hd hdD ht
+  have hD : 0 < D := Finset.prod_pos (fun p hp ↦ (hP p hp).1.pos)
+  have hR : 0 < R := Finset.prod_pos (fun p hp ↦ (hS p hp).1.pos)
+  have hU : 0 < U := Nat.cast_pos.mp ((Real.exp_pos (y ^ s)).trans_le (Nat.le_ceil _))
+  have hy₀ : 0 ≤ y := (by norm_num only : (0 : ℝ) ≤ 64).trans hy
+  have hcap := larsen_log_affine_bound (Nat.one_le_cast.mpr hD) (Nat.one_le_cast.mpr hR)
+    (Nat.one_le_cast.mpr hU)
+  have hlogD : Real.log D ≤ Real.log 4 * y := by
+    rw [show (D : ℝ) = ∏ p ∈ P, (p : ℝ) from Nat.cast_prod id P]
+    exact larsen_log_prime_product P hy₀ hP
+  have hlogR : Real.log R ≤ Real.log 4 * y := by
+    rw [show (R : ℝ) = ∏ p ∈ S, (p : ℝ) from Nat.cast_prod id S]
+    exact larsen_log_prime_product S hy₀ hS
+  refine ⟨larsen_form_log_ge hD hR hU hd (Finset.mem_Ico.mp ht).1, ?_⟩
+  simp only [AnalyticNumberTheory.AGP.larsenForm, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
+    Nat.cast_one]
+  exact (le_abs_self _).trans
+    ((larsen_sieve_log_bound hc hdD ht).trans (hcap.trans (larsen_excess_le_log hs hy hlogD hlogR)))
+
+/-- The lower bound on the rounded pair budget holds for every sufficiently
+large sieve parameter as soon as its exponential coefficient is positive. -/
+theorem larsen_pair_budget_eventually {α : ℝ} (hα : 0 < α) :
+    ∀ᶠ y : ℝ in Filter.atTop, 60 ≤ Real.exp (α * (y / Real.log y)) := by
+  filter_upwards [larsen_pow_le_exp 0 hα (show (0 : ℝ) < 1 / 60 by norm_num only)] with y hy
+  rw [pow_zero] at hy
+  linarith only [hy]
+
 /-- For the rounded Larsen length and auxiliary products of primes up to
 `y`, the common affine-form logarithm is eventually bounded by `y^(m+1)`. -/
 theorem larsen_log_affine_eventually {s : ℝ} (hs : 2 ≤ s) (m : ℕ) (hm : s + 1 ≤ (m : ℝ)) :
@@ -1746,6 +1817,57 @@ theorem larsen_window_pair_products {s α y X W r : ℝ} {D k B m : ℕ}
   · have h : Real.log (↑(∏ p ∈ S, p : ℕ) : ℝ) < Real.log X + 4 * r := by
       linarith only [hr, hcenter, hh']
     simpa only [Real.exp_add, Real.exp_log hx, Real.exp_log hP] using Real.exp_lt_exp.mpr h
+
+/-- An ordered family of distinct divisors in one sieve block supplies the
+endpoint data for target selection. For each sufficiently large parameter,
+a centered certificate supplier gives the stated number of products in the
+open target interval, with the block's common quotient coprime to the modulus. -/
+theorem larsen_window_sieve_products {s α : ℝ} (hs : 2 ≤ s) (hα : 0 < α) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ {X r : ℝ} {B m : ℕ} (P S : Finset ℕ) (c t : ℕ) (d : ℕ × Bool → ℕ),
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+        (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+        0 < r → X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y) →
+        let D : ℕ := ∏ p ∈ P, p
+        let R : ℕ := ∏ p ∈ S, p
+        let U := larsenSieveLength s y
+        let k := 2 * R * (2 * D * t + c)
+        let W : ℝ := (5 / 4) * Real.log U
+        let T := Real.exp (α * (y / Real.log y))
+        let lo := ⌈T / 4⌉₊
+        let hi := ⌊T⌋₊
+        let J := Finset.range hi ×ˢ (Finset.univ : Finset Bool)
+        let q (i : ℕ × Bool) := AnalyticNumberTheory.AGP.larsenForm D R c (d i) t
+        c ≤ 2 * D → c.Coprime D → (2 * R).Coprime D → t ∈ Finset.Ico U (2 * U) →
+        (↑J : Set (ℕ × Bool)).InjOn d →
+        (∀ i ∈ J, 0 < d i ∧ d i ∣ D) →
+        (∀ n, lo ≤ n → n ≤ hi → ∀ β : ℝ, 0 ≤ β → β ≤ W + 2 * r →
+          ∃ F : Finset (Finset ℕ), m ≤ F.card ∧ (∀ A ∈ F, ShortProductCert D k B A) ∧
+            ∀ A ∈ F,
+              |Real.log (↑(∏ p ∈ A, p : ℕ) : ℝ) -
+                (∑ p ∈ (Finset.range n ×ˢ (Finset.univ : Finset Bool)).image q, Real.log p) / 2 -
+                  β| ≤ r) →
+        k.Coprime D ∧
+          ∃ F : Finset (Finset ℕ), m ≤ F.card ∧ (∀ A ∈ F, ShortProductCert D k B A) ∧
+            ∀ A ∈ F, X < ((∏ p ∈ A, p : ℕ) : ℝ) ∧
+              ((∏ p ∈ A, p : ℕ) : ℝ) < X * Real.exp (4 * r) := by
+  filter_upwards [Filter.eventually_ge_atTop (64 : ℝ), larsen_pair_budget_eventually hα]
+    with y hy hT
+  intro X r B m P S c t d hP hS hr hX D R U k W T lo hi J q hc hcop hR ht hinj hdata hsupply
+  have hD : 0 < D := Finset.prod_pos (fun p hp ↦ (hP p hp).1.pos)
+  have hy₀ := (by norm_num only : (0 : ℝ) ≤ 64).trans hy
+  have hL : 0 ≤ Real.log U := (Real.rpow_nonneg hy₀ s).trans (larsen_sieve_log_bounds hy₀).1
+  have hW : 0 ≤ W := mul_nonneg (by norm_num only) hL
+  have hq : (↑J : Set (ℕ × Bool)).InjOn q :=
+    AnalyticNumberTheory.AGP.larsen_forms_injOn (fun _ ↦ c) d (fun _ ↦ t) hR
+      (fun i hi ↦ (hdata i hi).2) (fun _ _ ↦ hcop) hinj
+  have hlogs (i : ℕ) (hi' : i < hi) (b : Bool) :
+      Real.log U ≤ Real.log (q (i, b)) ∧ Real.log (q (i, b)) ≤ W := by
+    have hmem : (i, b) ∈ J := Finset.mem_product.mpr ⟨Finset.mem_range.mpr hi', Finset.mem_univ _⟩
+    obtain ⟨hd, hdD⟩ := hdata (i, b) hmem
+    exact larsen_sieve_form_log_range hs hy P S hP hS hc hd (Nat.le_of_dvd hD hdD) ht
+  exact ⟨(AnalyticNumberTheory.AGP.larsen_form_shared_quotient (t := t) hcop hR).1,
+    larsen_window_pair_products q hL hW le_rfl hT hr hX hq hlogs hsupply⟩
 
 /-- If the sieve supplies the local prime-product certificates in each
 sufficiently large Larsen window, then their Carmichael count and passing-base
