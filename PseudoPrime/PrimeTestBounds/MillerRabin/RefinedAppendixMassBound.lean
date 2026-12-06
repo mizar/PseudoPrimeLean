@@ -10,6 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixCosine
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineAppendixEnvelope
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineClipEnvelope
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineTranslation
+import PseudoPrime.AnalyticNumberTheory.General.CosinePartition
 
 /-! # Absolute mass estimates for the reflected Appendix A test -/
 
@@ -105,18 +106,10 @@ theorem refined_reflected_cos_abs_le {S M : ℝ} (hS : 53 ≤ S)
       refinedAppendixRemainder (S - x) * Real.cos (x * t)| ≤ M := by
   let r : ℝ := S + 13 / 2 - 155 / 10 ^ 8
   let f (x : ℝ) := refinedAppendixRemainder (S - x)
-  let c (x : ℝ) := Real.cos (x * t)
   have hr : 0 ≤ r := by dsimp only [r]; linarith only [hS]
   have hf : Continuous f :=
     (continuous_refined_appendix_remainder hcontrols).comp (continuous_const.sub continuous_id)
-  have hc : Continuous c := by unfold c; fun_prop
-  change |∫ x in (0 : ℝ)..r, f x * c x| ≤ M
-  apply (intervalIntegral.abs_integral_le_integral_abs hr).trans
-  apply LE.le.trans _ hMass
-  apply intervalIntegral.integral_mono_on hr
-    ((hf.mul hc).abs.intervalIntegrable 0 r) (hf.abs.intervalIntegrable 0 r)
-  intro x _
-  rw [Pi.mul_apply, abs_mul]
-  exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)
+  exact (AnalyticNumberTheory.General.abs_cosine_integral_le (t := t) hr
+    (hf.intervalIntegrable 0 r)).trans hMass
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
