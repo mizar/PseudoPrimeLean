@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK141ResidualEndpoints
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK156ResidualRange
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
-import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltFactors
+import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltWitness
 
 /-! # Direct middle witnesses for uniform Korselt triples -/
 
@@ -23,22 +23,8 @@ public theorem uniform_gaussian_witness_from_factors {n : ℕ} {X : ℝ} (hn : 1
       ∀ {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
         [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)],
         n = p * q * r → Odd p → Odd q → Odd r → HasRejectingPrime n X) :
-    HasRejectingPrime n X := by
-  obtain ⟨p, q, r, hp, hq, hr, _, _, hprod⟩ := uniformKorselt_ordered_factors hu
-  have hpO := Odd.of_dvd_nat ho (show p ∣ n from ⟨q * r, hprod.trans (Nat.mul_assoc _ _ _)⟩)
-  have hqO := Odd.of_dvd_nat ho (show q ∣ n from ⟨p * r, hprod.trans (by ac_rfl)⟩)
-  have hrO := Odd.of_dvd_nat ho (show r ∣ n from ⟨p * q, hprod.trans (by ac_rfl)⟩)
-  let : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt hn)⟩
-  let : NeZero p := ⟨hp.ne_zero⟩
-  let : NeZero q := ⟨hq.ne_zero⟩
-  let : NeZero r := ⟨hr.ne_zero⟩
-  let : Fact p.Prime := ⟨hp⟩
-  let : Fact q.Prime := ⟨hq⟩
-  let : Fact r.Prime := ⟨hr⟩
-  let : Fact (2 < p) := ⟨lt_of_le_of_ne hp.two_le (hpO.ne_two_of_dvd_nat dvd_rfl).symm⟩
-  let : Fact (2 < q) := ⟨lt_of_le_of_ne hq.two_le (hqO.ne_two_of_dvd_nat dvd_rfl).symm⟩
-  let : Fact (2 < r) := ⟨lt_of_le_of_ne hr.two_le (hrO.ne_two_of_dvd_nat dvd_rfl).symm⟩
-  exact h hprod hpO hqO hrO
+    HasRejectingPrime n X :=
+  uniform_witness_from_factors hn ho hu h
 
 /-- K141 supplies a rejecting prime within the Gaussian cutoff for odd uniform
 Korselt triples with logarithm in the first middle interval. -/
