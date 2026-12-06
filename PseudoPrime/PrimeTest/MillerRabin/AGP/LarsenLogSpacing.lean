@@ -2069,6 +2069,208 @@ theorem larsen_sieve_prime_gt_cutoff {s y κ : ℝ} (hs : 2 ≤ s) (hy : 2 ≤ y
     (hlog.trans ((Real.log_le_sub_one_of_pos (Nat.cast_pos.mpr hp)).trans
       (sub_le_self _ zero_le_one)))))
 
+/-- A product over a prime set omitting two is odd. -/
+private theorem larsen_odd_prime_product (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) (h₂ : 2 ∉ P) :
+    Odd (∏ p ∈ P, p) := by
+  apply Nat.coprime_two_left.mp
+  apply Nat.coprime_prod_right_iff.mpr
+  intro p hm
+  exact (Nat.coprime_primes Nat.prime_two (hp p hm)).mpr (fun he ↦ h₂ (he.symm ▸ hm))
+
+/-- Products over disjoint prime sets are coprime, by coprimality of all
+pairs of prime factors. -/
+private theorem larsen_coprime_prime_products (P S : Finset ℕ) (hPS : Disjoint P S)
+    (hp : ∀ p ∈ P, p.Prime) (hq : ∀ q ∈ S, q.Prime) :
+    (∏ q ∈ S, q).Coprime (∏ p ∈ P, p) := by
+  apply Nat.coprime_prod_right_iff.mpr
+  intro p hpP
+  apply Nat.coprime_prod_left_iff.mpr
+  intro q hqS
+  exact (Nat.coprime_primes (hq q hqS) (hp p hpP)).mpr
+    (fun he ↦ Finset.disjoint_left.mp hPS hpP (he ▸ hqS))
+
+/-- Prime outputs of the common sieve block have the log bounds, units,
+and at most four Legendre sign classes needed by the local count. The
+cutoff-prime product omits two and the possible exceptional prime `e`.
+Any monochromatic subset with at least two primes and product one modulo
+the auxiliary modulus then gives a short product certificate. -/
+theorem larsen_sieve_cert_data {s y κ : ℝ} (hs : 2 ≤ s) (hy : 64 ≤ y)
+    (hκ : 0 ≤ κ) (hκ₁ : κ ≤ 1) (P F : Finset ℕ) (e c t : ℕ)
+    (hP : ∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) :
+    let B := ⌊κ * y⌋₊
+    let S := ((Nat.primesLE B).erase 2).erase e
+    let D := ∏ p ∈ P, p
+    let R := ∏ q ∈ S, q
+    let U := larsenSieveLength s y
+    let k := 2 * R * (2 * D * t + c)
+    let Q := F.image (fun d ↦ AnalyticNumberTheory.AGP.larsenForm D R c d t)
+    2 ≤ B → (∀ p ∈ P, B < p) → Odd c → c.Coprime D → c ≤ 2 * D →
+      t ∈ Finset.Ico U (2 * U) → (∀ d ∈ F, d ∣ D) →
+      (∀ d ∈ F, (AnalyticNumberTheory.AGP.larsenForm D R c d t).Prime) →
+      ∃ (color : ℕ → Fin 4) (g : ℕ → (ZMod D)ˣ),
+        (2 * R).Coprime D ∧ k.Coprime D ∧
+        (∀ q ∈ Q, (g q : ZMod D) = q) ∧
+        (∀ q ∈ Q, Real.log U ≤ Real.log q ∧ Real.log q ≤ (5 / 4) * Real.log U) ∧
+        ∀ V : Finset ℕ, V ⊆ Q →
+          (∀ p ∈ V, ∀ q ∈ V, color p = color q) →
+          2 ≤ V.card → (∏ q ∈ V, (q : ZMod D)) = 1 → ShortProductCert D k B V := by
+  intro B S D R U k Q hB₀ hPB hoc hcop hc ht hdiv hprime
+  have hy₂ : (2 : ℝ) ≤ y := (by norm_num only : (2 : ℝ) ≤ 64).trans hy
+  have hy₀ : 0 ≤ y := zero_le_two.trans hy₂
+  have hSle (q : ℕ) (hq : q ∈ S) : q ≤ B :=
+    (Nat.mem_primesLE.mp (Finset.mem_erase.mp (Finset.mem_erase.mp hq).2).2).1
+  have hS (q : ℕ) (hq : q ∈ S) : q.Prime ∧ (q : ℝ) ≤ y := by
+    have hqS := (Finset.mem_erase.mp (Finset.mem_erase.mp hq).2).2
+    exact ⟨(Nat.mem_primesLE.mp hqS).2, (Nat.cast_le.mpr (hSle q hq)).trans
+      ((Nat.floor_le (mul_nonneg hκ hy₀)).trans (mul_le_of_le_one_left hy₀ hκ₁))⟩
+  have hp (p : ℕ) (hp : p ∈ P) := (hP p hp).1
+  have hP₂ : 2 ∉ P := fun hm ↦ (hPB 2 hm).not_ge hB₀
+  have hS₂ : 2 ∉ S := fun hm ↦ (Finset.mem_erase.mp (Finset.mem_erase.mp hm).2).1 rfl
+  have hdisj : Disjoint P S := Finset.disjoint_left.mpr
+    (fun p hpP hpS ↦ (hPB p hpP).not_ge (hSle p hpS))
+  have hoD := larsen_odd_prime_product P hp hP₂
+  have hoR := larsen_odd_prime_product S (fun q hq ↦ (hS q hq).1) hS₂
+  have hcR : (2 * R).Coprime D := hoD.coprime_two_left.mul_left
+    (larsen_coprime_prime_products P S hdisj hp (fun q hq ↦ (hS q hq).1))
+  obtain ⟨hk, hform⟩ := AnalyticNumberTheory.AGP.larsen_form_shared_quotient (t := t) hcop hcR
+  have hD : 0 < D := Finset.prod_pos (fun p hm ↦ (hp p hm).pos)
+  have hQ (q : ℕ) (hq : q ∈ Q) : q.Prime ∧ q % 4 = 3 ∧
+      (Real.log U ≤ Real.log q ∧ Real.log q ≤ (5 / 4) * Real.log U) ∧
+      ∃ d, d ∣ D ∧ q = d * k + 1 := by
+    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hq
+    have hdD := hdiv d hd
+    exact ⟨hprime d hd, AnalyticNumberTheory.AGP.larsen_form_mod_four hoR
+      (hoD.of_dvd_nat hdD) hoc,
+      larsen_sieve_form_log_range hs hy P S hP hS hc (Nat.pos_of_dvd_of_pos hdD hD)
+        (Nat.le_of_dvd hD hdD) ht, d, hdD, hform d⟩
+  have hprimeQ (q : ℕ) (hq : q ∈ Q) := (hQ q hq).1
+  have hsize (q : ℕ) (hq : q ∈ Q) : B < q :=
+    larsen_sieve_prime_gt_cutoff hs hy₂ hκ (hκ₁.trans_lt (one_lt_two.trans_le hy₂))
+      (hprimeQ q hq).pos (hQ q hq).2.2.1.1
+  have hqD (q : ℕ) (hq : q ∈ Q) : q.Coprime D := by
+    apply (hprimeQ q hq).coprime_iff_not_dvd.mpr
+    intro hd
+    obtain ⟨p, hpP, hdqp⟩ := ((hprimeQ q hq).prime.dvd_finsetProd_iff id).mp hd
+    have he := (Nat.prime_dvd_prime_iff_eq (hprimeQ q hq) (hp p hpP)).mp hdqp
+    have hqY : y < (q : ℝ) := Nat.lt_of_floor_lt (by
+      simpa only [one_mul] using
+        (larsen_sieve_prime_gt_cutoff hs hy₂ zero_le_one (one_lt_two.trans_le hy₂)
+          (hprimeQ q hq).pos (hQ q hq).2.2.1.1))
+    exact hqY.not_ge (he.symm ▸ (hP p hpP).2)
+  have hsmall (ℓ : ℕ) (hℓ : ℓ ∈ Nat.primesLE B) (h₂ : ℓ ≠ 2) (he : ℓ ≠ e) : ℓ ∣ k :=
+    (Finset.dvd_prod_of_mem id (Finset.mem_erase.mpr ⟨he, Finset.mem_erase.mpr ⟨h₂, hℓ⟩⟩)).trans
+      ((dvd_mul_left R 2).trans (dvd_mul_right _ _))
+  obtain ⟨color, hcolor⟩ := exists_larsen_prime_color (e := e) Q hprimeQ hsize
+    (fun q hq ↦ (hQ q hq).2.1)
+    (fun q hq ↦ let ⟨d, _, he⟩ := (hQ q hq).2.2.2; ⟨d, he⟩) hsmall
+  let g (q : ℕ) : (ZMod D)ˣ := if h : q.Coprime D then ZMod.unitOfCoprime q h else 1
+  refine ⟨color, g, hcR, hk, ?_, fun q hq ↦ (hQ q hq).2.2.1, ?_⟩
+  · intro q hq
+    dsimp only [g]
+    rw [dite_eq_left (hqD q hq), ZMod.coe_unitOfCoprime]
+  · intro V hV hmono hcard hprod
+    exact ⟨fun q hq ↦ hprimeQ q (hV hq), hcard, fun q hq ↦ (hQ q (hV hq)).2.2.2,
+      hprod, fun q hq ↦ (hQ q (hV hq)).2.1, fun q hq ↦ hsize q (hV hq),
+      fun p hpV q hqV ℓ hℓ _ _ ↦ hcolor p (hV hpV) q (hV hqV) (hmono p hpV q hqV) ℓ hℓ⟩
+
+/-- Enumerate the selected monochromatic pairs up to any requested count
+whose fourfold value is within the supply. The enumeration preserves
+endpoint injectivity, membership in the original blocks, and the pair test. -/
+private theorem larsen_select_indexed_pairs {ι α : Type*} (I : Finset ι) (block : ι → Finset α)
+    (color : α → Fin 4) (good : α → α → Prop) (fallback : α) {n : ℕ}
+    (hn : 4 * n ≤ I.card) (hsize : ∀ i ∈ I, 5 ≤ (block i).card)
+    (hdisj : (↑I : Set ι).PairwiseDisjoint block)
+    (hgood : ∀ i ∈ I, ∀ a ∈ block i, ∀ b ∈ block i, a ≠ b → good a b) :
+    ∃ (endpoint : ℕ × Bool → α) (hue : Fin 4),
+      (↑(Finset.range n ×ˢ (Finset.univ : Finset Bool)) : Set (ℕ × Bool)).InjOn endpoint ∧
+        ∀ i < n, ∃ j ∈ I,
+          (∀ b, endpoint (i, b) ∈ block j ∧ color (endpoint (i, b)) = hue) ∧
+          good (endpoint (i, false)) (endpoint (i, true)) := by
+  obtain ⟨J, f, hue, hJ, hinj, hblock, hpair⟩ :=
+    select_monochromatic_pairs I block color good hsize hdisj hgood
+  have hnJ := Nat.le_of_mul_le_mul_left (hn.trans hJ) (by decide : 0 < 4)
+  let e : J ≃ Fin J.card := Fintype.equivFinOfCardEq (Fintype.card_coe J)
+  let index := (Fin.castLEEmb hnJ).trans e.symm.toEmbedding
+  let endpoint (ib : ℕ × Bool) : α :=
+    if hi : ib.1 < n then f ((index ⟨ib.1, hi⟩).val, ib.2) else fallback
+  have hval (i : ℕ) (hi : i < n) (b : Bool) :
+      endpoint (i, b) = f ((index ⟨i, hi⟩).val, b) := by
+    dsimp only [endpoint]
+    rw [dite_eq_left hi]
+  refine ⟨endpoint, hue, ?_, fun i hi ↦ ?_⟩
+  · rintro ⟨i, b⟩ hi ⟨j, b'⟩ hj he
+    have hi' := Finset.mem_range.mp (Finset.mem_product.mp hi).1
+    have hj' := Finset.mem_range.mp (Finset.mem_product.mp hj).1
+    rw [hval i hi' b, hval j hj' b'] at he
+    have hf := hinj
+      (Finset.mem_product.mpr ⟨(index ⟨i, hi'⟩).property, Finset.mem_univ _⟩)
+      (Finset.mem_product.mpr ⟨(index ⟨j, hj'⟩).property, Finset.mem_univ _⟩) he
+    have hb : b = b' := congrArg (fun z : {j // j ∈ I} × Bool ↦ z.2) hf
+    exact Prod.ext (congrArg Fin.val (index.injective (Subtype.ext (congrArg Prod.fst hf)))) hb
+  · let j := index ⟨i, hi⟩
+    refine ⟨j.val.val, j.val.property, fun b ↦ ?_, ?_⟩
+    · rw [hval i hi b]
+      exact hblock j.val j.property b
+    · rw [hval i hi false, hval i hi true]
+      exact hpair j.val j.property
+
+/-- From disjoint blocks of at least five prime outputs, form indexed
+monochromatic pairs and keep the supplied pairwise test. Every subset of
+the resulting prime endpoints with at least two elements and product one
+has the local arithmetic certificate, including the moving base cutoff. -/
+theorem larsen_sieve_cert_pairs {ι : Type*} {s y κ : ℝ} (hs : 2 ≤ s) (hy : 64 ≤ y)
+    (hκ : 0 ≤ κ) (hκ₁ : κ ≤ 1) (P : Finset ℕ) (I : Finset ι) (block : ι → Finset ℕ)
+    (good : ℕ → ℕ → Prop) (e c t n : ℕ)
+    (hP : ∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) (hn : 4 * n ≤ I.card)
+    (hsize : ∀ i ∈ I, 5 ≤ (block i).card) (hdisj : (↑I : Set ι).PairwiseDisjoint block)
+    (hgood : ∀ i ∈ I, ∀ a ∈ block i, ∀ b ∈ block i, a ≠ b → good a b) :
+    let B := ⌊κ * y⌋₊
+    let S := ((Nat.primesLE B).erase 2).erase e
+    let D := ∏ p ∈ P, p
+    let R := ∏ q ∈ S, q
+    let U := larsenSieveLength s y
+    let k := 2 * R * (2 * D * t + c)
+    let q := fun d ↦ AnalyticNumberTheory.AGP.larsenForm D R c d t
+    let F := I.biUnion block
+    let J := Finset.range n ×ˢ (Finset.univ : Finset Bool)
+    2 ≤ B → (∀ p ∈ P, B < p) → Odd c → c.Coprime D → c ≤ 2 * D →
+      t ∈ Finset.Ico U (2 * U) → (∀ d ∈ F, d ∣ D) → (∀ d ∈ F, (q d).Prime) →
+      ∃ (d : ℕ × Bool → ℕ) (g : ℕ → (ZMod D)ˣ),
+        let Q := J.image (fun ib ↦ q (d ib))
+        (2 * R).Coprime D ∧ k.Coprime D ∧ (↑J : Set (ℕ × Bool)).InjOn d ∧
+        (∀ ib ∈ J, 0 < d ib ∧ d ib ∣ D) ∧
+        (∀ i < n, good (d (i, false)) (d (i, true))) ∧
+        (∀ p ∈ Q, (g p : ZMod D) = p) ∧
+        (∀ p ∈ Q, Real.log U ≤ Real.log p ∧ Real.log p ≤ (5 / 4) * Real.log U) ∧
+        ∀ V : Finset ℕ, V ⊆ Q → 2 ≤ V.card → (∏ p ∈ V, (p : ZMod D)) = 1 →
+          ShortProductCert D k B V := by
+  intro B S D R U k q F J hB hPB hoc hcop hc ht hdiv hprime
+  obtain ⟨color, g, hcR, hk, hg, hlogs, hcert⟩ :=
+    larsen_sieve_cert_data hs hy hκ hκ₁ P F e c t hP hB hPB hoc hcop hc ht hdiv hprime
+  obtain ⟨d, hue, hd, hpairs⟩ :=
+    larsen_select_indexed_pairs I block (fun d ↦ color (q d)) good 0 hn hsize hdisj hgood
+  have hddata (ib : ℕ × Bool) (hib : ib ∈ J) : d ib ∈ F ∧ color (q (d ib)) = hue := by
+    obtain ⟨i, b⟩ := ib
+    have hi := Finset.mem_range.mp (Finset.mem_product.mp hib).1
+    obtain ⟨j, hj, hm, _⟩ := hpairs i hi
+    exact ⟨Finset.mem_biUnion.mpr ⟨j, hj, (hm b).1⟩, (hm b).2⟩
+  let Q := J.image (fun ib ↦ q (d ib))
+  have hQ (p : ℕ) (hp : p ∈ Q) : p ∈ F.image q ∧ color p = hue := by
+    obtain ⟨ib, hib, rfl⟩ := Finset.mem_image.mp hp
+    exact ⟨Finset.mem_image_of_mem _ (hddata ib hib).1, (hddata ib hib).2⟩
+  have hD : 0 < D := Finset.prod_pos (fun p hp ↦ (hP p hp).1.pos)
+  have hpair (i : ℕ) (hi : i < n) : good (d (i, false)) (d (i, true)) := by
+    obtain ⟨_, _, _, h⟩ := hpairs i hi
+    exact h
+  refine ⟨d, g, hcR, hk, hd, ?_, hpair, fun p hp ↦ hg p (hQ p hp).1,
+    fun p hp ↦ hlogs p (hQ p hp).1, ?_⟩
+  · intro ib hib
+    have hf := hdiv (d ib) (hddata ib hib).1
+    exact ⟨Nat.pos_of_dvd_of_pos hf hD, hf⟩
+  · intro V hV hcard hprod
+    exact hcert V (fun p hp ↦ (hQ p (hV hp)).1)
+      (fun a ha b hb ↦ (hQ a (hV ha)).2.trans (hQ b (hV hb)).2.symm) hcard hprod
+
 /-- The chosen prefix contains exactly twice as many endpoints as pairs.
 Rounding `T/4` upward preserves the lower bound `T/2` on its endpoint count. -/
 theorem larsen_prefix_pair_count (q : ℕ × Bool → ℕ) {T : ℝ} {n hi : ℕ}

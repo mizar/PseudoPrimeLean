@@ -2563,6 +2563,26 @@ theorem larsen_gaussian_bounds_of_size {N n G H A W : ℝ} {l : ℕ} (hl : 0 < l
     larsen_gaussian_den_of_scale ((by norm_num only : (100 : ℝ) ≤ 1960000).trans hN)
       hn₀ hnN hG hH₀ hH hA hW hAW (zero_le_one.trans hlog) hlogN⟩
 
+/-- The unit group of an auxiliary modulus greater than two has order
+between two and the modulus. Its Carmichael exponent is positive and
+annihilates every subgroup, supplying the finite Fourier inputs. -/
+theorem larsen_unit_group_data {D : ℕ} (hD : 2 < D) :
+    let l := ArithmeticFunction.carmichael D
+    let G := Nat.card (ZMod D)ˣ
+    0 < l ∧ 2 ≤ G ∧ G ≤ D ∧ ∀ H : Subgroup (ZMod D)ˣ, ∀ a : H, a ^ l = 1 := by
+  intro l G
+  have hD₀ : 0 < D := zero_lt_two.trans hD
+  let : NeZero D := ⟨hD₀.ne'⟩
+  let : Fintype (ZMod D)ˣ := Fintype.ofFinite _
+  have hG : G = D.totient :=
+    (Fintype.card_eq_nat_card (α := (ZMod D)ˣ)).symm.trans (ZMod.card_units_eq_totient D)
+  have hφ := Nat.totient_pos.mpr hD₀
+  have h₂ := Nat.le_of_dvd hφ (even_iff_two_dvd.mp (Nat.totient_even hD))
+  have hl : 0 < l := Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient D) hφ
+  refine ⟨hl, hG ▸ h₂, hG ▸ Nat.totient_le D, fun H a ↦ ?_⟩
+  apply Subtype.ext
+  exact ArithmeticFunction.pow_carmichael (a : (ZMod D)ˣ)
+
 /-- The binary logarithm of a group order is at most twice its natural
 logarithm. This bounds the number of pruning steps charged to the order. -/
 private theorem larsen_binary_log_le {m : ℕ} (hm : 0 < m) : (Nat.log 2 m : ℝ) ≤ 2 * Real.log m := by
