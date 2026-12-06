@@ -436,14 +436,15 @@ noncomputable def larsenPairBudget (K : ℕ) (a b Y step W ε A : ℝ) : ℝ :=
       ((a / (a * (2 * Y) + 1)) * step)
   (2 * (K : ℝ)) * (2 * K + 2 * C * (1 + Real.log K))
 
-/-- If the mesh spans a scale `Y` and all mode, ordinate and reciprocal
-spacing bounds are at most `P`, the pair budget has a polynomial term
-and a term proportional to the width of the resonance windows. -/
-theorem larsen_pair_budget_uniform (K : ℕ) {a b Y step W ε A P E : ℝ} (hb : 1 ≤ b) (hab : b < a)
+/-- Bound the cost of a resonant pair while retaining the logarithmic
+dependence on the mode cutoff `K`. Only the logarithm and reciprocal
+spacing of the progression values are bounded by the parameter `P`. -/
+theorem larsen_pair_budget_log_modes (K : ℕ) {a b Y step W ε A P E : ℝ} (hb : 1 ≤ b) (hab : b < a)
     (hY : 1 ≤ Y) (hstep : 0 < step) (hW : 0 ≤ W) (hε : 0 ≤ ε) (hA : 0 ≤ A) (hP : 1 ≤ P)
-    (hAP : A ≤ P) (hKP : (K : ℝ) ≤ P) (hgap : (Real.log (a / b))⁻¹ ≤ P)
+    (hAP : A ≤ P) (hgap : (Real.log (a / b))⁻¹ ≤ P)
     (hwidth : 2 * ε + W * Y⁻¹ ≤ E) :
-    larsenPairBudget K a b Y step W ε A ≤ 4 * P ^ 2 + 72 * (Y / step) * P ^ 5 * E := by
+    larsenPairBudget K a b Y step W ε A ≤
+      4 * (K : ℝ) ^ 2 + 72 * (Y / step) * P ^ 3 * ((K : ℝ) * (1 + Real.log K)) * E := by
   have hY₀ := zero_lt_one.trans_le hY
   have ha := hb.trans hab.le
   have ha₀ := zero_lt_one.trans_le ha
@@ -486,35 +487,47 @@ theorem larsen_pair_budget_uniform (K : ℕ) {a b Y step W ε A P E : ℝ} (hb :
         ((div_le_div_of_nonneg_right htop hpos.le).trans_eq ?_)
     rw [div_div_eq_mul_div]
     ring
-  by_cases hK : K = 0
-  · subst K
-    simp only [larsenPairBudget, Nat.cast_zero, mul_zero, zero_mul]
-    exact
-      add_nonneg (mul_nonneg (by norm_num only) (sq_nonneg P))
-        (mul_nonneg
-          (mul_nonneg (mul_nonneg (by norm_num only) (div_nonneg hY₀.le hstep.le))
-            (pow_nonneg hP₀ 5))
-          hE)
-  have hK₁ : (1 : ℝ) ≤ K := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hK
-  have hlogK := Real.log_le_sub_one_of_pos (zero_lt_one.trans_le hK₁)
-  have hLP : 1 + Real.log K ≤ P := by linarith only [hlogK, hKP]
-  have hL₀ := add_nonneg zero_le_one (Real.log_nonneg hK₁)
-  have hC₀ :=
-    mul_nonneg
-      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 18) (div_nonneg hY₀.le hstep.le))
-        (pow_nonneg hP₀ 3))
-      hE
+  have hlogK : 0 ≤ 1 + Real.log (K : ℝ) := (Real.log_natCast_nonneg K).trans
+    (le_add_of_nonneg_left zero_le_one)
   dsimp only [larsenPairBudget]
-  rw [mul_assoc 2 _ (1 + Real.log (K : ℝ))]
-  have hp := mul_le_mul hC hLP hL₀ hC₀
-  have hk2 := mul_le_mul_of_nonneg_left hKP zero_le_two
-  have hsum := add_le_add hk2 (mul_le_mul_of_nonneg_left hp zero_le_two)
-  have hsum₀ : 0 ≤ 2 * P + 2 * (18 * (Y / step) * P ^ 3 * E * P) :=
-    add_nonneg (mul_nonneg zero_le_two hP₀) (mul_nonneg zero_le_two (mul_nonneg hC₀ hP₀))
   calc
-    _ ≤ (2 * P) * (2 * P + 2 * (18 * (Y / step) * P ^ 3 * E * P)) :=
-      (mul_le_mul_of_nonneg_left hsum (mul_nonneg zero_le_two (Nat.cast_nonneg _))).trans
-        (mul_le_mul_of_nonneg_right hk2 hsum₀)
+    _ ≤ (2 * (K : ℝ)) * (2 * K + 2 * (18 * (Y / step) * P ^ 3 * E) * (1 + Real.log K)) :=
+      mul_le_mul_of_nonneg_left
+        (add_le_add le_rfl (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC zero_le_two)
+          hlogK)) (mul_nonneg zero_le_two (Nat.cast_nonneg K))
+    _ = _ := by ring
+
+/-- If the mesh spans a scale `Y` and all mode, ordinate and reciprocal
+spacing bounds are at most `P`, the pair budget has a polynomial term
+and a term proportional to the width of the resonance windows. -/
+theorem larsen_pair_budget_uniform (K : ℕ) {a b Y step W ε A P E : ℝ} (hb : 1 ≤ b) (hab : b < a)
+    (hY : 1 ≤ Y) (hstep : 0 < step) (hW : 0 ≤ W) (hε : 0 ≤ ε) (hA : 0 ≤ A) (hP : 1 ≤ P)
+    (hAP : A ≤ P) (hKP : (K : ℝ) ≤ P) (hgap : (Real.log (a / b))⁻¹ ≤ P)
+    (hwidth : 2 * ε + W * Y⁻¹ ≤ E) :
+    larsenPairBudget K a b Y step W ε A ≤ 4 * P ^ 2 + 72 * (Y / step) * P ^ 5 * E := by
+  have hP₀ := zero_le_one.trans hP
+  have hK₀ : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+  have hE := (add_nonneg (mul_nonneg zero_le_two hε)
+    (mul_nonneg hW (inv_nonneg.mpr (zero_le_one.trans hY)))).trans hwidth
+  have hlogK : 1 + Real.log (K : ℝ) ≤ P := by
+    by_cases hK : K = 0
+    · subst K
+      simpa only [Nat.cast_zero, Real.log_zero, add_zero] using hP
+    · have hK₁ : (1 : ℝ) ≤ K := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hK
+      have hlog := Real.log_le_sub_one_of_pos (zero_lt_one.trans_le hK₁)
+      linarith only [hlog, hKP]
+  have hcoeff : 0 ≤ 72 * (Y / step) * P ^ 3 :=
+    mul_nonneg (mul_nonneg (by norm_num only) (div_nonneg (zero_le_one.trans hY) hstep.le))
+      (pow_nonneg hP₀ _)
+  have hproduct : (K : ℝ) * (1 + Real.log K) ≤ P ^ 2 := by
+    rw [pow_two]
+    exact mul_le_mul hKP hlogK (add_nonneg zero_le_one (Real.log_natCast_nonneg K)) hP₀
+  calc
+    _ ≤ 4 * (K : ℝ) ^ 2 + 72 * (Y / step) * P ^ 3 * ((K : ℝ) * (1 + Real.log K)) * E :=
+      larsen_pair_budget_log_modes K hb hab hY hstep hW hε hA hP hAP hgap hwidth
+    _ ≤ 4 * P ^ 2 + 72 * (Y / step) * P ^ 3 * P ^ 2 * E :=
+      add_le_add (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hK₀ hKP _) (by norm_num only))
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hproduct hcoeff) hE)
     _ = _ := by ring
 
 /-- Bound the number of parameters resonant for one progression pair by an
@@ -698,6 +711,148 @@ theorem larsen_resonance_absorption (N d M : ℕ) {c γ : ℝ} (hc : 0 < c) (hγ
     rw [div_mul_eq_div_div, div_mul_cancel₀ _ hM.ne']
   rw [hden]
   nlinarith only [hleft', hright', hc']
+
+/-- A mode cutoff growing at rate `k` is compatible with the logarithmic
+resonance budget if the width decays faster than `k` and the sieve length
+grows faster than `2 * k`. Polynomial factors can then be absorbed into
+the two positive rate gaps. -/
+theorem larsen_log_modes_absorption (N d M : ℕ) {k u e γ : ℝ}
+    (hk : 0 < k) (hu : 2 * k < u) (he : k < e) (hγ : 0 < γ) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let z := y / Real.log y
+      ∀ (K : ℕ) {U E : ℝ}, 0 ≤ E →
+        (K : ℝ) ≤ Real.exp (k * z) → Real.exp (u * z) ≤ U →
+        E ≤ Real.exp (-(e * z)) →
+        γ * U / (2 * y ^ M) +
+          (N : ℝ) * (4 * (K : ℝ) ^ 2 +
+            72 * U * (y ^ d) ^ 3 * ((K : ℝ) * (1 + Real.log K)) * E) ≤ γ * U / y ^ M := by
+  let δ₁ := γ / (16 * ((N : ℝ) + 1))
+  let δ₂ := γ / (288 * ((N : ℝ) + 1) * (1 + k))
+  have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hD₁ : 0 < 16 * ((N : ℝ) + 1) := mul_pos (by norm_num only)
+    (add_pos_of_nonneg_of_pos hN zero_lt_one)
+  have hD₂ : 0 < 288 * ((N : ℝ) + 1) * (1 + k) :=
+    mul_pos (mul_pos (by norm_num only) (add_pos_of_nonneg_of_pos hN zero_lt_one))
+      (add_pos one_pos hk)
+  have hδ₁ : 0 < δ₁ := div_pos hγ hD₁
+  have hδ₂ : 0 < δ₂ := div_pos hγ hD₂
+  filter_upwards [larsen_pow_le_exp M (sub_pos.mpr hu) hδ₁,
+    larsen_pow_le_exp (d * 3 + M + 1) (sub_pos.mpr he) hδ₂,
+    Filter.eventually_ge_atTop (max 2 (Real.exp 1))] with y h₁ h₂ hy
+  intro z K U E hE₀ hK hU hE
+  have hy₁ := one_le_two.trans ((le_max_left _ _).trans hy)
+  have hy₀ := zero_lt_one.trans_le hy₁
+  have hlog₁ : 1 ≤ Real.log y := by
+    have h := Real.log_le_log (Real.exp_pos 1) ((le_max_right _ _).trans hy)
+    rwa [Real.log_exp] at h
+  have hlog₀ := zero_lt_one.trans_le hlog₁
+  have hz₀ : 0 ≤ z := div_nonneg hy₀.le hlog₀.le
+  have hzy : z ≤ y := (div_le_iff₀ hlog₀).mpr (le_mul_of_one_le_right hy₀.le hlog₁)
+  have hUY := (Real.exp_pos _).le.trans hU
+  have hY : 0 < y ^ M := pow_pos hy₀ _
+  have hK₀ : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+  have hKlog : 1 + Real.log (K : ℝ) ≤ (1 + k) * y := by
+    have hlog : Real.log (K : ℝ) ≤ k * z := by
+      by_cases h : K = 0
+      · subst K
+        simpa only [Nat.cast_zero, Real.log_zero] using mul_nonneg hk.le hz₀
+      · exact (Real.log_le_log (Nat.cast_pos.mpr (Nat.pos_of_ne_zero h)) hK).trans_eq
+          (Real.log_exp _)
+    have h := hlog.trans (mul_le_mul_of_nonneg_left hzy hk.le)
+    nlinarith only [h, hy₁]
+  have hquad : (K : ℝ) ^ 2 * y ^ M ≤ δ₁ * U := by
+    have hK₂ : (K : ℝ) ^ 2 ≤ Real.exp ((2 * k) * z) := by
+      refine (pow_le_pow_left₀ hK₀ hK _).trans_eq ?_
+      rw [← Real.exp_natCast_mul, Nat.cast_ofNat, mul_assoc]
+    calc
+      _ ≤ Real.exp ((2 * k) * z) * (δ₁ * Real.exp ((u - 2 * k) * z)) :=
+        mul_le_mul hK₂ h₁ hY.le (Real.exp_pos _).le
+      _ = δ₁ * Real.exp (u * z) := by
+        rw [mul_left_comm, ← Real.exp_add, ← add_mul, add_sub_cancel]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hU hδ₁.le
+  have hlinear :
+      (y ^ d) ^ 3 * ((K : ℝ) * (1 + Real.log K)) * E * y ^ M ≤ (1 + k) * δ₂ := by
+    have hKlog' := mul_le_mul hK hKlog
+      (add_nonneg zero_le_one (Real.log_natCast_nonneg K)) (Real.exp_pos _).le
+    have hpow : 0 ≤ (y ^ d) ^ 3 := pow_nonneg (pow_nonneg hy₀.le _) _
+    have ht := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hKlog' hpow) hE₀) hY.le
+    have hright : 0 ≤ (y ^ d) ^ 3 * (Real.exp (k * z) * ((1 + k) * y)) :=
+      mul_nonneg hpow (mul_nonneg (Real.exp_pos _).le
+        (mul_nonneg (add_nonneg zero_le_one hk.le) hy₀.le))
+    have hwidth := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hE hright) hY.le
+    refine ht.trans (hwidth.trans ?_)
+    calc
+      _ = ((1 + k) * y ^ (d * 3 + M + 1)) *
+          (Real.exp (k * z) * Real.exp (-(e * z))) := by
+        rw [pow_add, pow_add, pow_mul, pow_one]
+        ring
+      _ = ((1 + k) * y ^ (d * 3 + M + 1)) * Real.exp (-((e - k) * z)) := by
+        rw [← Real.exp_add]
+        congr 2
+        ring
+      _ ≤ ((1 + k) * (δ₂ * Real.exp ((e - k) * z))) * Real.exp (-((e - k) * z)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₂ (add_nonneg zero_le_one hk.le))
+          (Real.exp_pos _).le
+      _ = _ := by rw [← mul_assoc (1 + k), mul_assoc ((1 + k) * δ₂), ← Real.exp_add,
+        add_neg_cancel, Real.exp_zero, mul_one]
+  have hN₁ : 4 * (N : ℝ) * δ₁ ≤ γ / 4 := by
+    dsimp only [δ₁]
+    rw [← mul_div_assoc, div_le_iff₀ hD₁]
+    nlinarith only [hγ.le]
+  have hN₂ : 72 * (N : ℝ) * ((1 + k) * δ₂) ≤ γ / 4 := by
+    dsimp only [δ₂]
+    rw [← mul_div_assoc, ← mul_div_assoc, div_le_iff₀ hD₂]
+    nlinarith only [mul_nonneg hγ.le (add_nonneg zero_le_one hk.le)]
+  have hpart₁ := mul_le_mul_of_nonneg_left hquad
+    (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hN)
+  have hpart₂ := mul_le_mul_of_nonneg_left hlinear
+    (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 72) hN) hUY)
+  have hh₁ := mul_le_mul_of_nonneg_right hN₁ hUY
+  have hh₂ := mul_le_mul_of_nonneg_right hN₂ hUY
+  apply (le_div_iff₀ hY).mpr
+  have hden : γ * U / (2 * y ^ M) * y ^ M = γ * U / 2 := by
+    rw [div_mul_eq_div_div, div_mul_cancel₀ _ hY.ne']
+  rw [add_mul, hden]
+  nlinarith only [hpart₁, hpart₂, hh₁, hh₂]
+
+/-- A sieve supply retains at least half its stipulated lower bound after
+removing resonances with exponential mode cutoff. In units of `y / log y`,
+the cutoff rate is smaller than the window decay rate and twice the cutoff
+rate is smaller than the mesh growth rate. -/
+theorem larsen_exp_modes_nonresonant {ι : Type*} (N d M : ℕ) {k u e γ : ℝ}
+    (hk : 0 < k) (hu : 2 * k < u) (he : k < e) (hγ : 0 < γ) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let z := y / Real.log y
+      ∀ (I : Finset ℕ) (pairs : Finset ι) (K : ℕ) (a b : ι → ℝ) {Y step offset W ε A E : ℝ},
+        pairs.card = N →
+        (∀ p ∈ pairs, 1 ≤ b p ∧ b p < a p) →
+        1 ≤ Y → 0 < step → 0 ≤ W → 0 ≤ ε → ε ≤ 1 / 2 → 0 ≤ A →
+        W * A + ε ≤ K → A ≤ y ^ d →
+        (∀ p ∈ pairs, (Real.log (a p / b p))⁻¹ ≤ y ^ d) →
+        (K : ℝ) ≤ Real.exp (k * z) → Real.exp (u * z) ≤ Y / step →
+        2 * ε + W * Y⁻¹ ≤ E → E ≤ Real.exp (-(e * z)) →
+        (∀ t ∈ I, step * (t : ℝ) + offset ∈ Set.Icc Y (2 * Y)) →
+        (∀ p ∈ pairs, ∀ t ∈ I,
+          |Real.log (a p * (step * (t : ℝ) + offset) + 1)| ≤ A ∧
+            |Real.log (b p * (step * (t : ℝ) + offset) + 1)| ≤ A) →
+        γ * (Y / step) / y ^ M ≤ I.card →
+        let clean (t : ℕ) := ∀ p ∈ pairs, ¬LarsenResonant (a p) (b p) step offset W ε t
+        letI : DecidablePred clean := Classical.decPred _
+        γ * (Y / step) / (2 * y ^ M) ≤ ((I.filter clean).card : ℝ) := by
+  filter_upwards [larsen_log_modes_absorption N d M hk hu he hγ,
+    Filter.eventually_ge_atTop (1 : ℝ)] with y H hy
+  intro z I pairs K a b Y step offset W ε A E hN hslopes hY hstep hW hε₀ hε hA hK hAP hgap
+    hKexp hU hwidth hE hI hval hsupply
+  have hE₀ := (add_nonneg (mul_nonneg zero_le_two hε₀)
+    (mul_nonneg hW (inv_nonneg.mpr (zero_le_one.trans hY)))).trans hwidth
+  refine larsen_nonresonant_supply I pairs K a b hslopes (zero_lt_one.trans_le hY) hstep hW hε₀
+    hε hA hK hI hval ?_
+  have hsum := Finset.sum_le_sum (s := pairs) (fun p hp ↦
+    larsen_pair_budget_log_modes K (hslopes p hp).1 (hslopes p hp).2 hY hstep hW hε₀ hA
+      (one_le_pow₀ hy) hAP (hgap p hp) hwidth)
+  rw [Finset.sum_const, nsmul_eq_mul, hN] at hsum
+  exact (add_le_add le_rfl hsum).trans ((H K hE₀ hKexp hU hE).trans hsupply)
 
 /-- Eventually a sieve supply of size `γ * (Y / step) / y^M` leaves at
 least half that many nonresonant parameters, provided the common mode
