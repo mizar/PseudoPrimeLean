@@ -2694,4 +2694,89 @@ theorem larsen_subgroup_prune_large :
             (Real.log_nonneg (Nat.one_le_cast.mpr (one_le_two.trans hm))))
           hz))
 
+/-- Choose the pruning subgroup and evaluate the Gaussian bounds on the
+same prime endpoints. The unit group supplies its exponent. Given the
+stated size and middle-band conditions, the interval count gives the
+requested number of arithmetic certificates. -/
+theorem larsen_unit_short_certs :
+    ∃ N₀ : ℝ,
+      ∀ {D k C m : ℕ} (Q : Finset ℕ) (g : ℕ → (ZMod D)ˣ) {A L W β : ℝ},
+        2 < D → N₀ ≤ (Q.card : ℝ) → 1960000 ≤ (Q.card : ℝ) →
+        (∀ q ∈ Q, ((g q : (ZMod D)ˣ) : ZMod D) = q) →
+        0 < A → 0 < L → (∀ q ∈ Q, L ≤ Real.log q ∧ Real.log q ≤ W) →
+        W ≤ (5 / 4) * L → 1 / (2 * A) ≤ L → 1 ≤ A * W →
+        0 ≤ β → β ≤ W + 2 * (1 / (2 * A)) →
+        (∀ V : Finset ℕ, V ⊆ Q → 2 ≤ V.card → (∏ q ∈ V, (q : ZMod D)) = 1 →
+          ShortProductCert D k C V) →
+        let l := ArithmeticFunction.carmichael D
+        let G := Nat.card (ZMod D)ˣ
+        let Φ := (A * ((G : ℝ) * ((Q.card : ℝ) * W))) ^ 2
+        let t := 2 / ((l : ℝ) * W)
+        ((l : ℝ) * Real.log G) ^ 5 ≤ (Q.card : ℝ) →
+        1 ≤ Real.log Φ → Real.log Φ ≤ Real.log 2 * Q.card / 4 →
+        64 * (l : ℝ) ^ 2 * Real.log Φ ≤ Q.card →
+        (∀ u ∈ Set.Icc (-(4 * A * Real.log Φ)) (4 * A * Real.log Φ) \ Set.Icc (-t) t,
+          let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+          let bad (q : ℕ) := ∃ j : ℤ, |u * Real.log q - (j : ℝ) * (2 * Real.pi / l)| < ε
+          let : DecidablePred bad := Classical.decPred _
+          2 * (Q.filter bad).card ≤ Q.card) →
+        (m : ℝ) ≤ Real.exp (Real.log 2 * Q.card / 4) →
+        ∃ F : Finset (Finset ℕ), m ≤ F.card ∧ (∀ V ∈ F, ShortProductCert D k C V) ∧
+          ∀ V ∈ F,
+            |Real.log (↑(∏ p ∈ V, p : ℕ) : ℝ) - (∑ p ∈ Q, Real.log p) / 2 - β| ≤ 1 / (2 * A) := by
+  obtain ⟨N₀, hprune⟩ := larsen_subgroup_prune_large
+  refine ⟨N₀, ?_⟩
+  intro D k C m Q g A L W β hD hQ₀ hN hg hA hL hw hW hr hAW hβ₀ hβ hcert
+    l G Φ t hpow hlog₁ hlogΦ hband hhalf hm
+  obtain ⟨hl, hG₂, _, hexp⟩ := larsen_unit_group_data hD
+  have hQ₂ : 2 ≤ Q.card :=
+    Nat.ofNat_le_cast.mp ((by norm_num only : (2 : ℝ) ≤ 1960000).trans hN)
+  have hQ : 0 < Q.card := zero_lt_two.trans_le hQ₂
+  obtain ⟨p, hp⟩ := Finset.card_pos.mp hQ
+  have hLW : L ≤ W := (hw p hp).1.trans (hw p hp).2
+  have hW₀ : 0 < W := hL.trans_le hLW
+  let M := (Q.card : ℝ) * G
+  let B := ⌈2 * (l : ℝ) ^ 2 * Real.log M⌉₊
+  obtain ⟨H, hloss, hH⟩ := hprune Q g l hQ₀ hQ₂ hG₂ hl hpow
+  let R := @Finset.filter ℕ (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+  have hRQ : R ⊆ Q := @Finset.filter_subset ℕ (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+  have hdec : Classical.decEq ℕ = (inferInstance : DecidableEq ℕ) := Subsingleton.elim _ _
+  have hdiff : @SDiff.sdiff (Finset ℕ) (@Finset.instSDiff ℕ (Classical.decEq ℕ)) Q R =
+      Q \ R :=
+    congrArg (fun dec ↦ @SDiff.sdiff (Finset ℕ) (@Finset.instSDiff ℕ dec) Q R) hdec
+  have hloss' : ((Q \ R).card : ℝ) ≤ Real.sqrt Q.card / 6 := by
+    rw [← hdiff]
+    exact hloss
+  have hkeep := (larsen_retained_count Q R hRQ hQ hloss').2.1
+  have hret : (25 : ℝ) ≤ R.card := by linarith only [hN, hkeep]
+  have hRle : (R.card : ℝ) ≤ Q.card := Nat.cast_le.mpr (Finset.card_le_card hRQ)
+  have hG₁ : (1 : ℝ) ≤ G := Nat.one_le_cast.mpr (one_le_two.trans hG₂)
+  have hHle : (Nat.card H : ℝ) ≤ G :=
+    Nat.cast_le.mpr (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
+  have hlogN : Real.log Φ ≤ (Q.card : ℝ) := by
+    have h₂ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+    have h := mul_le_mul_of_nonneg_right h₂ (Nat.cast_nonneg Q.card : (0 : ℝ) ≤ Q.card)
+    linarith only [hlogΦ, h, Nat.cast_nonneg (α := ℝ) Q.card]
+  obtain ⟨hΦ, htT, hb, herror, hden⟩ :=
+    larsen_gaussian_bounds_of_size hl hN hret hRle hG₁ (Nat.cast_nonneg _) hHle
+      hA hW₀ hAW hlog₁ hlogN
+  have hN₁ : 18 * (l : ℝ) ^ 2 ≤ (Q.card : ℝ) := by
+    have h := mul_le_mul_of_nonneg_left hlog₁
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 64) (sq_nonneg (l : ℝ)))
+    nlinarith only [hband, h, sq_nonneg (l : ℝ)]
+  have hroot : 108 ≤ Real.sqrt Q.card :=
+    (Real.le_sqrt (by norm_num only) (Nat.cast_nonneg _)).mpr
+      (by norm_num only [pow_two]; linarith only [hN])
+  have hβ' : β ≤ Real.sqrt Q.card * W / 36 := by
+    have h := mul_le_mul_of_nonneg_right hroot hW₀.le
+    linarith only [hβ, hr, hLW, h]
+  let : DecidablePred (fun q ↦ g q ∈ H) := Classical.decPred _
+  let z (q : ℕ) : H := if h : g q ∈ H then ⟨g q, h⟩ else 1
+  have hz (q : ℕ) (hq : g q ∈ H) : (z q : (ZMod D)ˣ) = g q := by
+    dsimp only [z]
+    rw [dite_eq_left hq]
+  exact larsen_exponential_short_certs Q g B H z hz hg hH hl (hexp H)
+    hA hΦ (mul_pos (Nat.cast_pos.mpr hQ) (zero_lt_one.trans_le hG₁)) (Nat.le_ceil _)
+    hL hw hW hr hβ₀ hβ' hN₁ hlogΦ hcert hloss' htT hhalf hb herror hden hm
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
