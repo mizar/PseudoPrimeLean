@@ -2262,6 +2262,307 @@ theorem larsen_scaled_short_certs {D k C m : ℕ} (Q : Finset ℕ) (g : ℕ → 
     (fun q hq _ ↦ (hf q hq).1) (fun q hq _ ↦ (hf q hq).2) hhalf
     hL hcard hw hW hr hβ₀ hcert hcut hvlo hvhi hcenter hbsmall hm
 
+/-- The Gaussian main term yields `2^N / Φ` after subtracting the outer
+error when the numerator and denominator have the stated scalar bounds. -/
+private theorem larsen_gaussian_error_count {x E H t M b Φ : ℝ} {N : ℕ} {S : ℝ}
+    (hΦ : 0 < Φ) (hb : 0 < b) (hH : 0 < H)
+    (hS : S ≤ (2 : ℝ) ^ N)
+    (herror : E + H * (2 * t / M + E) ≤ x / 100)
+    (hden : Real.sqrt (Real.pi / b) * H ≤ x * Φ / 25) :
+    (2 : ℝ) ^ N / Φ ≤
+      (9 / 100 * x - E - H * (2 * t / M + E)) /
+        (((2 : ℝ) ^ N)⁻¹ * Real.sqrt (Real.pi / b) * H) - S * Φ⁻¹ := by
+  let P := (2 : ℝ) ^ N
+  let T := Real.sqrt (Real.pi / b) * H
+  let num := 9 / 100 * x - E - H * (2 * t / M + E)
+  have hP : 0 < P := pow_pos zero_lt_two _
+  have hT : 0 < T := mul_pos (Real.sqrt_pos.mpr (div_pos Real.pi_pos hb)) hH
+  have hn : (2 / 25 : ℝ) * x ≤ num := by
+    dsimp only [num]
+    linarith only [herror]
+  have hm : 2 * (P / Φ) ≤ num / (P⁻¹ * T) := by
+    apply (le_div_iff₀ (mul_pos (inv_pos.mpr hP) hT)).mpr
+    rw [show 2 * (P / Φ) * (P⁻¹ * T) = (2 * T) / Φ by
+      calc
+        _ = (P * P⁻¹) * (2 * T * Φ⁻¹) := by rw [div_eq_mul_inv]; ring
+        _ = _ := by rw [mul_inv_cancel₀ hP.ne', one_mul, ← div_eq_mul_inv]]
+    apply (div_le_iff₀ hΦ).mpr
+    nlinarith only [hden, mul_le_mul_of_nonneg_right hn hΦ.le]
+  have hloss := mul_le_mul_of_nonneg_right hS (inv_nonneg.mpr hΦ.le)
+  change P / Φ ≤ num / (P⁻¹ * Real.sqrt (Real.pi / b) * H) - S * Φ⁻¹
+  rw [mul_assoc]
+  rw [div_eq_mul_inv P Φ] at hm ⊢
+  exact (by linarith only [hm, hloss])
+
+/-- Retaining at least half the endpoints and losing at most a quarter of
+the original logarithmic count to `Φ` leaves an exponential lower bound. -/
+private theorem larsen_exponential_retained_count {Q R : ℕ} {Φ : ℝ} (hΦ : 0 < Φ)
+    (hkeep : (Q : ℝ) ≤ 2 * R) (hlogΦ : Real.log Φ ≤ Real.log 2 * Q / 4) :
+    Real.exp (Real.log 2 * Q / 4) ≤ (2 : ℝ) ^ R / Φ := by
+  have hlog2 := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
+  have h := mul_le_mul_of_nonneg_left hkeep hlog2
+  calc
+    _ ≤ Real.exp ((R : ℝ) * Real.log 2 - Real.log Φ) := by
+      apply Real.exp_monotone
+      nlinarith only [hlogΦ, h]
+    _ = _ := by
+      rw [Real.exp_sub, ← Real.log_pow, Real.exp_log (pow_pos zero_lt_two _), Real.exp_log hΦ]
+
+/-- Convert the scalar Gaussian error and normalization estimates to a
+certified count of at least any natural number below `exp (log 2 * Q.card / 4)`.
+The pruning budget retains at least half the endpoints. -/
+theorem larsen_exponential_short_certs {D k C m : ℕ} (Q : Finset ℕ) (g : ℕ → (ZMod D)ˣ)
+    (B : ℕ) (H : Subgroup (ZMod D)ˣ) (z : ℕ → H)
+    (hz : ∀ q, g q ∈ H → (z q : (ZMod D)ˣ) = g q)
+    (hg : ∀ q ∈ Q, ((g q : (ZMod D)ˣ) : ZMod D) = q)
+    (hH : ∀ K : Subgroup (ZMod D)ˣ,
+      K < H → B ≤ (@Finset.filter ℕ (fun q ↦ g q ∈ H ∧ g q ∉ K) (Classical.decPred _) Q).card)
+    {l : ℕ} (hl : 0 < l) (hexp : ∀ h : H, h ^ l = 1)
+    {A Φ M L W β : ℝ}
+    (hA : 0 < A) (hΦ : 1 < Φ) (hM : 0 < M) (hB : 2 * (l : ℝ) ^ 2 * Real.log M ≤ B)
+    (hL : 0 < L) (hw : ∀ p ∈ Q, L ≤ Real.log p ∧ Real.log p ≤ W)
+    (hW : W ≤ (5 / 4) * L) (hr : 1 / (2 * A) ≤ L)
+    (hβ₀ : 0 ≤ β) (hβ : β ≤ Real.sqrt Q.card * W / 36)
+    (hN : 18 * (l : ℝ) ^ 2 ≤ Q.card) (hlogΦ : Real.log Φ ≤ Real.log 2 * Q.card / 4)
+    (hcert : ∀ U : Finset ℕ, U ⊆ Q → 2 ≤ U.card → (∏ q ∈ U, (q : ZMod D)) = 1 →
+      ShortProductCert D k C U) :
+    let R := @Finset.filter ℕ (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+    let x := 2 / (Real.sqrt R.card * W)
+    let t := 2 / ((l : ℝ) * W)
+    let b := (16 * A ^ 2 * Real.log Φ)⁻¹
+    let E := 8 * A / Real.sqrt Φ + 4 * A / Φ
+    ((Q \ R).card : ℝ) ≤ Real.sqrt Q.card / 6 →
+      t ≤ 4 * A * Real.log Φ →
+      (∀ u ∈ Set.Icc (-(4 * A * Real.log Φ)) (4 * A * Real.log Φ) \ Set.Icc (-t) t,
+        let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+        let bad (q : ℕ) := ∃ j : ℤ, |u * Real.log q - (j : ℝ) * (2 * Real.pi / l)| < ε
+        let : DecidablePred bad := Classical.decPred _
+        2 * (Q.filter bad).card ≤ Q.card) →
+      b * x ^ 2 ≤ 1 / 100 →
+      E + (Nat.card H : ℝ) * (2 * t / M + E) ≤ x / 100 →
+      Real.sqrt (Real.pi / b) * Nat.card H ≤ x * Φ / 25 →
+      (m : ℝ) ≤ Real.exp (Real.log 2 * Q.card / 4) →
+      ∃ F : Finset (Finset ℕ), m ≤ F.card ∧ (∀ U ∈ F, ShortProductCert D k C U) ∧
+        ∀ U ∈ F,
+          |Real.log (↑(∏ p ∈ U, p : ℕ) : ℝ) - (∑ p ∈ Q, Real.log p) / 2 - β| ≤ 1 / (2 * A) := by
+  intro R x t b E hloss htT hhalf hbsmall herror hden hm
+  have hl₂ : (1 : ℝ) ≤ (l : ℝ) ^ 2 := one_le_pow₀ (Nat.one_le_cast.mpr hl)
+  have hQ' : (1 : ℝ) ≤ Q.card := by linarith only [hN, hl₂]
+  have hQ : 0 < Q.card := Nat.one_le_cast.mp hQ'
+  have hRQ : R ⊆ Q := @Finset.filter_subset ℕ (fun q ↦ g q ∈ H) (Classical.decPred _) Q
+  have hkeep := (larsen_retained_count Q R hRQ hQ hloss).2.1
+  have hΦ₀ : 0 < Φ := zero_lt_one.trans hΦ
+  have hb : 0 < b :=
+    inv_pos.mpr (mul_pos (mul_pos (by norm_num only) (sq_pos_of_pos hA)) (Real.log_pos hΦ))
+  have hH₀ : (0 : ℝ) < Nat.card H := Nat.cast_pos.mpr Nat.card_pos
+  let : DecidableEq H := Classical.decEq _
+  let S := R.powerset.filter (fun U ↦ ∏ q ∈ U, z q = 1)
+  have hScard : (S.card : ℝ) ≤ (2 : ℝ) ^ R.card := by
+    have hS : S.card ≤ R.powerset.card := Finset.card_filter_le _ _
+    rw [Finset.card_powerset] at hS
+    exact_mod_cast hS
+  apply larsen_scaled_short_certs Q g B H z hz hg hH hl hexp hA hΦ hM hB
+    hL hw hW hr hβ₀ hβ hN hcert hloss htT hhalf hbsmall
+  exact (hm.trans (larsen_exponential_retained_count hΦ₀ hkeep hlogΦ)).trans
+    (larsen_gaussian_error_count hΦ₀ hb hH₀ hScard herror hden)
+
+/-- Cancelling an upper bound for a group order in a nonnegative quotient
+bounds the contribution of a subgroup of that order. -/
+private theorem larsen_div_by_group {u G d c : ℝ} (hu : u ≤ G) (hG : 0 < G)
+    (hd : 0 < d) (hc : 0 ≤ c) : u * (c / (G * d)) ≤ c / d := by
+  refine (mul_le_mul_of_nonneg_right hu (div_nonneg hc (mul_pos hG hd).le)).trans_eq ?_
+  rw [← mul_div_assoc, mul_div_mul_left _ _ hG.ne']
+
+/-- With `Φ = (A * G * N * W)^2` and `M = N * G`, the combined
+Gaussian and character error is at most one hundredth of the principal
+scale once `N ≥ 1960000`. The retained count `n` is at most `N` and the
+subgroup order `H` is at most `G`. -/
+private theorem larsen_gaussian_error_of_scale {N n G H A W : ℝ} {l : ℕ} (hl : 0 < l)
+    (hN : 1960000 ≤ N) (hn : 0 < n) (hnN : n ≤ N) (hG : 1 ≤ G) (hH : H ≤ G)
+    (hA : 0 < A) (hW : 0 < W) (hAW : 1 ≤ A * W) :
+    let P := A * (G * (N * W))
+    let Φ := P ^ 2
+    let E := 8 * A / Real.sqrt Φ + 4 * A / Φ
+    let t := 2 / ((l : ℝ) * W)
+    let M := N * G
+    let x := 2 / (Real.sqrt n * W)
+    E + H * (2 * t / M + E) ≤ x / 100 := by
+  intro P Φ E t M x
+  have hN₁ : 1 ≤ N := (by norm_num only : (1 : ℝ) ≤ 1960000).trans hN
+  have hN₀ : 0 < N := zero_lt_one.trans_le hN₁
+  have hG₀ : 0 < G := zero_lt_one.trans_le hG
+  have hNW : 0 < N * W := mul_pos hN₀ hW
+  have hM : 0 < M := mul_pos hN₀ hG₀
+  have hP : 1 ≤ P := by
+    change 1 ≤ A * (G * (N * W))
+    rw [show A * (G * (N * W)) = (A * W) * (N * G) by ring]
+    exact one_le_mul_of_one_le_of_one_le hAW (one_le_mul_of_one_le_of_one_le hN₁ hG)
+  have hP₀ : 0 < P := zero_lt_one.trans_le hP
+  have hP₂ : P ≤ P ^ 2 := by
+    rw [pow_two]
+    exact le_mul_of_one_le_left hP₀.le hP
+  have hE : E ≤ 12 / (G * (N * W)) := by
+    dsimp only [E, Φ]
+    rw [Real.sqrt_sq_eq_abs, abs_of_nonneg hP₀.le]
+    calc
+      _ ≤ 8 * A / P + 4 * A / P :=
+        add_le_add le_rfl (div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) hA.le) hP₀ hP₂)
+      _ = 12 * A / P := by rw [← add_div]; ring
+      _ = _ := by dsimp only [P]; rw [mul_comm 12 A, mul_div_mul_left _ _ hA.ne']
+  have hEtot : E + H * E ≤ 24 / (N * W) := by
+    have he : E ≤ 12 / (N * W) := hE.trans
+      (by simpa only [one_mul] using
+        (larsen_div_by_group (c := 12) hG hG₀ hNW (by norm_num only)))
+    have hHE : H * E ≤ 12 / (N * W) := by
+      have hE₀ : 0 ≤ E := add_nonneg
+        (div_nonneg (mul_nonneg (by norm_num only) hA.le) (Real.sqrt_nonneg Φ))
+        (div_nonneg (mul_nonneg (by norm_num only) hA.le) (sq_nonneg P))
+      exact ((mul_le_mul_of_nonneg_right hH hE₀).trans
+        (mul_le_mul_of_nonneg_left hE hG₀.le)).trans
+          (larsen_div_by_group le_rfl hG₀ hNW (by norm_num only))
+    rw [show (24 : ℝ) = 12 + 12 by norm_num only, add_div]
+    exact add_le_add he hHE
+  have ht₀ : 0 ≤ t := div_nonneg zero_le_two (mul_nonneg (Nat.cast_nonneg l) hW.le)
+  have ht : t ≤ 2 / W :=
+    div_le_div_of_nonneg_left zero_le_two hW
+      (le_mul_of_one_le_left hW.le (Nat.one_le_cast.mpr hl))
+  have htM : 2 * t / M ≤ 4 / (G * (N * W)) := by
+    refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ht zero_le_two) hM.le).trans_eq ?_
+    rw [← mul_div_assoc (2 : ℝ) 2 W, div_div]
+    norm_num only [show (2 : ℝ) * 2 = 4 by norm_num only]
+    congr 1
+    dsimp only [M]
+    ring
+  have hHt : H * (2 * t / M) ≤ 4 / (N * W) :=
+    ((mul_le_mul_of_nonneg_right hH (div_nonneg (mul_nonneg zero_le_two ht₀) hM.le)).trans
+      (mul_le_mul_of_nonneg_left htM hG₀.le)).trans
+        (larsen_div_by_group le_rfl hG₀ hNW (by norm_num only))
+  have htotal : E + H * (2 * t / M + E) ≤ 28 / (N * W) := by
+    rw [mul_add, add_left_comm E, add_comm (H * (2 * t / M)),
+      show (28 : ℝ) = 24 + 4 by norm_num only, add_div]
+    exact add_le_add hEtot hHt
+  refine htotal.trans ?_
+  dsimp only [x]
+  rw [div_div]
+  apply (div_le_div_iff₀ hNW (mul_pos (mul_pos (Real.sqrt_pos.mpr hn) hW) (by norm_num only))).mpr
+  have hroot : 1400 ≤ Real.sqrt N :=
+    (Real.le_sqrt (by norm_num only) hN₀.le).mpr (by norm_num only [pow_two]; exact hN)
+  have hmul := mul_le_mul_of_nonneg_right hroot (Real.sqrt_nonneg N)
+  rw [← pow_two, Real.sq_sqrt hN₀.le] at hmul
+  have hfin := mul_le_mul_of_nonneg_right
+    ((mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hnN) (by norm_num only : (0 : ℝ) ≤ 1400)).trans
+      hmul) hW.le
+  nlinarith only [hfin]
+
+/-- The explicit square scale controls the Gaussian denominator when the
+logarithm of `Φ` is at most the original endpoint count. -/
+private theorem larsen_gaussian_den_of_scale {N n G H A W : ℝ}
+    (hN : 100 ≤ N) (hn : 0 < n) (hnN : n ≤ N) (hG : 1 ≤ G)
+    (hH₀ : 0 ≤ H) (hH : H ≤ G) (hA : 0 < A) (hW : 0 < W) (hAW : 1 ≤ A * W) :
+    let P := A * (G * (N * W))
+    let Φ := P ^ 2
+    let b := (16 * A ^ 2 * Real.log Φ)⁻¹
+    let x := 2 / (Real.sqrt n * W)
+    0 ≤ Real.log Φ → Real.log Φ ≤ N → Real.sqrt (Real.pi / b) * H ≤ x * Φ / 25 := by
+  intro P Φ b x hlog₀ hlog
+  have hN₀ : 0 < N := (by norm_num only : (0 : ℝ) < 100).trans_le hN
+  have hG₀ : 0 < G := zero_lt_one.trans_le hG
+  have hP₀ : 0 < P := mul_pos hA (mul_pos hG₀ (mul_pos hN₀ hW))
+  have hNP : N ≤ P := by
+    change N ≤ A * (G * (N * W))
+    rw [show A * (G * (N * W)) = (A * W) * (N * G) by ring]
+    exact (le_mul_of_one_le_right hN₀.le hG).trans
+      (le_mul_of_one_le_left (mul_nonneg hN₀.le hG₀.le) hAW)
+  have hπ : Real.pi ≤ 4 := Real.pi_lt_four.le
+  have hπlog : Real.pi * Real.log Φ ≤ 4 * N :=
+    mul_le_mul hπ hlog hlog₀ (by norm_num only)
+  have hroot : Real.sqrt (Real.pi * Real.log Φ) ≤ 2 * Real.sqrt N := by
+    apply (Real.sqrt_le_iff).mpr
+    refine ⟨mul_nonneg zero_le_two (Real.sqrt_nonneg N), ?_⟩
+    rw [mul_pow, Real.sq_sqrt hN₀.le]
+    nlinarith only [hπlog]
+  have hd : Real.sqrt (Real.pi / b) = 4 * A * Real.sqrt (Real.pi * Real.log Φ) := by
+    dsimp only [b]
+    rw [div_eq_mul_inv, inv_inv,
+      show Real.pi * (16 * A ^ 2 * Real.log Φ) = (4 * A) ^ 2 * (Real.pi * Real.log Φ) by ring,
+      Real.sqrt_mul (sq_nonneg (4 * A)), Real.sqrt_sq_eq_abs,
+      abs_of_nonneg (mul_nonneg (by norm_num only) hA.le)]
+  have hmain : 8 * A * Real.sqrt N * G ≤ (2 / (Real.sqrt N * W)) * Φ / 25 := by
+    rw [div_mul_eq_mul_div, div_div]
+    apply (le_div_iff₀ (mul_pos (mul_pos (Real.sqrt_pos.mpr hN₀) hW) (by norm_num only))).mpr
+    calc
+      _ = (200 * A * G * W) * (Real.sqrt N) ^ 2 := by ring
+      _ = 200 * P := by rw [Real.sq_sqrt hN₀.le]; dsimp only [P]; ring
+      _ ≤ 2 * Φ := by
+        dsimp only [Φ]
+        nlinarith only [mul_le_mul_of_nonneg_right (hN.trans hNP) hP₀.le]
+  have hx : 2 / (Real.sqrt N * W) ≤ x :=
+    div_le_div_of_nonneg_left zero_le_two (mul_pos (Real.sqrt_pos.mpr hn) hW)
+      (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hnN) hW.le)
+  calc
+    _ ≤ (4 * A * (2 * Real.sqrt N)) * G := by
+      rw [hd]
+      exact mul_le_mul (mul_le_mul_of_nonneg_left hroot (mul_nonneg (by norm_num only) hA.le))
+        hH hH₀ (mul_nonneg (mul_nonneg (by norm_num only) hA.le) (mul_nonneg zero_le_two
+          (Real.sqrt_nonneg N)))
+    _ = 8 * A * Real.sqrt N * G := by ring
+    _ ≤ (2 / (Real.sqrt N * W)) * Φ / 25 := hmain
+    _ ≤ _ := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hx (sq_nonneg P))
+      (by norm_num only)
+
+/-- The outer frequency and principal scale satisfy their bounds as soon
+as the retained count, `A * W`, and `log Φ` are large enough. -/
+private theorem larsen_gaussian_scale_limits {n A W Φ : ℝ} {l : ℕ} (hl : 0 < l) (hn : 25 ≤ n)
+    (hA : 0 < A) (hW : 0 < W) (hAW : 1 ≤ A * W) (hlog : 1 ≤ Real.log Φ) :
+    let t := 2 / ((l : ℝ) * W)
+    let x := 2 / (Real.sqrt n * W)
+    let b := (16 * A ^ 2 * Real.log Φ)⁻¹
+    t ≤ 4 * A * Real.log Φ ∧ b * x ^ 2 ≤ 1 / 100 := by
+  intro t x b
+  have hn₀ : 0 < n := (by norm_num only : (0 : ℝ) < 25).trans_le hn
+  have hlog₀ : 0 < Real.log Φ := zero_lt_one.trans_le hlog
+  have ht : t ≤ 2 / W :=
+    div_le_div_of_nonneg_left zero_le_two hW
+      (le_mul_of_one_le_left hW.le (Nat.one_le_cast.mpr hl))
+  refine ⟨ht.trans ((div_le_iff₀ hW).mpr ?_), ?_⟩
+  · have h := one_le_mul_of_one_le_of_one_le hAW hlog
+    nlinarith only [h]
+  · dsimp only [b, x]
+    rw [div_pow, mul_pow, Real.sq_sqrt hn₀.le, inv_mul_eq_div, div_div]
+    have hden : 0 < (n * W ^ 2) * (16 * A ^ 2 * Real.log Φ) :=
+      mul_pos (mul_pos hn₀ (sq_pos_of_pos hW))
+        (mul_pos (mul_pos (by norm_num only) (sq_pos_of_pos hA)) hlog₀)
+    apply (div_le_iff₀ hden).mpr
+    have hAW₂ : (1 : ℝ) ≤ (A * W) ^ 2 := one_le_pow₀ hAW
+    have hprod : 25 ≤ n * (A * W) ^ 2 * Real.log Φ :=
+      (hn.trans (le_mul_of_one_le_right hn₀.le hAW₂)).trans
+        (le_mul_of_one_le_right (mul_nonneg hn₀.le (sq_nonneg _)) hlog)
+    nlinarith only [hprod]
+
+/-- The explicit normalization `Φ = (A * G * N * W)^2`, `M = N * G` supplies
+the Gaussian cutoff, small-scale bound, total error, and denominator bound.
+The log bounds on `Φ` and the retained count are the remaining size inputs. -/
+theorem larsen_gaussian_bounds_of_size {N n G H A W : ℝ} {l : ℕ} (hl : 0 < l)
+    (hN : 1960000 ≤ N) (hn : 25 ≤ n) (hnN : n ≤ N) (hG : 1 ≤ G)
+    (hH₀ : 0 ≤ H) (hH : H ≤ G) (hA : 0 < A) (hW : 0 < W) (hAW : 1 ≤ A * W) :
+    let P := A * (G * (N * W))
+    let Φ := P ^ 2
+    let b := (16 * A ^ 2 * Real.log Φ)⁻¹
+    let x := 2 / (Real.sqrt n * W)
+    let t := 2 / ((l : ℝ) * W)
+    let E := 8 * A / Real.sqrt Φ + 4 * A / Φ
+    let M := N * G
+    1 ≤ Real.log Φ → Real.log Φ ≤ N →
+      1 < Φ ∧ t ≤ 4 * A * Real.log Φ ∧ b * x ^ 2 ≤ 1 / 100 ∧
+        E + H * (2 * t / M + E) ≤ x / 100 ∧ Real.sqrt (Real.pi / b) * H ≤ x * Φ / 25 := by
+  intro P Φ b x t E M hlog hlogN
+  have hn₀ := (by norm_num only : (0 : ℝ) < 25).trans_le hn
+  have hΦ := (Real.log_pos_iff (sq_nonneg P)).mp (zero_lt_one.trans_le hlog)
+  obtain ⟨ht, hb⟩ := larsen_gaussian_scale_limits hl hn hA hW hAW hlog
+  exact ⟨hΦ, ht, hb, larsen_gaussian_error_of_scale hl hN hn₀ hnN hG hH hA hW hAW,
+    larsen_gaussian_den_of_scale ((by norm_num only : (100 : ℝ) ≤ 1960000).trans hN)
+      hn₀ hnN hG hH₀ hH hA hW hAW (zero_le_one.trans hlog) hlogN⟩
+
 /-- The binary logarithm of a group order is at most twice its natural
 logarithm. This bounds the number of pruning steps charged to the order. -/
 private theorem larsen_binary_log_le {m : ℕ} (hm : 0 < m) : (Nat.log 2 m : ℝ) ≤ 2 * Real.log m := by
