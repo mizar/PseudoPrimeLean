@@ -1999,6 +1999,108 @@ private theorem larsen_log_max_compare (Q : Finset ℕ) (hQ : Q.Nonempty) {L W :
     linarith only [(hw q₀ hq₀).2, (hw q hq).1, hL, hW]
   have hle := (Real.log_le_log_iff hp₀ (pow_pos hp 2)).mp hlog
   exact_mod_cast hle
+/-- A real log cutoff at most twice the minimum log excludes the zero resonance
+for every endpoint above the corresponding low frequency edge. -/
+private theorem larsen_real_band_gap {L W u ε l x : ℝ} (hW : 0 < W) (hl : 0 < l)
+    (hL : 0 < L) (hWx : W ≤ 2 * L) (hx : L ≤ x) (hε : ε ≤ 1 / l)
+    (hu : 2 / (l * W) ≤ |u|) : ε ≤ |u * x| := by
+  have hg := (div_le_iff₀ (mul_pos hl hW)).mp hu
+  have hmul := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (hWx.trans (mul_le_mul_of_nonneg_left hx (by norm_num only)))
+      hl.le) (abs_nonneg u)
+  rw [abs_mul, abs_of_nonneg (hL.le.trans hx)]
+  apply hε.trans ((div_le_iff₀ hl).mpr ?_)
+  nlinarith only [hg, hmul]
+
+/-- Count at most one resonant endpoint per sieve pair when the lower frequency
+edge uses a real log bound and the separation condition handles nonzero multiples. -/
+private theorem larsen_sieve_half_real_cutoff {ι : Type*} (I : Finset ι) (D R : ℕ) (c d e t : ι → ℕ)
+    {L W u ε l β Ω δ : ℝ} (hL : 0 < L) (hW : 0 < W) (hWL : W ≤ 2 * L) (hl : 0 < l)
+    (hβ : β ≠ 0) (hΩ : |u| ≤ Ω * |β|) (hδ : ε ≤ δ * |β|)
+    (hε : ε ≤ 1 / l) (hu : 2 / (l * W) ≤ |u|)
+    (hclean : ∀ i ∈ I, ¬LarsenFormResonant D R (c i) (d i) (e i) Ω δ (t i)) :
+    let endpoint (ib : ι × Bool) :=
+      AnalyticNumberTheory.AGP.larsenForm D R (c ib.1) (if ib.2 then e ib.1 else d ib.1) (t ib.1)
+    ((I ×ˢ (Finset.univ : Finset Bool) : Finset _) : Set _).InjOn endpoint →
+    (∀ i ∈ I, ∀ b, L ≤ Real.log (endpoint (i, b))) →
+    letI : DecidablePred (fun q : ℕ ↦ ∃ j : ℤ, |u * Real.log q - (j : ℝ) * β| < ε) :=
+      Classical.decPred _
+    let Q := (I ×ˢ (Finset.univ : Finset Bool)).image endpoint
+    2 * (Q.filter (fun q : ℕ ↦ ∃ j : ℤ, |u * Real.log q - (j : ℝ) * β| < ε)).card ≤ Q.card := by
+  intro endpoint hinj hlog
+  let : DecidablePred (fun q : ℕ ↦ ∃ j : ℤ, |u * Real.log q - (j : ℝ) * β| < ε) :=
+    Classical.decPred _
+  apply bad_endpoints_at_most_half I endpoint _ hinj
+  rintro i hi ⟨⟨j, hj⟩, ⟨k, hk⟩⟩
+  have hn (b : Bool) (z : ℤ)
+      (hz : |u * Real.log (endpoint (i, b)) - (z : ℝ) * β| < ε) : z ≠ 0 := by
+    rintro rfl
+    rw [Int.cast_zero, zero_mul, sub_zero] at hz
+    exact (larsen_real_band_gap hW hl hL hWL (hlog i hi b) hε hu).not_gt hz
+  have ho := larsen_form_pair_separated hβ hΩ hδ (hclean i hi) j k (hn false j hj) (hn true k hk)
+  have hsep :
+      ε ≤ |u * Real.log (endpoint (i, false)) - (j : ℝ) * β| ∨
+      ε ≤ |u * Real.log (endpoint (i, true)) - (k : ℝ) * β| := by
+    simpa only [endpoint, ite_true, Bool.false_eq_true, ite_false] using ho
+  exact hsep.elim (fun h ↦ h.not_gt hj) (fun h ↦ h.not_gt hk)
+
+
+/-- The squared Gaussian size condition bounds the resonance radius by the reciprocal
+of the exponent. -/
+private theorem larsen_radius_le_inv {l N Φ : ℝ} (hl : 0 < l) (hN : 0 < N)
+    (h : 64 * l ^ 2 * Real.log Φ ≤ N) : 8 * Real.sqrt (Real.log Φ / N) ≤ 1 / l := by
+  have hc : 0 < 8 * l := mul_pos (by norm_num only) hl
+  have hs : Real.sqrt (Real.log Φ / N) ≤ (8 * l)⁻¹ := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨inv_nonneg.mpr hc.le, (div_le_iff₀ hN).2 ?_⟩
+    rw [inv_pow, inv_mul_eq_div]
+    apply (le_div_iff₀ (sq_pos_of_pos hc)).2
+    calc
+      _ = 64 * l ^ 2 * Real.log Φ := by ring
+      _ ≤ _ := h
+  calc
+    _ ≤ 8 * (8 * l)⁻¹ := mul_le_mul_of_nonneg_left hs (by norm_num only)
+    _ = _ := by rw [mul_inv_rev]; norm_num only; ring
+
+/-- For selected sieve pairs with logs at least `L`, the middle-band half-count holds
+from the lower edge defined by any positive `W ≤ 2 * L`. This lets every selected prefix
+use the same log cutoff in the Gaussian estimate and the product interval. -/
+theorem larsen_sieve_uniform_band {ι : Type*} (I : Finset ι)
+    (D R : ℕ) (c d e t : ι → ℕ) {l : ℕ} (hl : 0 < l)
+    {L W Ω Φ : ℝ} (hL : 0 < L) (hW : 0 < W) (hWL : W ≤ 2 * L) (hI : I.Nonempty)
+    (hclean : ∀ i ∈ I, ¬LarsenFormResonant D R (c i) (d i) (e i) (Ω / (2 * Real.pi / l))
+      ((8 * Real.sqrt (Real.log Φ / ↑(2 * I.card))) / (2 * Real.pi / l)) (t i)) :
+    let pairs := I ×ˢ (Finset.univ : Finset Bool)
+    let endpoint (ib : ι × Bool) :=
+      AnalyticNumberTheory.AGP.larsenForm D R (c ib.1) (if ib.2 then e ib.1 else d ib.1) (t ib.1)
+    let Q := pairs.image endpoint
+    (↑pairs : Set (ι × Bool)).InjOn endpoint →
+    (∀ q ∈ Q, L ≤ Real.log q) →
+    64 * (l : ℝ) ^ 2 * Real.log Φ ≤ Q.card →
+    let low := 2 / ((l : ℝ) * W)
+    ∀ u ∈ Set.Icc (-Ω) Ω \ Set.Icc (-low) low,
+      let ε := 8 * Real.sqrt (Real.log Φ / Q.card)
+      let bad (p : ℕ) := ∃ j : ℤ, |u * Real.log p - (j : ℝ) * (2 * Real.pi / l)| < ε
+      let : DecidablePred bad := Classical.decPred _
+      2 * (Q.filter bad).card ≤ Q.card := by
+  intro pairs endpoint Q hinj hw hbound low u hu
+  have hcard : Q.card = 2 * I.card := larsen_pair_endpoints_card I endpoint hinj
+  have hN : (0 : ℝ) < Q.card := by
+    rw [hcard]
+    exact Nat.cast_pos.mpr (Nat.mul_pos (by decide) (Finset.card_pos.mpr hI))
+  have hl' : (0 : ℝ) < l := Nat.cast_pos.mpr hl
+  have hβ : 0 < (2 * Real.pi / l : ℝ) := div_pos (mul_pos (by norm_num only) Real.pi_pos) hl'
+  have hgap : low ≤ |u| := (lt_of_not_ge fun h ↦ hu.2 (abs_le.mp h)).le
+  have hw' : |u| ≤ Ω / (2 * Real.pi / l) * |2 * Real.pi / l| := by
+    rw [abs_of_pos hβ, div_mul_cancel₀ _ hβ.ne']
+    exact abs_le.mpr hu.1
+  have hδ : 8 * Real.sqrt (Real.log Φ / Q.card) ≤
+      (8 * Real.sqrt (Real.log Φ / Q.card)) / (2 * Real.pi / l) * |2 * Real.pi / l| := by
+    rw [abs_of_pos hβ, div_mul_cancel₀ _ hβ.ne']
+  exact larsen_sieve_half_real_cutoff I D R c d e t hL hW hWL hl' hβ.ne' hw' hδ
+    (larsen_radius_le_inv hl' hN hbound) hgap (by rw [hcard]; exact hclean) hinj
+    (fun i hi b ↦ hw _ (Finset.mem_image_of_mem _ (Finset.mem_product.mpr ⟨hi, Finset.mem_univ _⟩)))
+
 /-- For nonresonant sieve pairs with comparable endpoint logs, choose the
 largest endpoint. The half-count holds from the low-band edge at its log
 through the given upper frequency, with the same log bound used in the
