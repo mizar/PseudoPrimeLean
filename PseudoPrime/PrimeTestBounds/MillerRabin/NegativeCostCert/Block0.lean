@@ -17,10 +17,11 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
 
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedPrefixWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block0
+import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block1024
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedCubic
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBoundaryPieces
 
-/-! # Exact negative costs of the first 512 spline cells -/
+/-! # Exact negative costs of the first 1024 spline cells -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin.NegativeCostCert
 
@@ -144,6 +145,130 @@ public theorem negative_prefix_512 :
       refinedNegDecode (10732487778083204485878570, 4155584078348218283265408,
         13583476922267871461532006671649152) :=
   (refined_neg_budget_join negative_prefix_256 next_negative_block).trans
+    (congrArg refinedNegDecode (by decide +kernel))
+
+/-- Pack the first two certified cubic intervals in sample order. -/
+private def twoCubicWords : ℕ :=
+  CubicCert.cubicWord0 + (2 ^ 128) ^ 1024 * CubicCert.cubicWord1024
+
+-- The packed join normalizes the 1024-digit displacement.
+set_option maxRecDepth 4096 in
+/-- The packed join gives the first 2048 formal samples. -/
+private theorem two_cubic_words_eq : refinedPackInterval 0 2048 = twoCubicWords :=
+  (refined_pack_interval_add 0 1024 1024).trans
+    (congrArg₂ (fun x y : ℕ ↦ x + (2 ^ 128) ^ 1024 * y)
+      CubicCert.cubic_interval_0 CubicCert.cubic_interval_1024)
+
+-- Kernel reduction traverses 132 coefficients and 128 parent cells.
+set_option maxRecDepth 8192 in
+/-- Compute the integer costs beginning at cell 512. -/
+private theorem cost512 :
+    refinedNegIntBlock 512 128
+      (refinedLocalControls (refinedCoeffWindow CubicCert.cubicWord0 (CubicCert.cubicWord0 ^ 2)
+        509 132) 509) =
+      (888158994773646074609664, 0,
+        11377741460121580088248603168997376) := by
+  decide +kernel
+
+/-- Decode the verified costs beginning at cell 512. -/
+private theorem block512 :
+    refinedNegBudgetSums 512 128 =
+      refinedNegDecode (888158994773646074609664, 0,
+        11377741460121580088248603168997376) := by
+  have h := (refined_input_low_digits (n := 1024) (by decide)).trans CubicCert.cubic_interval_0
+  exact (refined_neg_budget_of_residue 512 128 h (by decide) (by decide) (by decide)).trans
+    (congrArg refinedNegDecode cost512)
+
+-- Kernel reduction traverses 132 coefficients and 128 parent cells.
+set_option maxRecDepth 8192 in
+/-- Compute the integer costs beginning at cell 640. -/
+private theorem cost640 :
+    refinedNegIntBlock 640 128
+      (refinedLocalControls (refinedCoeffWindow CubicCert.cubicWord0 (CubicCert.cubicWord0 ^ 2)
+        637 132) 637) =
+      (1581692545239599941484544, 0,
+        10762194025948816540390878213046272) := by
+  decide +kernel
+
+/-- Decode the verified costs beginning at cell 640. -/
+private theorem block640 :
+    refinedNegBudgetSums 640 128 =
+      refinedNegDecode (1581692545239599941484544, 0,
+        10762194025948816540390878213046272) := by
+  have h := (refined_input_low_digits (n := 1024) (by decide)).trans CubicCert.cubic_interval_0
+  exact (refined_neg_budget_of_residue 640 128 h (by decide) (by decide) (by decide)).trans
+    (congrArg refinedNegDecode cost640)
+
+-- Kernel reduction traverses 132 coefficients and 128 parent cells.
+set_option maxRecDepth 8192 in
+/-- Compute the integer costs beginning at cell 768. -/
+private theorem cost768 :
+    refinedNegIntBlock 768 128
+      (refinedLocalControls (refinedCoeffWindow CubicCert.cubicWord0 (CubicCert.cubicWord0 ^ 2)
+        765 132) 765) =
+      (550630509359583561154560, 0,
+        5619234116193115899466795003674624) := by
+  decide +kernel
+
+/-- Decode the verified costs beginning at cell 768. -/
+private theorem block768 :
+    refinedNegBudgetSums 768 128 =
+      refinedNegDecode (550630509359583561154560, 0,
+        5619234116193115899466795003674624) := by
+  have h := (refined_input_low_digits (n := 1024) (by decide)).trans CubicCert.cubic_interval_0
+  exact (refined_neg_budget_of_residue 768 128 h (by decide) (by decide) (by decide)).trans
+    (congrArg refinedNegDecode cost768)
+
+-- Kernel reduction traverses 132 coefficients and 128 parent cells.
+set_option maxRecDepth 8192 in
+/-- Compute the integer costs beginning at cell 896. -/
+private theorem cost896 :
+    refinedNegIntBlock 896 128
+      (refinedLocalControls (refinedCoeffWindow twoCubicWords (twoCubicWords ^ 2)
+        893 132) 893) =
+      (3039015487525287751367388, 45642249199834631531184,
+        909118536272459533708777647745440) := by
+  decide +kernel
+
+/-- Decode the verified costs beginning at cell 896. -/
+private theorem block896 :
+    refinedNegBudgetSums 896 128 =
+      refinedNegDecode (3039015487525287751367388, 45642249199834631531184,
+        909118536272459533708777647745440) := by
+  have h := (refined_input_low_digits (n := 2048) (by decide)).trans two_cubic_words_eq
+  exact (refined_neg_budget_of_residue 896 128 h (by decide) (by decide) (by decide)).trans
+    (congrArg refinedNegDecode cost896)
+
+/-- Exact curvature, jump and mass costs for the first 640 negative-side cells. -/
+private theorem negative_prefix_640 :
+    refinedNegBudgetSums 0 640 =
+      refinedNegDecode (11620646772856850560488234, 4155584078348218283265408,
+        24961218382389451549780609840646528) :=
+  (refined_neg_budget_join negative_prefix_512 block512).trans
+    (congrArg refinedNegDecode (by decide +kernel))
+
+/-- Exact curvature, jump and mass costs for the first 768 negative-side cells. -/
+private theorem negative_prefix_768 :
+    refinedNegBudgetSums 0 768 =
+      refinedNegDecode (13202339318096450501972778, 4155584078348218283265408,
+        35723412408338268090171488053692800) :=
+  (refined_neg_budget_join negative_prefix_640 block640).trans
+    (congrArg refinedNegDecode (by decide +kernel))
+
+/-- Exact curvature, jump and mass costs for the first 896 negative-side cells. -/
+private theorem negative_prefix_896 :
+    refinedNegBudgetSums 0 896 =
+      refinedNegDecode (13752969827456034063127338, 4155584078348218283265408,
+        41342646524531383989638283057367424) :=
+  (refined_neg_budget_join negative_prefix_768 block768).trans
+    (congrArg refinedNegDecode (by decide +kernel))
+
+/-- Exact curvature, jump and mass costs for the first 1024 negative-side cells. -/
+public theorem negative_prefix_1024 :
+    refinedNegBudgetSums 0 1024 =
+      refinedNegDecode (16791985314981321814494726, 4201226327548052914796592,
+        42251765060803843523347060705112864) :=
+  (refined_neg_budget_join negative_prefix_896 block896).trans
     (congrArg refinedNegDecode (by decide +kernel))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin.NegativeCostCert
