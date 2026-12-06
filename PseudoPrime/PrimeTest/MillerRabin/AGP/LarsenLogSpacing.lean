@@ -1752,6 +1752,188 @@ noncomputable def larsenWindowLower (s α y : ℝ) : ℝ :=
 noncomputable def larsenWindowUpper (s α y : ℝ) : ℝ :=
   Real.exp ((11 / 12) * Real.log (larsenSieveLength s y) * Real.exp (α * (y / Real.log y)))
 
+/-- The target window bounds the target log between `T` and `2 * y^s * T`
+when the rounded sieve length has log at least four. -/
+private theorem larsen_window_log_scale {s α y X : ℝ} (hs : 2 ≤ s) (hy : 2 ≤ y)
+    (hX : X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y)) :
+    let T := Real.exp (α * (y / Real.log y))
+    T ≤ Real.log X ∧ Real.log X ≤ 2 * y ^ s * T := by
+  intro T
+  have hy₁ : 1 ≤ y := one_le_two.trans hy
+  have hy₀ : 0 ≤ y := zero_le_one.trans hy₁
+  have hp : (4 : ℝ) ≤ y ^ s := by
+    have hpow := Real.rpow_le_rpow_of_exponent_le hy₁ hs
+    rw [Real.rpow_ofNat] at hpow
+    exact (by nlinarith only [sq_nonneg (y - 2), hy] : (4 : ℝ) ≤ y ^ (2 : ℕ)).trans hpow
+  have hU := larsen_sieve_log_bounds (s := s) hy₀
+  have hx : 0 < X := (show 0 < larsenWindowLower s α y from Real.exp_pos _).trans_le hX.1
+  have hlo := Real.log_le_log (show 0 < larsenWindowLower s α y from Real.exp_pos _) hX.1
+  have hhi := Real.log_le_log hx hX.2
+  rw [larsenWindowLower, Real.log_exp] at hlo
+  rw [larsenWindowUpper, Real.log_exp] at hhi
+  have hT : 0 < T := Real.exp_pos _
+  have hUlo : 1 ≤ Real.log (larsenSieveLength s y) / 3 := by linarith only [hp, hU.1]
+  have hUhi : (11 / 12) * Real.log (larsenSieveLength s y) ≤ 2 * y ^ s := by
+    have h₂ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+    linarith only [h₂, hU.2, hp]
+  exact ⟨(le_mul_of_one_le_left hT.le hUlo).trans hlo,
+    hhi.trans (mul_le_mul_of_nonneg_right hUhi hT.le)⟩
+
+/-- A logarithm bound on the sieve parameter gives `y^b` as a lower
+bound for `log (log X)` throughout the target window. -/
+private theorem larsen_window_loglog_lower {s α y X b : ℝ} (hs : 2 ≤ s) (hy : 2 ≤ y)
+    (hlog : Real.log y ≤ α * y ^ (1 - b))
+    (hX : X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y)) :
+    y ^ b ≤ Real.log (Real.log X) := by
+  have hy₀ : 0 < y := zero_lt_two.trans_le hy
+  have hlog₀ := Real.log_pos (one_lt_two.trans_le hy)
+  have hb := mul_le_mul_of_nonneg_left hlog (Real.rpow_nonneg hy₀.le b)
+  have hdiv : y ^ b ≤ α * (y / Real.log y) := by
+    rw [← mul_div_assoc]
+    apply (le_div_iff₀ hlog₀).mpr
+    refine hb.trans_eq ?_
+    rw [mul_left_comm, ← Real.rpow_add hy₀, show b + (1 - b) = 1 by ring, Real.rpow_one]
+  have hh := Real.log_le_log (Real.exp_pos _) (larsen_window_log_scale hs hy hX).1
+  rw [Real.log_exp] at hh
+  exact hdiv.trans hh
+
+/-- When `p > s`, the rounded target count `ceil (exp (log X / (log log X)^p))`
+fits the prefix budget `exp (log 2 * T / 8)` throughout every sufficiently
+large rounded sieve window. The additional factor of two absorbs rounding. -/
+theorem larsen_window_count_eventually {s α p : ℝ} (hs : 2 ≤ s) (hα : 0 < α) (hsp : s < p) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y),
+        let T := Real.exp (α * (y / Real.log y))
+        let exponent := Real.log X / Real.log (Real.log X) ^ p
+        0 < Real.log (Real.log X) ∧
+          (⌈Real.exp exponent⌉₊ : ℝ) ≤ Real.exp (Real.log 2 * T / 8) := by
+  have hp : 0 < p := zero_lt_two.trans_le (hs.trans hsp.le)
+  let b := (1 + s / p) / 2
+  have hb₁ : b < 1 := by
+    have h := (div_lt_one (zero_lt_two.trans_le (hs.trans hsp.le))).mpr hsp
+    dsimp only [b]
+    linarith only [h]
+  have hsb : s < b * p := by
+    dsimp only [b]
+    rw [div_mul_eq_mul_div, add_mul, div_mul_cancel₀ _ hp.ne', one_mul]
+    linarith only [hsp]
+  have h₂ : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hlog := (isLittleO_log_rpow_atTop (sub_pos.mpr hb₁)).bound hα
+  have hsmall := (tendsto_rpow_neg_atTop (sub_pos.mpr hsb)).eventually_lt_const
+    (div_pos h₂ (by norm_num only : (0 : ℝ) < 32))
+  filter_upwards [hlog, hsmall, larsen_pair_budget_eventually hα,
+    Filter.eventually_ge_atTop (2 : ℝ)] with y hylog hysmall hT hy
+  intro X hX T exponent
+  have hy₀ : 0 < y := zero_lt_two.trans_le hy
+  have hyL : 0 ≤ Real.log y := Real.log_nonneg (one_le_two.trans hy)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hyL,
+    abs_of_nonneg (Real.rpow_nonneg hy₀.le _)] at hylog
+  rw [neg_sub] at hysmall
+  obtain ⟨hXlo, hXhi⟩ := larsen_window_log_scale hs hy hX
+  have hbX := larsen_window_loglog_lower hs hy hylog hX
+  have hXL : 0 < Real.log (Real.log X) := (Real.rpow_pos_of_pos hy₀ _).trans_le hbX
+  have hT₀ : 0 < T := Real.exp_pos _
+  have hden : y ^ (b * p) ≤ Real.log (Real.log X) ^ p := by
+    rw [Real.rpow_mul hy₀.le]
+    exact Real.rpow_le_rpow (Real.rpow_nonneg hy₀.le _) hbX hp.le
+  have hratio : exponent ≤ Real.log 2 * T / 16 := by
+    calc
+      _ ≤ (2 * y ^ s * T) / (Real.log (Real.log X) ^ p) :=
+        div_le_div_of_nonneg_right hXhi (Real.rpow_nonneg hXL.le _)
+      _ ≤ (2 * y ^ s * T) / y ^ (b * p) :=
+        div_le_div_of_nonneg_left
+          (mul_nonneg (mul_nonneg zero_le_two (Real.rpow_nonneg hy₀.le _)) hT₀.le)
+          (Real.rpow_pos_of_pos hy₀ _) hden
+      _ = 2 * y ^ (s - b * p) * T := by rw [Real.rpow_sub hy₀]; ring
+      _ ≤ _ := by
+        have h := mul_le_mul_of_nonneg_right hysmall.le hT₀.le
+        linarith only [h]
+  have hround : Real.log 2 + exponent ≤ Real.log 2 * T / 8 := by
+    have hT' : (16 : ℝ) ≤ T := (by norm_num only : (16 : ℝ) ≤ 60).trans hT
+    have ht := mul_le_mul_of_nonneg_right hT' h₂.le
+    linarith only [ht, hratio]
+  have hexp₁ : 1 ≤ Real.exp exponent := by
+    rw [← Real.exp_zero]
+    exact Real.exp_monotone
+      (div_nonneg (hT₀.le.trans hXlo) (Real.rpow_nonneg hXL.le _))
+  refine ⟨hXL, (Nat.ceil_lt_add_one (Real.exp_pos exponent).le).le.trans ?_⟩
+  calc
+    _ ≤ 2 * Real.exp exponent := by linarith only [hexp₁]
+    _ = Real.exp (Real.log 2 + exponent) := by rw [Real.exp_add, Real.exp_log zero_lt_two]
+    _ ≤ _ := Real.exp_monotone hround
+
+/-- The Gaussian radius `1/(2*A)` gives the required open interval width
+whenever the speed of `A` exceeds `α * r`. The extra factor of two in the
+logarithmic padding is absorbed by the strict exponential gap. -/
+theorem larsen_window_width_eventually {s α γ r : ℝ} (hs : 2 ≤ s) (hα : 0 < α)
+    (hr : 0 < r) (hγ : α * r < γ) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ X ∈ Set.Icc (larsenWindowLower s α y) (larsenWindowUpper s α y),
+        let A := Real.exp (γ * (y / Real.log y))
+        X * Real.exp (2 / A) ≤ X + X / (Real.log X) ^ r := by
+  let m := ⌈s * r⌉₊
+  have hm : s * r ≤ (m : ℝ) := Nat.le_ceil _
+  have hγ₀ : 0 < γ := (mul_pos hα hr).trans hγ
+  have hTwo : 0 < (2 : ℝ) ^ r := Real.rpow_pos_of_pos zero_lt_two _
+  have hδ : 0 < 1 / (4 * (2 : ℝ) ^ r) := div_pos zero_lt_one (mul_pos (by norm_num only) hTwo)
+  filter_upwards [larsen_pow_le_exp m (sub_pos.mpr hγ) hδ,
+    larsen_pow_le_exp 0 hγ₀ (δ := 1 / 2) (by norm_num only),
+    Filter.eventually_ge_atTop (2 : ℝ)] with y hpoly hlarge hy
+  intro X hX A
+  let z := y / Real.log y
+  let T := Real.exp (α * z)
+  have hy₁ : 1 ≤ y := one_le_two.trans hy
+  have hy₀ : 0 ≤ y := zero_le_one.trans hy₁
+  have hT : 0 < T := Real.exp_pos _
+  have hA : 0 < A := Real.exp_pos _
+  have hA₂ : 2 ≤ A := by
+    rw [pow_zero] at hlarge
+    linarith only [hlarge]
+  obtain ⟨hxlo, hxhi⟩ := larsen_window_log_scale hs hy hX
+  have hlogX : 0 < Real.log X := hT.trans_le hxlo
+  have hx : 0 < X := (show 0 < larsenWindowLower s α y from Real.exp_pos _).trans_le hX.1
+  have hpm : y ^ (s * r) ≤ y ^ m := by
+    rw [← Real.rpow_natCast]
+    exact Real.rpow_le_rpow_of_exponent_le hy₁ hm
+  have hcoeff : (2 : ℝ) ^ r * y ^ (s * r) ≤ Real.exp ((γ - α * r) * z) / 4 := by
+    calc
+      _ ≤ (2 : ℝ) ^ r * (1 / (4 * (2 : ℝ) ^ r) * Real.exp ((γ - α * r) * z)) :=
+        mul_le_mul_of_nonneg_left (hpm.trans hpoly) hTwo.le
+      _ = _ := by
+        have hc : (2 : ℝ) ^ r / ((2 : ℝ) ^ r * 4) = (1 : ℝ) / 4 := by
+          simpa only [mul_one] using mul_div_mul_left (1 : ℝ) 4 hTwo.ne'
+        rw [mul_comm (4 : ℝ) ((2 : ℝ) ^ r), ← mul_assoc, ← mul_div_assoc, mul_one, hc]
+        ring
+  have hpow : (Real.log X) ^ r ≤ A / 4 := by
+    calc
+      _ ≤ (2 * y ^ s * T) ^ r := Real.rpow_le_rpow hlogX.le hxhi hr.le
+      _ = (2 : ℝ) ^ r * y ^ (s * r) * Real.exp (α * r * z) := by
+        rw [Real.mul_rpow (mul_nonneg zero_le_two (Real.rpow_nonneg hy₀ _)) hT.le,
+          Real.mul_rpow zero_le_two (Real.rpow_nonneg hy₀ _), ← Real.rpow_mul hy₀]
+        dsimp only [T]
+        rw [Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp,
+          show α * z * r = α * r * z by ring]
+      _ ≤ (Real.exp ((γ - α * r) * z) / 4) * Real.exp (α * r * z) :=
+        mul_le_mul_of_nonneg_right hcoeff (Real.exp_nonneg _)
+      _ = _ := by
+        rw [div_mul_eq_mul_div, ← Real.exp_add, show (γ - α * r) * z + α * r * z = γ * z by ring]
+  have h₂A : 2 / A ≤ 1 := (div_le_one hA).mpr hA₂
+  have hsmall := Real.abs_exp_sub_one_le (x := 2 / A)
+    (by simpa only [abs_of_nonneg (div_nonneg zero_le_two hA.le)] using h₂A)
+  rw [abs_of_nonneg (div_nonneg zero_le_two hA.le)] at hsmall
+  have hDelta : Real.exp (2 / A) ≤ 1 + 4 / A := by
+    have h := (le_abs_self _).trans hsmall
+    rw [← mul_div_assoc (2 : ℝ) 2 A, show (2 : ℝ) * 2 = 4 by norm_num only] at h
+    linarith only [h]
+  have hRec : 4 / A ≤ ((Real.log X) ^ r)⁻¹ := by
+    rw [← one_div]
+    apply (div_le_div_iff₀ hA (Real.rpow_pos_of_pos hlogX _)).mpr
+    linarith only [hpow]
+  calc
+    _ ≤ X * (1 + ((Real.log X) ^ r)⁻¹) :=
+      mul_le_mul_of_nonneg_left (hDelta.trans (add_le_add le_rfl hRec)) hx.le
+    _ = _ := by rw [mul_add, mul_one, div_eq_mul_inv]
+
 /-- The chosen prefix contains exactly twice as many endpoints as pairs.
 Rounding `T/4` upward preserves the lower bound `T/2` on its endpoint count. -/
 theorem larsen_prefix_pair_count (q : ℕ × Bool → ℕ) {T : ℝ} {n hi : ℕ}
@@ -1769,6 +1951,127 @@ theorem larsen_prefix_pair_count (q : ℕ × Bool → ℕ) {T : ℝ} {n hi : ℕ
   refine ⟨hcard, ?_⟩
   rw [hcard, Nat.cast_mul, Nat.cast_ofNat]
   linarith only [hceil]
+
+/-- Bound the normalization log by a polynomial in the sieve parameter
+using the individual upper bounds on the four positive factors. -/
+private theorem larsen_log_normalization {y A G N W : ℝ} (m : ℕ) (hy : 1 ≤ y)
+    (hA : 0 < A) (hG : 0 < G) (hN : 0 < N) (hW : 0 < W)
+    (hlogA : Real.log A ≤ y) (hlogG : Real.log G ≤ 3 * y)
+    (hlogN : Real.log N ≤ 1 + y) (hWmax : W ≤ y ^ (m + 1)) :
+    Real.log ((A * (G * (N * W))) ^ 2) ≤ 14 * y ^ (m + 1) := by
+  have hyPow : y ≤ y ^ (m + 1) := by
+    simpa only [pow_one] using
+      (pow_le_pow_right₀ hy (Nat.succ_le_succ (Nat.zero_le m)))
+  have hlogW := (Real.log_le_sub_one_of_pos hW).trans (sub_le_self W zero_le_one)
+  rw [Real.log_pow, Real.log_mul hA.ne' (mul_ne_zero hG.ne' (mul_ne_zero hN.ne' hW.ne')),
+    Real.log_mul hG.ne' (mul_ne_zero hN.ne' hW.ne'), Real.log_mul hN.ne' hW.ne', Nat.cast_ofNat]
+  linarith only [hlogA, hlogG, hlogN, hlogW, hWmax, hyPow, hy]
+
+/-- A positive normalization base of at least two has square log at least one. -/
+private theorem larsen_normalization_log_one {P : ℝ} (hP : 2 ≤ P) :
+    1 ≤ Real.log (P ^ 2) := by
+  have h₂ : (1 / 2 : ℝ) ≤ Real.log 2 :=
+    (by norm_num only : (1 / 2 : ℝ) ≤ 0.6931471803).trans Real.log_two_gt_d9.le
+  have hlog := h₂.trans (Real.log_le_log zero_lt_two hP)
+  rw [Real.log_pow, Nat.cast_ofNat]
+  linarith only [hlog]
+
+/-- The rounded prefix lengths bound the real count of both endpoints per pair. -/
+private theorem larsen_pair_prefix_real_bounds {T : ℝ} {n : ℕ} (hT : 0 ≤ T)
+    (hlo : ⌈T / 4⌉₊ ≤ n) (hhi : n ≤ ⌊T⌋₊) :
+    T / 2 ≤ (2 : ℝ) * n ∧ (2 : ℝ) * n ≤ 2 * T := by
+  have hlo' : T / 4 ≤ (n : ℝ) := (Nat.le_ceil _).trans (Nat.cast_le.mpr hlo)
+  have hhi' : (n : ℝ) ≤ T := (Nat.cast_le.mpr hhi).trans (Nat.floor_le hT)
+  exact ⟨by linarith only [hlo'], mul_le_mul_of_nonneg_left hhi' zero_le_two⟩
+
+/-- Every rounded prefix in a sufficiently large sieve parameter has
+large endpoint count and a controlled Gaussian normalization log. The
+auxiliary group order is bounded by a product of primes up to `y`, and
+a target displacement of at most `W + 2 * r` fits the pruning budget. -/
+theorem larsen_prefix_gaussian_size {s α γ : ℝ} (hs : 2 ≤ s)
+    (hα : 0 < α) (hα₁ : α ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
+    (m : ℕ) (hm : s + 1 ≤ (m : ℝ)) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      let T := Real.exp (α * (y / Real.log y))
+      let A := Real.exp (γ * (y / Real.log y))
+      ∀ (P : Finset ℕ) (n : ℕ) (G W : ℝ),
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+        1 ≤ G → G ≤ ∏ p ∈ P, (p : ℝ) →
+        ⌈T / 4⌉₊ ≤ n → n ≤ ⌊T⌋₊ →
+        1 ≤ W → W ≤ (5 / 4) * Real.log (larsenSieveLength s y) →
+        let N : ℝ := 2 * n
+        let Φ := (A * (G * (N * W))) ^ 2
+        1960000 ≤ N ∧ 1 ≤ A * W ∧
+          1 ≤ Real.log Φ ∧ Real.log Φ ≤ Real.log 2 * N / 4 ∧
+          (∀ r β : ℝ, r ≤ W → β ≤ W + 2 * r → β ≤ Real.sqrt N * W / 36) := by
+  have hlog₂ : 0 < Real.log 2 := Real.log_pos (by norm_num only)
+  filter_upwards [Filter.eventually_ge_atTop (max 2 (Real.exp 1)),
+    larsen_sieve_length_bounds (α := 0) hs m hm,
+    larsen_pow_le_exp 0 hα (δ := 1 / 3920000) (by norm_num only),
+    larsen_pow_le_exp (m + 1) hα (δ := Real.log 2 / 112) (div_pos hlog₂ (by norm_num only))]
+    with y hy hU hbig hpoly
+  intro T A P n G W hP hG hGD hlo hhi hW hWmax N Φ
+  have hy₂ := (le_max_left _ _).trans hy
+  have hy₁ := (by norm_num only : (1 : ℝ) ≤ 2).trans hy₂
+  have hy₀ := zero_lt_one.trans_le hy₁
+  have hylog : 1 ≤ Real.log y := by
+    have h := Real.log_le_log (Real.exp_pos 1) ((le_max_right _ _).trans hy)
+    rwa [Real.log_exp] at h
+  have hz₀ : 0 ≤ y / Real.log y := div_nonneg hy₀.le (zero_le_one.trans hylog)
+  have hz : y / Real.log y ≤ y := by
+    apply (div_le_iff₀ (zero_lt_one.trans_le hylog)).mpr
+    exact le_mul_of_one_le_right hy₀.le hylog
+  have hT : 0 < T := Real.exp_pos _
+  obtain ⟨hNlo, hNhi⟩ := larsen_pair_prefix_real_bounds hT.le hlo hhi
+  have hN : 1960000 ≤ N := by
+    rw [pow_zero] at hbig
+    linarith only [hbig, hNlo]
+  have hN₀ : 0 < N := (by norm_num only : (0 : ℝ) < 1960000).trans_le hN
+  have hA : 1 ≤ A := by
+    dsimp only [A]
+    rw [← Real.exp_zero]
+    exact Real.exp_monotone (mul_nonneg hγ hz₀)
+  have hlogA : Real.log A ≤ y := by
+    dsimp only [A]
+    rw [Real.log_exp]
+    exact (mul_le_of_le_one_left hz₀ hγ₁).trans hz
+  have hG₀ := zero_lt_one.trans_le hG
+  have hlogG : Real.log G ≤ 3 * y := by
+    have h₄ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 4)
+    exact ((Real.log_le_log hG₀ hGD).trans (larsen_log_prime_product P hy₀.le hP)).trans
+      (by linarith only [mul_le_mul_of_nonneg_right h₄ hy₀.le])
+  have hlogN : Real.log N ≤ 1 + y := by
+    have h := Real.log_le_log hN₀ hNhi
+    have h₂ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
+    dsimp only [T] at h
+    rw [Real.log_mul zero_lt_two.ne' (Real.exp_pos _).ne', Real.log_exp] at h
+    linarith only [h, h₂, (mul_le_of_le_one_left hz₀ hα₁).trans hz]
+  have hWpow : W ≤ y ^ (m + 1) := by
+    rw [pow_succ]
+    refine hWmax.trans ((mul_le_mul_of_nonneg_left hU.2.2 (by norm_num only)).trans ?_)
+    rw [mul_comm (5 / 4 : ℝ)]
+    exact mul_le_mul_of_nonneg_left ((by norm_num only : (5 / 4 : ℝ) ≤ 2).trans hy₂)
+      (pow_nonneg hy₀.le _)
+  have hΦhi : Real.log Φ ≤ Real.log 2 * N / 4 := by
+    calc
+      _ ≤ 14 * y ^ (m + 1) :=
+        larsen_log_normalization m hy₁ (zero_lt_one.trans_le hA) hG₀ hN₀
+          (zero_lt_one.trans_le hW) hlogA hlogG hlogN hWpow
+      _ ≤ 14 * (Real.log 2 / 112 * T) := mul_le_mul_of_nonneg_left hpoly (by norm_num only)
+      _ = Real.log 2 * (T / 2) / 4 := by ring
+      _ ≤ _ :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hNlo hlog₂.le) (by norm_num only)
+  have hΦlo : 1 ≤ Real.log Φ := by
+    apply larsen_normalization_log_one
+    refine ((by norm_num only : (2 : ℝ) ≤ 1960000).trans hN).trans ?_
+    exact (le_mul_of_one_le_right hN₀.le hW).trans
+      ((le_mul_of_one_le_left (mul_nonneg hN₀.le (zero_le_one.trans hW)) hG).trans
+        (le_mul_of_one_le_left (mul_nonneg hG₀.le (mul_nonneg hN₀.le (zero_le_one.trans hW))) hA))
+  refine ⟨hN, one_le_mul_of_one_le_of_one_le hA hW, hΦlo, hΦhi, fun r β hr hβ ↦ ?_⟩
+  have hrN : 108 ≤ Real.sqrt N :=
+    (Real.le_sqrt (by norm_num only) hN₀.le).mpr (by norm_num only [pow_two]; linarith only [hN])
+  have hmul := mul_le_mul_of_nonneg_right hrN (zero_le_one.trans hW)
+  linarith only [hr, hβ, hmul]
 
 /-- A bounded step gives a prefix below the target within one step, by
 induction on the upper prefix length. -/
