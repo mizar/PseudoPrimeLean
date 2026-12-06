@@ -38,8 +38,8 @@ def refinedPosMassFromTable (start count : ℕ) (table : Array ℤ) : ℤ :=
 def refinedPosMassFromDigits (start count bits lowBits highBits : ℕ)
     (lowSeed highSeed : ℤ) : ℤ :=
   refinedPosMassFromTable start count
-    (refinedStreamCoefficients (count + 3) (start - 3)
-      bits lowBits highBits lowSeed highSeed).toArray
+    (refinedCoeffWindowFromDigits (start - 3) (count + 3)
+      bits lowBits highBits lowSeed highSeed)
 
 /-- Extract the local coefficients, then accumulate their positive mass numerators. -/
 def refinedPosMassBlock (word square start count : ℕ) : ℤ :=

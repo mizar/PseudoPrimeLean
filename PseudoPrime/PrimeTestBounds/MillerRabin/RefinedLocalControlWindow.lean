@@ -16,14 +16,19 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 public section
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+/-- Restore local coefficients from the three digit windows and the two prefix seeds. -/
+def refinedCoeffWindowFromDigits (start len bits lowBits highBits : ℕ)
+    (lowSeed highSeed : ℤ) : Array ℤ :=
+  (refinedStreamCoefficients len start bits lowBits highBits lowSeed highSeed).toArray
+
 /-- Restore a contiguous coefficient range from a packed input and its square. -/
 def refinedCoeffWindow (word square start len : ℕ) : Array ℤ :=
-  (refinedStreamCoefficients len start
+  refinedCoeffWindowFromDigits start len
     (refinedDigitWindow square start len)
     (refinedDigitWindow word (start - 289278) len)
     (refinedDigitWindow word (min start 289278 + 1) len)
     (refinedPrefixFromWord word (start - 289278))
-    (refinedPrefixFromWord word (min start 289278 + 1))).toArray
+    (refinedPrefixFromWord word (min start 289278 + 1))
 
 /-- The coefficient window agrees with the actual convolution throughout its range. -/
 theorem refined_coeff_window_get {word square start len i : ℕ} (hi : i < len)
@@ -31,7 +36,7 @@ theorem refined_coeff_window_get {word square start len i : ℕ} (hi : i < len)
     (refinedCoeffWindow word square start len)[i]?.getD 0 = refinedSplineConvCoeff (start + i) := by
   have hSquare : refinedBinaryInput ^ 2 = square := by
     exact (congrArg (fun x : ℕ ↦ x ^ 2) hInput).trans hSq
-  unfold refinedCoeffWindow
+  unfold refinedCoeffWindow refinedCoeffWindowFromDigits
   rw [refined_stream_coefficients_eq, List.getElem?_toArray,
     List.getElem?_eq_getElem (by simpa only [List.length_ofFn] using hi),
     List.getElem_ofFn, Option.getD_some]
@@ -82,5 +87,22 @@ theorem refined_neg_budget_of_window {word square : ℕ} (start count : ℕ)
       refinedNegDecode (refinedNegIntBlock start count (refinedLocalControls table origin)) := by
   exact refined_neg_budget_sums_eq start count _
     (fun _ hj hend ↦ refined_local_controls_eq hj hend hInput hSq)
+
+/-- Verify that candidate windows and prefix seeds suffice to obtain the
+negative integer cost of the block and its join to the next parent. -/
+theorem refined_neg_budget_of_digits {word square : ℕ} (start count bits lowBits highBits : ℕ)
+    (lowSeed highSeed : ℤ) (hInput : refinedBinaryInput = word) (hSq : word ^ 2 = square)
+    (hSquare : refinedDigitWindow square (start - 3) (count + 4) = bits)
+    (hLow : refinedDigitWindow word (start - 3 - 289278) (count + 4) = lowBits)
+    (hHigh : refinedDigitWindow word (min (start - 3) 289278 + 1) (count + 4) = highBits)
+    (hLowSeed : refinedPrefixFromWord word (start - 3 - 289278) = lowSeed)
+    (hHighSeed : refinedPrefixFromWord word (min (start - 3) 289278 + 1) = highSeed) :
+    refinedNegBudgetSums start count =
+      refinedNegDecode (refinedNegIntBlock start count
+        (refinedLocalControls
+          (refinedCoeffWindowFromDigits (start - 3) (count + 4)
+            bits lowBits highBits lowSeed highSeed) (start - 3))) := by
+  have h := refined_neg_budget_of_window start count hInput hSq
+  simpa only [refinedCoeffWindow, hSquare, hLow, hHigh, hLowSeed, hHighSeed] using h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
