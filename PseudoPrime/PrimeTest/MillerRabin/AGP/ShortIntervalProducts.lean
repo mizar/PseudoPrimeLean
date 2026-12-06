@@ -250,4 +250,40 @@ theorem short_interval_products {D k B : ℕ} {X U : ℝ} (hcop : Nat.Coprime k 
   obtain ⟨S, hS, rfl⟩ := Finset.mem_image.mp hn
   exact ⟨(hwindow S hS).1, (hwindow S hS).2, (hcert S hS).passes hcop⟩
 
+/-- Overlapping consecutive parameter windows cover every point above the
+first left endpoint once their right endpoints are cofinal. -/
+private theorem mem_overlapping_windows (lower upper : ℕ → ℝ) {X : ℝ}
+    (hX : lower 0 ≤ X) (hoverlap : ∀ n, lower (n + 1) ≤ upper n)
+    (hcofinal : ∀ x, ∃ n, x ≤ upper n) :
+    ∃ n, X ∈ Set.Icc (lower n) (upper n) := by
+  obtain ⟨n, hn⟩ := hcofinal X
+  induction n with
+  | zero => exact ⟨0, hX, hn⟩
+  | succ n ih =>
+    rcases le_or_gt X (upper n) with hu | hu
+    · exact ih hu
+    · exact ⟨n + 1, (hoverlap n).trans hu.le, hn⟩
+
+/-- Uniform local prime-product certificates on overlapping parameter windows
+give the same Carmichael count and Miller–Rabin cutoff for each real target
+above the first window. The modulus and prime sets may depend on the target. -/
+theorem short_interval_products_of_cover (lower upper : ℕ → ℝ)
+    (right : ℝ → ℝ) (count cutoff : ℝ → ℕ)
+    (hoverlap : ∀ n, lower (n + 1) ≤ upper n)
+    (hcofinal : ∀ x, ∃ n, x ≤ upper n)
+    (hlocal : ∀ n X, X ∈ Set.Icc (lower n) (upper n) →
+      ∃ D k : ℕ, Nat.Coprime k D ∧ ∃ F : Finset (Finset ℕ),
+        count X ≤ F.card ∧ (∀ S ∈ F, ShortProductCert D k (cutoff X) S) ∧
+        ∀ S ∈ F, X < ((∏ p ∈ S, p : ℕ) : ℝ) ∧
+          ((∏ p ∈ S, p : ℕ) : ℝ) < right X) :
+    ∀ X, lower 0 ≤ X → ∃ R : Finset ℕ,
+      count X ≤ R.card ∧ ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < right X ∧
+        Nat.IsCarmichael n ∧
+        ∀ a : ℕ, 0 < a → a ≤ cutoff X → StrongMillerRabinPass n (a : ZMod n) := by
+  intro X hX
+  obtain ⟨n, hn⟩ := mem_overlapping_windows lower upper hX hoverlap hcofinal
+  obtain ⟨D, k, hcop, F, hcard, hcert, hwindow⟩ := hlocal n X hn
+  obtain ⟨R, hR, hvalues⟩ := short_interval_products hcop F hcert hwindow
+  exact ⟨R, hR.symm ▸ hcard, hvalues⟩
+
 end PseudoPrime.PrimeTest.MillerRabin.AGP
