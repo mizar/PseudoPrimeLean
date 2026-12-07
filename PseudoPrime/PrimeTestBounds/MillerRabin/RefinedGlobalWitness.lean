@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedFixedTail
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeLower
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeUpper
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleGammaBound
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCorrelationDecay
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineExactNorm
 import PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
@@ -208,5 +209,44 @@ theorem refined_global_witness_of_arch_bound {n : ℕ}
       refined_correlation_pole_certified (harch hs)
   exact refined_mid_prime_upper_past_support hGRH hn ho hu hprod hp hq hr hX hs hpass
     refined_correlation_decay refined_correlation_pole_certified
+
+/-- Under GRH, the global witness bound follows from the upper correction
+below cutoff 28.251 and the prime-sum lower bound below cutoff 53. The
+spatial Gamma estimate supplies the remaining upper correction. -/
+theorem refined_global_witness_of_low_bounds {n : ℕ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n)
+    (hBounds :
+      let X := 0.270061275890754 * Real.log n ^ 2
+      let S := Real.log X
+      UniformKorseltTriple n →
+        245354 ≤ Real.log n →
+          Real.log n < 10 ^ 25 →
+            ∀ {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+              [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)],
+              n = p * q * r →
+                ∀ (hp : Odd p) (hq : Odd q) (hr : Odd r),
+                  (∀ l : ℕ,
+                      l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+                    let P := refinedMidPrimeSum hp hq hr X
+                    (S < 28.251 →
+                      refinedMidArchCorrection hp hq hr n X ≤ refinedMidArchBudget S) ∧
+                      (S < 53 →
+                        refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError S ≤ P)) :
+    ∃ p : ℕ,
+      p.Prime ∧
+        (p : ℝ) < 0.270061275890754 * Real.log n ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  apply refined_global_witness_of_arch_bound hGRH hn ho hc hL
+  dsimp only
+  intro hu hlow hhigh p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr hpass
+  obtain ⟨harch, hlower⟩ := hBounds hu hlow hhigh hprod hp hq hr hpass
+  refine ⟨fun _ ↦ ?_, hlower⟩
+  let X := (0.270061275890754 : ℝ) * Real.log n ^ 2
+  rcases lt_or_ge (Real.log X) 28.251 with hs | hs
+  · exact harch hs
+  exact refined_mid_arch_of_gamma hn ho hu hprod hp hq hr rfl
+    ((by norm_num only : (0 : ℝ) < 245354).trans_le hlow) (by norm_num only) hs hpass
+    (refined_mid_gamma_le hs refined_correlation_decay)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
