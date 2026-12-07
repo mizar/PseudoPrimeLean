@@ -202,7 +202,7 @@ noncomputable def refinedDualCosCoeff (k : ℕ) : ℝ :=
 
 /-- The Taylor inequality needed on one leaf: a lower bound for the
 polynomial gap must leave room for the fifth-order remainder. -/
-def refinedDualTaylorCell (δ : ℝ) (p : ℚ × ℚ) : Prop :=
+@[expose] def refinedDualTaylorCell (δ : ℝ) (p : ℚ × ℚ) : Prop :=
   let c := ((p.1 : ℝ) + (p.2 : ℝ)) / 2
   let r := ((p.2 : ℝ) - (p.1 : ℝ)) / 2
   ∀ y : ℝ, |y - c| ≤ r →

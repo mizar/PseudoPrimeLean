@@ -20,7 +20,7 @@ namespace PseudoPrime.Analysis
 
 /-- The degree-four Taylor polynomial of cosine about the center `a`,
 written in terms of the signed displacement `d`. -/
-noncomputable def cosTaylorFour (a d : ℝ) : ℝ :=
+@[expose] noncomputable def cosTaylorFour (a d : ℝ) : ℝ :=
   Real.cos a * (1 - d ^ 2 / 2 + d ^ 4 / 24) - Real.sin a * (d - d ^ 3 / 6)
 
 private theorem cos_taylor_eval {a b : ℝ} (hab : a ≠ b) :
