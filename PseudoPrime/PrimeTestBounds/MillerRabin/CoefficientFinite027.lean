@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianThroughMiddle
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027Correlation
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalMangoldtIntervalRH
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.Analysis.UniformGridCover
@@ -294,6 +295,37 @@ public theorem finite027_overlap_error (hRH : RiemannHypothesis) {L : ℝ} {T P 
     Finset.sum_Ioc_consecutive _ (hf₁.trans hf₂) hf₃, ← Finset.sum_Ioc_consecutive _ hf₁ hf₂]
   unfold finite027Rho
   linarith only [hb₁, hb₂, hb₃, hb₄]
+
+private theorem finite027_log_nat_band {a b : ℝ} {m : ℕ}
+    (hm : m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊) : Real.log m ∈ Set.Icc a b := by
+  obtain ⟨hl, hu⟩ := Finset.mem_Ioc.mp hm
+  have hl' := (Nat.floor_lt (Real.exp_pos a).le).mp hl
+  have hu' := (Nat.cast_le.mpr hu).trans (Nat.floor_le (Real.exp_pos b).le)
+  exact ⟨by simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos a) hl'.le,
+    by simpa only [Real.log_exp] using Real.log_le_log ((Real.exp_pos a).trans hl') hu'⟩
+
+/-- The certified staircase correlations give the overlap allowance
+above the prime cutoff, using the real logarithm of each prime power
+and the four reciprocal Mangoldt intervals. -/
+public theorem finite027_stair_overlap_error (hRH : RiemannHypothesis) {L : ℝ} {T : ℕ → ℝ}
+    (hL : L ∈ Set.Icc (245354 : ℝ) 300000) (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1) :
+    let P (m : ℕ) := Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)
+    2 * (∑ m ∈ Finset.Ioc ⌊0.27 * L ^ 2⌋₊ ⌊Real.exp 28.25⌋₊, finite027Overlap T P m) ≤
+      (8 / 3) * finite027Rho (Real.log (0.27 * L ^ 2)) := by
+  intro P
+  have hx : 0 < 0.27 * L ^ 2 :=
+    (by norm_num only : (0 : ℝ) < 406340450883 / 25).trans_le (finite027_cutoff_band hL).1
+  have hlog := (by norm_num only : (23 : ℝ) ≤ 23.51).trans (finite027_log_band hL).1
+  have hfloor : ⌊Real.exp 23⌋₊ ≤ ⌊(0.27 : ℝ) * L ^ 2⌋₊ :=
+    Nat.floor_mono (by simpa only [Real.exp_log hx] using Real.exp_le_exp.mpr hlog)
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := finite027_weighted_correlation_caps
+  apply finite027_overlap_error hRH hL hT
+  · intro m hm
+    obtain ⟨ha, hb⟩ := Finset.mem_Ioc.mp hm
+    exact h₁ (Real.log m) (finite027_log_nat_band (Finset.mem_Ioc.mpr ⟨hfloor.trans_lt ha, hb⟩))
+  · exact fun m hm ↦ h₂ (Real.log m) (finite027_log_nat_band hm)
+  · exact fun m hm ↦ h₃ (Real.log m) (finite027_log_nat_band hm)
+  · exact fun m hm ↦ h₄ (Real.log m) (finite027_log_nat_band hm)
 
 private theorem finite027_log_tangent {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 300000) :
     23.913741 - 2 * (300000 - L) / 245354 ≤ Real.log (0.27 * L ^ 2) := by
