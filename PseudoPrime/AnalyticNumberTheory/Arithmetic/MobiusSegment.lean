@@ -325,6 +325,45 @@ public theorem mobius_segment_sum_eq {a b limit : ℕ} (ha : 0 < a) (hb : b ≤ 
   simp only [entry, hget, Option.getD_some] at hr
   rw [List.getElem?_mapIdx, Array.getElem?_toList, hget, Option.map_some, Option.getD_some, hr]
 
+/-- A segment with zero mismatches certifies each proposed Möbius value
+in it. The checker returns a scalar rather than exporting the sieve array. -/
+public theorem mobius_segment_of_zero_mismatches {a b limit : ℕ}
+    (ha : 0 < a) (hb : b ≤ (limit + 1) ^ 2) (values : ℕ → ℤ)
+    (hcheck : mobiusSegmentSum a b limit (fun i z ↦ if values i = z then 0 else 1) = 0) :
+    ∀ n, a ≤ n → n < b → values n = ArithmeticFunction.moebius n := by
+  rw [mobius_segment_sum_eq ha hb] at hcheck
+  have hall := (Finset.sum_eq_zero_iff_of_nonneg
+    (fun i _ ↦ show (0 : ℤ) ≤ if values i = ArithmeticFunction.moebius i then 0 else 1 by
+      split <;> decide)).mp hcheck
+  intro n hn₁ hn₂
+  by_contra h
+  have hz := hall n (Finset.mem_Ico.mpr ⟨hn₁, hn₂⟩)
+  rw [ite_eq_right h] at hz
+  exact (by decide : (1 : ℤ) ≠ 0) hz
+
+/-- Given a correct initial prefix, checking every adjacent difference
+certifies all Mertens prefixes in the segment. The differences are checked
+against a single segment evaluation of the Möbius function. -/
+public theorem mobius_prefix_of_segment_check {a b limit : ℕ} (values : ℕ → ℤ)
+    (hb : b + 1 ≤ (limit + 1) ^ 2) (hstart : values a = mobiusPrefix a)
+    (hcheck : mobiusSegmentSum (a + 1) (b + 1) limit
+      (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
+    ∀ n, a ≤ n → n ≤ b → values n = mobiusPrefix n := by
+  have hstep := mobius_segment_of_zero_mismatches (Nat.succ_pos a) hb _ hcheck
+  intro n
+  induction n with
+  | zero =>
+    intro ha _
+    exact (Nat.eq_zero_of_le_zero ha) ▸ hstart
+  | succ n ih =>
+    intro ha hn
+    by_cases hs : a = n + 1
+    · exact hs ▸ hstart
+    have ha' : a ≤ n := (Nat.le_succ_iff_eq_or_le.mp ha).resolve_left hs
+    have hd := hstep (n + 1) (Nat.succ_le_succ ha') (Nat.succ_lt_succ hn)
+    rw [Nat.add_sub_cancel, ih ha' ((Nat.le_succ n).trans hn)] at hd
+    exact sub_left_inj.mp (hd.trans (mobius_prefix_adjacent n).symm)
+
 /-- The weighted sum from just after `a` through `b` is computed by a
 half-open segment with both endpoints shifted by one. -/
 private theorem mobius_segment_Ioc {a b limit : ℕ} (hb : b + 1 ≤ (limit + 1) ^ 2)
@@ -359,7 +398,21 @@ public theorem mobius_segment_sum_blocks {limit count : ℕ} (edge : ℕ → ℕ
 
 /-- Replace the factorial part of the fixed-point Chebyshev sum by
 independently checked segments. The Mertens quotient part can use any
-table proved correct at the required arguments. -/
+table proved correct at the smaller quotients. -/
+public theorem psi_mobius_ticks_eq_sparse_blocks {n k limit count : ℕ} (edge : ℕ → ℕ)
+    (hzero : edge 0 = 0) (hmono : Monotone edge) (hend : edge count = k)
+    (hlim : k + 1 ≤ (limit + 1) ^ 2) (values : ℕ → ℤ)
+    (hquot : ∀ i, 2 ≤ i → values (n / i) = mobiusPrefix (n / i))
+    (hk : values k = mobiusPrefix k) :
+    psiMobiusLowerTicks n k =
+      (∑ i ∈ Finset.range count, mobiusSegmentSum (edge i + 1) (edge (i + 1) + 1) limit
+        (fun d z ↦ signedLowerTick z (mobiusFactorialTicks (n / d)))) +
+      psiQuotientTicks n k values := by
+  rw [mobius_segment_sum_blocks edge hzero hmono (hend.symm ▸ hlim), hend]
+  exact psi_mobius_ticks_eq_sparse ArithmeticFunction.moebius values (fun _ _ _ ↦ rfl) hquot hk
+
+/-- Combine factorial segments with a checked full table of Mertens
+quotients, retaining the original zero term at index one. -/
 public theorem psi_mobius_ticks_eq_blocks {n k limit count : ℕ} (edge : ℕ → ℕ)
     (hzero : edge 0 = 0) (hmono : Monotone edge) (hend : edge count = k)
     (hlim : k + 1 ≤ (limit + 1) ^ 2) (values : ℕ → ℤ)
@@ -370,7 +423,8 @@ public theorem psi_mobius_ticks_eq_blocks {n k limit count : ℕ} (edge : ℕ �
         (fun d z ↦ signedLowerTick z (mobiusFactorialTicks (n / d)))) +
       ∑ m ∈ Finset.Ioc 0 (n / (k + 1)),
         signedLowerTick (values (n / m) - values k) (mobiusLogTicks m) := by
-  rw [mobius_segment_sum_blocks edge hzero hmono (hend.symm ▸ hlim), hend]
-  exact psi_mobius_ticks_eq_tables ArithmeticFunction.moebius values (fun _ _ _ ↦ rfl) hquot hk
+  rw [psi_mobius_quotient_ticks]
+  exact psi_mobius_ticks_eq_sparse_blocks edge hzero hmono hend hlim values
+    (fun i hi ↦ hquot i ((by decide : 0 < 2).trans_le hi)) hk
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

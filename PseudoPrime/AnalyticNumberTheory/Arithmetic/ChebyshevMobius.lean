@@ -91,6 +91,12 @@ public theorem mobius_prefix_sub {a b : ℕ} (h : a ≤ b) :
   unfold mobiusPrefix
   rw [← Finset.sum_Ioc_consecutive _ (Nat.zero_le a) h, add_sub_cancel_left]
 
+/-- Two consecutive Mertens prefixes recover their intervening Möbius
+value. Verified prefix tables can therefore supply the Möbius lookup. -/
+public theorem mobius_prefix_adjacent (n : ℕ) :
+    mobiusPrefix (n + 1) - mobiusPrefix n = ArithmeticFunction.moebius (n + 1) := by
+  rw [mobius_prefix_sub (Nat.le_succ n), Nat.Ioc_succ_singleton, Finset.sum_singleton]
+
 /-- Removing a prime factor `p` from an integer `p * m` either leaves
 another copy of `p`, giving zero Möbius value, or negates the Möbius
 value at `m`. This is the update for a certified small-prefix factor table. -/
@@ -248,6 +254,139 @@ public theorem mobius_prefix_of_quotient_checks {n base : ℕ} (values : ℕ →
       rw [hsum]
   exact fun i hi ↦ hall _ ⟨i, hi, rfl⟩
 
+/-- Sum the entries with indices in `(a,b]` by a left fold over the offsets.
+This is the executable sum used for a single Mertens recurrence row. -/
+private def sumIoc (a b : ℕ) (f : ℕ → ℤ) : ℤ :=
+  (List.range (b - a)).foldl (fun s i ↦ s + f (a + 1 + i)) 0
+
+/-- The offset fold computes the corresponding finite interval sum. -/
+private theorem sum_ioc_eq (a b : ℕ) (f : ℕ → ℤ) :
+    sumIoc a b f = ∑ i ∈ Finset.Ioc a b, f i := by
+  have hset : Finset.Ioc a b = Finset.Ico (a + 1) (b + 1) := by
+    ext i
+    simp only [Finset.mem_Ioc, Finset.mem_Ico, Nat.succ_le_iff, Nat.lt_succ_iff]
+  rw [hset, Finset.sum_Ico_eq_sum_range, Nat.succ_sub_succ_eq_sub]
+  unfold sumIoc
+  generalize b - a = k
+  induction k with
+  | zero => simp only [List.range_zero, List.foldl_nil, Finset.range_zero, Finset.sum_empty]
+  | succ k ih =>
+    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
+      Finset.sum_range_succ, ih]
+
+/-- Evaluate the square-root-split Mertens recurrence at `x`. The lookup
+function `values` supplies smaller Mertens prefixes and `mu` supplies individual
+Möbius values. Both sums are executable, and a row returns one signed integer. -/
+public def mertensQuotientRow (values mu : ℕ → ℤ) (x : ℕ) : ℤ :=
+  let k := x.sqrt
+  1 - sumIoc 1 k (fun d ↦ values (x / d)) -
+    sumIoc 0 (x / (k + 1)) (fun m ↦ ((x / m - k : ℕ) : ℤ) * mu m)
+
+/-- Both arguments of the square-root split are controlled by the square
+root of the row index. Hence larger Mertens rows need no larger individual
+Möbius values than the factorial contribution does. -/
+public theorem mertens_row_mu_le_sqrt (x : ℕ) : x / (x.sqrt + 1) ≤ x.sqrt := by
+  apply Nat.le_of_lt_succ
+  exact (Nat.div_lt_iff_lt_mul (Nat.succ_pos _)).mpr (Nat.lt_succ_sqrt x)
+
+/-- Given correct entries in the two lookup ranges, the executable
+recurrence row equals the Mertens prefix at its positive argument. -/
+public theorem mertens_quotient_row_eq {x : ℕ} (hx : 0 < x) (values mu : ℕ → ℤ)
+    (hvalues : ∀ d, 1 < d → d ≤ x.sqrt → values (x / d) = mobiusPrefix (x / d))
+    (hmu : ∀ m, 0 < m → m ≤ x / (x.sqrt + 1) → mu m = ArithmeticFunction.moebius m) :
+    mertensQuotientRow values mu x = mobiusPrefix x := by
+  rw [mobius_prefix_split (Nat.sqrt_pos.mpr hx) (Nat.sqrt_le_self _)]
+  simp only [mertensQuotientRow, sum_ioc_eq]
+  congr 1
+  · congr 1
+    apply Finset.sum_congr rfl
+    intro d hd
+    exact hvalues d (Finset.mem_Ioc.mp hd).1 (Finset.mem_Ioc.mp hd).2
+  · apply Finset.sum_congr rfl
+    intro m hm
+    rw [hmu m (Finset.mem_Ioc.mp hm).1 (Finset.mem_Ioc.mp hm).2]
+
+/-- Correct small quotient entries and executable recurrence rows suffice
+for all floor quotients indexed by `i ≥ 2`. Dividing a row argument by
+`d ≥ 2` stays in this family and strictly decreases the argument. All individual
+Möbius entries are at most `sqrt n`, independently of the small-prefix cutoff. -/
+public theorem mobius_prefix_of_sparse_rows {n base : ℕ} (values mu : ℕ → ℤ)
+    (hmu : ∀ m, 0 < m → m ≤ n.sqrt → mu m = ArithmeticFunction.moebius m)
+    (hsmall : ∀ i, 2 ≤ i → n / i ≤ base → values (n / i) = mobiusPrefix (n / i))
+    (hrows : ∀ i, 2 ≤ i → base < n / i → values (n / i) = mertensQuotientRow values mu (n / i)) :
+    ∀ i, 2 ≤ i → values (n / i) = mobiusPrefix (n / i) := by
+  have hall : ∀ x, (∃ i, 2 ≤ i ∧ n / i = x) → values x = mobiusPrefix x := by
+    intro x
+    induction x using Nat.strong_induction_on with
+    | ind x ih =>
+      rintro ⟨i, hi, rfl⟩
+      by_cases hb : n / i ≤ base
+      · exact hsmall i hi hb
+      have hx := Nat.zero_lt_of_lt (lt_of_not_ge hb)
+      rw [hrows i hi (lt_of_not_ge hb)]
+      apply mertens_quotient_row_eq hx
+      · intro d hd _
+        have hid := hi.trans (Nat.le_mul_of_pos_right i (Nat.zero_lt_of_lt hd))
+        exact ih (n / i / d) (Nat.div_lt_self hx hd)
+          ⟨i * d, hid, by rw [Nat.div_div_eq_div_mul]⟩
+      · intro m hm hmb
+        exact hmu m hm (hmb.trans ((mertens_row_mu_le_sqrt _).trans
+          (Nat.sqrt_le_sqrt (Nat.div_le_self _ _))))
+  exact fun i hi ↦ hall _ ⟨i, hi, rfl⟩
+
+/-- A floor quotient above the square root has a unique denominator.
+That denominator is at most the square root and can be recovered by
+dividing the original numerator by the quotient. -/
+public theorem floor_quotient_large_slot {n i : ℕ} (hi : 0 < i) (h : n.sqrt < n / i) :
+    i ≤ n.sqrt ∧ n / (n / i) = i := by
+  have hprod := Nat.div_mul_le_self n i
+  have his : i ≤ n.sqrt := by
+    by_contra hi'
+    have hi' := Nat.succ_le_of_lt (lt_of_not_ge hi')
+    exact (not_lt_of_ge ((Nat.mul_le_mul (Nat.succ_le_of_lt h) hi').trans hprod))
+      (Nat.lt_succ_sqrt n)
+  have hpos := (Nat.zero_le n.sqrt).trans_lt h
+  have hlo := (Nat.le_div_iff_mul_le hpos).mpr ((Nat.mul_comm i (n / i)).trans_le hprod)
+  have htop := (Nat.div_lt_iff_lt_mul hi).mp (Nat.lt_succ_self (n / i))
+  have hmul : (n / i + 1) * i ≤ (i + 1) * (n / i) := by
+    rw [Nat.mul_comm (n / i + 1) i, Nat.mul_succ, Nat.succ_mul]
+    exact Nat.add_le_add_left (his.trans h.le) _
+  exact ⟨his, Nat.le_antisymm
+    (Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hpos).mpr (htop.trans_le hmul))) hlo⟩
+
+/-- Look up a Mertens prefix in two tables indexed through `sqrt n`.
+Small arguments use their own indices and larger floor quotients use
+their recovered denominators. -/
+@[expose] public def floorQuotientLookup (n : ℕ) (small large : ℕ → ℤ) (x : ℕ) : ℤ :=
+  if x ≤ n.sqrt then small x else large (n / x)
+
+/-- At a positive denominator the compact lookup agrees with the table
+entry indexed by the small quotient or by the denominator itself. -/
+public theorem floor_quotient_lookup {n i : ℕ} (hi : 0 < i) (small large : ℕ → ℤ) :
+    floorQuotientLookup n small large (n / i) =
+      if n / i ≤ n.sqrt then small (n / i) else large i := by
+  by_cases h : n / i ≤ n.sqrt
+  · simp only [floorQuotientLookup, ite_eq_left h]
+  · simp only [floorQuotientLookup, ite_eq_right h,
+      (floor_quotient_large_slot hi (lt_of_not_ge h)).2]
+
+/-- A dense small-prefix table and a table of larger quotients indexed by
+their denominators suffice for the log-weighted sum. Only denominators
+from two through the square root require recurrence checks. -/
+public theorem mobius_prefix_of_compact_rows {n : ℕ} (small large mu : ℕ → ℤ)
+    (hmu : ∀ m, 0 < m → m ≤ n.sqrt → mu m = ArithmeticFunction.moebius m)
+    (hsmall : ∀ x ≤ n.sqrt, small x = mobiusPrefix x)
+    (hrows : ∀ i, 2 ≤ i → i ≤ n.sqrt → n.sqrt < n / i →
+      large i = mertensQuotientRow (floorQuotientLookup n small large) mu (n / i)) :
+    ∀ i, 2 ≤ i → floorQuotientLookup n small large (n / i) = mobiusPrefix (n / i) := by
+  apply mobius_prefix_of_sparse_rows (base := n.sqrt) _ mu hmu
+  · intro i _ hi
+    rw [floorQuotientLookup, ite_eq_left hi, hsmall _ hi]
+  · intro i hi hx
+    have hp := (by decide : 0 < 2).trans_le hi
+    rw [floor_quotient_lookup hp, ite_eq_right (not_le_of_gt hx)]
+    exact hrows i hi (floor_quotient_large_slot hp hx).1 hx
+
 private theorem stirling_constant_ticks :
     (1010104829019 : ℝ) ≤ 1099511627776 * Real.log (2 * Real.pi) / 2 ∧
       1099511627776 * Real.log (2 * Real.pi) / 2 ≤ (1011852861729 : ℝ) := by
@@ -374,6 +513,46 @@ public def psiMobiusLowerTicks (n k : ℕ) : ℤ :=
     ∑ m ∈ Finset.Ioc 0 (n / (k + 1)),
       signedLowerTick (mobiusPrefix (n / m) - mobiusPrefix k) (mobiusLogTicks m)
 
+/-- The integer log-weighted part of the Chebyshev anchor uses smaller
+quotients only. The omitted term at index one has exactly zero weight. -/
+@[expose] public def psiQuotientTicks (n k : ℕ) (values : ℕ → ℤ) : ℤ :=
+  ∑ m ∈ Finset.Ioc 1 (n / (k + 1)),
+    signedLowerTick (values (n / m) - values k) (mobiusLogTicks m)
+
+/-- The finite logarithm contribution equals the sum over indices at least
+two. This identity also holds when the finite interval is empty. -/
+public theorem psi_mobius_quotient_ticks (n k : ℕ) (values : ℕ → ℤ) :
+    (∑ m ∈ Finset.Ioc 0 (n / (k + 1)),
+      signedLowerTick (values (n / m) - values k) (mobiusLogTicks m)) =
+    psiQuotientTicks n k values := by
+  have hzero (a : ℤ) : signedLowerTick a (mobiusLogTicks 1) = 0 := by
+    simp only [signedLowerTick, mobiusLogTicks, ite_true, ite_self, mul_zero]
+  unfold psiQuotientTicks
+  by_cases h : 1 ≤ n / (k + 1)
+  · rw [← Finset.sum_Ioc_consecutive _ (Nat.zero_le (1 : ℕ)) h,
+      show Finset.Ioc 0 1 = ({1} : Finset ℕ) from by decide,
+      Finset.sum_singleton, hzero, zero_add]
+  have h0 := Nat.eq_zero_of_not_pos h
+  rw [h0, Finset.Ioc_self, Finset.Ioc_eq_empty_of_le (Nat.zero_le 1)]
+
+/-- The factorial and logarithm contributions can be checked separately.
+The latter needs correct Mertens values only for the smaller quotients. -/
+public theorem psi_mobius_ticks_eq_sparse {n k : ℕ} (mu values : ℕ → ℤ)
+    (hmu : ∀ d, 0 < d → d ≤ k → mu d = ArithmeticFunction.moebius d)
+    (hquot : ∀ i, 2 ≤ i → values (n / i) = mobiusPrefix (n / i))
+    (hk : values k = mobiusPrefix k) :
+    psiMobiusLowerTicks n k =
+      (∑ d ∈ Finset.Ioc 0 k, signedLowerTick (mu d) (mobiusFactorialTicks (n / d))) +
+      psiQuotientTicks n k values := by
+  rw [psiMobiusLowerTicks, psi_mobius_quotient_ticks, psiQuotientTicks, psiQuotientTicks]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro d hd
+    rw [hmu d (Finset.mem_Ioc.mp hd).1 (Finset.mem_Ioc.mp hd).2]
+  · apply Finset.sum_congr rfl
+    intro m hm
+    rw [hquot m (Finset.mem_Ioc.mp hm).1, hk]
+
 /-- The fixed-point evaluator can use checked Möbius entries and Mertens
 quotients. Its two sums agree with the reference expression by the
 pointwise results of the factor and quotient recurrence checks. -/
@@ -385,14 +564,9 @@ public theorem psi_mobius_ticks_eq_tables {n k : ℕ} (mu values : ℕ → ℤ)
       (∑ d ∈ Finset.Ioc 0 k, signedLowerTick (mu d) (mobiusFactorialTicks (n / d))) +
       ∑ m ∈ Finset.Ioc 0 (n / (k + 1)),
         signedLowerTick (values (n / m) - values k) (mobiusLogTicks m) := by
-  unfold psiMobiusLowerTicks
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro d hd
-    rw [hmu d (Finset.mem_Ioc.mp hd).1 (Finset.mem_Ioc.mp hd).2]
-  · apply Finset.sum_congr rfl
-    intro m hm
-    rw [hquot m (Finset.mem_Ioc.mp hm).1, hk]
+  rw [psi_mobius_quotient_ticks]
+  exact psi_mobius_ticks_eq_sparse mu values hmu
+    (fun i hi ↦ hquot i ((by decide : 0 < 2).trans_le hi)) hk
 
 /-- An integer lower comparison against the Möbius evaluator yields a
 Chebyshev lower bound after division by `2^40`. The logarithm and

@@ -99,17 +99,56 @@ public theorem finite027_psi_anchor_of_blocks {count : ℕ} (edge : ℕ → ℕ)
     (by decide : 127489 + 1 ≤ (357 + 1) ^ 2) values hquot hk]
   exact hcheck
 
+/-- The Chebyshev anchor follows from factorial segments and two compact
+Mertens tables, indexed by small arguments and by large-quotient denominators.
+Only Möbius values through 127489 are needed for the recurrence checks. -/
+public theorem finite027_psi_anchor_of_rows {count : ℕ} (edge : ℕ → ℕ)
+    (hzero : edge 0 = 0) (hmono : Monotone edge) (hend : edge count = 127489)
+    (small large mu : ℕ → ℤ)
+    (hmu : ∀ m, 0 < m → m ≤ 127489 → mu m = ArithmeticFunction.moebius m)
+    (hsmall : ∀ x ≤ 127489, small x = AnalyticNumberTheory.Arithmetic.mobiusPrefix x)
+    (hrows : ∀ i, 2 ≤ i → i ≤ 127489 → 127489 < 16253616128 / i →
+      large i = AnalyticNumberTheory.Arithmetic.mertensQuotientRow
+        (AnalyticNumberTheory.Arithmetic.floorQuotientLookup 16253616128 small large) mu
+        (16253616128 / i))
+    (hcheck : 17871064938953671134165 ≤
+      (∑ i ∈ Finset.range count,
+        AnalyticNumberTheory.Arithmetic.mobiusSegmentSum (edge i + 1) (edge (i + 1) + 1) 357
+          (fun d z ↦ AnalyticNumberTheory.Arithmetic.signedLowerTick z
+            (AnalyticNumberTheory.Arithmetic.mobiusFactorialTicks (16253616128 / d)))) +
+      AnalyticNumberTheory.Arithmetic.psiQuotientTicks 16253616128 127489
+        (AnalyticNumberTheory.Arithmetic.floorQuotientLookup 16253616128 small large)) :
+    (17871064938953671134165 : ℝ) / 1099511627776 ≤ Chebyshev.psi (16253616128 : ℕ) := by
+  have hroot : Nat.sqrt 16253616128 = 127489 := by decide +kernel
+  have hquot := AnalyticNumberTheory.Arithmetic.mobius_prefix_of_compact_rows
+    (n := 16253616128) small large mu
+    (by simpa only [hroot] using hmu) (by simpa only [hroot] using hsmall)
+    (by simpa only [hroot] using hrows)
+  have hk := hquot 127490 (by decide)
+  apply finite027_psi_anchor_of_ticks
+  rw [AnalyticNumberTheory.Arithmetic.psi_mobius_ticks_eq_sparse_blocks edge hzero hmono hend
+    (by decide : 127489 + 1 ≤ (357 + 1) ^ 2) _ hquot hk]
+  exact hcheck
+
+/-- Once the anchor is certified, the integer crossing check gives
+the one-sided Chebyshev estimate throughout the first adaptive cell. -/
+public theorem finite027_psi_first_cell_of_anchor {x : ℝ} (hx : (406340450883 / 25 : ℝ) ≤ x)
+    (hxb : x ≤ 16253681664)
+    (hanchor : (17871064938953671134165 : ℝ) / 1099511627776 ≤ Chebyshev.psi (16253616128 : ℕ)) :
+    x - 1.17 * Real.sqrt x ≤ Chebyshev.psi x := by
+  exact finite027_psi_on_wide_cell (a := 16253616128) (b := 16253681664)
+    (q := 1099511627776) (w := 17871064938953671134165) hx
+    (by norm_num only [Nat.cast_ofNat]; linarith only [hx]) hxb
+    (by norm_num only [Nat.cast_ofNat]; linarith only [hx]) (by decide)
+    (by simpa only [Nat.cast_ofNat] using hanchor) (by decide +kernel)
+
 /-- The proposed comparison for the Möbius sum certifies the entire
 first adaptive cell. Its crossing check is performed here. -/
 public theorem finite027_psi_first_cell {x : ℝ} (hx : (406340450883 / 25 : ℝ) ≤ x)
     (hxb : x ≤ 16253681664)
     (hcheck : 17871064938953671134165 ≤
       AnalyticNumberTheory.Arithmetic.psiMobiusLowerTicks 16253616128 127489) :
-    x - 1.17 * Real.sqrt x ≤ Chebyshev.psi x := by
-  exact finite027_psi_on_wide_cell (a := 16253616128) (b := 16253681664)
-    (q := 1099511627776) (w := 17871064938953671134165) hx
-    (by norm_num only [Nat.cast_ofNat]; linarith only [hx]) hxb
-    (by norm_num only [Nat.cast_ofNat]; linarith only [hx]) (by decide)
-    (by simpa only [Nat.cast_ofNat] using finite027_psi_anchor_of_ticks hcheck) (by decide +kernel)
+    x - 1.17 * Real.sqrt x ≤ Chebyshev.psi x :=
+  finite027_psi_first_cell_of_anchor hx hxb (finite027_psi_anchor_of_ticks hcheck)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
