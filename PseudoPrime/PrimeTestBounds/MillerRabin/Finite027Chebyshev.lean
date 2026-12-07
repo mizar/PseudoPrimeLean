@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFinite027
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevMobius
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.MobiusSegment
 import all PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFinite027
 
 /-! # Assembling the one-sided Chebyshev certificate for coefficient 0.27 -/
@@ -75,6 +75,29 @@ public theorem finite027_psi_anchor_of_ticks
     (17871064938953671134165 : ℝ) / 1099511627776 ≤ Chebyshev.psi (16253616128 : ℕ) := by
   have h := AnalyticNumberTheory.Arithmetic.psi_mobius_ticks_lower (by decide) hcheck
   simpa only [Int.cast_ofNat, Nat.cast_ofNat] using h
+
+/-- Evaluate the factorial contribution to the Chebyshev anchor in
+independent Möbius segments with prime bases through 357. A checked
+Mertens quotient table and the integer comparison then yield the anchor. -/
+public theorem finite027_psi_anchor_of_blocks {count : ℕ} (edge : ℕ → ℕ)
+    (hzero : edge 0 = 0) (hmono : Monotone edge) (hend : edge count = 127489)
+    (values : ℕ → ℤ)
+    (hquot : ∀ i, 0 < i →
+      values (16253616128 / i) = AnalyticNumberTheory.Arithmetic.mobiusPrefix (16253616128 / i))
+    (hk : values 127489 = AnalyticNumberTheory.Arithmetic.mobiusPrefix 127489)
+    (hcheck : 17871064938953671134165 ≤
+      (∑ i ∈ Finset.range count,
+        AnalyticNumberTheory.Arithmetic.mobiusSegmentSum (edge i + 1) (edge (i + 1) + 1) 357
+          (fun d z ↦ AnalyticNumberTheory.Arithmetic.signedLowerTick z
+            (AnalyticNumberTheory.Arithmetic.mobiusFactorialTicks (16253616128 / d)))) +
+      ∑ m ∈ Finset.Ioc 0 (16253616128 / 127490),
+        AnalyticNumberTheory.Arithmetic.signedLowerTick (values (16253616128 / m) - values 127489)
+          (AnalyticNumberTheory.Arithmetic.mobiusLogTicks m)) :
+    (17871064938953671134165 : ℝ) / 1099511627776 ≤ Chebyshev.psi (16253616128 : ℕ) := by
+  apply finite027_psi_anchor_of_ticks
+  rw [AnalyticNumberTheory.Arithmetic.psi_mobius_ticks_eq_blocks edge hzero hmono hend
+    (by decide : 127489 + 1 ≤ (357 + 1) ^ 2) values hquot hk]
+  exact hcheck
 
 /-- The proposed comparison for the Möbius sum certifies the entire
 first adaptive cell. Its crossing check is performed here. -/

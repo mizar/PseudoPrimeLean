@@ -84,7 +84,9 @@ positive integers through `n`. Prefix differences supply the weights of
 the quotient blocks in the finite Chebyshev sum. -/
 public def mobiusPrefix (n : ℕ) : ℤ := ∑ d ∈ Finset.Ioc 0 n, ArithmeticFunction.moebius d
 
-private theorem mobius_prefix_sub {a b : ℕ} (h : a ≤ b) :
+/-- The difference of two Mertens prefixes is the sum over the intervening
+Möbius interval. Segmented evaluators use this to supply prefix increments. -/
+public theorem mobius_prefix_sub {a b : ℕ} (h : a ≤ b) :
     mobiusPrefix b - mobiusPrefix a = ∑ d ∈ Finset.Ioc a b, ArithmeticFunction.moebius d := by
   unfold mobiusPrefix
   rw [← Finset.sum_Ioc_consecutive _ (Nat.zero_le a) h, add_sub_cancel_left]
