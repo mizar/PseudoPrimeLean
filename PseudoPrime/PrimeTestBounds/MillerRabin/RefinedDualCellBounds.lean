@@ -294,15 +294,19 @@ private theorem refined_dual_rat_row_cast (G : ℤ) (c : ℚ) (v : ℤ × ℤ)
   simp only [refinedDualRatRow, refinedDualComputedRow, Rat.cast_add, Rat.cast_div,
     Rat.cast_intCast, Rat.cast_mul, refined_dual_quad_cast]
 
-/-- Compute the rational error allowance for a row of integer weights.
-The two terms account for coefficient quantization and phase propagation. -/
+/-- Compute the rational row error allowance from a shared absolute
+weight total. The two terms cover quantization and phase propagation. -/
+@[expose] def refinedDualBudgetFromTotal (G total : ℤ) : ℚ :=
+  241 * (1 / (G : ℚ)) + (total : ℚ) / |(G : ℚ)| * (1920 / (G : ℚ))
+
+/-- Compute the error allowance by summing the absolute weights of a row. -/
 @[expose] def refinedDualRatBudget (G : ℤ) (weights : ℕ → ℤ) : ℚ :=
-  241 * (1 / (G : ℚ)) +
-    ((∑ k ∈ Finset.range 241, |weights k| : ℤ) : ℚ) / |(G : ℚ)| * (1920 / (G : ℚ))
+  refinedDualBudgetFromTotal G (∑ k ∈ Finset.range 241, |weights k|)
 
 private theorem refined_dual_rat_budget_cast (G : ℤ) (weights : ℕ → ℤ) :
     ((refinedDualRatBudget G weights : ℚ) : ℝ) = refinedDualRowBudget G weights := by
-  simp only [refinedDualRatBudget, refinedDualRowBudget, Rat.cast_add, Rat.cast_mul, Rat.cast_div,
+  simp only [refinedDualRatBudget, refinedDualBudgetFromTotal, refinedDualRowBudget,
+    Rat.cast_add, Rat.cast_mul, Rat.cast_div,
     Rat.cast_ofNat, Rat.cast_one, Rat.cast_intCast, Rat.cast_abs, Rat.cast_sum, Int.cast_sum,
     Int.cast_abs, abs_div]
   rw [Finset.sum_div]
@@ -313,14 +317,34 @@ private theorem refined_dual_bernstein_cast (d E : ℕ → ℚ) (M r : ℚ) :
   simp only [refinedDualBernsteinLower, Analysis.quartic_bernstein_lower_cast, Rat.cast_add,
     Rat.cast_sub, Rat.cast_mul, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat]
 
-/-- Check the rational Bernstein lower bound using rounded phase and
-integer coefficient rows. A positive radius is required for rescaling. -/
-@[expose] def refinedDualCellCheck (G : ℤ) (v : ℤ × ℤ) (weights : ℕ → ℕ → ℤ)
-    (M δ : ℚ) (p : ℚ × ℚ) : Bool :=
+/-- Check the rational Bernstein lower bound using the rounded phase,
+integer coefficients and their shared row totals. -/
+@[expose] def refinedDualCellCheckWithTotals (G : ℤ) (v : ℤ × ℤ) (weights : ℕ → ℕ → ℤ)
+    (totals : ℕ → ℤ) (M δ : ℚ) (p : ℚ × ℚ) : Bool :=
   let c := (p.1 + p.2) / 2
   let r := (p.2 - p.1) / 2
   decide (p.1 < p.2 ∧ δ ≤ refinedDualBernsteinLower (refinedDualRatRow G c v weights)
-    (fun j ↦ refinedDualRatBudget G (weights j)) M r)
+    (fun j ↦ refinedDualBudgetFromTotal G (totals j)) M r)
+
+/-- Check the rational Bernstein lower bound using rounded phase and
+integer coefficient rows. The row totals are computed from the weights. -/
+@[expose] def refinedDualCellCheck (G : ℤ) (v : ℤ × ℤ) (weights : ℕ → ℕ → ℤ)
+    (M δ : ℚ) (p : ℚ × ℚ) : Bool :=
+  refinedDualCellCheckWithTotals G v weights (fun j ↦ ∑ k ∈ Finset.range 241, |weights j k|)
+    M δ p
+
+/-- The cached check agrees with the original check once the five row
+totals have been verified. -/
+theorem refined_dual_cell_check_with_totals_eq (G : ℤ) (v : ℤ × ℤ) (weights : ℕ → ℕ → ℤ)
+    (totals : ℕ → ℤ) (M δ : ℚ) (p : ℚ × ℚ)
+    (ht : ∀ j < 5, (∑ k ∈ Finset.range 241, |weights j k|) = totals j) :
+    refinedDualCellCheckWithTotals G v weights totals M δ p =
+      refinedDualCellCheck G v weights M δ p := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [refinedDualCellCheck, refinedDualCellCheckWithTotals, decide_eq_true_iff,
+    refinedDualBernsteinLower,
+    ht 0 (by decide), ht 1 (by decide), ht 2 (by decide), ht 3 (by decide), ht 4 (by decide)]
+  exact decide_eq_true_iff
 
 /-- A successful rational check proves the analytic Taylor cell once the
 starting phase, coefficient quantization, and fifth moment are enclosed. -/

@@ -7,10 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDualRoundedInputs
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDualRoundedInputs
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDualData
-import all PseudoPrime.Analysis.DyadicIntervalCover
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! # Certificates for the dyadic roots in the Appendix B band -/
@@ -18,15 +14,45 @@ import Mathlib.Tactic.NormNum
 public section
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+private def refinedDualLeafCheck (p : ℚ × ℚ) : Bool :=
+  let v := refinedDualPhaseCandidate p
+  refinedDualPhaseCheck p v &&
+    refinedDualCellCheckWithTotals refinedDualWorkingScale v refinedDualRoundedWeight
+      refinedDualWeightTotal 56417512 (1 / 4000000) p
+
+private def refinedDualRootLeaves (i : Fin 105) : List (ℚ × ℚ) :=
+  (refinedDualForest i).intervals i.val (i.val + 1)
+
+/-- Check every leaf after the given number of leaves of a unit interval.
+This suffix check allows large roots to be certified in smaller parts. -/
+def refinedDualRootTail (i : Fin 105) (start : ℕ) : Bool :=
+  ((refinedDualRootLeaves i).drop start).all refinedDualLeafCheck
+
+/-- Check the indicated number of leaves starting at the given index. -/
+def refinedDualRootChunk (i : Fin 105) (start count : ℕ) : Bool :=
+  (((refinedDualRootLeaves i).drop start).take count).all refinedDualLeafCheck
+
 /-- Check the phase and the rational lower comparison on every leaf in
-one unit interval. All roots share the checked derivative coefficients
-and the moment bound. Each phase is computed from its own leaf. -/
+one unit interval, using the shared rounded rows and their totals. -/
 def refinedDualRootCheck (i : Fin 105) : Bool :=
-  ((refinedDualForest i).intervals i.val (i.val + 1)).all fun p ↦
-    let v := refinedDualPhaseCandidate p
-    refinedDualPhaseCheck p v &&
-      refinedDualCellCheck refinedDualWorkingScale v refinedDualRoundedWeight
-        56417512 (1 / 4000000) p
+  refinedDualRootTail i 0
+
+/-- A checked chunk and the suffix immediately after it certify their
+entire union. The list identity prevents gaps between the checked slices. -/
+theorem refined_dual_root_tail_join {i : Fin 105} {start count : ℕ}
+    (hc : refinedDualRootChunk i start count = true)
+    (ht : refinedDualRootTail i (start + count) = true) :
+    refinedDualRootTail i start = true := by
+  let xs := (refinedDualRootLeaves i).drop start
+  change (xs.take count).all refinedDualLeafCheck = true at hc
+  change xs.all refinedDualLeafCheck = true
+  have hs : (xs.drop count).all refinedDualLeafCheck = true := by
+    simpa only [xs, List.drop_drop, refinedDualRootTail] using ht
+  calc
+    xs.all refinedDualLeafCheck =
+        (xs.take count ++ xs.drop count).all refinedDualLeafCheck :=
+      congrArg (fun ys ↦ ys.all refinedDualLeafCheck) (List.take_append_drop count xs).symm
+    _ = true := by simp only [List.all_append, hc, hs, Bool.and_self]
 
 /-- A successful root check supplies the analytic Taylor margin on any
 leaf of that root. The checked coefficient rows are reused unchanged. -/
@@ -34,9 +60,13 @@ theorem refined_dual_root_check_sound {i : Fin 105} {p : ℚ × ℚ}
     (h : refinedDualRootCheck i = true)
     (hp : p ∈ (refinedDualForest i).intervals i.val (i.val + 1)) :
     refinedDualTaylorCell (1 / 4000000 : ℝ) p := by
-  have hall := Bool.and_eq_true_iff.mp ((List.all_eq_true.mp h) p hp)
+  have hLeaves : (refinedDualRootLeaves i).all refinedDualLeafCheck = true := h
+  have hall := Bool.and_eq_true_iff.mp ((List.all_eq_true.mp hLeaves) p hp)
+  have hcellCheck := (refined_dual_cell_check_with_totals_eq refinedDualWorkingScale
+    (refinedDualPhaseCandidate p) refinedDualRoundedWeight refinedDualWeightTotal
+    56417512 (1 / 4000000) p refined_dual_weight_total).symm ▸ hall.2
   have hcell := refined_dual_numeric_cell (refinedDualPhaseCandidate p) refinedDualRoundedWeight
-    refined_dual_rounded_weights_checked refined_dual_rounded_moment_checked hall.1 hall.2
+    refined_dual_rounded_weights_checked refined_dual_rounded_moment_checked hall.1 hcellCheck
   simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hcell
 
 /-- Certification of all unit intervals suffices for the strict bound on
@@ -51,43 +81,5 @@ theorem refined_dual_fourier_of_roots (hc : ∀ i : Fin 105, refinedDualRootChec
   apply refined_dual_fourier_of_cells (δ := (1 / 4000000 : ℝ)) (by norm_num only)
   exact fun i _ hp ↦ refined_dual_root_check_sound (hc i) hp
 
-section
-
--- Each root check unfolds the 241-frequency dot products for its leaves.
-set_option maxRecDepth 4096
-
-private theorem root_96_checked : refinedDualRootCheck 96 = true := by decide +kernel
-private theorem root_97_checked : refinedDualRootCheck 97 = true := by decide +kernel
-private theorem root_98_checked : refinedDualRootCheck 98 = true := by decide +kernel
-private theorem root_99_checked : refinedDualRootCheck 99 = true := by decide +kernel
-private theorem root_100_checked : refinedDualRootCheck 100 = true := by decide +kernel
-private theorem root_101_checked : refinedDualRootCheck 101 = true := by decide +kernel
-private theorem root_102_checked : refinedDualRootCheck 102 = true := by decide +kernel
-private theorem root_103_checked : refinedDualRootCheck 103 = true := by decide +kernel
-private theorem root_104_checked : refinedDualRootCheck 104 = true := by decide +kernel
-
-end
-
-private theorem refined_dual_tail_root (j : Fin 9) :
-    refinedDualRootCheck ⟨96 + j.val, Nat.add_lt_add_left j.isLt 96⟩ = true := by
-  fin_cases j
-  · exact root_96_checked
-  · exact root_97_checked
-  · exact root_98_checked
-  · exact root_99_checked
-  · exact root_100_checked
-  · exact root_101_checked
-  · exact root_102_checked
-  · exact root_103_checked
-  · exact root_104_checked
-
-/-- All leaves in the nine unit intervals from 96 through 105 satisfy
-the shared positive Taylor margin. -/
-theorem refined_dual_tail_roots_checked (i : Fin 105) (hi : 96 ≤ i.val) :
-    refinedDualRootCheck i = true := by
-  let j : Fin 9 := ⟨i.val - 96, Nat.sub_lt_sub_right hi i.isLt⟩
-  have he : (⟨96 + j.val, Nat.add_lt_add_left j.isLt 96⟩ : Fin 105) = i :=
-    Fin.ext (Nat.add_sub_of_le hi)
-  exact he ▸ refined_dual_tail_root j
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

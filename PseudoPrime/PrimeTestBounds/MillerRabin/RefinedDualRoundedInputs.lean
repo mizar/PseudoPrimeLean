@@ -555,4 +555,24 @@ theorem refined_dual_rounded_moment_checked :
     refinedDualFifthUpper refinedDualWorkingScale (refinedDualRoundedWeight 4) ≤ 56417512 := by
   decide +kernel
 
+/-- Absolute integer totals of the five rounded rows, used in the
+phase-propagation error allowance at every cell. -/
+@[expose] def refinedDualWeightTotal : ℕ → ℤ
+  | 0 => 35021789149098100892099897716
+  | 1 => 67788242777998295284630553720
+  | 2 => 354423767892318753578600910000
+  | 3 => 1998403796541914050194418654067
+  | 4 => 11570654462642720619507167086923
+  | _ => 0
+
+private theorem refined_dual_fin_weight_total : ∀ j : Fin 5,
+    (∑ k ∈ Finset.range 241, |refinedDualRoundedWeight j k|) = refinedDualWeightTotal j := by
+  decide +kernel
+
+/-- Every cached row total is exactly the sum of the absolute weights
+of its verified derivative row. -/
+theorem refined_dual_weight_total (j : ℕ) (hj : j < 5) :
+    (∑ k ∈ Finset.range 241, |refinedDualRoundedWeight j k|) = refinedDualWeightTotal j :=
+  refined_dual_fin_weight_total ⟨j, hj⟩
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
