@@ -130,6 +130,49 @@ public theorem finite027_psi_anchor_of_rows {count : ℕ} (edge : ℕ → ℕ)
     (by decide : 127489 + 1 ≤ (357 + 1) ^ 2) _ hquot hk]
   exact hcheck
 
+/-- Certify the Chebyshev anchor from a single small-prefix table, split
+Mertens rows, and two partitions of the weighted sum. Each numerical
+block contributes one scalar integer, and the factorial part reuses
+the verified prefix differences. -/
+public theorem finite027_psi_anchor_of_parts {nf nq : ℕ} (fedge qedge : ℕ → ℕ)
+    (hf0 : fedge 0 = 0) (hq0 : qedge 0 = 1)
+    (hfm : Monotone fedge) (hqm : Monotone qedge)
+    (hfend : fedge nf = 127489) (hqend : qedge nq = 127489)
+    (small large : ℕ → ℤ)
+    (hsmall : ∀ x ≤ 127489, small x = AnalyticNumberTheory.Arithmetic.mobiusPrefix x)
+    (hrows : ∀ i, 2 ≤ i → i ≤ 127489 → 127489 < 16253616128 / i →
+      ∃ (count : ℕ) (edge : ℕ → ℕ), edge 0 = 0 ∧ Monotone edge ∧
+        edge count = (16253616128 / i).sqrt ∧
+        large i = 1 - ∑ j ∈ Finset.range count,
+          AnalyticNumberTheory.Arithmetic.mertensRowPart 16253616128 127489
+            i (16253616128 / i).sqrt (edge j) (edge (j + 1)) small large
+            (AnalyticNumberTheory.Arithmetic.mobiusFromPrefix small))
+    (hcheck : 17871064938953671134165 ≤
+      (∑ j ∈ Finset.range nf, AnalyticNumberTheory.Arithmetic.psiFactorialPart 16253616128
+        (fedge j) (fedge (j + 1)) (AnalyticNumberTheory.Arithmetic.mobiusFromPrefix small)) +
+      ∑ j ∈ Finset.range nq, AnalyticNumberTheory.Arithmetic.psiQuotientPart 16253616128 127489
+        (qedge j) (qedge (j + 1))
+        (AnalyticNumberTheory.Arithmetic.floorQuotientLookup 16253616128 small large)) :
+    (17871064938953671134165 : ℝ) / 1099511627776 ≤ Chebyshev.psi (16253616128 : ℕ) := by
+  have hroot : Nat.sqrt 16253616128 = 127489 := by decide +kernel
+  have hcut : 127489 = 16253616128 / (Nat.sqrt 16253616128 + 1) := by rw [hroot]
+  have hmu := fun m hm hb ↦ AnalyticNumberTheory.Arithmetic.mobius_from_prefix_eq small hsmall
+    (m := m) hm hb
+  have hquot := AnalyticNumberTheory.Arithmetic.mobius_prefix_of_compact_rows
+    (n := 16253616128) small large (AnalyticNumberTheory.Arithmetic.mobiusFromPrefix small)
+    (by simpa only [hroot] using hmu) (by simpa only [hroot] using hsmall) (by
+      intro i hi hb hx
+      rw [hroot] at hb hx
+      obtain ⟨_, edge, he0, hem, hend, hsum⟩ := hrows i hi hb hx
+      rw [AnalyticNumberTheory.Arithmetic.mertens_row_of_blocks
+        ((by decide : 0 < 2).trans_le hi) hcut rfl edge he0 hem hend]
+      exact hsum)
+  have hk := hquot 127490 (by decide)
+  apply finite027_psi_anchor_of_ticks
+  rw [AnalyticNumberTheory.Arithmetic.psi_mobius_ticks_eq_parts fedge qedge
+    hf0 hq0 hfm hqm hfend hqend _ _ hmu hquot hk]
+  exact hcheck
+
 /-- Once the anchor is certified, the integer crossing check gives
 the one-sided Chebyshev estimate throughout the first adaptive cell. -/
 public theorem finite027_psi_first_cell_of_anchor {x : ℝ} (hx : (406340450883 / 25 : ℝ) ≤ x)

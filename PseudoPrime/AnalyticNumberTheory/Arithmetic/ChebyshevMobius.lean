@@ -97,6 +97,21 @@ public theorem mobius_prefix_adjacent (n : ℕ) :
     mobiusPrefix (n + 1) - mobiusPrefix n = ArithmeticFunction.moebius (n + 1) := by
   rw [mobius_prefix_sub (Nat.le_succ n), Nat.Ioc_succ_singleton, Finset.sum_singleton]
 
+/-- Recover an individual Möbius value from adjacent entries of a
+proposed Mertens table. Only positive indices are used in the sums. -/
+@[expose] public def mobiusFromPrefix (values : ℕ → ℤ) (m : ℕ) : ℤ :=
+  values m - values (m - 1)
+
+/-- Correct prefix entries through `bound` suffice to recover each
+positive Möbius value through that bound. -/
+public theorem mobius_from_prefix_eq {bound : ℕ} (values : ℕ → ℤ)
+    (h : ∀ m ≤ bound, values m = mobiusPrefix m) {m : ℕ} (hm : 0 < m) (hb : m ≤ bound) :
+    mobiusFromPrefix values m = ArithmeticFunction.moebius m := by
+  have he : m - 1 + 1 = m := Nat.sub_add_cancel hm
+  have hs := mobius_prefix_adjacent (m - 1)
+  rw [he] at hs
+  rw [mobiusFromPrefix, h m hb, h (m - 1) ((Nat.sub_le _ _).trans hb), hs]
+
 /-- Removing a prime factor `p` from an integer `p * m` either leaves
 another copy of `p`, giving zero Möbius value, or negates the Möbius
 value at `m`. This is the update for a certified small-prefix factor table. -/
@@ -387,6 +402,138 @@ public theorem mobius_prefix_of_compact_rows {n : ℕ} (small large mu : ℕ →
     rw [floor_quotient_lookup hp, ite_eq_right (not_le_of_gt hx)]
     exact hrows i hi (floor_quotient_large_slot hp hx).1 hx
 
+/-- The part of a square-root-split recurrence on indices in `(a,b]`.
+The caller supplies the last large-quotient denominator `cutoff` and the
+square root `k` of this row. A large lookup uses the product of the two
+denominators, and a zero Möbius coefficient skips its division. -/
+public def mertensRowPart (n cutoff i k a b : ℕ) (small large mu : ℕ → ℤ) : ℤ :=
+  let x := n / i
+  sumIoc (max 1 a) (max 1 (min b k))
+    (fun d ↦ if i * d ≤ cutoff then large (i * d) else small (x / d)) +
+  sumIoc a (min b (x / (k + 1)))
+    (fun m ↦ if mu m = 0 then 0 else ((x / m - k : ℕ) : ℤ) * mu m)
+
+/-- Splitting a finite interval at an intermediate endpoint works even
+when the upper endpoint is truncated. -/
+private theorem sum_ioc_min_split (a b c k : ℕ) (hab : a ≤ b) (hbc : b ≤ c)
+    (f : ℕ → ℤ) :
+    sumIoc a (min b k) f + sumIoc b (min c k) f = sumIoc a (min c k) f := by
+  simp only [sum_ioc_eq]
+  by_cases h : b ≤ k
+  · rw [min_eq_left h, Finset.sum_Ioc_consecutive f hab (le_min hbc h)]
+  · have hbk := le_of_lt (lt_of_not_ge h)
+    rw [min_eq_right hbk, min_eq_right (hbk.trans hbc),
+      Finset.Ioc_eq_empty_of_le hbk, Finset.sum_empty, add_zero]
+
+/-- The left sum of a recurrence starts at index two, even when the
+requested interval crosses index one. -/
+private theorem sum_ioc_left_split (a b c k : ℕ) (hab : a ≤ b) (hbc : b ≤ c)
+    (f : ℕ → ℤ) :
+    sumIoc (max 1 a) (max 1 (min b k)) f +
+      sumIoc (max 1 b) (max 1 (min c k)) f =
+      sumIoc (max 1 a) (max 1 (min c k)) f := by
+  rw [max_min_distrib_left, max_min_distrib_left]
+  exact sum_ioc_min_split (max 1 a) (max 1 b) (max 1 c) (max 1 k)
+    (max_le_max_left 1 hab) (max_le_max_left 1 hbc) f
+
+/-- Adjacent pieces of one recurrence row add to the combined piece.
+Thus a wide row can be verified in bounded independent pieces. -/
+public theorem mertens_row_part_add (n cutoff i k a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c)
+    (small large mu : ℕ → ℤ) :
+    mertensRowPart n cutoff i k a b small large mu +
+      mertensRowPart n cutoff i k b c small large mu =
+      mertensRowPart n cutoff i k a c small large mu := by
+  simp only [mertensRowPart]
+  rw [add_add_add_comm, sum_ioc_left_split _ _ _ _ hab hbc,
+    sum_ioc_min_split _ _ _ _ hab hbc]
+
+/-- Multiplying denominators gives a direct lookup of the same floor
+quotient, using the small table past the last large denominator. -/
+private theorem floor_lookup_product {n cutoff i d : ℕ} (hi : 0 < i) (hd : 0 < d)
+    (hc : cutoff = n / (n.sqrt + 1)) (small large : ℕ → ℤ) :
+    (if i * d ≤ cutoff then large (i * d) else small (n / i / d)) =
+      floorQuotientLookup n small large (n / i / d) := by
+  have hp := Nat.mul_pos hi hd
+  have hiff : i * d ≤ cutoff ↔ n.sqrt < n / (i * d) := by
+    rw [hc, ← Nat.succ_le_iff, Nat.le_div_iff_mul_le (Nat.succ_pos n.sqrt),
+      Nat.le_div_iff_mul_le hp, Nat.mul_comm]
+  rw [Nat.div_div_eq_div_mul, floor_quotient_lookup hp]
+  by_cases h : i * d ≤ cutoff
+  · rw [ite_eq_left h, ite_eq_right (not_le_of_gt (hiff.mp h))]
+  · rw [ite_eq_right h, ite_eq_left (le_of_not_gt (h ∘ hiff.mpr))]
+
+/-- With the correct split and cutoff, one minus the full row part is
+the original compact recurrence. The supplied root avoids reducing
+the same square root separately in each numerical piece. -/
+public theorem mertens_row_of_part {n cutoff i k : ℕ} (hi : 0 < i)
+    (hc : cutoff = n / (n.sqrt + 1)) (hk : k = (n / i).sqrt)
+    (small large mu : ℕ → ℤ) :
+    mertensQuotientRow (floorQuotientLookup n small large) mu (n / i) =
+      1 - mertensRowPart n cutoff i k 0 k small large mu := by
+  subst k
+  let x := n / i
+  let k := x.sqrt
+  have hr : x / (k + 1) ≤ k := mertens_row_mu_le_sqrt x
+  change 1 - sumIoc 1 k (fun d ↦ floorQuotientLookup n small large (x / d)) -
+      sumIoc 0 (x / (k + 1)) (fun m ↦ ((x / m - k : ℕ) : ℤ) * mu m) = _
+  simp only [mertensRowPart]
+  change _ = 1 -
+    (sumIoc (max 1 0) (max 1 (min k k))
+      (fun d ↦ if i * d ≤ cutoff then large (i * d) else small (x / d)) +
+      sumIoc 0 (min k (x / (k + 1))) (fun m ↦
+        if mu m = 0 then 0 else ((x / m - k : ℕ) : ℤ) * mu m))
+  rw [max_eq_left (Nat.zero_le 1), min_self, min_eq_right hr, ← sub_sub]
+  congr 1
+  · rw [sum_ioc_eq, sum_ioc_eq]
+    have hs : Finset.Ioc 1 (max 1 k) = Finset.Ioc 1 k := by
+      by_cases h : 1 ≤ k
+      · rw [max_eq_right h]
+      · rw [max_eq_left (le_of_not_ge h), Finset.Ioc_self,
+          Finset.Ioc_eq_empty_of_le (le_of_not_ge h)]
+    rw [hs]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro d hd
+    exact (floor_lookup_product hi ((by decide : 0 < 1).trans (Finset.mem_Ioc.mp hd).1)
+      hc small large).symm
+  · rw [sum_ioc_eq, sum_ioc_eq]
+    apply Finset.sum_congr rfl
+    intro m _
+    by_cases hm : mu m = 0
+    · rw [ite_eq_left hm, hm, mul_zero]
+    · rw [ite_eq_right hm]
+
+/-- Sum the independently checked parts along a monotone partition of
+a recurrence row. An interval of zero width contributes zero. -/
+public theorem mertens_row_part_blocks {n cutoff i k count : ℕ} (edge : ℕ → ℕ)
+    (h0 : edge 0 = 0) (hmono : Monotone edge) (hend : edge count = k)
+    (small large mu : ℕ → ℤ) :
+    (∑ j ∈ Finset.range count, mertensRowPart n cutoff i k (edge j) (edge (j + 1)) small large mu) =
+      mertensRowPart n cutoff i k 0 k small large mu := by
+  have hsum : ∀ m,
+      (∑ j ∈ Finset.range m, mertensRowPart n cutoff i k (edge j) (edge (j + 1)) small large mu) =
+        mertensRowPart n cutoff i k 0 (edge m) small large mu := by
+    intro m
+    induction m with
+    | zero => simp only [Finset.range_zero, Finset.sum_empty, h0, mertensRowPart,
+        max_eq_left (Nat.zero_le 1), Nat.zero_min, sumIoc, Nat.sub_self, List.range_zero,
+        List.foldl_nil, add_zero]
+    | succ m ih =>
+      rw [Finset.sum_range_succ, ih, mertens_row_part_add _
+        _ _ _ _ _ _ (Nat.zero_le _) (hmono (Nat.le_succ _))]
+  rw [hsum count, hend]
+
+/-- A separately checked set of row parts gives the scalar recurrence
+value. The partition starts at zero and ends at the row's square root. -/
+public theorem mertens_row_of_blocks {n cutoff i k count : ℕ} (hi : 0 < i)
+    (hc : cutoff = n / (n.sqrt + 1)) (hk : k = (n / i).sqrt) (edge : ℕ → ℕ)
+    (h0 : edge 0 = 0) (hmono : Monotone edge) (hend : edge count = k)
+    (small large mu : ℕ → ℤ) :
+    mertensQuotientRow (floorQuotientLookup n small large) mu (n / i) =
+      1 - ∑ j ∈ Finset.range count,
+        mertensRowPart n cutoff i k (edge j) (edge (j + 1)) small large mu := by
+  rw [mertens_row_of_part hi hc hk, mertens_row_part_blocks edge h0 hmono hend]
+
 private theorem stirling_constant_ticks :
     (1010104829019 : ℝ) ≤ 1099511627776 * Real.log (2 * Real.pi) / 2 ∧
       1099511627776 * Real.log (2 * Real.pi) / 2 ≤ (1011852861729 : ℝ) := by
@@ -552,6 +699,90 @@ public theorem psi_mobius_ticks_eq_sparse {n k : ℕ} (mu values : ℕ → ℤ)
   · apply Finset.sum_congr rfl
     intro m hm
     rw [hquot m (Finset.mem_Ioc.mp hm).1, hk]
+
+/-- The integer factorial contribution on `(a,b]`. A verified Mertens
+table supplies the Möbius lookup without a second sieve. -/
+public def psiFactorialPart (n a b : ℕ) (mu : ℕ → ℤ) : ℤ :=
+  sumIoc a b (fun d ↦
+    if mu d = 0 then 0 else signedLowerTick (mu d) (mobiusFactorialTicks (n / d)))
+
+/-- The integer logarithm contribution on `(a,b]`, using the same
+subtracted Mertens prefix at `k` in every block. -/
+public def psiQuotientPart (n k a b : ℕ) (values : ℕ → ℤ) : ℤ :=
+  sumIoc a b (fun m ↦ signedLowerTick (values (n / m) - values k) (mobiusLogTicks m))
+
+/-- Two tables give the same logarithm block if their differences from
+the split-point entry agree on the quotients used by that block. -/
+public theorem psi_quotient_part_congr (n k a b : ℕ) (values other : ℕ → ℤ)
+    (h : ∀ m ∈ Finset.Ioc a b, values (n / m) - values k = other (n / m) - other k) :
+    psiQuotientPart n k a b values = psiQuotientPart n k a b other := by
+  rw [psiQuotientPart, psiQuotientPart, sum_ioc_eq, sum_ioc_eq]
+  apply Finset.sum_congr rfl
+  intro m hm
+  rw [h m hm]
+
+/-- Evaluate a logarithm block by summing Möbius values directly above
+`k`. Near the last quotient this avoids looking up absolute Mertens
+prefixes and needs only a short interval of Möbius values. -/
+public def psiQuotientLocalPart (n k a b : ℕ) (mu : ℕ → ℤ) : ℤ :=
+  sumIoc a b (fun m ↦ signedLowerTick (sumIoc k (n / m) mu) (mobiusLogTicks m))
+
+/-- A logarithm block is exact if the short intervals above the split
+point use correct Möbius values. No absolute Mertens value is needed. -/
+public theorem psi_quotient_local_part_eq {n k a b : ℕ} (hk : k ≤ n / b) (mu : ℕ → ℤ)
+    (hmu : ∀ d, k < d → d ≤ n / (a + 1) → mu d = ArithmeticFunction.moebius d) :
+    psiQuotientLocalPart n k a b mu = psiQuotientPart n k a b mobiusPrefix := by
+  rw [psiQuotientLocalPart, psiQuotientPart, sum_ioc_eq, sum_ioc_eq]
+  apply Finset.sum_congr rfl
+  intro m hm
+  have hm' := Finset.mem_Ioc.mp hm
+  have hpos : 0 < m := (Nat.zero_le a).trans_lt hm'.1
+  apply congrArg (fun z ↦ signedLowerTick z (mobiusLogTicks m))
+  rw [sum_ioc_eq, mobius_prefix_sub (hk.trans (Nat.div_le_div_left hm'.2 hpos))]
+  apply Finset.sum_congr rfl
+  intro d hd
+  have hd' := Finset.mem_Ioc.mp hd
+  exact hmu d hd'.1 (hd'.2.trans
+    (Nat.div_le_div_left (Nat.succ_le_of_lt hm'.1) (Nat.succ_pos a)))
+
+/-- The factorial block equals the corresponding mathematical tick sum. -/
+private theorem psi_factorial_part_eq (n a b : ℕ) (mu : ℕ → ℤ) :
+    psiFactorialPart n a b mu =
+      ∑ d ∈ Finset.Ioc a b, signedLowerTick (mu d) (mobiusFactorialTicks (n / d)) := by
+  rw [psiFactorialPart, sum_ioc_eq]
+  apply Finset.sum_congr rfl
+  intro d _
+  by_cases h : mu d = 0
+  · rw [ite_eq_left h, h, signedLowerTick, zero_mul]
+  · rw [ite_eq_right h]
+
+/-- A monotone partition adds the sums over its consecutive intervals. -/
+private theorem sum_ioc_blocks {count : ℕ} (edge : ℕ → ℕ) (hm : Monotone edge) (f : ℕ → ℤ) :
+    (∑ j ∈ Finset.range count, ∑ d ∈ Finset.Ioc (edge j) (edge (j + 1)), f d) =
+      ∑ d ∈ Finset.Ioc (edge 0) (edge count), f d := by
+  induction count with
+  | zero => simp only [Finset.range_zero, Finset.sum_empty, Finset.Ioc_self]
+  | succ m ih =>
+    rw [Finset.sum_range_succ, ih,
+      Finset.sum_Ioc_consecutive f (hm (Nat.zero_le m)) (hm (Nat.le_succ m))]
+
+/-- The fixed-point Chebyshev sum is the total of independent factorial
+and logarithm blocks. The logarithm partition starts at one, so it never
+requires a recurrence row for the original numerator. -/
+public theorem psi_mobius_ticks_eq_parts {n k nf nq : ℕ} (fedge qedge : ℕ → ℕ)
+    (hf0 : fedge 0 = 0) (hq0 : qedge 0 = 1)
+    (hfm : Monotone fedge) (hqm : Monotone qedge)
+    (hfend : fedge nf = k) (hqend : qedge nq = n / (k + 1))
+    (mu values : ℕ → ℤ)
+    (hmu : ∀ d, 0 < d → d ≤ k → mu d = ArithmeticFunction.moebius d)
+    (hquot : ∀ i, 2 ≤ i → values (n / i) = mobiusPrefix (n / i))
+    (hk : values k = mobiusPrefix k) :
+    psiMobiusLowerTicks n k =
+      (∑ j ∈ Finset.range nf, psiFactorialPart n (fedge j) (fedge (j + 1)) mu) +
+      ∑ j ∈ Finset.range nq, psiQuotientPart n k (qedge j) (qedge (j + 1)) values := by
+  simp only [psi_factorial_part_eq, psiQuotientPart, sum_ioc_eq, sum_ioc_blocks fedge hfm,
+    sum_ioc_blocks qedge hqm, hf0, hq0, hfend, hqend]
+  exact psi_mobius_ticks_eq_sparse mu values hmu hquot hk
 
 /-- The fixed-point evaluator can use checked Möbius entries and Mertens
 quotients. Its two sums agree with the reference expression by the

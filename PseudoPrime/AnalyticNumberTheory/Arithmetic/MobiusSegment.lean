@@ -341,28 +341,84 @@ public theorem mobius_segment_of_zero_mismatches {a b limit : ℕ}
   rw [ite_eq_right h] at hz
   exact (by decide : (1 : ℤ) ≠ 0) hz
 
-/-- Given a correct initial prefix, checking every adjacent difference
-certifies all Mertens prefixes in the segment. The differences are checked
-against a single segment evaluation of the Möbius function. -/
-public theorem mobius_prefix_of_segment_check {a b limit : ℕ} (values : ℕ → ℤ)
-    (hb : b + 1 ≤ (limit + 1) ^ 2) (hstart : values a = mobiusPrefix a)
+/-- Checking all adjacent differences certifies every Mertens difference
+from the left endpoint, independent of its absolute value. -/
+public theorem mobius_prefix_delta_of_segment {a b limit : ℕ} (values : ℕ → ℤ)
+    (hb : b + 1 ≤ (limit + 1) ^ 2)
     (hcheck : mobiusSegmentSum (a + 1) (b + 1) limit
       (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
-    ∀ n, a ≤ n → n ≤ b → values n = mobiusPrefix n := by
+    ∀ n, a ≤ n → n ≤ b → values n - values a = mobiusPrefix n - mobiusPrefix a := by
   have hstep := mobius_segment_of_zero_mismatches (Nat.succ_pos a) hb _ hcheck
   intro n
   induction n with
   | zero =>
     intro ha _
-    exact (Nat.eq_zero_of_le_zero ha) ▸ hstart
+    rw [Nat.eq_zero_of_le_zero ha, sub_self, sub_self]
   | succ n ih =>
     intro ha hn
     by_cases hs : a = n + 1
-    · exact hs ▸ hstart
+    · rw [hs, sub_self, sub_self]
     have ha' : a ≤ n := (Nat.le_succ_iff_eq_or_le.mp ha).resolve_left hs
     have hd := hstep (n + 1) (Nat.succ_le_succ ha') (Nat.succ_lt_succ hn)
-    rw [Nat.add_sub_cancel, ih ha' ((Nat.le_succ n).trans hn)] at hd
-    exact sub_left_inj.mp (hd.trans (mobius_prefix_adjacent n).symm)
+    rw [Nat.add_sub_cancel] at hd
+    calc
+      values (n + 1) - values a =
+          (values (n + 1) - values n) + (values n - values a) := (sub_add_sub_cancel _ _ _).symm
+      _ = mobiusPrefix (n + 1) - mobiusPrefix a := by
+        rw [hd, ih ha' ((Nat.le_succ n).trans hn), ← mobius_prefix_adjacent n, sub_add_sub_cancel]
+
+/-- Given a correct initial prefix, checking every adjacent difference
+certifies all Mertens prefixes in the segment. -/
+public theorem mobius_prefix_of_segment_check {a b limit : ℕ} (values : ℕ → ℤ)
+    (hb : b + 1 ≤ (limit + 1) ^ 2) (hstart : values a = mobiusPrefix a)
+    (hcheck : mobiusSegmentSum (a + 1) (b + 1) limit
+      (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
+    ∀ n, a ≤ n → n ≤ b → values n = mobiusPrefix n := by
+  intro n ha hn
+  have h := mobius_prefix_delta_of_segment values hb hcheck n ha hn
+  rw [hstart] at h
+  exact sub_left_inj.mp h
+
+/-- Disjoint segment checks certify the complete Mertens table through
+the last endpoint. Each block may choose its own prime basis limit. -/
+public theorem mobius_prefix_of_segment_blocks {count : ℕ} (edge limit : ℕ → ℕ)
+    (h0 : edge 0 = 0) (values : ℕ → ℤ)
+    (hstart : values 0 = mobiusPrefix 0)
+    (hlim : ∀ j < count, edge (j + 1) + 1 ≤ (limit j + 1) ^ 2)
+    (hchecks : ∀ j < count, mobiusSegmentSum (edge j + 1) (edge (j + 1) + 1) (limit j)
+      (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
+    ∀ n ≤ edge count, values n = mobiusPrefix n := by
+  have hprefix : ∀ m ≤ count, ∀ n ≤ edge m, values n = mobiusPrefix n := by
+    intro m
+    induction m with
+    | zero =>
+      intro _ n hn
+      rw [h0] at hn
+      rw [Nat.eq_zero_of_le_zero hn, hstart]
+    | succ m ih =>
+      intro hm n hn
+      have hprev := ih (Nat.le_of_succ_le hm)
+      by_cases h : n ≤ edge m
+      · exact hprev n h
+      exact mobius_prefix_of_segment_check values (hlim m hm) (hprev _ le_rfl)
+        (hchecks m hm) n (le_of_lt (lt_of_not_ge h)) hn
+  exact hprefix count le_rfl
+
+/-- Check adjacent differences in one Möbius segment, then reuse those
+differences in every logarithm term of a block. Near the final quotient
+the interval of required prefix differences can be short. -/
+public theorem psi_quotient_part_of_segment {n k a b limit : ℕ} (values : ℕ → ℤ)
+    (hk : k ≤ n / b) (hb : n / (a + 1) + 1 ≤ (limit + 1) ^ 2)
+    (hcheck : mobiusSegmentSum (k + 1) (n / (a + 1) + 1) limit
+      (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
+    psiQuotientPart n k a b values = psiQuotientPart n k a b mobiusPrefix := by
+  apply psi_quotient_part_congr
+  intro m hm
+  have hm' := Finset.mem_Ioc.mp hm
+  have hlo := hk.trans (Nat.div_le_div_left hm'.2 ((Nat.zero_le a).trans_lt hm'.1))
+  have hhi : n / m ≤ n / (a + 1) :=
+    Nat.div_le_div_left (Nat.succ_le_of_lt hm'.1) (Nat.succ_pos a)
+  exact mobius_prefix_delta_of_segment values hb hcheck _ hlo hhi
 
 /-- The weighted sum from just after `a` through `b` is computed by a
 half-open segment with both endpoints shifted by one. -/
