@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianThroughMiddle
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalMangoldtIntervalRH
 import PseudoPrime.Analysis.LogTaylorBounds
+import PseudoPrime.Analysis.UniformGridCover
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-! # Scalar comparison for the staircase coefficient 0.27 -/
@@ -118,25 +119,30 @@ public theorem finite027_log_band {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 3
     ⟨finite027_log_first.trans (Real.log_le_log hmin hm),
       (Real.log_le_log hX hM).trans finite027_log_final.2⟩
 
-private theorem finite027_fixedpoint_cross {q w b : ℕ} (hq : 0 < q)
-    (hcheck : 25 * (b * q - w) ^ 2 ≤ 16 * b * q ^ 2) :
-    (b : ℝ) - (4 / 5) * Real.sqrt b ≤ (w : ℝ) / q := by
+private theorem finite027_fixedpoint_cross {q w b c d : ℕ} (hq : 0 < q) (hc : 0 < c) (hd : 0 < d)
+    (hcheck : d ^ 2 * (b * q - w) ^ 2 ≤ c ^ 2 * b * q ^ 2) :
+    (b : ℝ) - ((c : ℝ) / d) * Real.sqrt b ≤ (w : ℝ) / q := by
   have hqr : (0 : ℝ) < q := Nat.cast_pos.mpr hq
+  have hcr : (0 : ℝ) < c := Nat.cast_pos.mpr hc
+  have hdr : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   by_cases hw : b * q ≤ w
   · have hw' : (b : ℝ) * q ≤ w := by exact_mod_cast hw
     have h := (le_div_iff₀ hqr).mpr hw'
-    exact (sub_le_self _ (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))).trans h
+    exact (sub_le_self _ (mul_nonneg (div_nonneg hcr.le hdr.le) (Real.sqrt_nonneg _))).trans h
   have hw' : w ≤ b * q := (lt_of_not_ge hw).le
-  have hs : (25 : ℝ) * ((b : ℝ) * q - w) ^ 2 ≤ 16 * (b : ℝ) * (q : ℝ) ^ 2 := by
+  have hs : (d : ℝ) ^ 2 * ((b : ℝ) * q - w) ^ 2 ≤ (c : ℝ) ^ 2 * (b : ℝ) * (q : ℝ) ^ 2 := by
     have hcast := (Nat.cast_le (α := ℝ)).mpr hcheck
-    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_sub hw'] using hcast
-  have hr : 5 * ((b : ℝ) * q - w) / (4 * q) ≤ Real.sqrt b := by
+    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_sub hw'] using hcast
+  have hr : (d : ℝ) * ((b : ℝ) * q - w) / ((c : ℝ) * q) ≤ Real.sqrt b := by
     apply Real.le_sqrt_of_sq_le
     rw [div_pow]
-    exact (div_le_iff₀ (pow_pos (mul_pos (by norm_num only) hqr) 2)).mpr (by nlinarith only [hs])
-  have h := (div_le_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 4) hqr)).mp hr
+    exact (div_le_iff₀ (pow_pos (mul_pos hcr hqr) 2)).mpr (by nlinarith only [hs])
+  have h := (div_le_iff₀ (mul_pos hcr hqr)).mp hr
+  have hscaled : (b : ℝ) * q - w ≤ (c * Real.sqrt b * q) / d :=
+    (le_div_iff₀ hdr).mpr (by nlinarith only [h])
   apply (le_div_iff₀ hqr).mpr
-  nlinarith only [h]
+  rw [sub_mul, div_mul_eq_mul_div, div_mul_eq_mul_div]
+  linarith only [hscaled]
 
 /-- A grid of certified fixed-point lower bounds for psi supplies the one-sided
 estimate needed at the witness cutoff. Each cell uses psi at its left endpoint
@@ -179,7 +185,8 @@ public theorem finite027_psi_of_grid {L : ℝ} {q : ℕ} {w : ℕ → ℕ}
         _ ≤ a + 4096 := Nat.add_le_add_left (Nat.succ_le_of_lt hmod) _
     exact (Nat.lt_floor_add_one X).le.trans (by exact_mod_cast hd)
   obtain ⟨hw, hc⟩ := hgrid a hleft har (Nat.mul_mod_left _ _)
-  have hcross := finite027_fixedpoint_cross hq hc
+  have hcross : (b : ℝ) - (4 / 5) * Real.sqrt b ≤ (w a : ℝ) / q :=
+    finite027_fixedpoint_cross (c := 4) (d := 5) hq (by decide) (by decide) hc
   have hb : (b : ℝ) ≤ 2 * X := by
     have hb' : (b : ℝ) ≤ (a : ℝ) + 4096 := by exact_mod_cast min_le_left (a + 4096) 24300000000
     linarith only [ha, hmin, hb']
@@ -190,6 +197,64 @@ public theorem finite027_psi_of_grid {L : ℝ} {q : ℕ} {w : ℕ → ℕ}
     nlinarith only [hsb, hsX, hb, hX]
   have hψ := hcross.trans (hw.trans (Chebyshev.psi_mono ha))
   exact (sub_le_sub hab hs).trans hψ
+
+private theorem finite027_psi_on_wide_cell {x : ℝ} {a b q w : ℕ} (hx : (406340450883 / 25 : ℝ) ≤ x)
+    (ha : (a : ℝ) ≤ x) (hxb : x ≤ b) (hb : (b : ℝ) ≤ x + 65536) (hq : 0 < q)
+    (hψ : (w : ℝ) / q ≤ Chebyshev.psi a) (hc : 36 * (b * q - w) ^ 2 ≤ 49 * b * q ^ 2) :
+    x - 1.17 * Real.sqrt x ≤ Chebyshev.psi x := by
+  have hcross : (b : ℝ) - (7 / 6) * Real.sqrt b ≤ (w : ℝ) / q :=
+    finite027_fixedpoint_cross (c := 7) (d := 6) hq (by decide) (by decide) hc
+  have hx₀ : 0 ≤ x := (by norm_num only : (0 : ℝ) ≤ 406340450883 / 25).trans hx
+  have hb' : (b : ℝ) ≤ 1.001 * x := by linarith only [hb, hx]
+  have hs : (7 / 6 : ℝ) * Real.sqrt b ≤ 1.17 * Real.sqrt x := by
+    have hsb := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) b)
+    have hsx := Real.sq_sqrt hx₀
+    apply le_of_sq_le_sq _ (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))
+    nlinarith only [hsb, hsx, hb', hx₀]
+  exact (sub_le_sub hxb hs).trans (hcross.trans (hψ.trans (Chebyshev.psi_mono ha)))
+
+/-- A fixed-point lower certificate with dyadic cells of width 65536 gives
+the required one-sided Chebyshev bound. A cell may be split in half when
+its right endpoint fails the crossing test. The last cell stops at 24300000000. -/
+public theorem finite027_psi_of_adaptive_grid {L : ℝ} {q : ℕ} {w : ℕ → ℕ}
+    (hL : L ∈ Set.Icc (245354 : ℝ) 300000) (hq : 0 < q)
+    (hgrid :
+      ∀ i : Fin 122779,
+        let a := 16253616128 + i.val * 65536
+        let m := min (a + 32768) 24300000000
+        let b := min (a + 65536) 24300000000
+        (w a : ℝ) / q ≤ Chebyshev.psi a ∧
+          (36 * (b * q - w a) ^ 2 ≤ 49 * b * q ^ 2 ∨
+            36 * (m * q - w a) ^ 2 ≤ 49 * m * q ^ 2 ∧
+              (w m : ℝ) / q ≤ Chebyshev.psi m ∧ 36 * (b * q - w m) ^ 2 ≤ 49 * b * q ^ 2)) :
+    let X := 0.27 * L ^ 2
+    X - 1.17 * Real.sqrt X ≤ Chebyshev.psi X := by
+  let X : ℝ := 0.27 * L ^ 2
+  obtain ⟨hmin, hmax⟩ := finite027_cutoff_band hL
+  change (406340450883 / 25 : ℝ) ≤ X at hmin
+  change X ≤ (24300000000 : ℝ) at hmax
+  obtain ⟨i, ha, hb⟩ :=
+    Analysis.uniform_grid_cover 16253616128 65536 122779 (by decide) X
+      ((by norm_num only : (16253616128 : ℝ) ≤ 406340450883 / 25).trans hmin)
+      (hmax.trans (by norm_num only))
+  let a := 16253616128 + i.val * 65536
+  let m := min (a + 32768) 24300000000
+  let b := min (a + 65536) 24300000000
+  have ha' : (a : ℝ) ≤ X := by simpa only [a, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using ha
+  have hb' : X ≤ (b : ℝ) := by
+    have hr : X ≤ (a : ℝ) + 65536 := by
+      simp only [a, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+      linarith only [hb]
+    simpa only [b, Nat.cast_min, Nat.cast_add, Nat.cast_ofNat] using le_min hr hmax
+  have hstop : (b : ℝ) ≤ (a : ℝ) + 65536 := by exact_mod_cast min_le_left (a + 65536) 24300000000
+  have hwidth := hstop.trans (add_le_add_left ha' (65536 : ℝ))
+  obtain ⟨hψ, htest⟩ := hgrid i
+  rcases htest with ht | ⟨hm, hψm, ht⟩
+  · exact finite027_psi_on_wide_cell hmin ha' hb' hwidth hq hψ ht
+  by_cases hxm : X ≤ (m : ℝ)
+  · have hm' : m ≤ b := min_le_min (Nat.add_le_add_left (by decide) _) le_rfl
+    exact finite027_psi_on_wide_cell hmin ha' hxm ((Nat.cast_le.mpr hm').trans hwidth) hq hψ hm
+  exact finite027_psi_on_wide_cell hmin (le_of_not_ge hxm) hb' hwidth hq hψm ht
 
 /-- Four certified reciprocal Mangoldt intervals control the overlap of
 the staircase above the witness cutoff. The hypotheses are the four pointwise
