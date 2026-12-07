@@ -262,12 +262,41 @@ private theorem quarter_sum_ticks_sound (tick : ℕ → Analysis.IntegerInterval
     rw [quarterSumTicks, Nat.add_succ, Finset.sum_Ico_succ_top (Nat.le_add_right a n)]
     exact Analysis.IntegerInterval.add_contains (ih hsub) hlast
 
+/-- Bisect the interval before the linear scan, keeping kernel reduction
+depth proportional to the leaf width rather than to the entire block. -/
+private def quarterSplitTicks (tick : ℕ → Analysis.IntegerInterval) :
+    ℕ → ℕ → ℕ → Analysis.IntegerInterval
+  | 0, a, n => quarterSumTicks tick a n
+  | fuel+1, a, n =>
+    let k := n/2
+    (quarterSplitTicks tick fuel a k).add (quarterSplitTicks tick fuel (a+k) (n-k))
+
+private theorem quarter_split_ticks_sound (tick : ℕ → Analysis.IntegerInterval) (f : ℕ → ℝ)
+    (fuel a n : ℕ) (h : ∀ m ∈ Finset.Ico a (a + n), (tick m).Contains quarterLogScale (f m)) :
+    (quarterSplitTicks tick fuel a n).Contains quarterLogScale (∑ m ∈ Finset.Ico a (a+n), f m) := by
+  induction fuel generalizing a n with
+  | zero => exact quarter_sum_ticks_sound tick f a n h
+  | succ fuel ih =>
+    let k := n/2
+    have hk : a+k ≤ a+n := Nat.add_le_add_left (Nat.div_le_self n 2) a
+    have hend : a+k+(n-k) = a+n := by rw [Nat.add_assoc, Nat.add_sub_of_le (Nat.div_le_self n 2)]
+    have hl := ih a k (fun m hm ↦ h m (Finset.mem_Ico.mpr
+      ⟨(Finset.mem_Ico.mp hm).1, (Finset.mem_Ico.mp hm).2.trans_le hk⟩))
+    have hr := ih (a+k) (n-k) (fun m hm ↦ h m (Finset.mem_Ico.mpr
+      ⟨(Nat.le_add_right a k).trans (Finset.mem_Ico.mp hm).1,
+        (Finset.mem_Ico.mp hm).2.trans_eq hend⟩))
+    rw [quarterSplitTicks, ← Finset.sum_Ico_consecutive f (Nat.le_add_right a k) hk]
+    have hu := Analysis.IntegerInterval.add_contains hl hr
+    rw [hend] at hu
+    exact hu
+
 /-- Replay a contiguous sieve interval once. The predicate selects by base
 prime, so it can select all weights or just the terms of a prime prefix. -/
 public def quarterBlockTicks (keep : ℕ → Bool) (a b : ℕ) : Analysis.IntegerInterval :=
   let base := AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedMangoldtBase a b
-  quarterSumTicks (fun m ↦ if keep (base m) then quarterWeightTicks (base m) m else ⟨0,0⟩)
-    a (b-a)
+  let n := b-a
+  quarterSplitTicks (fun m ↦ if keep (base m) then quarterWeightTicks (base m) m else ⟨0,0⟩)
+    (n.log2-7) a n
 
 private theorem quarter_zero_ticks :
     (⟨0,0⟩ : Analysis.IntegerInterval).Contains quarterLogScale 0 := by
@@ -301,12 +330,84 @@ public theorem quarter_block_ticks_sound {a b : ℕ} (hab : a ≤ b) (hb : b ≤
     (keep : ℕ → Bool) : (quarterBlockTicks keep a b).Contains quarterLogScale
       (∑ m ∈ Finset.Ico a b, if keep m.minFac then quarterStairWeight m else 0) := by
   unfold quarterBlockTicks
-  have h := quarter_sum_ticks_sound _ (fun m ↦ if keep m.minFac then quarterStairWeight m else 0)
-    a (b-a) (fun m hm ↦ by
+  have h := quarter_split_ticks_sound _ (fun m ↦ if keep m.minFac then quarterStairWeight m else 0)
+    ((b-a).log2-7) a (b-a) (fun m hm ↦ by
       rw [Nat.add_sub_of_le hab] at hm
       obtain ⟨hl,hu⟩ := Finset.mem_Ico.mp hm
       exact quarter_block_row hl hu (hu.le.trans hb) keep)
   rw [Nat.add_sub_of_le hab] at h
   exact h
+
+private theorem quarter_composite_base_lt {m : ℕ} (hm : m < 1202610)
+    (hp : IsPrimePow m) (hc : ¬m.Prime) : m.minFac < 1100 := by
+  have hs := Nat.minFac_sq_le_self hp.pos hc
+  by_contra h
+  exact (by decide : ¬1100^2 < 1202610)
+    ((Nat.pow_le_pow_left (Nat.le_of_not_gt h) 2).trans_lt (hs.trans_lt hm))
+
+private theorem quarter_crossing_row {a b m : ℕ} (ha : 1100 ≤ a) (hab : a ≤ b)
+    (hm : m < 1202610) :
+    (if m.minFac < b then quarterStairWeight m else 0) =
+      (if m.minFac < a then quarterStairWeight m else 0) +
+        (if a ≤ m ∧ m < b ∧ m.Prime then quarterStairWeight m else 0) := by
+  by_cases hp : m.Prime
+  · rw [hp.minFac_eq]
+    by_cases hma : m < a
+    · simp only [ite_eq_left (hma.trans_le hab), ite_eq_left hma, not_le_of_gt hma, false_and,
+        ite_false, add_zero]
+    · by_cases hmb : m < b
+      · rw [ite_eq_left hmb, ite_eq_right hma, ite_eq_left ⟨Nat.le_of_not_gt hma,hmb,hp⟩,
+          zero_add]
+      · simp only [ite_eq_right hma, hmb, false_and, and_false, ite_false, add_zero]
+  · by_cases hpow : IsPrimePow m
+    · have hma := (quarter_composite_base_lt hm hpow hp).trans_le ha
+      simp only [ite_eq_left (hma.trans_le hab), ite_eq_left hma, hp, and_false, ite_false,
+        add_zero]
+    · simp only [quarterStairWeight, ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpow,
+        zero_div, mul_zero, zero_mul, ite_self, add_zero]
+
+/-- After the cutoff reaches 1100, a prefix advances only through the
+primes of the new interval. Every contributing composite already has
+base below 1100, so the higher powers are included in the initial prefix. -/
+public theorem quarter_prefix_advance {a b : ℕ} (ha : 1100 ≤ a) (hab : a ≤ b)
+    (hb : b ≤ 1202610) :
+    (∑ m ∈ Finset.range 1202610 with m.minFac < b, quarterStairWeight m) =
+      (∑ m ∈ Finset.range 1202610 with m.minFac < a, quarterStairWeight m) +
+        ∑ m ∈ Finset.Ico a b, if m.Prime then quarterStairWeight m else 0 := by
+  rw [Finset.sum_filter, Finset.sum_filter]
+  have hrow := Finset.sum_congr (s₁ := Finset.range 1202610) rfl
+    (fun m hm ↦ quarter_crossing_row ha hab (Finset.mem_range.mp hm))
+  rw [Finset.sum_add_distrib] at hrow
+  rw [hrow]
+  apply congrArg ((∑ m ∈ Finset.range 1202610,
+    if m.minFac < a then quarterStairWeight m else 0) + ·)
+  have hs : (Finset.range 1202610).filter (fun m ↦ a ≤ m ∧ m < b ∧ m.Prime) =
+      (Finset.Ico a b).filter Nat.Prime := by
+    ext m
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
+    exact ⟨fun h ↦ ⟨⟨h.2.1,h.2.2.1⟩,h.2.2.2⟩,
+      fun h ↦ ⟨h.1.2.trans_le hb,h.1.1,h.1.2,h.2⟩⟩
+  rw [← Finset.sum_filter, hs, Finset.sum_filter]
+
+/-- In a crossing interval, the same block checker can select only prime
+rows using `a ≤ base`. Its sum is exactly the increment in the cutoff prefix. -/
+public theorem quarter_crossing_ticks_sound {a b : ℕ} (ha : 1100 ≤ a) (hab : a ≤ b)
+    (hb : b ≤ 1202610) :
+    (quarterBlockTicks (fun p ↦ decide (a ≤ p)) a b).Contains quarterLogScale
+      (∑ m ∈ Finset.Ico a b, if m.Prime then quarterStairWeight m else 0) := by
+  have h := quarter_block_ticks_sound hab (hb.trans (by decide : 1202610 ≤ 1600000))
+    (fun p ↦ decide (a ≤ p))
+  suffices he : (∑ m ∈ Finset.Ico a b, if decide (a ≤ m.minFac) then quarterStairWeight m else 0) =
+      ∑ m ∈ Finset.Ico a b, if m.Prime then quarterStairWeight m else 0 from he ▸ h
+  apply Finset.sum_congr rfl
+  intro m hm
+  obtain ⟨hlo,hhi⟩ := Finset.mem_Ico.mp hm
+  by_cases hp : m.Prime
+  · simp only [decide_eq_true_eq, hp.minFac_eq, hlo, hp, ite_true]
+  · by_cases hpow : IsPrimePow m
+    · have he := (quarter_composite_base_lt (hhi.trans_le hb) hpow hp).trans_le ha
+      simp only [decide_eq_true_eq, not_le_of_gt he, hp, ite_false]
+    · simp only [quarterStairWeight, ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpow,
+        zero_div, mul_zero, zero_mul, ite_self]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
