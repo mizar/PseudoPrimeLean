@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.AppendixCPrimeSum
+public import PseudoPrime.PrimeTestBounds.MillerRabin.AppendixCFormulaLimit
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPairCharacterData
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 import Mathlib.Data.Nat.Factorization.Induction
@@ -99,5 +99,26 @@ theorem pair_cofactor_of_uniform_pass (hGRH : AnalyticNumberTheory.GRH.Generaliz
   exact pair_cofactor_of_prime_upper hGRH.riemann hprod hp.one_lt hpq hqr hr
     (hu.2.2.1 r hr hrn) hL i (fun m ↦ (χ m).re) hχnorm hχsmall
     (hupper χ hprim heven hne hinv (hGRH _ χ hprim))
+
+/-- Under GRH, passage of every prime base through any of the four
+Appendix C cutoffs forces its strict cofactor lower bound for an odd
+uniform Korselt triple. The analytical upper bound is proved internally. -/
+theorem pair_cofactor_of_uniform_pass_grh
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {n p q r : ℕ} (hprod : n = p * q * r) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r)
+    (hL : (10 : ℝ) ^ 18 ≤ Real.log n) (i : Fin 4)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ ((pairCounterexampleCutoff i).1 : ℝ) * (Real.log n) ^ 2 →
+      PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    (n : ℝ) ^ ((pairCounterexampleCutoff i).2 : ℝ) <
+      (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
+  apply pair_cofactor_of_uniform_pass hGRH hprod ho hu hp hq hr hpq hqr hL i hpass
+  intro _ _ χ hprim heven hne _ hRH
+  have hle : p * q ≤ n := hprod ▸ Nat.le_mul_of_pos_right (p * q) hr.pos
+  have hd : Real.log (↑(p * q) : ℝ) ≤ Real.log n :=
+    Real.log_le_log (Nat.cast_pos.mpr (Nat.mul_pos hp.pos hq.pos)) (Nat.cast_le.mpr hle)
+  have hq' : 2 ≤ p * q := hp.two_le.trans (Nat.le_mul_of_pos_right p hq.pos)
+  have h := pair_dirichlet_cutoff_upper hq' hRH heven hprim hne (pair_cutoff_ge_quarter i) hL hd
+  simpa only [Nat.cast_mul] using h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
