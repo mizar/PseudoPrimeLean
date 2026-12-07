@@ -146,16 +146,6 @@ theorem refined_sample_weight_append (start m n : ℕ) :
   intro j _
   rw [pow_add, Nat.add_assoc start m j, mul_assoc]
 
-/-- The local certified packing gives exactly the requested input digits.
-The high digits outside the block do not occur in the evaluator. -/
-theorem refined_input_window_eq_interval {start len : ℕ} (hend : start + len ≤ 289279) :
-    refinedDigitWindow refinedBinaryInput start len = refinedPackInterval start len := by
-  rw [refined_input_window_of_prefix hend, refined_pack_interval_add, refinedDigitWindow,
-    Nat.shiftRight_eq_div_pow, pow_mul,
-    Nat.add_mul_div_left _ _ (pow_pos (by decide : (0 : ℕ) < 2 ^ 128) _),
-    Nat.div_eq_of_lt (refined_pack_interval_lt 0 start), zero_add, Nat.zero_add,
-    Nat.mod_eq_of_lt (refined_pack_interval_lt start len)]
-
 /-- A separately certified packing of a block is sufficient to run its
 Horner check, without rebuilding the packed input for other blocks. -/
 theorem refined_sample_horner_of_interval {bits start len : ℕ}

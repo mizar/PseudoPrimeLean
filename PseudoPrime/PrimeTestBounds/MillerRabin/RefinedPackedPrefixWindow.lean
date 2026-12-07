@@ -80,6 +80,16 @@ theorem refined_input_window_of_prefix {start len : ℕ} (h : start + len ≤ 28
   (refined_digit_window_mod _ _ _).symm.trans
     (congrArg (fun word ↦ refinedDigitWindow word start len) (refined_input_low_digits h))
 
+/-- The local certified packing gives exactly the requested input digits.
+The high digits outside the block do not occur in the evaluator. -/
+theorem refined_input_window_eq_interval {start len : ℕ} (hend : start + len ≤ 289279) :
+    refinedDigitWindow refinedBinaryInput start len = refinedPackInterval start len := by
+  rw [refined_input_window_of_prefix hend, refined_pack_interval_add, refinedDigitWindow,
+    Nat.shiftRight_eq_div_pow, pow_mul,
+    Nat.add_mul_div_left _ _ (pow_pos (by decide : (0 : ℕ) < 2 ^ 128) _),
+    Nat.div_eq_of_lt (refined_pack_interval_lt 0 start), zero_add, Nat.zero_add,
+    Nat.mod_eq_of_lt (refined_pack_interval_lt start len)]
+
 /-- An input remainder modulo `(2 ^ 128) ^ n` gives the same square digits
 as the full input for every window ending at or before digit `n`.
 Curvature certificates use this to verify a window with a shared packed prefix. -/
