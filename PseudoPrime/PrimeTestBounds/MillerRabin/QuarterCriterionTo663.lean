@@ -12,7 +12,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformTo663
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStair679
 
-/-! # Quarter-square witnesses through logarithm 663 and for nonuniform inputs -/
+/-! # Compatibility bounds at logarithm 663 derived from the log-679.082 criterion -/
 
 public section
 
