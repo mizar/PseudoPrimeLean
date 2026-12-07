@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianThroughMiddle
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027Correlation
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027SignedPrefix
+import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027TailFloor
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalMangoldtIntervalRH
 import PseudoPrime.Analysis.GammaExpRationalBounds
 import PseudoPrime.Analysis.LogTaylorBounds
@@ -468,21 +469,6 @@ private theorem staircase_signed_prefix_mono {m n : ℕ} (hm : 6720 ≤ m) (hn :
   exact mul_nonneg (by exact_mod_cast finite027_stair_nonneg_after (hm.trans hi'))
     (Real.exp_pos _).le
 
-private theorem staircase_lag_scale_lower :
-    (7.856 : ℝ) * 10 ^ 15 ≤ 304665448000000 * Real.exp (8320 / 2560 : ℝ) := by
-  let E := Analysis.gammaExpTaylorUpper (13 / 4)
-  have hE : 0 < E := by decide +kernel
-  have he := Analysis.gamma_exp_taylor_upper_valid (t := (13 / 4 : ℚ)) (by norm_num only)
-  rw [Real.exp_neg] at he
-  have hl := (inv_le_inv₀ ((Rat.cast_pos (K := ℝ)).mpr hE)
-    (inv_pos.mpr (Real.exp_pos (↑(13 / 4 : ℚ))))).mpr he
-  rw [inv_inv] at hl
-  have hq : (7856 / 1000 : ℚ) * 10 ^ 15 ≤ 304665448000000 * E⁻¹ := by decide +kernel
-  have h := (Rat.cast_le (K := ℝ)).mpr hq
-  norm_num only [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow, Rat.cast_inv] at h hl
-  norm_num only
-  exact h.trans (mul_le_mul_of_nonneg_left hl (by norm_num only))
-
 private theorem staircase_exp_nat_bound (n : ℕ) : Real.exp (n : ℝ) ≤ (11 / 4 : ℝ) ^ n := by
   have h := Real.exp_nsmul (1 : ℝ) n
   simp only [nsmul_eq_mul, mul_one] at h
@@ -502,7 +488,7 @@ private theorem staircase_grid_lower {b m n k : ℕ} {w B : ℝ}
     (by decide : (1280 : ℕ) * 23 < 36160)
   have hprefix := hW.trans
     (staircase_signed_prefix_mono hm (hm'.trans (Nat.sub_le_sub_left hbk 36160)))
-  have hv := mul_le_mul staircase_lag_scale_lower hprefix (mul_nonneg hw (by norm_num only))
+  have hv := mul_le_mul finite027_lag_scale_lower hprefix (mul_nonneg hw (by norm_num only))
     (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
   have hmass := (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.sub_le 36160 k))
     (fun i _ _ ↦ abs_nonneg (finite027StairSample i : ℝ))).trans staircase_absolute_mass
@@ -695,6 +681,108 @@ public theorem finite027_middle_corr_sum_lower (hRH : RiemannHypothesis) :
         (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
   obtain ⟨h₁, h₂, h₃, h₄⟩ := finite027_reciprocal_bands hRH
   exact finite027_middle_corr_sum_of_mass h₁ h₂ h₃ h₄
+
+private theorem finite027_negative_product {t p cap : ℝ}
+    (ht : t ∈ Set.Icc (-1 / 3 : ℝ) 1) (hp₀ : -0.007 ≤ p)
+    (hp₁ : p ≤ cap) (hc : 0.021 ≤ cap) :
+    -2 * (t * p) ≤ (2 / 3) * cap := by
+  by_cases h : 0 ≤ p
+  · have ht' : -2 * t ≤ (2 / 3 : ℝ) := by linarith only [ht.1]
+    calc
+      _ = (-2 * t) * p := by ring
+      _ ≤ (2 / 3) * p := mul_le_mul_of_nonneg_right ht' h
+      _ ≤ _ := mul_le_mul_of_nonneg_left hp₁ (by norm_num only)
+  · have hh := mul_le_mul_of_nonneg_left ht.2
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (neg_nonneg.mpr (le_of_not_ge h)))
+    nlinarith only [hh, hp₀, hc]
+
+private theorem finite027_late_corr_band (hRH : RiemannHypothesis) {a b cap : ℝ} {T : ℕ → ℝ}
+    (ha : 23 ≤ a) (hab : a ≤ b) (hb : b ≤ 28.25) (hc : 0.021 ≤ cap)
+    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1)
+    (hP : ∀ y ∈ Set.Icc a b, Real.exp (y / 2) * finite027StairCorrelation y ≤ cap) :
+    -2 * (∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
+      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ (2 / 3) * cap * (b - a + 0.002) := by
+  have h := AnalyticNumberTheory.Arithmetic.reciprocal_mangoldt_interval_error hRH
+    (Real.exp_pos a) (Real.exp_le_exp.mpr hab)
+    (by simpa only [Real.log_exp] using ha) (by simpa only [Real.log_exp] using hb)
+  simp only [Real.log_exp] at h
+  rw [Finset.mul_sum]
+  calc
+    _ ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
+        ((2 / 3) * cap) * (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
+      apply Finset.sum_le_sum
+      intro m hm
+      have hy := finite027_log_nat_band hm
+      have hp := finite027_weighted_corr_tail_floor (ha.trans hy.1)
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (finite027_negative_product (hT m) hp.le (hP _ hy) hc)
+        (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg _))
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left (by linarith only [(abs_lt.mp h).2])
+        (mul_nonneg (by norm_num only) ((by norm_num only : (0 : ℝ) ≤ 0.021).trans hc))
+
+/-- Under RH the long-lag part of the signed unshifted correlation
+contributes at most 4.142 after multiplication by -2. This combines
+the four upper caps with the floor -0.007 and the allowed sign range. -/
+public theorem finite027_late_corr_correction (hRH : RiemannHypothesis) {T : ℕ → ℝ}
+    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1) :
+    -2 * (∑ m ∈ Finset.Ioc ⌊Real.exp 23⌋₊ ⌊Real.exp 28.25⌋₊,
+      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ 4.142 := by
+  obtain ⟨p₁, p₂, p₃, p₄⟩ := finite027_weighted_correlation_caps
+  have h₁ := finite027_late_corr_band hRH (by norm_num only) (by norm_num only)
+    (by norm_num only) (by norm_num only) hT p₁
+  have h₂ := finite027_late_corr_band hRH (by norm_num only) (by norm_num only)
+    (by norm_num only) (by norm_num only) hT p₂
+  have h₃ := finite027_late_corr_band hRH (by norm_num only) (by norm_num only)
+    (by norm_num only) (by norm_num only) hT p₃
+  have h₄ := finite027_late_corr_band hRH (by norm_num only) (by norm_num only)
+    (by norm_num only) (by norm_num only) hT p₄
+  have e₁ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (23 : ℝ) ≤ 24))
+  have e₂ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (24 : ℝ) ≤ 25))
+  have e₃ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (25 : ℝ) ≤ 26))
+  have e₄ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (26 : ℝ) ≤ 28.25))
+  rw [← Finset.sum_Ioc_consecutive _ (e₁.trans (e₂.trans e₃)) e₄,
+    ← Finset.sum_Ioc_consecutive _ (e₁.trans e₂) e₃, ← Finset.sum_Ioc_consecutive _ e₁ e₂]
+  linarith only [h₁, h₂, h₃, h₄]
+
+/-- The unshifted signed term has correction at most -130.238 under RH
+when the sign factor equals one through log 23 and the finite initial
+correlation sum is at least 22.64. The three ranges meet at log 8 and log 23. -/
+public theorem finite027_unshifted_corr_correction (hRH : RiemannHypothesis) {T : ℕ → ℝ}
+    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1)
+    (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1)
+    (hsmall : (22.64 : ℝ) ≤ ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
+      (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
+        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) :
+    -2 * (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
+      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ -130.238 := by
+  let W (m : ℕ) : ℝ := (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
+    (ArithmeticFunction.vonMangoldt m / (m : ℝ))
+  let WT (m : ℕ) : ℝ :=
+    (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+      (ArithmeticFunction.vonMangoldt m / (m : ℝ))
+  have hmid := finite027_middle_corr_sum_lower hRH
+  have hlate := finite027_late_corr_correction hRH hT
+  change _ ≤ ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊, W m at hsmall
+  change _ ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 23⌋₊, W m at hmid
+  change -2 * (∑ m ∈ Finset.Ioc ⌊Real.exp 23⌋₊ ⌊Real.exp 28.25⌋₊, WT m) ≤ _ at hlate
+  have e₁ : 1 ≤ ⌊Real.exp 8⌋₊ := by
+    simpa only [Nat.floor_one] using Nat.floor_mono
+      (Real.one_le_exp_iff.mpr (by norm_num only : (0 : ℝ) ≤ 8))
+  have e₂ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (8 : ℝ) ≤ 23))
+  have e₃ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (23 : ℝ) ≤ 28.25))
+  have hp : (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, WT m) =
+      ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, W m := by
+    apply Finset.sum_congr rfl
+    intro m hm
+    simp only [WT, W, hpass m hm, one_mul]
+  change -2 * (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊, WT m) ≤ _
+  rw [← Finset.sum_Ioc_consecutive _ (e₁.trans e₂) e₃, hp, ← Finset.sum_Ioc_consecutive _ e₁ e₂]
+  linarith only [hsmall, hmid, hlate]
 
 /-- The certified staircase correlations give the overlap allowance
 above the prime cutoff, using the real logarithm of each prime power

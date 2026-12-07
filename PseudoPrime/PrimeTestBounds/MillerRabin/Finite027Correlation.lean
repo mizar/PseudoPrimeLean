@@ -125,6 +125,22 @@ private theorem staircase_tail_constant :
   rw [show (787 / 100 : ℝ) = 7.87 by norm_num only] at hc
   exact (mul_le_mul_of_nonneg_left h' (by norm_num only)).trans hc
 
+/-- The lower normalization constant for the signed exponential prefix. -/
+public theorem finite027_lag_scale_lower :
+    (7.856 : ℝ) * 10 ^ 15 ≤ 304665448000000 * Real.exp (8320 / 2560 : ℝ) := by
+  let E := Analysis.gammaExpTaylorUpper (13 / 4)
+  have hE : 0 < E := by decide +kernel
+  have he := Analysis.gamma_exp_taylor_upper_valid (t := (13 / 4 : ℚ)) (by norm_num only)
+  rw [Real.exp_neg] at he
+  have hl := (inv_le_inv₀ ((Rat.cast_pos (K := ℝ)).mpr hE)
+    (inv_pos.mpr (Real.exp_pos (↑(13 / 4 : ℚ))))).mpr he
+  rw [inv_inv] at hl
+  have hq : (7856 / 1000 : ℚ) * 10 ^ 15 ≤ 304665448000000 * E⁻¹ := by decide +kernel
+  have h := (Rat.cast_le (K := ℝ)).mpr hq
+  norm_num only [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow, Rat.cast_inv] at h hl
+  norm_num only
+  exact h.trans (mul_le_mul_of_nonneg_left hl (by norm_num only))
+
 private theorem staircase_exp_nat_le (n : ℕ) : Real.exp (n : ℝ) ≤ (3 : ℝ) ^ n := by
   have h := Real.exp_nsmul (1 : ℝ) n
   simp only [nsmul_eq_mul, mul_one] at h
