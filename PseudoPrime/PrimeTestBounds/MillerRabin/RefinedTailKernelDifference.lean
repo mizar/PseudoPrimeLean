@@ -9,6 +9,9 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeUpper
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeUpper
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineClipEnvelope
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleOverlapMass
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedRemainderBound
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedWeightedSplineHeights
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -455,5 +458,101 @@ theorem refined_mid_kernel_difference {x y : ℝ} (hx : 27.251 ≤ x) (hy : 0 �
   nlinarith only [mul_nonneg (mul_nonneg (Real.exp_nonneg (-x / 2)) hy) (sub_nonneg.mpr he),
     mul_nonneg (mul_nonneg (Real.exp_nonneg (-x / 2)) hd₀) (sub_nonneg.mpr he),
     mul_nonneg (Real.exp_nonneg (-x / 2)) hy, mul_nonneg (Real.exp_nonneg (-x / 2)) hd₀]
+
+/-- The midpoint split bounds the weighted kernel on the low comparison
+range by the positive-weight overlap mass and the length of the double tail. -/
+theorem refined_low_kernel_weighted_le {x : ℝ} (hx : 23 ≤ x) :
+    |refinedSplineTranslatedKernel (155 / 10 ^ 8) x| * Real.exp (x / 2) ≤
+      61 + 2.47 * (x - 23) := by
+  let e : ℝ := 155 / 10 ^ 8
+  let c := x - e
+  let a : ℝ := 3.2501
+  let l : ℝ := -(13 / 4)
+  let m := c / 2
+  let f := refinedSplineLinear
+  let g (v : ℝ) := |f v| * Real.exp (v / 2)
+  let q (v : ℝ) := g v * g (c - v)
+  have hc : 22 ≤ c := by dsimp only [c, e]; linarith only [hx]
+  have hm : a ≤ m := by dsimp only [a, m]; linarith only [hc]
+  have hl : l ≤ a := by norm_num only [l, a]
+  have hG : Continuous g := continuous_refined_spline_linear.abs.mul
+    (Real.continuous_exp.comp (continuous_id.div_const _))
+  have hQ : Continuous q := hG.mul (hG.comp (continuous_const.sub continuous_id))
+  have hN (v : ℝ) : 0 ≤ g v := mul_nonneg (abs_nonneg _) (Real.exp_nonneg _)
+  have hU (v : ℝ) : g v ≤ 2.2 := refined_spline_linear_weighted_le refined_weighted_sample v
+  have hSharp (v : ℝ) (hv : a ≤ v) : g v ≤ 1.57 := refined_decay_weighted_le_sharp hv
+  have hMass : (∫ v in l..a, g v) ≤ 6.291 := by
+    have hb : (∫ v in l..(2 : ℝ), g v) ≤ 3.54 := by
+      rw [intervalIntegral.integral_of_le (by norm_num only [l] : l ≤ 2),
+        ← MeasureTheory.integral_Icc_eq_integral_Ioc]
+      exact refined_mid_positive_mass_certified
+    have hd : (∫ v in (2 : ℝ)..a, g v) ≤ 2.2 * (a - 2) := by
+      refine (intervalIntegral.integral_mono_on (by norm_num only [a] : (2 : ℝ) ≤ a)
+        (hG.intervalIntegrable _ _) (continuous_const.intervalIntegrable _ _)
+        (fun v _ ↦ hU v)).trans_eq ?_
+      rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hG.intervalIntegrable l 2)
+      (hG.intervalIntegrable 2 a)]
+    dsimp only [a] at hd
+    linarith only [hb, hd]
+  have hlow : (∫ v in l..a, q v) ≤ 1.57 * 6.291 := by
+    have h := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume)
+      hl (hQ.intervalIntegrable l a)
+      ((hG.const_mul 1.57).intervalIntegrable l a) (fun v hv ↦ by
+        change g v * g (c - v) ≤ 1.57 * g v
+        rw [mul_comm (1.57 : ℝ)]
+        exact mul_le_mul_of_nonneg_left (hSharp _ (by
+          have ha := hv.2
+          dsimp only [a] at ha ⊢
+          linarith only [hc, ha])) (hN v))
+    rw [intervalIntegral.integral_const_mul] at h
+    exact h.trans (mul_le_mul_of_nonneg_left hMass (by norm_num only))
+  have hhigh : (∫ v in a..m, q v) ≤ 1.57 ^ 2 * (m - a) := by
+    refine (intervalIntegral.integral_mono_on (g := fun _ ↦ (1.57 : ℝ) ^ 2)
+      hm (hQ.intervalIntegrable a m)
+      (continuous_const.intervalIntegrable a m) ?_).trans_eq ?_
+    · intro v hv
+      change g v * g (c - v) ≤ (1.57 : ℝ) ^ 2
+      rw [pow_two]
+      have hp : a ≤ c - v := by
+        have hv' := hv.2
+        dsimp only [m] at hv'
+        dsimp only [a]
+        linarith only [hc, hv']
+      exact mul_le_mul (hSharp v hv.1) (hSharp _ hp) (hN _) (by norm_num only)
+    · rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  have hB : (∫ v in l..m, q v) ≤ 1.57 * 6.291 + 1.57 ^ 2 * (m - a) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hQ.intervalIntegrable l a)
+      (hQ.intervalIntegrable a m)]
+    exact add_le_add hlow hhigh
+  have hMain : |refinedSplineTranslatedKernel e x| * Real.exp (c / 2) ≤
+      2 * (1.57 * 6.291 + 1.57 ^ 2 * (m - a)) := by
+    have hq (v : ℝ) : Real.exp (c / 2) * |f v * f (c - v)| = q v := by
+      dsimp only [q, g]
+      rw [abs_mul, ← show Real.exp (v / 2) * Real.exp ((c - v) / 2) = Real.exp (c / 2) by
+        rw [← Real.exp_add, show v / 2 + (c - v) / 2 = c / 2 by ring]]
+      ring
+    rw [refined_kernel_half x (by linarith only [hc] : 0 ≤ c), abs_mul,
+      abs_of_nonneg (zero_le_two : (0 : ℝ) ≤ 2), mul_assoc]
+    apply mul_le_mul_of_nonneg_left _ zero_le_two
+    calc
+      _ ≤ (∫ v in l..m, |f v * f (c - v)|) * Real.exp (c / 2) :=
+        mul_le_mul_of_nonneg_right (intervalIntegral.abs_integral_le_integral_abs (hl.trans hm))
+          (Real.exp_nonneg _)
+      _ = ∫ v in l..m, q v := by
+        rw [mul_comm, ← intervalIntegral.integral_const_mul]
+        simp only [hq]
+      _ ≤ _ := hB
+  have he : Real.exp (e / 2) ≤ 1.001 :=
+    (Real.exp_bound_div_one_sub_of_interval (by norm_num only [e])
+      (by norm_num only [e])).trans (by norm_num only [e])
+  have hn : 0 ≤ 2 * (1.57 * 6.291 + 1.57 ^ 2 * (m - a)) :=
+    mul_nonneg zero_le_two
+      (add_nonneg (by norm_num only) (mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hm)))
+  change |refinedSplineTranslatedKernel e x| * Real.exp (x / 2) ≤ _
+  rw [show x / 2 = c / 2 + e / 2 by dsimp only [c]; ring, Real.exp_add, ← mul_assoc]
+  refine (mul_le_mul hMain he (Real.exp_nonneg _) hn).trans ?_
+  dsimp only [m, a, c, e]
+  linarith only [hx]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

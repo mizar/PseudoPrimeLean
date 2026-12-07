@@ -109,20 +109,20 @@ private theorem overlapBlock19 : overlapBlock 19 = 139514358 := by
 private theorem overlapBlock20 : overlapBlock 20 = 123175908 := by
   decide +kernel
 
-private theorem overlap_regroup (n : ℕ) :
-    (∑ j ∈ Finset.range (n * 20), overlapCap j * overlapWeight (j / 20)) =
-      ∑ k ∈ Finset.range n, overlapBlock k * overlapWeight k := by
+private theorem overlap_regroup (w : ℕ → ℕ) (n : ℕ) :
+    (∑ j ∈ Finset.range (n * 20), overlapCap j * w (j / 20)) =
+      ∑ k ∈ Finset.range n, overlapBlock k * w k := by
   induction n with
   | zero => simp only [zero_mul, Finset.sum_range_zero]
   | succ n ih =>
     rw [Nat.succ_mul, Finset.sum_range_add, ih,
-      Finset.sum_range_succ (fun k ↦ overlapBlock k * overlapWeight k) n]
-    have hb : overlapBlock n * overlapWeight n =
-        ∑ j ∈ Finset.range 20, overlapCap (n * 20 + j) * overlapWeight n := by
+      Finset.sum_range_succ (fun k ↦ overlapBlock k * w k) n]
+    have hb : overlapBlock n * w n =
+        ∑ j ∈ Finset.range 20, overlapCap (n * 20 + j) * w n := by
       unfold overlapBlock
       rw [Finset.sum_mul]
     rw [hb]
-    refine congrArg (fun z : ℕ ↦ (∑ k ∈ Finset.range n, overlapBlock k * overlapWeight k) + z) ?_
+    refine congrArg (fun z : ℕ ↦ (∑ k ∈ Finset.range n, overlapBlock k * w k) + z) ?_
     refine Finset.sum_congr rfl ?_
     intro j hj
     have hj' := Finset.mem_range.mp hj
@@ -169,6 +169,19 @@ theorem overlap_ticks_le :
   rw [show (420 : ℕ) = 21 * 20 from rfl, overlap_regroup]
   calc
     _ = ∑ k ∈ Finset.range 21, overlapBlockValues[k]?.getD 0 * overlapWeight k := by
+      apply Finset.sum_congr rfl
+      intro k hk
+      rw [overlap_block_eq ⟨k, Finset.mem_range.mp hk⟩]
+    _ ≤ _ := by decide +kernel
+
+/-- The same height blocks also bound the increasing exponential weight.
+Reversing the index uses the certified exponential ticks at the right endpoints. -/
+theorem overlap_positive_ticks_le :
+    (∑ j ∈ Finset.range 420, overlapCap j * overlapWeight (25 - j / 20)) ≤
+      283200000000000000 := by
+  rw [show (420 : ℕ) = 21 * 20 from rfl, overlap_regroup (fun k ↦ overlapWeight (25 - k))]
+  calc
+    _ = ∑ k ∈ Finset.range 21, overlapBlockValues[k]?.getD 0 * overlapWeight (25 - k) := by
       apply Finset.sum_congr rfl
       intro k hk
       rw [overlap_block_eq ⟨k, Finset.mem_range.mp hk⟩]

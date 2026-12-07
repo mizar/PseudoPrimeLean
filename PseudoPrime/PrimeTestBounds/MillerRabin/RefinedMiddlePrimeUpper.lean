@@ -185,8 +185,8 @@ private theorem mid_decay_weighted_sample {i : ℕ} (hi : 66561 ≤ i) (hmax : i
 
 private theorem mid_decay_vertex_near {i : ℕ} (hi : 66561 ≤ i) (hmax : i ≤ 289280)
     {u : ℝ} (hu : u / 2 ≤ (i : ℝ) / 20480 - 13 / 8 + 1 / 20480) :
-    |(refinedSplineSample i : ℝ) / 10 ^ 15| * Real.exp (u / 2) ≤ 1.6 := by
-  have he : Real.exp (1 / 20480 : ℝ) ≤ 1.01 :=
+    |(refinedSplineSample i : ℝ) / 10 ^ 15| * Real.exp (u / 2) ≤ 1.57 := by
+  have he : Real.exp (1 / 20480 : ℝ) ≤ 1.001 :=
     (Real.exp_bound_div_one_sub_of_interval (by norm_num only) (by norm_num only)).trans
       (by norm_num only)
   calc
@@ -196,14 +196,14 @@ private theorem mid_decay_vertex_near {i : ℕ} (hi : 66561 ≤ i) (hmax : i ≤
     _ = (|(refinedSplineSample i : ℝ) / 10 ^ 15| *
         Real.exp ((i : ℝ) / 20480 - 13 / 8)) * Real.exp (1 / 20480) := by
       rw [Real.exp_add, mul_assoc]
-    _ ≤ (1.56 : ℝ) * 1.01 := mul_le_mul (mid_decay_weighted_sample hi hmax) he
+    _ ≤ (1.56 : ℝ) * 1.001 := mul_le_mul (mid_decay_weighted_sample hi hmax) he
       (Real.exp_nonneg _) (by norm_num only)
     _ ≤ _ := by norm_num only
 
-/-- On the rounded exponential part of the spline the weighted absolute height
-is at most `1.6`. The sample estimate and linear interpolation include the rounding allowance. -/
-theorem refined_mid_decay_weighted_le {u : ℝ} (hu : 3.2501 ≤ u) :
-    |refinedSplineLinear u| * Real.exp (u / 2) ≤ 1.6 := by
+/-- The rounded decay samples and their interpolation have weighted
+absolute height at most `1.57` on the right tail. -/
+theorem refined_decay_weighted_le_sharp {u : ℝ} (hu : 3.2501 ≤ u) :
+    |refinedSplineLinear u| * Real.exp (u / 2) ≤ 1.57 := by
   by_cases h25 : 25 ≤ u
   · rw [refined_spline_linear_zero (Or.inr h25), abs_zero, zero_mul]
     norm_num only
@@ -238,10 +238,16 @@ theorem refined_mid_decay_weighted_le {u : ℝ} (hu : 3.2501 ≤ u) :
     _ ≤ ((1 - t) * |A| + t * |B|) * Real.exp (u / 2) :=
       mul_le_mul_of_nonneg_right h₀ (Real.exp_nonneg _)
     _ = (1 - t) * (|A| * Real.exp (u / 2)) + t * (|B| * Real.exp (u / 2)) := by ring
-    _ ≤ (1 - t) * 1.6 + t * 1.6 :=
+    _ ≤ (1 - t) * 1.57 + t * 1.57 :=
       add_le_add (mul_le_mul_of_nonneg_left ha (sub_nonneg.mpr ht₁))
         (mul_le_mul_of_nonneg_left hb ht₀)
     _ = _ := by ring
+
+/-- On the rounded exponential part of the spline the weighted absolute height
+is at most `1.6`. The sample estimate and linear interpolation include the rounding allowance. -/
+theorem refined_mid_decay_weighted_le {u : ℝ} (hu : 3.2501 ≤ u) :
+    |refinedSplineLinear u| * Real.exp (u / 2) ≤ 1.6 :=
+  (refined_decay_weighted_le_sharp hu).trans (by norm_num only)
 
 /-- At correlation arguments at least `23`, the overlap lies in `[-13/4, 2]`
 and the shifted factor lies in the exponential tail. A weighted absolute mass

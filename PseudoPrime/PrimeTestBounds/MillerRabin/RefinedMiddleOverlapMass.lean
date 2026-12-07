@@ -202,33 +202,31 @@ private theorem overlap_height_le {j : ℕ} (hj : j < 420) {v : ℝ}
   exact h₀.trans ((add_le_add (mul_le_mul_of_nonneg_left ha (sub_nonneg.mpr ht₁))
     (mul_le_mul_of_nonneg_left hb ht₀)).trans_eq (by ring))
 
-/-- On the entire overlap of the shifted correlation at (S ≥ 23), the
-absolute spline mass with the negative half-weight is at most (2.1).
-The 420 coarse cells use cubic Bernstein height bounds at their vertices,
-linear interpolation, and outward integer ticks at the left endpoints. -/
-theorem refined_mid_overlap_mass_certified :
-    (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 2.1 := by
+/-- The 420 certified heights bound the integral of any continuous
+nonnegative weight controlled on each open cell by an integer tick. -/
+private theorem overlap_mass_of_ticks {w : ℝ → ℝ} {tick : ℕ → ℕ} {M : ℝ}
+    (hcw : Continuous w) (hn : ∀ v, 0 ≤ w v)
+    (ht : ∀ (j : ℕ), j < 420 → ∀ v ∈ Set.Ioo ((j : ℝ) / 80 - 13 / 4)
+      (((j + 1 : ℕ) : ℝ) / 80 - 13 / 4), w v ≤ (tick j : ℝ) / 10 ^ 8)
+    (hB : ((∑ j ∈ Finset.range 420, overlapCap j * tick j : ℕ) : ℝ) ≤ M * (80 * 10 ^ 15)) :
+    (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * w v) ≤ M := by
   let a (j : ℕ) : ℝ := (j : ℝ) / 80 - 13 / 4
-  let f (v : ℝ) := |refinedSplineLinear v| * Real.exp (-v / 2)
-  have hc : Continuous f := continuous_refined_spline_linear.abs.mul
-    (Real.continuous_exp.comp (continuous_neg.div_const 2))
+  let f (v : ℝ) := |refinedSplineLinear v| * w v
+  have hc : Continuous f := continuous_refined_spline_linear.abs.mul hcw
   have hsum := intervalIntegral.sum_integral_adjacent_intervals
     (μ := MeasureTheory.volume) (a := a) (n := 420)
     (fun j _ ↦ hc.intervalIntegrable (a j) (a (j + 1)))
   have hcell (j : ℕ) (hj : j < 420) :
       (∫ v in a j..a (j + 1), f v) ≤
-        ((overlapCap j * overlapWeight (j / 20) : ℕ) : ℝ) / (80 * 10 ^ 15) := by
-    let B : ℝ := (overlapCap j : ℝ) / 10 ^ 7 * ((overlapWeight (j / 20) : ℝ) / 10 ^ 8)
+        ((overlapCap j * tick j : ℕ) : ℝ) / (80 * 10 ^ 15) := by
+    let B : ℝ := (overlapCap j : ℝ) / 10 ^ 7 * ((tick j : ℝ) / 10 ^ 8)
     have hab : a j ≤ a (j + 1) := by simp only [a, Nat.cast_succ]; linarith only
     calc
       _ ≤ ∫ _ in a j..a (j + 1), B := by
         apply intervalIntegral.integral_mono_on_of_le_Ioo hab (hc.intervalIntegrable _ _)
           intervalIntegrable_const
         intro v hv
-        have he : Real.exp (-v / 2) ≤ (overlapWeight (j / 20) : ℝ) / 10 ^ 8 :=
-          (Real.exp_le_exp.mpr (by have hl := hv.1; dsimp only [a] at hl; linarith only [hl])).trans
-            (overlap_weight_le j)
-        exact mul_le_mul (overlap_height_le hj hv) he (Real.exp_nonneg _)
+        exact mul_le_mul (overlap_height_le hj hv) (ht j hj v hv) (hn v)
           (div_nonneg (Nat.cast_nonneg _) (by norm_num only))
       _ = _ := by
         rw [intervalIntegral.integral_const, smul_eq_mul, Nat.cast_mul]
@@ -242,12 +240,55 @@ theorem refined_mid_overlap_mass_certified :
   rw [← ha₀, ← ha₁, ← hsum]
   calc
     _ ≤ ∑ j ∈ Finset.range 420,
-        ((overlapCap j * overlapWeight (j / 20) : ℕ) : ℝ) / (80 * 10 ^ 15) :=
+        ((overlapCap j * tick j : ℕ) : ℝ) / (80 * 10 ^ 15) :=
       Finset.sum_le_sum (fun j hj ↦ hcell j (Finset.mem_range.mp hj))
     _ ≤ _ := by
       rw [← Finset.sum_div, ← Nat.cast_sum]
-      have h : (((∑ j ∈ Finset.range 420, overlapCap j * overlapWeight (j / 20)) : ℕ) : ℝ) ≤
-          168000000000000000 := by exact_mod_cast overlap_ticks_le
-      linarith only [h]
+      exact (div_le_iff₀ (by norm_num only)).mpr hB
+
+/-- On the overlap of the shifted correlation, the absolute spline mass
+with the negative half-weight is at most 2.1. -/
+theorem refined_mid_overlap_mass_certified :
+    (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 2.1 := by
+  refine overlap_mass_of_ticks (tick := fun j ↦ overlapWeight (j / 20))
+    (Real.continuous_exp.comp (continuous_neg.div_const 2)) (fun _ ↦ Real.exp_nonneg _) ?_ ?_
+  · intro j _ v hv
+    exact (Real.exp_le_exp.mpr (by linarith only [hv.1])).trans (overlap_weight_le j)
+  · have h : ((∑ j ∈ Finset.range 420, overlapCap j * overlapWeight (j / 20) : ℕ) : ℝ) ≤
+        168000000000000000 := by exact_mod_cast overlap_ticks_le
+    exact h.trans_eq (by norm_num only)
+
+/-- At the right edge of each block, the positive half-weight equals
+one of the exponential weights already certified in reverse order. -/
+private theorem overlap_positive_weight_le {j : ℕ} (hj : j < 420) {v : ℝ}
+    (hv : v ≤ ((j + 1 : ℕ) : ℝ) / 80 - 13 / 4) :
+    Real.exp (v / 2) ≤ (overlapWeight (25 - j / 20) : ℝ) / 10 ^ 8 := by
+  have hk : j / 20 ≤ 25 :=
+    (Nat.div_le_div_right hj.le).trans (by decide : 420 / 20 ≤ 25)
+  have hh : j + 1 ≤ (j / 20 + 1) * 20 := by
+    calc
+      _ = (j % 20 + 1) + 20 * (j / 20) := by
+        rw [add_right_comm, Nat.mod_add_div]
+      _ ≤ 20 + 20 * (j / 20) :=
+        Nat.add_le_add_right (Nat.succ_le_of_lt (Nat.mod_lt j (by decide))) _
+      _ = _ := by ring
+  have hh' : (j : ℝ) + 1 ≤ ((j / 20 : ℕ) + (1 : ℝ)) * 20 := by exact_mod_cast hh
+  refine (Real.exp_le_exp.mpr ?_).trans (overlap_coarse_weight_le (25 - j / 20))
+  rw [Nat.cast_sub hk, Nat.cast_ofNat]
+  have hv' := hv
+  rw [Nat.cast_succ] at hv'
+  linarith only [hv', hh']
+
+/-- The same cells give absolute spline mass at most 3.54 with the
+positive half-weight, used when one convolution factor is in the decay tail. -/
+theorem refined_mid_positive_mass_certified :
+    (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * Real.exp (v / 2)) ≤ 3.54 := by
+  refine overlap_mass_of_ticks (tick := fun j ↦ overlapWeight (25 - j / 20))
+    (Real.continuous_exp.comp (continuous_id.div_const 2)) (fun _ ↦ Real.exp_nonneg _) ?_ ?_
+  · intro j hj v hv
+    exact overlap_positive_weight_le hj hv.2.le
+  · have h : ((∑ j ∈ Finset.range 420, overlapCap j * overlapWeight (25 - j / 20) : ℕ) : ℝ) ≤
+        283200000000000000 := by exact_mod_cast overlap_positive_ticks_le
+    exact h.trans_eq (by norm_num only)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
