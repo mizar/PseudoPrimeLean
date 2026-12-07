@@ -48,10 +48,37 @@ private theorem quarter_height_reflect {i : ℕ} (hi : i < 700) :
 private def quarterPacked : ℕ :=
   packSplineTree 36 4 700 (fun i ↦ (quarterHeight i).toNat)
 
+/-- The rounded half-staircase in 14 words of 25 thirteen-bit heights.
+The equality below checks this evaluation cache against the interpolant
+before any coefficient can use it. -/
+private def quarterPackedHeights : Array ℕ :=
+  #[0x0B58577AA194389B14A2A3650D87FE3C81C84D646422E895809DE47D2050E6064A2B211F07282AC0E2,
+    0x141E9EA4E266792EE94F49363F71A78A943EE14704A7F83E51E6EED873CB861B6ED54678322D84CBBF,
+    0x192AC8663B71978A8C41616F063806BECDEAEEF5748B8A5B7AD4F66EB19D7DAB71578A9B53CA95B467,
+    0x1989CCEE6C33819CECEDE79B3DD9F5CFD67F33F79F9CFAE7BF3CD9DCCE8670B3659A0CC665DF2BF945,
+    0x1562ACCD73EC0D63CB395A9EDB770FBA15DCEF497D4C0160BF0B7885C54E32F1D790AC93E50B2B9974,
+    0x10C2875C45628116B8CB470E3E121E92649EE5552D9984CCE66D33999E54FEE85B45EA48530A9E952B,
+    0x0D336A9B5D1B28DB56EBB7E5C36E3D7303A0DD4EECB777BC51E72F5E7C23EADFA2FF881041220E1099,
+    0x0A7A5492AAD588ADD57B2C41654B445AFADE972ABB15E6AFA580AC2261FB1718F4C9865B33559E8D13,
+    0x086943DA2391408B4463A3691DC90248B24AD27E9544B4A5F93289AA4E027593DAA0450DA8C9494A61,
+    0x06DE3759BE4E0E7153919CC8E8074F3AF1DB4EFA78C3CE1EB0F787CC3EE9FB8FFE810410A0CD088856,
+    0x05C12E59750BBC5E82F917F0C0E61130E189CC6463D3241950CC066B33B9A10D2069C3549AD8D866D0,
+    0x0503284943CA2A51B29114A4A5E53629E9514A985532AD958CAD65732BD960CB185942CE9698B5E5B8,
+    0x049424B926893A4A125212A09564AF25992DC9764C0262132499A4D226B93709C24E627613C49EE4FD,
+    0x046F23791BC8E047023891C48E447323A11D48EC47823C91EC8F847E2401208908487244923091C491]
+
+private def quarterCachedWord : ℕ :=
+  packSplineTree 36 4 700 fun i ↦
+    let k := if i < 350 then i else 699-i
+    ((quarterPackedHeights[k/25]?.getD 0) >>> (13*(k%25))) &&& (2^13-1)
+
+private theorem quarter_cached_word_eq : quarterCachedWord = quarterPacked := by
+  decide +kernel
+
 /-- Read a lag coefficient from the square of the packed symmetric
 staircase. There are no carries because each coefficient is below `2^36`. -/
 private def quarterLag (k : ℕ) : ℕ :=
-  if k < 700 then (quarterPacked^2 >>> (36*(699-k))) &&& (2^36-1) else 0
+  if k < 700 then (quarterCachedWord^2 >>> (36*(699-k))) &&& (2^36-1) else 0
 
 private theorem quarter_lag_eq (k : ℕ) :
     (quarterLag k : ℤ) = ∑ i ∈ Finset.range (700-k), quarterHeight i * quarterHeight (i+k) := by
@@ -66,7 +93,8 @@ private theorem quarter_lag_eq (k : ℕ) :
       min_eq_left (Nat.sub_le 699 k), add_zero, zero_pow (by decide : 2 ≠ 0),
       mul_zero, zero_mul, sub_zero] at h
     rw [quarterLag, ite_eq_left hk, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
-      pow_mul, quarterPacked, pack_spline_tree_eq, pack_spline_digits_eq, ← h]
+      pow_mul, quarter_cached_word_eq, quarterPacked, pack_spline_tree_eq,
+      pack_spline_digits_eq, ← h]
     have hrange : Finset.Icc 0 (699-k) = Finset.range (700-k) := by
       rw [show 700-k = (699-k)+1 from Nat.sub_add_comm (m := 1) (Nat.le_of_lt_succ hk)]
       ext i
