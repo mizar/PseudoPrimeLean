@@ -167,4 +167,46 @@ theorem refined_global_witness_of_mid_bounds {n : ℕ}
   exact refined_mid_prime_upper_log51 hGRH hn ho hu hprod hp hq hr hX hS hpass
     refined_correlation_decay refined_correlation_pole_certified
 
+/-- Assuming GRH, the remaining upper input for the strict global coefficient
+is the conductor, Gamma and mirror correction below the translated support
+endpoint. The correlation overlap and its reciprocal Mangoldt error are certified. -/
+theorem refined_global_witness_of_arch_bound {n : ℕ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n)
+    (hBounds :
+      let X := 0.270061275890754 * Real.log n ^ 2
+      let S := Real.log X
+      UniformKorseltTriple n →
+        245354 ≤ Real.log n →
+          Real.log n < 10 ^ 25 →
+            ∀ {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+              [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)],
+              n = p * q * r →
+                ∀ (hp : Odd p) (hq : Odd q) (hr : Odd r),
+                  (∀ l : ℕ,
+                      l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+                    let P := refinedMidPrimeSum hp hq hr X
+                    (S < 50 + 155 / 10 ^ 8 →
+                      refinedMidArchCorrection hp hq hr n X ≤ refinedMidArchBudget S) ∧
+                      (S < 53 →
+                        refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError S ≤ P)) :
+    ∃ p : ℕ,
+      p.Prime ∧
+        (p : ℝ) < 0.270061275890754 * Real.log n ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  apply refined_global_witness_of_mid_bounds hGRH hn ho hc hL
+  dsimp only
+  intro hu hlow hhigh p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr hpass
+  let X := (0.270061275890754 : ℝ) * Real.log n ^ 2
+  obtain ⟨harch, hlower⟩ := hBounds hu hlow hhigh hprod hp hq hr hpass
+  refine ⟨fun _ ↦ ?_, hlower⟩
+  have hX : 0 < X := mul_pos (by norm_num only)
+    (sq_pos_of_pos ((by norm_num only : (0 : ℝ) < 245354).trans_le hlow))
+  rcases lt_or_ge (Real.log X) (50 + 155 / 10 ^ 8) with hs | hs
+  · exact refined_mid_prime_upper_certified_mass hGRH hn ho hu hprod hp hq hr hX
+      (refined_mid_log_ge (by norm_num only) hlow) hpass refined_correlation_decay
+      refined_correlation_pole_certified (harch hs)
+  exact refined_mid_prime_upper_past_support hGRH hn ho hu hprod hp hq hr hX hs hpass
+    refined_correlation_decay refined_correlation_pole_certified
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
