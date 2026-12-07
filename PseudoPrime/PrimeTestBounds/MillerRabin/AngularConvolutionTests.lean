@@ -32,7 +32,7 @@ theorem spline_angular_integral (f : ℝ → ℝ) (t : ℝ) :
 
 /-- Moving the real-space argument by `S` multiplies its angular Fourier
 transform by the phase at `S * t`. -/
-private theorem spline_angular_translate (f : ℝ → ℝ) (S t : ℝ) :
+theorem spline_angular_translate (f : ℝ → ℝ) (S t : ℝ) :
     splineAngularFourier (fun x ↦ f (x + S)) t =
       Complex.exp ((S * t : ℝ) * Complex.I) * splineAngularFourier f t := by
   rw [spline_angular_integral, spline_angular_integral, ← MeasureTheory.integral_const_mul]
@@ -112,7 +112,7 @@ theorem spline_signed_test_even (f : ℝ → ℝ) (S : ℝ) : Function.Even (spl
   rw [add_comm]
 
 /-- Multiplication by the angular phase preserves integrability. -/
-private theorem spline_angular_integrable {f : ℝ → ℝ} (hf : MeasureTheory.Integrable f) (t : ℝ) :
+theorem spline_angular_integrable {f : ℝ → ℝ} (hf : MeasureTheory.Integrable f) (t : ℝ) :
     MeasureTheory.Integrable (fun x ↦ Complex.exp ((-(x * t) : ℝ) * Complex.I) * (f x : ℂ)) := by
   have he : Continuous (fun x : ℝ ↦ Complex.exp ((-(x * t) : ℝ) * Complex.I)) := by fun_prop
   have hc := Complex.ofRealCLM.integrable_comp hf
