@@ -7,8 +7,11 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
+import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairDrops
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStaircaseTest
+import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.ExtendedSieve
+import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Scan
 
 /-! # Integer enclosures for quarter staircase interpolation and weights -/
 
@@ -409,5 +412,138 @@ public theorem quarter_crossing_ticks_sound {a b : ℕ} (ha : 1100 ≤ a) (hab :
       simp only [decide_eq_true_eq, not_le_of_gt he, hp, ite_false]
     · simp only [quarterStairWeight, ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpow,
         zero_div, mul_zero, zero_mul, ite_self]
+
+/-- Lower and upper mass bounds over one integer interval, expressed at
+the common tick scale. Adjacent bands add without further rounding. -/
+public structure QuarterMassBand (a b : ℕ) (lower upper : ℤ) : Prop where
+  lower_le : (lower : ℝ) / quarterLogScale ≤ ∑ m ∈ Finset.Ico a b, quarterStairWeight m
+  le_upper : ∑ m ∈ Finset.Ico a b, quarterStairWeight m ≤ (upper : ℝ) / quarterLogScale
+
+/-- Compare the proposed endpoints with one unfiltered integer block.
+Nonpositive lower bounds follow directly from nonnegativity of the weights. -/
+public def quarterMassCheck (a b : ℕ) (lower upper : ℤ) : Bool :=
+  let all := quarterBlockTicks (fun _ ↦ true) a b
+  decide (all.upper ≤ upper) && (if lower ≤ 0 then true else decide (lower ≤ all.lower))
+
+private theorem quarter_stair_weight_nonneg (m : ℕ) : 0 ≤ quarterStairWeight m :=
+  mul_nonneg (mul_nonneg (by norm_num only)
+    (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg _))) (quarter_test_nonneg _)
+
+private theorem quarter_init_eq_total {a b : ℕ} (hb : b ≤ 109893) :
+    (∑ m ∈ Finset.Ico a b, if m.minFac < 109893 then quarterStairWeight m else 0) =
+      ∑ m ∈ Finset.Ico a b, quarterStairWeight m := by
+  apply Finset.sum_congr rfl
+  intro m hm
+  by_cases hp : IsPrimePow m
+  · rw [ite_eq_left ((Nat.minFac_le hp.pos).trans_lt ((Finset.mem_Ico.mp hm).2.trans_le hb))]
+  · simp only [quarterStairWeight, ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hp,
+      zero_div, mul_zero, zero_mul, ite_self]
+
+/-- A successful check certifies a scalar interval contribution. The proof
+uses the same arithmetic and sieve correctness as the crossing checks. -/
+public theorem quarter_mass_band_of_check {a b : ℕ} {lower upper : ℤ} (hab : a ≤ b)
+    (hb : b ≤ 1202610) (hc : quarterMassCheck a b lower upper = true) :
+    QuarterMassBand a b lower upper := by
+  simp only [quarterMassCheck, Bool.and_eq_true, decide_eq_true_eq] at hc
+  have hb' := hb.trans (by decide : 1202610 ≤ 1600000)
+  have hg : (0 : ℝ) ≤ quarterLogScale := (Int.cast_pos.mpr quarter_log_scale_pos).le
+  have hall := quarter_block_ticks_sound hab hb' (fun _ ↦ true)
+  refine ⟨?_, by simpa only [ite_true] using
+    (hall.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hc.1) hg))⟩
+  have hc' := hc.2
+  split at hc'
+  · rename_i hzero
+    have hlo := div_nonpos_of_nonpos_of_nonneg (Int.cast_nonpos.mpr hzero) hg
+    exact hlo.trans (Finset.sum_nonneg (fun m _ ↦ quarter_stair_weight_nonneg m))
+  · exact (div_le_div_of_nonneg_right (Int.cast_le.mpr (of_decide_eq_true hc')) hg).trans
+      (by simpa only [ite_true] using hall.1)
+
+/-- Add certified contributions of adjacent intervals to assemble a prefix
+and a mass bound through the end of the second interval. -/
+public theorem quarter_mass_band_join {a b c : ℕ} {l₀ u₀ l₁ u₁ : ℤ} (ha : a ≤ b) (hb : b ≤ c)
+    (h₀ : QuarterMassBand a b l₀ u₀) (h₁ : QuarterMassBand b c l₁ u₁) :
+    QuarterMassBand a c (l₀+l₁) (u₀+u₁) := by
+  constructor
+  · rw [Int.cast_add, add_div, ← Finset.sum_Ico_consecutive _ ha hb]
+    exact add_le_add h₀.lower_le h₁.lower_le
+  · rw [Int.cast_add, add_div, ← Finset.sum_Ico_consecutive _ ha hb]
+    exact add_le_add h₀.le_upper h₁.le_upper
+
+/-- Reuse the sieve's sparse list of nontrivial prime powers for the
+part of the initial prefix above its first crossing. -/
+private def quarterExtraEntries : List (ℕ × ℕ) :=
+  AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedPowerEntries.filter
+    (fun r ↦ decide (109893 ≤ r.1 ∧ r.1 < 1202610))
+
+private def quarterExtraTick (r : ℕ × ℕ) : ℤ := (quarterWeightTicks r.2 r.1).lower
+
+private theorem quarter_extra_row {r : ℕ × ℕ} (h : r ∈ quarterExtraEntries) :
+    r.1 ∈ (Finset.Ico 109893 1202610).filter (fun m ↦ m.minFac < 109893) ∧
+      (quarterExtraTick r : ℝ) / quarterLogScale ≤ quarterStairWeight r.1 := by
+  obtain ⟨m,p⟩ := r
+  have h' := List.mem_filter.mp h
+  obtain ⟨_, hp, hprime, i, _, he⟩ :=
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.mem_extended_powers.mp h'.1
+  have hm : 109893 ≤ m ∧ m < 1202610 := of_decide_eq_true h'.2
+  have hd : p ∣ m := he ▸ dvd_pow_self p (Nat.succ_ne_zero (i+1))
+  have hf : m.minFac < 109893 := (Nat.minFac_le_of_dvd hprime.two_le hd).trans_lt
+    (hp.trans (by decide : 1265 < 109893))
+  have hwt : ArithmeticFunction.vonMangoldt m = Real.log p := by
+    rw [← he, ArithmeticFunction.vonMangoldt_apply_pow (Nat.succ_ne_zero (i+1)),
+      ArithmeticFunction.vonMangoldt_apply_prime hprime]
+  refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr hm,hf⟩, ?_⟩
+  rw [quarterStairWeight, hwt]
+  have hm₀ := Nat.ne_of_gt ((by decide : 0 < 109893).trans_le hm.1)
+  exact (quarter_weight_ticks_log hprime.ne_zero hm₀).1
+
+private theorem quarter_extra_sum (rows : List (ℕ × ℕ))
+    (hn : (rows.map Prod.fst).Nodup)
+    (hw : ∀ r ∈ rows, (quarterExtraTick r : ℝ) / quarterLogScale ≤ quarterStairWeight r.1) :
+    (((rows.map quarterExtraTick).sum : ℤ) : ℝ) / quarterLogScale ≤
+      ∑ m ∈ (rows.map Prod.fst).toFinset, quarterStairWeight m := by
+  induction rows with
+  | nil => simp only [List.map_nil, List.sum_nil, List.toFinset_nil, Finset.sum_empty,
+      Int.cast_zero, zero_div, le_refl]
+  | cons r rows ih =>
+    have hn' := List.nodup_cons.mp hn
+    have hh := ih hn'.2 (fun q hq ↦ hw q (List.mem_cons_of_mem _ hq))
+    have hr := hw r (List.mem_cons_self)
+    rw [List.map_cons, List.sum_cons, Int.cast_add, add_div, List.map_cons, List.toFinset_cons,
+      Finset.sum_insert (fun h ↦ hn'.1 (List.mem_toFinset.mp h))]
+    exact add_le_add hr hh
+
+private theorem quarter_extra_check : (quarterExtraEntries.map Prod.fst).Nodup ∧
+    (quarterExtraEntries.map quarterExtraTick).sum = 200922807481 := by
+  decide +kernel
+
+private theorem quarter_extra_lower : 0.200922807481 ≤
+    ∑ m ∈ Finset.Ico 109893 1202610, if m.minFac < 109893 then quarterStairWeight m else 0 := by
+  have hsum := quarter_extra_sum quarterExtraEntries quarter_extra_check.1
+    (fun _ hr ↦ (quarter_extra_row hr).2)
+  rw [quarter_extra_check.2] at hsum
+  have hsub : (quarterExtraEntries.map Prod.fst).toFinset ⊆
+      (Finset.Ico 109893 1202610).filter (fun m ↦ m.minFac < 109893) := by
+    intro m hm
+    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hm)
+    exact (quarter_extra_row hr).1
+  rw [← Finset.sum_filter]
+  have ht : ((200922807481 : ℤ) : ℝ) / quarterLogScale = 0.200922807481 := by
+    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
+      Int.cast_natCast, Int.cast_ofNat, Nat.cast_ofNat]
+  rw [ht] at hsum
+  exact hsum.trans (Finset.sum_le_sum_of_subset_of_nonneg hsub
+    (fun n _ _ ↦ quarter_stair_weight_nonneg n))
+
+/-- The initial prefix follows from a lower mass bound below the first
+crossing. The 143 higher powers above that crossing contribute a certified
+additional lower bound, with no enumeration of the intervening composites. -/
+public theorem quarter_initial_from_small
+    (h : 492.537470908892 ≤ ∑ m ∈ Finset.range 109893, quarterStairWeight m) :
+    492.738393716373 ≤
+      ∑ m ∈ Finset.range 1202610 with m.minFac < 109893, quarterStairWeight m := by
+  rw [Finset.sum_filter, Finset.range_eq_Ico,
+    ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 109893) (by decide : 109893 ≤ 1202610),
+    quarter_init_eq_total (Nat.le_refl _), ← Finset.range_eq_Ico]
+  linarith only [add_le_add h quarter_extra_lower]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairGammaCert
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairDrops
@@ -252,5 +253,26 @@ public theorem quarter_stair_witness_of_mass {n : ℕ} (hn : 1 < n) (ho : Odd n)
       ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   have h := quarter_stair_crossings hinit
   exact quarter_stair_witness hn ho hnp hGRH h8 hL (quarter_stair_budget_of_mass hmass) h.1 h.2
+
+/-- Mass bands before and after the first crossing suffice for the strict
+quarter-square witness bound. The sparse higher powers supply the rest of
+the initial prefix. -/
+public theorem quarter_stair_witness_of_bands {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬ n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (h8 : 8 ≤ Real.log n) (hL : Real.log n ≤ 679.082) {l u v : ℤ}
+    (hl : 492537470908892 ≤ l) (hu : u + v ≤ 655722273897600)
+    (hsmall : QuarterMassBand 0 109893 l u) (hrest : QuarterMassBand 109893 1202610 0 v) :
+    ∃ p : ℕ, p.Prime ∧ (p : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
+      ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  have hinit := hsmall.lower_le
+  have hmass := (quarter_mass_band_join (by decide) (by decide) hsmall hrest).le_upper
+  have hscale : (quarterLogScale : ℝ) = 1000000000000 := by
+    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
+      Int.cast_natCast, Nat.cast_ofNat]
+  rw [hscale, ← Finset.range_eq_Ico] at hinit hmass
+  have h' : (492537470908892 : ℝ) ≤ l := by exact_mod_cast hl
+  have h'' : ((u+v : ℤ) : ℝ) ≤ 655722273897600 := by exact_mod_cast hu
+  exact quarter_stair_witness_of_mass hn ho hnp hGRH h8 hL
+    (by linarith only [hmass,h'']) (quarter_initial_from_small (by linarith only [hinit,h']))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
