@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDualData
 public import PseudoPrime.Analysis.RoundedPhasePowers
 public import PseudoPrime.Analysis.ComputedPhaseCell
+public import PseudoPrime.Analysis.QuarticBernsteinBound
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -144,36 +145,27 @@ noncomputable def refinedDualQuadratic (c : ℝ) : ℕ → ℝ
   | 2 => 2 * (320717 / 250000 : ℝ) ^ 2
   | _ => 0
 
-private theorem taylor_term_lower {a d e x r f : ℝ} {k : ℕ}
-    (he : |a - d| ≤ e) (hr : |x| ≤ r) (hf : 0 ≤ f) :
-    -((|d| + e) * (r ^ k / f)) ≤ a * (x ^ k / f) := by
-  have ha : |a| ≤ |d| + e := by
-    rw [add_comm, ← sub_add_cancel a d]
-    exact (abs_add_le (a - d) d).trans (add_le_add he le_rfl)
+private theorem taylor_error_term {a e x r f : ℝ} {k : ℕ}
+    (he : |a| ≤ e) (hr : |x| ≤ r) (hf : 0 ≤ f) :
+    -(e * (r ^ k / f)) ≤ a * (x ^ k / f) := by
   have hp : |x ^ k / f| ≤ r ^ k / f := by
     rw [abs_div, abs_pow, abs_of_nonneg hf]
     exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hr _) hf
-  have hm := mul_le_mul ha hp (abs_nonneg _) ((abs_nonneg _).trans ha)
+  have hm := mul_le_mul he hp (abs_nonneg _) ((abs_nonneg _).trans he)
   rw [← abs_mul] at hm
   exact (neg_le_neg hm).trans (neg_abs_le _)
 
-/-- Evaluate the conservative lower bound from the five enclosed derivatives,
-the cell radius, and the fifth absolute moment. -/
-@[expose] noncomputable def refinedDualCellLower (d E : ℕ → ℝ) (M r : ℝ) : ℝ :=
-  d 0 - E 0 -
-    ((|d 1| + E 1) * (r ^ 1 / 1) + (|d 2| + E 2) * (r ^ 2 / 2) +
-      (|d 3| + E 3) * (r ^ 3 / 6) + (|d 4| + E 4) * (r ^ 4 / 24)) - M * (r ^ 5 / 120)
+private noncomputable def dualTaylorPolynomial (d : ℕ → ℝ) (x : ℝ) : ℝ :=
+  d 0 + d 1 * (x ^ 1 / 1) + d 2 * (x ^ 2 / 2) + d 3 * (x ^ 3 / 6) + d 4 * (x ^ 4 / 24)
 
-/-- Bounds on the five Taylor derivatives and the fifth absolute moment
-certify a whole dyadic cell. The scalar comparison is the Appendix B
-subtraction of coefficient errors and the Lagrange remainder. -/
-theorem refined_dual_cell_of_rows {δ : ℝ} {p : ℚ × ℚ} (d E : ℕ → ℝ) {M : ℝ}
+private theorem dual_cell_of_polynomial {δ M : ℝ} {p : ℚ × ℚ}
     (hM : (∑ k ∈ Finset.range 241,
       |refinedDualCosCoeff k| * |((k : ℝ) * (3 / 100))| ^ 5) ≤ M)
-    (hE : ∀ j < 5,
+    (hPoly :
       let c := ((p.1 : ℝ) + (p.2 : ℝ)) / 2
-      |refinedDualQuadratic c j + refinedDualCosDerivative c j - d j| ≤ E j)
-    (hCheck : δ ≤ refinedDualCellLower d E M (((p.2 : ℝ) - (p.1 : ℝ)) / 2)) :
+      let r := ((p.2 : ℝ) - (p.1 : ℝ)) / 2
+      ∀ x : ℝ, |x| ≤ r → δ + M * (r ^ 5 / 120) ≤ dualTaylorPolynomial
+        (fun j ↦ refinedDualQuadratic c j + refinedDualCosDerivative c j) x) :
     refinedDualTaylorCell δ p := by
   intro y hy
   let c := ((p.1 : ℝ) + (p.2 : ℝ)) / 2
@@ -181,21 +173,12 @@ theorem refined_dual_cell_of_rows {δ : ℝ} {p : ℚ × ℚ} (d E : ℕ → ℝ
   let x := y - c
   let a := fun j ↦ refinedDualQuadratic c j + refinedDualCosDerivative c j
   change |x| ≤ r at hy
-  have h0 : d 0 - E 0 ≤ a 0 := by
-    have hb := (abs_le.mp (hE 0 (by decide))).1
-    change -(E 0) ≤ a 0 - d 0 at hb
-    linarith only [hb]
-  have h1 := taylor_term_lower (k := 1) (f := 1) (hE 1 (by decide)) hy zero_le_one
-  have h2 := taylor_term_lower (k := 2) (f := 2) (hE 2 (by decide)) hy (by norm_num only)
-  have h3 := taylor_term_lower (k := 3) (f := 6) (hE 3 (by decide)) hy (by norm_num only)
-  have h4 := taylor_term_lower (k := 4) (f := 24) (hE 4 (by decide)) hy (by norm_num only)
   have hgap :
       (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
         (∑ k ∈ Finset.range 241, refinedDualCosCoeff k * Analysis.cosTaylorFour
           (((k : ℝ) * (3 / 100)) * c) (((k : ℝ) * (3 / 100)) * x)) =
-      a 0 + a 1 * (x ^ 1 / 1) + a 2 * (x ^ 2 / 2) + a 3 * (x ^ 3 / 6) +
-        a 4 * (x ^ 4 / 24) := by
-    rw [sub_eq_add_neg, refined_dual_cos_taylor_rows]
+      dualTaylorPolynomial a x := by
+    rw [sub_eq_add_neg, refined_dual_cos_taylor_rows, dualTaylorPolynomial]
     simp only [a, refinedDualQuadratic, pow_one, div_one, zero_add]
     dsimp only [x]
     ring
@@ -206,13 +189,69 @@ theorem refined_dual_cell_of_rows {δ : ℝ} {p : ℚ × ℚ} (d E : ℕ → ℝ
       (|((k : ℝ) * (3 / 100))| ^ 5 * r ^ 5 / 120)) ≤ _
   simp only [mul_div_assoc, ← mul_assoc, ← Finset.sum_mul]
   rw [hgap]
-  change δ ≤ refinedDualCellLower d E M r at hCheck
-  rw [refinedDualCellLower] at hCheck
-  change _ ≤ a 1 * (x ^ 1 / 1) at h1
-  change _ ≤ a 2 * (x ^ 2 / 2) at h2
-  change _ ≤ a 3 * (x ^ 3 / 6) at h3
-  change _ ≤ a 4 * (x ^ 4 / 24) at h4
-  linarith only [h0, h1, h2, h3, h4, hCheck, hrem]
+  exact (add_le_add le_rfl hrem).trans (hPoly x hy)
+
+/-- Subtract the five derivative error allowances and the fifth remainder
+from the Bernstein lower bound of the approximate Taylor polynomial. -/
+@[expose] def refinedDualBernsteinLower {R : Type*} [Field R] [LinearOrder R]
+    (d E : ℕ → R) (M r : R) : R :=
+  Analysis.quarticBernsteinLower (d 0) (d 1 * r) (d 2 * (r ^ 2 / 2))
+    (d 3 * (r ^ 3 / 6)) (d 4 * (r ^ 4 / 24)) -
+      (E 0 + E 1 * r + E 2 * (r ^ 2 / 2) + E 3 * (r ^ 3 / 6) + E 4 * (r ^ 4 / 24)) -
+      M * (r ^ 5 / 120)
+
+private theorem dual_poly_bernstein (d : ℕ → ℝ) {x r : ℝ} (hr : 0 < r) (hx : |x| ≤ r) :
+    Analysis.quarticBernsteinLower (d 0) (d 1 * r) (d 2 * (r ^ 2 / 2))
+      (d 3 * (r ^ 3 / 6)) (d 4 * (r ^ 4 / 24)) ≤ dualTaylorPolynomial d x := by
+  have hq : |x / r| ≤ 1 := by
+    rw [abs_div, abs_of_pos hr, div_le_iff₀ hr, one_mul]
+    exact hx
+  refine (Analysis.quartic_bernstein_lower hq _ _ _ _ _).trans_eq ?_
+  have he : r * (x / r) = x := by rw [mul_comm, div_mul_cancel₀ _ hr.ne']
+  calc
+    _ = dualTaylorPolynomial d (r * (x / r)) := by rw [dualTaylorPolynomial]; ring
+    _ = _ := by rw [he]
+
+private theorem dual_poly_error {a d E : ℕ → ℝ} {x r : ℝ}
+    (hx : |x| ≤ r) (hE : ∀ j < 5, |a j - d j| ≤ E j) :
+    dualTaylorPolynomial d x -
+      (E 0 + E 1 * r + E 2 * (r ^ 2 / 2) + E 3 * (r ^ 3 / 6) + E 4 * (r ^ 4 / 24)) ≤
+        dualTaylorPolynomial a x := by
+  have lower (k : ℕ) (hk : k < 5) (f : ℝ) (hf : 0 ≤ f) :
+      -(E k * (r ^ k / f)) ≤ (a k - d k) * (x ^ k / f) :=
+    taylor_error_term (hE k hk) hx hf
+  have h0 := (abs_le.mp (hE 0 (by decide))).1
+  have h1 := lower 1 (by decide) 1 zero_le_one
+  have h2 := lower 2 (by decide) 2 (by norm_num only)
+  have h3 := lower 3 (by decide) 6 (by norm_num only)
+  have h4 := lower 4 (by decide) 24 (by norm_num only)
+  simp only [dualTaylorPolynomial, pow_one, div_one]
+  simp only [sub_mul, pow_one, div_one] at h1 h2 h3 h4
+  linarith only [h0, h1, h2, h3, h4]
+
+/-- If the rational cell has positive radius, a successful Bernstein
+comparison certifies the same Taylor condition as the absolute sum. -/
+theorem refined_dual_cell_of_bernstein {δ M : ℝ} {p : ℚ × ℚ} (d E : ℕ → ℝ)
+    (hr : (p.1 : ℝ) < (p.2 : ℝ))
+    (hM : (∑ k ∈ Finset.range 241,
+      |refinedDualCosCoeff k| * |((k : ℝ) * (3 / 100))| ^ 5) ≤ M)
+    (hE : ∀ j < 5,
+      let c := ((p.1 : ℝ) + (p.2 : ℝ)) / 2
+      |refinedDualQuadratic c j + refinedDualCosDerivative c j - d j| ≤ E j)
+    (hCheck : δ ≤ refinedDualBernsteinLower d E M (((p.2 : ℝ) - (p.1 : ℝ)) / 2)) :
+    refinedDualTaylorCell δ p := by
+  apply dual_cell_of_polynomial hM
+  dsimp only
+  intro x hx
+  let r := ((p.2 : ℝ) - (p.1 : ℝ)) / 2
+  have hp : 0 < r := div_pos (sub_pos.mpr hr) (by norm_num only)
+  change |x| ≤ r at hx
+  have hb := dual_poly_bernstein d hp hx
+  have he := dual_poly_error hx hE
+  change δ ≤ refinedDualBernsteinLower d E M r at hCheck
+  rw [refinedDualBernsteinLower] at hCheck
+  change δ + M * (r ^ 5 / 120) ≤ _
+  linarith only [hb, he, hCheck]
 
 /-- Add the exact quadratic derivative to the scaled integer approximation
 of the cosine derivative row. The cell comparison uses these five values. -/
@@ -226,27 +265,6 @@ and the propagation error of the scaled integer phase. -/
 @[expose] noncomputable def refinedDualRowBudget (G : ℤ) (weights : ℕ → ℤ) : ℝ :=
   241 * (1 / (G : ℝ)) +
     (∑ k ∈ Finset.range 241, |(weights k : ℝ) / G|) * (1920 / (G : ℝ))
-
-/-- A rounded phase, enclosed integer coefficient rows and an upper bound
-for the fifth moment supply all error allowances. The remaining scalar check
-on the computed Taylor polynomial certifies the original analytic cell. -/
-theorem refined_dual_cell_of_int_rows {δ M : ℝ} {p : ℚ × ℚ} {G : ℤ}
-    (hG : 0 < G) (hN : 8 * (240 : ℝ) ≤ G) (v : ℤ × ℤ) (weights : ℕ → ℕ → ℤ)
-    (hV : let c := ((p.1 : ℝ) + (p.2 : ℝ)) / 2
-      ‖Complex.exp (((3 / 100 : ℝ) * c : ℝ) * Complex.I) -
-        Analysis.integerComplexPoint G v.1 v.2‖ ≤ 2 / (G : ℝ))
-    (hW : ∀ j < 5, ∀ k ≤ 240,
-      |refinedDualRow j k - (weights j k : ℝ) / G| ≤ 1 / (G : ℝ))
-    (hM : (∑ k ∈ Finset.range 241,
-      |refinedDualCosCoeff k| * |((k : ℝ) * (3 / 100))| ^ 5) ≤ M)
-    (hCheck : let c := ((p.1 : ℝ) + (p.2 : ℝ)) / 2
-      let r := ((p.2 : ℝ) - (p.1 : ℝ)) / 2
-      δ ≤ refinedDualCellLower (refinedDualComputedRow G c v weights)
-        (fun j ↦ refinedDualRowBudget G (weights j)) M r) : refinedDualTaylorCell δ p := by
-  apply refined_dual_cell_of_rows _ _ hM _ hCheck
-  intro j hj
-  simpa only [refinedDualComputedRow, refinedDualRowBudget, add_sub_add_left_eq_sub]
-    using refined_dual_int_row_error hG hN v hV hj (weights j) (hW j hj)
 
 /-- Compute the exact rational derivative of the quadratic part of the gap
 at a rational center. Derivative orders above two return zero. -/
@@ -289,27 +307,19 @@ private theorem refined_dual_rat_budget_cast (G : ℤ) (weights : ℕ → ℤ) :
     Int.cast_abs, abs_div]
   rw [Finset.sum_div]
 
-/-- Compute the rational lower bound on a cell of radius `r` using its
-five enclosed derivatives and the fifth absolute moment bound `M`. -/
-@[expose] def refinedDualRatLower (d E : ℕ → ℚ) (M r : ℚ) : ℚ :=
-  d 0 - E 0 -
-    ((|d 1| + E 1) * (r ^ 1 / 1) + (|d 2| + E 2) * (r ^ 2 / 2) +
-      (|d 3| + E 3) * (r ^ 3 / 6) + (|d 4| + E 4) * (r ^ 4 / 24)) - M * (r ^ 5 / 120)
+private theorem refined_dual_bernstein_cast (d E : ℕ → ℚ) (M r : ℚ) :
+    ((refinedDualBernsteinLower d E M r : ℚ) : ℝ) =
+      refinedDualBernsteinLower (fun j ↦ (d j : ℝ)) (fun j ↦ (E j : ℝ)) M r := by
+  simp only [refinedDualBernsteinLower, Analysis.quartic_bernstein_lower_cast, Rat.cast_add,
+    Rat.cast_sub, Rat.cast_mul, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat]
 
-private theorem refined_dual_rat_lower_cast (d E : ℕ → ℚ) (M r : ℚ) :
-    ((refinedDualRatLower d E M r : ℚ) : ℝ) =
-      refinedDualCellLower (fun j ↦ (d j : ℝ)) (fun j ↦ (E j : ℝ)) M r := by
-  simp only [refinedDualRatLower, refinedDualCellLower, Rat.cast_add, Rat.cast_sub, Rat.cast_mul,
-    Rat.cast_div, Rat.cast_pow, Rat.cast_one, Rat.cast_ofNat, Rat.cast_abs]
-
-/-- Compare the exact rational cell lower bound with the desired margin.
-The fixed-point inputs are a rounded starting phase and five integer
-weight rows, and the residual allowance is the supplied fifth moment. -/
+/-- Check the rational Bernstein lower bound using rounded phase and
+integer coefficient rows. A positive radius is required for rescaling. -/
 @[expose] def refinedDualCellCheck (G : ℤ) (v : ℤ × ℤ) (weights : ℕ → ℕ → ℤ)
     (M δ : ℚ) (p : ℚ × ℚ) : Bool :=
   let c := (p.1 + p.2) / 2
   let r := (p.2 - p.1) / 2
-  decide (δ ≤ refinedDualRatLower (refinedDualRatRow G c v weights)
+  decide (p.1 < p.2 ∧ δ ≤ refinedDualBernsteinLower (refinedDualRatRow G c v weights)
     (fun j ↦ refinedDualRatBudget G (weights j)) M r)
 
 /-- A successful rational check proves the analytic Taylor cell once the
@@ -324,10 +334,20 @@ theorem refined_dual_cell_check_sound {δ M : ℚ} {p : ℚ × ℚ} {G : ℤ}
     (hM : (∑ k ∈ Finset.range 241,
       |refinedDualCosCoeff k| * |((k : ℝ) * (3 / 100))| ^ 5) ≤ (M : ℝ))
     (hCheck : refinedDualCellCheck G v weights M δ p = true) : refinedDualTaylorCell δ p := by
-  apply refined_dual_cell_of_int_rows hG hN v weights hV hW hM
-  have h := (Rat.cast_le (K := ℝ)).mpr (of_decide_eq_true hCheck)
-  simpa only [refined_dual_rat_lower_cast, refined_dual_rat_row_cast, refined_dual_rat_budget_cast,
-    Rat.cast_add, Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat] using h
+  let d := refinedDualRatRow G ((p.1 + p.2) / 2) v weights
+  let E := fun j ↦ refinedDualRatBudget G (weights j)
+  let r := (p.2 - p.1) / 2
+  have hrat : p.1 < p.2 ∧ δ ≤ refinedDualBernsteinLower d E M r := of_decide_eq_true hCheck
+  obtain ⟨hr, hb⟩ := hrat
+  let dReal := refinedDualComputedRow G (((p.1 : ℝ) + (p.2 : ℝ)) / 2) v weights
+  let EReal := fun j ↦ refinedDualRowBudget G (weights j)
+  apply refined_dual_cell_of_bernstein dReal EReal ((Rat.cast_lt (K := ℝ)).mpr hr) hM
+  · intro j hj
+    simpa only [dReal, EReal, refinedDualComputedRow, refinedDualRowBudget, add_sub_add_left_eq_sub]
+      using refined_dual_int_row_error hG hN v hV hj (weights j) (hW j hj)
+  · simpa only [d, E, r, dReal, EReal, refined_dual_bernstein_cast, refined_dual_rat_row_cast,
+      refined_dual_rat_budget_cast, Rat.cast_add, Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat]
+      using (Rat.cast_le (K := ℝ)).mpr hb
 
 /-- The scale used for interval arithmetic on the starting phase. It gives
 the small-angle Taylor error an allowance of one integer tick. -/
@@ -357,6 +377,14 @@ private theorem refined_dual_phase_interval_contains {q : ℚ} (hq : |q| ≤ 4) 
 
 /-- The final scale used for the manuscript's integer phase and row data. -/
 @[expose] def refinedDualWorkingScale : ℤ := 2 ^ 80
+
+/-- Round the midpoint of each component enclosure onto the working
+grid. The resulting pair is a candidate for the phase check. -/
+@[expose] def refinedDualPhaseCandidate (p : ℚ × ℚ) : ℤ × ℤ :=
+  let Z := refinedDualPhaseInterval ((3 / 100) * ((p.1 + p.2) / 2))
+  let ratio : ℤ := 2 ^ 40
+  let nearest := fun (I : Analysis.IntegerInterval) ↦ (I.lower + I.upper + ratio) / (2 * ratio)
+  (nearest Z.1, nearest Z.2)
 
 /-- Verify a proposed rounded phase at the cell midpoint. The bounds
 allow one unit in each component at the manuscript's working scale. -/
