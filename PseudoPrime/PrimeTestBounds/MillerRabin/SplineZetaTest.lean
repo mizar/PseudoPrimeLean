@@ -82,6 +82,37 @@ theorem spline_zeta_tsum_of_cover (S : ℝ) (M : Finset ℕ) (hM : ∀ m ∈ M, 
   rw [spline_zeta_test_nat_log S hpos, fixed_spline_part_zero_left (by linarith only [hlog]),
     mul_zero]
 
+/-- A lower bound for the continuous zeta test gives a lower bound for
+the envelope sum. Restoring the removed jump isolates the Chebyshev
+error at the cutoff. The same identity applies at finite and tail cutoffs. -/
+theorem spline_envelope_sum_lower_of_zeta {X E : ℝ} (hX : 0 < X) (M : Finset ℕ)
+    (hM : ∀ m ∈ M, 0 < m) (hcover : Finset.Ioc 0 ⌊Real.exp (Real.log X + 7)⌋₊ ⊆ M)
+    (hZ : (fixedSplineMass - fixedSplineJump) * Real.sqrt X - E ≤
+      ∑' m : ℕ, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
+        splineZetaTest (Real.log X) (Real.log m)) :
+    fixedSplineMass * Real.sqrt X + fixedSplineJump * ((Chebyshev.psi X - X) / Real.sqrt X) - E ≤
+      ∑ m ∈ M, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
+        fixedSplineEnvelope (Real.log X - Real.log m) := by
+  have hcut : X ≤ Real.exp (Real.log X + 7) :=
+    (Real.exp_log hX).symm.le.trans
+      (Real.exp_le_exp.mpr (le_add_of_nonneg_right (by norm_num only : (0 : ℝ) ≤ 7)))
+  have hcover' := (Finset.Ioc_subset_Ioc_right (Nat.floor_mono hcut)).trans hcover
+  have hroot : X / Real.sqrt X = Real.sqrt X :=
+    (div_eq_iff (Real.sqrt_pos.2 hX).ne').2 (Real.mul_self_sqrt hX.le).symm
+  rw [spline_zeta_tsum_of_cover (Real.log X) M hM hcover] at hZ
+  have htest :
+      (∑ m ∈ M, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
+        splineZetaTest (Real.log X) (Real.log m)) =
+        ∑ m ∈ M, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
+          fixedSplineContinuousPart (Real.log X - Real.log m) :=
+    Finset.sum_congr rfl (fun m hm ↦ by rw [spline_zeta_test_nat_log _ (hM m hm)])
+  rw [htest] at hZ
+  rw [fixed_spline_prime_sum_split hX M hM hcover', sub_div, hroot]
+  calc
+    _ = ((fixedSplineMass - fixedSplineJump) * Real.sqrt X - E) +
+        fixedSplineJump * (Chebyshev.psi X / Real.sqrt X) := by ring
+    _ ≤ _ := add_le_add hZ le_rfl
+
 /-- Reflection and translation identify the integral on the positive
 half-line with the integral below the translation parameter. -/
 private theorem spline_reflect_Ioi (S : ℝ) (f : ℝ → ℝ) :
@@ -110,13 +141,13 @@ theorem spline_continuous_mass_tail {S : ℝ} (hS : 51 ≤ S) :
       show -u / 2 + -u / 2 = -u by ring, neg_mul]
   rw [he, MeasureTheory.integral_const_mul, integral_exp_neg_Ioi]
 
-/-- The positive exponential pole integral on the positive half-line
-equals the full weighted mass times the cutoff square root, plus the
-explicit correction for the truncated negative exponential. -/
-theorem spline_zeta_positive_pole {S : ℝ} (hS : 51 ≤ S) :
+/-- For any cutoff, the positive exponential pole integral equals the
+weighted mass below that cutoff, multiplied by the cutoff square root.
+The upper-tail integral therefore measures the discarded mass. -/
+theorem spline_zeta_positive_pole_truncated (S : ℝ) :
     (∫ y in Set.Ioi (0 : ℝ), splineZetaTest S y * Real.exp (y / 2)) =
-      Real.exp (S / 2) * (fixedSplineMass - fixedSplineJump) +
-        fixedSplineJump * Real.exp (-S / 2) := by
+      Real.exp (S / 2) * (fixedSplineMass - fixedSplineJump -
+        ∫ u in Set.Ioi S, Real.exp (-u / 2) * fixedSplineContinuousPart u) := by
   let f (u : ℝ) := Real.exp (-u / 2) * fixedSplineContinuousPart u
   have he :
     (∫ y in Set.Ioi (0 : ℝ), splineZetaTest S y * Real.exp (y / 2)) =
@@ -132,12 +163,17 @@ theorem spline_zeta_positive_pole {S : ℝ} (hS : 51 ≤ S) :
     MeasureTheory.integral_add_compl (s := Set.Iio S) measurableSet_Iio
       weighted_fixed_spline_part_integrable
   rw [Set.compl_Iio, ← MeasureTheory.setIntegral_congr_set MeasureTheory.Ioi_ae_eq_Ici,
-    fixed_spline_continuous_mass, spline_continuous_mass_tail hS] at hsplit
-  change (∫ u in Set.Iio S, f u) + -fixedSplineJump * Real.exp (-S) = _ at hsplit
-  rw [show
-      (∫ u in Set.Iio S, f u) =
-        (fixedSplineMass - fixedSplineJump) + fixedSplineJump * Real.exp (-S)
-      by linarith only [hsplit],
+    fixed_spline_continuous_mass] at hsplit
+  rw [eq_sub_of_add_eq hsplit]
+
+/-- The positive exponential pole integral on the positive half-line
+equals the full weighted mass times the cutoff square root, plus the
+explicit correction for the truncated negative exponential. -/
+theorem spline_zeta_positive_pole {S : ℝ} (hS : 51 ≤ S) :
+    (∫ y in Set.Ioi (0 : ℝ), splineZetaTest S y * Real.exp (y / 2)) =
+      Real.exp (S / 2) * (fixedSplineMass - fixedSplineJump) +
+        fixedSplineJump * Real.exp (-S / 2) := by
+  rw [spline_zeta_positive_pole_truncated, spline_continuous_mass_tail hS, neg_mul, sub_neg_eq_add,
     mul_add, mul_left_comm (Real.exp (S / 2)), ← Real.exp_add, show S / 2 + -S = -S / 2 by ring]
 
 /-- At the zeta pole frequency, an even continuous test of compact support
@@ -190,6 +226,19 @@ theorem even_compact_fourier_pole (G : ℝ → ℝ) (hG : Continuous G)
     rw [heven]
   rw [hreflect] at hsplit
   exact hsplit.symm
+
+/-- At any cutoff the pole transform is the truncated weighted mass
+times the cutoff square root, together with the negative exponential
+integral used in the signed zeta comparison. -/
+theorem spline_zeta_fourier_pole_truncated (S : ℝ) :
+    AnalyticNumberTheory.General.fourierLaplace (fun y ↦ (splineZetaTest S y : ℂ))
+        (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) =
+      ((Real.exp (S / 2) * (fixedSplineMass - fixedSplineJump -
+          ∫ u in Set.Ioi S, Real.exp (-u / 2) * fixedSplineContinuousPart u) +
+        ∫ y in Set.Ioi (0 : ℝ), splineZetaTest S y * Real.exp (-y / 2) : ℝ) : ℂ) := by
+  rw [even_compact_fourier_pole _ (continuous_spline_zeta_test S)
+    (compact_support_spline_zeta_test S) (spline_zeta_test_even S),
+    spline_zeta_positive_pole_truncated]
 
 /-- At the imaginary pole frequency the Fourier-Laplace transform is real.
 The positive exponential contributes the full weighted mass and its exact
