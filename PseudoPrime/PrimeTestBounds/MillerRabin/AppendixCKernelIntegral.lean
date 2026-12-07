@@ -688,4 +688,150 @@ theorem pair_kernel_density_abs_le {v : ℝ} (hv : 0 ≤ v) :
         (Filter.Eventually.of_forall fun x ↦ sq_nonneg (pairKernel x))
         (Filter.Eventually.of_forall fun _ hx ↦ hx.1)
 
+/-- The input kernel decays at rate `3/4) on its support. The positive
+Taylor series bounds each normalized power, and the nine coefficients
+share the certified absolute sum of 25,000. -/
+theorem pair_kernel_abs_decay {v : ℝ} (hv : 0 ≤ v) :
+    |pairKernel v| ≤ 25000 * Real.exp (-(3 / 4 : ℝ) * v) := by
+  have hcoeff := (Rat.cast_lt (K := ℝ)).mpr pair_kernel_coeff_abs_sum
+  simp only [Rat.cast_sum, Rat.cast_abs, Rat.cast_ofNat] at hcoeff
+  rw [pairKernel, abs_mul, abs_of_nonneg (Real.exp_pos _).le]
+  calc
+    _ ≤ Real.exp (-(7 / 4 : ℝ) * v) *
+        ∑ i ∈ Finset.range 9, |(pairKernelCoeff i : ℝ)| * Real.exp v := by
+      apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+      rw [abs_mul, abs_div, abs_of_nonneg (pow_nonneg hv _),
+        abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _), div_mul_eq_mul_div, mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left (Real.pow_div_factorial_le_exp v hv _) (abs_nonneg _)
+    _ ≤ Real.exp (-(7 / 4 : ℝ) * v) * (25000 * Real.exp v) := by
+      rw [← Finset.sum_mul]
+      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hcoeff.le (Real.exp_pos v).le)
+        (Real.exp_pos _).le
+    _ = _ := by
+      rw [mul_left_comm, ← Real.exp_add, show -(7 / 4 : ℝ) * v + v = -(3 / 4 : ℝ) * v by ring]
+
+private theorem pair_kernel_mul_decay {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
+    |pairKernel u * pairKernel v| ≤ (25000 : ℝ) ^ 2 * Real.exp (-(3 / 4 : ℝ) * (u + v)) := by
+  rw [abs_mul]
+  refine (mul_le_mul (pair_kernel_abs_decay hu) (pair_kernel_abs_decay hv) (abs_nonneg _)
+    (mul_nonneg (by norm_num only) (Real.exp_pos _).le)).trans_eq ?_
+  rw [mul_mul_mul_comm, ← Real.exp_add, ← pow_two, ← mul_add]
+
+/-- The convolution has the explicit exponential envelope needed for
+the conductor correction and the reflected prime sum. -/
+theorem pair_kernel_density_decay {v : ℝ} (hv : 0 ≤ v) :
+    |pairKernelDensity v| ≤ (25000 : ℝ) ^ 2 * v * Real.exp (-(3 / 4 : ℝ) * v) := by
+  rw [← pair_kernel_convolution]
+  have hc : Continuous (fun x ↦ pairKernel x * pairKernel (v - x)) := by
+    unfold pairKernel
+    fun_prop
+  calc
+    _ ≤ ∫ x : ℝ in 0..v, |pairKernel x * pairKernel (v - x)| := by
+      simpa only [Real.norm_eq_abs] using intervalIntegral.norm_integral_le_integral_norm
+        (f := fun x ↦ pairKernel x * pairKernel (v - x)) (μ := MeasureTheory.volume) hv
+    _ ≤ ∫ _ : ℝ in 0..v, (25000 : ℝ) ^ 2 * Real.exp (-(3 / 4 : ℝ) * v) := by
+      refine intervalIntegral.integral_mono_on hv (hc.abs.intervalIntegrable _ _)
+        intervalIntegrable_const fun x hx ↦ ?_
+      have h := pair_kernel_mul_decay hx.1 (sub_nonneg.mpr hx.2)
+      simpa only [add_sub_cancel] using h
+    _ = _ := by rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]; ring
+
+/-- The positive-displacement autocorrelation of the kernel. In the
+explicit formula this is the inverse transform of its squared Fourier
+magnitude. The integral is over the overlap of the one-sided supports. -/
+noncomputable def pairKernelCorrelation (v : ℝ) : ℝ :=
+  ∫ x in Set.Ioi (0 : ℝ), pairKernel x * pairKernel (x + |v|)
+
+/-- At zero displacement the autocorrelation is the certified square mass. -/
+theorem pair_kernel_correlation_zero : pairKernelCorrelation 0 = (pairKernelMass : ℝ) := by
+  simpa only [pairKernelCorrelation, abs_zero, add_zero, pow_two] using pair_kernel_sq_integral
+
+/-- The autocorrelation decays at rate `3/4` in either direction. This
+controls the unsmoothed prime term that accompanies the conductor term. -/
+theorem pair_kernel_correlation_decay (v : ℝ) :
+    |pairKernelCorrelation v| ≤
+      (25000 : ℝ) ^ 2 * Real.exp (-(3 / 4 : ℝ) * |v|) / (3 / 2) := by
+  let g (x : ℝ) := ((25000 : ℝ) ^ 2 * Real.exp (-(3 / 4 : ℝ) * |v|)) *
+    Real.exp (-(3 / 2 : ℝ) * x)
+  have hg : MeasureTheory.IntegrableOn g (Set.Ioi 0) := by
+    have h := Analysis.exponential_moment_integrable (by norm_num only : (0 : ℝ) < 3 / 2) 0
+    simp only [pow_zero, one_mul] at h
+    exact h.const_mul _
+  unfold pairKernelCorrelation
+  calc
+    _ ≤ ∫ x in Set.Ioi (0 : ℝ), |pairKernel x * pairKernel (x + |v|)| := by
+      simpa only [Real.norm_eq_abs] using MeasureTheory.norm_integral_le_integral_norm
+        (μ := MeasureTheory.volume.restrict (Set.Ioi 0))
+        (fun x ↦ pairKernel x * pairKernel (x + |v|))
+    _ ≤ ∫ x in Set.Ioi (0 : ℝ), g x := by
+      refine MeasureTheory.integral_mono_of_nonneg
+        (Filter.Eventually.of_forall fun _ ↦ abs_nonneg _) hg ?_
+      apply (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+      apply Filter.Eventually.of_forall
+      intro x hx
+      refine (pair_kernel_mul_decay hx.le (add_nonneg hx.le (abs_nonneg v))).trans_eq ?_
+      dsimp only [g]
+      rw [mul_assoc, ← Real.exp_add]
+      congr 2
+      ring
+    _ = _ := by
+      change (∫ x in Set.Ioi (0 : ℝ), _ * Real.exp (-(3 / 2 : ℝ) * x)) = _
+      have he := exp_moment_integral (by norm_num only : (0 : ℝ) < 3 / 2) 0
+      simp only [pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, Nat.zero_add, pow_one] at he
+      rw [MeasureTheory.integral_const_mul, he, mul_one_div]
+
+private theorem pair_decay_at_82 {S : ℝ} (hS : 82 ≤ S) :
+    S / Real.exp (S / 4) ≤ 82 / Real.exp (41 / 2) := by
+  apply (div_le_div_iff₀ (Real.exp_pos _) (Real.exp_pos _)).mpr
+  have h : S ≤ 82 * Real.exp ((S - 82) / 4) := by
+    linarith only [hS, Real.add_one_le_exp ((S - 82) / 4)]
+  have hx := mul_le_mul_of_nonneg_right h (Real.exp_pos (41 / 2)).le
+  rwa [mul_assoc, ← Real.exp_add, show (S - 82) / 4 + 41 / 2 = S / 4 by ring] at hx
+
+private theorem pair_exp_lower_205 : (680000000 : ℝ) ≤ Real.exp (41 / 2) := by
+  have he : (271 / 100 : ℝ) ≤ Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
+  have hh : (3 / 2 : ℝ) ≤ Real.exp (1 / 2) := by
+    linarith only [Real.add_one_le_exp (1 / 2 : ℝ)]
+  have hp := pow_le_pow_left₀ (show (0 : ℝ) ≤ 271 / 100 by norm_num only) he 20
+  have hb := mul_le_mul hp hh (by positivity : (0 : ℝ) ≤ 3 / 2)
+    (pow_nonneg (Real.exp_pos _).le _)
+  refine (by norm_num only : (680000000 : ℝ) ≤ (271 / 100) ^ 20 * (3 / 2)).trans ?_
+  rw [show (41 / 2 : ℝ) = 1 * ((20 : ℕ) : ℝ) + 1 / 2 by norm_num only,
+    Real.exp_add, Real.exp_mul, Real.rpow_natCast]
+  exact hb
+
+/-- The unshifted conductor correction is below 100 at every Appendix C
+height. The bound on the logarithmic conductor is supplied by
+`X ≥ L²/4` when `S = log X + 219/200`. -/
+theorem pair_conductor_correction {S d : ℝ} (hS : 82 ≤ S)
+    (hdS : d ≤ 2 * Real.exp ((S - 219 / 200) / 2)) :
+    d * |pairKernelDensity S| < 100 := by
+  have hS0 : 0 ≤ S := (by norm_num only : (0 : ℝ) ≤ 82).trans hS
+  have hsmall : S / Real.exp (S / 4) ≤ 82 / 680000000 :=
+    (pair_decay_at_82 hS).trans (div_le_div_of_nonneg_left (by norm_num only)
+      (by norm_num only) pair_exp_lower_205)
+  have hT : (619 / 400 : ℝ) ≤ Real.exp (219 / 400) := by
+    linarith only [Real.add_one_le_exp (219 / 400 : ℝ)]
+  calc
+    _ ≤ (2 * Real.exp ((S - 219 / 200) / 2)) *
+        ((25000 : ℝ) ^ 2 * S * Real.exp (-(3 / 4 : ℝ) * S)) :=
+      mul_le_mul hdS (pair_kernel_density_decay hS0) (abs_nonneg _)
+        (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+    _ = (2 * (25000 : ℝ) ^ 2) * (S / Real.exp (S / 4)) / Real.exp (219 / 400) := by
+      calc
+        _ = 2 * (25000 : ℝ) ^ 2 * S *
+            Real.exp ((S - 219 / 200) / 2 + -(3 / 4 : ℝ) * S) := by
+          rw [Real.exp_add]
+          ring
+        _ = _ := by
+          rw [show (S - 219 / 200) / 2 + -(3 / 4 : ℝ) * S =
+            -(S / 4) + -(219 / 400) by ring, Real.exp_add, Real.exp_neg, Real.exp_neg]
+          ring
+    _ ≤ ((2 * (25000 : ℝ) ^ 2) * (82 / 680000000)) / (619 / 400) := by
+      exact (div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hsmall (by norm_num only)) (Real.exp_pos _).le).trans
+        (div_le_div_of_nonneg_left (by norm_num only) (by norm_num only) hT)
+    _ < _ := by norm_num only
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

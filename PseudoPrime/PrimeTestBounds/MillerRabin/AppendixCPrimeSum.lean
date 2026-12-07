@@ -377,6 +377,23 @@ private theorem pair_cutoff_height {c L : ℝ} (hc : 1 / 4 ≤ c) (hL : (10 : �
   norm_num only [Nat.cast_ofNat] at hlog
   linarith only [hlog, LLS.log_ten_gt_twenty_three_tenths, Real.log_two_lt_d9]
 
+/-- At the four Appendix C scales the direct conductor correction is
+below 100 whenever the logarithmic conductor is at most `L`. -/
+theorem pair_cutoff_conductor_correction {c L d : ℝ} (hc : 1 / 4 ≤ c)
+    (hL : (10 : ℝ) ^ 18 ≤ L) (hdL : d ≤ L) :
+    d * |pairKernelDensity (Real.log (c * L ^ 2) + 219 / 200)| < 100 := by
+  obtain ⟨hX, hS⟩ := pair_cutoff_height hc hL
+  have hXp := zero_lt_one.trans_le hX
+  have hsq : (L / 2) ^ 2 ≤ c * L ^ 2 := by
+    rw [show (L / 2) ^ 2 = (1 / 4 : ℝ) * L ^ 2 by ring]
+    exact mul_le_mul_of_nonneg_right hc (sq_nonneg L)
+  have hroot := Real.le_sqrt_of_sq_le hsq
+  apply pair_conductor_correction hS
+  rw [add_sub_cancel_right,
+    show Real.log (c * L ^ 2) / 2 = Real.log (c * L ^ 2) * (1 / 2) by ring,
+    ← Real.rpow_def_of_pos hXp, ← Real.sqrt_eq_rpow]
+  linarith only [hdL, hroot]
+
 /-- Under RH, the four cofactor conclusions follow from the upper bound
 on the single-pair Mangoldt sum and the character values through the
 cutoff. The lower estimate is supplied by the certified Abel argument. -/
