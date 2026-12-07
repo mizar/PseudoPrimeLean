@@ -9,7 +9,9 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianBridgeAffine
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianCompressedCutoff
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197LateWitness
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterion
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformTo663
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianCompressedCutoff
 
 /-! # Assembly of the Gaussian Miller–Rabin criterion -/
@@ -27,8 +29,10 @@ all nonuniform odd composites. -/
 theorem gaussian_quarter_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hrange : Real.log n ≤ 663 ∨ ¬UniformKorseltTriple n) :
-    HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) := by
-  exact (quarter_witness_to663 hn ho hc hGRH hrange).mono (quarter_max_le_gaussian (Real.log n))
+    HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) :=
+  (quarter_witness_of_ukt hn ho hc hGRH fun hu ↦
+    quarter_ukt_witness_to663 hn ho hc hu hGRH (hrange.resolve_right (not_not_intro hu))).mono
+      (quarter_max_le_gaussian (Real.log n))
 
 private theorem gaussian_prime_pass {n p : ℕ} (ho : Odd n) (hn : n.Prime) (hp : p.Prime)
     (hb : (p : ℝ) ≤ gaussianWitnessCutoff (Real.log n)) :

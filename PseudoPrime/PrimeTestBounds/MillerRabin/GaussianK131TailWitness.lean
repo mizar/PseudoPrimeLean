@@ -10,6 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Witness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131TailPartition
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterion
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformTo663
 
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EulerTail
 
@@ -342,12 +343,16 @@ at most max(2, 0.269866 (log n)²). The affine K131 bounds cover the two upper r
 theorem witness_269866_to42410 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 42410) :
     HasRejectingPrime n (max 2 (134933 / 500000 * Real.log n ^ 2)) := by
-  by_cases hq : Real.log n ≤ 663 ∨ ¬UniformKorseltTriple n
+  have hcut : max 2 ((1 / 4 : ℝ) * Real.log n ^ 2) ≤
+      max 2 ((134933 / 500000 : ℝ) * Real.log n ^ 2) :=
+    max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
+  by_cases hukt : UniformKorseltTriple n
+  swap
+  · exact (quarter_nonuniform_witness hn ho hc hukt hGRH).mono hcut
+  by_cases hlow : Real.log n ≤ 663
   · exact
-      (quarter_witness_to663 hn ho hc hGRH hq).mono
-        (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
-  have hL := le_of_not_ge (fun h => hq (Or.inl h))
-  have hukt := Classical.not_not.mp (fun h => hq (Or.inr h))
+      (quarter_ukt_witness_to663 hn ho hc hukt hGRH hlow).mono hcut
+  have hL := le_of_not_ge hlow
   by_cases hpre : Real.log n ≤ 9055 / 4
   · have hw :=
       uniform_gaussian_to_k131_cutoff hn ho hukt hL hGRH (fun _ hh => (not_lt_of_ge hU hh).elim)
