@@ -166,4 +166,141 @@ theorem reciprocal_mangoldt_interval_error (hRH : RiemannHypothesis)
   exact ⟨by linarith only [haψ.2, hbψ.1, herr.2, hlog, hbLog],
     by linarith only [haψ.1, hbψ.2, herr.1, hlog, hbLog]⟩
 
+/-- The squared logarithm damped by the reciprocal square root. -/
+private noncomputable def reciprocalLogDecay (x : ℝ) : ℝ :=
+  Real.log x ^ 2 * Real.exp (-Real.log x / 2)
+
+/-- A decreasing antiderivative envelope for the reciprocal logarithmic error. -/
+private noncomputable def reciprocalLogTail (x : ℝ) : ℝ :=
+  (2 * Real.log x ^ 2 + 8 * Real.log x + 16) * Real.exp (-Real.log x / 2)
+
+private theorem reciprocal_log_tail_deriv {x : ℝ} (hx : 0 < x) :
+    HasDerivAt reciprocalLogTail (-(reciprocalLogDecay x / x)) x := by
+  have hl := Real.hasDerivAt_log hx.ne'
+  have h₁ := (((hl.pow 2).const_mul 2).add (hl.const_mul 8)).add_const 16
+  have h₂ := (hl.neg.div_const 2).exp
+  unfold reciprocalLogTail reciprocalLogDecay
+  convert h₁.mul h₂ using 1
+  norm_num only [Pi.neg_apply, Pi.add_apply, Pi.pow_apply, div_eq_mul_inv, Nat.cast_ofNat]
+  ring
+
+private theorem reciprocal_log_decay_integral {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    (∫ t in a..b, reciprocalLogDecay t / t) = reciprocalLogTail a - reciprocalLogTail b := by
+  have hd : ∀ t ∈ Set.Ioo a b, HasDerivAt (fun t ↦ -reciprocalLogTail t)
+      (reciprocalLogDecay t / t) t := by
+    intro t ht
+    change HasDerivAt (-reciprocalLogTail) (reciprocalLogDecay t / t) t
+    simpa only [neg_neg] using (reciprocal_log_tail_deriv (ha.trans ht.1)).neg
+  have hl : ContinuousOn Real.log (Set.Icc a b) :=
+    Real.continuousOn_log.mono (fun t ht ↦ (ha.trans_le ht.1).ne')
+  have he : ContinuousOn (fun t ↦ Real.exp (-Real.log t / 2)) (Set.Icc a b) :=
+    Real.continuous_exp.comp_continuousOn (hl.neg.div_const 2)
+  have hf : ContinuousOn (fun t ↦ reciprocalLogDecay t / t) (Set.Icc a b) :=
+    ((hl.pow 2).mul he).div continuousOn_id
+      (fun t ht ↦ (ha.trans_le ht.1).ne')
+  have hI : IntervalIntegrable (fun t ↦ reciprocalLogDecay t / t)
+      MeasureTheory.volume a b := by
+    apply ContinuousOn.intervalIntegrable
+    rw [Set.uIcc_of_le hab]
+    exact hf
+  have hC : ContinuousOn (fun t ↦ -reciprocalLogTail t) (Set.Icc a b) :=
+    (((((hl.pow 2).const_mul 2).add (hl.const_mul 8)).add continuousOn_const).mul he).neg
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab hC hd hI]
+  ring
+
+private theorem reciprocal_log_relative_error (hRH : RiemannHypothesis) {t : ℝ} (ht : 0 < t)
+    (hs : 8 ≤ Real.log t) : |Chebyshev.psi t - t| / t ≤ reciprocalLogDecay t / (8 * Real.pi) := by
+  have h8 : (101 : ℝ) ≤ Real.exp 8 := by
+    calc
+      _ ≤ (2.718 : ℝ) ^ 8 := by norm_num only
+      _ ≤ Real.exp 1 ^ 8 := pow_le_pow_left₀ (by norm_num only)
+        (by linarith only [Real.exp_one_gt_d9]) _
+      _ = _ := by rw [← Real.exp_natCast_mul]; norm_num only
+  have ht₁ := h8.trans ((Real.exp_le_exp.mpr hs).trans_eq (Real.exp_log ht))
+  have hψ := psi_lee_nosal_of_RH hRH ht₁
+  have hE : (Real.sqrt t)⁻¹ = Real.exp (-Real.log t / 2) := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos ht, ← Real.exp_neg]
+    congr 1
+    ring
+  have hs₀ := (by norm_num only : (0 : ℝ) ≤ 8).trans hs
+  have hln := Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 8).trans hs)
+  have hsq : Real.log t * (Real.log t - Real.log (Real.log t)) ≤ Real.log t ^ 2 := by
+    nlinarith only [mul_nonneg hs₀ hln]
+  calc
+    _ = (|Chebyshev.psi t - t| / Real.sqrt t) * (Real.sqrt t)⁻¹ := by
+      rw [← div_eq_mul_inv, div_div, Real.mul_self_sqrt ht.le]
+    _ ≤ (Real.log t ^ 2 / (8 * Real.pi)) * (Real.sqrt t)⁻¹ :=
+      mul_le_mul_of_nonneg_right
+        (hψ.trans (div_le_div_of_nonneg_right hsq (mul_nonneg (by norm_num only) Real.pi_pos.le)))
+        (inv_nonneg.mpr (Real.sqrt_nonneg _))
+    _ = _ := by rw [hE]; unfold reciprocalLogDecay; ring
+
+private theorem reciprocal_log_integral_error (hRH : RiemannHypothesis)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hlog : 8 ≤ Real.log a) :
+    |∫ t in a..b, (Chebyshev.psi t - t) * deriv (fun t : ℝ ↦ t⁻¹) t| ≤
+      (reciprocalLogTail a - reciprocalLogTail b) / (8 * Real.pi) := by
+  have hi := reciprocal_error_integrable ha hab
+  have hl : ContinuousOn Real.log (Set.Icc a b) :=
+    Real.continuousOn_log.mono (fun t ht ↦ (ha.trans_le ht.1).ne')
+  have he : ContinuousOn (fun t ↦ Real.exp (-Real.log t / 2)) (Set.Icc a b) :=
+    Real.continuous_exp.comp_continuousOn (hl.neg.div_const 2)
+  have hf : ContinuousOn (fun t ↦ reciprocalLogDecay t / t) (Set.Icc a b) :=
+    ((hl.pow 2).mul he).div continuousOn_id
+      (fun t ht ↦ (ha.trans_le ht.1).ne')
+  have hcont : ContinuousOn (fun t ↦ reciprocalLogDecay t / t / (8 * Real.pi)) (Set.uIcc a b) :=
+    (Set.uIcc_of_le hab).symm ▸ hf.div_const (8 * Real.pi)
+  have hj := hcont.intervalIntegrable (μ := MeasureTheory.volume)
+  have hmono := intervalIntegral.integral_mono_on hab hi.abs hj (fun t ht ↦ by
+    have ht₀ := ha.trans_le ht.1
+    have hE := reciprocal_log_relative_error hRH ht₀ (hlog.trans (Real.log_le_log ha ht.1))
+    calc
+      _ = |Chebyshev.psi t - t| / t / t := by
+        rw [(hasDerivAt_inv ht₀.ne').deriv, abs_mul, abs_neg,
+          abs_of_nonneg (inv_nonneg.mpr (sq_nonneg t)), ← div_eq_mul_inv, div_div, pow_two]
+      _ ≤ (reciprocalLogDecay t / (8 * Real.pi)) / t := div_le_div_of_nonneg_right hE ht₀.le
+      _ = _ := by rw [div_div, div_div, mul_comm (8 * Real.pi)])
+  refine (intervalIntegral.abs_integral_le_integral_abs hab).trans (hmono.trans_eq ?_)
+  rw [intervalIntegral.integral_div, reciprocal_log_decay_integral ha hab]
+
+/-- Under RH and with log a at least 8, the reciprocal Mangoldt interval
+has the stated lower bound relative to its logarithmic length. The
+integrated logarithmic error absorbs the upper endpoint error. -/
+public theorem reciprocal_mangoldt_interval_lower (hRH : RiemannHypothesis)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hlog : 8 ≤ Real.log a) :
+    Real.log b - Real.log a -
+        ((3 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2)) / (8 * Real.pi) ≤
+      ∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n / (n : ℝ) := by
+  have hb := ha.trans_le hab
+  have hid := mangoldt_centered_abel_interval ha.le hab (f := fun t : ℝ ↦ t⁻¹)
+    (fun t ht ↦ ((hasDerivAt_inv (ha.trans_le ht.1).ne')).differentiableAt)
+    (reciprocal_deriv_integrable ha)
+  rw [integral_inv_of_pos ha hb, Real.log_div hb.ne' ha.ne'] at hid
+  simp only [← div_eq_mul_inv] at hid
+  have ha' : |(Chebyshev.psi a - a) / a| ≤ reciprocalLogDecay a / (8 * Real.pi) := by
+    rw [abs_div, abs_of_pos ha]
+    exact reciprocal_log_relative_error hRH ha hlog
+  have hb' : |(Chebyshev.psi b - b) / b| ≤ reciprocalLogDecay b / (8 * Real.pi) := by
+    rw [abs_div, abs_of_pos hb]
+    exact reciprocal_log_relative_error hRH hb (hlog.trans (Real.log_le_log ha hab))
+  have haψ := (abs_le.mp ha').2
+  have hbψ := (abs_le.mp hb').1
+  have hE := (abs_le.mp (reciprocal_log_integral_error hRH ha hab hlog)).2
+  have hdom : reciprocalLogDecay b ≤ reciprocalLogTail b := by
+    unfold reciprocalLogDecay reciprocalLogTail
+    apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+    have hlogb := hlog.trans (Real.log_le_log ha hab)
+    nlinarith only [hlogb, sq_nonneg (Real.log b)]
+  have hdom' : reciprocalLogDecay b / (8 * Real.pi) ≤ reciprocalLogTail b / (8 * Real.pi) :=
+    div_le_div_of_nonneg_right hdom (mul_nonneg (by norm_num only) Real.pi_pos.le)
+  unfold reciprocalLogDecay at haψ
+  unfold reciprocalLogTail at hE hdom'
+  rw [sub_div] at hE
+  have heq : ((3 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2)) /
+      (8 * Real.pi) =
+      (Real.log a ^ 2 * Real.exp (-Real.log a / 2)) / (8 * Real.pi) +
+        ((2 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2)) /
+          (8 * Real.pi) := by ring
+  rw [heq]
+  linarith only [hid, haψ, hbψ, hE, hdom']
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
