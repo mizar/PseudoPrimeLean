@@ -68,16 +68,18 @@ private lemma refined_global_middle_witness {n : ℕ} {P : ℝ} (hL : 245354 ≤
     exact max_lt hA (refined_mid_global_log_gap hL refined_spline_norm_exact)
   · exact hBounds
 
-private lemma refined_global_low_witness {n : ℕ}
+private lemma refined_global_low_witness {n : ℕ} {c : ℝ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
-    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n) (hU : Real.log n ≤ 245354) :
-    HasRejectingPrime n (0.270061275890754 * Real.log n ^ 2) := by
+    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n) (hU : Real.log n ≤ 245354) (hc' : 0.270061 ≤ c) :
+    HasRejectingPrime n (c * Real.log n ^ 2) := by
   have hsq : (8 : ℝ) ^ 2 ≤ Real.log n ^ 2 := pow_le_pow_left₀ (by norm_num only) hL 2
   refine (witness_2699999999_to245354 hn ho hc hGRH hU).mono (max_le ?_ ?_)
   · exact
-      (by norm_num only : (2 : ℝ) ≤ 0.270061275890754 * 8 ^ 2).trans
-        (mul_le_mul_of_nonneg_left hsq (by norm_num only))
-  · exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)
+      ((by norm_num only : (2 : ℝ) ≤ 0.270061 * 8 ^ 2).trans
+        (mul_le_mul_of_nonneg_left hsq (by norm_num only))).trans
+          (mul_le_mul_of_nonneg_right hc' (sq_nonneg _))
+  · exact mul_le_mul_of_nonneg_right ((by norm_num only : (0.2699999999 : ℝ) ≤ 0.270061).trans hc')
+      (sq_nonneg _)
 
 /-- Assemble the global witness from middle-range prime sums minus a
 specified cutoff-dependent correction. -/
@@ -113,7 +115,7 @@ private theorem refined_global_witness_with_credit {n : ℕ} (credit : ℝ → �
     rw [← he] at hw ⊢
     exact HasRejectingPrime.exists_strict_rat hn (by norm_num only) hw
   rcases le_or_gt (Real.log n) 245354 with hlow | hlow
-  · exact refined_global_low_witness hGRH hn ho hc hL hlow
+  · exact refined_global_low_witness hGRH hn ho hc hL hlow (by norm_num only)
   by_cases hu : UniformKorseltTriple n
   · apply uniform_witness_from_factors hn ho hu
     intro p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr
@@ -413,6 +415,70 @@ theorem refined_witness_of_low_cutoff {n : ℕ} {c : ℝ}
     exact
       (show HasRejectingPrime n ((1 / 4 : ℝ) * Real.log n ^ 2) from
         quarter_nonuniform_log8 hn ho hc hu hGRH hLog).mono
+      (mul_le_mul_of_nonneg_right ((by norm_num only : (1 / 4 : ℝ) ≤ 0.270061).trans hCoeff)
+        (sq_nonneg _))
+
+/-- Under GRH, a scalar comparison at an endpoint before the peak proves
+the strict rational witness bound throughout `8 ≤ log n ≤ U`. The low
+range is supplied separately by the certified affine saving. -/
+theorem refined_witness_through_endpoint {n : ℕ} {c : ℚ} {U : ℝ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hCoeff : (0.270061 : ℝ) ≤ c)
+    (hL : 8 ≤ Real.log n) (hU : Real.log n ≤ U)
+    (hPeak : Real.log ((c : ℝ) * U ^ 2) ≤ 57.1124)
+    (hGap :
+      let T := Real.log ((c : ℝ) * U ^ 2)
+      Real.exp (-T / 2) * refinedMidFactor T <
+        (∫ u : ℝ, refinedSplineLinear u ^ 2) *
+          (1.28285503593182889755 - 2 / (3 * Real.sqrt c))) :
+    ∃ p : ℕ,
+      p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  have hc₀ : (0 : ℝ) < c := (by norm_num only : (0 : ℝ) < 0.270061).trans_le hCoeff
+  apply HasRejectingPrime.exists_strict_rat hn (Rat.cast_ne_zero.mp hc₀.ne')
+  rcases le_or_gt (Real.log n) 245354 with hLow | hLow
+  · exact refined_global_low_witness hGRH hn ho hc hL hLow hCoeff
+  let X := (c : ℝ) * Real.log n ^ 2
+  let S := Real.log X
+  rcases le_or_gt S 28.251 with hLowS | hLowS
+  · exact refined_witness_of_low_cutoff hGRH hn ho hc hCoeff hLow.le hLowS
+  by_cases hu : UniformKorseltTriple n
+  · apply uniform_witness_from_factors hn ho hu
+    intro p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr
+    let N := ∫ u : ℝ, refinedSplineLinear u ^ 2
+    let C : ℝ := 1.28285503593182889755
+    have hLog : 0 < Real.log n := (by norm_num only : (0 : ℝ) < 8).trans_le hL
+    have hX : 0 < X := mul_pos hc₀ (sq_pos_of_pos hLog)
+    have hST : S ≤ Real.log ((c : ℝ) * U ^ 2) :=
+      Real.log_le_log hX (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hLog.le hU 2) hc₀.le)
+    have hN : 0 ≤ N := by rw [show N = _ from refined_spline_norm_exact]; norm_num only
+    have hMass : C * N ≤ refinedAppendixMass :=
+      (mul_le_mul_of_nonneg_right (by norm_num only [C]) hN).trans
+        refined_appendix_mass_certified.le
+    have hMargin : N * (C - 2 / (3 * Real.sqrt c)) ≤
+        refinedAppendixMass - 2 * N / (3 * Real.sqrt c) := by
+      rw [mul_sub, ← mul_div_assoc, mul_comm N 2, mul_comm N C]
+      exact sub_le_sub_right hMass _
+    refine spline_witness_of_scaled_gap (N := N) (J := refinedAppendixMass)
+      (P := refinedMidPrimeSum hp hq hr X - refinedMidSignedError S)
+      (E := refinedMidFactor S) hc₀ hMargin hLog ?_ ?_
+    · change refinedMidFactor S * Real.exp (-S / 2) < _
+      rw [mul_comm]
+      exact (refined_mid_before_peak ⟨hLowS.le, hST.trans hPeak⟩
+        ⟨hLowS.le.trans hST, hPeak⟩ hST).trans_lt hGap
+    · dsimp only
+      intro hpass
+      have hArch := refined_mid_arch_of_gamma hn ho hu hprod hp hq hr rfl hLog
+        ((by norm_num only : (0.2699 : ℝ) ≤ 0.270061).trans hCoeff)
+        hLowS.le hpass (refined_mid_gamma_le hLowS.le refined_correlation_decay)
+      have hUpper := refined_mid_prime_upper_certified_mass hGRH hn ho hu hprod hp hq hr
+        hX ((by norm_num only : (23 : ℝ) ≤ 28.251).trans hLowS.le)
+        hpass refined_correlation_decay refined_correlation_pole_certified hArch
+      have hLower := refined_prime_lower_log28 hGRH.riemann hn ho hu hprod hp hq hr hX
+        hLowS.le hpass
+      have hError := refined_mid_errors_add S
+      exact ⟨by linarith only [hUpper], by linarith only [hLower, hError]⟩
+  · exact (show HasRejectingPrime n ((1 / 4 : ℝ) * Real.log n ^ 2) from
+        quarter_nonuniform_log8 hn ho hc hu hGRH hL).mono
       (mul_le_mul_of_nonneg_right ((by norm_num only : (1 / 4 : ℝ) ≤ 0.270061).trans hCoeff)
         (sq_nonneg _))
 

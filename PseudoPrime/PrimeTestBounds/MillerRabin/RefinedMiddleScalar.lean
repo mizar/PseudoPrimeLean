@@ -288,20 +288,159 @@ private theorem mid_low_factor_lt {s : ℝ} (hs : 23 ≤ s) (ht : s < 28.25) :
   have hchord := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hs) (sub_nonpos.mpr ht.le)
   nlinarith only [hterm, hchord, hs, mid_exp_small hs, mid_quadratic_upper hs]
 
+private theorem mid_conductor_rate_le : (5.12 : ℝ) / (3 * Real.sqrt 0.2699) ≤ 3.3 := by
+  apply (div_le_iff₀
+    (mul_pos (by norm_num only) ((by norm_num only : (0 : ℝ) < 0.519).trans_le
+      mid_sqrt_bound))).mpr
+  linarith only [mid_sqrt_bound]
+
 private theorem mid_between_factor_lt {s : ℝ} (hs : 28.25 ≤ s) (ht : s ≤ 50) :
-    refinedMidFactor s < -3.7 := by
+    refinedMidFactor s < -20 := by
   rw [refinedMidFactor, ite_eq_right (not_lt.mpr hs), max_eq_left (sub_nonneg.mpr ht)]
   unfold refinedMidTailFactor
-  have hterm : (5.12 : ℝ) / (3 * Real.sqrt 0.2699) ≤ 3.3 := by
-    apply
-      (div_le_iff₀
-          (mul_pos (by norm_num only)
-            ((by norm_num only : (0 : ℝ) < 0.519).trans_le mid_sqrt_bound))).mpr
-    linarith only [mid_sqrt_bound]
-  have hp := mul_le_mul_of_nonneg_right hterm (sub_nonneg.mpr ht)
+  have hp := mul_le_mul_of_nonneg_right mid_conductor_rate_le (sub_nonneg.mpr ht)
   have hchord := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hs) (sub_nonpos.mpr ht)
   have h23 := (by norm_num only : (23 : ℝ) ≤ 28.25).trans hs
   nlinarith only [hp, hchord, ht, mid_exp_small h23, mid_quadratic_upper h23]
+
+private theorem mid_factor_eq_tail {s : ℝ} (hs : 50 ≤ s) :
+    refinedMidFactor s = refinedMidTailFactor s := by
+  rw [refinedMidFactor, ite_eq_right (by linarith only [hs]),
+    max_eq_right (sub_nonpos.mpr hs), mul_zero, add_zero]
+
+/-- Between the low cutoff and 50, the undamped factor is below minus 20
+and its derivative is greater than minus four. The damped factor increases. -/
+private theorem mid_damped_mono_to_fifty :
+    MonotoneOn (fun s : ℝ ↦ Real.exp (-s / 2) * refinedMidFactor s) (Set.Icc 28.25 50) := by
+  let k : ℝ := 5.12 / (3 * Real.sqrt 0.2699)
+  let g (s : ℝ) := refinedMidTailValue s + Real.exp (-s / 2) * (k * (50 - s))
+  have heq (s : ℝ) (hs : s ∈ Set.Icc (28.25 : ℝ) 50) :
+      g s = Real.exp (-s / 2) * refinedMidFactor s := by
+    rw [refinedMidFactor, ite_eq_right (not_lt.mpr hs.1), max_eq_left (sub_nonneg.mpr hs.2)]
+    exact (mul_add _ _ _).symm
+  have hDer (s : ℝ) (hs : 0 < s) :
+      HasDerivAt g (Real.exp (-s / 2) * (refinedMidTailSlope s - k - k * (50 - s) / 2)) s := by
+    have hExp : HasDerivAt (fun x : ℝ ↦ Real.exp (-x / 2))
+        (-(1 / 2) * Real.exp (-s / 2)) s := by
+      convert ((hasDerivAt_id s).neg.div_const 2).exp using 1
+      · funext x
+        simp only [Pi.neg_apply, id_eq]
+      · simp only [Pi.neg_apply, id_eq]
+        ring
+    have hLin : HasDerivAt (fun x : ℝ ↦ k * (50 - x)) (-k) s := by
+      simpa only [zero_sub, mul_neg, mul_one, Pi.sub_apply, id_eq] using
+        ((hasDerivAt_const s (50 : ℝ)).sub (hasDerivAt_id s)).const_mul k
+    convert (refined_mid_tail_hasDerivAt hs).add (hExp.mul hLin) using 1
+    ring
+  have hg : MonotoneOn g (Set.Icc 28.25 50) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+    · intro s hs
+      exact (hDer s (by linarith only [hs.1])).continuousAt.continuousWithinAt
+    · intro s hs
+      have h : s ∈ Set.Icc (28.25 : ℝ) 50 := interior_subset hs
+      exact (hDer s (by linarith only [h.1])).differentiableAt.differentiableWithinAt
+    · intro s hs
+      have h : s ∈ Set.Icc (28.25 : ℝ) 50 := interior_subset hs
+      have hs₀ : 0 < s := by linarith only [h.1]
+      have h23 : 23 ≤ s := by linarith only [h.1]
+      rw [(hDer s hs₀).deriv]
+      apply mul_nonneg (Real.exp_nonneg _)
+      have hb := mid_between_factor_lt h.1 h.2
+      rw [refinedMidFactor, ite_eq_right (not_lt.mpr h.1), max_eq_left (sub_nonneg.mpr h.2)] at hb
+      have hp := Real.log_le_sub_one_of_pos hs₀
+      have hA := mul_nonneg mid_a_pos (by linarith only [hp, hs₀] :
+        0 ≤ 2 * s - Real.log s - 1)
+      unfold refinedMidTailSlope
+      change refinedMidTailFactor s + k * (50 - s) < -20 at hb
+      linarith only [hb, hA, mid_exp_small h23, show k ≤ 3.3 from mid_conductor_rate_le]
+  intro s hs t ht hst
+  change Real.exp (-s / 2) * refinedMidFactor s ≤ Real.exp (-t / 2) * refinedMidFactor t
+  rw [← heq s hs, ← heq t ht]
+  exact hg hs ht hst
+
+/-- The damped scalar factor is nondecreasing from the common low cutoff
+through the lower end of the peak band. The two expressions agree at 50. -/
+theorem refined_mid_before_peak :
+    MonotoneOn (fun s : ℝ ↦ Real.exp (-s / 2) * refinedMidFactor s)
+      (Set.Icc 28.251 57.1124) := by
+  have hTail := refined_mid_tail_mono (by norm_num only : (50 : ℝ) ≤ 57.1124)
+    mid_slope_left_pos.le
+  intro s hs t ht hst
+  have hs' : 28.25 ≤ s := (by norm_num only : (28.25 : ℝ) ≤ 28.251).trans hs.1
+  rcases le_or_gt t 50 with ht50 | ht50
+  · exact mid_damped_mono_to_fifty ⟨hs', hst.trans ht50⟩ ⟨hs'.trans hst, ht50⟩ hst
+  rcases le_or_gt s 50 with hs50 | hs50
+  · refine (mid_damped_mono_to_fifty ⟨hs', hs50⟩ ⟨by norm_num only, le_rfl⟩ hs50).trans ?_
+    change Real.exp (-(50 : ℝ) / 2) * refinedMidFactor 50 ≤ Real.exp (-t / 2) * refinedMidFactor t
+    rw [mid_factor_eq_tail le_rfl, mid_factor_eq_tail ht50.le]
+    exact hTail ⟨le_rfl, by norm_num only⟩ ⟨ht50.le, ht.2⟩ ht50.le
+  change Real.exp (-s / 2) * refinedMidFactor s ≤ Real.exp (-t / 2) * refinedMidFactor t
+  rw [mid_factor_eq_tail hs50.le, mid_factor_eq_tail ht50.le]
+  exact hTail ⟨hs50.le, hs.2⟩ ⟨ht50.le, ht.2⟩ hst
+
+/-- Lower and upper enclosures for the cutoff, and a lower bound for its
+logarithm, bound the signed scalar factor before the peak. -/
+theorem refined_mid_factor_le_of_bounds {s lo hi ell : ℝ}
+    (hs : 28.25 ≤ s) (hlo : lo ≤ s) (hhi : s ≤ hi) (hEll : ell ≤ Real.log s) :
+    refinedMidFactor s ≤ -153.42 + 0.001 + 0.05455035675 * (hi * (hi - ell)) +
+      3.286 * max (50 - lo) 0 := by
+  have hs₀ : 0 < s := by linarith only [hs]
+  have hq : s * (s - Real.log s) ≤ hi * (hi - ell) := by
+    have hEll' := hEll.trans (Real.log_le_sub_one_of_pos hs₀)
+    exact (mul_le_mul_of_nonneg_left (sub_le_sub_left hEll s) hs₀.le).trans
+      (mul_le_mul hhi (sub_le_sub_right hhi _) (by linarith only [hEll']) (hs₀.le.trans hhi))
+  have hA : refinedMidScalarA ≤ 0.05455035675 := mid_a_upper.trans (by norm_num only)
+  have hA' := (mul_le_mul_of_nonneg_left hq mid_a_pos).trans
+    (mul_le_mul_of_nonneg_right hA
+      (mul_nonneg (hs₀.le.trans hhi)
+        (by linarith only [hhi, hEll.trans (Real.log_le_sub_one_of_pos hs₀)])))
+  have hR : (0.5195 : ℝ) ≤ Real.sqrt 0.2699 :=
+    (Real.le_sqrt (by norm_num only) (by norm_num only)).mpr (by norm_num only)
+  have hRate : (5.12 : ℝ) / (3 * Real.sqrt 0.2699) ≤ 3.286 := by
+    apply (div_le_iff₀ (mul_pos (by norm_num only) (Real.sqrt_pos.mpr (by norm_num only)))).mpr
+    linarith only [hR]
+  have hK := mul_le_mul hRate (max_le_max (sub_le_sub_left hlo (50 : ℝ)) le_rfl)
+    (le_max_right _ _) (by norm_num only : (0 : ℝ) ≤ 3.286)
+  have he : Real.exp (-s / 2) ≤ (1 : ℝ) / 200000 := by
+    have hp : (200000 : ℝ) ≤ Real.exp 14 := by
+      calc
+        _ ≤ (2.7 : ℝ) ^ 14 := by norm_num only
+        _ ≤ Real.exp 1 ^ 14 := pow_le_pow_left₀ (by norm_num only)
+          ((by norm_num only : (2.7 : ℝ) ≤ 2.7182818283).trans Real.exp_one_gt_d9.le) 14
+        _ = _ := by rw [← Real.exp_natCast_mul, Nat.cast_ofNat, mul_one]
+    rw [neg_div, Real.exp_neg, ← one_div]
+    exact one_div_le_one_div_of_le (by norm_num only)
+      (hp.trans (Real.exp_le_exp.mpr (by linarith only [hs])))
+  rw [refinedMidFactor, ite_eq_right (not_lt.mpr hs), refinedMidTailFactor]
+  linarith only [hA', hK, he]
+
+/-- At a positive quadratic cutoff, an undamped comparison using a lower
+bound for the square root proves the normalized comparison. -/
+theorem refined_scaled_gap_of_root_lower {c L N r E : ℝ}
+    (hc : 0 < c) (hL : 0 < L) (hN : 0 ≤ N) (hr : 0 ≤ r) (hrc : r ^ 2 ≤ c)
+    (hGap : E < N * (1.28285503593182889755 * r - 2 / 3) * L) :
+    Real.exp (-Real.log (c * L ^ 2) / 2) * E <
+      N * (1.28285503593182889755 - 2 / (3 * Real.sqrt c)) := by
+  let C : ℝ := 1.28285503593182889755
+  let u := Real.sqrt c
+  have hu := Real.sqrt_pos.mpr hc
+  have hsqrt : r ≤ u := (Real.le_sqrt hr hc.le).mpr hrc
+  have hScale := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left
+      (sub_le_sub_right (mul_le_mul_of_nonneg_left hsqrt (by norm_num only [C] : 0 ≤ C))
+        (2 / 3)) hN) hL.le
+  have he : Real.exp (Real.log (c * L ^ 2) / 2) = u * L := by
+    have heq : c * L ^ 2 = (u * L) ^ 2 := by rw [mul_pow, Real.sq_sqrt hc.le]
+    rw [heq, Real.log_pow, Nat.cast_ofNat, mul_div_cancel_left₀ _ (by norm_num only : (2 : ℝ) ≠ 0),
+      Real.exp_log (mul_pos hu hL)]
+  change Real.exp (-Real.log (c * L ^ 2) / 2) * E < N * (C - 2 / (3 * u))
+  rw [neg_div, Real.exp_neg, he, mul_comm, ← div_eq_mul_inv]
+  apply (div_lt_iff₀ (mul_pos hu hL)).mpr
+  have hDiv : 2 / (3 * u) * u = (2 / 3 : ℝ) := by rw [← div_div, div_mul_cancel₀ _ hu.ne']
+  calc
+    _ < N * (C * r - 2 / 3) * L := hGap
+    _ ≤ N * (C * u - 2 / 3) * L := hScale
+    _ = _ := by rw [← hDiv]; ring
 
 /-- For every `S ≥ 23`, the damped piecewise factor is below `4.722681 × 10⁻¹²`.
 It is negative below `50`; above `50` the certified peak band gives the bound. -/
@@ -315,7 +454,7 @@ theorem refined_mid_scalar_lt {s : ℝ} (hs : 23 ≤ s) :
   rcases le_or_gt s 50 with h50 | h50
   · exact
       (mul_neg_of_pos_of_neg (Real.exp_pos _)
-            ((mid_between_factor_lt h28 h50).trans (by norm_num only : (-3.7 : ℝ) < 0))).trans
+            ((mid_between_factor_lt h28 h50).trans (by norm_num only : (-20 : ℝ) < 0))).trans
         (by norm_num only)
   rw [refinedMidFactor, ite_eq_right (not_lt.mpr h28), max_eq_right (sub_nonpos.mpr h50.le),
     mul_zero, add_zero]
@@ -382,7 +521,8 @@ private theorem mid_left_factor_lt {s : ℝ} (hs : 23 ≤ s) (ht : s ≤ 28.25) 
     refinedMidFactor s < -3.7 := by
   rcases lt_or_ge s 28.25 with h | h
   · exact mid_low_factor_lt hs h
-  exact mid_between_factor_lt h (ht.trans (by norm_num only))
+  exact (mid_between_factor_lt h (ht.trans (by norm_num only))).trans
+    (by norm_num only : (-20 : ℝ) < -3.7)
 
 private theorem mid_left_margin_ge {c N : ℝ} (hc : 0.270061 ≤ c) (hN0 : 0 ≤ N) (hNhi : N ≤ 2.2) :
     (-0.000001452 : ℝ) ≤ N * (1.28285503593182889755 - 2 / (3 * Real.sqrt c)) := by

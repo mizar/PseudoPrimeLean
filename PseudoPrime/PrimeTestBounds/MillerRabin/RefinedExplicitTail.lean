@@ -23,7 +23,6 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltWitness
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-! # Explicit entry for arbitrary refined-spline tail coefficients -/
 
@@ -90,33 +89,10 @@ private theorem refined_tail_gap_at_endpoint {c L t r : ℝ} (hc : 0 < c)
       (∫ u : ℝ, refinedSplineLinear u ^ 2) * (1.28285503593182889755 * r - 2 / 3) * L) :
     refinedMidTailValue (Real.log (c * L ^ 2)) <
       (∫ u : ℝ, refinedSplineLinear u ^ 2) *
-        (1.28285503593182889755 - 2 / (3 * Real.sqrt c)) := by
-  let N := ∫ u : ℝ, refinedSplineLinear u ^ 2
-  let C : ℝ := 1.28285503593182889755
-  let S := Real.log (c * L ^ 2)
-  let u := Real.sqrt c
-  have hu := Real.sqrt_pos.mpr hc
-  have hsqrt : r ≤ u := (Real.le_sqrt hr hc.le).mpr hrc
-  have hN : 0 ≤ N := (by norm_num only : (0 : ℝ) ≤ 2).trans refined_spline_norm_ge_two
-  have hScale := mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left
-      (sub_le_sub_right (mul_le_mul_of_nonneg_left hsqrt (by norm_num only [C] : 0 ≤ C))
-        (2 / 3)) hN) hL.le
-  have he : Real.exp (S / 2) = u * L := by
-    have heq : c * L ^ 2 = (u * L) ^ 2 := by rw [mul_pow, Real.sq_sqrt hc.le]
-    dsimp only [S]
-    rw [heq, Real.log_pow, Nat.cast_ofNat, mul_div_cancel_left₀ _ (by norm_num only : (2 : ℝ) ≠ 0),
-      Real.exp_log (mul_pos hu hL)]
-  change Real.exp (-S / 2) * refinedMidTailFactor S < N * (C - 2 / (3 * u))
-  rw [neg_div, Real.exp_neg, he, mul_comm, ← div_eq_mul_inv]
-  apply (div_lt_iff₀ (mul_pos hu hL)).mpr
-  have hDiv : 2 / (3 * u) * u = (2 / 3 : ℝ) := by
-    rw [← div_div, div_mul_cancel₀ _ hu.ne']
-  calc
-    _ ≤ _ := refined_mid_tail_factor_le hS ht
-    _ < N * (C * r - 2 / 3) * L := hgap
-    _ ≤ N * (C * u - 2 / 3) * L := hScale
-    _ = _ := by rw [← hDiv]; ring
+        (1.28285503593182889755 - 2 / (3 * Real.sqrt c)) :=
+  refined_scaled_gap_of_root_lower hc hL
+    ((by norm_num only : (0 : ℝ) ≤ 2).trans refined_spline_norm_ge_two) hr hrc
+    ((refined_mid_tail_factor_le hS ht).trans_lt hgap)
 
 /-- A rational tail row follows under GRH from its two log enclosures and
 one rational comparison of the signed scalar error with the mass margin.
