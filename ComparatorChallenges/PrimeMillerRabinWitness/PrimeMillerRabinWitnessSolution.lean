@@ -8,7 +8,7 @@ module
 
 import PseudoPrime.AnalyticNumberTheory.GRH.EquivalentForms
 import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineBridge
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStair679
 import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
 import PseudoPrime.PrimeTestBounds.MillerRabin.Criterion027006149813
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
@@ -108,17 +108,19 @@ theorem prime_millerRabin_027006149813_criterion (hG : DirichletLZerosOnLine) {n
   have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
   exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_027006149813_criterion hGRH hn ho
 
-/-- Under GRH, an odd natural number `n > 1` with `log n ≤ 663` is prime
+/-- Under GRH, an odd natural number `n > 1` with `log n ≤ 679.082` is prime
 if and only if it passes the strong Miller–Rabin test for every prime base
-at most `max 2 ((1 / 4) * (log n)^2)`. -/
-theorem prime_millerRabin_025_L663_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
-    (hln : (Real.log n) ≤ 663) (ho : Odd n) :
+at most `max 2 ((1 / 4) * (log n)^2)`. Convert the challenge's GRH formulation
+and apply the certified library criterion. -/
+theorem prime_millerRabin_025_L679082_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
+    (hln : Real.log n ≤ 679.082) (ho : Odd n) :
     (∀ p : ℕ,
         Nat.Prime p →
           (p : ℝ) ≤ (max 2 ((1 / 4 : ℝ) * ((Real.log n) ^ 2))) →
           IsStrongMillerRabinProbablePrime n p) ↔
       Nat.Prime n := by
   have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
-  exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_025_L663_criterion hGRH hn hln ho
+  exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_025_L679082_criterion
+    hGRH hn hln ho
 
 end ComparatorChallenges.PrimeMillerRabinWitness

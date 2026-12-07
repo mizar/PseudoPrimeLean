@@ -96,8 +96,8 @@ theorem prime_millerRabin_027007_criterion (hG : DirichletLZerosOnLine) {n : ℕ
       Nat.Prime n := by
   sorry
 
-theorem prime_millerRabin_025_L663_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
-    (hU : Real.log n ≤ 663) (ho : Odd n) :
+theorem prime_millerRabin_025_L679082_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
+    (hln : Real.log n ≤ 679.082) (ho : Odd n) :
     (∀ p : ℕ,
         Nat.Prime p →
           (p : ℝ) ≤ (max 2 ((1 / 4 : ℝ) * ((Real.log n) ^ 2))) →

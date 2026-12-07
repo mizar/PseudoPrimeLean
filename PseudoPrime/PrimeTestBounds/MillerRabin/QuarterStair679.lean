@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairCrossings
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairLowMass
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairMomentChecksLow
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairMomentChecksHigh
@@ -143,5 +144,36 @@ public theorem quarter_stair_witness_679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) 
       ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   exact quarter_stair_witness_of_bands hn ho hnp hGRH h8 hL (by decide) (by decide)
     quarter_low_mass quarter_large_mass
+
+/-- Under GRH, every odd composite greater than one with logarithm at most
+679.082 has a rejecting prime base at most the larger of two and the
+quarter-square cutoff. The established bound through 663 supplies the low
+range, and the certified staircase supplies the extension. -/
+public theorem quarter_witness_to679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hln : Real.log n ≤ 679.082) :
+    HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
+  apply quarter_witness_to663_or_strict hn ho hnp hGRH
+  by_cases h : Real.log n ≤ 663
+  · exact Or.inl (Or.inl h)
+  have h8 : 8 ≤ Real.log n := (by norm_num only : (8 : ℝ) ≤ 663).trans (le_of_not_ge h)
+  exact Or.inr (quarter_stair_witness_679082 hn ho hnp hGRH h8 hln)
+
+/-- Under GRH, passing every prime base at most `max 2 ((log n)^2 / 4)`
+characterizes primality for odd `n > 1` with `log n ≤ 679.082`. The reverse
+direction uses the prime criterion at the larger log-square cutoff. -/
+public theorem prime_millerRabin_025_L679082_criterion
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n : ℕ} (hn : 1 < n)
+    (hln : Real.log n ≤ 679.082) (ho : Odd n) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ max 2 ((1 / 4 : ℝ) * Real.log n ^ 2) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
+  refine ⟨fun h ↦ Classical.byContradiction fun hnp ↦ ?_, fun hp p hprime hb ↦ ?_⟩
+  · obtain ⟨p, hp, hb, hfail⟩ := quarter_witness_to679082 hn ho hnp hGRH hln
+    exact hfail (h p hp hb)
+  · exact
+      prime_pass_of_log_sq ho hp hprime
+        (hb.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log n)])))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
