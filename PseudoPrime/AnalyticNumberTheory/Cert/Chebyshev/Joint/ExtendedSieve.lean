@@ -157,7 +157,8 @@ public theorem extended_power_spec {a b n : ℕ} (ha : a ≤ n) (hb : n < b) (hu
       exact False.elim (h rfl)
 
 private def extendedPrimeFlag (a b : ℕ) : ℕ → Bool :=
-  if 1264 < a then
+  if b ≤ 1265 then extendedSeedFlag
+  else if 1264 < a then
     let product := extendedBases.toList.prod
     fun n ↦ decide (n.gcd product = 1)
   else
@@ -169,11 +170,15 @@ private theorem extended_prime_flag_iff {a b n : ℕ} (ha : a ≤ n) (hb : n < b
   unfold extendedPrimeFlag
   split
   next h =>
-    rw [decide_eq_true_eq]
-    exact extended_gcd_one_iff (h.trans_le ha) hu
+    exact extended_seed_flag_iff (hb.trans_le h)
   next _ =>
-    rw [decide_eq_true_eq]
-    exact extended_sieve_iff ha hb hu
+    split
+    next h =>
+      rw [decide_eq_true_eq]
+      exact extended_gcd_one_iff (h.trans_le ha) hu
+    next _ =>
+      rw [decide_eq_true_eq]
+      exact extended_sieve_iff ha hb hu
 
 /-- Return the prime base of an in-range prime power, with zero as the
 marker for an integer that has zero Mangoldt weight. -/
