@@ -36,17 +36,21 @@ the single-pair test kernel. Its exponential decay rate is `7/4`. -/
     pairKernelCoeff i * pairKernelCoeff j * ((i + j + 2).choose (i + 1) : ℚ) /
       (7 / 2 : ℚ) ^ (i + j + 3)
 
-private def pairKernelPartial : ℚ :=
+/-- The rational factor of the weighted convolution moment above the
+cutoff, with the common exponential removed. -/
+@[expose] def pairKernelPartial : ℚ :=
   ∑ k ∈ Finset.range 17, pairKernelConv k / (9 / 4 : ℚ) ^ (k + 4) *
     ∑ j ∈ Finset.range (k + 4), (1971 / 800 : ℚ) ^ j / (j.factorial : ℚ)
 
-private def pairKernelFull : ℚ :=
+/-- The rational full moment of the convolution at the added decay rate
+`1/2`, before applying the cutoff. -/
+@[expose] def pairKernelFull : ℚ :=
   ∑ k ∈ Finset.range 17, pairKernelConv k / (9 / 4 : ℚ) ^ (k + 4)
 
 /-- The normalized scalar `C₁` in the Appendix C main-term formula.
 The cutoff is `219/200`; the two rational sums separate the common
 exponentials from the factorial coefficients. -/
-noncomputable def pairKernelConstant : ℝ :=
+@[expose] noncomputable def pairKernelConstant : ℝ :=
   Real.exp (219 / 400) *
     (2 * ((pairKernelPartial : ℝ) / Real.exp (1971 / 800)) - (pairKernelFull : ℝ)) /
     (pairKernelMass : ℝ)
@@ -137,7 +141,7 @@ theorem pair_kernel_poly_nonneg (t : Set.Icc (0 : ℝ) 1) :
 
 /-- The closed exponential-polynomial formula for the convolution on the
 positive half-line. The Appendix C sign argument uses it up to the cutoff. -/
-noncomputable def pairKernelDensity (v : ℝ) : ℝ :=
+@[expose] noncomputable def pairKernelDensity (v : ℝ) : ℝ :=
   Real.exp (-(7 / 4 : ℝ) * v) * v ^ 3 *
     ∑ j : Fin 17, (pairKernelConv j : ℝ) * v ^ j.val / ((j.val + 3).factorial : ℝ)
 
