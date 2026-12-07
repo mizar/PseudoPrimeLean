@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairCrossings
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
+import PseudoPrime.PrimeTestBounds.MillerRabin.RejectingPrimeStrict
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairLowMass
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairMomentChecksLow
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairMomentChecksHigh
@@ -134,29 +135,54 @@ private theorem quarter_large_mass : QuarterMassBand 109893 1202610 0 1631848029
     norm_num only [Int.cast_add, Int.cast_ofNat] at hpr ⊢
     linarith only [hpr, quarter_extra_mass_upper]
 
-/-- Under GRH, an odd composite with logarithm in `[8, 679.082]` has a
-prime strong Miller–Rabin witness strictly below one quarter of its
-squared logarithm. The mass and every prefix margin are certified. -/
-public theorem quarter_stair_witness_679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬ n.Prime)
+/-- The certified mass and prefix margins give a strict quarter-square
+witness for UKT inputs in the extension from logarithm 663 to 679.082. -/
+private theorem quarter_stair_ukt_679082 {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hlower : 663 ≤ Real.log n) (hL : Real.log n ≤ 679.082) :
+    ∃ p : ℕ, p.Prime ∧ (p : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
+      ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  exact quarter_stair_ukt_witness_of_bands hn ho hu hGRH hlower hL (by decide) (by decide)
+    quarter_low_mass quarter_large_mass
+
+/-- Join the existing UKT intervals to the certified staircase at logarithm
+663, yielding a quarter-square witness through 679.082 for UKT composites. -/
+private theorem quarter_ukt_witness_to679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬n.Prime)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hln : Real.log n ≤ 679.082) : HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
+  by_cases h : Real.log n ≤ 663
+  · exact quarter_ukt_witness_to663 hn ho hnp hu hGRH h
+  obtain ⟨p, hp, hb, hfail⟩ := quarter_stair_ukt_679082 hn ho hu hGRH (le_of_not_ge h) hln
+  exact ⟨p, hp, hb.le.trans (le_max_right _ _), hfail⟩
+
+/-- Under GRH, every odd composite greater than one with logarithm at most
+679.082 has a rejecting prime base through the quarter-square cutoff or
+base two. UKT inputs use the finite interval proof and non-UKT inputs
+use their unrestricted bound. -/
+public theorem quarter_witness_to679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬n.Prime)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hln : Real.log n ≤ 679.082) :
+    HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
+  by_cases hu : UniformKorseltTriple n
+  · exact quarter_ukt_witness_to679082 hn ho hnp hu hGRH hln
+  exact quarter_nonuniform_witness hn ho hnp hu hGRH
+
+/-- On the closed logarithmic interval `[8,679.082]`, the quarter-square
+bound yields a strict prime witness. The cutoff is transcendental and
+cannot coincide with a prime base. -/
+public theorem quarter_stair_witness_679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (h8 : 8 ≤ Real.log n) (hL : Real.log n ≤ 679.082) :
     ∃ p : ℕ, p.Prime ∧ (p : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
       ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  exact quarter_stair_witness_of_bands hn ho hnp hGRH h8 hL (by decide) (by decide)
-    quarter_low_mass quarter_large_mass
-
-/-- Under GRH, every odd composite greater than one with logarithm at most
-679.082 has a rejecting prime base at most the larger of two and the
-quarter-square cutoff. The established bound through 663 supplies the low
-range, and the certified staircase supplies the extension. -/
-public theorem quarter_witness_to679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬n.Prime)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hln : Real.log n ≤ 679.082) :
-    HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
-  apply quarter_witness_to663_or_strict hn ho hnp hGRH
-  by_cases h : Real.log n ≤ 663
-  · exact Or.inl (Or.inl h)
-  have h8 : 8 ≤ Real.log n := (by norm_num only : (8 : ℝ) ≤ 663).trans (le_of_not_ge h)
-  exact Or.inr (quarter_stair_witness_679082 hn ho hnp hGRH h8 hln)
+  have hcut : (2 : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 := by
+    have hsq := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 8) h8 2
+    linarith only [hsq]
+  have hw := quarter_witness_to679082 hn ho hnp hGRH hL
+  have heq : (((1 / 4 : ℚ) : ℝ)) = 1 / 4 := by norm_num only
+  rw [max_eq_right hcut, ← heq] at hw
+  rw [← heq]
+  exact hw.exists_strict_rat hn (by norm_num only)
 
 /-- Under GRH, passing every prime base at most `max 2 ((log n)^2 / 4)`
 characterizes primality for odd `n > 1` with `log n ≤ 679.082`. The reverse
@@ -168,12 +194,7 @@ public theorem prime_millerRabin_025_L679082_criterion
         p.Prime →
           (p : ℝ) ≤ max 2 ((1 / 4 : ℝ) * Real.log n ^ 2) →
           PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime := by
-  refine ⟨fun h ↦ Classical.byContradiction fun hnp ↦ ?_, fun hp p hprime hb ↦ ?_⟩
-  · obtain ⟨p, hp, hb, hfail⟩ := quarter_witness_to679082 hn ho hnp hGRH hln
-    exact hfail (h p hp hb)
-  · exact
-      prime_pass_of_log_sq ho hp hprime
-        (hb.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log n)])))
+      n.Prime :=
+  quarter_criterion_of_witness ho fun hnp ↦ quarter_witness_to679082 hn ho hnp hGRH hln
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

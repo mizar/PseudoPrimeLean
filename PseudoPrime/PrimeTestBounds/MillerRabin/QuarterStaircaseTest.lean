@@ -155,12 +155,12 @@ von Mangoldt coefficient and the real test value at its logarithm. -/
 noncomputable def quarterStairWeight (m : ℕ) : ℝ :=
   2 * (ArithmeticFunction.vonMangoldt m / Real.sqrt m) * quarterStairTest (Real.log m)
 
-/-- For odd composites with logarithm in `[8,679.082]`, the scalar
+/-- For UKT inputs with logarithm in `[663,679.082]`, the scalar
 mass and prefix comparisons for the fixed staircase imply the strict
 quarter-square bound under GRH. The cutoff is grouped by base prime. -/
-theorem quarter_stair_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬ n.Prime)
+theorem quarter_stair_ukt_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (h8 : 8 ≤ Real.log n) (hL : Real.log n ≤ 679.082)
+    (hlower : 663 ≤ Real.log n) (hL : Real.log n ≤ 679.082)
     (hbudget : 3 * compactEvenGamma quarterStairTest +
       (∑ m ∈ Finset.range 1202610, quarterStairWeight m) ≤ 643.5854733039)
     (hcross : ∀ p : ℕ, p.Prime → (663 / 2 : ℝ)^2 < (p : ℝ) → (p : ℝ) ≤ (339.541 : ℝ)^2 →
@@ -173,8 +173,8 @@ theorem quarter_stair_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬ n.Pr
       ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   obtain ⟨he, hc, hs, h0, hnn, hR, hpos, K, hK, hF⟩ := quarter_stair_test_regular
   have hl : Real.log n ≤ 2 * (339.541 : ℝ) := hL.trans_eq (by norm_num only)
-  exact quarter_witness_of_compact_prefix hn ho hnp hGRH he hc hs h0 hnn
-    hR (fun _ ↦ quarter_stair_test_tail) hK hF hpos h8 hl
+  exact quarter_ukt_witness_of_compact_prefix hn ho hu hGRH he hc hs h0 hnn
+    hR (fun _ ↦ quarter_stair_test_tail) hK hF hpos hlower hl
     (fun p hp hl' hu ↦ (add_le_add (le_refl _) hbudget).trans_lt (hcross p hp hl' hu))
     ((add_le_add (le_refl _) hbudget).trans_lt hend)
 

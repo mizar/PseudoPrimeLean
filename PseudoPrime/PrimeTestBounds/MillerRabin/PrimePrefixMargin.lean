@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CompactPairBound
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
 import PseudoPrime.PrimeTestBounds.MillerRabin.RejectingPrimeStrict
 import Mathlib.Data.Nat.Find
 
@@ -68,20 +67,18 @@ public theorem prime_prefix_margin {M : Finset ℕ} {W : ℕ → ℝ} {a b r E :
   exact (add_le_add
     (mul_le_mul_of_nonneg_left hr.2 (by norm_num only : (0 : ℝ) ≤ 4)) (le_refl E)).trans_lt hend
 
-/-- A checked compact test on the radius interval from `663 / 2` to `b`
-extends the all-type quarter-square witness bound through logarithm `2*b`.
-The original quarter theorem covers the smaller logs and all nonuniform
-inputs. Only the prime crossings and final prefix of the new test enter
-the extension. -/
-public theorem quarter_witness_of_compact_prefix {n N : ℕ}
-    (hn : 1 < n) (ho : Odd n) (hnp : ¬ n.Prime)
+/-- For a UKT input in the logarithmic interval from `663` to `2*b`,
+the prime crossings and terminal prefix of a compact test imply the
+strict quarter-square witness bound. -/
+public theorem quarter_ukt_witness_of_compact_prefix {n N : ℕ}
+    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {f : ℝ → ℝ} (he : Function.Even f) (hc : Continuous f) (hs : HasCompactSupport f)
     (h0 : f 0 = 1) (hnn : ∀ x, 0 ≤ f x) {R K b : ℝ}
     (hR : ∀ x, R < |x| → f x = 0) (htail : ∀ m : ℕ, N ≤ m → f (Real.log m) = 0)
     (hK : 0 ≤ K) (hF : ∀ t, ‖splineAngularFourier f t‖ ≤ K / (1 / 4 + t ^ 2))
     (hpos : ∀ t, 0 ≤ (splineAngularFourier f t).re)
-    (h8 : 8 ≤ Real.log n) (hL : Real.log n ≤ 2 * b) :
+    (hlower : 663 ≤ Real.log n) (hL : Real.log n ≤ 2 * b) :
     let W (m : ℕ) := 2 * (ArithmeticFunction.vonMangoldt m / Real.sqrt m) * f (Real.log m)
     let E := 3 * compactEvenGamma f + ∑ m ∈ Finset.range N, W m
     (∀ p : ℕ, p.Prime → (663 / 2 : ℝ) ^ 2 < (p : ℝ) → (p : ℝ) ≤ b ^ 2 →
@@ -94,14 +91,8 @@ public theorem quarter_witness_of_compact_prefix {n N : ℕ}
   rw [← heq]
   refine HasRejectingPrime.exists_strict_rat hn (by norm_num only) ?_
   rw [heq]
-  by_cases hknown : Real.log n ≤ 663 ∨ ¬ UniformKorseltTriple n
-  · have hcut : (2 : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 := by
-      have hsq := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 8) h8 2
-      linarith only [hsq]
-    simpa only [max_eq_right hcut] using quarter_witness_to663 hn ho hnp hGRH hknown
-  have hu : UniformKorseltTriple n := not_not.mp fun h ↦ hknown (Or.inr h)
   have hr : Real.log n / 2 ∈ Set.Icc (663 / 2 : ℝ) b :=
-    ⟨by linarith only [le_of_not_ge (fun h ↦ hknown (Or.inl h))], by linarith only [hL]⟩
+    ⟨by linarith only [hlower], by linarith only [hL]⟩
   have hprime (m : ℕ) (_ : m ∈ Finset.range N) (hW : W m ≠ 0) : m.minFac.Prime := by
     have hM : ArithmeticFunction.vonMangoldt m ≠ 0 := fun hz ↦
       hW (by simp only [W, hz, zero_div, mul_zero, zero_mul])
