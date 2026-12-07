@@ -11,16 +11,40 @@ public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PowerLookup
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import Mathlib.Tactic.Linarith
 import Mathlib.Data.Nat.GCD.BigOperators
+import Mathlib.Data.Nat.Prime.Factorial
 
 /-! # Segmented prime and higher-power rows through 1,600,000 -/
 
 namespace PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint
 
+/-- Test a sieve seed above 35 by one gcd with `35!`. Every composite
+seed below 1265 has a prime divisor at most 35. -/
+private def extendedSeedFlag (p : ℕ) : Bool :=
+  if p ≤ 35 then decide p.Prime else decide (p.gcd (Nat.factorial 35) = 1)
+
+private theorem extended_seed_flag_iff {p : ℕ} (hp : p < 1265) :
+    extendedSeedFlag p = true ↔ p.Prime := by
+  unfold extendedSeedFlag
+  split
+  · rw [decide_eq_true_eq]
+  · rename_i h
+    have hlt := Nat.lt_of_not_ge h
+    rw [decide_eq_true_eq, ← Nat.coprime_iff_gcd_eq_one]
+    refine ⟨?_, fun hpr ↦ hpr.coprime_factorial_of_lt hlt⟩
+    intro hc
+    by_contra hpr
+    have hs := Nat.minFac_sq_le_self ((by decide : 0 < 35).trans hlt) hpr
+    have hf := (Nat.coprime_factorial_iff (show p ≠ 1 from
+      ((by decide : 1 < 35).trans hlt).ne')).mp hc
+    exact (by decide : ¬36^2 < 1265) ((Nat.pow_le_pow_left (Nat.succ_le_of_lt hf) 2).trans_lt
+      (hs.trans_lt hp))
+
 private def extendedBases : Array ℕ :=
-  ((List.range 1265).filter (fun p ↦ decide p.Prime)).toArray
+  ((List.range 1265).filter extendedSeedFlag).toArray
 
 private theorem mem_extended_bases {p : ℕ} : p ∈ extendedBases ↔ p < 1265 ∧ p.Prime := by
-  simp only [extendedBases, List.mem_toArray, List.mem_filter, List.mem_range, decide_eq_true_eq]
+  simp only [extendedBases, List.mem_toArray, List.mem_filter, List.mem_range]
+  exact and_congr_right extended_seed_flag_iff
 
 /-- A segment of the shared sieve with enough bases for all input integers
 up to 1,600,000. The output uses the offset from the left endpoint. -/
