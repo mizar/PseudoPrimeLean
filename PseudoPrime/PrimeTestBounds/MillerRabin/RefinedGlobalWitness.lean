@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedFixedTail
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeLower
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeUpper
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCorrelationDecay
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineExactNorm
 import PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianThroughMiddle
@@ -124,5 +126,45 @@ theorem refined_global_witness_of_middle {n : ℕ}
       (show HasRejectingPrime n ((1 / 4 : ℝ) * Real.log n ^ 2) from
             quarter_nonuniform_log8 hn ho hc hu hGRH hL).mono
         (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
+
+/-- With GRH, the strict global coefficient reduces to the signed upper bound for
+`S < 51` and the envelope lower bound for `S < 53` in the middle uniform case.
+The weighted Gamma tail supplies the upper bound on the other side of 51. -/
+theorem refined_global_witness_of_mid_bounds {n : ℕ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n)
+    (hBounds :
+      let X := 0.270061275890754 * Real.log n ^ 2
+      let S := Real.log X
+      let N := ∫ u : ℝ, refinedSplineLinear u ^ 2
+      UniformKorseltTriple n →
+        245354 ≤ Real.log n →
+          Real.log n < 10 ^ 25 →
+            ∀ {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+              [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)],
+              n = p * q * r →
+                ∀ (hp : Odd p) (hq : Odd q) (hr : Odd r),
+                  (∀ l : ℕ,
+                      l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
+                    let P := refinedMidPrimeSum hp hq hr X
+                    (S < 51 → P ≤ 2 * N * Real.log n / 3 + refinedMidSignedError S) ∧
+                      (S < 53 →
+                        refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError S ≤ P)) :
+    ∃ p : ℕ,
+      p.Prime ∧
+        (p : ℝ) < 0.270061275890754 * Real.log n ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  apply refined_global_witness_of_middle hGRH hn ho hc hL
+  dsimp only
+  intro hu hlow hhigh p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr hpass
+  let X := (0.270061275890754 : ℝ) * Real.log n ^ 2
+  obtain ⟨hupper, hlower⟩ := hBounds hu hlow hhigh hprod hp hq hr hpass
+  refine ⟨?_, hlower⟩
+  rcases lt_or_ge (Real.log X) 51 with hS | hS
+  · exact hupper hS
+  have hX : 0 < X := mul_pos (by norm_num only)
+    (sq_pos_of_pos ((by norm_num only : (0 : ℝ) < 245354).trans_le hlow))
+  exact refined_mid_prime_upper_log51 hGRH hn ho hu hprod hp hq hr hX hS hpass
+    refined_correlation_decay refined_correlation_pole_certified
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

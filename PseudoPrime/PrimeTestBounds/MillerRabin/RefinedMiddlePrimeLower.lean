@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleScalar
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixPrimePower
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeSum
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeSum
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleScalar
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleScalarShape
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedFourierBudgetCertificate
@@ -64,15 +66,6 @@ private theorem refined_envelope_absorb_jump (hRH : RiemannHypothesis) {X J P j 
   rw [show refinedMidScalarA * (Real.log X * (Real.log X - Real.log (Real.log X))) = 1.371 * E by
       unfold refinedMidScalarA; dsimp only [E, S]; ring]
   linarith only [hP, hjump, hscale]
-
-/-- The signed prime-power sum of the three pair characters at cutoff `X`, evaluated
-over the support of the fixed translated kernel. -/
-noncomputable def refinedMidPrimeSum {p q r : ℕ} (hp : Odd p) (hq : Odd q) (hr : Odd r) (X : ℝ) :
-    ℝ :=
-  ∑ m ∈ Finset.Ioc 0 ⌊Real.exp (Real.log X + 13 / 2 - 155 / 10 ^ 8)⌋₊,
-    (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
-      (splinePairTrace hp hq hr m *
-        refinedSplineTranslatedKernel (155 / 10 ^ 8) (Real.log X - Real.log m))
 
 /-- For a uniform Korselt triple passing all prime bases up to `X`, the certified reflected
 Fourier and arithmetic estimates give the signed prime-sum lower bound on `log X ≥ 53`. -/
