@@ -61,6 +61,8 @@ $$
 | $560 < L \le 663$ | `prime_millerRabin_025_L663_criterion` | 一様Korselt三素数積の区間評価と、それ以外の場合の四分の一上界を合わせる。 [QuarterCriterionTo663.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean) |
 | $L > 663$ | `prime_millerRabin_027007_gaussian_criterion` | 一様Korselt三素数積のGaussian評価と、それ以外の場合の四分の一上界を合わせる。 [Gaussian027007.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/Gaussian027007.lean) |
 
+GRHの下では対数679.082まで四分の一上界も使える。一様Korselt三素数積（UKT型）については対数663までの区間証明を、663から679.082までの階段核による証明につなぐ。非UKT型には対数の上限を仮定しない四分の一上界を適用する。 [QuarterStair679.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterStair679.lean)
+
 ## 累積上界
 
 係数は切替点で増え、各係数の区間内では $L^2$ に比例して上界が増える。有限分類から係数0.16に切り替わる点でも上界は増える。Gaussian補正を含む項の導関数は $L > 663$ で $2(9090/33659)L-53/4$ 以上なので、この範囲でも上界は増える。したがって累積最大値にも同じ上界を使える。
@@ -102,7 +104,7 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.least_rejecting_prime_le_245
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.least_rejecting_prime_le_560
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L663_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L679082_criterion
 ```
 
 [構成全体へ](README.md) · [PrimeTest](PrimeTest.md) · [LLS](LLS.md)

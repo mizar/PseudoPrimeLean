@@ -5,7 +5,7 @@
     "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_log_nine_criterion",
     "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion",
     "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_criterion",
-    "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L663_criterion"
+    "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L679082_criterion"
   ],
   "definition_names": [],
   "permitted_axioms": [
