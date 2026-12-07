@@ -211,8 +211,8 @@ theorem refined_global_witness_of_arch_bound {n : ℕ}
     refined_correlation_decay refined_correlation_pole_certified
 
 /-- Under GRH, the global witness bound follows from the upper correction
-below cutoff 28.251 and the prime-sum lower bound below cutoff 53. The
-spatial Gamma estimate supplies the remaining upper correction. -/
+below cutoff 28.251 and the prime-sum lower bound below the translated
+right support endpoint. Spatial estimates supply the remaining bounds. -/
 theorem refined_global_witness_of_low_bounds {n : ℕ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
     (hc : ¬n.Prime) (hL : 8 ≤ Real.log n)
@@ -231,7 +231,7 @@ theorem refined_global_witness_of_low_bounds {n : ℕ}
                     let P := refinedMidPrimeSum hp hq hr X
                     (S < 28.251 →
                       refinedMidArchCorrection hp hq hr n X ≤ refinedMidArchBudget S) ∧
-                      (S < 53 →
+                      (S < 50 + 155 / 10 ^ 8 →
                         refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError S ≤ P)) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -241,12 +241,16 @@ theorem refined_global_witness_of_low_bounds {n : ℕ}
   dsimp only
   intro hu hlow hhigh p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr hpass
   obtain ⟨harch, hlower⟩ := hBounds hu hlow hhigh hprod hp hq hr hpass
-  refine ⟨fun _ ↦ ?_, hlower⟩
   let X := (0.270061275890754 : ℝ) * Real.log n ^ 2
-  rcases lt_or_ge (Real.log X) 28.251 with hs | hs
-  · exact harch hs
-  exact refined_mid_arch_of_gamma hn ho hu hprod hp hq hr rfl
-    ((by norm_num only : (0 : ℝ) < 245354).trans_le hlow) (by norm_num only) hs hpass
-    (refined_mid_gamma_le hs refined_correlation_decay)
+  have hL' : 0 < Real.log n := (by norm_num only : (0 : ℝ) < 245354).trans_le hlow
+  have hX : 0 < X := mul_pos (by norm_num only) (sq_pos_of_pos hL')
+  refine ⟨fun _ ↦ ?_, fun _ ↦ ?_⟩
+  · rcases lt_or_ge (Real.log X) 28.251 with hs | hs
+    · exact harch hs
+    exact refined_mid_arch_of_gamma hn ho hu hprod hp hq hr rfl
+      hL' (by norm_num only) hs hpass (refined_mid_gamma_le hs refined_correlation_decay)
+  · rcases lt_or_ge (Real.log X) (50 + 155 / 10 ^ 8) with hs | hs
+    · exact hlower hs
+    exact refined_prime_lower_at_support hGRH.riemann hn ho hu hprod hp hq hr hX hs hpass
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
