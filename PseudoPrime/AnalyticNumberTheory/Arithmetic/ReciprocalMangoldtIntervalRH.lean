@@ -262,6 +262,62 @@ private theorem reciprocal_log_integral_error (hRH : RiemannHypothesis)
   refine (intervalIntegral.abs_integral_le_integral_abs hab).trans (hmono.trans_eq ?_)
   rw [intervalIntegral.integral_div, reciprocal_log_decay_integral ha hab]
 
+/-- The error of a reciprocal Mangoldt interval, centered at the exact
+left Chebyshev boundary term. The right endpoint is retained in the
+integrated logarithmic error rather than discarded. -/
+public theorem reciprocal_mangoldt_left_centered (hRH : RiemannHypothesis)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hlog : 8 ≤ Real.log a) :
+    |(∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n / (n : ℝ)) -
+        (Real.log b - Real.log a) + (Chebyshev.psi a - a) / a| ≤
+      ((2 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2) -
+        (Real.log b ^ 2 + 8 * Real.log b + 16) * Real.exp (-Real.log b / 2)) /
+        (8 * Real.pi) := by
+  have hb := ha.trans_le hab
+  have hid := mangoldt_centered_abel_interval ha.le hab (f := fun t : ℝ ↦ t⁻¹)
+    (fun t ht ↦ (hasDerivAt_inv (ha.trans_le ht.1).ne').differentiableAt)
+    (reciprocal_deriv_integrable ha)
+  rw [integral_inv_of_pos ha hb, Real.log_div hb.ne' ha.ne'] at hid
+  simp only [← div_eq_mul_inv] at hid
+  have hr : |(Chebyshev.psi b - b) / b| ≤ reciprocalLogDecay b / (8 * Real.pi) := by
+    rw [abs_div, abs_of_pos hb]
+    exact reciprocal_log_relative_error hRH hb (hlog.trans (Real.log_le_log ha hab))
+  have hE := reciprocal_log_integral_error hRH ha hab hlog
+  have hsum := abs_le.mp hE
+  have hend := abs_le.mp hr
+  calc
+    _ ≤ reciprocalLogDecay b / (8 * Real.pi) +
+        (reciprocalLogTail a - reciprocalLogTail b) / (8 * Real.pi) := by
+      rw [abs_le]
+      constructor <;> linarith only [hid, hsum.1, hsum.2, hend.1, hend.2]
+    _ = _ := by unfold reciprocalLogDecay reciprocalLogTail; ring
+
+/-- Under RH, the reciprocal Mangoldt sum differs from the logarithmic length
+by at most the integrated error and both Chebyshev boundary errors. This form
+retains their dependence on both endpoints. -/
+public theorem reciprocal_mangoldt_interval_sharp (hRH : RiemannHypothesis)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hlog : 8 ≤ Real.log a) :
+    |(∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n / (n : ℝ)) -
+        (Real.log b - Real.log a)| ≤
+      ((3 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2) -
+        (Real.log b ^ 2 + 8 * Real.log b + 16) * Real.exp (-Real.log b / 2)) /
+        (8 * Real.pi) := by
+  have h := abs_le.mp (reciprocal_mangoldt_left_centered hRH ha hab hlog)
+  have hleft : |(Chebyshev.psi a - a) / a| ≤ reciprocalLogDecay a / (8 * Real.pi) := by
+    rw [abs_div, abs_of_pos ha]
+    exact reciprocal_log_relative_error hRH ha hlog
+  have he := abs_le.mp hleft
+  have heq :
+      ((3 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2) -
+        (Real.log b ^ 2 + 8 * Real.log b + 16) * Real.exp (-Real.log b / 2)) /
+        (8 * Real.pi) =
+      ((2 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2) -
+        (Real.log b ^ 2 + 8 * Real.log b + 16) * Real.exp (-Real.log b / 2)) /
+        (8 * Real.pi) + reciprocalLogDecay a / (8 * Real.pi) := by
+    unfold reciprocalLogDecay
+    ring
+  rw [heq, abs_le]
+  constructor <;> linarith only [h.1, h.2, he.1, he.2]
+
 /-- Under RH and with log a at least 8, the reciprocal Mangoldt interval
 has the stated lower bound relative to its logarithmic length. The
 integrated logarithmic error absorbs the upper endpoint error. -/
@@ -270,37 +326,13 @@ public theorem reciprocal_mangoldt_interval_lower (hRH : RiemannHypothesis)
     Real.log b - Real.log a -
         ((3 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2)) / (8 * Real.pi) ≤
       ∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n / (n : ℝ) := by
-  have hb := ha.trans_le hab
-  have hid := mangoldt_centered_abel_interval ha.le hab (f := fun t : ℝ ↦ t⁻¹)
-    (fun t ht ↦ ((hasDerivAt_inv (ha.trans_le ht.1).ne')).differentiableAt)
-    (reciprocal_deriv_integrable ha)
-  rw [integral_inv_of_pos ha hb, Real.log_div hb.ne' ha.ne'] at hid
-  simp only [← div_eq_mul_inv] at hid
-  have ha' : |(Chebyshev.psi a - a) / a| ≤ reciprocalLogDecay a / (8 * Real.pi) := by
-    rw [abs_div, abs_of_pos ha]
-    exact reciprocal_log_relative_error hRH ha hlog
-  have hb' : |(Chebyshev.psi b - b) / b| ≤ reciprocalLogDecay b / (8 * Real.pi) := by
-    rw [abs_div, abs_of_pos hb]
-    exact reciprocal_log_relative_error hRH hb (hlog.trans (Real.log_le_log ha hab))
-  have haψ := (abs_le.mp ha').2
-  have hbψ := (abs_le.mp hb').1
-  have hE := (abs_le.mp (reciprocal_log_integral_error hRH ha hab hlog)).2
-  have hdom : reciprocalLogDecay b ≤ reciprocalLogTail b := by
-    unfold reciprocalLogDecay reciprocalLogTail
-    apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
-    have hlogb := hlog.trans (Real.log_le_log ha hab)
-    nlinarith only [hlogb, sq_nonneg (Real.log b)]
-  have hdom' : reciprocalLogDecay b / (8 * Real.pi) ≤ reciprocalLogTail b / (8 * Real.pi) :=
-    div_le_div_of_nonneg_right hdom (mul_nonneg (by norm_num only) Real.pi_pos.le)
-  unfold reciprocalLogDecay at haψ
-  unfold reciprocalLogTail at hE hdom'
-  rw [sub_div] at hE
-  have heq : ((3 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2)) /
-      (8 * Real.pi) =
-      (Real.log a ^ 2 * Real.exp (-Real.log a / 2)) / (8 * Real.pi) +
-        ((2 * Real.log a ^ 2 + 8 * Real.log a + 16) * Real.exp (-Real.log a / 2)) /
-          (8 * Real.pi) := by ring
-  rw [heq]
-  linarith only [hid, haψ, hbψ, hE, hdom']
+  have h := (abs_le.mp (reciprocal_mangoldt_interval_sharp hRH ha hab hlog)).1
+  have hnonneg : 0 ≤
+      (Real.log b ^ 2 + 8 * Real.log b + 16) * Real.exp (-Real.log b / 2) / (8 * Real.pi) := by
+    have hb := hlog.trans (Real.log_le_log ha hab)
+    exact div_nonneg (mul_nonneg (by nlinarith only [hb, sq_nonneg (Real.log b)])
+      (Real.exp_pos _).le) (mul_nonneg (by norm_num only) Real.pi_pos.le)
+  rw [sub_div] at h
+  linarith only [h, hnonneg]
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
