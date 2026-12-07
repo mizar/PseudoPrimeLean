@@ -19,24 +19,17 @@ noncomputable def splinePairedArithmetic (a : ℕ → ℂ) (f : ℝ → ℝ) : �
   ∑' n : ℕ, (a (n+1) + star (a (n+1))) *
     (f (Real.log (n+1)) : ℂ) / (Real.sqrt (n+1) : ℂ)
 
-/-- The real part of a paired Dirichlet arithmetic sum is twice the
-unshifted Mangoldt sum weighted by the character's real part. -/
-theorem spline_dirichlet_arithmetic_re {q : ℕ} (χ : DirichletCharacter ℂ q)
-    {f : ℝ → ℝ} {R : ℝ} (hR : ∀ x, R < |x| → f x = 0) :
+/-- For an absolutely summable real Mangoldt weight, the real part of
+the paired Dirichlet arithmetic sum is twice the unshifted sum. -/
+theorem spline_dirichlet_arithmetic_re_summable {q : ℕ} (χ : DirichletCharacter ℂ q)
+    {f : ℝ → ℝ} (hF : Summable (fun m : ℕ ↦
+      (ArithmeticFunction.vonMangoldt m / Real.sqrt m) * ((χ m).re * f (Real.log m)))) :
     (splinePairedArithmetic (fun m ↦ χ m * (ArithmeticFunction.vonMangoldt m : ℂ)) f).re =
       2*(∑' m : ℕ, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
         ((χ m).re*f (Real.log m))) := by
   let F (m : ℕ) : ℝ := (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
     ((χ m).re*f (Real.log m))
-  have hF : Summable F := by
-    obtain ⟨N,hN⟩ := exists_nat_gt (Real.exp R)
-    apply summable_of_ne_finset_zero (s := Finset.range N)
-    intro m hm
-    have hExp : Real.exp R < (m : ℝ) := hN.trans_le
-      (Nat.cast_le.mpr (le_of_not_gt fun h ↦ hm (Finset.mem_range.mpr h)))
-    have hLog : R < Real.log m := by
-      simpa only [Real.log_exp] using Real.log_lt_log (Real.exp_pos _) hExp
-    simp only [F, hR _ (hLog.trans_le (le_abs_self _)), mul_zero]
+  change Summable F at hF
   have h0 : F 0 = 0 := by
     simp only [F, Nat.cast_zero, Real.sqrt_zero, div_zero, zero_mul]
   have hShift : ∑' m : ℕ, F (m+1) = ∑' m : ℕ, F m := by
@@ -61,6 +54,23 @@ theorem spline_dirichlet_arithmetic_re {q : ℕ} (χ : DirichletCharacter ℂ q)
     simp only [Nat.cast_add, Nat.cast_one]
     ring
   rw [hEq, ← Complex.ofReal_tsum, Complex.ofReal_re, tsum_mul_left, hShift]
+
+/-- The real part of a paired Dirichlet arithmetic sum is twice the
+unshifted Mangoldt sum weighted by the character's real part. -/
+theorem spline_dirichlet_arithmetic_re {q : ℕ} (χ : DirichletCharacter ℂ q)
+    {f : ℝ → ℝ} {R : ℝ} (hR : ∀ x, R < |x| → f x = 0) :
+    (splinePairedArithmetic (fun m ↦ χ m * (ArithmeticFunction.vonMangoldt m : ℂ)) f).re =
+      2*(∑' m : ℕ, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
+        ((χ m).re*f (Real.log m))) := by
+  apply spline_dirichlet_arithmetic_re_summable
+  obtain ⟨N,hN⟩ := exists_nat_gt (Real.exp R)
+  apply summable_of_ne_finset_zero (s := Finset.range N)
+  intro m hm
+  have hExp : Real.exp R < (m : ℝ) := hN.trans_le
+    (Nat.cast_le.mpr (le_of_not_gt fun h ↦ hm (Finset.mem_range.mpr h)))
+  have hLog : R < Real.log m := by
+    simpa only [Real.log_exp] using Real.log_lt_log (Real.exp_pos _) hExp
+  simp only [hR _ (hLog.trans_le (le_abs_self _)), mul_zero]
 
 /-- Average the three paired arithmetic terms at their original moduli.
 A common finite logarithmic support justifies addition of the three sums. -/

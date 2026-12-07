@@ -19,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The convolution density on the whole line, zero below the origin.
 The closed polynomial formula is used only on its original support. -/
-noncomputable def pairSupportedDensity (v : ℝ) : ℝ :=
+@[expose] noncomputable def pairSupportedDensity (v : ℝ) : ℝ :=
   if 0 ≤ v then pairKernelDensity v else 0
 
 /-- The supported density agrees with convolution on the real line. -/
@@ -31,7 +31,7 @@ theorem pair_supported_density_eq_conv (v : ℝ) :
 
 /-- The two shifted convolution terms of the even test are the direct
 and reflected contributions in the single-pair explicit formula. -/
-noncomputable def pairSignedTest (S y : ℝ) : ℝ :=
+@[expose] noncomputable def pairSignedTest (S y : ℝ) : ℝ :=
   (pairSupportedDensity (S + y) + pairSupportedDensity (S - y)) / 2
 
 private theorem pair_signed_test_eq (S : ℝ) :
