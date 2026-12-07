@@ -8,7 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK141ResidualEndpoints
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK156ResidualRange
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltTriple
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltWitness
 
 /-! # Direct middle witnesses for uniform Korselt triples -/

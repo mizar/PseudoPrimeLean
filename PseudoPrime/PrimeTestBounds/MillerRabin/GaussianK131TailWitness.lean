@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Witness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131TailPartition
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterion
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EulerTail
 
@@ -391,7 +393,7 @@ theorem witness_269866_to42411 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pri
     unfold gaussianK131TailScale
     exact affine_radius_sq_le_269866 (by linarith only [hL.1]) (by linarith only [hU])
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, prime bases through the coefficient 0.269866 cutoff

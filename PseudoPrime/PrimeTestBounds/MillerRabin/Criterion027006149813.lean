@@ -7,6 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186CheckedBudget
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterion
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 
 /-! # Refined quadratic prime-base criteria near 0.2700615 -/
 
@@ -36,7 +38,7 @@ theorem witness_027006149813 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime
               (lt_of_not_ge hf).le).mono
           hfarScale
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, testing prime bases through the quadratic cutoff with

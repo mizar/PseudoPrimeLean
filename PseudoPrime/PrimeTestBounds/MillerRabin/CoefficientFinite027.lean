@@ -13,6 +13,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseMass
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseErrors
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027SignedPrefix
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027TailFloor
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalMangoldtIntervalRH
 import PseudoPrime.Analysis.GammaExpRationalBounds
 import PseudoPrime.Analysis.LogTaylorBounds
@@ -1021,7 +1022,7 @@ public theorem witness_027_to300000_of_balance {n : ℕ} (hn : 1 < n) (ho : Odd 
       linarith only [hgap, hUpper, hLower, hBudget, hLead]
     exact hw.mono (le_max_right _ _)
   · exact
-      (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+      (quarter_nonuniform_witness hn ho hc hu hGRH).mono
         (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

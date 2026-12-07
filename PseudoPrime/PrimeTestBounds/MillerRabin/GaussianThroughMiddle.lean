@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleWitness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131TailWitness
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterion
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 
 /-! # Gaussian uniform witnesses through the direct middle range -/
 
@@ -58,7 +60,7 @@ theorem witness_269866_to59182 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pri
             (by norm_num only : (0 : ℝ) ≤ 21.425) (by norm_num only))
     exact hw.mono ((k141_shifted_sq_le_269866 hL.1 hU).trans (le_max_right _ _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, testing prime bases through max(2, 0.269866 (log n)²) characterizes
@@ -115,7 +117,7 @@ theorem witness_269866_to59637 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pri
     have hb := k141_shifted_gain_sq_le_269866 (lt_of_not_ge hlo).le hU
     exact hw.mono (hb.trans (le_max_right _ _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, testing prime bases through max(2, 0.269866 (log n)²) characterizes
@@ -165,7 +167,7 @@ theorem witness_269999_to145000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, coefficient 0.269999 characterizes the odd primes greater
@@ -226,7 +228,7 @@ theorem witness_269999_to179000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.269999 characterizes odd primes greater
@@ -273,7 +275,7 @@ theorem witness_269999_to192250 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.269999 characterizes odd primes greater
@@ -337,7 +339,7 @@ theorem witness_269999_to194400 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.269999 characterizes odd primes greater
@@ -385,7 +387,7 @@ theorem witness_269999_to211700 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.269999 characterizes odd primes greater
@@ -433,7 +435,7 @@ theorem witness_269999_to228800 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- The last K141 cell extends the coefficient 0.269999
@@ -465,7 +467,7 @@ theorem witness_269999_to239800 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.269999 characterizes odd primes greater
@@ -512,7 +514,7 @@ theorem witness_269999_to240125 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.269999 characterizes odd primes greater
@@ -559,7 +561,7 @@ theorem witness_269999_to240900 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.269999 characterizes odd primes greater
@@ -609,7 +611,7 @@ theorem witness_2699999_to243300 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.P
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.2699999 characterizes odd primes greater
@@ -659,7 +661,7 @@ theorem witness_2699999999_to243720 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.2699999999 characterizes odd primes greater
@@ -707,7 +709,7 @@ theorem witness_2699999999_to243900 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.2699999999 characterizes odd primes greater
@@ -754,7 +756,7 @@ theorem witness_2699999999_to244340 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.2699999999 characterizes odd primes greater
@@ -801,7 +803,7 @@ theorem witness_2699999999_to245354 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH, the coefficient 0.2699999999 characterizes odd primes greater
@@ -871,7 +873,7 @@ theorem witness_27006149813_to7000000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : 
         (by
           rw [mul_pow]; exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _))
   exact
-    (quarter_witness_to663 hn ho hc hGRH (Or.inr hu)).mono
+    (quarter_nonuniform_witness hn ho hc hu hGRH).mono
       (max_le_max_left _ (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)))
 
 /-- Under GRH the coefficient 0.27006149813 characterizes odd primes greater

@@ -137,16 +137,19 @@ private theorem quarter_large_mass : QuarterMassBand 109893 1202610 0 1631848029
     norm_num only [Int.cast_add, Int.cast_ofNat] at hpr ⊢
     linarith only [hpr, quarter_extra_mass_upper]
 
-/-- The certified mass and prefix margins give a strict quarter-square
-witness for UKT inputs in the extension from logarithm 663 to 679.082. -/
+/-- Under GRH, an odd UKT input greater than one with log in `[663, 679.082]`
+has a rejecting prime at most the quarter-square cutoff. The certified
+mass and prefix margins supply a strict witness, which is weakened here
+for the interval join. -/
 private theorem quarter_stair_ukt_679082 {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hlower : 663 ≤ Real.log n) (hL : Real.log n ≤ 679.082) :
-    ∃ p : ℕ, p.Prime ∧ (p : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
-      ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  exact quarter_stair_ukt_witness_of_bands hn ho hu hGRH hlower hL (by decide) (by decide)
-    quarter_low_mass quarter_large_mass
+    HasRejectingPrime n ((1 / 4 : ℝ) * Real.log n ^ 2) := by
+  obtain ⟨p, hp, hb, hfail⟩ :=
+    quarter_stair_ukt_witness_of_bands hn ho hu hGRH hlower hL (by decide) (by decide)
+      quarter_low_mass quarter_large_mass
+  exact ⟨p, hp, hb.le, hfail⟩
 
 /-- Join the existing UKT intervals to the certified staircase at logarithm
 663, yielding a quarter-square witness through 679.082 for UKT composites. -/
@@ -155,8 +158,7 @@ public theorem quarter_ukt_witness_to679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) 
     (hln : Real.log n ≤ 679.082) : HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
   by_cases h : Real.log n ≤ 663
   · exact quarter_ukt_witness_to663 hn ho hnp hu hGRH h
-  obtain ⟨p, hp, hb, hfail⟩ := quarter_stair_ukt_679082 hn ho hu hGRH (le_of_not_ge h) hln
-  exact ⟨p, hp, hb.le.trans (le_max_right _ _), hfail⟩
+  exact (quarter_stair_ukt_679082 hn ho hu hGRH (le_of_not_ge h) hln).mono (le_max_right _ _)
 
 /-- Under GRH, every odd composite greater than one with logarithm at most
 679.082 has a rejecting prime base through the quarter-square cutoff or
