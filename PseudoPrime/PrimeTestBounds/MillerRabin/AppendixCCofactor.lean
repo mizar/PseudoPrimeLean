@@ -61,7 +61,7 @@ theorem korselt_log_pair_lt {p q r : ℕ} (hp : 1 < p) (hpq : p < q) (hqr : q < 
 
 /-- The unnormalized error from the two single-pair estimates. The
 prime-side term keeps the actual squared logarithmic cutoff. -/
-noncomputable def pairKernelError (c L : ℝ) : ℝ :=
+@[expose] noncomputable def pairKernelError (c L : ℝ) : ℝ :=
   50000000000 + 6000000000 * (Real.log (c * L ^ 2) + 219 / 200) ^ 2 / (8 * Real.pi)
 
 private def pairCofactorTaylor (t : ℚ) : ℚ :=
@@ -214,6 +214,13 @@ private theorem pair_cutoff_checked : ∀ i : Fin 4,
         2 * 1.146099189168735 * pairSqrtFloor i := by
   decide +kernel
 
+/-- All published coefficients are at least one quarter, so the analytic
+support begins above the common height threshold. -/
+theorem pair_cutoff_ge_quarter (i : Fin 4) :
+    (1 : ℝ) / 4 ≤ ((pairCounterexampleCutoff i).1 : ℝ) := by
+  simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
+    (Rat.cast_le (K := ℝ)).mpr (pair_cutoff_checked i).1
+
 /-- Each published cofactor exponent follows from the combined analytic
 single-pair estimate at its corresponding cutoff. The four arithmetic
 comparisons and the uniform height bound are part of the proof. -/
@@ -225,12 +232,10 @@ theorem pair_cofactor_cutoff {n p q r : ℕ} (hn : n = p * q * r) (hp : 1 < p)
         (pairKernelMass : ℝ) * Real.log ((p : ℝ) * q) + pairKernelError c (Real.log n)) :
     (n : ℝ) ^ ((pairCounterexampleCutoff i).2 : ℝ) <
       (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
-  obtain ⟨hc, hu, hs, he⟩ := pair_cutoff_checked i
-  have hc' : (1 : ℝ) / 4 ≤ ((pairCounterexampleCutoff i).1 : ℝ) := by
-    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr hc
+  obtain ⟨_, hu, hs, he⟩ := pair_cutoff_checked i
   have hu' : ((pairCounterexampleCutoff i).1 : ℝ) ≤ 0.2700613 := by
     simpa only [Rat.cast_ofScientific] using (Rat.cast_le (K := ℝ)).mpr hu
-  apply pair_cofactor_of_estimate hn hp hpq hqr hr hdiv hc' hu' hL _ hPair
+  apply pair_cofactor_of_estimate hn hp hpq hqr hr hdiv (pair_cutoff_ge_quarter i) hu' hL _ hPair
   have hsq : ((pairSqrtFloor i : ℚ) : ℝ) ^ 2 ≤ ((pairCounterexampleCutoff i).1 : ℝ) := by
     exact_mod_cast hs
   have hroot := Real.le_sqrt_of_sq_le hsq

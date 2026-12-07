@@ -11,6 +11,7 @@ import PseudoPrime.Analysis.BernsteinIntegral
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 
 /-! # Integrals of the Appendix C single-pair kernel -/
 
@@ -279,6 +280,15 @@ private theorem pair_weighted_density (v : ℝ) :
   rw [pow_add]
   ring
 
+/-- The convolution remains integrable on the positive half-line after
+multiplication by the extra exponential factor in the signed moment. -/
+theorem pair_weighted_density_integrable :
+    MeasureTheory.IntegrableOn
+      (fun v ↦ Real.exp (-(1 / 2 : ℝ) * v) * pairKernelDensity v) (Set.Ioi 0) := by
+  simp only [pair_weighted_density, MeasureTheory.IntegrableOn]
+  exact MeasureTheory.integrable_finsetSum _ (fun k _ ↦
+    (Analysis.exponential_moment_integrable (by norm_num only) (k + 3)).const_mul _)
+
 private theorem pair_weighted_integral {t : ℝ} (ht : 0 ≤ t) :
     (∫ v in Set.Ioi t, Real.exp (-(1 / 2 : ℝ) * v) * pairKernelDensity v) =
       ∑ k ∈ Finset.range 17, ((pairKernelConv k : ℝ) / ((k + 3).factorial : ℝ)) *
@@ -530,7 +540,7 @@ theorem pair_kernel_weight_variation :
 
 /-- The unsigned convolution weight for partial summation in the prime
 variable. On the interval of use, `0 < t ≤ exp S`, its argument is nonnegative. -/
-noncomputable def pairPrimeWeight (S t : ℝ) : ℝ :=
+@[expose] noncomputable def pairPrimeWeight (S t : ℝ) : ℝ :=
   t ^ (-(1 / 2 : ℝ)) * pairKernelDensity (S - Real.log t)
 
 /-- Differentiate the prime-variable weight at a positive argument. -/
@@ -552,7 +562,7 @@ theorem pair_prime_weight_deriv {S t : ℝ} (ht : 0 < t) :
   ring
 
 private theorem pair_weight_deriv_continuous :
-    Continuous (fun v ↦ |deriv pairKernelDensity v + pairKernelDensity v / 2|) := by
+    Continuous (fun v ↦ deriv pairKernelDensity v + pairKernelDensity v / 2) := by
   simp only [pair_weight_deriv_eq, pairMomentSum, normalizedExpMoment]
   fun_prop
 
@@ -570,7 +580,7 @@ theorem pair_prime_weight_variation {S a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
   have hsub : (∫ t : ℝ in a..b, g (S - Real.log t) * t⁻¹) =
       ∫ u : ℝ in Real.log a..Real.log b, g (S - u) := by
     have hc : Continuous (fun u ↦ g (S - u)) :=
-      pair_weight_deriv_continuous.comp (continuous_const.sub continuous_id)
+      pair_weight_deriv_continuous.abs.comp (continuous_const.sub continuous_id)
     exact intervalIntegral.integral_comp_mul_deriv
       (fun t ht ↦ Real.hasDerivAt_log (hpos t ht).ne')
       (fun t ht ↦ (continuousAt_inv₀ (hpos t ht).ne').continuousWithinAt) hc
@@ -622,5 +632,60 @@ theorem pair_prime_signed_weight_le {X t χ : ℝ} (hX : 0 < X) (ht : 0 < t)
       exact add_le_add (Real.log_le_log hX (lt_of_not_ge hcut).le) le_rfl
     exact mul_le_mul_of_nonneg_right hχ (mul_nonneg (Real.rpow_nonneg ht.le _)
       (pair_kernel_density_nonneg ⟨sub_nonneg.mpr hl, hu⟩))
+
+/-- The derivative of the prime weight is continuous throughout the
+positive axis, where the logarithm and reciprocal power are smooth. -/
+theorem pair_prime_weight_deriv_cont {S : ℝ} :
+    ContinuousOn (deriv (pairPrimeWeight S)) (Set.Ioi 0) := by
+  intro t ht
+  let g (v : ℝ) := deriv pairKernelDensity v + pairKernelDensity v / 2
+  have hg : Continuous g := pair_weight_deriv_continuous
+  have hl : ContinuousAt (fun x : ℝ ↦ S - Real.log x) t :=
+    continuousAt_const.sub (Real.continuousAt_log (ne_of_gt ht))
+  have hr : ContinuousAt (fun x : ℝ ↦ -(x ^ (-(3 / 2 : ℝ)))) t :=
+    ((continuousAt_id (x := t)).rpow_const (Or.inl (ne_of_gt ht))).neg
+  refine ((hr.mul (hg.continuousAt.comp hl)).continuousWithinAt).congr ?_ ?_
+  · exact fun x hx ↦ (pair_prime_weight_deriv hx).deriv
+  · exact (pair_prime_weight_deriv ht).deriv
+
+/-- At the upper endpoint of the support the convolution weight vanishes. -/
+theorem pair_prime_weight_exp (S : ℝ) : pairPrimeWeight S (Real.exp S) = 0 := by
+  simp only [pairPrimeWeight, Real.log_exp, sub_self, pairKernelDensity,
+    zero_pow (by decide : 3 ≠ 0), mul_zero, zero_mul]
+
+/-- The absolute convolution is at most the square mass on the positive
+half-line. Apply the two-square inequality and reflect the second
+summand in the integration interval. -/
+theorem pair_kernel_density_abs_le {v : ℝ} (hv : 0 ≤ v) :
+    |pairKernelDensity v| ≤ (pairKernelMass : ℝ) := by
+  have hq : Continuous pairKernel := by
+    unfold pairKernel
+    fun_prop
+  have hf : Continuous (fun x ↦ pairKernel x * pairKernel (v - x)) :=
+    hq.mul (hq.comp (continuous_const.sub continuous_id))
+  have hsq : Continuous (fun x ↦ pairKernel x ^ 2) := hq.pow 2
+  have hr : Continuous (fun x ↦ pairKernel (v - x) ^ 2) :=
+    hsq.comp (continuous_const.sub continuous_id)
+  rw [← pair_kernel_convolution]
+  calc
+    _ ≤ ∫ x : ℝ in 0..v, |pairKernel x * pairKernel (v - x)| := by
+      simpa only [Real.norm_eq_abs] using intervalIntegral.norm_integral_le_integral_norm
+        (f := fun x ↦ pairKernel x * pairKernel (v - x)) (μ := MeasureTheory.volume) hv
+    _ ≤ ∫ x : ℝ in 0..v, (pairKernel x ^ 2 + pairKernel (v - x) ^ 2) / 2 := by
+      refine intervalIntegral.integral_mono_on hv (hf.abs.intervalIntegrable _ _)
+        ((hsq.add hr).div_const 2 |>.intervalIntegrable _ _) fun x _ ↦ ?_
+      rw [abs_mul]
+      nlinarith only [sq_nonneg (|pairKernel x| - |pairKernel (v - x)|),
+        sq_abs (pairKernel x), sq_abs (pairKernel (v - x))]
+    _ = ∫ x : ℝ in 0..v, pairKernel x ^ 2 := by
+      rw [intervalIntegral.integral_div, intervalIntegral.integral_add
+        (hsq.intervalIntegrable _ _) (hr.intervalIntegrable _ _)]
+      rw [intervalIntegral.integral_comp_sub_left (fun x ↦ pairKernel x ^ 2) v, sub_self, sub_zero]
+      ring
+    _ ≤ _ := by
+      rw [← pair_kernel_sq_integral, intervalIntegral.integral_of_le hv]
+      exact MeasureTheory.setIntegral_mono_set pair_kernel_sq_integrable
+        (Filter.Eventually.of_forall fun x ↦ sq_nonneg (pairKernel x))
+        (Filter.Eventually.of_forall fun _ hx ↦ hx.1)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
