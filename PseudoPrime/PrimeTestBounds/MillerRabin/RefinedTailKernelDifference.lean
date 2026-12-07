@@ -100,72 +100,77 @@ private theorem refined_decay_antitone {u v : ℝ} (hu : 3.2501 ≤ u) (huv : u 
 
 /-- The weighted integral of a backward tail difference is bounded by the
 mass crossing the lower endpoint and the change in the exponential weight. -/
-private theorem refined_decay_difference_mass {y : ℝ} (hy : 0 ≤ y) (hy' : y ≤ 3) :
-    (∫ z in (3.2501 : ℝ)..25,
+private theorem refined_decay_difference_mass {A B L y : ℝ} (hA : 3.2501 ≤ A) (hAB : A ≤ B)
+    (hL : 0 ≤ L) (hspan : min B 25 - A ≤ L) (hy : 0 ≤ y) :
+    (∫ z in A..B,
       Real.exp (z / 2) * (refinedSplineLinear z - refinedSplineLinear (z + y))) ≤
-      1.6 * (y + 22 * (1 - Real.exp (-y / 2))) := by
-  let a : ℝ := 3.2501
+      1.6 * (y + L * (1 - Real.exp (-y / 2))) := by
   let g (z : ℝ) := Real.exp (z / 2) * refinedSplineLinear z
   have hG : Continuous g := (Real.continuous_exp.comp (continuous_id.div_const _)).mul
     continuous_refined_spline_linear
-  have hle : a + y ≤ 25 := by dsimp only [a]; linarith only [hy']
-  have hg₁ (z : ℝ) (hz : a ≤ z) : g z ≤ 1.6 := by
-    simpa only [g, abs_of_nonneg (refined_mid_decay_nonneg hz), mul_comm] using
-      refined_mid_decay_weighted_le hz
-  have ha₁ : (∫ z in a..a + y, g z) ≤ 1.6 * y := by
-    have ha : a ≤ a + y := le_add_of_nonneg_right hy
-    refine (intervalIntegral.integral_mono_on ha (hG.intervalIntegrable _ _)
-      (continuous_const.intervalIntegrable _ _) (fun z hz ↦ hg₁ z hz.1)).trans_eq ?_
-    rw [intervalIntegral.integral_const, smul_eq_mul, add_sub_cancel_left, mul_comm]
-  have ha₂ : (∫ z in a..25, g z) ≤ 1.6 * 22 := by
-    refine (intervalIntegral.integral_mono_on (by norm_num only [a]) (hG.intervalIntegrable _ _)
-      (continuous_const.intervalIntegrable _ _) (fun z hz ↦ hg₁ z hz.1)).trans ?_
-    rw [intervalIntegral.integral_const, smul_eq_mul]
-    norm_num only [a]
-  have hzero : (∫ z in (25 : ℝ)..25 + y, g z) = 0 := by
+  have hg (z : ℝ) (hz : A ≤ z) : 0 ≤ g z ∧ g z ≤ 1.6 := by
+    have hn := refined_mid_decay_nonneg (hA.trans hz)
+    exact ⟨mul_nonneg (Real.exp_nonneg _) hn, by
+      simpa only [g, abs_of_nonneg hn, mul_comm] using
+        refined_mid_decay_weighted_le (hA.trans hz)⟩
+  have him {a b : ℝ} (ha : A ≤ a) (hab : a ≤ b) : (∫ z in a..b, g z) ≤ 1.6 * (b - a) := by
+    refine (intervalIntegral.integral_mono_on hab (hG.intervalIntegrable _ _)
+      (continuous_const.intervalIntegrable _ _) (fun z hz ↦ (hg z (ha.trans hz.1)).2)).trans_eq ?_
+    rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  have hzero {a b : ℝ} (ha : 25 ≤ a) (hab : a ≤ b) : (∫ z in a..b, g z) = 0 := by
     rw [← intervalIntegral.integral_zero]
     apply intervalIntegral.integral_congr
     intro z hz
-    rw [Set.uIcc_of_le (le_add_of_nonneg_right hy)] at hz
-    simp only [g, refined_spline_linear_zero (Or.inr hz.1), mul_zero]
+    rw [Set.uIcc_of_le hab] at hz
+    simp only [g, refined_spline_linear_zero (Or.inr (ha.trans hz.1)), mul_zero]
+  have ha₁ : (∫ z in A..A + y, g z) ≤ 1.6 * y := by
+    simpa only [add_sub_cancel_left] using him (a := A) le_rfl (le_add_of_nonneg_right hy)
+  have ha₂ : (∫ z in A..B, g z) ≤ 1.6 * L := by
+    rcases le_or_gt 25 A with h | h
+    · rw [hzero h hAB]
+      exact mul_nonneg (by norm_num only) hL
+    rcases le_or_gt B 25 with hb | hb
+    · exact (him le_rfl hAB).trans (mul_le_mul_of_nonneg_left
+        (by simpa only [min_eq_left hb] using hspan) (by norm_num only))
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hG.intervalIntegrable A 25)
+      (hG.intervalIntegrable 25 B), hzero le_rfl hb.le, add_zero]
+    exact (him le_rfl h.le).trans (mul_le_mul_of_nonneg_left
+      (by simpa only [min_eq_right hb.le] using hspan) (by norm_num only))
   have hShift :
-      (∫ z in a..25, Real.exp (z / 2) * refinedSplineLinear (z + y)) =
-      Real.exp (-y / 2) * ∫ z in a + y..25, g z := by
+      (∫ z in A..B, Real.exp (z / 2) * refinedSplineLinear (z + y)) =
+        Real.exp (-y / 2) * ∫ z in A + y..B + y, g z := by
     have h (z : ℝ) : Real.exp (z / 2) * refinedSplineLinear (z + y) =
         Real.exp (-y / 2) * g (z + y) := by
       dsimp only [g]
       rw [← mul_assoc, ← Real.exp_add, show -y / 2 + (z + y) / 2 = z / 2 by ring]
-    simp only [h, intervalIntegral.integral_const_mul]
-    rw [intervalIntegral.integral_comp_add_right]
-    congr 1
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hG.intervalIntegrable (a + y) 25)
-      (hG.intervalIntegrable 25 (25 + y)), hzero, add_zero]
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
-    (hG.intervalIntegrable a (a + y)) (hG.intervalIntegrable (a + y) 25)
+    simp only [h, intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_add_right]
+  have h₁ := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
+    (hG.intervalIntegrable A (A + y)) (hG.intervalIntegrable (A + y) (B + y))
+  have h₂ := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
+    (hG.intervalIntegrable A B) (hG.intervalIntegrable B (B + y))
+  have hb : 0 ≤ (∫ z in B..B + y, g z) :=
+    intervalIntegral.integral_nonneg (le_add_of_nonneg_right hy)
+      (fun z hz ↦ (hg z (hAB.trans hz.1)).1)
+  have hr : (∫ z in A..B, g z) - (∫ z in A..A + y, g z) ≤ (∫ z in A + y..B + y, g z) := by
+    linarith only [h₁, h₂, hb]
   have hpos : 0 ≤ 1 - Real.exp (-y / 2) :=
     sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by linarith only [hy]))
-  have hmass : (∫ z in a..25, g z) -
-      Real.exp (-y / 2) * (∫ z in a + y..25, g z) ≤ 1.6 * (y + 22 * (1 - Real.exp (-y / 2))) := by
-    have hr : (∫ z in a + y..25, g z) =
-        (∫ z in a..25, g z) - (∫ z in a..a + y, g z) := by linarith only [hsplit]
-    rw [hr]
-    have h₁ := mul_le_mul_of_nonneg_left ha₁ (Real.exp_nonneg (-y / 2))
-    have h₂ := mul_le_mul_of_nonneg_left ha₂ hpos
-    have h₃ := mul_le_mul_of_nonneg_left (show Real.exp (-y / 2) ≤ 1 by linarith only [hpos])
-      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1.6) hy)
-    nlinarith only [h₁, h₂, h₃]
   have hC : Continuous (fun z : ℝ ↦ Real.exp (z / 2) * refinedSplineLinear (z + y)) :=
     (Real.continuous_exp.comp (continuous_id.div_const _)).mul
       (continuous_refined_spline_linear.comp (continuous_id.add_const _))
-  change (∫ z in a..25, _) ≤ _
   simp only [mul_sub]
   rw [intervalIntegral.integral_sub (hG.intervalIntegrable _ _) (hC.intervalIntegrable _ _), hShift]
-  simpa only [mul_sub] using hmass
+  have h₃ := mul_le_mul_of_nonneg_left hr (Real.exp_nonneg (-y / 2))
+  have h₄ := mul_le_mul_of_nonneg_left ha₁ (Real.exp_nonneg (-y / 2))
+  have h₅ := mul_le_mul_of_nonneg_left ha₂ hpos
+  have h₆ := mul_le_mul_of_nonneg_left (show Real.exp (-y / 2) ≤ 1 by linarith only [hpos])
+    (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1.6) hy)
+  linarith only [h₃, h₄, h₅, h₆]
 
 /-- The translated kernel at two nearby tail cutoffs is nonincreasing.
 The weighted difference is bounded by the one-dimensional tail difference. -/
 theorem refined_tail_kernel_difference {x y : ℝ} (hx : 28.251 ≤ x)
-    (hy : 0 ≤ y) (hy' : y ≤ 3) :
+    (hy : 0 ≤ y) (_hy' : y ≤ 3) :
     |refinedSplineTranslatedKernel (155 / 10 ^ 8) x -
       refinedSplineTranslatedKernel (155 / 10 ^ 8) (x + y)| ≤
       (2.57 * (y + 22 * (1 - Real.exp (-y / 2)))) * Real.exp (-x / 2) := by
@@ -240,7 +245,9 @@ theorem refined_tail_kernel_difference {x y : ℝ} (hx : 28.251 ≤ x)
     (by norm_num only [a] : a ≤ 25)
     (hqc.intervalIntegrable a 25) ((hgc.const_mul D).intervalIntegrable a 25) hBound
   rw [intervalIntegral.integral_const_mul] at hG
-  have hd := mul_le_mul_of_nonneg_left (refined_decay_difference_mass hy hy')
+  have hd := mul_le_mul_of_nonneg_left
+    (refined_decay_difference_mass (A := a) (B := 25) (L := 22) le_rfl
+      (by norm_num only [a]) (by norm_num only) (by norm_num only [a, min_self]) hy)
     (mul_nonneg (by norm_num only) (Real.exp_nonneg _) : 0 ≤ D)
   have he : Real.exp (e / 2) ≤ 1.001 :=
     (Real.exp_bound_div_one_sub_of_interval (by norm_num only [e])
@@ -253,5 +260,200 @@ theorem refined_tail_kernel_difference {x y : ℝ} (hx : 28.251 ≤ x)
   rw [show -(x - e) / 2 = -x / 2 + e / 2 by ring, Real.exp_add]
   nlinarith only [mul_nonneg (mul_nonneg (Real.exp_nonneg (-x / 2)) hw)
     (sub_nonneg.mpr he), mul_nonneg (Real.exp_nonneg (-x / 2)) hw]
+
+/-- Symmetry expresses the convolution as twice its integral up to the midpoint. -/
+private theorem refined_kernel_half (x : ℝ) (hx : (0 : ℝ) ≤ x - 155 / 10 ^ 8) :
+    refinedSplineTranslatedKernel (155 / 10 ^ 8) x =
+      2 * ∫ v in (-(13 / 4) : ℝ)..(x - 155 / 10 ^ 8) / 2,
+        refinedSplineLinear v * refinedSplineLinear (x - 155 / 10 ^ 8 - v) := by
+  let c : ℝ := x - 155 / 10 ^ 8
+  let l : ℝ := -(13 / 4)
+  let m := c / 2
+  let g (v : ℝ) := refinedSplineLinear v * refinedSplineLinear (c - v)
+  have h₁ : l ≤ m := by dsimp only [l, m, c]; linarith only [hx]
+  have h₂ : m ≤ c - l := by dsimp only [l, m, c]; linarith only [hx]
+  have hg : Continuous g := continuous_refined_spline_linear.mul
+    (continuous_refined_spline_linear.comp (continuous_const.sub continuous_id))
+  have hz (v : ℝ) (hv : v ∉ Set.Icc l (c - l)) : g v = 0 := by
+    rcases not_and_or.mp hv with hl | hr
+    · have h : v ≤ -(13 / 4 : ℝ) := (lt_of_not_ge hl).le
+      rw [← neg_div] at h
+      simp only [g, refined_spline_linear_zero (Or.inl h), zero_mul]
+    · have h : c - v ≤ l := by linarith only [lt_of_not_ge hr]
+      dsimp only [l] at h
+      rw [← neg_div] at h
+      simp only [g, refined_spline_linear_zero (Or.inl h), mul_zero]
+  have hRef : (∫ v in m..c - l, g v) = ∫ v in l..m, g v := by
+    have h := intervalIntegral.integral_comp_sub_left (a := l) (b := m) (f := g) c
+    have hp (v : ℝ) : g (c - v) = g v := by
+      dsimp only [g]
+      rw [show c - (c - v) = v by ring, mul_comm]
+    rw [show c - m = m by dsimp only [m]; ring] at h
+    simpa only [hp] using h.symm
+  change (∫ v : ℝ, g v) = 2 * ∫ v in l..m, g v
+  rw [← MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero hz,
+    MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (h₁.trans h₂),
+    ← intervalIntegral.integral_add_adjacent_intervals (hg.intervalIntegrable l m)
+      (hg.intervalIntegrable m (c - l)), hRef, two_mul]
+
+/-- A band of the half-convolution shares the weighted difference bound
+on the reflected portion of the decay tail. -/
+private theorem refined_kernel_half_band {c a b y L W : ℝ} (hab : a ≤ b)
+    (hdecay : 3.2501 ≤ c - b) (hy : 0 ≤ y) (hL : 0 ≤ L)
+    (hspan : min (c - a) 25 - (c - b) ≤ L) (hW : 0 ≤ W)
+    (hw : ∀ v ∈ Set.Icc a b, |refinedSplineLinear v| * Real.exp (v / 2) ≤ W) :
+    |∫ v in a..b,
+      refinedSplineLinear v * (refinedSplineLinear (c - v) - refinedSplineLinear (c + y - v))| ≤
+      (W * 1.6 * (y + L * (1 - Real.exp (-y / 2)))) * Real.exp (-c / 2) := by
+  let f := refinedSplineLinear
+  let d (v : ℝ) := f v * (f (c - v) - f (c + y - v))
+  let g (z : ℝ) := Real.exp (z / 2) * (f z - f (z + y))
+  let w := W * Real.exp (-c / 2)
+  have hC := continuous_refined_spline_linear
+  have hd : Continuous d := hC.mul ((hC.comp (continuous_const.sub continuous_id)).sub
+    (hC.comp (continuous_const.sub continuous_id)))
+  have hg : Continuous g := (Real.continuous_exp.comp (continuous_id.div_const _)).mul
+    (hC.sub (hC.comp (continuous_id.add_const _)))
+  have hU (v : ℝ) (hv : v ∈ Set.Icc a b) : |d v| ≤ w * g (c - v) := by
+    have hu := hdecay.trans (sub_le_sub_left hv.2 c)
+    have harg : c + y - v = c - v + y := by ring
+    have hn := sub_nonneg.mpr (refined_decay_antitone hu (le_add_of_nonneg_right hy))
+    have hbnd : |f v| ≤ W * Real.exp (-v / 2) := by
+      rw [neg_div, Real.exp_neg, ← div_eq_mul_inv]
+      exact (le_div_iff₀ (Real.exp_pos _)).mpr (hw v hv)
+    dsimp only [d, g]
+    rw [harg, abs_mul, abs_of_nonneg hn]
+    refine (mul_le_mul_of_nonneg_right hbnd hn).trans_eq ?_
+    dsimp only [w]
+    have he : Real.exp (-v / 2) = Real.exp (-c / 2) * Real.exp ((c - v) / 2) := by
+      rw [← Real.exp_add, show -c / 2 + (c - v) / 2 = -v / 2 by ring]
+    rw [he]
+    ring
+  have hgc : Continuous (fun v : ℝ ↦ w * g (c - v)) :=
+    (hg.comp (continuous_const.sub continuous_id)).const_mul _
+  change |∫ v in a..b, d v| ≤ _
+  refine (intervalIntegral.abs_integral_le_integral_abs hab).trans ?_
+  refine (intervalIntegral.integral_mono_on hab (hd.abs.intervalIntegrable a b)
+    (hgc.intervalIntegrable a b) hU).trans ?_
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_sub_left g]
+  refine (mul_le_mul_of_nonneg_left
+    (refined_decay_difference_mass hdecay (sub_le_sub_left hab c) hL hspan hy)
+    (mul_nonneg hW (Real.exp_nonneg _) : 0 ≤ w)).trans_eq ?_
+  ring
+
+/-- At the moving midpoint both arguments lie in the decay tail, so
+the boundary strip is bounded by its length times the product of two heights. -/
+private theorem refined_kernel_midpoint_strip {c y : ℝ} (hc : 27 ≤ c) (hy : 0 ≤ y) :
+    |∫ v in c / 2..(c + y) / 2,
+      refinedSplineLinear v * refinedSplineLinear (c + y - v)| ≤
+      (2.56 * (y / 2)) * Real.exp (-c / 2) := by
+  let f := refinedSplineLinear
+  let g (v : ℝ) := f v * f (c + y - v)
+  let w := 2.56 * Real.exp (-c / 2)
+  have hc' : c / 2 ≤ (c + y) / 2 := by linarith only [hy]
+  have h := continuous_refined_spline_linear
+  have hg : Continuous g := h.mul (h.comp (continuous_const.sub continuous_id))
+  have hU (v : ℝ) (hv : v ∈ Set.Icc (c / 2) ((c + y) / 2)) : |g v| ≤ w := by
+    have h₁ : 3.2501 ≤ v := by linarith only [hv.1, hc]
+    have h₂ : 3.2501 ≤ c + y - v := by linarith only [hv.2, hc, hy]
+    have hb (z : ℝ) (hz : 3.2501 ≤ z) : |f z| ≤ 1.6 * Real.exp (-z / 2) := by
+      rw [neg_div, Real.exp_neg, ← div_eq_mul_inv]
+      exact (le_div_iff₀ (Real.exp_pos _)).mpr (refined_mid_decay_weighted_le hz)
+    rw [show g v = f v * f (c + y - v) from rfl, abs_mul]
+    calc
+      _ ≤ (1.6 * Real.exp (-v / 2)) * (1.6 * Real.exp (-(c + y - v) / 2)) :=
+        mul_le_mul (hb _ h₁) (hb _ h₂) (abs_nonneg _)
+          (mul_nonneg (by norm_num only) (Real.exp_nonneg _))
+      _ = 2.56 * Real.exp (-(c + y) / 2) := by
+        rw [show (1.6 * Real.exp (-v / 2)) * (1.6 * Real.exp (-(c + y - v) / 2)) =
+          2.56 * (Real.exp (-v / 2) * Real.exp (-(c + y - v) / 2)) by ring,
+          ← Real.exp_add, show -v / 2 + -(c + y - v) / 2 = -(c + y) / 2 by ring]
+      _ ≤ w := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith only [hy]))
+        (by norm_num only)
+  change |∫ v in c / 2..(c + y) / 2, g v| ≤ _
+  calc
+    _ ≤ ∫ v in c / 2..(c + y) / 2, |g v| := intervalIntegral.abs_integral_le_integral_abs hc'
+    _ ≤ ∫ _ in c / 2..(c + y) / 2, w := intervalIntegral.integral_mono_on hc'
+      (hg.abs.intervalIntegrable _ _) (continuous_const.intervalIntegrable _ _) hU
+    _ = _ := by
+      rw [intervalIntegral.integral_const, smul_eq_mul,
+        show (c + y) / 2 - c / 2 = y / 2 by ring]
+      dsimp only [w]
+      ring
+
+/-- The translated convolution has a short weighted difference bound
+even when one factor crosses the start of the monotone decay region. -/
+theorem refined_mid_kernel_difference {x y : ℝ} (hx : 27.251 ≤ x) (hy : 0 ≤ y)
+    (hweighted : ∀ v : ℝ, |refinedSplineLinear v| * Real.exp (v / 2) ≤ 2.2) :
+    |refinedSplineTranslatedKernel (155 / 10 ^ 8) x -
+      refinedSplineTranslatedKernel (155 / 10 ^ 8) (x + y)| ≤
+      (15 * y + 69 * (1 - Real.exp (-y / 2))) * Real.exp (-x / 2) := by
+  let e : ℝ := 155 / 10 ^ 8
+  let c := x - e
+  let a : ℝ := 3.2501
+  let l : ℝ := -(13 / 4)
+  let m := c / 2
+  let f := refinedSplineLinear
+  let d (v : ℝ) := f v * (f (c - v) - f (c + y - v))
+  let g (v : ℝ) := f v * f (c + y - v)
+  have hc : 27 ≤ c := by dsimp only [c, e]; linarith only [hx]
+  have hm : a ≤ m := by dsimp only [a, m]; linarith only [hc]
+  have hl : l ≤ a := by norm_num only [l, a]
+  have hda : 3.2501 ≤ c - a := by dsimp only [a]; linarith only [hc]
+  have hdm : 3.2501 ≤ c - m := by dsimp only [m]; linarith only [hc]
+  have hs₁ : min (c - l) 25 - (c - a) ≤ 1 := by
+    have h := min_le_right (c - l) (25 : ℝ)
+    dsimp only [c, e, a] at h ⊢
+    linarith only [hx, h]
+  have hs₂ : min (c - a) 25 - (c - m) ≤ 12 := by
+    have h := min_le_right (c - a) (25 : ℝ)
+    dsimp only [m, c, e] at h ⊢
+    linarith only [hx, h]
+  have hLow := refined_kernel_half_band hl hda hy (by norm_num only : (0 : ℝ) ≤ 1) hs₁
+    (by norm_num only : (0 : ℝ) ≤ 2.2) (fun v _ ↦ hweighted v)
+  have hHigh := refined_kernel_half_band hm hdm hy (by norm_num only : (0 : ℝ) ≤ 12) hs₂
+    (by norm_num only : (0 : ℝ) ≤ 1.6) (fun _ hv ↦ refined_mid_decay_weighted_le hv.1)
+  have hd : Continuous d := continuous_refined_spline_linear.mul
+    ((continuous_refined_spline_linear.comp (continuous_const.sub continuous_id)).sub
+      (continuous_refined_spline_linear.comp (continuous_const.sub continuous_id)))
+  have hg : Continuous g := continuous_refined_spline_linear.mul
+    (continuous_refined_spline_linear.comp (continuous_const.sub continuous_id))
+  have hf : Continuous (fun v ↦ f v * f (c - v)) := continuous_refined_spline_linear.mul
+    (continuous_refined_spline_linear.comp (continuous_const.sub continuous_id))
+  have hHalf :
+      refinedSplineTranslatedKernel e x - refinedSplineTranslatedKernel e (x + y) =
+        2 * ((∫ v in l..a, d v) + (∫ v in a..m, d v) - ∫ v in m..(c + y) / 2, g v) := by
+    rw [refined_kernel_half x (by linarith only [hc] : 0 ≤ c),
+      refined_kernel_half (x + y) (by dsimp only [c, e] at hc; linarith only [hc, hy])]
+    rw [show x + y - e = c + y by dsimp only [c, e]; ring]
+    change 2 * (∫ v in l..m, f v * f (c - v)) - 2 * (∫ v in l..(c + y) / 2, g v) = _
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hg.intervalIntegrable l m)
+        (hg.intervalIntegrable m ((c + y) / 2)),
+      intervalIntegral.integral_add_adjacent_intervals (hd.intervalIntegrable l a)
+        (hd.intervalIntegrable a m)]
+    have hD (v : ℝ) : d v = f v * f (c - v) - g v := mul_sub _ _ _
+    rw [show (∫ v in l..m, d v) = ∫ v in l..m, (f v * f (c - v) - g v) by simp only [hD],
+      intervalIntegral.integral_sub (hf.intervalIntegrable l m) (hg.intervalIntegrable l m)]
+    ring
+  rw [hHalf, abs_mul, abs_of_nonneg (zero_le_two : (0 : ℝ) ≤ 2)]
+  have hStrip := refined_kernel_midpoint_strip hc hy
+  have hTri := (abs_sub ((∫ v in l..a, d v) + ∫ v in a..m, d v)
+    (∫ v in m..(c + y) / 2, g v)).trans
+    (add_le_add (abs_add_le (∫ v in l..a, d v) (∫ v in a..m, d v)) le_rfl)
+  refine (mul_le_mul_of_nonneg_left hTri zero_le_two).trans ?_
+  have hd₀ : 0 ≤ 1 - Real.exp (-y / 2) :=
+    sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by linarith only [hy]))
+  have he : Real.exp (e / 2) ≤ 1.001 :=
+    (Real.exp_bound_div_one_sub_of_interval (by norm_num only [e])
+      (by norm_num only [e])).trans (by norm_num only [e])
+  change |∫ v in l..a, d v| ≤ _ at hLow
+  change |∫ v in a..m, d v| ≤ _ at hHigh
+  change |∫ v in m..(c + y) / 2, g v| ≤ _ at hStrip
+  refine (mul_le_mul_of_nonneg_left (add_le_add (add_le_add hLow hHigh) hStrip)
+    zero_le_two).trans ?_
+  rw [show -c / 2 = -x / 2 + e / 2 by dsimp only [c]; ring, Real.exp_add]
+  nlinarith only [mul_nonneg (mul_nonneg (Real.exp_nonneg (-x / 2)) hy) (sub_nonneg.mpr he),
+    mul_nonneg (mul_nonneg (Real.exp_nonneg (-x / 2)) hd₀) (sub_nonneg.mpr he),
+    mul_nonneg (Real.exp_nonneg (-x / 2)) hy, mul_nonneg (Real.exp_nonneg (-x / 2)) hd₀]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

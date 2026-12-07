@@ -211,8 +211,8 @@ theorem refined_global_witness_of_arch_bound {n : ℕ}
     refined_correlation_decay refined_correlation_pole_certified
 
 /-- Under GRH, the global witness bound follows from the upper correction
-below cutoff 28.251 and the prime-sum lower bound below cutoff 29.001.
-Spatial estimates supply the remaining bounds. -/
+and prime-sum lower bound below cutoff 28.251. Spatial estimates supply
+both bounds above that cutoff. -/
 theorem refined_global_witness_of_low_bounds {n : ℕ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
     (hc : ¬n.Prime) (hL : 8 ≤ Real.log n)
@@ -231,7 +231,7 @@ theorem refined_global_witness_of_low_bounds {n : ℕ}
                     let P := refinedMidPrimeSum hp hq hr X
                     (S < 28.251 →
                       refinedMidArchCorrection hp hq hr n X ≤ refinedMidArchBudget S) ∧
-                      (S < 29.001 →
+                      (S < 28.251 →
                         refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError S ≤ P)) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -249,8 +249,8 @@ theorem refined_global_witness_of_low_bounds {n : ℕ}
     · exact harch hs
     exact refined_mid_arch_of_gamma hn ho hu hprod hp hq hr rfl
       hL' (by norm_num only) hs hpass (refined_mid_gamma_le hs refined_correlation_decay)
-  · rcases lt_or_ge (Real.log X) 29.001 with hs | hs
+  · rcases lt_or_ge (Real.log X) 28.251 with hs | hs
     · exact hlower hs
-    exact refined_prime_lower_log29 hGRH.riemann hn ho hu hprod hp hq hr hX hs hpass
+    exact refined_prime_lower_log28 hGRH.riemann hn ho hu hprod hp hq hr hX hs hpass
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
