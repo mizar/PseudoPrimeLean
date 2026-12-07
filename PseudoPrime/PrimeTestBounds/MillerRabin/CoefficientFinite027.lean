@@ -89,20 +89,107 @@ private theorem finite027_log_first : (23.51 : ℝ) ≤ Real.log (0.27 * 245354 
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
   exact h
 
-/-- The new cutoff lies within the first overlap band of the staircase
-comparison throughout the additional logarithmic interval. -/
-public theorem finite027_log_band {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 300000) :
-    Real.log (0.27 * L ^ 2) ∈ Set.Icc (23.51 : ℝ) 23.914 := by
-  have hmin : (0 : ℝ) < 0.27 * 245354 ^ 2 := by norm_num only
+/-- The prime cutoff range for the extension beyond the Gaussian endpoint. -/
+public theorem finite027_cutoff_band {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 300000) :
+    0.27 * L ^ 2 ∈ Set.Icc (406340450883 / 25 : ℝ) 24300000000 := by
   have hL₀ : (0 : ℝ) < L := (by norm_num only : (0 : ℝ) < 245354).trans_le hL.1
-  have hX := mul_pos (by norm_num only : (0 : ℝ) < 0.27) (pow_pos hL₀ 2)
   have hm : (0.27 : ℝ) * 245354 ^ 2 ≤ 0.27 * L ^ 2 :=
     mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num only) hL.1 2) (by norm_num only)
   have hM : 0.27 * L ^ 2 ≤ (0.27 : ℝ) * 300000 ^ 2 :=
     mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hL₀.le hL.2 2) (by norm_num only)
+  constructor
+  · norm_num only at hm ⊢
+    exact hm
+  · norm_num only at hM ⊢
+    exact hM
+
+/-- The new cutoff lies within the first overlap band of the staircase
+comparison throughout the additional logarithmic interval. -/
+public theorem finite027_log_band {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 300000) :
+    Real.log (0.27 * L ^ 2) ∈ Set.Icc (23.51 : ℝ) 23.914 := by
+  obtain ⟨hm, hM⟩ := finite027_cutoff_band hL
+  have hlo : (406340450883 / 25 : ℝ) = 0.27 * 245354 ^ 2 := by norm_num only
+  have hhi : (24300000000 : ℝ) = 0.27 * 300000 ^ 2 := by norm_num only
+  rw [hlo] at hm
+  rw [hhi] at hM
+  have hmin : (0 : ℝ) < 0.27 * 245354 ^ 2 := by norm_num only
+  have hX := hmin.trans_le hm
   exact
     ⟨finite027_log_first.trans (Real.log_le_log hmin hm),
       (Real.log_le_log hX hM).trans finite027_log_final.2⟩
+
+private theorem finite027_fixedpoint_cross {q w b : ℕ} (hq : 0 < q)
+    (hcheck : 25 * (b * q - w) ^ 2 ≤ 16 * b * q ^ 2) :
+    (b : ℝ) - (4 / 5) * Real.sqrt b ≤ (w : ℝ) / q := by
+  have hqr : (0 : ℝ) < q := Nat.cast_pos.mpr hq
+  by_cases hw : b * q ≤ w
+  · have hw' : (b : ℝ) * q ≤ w := by exact_mod_cast hw
+    have h := (le_div_iff₀ hqr).mpr hw'
+    exact (sub_le_self _ (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))).trans h
+  have hw' : w ≤ b * q := (lt_of_not_ge hw).le
+  have hs : (25 : ℝ) * ((b : ℝ) * q - w) ^ 2 ≤ 16 * (b : ℝ) * (q : ℝ) ^ 2 := by
+    have hcast := (Nat.cast_le (α := ℝ)).mpr hcheck
+    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_sub hw'] using hcast
+  have hr : 5 * ((b : ℝ) * q - w) / (4 * q) ≤ Real.sqrt b := by
+    apply Real.le_sqrt_of_sq_le
+    rw [div_pow]
+    exact (div_le_iff₀ (pow_pos (mul_pos (by norm_num only) hqr) 2)).mpr (by nlinarith only [hs])
+  have h := (div_le_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 4) hqr)).mp hr
+  apply (le_div_iff₀ hqr).mpr
+  nlinarith only [h]
+
+/-- A grid of certified fixed-point lower bounds for psi supplies the one-sided
+estimate needed at the witness cutoff. Each cell uses psi at its left endpoint
+and the integer crossing check at its right endpoint, truncated at 24300000000. -/
+public theorem finite027_psi_of_grid {L : ℝ} {q : ℕ} {w : ℕ → ℕ}
+    (hL : L ∈ Set.Icc (245354 : ℝ) 300000) (hq : 0 < q)
+    (hgrid :
+      ∀ a : ℕ,
+        16253616128 ≤ a →
+          a ≤ 24300000000 →
+            a % 4096 = 0 →
+              let b := min (a + 4096) 24300000000
+              (w a : ℝ) / q ≤ Chebyshev.psi a ∧ 25 * (b * q - w a) ^ 2 ≤ 16 * b * q ^ 2) :
+    let X := 0.27 * L ^ 2
+    X - 1.17 * Real.sqrt X ≤ Chebyshev.psi X := by
+  let X : ℝ := 0.27 * L ^ 2
+  let a := ⌊X⌋₊ / 4096 * 4096
+  let b := min (a + 4096) 24300000000
+  obtain ⟨hmin, hmax⟩ := finite027_cutoff_band hL
+  change (406340450883 / 25 : ℝ) ≤ X at hmin
+  change X ≤ (24300000000 : ℝ) at hmax
+  have hX : 0 ≤ X := (by norm_num only : (0 : ℝ) ≤ 406340450883 / 25).trans hmin
+  have ha : (a : ℝ) ≤ X := (Nat.cast_le.mpr (Nat.div_mul_le_self _ _)).trans (Nat.floor_le hX)
+  have hleft : 16253616128 ≤ a := by
+    have hf : 16253616128 ≤ ⌊X⌋₊ :=
+      (Nat.le_floor_iff hX).mpr
+        ((by norm_num only : (16253616128 : ℝ) ≤ 406340450883 / 25).trans hmin)
+    have hd := Nat.div_le_div_right (c := 4096) hf
+    simpa only [a, Nat.reduceDiv, Nat.reduceMul] using Nat.mul_le_mul_right 4096 hd
+  have har : a ≤ 24300000000 := by exact_mod_cast ha.trans hmax
+  have hab : X ≤ (b : ℝ) := by
+    rw [Nat.cast_min]
+    apply le_min _ hmax
+    have hmod := Nat.mod_lt ⌊X⌋₊ (by decide : 0 < 4096)
+    have he : a + ⌊X⌋₊ % 4096 = ⌊X⌋₊ := by
+      simpa only [a, Nat.mul_comm] using Nat.div_add_mod ⌊X⌋₊ 4096
+    have hd : ⌊X⌋₊ + 1 ≤ a + 4096 := by
+      calc
+        ⌊X⌋₊ + 1 = a + (⌊X⌋₊ % 4096 + 1) := by rw [← Nat.add_assoc, he]
+        _ ≤ a + 4096 := Nat.add_le_add_left (Nat.succ_le_of_lt hmod) _
+    exact (Nat.lt_floor_add_one X).le.trans (by exact_mod_cast hd)
+  obtain ⟨hw, hc⟩ := hgrid a hleft har (Nat.mul_mod_left _ _)
+  have hcross := finite027_fixedpoint_cross hq hc
+  have hb : (b : ℝ) ≤ 2 * X := by
+    have hb' : (b : ℝ) ≤ (a : ℝ) + 4096 := by exact_mod_cast min_le_left (a + 4096) 24300000000
+    linarith only [ha, hmin, hb']
+  have hs : (4 / 5 : ℝ) * Real.sqrt b ≤ 1.17 * Real.sqrt X := by
+    have hsb := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) b)
+    have hsX := Real.sq_sqrt hX
+    apply le_of_sq_le_sq _ (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))
+    nlinarith only [hsb, hsX, hb, hX]
+  have hψ := hcross.trans (hw.trans (Chebyshev.psi_mono ha))
+  exact (sub_le_sub hab hs).trans hψ
 
 /-- Four certified reciprocal Mangoldt intervals control the overlap of
 the staircase above the witness cutoff. The hypotheses are the four pointwise
