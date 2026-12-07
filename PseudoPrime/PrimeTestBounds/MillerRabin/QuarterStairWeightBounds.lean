@@ -110,8 +110,32 @@ theorem quarter_sqrt_ticks (G m : ℕ) :
     exact_mod_cast (Nat.lt_succ_sqrt' n).le
   exact ⟨Real.le_sqrt_of_sq_le hlo, Real.sqrt_le_iff.mpr ⟨Nat.cast_nonneg _, hhi⟩⟩
 
+private def quarterNewton (n : ℕ) : ℕ → ℕ → ℕ
+  | 0, r => r
+  | k+1, r => quarterNewton n k (min r ((r+n/r)/2))
+
+/-- Compute a candidate integer square root with bounded Newton iteration.
+Two integer squarings validate the candidate; the exact root is the fallback. -/
+def quarterCheckedRoot (n : ℕ) : ℕ :=
+  let r := quarterNewton n 8 (1 <<< (n.log2/2+1))
+  if r^2 ≤ n ∧ n < (r+1)^2 then r else n.sqrt
+
+/-- The checked root agrees with `Nat.sqrt`, including at zero and at
+perfect squares, so it can be used in the fixed-point square-root enclosure. -/
+theorem quarter_checked_root_eq (n : ℕ) : quarterCheckedRoot n = n.sqrt := by
+  unfold quarterCheckedRoot
+  dsimp only
+  split
+  · rename_i h
+    exact le_antisymm (Nat.le_sqrt'.mpr h.1) (Nat.le_of_lt_succ (Nat.sqrt_lt'.mpr h.2))
+  · rfl
+
 /-- Use the Chebyshev grid's common scale for all logarithm endpoints. -/
 def quarterLogScale : ℤ := AnalyticNumberTheory.Cert.Chebyshev.Joint.scale
+
+/-- The logarithm grid uses a positive scale, so integer ticks preserve order. -/
+theorem quarter_log_scale_pos : 0 < quarterLogScale := by
+  decide
 
 private def quarterGridLog (i : ℕ) : Analysis.IntegerInterval :=
   let row := AnalyticNumberTheory.Cert.Chebyshev.Joint.gridTicks i
