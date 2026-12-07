@@ -379,4 +379,248 @@ theorem pair_kernel_one_sided_conv {v : ℝ} (hv : 0 ≤ v) :
       simp only [pairKernelOneSided, Set.indicator_of_notMem h, mul_zero]
     · simp only [pairKernelOneSided, Set.indicator_of_notMem hx₀, zero_mul]
 
+private noncomputable def normalizedExpMoment (k : ℕ) (v : ℝ) : ℝ :=
+  v ^ k * Real.exp (-(7 / 4 : ℝ) * v) / (k.factorial : ℝ)
+
+private theorem normalized_exp_moment_deriv (k : ℕ) (v : ℝ) :
+    HasDerivAt (normalizedExpMoment (k + 1))
+      (normalizedExpMoment k v - (7 / 4 : ℝ) * normalizedExpMoment (k + 1) v) v := by
+  have he := (((hasDerivAt_id v).const_mul (-(7 / 4 : ℝ))).exp)
+  have h := ((hasDerivAt_pow (k + 1) v).mul he).div_const (((k + 1).factorial : ℝ))
+  have hk : ((k + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+  convert h using 1
+  · rfl
+  · simp only [normalizedExpMoment, id_eq, mul_one, Nat.add_sub_cancel]
+    rw [add_div, Nat.factorial_succ, Nat.cast_mul]
+    rw [show ((k + 1 : ℕ) : ℝ) * v ^ k * Real.exp (-(7 / 4 : ℝ) * v) =
+      ((k + 1 : ℕ) : ℝ) * (v ^ k * Real.exp (-(7 / 4 : ℝ) * v)) by ring,
+      mul_div_mul_left _ _ hk]
+    ring
+
+private noncomputable def pairMomentSum (offset : ℕ) (v : ℝ) : ℝ :=
+  ∑ k : Fin 17, (pairKernelConv k : ℝ) * normalizedExpMoment (k.val + offset) v
+
+private theorem pair_density_eq_moments (v : ℝ) : pairKernelDensity v = pairMomentSum 3 v := by
+  simp only [pairKernelDensity, pairMomentSum, Finset.mul_sum, normalizedExpMoment]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [pow_add]
+  ring
+
+private theorem pair_density_deriv (v : ℝ) :
+    HasDerivAt pairKernelDensity (pairMomentSum 2 v - (7 / 4 : ℝ) * pairMomentSum 3 v) v := by
+  have h := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin 17)))
+    (fun k _ ↦ (normalized_exp_moment_deriv (k.val + 2) v).const_mul (pairKernelConv k : ℝ))
+  rw [show pairKernelDensity = pairMomentSum 3 from funext pair_density_eq_moments]
+  simp only [pairMomentSum, Finset.mul_sum]
+  rw [← Finset.sum_sub_distrib]
+  change HasDerivAt (fun y ↦ ∑ k : Fin 17, (pairKernelConv k : ℝ) *
+    normalizedExpMoment (k.val + 3) y) _ v
+  simpa only [← mul_assoc, mul_comm (7 / 4 : ℝ) (_ : ℝ), mul_assoc, ← mul_sub] using h
+
+private theorem normalized_exp_moment_integrable (k : ℕ) :
+    MeasureTheory.IntegrableOn (normalizedExpMoment k) (Set.Ioi 0) :=
+  (Analysis.exponential_moment_integrable (by norm_num only) k).div_const _
+
+private theorem normalized_exp_moment_integral (k : ℕ) :
+    (∫ v in Set.Ioi (0 : ℝ), normalizedExpMoment k v) = 1 / (7 / 4 : ℝ) ^ (k + 1) := by
+  simp only [normalizedExpMoment, MeasureTheory.integral_div,
+    exp_moment_integral (by norm_num only : (0 : ℝ) < 7 / 4)]
+  rw [div_div, mul_comm ((7 / 4 : ℝ) ^ (k + 1))]
+  simpa only [mul_one] using
+    mul_div_mul_left 1 ((7 / 4 : ℝ) ^ (k + 1)) (by positivity : (k.factorial : ℝ) ≠ 0)
+
+private theorem pair_moment_abs_integral_le (offset : ℕ) :
+    (∫ v in Set.Ioi (0 : ℝ), |pairMomentSum offset v|) ≤
+      ∑ k : Fin 17, |(pairKernelConv k : ℝ)| / (7 / 4 : ℝ) ^ (k.val + offset + 1) := by
+  let f (k : Fin 17) (v : ℝ) := (pairKernelConv k : ℝ) * normalizedExpMoment (k.val + offset) v
+  have hi (k : Fin 17) : MeasureTheory.IntegrableOn (f k) (Set.Ioi 0) :=
+    (normalized_exp_moment_integrable _).const_mul _
+  calc
+    _ ≤ ∫ v in Set.Ioi (0 : ℝ), ∑ k : Fin 17, |f k v| := by
+      exact MeasureTheory.integral_mono
+        (MeasureTheory.integrable_finsetSum _ (fun k _ ↦ hi k)).abs
+        (MeasureTheory.integrable_finsetSum _ (fun k _ ↦ (hi k).abs))
+        (fun v ↦ Finset.abs_sum_le_sum_abs _ _)
+    _ = _ := by
+      rw [MeasureTheory.integral_finsetSum _ (fun k _ ↦ (hi k).abs)]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      have he : (∫ v in Set.Ioi (0 : ℝ), |f k v|) =
+          ∫ v in Set.Ioi (0 : ℝ), |(pairKernelConv k : ℝ)| *
+            normalizedExpMoment (k.val + offset) v := by
+        apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
+        intro v hv
+        have hn : 0 ≤ normalizedExpMoment (k.val + offset) v :=
+          div_nonneg (mul_nonneg (pow_nonneg hv.le _) (Real.exp_pos _).le) (by positivity)
+        simp only [f, abs_mul, abs_of_nonneg hn]
+      rw [he, MeasureTheory.integral_const_mul, normalized_exp_moment_integral, mul_one_div]
+
+private def pairMomentBudget (offset : ℕ) : ℚ :=
+  ∑ k : Fin 17, |pairKernelConv k| / (7 / 4 : ℚ) ^ (k.val + offset + 1)
+
+private theorem pair_moment_integrable (offset : ℕ) :
+    MeasureTheory.IntegrableOn (pairMomentSum offset) (Set.Ioi 0) :=
+  MeasureTheory.integrable_finsetSum _ (fun _ _ ↦ (normalized_exp_moment_integrable _).const_mul _)
+
+private theorem pair_moment_abs_cast_le (offset : ℕ) :
+    (∫ v in Set.Ioi (0 : ℝ), |pairMomentSum offset v|) ≤ (pairMomentBudget offset : ℝ) := by
+  simpa only [pairMomentBudget, Rat.cast_sum, Rat.cast_div, Rat.cast_abs, Rat.cast_pow,
+    Rat.cast_ofNat] using pair_moment_abs_integral_le offset
+
+private def pairEndpointBudget : ℚ :=
+  ∑ k : Fin 17, |pairKernelConv k| * (219 / 200 : ℚ) ^ (k.val + 3) /
+    ((k.val + 3).factorial : ℚ)
+
+private theorem pair_endpoint_le : |pairKernelDensity (219 / 200)| ≤ (pairEndpointBudget : ℝ) := by
+  rw [pair_density_eq_moments, pairMomentSum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  simp only [pairEndpointBudget, Rat.cast_sum, Rat.cast_div, Rat.cast_mul, Rat.cast_abs,
+    Rat.cast_pow, Rat.cast_ofNat, Rat.cast_natCast]
+  refine Finset.sum_le_sum fun k _ ↦ ?_
+  have ht : 0 ≤ (219 / 200 : ℝ) ^ (k.val + 3) := by positivity
+  have he : Real.exp (-(7 / 4 : ℝ) * (219 / 200)) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (by norm_num only)
+  simp only [normalizedExpMoment, abs_mul, abs_div, abs_of_nonneg ht,
+    abs_of_nonneg (Real.exp_pos _).le, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]
+  rw [← mul_div_assoc, ← mul_assoc]
+  exact div_le_div_of_nonneg_right
+    (mul_le_of_le_one_right (mul_nonneg (abs_nonneg _) ht) he) (Nat.cast_nonneg _)
+
+private theorem pair_weight_deriv_eq (v : ℝ) :
+    deriv pairKernelDensity v + pairKernelDensity v / 2 =
+      pairMomentSum 2 v - (5 / 4 : ℝ) * pairMomentSum 3 v := by
+  rw [(pair_density_deriv v).deriv, pair_density_eq_moments]
+  ring
+
+private theorem pair_weight_deriv_integrable :
+    MeasureTheory.IntegrableOn (fun v ↦ |deriv pairKernelDensity v + pairKernelDensity v / 2|)
+      (Set.Ioi 0) := by
+  simpa only [MeasureTheory.IntegrableOn, pair_weight_deriv_eq, Pi.sub_apply] using
+    ((pair_moment_integrable 2).sub ((pair_moment_integrable 3).const_mul (5 / 4 : ℝ))).abs
+
+/-- The real derivative that occurs after weighting the convolution by
+the inverse square root of the prime argument is integrable in logarithmic
+coordinates. The sign switch contributes twice the density at the cutoff. -/
+theorem pair_kernel_weight_variation :
+    (∫ v in Set.Ioi (0 : ℝ), |deriv pairKernelDensity v + pairKernelDensity v / 2|) +
+      2 * |pairKernelDensity (219 / 200)| < 273000 := by
+  have hi := pair_moment_integrable 2
+  have hj := (pair_moment_integrable 3).const_mul (5 / 4 : ℝ)
+  have hbound : (∫ v in Set.Ioi (0 : ℝ), |deriv pairKernelDensity v + pairKernelDensity v / 2|) ≤
+      (pairMomentBudget 2 : ℝ) + 5 / 4 * (pairMomentBudget 3 : ℝ) := by
+    simp only [pair_weight_deriv_eq]
+    refine (MeasureTheory.integral_mono (hi.sub hj).abs (hi.abs.add hj.abs)
+      (fun v ↦ ?_)).trans ?_
+    · change |pairMomentSum 2 v - (5 / 4 : ℝ) * pairMomentSum 3 v| ≤
+        |pairMomentSum 2 v| + |(5 / 4 : ℝ) * pairMomentSum 3 v|
+      simpa only [sub_zero, zero_sub, abs_neg] using
+        abs_sub_le (pairMomentSum 2 v) 0 ((5 / 4 : ℝ) * pairMomentSum 3 v)
+    change (∫ v in Set.Ioi (0 : ℝ), |pairMomentSum 2 v| +
+      |(5 / 4 : ℝ) * pairMomentSum 3 v|) ≤ _
+    rw [MeasureTheory.integral_add hi.abs hj.abs]
+    simp only [abs_mul, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 5 / 4),
+      MeasureTheory.integral_const_mul]
+    exact add_le_add (pair_moment_abs_cast_le 2)
+      (mul_le_mul_of_nonneg_left (pair_moment_abs_cast_le 3) (by norm_num only))
+  have hq : pairMomentBudget 2 + 5 / 4 * pairMomentBudget 3 +
+      2 * pairEndpointBudget < 273000 := by decide +kernel
+  have hr := (Rat.cast_lt (K := ℝ)).mpr hq
+  simp only [Rat.cast_add, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat] at hr
+  exact (add_le_add hbound
+    (mul_le_mul_of_nonneg_left pair_endpoint_le (by norm_num only))).trans_lt hr
+
+/-- The unsigned convolution weight for partial summation in the prime
+variable. On the interval of use, `0 < t ≤ exp S`, its argument is nonnegative. -/
+noncomputable def pairPrimeWeight (S t : ℝ) : ℝ :=
+  t ^ (-(1 / 2 : ℝ)) * pairKernelDensity (S - Real.log t)
+
+/-- Differentiate the prime-variable weight at a positive argument. -/
+theorem pair_prime_weight_deriv {S t : ℝ} (ht : 0 < t) :
+    HasDerivAt (pairPrimeWeight S)
+      (-(t ^ (-(3 / 2 : ℝ))) *
+        (deriv pairKernelDensity (S - Real.log t) + pairKernelDensity (S - Real.log t) / 2)) t := by
+  have hl := (hasDerivAt_const t S).sub (Real.hasDerivAt_log ht.ne')
+  have hd := (pair_density_deriv (S - Real.log t)).deriv
+  have hf := ((pair_density_deriv (S - Real.log t)).congr_deriv hd.symm).comp t hl
+  have hr := Real.hasDerivAt_rpow_const (p := -(1 / 2)) (Or.inl ht.ne')
+  refine (hr.mul hf).congr_deriv ?_
+  simp only [Function.comp_apply, Pi.sub_apply, zero_sub, ← Real.rpow_neg_one t]
+  rw [show -(1 / 2 : ℝ) - 1 = -(3 / 2) by norm_num only]
+  rw [show t ^ (-(1 / 2 : ℝ)) *
+      (deriv pairKernelDensity (S - Real.log t) * -(t ^ (-1 : ℝ))) =
+      -(t ^ (-(1 / 2 : ℝ)) * t ^ (-1 : ℝ)) * deriv pairKernelDensity (S - Real.log t) by ring,
+    ← Real.rpow_add ht, show -(1 / 2 : ℝ) + -1 = -(3 / 2) by norm_num only]
+  ring
+
+private theorem pair_weight_deriv_continuous :
+    Continuous (fun v ↦ |deriv pairKernelDensity v + pairKernelDensity v / 2|) := by
+  simp only [pair_weight_deriv_eq, pairMomentSum, normalizedExpMoment]
+  fun_prop
+
+/-- The weighted derivative contribution to the Abel error on every
+positive subinterval of the support, plus the jump at the sign switch,
+is below the certified budget. Substitute `v = S - log t`. -/
+theorem pair_prime_weight_variation {S a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hb : b ≤ Real.exp S) :
+    (∫ t : ℝ in a..b, Real.sqrt t * |deriv (pairPrimeWeight S) t|) +
+      2 * |pairKernelDensity (219 / 200)| < 273000 := by
+  let g (v : ℝ) := |deriv pairKernelDensity v + pairKernelDensity v / 2|
+  have hpos (t : ℝ) (ht : t ∈ Set.uIcc a b) : 0 < t := by
+    rw [Set.uIcc_of_le hab] at ht
+    exact ha.trans_le ht.1
+  have hsub : (∫ t : ℝ in a..b, g (S - Real.log t) * t⁻¹) =
+      ∫ u : ℝ in Real.log a..Real.log b, g (S - u) := by
+    have hc : Continuous (fun u ↦ g (S - u)) :=
+      pair_weight_deriv_continuous.comp (continuous_const.sub continuous_id)
+    exact intervalIntegral.integral_comp_mul_deriv
+      (fun t ht ↦ Real.hasDerivAt_log (hpos t ht).ne')
+      (fun t ht ↦ (continuousAt_inv₀ (hpos t ht).ne').continuousWithinAt) hc
+  have he : (∫ t : ℝ in a..b, Real.sqrt t * |deriv (pairPrimeWeight S) t|) =
+      ∫ v : ℝ in S - Real.log b..S - Real.log a, g v := by
+    rw [← intervalIntegral.integral_comp_sub_left, ← hsub]
+    refine intervalIntegral.integral_congr fun t ht ↦ ?_
+    have hp := hpos t ht
+    rw [(pair_prime_weight_deriv (S := S) hp).deriv, abs_mul, abs_neg,
+      abs_of_nonneg (Real.rpow_nonneg hp.le _), Real.sqrt_eq_rpow, ← mul_assoc,
+      ← Real.rpow_add hp, show (1 / 2 : ℝ) + -(3 / 2) = -1 by norm_num only,
+      Real.rpow_neg_one]
+    exact mul_comm _ _
+  have hba : Real.log a ≤ Real.log b := Real.log_le_log ha hab
+  have hbS : Real.log b ≤ S := (Real.log_le_log (ha.trans_le hab) hb).trans_eq (Real.log_exp S)
+  rw [he, intervalIntegral.integral_of_le (sub_le_sub_left hba S)]
+  have hh : (∫ v in Set.Ioc (S - Real.log b) (S - Real.log a), g v) ≤
+      ∫ v in Set.Ioi (0 : ℝ), g v :=
+    MeasureTheory.setIntegral_mono_set pair_weight_deriv_integrable
+      (Filter.Eventually.of_forall fun _ ↦ abs_nonneg _)
+      (Filter.Eventually.of_forall fun _ hv ↦ (sub_nonneg.mpr hbS).trans_lt hv.1)
+  exact (add_le_add hh le_rfl).trans_lt pair_kernel_weight_variation
+
+/-- At the sign switch, multiplying by the square root from the
+Chebyshev error cancels the inverse square root in the prime weight. -/
+theorem pair_prime_weight_at_switch {X : ℝ} (hX : 0 < X) :
+    Real.sqrt X * |pairPrimeWeight (Real.log X + 219 / 200) X| =
+      |pairKernelDensity (219 / 200)| := by
+  rw [pairPrimeWeight, add_sub_cancel_left, abs_mul,
+    abs_of_nonneg (Real.rpow_nonneg hX.le _), Real.sqrt_eq_rpow, ← mul_assoc,
+    ← Real.rpow_add hX, add_neg_cancel, Real.rpow_zero, one_mul]
+
+/-- The sign-cutoff prime weight is a pointwise lower bound for weight
+twisted by a real character. Up to `X` the character is one. Above `X`
+the convolution is nonnegative while the term is still in the support. -/
+theorem pair_prime_signed_weight_le {X t χ : ℝ} (hX : 0 < X) (ht : 0 < t)
+    (hχ : -1 ≤ χ) (hχsmall : t ≤ X → χ = 1)
+    (hsupp : t ≤ Real.exp (Real.log X + 219 / 200)) :
+    (if t ≤ X then 1 else -1) * pairPrimeWeight (Real.log X + 219 / 200) t ≤
+      χ * pairPrimeWeight (Real.log X + 219 / 200) t := by
+  by_cases hcut : t ≤ X
+  · rw [ite_eq_left hcut, hχsmall hcut]
+  · rw [ite_eq_right hcut]
+    have hl := Real.log_le_log ht hsupp
+    rw [Real.log_exp] at hl
+    have hu : Real.log X + 219 / 200 - Real.log t ≤ 219 / 200 := by
+      apply sub_le_iff_le_add.mpr
+      rw [add_comm (219 / 200 : ℝ)]
+      exact add_le_add (Real.log_le_log hX (lt_of_not_ge hcut).le) le_rfl
+    exact mul_le_mul_of_nonneg_right hχ (mul_nonneg (Real.rpow_nonneg ht.le _)
+      (pair_kernel_density_nonneg ⟨sub_nonneg.mpr hl, hu⟩))
+
 end PseudoPrime.PrimeTestBounds.MillerRabin
