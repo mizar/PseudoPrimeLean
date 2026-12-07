@@ -13,15 +13,14 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltFactors
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Introduce the three ordered prime factors, their oddness, and their local
-instances in a rejecting-prime proof for a uniform Korselt triple. -/
-public theorem uniform_witness_from_factors {n : ℕ} {X : ℝ} (hn : 1 < n) (ho : Odd n)
+/-- Prove a proposition for an odd uniform Korselt triple by introducing its
+three prime factors, their oddness, and the local instances for the factors. -/
+public theorem uniform_with_factors {n : ℕ} {P : Prop} (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n)
     (h :
       ∀ {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
         [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)],
-        n = p * q * r → Odd p → Odd q → Odd r → HasRejectingPrime n X) :
-    HasRejectingPrime n X := by
+        n = p * q * r → Odd p → Odd q → Odd r → P) : P := by
   obtain ⟨p, q, r, hp, hq, hr, _, _, hprod⟩ := uniformKorselt_ordered_factors hu
   have hpO := Odd.of_dvd_nat ho (show p ∣ n from ⟨q * r, hprod.trans (Nat.mul_assoc _ _ _)⟩)
   have hqO := Odd.of_dvd_nat ho (show q ∣ n from ⟨p * r, hprod.trans (by ac_rfl)⟩)
@@ -37,5 +36,16 @@ public theorem uniform_witness_from_factors {n : ℕ} {X : ℝ} (hn : 1 < n) (ho
   let : Fact (2 < q) := ⟨lt_of_le_of_ne hq.two_le (hqO.ne_two_of_dvd_nat dvd_rfl).symm⟩
   let : Fact (2 < r) := ⟨lt_of_le_of_ne hr.two_le (hrO.ne_two_of_dvd_nat dvd_rfl).symm⟩
   exact h hprod hpO hqO hrO
+
+/-- Extract the three prime factors and their instances to prove existence
+of a rejecting prime up to the given cutoff. -/
+public theorem uniform_witness_from_factors {n : ℕ} {X : ℝ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n)
+    (h :
+      ∀ {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
+        [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)],
+        n = p * q * r → Odd p → Odd q → Odd r → HasRejectingPrime n X) :
+    HasRejectingPrime n X :=
+  uniform_with_factors hn ho hu h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
