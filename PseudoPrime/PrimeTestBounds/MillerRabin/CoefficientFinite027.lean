@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianThroughMiddle
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027Correlation
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseCorrelation
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseMass
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseErrors
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027SignedPrefix
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027TailFloor
@@ -801,6 +802,17 @@ public theorem finite027_unshifted_corr_of_coarse (hRH : RiemannHypothesis) {T :
     (finite027_small_sum_of_coarse finite027_coarse_prefix_bound finite027_coarse_variation_bound
       finite027_coarse_square_bound hCoarse)
 
+/-- The signed unshifted correction follows from the certified coarse mass
+and the errors between the block means and the original samples. The trace
+lies in [-1/3, 1] and equals one for 1 < m ≤ floor (exp 23). -/
+public theorem finite027_unshifted_corr_certified (hRH : RiemannHypothesis) {T : ℕ → ℝ}
+    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1)
+    (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1) :
+    -2 * (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
+      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ -130.238 := by
+  exact finite027_unshifted_corr_of_coarse hRH hT hpass finite027_coarse_mass
+
 /-- The certified staircase correlations give the overlap allowance
 above the prime cutoff, using the real logarithm of each prime power
 and the four reciprocal Mangoldt intervals. -/
@@ -823,6 +835,50 @@ public theorem finite027_stair_overlap_error (hRH : RiemannHypothesis) {L : ℝ}
   · exact fun m hm ↦ h₂ (Real.log m) (finite027_log_nat_band hm)
   · exact fun m hm ↦ h₃ (Real.log m) (finite027_log_nat_band hm)
   · exact fun m hm ↦ h₄ (Real.log m) (finite027_log_nat_band hm)
+
+/-- For a trace that is one through the prime cutoff, an unsigned correlation
+mass of at least 72.22 gives the stronger signed correction on the interval
+from 245354 to 300000. The only difference from the unsigned mass is the
+overlap above the cutoff, bounded by the four reciprocal Mangoldt intervals. -/
+public theorem finite027_signed_corr_of_unsigned (hRH : RiemannHypothesis) {L : ℝ} {T : ℕ → ℝ}
+    (hL : L ∈ Set.Icc (245354 : ℝ) 300000) (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1) :
+    let P (m : ℕ) := Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)
+    let X : ℝ := 0.27 * L ^ 2
+    let C := Finset.Ioc 1 ⌊Real.exp 28.25⌋₊
+    (∀ m ∈ Finset.Ioc 1 ⌊X⌋₊, T m = 1) →
+    (72.22 : ℝ) ≤ ∑ m ∈ C, P m * (ArithmeticFunction.vonMangoldt m / (m : ℝ)) →
+    -2 * (∑ m ∈ C, (T m * P m) * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤
+      -144.44 + (8 / 3) * finite027Rho (Real.log X) := by
+  intro P X C hpass hU
+  let J := Finset.Ioc ⌊X⌋₊ ⌊Real.exp 28.25⌋₊
+  have hX : (1 : ℝ) ≤ X :=
+    (by norm_num only : (1 : ℝ) ≤ 406340450883 / 25).trans (finite027_cutoff_band hL).1
+  have hcut : 1 ≤ ⌊X⌋₊ := Nat.le_floor (by simpa only [Nat.cast_one] using hX)
+  have hsub : J ⊆ C := by
+    intro m hm
+    obtain ⟨hlo, hhi⟩ := Finset.mem_Ioc.mp hm
+    exact Finset.mem_Ioc.mpr ⟨hcut.trans_lt hlo, hhi⟩
+  have hsame : (∑ m ∈ C, finite027Overlap T P m) = ∑ m ∈ J, finite027Overlap T P m := by
+    symm
+    apply Finset.sum_subset hsub
+    intro m hm hex
+    obtain ⟨hlo, hhi⟩ := Finset.mem_Ioc.mp hm
+    have hle : m ≤ ⌊X⌋₊ :=
+      le_of_not_gt (fun h ↦ hex (Finset.mem_Ioc.mpr ⟨h, hhi⟩))
+    rw [finite027Overlap, hpass m (Finset.mem_Ioc.mpr ⟨hlo, hle⟩), sub_self, zero_mul, zero_mul]
+  have hdecomp :
+      (∑ m ∈ C, (T m * P m) * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) =
+        (∑ m ∈ C, P m * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) -
+          ∑ m ∈ C, finite027Overlap T P m := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro m _
+    unfold finite027Overlap
+    ring
+  have hW : 2 * (∑ m ∈ J, finite027Overlap T P m) ≤
+      (8 / 3) * finite027Rho (Real.log X) := finite027_stair_overlap_error hRH hL hT
+  rw [hdecomp, hsame]
+  linarith only [hW, hU]
 
 private theorem finite027_log_tangent {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 300000) :
     23.913741 - 2 * (300000 - L) / 245354 ≤ Real.log (0.27 * L ^ 2) := by
