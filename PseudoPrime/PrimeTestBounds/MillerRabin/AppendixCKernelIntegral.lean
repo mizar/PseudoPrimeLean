@@ -21,7 +21,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The Appendix C exponential polynomial on the nonnegative half-line.
 Index `i` contributes the power `i + 1` divided by its factorial.
 Values on the negative half-line are not used in the kernel integrals. -/
-noncomputable def pairKernel (v : ℝ) : ℝ :=
+@[expose] noncomputable def pairKernel (v : ℝ) : ℝ :=
   Real.exp (-(7 / 4 : ℝ) * v) *
     ∑ i ∈ Finset.range 9, (pairKernelCoeff i : ℝ) / ((i + 1).factorial : ℝ) * v ^ (i + 1)
 
@@ -347,7 +347,7 @@ theorem pair_kernel_signed_moment :
 
 /-- The one-sided single-pair kernel on the real line, with value zero
 at and below the origin. Both branches agree at zero. -/
-noncomputable def pairKernelOneSided : ℝ → ℝ := (Set.Ioi 0).indicator pairKernel
+@[expose] noncomputable def pairKernelOneSided : ℝ → ℝ := (Set.Ioi 0).indicator pairKernel
 
 private theorem pair_kernel_zero : pairKernel 0 = 0 := by
   simp only [pairKernel, zero_pow (Nat.succ_ne_zero _), mul_zero, Finset.sum_const_zero]
@@ -747,6 +747,11 @@ noncomputable def pairKernelCorrelation (v : ℝ) : ℝ :=
 theorem pair_kernel_correlation_zero : pairKernelCorrelation 0 = (pairKernelMass : ℝ) := by
   simpa only [pairKernelCorrelation, abs_zero, add_zero, pow_two] using pair_kernel_sq_integral
 
+/-- The autocorrelation depends on the absolute displacement. -/
+theorem pair_kernel_correlation_even : Function.Even pairKernelCorrelation := by
+  intro v
+  simp only [pairKernelCorrelation, abs_neg]
+
 /-- The autocorrelation decays at rate `3/4` in either direction. This
 controls the unsmoothed prime term that accompanies the conductor term. -/
 theorem pair_kernel_correlation_decay (v : ℝ) :
@@ -833,5 +838,86 @@ theorem pair_conductor_correction {S d : ℝ} (hS : 82 ≤ S)
         (mul_le_mul_of_nonneg_left hsmall (by norm_num only)) (Real.exp_pos _).le).trans
         (div_le_div_of_nonneg_left (by norm_num only) (by norm_num only) hT)
     _ < _ := by norm_num only
+
+/-- The one-sided kernel is integrable. The exponential majorant
+controls the whole half-line and the kernel vanishes off it. -/
+theorem pair_kernel_one_sided_integrable : MeasureTheory.Integrable pairKernelOneSided := by
+  rw [pairKernelOneSided, MeasureTheory.integrable_indicator_iff measurableSet_Ioi]
+  have he := Analysis.exponential_moment_integrable (by norm_num only : (0 : ℝ) < 3 / 4) 0
+  simp only [pow_zero, one_mul] at he
+  have hi := he.const_mul (25000 : ℝ)
+  have hc : Continuous pairKernel := by
+    unfold pairKernel
+    fun_prop
+  refine hi.mono' hc.aestronglyMeasurable ?_
+  apply (MeasureTheory.ae_restrict_iff' measurableSet_Ioi).mpr
+  exact Filter.Eventually.of_forall fun _ hv ↦ by
+    simpa only [Real.norm_eq_abs] using pair_kernel_abs_decay hv.le
+
+/-- The extension by zero is continuous, including at the origin where
+the defining exponential polynomial has a zero. -/
+theorem pair_kernel_one_sided_continuous : Continuous pairKernelOneSided := by
+  change Continuous ((Set.Ioi (0 : ℝ)).piecewise pairKernel (fun _ ↦ 0))
+  refine Continuous.piecewise ?_ ?_ continuous_const
+  · intro x hx
+    rw [frontier_Ioi, Set.mem_singleton_iff] at hx
+    rw [hx, pair_kernel_zero]
+  · unfold pairKernel
+    fun_prop
+
+/-- The zero-extended kernel is bounded by its coefficient budget. -/
+theorem pair_kernel_one_sided_abs_le (x : ℝ) : |pairKernelOneSided x| ≤ 25000 := by
+  by_cases hx : x ∈ Set.Ioi (0 : ℝ)
+  · rw [pairKernelOneSided, Set.indicator_of_mem hx]
+    exact (pair_kernel_abs_decay hx.le).trans (mul_le_of_le_one_right
+      (by norm_num only) (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
+        (by norm_num only) hx.le)))
+  · simp only [pairKernelOneSided, Set.indicator_of_notMem hx, abs_zero]
+    norm_num only
+
+/-- There is no overlap of the one-sided supports at a nonpositive
+convolution argument. The convolution is therefore zero there. -/
+theorem pair_kernel_one_sided_conv_zero {v : ℝ} (hv : v ≤ 0) :
+    (∫ x : ℝ, pairKernelOneSided x * pairKernelOneSided (v - x)) = 0 := by
+  refine (MeasureTheory.integral_congr_ae
+    (g := fun _ : ℝ ↦ (0 : ℝ)) (Filter.Eventually.of_forall fun x ↦ ?_)).trans
+      (MeasureTheory.integral_zero ℝ ℝ)
+  by_cases hx : x ∈ Set.Ioi (0 : ℝ)
+  · have h : v - x ∉ Set.Ioi (0 : ℝ) :=
+      not_lt_of_ge (sub_nonpos.mpr (hv.trans hx.le))
+    simp only [pairKernelOneSided, Set.indicator_of_notMem h, mul_zero]
+  · simp only [pairKernelOneSided, Set.indicator_of_notMem hx, zero_mul]
+
+private theorem pair_kernel_correlation_positive {v : ℝ} (hv : 0 ≤ v) :
+    (∫ x : ℝ, pairKernelOneSided x * pairKernelOneSided (x + v)) =
+      ∫ x in Set.Ioi (0 : ℝ), pairKernel x * pairKernel (x + v) := by
+  rw [← MeasureTheory.integral_indicator measurableSet_Ioi]
+  refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+  by_cases hx : x ∈ Set.Ioi (0 : ℝ)
+  · have hxv : x + v ∈ Set.Ioi (0 : ℝ) := hx.trans_le (le_add_of_nonneg_right hv)
+    simp only [pairKernelOneSided, Set.indicator_of_mem hx, Set.indicator_of_mem hxv]
+  · simp only [pairKernelOneSided, Set.indicator_of_notMem hx, zero_mul]
+
+/-- The even autocorrelation is the convolution of the reflected
+one-sided kernel with the original. This identifies the real-space
+test whose Fourier transform is the squared magnitude. -/
+theorem pair_kernel_correlation_conv (v : ℝ) :
+    (∫ x : ℝ, pairKernelOneSided (-x) * pairKernelOneSided (v - x)) =
+      pairKernelCorrelation v := by
+  rw [← MeasureTheory.integral_neg_eq_self
+    (fun x : ℝ ↦ pairKernelOneSided (-x) * pairKernelOneSided (v - x))
+    MeasureTheory.volume]
+  simp only [neg_neg, sub_neg_eq_add, pairKernelCorrelation]
+  rcases le_total 0 v with hv | hv
+  · rw [abs_of_nonneg hv, ← pair_kernel_correlation_positive hv]
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+    dsimp only
+    rw [add_comm v x]
+  · rw [abs_of_nonpos hv, ← pair_kernel_correlation_positive (neg_nonneg.mpr hv)]
+    rw [← MeasureTheory.integral_add_right_eq_self
+      (fun x : ℝ ↦ pairKernelOneSided x * pairKernelOneSided (v + x)) (-v)]
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+    dsimp only
+    rw [show v + (x + -v) = x by ring, mul_comm]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
