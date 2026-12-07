@@ -44,7 +44,7 @@ private theorem left_support_zero (hc : Continuous refinedAppendixRemainder) :
 /-- The twice-integrated cosine identity on the full reflected support.
 It contains the two external slopes, the origin jump, the negative grid
 jumps, and the curvature integrals. -/
-theorem refined_reflected_cosine_parts {S : ℝ} (hS : 53 ≤ S) (t : ℝ)
+theorem refined_reflected_cosine_parts {S : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S) (t : ℝ)
     (hcontrols : refinedSplineControls 66559 =
       (63133706173457548083536370178480405, 63135521918439741270570670135080546,
         63137337658093746726095595679475616, 63139153392409262845109844402159978)) :

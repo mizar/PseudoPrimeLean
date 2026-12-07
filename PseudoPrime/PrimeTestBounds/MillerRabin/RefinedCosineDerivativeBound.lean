@@ -92,7 +92,7 @@ private theorem add_abs_bound {u v U V : ℝ} (hu : |u| ≤ U) (hv : |v| ≤ V) 
 
 /-- The full cosine integral times the squared frequency is bounded by
 the frequency-independent derivative budget. -/
-theorem refined_cosine_sq_le_derivative_budget {S : ℝ} (hS : 53 ≤ S) (t : ℝ)
+theorem refined_cosine_sq_le_support_budget {S : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S) (t : ℝ)
     (hcontrols : refinedSplineControls 66559 =
       (63133706173457548083536370178480405, 63135521918439741270570670135080546,
         63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
@@ -153,5 +153,15 @@ theorem refined_cosine_sq_le_derivative_budget {S : ℝ} (hS : 53 ≤ S) (t : �
         ((refined_pos_ref_continuous S 66559).2.intervalIntegrable _ _)
   · exact AnalyticNumberTheory.General.abs_cosine_integral_le hn
       ((refined_neg_ref_models S 66559 0).2.1.intervalIntegrable _ _)
+
+/-- The large-tail cosine estimate follows from the right support endpoint bound. -/
+theorem refined_cosine_sq_le_derivative_budget {S : ℝ} (hS : 53 ≤ S) (t : ℝ)
+    (hcontrols : refinedSplineControls 66559 =
+      (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+        63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
+    t ^ 2 * |(∫ x in (0 : ℝ)..S + 13 / 2 - 155 / 10 ^ 8,
+      refinedAppendixRemainder (S - x) * Real.cos (x * t))| ≤ refinedRefDerivativeBudget S :=
+  refined_cosine_sq_le_support_budget ((by norm_num only :
+    (50 + 155 / 10 ^ 8 : ℝ) ≤ 53).trans hS) t hcontrols
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

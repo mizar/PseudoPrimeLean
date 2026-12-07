@@ -276,7 +276,7 @@ noncomputable def refinedRefMassBudget : ℝ :=
 
 /-- The finite cosine integral is controlled by the sum of the certified
 positive and negative mass allowances. -/
-theorem refined_reflected_cos_le_mass_budget {S : ℝ} (hS : 53 ≤ S)
+theorem refined_reflected_cos_le_mass_at_support {S : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S)
     (hcontrols : refinedSplineControls 66559 =
       (63133706173457548083536370178480405, 63135521918439741270570670135080546,
         63137337658093746726095595679475616, 63139153392409262845109844402159978))
@@ -286,5 +286,16 @@ theorem refined_reflected_cos_le_mass_budget {S : ℝ} (hS : 53 ≤ S)
   refined_reflected_cos_abs_le hS hcontrols
     (refined_reflected_mass_le hS hcontrols
       (refined_neg_remainder_mass_total_le hcontrols) refined_pos_envelope_mass_le) t
+
+/-- The large-tail mass allowance is the allowance at the right support endpoint. -/
+theorem refined_reflected_cos_le_mass_budget {S : ℝ} (hS : 53 ≤ S)
+    (hcontrols : refinedSplineControls 66559 =
+      (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+        63137337658093746726095595679475616, 63139153392409262845109844402159978))
+    (t : ℝ) :
+    |∫ x in (0 : ℝ)..(S + 13 / 2 - 155 / 10 ^ 8),
+      refinedAppendixRemainder (S - x) * Real.cos (x * t)| ≤ refinedRefMassBudget :=
+  refined_reflected_cos_le_mass_at_support ((by norm_num only :
+    (50 + 155 / 10 ^ 8 : ℝ) ≤ 53).trans hS) hcontrols t
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -85,7 +85,7 @@ private theorem pos_origin_join (S : ℝ) :
 /-- The cosine identity on [0,S] includes the exponential tail, the
 full positive grid and the positive part of the origin cell. Only its
 external slope terms remain. -/
-theorem refined_nonneg_cosine_parts {S : ℝ} (hS : 53 ≤ S) (t : ℝ)
+theorem refined_nonneg_cosine_parts {S : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S) (t : ℝ)
     (hcontrols : refinedSplineControls 66559 =
       (63133706173457548083536370178480405, 63135521918439741270570670135080546,
         63137337658093746726095595679475616, 63139153392409262845109844402159978)) :

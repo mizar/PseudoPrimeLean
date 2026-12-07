@@ -19,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The absolute mass of the reflected test is bounded by the negative and
 positive cell masses and the mass of the subtracted exponential. -/
-theorem refined_reflected_mass_le {S N P : ℝ} (hS : 53 ≤ S)
+theorem refined_reflected_mass_le {S N P : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S)
     (hcontrols : refinedSplineControls 66559 =
       (63133706173457548083536370178480405, 63135521918439741270570670135080546,
         63137337658093746726095595679475616, 63139153392409262845109844402159978))
@@ -96,7 +96,7 @@ theorem refined_reflected_mass_le {S N P : ℝ} (hS : 53 ≤ S)
 
 /-- The same mass bound controls the absolute value of the cosine integral,
 since the cosine factor has absolute value at most one. -/
-theorem refined_reflected_cos_abs_le {S M : ℝ} (hS : 53 ≤ S)
+theorem refined_reflected_cos_abs_le {S M : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S)
     (hcontrols : refinedSplineControls 66559 =
       (63133706173457548083536370178480405, 63135521918439741270570670135080546,
         63137337658093746726095595679475616, 63139153392409262845109844402159978))
