@@ -1,0 +1,169 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+
+/-! # Short reciprocal Mangoldt intervals under RH -/
+
+public section
+
+namespace PseudoPrime.AnalyticNumberTheory.Arithmetic
+
+private theorem exp_half_lower : (85000 : ℝ) ≤ Real.exp (23 / 2) := by
+  have h11 : (57000 : ℝ) ≤ Real.exp 11 := by
+    calc
+      _ ≤ (2.718 : ℝ) ^ 11 := by norm_num only
+      _ ≤ Real.exp 1 ^ 11 :=
+        pow_le_pow_left₀ (by norm_num only) (by linarith only [Real.exp_one_gt_d9]) 11
+      _ = Real.exp ((11 : ℕ) * (1 : ℝ)) := (Real.exp_natCast_mul 11 1).symm
+      _ = _ := congrArg Real.exp (by norm_num only)
+  have hhalf : (1.5 : ℝ) ≤ Real.exp (1 / 2) := by
+    linarith only [Real.add_one_le_exp (1 / 2 : ℝ)]
+  calc
+    _ ≤ (57000 : ℝ) * 1.5 := by norm_num only
+    _ ≤ Real.exp 11 * Real.exp (1 / 2) :=
+      mul_le_mul h11 hhalf (by norm_num only) (Real.exp_nonneg _)
+    _ = _ := by
+      rw [← Real.exp_add]
+      congr 1
+      norm_num only
+
+private theorem log_sq_damped_le {s : ℝ} (hs : 23 ≤ s) :
+    s ^ 2 * Real.exp (-s / 2) ≤ (23 : ℝ) ^ 2 * Real.exp (-23 / 2) := by
+  have h₁ : s ≤ 23 * (1 + (s - 23) / 4) := by linarith only [hs]
+  have h₂ : 23 * (1 + (s - 23) / 4) ≤ 23 * Real.exp ((s - 23) / 4) := by
+    have he := mul_le_mul_of_nonneg_left (Real.add_one_le_exp ((s - 23) / 4))
+      (by norm_num only : (0 : ℝ) ≤ 23)
+    linarith only [he]
+  have hs₀ := (by norm_num only : (0 : ℝ) ≤ 23).trans hs
+  calc
+    _ ≤ (23 * Real.exp ((s - 23) / 4)) ^ 2 * Real.exp (-s / 2) :=
+      mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs₀ (h₁.trans h₂) 2) (Real.exp_nonneg _)
+    _ = _ := by
+      rw [mul_pow, pow_two (Real.exp _), ← Real.exp_add, mul_assoc, ← Real.exp_add]
+      congr 2
+      ring
+
+private theorem reciprocal_psi_error_le (hRH : RiemannHypothesis) {t : ℝ} (ht : 0 < t)
+    (hs : 23 ≤ Real.log t) : |Chebyshev.psi t - t| / t ≤ 0.00026 := by
+  let s := Real.log t
+  have h23 : (101 : ℝ) ≤ Real.exp 23 := by
+    calc
+      _ ≤ (85000 : ℝ) ^ 2 := by norm_num only
+      _ ≤ Real.exp (23 / 2 : ℝ) ^ 2 := pow_le_pow_left₀ (by norm_num only) exp_half_lower 2
+      _ = Real.exp ((2 : ℕ) * (23 / 2 : ℝ)) := (Real.exp_natCast_mul 2 _).symm
+      _ = _ := congrArg Real.exp (by norm_num only)
+  have ht101 := (h23.trans (Real.exp_le_exp.mpr hs)).trans_eq (Real.exp_log ht)
+  have hψ := psi_lee_nosal_of_RH hRH ht101
+  have hs₀ : 0 ≤ s := (by norm_num only : (0 : ℝ) ≤ 23).trans hs
+  have hlog : 0 ≤ Real.log s := Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 23).trans hs)
+  have he : (Real.sqrt t)⁻¹ = Real.exp (-s / 2) := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos ht, ← Real.exp_neg]
+    congr 1
+    dsimp only [s]
+    ring
+  have hE : Real.exp (-23 / 2 : ℝ) ≤ 1 / 85000 := by
+    rw [neg_div, Real.exp_neg, ← one_div]
+    exact one_div_le_one_div_of_le (by norm_num only) exp_half_lower
+  have hπ : (24 : ℝ) ≤ 8 * Real.pi := by linarith only [Real.pi_gt_three]
+  have hscaled : s * (s - Real.log s) * Real.exp (-s / 2) ≤ 529 / 85000 := by
+    have hm : s * (s - Real.log s) ≤ s ^ 2 := by
+      nlinarith only [mul_nonneg hs₀ hlog]
+    calc
+      _ ≤ s ^ 2 * Real.exp (-s / 2) := mul_le_mul_of_nonneg_right hm (Real.exp_nonneg _)
+      _ ≤ _ := (log_sq_damped_le hs).trans
+        ((mul_le_mul_of_nonneg_left hE (by norm_num only)).trans_eq (by norm_num only))
+  calc
+    _ = (|Chebyshev.psi t - t| / Real.sqrt t) * (Real.sqrt t)⁻¹ := by
+      rw [← div_eq_mul_inv, div_div, Real.mul_self_sqrt ht.le]
+    _ ≤ ((s * (s - Real.log s)) / (8 * Real.pi)) * (Real.sqrt t)⁻¹ :=
+      mul_le_mul_of_nonneg_right hψ (inv_nonneg.mpr (Real.sqrt_nonneg _))
+    _ = (s * (s - Real.log s) * Real.exp (-s / 2)) / (8 * Real.pi) := by
+      rw [he, div_mul_eq_mul_div]
+    _ ≤ 0.00026 := by
+      apply (div_le_iff₀ ((by norm_num only : (0 : ℝ) < 24).trans_le hπ)).mpr
+      linarith only [hscaled, hπ]
+
+private theorem reciprocal_deriv_integrable {a b : ℝ} (ha : 0 < a) :
+    MeasureTheory.IntegrableOn (deriv (fun t : ℝ ↦ t⁻¹)) (Set.Icc a b) := by
+  have hc : ContinuousOn (fun t : ℝ ↦ -(t ^ 2)⁻¹) (Set.Icc a b) :=
+    ((continuous_pow (M := ℝ) 2).continuousOn.inv₀
+      (fun t ht ↦ pow_ne_zero 2 (ha.trans_le (Set.mem_Icc.mp ht).1).ne')).neg
+  exact hc.integrableOn_Icc.congr_fun
+    (fun t ht ↦ ((hasDerivAt_inv (ha.trans_le ht.1).ne').deriv).symm) measurableSet_Icc
+
+private theorem reciprocal_error_integrable {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    IntervalIntegrable (fun t : ℝ ↦ (Chebyshev.psi t - t) * deriv (fun t : ℝ ↦ t⁻¹) t)
+      MeasureTheory.volume a b := by
+  have hi := reciprocal_deriv_integrable (b := b) ha
+  have hp := integrableOn_mul_sum_Icc (fun n ↦ ArithmeticFunction.vonMangoldt n)
+    (m := 0) ha.le hi
+  have ht := hi.mul_continuousOn continuousOn_id isCompact_Icc
+  apply (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mpr
+  refine (hp.sub ht).congr_fun ?_ measurableSet_Icc
+  intro t _
+  change deriv (fun t : ℝ ↦ t⁻¹) t * (∑ n ∈ Finset.Icc 0 ⌊t⌋₊,
+    ArithmeticFunction.vonMangoldt n) - deriv (fun t : ℝ ↦ t⁻¹) t * t = _
+  rw [← Chebyshev.psi_eq_sum_Icc, ← mul_sub, mul_comm]
+
+private theorem reciprocal_error_integral_bound (hRH : RiemannHypothesis)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hlog : 23 ≤ Real.log a) :
+    |∫ t in a..b, (Chebyshev.psi t - t) * deriv (fun t : ℝ ↦ t⁻¹) t| ≤
+      0.00026 * (Real.log b - Real.log a) := by
+  have hi := reciprocal_error_integrable ha hab
+  have hb := ha.trans_le hab
+  have hcont : ContinuousOn (fun t : ℝ ↦ t⁻¹) (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    exact continuousOn_inv₀.mono (fun t ht ↦
+      Set.mem_compl_singleton_iff.mpr (ha.trans_le ht.1).ne')
+  have hj := hcont.intervalIntegrable (μ := MeasureTheory.volume)
+  have hmono := intervalIntegral.integral_mono_on hab hi.abs (hj.const_mul 0.00026)
+    (fun t ht ↦ by
+      have ht₀ := ha.trans_le ht.1
+      have hE := reciprocal_psi_error_le hRH ht₀ (hlog.trans (Real.log_le_log ha ht.1))
+      rw [(hasDerivAt_inv ht₀.ne').deriv, abs_mul, abs_neg,
+        abs_of_nonneg (inv_nonneg.mpr (sq_nonneg t)), ← inv_pow, pow_two, ← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (by simpa only [div_eq_mul_inv] using hE)
+        (inv_nonneg.mpr ht₀.le))
+  refine (intervalIntegral.abs_integral_le_integral_abs hab).trans (hmono.trans_eq ?_)
+  rw [intervalIntegral.integral_const_mul, integral_inv_of_pos ha hb,
+    Real.log_div hb.ne' ha.ne']
+
+/-- On logarithmic intervals `23 ≤ log a ≤ log b ≤ 28.25`, the reciprocal Mangoldt
+sum differs from `log b - log a` by less than `0.002` under RH.
+The centered Abel identity keeps both endpoint errors and the integrated error. -/
+theorem reciprocal_mangoldt_interval_error (hRH : RiemannHypothesis)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hlog : 23 ≤ Real.log a) (hbLog : Real.log b ≤ 28.25) :
+    |(∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n / (n : ℝ)) -
+      (Real.log b - Real.log a)| < 0.002 := by
+  have hb := ha.trans_le hab
+  have hid := mangoldt_centered_abel_interval ha.le hab (f := fun t : ℝ ↦ t⁻¹)
+    (fun t ht ↦ (hasDerivAt_inv (ha.trans_le ht.1).ne').differentiableAt)
+    (reciprocal_deriv_integrable ha)
+  rw [integral_inv_of_pos ha hb, Real.log_div hb.ne' ha.ne'] at hid
+  simp only [← div_eq_mul_inv] at hid
+  have hψ (t : ℝ) (ht : 0 < t) (hs : 23 ≤ Real.log t) :
+      |(Chebyshev.psi t - t) / t| ≤ 0.00026 := by
+    rw [abs_div, abs_of_nonneg ht.le]
+    exact reciprocal_psi_error_le hRH ht hs
+  have haψ := abs_le.mp (hψ a ha hlog)
+  have hbψ := abs_le.mp (hψ b hb (hlog.trans (Real.log_le_log ha hab)))
+  have herr := abs_le.mp (reciprocal_error_integral_bound hRH ha hab hlog)
+  rw [hid, abs_lt]
+  exact ⟨by linarith only [haψ.2, hbψ.1, herr.2, hlog, hbLog],
+    by linarith only [haψ.1, hbψ.2, herr.1, hlog, hbLog]⟩
+
+end PseudoPrime.AnalyticNumberTheory.Arithmetic
