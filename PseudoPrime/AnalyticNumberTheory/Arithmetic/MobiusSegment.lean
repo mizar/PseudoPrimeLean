@@ -229,6 +229,77 @@ private theorem seed_flag_iff {s p : ℕ} (hlim : p < (s + 1) ^ 2) :
   exact (not_lt_of_ge (Nat.pow_le_pow_left (Nat.succ_le_of_lt hmin) 2))
     ((Nat.minFac_sq_le_self (Nat.zero_lt_of_lt h1) hp).trans_lt hlim)
 
+/-- Check an individual Möbius recurrence using an untrusted factor hint.
+Zero denotes a prime, checked by the seed factorial. A nonzero hint
+must be a prime divisor and the lookup is tested at its quotient. -/
+private def factorFlag (limit fact n p : ℕ) (mu : ℕ → ℤ) : Bool :=
+  if p = 0 then seedFlag limit fact n && decide (mu n = -1)
+  else decide p.Prime && decide (p ∣ n) &&
+    decide (mu n = if p ∣ n / p then 0 else -mu (n / p))
+
+/-- A successful hint gives an exact factor step for the proposed values. -/
+private theorem factor_flag_step {limit n p : ℕ} {mu : ℕ → ℤ} (hlim : n < (limit + 1) ^ 2)
+    (hone : mu 1 = 1) (h : factorFlag limit limit.factorial n p mu = true) :
+    ∃ q m, q.Prime ∧ n = q * m ∧ mu n = if q ∣ m then 0 else -mu m := by
+  by_cases hp : p = 0
+  · simp only [factorFlag, ite_eq_left hp, Bool.and_eq_true, decide_eq_true_eq] at h
+    have hn := (seed_flag_iff hlim).mp h.1
+    exact ⟨n, 1, hn, (Nat.mul_one n).symm,
+      by rw [ite_eq_right hn.not_dvd_one, hone, h.2]⟩
+  · simp only [factorFlag, ite_eq_right hp, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact ⟨p, n / p, h.1.1, (Nat.mul_div_cancel' h.1.2).symm, h.2⟩
+
+/-- Test the entries in `(a,b]` using one factor hint per index.
+Supplying the factorial as an integer avoids repeated reduction in
+the numerical checker. -/
+public def mobiusFactorBlockCheck (limit fact a b : ℕ) (factor : ℕ → ℕ) (mu : ℕ → ℤ) : Bool :=
+  (List.range (b - a)).all (fun i ↦
+    let n := a + 1 + i
+    factorFlag limit fact n (factor n) mu)
+
+/-- Independently tested blocks certify all Mertens prefixes through the
+last endpoint. The hints themselves are verified by divisibility and
+primality, and the prefix table supplies its Möbius values by differences. -/
+public theorem mobius_prefix_of_factor_blocks {limit fact count : ℕ} (edge : ℕ → ℕ)
+    (hfact : fact = limit.factorial) (hfirst : edge 0 = 1)
+    (hbound : edge count < (limit + 1) ^ 2) (factor : ℕ → ℕ) (values : ℕ → ℤ)
+    (hzero : values 0 = 0) (hone : values 1 = 1)
+    (hcheck : ∀ j < count,
+      mobiusFactorBlockCheck limit fact (edge j) (edge (j + 1)) factor
+        (mobiusFromPrefix values) = true) :
+    ∀ m ≤ edge count, values m = mobiusPrefix m := by
+  have hμone : mobiusFromPrefix values 1 = 1 := by
+    simp only [mobiusFromPrefix, Nat.sub_self, hone, hzero, sub_zero]
+  have hall : ∀ m ≤ count, ∀ n, 2 ≤ n → n ≤ edge m →
+      factorFlag limit fact n (factor n) (mobiusFromPrefix values) = true := by
+    intro m
+    induction m with
+    | zero =>
+      intro _ n hn hle
+      rw [hfirst] at hle
+      exact False.elim ((by decide : ¬2 ≤ 1) (hn.trans hle))
+    | succ j ih =>
+      intro hj n hn hle
+      by_cases h : n ≤ edge j
+      · exact ih (Nat.le_of_succ_le hj) n hn h
+      have hlt := lt_of_not_ge h
+      have he : edge j + 1 + (n - (edge j + 1)) = n :=
+        Nat.add_sub_of_le (Nat.succ_le_of_lt hlt)
+      have hidx : n - (edge j + 1) < edge (j + 1) - edge j := by
+        rw [Nat.sub_succ]
+        exact (Nat.sub_lt (Nat.sub_pos_of_lt hlt) (by decide : 0 < 1)).trans_le
+          (Nat.sub_le_sub_right hle _)
+      have hs := List.all_eq_true.mp (hcheck j hj) _ (List.mem_range.mpr hidx)
+      exact he ▸ hs
+  refine mobius_prefix_of_small_checks (mobiusFromPrefix values) values ?_ hzero ?_
+  · apply moebius_of_factor_checks _ hμone
+    intro n hn hn'
+    have hs := hall count le_rfl n hn hn'
+    rw [hfact] at hs
+    exact factor_flag_step (hn'.trans_lt hbound) hμone hs
+  · intro n _
+    rw [mobiusFromPrefix, Nat.add_sub_cancel, add_sub_cancel]
+
 /-- The prime bases through `limit`, kept local to the segmented evaluator. -/
 private def bases (limit : ℕ) : List ℕ :=
   let s := limit.sqrt
