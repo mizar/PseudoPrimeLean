@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianThroughMiddle
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027Correlation
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseCorrelation
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027SignedPrefix
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027TailFloor
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalMangoldtIntervalRH
@@ -783,6 +784,25 @@ public theorem finite027_unshifted_corr_correction (hRH : RiemannHypothesis) {T 
   change -2 * (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊, WT m) ≤ _
   rw [← Finset.sum_Ioc_consecutive _ (e₁.trans e₂) e₃, hp, ← Finset.sum_Ioc_consecutive _ e₁ e₂]
   linarith only [hsmall, hmid, hlate]
+
+/-- The coarse staircase and the certified small-prime weight bound
+supply the initial contribution to the signed unshifted correction. The
+three error bounds compare the block means with the original samples. -/
+public theorem finite027_unshifted_corr_of_coarse (hRH : RiemannHypothesis) {T : ℕ → ℝ}
+    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1)
+    (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1)
+    (hPrefix : ∀ i ≤ 36160, |∑ j ∈ Finset.range i,
+      ((finite027StairSample j : ℝ) - finite027HeightMean (j / 8))| ≤ 6 * 10 ^ 12)
+    (hVariation : gridVariation 36160 (fun i ↦ finite027HeightMean (i / 8)) ≤ 2.1 * 10 ^ 15)
+    (hSquare : ∑ i ∈ Finset.range 36160,
+      ((finite027StairSample i : ℝ) - finite027HeightMean (i / 8)) ^ 2 ≤ 4 * 10 ^ 27)
+    (hCoarse : (22.643 : ℝ) ≤ ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
+      finite027CoarseCorrelation (Real.log m) * finite027SmallWeight m) :
+    -2 * (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
+      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ -130.238 := by
+  exact finite027_unshifted_corr_correction hRH hT hpass
+    (finite027_small_sum_of_coarse hPrefix hVariation hSquare hCoarse)
 
 /-- The certified staircase correlations give the overlap allowance
 above the prime cutoff, using the real logarithm of each prime power
