@@ -11,8 +11,10 @@ public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniform200
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterJointPrimitive
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSmallInputs
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 
-/-! # Nonuniform quarter-square bound on the half-line -/
+/-! # Nonuniform quarter-square bounds -/
 
 @[expose] public section
 
@@ -31,5 +33,16 @@ theorem quarter_nonuniform_log8 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
   by_cases hU : Real.log n ≤ 200
   · exact quarter_nonuniform_8_200 hn ho hc hu hGRH hL hU
   · exact quarter_nonuniform_high hn ho hc hu hGRH (le_of_not_ge hU)
+
+/-- Under GRH, non-UKT odd composites have a rejecting prime base at most
+the larger of two and the quarter-square cutoff. The finite small-input
+check joins the non-UKT half-line without an upper logarithmic restriction. -/
+theorem quarter_nonuniform_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hu : ¬UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
+    HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
+  by_cases h8 : Real.log n ≤ 8
+  · exact quarter_witness_log_le_eight hn ho hc h8
+  exact HasRejectingPrime.mono (quarter_nonuniform_log8 hn ho hc hu hGRH (le_of_not_ge h8))
+    (le_max_right _ _)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

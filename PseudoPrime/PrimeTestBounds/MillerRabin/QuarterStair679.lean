@@ -7,7 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairCrossings
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterionTo663
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCriterion
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformTo663
 import PseudoPrime.PrimeTestBounds.MillerRabin.RejectingPrimeStrict
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairLowMass
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairMomentChecksLow

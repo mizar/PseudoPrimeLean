@@ -20,6 +20,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterWitness632
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterWitness644
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterWitness656
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterBridgeWitness663
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSmallInputs
 
 /-! # Quarter-square witness bound for uniform triples through logarithm 663 -/
 
@@ -75,5 +77,17 @@ theorem uniform_witness_8_to663 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifor
   by_cases h656 : Real.log n ≤ 656
   · exact uniform_witness_656 hn ho hu hGRH (le_of_not_ge h644) h656
   exact uniform_witness_656_to663 hn ho hu hGRH (le_of_not_ge h656) hL.2
+
+/-- Under GRH, the small-input check and consecutive UKT intervals give a
+quarter-square rejecting prime for odd composite UKT inputs through logarithm 663. -/
+theorem quarter_ukt_witness_to663 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hln : Real.log n ≤ 663) : HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
+  by_cases h8 : Real.log n ≤ 8
+  · exact quarter_witness_log_le_eight hn ho hc h8
+  have hw : HasRejectingPrime n ((Real.log n / 2) ^ 2) :=
+    uniform_witness_8_to663 hn ho hu hGRH ⟨le_of_not_ge h8, hln⟩
+  rw [show (Real.log n / 2) ^ 2 = (1 / 4 : ℝ) * Real.log n ^ 2 by ring] at hw
+  exact hw.mono (le_max_right _ _)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
