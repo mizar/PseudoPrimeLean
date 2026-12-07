@@ -12,15 +12,16 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeSum
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeSum
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleScalar
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleScalarShape
-import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixMiddleGamma
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixMiddleGamma
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCutCosine
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedTailKernelDifference
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeUpper
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineAppendixEnvelope
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBoundaryCertificate
-import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveCellDeriv
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedWeightedSplineHeights
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -123,24 +124,24 @@ theorem refined_prime_lower_of_weighted_bounds {n p q r : ℕ}
   have he := mul_le_mul_of_nonneg_right hE (Real.exp_nonneg (-Real.log X / 2))
   linarith only [hlow, he]
 
-/-- Above 28.251, the short overlap of the translated spline gives a
-weighted Appendix A remainder height of 58. -/
-private theorem refined_remainder_height_edge {u : ℝ} (hu : 28.251 ≤ u) :
-    |refinedAppendixRemainder u| ≤ 58 * Real.exp (-u / 2) := by
+/-- Above 28.251, an overlap length bound gives a weighted remainder
+height after allowing for the translation and the removed jump. -/
+private theorem refined_remainder_height_overlap {u D M : ℝ} (hu : 28.251 ≤ u)
+    (hD : max (50 + 155 / 10 ^ 8 - u) 0 ≤ D) (hM : 2.56 * D * 1.001 + 1.371 ≤ M) :
+    |refinedAppendixRemainder u| ≤ M * Real.exp (-u / 2) := by
   let e : ℝ := 155 / 10 ^ 8
   have h₀ : 0 ≤ u := (by norm_num only : (0 : ℝ) ≤ 28.251).trans hu
   have hK := refined_mid_weighted_kernel_edge hu
   change |refinedSplineTranslatedKernel e u| * Real.exp ((u - e) / 2) ≤
     2.56 * max (50 + e - u) 0 at hK
-  have hD : max (50 + e - u) 0 ≤ 22 :=
-    max_le (by dsimp only [e]; linarith only [hu]) (by norm_num only)
+  have hD₀ : 0 ≤ D := (le_max_right _ _).trans hD
   have he : Real.exp (e / 2) ≤ 1.001 :=
     (Real.exp_bound_div_one_sub_of_interval (by norm_num only [e])
       (by norm_num only [e])).trans (by norm_num only [e])
-  have hKw : |refinedSplineTranslatedKernel e u| * Real.exp (u / 2) ≤ 2.56 * 22 * 1.001 := by
+  have hKw : |refinedSplineTranslatedKernel e u| * Real.exp (u / 2) ≤ 2.56 * D * 1.001 := by
     rw [show u / 2 = (u - e) / 2 + e / 2 by ring, Real.exp_add, ← mul_assoc]
     exact mul_le_mul (hK.trans (mul_le_mul_of_nonneg_left hD (by norm_num only)))
-      he (Real.exp_nonneg _) (by norm_num only)
+      he (Real.exp_nonneg _) (mul_nonneg (by norm_num only) hD₀)
   obtain ⟨hj₀, hj⟩ := refined_appendix_jump_bounds refined_boundary_controls_certified
   rw [refinedAppendixRemainder, ite_eq_left h₀, refinedAppendixEnvelope,
     refined_spline_clip_kernel_eq h₀]
@@ -151,9 +152,16 @@ private theorem refined_remainder_height_edge {u : ℝ} (hu : 28.251 ≤ u) :
     abs_of_nonneg (Real.exp_nonneg _), mul_assoc refinedAppendixJump, ← Real.exp_add,
     show -u / 2 + u / 2 = 0 by ring, Real.exp_zero, mul_one] at h
   have hB : |refinedSplineTranslatedKernel e u - refinedAppendixJump * Real.exp (-u / 2)| *
-      Real.exp (u / 2) ≤ 58 := h.trans (by linarith only [hKw, hj])
+      Real.exp (u / 2) ≤ M := h.trans (by linarith only [hKw, hj, hM])
   refine ((le_div_iff₀ (Real.exp_pos (u / 2))).mpr hB).trans_eq ?_
   rw [neg_div, Real.exp_neg, div_eq_mul_inv]
+
+/-- The overlap length is at most 22 from cutoff 28.251. -/
+private theorem refined_remainder_height_edge {u : ℝ} (hu : 28.251 ≤ u) :
+    |refinedAppendixRemainder u| ≤ 58 * Real.exp (-u / 2) :=
+  refined_remainder_height_overlap hu
+    (max_le (by linarith only [hu] : 50 + 155 / 10 ^ 8 - u ≤ (22 : ℝ)) (by norm_num only))
+    (by norm_num only)
 
 /-- From cutoff 28.251 the signed prime-sum lower bound follows from a
 weighted difference bound with constant 80. The certified overlap supplies
@@ -175,85 +183,203 @@ theorem refined_prime_lower_of_edge_bounds {n p q r : ℕ}
     (fun _ h ↦ refined_remainder_height_edge (hS.trans h)) ?_
   simpa only [show (2 : ℝ) * 80 = 160 by norm_num only] using hdiff
 
-/-- If the cutoff is on or past the right support endpoint, the translated
-kernel at a short backward displacement has weighted size at most three
-times that displacement. -/
-private theorem refined_kernel_short_displacement {S y : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S)
-    (hy : 0 < y) (hy' : y ≤ 10) :
-    |refinedSplineTranslatedKernel (155 / 10 ^ 8) (S - y)| ≤
-      (3 * y) * Real.exp (-(S - y) / 2) := by
-  let e : ℝ := 155 / 10 ^ 8
-  have hu : 28.251 ≤ S - y := by linarith only [hS, hy']
-  have hK := refined_mid_weighted_kernel_edge hu
-  have hD : max (50 + e - (S - y)) 0 ≤ y :=
-    max_le (by dsimp only [e]; linarith only [hS]) hy.le
-  have he : Real.exp (e / 2) ≤ 1.001 :=
-    (Real.exp_bound_div_one_sub_of_interval (by norm_num only [e])
-      (by norm_num only [e])).trans (by norm_num only [e])
-  have hB : |refinedSplineTranslatedKernel e (S - y)| * Real.exp ((S - y) / 2) ≤ 3 * y := by
-    rw [show (S - y) / 2 = (S - y - e) / 2 + e / 2 by ring, Real.exp_add, ← mul_assoc]
-    exact (mul_le_mul (hK.trans (mul_le_mul_of_nonneg_left hD (by norm_num only)))
-      he (Real.exp_nonneg _) (mul_nonneg (by norm_num only) hy.le)).trans
-      (by linarith only [hy])
-  calc
-    _ ≤ (3 * y) / Real.exp ((S - y) / 2) := (le_div_iff₀ (Real.exp_pos _)).mpr hB
-    _ = _ := by rw [neg_div, Real.exp_neg, div_eq_mul_inv]
+/-- The overlap length is at most 21 from cutoff 29.001. -/
+private theorem refined_remainder_height_log29 {u : ℝ} (hu : 29.001 ≤ u) :
+    |refinedAppendixRemainder u| ≤ 56 * Real.exp (-u / 2) :=
+  refined_remainder_height_overlap ((by norm_num only : (28.251 : ℝ) ≤ 29.001).trans hu)
+    (max_le (by linarith only [hu] : 50 + 155 / 10 ^ 8 - u ≤ (21 : ℝ)) (by norm_num only))
+    (by norm_num only)
 
-/-- The exact right-hand remainder and the shrinking overlap near its
-endpoint give a weighted difference bound with constant 100. -/
-private theorem refined_gamma_diff_at_support {S y : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S)
-    (hy : 0 < y) :
+/-- On a backward displacement of at most three quarters, both kernel
+arguments use the monotone decay region. The removed jump is exponential. -/
+private theorem refined_remainder_short_diff {S y : ℝ} (hS : 29.001 ≤ S)
+    (hy : 0 < y) (hy' : y ≤ 3 / 4) :
     |refinedAppendixRemainder S - refinedAppendixRemainder (S - y)| ≤
-      200 * Real.exp (-S / 2) * (Real.exp (y / 2) - 1) := by
-  let j := refinedAppendixJump
+      66 * Real.exp (-S / 2) * (Real.exp (y / 2) - 1) := by
+  let e : ℝ := 155 / 10 ^ 8
+  let F := refinedSplineTranslatedKernel e
   let a := Real.exp (-S / 2)
   let b := Real.exp (y / 2)
-  obtain ⟨hj₀, hj₁⟩ := refined_appendix_jump_bounds refined_boundary_controls_certified
-  have hj : j ≤ 2 := hj₁.le.trans (by norm_num only)
+  let j := refinedAppendixJump
   have ha : 0 ≤ a := Real.exp_nonneg _
   have hb : 1 + y / 2 ≤ b := by simpa only [add_comm] using Real.add_one_le_exp (y / 2)
   have hb₀ : 0 ≤ b - 1 := by linarith only [hb, hy]
+  have hud : 28.251 ≤ S - y := by linarith only [hS, hy']
   have hExp : Real.exp (-(S - y) / 2) = a * b := by
     rw [← Real.exp_add]
     congr 1
     ring
-  rw [refined_remainder_right_exact hS]
-  change |-j * a - refinedAppendixRemainder (S - y)| ≤ 200 * a * (b - 1)
-  rcases le_or_gt y 10 with hshort | hlong
-  · have hpos : 0 ≤ S - y := by linarith only [hS, hshort]
-    let F := refinedSplineTranslatedKernel (155 / 10 ^ 8) (S - y)
-    have hF : |F| ≤ (3 * y) * (a * b) := by
-      simpa only [F, hExp] using refined_kernel_short_displacement hS hy hshort
-    rw [refinedAppendixRemainder, ite_eq_left hpos, refinedAppendixEnvelope,
-      refined_spline_clip_kernel_eq hpos, hExp]
-    change |-j * a - (F - j * (a * b))| ≤ _
-    rw [show -j * a - (F - j * (a * b)) = j * (a * (b - 1)) - F by ring]
-    have hj' := mul_le_mul_of_nonneg_right hj hb₀
-    have hyb : y * b ≤ 12 * (b - 1) := by
-      have h := mul_le_mul_of_nonneg_right hshort hb₀
-      nlinarith only [h, hb]
+  have hInv : Real.exp (-y / 2) * b = 1 := by
+    rw [← Real.exp_add, show -y / 2 + y / 2 = 0 by ring, Real.exp_zero]
+  have hF := refined_tail_kernel_difference hud hy.le (hy'.trans (by norm_num only))
+  rw [sub_add_cancel, abs_sub_comm, hExp] at hF
+  have hFb : |F S - F (S - y)| ≤ 2.57 * (y * b + 22 * (b - 1)) * a := by
+    refine hF.trans_eq ?_
+    have hprod : (1 - Real.exp (-y / 2)) * b = b - 1 := by rw [sub_mul, hInv, one_mul]
     calc
-      _ ≤ |j * (a * (b - 1))| + |F| := abs_sub _ _
-      _ ≤ j * (a * (b - 1)) + (3 * y) * (a * b) := by
-        rw [abs_of_nonneg (mul_nonneg hj₀.le (mul_nonneg ha hb₀))]
-        exact add_le_add le_rfl hF
-      _ = (j * (b - 1) + 3 * (y * b)) * a := by ring
-      _ ≤ (200 * (b - 1)) * a :=
-        mul_le_mul_of_nonneg_right (by linarith only [hj', hyb, hb₀]) ha
-      _ = _ := by ring
-  · have hsize := refined_remainder_certified_of_boundary refined_boundary_controls_certified
-      (S - y)
-    rw [hExp] at hsize
-    have hlong' : 6 ≤ b := by linarith only [hb, hlong]
-    calc
-      _ ≤ |-j * a| + |refinedAppendixRemainder (S - y)| := abs_sub _ _
-      _ ≤ j * a + 150 * (a * b) := by
-        rw [abs_mul, abs_neg, abs_of_nonneg hj₀.le, abs_of_nonneg ha]
-        exact add_le_add le_rfl hsize
-      _ = (j + 150 * b) * a := by ring
-      _ ≤ (200 * (b - 1)) * a :=
-        mul_le_mul_of_nonneg_right (by linarith only [hj, hlong']) ha
-      _ = _ := by ring
+      _ = (2.57 * (y * b + 22 * ((1 - Real.exp (-y / 2)) * b))) * a := by ring
+      _ = _ := by rw [hprod]
+  have hyb : y * b ≤ 2.75 * (b - 1) := by
+    have h := mul_le_mul_of_nonneg_right hy' hb₀
+    nlinarith only [h, hb]
+  obtain ⟨hj₀, hj₁⟩ := refined_appendix_jump_bounds refined_boundary_controls_certified
+  have hj : j ≤ 2 := hj₁.le.trans (by norm_num only)
+  have hG (u : ℝ) (hu : 0 ≤ u) : refinedAppendixRemainder u = F u - j * Real.exp (-u / 2) := by
+    rw [refinedAppendixRemainder, ite_eq_left hu, refinedAppendixEnvelope,
+      refined_spline_clip_kernel_eq hu]
+  rw [hG S (by linarith only [hS]), hG (S - y) (by linarith only [hud]), hExp]
+  change |F S - j * a - (F (S - y) - j * (a * b))| ≤ 66 * a * (b - 1)
+  rw [show F S - j * a - (F (S - y) - j * (a * b)) =
+    (F S - F (S - y)) + j * (a * (b - 1)) by ring]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_of_nonneg (mul_nonneg hj₀.le (mul_nonneg ha hb₀))]
+  have hjb := mul_le_mul_of_nonneg_right hj hb₀
+  have hUp : 2.57 * (y * b + 22 * (b - 1)) + j * (b - 1) ≤ 66 * (b - 1) := by
+    linarith only [hyb, hjb, hb₀]
+  calc
+    _ ≤ 2.57 * (y * b + 22 * (b - 1)) * a + j * (a * (b - 1)) :=
+      add_le_add hFb le_rfl
+    _ = (2.57 * (y * b + 22 * (b - 1)) + j * (b - 1)) * a := by ring
+    _ ≤ (66 * (b - 1)) * a := mul_le_mul_of_nonneg_right hUp ha
+    _ = _ := by ring
+
+/-- The exponential decay at and beyond the split point bounds the tail integral. -/
+private theorem refined_exp_gamma_split {y : ℝ} (hy : 3 / 4 ≤ y) :
+    Real.exp (-2 * y) ≤ 0.23 := by
+  have h₁ : (2.7 : ℝ) ≤ Real.exp 1 :=
+    (by norm_num only : (2.7 : ℝ) ≤ 2.7182818283).trans Real.exp_one_gt_d9.le
+  have h₂ : (1.625 : ℝ) ≤ Real.exp (1 / 2) := by
+    have h := Real.quadratic_le_exp_of_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)
+    exact (by norm_num only : (1.625 : ℝ) ≤ 1 + 1 / 2 + (1 / 2) ^ 2 / 2).trans h
+  have hp : (2.7 : ℝ) * 1.625 ≤ Real.exp (2 * y) := by
+    refine (mul_le_mul h₁ h₂ (by norm_num only) (Real.exp_nonneg _)).trans ?_
+    rw [← Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith only [hy])
+  rw [neg_mul, Real.exp_neg, ← one_div]
+  exact (one_div_le_one_div_of_le (by norm_num only) hp).trans (by norm_num only)
+
+/-- Past three quarters, the Gamma remainder kernel is bounded by a
+fixed multiple of its exponential numerator. -/
+private theorem refined_gamma_remainder_far {y : ℝ} (hy : 3 / 4 < y) :
+    splineGammaRemainderKernel y ≤ 1.3 * Real.exp (-(5 / 2) * y) := by
+  have he := refined_exp_gamma_split hy.le
+  have hd : 0 < 1 - Real.exp (-2 * y) := by linarith only [he]
+  rw [splineGammaRemainderKernel, div_le_iff₀ hd]
+  nlinarith only [mul_nonneg (Real.exp_nonneg (-(5 / 2) * y))
+    (sub_nonneg.mpr he), Real.exp_nonneg (-(5 / 2) * y)]
+
+/-- Splitting the Gamma remainder at three quarters uses the short
+convolution difference near the origin and exponential decay afterwards. -/
+private theorem refined_gamma_bound_log29 {S : ℝ} (hS : 29.001 ≤ S) :
+    let g (y : ℝ) := splineGammaRemainderKernel y *
+      (refinedAppendixRemainder S - refinedAppendixRemainder (S - y))
+    MeasureTheory.IntegrableOn g (Set.Ioi 0) ∧
+      |∫ y in Set.Ioi (0 : ℝ), g y| ≤ 43 * Real.exp (-S / 2) := by
+  let a := Real.exp (-S / 2)
+  let c : ℝ := 3 / 4
+  let G := refinedAppendixRemainder
+  let g (y : ℝ) := splineGammaRemainderKernel y * (G S - G (S - y))
+  have hGc := continuous_refined_appendix_remainder refined_boundary_controls_certified
+  have hKm : Measurable splineGammaRemainderKernel := by unfold splineGammaRemainderKernel; fun_prop
+  have hm : Measurable g :=
+    hKm.mul (continuous_const.sub (hGc.comp (continuous_const.sub continuous_id))).measurable
+  have band {I : Set ℝ} {w : ℝ → ℝ} (hI : MeasurableSet I)
+      (hw : MeasureTheory.IntegrableOn w I) (h : ∀ y ∈ I, ‖g y‖ ≤ w y) :
+      MeasureTheory.IntegrableOn g I ∧ ‖∫ y in I, g y‖ ≤ ∫ y in I, w y := by
+    have hae : ∀ᵐ y ∂MeasureTheory.volume.restrict I, ‖g y‖ ≤ w y :=
+      (MeasureTheory.ae_restrict_iff' hI).2 (Filter.Eventually.of_forall h)
+    exact ⟨hw.mono' hm.aestronglyMeasurable hae, MeasureTheory.norm_integral_le_of_norm_le hw hae⟩
+  have hShort := band (I := Set.Ioc 0 c) measurableSet_Ioc
+    (((integrableOn_exp_neg_Ioi 0).mono_set Set.Ioc_subset_Ioi_self).const_mul (66 * a / 4))
+    (fun y hy ↦ by
+      have hy₀ : 0 < y := hy.1
+      have hq := (spline_gamma_kernel_mul_le hy₀).1
+      rw [Real.norm_eq_abs]
+      change |splineGammaRemainderKernel y * _| ≤ _
+      rw [abs_mul, abs_of_nonneg hq]
+      calc
+        _ ≤ splineGammaRemainderKernel y * (66 * a * (Real.exp (y / 2) - 1)) :=
+          mul_le_mul_of_nonneg_left (refined_remainder_short_diff hS hy₀ hy.2) hq
+        _ = (66 * a) * (splineGammaRemainderKernel y * (Real.exp (y / 2) - 1)) := by ring
+        _ ≤ (66 * a) * (Real.exp (-y) / 4) :=
+          mul_le_mul_of_nonneg_left (appendix_gamma_kernel_quarter hy₀)
+            (mul_nonneg (by norm_num only) (Real.exp_nonneg _))
+        _ = _ := by ring)
+  have hNegExp : MeasureTheory.IntegrableOn (fun y : ℝ ↦ Real.exp (-2 * y)) (Set.Ioi c) :=
+    integrableOn_exp_mul_Ioi (by norm_num only : (-2 : ℝ) < 0) c
+  have hLong := band (I := Set.Ioi c) measurableSet_Ioi (hNegExp.const_mul (267.8 * a))
+    (fun y hy ↦ by
+      have hy₀ : 0 < y := (by norm_num only [c] : 0 < c).trans hy
+      have hq := (spline_gamma_kernel_mul_le hy₀).1
+      have hb := Real.one_le_exp (by linarith only [hy₀] : 0 ≤ y / 2)
+      have hE : Real.exp (-(S - y) / 2) = a * Real.exp (y / 2) := by
+        rw [← Real.exp_add]
+        congr 1
+        ring
+      have hsize := refined_remainder_certified_of_boundary refined_boundary_controls_certified
+        (S - y)
+      rw [hE] at hsize
+      have hd : |G S - G (S - y)| ≤ 206 * a * Real.exp (y / 2) := by
+        refine (abs_sub _ _).trans ?_
+        exact (add_le_add (refined_remainder_height_log29 hS) hsize).trans
+          (by nlinarith only [mul_nonneg (Real.exp_nonneg (-S / 2)) (sub_nonneg.mpr hb)])
+      rw [Real.norm_eq_abs]
+      change |splineGammaRemainderKernel y * _| ≤ _
+      rw [abs_mul, abs_of_nonneg hq]
+      refine (mul_le_mul (refined_gamma_remainder_far hy) hd (abs_nonneg _)
+        (mul_nonneg (by norm_num only) (Real.exp_nonneg _))).trans_eq ?_
+      rw [show (1.3 * Real.exp (-(5 / 2) * y)) * (206 * a * Real.exp (y / 2)) =
+        267.8 * a * (Real.exp (-(5 / 2) * y) * Real.exp (y / 2)) by ring, ← Real.exp_add,
+        show -(5 / 2) * y + y / 2 = -2 * y by ring])
+  have hc : (0 : ℝ) ≤ c := by norm_num only [c]
+  have hsplit := MeasureTheory.setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
+    hShort.1 hLong.1
+  rw [Set.Ioc_union_Ioi_eq_Ioi hc] at hsplit
+  have hshr : (∫ y in Set.Ioc 0 c, Real.exp (-y)) ≤ 2 / 3 := by
+    have hI := MeasureTheory.setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
+      ((integrableOn_exp_neg_Ioi 0).mono_set (fun _ (hy : _ ∈ Set.Ioc (0 : ℝ) c) ↦ hy.1))
+      (integrableOn_exp_neg_Ioi c)
+    rw [Set.Ioc_union_Ioi_eq_Ioi hc, integral_exp_neg_Ioi_zero, integral_exp_neg_Ioi] at hI
+    have he : (1 / 3 : ℝ) ≤ Real.exp (-c) := by
+      rw [Real.exp_neg, ← one_div]
+      exact one_div_le_one_div_of_le (Real.exp_pos _)
+        ((Real.exp_le_exp.mpr (by norm_num only [c])).trans Real.exp_one_lt_three.le)
+    linarith only [hI, he]
+  have hExp : Real.exp (-2 * c) ≤ 0.23 := refined_exp_gamma_split le_rfl
+  refine ⟨Set.Ioc_union_Ioi_eq_Ioi hc ▸ hShort.1.union hLong.1, ?_⟩
+  rw [← Real.norm_eq_abs, hsplit]
+  refine (norm_add_le _ _).trans ((add_le_add hShort.2 hLong.2).trans ?_)
+  rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
+    integral_exp_mul_Ioi (by norm_num only : (-2 : ℝ) < 0)]
+  have h₁ := mul_le_mul_of_nonneg_left hshr
+    (div_nonneg (mul_nonneg (by norm_num only) (Real.exp_nonneg _) : 0 ≤ 66 * a)
+      (by norm_num only : (0 : ℝ) ≤ 4))
+  have ha : 0 ≤ a := Real.exp_nonneg _
+  have h₂ := mul_le_mul_of_nonneg_left hExp ha
+  change (66 * a / 4) * _ + 267.8 * a * (-Real.exp (-2 * c) / (-2)) ≤ 43 * a
+  nlinarith only [h₁, h₂, ha]
+
+/-- Under RH and the uniform all-pass hypothesis, the signed prime-sum
+lower bound holds from logarithmic cutoff 29.001. -/
+theorem refined_prime_lower_log29 {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
+    (hX : 0 < X) (hS : 29.001 ≤ Real.log X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤
+      refinedMidPrimeSum hp hq hr X := by
+  have hX' := prime_cutoff_ge_101 hX ((by norm_num only : (7 : ℝ) ≤ 29.001).trans hS)
+  apply refined_prime_lower_of_zeta hRH hn ho hu hprod hp hq hr hX' hpass
+  obtain ⟨hQ, hΓ⟩ := refined_gamma_bound_log29 hS
+  have hf : (155 / 10 ^ 8 : ℝ) ≤ Real.log X :=
+    (by norm_num only : (155 / 10 ^ 8 : ℝ) ≤ 29.001).trans hS
+  have hb := refined_zeta_lower_of_gamma_bound hRH hX
+    (fun _ h ↦ refined_remainder_height_log29 (hS.trans h)) hQ hΓ
+    (refined_angular_fourier_from_origin hf)
+  linarith only [hb, Real.exp_nonneg (-Real.log X / 2)]
+
 
 /-- Under RH and the uniform all-pass hypothesis, the signed prime-sum
 lower bound is certified from the exact right support endpoint onward. -/
@@ -265,19 +391,9 @@ theorem refined_prime_lower_at_support {n p q r : ℕ}
     (hX : 0 < X) (hS : 50 + 155 / 10 ^ 8 ≤ Real.log X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
     refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤
-      refinedMidPrimeSum hp hq hr X := by
-  obtain ⟨hj₀, hj⟩ := refined_appendix_jump_bounds refined_boundary_controls_certified
-  have hX' := prime_cutoff_ge_101 hX ((by norm_num only :
-    (7 : ℝ) ≤ 50 + 155 / 10 ^ 8).trans hS)
-  refine refined_prime_lower_of_weighted_bounds (M := 2) (K := 100)
-    hRH hn ho hu hprod hp hq hr hX' (by norm_num only) (by norm_num only) hpass ?_ ?_
-  · intro u hu
-    rw [refined_remainder_right_exact (hS.trans hu), abs_mul, abs_neg, abs_of_nonneg hj₀.le,
-      abs_of_nonneg (Real.exp_nonneg _)]
-    exact mul_le_mul_of_nonneg_right (hj.le.trans (by norm_num only)) (Real.exp_nonneg _)
-  · intro y hy
-    simpa only [show (2 : ℝ) * 100 = 200 by norm_num only] using
-      refined_gamma_diff_at_support hS hy
+      refinedMidPrimeSum hp hq hr X :=
+  refined_prime_lower_log29 hRH hn ho hu hprod hp hq hr hX
+    ((by norm_num only : (29.001 : ℝ) ≤ 50 + 155 / 10 ^ 8).trans hS) hpass
 
 /-- For a uniform Korselt triple passing all prime bases up to `X`, the certified reflected
 Fourier and arithmetic estimates give the signed prime-sum lower bound on `log X ≥ 53`. -/
