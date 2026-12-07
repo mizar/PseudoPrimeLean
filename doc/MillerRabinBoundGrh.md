@@ -58,10 +58,10 @@ $$
 |---|---|---|
 | $9 \le n < 3000$ | `exists_least_smallPointwise` | 小入力を有限分類し、底2または3の不合格を検証する。 [SmallPointwiseBounds.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean) |
 | $3000 \le n$ 、 $L \le 560$ | 上表の16定理 | 相異なる2素数の積、平方因子を持つ数、重複込みで素因子が4個以上の数、非一様な平方自由3素数積、一様Korselt三素数積の上界を合わせる。 [CoefficientFactorDispatch.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientFactorDispatch.lean) |
-| $560 < L \le 663$ | `prime_millerRabin_025_L663_criterion` | 一様Korselt三素数積の区間評価と、それ以外の場合の四分の一上界を合わせる。 [QuarterCriterionTo663.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean) |
+| $560 < L \le 679.082$ | `prime_millerRabin_025_L679082_criterion` | UKT型の区間証明と非UKT型の全域上界を組み合わせる。 [QuarterStair679.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterStair679.lean) |
 | $L > 663$ | `prime_millerRabin_027007_gaussian_criterion` | 一様Korselt三素数積のGaussian評価と、それ以外の場合の四分の一上界を合わせる。 [Gaussian027007.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/Gaussian027007.lean) |
 
-GRHの下では対数679.082まで四分の一上界も使える。一様Korselt三素数積（UKT型）については対数663までの区間証明を、663から679.082までの階段核による証明につなぐ。非UKT型には対数の上限を仮定しない四分の一上界を適用する。 [QuarterStair679.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterStair679.lean)
+一様Korselt三素数積（UKT型）では、対数663までの区間証明を、663から679.082までの階段核による証明につなぐ。非UKT型には対数の上限を仮定しない四分の一上界を適用する。旧定理 `prime_millerRabin_025_L663_criterion` は679.082版の適用範囲を663までに絞って導く。 [679.082版](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterStair679.lean)・[663版](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean)
 
 ## 累積上界
 
