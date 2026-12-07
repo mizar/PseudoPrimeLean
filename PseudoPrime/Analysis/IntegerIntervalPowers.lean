@@ -7,37 +7,32 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.IntegerIntervalComputed
-import Mathlib.Data.List.GetD
-import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.Order.Ring.Pow
 
 /-! # Outward-rounded powers of a real interval -/
 
 @[expose] public section
 namespace PseudoPrime.Analysis
 
-/-- Compute the interval enclosures of powers zero through `N` at scale
-`G`. Each rounded multiplication reuses the preceding enclosure. -/
-def intervalPowerTable (G : ℤ) (I : IntegerInterval) (N : ℕ) : Array IntegerInterval :=
-  ((List.replicate N ()).scanl (fun J _ ↦ roundedProduct G J I) ⟨G, G⟩).toArray
+/-- Raise the nonnegative endpoints of an interval at scale `G` to the
+specified power and round once at the same scale. Exact integer powers
+avoid recursive interval lookups and repeated rounding. -/
+def integerIntervalPow (G : ℤ) (I : IntegerInterval) (n : ℕ) : IntegerInterval :=
+  ⟨(roundedConstant G (I.lower ^ n) (G ^ n)).lower,
+    (roundedConstant G (I.upper ^ n) (G ^ n)).upper⟩
 
-/-- At positive scale, each tabulated interval encloses its intended
-power. The shared computation needs one interval multiplication per step. -/
-theorem interval_power_table_contains {G : ℤ} {I : IntegerInterval} {x : ℝ} (hG : 0 < G)
-    (hx : I.Contains G x) {n N : ℕ} (hn : n ≤ N) :
-    ((intervalPowerTable G I N)[n]?.getD ⟨0, 0⟩).Contains G (x ^ n) := by
-  have hGr : (G : ℝ) ≠ 0 := ((Int.cast_pos (R := ℝ)).mpr hG).ne'
-  induction n with
-  | zero =>
-    simp only [intervalPowerTable, List.getElem?_toArray, List.getElem?_scanl_zero,
-      Option.getD_some, pow_zero, IntegerInterval.Contains, div_self hGr, le_rfl, and_self]
-  | succ n ih =>
-    have hlt : n < N := Nat.lt_of_succ_le hn
-    have hin : n < ((List.replicate N ()).scanl
-        (fun J _ ↦ roundedProduct G J I) ⟨G, G⟩).length := by
-      simpa only [List.length_scanl, List.length_replicate] using Nat.lt_succ_of_le hlt.le
-    simp only [intervalPowerTable, List.getElem?_toArray, List.getElem?_succ_scanl,
-      List.getElem?_replicate_of_lt hlt, List.getElem?_eq_getElem hin, Option.bind_some,
-      Option.map_some, Option.getD_some, pow_succ] at ih ⊢
-    exact roundedProduct_contains hG (ih hlt.le) hx
+/-- For a nonnegative lower endpoint and positive scale, powering is
+monotone on the interval. Rounding the powered endpoints outwards
+therefore encloses the real power, including at exponent zero. -/
+theorem integer_interval_pow_contains {G : ℤ} {I : IntegerInterval} {x : ℝ}
+    (hG : 0 < G) (hI : 0 ≤ I.lower) (hx : I.Contains G x) (n : ℕ) :
+    (integerIntervalPow G I n).Contains G (x ^ n) := by
+  have hL : (0 : ℝ) ≤ (I.lower : ℝ) / G :=
+    div_nonneg (Int.cast_nonneg hI) (Int.cast_nonneg hG.le)
+  have hl := (roundedConstant_contains (p := I.lower ^ n) hG (pow_pos hG n)).1
+  have hu := (roundedConstant_contains (p := I.upper ^ n) hG (pow_pos hG n)).2
+  simp only [Int.cast_pow, ← div_pow] at hl hu
+  exact ⟨hl.trans (pow_le_pow_left₀ hL hx.1 n),
+    (pow_le_pow_left₀ (hL.trans hx.1) hx.2 n).trans hu⟩
 
 end PseudoPrime.Analysis
