@@ -416,16 +416,16 @@ private theorem refined_remainder_height_log23 {u : ℝ} (hu : 23 ≤ u) :
       (Real.exp_nonneg (-u / 2))]
 
 /-- Under RH and the uniform all-pass hypothesis, the signed prime-sum
-lower bound from cutoff 23 allows an extra absolute error of one half.
+lower bound from cutoff 23 allows an extra absolute error of one thousandth.
 The additional error absorbs the wider Gamma remainder bound. -/
-theorem refined_prime_lower_log23 {n p q r : ℕ}
+theorem refined_prime_lower_log23_tight {n p q r : ℕ}
     [NeZero p] [NeZero q] [NeZero r] [NeZero n]
     [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
     (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
     (hX : 0 < X) (hS : 23 ≤ Real.log X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    refinedAppendixMass * Real.sqrt X - (refinedMidEnvelopeError (Real.log X) + 0.5) ≤
+    refinedAppendixMass * Real.sqrt X - (refinedMidEnvelopeError (Real.log X) + 0.001) ≤
       refinedMidPrimeSum hp hq hr X := by
   have hX' := prime_cutoff_ge_101 hX ((by norm_num only : (7 : ℝ) ≤ 23).trans hS)
   apply refined_prime_lower_of_zeta hRH hn ho hu hprod hp hq hr hX' hpass
@@ -444,6 +444,20 @@ theorem refined_prime_lower_log23 {n p q r : ℕ}
     (refined_angular_fourier_from_origin hf)
   have he := refined_mid_exp23_le hS
   linarith only [hb, he]
+
+/-- The signed prime-sum lower bound with a half-unit allowance follows
+from the stronger bound at the same cutoff. -/
+theorem refined_prime_lower_log23 {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
+    (hX : 0 < X) (hS : 23 ≤ Real.log X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    refinedAppendixMass * Real.sqrt X - (refinedMidEnvelopeError (Real.log X) + 0.5) ≤
+      refinedMidPrimeSum hp hq hr X := by
+  exact le_trans (by linarith only)
+    (refined_prime_lower_log23_tight hRH hn ho hu hprod hp hq hr hX hS hpass)
 
 /-- The signed prime-sum lower bound at cutoff 29.001 follows from the
 bound at cutoff 28.251. -/

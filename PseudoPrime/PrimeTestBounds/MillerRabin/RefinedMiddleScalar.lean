@@ -418,6 +418,48 @@ theorem refined_mid_left_gap {s c N : ℝ} (hs : 23 ≤ s) (ht : s ≤ 28.25) (h
     _ < -0.000001452 := by norm_num only
     _ ≤ _ := mid_left_margin_ge hc hN0 hNhi
 
+private theorem mid_low_credit_le {s B E : ℝ} (hB : Real.exp (s / 2) ≤ B)
+    (hE : -0.999 - 3 * (s - 23) ≤ E) (hE₀ : E ≤ 0) :
+    (-0.999 - 3 * (s - 23)) * Real.exp (-s / 2) ≤ E / B := by
+  have hInv : 1 / B ≤ Real.exp (-s / 2) := by
+    rw [neg_div, Real.exp_neg, ← one_div]
+    exact one_div_le_one_div_of_le (Real.exp_pos _) hB
+  calc
+    _ ≤ E * Real.exp (-s / 2) := mul_le_mul_of_nonneg_right hE (Real.exp_nonneg _)
+    _ ≤ E * (1 / B) := mul_le_mul_of_nonpos_left hInv hE₀
+    _ = _ := (div_eq_mul_one_div E B).symm
+
+/-- In the low band, the affine saving left after allowing the lower
+error of one thousandth beats the normalized margin even for a
+coefficient as small as `0.270061`. -/
+theorem refined_mid_low_tight_gap {s c N : ℝ} (hs : 23 ≤ s) (ht : s ≤ 28.251)
+    (hc : 0.270061 ≤ c) (hN₀ : 0 ≤ N) (hNhi : N ≤ 2.2) :
+    (-0.999 - 3 * (s - 23)) * Real.exp (-s / 2) <
+      N * (1.28285503593182889755 - 2 / (3 * Real.sqrt c)) := by
+  refine lt_of_lt_of_le ?_ (mid_left_margin_ge hc hN₀ hNhi)
+  rcases le_or_gt s 24 with h24 | h24
+  · have hExp : Real.exp (s / 2) ≤ 200000 := by
+      calc
+        _ ≤ Real.exp ((12 : ℕ) * (1 : ℝ)) := Real.exp_le_exp.mpr (by linarith only [h24])
+        _ = Real.exp 1 ^ 12 := Real.exp_natCast_mul 12 1
+        _ ≤ (2.72 : ℝ) ^ 12 := pow_le_pow_left₀ (Real.exp_nonneg _)
+          (Real.exp_one_lt_d9.le.trans (by norm_num only)) 12
+        _ ≤ _ := by norm_num only
+    exact (mid_low_credit_le (E := -0.999) hExp (by linarith only [hs]) (by norm_num only)).trans_lt
+      (by norm_num only)
+  have hExp : Real.exp (s / 2) ≤ 1500000 := by
+    have he : Real.exp (0.0005 : ℝ) ≤ 1.001 :=
+      (Real.exp_bound_div_one_sub_of_interval (by norm_num only)
+        (by norm_num only)).trans (by norm_num only)
+    calc
+      _ ≤ Real.exp (28.25 / 2 + 0.0005) := Real.exp_le_exp.mpr (by linarith only [ht])
+      _ = Real.exp (28.25 / 2) * Real.exp 0.0005 := Real.exp_add _ _
+      _ ≤ 1370000 * 1.001 :=
+        mul_le_mul mid_exp_at_left_bound he (Real.exp_nonneg _) (by norm_num only)
+      _ ≤ _ := by norm_num only
+  exact (mid_low_credit_le (E := -3.999) hExp (by linarith only [h24]) (by norm_num only)).trans_lt
+    (by norm_num only)
+
 /-- The additive term in the upper bound for the signed prime sum at logarithmic cutoff `s`.
 The first branch accounts for terms above the prime cutoff that occur in the correlation sum. -/
 noncomputable def refinedMidSignedError (s : ℝ) : ℝ :=

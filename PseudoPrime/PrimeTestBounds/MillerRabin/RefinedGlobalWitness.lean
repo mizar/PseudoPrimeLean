@@ -366,4 +366,54 @@ theorem refined_global_prime_criterion {n : ℕ}
     exact no_prime_millerRabin_witness_le_log_sq_of_prime ho hnPrime
       ⟨p, hp, hcut, PrimeTest.not_strongMillerRabinPass_iff.mp hFail⟩
 
+/-- For coefficients at least `0.270061`, the low signed comparison
+supplies a prime witness when the input logarithm is at least `245354`
+and the logarithm of the witness cutoff is at most `28.251`. -/
+theorem refined_witness_of_low_cutoff {n : ℕ} {c : ℝ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hCoeff : 0.270061 ≤ c) (hL : 245354 ≤ Real.log n)
+    (hU : Real.log (c * Real.log n ^ 2) ≤ 28.251) :
+    HasRejectingPrime n (c * Real.log n ^ 2) := by
+  have hL₀ : 0 < Real.log n := (by norm_num only : (0 : ℝ) < 245354).trans_le hL
+  by_cases hu : UniformKorseltTriple n
+  · apply uniform_witness_from_factors hn ho hu
+    intro p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr
+    let X := c * Real.log n ^ 2
+    let S := Real.log X
+    let N := ∫ u : ℝ, refinedSplineLinear u ^ 2
+    let C : ℝ := 1.28285503593182889755
+    let E := refinedMidEnvelopeError S
+    let V := 1 + 3 * (S - 23)
+    let P := refinedMidPrimeSum hp hq hr X + E + V
+    have hS : 23 ≤ S := refined_mid_log_ge hCoeff hL
+    have hc₀ : 0 < c := (by norm_num only : (0 : ℝ) < 0.270061).trans_le hCoeff
+    have hX : 0 < X := mul_pos hc₀ (sq_pos_of_pos hL₀)
+    have hNorm : 0 ≤ N ∧ N ≤ 2.2 := by
+      rw [show N = _ from refined_spline_norm_exact]
+      exact ⟨by norm_num only, by norm_num only⟩
+    have hMass : C * N ≤ refinedAppendixMass :=
+      (mul_le_mul_of_nonneg_right (by norm_num only [C]) hNorm.1).trans
+        refined_appendix_mass_certified.le
+    have hMargin : N * (C - 2 / (3 * Real.sqrt c)) ≤
+        refinedAppendixMass - 2 * N / (3 * Real.sqrt c) := by
+      rw [mul_sub, ← mul_div_assoc, mul_comm N 2, mul_comm N C]
+      exact sub_le_sub_right hMass _
+    refine spline_witness_of_scaled_gap (P := P) (E := -0.999 - 3 * (S - 23))
+      hc₀ hMargin hL₀ (refined_mid_low_tight_gap hS hU hCoeff hNorm.1 hNorm.2) ?_
+    dsimp only
+    intro hpass
+    have hUpper := refined_mid_prime_upper_low_tight hGRH hn ho hu hprod hp hq hr rfl hL₀
+      ((by norm_num only : (0.2699 : ℝ) ≤ 0.270061).trans hCoeff) hS hU hpass
+      refined_correlation_decay refined_correlation_pole_certified
+    have hLower := refined_prime_lower_log23_tight hGRH.riemann hn ho hu hprod hp hq hr hX
+      hS hpass
+    dsimp only [P, E, V, N, S, X]
+    exact ⟨by linarith only [hUpper], by linarith only [hLower]⟩
+  · have hLog : (8 : ℝ) ≤ Real.log n := (by norm_num only : (8 : ℝ) ≤ 245354).trans hL
+    exact
+      (show HasRejectingPrime n ((1 / 4 : ℝ) * Real.log n ^ 2) from
+        quarter_nonuniform_log8 hn ho hc hu hGRH hLog).mono
+      (mul_le_mul_of_nonneg_right ((by norm_num only : (1 / 4 : ℝ) ≤ 0.270061).trans hCoeff)
+        (sq_nonneg _))
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

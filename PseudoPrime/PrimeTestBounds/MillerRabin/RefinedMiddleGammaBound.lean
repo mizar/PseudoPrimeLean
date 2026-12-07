@@ -546,11 +546,11 @@ theorem refined_mid_arch_low_le {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
   dsimp only at hΓ
   linarith only [hC, hΓ, hM]
 
-/-- Combining the affine archimedean allowance, the overlap correction,
-and the lower envelope error leaves a margin of more than one half in the low range. -/
+/-- The archimedean and overlap allowances leave a saving that grows
+linearly with the cutoff across the low range. -/
 private theorem refined_mid_low_balance {S : ℝ} (hS : 23 ≤ S) (hU : S ≤ 28.251) :
     1.285 * (61 + 2.47 * (S - 23)) + 1.7 + 8.96 * (28.252 - S) - 153.846 +
-      refinedMidEnvelopeError S < -0.5 := by
+      refinedMidEnvelopeError S < -(1 + 3 * (S - 23)) := by
   have hchord : S * (S - 3) ≤ 460 + 48.251 * (S - 23) := by
     nlinarith only [mul_nonneg (sub_nonneg.mpr hS) (sub_nonneg.mpr hU)]
   have hE := (mid_quadratic_upper hS).trans
@@ -559,8 +559,8 @@ private theorem refined_mid_low_balance {S : ℝ} (hS : 23 ≤ S) (hU : S ≤ 28
   linarith only [hE, refined_mid_exp23_le hS, hS]
 
 /-- Under GRH and the uniform all-pass hypothesis, the low-range upper
-bound saves the full lower envelope error and an additional one half. -/
-theorem refined_mid_prime_upper_low {n p q r : ℕ}
+bound saves the lower envelope error and an affine function of the cutoff. -/
+theorem refined_mid_prime_upper_low_tight {n p q r : ℕ}
     [NeZero p] [NeZero q] [NeZero r] [NeZero n]
     [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -575,7 +575,7 @@ theorem refined_mid_prime_upper_low {n p q r : ℕ}
       (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ))).re) :
     refinedMidPrimeSum hp hq hr X <
       2 * (∫ u : ℝ, refinedSplineLinear u ^ 2) * Real.log n / 3 -
-        (refinedMidEnvelopeError (Real.log X) + 0.5) := by
+        (refinedMidEnvelopeError (Real.log X) + 1 + 3 * (Real.log X - 23)) := by
   have hX₀ : 0 < X := hX ▸ mul_pos ((by norm_num only : (0 : ℝ) < 0.2699).trans_le hc)
     (sq_pos_of_pos hL)
   have hDef : 2 * refinedMidCorrDeficit hp hq hr ≤ 8.96 * (28.252 - Real.log X) := by
@@ -597,5 +597,26 @@ theorem refined_mid_prime_upper_low {n p q r : ℕ}
   have harch := refined_mid_arch_low_le hp hq hr hX hL hc hS hF
   dsimp only [refinedMidArchCorrection] at hmain harch
   linarith only [hmain, harch, hDef, refined_mid_low_balance hS hU]
+
+/-- The stronger affine saving implies the original half-unit saving in
+the low-range prime-sum upper bound. -/
+theorem refined_mid_prime_upper_low {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r) {X c : ℝ}
+    (hX : X = c * Real.log n ^ 2) (hL : 0 < Real.log n) (hc : 0.2699 ≤ c)
+    (hS : 23 ≤ Real.log X) (hU : Real.log X ≤ 28.251)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (hF : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ 7.44 / (1 / 4 + t ^ 2))
+    (hpole : (154.19 : ℝ) < 2 * (AnalyticNumberTheory.General.fourierLaplace
+      (fun x ↦ (refinedSplineCorrelation x : ℂ))
+      (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ))).re) :
+    refinedMidPrimeSum hp hq hr X <
+      2 * (∫ u : ℝ, refinedSplineLinear u ^ 2) * Real.log n / 3 -
+        (refinedMidEnvelopeError (Real.log X) + 0.5) := by
+  exact (refined_mid_prime_upper_low_tight hGRH hn ho hu hprod hp hq hr
+    hX hL hc hS hU hpass hF hpole).trans_le (by linarith only [hS])
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
