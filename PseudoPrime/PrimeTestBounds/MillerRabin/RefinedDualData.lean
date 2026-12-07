@@ -120,6 +120,28 @@ level. It defines the coefficients of the stepped exponential weight. -/
 noncomputable def refinedDualJump (j : ℕ) : ℝ :=
   refinedDualLevel j - refinedDualLevel (j + 1)
 
+private def refinedDualLevelNum : ℕ → ℤ
+  | 0 => 3000000000
+  | j + 1 => dualLevelNumerators.getD j 0
+
+/-- The numerator of the signed level jump at denominator three billion.
+It reads the same compressed coefficients as the real stepped weight. -/
+def refinedDualJumpNum (j : ℕ) : ℤ :=
+  refinedDualLevelNum j - refinedDualLevelNum (j + 1)
+
+private theorem refined_dual_level_num_cast (j : ℕ) :
+    (refinedDualLevelNum j : ℝ) / 3000000000 = refinedDualLevel j := by
+  cases j with
+  | zero => norm_num only [refinedDualLevelNum, refinedDualLevel, Int.cast_ofNat, div_self]
+  | succ j => rfl
+
+/-- Dividing the computed numerator by three billion recovers the real
+level jump that appears in the Fourier transform. -/
+theorem refined_dual_jump_num_cast (j : ℕ) :
+    (refinedDualJumpNum j : ℝ) / 3000000000 = refinedDualJump j := by
+  rw [refinedDualJumpNum, Int.cast_sub, sub_div, refined_dual_level_num_cast,
+    refined_dual_level_num_cast, refinedDualJump]
+
 /-- A positive half-period margin for the Appendix B coefficients yields
 one rescaled EP1 bound strictly below `320717 / 250000`, valid for every
 admissible test function. The numerical cell checker supplies the margin. -/

@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDualData
 public import PseudoPrime.Analysis.RoundedPhasePowers
+public import PseudoPrime.Analysis.ComputedPhaseCell
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -327,5 +328,70 @@ theorem refined_dual_cell_check_sound {δ M : ℚ} {p : ℚ × ℚ} {G : ℤ}
   have h := (Rat.cast_le (K := ℝ)).mpr (of_decide_eq_true hCheck)
   simpa only [refined_dual_rat_lower_cast, refined_dual_rat_row_cast, refined_dual_rat_budget_cast,
     Rat.cast_add, Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- The scale used for interval arithmetic on the starting phase. It gives
+the small-angle Taylor error an allowance of one integer tick. -/
+@[expose] def refinedDualPhasePrecision : ℤ := 2 ^ 120
+
+/-- Compute a rectangle around the phase at a rational angle. Four
+successive doublings lift the Taylor enclosure from one sixteenth of it. -/
+@[expose] def refinedDualPhaseInterval (q : ℚ) :
+    Analysis.IntegerInterval × Analysis.IntegerInterval :=
+  Analysis.computedPhaseDouble refinedDualPhasePrecision (q / 16) 4
+
+private theorem refined_dual_phase_interval_contains {q : ℚ} (hq : |q| ≤ 4) :
+    Analysis.complexIntervalContains (refinedDualPhaseInterval q).1
+      (refinedDualPhaseInterval q).2 refinedDualPhasePrecision
+      (Complex.exp (((q : ℝ) : ℂ) * Complex.I)) := by
+  have hq' : |(q : ℝ)| ≤ 4 := by exact_mod_cast hq
+  have hd : |((q / 16 : ℚ) : ℝ)| ≤ 1 / 4 := by
+    rw [Rat.cast_div, Rat.cast_ofNat, abs_div, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 16)]
+    exact (div_le_iff₀ (by norm_num only : (0 : ℝ) < 16)).mpr
+      (hq'.trans (by norm_num only))
+  have h := Analysis.computed_phase_double_contains (G := refinedDualPhasePrecision) (by decide)
+    hd (by norm_num only [refinedDualPhasePrecision, Int.cast_pow, Int.cast_ofNat]) 4
+  have he : (2 : ℝ) ^ 4 * ((q / 16 : ℚ) : ℝ) = (q : ℝ) := by
+    simp only [Rat.cast_div, Rat.cast_ofNat]
+    ring
+  simpa only [refinedDualPhaseInterval, he] using h
+
+/-- The final scale used for the manuscript's integer phase and row data. -/
+@[expose] def refinedDualWorkingScale : ℤ := 2 ^ 80
+
+/-- Verify a proposed rounded phase at the cell midpoint. The bounds
+allow one unit in each component at the manuscript's working scale. -/
+@[expose] def refinedDualPhaseCheck (p : ℚ × ℚ) (v : ℤ × ℤ) : Bool :=
+  let q := (3 / 100) * ((p.1 + p.2) / 2)
+  let Z := refinedDualPhaseInterval q
+  let ratio : ℤ := 2 ^ 40
+  decide (|q| ≤ 4 ∧ (v.1 - 1) * ratio ≤ Z.1.lower ∧ Z.1.upper ≤ (v.1 + 1) * ratio ∧
+    (v.2 - 1) * ratio ≤ Z.2.lower ∧ Z.2.upper ≤ (v.2 + 1) * ratio)
+
+/-- A successful phase check gives the norm enclosure required by the
+integer cell checker. The two one-unit component errors are added. -/
+theorem refined_dual_phase_check_sound {p : ℚ × ℚ} {v : ℤ × ℤ}
+    (hv : refinedDualPhaseCheck p v = true) :
+    let c := ((p.1 : ℝ) + (p.2 : ℝ)) / 2
+    ‖Complex.exp (((3 / 100 : ℝ) * c : ℝ) * Complex.I) -
+      Analysis.integerComplexPoint refinedDualWorkingScale v.1 v.2‖ ≤
+        2 / (refinedDualWorkingScale : ℝ) := by
+  let q : ℚ := (3 / 100) * ((p.1 + p.2) / 2)
+  let Z := refinedDualPhaseInterval q
+  let D : ℤ := 2 ^ 40
+  have hc : |q| ≤ 4 ∧ (v.1 - 1) * D ≤ Z.1.lower ∧ Z.1.upper ≤ (v.1 + 1) * D ∧
+      (v.2 - 1) * D ≤ Z.2.lower ∧ Z.2.upper ≤ (v.2 + 1) * D := of_decide_eq_true hv
+  obtain ⟨hq, hl, hu, hl', hu'⟩ := hc
+  have h := Analysis.complex_interval_error_to_point (G := refinedDualPhasePrecision)
+    (a := v.1 * D) (b := v.2 * D) (r := D) (s := D) (by decide)
+    (refined_dual_phase_interval_contains hq)
+    ⟨by simpa only [sub_mul, one_mul] using hl, by simpa only [add_mul, one_mul] using hu⟩
+    ⟨by simpa only [sub_mul, one_mul] using hl', by simpa only [add_mul, one_mul] using hu'⟩
+  have hP : refinedDualPhasePrecision = refinedDualWorkingScale * D := by decide
+  have hD : (D : ℝ) ≠ 0 := by
+    norm_num only [D, Int.cast_pow, Int.cast_ofNat, ne_eq, pow_eq_zero_iff]
+  rw [hP] at h
+  simpa only [q, Rat.cast_mul, Rat.cast_div, Rat.cast_add, Rat.cast_ofNat, Int.cast_mul,
+    Int.cast_add, Analysis.integerComplexPoint, ← two_mul (D : ℝ),
+    mul_div_mul_right _ _ hD] using h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
