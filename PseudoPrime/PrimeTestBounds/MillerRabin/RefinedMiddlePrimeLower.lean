@@ -16,6 +16,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixMiddleGamma
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCutCosine
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedTailKernelDifference
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeUpper
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleGammaBound
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineAppendixEnvelope
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBoundaryCertificate
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedWeightedSplineHeights
@@ -47,13 +48,14 @@ private theorem prime_cutoff_ge_101 {X : ℝ} (hX : 0 < X) (hS : 7 ≤ Real.log 
 
 /-- Under RH the envelope error absorbs the Chebyshev jump for every `X ≥ 101`.
 The jump bound and the error in the continuous formula are supplied separately. -/
-private theorem refined_envelope_absorb_jump (hRH : RiemannHypothesis) {X J P j : ℝ} (hX : 101 ≤ X)
+private theorem refined_envelope_absorb_jump (hRH : RiemannHypothesis) {X J P j b : ℝ}
+    (hX : 101 ≤ X)
     (hj₀ : 0 ≤ j) (hj : j ≤ 1.371)
     (hP :
       J * Real.sqrt X + j * ((Chebyshev.psi X - X) / Real.sqrt X) -
-          (0.38 + 156 * Real.exp (-Real.log X / 2)) ≤
+          (0.38 + 156 * Real.exp (-Real.log X / 2) + b) ≤
         P) :
-    J * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤ P := by
+    J * Real.sqrt X - (refinedMidEnvelopeError (Real.log X) + b) ≤ P := by
   let S := Real.log X
   let E := S * (S - Real.log S) / (8 * Real.pi)
   have habs : |Chebyshev.psi X - X| / Real.sqrt X ≤ E :=
@@ -78,13 +80,13 @@ private theorem refined_prime_lower_of_zeta {n p q r : ℕ}
     [NeZero p] [NeZero q] [NeZero r] [NeZero n]
     [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
     (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 101 ≤ X)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X b : ℝ} (hX : 101 ≤ X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
     (hlow : (refinedAppendixMass - refinedAppendixJump) * Real.sqrt X -
-        (0.38 + 156 * Real.exp (-Real.log X / 2)) ≤
+        (0.38 + 156 * Real.exp (-Real.log X / 2) + b) ≤
       ∑' m : ℕ, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
         refinedAppendixZetaTest (Real.log X) (Real.log m)) :
-    refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤
+    refinedAppendixMass * Real.sqrt X - (refinedMidEnvelopeError (Real.log X) + b) ≤
       refinedMidPrimeSum hp hq hr X := by
   obtain ⟨hj₀, hj⟩ := refined_appendix_jump_bounds refined_boundary_controls_certified
   apply refined_envelope_absorb_jump hRH hX hj₀.le hj.le
@@ -114,7 +116,8 @@ theorem refined_prime_lower_of_weighted_bounds {n p q r : ℕ}
       2 * K * Real.exp (-Real.log X / 2) * (Real.exp (y / 2) - 1)) :
     refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤
       refinedMidPrimeSum hp hq hr X := by
-  apply refined_prime_lower_of_zeta hRH hn ho hu hprod hp hq hr hX hpass
+  refine (sub_le_sub_left (le_of_eq (add_zero _)) _).trans
+    (refined_prime_lower_of_zeta (b := 0) hRH hn ho hu hprod hp hq hr hX hpass ?_)
   have hX₀ : 0 < X := (by norm_num only : (0 : ℝ) < 101).trans_le hX
   have hS : (155 / 10 ^ 8 : ℝ) ≤ Real.log X := by
     apply (Real.le_log_iff_exp_le hX₀).mpr
@@ -184,12 +187,15 @@ theorem refined_prime_lower_of_edge_bounds {n p q r : ℕ}
     (fun _ h ↦ refined_remainder_height_edge (hS.trans h)) ?_
   simpa only [show (2 : ℝ) * 80 = 160 by norm_num only] using hdiff
 
-/-- On a backward displacement of at most three quarters, both kernel
-arguments use the monotone decay region. The removed jump is exponential. -/
-private theorem refined_remainder_short_diff {S y : ℝ} (hS : 28.251 ≤ S)
-    (hy : 0 < y) (hy' : y ≤ 1) :
+/-- Turn a short kernel difference into a remainder difference by allowing
+for the exponential jump and comparing both exponentials at the right endpoint. -/
+private theorem refined_remainder_short_diff {S y C : ℝ} (hS : 1 ≤ S)
+    (hy : 0 < y) (hy' : y ≤ 1)
+    (hF : |refinedSplineTranslatedKernel (155 / 10 ^ 8) (S - y) -
+      refinedSplineTranslatedKernel (155 / 10 ^ 8) (S - y + y)| ≤
+      (15 * y + C * (1 - Real.exp (-y / 2))) * Real.exp (-(S - y) / 2)) :
     |refinedAppendixRemainder S - refinedAppendixRemainder (S - y)| ≤
-      116 * Real.exp (-S / 2) * (Real.exp (y / 2) - 1) := by
+      (C + 47) * Real.exp (-S / 2) * (Real.exp (y / 2) - 1) := by
   let e : ℝ := 155 / 10 ^ 8
   let F := refinedSplineTranslatedKernel e
   let a := Real.exp (-S / 2)
@@ -198,21 +204,19 @@ private theorem refined_remainder_short_diff {S y : ℝ} (hS : 28.251 ≤ S)
   have ha : 0 ≤ a := Real.exp_nonneg _
   have hb : 1 + y / 2 ≤ b := by simpa only [add_comm] using Real.add_one_le_exp (y / 2)
   have hb₀ : 0 ≤ b - 1 := by linarith only [hb, hy]
-  have hud : 27.251 ≤ S - y := by linarith only [hS, hy']
+  have hud : 0 ≤ S - y := by linarith only [hS, hy']
   have hExp : Real.exp (-(S - y) / 2) = a * b := by
     rw [← Real.exp_add]
     congr 1
     ring
   have hInv : Real.exp (-y / 2) * b = 1 := by
     rw [← Real.exp_add, show -y / 2 + y / 2 = 0 by ring, Real.exp_zero]
-  have hF := refined_mid_kernel_difference hud hy.le
-    (refined_spline_linear_weighted_le refined_weighted_sample)
   rw [sub_add_cancel, abs_sub_comm, hExp] at hF
-  have hFb : |F S - F (S - y)| ≤ (15 * (y * b) + 69 * (b - 1)) * a := by
+  have hFb : |F S - F (S - y)| ≤ (15 * (y * b) + C * (b - 1)) * a := by
     refine hF.trans_eq ?_
     have hprod : (1 - Real.exp (-y / 2)) * b = b - 1 := by rw [sub_mul, hInv, one_mul]
     calc
-      _ = (15 * (y * b) + 69 * ((1 - Real.exp (-y / 2)) * b)) * a := by ring
+      _ = (15 * (y * b) + C * ((1 - Real.exp (-y / 2)) * b)) * a := by ring
       _ = _ := by rw [hprod]
   have hyb : y * b ≤ 3 * (b - 1) := by
     have h := mul_le_mul_of_nonneg_right hy' hb₀
@@ -222,20 +226,21 @@ private theorem refined_remainder_short_diff {S y : ℝ} (hS : 28.251 ≤ S)
   have hG (u : ℝ) (hu : 0 ≤ u) : refinedAppendixRemainder u = F u - j * Real.exp (-u / 2) := by
     rw [refinedAppendixRemainder, ite_eq_left hu, refinedAppendixEnvelope,
       refined_spline_clip_kernel_eq hu]
-  rw [hG S (by linarith only [hS]), hG (S - y) (by linarith only [hud]), hExp]
-  change |F S - j * a - (F (S - y) - j * (a * b))| ≤ 116 * a * (b - 1)
+  rw [hG S (by linarith only [hS]), hG (S - y) hud, hExp]
+  change |F S - j * a - (F (S - y) - j * (a * b))| ≤ (C + 47) * a * (b - 1)
   rw [show F S - j * a - (F (S - y) - j * (a * b)) =
     (F S - F (S - y)) + j * (a * (b - 1)) by ring]
   refine (abs_add_le _ _).trans ?_
   rw [abs_of_nonneg (mul_nonneg hj₀.le (mul_nonneg ha hb₀))]
   have hjb := mul_le_mul_of_nonneg_right hj hb₀
-  have hUp : (15 * (y * b) + 69 * (b - 1)) + j * (b - 1) ≤ 116 * (b - 1) := by
-    linarith only [hyb, hjb, hb₀]
+  have hUp :
+      (15 * (y * b) + C * (b - 1)) + j * (b - 1) ≤ (C + 47) * (b - 1) := by
+    nlinarith only [hyb, hjb]
   calc
-    _ ≤ (15 * (y * b) + 69 * (b - 1)) * a + j * (a * (b - 1)) :=
+    _ ≤ (15 * (y * b) + C * (b - 1)) * a + j * (a * (b - 1)) :=
       add_le_add hFb le_rfl
-    _ = ((15 * (y * b) + 69 * (b - 1)) + j * (b - 1)) * a := by ring
-    _ ≤ (116 * (b - 1)) * a := mul_le_mul_of_nonneg_right hUp ha
+    _ = ((15 * (y * b) + C * (b - 1)) + j * (b - 1)) * a := by ring
+    _ ≤ ((C + 47) * (b - 1)) * a := mul_le_mul_of_nonneg_right hUp ha
     _ = _ := by ring
 
 /-- The exponential decay at and beyond the split point bounds the tail integral. -/
@@ -262,15 +267,22 @@ private theorem refined_gamma_remainder_far {y : ℝ} (hy : 1 < y) :
 
 /-- Splitting the Gamma remainder at one uses the short
 convolution difference near the origin and exponential decay afterwards. -/
-private theorem refined_gamma_bound_log28 {S : ℝ} (hS : 28.251 ≤ S) :
+private theorem refined_gamma_bound_of_split {S M D B : ℝ} (hM : 0 ≤ M) (hD : 0 ≤ D)
+    (hsize : |refinedAppendixRemainder S| ≤ M * Real.exp (-S / 2))
+    (hdiff : ∀ y : ℝ, 0 < y → y ≤ 1 →
+      |refinedAppendixRemainder S - refinedAppendixRemainder (S - y)| ≤
+        D * Real.exp (-S / 2) * (Real.exp (y / 2) - 1))
+    (hB : D / 6 + 0.07888 * (M + 150) ≤ B) :
     let g (y : ℝ) := splineGammaRemainderKernel y *
       (refinedAppendixRemainder S - refinedAppendixRemainder (S - y))
     MeasureTheory.IntegrableOn g (Set.Ioi 0) ∧
-      |∫ y in Set.Ioi (0 : ℝ), g y| ≤ 36 * Real.exp (-S / 2) := by
+      |∫ y in Set.Ioi (0 : ℝ), g y| ≤ B * Real.exp (-S / 2) := by
   let a := Real.exp (-S / 2)
   let c : ℝ := 1
   let G := refinedAppendixRemainder
   let g (y : ℝ) := splineGammaRemainderKernel y * (G S - G (S - y))
+  have ha : 0 ≤ a := Real.exp_nonneg _
+  have hM₀ : 0 ≤ M + 150 := by linarith only [hM]
   have hGc := continuous_refined_appendix_remainder refined_boundary_controls_certified
   have hKm : Measurable splineGammaRemainderKernel := by unfold splineGammaRemainderKernel; fun_prop
   have hm : Measurable g :=
@@ -282,7 +294,7 @@ private theorem refined_gamma_bound_log28 {S : ℝ} (hS : 28.251 ≤ S) :
       (MeasureTheory.ae_restrict_iff' hI).2 (Filter.Eventually.of_forall h)
     exact ⟨hw.mono' hm.aestronglyMeasurable hae, MeasureTheory.norm_integral_le_of_norm_le hw hae⟩
   have hShort := band (I := Set.Ioc 0 c) measurableSet_Ioc
-    (((integrableOn_exp_neg_Ioi 0).mono_set Set.Ioc_subset_Ioi_self).const_mul (116 * a / 4))
+    (((integrableOn_exp_neg_Ioi 0).mono_set Set.Ioc_subset_Ioi_self).const_mul (D * a / 4))
     (fun y hy ↦ by
       have hy₀ : 0 < y := hy.1
       have hq := (spline_gamma_kernel_mul_le hy₀).1
@@ -290,16 +302,16 @@ private theorem refined_gamma_bound_log28 {S : ℝ} (hS : 28.251 ≤ S) :
       change |splineGammaRemainderKernel y * _| ≤ _
       rw [abs_mul, abs_of_nonneg hq]
       calc
-        _ ≤ splineGammaRemainderKernel y * (116 * a * (Real.exp (y / 2) - 1)) :=
-          mul_le_mul_of_nonneg_left (refined_remainder_short_diff hS hy₀ hy.2) hq
-        _ = (116 * a) * (splineGammaRemainderKernel y * (Real.exp (y / 2) - 1)) := by ring
-        _ ≤ (116 * a) * (Real.exp (-y) / 4) :=
-          mul_le_mul_of_nonneg_left (appendix_gamma_kernel_quarter hy₀)
-            (mul_nonneg (by norm_num only) (Real.exp_nonneg _))
+        _ ≤ splineGammaRemainderKernel y * (D * a * (Real.exp (y / 2) - 1)) :=
+          mul_le_mul_of_nonneg_left (hdiff y hy₀ hy.2) hq
+        _ = (D * a) * (splineGammaRemainderKernel y * (Real.exp (y / 2) - 1)) := by ring
+        _ ≤ (D * a) * (Real.exp (-y) / 4) :=
+          mul_le_mul_of_nonneg_left (appendix_gamma_kernel_quarter hy₀) (mul_nonneg hD ha)
         _ = _ := by ring)
   have hNegExp : MeasureTheory.IntegrableOn (fun y : ℝ ↦ Real.exp (-2 * y)) (Set.Ioi c) :=
     integrableOn_exp_mul_Ioi (by norm_num only : (-2 : ℝ) < 0) c
-  have hLong := band (I := Set.Ioi c) measurableSet_Ioi (hNegExp.const_mul (241.28 * a))
+  have hLong := band (I := Set.Ioi c) measurableSet_Ioi
+    (hNegExp.const_mul (1.16 * (M + 150) * a))
     (fun y hy ↦ by
       have hy₀ : 0 < y := (by norm_num only [c] : 0 < c).trans hy
       have hq := (spline_gamma_kernel_mul_le hy₀).1
@@ -308,20 +320,21 @@ private theorem refined_gamma_bound_log28 {S : ℝ} (hS : 28.251 ≤ S) :
         rw [← Real.exp_add]
         congr 1
         ring
-      have hsize := refined_remainder_certified_of_boundary refined_boundary_controls_certified
+      have hLeft := refined_remainder_certified_of_boundary refined_boundary_controls_certified
         (S - y)
-      rw [hE] at hsize
-      have hd : |G S - G (S - y)| ≤ 208 * a * Real.exp (y / 2) := by
+      rw [hE] at hLeft
+      have hd : |G S - G (S - y)| ≤ (M + 150) * a * Real.exp (y / 2) := by
         refine (abs_sub _ _).trans ?_
-        exact (add_le_add (refined_remainder_height_edge hS) hsize).trans
-          (by nlinarith only [mul_nonneg (Real.exp_nonneg (-S / 2)) (sub_nonneg.mpr hb)])
+        exact (add_le_add hsize hLeft).trans
+          (by nlinarith only [mul_nonneg (mul_nonneg hM ha) (sub_nonneg.mpr hb)])
       rw [Real.norm_eq_abs]
       change |splineGammaRemainderKernel y * _| ≤ _
       rw [abs_mul, abs_of_nonneg hq]
       refine (mul_le_mul (refined_gamma_remainder_far hy) hd (abs_nonneg _)
         (mul_nonneg (by norm_num only) (Real.exp_nonneg _))).trans_eq ?_
-      rw [show (1.16 * Real.exp (-(5 / 2) * y)) * (208 * a * Real.exp (y / 2)) =
-        241.28 * a * (Real.exp (-(5 / 2) * y) * Real.exp (y / 2)) by ring, ← Real.exp_add,
+      rw [show (1.16 * Real.exp (-(5 / 2) * y)) * ((M + 150) * a * Real.exp (y / 2)) =
+        1.16 * (M + 150) * a * (Real.exp (-(5 / 2) * y) * Real.exp (y / 2)) by ring,
+        ← Real.exp_add,
         show -(5 / 2) * y + y / 2 = -2 * y by ring])
   have hc : (0 : ℝ) ≤ c := by norm_num only [c]
   have hsplit := MeasureTheory.setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
@@ -344,12 +357,11 @@ private theorem refined_gamma_bound_log28 {S : ℝ} (hS : 28.251 ≤ S) :
   rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
     integral_exp_mul_Ioi (by norm_num only : (-2 : ℝ) < 0)]
   have h₁ := mul_le_mul_of_nonneg_left hshr
-    (div_nonneg (mul_nonneg (by norm_num only) (Real.exp_nonneg _) : 0 ≤ 116 * a)
-      (by norm_num only : (0 : ℝ) ≤ 4))
-  have ha : 0 ≤ a := Real.exp_nonneg _
-  have h₂ := mul_le_mul_of_nonneg_left hExp ha
-  change (116 * a / 4) * _ + 241.28 * a * (-Real.exp (-2 * c) / (-2)) ≤ 36 * a
-  nlinarith only [h₁, h₂, ha]
+    (div_nonneg (mul_nonneg hD ha) (by norm_num only : (0 : ℝ) ≤ 4))
+  have h₂ := mul_le_mul_of_nonneg_left hExp (mul_nonneg hM₀ ha)
+  have h₃ := mul_le_mul_of_nonneg_right hB ha
+  change (D * a / 4) * _ + 1.16 * (M + 150) * a * (-Real.exp (-2 * c) / (-2)) ≤ B * a
+  nlinarith only [h₁, h₂, h₃]
 
 /-- Under RH and the uniform all-pass hypothesis, the signed prime-sum
 lower bound holds from logarithmic cutoff 28.251. -/
@@ -363,8 +375,16 @@ theorem refined_prime_lower_log28 {n p q r : ℕ}
     refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤
       refinedMidPrimeSum hp hq hr X := by
   have hX' := prime_cutoff_ge_101 hX ((by norm_num only : (7 : ℝ) ≤ 28.251).trans hS)
-  apply refined_prime_lower_of_zeta hRH hn ho hu hprod hp hq hr hX' hpass
-  obtain ⟨hQ, hΓ⟩ := refined_gamma_bound_log28 hS
+  refine (sub_le_sub_left (le_of_eq (add_zero _)) _).trans
+    (refined_prime_lower_of_zeta (b := 0) hRH hn ho hu hprod hp hq hr hX' hpass ?_)
+  have hdiff (y : ℝ) (hy : 0 < y) (hy' : y ≤ 1) :=
+    refined_remainder_short_diff (by linarith only [hS]) hy hy'
+      (refined_mid_kernel_difference (by linarith only [hS, hy']) hy.le
+        (refined_spline_linear_weighted_le refined_weighted_sample))
+  obtain ⟨hQ, hΓ⟩ := refined_gamma_bound_of_split (B := 36) (M := 58) (D := 116)
+    (by norm_num only) (by norm_num only) (refined_remainder_height_edge hS)
+    (by simpa only [show (69 : ℝ) + 47 = 116 by norm_num only] using hdiff)
+    (by norm_num only)
   have hf : (155 / 10 ^ 8 : ℝ) ≤ Real.log X :=
     (by norm_num only : (155 / 10 ^ 8 : ℝ) ≤ 28.251).trans hS
   have hb := refined_zeta_lower_of_gamma_bound hRH hX
@@ -372,6 +392,58 @@ theorem refined_prime_lower_log28 {n p q r : ℕ}
     (refined_angular_fourier_from_origin hf)
   linarith only [hb, Real.exp_nonneg (-Real.log X / 2)]
 
+/-- From cutoff 23 the low kernel bound and the jump give weighted height 76.
+From cutoff 28.251 the existing overlap estimate is stronger. -/
+private theorem refined_remainder_height_log23 {u : ℝ} (hu : 23 ≤ u) :
+    |refinedAppendixRemainder u| ≤ 76 * Real.exp (-u / 2) := by
+  rcases le_or_gt 28.251 u with h | h
+  · exact (refined_remainder_height_edge h).trans
+      (mul_le_mul_of_nonneg_right (by norm_num only) (Real.exp_nonneg _))
+  let e : ℝ := 155 / 10 ^ 8
+  have hu₀ : 0 ≤ u := by linarith only [hu]
+  have hF := refined_low_kernel_weighted_le hu
+  change |refinedSplineTranslatedKernel e u| * Real.exp (u / 2) ≤ _ at hF
+  have hBound : |refinedSplineTranslatedKernel e u| ≤ 74 * Real.exp (-u / 2) := by
+    rw [neg_div, Real.exp_neg, ← div_eq_mul_inv]
+    exact (le_div_iff₀ (Real.exp_pos _)).mpr (hF.trans (by linarith only [h]))
+  obtain ⟨hj₀, hj⟩ := refined_appendix_jump_bounds refined_boundary_controls_certified
+  rw [refinedAppendixRemainder, ite_eq_left hu₀, refinedAppendixEnvelope,
+    refined_spline_clip_kernel_eq hu₀]
+  refine (abs_sub _ _).trans ?_
+  rw [abs_mul, abs_of_nonneg hj₀.le, abs_of_nonneg (Real.exp_nonneg _)]
+  linarith only [hBound,
+    mul_le_mul_of_nonneg_right (hj.le.trans (by norm_num only : (1.371 : ℝ) ≤ 2))
+      (Real.exp_nonneg (-u / 2))]
+
+/-- Under RH and the uniform all-pass hypothesis, the signed prime-sum
+lower bound from cutoff 23 allows an extra absolute error of one half.
+The additional error absorbs the wider Gamma remainder bound. -/
+theorem refined_prime_lower_log23 {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ}
+    (hX : 0 < X) (hS : 23 ≤ Real.log X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    refinedAppendixMass * Real.sqrt X - (refinedMidEnvelopeError (Real.log X) + 0.5) ≤
+      refinedMidPrimeSum hp hq hr X := by
+  have hX' := prime_cutoff_ge_101 hX ((by norm_num only : (7 : ℝ) ≤ 23).trans hS)
+  apply refined_prime_lower_of_zeta hRH hn ho hu hprod hp hq hr hX' hpass
+  have hdiff (y : ℝ) (hy : 0 < y) (hy' : y ≤ 1) :=
+    refined_remainder_short_diff (by linarith only [hS]) hy hy'
+      (refined_low_kernel_difference (by linarith only [hS, hy']) hy.le
+        (refined_spline_linear_weighted_le refined_weighted_sample))
+  obtain ⟨hQ, hΓ⟩ := refined_gamma_bound_of_split (B := 48) (M := 76) (D := 174)
+    (by norm_num only) (by norm_num only) (refined_remainder_height_log23 hS)
+    (by simpa only [show (127 : ℝ) + 47 = 174 by norm_num only] using hdiff)
+    (by norm_num only)
+  have hf : (155 / 10 ^ 8 : ℝ) ≤ Real.log X :=
+    (by norm_num only : (155 / 10 ^ 8 : ℝ) ≤ 23).trans hS
+  have hb := refined_zeta_lower_of_gamma_bound hRH hX
+    (fun _ h ↦ refined_remainder_height_log23 (hS.trans h)) hQ hΓ
+    (refined_angular_fourier_from_origin hf)
+  have he := refined_mid_exp23_le hS
+  linarith only [hb, he]
 
 /-- The signed prime-sum lower bound at cutoff 29.001 follows from the
 bound at cutoff 28.251. -/

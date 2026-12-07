@@ -346,7 +346,7 @@ private theorem refined_kernel_half_band {c a b y L W : ℝ} (hab : a ≤ b)
 
 /-- At the moving midpoint both arguments lie in the decay tail, so
 the boundary strip is bounded by its length times the product of two heights. -/
-private theorem refined_kernel_midpoint_strip {c y : ℝ} (hc : 27 ≤ c) (hy : 0 ≤ y) :
+private theorem refined_kernel_midpoint_strip {c y : ℝ} (hc : 21 ≤ c) (hy : 0 ≤ y) :
     |∫ v in c / 2..(c + y) / 2,
       refinedSplineLinear v * refinedSplineLinear (c + y - v)| ≤
       (2.56 * (y / 2)) * Real.exp (-c / 2) := by
@@ -384,13 +384,16 @@ private theorem refined_kernel_midpoint_strip {c y : ℝ} (hc : 27 ≤ c) (hy : 
       dsimp only [w]
       ring
 
-/-- The translated convolution has a short weighted difference bound
-even when one factor crosses the start of the monotone decay region. -/
-theorem refined_mid_kernel_difference {x y : ℝ} (hx : 27.251 ≤ x) (hy : 0 ≤ y)
+/-- Bound the short difference by the lengths of the two reflected bands. -/
+private theorem refined_kernel_difference_of_spans {x y A B C : ℝ} (hx : 22 ≤ x)
+    (hy : 0 ≤ y) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hspanA : 25 - (x - 155 / 10 ^ 8 - 3.2501) ≤ A)
+    (hspanB : 25 - (x - 155 / 10 ^ 8) / 2 ≤ B)
+    (hC : 1.001 * (7.04 * A + 5.12 * B) ≤ C)
     (hweighted : ∀ v : ℝ, |refinedSplineLinear v| * Real.exp (v / 2) ≤ 2.2) :
     |refinedSplineTranslatedKernel (155 / 10 ^ 8) x -
       refinedSplineTranslatedKernel (155 / 10 ^ 8) (x + y)| ≤
-      (15 * y + 69 * (1 - Real.exp (-y / 2))) * Real.exp (-x / 2) := by
+      (15 * y + C * (1 - Real.exp (-y / 2))) * Real.exp (-x / 2) := by
   let e : ℝ := 155 / 10 ^ 8
   let c := x - e
   let a : ℝ := 3.2501
@@ -399,22 +402,20 @@ theorem refined_mid_kernel_difference {x y : ℝ} (hx : 27.251 ≤ x) (hy : 0 �
   let f := refinedSplineLinear
   let d (v : ℝ) := f v * (f (c - v) - f (c + y - v))
   let g (v : ℝ) := f v * f (c + y - v)
-  have hc : 27 ≤ c := by dsimp only [c, e]; linarith only [hx]
+  have hc : 21 ≤ c := by dsimp only [c, e]; linarith only [hx]
   have hm : a ≤ m := by dsimp only [a, m]; linarith only [hc]
   have hl : l ≤ a := by norm_num only [l, a]
   have hda : 3.2501 ≤ c - a := by dsimp only [a]; linarith only [hc]
   have hdm : 3.2501 ≤ c - m := by dsimp only [m]; linarith only [hc]
-  have hs₁ : min (c - l) 25 - (c - a) ≤ 1 := by
-    have h := min_le_right (c - l) (25 : ℝ)
-    dsimp only [c, e, a] at h ⊢
-    linarith only [hx, h]
-  have hs₂ : min (c - a) 25 - (c - m) ≤ 12 := by
-    have h := min_le_right (c - a) (25 : ℝ)
-    dsimp only [m, c, e] at h ⊢
-    linarith only [hx, h]
-  have hLow := refined_kernel_half_band hl hda hy (by norm_num only : (0 : ℝ) ≤ 1) hs₁
+  have hs₁ : min (c - l) 25 - (c - a) ≤ A :=
+    (sub_le_sub_right (min_le_right _ _) _).trans hspanA
+  have hs₂ : min (c - a) 25 - (c - m) ≤ B := by
+    refine (sub_le_sub_right (min_le_right _ _) _).trans ?_
+    dsimp only [m, c, e]
+    linarith only [hspanB]
+  have hLow := refined_kernel_half_band hl hda hy hA hs₁
     (by norm_num only : (0 : ℝ) ≤ 2.2) (fun v _ ↦ hweighted v)
-  have hHigh := refined_kernel_half_band hm hdm hy (by norm_num only : (0 : ℝ) ≤ 12) hs₂
+  have hHigh := refined_kernel_half_band hm hdm hy hB hs₂
     (by norm_num only : (0 : ℝ) ≤ 1.6) (fun _ hv ↦ refined_mid_decay_weighted_le hv.1)
   have hd : Continuous d := continuous_refined_spline_linear.mul
     ((continuous_refined_spline_linear.comp (continuous_const.sub continuous_id)).sub
@@ -454,10 +455,44 @@ theorem refined_mid_kernel_difference {x y : ℝ} (hx : 27.251 ≤ x) (hy : 0 �
   change |∫ v in m..(c + y) / 2, g v| ≤ _ at hStrip
   refine (mul_le_mul_of_nonneg_left (add_le_add (add_le_add hLow hHigh) hStrip)
     zero_le_two).trans ?_
+  let d₀ := 1 - Real.exp (-y / 2)
+  let K := 7.04 * A + 5.12 * B
+  have hK : 0 ≤ K := by dsimp only [K]; linarith only [hA, hB]
+  have hbase : 0 ≤ 14.72 * y + K * d₀ :=
+    add_nonneg (mul_nonneg (by norm_num only) hy) (mul_nonneg hK hd₀)
   rw [show -c / 2 = -x / 2 + e / 2 by dsimp only [c]; ring, Real.exp_add]
-  nlinarith only [mul_nonneg (mul_nonneg (Real.exp_nonneg (-x / 2)) hy) (sub_nonneg.mpr he),
-    mul_nonneg (mul_nonneg (Real.exp_nonneg (-x / 2)) hd₀) (sub_nonneg.mpr he),
-    mul_nonneg (Real.exp_nonneg (-x / 2)) hy, mul_nonneg (Real.exp_nonneg (-x / 2)) hd₀]
+  calc
+    _ = ((14.72 * y + K * d₀) * Real.exp (e / 2)) * Real.exp (-x / 2) := by
+      dsimp only [K, d₀]
+      ring
+    _ ≤ ((14.72 * y + K * d₀) * 1.001) * Real.exp (-x / 2) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left he hbase) (Real.exp_nonneg _)
+    _ ≤ _ := by
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+      change (14.72 * y + K * d₀) * 1.001 ≤ 15 * y + C * d₀
+      nlinarith only [hy, mul_le_mul_of_nonneg_right (show 1.001 * K ≤ C from hC) hd₀]
+
+/-- The translated convolution has a short weighted difference bound
+even when one factor crosses the start of the monotone decay region. -/
+theorem refined_mid_kernel_difference {x y : ℝ} (hx : 27.251 ≤ x) (hy : 0 ≤ y)
+    (hweighted : ∀ v : ℝ, |refinedSplineLinear v| * Real.exp (v / 2) ≤ 2.2) :
+    |refinedSplineTranslatedKernel (155 / 10 ^ 8) x -
+      refinedSplineTranslatedKernel (155 / 10 ^ 8) (x + y)| ≤
+      (15 * y + 69 * (1 - Real.exp (-y / 2))) * Real.exp (-x / 2) := by
+  exact refined_kernel_difference_of_spans (A := 1) (B := 12) (by linarith only [hx]) hy
+    (by norm_num only) (by norm_num only) (by linarith only [hx]) (by linarith only [hx])
+    (by norm_num only) hweighted
+
+/-- For shifts starting at 22, the wider decay bands give a difference
+bound with coefficient 127 for the exponential term. -/
+theorem refined_low_kernel_difference {x y : ℝ} (hx : 22 ≤ x) (hy : 0 ≤ y)
+    (hweighted : ∀ v : ℝ, |refinedSplineLinear v| * Real.exp (v / 2) ≤ 2.2) :
+    |refinedSplineTranslatedKernel (155 / 10 ^ 8) x -
+      refinedSplineTranslatedKernel (155 / 10 ^ 8) (x + y)| ≤
+      (15 * y + 127 * (1 - Real.exp (-y / 2))) * Real.exp (-x / 2) := by
+  exact refined_kernel_difference_of_spans (A := 7) (B := 15) hx hy
+    (by norm_num only) (by norm_num only) (by linarith only [hx]) (by linarith only [hx])
+    (by norm_num only) hweighted
 
 /-- The midpoint split bounds the weighted kernel on the low comparison
 range by the positive-weight overlap mass and the length of the double tail. -/

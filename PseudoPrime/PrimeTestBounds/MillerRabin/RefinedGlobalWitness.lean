@@ -16,6 +16,8 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianThroughMiddle
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltWitness
+import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
+import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeLogSquareBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -312,5 +314,56 @@ theorem refined_global_witness_of_low_bounds {n : ℕ}
   have hE := refined_mid_errors_add S
   have hM : refinedMidFactor S ≤ max 0 (refinedMidFactor S) := le_max_right _ _
   exact ⟨by linarith only [hUpper], by linarith only [hLower, hE, hM]⟩
+
+/-- Under GRH, every odd composite integer with logarithm at least eight
+has a prime strong Miller–Rabin witness strictly below
+`0.270061275890754 * (Real.log n) ^ 2`. The all-type comparison uses the
+certified signed prime-sum bounds on the middle uniform-triple range. -/
+theorem refined_global_witness {n : ℕ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n) :
+    ∃ p : ℕ,
+      p.Prime ∧
+        (p : ℝ) < 0.270061275890754 * Real.log n ^ 2 ∧
+        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+  apply refined_global_witness_of_low_bounds hGRH hn ho hc hL
+  intro X S hu hlow _ p q r _ _ _ _ _ _ _ _ _ _ hprod hp hq hr hpass P _
+  have hLog : 0 < Real.log n := (by norm_num only : (0 : ℝ) < 245354).trans_le hlow
+  exact refined_prime_lower_log23 hGRH.riemann hn ho hu hprod hp hq hr (X := X)
+    (mul_pos (by norm_num only) (sq_pos_of_pos hLog))
+    (refined_mid_log_ge (by norm_num only) hlow) hpass
+
+/-- The least rejecting prime satisfies the strict global cutoff under GRH.
+Its minimality places it below the prime furnished by the global comparison. -/
+theorem exists_least_refined_global {n : ℕ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n) :
+    ∃ p : ℕ, p.Prime ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) ∧
+      (p : ℝ) < 0.270061275890754 * Real.log n ^ 2 ∧
+      ∀ q : ℕ, q.Prime → ¬PrimeTest.StrongMillerRabinPass n (q : ZMod n) → p ≤ q := by
+  obtain ⟨q, hq, hb, hqFail⟩ := refined_global_witness hGRH hn ho hc hL
+  obtain ⟨p, hp, hpFail, _, hmin⟩ :=
+    HasRejectingPrime.exists_least ⟨q, hq, hb.le, hqFail⟩
+  exact ⟨p, hp, hpFail, (Nat.cast_le.mpr (hmin q hq hqFail)).trans_lt hb, hmin⟩
+
+/-- Under GRH and at logarithm at least eight, passing the strong test for
+every prime base up to the global cutoff is equivalent to primality.
+Prime acceptance follows because this cutoff is below the squared logarithm. -/
+theorem refined_global_prime_criterion {n : ℕ}
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n)
+    (ho : Odd n) (hL : 8 ≤ Real.log n) :
+    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ 0.270061275890754 * Real.log n ^ 2 →
+      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
+  constructor
+  · intro hpass
+    by_contra hc
+    obtain ⟨p, hp, hb, hFail⟩ := refined_global_witness hGRH hn ho hc hL
+    exact hFail (hpass p hp hb.le)
+  · intro hnPrime p hp hb
+    by_contra hFail
+    have hcut : (p : ℝ) ≤ Real.log n ^ 2 := hb.trans
+      (mul_le_of_le_one_left (sq_nonneg (Real.log n)) (by norm_num only))
+    exact no_prime_millerRabin_witness_le_log_sq_of_prime ho hnPrime
+      ⟨p, hp, hcut, PrimeTest.not_strongMillerRabinPass_iff.mp hFail⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
