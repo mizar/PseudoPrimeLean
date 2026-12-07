@@ -189,6 +189,47 @@ theorem refined_mid_tail_scalar_lt {s : ℝ} (hs : 50 ≤ s) :
   refined_mid_tail_lt_of_peak_band (by norm_num only) (by norm_num only) hs mid_slope_left_pos.le
     mid_slope_right_neg.le (fun _ hx ↦ mid_peak_band hx)
 
+/-- The certified slope at `57.1125` gives the decreasing side of the
+tail comparison used to transfer an entrance comparison to a half-line. -/
+theorem refined_mid_tail_after_peak : AntitoneOn refinedMidTailValue (Set.Ici 57.1125) :=
+  refined_mid_tail_anti (by norm_num only) mid_slope_right_neg.le
+
+private theorem mid_log_after_peak {s : ℝ} (hs : 57.1125 ≤ s) : 4.03 ≤ Real.log s := by
+  have he : Real.exp (0.03 : ℝ) ≤ 100 / 97 :=
+    (Real.exp_bound_div_one_sub_of_interval (by norm_num only)
+      (by norm_num only)).trans (by norm_num only)
+  apply (Real.le_log_iff_exp_le (by linarith only [hs])).mpr
+  calc
+    _ = Real.exp 1 ^ 4 * Real.exp (0.03 : ℝ) := by
+      rw [show (4.03 : ℝ) = 4 * 1 + 0.03 by norm_num only, Real.exp_add]
+      rw [← Real.exp_natCast_mul, Nat.cast_ofNat]
+    _ ≤ (2.72 : ℝ) ^ 4 * (100 / 97) :=
+      mul_le_mul
+        (pow_le_pow_left₀ (Real.exp_nonneg _) (Real.exp_one_lt_d9.le.trans (by norm_num only)) 4)
+        he (Real.exp_nonneg _) (pow_nonneg (by norm_num only) _)
+    _ ≤ 57.1125 := by norm_num only
+    _ ≤ _ := hs
+
+/-- On the decreasing side, an upper enclosure `t` for an entrance cutoff
+`s` bounds the undamped error by a rational expression in `t`. -/
+theorem refined_mid_tail_factor_le {s t : ℝ} (hs : 57.1125 ≤ s) (ht : s ≤ t) :
+    refinedMidTailFactor s ≤ -153.42 + 0.000000001 + 0.05455035675 * (t * (t - 4.03)) := by
+  have hs₀ : 0 ≤ s := by linarith only [hs]
+  have hq : s * (s - Real.log s) ≤ t * (t - 4.03) :=
+    (mul_le_mul_of_nonneg_left (sub_le_sub_left (mid_log_after_peak hs) s) hs₀).trans
+      (mul_le_mul ht (sub_le_sub_right ht _) (by linarith only [hs]) (hs₀.trans ht))
+  have hA : 0 ≤ refinedMidScalarA :=
+    (by norm_num only : (0 : ℝ) ≤ 0.05455035674474712633).trans mid_a_lower
+  have hE := (Real.exp_le_exp.mpr (by linarith only [hs] :
+    -s / 2 ≤ -(57.1124 : ℝ) / 2)).trans mid_exp_left_hi
+  unfold refinedMidTailFactor
+  have hA' : refinedMidScalarA ≤ 0.05455035675 := mid_a_upper.trans (by norm_num only)
+  have hProd :=
+    (mul_le_mul_of_nonneg_left hq hA).trans
+      (mul_le_mul_of_nonneg_right hA'
+        (mul_nonneg (hs₀.trans ht) (by linarith only [hs, ht])))
+  linarith only [hE, hProd]
+
 private theorem mid_exp_small {s : ℝ} (hs : 23 ≤ s) : Real.exp (-s / 2) ≤ 1 / 2048 := by
   have hpow : (2048 : ℝ) ≤ Real.exp 11 := by
     calc
