@@ -123,7 +123,7 @@ public theorem maynard_hit_main_supported {ι : Type*} [Fintype ι] [DecidableEq
 /-- A uniform pointwise approximation to the coefficients changes
 their finite quadratic form by at most its absolute kernel mass
 times the coefficient error and the sum of the two size bounds. -/
-private theorem hit_pair_approx_le {σ : Type*} (J : Finset σ) (f g : σ → ℝ)
+public theorem maynard_hit_pair_approx_le {σ : Type*} (J : Finset σ) (f g : σ → ℝ)
     (κ : σ → σ → ℝ) {B ε : ℝ}
     (hg : ∀ a ∈ J, |g a| ≤ B) (he : ∀ a ∈ J, |f a - g a| ≤ ε) :
     |(∑ a ∈ J, f a * ∑ b ∈ J, f b * κ a b) -
@@ -307,7 +307,7 @@ public theorem maynard_hit_main_integral_error {ι : Type*} [Fintype ι] [Decida
     have hm : (∑ a ∈ J V, ∑ b ∈ J V, |pair V a b|) = mass V :=
       maynard_hit_pair_abs_mass A B m V (fun p hp ↦ (hsupport p (hVP hp)).1)
     rw [← hm]
-    exact hit_pair_approx_le _ _ _ _ hZ he
+    exact maynard_hit_pair_approx_le _ _ _ _ hZ he
   rw [maynard_hit_main_supported A B W v R m T hAB hv]
   change |N * (∑ V ∈ U, ∑ a ∈ J V, z V a * ∑ b ∈ J V, z V b * pair V a b) -
     N * ∑ V ∈ U, ∑ a ∈ J V, Z V a * ∑ b ∈ J V, Z V b * pair V a b| ≤ _
