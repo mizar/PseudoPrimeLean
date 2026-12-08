@@ -205,13 +205,13 @@ public theorem maynard_local_pairs_zero {ι κ : Type*} [Fintype κ] [DecidableE
   · rfl
   · exact (h (hr ▸ hs ▸ rfl)).elim
 
-/-- In the concrete parameter main term, replace every compatible-root
-test by the pairwise-coprime arithmetic kernel. The support of the profile
-supplies positivity and both coprimality conditions for the CRT. -/
-public theorem maynard_param_main_eq {ι : Type*} [Fintype ι]
-    (A B : ι → ℕ) (W v R Y : ℕ) :
+/-- Reduce the progression main term to the arithmetic kernel for any affine
+seed profile. Admissibility of the divisor support supplies the CRT. -/
+public theorem maynard_param_main_eq_of_profile {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) (y : (ι → ℕ) → ℝ) :
     let D := maynardDivisorTuples (maynardAffineInput A B W R) R
-    let coeff := maynardAffineCoeff A B W R
+    let coeff := maynardTupleCoeff (maynardAffineInput A B W R)
+      (affineSieveRootCount Finset.univ A B) y
     (∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
       ((tuplePairRoot Finset.univ A B d e W v).elim 0
         (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))) =
@@ -223,6 +223,19 @@ public theorem maynard_param_main_eq {ι : Type*} [Fintype ι]
   rw [tuple_pair_count_main_eq _ A B d e W v Y hdr her
     (fun i _ ↦ ⟨Nat.pos_of_ne_zero (hds i).1.ne_zero, Nat.pos_of_ne_zero (hes i).1.ne_zero⟩)
     (fun i _ ↦ ⟨(hds i).2.2.symm, (hes i).2.2.symm⟩) (fun i _ ↦ ⟨(hds i).2.1, (hes i).2.1⟩)]
+
+/-- Apply the arithmetic kernel identity to the concrete Maynard profile. -/
+public theorem maynard_param_main_eq {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) :
+    let D := maynardDivisorTuples (maynardAffineInput A B W R) R
+    let coeff := maynardAffineCoeff A B W R
+    (∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+      ((tuplePairRoot Finset.univ A B d e W v).elim 0
+        (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))) =
+      ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e * tuplePairCountMain Finset.univ W Y d e := by
+  simpa only [maynardAffineCoeff] using
+    maynard_param_main_eq_of_profile A B W v R Y
+      (fun r ↦ maynardProfile (fun i ↦ Real.log (r i) / Real.log R))
 
 /-- The dyadic parameter moment of the concrete weights with its arithmetic
 main term. A cutoff `W R² ≤ N` puts every combined modulus in the integer

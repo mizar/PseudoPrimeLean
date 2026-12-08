@@ -429,4 +429,45 @@ public theorem sieve_assignment_profile_error {ι κ : Type*} [Fintype κ]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       simp only [K, Finset.abs_prod, sieve_assignment_marked_sum J p a ha hp j]
 
+/-- The absolute row on a fixed squarefree input product has local
+mass `q + ω(q) - 2` at every prime. This controls quadratic main terms
+for profiles bounded in absolute value, including after fixing a root. -/
+public theorem maynard_input_abs_row_sum {ι : Type*} [Fintype ι]
+    {A B r : ι → ℕ} {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
+    (hr : r ∈ maynardAffineInput A B W R) :
+    let n := ∏ i, r i
+    let ω := affineSieveRootCount Finset.univ A B
+    (∑ s ∈ maynardAffineInput A B W R with (∏ i, s i) = n,
+      |∏ p ∈ n.primeFactors, maynardPrimeRow r s p|) =
+      ∏ p ∈ n.primeFactors, ((p : ℝ) + ω p - 2) := by
+  classical
+  intro n ω
+  obtain ⟨_, hn, hnR, hp, hW⟩ := Finset.mem_filter.mp hr
+  have hw : W.Coprime n := Nat.coprime_prod_right_iff.mpr fun i _ ↦ (hW i).1
+  obtain ⟨a, ha, hea⟩ := maynard_input_assignment hr hn (rfl : (∏ i, r i) = n)
+  have hP (p : ℕ) (h : p ∈ n.primeFactors) := (Nat.mem_primeFactors.mp h).1
+  let J (p : ↥n.primeFactors) := sievePrimeChoices Finset.univ A B p.val
+  let g (p : ↥n.primeFactors) (j : ι) := |sieveAssignmentFactor p.val (a p) j|
+  rw [sum_maynard_product_fibre A B hAB hn hnR hw hp]
+  calc
+    _ = ∑ b ∈ Fintype.piFinset J, ∏ p, g p (b p) := by
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      have hb : Squarefree (∏ i, primeAssignmentTuple b i) := by
+        rw [prime_assignment_prod b, Nat.prod_primeFactors_of_squarefree hn]
+        exact hn
+      rw [Finset.abs_prod, ← Finset.prod_coe_sort n.primeFactors
+        (fun p ↦ |maynardPrimeRow r (primeAssignmentTuple b) p|)]
+      refine Finset.prod_congr rfl fun p _ ↦ ?_
+      have hi : p.val ∈ (r (a p)).primeFactors := by
+        rw [← hea]
+        exact (prime_assignment_mem_factors a hP).mpr ⟨p.property, rfl⟩
+      rw [maynardPrimeRow, tuple_prime_coordinate_eq hn hi,
+        tuple_prime_coordinate_eq hb ((prime_assignment_mem_factors b hP).mpr ⟨p.property, rfl⟩)]
+    _ = ∏ p : ↥n.primeFactors, ((p.val : ℝ) + ω p.val - 2) := by
+      rw [← Finset.prod_univ_sum J g]
+      refine Finset.prod_congr rfl fun p _ ↦ ?_
+      rw [sieve_assignment_abs_sum (J p) (ha p) (hP _ p.property).one_le,
+        sieve_prime_choices_card Finset.univ A B (hP _ p.property) (fun i _ ↦ hAB i)]
+    _ = _ := Finset.prod_coe_sort n.primeFactors (fun p ↦ (p : ℝ) + ω p - 2)
+
 end PseudoPrime.AnalyticNumberTheory.AGP

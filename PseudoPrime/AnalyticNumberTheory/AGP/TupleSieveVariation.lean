@@ -13,12 +13,12 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
-/-- The concrete Maynard profile is smooth on the unit cube. All its
-coordinate denominators are at least one there. -/
-private theorem maynard_profile_contDiffOn {ι : Type*} [Fintype ι] :
-    ContDiffOn ℝ 1 (maynardProfile (ι := ι)) (Set.Icc 0 1 : Set (ι → ℝ)) := by
+/-- The concrete Maynard profile is smooth on any compact box with
+nonnegative coordinates. Its coordinate denominators are at least one. -/
+private theorem maynard_profile_contDiffOn {ι : Type*} [Fintype ι] (B : ι → ℝ) :
+    ContDiffOn ℝ 1 (maynardProfile (ι := ι)) (Set.Icc 0 B : Set (ι → ℝ)) := by
   let k := (Fintype.card ι : ℝ)
-  let S : Set (ι → ℝ) := Set.Icc 0 1
+  let S : Set (ι → ℝ) := Set.Icc 0 B
   have hc : ContDiff ℝ 1 maynardCutoff :=
     maynard_cutoff_smooth.of_le (by decide)
   have hk : 0 ≤ k * Real.log k := by
@@ -44,7 +44,7 @@ which depends only on the index type. Smoothness on the compact convex
 cube gives a bound independent of the sieve scale and the affine forms. -/
 public theorem maynard_profile_lipschitz {ι : Type*} [Fintype ι] :
     ∃ C : NNReal, LipschitzOnWith C (maynardProfile (ι := ι)) (Set.Icc 0 1 : Set (ι → ℝ)) :=
-  maynard_profile_contDiffOn.exists_lipschitzOnWith one_ne_zero (convex_Icc _ _) isCompact_Icc
+  (maynard_profile_contDiffOn 1).exists_lipschitzOnWith one_ne_zero (convex_Icc _ _) isCompact_Icc
 
 /-- The logarithm of an assigned coordinate is the sum of the logarithms
 of its assigned primes. -/
@@ -232,14 +232,14 @@ private theorem maynard_prime_row_product_zero {ι : Type*} [Fintype ι]
     ((Nat.prod_primeFactors_of_squarefree hr).symm.trans
       (h' ▸ Nat.prod_primeFactors_of_squarefree hs)))
 
-/-- Express the concrete all-parameter main term through the rows with
-equal total product. Both coefficient denominators on such a row agree. -/
-public theorem maynard_param_main_rows {ι : Type*} [Fintype ι]
-    (A B : ι → ℕ) (W v R Y : ℕ) :
+/-- Group the main term for any seed profile by equal input products.
+Unequal products cancel and the two denominators in each row agree. -/
+public theorem maynard_param_main_rows_of_profile {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) (y : (ι → ℕ) → ℝ) :
     let S := maynardAffineInput A B W R
     let D := maynardDivisorTuples S R
-    let coeff := maynardAffineCoeff A B W R
-    let y := maynardLogSample R
+    let coeff := maynardTupleCoeff (maynardAffineInput A B W R)
+      (affineSieveRootCount Finset.univ A B) y
     let ω := affineSieveRootCount Finset.univ A B
     (∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
       ((tuplePairRoot Finset.univ A B d e W v).elim 0
@@ -248,8 +248,8 @@ public theorem maynard_param_main_rows {ι : Type*} [Fintype ι]
         ∑ s ∈ S with (∏ i, s i) = (∏ i, r i), y s *
           ∏ p ∈ (∏ i, r i).primeFactors, maynardPrimeRow r s p := by
   classical
-  intro S D coeff y ω
-  rw [maynard_param_main_euler_prod A B W v R Y]
+  intro S D coeff ω
+  rw [maynard_param_main_euler_prod_of_profile A B W v R Y y]
   simp only [maynard_prime_row_eq]
   have hs (r : ι → ℕ) (hr : r ∈ S) : Squarefree (∏ i, r i) :=
     (Finset.mem_filter.mp hr).2.1
@@ -266,5 +266,187 @@ public theorem maynard_param_main_rows {ι : Type*} [Fintype ι]
     ac_rfl
   · rw [ite_eq_right h, maynard_prime_row_product_zero (hs r hr) (hs s hs') (Ne.symm h)]
     simp only [mul_zero]
+
+/-- Group the concrete Maynard profile's main term by input product. -/
+public theorem maynard_param_main_rows {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) :
+    let S := maynardAffineInput A B W R
+    let D := maynardDivisorTuples S R
+    let coeff := maynardAffineCoeff A B W R
+    let y := maynardLogSample R
+    let ω := affineSieveRootCount Finset.univ A B
+    (∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+      ((tuplePairRoot Finset.univ A B d e W v).elim 0
+        (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))) =
+      ∑ r ∈ S, ((Y : ℝ) / W) * (y r / (sieveLocalDenom ω (∏ i, r i) : ℝ) ^ 2) *
+        ∑ s ∈ S with (∏ i, s i) = (∏ i, r i), y s *
+          ∏ p ∈ (∏ i, r i).primeFactors, maynardPrimeRow r s p := by
+  simpa only [maynardAffineCoeff, maynardLogSample] using
+    maynard_param_main_rows_of_profile A B W v R Y
+      (fun r ↦ maynardProfile (fun i ↦ Real.log (r i) / Real.log R))
+
+/-- A uniform profile bound controls the absolute all-parameter main
+term by its square times the total normalized absolute row mass.
+The profile may depend on a fixed residue, as in a small-factor moment. -/
+public theorem maynard_param_main_abs_le {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) (y : (ι → ℕ) → ℝ)
+    (hAB : ∀ i, (A i).Coprime (B i)) {M : ℝ} (hM : 0 ≤ M)
+    (hy : ∀ r ∈ maynardAffineInput A B W R, |y r| ≤ M) :
+    let S := maynardAffineInput A B W R
+    let D := maynardDivisorTuples S R
+    let ω := affineSieveRootCount Finset.univ A B
+    let coeff := maynardTupleCoeff S ω y
+    |∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+      ((tuplePairRoot Finset.univ A B d e W v).elim 0
+        (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))| ≤
+      ((Y : ℝ) / W) * M ^ 2 * ∑ r ∈ S,
+        (∏ p ∈ (∏ i, r i : ℕ).primeFactors, ((p : ℝ) + ω p - 2)) /
+          (sieveLocalDenom ω (∏ i, r i) : ℝ) ^ 2 := by
+  classical
+  intro S D ω coeff
+  rw [maynard_param_main_rows_of_profile A B W v R Y y]
+  have hY : 0 ≤ (Y : ℝ) / W := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun r hr ↦ ?_
+  let n := ∏ i, r i
+  let T := S.filter fun s ↦ (∏ i, s i) = n
+  let g (s : ι → ℕ) := ∏ p ∈ n.primeFactors, maynardPrimeRow r s p
+  let den := (sieveLocalDenom ω n : ℝ) ^ 2
+  have hden : 0 ≤ den := sq_nonneg _
+  have hrow : |∑ s ∈ T, y s * g s| ≤ M * ∏ p ∈ n.primeFactors, ((p : ℝ) + ω p - 2) := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc
+      _ ≤ ∑ s ∈ T, M * |g s| := Finset.sum_le_sum fun s hs ↦ by
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_right (hy s (Finset.mem_filter.mp hs).1) (abs_nonneg _)
+      _ = _ := by rw [← Finset.mul_sum, maynard_input_abs_row_sum hAB hr]
+  change |((Y : ℝ) / W) * (y r / den) * (∑ s ∈ T, y s * g s)| ≤ _
+  rw [abs_mul, abs_mul, abs_of_nonneg hY, abs_div, abs_of_nonneg hden]
+  calc
+    _ ≤ ((Y : ℝ) / W) * (M / den) *
+        (M * ∏ p ∈ n.primeFactors, ((p : ℝ) + ω p - 2)) :=
+      mul_le_mul (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (hy r hr) hden) hY)
+        hrow (abs_nonneg _) (mul_nonneg hY (div_nonneg hM hden))
+    _ = _ := by simp only [div_eq_mul_inv, pow_two]; ring
+
+/-- Multiplying one positive coordinate by a prime at most the cutoff
+changes the logarithmic profile by at most a fixed constant times
+`log p / log R`. Use the doubled cube so insertion may cross the cutoff. -/
+public theorem maynard_sample_insert_cost {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ C : NNReal, ∀ {R p : ℕ}, 1 < R → 1 ≤ p → p ≤ R →
+      ∀ (r : ι → ℕ), (∀ i, 1 ≤ r i ∧ r i ≤ R) → ∀ j : ι,
+      |maynardLogSample R (fun i ↦ if i = j then p * r i else r i) -
+        maynardLogSample R r| ≤ (C : ℝ) * (Real.log p / Real.log R) := by
+  classical
+  obtain ⟨C, hC⟩ := (maynard_profile_contDiffOn (ι := ι) 2).exists_lipschitzOnWith
+    one_ne_zero (convex_Icc _ _) isCompact_Icc
+  refine ⟨C, fun {R p} hR hp hpR r hr j ↦ ?_⟩
+  let t (i : ι) := Real.log (r i) / Real.log R
+  let v (i : ι) := Real.log (if i = j then p * r i else r i : ℕ) / Real.log R
+  let l := Real.log (p : ℝ) / Real.log R
+  have hlog : 0 < Real.log (R : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr hR)
+  have hcoord (n : ℕ) (h : 1 ≤ n) (h' : n ≤ R) :
+      0 ≤ Real.log (n : ℝ) / Real.log R ∧ Real.log (n : ℝ) / Real.log R ≤ 1 :=
+    ⟨div_nonneg (Real.log_nonneg (Nat.one_le_cast.mpr h)) hlog.le,
+      (div_le_one hlog).mpr (Real.log_le_log (Nat.cast_pos.mpr h) (Nat.cast_le.mpr h'))⟩
+  have hl := hcoord p hp hpR
+  have ht (i : ι) := hcoord (r i) (hr i).1 (hr i).2
+  have hv (i : ι) : v i = t i + if i = j then l else 0 := by
+    by_cases h : i = j
+    · simp only [v, t, l, h, ite_true, Nat.cast_mul,
+        Real.log_mul (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hp))
+          (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (hr j).1)), add_div, add_comm]
+    · simp only [v, t, h, ite_false, add_zero]
+  have hBox : t ∈ (Set.Icc 0 2 : Set (ι → ℝ)) :=
+    ⟨fun i ↦ (ht i).1, fun i ↦ by
+      change t i ≤ (2 : ℝ)
+      exact (ht i).2.trans (by norm_num only)⟩
+  have hBox' : v ∈ (Set.Icc 0 2 : Set (ι → ℝ)) := by
+    constructor
+    · intro i
+      rw [show (0 : ι → ℝ) i = 0 from rfl, hv i]
+      exact add_nonneg (ht i).1 (ite_nonneg hl.1 le_rfl)
+    · intro i
+      change v i ≤ (2 : ℝ)
+      rw [hv i]
+      have hle : (if i = j then l else 0) ≤ 1 := by
+        split
+        · exact hl.2
+        · exact zero_le_one
+      simpa only [one_add_one_eq_two] using add_le_add (ht i).2 hle
+  have hn : ‖v - t‖ ≤ l := by
+    refine (pi_norm_le_iff_of_nonneg hl.1).mpr fun i ↦ ?_
+    change |v i - t i| ≤ l
+    rw [hv i, add_sub_cancel_left]
+    split
+    · exact abs_of_nonneg hl.1 |>.le
+    · rw [abs_zero]
+      exact hl.1
+  exact (lipschitzOnWith_iff_norm_sub_le.mp hC hBox' hBox).trans
+    (mul_le_mul_of_nonneg_left hn C.coe_nonneg)
+
+/-- The profile obtained after fixing one root of a marked prime.
+It combines the sample with the prime absent and the samples with the
+prime inserted at an eligible coordinate. The fixed root determines
+which insertion contributes the factor `1 - p`. -/
+@[expose] public noncomputable def maynardRootSample {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (R p : ℕ) (U : Finset ι) (i : ι) (r : ι → ℕ) : ℝ :=
+  maynardLogSample R r + ∑ j ∈ U,
+    ((if j = i then 1 - (p : ℝ) else 1) / ((p : ℝ) - U.card)) *
+      maynardLogSample R (fun k ↦ if k = j then p * r k else r k)
+
+/-- The profile after restricting to a root combines the omitted-prime
+sample with the samples obtained by inserting the prime. The constant
+part cancels, giving a uniform logarithmic saving for the new profile. -/
+public theorem maynard_marked_sample_le {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ C : NNReal, ∀ {R p : ℕ}, 1 < R → 1 ≤ p → p ≤ R →
+      ∀ (r : ι → ℕ), (∀ j, 1 ≤ r j ∧ r j ≤ R) →
+      ∀ (U : Finset ι) {i : ι}, i ∈ U → 2 * U.card < p →
+      |maynardRootSample R p U i r| ≤
+        3 * (C : ℝ) * (Real.log p / Real.log R) := by
+  obtain ⟨C, hC⟩ := maynard_sample_insert_cost (ι := ι)
+  refine ⟨C, fun {R p} hR hp hpR r hr U {i} hi hsize ↦ ?_⟩
+  have hl : 0 ≤ Real.log (p : ℝ) / Real.log R :=
+    div_nonneg (Real.log_nonneg (Nat.one_le_cast.mpr hp))
+      (Real.log_nonneg (Nat.one_le_cast.mpr hR.le))
+  have hsize' : 2 * (U.card : ℝ) < p := by exact_mod_cast hsize
+  rw [maynardRootSample, mul_assoc]
+  exact maynard_factor_root_error U hi hsize' _ _
+    (mul_nonneg C.coe_nonneg hl) (fun j _ ↦ hC hR hp hpR r hr j)
+
+/-- The affine seed family lies in the positive coordinate box, so
+the bounded profile estimate for a prime insertion applies to every seed. -/
+private theorem maynard_seed_coord_bounds {ι : Type*} [Fintype ι]
+    {A B r : ι → ℕ} {W R : ℕ} (hr : r ∈ maynardAffineInput A B W R) (j : ι) :
+    1 ≤ r j ∧ r j ≤ R := by
+  classical
+  exact Finset.mem_Icc.mp (Fintype.mem_piFinset.mp (Finset.mem_filter.mp hr).1 j)
+
+/-- For the profile with a fixed root, the absolute quadratic main
+term gains two powers of the prime-insertion saving. The remaining
+factor is the normalized absolute row mass on the affine input. -/
+public theorem maynard_root_main_abs_le {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (A B : ι → ℕ) (W v R Y p : ℕ),
+      (∀ i, (A i).Coprime (B i)) → 1 < R → 1 ≤ p → p ≤ R →
+      ∀ (U : Finset ι) {i : ι}, i ∈ U → 2 * U.card < p →
+      let S := maynardAffineInput A B W R
+      let D := maynardDivisorTuples S R
+      let ω := affineSieveRootCount Finset.univ A B
+      let coeff := maynardTupleCoeff S ω (maynardRootSample R p U i)
+      |∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+        ((tuplePairRoot Finset.univ A B d e W v).elim 0
+          (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))| ≤
+        ((Y : ℝ) / W) * (C * (Real.log p / Real.log R)) ^ 2 * ∑ r ∈ S,
+          (∏ q ∈ (∏ j, r j : ℕ).primeFactors, ((q : ℝ) + ω q - 2)) /
+            (sieveLocalDenom ω (∏ j, r j) : ℝ) ^ 2 := by
+  obtain ⟨C, hC⟩ := maynard_marked_sample_le (ι := ι)
+  refine ⟨3 * (C : ℝ), mul_nonneg (by norm_num only) C.coe_nonneg, ?_⟩
+  intro A B W v R Y p hAB hR hp hpR U i hi hsize
+  have hl := div_nonneg (Real.log_nonneg (Nat.one_le_cast.mpr hp))
+    (Real.log_nonneg (Nat.one_le_cast.mpr hR.le))
+  refine maynard_param_main_abs_le A B W v R Y _ hAB
+    (mul_nonneg (mul_nonneg (by norm_num only) C.coe_nonneg) hl) fun r hr ↦ ?_
+  exact hC hR hp hpR r (maynard_seed_coord_bounds hr) U hi hsize
 
 end PseudoPrime.AnalyticNumberTheory.AGP

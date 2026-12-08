@@ -363,16 +363,14 @@ public theorem prime_divisor_pair_main_eq {ι : Type*} [Fintype ι]
   · rw [tuplePairCountMain, ite_eq_right (mt (prime_divisor_pair_compat_iff hr hs Q U).mp hc),
       selectedPrimePairProd, ite_eq_right hc, mul_zero, mul_zero]
 
-/-- Expand the concrete parameter main term as a signed prime-selection sum.
-The first two sums run over profile inputs, and the two inner sums keep or
-discard the primes of each input. The factor `Y / W` is independent of the
-selections and can be taken outside the inner sums. -/
-public theorem maynard_param_main_prime_subsets {ι : Type*} [Fintype ι]
-    (A B : ι → ℕ) (W v R Y : ℕ) :
+/-- Expand the quadratic main term for an arbitrary seed profile over
+the prime subsets of the two input products. -/
+public theorem maynard_param_main_prime_subsets_of_profile {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) (y : (ι → ℕ) → ℝ) :
     let S := maynardAffineInput A B W R
     let D := maynardDivisorTuples S R
-    let coeff := maynardAffineCoeff A B W R
-    let y (r : ι → ℕ) := maynardProfile (fun i ↦ Real.log (r i) / Real.log R)
+    let coeff := maynardTupleCoeff (maynardAffineInput A B W R)
+      (affineSieveRootCount Finset.univ A B) y
     let ω := affineSieveRootCount Finset.univ A B
     (∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
       ((tuplePairRoot Finset.univ A B d e W v).elim 0
@@ -382,8 +380,8 @@ public theorem maynard_param_main_prime_subsets {ι : Type*} [Fintype ι]
           ∑ Q ∈ (∏ i, r i).primeFactors.powerset,
             ∑ U ∈ (∏ i, s i).primeFactors.powerset, selectedPrimePairProd r s Q U) := by
   classical
-  intro S D coeff y ω
-  rw [maynard_param_main_eq A B W v R Y]
+  intro S D coeff ω
+  rw [maynard_param_main_eq_of_profile A B W v R Y y]
   have hs (r : ι → ℕ) (hr : r ∈ S) : Squarefree (∏ i, r i) ∧ (∏ i, r i) ≤ R :=
     ⟨(Finset.mem_filter.mp hr).2.1, (Finset.mem_filter.mp hr).2.2.1⟩
   have hd (r : ι → ℕ) (hr : r ∈ S) (d : ι → ℕ) (h : ∀ i, d i ∣ r i) : d ∈ D :=
@@ -400,6 +398,25 @@ public theorem maynard_param_main_prime_subsets {ι : Type*} [Fintype ι]
   exact Finset.sum_congr rfl fun Q hQ ↦ Finset.sum_congr rfl fun U hU ↦
     prime_divisor_pair_main_eq (hs r hr).1 (hs s hs').1
       (Finset.mem_powerset.mp hQ) (Finset.mem_powerset.mp hU) W Y
+
+/-- Expand the concrete Maynard profile's main term over prime subsets. -/
+public theorem maynard_param_main_prime_subsets {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) :
+    let S := maynardAffineInput A B W R
+    let D := maynardDivisorTuples S R
+    let coeff := maynardAffineCoeff A B W R
+    let y (r : ι → ℕ) := maynardProfile (fun i ↦ Real.log (r i) / Real.log R)
+    let ω := affineSieveRootCount Finset.univ A B
+    (∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+      ((tuplePairRoot Finset.univ A B d e W v).elim 0
+        (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))) =
+      ∑ r ∈ S, (y r / sieveLocalDenom ω (∏ i, r i)) *
+        ∑ s ∈ S, (y s / sieveLocalDenom ω (∏ i, s i)) * ((Y : ℝ) / W *
+          ∑ Q ∈ (∏ i, r i).primeFactors.powerset,
+            ∑ U ∈ (∏ i, s i).primeFactors.powerset, selectedPrimePairProd r s Q U) := by
+  simpa only [maynardAffineCoeff] using
+    maynard_param_main_prime_subsets_of_profile A B W v R Y
+      (fun r ↦ maynardProfile (fun i ↦ Real.log (r i) / Real.log R))
 
 /-- The unique coordinate containing a prime of a squarefree tuple. -/
 @[expose] public noncomputable def tuplePrimeCoordinate {ι : Type*} (r : ι → ℕ)
@@ -632,9 +649,35 @@ private theorem affine_input_sqfree {ι : Type*} [Fintype ι] {A B t : ι → �
   classical
   exact (Finset.mem_filter.mp ht).2.1
 
-/-- Exact local-factor expansion of the all-parameter main term for the
-concrete affine profile. The local sums are those of Maynard's (9.5),
-on the union of the primes of the two input tuples. -/
+/-- Factor each pair of divisor sums for an arbitrary seed profile into
+the local contributions of the primes of the two input products. -/
+public theorem maynard_param_main_euler_prod_of_profile {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) (y : (ι → ℕ) → ℝ) :
+    let S := maynardAffineInput A B W R
+    let D := maynardDivisorTuples S R
+    let coeff := maynardTupleCoeff (maynardAffineInput A B W R)
+      (affineSieveRootCount Finset.univ A B) y
+    let ω := affineSieveRootCount Finset.univ A B
+    (∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+      ((tuplePairRoot Finset.univ A B d e W v).elim 0
+        (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))) =
+      ∑ r ∈ S, (y r / sieveLocalDenom ω (∏ i, r i)) *
+        ∑ s ∈ S, (y s / sieveLocalDenom ω (∏ i, s i)) * ((Y : ℝ) / W *
+          ∏ p ∈ (∏ i, r i).primeFactors ∪ (∏ i, s i).primeFactors,
+            ∑ d ∈ ({none, tuplePrimeCoordinate r p} : Finset (Option ι)),
+              ∑ e ∈ ({none, tuplePrimeCoordinate s p} : Finset (Option ι)),
+                maynardLocalPair p d e) := by
+  intro S D coeff ω
+  rw [maynard_param_main_prime_subsets_of_profile A B W v R Y y]
+  refine Finset.sum_congr rfl fun r hr ↦
+    congrArg (fun x : ℝ ↦ y r / sieveLocalDenom ω (∏ i, r i) * x) ?_
+  refine Finset.sum_congr rfl fun s hs ↦
+    congrArg (fun x : ℝ ↦ y s / sieveLocalDenom ω (∏ i, s i) * ((Y : ℝ) / W * x)) ?_
+  exact sum_selected_prime_pairs_finset (r := r) (s := s)
+    (affine_input_sqfree (A := A) (B := B) (W := W) (R := R) hr)
+    (affine_input_sqfree (A := A) (B := B) (W := W) (R := R) hs)
+
+/-- Apply the local-factor expansion to the concrete Maynard profile. -/
 public theorem maynard_param_main_euler_prod {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A B : ι → ℕ) (W v R Y : ℕ) :
     let S := maynardAffineInput A B W R
@@ -651,14 +694,8 @@ public theorem maynard_param_main_euler_prod {ι : Type*} [Fintype ι] [Decidabl
             ∑ d ∈ ({none, tuplePrimeCoordinate r p} : Finset (Option ι)),
               ∑ e ∈ ({none, tuplePrimeCoordinate s p} : Finset (Option ι)),
                 maynardLocalPair p d e) := by
-  intro S D coeff y ω
-  rw [maynard_param_main_prime_subsets A B W v R Y]
-  refine Finset.sum_congr rfl fun r hr ↦
-    congrArg (fun x : ℝ ↦ y r / sieveLocalDenom ω (∏ i, r i) * x) ?_
-  refine Finset.sum_congr rfl fun s hs ↦
-    congrArg (fun x : ℝ ↦ y s / sieveLocalDenom ω (∏ i, s i) * ((Y : ℝ) / W * x)) ?_
-  exact sum_selected_prime_pairs_finset (r := r) (s := s)
-    (affine_input_sqfree (A := A) (B := B) (W := W) (R := R) hr)
-    (affine_input_sqfree (A := A) (B := B) (W := W) (R := R) hs)
+  simpa only [maynardAffineCoeff] using
+    maynard_param_main_euler_prod_of_profile A B W v R Y
+      (fun r ↦ maynardProfile (fun i ↦ Real.log (r i) / Real.log R))
 
 end PseudoPrime.AnalyticNumberTheory.AGP
