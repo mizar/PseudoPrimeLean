@@ -8,8 +8,8 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMoments
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
-import PseudoPrime.AnalyticNumberTheory.AGP.PrimeTupleSieveFinite
 
 /-! # The Larsen short-interval construction from a uniform five-prime sieve -/
 
@@ -105,5 +105,42 @@ public theorem larsen_five_sieve_of_moments {M U D R : ℕ} {ξ : ℝ} (hM : 0 <
   obtain ⟨bad, W, w, hW, hw, hcap, hm⟩ := h block c hcard hdiv hc ho hcop hconst
   exact AnalyticNumberTheory.AGP.five_count_of_penalized_moments _ _ w (· ∈ bad) hM hW hw
     (fun _ _ ↦ (Finset.card_filter_le _ _).trans_eq hcard) hcap hm
+
+/-- Apply the rough tuple-weight criterion to the actual divisor block of
+Larsen forms. The analytic input supplies the coefficients and a signed
+moment margin for each usable residue, uniformly at the required scale. -/
+public theorem larsen_five_sieve_of_tuple_moments {M U D R : ℕ} {ξ : ℝ} (hM : 0 < M)
+    (h : ∀ (block : Finset ℕ) (c : ℕ), block.card = M → (∀ d ∈ block, d ∣ D) →
+      c < 2 * D → Odd c → c.Coprime D →
+      (∀ d ∈ block, (2 * R * d * c + 1).Coprime D) →
+      let T := Finset.Ico U (2 * U)
+      let L (i : ↥block) := AnalyticNumberTheory.AGP.larsenForm D R c i.val
+      let hits (t : ℕ) := (Finset.univ.filter fun i : ↥block ↦ (L i t).Prime).card
+      ∃ (F : Finset (↥block → ℕ)) (P : Finset ℕ) (coeff : (↥block → ℕ) → ℝ)
+        (b : ℕ) (z C : ℝ),
+        let w := AnalyticNumberTheory.AGP.tupleSieveWeight Finset.univ F L coeff
+        let W := ((2 : ℝ) ^ (b * M) * C) ^ 2
+        1 < z ∧ 0 < C ∧ (∀ d ∈ F, |coeff d| ≤ C) ∧ (∀ d ∈ F, ∀ i, Squarefree (d i)) ∧
+          (∀ t ∈ T, ∀ i, 0 < L i t ∧ (L i t : ℝ) ≤ z ^ b) ∧
+          (∀ t ∈ T, ∀ i, ∀ p ∈ (L i t).primeFactors, (p : ℝ) < z → p ∈ P) ∧
+          (ξ * U / Real.log U ^ M) * ((M : ℝ) * W) + 4 * (∑ t ∈ T, w t) +
+            (M : ℝ) * (∑ i : ↥block, ∑ p ∈ P, ∑ t ∈ T with p ∣ L i t, w t) ≤
+              ∑ t ∈ T, w t * hits t) :
+    LarsenFiveSieveAt M ξ U D R := by
+  intro block c hb hdiv hc ho hcop hconst
+  obtain ⟨F, P, coeff, b, z, C, hz, hC, hcoeff, hF, hL, hP, hm⟩ :=
+    h block c hb hdiv hc ho hcop hconst
+  let T := Finset.Ico U (2 * U)
+  let L (i : ↥block) := AnalyticNumberTheory.AGP.larsenForm D R c i.val
+  have hk : Fintype.card ↥block = M := (Fintype.card_coe block).trans hb
+  have hcount := AnalyticNumberTheory.AGP.five_count_of_rough_tuple_moments F L coeff T P
+    (X := ξ * U / Real.log U ^ M) (by rwa [hk]) hz hC hcoeff hF hL hP
+    (by simpa only [hk] using hm)
+  have he (t : ℕ) : (Finset.univ.filter fun i : ↥block ↦ (L i t).Prime).card =
+      (block.filter fun i ↦ (AnalyticNumberTheory.AGP.larsenForm D R c i t).Prime).card := by
+    rw [← Finset.attach_eq_univ, Finset.card_filter, Finset.card_filter]
+    exact Finset.sum_attach block (fun i ↦ if (AnalyticNumberTheory.AGP.larsenForm D R c i t).Prime
+      then 1 else 0)
+  simpa only [he] using hcount
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP

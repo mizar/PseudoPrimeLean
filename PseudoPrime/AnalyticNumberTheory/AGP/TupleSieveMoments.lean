@@ -1,0 +1,402 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeTupleSieveFinite
+public import Mathlib.Algebra.GCDMonoid.FinsetLemmas
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Nat.Squarefree
+
+/-! # Congruence classes in multidimensional Selberg sieve moments -/
+
+namespace PseudoPrime.AnalyticNumberTheory.AGP
+
+/-- The Selberg square for finitely supported coefficients on divisor tuples. -/
+@[expose] public noncomputable def tupleSieveWeight {ι : Type*} (I : Finset ι)
+    (D : Finset (ι → ℕ)) (L : ι → ℕ → ℕ) (coeff : (ι → ℕ) → ℝ) (t : ℕ) : ℝ :=
+  (∑ d ∈ D with ∀ i ∈ I, d i ∣ L i t, coeff d) ^ 2
+
+/-- Taking a square makes the tuple sieve weight nonnegative. -/
+public theorem tuple_sieve_weight_nonneg {ι : Type*} (I : Finset ι)
+    (D : Finset (ι → ℕ)) (L : ι → ℕ → ℕ) (coeff : (ι → ℕ) → ℝ) (t : ℕ) :
+    0 ≤ tupleSieveWeight I D L coeff t :=
+  sq_nonneg _
+
+/-- Each summand of the square is supported where both tuples divide. -/
+private theorem tuple_weight_square_expand {ι : Type*} (I : Finset ι)
+    (D : Finset (ι → ℕ)) (L : ι → ℕ → ℕ) (coeff : (ι → ℕ) → ℝ) (t : ℕ) (v : ℝ) :
+    tupleSieveWeight I D L coeff t * v = ∑ d ∈ D, ∑ e ∈ D,
+      if (∀ i ∈ I, d i ∣ L i t) ∧ (∀ i ∈ I, e i ∣ L i t) then coeff d * coeff e * v else 0 := by
+  rw [tupleSieveWeight, pow_two, Finset.sum_filter, Finset.sum_mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun d _ ↦ ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  by_cases hd : ∀ i ∈ I, d i ∣ L i t
+  · by_cases he : ∀ i ∈ I, e i ∣ L i t
+    · rw [ite_eq_left hd, ite_eq_left he, ite_eq_left (And.intro hd he)]
+    · rw [ite_eq_left hd, ite_eq_right he, ite_eq_right (mt And.right he), mul_zero, zero_mul]
+  · rw [ite_eq_right hd, ite_eq_right (mt And.left hd), zero_mul, zero_mul]
+
+/-- The moment of a Selberg square against an arbitrary test function.
+Expand the square and count the common divisibility conditions on the
+original parameter set. The test can be a prime or a small-factor indicator. -/
+public theorem tuple_sieve_moment_eq {ι : Type*} (I : Finset ι) (D : Finset (ι → ℕ))
+    (L : ι → ℕ → ℕ) (coeff : (ι → ℕ) → ℝ) (T : Finset ℕ) (f : ℕ → ℝ) :
+    (∑ t ∈ T, tupleSieveWeight I D L coeff t * f t) =
+      ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+        ∑ t ∈ T with (∀ i ∈ I, d i ∣ L i t) ∧ (∀ i ∈ I, e i ∣ L i t), f t := by
+  simp only [tuple_weight_square_expand]
+  rw [Finset.sum_comm (s := T) (t := D)]
+  refine Finset.sum_congr rfl fun d _ ↦ ?_
+  rw [Finset.sum_comm (s := T) (t := D)]
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  rw [Finset.sum_filter, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  split <;> simp only [mul_zero]
+
+/-- A finite set of divisibility conditions combines to a congruence
+at the least common multiple of the corresponding moduli. -/
+private theorem tuple_modEq_lcm {ι : Type*} (I : Finset ι) (m : ι → ℕ) (x y : ℕ) :
+    (∀ i ∈ I, x ≡ y [MOD m i]) ↔ x ≡ y [MOD I.lcm m] := by
+  classical
+  induction I using Finset.induction_on with
+  | empty => simp only [Finset.notMem_empty, false_implies, implies_true, Finset.lcm_empty,
+      Nat.modEq_one]
+  | insert i I hi ih =>
+    rw [Finset.lcm_insert, Finset.forall_mem_insert, ih]
+    exact Nat.modEq_and_modEq_iff_modEq_lcm
+
+/-- The modulus forced by two tuples and the initial residue condition.
+An entry of either tuple may share factors with other entries. The least
+common multiple records the common constraint without repeated factors. -/
+@[expose] public def tuplePairModulus {ι : Type*} (I : Finset ι) (W : ℕ) (d e : ι → ℕ) : ℕ :=
+  Nat.lcm W (I.lcm fun i ↦ Nat.lcm (d i) (e i))
+
+/-- For compatible tuples with invertible slopes at the divisor moduli,
+the constraints describe one residue class. Any solution `r` may be the
+representative. This includes the fixed initial class modulo `W`. -/
+public theorem tuple_pair_class_iff {ι : Type*} (I : Finset ι) (A B d e : ι → ℕ)
+    {W v r : ℕ} (hr : r ≡ v [MOD W])
+    (hdr : ∀ i ∈ I, d i ∣ A i * r + B i) (her : ∀ i ∈ I, e i ∣ A i * r + B i)
+    (hd : ∀ i ∈ I, (d i).Coprime (A i)) (he : ∀ i ∈ I, (e i).Coprime (A i)) (t : ℕ) :
+    (t ≡ v [MOD W] ∧ (∀ i ∈ I, d i ∣ A i * t + B i) ∧
+      (∀ i ∈ I, e i ∣ A i * t + B i)) ↔ t ≡ r [MOD tuplePairModulus I W d e] := by
+  rw [tuplePairModulus, ← Nat.modEq_and_modEq_iff_modEq_lcm, ← tuple_modEq_lcm]
+  constructor
+  · rintro ⟨ht, hdt, het⟩
+    refine ⟨ht.trans hr.symm, fun i hi ↦ Nat.mod_lcm ?_ ?_⟩
+    · have h := (Nat.modEq_zero_iff_dvd.mpr (hdt i hi)).trans
+        (Nat.modEq_zero_iff_dvd.mpr (hdr i hi)).symm
+      exact Nat.ModEq.cancel_left_of_coprime (hd i hi) (h.add_right_cancel' (B i))
+    · have h := (Nat.modEq_zero_iff_dvd.mpr (het i hi)).trans
+        (Nat.modEq_zero_iff_dvd.mpr (her i hi)).symm
+      exact Nat.ModEq.cancel_left_of_coprime (he i hi) (h.add_right_cancel' (B i))
+  · rintro ⟨ht, h⟩
+    refine ⟨ht.trans hr, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+    · have ht' := (h i hi).of_dvd (Nat.dvd_lcm_left (d i) (e i))
+      exact Nat.modEq_zero_iff_dvd.mp (((ht'.mul_left (A i)).add_right (B i)).trans
+        (Nat.modEq_zero_iff_dvd.mpr (hdr i hi)))
+    · have ht' := (h i hi).of_dvd (Nat.dvd_lcm_right (d i) (e i))
+      exact Nat.modEq_zero_iff_dvd.mp (((ht'.mul_left (A i)).add_right (B i)).trans
+        (Nat.modEq_zero_iff_dvd.mpr (her i hi)))
+
+/-- Positive divisors give a positive combined modulus. Its size is at most
+the initial modulus times the product of the entries of the two tuples. -/
+public theorem tuple_pair_modulus_bounds {ι : Type*} (I : Finset ι) (W : ℕ) (d e : ι → ℕ)
+    (hW : 0 < W) (hd : ∀ i ∈ I, 0 < d i) (he : ∀ i ∈ I, 0 < e i) :
+    0 < tuplePairModulus I W d e ∧
+      tuplePairModulus I W d e ≤ W * (∏ i ∈ I, d i) * (∏ i ∈ I, e i) := by
+  have hl : (I.lcm fun i ↦ Nat.lcm (d i) (e i)) ≠ 0 :=
+    Finset.lcm_ne_zero_iff.mpr fun i hi ↦ Nat.lcm_ne_zero (hd i hi).ne' (he i hi).ne'
+  refine ⟨Nat.pos_of_ne_zero (Nat.lcm_ne_zero hW.ne' hl), ?_⟩
+  have hp : (I.lcm fun i ↦ Nat.lcm (d i) (e i)) ≤ ∏ i ∈ I, d i * e i := by
+    refine (Nat.le_of_dvd (Finset.prod_pos fun i hi ↦
+      Nat.pos_of_ne_zero (Nat.lcm_ne_zero (hd i hi).ne' (he i hi).ne'))
+      (Finset.lcm_dvd_prod _ _)).trans ?_
+    exact Finset.prod_le_prod fun i hi ↦ Nat.lcm_le_mul (hd i hi) (he i hi)
+  exact (Nat.lcm_le_mul hW (Nat.pos_of_ne_zero hl)).trans (by
+    rw [Nat.mul_assoc, ← Finset.prod_mul_distrib]
+    exact Nat.mul_le_mul_left _ hp)
+
+/-- A representative for the intersection of the divisibility conditions
+of two divisor tuples with the initial residue class. Return none when
+there is no parameter satisfying all the conditions. -/
+@[expose] public noncomputable def tuplePairRoot {ι : Type*} (I : Finset ι) (A B d e : ι → ℕ)
+    (W v : ℕ) : Option ℕ := by
+  classical
+  exact if h : ∃ t : ℕ, t ≡ v [MOD W] ∧ (∀ i ∈ I, d i ∣ A i * t + B i) ∧
+        (∀ i ∈ I, e i ∣ A i * t + B i)
+    then some h.choose
+    else none
+
+/-- Evaluate a moment by the combined residue classes. For any base
+parameter set and test function, incompatible systems contribute zero. -/
+public theorem tuple_sieve_moment_classes {ι : Type*} (I : Finset ι) (D : Finset (ι → ℕ))
+    (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ) (W v : ℕ) (T : Finset ℕ) (f : ℕ → ℝ)
+    (hA : ∀ d ∈ D, ∀ i ∈ I, (d i).Coprime (A i)) :
+    (∑ t ∈ T with t ≡ v [MOD W],
+      tupleSieveWeight I D (fun i n ↦ A i * n + B i) coeff t * f t) =
+      ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+        ((tuplePairRoot I A B d e W v).elim 0 fun r ↦
+          ∑ t ∈ T with t ≡ r [MOD tuplePairModulus I W d e], f t) := by
+  rw [tuple_sieve_moment_eq]
+  refine Finset.sum_congr rfl fun d hd ↦ Finset.sum_congr rfl fun e he ↦ ?_
+  congr 1
+  rw [Finset.filter_filter]
+  classical
+  by_cases hr : ∃ t : ℕ, t ≡ v [MOD W] ∧ (∀ i ∈ I, d i ∣ A i * t + B i) ∧
+      (∀ i ∈ I, e i ∣ A i * t + B i)
+  · simp only [tuplePairRoot, dite_eq_left hr, Option.elim_some]
+    congr 1
+    ext t
+    simp only [Finset.mem_filter]
+    rw [tuple_pair_class_iff I A B d e hr.choose_spec.1 hr.choose_spec.2.1 hr.choose_spec.2.2
+      (hA d hd) (hA e he)]
+  · simp only [tuplePairRoot, dite_eq_right hr, Option.elim_none]
+    have he' : (T.filter fun t ↦ t ≡ v [MOD W] ∧ (∀ i ∈ I, d i ∣ A i * t + B i) ∧
+        (∀ i ∈ I, e i ∣ A i * t + B i)) = ∅ :=
+      Finset.eq_empty_iff_forall_notMem.mpr fun t ht ↦ hr ⟨t, (Finset.mem_filter.mp ht).2⟩
+    rw [he', Finset.sum_empty]
+
+/-- The parameter count in a compatible pair of tuples differs from
+the interval length divided by its modulus by at most one. -/
+public theorem tuple_pair_dyadic_error {ι : Type*} (I : Finset ι) (A B d e : ι → ℕ)
+    {W v r Y : ℕ} (hr : r ≡ v [MOD W])
+    (hdr : ∀ i ∈ I, d i ∣ A i * r + B i) (her : ∀ i ∈ I, e i ∣ A i * r + B i)
+    (hd : ∀ i ∈ I, (d i).Coprime (A i)) (he : ∀ i ∈ I, (e i).Coprime (A i))
+    (hq : 0 < tuplePairModulus I W d e) :
+    |(((Finset.Ico Y (2 * Y)).filter (fun t ↦ t ≡ v [MOD W] ∧
+        (∀ i ∈ I, d i ∣ A i * t + B i) ∧ (∀ i ∈ I, e i ∣ A i * t + B i))).card : ℝ) -
+        (Y : ℝ) / tuplePairModulus I W d e| ≤ 1 := by
+  have hf : (Finset.Ico Y (2 * Y)).filter
+      (fun t ↦ t ≡ v [MOD W] ∧ (∀ i ∈ I, d i ∣ A i * t + B i) ∧
+        (∀ i ∈ I, e i ∣ A i * t + B i)) =
+      (Finset.Ico Y (2 * Y)).filter (fun t ↦ t ≡ r [MOD tuplePairModulus I W d e]) := by
+    ext t
+    simp only [Finset.mem_filter, tuple_pair_class_iff I A B d e hr hdr her hd he]
+  rw [hf]
+  exact dyadic_residue_error Y _ r hq
+
+/-- Group the absolute errors of the expanded moment by their modulus.
+For each modulus, only its total absolute coefficient mass multiplies
+the supremum of the corresponding residue-class error. -/
+public theorem grouped_sieve_error_le {ι : Type*} (S : Finset ι) (Q : Finset ℕ) (q : ι → ℕ)
+    (coeff actual main : ι → ℝ) (err : ℕ → ℝ)
+    (hQ : ∀ i ∈ S, q i ∈ Q) (he : ∀ i ∈ S, |actual i - main i| ≤ err (q i)) :
+    |(∑ i ∈ S, coeff i * actual i) - ∑ i ∈ S, coeff i * main i| ≤
+      ∑ m ∈ Q, (∑ i ∈ S with q i = m, |coeff i|) * err m := by
+  rw [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ i ∈ S, |coeff i| * err (q i) := by
+      apply Finset.sum_le_sum
+      intro i hi
+      rw [← mul_sub, abs_mul]
+      exact mul_le_mul_of_nonneg_left (he i hi) (abs_nonneg _)
+    _ = _ := by
+      rw [← Finset.sum_fiberwise_of_maps_to hQ]
+      refine Finset.sum_congr rfl fun m _ ↦ ?_
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun i hi ↦ by rw [(Finset.mem_filter.mp hi).2]
+
+/-- A compatible residue class in which the proposed prime value is
+not coprime to the modulus contains no prime values above that modulus.
+Hence only reduced classes contribute to an affine prime moment. -/
+public theorem affine_prime_class_empty {A B q r : ℕ} (T : Finset ℕ)
+    (hq : 0 < q) (hbig : ∀ t ∈ T, q < A * t + B) (hr : ¬(A * r + B).Coprime q) :
+    (T.filter fun t ↦ t ≡ r [MOD q] ∧ (A * t + B).Prime) = ∅ := by
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro t ht
+  obtain ⟨ht, hm, hp⟩ := Finset.mem_filter.mp ht
+  have hn : (A * t + B).Coprime q := hp.coprime_iff_not_dvd.mpr
+    (fun hd ↦ (Nat.not_le_of_gt (hbig t ht)) (Nat.le_of_dvd hq hd))
+  apply hr
+  rw [Nat.coprime_iff_gcd_eq_one, Nat.gcd_comm (A * r + B) q, Nat.gcd_rec q, ← show
+    (A * t + B) % q = (A * r + B) % q from (hm.mul_left A).add_right B, ← Nat.gcd_rec,
+    Nat.gcd_comm q]
+  exact hn
+
+/-- Each combined modulus in the expanded moment is at most `W * R^2`
+when both divisor tuples have product at most `R`. This is the cutoff
+to compare with the available progression distribution. -/
+public theorem tuple_pair_modulus_le {ι : Type*} (I : Finset ι) (d e : ι → ℕ)
+    {W R : ℕ} (hW : 0 < W) (hd : ∀ i ∈ I, 0 < d i) (he : ∀ i ∈ I, 0 < e i)
+    (hdR : (∏ i ∈ I, d i) ≤ R) (heR : (∏ i ∈ I, e i) ≤ R) :
+    tuplePairModulus I W d e ≤ W * R ^ 2 := by
+  rw [pow_two, ← Nat.mul_assoc]
+  exact (tuple_pair_modulus_bounds I W d e hW hd he).2.trans
+    (Nat.mul_le_mul (Nat.mul_le_mul_left W hdR) heR)
+
+/-- Replace the class sums in a Selberg moment by proposed main terms.
+The error is a sum over the combined modulus, with the absolute
+products of tuple coefficients as multiplicities. The test function
+may count parameters, prime values, or a selected small-factor event. -/
+public theorem tuple_sieve_moment_error {ι : Type*} (I : Finset ι) (D : Finset (ι → ℕ))
+    (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ) (W v : ℕ) (T : Finset ℕ) (f : ℕ → ℝ)
+    (Q : Finset ℕ) (main : ℕ → ℕ → ℝ) (err : ℕ → ℝ)
+    (hA : ∀ d ∈ D, ∀ i ∈ I, (d i).Coprime (A i))
+    (hQ : ∀ d ∈ D, ∀ e ∈ D, tuplePairModulus I W d e ∈ Q)
+    (herr : ∀ q ∈ Q, 0 ≤ err q)
+    (hE : ∀ d ∈ D, ∀ e ∈ D, ∀ r, tuplePairRoot I A B d e W v = some r →
+      let q := tuplePairModulus I W d e
+      |(∑ t ∈ T with t ≡ r [MOD q], f t) - main q r| ≤ err q) :
+    |(∑ t ∈ T with t ≡ v [MOD W],
+      tupleSieveWeight I D (fun i n ↦ A i * n + B i) coeff t * f t) -
+      ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+        ((tuplePairRoot I A B d e W v).elim 0 (main (tuplePairModulus I W d e)))| ≤
+      ∑ q ∈ Q, (∑ x ∈ D ×ˢ D with tuplePairModulus I W x.1 x.2 = q,
+        |coeff x.1 * coeff x.2|) * err q := by
+  rw [tuple_sieve_moment_classes I D A B coeff W v T f hA]
+  classical
+  let q (x : (ι → ℕ) × (ι → ℕ)) := tuplePairModulus I W x.1 x.2
+  let root (x : (ι → ℕ) × (ι → ℕ)) := tuplePairRoot I A B x.1 x.2 W v
+  let weight (x : (ι → ℕ) × (ι → ℕ)) := coeff x.1 * coeff x.2
+  let value (x : (ι → ℕ) × (ι → ℕ)) :=
+    (root x).elim 0 fun r ↦ ∑ t ∈ T with t ≡ r [MOD q x], f t
+  let expected (x : (ι → ℕ) × (ι → ℕ)) := (root x).elim 0 (main (q x))
+  have hq (x : (ι → ℕ) × (ι → ℕ)) (hx : x ∈ D ×ˢ D) : q x ∈ Q :=
+    hQ _ (Finset.mem_product.mp hx).1 _ (Finset.mem_product.mp hx).2
+  have happ (x : (ι → ℕ) × (ι → ℕ)) (hx : x ∈ D ×ˢ D) :
+      |value x - expected x| ≤ err (q x) := by
+    cases he : root x with
+    | none => simpa only [value, expected, he, Option.elim_none, sub_self, abs_zero]
+        using herr _ (hq x hx)
+    | some r =>
+      simpa only [value, expected, he, Option.elim_some] using hE _ (Finset.mem_product.mp hx).1
+        _ (Finset.mem_product.mp hx).2 r he
+  have hh := grouped_sieve_error_le (D ×ˢ D) Q q weight value expected err hq happ
+  simpa only [Finset.sum_product, q, root, weight, value, expected] using hh
+
+/-- A positive integer whose prime divisors are at least `z > 1`
+and whose value is at most `z^b` has at most `b` distinct prime divisors. -/
+private theorem rough_prime_factors_card {n b : ℕ} {z : ℝ} (hn : 0 < n) (hz : 1 < z)
+    (hval : (n : ℝ) ≤ z ^ b) (hrough : ∀ p ∈ n.primeFactors, z ≤ (p : ℝ)) :
+    n.primeFactors.card ≤ b := by
+  have hlo : z ^ n.primeFactors.card ≤ ∏ p ∈ n.primeFactors, (p : ℝ) := by
+    rw [← Finset.prod_const]
+    exact Finset.prod_le_prod₀ (fun _ _ ↦ zero_le_one.trans hz.le) hrough
+  have hup : (∏ p ∈ n.primeFactors, (p : ℝ)) ≤ n := by
+    rw [← Nat.cast_prod]
+    exact Nat.cast_le.mpr (Nat.le_of_dvd hn (Nat.prod_primeFactors_dvd n))
+  exact (pow_le_pow_iff_right₀ hz).mp (hlo.trans (hup.trans hval))
+
+/-- Count the squarefree divisors of a positive integer by its prime subsets. -/
+private theorem squarefree_divisors_card {n : ℕ} (hn : 0 < n) :
+    (n.divisors.filter Squarefree).card = 2 ^ n.primeFactors.card := by
+  rw [Finset.card_def, Nat.divisors_filter_squarefree hn.ne', Multiset.card_map,
+    ← Finset.card_def, Finset.card_powerset, Nat.factors_eq]
+  rfl
+
+/-- A bound on the squarefree tuple coefficients and the number of prime
+divisors per affine value gives a pointwise upper bound for the weight.
+If each value is at most `z^b` and has no prime divisor below `z`,
+at most `2^(b*k)` tuples contribute, with `k` the number of forms. -/
+public theorem rough_tuple_weight_le {ι : Type*} [Fintype ι]
+    (D : Finset (ι → ℕ)) (L : ι → ℕ → ℕ) (coeff : (ι → ℕ) → ℝ) {t b : ℕ} {z C : ℝ}
+    (hz : 1 < z) (hC : 0 ≤ C) (hc : ∀ d ∈ D, |coeff d| ≤ C)
+    (hD : ∀ d ∈ D, ∀ i, Squarefree (d i))
+    (hL : ∀ i, 0 < L i t ∧ (L i t : ℝ) ≤ z ^ b)
+    (hrough : ∀ i, ∀ p ∈ (L i t).primeFactors, z ≤ (p : ℝ)) :
+    tupleSieveWeight Finset.univ D L coeff t ≤
+      ((2 : ℝ) ^ (b * Fintype.card ι) * C) ^ 2 := by
+  classical
+  let U := D.filter fun d ↦ ∀ i ∈ (Finset.univ : Finset ι), d i ∣ L i t
+  let V (i : ι) := (L i t).divisors.filter Squarefree
+  have hsub : U ⊆ Fintype.piFinset V := by
+    intro d hd
+    have hh := Finset.mem_filter.mp hd
+    exact Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_filter.mpr
+      ⟨Nat.mem_divisors.mpr ⟨hh.2 i (Finset.mem_univ _), (hL i).1.ne'⟩, hD d hh.1 i⟩
+  have hcard : U.card ≤ 2 ^ (b * Fintype.card ι) := by
+    refine (Finset.card_le_card hsub).trans ?_
+    rw [Fintype.card_piFinset, pow_mul, ← Finset.card_univ, ← Finset.prod_const]
+    apply Finset.prod_le_prod
+    intro i _
+    dsimp only [V]
+    rw [squarefree_divisors_card (hL i).1]
+    exact Nat.pow_le_pow_right (by decide)
+      (rough_prime_factors_card (hL i).1 hz (hL i).2 (hrough i))
+  have hm : |(∑ d ∈ U, coeff d)| ≤ (2 : ℝ) ^ (b * Fintype.card ι) * C := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc
+      _ ≤ ∑ _d ∈ U, C := Finset.sum_le_sum fun d hd ↦ hc d (Finset.mem_filter.mp hd).1
+      _ = (U.card : ℝ) * C := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hC
+  have hs := pow_le_pow_left₀ (abs_nonneg _) hm 2
+  rw [sq_abs] at hs
+  unfold tupleSieveWeight
+  convert hs using 3
+  exact @Finset.filter_congr_decidable _ _ _ _ _
+
+/-- Bound the bad mass from having any tested small divisor by the
+sum of the separate divisor-detection moments. Each detected parameter
+contributes its nonnegative sieve weight to at least one such moment. -/
+public theorem tuple_small_factor_mass_le {ι : Type*} (I : Finset ι) (D : Finset (ι → ℕ))
+    (L : ι → ℕ → ℕ) (coeff : (ι → ℕ) → ℝ) (T P : Finset ℕ) :
+    (∑ t ∈ T with ∃ i ∈ I, ∃ p ∈ P, p ∣ L i t, tupleSieveWeight I D L coeff t) ≤
+      ∑ i ∈ I, ∑ p ∈ P, ∑ t ∈ T with p ∣ L i t, tupleSieveWeight I D L coeff t := by
+  let w := tupleSieveWeight I D L coeff
+  simp only [Finset.sum_filter]
+  have hre : (∑ i ∈ I, ∑ p ∈ P, ∑ t ∈ T, if p ∣ L i t then w t else 0) =
+      ∑ t ∈ T, ∑ i ∈ I, ∑ p ∈ P, if p ∣ L i t then w t else 0 := by
+    calc
+      _ = ∑ i ∈ I, ∑ t ∈ T, ∑ p ∈ P, if p ∣ L i t then w t else 0 :=
+        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+      _ = _ := Finset.sum_comm
+  change (∑ t ∈ T, if ∃ i ∈ I, ∃ p ∈ P, p ∣ L i t then w t else 0) ≤ _
+  rw [hre]
+  refine Finset.sum_le_sum fun t _ ↦ ?_
+  have hw : 0 ≤ w t := tuple_sieve_weight_nonneg I D L coeff t
+  by_cases h : ∃ i ∈ I, ∃ p ∈ P, p ∣ L i t
+  · rw [ite_eq_left h]
+    obtain ⟨i, hi, p, hp, hd⟩ := h
+    have hp' := Finset.single_le_sum
+      (f := fun p ↦ if p ∣ L i t then w t else 0) (fun q _ ↦ ite_nonneg hw le_rfl) hp
+    rw [ite_eq_left hd] at hp'
+    exact hp'.trans (Finset.single_le_sum
+      (f := fun i ↦ ∑ p ∈ P, if p ∣ L i t then w t else 0)
+      (fun _ _ ↦ Finset.sum_nonneg (fun _ _ ↦ ite_nonneg hw le_rfl)) hi)
+  · rw [ite_eq_right h]
+    exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ ite_nonneg hw le_rfl
+
+/-- Extract five simultaneous primes from a squarefree tuple weight.
+The loss estimate may sum the moments detecting individual small prime
+divisors. On the remaining parameters the pointwise weight bound comes
+from the roughness and size of the values of the forms. -/
+public theorem five_count_of_rough_tuple_moments {ι : Type*} [Fintype ι]
+    (D : Finset (ι → ℕ)) (L : ι → ℕ → ℕ) (coeff : (ι → ℕ) → ℝ) (T P : Finset ℕ)
+    {b : ℕ} {z C X : ℝ} (hk : 0 < Fintype.card ι) (hz : 1 < z) (hC : 0 < C)
+    (hc : ∀ d ∈ D, |coeff d| ≤ C) (hD : ∀ d ∈ D, ∀ i, Squarefree (d i))
+    (hL : ∀ t ∈ T, ∀ i, 0 < L i t ∧ (L i t : ℝ) ≤ z ^ b)
+    (hP : ∀ t ∈ T, ∀ i, ∀ p ∈ (L i t).primeFactors, (p : ℝ) < z → p ∈ P)
+    (hm :
+      let w := tupleSieveWeight Finset.univ D L coeff
+      let hits (t : ℕ) := (Finset.univ.filter fun i ↦ (L i t).Prime).card
+      let k := Fintype.card ι
+      let W := ((2 : ℝ) ^ (b * k) * C) ^ 2
+      X * ((k : ℝ) * W) + 4 * (∑ t ∈ T, w t) +
+        (k : ℝ) * (∑ i : ι, ∑ p ∈ P, ∑ t ∈ T with p ∣ L i t, w t) ≤
+        ∑ t ∈ T, w t * hits t) :
+    X ≤ ((T.filter (fun t ↦ 5 ≤ (Finset.univ.filter fun i ↦ (L i t).Prime).card)).card : ℝ) := by
+  let w := tupleSieveWeight Finset.univ D L coeff
+  let bad (t : ℕ) := ∃ i ∈ (Finset.univ : Finset ι), ∃ p ∈ P, p ∣ L i t
+  let hits (t : ℕ) := (Finset.univ.filter fun i ↦ (L i t).Prime).card
+  let W := ((2 : ℝ) ^ (b * Fintype.card ι) * C) ^ 2
+  have hW : 0 < W := pow_pos (mul_pos (pow_pos zero_lt_two _) hC) 2
+  have hcap (t : ℕ) (ht : t ∈ T) (ht' : ¬bad t) : w t ≤ W := by
+    refine rough_tuple_weight_le D L coeff hz hC.le hc hD (hL t ht) (fun i p hp ↦ ?_)
+    exact le_of_not_gt fun hp' ↦ ht' ⟨i, Finset.mem_univ _, p, hP t ht i p hp hp',
+      (Nat.mem_primeFactors.mp hp).2.1⟩
+  refine five_count_of_penalized_moments T hits w bad hk hW
+    (fun t _ ↦ tuple_sieve_weight_nonneg Finset.univ D L coeff t)
+    (fun _ _ ↦ (Finset.card_filter_le _ _).trans_eq Finset.card_univ)
+    (fun t ht ht' _ ↦ hcap t ht ht') ?_
+  have hloss := mul_le_mul_of_nonneg_left (tuple_small_factor_mass_le Finset.univ D L coeff T P)
+    (Nat.cast_nonneg (α := ℝ) (Fintype.card ι))
+  exact (add_le_add (le_refl _) hloss).trans hm
+
+end PseudoPrime.AnalyticNumberTheory.AGP
