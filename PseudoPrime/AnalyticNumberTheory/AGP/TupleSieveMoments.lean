@@ -9,6 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeTupleSieveFinite
 public import Mathlib.Algebra.GCDMonoid.FinsetLemmas
 public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Nat.GCD.BigOperators
 public import Mathlib.Data.Nat.Squarefree
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.DivisorReciprocal
 import Mathlib.Analysis.Real.Sqrt
@@ -124,6 +125,58 @@ public theorem tuple_pair_modulus_bounds {ι : Type*} (I : Finset ι) (W : ℕ) 
     rw [Nat.mul_assoc, ← Finset.prod_mul_distrib]
     exact Nat.mul_le_mul_left _ hp)
 
+/-- Select one index from the forms in `I` that vanish at `r` modulo `p`.
+Return none if the residue is not a root of any form. The same index is
+used for all divisor tuples, even when several forms have that root. -/
+@[expose] public noncomputable def sieveRootIndex {ι : Type*} (I : Finset ι)
+    (L : ι → ℕ → ℕ) (p r : ℕ) : Option ι := by
+  classical
+  exact if h : ∃ i ∈ I, p ∣ L i r then some h.choose else none
+
+/-- Every root has a representative in the index set, and the represented
+form vanishes there. This provides the prime-by-prime support for the sieve. -/
+public theorem sieve_root_index_exists {ι : Type*} {I : Finset ι} {L : ι → ℕ → ℕ}
+    {p r : ℕ} (h : ∃ i ∈ I, p ∣ L i r) :
+    ∃ i ∈ I, p ∣ L i r ∧ sieveRootIndex I L p r = some i := by
+  exact ⟨h.choose, h.choose_spec.1, h.choose_spec.2,
+    by rw [sieveRootIndex, dite_eq_left h]⟩
+
+/-- On the common divisibility locus, each prime of a supported divisor is
+assigned to that component by the root selector. For an affine form, reduction
+of the parameter modulo the prime preserves the root condition. -/
+public def UsesSieveRoots {ι : Type*} (I : Finset ι) (L : ι → ℕ → ℕ) (d : ι → ℕ) : Prop :=
+  ∀ i ∈ I, ∀ p : ℕ, p.Prime → p ∣ d i →
+    ∀ r : ℕ, p ∣ L i r → sieveRootIndex I L p r = some i
+
+/-- For any compatible pair, local choices separate distinct components.
+The common prime would have to select both indices at the same root. -/
+private theorem tuple_lcms_pairwise {ι : Type*} {I : Finset ι}
+    {L : ι → ℕ → ℕ} {d e : ι → ℕ} {r : ℕ}
+    (hd : UsesSieveRoots I L d) (he : UsesSieveRoots I L e)
+    (hdr : ∀ i ∈ I, d i ∣ L i r) (her : ∀ i ∈ I, e i ∣ L i r) :
+    Set.Pairwise (↑I : Set ι) (Nat.Coprime.onFun fun i ↦ Nat.lcm (d i) (e i)) := by
+  intro i hi j hj hij
+  refine Nat.coprime_of_dvd fun p hp hpi hpj ↦ hij ?_
+  have selected {a : ι} (ha : a ∈ I) (hpa : p ∣ Nat.lcm (d a) (e a)) :
+      sieveRootIndex I L p r = some a := by
+    rcases hp.dvd_mul.mp (hpa.trans (Nat.lcm_dvd (dvd_mul_right (d a) (e a))
+        (dvd_mul_left (e a) (d a)))) with h | h
+    · exact hd a ha p hp h r (h.trans (hdr a ha))
+    · exact he a ha p hp h r (h.trans (her a ha))
+  exact Option.some.inj ((selected hi hpi).symm.trans (selected hj hpj))
+
+/-- Maynard's local root selection makes the combined modulus multiplicative
+on compatible tuples. Coprimality with the initial modulus separates its
+factor from the product of componentwise least common multiples. -/
+public theorem tuple_pair_modulus_of_roots {ι : Type*} {I : Finset ι}
+    {L : ι → ℕ → ℕ} {d e : ι → ℕ} {W r : ℕ}
+    (hd : UsesSieveRoots I L d) (he : UsesSieveRoots I L e)
+    (hdr : ∀ i ∈ I, d i ∣ L i r) (her : ∀ i ∈ I, e i ∣ L i r)
+    (hW : ∀ i ∈ I, W.Coprime (Nat.lcm (d i) (e i))) :
+    tuplePairModulus I W d e = W * ∏ i ∈ I, Nat.lcm (d i) (e i) := by
+  rw [tuplePairModulus, Finset.lcm_eq_prod (tuple_lcms_pairwise hd he hdr her)]
+  exact (Nat.coprime_prod_right_iff.mpr hW).lcm_eq_mul
+
 /-- A representative for the intersection of the divisibility conditions
 of two divisor tuples with the initial residue class. Return none when
 there is no parameter satisfying all the conditions. -/
@@ -134,6 +187,52 @@ there is no parameter satisfying all the conditions. -/
         (∀ i ∈ I, e i ∣ A i * t + B i)
     then some h.choose
     else none
+
+/-- On the support selected by the roots, the parameter main term for a pair
+is either zero or the interval length divided by a product. This is the
+per-pair form used to expand the total parameter main term into local factors. -/
+public theorem tuple_pair_count_main_prod {ι : Type*} (I : Finset ι)
+    (A B d e : ι → ℕ) (W v Y : ℕ)
+    (hd : UsesSieveRoots I (fun i t ↦ A i * t + B i) d)
+    (he : UsesSieveRoots I (fun i t ↦ A i * t + B i) e)
+    (hW : ∀ i ∈ I, W.Coprime (Nat.lcm (d i) (e i))) :
+    (tuplePairRoot I A B d e W v).elim 0 (fun _ ↦ (Y : ℝ) / tuplePairModulus I W d e) =
+      (tuplePairRoot I A B d e W v).elim 0
+        (fun _ ↦ (Y : ℝ) / (W * ∏ i ∈ I, Nat.lcm (d i) (e i) : ℕ)) := by
+  classical
+  by_cases h : ∃ t : ℕ, t ≡ v [MOD W] ∧ (∀ i ∈ I, d i ∣ A i * t + B i) ∧
+      (∀ i ∈ I, e i ∣ A i * t + B i)
+  · rw [tuple_pair_modulus_of_roots hd he h.choose_spec.2.1 h.choose_spec.2.2 hW]
+  · simp only [tuplePairRoot, dite_eq_right h, Option.elim_none]
+
+/-- A prime affine value above the sieve cutoff has no nontrivial supported
+divisor in its own coordinate. This eliminates that coordinate in the
+prime-hit main term before forming its local factors. -/
+public theorem tuple_entry_eq_one_of_prime {ι : Type*} (I : Finset ι)
+    {d : ι → ℕ} {i : ι} {n R : ℕ} (hi : i ∈ I)
+    (hpos : ∀ j ∈ I, 0 < d j) (hprod : (∏ j ∈ I, d j) ≤ R)
+    (hn : n.Prime) (hRn : R < n) (hd : d i ∣ n) : d i = 1 := by
+  have hdi := (Nat.le_of_dvd (Finset.prod_pos hpos) (Finset.dvd_prod_of_mem d hi)).trans hprod
+  exact ((Nat.dvd_prime hn).mp hd).resolve_right (hdi.trans_lt hRn).ne
+
+/-- At a prime hit above the cutoff, restrict the Selberg square to the
+tuples whose entry at the hit coordinate is one. The square has the same
+value, so this restriction may be made before expanding the hit moment. -/
+public theorem tuple_sieve_weight_at_prime {ι : Type*} (I : Finset ι)
+    (D : Finset (ι → ℕ)) (L : ι → ℕ → ℕ) (coeff : (ι → ℕ) → ℝ)
+    {t R : ℕ} {i : ι} (hi : i ∈ I) (hn : (L i t).Prime) (hR : R < L i t)
+    (hpos : ∀ d ∈ D, ∀ j ∈ I, 0 < d j)
+    (hprod : ∀ d ∈ D, (∏ j ∈ I, d j) ≤ R) :
+    tupleSieveWeight I D L coeff t =
+      tupleSieveWeight I (D.filter fun d ↦ d i = 1) L coeff t := by
+  classical
+  simp only [tupleSieveWeight]
+  congr 1
+  refine Finset.sum_congr ?_ fun _ _ ↦ rfl
+  ext d
+  simp only [Finset.mem_filter]
+  exact ⟨fun ⟨hd, h⟩ ↦ ⟨⟨hd, tuple_entry_eq_one_of_prime I hi
+    (hpos d hd) (hprod d hd) hn hR (h i hi)⟩, h⟩, fun ⟨⟨hd, _⟩, h⟩ ↦ ⟨hd, h⟩⟩
 
 /-- Evaluate a moment by the combined residue classes. For any base
 parameter set and test function, incompatible systems contribute zero. -/
