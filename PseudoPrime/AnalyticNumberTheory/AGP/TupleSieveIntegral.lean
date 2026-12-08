@@ -47,6 +47,30 @@ private theorem maynard_profile_clamp {ι : Type*} [Fintype ι] (x : ι → ℝ)
         (Finset.single_le_sum (fun j _ ↦ le_min (hx j) zero_le_one) (Finset.mem_univ i))
     simp only [maynardProfile, maynard_cutoff_zero hl, maynard_cutoff_zero hr, zero_mul]
 
+/-- The profile is Lipschitz on the nonnegative orthant with a constant
+depending only on the index type. Clipping at one reduces the argument
+to the unit cube and is nonexpansive in the coordinate sup norm. -/
+public theorem maynard_profile_lipschitz_nonneg {ι : Type*} [Fintype ι] :
+    ∃ K : NNReal, LipschitzOnWith K (maynardProfile (ι := ι)) (Set.Ici 0 : Set (ι → ℝ)) := by
+  obtain ⟨K, hK⟩ := maynard_profile_lipschitz (ι := ι)
+  refine ⟨K, lipschitzOnWith_iff_norm_sub_le.mpr ?_⟩
+  intro x hx y hy
+  let c (z : ι → ℝ) (i : ι) := min (z i) 1
+  have hc (z : ι → ℝ) (hz : 0 ≤ z) : c z ∈ Set.Icc 0 1 :=
+    ⟨fun i ↦ le_min (hz i) zero_le_one, fun i ↦ min_le_right _ _⟩
+  have hd : ‖c x - c y‖ ≤ ‖x - y‖ := by
+    refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun i ↦ ?_
+    change ‖min (x i) 1 - min (y i) 1‖ ≤ _
+    have hi : ‖(x - y) i‖ ≤ ‖x - y‖ :=
+      (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mp le_rfl i
+    rw [Real.norm_eq_abs]
+    exact (abs_min_sub_min_le_max _ _ _ _).trans
+      (max_le (by simpa only [Pi.sub_apply, Real.norm_eq_abs] using hi) (by
+        rw [sub_self, abs_zero]; exact norm_nonneg _))
+  have h := lipschitzOnWith_iff_norm_sub_le.mp hK (hc x hx) (hc y hy)
+  rw [maynard_profile_clamp x hx, maynard_profile_clamp y hy] at h
+  exact h.trans (mul_le_mul_of_nonneg_left hd K.coe_nonneg)
+
 /-- The squared profile is Lipschitz for the coordinate sum of distances
 on the nonnegative orthant. Clipping a coordinate at one preserves the
 value because the profile vanishes at the boundary of the simplex. -/

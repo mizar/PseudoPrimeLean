@@ -278,4 +278,207 @@ public theorem log_mesh_harmonic_integral {ι : Type*} [Fintype ι] [DecidableEq
           _ ≤ ∑ j, ((K : ℝ) * δ) * L j := Finset.sum_le_sum fun j _ ↦ hcell j
           _ = _ := by rw [← Finset.mul_sum, hsumL, mul_one]
 
+/-- The left rectangle on a unit-length or shorter interval has error
+at most the Lipschitz constant times the interval length. -/
+private theorem log_mesh_left_error {f : ℝ → ℝ} {K : NNReal}
+    (hf : LipschitzOnWith K f (Set.Ici 0)) {a b : ℝ}
+    (ha : 0 ≤ a) (hab : a ≤ b) (hstep : b - a ≤ 1) :
+    |f a * (b - a) - ∫ x in a..b, f x| ≤ (K : ℝ) * (b - a) := by
+  have hi : IntervalIntegrable f MeasureTheory.volume a b :=
+    (hf.continuousOn.mono (by
+      rw [Set.uIcc_of_le hab]
+      exact fun _ hx ↦ ha.trans hx.1)).intervalIntegrable
+  rw [show f a * (b - a) = ∫ _ in a..b, f a by
+    rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]]
+  rw [← intervalIntegral.integral_sub intervalIntegrable_const hi]
+  have h := intervalIntegral.norm_integral_le_of_norm_le_const
+    (a := a) (b := b) (f := fun x ↦ f a - f x) (C := (K : ℝ)) ?_
+  · rwa [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hab)] at h
+  · intro x hx
+    rw [Set.uIoc_of_le hab] at hx
+    have hdist : |a - x| ≤ 1 := by
+      rw [abs_of_nonpos (sub_nonpos.mpr hx.1.le), neg_sub]
+      exact (sub_le_sub_right hx.2 a).trans hstep
+    calc
+      _ ≤ (K : ℝ) * ‖a - x‖ :=
+        lipschitzOnWith_iff_norm_sub_le.mp hf ha (ha.trans hx.1.le)
+      _ ≤ _ := by
+        rw [Real.norm_eq_abs]
+        exact mul_le_of_le_one_right K.coe_nonneg hdist
+
+/-- A shifted logarithmic mesh compares a weighted harmonic sum with the
+integral between its first and last cell boundaries. The total
+harmonic excess costs the uniform bound on the test function, and the
+Lipschitz error costs the logarithmic length times its constant. -/
+public theorem shifted_log_mesh_integral {f : ℝ → ℝ} {K : NNReal} {M : ℝ}
+    (hM : 0 ≤ M) (hf : LipschitzOnWith K f (Set.Ici 0)) (hb : ∀ x, 0 ≤ x → |f x| ≤ M)
+    (t : ℝ) (ht : 0 ≤ t) (N : ℕ) :
+    |(∑ j ∈ Finset.range N, f (t + Real.log ((j : ℝ) + 1)) / ((j : ℝ) + 1)) -
+      ∫ x in t..t + Real.log ((N : ℝ) + 1), f x| ≤ M + (K : ℝ) * Real.log ((N : ℝ) + 1) := by
+  let a (j : ℕ) := t + Real.log ((j : ℝ) + 1)
+  let w (j : ℕ) := 1 / ((j : ℝ) + 1)
+  let d (j : ℕ) := a (j + 1) - a j
+  have hpos (j : ℕ) : 0 ≤ a j :=
+    add_nonneg ht (Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg j)))
+  have hstep (j : ℕ) : w (j + 1) ≤ d j ∧ d j ≤ w j := by
+    have hlog : 0 < Real.log (((1 : ℕ) : ℝ) + 1) := by
+      rw [Nat.cast_one]
+      exact Real.log_pos (by norm_num only)
+    obtain ⟨hl, hu⟩ := log_mesh_length_bounds (N := 1) Nat.one_pos j
+    change w (j + 1) / Real.log ((1 : ℕ) + 1 : ℝ) ≤ _ at hl
+    change _ ≤ w j / Real.log ((1 : ℕ) + 1 : ℝ) at hu
+    rw [logMeshLength, logMeshPoint, logMeshPoint, ← sub_div] at hl hu
+    have he : d j = Real.log (((j + 1 : ℕ) : ℝ) + 1) - Real.log ((j : ℝ) + 1) := by
+      dsimp only [d, a]
+      ring
+    rw [he]
+    exact ⟨(div_le_div_iff_of_pos_right hlog).mp hl,
+      (div_le_div_iff_of_pos_right hlog).mp hu⟩
+  have hmono (j : ℕ) : a j ≤ a (j + 1) :=
+    sub_nonneg.mp ((div_nonneg zero_le_one (add_nonneg (Nat.cast_nonneg _) zero_le_one)).trans
+      (hstep j).1)
+  have hone (j : ℕ) : d j ≤ 1 :=
+    (hstep j).2.trans ((div_le_one (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one)).mpr
+      (le_add_of_nonneg_left (Nat.cast_nonneg _)))
+  have hzero : a 0 = t := by simp only [a, Nat.cast_zero, zero_add, Real.log_one, add_zero]
+  have hint (j : ℕ) : IntervalIntegrable f MeasureTheory.volume (a j) (a (j + 1)) :=
+    (hf.continuousOn.mono (by
+      rw [Set.uIcc_of_le (hmono j)]
+      exact fun _ hx ↦ (hpos j).trans hx.1)).intervalIntegrable
+  have htel : (∫ x in t..a N, f x) = ∑ j ∈ Finset.range N, ∫ x in a j..a (j + 1), f x := by
+    rw [intervalIntegral.sum_integral_adjacent_intervals (fun j _ ↦ hint j), hzero]
+  have hexc : (∑ j ∈ Finset.range N, (w j - d j)) ≤ 1 := by
+    calc
+      _ ≤ ∑ j ∈ Finset.range N, (w j - w (j + 1)) :=
+        Finset.sum_le_sum fun j _ ↦ sub_le_sub_left (hstep j).1 _
+      _ = w 0 - w N := Finset.sum_range_sub' w N
+      _ ≤ 1 := by
+        have hw : 0 ≤ w N := div_nonneg zero_le_one (add_nonneg (Nat.cast_nonneg _) zero_le_one)
+        have h0 : w 0 = 1 := by simp only [w, Nat.cast_zero, zero_add, div_one]
+        rw [h0]
+        exact sub_le_self _ hw
+  have hlen : (∑ j ∈ Finset.range N, d j) = Real.log ((N : ℝ) + 1) := by
+    rw [show (∑ j ∈ Finset.range N, d j) = a N - a 0 from Finset.sum_range_sub a N, hzero]
+    exact add_sub_cancel_left t _
+  change |(∑ j ∈ Finset.range N, f (a j) / ((j : ℝ) + 1)) - ∫ x in t..a N, f x| ≤ _
+  rw [htel, ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ j ∈ Finset.range N, (M * (w j - d j) + (K : ℝ) * d j) := by
+      refine Finset.sum_le_sum fun j _ ↦ ?_
+      have hcell := log_mesh_left_error hf (hpos j) (hmono j) (hone j)
+      rw [div_eq_mul_one_div]
+      change |f (a j) * w j - ∫ x in a j..a (j + 1), f x| ≤ _
+      have heq : f (a j) * w j - (∫ x in a j..a (j + 1), f x) =
+          f (a j) * (w j - d j) + (f (a j) * d j - ∫ x in a j..a (j + 1), f x) := by ring
+      rw [heq]
+      refine (abs_add_le _ _).trans (add_le_add ?_ hcell)
+      rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr (hstep j).2)]
+      exact mul_le_mul_of_nonneg_right (hb _ (hpos j)) (sub_nonneg.mpr (hstep j).2)
+    _ ≤ _ := by
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hlen]
+      exact add_le_add (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hexc hM) le_rfl
+
+/-- A logarithmic harmonic sum with a multiplicative shift and product
+cutoff approximates the unshifted integral up to `log L`. The missing
+initial segment costs `M log d`, and the last cell overshoot costs at
+most `M`. The estimate includes the empty sum when `L < d`. -/
+public theorem log_harmonic_cutoff_integral {f : ℝ → ℝ} {K : NNReal} {M : ℝ}
+    (hM : 0 ≤ M) (hf : LipschitzOnWith K f (Set.Ici 0)) (hb : ∀ x, 0 ≤ x → |f x| ≤ M)
+    {d L : ℕ} (hd : 0 < d) (hL : 0 < L) :
+    |(∑ b ∈ Finset.Icc 1 L with d * b ≤ L, f (Real.log ((d * b : ℕ) : ℝ)) / (b : ℝ)) -
+      ∫ x in 0..Real.log L, f x| ≤
+        M * (2 + Real.log d) + (K : ℝ) * (1 + Real.log L) := by
+  let N := L / d
+  let t := Real.log d
+  let u := Real.log L
+  let v := t + Real.log ((N : ℝ) + 1)
+  have ht : 0 ≤ t := Real.log_natCast_nonneg _
+  have hu : 0 ≤ u := Real.log_natCast_nonneg _
+  have hi {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : IntervalIntegrable f MeasureTheory.volume a b :=
+    (hf.continuousOn.mono (by
+      rw [Set.uIcc_of_le hab]
+      exact fun _ hx ↦ ha.trans hx.1)).intervalIntegrable
+  have hbound {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : |∫ x in a..b, f x| ≤ M * (b - a) := by
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := a) (b := b) (f := f) (C := M) (fun x hx ↦ by
+        rw [Set.uIoc_of_le hab] at hx
+        rw [Real.norm_eq_abs]
+        exact hb x (ha.trans hx.1.le))
+    rwa [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hab)] at h
+  have hset : (Finset.Icc 1 L).filter (fun b ↦ d * b ≤ L) = Finset.Icc 1 N := by
+    ext b
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · intro h
+      exact ⟨h.1.1, (Nat.le_div_iff_mul_le hd).mpr (by rw [mul_comm]; exact h.2)⟩
+    · intro h
+      exact ⟨⟨h.1, h.2.trans (Nat.div_le_self _ _)⟩, by
+        rw [mul_comm]; exact (Nat.le_div_iff_mul_le hd).mp h.2⟩
+  rw [hset]
+  by_cases h : d ≤ L
+  · have htu : t ≤ u := Real.log_le_log (Nat.cast_pos.mpr hd) (Nat.cast_le.mpr h)
+    have hvlog : v = Real.log ((d * (N + 1) : ℕ) : ℝ) := by
+      simp only [v, t, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+      rw [Real.log_mul (Nat.cast_ne_zero.mpr hd.ne') (by positivity)]
+    have huv : u ≤ v := by
+      rw [hvlog]
+      apply Real.log_le_log (Nat.cast_pos.mpr hL)
+      apply Nat.cast_le.mpr
+      rw [Nat.mul_add, Nat.mul_one, mul_comm d N]
+      exact (Nat.lt_div_mul_add hd).le
+    have hvu : v - u ≤ 1 := by
+      have hprod : d * (N + 1) ≤ 2 * L := by
+        rw [Nat.mul_add, Nat.mul_one, mul_comm d N, two_mul]
+        exact add_le_add (Nat.div_mul_le_self _ _) h
+      have he := Real.log_le_log (Nat.cast_pos.mpr (Nat.mul_pos hd (Nat.succ_pos N)))
+        (Nat.cast_le.mpr hprod)
+      rw [← hvlog, Nat.cast_mul, Nat.cast_ofNat,
+        Real.log_mul (by norm_num only) (Nat.cast_ne_zero.mpr hL.ne')] at he
+      have hlog : Real.log (2 : ℝ) ≤ 1 := by
+        simpa only [Nat.cast_ofNat, show (2 : ℝ) - 1 = 1 by norm_num only] using
+          Real.log_le_sub_one_of_pos (by norm_num only : 0 < (2 : ℝ))
+      exact sub_le_iff_le_add.mpr (he.trans (add_le_add hlog le_rfl))
+    have hn : Real.log ((N : ℝ) + 1) ≤ 1 + u := by
+      rw [show Real.log ((N : ℝ) + 1) = v - t from (add_sub_cancel_left t _).symm]
+      calc
+        _ ≤ v := sub_le_self _ ht
+        _ ≤ 1 + u := (sub_le_iff_le_add.mp hvu)
+    have hsum : (∑ b ∈ Finset.Icc 1 N, f (Real.log ((d * b : ℕ) : ℝ)) / (b : ℝ)) =
+        ∑ j ∈ Finset.range N, f (t + Real.log ((j : ℝ) + 1)) / ((j : ℝ) + 1) := by
+      rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [Nat.add_comm 1 j, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
+        Real.log_mul (Nat.cast_ne_zero.mpr hd.ne') (by positivity)]
+    have hend : |(∫ x in t..v, f x) - ∫ x in 0..u, f x| ≤ M * (1 + t) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals (hi ht htu) (hi hu huv),
+        ← intervalIntegral.integral_add_adjacent_intervals (hi le_rfl ht) (hi ht htu)]
+      have he : ((∫ x in t..u, f x) + ∫ x in u..v, f x) -
+          ((∫ x in 0..t, f x) + ∫ x in t..u, f x) =
+          (∫ x in u..v, f x) - ∫ x in 0..t, f x := by ring
+      rw [he]
+      refine (abs_sub _ _).trans ?_
+      rw [mul_add, mul_one]
+      exact add_le_add ((hbound hu huv).trans (mul_le_of_le_one_right hM hvu))
+        (by simpa only [sub_zero] using hbound le_rfl ht)
+    rw [hsum]
+    calc
+      _ ≤ |(∑ j ∈ Finset.range N, f (t + Real.log ((j : ℝ) + 1)) / ((j : ℝ) + 1)) -
+          ∫ x in t..v, f x| + |(∫ x in t..v, f x) - ∫ x in 0..u, f x| :=
+        abs_sub_le _ _ _
+      _ ≤ (M + (K : ℝ) * Real.log ((N : ℝ) + 1)) + M * (1 + t) :=
+        add_le_add (shifted_log_mesh_integral hM hf hb t ht N) hend
+      _ ≤ _ := by
+        have hh := mul_le_mul_of_nonneg_left hn K.coe_nonneg
+        change _ ≤ M * (2 + t) + (K : ℝ) * (1 + u)
+        linarith only [hh]
+  · have hN : N = 0 := Nat.div_eq_of_lt (lt_of_not_ge h)
+    rw [hN, Finset.Icc_eq_empty_of_lt (by decide : 0 < 1), Finset.sum_empty, zero_sub, abs_neg]
+    have hut : u ≤ t := Real.log_le_log (Nat.cast_pos.mpr hL)
+      (Nat.cast_le.mpr (le_of_lt (lt_of_not_ge h)))
+    calc
+      _ ≤ M * (u - 0) := hbound le_rfl hu
+      _ ≤ M * (2 + t) := mul_le_mul_of_nonneg_left (by linarith only [hut]) hM
+      _ ≤ _ := le_add_of_nonneg_right (mul_nonneg K.coe_nonneg (add_nonneg zero_le_one hu))
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

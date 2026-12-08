@@ -248,4 +248,130 @@ public theorem maynard_hit_harmonic_sum_error {ι : Type*} [Fintype ι] [Decidab
   simp only [← mul_assoc]
   exact h A B m hAB hR hP hV hVR ha
 
+/-- Vary the logarithm of the multiplier in the hit coordinate of a
+fixed retained tuple. The other logarithmic coordinates stay fixed,
+and `R` supplies the common normalization scale. -/
+@[expose] public noncomputable def maynardHitLogSlice {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (R : ℕ) (m : ι) (r : ι → ℕ) (t : ℝ) : ℝ :=
+  maynardProfile fun i ↦ Real.log (r i) / Real.log R + (if m = i then t / Real.log R else 0)
+
+/-- Sampling the hit slice at the logarithm of a positive multiplier
+is the usual profile sample after multiplying just the hit coordinate. -/
+private theorem hit_sample_log_slice {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (R : ℕ) (m : ι) (r : ι → ℕ) (hr : ∀ i, 0 < r i) {b : ℕ} (hb : 0 < b) :
+    maynardHitLogSlice R m r (Real.log b) =
+      maynardLogSample R (fun i ↦ r i * if m = i then b else 1) := by
+  unfold maynardHitLogSlice maynardLogSample
+  congr 1
+  funext i
+  by_cases hi : m = i
+  · simp only [ite_eq_left hi, Nat.cast_mul,
+      Real.log_mul (Nat.cast_ne_zero.mpr (hr i).ne') (Nat.cast_ne_zero.mpr hb.ne'), add_div]
+  · simp only [ite_eq_right hi, add_zero, mul_one]
+
+/-- The hit slice has absolute value at most one on nonnegative inputs.
+The orthant Lipschitz bound scales by the inverse sieve logarithm. -/
+private theorem hit_log_slice_bounds {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {K : NNReal}
+    (hK : LipschitzOnWith K (maynardProfile (ι := ι)) (Set.Ici 0 : Set (ι → ℝ)))
+    {R : ℕ} (hR : 1 < R) (m : ι) (r : ι → ℕ) :
+    let H : NNReal := ⟨Real.log R, Real.log_natCast_nonneg R⟩
+    LipschitzOnWith (K / H) (maynardHitLogSlice R m r) (Set.Ici 0) ∧
+      ∀ t, 0 ≤ t → |maynardHitLogSlice R m r t| ≤ 1 := by
+  intro H
+  let z (t : ℝ) (i : ι) := Real.log (r i) / Real.log R + (if m = i then t / Real.log R else 0)
+  have hlog := Real.log_pos (Nat.one_lt_cast.mpr hR)
+  have hz (t : ℝ) (ht : 0 ≤ t) : z t ∈ Set.Ici 0 := by
+    intro i
+    refine add_nonneg (div_nonneg (Real.log_natCast_nonneg _) hlog.le) ?_
+    split
+    · exact div_nonneg ht hlog.le
+    · exact le_rfl
+  refine ⟨lipschitzOnWith_iff_norm_sub_le.mpr ?_, fun t ht ↦ maynard_profile_abs_le (hz t ht)⟩
+  intro t ht s hs
+  have hd : ‖z t - z s‖ ≤ ‖t - s‖ / Real.log R := by
+    refine (pi_norm_le_iff_of_nonneg (div_nonneg (norm_nonneg _) hlog.le)).mpr fun i ↦ ?_
+    change ‖z t i - z s i‖ ≤ _
+    dsimp only [z]
+    rw [add_sub_add_left_eq_sub]
+    by_cases hi : m = i
+    · rw [ite_eq_left hi, ite_eq_left hi, ← sub_div, Real.norm_eq_abs, abs_div, abs_of_pos hlog,
+        Real.norm_eq_abs]
+    · rw [ite_eq_right hi, ite_eq_right hi, sub_self, norm_zero]
+      exact div_nonneg (norm_nonneg _) hlog.le
+  have h := lipschitzOnWith_iff_norm_sub_le.mp hK (hz t ht) (hz s hs)
+  change ‖maynardProfile (z t) - maynardProfile (z s)‖ ≤ _
+  rw [NNReal.coe_div, div_mul_eq_mul_div, mul_div_assoc]
+  exact h.trans (mul_le_mul_of_nonneg_left hd K.coe_nonneg)
+
+/-- A shifted harmonic summand of the prime-hit main term approximates
+the integral of the hit slice up to the common logarithmic cutoff.
+The bound is uniform in the retained tuple and the shift. -/
+public theorem maynard_hit_log_harmonic_integral {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K : NNReal, ∀ {R : ℕ}, 1 < R → ∀ (m : ι) (r : ι → ℕ), (∀ i, 0 < r i) →
+      ∀ {d L : ℕ}, 0 < d → 0 < L →
+      |(∑ b ∈ Finset.Icc 1 L with d * b ≤ L, maynardLogSample R
+          (fun i ↦ r i * if m = i then d * b else 1) / (b : ℝ)) -
+        ∫ t in 0..Real.log L, maynardHitLogSlice R m r t| ≤
+          2 + Real.log d + (K : ℝ) / Real.log R * (1 + Real.log L) := by
+  obtain ⟨K, hK⟩ := maynard_profile_lipschitz_nonneg (ι := ι)
+  refine ⟨K, ?_⟩
+  intro R hR m r hr d L hd hL
+  obtain ⟨hlip, hb⟩ := hit_log_slice_bounds hK hR m r
+  let H : NNReal := ⟨Real.log R, Real.log_natCast_nonneg R⟩
+  have hlip' : LipschitzOnWith (K / H) (maynardHitLogSlice R m r) (Set.Ici 0) := hlip
+  have hcoe : ((K / H : NNReal) : ℝ) = (K : ℝ) / Real.log R := NNReal.coe_div _ _
+  have he := Arithmetic.log_harmonic_cutoff_integral zero_le_one hlip' hb hd hL
+  rw [one_mul, hcoe] at he
+  have heq :
+      (∑ b ∈ Finset.Icc 1 L with d * b ≤ L,
+        maynardHitLogSlice R m r (Real.log ((d * b : ℕ) : ℝ)) / (b : ℝ)) =
+      ∑ b ∈ Finset.Icc 1 L with d * b ≤ L,
+        maynardLogSample R (fun i ↦ r i * if m = i then d * b else 1) / (b : ℝ) := by
+    refine Finset.sum_congr rfl fun b hb' ↦ ?_
+    rw [hit_sample_log_slice R m r hr
+      (Nat.mul_pos hd (Finset.mem_Icc.mp (Finset.mem_filter.mp hb').1).1)]
+  rwa [heq] at he
+
+/-- Compare the frozen prime-hit main term with the hit-slice integral
+times its finite Euler product. The remaining error is a weighted sum
+over the signed corrections, charged by the absolute coefficient and
+the logarithm of the correction product. -/
+public theorem maynard_hit_frozen_integral {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K : NNReal, ∀ {P Q V : Finset ℕ}, Q ⊆ P → (∀ p ∈ P, p.Prime) →
+      (∀ p ∈ V, p.Prime) → ∀ {L : ℕ}, 0 < L → (∀ p, p.Prime → p ≤ L → p ∈ P) →
+      ∀ {R : ℕ}, 1 < R → ∀ (A : ℕ) (m : ι) (a : ↥V → Option ι),
+      let D := Fintype.piFinset (fun _ : ↥P ↦ Fintype.piFinset (fun _ : Unit ↦ Finset.range 3))
+      let s (e : ↥P → Unit → ℕ) := ∏ p : ↥P, p.val ^ e p ()
+      let w (p : ℕ) : ℝ := if p ∣ A then 0 else 1 / ((p : ℝ) - 1)
+      let c (e : ↥P → Unit → ℕ) := ∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ))
+        (fun _ : Unit ↦ if p.val ∈ Q then w p.val else 0) (e p)
+      let J := ∏ p ∈ P, if p ∈ Q ∧ ¬ p ∣ A then (1 : ℝ) else 1 - 1 / (p : ℝ)
+      let r := primeAssignmentTuple (fun p : ↥V ↦ (a p).getD m)
+      let F (n : ℕ) := maynardLogSample R (fun i ↦ r i * if m = i then n else 1)
+      |(∑ U ∈ Q.powerset with (∏ p ∈ U, p) ≤ L, (∏ p ∈ U, w p) * F (∏ p ∈ U, p)) -
+        J * ∫ t in 0..Real.log L, maynardHitLogSlice R m r t| ≤
+          ∑ e ∈ D, |c e| * (2 + Real.log (s e) +
+            (K : ℝ) / Real.log R * (1 + Real.log L)) := by
+  obtain ⟨K, hK⟩ := maynard_hit_log_harmonic_integral (ι := ι)
+  refine ⟨K, ?_⟩
+  intro P Q V hQ hP hV L hL hcover R hR A m a D s w c J r F
+  let I := ∫ t in 0..Real.log L, maynardHitLogSlice R m r t
+  let H (e : ↥P → Unit → ℕ) := ∑ b ∈ Finset.Icc 1 L with s e * b ≤ L, F (s e * b) / (b : ℝ)
+  have he : (∑ U ∈ Q.powerset with (∏ p ∈ U, p) ≤ L, (∏ p ∈ U, w p) * F (∏ p ∈ U, p)) =
+      ∑ e ∈ D, c e * H e := maynard_hit_frozen_harmonic_sum hQ hP hcover R A m a
+  have hJ : (∑ e ∈ D, c e) = J := maynard_hit_correction_mass hP A
+  have hr (i : ι) : 0 < r i := by
+    dsimp only [r, primeAssignmentTuple]
+    exact Finset.prod_pos fun p _ ↦ (hV p.val p.property).pos
+  have hp (e : ↥P → Unit → ℕ) : 0 < s e :=
+    Finset.prod_pos fun p _ ↦ pow_pos (hP p.val p.property).pos _
+  change |(∑ U ∈ Q.powerset with (∏ p ∈ U, p) ≤ L,
+    (∏ p ∈ U, w p) * F (∏ p ∈ U, p)) - J * I| ≤ _
+  rw [he, ← hJ, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  refine Finset.sum_le_sum fun e _ ↦ ?_
+  rw [← mul_sub, abs_mul]
+  exact mul_le_mul_of_nonneg_left (hK hR m r hr (hp e) hL) (abs_nonneg _)
+
 end PseudoPrime.AnalyticNumberTheory.AGP
