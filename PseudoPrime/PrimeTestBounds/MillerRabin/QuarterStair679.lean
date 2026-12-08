@@ -23,10 +23,9 @@ base two. UKT inputs use the finite interval proof and non-UKT inputs
 use their unrestricted bound. -/
 public theorem quarter_witness_to679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hln : Real.log n ≤ 679.082) :
-    HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
-  by_cases hu : UniformKorseltTriple n
-  · exact quarter_ukt_witness_to679082 hn ho hnp hu hGRH hln
-  · exact quarter_nonuniform_witness hn ho hnp hu hGRH
+    HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) :=
+  quarter_witness_of_ukt hn ho hnp hGRH fun hu ↦
+    quarter_ukt_witness_to679082 hn ho hnp hu hGRH hln
 
 /-- On the closed logarithmic interval `[8,679.082]`, the quarter-square
 bound yields a strict prime witness. The cutoff is transcendental and
