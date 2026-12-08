@@ -279,6 +279,51 @@ private theorem maynard_input_in_product_box {ι : Type*} [Fintype ι]
   obtain ⟨hb, _, hR, _⟩ := Finset.mem_filter.mp hr
   exact ⟨Fintype.mem_piFinset.mp hb, hR⟩
 
+/-- Expand a squarefree Euler weight against any test function on the
+positive tuple box of total product at most `R`. The complementary
+exponents give a harmonic sum with the same product cutoff. -/
+public theorem squarefree_euler_harmonic_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime) {R : ℕ}
+    (hcover : ∀ p, p.Prime → p ≤ R → p ∈ P)
+    (α : ℕ → ι → ℝ) (f : (ι → ℕ) → ℝ) :
+    let Bx := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R)
+    let D := Fintype.piFinset (fun _ : ↥P ↦ Fintype.piFinset (fun _ : ι ↦ Finset.range 3))
+    let s (e : ↥P → ι → ℕ) (i : ι) := ∏ p : ↥P, p.val ^ e p i
+    (∑ r ∈ Bx with (∏ i, r i) ≤ R,
+      f r * ∏ p ∈ P, squarefreeEulerWeight (α p) (fun i ↦ (r i).factorization p)) =
+      ∑ e ∈ D, (∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ)) (α p.val) (e p)) *
+        ∑ b ∈ Bx with (∏ i, s e i * b i) ≤ R,
+          f (fun i ↦ s e i * b i) / ((∏ i, b i : ℕ) : ℝ) := by
+  intro Bx D s
+  let T := Bx.filter fun r ↦ (∏ i, r i) ≤ R
+  let c (e : ↥P → ι → ℕ) :=
+    ∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ)) (α p.val) (e p)
+  let E (r : ι → ℕ) (e : ↥P → ι → ℕ) : Prop := ∀ p i, e p i ≤ (r i).factorization p.val
+  let g (r : ι → ℕ) (e : ↥P → ι → ℕ) :=
+    ∏ p : ↥P, ∏ i, (1 / (p.val : ℝ)) ^ ((r i).factorization p.val - e p i)
+  have hpt (r : ι → ℕ) (_ : r ∈ T) :
+      f r * (∏ p ∈ P, squarefreeEulerWeight (α p) (fun i ↦ (r i).factorization p)) =
+        ∑ e ∈ D, if E r e then c e * (f r * g r e) else 0 := by
+    rw [← Finset.prod_coe_sort P (fun p ↦ squarefreeEulerWeight (α p)
+      (fun i ↦ (r i).factorization p))]
+    rw [euler_matrix_conv_box (fun (p : ↥P) i ↦ (r i).factorization p.val)
+      (fun p ↦ 1 / (p.val : ℝ)) (fun p ↦ α p.val)]
+    rw [Finset.mul_sum, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun e _ ↦ ?_
+    change (if E r e then f r * (c e * g r e) else 0) =
+      (if E r e then c e * (f r * g r e) else 0)
+    by_cases h : E r e
+    · simp only [ite_eq_left h, mul_left_comm]
+    · simp only [ite_eq_right h]
+  rw [Finset.sum_congr rfl hpt, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  have he (r : ι → ℕ) : (if E r e then c e * (f r * g r e) else 0) =
+      c e * (if E r e then f r * g r e else 0) := by
+    split <;> simp only [*, mul_zero]
+  simp only [he]
+  rw [← Finset.mul_sum, ← Finset.sum_filter, Finset.filter_filter]
+  exact congrArg (c e * ·) (prime_box_sum_split hP hcover e f)
+
 /-- The affine diagonal sum is a finite Euler correction sum of shifted
 harmonic box sums. A profile supported on the product cutoff absorbs
 the cutoff after the change of variables. -/
@@ -298,11 +343,6 @@ public theorem maynard_diagonal_euler_sum {ι : Type*} [Fintype ι] [DecidableEq
   let T := Bx.filter fun r ↦ (∏ i, r i) ≤ R
   let a (r : ι → ℕ) := 1 / (sieveLocalDenom
     (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)
-  let c (e : ↥P → ι → ℕ) :=
-    ∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) (e p)
-  let E (r : ι → ℕ) (e : ↥P → ι → ℕ) : Prop := ∀ p i, e p i ≤ (r i).factorization p.val
-  let g (r : ι → ℕ) (e : ↥P → ι → ℕ) :=
-    ∏ p : ↥P, ∏ i, (1 / (p.val : ℝ)) ^ ((r i).factorization p.val - e p i)
   classical
   have hsub : maynardAffineInput A B W R ⊆ T := fun _ h ↦
     let ⟨hb, hR⟩ := maynard_input_in_product_box h
@@ -317,35 +357,19 @@ public theorem maynard_diagonal_euler_sum {ι : Type*} [Fintype ι] [DecidableEq
     · exact fun _ _ ↦ div_eq_mul_one_div _ _
   have hpt (r : ι → ℕ) (hr : r ∈ T) :
       (if r ∈ maynardAffineInput A B W R then f r * a r else 0) =
-        ∑ e ∈ D, if E r e then c e * (f r * g r e) else 0 := by
+        f r * ∏ p ∈ P, squarefreeEulerWeight (maynardEulerAlpha A B W p)
+          (fun i ↦ (r i).factorization p) := by
     have hR := Finset.mem_filter.mp hr |>.2
     have hr0 (i : ι) : r i ≠ 0 := Nat.ne_of_gt
       (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp ((Finset.mem_filter.mp hr).1) i)).1
     have hs : (∏ i, r i).primeFactors ⊆ P := fun p hp ↦
       have hp' := Nat.mem_primeFactors.mp hp
       hcover p hp'.1 ((Nat.le_of_dvd (Nat.pos_of_ne_zero hp'.2.2) hp'.2.1).trans hR)
-    have hi : (if r ∈ maynardAffineInput A B W R then f r * a r else 0) =
-        f r * (if r ∈ maynardAffineInput A B W R then a r else 0) := by
-      split <;> simp only [*, mul_zero]
-    rw [hi, ← maynard_euler_weight_eq_ite hAB hr0 hR hs, ← Finset.prod_coe_sort]
-    rw [euler_matrix_conv_box (fun (p : ↥P) i ↦ (r i).factorization p.val)
-      (fun p ↦ 1 / (p.val : ℝ)) (fun p ↦ maynardEulerAlpha A B W p.val)]
-    rw [Finset.mul_sum, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun e _ ↦ ?_
-    change (if E r e then f r * (c e * g r e) else 0) =
-      (if E r e then c e * (f r * g r e) else 0)
-    by_cases h : E r e
-    · simp only [ite_eq_left h, mul_left_comm]
-    · simp only [ite_eq_right h]
-  rw [hbox, Finset.sum_congr rfl hpt, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun e _ ↦ ?_
-  have he (r : ι → ℕ) : (if E r e then c e * (f r * g r e) else 0) =
-      c e * (if E r e then f r * g r e else 0) := by
-    split <;> simp only [*, mul_zero]
-  simp only [he]
-  rw [← Finset.mul_sum, ← Finset.sum_filter, Finset.filter_filter]
-  congr 1
-  rw [prime_box_sum_split hP hcover e f, Finset.sum_filter]
+    rw [maynard_euler_weight_eq_ite hAB hr0 hR hs]
+    split <;> simp only [*, a, mul_zero]
+  rw [hbox, Finset.sum_congr rfl hpt, squarefree_euler_harmonic_sum hP hcover]
+  refine Finset.sum_congr rfl fun e _ ↦ congrArg (_ * ·) ?_
+  rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun b hb ↦ ?_
   split
   · rfl
