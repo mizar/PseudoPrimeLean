@@ -367,32 +367,35 @@ private theorem hit_seed_on_prime_assignment {ι : Type*}
       dsimp only [f, x]
       rw [hp p]
 
-/-- On a fixed seed product, transform the retained assignment by
-independent choices at the remaining primes. Their signed masses are
-explicit. This evaluates the coefficient with the sampled profile
-held fixed on the fibre. -/
-public theorem maynard_hit_seed_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- The local seed weight with a prescribed retained assignment.
+A retained prime has weight only at the prescribed coordinate.
+An unretained prime uses the omitted weight of its active coordinate. -/
+@[expose] public noncomputable def maynardHitSeedFactor {ι : Type*} [DecidableEq ι]
+    (A B : ι → ℕ) (m : ι) {V : Finset ℕ} (a : ↥V → Option ι) (p : ℕ) (i : ι) : ℝ :=
+  if hp : p ∈ V then
+    if primeHitCoordinate A B m p (some i) = a ⟨p, hp⟩ then
+      (p : ℝ) / affinePrimeFactor (A m) p else 0
+  else maynardHitOmitted (A m) p (primeHitCoordinate A B m p (some i))
+
+/-- At a fixed seed product, the sum with an arbitrary test function
+can be written as independent local assignment weights times that
+test function evaluated on the reconstructed tuple. -/
+public theorem maynard_hit_seed_fibre_weighted {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A B : ι → ℕ) (m : ι) (hAB : ∀ i, (A i).Coprime (B i)) {W R n : ℕ}
     (hn : Squarefree n) (hnR : n ≤ R) (hW : W.Coprime n)
     (hlarge : ∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p)
     {P V : Finset ℕ} (hP : n.primeFactors ⊆ P) (hV : V ⊆ n.primeFactors)
-    {a : ↥V → Option ι} (ha : a ∈ maynardHitAssignments A B m V) :
+    {a : ↥V → Option ι} (ha : a ∈ maynardHitAssignments A B m V) (F : (ι → ℕ) → ℝ) :
     let S := maynardAffineInput A B W R
-    let ω := affineSieveRootCount Finset.univ A B
+    let Q := n.primeFactors
     (∑ r ∈ S with (∏ i, r i) = n ∧ maynardHitRestriction A B m V r = a,
-      maynardHitSeedWeight A B m P V r) =
-      (∏ p ∈ V, (p : ℝ) / affinePrimeFactor (A m) p) *
-      ∏ p ∈ n.primeFactors \ V, ((p : ℝ) - ω p) *
-        (if p ∣ A m then 0 else 1 / ((p : ℝ) - 1)) := by
-  intro S ω
+      maynardHitSeedWeight A B m P V r * F r) =
+      ∑ b ∈ Fintype.piFinset (fun p : ↥Q ↦ sievePrimeChoices Finset.univ A B p.val),
+        (∏ p : ↥Q, maynardHitSeedFactor A B m a p.val (b p)) * F (primeAssignmentTuple b) := by
+  intro S Q
   classical
-  let Q := n.primeFactors
-  let J (p : ↥Q) := sievePrimeChoices Finset.univ A B p.val
   let act (p : ℕ) (i : ι) := primeHitCoordinate A B m p (some i)
-  let u (p : ℕ) := (p : ℝ) / affinePrimeFactor (A m) p
-  let l (p : ↥Q) (i : ι) : ℝ := if hp : p.val ∈ V then
-    if act p.val i = a ⟨p.val, hp⟩ then u p.val else 0
-    else maynardHitOmitted (A m) p.val (act p.val i)
+  let l (p : ↥Q) (i : ι) := maynardHitSeedFactor A B m a p.val i
   have hprime : ∀ p ∈ Q, p.Prime := fun _ h ↦ Nat.prime_of_mem_primeFactors h
   have hsel (b : ↥Q → ι) (p : ↥V) :
       maynardHitRestriction A B m V (primeAssignmentTuple b) p =
@@ -414,18 +417,51 @@ public theorem maynard_hit_seed_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq
         obtain ⟨i, _, hi⟩ := Finset.mem_image.mp (Fintype.mem_piFinset.mp ha ⟨p.val, hp⟩)
         rw [ite_eq_left hp]
         change maynardHitRetained (A m) p.val (act p.val (b p)) = l p (b p)
-        dsimp only [l]
+        dsimp only [l, maynardHitSeedFactor]
         rw [dite_eq_left hp, ite_eq_left h, h, ← hi, maynardHitRetained]
       · rw [ite_eq_right hp]
-        simp only [l, dite_eq_right hp]
-        rfl
+        simp only [l, maynardHitSeedFactor, dite_eq_right hp]
     · rw [ite_eq_right hb]
       have h : ¬ ∀ p, maynardHitRestriction A B m V (primeAssignmentTuple b) p = a p :=
         fun h ↦ hb (funext h)
       obtain ⟨p, hp⟩ := not_forall.mp h
       refine (Finset.prod_eq_zero (Finset.mem_univ (⟨p.val, hV p.property⟩ : ↥Q)) ?_).symm
-      dsimp only [l]
-      rw [dite_eq_left p.property, ite_eq_right ((hsel b p).symm ▸ hp)]
+      dsimp only [l, maynardHitSeedFactor]
+      rw [dite_eq_left p.property]
+      have hn : ¬ act p.val (b ⟨p.val, hV p.property⟩) = a p := fun h ↦ hp ((hsel b p).trans h)
+      exact ite_eq_right hn
+  rw [← Finset.filter_filter, Finset.sum_filter (s := S.filter (fun r ↦ (∏ i, r i) = n))]
+  rw [sum_maynard_product_fibre A B hAB hn hnR hW hlarge]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [← hfun b]
+  split
+  · rfl
+  · rw [zero_mul]
+
+/-- On a fixed seed product, transform the retained assignment by
+independent choices at the remaining primes. Their signed masses are
+explicit. This evaluates the coefficient with the sampled profile
+held fixed on the fibre. -/
+public theorem maynard_hit_seed_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (m : ι) (hAB : ∀ i, (A i).Coprime (B i)) {W R n : ℕ}
+    (hn : Squarefree n) (hnR : n ≤ R) (hW : W.Coprime n)
+    (hlarge : ∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p)
+    {P V : Finset ℕ} (hP : n.primeFactors ⊆ P) (hV : V ⊆ n.primeFactors)
+    {a : ↥V → Option ι} (ha : a ∈ maynardHitAssignments A B m V) :
+    let S := maynardAffineInput A B W R
+    let ω := affineSieveRootCount Finset.univ A B
+    (∑ r ∈ S with (∏ i, r i) = n ∧ maynardHitRestriction A B m V r = a,
+      maynardHitSeedWeight A B m P V r) =
+      (∏ p ∈ V, (p : ℝ) / affinePrimeFactor (A m) p) *
+      ∏ p ∈ n.primeFactors \ V, ((p : ℝ) - ω p) *
+        (if p ∣ A m then 0 else 1 / ((p : ℝ) - 1)) := by
+  intro S ω
+  let Q := n.primeFactors
+  let J (p : ↥Q) := sievePrimeChoices Finset.univ A B p.val
+  let act (p : ℕ) (i : ι) := primeHitCoordinate A B m p (some i)
+  let u (p : ℕ) := (p : ℝ) / affinePrimeFactor (A m) p
+  let l (p : ↥Q) (i : ι) := maynardHitSeedFactor A B m a p.val i
+  have hprime : ∀ p ∈ Q, p.Prime := fun _ h ↦ Nat.prime_of_mem_primeFactors h
   have hsum (p : ↥Q) :
       (∑ i ∈ J p, l p i) = if p.val ∈ V then u p.val else ((p.val : ℝ) - ω p.val) *
         (if p.val ∣ A m then 0 else 1 / ((p.val : ℝ) - 1)) := by
@@ -443,8 +479,10 @@ public theorem maynard_hit_seed_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq
             exact fun h ↦ Option.some_ne_none _ h.symm
           exact iff_of_false hl (fun h ↦ hj (h ▸ hallowed))
       have hlocal (j : ι) : l p j = if j = i then u p.val else 0 := by
-        dsimp only [l]
-        simp only [dite_eq_left hp, hmatch]
+        dsimp only [l, maynardHitSeedFactor]
+        rw [dite_eq_left hp]
+        change (if act p.val j = a ⟨p.val, hp⟩ then u p.val else 0) = _
+        simp only [hmatch]
       simp only [ite_eq_left hp, hlocal, Finset.sum_ite_eq', ite_eq_left hJ]
     · have hω := affine_sieve_root_count_le Finset.univ A B (hprime _ p.property)
         (fun i _ ↦ hAB i)
@@ -456,13 +494,14 @@ public theorem maynard_hit_seed_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq
           _ < _ := hlarge _ p.property)
       have hs := maynard_hit_omitted_sum A B m hAB (hprime _ p.property) hd
       rw [← Finset.sum_div] at hs
-      simp only [l, dite_eq_right hp, ite_eq_right hp]
+      simp only [l, maynardHitSeedFactor, dite_eq_right hp, ite_eq_right hp]
       exact ((div_eq_iff (sub_pos.mpr (Nat.cast_lt.mpr hd)).ne').mp hs).trans (mul_comm _ _)
   let f (p : ℕ) := if p ∈ V then u p else
     ((p : ℝ) - ω p) * (if p ∣ A m then 0 else 1 / ((p : ℝ) - 1))
-  rw [← Finset.filter_filter, Finset.sum_filter (s := S.filter (fun r ↦ (∏ i, r i) = n))]
-  rw [sum_maynard_product_fibre A B hAB hn hnR hW hlarge]
-  simp only [hfun]
+  have h := maynard_hit_seed_fibre_weighted A B m hAB hn hnR hW hlarge hP hV ha
+    (fun _ ↦ (1 : ℝ))
+  simp only [mul_one] at h
+  rw [h]
   rw [← Finset.prod_univ_sum J l]
   calc
     _ = ∏ p : ↥Q, f p.val := Finset.prod_congr rfl fun p _ ↦ hsum p

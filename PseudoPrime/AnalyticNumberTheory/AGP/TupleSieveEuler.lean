@@ -586,7 +586,7 @@ public theorem maynard_euler_variation_le {ι : Type*} [Fintype ι] [DecidableEq
 
 /-- A finite product distribution factors after summing one local cost.
 The cost is incorporated in the factor at the indicated coordinate. -/
-private theorem euler_weighted_factor {κ τ : Type*} [Fintype κ] [DecidableEq κ]
+public theorem euler_weighted_factor {κ τ : Type*} [Fintype κ] [DecidableEq κ]
     (D : κ → Finset τ) (a b : κ → τ → ℝ) (p : κ) :
     (∑ v ∈ Fintype.piFinset D, (∏ q, a q (v q)) * b p (v p)) =
       (∑ t ∈ D p, a p t * b p t) * ∏ q ∈ Finset.univ.erase p, ∑ t ∈ D q, a q t := by
