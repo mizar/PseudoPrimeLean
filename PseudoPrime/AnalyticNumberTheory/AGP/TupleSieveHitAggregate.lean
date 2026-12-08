@@ -128,7 +128,7 @@ private theorem hit_marked_split (V U : Finset ℕ) (hVU : Disjoint V U)
 
 /-- Rewrite a product over the subtype of a finite prime set with one
 marked element erased as a product over the erased finite set. -/
-private theorem hit_product_erase (Q : Finset ℕ) (p : ↥Q) (f : ℕ → ℝ) :
+public theorem prime_subtype_prod_erase (Q : Finset ℕ) (p : ↥Q) (f : ℕ → ℝ) :
     (∏ q ∈ Finset.univ.erase p, f q.val) = ∏ q ∈ Q.erase p.val, f q := by
   calc
     _ = ∏ q : ↥Q, (if q.val ≠ p.val then f q.val else 1) := by
@@ -251,7 +251,7 @@ public theorem maynard_hit_freeze_sum_le {ι : Type*} [Fintype ι] [DecidableEq 
     let J (p : ℕ) := if p ∈ V then 0 else v p
     have he : (∑ p : ↥(n U).primeFactors, J p.val *
         ∏ q ∈ Finset.univ.erase p, M q.val) = (∏ p ∈ V, retained p) * H U := by
-      simp only [hit_product_erase]
+      simp only [prime_subtype_prod_erase]
       rw [Finset.sum_coe_sort (n U).primeFactors
         (fun p ↦ J p * ∏ q ∈ (n U).primeFactors.erase p, M q), hfac]
       exact hit_marked_split V U hd retained w v
