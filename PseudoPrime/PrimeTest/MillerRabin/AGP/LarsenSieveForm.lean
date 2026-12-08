@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenLogSpacing
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
-public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitMain
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitProfile
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSieveGRH
 
 /-! # Distribution of the Larsen forms under GRH -/

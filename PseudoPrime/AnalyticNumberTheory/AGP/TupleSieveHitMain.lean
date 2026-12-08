@@ -14,7 +14,7 @@ namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- At a root of one primitive form, a second form vanishes precisely
 when the two cross products are congruent modulo the same prime. -/
-private theorem affine_hit_dvd_iff {a b c d t p : ℕ} (hp : p.Prime)
+public theorem affine_hit_dvd_iff {a b c d t p : ℕ} (hp : p.Prime)
     (hab : a.Coprime b) (ht : p ∣ a * t + b) :
     p ∣ c * t + d ↔ a * d ≡ c * b [MOD p] := by
   have ha : ¬ p ∣ a := hp.coprime_iff_not_dvd.mp (affine_root_coprime_slope hp hab ht)
@@ -340,7 +340,7 @@ private theorem prime_subset_hit_main {ι : Type*} [Fintype ι]
     rw [show (∏ p, f p) = 0 from hblank hmem hzero, mul_zero]
 
 /-- The affine profile inputs are squarefree and satisfy the product cutoff. -/
-private theorem hit_input_support {ι : Type*} [Fintype ι]
+public theorem hit_input_support {ι : Type*} [Fintype ι]
     {A B r : ι → ℕ} {W R : ℕ} (hr : r ∈ maynardAffineInput A B W R) :
     Squarefree (∏ i, r i) ∧ (∏ i, r i) ≤ R := by
   classical

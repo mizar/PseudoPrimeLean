@@ -22,7 +22,7 @@ the designated representative of some root residue modulo that prime. -/
 
 /-- A selected index really belongs to the family and its form vanishes
 at the specified residue. -/
-private theorem sieve_root_index_spec {ι : Type*} {I : Finset ι} {L : ι → ℕ → ℕ}
+public theorem sieve_root_index_spec {ι : Type*} {I : Finset ι} {L : ι → ℕ → ℕ}
     {p u : ℕ} {i : ι} (h : sieveRootIndex I L p u = some i) : i ∈ I ∧ p ∣ L i u := by
   classical
   by_cases h' : ∃ j ∈ I, p ∣ L j u
