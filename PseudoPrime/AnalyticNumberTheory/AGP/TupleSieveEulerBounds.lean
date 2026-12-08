@@ -74,7 +74,7 @@ private theorem maynard_euler_product_le {ι : Type*} [Fintype ι] [DecidableEq 
 /-- The two sums that control the Euler correction are bounded uniformly
 by an absolutely convergent series plus reciprocal costs over the
 exceptional primes. -/
-private theorem euler_moment_sums_le {P : Finset ℕ} (E : Finset ℕ) (k : ℕ) :
+public theorem euler_moment_sums_le {P : Finset ℕ} (E : Finset ℕ) (k : ℕ) :
     let C : ℝ := 3 ^ k * (1 + 2 * (k : ℝ))
     let δ (p : ↥P) := C * (1 / (p.val : ℝ)) ^ (if p.val ∉ E then 2 else 1)
     let S := C * ((∑' p : ℕ, 1 / (p : ℝ) ^ 2) + ∑ p ∈ E, 1 / (p : ℝ))
@@ -300,6 +300,22 @@ public theorem maynard_diagonal_modulus_error {ι : Type*} [Fintype ι] [Decidab
   obtain ⟨hgood, hS, hT⟩ := maynard_exceptional_prime_bounds A B hW hA hH hk
   exact h A B hAB _ hgood hS hT
 
+/-- A bound for the prime reciprocal prefix gives a logarithmically
+weighted bound by comparing each logarithm with that of the cutoff. -/
+public theorem prime_recip_log_prefix_le {H : ℕ} {u : ℝ}
+    (hu : (∑ p ∈ (Finset.range (H + 1)).filter Nat.Prime, 1 / (p : ℝ)) ≤ u) :
+    (∑ p ∈ (Finset.range (H + 1)).filter Nat.Prime, Real.log p / (p : ℝ)) ≤ Real.log H * u := by
+  calc
+    _ ≤ ∑ p ∈ (Finset.range (H + 1)).filter Nat.Prime, Real.log H * (1 / (p : ℝ)) := by
+      refine Finset.sum_le_sum fun p hm ↦ ?_
+      rw [mul_one_div]
+      have ⟨hph, hprime⟩ := Finset.mem_filter.mp hm
+      exact div_le_div_of_nonneg_right (Real.log_le_log (Nat.cast_pos.mpr hprime.pos)
+        (Nat.cast_le.mpr (Nat.le_of_lt_succ (Finset.mem_range.mp hph)))) (Nat.cast_nonneg _)
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left hu (Real.log_natCast_nonneg _)
+
 /-- For sufficiently large auxiliary cutoffs, the two exceptional
 prime costs are bounded by Mertens' prefix estimate and the logarithm
 of the affine exceptional product. All three constants are independent
@@ -334,20 +350,7 @@ public theorem maynard_diagonal_mertens_error {ι : Type*} [Fintype ι] [Decidab
     Filter.eventually_ge_atTop (2 * Fintype.card ι)] with H hp hH hk
   intro A B W hAB hW hA
   obtain ⟨hgood, hS, hT⟩ := maynard_exceptional_prime_bounds A B hW hA hH hk
-  have hl : 0 ≤ Real.log H := Real.log_natCast_nonneg _
-  have hw :
-      (∑ p ∈ (Finset.range (H + 1)).filter Nat.Prime, Real.log p / (p : ℝ)) ≤
-        Real.log H * (Real.log (Real.log H) + M) := by
-    calc
-      _ ≤ ∑ p ∈ (Finset.range (H + 1)).filter Nat.Prime, Real.log H * (1 / (p : ℝ)) := by
-        refine Finset.sum_le_sum fun p hm ↦ ?_
-        rw [mul_one_div]
-        have ⟨hph, hprime⟩ := Finset.mem_filter.mp hm
-        exact div_le_div_of_nonneg_right (Real.log_le_log (Nat.cast_pos.mpr hprime.pos)
-          (Nat.cast_le.mpr (Nat.le_of_lt_succ (Finset.mem_range.mp hph)))) (Nat.cast_nonneg _)
-      _ ≤ _ := by
-        rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left hp hl
+  have hw := prime_recip_log_prefix_le hp
   exact h A B hAB _ hgood (hS.trans (add_le_add_left hp _)) (hT.trans (add_le_add_left hw _))
 
 /-- At a prime with the generic root count, the normalized local factor

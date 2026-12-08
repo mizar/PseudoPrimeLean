@@ -9,6 +9,8 @@ module
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitRows
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveDiagonal
 public import PseudoPrime.NumberTheory.PrimeProducts
+import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
+import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveEulerBounds
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogHarmonicMesh
 
 /-! # Euler convolution over the remaining prime-hit coordinates -/
@@ -663,5 +665,345 @@ public theorem maynard_hit_other_integral_error {ι : Type*} [Fintype ι] [Decid
     exact hF
   · rw [← mul_sub, abs_mul]
     exact hH
+
+/-- Every reduced coefficient is bounded by twice the prime reciprocal:
+it agrees with the diagonal coefficient on a retained coordinate. -/
+public theorem maynard_hit_other_alpha_bounds {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W R : ℕ) (m : ι) {p : ℕ} (hp : p.Prime)
+    (hAB : ∀ i, (A i).Coprime (B i)) (i : {i // i ≠ m}) :
+    0 ≤ maynardHitOtherAlpha A B W R m p i ∧
+      maynardHitOtherAlpha A B W R m p i ≤ 2 * (1 / (p : ℝ)) := by
+  unfold maynardHitOtherAlpha
+  split
+  · rename_i h
+    obtain ⟨hW, hlarge⟩ := (Finset.mem_filter.mp h.1).2
+    have hi := (Finset.mem_filter.mp (Finset.mem_subtype.mp h.2)).1
+    have he := maynard_euler_alpha_bounds A B W hp hAB i.val
+    rwa [maynardEulerAlpha, ite_eq_left ⟨hlarge, hW, hi⟩] at he
+  · exact ⟨le_rfl, mul_nonneg zero_le_two (one_div_nonneg.mpr (Nat.cast_nonneg _))⟩
+
+/-- At a generic prime in the Euler product all coordinates other
+than the hit are retained, and their local coefficients agree with
+the full diagonal coefficients. -/
+public theorem maynard_hit_other_alpha_good {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W R : ℕ) (m : ι) {p : ℕ} (hp : p.Prime) (hpR : p ≤ R)
+    (hAB : ∀ i, (A i).Coprime (B i)) (hlarge : 2 * Fintype.card ι < p) (hW : W.Coprime p)
+    (hbad : ¬ p ∣ affineRootBadProduct Finset.univ A B) (i : {i // i ≠ m}) :
+    maynardHitOtherAlpha A B W R m p i = maynardEulerAlpha A B W p i.val := by
+  have hω := affine_root_count_of_not_dvd Finset.univ A B hp (fun i _ ↦ hAB i) hbad
+  have hJ : sievePrimeChoices Finset.univ A B p = Finset.univ := by
+    apply (Finset.card_eq_iff_eq_univ _).mp
+    rw [sieve_prime_choices_card Finset.univ A B hp (fun j _ ↦ hAB j), hω, Finset.card_univ]
+  have hi : i.val ∈ sievePrimeChoices Finset.univ A B p := hJ.symm ▸ Finset.mem_univ _
+  have hn : primeHitAllowed A B m p i.val := by
+    intro h
+    have hd : p ∣ Nat.dist (A i.val * B m) (A m * B i.val) := by
+      rcases le_total (A i.val * B m) (A m * B i.val) with hle | hle
+      · rw [Nat.dist_eq_sub_of_le hle]
+        exact (Nat.modEq_iff_dvd' hle).mp h
+      · rw [Nat.dist_eq_sub_of_le_right hle]
+        exact (Nat.modEq_iff_dvd' hle).mp h.symm
+    have hj := Finset.dvd_prod_of_mem (fun u : ι × ι ↦ Nat.dist (A u.1 * B u.2) (A u.2 * B u.1))
+      ((Finset.mem_offDiag (x := (i.val, m))).mpr
+        ⟨Finset.mem_univ _, Finset.mem_univ _, i.property⟩)
+    exact hbad ((hd.trans hj).trans (dvd_mul_left _ _))
+  have hP : p ∈ maynardHitPrimeSupport (Fintype.card ι) W R :=
+    Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hpR), hp⟩, hW, hlarge⟩
+  have hj : i ∈ maynardHitOtherChoices A B m p :=
+    Finset.mem_subtype.mpr (Finset.mem_filter.mpr ⟨hi, hn⟩)
+  rw [maynardHitOtherAlpha, ite_eq_left ⟨hP, hj⟩, maynardEulerAlpha,
+    ite_eq_left ⟨hlarge, hW, hi⟩]
+
+/-- At primes where the roots are distinct, the linear correction
+of the reduced profile agrees with that of the diagonal profile. -/
+private theorem hit_other_linear_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W R : ℕ) (m : ι) {p : ℕ} (hp : p.Prime) (hpR : p ≤ R)
+    (hAB : ∀ i, (A i).Coprime (B i)) (hlarge : 2 * Fintype.card ι < p) (hW : W.Coprime p)
+    (hbad : ¬ p ∣ affineRootBadProduct Finset.univ A B) (i : {i // i ≠ m}) :
+    |squarefreeEulerCorrection (1 / (p : ℝ)) (maynardHitOtherAlpha A B W R m p)
+        (fun j ↦ if j = i then 1 else 0)| ≤
+      (1 + 2 * (Fintype.card ι : ℝ)) * (1 / (p : ℝ)) ^ 2 := by
+  rw [squarefree_euler_correction_linear, maynard_hit_other_alpha_good A B W R m hp hpR
+    hAB hlarge hW hbad, ← squarefree_euler_correction_linear (i := i.val),
+    one_div_pow, mul_one_div]
+  exact (maynard_euler_linear_good_le A B W hp hAB hlarge hW hbad i.val).trans
+    (div_le_div_of_nonneg_right (le_add_of_nonneg_left zero_le_one)
+      (pow_nonneg (Nat.cast_nonneg _) _))
+
+/-- Bound the reduced Euler factor and the absolute logarithmic
+moment of the shifts, keeping one reciprocal saving at exceptional
+primes and two at the other primes. -/
+public theorem maynard_hit_other_euler_bounds {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (m : ι) (W R : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (E : Finset ℕ) (hE : ∀ p, p.Prime → p ∉ E → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    let P := (Finset.range (R + 1)).filter Nat.Prime
+    let τ := {i // i ≠ m}
+    let D := Fintype.piFinset (fun _ : ↥P ↦ Fintype.piFinset (fun _ : τ ↦ Finset.range 3))
+    let c (e : ↥P → τ → ℕ) := ∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ))
+      (maynardHitOtherAlpha A B W R m p.val) (e p)
+    let s (e : ↥P → τ → ℕ) (i : τ) := ∏ p : ↥P, p.val ^ e p i
+    let k := Fintype.card ι
+    let δ (p : ↥P) := 3 ^ k * (1 + 2 * (k : ℝ)) *
+      (1 / (p.val : ℝ)) ^ (if p.val ∉ E then 2 else 1)
+    |maynardHitOtherEulerFactor A B W R m| ≤ Real.exp (∑ p, δ p) ∧
+      (∑ e ∈ D, |c e| * ∑ i, Real.log (s e i)) ≤
+        Real.exp (∑ p, δ p) * ∑ p, (2 * k * Real.log p.val) * δ p := by
+  intro P τ D c s k δ
+  let V := Fintype.piFinset (fun _ : τ ↦ Finset.range 3)
+  let α := maynardHitOtherAlpha A B W R m
+  let C (p : ↥P) (v : τ → ℕ) := squarefreeEulerCorrection (1 / (p.val : ℝ)) (α p.val) v
+  have hk : Fintype.card τ ≤ k :=
+    Fintype.card_le_of_injective (fun i : τ ↦ i.val) Subtype.val_injective
+  have hp (p : ↥P) : p.val.Prime := (Finset.mem_filter.mp p.property).2
+  have hδ (p : ↥P) : 0 ≤ δ p := mul_nonneg
+    (mul_nonneg (pow_nonneg (by norm_num only) _)
+      (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _))))
+    (pow_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg _)) _)
+  have hvar (p : ↥P) : (∑ v ∈ V.erase 0, |C p v|) ≤ δ p := by
+    have hp₀ : 0 < (p.val : ℝ) := Nat.cast_pos.mpr (hp p).pos
+    have hx : 0 ≤ (1 : ℝ) / p.val := one_div_nonneg.mpr hp₀.le
+    have hx' : (1 : ℝ) / p.val ≤ 1 := (div_le_iff₀ hp₀).mpr
+      (by rw [one_mul]; exact_mod_cast (hp p).one_lt.le)
+    have hα := maynard_hit_other_alpha_bounds A B W R m (hp p) hAB
+    refine squarefree_euler_variation_le hx hx' (α p.val) (fun i ↦ (hα i).1)
+      (fun i ↦ (hα i).2) hk (p.val ∉ E) ?_
+    intro hg i
+    obtain ⟨h₁, h₂, h₃⟩ := hE p.val (hp p) hg
+    exact hit_other_linear_le A B W R m (hp p)
+      (Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_filter.mp p.property).1)) hAB h₁ h₂ h₃ i
+  constructor
+  · have h0 : (0 : τ → ℕ) ∈ V := Fintype.mem_piFinset.mpr fun _ ↦
+      Finset.mem_range.mpr (by decide : 0 < 3)
+    have hmass : ∑ e ∈ D, c e = maynardHitOtherEulerFactor A B W R m :=
+      maynard_hit_other_correction_mass A B W R m
+    rw [← hmass, ← Finset.prod_univ_sum (fun _ : ↥P ↦ V) C, Finset.abs_prod,
+      Real.exp_sum]
+    refine Finset.prod_le_prod₀ (fun p _ ↦ abs_nonneg _) fun p _ ↦ ?_
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    rw [← Finset.add_sum_erase V (fun v ↦ |C p v|) h0,
+      show C p 0 = 1 from squarefree_euler_correction_one _ _, abs_one]
+    exact (add_le_add_right (hvar p) 1).trans ((add_comm 1 (δ p)) ▸ Real.add_one_le_exp (δ p))
+  · have hlog (e : ↥P → τ → ℕ) :
+        (∑ i, Real.log (s e i)) = ∑ p, Real.log p.val * ∑ i, (e p i : ℝ) := by
+      have hl (i : τ) : Real.log (s e i) = ∑ p : ↥P, Real.log p.val * (e p i : ℝ) := by
+        dsimp only [s]
+        rw [Nat.cast_prod, Real.log_prod (fun p _ ↦
+          Nat.cast_ne_zero.mpr (pow_ne_zero _ (hp p).ne_zero))]
+        simp only [Nat.cast_pow, Real.log_pow, mul_comm (Real.log _)]
+      simp only [hl, Finset.mul_sum]
+      exact Finset.sum_comm
+    simp only [hlog]
+    exact squarefree_euler_log_moment_le P α δ hk hδ hvar
+
+/-- Compare the frozen hit main term with its reduced Euler factor
+times the cube integral. The error depends on the affine data only
+through two reciprocal sums over the exceptional primes. -/
+public theorem maynard_hit_other_exception_error {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K L : NNReal, ∀ (A B : ι → ℕ) (m : ι) (W : ℕ), (∀ i, (A i).Coprime (B i)) →
+      ∀ (E : Finset ℕ), (∀ p, p.Prime → p ∉ E → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+        ¬ p ∣ affineRootBadProduct Finset.univ A B) →
+      ∀ {S₀ T₀ : ℝ}, (∑ p ∈ E, 1 / (p : ℝ)) ≤ S₀ →
+      (∑ p ∈ E, Real.log p / (p : ℝ)) ≤ T₀ → ∀ {R : ℕ}, 1 < R →
+      let k := Fintype.card ι
+      let d := Fintype.card {i // i ≠ m}
+      let C : ℝ := 3 ^ k * (1 + 2 * (k : ℝ))
+      let S := C * ((∑' p : ℕ, 1 / (p : ℝ) ^ 2) + S₀)
+      let T := (2 * k * C) * ((∑' p : ℕ, Real.log p / (p : ℝ) ^ 2) + T₀)
+      let t := 1 / Real.log R
+      let J := maynardHitOtherEulerFactor A B W R m
+      |maynardHitFrozenMain A B W R m / (Real.log R) ^ d - J * maynardHitOtherIntegral m| ≤
+        Real.exp S * ((K : ℝ) * t * T * (1 + t) ^ k +
+          ((1 + t) ^ k - 1 + (L : ℝ) * t)) := by
+  obtain ⟨K, L, hKL⟩ := maynard_hit_other_integral_error (ι := ι)
+  refine ⟨K, L, ?_⟩
+  intro A B m W hAB E hE S₀ T₀ hS₀ hT₀ R hR k d C S T t J
+  let P := (Finset.range (R + 1)).filter Nat.Prime
+  let τ := {i // i ≠ m}
+  let Bx := Fintype.piFinset (fun _ : τ ↦ Finset.Icc 1 R)
+  let δ (p : ↥P) := C * (1 / (p.val : ℝ)) ^ (if p.val ∉ E then 2 else 1)
+  let V := ∑ p, (2 * k * Real.log p.val) * δ p
+  let M := (1 + t) ^ k
+  have hd : d ≤ k := Fintype.card_le_of_injective (fun i : τ ↦ i.val) Subtype.val_injective
+  have h₀ : 0 < Real.log (R : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr hR)
+  have ht : 0 ≤ t := one_div_nonneg.mpr h₀.le
+  have hC : 0 ≤ C := mul_nonneg (pow_nonneg (by norm_num only) _)
+    (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _)))
+  have hV : 0 ≤ V := Finset.sum_nonneg fun p _ ↦
+    mul_nonneg (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _))
+      (Real.log_natCast_nonneg _))
+      (mul_nonneg hC (pow_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg _)) _))
+  obtain ⟨hS, hT⟩ := euler_moment_sums_le (P := P) E k
+  have hS' : Real.exp (∑ p, δ p) ≤ Real.exp S := Real.exp_le_exp.mpr
+    (hS.trans (mul_le_mul_of_nonneg_left (add_le_add_right hS₀ _) hC))
+  have hT' : V ≤ T := hT.trans (mul_le_mul_of_nonneg_left (add_le_add_right hT₀ _)
+    (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) hC))
+  have hpow : (1 + t) ^ d ≤ M := pow_le_pow_right₀ (le_add_of_nonneg_right ht) hd
+  have hBM : (∑ b ∈ Bx, (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ)) / (Real.log R) ^ d ≤ M := by
+    refine (div_le_div_of_nonneg_right (harmonic_tuple_box_le hR.le) (pow_nonneg h₀.le _)).trans ?_
+    rw [← div_pow, add_div, div_self h₀.ne']
+    exact (add_comm t 1) ▸ hpow
+  obtain ⟨hJ, hmoment⟩ := maynard_hit_other_euler_bounds A B m W R hAB E hE
+  have hraw := hKL A B m W hR hAB
+  have hJ' : |J| ≤ Real.exp S := hJ.trans hS'
+  have hB₀ : 0 ≤ (∑ b ∈ Bx, (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ)) / (Real.log R) ^ d :=
+    div_nonneg (Finset.sum_nonneg fun _ _ ↦ one_div_nonneg.mpr (Nat.cast_nonneg _))
+      (pow_nonneg h₀.le _)
+  have hE₀ : 0 ≤ (1 + t) ^ d - 1 + (L : ℝ) * t :=
+    add_nonneg (sub_nonneg.mpr (one_le_pow₀ (le_add_of_nonneg_right ht)))
+      (mul_nonneg L.coe_nonneg ht)
+  have hmain := mul_le_mul
+    (mul_le_mul_of_nonneg_left (hmoment.trans
+      (mul_le_mul hS' hT' hV (Real.exp_pos _).le)) (mul_nonneg K.coe_nonneg ht))
+    hBM hB₀ (mul_nonneg (mul_nonneg K.coe_nonneg ht)
+      (mul_nonneg (Real.exp_pos _).le (hV.trans hT')))
+  have hmesh := mul_le_mul hJ' (add_le_add_left (sub_le_sub_right hpow 1) ((L : ℝ) * t))
+    hE₀ (Real.exp_pos _).le
+  dsimp only at hraw
+  have he : (K : ℝ) / Real.log R = (K : ℝ) * t := (mul_one_div _ _).symm
+  rw [mul_div_assoc, he] at hraw
+  refine (hraw.trans (add_le_add hmain hmesh)).trans_eq ?_
+  dsimp only [M]
+  ring
+
+/-- Bound the reduced hit-integral error by Mertens' reciprocal
+prime estimates and the logarithm of the exceptional product. The
+constants are independent of the affine forms and cutoffs. -/
+public theorem maynard_hit_other_mertens_error {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K L : NNReal, ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ H : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ) (m : ι) {W : ℕ}, (∀ i, (A i).Coprime (B i)) →
+      W ≠ 0 → affineRootBadProduct Finset.univ A B ≠ 0 →
+      ∀ {R : ℕ}, 1 < R →
+      let k := Fintype.card ι
+      let C : ℝ := 3 ^ k * (1 + 2 * (k : ℝ))
+      let Q := W * affineRootBadProduct Finset.univ A B
+      let d := Fintype.card {i // i ≠ m}
+      let u := Real.log (Real.log H) + M
+      let S := C * ((∑' p : ℕ, 1 / (p : ℝ) ^ 2) +
+        (u + (Real.log Q / H) / Real.log H))
+      let T := (2 * k * C) * ((∑' p : ℕ, Real.log p / (p : ℝ) ^ 2) +
+        (Real.log H * u + Real.log Q / H))
+      let t := 1 / Real.log R
+      let J := maynardHitOtherEulerFactor A B W R m
+      |maynardHitFrozenMain A B W R m / (Real.log R) ^ d - J * maynardHitOtherIntegral m| ≤
+        Real.exp S * ((K : ℝ) * t * T * (1 + t) ^ k +
+          (((1 + t) ^ k - 1) + (L : ℝ) * t)) := by
+  obtain ⟨K, L, h⟩ := maynard_hit_other_exception_error (ι := ι)
+  obtain ⟨M, hM, hp⟩ := prime_recip_prefix_eventually_le
+  refine ⟨K, L, M, hM, ?_⟩
+  filter_upwards [hp, Filter.eventually_gt_atTop (1 : ℕ),
+    Filter.eventually_ge_atTop (2 * Fintype.card ι)] with H hp hH hk
+  intro A B m W hAB hW hA R hR
+  obtain ⟨hgood, hS, hT⟩ := maynard_exceptional_prime_bounds A B hW hA hH hk
+  have hw := prime_recip_log_prefix_le hp
+  exact h A B m W hAB _ hgood (hS.trans (add_le_add_left hp _)) (hT.trans (add_le_add_left hw _)) hR
+
+/-- The local factors of the common hit Euler product lie in the
+unit interval. -/
+private theorem hit_factor_mem_Icc (P₀ P : Finset ℕ) (A : ℕ) (hp : ∀ p ∈ P₀, p.Prime) :
+    maynardHitEulerFactor P₀ P A ∈ Set.Icc 0 1 := by
+  have h (p : ℕ) (h : p ∈ P₀) :
+      (if p ∈ P ∧ ¬p ∣ A then 1 else 1 - 1 / (p : ℝ)) ∈ Set.Icc (0 : ℝ) 1 := by
+    split
+    · exact ⟨zero_le_one, le_rfl⟩
+    · exact ⟨sub_nonneg.mpr ((div_le_iff₀ (Nat.cast_pos.mpr (hp p h).pos)).mpr
+        (by rw [one_mul]; exact Nat.one_le_cast.mpr (hp p h).one_lt.le)),
+        sub_le_self _ (one_div_nonneg.mpr (Nat.cast_nonneg _))⟩
+  exact ⟨Finset.prod_nonneg (fun p hp ↦ (h p hp).1),
+    Finset.prod_le_one₀ (fun p hp ↦ (h p hp).1) (fun p hp ↦ (h p hp).2)⟩
+
+/-- The integral approximation of the prime-hit main term, normalized
+by its natural sieve-logarithm power, has the diagonal Euler factor
+times one common hit factor. The additional error terms come from
+rounding the hit integral and replacing the retained pair kernel. -/
+public theorem maynard_hit_integral_exception_error {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ C₁ C₂ : ℝ, 0 ≤ C₁ ∧ 0 ≤ C₂ ∧ ∃ K L : NNReal,
+      ∀ (A B : ι → ℕ) (m : ι) (W : ℕ), (∀ i, (A i).Coprime (B i)) →
+      ∀ (E : Finset ℕ), (∀ p, p.Prime → p ∉ E → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+        ¬ p ∣ affineRootBadProduct Finset.univ A B) →
+      ∀ {S₀ T₀ : ℝ}, (∑ p ∈ E, 1 / (p : ℝ)) ≤ S₀ →
+      (∑ p ∈ E, Real.log p / (p : ℝ)) ≤ T₀ → ∀ {R : ℕ}, 1 < R →
+      let k := Fintype.card ι
+      let d := k - 1
+      let C : ℝ := 3 ^ k * (1 + 2 * (k : ℝ))
+      let S := C * ((∑' p : ℕ, 1 / (p : ℝ) ^ 2) + S₀)
+      let T := (2 * k * C) * ((∑' p : ℕ, Real.log p / (p : ℝ) ^ 2) + T₀)
+      let t := 1 / Real.log R
+      let P := (Finset.range (R + 1)).filter Nat.Prime
+      let J := ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) * (1 - 1 / (p : ℝ)) ^ k
+      let H := maynardHitEulerFactor P (maynardHitPrimeSupport k W R) (A m)
+      |maynardHitIntegralMain A B W R m / (Real.log R) ^ (d + 2) -
+        H * J * maynardHitOtherIntegral m| ≤
+        Real.exp S * ((K : ℝ) * t * T * (1 + t) ^ k + ((1 + t) ^ k - 1 + (L : ℝ) * t)) +
+          (C₁ * (2 * t + t ^ 2) + C₂ * t) * (1 + t) ^ d := by
+  obtain ⟨C₁, hC₁, h₁⟩ := maynard_hit_integral_unit_error (ι := ι)
+  obtain ⟨C₂, hC₂, h₂⟩ := maynard_hit_unit_frozen_error (ι := ι)
+  obtain ⟨K, L, h₃⟩ := maynard_hit_other_exception_error (ι := ι)
+  refine ⟨C₁, C₂, hC₁, hC₂, K, L, ?_⟩
+  intro A B m W hAB E hE S₀ T₀ hS hT R hR k d C S T t P J H
+  let l := Real.log (R : ℝ)
+  let G := maynardHitIntegralMain A B W R m
+  let U := maynardHitUnitMain A B W R m
+  let F := maynardHitFrozenMain A B W R m
+  let O := maynardHitOtherEulerFactor A B W R m
+  let I := maynardHitOtherIntegral m
+  let M := (1 + t) ^ d
+  have hl : 0 < l := Real.log_pos (Nat.one_lt_cast.mpr hR)
+  have ht : 0 ≤ t := one_div_nonneg.mpr hl.le
+  have hH := hit_factor_mem_Icc P (maynardHitPrimeSupport k W R) (A m)
+    (fun _ hp ↦ (Finset.mem_filter.mp hp).2)
+  have hH₂ : H ^ 2 ≤ 1 := by
+    simpa only [one_pow] using pow_le_pow_left₀ hH.1 hH.2 2
+  have hdim : Fintype.card {i // i ≠ m} = d :=
+    (Fintype.card_subtype_compl (· = m)).trans (congrArg (k - ·) (Fintype.card_subtype_eq m))
+  have hratio : (1 + l) ^ d / l ^ d = M := by
+    rw [← div_pow, add_div, div_self hl.ne', add_comm]
+  have hU : |G / l ^ (d + 2) - H ^ 2 * (U / l ^ d)| ≤ C₁ * (2 * t + t ^ 2) * M := by
+    have ha : |G - (H * l) ^ 2 * U| ≤ H ^ 2 * ((2 * l + 1) * (C₁ * (1 + l) ^ d)) :=
+      h₁ A B m W R hAB hR
+    have hq := div_le_div_of_nonneg_right ha (pow_nonneg hl.le (d + 2))
+    have hk : (H * l) ^ 2 * U / l ^ (d + 2) = H ^ 2 * (U / l ^ d) := by
+      rw [pow_add, mul_pow]
+      apply (div_eq_iff (mul_ne_zero (pow_ne_zero _ hl.ne') (pow_ne_zero _ hl.ne'))).2
+      calc
+        _ = H ^ 2 * ((U / l ^ d) * l ^ d) * l ^ 2 := by
+          rw [div_mul_cancel₀ _ (pow_ne_zero _ hl.ne')]
+          ring
+        _ = _ := by ring
+    rw [← hk, ← sub_div, abs_div, abs_of_pos (pow_pos hl _)]
+    refine hq.trans ?_
+    calc
+      _ = H ^ 2 * (C₁ * (2 * t + t ^ 2) * M) := by
+        rw [← hratio, pow_add]
+        have ht₂ : (2 * l + 1) / l ^ 2 = 2 * t + t ^ 2 := by
+          rw [add_div, show t = 1 / l from rfl, one_div_pow, mul_one_div]
+          rw [pow_two, div_mul_eq_div_div, mul_div_cancel_right₀ _ hl.ne']
+        rw [← ht₂, div_eq_mul_inv, mul_inv_rev]
+        simp only [div_eq_mul_inv]
+        ring
+      _ ≤ _ := mul_le_of_le_one_left
+        (mul_nonneg (mul_nonneg hC₁ (add_nonneg (mul_nonneg zero_le_two ht) (sq_nonneg _)))
+          (pow_nonneg (add_nonneg zero_le_one ht) _)) hH₂
+  have hF : |H ^ 2 * (U / l ^ d) - H ^ 2 * (F / l ^ d)| ≤ C₂ * t * M := by
+    have ha : |U - F| ≤ C₂ / l * (1 + l) ^ d := h₂ A B m W R hAB hR
+    rw [← mul_sub, ← sub_div, abs_mul, abs_of_nonneg (sq_nonneg H), abs_div,
+      abs_of_pos (pow_pos hl _)]
+    refine (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right ha (pow_nonneg hl.le _))
+      (sq_nonneg H)).trans ?_
+    rw [mul_div_assoc, hratio, div_eq_mul_one_div]
+    exact mul_le_of_le_one_left
+      (mul_nonneg (mul_nonneg hC₂ ht) (pow_nonneg (add_nonneg zero_le_one ht) _)) hH₂
+  have hp := h₃ A B m W hAB E hE hS hT hR
+  dsimp only at hp
+  rw [hdim] at hp
+  have hHO : H * O = J := maynard_hit_other_euler_mul A B W R m hAB
+  have hprod : H ^ 2 * (O * I) = H * J * I := by rw [← hHO]; ring
+  have hlast := (mul_le_mul_of_nonneg_left hp (sq_nonneg H)).trans
+    (mul_le_of_le_one_left ((abs_nonneg _).trans hp) hH₂)
+  rw [← abs_of_nonneg (sq_nonneg H), ← abs_mul, mul_sub, hprod] at hlast
+  exact ((abs_sub_le _ (H ^ 2 * (U / l ^ d)) _).trans
+    (add_le_add hU ((abs_sub_le _ (H ^ 2 * (F / l ^ d)) _).trans
+      (add_le_add hF hlast)))).trans_eq (by dsimp only [M]; ring)
 
 end PseudoPrime.AnalyticNumberTheory.AGP

@@ -518,7 +518,7 @@ private theorem maynard_full_box_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The complete harmonic box has mass at most one harmonic sum per
 coordinate, bounded by one plus the logarithm of the cutoff. -/
-private theorem harmonic_tuple_box_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+public theorem harmonic_tuple_box_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     {R : ℕ} (hR : 1 ≤ R) :
     (∑ b ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R), (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ)) ≤
       (1 + Real.log R) ^ Fintype.card ι := by

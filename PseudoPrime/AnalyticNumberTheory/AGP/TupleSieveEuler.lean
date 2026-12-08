@@ -519,6 +519,63 @@ private theorem exponent_unit_of_sum_eq_one {ι : Type*} [Fintype ι] [Decidable
     exact Nat.le_zero.mp (hz ▸ Finset.single_le_sum (f := v)
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩))
 
+/-- Bound every nonconstant correction by one harmonic power, saving a
+second power when all linear coefficients satisfy the stronger bound.
+The ambient dimension bound `k` may exceed the correction dimension. -/
+public theorem squarefree_euler_nonconstant_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) (α : ι → ℝ)
+    (ha : ∀ i, 0 ≤ α i) (hb : ∀ i, α i ≤ 2 * x) {k : ℕ} (hk : Fintype.card ι ≤ k)
+    {v : ι → ℕ} (hv : v ≠ 0) (good : Prop) [Decidable good]
+    (hlinear : good → ∀ i, |squarefreeEulerCorrection x α (fun j ↦ if j = i then 1 else 0)| ≤
+      (1 + 2 * (k : ℝ)) * x ^ 2) :
+    |squarefreeEulerCorrection x α v| ≤ (1 + 2 * (k : ℝ)) * x ^ (if good then 2 else 1) := by
+  have hbase := squarefree_euler_correction_abs_le hx α v ha hb
+  have hcap : (1 + 2 * (Fintype.card ι : ℝ)) ≤ 1 + 2 * (k : ℝ) :=
+    add_le_add_right (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hk) zero_le_two) _
+  have hbase' := hbase.trans (mul_le_mul_of_nonneg_right hcap (pow_nonneg hx _))
+  have hk' : 0 ≤ 1 + 2 * (k : ℝ) :=
+    add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _))
+  have hs : 1 ≤ ∑ i, v i := by
+    obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := not_forall.mp (fun h ↦ hv (funext h))
+    exact (Nat.one_le_iff_ne_zero.mpr hi).trans
+      (Finset.single_le_sum (f := v) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i))
+  by_cases h : good
+  · rw [ite_eq_left h]
+    rcases eq_or_lt_of_le hs with he | he
+    · obtain ⟨i, rfl⟩ := exponent_unit_of_sum_eq_one v he.symm
+      exact hlinear h i
+    · exact hbase'.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hx hx' he) hk')
+  · rw [ite_eq_right h]
+    exact hbase'.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hx hx' hs) hk')
+
+/-- Bound the absolute mass outside zero by the local pointwise bound
+times the size of the exponent box. -/
+public theorem squarefree_euler_variation_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) (α : ι → ℝ)
+    (ha : ∀ i, 0 ≤ α i) (hb : ∀ i, α i ≤ 2 * x) {k : ℕ} (hk : Fintype.card ι ≤ k)
+    (good : Prop) [Decidable good]
+    (hlinear : good → ∀ i, |squarefreeEulerCorrection x α (fun j ↦ if j = i then 1 else 0)| ≤
+      (1 + 2 * (k : ℝ)) * x ^ 2) :
+    (∑ v ∈ (Fintype.piFinset (fun _ : ι ↦ Finset.range 3)).erase 0,
+      |squarefreeEulerCorrection x α v|) ≤ 3 ^ k * (1 + 2 * (k : ℝ)) *
+        x ^ (if good then 2 else 1) := by
+  let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+  let t := (1 + 2 * (k : ℝ)) * x ^ (if good then 2 else 1)
+  have ht : 0 ≤ t := mul_nonneg
+    (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _)))
+    (pow_nonneg (hx) _)
+  have hcard : ((D.erase 0).card : ℝ) ≤ 3 ^ k := by
+    have hc : D.card = 3 ^ Fintype.card ι := by
+      simp only [D, Fintype.card_piFinset, Finset.card_range, Finset.prod_const,
+        Finset.card_univ]
+    exact_mod_cast ((Finset.card_erase_le.trans_eq hc).trans (Nat.pow_le_pow_right (by decide) hk))
+  calc
+    _ ≤ ∑ _v ∈ D.erase 0, t := Finset.sum_le_sum fun _ hv ↦
+      squarefree_euler_nonconstant_le hx hx' α ha hb hk (Finset.mem_erase.mp hv).1 good hlinear
+    _ = (D.erase 0).card * t := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ 3 ^ k * t := mul_le_mul_of_nonneg_right hcard ht
+    _ = _ := by rw [mul_assoc]
+
 /-- Bound each nonconstant correction at any prime. At primes with the
 generic root count the linear and higher terms both save two powers.
 The weaker bound applies at the remaining primes. -/
@@ -529,32 +586,18 @@ public theorem maynard_euler_nonconstant_le {ι : Type*} [Fintype ι] [Decidable
       ¬ p ∣ affineRootBadProduct Finset.univ A B) :
     |squarefreeEulerCorrection (1 / (p : ℝ)) (maynardEulerAlpha A B W p) v| ≤
       (1 + 2 * (Fintype.card ι : ℝ)) * (1 / (p : ℝ)) ^ (if good then 2 else 1) := by
-  let x : ℝ := 1 / (p : ℝ)
   have hp' : 0 < (p : ℝ) := Nat.cast_pos.mpr hp.pos
-  have hx : 0 ≤ x := one_div_nonneg.mpr hp'.le
-  have hx' : x ≤ 1 := (div_le_iff₀ hp').mpr
+  have hx : 0 ≤ (1 : ℝ) / p := one_div_nonneg.mpr hp'.le
+  have hx' : (1 : ℝ) / p ≤ 1 := (div_le_iff₀ hp').mpr
     (by rw [one_mul]; exact_mod_cast hp.one_lt.le)
   have hα := maynard_euler_alpha_bounds A B W hp hAB
-  have hbase := squarefree_euler_correction_abs_le hx (maynardEulerAlpha A B W p) v
-    (fun i ↦ (hα i).1) (fun i ↦ (hα i).2)
-  have hk : 0 ≤ 1 + 2 * (Fintype.card ι : ℝ) :=
-    add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _))
-  have hs : 1 ≤ ∑ i, v i := by
-    obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := not_forall.mp (fun h ↦ hv (funext h))
-    exact (Nat.one_le_iff_ne_zero.mpr hi).trans
-      (Finset.single_le_sum (f := v) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i))
-  by_cases h : good
-  · rw [ite_eq_left h]
-    rcases eq_or_lt_of_le hs with he | he
-    · obtain ⟨i, rfl⟩ := exponent_unit_of_sum_eq_one v he.symm
-      obtain ⟨hsize, hW, hbad⟩ := hg h
-      have hlinear := maynard_euler_linear_good_le A B W hp hAB hsize hW hbad i
-      rw [one_div_pow, mul_one_div]
-      exact hlinear.trans (div_le_div_of_nonneg_right (le_add_of_nonneg_left zero_le_one)
-        (pow_nonneg hp'.le _))
-    · exact hbase.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hx hx' he) hk)
-  · rw [ite_eq_right h]
-    exact hbase.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hx hx' hs) hk)
+  refine squarefree_euler_nonconstant_le hx hx' _ (fun i ↦ (hα i).1)
+    (fun i ↦ (hα i).2) le_rfl hv good ?_
+  intro h i
+  obtain ⟨hsize, hW, hbad⟩ := hg h
+  rw [one_div_pow, mul_one_div]
+  exact (maynard_euler_linear_good_le A B W hp hAB hsize hW hbad i).trans
+    (div_le_div_of_nonneg_right (le_add_of_nonneg_left zero_le_one) (pow_nonneg hp'.le _))
 
 /-- The absolute mass away from the zero vector is bounded by the size
 of the exponent box times the pointwise bound. -/
@@ -567,22 +610,18 @@ public theorem maynard_euler_variation_le {ι : Type*} [Fintype ι] [DecidableEq
       |squarefreeEulerCorrection (1 / (p : ℝ)) (maynardEulerAlpha A B W p) v|) ≤
       3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
         (1 / (p : ℝ)) ^ (if good then 2 else 1) := by
-  let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
-  let t := (1 + 2 * (Fintype.card ι : ℝ)) * (1 / (p : ℝ)) ^ (if good then 2 else 1)
-  have ht : 0 ≤ t := mul_nonneg
-    (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _)))
-    (pow_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg _)) _)
-  have hcard : ((D.erase 0).card : ℝ) ≤ 3 ^ Fintype.card ι := by
-    have hc : D.card = 3 ^ Fintype.card ι := by
-      simp only [D, Fintype.card_piFinset, Finset.card_range, Finset.prod_const,
-        Finset.card_univ]
-    exact_mod_cast (hc ▸ Finset.card_erase_le : (D.erase 0).card ≤ 3 ^ Fintype.card ι)
-  calc
-    _ ≤ ∑ _v ∈ D.erase 0, t := Finset.sum_le_sum fun _ hv ↦
-      maynard_euler_nonconstant_le A B W hp hAB (Finset.mem_erase.mp hv).1 good hg
-    _ = (D.erase 0).card * t := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ 3 ^ Fintype.card ι * t := mul_le_mul_of_nonneg_right hcard ht
-    _ = _ := by rw [mul_assoc]
+  have hp' : 0 < (p : ℝ) := Nat.cast_pos.mpr hp.pos
+  have hx : 0 ≤ (1 : ℝ) / p := one_div_nonneg.mpr hp'.le
+  have hx' : (1 : ℝ) / p ≤ 1 := (div_le_iff₀ hp').mpr
+    (by rw [one_mul]; exact_mod_cast hp.one_lt.le)
+  have hα := maynard_euler_alpha_bounds A B W hp hAB
+  refine squarefree_euler_variation_le hx hx' _ (fun i ↦ (hα i).1)
+    (fun i ↦ (hα i).2) le_rfl good ?_
+  intro h i
+  obtain ⟨hsize, hW, hbad⟩ := hg h
+  rw [one_div_pow, mul_one_div]
+  exact (maynard_euler_linear_good_le A B W hp hAB hsize hW hbad i).trans
+    (div_le_div_of_nonneg_right (le_add_of_nonneg_left zero_le_one) (pow_nonneg hp'.le _))
 
 /-- A finite product distribution factors after summing one local cost.
 The cost is incorporated in the factor at the indicated coordinate. -/
@@ -635,6 +674,58 @@ public theorem euler_product_moment_le {κ τ : Type*} [Fintype κ] [DecidableEq
     (Finset.prod_nonneg fun q _ ↦ Finset.sum_nonneg (fun t _ ↦ ha q t))
     ((Finset.sum_nonneg fun t _ ↦ mul_nonneg (ha p t) (hb p t)).trans (hm p))
 
+/-- Transfer bounds on the mass of nonzero local corrections to the
+absolute first logarithmic moment of their product. The upper bound
+`k` on dimension controls the logarithmic cost at each prime. -/
+public theorem squarefree_euler_log_moment_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (P : Finset ℕ) (α : ℕ → ι → ℝ) (δ : ↥P → ℝ) {k : ℕ} (hk : Fintype.card ι ≤ k)
+    (hδ : ∀ p, 0 ≤ δ p)
+    (hvar : ∀ p : ↥P, (∑ v ∈ (Fintype.piFinset (fun _ : ι ↦ Finset.range 3)).erase 0,
+      |squarefreeEulerCorrection (1 / (p.val : ℝ)) (α p.val) v|) ≤ δ p) :
+    let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+    let C (p : ↥P) (v : ι → ℕ) := squarefreeEulerCorrection (1 / (p.val : ℝ)) (α p.val) v
+    (∑ v ∈ Fintype.piFinset (fun _ : ↥P ↦ D),
+      |∏ p, C p (v p)| * ∑ p, Real.log p.val * (∑ i, (v p i : ℝ))) ≤
+      Real.exp (∑ p, δ p) * ∑ p, (2 * k * Real.log p.val) * δ p := by
+  intro D C
+  classical
+  let b (p : ↥P) (v : ι → ℕ) := Real.log p.val * ∑ i, (v i : ℝ)
+  let Bp (p : ↥P) := 2 * (k : ℝ) * Real.log p.val
+  have hlog (p : ↥P) : 0 ≤ Real.log p.val :=
+    Real.log_natCast_nonneg _
+  have hcost (p : ↥P) : ∀ v, 0 ≤ b p v := fun v ↦
+    mul_nonneg (hlog p) (Finset.sum_nonneg fun i _ ↦ Nat.cast_nonneg (v i))
+  have hcost' (p : ↥P) {v : ι → ℕ} (hv : v ∈ D) : b p v ≤ Bp p := by
+    dsimp only [b, Bp]
+    rw [mul_comm (Real.log p.val)]
+    refine mul_le_mul_of_nonneg_right ?_ (hlog p)
+    calc
+      _ ≤ ∑ _i : ι, (2 : ℝ) := Finset.sum_le_sum fun i _ ↦ by
+        have hi := Finset.mem_range.mp (Fintype.mem_piFinset.mp hv i)
+        exact_mod_cast Nat.le_of_lt_succ hi
+      _ ≤ _ := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
+        exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hk) zero_le_two
+  have hzero : (0 : ι → ℕ) ∈ D := Fintype.mem_piFinset.mpr fun _ ↦ Finset.mem_range.mpr
+    (by decide : 0 < 3)
+  have hC (p : ↥P) : C p 0 = 1 := squarefree_euler_correction_one _ _
+  have hmass (p : ↥P) : (∑ v ∈ D, |C p v|) ≤ 1 + δ p := by
+    rw [← Finset.add_sum_erase D (fun v ↦ |C p v|) hzero, hC, abs_one]
+    exact add_le_add_right (hvar p) 1
+  have hm (p : ↥P) : (∑ v ∈ D, |C p v| * b p v) ≤ Bp p * δ p := by
+    rw [← Finset.add_sum_erase D (fun v ↦ |C p v| * b p v) hzero]
+    simp only [b, Pi.zero_apply, Nat.cast_zero, Finset.sum_const_zero, mul_zero, zero_add]
+    calc
+      _ ≤ ∑ v ∈ D.erase 0, |C p v| * Bp p := Finset.sum_le_sum fun v hv ↦
+        mul_le_mul_of_nonneg_left (hcost' p (Finset.mem_erase.mp hv).2) (abs_nonneg _)
+      _ ≤ _ := by
+        rw [← Finset.sum_mul, mul_comm (Bp p) (δ p)]
+        exact mul_le_mul_of_nonneg_right (hvar p) (mul_nonneg
+          (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (hlog p))
+  simp only [Finset.abs_prod]
+  exact euler_product_moment_le (fun _ ↦ D) (fun p v ↦ |C p v|) b δ
+    (fun p ↦ Bp p * δ p) (fun _ _ ↦ abs_nonneg _) hcost hδ hmass hm
+
 /-- Bound the absolute first logarithmic moment of the finite correction
 over any set of primes. Here the logarithmic cost is the sum of the
 coordinate logarithms, with each prime counted at its total exponent. -/
@@ -653,47 +744,13 @@ public theorem maynard_euler_log_moment_le {ι : Type*} [Fintype ι] [DecidableE
       |∏ p, C p (v p)| * ∑ p, Real.log p.val * (∑ i, (v p i : ℝ))) ≤
       Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p := by
   intro D C δ
-  classical
-  let b (p : ↥P) (v : ι → ℕ) := Real.log p.val * ∑ i, (v i : ℝ)
-  let Bp (p : ↥P) := 2 * (Fintype.card ι : ℝ) * Real.log p.val
-  have hlog (p : ↥P) : 0 ≤ Real.log p.val :=
-    Real.log_nonneg (by exact_mod_cast (hP _ p.property).one_lt.le)
-  have hcost (p : ↥P) : ∀ v, 0 ≤ b p v := fun v ↦
-    mul_nonneg (hlog p) (Finset.sum_nonneg fun i _ ↦ Nat.cast_nonneg (v i))
-  have hcost' (p : ↥P) {v : ι → ℕ} (hv : v ∈ D) : b p v ≤ Bp p := by
-    dsimp only [b, Bp]
-    rw [mul_comm (Real.log p.val)]
-    refine mul_le_mul_of_nonneg_right ?_ (hlog p)
-    calc
-      _ ≤ ∑ _i : ι, (2 : ℝ) := Finset.sum_le_sum fun i _ ↦ by
-        have hi := Finset.mem_range.mp (Fintype.mem_piFinset.mp hv i)
-        exact_mod_cast Nat.le_of_lt_succ hi
-      _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
-  have hzero : (0 : ι → ℕ) ∈ D := Fintype.mem_piFinset.mpr fun _ ↦ Finset.mem_range.mpr
-    (by decide : 0 < 3)
-  have hC (p : ↥P) : C p 0 = 1 := squarefree_euler_correction_one _ _
-  have hδ (p : ↥P) : 0 ≤ δ p := mul_nonneg
+  refine squarefree_euler_log_moment_le P (maynardEulerAlpha A B W) δ le_rfl ?_
+    (fun p ↦ maynard_euler_variation_le A B W (hP _ p.property) hAB (good p.val) (hg p.val))
+  intro p
+  exact mul_nonneg
     (mul_nonneg (pow_nonneg (by norm_num only : (0 : ℝ) ≤ 3) _)
       (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _))))
     (pow_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg _)) _)
-  have hvar (p : ↥P) : (∑ v ∈ D.erase 0, |C p v|) ≤ δ p :=
-    maynard_euler_variation_le A B W (hP _ p.property) hAB (good p.val) (hg p.val)
-  have hmass (p : ↥P) : (∑ v ∈ D, |C p v|) ≤ 1 + δ p := by
-    rw [← Finset.add_sum_erase D (fun v ↦ |C p v|) hzero, hC, abs_one]
-    exact add_le_add_right (hvar p) 1
-  have hm (p : ↥P) : (∑ v ∈ D, |C p v| * b p v) ≤ Bp p * δ p := by
-    rw [← Finset.add_sum_erase D (fun v ↦ |C p v| * b p v) hzero]
-    simp only [b, Pi.zero_apply, Nat.cast_zero, Finset.sum_const_zero, mul_zero, zero_add]
-    calc
-      _ ≤ ∑ v ∈ D.erase 0, |C p v| * Bp p := Finset.sum_le_sum fun v hv ↦
-        mul_le_mul_of_nonneg_left (hcost' p (Finset.mem_erase.mp hv).2) (abs_nonneg _)
-      _ ≤ _ := by
-        rw [← Finset.sum_mul, mul_comm (Bp p) (δ p)]
-        exact mul_le_mul_of_nonneg_right (hvar p) (mul_nonneg
-          (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (hlog p))
-  simp only [Finset.abs_prod]
-  exact euler_product_moment_le (fun _ ↦ D) (fun p v ↦ |C p v|) b δ
-    (fun p ↦ Bp p * δ p) (fun _ _ ↦ abs_nonneg _) hcost hδ hmass hm
 
 /-- In a finite signed correction sum, freeze the profile at a base
 point. The error is bounded by its Lipschitz constant times the absolute
