@@ -124,19 +124,20 @@ private theorem hit_error_majorant {D F l r δ : ℝ} (hD : 0 ≤ D) (hF : 0 ≤
         _ = ((2 * D + D ^ 2) * F * 2 ^ j) * l ^ j * (r ^ 6 * l) := by ring
         _ = _ := by rw [← he]; ring
 
-/-- On a logarithmic bound for the affine exceptional product, the
-integral replacement error is uniformly little-oh of the prime-count
-prefactor times the sieve logarithm to the power `k+1`. The affine data
-and the progression count may vary with the sieve cutoff. -/
-public theorem maynard_hit_integral_eventually {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {a ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) :
-    ∀ᶠ R : ℕ in Filter.atTop, ∀ (A B : ι → ℕ) (W v : ℕ) (m : ι) (T : Finset ℕ),
+/-- Under a logarithmic bound on the affine exceptional product,
+the prime-count main term differs from the integrated quadratic form
+by a uniform multiple of the sixth power of the auxiliary logarithm
+divided by the sieve logarithm, on the normalized scale. -/
+public theorem maynard_hit_integral_rate {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {a : ℝ} (ha : 0 ≤ a) :
+    ∃ q : ℝ, 0 ≤ q ∧ ∀ᶠ R : ℕ in Filter.atTop, ∀ (A B : ι → ℕ) (W v : ℕ) (m : ι) (T : Finset ℕ),
       (∀ i, (A i).Coprime (B i)) → (A m * v + B m).Coprime W →
       W ≠ 0 → affineRootBadProduct Finset.univ A B ≠ 0 →
       Real.log (W * affineRootBadProduct Finset.univ A B : ℕ) ≤ a * Real.log R →
+      let r := Real.log (⌈Real.log (R : ℝ)⌉₊ : ℕ)
       let N := ((A m).totient : ℝ) / (((A m) * W).totient : ℝ) * T.card
       |maynardHitPrimeMain A B W v R m T - N * maynardHitIntegralMain A B W R m| ≤
-        N * (ε * Real.log R ^ (Fintype.card ι + 1)) := by
+        N * ((q * r ^ 6 / Real.log R) * Real.log R ^ (Fintype.card ι + 1)) := by
   obtain ⟨C, K, M, F, hC, hK, hM, hF, herr⟩ := maynard_hit_main_modulus_error (ι := ι)
   obtain ⟨m₀, hm₀, hprefix⟩ := prime_recip_prefix_eventually_le
   let j := Fintype.card ι - 1
@@ -150,6 +151,7 @@ public theorem maynard_hit_integral_eventually {ι : Type*} [Fintype ι] [Decida
     (mul_nonneg (mul_nonneg hK (Real.exp_nonneg _)) (add_nonneg hM hd))
   have hq : 0 ≤ q := mul_nonneg (mul_nonneg
     (add_nonneg (mul_nonneg zero_le_two hc) (sq_nonneg _)) hF) (pow_nonneg zero_le_two _)
+  refine ⟨q, hq, ?_⟩
   let ell (R : ℕ) := Real.log (R : ℝ)
   let H (R : ℕ) := ⌈ell R⌉₊
   let r (R : ℕ) := Real.log (H R)
@@ -160,18 +162,10 @@ public theorem maynard_hit_integral_eventually {ι : Type*} [Fintype ι] [Decida
       Nat.cast_le.mp (hR.trans (Nat.le_ceil (ell R)))
   have hr : Filter.Tendsto r Filter.atTop Filter.atTop :=
     Real.tendsto_log_atTop.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hH)
-  have hlim : Filter.Tendsto (fun x : ℝ ↦ Real.log x ^ (6 : ℕ) / x) Filter.atTop (nhds 0) := by
-    have h1 : (0 : ℝ) < 1 := zero_lt_one
-    have h := (isLittleO_log_rpow_rpow_atTop (6 : ℝ) h1).tendsto_div_nhds_zero
-    simpa only [Real.rpow_one, Real.rpow_ofNat] using h
-  have hlim' := ((hlim.const_mul (2 * q)).comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hH))
-  have hsmall : ∀ᶠ R : ℕ in Filter.atTop, (2 * q) * (r R ^ 6 / (H R : ℝ)) < ε := by
-    have hzero : 2 * q * 0 < ε := by simpa only [mul_zero] using hε
-    exact hlim'.eventually (eventually_lt_nhds hzero)
   filter_upwards [Filter.eventually_gt_atTop (1 : ℕ), hell.eventually_ge_atTop 1,
     hH.eventually hprefix, hH.eventually_gt_atTop 1, hH.eventually_ge_atTop (2 * Fintype.card ι),
-    hr.eventually_ge_atTop 1, hsmall] with R hR hℓ hpre hH₁ hHk hr₁ hsmall
-  intro A B W v m T hAB hv hW hD hQ N
+    hr.eventually_ge_atTop 1] with R hR hℓ hpre hH₁ hHk hr₁
+  intro A B W v m T hAB hv hW hD hQ r' N
   let small := (Finset.range (H R + 1)).filter Nat.Prime
   let S := Real.log (W * affineRootBadProduct Finset.univ A B : ℕ) + ell R
   let B₁ := (∑ p ∈ small, Real.log p / (p : ℝ)) + S / (H R : ℝ)
@@ -210,29 +204,64 @@ public theorem maynard_hit_integral_eventually {ι : Type*} [Fintype ι] [Decida
   have hΔ : 0 ≤ Δ := add_nonneg (mul_nonneg hC (add_nonneg zero_le_one hB₁))
     (mul_nonneg (mul_nonneg hK (Real.exp_nonneg _)) (add_nonneg hM hB₁))
   have hΔ' : Δ ≤ c * r R ^ 3 := hit_budget_log_le hC hK hM hm₀ ha' hr₁ hB₁ h₁ h₂
-  have hH' : (H R : ℝ) ≤ 2 * ell R := by
-    have ht := Nat.ceil_lt_add_one hℓ₀.le
-    linarith only [ht, hℓ]
   have herr' : (Δ * (2 * ell R + Δ)) * (F * (1 + ell R) ^ j) ≤
-      ε * ell R ^ (Fintype.card ι + 1) := by
+      (q * r R ^ 6 / ell R) * ell R ^ (Fintype.card ι + 1) := by
     have hj : j + 2 = Fintype.card ι + 1 := by
       have hk : 1 ≤ Fintype.card ι := Fintype.card_pos_iff.mpr ⟨m⟩
       dsimp only [j]
       rw [show (2 : ℕ) = 1 + 1 by rfl, ← Nat.add_assoc, Nat.sub_add_cancel hk]
-    have hdivide : 1 / ell R ≤ 2 / (H R : ℝ) :=
-      (div_le_div_iff₀ hℓ₀ hH₀).mpr (by simpa only [one_mul] using hH')
-    have hε' : q * (r R ^ 6 / ell R) ≤ ε := by
-      calc
-        _ = q * (r R ^ 6 * (1 / ell R)) := by rw [mul_one_div]
-        _ ≤ q * (r R ^ 6 * (2 / (H R : ℝ))) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hdivide (pow_nonneg hr₀.le _)) hq
-        _ = 2 * q * (r R ^ 6 / (H R : ℝ)) := by ring
-        _ ≤ _ := hsmall.le
-    exact (hit_error_majorant hc hF hℓ hr₁ hΔ hΔ' j).trans (by
-      rw [hj]
-      exact mul_le_mul_of_nonneg_right hε' (pow_nonneg hℓ₀.le _))
+    simpa only [hj, mul_div_assoc] using hit_error_majorant hc hF hℓ hr₁ hΔ hΔ' j
   have hA := herr A B W v R m T hAB hv hR hW hD hH₁ hHk
   exact hA.trans (mul_le_mul_of_nonneg_left herr'
     (mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)))
+
+/-- On a logarithmic bound for the affine exceptional product, the
+integral replacement error is uniformly little-oh of the prime-count
+prefactor times the sieve logarithm to the power `k+1`. The affine data
+and the progression count may vary with the sieve cutoff. -/
+public theorem maynard_hit_integral_eventually {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {a ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) :
+    ∀ᶠ R : ℕ in Filter.atTop, ∀ (A B : ι → ℕ) (W v : ℕ) (m : ι) (T : Finset ℕ),
+      (∀ i, (A i).Coprime (B i)) → (A m * v + B m).Coprime W →
+      W ≠ 0 → affineRootBadProduct Finset.univ A B ≠ 0 →
+      Real.log (W * affineRootBadProduct Finset.univ A B : ℕ) ≤ a * Real.log R →
+      let N := ((A m).totient : ℝ) / (((A m) * W).totient : ℝ) * T.card
+      |maynardHitPrimeMain A B W v R m T - N * maynardHitIntegralMain A B W R m| ≤
+        N * (ε * Real.log R ^ (Fintype.card ι + 1)) := by
+  obtain ⟨q, hq, hrate⟩ := maynard_hit_integral_rate (ι := ι) ha
+  let l (R : ℕ) := Real.log (R : ℝ)
+  let H (R : ℕ) := ⌈l R⌉₊
+  have hl : Filter.Tendsto l Filter.atTop Filter.atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hH : Filter.Tendsto H Filter.atTop Filter.atTop := Filter.tendsto_atTop.2 fun n ↦
+    (hl.eventually_ge_atTop (n : ℝ)).mono fun R hR ↦
+      Nat.cast_le.mp (hR.trans (Nat.le_ceil (l R)))
+  have hlim : Filter.Tendsto (fun x : ℝ ↦ Real.log x ^ (6 : ℕ) / x) Filter.atTop (nhds 0) := by
+    have h := (isLittleO_log_rpow_rpow_atTop (6 : ℝ)
+      (show (0 : ℝ) < 1 from zero_lt_one)).tendsto_div_nhds_zero
+    simpa only [Real.rpow_one, Real.rpow_ofNat] using h
+  have hlim' := (hlim.const_mul (2 * q)).comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hH)
+  have heps : (2 * q) * 0 < ε := by rwa [mul_zero]
+  have hsmall := hlim'.eventually (eventually_lt_nhds heps)
+  filter_upwards [hrate, hsmall, hl.eventually_ge_atTop 1] with R hrate hsmall hlR
+  intro A B W v m T hAB hv hW hD hQ N
+  let r := Real.log (H R)
+  have hℓ₀ : 0 < l R := zero_lt_one.trans_le hlR
+  have hH₀ : 0 < (H R : ℝ) := (lt_of_lt_of_le hℓ₀ (Nat.le_ceil (l R)))
+  have hH' : (H R : ℝ) ≤ 2 * l R := by
+    have h := Nat.ceil_lt_add_one hℓ₀.le
+    linarith only [h, hlR]
+  have ht : 1 / l R ≤ 2 / (H R : ℝ) := (div_le_div_iff₀ hℓ₀ hH₀).mpr
+    (by simpa only [one_mul] using hH')
+  have hs : q * r ^ 6 / l R ≤ ε := by
+    calc
+      _ = (q * r ^ 6) * (1 / l R) := (mul_one_div _ _).symm
+      _ ≤ (q * r ^ 6) * (2 / (H R : ℝ)) :=
+        mul_le_mul_of_nonneg_left ht (mul_nonneg hq (pow_nonneg (Real.log_natCast_nonneg _) _))
+      _ = (2 * q) * (r ^ 6 / (H R : ℝ)) := by ring
+      _ ≤ _ := hsmall.le
+  exact (hrate A B W v m T hAB hv hW hD hQ).trans
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hs (pow_nonneg hℓ₀.le _))
+      (mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)))
 
 end PseudoPrime.AnalyticNumberTheory.AGP
