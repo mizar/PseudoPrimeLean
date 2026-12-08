@@ -213,28 +213,27 @@ private theorem inv_log_le_two {t : ℝ} (ht : 2 ≤ t) : (Real.log t)⁻¹ ≤ 
 /-- The norm of the kernel-weighted theta error integral on a subinterval is bounded
 by the absolute error integral on the common interval `[2,X]`. -/
 private theorem weighted_error_integral_le {u v X : ℝ}
-    (hu : 2 ≤ u) (huv : u ≤ v) (hv : v ≤ X) (q a : ℕ) :
-    |∫ t in u..v, logKernel t * (thetaInProgressionReal t q a - t / (q.totient : ℝ))| ≤
-      ∫ t in 2..X, |logKernel t * (thetaInProgressionReal t q a - t / (q.totient : ℝ))| := by
+    (hu : 2 ≤ u) (huv : u ≤ v) (hv : v ≤ X) (e : ℝ → ℝ)
+    (hi : IntervalIntegrable (fun t ↦ logKernel t * e t) MeasureTheory.volume 2 X) :
+    |∫ t in u..v, logKernel t * e t| ≤ ∫ t in 2..X, |logKernel t * e t| := by
   simpa only [Real.norm_eq_abs] using
     (intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume)
-      (f := fun t ↦ logKernel t * (thetaInProgressionReal t q a - t / (q.totient : ℝ))) huv).trans
+      (f := fun t ↦ logKernel t * e t) huv).trans
       (intervalIntegral.integral_mono_interval hu huv hv
         (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
-        (kernel_error_integrable le_rfl (hu.trans (huv.trans hv)) q a).norm)
+        hi.norm)
 
 /-- Bound one unweighted error by the two absolute theta endpoint errors and the
 common positive integral with the triangle inequality. -/
-private theorem prime_count_interval_error_le {u v X : ℝ}
-    (hu : 2 ≤ u) (huv : u ≤ v) (hv : v ≤ X) (q a : ℕ) :
-    |(primeCountInProgression ⌊v⌋₊ q a : ℝ) - (primeCountInProgression ⌊u⌋₊ q a : ℝ) -
-        (∫ t in u..v, (Real.log t)⁻¹) / (q.totient : ℝ)| ≤
-      2 * |thetaInProgressionReal v q a - v / (q.totient : ℝ)| +
-      2 * |thetaInProgressionReal u q a - u / (q.totient : ℝ)| +
-        ∫ t in 2..X, |logKernel t * (thetaInProgressionReal t q a - t / (q.totient : ℝ))| := by
-  rw [prime_count_interval_error_eq hu huv]
+private theorem prime_count_interval_error_le {u v X d : ℝ}
+    (hu : 2 ≤ u) (huv : u ≤ v) (hv : v ≤ X) (e : ℝ → ℝ)
+    (hi : IntervalIntegrable (fun t ↦ logKernel t * e t) MeasureTheory.volume 2 X)
+    (hd : d = (Real.log v)⁻¹ * e v - (Real.log u)⁻¹ * e u +
+      ∫ t in u..v, logKernel t * e t) :
+    |d| ≤ 2 * |e v| + 2 * |e u| + ∫ t in 2..X, |logKernel t * e t| := by
+  rw [hd]
   refine (abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans ?_)
-    (weighted_error_integral_le hu huv hv q a))
+    (weighted_error_integral_le hu huv hv e hi))
   rw [abs_mul, abs_mul,
     abs_of_nonneg (inv_nonneg.mpr (Real.log_nonneg ((by norm_num only :
       (1 : ℝ) ≤ 2).trans (hu.trans huv)))),
@@ -246,18 +245,17 @@ private theorem prime_count_interval_error_le {u v X : ℝ}
 The two endpoint sums and the integral over the common interval each cost at most twice
 the theta bound. -/
 private theorem prime_interval_mean_le {S : Finset ℕ} {X B : ℝ} (hX : 2 ≤ X) (hB : 0 ≤ B)
-    (u v : ℕ → ℝ) (a : ℕ → ℕ)
+    (u v F : ℕ → ℝ) (E : ℕ → ℝ → ℝ)
     (h : ∀ q ∈ S, 2 ≤ u q ∧ u q ≤ v q ∧ v q ≤ X)
+    (hi : ∀ q, IntervalIntegrable (fun t ↦ logKernel t * E q t) MeasureTheory.volume 2 X)
+    (hF : ∀ q ∈ S, F q = (Real.log (v q))⁻¹ * E q (v q) -
+      (Real.log (u q))⁻¹ * E q (u q) + ∫ t in u q..v q, logKernel t * E q t)
     (hθ : ∀ y : ℕ → ℝ, (∀ q ∈ S, 2 ≤ y q ∧ y q ≤ X) →
-      (∑ q ∈ S, |thetaInProgressionReal (y q) q (a q) - y q / (q.totient : ℝ)|) ≤ B) :
-    (∑ q ∈ S,
-      |(primeCountInProgression ⌊v q⌋₊ q (a q) : ℝ) -
-        (primeCountInProgression ⌊u q⌋₊ q (a q) : ℝ) -
-          (∫ t in u q..v q, (Real.log t)⁻¹) / (q.totient : ℝ)|) ≤ 6 * B := by
-  let E (q : ℕ) (t : ℝ) := thetaInProgressionReal t q (a q) - t / (q.totient : ℝ)
+      (∑ q ∈ S, |E q (y q)|) ≤ B) :
+    (∑ q ∈ S, |F q|) ≤ 6 * B := by
   let W (q : ℕ) (t : ℝ) := |logKernel t * E q t|
   have hW (q : ℕ) : IntervalIntegrable (W q) MeasureTheory.volume 2 X := by
-    simpa only [W, E, Real.norm_eq_abs] using (kernel_error_integrable le_rfl hX q (a q)).norm
+    simpa only [W, Real.norm_eq_abs] using (hi q).norm
   have hmass : (∑ q ∈ S, ∫ t in 2..X, W q t) ≤ 2 * B := by
     rw [← intervalIntegral.integral_finsetSum (fun q _ ↦ hW q)]
     have hi : IntervalIntegrable (fun t ↦ ∑ q ∈ S, W q t) MeasureTheory.volume 2 X := by
@@ -282,7 +280,7 @@ private theorem prime_interval_mean_le {S : Finset ℕ} {X B : ℝ} (hX : 2 ≤ 
   calc
     _ ≤ ∑ q ∈ S, (2 * |E q (v q)| + 2 * |E q (u q)| + ∫ t in 2..X, W q t) :=
       Finset.sum_le_sum fun q hq ↦ prime_count_interval_error_le
-        (h q hq).1 (h q hq).2.1 (h q hq).2.2 q (a q)
+        (h q hq).1 (h q hq).2.1 (h q hq).2.2 (E q) (hi q) (hF q hq)
     _ ≤ _ := by
       simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
       exact (add_le_add (add_le_add (mul_le_mul_of_nonneg_left hv (by norm_num only))
@@ -312,8 +310,11 @@ public theorem larsen_prime_interval_distribution (n : ℕ) :
   intro X ⟨hθX, hX⟩ T E Q S hQ hS u v a h
   have hB : 0 ≤ C * (X : ℝ) / Real.log X ^ n :=
     div_nonneg (mul_nonneg hC (Nat.cast_nonneg _)) (pow_nonneg (Real.log_natCast_nonneg _) _)
-  refine (prime_interval_mean_le (by exact_mod_cast hX) hB u v a
-    (fun q hq ↦ ⟨(h q hq).1, (h q hq).2.1, (h q hq).2.2.1⟩) (fun y hy ↦
+  refine (prime_interval_mean_le (by exact_mod_cast hX) hB u v _
+    (fun q t ↦ thetaInProgressionReal t q (a q) - t / (q.totient : ℝ))
+    (fun q hq ↦ ⟨(h q hq).1, (h q hq).2.1, (h q hq).2.2.1⟩)
+    (fun q ↦ kernel_error_integrable le_rfl (by exact_mod_cast hX) q (a q))
+    (fun q hq ↦ prime_count_interval_error_eq (h q hq).1 (h q hq).2.1 q (a q)) (fun y hy ↦
       hθX S hQ hS y a (fun q hq ↦ ⟨⟨(by norm_num only : (1 : ℝ) ≤ 2).trans (hy q hq).1,
         (hy q hq).2⟩, (h q hq).2.2.2⟩))).trans_eq ?_
   ring
@@ -395,6 +396,112 @@ public theorem larsen_affine_prime_distribution (n : ℕ) :
                 ((A * d).totient : ℝ)|) ≤ C * (X : ℝ) / Real.log X ^ n := by
   obtain ⟨C, hC, h⟩ := larsen_prime_interval_distribution n
   refine ⟨C, hC, h.mono ?_⟩
+  intro X hX T E A B L U Q D hA hLU hL hU hQ hD r hr
+  let S := D.image (fun d ↦ A * d)
+  let a (q : ℕ) := A * r (q / A) + B
+  have hS (q : ℕ) (hq : q ∈ S) : 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q := by
+    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hq
+    exact ⟨Nat.mul_pos hA (hD d hd).1, (hD d hd).2⟩
+  have ha (q : ℕ) (hq : q ∈ S) : (a q).Coprime q := by
+    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hq
+    dsimp only [a]
+    rw [Nat.mul_div_cancel_left _ hA]
+    exact hr d hd
+  have hθ := hX S hQ hS (fun _ ↦ (A * L + B : ℕ)) (fun _ ↦ (A * U + B : ℕ)) a
+    (fun q hq ↦ ⟨by exact_mod_cast hL,
+      Nat.cast_le.mpr (Nat.add_le_add_right (Nat.mul_le_mul_left A hLU) B),
+      Nat.cast_le.mpr hU, ha q hq⟩)
+  dsimp only [S] at hθ
+  rw [Finset.sum_image (fun _ _ _ _ h ↦ Nat.eq_of_mul_eq_mul_left hA h)] at hθ
+  simp only [Nat.floor_natCast, a, Nat.mul_div_cancel_left _ hA] at hθ
+  refine (le_of_eq (Finset.sum_congr rfl fun d _ ↦ ?_)).trans hθ
+  rw [affine_prime_interval_count_eq hA hLU]
+
+/-- Subtract the actual prime count at modulus one from the progression count,
+with totient normalization. Abel summation expresses the difference using the
+theta error centered at the same modulus-one reference. -/
+public theorem prime_count_relative_error_eq {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (q a : ℕ) :
+    (primeCountInProgression ⌊v⌋₊ q a : ℝ) - (primeCountInProgression ⌊u⌋₊ q a : ℝ) -
+      ((primeCountInProgression ⌊v⌋₊ 1 0 : ℝ) - (primeCountInProgression ⌊u⌋₊ 1 0 : ℝ)) /
+        (q.totient : ℝ) =
+      (Real.log v)⁻¹ * (thetaInProgressionReal v q a -
+        thetaInProgressionReal v 1 0 / (q.totient : ℝ)) -
+      (Real.log u)⁻¹ * (thetaInProgressionReal u q a -
+        thetaInProgressionReal u 1 0 / (q.totient : ℝ)) +
+        ∫ t in u..v, logKernel t * (thetaInProgressionReal t q a -
+          thetaInProgressionReal t 1 0 / (q.totient : ℝ)) := by
+  rw [count_abel hu huv q a, count_abel hu huv 1 0]
+  simp only [mul_sub, ← mul_div_assoc]
+  rw [intervalIntegral.integral_sub (theta_kernel_integrable hu huv q a)
+    ((theta_kernel_integrable hu huv 1 0).div_const _), intervalIntegral.integral_div]
+  ring
+
+/-- Bound the total interval count error relative to the actual prime counts
+divided by the totients. Keep the exponential nonprincipal saving and the Euler-factor
+and prime-power corrections at the ambient modulus cap. The intervals and reduced
+residues may vary by modulus. -/
+public theorem larsen_prime_interval_relative_mean :
+    ∀ᶠ X : ℕ in Filter.atTop,
+      let T := larsenPageCutoff (X : ℝ)
+      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
+        (1 - (1 / 65536 : ℝ) / Real.log T)
+      ∀ {Q : ℕ} (S : Finset ℕ),
+        (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
+        (∀ q ∈ S, 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
+        ∀ (u v : ℕ → ℝ) (a : ℕ → ℕ),
+          (∀ q ∈ S, 2 ≤ u q ∧ u q ≤ v q ∧ v q ≤ X ∧ (a q).Coprime q) →
+          (∑ q ∈ S, |(primeCountInProgression ⌊v q⌋₊ q (a q) : ℝ) -
+            (primeCountInProgression ⌊u q⌋₊ q (a q) : ℝ) -
+              ((primeCountInProgression ⌊v q⌋₊ 1 0 : ℝ) -
+                (primeCountInProgression ⌊u q⌋₊ 1 0 : ℝ)) / (q.totient : ℝ)|) ≤
+            6 * ((Q : ℝ) ^ 2 * Real.log X + 36 * (Q : ℝ) * Real.sqrt X +
+              4 * (1 + Real.log Q) * ((X : ℝ) * Real.exp (-(1 / 4194304 : ℝ) *
+                Real.sqrt (Real.log X)))) := by
+  refine (larsen_theta_relative_mean.and (Filter.eventually_ge_atTop (2 : ℕ))).mono ?_
+  intro X ⟨hθ, hX⟩ T E Q S hQ hS u v a h
+  have hreal : (2 : ℝ) ≤ X := by exact_mod_cast hX
+  have hB : 0 ≤ (Q : ℝ) ^ 2 * Real.log X + 36 * (Q : ℝ) * Real.sqrt X +
+      4 * (1 + Real.log Q) * ((X : ℝ) * Real.exp (-(1 / 4194304 : ℝ) *
+        Real.sqrt (Real.log X))) :=
+    add_nonneg (add_nonneg (mul_nonneg (sq_nonneg _) (Real.log_natCast_nonneg _))
+      (mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) (Real.sqrt_nonneg _)))
+      (mul_nonneg (mul_nonneg (by norm_num only)
+        (add_nonneg zero_le_one (Real.log_natCast_nonneg _)))
+        (mul_nonneg (Nat.cast_nonneg _) (Real.exp_pos _).le))
+  refine prime_interval_mean_le hreal hB u v _
+    (fun q t ↦ thetaInProgressionReal t q (a q) -
+      thetaInProgressionReal t 1 0 / (q.totient : ℝ))
+    (fun q hq ↦ ⟨(h q hq).1, (h q hq).2.1, (h q hq).2.2.1⟩) ?_
+    (fun q hq ↦ prime_count_relative_error_eq (h q hq).1 (h q hq).2.1 q (a q)) ?_
+  · intro q
+    simp only [mul_sub, ← mul_div_assoc]
+    exact (theta_kernel_integrable le_rfl hreal q (a q)).sub
+      ((theta_kernel_integrable le_rfl hreal 1 0).div_const _)
+  · exact fun y hy ↦ hθ S hQ hS y a (fun q hq ↦
+      ⟨⟨(by norm_num only : (1 : ℝ) ≤ 2).trans (hy q hq).1, (hy q hq).2⟩, (h q hq).2.2.2⟩)
+
+/-- Average the relative errors of prime values of a positive-slope affine form.
+Reindex the parameter moduli `d` by `A*d`. The reference is the actual prime count
+between the affine endpoints divided by the totient of the ambient modulus.
+The exceptions and the exponential nonprincipal rate are preserved. -/
+public theorem larsen_affine_prime_relative_mean :
+    ∀ᶠ X : ℕ in Filter.atTop,
+      let T := larsenPageCutoff (X : ℝ)
+      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
+        (1 - (1 / 65536 : ℝ) / Real.log T)
+      ∀ {A B L U Q : ℕ} (D : Finset ℕ),
+        0 < A → L ≤ U → 2 ≤ A * L + B → A * U + B ≤ X →
+        (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
+        (∀ d ∈ D, 0 < d ∧ A * d ≤ Q ∧ ∀ e ∈ E, ¬e ∣ A * d) →
+        ∀ r : ℕ → ℕ, (∀ d ∈ D, (A * r d + B).Coprime (A * d)) →
+          (∑ d ∈ D, |(((Finset.Ioc L U).filter
+            (fun t ↦ (A * t + B).Prime ∧ t % d = r d % d)).card : ℝ) -
+              ((primeCountInProgression (A * U + B) 1 0 : ℝ) -
+                (primeCountInProgression (A * L + B) 1 0 : ℝ)) / ((A * d).totient : ℝ)|) ≤
+            6 * ((Q : ℝ) ^ 2 * Real.log X + 36 * (Q : ℝ) * Real.sqrt X +
+              4 * (1 + Real.log Q) * ((X : ℝ) * Real.exp (-(1 / 4194304 : ℝ) *
+                Real.sqrt (Real.log X)))) := by
+  refine larsen_prime_interval_relative_mean.mono ?_
   intro X hX T E A B L U Q D hA hLU hL hU hQ hD r hr
   let S := D.image (fun d ↦ A * d)
   let a (q : ℕ) := A * r (q / A) + B

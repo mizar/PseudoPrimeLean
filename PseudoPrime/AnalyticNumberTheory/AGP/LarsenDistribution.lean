@@ -16,16 +16,6 @@ import PseudoPrime.Analysis.LogarithmicPowerAbsorption
 
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
-/-- The conductor-one principal character evaluates to one at every integer,
-so its unweighted Mangoldt sum is the ordinary Chebyshev sum. -/
-private theorem principal_mangoldt_eq_psi (y : ℝ) :
-    Arithmetic.characterMangoldtSum y (1 : DirichletCharacter ℂ 1) = (Chebyshev.psi y : ℂ) := by
-  rw [Arithmetic.characterMangoldtSum, Arithmetic.psi_eq_positive_sum, Complex.ofReal_sum]
-  apply Finset.sum_congr rfl
-  intro m _
-  have h : (m : ZMod 1) = 1 := Subsingleton.elim _ _
-  rw [h, map_one, mul_one]
-
 /-- Absorb the exponential saving of the nonprincipal progression mean into any
 fixed inverse logarithmic power, including the reciprocal-totient factor. -/
 private theorem eventually_nonprincipal_le_log_power (n : ℕ) :
@@ -135,7 +125,7 @@ public theorem larsen_psi_distribution_log_power (n : ℕ) :
     calc
       _ ≤ ∑ q ∈ S, A * (1 / (q.totient : ℝ)) := by
         refine Finset.sum_le_sum fun q hq ↦ ?_
-        rw [principal_mangoldt_eq_psi, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+        rw [mangoldt_one_level_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
           mul_one_div]
         exact div_le_div_of_nonneg_right (hψ (y q) (hy q hq).1.1 (hy q hq).1.2) (Nat.cast_nonneg _)
       _ ≤ A * (8 * Real.log x) := by
