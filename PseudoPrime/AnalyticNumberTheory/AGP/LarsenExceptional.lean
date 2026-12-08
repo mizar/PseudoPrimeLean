@@ -76,4 +76,27 @@ public theorem larsen_real_exception_eventually :
   exact ((larsen_exception_selection_eventually (c := 1 / 256) (by norm_num only)).and
     DirichletLFunction.LogFreeDensity.real_ledger_le_one).mono fun _ h ↦ h.1 0 h.2
 
+/-- In the box of width and half-height `1 / (256 log T)` at one,
+the same prime selection as at height zero excludes the exceptional
+conductors from all divisors of retained slopes. The filtered ledger
+equals the real ledger for sufficiently large cutoff `T`. -/
+public theorem larsen_near_exception_eventually :
+    ∀ᶠ T : ℕ in Filter.atTop,
+      let σ := 1 - (1 / 256 : ℝ) / Real.log T
+      let δ := (1 / 256 : ℝ) / Real.log T
+      let E := ((DirichletLFunction.LogFreeDensity.occurrenceLedger T σ 1).filter
+        (fun o ↦ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ δ)).image
+          (fun o ↦ o.1.val + 1)
+      ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
+      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
+          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
+            ∀ e ∈ E, ¬ e ∣ m := by
+  refine (larsen_real_exception_eventually.and
+    DirichletLFunction.LogFreeDensity.near_ledger_eq_real).mono ?_
+  intro T ⟨hreal, hnear⟩
+  dsimp only at hnear ⊢
+  rw [hnear]
+  exact hreal
+
 end PseudoPrime.AnalyticNumberTheory.AGP
