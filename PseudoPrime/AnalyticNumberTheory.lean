@@ -113,6 +113,8 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenHalfScale
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenMangoldt
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenConductorMean
 public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionPrimitiveMean
+public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressionMean
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalTotientMean
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmallConductor
 public import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionNine
 public import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionElevenFour
