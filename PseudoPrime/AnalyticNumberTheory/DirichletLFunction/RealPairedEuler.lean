@@ -70,6 +70,42 @@ theorem neg_real_logDeriv_pair_nonneg {q : ℕ} [NeZero q] (χ : DirichletCharac
   rw [neg_real_logDeriv_pair_eq_euler χ hσ]
   exact tsum_nonneg (realPairedEulerTerm_nonneg χ σ)
 
+/-- For two characters at the same level, one of them real-valued, combine the
+logarithmic derivatives of zeta, the two characters, and their product.
+The negative real sum is nonnegative to the right of one because each Euler
+coefficient contains the product of the two nonnegative factors
+`1 + Re(χ(m))` and `1 + Re(ψ(m))`. This is the Euler comparison for two
+candidate exceptional characters at a common level. -/
+theorem neg_real_logDeriv_four_nonneg {q : ℕ} [NeZero q]
+    (χ ψ : DirichletCharacter ℂ q) (hψ : ∀ m : ℕ, (ψ m).im = 0) {σ : ℝ} (hσ : 1 < σ) :
+    0 ≤ -(logDeriv riemannZeta (σ : ℂ)).re - (logDeriv χ.LFunction (σ : ℂ)).re -
+      (logDeriv ψ.LFunction (σ : ℂ)).re - (logDeriv (χ * ψ).LFunction (σ : ℂ)).re := by
+  let a : ℕ → ℝ := fun m ↦ ArithmeticFunction.vonMangoldt m / (m : ℝ) ^ σ
+  let b (φ : DirichletCharacter ℂ q) : ℕ → ℝ :=
+    fun m ↦ (φ m).re * ArithmeticFunction.vonMangoldt m / (m : ℝ) ^ σ
+  have ha : Summable a := Arithmetic.summable_vonMangoldt_div_rpow hσ
+  have hb (φ : DirichletCharacter ℂ q) : Summable (b φ) := summable_real_twistedMangoldt φ hσ
+  have h (m : ℕ) :
+      a m + b χ m + b ψ m + b (χ * ψ) m = (1 + (χ m).re) * (1 + (ψ m).re) * a m := by
+    dsimp only [a, b]
+    rw [MulChar.mul_apply, Complex.mul_re, hψ m, mul_zero, sub_zero]
+    ring
+  have h1 (φ : DirichletCharacter ℂ q) (m : ℕ) : 0 ≤ 1 + (φ m).re := by
+    have ht := (abs_le.mp ((Complex.abs_re_le_norm (φ m)).trans (φ.norm_le_one m))).1
+    linarith only [ht]
+  have heuler : 0 ≤ ∑' m, (a m + b χ m + b ψ m + b (χ * ψ) m) :=
+    tsum_nonneg fun m ↦ (h m).symm ▸
+      (mul_nonneg (mul_nonneg (h1 χ m) (h1 ψ m))
+        (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
+  rw [← DirichletCharacter.LFunction_modOne_eq (χ := 1), re_logDeriv_eq_signed_Mangoldt_tsum _ hσ,
+    re_logDeriv_eq_signed_Mangoldt_tsum χ hσ, re_logDeriv_eq_signed_Mangoldt_tsum ψ hσ,
+    re_logDeriv_eq_signed_Mangoldt_tsum (χ * ψ) hσ]
+  simp only [MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), Complex.one_re, one_mul,
+    neg_neg, sub_neg_eq_add]
+  rw [← ha.tsum_add (hb χ), ← (ha.add (hb χ)).tsum_add (hb ψ),
+    ← ((ha.add (hb χ)).add (hb ψ)).tsum_add (hb (χ * ψ))]
+  exact heuler
+
 /-- At σ>1 the paired Euler sum is exactly the double prime-power sum
 with coefficient log(p)(1+Re(χ(p)^(k+1))). Mangoldt vanishes outside prime
 powers, and absolute convergence justifies the unique prime-power reindexing. -/

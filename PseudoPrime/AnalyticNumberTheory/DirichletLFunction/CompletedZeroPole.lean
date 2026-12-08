@@ -12,7 +12,7 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ZeroCounting
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.RealCharacterTrig
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorVerticalGrowth
 
-/-! # Lower bounds from one completed zero -/
+/-! # Lower bounds from completed zeros -/
 
 public section
 
@@ -23,14 +23,14 @@ private theorem re_recip_nonneg {z : ℂ} (hz : 0 ≤ z.re) : 0 ≤ (1 / z).re :
   rw [one_div, Complex.inv_re]
   exact div_nonneg hz (Complex.normSq_nonneg z)
 
-/-- At the ordinate of a completed zero, the real logarithmic derivative
-relative to the center `-1` dominates the reciprocal of the real-part gap.
-Both real kernels of the centered Hadamard expansion are nonnegative. Retain
-the specified zero with multiplicity at least one. -/
-theorem completed_zero_pole_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {s ρ : ℂ} (hs : 1 < s.re)
-    (hρ : χ.completedLFunction ρ = 0) (ht : s.im = ρ.im) :
-    1 / (s.re - ρ.re) ≤
+/-- For a primitive nonprincipal character and a point to the right of one,
+retain a finite set of completed zeros with their analytic multiplicities.
+The sum of their real reciprocal kernels is bounded by the centered logarithmic
+derivative because every omitted term and every centering kernel is nonnegative. -/
+theorem completed_zero_poles_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {s : ℂ} (hs : 1 < s.re)
+    (S : Finset ℂ) (hS : ∀ ρ ∈ S, χ.completedLFunction ρ = 0) :
+    (∑ ρ ∈ S, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * (1 / (s - ρ)).re) ≤
       (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re := by
   let D := MeromorphicOn.divisor χ.completedLFunction Set.univ
   let f : ℂ → ℂ := fun z ↦ (D z : ℂ) * (1 / (s - z) + 1 / (1 + z))
@@ -40,7 +40,7 @@ theorem completed_zero_pole_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichl
     rw [show (D z : ℂ) = ((D z : ℝ) : ℂ) from (Complex.ofReal_intCast _).symm,
       Complex.re_ofReal_mul, Complex.add_re]
   have hkern {z : ℂ} (hz : χ.completedLFunction z = 0) :
-    0 ≤ (1 / (s - z)).re ∧ 0 ≤ (1 / (1 + z)).re := by
+      0 ≤ (1 / (s - z)).re ∧ 0 ≤ (1 / (1 + z)).re := by
     constructor
     · apply re_recip_nonneg
       rw [Complex.sub_re]
@@ -54,25 +54,48 @@ theorem completed_zero_pole_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichl
     · have h := hkern (completed_zero_of_divisor_ne_zero hne hz)
       rw [hre, completed_divisor_eq_orderNat hne z, Int.cast_natCast]
       exact mul_nonneg (Nat.cast_nonneg _) (add_nonneg h.1 h.2)
-  have hρD : (1 : ℝ) ≤ (D ρ : ℝ) := by
-    rw [completed_divisor_eq_orderNat hne ρ, Int.cast_natCast]
+  have hterm (ρ : ℂ) (hρ : ρ ∈ S) :
+      (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * (1 / (s - ρ)).re ≤ (f ρ).re := by
+    rw [hre, completed_divisor_eq_orderNat hne ρ, Int.cast_natCast]
+    exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (hkern (hS ρ hρ)).2) (Nat.cast_nonneg _)
+  rw [completedLogDeriv_genus_eq_neg_one hq hp hne hinv hs, Complex.re_tsum hf]
+  exact (Finset.sum_le_sum hterm).trans
+    ((Complex.reCLM.summable hf).sum_le_tsum S fun z _ ↦ hnonneg z)
+
+/-- At the ordinate of a zero, the real reciprocal kernel is the reciprocal
+of the real-part gap. -/
+private theorem re_zero_pole_eq {s ρ : ℂ} (ht : s.im = ρ.im) :
+    (1 / (s - ρ)).re = 1 / (s.re - ρ.re) := by
+  have hdiff : s - ρ = ((s.re - ρ.re : ℝ) : ℂ) :=
+    Complex.ext (Complex.sub_re ..) (by rw [Complex.sub_im, Complex.ofReal_im, ht, sub_self])
+  rw [hdiff, ← Complex.ofReal_one, ← Complex.ofReal_div, Complex.ofReal_re]
+
+/-- A zero contributes at least once to its multiplicity-weighted reciprocal
+when the testing point lies to the right of one. -/
+private theorem zero_pole_le_weighted {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hne : χ ≠ 1) {s ρ : ℂ} (hs : 1 < s.re) (hρ : χ.completedLFunction ρ = 0) :
+    1 / (s.re - ρ.re) ≤
+      (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * (1 / (s.re - ρ.re)) := by
+  have horder : (1 : ℝ) ≤ (analyticOrderNatAt χ.completedLFunction ρ : ℝ) := by
     exact_mod_cast (completed_zero_orderNat_pos χ hne hρ)
-  have hdiff : s - ρ = ((s.re - ρ.re : ℝ) : ℂ) := by
-    apply Complex.ext
-    · rw [Complex.sub_re, Complex.ofReal_re]
-    · rw [Complex.sub_im, Complex.ofReal_im, ht, sub_self]
-  have hterm : 1 / (s.re - ρ.re) ≤ (f ρ).re := by
-    rw [hre]
-    have hk := hkern hρ
-    have hle := mul_le_mul hρD (le_add_of_nonneg_right hk.2) hk.1 (zero_le_one.trans hρD)
-    have he : (1 / (s - ρ)).re = 1 / (s.re - ρ.re) := by
-      rw [hdiff, ← Complex.ofReal_one, ← Complex.ofReal_div, Complex.ofReal_re]
-    rw [← he]
-    simpa only [one_mul] using hle
-  have hsum := (Complex.reCLM.summable hf).sum_le_tsum {ρ} (fun z _ ↦ hnonneg z)
-  rw [Finset.sum_singleton] at hsum
-  rw [completedLogDeriv_genus_eq_neg_one hq hp hne hinv hs]
-  exact hterm.trans (hsum.trans_eq (Complex.re_tsum hf).symm)
+  exact le_mul_of_one_le_left
+    (one_div_nonneg.mpr (sub_nonneg.mpr
+      ((completedLFunction_zero_re_lt_one hne hρ).le.trans hs.le)))
+    horder
+
+/-- At the ordinate of a completed zero, the real logarithmic derivative
+relative to the center `-1` dominates the reciprocal of the real-part gap.
+Both real kernels of the centered Hadamard expansion are nonnegative. Retain
+the specified zero with multiplicity at least one. -/
+theorem completed_zero_pole_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {s ρ : ℂ} (hs : 1 < s.re)
+    (hρ : χ.completedLFunction ρ = 0) (ht : s.im = ρ.im) :
+    1 / (s.re - ρ.re) ≤
+      (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re := by
+  have h := completed_zero_poles_le hq hp hne hinv hs {ρ}
+    (fun z hz ↦ (Finset.mem_singleton.mp hz).symm ▸ hρ)
+  rw [Finset.sum_singleton, re_zero_pole_eq ht] at h
+  exact (zero_pole_le_weighted hne hs hρ).trans h
 
 /-- The logarithmic derivative at the Hadamard center `-1` is bounded
 by the inverse character's derivative at two and the conductor logarithm. -/
@@ -93,15 +116,16 @@ theorem completed_neg_one_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirich
     _ ≤ ‖Complex.log (q : ℂ)‖ + ‖logDeriv χ⁻¹.completedLFunction 2‖ := norm_add_le _ _
     _ ≤ _ := by linarith only [htwo, hnorm]
 
-/-- The ordinary logarithmic derivative at the ordinate of a completed zero
-dominates its reciprocal gap up to explicit center and gamma-factor errors. -/
-theorem ordinary_zero_pole_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {s ρ : ℂ} (hs : 1 < s.re) (h₂ : s.re ≤ 2)
-    (hρ : χ.completedLFunction ρ = 0) (ht : s.im = ρ.im) :
-    1 / (s.re - ρ.re) ≤
+/-- Transfer the multiplicity-weighted finite zero sum to the ordinary
+Dirichlet logarithmic derivative in the strip `1 < Re s ≤ 2`.
+The bound includes the Hadamard-center and gamma-factor errors. -/
+theorem ordinary_zero_poles_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {s : ℂ} (hs : 1 < s.re) (h₂ : s.re ≤ 2)
+    (S : Finset ℂ) (hS : ∀ ρ ∈ S, χ.completedLFunction ρ = 0) :
+    (∑ ρ ∈ S, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * (1 / (s - ρ)).re) ≤
       (logDeriv χ.LFunction s).re + (Real.log q + 4 + 109 * (Real.log 4 + 1)) +
         54 * (Real.log (2 * |s.im| + 2) + 1) := by
-  have hz := completed_zero_pole_le hq hp hne hinv hs hρ ht
+  have hz := completed_zero_poles_le hq hp hne hinv hs S hS
   have hc :=
     (Complex.re_le_norm (-logDeriv χ.completedLFunction (-1))).trans
       (by simpa only [norm_neg] using completed_neg_one_bound hq hp hne hinv)
@@ -112,6 +136,34 @@ theorem ordinary_zero_pole_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
   simp only [Complex.neg_re] at hc
   rw [Complex.sub_re] at hz
   linarith only [hz, hc, hg, hd]
+
+/-- When the selected zeros have the same ordinate as the testing point,
+the ordinary zero-sum bound uses their real-part gaps. It retains separate
+multiplicities even when more than one occurrence is at the same zero. -/
+theorem ordinary_zero_poles_at_ordinate {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1)
+    {s : ℂ} (hs : 1 < s.re) (h₂ : s.re ≤ 2) (S : Finset ℂ)
+    (hS : ∀ ρ ∈ S, χ.completedLFunction ρ = 0 ∧ s.im = ρ.im) :
+    (∑ ρ ∈ S, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * (1 / (s.re - ρ.re))) ≤
+      (logDeriv χ.LFunction s).re + (Real.log q + 4 + 109 * (Real.log 4 + 1)) +
+        54 * (Real.log (2 * |s.im| + 2) + 1) := by
+  calc
+    _ = ∑ ρ ∈ S, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * (1 / (s - ρ)).re :=
+      Finset.sum_congr rfl fun ρ hρ ↦ congrArg (_ * ·) (re_zero_pole_eq (hS ρ hρ).2).symm
+    _ ≤ _ := ordinary_zero_poles_le hq hp hne hinv hs h₂ S fun ρ hρ ↦ (hS ρ hρ).1
+
+/-- The ordinary logarithmic derivative at the ordinate of a completed zero
+dominates its reciprocal gap up to explicit center and gamma-factor errors. -/
+theorem ordinary_zero_pole_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {s ρ : ℂ} (hs : 1 < s.re) (h₂ : s.re ≤ 2)
+    (hρ : χ.completedLFunction ρ = 0) (ht : s.im = ρ.im) :
+    1 / (s.re - ρ.re) ≤
+      (logDeriv χ.LFunction s).re + (Real.log q + 4 + 109 * (Real.log 4 + 1)) +
+        54 * (Real.log (2 * |s.im| + 2) + 1) := by
+  have h := ordinary_zero_poles_at_ordinate hq hp hne hinv hs h₂ {ρ}
+    (fun z hz ↦ (Finset.mem_singleton.mp hz).symm ▸ ⟨hρ, ht⟩)
+  rw [Finset.sum_singleton] at h
+  exact (zero_pole_le_weighted hne hs hρ).trans h
 
 /-- For a real character, combine the selected zero pole with the
 three-four-one Euler inequality. Only zeta logarithmic derivatives and the
