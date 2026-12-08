@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
+import PseudoPrime.AnalyticNumberTheory.AGP.PrimeTupleSieveFinite
 
 /-! # The Larsen short-interval construction from a uniform five-prime sieve -/
 
@@ -82,5 +83,27 @@ public theorem larsen_mr_bounds_of_GRH_five
   have h := Nat.mem_primesLE.mp (Finset.mem_erase.mp (Finset.mem_erase.mp hq).2).2
   have hqκ := (Nat.le_floor_iff (mul_nonneg hκ.le (zero_le_one.trans hy))).mp h.1
   exact ⟨h.2, hqκ.trans (mul_le_of_le_one_left (zero_le_one.trans hy) hκ₁)⟩
+
+/-- Supply the Larsen block criterion from sieve moments for each usable
+residue. The first moment must have enough mass above four prime hits.
+Subtract a penalty for indices in the bad set. An upper bound for the
+weight on successful indices outside that set converts the remaining
+margin to the required number of parameters. -/
+public theorem larsen_five_sieve_of_moments {M U D R : ℕ} {ξ : ℝ} (hM : 0 < M)
+    (h : ∀ (block : Finset ℕ) (c : ℕ), block.card = M → (∀ b ∈ block, b ∣ D) →
+      c < 2 * D → Odd c → c.Coprime D →
+      (∀ b ∈ block, (2 * R * b * c + 1).Coprime D) →
+      let I := Finset.Ico U (2 * U)
+      let hits (t : ℕ) :=
+        (block.filter (fun b ↦ (AnalyticNumberTheory.AGP.larsenForm D R c b t).Prime)).card
+      ∃ (bad : Finset ℕ) (W : ℝ) (w : ℕ → ℝ), 0 < W ∧ (∀ t ∈ I, 0 ≤ w t) ∧
+        (∀ t ∈ I, t ∉ bad → 4 < hits t → w t ≤ W) ∧
+        (ξ * U / Real.log U ^ M) * ((M : ℝ) * W) + 4 * (∑ t ∈ I, w t) +
+          (M : ℝ) * (∑ t ∈ I with t ∈ bad, w t) ≤ ∑ t ∈ I, w t * hits t) :
+    LarsenFiveSieveAt M ξ U D R := by
+  intro block c hcard hdiv hc ho hcop hconst
+  obtain ⟨bad, W, w, hW, hw, hcap, hm⟩ := h block c hcard hdiv hc ho hcop hconst
+  exact AnalyticNumberTheory.AGP.five_count_of_penalized_moments _ _ w (· ∈ bad) hM hW hw
+    (fun _ _ ↦ (Finset.card_filter_le _ _).trans_eq hcard) hcap hm
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP

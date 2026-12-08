@@ -194,11 +194,13 @@ private theorem eventually_grh_sieve_budget (n : ℕ) :
       rw [← Real.rpow_add hY₀, show (7 / 8 : ℝ) + 1 / 8 = 1 by norm_num only, Real.rpow_one]
 
 /-- Convert the lower prime-count main term on a length-`A * Y`
-interval to the sieve scale using `φ(A) ≤ A` and `log X ≤ 2 log Y`. -/
+interval to the sieve scale after normalization by `φ(A)/A`.
+The slope in the interval length cancels the density normalization. -/
 private theorem grh_sieve_main_ge {u v X Y : ℝ} {A : ℕ} (hu : 2 ≤ u) (huv : u ≤ v)
     (hv : v ≤ X) (hY : 1 < Y) (hA : 0 < A) (hLen : v - u = A * Y)
     (hlog : Real.log X ≤ 2 * Real.log Y) :
-    Y / (2 * Real.log Y) ≤ (∫ t in u..v, (Real.log t)⁻¹) / (A.totient : ℝ) := by
+    Y / (2 * Real.log Y) ≤ (A.totient : ℝ) / (A : ℝ) *
+      ((∫ t in u..v, (Real.log t)⁻¹) / (A.totient : ℝ)) := by
   have hA₀ : (0 : ℝ) < A := Nat.cast_pos.mpr hA
   have hφ : (0 : ℝ) < A.totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr hA)
   have hlog₀ := Real.log_pos (one_lt_two.trans_le (hu.trans (huv.trans hv)))
@@ -208,18 +210,18 @@ private theorem grh_sieve_main_ge {u v X Y : ℝ} {A : ℕ} (hu : 2 ≤ u) (huv 
       exact div_le_div_of_nonneg_left (zero_lt_one.trans hY).le hlog₀ hlog
     _ = (v - u) / Real.log X / (A : ℝ) := by
       rw [hLen, mul_div_assoc, mul_comm (A : ℝ), mul_div_cancel_right₀ _ hA₀.ne']
-    _ ≤ (v - u) / Real.log X / (A.totient : ℝ) :=
-      div_le_div_of_nonneg_left (div_nonneg (sub_nonneg.mpr huv) hlog₀.le)
-        hφ (Nat.cast_le.mpr (Nat.totient_le A))
-    _ ≤ _ := div_le_div_of_nonneg_right hI hφ.le
+    _ ≤ (∫ t in u..v, (Real.log t)⁻¹) / (A : ℝ) :=
+      div_le_div_of_nonneg_right hI hA₀.le
+    _ = _ := by
+      rw [div_mul_div_comm, mul_comm (A : ℝ), mul_div_mul_left _ _ hφ.ne']
 
-/-- Under GRH, the primes of one primitive affine form on `[Y,2*Y)` number
-at least `Y / (4 * log Y)`, and the total normalized residue-class error
+/-- Under GRH, the prime count of one primitive affine form on `[Y,2*Y)`,
+normalized by `φ(A)/A`, is at least `Y / (4 * log Y)`. The total residue-class error
 for positive parameter moduli through `Y^(1/3)` is at most `Y / log Y ^ n`.
 The bounds hold uniformly for large `y` when `log Y ≥ y^s`, `s > 1`, and
 `log H ≤ C * y` bounds the slopes by `H`. Each chosen residue maps to a
 reduced class of its affine progression modulus. -/
-public theorem larsen_sieve_counts_of_GRH (hG : GRH.GeneralizedRiemannHypothesis)
+public theorem larsen_sieve_density_of_GRH (hG : GRH.GeneralizedRiemannHypothesis)
     (n : ℕ) {s C : ℝ} (hs : 1 < s) :
     ∀ᶠ y : ℝ in Filter.atTop, ∀ {Y H : ℕ}, 1 ≤ Y → 1 ≤ H →
       y ^ s ≤ Real.log Y → Real.log H ≤ C * y →
@@ -228,7 +230,7 @@ public theorem larsen_sieve_counts_of_GRH (hG : GRH.GeneralizedRiemannHypothesis
         (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ (Y : ℝ) ^ (1 / 3 : ℝ)) →
         ∀ r : ℕ → ℕ, (∀ d ∈ D, (A * r d + B).Coprime (A * d)) →
           let N : ℝ := (((Finset.Ico Y (2 * Y)).filter (fun t ↦ (A * t + B).Prime)).card : ℝ)
-          (Y : ℝ) / (4 * Real.log Y) ≤ N ∧
+          (Y : ℝ) / (4 * Real.log Y) ≤ ((A.totient : ℝ) / (A : ℝ)) * N ∧
             (∑ d ∈ D, |(((Finset.Ico Y (2 * Y)).filter
               (fun t ↦ (A * t + B).Prime ∧ t % d = r d % d)).card : ℝ) -
                 ((A.totient : ℝ) / ((A * d).totient : ℝ)) * N|) ≤ (Y : ℝ) / Real.log Y ^ n := by
@@ -313,6 +315,41 @@ public theorem larsen_sieve_counts_of_GRH (hG : GRH.GeneralizedRiemannHypothesis
       _ = _ := by ring
   have hmain' : (Y : ℝ) / (2 * Real.log Y) =
       2 * ((Y : ℝ) / (4 * Real.log Y)) := by ring
-  exact (show _ ≤ _ from by linarith only [hmain, hmain', hK']).trans haff.1
+  have hA₀ : (0 : ℝ) < A := Nat.cast_pos.mpr hA
+  have hw : 0 ≤ (A.totient : ℝ) / (A : ℝ) := div_nonneg (Nat.cast_nonneg _) hA₀.le
+  have hw₁ : (A.totient : ℝ) / (A : ℝ) ≤ 1 :=
+    (div_le_one₀ hA₀).mpr (Nat.cast_le.mpr (Nat.totient_le A))
+  have hE : 0 ≤ grhPrimeCountError X := by
+    exact mul_nonneg (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)) (sq_nonneg _)
+  have hsmall := (mul_le_of_le_one_left hE hw₁).trans hK'
+  have hlow := mul_le_mul_of_nonneg_left haff.1 hw
+  rw [mul_sub] at hlow
+  linarith only [hmain, hmain', hsmall, hlow]
+
+/-- Under GRH, the primes of one primitive affine form on `[Y,2*Y)` number
+at least `Y / (4 * log Y)`, and the total normalized residue-class error
+for positive parameter moduli through `Y^(1/3)` is at most `Y / log Y ^ n`.
+The bounds hold uniformly for large `y` when `log Y ≥ y^s`, `s > 1`, and
+`log H ≤ C * y` bounds the slopes by `H`. Each chosen residue maps to a
+reduced class of its affine progression modulus. -/
+public theorem larsen_sieve_counts_of_GRH (hG : GRH.GeneralizedRiemannHypothesis)
+    (n : ℕ) {s C : ℝ} (hs : 1 < s) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ {Y H : ℕ}, 1 ≤ Y → 1 ≤ H →
+      y ^ s ≤ Real.log Y → Real.log H ≤ C * y →
+      ∀ {A B : ℕ} (D : Finset ℕ),
+        0 < A → A ≤ H → B ≤ A → B.Coprime A →
+        (∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ (Y : ℝ) ^ (1 / 3 : ℝ)) →
+        ∀ r : ℕ → ℕ, (∀ d ∈ D, (A * r d + B).Coprime (A * d)) →
+          let N : ℝ := (((Finset.Ico Y (2 * Y)).filter (fun t ↦ (A * t + B).Prime)).card : ℝ)
+          (Y : ℝ) / (4 * Real.log Y) ≤ N ∧
+            (∑ d ∈ D, |(((Finset.Ico Y (2 * Y)).filter
+              (fun t ↦ (A * t + B).Prime ∧ t % d = r d % d)).card : ℝ) -
+                ((A.totient : ℝ) / ((A * d).totient : ℝ)) * N|) ≤ (Y : ℝ) / Real.log Y ^ n := by
+  filter_upwards [larsen_sieve_density_of_GRH hG n (C := C) hs]
+    with y h Y H hY hH hys hlogH A B D hA hAH hB hBA hD r hr
+  obtain ⟨hc, he⟩ := h hY hH hys hlogH D hA hAH hB hBA hD r hr
+  have hw : (A.totient : ℝ) / (A : ℝ) ≤ 1 :=
+    (div_le_one₀ (Nat.cast_pos.mpr hA)).mpr (Nat.cast_le.mpr (Nat.totient_le A))
+  exact ⟨hc.trans (mul_le_of_le_one_left (Nat.cast_nonneg _) hw), he⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP
