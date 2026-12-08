@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.ArithmeticFunction.Carmichael
+public import PseudoPrime.NumberTheory.QuadraticTwoPower
 import Mathlib.Algebra.GCDMonoid.FinsetLemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.NumberTheory.Chebyshev
@@ -440,5 +441,41 @@ theorem larsen_divisor_supply_eventually {κ η : ℝ} (hκ : 0 < κ) (hη : 0 <
       (hgap d hdB e heB hlt), ?_⟩
     rw [show C i = Classical.choose (hchoices i hi) from dite_eq_left hi]
     exact Classical.choose_spec (hchoices i hi)
+
+/-- Taking a subset of a finite prime set cannot increase its product,
+because the smaller product divides the positive larger product. -/
+private theorem prime_prod_mono {Q P : Finset ℕ} (hQ : Q ⊆ P)
+    (hP : ∀ p ∈ P, p.Prime) : Q.prod id ≤ P.prod id := by
+  exact Nat.le_of_dvd (Finset.prod_pos fun p hp ↦ (hP p hp).pos)
+    (Finset.prod_dvd_prod_of_subset Q P id hQ)
+
+/-- A retained divisor slope is bounded by the original two prime products.
+This allows the exceptional-character search height to be fixed before trimming. -/
+private theorem larsen_slope_le_before_trim {P S Q U : Finset ℕ} {d : ℕ} (hQ : Q ⊆ P)
+    (hU : U ⊆ S) (hP : ∀ p ∈ P, p.Prime) (hS : ∀ p ∈ S, p.Prime)
+    (hd : d ∣ Q.prod id) : 4 * (U.prod id) * (Q.prod id) * d ≤
+      4 * (S.prod id) * (P.prod id) ^ 2 := by
+  have hD := prime_prod_mono hQ hP
+  have hR := prime_prod_mono hU hS
+  have hdd := Nat.le_of_dvd (Finset.prod_pos fun p hp ↦ (hP p (hQ hp)).pos) hd
+  rw [pow_two, ← Nat.mul_assoc]
+  exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 4 hR) hD) (hdd.trans hD)
+
+/-- For a primitive quadratic character of conductor greater than eight,
+choose an odd prime divisor before trimming either auxiliary prime set.
+Every retained slope avoids the full conductor and is bounded by the
+untrimmed products. These are the avoidance and size conditions for the sieve. -/
+theorem larsen_slopes_avoid_conductor {e : ℕ} {χ : DirichletCharacter ℂ e}
+    (hχ : χ.IsQuadratic) (hp : χ.IsPrimitive) (he : 8 < e) {P S : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime) (hS : ∀ p ∈ S, p.Prime) :
+    ∃ j, j.Prime ∧ j ≠ 2 ∧ j ∣ e ∧
+      ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
+        (¬ e ∣ 4 * ((S.erase j).prod id) * (Q.prod id) * d) ∧
+          4 * ((S.erase j).prod id) * (Q.prod id) * d ≤ 4 * (S.prod id) * (P.prod id) ^ 2 := by
+  obtain ⟨j, hj, hj₂, hje⟩ := NumberTheory.quadratic_primitive_odd_prime hχ hp he
+  refine ⟨j, hj, hj₂, hje, fun Q hQ hjQ d hd ↦
+    ⟨fun h ↦ ?_, larsen_slope_le_before_trim hQ (Finset.erase_subset _ _) hP hS hd⟩⟩
+  exact larsen_slope_avoids_prime hj hj₂ (fun p hpQ ↦ hP p (hQ hpQ))
+    (fun p hpS ↦ hS p (Finset.mem_of_mem_erase hpS)) hjQ (Finset.notMem_erase _ _) hd (hje.trans h)
 
 end PseudoPrime.AnalyticNumberTheory.AGP
