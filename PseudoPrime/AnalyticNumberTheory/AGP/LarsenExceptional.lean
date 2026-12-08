@@ -9,6 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenPrimeSupply
 public import
   PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilySingleException
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Selecting the exceptional prime in the Larsen progression family -/
 
@@ -98,5 +99,49 @@ public theorem larsen_near_exception_eventually :
   dsimp only at hnear ⊢
   rw [hnear]
   exact hreal
+
+/-- At the common conductor and height cutoff `T), the proved Landau–Page
+count supplies the Larsen selection at threshold `1 - 1 / (65536 log T)`.
+The chosen prime excludes every exceptional conductor from all divisors
+of the retained slopes. -/
+public theorem larsen_page_exception_eventually :
+    ∀ᶠ T : ℕ in Filter.atTop,
+      let σ := 1 - (1 / 65536 : ℝ) / Real.log T
+      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T σ
+      ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
+      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
+          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
+            ∀ e ∈ E, ¬ e ∣ m := by
+  exact ((larsen_exception_selection_eventually (c := 1 / 65536) (by norm_num only)).and
+    DirichletLFunction.LogFreeDensity.page_ledger_le_one).mono fun T h ↦ h.1 T h.2
+
+/-- Fix the Larsen conductor and height cutoff `2 U dmax` using the two
+untrimmed prime products and sieve length `U`. For sufficiently large
+`U`, the cutoff is large enough for the Landau–Page selection uniformly
+over both prime sets, before either is changed by the selected prime. -/
+public theorem larsen_page_at_sieve_cutoff :
+    ∃ U₀ : ℕ, ∀ U ≥ U₀, ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
+      let dmax := 4 * (S.prod id) * (P.prod id) ^ 2
+      let T := 2 * U * dmax
+      let σ := 1 - (1 / 65536 : ℝ) / Real.log T
+      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T σ
+      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
+          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
+            ∀ e ∈ E, ¬ e ∣ m := by
+  obtain ⟨U₀, hU₀⟩ := Filter.eventually_atTop.mp larsen_page_exception_eventually
+  refine ⟨U₀, fun U hU P S hP hS ↦ ?_⟩
+  let dmax := 4 * (S.prod id) * (P.prod id) ^ 2
+  let T := 2 * U * dmax
+  have hP₀ : 0 < P.prod id := Finset.prod_pos fun p hp ↦ (hP p hp).pos
+  have hS₀ : 0 < S.prod id := Finset.prod_pos fun p hp ↦ (hS p hp).pos
+  have hd : 1 ≤ dmax :=
+    Nat.succ_le_of_lt (Nat.mul_pos (Nat.mul_pos (by decide) hS₀) (pow_pos hP₀ _))
+  have hUT : U ≤ T := by
+    calc
+      U = 1 * U * 1 := by rw [one_mul, mul_one]
+      _ ≤ T := Nat.mul_le_mul (Nat.mul_le_mul_right U (by decide : 1 ≤ 2)) hd
+  exact hU₀ T (hU.trans hUT) P S hP hS
 
 end PseudoPrime.AnalyticNumberTheory.AGP

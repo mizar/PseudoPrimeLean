@@ -9,6 +9,7 @@ module
 public import
   PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilyExceptionalConductors
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedLFunctionConj
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ComplexZeroRegion
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.RealZeroMultiplicity
 
 /-! # Real exceptional zeros from a single family occurrence -/
@@ -231,5 +232,32 @@ public theorem near_ledger_eq_real :
       (by simpa only [Nat.cast_zero, real_rect_left, real_rect_right] using hρ)
     exact Finset.mem_filter.mpr
       ⟨ledger_mem_of_coords i hn hp hz hlo hhi (him.trans (Nat.cast_nonneg 1)), him.trans hδ⟩
+
+/-- For sufficiently large cutoff `T`, the primitive family with levels at
+most `T` and ordinates of absolute value at most `T` has at most one zero
+occurrence to the right of the threshold `1 - 1 / (65536 log T)`,
+including multiplicity. The complex zero-free region places every such
+occurrence in the previously verified low-height box. -/
+public theorem page_ledger_le_one :
+    ∀ᶠ T : ℕ in Filter.atTop, (occurrenceLedger T (1 - (1 / 65536) / Real.log T) T).card ≤ 1 := by
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_no_high_near_zero, near_ledger_le_one,
+    hlog.eventually_ge_atTop 0] with T hhigh hnear hT
+  let σ := 1 - (1 / 65536 : ℝ) / Real.log T
+  let δ := (1 / 256 : ℝ) / Real.log T
+  have hσ : σ ≤ 1 := sub_le_self _ (div_nonneg (by norm_num only) hT)
+  have hσ' : 1 - δ ≤ σ := sub_le_sub_left
+    (div_le_div_of_nonneg_right (by norm_num only) hT) _
+  refine (Finset.card_le_card ?_).trans (hnear T)
+  intro o ho
+  obtain ⟨q, χ, ρ, i, hn, rfl, hp, hρ⟩ := ledger_mem_extract ho
+  obtain ⟨hz, hhi, hre, hre₁⟩ := (completed_zero_box_iff hn hσ (Nat.cast_nonneg T)).mp
+    (by simpa only [real_rect_left, real_rect_right] using hρ)
+  have hq := nat_level_one_lt (Nat.succ_pos q.val) hn
+  have hqT : q.val + 1 ≤ T := Nat.succ_le_of_lt q.isLt
+  have hsmall : |ρ.im| ≤ δ :=
+    le_of_not_gt fun h ↦ hhigh _ hq hqT χ hp hn ρ hz hre h.le hhi
+  exact Finset.mem_filter.mpr
+    ⟨ledger_mem_of_coords i hn hp hz (hσ'.trans hre) hre₁ hhi, hsmall⟩
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity

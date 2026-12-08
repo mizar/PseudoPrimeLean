@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ZeroCounting
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedZeroPole
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ComplexCharacterTrig
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogDerivChangeLevel
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.RealPairedEuler
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.MainIntegral
@@ -247,14 +248,14 @@ private theorem lower_logDeriv_of_lift {q n : ℕ} [NeZero q] [NeZero n] (hqn : 
   rw [Complex.sub_re, norm_sub_rev] at h
   exact h.trans (norm_logDeriv_changeLevel_sub_le hqn χ hs)
 
-/-- At a real point in `(1, 2]), the negative real logarithmic derivative
-of a nonprincipal character is bounded by the logarithm of its level and
-the absolute Hadamard-center and gamma-factor errors. The conductor term
-and the correction from induction add to the logarithm of the level. -/
-public theorem neg_real_logDeriv_le_log_level {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hne : χ ≠ 1) {σ : ℝ} (hσ : 1 < σ) (h₂ : σ ≤ 2) :
-    -(logDeriv χ.LFunction (σ : ℂ)).re ≤
-      Real.log q + 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log 2 + 1) := by
+/-- At a complex point in `1 < Re s ≤ 2`, the negative real logarithmic
+derivative of a nonprincipal character is bounded by its log level and
+the Hadamard-center and gamma-factor errors. The primitive conductor
+and the finite Euler correction account for the log level. -/
+public theorem neg_re_logDeriv_le_log_level {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hne : χ ≠ 1) {s : ℂ} (hs : 1 < s.re) (hs₂ : s.re ≤ 2) :
+    -(logDeriv χ.LFunction s).re ≤
+      Real.log q + 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log (2 * |s.im| + 2) + 1) := by
   let d := χ.conductor
   have hd : d ≠ 0 := χ.conductor_ne_zero
   let : NeZero d := ⟨hd⟩
@@ -265,11 +266,9 @@ public theorem neg_real_logDeriv_le_log_level {q : ℕ} [NeZero q] (χ : Dirichl
     rw [← DirichletCharacter.changeLevel_primitiveCharacter χ, h, map_one]
   have hd₂ : 2 ≤ d := Nat.succ_le_of_lt (lt_of_le_of_ne (Nat.one_le_iff_ne_zero.mpr hd)
     (fun h ↦ hne (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h.symm)))
-  have hs : 1 < (σ : ℂ).re := by rwa [Complex.ofReal_re]
-  have hs₂ : (σ : ℂ).re ≤ 2 := by rwa [Complex.ofReal_re]
   have h0 := ordinary_zero_poles_le hd₂ χ.primitiveCharacter_isPrimitive hp
     (inv_ne_one.mpr hp) hs hs₂ ∅ (fun z hz ↦ (Finset.notMem_empty z hz).elim)
-  simp only [Finset.sum_empty, Complex.ofReal_im, abs_zero, mul_zero, zero_add] at h0
+  rw [Finset.sum_empty] at h0
   have hu := lower_logDeriv_of_lift hdq χ.primitiveCharacter hs
   rw [DirichletCharacter.changeLevel_primitiveCharacter χ] at hu
   have hqdiv : q / d ≠ 0 := Nat.ne_of_gt (Nat.div_pos
@@ -277,9 +276,19 @@ public theorem neg_real_logDeriv_le_log_level {q : ℕ} [NeZero q] (χ : Dirichl
   have hlog : Real.log (q / d : ℕ) + Real.log d = Real.log q := by
     rw [← Real.log_mul (Nat.cast_ne_zero.mpr hqdiv) (Nat.cast_ne_zero.mpr hd), ← Nat.cast_mul,
       Nat.div_mul_cancel hdq]
-  change 0 ≤ (logDeriv χ.primitiveCharacter.LFunction (σ : ℂ)).re +
-    (Real.log d + 4 + 109 * (Real.log 4 + 1)) + 54 * (Real.log 2 + 1) at h0
+  change 0 ≤ (logDeriv χ.primitiveCharacter.LFunction s).re +
+    (Real.log d + 4 + 109 * (Real.log 4 + 1)) + 54 * (Real.log (2 * |s.im| + 2) + 1) at h0
   linarith only [h0, hu, hlog]
+
+/-- At a real point in `(1, 2]`, the nonprincipal logarithmic-derivative
+bound has its gamma height term evaluated at zero. -/
+public theorem neg_real_logDeriv_le_log_level {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hne : χ ≠ 1) {σ : ℝ} (hσ : 1 < σ) (h₂ : σ ≤ 2) :
+    -(logDeriv χ.LFunction (σ : ℂ)).re ≤
+      Real.log q + 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log 2 + 1) := by
+  have h := neg_re_logDeriv_le_log_level χ hne
+    (show 1 < (σ : ℂ).re from hσ) (show (σ : ℂ).re ≤ 2 from h₂)
+  simpa only [Complex.ofReal_im, abs_zero, mul_zero, zero_add] using h
 
 /-- Induce two distinct primitive characters to their product level. If the
 second is quadratic, a principal product would force the induced characters
@@ -395,44 +404,6 @@ public theorem eventually_distinct_near_one :
   change K < L at hbig
   linarith only [hcontr, hbig, hL]
 
-/-- On the real axis, the negative real logarithmic derivatives of zeta,
-a character, and its square with weights `3, 4, 1` have nonnegative sum.
-For a character value of norm at most one, the polynomial in its real and
-imaginary parts dominates twice the square of one plus its real part. -/
-private theorem neg_real_logDeriv_three_four_one {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) {σ : ℝ} (hσ : 1 < σ) :
-    0 ≤ -3 * (logDeriv riemannZeta (σ : ℂ)).re - 4 * (logDeriv χ.LFunction (σ : ℂ)).re -
-      (logDeriv (χ ^ 2).LFunction (σ : ℂ)).re := by
-  let a : ℕ → ℝ := fun m ↦ ArithmeticFunction.vonMangoldt m / (m : ℝ) ^ σ
-  let b (φ : DirichletCharacter ℂ q) : ℕ → ℝ :=
-    fun m ↦ (φ m).re * ArithmeticFunction.vonMangoldt m / (m : ℝ) ^ σ
-  have ha : Summable a := Arithmetic.summable_vonMangoldt_div_rpow hσ
-  have hb (φ : DirichletCharacter ℂ q) : Summable (b φ) := summable_real_twistedMangoldt φ hσ
-  have hEuler : 0 ≤ ∑' m, (3 * a m + 4 * b χ m + b (χ ^ 2) m) := by
-    apply tsum_nonneg
-    intro m
-    have hnorm : Complex.normSq (χ m) ≤ 1 := by
-      rw [Complex.normSq_eq_norm_sq]
-      nlinarith only [χ.norm_le_one m, norm_nonneg (χ m)]
-    rw [Complex.normSq_apply] at hnorm
-    have hpoly : 0 ≤ 3 + 4 * (χ m).re + ((χ ^ 2) m).re := by
-      rw [pow_two, MulChar.mul_apply, Complex.mul_re]
-      nlinarith only [hnorm, sq_nonneg ((χ m).re + 1)]
-    have heq : 3 * a m + 4 * b χ m + b (χ ^ 2) m =
-        (3 + 4 * (χ m).re + ((χ ^ 2) m).re) * a m := by
-      dsimp only [a, b]
-      ring
-    rw [heq]
-    exact mul_nonneg hpoly
-      (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _))
-  rw [← DirichletCharacter.LFunction_modOne_eq (χ := 1), re_logDeriv_eq_signed_Mangoldt_tsum _ hσ,
-    re_logDeriv_eq_signed_Mangoldt_tsum χ hσ, re_logDeriv_eq_signed_Mangoldt_tsum (χ ^ 2) hσ]
-  simp only [MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), Complex.one_re, one_mul,
-    neg_mul, neg_neg, mul_neg, sub_neg_eq_add]
-  rw [← tsum_mul_left, ← tsum_mul_left, ← (ha.mul_left 3).tsum_add ((hb χ).mul_left 4),
-    ← ((ha.mul_left 3).add ((hb χ).mul_left 4)).tsum_add (hb (χ ^ 2))]
-  exact hEuler
-
 /-- At sufficiently large cutoff `T`, a primitive nonprincipal character of
 modulus at most `T` with a completed zero in the box of width and
 half-height `1 / (256 log T)` at one is quadratic. If its square were nonprincipal,
@@ -461,7 +432,8 @@ public theorem eventually_near_zero_is_quadratic :
   have h2 := neg_real_logDeriv_le_log_level (χ ^ 2)
     (MulChar.isQuadratic_iff_sq_eq_one.not.mp hquad) (show 1 < σ from hζ.1)
     (show σ ≤ 2 from hζ.2.1)
-  have h3 := neg_real_logDeriv_three_four_one χ (show 1 < σ from hζ.1)
+  have h3 := three_four_one_complex_twist χ (show 1 < σ from hζ.1) 0
+  norm_num only [mul_zero, Complex.ofReal_zero, zero_mul, add_zero] at h3
   have hlo := close_zero_kernel_lower (k := 28) (a := 1 / 32) (b := 1 / 256) hL
     (completedLFunction_zero_re_lt_one hn hρ)
     (by norm_num only) (by norm_num only) (by norm_num only) hclose him (by norm_num only)
