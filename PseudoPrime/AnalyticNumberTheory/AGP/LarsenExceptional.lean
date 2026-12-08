@@ -60,4 +60,20 @@ public theorem larsen_exception_selection_eventually {c : ℝ} (hc : 0 < c) :
   · exact ⟨2, Nat.prime_two, fun _ ↦ rfl, fun e he ↦ (hE ⟨e, he⟩).elim,
       fun _ _ _ _ _ _ _ e he ↦ (hE ⟨e, he⟩).elim⟩
 
+/-- At height zero and threshold `1 - 1 / (256 log T)`, sufficiently large
+`T` needs no separate zero-count hypothesis for the Larsen prime selection.
+The real zero ledger has at most one occurrence, so the selected prime
+removes the exceptional conductor from every divisor of a retained slope. -/
+public theorem larsen_real_exception_eventually :
+    ∀ᶠ T : ℕ in Filter.atTop,
+      let σ := 1 - (1 / 256 : ℝ) / Real.log T
+      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T 0 σ
+      ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
+      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
+          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
+            ∀ e ∈ E, ¬ e ∣ m := by
+  exact ((larsen_exception_selection_eventually (c := 1 / 256) (by norm_num only)).and
+    DirichletLFunction.LogFreeDensity.real_ledger_le_one).mono fun _ h ↦ h.1 0 h.2
+
 end PseudoPrime.AnalyticNumberTheory.AGP

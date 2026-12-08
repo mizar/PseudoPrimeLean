@@ -8,69 +8,68 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ZeroCounting
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedZeroPole
+import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogDerivChangeLevel
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.RealPairedEuler
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.MainIntegral
 
-/-! # Multiplicity of real zeros near one for a fixed character -/
+/-! # Real zeros near one for primitive characters -/
 
 namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction
 
-/-- For the shift `1 + 1 / (4 log T)`, regularize the zeta logarithmic
-derivative by its pole. The remainder is bounded by the absolute value of
-the Euler–Mascheroni constant plus one for sufficiently large `T`. -/
-private theorem zeta_shift_budget_eventually :
+/-- At the shift `1 + a / log T` with `0 < a ≤ 1`, regularize the zeta
+logarithmic derivative by its pole. For sufficiently large `T` the
+remainder is bounded by the absolute Euler–Mascheroni constant plus one. -/
+private theorem zeta_shift_budget_eventually {a : ℝ} (ha : 0 < a) (ha₁ : a ≤ 1) :
     ∀ᶠ T : ℕ in Filter.atTop,
-      let σ := (1 : ℝ) + (1 / 4) / Real.log T
+      let σ := (1 : ℝ) + a / Real.log T
       1 < σ ∧ σ ≤ 2 ∧
         -(logDeriv riemannZeta (σ : ℂ)).re ≤
-          4 * Real.log T + |Real.eulerMascheroniConstant| + 1 := by
-  let σ : ℕ → ℝ := fun T ↦ 1 + (1 / 4) / Real.log T
+          a⁻¹ * Real.log T + |Real.eulerMascheroniConstant| + 1 := by
+  let σ : ℕ → ℝ := fun T ↦ 1 + a / Real.log T
   have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hη := ((tendsto_inv_atTop_zero : Filter.Tendsto (fun t : ℝ ↦ t⁻¹)
-    Filter.atTop (nhds 0)).comp hlog).const_mul (1 / 4)
+    Filter.atTop (nhds 0)).comp hlog).const_mul a
   have hto : Filter.Tendsto σ Filter.atTop (nhds 1) := by
     simpa only [σ, div_eq_mul_inv, Function.comp_apply, add_zero, mul_zero] using
       (tendsto_const_nhds (x := (1 : ℝ))).add hη
   have hwithin : ∀ᶠ T : ℕ in Filter.atTop, σ T ∈ Set.Ioi 1 :=
     (hlog.eventually_gt_atTop 0).mono fun T hT ↦
-      lt_add_of_pos_right 1 (div_pos (by norm_num only : (0 : ℝ) < 1 / 4) hT)
+      lt_add_of_pos_right 1 (div_pos ha hT)
   have hto' := tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within σ hto hwithin
   have hζ := (RiemannZeta.tendsto_logDeriv_zeta_add_inv_sub_one.comp hto').eventually
     (eventually_gt_nhds (sub_lt_self Real.eulerMascheroniConstant (zero_lt_one' ℝ)))
   filter_upwards [hζ, hwithin, hlog.eventually_ge_atTop 1] with T hz hσ hT
   have hlogpos : 0 < Real.log T := zero_lt_one.trans_le hT
   have hσ₂ : σ T ≤ 2 := by
-    have hη₁ := (div_le_iff₀ hlogpos).mpr (show (1 / 4 : ℝ) ≤ 1 * Real.log T by
-      rw [one_mul]
-      exact (by norm_num only : (1 / 4 : ℝ) ≤ 1).trans hT)
-    change 1 + (1 / 4 : ℝ) / Real.log T ≤ 2
+    have hη₁ : a / Real.log T ≤ 1 :=
+      (div_le_iff₀ hlogpos).mpr ((ha₁.trans hT).trans_eq (one_mul _).symm)
+    change 1 + a / Real.log T ≤ 2
     linarith only [hη₁]
-  have hi : (σ T - 1)⁻¹ = 4 * Real.log T := by
+  have hi : (σ T - 1)⁻¹ = a⁻¹ * Real.log T := by
     dsimp only [σ]
-    rw [add_sub_cancel_left, inv_div]
-    ring
+    rw [add_sub_cancel_left, inv_div, div_eq_mul_inv, mul_comm]
   change Real.eulerMascheroniConstant - 1 <
     (logDeriv riemannZeta ((σ T : ℝ) : ℂ)).re + (σ T - 1)⁻¹ at hz
   rw [hi] at hz
   exact ⟨hσ, hσ₂, by linarith only [hz, neg_abs_le Real.eulerMascheroniConstant]⟩
 
-/-- A real zero within `1 / (16 L)` of one contributes at least `3 L`
-at the test point `1 + 1 / (4 L)`, for positive `L`. -/
-private theorem close_real_pole_lower {L x : ℝ}
-    (hL : 0 < L) (hx : x < 1) (hclose : 1 - (1 / 16) / L ≤ x) :
-    3 * L ≤ 1 / (1 + (1 / 4) / L - x) := by
-  have hden := sub_pos.mpr (hx.trans
-    (lt_add_of_pos_right 1 (div_pos (by norm_num only : (0 : ℝ) < 1 / 4) hL)))
-  have hgap : 1 + (1 / 4) / L - x ≤ (5 / 16) / L := by
-    rw [show (5 / 16 : ℝ) = 1 / 4 + 1 / 16 by norm_num only, add_div]
+/-- For a positive scale `L`, a real zero within `b / L` of one at the
+test point `1 + a / L` contributes at least `k L` when `k(a+b) ≤ 1`. -/
+private theorem close_real_pole_lower {L x a b k : ℝ}
+    (hL : 0 < L) (hx : x < 1) (ha : 0 < a) (hk : 0 ≤ k)
+    (hclose : 1 - b / L ≤ x) (hscale : k * (a + b) ≤ 1) :
+    k * L ≤ 1 / (1 + a / L - x) := by
+  have hden := sub_pos.mpr (hx.trans (lt_add_of_pos_right 1 (div_pos ha hL)))
+  have hgap : 1 + a / L - x ≤ (a + b) / L := by
+    rw [add_div]
     linarith only [hclose]
   apply (le_div_iff₀ hden).2
   calc
-    _ ≤ (3 * L) * ((5 / 16) / L) :=
-      mul_le_mul_of_nonneg_left hgap (mul_nonneg (by norm_num only) hL.le)
-    _ = 3 * (((5 / 16) / L) * L) := by ring
-    _ = 3 * (5 / 16) := by rw [div_mul_cancel₀ _ hL.ne']
-    _ ≤ 1 := by norm_num only
+    _ ≤ (k * L) * ((a + b) / L) :=
+      mul_le_mul_of_nonneg_left hgap (mul_nonneg hk hL.le)
+    _ = k * (((a + b) / L) * L) := by ring
+    _ = k * (a + b) := by rw [div_mul_cancel₀ _ hL.ne']
+    _ ≤ 1 := hscale
 
 /-- Uniformly over primitive nonprincipal characters of modulus at most `T`,
 a finite set of real zeros within `1 / (16 log T)` of one has total analytic
@@ -84,7 +83,8 @@ private theorem eventually_real_zero_mass_le_one :
         (∑ ρ ∈ S, analyticOrderNatAt χ.completedLFunction ρ) ≤ 1 := by
   let B := 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log 2 + 1) + |Real.eulerMascheroniConstant| + 1
   have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [zeta_shift_budget_eventually, hlog.eventually_gt_atTop B,
+  filter_upwards [zeta_shift_budget_eventually (a := 1 / 4) (by norm_num only) (by norm_num only),
+    hlog.eventually_gt_atTop B,
     hlog.eventually_ge_atTop 1] with T hζ hbig hT
   intro q _ hq hqT χ hp hn S hS
   let L := Real.log T
@@ -104,7 +104,8 @@ private theorem eventually_real_zero_mass_le_one :
       (∑ ρ ∈ S, (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * (1 / (σ - ρ.re))) ≤
         5 * L + B := by
     change -(logDeriv riemannZeta (σ : ℂ)).re ≤
-      4 * L + |Real.eulerMascheroniConstant| + 1 at hz
+      (1 / 4 : ℝ)⁻¹ * L + |Real.eulerMascheroniConstant| + 1 at hz
+    rw [show (1 / 4 : ℝ)⁻¹ = 4 by norm_num only [one_div, inv_inv]] at hz
     dsimp only [B]
     linarith only [hup, hχ, hz, hqlog]
   have hlower :
@@ -114,7 +115,8 @@ private theorem eventually_real_zero_mass_le_one :
     exact Finset.sum_le_sum fun ρ hρ ↦
       mul_le_mul_of_nonneg_left
         (close_real_pole_lower hL (completedLFunction_zero_re_lt_one hn (hS ρ hρ).1)
-          (hS ρ hρ).2.2) (Nat.cast_nonneg _)
+          (by norm_num only : (0 : ℝ) < 1 / 4) (by norm_num only : (0 : ℝ) ≤ 3)
+          (hS ρ hρ).2.2 (by norm_num only)) (Nat.cast_nonneg _)
   by_contra h
   have htwo : (2 : ℝ) ≤ (∑ ρ ∈ S, (analyticOrderNatAt χ.completedLFunction ρ : ℝ)) := by
     rw [← Nat.cast_sum]
@@ -150,5 +152,246 @@ public theorem eventually_real_slice_card_le_one :
     exact ⟨hzero, hbox.2, hbox.1.1⟩
   rw [completedMultiplicityCount_eq_card] at hcount
   exact_mod_cast hcount
+
+/-- The real logarithmic derivative at the original level is at most its
+value after induction plus the logarithm of the level quotient. -/
+private theorem lower_logDeriv_of_lift {q n : ℕ} [NeZero q] [NeZero n] (hqn : q ∣ n)
+    (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 1 < s.re) :
+    (logDeriv χ.LFunction s).re - (logDeriv (χ.changeLevel hqn).LFunction s).re ≤
+      Real.log (n / q : ℕ) := by
+  have h := Complex.re_le_norm
+    (logDeriv χ.LFunction s - logDeriv (χ.changeLevel hqn).LFunction s)
+  rw [Complex.sub_re, norm_sub_rev] at h
+  exact h.trans (norm_logDeriv_changeLevel_sub_le hqn χ hs)
+
+/-- At a real point in `(1, 2]), the negative real logarithmic derivative
+of a nonprincipal character is bounded by the logarithm of its level and
+the absolute Hadamard-center and gamma-factor errors. The conductor term
+and the correction from induction add to the logarithm of the level. -/
+public theorem neg_real_logDeriv_le_log_level {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hne : χ ≠ 1) {σ : ℝ} (hσ : 1 < σ) (h₂ : σ ≤ 2) :
+    -(logDeriv χ.LFunction (σ : ℂ)).re ≤
+      Real.log q + 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log 2 + 1) := by
+  let d := χ.conductor
+  have hd : d ≠ 0 := χ.conductor_ne_zero
+  let : NeZero d := ⟨hd⟩
+  have hdq : d ∣ q := χ.conductor_dvd_level
+  have hp : χ.primitiveCharacter ≠ 1 := by
+    intro h
+    apply hne
+    rw [← DirichletCharacter.changeLevel_primitiveCharacter χ, h, map_one]
+  have hd₂ : 2 ≤ d := Nat.succ_le_of_lt (lt_of_le_of_ne (Nat.one_le_iff_ne_zero.mpr hd)
+    (fun h ↦ hne (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h.symm)))
+  have hs : 1 < (σ : ℂ).re := by rwa [Complex.ofReal_re]
+  have hs₂ : (σ : ℂ).re ≤ 2 := by rwa [Complex.ofReal_re]
+  have h0 := ordinary_zero_poles_le hd₂ χ.primitiveCharacter_isPrimitive hp
+    (inv_ne_one.mpr hp) hs hs₂ ∅ (fun z hz ↦ (Finset.notMem_empty z hz).elim)
+  simp only [Finset.sum_empty, Complex.ofReal_im, abs_zero, mul_zero, zero_add] at h0
+  have hu := lower_logDeriv_of_lift hdq χ.primitiveCharacter hs
+  rw [DirichletCharacter.changeLevel_primitiveCharacter χ] at hu
+  have hqdiv : q / d ≠ 0 := Nat.ne_of_gt (Nat.div_pos
+    (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) hdq) (Nat.pos_of_ne_zero hd))
+  have hlog : Real.log (q / d : ℕ) + Real.log d = Real.log q := by
+    rw [← Real.log_mul (Nat.cast_ne_zero.mpr hqdiv) (Nat.cast_ne_zero.mpr hd), ← Nat.cast_mul,
+      Nat.div_mul_cancel hdq]
+  change 0 ≤ (logDeriv χ.primitiveCharacter.LFunction (σ : ℂ)).re +
+    (Real.log d + 4 + 109 * (Real.log 4 + 1)) + 54 * (Real.log 2 + 1) at h0
+  linarith only [h0, hu, hlog]
+
+/-- Induce two distinct primitive characters to their product level. If the
+second is quadratic, a principal product would force the induced characters
+to agree, hence their conductors and their primitive characters to agree. -/
+private theorem common_product_ne_one {q r : ℕ} [NeZero q] [NeZero r]
+    {χ : DirichletCharacter ℂ q} {ψ : DirichletCharacter ℂ r} (hχ : χ.IsPrimitive)
+    (hψ : ψ.IsPrimitive) (hquad : ψ.IsQuadratic)
+    (hne : (⟨q, χ⟩ : Σ n : ℕ, DirichletCharacter ℂ n) ≠ ⟨r, ψ⟩) :
+    χ.changeLevel (dvd_mul_right q r) * ψ.changeLevel (dvd_mul_left r q) ≠ 1 := by
+  intro h
+  let A := χ.changeLevel (dvd_mul_right q r)
+  let B := ψ.changeLevel (dvd_mul_left r q)
+  have hB : B ^ 2 = 1 := by
+    rw [show B = ψ.changeLevel (dvd_mul_left r q) from rfl, ← map_pow, hquad.sq_eq_one, map_one]
+  have he : A = B := by
+    calc
+      A = A * (B * B) := by rw [← pow_two, hB, mul_one]
+      _ = B := by rw [← mul_assoc, (show A * B = 1 from h), one_mul]
+  have hlevel := congrArg DirichletCharacter.conductor he
+  change (χ.changeLevel (dvd_mul_right q r)).conductor =
+    (ψ.changeLevel (dvd_mul_left r q)).conductor at hlevel
+  rw [DirichletCharacter.conductor_changeLevel, DirichletCharacter.conductor_changeLevel,
+    (DirichletCharacter.isPrimitive_def χ).mp hχ,
+    (DirichletCharacter.isPrimitive_def ψ).mp hψ] at hlevel
+  subst r
+  exact hne (congrArg (Sigma.mk q) (DirichletCharacter.changeLevel_injective _ he))
+
+/-- For two distinct primitive characters, one quadratic, bound the sum of
+their real logarithmic derivatives at a real point in `(1, 2]).
+Lift to the product level, apply the four-factor Euler inequality, and
+use the nonprincipal bound for the product character. -/
+public theorem real_logDeriv_distinct_pair_le {q r : ℕ} [NeZero q] [NeZero r]
+    {χ : DirichletCharacter ℂ q} {ψ : DirichletCharacter ℂ r} (hχ : χ.IsPrimitive)
+    (hψ : ψ.IsPrimitive) (hquad : ψ.IsQuadratic)
+    (hne : (⟨q, χ⟩ : Σ n : ℕ, DirichletCharacter ℂ n) ≠ ⟨r, ψ⟩)
+    {σ : ℝ} (hσ : 1 < σ) (h₂ : σ ≤ 2) :
+    (logDeriv χ.LFunction (σ : ℂ)).re + (logDeriv ψ.LFunction (σ : ℂ)).re ≤
+      -(logDeriv riemannZeta (σ : ℂ)).re +
+        2 * (Real.log q + Real.log r) + 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log 2 + 1) := by
+  let A := χ.changeLevel (dvd_mul_right q r)
+  let B := ψ.changeLevel (dvd_mul_left r q)
+  have hB : B.IsQuadratic := MulChar.isQuadratic_iff_sq_eq_one.mpr (by
+    rw [show B = ψ.changeLevel (dvd_mul_left r q) from rfl, ← map_pow, hquad.sq_eq_one, map_one])
+  have hreal (m : ℕ) : (B m).im = 0 := by
+    rcases hB (m : ZMod (q * r)) with h | h | h
+    · rw [h, Complex.zero_im]
+    · rw [h, Complex.one_im]
+    · rw [h, Complex.neg_im, Complex.one_im, neg_zero]
+  have h4 := neg_real_logDeriv_four_nonneg A B hreal hσ
+  have h3 := neg_real_logDeriv_le_log_level (A * B)
+    (common_product_ne_one hχ hψ hquad hne) hσ h₂
+  rw [Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.mpr (NeZero.ne q))
+    (Nat.cast_ne_zero.mpr (NeZero.ne r))] at h3
+  have hs : 1 < (σ : ℂ).re := by rwa [Complex.ofReal_re]
+  have hq := lower_logDeriv_of_lift (dvd_mul_right q r) χ hs
+  have hr := lower_logDeriv_of_lift (dvd_mul_left r q) ψ hs
+  rw [Nat.mul_div_cancel_left r (Nat.pos_of_ne_zero (NeZero.ne q))] at hq
+  rw [Nat.mul_div_cancel q (Nat.pos_of_ne_zero (NeZero.ne r))] at hr
+  change _ - (logDeriv A.LFunction (σ : ℂ)).re ≤ _ at hq
+  change _ - (logDeriv B.LFunction (σ : ℂ)).re ≤ _ at hr
+  linarith only [h4, h3, hq, hr]
+
+
+/-- For sufficiently large `T`, two distinct primitive nonprincipal characters
+with moduli at most `T`, one quadratic, cannot both have a real completed zero
+in `[1 - 1 / (64 log T), 1]`. Each zero contributes at least `12 log T`,
+and the common-level Euler comparison bounds their total by `22 log T + O(1)`. -/
+public theorem eventually_distinct_real_zero_free :
+    ∀ᶠ T : ℕ in Filter.atTop, ∀ q r : ℕ, ∀ [NeZero q] [NeZero r],
+      2 ≤ q → q ≤ T → 2 ≤ r → r ≤ T →
+      ∀ (χ : DirichletCharacter ℂ q) (ψ : DirichletCharacter ℂ r),
+        χ.IsPrimitive → ψ.IsPrimitive → ψ.IsQuadratic → χ ≠ 1 → ψ ≠ 1 →
+        (⟨q, χ⟩ : Σ n : ℕ, DirichletCharacter ℂ n) ≠ ⟨r, ψ⟩ →
+        ∀ ρ τ : ℂ,
+          (χ.completedLFunction ρ = 0 ∧ ρ.im = 0 ∧ 1 - (1 / 64) / Real.log T ≤ ρ.re) →
+          (ψ.completedLFunction τ = 0 ∧ τ.im = 0 ∧ 1 - (1 / 64) / Real.log T ≤ τ.re) →
+          False := by
+  let C := 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log 2 + 1)
+  let K := 3 * C + |Real.eulerMascheroniConstant| + 1
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [zeta_shift_budget_eventually (a := 1 / 16) (by norm_num only) (by norm_num only),
+    hlog.eventually_gt_atTop K, hlog.eventually_ge_atTop 1] with T hζ hbig hT
+  intro q r _ _ hq hqT hr hrT χ ψ hχ hψ hquad hnχ hnψ hne ρ τ ⟨hρ, hiρ, hnearρ⟩ ⟨hτ, hiτ, hnearτ⟩
+  let L := Real.log T
+  let σ := 1 + (1 / 16 : ℝ) / L
+  have hL : 0 < L := zero_lt_one.trans_le hT
+  have hs : 1 < (σ : ℂ).re := by rw [Complex.ofReal_re]; exact hζ.1
+  have hs₂ : (σ : ℂ).re ≤ 2 := by rw [Complex.ofReal_re]; exact hζ.2.1
+  have hoχ := ordinary_zero_pole_le hq hχ hnχ (inv_ne_one.mpr hnχ) hs hs₂ hρ
+    ((Complex.ofReal_im _).trans hiρ.symm)
+  have hoψ := ordinary_zero_pole_le hr hψ hnψ (inv_ne_one.mpr hnψ) hs hs₂ hτ
+    ((Complex.ofReal_im _).trans hiτ.symm)
+  simp only [Complex.ofReal_re, Complex.ofReal_im, abs_zero, mul_zero, zero_add] at hoχ hoψ
+  have hpair := real_logDeriv_distinct_pair_le hχ hψ hquad hne
+    (show 1 < σ from hζ.1) (show σ ≤ 2 from hζ.2.1)
+  have hpρ := close_real_pole_lower hL (completedLFunction_zero_re_lt_one hnχ hρ)
+    (by norm_num only : (0 : ℝ) < 1 / 16) (by norm_num only : (0 : ℝ) ≤ 12)
+    hnearρ (by norm_num only)
+  have hpτ := close_real_pole_lower hL (completedLFunction_zero_re_lt_one hnψ hτ)
+    (by norm_num only : (0 : ℝ) < 1 / 16) (by norm_num only : (0 : ℝ) ≤ 12)
+    hnearτ (by norm_num only)
+  have hqlog : Real.log q ≤ L :=
+    Real.log_le_log (Nat.cast_pos.mpr (zero_lt_two.trans_le hq)) (Nat.cast_le.mpr hqT)
+  have hrlog : Real.log r ≤ L :=
+    Real.log_le_log (Nat.cast_pos.mpr (zero_lt_two.trans_le hr)) (Nat.cast_le.mpr hrT)
+  have hz := hζ.2.2
+  change -(logDeriv riemannZeta (σ : ℂ)).re ≤
+    (1 / 16 : ℝ)⁻¹ * L + |Real.eulerMascheroniConstant| + 1 at hz
+  rw [show (1 / 16 : ℝ)⁻¹ = 16 by norm_num only [one_div, inv_inv]] at hz
+  have hcontr : 24 * L ≤ 22 * L + K := by
+    dsimp only [K, C]
+    linarith only [hoχ, hoψ, hpair, hpρ, hpτ, hqlog, hrlog, hz]
+  change K < L at hbig
+  linarith only [hcontr, hbig, hL]
+
+/-- On the real axis, the negative real logarithmic derivatives of zeta,
+a character, and its square with weights `3, 4, 1` have nonnegative sum.
+For a character value of norm at most one, the polynomial in its real and
+imaginary parts dominates twice the square of one plus its real part. -/
+private theorem neg_real_logDeriv_three_four_one {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) {σ : ℝ} (hσ : 1 < σ) :
+    0 ≤ -3 * (logDeriv riemannZeta (σ : ℂ)).re - 4 * (logDeriv χ.LFunction (σ : ℂ)).re -
+      (logDeriv (χ ^ 2).LFunction (σ : ℂ)).re := by
+  let a : ℕ → ℝ := fun m ↦ ArithmeticFunction.vonMangoldt m / (m : ℝ) ^ σ
+  let b (φ : DirichletCharacter ℂ q) : ℕ → ℝ :=
+    fun m ↦ (φ m).re * ArithmeticFunction.vonMangoldt m / (m : ℝ) ^ σ
+  have ha : Summable a := Arithmetic.summable_vonMangoldt_div_rpow hσ
+  have hb (φ : DirichletCharacter ℂ q) : Summable (b φ) := summable_real_twistedMangoldt φ hσ
+  have hEuler : 0 ≤ ∑' m, (3 * a m + 4 * b χ m + b (χ ^ 2) m) := by
+    apply tsum_nonneg
+    intro m
+    have hnorm : Complex.normSq (χ m) ≤ 1 := by
+      rw [Complex.normSq_eq_norm_sq]
+      nlinarith only [χ.norm_le_one m, norm_nonneg (χ m)]
+    rw [Complex.normSq_apply] at hnorm
+    have hpoly : 0 ≤ 3 + 4 * (χ m).re + ((χ ^ 2) m).re := by
+      rw [pow_two, MulChar.mul_apply, Complex.mul_re]
+      nlinarith only [hnorm, sq_nonneg ((χ m).re + 1)]
+    have heq : 3 * a m + 4 * b χ m + b (χ ^ 2) m =
+        (3 + 4 * (χ m).re + ((χ ^ 2) m).re) * a m := by
+      dsimp only [a, b]
+      ring
+    rw [heq]
+    exact mul_nonneg hpoly
+      (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+  rw [← DirichletCharacter.LFunction_modOne_eq (χ := 1), re_logDeriv_eq_signed_Mangoldt_tsum _ hσ,
+    re_logDeriv_eq_signed_Mangoldt_tsum χ hσ, re_logDeriv_eq_signed_Mangoldt_tsum (χ ^ 2) hσ]
+  simp only [MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), Complex.one_re, one_mul,
+    neg_mul, neg_neg, mul_neg, sub_neg_eq_add]
+  rw [← tsum_mul_left, ← tsum_mul_left, ← (ha.mul_left 3).tsum_add ((hb χ).mul_left 4),
+    ← ((ha.mul_left 3).add ((hb χ).mul_left 4)).tsum_add (hb (χ ^ 2))]
+  exact hEuler
+
+/-- At sufficiently large cutoff `T`, a primitive nonprincipal character of
+modulus at most `T` with a completed real zero in
+`[1 - 1 / (256 log T), 1]` is quadratic. If its square were nonprincipal,
+the `3, 4, 1` Euler comparison and the nonprincipal logarithmic-derivative
+bound would contradict the zero's pole contribution. -/
+public theorem eventually_real_zero_is_quadratic :
+    ∀ᶠ T : ℕ in Filter.atTop, ∀ q : ℕ, ∀ [NeZero q], 2 ≤ q → q ≤ T →
+      ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive → χ ≠ 1 → ∀ ρ : ℂ,
+        χ.completedLFunction ρ = 0 → ρ.im = 0 → 1 - (1 / 256) / Real.log T ≤ ρ.re →
+          χ.IsQuadratic := by
+  let C := 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log 2 + 1)
+  let K := 5 * C + 3 * (|Real.eulerMascheroniConstant| + 1)
+  have hlog := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [zeta_shift_budget_eventually (a := 1 / 32) (by norm_num only) (by norm_num only),
+    hlog.eventually_gt_atTop K, hlog.eventually_ge_atTop 1] with T hζ hbig hT
+  intro q _ hq hqT χ hp hn ρ hρ hreal hclose
+  by_contra hquad
+  let L := Real.log T
+  let σ := 1 + (1 / 32 : ℝ) / L
+  have hL : 0 < L := zero_lt_one.trans_le hT
+  have hs : 1 < (σ : ℂ).re := by rw [Complex.ofReal_re]; exact hζ.1
+  have hs₂ : (σ : ℂ).re ≤ 2 := by rw [Complex.ofReal_re]; exact hζ.2.1
+  have ho := ordinary_zero_pole_le hq hp hn (inv_ne_one.mpr hn) hs hs₂ hρ
+    ((Complex.ofReal_im _).trans hreal.symm)
+  simp only [Complex.ofReal_re, Complex.ofReal_im, abs_zero, mul_zero, zero_add] at ho
+  have h2 := neg_real_logDeriv_le_log_level (χ ^ 2)
+    (MulChar.isQuadratic_iff_sq_eq_one.not.mp hquad) (show 1 < σ from hζ.1)
+    (show σ ≤ 2 from hζ.2.1)
+  have h3 := neg_real_logDeriv_three_four_one χ (show 1 < σ from hζ.1)
+  have hlo := close_real_pole_lower hL (completedLFunction_zero_re_lt_one hn hρ)
+    (by norm_num only : (0 : ℝ) < 1 / 32) (by norm_num only : (0 : ℝ) ≤ 28)
+    hclose (by norm_num only)
+  have hqlog : Real.log q ≤ L :=
+    Real.log_le_log (Nat.cast_pos.mpr (zero_lt_two.trans_le hq)) (Nat.cast_le.mpr hqT)
+  have hz := hζ.2.2
+  change -(logDeriv riemannZeta (σ : ℂ)).re ≤
+    (1 / 32 : ℝ)⁻¹ * L + |Real.eulerMascheroniConstant| + 1 at hz
+  rw [show (1 / 32 : ℝ)⁻¹ = 32 by norm_num only [one_div, inv_inv]] at hz
+  have hcontr : 112 * L ≤ 101 * L + K := by
+    dsimp only [K, C]
+    linarith only [ho, h2, h3, hlo, hqlog, hz]
+  change K < L at hbig
+  linarith only [hcontr, hbig, hL]
 
 end PseudoPrime.AnalyticNumberTheory.DirichletLFunction
