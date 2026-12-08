@@ -483,4 +483,300 @@ public theorem squarefree_euler_correction_abs_le {ι : Type*} [Fintype ι] [Dec
   · simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Finset.prod_pow_eq_pow_sum]
     ring
 
+/-- A natural exponent vector of total degree one is supported at a
+single coordinate. This identifies the linear part of the correction. -/
+private theorem exponent_unit_of_sum_eq_one {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (v : ι → ℕ) (hs : ∑ i, v i = 1) :
+    ∃ i, v = fun j ↦ if j = i then 1 else 0 := by
+  have h : ¬ ∀ i, v i = 0 := by
+    intro h
+    rw [Finset.sum_eq_zero (fun i _ ↦ h i)] at hs
+    exact Nat.zero_ne_one hs
+  obtain ⟨i, hi⟩ := not_forall.mp h
+  have hi' : v i = 1 := by
+    have hb : v i ≤ 1 := hs ▸ Finset.single_le_sum (f := v) (fun _ _ ↦ Nat.zero_le _)
+      (Finset.mem_univ i)
+    exact Nat.le_antisymm hb (Nat.one_le_iff_ne_zero.mpr hi)
+  have hz : ∑ j ∈ Finset.univ.erase i, v j = 0 := by
+    rw [← Finset.add_sum_erase Finset.univ v (Finset.mem_univ i), hi'] at hs
+    exact Nat.add_left_cancel (hs.trans (Nat.add_zero 1).symm)
+  refine ⟨i, funext fun j ↦ ?_⟩
+  by_cases hj : j = i
+  · rw [ite_eq_left hj, hj, hi']
+  · rw [ite_eq_right hj]
+    exact Nat.le_zero.mp (hz ▸ Finset.single_le_sum (f := v)
+      (fun _ _ ↦ Nat.zero_le _) (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩))
+
+/-- Bound each nonconstant correction at any prime. At primes with the
+generic root count the linear and higher terms both save two powers.
+The weaker bound applies at the remaining primes. -/
+public theorem maynard_euler_nonconstant_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) {p : ℕ} (hp : p.Prime) (hAB : ∀ i, (A i).Coprime (B i))
+    {v : ι → ℕ} (hv : v ≠ 0) (good : Prop) [Decidable good]
+    (hg : good → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    |squarefreeEulerCorrection (1 / (p : ℝ)) (maynardEulerAlpha A B W p) v| ≤
+      (1 + 2 * (Fintype.card ι : ℝ)) * (1 / (p : ℝ)) ^ (if good then 2 else 1) := by
+  let x : ℝ := 1 / (p : ℝ)
+  have hp' : 0 < (p : ℝ) := Nat.cast_pos.mpr hp.pos
+  have hx : 0 ≤ x := one_div_nonneg.mpr hp'.le
+  have hx' : x ≤ 1 := (div_le_iff₀ hp').mpr
+    (by rw [one_mul]; exact_mod_cast hp.one_lt.le)
+  have hα := maynard_euler_alpha_bounds A B W hp hAB
+  have hbase := squarefree_euler_correction_abs_le hx (maynardEulerAlpha A B W p) v
+    (fun i ↦ (hα i).1) (fun i ↦ (hα i).2)
+  have hk : 0 ≤ 1 + 2 * (Fintype.card ι : ℝ) :=
+    add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _))
+  have hs : 1 ≤ ∑ i, v i := by
+    obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := not_forall.mp (fun h ↦ hv (funext h))
+    exact (Nat.one_le_iff_ne_zero.mpr hi).trans
+      (Finset.single_le_sum (f := v) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i))
+  by_cases h : good
+  · rw [ite_eq_left h]
+    rcases eq_or_lt_of_le hs with he | he
+    · obtain ⟨i, rfl⟩ := exponent_unit_of_sum_eq_one v he.symm
+      obtain ⟨hsize, hW, hbad⟩ := hg h
+      have hlinear := maynard_euler_linear_good_le A B W hp hAB hsize hW hbad i
+      rw [one_div_pow, mul_one_div]
+      exact hlinear.trans (div_le_div_of_nonneg_right (le_add_of_nonneg_left zero_le_one)
+        (pow_nonneg hp'.le _))
+    · exact hbase.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hx hx' he) hk)
+  · rw [ite_eq_right h]
+    exact hbase.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hx hx' hs) hk)
+
+/-- The absolute mass away from the zero vector is bounded by the size
+of the exponent box times the pointwise bound. -/
+public theorem maynard_euler_variation_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) {p : ℕ} (hp : p.Prime) (hAB : ∀ i, (A i).Coprime (B i))
+    (good : Prop) [Decidable good]
+    (hg : good → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    (∑ v ∈ (Fintype.piFinset (fun _ : ι ↦ Finset.range 3)).erase 0,
+      |squarefreeEulerCorrection (1 / (p : ℝ)) (maynardEulerAlpha A B W p) v|) ≤
+      3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+        (1 / (p : ℝ)) ^ (if good then 2 else 1) := by
+  let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+  let t := (1 + 2 * (Fintype.card ι : ℝ)) * (1 / (p : ℝ)) ^ (if good then 2 else 1)
+  have ht : 0 ≤ t := mul_nonneg
+    (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _)))
+    (pow_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg _)) _)
+  have hcard : ((D.erase 0).card : ℝ) ≤ 3 ^ Fintype.card ι := by
+    have hc : D.card = 3 ^ Fintype.card ι := by
+      simp only [D, Fintype.card_piFinset, Finset.card_range, Finset.prod_const,
+        Finset.card_univ]
+    exact_mod_cast (hc ▸ Finset.card_erase_le : (D.erase 0).card ≤ 3 ^ Fintype.card ι)
+  calc
+    _ ≤ ∑ _v ∈ D.erase 0, t := Finset.sum_le_sum fun _ hv ↦
+      maynard_euler_nonconstant_le A B W hp hAB (Finset.mem_erase.mp hv).1 good hg
+    _ = (D.erase 0).card * t := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ 3 ^ Fintype.card ι * t := mul_le_mul_of_nonneg_right hcard ht
+    _ = _ := by rw [mul_assoc]
+
+/-- A finite product distribution factors after summing one local cost.
+The cost is incorporated in the factor at the indicated coordinate. -/
+private theorem euler_weighted_factor {κ τ : Type*} [Fintype κ] [DecidableEq κ]
+    (D : κ → Finset τ) (a b : κ → τ → ℝ) (p : κ) :
+    (∑ v ∈ Fintype.piFinset D, (∏ q, a q (v q)) * b p (v p)) =
+      (∑ t ∈ D p, a p t * b p t) * ∏ q ∈ Finset.univ.erase p, ∑ t ∈ D q, a q t := by
+  let c (q : κ) (t : τ) := if q = p then a q t * b q t else a q t
+  have hc (v : κ → τ) :
+      (∏ q, a q (v q)) * b p (v p) = ∏ q, c q (v q) := by
+    rw [← Finset.mul_prod_erase _ (fun q ↦ a q (v q)) (Finset.mem_univ p),
+      ← Finset.mul_prod_erase _ (fun q ↦ c q (v q)) (Finset.mem_univ p)]
+    have h : (∏ q ∈ Finset.univ.erase p, c q (v q)) =
+        ∏ q ∈ Finset.univ.erase p, a q (v q) :=
+      Finset.prod_congr rfl fun q hq ↦ ite_eq_right (Finset.mem_erase.mp hq).1
+    rw [h]
+    change _ = (if p = p then a p (v p) * b p (v p) else a p (v p)) * _
+    rw [ite_eq_left rfl, mul_right_comm]
+  simp only [hc]
+  rw [← Finset.prod_univ_sum D c, ← Finset.mul_prod_erase _ _ (Finset.mem_univ p)]
+  congr 1
+  · exact Finset.sum_congr rfl (fun t _ ↦ ite_eq_left rfl)
+  · exact Finset.prod_congr rfl (fun q hq ↦
+      Finset.sum_congr rfl fun t _ ↦ ite_eq_right (Finset.mem_erase.mp hq).1)
+
+/-- A finite product distribution with local mass at most `1 + δ`
+and first moment at most `m` has total first moment at most
+`exp (Σ δ) · Σ m`. The mass bound comes from `1 + δ ≤ exp δ`. -/
+public theorem euler_product_moment_le {κ τ : Type*} [Fintype κ] [DecidableEq κ]
+    (D : κ → Finset τ) (a b : κ → τ → ℝ) (δ m : κ → ℝ)
+    (ha : ∀ p t, 0 ≤ a p t) (hb : ∀ p t, 0 ≤ b p t) (hδ : ∀ p, 0 ≤ δ p)
+    (hmass : ∀ p, (∑ t ∈ D p, a p t) ≤ 1 + δ p)
+    (hm : ∀ p, (∑ t ∈ D p, a p t * b p t) ≤ m p) :
+    (∑ v ∈ Fintype.piFinset D, (∏ q, a q (v q)) * ∑ p, b p (v p)) ≤
+      Real.exp (∑ p, δ p) * ∑ p, m p := by
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_le_sum fun p _ ↦ ?_
+  rw [mul_comm (Real.exp _) (m p)]
+  rw [euler_weighted_factor]
+  have hprod : (∏ q ∈ Finset.univ.erase p, ∑ t ∈ D q, a q t) ≤ Real.exp (∑ q, δ q) := by
+    calc
+      _ ≤ ∏ q ∈ Finset.univ.erase p, Real.exp (δ q) :=
+        Finset.prod_le_prod₀ (fun q _ ↦ Finset.sum_nonneg (fun t _ ↦ ha q t))
+          fun q _ ↦ (hmass q).trans ((add_comm 1 (δ q)) ▸ Real.add_one_le_exp (δ q))
+      _ = Real.exp (∑ q ∈ Finset.univ.erase p, δ q) := (Real.exp_sum _ _).symm
+      _ ≤ _ := Real.exp_le_exp.mpr (Finset.sum_le_sum_of_subset_of_nonneg
+        (Finset.erase_subset _ _) (fun q _ _ ↦ hδ q))
+  exact mul_le_mul (hm p) hprod
+    (Finset.prod_nonneg fun q _ ↦ Finset.sum_nonneg (fun t _ ↦ ha q t))
+    ((Finset.sum_nonneg fun t _ ↦ mul_nonneg (ha p t) (hb p t)).trans (hm p))
+
+/-- Bound the absolute first logarithmic moment of the finite correction
+over any set of primes. Here the logarithmic cost is the sum of the
+coordinate logarithms, with each prime counted at its total exponent. -/
+public theorem maynard_euler_log_moment_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (good : ℕ → Prop) [DecidablePred good]
+    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+    let C (p : ↥P) (v : ι → ℕ) :=
+      squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) v
+    let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+      (1 / (p.val : ℝ)) ^ (if good p.val then 2 else 1)
+    (∑ v ∈ Fintype.piFinset (fun _ : ↥P ↦ D),
+      |∏ p, C p (v p)| * ∑ p, Real.log p.val * (∑ i, (v p i : ℝ))) ≤
+      Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p := by
+  intro D C δ
+  classical
+  let b (p : ↥P) (v : ι → ℕ) := Real.log p.val * ∑ i, (v i : ℝ)
+  let Bp (p : ↥P) := 2 * (Fintype.card ι : ℝ) * Real.log p.val
+  have hlog (p : ↥P) : 0 ≤ Real.log p.val :=
+    Real.log_nonneg (by exact_mod_cast (hP _ p.property).one_lt.le)
+  have hcost (p : ↥P) : ∀ v, 0 ≤ b p v := fun v ↦
+    mul_nonneg (hlog p) (Finset.sum_nonneg fun i _ ↦ Nat.cast_nonneg (v i))
+  have hcost' (p : ↥P) {v : ι → ℕ} (hv : v ∈ D) : b p v ≤ Bp p := by
+    dsimp only [b, Bp]
+    rw [mul_comm (Real.log p.val)]
+    refine mul_le_mul_of_nonneg_right ?_ (hlog p)
+    calc
+      _ ≤ ∑ _i : ι, (2 : ℝ) := Finset.sum_le_sum fun i _ ↦ by
+        have hi := Finset.mem_range.mp (Fintype.mem_piFinset.mp hv i)
+        exact_mod_cast Nat.le_of_lt_succ hi
+      _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
+  have hzero : (0 : ι → ℕ) ∈ D := Fintype.mem_piFinset.mpr fun _ ↦ Finset.mem_range.mpr
+    (by decide : 0 < 3)
+  have hC (p : ↥P) : C p 0 = 1 := squarefree_euler_correction_one _ _
+  have hδ (p : ↥P) : 0 ≤ δ p := mul_nonneg
+    (mul_nonneg (pow_nonneg (by norm_num only : (0 : ℝ) ≤ 3) _)
+      (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _))))
+    (pow_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg _)) _)
+  have hvar (p : ↥P) : (∑ v ∈ D.erase 0, |C p v|) ≤ δ p :=
+    maynard_euler_variation_le A B W (hP _ p.property) hAB (good p.val) (hg p.val)
+  have hmass (p : ↥P) : (∑ v ∈ D, |C p v|) ≤ 1 + δ p := by
+    rw [← Finset.add_sum_erase D (fun v ↦ |C p v|) hzero, hC, abs_one]
+    exact add_le_add_right (hvar p) 1
+  have hm (p : ↥P) : (∑ v ∈ D, |C p v| * b p v) ≤ Bp p * δ p := by
+    rw [← Finset.add_sum_erase D (fun v ↦ |C p v| * b p v) hzero]
+    simp only [b, Pi.zero_apply, Nat.cast_zero, Finset.sum_const_zero, mul_zero, zero_add]
+    calc
+      _ ≤ ∑ v ∈ D.erase 0, |C p v| * Bp p := Finset.sum_le_sum fun v hv ↦
+        mul_le_mul_of_nonneg_left (hcost' p (Finset.mem_erase.mp hv).2) (abs_nonneg _)
+      _ ≤ _ := by
+        rw [← Finset.sum_mul, mul_comm (Bp p) (δ p)]
+        exact mul_le_mul_of_nonneg_right (hvar p) (mul_nonneg
+          (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (hlog p))
+  simp only [Finset.abs_prod]
+  exact euler_product_moment_le (fun _ ↦ D) (fun p v ↦ |C p v|) b δ
+    (fun p ↦ Bp p * δ p) (fun _ _ ↦ abs_nonneg _) hcost hδ hmass hm
+
+/-- In a finite signed correction sum, freeze the profile at a base
+point. The error is bounded by its Lipschitz constant times the absolute
+logarithmic moment; the frozen term uses the signed Euler product. -/
+public theorem maynard_euler_profile_error {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (good : ℕ → Prop) [DecidablePred good]
+    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B)
+    (F : (ι → ℝ) → ℝ) (u : ι → ℝ) {L K : ℝ} (hL : 0 < L) (hK : 0 ≤ K)
+    (hu : 0 ≤ u)
+    (hF : ∀ x y, 0 ≤ x → 0 ≤ y → |F x - F y| ≤ K * ∑ i, |x i - y i|) :
+    let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+    let C (p : ↥P) (v : ι → ℕ) :=
+      squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) v
+    let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+      (1 / (p.val : ℝ)) ^ (if good p.val then 2 else 1)
+    |(∑ v ∈ Fintype.piFinset (fun _ : ↥P ↦ D),
+        (∏ p, C p (v p)) * F (fun i ↦ u i + (∑ p, Real.log p.val * v p i) / L)) -
+      (∏ p : ↥P, ∑ t ∈ D, C p t) * F u| ≤
+      K / L * (Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) := by
+  intro D C δ
+  classical
+  let S := Fintype.piFinset (fun _ : ↥P ↦ D)
+  let c (v : ↥P → ι → ℕ) := ∏ p, C p (v p)
+  let w (v : ↥P → ι → ℕ) (i : ι) := (∑ p, Real.log p.val * v p i) / L
+  let m (v : ↥P → ι → ℕ) := ∑ p, Real.log p.val * ∑ i, (v p i : ℝ)
+  have hw (v : ↥P → ι → ℕ) (i : ι) : 0 ≤ w v i := by
+    exact div_nonneg (Finset.sum_nonneg fun p _ ↦ mul_nonneg
+      (Real.log_nonneg (by exact_mod_cast (hP _ p.property).one_lt.le))
+      (Nat.cast_nonneg _)) hL.le
+  have hsum (v : ↥P → ι → ℕ) : (∑ i, w v i) = m v / L := by
+    dsimp only [w, m]
+    rw [← Finset.sum_div, Finset.sum_comm]
+    simp only [Finset.mul_sum]
+  have hf (v : ↥P → ι → ℕ) : |F (fun i ↦ u i + w v i) - F u| ≤ K / L * m v := by
+    have h := hF (fun i ↦ u i + w v i) u (fun i ↦ add_nonneg (hu i) (hw v i)) hu
+    have habs (i : ι) : |w v i| = w v i := abs_of_nonneg (hw v i)
+    simp only [add_sub_cancel_left, habs, hsum] at h
+    exact h.trans_eq (by rw [mul_div_left_comm, mul_comm])
+  change |(∑ v ∈ S, c v * F (fun i ↦ u i + w v i)) -
+    (∏ p : ↥P, ∑ t ∈ D, C p t) * F u| ≤ _
+  rw [Finset.prod_univ_sum (fun _ : ↥P ↦ D) C, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ v ∈ S, |c v * F (fun i ↦ u i + w v i) - c v * F u| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ v ∈ S, K / L * (|c v| * m v) := Finset.sum_le_sum fun v _ ↦ by
+      rw [← mul_sub, abs_mul, mul_left_comm]
+      exact mul_le_mul_of_nonneg_left (hf v) (abs_nonneg _)
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left
+        (maynard_euler_log_moment_le A B W hAB P hP good hg) (div_nonneg hK hL.le)
+
+/-- For the concrete squared logarithmic profile, adjoining the prime
+correction exponents to a positive tuple changes its signed sum by the
+first logarithmic moment divided by the logarithm of the sieve scale. -/
+public theorem maynard_euler_sample_error {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (good : ℕ → Prop) [DecidablePred good]
+    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    ∃ K : NNReal, ∀ {R : ℕ}, 1 < R → ∀ (r : ι → ℕ), (∀ i, 0 < r i) →
+      let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+      let C (p : ↥P) (v : ι → ℕ) :=
+        squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) v
+      let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+        (1 / (p.val : ℝ)) ^ (if good p.val then 2 else 1)
+      |(∑ v ∈ Fintype.piFinset (fun _ : ↥P ↦ D),
+          (∏ p, C p (v p)) *
+            maynardLogSample R (fun i ↦ r i * ∏ p : ↥P, p.val ^ v p i) ^ 2) -
+        (∏ p : ↥P, ∑ t ∈ D, C p t) * maynardLogSample R r ^ 2| ≤
+        (K : ℝ) / Real.log R *
+          (Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) := by
+  obtain ⟨K, hK⟩ := maynard_profile_sq_l1 (ι := ι)
+  refine ⟨K, fun {R} hR r hr ↦ ?_⟩
+  intro D C δ
+  let u (i : ι) := Real.log (r i) / Real.log R
+  have hR' : 0 < Real.log R := Real.log_pos (by exact_mod_cast hR)
+  have hu : 0 ≤ u := fun i ↦
+    div_nonneg (Real.log_nonneg (by exact_mod_cast hr i)) hR'.le
+  have hsample (v : ↥P → ι → ℕ) :
+      maynardLogSample R (fun i ↦ r i * ∏ p : ↥P, p.val ^ v p i) =
+        maynardProfile (fun i ↦ u i + (∑ p : ↥P, Real.log p.val * v p i) / Real.log R) := by
+    refine congrArg maynardProfile (funext fun i ↦ ?_)
+    have hp (p : ↥P) : (p.val : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hP _ p.property).ne_zero
+    simp only [Nat.cast_mul, Nat.cast_prod, Nat.cast_pow]
+    rw [Real.log_mul (Nat.cast_ne_zero.mpr (hr i).ne')
+      (Finset.prod_ne_zero_iff.mpr fun p _ ↦ pow_ne_zero _ (hp p)),
+      Real.log_prod (fun p _ ↦ pow_ne_zero (v p i) (hp p)), add_div]
+    simp only [Real.log_pow, mul_comm (Real.log _), u]
+  simp only [hsample]
+  exact maynard_euler_profile_error A B W hAB P hP good hg
+    (fun x ↦ maynardProfile x ^ 2) u hR' K.coe_nonneg hu hK
+
 end PseudoPrime.AnalyticNumberTheory.AGP

@@ -31,6 +31,45 @@ private theorem maynard_profile_sq_lipschitz {ι : Type*} [Fintype ι] :
       mul_le_mul hsum hxy (abs_nonneg _) (by norm_num only)
     _ = _ := by ring
 
+/-- Clipping nonnegative coordinates at one preserves the profile:
+if a coordinate exceeds one, both points lie outside its nonzero region. -/
+private theorem maynard_profile_clamp {ι : Type*} [Fintype ι] (x : ι → ℝ) (hx : 0 ≤ x) :
+    maynardProfile (fun i ↦ min (x i) 1) = maynardProfile x := by
+  classical
+  by_cases h : x ≤ 1
+  · exact congrArg maynardProfile (funext fun i ↦ min_eq_left (h i))
+  · obtain ⟨i, hi⟩ : ∃ i, ¬ x i ≤ 1 := not_forall.mp h
+    have hl : (1 : ℝ) ≤ ∑ j, x j :=
+      (le_of_not_ge hi).trans (Finset.single_le_sum (fun j _ ↦ hx j) (Finset.mem_univ i))
+    have hr : (1 : ℝ) ≤ ∑ j, min (x j) 1 := by
+      have h1 : min (x i) 1 = 1 := min_eq_right (le_of_not_ge hi)
+      exact h1.symm.trans_le
+        (Finset.single_le_sum (fun j _ ↦ le_min (hx j) zero_le_one) (Finset.mem_univ i))
+    simp only [maynardProfile, maynard_cutoff_zero hl, maynard_cutoff_zero hr, zero_mul]
+
+/-- The squared profile is Lipschitz for the coordinate sum of distances
+on the nonnegative orthant. Clipping a coordinate at one preserves the
+value because the profile vanishes at the boundary of the simplex. -/
+public theorem maynard_profile_sq_l1 {ι : Type*} [Fintype ι] :
+    ∃ K : NNReal, ∀ (x y : ι → ℝ), 0 ≤ x → 0 ≤ y →
+      |maynardProfile x ^ 2 - maynardProfile y ^ 2| ≤ K * ∑ i, |x i - y i| := by
+  obtain ⟨K, hK⟩ := maynard_profile_sq_lipschitz (ι := ι)
+  refine ⟨K, fun x y hx hy ↦ ?_⟩
+  let c (z : ι → ℝ) (i : ι) := min (z i) 1
+  have hc (z : ι → ℝ) (hz : 0 ≤ z) : c z ∈ Set.Icc 0 1 :=
+    ⟨fun i ↦ le_min (hz i) zero_le_one, fun i ↦ min_le_right _ _⟩
+  have hd : ‖c x - c y‖ ≤ ∑ i, |x i - y i| := by
+    refine (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg (x i - y i))).mpr
+      fun i ↦ ?_
+    change |min (x i) 1 - min (y i) 1| ≤ _
+    refine (abs_min_sub_min_le_max _ _ _ _).trans ((max_le le_rfl ?_).trans ?_)
+    · rw [sub_self, abs_zero]
+      exact abs_nonneg _
+    · exact Finset.single_le_sum (fun i _ ↦ abs_nonneg (x i - y i)) (Finset.mem_univ i)
+  have h := lipschitzOnWith_iff_norm_sub_le.mp hK (hc x hx) (hc y hy)
+  rw [Real.norm_eq_abs, maynard_profile_clamp x hx, maynard_profile_clamp y hy] at h
+  exact h.trans (mul_le_mul_of_nonneg_left hd K.coe_nonneg)
+
 /-- The integral of the squared profile over its nonnegative unit cube.
 The profile vanishes outside its simplex in the cube. -/
 @[expose] public noncomputable def maynardProfileIntegral (ι : Type*) [Fintype ι] : ℝ :=
