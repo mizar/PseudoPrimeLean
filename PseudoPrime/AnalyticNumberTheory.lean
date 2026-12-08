@@ -122,6 +122,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.ThirdDivisorCount
 public import PseudoPrime.AnalyticNumberTheory.AGP.DistributionErrorTransfer
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CommonFactorSeries
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimitiveComparison
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.VaughanIdentity
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedMangoldt
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalTrivialSupport
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogTrivialSupport
