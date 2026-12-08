@@ -676,6 +676,50 @@ public theorem maynard_euler_budget_small {ι : Type*} [Fintype ι] [DecidableEq
     _ = _ := by change B₀ * (2 / (H N : ℝ)) * r ^ (d + 2) =
       2 * B₀ * (r ^ (d + 2) / (H N : ℝ)); ring
 
+/-- Every local Euler factor is at least its corresponding harmonic
+factor to the power of the dimension. The prime reciprocal prefix
+therefore gives a uniform logarithmic lower bound. -/
+public theorem maynard_euler_log_lower_eventually {ι : Type*} [Fintype ι] :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ R : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ) (W : ℕ), (∀ i, (A i).Coprime (B i)) →
+        let P := (Finset.range (R + 1)).filter Nat.Prime
+        let k := Fintype.card ι
+        c / (Real.log R) ^ (2 * k) ≤ ∏ p ∈ P,
+          (1 + ∑ i, maynardEulerAlpha A B W p i) * (1 - 1 / (p : ℝ)) ^ k := by
+  obtain ⟨C, _, hprefix⟩ := prime_recip_prefix_eventually_le
+  let k := Fintype.card ι
+  let c := Real.exp (-(2 * (k : ℝ) * C))
+  refine ⟨c, Real.exp_pos _, ?_⟩
+  filter_upwards [hprefix, Filter.eventually_gt_atTop (1 : ℕ)] with R hprefix hR
+  intro A B W hAB P k'
+  have hl : 0 < Real.log (R : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr hR)
+  have hlog : Real.exp (2 * (k : ℝ) * Real.log (Real.log R)) =
+      (Real.log R) ^ (2 * k) := by
+    rw [mul_comm (2 * (k : ℝ)), ← Real.rpow_def_of_pos hl]
+    exact_mod_cast Real.rpow_natCast (Real.log (R : ℝ)) (2 * k)
+  calc
+    c / (Real.log R) ^ (2 * k) =
+        Real.exp (-(2 * (k : ℝ) * (Real.log (Real.log R) + C))) := by
+      rw [← hlog, ← Real.exp_sub]
+      congr 1
+      ring
+    _ ≤ Real.exp (-(2 * (k : ℝ) * ∑ p ∈ P, 1 / (p : ℝ))) :=
+      Real.exp_le_exp.mpr
+        (neg_le_neg (mul_le_mul_of_nonneg_left hprefix
+          (mul_nonneg zero_le_two (Nat.cast_nonneg _))))
+    _ = ∏ p ∈ P, Real.exp (-(2 * (k : ℝ) * (1 / (p : ℝ)))) := by
+      rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Real.exp_sum]
+    _ ≤ _ := by
+      refine Finset.prod_le_prod₀ (fun _ _ ↦ (Real.exp_pos _).le) fun p hp ↦ ?_
+      have hp' := (Finset.mem_filter.mp hp).2
+      refine (prime_harmonic_pow_lower hp' k).trans ?_
+      have hα : 0 ≤ ∑ i, maynardEulerAlpha A B W p i := Finset.sum_nonneg fun i _ ↦
+        (maynard_euler_alpha_bounds A B W hp' hAB i).1
+      have hpow : 0 ≤ (1 - (1 : ℝ) / p) ^ k :=
+        pow_nonneg (sub_nonneg.mpr (div_le_one_of_le₀ (Nat.one_le_cast.mpr hp'.one_le)
+          (Nat.cast_nonneg p))) _
+      exact le_mul_of_one_le_left hpow (le_add_of_nonneg_right hα)
+
 /-- With a logarithmic size bound on the exceptional product, the Maynard
 diagonal divided by its finite Euler product converges uniformly to the
 squared profile integral. The affine forms and auxiliary modulus may vary

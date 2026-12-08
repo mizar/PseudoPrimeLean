@@ -313,4 +313,65 @@ public theorem small_factor_budget_of_powers (k a m : ℕ) {ε δ ρ : ℝ}
   have hNY := hN'.trans (Real.rpow_le_self_of_one_le hY (by norm_num only))
   exact ⟨hsize, h J _ hN hNY hJN hC hc⟩
 
+/-- At a specified root, the linear factors over all represented roots
+cancel the term with the prime omitted. This is the local cancellation
+in the small-factor main term before moving the profile sample. -/
+public theorem maynard_factor_root_cancel {ι : Type*} [DecidableEq ι]
+    (U : Finset ι) {i : ι} (hi : i ∈ U) {p : ℝ} (hp : (U.card : ℝ) < p) :
+    1 + (∑ j ∈ U, (if j = i then 1 - p else 1) / (p - U.card)) = 0 := by
+  have h : (∑ j ∈ U, (if j = i then 1 - p else 1 : ℝ)) = U.card - p := by
+    have he (j : ι) : (if j = i then 1 - p else 1 : ℝ) = 1 - (if j = i then p else 0) := by
+      by_cases h : j = i <;> simp only [h, ite_true, ite_false, sub_zero]
+    simp only [he, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one,
+      Finset.sum_ite_eq', hi, ite_true]
+  rw [← Finset.sum_div, h, ← neg_sub, neg_div, div_self (sub_pos.mpr hp).ne', add_neg_cancel]
+
+/-- After cancelling the frozen sample, the contribution at a marked
+root is at most three times the maximum movement of the profile
+when the marked prime exceeds twice the number of represented roots. -/
+public theorem maynard_factor_root_error {ι : Type*} [DecidableEq ι]
+    (U : Finset ι) {i : ι} (hi : i ∈ U) {p D : ℝ} (hp : 2 * (U.card : ℝ) < p)
+    (f₀ : ℝ) (f : ι → ℝ) (hD : 0 ≤ D) (hf : ∀ j ∈ U, |f j - f₀| ≤ D) :
+    |f₀ + ∑ j ∈ U, ((if j = i then 1 - p else 1) / (p - U.card)) * f j| ≤ 3 * D := by
+  let c (j : ι) := (if j = i then 1 - p else 1) / (p - (U.card : ℝ))
+  let k : ℝ := U.card
+  have hk₀ : 0 ≤ k := Nat.cast_nonneg _
+  have hk : 1 ≤ k := Nat.one_le_cast.mpr (Finset.card_pos.mpr ⟨i, hi⟩)
+  have hd : 0 < p - k := by linarith only [hp, hk₀]
+  have hc : 1 + ∑ j ∈ U, c j = 0 :=
+    maynard_factor_root_cancel U hi (sub_pos.mp hd)
+  have he : f₀ + ∑ j ∈ U, c j * f j = ∑ j ∈ U, c j * (f j - f₀) := by
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
+    have h := congrArg (· * f₀) hc
+    rw [add_mul, one_mul, zero_mul] at h
+    linarith only [h]
+  have hC : (∑ j ∈ U, |c j|) ≤ 3 := by
+    have h₁ : 0 ≤ p - 1 := by linarith only [hp, hk]
+    have he' (j : ι) : |c j| = (if j = i then p - 1 else 1) / (p - k) := by
+      dsimp only [c]
+      rw [abs_div, abs_of_pos hd]
+      by_cases h : j = i
+      · rw [ite_eq_left h, ite_eq_left h, ← neg_sub p, abs_neg, abs_of_nonneg h₁]
+      · rw [ite_eq_right h, ite_eq_right h, abs_one]
+    have hsum : (∑ j ∈ U, (if j = i then p - 1 else 1 : ℝ)) = k + (p - 2) := by
+      simp only [show ∀ j : ι, (if j = i then p - 1 else 1 : ℝ) =
+        1 + (if j = i then p - 2 else 0) by
+          intro j
+          by_cases h : j = i
+          · rw [ite_eq_left h, ite_eq_left h]; ring
+          · rw [ite_eq_right h, ite_eq_right h, add_zero],
+        Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one,
+        Finset.sum_ite_eq', hi, ite_true, k]
+    simp only [he', ← Finset.sum_div, hsum]
+    apply (div_le_iff₀ hd).mpr
+    linarith only [hp]
+  change |f₀ + ∑ j ∈ U, c j * f j| ≤ _
+  rw [he]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ j ∈ U, |c j| * D := Finset.sum_le_sum fun j hj ↦ by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left (hf j hj) (abs_nonneg _)
+    _ ≤ _ := by rw [← Finset.sum_mul]; exact mul_le_mul_of_nonneg_right hC hD
+
 end PseudoPrime.AnalyticNumberTheory.AGP
