@@ -124,6 +124,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMoments
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveCoefficients
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveProfile
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveSmallFactors
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMainTerms
 public import PseudoPrime.AnalyticNumberTheory.PrimeSums.PsiLogPower
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalTotientMean
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmallConductor

@@ -159,7 +159,7 @@ of the parameter modulo the prime preserves the root condition. -/
 
 /-- For any compatible pair, local choices separate distinct components.
 The common prime would have to select both indices at the same root. -/
-private theorem tuple_lcms_pairwise {ι : Type*} {I : Finset ι}
+public theorem tuple_lcms_pairwise {ι : Type*} {I : Finset ι}
     {L : ι → ℕ → ℕ} {d e : ι → ℕ} {r : ℕ}
     (hd : UsesSieveRoots I L d) (he : UsesSieveRoots I L e)
     (hdr : ∀ i ∈ I, d i ∣ L i r) (her : ∀ i ∈ I, e i ∣ L i r) :

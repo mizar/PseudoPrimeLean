@@ -8,8 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
-public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveProfile
-public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveSmallFactors
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMainTerms
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
 
 /-! # The Larsen short-interval construction from a uniform five-prime sieve -/
