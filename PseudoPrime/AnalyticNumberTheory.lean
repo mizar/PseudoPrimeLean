@@ -26,6 +26,7 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimorialEnvelope
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimorialCutoff
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimeFactorAmbientBounds
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimeSubsetReciprocal
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogHarmonicMesh
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalFiniteDifferences
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.SquareCongruenceWeights
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.NonsquarePrimePowers
@@ -130,6 +131,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSievePrimeSubsets
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveAssignment
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveVariation
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveRemainder
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveIntegral
 public import PseudoPrime.AnalyticNumberTheory.PrimeSums.PsiLogPower
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalTotientMean
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmallConductor
