@@ -264,4 +264,306 @@ public theorem larsen_half_error_le_endpoint {y X : ℝ} {q Q H : ℕ}
   exact add_le_add (add_le_add (add_le_add hfirst (add_le_add hleft hmid)) htail)
     (mul_le_mul_of_nonneg_left (add_le_add hl le_rfl) hC.le)
 
+/-- If a positive natural cutoff is at most `exp u`, then adding a
+natural offset of size `a` increases the logarithmic bound by at most `a`. -/
+private theorem log_floor_add_le {u : ℝ} (hu : 0 ≤ u) (n : ℕ)
+    (hn : 0 < n) (hnu : (n : ℝ) ≤ Real.exp u) (a : ℕ) :
+    Real.log ((n : ℝ) + a) ≤ u + a := by
+  have he : 1 ≤ Real.exp u := Real.one_le_exp_iff.mpr hu
+  have h₁ : (n : ℝ) + a ≤ (1 + (a : ℝ)) * Real.exp u := by
+    rw [add_mul, one_mul]
+    refine add_le_add hnu ?_
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left he (Nat.cast_nonneg (α := ℝ) a)
+  have h₂ : 0 < 1 + (a : ℝ) := add_pos_of_pos_of_nonneg zero_lt_one (Nat.cast_nonneg _)
+  have hlog := Real.log_le_log
+    (add_pos_of_pos_of_nonneg (Nat.cast_pos.mpr hn) (Nat.cast_nonneg _)) h₁
+  rw [Real.log_mul h₂.ne' (Real.exp_pos _).ne', Real.log_exp] at hlog
+  linarith only [hlog, Real.log_le_sub_one_of_pos h₂]
+
+/-- For `u ≥ 5`, subtracting two after taking the natural floor of
+`exp u` leaves at least half of `exp u`. This controls the tail denominator. -/
+private theorem floor_sub_two_ge_half_exp {u : ℝ} (hu : 5 ≤ u) :
+    Real.exp u / 2 ≤ ((⌊Real.exp u⌋₊ - 2 : ℕ) : ℝ) := by
+  have he : 6 ≤ Real.exp u := by linarith only [hu, Real.add_one_le_exp u]
+  have ht : 6 ≤ ⌊Real.exp u⌋₊ :=
+    (Nat.le_floor_iff (Real.exp_pos u).le).mpr (by exact_mod_cast he)
+  rw [Nat.cast_sub ((by decide : 2 ≤ 6).trans ht), Nat.cast_ofNat]
+  linarith only [he, Nat.lt_floor_add_one (Real.exp u)]
+
+/-- The square-root scale at `exp (u^2)` lies below the Landau–Page power
+bound for `u ≥ 5`, by comparison of exponential arguments. -/
+private theorem sqrt_exp_sq_le {u : ℝ} (hu : 5 ≤ u) :
+    Real.sqrt (Real.exp (u ^ 2)) ≤ Real.exp (u ^ 2) * Real.exp (-(1 / 65536 : ℝ) * u) := by
+  rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp, ← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  nlinarith only [hu, sq_nonneg (u - 5)]
+
+/-- The Landau–Page power bound for `exp (u^2)` is at least one when `u ≥ 5`. -/
+private theorem weak_saving_ge_one {u : ℝ} (hu : 5 ≤ u) :
+    1 ≤ Real.exp (u ^ 2) * Real.exp (-(1 / 65536 : ℝ) * u) := by
+  rw [← Real.exp_add, Real.one_le_exp_iff]
+  nlinarith only [hu, sq_nonneg (u - 5)]
+
+/-- A single positive constant dominating the local count, arithmetic
+remainder and shifted zero mass coefficients of the half-scale formula. -/
+private noncomputable def larsenErrorCoeff : ℝ :=
+  1 + DirichletLFunction.localMultiplicityCoeff + DirichletLFunction.halfRemainderCoeff +
+    larsenGenusCoeff
+
+/-- The fixed terms in the shifted zero mass coefficient are nonnegative. -/
+private theorem genusCoeff_nonneg : 0 ≤ larsenGenusCoeff := by
+  unfold larsenGenusCoeff
+  exact add_nonneg (by norm_num only) (mul_nonneg
+    (add_nonneg DirichletLFunction.LogFreeDensity.genusMassShift_pos.le
+      DirichletLFunction.LogFreeDensity.genusMassCenter_pos.le)
+    (add_nonneg (Real.log_nonneg (by norm_num only)) zero_le_one))
+
+/-- Bound the three terms in the left-strip majorant by one quadratic
+logarithmic polynomial times an upper bound for the square-root scale. -/
+private theorem half_low_majorant_le {X B W : ℝ} (hB : 1 ≤ B) (hW : 1 ≤ W)
+    (hl₀ : 0 ≤ Real.log X) (hl : Real.log X + 1 ≤ W) (hS : Real.sqrt X ≤ B) :
+    DirichletLFunction.regularizedLowHeightMajorant X (1 / 2) ≤ 16 * (B * W ^ 2) := by
+  have hl2 : Real.log 2 ≤ 1 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)]
+  have hW₂ : W ≤ W ^ 2 := by nlinarith only [hW, sq_nonneg (W - 1)]
+  have hlogSq := pow_le_pow_left₀ hl₀ (by linarith only [hl] : Real.log X ≤ W) 2
+  have hm₁ := mul_le_mul hS hlogSq (sq_nonneg _) (zero_le_one.trans hB)
+  have hm₂ := mul_le_mul hl2 hl (add_nonneg hl₀ zero_le_one) zero_le_one
+  have hm₃ := mul_le_mul_of_nonneg_left hW₂ (zero_le_one.trans hB)
+  have hm₄ := mul_le_mul_of_nonneg_right hB (zero_le_one.trans hW)
+  have hm₆ := mul_le_mul (by linarith only [hl2] : 8 + 4 * Real.log 2 ≤ 12)
+    hS (Real.sqrt_nonneg _) (by norm_num only)
+  have hm₇ := mul_le_mul_of_nonneg_left (one_le_pow₀ hW (n := 2)) (zero_le_one.trans hB)
+  rw [mul_one] at hm₇
+  have hs₂ := (hm₂.trans hm₄).trans hm₃
+  have hs₃ := hm₆.trans (mul_le_mul_of_nonneg_left hm₇ (by norm_num only : (0 : ℝ) ≤ 12))
+  rw [DirichletLFunction.regularizedLowHeightMajorant, ← Real.sqrt_eq_rpow, mul_assoc 2]
+  calc
+    _ ≤ 15 * (B * W ^ 2) :=
+      (add_le_add (add_le_add (mul_le_mul_of_nonneg_left hm₁ (by norm_num only)) hs₂)
+        hs₃).trans_eq (by ring)
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by norm_num only)
+      (mul_nonneg (zero_le_one.trans hB) (sq_nonneg W))
+
+/-- With height given by the natural floor of `exp u`, the high-zero
+tail at distribution scale `exp (u^2)` has one logarithmic factor.
+The two tail denominators are at least half of `exp u`. -/
+private theorem half_tail_error_le {X u B W : ℝ} {T : ℕ} (hu : 5 ≤ u)
+    (hT : T = ⌊Real.exp u⌋₊) (hX : X = Real.exp (u ^ 2))
+    (hB : B = X * Real.exp (-(1 / 65536 : ℝ) * u)) (hB₁ : 1 ≤ B)
+    (hW : W = 1 + u ^ 2) :
+    DirichletLFunction.regularizedHighZeroTailMajorant T X (T - 1)
+        DirichletLFunction.localMultiplicityCoeff ≤ 1616 * (larsenErrorCoeff * B * W) := by
+  let K := DirichletLFunction.localMultiplicityCoeff
+  let A := larsenErrorCoeff
+  have ⟨hC, hK, _, _⟩ := DirichletLFunction.logWeighted_half_truncated_at
+  have hKA : K ≤ A := by
+    change DirichletLFunction.localMultiplicityCoeff ≤ larsenErrorCoeff
+    unfold larsenErrorCoeff
+    linarith only [hC, genusCoeff_nonneg]
+  have hGA : larsenGenusCoeff ≤ A := by
+    unfold A larsenErrorCoeff
+    linarith only [hK, hC]
+  have hA₁ : 1 ≤ A := by
+    unfold A larsenErrorCoeff
+    linarith only [hK, hC, genusCoeff_nonneg]
+  have hW₁ : 1 ≤ W := by rw [hW]; linarith only [sq_nonneg u]
+  have huL : u ≤ u ^ 2 := by nlinarith only [hu, sq_nonneg (u - 5)]
+  have he : 6 ≤ Real.exp u := by linarith only [hu, Real.add_one_le_exp u]
+  have hT₆ : 6 ≤ T := by
+    rw [hT]
+    exact (Nat.le_floor_iff (Real.exp_pos u).le).mpr (by exact_mod_cast he)
+  have hT₀ : 0 < T := (by decide : 0 < 6).trans_le hT₆
+  have hTu : (T : ℝ) ≤ Real.exp u := hT ▸ Nat.floor_le (Real.exp_pos _).le
+  have hlogT : Real.log T ≤ u := by
+    simpa only [Nat.cast_zero, add_zero] using log_floor_add_le
+      ((by norm_num only : (0 : ℝ) ≤ 5).trans hu) T hT₀ hTu 0
+  have hH : T - 1 + 3 = T + 2 := by omega
+  have hden : Real.exp u / 2 ≤ ((T - 1 - 1 : ℕ) : ℝ) := by
+    rw [Nat.sub_sub, hT]
+    exact floor_sub_two_ge_half_exp hu
+  have hratio : X ≤ 2 * B * ((T - 1 - 1 : ℕ) : ℝ) := by
+    have hprod := mul_le_mul_of_nonneg_left hden (zero_le_one.trans hB₁)
+    have hx' : X ≤ B * Real.exp u := by
+      rw [hB, mul_assoc, ← Real.exp_add]
+      exact le_mul_of_one_le_right (hX ▸ (Real.exp_pos _).le)
+        (Real.one_le_exp_iff.mpr (by linarith only [hu]))
+    linarith only [hprod, hx']
+  have hp : 0 < ((T - 1 - 1 : ℕ) : ℝ) :=
+    (div_pos (Real.exp_pos _) (by norm_num only)).trans_le hden
+  have huDiv : X / ((T - 1 - 1 : ℕ) : ℝ) ≤ 2 * B := (div_le_iff₀ hp).mpr hratio
+  have hden' : ((T - 1 - 1 : ℕ) : ℝ) ≤ (T - 1 : ℕ) + 3 := by
+    exact (Nat.cast_le.mpr (Nat.sub_le _ _)).trans (le_add_of_nonneg_right (by norm_num only))
+  have hX₀ : 0 ≤ X := hX ▸ (Real.exp_pos _).le
+  have hvDiv := (div_le_div_of_nonneg_left hX₀ hp hden').trans huDiv
+  have hlogH : Real.log ((T - 1 + 3 : ℕ) : ℝ) + 2 ≤ 4 * W := by
+    rw [hH, Nat.cast_add, Nat.cast_ofNat]
+    have hlog : Real.log ((T : ℝ) + 2) ≤ u + 2 := by
+      simpa only [Nat.cast_ofNat] using
+        log_floor_add_le ((by norm_num only : (0 : ℝ) ≤ 5).trans hu) T hT₀ hTu 2
+    rw [hW]
+    linarith only [hlog, huL, sq_nonneg u]
+  have hlogW : Real.log T ≤ W := by rw [hW]; linarith only [hlogT, huL]
+  have hW₀ := zero_le_one.trans hW₁
+  have hB₀ := zero_le_one.trans hB₁
+  have hA₀ := zero_le_one.trans hA₁
+  have h₁ : 24 * X * K * Real.log T / ((T - 1 - 1 : ℕ) : ℝ) ≤ 48 * (A * B * W) := by
+    have h := mul_le_mul (mul_le_mul_of_nonneg_left huDiv (by norm_num only : (0 : ℝ) ≤ 24))
+      (mul_le_mul hKA hlogW (Real.log_natCast_nonneg T) hA₀)
+      (mul_nonneg hK.le (Real.log_natCast_nonneg T))
+      (mul_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hB₀))
+    convert h using 1 <;> ring
+  have h₂ : 192 * X * K * (Real.log ((T - 1 + 3 : ℕ) : ℝ) + 2) /
+      ((T - 1 : ℕ) + (3 : ℝ)) ≤ 1536 * (A * B * W) := by
+    have hh₀ : 0 ≤ Real.log ((T - 1 + 3 : ℕ) : ℝ) + 2 :=
+      add_nonneg (Real.log_natCast_nonneg _) (by norm_num only)
+    have h := mul_le_mul (mul_le_mul_of_nonneg_left hvDiv (by norm_num only : (0 : ℝ) ≤ 192))
+      (mul_le_mul hKA hlogH hh₀ hA₀) (mul_nonneg hK.le hh₀)
+      (mul_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hB₀))
+    convert h using 1 <;> ring
+  have hs : larsenGenusCoeff + Real.log T ≤ A * W := by
+    rw [hW]
+    have hh := mul_le_mul_of_nonneg_right hA₁ (sq_nonneg u)
+    nlinarith only [hh, hGA, hlogT, huL]
+  have hAW := mul_le_mul_of_nonneg_right hB₁ (mul_nonneg hA₀ hW₀)
+  have hAW' : A * W ≤ A * B * W := by nlinarith only [hAW]
+  have hl2 : Real.log 2 ≤ 1 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)]
+  have h₃ : Real.log 2 * (32 * (larsenGenusCoeff + Real.log T)) ≤ 32 * (A * B * W) := by
+    have hh₀ := add_nonneg genusCoeff_nonneg (Real.log_natCast_nonneg T)
+    exact (mul_le_mul_of_nonneg_right hl2 (mul_nonneg (by norm_num only) hh₀)).trans
+      (by rw [one_mul]; exact mul_le_mul_of_nonneg_left (hs.trans hAW') (by norm_num only))
+  unfold DirichletLFunction.regularizedHighZeroTailMajorant
+  have hc : 12 + DirichletLFunction.LogFreeDensity.genusMassShift * (Real.log 4 + 1) +
+      Real.log T + DirichletLFunction.LogFreeDensity.genusMassCenter * (Real.log 4 + 1) =
+      larsenGenusCoeff + Real.log T := by unfold larsenGenusCoeff; ring
+  rw [hc]
+  linarith only [h₁, h₂, h₃, mul_nonneg (mul_nonneg hA₀ hB₀) hW₀]
+
+/-- Bound the full half-scale error at distribution scale `exp (u^2)`
+by the Page power saving times a cubic polynomial in the logarithm.
+The left strip determines the degree of the polynomial. -/
+private theorem half_main_error_le {X u B W : ℝ} {T : ℕ}
+    (hu : 5 ≤ u) (hT : T = ⌊Real.exp u⌋₊)
+    (hX : X = Real.exp (u ^ 2)) (hB : B = X * Real.exp (-(1 / 65536 : ℝ) * u))
+    (hW : W = 1 + u ^ 2) :
+    larsenHalfError X X T (T - 1) ≤ 4096 * (larsenErrorCoeff * B * W ^ 3) := by
+  let K := DirichletLFunction.localMultiplicityCoeff
+  let C := DirichletLFunction.halfRemainderCoeff
+  let A := larsenErrorCoeff
+  have ⟨hC, hK, _, _⟩ := DirichletLFunction.logWeighted_half_truncated_at
+  have hKA : K ≤ A := by unfold K A larsenErrorCoeff; linarith only [hC, genusCoeff_nonneg]
+  have hCA : C ≤ A := by unfold C A larsenErrorCoeff; linarith only [hK, genusCoeff_nonneg]
+  have hGA : larsenGenusCoeff ≤ A := by unfold A larsenErrorCoeff; linarith only [hK, hC]
+  have hA₁ : 1 ≤ A := by unfold A larsenErrorCoeff; linarith only [hK, hC, genusCoeff_nonneg]
+  have hA₀ := zero_le_one.trans hA₁
+  have hL : Real.log X = u ^ 2 := by rw [hX, Real.log_exp]
+  have hW₁ : 1 ≤ W := by rw [hW]; linarith only [sq_nonneg u]
+  have hW₀ := zero_le_one.trans hW₁
+  have hB₁ : 1 ≤ B := by rw [hB, hX]; exact weak_saving_ge_one hu
+  have hB₀ := zero_le_one.trans hB₁
+  have hS : Real.sqrt X ≤ B := by rw [hB, hX]; exact sqrt_exp_sq_le hu
+  have hu₀ : 0 ≤ u := (by norm_num only : (0 : ℝ) ≤ 5).trans hu
+  have huL : u ≤ u ^ 2 := by nlinarith only [hu, sq_nonneg (u - 5)]
+  have he : 6 ≤ Real.exp u := by linarith only [hu, Real.add_one_le_exp u]
+  have hT₆ : 6 ≤ T := by
+    rw [hT]
+    exact (Nat.le_floor_iff (Real.exp_pos u).le).mpr (by exact_mod_cast he)
+  have hT₀ : 0 < T := (by decide : 0 < 6).trans_le hT₆
+  have hTu : (T : ℝ) ≤ Real.exp u := hT ▸ Nat.floor_le (Real.exp_pos _).le
+  have hTlog : Real.log T ≤ u := by
+    simpa only [Nat.cast_zero, add_zero] using log_floor_add_le hu₀ T hT₀ hTu 0
+  have hTlog₀ := Real.log_natCast_nonneg T
+  have hl2 : Real.log 2 ≤ 1 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)]
+  have hl5 : Real.log 5 ≤ 4 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 5)]
+  have hTlog4 : Real.log (4 + ((T - 1 + 1 : ℕ) : ℝ)) ≤ u + 4 := by
+    rw [Nat.sub_add_cancel ((by decide : 1 ≤ 6).trans hT₆), add_comm]
+    simpa only [Nat.cast_ofNat] using log_floor_add_le hu₀ T hT₀ hTu 4
+  have hGW : larsenGenusCoeff + Real.log T ≤ A * W := by
+    rw [hW]
+    nlinarith only [hGA, hTlog, huL, mul_le_mul_of_nonneg_right hA₁ (sq_nonneg u)]
+  have hb : 8 * B + 4 * Real.log 2 ≤ 12 * B := by linarith only [hB₁, hl2]
+  have hr : (8 * B + 4 * Real.log 2) * (2 * (larsenGenusCoeff + Real.log T)) ≤
+      24 * (A * B * W) := by
+    have h := mul_le_mul hb (mul_le_mul_of_nonneg_left hGW (by norm_num only : (0 : ℝ) ≤ 2))
+      (mul_nonneg (by norm_num only) (add_nonneg genusCoeff_nonneg hTlog₀))
+      (mul_nonneg (by norm_num only) hB₀)
+    linarith only [h]
+  have hleft : (3 * K * (Real.log T + Real.log 5 + 1)) *
+      DirichletLFunction.regularizedLowHeightMajorant X (1 / 2) ≤
+      240 * (A * B * W ^ 3) := by
+    have hw : Real.log T + Real.log 5 + 1 ≤ 5 * W := by
+      rw [hW]
+      linarith only [hTlog, hl5, huL, sq_nonneg u]
+    have hs := half_low_majorant_le hB₁ hW₁ (by rw [hL]; exact sq_nonneg u)
+      (by rw [hL, hW, add_comm]) hS
+    have hx₂ : 2 ≤ X := by rw [hX]; nlinarith only [hu, Real.add_one_le_exp (u ^ 2)]
+    have h := mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left hKA
+      (by norm_num only : (0 : ℝ) ≤ 3)) hw
+      (add_nonneg (add_nonneg hTlog₀ (Real.log_nonneg (by norm_num only))) zero_le_one)
+      (mul_nonneg (by norm_num only) hA₀)) hs
+      (DirichletLFunction.regularizedLowHeightMajorant_nonneg hx₂)
+      (mul_nonneg (mul_nonneg (by norm_num only) hA₀) (mul_nonneg (by norm_num only) hW₀))
+    linarith only [h]
+  have hmid : (4 * Real.sqrt X + 4 * Real.log 2) *
+      (48 * K * (Real.log T + Real.log (4 + ((T - 1 + 1 : ℕ) : ℝ)) + 1)) ≤
+      1920 * (A * B * W) := by
+    have hw : Real.log T + Real.log (4 + ((T - 1 + 1 : ℕ) : ℝ)) + 1 ≤ 5 * W := by
+      rw [hW]
+      linarith only [hTlog, hTlog4, huL, sq_nonneg u]
+    have hw₀ : 0 ≤ Real.log T + Real.log (4 + ((T - 1 + 1 : ℕ) : ℝ)) + 1 :=
+      add_nonneg (add_nonneg hTlog₀ (Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 4).trans
+        (le_add_of_nonneg_right (Nat.cast_nonneg _))))) zero_le_one
+    have hbmid : 4 * Real.sqrt X + 4 * Real.log 2 ≤ 8 * B := by linarith only [hS, hl2, hB₁]
+    have h := mul_le_mul hbmid
+      (mul_le_mul (mul_le_mul_of_nonneg_left hKA (by norm_num only : (0 : ℝ) ≤ 48))
+        hw hw₀ (mul_nonneg (by norm_num only) hA₀))
+      (mul_nonneg (mul_nonneg (by norm_num only) hK.le) hw₀) (mul_nonneg (by norm_num only) hB₀)
+    linarith only [h]
+  have ht := half_tail_error_le hu hT hX hB hB₁ hW
+  have hrem : C * (Real.log X + 1) ≤ A * B * W := by
+    have hAB : C ≤ A * B := hCA.trans (le_mul_of_one_le_right hA₀ hB₁)
+    have hl₀ : 0 ≤ Real.log X + 1 := by rw [hL]; exact add_nonneg (sq_nonneg _) zero_le_one
+    exact mul_le_mul hAB (by rw [hL, hW, add_comm]) hl₀ (mul_nonneg hA₀ hB₀)
+  have hW₃ : W ≤ W ^ 3 := by
+    rw [pow_succ, mul_comm]
+    exact le_mul_of_one_le_right hW₀ (one_le_pow₀ hW₁)
+  have hBW := mul_le_mul_of_nonneg_left hW₃ (mul_nonneg hA₀ hB₀)
+  have hpos := mul_nonneg (mul_nonneg hA₀ hB₀) (pow_nonneg hW₀ 3)
+  have hsqrtLog : Real.sqrt (Real.log X) = u := by rw [hL, Real.sqrt_sq hu₀]
+  unfold larsenHalfError
+  rw [hsqrtLog, ← hB]
+  change _ ≤ 4096 * (A * B * W ^ 3)
+  linarith only [hr, hleft, hmid, ht, hrem, hBW, hpos]
+
+/-- At sufficiently large distribution endpoint `X), the half-scale
+error with conductor and height given by the Page cutoff is bounded by
+`X exp(-sqrt(log X)/65536)` times a cubic logarithmic polynomial. -/
+public theorem larsen_half_error_polynomial :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ X : ℝ in Filter.atTop,
+      let T := larsenPageCutoff X
+      larsenHalfError X X T (T - 1) ≤
+        K * (1 + Real.log X) ^ 3 *
+          (X * Real.exp (-(1 / 65536 : ℝ) * Real.sqrt (Real.log X))) := by
+  refine ⟨4096 * larsenErrorCoeff, ?_, ?_⟩
+  · have ⟨hC, hK, _, _⟩ := DirichletLFunction.logWeighted_half_truncated_at
+    unfold larsenErrorCoeff
+    linarith only [hC, hK, genusCoeff_nonneg]
+  refine ((Real.tendsto_log_atTop.eventually_ge_atTop 25).and
+    (Filter.eventually_ge_atTop (1 : ℝ))).mono ?_
+  intro X ⟨hlog, hx⟩
+  let u := Real.sqrt (Real.log X)
+  have hu : 5 ≤ u := by
+    dsimp only [u]
+    rw [← Real.sqrt_sq (by norm_num only : (0 : ℝ) ≤ 5)]
+    exact Real.sqrt_le_sqrt (by simpa only [show (5 : ℝ) ^ 2 = 25 by norm_num only] using hlog)
+  have hL : u ^ 2 = Real.log X :=
+    Real.sq_sqrt ((by norm_num only : (0 : ℝ) ≤ 25).trans hlog)
+  have hX : X = Real.exp (u ^ 2) := by rw [hL, Real.exp_log (zero_lt_one.trans_le hx)]
+  have hb := half_main_error_le hu (T := larsenPageCutoff X) rfl hX rfl
+    (show 1 + Real.log X = 1 + u ^ 2 by rw [hL])
+  exact hb.trans_eq (by ring)
+
 end PseudoPrime.AnalyticNumberTheory.AGP
