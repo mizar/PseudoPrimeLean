@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
-public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveCoefficients
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveProfile
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveSmallFactors
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
 

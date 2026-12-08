@@ -122,6 +122,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
 public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeTupleSieveFinite
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMoments
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveCoefficients
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveProfile
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveSmallFactors
 public import PseudoPrime.AnalyticNumberTheory.PrimeSums.PsiLogPower
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalTotientMean

@@ -125,6 +125,14 @@ public theorem tuple_pair_modulus_bounds {ι : Type*} (I : Finset ι) (W : ℕ) 
     rw [Nat.mul_assoc, ← Finset.prod_mul_distrib]
     exact Nat.mul_le_mul_left _ hp)
 
+/-- At a root of a primitive affine form the slope is invertible modulo the prime. -/
+public theorem affine_root_coprime_slope {A B r p : ℕ}
+    (hp : p.Prime) (hAB : A.Coprime B) (hd : p ∣ A * r + B) : p.Coprime A := by
+  apply hp.coprime_iff_not_dvd.mpr
+  intro hA
+  have hB := (Nat.dvd_add_iff_right (dvd_mul_of_dvd_left hA r)).mpr hd
+  exact hp.not_dvd_one (hAB.gcd_eq_one ▸ Nat.dvd_gcd hA hB)
+
 /-- Select one index from the forms in `I` that vanish at `r` modulo `p`.
 Return none if the residue is not a root of any form. The same index is
 used for all divisor tuples, even when several forms have that root. -/

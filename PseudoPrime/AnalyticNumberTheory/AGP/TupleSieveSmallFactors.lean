@@ -104,14 +104,6 @@ the two-tuple main term. An incompatible refinement contributes zero. -/
       ((tuplePairRoot Finset.univ A B d e (Nat.lcm W p) r).elim 0
         (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ (Nat.lcm W p) d e))
 
-/-- A prime divisor of a coprime affine form at a root cannot divide its slope. -/
-private theorem affine_root_coprime_slope {A B r p : ℕ}
-    (hp : p.Prime) (hAB : A.Coprime B) (hd : p ∣ A * r + B) : p.Coprime A := by
-  apply hp.coprime_iff_not_dvd.mpr
-  intro hA
-  have hB := (Nat.dvd_add_iff_right (dvd_mul_of_dvd_left hA r)).mpr hd
-  exact hp.not_dvd_one (hAB.gcd_eq_one ▸ Nat.dvd_gcd hA hB)
-
 /-- Approximate the dyadic weighted mass for a specified prime factor by its
 refined-class main term. A compatible root gives the ordinary integer moment
 with base modulus `lcm W p`; an incompatible root gives zero mass. -/

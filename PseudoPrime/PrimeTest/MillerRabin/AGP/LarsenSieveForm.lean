@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenLogSpacing
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
-public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMoments
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveProfile
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSieveGRH
 
 /-! # Distribution of the Larsen forms under GRH -/
@@ -183,6 +183,21 @@ public theorem larsen_maynard_prime_counts
       (mul_pos (by norm_num only) hlog) hden).trans hN'
     rw [Nat.add_comm n 3, pow_add, ← div_div]
     exact div_le_div_of_nonneg_right hsmall (pow_nonneg hlog.le _)
+
+/-- For a Larsen divisor block at a usable residue, the concrete Maynard
+coefficients meet the uniform logarithmic bound required by the moment
+estimates. Coprimality of the residue constants gives primitive forms. -/
+public theorem larsen_maynard_coeff_le (F : Finset ℕ) {D R c W H : ℕ} {Y : ℝ}
+    (hcop : ∀ d ∈ F, (2 * R * d * c + 1).Coprime D)
+    (hH : 1 ≤ H) (hHY : (H : ℝ) ≤ Y) (hY : 1 ≤ Real.log Y)
+    (hscale : (2 : ℝ) ^ (2 * Fintype.card ↥F + Fintype.card ↥F) ≤ Real.log Y)
+    (d : ↥F → ℕ) :
+    |AnalyticNumberTheory.AGP.maynardAffineCoeff
+      (fun b : ↥F ↦ 4 * R * D * b.val) (fun b : ↥F ↦ 2 * R * b.val * c + 1) W H d| ≤
+        (Real.log Y) ^ (2 * Fintype.card ↥F + Fintype.card ↥F + 1) := by
+  exact AnalyticNumberTheory.AGP.maynard_affine_coeff_le _ _ W H d
+    (fun b ↦ AnalyticNumberTheory.AGP.larsen_form_coprime (hcop b.val b.property))
+    hH hHY hY hscale
 
 /-- For each usable Larsen form, its prime-value moment agrees with the
 sum of affine progression main terms up to `Y / (log Y)^m`. The result is
