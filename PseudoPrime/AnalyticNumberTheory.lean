@@ -109,6 +109,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.TruncatedSelbergLogSq
 public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionTotientRatio
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenExceptional
+public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmallConductor
 public import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionNine
 public import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionElevenFour
 public import PseudoPrime.AnalyticNumberTheory.AGP.ConductorFourExplicit
