@@ -170,4 +170,98 @@ public theorem larsen_log_for_sieve_moduli :
   exact larsen_half_log_of_page hX hy hyX (hav Q hQ hjQ d hd a ha) hq hdiv hp hn
     (Nat.le_sub_of_add_le hT) (Nat.sub_add_cancel ((by decide : 1 ≤ 3).trans hT)).le
 
+/-- At scales at least four, the left-strip majorant increases with the scale. -/
+private theorem low_majorant_mono {y X : ℝ} (hy : 4 ≤ y) (hyX : y ≤ X) :
+    DirichletLFunction.regularizedLowHeightMajorant y (1 / 2) ≤
+      DirichletLFunction.regularizedLowHeightMajorant X (1 / 2) := by
+  have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 4).trans hy
+  have hlog := Real.log_le_log (zero_lt_one.trans_le hy₁) hyX
+  have hlog₀ := Real.log_nonneg hy₁
+  have hs := Real.sqrt_le_sqrt hyX
+  unfold DirichletLFunction.regularizedLowHeightMajorant
+  rw [← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow]
+  exact add_le_add (add_le_add
+    (mul_le_mul (mul_le_mul_of_nonneg_left hs (by norm_num only))
+      (pow_le_pow_left₀ hlog₀ hlog 2) (sq_nonneg _)
+      (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)))
+    (mul_le_mul_of_nonneg_left (add_le_add hlog le_rfl) (Real.log_nonneg (by norm_num only))))
+    (mul_le_mul_of_nonneg_left hs
+      (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only)
+        (Real.log_nonneg (by norm_num only)))))
+
+/-- The high-zero bound increases with the scale and log conductor when both
+are nonnegative. Keep the truncation height fixed. -/
+private theorem high_majorant_le {y X : ℝ} {q Q H : ℕ} (hyX : y ≤ X)
+    (hX₀ : 0 ≤ X) (hlq : Real.log q ≤ Real.log Q) (hlq₀ : 0 ≤ Real.log q)
+    (hK : 0 ≤ DirichletLFunction.localMultiplicityCoeff) (hl2 : 0 ≤ Real.log 2) :
+    DirichletLFunction.regularizedHighZeroTailMajorant q y H
+        DirichletLFunction.localMultiplicityCoeff ≤
+      DirichletLFunction.regularizedHighZeroTailMajorant Q X H
+        DirichletLFunction.localMultiplicityCoeff := by
+  unfold DirichletLFunction.regularizedHighZeroTailMajorant
+  have hlogH : 0 ≤ Real.log ((H + 3 : ℕ) : ℝ) :=
+    Real.log_nonneg (Nat.one_le_cast.mpr
+      ((by decide : 1 ≤ 3).trans (Nat.le_add_left 3 H)))
+  refine add_le_add (add_le_add ?_ ?_) ?_
+  · exact div_le_div_of_nonneg_right
+      (mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hyX
+        (by norm_num only : (0 : ℝ) ≤ 24)) hK) hlq hlq₀
+        (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 24) hX₀) hK))
+      (Nat.cast_nonneg _)
+  · exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hyX (by norm_num only : (0 : ℝ) ≤ 192)) hK)
+        (add_nonneg hlogH (by norm_num only))) (add_nonneg (Nat.cast_nonneg _) (by norm_num only))
+  · exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+      (add_le_add (add_le_add le_rfl hlq) le_rfl) (by norm_num only)) hl2
+
+/-- Replace the scale and conductor in the half-scale error by their common
+upper bounds. Each contribution is monotone in the corresponding variable,
+with the Page parameter and truncation height fixed. -/
+public theorem larsen_half_error_le_endpoint {y X : ℝ} {q Q H : ℕ}
+    (hy : 4 ≤ y) (hyX : y ≤ X) (hq : 1 ≤ q) (hqQ : q ≤ Q) :
+    larsenHalfError X y q H ≤ larsenHalfError X X Q H := by
+  have ⟨hC, hK, _, _⟩ := DirichletLFunction.logWeighted_half_truncated_at
+  have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 4).trans hy
+  have hy₀ := zero_le_one.trans hy₁
+  have hX₀ := hy₀.trans hyX
+  have hl := Real.log_le_log (zero_lt_one.trans_le hy₁) hyX
+  have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr hq
+  have hlq := Real.log_le_log (zero_lt_one.trans_le hq₁) (Nat.cast_le.mpr hqQ)
+  have hlq₀ := Real.log_nonneg hq₁
+  have hlQ₀ := hlq₀.trans hlq
+  have hl2 := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
+  have hB := mul_nonneg hX₀ (Real.exp_pos (-(1 / 65536 : ℝ) * Real.sqrt (Real.log X))).le
+  have hfirst := mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_left (add_le_add (le_refl larsenGenusCoeff) hlq)
+      (by norm_num only : (0 : ℝ) ≤ 2))
+    (add_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 8) hB)
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hl2))
+  have hleft := mul_le_mul
+    (mul_le_mul_of_nonneg_left
+      (add_le_add (add_le_add hlq (le_refl (Real.log 5))) (le_refl (1 : ℝ)))
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hK.le))
+    (low_majorant_mono hy hyX)
+    (DirichletLFunction.regularizedLowHeightMajorant_nonneg
+      ((by norm_num only : (2 : ℝ) ≤ 4).trans hy))
+    (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hK.le)
+      (add_nonneg (add_nonneg hlQ₀ (Real.log_nonneg (by norm_num only))) zero_le_one))
+  have hHlog : 0 ≤ Real.log (4 + ((H + 1 : ℕ) : ℝ)) :=
+    Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 4).trans
+      (le_add_of_nonneg_right (Nat.cast_nonneg _)))
+  have hmid := mul_le_mul
+    (add_le_add (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hyX)
+      (by norm_num only : (0 : ℝ) ≤ 4)) (le_refl (4 * Real.log 2)))
+    (mul_le_mul_of_nonneg_left (add_le_add
+      (add_le_add hlq (le_refl (Real.log (4 + ((H + 1 : ℕ) : ℝ))))) (le_refl (1 : ℝ)))
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 48) hK.le))
+    (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 48) hK.le)
+      (add_nonneg (add_nonneg hlq₀ hHlog) zero_le_one))
+    (add_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) (Real.sqrt_nonneg _))
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hl2))
+  have htail := high_majorant_le (H := H) hyX hX₀ hlq hlq₀ hK.le hl2
+  unfold larsenHalfError
+  exact add_le_add (add_le_add (add_le_add hfirst (add_le_add hleft hmid)) htail)
+    (mul_le_mul_of_nonneg_left (add_le_add hl le_rfl) hC.le)
+
 end PseudoPrime.AnalyticNumberTheory.AGP

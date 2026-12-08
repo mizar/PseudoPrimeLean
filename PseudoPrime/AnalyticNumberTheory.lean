@@ -110,6 +110,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionTotientRatio
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenExceptional
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenHalfScale
+public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenMangoldt
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmallConductor
 public import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionNine
 public import PseudoPrime.AnalyticNumberTheory.AGP.SelbergProgressionElevenFour
