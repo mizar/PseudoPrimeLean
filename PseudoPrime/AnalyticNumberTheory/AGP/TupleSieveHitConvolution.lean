@@ -1047,6 +1047,70 @@ public theorem maynard_hit_factor_lower {ι : Type*} [Fintype ι] [DecidableEq �
         dsimp only [w]
         rw [ite_eq_right he, mul_zero, neg_zero, Real.exp_zero, ite_eq_left ⟨hQ, hn⟩]
 
+/-- If the initial modulus contains all excluded small primes and
+the slope and modulus fit under the cutoff, the common prime-hit
+factor is the Euler product for the totient of their product. -/
+public theorem maynard_hit_factor_totient {a W Z k : ℕ} (ha : 0 < a) (hW : 0 < W)
+    (haZ : a ≤ Z) (hWZ : W ≤ Z) (hsmall : ∀ p, p.Prime → p ≤ 2 * k → p ∣ W) :
+    let P := (Finset.range (Z + 1)).filter Nat.Prime
+    maynardHitEulerFactor P (maynardHitPrimeSupport k W Z) a =
+      ((a * W).totient : ℝ) / (a * W : ℕ) := by
+  intro P
+  have hAW : a * W ≠ 0 := (Nat.mul_pos ha hW).ne'
+  have hf (p : ℕ) (hp : p ∈ P) : (p ∈ maynardHitPrimeSupport k W Z ∧ ¬p ∣ a) ↔
+      ¬p ∣ a * W := by
+    have hprime := (Finset.mem_filter.mp hp).2
+    constructor
+    · rintro ⟨hp', hpa⟩ h
+      exact ((hprime.dvd_mul.mp h).resolve_left hpa)
+        |> (hprime.coprime_iff_not_dvd.mp (Finset.mem_filter.mp hp').2.1.symm)
+    · intro h
+      have hpa : ¬ p ∣ a := fun hpa ↦ h (dvd_mul_of_dvd_left hpa W)
+      have hpW : ¬ p ∣ W := fun hpW ↦ h (dvd_mul_of_dvd_right hpW a)
+      exact ⟨Finset.mem_filter.mpr ⟨hp, (hprime.coprime_iff_not_dvd.mpr hpW).symm,
+        lt_of_not_ge fun hle ↦ hpW (hsmall p hprime hle)⟩, hpa⟩
+  have hset : (P.filter fun p ↦ p ∣ a * W) = (a * W).primeFactors := by
+    ext p
+    refine ⟨fun h ↦ Nat.mem_primeFactors.mpr
+      ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp h).1).2, (Finset.mem_filter.mp h).2, hAW⟩, ?_⟩
+    intro h
+    obtain ⟨hp, hd, _⟩ := Nat.mem_primeFactors.mp h
+    have hpZ := (hp.dvd_mul.mp hd).elim (fun h ↦ (Nat.le_of_dvd ha h).trans haZ)
+      (fun h ↦ (Nat.le_of_dvd hW h).trans hWZ)
+    exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hpZ), hp⟩, hd⟩
+  have he := congrArg (fun x : ℚ ↦ (x : ℝ)) (Nat.totient_eq_mul_prod_factors (a * W))
+  simp only [Rat.cast_mul, Rat.cast_prod, Rat.cast_sub, Rat.cast_one, Rat.cast_inv,
+    Rat.cast_natCast] at he
+  unfold maynardHitEulerFactor
+  calc
+    _ = ∏ p ∈ P, if p ∣ a * W then (1 - 1 / (p : ℝ)) else 1 := by
+      refine Finset.prod_congr rfl fun p hp ↦ ?_
+      by_cases h : p ∣ a * W
+      · rw [ite_eq_right ((hf p hp).not.mpr (not_not.mpr h)), ite_eq_left h]
+      · rw [ite_eq_left ((hf p hp).mpr h), ite_eq_right h]
+    _ = _ := by
+      rw [← Finset.prod_filter, hset, he, mul_comm ((a * W : ℕ) : ℝ),
+        mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr hAW)]
+      simp only [one_div]
+
+/-- After this cancellation the prime-count prefactor is the
+slope-normalized count divided by the initial modulus. -/
+public theorem maynard_hit_prefactor_eq {a W Z k : ℕ} (ha : 0 < a) (hW : 0 < W)
+    (haZ : a ≤ Z) (hWZ : W ≤ Z) (hsmall : ∀ p, p.Prime → p ≤ 2 * k → p ∣ W) (n : ℝ) :
+    let P := (Finset.range (Z + 1)).filter Nat.Prime
+    ((a.totient : ℝ) / ((a * W).totient : ℝ) * n) *
+      maynardHitEulerFactor P (maynardHitPrimeSupport k W Z) a =
+        (((a.totient : ℝ) / a) * n) / W := by
+  intro P
+  rw [maynard_hit_factor_totient ha hW haZ hWZ hsmall, mul_comm (_ / _ * n), ← mul_assoc,
+    div_mul_div_comm, mul_comm (((a * W).totient : ℝ))]
+  have hφ : ((a * W).totient : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.totient_pos.mpr (Nat.mul_pos ha hW)).ne'
+  rw [mul_div_mul_right _ _ hφ, Nat.cast_mul, div_mul_eq_div_div]
+  rw [div_eq_mul_inv _ (W : ℝ), div_eq_mul_inv (_ * n) (W : ℝ)]
+  ring
+
 /-- Both Euler factors in the prime-hit main term are positive.
 The reciprocal sum of the exceptional primes controls their product. -/
 public theorem maynard_hit_product_lower {ι : Type*} [Fintype ι] [DecidableEq ι]

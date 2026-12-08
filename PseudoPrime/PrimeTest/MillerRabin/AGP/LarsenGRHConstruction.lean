@@ -48,7 +48,8 @@ private theorem larsen_sieve_affine_data {ι : Type*} [Fintype ι] [DecidableEq 
         (∀ i, (A i).Coprime (B i)) ∧
           0 < AnalyticNumberTheory.AGP.affineRootBadProduct Finset.univ A B ∧
           Real.log (W * AnalyticNumberTheory.AGP.affineRootBadProduct Finset.univ A B : ℕ) ≤
-            ((1 + Fintype.card ι + 2 * Fintype.card ι ^ 2 : ℕ) : ℝ) * Real.log Z := by
+            ((1 + Fintype.card ι + 2 * Fintype.card ι ^ 2 : ℕ) : ℝ) * Real.log Z ∧
+          ∀ i, A i ≤ Z := by
   filter_upwards [larsen_max_slope_subpower hs hρ] with y hsize
   intro P S hP hS D R Z d c W hc hd hcop hW hWZ A B
   have hD : 0 < D := Finset.prod_pos fun p hp ↦ (hP p hp).1.pos
@@ -77,7 +78,8 @@ private theorem larsen_sieve_affine_data {ι : Type*} [Fintype ι] [DecidableEq 
     (fun i ↦ (hcoeff i).1) (fun i ↦ (hcoeff i).2) (Nat.mul_pos hW hbad).ne' hz
     (show (Z : ℝ) ≤ (Z : ℝ) ^ (1 : ℝ) by rw [Real.rpow_one])
   simp only [mul_one] at hlog
-  exact ⟨fun i ↦ AnalyticNumberTheory.AGP.larsen_form_coprime (hcop i), hbad, hlog⟩
+  exact ⟨fun i ↦ AnalyticNumberTheory.AGP.larsen_form_coprime (hcop i), hbad, hlog,
+    fun i ↦ (hcoeff i).1⟩
 
 /-- On a block of distinct Larsen forms, use a fixed positive power of
 the rounded sieve length as the divisor cutoff. The diagonal divided
@@ -113,7 +115,7 @@ public theorem larsen_diagonal_integral_eventually {ι : Type*} [Fintype ι]
   filter_upwards [(larsen_divisor_floor_tendsto hs hρ).eventually huni,
     larsen_sieve_affine_data (ι := ι) hs hρ] with y hdiag hdata
   intro P S hP hS D R Z d c W hc hd hcop hW hWZ A B k' J
-  obtain ⟨hAB, hbad, hlog⟩ := hdata P S hP hS d hc hd hcop hW hWZ
+  obtain ⟨hAB, hbad, hlog, _⟩ := hdata P S hP hS d hc hd hcop hW hWZ
   exact hdiag A B hAB hW.ne' hbad.ne' hlog
 
 /-- On a block of distinct Larsen forms, the prime-hit integral
@@ -143,7 +145,7 @@ public theorem larsen_hit_integral_eventually {ι : Type*} [Fintype ι] [Decidab
   have hZ := (Filter.tendsto_add_atTop_nat 1).comp (larsen_divisor_floor_tendsto hs hρ)
   filter_upwards [hZ.eventually huni, larsen_sieve_affine_data (ι := ι) hs hρ] with y hhit hdata
   intro P S hP hS D R Z d c W hc hd hcop hW hWZ A B m v T hv N
-  obtain ⟨hAB, hbad, hlog⟩ := hdata P S hP hS d hc hd hcop hW hWZ
+  obtain ⟨hAB, hbad, hlog, _⟩ := hdata P S hP hS d hc hd hcop hW hWZ
   exact hhit A B W v m T hAB hv hW.ne' hbad.ne' hlog
 
 /-- For distinct Larsen forms the normalized prime-hit integral
@@ -177,7 +179,7 @@ public theorem larsen_hit_slice_integral_eventually {ι : Type*} [Fintype ι] [D
   filter_upwards [(larsen_divisor_floor_tendsto hs hρ).eventually huni,
     larsen_sieve_affine_data (ι := ι) hs hρ] with y hhit hdata
   intro P S hP hS D R Z d c W hc hd hcop hW hWZ A B k Q J m H
-  obtain ⟨hAB, hbad, hlog⟩ := hdata P S hP hS d hc hd hcop hW hWZ
+  obtain ⟨hAB, hbad, hlog, _⟩ := hdata P S hP hS d hc hd hcop hW hWZ
   exact hhit A B m hAB hW.ne' hbad.ne' hlog
 
 /-- At the Larsen divisor scale the prime-count main term for each
@@ -212,7 +214,7 @@ public theorem larsen_hit_prime_main_eventually {ι : Type*} [Fintype ι] [Decid
   filter_upwards [(larsen_divisor_floor_tendsto hs hρ).eventually huni,
     larsen_sieve_affine_data (ι := ι) hs hρ] with y hhit hdata
   intro P S hP hS D R Z d c W hc hd hcop hW hWZ A B k Q J m v T hv H N U
-  obtain ⟨hAB, hbad, hlog⟩ := hdata P S hP hS d hc hd hcop hW hWZ
+  obtain ⟨hAB, hbad, hlog, _⟩ := hdata P S hP hS d hc hd hcop hW hWZ
   exact hhit A B W v m T hAB hv hW.ne' hbad.ne' hlog
 
 /-- With cutoff exponent below one ninth, even the product of the
@@ -248,6 +250,37 @@ private theorem larsen_divisor_cube_eventually {s ρ : ℝ}
   rw [← Real.rpow_natCast, ← Real.rpow_mul (zero_le_one.trans hy)]
   norm_num only
   rfl
+
+/-- For the Maynard divisor tuples, the initial modulus and two
+tuples together give a modulus at most the cube of the cutoff. -/
+private theorem larsen_tuple_moduli {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) {W Z Y : ℕ} (hW : 0 < W) (hWZ : W ≤ Z)
+    (hZ : (Z : ℝ) ^ 3 ≤ (Y : ℝ) ^ (1 / 3 : ℝ)) :
+    let U := AnalyticNumberTheory.AGP.maynardDivisorTuples
+      (AnalyticNumberTheory.AGP.maynardAffineInput A B W Z) Z
+    let M := (U.product U).image (fun z ↦
+      AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W z.1 z.2)
+    (∀ q ∈ M, 0 < q ∧ (q : ℝ) ≤ (Y : ℝ) ^ (1 / 3 : ℝ)) ∧
+      ∀ u ∈ U, ∀ e ∈ U, AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W u e ∈ M := by
+  classical
+  intro U M
+  constructor
+  · intro q hq
+    obtain ⟨⟨u, v'⟩, huv, rfl⟩ := Finset.mem_image.mp hq
+    obtain ⟨hu, hv'⟩ := Finset.mem_product.mp huv
+    have hsu := AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hu
+    have hsv := AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hv'
+    obtain ⟨hp, hle⟩ := AnalyticNumberTheory.AGP.tuple_pair_modulus_bounds Finset.univ W u v' hW
+      (fun i _ ↦ Nat.pos_of_ne_zero (hsu.2.2 i).1.ne_zero)
+      (fun i _ ↦ Nat.pos_of_ne_zero (hsv.2.2 i).1.ne_zero)
+    have hle' : W * (∏ i, u i) * (∏ i, v' i) ≤ Z ^ 3 := by
+      rw [pow_succ, pow_two]
+      exact Nat.mul_le_mul (Nat.mul_le_mul hWZ hsu.1) hsv.1
+    have hcast : (AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W u v' : ℝ) ≤
+        ((Z ^ 3 : ℕ) : ℝ) := Nat.cast_le.mpr (hle.trans hle')
+    rw [Nat.cast_pow] at hcast
+    exact ⟨hp, hcast.trans hZ⟩
+  · exact fun u hu e he ↦ Finset.mem_image.mpr ⟨(u, e), Finset.mem_product.mpr ⟨hu, he⟩, rfl⟩
 
 /-- For an actual Larsen form, the concrete weighted prime moment is
 approximated by the normalized slice integral. The additive remainder
@@ -299,21 +332,7 @@ public theorem larsen_weighted_prime_hit_eventually {ι : Type*} [Fintype ι] [D
   have hAB (i : ι) : (A i).Coprime (B i) := AnalyticNumberTheory.AGP.larsen_form_coprime (hcop i)
   let M := (U.product U).image (fun z ↦
     AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W z.1 z.2)
-  have hM (q : ℕ) (hq : q ∈ M) : 0 < q ∧ (q : ℝ) ≤ (Y : ℝ) ^ (1 / 3 : ℝ) := by
-    obtain ⟨⟨u, v'⟩, huv, rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨hu, hv'⟩ := Finset.mem_product.mp huv
-    have hsu := AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hu
-    have hsv := AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hv'
-    obtain ⟨hp, hle⟩ := AnalyticNumberTheory.AGP.tuple_pair_modulus_bounds Finset.univ W u v' hW
-      (fun i _ ↦ Nat.pos_of_ne_zero (hsu.2.2 i).1.ne_zero)
-      (fun i _ ↦ Nat.pos_of_ne_zero (hsv.2.2 i).1.ne_zero)
-    have hle' : W * (∏ i, u i) * (∏ i, v' i) ≤ Z ^ 3 := by
-      rw [pow_succ, pow_two]
-      exact Nat.mul_le_mul (Nat.mul_le_mul hWZ hsu.1) hsv.1
-    have hcast : (AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W u v' : ℝ) ≤
-        ((Z ^ 3 : ℕ) : ℝ) := Nat.cast_le.mpr (hle.trans hle')
-    rw [Nat.cast_pow] at hcast
-    exact ⟨hp, hcast.trans hZ⟩
+  obtain ⟨hM, hpair⟩ := larsen_tuple_moduli A B hW hWZ hZ
   have hdist := hmoment P S hP hS hc (hd m) (hcop m) U A B
     (AnalyticNumberTheory.AGP.maynardAffineCoeff A B W Z) W v M
     (pow_nonneg ((le_max_left _ _).trans hY |>.trans' zero_le_one) _)
@@ -321,10 +340,138 @@ public theorem larsen_weighted_prime_hit_eventually {ι : Type*} [Fintype ι] [D
       (Nat.succ_pos _) hcube.1 ((le_max_left _ _).trans hY) ((le_max_right _ _).trans hY))
     (fun u hu i ↦ (AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hu).2.2 i |>.1)
     (fun u hu i ↦ (AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hu).2.2 i |>.2.2)
-    hM (fun u hu e he ↦ Finset.mem_image.mpr ⟨(u, e), Finset.mem_product.mpr ⟨hu, he⟩, rfl⟩)
+    hM hpair
   have happrox := hmain P S hP hS d hc hd hcop hW hWZ m v T hv
   exact (abs_sub_le _ (AnalyticNumberTheory.AGP.maynardHitPrimeMain A B W v Z m T) _).trans
     (add_le_add hdist happrox)
+
+/-- At the Larsen cutoff the sum of all the concrete weights on one
+initial progression has the diagonal profile integral as its main term.
+The integer progression count contributes an arbitrary log saving. -/
+public theorem larsen_total_weight_eventually {ι : Type*} [Fintype ι]
+    (b : ℕ)
+    {s ρ ε : ℝ} (hs : 2 ≤ s) (hρ : 0 < ρ) (hρ' : ρ < 1 / 9) (hε : 0 < ε) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P S : Finset ℕ),
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) → (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      let Y := larsenSieveLength s y
+      let D := ∏ p ∈ P, p
+      let R := ∏ p ∈ S, p
+      let Z := ⌊(Y : ℝ) ^ ρ⌋₊ + 1
+      ∀ (d : ι ↪ ℕ) {c W : ℕ}, c < 2 * D →
+        (∀ i, d i ∣ D) → (∀ i, (2 * R * d i * c + 1).Coprime D) →
+        0 < W → W ≤ Z →
+        let A (i : ι) := 4 * R * D * d i
+        let B (i : ι) := 2 * R * d i * c + 1
+        let k := Fintype.card ι
+        let Q := (Finset.range (Z + 1)).filter Nat.Prime
+        let J := ∏ p ∈ Q, (1 + ∑ i, AnalyticNumberTheory.AGP.maynardEulerAlpha A B W p i) *
+          (1 - 1 / (p : ℝ)) ^ k
+        let U := AnalyticNumberTheory.AGP.maynardDivisorTuples
+          (AnalyticNumberTheory.AGP.maynardAffineInput A B W Z) Z
+        let w := AnalyticNumberTheory.AGP.tupleSieveWeight Finset.univ U
+          (fun i t ↦ A i * t + B i) (AnalyticNumberTheory.AGP.maynardAffineCoeff A B W Z)
+        ∀ v : ℕ,
+          let V := ((Y : ℝ) / W) * (Real.log Z ^ k * J)
+          |(∑ t ∈ Finset.Ico Y (2 * Y) with t ≡ v [MOD W], w t) -
+            V * AnalyticNumberTheory.AGP.maynardProfileIntegral ι| ≤
+              (Y : ℝ) / Real.log Y ^ b + ε * V := by
+  classical
+  let k := Fintype.card ι
+  let a := 2 * k + k + 1
+  let a₀ : ℝ := (1 + k + 2 * k ^ 2 : ℕ)
+  have hmain := AnalyticNumberTheory.AGP.maynard_param_main_eventually
+    (ι := ι) (a := a₀) (Nat.cast_nonneg _) hε
+  have hlog := (tendsto_rpow_atTop (zero_lt_two.trans_le hs)).eventually_ge_atTop
+    (max 1 ((2 : ℝ) ^ (2 * k + k)))
+  have hY' : Filter.Tendsto (fun y : ℝ ↦ (larsenSieveLength s y : ℝ)) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_mono (fun _ ↦ Nat.le_ceil _)
+      (Real.tendsto_exp_atTop.comp (tendsto_rpow_atTop (zero_lt_two.trans_le hs)))
+  have hY₀ : Filter.Tendsto (larsenSieveLength s) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop.2 fun n ↦
+      (hY'.eventually_ge_atTop (n : ℝ)).mono fun _ hn ↦ Nat.cast_le.mp hn
+  filter_upwards [(larsen_divisor_floor_tendsto hs hρ).eventually hmain,
+    hY₀.eventually (AnalyticNumberTheory.AGP.dyadic_tuple_parameter_moment (ι := ι) a b),
+    larsen_sieve_affine_data (ι := ι) hs hρ, larsen_divisor_cube_eventually hs hρ hρ',
+    hlog, Filter.eventually_ge_atTop (0 : ℝ)] with y hmain hmoment hdata hcube hlog hy
+  intro P S hP hS Y D R Z d c W hc hd hcop hW hWZ A B k' Q J U w v V
+  have hY : max 1 ((2 : ℝ) ^ (2 * k + k)) ≤ Real.log (Y : ℝ) :=
+    hlog.trans (larsen_sieve_log_bounds hy).1
+  have hZ : (Z : ℝ) ^ 3 ≤ (Y : ℝ) ^ (1 / 3 : ℝ) := hcube.2
+  obtain ⟨hAB, hbad, hq, _⟩ := hdata P S hP hS d hc hd hcop hW hWZ
+  let M := (U.product U).image (fun z ↦
+    AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W z.1 z.2)
+  obtain ⟨hM, hpair⟩ := larsen_tuple_moduli A B hW hWZ hZ
+  have hdist := hmoment U A B (AnalyticNumberTheory.AGP.maynardAffineCoeff A B W Z) W v M
+    (pow_nonneg ((le_max_left _ _).trans hY |>.trans' zero_le_one) _)
+    le_rfl (fun z _ ↦ AnalyticNumberTheory.AGP.maynard_affine_coeff_le A B W Z z hAB
+      (Nat.succ_pos _) hcube.1 ((le_max_left _ _).trans hY) ((le_max_right _ _).trans hY))
+    (fun u hu i ↦ (AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hu).2.2 i |>.1)
+    (fun u hu i ↦ (AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hu).2.2 i |>.2.2)
+    hM hpair
+  have happrox := hmain A B W v Y hAB hW.ne' hbad.ne' hq
+  exact (abs_sub_le _ (AnalyticNumberTheory.AGP.maynardParamMain A B W v Z Y) _).trans
+    (add_le_add hdist happrox)
+
+/-- On moduli containing the excluded small primes, the coefficient of
+the prime-hit integral is at least the shared all-parameter scale times
+the ratio of the sieve logarithm to four times the interval logarithm.
+GRH supplies the slope-normalized prime count. -/
+public theorem larsen_prime_hit_scale_lower {ι : Type*} [Fintype ι]
+    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {s ρ : ℝ} (hs : 2 ≤ s) (hρ : 0 < ρ) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P S : Finset ℕ),
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) → (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      let Y := larsenSieveLength s y
+      let D := ∏ p ∈ P, p
+      let R := ∏ p ∈ S, p
+      let Z := ⌊(Y : ℝ) ^ ρ⌋₊ + 1
+      ∀ (d : ι ↪ ℕ) {c W : ℕ}, c < 2 * D →
+        (∀ i, d i ∣ D) → (∀ i, (2 * R * d i * c + 1).Coprime D) →
+        0 < W → W ≤ Z → (∀ p, p.Prime → p ≤ 2 * Fintype.card ι → p ∣ W) →
+        let A (i : ι) := 4 * R * D * d i
+        let B (i : ι) := 2 * R * d i * c + 1
+        let k := Fintype.card ι
+        let Q := (Finset.range (Z + 1)).filter Nat.Prime
+        let J := ∏ p ∈ Q, (1 + ∑ i, AnalyticNumberTheory.AGP.maynardEulerAlpha A B W p i) *
+          (1 - 1 / (p : ℝ)) ^ k
+        let V := ((Y : ℝ) / W) * (Real.log Z ^ k * J)
+        ∀ m : ι,
+          let T := (Finset.Ico Y (2 * Y)).filter
+            (fun t ↦ (AnalyticNumberTheory.AGP.larsenForm D R c (d m) t).Prime)
+          let H := AnalyticNumberTheory.AGP.maynardHitEulerFactor Q
+            (AnalyticNumberTheory.AGP.maynardHitPrimeSupport k W Z) (A m)
+          let N := ((A m).totient : ℝ) / (((A m) * W).totient : ℝ) * T.card
+          V * (Real.log Z / (4 * Real.log Y)) ≤ N * (Real.log Z ^ (k + 1) * (H * J)) := by
+  classical
+  filter_upwards [larsen_form_density_of_GRH hG 0 (one_lt_two.trans_le hs),
+    larsen_sieve_affine_data (ι := ι) hs hρ] with y hcount hdata
+  intro P S hP hS Y D R Z d c W hc hd hcop hW hWZ hsmall A B k Q J V m T H N
+  obtain ⟨hAB, _, _, hAZ⟩ := hdata P S hP hS d hc hd hcop hW hWZ
+  have hD : 0 < D := Finset.prod_pos fun p hp ↦ (hP p hp).1.pos
+  have hR : 0 < R := Finset.prod_pos fun p hp ↦ (hS p hp).1.pos
+  have hA : 0 < A m := Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by decide) hR) hD)
+    (Nat.pos_of_dvd_of_pos (hd m) hD)
+  have hpref : N * H = (((A m).totient : ℝ) / (A m) * T.card) / W :=
+    AnalyticNumberTheory.AGP.maynard_hit_prefactor_eq hA hW (hAZ m) hWZ hsmall _
+  have hN : (Y : ℝ) / (4 * Real.log Y) ≤ ((A m).totient : ℝ) / (A m) * T.card :=
+    (hcount P S hP hS hc (hd m) (hcop m) ∅ (fun _ h ↦ (Finset.notMem_empty _ h).elim)
+      (fun _ ↦ 0) (fun _ h ↦ (Finset.notMem_empty _ h).elim)).1
+  have hJ : 0 ≤ J := Finset.prod_nonneg fun p hp ↦ by
+    have hprime := (Finset.mem_filter.mp hp).2
+    refine mul_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun i _ ↦
+      (AnalyticNumberTheory.AGP.maynard_euler_alpha_bounds A B W hprime hAB i).1)) ?_
+    exact pow_nonneg (sub_nonneg.mpr (div_le_one_of_le₀
+      (Nat.one_le_cast.mpr hprime.one_le) (Nat.cast_nonneg _))) _
+  calc
+    _ = ((Y : ℝ) / (4 * Real.log Y) / W) * (Real.log Z ^ (k + 1) * J) := by
+      dsimp only [V]
+      rw [pow_succ]
+      ring
+    _ ≤ (N * H) * (Real.log Z ^ (k + 1) * J) := by
+      rw [hpref]
+      exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hN (Nat.cast_nonneg _))
+        (mul_nonneg (pow_nonneg (Real.log_natCast_nonneg _) _) hJ)
+    _ = _ := by ring
 
 /-- The remaining sieve input for the GRH short-interval construction.
 At every fixed sieve exponent `s ≥ 2`, a common block size and positive

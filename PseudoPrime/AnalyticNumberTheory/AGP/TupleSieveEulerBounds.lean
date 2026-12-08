@@ -701,6 +701,112 @@ public theorem maynard_diagonal_tendsto_uniform {ι : Type*} [Fintype ι] [Decid
   obtain ⟨E, S₀, T₀, hE, hS, hT, hb⟩ := hN.2.2 A B hW hA hQ
   exact (hKL A B hAB E hE hS hT N hN.1).trans hb
 
+/-- The all-parameter progression main term with the concrete
+Maynard coefficients, restricted to one initial residue class. -/
+@[expose] public noncomputable def maynardParamMain {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) : ℝ :=
+  let D := maynardDivisorTuples (maynardAffineInput A B W R) R
+  let c := maynardAffineCoeff A B W R
+  ∑ d ∈ D, ∑ e ∈ D, c d * c e *
+    ((tuplePairRoot Finset.univ A B d e W v).elim 0
+      (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))
+
+/-- The full all-parameter main term is uniformly approximated by the
+profile integral times the interval, initial progression, sieve
+logarithm and Euler factors. -/
+public theorem maynard_param_main_eventually {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {a ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ) (W v Y : ℕ), (∀ i, (A i).Coprime (B i)) → W ≠ 0 →
+        affineRootBadProduct Finset.univ A B ≠ 0 →
+        Real.log (W * affineRootBadProduct Finset.univ A B : ℕ) ≤ a * Real.log (n + 1 : ℕ) →
+        let R := n + 1
+        let k := Fintype.card ι
+        let P := (Finset.range (R + 1)).filter Nat.Prime
+        let J := ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) * (1 - 1 / (p : ℝ)) ^ k
+        let S := ((Y : ℝ) / W) * (Real.log R ^ k * J)
+        |maynardParamMain A B W v R Y - S * maynardProfileIntegral ι| ≤ ε * S := by
+  obtain ⟨C, hC, hrow⟩ := maynard_param_main_diagonal_error (ι := ι)
+  let k := Fintype.card ι
+  let L : ℝ := C * 2 ^ k
+  have hL : 0 ≤ L := mul_nonneg hC (pow_nonneg zero_le_two _)
+  have hβ := maynard_euler_budget_small (ι := ι) k ha (half_pos hε) (K := 0) le_rfl hL
+  have hI := maynard_diagonal_tendsto_uniform (ι := ι) ha (half_pos hε)
+  filter_upwards [hβ, hI] with n hn hI
+  intro A B W v Y hAB hW hbad hlog R k' P J S
+  obtain ⟨E, S₀, T₀, hE, hS, hT, hbudget⟩ := hn.2.2 A B hW hbad hlog
+  have hR : 1 < R := Nat.succ_lt_succ hn.1
+  let l := Real.log (R : ℝ)
+  let t := 1 / l
+  let B₀ := (Y : ℝ) / W
+  let U := l ^ k * J
+  let D := ∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+    (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)
+  have hl₀ : 0 < l := zero_lt_one.trans_le hn.2.1
+  have ht₀ : 0 ≤ t := one_div_nonneg.mpr hl₀.le
+  have ht : t ≤ 1 := div_le_one_of_le₀ hn.2.1 hl₀.le
+  have hJ : Real.exp (-(2 * (k : ℝ) * S₀)) ≤ J :=
+    maynard_euler_product_lower A B W hAB P E (fun _ hp ↦ (Finset.mem_filter.mp hp).2) hE hS
+  have hJ₀ := (Real.exp_pos _).trans_le hJ
+  have hi : J⁻¹ ≤ Real.exp (2 * (k : ℝ) * S₀) := by
+    have h := (inv_le_inv₀ hJ₀ (Real.exp_pos _)).mpr hJ
+    rwa [← Real.exp_neg, neg_neg] at h
+  let C₀ : ℝ := 3 ^ k * (1 + 2 * (k : ℝ))
+  let S₁ := C₀ * ((∑' p : ℕ, 1 / (p : ℝ) ^ 2) + S₀)
+  have hS₀ : 0 ≤ S₀ := (Finset.sum_nonneg fun p _ ↦ one_div_nonneg.mpr (Nat.cast_nonneg p)).trans hS
+  have hS₁ : 0 ≤ S₁ := mul_nonneg
+    (mul_nonneg (pow_nonneg (by norm_num only) _)
+      (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _))))
+    (add_nonneg (tsum_nonneg fun _ ↦ one_div_nonneg.mpr (sq_nonneg _)) hS₀)
+  have hmesh : 0 ≤ (1 + t) ^ k - 1 :=
+    sub_nonneg.mpr (one_le_pow₀ (le_add_of_nonneg_right ht₀))
+  have hsmall : L * t * J⁻¹ ≤ ε / 2 := by
+    calc
+      _ ≤ L * t * Real.exp (2 * (k : ℝ) * S₀) := mul_le_mul_of_nonneg_left hi (mul_nonneg hL ht₀)
+      _ ≤ Real.exp (S₁ + 2 * (k : ℝ) * S₀) * ((1 + t) ^ k - 1 + L * t) := by
+        rw [mul_comm (L * t)]
+        exact mul_le_mul (Real.exp_le_exp.mpr (le_add_of_nonneg_left hS₁))
+          (le_add_of_nonneg_left hmesh) (mul_nonneg hL ht₀) (Real.exp_pos _).le
+      _ ≤ _ := by dsimp only at hbudget; simpa only [zero_mul, zero_add] using hbudget
+  have hrow₀ : C * (1 + l) ^ k / l ≤ (ε / 2) * U := by
+    have he : (1 + l) ^ k / l ^ k = (1 + t) ^ k := by
+      rw [← div_pow, add_div, div_self hl₀.ne', add_comm]
+    have hpow : (1 + t) ^ k ≤ (2 : ℝ) ^ k :=
+      pow_le_pow_left₀ (add_nonneg zero_le_one ht₀) (by linarith only [ht]) _
+    have hrat : L * t ≤ (ε / 2) * J := (div_le_iff₀ hJ₀).mp (by rwa [div_eq_mul_inv])
+    calc
+      _ = (C * t * ((1 + l) ^ k / l ^ k)) * l ^ k := by
+        rw [mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hl₀.ne'), mul_one_div]
+        ring
+      _ ≤ (L * t) * l ^ k := by
+        rw [he]
+        exact mul_le_mul_of_nonneg_right
+          ((mul_le_mul_of_nonneg_left hpow (mul_nonneg hC ht₀)).trans_eq (by dsimp only [L]; ring))
+          (pow_nonneg hl₀.le _)
+      _ ≤ _ := (mul_le_mul_of_nonneg_right hrat (pow_nonneg hl₀.le _)).trans_eq
+        (by dsimp only [U]; ring)
+  have hB₀ : 0 ≤ B₀ := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  have h₁ : |maynardParamMain A B W v R Y - B₀ * D| ≤ (ε / 2) * S := by
+    have hraw := hrow A B W v R Y hAB hR
+    dsimp only at hraw
+    rw [← Finset.mul_sum] at hraw
+    exact (hraw.trans (mul_le_mul_of_nonneg_left hrow₀ hB₀)).trans_eq (by dsimp only [S, U]; ring)
+  have h₂ : |B₀ * D - S * maynardProfileIntegral ι| ≤ (ε / 2) * S := by
+    have h := hI A B hAB hW hbad hlog
+    change |D / l ^ k / J - maynardProfileIntegral ι| ≤ ε / 2 at h
+    have hU : 0 < U := mul_pos (pow_pos hl₀ _) hJ₀
+    have he : D / U - maynardProfileIntegral ι = (D - U * maynardProfileIntegral ι) / U := by
+      rw [sub_div, mul_comm U, mul_div_cancel_right₀ _ hU.ne']
+    rw [div_div] at h
+    change |D / U - maynardProfileIntegral ι| ≤ ε / 2 at h
+    rw [he, abs_div, abs_of_pos hU] at h
+    have hrew : B₀ * D - S * maynardProfileIntegral ι =
+        B₀ * (D - U * maynardProfileIntegral ι) := by dsimp only [S, U]; ring
+    rw [hrew, abs_mul, abs_of_nonneg hB₀]
+    exact (mul_le_mul_of_nonneg_left ((div_le_iff₀ hU).mp h) hB₀).trans_eq
+      (by dsimp only [S, U]; ring)
+  exact ((abs_sub_le _ (B₀ * D) _).trans (add_le_add h₁ h₂)).trans_eq (by ring)
+
 /-- A common bound for the affine coefficients and the auxiliary
 modulus bounds the exceptional product by a fixed power. The exponent
 comes from the slopes and the ordered pairs of forms. -/
