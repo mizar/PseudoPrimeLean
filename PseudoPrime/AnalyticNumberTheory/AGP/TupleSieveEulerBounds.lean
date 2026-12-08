@@ -908,4 +908,275 @@ public theorem affine_exception_log_le {ι : Type*} [Fintype ι] [DecidableEq ι
       (Real.log_le_log (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hU)) hη) (Nat.cast_nonneg _)
     _ = _ := by rw [Real.log_rpow (Nat.cast_pos.mpr hR), mul_assoc]
 
+/-- On the half-unit interval the inverse harmonic factor costs at most
+one linear term and a summable quadratic term in its logarithm. -/
+private theorem harmonic_inv_le_exp {x : ℝ} (hh : 2 * x ≤ 1) :
+    (1 - x)⁻¹ ≤ Real.exp (x + 2 * x ^ 2) := by
+  have hp : 0 < 1 - x := by linarith only [hh]
+  have hquad : 0 ≤ x ^ 2 * (1 - 2 * x) := mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hh)
+  apply (inv_le_iff_one_le_mul₀ hp).mpr
+  refine (show 1 ≤ (x + 2 * x ^ 2 + 1) * (1 - x) by nlinarith only [hquad]).trans ?_
+  exact mul_le_mul_of_nonneg_right (Real.add_one_le_exp (x + 2 * x ^ 2)) hp.le
+
+/-- Mertens' reciprocal-prime bound and the summable quadratic remainder
+bound the product of inverse harmonic factors by a constant times `log R`. -/
+public theorem prime_harmonic_inv_prod_eventually :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ R : ℕ in Filter.atTop,
+      let P := (Finset.range (R + 1)).filter Nat.Prime
+      (∏ p ∈ P, (1 - 1 / (p : ℝ))⁻¹) ≤ C * Real.log R := by
+  obtain ⟨M, _, hM⟩ := prime_recip_prefix_eventually_le
+  let σ := ∑' p : ℕ, (1 : ℝ) / (p : ℝ) ^ 2
+  have hσ : Summable (fun p : ℕ ↦ (1 : ℝ) / (p : ℝ) ^ 2) :=
+    Real.summable_one_div_nat_pow.mpr (by decide : 1 < 2)
+  refine ⟨Real.exp (M + 2 * σ), Real.exp_pos _, ?_⟩
+  filter_upwards [hM, Filter.eventually_gt_atTop (1 : ℕ)] with R hR hR'
+  intro P
+  have hlog : 0 < Real.log (R : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr hR')
+  have hprime (p : ℕ) (hp : p ∈ P) := (Finset.mem_filter.mp hp).2
+  calc
+    _ ≤ ∏ p ∈ P, Real.exp (1 / (p : ℝ) + 2 * (1 / (p : ℝ)) ^ 2) := by
+      refine Finset.prod_le_prod₀ (fun p hp ↦ ?_) fun p hp ↦ ?_
+      · exact inv_nonneg.mpr (sub_nonneg.mpr
+          (div_le_one_of_le₀ (Nat.one_le_cast.mpr (hprime p hp).one_le) (Nat.cast_nonneg _)))
+      · have h2 : (2 : ℝ) ≤ p := by exact_mod_cast (hprime p hp).two_le
+        refine harmonic_inv_le_exp ?_
+        rwa [mul_one_div, div_le_one (Nat.cast_pos.mpr (hprime p hp).pos)]
+    _ ≤ Real.exp (Real.log (Real.log R) + (M + 2 * σ)) := by
+      rw [← Real.exp_sum, Real.exp_le_exp, Finset.sum_add_distrib, ← Finset.mul_sum]
+      simp only [div_pow, one_pow]
+      have h := hσ.sum_le_tsum P (fun p _ ↦ div_nonneg zero_le_one (sq_nonneg (p : ℝ)))
+      linarith only [h, hR]
+    _ = _ := by rw [Real.exp_add, Real.exp_log hlog, mul_comm]
+
+/-- For a primitive tuple, each normalized Euler factor is at most the
+exponential of a reciprocal-square error. Where a prime is active, the
+root count is at most the dimension, cancelling the linear logarithm. -/
+private theorem maynard_local_euler_le {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i)) {p : ℕ} (hp : p.Prime) :
+    let k := Fintype.card ι
+    (1 + ∑ i, maynardEulerAlpha A B W p i) * (1 - 1 / (p : ℝ)) ^ k ≤
+      Real.exp (2 * ((k : ℝ) / p) ^ 2) := by
+  intro k
+  have hp₀ : 0 < (p : ℝ) := Nat.cast_pos.mpr hp.pos
+  have hx₁ : 1 / (p : ℝ) ≤ 1 := div_le_one_of_le₀ (Nat.one_le_cast.mpr hp.one_le) hp₀.le
+  have hpow : (1 - 1 / (p : ℝ)) ^ k ≤ Real.exp (-(k / (p : ℝ))) := by
+    have hb : 1 - 1 / (p : ℝ) ≤ Real.exp (-(1 / (p : ℝ))) := by
+      simpa only [neg_add_eq_sub] using Real.add_one_le_exp (-(1 / (p : ℝ)))
+    calc
+      _ ≤ Real.exp (-(1 / (p : ℝ))) ^ k := pow_le_pow_left₀ (sub_nonneg.mpr hx₁) hb _
+      _ = _ := by rw [← Real.exp_natCast_mul]; congr 1; ring
+  by_cases h : 2 * k < p ∧ W.Coprime p
+  · let ω := affineSieveRootCount Finset.univ A B p
+    have hcount : ω ≤ k := (affine_sieve_root_count_le Finset.univ A B hp
+      (fun i _ ↦ hAB i)).trans_eq Finset.card_univ
+    have hωp : (ω : ℝ) < p := Nat.cast_lt.mpr (hcount.trans_lt
+      ((Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans_lt h.1))
+    have hω : (ω : ℝ) / p ≤ (k : ℝ) / p :=
+      div_le_div_of_nonneg_right (Nat.cast_le.mpr hcount) hp₀.le
+    have hz : 2 * ((ω : ℝ) / p) ≤ 1 := by
+      rw [← mul_div_assoc, div_le_one hp₀]
+      exact_mod_cast (Nat.mul_le_mul_left 2 hcount).trans h.1.le
+    have he : (1 + (ω : ℝ) / ((p : ℝ) - ω)) =
+        (1 - (ω : ℝ) / p)⁻¹ := by
+      have hd : (p : ℝ) - ω ≠ 0 := (sub_pos.mpr hωp).ne'
+      have he' : 1 - (ω : ℝ) / p = ((p : ℝ) - ω) / p := by rw [sub_div, div_self hp₀.ne']
+      rw [he', inv_div]
+      calc
+        _ = ((p : ℝ) - ω + ω) / ((p : ℝ) - ω) := by rw [add_div, div_self hd]
+        _ = _ := by rw [sub_add_cancel]
+    rw [maynard_euler_alpha_sum A B W hp hAB h.1 h.2]
+    change (1 + (ω : ℝ) / ((p : ℝ) - ω)) * (1 - 1 / (p : ℝ)) ^ k ≤ _
+    rw [he]
+    calc
+      _ ≤ Real.exp ((ω : ℝ) / p + 2 * ((ω : ℝ) / p) ^ 2) *
+          Real.exp (-(k / (p : ℝ))) :=
+        mul_le_mul (harmonic_inv_le_exp hz) hpow (pow_nonneg (sub_nonneg.mpr hx₁) _)
+          (Real.exp_pos _).le
+      _ ≤ _ := by
+        rw [← Real.exp_add, Real.exp_le_exp]
+        have hs := pow_le_pow_left₀ (div_nonneg (Nat.cast_nonneg ω) hp₀.le) hω 2
+        linarith only [hs, hω]
+  · have ha (i : ι) : maynardEulerAlpha A B W p i = 0 := by
+      rw [maynardEulerAlpha, ite_eq_right (fun h' ↦ h ⟨h'.1, h'.2.1⟩)]
+    simp only [ha, Finset.sum_const_zero, add_zero, one_mul]
+    refine hpow.trans (Real.exp_le_exp.mpr ?_)
+    exact (neg_nonpos.mpr (div_nonneg (Nat.cast_nonneg k) hp₀.le)).trans
+      (mul_nonneg zero_le_two (sq_nonneg _))
+
+/-- All finite normalized Euler products for primitive tuples of a fixed
+dimension have one uniform upper bound. The local errors are a
+summable reciprocal-square series even at primes with missing roots. -/
+public theorem maynard_euler_uniform_upper {ι : Type*} [Fintype ι] :
+    ∃ C : ℝ, 0 < C ∧ ∀ (A B : ι → ℕ) (W : ℕ),
+      (∀ i, (A i).Coprime (B i)) → ∀ P : Finset ℕ, (∀ p ∈ P, p.Prime) →
+        (∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) *
+          (1 - 1 / (p : ℝ)) ^ Fintype.card ι) ≤ C := by
+  let k : ℝ := Fintype.card ι
+  let f (p : ℕ) : ℝ := 2 * (k / (p : ℝ)) ^ 2
+  have hf : Summable f := by
+    have hg : Summable (fun p : ℕ ↦ (1 : ℝ) / (p : ℝ) ^ 2) :=
+      Real.summable_one_div_nat_pow.mpr (by decide : 1 < 2)
+    change Summable (fun p : ℕ ↦ 2 * (k / (p : ℝ)) ^ 2)
+    refine (hg.mul_left (2 * k ^ 2)).congr fun p ↦ ?_
+    rw [div_pow, mul_one_div, mul_div_assoc]
+  refine ⟨Real.exp (∑' p : ℕ, f p), Real.exp_pos _, ?_⟩
+  intro A B W hAB P hp
+  calc
+    _ ≤ ∏ p ∈ P, Real.exp (f p) := by
+      refine Finset.prod_le_prod₀ (fun p h ↦ ?_) fun p h ↦ maynard_local_euler_le A B W hAB (hp p h)
+      exact mul_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun i _ ↦
+        (maynard_euler_alpha_bounds A B W (hp p h) hAB i).1))
+        (pow_nonneg (sub_nonneg.mpr (div_le_one_of_le₀ (Nat.one_le_cast.mpr (hp p h).one_le)
+          (Nat.cast_nonneg _))) _)
+    _ ≤ _ := by
+      rw [← Real.exp_sum, Real.exp_le_exp]
+      exact hf.sum_le_tsum P (fun p _ ↦ mul_nonneg zero_le_two (sq_nonneg _))
+
+/-- The reciprocal seed mass is at most a fixed multiple of the
+logarithmic volume times the same finite Euler factor as the main term.
+The bound is uniform in all primitive forms and initial moduli. -/
+public theorem maynard_seed_mass_log_le {ι : Type*} [Fintype ι] :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ R : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ) (W : ℕ), (∀ i, (A i).Coprime (B i)) →
+        let P := (Finset.range (R + 1)).filter Nat.Prime
+        let J := ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) *
+          (1 - 1 / (p : ℝ)) ^ Fintype.card ι
+        (∑ r ∈ maynardAffineInput A B W R,
+          (1 : ℝ) / sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i)) ≤
+          C * (Real.log R ^ Fintype.card ι * J) := by
+  obtain ⟨C, hC, hprod⟩ := prime_harmonic_inv_prod_eventually
+  let k := Fintype.card ι
+  refine ⟨C ^ k, pow_pos hC _, ?_⟩
+  filter_upwards [hprod] with R hprod
+  intro A B W hAB P J
+  let g (p : ℕ) : ℝ := 1 - 1 / (p : ℝ)
+  let a (p : ℕ) : ℝ := 1 + ∑ i, maynardEulerAlpha A B W p i
+  have hprime (p : ℕ) (hp : p ∈ P) := (Finset.mem_filter.mp hp).2
+  have hg (p : ℕ) (hp : p ∈ P) : 0 < g p :=
+    sub_pos.mpr ((div_lt_one (Nat.cast_pos.mpr (hprime p hp).pos)).mpr
+      (Nat.one_lt_cast.mpr (hprime p hp).one_lt))
+  have hJ : 0 ≤ J := by
+    refine Finset.prod_nonneg fun p hp ↦ mul_nonneg ?_ (pow_nonneg (hg p hp).le _)
+    exact add_nonneg zero_le_one (Finset.sum_nonneg fun i _ ↦
+      (maynard_euler_alpha_bounds A B W (hprime p hp) hAB i).1)
+  refine (maynard_seed_mass_le_euler A B W R hAB P hprime (fun p hp hR ↦
+    Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hR), hp⟩)).trans ?_
+  change (∏ p ∈ P, a p) ≤ _
+  calc
+    _ = J * (∏ p ∈ P, (g p)⁻¹) ^ k := by
+      change _ = (∏ p ∈ P, a p * (g p) ^ k) * (∏ p ∈ P, (g p)⁻¹) ^ k
+      rw [← Finset.prod_pow, ← Finset.prod_mul_distrib]
+      refine Finset.prod_congr rfl fun p hp ↦ ?_
+      rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ (hg p hp).ne', one_pow, mul_one]
+    _ ≤ J * (C * Real.log R) ^ k := by
+      apply mul_le_mul_of_nonneg_left _ hJ
+      exact pow_le_pow_left₀ (Finset.prod_nonneg fun p hp ↦ (inv_pos.mpr (hg p hp)).le) hprod _
+    _ = _ := by rw [mul_pow]; ac_rfl
+
+/-- At rough parameters the concrete Maynard weight has a uniform
+pointwise upper bound at the scale of the main-term Euler factor.
+The constant only depends on the tuple dimension and prime-factor bounds. -/
+public theorem maynard_rough_weight_log_le {ι : Type*} [Fintype ι] (b c : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ R : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ) (W : ℕ), (∀ i, (A i).Coprime (B i)) →
+        let P := (Finset.range (R + 1)).filter Nat.Prime
+        let J := ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) *
+          (1 - 1 / (p : ℝ)) ^ Fintype.card ι
+        let S := maynardAffineInput A B W R
+        ∀ {t : ℕ} {z : ℝ}, 1 < z →
+          (∀ i, 0 < A i * t + B i ∧ ((A i * t + B i : ℕ) : ℝ) ≤ z ^ b) →
+          (∀ i, ∀ p ∈ (A i * t + B i).primeFactors, z ≤ (p : ℝ)) →
+          (∏ i, (A i * t + B i) : ℕ).primeFactors.card ≤ c →
+          tupleSieveWeight Finset.univ (maynardDivisorTuples S R) (fun i n ↦ A i * n + B i)
+            (maynardAffineCoeff A B W R) t ≤
+            C * (Real.log R ^ Fintype.card ι * J) ^ 2 := by
+  obtain ⟨K, hK, hmass⟩ := maynard_seed_mass_log_le (ι := ι)
+  let a : ℝ := 2 ^ (b * Fintype.card ι) * 2 ^ c
+  have ha : 0 < a := by positivity
+  refine ⟨(a * K) ^ 2, pow_pos (mul_pos ha hK) _, ?_⟩
+  filter_upwards [hmass, Filter.eventually_ge_atTop (1 : ℕ)] with R hm hR
+  intro A B W hAB P J S t z hz hL hrough hc
+  let H := ∑ r ∈ S, (1 : ℝ) / sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i)
+  have hH : 0 ≤ H := Finset.sum_nonneg fun _ _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _)
+  have hmass' : H ≤ K * (Real.log R ^ Fintype.card ι * J) := hm A B W hAB
+  refine (maynard_affine_rough_weight_le A B W R hAB hR hz hL hrough hc).trans ?_
+  change ((2 : ℝ) ^ (b * Fintype.card ι) * (2 ^ c * H)) ^ 2 ≤ _
+  calc
+    _ = (a * H) ^ 2 := by rw [← mul_assoc]
+    _ ≤ (a * (K * (Real.log R ^ Fintype.card ι * J))) ^ 2 :=
+      pow_le_pow_left₀ (mul_nonneg ha.le hH) (mul_le_mul_of_nonneg_left hmass' ha.le) 2
+    _ = _ := by rw [← mul_assoc, mul_pow]
+
+/-- A positive margin on the main-term scale after the small-factor loss
+gives the desired logarithmic count. The common Euler factor in the
+pointwise weight cap allows this comparison even when that factor is small. -/
+public theorem maynard_five_count_of_margin {ι : Type*} [Fintype ι]
+    (b c W : ℕ) (hk : 0 < Fintype.card ι) (hW : 0 < W) {η : ℝ} (hη : 0 < η) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ R : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ), (∀ i, (A i).Coprime (B i)) →
+        let k := Fintype.card ι
+        let P := (Finset.range (R + 1)).filter Nat.Prime
+        let J := ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) * (1 - 1 / (p : ℝ)) ^ k
+        let S := maynardAffineInput A B W R
+        let L (i : ι) (t : ℕ) := A i * t + B i
+        let w := tupleSieveWeight Finset.univ (maynardDivisorTuples S R) L
+          (maynardAffineCoeff A B W R)
+        let hits (t : ℕ) := (Finset.univ.filter fun i ↦ (L i t).Prime).card
+        ∀ (T : Finset ℕ) (bad : ℕ → Prop) [DecidablePred bad], ∀ {Y : ℕ} {z : ℝ}, R ≤ Y →
+          1 < z →
+          (∀ t ∈ T, ∀ i, 0 < L i t ∧ (L i t : ℝ) ≤ z ^ b) →
+          (∀ t ∈ T, ¬ bad t → ∀ i, ∀ p ∈ (L i t).primeFactors, z ≤ (p : ℝ)) →
+          (∀ t ∈ T, ¬ bad t → (∏ i, L i t : ℕ).primeFactors.card ≤ c) →
+          η * ((Y : ℝ) / W) * (Real.log R ^ k * J) + 4 * (∑ t ∈ T, w t) +
+            (k : ℝ) * (∑ t ∈ T with bad t, w t) ≤ ∑ t ∈ T, w t * hits t →
+          δ * ((Y : ℝ) / Real.log Y ^ k) ≤ ((T.filter (fun t ↦ 5 ≤ hits t)).card : ℝ) := by
+  obtain ⟨C, hC, hcap⟩ := maynard_rough_weight_log_le (ι := ι) b c
+  obtain ⟨J₀, hJ₀, hupper⟩ := maynard_euler_uniform_upper (ι := ι)
+  let k : ℝ := Fintype.card ι
+  let δ := η / (k * C * J₀ * (W : ℝ))
+  have hk₀ : 0 < k := Nat.cast_pos.mpr hk
+  have hW₀ : 0 < (W : ℝ) := Nat.cast_pos.mpr hW
+  have hd : 0 < k * C * J₀ * (W : ℝ) := mul_pos (mul_pos (mul_pos hk₀ hC) hJ₀) hW₀
+  refine ⟨δ, div_pos hη hd, ?_⟩
+  filter_upwards [hcap, Filter.eventually_gt_atTop (1 : ℕ)] with R hcap hR
+  intro A B hAB n P J S L w hits T bad _ Y z hRY hz hL hrough hcard hmoment
+  let V := Real.log R ^ n * J
+  have hlog : 0 < Real.log (R : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr hR)
+  have hlogY : 0 < Real.log (Y : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr (hR.trans_le hRY))
+  have hP (p : ℕ) (hp : p ∈ P) := (Finset.mem_filter.mp hp).2
+  have hJ : 0 < J := by
+    refine Finset.prod_pos fun p hp ↦ mul_pos ?_ (pow_pos ?_ _)
+    · exact add_pos_of_pos_of_nonneg zero_lt_one (Finset.sum_nonneg fun i _ ↦
+        (maynard_euler_alpha_bounds A B W (hP p hp) hAB i).1)
+    · exact sub_pos.mpr ((div_lt_one (Nat.cast_pos.mpr (hP p hp).pos)).mpr
+        (Nat.one_lt_cast.mpr (hP p hp).one_lt))
+  have hV : 0 < V := mul_pos (pow_pos hlog _) hJ
+  have hvol : V ≤ Real.log Y ^ n * J₀ := by
+    have hlogle := Real.log_le_log (Nat.cast_pos.mpr (zero_lt_one.trans hR))
+      (Nat.cast_le.mpr hRY)
+    exact mul_le_mul (pow_le_pow_left₀ hlog.le hlogle _) (hupper A B W hAB P hP)
+      hJ.le (pow_nonneg hlogY.le _)
+  have hscale : δ * ((Y : ℝ) / Real.log Y ^ n) * ((n : ℝ) * (C * V ^ 2)) ≤
+      η * ((Y : ℝ) / W) * V := by
+    have haux : V / (Real.log Y ^ n * J₀) ≤ 1 :=
+      (div_le_one (mul_pos (pow_pos hlogY _) hJ₀)).mpr hvol
+    calc
+      _ = η * ((Y : ℝ) / W) * V * (V / (Real.log Y ^ n * J₀)) := by
+        change η / (k * C * J₀ * (W : ℝ)) * ((Y : ℝ) / Real.log Y ^ n) *
+          (k * (C * V ^ 2)) = _
+        simp only [div_eq_mul_inv, mul_inv_rev, pow_two]
+        calc
+          _ = η * ((Y : ℝ) * (W : ℝ)⁻¹) * V *
+              (V * ((Real.log Y ^ n)⁻¹ * J₀⁻¹)) * (C⁻¹ * C) * (k⁻¹ * k) := by ring
+          _ = _ := by
+            simp only [inv_mul_cancel₀ hC.ne', inv_mul_cancel₀ hk₀.ne', mul_one]
+            ring
+      _ ≤ _ := mul_le_of_le_one_right
+        (mul_nonneg (mul_nonneg hη.le (div_nonneg (Nat.cast_nonneg _) hW₀.le)) hV.le) haux
+  refine five_count_of_penalized_moments T hits w bad hk (mul_pos hC (sq_pos_of_pos hV))
+    (fun t _ ↦ tuple_sieve_weight_nonneg _ _ _ _ t)
+    (fun _ _ ↦ Finset.card_filter_le _ _) ?_ ?_
+  · exact fun t ht hbad _ ↦ hcap A B W hAB hz (hL t ht) (hrough t ht hbad) (hcard t ht hbad)
+  · exact (add_le_add (add_le_add hscale (le_refl _)) (le_refl _)).trans hmoment
+
 end PseudoPrime.AnalyticNumberTheory.AGP
