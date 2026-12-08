@@ -27,32 +27,31 @@ private theorem squarefree_euler_weight_support {ι : Type*} [Fintype ι] [Decid
     exact hn ⟨i, he, hα⟩
   · rfl
 
-/-- A tuple of positive coordinates is admissible when the product is
-in range and each prime of that product has a nonzero Euler weight. -/
-private theorem maynard_input_of_euler_support {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A B r : ι → ℕ} {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
-    (hr : ∀ i, r i ≠ 0) (hR : (∏ i, r i) ≤ R)
+/-- Nonzero squarefree Euler weights on the prime support of a
+positive tuple recover a squarefree product and a coordinate
+assignment with nonzero local coefficients. -/
+public theorem squarefree_euler_tuple_decode {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (α : ℕ → ι → ℝ) {r : ι → ℕ} (hr : ∀ i, r i ≠ 0)
     (hw : ∀ p ∈ (∏ i, r i).primeFactors,
-      squarefreeEulerWeight (maynardEulerAlpha A B W p) (fun i ↦ (r i).factorization p) ≠ 0) :
-    r ∈ maynardAffineInput A B W R := by
+      squarefreeEulerWeight (α p) (fun i ↦ (r i).factorization p) ≠ 0) :
+    let n := ∏ i, r i
+    Squarefree n ∧ ∃ a : ↥n.primeFactors → ι,
+      (∀ p, α p.val (a p) ≠ 0) ∧ primeAssignmentTuple a = r := by
   classical
-  let n := ∏ i, r i
+  intro n
   have hn : n ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ ↦ hr i
   have hP : ∀ p ∈ n.primeFactors, p.Prime := fun _ hp ↦ (Nat.mem_primeFactors.mp hp).1
   have hs (p : ℕ) : n.factorization p = ∑ i, (r i).factorization p :=
     Nat.factorization_prod_apply (fun i _ ↦ hr i)
   have hcoord (p : ℕ) (hp : p ∈ n.primeFactors) :
       ∃ i, (fun j ↦ (r j).factorization p) = (fun j ↦ if j = i then 1 else 0) ∧
-        2 * Fintype.card ι < p ∧ W.Coprime p ∧ i ∈ sievePrimeChoices Finset.univ A B p := by
+        α p i ≠ 0 := by
     have hne : (fun j ↦ (r j).factorization p) ≠ 0 := by
       obtain ⟨i, _, hi⟩ := ((hP p hp).prime.dvd_finsetProd_iff _).mp
         (Nat.mem_primeFactors.mp hp).2.1
       exact fun h ↦ ((hP p hp).factorization_pos_of_dvd (hr i) hi).ne' (congrFun h i)
     obtain ⟨i, he, hα⟩ := squarefree_euler_weight_support _ hne (hw p hp)
-    refine ⟨i, he, ?_⟩
-    by_contra hz
-    rw [maynardEulerAlpha, ite_eq_right hz] at hα
-    exact hα rfl
+    exact ⟨i, he, hα⟩
   have hsq : Squarefree n := Nat.squarefree_of_factorization_le_one hn fun p ↦ by
     by_cases hp : p ∈ n.primeFactors
     · obtain ⟨i, he, _⟩ := hcoord p hp
@@ -67,11 +66,6 @@ private theorem maynard_input_of_euler_support {ι : Type*} [Fintype ι] [Decida
         exact Nat.zero_le _
   let a (p : ↥n.primeFactors) := (hcoord p p.property).choose
   have ha (p : ↥n.primeFactors) := (hcoord p p.property).choose_spec
-  have hW : W.Coprime n := Nat.coprime_of_dvd fun p hp hWp hnp ↦
-    have hm := Nat.mem_primeFactors.mpr ⟨hp, hnp, hn⟩
-    (hp.coprime_iff_not_dvd.mp (hcoord p hm).choose_spec.2.2.1.symm) hWp
-  have hin := maynard_input_of_assignment A B hAB hsq hR hW
-    (fun p hp ↦ (hcoord p hp).choose_spec.2.1) (a := a) (fun p ↦ (ha p).2.2.2)
   have hsqa (i : ι) : Squarefree (primeAssignmentTuple a i) := hsq.squarefree_of_dvd (by
     have hd := Finset.dvd_prod_of_mem (primeAssignmentTuple a) (Finset.mem_univ i)
     rw [prime_assignment_prod a, Nat.prod_primeFactors_of_squarefree hsq] at hd
@@ -96,11 +90,35 @@ private theorem maynard_input_of_euler_support {ι : Type*} [Fintype ι] [Decida
       by_contra h
       rw [ite_eq_right (Ne.symm h)] at ha'
       exact hp'.ne' ha'
+  exact ⟨hsq, a, fun p ↦ (ha p).2, he⟩
+
+/-- A tuple of positive coordinates is admissible when the product is
+in range and each prime of that product has a nonzero Euler weight. -/
+private theorem maynard_input_of_euler_support {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A B r : ι → ℕ} {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
+    (hr : ∀ i, r i ≠ 0) (hR : (∏ i, r i) ≤ R)
+    (hw : ∀ p ∈ (∏ i, r i).primeFactors,
+      squarefreeEulerWeight (maynardEulerAlpha A B W p) (fun i ↦ (r i).factorization p) ≠ 0) :
+    r ∈ maynardAffineInput A B W R := by
+  obtain ⟨hsq, a, ha, he⟩ := squarefree_euler_tuple_decode (maynardEulerAlpha A B W) hr hw
+  let n := ∏ i, r i
+  have hc (p : ↥n.primeFactors) :
+      2 * Fintype.card ι < p.val ∧ W.Coprime p.val ∧
+        a p ∈ sievePrimeChoices Finset.univ A B p.val := by
+    by_contra h
+    have h' := ha p
+    rw [maynardEulerAlpha, ite_eq_right h] at h'
+    exact h' rfl
+  have hW : W.Coprime n := Nat.coprime_of_dvd fun p hp hWp hn ↦
+    have hq := Nat.mem_primeFactors.mpr ⟨hp, hn, hsq.ne_zero⟩
+    (hp.coprime_iff_not_dvd.mp (hc ⟨p, hq⟩).2.1.symm) hWp
+  have hin := maynard_input_of_assignment A B hAB hsq hR hW
+    (fun p hp ↦ (hc ⟨p, hp⟩).1) (a := a) (fun p ↦ (hc p).2.2)
   exact he ▸ hin
 
 /-- Extra primes outside a positive tuple's support have local weight one,
 so the product can use a common prime set for all tuples in a box. -/
-private theorem euler_weight_eq_one_off {ι : Type*} [Fintype ι] [DecidableEq ι]
+public theorem euler_weight_eq_one_off {ι : Type*} [Fintype ι] [DecidableEq ι]
     {r : ι → ℕ} (hr : ∀ i, r i ≠ 0) {p : ℕ} (hp : p ∉ (∏ i, r i).primeFactors)
     (α : ι → ℝ) :
     squarefreeEulerWeight α (fun i ↦ (r i).factorization p) = 1 := by
