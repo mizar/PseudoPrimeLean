@@ -314,6 +314,52 @@ theorem larsen_forms_admissible {D R c : ℕ} (F : Finset ℕ)
   rw [hx, mul_zero, zero_add] at hz
   exact one_ne_zero hz
 
+/-- Combine the locally admissible Larsen classes at all primes up
+to `2 * k`. The resulting fixed modulus contains the excluded small
+primes, and every form is coprime to it in the chosen class. -/
+public theorem larsen_initial_class {ι : Type*} [Fintype ι]
+    {D R c : ℕ} (d : ι ↪ ℕ) (hcop : ∀ i, (2 * R * d i * c + 1).Coprime D) :
+    let P := (Finset.range (2 * Fintype.card ι + 1)).filter Nat.Prime
+    let W := ∏ p ∈ P, p
+    0 < W ∧ (∀ p, p.Prime → p ≤ 2 * Fintype.card ι → p ∣ W) ∧
+      ∃ v < W, ∀ i, (4 * R * D * d i * v + (2 * R * d i * c + 1)).Coprime W := by
+  classical
+  intro P W
+  let F := Finset.univ.map d
+  have hF : ∀ n ∈ F, (2 * R * n * c + 1).Coprime D := by
+    intro n hn
+    obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hn
+    exact hcop i
+  have hp (p : ℕ) (h : p ∈ P) := (Finset.mem_filter.mp h).2
+  have hlocal (p : ℕ) (h : p ∈ P) := larsen_forms_admissible F hF p (hp p h)
+  let a (p : ℕ) := if h : p ∈ P then (hlocal p h).choose else 0
+  have hP₀ (p : ℕ) (h : p ∈ P) : p ≠ 0 := (hp p h).ne_zero
+  have hpair : (↑P : Set ℕ).Pairwise Nat.Coprime := by
+    intro p hp' q hq' hne
+    exact (hp p hp').coprime_iff_not_dvd.mpr
+      (fun h ↦ hne ((Nat.prime_dvd_prime_iff_eq (hp p hp') (hp q hq')).mp h))
+  let v := Nat.chineseRemainderOfFinset a id P hP₀ hpair
+  refine ⟨Finset.prod_pos (fun p h ↦ (hp p h).pos), ?_,
+    v.val, Nat.chineseRemainderOfFinset_lt_prod a id hP₀ hpair, ?_⟩
+  · intro p hpr hple
+    exact Finset.dvd_prod_of_mem id (Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hple), hpr⟩)
+  · intro i
+    apply Nat.coprime_prod_right_iff.mpr
+    intro p h
+    rw [Nat.coprime_comm, (hp p h).coprime_iff_not_dvd]
+    intro hd
+    have hv : v.val ≡ (hlocal p h).choose [MOD p] := by
+      have hv := v.property p h
+      change v.val ≡ a p [MOD p] at hv
+      rwa [show a p = (hlocal p h).choose from dite_eq_left h] at hv
+    have hv' := (hv.mul_left (4 * R * D * d i)).add_right (2 * R * d i * c + 1)
+    have hd' := hv'.symm.trans (Nat.modEq_zero_iff_dvd.mpr hd)
+    have hmem : d i ∈ F := Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩
+    exact (hlocal p h).choose_spec _ hmem (by
+      rw [larsen_form_affine]
+      exact Nat.modEq_zero_iff_dvd.mp hd')
+
 /-- At a residue strictly below `2 * D`, the constant coefficient of a Larsen form
 is strictly less than its slope when both auxiliary factors are positive. -/
 theorem larsen_form_const_lt_slope {D R c d : ℕ} (hR : 0 < R) (hd : 0 < d)
