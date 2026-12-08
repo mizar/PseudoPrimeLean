@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveEulerBounds
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitConvolution
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitLimit
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
@@ -143,6 +144,40 @@ public theorem larsen_hit_integral_eventually {ι : Type*} [Fintype ι] [Decidab
   intro P S hP hS D R Z d c W hc hd hcop hW hWZ A B m v T hv N
   obtain ⟨hAB, hbad, hlog⟩ := hdata P S hP hS d hc hd hcop hW hWZ
   exact hhit A B W v m T hAB hv hW.ne' hbad.ne' hlog
+
+/-- For distinct Larsen forms the normalized prime-hit integral
+approaches the integral of the squared slice at the Larsen divisor scale,
+uniformly over auxiliary prime products, residues, and moduli. -/
+public theorem larsen_hit_slice_integral_eventually {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {s ρ ε : ℝ} (hs : 2 ≤ s) (hρ : 0 < ρ) (hε : 0 < ε) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P S : Finset ℕ),
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) → (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      let D := ∏ p ∈ P, p
+      let R := ∏ p ∈ S, p
+      let Z := ⌊(larsenSieveLength s y : ℝ) ^ ρ⌋₊ + 1
+      ∀ (d : ι ↪ ℕ) {c W : ℕ}, c < 2 * D →
+        (∀ i, d i ∣ D) → (∀ i, (2 * R * d i * c + 1).Coprime D) →
+        0 < W → W ≤ Z →
+        let A (i : ι) := 4 * R * D * d i
+        let B (i : ι) := 2 * R * d i * c + 1
+        let k := Fintype.card ι
+        let Q := (Finset.range (Z + 1)).filter Nat.Prime
+        let J := ∏ p ∈ Q, (1 + ∑ i, AnalyticNumberTheory.AGP.maynardEulerAlpha A B W p i) *
+          (1 - 1 / (p : ℝ)) ^ k
+        ∀ m : ι,
+          let H := AnalyticNumberTheory.AGP.maynardHitEulerFactor Q
+            (AnalyticNumberTheory.AGP.maynardHitPrimeSupport k W Z) (A m)
+          |AnalyticNumberTheory.AGP.maynardHitIntegralMain A B W Z m /
+            (Real.log Z) ^ (k - 1 + 2) / (H * J) -
+              AnalyticNumberTheory.AGP.maynardHitOtherIntegral m| ≤ ε := by
+  let a : ℝ := (1 + Fintype.card ι + 2 * Fintype.card ι ^ 2 : ℕ)
+  have huni := AnalyticNumberTheory.AGP.maynard_hit_integral_tendsto_uniform (ι := ι)
+    (a := a) (Nat.cast_nonneg _) hε
+  filter_upwards [(larsen_divisor_floor_tendsto hs hρ).eventually huni,
+    larsen_sieve_affine_data (ι := ι) hs hρ] with y hhit hdata
+  intro P S hP hS D R Z d c W hc hd hcop hW hWZ A B k Q J m H
+  obtain ⟨hAB, hbad, hlog⟩ := hdata P S hP hS d hc hd hcop hW hWZ
+  exact hhit A B m hAB hW.ne' hbad.ne' hlog
 
 /-- The remaining sieve input for the GRH short-interval construction.
 At every fixed sieve exponent `s ≥ 2`, a common block size and positive
