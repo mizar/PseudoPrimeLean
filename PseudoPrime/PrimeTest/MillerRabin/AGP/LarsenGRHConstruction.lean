@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
+public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
+import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
+
+/-! # The Larsen short-interval construction from a uniform five-prime sieve -/
+
+namespace PseudoPrime.PrimeTest.MillerRabin.AGP
+
+/-- The remaining sieve input for the GRH short-interval construction.
+At every fixed sieve exponent `s ≥ 2`, a common block size and positive
+density constant work eventually for every pair of auxiliary prime products.
+The individual block criterion is `LarsenFiveSieveAt`. -/
+@[expose] public def LarsenUniformFiveSieve : Prop :=
+  ∀ s : ℝ, 2 ≤ s → ∃ (M : ℕ) (ξ : ℝ), 0 < ξ ∧
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ P S : Finset ℕ,
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+      (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      LarsenFiveSieveAt M ξ (larsenSieveLength s y) (P.prod id) (S.prod id)
+
+/-- Under GRH and the uniform five-prime sieve input, every sufficiently large
+real target has the Larsen count of Carmichael numbers in its right-hand open
+interval, passing all positive integer bases through the specified growing cutoff.
+Choose the window rates for each fixed `p > 2` and `K > 0`, and supply the
+smooth auxiliary primes from GRH before applying the existing construction. -/
+public theorem larsen_mr_bounds_of_GRH_five
+    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hfive : LarsenUniformFiveSieve) {p K : ℝ} (hp : 2 < p) (hK : 0 < K) :
+    ∀ᶠ X : ℝ in Filter.atTop, ∃ R : Finset ℕ,
+      Real.exp (Real.log X / Real.log (Real.log X) ^ p) ≤ (R.card : ℝ) ∧
+        ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < X + X / (Real.log X) ^ p⁻¹ ∧
+          Nat.IsCarmichael n ∧
+          ∀ a : ℕ, 0 < a →
+            (a : ℝ) ≤ K * Real.log (Real.log n) * Real.log (Real.log (Real.log n)) →
+            StrongMillerRabinPass n (a : ZMod n) := by
+  let s := (2 + p) / 2
+  let η := Real.log (4 / 3 : ℝ) / 16
+  let κ := min 1 (η / 64)
+  let α := min 1 (min (κ / (2 * K)) (η * Real.log 2 / 8))
+  let β := 2 * α
+  let m := ⌈s + 1⌉₊
+  have hs : 2 ≤ s := by dsimp only [s]; linarith only [hp]
+  have hsp : s < p := by dsimp only [s]; linarith only [hp]
+  have hη : 0 < η := div_pos (Real.log_pos (by norm_num only)) (by norm_num only)
+  have hκ : 0 < κ := lt_min zero_lt_one (div_pos hη (by norm_num only))
+  have hκ₁ : κ ≤ 1 := min_le_left _ _
+  have hκsmall : κ ≤ η / 64 := min_le_right _ _
+  have hα : 0 < α := lt_min zero_lt_one (lt_min (div_pos hκ (mul_pos zero_lt_two hK))
+    (div_pos (mul_pos hη (Real.log_pos one_lt_two)) (by norm_num only)))
+  have hα₁ : α ≤ 1 := min_le_left _ _
+  have hβ : α < β := by dsimp only [β]; linarith only [hα]
+  have hβη : β ≤ (η / 2) * Real.log 2 / 2 := by
+    have h : α ≤ η * Real.log 2 / 8 := (min_le_right _ _).trans (min_le_right _ _)
+    dsimp only [β]
+    linarith only [h]
+  have hKα : K * α < κ := by
+    have h : α ≤ κ / (2 * K) := (min_le_right _ _).trans (min_le_left _ _)
+    have h' := (le_div_iff₀ (mul_pos zero_lt_two hK)).mp h
+    nlinarith only [h', hκ]
+  obtain ⟨γ, δ, ν, e, u, _, hγ₁, hγ, hδ, hν, he, hdecay, hmesh⟩ :=
+    larsen_window_rates hα hα₁ hp
+  obtain ⟨M, ξ, hξ, hSieve⟩ := hfive s hs
+  refine larsen_mr_bounds_of_five M m hs hsp hα hα₁ hβ hη hβη
+    (by simpa only [div_eq_mul_inv] using hγ) hγ₁ hδ
+    (a := 3 / 4) (by norm_num only) (by norm_num only) hν he hdecay hmesh hξ
+    (Nat.le_ceil _) hK hKα hκ₁ hκsmall ?_
+  filter_upwards [AnalyticNumberTheory.AGP.larsen_smooth_primes_of_GRH hG, hSieve,
+    Filter.eventually_ge_atTop (1 : ℝ)] with y hsup hSieve hy
+  obtain ⟨P, hP, hsm, hcard⟩ := hsup
+  let S := ((Nat.primesLE ⌊κ * y⌋₊).erase 2).erase 0
+  refine ⟨P, 0, hP, hcard, hsm, ?_⟩
+  intro Q hQ _
+  refine hSieve Q S (fun q hq ↦ hP q (hQ hq)) ?_
+  intro q hq
+  have h := Nat.mem_primesLE.mp (Finset.mem_erase.mp (Finset.mem_erase.mp hq).2).2
+  have hqκ := (Nat.le_floor_iff (mul_nonneg hκ.le (zero_le_one.trans hy))).mp h.1
+  exact ⟨h.2, hqκ.trans (mul_le_of_le_one_left (zero_le_one.trans hy) hκ₁)⟩
+
+end PseudoPrime.PrimeTest.MillerRabin.AGP

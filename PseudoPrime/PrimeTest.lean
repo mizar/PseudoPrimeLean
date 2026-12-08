@@ -134,6 +134,7 @@ public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenResonance
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenLogSpacing
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSieveForm
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenGRHConstruction
 public import PseudoPrime.PrimeTest.MillerRabin.OEISA006945Existence
 
 /-!
