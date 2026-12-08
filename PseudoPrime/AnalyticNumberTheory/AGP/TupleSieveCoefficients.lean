@@ -339,4 +339,149 @@ public theorem sum_maynard_tuple_coeff {ι : Type*} [Fintype ι]
     ac_rfl
   · simp only [ite_eq_right h, mul_zero, zero_mul]
 
+/-- A bound for the mass of the input tuples controls each coefficient.
+The local factor for the fixed divisor is its product divided by the
+local denominator. The complementary tuple contributes to the mass
+with the same local-denominator convention. -/
+public theorem maynard_coeff_le_seed_mass {ι : Type*} [Fintype ι]
+    (S : Finset (ι → ℕ)) (ω : ℕ → ℕ) (y : (ι → ℕ) → ℝ) (d : ι → ℕ)
+    {M H : ℝ} (hM : 0 ≤ M) (hy : ∀ r ∈ S, |y r| ≤ M)
+    (hs : ∀ r ∈ S, Squarefree (∏ i, r i))
+    (hH : (∑ r ∈ S with ∀ i, d i ∣ r i,
+      (1 : ℝ) / sieveLocalDenom ω ((∏ i, r i) / (∏ i, d i))) ≤ H) :
+    |maynardTupleCoeff S ω y d| ≤ M *
+      (((∏ i, d i : ℕ) : ℝ) / sieveLocalDenom ω (∏ i, d i)) * H := by
+  classical
+  let U := S.filter fun r ↦ ∀ i, d i ∣ r i
+  let n : ℕ := ∏ i, d i
+  let m (r : ι → ℕ) : ℕ := ∏ i, r i
+  let w (r : ι → ℕ) : ℝ := 1 / sieveLocalDenom ω (m r / n)
+  have hn : ∀ r ∈ U, n ∣ m r := fun r hr ↦
+    Finset.prod_dvd_prod_of_dvd _ _ fun i _ ↦ (Finset.mem_filter.mp hr).2 i
+  have hs' : ∀ r ∈ U, Squarefree (m r) := fun r hr ↦ hs r (Finset.mem_filter.mp hr).1
+  have hμ : |((ArithmeticFunction.moebius n : ℤ) : ℝ)| ≤ 1 := by
+    by_cases hn' : Squarefree n
+    · exact_mod_cast (ArithmeticFunction.abs_moebius_eq_one_of_squarefree hn').le
+    · rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hn', Int.cast_zero, abs_zero]
+      exact zero_le_one
+  have hp (r : ι → ℕ) (hr : r ∈ U) : (n : ℝ) * |y r / sieveLocalDenom ω (m r)| ≤
+      (M * ((n : ℝ) / sieveLocalDenom ω n)) * w r := by
+    have hmul : n * (m r / n) = m r := Nat.mul_div_cancel' (hn r hr)
+    have hsq : Squarefree (n * (m r / n)) := by rw [hmul]; exact hs' r hr
+    have hcp := Nat.coprime_of_squarefree_mul hsq
+    have hden : sieveLocalDenom ω (m r) =
+        sieveLocalDenom ω n * sieveLocalDenom ω (m r / n) := by
+      rw [← sieve_local_denom_mul ω hcp, hmul]
+    rw [abs_div, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) (sieveLocalDenom ω (m r))),
+      hden, Nat.cast_mul]
+    calc
+      _ ≤ (n : ℝ) * (M / ((sieveLocalDenom ω n : ℝ) * sieveLocalDenom ω (m r / n))) := by
+        exact mul_le_mul_of_nonneg_left
+          (div_le_div_of_nonneg_right (hy r (Finset.mem_filter.mp hr).1)
+            (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) (Nat.cast_nonneg _)
+      _ = _ := by simp only [w, div_eq_mul_inv, mul_inv_rev]; ac_rfl
+  rw [maynardTupleCoeff, abs_mul, abs_mul, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]
+  change |((ArithmeticFunction.moebius n : ℤ) : ℝ)| * (n : ℝ) *
+    |∑ r ∈ U, y r / sieveLocalDenom ω (m r)| ≤ _
+  calc
+    _ ≤ (n : ℝ) * ∑ r ∈ U, |y r / sieveLocalDenom ω (m r)| := by
+      exact mul_le_mul (by simpa only [one_mul] using
+        mul_le_mul_of_nonneg_right hμ (Nat.cast_nonneg n))
+        (Finset.abs_sum_le_sum_abs _ _) (abs_nonneg _) (Nat.cast_nonneg n)
+    _ ≤ (M * ((n : ℝ) / sieveLocalDenom ω n)) * ∑ r ∈ U, w r := by
+      rw [Finset.mul_sum, Finset.mul_sum]
+      exact Finset.sum_le_sum hp
+    _ ≤ _ := mul_le_mul_of_nonneg_left hH
+      (mul_nonneg hM (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
+
+/-- A squarefree divisor product with at most `b` prime factors costs
+at most `2^b` in the fixed-divisor ratio of a Maynard coefficient.
+The hypothesis ensures that the local denominator exceeds half the prime. -/
+public theorem sieve_local_ratio_le {ω : ℕ → ℕ} {n b : ℕ}
+    (hn : Squarefree n) (hb : n.primeFactors.card ≤ b)
+    (hω : ∀ p ∈ n.primeFactors, 2 * ω p < p) :
+    (n : ℝ) / sieveLocalDenom ω n ≤ (2 : ℝ) ^ b := by
+  rw [← Nat.prod_primeFactors_of_squarefree hn, sieveLocalDenom,
+    Nat.primeFactors_prod (fun _ hp ↦ (Nat.mem_primeFactors.mp hp).1),
+    Nat.cast_prod, Nat.cast_prod, ← Finset.prod_div_distrib]
+  calc
+    _ ≤ ∏ _p ∈ n.primeFactors, (2 : ℝ) := by
+      refine Finset.prod_le_prod₀ (fun _ _ ↦ div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+        fun p hp ↦ ?_
+      have h := hω p hp
+      have hw : ω p < p := (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans_lt h
+      have h' : 2 * (ω p : ℝ) < p := by exact_mod_cast h
+      rw [Nat.cast_sub hw.le]
+      apply (div_le_iff₀ (sub_pos.mpr (Nat.cast_lt.mpr hw))).mpr
+      linarith only [h']
+    _ ≤ _ := by rw [Finset.prod_const]; exact pow_le_pow_right₀ (by norm_num only) hb
+
+/-- Bound the concrete sieve weight at a rough parameter using the
+complementary seed mass. A contributing divisor product with at most
+`c` prime factors contributes a coefficient of size at most `M * 2^c * H`.
+Each value has at most `b` prime factors under the size and roughness bounds. -/
+public theorem maynard_rough_weight_le {ι : Type*} [Fintype ι]
+    (S D : Finset (ι → ℕ)) (ω : ℕ → ℕ) (y : (ι → ℕ) → ℝ) (L : ι → ℕ → ℕ)
+    {t b c : ℕ} {z M H : ℝ} (hz : 1 < z) (hM : 0 ≤ M) (hH : 0 ≤ H)
+    (hy : ∀ r ∈ S, |y r| ≤ M) (hs : ∀ r ∈ S, Squarefree (∏ i, r i))
+    (hL : ∀ i, 0 < L i t ∧ (L i t : ℝ) ≤ z ^ b)
+    (hrough : ∀ i, ∀ p ∈ (L i t).primeFactors, z ≤ (p : ℝ))
+    (hd : ∀ d ∈ D, (∀ i, d i ∣ L i t) →
+      Squarefree (∏ i, d i) ∧ (∏ i, d i : ℕ).primeFactors.card ≤ c ∧
+      (∀ p ∈ (∏ i, d i : ℕ).primeFactors, 2 * ω p < p) ∧
+      (∑ r ∈ S with ∀ i, d i ∣ r i,
+        (1 : ℝ) / sieveLocalDenom ω ((∏ i, r i) / (∏ i, d i))) ≤ H) :
+    tupleSieveWeight Finset.univ D L (maynardTupleCoeff S ω y) t ≤
+      ((2 : ℝ) ^ (b * Fintype.card ι) * (M * 2 ^ c * H)) ^ 2 := by
+  classical
+  let U := D.filter (fun d ↦ ∀ i, d i ∣ L i t)
+  have hU (d : ι → ℕ) (h : d ∈ U) :=
+    hd d (Finset.mem_filter.mp h).1 (Finset.mem_filter.mp h).2
+  have hwt : tupleSieveWeight Finset.univ D L (maynardTupleCoeff S ω y) t =
+      tupleSieveWeight Finset.univ U L (maynardTupleCoeff S ω y) t := by
+    simp only [tupleSieveWeight, Finset.mem_univ, true_implies, U, Finset.filter_filter, and_self]
+  rw [hwt]
+  refine rough_tuple_weight_le U L _ hz (by positivity) ?_ ?_ hL hrough
+  · intro d h
+    obtain ⟨hn, hb, hω, hsum⟩ := hU d h
+    exact (maynard_coeff_le_seed_mass S ω y d hM hy hs hsum).trans
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (sieve_local_ratio_le hn hb hω) hM) hH)
+  · intro d h i
+    exact (hU d h).1.squarefree_of_dvd (Finset.dvd_prod_of_mem d (Finset.mem_univ i))
+
+/-- Coordinatewise division is injective on the seed fibre above a fixed
+positive divisor tuple. If the input is closed under these quotients,
+its reciprocal mass bounds each complementary seed mass. -/
+public theorem maynard_quotient_mass_le {ι : Type*} [Fintype ι]
+    (S : Finset (ι → ℕ)) (ω : ℕ → ℕ) (d : ι → ℕ)
+    (hd : ∀ i, 0 < d i)
+    (hS : ∀ r ∈ S, (∀ i, d i ∣ r i) → (fun i ↦ r i / d i) ∈ S) :
+    (∑ r ∈ S with ∀ i, d i ∣ r i,
+      (1 : ℝ) / sieveLocalDenom ω ((∏ i, r i) / (∏ i, d i))) ≤
+      ∑ r ∈ S, (1 : ℝ) / sieveLocalDenom ω (∏ i, r i) := by
+  classical
+  let U := S.filter fun r ↦ ∀ i, d i ∣ r i
+  let f (r : ι → ℕ) (i : ι) : ℕ := r i / d i
+  have hinj : Set.InjOn f (↑U : Set (ι → ℕ)) := by
+    intro r hr s hs h
+    funext i
+    have hi : r i / d i = s i / d i := congrFun h i
+    rw [← Nat.div_mul_cancel ((Finset.mem_filter.mp hr).2 i),
+      ← Nat.div_mul_cancel ((Finset.mem_filter.mp hs).2 i), hi]
+  have hsub : U.image f ⊆ S := Finset.image_subset_iff.mpr fun r hr ↦
+    hS r (Finset.mem_filter.mp hr).1 (Finset.mem_filter.mp hr).2
+  have hprod (r : ι → ℕ) (hr : r ∈ U) : (∏ i, r i) / (∏ i, d i) = ∏ i, f r i := by
+    apply Nat.div_eq_of_eq_mul_right (Finset.prod_pos fun i _ ↦ hd i)
+    rw [← Finset.prod_mul_distrib]
+    exact Finset.prod_congr rfl fun i _ ↦
+      (Nat.mul_div_cancel' ((Finset.mem_filter.mp hr).2 i)).symm
+  change (∑ r ∈ U, (1 : ℝ) / sieveLocalDenom ω ((∏ i, r i) / (∏ i, d i))) ≤ _
+  calc
+    _ = ∑ r ∈ U.image f, (1 : ℝ) / sieveLocalDenom ω (∏ i, r i) := by
+      rw [Finset.sum_image hinj]
+      exact Finset.sum_congr rfl fun r hr ↦ by rw [hprod r hr]
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦
+      div_nonneg zero_le_one (Nat.cast_nonneg _)
+
 end PseudoPrime.AnalyticNumberTheory.AGP

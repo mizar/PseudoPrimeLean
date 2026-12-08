@@ -223,4 +223,82 @@ public theorem maynard_affine_coeff_le {ι : Type*} [Fintype ι]
       (Nat.mem_primeFactors.mp hp).1 (fun i _ ↦ hAB i)
     exact ⟨by simpa only [Finset.card_univ] using hcount, (Finset.mem_filter.mp hr).2.2.2.1 p hp⟩
 
+/-- Replacing the coordinates of an affine seed by divisors preserves
+its cutoff, squarefreeness and local root choices. In particular the
+complementary seed of a coefficient remains in the same input family. -/
+public theorem maynard_affine_input_of_dvd {ι : Type*} [Fintype ι]
+    {A B q r : ι → ℕ} {W R : ℕ} (hr : r ∈ maynardAffineInput A B W R)
+    (h : ∀ i, q i ∣ r i) : q ∈ maynardAffineInput A B W R := by
+  classical
+  obtain ⟨hbox, hsq, hR, hlarge, hlocal⟩ := Finset.mem_filter.mp hr
+  have hpos (i : ι) : 0 < r i := (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hbox i)).1
+  have hq (i : ι) : 0 < q i := Nat.pos_of_dvd_of_pos (h i) (hpos i)
+  have hprod : (∏ i, q i) ∣ ∏ i, r i :=
+    Finset.prod_dvd_prod_of_dvd _ _ fun i _ ↦ h i
+  have hmono := Nat.primeFactors_mono hprod hsq.ne_zero
+  refine Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr ?_, hsq.squarefree_of_dvd hprod,
+    (Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hprod).trans hR, ?_, ?_⟩
+  · exact fun i ↦ Finset.mem_Icc.mpr ⟨hq i, (Nat.le_of_dvd (hpos i) (h i)).trans
+      (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hbox i)).2⟩
+  · exact fun p hp ↦ hlarge p (hmono hp)
+  · intro i
+    obtain ⟨hW, hA, hroot⟩ := hlocal i
+    exact ⟨hW.of_dvd_right (h i), hA.of_dvd_left (h i),
+      fun p hp ↦ hroot p (Nat.primeFactors_mono (h i) (hpos i).ne' hp)⟩
+
+/-- The concrete affine sieve weight at a rough parameter is controlled
+by one reciprocal seed mass, independent of the parameter and divisor.
+The prime factor bound on the product of the values controls the
+fixed-divisor ratio in each contributing coefficient. -/
+public theorem maynard_affine_rough_weight_le {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W R : ℕ) (hAB : ∀ i, (A i).Coprime (B i)) {t b c : ℕ} {z : ℝ}
+    (hR : 1 ≤ R) (hz : 1 < z) (hL : ∀ i, 0 < A i * t + B i ∧ ((A i * t + B i : ℕ) : ℝ) ≤ z ^ b)
+    (hrough : ∀ i, ∀ p ∈ (A i * t + B i).primeFactors, z ≤ (p : ℝ))
+    (hc : (∏ i, (A i * t + B i) : ℕ).primeFactors.card ≤ c) :
+    let S := maynardAffineInput A B W R
+    let H := ∑ r ∈ S, (1 : ℝ) / sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i)
+    tupleSieveWeight Finset.univ (maynardDivisorTuples S R) (fun i n ↦ A i * n + B i)
+      (maynardAffineCoeff A B W R) t ≤ ((2 : ℝ) ^ (b * Fintype.card ι) * (2 ^ c * H)) ^ 2 := by
+  classical
+  intro S H
+  let ω := affineSieveRootCount Finset.univ A B
+  have hS (r : ι → ℕ) (hr : r ∈ S) := Finset.mem_filter.mp hr
+  have hpos (r : ι → ℕ) (hr : r ∈ S) (i : ι) :=
+    (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp (hS r hr).1 i)).1
+  have hY (r : ι → ℕ) (hr : r ∈ S) :
+      |maynardProfile (fun i ↦ Real.log (r i) / Real.log R)| ≤ 1 :=
+    maynard_profile_abs_le fun i ↦ div_nonneg (Real.log_nonneg (Nat.one_le_cast.mpr (hpos r hr i)))
+      (Real.log_nonneg (Nat.one_le_cast.mpr hR))
+  have hH : 0 ≤ H := Finset.sum_nonneg fun _ _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _)
+  suffices h : ∀ d ∈ maynardDivisorTuples S R, (∀ i, d i ∣ A i * t + B i) →
+      Squarefree (∏ i, d i) ∧ (∏ i, d i : ℕ).primeFactors.card ≤ c ∧
+      (∀ p ∈ (∏ i, d i : ℕ).primeFactors, 2 * ω p < p) ∧
+      (∑ r ∈ S with ∀ i, d i ∣ r i,
+        (1 : ℝ) / sieveLocalDenom ω ((∏ i, r i) / (∏ i, d i))) ≤ H by
+    have hcoeff : maynardAffineCoeff A B W R =
+        maynardTupleCoeff S ω (fun r ↦ maynardProfile (fun i ↦ Real.log (r i) / Real.log R)) := by
+      funext d
+      rw [maynardAffineCoeff]
+    rw [hcoeff]
+    simpa only [one_mul] using maynard_rough_weight_le S (maynardDivisorTuples S R) ω _
+      (fun i n ↦ A i * n + B i) hz zero_le_one hH hY
+      (fun r hr ↦ (hS r hr).2.1) hL hrough h
+  intro d hd hdL
+  obtain ⟨r, hr, hrd⟩ := (mem_maynard_divisor_tuples
+    (fun r hr ↦ Nat.pos_of_ne_zero (hS r hr).2.1.ne_zero)
+    (fun r hr ↦ (hS r hr).2.2.1)).mp hd
+  have hdS : d ∈ S := maynard_affine_input_of_dvd hr hrd
+  refine ⟨(hS d hdS).2.1, ?_, ?_, ?_⟩
+  · exact (Finset.card_le_card (Nat.primeFactors_mono
+      (Finset.prod_dvd_prod_of_dvd _ _ fun i _ ↦ hdL i)
+      (Finset.prod_ne_zero_iff.mpr fun i _ ↦ (hL i).1.ne'))).trans hc
+  · intro p hp
+    have hcount := affine_sieve_root_count_le Finset.univ A B
+      (Nat.mem_primeFactors.mp hp).1 (fun i _ ↦ hAB i)
+    exact (Nat.mul_le_mul_left 2 (hcount.trans_eq Finset.card_univ)).trans_lt
+      ((hS d hdS).2.2.2.1 p hp)
+  · exact maynard_quotient_mass_le S ω d (hpos d hdS) fun r hr hrd ↦
+      maynard_affine_input_of_dvd hr fun i ↦
+        ⟨d i, (Nat.div_mul_cancel (hrd i)).symm⟩
+
 end PseudoPrime.AnalyticNumberTheory.AGP
