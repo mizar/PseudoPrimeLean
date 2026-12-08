@@ -128,6 +128,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveProfile
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveSmallFactors
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMainTerms
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSievePrimeSubsets
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitMain
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveAssignment
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveVariation
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveRemainder

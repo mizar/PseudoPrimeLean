@@ -431,13 +431,15 @@ private theorem tuple_prime_coordinate_ne_none {ι : Type*} [Fintype ι] {r : ι
   · rw [tuplePrimeCoordinate, dite_eq_right h]
     exact ⟨fun hn ↦ (hn rfl).elim, fun ⟨i, _, hi⟩ ↦ (h ⟨i, hi⟩).elim⟩
 
-private noncomputable def keptPrimeCoordinate {ι : Type*} (r : ι → ℕ) (Q : Finset ℕ)
+/-- Return the assigned coordinate when the prime is kept in the
+divisor subset. The omitted choice is represented by `none`. -/
+@[expose] public noncomputable def keptPrimeCoordinate {ι : Type*} (r : ι → ℕ) (Q : Finset ℕ)
     (p : ℕ) : Option ι :=
   if p ∈ Q then tuplePrimeCoordinate r p else none
 
 /-- Taking a subset of the primes of a tuple is equivalent to independently
 keeping or removing its coordinate at each prime in the ambient set. -/
-private theorem sum_prime_coordinate_choices {ι : Type*} [Fintype ι] [DecidableEq ι]
+public theorem sum_prime_coordinate_choices {ι : Type*} [Fintype ι] [DecidableEq ι]
     {r : ι → ℕ} (hr : Squarefree (∏ i, r i)) {P : Finset ℕ} (hP : (∏ i, r i).primeFactors ⊆ P)
     (f : (↥P → Option ι) → ℝ) :
     (∑ Q ∈ (∏ i, r i).primeFactors.powerset, f (fun p ↦ keptPrimeCoordinate r Q p.val)) =
