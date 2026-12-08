@@ -10,6 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeTupleSieveFinite
 public import Mathlib.Algebra.GCDMonoid.FinsetLemmas
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Nat.Squarefree
+import Mathlib.Analysis.Real.Sqrt
 
 /-! # Congruence classes in multidimensional Selberg sieve moments -/
 
@@ -290,6 +291,142 @@ private theorem squarefree_divisors_card {n : ℕ} (hn : 0 < n) :
   rw [Finset.card_def, Nat.divisors_filter_squarefree hn.ne', Multiset.card_map,
     ← Finset.card_def, Finset.card_powerset, Nat.factors_eq]
   rfl
+
+/-- Each tuple entry divides the combined modulus. -/
+private theorem tuple_pair_divides {ι : Type*} (I : Finset ι) (W : ℕ)
+    (d e : ι → ℕ) {i : ι} (hi : i ∈ I) :
+    d i ∣ tuplePairModulus I W d e ∧ e i ∣ tuplePairModulus I W d e := by
+  have h : Nat.lcm (d i) (e i) ∣ tuplePairModulus I W d e :=
+    (Finset.dvd_lcm hi).trans (Nat.dvd_lcm_right _ _)
+  exact ⟨(Nat.dvd_lcm_left _ _).trans h, (Nat.dvd_lcm_right _ _).trans h⟩
+
+/-- Bound the absolute coefficient products at a positive combined modulus `q`.
+Every entry in either squarefree tuple is a squarefree divisor of `q`. Counting
+the two tuples in the product of their divisor sets bounds the grouped error. -/
+public theorem tuple_pair_fiber_weight_le {ι : Type*} [Fintype ι]
+    (D : Finset (ι → ℕ)) (coeff : (ι → ℕ) → ℝ) (W : ℕ) {q : ℕ} {C : ℝ}
+    (hq : 0 < q) (hC : 0 ≤ C) (hc : ∀ d ∈ D, |coeff d| ≤ C)
+    (hD : ∀ d ∈ D, ∀ i, Squarefree (d i)) :
+    (∑ x ∈ D ×ˢ D with tuplePairModulus Finset.univ W x.1 x.2 = q,
+      |coeff x.1 * coeff x.2|) ≤ ((2 : ℝ) ^ (q.primeFactors.card * Fintype.card ι) * C) ^ 2 := by
+  classical
+  let F := (D ×ˢ D).filter fun x ↦ tuplePairModulus Finset.univ W x.1 x.2 = q
+  let P := Fintype.piFinset fun _ : ι ↦ q.divisors.filter Squarefree
+  have hsub : F ⊆ P ×ˢ P := by
+    intro x hx
+    obtain ⟨hmem, heq⟩ := Finset.mem_filter.mp hx
+    obtain ⟨hd, he⟩ := Finset.mem_product.mp hmem
+    refine Finset.mem_product.mpr ⟨Fintype.mem_piFinset.mpr ?_, Fintype.mem_piFinset.mpr ?_⟩
+    · intro i
+      have h := (tuple_pair_divides Finset.univ W x.1 x.2 (Finset.mem_univ i)).1
+      exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨heq ▸ h, hq.ne'⟩, hD _ hd i⟩
+    · intro i
+      have h := (tuple_pair_divides Finset.univ W x.1 x.2 (Finset.mem_univ i)).2
+      exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨heq ▸ h, hq.ne'⟩, hD _ he i⟩
+  have hp : P.card = 2 ^ (q.primeFactors.card * Fintype.card ι) := by
+    rw [Fintype.card_piFinset, squarefree_divisors_card hq, Finset.prod_const, Finset.card_univ,
+      pow_mul]
+  have hcard : F.card ≤ (2 ^ (q.primeFactors.card * Fintype.card ι)) ^ 2 := by
+    exact (Finset.card_le_card hsub).trans_eq (by rw [Finset.card_product, hp, pow_two])
+  calc
+    _ ≤ ∑ _x ∈ F, C ^ 2 := by
+      apply Finset.sum_le_sum
+      intro x hx
+      obtain ⟨hd, he⟩ := Finset.mem_product.mp (Finset.mem_filter.mp hx).1
+      rw [abs_mul, pow_two]
+      exact mul_le_mul (hc _ hd) (hc _ he) (abs_nonneg _) hC
+    _ = (F.card : ℝ) * C ^ 2 := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ _ := by
+      rw [mul_pow]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (sq_nonneg _)
+
+/-- Replace the reciprocal totient by a reciprocal modulus and a factor of two per prime. -/
+private theorem totient_weight_le {q : ℕ} {K : ℝ} (hq : 0 < q) (hK : 0 ≤ K) :
+    K / (q.totient : ℝ) ≤ (2 : ℝ) ^ q.primeFactors.card * (K / (q : ℝ)) := by
+  let b := ∏ p ∈ q.primeFactors, ((p : ℝ) - 1)
+  have hpos : 0 < b := by
+    apply Finset.prod_pos
+    intro p hp
+    exact sub_pos.mpr (Nat.one_lt_cast.mpr (Nat.prime_of_mem_primeFactors hp).one_lt)
+  have hprod : (∏ p ∈ q.primeFactors, (p : ℝ)) ≤ (2 : ℝ) ^ q.primeFactors.card * b := by
+    rw [← Finset.prod_const, ← Finset.prod_mul_distrib]
+    apply Finset.prod_le_prod₀ (fun _ _ ↦ Nat.cast_nonneg _)
+    intro p hp
+    have hp₂ : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+    linarith only [hp₂]
+  have hf : (q.totient : ℝ) * ∏ p ∈ q.primeFactors, (p : ℝ) = q * b := by
+    have he := congrArg (fun n : ℕ ↦ (n : ℝ)) (Nat.totient_mul_prod_primeFactors q)
+    rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_prod, Nat.cast_prod] at he
+    convert he using 2
+    refine Finset.prod_congr rfl fun p hp ↦ ?_
+    rw [Nat.cast_sub (Nat.prime_of_mem_primeFactors hp).one_lt.le, Nat.cast_one]
+  have hqφ : (q : ℝ) ≤ (2 : ℝ) ^ q.primeFactors.card * q.totient := by
+    apply le_of_mul_le_mul_right _ hpos
+    rw [← hf, mul_comm ((2 : ℝ) ^ q.primeFactors.card), mul_assoc]
+    exact mul_le_mul_of_nonneg_left hprod (Nat.cast_nonneg _)
+  rw [← mul_div_assoc]
+  apply (div_le_div_iff₀ (Nat.cast_pos.mpr (Nat.totient_pos.mpr hq)) (Nat.cast_pos.mpr hq)).mpr
+  exact (mul_le_mul_of_nonneg_left hqφ hK).trans_eq (by ring)
+
+/-- Bound the error of a tuple moment with uniformly bounded squarefree coefficients.
+For the class errors, `E` bounds the unweighted sum and `K / q.totient` bounds
+one term. Cauchy–Schwarz separates the distribution estimate from a reciprocal
+modulus sum weighted by the number of distinct prime factors. -/
+public theorem tuple_sieve_squarefree_error {ι : Type*} [Fintype ι]
+    (D : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ)
+    (W v : ℕ) (T Q : Finset ℕ) (f : ℕ → ℝ) (main : ℕ → ℕ → ℝ) (err : ℕ → ℝ)
+    {C K E : ℝ} (hC : 0 ≤ C) (hK : 0 ≤ K) (hc : ∀ d ∈ D, |coeff d| ≤ C)
+    (hD : ∀ d ∈ D, ∀ i, Squarefree (d i))
+    (hA : ∀ d ∈ D, ∀ i, (d i).Coprime (A i))
+    (hQ : ∀ d ∈ D, ∀ e ∈ D, tuplePairModulus Finset.univ W d e ∈ Q)
+    (hpos : ∀ q ∈ Q, 0 < q)
+    (herr : ∀ q ∈ Q, 0 ≤ err q ∧ err q ≤ K / (q.totient : ℝ))
+    (havg : ∑ q ∈ Q, err q ≤ E)
+    (hE : ∀ d ∈ D, ∀ e ∈ D, ∀ r, tuplePairRoot Finset.univ A B d e W v = some r →
+      let q := tuplePairModulus Finset.univ W d e
+      |(∑ t ∈ T with t ≡ r [MOD q], f t) - main q r| ≤ err q) :
+    |(∑ t ∈ T with t ≡ v [MOD W],
+      tupleSieveWeight Finset.univ D (fun i n ↦ A i * n + B i) coeff t * f t) -
+      ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+        ((tuplePairRoot Finset.univ A B d e W v).elim 0
+          (main (tuplePairModulus Finset.univ W d e)))|
+      ≤ C ^ 2 * (Real.sqrt (∑ q ∈ Q,
+        ((2 : ℝ) ^ (q.primeFactors.card * Fintype.card ι)) ^ 4 *
+          ((2 : ℝ) ^ q.primeFactors.card * (K / (q : ℝ)))) * Real.sqrt E) := by
+  let a (q : ℕ) := (2 : ℝ) ^ (q.primeFactors.card * Fintype.card ι)
+  let u (q : ℕ) := a q ^ 2 * Real.sqrt (err q)
+  have hf : ∀ q ∈ Q, u q ^ 2 = a q ^ 4 * err q := by
+    intro q hq
+    simp only [u, mul_pow, ← pow_mul, Nat.reduceMul, Real.sq_sqrt (herr q hq).1]
+  have hg : ∀ q ∈ Q, u q * Real.sqrt (err q) = a q ^ 2 * err q := by
+    intro q hq
+    dsimp only [u]
+    rw [mul_assoc, ← pow_two, Real.sq_sqrt (herr q hq).1]
+  refine (tuple_sieve_moment_error Finset.univ D A B coeff W v T f Q main err
+    (fun d hd i _ ↦ hA d hd i) hQ (fun q hq ↦ (herr q hq).1) hE).trans ?_
+  calc
+    _ ≤ ∑ q ∈ Q, C ^ 2 * (u q * Real.sqrt (err q)) := by
+      apply Finset.sum_le_sum
+      intro q hq
+      rw [hg q hq, ← mul_assoc, mul_comm (C ^ 2), ← mul_pow]
+      exact mul_le_mul_of_nonneg_right (tuple_pair_fiber_weight_le D coeff W (hpos q hq) hC hc hD)
+        (herr q hq).1
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+      have h := Real.sum_mul_le_sqrt_mul_sqrt Q u (fun q ↦ Real.sqrt (err q))
+      apply h.trans
+      refine mul_le_mul ?_ ?_ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      · apply Real.sqrt_le_sqrt
+        apply Finset.sum_le_sum
+        intro q hq
+        rw [hf q hq]
+        exact mul_le_mul_of_nonneg_left ((herr q hq).2.trans (totient_weight_le (hpos q hq) hK))
+          (pow_nonneg (pow_nonneg (by norm_num only) _) _)
+      · apply Real.sqrt_le_sqrt
+        calc
+          _ = ∑ q ∈ Q, err q := Finset.sum_congr rfl fun q hq ↦ Real.sq_sqrt (herr q hq).1
+          _ ≤ E := havg
 
 /-- A bound on the squarefree tuple coefficients and the number of prime
 divisors per affine value gives a pointwise upper bound for the weight.

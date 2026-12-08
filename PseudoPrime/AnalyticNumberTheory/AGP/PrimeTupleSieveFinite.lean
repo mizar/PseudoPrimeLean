@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import Mathlib.Data.Int.CardIntervalMod
+public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import PseudoPrime.Analysis.LogarithmicPowerAbsorption
@@ -145,6 +146,74 @@ public theorem residue_error_max_sum_le (D : Finset ℕ) (ok : ℕ → ℕ → P
       · rw [ite_eq_right hq, residueErrorMax, dite_eq_right hq]
     _ = ∑ q ∈ F, error q (r q) := (Finset.sum_filter _ _).symm
     _ ≤ B := h F (Finset.filter_subset _ _) r (fun q hq ↦ (hr q (Finset.mem_filter.mp hq).2).1)
+
+/-- Bound the number in one residue class of a subset of the dyadic parameter interval. -/
+private theorem dyadic_subset_residue_cap {Y q r : ℕ} {T : Finset ℕ}
+    (hT : T ⊆ Finset.Ico Y (2 * Y)) (hq : 0 < q) (hqY : q ≤ Y) :
+    ((T.filter (fun t ↦ t % q = r % q)).card : ℝ) ≤ 2 * (Y : ℝ) / q := by
+  have hsub := (Nat.cast_le (α := ℝ)).mpr
+    (Finset.card_le_card (Finset.filter_subset_filter (fun t ↦ t % q = r % q) hT))
+  have hone : (1 : ℝ) ≤ (Y : ℝ) / q :=
+    (le_div_iff₀ (Nat.cast_pos.mpr hq)).mpr (by simpa only [one_mul] using Nat.cast_le.mpr hqY)
+  have he := (abs_le.mp (dyadic_residue_error Y q r hq)).2
+  rw [mul_div_assoc]
+  linarith only [hsub, hone, he]
+
+/-- The normalization for an affine progression is at most the reciprocal totient of its modulus. -/
+private theorem affine_totient_ratio_cap {A q : ℕ} (hA : 0 < A) (hq : 0 < q) :
+    (A.totient : ℝ) / ((A * q).totient : ℝ) ≤ 1 / (q.totient : ℝ) := by
+  have hAq : (0 : ℝ) < (A * q).totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr (Nat.mul_pos hA hq))
+  have hqφ : (0 : ℝ) < q.totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr hq)
+  exact (div_le_div_iff₀ hAq hqφ).mpr (by
+    simpa only [one_mul, ← Nat.cast_mul] using
+      (Nat.cast_le (α := ℝ)).mpr (Nat.totient_super_multiplicative A q))
+
+/-- Compare the count in one affine parameter class to its totient-ratio main term.
+The class count and main term both lie between zero and `2 * Y / q.totient`. -/
+private theorem dyadic_affine_residue_error_le {A Y q r : ℕ} {T : Finset ℕ}
+    (hA : 0 < A) (hT : T ⊆ Finset.Ico Y (2 * Y)) (hq : 0 < q) (hqY : q ≤ Y) :
+    |((T.filter (fun t ↦ t % q = r % q)).card : ℝ) -
+      ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card| ≤ 2 * (Y : ℝ) / q.totient := by
+  have hqφ : (0 : ℝ) < q.totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr hq)
+  have hnum : (0 : ℝ) ≤ 2 * Y := mul_nonneg zero_le_two (Nat.cast_nonneg _)
+  have hcount := (dyadic_subset_residue_cap hT hq hqY (r := r)).trans
+    (div_le_div_of_nonneg_left hnum hqφ (Nat.cast_le.mpr q.totient_le))
+  have hTcard : (T.card : ℝ) ≤ Y := by
+    have hc := Finset.card_le_card hT
+    rw [Nat.card_Ico, Nat.two_mul, Nat.add_sub_cancel_left] at hc
+    exact Nat.cast_le.mpr hc
+  have hmain := mul_le_mul (affine_totient_ratio_cap hA hq) hTcard
+    (Nat.cast_nonneg _) (one_div_nonneg.mpr hqφ.le)
+  have hmain₀ : 0 ≤ ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card :=
+    mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
+  have hcap : (1 : ℝ) / q.totient * Y ≤ 2 * (Y : ℝ) / q.totient := by
+    rw [one_div_mul_eq_div]
+    exact div_le_div_of_nonneg_right
+      (le_mul_of_one_le_left (Nat.cast_nonneg _) one_le_two) hqφ.le
+  have hcount₀ : 0 ≤ ((T.filter (fun t ↦ t % q = r % q)).card : ℝ) := Nat.cast_nonneg _
+  exact abs_le.mpr ⟨by linarith only [hmain.trans hcap, hcount₀],
+    by linarith only [hcount, hmain₀]⟩
+
+/-- The maximal affine residue error over any admissible classes of a positive
+modulus `q ≤ Y` lies between zero and `2 * Y / q.totient`. Together with
+the summed distribution estimate this supplies the errors for a sieve moment. -/
+public theorem dyadic_affine_error_max_bounds {A Y q : ℕ} {T : Finset ℕ} (ok : ℕ → Prop)
+    [DecidablePred ok] (hA : 0 < A) (hT : T ⊆ Finset.Ico Y (2 * Y))
+    (hq : 0 < q) (hqY : q ≤ Y) :
+    let err := residueErrorMax q ok (fun r ↦
+      |((T.filter (fun t ↦ t % q = r % q)).card : ℝ) -
+        ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card|)
+    0 ≤ err ∧ err ≤ 2 * (Y : ℝ) / q.totient := by
+  let error (r : ℕ) : ℝ := |((T.filter (fun t ↦ t % q = r % q)).card : ℝ) -
+    ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card|
+  change 0 ≤ residueErrorMax q ok error ∧ residueErrorMax q ok error ≤ _
+  unfold residueErrorMax
+  split
+  · rename_i h
+    obtain ⟨r, _hr, he⟩ := Finset.exists_mem_eq_sup' h error
+    rw [he]
+    exact ⟨abs_nonneg _, dyadic_affine_residue_error_le hA hT hq hqY⟩
+  · exact ⟨le_rfl, div_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (Nat.cast_nonneg _)⟩
 
 /-- Maximize the two-sided parameter discrepancy over all residue representatives.
 The same dyadic count gives the individual nonconcentration bound for each class. -/
