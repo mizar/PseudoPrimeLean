@@ -222,6 +222,50 @@ public theorem affine_prime_class_empty {A B q r : ℕ} (T : Finset ℕ)
     Nat.gcd_comm q]
   exact hn
 
+/-- The main term for prime values in one index class. Reduced classes receive the
+observed prime count scaled by the totient ratio, and other classes receive zero. -/
+@[expose] public noncomputable def affinePrimeMain (A B : ℕ) (T : Finset ℕ) (q r : ℕ) : ℝ :=
+  if (A * r + B).Coprime q then
+    ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card
+  else 0
+
+/-- The maximum absolute discrepancy for reduced classes of one affine prime-value count. -/
+@[expose] public noncomputable def affinePrimeError (A B : ℕ) (T : Finset ℕ) (q : ℕ) : ℝ :=
+  residueErrorMax q (fun r ↦ (A * r + B).Coprime q) (fun r ↦
+    |((T.filter (fun t ↦ t % q = r % q)).card : ℝ) -
+      ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card|)
+
+/-- Passing to the least residue representative preserves an affine value's coprimality. -/
+private theorem affine_coprime_mod {A B q r : ℕ} (h : (A * r + B).Coprime q) :
+    (A * (r % q) + B).Coprime q := by
+  have he : (A * (r % q) + B) % q = (A * r + B) % q :=
+    ((Nat.mod_modEq r q).mul_left A).add_right B
+  rw [Nat.coprime_iff_gcd_eq_one, Nat.gcd_comm _ q, Nat.gcd_rec q, he,
+    ← Nat.gcd_rec, Nat.gcd_comm]
+  exact Nat.coprime_iff_gcd_eq_one.mp h
+
+/-- The maximal reduced-class error bounds the discrepancy at any representative.
+A nonreduced class has no prime values when each prime value exceeds the modulus. -/
+private theorem affine_prime_class_error_le {A B Y q r : ℕ} {T : Finset ℕ}
+    (hA : 0 < A) (hT : T ⊆ Finset.Ico Y (2 * Y)) (hq : 0 < q) (hqY : q ≤ Y)
+    (hp : ∀ t ∈ T, (A * t + B).Prime) (hbig : ∀ t ∈ T, q < A * t + B) :
+    |(∑ _t ∈ T with _t ≡ r [MOD q], (1 : ℝ)) - affinePrimeMain A B T q r| ≤
+      affinePrimeError A B T q := by
+  classical
+  simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
+  by_cases hr : (A * r + B).Coprime q
+  · rw [affinePrimeMain, ite_eq_left hr]
+    exact residue_error_le_max (r := r) hq (fun u ↦ (A * u + B).Coprime q)
+      (fun u ↦ |((T.filter (fun t ↦ t % q = u % q)).card : ℝ) -
+        ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card|)
+      (affine_coprime_mod hr) (by simp only [Nat.mod_mod])
+  · have he : (T.filter fun t ↦ t ≡ r [MOD q]) = ∅ := by
+      rw [← affine_prime_class_empty T hq hbig hr]
+      exact Finset.filter_congr fun t ht ↦ ⟨fun h ↦ ⟨h, hp t ht⟩, And.left⟩
+    rw [he, affinePrimeMain, ite_eq_right hr, Finset.card_empty, Nat.cast_zero, sub_zero, abs_zero]
+    exact (dyadic_affine_error_max_bounds (A := A) (fun u ↦ (A * u + B).Coprime q)
+      hA hT hq hqY).1
+
 /-- Each combined modulus in the expanded moment is at most `W * R^2`
 when both divisor tuples have product at most `R`. This is the cutoff
 to compare with the available progression distribution. -/
@@ -559,6 +603,85 @@ public theorem tuple_sieve_error_le_log_pow {ι : Type*} [Fintype ι]
   refine (tuple_sieve_log_error D A B coeff W v T Q f main err hN hcut hC
     (mul_nonneg zero_le_two hY.le) hc hD hA hQ herr havg hE).trans ?_
   exact sieve_log_factor_le hN hNY hY hlog hC hCa
+
+/-- Compute the prime-value moment of a squarefree tuple sieve to within a
+prescribed logarithmic error. The input distribution controls the reduced
+classes, and the other classes have zero contribution. -/
+public theorem tuple_sieve_prime_error {ι : Type*} [Fintype ι]
+    (D : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ)
+    (W v A₀ B₀ : ℕ) (T Q : Finset ℕ)
+    {Y : ℕ} {C : ℝ} (a m : ℕ) (hY : 1 ≤ Y) (hlog : 2 ≤ Real.log Y)
+    (hA₀ : 0 < A₀) (hB₀ : 0 < B₀) (hT : T ⊆ Finset.Ico Y (2 * Y))
+    (hprime : ∀ t ∈ T, (A₀ * t + B₀).Prime) (hcut : Q ⊆ Finset.Icc 1 Y)
+    (hC : 0 ≤ C) (hCa : C ≤ Real.log Y ^ a)
+    (hc : ∀ d ∈ D, |coeff d| ≤ C) (hD : ∀ d ∈ D, ∀ i, Squarefree (d i))
+    (hA : ∀ d ∈ D, ∀ i, (d i).Coprime (A i))
+    (hQ : ∀ d ∈ D, ∀ e ∈ D, tuplePairModulus Finset.univ W d e ∈ Q)
+    (havg : ∑ q ∈ Q, affinePrimeError A₀ B₀ T q ≤
+      (Y : ℝ) / Real.log Y ^ (2 * (2 * a + 2 ^ (4 * Fintype.card ι + 1) + m + 1))) :
+    |(∑ t ∈ T with t ≡ v [MOD W],
+      tupleSieveWeight Finset.univ D (fun i n ↦ A i * n + B i) coeff t) -
+      ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+        ((tuplePairRoot Finset.univ A B d e W v).elim 0
+          (affinePrimeMain A₀ B₀ T (tuplePairModulus Finset.univ W d e)))| ≤
+      (Y : ℝ) / Real.log Y ^ m := by
+  have hdis (q : ℕ) (hq : q ∈ Q) :
+      0 ≤ affinePrimeError A₀ B₀ T q ∧ affinePrimeError A₀ B₀ T q ≤ 2 * (Y : ℝ) / q.totient :=
+    dyadic_affine_error_max_bounds (fun r ↦ (A₀ * r + B₀).Coprime q) hA₀ hT
+      (Finset.mem_Icc.mp (hcut hq)).1 (Finset.mem_Icc.mp (hcut hq)).2
+  simpa only [mul_one] using tuple_sieve_error_le_log_pow D A B coeff W v T Q (fun _ ↦ 1)
+    (affinePrimeMain A₀ B₀ T) (affinePrimeError A₀ B₀ T) a m hY le_rfl hlog hcut hC hCa
+    hc hD hA hQ hdis havg (fun d hd e he r _ ↦ by
+      have hq := Finset.mem_Icc.mp (hcut (hQ d hd e he))
+      apply affine_prime_class_error_le hA₀ hT hq.1 hq.2 hprime
+      intro t ht
+      have htY := (Finset.mem_Ico.mp (hT ht)).1
+      have hOne : 1 ≤ A₀ := hA₀
+      have hm : t ≤ A₀ * t := by simpa only [one_mul] using Nat.mul_le_mul_right t hOne
+      exact (hq.2.trans (htY.trans hm)).trans_lt (Nat.lt_add_of_pos_right hB₀))
+
+/-- For every fixed coefficient exponent and requested logarithmic saving,
+the total dyadic parameter moment eventually agrees with its compatible-class
+main terms up to that error. The main term of one class is `Y/q`. -/
+public theorem dyadic_tuple_parameter_moment {ι : Type*} [Fintype ι] (a m : ℕ) :
+    ∀ᶠ Y : ℕ in Filter.atTop,
+      ∀ (D : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ) (W v : ℕ)
+        (Q : Finset ℕ) {C : ℝ},
+        0 ≤ C → C ≤ Real.log Y ^ a →
+        (∀ d ∈ D, |coeff d| ≤ C) →
+        (∀ d ∈ D, ∀ i, Squarefree (d i)) →
+        (∀ d ∈ D, ∀ i, (d i).Coprime (A i)) →
+        (∀ q ∈ Q, 0 < q ∧ (q : ℝ) ≤ (Y : ℝ) ^ (1 / 3 : ℝ)) →
+        (∀ d ∈ D, ∀ e ∈ D, tuplePairModulus Finset.univ W d e ∈ Q) →
+        |(∑ t ∈ Finset.Ico Y (2 * Y) with t ≡ v [MOD W],
+          tupleSieveWeight Finset.univ D (fun i n ↦ A i * n + B i) coeff t) -
+          ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+            ((tuplePairRoot Finset.univ A B d e W v).elim 0
+              (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ W d e))| ≤
+          (Y : ℝ) / Real.log Y ^ m := by
+  let n := 2 * (2 * a + 2 ^ (4 * Fintype.card ι + 1) + m + 1)
+  have hl := (Real.tendsto_log_atTop.comp
+    (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop (2 : ℝ)
+  filter_upwards [dyadic_parameter_max_dist n, hl,
+    Filter.eventually_ge_atTop (1 : ℕ)] with Y hdist hlog hY D A B coeff W v Q C hC hCa
+      hcoeff hsq hA hmods hQ
+  have hcut : Q ⊆ Finset.Icc 1 Y := by
+    intro q hq
+    exact Finset.mem_Icc.mpr ⟨(hmods q hq).1, Nat.cast_le.mp ((hmods q hq).2.trans
+      (Real.rpow_le_self_of_one_le (Nat.one_le_cast.mpr hY) (by norm_num only)))⟩
+  have hb (q : ℕ) (hq : q ∈ Q) :
+      0 ≤ dyadicParameterError Y q ∧ dyadicParameterError Y q ≤ 2 * (Y : ℝ) / q.totient :=
+    dyadic_parameter_error_bounds (hmods q hq).1 (Finset.mem_Icc.mp (hcut hq)).2
+  simpa only [mul_one] using tuple_sieve_error_le_log_pow D A B coeff W v (Finset.Ico Y (2 * Y))
+    Q (fun _ ↦ 1) (fun q _ ↦ (Y : ℝ) / q) (dyadicParameterError Y)
+    a m hY le_rfl hlog hcut hC hCa hcoeff hsq hA hQ hb (hdist Q hmods).1
+    (fun d hd e he r _ ↦ by
+      let q := tuplePairModulus Finset.univ W d e
+      have hq := (hmods q (hQ d hd e he)).1
+      simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
+      exact residue_error_le_max (r := r) hq (fun _ ↦ True)
+        (fun u ↦ |(((Finset.Ico Y (2 * Y)).filter (fun t ↦ t % q = u % q)).card : ℝ) -
+          (Y : ℝ) / q|) trivial (by simp only [Nat.mod_mod]))
 
 /-- A bound on the squarefree tuple coefficients and the number of prime
 divisors per affine value gives a pointwise upper bound for the weight.

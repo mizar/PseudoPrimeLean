@@ -123,6 +123,28 @@ maximal error when `ok` tests reduced classes. -/
     ((Finset.range q).filter ok).sup' h error
   else 0
 
+/-- A residue error that agrees with its least representative is at most the admissible maximum. -/
+public theorem residue_error_le_max {q r : ℕ} (hq : 0 < q) (ok : ℕ → Prop) [DecidablePred ok]
+    (error : ℕ → ℝ) (hr : ok (r % q)) (he : error (r % q) = error r) :
+    error r ≤ residueErrorMax q ok error := by
+  have hm := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt r hq), hr⟩
+  rw [← he, residueErrorMax, dite_eq_left ⟨r % q, hm⟩]
+  exact Finset.le_sup' error hm
+
+/-- Nonnegativity and a uniform class bound pass to the maximal error.
+Use a maximizing representative when one exists, and zero otherwise. -/
+private theorem residue_error_max_bounds (q : ℕ) (ok : ℕ → Prop) [DecidablePred ok]
+    (error : ℕ → ℝ) {B : ℝ} (hB : 0 ≤ B)
+    (h : ∀ r, ok r → 0 ≤ error r ∧ error r ≤ B) :
+    0 ≤ residueErrorMax q ok error ∧ residueErrorMax q ok error ≤ B := by
+  unfold residueErrorMax
+  split
+  · rename_i hgood
+    obtain ⟨r, hr, he⟩ := Finset.exists_mem_eq_sup' hgood error
+    rw [he]
+    exact h r (Finset.mem_filter.mp hr).2
+  · exact ⟨le_rfl, hB⟩
+
 /-- An upper bound uniform in the residue choices for every subset of
 moduli also bounds the sum of individual maxima. Choose maximizers on
 the moduli with a nonempty admissible set. -/
@@ -204,16 +226,29 @@ public theorem dyadic_affine_error_max_bounds {A Y q : ℕ} {T : Finset ℕ} (ok
       |((T.filter (fun t ↦ t % q = r % q)).card : ℝ) -
         ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card|)
     0 ≤ err ∧ err ≤ 2 * (Y : ℝ) / q.totient := by
-  let error (r : ℕ) : ℝ := |((T.filter (fun t ↦ t % q = r % q)).card : ℝ) -
-    ((A.totient : ℝ) / ((A * q).totient : ℝ)) * T.card|
-  change 0 ≤ residueErrorMax q ok error ∧ residueErrorMax q ok error ≤ _
-  unfold residueErrorMax
-  split
-  · rename_i h
-    obtain ⟨r, _hr, he⟩ := Finset.exists_mem_eq_sup' h error
-    rw [he]
-    exact ⟨abs_nonneg _, dyadic_affine_residue_error_le hA hT hq hqY⟩
-  · exact ⟨le_rfl, div_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (Nat.cast_nonneg _)⟩
+  apply residue_error_max_bounds q ok _
+    (div_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (Nat.cast_nonneg _))
+  exact fun r _ ↦ ⟨abs_nonneg _, dyadic_affine_residue_error_le hA hT hq hqY⟩
+
+/-- The maximum absolute discrepancy from `Y/q` over residue classes in `[Y,2Y)`. -/
+@[expose] public noncomputable def dyadicParameterError (Y q : ℕ) : ℝ :=
+  residueErrorMax q (fun _ ↦ True)
+    (fun r ↦ |(((Finset.Ico Y (2 * Y)).filter (fun t ↦ t % q = r % q)).card : ℝ) -
+      (Y : ℝ) / q|)
+
+/-- The maximal dyadic parameter error is nonnegative and within the pointwise
+budget used for prime moments. The class discrepancy is at most one, and
+`q.totient ≤ q ≤ Y` places one inside that budget. -/
+public theorem dyadic_parameter_error_bounds {Y q : ℕ} (hq : 0 < q) (hqY : q ≤ Y) :
+    0 ≤ dyadicParameterError Y q ∧ dyadicParameterError Y q ≤ 2 * (Y : ℝ) / q.totient := by
+  have hφ : 0 < q.totient := Nat.totient_pos.mpr hq
+  have hYφ : (q.totient : ℝ) ≤ 2 * (Y : ℝ) :=
+    (Nat.cast_le.mpr (q.totient_le.trans hqY)).trans
+      (le_mul_of_one_le_left (Nat.cast_nonneg Y) one_le_two)
+  have h1 : (1 : ℝ) ≤ 2 * (Y : ℝ) / q.totient := by
+    exact (le_div_iff₀ (Nat.cast_pos.mpr hφ)).mpr (by simpa only [one_mul] using hYφ)
+  exact residue_error_max_bounds q _ _ (zero_le_one.trans h1)
+    fun r _ ↦ ⟨abs_nonneg _, (dyadic_residue_error Y q r hq).trans h1⟩
 
 /-- Maximize the two-sided parameter discrepancy over all residue representatives.
 The same dyadic count gives the individual nonconcentration bound for each class. -/

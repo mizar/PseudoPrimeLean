@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenLogSpacing
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
-public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeTupleSieveFinite
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMoments
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSieveGRH
 
 /-! # Distribution of the Larsen forms under GRH -/
@@ -183,5 +183,147 @@ public theorem larsen_maynard_prime_counts
       (mul_pos (by norm_num only) hlog) hden).trans hN'
     rw [Nat.add_comm n 3, pow_add, ← div_div]
     exact div_le_div_of_nonneg_right hsmall (pow_nonneg hlog.le _)
+
+/-- For each usable Larsen form, its prime-value moment agrees with the
+sum of affine progression main terms up to `Y / (log Y)^m`. The result is
+uniform in the auxiliary prime sets, residue, and compatible squarefree tuple
+coefficients. GRH supplies the averaged distribution estimate. -/
+public theorem larsen_maynard_prime_moment {ι : Type*} [Fintype ι]
+    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (a m : ℕ) {s : ℝ} (hs : 1 < s) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ P S : Finset ℕ,
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+      (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      let Y := larsenSieveLength s y
+      let D := P.prod id
+      let R := S.prod id
+      ∀ {c d : ℕ}, c < 2 * D → d ∣ D → (2 * R * d * c + 1).Coprime D →
+        let A₀ := 4 * R * D * d
+        let B₀ := 2 * R * d * c + 1
+        let T := (Finset.Ico Y (2 * Y)).filter
+          (fun t ↦ (AnalyticNumberTheory.AGP.larsenForm D R c d t).Prime)
+        ∀ (U : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ)
+          (W v : ℕ) (Q : Finset ℕ) {C : ℝ},
+          0 ≤ C → C ≤ Real.log Y ^ a →
+          (∀ u ∈ U, |coeff u| ≤ C) →
+          (∀ u ∈ U, ∀ i, Squarefree (u i)) →
+          (∀ u ∈ U, ∀ i, (u i).Coprime (A i)) →
+          (∀ q ∈ Q, 0 < q ∧ (q : ℝ) ≤ (Y : ℝ) ^ (1 / 3 : ℝ)) →
+          (∀ u ∈ U, ∀ w ∈ U,
+            AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W u w ∈ Q) →
+          |(∑ t ∈ T with t ≡ v [MOD W],
+            AnalyticNumberTheory.AGP.tupleSieveWeight Finset.univ U
+              (fun i n ↦ A i * n + B i) coeff t) -
+            ∑ u ∈ U, ∑ w ∈ U, coeff u * coeff w *
+              ((AnalyticNumberTheory.AGP.tuplePairRoot Finset.univ A B u w W v).elim 0
+                (AnalyticNumberTheory.AGP.affinePrimeMain A₀ B₀ T
+                  (AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W u w)))| ≤
+            (Y : ℝ) / Real.log Y ^ m := by
+  let e := 2 * (2 * a + 2 ^ (4 * Fintype.card ι + 1) + m + 1)
+  have hl := (tendsto_rpow_atTop (zero_lt_one.trans hs)).eventually_ge_atTop (2 : ℝ)
+  filter_upwards [larsen_maynard_prime_counts hG e hs, hl,
+    Filter.eventually_ge_atTop (1 : ℝ)] with y hdist hpow hy P S hP hS Y D R c d hc hd hcop
+      A₀ B₀ T U A B coeff W v Q C hC hCa hcoeff hsq hA hmods hQ
+  have hlog : 2 ≤ Real.log Y := hpow.trans (larsen_sieve_log_bounds (zero_le_one.trans hy)).1
+  have hY : 1 ≤ Y := Nat.one_le_iff_ne_zero.mpr fun hz ↦
+    (not_le_of_gt (by norm_num only : (0 : ℝ) < 2))
+      (by simpa only [hz, Nat.cast_zero, Real.log_zero] using hlog)
+  have hcut : Q ⊆ Finset.Icc 1 Y := by
+    intro q hq
+    exact Finset.mem_Icc.mpr ⟨(hmods q hq).1, Nat.cast_le.mp ((hmods q hq).2.trans
+      (Real.rpow_le_self_of_one_le (Nat.one_le_cast.mpr hY) (by norm_num only)))⟩
+  have hD : 0 < D := Finset.prod_pos fun p hp ↦ (hP p hp).1.pos
+  have hR : 0 < R := Finset.prod_pos fun p hp ↦ (hS p hp).1.pos
+  have hA₀ : 0 < A₀ := Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by decide) hR) hD)
+    (Nat.pos_of_dvd_of_pos hd hD)
+  have hT : T ⊆ Finset.Ico Y (2 * Y) := Finset.filter_subset _ _
+  have hcard : T.card ≤ Y := by
+    have h := Finset.card_le_card hT
+    simpa only [Nat.card_Ico, Nat.two_mul, Nat.add_sub_cancel_left] using h
+  refine AnalyticNumberTheory.AGP.tuple_sieve_prime_error U A B coeff W v A₀ B₀ T Q
+    a m hY hlog hA₀ (Nat.zero_lt_succ _) hT ?_ hcut hC hCa hcoeff hsq hA hQ ?_
+  · intro t ht
+    rw [show A₀ * t + B₀ = AnalyticNumberTheory.AGP.larsenForm D R c d t from
+      (AnalyticNumberTheory.AGP.larsen_form_affine D R c d t).symm]
+    exact (Finset.mem_filter.mp ht).2
+  · exact (hdist P S hP hS hc hd hcop Q hmods).2.trans
+      (div_le_div_of_nonneg_right (Nat.cast_le.mpr hcard)
+        (pow_nonneg (zero_le_two.trans hlog) _))
+
+/-- Expand a hit count as a sum of indicators and exchange the two finite sums. -/
+private theorem sum_weighted_hits (I block : Finset ℕ) (w : ℕ → ℝ)
+    (P : ℕ → ℕ → Prop) [∀ d, DecidablePred (P d)] :
+    (∑ t ∈ I, w t * ((block.filter fun d ↦ P d t).card : ℝ)) =
+      ∑ d ∈ block, ∑ t ∈ I with P d t, w t := by
+  calc
+    _ = ∑ t ∈ I, ∑ d ∈ block, if P d t then w t else 0 := by
+      apply Finset.sum_congr rfl
+      intro t _
+      rw [Finset.card_filter, Nat.cast_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro d _
+      split <;> simp only [Nat.cast_one, Nat.cast_zero, mul_one, mul_zero]
+    _ = _ := by
+      rw [Finset.sum_comm]
+      simp only [Finset.sum_filter]
+
+/-- For a block of usable Larsen forms, approximate the moment weighted by
+the number of prime hits by the sum of its prime-value main terms. Summing the
+uniform per-form error costs one copy of `Y / (log Y)^m` for each form. -/
+public theorem larsen_maynard_hit_moment {ι : Type*} [Fintype ι]
+    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (a m : ℕ) {s : ℝ} (hs : 1 < s) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ P S : Finset ℕ,
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+      (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      let Y := larsenSieveLength s y
+      let D := P.prod id
+      let R := S.prod id
+      ∀ (block : Finset ℕ) (c : ℕ), c < 2 * D → (∀ d ∈ block, d ∣ D) →
+        (∀ d ∈ block, (2 * R * d * c + 1).Coprime D) →
+        let T (d : ℕ) := (Finset.Ico Y (2 * Y)).filter
+          (fun t ↦ (AnalyticNumberTheory.AGP.larsenForm D R c d t).Prime)
+        ∀ (U : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ)
+          (W v : ℕ) (Q : Finset ℕ) {C : ℝ},
+          0 ≤ C → C ≤ Real.log Y ^ a →
+          (∀ u ∈ U, |coeff u| ≤ C) →
+          (∀ u ∈ U, ∀ i, Squarefree (u i)) →
+          (∀ u ∈ U, ∀ i, (u i).Coprime (A i)) →
+          (∀ q ∈ Q, 0 < q ∧ (q : ℝ) ≤ (Y : ℝ) ^ (1 / 3 : ℝ)) →
+          (∀ u ∈ U, ∀ w ∈ U,
+            AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W u w ∈ Q) →
+          let w := AnalyticNumberTheory.AGP.tupleSieveWeight Finset.univ U
+            (fun i n ↦ A i * n + B i) coeff
+          let main (d : ℕ) :=
+            ∑ u ∈ U, ∑ w ∈ U, coeff u * coeff w *
+              ((AnalyticNumberTheory.AGP.tuplePairRoot Finset.univ A B u w W v).elim 0
+                (AnalyticNumberTheory.AGP.affinePrimeMain (4 * R * D * d)
+                  (2 * R * d * c + 1) (T d)
+                  (AnalyticNumberTheory.AGP.tuplePairModulus Finset.univ W u w)))
+          |(∑ t ∈ Finset.Ico Y (2 * Y) with t ≡ v [MOD W],
+            w t *
+              ((block.filter fun d ↦ (AnalyticNumberTheory.AGP.larsenForm D R c d t).Prime).card :
+                ℝ)) - ∑ d ∈ block, main d| ≤ (block.card : ℝ) * ((Y : ℝ) / Real.log Y ^ m) := by
+  filter_upwards [larsen_maynard_prime_moment (ι := ι) hG a m hs] with y h
+    P S hP hS Y D R block c hc hdiv hconst T U A B coeff W v Q C
+    hC hCa hcoeff hsq hA hmods hQ w main
+  classical
+  have hsums : (∑ t ∈ Finset.Ico Y (2 * Y) with t ≡ v [MOD W],
+      w t * ((block.filter fun d ↦ (AnalyticNumberTheory.AGP.larsenForm D R c d t).Prime).card :
+        ℝ)) = ∑ d ∈ block, ∑ t ∈ T d with t ≡ v [MOD W], w t := by
+    rw [sum_weighted_hits]
+    apply Finset.sum_congr rfl
+    intro d _
+    simp only [T, Finset.filter_filter, and_comm]
+  rw [hsums, ← Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ d ∈ block, |(∑ t ∈ T d with t ≡ v [MOD W], w t) - main d| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _d ∈ block, (Y : ℝ) / Real.log Y ^ m := by
+      apply Finset.sum_le_sum
+      intro d hd
+      exact h P S hP hS hc (hdiv d hd) (hconst d hd) U A B coeff W v Q hC hCa
+        hcoeff hsq hA hmods hQ
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP
