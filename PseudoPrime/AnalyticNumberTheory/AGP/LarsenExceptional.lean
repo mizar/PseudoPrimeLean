@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenPrimeSupply
+public import
+  PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilySingleException
+
+/-! # Selecting the exceptional prime in the Larsen progression family -/
+
+namespace PseudoPrime.AnalyticNumberTheory.AGP
+
+/-- At sufficiently large conductor cutoff `T`, suppose the primitive nonprincipal
+zero ledger at height `H` and threshold `1 - c / log T` has at most one occurrence.
+Choose the prime two when the ledger is empty, or an odd prime dividing the
+exceptional conductor otherwise. Once that prime is removed from both auxiliary
+sets, no exceptional conductor divides any divisor of a retained Larsen slope.
+This gives both branches of the exceptional-conductor condition for the sieve. -/
+public theorem larsen_exception_selection_eventually {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ T : ℕ in Filter.atTop, ∀ H : ℕ,
+      let σ := 1 - c / Real.log T
+      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T H σ
+      (DirichletLFunction.LogFreeDensity.occurrenceLedger T σ H).card ≤ 1 →
+      ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
+      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
+          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
+            ∀ e ∈ E, ¬ e ∣ m := by
+  refine ((DirichletLFunction.LogFreeDensity.eventually_exceptional_gt hc 0 8).and
+    (Filter.eventually_ge_atTop (1 : ℕ))).mono ?_
+  intro T ⟨hlarge, hT⟩ H σ E hledger P S hP hS
+  have hcard : E.card ≤ 1 := Finset.card_image_le.trans hledger
+  by_cases hE : E.Nonempty
+  · obtain ⟨e, he⟩ := hE
+    have hσ : σ ≤ 1 :=
+      sub_le_self _ (div_nonneg hc.le (Real.log_nonneg (Nat.one_le_cast.mpr hT)))
+    obtain ⟨q, χ, ρ, hqe, hn, hp, hz, hre, hh⟩ :=
+      DirichletLFunction.LogFreeDensity.exceptional_at_height_zero hσ he
+    have ⟨hquad, hreal⟩ :=
+      DirichletLFunction.LogFreeDensity.single_occurrence_is_quadratic hn hp hz hre hh hledger
+    have hm : q.val + 1 ∈ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T 0 σ :=
+      DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hn hz hre
+        (by rw [hreal, abs_zero, Nat.cast_zero])
+    obtain ⟨j, hj, hj₂, hjq, hslope⟩ :=
+      larsen_slopes_avoid_conductor hquad hp (hlarge _ hm) hP hS
+    have hje : j ∣ e := hqe ▸ hjq
+    have havoid (Q : Finset ℕ) (hQ : Q ⊆ P) (hjQ : j ∉ Q) (d : ℕ)
+        (hd : d ∣ Q.prod id) : ¬ e ∣ 4 * (S.erase j).prod id * Q.prod id * d :=
+      hqe ▸ (hslope Q hQ hjQ d hd).1
+    have heq (f : ℕ) (hf : f ∈ E) : f = e := (Finset.card_le_one.mp hcard) f hf e he
+    refine ⟨j, hj, ?_, fun f hf ↦ heq f hf ▸ ⟨hj₂, hje⟩, ?_⟩
+    · intro hempty
+      exact (Finset.notMem_empty e (hempty ▸ he)).elim
+    · intro Q hQ hjQ d hd m hm f hf hfm
+      exact havoid Q hQ hjQ d hd (((heq f hf) ▸ hfm).trans hm)
+  · exact ⟨2, Nat.prime_two, fun _ ↦ rfl, fun e he ↦ (hE ⟨e, he⟩).elim,
+      fun _ _ _ _ _ _ _ e he ↦ (hE ⟨e, he⟩).elim⟩
+
+end PseudoPrime.AnalyticNumberTheory.AGP
