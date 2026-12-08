@@ -144,7 +144,8 @@ public theorem sieve_root_index_exists {ι : Type*} {I : Finset ι} {L : ι → 
 /-- On the common divisibility locus, each prime of a supported divisor is
 assigned to that component by the root selector. For an affine form, reduction
 of the parameter modulo the prime preserves the root condition. -/
-public def UsesSieveRoots {ι : Type*} (I : Finset ι) (L : ι → ℕ → ℕ) (d : ι → ℕ) : Prop :=
+@[expose] public def UsesSieveRoots {ι : Type*} (I : Finset ι) (L : ι → ℕ → ℕ)
+    (d : ι → ℕ) : Prop :=
   ∀ i ∈ I, ∀ p : ℕ, p.Prime → p ∣ d i →
     ∀ r : ℕ, p ∣ L i r → sieveRootIndex I L p r = some i
 
