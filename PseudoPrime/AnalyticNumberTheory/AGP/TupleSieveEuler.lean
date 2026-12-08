@@ -752,6 +752,46 @@ public theorem maynard_euler_profile_error {ι : Type*} [Fintype ι] [DecidableE
 /-- For the concrete squared logarithmic profile, adjoining the prime
 correction exponents to a positive tuple changes its signed sum by the
 first logarithmic moment divided by the logarithm of the sieve scale. -/
+public theorem maynard_euler_sample_error_uniform {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K : NNReal, ∀ (A B : ι → ℕ) (W : ℕ), (∀ i, (A i).Coprime (B i)) →
+      ∀ (P : Finset ℕ), (∀ p ∈ P, p.Prime) → ∀ (good : ℕ → Prop) [DecidablePred good],
+      (∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+        ¬ p ∣ affineRootBadProduct Finset.univ A B) →
+      ∀ {R : ℕ}, 1 < R → ∀ (r : ι → ℕ), (∀ i, 0 < r i) →
+      let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+      let C (p : ↥P) (v : ι → ℕ) :=
+        squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) v
+      let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+        (1 / (p.val : ℝ)) ^ (if good p.val then 2 else 1)
+      |(∑ v ∈ Fintype.piFinset (fun _ : ↥P ↦ D),
+          (∏ p, C p (v p)) *
+            maynardLogSample R (fun i ↦ r i * ∏ p : ↥P, p.val ^ v p i) ^ 2) -
+        (∏ p : ↥P, ∑ t ∈ D, C p t) * maynardLogSample R r ^ 2| ≤
+        (K : ℝ) / Real.log R *
+          (Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) := by
+  obtain ⟨K, hK⟩ := maynard_profile_sq_l1 (ι := ι)
+  refine ⟨K, ?_⟩
+  intro A B W hAB P hP good _ hg R hR r hr D C δ
+  let u (i : ι) := Real.log (r i) / Real.log R
+  have hR' : 0 < Real.log R := Real.log_pos (by exact_mod_cast hR)
+  have hu : 0 ≤ u := fun i ↦
+    div_nonneg (Real.log_nonneg (by exact_mod_cast hr i)) hR'.le
+  have hsample (v : ↥P → ι → ℕ) :
+      maynardLogSample R (fun i ↦ r i * ∏ p : ↥P, p.val ^ v p i) =
+        maynardProfile (fun i ↦ u i + (∑ p : ↥P, Real.log p.val * v p i) / Real.log R) := by
+    refine congrArg maynardProfile (funext fun i ↦ ?_)
+    have hp (p : ↥P) : (p.val : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hP _ p.property).ne_zero
+    simp only [Nat.cast_mul, Nat.cast_prod, Nat.cast_pow]
+    rw [Real.log_mul (Nat.cast_ne_zero.mpr (hr i).ne')
+      (Finset.prod_ne_zero_iff.mpr fun p _ ↦ pow_ne_zero _ (hp p)),
+      Real.log_prod (fun p _ ↦ pow_ne_zero (v p i) (hp p)), add_div]
+    simp only [Real.log_pow, mul_comm (Real.log _), u]
+  simp only [hsample]
+  exact maynard_euler_profile_error A B W hAB P hP good hg
+    (fun x ↦ maynardProfile x ^ 2) u hR' K.coe_nonneg hu hK
+
+/-- Specialize the uniform comparison to fixed affine data and a
+fixed finite prime set. -/
 public theorem maynard_euler_sample_error {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
     (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
@@ -770,25 +810,7 @@ public theorem maynard_euler_sample_error {ι : Type*} [Fintype ι] [DecidableEq
         (∏ p : ↥P, ∑ t ∈ D, C p t) * maynardLogSample R r ^ 2| ≤
         (K : ℝ) / Real.log R *
           (Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) := by
-  obtain ⟨K, hK⟩ := maynard_profile_sq_l1 (ι := ι)
-  refine ⟨K, fun {R} hR r hr ↦ ?_⟩
-  intro D C δ
-  let u (i : ι) := Real.log (r i) / Real.log R
-  have hR' : 0 < Real.log R := Real.log_pos (by exact_mod_cast hR)
-  have hu : 0 ≤ u := fun i ↦
-    div_nonneg (Real.log_nonneg (by exact_mod_cast hr i)) hR'.le
-  have hsample (v : ↥P → ι → ℕ) :
-      maynardLogSample R (fun i ↦ r i * ∏ p : ↥P, p.val ^ v p i) =
-        maynardProfile (fun i ↦ u i + (∑ p : ↥P, Real.log p.val * v p i) / Real.log R) := by
-    refine congrArg maynardProfile (funext fun i ↦ ?_)
-    have hp (p : ↥P) : (p.val : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hP _ p.property).ne_zero
-    simp only [Nat.cast_mul, Nat.cast_prod, Nat.cast_pow]
-    rw [Real.log_mul (Nat.cast_ne_zero.mpr (hr i).ne')
-      (Finset.prod_ne_zero_iff.mpr fun p _ ↦ pow_ne_zero _ (hp p)),
-      Real.log_prod (fun p _ ↦ pow_ne_zero (v p i) (hp p)), add_div]
-    simp only [Real.log_pow, mul_comm (Real.log _), u]
-  simp only [hsample]
-  exact maynard_euler_profile_error A B W hAB P hP good hg
-    (fun x ↦ maynardProfile x ^ 2) u hR' K.coe_nonneg hu hK
+  obtain ⟨K, hK⟩ := maynard_euler_sample_error_uniform (ι := ι)
+  exact ⟨K, hK A B W hAB P hP good hg⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP

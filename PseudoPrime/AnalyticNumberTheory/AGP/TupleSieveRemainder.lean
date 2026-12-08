@@ -72,7 +72,7 @@ private theorem marked_factor_le {p w k : ℝ} (h1 : 1 ≤ w) (hw : w ≤ k) (hp
 
 /-- The log-square reciprocal weight of a marked prime is summable even
 when summed over all positive integers. Compare with the exponent `3/2`. -/
-private theorem log_div_sq_summable : Summable fun p : ℕ ↦ Real.log p / (p : ℝ) ^ 2 := by
+public theorem log_div_sq_summable : Summable fun p : ℕ ↦ Real.log p / (p : ℝ) ^ 2 := by
   apply Summable.of_nonneg_of_le
     (fun p ↦ div_nonneg (Real.log_natCast_nonneg p) (sq_nonneg (p : ℝ))) _
     (((Real.summable_nat_rpow (p := -3 / 2)).mpr (by norm_num only)).mul_left (2 : ℝ))

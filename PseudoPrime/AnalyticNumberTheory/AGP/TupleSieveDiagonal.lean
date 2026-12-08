@@ -374,13 +374,12 @@ private theorem sum_div_shift_error {σ τ : Type*} (M : Finset σ) (B : Finset 
 /-- Compare the complete diagonal sum with a signed Euler product times
 the unrestricted harmonic box sum. The error is the harmonic mass of
 the box times the absolute first logarithmic correction bound. -/
-public theorem maynard_diagonal_harmonic_error {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
-    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (good : ℕ → Prop) [DecidablePred good]
-    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
-      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
-    ∃ K : NNReal, ∀ {R : ℕ}, 1 < R → (∀ p, p.Prime → p ≤ R → p ∈ P) →
+public theorem maynard_diagonal_harmonic_error_uniform {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K : NNReal, ∀ (A B : ι → ℕ) (W : ℕ), (∀ i, (A i).Coprime (B i)) →
+      ∀ (P : Finset ℕ), (∀ p ∈ P, p.Prime) → ∀ (good : ℕ → Prop) [DecidablePred good],
+      (∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+        ¬ p ∣ affineRootBadProduct Finset.univ A B) →
+      ∀ {R : ℕ}, 1 < R → (∀ p, p.Prime → p ≤ R → p ∈ P) →
       let Bx := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R)
       let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
       let C (p : ↥P) (v : ι → ℕ) :=
@@ -394,9 +393,9 @@ public theorem maynard_diagonal_harmonic_error {ι : Type*} [Fintype ι] [Decida
         (K : ℝ) / Real.log R *
           (Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) *
         ∑ b ∈ Bx, (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ) := by
-  obtain ⟨K, hK⟩ := maynard_euler_sample_error A B W hAB P hP good hg
-  refine ⟨K, fun {R} hR hc ↦ ?_⟩
-  intro Bx D C δ
+  obtain ⟨K, hK⟩ := maynard_euler_sample_error_uniform (ι := ι)
+  refine ⟨K, ?_⟩
+  intro A B W hAB P hP good _ hg R hR hc Bx D C δ
   let M := Fintype.piFinset (fun _ : ↥P ↦ D)
   let f (r : ι → ℕ) := maynardLogSample R r ^ 2
   let q (b : ι → ℕ) := ((∏ i, b i : ℕ) : ℝ)
@@ -418,7 +417,32 @@ public theorem maynard_diagonal_harmonic_error {ι : Type*} [Fintype ι] [Decida
       have hpos (i : ι) : 0 < b i := (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hb i)).1
       have hs (e : ↥P → ι → ℕ) : (fun i ↦ b i * ∏ p : ↥P, p.val ^ e p i) = s e b :=
         funext fun i ↦ Nat.mul_comm _ _
-      simpa only [hs] using hK hR b hpos)
+      simpa only [hs] using hK A B W hAB P hP good hg hR b hpos)
+
+/-- Specialize the uniform comparison to fixed affine data and a
+fixed finite prime set. -/
+public theorem maynard_diagonal_harmonic_error {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (good : ℕ → Prop) [DecidablePred good]
+    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    ∃ K : NNReal, ∀ {R : ℕ}, 1 < R → (∀ p, p.Prime → p ≤ R → p ∈ P) →
+      let Bx := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R)
+      let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+      let C (p : ↥P) (v : ι → ℕ) :=
+        squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) v
+      let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+        (1 / (p.val : ℝ)) ^ (if good p.val then 2 else 1)
+      |(∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+          (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) -
+        (∏ p : ↥P, ∑ v ∈ D, C p v) *
+          (∑ b ∈ Bx, maynardLogSample R b ^ 2 / ((∏ i, b i : ℕ) : ℝ))| ≤
+        (K : ℝ) / Real.log R *
+          (Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) *
+        ∑ b ∈ Bx, (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ) := by
+  obtain ⟨K, hK⟩ := maynard_diagonal_harmonic_error_uniform (ι := ι)
+  exact ⟨K, hK A B W hAB P hP good hg⟩
 
 /-- At the last face of the positive integer box the squared profile is
 zero. This transfers the logarithmic mesh comparison to the full box
@@ -468,13 +492,12 @@ private theorem harmonic_tuple_box_le {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- The normalized concrete Maynard diagonal is approximated by the
 profile integral multiplied by the finite signed Euler product. The
 error consists of the shift error and logarithmic mesh error. -/
-public theorem maynard_diagonal_euler_integral {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
-    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (good : ℕ → Prop) [DecidablePred good]
-    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
-      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
-    ∃ K L : NNReal, ∀ N : ℕ, 0 < N → (∀ p, p.Prime → p ≤ N + 1 → p ∈ P) →
+public theorem maynard_diagonal_euler_integral_uniform {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K L : NNReal, ∀ (A B : ι → ℕ) (W : ℕ), (∀ i, (A i).Coprime (B i)) →
+      ∀ (P : Finset ℕ), (∀ p ∈ P, p.Prime) → ∀ (good : ℕ → Prop) [DecidablePred good],
+      (∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+        ¬ p ∣ affineRootBadProduct Finset.univ A B) →
+      ∀ N : ℕ, 0 < N → (∀ p, p.Prime → p ≤ N + 1 → p ∈ P) →
       let R := N + 1
       let t := 1 / Real.log R
       let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
@@ -487,10 +510,10 @@ public theorem maynard_diagonal_euler_integral {ι : Type*} [Fintype ι] [Decida
         (K : ℝ) * t * (Real.exp (∑ p, δ p) *
           ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) * (1 + t) ^ Fintype.card ι +
         |J| * (((1 + t) ^ Fintype.card ι - 1) + (L : ℝ) * t) := by
-  obtain ⟨K, hK⟩ := maynard_diagonal_harmonic_error A B W hAB P hP good hg
+  obtain ⟨K, hK⟩ := maynard_diagonal_harmonic_error_uniform (ι := ι)
   obtain ⟨L, hL⟩ := maynard_base_harmonic_integral (ι := ι)
-  refine ⟨K, L, fun N hN hc ↦ ?_⟩
-  intro R t δ J
+  refine ⟨K, L, ?_⟩
+  intro A B W hAB P hP good _ hg N hN hc R t δ J
   let X := ∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
     (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)
   let H := ∑ b ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R),
@@ -500,7 +523,7 @@ public theorem maynard_diagonal_euler_integral {ι : Type*} [Fintype ι] [Decida
   let E := ((1 + t) ^ Fintype.card ι - 1) + (L : ℝ) * t
   have hR : 1 < R := Nat.succ_lt_succ hN
   have hlog : 0 < Real.log R := Real.log_pos (by exact_mod_cast hR)
-  have hraw := hK hR hc
+  have hraw := hK A B W hAB P hP good hg hR hc
   simp only [squarefree_euler_correction_mass] at hraw
   have hraw' : |X - J * H| ≤ (K : ℝ) * t * U * (1 + Real.log R) ^ Fintype.card ι := by
     have hm : 0 ≤ (K : ℝ) * t * U := by
@@ -529,5 +552,29 @@ public theorem maynard_diagonal_euler_integral {ι : Type*} [Fintype ι] [Decida
     exact div_le_div_of_nonneg_right hraw' (pow_nonneg hlog.le _)
   · rw [abs_mul]
     exact mul_le_mul_of_nonneg_left hmesh (abs_nonneg _)
+
+/-- Specialize the uniform comparison to fixed affine data and a
+fixed finite prime set. -/
+public theorem maynard_diagonal_euler_integral {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (good : ℕ → Prop) [DecidablePred good]
+    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    ∃ K L : NNReal, ∀ N : ℕ, 0 < N → (∀ p, p.Prime → p ≤ N + 1 → p ∈ P) →
+      let R := N + 1
+      let t := 1 / Real.log R
+      let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+        (1 / (p.val : ℝ)) ^ (if good p.val then 2 else 1)
+      let J := ∏ p : ↥P, (1 + ∑ i, maynardEulerAlpha A B W p.val i) *
+        (1 - (1 : ℝ) / p.val) ^ Fintype.card ι
+      |(∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+          (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) /
+          (Real.log R) ^ Fintype.card ι - J * maynardProfileIntegral ι| ≤
+        (K : ℝ) * t * (Real.exp (∑ p, δ p) *
+          ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) * (1 + t) ^ Fintype.card ι +
+        |J| * (((1 + t) ^ Fintype.card ι - 1) + (L : ℝ) * t) := by
+  obtain ⟨K, L, hK⟩ := maynard_diagonal_euler_integral_uniform (ι := ι)
+  exact ⟨K, L, hK A B W hAB P hP good hg⟩
 
 end PseudoPrime.AnalyticNumberTheory.AGP

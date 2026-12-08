@@ -259,6 +259,22 @@ private theorem prime_recip_prefix_tendsto :
   rw [prime_recip_prefix_split]
   ring
 
+/-- Mertens' reciprocal-prime prefix gives an eventual upper bound by
+`log (log H)` plus a constant, uniformly over natural cutoffs. -/
+public theorem prime_recip_prefix_eventually_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ H : ℕ in Filter.atTop,
+      (∑ p ∈ (Finset.range (H + 1)).filter Nat.Prime, (1 : ℝ) / p) ≤
+        Real.log (Real.log H) + C := by
+  obtain ⟨c, hc⟩ := prime_recip_prefix_tendsto
+  refine ⟨|c| + 1, add_nonneg (abs_nonneg _) zero_le_one, ?_⟩
+  have he := hc.eventually (eventually_lt_nhds (lt_add_of_pos_right c zero_lt_one))
+  filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually he] with H hH
+  have hset : Nat.primesLE H = (Finset.range (H + 1)).filter Nat.Prime := by
+    ext p
+    simp only [Nat.mem_primesLE, Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff]
+  simp only [Nat.floor_natCast, hset, ← one_div] at hH
+  linarith only [hH, le_abs_self c]
+
 /-- The difference of logarithmic main terms for these two powers is `log (4/3)`. -/
 private theorem prime_recip_power_log {y : ℝ} (hy : 1 < y) :
     Real.log (Real.log (y ^ (1 / 3 : ℝ))) - Real.log (Real.log (y ^ (1 / 4 : ℝ))) =

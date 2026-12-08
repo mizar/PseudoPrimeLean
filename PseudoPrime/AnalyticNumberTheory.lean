@@ -134,6 +134,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveRemainder
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveIntegral
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveEuler
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveDiagonal
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveEulerBounds
 public import PseudoPrime.AnalyticNumberTheory.PrimeSums.PsiLogPower
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalTotientMean
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmallConductor
