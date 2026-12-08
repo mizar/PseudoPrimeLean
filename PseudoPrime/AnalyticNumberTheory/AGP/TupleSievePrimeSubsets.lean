@@ -407,7 +407,8 @@ public theorem maynard_param_main_prime_subsets {ι : Type*} [Fintype ι]
   classical
   exact if h : ∃ i, p ∈ (r i).primeFactors then some h.choose else none
 
-private theorem tuple_prime_coordinate_eq {ι : Type*} [Fintype ι] {r : ι → ℕ}
+/-- A prime in one coordinate of a squarefree tuple is assigned to that unique coordinate. -/
+public theorem tuple_prime_coordinate_eq {ι : Type*} [Fintype ι] {r : ι → ℕ}
     (hr : Squarefree (∏ i, r i)) {p : ℕ} {i : ι} (hp : p ∈ (r i).primeFactors) :
     tuplePrimeCoordinate r p = some i := by
   classical
