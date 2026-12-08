@@ -875,6 +875,35 @@ private theorem theta_two_eq_add_four (y : ℝ) {a : ℕ} (ha : a.Coprime 2) :
   have hp : p % 2 = 1 ↔ p % 4 = 1 ∨ p % 4 = 3 := by omega
   rw [hp, and_or_left, or_and_right]
 
+/-- For `y ≥ 2^24`, a centered psi bound with coefficient `K` gives
+the theta bound with coefficient `K + 1` in the same class. The extra
+unit covers the prime powers removed from psi. -/
+private theorem theta_error_of_psi_at {K y : ℝ} (hy : 2 ^ 24 ≤ y) (q a : ℕ)
+    (hψ : |psiInProgression y q a - y / (q.totient : ℝ)| ≤ K * Real.sqrt y * Real.log y ^ 2) :
+    |thetaInProgressionReal y q a - y / (q.totient : ℝ)| ≤
+      (K + 1) * Real.sqrt y * Real.log y ^ 2 := by
+  have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 2 ^ 24).trans hy
+  have hl := Real.log_le_log (by norm_num only : (0 : ℝ) < 2 ^ 24) hy
+  rw [Real.log_pow, Nat.cast_ofNat] at hl
+  have hl₁ : (16 : ℝ) ≤ Real.log y := by linarith only [hl, Real.log_two_gt_d9]
+  have hl₂ : (18 : ℝ) ≤ Real.log y ^ 2 := by nlinarith only [hl₁, sq_nonneg (Real.log y - 16)]
+  have hcost := mul_le_mul_of_nonneg_right hl₂ (Real.sqrt_nonneg y)
+  have hunit := mul_nonneg (Real.sqrt_nonneg y) (sq_nonneg (Real.log y))
+  obtain ⟨hlo, hhi⟩ := abs_le.mp hψ
+  obtain ⟨hp₀, hp₁⟩ := psi_sub_thetaInProgression_bounds y q a hy₁
+  rw [add_mul, add_mul, one_mul]
+  exact abs_le.mpr ⟨by linarith only [hlo, hp₁, hcost], by linarith only [hhi, hp₀, hunit]⟩
+
+/-- Under GRH, the reduced classes of every positive modulus `q ≤ y`
+have theta error at most `4 * sqrt y * (log y)^2` for `y ≥ 2^24`.
+Apply the explicit psi estimate and remove the prime powers. -/
+theorem theta_error_pos_of_GRH (hG : GRH.GeneralizedRiemannHypothesis) {y : ℝ} (hy : 2 ^ 24 ≤ y)
+    {q a : ℕ} (hq : 0 < q) (hqy : (q : ℝ) ≤ y) (ha : a.Coprime q) :
+    |thetaInProgressionReal y q a - y / (q.totient : ℝ)| ≤ 4 * Real.sqrt y * Real.log y ^ 2 := by
+  have h := theta_error_of_psi_at hy q a (explicit_psi_pos_of_GRH hG y hy q a hq hqy ha)
+  norm_num only at h
+  exact h
+
 /-- Above `2^24`, a square-root psi error with constant three in the reduced classes
 of moduli `3 ≤ q ≤ y` gives the theta error with constant eight for `2 ≤ q ≤ y`.
 The higher prime powers cost at most one unit, and modulus two uses both odd
@@ -890,18 +919,12 @@ theorem theta_error_of_explicit_psi
               |psiInProgression y q a - y / (q.totient : ℝ)| ≤ 3 * Real.sqrt y * Real.log y ^ 2)
     (y : ℝ) (hy : 2 ^ 24 ≤ y) (q a : ℕ) (hq : 2 ≤ q) (hqy : (q : ℝ) ≤ y) (ha : a.Coprime q) :
     |thetaInProgressionReal y q a - y / (q.totient : ℝ)| ≤ 8 * Real.sqrt y * Real.log y ^ 2 := by
-  have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 2 ^ 24).trans hy
-  have hl := Real.log_le_log (by norm_num only : (0 : ℝ) < 2 ^ 24) hy
-  rw [Real.log_pow, Nat.cast_ofNat] at hl
-  have hl₁ : (16 : ℝ) ≤ Real.log y := by linarith only [hl, Real.log_two_gt_d9]
-  have hl₂ : (18 : ℝ) ≤ Real.log y ^ 2 := by nlinarith only [hl₁, sq_nonneg (Real.log y - 16)]
-  have hcost := mul_le_mul_of_nonneg_right hl₂ (Real.sqrt_nonneg y)
   have hunit := mul_nonneg (Real.sqrt_nonneg y) (sq_nonneg (Real.log y))
   have hfour (m b : ℕ) (hm : 3 ≤ m) (hmy : (m : ℝ) ≤ y) (hb : b.Coprime m) :
     |thetaInProgressionReal y m b - y / (m.totient : ℝ)| ≤ 4 * Real.sqrt y * Real.log y ^ 2 := by
-    obtain ⟨hlo, hhi⟩ := abs_le.mp (hψ y hy m b hm hmy hb)
-    obtain ⟨hp₀, hp₁⟩ := psi_sub_thetaInProgression_bounds y m b hy₁
-    exact abs_le.mpr ⟨by linarith only [hlo, hp₁, hcost], by linarith only [hhi, hp₀, hunit]⟩
+    have h := theta_error_of_psi_at hy m b (hψ y hy m b hm hmy hb)
+    norm_num only at h
+    exact h
   by_cases he : q = 2
   · subst q
     have h4 : (4 : ℝ) ≤ y := (by norm_num only : (4 : ℝ) ≤ 2 ^ 24).trans hy
