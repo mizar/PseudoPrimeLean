@@ -10,10 +10,80 @@ public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveEulerBounds
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
+import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
+import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenLogSpacing
 
 /-! # The Larsen short-interval construction from a uniform five-prime sieve -/
 
 namespace PseudoPrime.PrimeTest.MillerRabin.AGP
+
+/-- On a block of distinct Larsen forms, use a fixed positive power of
+the rounded sieve length as the divisor cutoff. The diagonal divided
+by its finite Euler factor is eventually within any prescribed error
+of the profile integral, uniformly over the auxiliary prime products,
+the residue, and the positive initial modulus up to the cutoff. -/
+public theorem larsen_diagonal_integral_eventually {ι : Type*} [Fintype ι]
+    {s ρ ε : ℝ} (hs : 2 ≤ s) (hρ : 0 < ρ) (hε : 0 < ε) :
+    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P S : Finset ℕ),
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) → (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      let D := ∏ p ∈ P, p
+      let R := ∏ p ∈ S, p
+      let Z := ⌊(larsenSieveLength s y : ℝ) ^ ρ⌋₊ + 1
+      ∀ (d : ι ↪ ℕ) {c W : ℕ}, c < 2 * D →
+        (∀ i, d i ∣ D) → (∀ i, (2 * R * d i * c + 1).Coprime D) →
+        0 < W → W ≤ Z →
+        let A (i : ι) := 4 * R * D * d i
+        let B (i : ι) := 2 * R * d i * c + 1
+        let k := Fintype.card ι
+        let J := ∏ p ∈ (Finset.range (Z + 1)).filter Nat.Prime,
+          (1 + ∑ i, AnalyticNumberTheory.AGP.maynardEulerAlpha A B W p i) *
+            (1 - (1 : ℝ) / p) ^ k
+        |(∑ r ∈ AnalyticNumberTheory.AGP.maynardAffineInput A B W Z,
+          AnalyticNumberTheory.AGP.maynardLogSample Z r ^ 2 /
+            (AnalyticNumberTheory.AGP.sieveLocalDenom
+              (AnalyticNumberTheory.AGP.affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) /
+          (Real.log Z) ^ k / J - AnalyticNumberTheory.AGP.maynardProfileIntegral ι| ≤ ε := by
+  classical
+  let k := Fintype.card ι
+  let a : ℝ := (1 + k + 2 * k ^ 2 : ℕ)
+  let N (y : ℝ) := ⌊(larsenSieveLength s y : ℝ) ^ ρ⌋₊
+  have hY : Filter.Tendsto (fun y ↦ (larsenSieveLength s y : ℝ)) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_mono (fun _ ↦ Nat.le_ceil _)
+      (Real.tendsto_exp_atTop.comp (tendsto_rpow_atTop (zero_lt_two.trans_le hs)))
+  have hN : Filter.Tendsto N Filter.atTop Filter.atTop :=
+    tendsto_nat_floor_atTop.comp ((tendsto_rpow_atTop hρ).comp hY)
+  have huni := AnalyticNumberTheory.AGP.maynard_diagonal_tendsto_uniform (ι := ι)
+    (a := a) (Nat.cast_nonneg _) hε
+  filter_upwards [hN.eventually huni, larsen_max_slope_subpower hs hρ] with y hdiag hsize
+  intro P S hP hS D R Z d c W hc hd hcop hW hWZ A B k' J
+  have hD : 0 < D := Finset.prod_pos fun p hp ↦ (hP p hp).1.pos
+  have hR : 0 < R := Finset.prod_pos fun p hp ↦ (hS p hp).1.pos
+  have hd0 (i : ι) : 0 < d i := Nat.pos_of_dvd_of_pos (hd i) hD
+  have hDsize : 4 * R * D ^ 2 ≤ Z := by
+    have h := hsize P S hP hS
+    rw [← Nat.cast_prod, ← Nat.cast_prod] at h
+    have hz : (larsenSieveLength s y : ℝ) ^ ρ ≤ (Z : ℝ) := by
+      rw [Nat.cast_add, Nat.cast_one]
+      exact (Nat.lt_floor_add_one _).le
+    have hh : ((4 * R * D ^ 2 : ℕ) : ℝ) ≤ (Z : ℝ) := by
+      simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow] using h.trans hz
+    exact Nat.cast_le.mp hh
+  have hcoeff (i : ι) : A i ≤ Z ∧ B i ≤ Z := by
+    obtain ⟨hA, hB⟩ := AnalyticNumberTheory.AGP.larsen_form_coeff_le hR
+      (hd0 i) (Nat.le_of_dvd hD (hd i)) hc
+    exact ⟨hA.trans hDsize, hB.trans hDsize⟩
+  have hbad : 0 < AnalyticNumberTheory.AGP.affineRootBadProduct Finset.univ A B :=
+    AnalyticNumberTheory.AGP.affine_root_bad_product_pos Finset.univ A B
+      (fun i _ ↦ Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by decide) hR) hD) (hd0 i))
+      (fun i _ j _ hij ↦ AnalyticNumberTheory.AGP.larsen_form_determinant_ne hD hR
+        (fun h ↦ hij (d.injective h)))
+  have hz : 0 < Z := Nat.succ_pos _
+  have hlog := AnalyticNumberTheory.AGP.affine_exception_log_le A B hz hWZ
+    (fun i ↦ (hcoeff i).1) (fun i ↦ (hcoeff i).2) (Nat.mul_pos hW hbad).ne' hz
+    (show (Z : ℝ) ≤ (Z : ℝ) ^ (1 : ℝ) by rw [Real.rpow_one])
+  simp only [mul_one] at hlog
+  exact hdiag A B (fun i ↦ AnalyticNumberTheory.AGP.larsen_form_coprime (hcop i))
+    hW.ne' hbad.ne' hlog
 
 /-- The remaining sieve input for the GRH short-interval construction.
 At every fixed sieve exponent `s ≥ 2`, a common block size and positive

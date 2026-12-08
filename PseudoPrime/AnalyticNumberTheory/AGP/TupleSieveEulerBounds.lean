@@ -10,6 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveDiagonal
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimeFactors
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # Uniform Euler error bounds for the Maynard diagonal -/
 
@@ -348,5 +349,394 @@ public theorem maynard_diagonal_mertens_error {ι : Type*} [Fintype ι] [Decidab
         rw [← Finset.mul_sum]
         exact mul_le_mul_of_nonneg_left hp hl
   exact h A B hAB _ hgood (hS.trans (add_le_add_left hp _)) (hT.trans (add_le_add_left hw _))
+
+/-- At a prime with the generic root count, the normalized local factor
+is at least one by Bernoulli's inequality. -/
+private theorem maynard_euler_good_ge_one {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) {p : ℕ} (hp : p.Prime) (hAB : ∀ i, (A i).Coprime (B i))
+    (hl : 2 * Fintype.card ι < p) (hW : W.Coprime p)
+    (hb : ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    1 ≤ (1 + ∑ i, maynardEulerAlpha A B W p i) * (1 - (1 : ℝ) / p) ^ Fintype.card ι := by
+  let k : ℝ := Fintype.card ι
+  have hk : 0 ≤ k := Nat.cast_nonneg _
+  have hp' : 0 < (p : ℝ) := Nat.cast_pos.mpr hp.pos
+  have hbig : 2 * k < p := by dsimp only [k]; exact_mod_cast hl
+  have hd : 0 < (p : ℝ) - k := by linarith only [hbig, hk]
+  have hx : 0 ≤ 1 - (1 : ℝ) / p := sub_nonneg.mpr
+    (div_le_one_of_le₀ (Nat.one_le_cast.mpr hp.one_le) hp'.le)
+  have hs : (∑ i, maynardEulerAlpha A B W p i) = k / ((p : ℝ) - k) := by
+    simp only [maynard_euler_alpha_good A B W hp hAB hl hW hb,
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one_div, k]
+  have hr : 1 + k / ((p : ℝ) - k) = (p : ℝ) / ((p : ℝ) - k) := by
+    rw [← div_self hd.ne', ← add_div]
+    congr 1
+    ring
+  rw [hs, hr, div_mul_eq_mul_div, le_div_iff₀ hd, one_mul]
+  have hb' := one_add_mul_sub_le_pow (show (-1 : ℝ) ≤ 1 - (1 : ℝ) / p from
+    (by norm_num only : (-1 : ℝ) ≤ 0).trans hx) (Fintype.card ι)
+  have h := mul_le_mul_of_nonneg_left hb' hp'.le
+  have hcancel : (p : ℝ) * (1 + k * (1 - (1 : ℝ) / p - 1)) = p - k := by
+    field_simp [hp'.ne']
+    ring
+  exact hcancel ▸ h
+
+/-- A reciprocal-prime harmonic factor admits a logarithmic lower
+bound. The elementary inequality `log y ≤ y-1` is applied to its
+reciprocal and the denominator is at least one half. -/
+private theorem prime_harmonic_pow_lower {p : ℕ} (hp : p.Prime) (k : ℕ) :
+    Real.exp (-(2 * (k : ℝ) * (1 / (p : ℝ)))) ≤ (1 - (1 : ℝ) / p) ^ k := by
+  let x := (1 : ℝ) / p
+  have hp' : 0 < (p : ℝ) := Nat.cast_pos.mpr hp.pos
+  have hx : 0 ≤ x := one_div_nonneg.mpr hp'.le
+  have hx' : x ≤ 1 / 2 := (div_le_div_iff₀ hp' (by norm_num only)).mpr (by
+    rw [one_mul, one_mul]; exact_mod_cast hp.two_le)
+  have hy : 0 < 1 - x := by linarith only [hx']
+  have hl := Real.log_le_sub_one_of_pos (inv_pos.mpr hy)
+  rw [Real.log_inv, ← one_div] at hl
+  have he : 1 / (1 - x) - 1 = x / (1 - x) := by
+    calc
+      _ = 1 / (1 - x) - (1 - x) / (1 - x) := by rw [div_self hy.ne']
+      _ = _ := by rw [← sub_div]; congr 1; ring
+  have hd : x / (1 - x) ≤ 2 * x := by
+    apply (div_le_iff₀ hy).mpr
+    have h : (1 : ℝ) ≤ 2 * (1 - x) := by linarith only [hx']
+    nlinarith only [mul_le_mul_of_nonneg_right h hx]
+  have hl' : -(2 * x) ≤ Real.log (1 - x) := by linarith only [hl, he, hd]
+  calc
+    _ ≤ Real.exp ((k : ℝ) * Real.log (1 - x)) :=
+      Real.exp_le_exp.mpr (by
+        rw [show -(2 * (k : ℝ) * x) = (k : ℝ) * -(2 * x) by ring]
+        exact mul_le_mul_of_nonneg_left hl' (Nat.cast_nonneg _))
+    _ = _ := by rw [← Real.log_pow, Real.exp_log (pow_pos hy _)]
+
+/-- Every local factor is positive and the product can decrease only at
+exceptional primes. Their reciprocal sum controls its total decrease. -/
+public theorem maynard_euler_product_lower {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P E : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (hE : ∀ p, p.Prime → p ∉ E → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B)
+    {s : ℝ} (hs : (∑ p ∈ E, (1 : ℝ) / p) ≤ s) :
+    Real.exp (-(2 * (Fintype.card ι : ℝ) * s)) ≤
+      ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) *
+        (1 - (1 : ℝ) / p) ^ Fintype.card ι := by
+  let k : ℝ := Fintype.card ι
+  let w (p : ℕ) : ℝ := if p ∈ E then 1 / (p : ℝ) else 0
+  have hw : (∑ p ∈ P, w p) ≤ s := by
+    dsimp only [w]
+    rw [← Finset.sum_filter]
+    exact (Finset.sum_le_sum_of_subset_of_nonneg (fun _ hp ↦ (Finset.mem_filter.mp hp).2)
+      (fun p _ _ ↦ one_div_nonneg.mpr (Nat.cast_nonneg p))).trans hs
+  calc
+    _ ≤ Real.exp (-(2 * k * ∑ p ∈ P, w p)) := Real.exp_le_exp.mpr
+      (neg_le_neg (mul_le_mul_of_nonneg_left hw (mul_nonneg zero_le_two (Nat.cast_nonneg _))))
+    _ = ∏ p ∈ P, Real.exp (-(2 * k * w p)) := by
+      rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Real.exp_sum]
+    _ ≤ _ := by
+      refine Finset.prod_le_prod₀ (fun p _ ↦ (Real.exp_pos _).le) fun p hp ↦ ?_
+      have hp' := hP p hp
+      by_cases h : p ∈ E
+      · dsimp only [w]
+        rw [ite_eq_left h]
+        refine (prime_harmonic_pow_lower hp' _).trans ?_
+        have hα : 0 ≤ ∑ i, maynardEulerAlpha A B W p i := Finset.sum_nonneg fun i _ ↦
+          (maynard_euler_alpha_bounds A B W hp' hAB i).1
+        have hpow : 0 ≤ (1 - (1 : ℝ) / p) ^ Fintype.card ι :=
+          pow_nonneg (sub_nonneg.mpr (div_le_one_of_le₀ (Nat.one_le_cast.mpr hp'.one_le)
+            (Nat.cast_nonneg p))) _
+        have h1 : (1 : ℝ) ≤ 1 + ∑ i, maynardEulerAlpha A B W p i := le_add_of_nonneg_right hα
+        simpa only [one_mul] using mul_le_mul_of_nonneg_right h1 hpow
+      · dsimp only [w]
+        rw [ite_eq_right h, mul_zero, neg_zero, Real.exp_zero]
+        obtain ⟨hl, hW, hb⟩ := hE p hp' h
+        exact maynard_euler_good_ge_one A B W hp' hAB hl hW hb
+
+/-- Divide the diagonal comparison by its positive finite Euler
+product. The reciprocal of that product is bounded using only the
+exceptional-prime cost, uniformly in the truncation. -/
+public theorem maynard_diagonal_relative_error {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K L : NNReal, ∀ (A B : ι → ℕ) {W : ℕ}, (∀ i, (A i).Coprime (B i)) →
+      ∀ (E : Finset ℕ), (∀ p, p.Prime → p ∉ E → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+        ¬ p ∣ affineRootBadProduct Finset.univ A B) →
+      ∀ {S₀ T₀ : ℝ}, (∑ p ∈ E, 1 / (p : ℝ)) ≤ S₀ →
+      (∑ p ∈ E, Real.log p / (p : ℝ)) ≤ T₀ →
+      ∀ N : ℕ, 0 < N →
+      let R := N + 1
+      let P := (Finset.range (R + 1)).filter Nat.Prime
+      let k := Fintype.card ι
+      let C : ℝ := 3 ^ k * (1 + 2 * (k : ℝ))
+      let S := C * ((∑' p : ℕ, 1 / (p : ℝ) ^ 2) + S₀)
+      let T := (2 * k * C) * ((∑' p : ℕ, Real.log p / (p : ℝ) ^ 2) + T₀)
+      let t := 1 / Real.log R
+      let J := ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) *
+        (1 - (1 : ℝ) / p) ^ k
+      |(∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+          (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) /
+          (Real.log R) ^ k / J - maynardProfileIntegral ι| ≤
+        Real.exp (S + 2 * k * S₀) * ((K : ℝ) * t * T * (1 + t) ^ k +
+          (((1 + t) ^ k - 1) + (L : ℝ) * t)) := by
+  obtain ⟨K, L, h⟩ := maynard_diagonal_exception_error (ι := ι)
+  refine ⟨K, L, ?_⟩
+  intro A B W hAB E hE S₀ T₀ hS₀ hT₀ N hN R P k C S T t J
+  let X := (∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+    (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) /
+    (Real.log R) ^ k
+  let I := maynardProfileIntegral ι
+  let U := (K : ℝ) * t * T * (1 + t) ^ k + ((1 + t) ^ k - 1 + (L : ℝ) * t)
+  have hJ : Real.exp (-(2 * (k : ℝ) * S₀)) ≤ J :=
+    maynard_euler_product_lower A B W hAB P E (fun _ hp ↦ (Finset.mem_filter.mp hp).2) hE hS₀
+  have hJ0 : 0 < J := (Real.exp_pos _).trans_le hJ
+  have hi : J⁻¹ ≤ Real.exp (2 * k * S₀) := by
+    have hb := inv_le_inv₀ hJ0 (Real.exp_pos (-(2 * (k : ℝ) * S₀)))
+    have hi := hb.mpr hJ
+    rw [← Real.exp_neg, neg_neg] at hi
+    exact hi
+  have hX : |X - J * I| ≤ Real.exp S * U := h A B hAB E hE hS₀ hT₀ N hN
+  have hx : |X / J - I| = |X - J * I| * J⁻¹ := by
+    have hdiv : (J * I) / J = I := by rw [mul_comm, mul_div_cancel_right₀ _ hJ0.ne']
+    calc
+      _ = |X / J - (J * I) / J| := by rw [hdiv]
+      _ = _ := by rw [← sub_div, abs_div, abs_of_pos hJ0, div_eq_mul_inv]
+  change |X / J - I| ≤ _
+  rw [hx, Real.exp_add]
+  have hu : 0 ≤ Real.exp S * U := (abs_nonneg _).trans hX
+  exact (mul_le_mul hX hi (inv_nonneg.mpr hJ0.le) hu).trans_eq (by ring)
+
+/-- On the unit interval the power error is at most one linear term
+times the maximum of the geometric sum. -/
+private theorem diagonal_mesh_power_le (k : ℕ) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    (1 + t) ^ k - 1 ≤ ((k : ℝ) * 2 ^ k) * t := by
+  have h₀ : 0 ≤ 1 + t := add_nonneg zero_le_one ht
+  have h₁ : 1 + t ≤ 2 := by linarith only [ht']
+  have hs := geom_sum_mul (1 + t) k
+  rw [add_sub_cancel_left] at hs
+  rw [← hs]
+  refine mul_le_mul_of_nonneg_right ?_ ht
+  calc
+    _ ≤ ∑ _i ∈ Finset.range k, (2 : ℝ) ^ k := Finset.sum_le_sum fun i hi ↦
+      (pow_le_pow_left₀ h₀ h₁ i).trans
+        (pow_le_pow_right₀ (by norm_num only) (Finset.mem_range.mp hi).le)
+    _ = _ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+
+/-- An elementary majorant for the relative error when the exceptional
+logarithmic cost grows at most quadratically in the log cutoff. -/
+private theorem diagonal_relative_majorant (k : ℕ) {r t a b C K L : ℝ}
+    (hr : 1 ≤ r) (ht : 0 ≤ t) (ht' : t ≤ 1) (hC : 0 ≤ C) (hK : 0 ≤ K) (hL : 0 ≤ L) :
+    Real.exp (a * Real.log r + b) *
+        (K * t * (C * r ^ 2) * (1 + t) ^ k + ((1 + t) ^ k - 1 + L * t)) ≤
+      (Real.exp b * (K * C * 2 ^ k + (k : ℝ) * 2 ^ k + L)) * t * r ^ (a + 2) := by
+  have h0 : 0 ≤ r := zero_le_one.trans hr
+  have h1 : 1 ≤ r ^ 2 := one_le_pow₀ hr
+  have hk : 0 ≤ (k : ℝ) * 2 ^ k := mul_nonneg (Nat.cast_nonneg _) (pow_nonneg zero_le_two _)
+  have hm0 : 0 ≤ Real.exp (a * Real.log r + b) := (Real.exp_pos _).le
+  have hpow : (1 + t) ^ k ≤ (2 : ℝ) ^ k :=
+    pow_le_pow_left₀ (add_nonneg zero_le_one ht) (by linarith only [ht']) _
+  have ht0 : 0 ≤ (K * t) * (C * r ^ 2) :=
+    mul_nonneg (mul_nonneg hK ht) (mul_nonneg hC (sq_nonneg _))
+  have hU : (1 + t) ^ k - 1 + L * t ≤ (((k : ℝ) * 2 ^ k + L) * t) * r ^ 2 := by
+    calc
+      _ ≤ ((k : ℝ) * 2 ^ k) * t + L * t := add_le_add_left (diagonal_mesh_power_le k ht ht') _
+      _ = (((k : ℝ) * 2 ^ k + L) * t) * 1 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left h1 (mul_nonneg (add_nonneg hk hL) ht)
+  calc
+    _ ≤ Real.exp (a * Real.log r + b) *
+        (K * t * (C * r ^ 2) * 2 ^ k + (((k : ℝ) * 2 ^ k + L) * t) * r ^ 2) :=
+      mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left hpow ht0) hU) hm0
+    _ = _ := by
+      rw [Real.exp_add, mul_comm a, ← Real.rpow_def_of_pos (zero_lt_one.trans_le hr),
+        Real.rpow_add (zero_lt_one.trans_le hr), Real.rpow_ofNat]
+      ring
+
+/-- Powers of the logarithm divided by the cutoff tend to zero. -/
+private theorem diagonal_log_power_decay (d : ℝ) :
+    Filter.Tendsto (fun x : ℝ ↦ Real.log x ^ d / x) Filter.atTop (nhds 0) := by
+  have h := (isLittleO_log_rpow_rpow_atTop d (by norm_num only : (0 : ℝ) < 1)).tendsto_div_nhds_zero
+  simpa only [Real.rpow_one] using h
+
+/-- With a logarithmic size bound on the exceptional product, the Maynard
+diagonal divided by its finite Euler product converges uniformly to the
+squared profile integral. The affine forms and auxiliary modulus may vary
+with the sieve cutoff. -/
+public theorem maynard_diagonal_tendsto_uniform {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {a ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ) {W : ℕ}, (∀ i, (A i).Coprime (B i)) → W ≠ 0 →
+        affineRootBadProduct Finset.univ A B ≠ 0 →
+        Real.log (W * affineRootBadProduct Finset.univ A B : ℕ) ≤ a * Real.log (N + 1 : ℕ) →
+        let R := N + 1
+        let P := (Finset.range (R + 1)).filter Nat.Prime
+        let k := Fintype.card ι
+        let J := ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) *
+          (1 - (1 : ℝ) / p) ^ k
+        |(∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+          (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) /
+          (Real.log R) ^ k / J - maynardProfileIntegral ι| ≤ ε := by
+  obtain ⟨K, L, hKL⟩ := maynard_diagonal_relative_error (ι := ι)
+  obtain ⟨m, hm, hp⟩ := prime_recip_prefix_eventually_le
+  let k := Fintype.card ι
+  let c : ℝ := 3 ^ k * (1 + 2 * (k : ℝ))
+  let d := c + 2 * k
+  let Z := ∑' p : ℕ, 1 / (p : ℝ) ^ 2
+  let Z' := ∑' p : ℕ, Real.log p / (p : ℝ) ^ 2
+  let b := c * Z + d * (m + a)
+  let C := (2 * k * c) * (Z' + (1 + m) + a)
+  let B₀ := Real.exp b * ((K : ℝ) * C * 2 ^ k + (k : ℝ) * 2 ^ k + (L : ℝ))
+  let ell (N : ℕ) := Real.log (N + 1 : ℕ)
+  let H (N : ℕ) := ⌈ell N⌉₊
+  have hc : 0 ≤ c := mul_nonneg (pow_nonneg (by norm_num only) _)
+    (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _)))
+  have hZ' : 0 ≤ Z' := tsum_nonneg fun p ↦
+    div_nonneg (Real.log_natCast_nonneg p) (sq_nonneg _)
+  have hC : 0 ≤ C := mul_nonneg (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) hc)
+    (add_nonneg (add_nonneg hZ' (add_nonneg zero_le_one hm)) ha)
+  have hB₀ : 0 ≤ B₀ := mul_nonneg (Real.exp_pos _).le (add_nonneg
+    (add_nonneg (mul_nonneg (mul_nonneg K.coe_nonneg hC) (pow_nonneg zero_le_two _))
+      (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg zero_le_two _))) L.coe_nonneg)
+  have hell : Filter.Tendsto ell Filter.atTop Filter.atTop := Real.tendsto_log_atTop.comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).comp (Filter.tendsto_add_atTop_nat 1))
+  have hH : Filter.Tendsto H Filter.atTop Filter.atTop := Filter.tendsto_atTop.2 fun j ↦
+    (hell.eventually_ge_atTop (j : ℝ)).mono fun n hj ↦
+      Nat.cast_le.mp (hj.trans (Nat.le_ceil (ell n)))
+  have hlim := ((diagonal_log_power_decay (d + 2)).const_mul (2 * B₀)).comp
+    ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hH)
+  have hlimε : 2 * B₀ * 0 < ε := by simpa only [mul_zero] using hε
+  have hsmall := hlim.eventually (eventually_lt_nhds hlimε)
+  have hsmall' : ∀ᶠ N : ℕ in Filter.atTop,
+      (2 * B₀) * (Real.log (H N) ^ (d + 2) / (H N : ℝ)) < ε := by
+    simpa only [Function.comp_apply, mul_zero] using hsmall
+  have hlogH : Filter.Tendsto (fun N ↦ Real.log (H N)) Filter.atTop Filter.atTop :=
+    Real.tendsto_log_atTop.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hH)
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℕ), hell.eventually_ge_atTop 1,
+    hH.eventually hp, hH.eventually_gt_atTop 1, hH.eventually_ge_atTop (2 * k),
+    hlogH.eventually_ge_atTop 1, hsmall'] with N hN hℓ hprefix hlarge hk hr hε'
+  intro A B W hAB hW hA hQ N_R P k' J
+  let q := W * affineRootBadProduct Finset.univ A B
+  let E := ((Finset.range (2 * k + 1)).filter Nat.Prime) ∪ q.primeFactors
+  let r := Real.log (H N)
+  let t := 1 / ell N
+  let s₀ := Real.log r + m + a
+  let t₀ := r * (Real.log r + m) + a
+  have hℓ0 : 0 < ell N := zero_lt_one.trans_le hℓ
+  have hH0 : 0 < (H N : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt hlarge)
+  have ht : 0 ≤ t := one_div_nonneg.mpr hℓ0.le
+  have ht' : t ≤ 1 := div_le_one_of_le₀ hℓ hℓ0.le
+  have hHt : (H N : ℝ) ≤ 2 * ell N := by
+    have h := Nat.ceil_lt_add_one hℓ0.le
+    linarith only [h, hℓ]
+  have htH : t ≤ 2 / (H N : ℝ) := (div_le_div_iff₀ hℓ0 hH0).mpr (by simpa only [one_mul] using hHt)
+  have hq : Real.log q / (H N : ℝ) ≤ a :=
+    (div_le_iff₀ hH0).mpr (hQ.trans (mul_le_mul_of_nonneg_left (Nat.le_ceil (ell N)) ha))
+  have hqr : (Real.log q / (H N : ℝ)) / r ≤ a :=
+    (div_le_iff₀ (zero_lt_one.trans_le hr)).mpr (hq.trans
+      (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hr ha))
+  obtain ⟨hE, hs, hcost⟩ := maynard_exceptional_prime_bounds A B hW hA hlarge hk
+  have hs₀ : (∑ p ∈ E, 1 / (p : ℝ)) ≤ s₀ := hs.trans (add_le_add hprefix hqr)
+  have hprefix' :
+      (∑ p ∈ (Finset.range (H N + 1)).filter Nat.Prime, Real.log p / (p : ℝ)) ≤
+        r * (Real.log r + m) := by
+    calc
+      _ ≤ ∑ p ∈ (Finset.range (H N + 1)).filter Nat.Prime, r * (1 / (p : ℝ)) := by
+        refine Finset.sum_le_sum fun p hp ↦ ?_
+        rw [mul_one_div]
+        obtain ⟨hph, hprime⟩ := Finset.mem_filter.mp hp
+        exact div_le_div_of_nonneg_right (Real.log_le_log (Nat.cast_pos.mpr hprime.pos)
+          (Nat.cast_le.mpr (Nat.le_of_lt_succ (Finset.mem_range.mp hph)))) (Nat.cast_nonneg _)
+      _ ≤ _ := by
+        rw [← Finset.mul_sum]
+        exact mul_le_mul_of_nonneg_left hprefix (zero_le_one.trans hr)
+  have ht₀ : (∑ p ∈ E, Real.log p / (p : ℝ)) ≤ t₀ := hcost.trans (add_le_add hprefix' hq)
+  have hfit : (2 * (k : ℝ) * c) * (Z' + t₀) ≤ C * r ^ 2 := by
+    have hr' : 0 ≤ r := zero_le_one.trans hr
+    have hrs : r ≤ r ^ 2 := by
+      have h := mul_le_mul_of_nonneg_left hr hr'
+      simpa only [mul_one, pow_two] using h
+    have hlog : Real.log r ≤ r := (Real.log_le_sub_one_of_pos (zero_lt_one.trans_le hr)).trans
+      (sub_le_self _ zero_le_one)
+    have hl := mul_le_mul_of_nonneg_left hlog hr'
+    have hm' := mul_le_mul_of_nonneg_left hrs hm
+    have hq' := mul_le_mul_of_nonneg_left (one_le_pow₀ hr (n := 2)) (add_nonneg hZ' ha)
+    have hterm : Z' + t₀ ≤ (Z' + (1 + m) + a) * r ^ 2 := by
+      dsimp only [t₀]
+      nlinarith only [hl, hm', hq']
+    have hk' : 0 ≤ (2 : ℝ) * k * c := mul_nonneg
+      (mul_nonneg zero_le_two (Nat.cast_nonneg _)) hc
+    exact (mul_le_mul_of_nonneg_left hterm hk').trans_eq (by dsimp only [C]; ring)
+  have hS : c * (Z + s₀) + 2 * k * s₀ = d * Real.log r + b := by
+    dsimp only [s₀, d, b]; ring
+  have habs := hKL A B hAB E hE hs₀ ht₀ N hN
+  change |_ - _| ≤ Real.exp (c * (Z + s₀) + 2 * k * s₀) *
+    ((K : ℝ) * t * ((2 * k * c) * (Z' + t₀)) * (1 + t) ^ k +
+      ((1 + t) ^ k - 1 + (L : ℝ) * t)) at habs
+  rw [hS] at habs
+  refine (habs.trans ?_).trans hε'.le
+  calc
+    _ ≤ Real.exp (d * Real.log r + b) *
+        ((K : ℝ) * t * (C * r ^ 2) * (1 + t) ^ k + ((1 + t) ^ k - 1 + (L : ℝ) * t)) := by
+      exact mul_le_mul_of_nonneg_left (add_le_add_left
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfit (mul_nonneg K.coe_nonneg ht))
+          (pow_nonneg (add_nonneg zero_le_one ht) _)) _) (Real.exp_pos _).le
+    _ ≤ B₀ * t * r ^ (d + 2) := diagonal_relative_majorant k hr ht ht' hC K.coe_nonneg L.coe_nonneg
+    _ ≤ B₀ * (2 / (H N : ℝ)) * r ^ (d + 2) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left htH hB₀)
+        (Real.rpow_nonneg (zero_le_one.trans hr) _)
+    _ = _ := by change B₀ * (2 / (H N : ℝ)) * r ^ (d + 2) =
+      2 * B₀ * (r ^ (d + 2) / (H N : ℝ)); ring
+
+/-- A common bound for the affine coefficients and the auxiliary
+modulus bounds the exceptional product by a fixed power. The exponent
+comes from the slopes and the ordered pairs of forms. -/
+public theorem affine_exception_product_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) {W U : ℕ} (hU : 1 ≤ U) (hW : W ≤ U)
+    (hA : ∀ i, A i ≤ U) (hB : ∀ i, B i ≤ U) :
+    W * affineRootBadProduct Finset.univ A B ≤
+      U ^ (1 + Fintype.card ι + 2 * Fintype.card ι ^ 2) := by
+  let k := Fintype.card ι
+  have hslopes : (∏ i, A i) ≤ U ^ k := by
+    simpa only [Finset.prod_const, Finset.card_univ] using
+      (Finset.prod_le_prod (s := (Finset.univ : Finset ι))
+        (g := fun _ ↦ U) (fun i _ ↦ hA i))
+  have hdist (u : ι × ι) : Nat.dist (A u.1 * B u.2) (A u.2 * B u.1) ≤ U ^ 2 := by
+    rw [Nat.dist_eq_max_sub_min, pow_two]
+    exact (Nat.sub_le _ _).trans
+      (max_le (Nat.mul_le_mul (hA _) (hB _)) (Nat.mul_le_mul (hA _) (hB _)))
+  let D := (Finset.univ : Finset ι).offDiag
+  have hD : D.card ≤ k ^ 2 := by
+    simpa only [Fintype.card_prod, pow_two, k] using Finset.card_le_univ D
+  have hprod : (∏ u ∈ D, Nat.dist (A u.1 * B u.2) (A u.2 * B u.1)) ≤ U ^ (2 * k ^ 2) := by
+    calc
+      _ ≤ ∏ _u ∈ D, U ^ 2 := Finset.prod_le_prod fun u _ ↦ hdist u
+      _ = (U ^ 2) ^ D.card := Finset.prod_const _
+      _ ≤ (U ^ 2) ^ (k ^ 2) := pow_le_pow_right₀ (one_le_pow₀ hU) hD
+      _ = _ := (pow_mul _ _ _).symm
+  change W * ((∏ i, A i) * ∏ u ∈ D, Nat.dist (A u.1 * B u.2) (A u.2 * B u.1)) ≤ _
+  calc
+    _ ≤ U * (U ^ k * U ^ (2 * k ^ 2)) := Nat.mul_le_mul hW (Nat.mul_le_mul hslopes hprod)
+    _ = _ := by
+      rw [← pow_add, ← pow_succ']
+      congr 1
+      dsimp only [k]
+      ac_rfl
+
+/-- A power bound for the coefficients in the sieve scale supplies the
+logarithmic exceptional-product hypothesis of the uniform convergence
+theorem. Zero products are excluded by the positivity and separation
+conditions at its use site. -/
+public theorem affine_exception_log_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) {W U R : ℕ} {η : ℝ}
+    (hU : 1 ≤ U) (hW : W ≤ U) (hA : ∀ i, A i ≤ U) (hB : ∀ i, B i ≤ U)
+    (hQ : W * affineRootBadProduct Finset.univ A B ≠ 0)
+    (hR : 0 < R) (hη : (U : ℝ) ≤ (R : ℝ) ^ η) :
+    Real.log (W * affineRootBadProduct Finset.univ A B : ℕ) ≤
+      ((1 + Fintype.card ι + 2 * Fintype.card ι ^ 2 : ℕ) : ℝ) * η * Real.log R := by
+  let d := 1 + Fintype.card ι + 2 * Fintype.card ι ^ 2
+  calc
+    _ ≤ Real.log ((U : ℝ) ^ d) := by
+      refine Real.log_le_log (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hQ)) ?_
+      rw [← Nat.cast_pow]
+      exact Nat.cast_le.mpr (affine_exception_product_le A B hU hW hA hB)
+    _ = (d : ℝ) * Real.log U := Real.log_pow _ _
+    _ ≤ (d : ℝ) * Real.log ((R : ℝ) ^ η) := mul_le_mul_of_nonneg_left
+      (Real.log_le_log (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hU)) hη) (Nat.cast_nonneg _)
+    _ = _ := by rw [Real.log_rpow (Nat.cast_pos.mpr hR), mul_assoc]
 
 end PseudoPrime.AnalyticNumberTheory.AGP
