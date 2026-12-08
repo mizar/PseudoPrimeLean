@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LarsenSubsetProduct
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveEulerBounds
-public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitConvolution
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveProfileMass
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitLimit
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
 import PseudoPrime.AnalyticNumberTheory.AGP.LarsenProgressions
@@ -601,6 +601,58 @@ public theorem larsen_prime_hit_margin_eventually {ι : Type*} [Fintype ι] [Dec
       simp only [hv, hp, ite_true, ite_false, mul_one, mul_zero]
   rw [he]
   exact hit_margin_of_moments V (ρ / 4) err ε _ _ _ M Vₘ hI hs' hm ht
+
+/-- Choose a fixed block size for which the weighted hit moment exceeds
+four times the total weight by a positive multiple of the common scale,
+up to the progression counting error. -/
+public theorem larsen_positive_hit_margin
+    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (b : ℕ)
+    {s ρ : ℝ} (hs : 2 ≤ s) (hρ : 0 < ρ) (hρ' : ρ < 1 / 9) :
+    ∃ n : ℕ, 0 < n ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ y : ℝ in Filter.atTop, ∀ (P S : Finset ℕ),
+      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) → (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+      let Y := larsenSieveLength s y
+      let D := ∏ p ∈ P, p
+      let R := ∏ p ∈ S, p
+      let Z := ⌊(Y : ℝ) ^ ρ⌋₊ + 1
+      ∀ (d : Fin n ↪ ℕ) {c : ℕ}, c < 2 * D →
+        (∀ i, d i ∣ D) → (∀ i, (2 * R * d i * c + 1).Coprime D) →
+        let A (i : Fin n) := 4 * R * D * d i
+        let B (i : Fin n) := 2 * R * d i * c + 1
+        let k := Fintype.card (Fin n)
+        let W := ∏ p ∈ (Finset.range (2 * k + 1)).filter Nat.Prime, p
+        let Q := (Finset.range (Z + 1)).filter Nat.Prime
+        let J := ∏ p ∈ Q, (1 + ∑ i, AnalyticNumberTheory.AGP.maynardEulerAlpha A B W p i) *
+          (1 - 1 / (p : ℝ)) ^ k
+        let V := ((Y : ℝ) / W) * (Real.log Z ^ k * J)
+        let U := AnalyticNumberTheory.AGP.maynardDivisorTuples
+          (AnalyticNumberTheory.AGP.maynardAffineInput A B W Z) Z
+        let w := AnalyticNumberTheory.AGP.tupleSieveWeight Finset.univ U
+          (fun i t ↦ A i * t + B i) (AnalyticNumberTheory.AGP.maynardAffineCoeff A B W Z)
+        let hits (t : ℕ) := (Finset.univ.filter
+          fun i : Fin n ↦ (AnalyticNumberTheory.AGP.larsenForm D R c (d i) t).Prime).card
+        ∃ v < W, (∀ i, (A i * v + B i).Coprime W) ∧
+          let T := (Finset.Ico Y (2 * Y)).filter (fun t ↦ t ≡ v [MOD W])
+          V * δ - (k + 4 : ℝ) * ((Y : ℝ) / Real.log Y ^ b) ≤
+            (∑ t ∈ T, w t * hits t) - 4 * ∑ t ∈ T, w t := by
+  obtain ⟨n₀, hn₀⟩ := Filter.eventually_atTop.mp
+    (AnalyticNumberTheory.AGP.maynard_profile_margin_eventually hρ)
+  let n := n₀ + 1
+  have hn : 0 < n := Nat.succ_pos _
+  let _ : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  obtain ⟨ε, δ, hε, hδ, h⟩ := hn₀ n (Nat.le_succ _)
+  obtain ⟨hI, hmargin⟩ := h (Fin n) (Fintype.card_fin n)
+  refine ⟨n, hn, δ, hδ, ?_⟩
+  filter_upwards [larsen_prime_hit_margin_eventually (ι := Fin n) hG b hs hρ hρ' hε hI]
+    with y hy
+  intro P S hP hS Y D R Z d c hc hd hcop A B k W Q J V U w hits
+  obtain ⟨v, hv, hv', h⟩ := hy P S hP hS d hc hd hcop
+  refine ⟨v, hv, hv', ?_⟩
+  have hAB (i : Fin n) : (A i).Coprime (B i) :=
+    AnalyticNumberTheory.AGP.larsen_form_coprime (hcop i)
+  have hJ : 0 ≤ J := larsen_euler_nonneg A B W Q (fun _ h ↦ (Finset.mem_filter.mp h).2) hAB
+  have hV : 0 ≤ V := mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    (mul_nonneg (pow_nonneg (Real.log_natCast_nonneg _) _) hJ)
+  exact (sub_le_sub_right (mul_le_mul_of_nonneg_left hmargin hV) _).trans h
 
 /-- The remaining sieve input for the GRH short-interval construction.
 At every fixed sieve exponent `s ≥ 2`, a common block size and positive
