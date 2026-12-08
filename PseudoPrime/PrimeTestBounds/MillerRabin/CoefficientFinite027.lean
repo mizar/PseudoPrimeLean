@@ -14,6 +14,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseErrors
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027SignedPrefix
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027TailFloor
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrtBound
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalMangoldtIntervalRH
 import PseudoPrime.Analysis.GammaExpRationalBounds
 import PseudoPrime.Analysis.LogTaylorBounds
@@ -128,31 +129,6 @@ public theorem finite027_log_band {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 3
     ⟨finite027_log_first.trans (Real.log_le_log hmin hm),
       (Real.log_le_log hX hM).trans finite027_log_final.2⟩
 
-private theorem finite027_fixedpoint_cross {q w b c d : ℕ} (hq : 0 < q) (hc : 0 < c) (hd : 0 < d)
-    (hcheck : d ^ 2 * (b * q - w) ^ 2 ≤ c ^ 2 * b * q ^ 2) :
-    (b : ℝ) - ((c : ℝ) / d) * Real.sqrt b ≤ (w : ℝ) / q := by
-  have hqr : (0 : ℝ) < q := Nat.cast_pos.mpr hq
-  have hcr : (0 : ℝ) < c := Nat.cast_pos.mpr hc
-  have hdr : (0 : ℝ) < d := Nat.cast_pos.mpr hd
-  by_cases hw : b * q ≤ w
-  · have hw' : (b : ℝ) * q ≤ w := by exact_mod_cast hw
-    have h := (le_div_iff₀ hqr).mpr hw'
-    exact (sub_le_self _ (mul_nonneg (div_nonneg hcr.le hdr.le) (Real.sqrt_nonneg _))).trans h
-  have hw' : w ≤ b * q := (lt_of_not_ge hw).le
-  have hs : (d : ℝ) ^ 2 * ((b : ℝ) * q - w) ^ 2 ≤ (c : ℝ) ^ 2 * (b : ℝ) * (q : ℝ) ^ 2 := by
-    have hcast := (Nat.cast_le (α := ℝ)).mpr hcheck
-    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_sub hw'] using hcast
-  have hr : (d : ℝ) * ((b : ℝ) * q - w) / ((c : ℝ) * q) ≤ Real.sqrt b := by
-    apply Real.le_sqrt_of_sq_le
-    rw [div_pow]
-    exact (div_le_iff₀ (pow_pos (mul_pos hcr hqr) 2)).mpr (by nlinarith only [hs])
-  have h := (div_le_iff₀ (mul_pos hcr hqr)).mp hr
-  have hscaled : (b : ℝ) * q - w ≤ (c * Real.sqrt b * q) / d :=
-    (le_div_iff₀ hdr).mpr (by nlinarith only [h])
-  apply (le_div_iff₀ hqr).mpr
-  rw [sub_mul, div_mul_eq_mul_div, div_mul_eq_mul_div]
-  linarith only [hscaled]
-
 /-- A grid of certified fixed-point lower bounds for psi supplies the one-sided
 estimate needed at the witness cutoff. Each cell uses psi at its left endpoint
 and the integer crossing check at its right endpoint, truncated at 24300000000. -/
@@ -195,7 +171,8 @@ public theorem finite027_psi_of_grid {L : ℝ} {q : ℕ} {w : ℕ → ℕ}
     exact (Nat.lt_floor_add_one X).le.trans (by exact_mod_cast hd)
   obtain ⟨hw, hc⟩ := hgrid a hleft har (Nat.mul_mod_left _ _)
   have hcross : (b : ℝ) - (4 / 5) * Real.sqrt b ≤ (w a : ℝ) / q :=
-    finite027_fixedpoint_cross (c := 4) (d := 5) hq (by decide) (by decide) hc
+    AnalyticNumberTheory.Arithmetic.sqrt_deficit_le_of_ticks (c := 4) (d := 5)
+      hq (by decide) (by decide) hc
   have hb : (b : ℝ) ≤ 2 * X := by
     have hb' : (b : ℝ) ≤ (a : ℝ) + 4096 := by exact_mod_cast min_le_left (a + 4096) 24300000000
     linarith only [ha, hmin, hb']
@@ -212,7 +189,8 @@ private theorem finite027_psi_on_wide_cell {x : ℝ} {a b q w : ℕ} (hx : (4063
     (hψ : (w : ℝ) / q ≤ Chebyshev.psi a) (hc : 36 * (b * q - w) ^ 2 ≤ 49 * b * q ^ 2) :
     x - 1.17 * Real.sqrt x ≤ Chebyshev.psi x := by
   have hcross : (b : ℝ) - (7 / 6) * Real.sqrt b ≤ (w : ℝ) / q :=
-    finite027_fixedpoint_cross (c := 7) (d := 6) hq (by decide) (by decide) hc
+    AnalyticNumberTheory.Arithmetic.sqrt_deficit_le_of_ticks (c := 7) (d := 6)
+      hq (by decide) (by decide) hc
   have hx₀ : 0 ≤ x := (by norm_num only : (0 : ℝ) ≤ 406340450883 / 25).trans hx
   have hb' : (b : ℝ) ≤ 1.001 * x := by linarith only [hb, hx]
   have hs : (7 / 6 : ℝ) * Real.sqrt b ≤ 1.17 * Real.sqrt x := by
