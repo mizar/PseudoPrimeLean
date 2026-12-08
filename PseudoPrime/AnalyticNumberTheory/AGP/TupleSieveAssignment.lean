@@ -244,6 +244,43 @@ public theorem maynard_input_of_assignment {ι : Type*} [Fintype ι]
       (Finset.mem_range.mp hu) (Finset.mem_range.mp hv) hru (sieve_root_index_spec hrv).2
     exact hu_eq.symm ▸ hrv
 
+/-- Recover one eligible coordinate assignment from an input tuple of
+specified squarefree product, with the tuple itself recovered by multiplication. -/
+public theorem maynard_input_assignment {ι : Type*} [Fintype ι]
+    {A B s : ι → ℕ} {W R n : ℕ} (hs : s ∈ maynardAffineInput A B W R)
+    (hn : Squarefree n) (hsn : (∏ i, s i) = n) :
+    ∃ a : ↥n.primeFactors → ι,
+      (∀ p, a p ∈ sievePrimeChoices Finset.univ A B p.val) ∧ primeAssignmentTuple a = s := by
+  classical
+  have hP : ∀ p ∈ n.primeFactors, p.Prime := fun _ h ↦ (Nat.mem_primeFactors.mp h).1
+  have hss : Squarefree (∏ i, s i) := hsn ▸ hn
+  have h0 (i : ι) := Finset.prod_ne_zero_iff.mp hss.ne_zero i (Finset.mem_univ i)
+  have hrs (p : ↥n.primeFactors) : ∃ i, p.val ∈ (s i).primeFactors := by
+    have h := (congrArg (fun m : ℕ ↦ p.val ∣ m) hsn).mpr
+      (Nat.mem_primeFactors.mp p.property).2.1
+    obtain ⟨i, _, hi⟩ := ((hP p p.property).prime.dvd_finsetProd_iff _).mp h
+    exact ⟨i, Nat.mem_primeFactors.mpr ⟨hP p p.property, hi, h0 i⟩⟩
+  let a (p : ↥n.primeFactors) := (hrs p).choose
+  have hass (i : ι) : Squarefree (primeAssignmentTuple a i) :=
+    hn.squarefree_of_dvd (by
+      have h := Finset.dvd_prod_of_mem (primeAssignmentTuple a) (Finset.mem_univ i)
+      rw [prime_assignment_prod a, Nat.prod_primeFactors_of_squarefree hn] at h
+      exact h)
+  refine ⟨a, (fun p ↦ maynard_input_prime_choice hs (hrs p).choose_spec), ?_⟩
+  funext i
+  rw [← Nat.prod_primeFactors_of_squarefree (hass i),
+    ← Nat.prod_primeFactors_of_squarefree
+      (hss.squarefree_of_dvd (Finset.dvd_prod_of_mem s (Finset.mem_univ i)))]
+  congr 1
+  ext p
+  rw [prime_assignment_mem_factors a hP]
+  refine ⟨fun ⟨hp', hi⟩ ↦ hi ▸ (hrs ⟨p, hp'⟩).choose_spec, fun hi ↦ ?_⟩
+  have hp' : p ∈ n.primeFactors := hsn ▸ Nat.primeFactors_mono
+    (Finset.dvd_prod_of_mem s (Finset.mem_univ i)) hss.ne_zero hi
+  refine ⟨hp', Option.some.inj ?_⟩
+  exact (tuple_prime_coordinate_eq hss (hrs ⟨p, hp'⟩).choose_spec).symm.trans
+    (tuple_prime_coordinate_eq hss hi)
+
 /-- The set of tuples of a given admissible product is enumerated by the
 independent eligible choices for each prime of the product. This is the
 finite reindexing that turns a fibre of the moment into an assignment sum. -/
@@ -268,34 +305,8 @@ public theorem sum_maynard_product_fibre {ι : Type*} [Fintype ι]
     obtain ⟨_, h'⟩ := (prime_assignment_mem_factors b hP).mp h
     exact h'.symm
   · obtain ⟨hs, hsn⟩ := Finset.mem_filter.mp hs
-    have hss : Squarefree (∏ i, s i) := hsn ▸ hn
-    have h0 (i : ι) := Finset.prod_ne_zero_iff.mp hss.ne_zero i (Finset.mem_univ i)
-    have hrs (p : ↥n.primeFactors) : ∃ i, p.val ∈ (s i).primeFactors := by
-      have h := (congrArg (fun m : ℕ ↦ p.val ∣ m) hsn).mpr
-        (Nat.mem_primeFactors.mp p.property).2.1
-      obtain ⟨i, _, hi⟩ := ((hP p p.property).prime.dvd_finsetProd_iff _).mp h
-      exact ⟨i, Nat.mem_primeFactors.mpr ⟨hP p p.property, hi, h0 i⟩⟩
-    let a (p : ↥n.primeFactors) := (hrs p).choose
-    have hass (i : ι) : Squarefree (primeAssignmentTuple a i) :=
-      hn.squarefree_of_dvd (by
-        have h := Finset.dvd_prod_of_mem (primeAssignmentTuple a) (Finset.mem_univ i)
-        rw [prime_assignment_prod a, Nat.prod_primeFactors_of_squarefree hn] at h
-        exact h)
-    refine ⟨a, Fintype.mem_piFinset.mpr (fun p ↦ maynard_input_prime_choice hs
-      (hrs p).choose_spec), ?_⟩
-    funext i
-    rw [← Nat.prod_primeFactors_of_squarefree (hass i),
-      ← Nat.prod_primeFactors_of_squarefree
-        (hss.squarefree_of_dvd (Finset.dvd_prod_of_mem s (Finset.mem_univ i)))]
-    congr 1
-    ext p
-    rw [prime_assignment_mem_factors a hP]
-    refine ⟨fun ⟨hp', hi⟩ ↦ hi ▸ (hrs ⟨p, hp'⟩).choose_spec, fun hi ↦ ?_⟩
-    have hp' : p ∈ n.primeFactors := hsn ▸ Nat.primeFactors_mono
-      (Finset.dvd_prod_of_mem s (Finset.mem_univ i)) hss.ne_zero hi
-    refine ⟨hp', Option.some.inj ?_⟩
-    exact (tuple_prime_coordinate_eq hss (hrs ⟨p, hp'⟩).choose_spec).symm.trans
-      (tuple_prime_coordinate_eq hss hi)
+    obtain ⟨a, ha, h⟩ := maynard_input_assignment hs hn hsn
+    exact ⟨a, Fintype.mem_piFinset.mpr ha, h⟩
 
 /-- The local sum for two input tuples. For two assigned coordinates this
 is the factor on their fixed-support fibre. The remaining cases record
