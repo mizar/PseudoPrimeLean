@@ -1503,4 +1503,143 @@ public theorem prime_root_cost_sum_le {R H : ℕ} (hR : 1 < R) (hH : 0 < H)
     _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀
       (div_nonneg hHlog hlog.le) hnorm _) zero_le_two
 
+/-- The deterministic root selector depends only on the parameter
+modulo the tested prime. The set of vanishing affine forms is unchanged. -/
+private theorem affine_root_index_eq_of_mod {ι : Type*} (I : Finset ι) (A B : ι → ℕ)
+    {p r s : ℕ} (h : r ≡ s [MOD p]) :
+    sieveRootIndex I (fun k t ↦ A k * t + B k) p r =
+      sieveRootIndex I (fun k t ↦ A k * t + B k) p s := by
+  classical
+  have he : (fun k ↦ k ∈ I ∧ p ∣ A k * r + B k) =
+      (fun k ↦ k ∈ I ∧ p ∣ A k * s + B k) := by
+    funext k
+    apply propext
+    have h' := (h.mul_left (A k)).add_right (B k)
+    exact and_congr_right fun _ ↦
+      ⟨fun hr ↦ Nat.modEq_zero_iff_dvd.mp (h'.symm.trans (Nat.modEq_zero_iff_dvd.mpr hr)),
+        fun hs ↦ Nat.modEq_zero_iff_dvd.mp (h'.trans (Nat.modEq_zero_iff_dvd.mpr hs))⟩
+  unfold sieveRootIndex
+  convert congrArg (fun f : ι → Prop ↦ if h : ∃ k, f k then some h.choose else none) he using 1 <;>
+    congr 1
+
+/-- A tested prime that already divides the initial modulus has no
+compatible root on a residue avoiding that prime. -/
+private theorem affine_factor_root_none_of_dvd {A B W v p : ℕ}
+    (hp : p.Prime) (hW : p ∣ W) (hv : (A * v + B).Coprime W) :
+    affineFactorRoot A B W v p = none := by
+  classical
+  refine dite_eq_right ?_
+  rintro ⟨r, hr, hdiv⟩
+  have h := ((hr.of_dvd hW).mul_left A).add_right B
+  exact (hp.coprime_iff_not_dvd.mp ((hv.of_dvd_right hW).symm))
+    (Nat.modEq_zero_iff_dvd.mp (h.symm.trans (Nat.modEq_zero_iff_dvd.mpr hdiv)))
+
+/-- Each specified prime factor costs at most the ordinary Euler scale
+times the fixed-root logarithmic saving. The initial modulus contains
+all primes through twice the dimension, and its chosen residue
+avoids those primes in every form. -/
+public theorem maynard_factor_main_euler_le {ι : Type*} [Fintype ι] :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ R : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ) (W v Y : ℕ), (∀ k, (A k).Coprime (B k)) →
+        (∀ k, (A k * v + B k).Coprime W) →
+        (∀ p, p.Prime → p ≤ 2 * Fintype.card ι → p ∣ W) →
+        ∀ (j : ι) {p : ℕ}, p.Prime → p ≤ R →
+        let P := (Finset.range (R + 1)).filter Nat.Prime
+        let J := ∏ q ∈ P, (1 + ∑ k, maynardEulerAlpha A B W q k) *
+          (1 - 1 / (q : ℝ)) ^ Fintype.card ι
+        let S := maynardAffineInput A B W R
+        let D := maynardDivisorTuples S R
+        let c := maynardAffineCoeff A B W R
+        |dyadicTupleFactorMain D A B c W v Y j p| ≤
+          C * ((Real.log p / Real.log R) ^ 2 / (p : ℝ)) *
+            (((Y : ℝ) / W) * (Real.log R ^ Fintype.card ι * J)) := by
+  classical
+  obtain ⟨C, hC, hroot⟩ := maynard_root_main_euler_le (ι := ι)
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [hroot, Filter.eventually_gt_atTop (1 : ℕ)] with R hroot hR
+  intro A B W v Y hAB hv hsmall j p hp hpR P J S D c
+  have hJ : 0 ≤ J := Finset.prod_nonneg fun q hq ↦ by
+    have hprime := (Finset.mem_filter.mp hq).2
+    exact mul_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun k _ ↦
+      (maynard_euler_alpha_bounds A B W hprime hAB k).1))
+      (pow_nonneg (sub_nonneg.mpr (div_le_one_of_le₀ (Nat.one_le_cast.mpr hprime.one_le)
+        (Nat.cast_nonneg _))) _)
+  have hpos : 0 ≤ C * ((Real.log p / Real.log R) ^ 2 / (p : ℝ)) *
+      (((Y : ℝ) / W) * (Real.log R ^ Fintype.card ι * J)) :=
+    mul_nonneg (mul_nonneg hC (div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)))
+      (mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+        (mul_nonneg (pow_nonneg (Real.log_natCast_nonneg _) _) hJ))
+  by_cases hpW : p ∣ W
+  · rw [dyadicTupleFactorMain, affine_factor_root_none_of_dvd hp hpW (hv j), Option.elim_none,
+      abs_zero]
+    exact hpos
+  have hWp : W.Coprime p := (hp.coprime_iff_not_dvd.mpr hpW).symm
+  have hlarge : 2 * Fintype.card ι < p := lt_of_not_ge (fun h ↦ hpW (hsmall _ hp h))
+  by_cases h : ∃ t : ℕ, t ≡ v [MOD W] ∧ p ∣ A j * t + B j
+  · let r := h.choose
+    have hr : affineFactorRoot (A j) (B j) W v p = some r := dite_eq_left h
+    obtain ⟨i, _, hi, hik⟩ := sieve_root_index_exists (I := Finset.univ)
+      (L := fun k u ↦ A k * u + B k) (r := r) (p := p)
+      ⟨j, Finset.mem_univ j, h.choose_spec.2⟩
+    let U := sievePrimeChoices Finset.univ A B p
+    have hU : i ∈ U := Finset.mem_filter.mpr ⟨Finset.mem_univ _, r % p,
+      Finset.mem_range.mpr (Nat.mod_lt _ hp.pos),
+      (affine_root_index_eq_of_mod Finset.univ A B (Nat.mod_modEq r p)).trans hik⟩
+    have hcard : U.card ≤ Fintype.card ι := Finset.card_le_univ _
+    have hsize : 2 * U.card < p := (Nat.mul_le_mul_left 2 hcard).trans_lt hlarge
+    rw [maynard_factor_main_eq_root A B W v R Y j hp hWp hlarge hAB hR hr hik hi]
+    exact hroot A B W r Y p hAB hp.one_le hpR U hU hsize
+  · have hr : affineFactorRoot (A j) (B j) W v p = none := dite_eq_right h
+    rw [dyadicTupleFactorMain, hr, Option.elim_none, abs_zero]
+    exact hpos
+
+/-- Sum the small-factor main terms over all tested primes and forms.
+For primes through `R^ε` the loss is at most a constant times
+`ε²` of the common scale. The constant depends only on the dimension. -/
+public theorem maynard_factor_main_sum_le {ι : Type*} [Fintype ι] :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ R : ℕ in Filter.atTop,
+      ∀ (A B : ι → ℕ) (W v Y : ℕ), (∀ k, (A k).Coprime (B k)) →
+        (∀ k, (A k * v + B k).Coprime W) →
+        (∀ p, p.Prime → p ≤ 2 * Fintype.card ι → p ∣ W) →
+        ∀ {H : ℕ} {ε : ℝ}, 0 < H → H ≤ R → (H : ℝ) ≤ (R : ℝ) ^ ε →
+        ∀ Q : Finset ℕ, (∀ p ∈ Q, p.Prime ∧ p ≤ H) →
+        let P := (Finset.range (R + 1)).filter Nat.Prime
+        let J := ∏ q ∈ P, (1 + ∑ k, maynardEulerAlpha A B W q k) *
+          (1 - 1 / (q : ℝ)) ^ Fintype.card ι
+        let S := maynardAffineInput A B W R
+        let D := maynardDivisorTuples S R
+        let c := maynardAffineCoeff A B W R
+        (∑ j : ι, ∑ p ∈ Q, dyadicTupleFactorMain D A B c W v Y j p) ≤
+          C * ε ^ 2 * (((Y : ℝ) / W) * (Real.log R ^ Fintype.card ι * J)) := by
+  obtain ⟨C, hC, hbound⟩ := maynard_factor_main_euler_le (ι := ι)
+  let k : ℝ := Fintype.card ι
+  have hk : 0 ≤ k := Nat.cast_nonneg _
+  refine ⟨k * C * 2, mul_nonneg (mul_nonneg hk hC) zero_le_two, ?_⟩
+  filter_upwards [hbound, Filter.eventually_gt_atTop (1 : ℕ)] with R hbound hR
+  intro A B W v Y hAB hv hsmall H ε hH hHR hcut Q hQ P J S D c
+  let V := ((Y : ℝ) / W) * (Real.log R ^ Fintype.card ι * J)
+  let a (p : ℕ) := (Real.log p / Real.log R) ^ 2 / (p : ℝ)
+  have hJ : 0 ≤ J := Finset.prod_nonneg fun q hq ↦ by
+    have hprime := (Finset.mem_filter.mp hq).2
+    exact mul_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun j _ ↦
+      (maynard_euler_alpha_bounds A B W hprime hAB j).1))
+      (pow_nonneg (sub_nonneg.mpr (div_le_one_of_le₀ (Nat.one_le_cast.mpr hprime.one_le)
+        (Nat.cast_nonneg _))) _)
+  have hV : 0 ≤ V := mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    (mul_nonneg (pow_nonneg (Real.log_natCast_nonneg _) _) hJ)
+  have hs : (∑ p ∈ Q, a p) ≤ 2 * ε ^ 2 := prime_root_cost_sum_le hR hH hcut Q hQ
+  calc
+    _ ≤ ∑ _j : ι, ∑ p ∈ Q, C * a p * V := by
+      refine Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun p h ↦ ?_
+      exact (le_abs_self _).trans (hbound A B W v Y hAB hv hsmall j (hQ p h).1
+        ((hQ p h).2.trans hHR))
+    _ = k * (C * (∑ p ∈ Q, a p) * V) := by
+      have he : (∑ p ∈ Q, C * a p * V) = C * (∑ p ∈ Q, a p) * V := by
+        rw [Finset.mul_sum, Finset.sum_mul]
+      rw [he, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+    _ ≤ k * (C * (2 * ε ^ 2) * V) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hs hC) hV) hk
+    _ = _ := by ring
+
 end PseudoPrime.AnalyticNumberTheory.AGP

@@ -641,7 +641,7 @@ public theorem maynard_factor_main_two_lifts {ι : Type*} [Fintype ι] [Decidabl
 
 /-- Inserting the prime at one coordinate multiplies the total product
 by that prime. The identity also detects lifts beyond the product cutoff. -/
-private theorem sieve_insert_prod {ι : Type*} [Fintype ι] (p : ℕ) (u : ι → ℕ) (j : ι) :
+public theorem sieve_insert_prod {ι : Type*} [Fintype ι] (p : ℕ) (u : ι → ℕ) (j : ι) :
     (by classical exact ∏ k, (if k = j then p * u k else u k : ℕ)) = p * ∏ k, u k := by
   classical
   let r (k : ι) := if k = j then p * u k else u k

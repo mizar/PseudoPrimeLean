@@ -449,4 +449,188 @@ public theorem maynard_root_main_abs_le {ι : Type*} [Fintype ι] [DecidableEq �
     (mul_nonneg (mul_nonneg (by norm_num only) C.coe_nonneg) hl) fun r hr ↦ ?_
   exact hC hR hp hpR r (maynard_seed_coord_bounds hr) U hi hsize
 
+private theorem marked_divisor_tests {ι : Type*} [Fintype ι]
+    {A B d r : ι → ℕ} {W R p : ℕ} (hp : p.Prime)
+    (hd : d ∈ maynardAffineInput A B (W * p) R)
+    (j : ι) :
+    (by classical
+        exact (∀ k, d k ∣ (if k = j then p * r k else r k))) ↔ (∀ k, d k ∣ r k) := by
+  classical
+  constructor
+  · intro h k
+    by_cases hk : k = j
+    · have hc := hp.coprime_iff_not_dvd.mpr (maynard_refined_input_no_prime hp hd k)
+      exact hc.symm.dvd_mul_left.mp (by simpa only [hk, ite_true] using h k)
+    · simpa only [ite_eq_right hk] using h k
+  · intro h k
+    by_cases hk : k = j
+    · simpa only [ite_eq_left hk] using (h k).trans (dvd_mul_left (r k) p)
+    · simpa only [ite_eq_right hk] using h k
+
+private theorem two_marked_divisor_tests {ι : Type*} [Fintype ι]
+    {A B d r : ι → ℕ} {W R p : ℕ} (hp : p.Prime)
+    (hr : r ∈ maynardAffineInput A B (W * p) R) (i j : ι) :
+    (by classical
+        exact (∀ k, (if k = i then p * d k else d k) ∣
+          (if k = j then p * r k else r k))) ↔ i = j ∧ (∀ k, d k ∣ r k) := by
+  classical
+  constructor
+  · intro h
+    have he : i = j := by
+      by_contra hne
+      have h' : p * d i ∣ r i := by
+        simpa only [ite_true, ite_eq_right hne, ite_eq_left rfl] using h i
+      exact (maynard_refined_input_no_prime hp hr i) ((dvd_mul_right p (d i)).trans h')
+    subst j
+    refine ⟨rfl, fun k ↦ ?_⟩
+    by_cases hk : k = i
+    · apply Nat.dvd_of_mul_dvd_mul_left hp.pos
+      simpa only [ite_eq_left hk] using h k
+    · simpa only [ite_eq_right hk] using h k
+  · rintro ⟨rfl, h⟩ k
+    by_cases hk : k = i
+    · simpa only [ite_eq_left hk] using Nat.mul_dvd_mul_left p (h k)
+    · simpa only [ite_eq_right hk] using h k
+
+/-- The two compatible divisor coefficients combine to the coefficient
+of the fixed-root profile on the refined modulus. The inserted divisor
+contributes its Möbius factor `-p` only at the fixed root. -/
+public theorem maynard_root_coeff_eq {ι : Type*} [Fintype ι]
+    {A B d : ι → ℕ} {W R p : ℕ} {i : ι} (hp : p.Prime) (hWp : W.Coprime p)
+    (hlarge : 2 * Fintype.card ι < p) (hAB : ∀ k, (A k).Coprime (B k))
+    (hR : 1 < R) (hd : d ∈ maynardAffineInput A B (W * p) R) :
+    (by
+      classical
+      exact maynardAffineCoeff A B W R d +
+        maynardAffineCoeff A B W R (fun k ↦ if k = i then p * d k else d k) =
+      maynardTupleCoeff (maynardAffineInput A B (W * p) R)
+        (affineSieveRootCount Finset.univ A B)
+        (maynardRootSample R p (sievePrimeChoices Finset.univ A B p) i) d) := by
+  classical
+  let S := maynardAffineInput A B W R
+  let E := maynardAffineInput A B (W * p) R
+  let U := sievePrimeChoices Finset.univ A B p
+  let ω := affineSieveRootCount Finset.univ A B
+  let L (r : ι → ℕ) := (sieveLocalDenom ω (∏ k, r k) : ℝ)
+  let y := maynardLogSample (ι := ι) R
+  let ins (j : ι) (r : ι → ℕ) (k : ι) := if k = j then p * r k else r k
+  let m (r : ι → ℕ) := ((ArithmeticFunction.moebius (∏ k, r k) : ℤ) : ℝ) * (∏ k, r k : ℕ)
+  let F (a r : ι → ℕ) : ℝ := if ∀ k, a k ∣ r k then y r / L r else 0
+  let G (r : ι → ℕ) := F d r - (p : ℝ) * F (ins i d) r
+  have hcop (r : ι → ℕ) (hr : r ∈ E) : p.Coprime (∏ k, r k) :=
+    Nat.coprime_prod_right_iff.mpr fun k _ ↦
+      hp.coprime_iff_not_dvd.mpr (maynard_refined_input_no_prime hp hr k)
+  have hm : m (ins i d) = -(p : ℝ) * m d := by
+    change ((ArithmeticFunction.moebius (∏ k, ins i d k) : ℤ) : ℝ) *
+      ((∏ k, ins i d k : ℕ) : ℝ) = _
+    rw [sieve_insert_prod p d i,
+      ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime (hcop d hd),
+      ArithmeticFunction.moebius_apply_prime hp, Int.cast_mul, Int.cast_neg, Int.cast_one,
+      Nat.cast_mul]
+    simp only [m]
+    ring
+  have hω : ω p ≤ p := by
+    have h := affine_sieve_root_count_le Finset.univ A B hp (fun k _ ↦ hAB k)
+    rw [Finset.card_univ] at h
+    exact h.trans ((Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans hlarge.le)
+  have hU : U.card = ω p := sieve_prime_choices_card Finset.univ A B hp (fun k _ ↦ hAB k)
+  have hL (r : ι → ℕ) (hr : r ∈ E) (j : ι) :
+      L (ins j r) = ((p : ℝ) - U.card) * L r := by
+    change (sieveLocalDenom ω (∏ k, ins j r k) : ℝ) = _
+    rw [sieve_insert_prod p r j, sieve_local_denom_mul ω (hcop r hr), Nat.cast_mul, hU]
+    have hsingle : sieveLocalDenom ω p = p - ω p := by
+      rw [sieveLocalDenom, hp.primeFactors, Finset.prod_singleton]
+    rw [hsingle, Nat.cast_sub hω]
+  have hG (r : ι → ℕ) (hr : r ∈ E) :
+      G r = if ∀ k, d k ∣ r k then y r / L r else 0 := by
+    have hh : ¬ ∀ k, ins i d k ∣ r k := fun h ↦
+      maynard_refined_input_no_prime hp hr i
+        ((dvd_mul_right p (d i)).trans (by simpa only [ins, ite_eq_left rfl] using h i))
+    simp only [G, F, ite_eq_right hh, mul_zero, sub_zero]
+  have hGi (r : ι → ℕ) (hr : r ∈ E) (j : ι) :
+      G (ins j r) = if ∀ k, d k ∣ r k then
+        ((if j = i then 1 - (p : ℝ) else 1) / ((p : ℝ) - U.card)) * y (ins j r) / L r
+        else 0 := by
+    have h₁ : (∀ k, d k ∣ ins j r k) ↔ ∀ k, d k ∣ r k := marked_divisor_tests hp hd j
+    have h₂ : (∀ k, ins i d k ∣ ins j r k) ↔ i = j ∧ (∀ k, d k ∣ r k) :=
+      two_marked_divisor_tests hp hr i j
+    simp only [G, F, h₁, h₂, hL r hr j]
+    by_cases h : ∀ k, d k ∣ r k
+    · by_cases hij : i = j
+      · rw [ite_eq_left h, ite_eq_left h, ite_eq_left ⟨hij, h⟩, ite_eq_left hij.symm]
+        simp only [div_eq_mul_inv, mul_inv_rev]
+        ring
+      · rw [ite_eq_left h, ite_eq_left h, ite_eq_right (fun hh ↦ hij hh.1),
+          ite_eq_right (Ne.symm hij), mul_zero, sub_zero]
+        simp only [div_eq_mul_inv, mul_inv_rev]
+        ring
+    · rw [ite_eq_right h, ite_eq_right h, ite_eq_right (fun hh ↦ h hh.2), mul_zero, sub_zero]
+  have hcoeff (a : ι → ℕ) : maynardAffineCoeff A B W R a = m a * ∑ r ∈ S, F a r := by
+    rw [maynardAffineCoeff, maynardTupleCoeff, Finset.sum_filter]
+    rfl
+  have hsplit (r : ι → ℕ) (hr : r ∈ E) :
+      (if p * (∏ k, r k) ≤ R then ∑ j ∈ U, G (ins j r) else 0) =
+        ∑ j ∈ U, G (ins j r) := by
+    by_cases h : p * (∏ k, r k) ≤ R
+    · rw [ite_eq_left h]
+    · rw [ite_eq_right h]
+      refine (Finset.sum_eq_zero fun j _ ↦ ?_).symm
+      have hpos (k : ι) : 0 < ins j r k := by
+        have hh := (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp (Finset.mem_filter.mp hr).1 k)).1
+        by_cases hk : k = j
+        · simpa only [ins, ite_eq_left hk] using Nat.mul_pos hp.pos hh
+        · simpa only [ins, ite_eq_right hk] using (show 0 < r k from hh)
+      have hcut : R ≤ ∏ k, ins j r k := by
+        rw [sieve_insert_prod p r j]
+        exact (lt_of_not_ge h).le
+      have hz : y (ins j r) = 0 := maynard_profile_eq_zero_of_prod hR hpos hcut
+      simp only [hGi r hr j, hz, mul_zero, zero_div, ite_self]
+  change maynardAffineCoeff A B W R d + maynardAffineCoeff A B W R (ins i d) =
+    maynardTupleCoeff E ω (maynardRootSample R p U i) d
+  rw [hcoeff, hcoeff, hm, maynardTupleCoeff, Finset.sum_filter]
+  have halg :
+      m d * (∑ r ∈ S, F d r) + (-(p : ℝ) * m d) * (∑ r ∈ S, F (ins i d) r) =
+        m d * ∑ r ∈ S, G r := by
+    simp only [G, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    ring
+  rw [halg, maynard_seed_erase_sum A B W R hp hWp hlarge hAB G]
+  apply congrArg (m d * ·)
+  refine Finset.sum_congr rfl fun r hr ↦ ?_
+  change G r + (if p * (∏ k, r k) ≤ R then ∑ j ∈ U, G (ins j r) else 0) = _
+  rw [hsplit r hr, hG r hr]
+  by_cases h : ∀ k, d k ∣ r k
+  · simp only [ite_eq_left h, hGi r hr, maynardRootSample, add_div, Finset.sum_div, y, ins, L]
+  · simp only [ite_eq_right h, hGi r hr, Finset.sum_const_zero, add_zero]
+
+/-- The small-factor main term at a compatible residue is exactly the
+quadratic main term of the fixed-root profile. This identifies the
+qualitative reindexing with the profile that exhibits local cancellation. -/
+public theorem maynard_factor_main_eq_root {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W v R Y : ℕ) (j : ι) {p r : ℕ} {i : ι} (hp : p.Prime)
+    (hWp : W.Coprime p) (hlarge : 2 * Fintype.card ι < p) (hAB : ∀ k, (A k).Coprime (B k))
+    (hR : 1 < R)
+    (hr : affineFactorRoot (A j) (B j) W v p = some r)
+    (hroot : sieveRootIndex Finset.univ (fun k u ↦ A k * u + B k) p r = some i)
+    (hi : p ∣ A i * r + B i) :
+    let S := maynardAffineInput A B W R
+    let E := maynardAffineInput A B (W * p) R
+    let D := maynardDivisorTuples E R
+    let c : (ι → ℕ) → ℝ := by
+      classical
+      exact maynardTupleCoeff E (affineSieveRootCount Finset.univ A B)
+        (maynardRootSample R p (sievePrimeChoices Finset.univ A B p) i)
+    dyadicTupleFactorMain (maynardDivisorTuples S R) A B (maynardAffineCoeff A B W R) W v Y j p =
+      ∑ d ∈ D, ∑ e ∈ D, c d * c e *
+        ((tuplePairRoot Finset.univ A B d e (W * p) r).elim 0
+          (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ (W * p) d e)) := by
+  classical
+  intro S E D c
+  rw [maynard_factor_main_two_lifts A B W v R Y j hp hWp hr hroot hi,
+    show D = E from maynard_affine_divisors_eq A B (W * p) R]
+  refine Finset.sum_congr rfl fun d hd ↦ Finset.sum_congr rfl fun e he ↦ ?_
+  exact congrArg (fun x : ℝ ↦ x * ((tuplePairRoot Finset.univ A B d e (W * p) r).elim 0
+    (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ (W * p) d e)))
+    (congrArg₂ (· * ·) (maynard_root_coeff_eq hp hWp hlarge hAB hR hd (i := i))
+      (maynard_root_coeff_eq hp hWp hlarge hAB hR he (i := i)))
+
 end PseudoPrime.AnalyticNumberTheory.AGP

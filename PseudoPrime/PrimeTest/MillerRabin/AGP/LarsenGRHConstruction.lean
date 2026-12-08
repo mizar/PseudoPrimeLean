@@ -845,6 +845,72 @@ public theorem larsen_small_factor_moment_eventually {ι : Type*} [Fintype ι] (
     (fun u hu ↦ (AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hu).1)
   exact hmain.trans (add_le_add_right herr _)
 
+/-- The total weight at parameters with a tested small prime factor is
+bounded by a constant times the squared relative cutoff exponent and
+the common Larsen scale, plus the progression counting error. The
+constant is uniform in the auxiliary products and the chosen residue. -/
+public theorem larsen_small_factor_loss_eventually {ι : Type*} [Fintype ι] (b : ℕ)
+    {s ρ ε : ℝ} (hs : 2 ≤ s) (hρ : 0 < ρ) (hρ' : ρ < 1 / 9)
+    (hε : 0 ≤ ε) (hε' : ε ≤ 1) (hγ : ρ * ε ≤ 1 / 24) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ y : ℝ in Filter.atTop, ∀ (P S : Finset ℕ),
+      let Y := larsenSieveLength s y
+      let D := ∏ p ∈ P, p
+      let R := ∏ p ∈ S, p
+      let Z := ⌊(Y : ℝ) ^ ρ⌋₊ + 1
+      let z := ⌊(Y : ℝ) ^ (ρ * ε)⌋₊
+      let Q := (Finset.Icc 1 z).filter Nat.Prime
+      ∀ (d : ι ↪ ℕ) (c W v : ℕ),
+        (∀ i, (2 * R * d i * c + 1).Coprime D) → 0 < W → (W : ℝ) ≤ (Y : ℝ) ^ (1 / 24 : ℝ) →
+        let A (i : ι) := 4 * R * D * d i
+        let B (i : ι) := 2 * R * d i * c + 1
+        let k := Fintype.card ι
+        let PZ := (Finset.range (Z + 1)).filter Nat.Prime
+        let J := ∏ p ∈ PZ, (1 + ∑ i, AnalyticNumberTheory.AGP.maynardEulerAlpha A B W p i) *
+          (1 - 1 / (p : ℝ)) ^ k
+        let V := ((Y : ℝ) / W) * (Real.log Z ^ k * J)
+        let U := AnalyticNumberTheory.AGP.maynardDivisorTuples
+          (AnalyticNumberTheory.AGP.maynardAffineInput A B W Z) Z
+        let coeff := AnalyticNumberTheory.AGP.maynardAffineCoeff A B W Z
+        let L (i : ι) (t : ℕ) := A i * t + B i
+        let w := AnalyticNumberTheory.AGP.tupleSieveWeight Finset.univ U L coeff
+        let T := (Finset.Ico Y (2 * Y)).filter (fun t ↦ t ≡ v [MOD W])
+        (∀ i, (A i * v + B i).Coprime W) →
+        (∀ p, p.Prime → p ≤ 2 * k → p ∣ W) →
+        (∑ t ∈ T with ∃ i ∈ (Finset.univ : Finset ι), ∃ p ∈ Q, p ∣ L i t, w t) ≤
+          C * ε ^ 2 * V + (Y : ℝ) / Real.log Y ^ b := by
+  obtain ⟨C, hC, hmain⟩ := AnalyticNumberTheory.AGP.maynard_factor_main_sum_le (ι := ι)
+  refine ⟨C, hC, ?_⟩
+  have hZ := (Filter.tendsto_add_atTop_nat 1).comp (larsen_divisor_floor_tendsto hs hρ)
+  have hY : Filter.Tendsto (fun y : ℝ ↦ (larsenSieveLength s y : ℝ)) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_mono (fun _ ↦ Nat.le_ceil _)
+      (Real.tendsto_exp_atTop.comp (tendsto_rpow_atTop (zero_lt_two.trans_le hs)))
+  filter_upwards [hZ.eventually hmain, hY.eventually_ge_atTop 1,
+    larsen_small_factor_moment_eventually (ι := ι) b hs hρ hρ' hγ] with y hmain hY₁ hcount
+  intro P S Y D R Z z Q d c W v hcop hW hW' A B k PZ J V U coeff L w T hv hWsmall
+  have hAB (i : ι) : (A i).Coprime (B i) := AnalyticNumberTheory.AGP.larsen_form_coprime (hcop i)
+  have hY₀ : 0 ≤ (Y : ℝ) := Nat.cast_nonneg _
+  have hZ' : (Y : ℝ) ^ ρ ≤ (Z : ℝ) := by
+    change _ ≤ ((⌊(Y : ℝ) ^ ρ⌋₊ + 1 : ℕ) : ℝ)
+    rw [Nat.cast_add, Nat.cast_one]
+    exact (Nat.lt_floor_add_one _).le
+  have hz : 0 < z := Nat.le_floor (by
+    rw [Nat.cast_one]
+    exact Real.one_le_rpow hY₁ (mul_nonneg hρ.le hε))
+  have hz' : (z : ℝ) ≤ (Y : ℝ) ^ (ρ * ε) := Nat.floor_le (Real.rpow_nonneg hY₀ _)
+  have hzZ : z ≤ Z := Nat.cast_le.mp (hz'.trans
+    ((Real.rpow_le_rpow_of_exponent_le hY₁ (mul_le_of_le_one_right hρ.le hε')).trans hZ'))
+  have hzpow : (z : ℝ) ≤ (Z : ℝ) ^ ε := by
+    rw [Real.rpow_mul hY₀] at hz'
+    exact hz'.trans (Real.rpow_le_rpow (Real.rpow_nonneg hY₀ _) hZ' hε)
+  have hQ (p : ℕ) (hp : p ∈ Q) : p.Prime ∧ p ≤ z :=
+    ⟨(Finset.mem_filter.mp hp).2, (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).2⟩
+  have hm := hmain A B W v Y hAB hv hWsmall hz hzZ hzpow Q hQ
+  have hc := (hcount P S d c W v hcop hW hW').trans
+    (add_le_add hm (le_refl ((Y : ℝ) / Real.log Y ^ b)))
+  refine (AnalyticNumberTheory.AGP.tuple_small_factor_mass_le Finset.univ U L coeff T Q).trans ?_
+  simp only [T, Finset.filter_filter]
+  exact hc
+
 /-- The remaining sieve input for the GRH short-interval construction.
 At every fixed sieve exponent `s ≥ 2`, a common block size and positive
 density constant work eventually for every pair of auxiliary prime products.
