@@ -345,6 +345,24 @@ public theorem maynard_diagonal_weight_euler {ι : Type*} [Fintype ι] [Decidabl
         exact (Finset.card_le_card (Finset.filter_subset _ _)).trans_eq (Finset.card_range p)
       rw [Nat.cast_sub hω, maynard_euler_weight_on_input hr hp]
 
+/-- A product of the raw squarefree Euler weights is the finite
+convolution of the correction and harmonic coefficients on any prime
+exponent matrix. -/
+public theorem euler_matrix_convolution {ι κ : Type*}
+    [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    (v : κ → ι → ℕ) (x : κ → ℝ) (α : κ → ι → ℝ) :
+    let D (p : κ) := Fintype.piFinset (fun i ↦ Finset.range (v p i + 1))
+    (∏ p, squarefreeEulerWeight (α p) (v p)) =
+      ∑ e ∈ Fintype.piFinset D,
+        (∏ p, squarefreeEulerCorrection (x p) (α p) (e p)) *
+          ∏ p, ∏ i, (x p) ^ (v p i - e p i) := by
+  intro D
+  classical
+  simp only [← Finset.prod_mul_distrib]
+  rw [← Finset.prod_univ_sum D (fun p e ↦
+    squarefreeEulerCorrection (x p) (α p) e * ∏ i, (x p) ^ (v p i - e i))]
+  exact Finset.prod_congr rfl fun p _ ↦ (squarefree_euler_harmonic_conv _ _ (v p)).symm
+
 /-- Expand the concrete reciprocal diagonal denominator as a finite
 product convolution over the prime exponent matrix of the input.
 Each inner exponent can range only up to the corresponding input
@@ -360,15 +378,9 @@ public theorem maynard_diagonal_euler_conv {ι : Type*} [Fintype ι] [DecidableE
           squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) (e p)) *
           ∏ p : ↥P, ∏ i, (1 / (p.val : ℝ)) ^ (v p i - e p i) := by
   intro P v D
-  let C (p : ↥P) (e : ι → ℕ) :=
-    squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) e
-  let H (p : ↥P) (e : ι → ℕ) := ∏ i, (1 / (p.val : ℝ)) ^ (v p i - e i)
   rw [maynard_diagonal_weight_euler hr, ← Finset.prod_coe_sort]
-  change (∏ p : ↥P, squarefreeEulerWeight (maynardEulerAlpha A B W p.val) (v p)) =
-    ∑ e ∈ Fintype.piFinset D, (∏ p, C p (e p)) * ∏ p, H p (e p)
-  simp only [← Finset.prod_mul_distrib]
-  rw [← Finset.prod_univ_sum D (fun p e ↦ C p e * H p e)]
-  exact Finset.prod_congr rfl fun p _ ↦ (squarefree_euler_harmonic_conv _ _ (v p)).symm
+  exact euler_matrix_convolution v (fun p ↦ 1 / (p.val : ℝ))
+    (fun p ↦ maynardEulerAlpha A B W p.val)
 
 /-- At a prime above the cutoff which divides neither the initial modulus
 nor the slope and determinant product, every coordinate has the same

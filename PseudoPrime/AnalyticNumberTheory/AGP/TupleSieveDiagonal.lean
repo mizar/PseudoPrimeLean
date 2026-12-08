@@ -1,0 +1,533 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveEuler
+
+/-! # Euler convolution for the complete Maynard diagonal -/
+
+namespace PseudoPrime.AnalyticNumberTheory.AGP
+
+/-- Outside the zero vector, a nonzero local weight specifies one unit
+vector and a nonzero coefficient at that position. -/
+private theorem squarefree_euler_weight_support {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (α : ι → ℝ) {v : ι → ℕ} (hv : v ≠ 0) (h : squarefreeEulerWeight α v ≠ 0) :
+    ∃ i, v = (fun j ↦ if j = i then 1 else 0) ∧ α i ≠ 0 := by
+  by_contra hn
+  apply h
+  rw [squarefree_euler_weight_eq, ite_eq_right hv, zero_add]
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
+  split
+  · rename_i he
+    by_contra hα
+    exact hn ⟨i, he, hα⟩
+  · rfl
+
+/-- A tuple of positive coordinates is admissible when the product is
+in range and each prime of that product has a nonzero Euler weight. -/
+private theorem maynard_input_of_euler_support {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A B r : ι → ℕ} {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
+    (hr : ∀ i, r i ≠ 0) (hR : (∏ i, r i) ≤ R)
+    (hw : ∀ p ∈ (∏ i, r i).primeFactors,
+      squarefreeEulerWeight (maynardEulerAlpha A B W p) (fun i ↦ (r i).factorization p) ≠ 0) :
+    r ∈ maynardAffineInput A B W R := by
+  classical
+  let n := ∏ i, r i
+  have hn : n ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ ↦ hr i
+  have hP : ∀ p ∈ n.primeFactors, p.Prime := fun _ hp ↦ (Nat.mem_primeFactors.mp hp).1
+  have hs (p : ℕ) : n.factorization p = ∑ i, (r i).factorization p :=
+    Nat.factorization_prod_apply (fun i _ ↦ hr i)
+  have hcoord (p : ℕ) (hp : p ∈ n.primeFactors) :
+      ∃ i, (fun j ↦ (r j).factorization p) = (fun j ↦ if j = i then 1 else 0) ∧
+        2 * Fintype.card ι < p ∧ W.Coprime p ∧ i ∈ sievePrimeChoices Finset.univ A B p := by
+    have hne : (fun j ↦ (r j).factorization p) ≠ 0 := by
+      obtain ⟨i, _, hi⟩ := ((hP p hp).prime.dvd_finsetProd_iff _).mp
+        (Nat.mem_primeFactors.mp hp).2.1
+      exact fun h ↦ ((hP p hp).factorization_pos_of_dvd (hr i) hi).ne' (congrFun h i)
+    obtain ⟨i, he, hα⟩ := squarefree_euler_weight_support _ hne (hw p hp)
+    refine ⟨i, he, ?_⟩
+    by_contra hz
+    rw [maynardEulerAlpha, ite_eq_right hz] at hα
+    exact hα rfl
+  have hsq : Squarefree n := Nat.squarefree_of_factorization_le_one hn fun p ↦ by
+    by_cases hp : p ∈ n.primeFactors
+    · obtain ⟨i, he, _⟩ := hcoord p hp
+      rw [hs p]
+      change (∑ j, (fun j ↦ (r j).factorization p) j) ≤ 1
+      rw [he, Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ i)]
+    · by_cases hpp : p.Prime
+      · rw [Nat.factorization_eq_zero_of_not_dvd (fun h ↦ hp
+          (Nat.mem_primeFactors.mpr ⟨hpp, h, hn⟩))]
+        exact Nat.zero_le _
+      · rw [Nat.factorization_eq_zero_of_not_prime n hpp]
+        exact Nat.zero_le _
+  let a (p : ↥n.primeFactors) := (hcoord p p.property).choose
+  have ha (p : ↥n.primeFactors) := (hcoord p p.property).choose_spec
+  have hW : W.Coprime n := Nat.coprime_of_dvd fun p hp hWp hnp ↦
+    have hm := Nat.mem_primeFactors.mpr ⟨hp, hnp, hn⟩
+    (hp.coprime_iff_not_dvd.mp (hcoord p hm).choose_spec.2.2.1.symm) hWp
+  have hin := maynard_input_of_assignment A B hAB hsq hR hW
+    (fun p hp ↦ (hcoord p hp).choose_spec.2.1) (a := a) (fun p ↦ (ha p).2.2.2)
+  have hsqa (i : ι) : Squarefree (primeAssignmentTuple a i) := hsq.squarefree_of_dvd (by
+    have hd := Finset.dvd_prod_of_mem (primeAssignmentTuple a) (Finset.mem_univ i)
+    rw [prime_assignment_prod a, Nat.prod_primeFactors_of_squarefree hsq] at hd
+    exact hd)
+  have he : primeAssignmentTuple a = r := by
+    funext i
+    rw [← Nat.prod_primeFactors_of_squarefree (hsqa i),
+      ← Nat.prod_primeFactors_of_squarefree
+        (hsq.squarefree_of_dvd (Finset.dvd_prod_of_mem r (Finset.mem_univ i)))]
+    congr 1
+    ext p
+    rw [prime_assignment_mem_factors a hP]
+    refine ⟨fun ⟨hp, hi⟩ ↦ ?_, fun hi ↦ ?_⟩
+    · have h := congrFun (ha ⟨p, hp⟩).1 i
+      rw [ite_eq_left hi.symm] at h
+      exact Nat.mem_primeFactors.mpr ⟨hP p hp, Nat.dvd_of_factorization_pos
+        (by rw [h]; exact Nat.one_ne_zero), hr i⟩
+    · have hp := Nat.primeFactors_mono (Finset.dvd_prod_of_mem r (Finset.mem_univ i)) hn hi
+      refine ⟨hp, ?_⟩
+      have ha' := congrFun (ha ⟨p, hp⟩).1 i
+      have hp' := (hP p hp).factorization_pos_of_dvd (hr i) (Nat.mem_primeFactors.mp hi).2.1
+      by_contra h
+      rw [ite_eq_right (Ne.symm h)] at ha'
+      exact hp'.ne' ha'
+  exact he ▸ hin
+
+/-- Extra primes outside a positive tuple's support have local weight one,
+so the product can use a common prime set for all tuples in a box. -/
+private theorem euler_weight_eq_one_off {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {r : ι → ℕ} (hr : ∀ i, r i ≠ 0) {p : ℕ} (hp : p ∉ (∏ i, r i).primeFactors)
+    (α : ι → ℝ) :
+    squarefreeEulerWeight α (fun i ↦ (r i).factorization p) = 1 := by
+  have hn : (∏ i, r i) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ ↦ hr i
+  have hzero : (fun i ↦ (r i).factorization p) = 0 := by
+    funext i
+    have hi : p ∉ (r i).primeFactors := fun h ↦ hp
+      (Nat.primeFactors_mono (Finset.dvd_prod_of_mem r (Finset.mem_univ i)) hn h)
+    exact Finsupp.notMem_support_iff.mp hi
+  rw [hzero, squarefree_euler_weight_eq, ite_eq_left rfl]
+  refine (add_eq_left.mpr (Finset.sum_eq_zero fun i _ ↦ ?_))
+  have hi : (0 : ι → ℕ) ≠ fun j ↦ if j = i then 1 else 0 := by
+    intro h
+    exact Nat.zero_ne_one ((congrFun h i).trans (ite_eq_left rfl))
+  exact ite_eq_right hi
+
+/-- On positive tuples in the product range, a product over any common
+prime set agrees with the diagonal denominator on the affine input
+and is zero off that input. -/
+public theorem maynard_euler_weight_eq_ite {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A B r : ι → ℕ} {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
+    (hr : ∀ i, r i ≠ 0) (hR : (∏ i, r i) ≤ R)
+    {P : Finset ℕ} (hP : (∏ i, r i).primeFactors ⊆ P)
+    [Decidable (r ∈ maynardAffineInput A B W R)] :
+    (∏ p ∈ P, squarefreeEulerWeight (maynardEulerAlpha A B W p) (fun i ↦
+      (r i).factorization p)) =
+      if r ∈ maynardAffineInput A B W R then
+        1 / (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)
+      else 0 := by
+  rw [← Finset.prod_subset hP (fun p _ hp ↦ euler_weight_eq_one_off hr hp _)]
+  split
+  · exact (maynard_diagonal_weight_euler ‹_›).symm
+  · rename_i hn
+    by_contra h
+    exact hn (maynard_input_of_euler_support hAB hr hR
+      (fun p hp ↦ Finset.prod_ne_zero_iff.mp h p hp))
+
+/-- Reconstruction from exponents over a fixed prime set returns the
+chosen exponent at each of those primes. -/
+private theorem factorization_prime_matrix
+    {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime) (e : ↥P → ℕ) (p : ↥P) :
+    (∏ q : ↥P, q.val ^ e q).factorization p.val = e p := by
+  rw [Nat.factorization_prod_apply (S := (Finset.univ : Finset ↥P))
+    (fun q _ ↦ pow_ne_zero _ (hP q q.property).ne_zero)]
+  rw [Finset.sum_eq_single p (fun q _ hqp ↦ ?_) (fun h ↦ (h (Finset.mem_univ p)).elim)]
+  · exact Nat.factorization_pow_self (hP p p.property)
+  · rw [Nat.factorization_pow, Finsupp.smul_apply, Nat.factorization_eq_zero_of_not_dvd]
+    · exact nsmul_zero _
+    · intro hd
+      exact hqp (Subtype.ext (((Nat.prime_dvd_prime_iff_eq (hP _ p.property)
+        (hP _ q.property)).mp hd).symm))
+
+/-- On a common finite set of primes, an exponent subvector specifies a
+divisor of the given integer. The complementary vector gives its
+quotient and the two factors reconstruct the original integer. -/
+private theorem prime_box_split {P : Finset ℕ} {n : ℕ} (hn : n ≠ 0)
+    (hs : n.primeFactors ⊆ P) (e : ↥P → ℕ) (he : ∀ p, e p ≤ n.factorization p.val) :
+    (∏ p : ↥P, p.val ^ e p) * (∏ p : ↥P, p.val ^ (n.factorization p.val - e p)) = n := by
+  rw [← Finset.prod_mul_distrib]
+  have h : (∏ p : ↥P, p.val ^ e p * p.val ^ (n.factorization p.val - e p)) =
+      ∏ p : ↥P, p.val ^ n.factorization p.val := by
+    refine Finset.prod_congr rfl fun p _ ↦ ?_
+    rw [← pow_add, Nat.add_sub_of_le (he p)]
+  rw [h]
+  calc
+    _ = ∏ p ∈ P, p ^ n.factorization p := Finset.prod_coe_sort P _
+    _ = _ := (Finset.prod_subset hs (fun p _ hp ↦ by
+      rw [Finsupp.notMem_support_iff.mp hp, pow_zero])).symm.trans
+      (Nat.prod_primeFactors_pow_factorization hn).symm
+
+/-- Local corrections with an entry at least three contribute zero.
+The exact matrix convolution can therefore use a fixed box together
+with an indicator for the bound by the input exponent. -/
+private theorem euler_matrix_conv_box {ι κ : Type*}
+    [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    (v : κ → ι → ℕ) (x : κ → ℝ) (α : κ → ι → ℝ) :
+    let D := Fintype.piFinset (fun _ : κ ↦ Fintype.piFinset (fun _ : ι ↦ Finset.range 3))
+    (∏ p, squarefreeEulerWeight (α p) (v p)) =
+      ∑ e ∈ D with (∀ p i, e p i ≤ v p i),
+        (∏ p, squarefreeEulerCorrection (x p) (α p) (e p)) *
+          ∏ p, ∏ i, (x p) ^ (v p i - e p i) := by
+  intro D
+  let E := Fintype.piFinset (fun p : κ ↦ Fintype.piFinset (fun i ↦ Finset.range (v p i + 1)))
+  let f (e : κ → ι → ℕ) := (∏ p, squarefreeEulerCorrection (x p) (α p) (e p)) *
+    ∏ p, ∏ i, (x p) ^ (v p i - e p i)
+  rw [euler_matrix_convolution v x α]
+  change (∑ e ∈ E, f e) = ∑ e ∈ D.filter (fun e ↦ ∀ p i, e p i ≤ v p i), f e
+  symm
+  apply Finset.sum_subset
+  · intro e he
+    rw [Finset.mem_filter] at he
+    exact Fintype.mem_piFinset.mpr fun p ↦ Fintype.mem_piFinset.mpr fun i ↦
+      Finset.mem_range.mpr (Nat.lt_succ_of_le (he.2 p i))
+  · intro e he hnot
+    have hle (p : κ) (i : ι) : e p i ≤ v p i := Nat.le_of_lt_succ
+      (Finset.mem_range.mp (Fintype.mem_piFinset.mp (Fintype.mem_piFinset.mp he p) i))
+    rw [Finset.mem_filter] at hnot
+    have hbad : ¬ ∀ p i, e p i < 3 := fun h ↦ hnot
+      ⟨Fintype.mem_piFinset.mpr fun p ↦
+        Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_range.mpr (h p i), hle⟩
+    obtain ⟨p, hp⟩ := not_forall.mp hbad
+    obtain ⟨i, hi⟩ := not_forall.mp hp
+    exact mul_eq_zero.mpr (Or.inl (Finset.prod_eq_zero (Finset.mem_univ p)
+      (squarefree_euler_correction_zero _ _ _ (i := i) (Nat.le_of_not_gt hi))))
+
+/-- Recover the harmonic factor of a tuple for a fixed correction matrix.
+The summation ranges correspond by dividing off the specified prime
+powers from each coordinate. -/
+private theorem prime_box_sum_split {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime) {R : ℕ}
+    (hcover : ∀ p, p.Prime → p ≤ R → p ∈ P)
+    (e : ↥P → ι → ℕ) (f : (ι → ℕ) → ℝ) :
+    let B := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R)
+    let s (i : ι) := ∏ p : ↥P, p.val ^ e p i
+    let S := B.filter fun r ↦ (∏ i, r i) ≤ R ∧ ∀ p i, e p i ≤ (r i).factorization p.val
+    (∑ r ∈ S, f r * ∏ p : ↥P, ∏ i, (1 / (p.val : ℝ)) ^ ((r i).factorization p.val - e p i)) =
+      ∑ b ∈ B with (∏ i, s i * b i) ≤ R,
+        f (fun i ↦ s i * b i) / ((∏ i, b i : ℕ) : ℝ) := by
+  intro B s S
+  let q (r : ι → ℕ) (i : ι) := ∏ p : ↥P, p.val ^ ((r i).factorization p.val - e p i)
+  let u (b : ι → ℕ) (i : ι) := s i * b i
+  have hprod (v : ↥P → ℕ) : 0 < ∏ p : ↥P, p.val ^ v p :=
+    Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr fun p _ ↦
+      pow_ne_zero _ (hP _ p.property).ne_zero)
+  have hq (r : ι → ℕ) (hr : r ∈ S) : u (q r) = r := by
+    funext i
+    obtain ⟨hb, _, he⟩ := Finset.mem_filter.mp hr
+    have hi := Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hb i)
+    exact prime_box_split (Nat.ne_of_gt hi.1) (fun p hp ↦
+      hcover p (Nat.mem_primeFactors.mp hp).1
+        ((Nat.le_of_dvd (Nat.zero_lt_of_lt hi.1) (Nat.mem_primeFactors.mp hp).2.1).trans hi.2))
+      (fun p ↦ e p i) (fun p ↦ he p i)
+  have hb (b : ι → ℕ) (h : b ∈ B) (i : ι) : 0 < b i :=
+    (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp h i)).1
+  have hfac (b : ι → ℕ) (h : b ∈ B) (p : ↥P) (i : ι) :
+      (u b i).factorization p.val = e p i + (b i).factorization p.val := by
+    dsimp only [u]
+    rw [Nat.factorization_mul (hprod _).ne' (hb b h i).ne', Finsupp.add_apply,
+      factorization_prime_matrix hP]
+  apply Finset.sum_bij (fun r _ ↦ q r)
+  · intro r hr
+    rw [Finset.mem_filter]
+    refine ⟨Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_Icc.mpr ⟨hprod _, ?_⟩, ?_⟩
+    · have hd : q r i ∣ r i := ⟨s i, (congrFun (hq r hr) i).symm.trans (Nat.mul_comm _ _)⟩
+      have hi := (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp (Finset.mem_filter.mp hr).1 i))
+      exact (Nat.le_of_dvd hi.1 hd).trans hi.2
+    · change (∏ i, u (q r) i) ≤ R
+      rw [hq r hr]
+      exact (Finset.mem_filter.mp hr).2.1
+  · intro r hr r' hr' h
+    exact (hq r hr).symm.trans ((congrArg u h).trans (hq r' hr'))
+  · intro b hb'
+    rw [Finset.mem_filter] at hb'
+    obtain ⟨hbB, hbR⟩ := hb'
+    have hu : u b ∈ S := by
+      refine Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun i ↦
+        Finset.mem_Icc.mpr ⟨Nat.mul_pos (hprod _) (hb b hbB i), ?_⟩,
+        hbR, fun p i ↦ (hfac b hbB p i).symm ▸ Nat.le_add_right _ _⟩
+      exact (Nat.le_of_dvd (Finset.prod_pos (fun j _ ↦ Nat.mul_pos (hprod _) (hb b hbB j)))
+        (Finset.dvd_prod_of_mem (u b) (Finset.mem_univ i))).trans hbR
+    refine ⟨u b, hu, funext fun i ↦ ?_⟩
+    have hh := congrFun (hq (u b) hu) i
+    exact Nat.eq_of_mul_eq_mul_left (hprod _) hh
+  · intro r hr
+    have hf : f (u (q r)) = f r := congrArg f (hq r hr)
+    change f r * _ = f (u (q r)) / ((∏ i, q r i : ℕ) : ℝ)
+    rw [hf, div_eq_mul_one_div, Finset.prod_comm]
+    simp only [q, Nat.cast_prod, Nat.cast_pow, Finset.prod_div_distrib, Finset.prod_const_one,
+      one_div_pow]
+
+/-- Every affine input belongs to the positive box and meets the product cutoff. -/
+private theorem maynard_input_in_product_box {ι : Type*} [Fintype ι]
+    {A B r : ι → ℕ} {W R : ℕ} (hr : r ∈ maynardAffineInput A B W R) :
+    (∀ i, r i ∈ Finset.Icc 1 R) ∧ (∏ i, r i) ≤ R := by
+  classical
+  obtain ⟨hb, _, hR, _⟩ := Finset.mem_filter.mp hr
+  exact ⟨Fintype.mem_piFinset.mp hb, hR⟩
+
+/-- The affine diagonal sum is a finite Euler correction sum of shifted
+harmonic box sums. A profile supported on the product cutoff absorbs
+the cutoff after the change of variables. -/
+public theorem maynard_diagonal_euler_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) (hcover : ∀ p, p.Prime → p ≤ R → p ∈ P)
+    (f : (ι → ℕ) → ℝ) (hf : ∀ r, (∀ i, 0 < r i) → R < (∏ i, r i) → f r = 0) :
+    let Bx := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R)
+    let D := Fintype.piFinset (fun _ : ↥P ↦ Fintype.piFinset (fun _ : ι ↦ Finset.range 3))
+    (∑ r ∈ maynardAffineInput A B W R,
+      f r / (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) =
+      ∑ e ∈ D,
+        (∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val)
+          (e p)) *
+        ∑ b ∈ Bx, f (fun i ↦ (∏ p : ↥P, p.val ^ e p i) * b i) / ((∏ i, b i : ℕ) : ℝ) := by
+  intro Bx D
+  let T := Bx.filter fun r ↦ (∏ i, r i) ≤ R
+  let a (r : ι → ℕ) := 1 / (sieveLocalDenom
+    (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)
+  let c (e : ↥P → ι → ℕ) :=
+    ∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) (e p)
+  let E (r : ι → ℕ) (e : ↥P → ι → ℕ) : Prop := ∀ p i, e p i ≤ (r i).factorization p.val
+  let g (r : ι → ℕ) (e : ↥P → ι → ℕ) :=
+    ∏ p : ↥P, ∏ i, (1 / (p.val : ℝ)) ^ ((r i).factorization p.val - e p i)
+  classical
+  have hsub : maynardAffineInput A B W R ⊆ T := fun _ h ↦
+    let ⟨hb, hR⟩ := maynard_input_in_product_box h
+    Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr hb, hR⟩
+  have hbox : (∑ r ∈ maynardAffineInput A B W R,
+      f r / (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) =
+      ∑ r ∈ T, if r ∈ maynardAffineInput A B W R then f r * a r else 0 := by
+    rw [← Finset.sum_filter]
+    apply Finset.sum_congr
+    · ext r
+      exact ⟨fun h ↦ Finset.mem_filter.mpr ⟨hsub h, h⟩, fun h ↦ (Finset.mem_filter.mp h).2⟩
+    · exact fun _ _ ↦ div_eq_mul_one_div _ _
+  have hpt (r : ι → ℕ) (hr : r ∈ T) :
+      (if r ∈ maynardAffineInput A B W R then f r * a r else 0) =
+        ∑ e ∈ D, if E r e then c e * (f r * g r e) else 0 := by
+    have hR := Finset.mem_filter.mp hr |>.2
+    have hr0 (i : ι) : r i ≠ 0 := Nat.ne_of_gt
+      (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp ((Finset.mem_filter.mp hr).1) i)).1
+    have hs : (∏ i, r i).primeFactors ⊆ P := fun p hp ↦
+      have hp' := Nat.mem_primeFactors.mp hp
+      hcover p hp'.1 ((Nat.le_of_dvd (Nat.pos_of_ne_zero hp'.2.2) hp'.2.1).trans hR)
+    have hi : (if r ∈ maynardAffineInput A B W R then f r * a r else 0) =
+        f r * (if r ∈ maynardAffineInput A B W R then a r else 0) := by
+      split <;> simp only [*, mul_zero]
+    rw [hi, ← maynard_euler_weight_eq_ite hAB hr0 hR hs, ← Finset.prod_coe_sort]
+    rw [euler_matrix_conv_box (fun (p : ↥P) i ↦ (r i).factorization p.val)
+      (fun p ↦ 1 / (p.val : ℝ)) (fun p ↦ maynardEulerAlpha A B W p.val)]
+    rw [Finset.mul_sum, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun e _ ↦ ?_
+    change (if E r e then f r * (c e * g r e) else 0) =
+      (if E r e then c e * (f r * g r e) else 0)
+    by_cases h : E r e
+    · simp only [ite_eq_left h, mul_left_comm]
+    · simp only [ite_eq_right h]
+  rw [hbox, Finset.sum_congr rfl hpt, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  have he (r : ι → ℕ) : (if E r e then c e * (f r * g r e) else 0) =
+      c e * (if E r e then f r * g r e else 0) := by
+    split <;> simp only [*, mul_zero]
+  simp only [he]
+  rw [← Finset.mul_sum, ← Finset.sum_filter, Finset.filter_filter]
+  congr 1
+  rw [prime_box_sum_split hP hcover e f, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun b hb ↦ ?_
+  split
+  · rfl
+  · rename_i hn
+    have hpos (i : ι) : 0 < (∏ p : ↥P, p.val ^ e p i) * b i :=
+      Nat.mul_pos
+        (Finset.prod_pos fun p _ ↦ pow_pos (hP p p.property).pos _)
+        (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hb i)).1
+    rw [hf _ hpos (lt_of_not_ge hn), zero_div]
+
+/-- Finite weighted averaging preserves a pointwise bound on the
+difference between a signed sum and its frozen term. -/
+private theorem sum_div_shift_error {σ τ : Type*} (M : Finset σ) (B : Finset τ)
+    (a : σ → ℝ) (f : σ → τ → ℝ) (g q : τ → ℝ) (J U : ℝ)
+    (hq : ∀ b ∈ B, 0 ≤ q b)
+    (h : ∀ b ∈ B, |(∑ e ∈ M, a e * f e b) - J * g b| ≤ U) :
+    |(∑ e ∈ M, a e * ∑ b ∈ B, f e b / q b) - J * (∑ b ∈ B, g b / q b)| ≤
+      U * ∑ b ∈ B, 1 / q b := by
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm, ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b hb ↦ ?_)
+  simp only [← mul_div_assoc, ← Finset.sum_div, ← sub_div, abs_div, abs_of_nonneg (hq b hb),
+    mul_one]
+  exact div_le_div_of_nonneg_right (h b hb) (hq b hb)
+
+/-- Compare the complete diagonal sum with a signed Euler product times
+the unrestricted harmonic box sum. The error is the harmonic mass of
+the box times the absolute first logarithmic correction bound. -/
+public theorem maynard_diagonal_harmonic_error {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (good : ℕ → Prop) [DecidablePred good]
+    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    ∃ K : NNReal, ∀ {R : ℕ}, 1 < R → (∀ p, p.Prime → p ≤ R → p ∈ P) →
+      let Bx := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R)
+      let D := Fintype.piFinset (fun _ : ι ↦ Finset.range 3)
+      let C (p : ↥P) (v : ι → ℕ) :=
+        squarefreeEulerCorrection (1 / (p.val : ℝ)) (maynardEulerAlpha A B W p.val) v
+      let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+        (1 / (p.val : ℝ)) ^ (if good p.val then 2 else 1)
+      |(∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+          (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) -
+        (∏ p : ↥P, ∑ v ∈ D, C p v) *
+          (∑ b ∈ Bx, maynardLogSample R b ^ 2 / ((∏ i, b i : ℕ) : ℝ))| ≤
+        (K : ℝ) / Real.log R *
+          (Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) *
+        ∑ b ∈ Bx, (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ) := by
+  obtain ⟨K, hK⟩ := maynard_euler_sample_error A B W hAB P hP good hg
+  refine ⟨K, fun {R} hR hc ↦ ?_⟩
+  intro Bx D C δ
+  let M := Fintype.piFinset (fun _ : ↥P ↦ D)
+  let f (r : ι → ℕ) := maynardLogSample R r ^ 2
+  let q (b : ι → ℕ) := ((∏ i, b i : ℕ) : ℝ)
+  let a (e : ↥P → ι → ℕ) := ∏ p, C p (e p)
+  let s (e : ↥P → ι → ℕ) (b : ι → ℕ) (i : ι) := (∏ p : ↥P, p.val ^ e p i) * b i
+  let J := ∏ p : ↥P, ∑ v ∈ D, C p v
+  let U := (K : ℝ) / Real.log R *
+    (Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p)
+  have hf (r : ι → ℕ) (hr : ∀ i, 0 < r i) (hr' : R < ∏ i, r i) : f r = 0 := by
+    simp only [f, maynardLogSample, maynard_profile_eq_zero_of_prod hR hr hr'.le, zero_pow
+      (by decide : 2 ≠ 0)]
+  have hconv : (∑ r ∈ maynardAffineInput A B W R, f r /
+      (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) =
+      ∑ e ∈ M, a e * ∑ b ∈ Bx, f (s e b) / q b :=
+    maynard_diagonal_euler_sum A B (W := W) hAB P hP hc f hf
+  rw [hconv]
+  exact sum_div_shift_error M Bx a (fun e b ↦ f (s e b)) f q J U
+    (fun b _ ↦ Nat.cast_nonneg (∏ i, b i)) (fun b hb ↦ by
+      have hpos (i : ι) : 0 < b i := (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hb i)).1
+      have hs (e : ↥P → ι → ℕ) : (fun i ↦ b i * ∏ p : ↥P, p.val ^ e p i) = s e b :=
+        funext fun i ↦ Nat.mul_comm _ _
+      simpa only [hs] using hK hR b hpos)
+
+/-- At the last face of the positive integer box the squared profile is
+zero. This transfers the logarithmic mesh comparison to the full box
+used in the Euler convolution. -/
+private theorem maynard_full_box_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {N : ℕ} (hN : 0 < N) :
+    let R := N + 1
+    let f (b : ι → ℕ) := maynardLogSample R b ^ 2 / ((∏ i, b i : ℕ) : ℝ)
+    (∑ b ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R), f b) =
+      ∑ b ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 N) with (∏ i, b i) ≤ R, f b := by
+  intro R f
+  symm
+  refine Finset.sum_subset ?_ ?_
+  · intro b hb
+    refine Fintype.mem_piFinset.mpr fun i ↦ ?_
+    have hi := Finset.mem_Icc.mp (Fintype.mem_piFinset.mp (Finset.mem_filter.mp hb).1 i)
+    exact Finset.mem_Icc.mpr ⟨hi.1, hi.2.trans (Nat.le_succ _)⟩
+  · intro b hb hx
+    have hb0 (i : ι) : 0 < b i := (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hb i)).1
+    have hcut : R ≤ ∏ i, b i := by
+      by_contra h
+      have h' := Nat.lt_of_not_ge h
+      apply hx
+      refine Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun i ↦
+        Finset.mem_Icc.mpr ⟨hb0 i, Nat.le_of_lt_succ ?_⟩, h'.le⟩
+      exact (Nat.le_of_dvd (Finset.prod_pos fun j _ ↦ hb0 j)
+        (Finset.dvd_prod_of_mem b (Finset.mem_univ i))).trans_lt h'
+    have hR : 1 < R := Nat.succ_lt_succ hN
+    simp only [f, maynardLogSample, maynard_profile_eq_zero_of_prod hR hb0 hcut,
+      zero_pow (by decide : 2 ≠ 0), zero_div]
+
+/-- The complete harmonic box has mass at most one harmonic sum per
+coordinate, bounded by one plus the logarithm of the cutoff. -/
+private theorem harmonic_tuple_box_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {R : ℕ} (hR : 1 ≤ R) :
+    (∑ b ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R), (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ)) ≤
+      (1 + Real.log R) ^ Fintype.card ι := by
+  have h (b : ι → ℕ) : (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ) = ∏ i, 1 / (b i : ℝ) := by
+    rw [Finset.prod_div_distrib, Finset.prod_const_one, ← Nat.cast_prod]
+  simp only [h]
+  rw [Finset.sum_prod_piFinset (Finset.Icc 1 R) (fun (_ : ι) (q : ℕ) ↦ (1 : ℝ) / q),
+    Finset.prod_const, Finset.card_univ]
+  apply pow_le_pow_left₀ (Finset.sum_nonneg fun q _ ↦ one_div_nonneg.mpr (Nat.cast_nonneg q))
+  simpa only [Nat.cast_one, one_pow, pow_one] using
+    Arithmetic.prime_factor_weight_recip_sum_le hR (fun _ h ↦ h) 1
+
+/-- The normalized concrete Maynard diagonal is approximated by the
+profile integral multiplied by the finite signed Euler product. The
+error consists of the shift error and logarithmic mesh error. -/
+public theorem maynard_diagonal_euler_integral {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A B : ι → ℕ) (W : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (good : ℕ → Prop) [DecidablePred good]
+    (hg : ∀ p, good p → 2 * Fintype.card ι < p ∧ W.Coprime p ∧
+      ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+    ∃ K L : NNReal, ∀ N : ℕ, 0 < N → (∀ p, p.Prime → p ≤ N + 1 → p ∈ P) →
+      let R := N + 1
+      let t := 1 / Real.log R
+      let δ (p : ↥P) := 3 ^ Fintype.card ι * (1 + 2 * (Fintype.card ι : ℝ)) *
+        (1 / (p.val : ℝ)) ^ (if good p.val then 2 else 1)
+      let J := ∏ p : ↥P, (1 + ∑ i, maynardEulerAlpha A B W p.val i) *
+        (1 - (1 : ℝ) / p.val) ^ Fintype.card ι
+      |(∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+          (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)) /
+          (Real.log R) ^ Fintype.card ι - J * maynardProfileIntegral ι| ≤
+        (K : ℝ) * t * (Real.exp (∑ p, δ p) *
+          ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p) * (1 + t) ^ Fintype.card ι +
+        |J| * (((1 + t) ^ Fintype.card ι - 1) + (L : ℝ) * t) := by
+  obtain ⟨K, hK⟩ := maynard_diagonal_harmonic_error A B W hAB P hP good hg
+  obtain ⟨L, hL⟩ := maynard_base_harmonic_integral (ι := ι)
+  refine ⟨K, L, fun N hN hc ↦ ?_⟩
+  intro R t δ J
+  let X := ∑ r ∈ maynardAffineInput A B W R, maynardLogSample R r ^ 2 /
+    (sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i) : ℝ)
+  let H := ∑ b ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 R),
+    maynardLogSample R b ^ 2 / ((∏ i, b i : ℕ) : ℝ)
+  let U := Real.exp (∑ p, δ p) * ∑ p, (2 * Fintype.card ι * Real.log p.val) * δ p
+  let d := (Real.log R) ^ Fintype.card ι
+  let E := ((1 + t) ^ Fintype.card ι - 1) + (L : ℝ) * t
+  have hR : 1 < R := Nat.succ_lt_succ hN
+  have hlog : 0 < Real.log R := Real.log_pos (by exact_mod_cast hR)
+  have hraw := hK hR hc
+  simp only [squarefree_euler_correction_mass] at hraw
+  have hraw' : |X - J * H| ≤ (K : ℝ) * t * U * (1 + Real.log R) ^ Fintype.card ι := by
+    have hm : 0 ≤ (K : ℝ) * t * U := by
+      refine mul_nonneg (mul_nonneg K.coe_nonneg (one_div_nonneg.mpr hlog.le)) ?_
+      refine mul_nonneg (Real.exp_pos _).le (Finset.sum_nonneg fun p _ ↦ ?_)
+      have hp := hP p p.property
+      refine mul_nonneg (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _))
+        (Real.log_nonneg (by exact_mod_cast hp.one_lt.le))) ?_
+      exact mul_nonneg (mul_nonneg (pow_nonneg (by norm_num only) _)
+        (add_nonneg zero_le_one (mul_nonneg zero_le_two (Nat.cast_nonneg _))))
+        (pow_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg _)) _)
+    rw [← div_eq_mul_one_div] at hm ⊢
+    exact hraw.trans (mul_le_mul_of_nonneg_left (harmonic_tuple_box_le hR.le) hm)
+  have hmesh : |H / d - maynardProfileIntegral ι| ≤ E := by
+    dsimp only [H, d, E]
+    rw [maynard_full_box_eq hN]
+    exact hL N hN
+  have hscale : (1 + Real.log R) ^ Fintype.card ι / d = (1 + t) ^ Fintype.card ι := by
+    rw [← div_pow, add_div, div_self hlog.ne', add_comm]
+  change |X / d - J * maynardProfileIntegral ι| ≤ (K : ℝ) * t * U * (1 + t) ^ Fintype.card ι +
+    |J| * E
+  rw [show X / d - J * maynardProfileIntegral ι =
+      (X - J * H) / d + J * (H / d - maynardProfileIntegral ι) by ring]
+  refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+  · rw [abs_div, abs_of_nonneg (pow_nonneg hlog.le _), ← hscale, ← mul_div_assoc]
+    exact div_le_div_of_nonneg_right hraw' (pow_nonneg hlog.le _)
+  · rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left hmesh (abs_nonneg _)
+
+end PseudoPrime.AnalyticNumberTheory.AGP
