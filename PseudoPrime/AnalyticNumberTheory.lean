@@ -130,7 +130,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveMainTerms
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSievePrimeSubsets
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitMain
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitProfile
-public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitQuadratic
+public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitWeight
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveAssignment
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveVariation
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveRemainder
