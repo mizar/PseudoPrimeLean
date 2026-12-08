@@ -114,7 +114,6 @@ public theorem maynard_base_harmonic_integral {ι : Type*} [Fintype ι] [Decidab
   refine ⟨K, fun N hN ↦ ?_⟩
   intro R δ
   let D := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 N)
-  let z (j : ι → Fin N) (i : ι) := (j i).val + 1
   have hf (r : ι → ℕ) (hr : r ∈ D) (h : ¬ (∏ i, r i) ≤ R) :
       maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ) = 0 := by
     rw [maynardLogSample, maynard_profile_eq_zero_of_prod (Nat.succ_lt_succ hN)
@@ -128,44 +127,11 @@ public theorem maynard_base_harmonic_integral {ι : Type*} [Fintype ι] [Decidab
     by_cases h : (∏ i, r i) ≤ R
     · rw [ite_eq_left h]
     · rw [ite_eq_right h, hf r hr h]
-  have hindex :
-      (∑ j : ι → Fin N, maynardLogSample R (z j) ^ 2 / ((∏ i, z j i : ℕ) : ℝ)) =
-        ∑ r ∈ D, maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ) := by
-    refine Finset.sum_bij (fun j _ ↦ z j) (fun j _ ↦ ?_)
-      (fun j _ j' _ h ↦ ?_) (fun r hr ↦ ?_) (fun _ _ ↦ rfl)
-    · exact Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_Icc.mpr
-        ⟨Nat.succ_pos _, (j i).isLt⟩
-    · funext i
-      exact Fin.ext (Nat.add_right_cancel (congrFun h i))
-    · have hr' (i : ι) := Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hr i)
-      refine ⟨fun i ↦ ⟨r i - 1, Nat.sub_lt_of_pos_le (by decide : 0 < 1) (hr' i).1 |>.trans_le
-        (hr' i).2⟩, Finset.mem_univ _, ?_⟩
-      exact funext fun i ↦ Nat.sub_add_cancel (hr' i).1
-  have hsum :
-      (∑ j : ι → Fin N,
-        maynardProfile (fun i ↦ Arithmetic.logMeshPoint N (j i).val) ^ 2 *
-          ∏ i, Arithmetic.logMeshHarmonic N (j i).val) =
-        (∑ j : ι → Fin N, maynardLogSample R (z j) ^ 2 / ((∏ i, z j i : ℕ) : ℝ)) /
-          (Real.log R) ^ Fintype.card ι := by
-    rw [Finset.sum_div]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    simp only [Arithmetic.logMeshHarmonic, Arithmetic.logMeshPoint, maynardLogSample, z, R,
-      Nat.cast_add, Nat.cast_one, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ,
-      Nat.cast_prod]
-    ring
   have hb (t : ι → ℝ) (ht : t ∈ Set.Icc 0 1) : |maynardProfile t ^ 2| ≤ 1 := by
     rw [abs_pow, ← one_pow 2]
     exact pow_le_pow_left₀ (abs_nonneg _) (maynard_profile_abs_le ht.1) _
-  have h := Arithmetic.log_mesh_harmonic_integral hN zero_le_one hK hb
-  dsimp only at h
-  have hi : (∫ x in Set.univ.pi (fun _ : ι ↦ Set.Ioc (0 : ℝ) 1), maynardProfile x ^ 2) =
-      maynardProfileIntegral ι := by
-    exact MeasureTheory.setIntegral_congr_set (MeasureTheory.Measure.univ_pi_Ioc_ae_eq_Icc
-      (μ := fun _ : ι ↦ (MeasureTheory.volume : MeasureTheory.Measure ℝ))
-      (f := (0 : ι → ℝ)) (g := (1 : ι → ℝ)))
-  rw [hsum, hindex, hi] at h
   rw [hbox]
-  simpa only [R, δ, Nat.cast_add, Nat.cast_one, one_mul] using h
+  exact Arithmetic.log_harmonic_box_integral hN hK hb
 
 /-- For a squarefree product the local denominator is the product
 of the coordinate denominators. The global squarefreeness enforces

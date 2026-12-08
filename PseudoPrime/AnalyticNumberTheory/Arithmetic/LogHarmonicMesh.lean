@@ -481,4 +481,54 @@ public theorem log_harmonic_cutoff_integral {f : ℝ → ℝ} {K : NNReal} {M : 
       _ ≤ M * (2 + t) := mul_le_mul_of_nonneg_left (by linarith only [hut]) hM
       _ ≤ _ := le_add_of_nonneg_right (mul_nonneg K.coe_nonneg (add_nonneg zero_le_one hu))
 
+/-- Approximate the normalized product harmonic sum of a bounded
+Lipschitz function on the unit cube by its integral. The positive
+integers sampled in each coordinate are at most `N` with scale `N+1`. -/
+public theorem log_harmonic_box_integral {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {N : ℕ} (hN : 0 < N) {f : (ι → ℝ) → ℝ} {K : NNReal}
+    (hK : LipschitzOnWith K f (Set.Icc 0 1)) (hb : ∀ x ∈ Set.Icc 0 1, |f x| ≤ 1) :
+    let R := N + 1
+    let δ := 1 / Real.log (R : ℝ)
+    |(∑ r ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 N),
+        f (fun i ↦ Real.log (r i) / Real.log R) / ((∏ i, r i : ℕ) : ℝ)) /
+        (Real.log R) ^ Fintype.card ι - ∫ x in (Set.Icc 0 1 : Set (ι → ℝ)), f x| ≤
+      (1 + δ) ^ Fintype.card ι - 1 + (K : ℝ) * δ := by
+  intro R δ
+  let D := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 N)
+  let z (j : ι → Fin N) (i : ι) := (j i).val + 1
+  have hindex :
+      (∑ j : ι → Fin N, f (fun i ↦ Real.log (z j i) / Real.log R) / ((∏ i, z j i : ℕ) : ℝ)) =
+        ∑ r ∈ D, f (fun i ↦ Real.log (r i) / Real.log R) / ((∏ i, r i : ℕ) : ℝ) := by
+    refine Finset.sum_bij (fun j _ ↦ z j) (fun j _ ↦ ?_)
+      (fun j _ j' _ h ↦ ?_) (fun r hr ↦ ?_) (fun _ _ ↦ rfl)
+    · exact Fintype.mem_piFinset.mpr fun i ↦ Finset.mem_Icc.mpr
+        ⟨Nat.succ_pos _, (j i).isLt⟩
+    · funext i
+      exact Fin.ext (Nat.add_right_cancel (congrFun h i))
+    · have hr' (i : ι) := Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hr i)
+      refine ⟨fun i ↦ ⟨r i - 1, Nat.sub_lt_of_pos_le (by decide : 0 < 1) (hr' i).1 |>.trans_le
+        (hr' i).2⟩, Finset.mem_univ _, ?_⟩
+      exact funext fun i ↦ Nat.sub_add_cancel (hr' i).1
+  have hsum :
+      (∑ j : ι → Fin N,
+        f (fun i ↦ logMeshPoint N (j i).val) *
+          ∏ i, logMeshHarmonic N (j i).val) =
+        (∑ j : ι → Fin N, f (fun i ↦ Real.log (z j i) / Real.log R) / ((∏ i, z j i : ℕ) : ℝ)) /
+          (Real.log R) ^ Fintype.card ι := by
+    rw [Finset.sum_div]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    simp only [logMeshHarmonic, logMeshPoint, z, R,
+      Nat.cast_add, Nat.cast_one, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ,
+      Nat.cast_prod]
+    ring
+  have h := log_mesh_harmonic_integral hN zero_le_one hK hb
+  dsimp only at h
+  have hi : (∫ x in Set.univ.pi (fun _ : ι ↦ Set.Ioc (0 : ℝ) 1), f x) =
+      ∫ x in (Set.Icc 0 1 : Set (ι → ℝ)), f x := by
+    exact MeasureTheory.setIntegral_congr_set (MeasureTheory.Measure.univ_pi_Ioc_ae_eq_Icc
+      (μ := fun _ : ι ↦ (MeasureTheory.volume : MeasureTheory.Measure ℝ))
+      (f := (0 : ι → ℝ)) (g := (1 : ι → ℝ)))
+  rw [hsum, hindex, hi] at h
+  simpa only [R, δ, Nat.cast_add, Nat.cast_one, one_mul] using h
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

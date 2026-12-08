@@ -9,6 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveHitRows
 public import PseudoPrime.AnalyticNumberTheory.AGP.TupleSieveDiagonal
 public import PseudoPrime.NumberTheory.PrimeProducts
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogHarmonicMesh
 
 /-! # Euler convolution over the remaining prime-hit coordinates -/
 
@@ -156,12 +157,16 @@ The input has coordinates indexed by the complement of the hit. -/
     (m : ι) (x : {i // i ≠ m} → ℝ) (i : ι) : ℝ :=
   if hi : i ≠ m then x ⟨i, hi⟩ else 0
 
+/-- The squared unit slice on the coordinates other than the hit. -/
+@[expose] public noncomputable def maynardHitOtherProfile {ι : Type*}
+    [Fintype ι] [DecidableEq ι] (m : ι) (x : {i // i ≠ m} → ℝ) : ℝ :=
+  maynardHitSliceIntegral m (maynardHitExtend m x) ^ 2
+
 /-- The squared unit hit slice evaluated on the logarithms of a tuple
 in the remaining coordinates. -/
 @[expose] public noncomputable def maynardHitOtherSample {ι : Type*}
     [Fintype ι] [DecidableEq ι] (R : ℕ) (m : ι) (r : {i // i ≠ m} → ℕ) : ℝ :=
-  maynardHitSliceIntegral m
-    (maynardHitExtend m (fun i ↦ Real.log (r i) / Real.log R)) ^ 2
+  maynardHitOtherProfile m (fun i ↦ Real.log (r i) / Real.log R)
 
 /-- The local coefficient in the reduced squarefree Euler sum is the
 inverse retained denominator on an allowed choice, and zero elsewhere. -/
@@ -225,7 +230,7 @@ private theorem hit_other_assignment_sum {ι : Type*} [Fintype ι] [DecidableEq 
       (fun p ↦ Finset.mem_subtype.mpr (he p).choose_spec.1),
       funext fun p ↦ (he p).choose_spec.2⟩
   · intro a _
-    dsimp only [u, maynardHitOtherSample]
+    dsimp only [u, maynardHitOtherSample, maynardHitOtherProfile]
     rw [hit_other_assignment_sample m R a]
 
 /-- Express the frozen hit main term as a squarefree Euler sum over
@@ -389,5 +394,274 @@ public theorem maynard_hit_other_euler_mul {ι : Type*} [Fintype ι] [DecidableE
       add_zero, one_mul]
     rw [mul_comm, hshape]
 
+
+/-- Inserting a zero at the omitted coordinate preserves nonnegativity. -/
+private theorem hit_extend_nonneg {ι : Type*} [DecidableEq ι]
+    {m : ι} {x : {i // i ≠ m} → ℝ} (hx : 0 ≤ x) : 0 ≤ maynardHitExtend m x := by
+  intro i
+  unfold maynardHitExtend
+  split
+  · exact hx _
+  · exact le_rfl
+
+/-- Inserting the omitted coordinate cannot increase sup-norm distances. -/
+private theorem hit_extend_norm_sub_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (m : ι) (x y : {i // i ≠ m} → ℝ) :
+    ‖maynardHitExtend m x - maynardHitExtend m y‖ ≤ ‖x - y‖ := by
+  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun i ↦ ?_
+  change ‖maynardHitExtend m x i - maynardHitExtend m y i‖ ≤ ‖x - y‖
+  by_cases hi : i ≠ m
+  · rw [maynardHitExtend, dite_eq_left hi, maynardHitExtend, dite_eq_left hi]
+    have h := (pi_norm_le_iff_of_nonneg (norm_nonneg (x - y))).mp
+      (le_refl ‖x - y‖) (⟨i, hi⟩ : {j // j ≠ m})
+    exact h
+  · rw [maynardHitExtend, dite_eq_right hi, maynardHitExtend, dite_eq_right hi, sub_self, norm_zero]
+    exact norm_nonneg _
+
+/-- The squared slice is bounded by one on the nonnegative orthant. -/
+public theorem maynard_hit_other_profile_abs_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (m : ι) {x : {i // i ≠ m} → ℝ} (hx : 0 ≤ x) : |maynardHitOtherProfile m x| ≤ 1 := by
+  rw [maynardHitOtherProfile, abs_pow, ← one_pow 2]
+  exact pow_le_pow_left₀ (abs_nonneg _) (maynard_hit_slice_abs_le m (hit_extend_nonneg hx)) _
+
+/-- The squared slice is Lipschitz on the nonnegative orthant, with
+one constant for all choices of the omitted coordinate. -/
+public theorem maynard_hit_other_profile_lip {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K : NNReal, ∀ m : ι, LipschitzOnWith K (maynardHitOtherProfile m) (Set.Ici 0) := by
+  obtain ⟨K, hK⟩ := maynard_hit_slice_lipschitz (ι := ι)
+  refine ⟨2 * K, fun m ↦ lipschitzOnWith_iff_norm_sub_le.mpr ?_⟩
+  intro x hx y hy
+  let u := maynardHitSliceIntegral m (maynardHitExtend m x)
+  let v := maynardHitSliceIntegral m (maynardHitExtend m y)
+  have hsum : |u + v| ≤ 2 := (abs_add_le _ _).trans
+    ((add_le_add (maynard_hit_slice_abs_le m (hit_extend_nonneg hx))
+      (maynard_hit_slice_abs_le m (hit_extend_nonneg hy))).trans_eq one_add_one_eq_two)
+  have hsub : |u - v| ≤ (K : ℝ) * ‖x - y‖ := by
+    rw [← Real.norm_eq_abs]
+    exact (lipschitzOnWith_iff_norm_sub_le.mp (hK m) (hit_extend_nonneg hx)
+      (hit_extend_nonneg hy)).trans
+      (mul_le_mul_of_nonneg_left (hit_extend_norm_sub_le m x y) K.coe_nonneg)
+  change ‖u ^ 2 - v ^ 2‖ ≤ _
+  rw [Real.norm_eq_abs, sq_sub_sq, abs_mul, NNReal.coe_mul, NNReal.coe_ofNat, mul_assoc]
+  exact mul_le_mul hsum hsub (abs_nonneg _) (by norm_num only)
+
+/-- The inserted zero leaves the total of the coordinates unchanged. -/
+private theorem hit_extend_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (m : ι) (x : {i // i ≠ m} → ℝ) : (∑ i, maynardHitExtend m x i) = ∑ i, x i := by
+  simp only [maynardHitExtend, Finset.sum_dite, Finset.sum_const_zero, add_zero]
+  refine Finset.sum_bij (fun i _ ↦ (⟨i.val, (Finset.mem_filter.mp i.property).2⟩ : {i // i ≠ m}))
+    (fun _ _ ↦ Finset.mem_univ _)
+    (fun i _ j _ h ↦ Subtype.ext (congrArg (fun z : {i // i ≠ m} ↦ z.val) h)) ?_
+    (fun _ _ ↦ rfl)
+  exact fun i _ ↦ ⟨⟨i.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.property⟩⟩,
+    Finset.mem_univ _, rfl⟩
+
+/-- The squared slice is zero when the retained coordinates already
+reach the total simplex cutoff. -/
+public theorem maynard_hit_other_profile_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (m : ι) {x : {i // i ≠ m} → ℝ} (hx : 1 ≤ ∑ i, x i) :
+    maynardHitOtherProfile m x = 0 := by
+  suffices h : maynardHitSliceIntegral m (maynardHitExtend m x) = 0 by
+    rw [maynardHitOtherProfile, h, zero_pow (by decide : 2 ≠ 0)]
+  unfold maynardHitSliceIntegral
+  refine (intervalIntegral.integral_congr (g := fun _ ↦ 0) ?_).trans
+    (intervalIntegral.integral_zero)
+  intro t ht
+  rw [Set.uIcc_of_le zero_le_one] at ht
+  have ht' : 1 ≤ ∑ i, (maynardHitExtend m x i + if m = i then t else 0) := by
+    rw [Finset.sum_add_distrib, hit_extend_sum]
+    exact hx.trans (le_add_of_nonneg_right (Finset.sum_nonneg fun i _ ↦
+      by
+        split
+        · exact ht.1
+        · exact le_rfl))
+  change maynardProfile (fun i ↦ maynardHitExtend m x i + if m = i then t else 0) = 0
+  rw [maynardProfile, maynard_cutoff_zero ht', zero_mul]
+
+/-- The integral of the squared hit slice over the remaining unit cube. -/
+@[expose] public noncomputable def maynardHitOtherIntegral {ι : Type*}
+    [Fintype ι] [DecidableEq ι] (m : ι) : ℝ :=
+  ∫ x in (Set.Icc 0 1 : Set ({i // i ≠ m} → ℝ)), maynardHitOtherProfile m x
+
+/-- The reduced sample is zero at and above the product cutoff for
+tuples of positive integers. -/
+public theorem maynard_hit_other_sample_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {R : ℕ} (hR : 1 < R) (m : ι) {r : {i // i ≠ m} → ℕ}
+    (hr : ∀ i, 0 < r i) (hprod : R ≤ ∏ i, r i) : maynardHitOtherSample R m r = 0 := by
+  change maynardHitOtherProfile m (fun i ↦ Real.log (r i) / Real.log R) = 0
+  apply maynard_hit_other_profile_zero
+  rw [← Finset.sum_div, ← Real.log_prod (fun i _ ↦ (Nat.cast_ne_zero.mpr (hr i).ne')),
+    ← Nat.cast_prod, le_div_iff₀ (Real.log_pos (Nat.one_lt_cast.mpr hR)), one_mul]
+  exact Real.log_le_log (Nat.cast_pos.mpr (zero_lt_one.trans hR)) (Nat.cast_le.mpr hprod)
+
+/-- Compare the unshifted harmonic sum of the squared hit slice with
+its integral on the remaining cube. The bound is uniform in the hit. -/
+public theorem maynard_hit_base_integral {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K : NNReal, ∀ (m : ι) {R : ℕ}, 1 < R →
+      let τ := {i // i ≠ m}
+      let δ := 1 / Real.log (R : ℝ)
+      |(∑ r ∈ Fintype.piFinset (fun _ : τ ↦ Finset.Icc 1 R),
+          maynardHitOtherSample R m r / ((∏ i, r i : ℕ) : ℝ)) /
+          (Real.log R) ^ Fintype.card τ - maynardHitOtherIntegral m| ≤
+        (1 + δ) ^ Fintype.card τ - 1 + (K : ℝ) * δ := by
+  obtain ⟨K, hK⟩ := maynard_hit_other_profile_lip (ι := ι)
+  refine ⟨K, ?_⟩
+  intro m R hR τ δ
+  obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (zero_lt_one.trans hR).ne'
+  have hN : 0 < N := Nat.lt_of_succ_lt_succ hR
+  let D (n : ℕ) := Fintype.piFinset (fun _ : τ ↦ Finset.Icc 1 n)
+  have he : (∑ r ∈ D N, maynardHitOtherSample (N + 1) m r / ((∏ i, r i : ℕ) : ℝ)) =
+      ∑ r ∈ D (N + 1), maynardHitOtherSample (N + 1) m r / ((∏ i, r i : ℕ) : ℝ) := by
+    refine Finset.sum_subset (fun r hr ↦ Fintype.mem_piFinset.mpr fun i ↦ ?_) ?_
+    · obtain ⟨ha, hb⟩ := Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hr i)
+      exact Finset.mem_Icc.mpr ⟨ha, hb.trans (Nat.le_succ _)⟩
+    · intro r hr hn
+      have hi (i : τ) := Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hr i)
+      have hp (i : τ) : 0 < r i := (hi i).1
+      obtain ⟨i, hi'⟩ : ∃ i, ¬ r i ≤ N := by
+        refine not_forall.mp fun h ↦ hn (Fintype.mem_piFinset.mpr fun i ↦ ?_)
+        exact Finset.mem_Icc.mpr ⟨(hi i).1, h i⟩
+      have hprod := Finset.single_le_prod (f := r) (a := i)
+        (fun j _ ↦ (hi j).1) (Finset.mem_univ i)
+      rw [maynard_hit_other_sample_zero hR m hp ((Nat.lt_of_not_ge hi').trans_le hprod), zero_div]
+  rw [← he]
+  exact Arithmetic.log_harmonic_box_integral hN ((hK m).mono fun _ hx ↦ hx.1)
+    (fun x hx ↦ maynard_hit_other_profile_abs_le m hx.1)
+
+/-- Shifting a positive integer tuple changes the sample by at most
+the sum of the logarithms of the coordinate shifts times a uniform
+Lipschitz constant divided by the sieve logarithm. -/
+public theorem maynard_hit_other_shift_le {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K : NNReal, ∀ (m : ι) {R : ℕ}, 1 < R →
+      ∀ (b d : {i // i ≠ m} → ℕ), (∀ i, 0 < b i) → (∀ i, 0 < d i) →
+      |maynardHitOtherSample R m (fun i ↦ d i * b i) - maynardHitOtherSample R m b| ≤
+        (K : ℝ) / Real.log R * ∑ i, Real.log (d i) := by
+  obtain ⟨K, hK⟩ := maynard_hit_other_profile_lip (ι := ι)
+  refine ⟨K, fun m R hR b d hb hd ↦ ?_⟩
+  let x (i : {i // i ≠ m}) := Real.log (d i * b i : ℕ) / Real.log R
+  let y (i : {i // i ≠ m}) := Real.log (b i) / Real.log R
+  have hlog := Real.log_pos (Nat.one_lt_cast.mpr hR)
+  have hx : 0 ≤ x := fun i ↦ div_nonneg (Real.log_natCast_nonneg _) hlog.le
+  have hy : 0 ≤ y := fun i ↦ div_nonneg (Real.log_natCast_nonneg _) hlog.le
+  have hsum : 0 ≤ ∑ i, Real.log (d i) := Finset.sum_nonneg fun i _ ↦ Real.log_natCast_nonneg _
+  have hdist : ‖x - y‖ ≤ (∑ i, Real.log (d i)) / Real.log R := by
+    refine (pi_norm_le_iff_of_nonneg (div_nonneg hsum hlog.le)).mpr fun i ↦ ?_
+    change ‖x i - y i‖ ≤ _
+    have he : x i - y i = Real.log (d i) / Real.log R := by
+      dsimp only [x, y]
+      rw [Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.mpr (hd i).ne')
+        (Nat.cast_ne_zero.mpr (hb i).ne'), add_div, add_sub_cancel_right]
+    rw [he, Real.norm_eq_abs, abs_of_nonneg (div_nonneg (Real.log_natCast_nonneg _) hlog.le)]
+    exact div_le_div_of_nonneg_right
+      (Finset.single_le_sum (fun j _ ↦ Real.log_natCast_nonneg (d j)) (Finset.mem_univ i)) hlog.le
+  change |maynardHitOtherProfile m x - maynardHitOtherProfile m y| ≤ _
+  rw [← Real.norm_eq_abs, div_mul_eq_mul_div, mul_div_assoc]
+  exact (lipschitzOnWith_iff_norm_sub_le.mp (hK m) hx hy).trans
+    (mul_le_mul_of_nonneg_left hdist K.coe_nonneg)
+
+/-- The frozen main term differs from the reduced Euler factor times
+the unshifted harmonic sum by a signed-correction first moment bound. -/
+public theorem maynard_hit_harmonic_error_dim {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K : NNReal, ∀ (A B : ι → ℕ) (m : ι) (W : ℕ)
+      {R : ℕ}, 1 < R → (∀ i, (A i).Coprime (B i)) →
+      let P := (Finset.range (R + 1)).filter Nat.Prime
+      let τ := {i // i ≠ m}
+      let Bx := Fintype.piFinset (fun _ : τ ↦ Finset.Icc 1 R)
+      let D := Fintype.piFinset (fun _ : ↥P ↦ Fintype.piFinset (fun _ : τ ↦ Finset.range 3))
+      let c (e : ↥P → τ → ℕ) := ∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ))
+        (maynardHitOtherAlpha A B W R m p.val) (e p)
+      let s (e : ↥P → τ → ℕ) (i : τ) := ∏ p : ↥P, p.val ^ e p i
+      |maynardHitFrozenMain A B W R m - maynardHitOtherEulerFactor A B W R m *
+        (∑ b ∈ Bx, maynardHitOtherSample R m b / ((∏ i, b i : ℕ) : ℝ))| ≤
+        ((K : ℝ) / Real.log R * ∑ e ∈ D, |c e| * ∑ i, Real.log (s e i)) *
+          ∑ b ∈ Bx, (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ) := by
+  obtain ⟨K, hK⟩ := maynard_hit_other_shift_le (ι := ι)
+  refine ⟨K, ?_⟩
+  intro A B m W R hR hAB P τ Bx D c s
+  let q (b : τ → ℕ) := ((∏ i, b i : ℕ) : ℝ)
+  let f (b : τ → ℕ) := maynardHitOtherSample R m b
+  have hb (b : τ → ℕ) (h : b ∈ Bx) (i : τ) : 0 < b i :=
+    (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp h i)).1
+  have hs (e : ↥P → τ → ℕ) (i : τ) : 0 < s e i :=
+    Finset.prod_pos fun p _ ↦ pow_pos (Finset.mem_filter.mp p.property).2.pos _
+  have hunfilter (e : ↥P → τ → ℕ) :
+      (∑ b ∈ Bx with (∏ i, s e i * b i) ≤ R, f (fun i ↦ s e i * b i) / q b) =
+        ∑ b ∈ Bx, f (fun i ↦ s e i * b i) / q b := by
+    refine Finset.sum_subset (Finset.filter_subset _ _) fun b h hn ↦ ?_
+    have hp : R ≤ ∏ i, s e i * b i :=
+      (Nat.lt_of_not_ge fun he ↦ hn (Finset.mem_filter.mpr ⟨h, he⟩)).le
+    dsimp only [f]
+    rw [maynard_hit_other_sample_zero hR m (fun i ↦ Nat.mul_pos (hs e i) (hb b h i)) hp,
+      zero_div]
+  have hmain := maynard_hit_frozen_harmonic_sum_dim A B m W R hAB
+  change maynardHitFrozenMain A B W R m = ∑ e ∈ D, c e *
+    ∑ b ∈ Bx with (∏ i, s e i * b i) ≤ R, f (fun i ↦ s e i * b i) / q b at hmain
+  have hmass : ∑ e ∈ D, c e = maynardHitOtherEulerFactor A B W R m :=
+    maynard_hit_other_correction_mass A B W R m
+  change |maynardHitFrozenMain A B W R m - maynardHitOtherEulerFactor A B W R m *
+    (∑ b ∈ Bx, f b / q b)| ≤ _
+  rw [hmain, ← hmass, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  have hc : (K : ℝ) / Real.log R * (∑ e ∈ D, |c e| * ∑ i, Real.log (s e i)) =
+      ∑ e ∈ D, (K : ℝ) / Real.log R * (|c e| * ∑ i, Real.log (s e i)) :=
+    Finset.mul_sum ..
+  rw [hc, Finset.sum_mul]
+  refine Finset.sum_le_sum fun e _ ↦ ?_
+  rw [hunfilter, ← mul_sub, abs_mul, ← Finset.sum_sub_distrib]
+  simp only [← sub_div]
+  have h : |∑ b ∈ Bx, (f (fun i ↦ s e i * b i) - f b) / q b| ≤
+      ∑ b ∈ Bx, ((K : ℝ) / Real.log R * ∑ i, Real.log (s e i)) / q b := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b hb' ↦ ?_)
+    have hq : 0 ≤ q b := Nat.cast_nonneg _
+    rw [abs_div, abs_of_nonneg hq]
+    exact div_le_div_of_nonneg_right (hK m hR b (s e) (hb b hb') (hs e)) hq
+  refine (mul_le_mul_of_nonneg_left h (abs_nonneg _)).trans_eq ?_
+  let U := (K : ℝ) / Real.log R * ∑ i, Real.log (s e i)
+  have heq : (∑ b ∈ Bx, U / q b) = U * ∑ b ∈ Bx, 1 / q b := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun b _ ↦ div_eq_mul_one_div _ _
+  change |c e| * (∑ b ∈ Bx, U / q b) = _
+  rw [heq]
+  change |c e| * (U * ∑ b ∈ Bx, 1 / q b) =
+    (K : ℝ) / Real.log R * (|c e| * ∑ i, Real.log (s e i)) * ∑ b ∈ Bx, 1 / q b
+  dsimp only [U]
+  ring
+
+/-- Compare the frozen main term with the reduced Euler factor times
+the cubical integral at its natural logarithmic scale. The bound
+separates the shifted Euler corrections and the harmonic mesh error. -/
+public theorem maynard_hit_other_integral_error {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∃ K₁ K₂ : NNReal, ∀ (A B : ι → ℕ) (m : ι) (W : ℕ)
+      {R : ℕ}, 1 < R → (∀ i, (A i).Coprime (B i)) →
+      let P := (Finset.range (R + 1)).filter Nat.Prime
+      let τ := {i // i ≠ m}
+      let Bx := Fintype.piFinset (fun _ : τ ↦ Finset.Icc 1 R)
+      let D := Fintype.piFinset (fun _ : ↥P ↦ Fintype.piFinset (fun _ : τ ↦ Finset.range 3))
+      let c (e : ↥P → τ → ℕ) := ∏ p : ↥P, squarefreeEulerCorrection (1 / (p.val : ℝ))
+        (maynardHitOtherAlpha A B W R m p.val) (e p)
+      let s (e : ↥P → τ → ℕ) (i : τ) := ∏ p : ↥P, p.val ^ e p i
+      let L := Real.log (R : ℝ)
+      let J := maynardHitOtherEulerFactor A B W R m
+      |maynardHitFrozenMain A B W R m / L ^ Fintype.card τ - J * maynardHitOtherIntegral m| ≤
+        ((K₁ : ℝ) / L * ∑ e ∈ D, |c e| * ∑ i, Real.log (s e i)) *
+          (∑ b ∈ Bx, (1 : ℝ) / ((∏ i, b i : ℕ) : ℝ)) / L ^ Fintype.card τ +
+        |J| * ((1 + 1 / L) ^ Fintype.card τ - 1 + (K₂ : ℝ) * (1 / L)) := by
+  obtain ⟨K₁, h₁⟩ := maynard_hit_harmonic_error_dim (ι := ι)
+  obtain ⟨K₂, h₂⟩ := maynard_hit_base_integral (ι := ι)
+  refine ⟨K₁, K₂, ?_⟩
+  intro A B m W R hR hAB P τ Bx D c s L J
+  let F := maynardHitFrozenMain A B W R m
+  let H := ∑ b ∈ Bx, maynardHitOtherSample R m b / ((∏ i, b i : ℕ) : ℝ)
+  let I := maynardHitOtherIntegral m
+  let Q := L ^ Fintype.card τ
+  have hQ : 0 ≤ Q := pow_nonneg (Real.log_natCast_nonneg _) _
+  have hF := div_le_div_of_nonneg_right (h₁ A B m W hR hAB) hQ
+  have hH := mul_le_mul_of_nonneg_left (h₂ m hR) (abs_nonneg J)
+  change |F / Q - J * I| ≤ _
+  refine (abs_sub_le (F / Q) (J * (H / Q)) (J * I)).trans (add_le_add ?_ ?_)
+  · rw [← mul_div_assoc, ← sub_div, abs_div, abs_of_nonneg hQ]
+    exact hF
+  · rw [← mul_sub, abs_mul]
+    exact hH
 
 end PseudoPrime.AnalyticNumberTheory.AGP
