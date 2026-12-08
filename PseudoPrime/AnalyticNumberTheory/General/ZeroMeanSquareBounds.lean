@@ -59,17 +59,16 @@ theorem finite_zero_gram_row_le {F : ℂ → ℂ} {ε : ℂ} (hε : ε ≠ 0)
 /-- The sum of both reflected resolvents dominates four fifths of the
 Gram kernel at every zero in the closed strip. The horizontal distances
 to the two lines sum to five and are each at least two. -/
-theorem gram_le_reflected_pair {T : ℝ} {ρ : ℂ}
-    (hlo : 0 ≤ ρ.re) (hhi : ρ.re ≤ 1) :
+theorem gram_le_reflected_pair {T : ℝ} {ρ : ℂ} (hlo : 0 ≤ ρ.re) (hhi : ρ.re ≤ 1) :
     (4 / 5 : ℝ) * PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (T - ρ.im) ≤
       stripResolventPair T ρ := by
   let x := (T - ρ.im) ^ 2
   have hx : 0 ≤ x := sq_nonneg _
-  have hfrac (a : ℝ) (ha : 2 ≤ a) :
-      (1 / a) * (4 / (4 + x)) ≤ a / (a ^ 2 + x) := by
-    rw [show 1 / a * (4 / (4 + x)) = 4 / (a * (4 + x)) by
-      simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
-      ring]
+  have hfrac (a : ℝ) (ha : 2 ≤ a) : (1 / a) * (4 / (4 + x)) ≤ a / (a ^ 2 + x) := by
+    rw [show 1 / a * (4 / (4 + x)) = 4 / (a * (4 + x))
+        by
+        simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
+        ring]
     rw [div_le_div_iff₀ (by positivity) (by nlinarith only [ha, hx])]
     nlinarith only [mul_nonneg (show 0 ≤ a ^ 2 - 4 by nlinarith only [ha]) hx]
   have ha : 0 < 3 - ρ.re := by linarith only [hhi]
@@ -78,8 +77,9 @@ theorem gram_le_reflected_pair {T : ℝ} {ρ : ℂ}
     rw [div_add_div _ _ ha.ne' hb.ne', div_le_div_iff₀ (by norm_num only) (mul_pos ha hb)]
     nlinarith only [sq_nonneg (ρ.re - 1 / 2)]
   have ht := mul_le_mul_of_nonneg_right hrec (by positivity : 0 ≤ 4 / (4 + x))
-  have h := add_le_add (hfrac (3 - ρ.re) (by linarith only [hhi]))
-    (hfrac (2 + ρ.re) (by linarith only [hlo]))
+  have h :=
+    add_le_add (hfrac (3 - ρ.re) (by linarith only [hhi]))
+      (hfrac (2 + ρ.re) (by linarith only [hlo]))
   rw [add_mul] at ht
   rw [stripResolventPair, Complex.sub_re, resolvent_re, resolvent_re]
   change _ ≤ (3 - ρ.re) / ((3 - ρ.re) ^ 2 + x) - (-2 - ρ.re) / ((-2 - ρ.re) ^ 2 + x)
@@ -91,8 +91,9 @@ coefficient five halves against the reflected logarithmic derivative. -/
 theorem finite_zero_gram_row_le_sharp {F : ℂ → ℂ} {ε : ℂ} (hε : ε ≠ 0)
     (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
     (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F) (S : Finset ℂ) (T : ℝ) :
-    ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) *
-        PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (T - ρ.im) ≤
+    ∑ ρ ∈ S,
+        (analyticOrderNatAt F ρ : ℝ) *
+          PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (T - ρ.im) ≤
       (5 / 2) * (logDeriv F (((3 : ℝ) : ℂ) + T * Complex.I)).re := by
   obtain ⟨C, hC, hg⟩ :=
     exists_exp_bound_of_orderAtMostOne hF.continuous horder (r := 3 / 2) (by norm_num only)
@@ -101,8 +102,9 @@ theorem finite_zero_gram_row_le_sharp {F : ℂ → ℂ} {ε : ℂ} (hε : ε ≠
     norm_num only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
       Complex.I_re, Complex.I_im, mul_zero, sub_zero, add_zero]
   have hpoint (ρ : ℂ) :
-      (4 / 5 : ℝ) * ((analyticOrderNatAt F ρ : ℝ) *
-        PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (T - ρ.im)) ≤
+    (4 / 5 : ℝ) *
+        ((analyticOrderNatAt F ρ : ℝ) *
+          PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (T - ρ.im)) ≤
       (analyticOrderNatAt F ρ : ℝ) * stripResolventPair T ρ := by
     by_cases hz : F ρ = 0
     · obtain ⟨hl, hu⟩ := zero_re_mem_Icc_of_functionalEquation hε hfe hright hz
@@ -113,14 +115,15 @@ theorem finite_zero_gram_row_le_sharp {F : ℂ → ℂ} {ε : ℂ} (hε : ε ≠
       simp only [ho, Nat.cast_zero, zero_mul, mul_zero, le_refl]
   have hsum := Finset.sum_le_sum (s := S) (fun ρ _ ↦ hpoint ρ)
   rw [← Finset.mul_sum] at hsum
-  have hmass := summable_stripResolventPair hF h0 hC (by norm_num only)
-    (by norm_num only) hg T
-  have hn (ρ : ℂ) := mul_nonneg (Nat.cast_nonneg (α := ℝ) (analyticOrderNatAt F ρ))
-    (PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel_nonneg (T - ρ.im))
-  have hle := hsum.trans (hmass.sum_le_tsum S
-    (fun ρ _ ↦ (mul_nonneg (by norm_num only) (hn ρ)).trans (hpoint ρ)))
-  rw [tsum_stripResolventPair_eq hε hfe hF h0 hC
-    (by norm_num only) (by norm_num only) hg T hs] at hle
+  have hmass := summable_stripResolventPair hF h0 hC (by norm_num only) (by norm_num only) hg T
+  have hn (ρ : ℂ) :=
+    mul_nonneg (Nat.cast_nonneg (α := ℝ) (analyticOrderNatAt F ρ))
+      (PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel_nonneg (T - ρ.im))
+  have hle :=
+    hsum.trans
+      (hmass.sum_le_tsum S (fun ρ _ ↦ (mul_nonneg (by norm_num only) (hn ρ)).trans (hpoint ρ)))
+  rw [tsum_stripResolventPair_eq hε hfe hF h0 hC (by norm_num only) (by norm_num only) hg T
+      hs] at hle
   linarith only [hle]
 
 /-- If every zero of the completion lies on the critical line, the
@@ -130,8 +133,9 @@ theorem critical_gram_mass_eq_logDeriv {F : ℂ → ℂ} {ε : ℂ} (hε : ε �
     (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
     (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F)
     (hcrit : ∀ ρ, F ρ = 0 → ρ.re = 1 / 2) (T : ℝ) :
-    let g := fun ρ : ℂ ↦ (analyticOrderNatAt F ρ : ℝ) *
-      PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (T - ρ.im)
+    let g := fun ρ : ℂ ↦
+      (analyticOrderNatAt F ρ : ℝ) *
+        PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (T - ρ.im)
     Summable g ∧ (∑' ρ, g ρ) = 2 * (logDeriv F (((5 / 2 : ℝ) : ℂ) + T * Complex.I)).re := by
   intro g
   let s : ℂ := ((5 / 2 : ℝ) : ℂ) + T * Complex.I
@@ -150,16 +154,17 @@ theorem critical_gram_mass_eq_logDeriv {F : ℂ → ℂ} {ε : ℂ} (hε : ε �
         Complex.I_im, mul_one, mul_zero, add_zero, zero_add, sub_neg_eq_add]
   obtain ⟨C, hC, hg⟩ :=
     exists_exp_bound_of_orderAtMostOne hF.continuous horder (r := 3 / 2) (by norm_num only)
-  have h₁ := summable_genusTerms_of_entireGrowth hF h0 hC (by norm_num only)
-    (by norm_num only) hg s
-  have h₂ := summable_genusTerms_of_entireGrowth hF h0 hC (by norm_num only)
-    (by norm_num only) hg (1 - star s)
-  let f := fun ρ : ℂ ↦ (analyticOrderNatAt F ρ : ℂ) *
-    (1 / (s - ρ) - 1 / (1 - star s - ρ))
-  have hf : Summable f := (h₁.sub h₂).congr (fun ρ ↦ by dsimp only [f]; ring)
+  have h₁ := summable_genusTerms_of_entireGrowth hF h0 hC (by norm_num only) (by norm_num only) hg s
+  have h₂ :=
+    summable_genusTerms_of_entireGrowth hF h0 hC (by norm_num only) (by norm_num only) hg
+      (1 - star s)
+  let f := fun ρ : ℂ ↦ (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (1 - star s - ρ))
+  have hf : Summable f :=
+    (h₁.sub h₂).congr
+      (fun ρ ↦ by
+        dsimp only [f]; ring)
   have heq (ρ : ℂ) : (f ρ).re = g ρ := by
-    simp only [f, g, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
-      zero_mul, sub_zero]
+    simp only [f, g, Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
     by_cases hz : F ρ = 0
     · congr 1
       rw [href, Complex.sub_re, show s = _ from rfl, resolvent_re, resolvent_re, hcrit ρ hz]
@@ -169,9 +174,10 @@ theorem critical_gram_mass_eq_logDeriv {F : ℂ → ℂ} {ε : ℂ} (hε : ε �
         rw [analyticOrderNatAt, analyticOrderAt_eq_zero.mpr (Or.inr hz), ENat.toNat_zero]
       simp only [ho, Nat.cast_zero, zero_mul]
   refine ⟨(Complex.reCLM.summable hf).congr heq, ?_⟩
-  exact (tsum_congr heq).symm.trans
-    (two_re_logDeriv_eq_reflectedResolventSum hε hfe hF h0 hC
-      (by norm_num only) (by norm_num only) hg hs ht).symm
+  exact
+    (tsum_congr heq).symm.trans
+      (two_re_logDeriv_eq_reflectedResolventSum hε hfe hF h0 hC (by norm_num only)
+          (by norm_num only) hg hs ht).symm
 
 /-- A uniform upper bound R for the actual reflected logarithmic derivative at the
 finite zero heights gives energy at most 9R times the multiplicity-weighted coefficient
@@ -259,21 +265,24 @@ that bound. The finite Gram row is bounded by its nonnegative complete sum. -/
 theorem critical_zero_prefix_energy_le {F : ℂ → ℂ} {ε : ℂ} (hε : ε ≠ 0)
     (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
     (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F)
-    (hcrit : ∀ ρ, F ρ = 0 → ρ.re = 1 / 2) (S : Finset ℂ) (a : ℂ → ℂ)
-    {R : ℝ} (hR₀ : 0 ≤ R)
+    (hcrit : ∀ ρ, F ρ = 0 → ρ.re = 1 / 2) (S : Finset ℂ) (a : ℂ → ℂ) {R : ℝ} (hR₀ : 0 ≤ R)
     (hR : ∀ ρ ∈ S, (logDeriv F (((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I)).re ≤ R) (t : ℝ) :
     PseudoPrime.Analysis.ExponentialMeanSquare.energy
         (PseudoPrime.Analysis.ExponentialMeanSquare.exponentialSum S Complex.im
           (PseudoPrime.Analysis.ExponentialMeanSquare.heightCoefficients Complex.im
             (fun ρ ↦ ((analyticOrderNatAt F ρ : ℝ) : ℂ) * a ρ) t)) ≤
       (2 * R) * ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖a ρ‖ ^ 2 := by
-  apply PseudoPrime.Analysis.ExponentialMeanSquare.energy_prefix_le_weighted_rows S Complex.im
-    (fun ρ ↦ (analyticOrderNatAt F ρ : ℝ)) a (mul_nonneg zero_le_two hR₀)
-    (fun _ _ ↦ Nat.cast_nonneg _)
+  apply
+    PseudoPrime.Analysis.ExponentialMeanSquare.energy_prefix_le_weighted_rows S Complex.im
+      (fun ρ ↦ (analyticOrderNatAt F ρ : ℝ)) a (mul_nonneg zero_le_two hR₀)
+      (fun _ _ ↦ Nat.cast_nonneg _)
   intro ρ hρ
   obtain ⟨hs, he⟩ := critical_gram_mass_eq_logDeriv hε hfe hright hF h0 horder hcrit ρ.im
-  have hsum := hs.sum_le_tsum S (fun z _ ↦ mul_nonneg (Nat.cast_nonneg _)
-    (PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel_nonneg (ρ.im - z.im)))
+  have hsum :=
+    hs.sum_le_tsum S
+      (fun z _ ↦
+        mul_nonneg (Nat.cast_nonneg _)
+          (PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel_nonneg (ρ.im - z.im)))
   exact hsum.trans (he.le.trans (mul_le_mul_of_nonneg_left (hR ρ hρ) zero_le_two))
 
 /-- The same actual reflected rows supply the Abel block point bound for zero-height

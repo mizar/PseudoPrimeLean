@@ -29,21 +29,25 @@ private theorem prefix_le (k : ℕ) (hk : k ∈ Finset.Ioc 0 31) : (k : ℝ) ≤
 stated coefficient on this closed interval for uniform Korselt triples under GRH. -/
 public theorem uniform_bound_306_to_346 :
     BoundOn UniformKorseltTriple (1 / 5) (153 / 5) (173 / 5) := by
-  apply BoundOn.uniform_of_cutoff (X := 184) (B := 181) (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  apply
+    BoundOn.uniform_of_cutoff (X := 184) (B := 181) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
   intro n hn ho hu hg hU
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
-  have hH := uniform_reflected_upper184
-    (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
-  have hb : quarterUniformBudget 184 (173 / 5) (11057 / 5000) (9297 / 2000) (4970 / 10000) -
-      3 * quarterGammaFirstCorrection (Real.log 184 + 21 / 8) -
-      4 * ∑ k ∈ Finset.Ioc 0 31, refinedDualWeight 184 k ≤ 4 * (2191 / 625 : ℝ) :=
-    uniform_finite_budget_le (by norm_num only) uniform_conductor_upper184
-      uniform_gamma_lower184 uniform_reflected_lower184 (by norm_num only)
-  have hw := uniform_bounds_prefix_raw (X := (184 : ℝ)) hn ho hu hg (by norm_num only) hH hU
-    (Finset.Ioc 0 31) prefix_le
-    quarter_principal_lower184_explicit quarter_euler_lower184_explicit
-    quarter_principal_upper184_explicit hb
+  have hH :=
+    uniform_reflected_upper184
+      (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
+  have hb :
+    quarterUniformBudget 184 (173 / 5) (11057 / 5000) (9297 / 2000) (4970 / 10000) -
+        3 * quarterGammaFirstCorrection (Real.log 184 + 21 / 8) -
+        4 * ∑ k ∈ Finset.Ioc 0 31, refinedDualWeight 184 k ≤
+      4 * (2191 / 625 : ℝ) :=
+    uniform_finite_budget_le (by norm_num only) uniform_conductor_upper184 uniform_gamma_lower184
+      uniform_reflected_lower184 (by norm_num only)
+  have hw :=
+    uniform_bounds_prefix_raw (X := (184 : ℝ)) hn ho hu hg (by norm_num only) hH hU
+      (Finset.Ioc 0 31) prefix_le quarter_principal_lower184_explicit
+      quarter_euler_lower184_explicit quarter_principal_upper184_explicit hb
   simpa only [Nat.cast_ofNat] using hw
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

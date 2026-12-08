@@ -3506,8 +3506,8 @@ theorem poisson_phase_eq_stdAddChar {q : ℕ} [NeZero q] (a : ZMod q) (k : ℤ) 
 /-- The residue sum at each Poisson frequency is the Gauss sum of
 the quotient character against the corresponding additive character. -/
 theorem poisson_residue_gauss {q : ℕ} [NeZero q] (χ ψ : DirichletCharacter ℂ q) (k : ℤ) :
-    (∑ a : ZMod q, (χ a * star (ψ a)) *
-      AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) =
+    (∑ a : ZMod q,
+        (χ a * star (ψ a)) * AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) =
       gaussSum (χ * ψ⁻¹) (ZMod.stdAddChar.mulShift (k : ZMod q)) := by
   simp only [poisson_phase_eq_stdAddChar, character_mul_star_apply, gaussSum,
     AddChar.mulShift_apply]
@@ -4278,8 +4278,8 @@ theorem squarefree_poisson_residue_le {q : ℕ} [NeZero q] (hs : Squarefree q)
     (χ ψ : DirichletCharacter ℂ q) (k : ℤ) :
     let d := (χ * ψ⁻¹).conductor
     Complex.normSq
-        (∑ a : ZMod q, (χ a * star (ψ a)) *
-          AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) ≤
+        (∑ a : ZMod q,
+          (χ a * star (ψ a)) * AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle)) ≤
       (d : ℝ) * ((q / d).gcd (k : ZMod q).val : ℝ) ^ 2 := by
   intro d
   rw [poisson_residue_gauss]
@@ -10015,8 +10015,8 @@ theorem exists_poisson_tail_at_scale (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
                                 else
                                   ((q : ℝ)⁻¹ : ℝ) •
                                     ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) *
-                                      AddCircle.fourier k (((a.val : ℝ) / q : ℝ) : UnitAddCircle))‖
-                                        ≤
+                                      AddCircle.fourier k
+                                        (((a.val : ℝ) / q : ℝ) : UnitAddCircle))‖ ≤
                             ((q : ℝ)⁻¹ * (L * C)) *
                               ((((q : ℝ) / (2 * Real.pi * L)) * (R + ((m + 2 : ℕ) : ℝ))) ^ (m + 2) *
                                 (X ^ m)⁻¹) := by
@@ -12756,8 +12756,9 @@ theorem schwartz_moment_le_of_fourier {ι : Type*} (A : Finset ι) (G : ι → S
   have hI (a : ι) (_ : a ∈ A) :
     MeasureTheory.Integrable (fun ξ : ℝ ↦ ‖FourierTransform.fourier (G a : ℝ → ℂ) ξ‖ ^ 2) := by
     rw [← SchwartzMap.fourier_coe]
-    exact ((FourierTransform.fourier (G a)).memLp 2 two_ne_zero).integrable_norm_pow
-      (Nat.succ_ne_zero 1)
+    exact
+      ((FourierTransform.fourier (G a)).memLp 2 two_ne_zero).integrable_norm_pow
+        (Nat.succ_ne_zero 1)
   simp only [← SchwartzMap.integral_norm_sq_fourier, SchwartzMap.fourier_coe]
   rw [← MeasureTheory.integral_finsetSum A hI]
   exact MeasureTheory.integral_mono_ae (MeasureTheory.integrable_finsetSum A hI) hB h
@@ -13213,8 +13214,8 @@ theorem affine_fourier_weight_sq_moment (F : SchwartzMap ℝ ℂ) {s : ℝ} (hs 
     rw [show H ξ = ξ • A ξ from SchwartzMap.smulLeftCLM_apply_apply hg A ξ, affineSchwartz_apply,
       add_zero, ← div_eq_inv_mul, SchwartzMap.fourier_coe, norm_smul, mul_pow, Real.norm_eq_abs,
       sq_abs]
-  have hi := ((H.memLp 2 two_ne_zero).integrable_norm_pow
-    (Nat.succ_ne_zero 1)).const_mul (|s|⁻¹ ^ 2)
+  have hi :=
+    ((H.memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)).const_mul (|s|⁻¹ ^ 2)
   refine hi.congr (Filter.Eventually.of_forall fun ξ ↦ ?_)
   change |s|⁻¹ ^ 2 * ‖H ξ‖ ^ 2 = _
   dsimp only
@@ -16824,8 +16825,9 @@ theorem bounded_affine_fourier_energy_le {ι : Type*} {q T : ℕ} [NeZero q] (U 
     simp only [hEq]
     refine (MeasureTheory.integrable_finsetSum A fun a _ ↦ ?_).integrableOn
     rw [← SchwartzMap.fourier_coe]
-    exact ((FourierTransform.fourier (F₀ a)).memLp 2 two_ne_zero).integrable_norm_pow
-      (Nat.succ_ne_zero 1)
+    exact
+      ((FourierTransform.fourier (F₀ a)).memLp 2 two_ne_zero).integrable_norm_pow
+        (Nat.succ_ne_zero 1)
   refine (MeasureTheory.setIntegral_mono_on hFourier hQ measurableSet_Icc (fun ξ hξ ↦ ?_)).trans ?_
   · let phase (j : ℤ) (x : ℝ) := Complex.exp ((2 * Real.pi * x * (ξ / (j : ℝ)) : ℝ) * Complex.I)
     have hp (j : ℤ) : (phase j).HasTemperateGrowth :=
@@ -16859,8 +16861,9 @@ theorem schwartz_moment_eq_frequency_parts {ι : Type*} (A : Finset ι) (G : ι 
   have hF (a : ι) (_ : a ∈ A) :
     MeasureTheory.Integrable (fun ξ : ℝ ↦ ‖FourierTransform.fourier (G a : ℝ → ℂ) ξ‖ ^ 2) := by
     rw [← SchwartzMap.fourier_coe]
-    exact ((FourierTransform.fourier (G a)).memLp 2 two_ne_zero).integrable_norm_pow
-      (Nat.succ_ne_zero 1)
+    exact
+      ((FourierTransform.fourier (G a)).memLp 2 two_ne_zero).integrable_norm_pow
+        (Nat.succ_ne_zero 1)
   have hI : MeasurableSet I := measurableSet_Icc
   rw [MeasureTheory.integral_add_compl hI (MeasureTheory.integrable_finsetSum A hF)]
   rw [MeasureTheory.integral_finsetSum A hF]
@@ -16904,8 +16907,8 @@ theorem schwartz_deriv_energy_le (f : SchwartzMap ℝ ℂ) (m : ℕ) {H : ℝ �
     (∫ x : ℝ, ‖iteratedDeriv m f x‖ ^ 2) ≤ ∫ ξ : ℝ, H ξ := by
   obtain ⟨g, hg⟩ := schwartz_iterated_deriv_exists f m
   rw [← hg, ← SchwartzMap.integral_norm_sq_fourier g, SchwartzMap.fourier_coe]
-  have hI := ((FourierTransform.fourier g).memLp 2 two_ne_zero).integrable_norm_pow
-    (Nat.succ_ne_zero 1)
+  have hI :=
+    ((FourierTransform.fourier g).memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)
   exact MeasureTheory.integral_mono hI hH fun ξ ↦ norm_fourier_schwartz_deriv f g m hg ξ ▸ h ξ
 
 /-- Fourier inversion bounds a Schwartz function by its input mass and
@@ -17015,8 +17018,8 @@ theorem schwartz_fourier_tail_le_deriv (f : SchwartzMap ℝ ℂ) (m : ℕ) {X : 
   have hI (F : SchwartzMap ℝ ℂ) : MeasureTheory.Integrable (E F) := by
     dsimp only [E]
     rw [← SchwartzMap.fourier_coe]
-    exact ((FourierTransform.fourier F).memLp 2 two_ne_zero).integrable_norm_pow
-      (Nat.succ_ne_zero 1)
+    exact
+      ((FourierTransform.fourier F).memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)
   let a := (2 * Real.pi * X) ^ m
   have ha : 0 < a := pow_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) hX) _
   have hC (ξ : ℝ) (hξ : ξ ∈ (Set.Icc (-X) X)ᶜ) : E f ξ ≤ a⁻¹ ^ 2 * E g ξ := by
@@ -17129,8 +17132,8 @@ theorem schwartz_sum_energy_le {ι : Type*} (I : Finset ι) (F : ι → Schwartz
   have hF (i : ι) (_ : i ∈ I) : MeasureTheory.Integrable (fun x ↦ ‖F i x‖ ^ 2) :=
     ((F i).memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)
   have hI : MeasureTheory.Integrable (fun x ↦ ‖∑ i ∈ I, F i x‖ ^ 2) := by
-    simpa only [sum_apply] using (((∑ i ∈ I, F i).memLp 2 two_ne_zero).integrable_norm_pow
-      (Nat.succ_ne_zero 1))
+    simpa only [sum_apply] using
+      (((∑ i ∈ I, F i).memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1))
   have h :=
     MeasureTheory.integral_mono hI
       ((MeasureTheory.integrable_finsetSum I hF).const_mul (I.card : ℝ))
@@ -19057,8 +19060,8 @@ theorem schwartz_family_energy_le_mass (V : Finset ℤ) (F : ℤ → SchwartzMap
   refine Finset.sum_le_sum fun b hb ↦ ?_
   rw [← MeasureTheory.integral_const_mul]
   refine
-    MeasureTheory.integral_mono (((F b).memLp 2 two_ne_zero).integrable_norm_pow
-      (Nat.succ_ne_zero 1)) ?_ ?_
+    MeasureTheory.integral_mono
+      (((F b).memLp 2 two_ne_zero).integrable_norm_pow (Nat.succ_ne_zero 1)) ?_ ?_
   · have hi : MeasureTheory.Integrable (fun x ↦ ‖F b x‖) := (F b).integrable.norm
     refine (hi.const_mul S).congr (Filter.Eventually.of_forall fun x ↦ ?_)
     change S * ‖(F b : ℝ → ℂ) x‖ = S * f b x
@@ -22542,12 +22545,13 @@ theorem exists_unit_dyadic_affine_energy {α ε δ ω S : ℝ} (hα : 0 < α) (p
                                                         let W := Finset.Icc ⌈-(2 * w)⌉ ⌊2 * w⌋
                                                         let N :=
                                                           open PseudoPrime.NumberTheory in
-                                                          ⌊((Heilbronn.divisorPowerBoundConstant
-                                                                    k :
-                                                                  ℝ) *
-                                                                ((q : ℝ) * Y + max 0 (2 * a) * R₀ +
-                                                                  1)) ^
-                                                              (1 / (k : ℝ))⌋₊
+                                                            ⌊((Heilbronn.divisorPowerBoundConstant
+                                                                      k :
+                                                                    ℝ) *
+                                                                  ((q : ℝ) * Y +
+                                                                    max 0 (2 * a) * R₀ +
+                                                                    1)) ^
+                                                                (1 / (k : ℝ))⌋₊
                                                         let G (u : ZMod q) (x : ℝ) :=
                                                           ∑ j ∈ U,
                                                             ∑ v ∈ V,

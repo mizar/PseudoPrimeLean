@@ -15,32 +15,46 @@ namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- Freeze a retained assignment by leaving its coordinates in place
 and assigning every other prime of the seed to the hit coordinate. -/
-@[expose] public noncomputable def maynardHitFreeze {ι : Type*}
-    (m : ι) {V Q : Finset ℕ} (a : ↥V → Option ι) (p : ↥Q) : ι :=
+@[expose]
+public noncomputable def maynardHitFreeze {ι : Type*} (m : ι) {V Q : Finset ℕ} (a : ↥V → Option ι)
+    (p : ↥Q) : ι :=
   if hp : p.val ∈ V then (a ⟨p.val, hp⟩).getD m else m
 
 /-- The error from freezing the sampled profile on a fixed seed-product
 fibre is bounded by the absolute logarithmic cost of moving its primes.
 Each marked-prime term factors independently at the other primes. -/
 public theorem maynard_hit_fibre_freeze_error {ι : Type*} [Fintype ι] [DecidableEq ι] :
-    ∃ C : NNReal, ∀ (A B : ι → ℕ) (m : ι), (∀ i, (A i).Coprime (B i)) →
-      ∀ {W R n : ℕ}, Squarefree n → n ≤ R → W.Coprime n → 1 < R →
-      (∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p) →
-      ∀ {P V : Finset ℕ}, n.primeFactors ⊆ P → V ⊆ n.primeFactors →
-      ∀ {a : ↥V → Option ι}, a ∈ maynardHitAssignments A B m V →
-      let Q := n.primeFactors
-      let J (p : ↥Q) := sievePrimeChoices Finset.univ A B p.val
-      let f (p : ↥Q) (i : ι) := maynardHitSeedFactor A B m a p.val i
-      let b₀ (p : ↥Q) := maynardHitFreeze m a p
-      let w (p : ↥Q) (i : ι) := if b₀ p = i then (0 : ℝ) else Real.log p.val
-      let S := (maynardAffineInput A B W R).filter fun r ↦
-        (∏ i, r i) = n ∧ maynardHitRestriction A B m V r = a
-      let g (r : ι → ℕ) := maynardHitSeedWeight A B m P V r
-      |(∑ r ∈ S, g r * maynardLogSample R r) -
-        (∑ r ∈ S, g r) * maynardLogSample R (primeAssignmentTuple b₀)| ≤
-        (C : ℝ) / Real.log R *
-          ∑ p : ↥Q, (∑ i ∈ J p, |f p i| * w p i) *
-            ∏ q ∈ Finset.univ.erase p, ∑ j ∈ J q, |f q j| := by
+    ∃ C : NNReal,
+      ∀ (A B : ι → ℕ) (m : ι),
+        (∀ i, (A i).Coprime (B i)) →
+          ∀ {W R n : ℕ},
+            Squarefree n →
+              n ≤ R →
+                W.Coprime n →
+                  1 < R →
+                    (∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p) →
+                      ∀ {P V : Finset ℕ},
+                        n.primeFactors ⊆ P →
+                          V ⊆ n.primeFactors →
+                            ∀ {a : ↥V → Option ι},
+                              a ∈ maynardHitAssignments A B m V →
+                                let Q := n.primeFactors
+                                let J (p : ↥Q) := sievePrimeChoices Finset.univ A B p.val
+                                let f (p : ↥Q) (i : ι) := maynardHitSeedFactor A B m a p.val i
+                                let b₀ (p : ↥Q) := maynardHitFreeze m a p
+                                let w (p : ↥Q) (i : ι) :=
+                                  if b₀ p = i then (0 : ℝ) else Real.log p.val
+                                let S :=
+                                  (maynardAffineInput A B W R).filter fun r ↦
+                                    (∏ i, r i) = n ∧ maynardHitRestriction A B m V r = a
+                                let g (r : ι → ℕ) := maynardHitSeedWeight A B m P V r
+                                |(∑ r ∈ S, g r * maynardLogSample R r) -
+                                      (∑ r ∈ S, g r) *
+                                        maynardLogSample R (primeAssignmentTuple b₀)| ≤
+                                  (C : ℝ) / Real.log R *
+                                    ∑ p : ↥Q,
+                                      (∑ i ∈ J p, |f p i| * w p i) *
+                                        ∏ q ∈ Finset.univ.erase p, ∑ j ∈ J q, |f q j| := by
   obtain ⟨C, hC⟩ := maynard_sample_assignment_cost (ι := ι)
   refine ⟨C, ?_⟩
   intro A B m hAB W R n hn hnR hW hR hlarge P V hP hV a ha Q J f b₀ w S g
@@ -66,8 +80,8 @@ public theorem maynard_hit_fibre_freeze_error {ι : Type*} [Fintype ι] [Decidab
   change |∑ b ∈ D, (∏ p, f p (b p)) * F (primeAssignmentTuple b)| ≤ _
   calc
     _ ≤ ∑ b ∈ D, (∏ p, |f p (b p)|) * |F (primeAssignmentTuple b)| := by
-      simpa only [abs_mul, Finset.abs_prod] using Finset.abs_sum_le_sum_abs
-        (fun b ↦ (∏ p, f p (b p)) * F (primeAssignmentTuple b)) D
+      simpa only [abs_mul, Finset.abs_prod] using
+        Finset.abs_sum_le_sum_abs (fun b ↦ (∏ p, f p (b p)) * F (primeAssignmentTuple b)) D
     _ ≤ ∑ b ∈ D, (∏ p, |f p (b p)|) * (L * ∑ p, w p (b p)) :=
       Finset.sum_le_sum fun b _ ↦
         mul_le_mul_of_nonneg_left (hb b) (Finset.prod_nonneg fun _ _ ↦ abs_nonneg _)
@@ -82,8 +96,8 @@ public theorem maynard_hit_fibre_freeze_error {ι : Type*} [Fintype ι] [Decidab
 
 /-- An omitted prime at an allowed coordinate has absolute weight
 at most twice the reciprocal of the prime. -/
-private theorem hit_omitted_at_allowed_le {ι : Type*} (A B : ι → ℕ) (m : ι)
-    {p : ℕ} (hp : p.Prime) {i : ι} (hi : primeHitAllowed A B m p i) :
+private theorem hit_omitted_at_allowed_le {ι : Type*} (A B : ι → ℕ) (m : ι) {p : ℕ} (hp : p.Prime)
+    {i : ι} (hi : primeHitAllowed A B m p i) :
     |maynardHitOmitted (A m) p (primeHitCoordinate A B m p (some i))| ≤ 2 / (p : ℝ) := by
   rw [primeHitCoordinate, ite_eq_left hi, maynardHitOmitted, affinePrimeFactor]
   have hp' : 0 < (p : ℝ) := Nat.cast_pos.mpr hp.pos
@@ -105,15 +119,15 @@ private theorem hit_omitted_at_allowed_le {ι : Type*} (A B : ι → ℕ) (m : �
 /-- The absolute sum of the omitted weights has one possible
 unit contribution and at most twice a reciprocal from each of the
 remaining coordinates. -/
-public theorem maynard_hit_omitted_abs_le {ι : Type*} [Fintype ι]
-    (A B : ι → ℕ) (m : ι) (hAB : ∀ i, (A i).Coprime (B i)) {p : ℕ} (hp : p.Prime) :
+public theorem maynard_hit_omitted_abs_le {ι : Type*} [Fintype ι] (A B : ι → ℕ) (m : ι)
+    (hAB : ∀ i, (A i).Coprime (B i)) {p : ℕ} (hp : p.Prime) :
     (∑ i ∈ sievePrimeChoices Finset.univ A B p,
-      |maynardHitOmitted (A m) p (primeHitCoordinate A B m p (some i))|) ≤
-        1 + 2 * (Fintype.card ι : ℝ) / p := by
+        |maynardHitOmitted (A m) p (primeHitCoordinate A B m p (some i))|) ≤
+      1 + 2 * (Fintype.card ι : ℝ) / p := by
   classical
   let J := sievePrimeChoices Finset.univ A B p
   let G := maynardHitChoices A B m p
-  let E := J.filter (fun i ↦ ¬ primeHitAllowed A B m p i)
+  let E := J.filter (fun i ↦ ¬primeHitAllowed A B m p i)
   have hcard : (E.card : ℝ) ≤ 1 := by
     have he := maynard_hit_removed_card A B m hAB hp
     change E.card = _ at he
@@ -134,29 +148,33 @@ public theorem maynard_hit_omitted_abs_le {ι : Type*} [Fintype ι]
   rw [Finset.sum_congr rfl hE, Finset.sum_const, nsmul_eq_mul, mul_one]
   calc
     _ ≤ (∑ _i ∈ G, 2 / (p : ℝ)) + 1 :=
-      add_le_add (Finset.sum_le_sum fun _ hi ↦ hit_omitted_at_allowed_le A B m hp
-        (Finset.mem_filter.mp hi).2) hcard
+      add_le_add
+        (Finset.sum_le_sum fun _ hi ↦
+          hit_omitted_at_allowed_le A B m hp (Finset.mem_filter.mp hi).2)
+        hcard
     _ ≤ _ := by
       rw [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_comm (G.card : ℝ) 2, add_comm]
-      exact add_le_add_right
-        (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hG zero_le_two)
-          (Nat.cast_nonneg _)) 1
+      exact
+        add_le_add_right
+          (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hG zero_le_two)
+            (Nat.cast_nonneg _))
+          1
 
 /-- At a prime with distinct primitive roots the hit coordinate is
 the only possible unit contribution. Moving the prime to another
 coordinate therefore costs only the reciprocal terms. -/
-public theorem maynard_hit_omitted_moved_le {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A B : ι → ℕ) (m : ι) (hAB : ∀ i, (A i).Coprime (B i)) {p : ℕ} (hp : p.Prime)
-    (hbad : ¬ p ∣ affineRootBadProduct Finset.univ A B) :
+public theorem maynard_hit_omitted_moved_le {ι : Type*} [Fintype ι] [DecidableEq ι] (A B : ι → ℕ)
+    (m : ι) (hAB : ∀ i, (A i).Coprime (B i)) {p : ℕ} (hp : p.Prime)
+    (hbad : ¬p ∣ affineRootBadProduct Finset.univ A B) :
     (∑ i ∈ sievePrimeChoices Finset.univ A B p with i ≠ m,
-      |maynardHitOmitted (A m) p (primeHitCoordinate A B m p (some i))|) ≤
-        2 * (Fintype.card ι : ℝ) / p := by
+        |maynardHitOmitted (A m) p (primeHitCoordinate A B m p (some i))|) ≤
+      2 * (Fintype.card ι : ℝ) / p := by
   classical
   let J := sievePrimeChoices Finset.univ A B p
   let D := J.filter fun i ↦ i ≠ m
-  let E := J.filter fun i ↦ ¬ primeHitAllowed A B m p i
-  have ha : ¬ p ∣ A m := fun h ↦ hbad
-    ((h.trans (Finset.dvd_prod_of_mem A (Finset.mem_univ m))).trans (dvd_mul_right _ _))
+  let E := J.filter fun i ↦ ¬primeHitAllowed A B m p i
+  have ha : ¬p ∣ A m := fun h ↦
+    hbad ((h.trans (Finset.dvd_prod_of_mem A (Finset.mem_univ m))).trans (dvd_mul_right _ _))
   have hJ : J = Finset.univ := by
     apply (Finset.card_eq_iff_eq_univ _).mp
     rw [sieve_prime_choices_card Finset.univ A B hp (fun i _ ↦ hAB i),
@@ -177,8 +195,8 @@ public theorem maynard_hit_omitted_moved_le {ι : Type*} [Fintype ι] [Decidable
       Finset.sum_le_sum fun i hi ↦ hit_omitted_at_allowed_le A B m hp (hd i hi)
     _ ≤ _ := by
       rw [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_comm (D.card : ℝ) 2]
-      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hcard zero_le_two)
-        (Nat.cast_nonneg _)
+      exact
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hcard zero_le_two) (Nat.cast_nonneg _)
 
 /-- A prescribed retained prime has exactly one possible assignment,
 so it never contributes to the cost of moving primes in the frozen
@@ -189,7 +207,7 @@ public theorem maynard_hit_retained_freeze_mass {ι : Type*} [Fintype ι] [Decid
     let J := sievePrimeChoices Finset.univ A B p.val
     let f := maynardHitSeedFactor A B m a p.val
     (∑ i ∈ J, |f i|) = (p.val : ℝ) / affinePrimeFactor (A m) p.val ∧
-    (∑ i ∈ J, |f i| * (if maynardHitFreeze m a p = i then 0 else Real.log p.val)) = 0 := by
+      (∑ i ∈ J, |f i| * (if maynardHitFreeze m a p = i then 0 else Real.log p.val)) = 0 := by
   intro J f
   obtain ⟨i, hi, he⟩ := Finset.mem_image.mp (Fintype.mem_piFinset.mp ha ⟨p.val, hp⟩)
   have hJ : i ∈ J := (Finset.mem_filter.mp hi).1
@@ -229,18 +247,22 @@ public theorem maynard_hit_omitted_normalized_le {ι : Type*} [Fintype ι] [Deci
     let d := (p : ℝ) - affineSieveRootCount Finset.univ A B p
     let f (i : ι) := |maynardHitOmitted (A m) p (primeHitCoordinate A B m p (some i))| / d
     (∑ i ∈ J, f i) ≤ (1 + 8 * k / p) / p ∧
-    (∑ i ∈ J with i ≠ m, f i) ≤ 5 / (p : ℝ) ∧
-    (¬ p ∣ affineRootBadProduct Finset.univ A B →
-      (∑ i ∈ J with i ≠ m, f i) ≤ 4 * k / (p : ℝ) ^ 2) := by
+      (∑ i ∈ J with i ≠ m, f i) ≤ 5 / (p : ℝ) ∧
+      (¬p ∣ affineRootBadProduct Finset.univ A B →
+        (∑ i ∈ J with i ≠ m, f i) ≤ 4 * k / (p : ℝ) ^ 2) := by
   intro J k d f
   let ω : ℝ := affineSieveRootCount Finset.univ A B p
   have hp₀ : 0 < (p : ℝ) := Nat.cast_pos.mpr hp.pos
   have hk : 0 ≤ k := Nat.cast_nonneg _
-  have hpk : 2 * k < p := by dsimp only [k]; exact_mod_cast hlarge
-  have hw : ω ≤ k := Nat.cast_le.mpr (by
-    simpa only [Finset.card_univ] using
-      affine_sieve_root_count_le Finset.univ A B hp (fun i _ ↦ hAB i))
-  have hd : (p : ℝ) / 2 ≤ d := by change (p : ℝ) / 2 ≤ p - ω; linarith only [hw, hpk]
+  have hpk : 2 * k < p := by
+    dsimp only [k]; exact_mod_cast hlarge
+  have hw : ω ≤ k :=
+    Nat.cast_le.mpr
+      (by
+        simpa only [Finset.card_univ] using
+          affine_sieve_root_count_le Finset.univ A B hp (fun i _ ↦ hAB i))
+  have hd : (p : ℝ) / 2 ≤ d := by
+    change (p : ℝ) / 2 ≤ p - ω; linarith only [hw, hpk]
   have hd₀ : 0 < d := (half_pos hp₀).trans_le hd
   have hb : (1 + 2 * k / p) / d ≤ (1 + 8 * k / p) / (p : ℝ) := by
     apply (div_le_div_iff₀ hd₀ hp₀).mpr
@@ -257,7 +279,8 @@ public theorem maynard_hit_omitted_normalized_le {ι : Type*} [Fintype ι] [Deci
       have h := mul_le_mul_of_nonneg_left hpk.le (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hk)
       nlinarith only [h]
     calc
-      _ ≤ (1 + 8 * k / (p : ℝ)) * (p - k) := by rw [he]; linarith only [hmul, hk]
+      _ ≤ (1 + 8 * k / (p : ℝ)) * (p - k) := by
+        rw [he]; linarith only [hmul, hk]
       _ ≤ _ := mul_le_mul_of_nonneg_left (sub_le_sub_left hw _) hcoef
   have hsum : (∑ i ∈ J, f i) ≤ (1 + 8 * k / p) / p := by
     dsimp only [f]
@@ -268,8 +291,9 @@ public theorem maynard_hit_omitted_normalized_le {ι : Type*} [Fintype ι] [Deci
       apply (div_le_iff₀ hp₀).mpr
       linarith only [hpk]
     calc
-      _ ≤ ∑ i ∈ J, f i := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-        (fun i _ _ ↦ div_nonneg (abs_nonneg _) hd₀.le)
+      _ ≤ ∑ i ∈ J, f i :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+          (fun i _ _ ↦ div_nonneg (abs_nonneg _) hd₀.le)
       _ ≤ _ := hsum.trans (div_le_div_of_nonneg_right (by linarith only [hcoef]) hp₀.le)
   · intro hbad
     dsimp only [f]
@@ -285,8 +309,7 @@ public theorem maynard_hit_omitted_normalized_le {ι : Type*} [Fintype ι] [Deci
 
 /-- Dividing the complete fibre by its product denominator divides each
 marked or unmarked local mass by the corresponding local denominator. -/
-private theorem hit_marked_div_product {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (d x y : κ → ℝ) :
+private theorem hit_marked_div_product {κ : Type*} [Fintype κ] [DecidableEq κ] (d x y : κ → ℝ) :
     (∑ p, y p * ∏ q ∈ Finset.univ.erase p, x q) / (∏ q, d q) =
       ∑ p, (y p / d p) * ∏ q ∈ Finset.univ.erase p, x q / d q := by
   rw [Finset.sum_div]
@@ -298,29 +321,46 @@ freeze its sampled profile at the hit coordinate. Only unretained
 primes contribute to the logarithmic error. Its factor at a moved
 prime is square-reciprocal away from the exceptional product. -/
 public theorem maynard_hit_normalized_freeze_le {ι : Type*} [Fintype ι] [DecidableEq ι] :
-    ∃ C : NNReal, ∀ (A B : ι → ℕ) (m : ι), (∀ i, (A i).Coprime (B i)) →
-      ∀ {W R n : ℕ}, Squarefree n → n ≤ R → W.Coprime n → 1 < R →
-      (∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p) →
-      ∀ {P V : Finset ℕ}, n.primeFactors ⊆ P → V ⊆ n.primeFactors →
-      ∀ {a : ↥V → Option ι}, a ∈ maynardHitAssignments A B m V →
-      let Q := n.primeFactors
-      let k : ℝ := Fintype.card ι
-      let ω := affineSieveRootCount Finset.univ A B
-      let b₀ (p : ↥Q) := maynardHitFreeze m a p
-      let S := (maynardAffineInput A B W R).filter fun r ↦
-        (∏ i, r i) = n ∧ maynardHitRestriction A B m V r = a
-      let g (r : ι → ℕ) := maynardHitSeedWeight A B m P V r / (sieveLocalDenom ω n : ℝ)
-      let mass (p : ↥Q) := if p.val ∈ V then
-        ((p.val : ℝ) / affinePrimeFactor (A m) p.val) / ((p.val : ℝ) - ω p.val)
-        else (1 + 8 * k / p.val) / (p.val : ℝ)
-      let move (p : ↥Q) :=
-        if p.val ∈ V then 0 else Real.log p.val *
-          if p.val ∣ affineRootBadProduct Finset.univ A B then 5 / (p.val : ℝ)
-          else 4 * k / (p.val : ℝ) ^ 2
-      |(∑ r ∈ S, g r * maynardLogSample R r) -
-        (∑ r ∈ S, g r) * maynardLogSample R (primeAssignmentTuple b₀)| ≤
-        (C : ℝ) / Real.log R * ∑ p : ↥Q, move p *
-          ∏ q ∈ Finset.univ.erase p, mass q := by
+    ∃ C : NNReal,
+      ∀ (A B : ι → ℕ) (m : ι),
+        (∀ i, (A i).Coprime (B i)) →
+          ∀ {W R n : ℕ},
+            Squarefree n →
+              n ≤ R →
+                W.Coprime n →
+                  1 < R →
+                    (∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p) →
+                      ∀ {P V : Finset ℕ},
+                        n.primeFactors ⊆ P →
+                          V ⊆ n.primeFactors →
+                            ∀ {a : ↥V → Option ι},
+                              a ∈ maynardHitAssignments A B m V →
+                                let Q := n.primeFactors
+                                let k : ℝ := Fintype.card ι
+                                let ω := affineSieveRootCount Finset.univ A B
+                                let b₀ (p : ↥Q) := maynardHitFreeze m a p
+                                let S :=
+                                  (maynardAffineInput A B W R).filter fun r ↦
+                                    (∏ i, r i) = n ∧ maynardHitRestriction A B m V r = a
+                                let g (r : ι → ℕ) :=
+                                  maynardHitSeedWeight A B m P V r / (sieveLocalDenom ω n : ℝ)
+                                let mass (p : ↥Q) :=
+                                  if p.val ∈ V then
+                                    ((p.val : ℝ) / affinePrimeFactor (A m) p.val) /
+                                      ((p.val : ℝ) - ω p.val)
+                                  else (1 + 8 * k / p.val) / (p.val : ℝ)
+                                let move (p : ↥Q) :=
+                                  if p.val ∈ V then 0
+                                  else
+                                    Real.log p.val *
+                                      if p.val ∣ affineRootBadProduct Finset.univ A B then
+                                        5 / (p.val : ℝ)
+                                      else 4 * k / (p.val : ℝ) ^ 2
+                                |(∑ r ∈ S, g r * maynardLogSample R r) -
+                                      (∑ r ∈ S, g r) *
+                                        maynardLogSample R (primeAssignmentTuple b₀)| ≤
+                                  (C : ℝ) / Real.log R *
+                                    ∑ p : ↥Q, move p * ∏ q ∈ Finset.univ.erase p, mass q := by
   obtain ⟨C, hC⟩ := maynard_hit_fibre_freeze_error (ι := ι)
   refine ⟨C, ?_⟩
   intro A B m hAB W R n hn hnR hW hR hlarge P V hP hV a ha Q k ω b₀ S g mass move
@@ -338,18 +378,19 @@ public theorem maynard_hit_normalized_freeze_le {ι : Type*} [Fintype ι] [Decid
   have hp (p : ↥Q) : p.val.Prime := Nat.prime_of_mem_primeFactors p.property
   have hω (p : ↥Q) : ω p.val < p.val := by
     have hw := affine_sieve_root_count_le Finset.univ A B (hp p) (fun i _ ↦ hAB i)
-    have hk : Fintype.card ι ≤ 2 * Fintype.card ι := by rw [two_mul]; exact Nat.le_add_right _ _
+    have hk : Fintype.card ι ≤ 2 * Fintype.card ι := by
+      rw [two_mul]; exact Nat.le_add_right _ _
     exact (hw.trans (Finset.card_univ.trans_le hk)).trans_lt (hlarge p.val p.property)
   have hd (p : ↥Q) : 0 < d p := sub_pos.mpr (Nat.cast_lt.mpr (hω p))
   have hD : D = ∏ p, d p := by
     dsimp only [D, sieveLocalDenom]
     rw [Nat.cast_prod]
     calc
-      _ = ∏ p ∈ Q, ((p : ℝ) - ω p) := Finset.prod_congr rfl fun p hp ↦
-        Nat.cast_sub (hω ⟨p, hp⟩).le
+      _ = ∏ p ∈ Q, ((p : ℝ) - ω p) := Finset.prod_congr rfl fun p hp ↦ Nat.cast_sub (hω ⟨p, hp⟩).le
       _ = _ := (Finset.prod_coe_sort Q (fun p : ℕ ↦ (p : ℝ) - ω p)).symm
   have hD₀ : 0 < D := hD.symm ▸ Finset.prod_pos (fun p _ ↦ hd p)
-  have hraw : |(∑ r ∈ S, G r * F r) - (∑ r ∈ S, G r) * z| ≤
+  have hraw :
+    |(∑ r ∈ S, G r * F r) - (∑ r ∈ S, G r) * z| ≤
       c * ∑ p : ↥Q, y p * ∏ q ∈ Finset.univ.erase p, x q :=
     hC A B m hAB hn hnR hW hR hlarge hP hV ha
   have hx (p : ↥Q) : 0 ≤ x p / d p :=
@@ -385,8 +426,9 @@ public theorem maynard_hit_normalized_freeze_le {ι : Type*} [Fintype ι] [Decid
         simp only [dite_eq_right hpV]
         rw [Finset.sum_div, Finset.mul_sum, Finset.sum_filter]
         refine Finset.sum_congr rfl fun i _ ↦ ?_
-        change O i * (if m = i then 0 else Real.log p.val) / d p =
-          (if i ≠ m then Real.log p.val * (O i / d p) else 0)
+        change
+          O i * (if m = i then 0 else Real.log p.val) / d p =
+            (if i ≠ m then Real.log p.val * (O i / d p) else 0)
         by_cases h : i = m
         · rw [h, ite_eq_left rfl, ite_eq_right (not_not.mpr rfl), mul_zero, zero_div]
         · rw [ite_eq_right (Ne.symm h), ite_eq_left h, mul_comm (O i), mul_div_assoc]
@@ -399,15 +441,18 @@ public theorem maynard_hit_normalized_freeze_le {ι : Type*} [Fintype ι] [Decid
       · rw [ite_eq_right hb]
         exact ho.2.2 hb
   change |(∑ r ∈ S, (G r / D) * F r) - (∑ r ∈ S, G r / D) * z| ≤ _
-  have he : (∑ r ∈ S, (G r / D) * F r) - (∑ r ∈ S, G r / D) * z =
+  have he :
+    (∑ r ∈ S, (G r / D) * F r) - (∑ r ∈ S, G r / D) * z =
       ((∑ r ∈ S, G r * F r) - (∑ r ∈ S, G r) * z) / D := by
     simp only [div_mul_eq_mul_div, ← Finset.sum_div, sub_div]
   rw [he, abs_div, abs_of_pos hD₀]
   refine (div_le_div_of_nonneg_right hraw hD₀.le).trans ?_
   rw [mul_div_assoc, hD, hit_marked_div_product d x y]
-  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun p _ ↦ ?_)
-    (div_nonneg C.coe_nonneg (Real.log_natCast_nonneg _))
-  exact mul_le_mul (hmove p) (Finset.prod_le_prod₀ (fun q _ ↦ hx q) fun q _ ↦ hm q)
-    (Finset.prod_nonneg fun q _ ↦ hx q) ((hy p).trans (hmove p))
+  refine
+    mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun p _ ↦ ?_)
+      (div_nonneg C.coe_nonneg (Real.log_natCast_nonneg _))
+  exact
+    mul_le_mul (hmove p) (Finset.prod_le_prod₀ (fun q _ ↦ hx q) fun q _ ↦ hm q)
+      (Finset.prod_nonneg fun q _ ↦ hx q) ((hy p).trans (hmove p))
 
 end PseudoPrime.AnalyticNumberTheory.AGP

@@ -62,8 +62,8 @@ private theorem refinedPsi_total_eq (i : Fin 16) :
 /-- The rational lower row sum is greater than 24917/25. -/
 theorem refined_psi_rational_lower :
     (24917 / 25 : ℚ) < ∑ n ∈ refinedEulerPrefixSet, refinedPsiLower n (refinedEulerData n) := by
-  rw [refined_euler_sum_eq_totals refinedPsiLower RefinedEulerAtom.lo
-    (fun _ _ hp ↦ ite_eq_left hp) refinedPsiTotals refinedPsi_total_eq]
+  rw [refined_euler_sum_eq_totals refinedPsiLower RefinedEulerAtom.lo (fun _ _ hp ↦ ite_eq_left hp)
+      refinedPsiTotals refinedPsi_total_eq]
   decide +kernel
 
 /-- The Chebyshev psi value at 1000 exceeds 24917/25. -/

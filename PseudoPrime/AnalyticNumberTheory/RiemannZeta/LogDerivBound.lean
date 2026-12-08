@@ -766,14 +766,11 @@ theorem exists_zeroFree_jensen_factorization {T : ℝ} (hT : 8 ≤ T) :
 /-- On the inner frontier, the radial gap bounds every zero factor from
 below. The zeta bound and zero count then bound the real logarithm of the
 zero-free factor. -/
-private theorem jensen_frontier_re_le {T R δ R1 R2 Nmax M : ℝ} {z : ℂ}
-    {S : Finset ℂ} {m : ℂ → ℕ} {g h : ℂ → ℂ}
-    (hR1ne : R1 ≠ 0) (hR1_def : R1 = R + δ / 2)
-    (hR1subR2 : Metric.closedBall z R1 ⊆ Metric.ball z R2)
-    (h3δ2pos : 0 < 3 * δ / 2) (hlogneg : Real.log (3 * δ / 2) < 0)
-    (hu_dist : ∀ u ∈ S, ‖z - u‖ ≤ R - δ)
-    (heqOn : Set.EqOn riemannZeta (fun w ↦ (∏ u ∈ S, (w - u) ^ m u) * g w)
-      (Metric.ball z R2))
+private theorem jensen_frontier_re_le {T R δ R1 R2 Nmax M : ℝ} {z : ℂ} {S : Finset ℂ} {m : ℂ → ℕ}
+    {g h : ℂ → ℂ} (hR1ne : R1 ≠ 0) (hR1_def : R1 = R + δ / 2)
+    (hR1subR2 : Metric.closedBall z R1 ⊆ Metric.ball z R2) (h3δ2pos : 0 < 3 * δ / 2)
+    (hlogneg : Real.log (3 * δ / 2) < 0) (hu_dist : ∀ u ∈ S, ‖z - u‖ ≤ R - δ)
+    (heqOn : Set.EqOn riemannZeta (fun w ↦ (∏ u ∈ S, (w - u) ^ m u) * g w) (Metric.ball z R2))
     (hgne : ∀ w ∈ Metric.ball z R2, g w ≠ 0)
     (hh_re : ∀ w ∈ Metric.ball z R2, (h w).re = Real.log ‖g w‖)
     (hsum_le : (∑ u ∈ S, (m u : ℝ)) ≤ Nmax)
@@ -797,8 +794,7 @@ private theorem jensen_frontier_re_le {T R δ R1 R2 Nmax M : ℝ} {z : ℂ}
       simpa only [ge_iff_le, sub_add_sub_cancel] using h
     rw [norm_sub_rev u z, h3] at htri
     linarith only [htri, h1, hR1_def]
-  have hPfactor_pos : ∀ u ∈ S, (0 : ℝ) < ‖w - u‖ := fun u hu =>
-    lt_of_lt_of_le h3δ2pos (hPlb u hu)
+  have hPfactor_pos : ∀ u ∈ S, (0 : ℝ) < ‖w - u‖ := fun u hu => lt_of_lt_of_le h3δ2pos (hPlb u hu)
   have hPne : (∏ u ∈ S, (w - u) ^ m u) ≠ 0 := by
     apply Finset.prod_ne_zero_iff.mpr
     intro u hu
@@ -831,8 +827,7 @@ private theorem jensen_frontier_re_le {T R δ R1 R2 Nmax M : ℝ} {z : ℂ}
     exact norm_pos_iff.mpr (mul_ne_zero hPne hgw_ne)
   have hPw_pos : (0 : ℝ) < ‖∏ u ∈ S, (w - u) ^ m u‖ := norm_pos_iff.mpr hPne
   have hζw : ‖riemannZeta w‖ ≤ jensenM T := hζbound w hwR1
-  have hloggw :
-    Real.log ‖g w‖ = Real.log ‖riemannZeta w‖ - Real.log ‖∏ u ∈ S, (w - u) ^ m u‖ := by
+  have hloggw : Real.log ‖g w‖ = Real.log ‖riemannZeta w‖ - Real.log ‖∏ u ∈ S, (w - u) ^ m u‖ := by
     rw [hnormg, Real.log_div hζw_pos.ne' hPw_pos.ne']
   rw [hh_re w hwR2, hloggw]
   have hlogζ_le : Real.log ‖riemannZeta w‖ ≤ Real.log (jensenM T) := Real.log_le_log hζw_pos hζw
@@ -841,12 +836,14 @@ private theorem jensen_frontier_re_le {T R δ R1 R2 Nmax M : ℝ} {z : ℂ}
 
 /-- The lower bound on the radial gap controls the logarithmic loss in
 the real-part bound for the zero-free factor. -/
-private theorem jensen_log_gap_upper {T δ Nmax M : ℝ} (hT : 8 ≤ T)
-    (hδ_pos : 0 < δ) (hδ_ge : 1 / (40 * jensenLogConst * Real.log (T + 2) + 50) ≤ δ)
+private theorem jensen_log_gap_upper {T δ Nmax M : ℝ} (hT : 8 ≤ T) (hδ_pos : 0 < δ)
+    (hδ_ge : 1 / (40 * jensenLogConst * Real.log (T + 2) + 50) ≤ δ)
     (hNmax_def : Nmax = jensenLogConst * Real.log (T + 2))
     (hM_def : M = Real.log (jensenM T) - Nmax * Real.log (3 * δ / 2)) (hNmaxnn : 0 ≤ Nmax) :
-    M ≤ Real.log (jensenM T) + jensenLogConst * Real.log (T + 2) *
-      (Real.log (2 / 3) + Real.log (40 * jensenLogConst + 50) + Real.log (T + 2) - 1) := by
+    M ≤
+      Real.log (jensenM T) +
+        jensenLogConst * Real.log (T + 2) *
+          (Real.log (2 / 3) + Real.log (40 * jensenLogConst + 50) + Real.log (T + 2) - 1) := by
   have hLCpos := jensenLogConst_pos
   have hlogTpos : (0 : ℝ) < Real.log (T + 2) := Real.log_pos (by linarith only [hT])
   have hδ_inv_le : 1 / δ ≤ 40 * jensenLogConst * Real.log (T + 2) + 50 := by
@@ -1069,8 +1066,9 @@ theorem exists_jensen_logDeriv_primitive_bound {T : ℝ} (hT : 8 ≤ T) :
   · -- explicit upper bound on `M`
     exact hMle
   · -- boundary bound extended to the whole disk
-    have hMbound := jensen_frontier_re_le hR1ne hR1_def hR1subR2 h3δ2pos hlogneg
-      hu_dist heqOn hgne hh_re hsum_le hζbound hM_def
+    have hMbound :=
+      jensen_frontier_re_le hR1ne hR1_def hR1subR2 h3δ2pos hlogneg hu_dist heqOn hgne hh_re hsum_le
+        hζbound hM_def
     intro w hw
     refine re_le_of_forall_mem_frontier_re_le (Metric.isBounded_ball) hdcc hMbound ?_
     rw [hclosure]

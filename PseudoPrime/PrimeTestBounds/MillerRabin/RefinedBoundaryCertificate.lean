@@ -86,12 +86,14 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Exact Bernstein controls on cell 66559, immediately left of zero.
 The continuity and Fourier estimates use these controls at the Appendix A boundary. -/
-theorem refined_boundary_controls_certified : refinedSplineControls 66559 =
-    (63133706173457548083536370178480405, 63135521918439741270570670135080546,
-      63137337658093746726095595679475616, 63139153392409262845109844402159978) := by
-  rw [← refined_prefix_controls_of_residue
-    ((refined_input_low_digits (n := 66560) (by decide)).trans CubicCert.cubic_interval_full)
-    (by decide) (by decide) (by decide)]
+theorem refined_boundary_controls_certified :
+    refinedSplineControls 66559 =
+      (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+        63137337658093746726095595679475616, 63139153392409262845109844402159978) := by
+  rw [←
+    refined_prefix_controls_of_residue
+      ((refined_input_low_digits (n := 66560) (by decide)).trans CubicCert.cubic_interval_full)
+      (by decide) (by decide) (by decide)]
   decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

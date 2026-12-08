@@ -16,84 +16,94 @@ import Mathlib.Tactic.Ring
 /-! # Appendix C: the finite coefficients of the single-pair kernel -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The nine coefficients of the Appendix C exponential polynomial.
 Index `i` represents the term with paper index `i + 2`. -/
-@[expose] def pairKernelCoeff (i : ℕ) : ℚ :=
-  ((#[(-1960 : ℤ), 6226, -114728, 599971, -1948146, 4099655,
-    -5658388, 4674325, -1822520][i]?.getD 0 : ℤ) : ℚ) / 1000
+@[expose]
+def pairKernelCoeff (i : ℕ) : ℚ :=
+  ((#[(-1960 : ℤ), 6226, -114728, 599971, -1948146, 4099655, -5658388, 4674325, -1822520][i]?.getD
+          0 :
+        ℤ) :
+      ℚ) /
+    1000
 
 /-- The discrete convolution of the kernel coefficients. Index `k`
 represents the coefficient with paper index `k + 4`. -/
-@[expose] def pairKernelConv (k : ℕ) : ℚ :=
+@[expose]
+def pairKernelConv (k : ℕ) : ℚ :=
   ∑ i ∈ Finset.range (k + 1), pairKernelCoeff i * pairKernelCoeff (k - i)
 
 /-- The rational factorial-moment expression for the squared mass of
 the single-pair test kernel. Its exponential decay rate is `7/4`. -/
-@[expose] def pairKernelMass : ℚ :=
-  ∑ i ∈ Finset.range 9, ∑ j ∈ Finset.range 9,
-    pairKernelCoeff i * pairKernelCoeff j * ((i + j + 2).choose (i + 1) : ℚ) /
-      (7 / 2 : ℚ) ^ (i + j + 3)
+@[expose]
+def pairKernelMass : ℚ :=
+  ∑ i ∈ Finset.range 9,
+    ∑ j ∈ Finset.range 9,
+      pairKernelCoeff i * pairKernelCoeff j * ((i + j + 2).choose (i + 1) : ℚ) /
+        (7 / 2 : ℚ) ^ (i + j + 3)
 
 /-- The rational factor of the weighted convolution moment above the
 cutoff, with the common exponential removed. -/
-@[expose] def pairKernelPartial : ℚ :=
-  ∑ k ∈ Finset.range 17, pairKernelConv k / (9 / 4 : ℚ) ^ (k + 4) *
-    ∑ j ∈ Finset.range (k + 4), (1971 / 800 : ℚ) ^ j / (j.factorial : ℚ)
+@[expose]
+def pairKernelPartial : ℚ :=
+  ∑ k ∈ Finset.range 17,
+    pairKernelConv k / (9 / 4 : ℚ) ^ (k + 4) *
+      ∑ j ∈ Finset.range (k + 4), (1971 / 800 : ℚ) ^ j / (j.factorial : ℚ)
 
 /-- The rational full moment of the convolution at the added decay rate
 `1/2`, before applying the cutoff. -/
-@[expose] def pairKernelFull : ℚ :=
+@[expose]
+def pairKernelFull : ℚ :=
   ∑ k ∈ Finset.range 17, pairKernelConv k / (9 / 4 : ℚ) ^ (k + 4)
 
 /-- The normalized scalar `C₁` in the Appendix C main-term formula.
 The cutoff is `219/200`; the two rational sums separate the common
 exponentials from the factorial coefficients. -/
-@[expose] noncomputable def pairKernelConstant : ℝ :=
+@[expose]
+noncomputable def pairKernelConstant : ℝ :=
   Real.exp (219 / 400) *
-    (2 * ((pairKernelPartial : ℝ) / Real.exp (1971 / 800)) - (pairKernelFull : ℝ)) /
+      (2 * ((pairKernelPartial : ℝ) / Real.exp (1971 / 800)) - (pairKernelFull : ℝ)) /
     (pairKernelMass : ℝ)
 
 /-- The sum of absolute coefficients is below the norm budget in the
 Appendix C error estimates. -/
-theorem pair_kernel_coeff_abs_sum :
-    (∑ j ∈ Finset.range 9, |pairKernelCoeff j|) < 25000 := by
+theorem pair_kernel_coeff_abs_sum : (∑ j ∈ Finset.range 9, |pairKernelCoeff j|) < 25000 := by
   decide +kernel
 
 /-- The normalized kernel mass exceeds one. -/
-theorem pair_kernel_mass_gt_one : 1 < pairKernelMass := by
-  decide +kernel
+theorem pair_kernel_mass_gt_one : 1 < pairKernelMass := by decide +kernel
 
 private def pairExpSum (t : ℚ) (n : ℕ) : ℚ :=
   ∑ j ∈ Finset.range n, t ^ j / (j.factorial : ℚ)
 
-private theorem pair_exp_lower :
-    (1.728925297227547490 : ℝ) ≤ Real.exp (219 / 400) := by
+private theorem pair_exp_lower : (1.728925297227547490 : ℝ) ≤ Real.exp (219 / 400) := by
   have h : (1.728925297227547490 : ℚ) ≤ pairExpSum (219 / 400) 32 := by decide +kernel
   have hc := (Rat.cast_le (K := ℝ)).mpr h
   simp only [pairExpSum, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
     Rat.cast_ofNat] at hc
   exact hc.trans (Real.sum_le_exp_of_nonneg (by norm_num only) 32)
 
-private theorem pair_exp_upper :
-    Real.exp (1971 / 800 : ℝ) ≤ 11.748786985682760795 := by
-  have h : pairExpSum (1971 / 800) 48 + (1971 / 800 : ℚ) ^ 48 /
-        ((48 : ℕ).factorial : ℚ) * 2 ≤ 11.748786985682760795 := by decide +kernel
+private theorem pair_exp_upper : Real.exp (1971 / 800 : ℝ) ≤ 11.748786985682760795 := by
+  have h :
+    pairExpSum (1971 / 800) 48 + (1971 / 800 : ℚ) ^ 48 / ((48 : ℕ).factorial : ℚ) * 2 ≤
+      11.748786985682760795 := by
+    decide +kernel
   have hc := (Rat.cast_le (K := ℝ)).mpr h
-  simp only [pairExpSum, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
-    Rat.cast_ofNat, Rat.cast_add, Rat.cast_mul] at hc
-  exact (Analysis.exp_le_taylor_add_two_next (n := 48) (by norm_num only)
-    (by norm_num only)).trans hc
+  simp only [pairExpSum, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast, Rat.cast_ofNat,
+    Rat.cast_add, Rat.cast_mul] at hc
+  exact
+    (Analysis.exp_le_taylor_add_two_next (n := 48) (by norm_num only) (by norm_num only)).trans hc
 
 private theorem pair_kernel_main_lower :
     (8.486782302463234282 : ℝ) / 11.748786985682760795 ≤
       (pairKernelPartial : ℝ) / Real.exp (1971 / 800) := by
   have h : (8.486782302463234282 : ℚ) ≤ pairKernelPartial := by decide +kernel
-  have hc : (8.486782302463234282 : ℝ) ≤ (pairKernelPartial : ℝ) :=
-    (Rat.cast_le (K := ℝ)).mpr h
-  exact (div_le_div_of_nonneg_left (by norm_num only) (Real.exp_pos _) pair_exp_upper).trans
-    (div_le_div_of_nonneg_right hc (Real.exp_pos _).le)
+  have hc : (8.486782302463234282 : ℝ) ≤ (pairKernelPartial : ℝ) := (Rat.cast_le (K := ℝ)).mpr h
+  exact
+    (div_le_div_of_nonneg_left (by norm_num only) (Real.exp_pos _) pair_exp_upper).trans
+      (div_le_div_of_nonneg_right hc (Real.exp_pos _).le)
 
 /-- Exact rational Taylor bounds certify the lower bound on the
 normalized main term used in the Appendix C cofactor comparison. -/
@@ -141,7 +151,8 @@ theorem pair_kernel_poly_nonneg (t : Set.Icc (0 : ℝ) 1) :
 
 /-- The closed exponential-polynomial formula for the convolution on the
 positive half-line. The Appendix C sign argument uses it up to the cutoff. -/
-@[expose] noncomputable def pairKernelDensity (v : ℝ) : ℝ :=
+@[expose]
+noncomputable def pairKernelDensity (v : ℝ) : ℝ :=
   Real.exp (-(7 / 4 : ℝ) * v) * v ^ 3 *
     ∑ j : Fin 17, (pairKernelConv j : ℝ) * v ^ j.val / ((j.val + 3).factorial : ℝ)
 
@@ -150,18 +161,19 @@ through the physical cutoff `219/200`. -/
 theorem pair_kernel_density_nonneg {v : ℝ} (hv : v ∈ Set.Icc (0 : ℝ) (219 / 200)) :
     0 ≤ pairKernelDensity v := by
   have hT : (0 : ℝ) < 219 / 200 := by norm_num only
-  let t : Set.Icc (0 : ℝ) 1 :=
-    ⟨v / (219 / 200), div_nonneg hv.1 hT.le, (div_le_one hT).mpr hv.2⟩
+  let t : Set.Icc (0 : ℝ) 1 := ⟨v / (219 / 200), div_nonneg hv.1 hT.le, (div_le_one hT).mpr hv.2⟩
   apply mul_nonneg (mul_nonneg (Real.exp_pos _).le (pow_nonneg hv.1 _))
   have h := pair_kernel_poly_nonneg t
   refine h.trans_eq (Finset.sum_congr rfl fun j _ ↦ ?_)
   simp only [pairKernelPolyCoeff, t, Rat.cast_mul, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
     Rat.cast_natCast, div_pow v]
   have hn : (219 / 200 : ℝ) ^ j.val ≠ 0 := pow_ne_zero _ hT.ne'
-  rw [show ((pairKernelConv (j : ℕ) : ℝ) * (219 / 200 : ℝ) ^ j.val /
-      ((j.val + 3).factorial : ℝ)) * (v ^ j.val / (219 / 200 : ℝ) ^ j.val) =
+  rw [show
+      ((pairKernelConv (j : ℕ) : ℝ) * (219 / 200 : ℝ) ^ j.val / ((j.val + 3).factorial : ℝ)) *
+          (v ^ j.val / (219 / 200 : ℝ) ^ j.val) =
         ((pairKernelConv (j : ℕ) : ℝ) * v ^ j.val / ((j.val + 3).factorial : ℝ)) *
-          ((219 / 200 : ℝ) ^ j.val / (219 / 200 : ℝ) ^ j.val) by ring]
+          ((219 / 200 : ℝ) ^ j.val / (219 / 200 : ℝ) ^ j.val)
+      by ring]
   rw [div_self hn, mul_one]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

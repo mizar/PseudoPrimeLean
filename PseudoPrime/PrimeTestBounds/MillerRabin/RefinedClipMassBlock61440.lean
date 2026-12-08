@@ -40,8 +40,7 @@ private def clipEdge65536 : Analysis.IntegerInterval :=
 
 /-- The candidate outward interval for the suffix starting at index 66560. -/
 private def clipEdge66560 : Analysis.IntegerInterval :=
-  ⟨0,
-    0⟩
+  ⟨0, 0⟩
 
 -- Unfold the bounded local Horner computation and its digits.
 set_option maxRecDepth 32768 in

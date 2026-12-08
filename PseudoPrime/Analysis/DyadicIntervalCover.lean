@@ -27,14 +27,12 @@ inductive DyadicPartition where
 left to right. Both children of a split include the common midpoint. -/
 def DyadicPartition.intervals : DyadicPartition → ℚ → ℚ → List (ℚ × ℚ)
   | .leaf, l, r => [(l, r)]
-  | .split left right, l, r =>
-    left.intervals l ((l + r) / 2) ++ right.intervals ((l + r) / 2) r
+  | .split left right, l, r => left.intervals l ((l + r) / 2) ++ right.intervals ((l + r) / 2) r
 
 /-- Every real point in the parent interval belongs to at least one leaf.
 The proof does not inspect or numerically compare the stored tree shapes. -/
-theorem DyadicPartition.covers (tree : DyadicPartition) {l r : ℚ} {x : ℝ}
-    (hl : (l : ℝ) ≤ x) (hr : x ≤ (r : ℝ)) :
-    ∃ p ∈ tree.intervals l r, (p.1 : ℝ) ≤ x ∧ x ≤ (p.2 : ℝ) := by
+theorem DyadicPartition.covers (tree : DyadicPartition) {l r : ℚ} {x : ℝ} (hl : (l : ℝ) ≤ x)
+    (hr : x ≤ (r : ℝ)) : ∃ p ∈ tree.intervals l r, (p.1 : ℝ) ≤ x ∧ x ≤ (p.2 : ℝ) := by
   induction tree generalizing l r with
   | leaf => exact ⟨(l, r), List.mem_cons_self, hl, hr⟩
   | split left right ihl ihr =>
@@ -48,12 +46,13 @@ theorem DyadicPartition.covers (tree : DyadicPartition) {l r : ℚ} {x : ℝ}
 /-- A family of partitions of the unit intervals from zero through
 `n` covers the whole closed interval. The conclusion uses the midpoint
 and radius form expected by Taylor remainder bounds. -/
-theorem dyadic_unit_cover {n : ℕ} (trees : Fin n → DyadicPartition) (hn : 0 < n)
-    {x : ℝ} (hl : 0 ≤ x) (hr : x ≤ n) :
-    ∃ (i : Fin n) (p : ℚ × ℚ), p ∈ (trees i).intervals i.val (i.val + 1) ∧
-      |x - ((p.1 : ℝ) + (p.2 : ℝ)) / 2| ≤ ((p.2 : ℝ) - (p.1 : ℝ)) / 2 := by
-  obtain ⟨i, hi, hj⟩ := uniform_grid_cover 0 1 n hn x hl
-    (by simpa only [mul_one, zero_add] using hr)
+theorem dyadic_unit_cover {n : ℕ} (trees : Fin n → DyadicPartition) (hn : 0 < n) {x : ℝ}
+    (hl : 0 ≤ x) (hr : x ≤ n) :
+    ∃ (i : Fin n) (p : ℚ × ℚ),
+      p ∈ (trees i).intervals i.val (i.val + 1) ∧
+        |x - ((p.1 : ℝ) + (p.2 : ℝ)) / 2| ≤ ((p.2 : ℝ) - (p.1 : ℝ)) / 2 := by
+  obtain ⟨i, hi, hj⟩ :=
+    uniform_grid_cover 0 1 n hn x hl (by simpa only [mul_one, zero_add] using hr)
   simp only [mul_one, zero_add] at hi hj
   have hl' : ((i.val : ℚ) : ℝ) ≤ x := by simpa only [Rat.cast_natCast] using hi
   have hr' : x ≤ (((i.val : ℚ) + 1 : ℚ) : ℝ) := by

@@ -37,28 +37,29 @@ theorem three_nonuniform_marked {n : ℕ} (hn : 1 < n) (ht : ThreeNonUKT n) :
 
 /-- The larger predecessor valuation makes the local half-power kernel proper
 and contains all the strong passing images at that factor. -/
-private theorem marked_two_adic {n r s : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hr : r.Prime) (hs : s.Prime) (hrn : r ∣ n) (hsn : s ∣ n)
-    (hv : padicValNat 2 (s - 1) < padicValNat 2 (r - 1)) : ProperPassSubgroup n r := by
+private theorem marked_two_adic {n r s : ℕ} (hn : 1 < n) (ho : Odd n) (hr : r.Prime) (hs : s.Prime)
+    (hrn : r ∣ n) (hsn : s ∣ n) (hv : padicValNat 2 (s - 1) < padicValNat 2 (r - 1)) :
+    ProperPassSubgroup n r := by
   let : Fact r.Prime := ⟨hr⟩
   let : Fact s.Prime := ⟨hs⟩
   let : NeZero r := ⟨hr.ne_zero⟩
   have hrOdd := hr.odd_of_ne_two (ho.ne_two_of_dvd_nat hrn)
   have hsOdd := hs.odd_of_ne_two (ho.ne_two_of_dvd_nat hsn)
-  exact ⟨(powMonoidHom (r / 2) : (ZMod r)ˣ →* (ZMod r)ˣ).ker,
-    PrimeTest.local_half_powerKernel_ne_top hrOdd,
-    fun _ ha ↦
+  exact
+    ⟨(powMonoidHom (r / 2) : (ZMod r)ˣ →* (ZMod r)ˣ).ker,
+      PrimeTest.local_half_powerKernel_ne_top hrOdd, fun _ ha ↦
       PrimeTest.strongPass_mem_local_half_kernel_of_twoAdic_lt hn ho hrOdd hsOdd hrn hsn hv ha⟩
 
 /-- A failing predecessor divisibility condition makes the ambient Fermat
 kernel at the marked factor proper. -/
-private theorem marked_non_korselt {n r : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hr : r.Prime) (hrn : r ∣ n) (hbad : ¬r - 1 ∣ n - 1) : ProperPassSubgroup n r := by
+private theorem marked_non_korselt {n r : ℕ} (hn : 1 < n) (ho : Odd n) (hr : r.Prime) (hrn : r ∣ n)
+    (hbad : ¬r - 1 ∣ n - 1) : ProperPassSubgroup n r := by
   let : Fact r.Prime := ⟨hr⟩
   let : NeZero r := ⟨hr.ne_zero⟩
-  exact ⟨(powMonoidHom (n - 1) : (ZMod r)ˣ →* (ZMod r)ˣ).ker,
-    NumberTheory.local_prime_powerKernel_ne_top_of_not_dvd hbad,
-    fun _ ha ↦ PrimeTest.strongMR_local_primeKernel hn ho hrn ha⟩
+  exact
+    ⟨(powMonoidHom (n - 1) : (ZMod r)ˣ →* (ZMod r)ˣ).ker,
+      NumberTheory.local_prime_powerKernel_ne_top_of_not_dvd hbad, fun _ ha ↦
+      PrimeTest.strongMR_local_primeKernel hn ho hrn ha⟩
 
 /-- Choose the marked factor or a complementary pair by the weighted mean.
 For a three-factor input the multiplier in that mean is four. -/
@@ -68,8 +69,10 @@ private theorem half_log_of_marked {n r : ℕ} (hn : 1 < n) (ho : Odd n)
   rcases NumberTheory.marked_prime_or_pair_log_mean (Nat.zero_lt_of_lt hn) hr hc.ge with hmean |
     ⟨p, q, hp, hq, _, hd, hmean⟩
   · rw [hc, Nat.cast_ofNat] at hmean
-    exact Or.inr ⟨r, (Nat.prime_of_mem_primeFactors hr).pos, Nat.dvd_of_mem_primeFactors hr,
-      by linarith only [hmean], hm⟩
+    exact
+      Or.inr
+        ⟨r, (Nat.prime_of_mem_primeFactors hr).pos, Nat.dvd_of_mem_primeFactors hr, by
+          linarith only [hmean], hm⟩
   · rcases prime_pair_local_data hn ho hp hq hd with hthree | ⟨m, hpos, hdiv, hle, H, hH, hpass⟩
     · exact Or.inl hthree
     · rw [hc, Nat.cast_ofNat] at hmean
@@ -81,12 +84,13 @@ or a proper passing subgroup is available below half its logarithm. -/
 theorem three_nonuniform_half_log {n : ℕ} (hn : 1 < n) (ho : Odd n) (ht : ThreeNonUKT n) :
     3 ∣ n ∨ HalfLogPassData n := by
   rcases three_nonuniform_marked hn ht with ⟨r, hr, s, hs, hv⟩ | ⟨r, hr, hbad⟩
-  · exact half_log_of_marked hn ho ht.2.1 hr
-      (marked_two_adic hn ho (Nat.prime_of_mem_primeFactors hr)
-        (Nat.prime_of_mem_primeFactors hs) (Nat.dvd_of_mem_primeFactors hr)
-        (Nat.dvd_of_mem_primeFactors hs) hv)
-  · exact half_log_of_marked hn ho ht.2.1 hr
-      (marked_non_korselt hn ho (Nat.prime_of_mem_primeFactors hr)
-        (Nat.dvd_of_mem_primeFactors hr) hbad)
+  · exact
+      half_log_of_marked hn ho ht.2.1 hr
+        (marked_two_adic hn ho (Nat.prime_of_mem_primeFactors hr) (Nat.prime_of_mem_primeFactors hs)
+          (Nat.dvd_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hs) hv)
+  · exact
+      half_log_of_marked hn ho ht.2.1 hr
+        (marked_non_korselt hn ho (Nat.prime_of_mem_primeFactors hr)
+          (Nat.dvd_of_mem_primeFactors hr) hbad)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

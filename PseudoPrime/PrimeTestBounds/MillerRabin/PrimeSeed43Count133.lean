@@ -129,14 +129,16 @@ theorem primeSeed43_count_133 : 19639 ≤ weightedPrimeCount id primeSeed43Weigh
 
 /-- The checked fourteen-prime table has 2071 products at budget 92. -/
 theorem primeSeed43_count_92 : weightedPrimeCount id primeSeed43Weights 92 = 2071 := by
-  have h := weightedPrimeTableCheck_sound 133 primeSeed43Weights primeSeed43Row133
-    primeSeed43Tail133 primeSeed43Table133_checked 92 (by decide)
+  have h :=
+    weightedPrimeTableCheck_sound 133 primeSeed43Weights primeSeed43Row133 primeSeed43Tail133
+      primeSeed43Table133_checked 92 (by decide)
   exact h.symm.trans (by decide +kernel)
 
 /-- The checked fourteen-prime table has 3742 products at budget 102. -/
 theorem primeSeed43_count_102 : weightedPrimeCount id primeSeed43Weights 102 = 3742 := by
-  have h := weightedPrimeTableCheck_sound 133 primeSeed43Weights primeSeed43Row133
-    primeSeed43Tail133 primeSeed43Table133_checked 102 (by decide)
+  have h :=
+    weightedPrimeTableCheck_sound 133 primeSeed43Weights primeSeed43Row133 primeSeed43Tail133
+      primeSeed43Table133_checked 102 (by decide)
   exact h.symm.trans (by decide +kernel)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

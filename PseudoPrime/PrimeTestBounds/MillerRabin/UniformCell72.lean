@@ -31,22 +31,25 @@ together with the certified corrections, give coefficient 0.16.
 The prime gap rounds the cutoff down to 71. -/
 public theorem uniform_bound_21104_to_2225 :
     BoundOn UniformKorseltTriple (4 / 25) (2638 / 125) (89 / 4) := by
-  apply BoundOn.uniform_of_cutoff (X := 72) (B := 71) (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  apply
+    BoundOn.uniform_of_cutoff (X := 72) (B := 71) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
   intro n hn ho hu hg hU
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
-  have hH := uniform_reflected_upper72
-    (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
-  have hb : quarterUniformBudget 72 (89 / 4) (18754 / 10000) (69333 / 25000) (9115 / 10000) -
-      3 * quarterGammaFirstCorrection (Real.log 72 + 21 / 8) -
-      4 * ∑ k ∈ Finset.Ioc 0 31, refinedDualWeight 72 k ≤ 4 * (20692 / 10000 : ℝ) :=
-    uniform_finite_budget_le (by norm_num only) uniform_conductor_upper72
-      uniform_gamma_lower72 uniform_reflected_lower72
-      (by norm_num only)
-  have hw := uniform_bounds_prefix_raw (X := (72 : ℝ)) hn ho hu hg (by norm_num only) hH hU
-    (Finset.Ioc 0 31) prefix31_le72
-    (by simpa only [Nat.floor_ofNat] using uniform_principal_lower72)
-    (by simpa only [Nat.floor_ofNat] using uniform_euler_lower72) uniform_principal_upper72 hb
+  have hH :=
+    uniform_reflected_upper72
+      (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
+  have hb :
+    quarterUniformBudget 72 (89 / 4) (18754 / 10000) (69333 / 25000) (9115 / 10000) -
+        3 * quarterGammaFirstCorrection (Real.log 72 + 21 / 8) -
+        4 * ∑ k ∈ Finset.Ioc 0 31, refinedDualWeight 72 k ≤
+      4 * (20692 / 10000 : ℝ) :=
+    uniform_finite_budget_le (by norm_num only) uniform_conductor_upper72 uniform_gamma_lower72
+      uniform_reflected_lower72 (by norm_num only)
+  have hw :=
+    uniform_bounds_prefix_raw (X := (72 : ℝ)) hn ho hu hg (by norm_num only) hH hU (Finset.Ioc 0 31)
+      prefix31_le72 (by simpa only [Nat.floor_ofNat] using uniform_principal_lower72)
+      (by simpa only [Nat.floor_ofNat] using uniform_euler_lower72) uniform_principal_upper72 hb
   simpa only [Nat.cast_ofNat] using hw
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

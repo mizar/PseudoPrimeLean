@@ -30,8 +30,7 @@ theorem rational_log_remainder_le_half_pow {x : ℚ} (hx₀ : 0 ≤ x) (hx₁ : 
 
 /-- The rational logarithm series is nonnegative for a nonnegative displacement.
 Termwise nonnegativity bounds the upper Taylor endpoint. -/
-theorem rational_log_series_nonneg {x : ℚ} (hx : 0 ≤ x) (m : ℕ) :
-    0 ≤ rationalLogSeries x m :=
+theorem rational_log_series_nonneg {x : ℚ} (hx : 0 ≤ x) (m : ℕ) : 0 ≤ rationalLogSeries x m :=
   Finset.sum_nonneg fun i _ ↦
     div_nonneg (pow_nonneg hx _) (add_nonneg (Nat.cast_nonneg i) zero_le_one)
 
@@ -39,8 +38,7 @@ theorem rational_log_series_nonneg {x : ℚ} (hx : 0 ≤ x) (m : ℕ) :
 displacement in the closed interval from zero to one half. The two inequalities
 come from the defining binary bounds for the natural logarithm base two. -/
 theorem binary_log_displacement {n : ℕ} (hn : 1 ≤ n) :
-    0 ≤ (1 : ℚ) - n / 2 ^ (n.log2 + 1) ∧
-      (1 : ℚ) - n / 2 ^ (n.log2 + 1) ≤ 1 / 2 := by
+    0 ≤ (1 : ℚ) - n / 2 ^ (n.log2 + 1) ∧ (1 : ℚ) - n / 2 ^ (n.log2 + 1) ≤ 1 / 2 := by
   have hlo : 2 ^ n.log2 ≤ n := (Nat.le_log2 (Nat.ne_of_gt hn)).mp le_rfl
   have hhi : n < 2 ^ (n.log2 + 1) := Nat.lt_log2_self
   have hloQ : (2 : ℚ) ^ n.log2 ≤ n := by exact_mod_cast hlo
@@ -50,33 +48,32 @@ theorem binary_log_displacement {n : ℕ} (hn : 1 ≤ n) :
   · have h := (div_lt_iff₀ hpow).mpr (by rwa [one_mul] : (n : ℚ) < 1 * 2 ^ (n.log2 + 1))
     exact sub_nonneg.mpr h.le
   · have h : (1 / 2 : ℚ) ≤ n / 2 ^ (n.log2 + 1) :=
-      (le_div_iff₀ hpow).mpr (calc
-        (1 / 2 : ℚ) * 2 ^ (n.log2 + 1) = 2 ^ n.log2 := by
-          rw [pow_succ]
-          ring
-        _ ≤ n := hloQ)
+      (le_div_iff₀ hpow).mpr
+        (calc
+          (1 / 2 : ℚ) * 2 ^ (n.log2 + 1) = 2 ^ n.log2 := by
+            rw [pow_succ]
+            ring
+          _ ≤ n := hloQ)
     linarith only [h]
 
 /-- Rounding downward to a positive grid does not increase the value.
 Use the floor inequality before dividing by the positive grid. -/
-theorem rational_grid_floor_le {G : ℕ} (hG : 0 < G) (q : ℚ) :
-    rationalGridFloor G q ≤ q := by
+theorem rational_grid_floor_le {G : ℕ} (hG : 0 < G) (q : ℚ) : rationalGridFloor G q ≤ q := by
   have hGq : (0 : ℚ) < G := Nat.cast_pos.mpr hG
   rw [rationalGridFloor, div_le_iff₀ hGq]
   exact Int.floor_le _
 
 /-- Rounding a nonnegative value downward to a natural grid stays nonnegative.
 The numerator is a nonnegative integer floor. -/
-theorem rational_grid_floor_nonneg {G : ℕ} {q : ℚ} (hq : 0 ≤ q) :
-    0 ≤ rationalGridFloor G q := by
+theorem rational_grid_floor_nonneg {G : ℕ} {q : ℚ} (hq : 0 ≤ q) : 0 ≤ rationalGridFloor G q := by
   rw [rationalGridFloor]
   have h : 0 ≤ ⌊q * (G : ℚ)⌋ := Int.floor_nonneg.mpr (mul_nonneg hq (Nat.cast_nonneg _))
   exact div_nonneg (by exact_mod_cast h) (Nat.cast_nonneg _)
 
 /-- A Taylor interval of width at most `ε` lies within `ε` of its rounded upper endpoint
 when the positive grid has spacing at most `ε`. Rounding is downward by at most one tick. -/
-theorem rounded_log_enclosure {G : ℕ} (hG : 0 < G) {lo hi ε : ℚ}
-    (hwidth : hi - lo ≤ ε) (hgrid : 1 / (G : ℚ) ≤ ε) :
+theorem rounded_log_enclosure {G : ℕ} (hG : 0 < G) {lo hi ε : ℚ} (hwidth : hi - lo ≤ ε)
+    (hgrid : 1 / (G : ℚ) ≤ ε) :
     rationalGridFloor G hi - ε ≤ lo ∧ hi ≤ rationalGridFloor G hi + ε := by
   have hdown := rational_grid_floor_le hG hi
   have herr := (abs_le.mp (rationalGridFloor_error hG hi)).2.trans hgrid

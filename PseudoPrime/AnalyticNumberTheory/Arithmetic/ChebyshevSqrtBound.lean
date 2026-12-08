@@ -24,8 +24,7 @@ public theorem sqrt_deficit_le_of_ticks {q w b c d : ℕ} (hq : 0 < q) (hc : 0 <
   have hcr : (0 : ℝ) < c := Nat.cast_pos.mpr hc
   have hdr : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   by_cases hw : b * q ≤ w
-  · have hw' : (b : ℝ) * q ≤ w := by
-      simpa only [Nat.cast_mul] using (Nat.cast_le (α := ℝ)).mpr hw
+  · have hw' : (b : ℝ) * q ≤ w := by simpa only [Nat.cast_mul] using (Nat.cast_le (α := ℝ)).mpr hw
     have h := (le_div_iff₀ hqr).mpr hw'
     exact (sub_le_self _ (mul_nonneg (div_nonneg hcr.le hdr.le) (Real.sqrt_nonneg _))).trans h
   have hw' : w ≤ b * q := (lt_of_not_ge hw).le
@@ -57,11 +56,9 @@ private theorem sqrt_deficit_mono {x y c : ℝ} (hx : 1 ≤ x) (hy : x ≤ y) (h
 /-- A Chebyshev lower value at `a` and a successful deficit test at `b`
 give the lower estimate at each `x ≥ 1` in `[a, b]`. Monotonicity moves the
 right-endpoint target and the left-endpoint bound to the same point. -/
-public theorem psi_lower_of_sqrt_ticks {x : ℝ} {a b q w c d : ℕ}
-    (hx : 1 ≤ x) (ha : (a : ℝ) ≤ x) (hb : x ≤ (b : ℝ)) (hq : 0 < q)
-    (hc : 0 < c) (hd : 0 < d) (hcap : (c : ℝ) / d ≤ 2)
-    (hpsi : (w : ℝ) / q ≤ Chebyshev.psi a)
-    (hcheck : d ^ 2 * (b * q - w) ^ 2 ≤ c ^ 2 * b * q ^ 2) :
+public theorem psi_lower_of_sqrt_ticks {x : ℝ} {a b q w c d : ℕ} (hx : 1 ≤ x) (ha : (a : ℝ) ≤ x)
+    (hb : x ≤ (b : ℝ)) (hq : 0 < q) (hc : 0 < c) (hd : 0 < d) (hcap : (c : ℝ) / d ≤ 2)
+    (hpsi : (w : ℝ) / q ≤ Chebyshev.psi a) (hcheck : d ^ 2 * (b * q - w) ^ 2 ≤ c ^ 2 * b * q ^ 2) :
     x - (c : ℝ) / d * Real.sqrt x ≤ Chebyshev.psi x :=
   (sqrt_deficit_mono hx hb hcap).trans
     ((sqrt_deficit_le_of_ticks hq hc hd hcheck).trans (hpsi.trans (Chebyshev.psi_mono ha)))

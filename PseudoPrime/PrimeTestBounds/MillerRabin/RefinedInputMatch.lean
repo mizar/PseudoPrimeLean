@@ -14,6 +14,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 /-! # Joining checked windows of the binary spline input -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The residues of two packed words agree through `start + len` digits if they
@@ -23,7 +24,8 @@ theorem refined_input_prefix_join {a b start len : ℕ}
     (hwindow : refinedDigitWindow a start len = refinedDigitWindow b start len) :
     a % (2 ^ 128) ^ (start + len) = b % (2 ^ 128) ^ (start + len) := by
   let base : ℕ := 2 ^ 128
-  have split (word : ℕ) : word % base ^ (start + len) =
+  have split (word : ℕ) :
+    word % base ^ (start + len) =
       word % base ^ start + base ^ start * (word / base ^ start % base ^ len) := by
     rw [pow_add, ← Nat.mod_mul_right_div_self]
     have hd : base ^ start ∣ base ^ start * base ^ len := dvd_mul_right _ _
@@ -53,8 +55,8 @@ theorem RefinedInputMatch.advance {word start len stop : ℕ} {seed next : ℤ}
   have hpack := refined_pack_decay_eq hstart hend
   rw [h.sample] at hpack
   have hpair := hpack.symm.trans hcheck
-  have hwindow : refinedDigitWindow refinedBinaryInput start len =
-      refinedDigitWindow word start len := by
+  have hwindow :
+    refinedDigitWindow refinedBinaryInput start len = refinedDigitWindow word start len := by
     rw [refined_input_window_eq_interval ((Nat.lt_of_succ_lt_succ hend).le)]
     exact congrArg (fun p : ℕ × ℤ ↦ p.1) hpair
   exact ⟨refined_input_prefix_join h.residue hwindow, congrArg (fun p : ℕ × ℤ ↦ p.2) hpair⟩

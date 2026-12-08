@@ -42,16 +42,16 @@ theorem quarter_nonuniform_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n
     HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
   by_cases h8 : Real.log n ≤ 8
   · exact quarter_witness_log_le_eight hn ho hc h8
-  exact HasRejectingPrime.mono (quarter_nonuniform_log8 hn ho hc hu hGRH (le_of_not_ge h8))
-    (le_max_right _ _)
+  exact
+    HasRejectingPrime.mono (quarter_nonuniform_log8 hn ho hc hu hGRH (le_of_not_ge h8))
+      (le_max_right _ _)
 
 /-- Under GRH, a quarter-square witness for the UKT case suffices to cover an
 odd composite greater than one. The complementary case uses the unrestricted
 non-UKT witness theorem. -/
 theorem quarter_witness_of_ukt {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hukt : UniformKorseltTriple n →
-      HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2))) :
+    (hukt : UniformKorseltTriple n → HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2))) :
     HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
   by_cases hu : UniformKorseltTriple n
   · exact hukt hu

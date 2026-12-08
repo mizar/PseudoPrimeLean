@@ -20,7 +20,8 @@ public theorem uniform_with_factors {n : ℕ} {P : Prop} (hn : 1 < n) (ho : Odd 
     (h :
       ∀ {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
         [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)],
-        n = p * q * r → Odd p → Odd q → Odd r → P) : P := by
+        n = p * q * r → Odd p → Odd q → Odd r → P) :
+    P := by
   obtain ⟨p, q, r, hp, hq, hr, _, _, hprod⟩ := uniformKorselt_ordered_factors hu
   have hpO := Odd.of_dvd_nat ho (show p ∣ n from ⟨q * r, hprod.trans (Nat.mul_assoc _ _ _)⟩)
   have hqO := Odd.of_dvd_nat ho (show q ∣ n from ⟨p * r, hprod.trans (by ac_rfl)⟩)

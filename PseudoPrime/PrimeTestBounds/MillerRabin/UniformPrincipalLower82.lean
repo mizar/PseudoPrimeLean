@@ -55,11 +55,13 @@ private def support : Finset ℕ :=
 
 /-- The finite principal lower bound follows from the checked numerical rows. -/
 public theorem uniform_principal_lower82 :
-    (22305 / 10000 : ℝ) ≤ ∑ n ∈ Finset.Ioc 0 82,
-      (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 82 n).re := by
-  have h := uniform_principal_lower_of_rows (X := 82) (S := 22305 / 10000)
-    (by decide) support (by decide +kernel) (by decide +kernel) rows
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (22305 / 10000 : ℝ) ≤
+      ∑ n ∈ Finset.Ioc 0 82,
+        (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 82 n).re := by
+  have h :=
+    uniform_principal_lower_of_rows (X := 82) (S := 22305 / 10000) (by decide) support
+      (by decide +kernel) (by decide +kernel) rows (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
   simpa only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat] using h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

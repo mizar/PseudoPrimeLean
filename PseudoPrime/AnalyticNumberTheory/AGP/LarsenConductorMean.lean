@@ -35,23 +35,23 @@ private theorem sum_on_fin_succ {A : Type*} [AddCommMonoid A] {S : Finset ℕ} {
 
 /-- Bound a mean over selected primitive characters by the full primitive mean.
 The endpoints may be changed on characters outside the selected subfamily. -/
-private theorem mean_of_subfamily {S : Finset ℕ}
-    (P : (q : ℕ) → Finset (DirichletCharacter ℂ q))
-    (hP : ∀ q ∈ S, ∀ χ ∈ P q, χ.IsPrimitive)
-    (y : (q : ℕ) → DirichletCharacter ℂ q → ℝ)
-    (y' : (q : ℕ) → DirichletCharacter ℂ q → ℝ)
-    (h : ∀ q ∈ S, ∀ χ ∈ P q, y' q χ = y q χ) :
+private theorem mean_of_subfamily {S : Finset ℕ} (P : (q : ℕ) → Finset (DirichletCharacter ℂ q))
+    (hP : ∀ q ∈ S, ∀ χ ∈ P q, χ.IsPrimitive) (y : (q : ℕ) → DirichletCharacter ℂ q → ℝ)
+    (y' : (q : ℕ) → DirichletCharacter ℂ q → ℝ) (h : ∀ q ∈ S, ∀ χ ∈ P q, y' q χ = y q χ) :
     (∑ q ∈ S, (∑ χ ∈ P q, ‖Arithmetic.characterMangoldtSum (y q χ) χ‖) / (q.totient : ℝ)) ≤
-      ∑ q ∈ S, (∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters q,
-        ‖Arithmetic.characterMangoldtSum (y' q χ) χ‖) / (q.totient : ℝ) := by
+      ∑ q ∈ S,
+        (∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters q,
+            ‖Arithmetic.characterMangoldtSum (y' q χ) χ‖) /
+          (q.totient : ℝ) := by
   classical
   refine Finset.sum_le_sum fun q hq ↦ div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   calc
     _ = ∑ χ ∈ P q, ‖Arithmetic.characterMangoldtSum (y' q χ) χ‖ :=
       Finset.sum_congr rfl fun χ hχ ↦ by rw [h q hq χ hχ]
-    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg
-      (fun χ hχ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hP q hq χ hχ⟩)
-      (fun _ _ _ ↦ norm_nonneg _)
+    _ ≤ _ :=
+      Finset.sum_le_sum_of_subset_of_nonneg
+        (fun χ hχ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hP q hq χ hχ⟩)
+        (fun _ _ _ ↦ norm_nonneg _)
 
 /-- The small-conductor splitting point is below the integer Landau–Page cutoff
 for every natural conductor in that range. -/
@@ -68,15 +68,19 @@ private theorem low_conductor_mean_nat :
     ∀ᶠ X : ℕ in Filter.atTop,
       ∀ {S : Finset ℕ} (P : (q : ℕ) → Finset (DirichletCharacter ℂ q))
         (y : (q : ℕ) → DirichletCharacter ℂ q → ℝ),
-    (∀ q ∈ S, 1 < q ∧
-      (q : ℝ) ≤ Real.exp ((1 / 524288 : ℝ) * Real.sqrt (Real.log X)) ∧
-      ∀ e ∈ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight
-        (larsenPageCutoff (X : ℝ)) (larsenPageCutoff (X : ℝ))
-        (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff (X : ℝ))), ¬e ∣ q) →
-    (∀ q ∈ S, ∀ χ ∈ P q, χ.IsPrimitive ∧ χ ≠ 1) →
-    (∀ q ∈ S, ∀ χ ∈ P q, 1 ≤ y q χ ∧ y q χ ≤ X) →
-    (∑ q ∈ S, (∑ χ ∈ P q, ‖Arithmetic.characterMangoldtSum (y q χ) χ‖) / (q.totient : ℝ)) ≤
-      X * Real.exp (-(1 / 524288 : ℝ) * Real.sqrt (Real.log X)) := by
+        (∀ q ∈ S,
+            1 < q ∧
+              (q : ℝ) ≤ Real.exp ((1 / 524288 : ℝ) * Real.sqrt (Real.log X)) ∧
+              ∀
+                e ∈
+                  DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight
+                    (larsenPageCutoff (X : ℝ)) (larsenPageCutoff (X : ℝ))
+                    (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff (X : ℝ))),
+                ¬e ∣ q) →
+          (∀ q ∈ S, ∀ χ ∈ P q, χ.IsPrimitive ∧ χ ≠ 1) →
+          (∀ q ∈ S, ∀ χ ∈ P q, 1 ≤ y q χ ∧ y q χ ≤ X) →
+          (∑ q ∈ S, (∑ χ ∈ P q, ‖Arithmetic.characterMangoldtSum (y q χ) χ‖) / (q.totient : ℝ)) ≤
+            X * Real.exp (-(1 / 524288 : ℝ) * Real.sqrt (Real.log X)) := by
   have hcast : Filter.Tendsto (fun n : ℕ ↦ (n : ℝ)) Filter.atTop Filter.atTop :=
     tendsto_natCast_atTop_atTop
   refine (hcast.eventually larsen_small_conductor_mean).mono ?_
@@ -84,10 +88,10 @@ private theorem low_conductor_mean_nat :
   let T := larsenPageCutoff (X : ℝ)
   let F := (Finset.univ : Finset (Fin T)).filter (fun q ↦ q.val + 1 ∈ S)
   have hF (q : Fin T) (hq : q ∈ F) : q.val + 1 ∈ S := (Finset.mem_filter.mp hq).2
-  have hsmall := h F (fun q ↦ P (q.val + 1)) (fun q hq ↦ hS _ (hF q hq))
-    (fun q hq ↦ hP _ (hF q hq)) (fun q ↦ y (q.val + 1)) (fun q hq ↦ hy _ (hF q hq))
-  rw [← sum_on_fin_succ (T := T) (fun q hq ↦
-    ⟨(hS q hq).1.le, conductor_lt_page (hS q hq).2.1⟩)]
+  have hsmall :=
+    h F (fun q ↦ P (q.val + 1)) (fun q hq ↦ hS _ (hF q hq)) (fun q hq ↦ hP _ (hF q hq))
+      (fun q ↦ y (q.val + 1)) (fun q hq ↦ hy _ (hF q hq))
+  rw [← sum_on_fin_succ (T := T) (fun q hq ↦ ⟨(hS q hq).1.le, conductor_lt_page (hS q hq).2.1⟩)]
   exact hsmall
 
 /-- For sufficiently large natural `X`, bound the totient-normalized absolute
@@ -98,25 +102,27 @@ bounds at `exp (sqrt (log X) / 524288)` and absorb the factor from their sum. -/
 public theorem larsen_primitive_conductor_mean :
     ∀ᶠ X : ℕ in Filter.atTop,
       let T := larsenPageCutoff (X : ℝ)
-      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-        (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E :=
+        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
+          (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ {Q : ℕ} (S : Finset ℕ) (P : (q : ℕ) → Finset (DirichletCharacter ℂ q)),
         (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
-        (∀ q ∈ S, 1 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
-        (∀ q ∈ S, ∀ χ ∈ P q, χ.IsPrimitive ∧ χ ≠ 1) →
-        ∀ y : (q : ℕ) → DirichletCharacter ℂ q → ℝ,
-          (∀ q ∈ S, ∀ χ ∈ P q, 1 ≤ y q χ ∧ y q χ ≤ X) →
-          (∑ q ∈ S, (∑ χ ∈ P q, ‖Arithmetic.characterMangoldtSum (y q χ) χ‖) /
-            (q.totient : ℝ)) ≤
-              (X : ℝ) * Real.exp (-(1 / 4194304 : ℝ) * Real.sqrt (Real.log X)) := by
+          (∀ q ∈ S, 1 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
+          (∀ q ∈ S, ∀ χ ∈ P q, χ.IsPrimitive ∧ χ ≠ 1) →
+          ∀ y : (q : ℕ) → DirichletCharacter ℂ q → ℝ,
+            (∀ q ∈ S, ∀ χ ∈ P q, 1 ≤ y q χ ∧ y q χ ≤ X) →
+              (∑ q ∈ S,
+                  (∑ χ ∈ P q, ‖Arithmetic.characterMangoldtSum (y q χ) χ‖) / (q.totient : ℝ)) ≤
+                (X : ℝ) * Real.exp (-(1 / 4194304 : ℝ) * Real.sqrt (Real.log X)) := by
   have ha : (0 : ℝ) < 1 / 524288 := by norm_num only
   have hcast : Filter.Tendsto (fun n : ℕ ↦ (n : ℝ)) Filter.atTop Filter.atTop :=
     tendsto_natCast_atTop_atTop
   have hroot := (Real.tendsto_sqrt_atTop.comp Real.tendsto_log_atTop).comp hcast
-  refine (low_conductor_mean_nat.and
-    ((DirichletLFunction.LogFreeDensity.vaughan_large_conductor_mean ha).and
-      ((hroot.eventually_ge_atTop 4194304).and
-        (Filter.eventually_ge_atTop (1 : ℕ))))).mono ?_
+  refine
+    (low_conductor_mean_nat.and
+          ((DirichletLFunction.LogFreeDensity.vaughan_large_conductor_mean ha).and
+            ((hroot.eventually_ge_atTop 4194304).and (Filter.eventually_ge_atTop (1 : ℕ))))).mono
+      ?_
   intro X ⟨hlo, hhi, hrootX, hX⟩ T E Q S P hQ hS hP y hy
   classical
   let u := Real.sqrt (Real.log (X : ℝ))
@@ -130,25 +136,26 @@ public theorem larsen_primitive_conductor_mean :
     hlo P y (fun q hq ↦ ⟨(hS q (hA q hq).1).1, (hA q hq).2, (hS q (hA q hq).1).2.2⟩)
       (fun q hq ↦ hP q (hA q hq).1) (fun q hq ↦ hy q (hA q hq).1)
   let y' (q : ℕ) (χ : DirichletCharacter ℂ q) := if χ ∈ P q then y q χ else 1
-  have hyy' (q : ℕ) (χ : DirichletCharacter ℂ q) (hχ : χ ∈ P q) :
-      y' q χ = y q χ := ite_eq_left hχ
-  have hsub := mean_of_subfamily (S := B) P (fun q hq χ hχ ↦ (hP q (hB q hq).1 χ hχ).1)
-    y y' (fun q _ χ hχ ↦ hyy' q χ hχ)
-  have hbounds (q : ℕ) (hq : q ∈ B) (χ : DirichletCharacter ℂ q) :
-      1 ≤ y' q χ ∧ ⌊y' q χ⌋₊ ≤ X := by
+  have hyy' (q : ℕ) (χ : DirichletCharacter ℂ q) (hχ : χ ∈ P q) : y' q χ = y q χ := ite_eq_left hχ
+  have hsub :=
+    mean_of_subfamily (S := B) P (fun q hq χ hχ ↦ (hP q (hB q hq).1 χ hχ).1) y y'
+      (fun q _ χ hχ ↦ hyy' q χ hχ)
+  have hbounds (q : ℕ) (hq : q ∈ B) (χ : DirichletCharacter ℂ q) : 1 ≤ y' q χ ∧ ⌊y' q χ⌋₊ ≤ X := by
     by_cases hχ : χ ∈ P q
     · rw [hyy' q χ hχ]
       exact ⟨(hy q (hB q hq).1 χ hχ).1, Nat.floor_le_of_le (hy q (hB q hq).1 χ hχ).2⟩
     · change 1 ≤ (if χ ∈ P q then y q χ else 1) ∧ ⌊if χ ∈ P q then y q χ else 1⌋₊ ≤ X
       simp only [ite_eq_right hχ, le_rfl, true_and, Nat.floor_one, hX]
   have hhigh : (∑ q ∈ B, F q) ≤ (X : ℝ) * Real.exp (-(1 / 2097152 : ℝ) * u) := by
-    refine hsub.trans ((hhi hQ (fun q hq ↦
-      ⟨(hS q (hB q hq).1).1, lt_of_not_ge (hB q hq).2, (hS q (hB q hq).1).2.1⟩)
-      y' (fun q hq χ _ ↦ hbounds q hq χ)).trans_eq ?_)
+    refine
+      hsub.trans
+        ((hhi hQ
+              (fun q hq ↦ ⟨(hS q (hB q hq).1).1, lt_of_not_ge (hB q hq).2, (hS q (hB q hq).1).2.1⟩)
+              y' (fun q hq χ _ ↦ hbounds q hq χ)).trans_eq
+          ?_)
     congr 2
     ring
-  have hsmallrate : Real.exp (-(1 / 524288 : ℝ) * u) ≤
-      Real.exp (-(1 / 2097152 : ℝ) * u) :=
+  have hsmallrate : Real.exp (-(1 / 524288 : ℝ) * u) ≤ Real.exp (-(1 / 2097152 : ℝ) * u) :=
     Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg _))
   have hu : 1 ≤ (1 / 4194304 : ℝ) * u := by
     change (4194304 : ℝ) ≤ u at hrootX
@@ -161,12 +168,11 @@ public theorem larsen_primitive_conductor_mean :
       (Finset.sum_filter_add_sum_filter_not S (fun q : ℕ ↦ (q : ℝ) ≤ C) F).symm
     _ ≤ 2 * ((X : ℝ) * Real.exp (-(1 / 2097152 : ℝ) * u)) :=
       (add_le_add (hlow.trans (mul_le_mul_of_nonneg_left hsmallrate (Nat.cast_nonneg _)))
-        hhigh).trans_eq (by ring)
-    _ ≤ Real.exp ((1 / 4194304 : ℝ) * u) *
-        ((X : ℝ) * Real.exp (-(1 / 2097152 : ℝ) * u)) :=
+            hhigh).trans_eq
+        (by ring)
+    _ ≤ Real.exp ((1 / 4194304 : ℝ) * u) * ((X : ℝ) * Real.exp (-(1 / 2097152 : ℝ) * u)) :=
       mul_le_mul_of_nonneg_right he (mul_nonneg (Nat.cast_nonneg _) (Real.exp_pos _).le)
-    _ = (X : ℝ) * (Real.exp ((1 / 4194304 : ℝ) * u) *
-        Real.exp (-(1 / 2097152 : ℝ) * u)) := by ring
+    _ = (X : ℝ) * (Real.exp ((1 / 4194304 : ℝ) * u) * Real.exp (-(1 / 2097152 : ℝ) * u)) := by ring
     _ = _ := by
       rw [← Real.exp_add]
       congr 2

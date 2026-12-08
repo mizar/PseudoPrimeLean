@@ -25,13 +25,14 @@ namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction
 
 /-- On the vertical line to the right of one, the character-weighted
 von Mangoldt series sums to the logarithmic derivative in the contour kernel. -/
-private theorem log_line_tsum_kernel {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
-    {x τ : ℝ} (hτ : 1 < τ) {K : ℝ → ℂ} {H G : ℕ → ℝ → ℂ}
+private theorem log_line_tsum_kernel {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {x τ : ℝ}
+    (hτ : 1 < τ) {K : ℝ → ℂ} {H G : ℕ → ℝ → ℂ}
     (hK_def : K = fun y : ℝ ↦ (((τ : ℂ) + y * Complex.I) ^ 2)⁻¹)
-    (hH_def : H = fun (n : ℕ) (y : ℝ) ↦
-    (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
-      (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
-      (x : ℂ) ^ ((τ : ℂ) + y * Complex.I))
+    (hH_def :
+      H = fun (n : ℕ) (y : ℝ) ↦
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
+          (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
+          (x : ℂ) ^ ((τ : ℂ) + y * Complex.I))
     (hG_def : G = fun n y ↦ K y * H n y) :
     ∀ y : ℝ, ∑' n : ℕ, G n y = dirichletLogContourKernel x χ ((τ : ℂ) + y * Complex.I) := by
   intro y

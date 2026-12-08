@@ -86,11 +86,11 @@ theorem lt_compositeLeastPrime_of_pass {n B : ℕ} (hn : 1 < n) (ho : Odd n) (hc
 Carmichael numbers in the open interval with least rejecting prime above
 the common base cutoff. This uses only the unconditional least-prime specification. -/
 theorem short_interval_least_prime_gt {D k B : ℕ} {X U : ℝ} (hcop : Nat.Coprime k D)
-    (F : Finset (Finset ℕ))
-    (hcert : ∀ S ∈ F, PrimeTest.MillerRabin.AGP.ShortProductCert D k B S)
+    (F : Finset (Finset ℕ)) (hcert : ∀ S ∈ F, PrimeTest.MillerRabin.AGP.ShortProductCert D k B S)
     (hwindow : ∀ S ∈ F, X < ((∏ p ∈ S, p : ℕ) : ℝ) ∧ ((∏ p ∈ S, p : ℕ) : ℝ) < U) :
-    ∃ R : Finset ℕ, R.card = F.card ∧
-      ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < U ∧ n.IsCarmichael ∧ B < compositeLeastPrime n :=
+    ∃ R : Finset ℕ,
+      R.card = F.card ∧
+        ∀ n ∈ R, X < (n : ℝ) ∧ (n : ℝ) < U ∧ n.IsCarmichael ∧ B < compositeLeastPrime n :=
   match PrimeTest.MillerRabin.AGP.short_interval_products hcop F hcert hwindow with
   | ⟨R, hcard, hmem⟩ =>
     ⟨R, hcard, fun n hn ↦

@@ -29,11 +29,10 @@ private theorem precise_phase_argument_mem {t : ℚ} (ht₀ : 14 ≤ t) (ht₁ :
   have herr := (abs_le.mp (Analysis.rationalGridFloor_error (G := 10 ^ 12) (by decide) x)).2
   change (14 : ℚ) / (2 * endpointPi) ≤ x at hlo
   change x ≤ (100 : ℚ) / (2 * endpointPi) at hhi
-  change 2 ≤ Analysis.rationalGridFloor (10 ^ 12) x ∧
-    Analysis.rationalGridFloor (10 ^ 12) x ≤ 16
+  change 2 ≤ Analysis.rationalGridFloor (10 ^ 12) x ∧ Analysis.rationalGridFloor (10 ^ 12) x ≤ 16
   norm_num only [endpointPi, Nat.cast_pow, Nat.cast_ofNat] at hlo hhi herr
-  change 2 ≤ Analysis.rationalGridFloor 1000000000000 x ∧
-    Analysis.rationalGridFloor 1000000000000 x ≤ 16
+  change
+    2 ≤ Analysis.rationalGridFloor 1000000000000 x ∧ Analysis.rationalGridFloor 1000000000000 x ≤ 16
   change Analysis.rationalGridFloor 1000000000000 x ≤ x at hfloor
   exact ⟨by linarith only [hlo, herr], by linarith only [hhi, hfloor]⟩
 
@@ -61,8 +60,10 @@ theorem endpoint_precise_phase_uniform {t : ℚ} (ht₀ : 14 ≤ t) (ht₁ : t �
     endpointPrecisePhaseCheck t = true := by
   obtain ⟨hq₀, hq₁⟩ := precise_phase_argument_mem ht₀ ht₁
   obtain ⟨hx₀, hx₁, hj⟩ := precise_phase_displacement hq₀ hq₁
-  exact Bool.and_eq_true_iff.mpr
-    ⟨decide_eq_true ⟨hq₀, hq₁⟩, Analysis.rounded_precise_log_check
-      (lt_of_lt_of_le (by norm_num only) hq₀) (hj.trans (by norm_num only)) hx₀ hx₁⟩
+  exact
+    Bool.and_eq_true_iff.mpr
+      ⟨decide_eq_true ⟨hq₀, hq₁⟩,
+        Analysis.rounded_precise_log_check (lt_of_lt_of_le (by norm_num only) hq₀)
+          (hj.trans (by norm_num only)) hx₀ hx₁⟩
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

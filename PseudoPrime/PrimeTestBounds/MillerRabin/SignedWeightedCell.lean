@@ -37,16 +37,16 @@ theorem exists_prime_reject_weighted_cell {n p q : ℕ} (hn : 1 < n) (ho : Odd n
 /-- A certified weighted count gives a witness for an odd prime-power divisor.
 Every budgeted product uses the supplied primes, and its two signs are distinct
 below the modulus when the logarithmic budget is strict. -/
-theorem exists_prime_reject_pow_weighted {n p a : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hp : p.Prime) (hp2 : p ≠ 2) (ha : 0 < a) (hdiv : p ^ a ∣ n)
-    (S : Finset ℕ) (w : ℕ → ℕ) (H B : ℕ) (d : ℝ) (hd : 0 < d)
-    (hwpos : ∀ r ∈ S, 1 ≤ w r) (hprime : ∀ r ∈ S, r.Prime) (hbound : ∀ r ∈ S, r ≤ B)
+theorem exists_prime_reject_pow_weighted {n p a : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hp2 : p ≠ 2) (ha : 0 < a) (hdiv : p ^ a ∣ n) (S : Finset ℕ) (w : ℕ → ℕ) (H B : ℕ) (d : ℝ)
+    (hd : 0 < d) (hwpos : ∀ r ∈ S, 1 ≤ w r) (hprime : ∀ r ∈ S, r.Prime) (hbound : ∀ r ∈ S, r ≤ B)
     (hw : ∀ r ∈ S, Real.log r ≤ (w r : ℝ) / d)
     (hbudget : Real.log 2 + (H : ℝ) / d < Real.log ((p ^ a : ℕ) : ℝ))
     (hcount : p - 1 < 2 * (weightedPrimeFamily S w H).card) :
     ∃ r : ℕ, r.Prime ∧ r ≤ B ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
   have hm := fun T hT ↦ (mem_weightedPrimeFamily S w H hwpos T).mp hT
-  exact exists_prime_reject_prime_pow_signed hn ho hp hp2 ha hdiv S (weightedPrimeFamily S w H)
-    B H w d hd (fun T hT ↦ (hm T hT).1) hprime hbound hw (fun T hT ↦ (hm T hT).2) hbudget hcount
+  exact
+    exists_prime_reject_prime_pow_signed hn ho hp hp2 ha hdiv S (weightedPrimeFamily S w H) B H w d
+      hd (fun T hT ↦ (hm T hT).1) hprime hbound hw (fun T hT ↦ (hm T hT).2) hbudget hcount
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

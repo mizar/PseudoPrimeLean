@@ -22,8 +22,7 @@ def unpackSplineDigits (B : ℕ) : ℕ → ℕ → ℕ → List ℕ
   | fuel + 1, n, word =>
     let m := n / 2
     let split := B ^ m
-    unpackSplineDigits B fuel m (word % split) ++
-      unpackSplineDigits B fuel (n - m) (word / split)
+    unpackSplineDigits B fuel m (word % split) ++ unpackSplineDigits B fuel (n - m) (word / split)
 
 /-- Restricting a word to its first `m` digits does not change
 the digit at index `i < m`. -/
@@ -43,8 +42,10 @@ theorem unpack_spline_digits_eq (B fuel n word : ℕ) :
     let m := n / 2
     have hm : m ≤ n := Nat.div_le_self _ _
     rw [unpackSplineDigits]
-    change unpackSplineDigits B fuel m (word % B ^ m) ++
-        unpackSplineDigits B fuel (n - m) (word / B ^ m) = _
+    change
+      unpackSplineDigits B fuel m (word % B ^ m) ++
+          unpackSplineDigits B fuel (n - m) (word / B ^ m) =
+        _
     rw [ih, ih]
     have hr : List.range n = List.range m ++ (List.range (n - m)).map (m + ·) := by
       calc

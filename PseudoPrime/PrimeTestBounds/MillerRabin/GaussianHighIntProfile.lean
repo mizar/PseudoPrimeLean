@@ -237,14 +237,12 @@ private theorem scaled_compact_zero (K : HighGaussianKernel) {i : ℕ} (hi : K.d
   have hz : j < i - (K.degree - j) := by
     apply Nat.lt_sub_iff_add_lt.mpr
     rwa [Nat.add_comm, Nat.sub_add_cancel hd]
-  simp only [← Nat.choose_eq_fast_choose, Nat.choose_eq_zero_of_lt hz, Int.natCast_zero,
-    mul_zero, ite_self]
+  simp only [← Nat.choose_eq_fast_choose, Nat.choose_eq_zero_of_lt hz, Int.natCast_zero, mul_zero,
+    ite_self]
 
 /-- A supported summand can be visited directly without scanning the leading zeros. -/
-private theorem square_supported_sum (f : ℕ → ℤ) (d j m : ℕ)
-    (hf : ∀ i, d < i → f i = 0) :
-    (∑ i ∈ Finset.Ico (j - d) m, f i * f (j - i)) =
-      ∑ i ∈ Finset.range m, f i * f (j - i) := by
+private theorem square_supported_sum (f : ℕ → ℤ) (d j m : ℕ) (hf : ∀ i, d < i → f i = 0) :
+    (∑ i ∈ Finset.Ico (j - d) m, f i * f (j - i)) = ∑ i ∈ Finset.range m, f i * f (j - i) := by
   apply Finset.sum_subset (fun i hi ↦ Finset.mem_range.mpr (Finset.mem_Ico.mp hi).2)
   intro i hi hn
   have h : i < j - d :=
@@ -275,9 +273,10 @@ private theorem compact_exponent_eq (d j i : ℕ) (hj : j ≤ d) (hi : d - j ≤
 /-- Sum the integer binomial terms before multiplying by their common scale. -/
 private def scaledCompactFactored (K : HighGaussianKernel) (i : ℕ) : ℤ :=
   (∑ j ∈ Finset.range (K.degree + 1),
-    if K.degree - j ≤ i then
-      (coefficientTicks K)[j]?.getD 0 * (Nat.fast_choose j (i - (K.degree - j)) : ℤ)
-    else 0) * ((-poleQuarter K) ^ (K.degree - i) * 2 ^ (K.degree - (K.degree - i)))
+      if K.degree - j ≤ i then
+        (coefficientTicks K)[j]?.getD 0 * (Nat.fast_choose j (i - (K.degree - j)) : ℤ)
+      else 0) *
+    ((-poleQuarter K) ^ (K.degree - i) * 2 ^ (K.degree - (K.degree - i)))
 
 /-- Factoring out the shared scale preserves the original coefficient at every index. -/
 private theorem scaled_compact_factored_eq (K : HighGaussianKernel) (i : ℕ) :
@@ -303,8 +302,7 @@ private def squareRow (K : HighGaussianKernel) : Array ℤ :=
 
 /-- A compact row with zero default agrees with the compact coefficient at every index. -/
 private theorem compact_row_get (K : HighGaussianKernel) (i : ℕ) :
-    (compactRow K)[i]?.getD 0 =
-      scaledCompact K i := by
+    (compactRow K)[i]?.getD 0 = scaledCompact K i := by
   by_cases hi : i < K.degree + 1
   · simp only [compactRow, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some,
       scaled_compact_factored_eq]

@@ -53,8 +53,8 @@ theorem rational_precise_log_check_sound {N lo hi : ℚ} {j n : ℕ}
 
 /-- A reduced precise logarithm interval has width bounded by the log-two
 enclosure and twice the Taylor remainder. The series cancels. -/
-theorem precise_log_width {N : ℚ} {j : ℕ} (m : ℕ)
-    (hx₀ : 0 ≤ 1 - N / 2 ^ j) (hx₁ : 1 - N / 2 ^ j ≤ 1 / 2) :
+theorem precise_log_width {N : ℚ} {j : ℕ} (m : ℕ) (hx₀ : 0 ≤ 1 - N / 2 ^ j)
+    (hx₁ : 1 - N / 2 ^ j ≤ 1 / 2) :
     rationalPreciseLogUpper N j m - rationalPreciseLogLower N j m ≤
       (j : ℚ) / 1000000000000000 + 2 * (1 / 2 : ℚ) ^ m := by
   have hr := rational_log_remainder_le_half_pow hx₀ hx₁ m
@@ -63,8 +63,8 @@ theorem precise_log_width {N : ℚ} {j : ℕ} (m : ℕ)
 
 /-- The upper endpoint is at most the scaled log-two upper bound plus a
 remainder cap. Every term of the series subtracted in the endpoint is nonnegative. -/
-theorem precise_log_upper_le {N : ℚ} {j : ℕ} (m : ℕ)
-    (hx₀ : 0 ≤ 1 - N / 2 ^ j) (hx₁ : 1 - N / 2 ^ j ≤ 1 / 2) :
+theorem precise_log_upper_le {N : ℚ} {j : ℕ} (m : ℕ) (hx₀ : 0 ≤ 1 - N / 2 ^ j)
+    (hx₁ : 1 - N / 2 ^ j ≤ 1 / 2) :
     rationalPreciseLogUpper N j m ≤
       (j : ℚ) * (693147180559946 / 1000000000000000) + (1 / 2 : ℚ) ^ m := by
   have hs := rational_log_series_nonneg hx₀ m
@@ -82,8 +82,9 @@ theorem rounded_precise_log_check {N : ℚ} {j : ℕ} (hN : 0 < N) (hj : (j : �
   have hwidth := precise_log_width 64 hx₀ hx₁
   have hε : rationalPreciseLogUpper N j 64 - rationalPreciseLogLower N j 64 ≤ 1 / 100000000000 := by
     linarith only [hwidth, hj]
-  have hclose := rounded_log_enclosure (G := 10 ^ 12) (by decide) hε
-    (by norm_num only [Nat.cast_pow, Nat.cast_ofNat])
+  have hclose :=
+    rounded_log_enclosure (G := 10 ^ 12) (by decide) hε
+      (by norm_num only [Nat.cast_pow, Nat.cast_ofNat])
   have habs : |1 - N / 2 ^ j| < 1 := by
     rw [abs_of_nonneg hx₀]
     exact hx₁.trans_lt (by norm_num only)

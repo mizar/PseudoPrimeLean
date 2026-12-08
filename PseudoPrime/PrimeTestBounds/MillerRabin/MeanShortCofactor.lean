@@ -129,6 +129,4 @@ theorem large_cofactor_witness_04228 (hRH : RiemannHypothesis) {n m q : ℕ} (hn
   rw [he] at hsquare
   exact hrreal.trans (hsquare.trans hcoeffL)
 
-
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

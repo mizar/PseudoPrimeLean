@@ -19,12 +19,12 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The convolution of a vector with its reversal gives the lag product sum.
 The lane bound prevents carry for every coefficient, including unused ones. -/
-private theorem packed_reverse_lag {b n k M : ℕ} (f : Fin n → ℕ) (hk : k < n)
-    (hM : ∀ i, f i ≤ M) (hb : (2 * n) * (M * M) < b) :
+private theorem packed_reverse_lag {b n k M : ℕ} (f : Fin n → ℕ) (hk : k < n) (hM : ∀ i, f i ≤ M)
+    (hb : (2 * n) * (M * M) < b) :
     let values := List.ofFn f
     (Nat.ofDigits b values * Nat.ofDigits b (List.ofFn fun i ↦ f i.rev)) / b ^ (n - 1 - k) % b =
-      ∑ i : Fin (n - k), f ⟨i, i.isLt.trans_le (Nat.sub_le n k)⟩ *
-        f ⟨k + i, Nat.add_lt_of_lt_sub' i.isLt⟩ := by
+      ∑ i : Fin (n - k),
+        f ⟨i, i.isLt.trans_le (Nat.sub_le n k)⟩ * f ⟨k + i, Nat.add_lt_of_lt_sub' i.isLt⟩ := by
   dsimp only
   let R := fun j : Fin n ↦ f j.rev
   let P := Polynomial.ofFn n f
@@ -58,7 +58,10 @@ private theorem packed_reverse_lag {b n k M : ℕ} (f : Fin n → ℕ) (hk : k <
       _ < b := hb
   let d := n - 1 - k
   have hd : d < n := (Nat.sub_le _ _).trans_lt (Nat.sub_lt hn (by decide))
-  have hd2 : d < 2 * n := hd.trans_le (by rw [two_mul]; exact Nat.le_add_right _ _)
+  have hd2 : d < 2 * n :=
+    hd.trans_le
+      (by
+        rw [two_mul]; exact Nat.le_add_right _ _)
   have he := packed_vector_mul_conv (Nat.zero_lt_of_lt hb) f R hm hc hd2
   change (Nat.ofDigits b (List.ofFn f) * Nat.ofDigits b (List.ofFn R)) / b ^ d % b = _
   rw [he, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -84,38 +87,38 @@ private theorem packed_reverse_lag {b n k M : ℕ} (f : Fin n → ℕ) (hk : k <
 digits usable. The packed coefficient differs from the signed lag by the
 two window sums scaled by the shift and the square of the shift per pair. -/
 private theorem packed_signed_lag {b n k M : ℕ} (f : Fin n → ℤ) (d : ℤ) (hk : k < n)
-    (hn : ∀ i, 0 ≤ f i + d) (hM : ∀ i, (f i + d).toNat ≤ M)
-    (hb : (2 * n) * (M * M) < b) :
+    (hn : ∀ i, 0 ≤ f i + d) (hM : ∀ i, (f i + d).toNat ≤ M) (hb : (2 * n) * (M * M) < b) :
     let g := fun i : Fin n ↦ (f i + d).toNat
     let a := fun i : Fin (n - k) ↦ f ⟨i, i.isLt.trans_le (Nat.sub_le n k)⟩
-    let c := fun i : Fin (n - k) ↦ f ⟨k+i, Nat.add_lt_of_lt_sub' i.isLt⟩
+    let c := fun i : Fin (n - k) ↦ f ⟨k + i, Nat.add_lt_of_lt_sub' i.isLt⟩
     (((Nat.ofDigits b (List.ofFn g) * Nat.ofDigits b (List.ofFn fun i ↦ g i.rev)) /
-        b ^ (n - 1 - k) % b : ℕ) : ℤ) =
+              b ^ (n - 1 - k) %
+            b :
+          ℕ) :
+        ℤ) =
       (∑ i : Fin (n - k), a i * c i) + d * (∑ i : Fin (n - k), (a i + c i)) +
         (n - k : ℕ) * d ^ 2 := by
   dsimp only
-  have h := congrArg (fun t : ℕ ↦ (t : ℤ))
-    (packed_reverse_lag (f := fun i ↦ (f i + d).toNat) hk hM hb)
+  have h :=
+    congrArg (fun t : ℕ ↦ (t : ℤ)) (packed_reverse_lag (f := fun i ↦ (f i + d).toNat) hk hM hb)
   simp only [Nat.cast_sum, Nat.cast_mul, Int.toNat_of_nonneg (hn _)] at h
   refine h.trans ?_
   rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-  have hconst : ((n-k : ℕ) : ℤ) * d ^ 2 = ∑ _ : Fin (n - k), d ^ 2 := by
+  have hconst : ((n - k : ℕ) : ℤ) * d ^ 2 = ∑ _ : Fin (n - k), d ^ 2 := by
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   rw [hconst, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
-
 /-- Sum a window in a base-2^128 packed word by taking a single residue.
 The digit sum bound prevents wraparound. -/
-private theorem packed_window_sum {n start count M : ℕ} (g : Fin n → ℕ)
-    (hM : ∀ i, g i ≤ M) (hword : M < 2 ^ 128) (hlen : start + count ≤ n)
-    (hSum : count * M < 2 ^ 128 - 1) :
+private theorem packed_window_sum {n start count M : ℕ} (g : Fin n → ℕ) (hM : ∀ i, g i ≤ M)
+    (hword : M < 2 ^ 128) (hlen : start + count ≤ n) (hSum : count * M < 2 ^ 128 - 1) :
     let word := Nat.ofDigits (2 ^ 128) (List.ofFn g)
     ((word >>> (128 * start)) &&& (2 ^ (128 * count) - 1)) % (2 ^ 128 - 1) =
       ∑ i : Fin count, g ⟨start + i, (Nat.add_lt_add_left i.isLt start).trans_le hlen⟩ := by
   dsimp only
-  rw [packed_lane_window g (fun i ↦ (hM i).trans_lt hword) hlen, packed_lane_sum_mod,
-    List.sum_ofFn, Nat.mod_eq_of_lt]
+  rw [packed_lane_window g (fun i ↦ (hM i).trans_lt hword) hlen, packed_lane_sum_mod, List.sum_ofFn,
+    Nat.mod_eq_of_lt]
   refine lt_of_le_of_lt ?_ hSum
   calc
     _ ≤ ∑ _ : Fin count, M := Finset.sum_le_sum (fun i _ ↦ hM _)
@@ -127,20 +130,19 @@ private def packedWindowSum (word start count : ℕ) : ℕ :=
 
 private def lagFromWords (forward backward n k : ℕ) (d : ℤ) : ℤ :=
   ((forward * backward / (2 ^ 128) ^ (n - 1 - k) % (2 ^ 128) : ℕ) : ℤ) -
-    d * ((packedWindowSum forward 0 (n - k) : ℤ) + packedWindowSum forward k (n - k)) +
-      (n - k : ℕ) * d ^ 2
+      d * ((packedWindowSum forward 0 (n - k) : ℤ) + packedWindowSum forward k (n - k)) +
+    (n - k : ℕ) * d ^ 2
 
 /-- The signed lag can be recovered from two packed words. The correction uses
 the left and right windows of the forward word, so no prefix table is needed. -/
 private theorem lag_from_words_eq {n k M : ℕ} (f : Fin n → ℤ) (d : ℤ) (hk : k < n)
-    (hn : ∀ i, 0 ≤ f i + d) (hM : ∀ i, (f i + d).toNat ≤ M)
-    (hword : M < 2 ^ 128) (hb : 2 * n * (M * M) < 2 ^ 128)
-    (hs : n * M < 2 ^ 128 - 1) :
+    (hn : ∀ i, 0 ≤ f i + d) (hM : ∀ i, (f i + d).toNat ≤ M) (hword : M < 2 ^ 128)
+    (hb : 2 * n * (M * M) < 2 ^ 128) (hs : n * M < 2 ^ 128 - 1) :
     let g := fun i : Fin n ↦ (f i + d).toNat
     lagFromWords (Nat.ofDigits (2 ^ 128) (List.ofFn g))
-      (Nat.ofDigits (2 ^ 128) (List.ofFn fun i ↦ g i.rev)) n k d =
-      ∑ i : Fin (n - k), f ⟨i, i.isLt.trans_le (Nat.sub_le n k)⟩ *
-        f ⟨k + i, Nat.add_lt_of_lt_sub' i.isLt⟩ := by
+        (Nat.ofDigits (2 ^ 128) (List.ofFn fun i ↦ g i.rev)) n k d =
+      ∑ i : Fin (n - k),
+        f ⟨i, i.isLt.trans_le (Nat.sub_le n k)⟩ * f ⟨k + i, Nat.add_lt_of_lt_sub' i.isLt⟩ := by
   dsimp only
   unfold lagFromWords packedWindowSum
   have hsum := (Nat.mul_le_mul_right M (Nat.sub_le n k)).trans_lt hs
@@ -153,11 +155,11 @@ private theorem lag_from_words_eq {n k M : ℕ} (f : Fin n → ℤ) (d : ℤ) (h
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.zero_add]
   ring
 
-
 private def meanRows : List (List ℤ) :=
   List.ofFn fun j : Fin 55 ↦ (decodedTape (packedTape j)).reverse
 
-private def shiftDigit (x : ℤ) : ℕ := (x + 10 ^ 15).toNat
+private def shiftDigit (x : ℤ) : ℕ :=
+  (x + 10 ^ 15).toNat
 
 private def packWide : List (List ℤ) → ℕ
   | [] => 0
@@ -190,8 +192,7 @@ private theorem reverse_of_fn {α : Type*} {n : ℕ} (f : Fin n → α) :
     simp only [List.length_ofFn, Fin.val_rev]
     rw [Nat.sub_sub, Nat.add_comm]
 
-private theorem tape_list_at :
-    certifiedMeans = List.ofFn (fun j : Fin 4520 ↦ coarseCellAt j) := by
+private theorem tape_list_at : certifiedMeans = List.ofFn (fun j : Fin 4520 ↦ coarseCellAt j) := by
   have hlen : certifiedMeans.length = 4520 :=
     (congrArg List.length (certified_means_eq)).trans List.length_ofFn
   apply List.ext_getElem
@@ -199,8 +200,11 @@ private theorem tape_list_at :
   · intro j hj _
     rw [List.getElem_ofFn, coarseCellAt, List.getElem?_eq_getElem hj, Option.getD_some]
 
-private def forwardMeanWord : ℕ := packWide meanRows
-private def backwardMeanWord : ℕ := packWide (meanRows.reverse.map List.reverse)
+private def forwardMeanWord : ℕ :=
+  packWide meanRows
+
+private def backwardMeanWord : ℕ :=
+  packWide (meanRows.reverse.map List.reverse)
 
 private theorem forward_mean_word_eq :
     forwardMeanWord =
@@ -225,20 +229,18 @@ private def computedMeanLag (k : ℕ) : ℤ :=
 private theorem computed_mean_lag_eq {k : ℕ} (hk : k < 4520) :
     computedMeanLag k = ∑ i ∈ Finset.range (4520 - k), coarseCellAt i * coarseCellAt (i + k) := by
   rw [computedMeanLag, forward_mean_word_eq, backward_mean_word_eq]
-  have hr := lag_from_words_eq (f := fun i : Fin 4520 ↦ coarseCellAt i) (d := 10 ^ 15) hk
-    (fun i ↦ (coarse_cell_digit_range i.isLt).1)
-    (fun i ↦ (coarse_cell_digit_range i.isLt).2.le)
-    (by decide) (by decide) (by decide)
+  have hr :=
+    lag_from_words_eq (f := fun i : Fin 4520 ↦ coarseCellAt i) (d := 10 ^ 15) hk
+      (fun i ↦ (coarse_cell_digit_range i.isLt).1) (fun i ↦ (coarse_cell_digit_range i.isLt).2.le)
+      (by decide) (by decide) (by decide)
   refine hr.trans ?_
   simp only [Nat.add_comm k]
   rw [← Fin.sum_univ_eq_sum_range]
 
-
 /-- The finite small-lag sum terminates at 2980. The upper bound is already
 available and a rational positive Taylor sum gives the lower bound. -/
 private theorem coarse_floor_exp_eight : ⌊Real.exp 8⌋₊ = 2980 := by
-  have hq : (2980 : ℚ) ≤ ∑ i ∈ Finset.range 28, (8 : ℚ) ^ i / i.factorial := by
-    decide +kernel
+  have hq : (2980 : ℚ) ≤ ∑ i ∈ Finset.range 28, (8 : ℚ) ^ i / i.factorial := by decide +kernel
   have h := (Rat.cast_le (K := ℝ)).mpr hq
   simp only [Rat.cast_ofNat, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast] at h
   have hf := Nat.le_floor (h.trans (Real.sum_le_exp_of_nonneg (by norm_num only) 28))
@@ -279,15 +281,12 @@ private theorem coarse_real_lag (k : ℕ) :
 
 /-- A point between successive lag indices gives the linear interpolation
 of the integer lag sums. The scale is the grid width and raw mean scale. -/
-private theorem coarse_interpolate {k : ℕ} {t : ℝ} (hk : k < 4520)
-    (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
+private theorem coarse_interpolate {k : ℕ} {t : ℝ} (hk : k < 4520) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
     finite027CoarseCorrelation ((1 / 160) * ((k : ℝ) + t)) =
-      ((1 - t) * (coarseIntLag k : ℝ) + t * (coarseIntLag (k + 1) : ℝ)) /
-        (160 * 64 * 10 ^ 30) := by
+      ((1 - t) * (coarseIntLag k : ℝ) + t * (coarseIntLag (k + 1) : ℝ)) / (160 * 64 * 10 ^ 30) := by
   unfold finite027CoarseCorrelation
   rw [grid_raw_interpolate (by norm_num only) hk ht₀ ht₁, coarse_real_lag, coarse_real_lag]
   ring
-
 
 private theorem affine_min_of_between {a b u v t : ℝ} (hu : u ≤ t) (hv : t ≤ v) :
     min ((1 - u) * a + u * b) ((1 - v) * a + v * b) ≤ (1 - t) * a + t * b := by
@@ -301,16 +300,17 @@ private noncomputable def coarseAffine (k : ℕ) (z : ℝ) : ℝ :=
   ((1 - (z - k)) * (coarseIntLag k : ℝ) + (z - k) * (coarseIntLag (k + 1) : ℝ)) /
     (160 * 64 * 10 ^ 30)
 
-private theorem coarse_box_lower {k : ℕ} (hk : k < 4520) {lo hi x : ℝ}
-    (h0 : (k : ℝ) ≤ lo) (hl : lo ≤ 160 * x) (hu : 160 * x ≤ hi) (h1 : hi ≤ (k : ℝ) + 1) :
+private theorem coarse_box_lower {k : ℕ} (hk : k < 4520) {lo hi x : ℝ} (h0 : (k : ℝ) ≤ lo)
+    (hl : lo ≤ 160 * x) (hu : 160 * x ≤ hi) (h1 : hi ≤ (k : ℝ) + 1) :
     min (coarseAffine k lo) (coarseAffine k hi) ≤ finite027CoarseCorrelation x := by
   have ht0 : 0 ≤ 160 * x - (k : ℝ) := sub_nonneg.mpr (h0.trans hl)
   have ht1 : 160 * x - (k : ℝ) ≤ 1 := sub_le_iff_le_add.mpr ((hu.trans h1).trans_eq (add_comm _ _))
   have he : x = 1 / 160 * ((k : ℝ) + (160 * x - (k : ℝ))) := by ring
   rw [he, coarse_interpolate hk ht0 ht1]
   unfold coarseAffine
-  have hm := affine_min_of_between (a := (coarseIntLag k : ℝ))
-    (b := (coarseIntLag (k + 1) : ℝ)) (sub_le_sub_right hl (k : ℝ)) (sub_le_sub_right hu (k : ℝ))
+  have hm :=
+    affine_min_of_between (a := (coarseIntLag k : ℝ)) (b := (coarseIntLag (k + 1) : ℝ))
+      (sub_le_sub_right hl (k : ℝ)) (sub_le_sub_right hu (k : ℝ))
   rcases min_le_iff.mp hm with h | h
   · exact (min_le_left _ _).trans (div_le_div_of_nonneg_right h (by norm_num only))
   · exact (min_le_right _ _).trans (div_le_div_of_nonneg_right h (by norm_num only))
@@ -322,8 +322,7 @@ private theorem coarse_sqrt_bounds (m : ℕ) :
   let r := (m * 100000000).sqrt
   have hmR : (0 : ℝ) ≤ m := Nat.cast_nonneg _
   have hr₀ : (0 : ℝ) ≤ r := Nat.cast_nonneg _
-  have hlow : (r : ℝ) ^ 2 ≤ (m : ℝ) * 100000000 := by
-    exact_mod_cast Nat.sqrt_le' (m * 100000000)
+  have hlow : (r : ℝ) ^ 2 ≤ (m : ℝ) * 100000000 := by exact_mod_cast Nat.sqrt_le' (m * 100000000)
   have hhigh : (m : ℝ) * 100000000 < ((r : ℝ) + 1) ^ 2 := by
     exact_mod_cast Nat.lt_succ_sqrt' (m * 100000000)
   constructor
@@ -355,21 +354,20 @@ private theorem coarse_weight_bounds {m : ℕ} (hm : 0 < m) (hp : IsPrimePow m) 
   have hupper : (0 : ℝ) < ((r : ℝ) + 1) / 10000 := hpos.trans_le hroot.2
   have hlog₀ : 0 ≤ Real.log p := Real.log_nonneg (by exact_mod_cast Nat.minFac_pos m)
   rw [small_weight_as_sqrt hm, ArithmeticFunction.vonMangoldt_apply, ite_eq_left hp]
-  exact ⟨(div_le_div_of_nonneg_right hlog.1 hupper.le).trans
-    (div_le_div_of_nonneg_left hlog₀ hpos hroot.2),
-    (div_le_div_of_nonneg_left hlog₀ hlow hroot.1).trans
-      (div_le_div_of_nonneg_right hlog.2 hlow.le)⟩
+  exact
+    ⟨(div_le_div_of_nonneg_right hlog.1 hupper.le).trans
+        (div_le_div_of_nonneg_left hlog₀ hpos hroot.2),
+      (div_le_div_of_nonneg_left hlog₀ hlow hroot.1).trans
+        (div_le_div_of_nonneg_right hlog.2 hlow.le)⟩
 
-private theorem weighted_lower {a x u v w : ℝ} (hx : a ≤ x) (hw : 0 ≤ w)
-    (hlo : u ≤ w) (hhi : w ≤ v) :
-    a * (if 0 ≤ a then u else v) ≤ x * w := by
+private theorem weighted_lower {a x u v w : ℝ} (hx : a ≤ x) (hw : 0 ≤ w) (hlo : u ≤ w)
+    (hhi : w ≤ v) : a * (if 0 ≤ a then u else v) ≤ x * w := by
   apply le_trans _ (mul_le_mul_of_nonneg_right hx hw)
   by_cases h : 0 ≤ a
   · rw [ite_eq_left h]
     exact mul_le_mul_of_nonneg_left hlo h
   · rw [ite_eq_right h]
     exact mul_le_mul_of_nonpos_left hhi (le_of_not_ge h)
-
 
 private theorem tape_lag_sound {k : ℕ} (hk : k < 4520) : computedMeanLag k = coarseIntLag k := by
   rw [computed_mean_lag_eq hk]
@@ -383,9 +381,14 @@ private theorem tape_lag_sound {k : ℕ} (hk : k < 4520) : computedMeanLag k = c
     exact Nat.add_lt_of_lt_sub' h
   rw [coarse_cell_at_eq hi', coarse_cell_at_eq hik]
 
-private def logLowerAt (m : ℕ) : ℚ := Analysis.rationalLogLower m (m.log2 + 1) 24
-private def logUpperAt (m : ℕ) : ℚ := Analysis.rationalLogUpper m (m.log2 + 1) 24
-private def sampleLagIndex (m : ℕ) : ℕ := ⌊160 * logLowerAt m⌋₊
+private def logLowerAt (m : ℕ) : ℚ :=
+  Analysis.rationalLogLower m (m.log2 + 1) 24
+
+private def logUpperAt (m : ℕ) : ℚ :=
+  Analysis.rationalLogUpper m (m.log2 + 1) 24
+
+private def sampleLagIndex (m : ℕ) : ℕ :=
+  ⌊160 * logLowerAt m⌋₊
 
 private def massBoxOk (m : ℕ) : Prop :=
   let k := sampleLagIndex m
@@ -405,32 +408,30 @@ private def ratCoarseLower (m : ℕ) : ℚ :=
 
 private theorem rat_coarse_affine_eq {k : ℕ} (hk : k + 1 < 4520) (z : ℚ) :
     (ratCoarseAffine k z : ℝ) = coarseAffine k (z : ℝ) := by
-  simp only [ratCoarseAffine, coarseAffine, Rat.cast_div, Rat.cast_add, Rat.cast_mul,
-    Rat.cast_sub, Rat.cast_pow, Rat.cast_natCast, Rat.cast_intCast, Rat.cast_ofNat, Rat.cast_one,
+  simp only [ratCoarseAffine, coarseAffine, Rat.cast_div, Rat.cast_add, Rat.cast_mul, Rat.cast_sub,
+    Rat.cast_pow, Rat.cast_natCast, Rat.cast_intCast, Rat.cast_ofNat, Rat.cast_one,
     tape_lag_sound ((Nat.lt_succ_self k).trans hk), tape_lag_sound hk]
 
 private theorem rat_coarse_lower_le {m : ℕ} (hm : 0 < m) (hbox : massBoxOk m) :
     (ratCoarseLower m : ℝ) ≤ finite027CoarseCorrelation (Real.log m) := by
   obtain ⟨hl, hu, hk⟩ := hbox
   let k := sampleLagIndex m
-  have hkl : (k : ℚ) ≤ 160 * logLowerAt m :=
-    Nat.floor_le (mul_nonneg (by norm_num only) hl)
+  have hkl : (k : ℚ) ≤ 160 * logLowerAt m := Nat.floor_le (mul_nonneg (by norm_num only) hl)
   have hlog := coarse_log_bounds hm
   have h0 : (k : ℝ) ≤ 160 * (logLowerAt m : ℝ) := by exact_mod_cast hkl
   have h1 : 160 * (logUpperAt m : ℝ) ≤ (k : ℝ) + 1 := by exact_mod_cast hu
   have hlR := mul_le_mul_of_nonneg_left hlog.1 (by norm_num only : (0 : ℝ) ≤ 160)
   have huR := mul_le_mul_of_nonneg_left hlog.2 (by norm_num only : (0 : ℝ) ≤ 160)
-  simpa only [ratCoarseLower, Rat.cast_min, rat_coarse_affine_eq hk,
-    Rat.cast_mul, Rat.cast_ofNat, k, logLowerAt, logUpperAt] using
-    coarse_box_lower ((Nat.lt_succ_self k).trans hk) h0 hlR huR h1
+  simpa only [ratCoarseLower, Rat.cast_min, rat_coarse_affine_eq hk, Rat.cast_mul, Rat.cast_ofNat,
+    k, logLowerAt, logUpperAt] using coarse_box_lower ((Nat.lt_succ_self k).trans hk) h0 hlR huR h1
 
 private def coarseTick (m : ℕ) : ℤ :=
   if IsPrimePow m then
     let lower := ratCoarseLower m
     let r := (m * 100000000).sqrt
     let p := m.minFac
-    let weight := if 0 ≤ lower then logLowerAt p / (((r : ℚ) + 1) / 10000)
-      else logUpperAt p / ((r : ℚ) / 10000)
+    let weight :=
+      if 0 ≤ lower then logLowerAt p / (((r : ℚ) + 1) / 10000) else logUpperAt p / ((r : ℚ) / 10000)
     ⌊100000000 * (lower * weight)⌋
   else 0
 
@@ -447,19 +448,20 @@ private theorem coarse_tick_le {m : ℕ} (hm : 0 < m) (hbox : IsPrimePow m → m
     let l := ratCoarseLower m
     let r := (m * 100000000).sqrt
     let p := m.minFac
-    let w : ℚ := if 0 ≤ l then logLowerAt p / (((r : ℚ) + 1) / 10000)
-      else logUpperAt p / ((r : ℚ) / 10000)
+    let w : ℚ :=
+      if 0 ≤ l then logLowerAt p / (((r : ℚ) + 1) / 10000) else logUpperAt p / ((r : ℚ) / 10000)
     have hfloorQ := Int.floor_le (100000000 * (l * w))
     have hfloorR : (⌊100000000 * (l * w)⌋ : ℤ) ≤ (100000000 * (l * w) : ℚ) := hfloorQ
     have hf := (Rat.cast_le (K := ℝ)).mpr hfloorR
-    have hwcast : (w : ℝ) =
+    have hwcast :
+      (w : ℝ) =
         if 0 ≤ (l : ℝ) then (logLowerAt p : ℝ) / (((r : ℝ) + 1) / 10000)
         else (logUpperAt p : ℝ) / ((r : ℝ) / 10000) := by
       by_cases hl : 0 ≤ l
       · have hr : 0 ≤ (l : ℝ) := by exact_mod_cast hl
-        simp only [w, ite_eq_left hl, ite_eq_left hr, Rat.cast_div, Rat.cast_natCast,
-          Rat.cast_add, Rat.cast_one, Rat.cast_ofNat]
-      · have hr : ¬ 0 ≤ (l : ℝ) := fun h ↦ hl (by exact_mod_cast h)
+        simp only [w, ite_eq_left hl, ite_eq_left hr, Rat.cast_div, Rat.cast_natCast, Rat.cast_add,
+          Rat.cast_one, Rat.cast_ofNat]
+      · have hr : ¬0 ≤ (l : ℝ) := fun h ↦ hl (by exact_mod_cast h)
         simp only [w, ite_eq_right hl, ite_eq_right hr, Rat.cast_div, Rat.cast_natCast,
           Rat.cast_ofNat]
     rw [coarseTick, ite_eq_left hp]
@@ -476,14 +478,16 @@ private def Finite027MassBoxes : Prop :=
   ∀ m ∈ Finset.Ioc 1 2980, IsPrimePow m → massBoxOk m
 
 /-- Integer ticks on scale 10^8 for the weighted coarse small-lag mass. -/
-private def finite027MassTicks : ℤ := ∑ m ∈ Finset.Ioc 1 2980, coarseTick m
+private def finite027MassTicks : ℤ :=
+  ∑ m ∈ Finset.Ioc 1 2980, coarseTick m
 
 /-- The rational cell checks and a lower bound on the integer ticks imply the
 real coarse mass bound required by the signed unshifted correction. -/
-private theorem finite027_coarse_mass_of_ticks
-    (hboxes : Finite027MassBoxes) (hticks : 2264300000 ≤ finite027MassTicks) :
-    (22.643 : ℝ) ≤ ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
-      finite027CoarseCorrelation (Real.log m) * finite027SmallWeight m := by
+private theorem finite027_coarse_mass_of_ticks (hboxes : Finite027MassBoxes)
+    (hticks : 2264300000 ≤ finite027MassTicks) :
+    (22.643 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
+        finite027CoarseCorrelation (Real.log m) * finite027SmallWeight m := by
   unfold finite027MassTicks at hticks
   rw [coarse_floor_exp_eight]
   calc
@@ -495,16 +499,17 @@ private theorem finite027_coarse_mass_of_ticks
       exact ht
     _ ≤ _ := by
       rw [Int.cast_sum, Finset.sum_div]
-      exact Finset.sum_le_sum fun m hm ↦ coarse_tick_le
-        (zero_lt_one.trans (Finset.mem_Ioc.mp hm).1) (hboxes m hm)
-
+      exact
+        Finset.sum_le_sum fun m hm ↦
+          coarse_tick_le (zero_lt_one.trans (Finset.mem_Ioc.mp hm).1) (hboxes m hm)
 
 private def coarseBlockTicks (j : ℕ) : ℤ :=
   ∑ i ∈ Finset.range 331, coarseTick (2 + (331 * j + i))
 
 private def coarseBlockTarget (j : ℕ) : ℤ :=
   (#[1587009932, 219670962, 118220107, 92197778, 65863270, 53495001, 49507323, 38165759,
-    40527062])[j]?.getD 0
+          40527062])[j]?.getD
+    0
 
 private def coarseBlockBoxes (j : ℕ) : Bool :=
   (List.range 331).all fun i ↦
@@ -518,32 +523,23 @@ private instance (j : Fin 9) : Decidable (CoarseBlockVerified j) := by
   unfold CoarseBlockVerified
   infer_instance
 
-private theorem coarse_block_0 : CoarseBlockVerified 0 := by
-  decide +kernel
+private theorem coarse_block_0 : CoarseBlockVerified 0 := by decide +kernel
 
-private theorem coarse_block_1 : CoarseBlockVerified 1 := by
-  decide +kernel
+private theorem coarse_block_1 : CoarseBlockVerified 1 := by decide +kernel
 
-private theorem coarse_block_2 : CoarseBlockVerified 2 := by
-  decide +kernel
+private theorem coarse_block_2 : CoarseBlockVerified 2 := by decide +kernel
 
-private theorem coarse_block_3 : CoarseBlockVerified 3 := by
-  decide +kernel
+private theorem coarse_block_3 : CoarseBlockVerified 3 := by decide +kernel
 
-private theorem coarse_block_4 : CoarseBlockVerified 4 := by
-  decide +kernel
+private theorem coarse_block_4 : CoarseBlockVerified 4 := by decide +kernel
 
-private theorem coarse_block_5 : CoarseBlockVerified 5 := by
-  decide +kernel
+private theorem coarse_block_5 : CoarseBlockVerified 5 := by decide +kernel
 
-private theorem coarse_block_6 : CoarseBlockVerified 6 := by
-  decide +kernel
+private theorem coarse_block_6 : CoarseBlockVerified 6 := by decide +kernel
 
-private theorem coarse_block_7 : CoarseBlockVerified 7 := by
-  decide +kernel
+private theorem coarse_block_7 : CoarseBlockVerified 7 := by decide +kernel
 
-private theorem coarse_block_8 : CoarseBlockVerified 8 := by
-  decide +kernel
+private theorem coarse_block_8 : CoarseBlockVerified 8 := by decide +kernel
 
 private theorem coarse_blocks_verified (j : Fin 9) : CoarseBlockVerified j := by
   fin_cases j
@@ -585,8 +581,8 @@ private theorem mass_ticks_of_blocks (hblocks : ∀ j : Fin 9, CoarseBlockVerifi
   rw [sum_range_blocks]
   simp only [Nat.mul_comm _ 331]
   change _ ≤ ∑ j ∈ Finset.range 9, coarseBlockTicks j
-  have he : (∑ j ∈ Finset.range 9, coarseBlockTicks j) =
-      ∑ j ∈ Finset.range 9, coarseBlockTarget j := by
+  have he :
+    (∑ j ∈ Finset.range 9, coarseBlockTicks j) = ∑ j ∈ Finset.range 9, coarseBlockTarget j := by
     apply Finset.sum_congr rfl
     intro j hj
     exact (hblocks ⟨j, Finset.mem_range.mp hj⟩).2
@@ -597,8 +593,9 @@ private theorem mass_ticks_of_blocks (hblocks : ∀ j : Fin 9, CoarseBlockVerifi
 The nine kernel checks cover all prime powers up to the exact cutoff 2980,
 using two rational endpoints in each occupied coarse cell. -/
 public theorem finite027_coarse_mass :
-    (22.643 : ℝ) ≤ ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
-      finite027CoarseCorrelation (Real.log m) * finite027SmallWeight m :=
+    (22.643 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
+        finite027CoarseCorrelation (Real.log m) * finite027SmallWeight m :=
   finite027_coarse_mass_of_ticks (mass_boxes_of_blocks coarse_blocks_verified)
     (mass_ticks_of_blocks coarse_blocks_verified)
 

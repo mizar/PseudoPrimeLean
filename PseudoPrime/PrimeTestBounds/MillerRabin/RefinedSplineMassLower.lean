@@ -20,8 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 outward-rounded lower product when both factor endpoints are nonnegative. -/
 private theorem rounded_product_lower_eq {G : ℤ} {r a : Analysis.IntegerInterval}
     (hr₀ : 0 ≤ r.lower) (hr₁ : 0 ≤ r.upper) (ha : a.lower ≤ a.upper) :
-    (Analysis.roundedProduct G r a).lower =
-      min (r.lower * a.lower) (r.upper * a.lower) / G := by
+    (Analysis.roundedProduct G r a).lower = min (r.lower * a.lower) (r.upper * a.lower) / G := by
   unfold Analysis.roundedProduct Analysis.roundInterval
   have hl := mul_le_mul_of_nonneg_left ha hr₀
   have hu := mul_le_mul_of_nonneg_left ha hr₁
@@ -29,29 +28,27 @@ private theorem rounded_product_lower_eq {G : ℤ} {r a : Analysis.IntegerInterv
 
 /-- Even for unordered factors, the outward-rounded product is ordered
 at positive scale because its lower and upper corners bound one corner. -/
-private theorem rounded_product_ordered {G : ℤ} (hG : 0 < G)
-    (r a : Analysis.IntegerInterval) :
+private theorem rounded_product_ordered {G : ℤ} (hG : 0 < G) (r a : Analysis.IntegerInterval) :
     (Analysis.roundedProduct G r a).lower ≤ (Analysis.roundedProduct G r a).upper := by
-  obtain ⟨hl, hu⟩ := Analysis.round_corner (G := G) (x := r.lower * a.lower)
-    (l := min (min (r.lower * a.lower) (r.lower * a.upper))
-      (min (r.upper * a.lower) (r.upper * a.upper)))
-    (u := max (max (r.lower * a.lower) (r.lower * a.upper))
-      (max (r.upper * a.lower) (r.upper * a.upper))) hG
-    ((min_le_left _ _).trans (min_le_left _ _))
-    ((le_max_left _ _).trans (le_max_left _ _))
+  obtain ⟨hl, hu⟩ :=
+    Analysis.round_corner (G := G) (x := r.lower * a.lower) (l :=
+      min (min (r.lower * a.lower) (r.lower * a.upper))
+        (min (r.upper * a.lower) (r.upper * a.upper)))
+      (u :=
+      max (max (r.lower * a.lower) (r.lower * a.upper))
+        (max (r.upper * a.lower) (r.upper * a.upper)))
+      hG ((min_le_left _ _).trans (min_le_left _ _)) ((le_max_left _ _).trans (le_max_left _ _))
   exact (mul_le_mul_iff_of_pos_right hG).mp (hl.trans hu)
 
 /-- Evaluate the lower Horner tick using a single integer accumulator. -/
-private def massLowerBlock (G : ℤ) (r : Analysis.IntegerInterval) (row : ℕ → ℤ)
-    (start len : ℕ) (tick : ℤ) : ℤ :=
-  (List.range' start len).reverse.foldl
-    (fun a j ↦ row j + min (r.lower * a) (r.upper * a) / G) tick
+private def massLowerBlock (G : ℤ) (r : Analysis.IntegerInterval) (row : ℕ → ℤ) (start len : ℕ)
+    (tick : ℤ) : ℤ :=
+  (List.range' start len).reverse.foldl (fun a j ↦ row j + min (r.lower * a) (r.upper * a) / G) tick
 
 /-- A nonnegative geometric interval and ordered rows allow the use of
 only lower endpoints throughout a Horner block. -/
 private theorem mass_lower_block_eq {G : ℤ} (hG : 0 < G) {r : Analysis.IntegerInterval}
-    (hr₀ : 0 ≤ r.lower) (hr₁ : 0 ≤ r.upper)
-    (row : ℕ → Analysis.IntegerInterval) (start len : ℕ)
+    (hr₀ : 0 ≤ r.lower) (hr₁ : 0 ≤ r.upper) (row : ℕ → Analysis.IntegerInterval) (start len : ℕ)
     (hrow : ∀ j, start ≤ j → j < start + len → (row j).lower ≤ (row j).upper)
     (acc : Analysis.IntegerInterval) (hacc : acc.lower ≤ acc.upper) :
     let result := refinedMassBlock G r row start len acc
@@ -61,9 +58,11 @@ private theorem mass_lower_block_eq {G : ℤ} (hG : 0 < G) {r : Analysis.Integer
   | zero =>
     simpa only [refinedMassBlock, massLowerBlock, List.range'_zero, List.reverse_nil,
       List.foldl_nil, and_true] using hacc
-  | succ n ih =>
+  | succ n
+    ih =>
     have htail : ∀ j, start + 1 ≤ j → j < start + 1 + n → (row j).lower ≤ (row j).upper :=
-      fun j hlo hhi ↦ hrow j ((Nat.le_add_right start 1).trans hlo)
+      fun j hlo hhi ↦
+      hrow j ((Nat.le_add_right start 1).trans hlo)
         (by simpa only [Nat.add_assoc, Nat.add_comm 1 n] using hhi)
     obtain ⟨horder, hlower⟩ := ih (start + 1) htail
     have hs := hrow start le_rfl (Nat.lt_add_of_pos_right (Nat.succ_pos n))
@@ -71,15 +70,15 @@ private theorem mass_lower_block_eq {G : ℤ} (hG : 0 < G) {r : Analysis.Integer
       List.foldl_append, List.foldl_cons, List.foldl_nil]
     let product := Analysis.roundedProduct G r (refinedMassBlock G r row (start + 1) n acc)
     change
-      ((row start).add product).lower ≤
-          ((row start).add product).upper ∧
+      ((row start).add product).lower ≤ ((row start).add product).upper ∧
         ((row start).add product).lower =
-          (row start).lower + min
-            (r.lower * massLowerBlock G r (fun j ↦ (row j).lower) (start + 1) n acc.lower)
-            (r.upper * massLowerBlock G r (fun j ↦ (row j).lower) (start + 1) n acc.lower) / G
+          (row start).lower +
+            min (r.lower * massLowerBlock G r (fun j ↦ (row j).lower) (start + 1) n acc.lower)
+                (r.upper * massLowerBlock G r (fun j ↦ (row j).lower) (start + 1) n acc.lower) /
+              G
     refine ⟨add_le_add hs (rounded_product_ordered hG _ _), ?_⟩
-    simp only [product, Analysis.IntegerInterval.add,
-      rounded_product_lower_eq hr₀ hr₁ horder, hlower]
+    simp only [product, Analysis.IntegerInterval.add, rounded_product_lower_eq hr₀ hr₁ horder,
+      hlower]
 
 private theorem scale_ordered {I : Analysis.IntegerInterval} (hI : I.lower ≤ I.upper) (k : ℤ) :
     (I.scale k).lower ≤ (I.scale k).upper := by
@@ -90,16 +89,18 @@ private theorem scale_ordered {I : Analysis.IntegerInterval} (hI : I.lower ≤ I
       mul_le_mul_of_nonpos_left hI (le_of_not_ge hk)
 
 private theorem mass_grid_row_ordered (j : ℕ) :
-    let row := refinedMassRow refinedMassMomentA refinedMassMomentB
-      refinedMassMomentC refinedMassMomentD j
+    let row :=
+      refinedMassRow refinedMassMomentA refinedMassMomentB refinedMassMomentC refinedMassMomentD j
     row.lower ≤ row.upper := by
   unfold refinedMassRow
   rcases refinedSplineTableControls j with ⟨a, b, c, d⟩
-  exact add_le_add (add_le_add (add_le_add
-    (scale_ordered (I := refinedMassMomentA) (by decide_cbv) _)
-    (scale_ordered (I := refinedMassMomentB) (by decide_cbv) _))
-    (scale_ordered (I := refinedMassMomentC) (by decide_cbv) _))
-    (scale_ordered (I := refinedMassMomentD) (by decide_cbv) _)
+  exact
+    add_le_add
+      (add_le_add
+        (add_le_add (scale_ordered (I := refinedMassMomentA) (by decide_cbv) _)
+          (scale_ordered (I := refinedMassMomentB) (by decide_cbv) _))
+        (scale_ordered (I := refinedMassMomentC) (by decide_cbv) _))
+      (scale_ordered (I := refinedMassMomentD) (by decide_cbv) _)
 
 public section
 
@@ -107,8 +108,10 @@ public section
 Horner tick across a consecutive block, beginning with the supplied tick. -/
 def refinedMassLowerGridBlock (start len : ℕ) (tick : ℤ) : ℤ :=
   massLowerBlock refinedMassScale refinedMassRatio
-    (fun j ↦ (refinedMassRow refinedMassMomentA refinedMassMomentB
-      refinedMassMomentC refinedMassMomentD j).lower) start len tick
+    (fun j ↦
+      (refinedMassRow refinedMassMomentA refinedMassMomentB refinedMassMomentC refinedMassMomentD
+          j).lower)
+    start len tick
 
 /-- Incorporate the exponential prefactor into the lower mass tick.
 Its two endpoint products account for either sign of the incoming tick. -/
@@ -125,30 +128,31 @@ theorem refined_mass_lower_grid_append (start m n : ℕ) (tick : ℤ) :
 /-- Compute only the lower endpoint of the concrete mass grid. -/
 theorem refined_mass_lower_grid_eq (start len : ℕ) (acc : Analysis.IntegerInterval)
     (hacc : acc.lower ≤ acc.upper) :
-    (refinedMassGridBlock start len acc).lower =
-      refinedMassLowerGridBlock start len acc.lower :=
+    (refinedMassGridBlock start len acc).lower = refinedMassLowerGridBlock start len acc.lower :=
   (mass_lower_block_eq (by decide_cbv) (by decide_cbv) (by decide_cbv) _ start len
-    (fun j _ _ ↦ mass_grid_row_ordered j) acc hacc).2
+      (fun j _ _ ↦ mass_grid_row_ordered j) acc hacc).2
 
 /-- The complete lower tick, including the exponential prefactor, needs
 only the scalar Horner fold and two nonnegative exponential endpoints. -/
 theorem refined_mass_fixed_lower_scalar :
     refinedMassFixedInterval.lower =
       refinedMassLowerTick (refinedMassLowerGridBlock 0 578560 0) := by
-  have horder : (refinedMassGridBlock 0 578560 ⟨0, 0⟩).lower ≤
-      (refinedMassGridBlock 0 578560 ⟨0, 0⟩).upper :=
+  have horder :
+    (refinedMassGridBlock 0 578560 ⟨0, 0⟩).lower ≤ (refinedMassGridBlock 0 578560 ⟨0, 0⟩).upper :=
     (mass_lower_block_eq (by decide_cbv) (by decide_cbv) (by decide_cbv) _ 0 578560
-      (fun j _ _ ↦ mass_grid_row_ordered j) ⟨0, 0⟩ (by decide)).1
-  rw [refinedMassLowerTick, refinedMassFixedInterval, rounded_product_lower_eq
-    (by decide_cbv : 0 ≤ refinedMassExp.lower) (by decide_cbv : 0 ≤ refinedMassExp.upper) horder,
+        (fun j _ _ ↦ mass_grid_row_ordered j) ⟨0, 0⟩ (by decide)).1
+  rw [refinedMassLowerTick, refinedMassFixedInterval,
+    rounded_product_lower_eq (by decide_cbv : 0 ≤ refinedMassExp.lower)
+      (by decide_cbv : 0 ≤ refinedMassExp.upper) horder,
     refined_mass_lower_grid_eq 0 578560 ⟨0, 0⟩ (by decide)]
 
 /-- Start the remaining scalar Horner evaluation at the lower endpoint of
 the certified final sixteen cells. No upper endpoint needs to be supplied. -/
 theorem refined_mass_fixed_lower_of_prefix :
     refinedMassFixedInterval.lower =
-      refinedMassLowerTick (refinedMassLowerGridBlock 0 578544
-        674134296245088165258395411865804686212051115851926322296991876) := by
+      refinedMassLowerTick
+        (refinedMassLowerGridBlock 0 578544
+          674134296245088165258395411865804686212051115851926322296991876) := by
   rw [refined_mass_fixed_lower_scalar, show (578560 : ℕ) = 578544 + 16 from rfl,
     refined_mass_lower_grid_append, Nat.zero_add]
   have h := refined_mass_lower_grid_eq 578544 16 ⟨0, 0⟩ (by decide)

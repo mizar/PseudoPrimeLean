@@ -29,10 +29,11 @@ von Mangoldt series sums to the logarithmic derivative in the contour kernel. -/
 private theorem reciprocal_line_tsum_kernel {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     {x τ : ℝ} (hτ : 1 < τ) {K : ℝ → ℂ} {H G : ℕ → ℝ → ℂ}
     (hK_def : K = fun y : ℝ ↦ (((τ : ℂ) + y * Complex.I) * ((τ : ℂ) + y * Complex.I - 1))⁻¹)
-    (hH_def : H = fun (n : ℕ) (y : ℝ) ↦
-    (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
-      (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
-      (x : ℂ) ^ ((τ : ℂ) + y * Complex.I - 1))
+    (hH_def :
+      H = fun (n : ℕ) (y : ℝ) ↦
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
+          (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
+          (x : ℂ) ^ ((τ : ℂ) + y * Complex.I - 1))
     (hG_def : G = fun n y ↦ K y * H n y) :
     ∀ y : ℝ, ∑' n : ℕ, G n y = dirichletReciprocalContourKernel x χ ((τ : ℂ) + y * Complex.I) := by
   intro y
@@ -82,14 +83,16 @@ private theorem reciprocal_line_tsum_kernel {N : ℕ} [NeZero N] (χ : Dirichlet
 
 /-- Bound the character-weighted summand on a vertical line using
 the modulus of the complex powers and the character bound by one. -/
-private theorem norm_reciprocal_line_term {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
-    {x τ : ℝ} (hx : 0 < x) {H : ℕ → ℝ → ℂ}
-    (hH_def : H = fun (n : ℕ) (y : ℝ) ↦
-    (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
-      (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
-      (x : ℂ) ^ ((τ : ℂ) + y * Complex.I - 1)) :
-    ∀ n : ℕ, n ≠ 0 → ∀ y : ℝ,
-      ‖H n y‖ ≤ ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) := by
+private theorem norm_reciprocal_line_term {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {x τ : ℝ}
+    (hx : 0 < x) {H : ℕ → ℝ → ℂ}
+    (hH_def :
+      H = fun (n : ℕ) (y : ℝ) ↦
+        (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) *
+          (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
+          (x : ℂ) ^ ((τ : ℂ) + y * Complex.I - 1)) :
+    ∀ n : ℕ,
+      n ≠ 0 →
+        ∀ y : ℝ, ‖H n y‖ ≤ ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) := by
   intro n hn y
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
   have hn_cpow : ‖(n : ℂ) ^ (-((τ : ℂ) + (y : ℂ) * Complex.I))‖ = (n : ℝ) ^ (-τ) := by

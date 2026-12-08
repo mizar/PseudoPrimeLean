@@ -18,10 +18,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Under RH, an odd modulus with a sufficiently large prime-power divisor has
 an MR-rejecting prime below `(1057 / 2500) * log n ^ 2`.
 The generic variable-radius divisor bound supplies this repeated-factor case. -/
-theorem primePow_witness_04228 {n p a : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hp2 : p ≠ 2) (ha : 2 ≤ a) (hdiv : p ^ a ∣ n) (hRH : RiemannHypothesis)
-    (hL : (80000 : ℝ) ≤ Real.log n) (hlower : Real.log n / 3 ≤ Real.log (p ^ a : ℕ))
-    (hupper : Real.log (p ^ a : ℕ) ≤ Real.log n) :
+theorem primePow_witness_04228 {n p a : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hp2 : p ≠ 2)
+    (ha : 2 ≤ a) (hdiv : p ^ a ∣ n) (hRH : RiemannHypothesis) (hL : (80000 : ℝ) ≤ Real.log n)
+    (hlower : Real.log n / 3 ≤ Real.log (p ^ a : ℕ)) (hupper : Real.log (p ^ a : ℕ) ≤ Real.log n) :
     ∃ r : ℕ,
       r.Prime ∧
         (r : ℝ) ≤ (1057 / 2500 : ℝ) * (Real.log n) ^ 2 ∧
@@ -60,9 +59,6 @@ theorem squarePrime_witness_04228 {n p q : ℕ} (hn : 1 < n) (ho : Odd n) (hp : 
   · have hlower : Real.log n / 3 ≤ Real.log (p ^ 2 : ℕ) := by
       have hqsmall := le_of_not_gt hqLarge
       linarith only [hlog, hqsmall, hL]
-    exact
-      primePow_witness_04228 hn ho hp hp2 (by norm_num only : 2 ≤ 2) hdiv hRH hL hlower hupper
-
-
+    exact primePow_witness_04228 hn ho hp hp2 (by norm_num only : 2 ≤ 2) hdiv hRH hL hlower hupper
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

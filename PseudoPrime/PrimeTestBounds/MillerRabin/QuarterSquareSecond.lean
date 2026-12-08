@@ -24,8 +24,7 @@ set_option maxHeartbeats 800000 in
 /-- A prime-square divisor with base at most 390 gives a prime rejecting
 witness through 23. -/
 theorem square_witness_23_le390 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hdiv : p ^ 2 ∣ n) (hp390 : p ≤ 390) :
-    HasRejectingPrime n 23 := by
+    (hdiv : p ^ 2 ∣ n) (hp390 : p ≤ 390) : HasRejectingPrime n 23 := by
   have hpn : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hdiv
   have hp2 : p ≠ 2 := ho.ne_two_of_dvd_nat hpn
   by_cases hpSmall : p ≤ 23

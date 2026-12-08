@@ -2398,11 +2398,11 @@ theorem mellinWeightTwo_vonMangoldt_tsum_eq {x : ℝ} (hx : 0 < x) {τ : ℝ} (h
 
 /-- The modulus of the Dirichlet summand is constant on a vertical line.
 Positive bases reduce each complex power to a real power of the base. -/
-private theorem norm_vonMangoldt_reciprocal_term {x τ : ℝ} (hx : 0 < x) {n : ℕ}
-    (hn : n ≠ 0) (y : ℝ) :
+private theorem norm_vonMangoldt_reciprocal_term {x τ : ℝ} (hx : 0 < x) {n : ℕ} (hn : n ≠ 0)
+    (y : ℝ) :
     ‖(ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-((τ : ℂ) + y * Complex.I)) *
-      (x : ℂ) ^ ((τ : ℂ) + y * Complex.I - 1)‖ =
-        ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) := by
+          (x : ℂ) ^ ((τ : ℂ) + y * Complex.I - 1)‖ =
+      ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) := by
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
   have hn_cpow : ‖(n : ℂ) ^ (-((τ : ℂ) + (y : ℂ) * Complex.I))‖ = (n : ℝ) ^ (-τ) := by
     rw [show ((n : ℂ)) = ((n : ℝ) : ℂ) from (Complex.ofReal_natCast n).symm,
@@ -2454,7 +2454,7 @@ theorem mellinWeightOne_vonMangoldt_div_tsum_eq {x : ℝ} (hx : 0 < x) {τ : ℝ
     hH_def
   set G : ℕ → ℝ → ℂ := fun n y ↦ K y * H n y with hG_def
   have hnormH (n : ℕ) (hn : n ≠ 0) (y : ℝ) :
-      ‖H n y‖ = ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) :=
+    ‖H n y‖ = ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-τ) * x ^ (τ - 1) :=
     norm_vonMangoldt_reciprocal_term hx hn y
   -- (1) term-by-term Mellin inversion
   have hterm_raw :

@@ -19,11 +19,14 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The cubic numerator at grid index `i` with four already selected knots. -/
 private def refinedLocalNum (k : ℕ) (a b c d : ℤ) (i : ℕ) : ℤ :=
   let t : ℤ := 2 * (i : ℤ) - 1 - 256 * (k : ℤ)
-  1000 * (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
-    3 * c * t * (t - 256) * (t - 768) + d * t * (t - 256) * (t - 512))
+  1000 *
+    (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
+        3 * c * t * (t - 256) * (t - 768) +
+      d * t * (t - 256) * (t - 512))
 
 /-- Round a piece-local cubic numerator at the common positive denominator. -/
-private def refinedLocalRound (x : ℤ) : ℤ := refinedRoundQuotient x (6 * 256 ^ 3)
+private def refinedLocalRound (x : ℤ) : ℤ :=
+  refinedRoundQuotient x (6 * 256 ^ 3)
 
 /-- Evaluate a rounded sample with its four knots already supplied. -/
 private def refinedLocalHeight (k : ℕ) (a b c d : ℤ) (i : ℕ) : ℤ :=
@@ -34,13 +37,16 @@ the cubic part of the grid. -/
 private theorem refined_local_height_eq {i k : ℕ} (h₀ : 0 < i) (h₁ : i ≤ 66560)
     (hk : refinedCubicPieceIndex i = k) :
     refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-      (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0) i = refinedSplineSample i := by
+        (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0) i =
+      refinedSplineSample i := by
   have hlast : ¬289280 ≤ i := not_le.mpr (h₁.trans_lt (by decide))
   simp only [refinedSplineSample, h₀.ne', hlast, or_self, ite_false, h₁, ite_true,
     refinedCubicSample, refinedCubicNumerator]
-  change _ = (let r := refinedCubicPieceIndex i
+  change
+    _ =
+      (let r := refinedCubicPieceIndex i
     refinedLocalHeight r (refinedKnots[r]?.getD 0) (refinedKnots[r + 1]?.getD 0)
-      (refinedKnots[r + 2]?.getD 0) (refinedKnots[r + 3]?.getD 0) i)
+        (refinedKnots[r + 2]?.getD 0) (refinedKnots[r + 3]?.getD 0) i)
   rw [hk]
 
 /-- The selected piece index is monotone, so equality at the endpoints
@@ -48,19 +54,20 @@ certifies that the whole block uses the same four knots. -/
 private theorem refined_cubic_index_monotone : Monotone refinedCubicPieceIndex := by
   intro i j h
   unfold refinedCubicPieceIndex
-  exact min_le_min (Nat.sub_le_sub_right
-    (Nat.div_le_div_right (Nat.add_le_add_right h _)) _) le_rfl
+  exact min_le_min (Nat.sub_le_sub_right (Nat.div_le_div_right (Nat.add_le_add_right h _)) _) le_rfl
 
 /-- Compute the energy of a consecutive block in one cubic piece. Supply
 the next height separately because the following sample may change pieces. -/
 def refinedCubicEnergy (k start len : ℕ) (next : ℤ) : ℤ :=
-  let f := refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-    (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
-  ((List.range len).map (fun j ↦
-    let i := start + j
-    let a := f i
-    let b := if j + 1 = len then next else f (i + 1)
-    2 * a ^ 2 + a * b)).sum
+  let f :=
+    refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
+      (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
+  ((List.range len).map
+      (fun j ↦
+        let i := start + j
+        let a := f i
+        let b := if j + 1 = len then next else f (i + 1)
+        2 * a ^ 2 + a * b)).sum
 
 /-- Each list sum over a range is the corresponding finite sum. -/
 private theorem integer_sum_map_range (f : ℕ → ℤ) (n : ℕ) :
@@ -69,22 +76,23 @@ private theorem integer_sum_map_range (f : ℕ → ℤ) (n : ℕ) :
 
 /-- The computed block gives the exact contribution to the adjacent
 sample energy when its endpoints lie in the same cubic piece. -/
-theorem refined_cubic_energy_eq {k start len : ℕ} (h₀ : 0 < start)
-    (h₁ : start + len - 1 ≤ 66560) (hl : refinedCubicPieceIndex start = k)
-    (hr : refinedCubicPieceIndex (start + len - 1) = k) :
+theorem refined_cubic_energy_eq {k start len : ℕ} (h₀ : 0 < start) (h₁ : start + len - 1 ≤ 66560)
+    (hl : refinedCubicPieceIndex start = k) (hr : refinedCubicPieceIndex (start + len - 1) = k) :
     refinedCubicEnergy k start len (refinedSplineSample (start + len)) =
-      ∑ j ∈ Finset.range len, (2 * refinedSplineSample (start + j) ^ 2 +
-        refinedSplineSample (start + j) * refinedSplineSample (start + j + 1)) := by
+      ∑ j ∈ Finset.range len,
+        (2 * refinedSplineSample (start + j) ^ 2 +
+          refinedSplineSample (start + j) * refinedSplineSample (start + j + 1)) := by
   unfold refinedCubicEnergy
   rw [integer_sum_map_range]
   have hval (j : ℕ) (hj : j < len) :
-      refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
+    refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
         (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0) (start + j) =
       refinedSplineSample (start + j) := by
     have hm : start + j ≤ start + len - 1 :=
-      Nat.le_sub_of_add_le (by
-        rw [Nat.add_assoc]
-        exact Nat.add_le_add_left (Nat.succ_le_of_lt hj) _)
+      Nat.le_sub_of_add_le
+        (by
+          rw [Nat.add_assoc]
+          exact Nat.add_le_add_left (Nat.succ_le_of_lt hj) _)
     apply refined_local_height_eq (h₀.trans_le (Nat.le_add_right _ _)) (hm.trans h₁)
     apply le_antisymm
     · exact (refined_cubic_index_monotone hm).trans_eq hr
@@ -112,8 +120,9 @@ private def refinedDiffEnergy (next : ℤ) : ℕ → ℤ → ℤ → ℤ → ℤ
 /-- An integer cubic has zero fourth forward difference, so its
 sequence can be started from four exact numerator evaluations. -/
 def refinedCubicEnergyDiff (k start len : ℕ) (next : ℤ) : ℤ :=
-  let P := refinedLocalNum k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-    (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
+  let P :=
+    refinedLocalNum k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
+      (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
   let a := P start
   let b := P (start + 1)
   let c := P (start + 2)
@@ -131,8 +140,10 @@ private theorem refined_local_num_diff (k : ℕ) (a b c d : ℤ) (i : ℕ) :
 /-- The forward-difference state computes the exact sum over the same
 rounded heights as the direct evaluation. -/
 private theorem refined_diff_energy_eq (P : ℕ → ℤ)
-    (hP : ∀ i, P (i + 4) - 3 * P (i + 3) + 3 * P (i + 2) - P (i + 1) =
-      P (i + 3) - 3 * P (i + 2) + 3 * P (i + 1) - P i)
+    (hP :
+      ∀ i,
+        P (i + 4) - 3 * P (i + 3) + 3 * P (i + 2) - P (i + 1) =
+          P (i + 3) - 3 * P (i + 2) + 3 * P (i + 1) - P i)
     (start len : ℕ) (next : ℤ) :
     refinedDiffEnergy next len (P start) (P (start + 1) - P start)
         (P (start + 2) - 2 * P (start + 1) + P start)
@@ -146,13 +157,16 @@ private theorem refined_diff_energy_eq (P : ℕ → ℤ)
   | succ n ih =>
     rw [refinedDiffEnergy, Finset.sum_range_succ']
     have h₀ : P start + (P (start + 1) - P start) = P (start + 1) := by ring
-    have h₁ : P (start + 1) - P start + (P (start + 2) - 2 * P (start + 1) + P start) =
-        P (start + 2) - P (start + 1) := by ring
-    have h₂ : (P (start + 2) - 2 * P (start + 1) + P start) +
-        (P (start + 3) - 3 * P (start + 2) + 3 * P (start + 1) - P start) =
-        P (start + 3) - 2 * P (start + 2) + P (start + 1) := by ring
-    simp only [h₀, h₁, h₂, Nat.zero_add, Nat.add_zero, Nat.succ_inj,
-      eq_comm (a := n) (b := 0)]
+    have h₁ :
+      P (start + 1) - P start + (P (start + 2) - 2 * P (start + 1) + P start) =
+        P (start + 2) - P (start + 1) := by
+      ring
+    have h₂ :
+      (P (start + 2) - 2 * P (start + 1) + P start) +
+          (P (start + 3) - 3 * P (start + 2) + 3 * P (start + 1) - P start) =
+        P (start + 3) - 2 * P (start + 2) + P (start + 1) := by
+      ring
+    simp only [h₀, h₁, h₂, Nat.zero_add, Nat.add_zero, Nat.succ_inj, eq_comm (a := n) (b := 0)]
     rw [← hP start]
     have h := ih (start + 1)
     simp only [Nat.add_assoc, Nat.reduceAdd] at h

@@ -282,8 +282,7 @@ def localOrderSignature (p a : ℕ) : Option ℕ :=
 /-- At an odd prime not dividing the base, the computed signature is the
 two-adic valuation of the multiplicative order. The valuation is an admissible
 stage and every earlier stage is excluded by divisibility of the order. -/
-theorem localOrderSignature_eq {p a : ℕ} [Fact p.Prime] (ho : Odd p)
-    (ha : (a : ZMod p) ≠ 0) :
+theorem localOrderSignature_eq {p a : ℕ} [Fact p.Prime] (ho : Odd p) (ha : (a : ZMod p) ≠ 0) :
     localOrderSignature p a = some (padicValNat 2 (orderOf (a : ZMod p))) := by
   have hp : p.Prime := Fact.out
   obtain ⟨_, hd, hdecomp⟩ := odd_sub_canonical_decomp hp.one_lt ho

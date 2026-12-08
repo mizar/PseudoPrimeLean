@@ -17,13 +17,12 @@ namespace PseudoPrime.AnalyticNumberTheory.RectangleGeometry
 /-- On a closed vertical strip, quadratic decay and integrable vertical
 lines allow the horizontal edges of the Cauchy rectangles to tend to zero. -/
 theorem vertical_integral_eq_of_closed_strip {f : ℂ → ℂ} {l u : ℝ}
-    (hf : ∀ s : ℂ, s.re ∈ Set.Icc l u → DifferentiableAt ℂ f s) {c d C : ℝ}
-    (hc : c ∈ Set.Icc l u) (hd : d ∈ Set.Icc l u) (hC : 0 ≤ C)
+    (hf : ∀ s : ℂ, s.re ∈ Set.Icc l u → DifferentiableAt ℂ f s) {c d C : ℝ} (hc : c ∈ Set.Icc l u)
+    (hd : d ∈ Set.Icc l u) (hC : 0 ≤ C)
     (hb : ∀ s : ℂ, s.re ∈ Set.Icc l u → ‖f s‖ ≤ C / (1 + ‖s‖ ^ 2))
     (hi :
       ∀ x : ℝ,
-        x ∈ Set.Icc l u →
-          MeasureTheory.Integrable (fun t : ℝ ↦ f ((x : ℂ) + t * Complex.I))) :
+        x ∈ Set.Icc l u → MeasureTheory.Integrable (fun t : ℝ ↦ f ((x : ℂ) + t * Complex.I))) :
     (∫ t : ℝ, f ((c : ℂ) + t * Complex.I)) = ∫ t : ℝ, f ((d : ℂ) + t * Complex.I) := by
   have hhor (e : ℝ) (he : e = 1 ∨ e = -1) :
     Filter.Tendsto (fun n : ℕ ↦ ∫ x in c..d, f ((x : ℂ) + (e * n : ℝ) * Complex.I)) Filter.atTop

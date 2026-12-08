@@ -18,7 +18,8 @@ public section
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- One half-open cell of width `h` and height `c` starting at `a`. -/
-@[expose] noncomputable def splineBox (h a c : ℝ) (v : ℝ) : ℝ :=
+@[expose]
+noncomputable def splineBox (h a c : ℝ) (v : ℝ) : ℝ :=
   (Set.Ico a (a + h)).indicator (fun _ ↦ c) v
 
 /-- The product of a cell and a reflected cell is constant on their intersection. -/

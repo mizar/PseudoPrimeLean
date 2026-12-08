@@ -14,13 +14,13 @@ public import Mathlib.Algebra.Polynomial.Eval.Degree
 /-! # Extract convolution coefficients from packed natural numbers -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- If each digit is below the base, division and remainder recover a
 particular digit of the packed integer. -/
-theorem packed_nat_digit {b : ℕ} (hb : 0 < b) (xs : List ℕ)
-    (hxs : ∀ v ∈ xs, v < b) {i : ℕ} (hi : i < xs.length) :
-    Nat.ofDigits b xs / b ^ i % b = xs[i] := by
+theorem packed_nat_digit {b : ℕ} (hb : 0 < b) (xs : List ℕ) (hxs : ∀ v ∈ xs, v < b) {i : ℕ}
+    (hi : i < xs.length) : Nat.ofDigits b xs / b ^ i % b = xs[i] := by
   rw [Nat.ofDigits_div_pow_eq_ofDigits_drop i hb xs hxs]
   rw [List.drop_eq_getElem_cons hi, Nat.ofDigits_cons]
   rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hxs _ (List.getElem_mem hi))]
@@ -47,9 +47,8 @@ theorem packed_ofFn_eval (b : ℕ) {n : ℕ} (f : Fin n → ℕ) :
 
 /-- When the full product fits in the supplied digits, integer multiplication
 followed by extraction gives a coefficient of the polynomial product. -/
-theorem packed_poly_mul_coeff {b m i : ℕ} (hb : 0 < b)
-    (p q : Polynomial ℕ) (hm : (p * q).natDegree < m)
-    (hc : ∀ j < m, (p * q).coeff j < b) (hi : i < m) :
+theorem packed_poly_mul_coeff {b m i : ℕ} (hb : 0 < b) (p q : Polynomial ℕ)
+    (hm : (p * q).natDegree < m) (hc : ∀ j < m, (p * q).coeff j < b) (hi : i < m) :
     (p.eval b * q.eval b) / b ^ i % b = (p * q).coeff i := by
   let f : Fin m → ℕ := fun j ↦ (p * q).coeff j
   have hp : Polynomial.ofFn m f = p * q := by
@@ -63,14 +62,13 @@ theorem packed_poly_mul_coeff {b m i : ℕ} (hb : 0 < b)
     rw [List.mem_ofFn] at hv
     obtain ⟨j, rfl⟩ := hv
     exact hc j j.isLt
-  have h := packed_nat_digit hb (List.ofFn f) hdigits
-    (i := i) (by simpa only [List.length_ofFn] using hi)
+  have h :=
+    packed_nat_digit hb (List.ofFn f) hdigits (i := i) (by simpa only [List.length_ofFn] using hi)
   rwa [packed_ofFn_eval, hp, Polynomial.eval_mul, List.getElem_ofFn] at h
 
 /-- Extraction from the product of two packed vectors recovers the usual
 sum over pairs of indices adding to the requested index. -/
-theorem packed_vector_mul_conv {b m i n r : ℕ} (hb : 0 < b)
-    (f : Fin n → ℕ) (g : Fin r → ℕ)
+theorem packed_vector_mul_conv {b m i n r : ℕ} (hb : 0 < b) (f : Fin n → ℕ) (g : Fin r → ℕ)
     (hm : (Polynomial.ofFn n f * Polynomial.ofFn r g).natDegree < m)
     (hc : ∀ j < m, (Polynomial.ofFn n f * Polynomial.ofFn r g).coeff j < b) (hi : i < m) :
     (Nat.ofDigits b (List.ofFn f) * Nat.ofDigits b (List.ofFn g)) / b ^ i % b =

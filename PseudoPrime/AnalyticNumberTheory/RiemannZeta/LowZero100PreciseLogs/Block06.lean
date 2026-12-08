@@ -20,8 +20,8 @@ This block is reused at all low-zero endpoints. -/
 theorem endpoint_precise_log_block06 :
     ∀ n : Fin 16, endpointPreciseLogCheck (n.val + 97) = true := by
   intro n
-  exact endpoint_precise_log_uniform
-    ((by decide : 1 ≤ 97).trans (Nat.le_add_left 97 n.val))
-    ((Nat.add_le_add_right (Nat.le_of_lt_succ n.isLt) 97).trans (by decide))
+  exact
+    endpoint_precise_log_uniform ((by decide : 1 ≤ 97).trans (Nat.le_add_left 97 n.val))
+      ((Nat.add_le_add_right (Nat.le_of_lt_succ n.isLt) 97).trans (by decide))
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

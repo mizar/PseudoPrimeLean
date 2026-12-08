@@ -89,213 +89,250 @@ private def signed632Cursor12 : AnalyticNumberTheory.Cert.Chebyshev.Joint.Edge :
 /-- Check the signed floors in chunk 1 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_0 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor1)) 256 signedStart632 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor1)) 256 signedStart632 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 2 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_1 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor2)) 256 signed632Cursor1 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor2)) 256 signed632Cursor1 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 3 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_2 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor3)) 256 signed632Cursor2 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor3)) 256 signed632Cursor2 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 4 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_3 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor4)) 256 signed632Cursor3 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor4)) 256 signed632Cursor3 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 5 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_4 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor5)) 256 signed632Cursor4 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor5)) 256 signed632Cursor4 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 6 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_5 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor6)) 256 signed632Cursor5 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor6)) 256 signed632Cursor5 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 7 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_6 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor7)) 256 signed632Cursor6 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor7)) 256 signed632Cursor6 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 8 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_7 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor8)) 256 signed632Cursor7 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor8)) 256 signed632Cursor7 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 9 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_8 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor9)) 256 signed632Cursor8 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor9)) 256 signed632Cursor8 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 10 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_9 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor10)) 256 signed632Cursor9 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor10)) 256 signed632Cursor9 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 11 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_10 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor11)) 256 signed632Cursor10 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor11)) 256 signed632Cursor10 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 12 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_11 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalkEnd
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-      (fun s ↦ decide (s = signed632Cursor12)) 256 signed632Cursor11 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
+        (fun s ↦ decide (s = signed632Cursor12)) 256 signed632Cursor11 =
+      true := by
   decide +kernel
 
 /-- Check the signed floors in chunk 13 and its supplied next cursor, if any. -/
 private theorem signed632_chunk_12 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 246 signed632Cursor12 = true := by
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 246
+        signed632Cursor12 =
+      true := by
   decide +kernel
 
 /-- Join the checked signed chunks from checkpoint 11. -/
 private theorem signed632_from_11 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 502 signed632Cursor11 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor11) (t := signed632Cursor12) (m := 256) (n := 246)
-    signed632_chunk_11 signed632_chunk_12
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 502
+        signed632Cursor11 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor11) (t := signed632Cursor12) (m := 256) (n := 246) signed632_chunk_11
+      signed632_chunk_12
 
 /-- Join the checked signed chunks from checkpoint 10. -/
 private theorem signed632_from_10 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 758 signed632Cursor10 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor10) (t := signed632Cursor11) (m := 256) (n := 502)
-    signed632_chunk_10 signed632_from_11
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 758
+        signed632Cursor10 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor10) (t := signed632Cursor11) (m := 256) (n := 502) signed632_chunk_10
+      signed632_from_11
 
 /-- Join the checked signed chunks from checkpoint 9. -/
 private theorem signed632_from_9 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 1014 signed632Cursor9 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor9) (t := signed632Cursor10) (m := 256) (n := 758)
-    signed632_chunk_9 signed632_from_10
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 1014
+        signed632Cursor9 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor9) (t := signed632Cursor10) (m := 256) (n := 758) signed632_chunk_9
+      signed632_from_10
 
 /-- Join the checked signed chunks from checkpoint 8. -/
 private theorem signed632_from_8 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 1270 signed632Cursor8 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor8) (t := signed632Cursor9) (m := 256) (n := 1014)
-    signed632_chunk_8 signed632_from_9
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 1270
+        signed632Cursor8 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor8) (t := signed632Cursor9) (m := 256) (n := 1014) signed632_chunk_8
+      signed632_from_9
 
 /-- Join the checked signed chunks from checkpoint 7. -/
 private theorem signed632_from_7 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 1526 signed632Cursor7 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor7) (t := signed632Cursor8) (m := 256) (n := 1270)
-    signed632_chunk_7 signed632_from_8
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 1526
+        signed632Cursor7 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor7) (t := signed632Cursor8) (m := 256) (n := 1270) signed632_chunk_7
+      signed632_from_8
 
 /-- Join the checked signed chunks from checkpoint 6. -/
 private theorem signed632_from_6 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 1782 signed632Cursor6 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor6) (t := signed632Cursor7) (m := 256) (n := 1526)
-    signed632_chunk_6 signed632_from_7
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 1782
+        signed632Cursor6 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor6) (t := signed632Cursor7) (m := 256) (n := 1526) signed632_chunk_6
+      signed632_from_7
 
 /-- Join the checked signed chunks from checkpoint 5. -/
 private theorem signed632_from_5 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 2038 signed632Cursor5 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor5) (t := signed632Cursor6) (m := 256) (n := 1782)
-    signed632_chunk_5 signed632_from_6
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 2038
+        signed632Cursor5 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor5) (t := signed632Cursor6) (m := 256) (n := 1782) signed632_chunk_5
+      signed632_from_6
 
 /-- Join the checked signed chunks from checkpoint 4. -/
 private theorem signed632_from_4 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 2294 signed632Cursor4 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor4) (t := signed632Cursor5) (m := 256) (n := 2038)
-    signed632_chunk_4 signed632_from_5
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 2294
+        signed632Cursor4 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor4) (t := signed632Cursor5) (m := 256) (n := 2038) signed632_chunk_4
+      signed632_from_5
 
 /-- Join the checked signed chunks from checkpoint 3. -/
 private theorem signed632_from_3 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 2550 signed632Cursor3 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor3) (t := signed632Cursor4) (m := 256) (n := 2294)
-    signed632_chunk_3 signed632_from_4
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 2550
+        signed632Cursor3 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor3) (t := signed632Cursor4) (m := 256) (n := 2294) signed632_chunk_3
+      signed632_from_4
 
 /-- Join the checked signed chunks from checkpoint 2. -/
 private theorem signed632_from_2 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 2806 signed632Cursor2 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor2) (t := signed632Cursor3) (m := 256) (n := 2550)
-    signed632_chunk_2 signed632_from_3
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 2806
+        signed632Cursor2 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor2) (t := signed632Cursor3) (m := 256) (n := 2550) signed632_chunk_2
+      signed632_from_3
 
 /-- Join the checked signed chunks from checkpoint 1. -/
 private theorem signed632_from_1 :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 3062 signed632Cursor1 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signed632Cursor1) (t := signed632Cursor2) (m := 256) (n := 2806)
-    signed632_chunk_1 signed632_from_2
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 3062
+        signed632Cursor1 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signed632Cursor1) (t := signed632Cursor2) (m := 256) (n := 2806) signed632_chunk_1
+      signed632_from_2
 
 /-- One calculation certifies the five signed bounds with a shared running sum. -/
 private theorem signed632_check :
     AnalyticNumberTheory.Cert.Chebyshev.Joint.signedWalk
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857)
-      signedTicks632 3318 signedStart632 = true := by
-  exact AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632
-    (s := signedStart632) (t := signed632Cursor1) (m := 256) (n := 3062)
-    signed632_chunk_0 signed632_from_1
+        (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 3318
+        signedStart632 =
+      true := by
+  exact
+    AnalyticNumberTheory.Cert.Chebyshev.Joint.signed_walk_join_end
+      (AnalyticNumberTheory.Cert.Chebyshev.Joint.gcdStep 96539 99857) signedTicks632 (s :=
+      signedStart632) (t := signed632Cursor1) (m := 256) (n := 3062) signed632_chunk_0
+      signed632_from_1
 
 /-- The existing joint estimates supply the initial certified scalar state. -/
 private theorem signed632_start_valid :

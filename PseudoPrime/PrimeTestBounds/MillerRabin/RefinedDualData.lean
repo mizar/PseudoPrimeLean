@@ -24,59 +24,51 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The runs in Appendix B of `MR_GRH_Gap_Closure_and_Smaller_Tails_20261205.md`.
 Each pair gives a run length and an integer numerator with denominator three billion. -/
-private def dualLevelRuns : List (ℕ × ℤ) := [
-  (35, -1000000000), (1, 571495891), (5, 3000000000), (1, 842241443), (8, -1000000000),
-  (1, -639171600), (1, 3000000000), (1, 1014245392), (5, -1000000000), (1, 881944208),
-  (1, 1892940650), (1, 473420180), (1, -489470233), (1, -561982495), (1, -482186689),
-  (1, -105584670), (1, 15525721), (1, 324411633), (1, 379080712), (1, 252844131),
-  (1, 324994454), (1, 181935192), (1, -9973258), (1, -90951266), (1, -60628299),
-  (1, 80414497), (1, 139158156), (1, 193939857), (1, 122780875), (1, -51784845),
-  (1, -185179128), (1, -270094992), (1, -288815500), (1, -178799674), (1, -6642358),
-  (1, 50210953), (1, 29251704), (1, 48775078), (1, 33585328), (1, -1523024),
-  (1, -39305232), (1, -48425271), (1, -27608063), (1, 13736476), (1, 26274282),
-  (1, 50422292), (1, 67940627), (1, 14137611), (1, 7699187), (1, -7790844),
-  (1, -1739533), (1, -9992302), (1, 49521785), (1, 12402648), (1, 32777795),
-  (1, 11693586), (1, -14763538), (1, -12918324), (1, -10534612), (1, 9862599),
-  (1, 5016440), (1, -6529637), (1, 1058369), (1, -18816680), (1, -22524456),
-  (1, -22242603), (1, -13146889), (1, -4432550), (1, 4249223), (1, 2548084),
-  (1, -5577430), (1, -2173296), (1, 747989), (1, -444276), (1, 1801817),
-  (1, 7998486), (1, 11825211), (1, 6214463), (1, 2188701), (1, 3091029),
-  (1, 572008), (1, -2905282), (1, -2343767), (1, 1329620), (1, 5723052),
-  (1, 6094989), (1, 1945184), (1, -177381), (1, -2642325), (1, -3473361),
-  (1, -3878038), (1, -2262867), (1, 241728), (1, 1918891), (1, 558573),
-  (1, -804044), (1, -1462871), (1, -2549135), (1, -3620216), (1, -2069738),
-  (1, 429155), (1, 1446991), (1, 245970), (1, 21423), (1, 1300377),
-  (1, 1726517), (1, -756375), (1, -1848750), (1, -117433), (1, 1756252),
-  (1, 2544750), (1, 1975855), (1, 173377), (1, -585996), (1, -651596),
-  (1, -1476991), (1, -462433), (1, 1848161), (1, 2133589), (1, -1106784),
-  (1, -3098484), (1, 1090084), (1, 2055125), (1, -1640199), (1, -1535710),
-  (1, -248889), (1, 907790), (1, -277367), (1, 1180509), (1, -779438),
-  (1, -348668), (1, 360528), (1, -1950790), (1, -1042205), (1, 1193800),
-  (1, 4346393), (1, 1073381), (1, -7911027), (1, 4604596), (1, -1517850),
-  (1, 679504), (1, 710205), (1, 231438), (1, -682985), (1, 1110055),
-  (1, 68847), (1, -499876), (1, -205362), (1, -1322058), (1, 225589),
-  (1, 1187812), (1, 799028), (1, -588680), (1, -381242), (1, -292882),
-  (1, 601078), (1, -273054), (1, -1832443), (1, 60487), (1, 2529621),
-  (1, 617159), (1, -1924054), (1, -789344), (1, 1624740), (1, 641942),
-  (1, -669179), (1, -2452383), (1, -692380), (1, 2554065), (1, 3452490),
-  (1, -649888), (1, -4458200), (1, -137405), (1, 1776794), (1, -1061636),
-  (1, 2640445), (1, 373864), (1, -692238), (1, -5219479), (1, 1237132),
-  (1, 7677145), (1, 121114), (1, -7326024), (1, -1467796), (1, -219156),
-  (1, 5098515), (1, 3908427), (1, 5929271), (1, -29954497), (1, 26319780),
-  (1, -7237483)
-]
+private def dualLevelRuns : List (ℕ × ℤ) :=
+  [(35, -1000000000), (1, 571495891), (5, 3000000000), (1, 842241443), (8, -1000000000),
+    (1, -639171600), (1, 3000000000), (1, 1014245392), (5, -1000000000), (1, 881944208),
+    (1, 1892940650), (1, 473420180), (1, -489470233), (1, -561982495), (1, -482186689),
+    (1, -105584670), (1, 15525721), (1, 324411633), (1, 379080712), (1, 252844131), (1, 324994454),
+    (1, 181935192), (1, -9973258), (1, -90951266), (1, -60628299), (1, 80414497), (1, 139158156),
+    (1, 193939857), (1, 122780875), (1, -51784845), (1, -185179128), (1, -270094992),
+    (1, -288815500), (1, -178799674), (1, -6642358), (1, 50210953), (1, 29251704), (1, 48775078),
+    (1, 33585328), (1, -1523024), (1, -39305232), (1, -48425271), (1, -27608063), (1, 13736476),
+    (1, 26274282), (1, 50422292), (1, 67940627), (1, 14137611), (1, 7699187), (1, -7790844),
+    (1, -1739533), (1, -9992302), (1, 49521785), (1, 12402648), (1, 32777795), (1, 11693586),
+    (1, -14763538), (1, -12918324), (1, -10534612), (1, 9862599), (1, 5016440), (1, -6529637),
+    (1, 1058369), (1, -18816680), (1, -22524456), (1, -22242603), (1, -13146889), (1, -4432550),
+    (1, 4249223), (1, 2548084), (1, -5577430), (1, -2173296), (1, 747989), (1, -444276),
+    (1, 1801817), (1, 7998486), (1, 11825211), (1, 6214463), (1, 2188701), (1, 3091029),
+    (1, 572008), (1, -2905282), (1, -2343767), (1, 1329620), (1, 5723052), (1, 6094989),
+    (1, 1945184), (1, -177381), (1, -2642325), (1, -3473361), (1, -3878038), (1, -2262867),
+    (1, 241728), (1, 1918891), (1, 558573), (1, -804044), (1, -1462871), (1, -2549135),
+    (1, -3620216), (1, -2069738), (1, 429155), (1, 1446991), (1, 245970), (1, 21423), (1, 1300377),
+    (1, 1726517), (1, -756375), (1, -1848750), (1, -117433), (1, 1756252), (1, 2544750),
+    (1, 1975855), (1, 173377), (1, -585996), (1, -651596), (1, -1476991), (1, -462433),
+    (1, 1848161), (1, 2133589), (1, -1106784), (1, -3098484), (1, 1090084), (1, 2055125),
+    (1, -1640199), (1, -1535710), (1, -248889), (1, 907790), (1, -277367), (1, 1180509),
+    (1, -779438), (1, -348668), (1, 360528), (1, -1950790), (1, -1042205), (1, 1193800),
+    (1, 4346393), (1, 1073381), (1, -7911027), (1, 4604596), (1, -1517850), (1, 679504),
+    (1, 710205), (1, 231438), (1, -682985), (1, 1110055), (1, 68847), (1, -499876), (1, -205362),
+    (1, -1322058), (1, 225589), (1, 1187812), (1, 799028), (1, -588680), (1, -381242), (1, -292882),
+    (1, 601078), (1, -273054), (1, -1832443), (1, 60487), (1, 2529621), (1, 617159), (1, -1924054),
+    (1, -789344), (1, 1624740), (1, 641942), (1, -669179), (1, -2452383), (1, -692380),
+    (1, 2554065), (1, 3452490), (1, -649888), (1, -4458200), (1, -137405), (1, 1776794),
+    (1, -1061636), (1, 2640445), (1, 373864), (1, -692238), (1, -5219479), (1, 1237132),
+    (1, 7677145), (1, 121114), (1, -7326024), (1, -1467796), (1, -219156), (1, 5098515),
+    (1, 3908427), (1, 5929271), (1, -29954497), (1, 26319780), (1, -7237483)]
 
 /-- Expand the source runs into the 240 level numerators. The default
 value outside this finite list is the terminal zero level. -/
 private def dualLevelNumerators : List ℤ :=
   dualLevelRuns.flatMap (fun p ↦ List.replicate p.1 p.2)
 
-private theorem dual_level_length : dualLevelNumerators.length = 240 := by
-  decide +kernel
+private theorem dual_level_length : dualLevelNumerators.length = 240 := by decide +kernel
 
 private theorem dual_level_finite_bounds :
-    ∀ j : Fin 240, (-1000000000 : ℤ) ≤ dualLevelNumerators.getD j 0 ∧
-      dualLevelNumerators.getD j 0 ≤ 3000000000 := by
+    ∀ j : Fin 240,
+      (-1000000000 : ℤ) ≤ dualLevelNumerators.getD j 0 ∧
+        dualLevelNumerators.getD j 0 ≤ 3000000000 := by
   decide +kernel
 
 private theorem dual_level_bounds_int (j : ℕ) :
@@ -146,16 +138,20 @@ theorem refined_dual_jump_num_cast (j : ℕ) :
 one rescaled EP1 bound strictly below `320717 / 250000`, valid for every
 admissible test function. The numerical cell checker supplies the margin. -/
 theorem refined_dual_objective_of_band {δ : ℝ} (hδ : 0 < δ)
-    (hBand : ∀ y ∈ Set.Icc (0 : ℝ) (Real.pi / (3 / 100)),
-      δ ≤ (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
-        4 * dualCosineSquare 241
-          (fun j ↦ refinedDualJump j * Real.exp ((j : ℝ) * (3 / 100))) (3 / 100) y) :
-    ∃ B : ℝ, 0 ≤ B ∧ B < 320717 / 250000 ∧
-      ∀ {F : ℝ → ℂ} (hF : MeasureTheory.Integrable F) (g : ℝ → ℝ),
-        (∀ t : ℝ, (g t : ℂ) =
-          ∫ x : ℝ, F x * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)) →
-        MeasureTheory.Integrable (steppedDualObjective g) →
-        2 * (∫ t : ℝ, steppedDualObjective g t) ≤ B * ∫ x : ℝ, ‖F x‖ :=
+    (hBand :
+      ∀ y ∈ Set.Icc (0 : ℝ) (Real.pi / (3 / 100)),
+        δ ≤
+          (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
+            4 *
+              dualCosineSquare 241 (fun j ↦ refinedDualJump j * Real.exp ((j : ℝ) * (3 / 100)))
+                (3 / 100) y) :
+    ∃ B : ℝ,
+      0 ≤ B ∧
+        B < 320717 / 250000 ∧
+        ∀ {F : ℝ → ℂ} (hF : MeasureTheory.Integrable F) (g : ℝ → ℝ),
+          (∀ t : ℝ, (g t : ℂ) = ∫ x : ℝ, F x * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)) →
+            MeasureTheory.Integrable (steppedDualObjective g) →
+            2 * (∫ t : ℝ, steppedDualObjective g t) ≤ B * ∫ x : ℝ, ‖F x‖ :=
   stepped_dual_objective_of_band (by norm_num only) (by norm_num only) hδ rfl
     refined_dual_level_terminal refined_dual_level_mem hBand
 
@@ -170,24 +166,30 @@ noncomputable def refinedFourierObjective (F : ℝ → ℂ) (t : ℝ) : ℝ :=
 original Fourier objective. The factor `2π` is restored by scaling
 the integration variable, with the sign split at zero preserved. -/
 theorem refined_dual_fourier_bound {δ : ℝ} (hδ : 0 < δ)
-    (hBand : ∀ y ∈ Set.Icc (0 : ℝ) (Real.pi / (3 / 100)),
-      δ ≤ (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
-        4 * dualCosineSquare 241
-          (fun j ↦ refinedDualJump j * Real.exp ((j : ℝ) * (3 / 100))) (3 / 100) y) :
-    ∃ B : ℝ, 0 ≤ B ∧ B < 320717 / 250000 ∧
-      ∀ {F : ℝ → ℂ}, MeasureTheory.Integrable F →
-        (∀ t : ℝ, (FourierTransform.fourier F t).im = 0) →
-        MeasureTheory.Integrable (refinedFourierObjective F) →
-        2 * Real.pi * (∫ t : ℝ, refinedFourierObjective F t) ≤ B * ∫ x : ℝ, ‖F x‖ := by
+    (hBand :
+      ∀ y ∈ Set.Icc (0 : ℝ) (Real.pi / (3 / 100)),
+        δ ≤
+          (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
+            4 *
+              dualCosineSquare 241 (fun j ↦ refinedDualJump j * Real.exp ((j : ℝ) * (3 / 100)))
+                (3 / 100) y) :
+    ∃ B : ℝ,
+      0 ≤ B ∧
+        B < 320717 / 250000 ∧
+        ∀ {F : ℝ → ℂ},
+          MeasureTheory.Integrable F →
+            (∀ t : ℝ, (FourierTransform.fourier F t).im = 0) →
+            MeasureTheory.Integrable (refinedFourierObjective F) →
+            2 * Real.pi * (∫ t : ℝ, refinedFourierObjective F t) ≤ B * ∫ x : ℝ, ‖F x‖ := by
   obtain ⟨B, hB, hBC, hBound⟩ := refined_dual_objective_of_band hδ hBand
   refine ⟨B, hB, hBC, ?_⟩
   intro F hF him hInt
   let g (t : ℝ) := (FourierTransform.fourier F (Real.pi⁻¹ * t)).re
-  have hg (t : ℝ) : (g t : ℂ) =
-      ∫ x : ℝ, F x * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I) := by
+  have hg (t : ℝ) :
+    (g t : ℂ) = ∫ x : ℝ, F x * Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I) := by
     have hFourier := dual_fourier_eq F (Real.pi⁻¹ * t)
     rw [show Real.pi * (Real.pi⁻¹ * t) = t by
-      rw [← mul_assoc, mul_inv_cancel₀ Real.pi_ne_zero, one_mul]] at hFourier
+        rw [← mul_assoc, mul_inv_cancel₀ Real.pi_ne_zero, one_mul]] at hFourier
     rw [← hFourier]
     apply Complex.ext
     · exact Complex.ofReal_re _
@@ -199,8 +201,9 @@ theorem refined_dual_fourier_bound {δ : ℝ} (hδ : 0 < δ)
       ⟨fun ht ↦ nonpos_of_mul_nonpos_right ht Real.pi_pos,
         mul_nonpos_of_nonneg_of_nonpos Real.pi_pos.le⟩
     simp only [steppedDualObjective, refinedFourierObjective, g, hArg, hSign]
-  have hgInt := (MeasureTheory.integrable_comp_mul_left_iff (steppedDualObjective g)
-    Real.pi_ne_zero).mp (by simpa only [hScale] using hInt)
+  have hgInt :=
+    (MeasureTheory.integrable_comp_mul_left_iff (steppedDualObjective g) Real.pi_ne_zero).mp
+      (by simpa only [hScale] using hInt)
   have he := MeasureTheory.Measure.integral_comp_mul_left (steppedDualObjective g) Real.pi
   simp only [hScale, abs_of_pos (inv_pos.mpr Real.pi_pos), smul_eq_mul] at he
   rw [he, ← mul_assoc, mul_assoc (2 : ℝ), mul_inv_cancel₀ Real.pi_ne_zero, mul_one]
@@ -212,9 +215,9 @@ theorem refined_dual_method_threshold {B : ℝ} (hB : 0 < B) (hC : B < 320717 / 
     (0.27005581768975627061 : ℝ) < 4 / (9 * B ^ 2) := by
   calc
     _ < 4 / (9 * (320717 / 250000 : ℝ) ^ 2) := by norm_num only
-    _ ≤ _ := div_le_div_of_nonneg_left (by norm_num only)
-      (mul_pos (by norm_num only) (sq_pos_of_pos hB))
-      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hB.le hC.le 2) (by norm_num only))
+    _ ≤ _ :=
+      div_le_div_of_nonneg_left (by norm_num only) (mul_pos (by norm_num only) (sq_pos_of_pos hB))
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hB.le hC.le 2) (by norm_num only))
 
 /-- The coefficients of the Appendix B cosine expansion after multiplying
 the squared phase numerator by four. The numerical cell checker uses
@@ -224,63 +227,70 @@ noncomputable def refinedDualCosCoeff (k : ℕ) : ℝ :=
 
 /-- The Taylor inequality needed on one leaf: a lower bound for the
 polynomial gap must leave room for the fifth-order remainder. -/
-@[expose] def refinedDualTaylorCell (δ : ℝ) (p : ℚ × ℚ) : Prop :=
+@[expose]
+def refinedDualTaylorCell (δ : ℝ) (p : ℚ × ℚ) : Prop :=
   let c := ((p.1 : ℝ) + (p.2 : ℝ)) / 2
   let r := ((p.2 : ℝ) - (p.1 : ℝ)) / 2
-  ∀ y : ℝ, |y - c| ≤ r →
-    δ + (∑ k ∈ Finset.range 241, |refinedDualCosCoeff k| *
-      (|((k : ℝ) * (3 / 100))| ^ 5 * r ^ 5 / 120)) ≤
-    (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
-      ∑ k ∈ Finset.range 241, refinedDualCosCoeff k *
-        Analysis.cosTaylorFour (((k : ℝ) * (3 / 100)) * c) (((k : ℝ) * (3 / 100)) * (y - c))
+  ∀ y : ℝ,
+    |y - c| ≤ r →
+      δ +
+          (∑ k ∈ Finset.range 241,
+            |refinedDualCosCoeff k| * (|((k : ℝ) * (3 / 100))| ^ 5 * r ^ 5 / 120)) ≤
+        (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
+          ∑ k ∈ Finset.range 241,
+            refinedDualCosCoeff k *
+              Analysis.cosTaylorFour (((k : ℝ) * (3 / 100)) * c) (((k : ℝ) * (3 / 100)) * (y - c))
 
 /-- One dyadic tree per unit interval covers the Appendix B verification
 band. The remaining input is the checked Taylor inequality on each leaf,
 including its fifth-order remainder. -/
 theorem refined_dual_band_of_dyadic {δ : ℝ} (trees : Fin 105 → Analysis.DyadicPartition)
-    (hCheck : ∀ (i : Fin 105) (p : ℚ × ℚ),
-      p ∈ (trees i).intervals i.val (i.val + 1) → refinedDualTaylorCell δ p) :
+    (hCheck :
+      ∀ (i : Fin 105) (p : ℚ × ℚ),
+        p ∈ (trees i).intervals i.val (i.val + 1) → refinedDualTaylorCell δ p) :
     ∀ y ∈ Set.Icc (0 : ℝ) (Real.pi / (3 / 100)),
-      δ ≤ (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
-        4 * dualCosineSquare 241
-          (fun j ↦ refinedDualJump j * Real.exp ((j : ℝ) * (3 / 100))) (3 / 100) y := by
+      δ ≤
+        (320717 / 250000 : ℝ) ^ 2 * (1 + y ^ 2) -
+          4 *
+            dualCosineSquare 241 (fun j ↦ refinedDualJump j * Real.exp ((j : ℝ) * (3 / 100)))
+              (3 / 100) y := by
   intro y hy
   have hPi : Real.pi / (3 / 100 : ℝ) ≤ 105 := by
     apply (div_le_iff₀ (by norm_num only)).mpr
     linarith only [Real.pi_lt_d4]
-  obtain ⟨i, p, hp, hR⟩ := Analysis.dyadic_unit_cover trees (by decide) hy.1
-    (hy.2.trans hPi)
-  have hc := Analysis.cos_sum_gap_of_cell (Finset.range 241) refinedDualCosCoeff
-    (fun k ↦ (k : ℝ) * (3 / 100)) hR (hCheck i p hp y hR)
+  obtain ⟨i, p, hp, hR⟩ := Analysis.dyadic_unit_cover trees (by decide) hy.1 (hy.2.trans hPi)
+  have hc :=
+    Analysis.cos_sum_gap_of_cell (Finset.range 241) refinedDualCosCoeff
+      (fun k ↦ (k : ℝ) * (3 / 100)) hR (hCheck i p hp y hR)
   simpa only [dual_cosine_eq_lags, Finset.mul_sum, refinedDualCosCoeff, mul_assoc] using hc
 
 /-- Preorder encodings of the 105 Appendix B trees. The low bit is the
 first node, zero denotes a leaf and one denotes a split. A final one marks
 the end. Reproduce them with `refined_dual_partition.py` in PseudoPrimeWork. -/
-private def dualTreeCodes : List ℕ := [
-  0x9327264f264e4c9f264e4c9e4c9c993f264e4c9e4c9c993e4c9c993c9939327f,
-  0x9327264f264e4c9f264e4c9e4c9c993f264e4c9e4c9c993e4c9c993c9939327f,
-  0x93264f264e4c9f2664e4c9f264e4c993e4c9c993c9939327f, 0x93264f264e327265f264e4c9e4c9c993f,
-  0x9327264f1939327932c9f, 0x94c9c64e32729f, 0x247263199f, 0x92724b964f, 0x93270e5997,
-  0x9327192ce4f, 0x24c7238cccf, 0x93264672f, 0x24c83e54f, 0x91c65597, 0x91c8b397, 0x9320f94f,
-  0x24c61ccf, 0x9318b57, 0x9322b67, 0x9322d67, 0x2303ce7, 0x905767, 0x80ebcb, 0x856d3, 0x93,
-  0x241b5b, 0x807e73, 0x82d5b3, 0x205d733, 0x20dd53, 0x2553, 0x9003ff, 0x200bef, 0x2406ee7,
-  0x230baab, 0x2235573, 0x215ab5, 0x93, 0x901adf, 0x901baf, 0x90356f, 0x2056af, 0x8395557,
-  0x240b6eb, 0x2407eab, 0x805f73, 0x807bcd, 0x207755, 0x93, 0x201af7, 0x906b6b, 0x206aaf3,
-  0x20aaed, 0x80d775, 0x80bbd5, 0x836ad5, 0x253, 0x20077f, 0x200fb7, 0x805bbb, 0x90576b, 0x202fb3,
-  0x203bb5, 0x20af55, 0x93, 0x807af, 0x887557, 0x2035db, 0x9056eb, 0x201fcab, 0x81ad73, 0x20b56d,
-  0x80fcd, 0x246ab5, 0x253, 0x200bbf, 0x200df7, 0x885d57, 0x2055eb, 0x200f5f3, 0x82d5d, 0x907aad,
-  0x81bd5, 0x255, 0x2005ff, 0x2056af, 0x20557b, 0x90b56b, 0x203af3, 0x80fad, 0x215b5, 0x20af55,
-  0x93, 0x200ddf, 0x200fb7, 0x817b, 0x206b5b, 0x9037ab, 0x84aaf3, 0x20b56d, 0x206af5, 0x81bd5,
-  0x253, 0x202bf, 0x202bb7
-]
+private def dualTreeCodes : List ℕ :=
+  [0x9327264f264e4c9f264e4c9e4c9c993f264e4c9e4c9c993e4c9c993c9939327f,
+    0x9327264f264e4c9f264e4c9e4c9c993f264e4c9e4c9c993e4c9c993c9939327f,
+    0x93264f264e4c9f2664e4c9f264e4c993e4c9c993c9939327f, 0x93264f264e327265f264e4c9e4c9c993f,
+    0x9327264f1939327932c9f, 0x94c9c64e32729f, 0x247263199f, 0x92724b964f, 0x93270e5997,
+    0x9327192ce4f, 0x24c7238cccf, 0x93264672f, 0x24c83e54f, 0x91c65597, 0x91c8b397, 0x9320f94f,
+    0x24c61ccf, 0x9318b57, 0x9322b67, 0x9322d67, 0x2303ce7, 0x905767, 0x80ebcb, 0x856d3, 0x93,
+    0x241b5b, 0x807e73, 0x82d5b3, 0x205d733, 0x20dd53, 0x2553, 0x9003ff, 0x200bef, 0x2406ee7,
+    0x230baab, 0x2235573, 0x215ab5, 0x93, 0x901adf, 0x901baf, 0x90356f, 0x2056af, 0x8395557,
+    0x240b6eb, 0x2407eab, 0x805f73, 0x807bcd, 0x207755, 0x93, 0x201af7, 0x906b6b, 0x206aaf3,
+    0x20aaed, 0x80d775, 0x80bbd5, 0x836ad5, 0x253, 0x20077f, 0x200fb7, 0x805bbb, 0x90576b, 0x202fb3,
+    0x203bb5, 0x20af55, 0x93, 0x807af, 0x887557, 0x2035db, 0x9056eb, 0x201fcab, 0x81ad73, 0x20b56d,
+    0x80fcd, 0x246ab5, 0x253, 0x200bbf, 0x200df7, 0x885d57, 0x2055eb, 0x200f5f3, 0x82d5d, 0x907aad,
+    0x81bd5, 0x255, 0x2005ff, 0x2056af, 0x20557b, 0x90b56b, 0x203af3, 0x80fad, 0x215b5, 0x20af55,
+    0x93, 0x200ddf, 0x200fb7, 0x817b, 0x206b5b, 0x9037ab, 0x84aaf3, 0x20b56d, 0x206af5, 0x81bd5,
+    0x253, 0x202bf, 0x202bb7]
 
 /-- Read one tree from the low end of an encoding and return its unused bits.
 The fuel bounds the depth, and a truncated branch fails to decode. -/
 private def decodeDualTree : ℕ → ℕ → Option (Analysis.DyadicPartition × ℕ)
   | 0, _ => none
   | fuel + 1, code =>
-    if code % 2 = 0 then some (.leaf, code / 2) else do
+    if code % 2 = 0 then some (.leaf, code / 2)
+    else do
       let (left, afterLeft) ← decodeDualTree fuel (code / 2)
       let (right, rest) ← decodeDualTree fuel afterLeft
       some (.split left right, rest)
@@ -308,13 +318,17 @@ def refinedDualForest (i : Fin 105) : Analysis.DyadicPartition := by
 Taylor cell of the decoded forest. The covering, folding and Fourier
 arguments then give a strict common bound for every admissible input. -/
 theorem refined_dual_fourier_of_cells {δ : ℝ} (hδ : 0 < δ)
-    (hCheck : ∀ (i : Fin 105) (p : ℚ × ℚ),
-      p ∈ (refinedDualForest i).intervals i.val (i.val + 1) → refinedDualTaylorCell δ p) :
-    ∃ B : ℝ, 0 ≤ B ∧ B < 320717 / 250000 ∧
-      ∀ {F : ℝ → ℂ}, MeasureTheory.Integrable F →
-        (∀ t : ℝ, (FourierTransform.fourier F t).im = 0) →
-        MeasureTheory.Integrable (refinedFourierObjective F) →
-        2 * Real.pi * (∫ t : ℝ, refinedFourierObjective F t) ≤ B * ∫ x : ℝ, ‖F x‖ :=
+    (hCheck :
+      ∀ (i : Fin 105) (p : ℚ × ℚ),
+        p ∈ (refinedDualForest i).intervals i.val (i.val + 1) → refinedDualTaylorCell δ p) :
+    ∃ B : ℝ,
+      0 ≤ B ∧
+        B < 320717 / 250000 ∧
+        ∀ {F : ℝ → ℂ},
+          MeasureTheory.Integrable F →
+            (∀ t : ℝ, (FourierTransform.fourier F t).im = 0) →
+            MeasureTheory.Integrable (refinedFourierObjective F) →
+            2 * Real.pi * (∫ t : ℝ, refinedFourierObjective F t) ≤ B * ∫ x : ℝ, ‖F x‖ :=
   refined_dual_fourier_bound hδ (refined_dual_band_of_dyadic refinedDualForest hCheck)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

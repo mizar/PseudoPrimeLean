@@ -74,7 +74,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_45056 :
     (let actual := refinedPoleCheckPacked 45056 2048 poleEdge47104
      (actual.lower, actual.upper)) =
-        (poleEdge45056.lower, poleEdge45056.upper) := by
+      (poleEdge45056.lower, poleEdge45056.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -83,7 +83,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_47104 :
     (let actual := refinedPoleCheckPacked 47104 2048 poleEdge49152
      (actual.lower, actual.upper)) =
-        (poleEdge47104.lower, poleEdge47104.upper) := by
+      (poleEdge47104.lower, poleEdge47104.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -92,7 +92,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_49152 :
     (let actual := refinedPoleCheckPacked 49152 2048 poleEdge51200
      (actual.lower, actual.upper)) =
-        (poleEdge49152.lower, poleEdge49152.upper) := by
+      (poleEdge49152.lower, poleEdge49152.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -101,7 +101,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_51200 :
     (let actual := refinedPoleCheckPacked 51200 2048 poleEdge53248
      (actual.lower, actual.upper)) =
-        (poleEdge51200.lower, poleEdge51200.upper) := by
+      (poleEdge51200.lower, poleEdge51200.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -110,7 +110,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_53248 :
     (let actual := refinedPoleCheckPacked 53248 2048 poleEdge55296
      (actual.lower, actual.upper)) =
-        (poleEdge53248.lower, poleEdge53248.upper) := by
+      (poleEdge53248.lower, poleEdge53248.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -119,7 +119,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_55296 :
     (let actual := refinedPoleCheckPacked 55296 2048 poleEdge57344
      (actual.lower, actual.upper)) =
-        (poleEdge55296.lower, poleEdge55296.upper) := by
+      (poleEdge55296.lower, poleEdge55296.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -128,7 +128,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_57344 :
     (let actual := refinedPoleCheckPacked 57344 2048 poleEdge59392
      (actual.lower, actual.upper)) =
-        (poleEdge57344.lower, poleEdge57344.upper) := by
+      (poleEdge57344.lower, poleEdge57344.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -137,7 +137,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_59392 :
     (let actual := refinedPoleCheckPacked 59392 2048 poleEdge61440
      (actual.lower, actual.upper)) =
-        (poleEdge59392.lower, poleEdge59392.upper) := by
+      (poleEdge59392.lower, poleEdge59392.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -146,7 +146,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_61440 :
     (let actual := refinedPoleCheckPacked 61440 2048 poleEdge63488
      (actual.lower, actual.upper)) =
-        (poleEdge61440.lower, poleEdge61440.upper) := by
+      (poleEdge61440.lower, poleEdge61440.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -155,7 +155,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_63488 :
     (let actual := refinedPoleCheckPacked 63488 2048 poleEdge65536
      (actual.lower, actual.upper)) =
-        (poleEdge63488.lower, poleEdge63488.upper) := by
+      (poleEdge63488.lower, poleEdge63488.upper) := by
   decide +kernel
 
 -- The kernel reduces at most 2,048 outward Horner steps.
@@ -164,7 +164,7 @@ set_option maxRecDepth 16384 in
 theorem checked_cubic_65536 :
     (let actual := refinedPoleCheckPacked 65536 1024 poleEdge66560
      (actual.lower, actual.upper)) =
-        (poleEdge65536.lower, poleEdge65536.upper) := by
+      (poleEdge65536.lower, poleEdge65536.upper) := by
   decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

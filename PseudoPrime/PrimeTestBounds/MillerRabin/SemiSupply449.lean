@@ -15,19 +15,22 @@ import PseudoPrime.Analysis.LogTaylorBounds
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Distinct prime labels in the scale-ten supply through 449. -/
-@[expose] public def semiPrimeLabels449 : List ℕ :=
-  [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79,
-    83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167,
-    173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257,
-    263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353,
-    359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449]
+@[expose]
+public def semiPrimeLabels449 : List ℕ :=
+  [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97,
+    101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193,
+    197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307,
+    311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421,
+    431, 433, 439, 443, 449]
 
 /-- Restrict the scale-ten supply to the selected prime cutoff. -/
-@[expose] public def semiLabels449 (B : ℕ) : List ℕ :=
+@[expose]
+public def semiLabels449 (B : ℕ) : List ℕ :=
   semiPrimeLabels449.filter (fun p ↦ p ≤ B)
 
 /-- Integer upper logarithmic weights at scale ten for the supplied primes. -/
-@[expose] public def semiWeight449 : ℕ → ℕ
+@[expose]
+public def semiWeight449 : ℕ → ℕ
   | 2 => 7
   | 3 => 11
   | 5 => 17
@@ -118,22 +121,25 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
   | _ => 1
 
 /-- Every label in the numerical supply is prime. -/
-private theorem supply_primes : ∀ p ∈ semiPrimeLabels449, p.Prime := by
-  decide +kernel
+private theorem supply_primes : ∀ p ∈ semiPrimeLabels449, p.Prime := by decide +kernel
 
 /-- Check the logarithmic upper weights at the selected prime labels. -/
 private theorem supply_log_checked :
-    semiPrimeLabels449.all (fun p ↦ Analysis.rationalLogIntervalCheck (p : ℚ)
-      (p.log2 + 1) 24 0 ((semiWeight449 p : ℚ) / 10)) = true := by
+    semiPrimeLabels449.all
+        (fun p ↦
+          Analysis.rationalLogIntervalCheck (p : ℚ) (p.log2 + 1) 24 0
+            ((semiWeight449 p : ℚ) / 10)) =
+      true := by
   decide +kernel
 
 /-- A selected prime comes with its cutoff bound and certified logarithmic weight. -/
 public theorem semi_supply449 {B p : ℕ} (hp : p ∈ semiLabels449 B) :
     p.Prime ∧ p ≤ B ∧ Real.log p ≤ (semiWeight449 p : ℝ) / 10 := by
   have h := List.mem_filter.mp hp
-  have hl := (Analysis.rationalLogIntervalCheck_sound
-    (List.all_eq_true.mp supply_log_checked p h.1)).2
-  exact ⟨supply_primes p h.1, of_decide_eq_true h.2, by
-    simpa only [Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using hl⟩
+  have hl :=
+    (Analysis.rationalLogIntervalCheck_sound (List.all_eq_true.mp supply_log_checked p h.1)).2
+  exact
+    ⟨supply_primes p h.1, of_decide_eq_true h.2, by
+      simpa only [Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using hl⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

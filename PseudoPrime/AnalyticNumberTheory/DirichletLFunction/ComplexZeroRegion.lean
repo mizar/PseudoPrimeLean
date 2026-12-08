@@ -21,18 +21,20 @@ namespace PseudoPrime.AnalyticNumberTheory.DirichletLFunction
 Dirichlet L-function is bounded by the zeta pole, the log level, and
 the logarithmic height cost. The nonprincipal case uses its primitive
 character, and the principal case is induced from zeta. -/
-public theorem neg_re_logDeriv_le_pole {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    {s : ℂ} (hs : 1 < s.re) (h₂ : s.re ≤ 2) :
-    -(logDeriv χ.LFunction s).re ≤ (1 / (s - 1)).re + Real.log q +
-      5 + 109 * (Real.log 4 + 1) + 54 * (Real.log (2 * |s.im| + 2) + 1) +
+public theorem neg_re_logDeriv_le_pole {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (hs : 1 < s.re) (h₂ : s.re ≤ 2) :
+    -(logDeriv χ.LFunction s).re ≤
+      (1 / (s - 1)).re + Real.log q + 5 + 109 * (Real.log 4 + 1) +
+        54 * (Real.log (2 * |s.im| + 2) + 1) +
         ‖logDeriv RiemannXi.riemannXi 0‖ := by
   by_cases hχ : χ = 1
   · subst χ
     have hz := RiemannXi.neg_re_logDeriv_zeta_le_pole_log hs h₂
     have h := norm_logDeriv_changeLevel_sub_le (one_dvd q) (1 : DirichletCharacter ℂ 1) hs
     rw [map_one, DirichletCharacter.LFunction_modOne_eq, Nat.div_one] at h
-    have hnorm := Complex.re_le_norm
-      (logDeriv riemannZeta s - logDeriv (1 : DirichletCharacter ℂ q).LFunction s)
+    have hnorm :=
+      Complex.re_le_norm
+        (logDeriv riemannZeta s - logDeriv (1 : DirichletCharacter ℂ q).LFunction s)
     rw [Complex.sub_re, norm_sub_rev] at hnorm
     have hsum := hnorm.trans h
     have hlog := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 4)
@@ -45,8 +47,7 @@ public theorem neg_re_logDeriv_le_pole {q : ℕ} [NeZero q] (χ : DirichletChara
 
 /-- The real shift and imaginary ordinate are the two coordinates of the
 complex point used in the trigonometric comparison. -/
-private theorem shifted_coordinates (σ t : ℝ) :
-    (σ : ℂ) + (t : ℂ) * Complex.I = ⟨σ, t⟩ := by
+private theorem shifted_coordinates (σ t : ℝ) : (σ : ℂ) + (t : ℂ) * Complex.I = ⟨σ, t⟩ := by
   apply Complex.ext
   · simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
       Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero]
@@ -62,11 +63,11 @@ private theorem log_heights_le_cutoff {T t : ℝ} (hT : 1 ≤ T) (ht : |t| ≤ T
     rw [Real.log_mul (by norm_num only) (zero_lt_one.trans_le hT).ne', add_comm]
   have ht₂ : |2 * t| = 2 * |t| := by rw [abs_mul, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 2)]
   refine ⟨?_, ?_⟩
-  · exact (Real.log_le_log (by linarith only [abs_nonneg t])
-      (by linarith only [ht, hT])).trans_eq he
+  · exact
+      (Real.log_le_log (by linarith only [abs_nonneg t]) (by linarith only [ht, hT])).trans_eq he
   · rw [ht₂]
-    exact (Real.log_le_log (by linarith only [abs_nonneg t])
-      (by linarith only [ht, hT])).trans_eq he
+    exact
+      (Real.log_le_log (by linarith only [abs_nonneg t]) (by linarith only [ht, hT])).trans_eq he
 
 /-- At height `2t` and real shift `1/(16384 L)`, the real zeta pole is
 at most `L` as soon as `|t| ≥ 1/(256 L)`. The ordinate contribution
@@ -89,23 +90,24 @@ private theorem shifted_zeta_pole_le {L t : ℝ} (hL : 0 < L) (ht : (1 / 256) / 
     rw [Complex.sub_im, Complex.one_im, sub_zero]
   change (1 / ((⟨1 + a, 2 * t⟩ : ℂ) - 1)).re ≤ L
   rw [one_div, Complex.inv_re, Complex.normSq_apply, he, hi, ← pow_two, ← pow_two]
-  exact (div_le_iff₀ hd).mpr
-    (hprod.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (sq_nonneg a)) hL.le))
+  exact
+    (div_le_iff₀ hd).mpr
+      (hprod.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (sq_nonneg a)) hL.le))
 
 /-- A zero with real part within `1/(65536 L)` of one contributes at least
 `13000 L` to the reciprocal gap at its own ordinate. -/
 private theorem near_axis_pole_lower {L x : ℝ} (hL : 0 < L) (hx : x < 1)
-    (hclose : 1 - (1 / 65536) / L ≤ x) :
-    13000 * L ≤ 1 / (1 + (1 / 16384) / L - x) := by
-  have hden := sub_pos.mpr (hx.trans
-    (lt_add_of_pos_right 1 (div_pos (by norm_num only : (0 : ℝ) < 1 / 16384) hL)))
+    (hclose : 1 - (1 / 65536) / L ≤ x) : 13000 * L ≤ 1 / (1 + (1 / 16384) / L - x) := by
+  have hden :=
+    sub_pos.mpr
+      (hx.trans (lt_add_of_pos_right 1 (div_pos (by norm_num only : (0 : ℝ) < 1 / 16384) hL)))
   have hgap : 1 + (1 / 16384) / L - x ≤ (5 / 65536) / L := by
     rw [show (5 / 65536 : ℝ) = 1 / 16384 + 1 / 65536 by norm_num only, add_div]
     linarith only [hclose]
   apply (le_div_iff₀ hden).2
   calc
-    _ ≤ (13000 * L) * ((5 / 65536) / L) := mul_le_mul_of_nonneg_left hgap
-      (mul_nonneg (by norm_num only) hL.le)
+    _ ≤ (13000 * L) * ((5 / 65536) / L) :=
+      mul_le_mul_of_nonneg_left hgap (mul_nonneg (by norm_num only) hL.le)
     _ = 13000 * (((5 / 65536) / L) * L) := by ring
     _ = 13000 * (5 / 65536) := by rw [div_mul_cancel₀ _ hL.ne']
     _ ≤ 1 := by norm_num only
@@ -116,10 +118,18 @@ modulus at most `T` has no completed zero with real part at least
 `1/(256 log T)` and `T`. The shifted Euler inequality compares the
 selected zero pole with the zeta pole and the two logarithmic costs. -/
 public theorem eventually_no_high_near_zero :
-    ∀ᶠ T : ℕ in Filter.atTop, ∀ q : ℕ, ∀ [NeZero q], 2 ≤ q → q ≤ T →
-      ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive → χ ≠ 1 → ∀ ρ : ℂ,
-        χ.completedLFunction ρ = 0 → 1 - (1 / 65536) / Real.log T ≤ ρ.re →
-          (1 / 256) / Real.log T ≤ |ρ.im| → |ρ.im| ≤ T → False := by
+    ∀ᶠ T : ℕ in Filter.atTop,
+      ∀ q : ℕ,
+        ∀ [NeZero q],
+          2 ≤ q →
+            q ≤ T →
+            ∀ χ : DirichletCharacter ℂ q,
+              χ.IsPrimitive →
+                χ ≠ 1 →
+                ∀ ρ : ℂ,
+                  χ.completedLFunction ρ = 0 →
+                    1 - (1 / 65536) / Real.log T ≤ ρ.re →
+                    (1 / 256) / Real.log T ≤ |ρ.im| → |ρ.im| ≤ T → False := by
   let X := ‖logDeriv RiemannXi.riemannXi 0‖
   let C := 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log 6 + 1)
   let K := 3 * (1 + 54 * (Real.log 2 + 1) + X) + 5 * C + 1 + X
@@ -138,8 +148,7 @@ public theorem eventually_no_high_near_zero :
         (((by norm_num only : (1 / 16384 : ℝ) ≤ 1).trans hT).trans_eq (one_mul L).symm)
     dsimp only [σ]
     linarith only [hdiv]
-  have hpole := ordinary_zero_pole_le hq hp hn (inv_ne_one.mpr hn)
-    (s := ⟨σ, t⟩) hσ hσ₂ hρ rfl
+  have hpole := ordinary_zero_pole_le hq hp hn (inv_ne_one.mpr hn) (s := ⟨σ, t⟩) hσ hσ₂ hρ rfl
   have htrig := three_four_one_complex_twist χ hσ t
   rw [shifted_coordinates, shifted_coordinates] at htrig
   have hχ₂ := neg_re_logDeriv_le_pole (χ ^ 2) (s := ⟨σ, 2 * t⟩) hσ hσ₂

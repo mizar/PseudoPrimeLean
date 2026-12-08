@@ -21,6 +21,7 @@ import Mathlib.Tactic.Ring
 /-! # The unconditional Appendix B Fourier certificate -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private theorem refined_dual_all_roots (i : Fin 105) : refinedDualRootCheck i = true := by
@@ -42,26 +43,31 @@ noncomputable def refinedDualFourierWeight (t : ℝ) : ℂ :=
 /-- The Appendix B weight has a uniform EP2 Fourier bound strictly
 below the claimed cap, in the original `2π` normalization. -/
 theorem refined_dual_certified_transform :
-    ∃ B : ℝ, 0 ≤ B ∧ B < 320717 / 250000 ∧
-      ∀ x : ℝ, 2 * Real.pi * ‖FourierTransform.fourier refinedDualFourierWeight x‖ ≤ B := by
+    ∃ B : ℝ,
+      0 ≤ B ∧
+        B < 320717 / 250000 ∧
+        ∀ x : ℝ, 2 * Real.pi * ‖FourierTransform.fourier refinedDualFourierWeight x‖ ≤ B := by
   have hδ : (0 : ℝ) < 1 / 4000000 := by norm_num only
-  have hBand := refined_dual_band_of_dyadic (δ := (1 / 4000000 : ℝ)) refinedDualForest
-    fun i _ hp ↦ refined_dual_root_check_sound (refined_dual_all_roots i) hp
-  obtain ⟨B, hB, hC, hb⟩ := stepped_dual_integral_cap
-    (by norm_num only : (0 : ℝ) < 3 / 100)
-    (by norm_num only : (0 : ℝ) < 320717 / 250000) hδ hBand
+  have hBand :=
+    refined_dual_band_of_dyadic (δ := (1 / 4000000 : ℝ)) refinedDualForest fun i _ hp ↦
+      refined_dual_root_check_sound (refined_dual_all_roots i) hp
+  obtain ⟨B, hB, hC, hb⟩ :=
+    stepped_dual_integral_cap (by norm_num only : (0 : ℝ) < 3 / 100)
+      (by norm_num only : (0 : ℝ) < 320717 / 250000) hδ hBand
   refine ⟨B, hB, hC, fun x ↦ ?_⟩
-  let f (t : ℝ) := steppedDualWeight 241 refinedDualJump (3 / 100) t *
-    Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)
-  have hs (t : ℝ) : refinedDualFourierWeight t *
-      Complex.exp (-((2 * t * (Real.pi * x) : ℝ) : ℂ) * Complex.I) = f (Real.pi * t) := by
+  let f (t : ℝ) :=
+    steppedDualWeight 241 refinedDualJump (3 / 100) t *
+      Complex.exp (-((2 * x * t : ℝ) : ℂ) * Complex.I)
+  have hs (t : ℝ) :
+    refinedDualFourierWeight t * Complex.exp (-((2 * t * (Real.pi * x) : ℝ) : ℂ) * Complex.I) =
+      f (Real.pi * t) := by
     rw [show 2 * t * (Real.pi * x) = 2 * x * (Real.pi * t) by ring]
     rfl
   rw [dual_fourier_eq]
   simp_rw [hs]
   rw [MeasureTheory.Measure.integral_comp_mul_left, norm_smul, Real.norm_eq_abs,
-    abs_of_nonneg (abs_nonneg _), abs_of_pos (inv_pos.mpr Real.pi_pos),
-    mul_assoc, ← mul_assoc Real.pi, mul_inv_cancel₀ Real.pi_ne_zero, one_mul]
+    abs_of_nonneg (abs_nonneg _), abs_of_pos (inv_pos.mpr Real.pi_pos), mul_assoc, ←
+    mul_assoc Real.pi, mul_inv_cancel₀ Real.pi_ne_zero, one_mul]
   exact hb x
 
 /-- Appendix B gives a positive common Fourier bound strictly below
@@ -69,22 +75,28 @@ theorem refined_dual_certified_transform :
 three-index average method. All 105 unit intervals used for the bound
 have been checked. -/
 theorem refined_dual_certified_bound :
-    ∃ B : ℝ, 0 < B ∧ B < 320717 / 250000 ∧
-      (0.27005581768975627061 : ℝ) < 4 / (9 * B ^ 2) ∧
-      ∀ {F : ℝ → ℂ}, MeasureTheory.Integrable F →
-        (∀ t : ℝ, (FourierTransform.fourier F t).im = 0) →
-        MeasureTheory.Integrable (refinedFourierObjective F) →
-        2 * Real.pi * (∫ t : ℝ, refinedFourierObjective F t) ≤ B * ∫ x : ℝ, ‖F x‖ := by
+    ∃ B : ℝ,
+      0 < B ∧
+        B < 320717 / 250000 ∧
+        (0.27005581768975627061 : ℝ) < 4 / (9 * B ^ 2) ∧
+        ∀ {F : ℝ → ℂ},
+          MeasureTheory.Integrable F →
+            (∀ t : ℝ, (FourierTransform.fourier F t).im = 0) →
+            MeasureTheory.Integrable (refinedFourierObjective F) →
+            2 * Real.pi * (∫ t : ℝ, refinedFourierObjective F t) ≤ B * ∫ x : ℝ, ‖F x‖ := by
   obtain ⟨B, hB, hC, hb⟩ := refined_dual_fourier_of_roots refined_dual_all_roots
   let B' := (B + 320717 / 250000) / 2
   have hpos : 0 < B' := by
     dsimp only [B']
     linarith only [hB, show (0 : ℝ) < 320717 / 250000 by norm_num only]
-  have hlt : B' < 320717 / 250000 := by dsimp only [B']; linarith only [hC]
-  have hle : B ≤ B' := by dsimp only [B']; linarith only [hC]
+  have hlt : B' < 320717 / 250000 := by
+    dsimp only [B']; linarith only [hC]
+  have hle : B ≤ B' := by
+    dsimp only [B']; linarith only [hC]
   refine ⟨B', hpos, hlt, refined_dual_method_threshold hpos hlt, ?_⟩
   intro F hF him hInt
-  exact (hb hF him hInt).trans (mul_le_mul_of_nonneg_right hle
-    (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _))
+  exact
+    (hb hF him hInt).trans
+      (mul_le_mul_of_nonneg_right hle (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

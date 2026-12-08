@@ -140,13 +140,13 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Exact energy over a consecutive range in the physical grid. -/
 private def energyRange (start len : ℕ) : ℤ :=
-  ∑ j ∈ Finset.range len, (2 * refinedSplineSample (start + j) ^ 2 +
-    refinedSplineSample (start + j) * refinedSplineSample (start + j + 1))
+  ∑ j ∈ Finset.range len,
+    (2 * refinedSplineSample (start + j) ^ 2 +
+      refinedSplineSample (start + j) * refinedSplineSample (start + j + 1))
 
 /-- Checked sums concatenate without repeating any sample evaluations. -/
-private theorem energy_range_join {i m n : ℕ} {x y : ℤ}
-    (hl : energyRange i m = x) (hr : energyRange (i + m) n = y) :
-    energyRange i (m + n) = x + y := by
+private theorem energy_range_join {i m n : ℕ} {x y : ℤ} (hl : energyRange i m = x)
+    (hr : energyRange (i + m) n = y) : energyRange i (m + n) = x + y := by
   unfold energyRange at hl hr ⊢
   rw [Finset.sum_range_add]
   simp only [← Nat.add_assoc]
@@ -155,16 +155,13 @@ private theorem energy_range_join {i m n : ℕ} {x y : ℤ}
 /-- Checked energy of all samples before the bridge. -/
 private theorem cubic_prefix : energyRange 1 33920 = 11540159860967848556338537295523995 := by
   have h0 : energyRange 1 1152 = 24343373389964203419144 := NormCert.refined_cubic_certificate_0
-  have b8 : energyRange 1153 1024 = 5887662461898804461056 :=
-    NormCert.refined_cubic_certificate_8
+  have b8 : energyRange 1153 1024 = 5887662461898804461056 := NormCert.refined_cubic_certificate_8
   have h8 : energyRange 1 2176 = 30231035851863007880200 :=
     energy_range_join (i := 1) (m := 1152) (n := 1024) h0 b8
-  have b16 : energyRange 2177 1024 = 4038609084871211552749 :=
-    NormCert.refined_cubic_certificate_16
+  have b16 : energyRange 2177 1024 = 4038609084871211552749 := NormCert.refined_cubic_certificate_16
   have h16 : energyRange 1 3200 = 34269644936734219432949 :=
     energy_range_join (i := 1) (m := 2176) (n := 1024) h8 b16
-  have b24 : energyRange 3201 1024 = 7662318744043391232426 :=
-    NormCert.refined_cubic_certificate_24
+  have b24 : energyRange 3201 1024 = 7662318744043391232426 := NormCert.refined_cubic_certificate_24
   have h24 : energyRange 1 4224 = 41931963680777610665375 :=
     energy_range_join (i := 1) (m := 3200) (n := 1024) h16 b24
   have b32 : energyRange 4225 1024 = 16140458019445995546909 :=
@@ -423,168 +420,168 @@ private theorem decay_prefix :
     refinedDecayEnergyBlock 66561 304696347018533 114688 =
       (2852094458389061617361385745341641, 1126725564904) := by
   have h0 := NormCert.refined_decay_certificate_0
-  have h1 : refinedDecayEnergyBlock 66561 304696347018533 8192 =
+  have h1 :
+    refinedDecayEnergyBlock 66561 304696347018533 8192 =
       (1570587286559089396384568320034765, 204244069344093) :=
-    refined_decay_energy_join (i := 66561) (m := 4096) (n := 4096)
-      (a := 304696347018533) (b := 249464269644671) (c := 204244069344093)
-      (x := 940291227622477222699131918101482) (y := 630296058936612173685436401933283)
-      h0 NormCert.refined_decay_certificate_1
-  have h2 : refinedDecayEnergyBlock 66561 304696347018533 12288 =
+    refined_decay_energy_join (i := 66561) (m := 4096) (n := 4096) (a := 304696347018533) (b :=
+      249464269644671) (c := 204244069344093) (x := 940291227622477222699131918101482) (y :=
+      630296058936612173685436401933283) h0 NormCert.refined_decay_certificate_1
+  have h2 :
+    refinedDecayEnergyBlock 66561 304696347018533 12288 =
       (1993087369767955463797625331741014, 167220900699152) :=
-    refined_decay_energy_join (i := 66561) (m := 8192) (n := 4096)
-      (a := 304696347018533) (b := 204244069344093) (c := 167220900699152)
-      (x := 1570587286559089396384568320034765) (y := 422500083208866067413057011706249)
-      h1 NormCert.refined_decay_certificate_2
-  have h3 : refinedDecayEnergyBlock 66561 304696347018533 16384 =
+    refined_decay_energy_join (i := 66561) (m := 8192) (n := 4096) (a := 304696347018533) (b :=
+      204244069344093) (c := 167220900699152) (x := 1570587286559089396384568320034765) (y :=
+      422500083208866067413057011706249) h1 NormCert.refined_decay_certificate_2
+  have h3 :
+    refinedDecayEnergyBlock 66561 304696347018533 16384 =
       (2276297644972002224697569017558147, 136908893954344) :=
-    refined_decay_energy_join (i := 66561) (m := 12288) (n := 4096)
-      (a := 304696347018533) (b := 167220900699152) (c := 136908893954344)
-      (x := 1993087369767955463797625331741014) (y := 283210275204046760899943685817133)
-      h2 NormCert.refined_decay_certificate_3
-  have h4 : refinedDecayEnergyBlock 66561 304696347018533 20480 =
+    refined_decay_energy_join (i := 66561) (m := 12288) (n := 4096) (a := 304696347018533) (b :=
+      167220900699152) (c := 136908893954344) (x := 1993087369767955463797625331741014) (y :=
+      283210275204046760899943685817133) h2 NormCert.refined_decay_certificate_3
+  have h4 :
+    refinedDecayEnergyBlock 66561 304696347018533 20480 =
       (2466139169669500401439649780236268, 112091521845897) :=
-    refined_decay_energy_join (i := 66561) (m := 16384) (n := 4096)
-      (a := 304696347018533) (b := 136908893954344) (c := 112091521845897)
-      (x := 2276297644972002224697569017558147) (y := 189841524697498176742080762678121)
-      h3 NormCert.refined_decay_certificate_4
-  have h5 : refinedDecayEnergyBlock 66561 304696347018533 24576 =
+    refined_decay_energy_join (i := 66561) (m := 16384) (n := 4096) (a := 304696347018533) (b :=
+      136908893954344) (c := 112091521845897) (x := 2276297644972002224697569017558147) (y :=
+      189841524697498176742080762678121) h3 NormCert.refined_decay_certificate_4
+  have h5 :
+    refinedDecayEnergyBlock 66561 304696347018533 24576 =
       (2593393749234146125137940183111933, 91772776090873) :=
-    refined_decay_energy_join (i := 66561) (m := 20480) (n := 4096)
-      (a := 304696347018533) (b := 112091521845897) (c := 91772776090873)
-      (x := 2466139169669500401439649780236268) (y := 127254579564645723698290402875665)
-      h4 NormCert.refined_decay_certificate_5
-  have h6 : refinedDecayEnergyBlock 66561 304696347018533 28672 =
+    refined_decay_energy_join (i := 66561) (m := 20480) (n := 4096) (a := 304696347018533) (b :=
+      112091521845897) (c := 91772776090873) (x := 2466139169669500401439649780236268) (y :=
+      127254579564645723698290402875665) h4 NormCert.refined_decay_certificate_5
+  have h6 :
+    refinedDecayEnergyBlock 66561 304696347018533 28672 =
       (2678695044859329013009194537376473, 75137194077927) :=
-    refined_decay_energy_join (i := 66561) (m := 24576) (n := 4096)
-      (a := 304696347018533) (b := 91772776090873) (c := 75137194077927)
-      (x := 2593393749234146125137940183111933) (y := 85301295625182887871254354264540)
-      h5 NormCert.refined_decay_certificate_6
-  have h7 : refinedDecayEnergyBlock 66561 304696347018533 32768 =
+    refined_decay_energy_join (i := 66561) (m := 24576) (n := 4096) (a := 304696347018533) (b :=
+      91772776090873) (c := 75137194077927) (x := 2593393749234146125137940183111933) (y :=
+      85301295625182887871254354264540) h5 NormCert.refined_decay_certificate_6
+  have h7 :
+    refinedDecayEnergyBlock 66561 304696347018533 32768 =
       (2735874213265099158384468478544652, 61517131489120) :=
-    refined_decay_energy_join (i := 66561) (m := 28672) (n := 4096)
-      (a := 304696347018533) (b := 75137194077927) (c := 61517131489120)
-      (x := 2678695044859329013009194537376473) (y := 57179168405770145375273941168179)
-      h6 NormCert.refined_decay_certificate_7
-  have h8 : refinedDecayEnergyBlock 66561 304696347018533 36864 =
+    refined_decay_energy_join (i := 66561) (m := 28672) (n := 4096) (a := 304696347018533) (b :=
+      75137194077927) (c := 61517131489120) (x := 2678695044859329013009194537376473) (y :=
+      57179168405770145375273941168179) h6 NormCert.refined_decay_certificate_7
+  have h8 :
+    refinedDecayEnergyBlock 66561 304696347018533 36864 =
       (2774202556060076561798769465729447, 50365967389286) :=
-    refined_decay_energy_join (i := 66561) (m := 32768) (n := 4096)
-      (a := 304696347018533) (b := 61517131489120) (c := 50365967389286)
-      (x := 2735874213265099158384468478544652) (y := 38328342794977403414300987184795)
-      h7 NormCert.refined_decay_certificate_8
-  have h9 : refinedDecayEnergyBlock 66561 304696347018533 40960 =
+    refined_decay_energy_join (i := 66561) (m := 32768) (n := 4096) (a := 304696347018533) (b :=
+      61517131489120) (c := 50365967389286) (x := 2735874213265099158384468478544652) (y :=
+      38328342794977403414300987184795) h7 NormCert.refined_decay_certificate_8
+  have h9 :
+    refinedDecayEnergyBlock 66561 304696347018533 40960 =
       (2799894812564854637659103031629845, 41236166408522) :=
-    refined_decay_energy_join (i := 66561) (m := 36864) (n := 4096)
-      (a := 304696347018533) (b := 50365967389286) (c := 41236166408522)
-      (x := 2774202556060076561798769465729447) (y := 25692256504778075860333565900398)
-      h8 NormCert.refined_decay_certificate_9
-  have h10 : refinedDecayEnergyBlock 66561 304696347018533 45056 =
+    refined_decay_energy_join (i := 66561) (m := 36864) (n := 4096) (a := 304696347018533) (b :=
+      50365967389286) (c := 41236166408522) (x := 2774202556060076561798769465729447) (y :=
+      25692256504778075860333565900398) h8 NormCert.refined_decay_certificate_9
+  have h10 :
+    refinedDecayEnergyBlock 66561 304696347018533 45056 =
       (2817116847126529541860302263017268, 33761317576336) :=
-    refined_decay_energy_join (i := 66561) (m := 40960) (n := 4096)
-      (a := 304696347018533) (b := 41236166408522) (c := 33761317576336)
-      (x := 2799894812564854637659103031629845) (y := 17222034561674904201199231387423)
-      h9 NormCert.refined_decay_certificate_10
-  have h11 : refinedDecayEnergyBlock 66561 304696347018533 49152 =
+    refined_decay_energy_join (i := 66561) (m := 40960) (n := 4096) (a := 304696347018533) (b :=
+      41236166408522) (c := 33761317576336) (x := 2799894812564854637659103031629845) (y :=
+      17222034561674904201199231387423) h9 NormCert.refined_decay_certificate_10
+  have h11 :
+    refinedDecayEnergyBlock 66561 304696347018533 49152 =
       (2828661122125804658477336934492804, 27641428963045) :=
-    refined_decay_energy_join (i := 66561) (m := 45056) (n := 4096)
-      (a := 304696347018533) (b := 33761317576336) (c := 27641428963045)
-      (x := 2817116847126529541860302263017268) (y := 11544274999275116617034671475536)
-      h10 NormCert.refined_decay_certificate_11
-  have h12 : refinedDecayEnergyBlock 66561 304696347018533 53248 =
+    refined_decay_energy_join (i := 66561) (m := 45056) (n := 4096) (a := 304696347018533) (b :=
+      33761317576336) (c := 27641428963045) (x := 2817116847126529541860302263017268) (y :=
+      11544274999275116617034671475536) h10 NormCert.refined_decay_certificate_11
+  have h12 :
+    refinedDecayEnergyBlock 66561 304696347018533 53248 =
       (2836399481074130531148182621330978, 22630887950154) :=
-    refined_decay_energy_join (i := 66561) (m := 49152) (n := 4096)
-      (a := 304696347018533) (b := 27641428963045) (c := 22630887950154)
-      (x := 2828661122125804658477336934492804) (y := 7738358948325872670845686838174)
-      h11 NormCert.refined_decay_certificate_12
-  have h13 : refinedDecayEnergyBlock 66561 304696347018533 57344 =
+    refined_decay_energy_join (i := 66561) (m := 49152) (n := 4096) (a := 304696347018533) (b :=
+      27641428963045) (c := 22630887950154) (x := 2828661122125804658477336934492804) (y :=
+      7738358948325872670845686838174) h11 NormCert.refined_decay_certificate_12
+  have h13 :
+    refinedDecayEnergyBlock 66561 304696347018533 57344 =
       (2841586658200200745722584541598960, 18528603933517) :=
-    refined_decay_energy_join (i := 66561) (m := 53248) (n := 4096)
-      (a := 304696347018533) (b := 22630887950154) (c := 18528603933517)
-      (x := 2836399481074130531148182621330978) (y := 5187177126070214574401920267982)
-      h12 NormCert.refined_decay_certificate_13
-  have h14 : refinedDecayEnergyBlock 66561 304696347018533 61440 =
+    refined_decay_energy_join (i := 66561) (m := 53248) (n := 4096) (a := 304696347018533) (b :=
+      22630887950154) (c := 18528603933517) (x := 2836399481074130531148182621330978) (y :=
+      5187177126070214574401920267982) h12 NormCert.refined_decay_certificate_13
+  have h14 :
+    refinedDecayEnergyBlock 66561 304696347018533 61440 =
       (2845063727009867638345553042664561, 15169937851378) :=
-    refined_decay_energy_join (i := 66561) (m := 57344) (n := 4096)
-      (a := 304696347018533) (b := 18528603933517) (c := 15169937851378)
-      (x := 2841586658200200745722584541598960) (y := 3477068809666892622968501065601)
-      h13 NormCert.refined_decay_certificate_14
-  have h15 : refinedDecayEnergyBlock 66561 304696347018533 65536 =
+    refined_decay_energy_join (i := 66561) (m := 57344) (n := 4096) (a := 304696347018533) (b :=
+      18528603933517) (c := 15169937851378) (x := 2841586658200200745722584541598960) (y :=
+      3477068809666892622968501065601) h13 NormCert.refined_decay_certificate_14
+  have h15 :
+    refinedDecayEnergyBlock 66561 304696347018533 65536 =
       (2847394475934251056403997971964518, 12420094640711) :=
-    refined_decay_energy_join (i := 66561) (m := 61440) (n := 4096)
-      (a := 304696347018533) (b := 15169937851378) (c := 12420094640711)
-      (x := 2845063727009867638345553042664561) (y := 2330748924383418058444929299957)
-      h14 NormCert.refined_decay_certificate_15
-  have h16 : refinedDecayEnergyBlock 66561 304696347018533 69632 =
+    refined_decay_energy_join (i := 66561) (m := 61440) (n := 4096) (a := 304696347018533) (b :=
+      15169937851378) (c := 12420094640711) (x := 2845063727009867638345553042664561) (y :=
+      2330748924383418058444929299957) h14 NormCert.refined_decay_certificate_15
+  have h16 :
+    refinedDecayEnergyBlock 66561 304696347018533 69632 =
       (2848956823660417426226918382383907, 10168713438092) :=
-    refined_decay_energy_join (i := 66561) (m := 65536) (n := 4096)
-      (a := 304696347018533) (b := 12420094640711) (c := 10168713438092)
-      (x := 2847394475934251056403997971964518) (y := 1562347726166369822920410419389)
-      h15 NormCert.refined_decay_certificate_16
-  have h17 : refinedDecayEnergyBlock 66561 304696347018533 73728 =
+    refined_decay_energy_join (i := 66561) (m := 65536) (n := 4096) (a := 304696347018533) (b :=
+      12420094640711) (c := 10168713438092) (x := 2847394475934251056403997971964518) (y :=
+      1562347726166369822920410419389) h15 NormCert.refined_decay_certificate_16
+  have h17 :
+    refinedDecayEnergyBlock 66561 304696347018533 73728 =
       (2850004096660063418266938951576642, 8325438410677) :=
-    refined_decay_energy_join (i := 66561) (m := 69632) (n := 4096)
-      (a := 304696347018533) (b := 10168713438092) (c := 8325438410677)
-      (x := 2848956823660417426226918382383907) (y := 1047272999645992040020569192735)
-      h16 NormCert.refined_decay_certificate_17
-  have h18 : refinedDecayEnergyBlock 66561 304696347018533 77824 =
+    refined_decay_energy_join (i := 66561) (m := 69632) (n := 4096) (a := 304696347018533) (b :=
+      10168713438092) (c := 8325438410677) (x := 2848956823660417426226918382383907) (y :=
+      1047272999645992040020569192735) h16 NormCert.refined_decay_certificate_17
+  have h18 :
+    refinedDecayEnergyBlock 66561 304696347018533 77824 =
       (2850706104745341103284780121518235, 6816292459387) :=
-    refined_decay_energy_join (i := 66561) (m := 73728) (n := 4096)
-      (a := 304696347018533) (b := 8325438410677) (c := 6816292459387)
-      (x := 2850004096660063418266938951576642) (y := 702008085277685017841169941593)
-      h17 NormCert.refined_decay_certificate_18
-  have h19 : refinedDecayEnergyBlock 66561 304696347018533 81920 =
+    refined_decay_energy_join (i := 66561) (m := 73728) (n := 4096) (a := 304696347018533) (b :=
+      8325438410677) (c := 6816292459387) (x := 2850004096660063418266938951576642) (y :=
+      702008085277685017841169941593) h17 NormCert.refined_decay_certificate_18
+  have h19 :
+    refinedDecayEnergyBlock 66561 304696347018533 81920 =
       (2851176674837342551569460911121030, 5580708258247) :=
-    refined_decay_energy_join (i := 66561) (m := 77824) (n := 4096)
-      (a := 304696347018533) (b := 6816292459387) (c := 5580708258247)
-      (x := 2850706104745341103284780121518235) (y := 470570092001448284680789602795)
-      h18 NormCert.refined_decay_certificate_19
-  have h20 : refinedDecayEnergyBlock 66561 304696347018533 86016 =
+    refined_decay_energy_join (i := 66561) (m := 77824) (n := 4096) (a := 304696347018533) (b :=
+      6816292459387) (c := 5580708258247) (x := 2850706104745341103284780121518235) (y :=
+      470570092001448284680789602795) h18 NormCert.refined_decay_certificate_19
+  have h20 :
+    refinedDecayEnergyBlock 66561 304696347018533 86016 =
       (2851492107403048745722729596218965, 4569097474785) :=
-    refined_decay_energy_join (i := 66561) (m := 81920) (n := 4096)
-      (a := 304696347018533) (b := 5580708258247) (c := 4569097474785)
-      (x := 2851176674837342551569460911121030) (y := 315432565706194153268685097935)
-      h19 NormCert.refined_decay_certificate_20
-  have h21 : refinedDecayEnergyBlock 66561 304696347018533 90112 =
+    refined_decay_energy_join (i := 66561) (m := 81920) (n := 4096) (a := 304696347018533) (b :=
+      5580708258247) (c := 4569097474785) (x := 2851176674837342551569460911121030) (y :=
+      315432565706194153268685097935) h19 NormCert.refined_decay_certificate_20
+  have h21 :
+    refinedDecayEnergyBlock 66561 304696347018533 90112 =
       (2851703548174996406679776570942941, 3740860616275) :=
-    refined_decay_energy_join (i := 66561) (m := 86016) (n := 4096)
-      (a := 304696347018533) (b := 4569097474785) (c := 3740860616275)
-      (x := 2851492107403048745722729596218965) (y := 211440771947660957046974723976)
-      h20 NormCert.refined_decay_certificate_21
-  have h22 : refinedDecayEnergyBlock 66561 304696347018533 94208 =
+    refined_decay_energy_join (i := 66561) (m := 86016) (n := 4096) (a := 304696347018533) (b :=
+      4569097474785) (c := 3740860616275) (x := 2851492107403048745722729596218965) (y :=
+      211440771947660957046974723976) h20 NormCert.refined_decay_certificate_21
+  have h22 :
+    refinedDecayEnergyBlock 66561 304696347018533 94208 =
       (2851845281162971059640870351054262, 3062757629383) :=
-    refined_decay_energy_join (i := 66561) (m := 90112) (n := 4096)
-      (a := 304696347018533) (b := 3740860616275) (c := 3062757629383)
-      (x := 2851703548174996406679776570942941) (y := 141732987974652961093780111321)
-      h21 NormCert.refined_decay_certificate_22
-  have h23 : refinedDecayEnergyBlock 66561 304696347018533 98304 =
+    refined_decay_energy_join (i := 66561) (m := 90112) (n := 4096) (a := 304696347018533) (b :=
+      3740860616275) (c := 3062757629383) (x := 2851703548174996406679776570942941) (y :=
+      141732987974652961093780111321) h21 NormCert.refined_decay_certificate_22
+  have h23 :
+    refinedDecayEnergyBlock 66561 304696347018533 98304 =
       (2851940287625987094127371312170968, 2507573860310) :=
-    refined_decay_energy_join (i := 66561) (m := 94208) (n := 4096)
-      (a := 304696347018533) (b := 3062757629383) (c := 2507573860310)
-      (x := 2851845281162971059640870351054262) (y := 95006463016034486500961116706)
-      h22 NormCert.refined_decay_certificate_23
-  have h24 : refinedDecayEnergyBlock 66561 304696347018533 102400 =
+    refined_decay_energy_join (i := 66561) (m := 94208) (n := 4096) (a := 304696347018533) (b :=
+      3062757629383) (c := 2507573860310) (x := 2851845281162971059640870351054262) (y :=
+      95006463016034486500961116706) h22 NormCert.refined_decay_certificate_23
+  have h24 :
+    refinedDecayEnergyBlock 66561 304696347018533 102400 =
       (2852003972362645075835335911581546, 2053027834976) :=
-    refined_decay_energy_join (i := 66561) (m := 98304) (n := 4096)
-      (a := 304696347018533) (b := 2507573860310) (c := 2053027834976)
-      (x := 2851940287625987094127371312170968) (y := 63684736657981707964599410578)
-      h23 NormCert.refined_decay_certificate_24
-  have h25 : refinedDecayEnergyBlock 66561 304696347018533 106496 =
+    refined_decay_energy_join (i := 66561) (m := 98304) (n := 4096) (a := 304696347018533) (b :=
+      2507573860310) (c := 2053027834976) (x := 2851940287625987094127371312170968) (y :=
+      63684736657981707964599410578) h23 NormCert.refined_decay_certificate_24
+  have h25 :
+    refinedDecayEnergyBlock 66561 304696347018533 106496 =
       (2852046661518249996751576251472256, 1680877025348) :=
-    refined_decay_energy_join (i := 66561) (m := 102400) (n := 4096)
-      (a := 304696347018533) (b := 2053027834976) (c := 1680877025348)
-      (x := 2852003972362645075835335911581546) (y := 42689155604920916240339890710)
-      h24 NormCert.refined_decay_certificate_25
-  have h26 : refinedDecayEnergyBlock 66561 304696347018533 110592 =
+    refined_decay_energy_join (i := 66561) (m := 102400) (n := 4096) (a := 304696347018533) (b :=
+      2053027834976) (c := 1680877025348) (x := 2852003972362645075835335911581546) (y :=
+      42689155604920916240339890710) h24 NormCert.refined_decay_certificate_25
+  have h26 :
+    refinedDecayEnergyBlock 66561 304696347018533 110592 =
       (2852075276914997995291440597167109, 1376185712735) :=
-    refined_decay_energy_join (i := 66561) (m := 106496) (n := 4096)
-      (a := 304696347018533) (b := 1680877025348) (c := 1376185712735)
-      (x := 2852046661518249996751576251472256) (y := 28615396747998539864345694853)
-      h25 NormCert.refined_decay_certificate_26
-  have h27 : refinedDecayEnergyBlock 66561 304696347018533 114688 =
+    refined_decay_energy_join (i := 66561) (m := 106496) (n := 4096) (a := 304696347018533) (b :=
+      1680877025348) (c := 1376185712735) (x := 2852046661518249996751576251472256) (y :=
+      28615396747998539864345694853) h25 NormCert.refined_decay_certificate_26
+  have h27 :
+    refinedDecayEnergyBlock 66561 304696347018533 114688 =
       (2852094458389061617361385745341641, 1126725564904) :=
-    refined_decay_energy_join (i := 66561) (m := 110592) (n := 4096)
-      (a := 304696347018533) (b := 1376185712735) (c := 1126725564904)
-      (x := 2852075276914997995291440597167109) (y := 19181474063622069945148174532)
-      h26 NormCert.refined_decay_certificate_27
+    refined_decay_energy_join (i := 66561) (m := 110592) (n := 4096) (a := 304696347018533) (b :=
+      1376185712735) (c := 1126725564904) (x := 2852075276914997995291440597167109) (y :=
+      19181474063622069945148174532) h26 NormCert.refined_decay_certificate_27
   exact h27
 
 /-- Extend the checked decay prefix through the declared zero endpoint. -/
@@ -592,173 +589,173 @@ private theorem decay_before_final :
     refinedDecayEnergyBlock 66561 304696347018533 221184 =
       (2852133457834209589501119083491484, 6215654177) := by
   have h27 := decay_prefix
-  have h28 : refinedDecayEnergyBlock 66561 304696347018533 118784 =
+  have h28 :
+    refinedDecayEnergyBlock 66561 304696347018533 118784 =
       (2852107316115637649934286099605151, 922484870228) :=
-    refined_decay_energy_join (i := 66561) (m := 114688) (n := 4096)
-      (a := 304696347018533) (b := 1126725564904) (c := 922484870228)
-      (x := 2852094458389061617361385745341641) (y := 12857726576032572900354263510)
-      h27 NormCert.refined_decay_certificate_28
-  have h29 : refinedDecayEnergyBlock 66561 304696347018533 122880 =
+    refined_decay_energy_join (i := 66561) (m := 114688) (n := 4096) (a := 304696347018533) (b :=
+      1126725564904) (c := 922484870228) (x := 2852094458389061617361385745341641) (y :=
+      12857726576032572900354263510) h27 NormCert.refined_decay_certificate_28
+  have h29 :
+    refinedDecayEnergyBlock 66561 304696347018533 122880 =
       (2852115934907507106973067662088139, 755266732449) :=
-    refined_decay_energy_join (i := 66561) (m := 118784) (n := 4096)
-      (a := 304696347018533) (b := 922484870228) (c := 755266732449)
-      (x := 2852107316115637649934286099605151) (y := 8618791869457038781562482988)
-      h28 NormCert.refined_decay_certificate_29
-  have h30 : refinedDecayEnergyBlock 66561 304696347018533 126976 =
+    refined_decay_energy_join (i := 66561) (m := 118784) (n := 4096) (a := 304696347018533) (b :=
+      922484870228) (c := 755266732449) (x := 2852107316115637649934286099605151) (y :=
+      8618791869457038781562482988) h28 NormCert.refined_decay_certificate_29
+  have h30 :
+    refinedDecayEnergyBlock 66561 304696347018533 126976 =
       (2852121712256469358384524228904418, 618360100619) :=
-    refined_decay_energy_join (i := 66561) (m := 122880) (n := 4096)
-      (a := 304696347018533) (b := 755266732449) (c := 618360100619)
-      (x := 2852115934907507106973067662088139) (y := 5777348962251411456566816279)
-      h29 NormCert.refined_decay_certificate_30
-  have h31 : refinedDecayEnergyBlock 66561 304696347018533 131072 =
+    refined_decay_energy_join (i := 66561) (m := 122880) (n := 4096) (a := 304696347018533) (b :=
+      755266732449) (c := 618360100619) (x := 2852115934907507106973067662088139) (y :=
+      5777348962251411456566816279) h29 NormCert.refined_decay_certificate_30
+  have h31 :
+    refinedDecayEnergyBlock 66561 304696347018533 131072 =
       (2852125584929291232316775056141944, 506270430830) :=
-    refined_decay_energy_join (i := 66561) (m := 126976) (n := 4096)
-      (a := 304696347018533) (b := 618360100619) (c := 506270430830)
-      (x := 2852121712256469358384524228904418) (y := 3872672821873932250827237526)
-      h30 NormCert.refined_decay_certificate_31
-  have h32 : refinedDecayEnergyBlock 66561 304696347018533 135168 =
+    refined_decay_energy_join (i := 66561) (m := 126976) (n := 4096) (a := 304696347018533) (b :=
+      618360100619) (c := 506270430830) (x := 2852121712256469358384524228904418) (y :=
+      3872672821873932250827237526) h30 NormCert.refined_decay_certificate_31
+  have h32 :
+    refinedDecayEnergyBlock 66561 304696347018533 135168 =
       (2852128180859515426477284429916934, 414499171077) :=
-    refined_decay_energy_join (i := 66561) (m := 131072) (n := 4096)
-      (a := 304696347018533) (b := 506270430830) (c := 414499171077)
-      (x := 2852125584929291232316775056141944) (y := 2595930224194160509373774990)
-      h31 NormCert.refined_decay_certificate_32
-  have h33 : refinedDecayEnergyBlock 66561 304696347018533 139264 =
+    refined_decay_energy_join (i := 66561) (m := 131072) (n := 4096) (a := 304696347018533) (b :=
+      506270430830) (c := 414499171077) (x := 2852125584929291232316775056141944) (y :=
+      2595930224194160509373774990) h31 NormCert.refined_decay_certificate_32
+  have h33 :
+    refinedDecayEnergyBlock 66561 304696347018533 139264 =
       (2852129920963582648317042235324670, 339363218489) :=
-    refined_decay_energy_join (i := 66561) (m := 135168) (n := 4096)
-      (a := 304696347018533) (b := 414499171077) (c := 339363218489)
-      (x := 2852128180859515426477284429916934) (y := 1740104067221839757805407736)
-      h32 NormCert.refined_decay_certificate_33
-  have h34 : refinedDecayEnergyBlock 66561 304696347018533 143360 =
+    refined_decay_energy_join (i := 66561) (m := 135168) (n := 4096) (a := 304696347018533) (b :=
+      414499171077) (c := 339363218489) (x := 2852128180859515426477284429916934) (y :=
+      1740104067221839757805407736) h32 NormCert.refined_decay_certificate_33
+  have h34 :
+    refinedDecayEnergyBlock 66561 304696347018533 143360 =
       (2852131087390221024406294073067627, 277847103404) :=
-    refined_decay_energy_join (i := 66561) (m := 139264) (n := 4096)
-      (a := 304696347018533) (b := 339363218489) (c := 277847103404)
-      (x := 2852129920963582648317042235324670) (y := 1166426638376089251837742957)
-      h33 NormCert.refined_decay_certificate_34
-  have h35 : refinedDecayEnergyBlock 66561 304696347018533 147456 =
+    refined_decay_energy_join (i := 66561) (m := 139264) (n := 4096) (a := 304696347018533) (b :=
+      339363218489) (c := 277847103404) (x := 2852129920963582648317042235324670) (y :=
+      1166426638376089251837742957) h33 NormCert.refined_decay_certificate_34
+  have h35 :
+    refinedDecayEnergyBlock 66561 304696347018533 147456 =
       (2852131869269378797143615130564041, 227481968218) :=
-    refined_decay_energy_join (i := 66561) (m := 143360) (n := 4096)
-      (a := 304696347018533) (b := 277847103404) (c := 227481968218)
-      (x := 2852131087390221024406294073067627) (y := 781879157772737321057496414)
-      h34 NormCert.refined_decay_certificate_35
-  have h36 : refinedDecayEnergyBlock 66561 304696347018533 151552 =
+    refined_decay_energy_join (i := 66561) (m := 143360) (n := 4096) (a := 304696347018533) (b :=
+      277847103404) (c := 227481968218) (x := 2852131087390221024406294073067627) (y :=
+      781879157772737321057496414) h34 NormCert.refined_decay_certificate_35
+  have h36 :
+    refinedDecayEnergyBlock 66561 304696347018533 151552 =
       (2852132393378651858783955917434802, 186246483132) :=
-    refined_decay_energy_join (i := 66561) (m := 147456) (n := 4096)
-      (a := 304696347018533) (b := 227481968218) (c := 186246483132)
-      (x := 2852131869269378797143615130564041) (y := 524109273061640340786870761)
-      h35 NormCert.refined_decay_certificate_36
-  have h37 : refinedDecayEnergyBlock 66561 304696347018533 155648 =
+    refined_decay_energy_join (i := 66561) (m := 147456) (n := 4096) (a := 304696347018533) (b :=
+      227481968218) (c := 186246483132) (x := 2852131869269378797143615130564041) (y :=
+      524109273061640340786870761) h35 NormCert.refined_decay_certificate_36
+  have h37 :
+    refinedDecayEnergyBlock 66561 304696347018533 155648 =
       (2852132744699603743352333186471516, 152485723357) :=
-    refined_decay_energy_join (i := 66561) (m := 151552) (n := 4096)
-      (a := 304696347018533) (b := 186246483132) (c := 152485723357)
-      (x := 2852132393378651858783955917434802) (y := 351320951884568377269036714)
-      h36 NormCert.refined_decay_certificate_37
-  have h38 : refinedDecayEnergyBlock 66561 304696347018533 159744 =
+    refined_decay_energy_join (i := 66561) (m := 151552) (n := 4096) (a := 304696347018533) (b :=
+      186246483132) (c := 152485723357) (x := 2852132393378651858783955917434802) (y :=
+      351320951884568377269036714) h36 NormCert.refined_decay_certificate_37
+  have h38 :
+    refinedDecayEnergyBlock 66561 304696347018533 159744 =
       (2852132980197080359185347057525755, 124844751122) :=
-    refined_decay_energy_join (i := 66561) (m := 155648) (n := 4096)
-      (a := 304696347018533) (b := 152485723357) (c := 124844751122)
-      (x := 2852132744699603743352333186471516) (y := 235497476615833013871054239)
-      h37 NormCert.refined_decay_certificate_38
-  have h39 : refinedDecayEnergyBlock 66561 304696347018533 163840 =
+    refined_decay_energy_join (i := 66561) (m := 155648) (n := 4096) (a := 304696347018533) (b :=
+      152485723357) (c := 124844751122) (x := 2852132744699603743352333186471516) (y :=
+      235497476615833013871054239) h37 NormCert.refined_decay_certificate_38
+  have h39 :
+    refinedDecayEnergyBlock 66561 304696347018533 163840 =
       (2852133138055759718259506142271839, 102214237088) :=
-    refined_decay_energy_join (i := 66561) (m := 159744) (n := 4096)
-      (a := 304696347018533) (b := 124844751122) (c := 102214237088)
-      (x := 2852132980197080359185347057525755) (y := 157858679359074159084746084)
-      h38 NormCert.refined_decay_certificate_39
-  have h40 : refinedDecayEnergyBlock 66561 304696347018533 167936 =
+    refined_decay_energy_join (i := 66561) (m := 159744) (n := 4096) (a := 304696347018533) (b :=
+      124844751122) (c := 102214237088) (x := 2852132980197080359185347057525755) (y :=
+      157858679359074159084746084) h38 NormCert.refined_decay_certificate_39
+  have h40 :
+    refinedDecayEnergyBlock 66561 304696347018533 167936 =
       (2852133243871596869856980472649912, 83685939297) :=
-    refined_decay_energy_join (i := 66561) (m := 163840) (n := 4096)
-      (a := 304696347018533) (b := 102214237088) (c := 83685939297)
-      (x := 2852133138055759718259506142271839) (y := 105815837151597474330378073)
-      h39 NormCert.refined_decay_certificate_40
-  have h41 : refinedDecayEnergyBlock 66561 304696347018533 172032 =
+    refined_decay_energy_join (i := 66561) (m := 163840) (n := 4096) (a := 304696347018533) (b :=
+      102214237088) (c := 83685939297) (x := 2852133138055759718259506142271839) (y :=
+      105815837151597474330378073) h39 NormCert.refined_decay_certificate_40
+  have h41 :
+    refinedDecayEnergyBlock 66561 304696347018533 172032 =
       (2852133314802073711726631925532003, 68516252112) :=
-    refined_decay_energy_join (i := 66561) (m := 167936) (n := 4096)
-      (a := 304696347018533) (b := 83685939297) (c := 68516252112)
-      (x := 2852133243871596869856980472649912) (y := 70930476841869651452882091)
-      h40 NormCert.refined_decay_certificate_41
-  have h42 : refinedDecayEnergyBlock 66561 304696347018533 176128 =
+    refined_decay_energy_join (i := 66561) (m := 167936) (n := 4096) (a := 304696347018533) (b :=
+      83685939297) (c := 68516252112) (x := 2852133243871596869856980472649912) (y :=
+      70930476841869651452882091) h40 NormCert.refined_decay_certificate_41
+  have h42 :
+    refinedDecayEnergyBlock 66561 304696347018533 176128 =
       (2852133362348194226146660799562735, 56096362690) :=
-    refined_decay_energy_join (i := 66561) (m := 172032) (n := 4096)
-      (a := 304696347018533) (b := 68516252112) (c := 56096362690)
-      (x := 2852133314802073711726631925532003) (y := 47546120514420028874030732)
-      h41 NormCert.refined_decay_certificate_42
-  have h43 : refinedDecayEnergyBlock 66561 304696347018533 180224 =
+    refined_decay_energy_join (i := 66561) (m := 172032) (n := 4096) (a := 304696347018533) (b :=
+      68516252112) (c := 56096362690) (x := 2852133314802073711726631925532003) (y :=
+      47546120514420028874030732) h41 NormCert.refined_decay_certificate_42
+  have h43 :
+    refinedDecayEnergyBlock 66561 304696347018533 180224 =
       (2852133394219311916790142236436812, 45927817277) :=
-    refined_decay_energy_join (i := 66561) (m := 176128) (n := 4096)
-      (a := 304696347018533) (b := 56096362690) (c := 45927817277)
-      (x := 2852133362348194226146660799562735) (y := 31871117690643481436874077)
-      h42 NormCert.refined_decay_certificate_43
-  have h44 : refinedDecayEnergyBlock 66561 304696347018533 184320 =
+    refined_decay_energy_join (i := 66561) (m := 176128) (n := 4096) (a := 304696347018533) (b :=
+      56096362690) (c := 45927817277) (x := 2852133362348194226146660799562735) (y :=
+      31871117690643481436874077) h42 NormCert.refined_decay_certificate_43
+  have h44 :
+    refinedDecayEnergyBlock 66561 304696347018533 184320 =
       (2852133415583160988485834082958714, 37602516389) :=
-    refined_decay_energy_join (i := 66561) (m := 180224) (n := 4096)
-      (a := 304696347018533) (b := 45927817277) (c := 37602516389)
-      (x := 2852133394219311916790142236436812) (y := 21363849071695691846521902)
-      h43 NormCert.refined_decay_certificate_44
-  have h45 : refinedDecayEnergyBlock 66561 304696347018533 188416 =
+    refined_decay_energy_join (i := 66561) (m := 180224) (n := 4096) (a := 304696347018533) (b :=
+      45927817277) (c := 37602516389) (x := 2852133394219311916790142236436812) (y :=
+      21363849071695691846521902) h43 NormCert.refined_decay_certificate_44
+  have h45 :
+    refinedDecayEnergyBlock 66561 304696347018533 188416 =
       (2852133429903777268934010218219921, 30786336582) :=
-    refined_decay_energy_join (i := 66561) (m := 184320) (n := 4096)
-      (a := 304696347018533) (b := 37602516389) (c := 30786336582)
-      (x := 2852133415583160988485834082958714) (y := 14320616280448176135261207)
-      h44 NormCert.refined_decay_certificate_45
-  have h46 : refinedDecayEnergyBlock 66561 304696347018533 192512 =
+    refined_decay_energy_join (i := 66561) (m := 184320) (n := 4096) (a := 304696347018533) (b :=
+      37602516389) (c := 30786336582) (x := 2852133415583160988485834082958714) (y :=
+      14320616280448176135261207) h44 NormCert.refined_decay_certificate_45
+  have h46 :
+    refinedDecayEnergyBlock 66561 304696347018533 192512 =
       (2852133439503173441540087284693719, 25205720539) :=
-    refined_decay_energy_join (i := 66561) (m := 188416) (n := 4096)
-      (a := 304696347018533) (b := 30786336582) (c := 25205720539)
-      (x := 2852133429903777268934010218219921) (y := 9599396172606077066473798)
-      h45 NormCert.refined_decay_certificate_46
-  have h47 : refinedDecayEnergyBlock 66561 304696347018533 196608 =
+    refined_decay_energy_join (i := 66561) (m := 188416) (n := 4096) (a := 304696347018533) (b :=
+      30786336582) (c := 25205720539) (x := 2852133429903777268934010218219921) (y :=
+      9599396172606077066473798) h45 NormCert.refined_decay_certificate_46
+  have h47 :
+    refinedDecayEnergyBlock 66561 304696347018533 196608 =
       (2852133445937841130250938657432805, 20636698568) :=
-    refined_decay_energy_join (i := 66561) (m := 192512) (n := 4096)
-      (a := 304696347018533) (b := 25205720539) (c := 20636698568)
-      (x := 2852133439503173441540087284693719) (y := 6434667688710851372739086)
-      h46 NormCert.refined_decay_certificate_47
-  have h48 : refinedDecayEnergyBlock 66561 304696347018533 200704 =
+    refined_decay_energy_join (i := 66561) (m := 192512) (n := 4096) (a := 304696347018533) (b :=
+      25205720539) (c := 20636698568) (x := 2852133439503173441540087284693719) (y :=
+      6434667688710851372739086) h46 NormCert.refined_decay_certificate_47
+  have h48 :
+    refinedDecayEnergyBlock 66561 304696347018533 200704 =
       (2852133450251127878515133526968375, 16895899776) :=
-    refined_decay_energy_join (i := 66561) (m := 196608) (n := 4096)
-      (a := 304696347018533) (b := 20636698568) (c := 16895899776)
-      (x := 2852133445937841130250938657432805) (y := 4313286748264194869535570)
-      h47 NormCert.refined_decay_certificate_48
-  have h49 : refinedDecayEnergyBlock 66561 304696347018533 204800 =
+    refined_decay_energy_join (i := 66561) (m := 196608) (n := 4096) (a := 304696347018533) (b :=
+      20636698568) (c := 16895899776) (x := 2852133445937841130250938657432805) (y :=
+      4313286748264194869535570) h47 NormCert.refined_decay_certificate_48
+  have h49 :
+    refinedDecayEnergyBlock 66561 304696347018533 204800 =
       (2852133453142410447358196913888771, 13833192732) :=
-    refined_decay_energy_join (i := 66561) (m := 200704) (n := 4096)
-      (a := 304696347018533) (b := 16895899776) (c := 13833192732)
-      (x := 2852133450251127878515133526968375) (y := 2891282568843063386920396)
-      h48 NormCert.refined_decay_certificate_49
-  have h50 : refinedDecayEnergyBlock 66561 304696347018533 208896 =
+    refined_decay_energy_join (i := 66561) (m := 200704) (n := 4096) (a := 304696347018533) (b :=
+      16895899776) (c := 13833192732) (x := 2852133450251127878515133526968375) (y :=
+      2891282568843063386920396) h48 NormCert.refined_decay_certificate_49
+  have h50 :
+    refinedDecayEnergyBlock 66561 304696347018533 208896 =
       (2852133455080495116526725849968540, 11325660344) :=
-    refined_decay_energy_join (i := 66561) (m := 204800) (n := 4096)
-      (a := 304696347018533) (b := 13833192732) (c := 11325660344)
-      (x := 2852133453142410447358196913888771) (y := 1938084669168528936079769)
-      h49 NormCert.refined_decay_certificate_50
-  have h51 : refinedDecayEnergyBlock 66561 304696347018533 212992 =
+    refined_decay_energy_join (i := 66561) (m := 204800) (n := 4096) (a := 304696347018533) (b :=
+      13833192732) (c := 11325660344) (x := 2852133453142410447358196913888771) (y :=
+      1938084669168528936079769) h49 NormCert.refined_decay_certificate_50
+  have h51 :
+    refinedDecayEnergyBlock 66561 304696347018533 212992 =
       (2852133456379632126162249100514595, 9272666408) :=
-    refined_decay_energy_join (i := 66561) (m := 208896) (n := 4096)
-      (a := 304696347018533) (b := 11325660344) (c := 9272666408)
-      (x := 2852133455080495116526725849968540) (y := 1299137009635523250546055)
-      h50 NormCert.refined_decay_certificate_51
-  have h52 : refinedDecayEnergyBlock 66561 304696347018533 217088 =
+    refined_decay_energy_join (i := 66561) (m := 208896) (n := 4096) (a := 304696347018533) (b :=
+      11325660344) (c := 9272666408) (x := 2852133455080495116526725849968540) (y :=
+      1299137009635523250546055) h50 NormCert.refined_decay_certificate_51
+  have h52 :
+    refinedDecayEnergyBlock 66561 304696347018533 217088 =
       (2852133457250469703104409368758192, 7591817158) :=
-    refined_decay_energy_join (i := 66561) (m := 212992) (n := 4096)
-      (a := 304696347018533) (b := 9272666408) (c := 7591817158)
-      (x := 2852133456379632126162249100514595) (y := 870837576942160268243597)
-      h51 NormCert.refined_decay_certificate_52
-  have h53 : refinedDecayEnergyBlock 66561 304696347018533 221184 =
+    refined_decay_energy_join (i := 66561) (m := 212992) (n := 4096) (a := 304696347018533) (b :=
+      9272666408) (c := 7591817158) (x := 2852133456379632126162249100514595) (y :=
+      870837576942160268243597) h51 NormCert.refined_decay_certificate_52
+  have h53 :
+    refinedDecayEnergyBlock 66561 304696347018533 221184 =
       (2852133457834209589501119083491484, 6215654177) :=
-    refined_decay_energy_join (i := 66561) (m := 217088) (n := 4096)
-      (a := 304696347018533) (b := 7591817158) (c := 6215654177)
-      (x := 2852133457250469703104409368758192) (y := 583739886396709714733292)
-      h52 NormCert.refined_decay_certificate_53
+    refined_decay_energy_join (i := 66561) (m := 217088) (n := 4096) (a := 304696347018533) (b :=
+      7591817158) (c := 6215654177) (x := 2852133457250469703104409368758192) (y :=
+      583739886396709714733292) h52 NormCert.refined_decay_certificate_53
   exact h53
 
 /-- Add the final decay block, which ends at the declared zero sample. -/
 private theorem decay_total :
     refinedDecayEnergyBlock 66561 304696347018533 222719 =
       (2852133457999400328060390660011604, 0) := by
-  have h54 : refinedDecayEnergyBlock 66561 304696347018533 222719 =
+  have h54 :
+    refinedDecayEnergyBlock 66561 304696347018533 222719 =
       (2852133457999400328060390660011604, 0) :=
-    refined_decay_energy_join (i := 66561) (m := 221184) (n := 1535)
-      (a := 304696347018533) (b := 6215654177) (c := 0)
-      (x := 2852133457834209589501119083491484) (y := 165190738559271576520120)
+    refined_decay_energy_join (i := 66561) (m := 221184) (n := 1535) (a := 304696347018533) (b :=
+      6215654177) (c := 0) (x := 2852133457834209589501119083491484) (y := 165190738559271576520120)
       decay_before_final NormCert.refined_decay_certificate_54
   exact h54
 
@@ -793,4 +790,5 @@ theorem refined_spline_norm_exact :
   norm_num only [Int.cast_ofNat]
 
 end
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

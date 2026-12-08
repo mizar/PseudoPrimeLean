@@ -36,8 +36,7 @@ theorem square_witness_89_to_35 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Pr
           obtain ⟨r, hr, hb, hf⟩ :=
             exists_prime_reject_square_seed43_133 hn ho hp hdiv hnext
               (square_factor_budget_133 hp810)
-          exact
-            ⟨r, hr, (Nat.cast_le.mpr hb).trans (by norm_num only : (43 : ℝ) ≤ 89), hf⟩
+          exact ⟨r, hr, (Nat.cast_le.mpr hb).trans (by norm_num only : (43 : ℝ) ≤ 89), hf⟩
         · by_cases hthird : p ≤ 1372508
           · have hp19640 : 19640 ≤ p := Nat.succ_le_of_lt (Nat.lt_of_not_ge hnext)
             obtain ⟨r, hr, hb, hf⟩ :=

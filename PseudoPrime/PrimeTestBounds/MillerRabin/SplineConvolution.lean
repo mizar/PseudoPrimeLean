@@ -348,9 +348,7 @@ private theorem spline_regroup (sample : ℕ → ℤ) (n : ℕ) (W : ℕ → ℝ
       ∑ k ∈ Finset.range (2 * n + 3),
         (if k = 0 then 0
           else
-            ((∑ i ∈ Finset.Icc (k - 1 - n) (min (k - 1) n),
-                  sample i * sample (k - 1 - i) :
-                ℤ) :
+            ((∑ i ∈ Finset.Icc (k - 1 - n) (min (k - 1) n), sample i * sample (k - 1 - i) : ℤ) :
               ℝ)) *
           W k := by
   let P := Finset.range (n + 1) ×ˢ Finset.range (n + 1)
@@ -370,11 +368,7 @@ private theorem spline_regroup (sample : ℕ → ℤ) (n : ℕ) (W : ℕ → ℝ
   apply Finset.sum_congr rfl
   intro k _
   calc
-    _ =
-        (∑ ij ∈ P.filter (fun ij ↦ node ij = k),
-            ((sample ij.1 * sample ij.2 : ℤ) : ℝ)) *
-          W k :=
-      by
+    _ = (∑ ij ∈ P.filter (fun ij ↦ node ij = k), ((sample ij.1 * sample ij.2 : ℤ) : ℝ)) * W k := by
       rw [Finset.sum_mul]
       apply Finset.sum_congr rfl
       intro ij hij
@@ -384,9 +378,7 @@ private theorem spline_regroup (sample : ℕ → ℤ) (n : ℕ) (W : ℕ → ℝ
       | zero =>
         rw [ite_eq_left rfl, zero_mul]
         have hsum :
-          (∑ ij ∈ P.filter (fun ij ↦ node ij = 0),
-              ((sample ij.1 * sample ij.2 : ℤ) : ℝ)) =
-            0 := by
+          (∑ ij ∈ P.filter (fun ij ↦ node ij = 0), ((sample ij.1 * sample ij.2 : ℤ) : ℝ)) = 0 := by
           apply Finset.sum_eq_zero
           intro ij hij
           exact (Nat.succ_ne_zero _ (Finset.mem_filter.mp hij).2).elim
@@ -401,14 +393,16 @@ private theorem spline_regroup (sample : ℕ → ℤ) (n : ℕ) (W : ℕ → ℝ
 The physical grid indices start at one, so their sum is two greater
 than the convolution coefficient index. -/
 theorem refined_spline_regroup (W : ℕ → ℝ) :
-    (∑ i ∈ Finset.range 289279, ∑ j ∈ Finset.range 289279,
-        ((refinedSplineSample (i + 1) * refinedSplineSample (j + 1) : ℤ) : ℝ) *
-          W (i + j + 2)) =
+    (∑ i ∈ Finset.range 289279,
+        ∑ j ∈ Finset.range 289279,
+          ((refinedSplineSample (i + 1) * refinedSplineSample (j + 1) : ℤ) : ℝ) * W (i + j + 2)) =
       ∑ k ∈ Finset.range 578559,
         (if k = 0 then 0 else (refinedSplineConvCoeff (k - 1) : ℝ)) * W (k + 1) := by
-  rw [← Finset.sum_product _ _ (fun ij : ℕ × ℕ ↦
-    ((refinedSplineSample (ij.1 + 1) * refinedSplineSample (ij.2 + 1) : ℤ) : ℝ) *
-      W (ij.1 + ij.2 + 2))]
+  rw [←
+    Finset.sum_product _ _
+      (fun ij : ℕ × ℕ ↦
+        ((refinedSplineSample (ij.1 + 1) * refinedSplineSample (ij.2 + 1) : ℤ) : ℝ) *
+          W (ij.1 + ij.2 + 2))]
   exact spline_regroup (fun i ↦ refinedSplineSample (i + 1)) 289278 (fun k ↦ W (k + 1))
 
 /-- The appendix's fixed grid spline is the integral convolution of the

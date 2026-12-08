@@ -23,9 +23,8 @@ def refinedEulerBucketCheck (check : ℕ → RefinedEulerAtom → Bool) (i : Fin
 /-- If an additional check succeeds for every bucket, it succeeds for each keyed
 row. The checked key lookup recovers the same atom. -/
 theorem refined_euler_check_of_buckets {check : ℕ → RefinedEulerAtom → Bool}
-    (hc : ∀ i : Fin 16, refinedEulerBucketCheck check i = true)
-    {n : ℕ} (hn : n ∈ refinedEulerPrefixSet) :
-    check n (refinedEulerData n) = true := by
+    (hc : ∀ i : Fin 16, refinedEulerBucketCheck check i = true) {n : ℕ}
+    (hn : n ∈ refinedEulerPrefixSet) : check n (refinedEulerData n) = true := by
   obtain ⟨row, hrow, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hn)
   obtain ⟨i, hi, _, _⟩ := row_bucket hrow
   rw [row_lookup row hrow]
@@ -47,14 +46,14 @@ private theorem bucket_sum_flatMap (raw : RefinedEulerAtom → ℚ) (indices : L
 
 /-- An indexed contribution that reduces to its raw atom form on prime powers
 has the same sum as the sixteen direct bucket sums. -/
-theorem refined_euler_sum_of_buckets (f : ℕ → RefinedEulerAtom → ℚ)
-    (raw : RefinedEulerAtom → ℚ) (he : ∀ n r, IsPrimePow n → f n r = raw r) :
+theorem refined_euler_sum_of_buckets (f : ℕ → RefinedEulerAtom → ℚ) (raw : RefinedEulerAtom → ℚ)
+    (he : ∀ n r, IsPrimePow n → f n r = raw r) :
     (∑ n ∈ refinedEulerPrefixSet, f n (refinedEulerData n)) =
       ((List.finRange 16).map (refinedEulerBucketSum raw)).sum := by
   have hd : (refinedEulerRows.map Prod.fst).Nodup :=
     (List.isChain_iff_pairwise.mp prefix_keys_chain).imp ne_of_lt
-  rw [← bucket_sum_flatMap, ← refinedEulerRows, refinedEulerPrefixSet,
-    List.sum_toFinset _ hd, List.map_map]
+  rw [← bucket_sum_flatMap, ← refinedEulerRows, refinedEulerPrefixSet, List.sum_toFinset _ hd,
+    List.map_map]
   congr 1
   apply List.map_congr_left
   intro row hrow
@@ -65,9 +64,10 @@ theorem refined_euler_sum_of_buckets (f : ℕ → RefinedEulerAtom → ℚ)
 
 /-- Check completeness on each of the 64 indices of a bucket through 1000. -/
 private theorem bucket_prime_power_complete (i : Fin 16) :
-    ∀ j : Fin 64, i.val * 64 + j.val ≤ 1000 →
-      IsPrimePow (i.val * 64 + j.val) →
-      i.val * 64 + j.val ∈ (refinedEulerBucket i).map Prod.fst := by
+    ∀ j : Fin 64,
+      i.val * 64 + j.val ≤ 1000 →
+        IsPrimePow (i.val * 64 + j.val) →
+        i.val * 64 + j.val ∈ (refinedEulerBucket i).map Prod.fst := by
   fin_cases i <;> decide +kernel
 
 /-- Every prime power up to 1000 occurs in its certified bucket and thus in the
@@ -86,8 +86,9 @@ theorem refined_euler_checked_support :
   have hm := bucket_prime_power_complete i j (hidx.symm ▸ hlim) (hidx.symm ▸ hp)
   rw [hidx] at hm
   obtain ⟨row, hrow, rfl⟩ := List.mem_map.mp hm
-  exact List.mem_toFinset.mpr (List.mem_map.mpr
-    ⟨row, List.mem_flatMap.mpr ⟨i, List.mem_finRange i, hrow⟩, rfl⟩)
+  exact
+    List.mem_toFinset.mpr
+      (List.mem_map.mpr ⟨row, List.mem_flatMap.mpr ⟨i, List.mem_finRange i, hrow⟩, rfl⟩)
 
 /-- All stored indices lie in the interval from one through 1000. The row
 certificate supplies positivity and the bucket key check supplies the upper bound. -/
@@ -100,9 +101,9 @@ theorem refined_euler_checked_subset : refinedEulerPrefixSet ⊆ Finset.Ioc 0 10
 
 /-- Substituting certified scalar totals into the common indexed sum lets
 callers check a comparison over just sixteen rational values. -/
-theorem refined_euler_sum_eq_totals (f : ℕ → RefinedEulerAtom → ℚ)
-    (raw : RefinedEulerAtom → ℚ) (he : ∀ n r, IsPrimePow n → f n r = raw r)
-    (totals : Fin 16 → ℚ) (ht : ∀ i, refinedEulerBucketSum raw i = totals i) :
+theorem refined_euler_sum_eq_totals (f : ℕ → RefinedEulerAtom → ℚ) (raw : RefinedEulerAtom → ℚ)
+    (he : ∀ n r, IsPrimePow n → f n r = raw r) (totals : Fin 16 → ℚ)
+    (ht : ∀ i, refinedEulerBucketSum raw i = totals i) :
     (∑ n ∈ refinedEulerPrefixSet, f n (refinedEulerData n)) =
       ((List.finRange 16).map totals).sum := by
   rw [refined_euler_sum_of_buckets f raw he]

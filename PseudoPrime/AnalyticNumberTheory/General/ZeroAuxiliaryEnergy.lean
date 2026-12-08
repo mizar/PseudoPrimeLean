@@ -57,11 +57,14 @@ theorem three_zero_energy_of_gaps (F : ℂ → ℂ) (ρ : Fin 3 → ℂ) (a : Fi
 
 /-- An auxiliary row budget controls the difference of two actual zero-height
 prefixes, with the original analytic multiplicities in the resulting bound. -/
-theorem finite_zero_block_point_le_aux {F : ℂ → ℂ} (S : Finset ℂ) (a : ℂ → ℂ)
-    (h : ℂ → ℝ) {U T R : ℝ} (hU : 0 ≤ U) (hUT : U ≤ T) (hR₀ : 0 ≤ R)
-    (hh : ∀ ρ ∈ S, 0 < h ρ)
-    (hR : ∀ ρ ∈ S, (∑ z ∈ S, (analyticOrderNatAt F z : ℝ) * h z *
-      PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (ρ.im - z.im)) ≤ R * h ρ) :
+theorem finite_zero_block_point_le_aux {F : ℂ → ℂ} (S : Finset ℂ) (a : ℂ → ℂ) (h : ℂ → ℝ)
+    {U T R : ℝ} (hU : 0 ≤ U) (hUT : U ≤ T) (hR₀ : 0 ≤ R) (hh : ∀ ρ ∈ S, 0 < h ρ)
+    (hR :
+      ∀ ρ ∈ S,
+        (∑ z ∈ S,
+            (analyticOrderNatAt F z : ℝ) * h z *
+              PseudoPrime.Analysis.ExponentialMeanSquare.gramKernel (ρ.im - z.im)) ≤
+          R * h ρ) :
     ‖PseudoPrime.Analysis.ExponentialMeanSquare.exponentialSum S Complex.im
               (PseudoPrime.Analysis.ExponentialMeanSquare.heightCoefficients Complex.im
                 (fun ρ ↦ ((analyticOrderNatAt F ρ : ℝ) : ℂ) * a ρ) T)

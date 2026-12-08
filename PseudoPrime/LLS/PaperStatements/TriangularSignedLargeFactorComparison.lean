@@ -121,7 +121,6 @@ theorem exists_prime_signedGap_reduced {q : ℕ} [NeZero q] (H : Subgroup (ZMod 
     NumberTheory.residueInSubgroup q H p := by
     by_contra hout
     exact hnone ⟨p, hp, hle, Or.inr hout⟩
-  exact
-    (not_le_of_gt hgap) (triangular18_largeFactor_reduced H hGRH hx hlarge hsmall)
+  exact (not_le_of_gt hgap) (triangular18_largeFactor_reduced H hGRH hx hlarge hsmall)
 
 end PseudoPrime.LLS.PaperStatements

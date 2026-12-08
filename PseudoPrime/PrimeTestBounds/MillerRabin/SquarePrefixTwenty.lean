@@ -18,8 +18,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The fixed witness bound 23 gives coefficient four twenty-fifths from
 logarithm 11.99 through twenty for the square-factor class. -/
 theorem square_bound_1199_to_twenty : BoundOn SquareFactor (4 / 25) (1199 / 100) 20 := by
-  apply BoundOn.of_fixed (B := 23) (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+  apply
+    BoundOn.of_fixed (B := 23) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   intro n hn ho _ hs _ hL
   obtain ⟨p, hp, hd⟩ := hs
   exact square_witness_23_to_twenty hn ho hp hd (by simpa only [Rat.cast_ofNat] using hL)

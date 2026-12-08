@@ -14,8 +14,8 @@ import Mathlib.Data.Nat.Find
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private theorem sum_prefix_eq {M : Finset ℕ} {W : ℕ → ℝ} {P Q : ℕ → Prop}
-    [DecidablePred P] [DecidablePred Q] (h : ∀ m ∈ M, W m ≠ 0 → (P m ↔ Q m)) :
+private theorem sum_prefix_eq {M : Finset ℕ} {W : ℕ → ℝ} {P Q : ℕ → Prop} [DecidablePred P]
+    [DecidablePred Q] (h : ∀ m ∈ M, W m ≠ 0 → (P m ↔ Q m)) :
     (∑ m ∈ M.filter P, W m) = ∑ m ∈ M.filter Q, W m := by
   rw [Finset.sum_filter, Finset.sum_filter]
   apply Finset.sum_congr rfl
@@ -40,11 +40,13 @@ private theorem prefix_before_next_prime {M : Finset ℕ} {W : ℕ → ℝ} {r :
 nonnegative radius interval, check the prefix immediately before each
 prime crossing and check the closed prefix at the final radius. Nonzero
 weights are indexed by integers with prime minimum factor. -/
-public theorem prime_prefix_margin {M : Finset ℕ} {W : ℕ → ℝ} {a b r E : ℝ}
-    (ha : 0 ≤ a) (hr : r ∈ Set.Icc a b)
-    (hprime : ∀ m ∈ M, W m ≠ 0 → m.minFac.Prime)
-    (hcross : ∀ p : ℕ, p.Prime → a ^ 2 < (p : ℝ) → (p : ℝ) ≤ b ^ 2 →
-      4 * Real.sqrt p + E < 4 * (∑ m ∈ M with m.minFac < p, W m))
+public theorem prime_prefix_margin {M : Finset ℕ} {W : ℕ → ℝ} {a b r E : ℝ} (ha : 0 ≤ a)
+    (hr : r ∈ Set.Icc a b) (hprime : ∀ m ∈ M, W m ≠ 0 → m.minFac.Prime)
+    (hcross :
+      ∀ p : ℕ,
+        p.Prime →
+          a ^ 2 < (p : ℝ) →
+          (p : ℝ) ≤ b ^ 2 → 4 * Real.sqrt p + E < 4 * (∑ m ∈ M with m.minFac < p, W m))
     (hend : 4 * b + E < 4 * (∑ m ∈ M with (m.minFac : ℝ) ≤ b ^ 2, W m)) :
     4 * r + E < 4 * (∑ m ∈ M with (m.minFac : ℝ) ≤ r ^ 2, W m) := by
   classical
@@ -53,39 +55,48 @@ public theorem prime_prefix_margin {M : Finset ℕ} {W : ℕ → ℝ} {a b r E :
   · let p := Nat.find hn
     obtain ⟨hp, hpr, hpb⟩ := Nat.find_spec hn
     rw [prefix_before_next_prime hprime hpr
-      (fun q hq hqr ↦ le_of_not_gt fun hqp ↦
-        (Nat.find_min' hn ⟨hq, hqr, (Nat.cast_lt.mpr hqp).le.trans hpb⟩).not_gt hqp)]
+        (fun q hq hqr ↦
+          le_of_not_gt fun hqp ↦
+            (Nat.find_min' hn ⟨hq, hqr, (Nat.cast_lt.mpr hqp).le.trans hpb⟩).not_gt hqp)]
     have hle : r ≤ Real.sqrt p := Real.le_sqrt_of_sq_le hpr.le
-    exact (add_le_add
-      (mul_le_mul_of_nonneg_left hle (by norm_num only : (0 : ℝ) ≤ 4)) (le_refl E)).trans_lt
-      (hcross p hp ((pow_le_pow_left₀ ha hr.1 2).trans_lt hpr) hpb)
-  have he := sum_prefix_eq (W := W) (M := M)
-    (P := fun m ↦ (m.minFac : ℝ) ≤ r ^ 2) (Q := fun m ↦ (m.minFac : ℝ) ≤ b ^ 2)
-    (fun m hm hW ↦ ⟨fun h ↦ h.trans hb,
-      fun h ↦ le_of_not_gt fun hx ↦ hn ⟨m.minFac, hprime m hm hW, hx, h⟩⟩)
+    exact
+      (add_le_add (mul_le_mul_of_nonneg_left hle (by norm_num only : (0 : ℝ) ≤ 4))
+            (le_refl E)).trans_lt
+        (hcross p hp ((pow_le_pow_left₀ ha hr.1 2).trans_lt hpr) hpb)
+  have he :=
+    sum_prefix_eq (W := W) (M := M) (P := fun m ↦ (m.minFac : ℝ) ≤ r ^ 2) (Q := fun m ↦
+      (m.minFac : ℝ) ≤ b ^ 2)
+      (fun m hm hW ↦
+        ⟨fun h ↦ h.trans hb, fun h ↦ le_of_not_gt fun hx ↦ hn ⟨m.minFac, hprime m hm hW, hx, h⟩⟩)
   rw [he]
-  exact (add_le_add
-    (mul_le_mul_of_nonneg_left hr.2 (by norm_num only : (0 : ℝ) ≤ 4)) (le_refl E)).trans_lt hend
+  exact
+    (add_le_add (mul_le_mul_of_nonneg_left hr.2 (by norm_num only : (0 : ℝ) ≤ 4))
+          (le_refl E)).trans_lt
+      hend
 
 /-- For a UKT input in the logarithmic interval from `663` to `2*b`,
 the prime crossings and terminal prefix of a compact test imply the
 strict quarter-square witness bound. -/
-public theorem quarter_ukt_witness_of_compact_prefix {n N : ℕ}
-    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    {f : ℝ → ℝ} (he : Function.Even f) (hc : Continuous f) (hs : HasCompactSupport f)
-    (h0 : f 0 = 1) (hnn : ∀ x, 0 ≤ f x) {R K b : ℝ}
-    (hR : ∀ x, R < |x| → f x = 0) (htail : ∀ m : ℕ, N ≤ m → f (Real.log m) = 0)
-    (hK : 0 ≤ K) (hF : ∀ t, ‖splineAngularFourier f t‖ ≤ K / (1 / 4 + t ^ 2))
-    (hpos : ∀ t, 0 ≤ (splineAngularFourier f t).re)
-    (hlower : 663 ≤ Real.log n) (hL : Real.log n ≤ 2 * b) :
+public theorem quarter_ukt_witness_of_compact_prefix {n N : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {f : ℝ → ℝ} (he : Function.Even f) (hc : Continuous f) (hs : HasCompactSupport f) (h0 : f 0 = 1)
+    (hnn : ∀ x, 0 ≤ f x) {R K b : ℝ} (hR : ∀ x, R < |x| → f x = 0)
+    (htail : ∀ m : ℕ, N ≤ m → f (Real.log m) = 0) (hK : 0 ≤ K)
+    (hF : ∀ t, ‖splineAngularFourier f t‖ ≤ K / (1 / 4 + t ^ 2))
+    (hpos : ∀ t, 0 ≤ (splineAngularFourier f t).re) (hlower : 663 ≤ Real.log n)
+    (hL : Real.log n ≤ 2 * b) :
     let W (m : ℕ) := 2 * (ArithmeticFunction.vonMangoldt m / Real.sqrt m) * f (Real.log m)
     let E := 3 * compactEvenGamma f + ∑ m ∈ Finset.range N, W m
-    (∀ p : ℕ, p.Prime → (663 / 2 : ℝ) ^ 2 < (p : ℝ) → (p : ℝ) ≤ b ^ 2 →
-      4 * Real.sqrt p + E < 4 * (∑ m ∈ Finset.range N with m.minFac < p, W m)) →
-    (4 * b + E < 4 * (∑ m ∈ Finset.range N with (m.minFac : ℝ) ≤ b ^ 2, W m)) →
-    ∃ p : ℕ, p.Prime ∧ (p : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
-      ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+    (∀ p : ℕ,
+        p.Prime →
+          (663 / 2 : ℝ) ^ 2 < (p : ℝ) →
+          (p : ℝ) ≤ b ^ 2 →
+          4 * Real.sqrt p + E < 4 * (∑ m ∈ Finset.range N with m.minFac < p, W m)) →
+      (4 * b + E < 4 * (∑ m ∈ Finset.range N with (m.minFac : ℝ) ≤ b ^ 2, W m)) →
+      ∃ p : ℕ,
+        p.Prime ∧
+          (p : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
+          ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   intro W E hcross hend
   have heq : (((1 / 4 : ℚ) : ℝ)) = 1 / 4 := by norm_num only
   rw [← heq]
@@ -98,10 +109,12 @@ public theorem quarter_ukt_witness_of_compact_prefix {n N : ℕ}
       hW (by simp only [W, hz, zero_div, mul_zero, zero_mul])
     exact Nat.minFac_prime (ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hM).ne_one
   have hm := prime_prefix_margin (by norm_num only) hr hprime hcross hend
-  have hw := uniform_witness_of_compact_mass hn ho hu hGRH he hc hs h0 hnn hR htail hK hF hpos
-    (X := (Real.log n / 2) ^ 2) (by
-      dsimp only [E] at hm
-      linarith only [hm])
+  have hw :=
+    uniform_witness_of_compact_mass hn ho hu hGRH he hc hs h0 hnn hR htail hK hF hpos (X :=
+      (Real.log n / 2) ^ 2)
+      (by
+        dsimp only [E] at hm
+        linarith only [hm])
   rw [show (Real.log n / 2) ^ 2 = (1 / 4 : ℝ) * Real.log n ^ 2 by ring] at hw
   exact hw
 

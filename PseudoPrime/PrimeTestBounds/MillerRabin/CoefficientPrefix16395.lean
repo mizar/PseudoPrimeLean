@@ -21,11 +21,10 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 rejecting prime bounded by 0.16 times the squared logarithm.
 Restrict the four nonuniform factor bounds to the uniform prefix. -/
 public theorem bound_eight_to_16395 : BoundOn (fun _ ↦ True) (4 / 25) 8 (3279 / 200) := by
-  exact BoundOn.all_types
-    (semi_bound_eight_to_1953.restrict le_rfl (by norm_num only))
-    (square_bound_eight_to_twenty.restrict le_rfl (by norm_num only))
-    (four_bound_eight_to_twenty.restrict le_rfl (by norm_num only))
-    (three_nonuniform_8_to20.restrict le_rfl (by norm_num only))
-    uniform_bound_8_to_16395
+  exact
+    BoundOn.all_types (semi_bound_eight_to_1953.restrict le_rfl (by norm_num only))
+      (square_bound_eight_to_twenty.restrict le_rfl (by norm_num only))
+      (four_bound_eight_to_twenty.restrict le_rfl (by norm_num only))
+      (three_nonuniform_8_to20.restrict le_rfl (by norm_num only)) uniform_bound_8_to_16395
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

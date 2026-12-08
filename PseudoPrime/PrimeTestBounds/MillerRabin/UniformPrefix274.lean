@@ -18,7 +18,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 coefficient 0.17 over [8, 27.4], by adjoining cutoffs 97 and 109. -/
 public theorem uniform_bound_eight_to_274 :
     BoundOn UniformKorseltTriple (17 / 100) 8 (137 / 5) := by
-  exact ((uniform_bound_eight_to_245.weaken (by norm_num only)).join
-    uniform_bound_245_to_255 le_rfl).join uniform_bound_255_to_274 le_rfl
+  exact
+    ((uniform_bound_eight_to_245.weaken (by norm_num only)).join uniform_bound_245_to_255
+          le_rfl).join
+      uniform_bound_255_to_274 le_rfl
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

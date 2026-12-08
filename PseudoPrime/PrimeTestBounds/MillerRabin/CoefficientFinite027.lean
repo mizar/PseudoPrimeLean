@@ -171,8 +171,8 @@ public theorem finite027_psi_of_grid {L : ℝ} {q : ℕ} {w : ℕ → ℕ}
     exact (Nat.lt_floor_add_one X).le.trans (by exact_mod_cast hd)
   obtain ⟨hw, hc⟩ := hgrid a hleft har (Nat.mul_mod_left _ _)
   have hcross : (b : ℝ) - (4 / 5) * Real.sqrt b ≤ (w a : ℝ) / q :=
-    AnalyticNumberTheory.Arithmetic.sqrt_deficit_le_of_ticks (c := 4) (d := 5)
-      hq (by decide) (by decide) hc
+    AnalyticNumberTheory.Arithmetic.sqrt_deficit_le_of_ticks (c := 4) (d := 5) hq (by decide)
+      (by decide) hc
   have hb : (b : ℝ) ≤ 2 * X := by
     have hb' : (b : ℝ) ≤ (a : ℝ) + 4096 := by exact_mod_cast min_le_left (a + 4096) 24300000000
     linarith only [ha, hmin, hb']
@@ -189,8 +189,8 @@ private theorem finite027_psi_on_wide_cell {x : ℝ} {a b q w : ℕ} (hx : (4063
     (hψ : (w : ℝ) / q ≤ Chebyshev.psi a) (hc : 36 * (b * q - w) ^ 2 ≤ 49 * b * q ^ 2) :
     x - 1.17 * Real.sqrt x ≤ Chebyshev.psi x := by
   have hcross : (b : ℝ) - (7 / 6) * Real.sqrt b ≤ (w : ℝ) / q :=
-    AnalyticNumberTheory.Arithmetic.sqrt_deficit_le_of_ticks (c := 7) (d := 6)
-      hq (by decide) (by decide) hc
+    AnalyticNumberTheory.Arithmetic.sqrt_deficit_le_of_ticks (c := 7) (d := 6) hq (by decide)
+      (by decide) hc
   have hx₀ : 0 ≤ x := (by norm_num only : (0 : ℝ) ≤ 406340450883 / 25).trans hx
   have hb' : (b : ℝ) ≤ 1.001 * x := by linarith only [hb, hx]
   have hs : (7 / 6 : ℝ) * Real.sqrt b ≤ 1.17 * Real.sqrt x := by
@@ -287,18 +287,19 @@ private theorem finite027_log_nat_band {a b : ℝ} {m : ℕ}
   obtain ⟨hl, hu⟩ := Finset.mem_Ioc.mp hm
   have hl' := (Nat.floor_lt (Real.exp_pos a).le).mp hl
   have hu' := (Nat.cast_le.mpr hu).trans (Nat.floor_le (Real.exp_pos b).le)
-  exact ⟨by simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos a) hl'.le,
-    by simpa only [Real.log_exp] using Real.log_le_log ((Real.exp_pos a).trans hl') hu'⟩
+  exact
+    ⟨by simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos a) hl'.le, by
+      simpa only [Real.log_exp] using Real.log_le_log ((Real.exp_pos a).trans hl') hu'⟩
 
 private theorem staircase_decay_sum_identity (d : ℝ) (m : ℕ) :
-    (1 - Real.exp (-(1 : ℝ) / d)) *
-        (∑ i ∈ Finset.range m, Real.exp (-(i : ℝ) / d)) =
+    (1 - Real.exp (-(1 : ℝ) / d)) * (∑ i ∈ Finset.range m, Real.exp (-(i : ℝ) / d)) =
       1 - Real.exp (-(m : ℝ) / d) := by
   induction m with
   | zero =>
-    simp only [Finset.sum_range_zero, mul_zero, Nat.cast_zero, neg_zero, zero_div,
-      Real.exp_zero, sub_self]
-  | succ m ih =>
+    simp only [Finset.sum_range_zero, mul_zero, Nat.cast_zero, neg_zero, zero_div, Real.exp_zero,
+      sub_self]
+  | succ m
+    ih =>
     rw [Finset.sum_range_succ, mul_add, ih, Nat.cast_succ, neg_add_rev, add_div, Real.exp_add]
     ring
 
@@ -311,20 +312,21 @@ private theorem staircase_decay_sum_upper (m : ℕ) :
     rw [show ((1 / 2560 : ℝ) + 1)⁻¹ = 2560 / 2561 by norm_num only] at hq
     rw [← neg_div] at hq
     linarith only [hq]
-  have hs := mul_le_mul_of_nonneg_right hq' (Finset.sum_nonneg
-    (s := Finset.range m) (f := fun i : ℕ ↦ Real.exp (-(i : ℝ) / 2560))
-    (fun i _ ↦ (Real.exp_pos _).le))
+  have hs :=
+    mul_le_mul_of_nonneg_right hq'
+      (Finset.sum_nonneg (s := Finset.range m) (f := fun i : ℕ ↦ Real.exp (-(i : ℝ) / 2560))
+        (fun i _ ↦ (Real.exp_pos _).le))
   rw [staircase_decay_sum_identity] at hs
   linarith only [hs, Real.exp_pos (-(m : ℝ) / 2560)]
 
 private theorem staircase_decay_sum_lower (m : ℕ) :
-    1280 * (1 - Real.exp (-(m : ℝ) / 1280)) ≤
-      ∑ i ∈ Finset.range m, Real.exp (-(i : ℝ) / 1280) := by
+    1280 * (1 - Real.exp (-(m : ℝ) / 1280)) ≤ ∑ i ∈ Finset.range m, Real.exp (-(i : ℝ) / 1280) := by
   have hq : 1 - Real.exp (-(1 : ℝ) / 1280) ≤ 1 / 1280 := by
     linarith only [Real.add_one_le_exp (-(1 : ℝ) / 1280)]
-  have hs := mul_le_mul_of_nonneg_right hq (Finset.sum_nonneg
-    (s := Finset.range m) (f := fun i : ℕ ↦ Real.exp (-(i : ℝ) / 1280))
-    (fun i _ ↦ (Real.exp_pos _).le))
+  have hs :=
+    mul_le_mul_of_nonneg_right hq
+      (Finset.sum_nonneg (s := Finset.range m) (f := fun i : ℕ ↦ Real.exp (-(i : ℝ) / 1280))
+        (fun i _ ↦ (Real.exp_pos _).le))
   rw [staircase_decay_sum_identity] at hs
   linarith only [hs]
 
@@ -332,24 +334,21 @@ private theorem staircase_abs_tail_upper (m : ℕ) :
     (∑ i ∈ Finset.range m, |(finite027StairSample (8320 + i) : ℝ)|) ≤
       (304665448000000 : ℝ) * 2561 + 1281 * m := by
   calc
-    _ ≤ ∑ i ∈ Finset.range m, ((304665448000000 : ℝ) * Real.exp (-(i : ℝ) / 2560) +
-        1281) := by
+    _ ≤ ∑ i ∈ Finset.range m, ((304665448000000 : ℝ) * Real.exp (-(i : ℝ) / 2560) + 1281) := by
       apply Finset.sum_le_sum
       intro i _
       have h := finite027_stair_tail_bound (Nat.le_add_right 8320 i)
-      have hpos : 0 ≤ (finite027StairSample (8320 + i) : ℝ) := by
-        exact_mod_cast h.1
+      have hpos : 0 ≤ (finite027StairSample (8320 + i) : ℝ) := by exact_mod_cast h.1
       rw [abs_of_nonneg hpos]
       simpa only [Nat.add_sub_cancel_left] using h.2
     _ ≤ _ := by
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
-        Finset.card_range, nsmul_eq_mul]
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_range,
+        nsmul_eq_mul]
       linarith only [staircase_decay_sum_upper m]
 
 private theorem staircase_absolute_mass :
     (∑ i ∈ Finset.range 36160, |(finite027StairSample i : ℝ)|) ≤ (3.4 : ℝ) * (1280 * 10 ^ 15) := by
-  have hc : (∑ i ∈ Finset.range 8320, |(finite027StairSample i : ℝ)|) =
-      3549861310831522511 := by
+  have hc : (∑ i ∈ Finset.range 8320, |(finite027StairSample i : ℝ)|) = 3549861310831522511 := by
     simp only [← Int.cast_abs, ← Nat.cast_natAbs, ← Nat.cast_sum, finite027_cubic_abs_mass,
       Nat.cast_ofNat]
   have ht := staircase_abs_tail_upper 27840
@@ -365,11 +364,11 @@ private theorem staircase_signed_tail_term (i : ℕ) :
   have hl := (abs_le.mp (finite027_stair_tail_error (Nat.le_add_right 8320 i))).1
   rw [Nat.add_sub_cancel_left] at hl
   have hp : Real.exp (-((8320 + i : ℕ) : ℝ) / 2560) ≤ 1 :=
-    Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg
-      (neg_nonpos.mpr (Nat.cast_nonneg _)) (by norm_num only))
-  have hmul := mul_le_mul_of_nonneg_right hl
-    (Real.exp_pos (-((8320 + i : ℕ) : ℝ) / 2560)).le
-  have he : Real.exp (-(i : ℝ) / 2560) * Real.exp (-((8320 + i : ℕ) : ℝ) / 2560) =
+    Real.exp_le_one_iff.mpr
+      (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Nat.cast_nonneg _)) (by norm_num only))
+  have hmul := mul_le_mul_of_nonneg_right hl (Real.exp_pos (-((8320 + i : ℕ) : ℝ) / 2560)).le
+  have he :
+    Real.exp (-(i : ℝ) / 2560) * Real.exp (-((8320 + i : ℕ) : ℝ) / 2560) =
       Real.exp (-(8320 : ℝ) / 2560) * Real.exp (-(i : ℝ) / 1280) := by
     rw [← Real.exp_add, ← Real.exp_add]
     apply congrArg Real.exp
@@ -378,28 +377,29 @@ private theorem staircase_signed_tail_term (i : ℕ) :
   nlinarith only [hmul, he, hp]
 
 private theorem staircase_signed_tail_lower (m : ℕ) :
-    (304665448000000 * Real.exp (-(8320 : ℝ) / 2560)) *
-        (1280 * (1 - Real.exp (-(m : ℝ) / 1280))) - 4000000 * m ≤
+    (304665448000000 * Real.exp (-(8320 : ℝ) / 2560)) * (1280 * (1 - Real.exp (-(m : ℝ) / 1280))) -
+        4000000 * m ≤
       ∑ i ∈ Finset.range m,
         (finite027StairSample (8320 + i) : ℝ) * Real.exp (-((8320 + i : ℕ) : ℝ) / 2560) := by
   have h := Finset.sum_le_sum (s := Finset.range m) (fun i _ ↦ staircase_signed_tail_term i)
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_range,
     nsmul_eq_mul] at h
-  have h' := mul_le_mul_of_nonneg_left (staircase_decay_sum_lower m)
-    (mul_nonneg (by norm_num only) (Real.exp_pos _).le :
-      0 ≤ 304665448000000 * Real.exp (-(8320 : ℝ) / 2560))
+  have h' :=
+    mul_le_mul_of_nonneg_left (staircase_decay_sum_lower m)
+      (mul_nonneg (by norm_num only) (Real.exp_pos _).le :
+        0 ≤ 304665448000000 * Real.exp (-(8320 : ℝ) / 2560))
   linarith only [h, h']
 
 private theorem staircase_signed_tail_coeff :
     (11800000000000 : ℝ) ≤ 304665448000000 * Real.exp (-(8320 : ℝ) / 2560) := by
-  have he := Analysis.gamma_exp_taylor_lower_valid (t := (13 / 4 : ℚ)) (n := 28)
-    (by norm_num only) (by norm_num only)
+  have he :=
+    Analysis.gamma_exp_taylor_lower_valid (t := (13 / 4 : ℚ)) (n := 28) (by norm_num only)
+      (by norm_num only)
   have hq : (11800000000000 : ℚ) ≤ 304665448000000 * Analysis.gammaExpTaylorLower (13 / 4) 28 := by
     decide +kernel
   have h := (Rat.cast_le (K := ℝ)).mpr hq
   simp only [Rat.cast_ofNat, Rat.cast_mul] at h
-  have he' : (Analysis.gammaExpTaylorLower (13 / 4) 28 : ℝ) ≤
-      Real.exp (-(8320 : ℝ) / 2560) := by
+  have he' : (Analysis.gammaExpTaylorLower (13 / 4) 28 : ℝ) ≤ Real.exp (-(8320 : ℝ) / 2560) := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat, neg_div] at he ⊢
     exact he
   exact h.trans (mul_le_mul_of_nonneg_left he' (by norm_num only))
@@ -409,10 +409,11 @@ private theorem staircase_signed_tail_from_cap {m : ℕ} {q : ℝ} (hq : Real.ex
     11800000000000 * (1280 * (1 - q)) - 4000000 * (m : ℝ) ≤
       ∑ i ∈ Finset.range m,
         (finite027StairSample (8320 + i) : ℝ) * Real.exp (-((8320 + i : ℕ) : ℝ) / 2560) := by
-  have hp := mul_le_mul staircase_signed_tail_coeff
-    (mul_le_mul_of_nonneg_left (sub_le_sub_left hq 1) (by norm_num only : (0 : ℝ) ≤ 1280))
-    (mul_nonneg (by norm_num only) (sub_nonneg.mpr h₁))
-    ((by norm_num only : (0 : ℝ) ≤ 11800000000000).trans staircase_signed_tail_coeff)
+  have hp :=
+    mul_le_mul staircase_signed_tail_coeff
+      (mul_le_mul_of_nonneg_left (sub_le_sub_left hq 1) (by norm_num only : (0 : ℝ) ≤ 1280))
+      (mul_nonneg (by norm_num only) (sub_nonneg.mpr h₁))
+      ((by norm_num only : (0 : ℝ) ≤ 11800000000000).trans staircase_signed_tail_coeff)
   exact (sub_le_sub_right hp _).trans (staircase_signed_tail_lower m)
 
 private theorem staircase_tail_exp_caps :
@@ -430,9 +431,9 @@ private theorem staircase_tail_exp_caps :
 bounds follow from a finite geometric sum and the uniform rounding error. -/
 public theorem finite027_stair_signed_masses :
     (0.39066 : ℝ) * (1280 * 10 ^ 15) ≤
-      (∑ i ∈ Finset.range 13120, (finite027StairSample i : ℝ) * Real.exp (-(i : ℝ) / 2560)) ∧
-    (0.38536 : ℝ) * (1280 * 10 ^ 15) ≤
-      ∑ i ∈ Finset.range 9280, (finite027StairSample i : ℝ) * Real.exp (-(i : ℝ) / 2560) := by
+        (∑ i ∈ Finset.range 13120, (finite027StairSample i : ℝ) * Real.exp (-(i : ℝ) / 2560)) ∧
+      (0.38536 : ℝ) * (1280 * 10 ^ 15) ≤
+        ∑ i ∈ Finset.range 9280, (finite027StairSample i : ℝ) * Real.exp (-(i : ℝ) / 2560) := by
   have hc := finite027_cubic_signed_masses.2.2
   have h₁ := staircase_signed_tail_from_cap (m := 4800) staircase_tail_exp_caps.2 (by norm_num only)
   have h₂ := staircase_signed_tail_from_cap (m := 960) staircase_tail_exp_caps.1 (by norm_num only)
@@ -448,38 +449,40 @@ private theorem staircase_signed_prefix_mono {m n : ℕ} (hm : 6720 ≤ m) (hn :
   apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hn)
   intro i _ hi
   have hi' : m ≤ i := le_of_not_gt (fun h ↦ hi (Finset.mem_range.mpr h))
-  exact mul_nonneg (by exact_mod_cast finite027_stair_nonneg_after (hm.trans hi'))
-    (Real.exp_pos _).le
+  exact
+    mul_nonneg (by exact_mod_cast finite027_stair_nonneg_after (hm.trans hi')) (Real.exp_pos _).le
 
 private theorem staircase_exp_nat_bound (n : ℕ) : Real.exp (n : ℝ) ≤ (11 / 4 : ℝ) ^ n := by
   have h := Real.exp_nsmul (1 : ℝ) n
   simp only [nsmul_eq_mul, mul_one] at h
   rw [h]
-  exact pow_le_pow_left₀ (Real.exp_pos _).le
-    (Real.exp_one_lt_d9.le.trans (by norm_num only)) _
+  exact pow_le_pow_left₀ (Real.exp_pos _).le (Real.exp_one_lt_d9.le.trans (by norm_num only)) _
 
-private theorem staircase_grid_lower {b m n k : ℕ} {w B : ℝ}
-    (hbk : k ≤ 1280 * b) (hk : 8320 ≤ k) (hb : b ≤ 23)
-    (hm : 6720 ≤ m) (hm' : m ≤ 36160 - 1280 * b)
-    (he : (b : ℝ) / 2 ≤ n) (hw : 0 ≤ w)
-    (hW : w * (1280 * 10 ^ 15) ≤
-      ∑ i ∈ Finset.range m, (finite027StairSample i : ℝ) * Real.exp (-(i : ℝ) / 2560))
+private theorem staircase_grid_lower {b m n k : ℕ} {w B : ℝ} (hbk : k ≤ 1280 * b) (hk : 8320 ≤ k)
+    (hb : b ≤ 23) (hm : 6720 ≤ m) (hm' : m ≤ 36160 - 1280 * b) (he : (b : ℝ) / 2 ≤ n) (hw : 0 ≤ w)
+    (hW :
+      w * (1280 * 10 ^ 15) ≤
+        ∑ i ∈ Finset.range m, (finite027StairSample i : ℝ) * Real.exp (-(i : ℝ) / 2560))
     (hB : B ≤ 7.856 * w - 0.0000000136 * (11 / 4 : ℝ) ^ n) :
     B ≤ Real.exp ((k : ℝ) / 2560) * finite027StairCorrelation ((k : ℝ) / 1280) := by
-  have hcap := (hbk.trans (Nat.mul_le_mul_left 1280 hb)).trans_lt
-    (by decide : (1280 : ℕ) * 23 < 36160)
-  have hprefix := hW.trans
-    (staircase_signed_prefix_mono hm (hm'.trans (Nat.sub_le_sub_left hbk 36160)))
-  have hv := mul_le_mul finite027_lag_scale_lower hprefix (mul_nonneg hw (by norm_num only))
-    (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
-  have hmass := (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.sub_le 36160 k))
-    (fun i _ _ ↦ abs_nonneg (finite027StairSample i : ℝ))).trans staircase_absolute_mass
+  have hcap :=
+    (hbk.trans (Nat.mul_le_mul_left 1280 hb)).trans_lt (by decide : (1280 : ℕ) * 23 < 36160)
+  have hprefix :=
+    hW.trans (staircase_signed_prefix_mono hm (hm'.trans (Nat.sub_le_sub_left hbk 36160)))
+  have hv :=
+    mul_le_mul finite027_lag_scale_lower hprefix (mul_nonneg hw (by norm_num only))
+      (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+  have hmass :=
+    (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.sub_le 36160 k))
+          (fun i _ _ ↦ abs_nonneg (finite027StairSample i : ℝ))).trans
+      staircase_absolute_mass
   have hExp : Real.exp ((k : ℝ) / 2560) ≤ (11 / 4 : ℝ) ^ n := by
     refine (Real.exp_le_exp.mpr ?_).trans (staircase_exp_nat_bound n)
     have hkR : (k : ℝ) ≤ (1280 : ℝ) * b := by exact_mod_cast hbk
     linarith only [hkR, he]
-  have herr₀ := mul_le_mul hExp hmass (Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _))
-    (pow_nonneg (by norm_num only) _)
+  have herr₀ :=
+    mul_le_mul hExp hmass (Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _))
+      (pow_nonneg (by norm_num only) _)
   have herr := mul_le_mul_of_nonneg_left herr₀ (by norm_num only : (0 : ℝ) ≤ 4000000)
   have ha := (abs_le.mp (finite027_stair_lag_error hk hcap)).1
   have hden : 0 < (1280 : ℝ) * 10 ^ 30 := by norm_num only
@@ -487,10 +490,12 @@ private theorem staircase_grid_lower {b m n k : ℕ} {w B : ℝ}
   have hu := div_le_div_of_nonneg_right herr hden.le
   nlinarith only [ha, hl, hu, hB]
 
-private theorem staircase_grid_to_band {a b : ℕ} {B : ℝ} (hab : a ≤ b) (hb : b ≤ 23)
-    (hB : 0 ≤ B)
-    (hgrid : ∀ k : ℕ, 1280 * a ≤ k → k ≤ 1280 * b →
-      B ≤ Real.exp ((k : ℝ) / 2560) * finite027StairCorrelation ((k : ℝ) / 1280)) :
+private theorem staircase_grid_to_band {a b : ℕ} {B : ℝ} (hab : a ≤ b) (hb : b ≤ 23) (hB : 0 ≤ B)
+    (hgrid :
+      ∀ k : ℕ,
+        1280 * a ≤ k →
+          k ≤ 1280 * b →
+          B ≤ Real.exp ((k : ℝ) / 2560) * finite027StairCorrelation ((k : ℝ) / 1280)) :
     ∀ y ∈ Set.Icc (a : ℝ) b, B ≤ Real.exp (y / 2) * finite027StairCorrelation y := by
   intro y hy
   by_cases hlast : y = (b : ℝ)
@@ -512,18 +517,19 @@ private theorem staircase_grid_to_band {a b : ℕ} {B : ℝ} (hab : a ≤ b) (hb
     apply (Nat.floor_lt hx).mpr
     rw [Nat.cast_mul, Nat.cast_ofNat]
     exact mul_lt_mul_of_pos_left (lt_of_le_of_ne hy.2 hlast) (by norm_num only)
-  have hcap : k < 36160 := (hkb.trans_le (Nat.mul_le_mul_left 1280 hb)).trans
-    (by decide : (1280 : ℕ) * 23 < 36160)
+  have hcap : k < 36160 :=
+    (hkb.trans_le (Nat.mul_le_mul_left 1280 hb)).trans (by decide : (1280 : ℕ) * 23 < 36160)
   have ht₀ : 0 ≤ t := sub_nonneg.mpr (Nat.floor_le hx)
   have ht₁ : t ≤ 1 := by
     dsimp only [t, k]
     linarith only [Nat.lt_floor_add_one (1280 * y)]
   have hr := hgrid (k + 1) (hka.trans (Nat.le_succ k)) hkb
   simp only [Nat.cast_succ] at hr
-  have h := finite027_weighted_corr_cell_lower hcap ht₀ ht₁ hB
-    (hgrid k hka hkb.le) hr
-  rw [show ((k : ℝ) + t) / 2560 = y / 2 by dsimp only [t]; ring,
-    show (1 / 1280 : ℝ) * ((k : ℝ) + t) = y by dsimp only [t]; ring] at h
+  have h := finite027_weighted_corr_cell_lower hcap ht₀ ht₁ hB (hgrid k hka hkb.le) hr
+  rw [show ((k : ℝ) + t) / 2560 = y / 2 by
+      dsimp only [t]; ring,
+    show (1 / 1280 : ℝ) * ((k : ℝ) + t) = y by
+      dsimp only [t]; ring] at h
   exact h
 
 /-- Four lower envelopes of the weighted correlation through log 23.
@@ -531,61 +537,70 @@ Signed cubic prefixes and geometric bounds for the rounded tail give
 the grid values. The local interpolation preserves each lower bound. -/
 public theorem finite027_weighted_correlation_lower :
     (∀ y ∈ Set.Icc (8 : ℝ) 18, (3.06 : ℝ) ≤ Real.exp (y / 2) * finite027StairCorrelation y) ∧
-    (∀ y ∈ Set.Icc (18 : ℝ) 21, (3.02 : ℝ) ≤ Real.exp (y / 2) * finite027StairCorrelation y) ∧
-    (∀ y ∈ Set.Icc (21 : ℝ) 22, (2.94 : ℝ) ≤ Real.exp (y / 2) * finite027StairCorrelation y) ∧
-    (∀ y ∈ Set.Icc (22 : ℝ) 23, (2.74 : ℝ) ≤ Real.exp (y / 2) * finite027StairCorrelation y) := by
+      (∀ y ∈ Set.Icc (18 : ℝ) 21, (3.02 : ℝ) ≤ Real.exp (y / 2) * finite027StairCorrelation y) ∧
+      (∀ y ∈ Set.Icc (21 : ℝ) 22, (2.94 : ℝ) ≤ Real.exp (y / 2) * finite027StairCorrelation y) ∧
+      (∀ y ∈ Set.Icc (22 : ℝ) 23, (2.74 : ℝ) ≤ Real.exp (y / 2) * finite027StairCorrelation y) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · apply staircase_grid_to_band (a := 8) (b := 18) (by decide) (by decide) (by norm_num only)
     intro k ha hb
-    exact staircase_grid_lower (b := 18) (n := 9) (m := 13120) (w := 0.39066) hb
-      ((by decide : 8320 ≤ 1280 * 8).trans ha) (by decide)
-      (by decide) (by decide) (by norm_num only) (by norm_num only) finite027_stair_signed_masses.1
-      (by norm_num only)
+    exact
+      staircase_grid_lower (b := 18) (n := 9) (m := 13120) (w := 0.39066) hb
+        ((by decide : 8320 ≤ 1280 * 8).trans ha) (by decide) (by decide) (by decide)
+        (by norm_num only) (by norm_num only) finite027_stair_signed_masses.1 (by norm_num only)
   · apply staircase_grid_to_band (a := 18) (b := 21) (by decide) (by decide) (by norm_num only)
     intro k ha hb
-    exact staircase_grid_lower (b := 21) (n := 11) (m := 9280) (w := 0.38536) hb
-      ((by decide : 8320 ≤ 1280 * 18).trans ha) (by decide)
-      (by decide) (by decide) (by norm_num only) (by norm_num only) finite027_stair_signed_masses.2
-      (by norm_num only)
+    exact
+      staircase_grid_lower (b := 21) (n := 11) (m := 9280) (w := 0.38536) hb
+        ((by decide : 8320 ≤ 1280 * 18).trans ha) (by decide) (by decide) (by decide)
+        (by norm_num only) (by norm_num only) finite027_stair_signed_masses.2 (by norm_num only)
   · apply staircase_grid_to_band (a := 21) (b := 22) (by decide) (by decide) (by norm_num only)
     intro k ha hb
-    exact staircase_grid_lower (b := 22) (n := 11) (m := 8000) (w := 0.37580) hb
-      ((by decide : 8320 ≤ 1280 * 21).trans ha) (by decide)
-      (by decide) (by decide) (by norm_num only) (by norm_num only)
-      finite027_cubic_signed_masses.2.1 (by norm_num only)
+    exact
+      staircase_grid_lower (b := 22) (n := 11) (m := 8000) (w := 0.37580) hb
+        ((by decide : 8320 ≤ 1280 * 21).trans ha) (by decide) (by decide) (by decide)
+        (by norm_num only) (by norm_num only) finite027_cubic_signed_masses.2.1 (by norm_num only)
   · apply staircase_grid_to_band (a := 22) (b := 23) (by decide) (by decide) (by norm_num only)
     intro k ha hb
-    exact staircase_grid_lower (b := 23) (n := 12) (m := 6720) (w := 0.34973) hb
-      ((by decide : 8320 ≤ 1280 * 22).trans ha) (by decide)
-      (by decide) (by decide) (by norm_num only) (by norm_num only) finite027_cubic_signed_masses.1
-      (by norm_num only)
+    exact
+      staircase_grid_lower (b := 23) (n := 12) (m := 6720) (w := 0.34973) hb
+        ((by decide : 8320 ≤ 1280 * 22).trans ha) (by decide) (by decide) (by decide)
+        (by norm_num only) (by norm_num only) finite027_cubic_signed_masses.1 (by norm_num only)
 
 private theorem finite027_corr_band_sum {a b B M : ℝ} (hB : 0 ≤ B)
     (hP : ∀ y ∈ Set.Icc a b, B ≤ Real.exp (y / 2) * finite027StairCorrelation y)
-    (hM : M ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ)) :
-    B * M ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
-      (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
+    (hM :
+      M ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊, ArithmeticFunction.vonMangoldt m / (m : ℝ)) :
+    B * M ≤
+      ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
+        (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
+          (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
   refine (mul_le_mul_of_nonneg_left hM hB).trans ?_
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
   intro m hm
-  exact mul_le_mul_of_nonneg_right (hP _ (finite027_log_nat_band hm))
-    (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg _))
+  exact
+    mul_le_mul_of_nonneg_right (hP _ (finite027_log_nat_band hm))
+      (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg _))
 
 private theorem finite027_middle_corr_sum_of_mass
-    (h₁ : (9.755 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 18⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ))
-    (h₂ : (2.992 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 18⌋₊ ⌊Real.exp 21⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ))
-    (h₃ : (0.997 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 21⌋₊ ⌊Real.exp 22⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ))
-    (h₄ : (0.998 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 22⌋₊ ⌊Real.exp 23⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ)) :
-    (44.55 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 23⌋₊,
-      (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
+    (h₁ :
+      (9.755 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 18⌋₊, ArithmeticFunction.vonMangoldt m / (m : ℝ))
+    (h₂ :
+      (2.992 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp 18⌋₊ ⌊Real.exp 21⌋₊, ArithmeticFunction.vonMangoldt m / (m : ℝ))
+    (h₃ :
+      (0.997 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp 21⌋₊ ⌊Real.exp 22⌋₊, ArithmeticFunction.vonMangoldt m / (m : ℝ))
+    (h₄ :
+      (0.998 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp 22⌋₊ ⌊Real.exp 23⌋₊,
+          ArithmeticFunction.vonMangoldt m / (m : ℝ)) :
+    (44.55 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 23⌋₊,
+        (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
+          (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
   obtain ⟨p₁, p₂, p₃, p₄⟩ := finite027_weighted_correlation_lower
   have b₁ := finite027_corr_band_sum (by norm_num only) p₁ h₁
   have b₂ := finite027_corr_band_sum (by norm_num only) p₂ h₂
@@ -595,155 +610,185 @@ private theorem finite027_middle_corr_sum_of_mass
   have e₂ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (18 : ℝ) ≤ 21))
   have e₃ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (21 : ℝ) ≤ 22))
   have e₄ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (22 : ℝ) ≤ 23))
-  rw [← Finset.sum_Ioc_consecutive _ (e₁.trans (e₂.trans e₃)) e₄,
-    ← Finset.sum_Ioc_consecutive _ (e₁.trans e₂) e₃, ← Finset.sum_Ioc_consecutive _ e₁ e₂]
+  rw [← Finset.sum_Ioc_consecutive _ (e₁.trans (e₂.trans e₃)) e₄, ←
+    Finset.sum_Ioc_consecutive _ (e₁.trans e₂) e₃, ← Finset.sum_Ioc_consecutive _ e₁ e₂]
   linarith only [b₁, b₂, b₃, b₄]
 
 private theorem finite027_reciprocal_floor_lower (hRH : RiemannHypothesis) {a b q M : ℝ}
     (ha : 8 ≤ a) (hab : a ≤ b) (hq : Real.exp (-a / 2) ≤ q)
     (hM : M ≤ b - a - ((3 * a ^ 2 + 8 * a + 16) * q) / 24) :
-    M ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ) := by
-  have h := AnalyticNumberTheory.Arithmetic.reciprocal_mangoldt_interval_lower hRH
-    (Real.exp_pos a) (Real.exp_le_exp.mpr hab) (by simpa only [Real.log_exp] using ha)
+    M ≤
+      ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊, ArithmeticFunction.vonMangoldt m / (m : ℝ) := by
+  have h :=
+    AnalyticNumberTheory.Arithmetic.reciprocal_mangoldt_interval_lower hRH (Real.exp_pos a)
+      (Real.exp_le_exp.mpr hab) (by simpa only [Real.log_exp] using ha)
   simp only [Real.log_exp] at h
   have hP : 0 ≤ 3 * a ^ 2 + 8 * a + 16 := by nlinarith only [ha, sq_nonneg a]
   have hq₀ := (Real.exp_pos _).le.trans hq
   have hπ : 24 ≤ 8 * Real.pi := by linarith only [Real.pi_gt_three]
   have hcap :=
     (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hq hP)
-      (mul_nonneg (by norm_num only) Real.pi_pos.le)).trans
+          (mul_nonneg (by norm_num only) Real.pi_pos.le)).trans
       (div_le_div_of_nonneg_left (mul_nonneg hP hq₀) (by norm_num only) hπ)
   linarith only [h, hM, hcap]
 
 private theorem finite027_reciprocal_exp_bounds :
-    Real.exp (-8 / 2 : ℝ) ≤ 0.019 ∧ Real.exp (-18 / 2 : ℝ) ≤ 0.00013 ∧
-    Real.exp (-21 / 2 : ℝ) ≤ 0.000030 ∧ Real.exp (-22 / 2 : ℝ) ≤ 0.000019 := by
+    Real.exp (-8 / 2 : ℝ) ≤ 0.019 ∧
+      Real.exp (-18 / 2 : ℝ) ≤ 0.00013 ∧
+      Real.exp (-21 / 2 : ℝ) ≤ 0.000030 ∧ Real.exp (-22 / 2 : ℝ) ≤ 0.000019 := by
   have q₁ : Analysis.gammaExpTaylorUpper 4 ≤ (19 / 1000 : ℚ) := by decide +kernel
   have q₂ : Analysis.gammaExpTaylorUpper 9 ≤ (13 / 100000 : ℚ) := by decide +kernel
   have q₃ : Analysis.gammaExpTaylorUpper (21 / 2) ≤ (30 / 1000000 : ℚ) := by decide +kernel
   have q₄ : Analysis.gammaExpTaylorUpper 11 ≤ (19 / 1000000 : ℚ) := by decide +kernel
-  have h₁ := (Analysis.gamma_exp_taylor_upper_valid (t := 4) (by norm_num only)).trans
-    ((Rat.cast_le (K := ℝ)).mpr q₁)
-  have h₂ := (Analysis.gamma_exp_taylor_upper_valid (t := 9) (by norm_num only)).trans
-    ((Rat.cast_le (K := ℝ)).mpr q₂)
-  have h₃ := (Analysis.gamma_exp_taylor_upper_valid (t := 21 / 2) (by norm_num only)).trans
-    ((Rat.cast_le (K := ℝ)).mpr q₃)
-  have h₄ := (Analysis.gamma_exp_taylor_upper_valid (t := 11) (by norm_num only)).trans
-    ((Rat.cast_le (K := ℝ)).mpr q₄)
+  have h₁ :=
+    (Analysis.gamma_exp_taylor_upper_valid (t := 4) (by norm_num only)).trans
+      ((Rat.cast_le (K := ℝ)).mpr q₁)
+  have h₂ :=
+    (Analysis.gamma_exp_taylor_upper_valid (t := 9) (by norm_num only)).trans
+      ((Rat.cast_le (K := ℝ)).mpr q₂)
+  have h₃ :=
+    (Analysis.gamma_exp_taylor_upper_valid (t := 21 / 2) (by norm_num only)).trans
+      ((Rat.cast_le (K := ℝ)).mpr q₃)
+  have h₄ :=
+    (Analysis.gamma_exp_taylor_upper_valid (t := 11) (by norm_num only)).trans
+      ((Rat.cast_le (K := ℝ)).mpr q₄)
   norm_num only [Rat.cast_div, Rat.cast_ofNat, neg_div] at h₁ h₂ h₃ h₄ ⊢
   exact ⟨h₁, h₂, h₃, h₄⟩
 
 private theorem finite027_reciprocal_bands (hRH : RiemannHypothesis) :
-    ((9.755 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 18⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ)) ∧
-    ((2.992 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 18⌋₊ ⌊Real.exp 21⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ)) ∧
-    ((0.997 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 21⌋₊ ⌊Real.exp 22⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ)) ∧
-    ((0.998 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 22⌋₊ ⌊Real.exp 23⌋₊,
-      ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
+    ((9.755 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 18⌋₊, ArithmeticFunction.vonMangoldt m / (m : ℝ)) ∧
+      ((2.992 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp 18⌋₊ ⌊Real.exp 21⌋₊,
+          ArithmeticFunction.vonMangoldt m / (m : ℝ)) ∧
+      ((0.997 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp 21⌋₊ ⌊Real.exp 22⌋₊,
+          ArithmeticFunction.vonMangoldt m / (m : ℝ)) ∧
+      ((0.998 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp 22⌋₊ ⌊Real.exp 23⌋₊,
+          ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
   obtain ⟨h₁, h₂, h₃, h₄⟩ := finite027_reciprocal_exp_bounds
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact finite027_reciprocal_floor_lower hRH (by norm_num only) (by norm_num only) h₁
-      (by norm_num only)
-  · exact finite027_reciprocal_floor_lower hRH (by norm_num only) (by norm_num only) h₂
-      (by norm_num only)
-  · exact finite027_reciprocal_floor_lower hRH (by norm_num only) (by norm_num only) h₃
-      (by norm_num only)
-  · exact finite027_reciprocal_floor_lower hRH (by norm_num only) (by norm_num only) h₄
-      (by norm_num only)
+  · exact
+      finite027_reciprocal_floor_lower hRH (by norm_num only) (by norm_num only) h₁
+        (by norm_num only)
+  · exact
+      finite027_reciprocal_floor_lower hRH (by norm_num only) (by norm_num only) h₂
+        (by norm_num only)
+  · exact
+      finite027_reciprocal_floor_lower hRH (by norm_num only) (by norm_num only) h₃
+        (by norm_num only)
+  · exact
+      finite027_reciprocal_floor_lower hRH (by norm_num only) (by norm_num only) h₄
+        (by norm_num only)
 
 /-- Under RH, the unshifted correlation sum over prime powers with
 logarithms in (8, 23] is at least 44.55. Four grid-certified correlation
 bounds are combined with the reciprocal Mangoldt interval estimate. -/
 public theorem finite027_middle_corr_sum_lower (hRH : RiemannHypothesis) :
-    (44.55 : ℝ) ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 23⌋₊,
-      (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
+    (44.55 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 23⌋₊,
+        (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
+          (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
   obtain ⟨h₁, h₂, h₃, h₄⟩ := finite027_reciprocal_bands hRH
   exact finite027_middle_corr_sum_of_mass h₁ h₂ h₃ h₄
 
-private theorem finite027_negative_product {t p cap : ℝ}
-    (ht : t ∈ Set.Icc (-1 / 3 : ℝ) 1) (hp₀ : -0.007 ≤ p)
-    (hp₁ : p ≤ cap) (hc : 0.021 ≤ cap) :
-    -2 * (t * p) ≤ (2 / 3) * cap := by
+private theorem finite027_negative_product {t p cap : ℝ} (ht : t ∈ Set.Icc (-1 / 3 : ℝ) 1)
+    (hp₀ : -0.007 ≤ p) (hp₁ : p ≤ cap) (hc : 0.021 ≤ cap) : -2 * (t * p) ≤ (2 / 3) * cap := by
   by_cases h : 0 ≤ p
   · have ht' : -2 * t ≤ (2 / 3 : ℝ) := by linarith only [ht.1]
     calc
       _ = (-2 * t) * p := by ring
       _ ≤ (2 / 3) * p := mul_le_mul_of_nonneg_right ht' h
       _ ≤ _ := mul_le_mul_of_nonneg_left hp₁ (by norm_num only)
-  · have hh := mul_le_mul_of_nonneg_left ht.2
-      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (neg_nonneg.mpr (le_of_not_ge h)))
+  · have hh :=
+      mul_le_mul_of_nonneg_left ht.2
+        (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (neg_nonneg.mpr (le_of_not_ge h)))
     nlinarith only [hh, hp₀, hc]
 
 private theorem finite027_late_corr_band (hRH : RiemannHypothesis) {a b cap : ℝ} {T : ℕ → ℝ}
     (ha : 23 ≤ a) (hab : a ≤ b) (hb : b ≤ 28.25) (hc : 0.021 ≤ cap)
     (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1)
     (hP : ∀ y ∈ Set.Icc a b, Real.exp (y / 2) * finite027StairCorrelation y ≤ cap) :
-    -2 * (∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
-      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ (2 / 3) * cap * (b - a + 0.002) := by
-  have h := AnalyticNumberTheory.Arithmetic.reciprocal_mangoldt_interval_error hRH
-    (Real.exp_pos a) (Real.exp_le_exp.mpr hab)
-    (by simpa only [Real.log_exp] using ha) (by simpa only [Real.log_exp] using hb)
+    -2 *
+        (∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
+          (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+            (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤
+      (2 / 3) * cap * (b - a + 0.002) := by
+  have h :=
+    AnalyticNumberTheory.Arithmetic.reciprocal_mangoldt_interval_error hRH (Real.exp_pos a)
+      (Real.exp_le_exp.mpr hab) (by simpa only [Real.log_exp] using ha)
+      (by simpa only [Real.log_exp] using hb)
   simp only [Real.log_exp] at h
   rw [Finset.mul_sum]
   calc
-    _ ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
-        ((2 / 3) * cap) * (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
+    _ ≤
+        ∑ m ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
+          ((2 / 3) * cap) * (ArithmeticFunction.vonMangoldt m / (m : ℝ)) :=
+      by
       apply Finset.sum_le_sum
       intro m hm
       have hy := finite027_log_nat_band hm
       have hp := finite027_weighted_corr_tail_floor (ha.trans hy.1)
       rw [← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (finite027_negative_product (hT m) hp.le (hP _ hy) hc)
-        (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg _))
+      exact
+        mul_le_mul_of_nonneg_right (finite027_negative_product (hT m) hp.le (hP _ hy) hc)
+          (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg _))
     _ ≤ _ := by
       rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (by linarith only [(abs_lt.mp h).2])
-        (mul_nonneg (by norm_num only) ((by norm_num only : (0 : ℝ) ≤ 0.021).trans hc))
+      exact
+        mul_le_mul_of_nonneg_left (by linarith only [(abs_lt.mp h).2])
+          (mul_nonneg (by norm_num only) ((by norm_num only : (0 : ℝ) ≤ 0.021).trans hc))
 
 /-- Under RH the long-lag part of the signed unshifted correlation
 contributes at most 4.142 after multiplication by -2. This combines
 the four upper caps with the floor -0.007 and the allowed sign range. -/
 public theorem finite027_late_corr_correction (hRH : RiemannHypothesis) {T : ℕ → ℝ}
     (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1) :
-    -2 * (∑ m ∈ Finset.Ioc ⌊Real.exp 23⌋₊ ⌊Real.exp 28.25⌋₊,
-      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ 4.142 := by
+    -2 *
+        (∑ m ∈ Finset.Ioc ⌊Real.exp 23⌋₊ ⌊Real.exp 28.25⌋₊,
+          (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+            (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤
+      4.142 := by
   obtain ⟨p₁, p₂, p₃, p₄⟩ := finite027_weighted_correlation_caps
-  have h₁ := finite027_late_corr_band hRH (by norm_num only) (by norm_num only)
-    (by norm_num only) (by norm_num only) hT p₁
-  have h₂ := finite027_late_corr_band hRH (by norm_num only) (by norm_num only)
-    (by norm_num only) (by norm_num only) hT p₂
-  have h₃ := finite027_late_corr_band hRH (by norm_num only) (by norm_num only)
-    (by norm_num only) (by norm_num only) hT p₃
-  have h₄ := finite027_late_corr_band hRH (by norm_num only) (by norm_num only)
-    (by norm_num only) (by norm_num only) hT p₄
+  have h₁ :=
+    finite027_late_corr_band hRH (by norm_num only) (by norm_num only) (by norm_num only)
+      (by norm_num only) hT p₁
+  have h₂ :=
+    finite027_late_corr_band hRH (by norm_num only) (by norm_num only) (by norm_num only)
+      (by norm_num only) hT p₂
+  have h₃ :=
+    finite027_late_corr_band hRH (by norm_num only) (by norm_num only) (by norm_num only)
+      (by norm_num only) hT p₃
+  have h₄ :=
+    finite027_late_corr_band hRH (by norm_num only) (by norm_num only) (by norm_num only)
+      (by norm_num only) hT p₄
   have e₁ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (23 : ℝ) ≤ 24))
   have e₂ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (24 : ℝ) ≤ 25))
   have e₃ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (25 : ℝ) ≤ 26))
   have e₄ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (26 : ℝ) ≤ 28.25))
-  rw [← Finset.sum_Ioc_consecutive _ (e₁.trans (e₂.trans e₃)) e₄,
-    ← Finset.sum_Ioc_consecutive _ (e₁.trans e₂) e₃, ← Finset.sum_Ioc_consecutive _ e₁ e₂]
+  rw [← Finset.sum_Ioc_consecutive _ (e₁.trans (e₂.trans e₃)) e₄, ←
+    Finset.sum_Ioc_consecutive _ (e₁.trans e₂) e₃, ← Finset.sum_Ioc_consecutive _ e₁ e₂]
   linarith only [h₁, h₂, h₃, h₄]
 
 /-- The unshifted signed term has correction at most -130.238 under RH
 when the sign factor equals one through log 23 and the finite initial
 correlation sum is at least 22.64. The three ranges meet at log 8 and log 23. -/
 public theorem finite027_unshifted_corr_correction (hRH : RiemannHypothesis) {T : ℕ → ℝ}
-    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1)
-    (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1)
-    (hsmall : (22.64 : ℝ) ≤ ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
-      (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) :
-    -2 * (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
-      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ -130.238 := by
-  let W (m : ℕ) : ℝ := (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
-    (ArithmeticFunction.vonMangoldt m / (m : ℝ))
+    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1) (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1)
+    (hsmall :
+      (22.64 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
+          (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
+            (ArithmeticFunction.vonMangoldt m / (m : ℝ))) :
+    -2 *
+        (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
+          (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+            (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤
+      -130.238 := by
+  let W (m : ℕ) : ℝ :=
+    (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m)) *
+      (ArithmeticFunction.vonMangoldt m / (m : ℝ))
   let WT (m : ℕ) : ℝ :=
     (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
       (ArithmeticFunction.vonMangoldt m / (m : ℝ))
@@ -753,12 +798,11 @@ public theorem finite027_unshifted_corr_correction (hRH : RiemannHypothesis) {T 
   change _ ≤ ∑ m ∈ Finset.Ioc ⌊Real.exp 8⌋₊ ⌊Real.exp 23⌋₊, W m at hmid
   change -2 * (∑ m ∈ Finset.Ioc ⌊Real.exp 23⌋₊ ⌊Real.exp 28.25⌋₊, WT m) ≤ _ at hlate
   have e₁ : 1 ≤ ⌊Real.exp 8⌋₊ := by
-    simpa only [Nat.floor_one] using Nat.floor_mono
-      (Real.one_le_exp_iff.mpr (by norm_num only : (0 : ℝ) ≤ 8))
+    simpa only [Nat.floor_one] using
+      Nat.floor_mono (Real.one_le_exp_iff.mpr (by norm_num only : (0 : ℝ) ≤ 8))
   have e₂ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (8 : ℝ) ≤ 23))
   have e₃ := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (23 : ℝ) ≤ 28.25))
-  have hp : (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, WT m) =
-      ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, W m := by
+  have hp : (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, WT m) = ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, W m := by
     apply Finset.sum_congr rfl
     intro m hm
     simp only [WT, W, hpass m hm, one_mul]
@@ -770,26 +814,31 @@ public theorem finite027_unshifted_corr_correction (hRH : RiemannHypothesis) {T 
 supply the initial contribution to the signed unshifted correction. The
 three error bounds compare the block means with the original samples. -/
 public theorem finite027_unshifted_corr_of_coarse (hRH : RiemannHypothesis) {T : ℕ → ℝ}
-    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1)
-    (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1)
-    (hCoarse : (22.643 : ℝ) ≤ ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
-      finite027CoarseCorrelation (Real.log m) * finite027SmallWeight m) :
-    -2 * (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
-      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ -130.238 := by
-  exact finite027_unshifted_corr_correction hRH hT hpass
-    (finite027_small_sum_of_coarse finite027_coarse_prefix_bound finite027_coarse_variation_bound
-      finite027_coarse_square_bound hCoarse)
+    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1) (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1)
+    (hCoarse :
+      (22.643 : ℝ) ≤
+        ∑ m ∈ Finset.Ioc 1 ⌊Real.exp 8⌋₊,
+          finite027CoarseCorrelation (Real.log m) * finite027SmallWeight m) :
+    -2 *
+        (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
+          (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+            (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤
+      -130.238 := by
+  exact
+    finite027_unshifted_corr_correction hRH hT hpass
+      (finite027_small_sum_of_coarse finite027_coarse_prefix_bound finite027_coarse_variation_bound
+        finite027_coarse_square_bound hCoarse)
 
 /-- The signed unshifted correction follows from the certified coarse mass
 and the errors between the block means and the original samples. The trace
 lies in [-1/3, 1] and equals one for 1 < m ≤ floor (exp 23). -/
 public theorem finite027_unshifted_corr_certified (hRH : RiemannHypothesis) {T : ℕ → ℝ}
-    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1)
-    (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1) :
-    -2 * (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
-      (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
-        (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤ -130.238 := by
+    (hT : ∀ m, T m ∈ Set.Icc (-1 / 3 : ℝ) 1) (hpass : ∀ m ∈ Finset.Ioc 1 ⌊Real.exp 23⌋₊, T m = 1) :
+    -2 *
+        (∑ m ∈ Finset.Ioc 1 ⌊Real.exp 28.25⌋₊,
+          (T m * (Real.exp (Real.log m / 2) * finite027StairCorrelation (Real.log m))) *
+            (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤
+      -130.238 := by
   exact finite027_unshifted_corr_of_coarse hRH hT hpass finite027_coarse_mass
 
 /-- The certified staircase correlations give the overlap allowance
@@ -825,9 +874,9 @@ public theorem finite027_signed_corr_of_unsigned (hRH : RiemannHypothesis) {L : 
     let X : ℝ := 0.27 * L ^ 2
     let C := Finset.Ioc 1 ⌊Real.exp 28.25⌋₊
     (∀ m ∈ Finset.Ioc 1 ⌊X⌋₊, T m = 1) →
-    (72.22 : ℝ) ≤ ∑ m ∈ C, P m * (ArithmeticFunction.vonMangoldt m / (m : ℝ)) →
-    -2 * (∑ m ∈ C, (T m * P m) * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤
-      -144.44 + (8 / 3) * finite027Rho (Real.log X) := by
+      (72.22 : ℝ) ≤ ∑ m ∈ C, P m * (ArithmeticFunction.vonMangoldt m / (m : ℝ)) →
+      -2 * (∑ m ∈ C, (T m * P m) * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) ≤
+        -144.44 + (8 / 3) * finite027Rho (Real.log X) := by
   intro P X C hpass hU
   let J := Finset.Ioc ⌊X⌋₊ ⌊Real.exp 28.25⌋₊
   have hX : (1 : ℝ) ≤ X :=
@@ -842,20 +891,19 @@ public theorem finite027_signed_corr_of_unsigned (hRH : RiemannHypothesis) {L : 
     apply Finset.sum_subset hsub
     intro m hm hex
     obtain ⟨hlo, hhi⟩ := Finset.mem_Ioc.mp hm
-    have hle : m ≤ ⌊X⌋₊ :=
-      le_of_not_gt (fun h ↦ hex (Finset.mem_Ioc.mpr ⟨h, hhi⟩))
+    have hle : m ≤ ⌊X⌋₊ := le_of_not_gt (fun h ↦ hex (Finset.mem_Ioc.mpr ⟨h, hhi⟩))
     rw [finite027Overlap, hpass m (Finset.mem_Ioc.mpr ⟨hlo, hle⟩), sub_self, zero_mul, zero_mul]
   have hdecomp :
-      (∑ m ∈ C, (T m * P m) * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) =
-        (∑ m ∈ C, P m * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) -
-          ∑ m ∈ C, finite027Overlap T P m := by
+    (∑ m ∈ C, (T m * P m) * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) =
+      (∑ m ∈ C, P m * (ArithmeticFunction.vonMangoldt m / (m : ℝ))) -
+        ∑ m ∈ C, finite027Overlap T P m := by
     rw [← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro m _
     unfold finite027Overlap
     ring
-  have hW : 2 * (∑ m ∈ J, finite027Overlap T P m) ≤
-      (8 / 3) * finite027Rho (Real.log X) := finite027_stair_overlap_error hRH hL hT
+  have hW : 2 * (∑ m ∈ J, finite027Overlap T P m) ≤ (8 / 3) * finite027Rho (Real.log X) :=
+    finite027_stair_overlap_error hRH hL hT
   rw [hdecomp, hsame]
   linarith only [hW, hU]
 

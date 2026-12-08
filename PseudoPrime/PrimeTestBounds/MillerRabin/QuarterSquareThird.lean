@@ -25,8 +25,7 @@ set_option maxHeartbeats 800000 in
 /-- A prime-square divisor with base at most 2292 gives a prime rejecting
 witness through 23. -/
 theorem square_witness_23_le2292 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hdiv : p ^ 2 ∣ n) (hp2292 : p ≤ 2292) :
-    HasRejectingPrime n 23 := by
+    (hdiv : p ^ 2 ∣ n) (hp2292 : p ≤ 2292) : HasRejectingPrime n 23 := by
   by_cases hp390 : p ≤ 390
   · exact square_witness_23_le390 hn ho hp hdiv hp390
   · have hp391 : 391 ≤ p := Nat.succ_le_of_lt (Nat.lt_of_not_ge hp390)

@@ -15,11 +15,13 @@ import Mathlib.Tactic.Ring
 /-! # Fourier tests for the Appendix C single-pair estimate -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The convolution density on the whole line, zero below the origin.
 The closed polynomial formula is used only on its original support. -/
-@[expose] noncomputable def pairSupportedDensity (v : ℝ) : ℝ :=
+@[expose]
+noncomputable def pairSupportedDensity (v : ℝ) : ℝ :=
   if 0 ≤ v then pairKernelDensity v else 0
 
 /-- The supported density agrees with convolution on the real line. -/
@@ -31,7 +33,8 @@ theorem pair_supported_density_eq_conv (v : ℝ) :
 
 /-- The two shifted convolution terms of the even test are the direct
 and reflected contributions in the single-pair explicit formula. -/
-@[expose] noncomputable def pairSignedTest (S y : ℝ) : ℝ :=
+@[expose]
+noncomputable def pairSignedTest (S y : ℝ) : ℝ :=
   (pairSupportedDensity (S + y) + pairSupportedDensity (S - y)) / 2
 
 private theorem pair_signed_test_eq (S : ℝ) :
@@ -41,11 +44,12 @@ private theorem pair_signed_test_eq (S : ℝ) :
 
 private theorem pair_supported_density_integrable :
     MeasureTheory.Integrable pairSupportedDensity := by
-  rw [show pairSupportedDensity = (fun v ↦
-    ∫ x : ℝ, pairKernelOneSided x * pairKernelOneSided (v - x)) from
-      funext pair_supported_density_eq_conv]
-  exact pair_kernel_one_sided_integrable.integrable_convolution
-    (L := ContinuousLinearMap.mul ℝ ℝ) pair_kernel_one_sided_integrable
+  rw [show
+      pairSupportedDensity = (fun v ↦ ∫ x : ℝ, pairKernelOneSided x * pairKernelOneSided (v - x))
+      from funext pair_supported_density_eq_conv]
+  exact
+    pair_kernel_one_sided_integrable.integrable_convolution (L := ContinuousLinearMap.mul ℝ ℝ)
+      pair_kernel_one_sided_integrable
 
 private theorem pair_supported_density_cont : Continuous pairSupportedDensity := by
   have hc : Continuous pairKernelDensity := by
@@ -60,48 +64,57 @@ private theorem pair_supported_density_cont : Continuous pairSupportedDensity :=
 
 /-- The signed test is continuous, even, and integrable on the real line. -/
 theorem pair_signed_test_regular (S : ℝ) :
-    Continuous (pairSignedTest S) ∧ Function.Even (pairSignedTest S) ∧
-      MeasureTheory.Integrable (pairSignedTest S) := by
+    Continuous (pairSignedTest S) ∧
+      Function.Even (pairSignedTest S) ∧ MeasureTheory.Integrable (pairSignedTest S) := by
   refine ⟨?_, ?_, ?_⟩
-  · exact ((pair_supported_density_cont.comp (continuous_const.add continuous_id)).add
-      (pair_supported_density_cont.comp (continuous_const.sub continuous_id))).div_const _
+  · exact
+      ((pair_supported_density_cont.comp (continuous_const.add continuous_id)).add
+            (pair_supported_density_cont.comp (continuous_const.sub continuous_id))).div_const
+        _
   · rw [pair_signed_test_eq]
     exact spline_signed_test_even _ _
   · have hpos : MeasureTheory.Integrable (fun y ↦ pairSupportedDensity (S + y)) := by
-      have h := (MeasureTheory.measurePreserving_add_right
-        MeasureTheory.volume S).integrable_comp_of_integrable pair_supported_density_integrable
+      have h :=
+        (MeasureTheory.measurePreserving_add_right MeasureTheory.volume
+              S).integrable_comp_of_integrable
+          pair_supported_density_integrable
       change MeasureTheory.Integrable (fun y ↦ pairSupportedDensity (y + S)) at h
       simpa only [add_comm S] using h
     have hneg : MeasureTheory.Integrable (fun y ↦ pairSupportedDensity (S - y)) := by
-      have h := (MeasureTheory.Measure.measurePreserving_neg
-        (MeasureTheory.volume : MeasureTheory.Measure ℝ)).integrable_comp_of_integrable hpos
+      have h :=
+        (MeasureTheory.Measure.measurePreserving_neg
+              (MeasureTheory.volume : MeasureTheory.Measure ℝ)).integrable_comp_of_integrable
+          hpos
       change MeasureTheory.Integrable (fun y ↦ pairSupportedDensity (S + -y)) at h
       simpa only [sub_eq_add_neg] using h
     exact (hpos.add hneg).div_const _
 
 /-- The unshifted autocorrelation is continuous, even, and integrable. -/
 theorem pair_correlation_regular :
-    Continuous pairKernelCorrelation ∧ Function.Even pairKernelCorrelation ∧
-      MeasureTheory.Integrable pairKernelCorrelation := by
+    Continuous pairKernelCorrelation ∧
+      Function.Even pairKernelCorrelation ∧ MeasureTheory.Integrable pairKernelCorrelation := by
   have hn : MeasureTheory.Integrable (fun x ↦ pairKernelOneSided (-x)) :=
     (MeasureTheory.Measure.measurePreserving_neg
-      (MeasureTheory.volume : MeasureTheory.Measure ℝ)).integrable_comp_of_integrable
-        pair_kernel_one_sided_integrable
+          (MeasureTheory.volume : MeasureTheory.Measure ℝ)).integrable_comp_of_integrable
+      pair_kernel_one_sided_integrable
   have hb : BddAbove (Set.range fun x ↦ ‖pairKernelOneSided x‖) :=
-    ⟨25000, Set.forall_mem_range.mpr fun x ↦ by
-      simpa only [Real.norm_eq_abs] using pair_kernel_one_sided_abs_le x⟩
-  have h := hb.continuous_convolution_right_of_integrable
-    (ContinuousLinearMap.mul ℝ ℝ) hn pair_kernel_one_sided_continuous
-  have he : pairKernelCorrelation = (fun x ↦
-      ∫ y : ℝ, pairKernelOneSided (-y) * pairKernelOneSided (x - y)) :=
+    ⟨25000,
+      Set.forall_mem_range.mpr fun x ↦ by
+        simpa only [Real.norm_eq_abs] using pair_kernel_one_sided_abs_le x⟩
+  have h :=
+    hb.continuous_convolution_right_of_integrable (ContinuousLinearMap.mul ℝ ℝ) hn
+      pair_kernel_one_sided_continuous
+  have he :
+    pairKernelCorrelation =
+      (fun x ↦ ∫ y : ℝ, pairKernelOneSided (-y) * pairKernelOneSided (x - y)) :=
     funext fun x ↦ (pair_kernel_correlation_conv x).symm
   refine ⟨?_, ?_, ?_⟩
   · rw [he]
     exact h
   · exact pair_kernel_correlation_even
   · rw [he]
-    exact hn.integrable_convolution (L := ContinuousLinearMap.mul ℝ ℝ)
-      pair_kernel_one_sided_integrable
+    exact
+      hn.integrable_convolution (L := ContinuousLinearMap.mul ℝ ℝ) pair_kernel_one_sided_integrable
 
 /-- The autocorrelation transforms to the nonnegative squared magnitude
 of the one-sided kernel at each angular frequency. -/
@@ -122,8 +135,7 @@ theorem pair_signed_test_fourier (S t : ℝ) :
 /-- For any summable weighted list of real zero ordinates, the
 autocorrelation dominates the negated signed test. Multiplicities can
 be supplied as nonnegative weights. -/
-theorem pair_weighted_zero_sum_le {ι : Type*} (γ : ι → ℝ) (w : ι → ℝ)
-    (hw : ∀ i, 0 ≤ w i) (S : ℝ)
+theorem pair_weighted_zero_sum_le {ι : Type*} (γ : ι → ℝ) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (S : ℝ)
     (hm : Summable (fun i ↦ w i * ‖splineAngularFourier pairKernelOneSided (γ i)‖ ^ 2)) :
     -(∑' i, w i * (splineAngularFourier (pairSignedTest S) (γ i)).re) ≤
       ∑' i, w i * (splineAngularFourier pairKernelCorrelation (γ i)).re := by
@@ -178,29 +190,30 @@ private theorem laplace_moment (z : ℂ) (hz : 0 < z.re) (k : ℕ) :
   | succ k ih =>
     have ha := (laplace_moment_integrable hz k).const_mul (((k + 1 : ℕ) : ℂ))
     have hb := (laplace_moment_integrable hz (k + 1)).const_mul z
-    have h := MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto'
-      (fun x (_ : x ∈ Set.Ici (0 : ℝ)) ↦ laplace_moment_deriv z k x) (ha.sub hb)
-      (laplace_moment_vanishes hz (k + 1))
+    have h :=
+      MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto'
+        (fun x (_ : x ∈ Set.Ici (0 : ℝ)) ↦ laplace_moment_deriv z k x) (ha.sub hb)
+        (laplace_moment_vanishes hz (k + 1))
     have hzero : complexLaplaceMoment z (k + 1) 0 = 0 := by
       simp only [complexLaplaceMoment, Complex.ofReal_zero, zero_pow (Nat.succ_ne_zero _), zero_mul]
-    rw [hzero, sub_zero, MeasureTheory.integral_sub ha hb,
-      MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul, ih] at h
+    rw [hzero, sub_zero, MeasureTheory.integral_sub ha hb, MeasureTheory.integral_const_mul,
+      MeasureTheory.integral_const_mul, ih] at h
     apply (eq_div_iff (pow_ne_zero _ hn)).mpr
     let I := ∫ x in Set.Ioi (0 : ℝ), complexLaplaceMoment z (k + 1) x
     change I * z ^ (k + 1 + 1) = _
     calc
-      _ = (z * I) * z ^ (k + 1) := by rw [pow_succ z (k + 1)]; ring
+      _ = (z * I) * z ^ (k + 1) := by
+        rw [pow_succ z (k + 1)]; ring
       _ = _ := by
-        change ((z * ∫ x in Set.Ioi (0 : ℝ), complexLaplaceMoment z (k + 1) x) *
-          z ^ (k + 1)) = _
-        rw [← sub_eq_zero.mp h, mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hn),
-          Nat.factorial_succ, Nat.cast_mul]
+        change ((z * ∫ x in Set.Ioi (0 : ℝ), complexLaplaceMoment z (k + 1) x) * z ^ (k + 1)) = _
+        rw [← sub_eq_zero.mp h, mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hn), Nat.factorial_succ,
+          Nat.cast_mul]
 
 /-- The rational symbol of the one-sided exponential polynomial.
 The angular frequency appears in the denominator `7/4 + i t`. -/
 noncomputable def pairFourierSymbol (t : ℝ) : ℂ :=
-  ∑ k ∈ Finset.range 9, (pairKernelCoeff k : ℂ) /
-    (((7 / 4 : ℝ) : ℂ) + (t : ℂ) * Complex.I) ^ (k + 2)
+  ∑ k ∈ Finset.range 9,
+    (pairKernelCoeff k : ℂ) / (((7 / 4 : ℝ) : ℂ) + (t : ℂ) * Complex.I) ^ (k + 2)
 
 /-- The angular transform of the one-sided kernel is the finite
 Laplace-moment symbol from the paper. -/
@@ -211,34 +224,34 @@ theorem pair_kernel_fourier_symbol (t : ℝ) :
     simp only [z, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
       Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero]
     norm_num only
-  have h (x : ℝ) : Complex.exp ((-(x * t) : ℝ) * Complex.I) * (pairKernel x : ℂ) =
-      ∑ k ∈ Finset.range 9, ((pairKernelCoeff k : ℂ) / ((k + 1).factorial : ℂ)) *
-        complexLaplaceMoment z (k + 1) x := by
+  have h (x : ℝ) :
+    Complex.exp ((-(x * t) : ℝ) * Complex.I) * (pairKernel x : ℂ) =
+      ∑ k ∈ Finset.range 9,
+        ((pairKernelCoeff k : ℂ) / ((k + 1).factorial : ℂ)) * complexLaplaceMoment z (k + 1) x := by
     simp only [pairKernel, Complex.ofReal_mul, Complex.ofReal_exp, Complex.ofReal_sum]
     rw [← mul_assoc, ← Complex.exp_add, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     simp only [Complex.ofReal_div, Complex.ofReal_natCast, Complex.ofReal_pow,
       Complex.ofReal_ratCast, complexLaplaceMoment]
-    have he : ((-(x * t) : ℝ) : ℂ) * Complex.I + ((-(7 / 4 : ℝ)) : ℂ) * (x : ℂ) =
-        -z * x := by
+    have he : ((-(x * t) : ℝ) : ℂ) * Complex.I + ((-(7 / 4 : ℝ)) : ℂ) * (x : ℂ) = -z * x := by
       simp only [Complex.ofReal_neg, Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_ofNat,
         z]
       ring
     rw [Complex.ofReal_neg (7 / 4 : ℝ), he]
     ring
   rw [spline_angular_integral]
-  have he : (fun x : ℝ ↦ Complex.exp ((-(x * t) : ℝ) * Complex.I) *
-        (pairKernelOneSided x : ℂ)) =
-      (Set.Ioi (0 : ℝ)).indicator (fun x ↦ Complex.exp ((-(x * t) : ℝ) * Complex.I) *
-        (pairKernel x : ℂ)) := by
+  have he :
+    (fun x : ℝ ↦ Complex.exp ((-(x * t) : ℝ) * Complex.I) * (pairKernelOneSided x : ℂ)) =
+      (Set.Ioi (0 : ℝ)).indicator
+        (fun x ↦ Complex.exp ((-(x * t) : ℝ) * Complex.I) * (pairKernel x : ℂ)) := by
     funext x
     by_cases hx : x ∈ Set.Ioi (0 : ℝ)
     · simp only [pairKernelOneSided, Set.indicator_of_mem hx]
     · simp only [pairKernelOneSided, Set.indicator_of_notMem hx, Complex.ofReal_zero, mul_zero]
   rw [he, MeasureTheory.integral_indicator measurableSet_Ioi]
   simp only [h, pairFourierSymbol]
-  rw [MeasureTheory.integral_finsetSum _ (fun k _ ↦
-    (laplace_moment_integrable hz (k + 1)).const_mul _)]
+  rw [MeasureTheory.integral_finsetSum _
+      (fun k _ ↦ (laplace_moment_integrable hz (k + 1)).const_mul _)]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [MeasureTheory.integral_const_mul, laplace_moment z hz (k + 1), ← mul_div_assoc,
     div_mul_cancel₀ _ (by exact_mod_cast (Nat.factorial_ne_zero (k + 1)))]
@@ -251,8 +264,8 @@ theorem pair_kernel_fourier_decay (t : ℝ) :
   have hz : ‖z‖ ^ 2 = (7 / 4 : ℝ) ^ 2 + t ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_apply]
     simp only [z, Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one,
-      sub_zero, zero_add, add_zero, pow_two]
+      Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero,
+      zero_add, add_zero, pow_two]
   have h1 : 1 ≤ ‖z‖ := by
     apply (sq_le_sq₀ zero_le_one (norm_nonneg _)).mp
     rw [hz, one_pow]
@@ -265,8 +278,7 @@ theorem pair_kernel_fourier_decay (t : ℝ) :
   simp only [norm_div, Complex.norm_ratCast, norm_pow]
   calc
     _ ≤ ∑ k ∈ Finset.range 9, |(pairKernelCoeff k : ℝ)| / (1 + t ^ 2) := by
-      refine Finset.sum_le_sum fun k _ ↦ div_le_div_of_nonneg_left (abs_nonneg _)
-        (by positivity) ?_
+      refine Finset.sum_le_sum fun k _ ↦ div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) ?_
       have h2 : 1 + t ^ 2 ≤ ‖z‖ ^ 2 := by
         rw [hz]
         exact add_le_add (by norm_num only) le_rfl

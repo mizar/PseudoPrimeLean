@@ -15,7 +15,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Additional prime-power atoms above the existing cutoff 1000.
 Only their logarithm upper bounds enter the principal upper estimates. -/
-@[expose] public def uniformEulerTail : List (ℕ × RefinedEulerAtom) :=
+@[expose]
+public def uniformEulerTail : List (ℕ × RefinedEulerAtom) :=
   [(1009, ⟨1009, 1, 6916714 / 1000000, 6916717 / 1000000, 0⟩),
     (1013, ⟨1013, 1, 6920670 / 1000000, 6920673 / 1000000, 0⟩),
     (1019, ⟨1019, 1, 6926576 / 1000000, 6926579 / 1000000, 0⟩),
@@ -69,22 +70,25 @@ Only their logarithm upper bounds enter the principal upper estimates. -/
     (1331, ⟨11, 3, 2397894 / 1000000, 2397897 / 1000000, 0⟩)]
 
 /-- Reuse the certified first thousand indices and extend their lookup to 1358. -/
-@[expose] public def uniformEulerAtom (n : ℕ) : RefinedEulerAtom :=
+@[expose]
+public def uniformEulerAtom (n : ℕ) : RefinedEulerAtom :=
   if n ≤ 1000 then refinedEulerData n else refinedEulerLookup uniformEulerTail n default
 
 /-- Each tail prime power through 1358 has a valid numerical row. -/
 private theorem tail_checked :
-    ∀ n ∈ Finset.Ioc 1000 1358, IsPrimePow n →
-      refinedEulerAtomCheck 24 n (refinedEulerLookup uniformEulerTail n default) = true := by
+    ∀ n ∈ Finset.Ioc 1000 1358,
+      IsPrimePow n →
+        refinedEulerAtomCheck 24 n (refinedEulerLookup uniformEulerTail n default) = true := by
   decide +kernel
 
 /-- A prime-power index covered by the extended support has a certified atom. -/
-public theorem uniform_euler_atom_check {n : ℕ} (hn : n ∈ Finset.Ioc 0 1358)
-    (hp : IsPrimePow n) : refinedEulerAtomCheck 24 n (uniformEulerAtom n) = true := by
+public theorem uniform_euler_atom_check {n : ℕ} (hn : n ∈ Finset.Ioc 0 1358) (hp : IsPrimePow n) :
+    refinedEulerAtomCheck 24 n (uniformEulerAtom n) = true := by
   by_cases h : n ≤ 1000
   · rw [uniformEulerAtom, ite_eq_left h]
-    exact refined_euler_prefix_check n (refined_euler_checked_support n
-      (Finset.mem_Ioc.mpr ⟨(Finset.mem_Ioc.mp hn).1, h⟩) hp) hp
+    exact
+      refined_euler_prefix_check n
+        (refined_euler_checked_support n (Finset.mem_Ioc.mpr ⟨(Finset.mem_Ioc.mp hn).1, h⟩) hp) hp
   · rw [uniformEulerAtom, ite_eq_right h]
     exact tail_checked n (Finset.mem_Ioc.mpr ⟨lt_of_not_ge h, (Finset.mem_Ioc.mp hn).2⟩) hp
 

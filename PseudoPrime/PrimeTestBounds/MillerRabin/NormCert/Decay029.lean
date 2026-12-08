@@ -33,10 +33,9 @@ private theorem block1 :
 private theorem through1 :
     refinedDecayEnergyBlock 185345 922484870228 1024 =
       (2487826384000959567653599626, 877494752206) :=
-  refined_decay_energy_join (i := 185345) (m := 512) (n := 512)
-    (a := 922484870228) (b := 899708637616) (c := 877494752206)
-    (x := 1275004544717026452387477320) (y := 1212821839283933115266122306)
-    block0 block1
+  refined_decay_energy_join (i := 185345) (m := 512) (n := 512) (a := 922484870228) (b :=
+    899708637616) (c := 877494752206) (x := 1275004544717026452387477320) (y :=
+    1212821839283933115266122306) block0 block1
 
 -- The kernel evaluates a whole integer block before composing adjacent certificates.
 set_option maxRecDepth 4096 in
@@ -49,10 +48,9 @@ private theorem block2 :
 private theorem through2 :
     refinedDecayEnergyBlock 185345 922484870228 1536 =
       (3641498204197947862300159607, 855829329575) :=
-  refined_decay_energy_join (i := 185345) (m := 1024) (n := 512)
-    (a := 922484870228) (b := 877494752206) (c := 855829329575)
-    (x := 2487826384000959567653599626) (y := 1153671820196988294646559981)
-    through1 block2
+  refined_decay_energy_join (i := 185345) (m := 1024) (n := 512) (a := 922484870228) (b :=
+    877494752206) (c := 855829329575) (x := 2487826384000959567653599626) (y :=
+    1153671820196988294646559981) through1 block2
 
 -- The kernel evaluates a whole integer block before composing adjacent certificates.
 set_option maxRecDepth 4096 in
@@ -65,10 +63,9 @@ private theorem block3 :
 private theorem through3 :
     refinedDecayEnergyBlock 185345 922484870228 2048 =
       (4738904785775951043733120638, 834698828130) :=
-  refined_decay_energy_join (i := 185345) (m := 1536) (n := 512)
-    (a := 922484870228) (b := 855829329575) (c := 834698828130)
-    (x := 3641498204197947862300159607) (y := 1097406581578003181432961031)
-    through2 block3
+  refined_decay_energy_join (i := 185345) (m := 1536) (n := 512) (a := 922484870228) (b :=
+    855829329575) (c := 834698828130) (x := 3641498204197947862300159607) (y :=
+    1097406581578003181432961031) through2 block3
 
 -- The kernel evaluates a whole integer block before composing adjacent certificates.
 set_option maxRecDepth 4096 in
@@ -81,10 +78,9 @@ private theorem block4 :
 private theorem through4 :
     refinedDecayEnergyBlock 185345 922484870228 2560 =
       (5782790216773178320969368791, 814090040621) :=
-  refined_decay_energy_join (i := 185345) (m := 2048) (n := 512)
-    (a := 922484870228) (b := 834698828130) (c := 814090040621)
-    (x := 4738904785775951043733120638) (y := 1043885430997227277236248153)
-    through3 block4
+  refined_decay_energy_join (i := 185345) (m := 2048) (n := 512) (a := 922484870228) (b :=
+    834698828130) (c := 814090040621) (x := 4738904785775951043733120638) (y :=
+    1043885430997227277236248153) through3 block4
 
 -- The kernel evaluates a whole integer block before composing adjacent certificates.
 set_option maxRecDepth 4096 in
@@ -97,10 +93,9 @@ private theorem block5 :
 private theorem through5 :
     refinedDecayEnergyBlock 185345 922484870228 3072 =
       (6775764754517604507306928106, 793990085894) :=
-  refined_decay_energy_join (i := 185345) (m := 2560) (n := 512)
-    (a := 922484870228) (b := 814090040621) (c := 793990085894)
-    (x := 5782790216773178320969368791) (y := 992974537744426186337559315)
-    through4 block5
+  refined_decay_energy_join (i := 185345) (m := 2560) (n := 512) (a := 922484870228) (b :=
+    814090040621) (c := 793990085894) (x := 5782790216773178320969368791) (y :=
+    992974537744426186337559315) through4 block5
 
 -- The kernel evaluates a whole integer block before composing adjacent certificates.
 set_option maxRecDepth 4096 in
@@ -113,10 +108,9 @@ private theorem block6 :
 private theorem through6 :
     refinedDecayEnergyBlock 185345 922484870228 3584 =
       (7720311352581884088729583786, 774386400808) :=
-  refined_decay_energy_join (i := 185345) (m := 3072) (n := 512)
-    (a := 922484870228) (b := 793990085894) (c := 774386400808)
-    (x := 6775764754517604507306928106) (y := 944546598064279581422655680)
-    through5 block6
+  refined_decay_energy_join (i := 185345) (m := 3072) (n := 512) (a := 922484870228) (b :=
+    793990085894) (c := 774386400808) (x := 6775764754517604507306928106) (y :=
+    944546598064279581422655680) through5 block6
 
 -- The kernel evaluates a whole integer block before composing adjacent certificates.
 set_option maxRecDepth 4096 in
@@ -129,10 +123,9 @@ private theorem block7 :
 private theorem through7 :
     refinedDecayEnergyBlock 185345 922484870228 4096 =
       (8618791869457038781562482988, 755266732449) :=
-  refined_decay_energy_join (i := 185345) (m := 3584) (n := 512)
-    (a := 922484870228) (b := 774386400808) (c := 755266732449)
-    (x := 7720311352581884088729583786) (y := 898480516875154692832899202)
-    through6 block7
+  refined_decay_energy_join (i := 185345) (m := 3584) (n := 512) (a := 922484870228) (b :=
+    774386400808) (c := 755266732449) (x := 7720311352581884088729583786) (y :=
+    898480516875154692832899202) through6 block7
 
 public section
 
@@ -143,4 +136,5 @@ theorem refined_decay_certificate_29 :
   through7
 
 end
+
 end PseudoPrime.PrimeTestBounds.MillerRabin.NormCert

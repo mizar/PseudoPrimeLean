@@ -24,8 +24,7 @@ def refinedDecayEnergyBlock (i : ℕ) (a : ℤ) (n : ℕ) : ℤ × ℤ :=
 
 /-- The declared bridge height supplies the starting value of the
 decay energy certificate. -/
-theorem refined_decay_energy_start : refinedSplineSample 66561 = 304696347018533 := by
-  decide_cbv
+theorem refined_decay_energy_start : refinedSplineSample 66561 = 304696347018533 := by decide_cbv
 
 /-- Two checked energy blocks concatenate when the terminal height of
 the first is the starting height of the second. -/
@@ -42,8 +41,9 @@ theorem refined_decay_energy_join {i m n : ℕ} {a b c x y : ℤ}
 actual signed adjacent products and twice the squared heights. -/
 theorem refined_decay_energy_eq (i n : ℕ) :
     (refinedDecayEnergyBlock i (refinedSplineSample i) n).1 =
-      ∑ j ∈ Finset.range n, (2 * refinedSplineSample (i + j) ^ 2 +
-        refinedSplineSample (i + j) * refinedSplineSample (i + j + 1)) :=
+      ∑ j ∈ Finset.range n,
+        (2 * refinedSplineSample (i + j) ^ 2 +
+          refinedSplineSample (i + j) * refinedSplineSample (i + j + 1)) :=
   congrArg Prod.fst (refined_energy_block_eq i n)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

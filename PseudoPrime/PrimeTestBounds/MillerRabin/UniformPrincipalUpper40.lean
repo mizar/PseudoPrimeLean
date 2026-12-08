@@ -20,25 +20,27 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Join the independently checked rows for the supported prime powers. -/
 private def rows : List UniformFineUpperRow :=
-  uniformUpper40Block0 ++ uniformUpper40Block1 ++ uniformUpper40Block2 ++
-  uniformUpper40Block3 ++ uniformUpper40Block4 ++ uniformUpper40Block5
+  uniformUpper40Block0 ++ uniformUpper40Block1 ++ uniformUpper40Block2 ++ uniformUpper40Block3 ++
+    uniformUpper40Block4 ++
+    uniformUpper40Block5
 
 /-- Each row satisfies the numerical upper-weight checker. -/
 private theorem rows_checked : rows.all UniformFineUpperRow.check = true := by
   simp only [rows, List.all_append, uniform_upper40_check0, uniform_upper40_check1,
-    uniform_upper40_check2, uniform_upper40_check3, uniform_upper40_check4,
-    uniform_upper40_check5, Bool.and_self]
+    uniform_upper40_check2, uniform_upper40_check3, uniform_upper40_check4, uniform_upper40_check5,
+    Bool.and_self]
 
 /-- Select the row at the indicated index, with zero weight outside the table. -/
 private def row (n : ℕ) : UniformFineUpperRow :=
   (rows.find? (fun r ↦ r.index == n)).getD ⟨40, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The rational upper weight supplied by the row. -/
-private def weight (n : ℕ) : ℚ := ((row n).weight : ℚ) / 100000000
+private def weight (n : ℕ) : ℚ :=
+  ((row n).weight : ℚ) / 100000000
 
 /-- Every supported prime power uses a checked row at the right cutoff. -/
-private theorem row_mem : ∀ n ∈ Finset.Ioc 0 560, IsPrimePow n →
-    row n ∈ rows ∧ (row n).index = n ∧ (row n).cut = 40 := by
+private theorem row_mem :
+    ∀ n ∈ Finset.Ioc 0 560, IsPrimePow n → row n ∈ rows ∧ (row n).index = n ∧ (row n).cut = 40 := by
   decide +kernel
 
 /-- The checked row bounds the principal weight at a supported prime power. -/
@@ -64,11 +66,12 @@ Checked support, weight and Euler bounds reduce the full series to a rational su
 public theorem uniform_principal_upper40 :
     (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 40 n).re ≤
       4919 / 2500 := by
-  have h := quarter_principal_rows_upper (X := 40) (by norm_num only) 560
-    (by norm_num only [Nat.floor_ofNat]) refinedEulerData weight
-    (fun n hn hpow ↦ refined_euler_prefix_check n (euler_mem n hn hpow) hpow)
-    (fun n _ ↦ div_nonneg (Nat.cast_nonneg (row n).weight) (by norm_num only))
-    (fun _ hn hp ↦ weight_sound hn hp)
+  have h :=
+    quarter_principal_rows_upper (X := 40) (by norm_num only) 560
+      (by norm_num only [Nat.floor_ofNat]) refinedEulerData weight
+      (fun n hn hpow ↦ refined_euler_prefix_check n (euler_mem n hn hpow) hpow)
+      (fun n _ ↦ div_nonneg (Nat.cast_nonneg (row n).weight) (by norm_num only))
+      (fun _ hn hp ↦ weight_sound hn hp)
   have hr := (Rat.cast_le (K := ℝ)).mpr upper_sum
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hr
   exact h.trans hr

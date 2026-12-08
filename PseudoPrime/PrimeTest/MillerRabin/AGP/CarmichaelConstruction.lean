@@ -119,13 +119,14 @@ theorem isCarmichael_finset_prime_product {S : Finset ℕ} {K : ℕ} (hprime : �
 /-- If a Carmichael number is divisible by the current prefix, that prefix
 must be coprime to the lcm of the predecessors of any already known factors.
 Korselt's criterion puts this lcm into the predecessor of the full number. -/
-theorem carmichael_prefix_coprime {A n : ℕ} (hc : Nat.IsCarmichael n) (hA : A ∣ n)
-    (P : Finset ℕ) (hP : P ⊆ n.primeFactors) : A.Coprime (P.lcm (fun p ↦ p - 1)) := by
+theorem carmichael_prefix_coprime {A n : ℕ} (hc : Nat.IsCarmichael n) (hA : A ∣ n) (P : Finset ℕ)
+    (hP : P ⊆ n.primeFactors) : A.Coprime (P.lcm (fun p ↦ p - 1)) := by
   obtain ⟨hsize, _, _, hk⟩ := Nat.isCarmichael_iff_korselt.mp hc
   have hn : 1 ≤ n := (by decide : 1 ≤ 2).trans hsize.le
   have hlcm : P.lcm (fun p ↦ p - 1) ∣ n - 1 :=
-    Finset.lcm_dvd (fun p hp ↦ hk p (Nat.prime_of_mem_primeFactors (hP hp))
-      (Nat.dvd_of_mem_primeFactors (hP hp)))
+    Finset.lcm_dvd
+      (fun p hp ↦
+        hk p (Nat.prime_of_mem_primeFactors (hP hp)) (Nat.dvd_of_mem_primeFactors (hP hp)))
   have hcop : n.Coprime (n - 1) := (Nat.coprime_self_sub_right hn).mpr (Nat.coprime_one_right _)
   exact (hcop.coprime_dvd_right hlcm).coprime_dvd_left hA
 
@@ -143,7 +144,8 @@ theorem carmichael_last_prime_dvd {A q : ℕ} (hc : Nat.IsCarmichael (A * q)) (h
 
 /-- Enumerate divisors using the smaller entry of each divisor pair. -/
 def pairedDivisors (n : ℕ) : Finset ℕ :=
-  if n = 0 then ∅ else
+  if n = 0 then ∅
+  else
     let S := (Finset.Icc 1 n.sqrt).filter (fun d ↦ d ∣ n)
     S ∪ S.image (fun d ↦ n / d)
 
@@ -169,11 +171,17 @@ theorem pairedDivisors_eq (n : ℕ) : pairedDivisors n = n.divisors := by
     have hq0 : 0 < n / d := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hd) hd0
     have hq : n / d ≤ n.sqrt := by
       by_contra! h
-      exact (not_lt_of_ge ((Nat.mul_le_mul (Nat.succ_le_of_lt h)
-        (Nat.succ_le_of_lt (lt_of_not_ge hsmall))).trans_eq hmul)) (Nat.lt_succ_sqrt n)
-    exact Or.inr (Finset.mem_image.mpr
-      ⟨n / d, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hq0, hq⟩, Nat.div_dvd_of_dvd hd⟩,
-        Nat.div_eq_of_eq_mul_left hq0 (hmul.symm.trans (mul_comm _ _))⟩)
+      exact
+        (not_lt_of_ge
+            ((Nat.mul_le_mul (Nat.succ_le_of_lt h)
+                  (Nat.succ_le_of_lt (lt_of_not_ge hsmall))).trans_eq
+              hmul))
+          (Nat.lt_succ_sqrt n)
+    exact
+      Or.inr
+        (Finset.mem_image.mpr
+          ⟨n / d, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hq0, hq⟩, Nat.div_dvd_of_dvd hd⟩,
+            Nat.div_eq_of_eq_mul_left hq0 (hmul.symm.trans (mul_comm _ _))⟩)
 
 /-- Complete a known prime prefix by a larger prime. Enumerate divisors of
 the predecessor of the prefix product, and retain the completions meeting
@@ -182,8 +190,8 @@ def carmichaelCompletions (P : Finset ℕ) (B : ℕ) : Finset ℕ :=
   let A := ∏ p ∈ P, p
   let M := P.lcm (fun p ↦ p - 1)
   ((pairedDivisors (A - 1)).filter fun d ↦
-    A * (d + 1) ≤ B ∧ M ∣ A * (d + 1) - 1 ∧ (∀ p ∈ P, p < d + 1) ∧ (d + 1).Prime).image
-      (fun d ↦ A * (d + 1))
+        A * (d + 1) ≤ B ∧ M ∣ A * (d + 1) - 1 ∧ (∀ p ∈ P, p < d + 1) ∧ (d + 1).Prime).image
+    (fun d ↦ A * (d + 1))
 
 /-- Removing the largest prime factor of any bounded Carmichael number
 leaves a prefix whose completion list contains that number. -/
@@ -197,31 +205,36 @@ theorem carmichael_mem_completions {n B : ℕ} (hc : Nat.IsCarmichael n) (hB : n
   have hq : q ∈ n.primeFactors := Finset.max'_mem _ _
   have hprime := Nat.prime_of_mem_primeFactors hq
   have hqpos : 0 < q := hprime.pos
-  have hn : A * q = n := (Finset.prod_erase_mul _ (fun p ↦ p) hq).trans
-    (Nat.prod_primeFactors_of_squarefree hc.squarefree)
+  have hn : A * q = n :=
+    (Finset.prod_erase_mul _ (fun p ↦ p) hq).trans
+      (Nat.prod_primeFactors_of_squarefree hc.squarefree)
   have hA0 : A ≠ 0 := fun h ↦
     (lt_trans (by decide : 0 < 2) hc.two_lt).ne' (by rw [← hn, h, zero_mul])
   have hA1 : A ≠ 1 := fun h ↦ hc.not_prime (by rwa [← hn, h, one_mul])
-  have hA : A - 1 ≠ 0 := Nat.sub_ne_zero_of_lt (lt_of_le_of_ne (Nat.one_le_iff_ne_zero.mpr hA0)
-    (Ne.symm hA1))
+  have hA : A - 1 ≠ 0 :=
+    Nat.sub_ne_zero_of_lt (lt_of_le_of_ne (Nat.one_le_iff_ne_zero.mpr hA0) (Ne.symm hA1))
   have hlast := carmichael_last_prime_dvd (hn.symm ▸ hc) hprime
-  have hlcm : P.lcm (fun p ↦ p - 1) ∣ n - 1 := Finset.lcm_dvd fun p hp ↦
-    hc.prime_sub_one_dvd (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp hp).2)
-      (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp hp).2)
+  have hlcm : P.lcm (fun p ↦ p - 1) ∣ n - 1 :=
+    Finset.lcm_dvd fun p hp ↦
+      hc.prime_sub_one_dvd (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp hp).2)
+        (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp hp).2)
   have hqeq : q - 1 + 1 = q := Nat.sub_add_cancel hqpos
   apply Finset.mem_image.mpr
   refine ⟨q - 1, ?_, (congrArg (A * ·) hqeq).trans hn⟩
   apply Finset.mem_filter.mpr
-  refine ⟨by rw [pairedDivisors_eq]; exact Nat.mem_divisors.mpr ⟨hlast, hA⟩, ?_⟩
+  refine
+    ⟨by
+      rw [pairedDivisors_eq]; exact Nat.mem_divisors.mpr ⟨hlast, hA⟩, ?_⟩
   rw [hqeq, hn]
-  exact ⟨hB, hlcm, fun p hp ↦ lt_of_le_of_ne
-    (Finset.le_max' _ _ (Finset.mem_erase.mp hp).2) (Finset.mem_erase.mp hp).1, hprime⟩
+  exact
+    ⟨hB, hlcm, fun p hp ↦
+      lt_of_le_of_ne (Finset.le_max' _ _ (Finset.mem_erase.mp hp).2) (Finset.mem_erase.mp hp).1,
+      hprime⟩
 
 /-- Above a coprime prefix product, the final-prime congruence fixes the
 last prime's residue to the inverse of the prefix product modulo the lcm. -/
-theorem carmichael_completion_modEq {A M q : ℕ} [NeZero M] (hcop : A.Coprime M)
-    (hA : 0 < A) (hq : 0 < q) :
-    M ∣ A * q - 1 ↔ q ≡ ((A : ZMod M)⁻¹).val [MOD M] := by
+theorem carmichael_completion_modEq {A M q : ℕ} [NeZero M] (hcop : A.Coprime M) (hA : 0 < A)
+    (hq : 0 < q) : M ∣ A * q - 1 ↔ q ≡ ((A : ZMod M)⁻¹).val [MOD M] := by
   let u := ZMod.unitOfCoprime A hcop
   let v : ZMod M := (u⁻¹ : (ZMod M)ˣ)
   have hval : (((A : ZMod M)⁻¹).val : ZMod M) = v := ZMod.natCast_zmod_val _
@@ -264,19 +277,19 @@ theorem carmichaelInverseResidue_modEq {A M : ℕ} (hM : 0 < M) (hcop : A.Coprim
   have hmz : (M : ℤ) ≠ 0 := Int.ofNat_ne_zero.mpr hM.ne'
   apply Int.natCast_modEq_iff.mp
   rw [Int.natCast_mul, carmichaelInverseResidue, Int.toNat_of_nonneg (Int.emod_nonneg _ hmz)]
-  exact ((Int.mod_modEq (A.gcdA M) M).mul_left A).trans
-    (by simpa only [hcop.gcd_eq_one, Nat.cast_one] using Int.gcd_a_modEq A M)
+  exact
+    ((Int.mod_modEq (A.gcdA M) M).mul_left A).trans
+      (by simpa only [hcop.gcd_eq_one, Nat.cast_one] using Int.gcd_a_modEq A M)
 
 /-- A positive final factor meets the lcm divisibility condition exactly when
 it belongs to the residue class computed by extended Euclid. -/
-theorem carmichael_completion_euclid {A M q : ℕ} (hM : 0 < M) (hcop : A.Coprime M)
-    (hA : 0 < A) (hq : 0 < q) :
-    M ∣ A * q - 1 ↔ q ≡ carmichaelInverseResidue A M [MOD M] := by
+theorem carmichael_completion_euclid {A M q : ℕ} (hM : 0 < M) (hcop : A.Coprime M) (hA : 0 < A)
+    (hq : 0 < q) : M ∣ A * q - 1 ↔ q ≡ carmichaelInverseResidue A M [MOD M] := by
   rw [← Nat.modEq_iff_dvd' (Nat.succ_le_of_lt (Nat.mul_pos hA hq))]
   have hi := carmichaelInverseResidue_modEq hM hcop
-  exact ⟨fun h ↦ (h.symm.trans hi.symm).cancel_left_of_coprime
-      (by rw [Nat.gcd_comm, hcop.gcd_eq_one]),
-    fun h ↦ ((h.mul_left A).trans hi).symm⟩
+  exact
+    ⟨fun h ↦ (h.symm.trans hi.symm).cancel_left_of_coprime (by rw [Nat.gcd_comm, hcop.gcd_eq_one]),
+      fun h ↦ ((h.mul_left A).trans hi).symm⟩
 
 /-- Enumerate final primes by their single admissible residue class.
 It suffices to inspect the quotient indices between the largest prefix
@@ -287,13 +300,13 @@ def carmichaelResidueCompletions (P : Finset ℕ) (B : ℕ) : Finset ℕ :=
   let r := carmichaelInverseResidue A M
   let q := fun i : ℕ ↦ r + M * i
   ((Finset.Icc (P.sup id / M) (B / A / M)).filter fun i ↦
-    P.sup id < q i ∧ A * q i ≤ B ∧ q i - 1 ∣ A - 1 ∧ (q i).Prime).image (fun i ↦ A * q i)
+        P.sup id < q i ∧ A * q i ≤ B ∧ q i - 1 ∣ A - 1 ∧ (q i).Prime).image
+    (fun i ↦ A * q i)
 
 /-- The residue-class scan and the divisor scan return the same completions
 when the prefix product and its predecessor lcm are coprime. -/
-theorem carmichaelResidueCompletions_eq (P : Finset ℕ) (B : ℕ)
-    (hA : 1 < ∏ p ∈ P, p) (hM : 0 < P.lcm (fun p ↦ p - 1))
-    (hcop : (∏ p ∈ P, p).Coprime (P.lcm (fun p ↦ p - 1))) :
+theorem carmichaelResidueCompletions_eq (P : Finset ℕ) (B : ℕ) (hA : 1 < ∏ p ∈ P, p)
+    (hM : 0 < P.lcm (fun p ↦ p - 1)) (hcop : (∏ p ∈ P, p).Coprime (P.lcm (fun p ↦ p - 1))) :
     carmichaelResidueCompletions P B = carmichaelCompletions P B := by
   let A := ∏ p ∈ P, p
   let M := P.lcm (fun p ↦ p - 1)
@@ -311,8 +324,7 @@ theorem carmichaelResidueCompletions_eq (P : Finset ℕ) (B : ℕ)
       exact dvd_mul_right M i
     have hm := (carmichael_completion_euclid hM hcop (zero_lt_one.trans hA) hq).mpr hres
     have hqeq : q - 1 + 1 = q := Nat.sub_add_cancel hq
-    refine Finset.mem_image.mpr ⟨q - 1, Finset.mem_filter.mpr ⟨?_, ?_⟩,
-      congrArg (A * ·) hqeq⟩
+    refine Finset.mem_image.mpr ⟨q - 1, Finset.mem_filter.mpr ⟨?_, ?_⟩, congrArg (A * ·) hqeq⟩
     · rw [pairedDivisors_eq]
       exact Nat.mem_divisors.mpr ⟨hdvd, Nat.sub_ne_zero_of_lt hA⟩
     · rw [hqeq]
@@ -327,24 +339,27 @@ theorem carmichaelResidueCompletions_eq (P : Finset ℕ) (B : ℕ)
     have hqmod : q % M = r := hres.trans (Nat.mod_eq_of_lt hr)
     have heq : r + M * (q / M) = q := hqmod ▸ Nat.mod_add_div q M
     have hs : P.sup id < q := Finset.sup_lt_iff hprime.pos |>.mpr hgt
-    have hqB : q ≤ B / A := (Nat.le_div_iff_mul_le (zero_lt_one.trans hA)).mpr
-      (by simpa only [mul_comm] using hB)
-    refine Finset.mem_image.mpr ⟨q / M, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr
-      ⟨Nat.div_le_div_right hs.le, Nat.div_le_div_right hqB⟩, ?_⟩, congrArg (A * ·) heq⟩
-    change P.sup id < r + M * (q / M) ∧ A * (r + M * (q / M)) ≤ B ∧
-      r + M * (q / M) - 1 ∣ A - 1 ∧ (r + M * (q / M)).Prime
+    have hqB : q ≤ B / A :=
+      (Nat.le_div_iff_mul_le (zero_lt_one.trans hA)).mpr (by simpa only [mul_comm] using hB)
+    refine
+      Finset.mem_image.mpr
+        ⟨q / M,
+          Finset.mem_filter.mpr
+            ⟨Finset.mem_Icc.mpr ⟨Nat.div_le_div_right hs.le, Nat.div_le_div_right hqB⟩, ?_⟩,
+          congrArg (A * ·) heq⟩
+    change
+      P.sup id < r + M * (q / M) ∧
+        A * (r + M * (q / M)) ≤ B ∧ r + M * (q / M) - 1 ∣ A - 1 ∧ (r + M * (q / M)).Prime
     rw [heq]
     exact ⟨hs, hB, (Nat.mem_divisors.mp hdiv).1, hprime⟩
 
 /-- A certified positive inverse residue gives the arithmetic checks for
 each completion. A finite certificate can supply that residue directly,
 then check only the possible quotient indices. -/
-theorem completion_index_of_residue {P : Finset ℕ} {B n r : ℕ}
-    (hA : 0 < ∏ p ∈ P, p) (hM : 0 < P.lcm (fun p ↦ p - 1))
-    (hcop : (∏ p ∈ P, p).Coprime (P.lcm (fun p ↦ p - 1))) (hr₀ : 0 < r)
-    (hr : r < P.lcm (fun p ↦ p - 1))
-    (hm : P.lcm (fun p ↦ p - 1) ∣ (∏ p ∈ P, p) * r - 1)
-    (hn : n ∈ carmichaelCompletions P B) :
+theorem completion_index_of_residue {P : Finset ℕ} {B n r : ℕ} (hA : 0 < ∏ p ∈ P, p)
+    (hM : 0 < P.lcm (fun p ↦ p - 1)) (hcop : (∏ p ∈ P, p).Coprime (P.lcm (fun p ↦ p - 1)))
+    (hr₀ : 0 < r) (hr : r < P.lcm (fun p ↦ p - 1))
+    (hm : P.lcm (fun p ↦ p - 1) ∣ (∏ p ∈ P, p) * r - 1) (hn : n ∈ carmichaelCompletions P B) :
     let A := ∏ p ∈ P, p
     let M := P.lcm (fun p ↦ p - 1)
     ∃ i ∈ Finset.Icc (P.sup id / M) (B / A / M),
@@ -400,12 +415,12 @@ theorem carmichael_of_mem_completions {P : Finset ℕ} {n B : ℕ} (hP : P.Nonem
   let q := d + 1
   have hqP : q ∉ P := fun h ↦ (lt_irrefl q) (hgt q h)
   have hA : 1 ≤ A := Finset.one_le_prod (fun p h ↦ (hp p h).one_lt.le)
-  have hmod := (Nat.modEq_of_dvd' hA (Nat.mem_divisors.mp hdA).1).mul
-    (Nat.modEq_of_dvd' (Nat.succ_pos d) (dvd_refl d))
+  have hmod :=
+    (Nat.modEq_of_dvd' hA (Nat.mem_divisors.mp hdA).1).mul
+      (Nat.modEq_of_dvd' (Nat.succ_pos d) (dvd_refl d))
   rw [one_mul] at hmod
   have hlcm : Nat.lcm M d ∣ A * q - 1 := Nat.lcm_dvd hM hmod.dvd'
-  have hprod : (∏ p ∈ insert q P, p) = A * q :=
-    (Finset.prod_insert hqP).trans (Nat.mul_comm q A)
+  have hprod : (∏ p ∈ insert q P, p) = A * q := (Finset.prod_insert hqP).trans (Nat.mul_comm q A)
   rw [← hprod]
   apply isCarmichael_finset_prime_product (K := Nat.lcm M d)
   · intro p hm
@@ -429,15 +444,15 @@ def carmichaelPrefixes (C : Finset ℕ) (B : ℕ) : ℕ → Finset ℕ → ℕ �
   | fuel + 1, P, last =>
     let A := ∏ p ∈ P, p
     let D := C.filter (fun p ↦ last < p ∧ A * p ^ 2 ≤ B)
-    P :: (D.filter fun p ↦ (A * p).Coprime ((insert p P).lcm (fun q ↦ q - 1))).sort.flatMap
-      (fun p ↦ carmichaelPrefixes D B fuel (insert p P) p)
+    P ::
+      (D.filter fun p ↦ (A * p).Coprime ((insert p P).lcm (fun q ↦ q - 1))).sort.flatMap
+        (fun p ↦ carmichaelPrefixes D B fuel (insert p P) p)
 
 /-- The product test used to extend an increasing prefix follows from the
 presence of both the new prime and the larger final prime in the number. -/
 private theorem carmichael_prefix_mul_sq {n q p : ℕ} (hc : Nat.IsCarmichael n)
     (hq : q ∈ n.primeFactors) (hpq : p ≤ q) (P : Finset ℕ) (hp : p ∉ P)
-    (hP : insert p P ⊆ n.primeFactors.erase q) :
-    (∏ r ∈ P, r) * p ^ 2 ≤ n := by
+    (hP : insert p P ⊆ n.primeFactors.erase q) : (∏ r ∈ P, r) * p ^ 2 ≤ n := by
   have hs : (∏ r ∈ insert p P, r) ≤ ∏ r ∈ n.primeFactors.erase q, r :=
     Finset.prod_le_prod_of_subset_of_one_le hP fun r hr _ ↦
       (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hr)).one_lt.le
@@ -445,18 +460,18 @@ private theorem carmichael_prefix_mul_sq {n q p : ℕ} (hc : Nat.IsCarmichael n)
     (∏ r ∈ P, r) * p ^ 2 ≤ (∏ r ∈ insert p P, r) * q := by
       rw [Finset.prod_insert hp, pow_two, ← mul_assoc, mul_comm (∏ r ∈ P, r) p]
       exact Nat.mul_le_mul_left _ hpq
-    _ ≤ n := (Nat.mul_le_mul_right q hs).trans_eq
-      ((Finset.prod_erase_mul _ (fun r ↦ r) hq).trans
-        (Nat.prod_primeFactors_of_squarefree hc.squarefree))
+    _ ≤ n :=
+      (Nat.mul_le_mul_right q hs).trans_eq
+        ((Finset.prod_erase_mul _ (fun r ↦ r) hq).trans
+          (Nat.prod_primeFactors_of_squarefree hc.squarefree))
 
 /-- The increasing prefix search reaches any target before a larger final
 prime, provided the unused target factors are among the candidates and
 fit in the remaining fuel. Pruning retains the genuine factorization. -/
 theorem carmichael_prefixes_complete {n B q : ℕ} (hc : Nat.IsCarmichael n) (hB : n ≤ B)
-    (hq : q ∈ n.primeFactors) (hmax : ∀ p ∈ n.primeFactors, p ≤ q)
-    (C T : Finset ℕ) (hT : T ⊆ n.primeFactors.erase q)
-    (fuel : ℕ) (P : Finset ℕ) (last : ℕ) (hP : P ⊆ T) (hC : T \ P ⊆ C)
-    (hnext : ∀ p ∈ T \ P, last < p) (hfuel : (T \ P).card ≤ fuel) :
+    (hq : q ∈ n.primeFactors) (hmax : ∀ p ∈ n.primeFactors, p ≤ q) (C T : Finset ℕ)
+    (hT : T ⊆ n.primeFactors.erase q) (fuel : ℕ) (P : Finset ℕ) (last : ℕ) (hP : P ⊆ T)
+    (hC : T \ P ⊆ C) (hnext : ∀ p ∈ T \ P, last < p) (hfuel : (T \ P).card ≤ fuel) :
     T ∈ carmichaelPrefixes C B fuel P last := by
   induction fuel generalizing C P last with
   | zero =>
@@ -476,19 +491,22 @@ theorem carmichael_prefixes_complete {n B q : ℕ} (hc : Nat.IsCarmichael n) (hB
         intro r hr
         obtain ⟨hrT, hrP⟩ := Finset.mem_sdiff.mp hr
         have hrsub := (Finset.insert_subset_iff.mpr ⟨hrT, hP⟩).trans hT
-        have hmul := (carmichael_prefix_mul_sq hc hq
-          (hmax r (Finset.mem_of_mem_erase (hT hrT))) P hrP hrsub).trans hB
+        have hmul :=
+          (carmichael_prefix_mul_sq hc hq (hmax r (Finset.mem_of_mem_erase (hT hrT))) P hrP
+                hrsub).trans
+            hB
         exact Finset.mem_filter.mpr ⟨hC hr, hnext r hr, hmul⟩
       have hprefix : insert p P ⊆ n.primeFactors := hsub.trans (Finset.erase_subset _ _)
-      have hdvd := (Finset.prod_dvd_prod_of_subset _ _ (fun r ↦ r) hprefix).trans
-        (Nat.prod_primeFactors_dvd n)
+      have hdvd :=
+        (Finset.prod_dvd_prod_of_subset _ _ (fun r ↦ r) hprefix).trans (Nat.prod_primeFactors_dvd n)
       rw [Finset.prod_insert hpP, mul_comm p (∏ r ∈ P, r)] at hdvd
       have hcop := carmichael_prefix_coprime hc hdvd (insert p P) hprefix
       have hmore : ∀ r ∈ T \ insert p P, p < r := by
         intro r hr
         rw [Finset.sdiff_insert] at hr
-        exact lt_of_le_of_ne (Finset.min'_le _ _ (Finset.mem_of_mem_erase hr))
-          (Ne.symm (Finset.mem_erase.mp hr).1)
+        exact
+          lt_of_le_of_ne (Finset.min'_le _ _ (Finset.mem_of_mem_erase hr))
+            (Ne.symm (Finset.mem_erase.mp hr).1)
       have hleft : (T \ insert p P).card ≤ fuel := by
         rw [Finset.sdiff_insert, Finset.card_erase_of_mem hp]
         exact Nat.pred_le_pred hfuel
@@ -518,10 +536,11 @@ private theorem carmichael_prefixes_subset {C : Finset ℕ} {B fuel last : ℕ} 
       rw [Finset.mem_sort] at hp
       have hpD := (Finset.mem_filter.mp hp).1
       apply (ih h).trans
-      exact Finset.union_subset
-        (Finset.insert_subset_iff.mpr
-          ⟨Finset.mem_union_right _ (Finset.mem_filter.mp hpD).1, Finset.subset_union_left⟩)
-        ((Finset.filter_subset _ _).trans Finset.subset_union_right)
+      exact
+        Finset.union_subset
+          (Finset.insert_subset_iff.mpr
+            ⟨Finset.mem_union_right _ (Finset.mem_filter.mp hpD).1, Finset.subset_union_left⟩)
+          ((Finset.filter_subset _ _).trans Finset.subset_union_right)
 
 /-- Complete each prefix that has room for a Carmichael factorization. -/
 def completeCarmichaelPrefixes (B : ℕ) (prefixes : List (Finset ℕ)) : List ℕ :=
@@ -541,8 +560,7 @@ def carmichaelSearchBranch (B p : ℕ) : List ℕ :=
 /-- Limit a first-prime branch's initial supply to primes whose square fits
 after multiplication by the first prime. -/
 def carmichaelSearchRestrictedBranch (B p : ℕ) : List ℕ :=
-  completeCarmichaelPrefixes B
-    (carmichaelPrefixes (Nat.primesLE (B / p).sqrt) B (B.log2 - 1) {p} p)
+  completeCarmichaelPrefixes B (carmichaelPrefixes (Nat.primesLE (B / p).sqrt) B (B.log2 - 1) {p} p)
 
 /-- Restricting the initial prime supply has the same effect as the first
 size filter in the unrestricted branch. The subsequently recorded prefixes agree. -/
@@ -555,23 +573,25 @@ theorem restrictedBranch_eq (B : ℕ) {p : ℕ} (hp : 0 < p) :
   | succ fuel =>
     rw [carmichaelPrefixes, carmichaelPrefixes]
     have heq :
-        (Nat.primesLE (B / p).sqrt).filter (fun r ↦ p < r ∧ p * r ^ 2 ≤ B) =
-          (Nat.primesLE B.sqrt).filter (fun r ↦ p < r ∧ p * r ^ 2 ≤ B) := by
+      (Nat.primesLE (B / p).sqrt).filter (fun r ↦ p < r ∧ p * r ^ 2 ≤ B) =
+        (Nat.primesLE B.sqrt).filter (fun r ↦ p < r ∧ p * r ^ 2 ≤ B) := by
       ext r
       simp only [Finset.mem_filter, Nat.mem_primesLE]
       constructor
       · rintro ⟨⟨hr, hprime⟩, hlt, hsize⟩
         exact ⟨⟨hr.trans (Nat.sqrt_le_sqrt (Nat.div_le_self _ _)), hprime⟩, hlt, hsize⟩
       · rintro ⟨⟨_, hprime⟩, hlt, hsize⟩
-        exact ⟨⟨Nat.le_sqrt'.mpr ((Nat.le_div_iff_mul_le hp).mpr
-          (by simpa only [mul_comm] using hsize)), hprime⟩, hlt, hsize⟩
+        exact
+          ⟨⟨Nat.le_sqrt'.mpr
+                ((Nat.le_div_iff_mul_le hp).mpr (by simpa only [mul_comm] using hsize)),
+              hprime⟩,
+            hlt, hsize⟩
     dsimp only
     rw [Finset.prod_singleton, heq]
 
 /-- A branch has no completions when the interval for its second prime
 contains no primes. This verifies an empty branch by checking only that interval. -/
-theorem restrictedBranch_eq_nil {B p : ℕ}
-    (h : ∀ q ∈ Finset.Ioc p (B / p).sqrt, ¬q.Prime) :
+theorem restrictedBranch_eq_nil {B p : ℕ} (h : ∀ q ∈ Finset.Ioc p (B / p).sqrt, ¬q.Prime) :
     carmichaelSearchRestrictedBranch B p = [] := by
   unfold carmichaelSearchRestrictedBranch
   have hs : completeCarmichaelPrefixes B [{p}] = [] := by
@@ -579,7 +599,8 @@ theorem restrictedBranch_eq_nil {B p : ℕ}
       decide_eq_true_eq, show ¬2 ≤ (1 : ℕ) by decide, ite_false, List.filter_nil, List.flatMap_nil]
   cases B.log2 - 1 with
   | zero => exact hs
-  | succ fuel =>
+  | succ
+    fuel =>
     have hD : (Nat.primesLE (B / p).sqrt).filter (fun q ↦ p < q ∧ p * q ^ 2 ≤ B) = ∅ := by
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro q hq
@@ -593,9 +614,8 @@ theorem restrictedBranch_eq_nil {B p : ℕ}
 
 /-- A recorded prefix retains its starting factors and their common lower bound,
 since every added factor exceeds the current last factor. -/
-private theorem carmichael_prefix_lower {C P T : Finset ℕ} {B fuel a last : ℕ}
-    (h₀ : ∀ p ∈ P, a ≤ p) (hlast : a ≤ last)
-    (ht : T ∈ carmichaelPrefixes C B fuel P last) : P ⊆ T ∧ ∀ p ∈ T, a ≤ p := by
+private theorem carmichael_prefix_lower {C P T : Finset ℕ} {B fuel a last : ℕ} (h₀ : ∀ p ∈ P, a ≤ p)
+    (hlast : a ≤ last) (ht : T ∈ carmichaelPrefixes C B fuel P last) : P ⊆ T ∧ ∀ p ∈ T, a ≤ p := by
   induction fuel generalizing C P last with
   | zero =>
     rw [List.mem_singleton.mp ht]
@@ -618,9 +638,8 @@ private theorem carmichael_prefix_lower {C P T : Finset ℕ} {B fuel a last : �
 /-- Filtering the initial supply preserves every recorded prefix whose factors
 satisfy the filter. Each selected factor persists to the final prefix, and
 the size and coprimality filters commute with the added predicate. -/
-theorem carmichael_prefixes_restrict {C P T : Finset ℕ} {B fuel last : ℕ}
-    (ok : ℕ → Prop) [DecidablePred ok]
-    (ht : T ∈ carmichaelPrefixes C B fuel P last) (hok : ∀ p ∈ T, ok p) :
+theorem carmichael_prefixes_restrict {C P T : Finset ℕ} {B fuel last : ℕ} (ok : ℕ → Prop)
+    [DecidablePred ok] (ht : T ∈ carmichaelPrefixes C B fuel P last) (hok : ∀ p ∈ T, ok p) :
     T ∈ carmichaelPrefixes (C.filter ok) B fuel P last := by
   induction fuel generalizing C P last with
   | zero => exact ht
@@ -633,8 +652,7 @@ theorem carmichael_prefixes_restrict {C P T : Finset ℕ} {B fuel last : ℕ}
     change p ∈ ((C.filter fits).filter good).sort at hp
     rw [Finset.mem_sort] at hp
     obtain ⟨hfit, hgood⟩ := Finset.mem_filter.mp hp
-    have hcontain := (carmichael_prefix_lower (fun _ _ ↦ Nat.zero_le _)
-      (Nat.zero_le p) hm).1
+    have hcontain := (carmichael_prefix_lower (fun _ _ ↦ Nat.zero_le _) (Nat.zero_le p) hm).1
     have hpok := hok p (hcontain (Finset.mem_insert_self p P))
     have hd : (C.filter ok).filter fits = (C.filter fits).filter ok := by
       rw [Finset.filter_filter, Finset.filter_filter]
@@ -659,8 +677,7 @@ def carmichaelSearchFilteredBranch (ok : ℕ → Prop) [DecidablePred ok] (B p :
 the filter. Every factor in its recorded prefix is one of those divisors. -/
 theorem mem_carmichaelSearchFilteredBranch {B p n : ℕ} (ok : ℕ → Prop) [DecidablePred ok]
     (hp : p.Prime) (hn : n ∈ carmichaelSearchRestrictedBranch B p)
-    (hok : ∀ q : ℕ, q.Prime → q ∣ n → ok q) :
-    n ∈ carmichaelSearchFilteredBranch ok B p := by
+    (hok : ∀ q : ℕ, q.Prime → q ∣ n → ok q) : n ∈ carmichaelSearchFilteredBranch ok B p := by
   obtain ⟨P, hP, hm⟩ := List.mem_flatMap.mp hn
   obtain ⟨ht, hcard⟩ := List.mem_filter.mp hP
   have hm' := hm
@@ -671,13 +688,14 @@ theorem mem_carmichaelSearchFilteredBranch {B p n : ℕ} (ok : ℕ → Prop) [De
     rcases Finset.mem_union.mp (carmichael_prefixes_subset ht hq) with h | h
     · exact Finset.mem_singleton.mp h ▸ hp
     · exact Nat.prime_of_mem_primesLE h
-  exact List.mem_flatMap.mpr
-    ⟨P, List.mem_filter.mpr ⟨carmichael_prefixes_restrict ok ht hkeep, hcard⟩, hm⟩
+  exact
+    List.mem_flatMap.mpr
+      ⟨P, List.mem_filter.mpr ⟨carmichael_prefixes_restrict ok ht hkeep, hcard⟩, hm⟩
 
 /-- An output of the first-prime branch is divisible by that prime and
 is at least its cube, because it has two prefix factors and a larger last factor. -/
-theorem carmichael_branch_dvd_cube {B p n : ℕ} (hp : 0 < p)
-    (hn : n ∈ carmichaelSearchBranch B p) : p ∣ n ∧ p ^ 3 ≤ n := by
+theorem carmichael_branch_dvd_cube {B p n : ℕ} (hp : 0 < p) (hn : n ∈ carmichaelSearchBranch B p) :
+    p ∣ n ∧ p ^ 3 ≤ n := by
   obtain ⟨P, hP, hm⟩ := List.mem_flatMap.mp hn
   obtain ⟨hs, hcard⟩ := List.mem_filter.mp hP
   have hinit : ∀ x ∈ ({p} : Finset ℕ), p ≤ x := by
@@ -741,10 +759,11 @@ theorem carmichael_branch_three_factors {B p n : ℕ} (hp : p.Prime) (hB : B < p
   have hcap : P.card < 3 := by
     apply lt_of_not_ge
     intro h
-    have hprod : p ^ 3 ≤ ∏ a ∈ P, a := calc
-      p ^ 3 ≤ p ^ P.card := pow_le_pow_right₀ hp.pos h
-      _ = ∏ a ∈ P, p := (Finset.prod_const _).symm
-      _ ≤ _ := Finset.prod_le_prod hmin
+    have hprod : p ^ 3 ≤ ∏ a ∈ P, a :=
+      calc
+        p ^ 3 ≤ p ^ P.card := pow_le_pow_right₀ hp.pos h
+        _ = ∏ a ∈ P, p := (Finset.prod_const _).symm
+        _ ≤ _ := Finset.prod_le_prod hmin
     apply (not_le_of_gt hB)
     rw [pow_succ]
     exact (Nat.mul_le_mul hprod (hgt p hpP).le).trans hb
@@ -766,26 +785,28 @@ theorem mem_carmichaelSearch_iff_branch {B n : ℕ} (hB : 2 ≤ B) :
     n ∈ carmichaelSearch B ↔ ∃ p ∈ Nat.primesLE B.sqrt, n ∈ carmichaelSearchBranch B p := by
   let C := Nat.primesLE B.sqrt
   have hpos : B ≠ 0 := ((by decide : 0 < 2).trans_le hB).ne'
-  have hlog : 1 ≤ B.log2 := (Nat.le_log2 hpos).mpr
-    (by simpa only [pow_one] using hB)
+  have hlog : 1 ≤ B.log2 := (Nat.le_log2 hpos).mpr (by simpa only [pow_one] using hB)
   have hf : B.log2 = B.log2 - 1 + 1 := (Nat.sub_add_cancel hlog).symm
   have hD : C.filter (fun p ↦ 0 < p ∧ (∏ a ∈ (∅ : Finset ℕ), a) * p ^ 2 ≤ B) = C := by
     apply Finset.filter_eq_self.mpr
     intro p hp
     have hh := Nat.mem_primesLE.mp hp
     exact ⟨hh.2.pos, by simpa only [Finset.prod_empty, one_mul] using Nat.le_sqrt'.mp hh.1⟩
-  have hcop : C.filter (fun p ↦
-      ((∏ a ∈ (∅ : Finset ℕ), a) * p).Coprime
-        ((insert p (∅ : Finset ℕ)).lcm (fun q ↦ q - 1))) = C := by
+  have hcop :
+    C.filter
+        (fun p ↦
+          ((∏ a ∈ (∅ : Finset ℕ), a) * p).Coprime ((insert p (∅ : Finset ℕ)).lcm (fun q ↦ q - 1))) =
+      C := by
     apply Finset.filter_eq_self.mpr
     intro p hp
-    change ((∏ a ∈ (∅ : Finset ℕ), a) * p).Coprime
-      (({p} : Finset ℕ).lcm (fun q ↦ q - 1))
+    change ((∏ a ∈ (∅ : Finset ℕ), a) * p).Coprime (({p} : Finset ℕ).lcm (fun q ↦ q - 1))
     simp only [Finset.prod_empty, one_mul, Finset.lcm_singleton]
     rw [normalize_eq]
-    exact (Nat.coprime_self_sub_right (Nat.prime_of_mem_primesLE hp).one_lt.le).mpr
-      (Nat.coprime_one_right p)
-  have heq : carmichaelPrefixes C B B.log2 ∅ 0 =
+    exact
+      (Nat.coprime_self_sub_right (Nat.prime_of_mem_primesLE hp).one_lt.le).mpr
+        (Nat.coprime_one_right p)
+  have heq :
+    carmichaelPrefixes C B B.log2 ∅ 0 =
       ∅ :: C.sort.flatMap (fun p ↦ carmichaelPrefixes C B (B.log2 - 1) {p} p) := by
     conv_lhs => rw [hf]
     rw [carmichaelPrefixes]
@@ -796,10 +817,10 @@ theorem mem_carmichaelSearch_iff_branch {B n : ℕ} (hB : 2 ≤ B) :
   rw [heq]
   have hzero : ¬2 ≤ (0 : ℕ) := by decide
   simp only [completeCarmichaelPrefixes, List.filter_cons, Finset.card_empty, decide_eq_true_eq,
-    hzero, ite_false,
-    List.filter_flatMap, List.mem_flatMap, Finset.mem_sort, carmichaelSearchBranch, C]
-  exact ⟨fun ⟨a, ⟨p, hp, ha⟩, hm⟩ ↦ ⟨p, hp, a, ha, hm⟩,
-    fun ⟨p, hp, a, ha, hm⟩ ↦ ⟨a, ⟨p, hp, ha⟩, hm⟩⟩
+    hzero, ite_false, List.filter_flatMap, List.mem_flatMap, Finset.mem_sort,
+    carmichaelSearchBranch, C]
+  exact
+    ⟨fun ⟨a, ⟨p, hp, ha⟩, hm⟩ ↦ ⟨p, hp, a, ha, hm⟩, fun ⟨p, hp, a, ha, hm⟩ ↦ ⟨a, ⟨p, hp, ha⟩, hm⟩⟩
 
 /-- Every Carmichael number at most the bound appears in the search. Find
 its increasing prefix by the pruning theorem and finish at its largest prime. -/
@@ -828,17 +849,21 @@ theorem carmichael_mem_search {n B : ℕ} (hc : Nat.IsCarmichael n) (hB : n ≤ 
     apply (Nat.le_log2 (hn.trans_le hB).ne').mpr
     calc
       2 ^ T.card = ∏ p ∈ T, 2 := (Finset.prod_const _).symm
-      _ ≤ ∏ p ∈ T, p := Finset.prod_le_prod fun p hp ↦
-        (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)).two_le
-      _ ≤ B := (Nat.le_of_dvd hn
-        ((Finset.prod_dvd_prod_of_subset _ _ (fun r ↦ r) (Finset.erase_subset _ _)).trans
-          (Nat.prod_primeFactors_dvd n))).trans hB
+      _ ≤ ∏ p ∈ T, p :=
+        Finset.prod_le_prod fun p hp ↦
+          (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)).two_le
+      _ ≤ B :=
+        (Nat.le_of_dvd hn
+              ((Finset.prod_dvd_prod_of_subset _ _ (fun r ↦ r) (Finset.erase_subset _ _)).trans
+                (Nat.prod_primeFactors_dvd n))).trans
+          hB
   refine List.mem_flatMap.mpr ⟨T, List.mem_filter.mpr ⟨?_, decide_eq_true hTwo⟩, ?_⟩
-  · apply carmichael_prefixes_complete hc hB hq hmax C T (Finset.Subset.rfl) B.log2 ∅ 0
-      (Finset.empty_subset _)
+  · apply
+      carmichael_prefixes_complete hc hB hq hmax C T (Finset.Subset.rfl) B.log2 ∅ 0
+        (Finset.empty_subset _)
     · simpa only [Finset.sdiff_empty] using hC
-    · exact fun p hp ↦ (Nat.prime_of_mem_primeFactors
-        (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hp).1)).pos
+    · exact fun p hp ↦
+        (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hp).1)).pos
     · simpa only [Finset.sdiff_empty] using hfuel
   · rw [Finset.mem_sort, adaptiveCompletions_eq]
     exact carmichael_mem_completions hc hB
@@ -852,14 +877,14 @@ theorem carmichael_of_mem_search {B n : ℕ} (hn : n ∈ carmichaelSearch B) : N
   have hsub : P ⊆ Nat.primesLE B.sqrt := by
     simpa only [Finset.empty_union] using carmichael_prefixes_subset hs
   rw [Finset.mem_sort, adaptiveCompletions_eq] at hm
-  exact carmichael_of_mem_completions (Finset.card_pos.mp hpos)
-    (fun p hp ↦ Nat.prime_of_mem_primesLE (hsub hp)) hm
+  exact
+    carmichael_of_mem_completions (Finset.card_pos.mp hpos)
+      (fun p hp ↦ Nat.prime_of_mem_primesLE (hsub hp)) hm
 
 /-- The search list represents precisely the Carmichael numbers up to the bound. -/
 theorem mem_carmichaelSearch_iff {B n : ℕ} :
     n ∈ carmichaelSearch B ↔ Nat.IsCarmichael n ∧ n ≤ B := by
-  refine ⟨fun hn ↦ ⟨carmichael_of_mem_search hn, ?_⟩,
-    fun h ↦ carmichael_mem_search h.1 h.2⟩
+  refine ⟨fun hn ↦ ⟨carmichael_of_mem_search hn, ?_⟩, fun h ↦ carmichael_mem_search h.1 h.2⟩
   obtain ⟨P, _, hm⟩ := List.mem_flatMap.mp hn
   rw [Finset.mem_sort, adaptiveCompletions_eq] at hm
   obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hm

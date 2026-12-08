@@ -17,9 +17,11 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Every passing base has a unit image in the chosen proper subgroup. -/
 def ProperPassSubgroup (n m : ℕ) : Prop :=
-  ∃ H : Subgroup (ZMod m)ˣ, H ≠ ⊤ ∧
-    ∀ a : ℕ, PrimeTest.StrongMillerRabinPass n (a : ZMod n) →
-      ∃ u : (ZMod m)ˣ, u ∈ H ∧ (u : ZMod m) = (a : ZMod m)
+  ∃ H : Subgroup (ZMod m)ˣ,
+    H ≠ ⊤ ∧
+      ∀ a : ℕ,
+        PrimeTest.StrongMillerRabinPass n (a : ZMod n) →
+          ∃ u : (ZMod m)ˣ, u ∈ H ∧ (u : ZMod m) = (a : ZMod m)
 
 /-- The input has a positive divisor at logarithm at most half the input
 logarithm, with a proper subgroup containing the passing images. -/

@@ -7,8 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenPrimeSupply
-public import
-  PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilySingleException
+public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilySingleException
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Selecting the exceptional prime in the Larsen progression family -/
@@ -22,23 +21,33 @@ exceptional conductor otherwise. Once that prime is removed from both auxiliary
 sets, no exceptional conductor divides any divisor of a retained Larsen slope.
 This gives both branches of the exceptional-conductor condition for the sieve. -/
 public theorem larsen_exception_selection_eventually {c : ℝ} (hc : 0 < c) :
-    ∀ᶠ T : ℕ in Filter.atTop, ∀ H : ℕ,
-      let σ := 1 - c / Real.log T
-      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T H σ
-      (DirichletLFunction.LogFreeDensity.occurrenceLedger T σ H).card ≤ 1 →
-      ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
-      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
-        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
-          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
-            ∀ e ∈ E, ¬ e ∣ m := by
-  refine ((DirichletLFunction.LogFreeDensity.eventually_exceptional_gt hc 0 8).and
-    (Filter.eventually_ge_atTop (1 : ℕ))).mono ?_
+    ∀ᶠ T : ℕ in Filter.atTop,
+      ∀ H : ℕ,
+        let σ := 1 - c / Real.log T
+        let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T H σ
+        (DirichletLFunction.LogFreeDensity.occurrenceLedger T σ H).card ≤ 1 →
+          ∀ P S : Finset ℕ,
+            (∀ p ∈ P, p.Prime) →
+              (∀ p ∈ S, p.Prime) →
+              ∃ j,
+                j.Prime ∧
+                  (E = ∅ → j = 2) ∧
+                  (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+                  ∀ Q ⊆ P,
+                    j ∉ Q →
+                      ∀ d : ℕ,
+                        d ∣ Q.prod id →
+                          ∀ m : ℕ,
+                            m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
+  refine
+    ((DirichletLFunction.LogFreeDensity.eventually_exceptional_gt hc 0 8).and
+          (Filter.eventually_ge_atTop (1 : ℕ))).mono
+      ?_
   intro T ⟨hlarge, hT⟩ H σ E hledger P S hP hS
   have hcard : E.card ≤ 1 := Finset.card_image_le.trans hledger
   by_cases hE : E.Nonempty
   · obtain ⟨e, he⟩ := hE
-    have hσ : σ ≤ 1 :=
-      sub_le_self _ (div_nonneg hc.le (Real.log_nonneg (Nat.one_le_cast.mpr hT)))
+    have hσ : σ ≤ 1 := sub_le_self _ (div_nonneg hc.le (Real.log_nonneg (Nat.one_le_cast.mpr hT)))
     obtain ⟨q, χ, ρ, hqe, hn, hp, hz, hre, hh⟩ :=
       DirichletLFunction.LogFreeDensity.exceptional_at_height_zero hσ he
     have ⟨hquad, hreal⟩ :=
@@ -46,20 +55,19 @@ public theorem larsen_exception_selection_eventually {c : ℝ} (hc : 0 < c) :
     have hm : q.val + 1 ∈ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T 0 σ :=
       DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hn hz hre
         (by rw [hreal, abs_zero, Nat.cast_zero])
-    obtain ⟨j, hj, hj₂, hjq, hslope⟩ :=
-      larsen_slopes_avoid_conductor hquad hp (hlarge _ hm) hP hS
+    obtain ⟨j, hj, hj₂, hjq, hslope⟩ := larsen_slopes_avoid_conductor hquad hp (hlarge _ hm) hP hS
     have hje : j ∣ e := hqe ▸ hjq
-    have havoid (Q : Finset ℕ) (hQ : Q ⊆ P) (hjQ : j ∉ Q) (d : ℕ)
-        (hd : d ∣ Q.prod id) : ¬ e ∣ 4 * (S.erase j).prod id * Q.prod id * d :=
-      hqe ▸ (hslope Q hQ hjQ d hd).1
+    have havoid (Q : Finset ℕ) (hQ : Q ⊆ P) (hjQ : j ∉ Q) (d : ℕ) (hd : d ∣ Q.prod id) :
+      ¬e ∣ 4 * (S.erase j).prod id * Q.prod id * d := hqe ▸ (hslope Q hQ hjQ d hd).1
     have heq (f : ℕ) (hf : f ∈ E) : f = e := (Finset.card_le_one.mp hcard) f hf e he
     refine ⟨j, hj, ?_, fun f hf ↦ heq f hf ▸ ⟨hj₂, hje⟩, ?_⟩
     · intro hempty
       exact (Finset.notMem_empty e (hempty ▸ he)).elim
     · intro Q hQ hjQ d hd m hm f hf hfm
       exact havoid Q hQ hjQ d hd (((heq f hf) ▸ hfm).trans hm)
-  · exact ⟨2, Nat.prime_two, fun _ ↦ rfl, fun e he ↦ (hE ⟨e, he⟩).elim,
-      fun _ _ _ _ _ _ _ e he ↦ (hE ⟨e, he⟩).elim⟩
+  · exact
+      ⟨2, Nat.prime_two, fun _ ↦ rfl, fun e he ↦ (hE ⟨e, he⟩).elim, fun _ _ _ _ _ _ _ e he ↦
+        (hE ⟨e, he⟩).elim⟩
 
 /-- At height zero and threshold `1 - 1 / (256 log T)`, sufficiently large
 `T` needs no separate zero-count hypothesis for the Larsen prime selection.
@@ -69,13 +77,22 @@ public theorem larsen_real_exception_eventually :
     ∀ᶠ T : ℕ in Filter.atTop,
       let σ := 1 - (1 / 256 : ℝ) / Real.log T
       let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T 0 σ
-      ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
-      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
-        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
-          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
-            ∀ e ∈ E, ¬ e ∣ m := by
-  exact ((larsen_exception_selection_eventually (c := 1 / 256) (by norm_num only)).and
-    DirichletLFunction.LogFreeDensity.real_ledger_le_one).mono fun _ h ↦ h.1 0 h.2
+      ∀ P S : Finset ℕ,
+        (∀ p ∈ P, p.Prime) →
+          (∀ p ∈ S, p.Prime) →
+          ∃ j,
+            j.Prime ∧
+              (E = ∅ → j = 2) ∧
+              (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+              ∀ Q ⊆ P,
+                j ∉ Q →
+                  ∀ d : ℕ,
+                    d ∣ Q.prod id →
+                      ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
+  exact
+    ((larsen_exception_selection_eventually (c := 1 / 256) (by norm_num only)).and
+          DirichletLFunction.LogFreeDensity.real_ledger_le_one).mono
+      fun _ h ↦ h.1 0 h.2
 
 /-- In the box of width and half-height `1 / (256 log T)` at one,
 the same prime selection as at height zero excludes the exceptional
@@ -85,16 +102,26 @@ public theorem larsen_near_exception_eventually :
     ∀ᶠ T : ℕ in Filter.atTop,
       let σ := 1 - (1 / 256 : ℝ) / Real.log T
       let δ := (1 / 256 : ℝ) / Real.log T
-      let E := ((DirichletLFunction.LogFreeDensity.occurrenceLedger T σ 1).filter
-        (fun o ↦ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ δ)).image
+      let E :=
+        ((DirichletLFunction.LogFreeDensity.occurrenceLedger T σ 1).filter
+              (fun o ↦ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ δ)).image
           (fun o ↦ o.1.val + 1)
-      ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
-      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
-        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
-          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
-            ∀ e ∈ E, ¬ e ∣ m := by
-  refine (larsen_real_exception_eventually.and
-    DirichletLFunction.LogFreeDensity.near_ledger_eq_real).mono ?_
+      ∀ P S : Finset ℕ,
+        (∀ p ∈ P, p.Prime) →
+          (∀ p ∈ S, p.Prime) →
+          ∃ j,
+            j.Prime ∧
+              (E = ∅ → j = 2) ∧
+              (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+              ∀ Q ⊆ P,
+                j ∉ Q →
+                  ∀ d : ℕ,
+                    d ∣ Q.prod id →
+                      ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
+  refine
+    (larsen_real_exception_eventually.and
+          DirichletLFunction.LogFreeDensity.near_ledger_eq_real).mono
+      ?_
   intro T ⟨hreal, hnear⟩
   dsimp only at hnear ⊢
   rw [hnear]
@@ -108,28 +135,47 @@ public theorem larsen_page_exception_eventually :
     ∀ᶠ T : ℕ in Filter.atTop,
       let σ := 1 - (1 / 65536 : ℝ) / Real.log T
       let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T σ
-      ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
-      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
-        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
-          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
-            ∀ e ∈ E, ¬ e ∣ m := by
-  exact ((larsen_exception_selection_eventually (c := 1 / 65536) (by norm_num only)).and
-    DirichletLFunction.LogFreeDensity.page_ledger_le_one).mono fun T h ↦ h.1 T h.2
+      ∀ P S : Finset ℕ,
+        (∀ p ∈ P, p.Prime) →
+          (∀ p ∈ S, p.Prime) →
+          ∃ j,
+            j.Prime ∧
+              (E = ∅ → j = 2) ∧
+              (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+              ∀ Q ⊆ P,
+                j ∉ Q →
+                  ∀ d : ℕ,
+                    d ∣ Q.prod id →
+                      ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
+  exact
+    ((larsen_exception_selection_eventually (c := 1 / 65536) (by norm_num only)).and
+          DirichletLFunction.LogFreeDensity.page_ledger_le_one).mono
+      fun T h ↦ h.1 T h.2
 
 /-- Fix the Larsen conductor and height cutoff `2 U dmax` using the two
 untrimmed prime products and sieve length `U`. For sufficiently large
 `U`, the cutoff is large enough for the Landau–Page selection uniformly
 over both prime sets, before either is changed by the selected prime. -/
 public theorem larsen_page_at_sieve_cutoff :
-    ∃ U₀ : ℕ, ∀ U ≥ U₀, ∀ P S : Finset ℕ, (∀ p ∈ P, p.Prime) → (∀ p ∈ S, p.Prime) →
-      let dmax := 4 * (S.prod id) * (P.prod id) ^ 2
-      let T := 2 * U * dmax
-      let σ := 1 - (1 / 65536 : ℝ) / Real.log T
-      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T σ
-      ∃ j, j.Prime ∧ (E = ∅ → j = 2) ∧ (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
-        ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
-          ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d →
-            ∀ e ∈ E, ¬ e ∣ m := by
+    ∃ U₀ : ℕ,
+      ∀ U ≥ U₀,
+        ∀ P S : Finset ℕ,
+          (∀ p ∈ P, p.Prime) →
+            (∀ p ∈ S, p.Prime) →
+              let dmax := 4 * (S.prod id) * (P.prod id) ^ 2
+              let T := 2 * U * dmax
+              let σ := 1 - (1 / 65536 : ℝ) / Real.log T
+              let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T σ
+              ∃ j,
+                j.Prime ∧
+                  (E = ∅ → j = 2) ∧
+                  (∀ e ∈ E, j ≠ 2 ∧ j ∣ e) ∧
+                  ∀ Q ⊆ P,
+                    j ∉ Q →
+                      ∀ d : ℕ,
+                        d ∣ Q.prod id →
+                          ∀ m : ℕ,
+                            m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
   obtain ⟨U₀, hU₀⟩ := Filter.eventually_atTop.mp larsen_page_exception_eventually
   refine ⟨U₀, fun U hU P S hP hS ↦ ?_⟩
   let dmax := 4 * (S.prod id) * (P.prod id) ^ 2

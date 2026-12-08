@@ -26,15 +26,13 @@ public section
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- A maximal prime power in the LCM occurs in a predecessor from the input set. -/
-private theorem pred_lcm_prime_power (P : Finset ℕ) {y z : ℝ}
-    (hp : ∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y)
-    (hs : ∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ z)
-    {q : ℕ} (hq : q ∈ (P.lcm (fun p ↦ p - 1)).primeFactors) :
+private theorem pred_lcm_prime_power (P : Finset ℕ) {y z : ℝ} (hp : ∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y)
+    (hs : ∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ z) {q : ℕ}
+    (hq : q ∈ (P.lcm (fun p ↦ p - 1)).primeFactors) :
     let L := P.lcm (fun p ↦ p - 1)
     (q : ℝ) ≤ z ∧ (q : ℝ) ^ L.factorization q ≤ y := by
   intro L
-  have hne (p : ℕ) (hpP : p ∈ P) : p - 1 ≠ 0 :=
-    (Nat.sub_pos_of_lt (hp p hpP).1.one_lt).ne'
+  have hne (p : ℕ) (hpP : p ∈ P) : p - 1 ≠ 0 := (Nat.sub_pos_of_lt (hp p hpP).1.one_lt).ne'
   have hpos : 0 < L.factorization q := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hq)
   have he : L.factorization q = P.sup (fun p ↦ (p - 1).factorization q) :=
     Finset.factorization_lcm hne q
@@ -47,14 +45,13 @@ private theorem pred_lcm_prime_power (P : Finset ℕ) {y z : ℝ}
   have hqf : q ∈ (p - 1).primeFactors := Finsupp.mem_support_iff.mpr (hfac ▸ hpos.ne')
   have hpow : q ^ L.factorization q ≤ p :=
     (hfac.symm ▸ (Nat.ordProj_le q (hne p hpP))).trans (Nat.sub_le _ _)
-  have hpow' : (q : ℝ) ^ L.factorization q ≤ (p : ℝ) := by
-    exact_mod_cast hpow
+  have hpow' : (q : ℝ) ^ L.factorization q ≤ (p : ℝ) := by exact_mod_cast hpow
   exact ⟨hs p hpP q hqf, hpow'.trans (hp p hpP).2⟩
 
 /-- A set of natural numbers at most a nonnegative real `z` has at most
 `z + 1` elements, by inclusion in the range of its floor plus one. -/
-private theorem card_le_of_le_real (S : Finset ℕ) {z : ℝ} (hz : 0 ≤ z)
-    (hS : ∀ q ∈ S, (q : ℝ) ≤ z) : (S.card : ℝ) ≤ z + 1 := by
+private theorem card_le_of_le_real (S : Finset ℕ) {z : ℝ} (hz : 0 ≤ z) (hS : ∀ q ∈ S, (q : ℝ) ≤ z) :
+    (S.card : ℝ) ≤ z + 1 := by
   have hf : S ⊆ Finset.range (⌊z⌋₊ + 1) := fun q hq ↦
     Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor (hS q hq)))
   have hc := Finset.card_le_card hf
@@ -66,8 +63,7 @@ private theorem card_le_of_le_real (S : Finset ℕ) {z : ℝ} (hz : 0 ≤ z)
 /-- Factor the logarithm of a nonzero natural number as a sum over its
 maximal prime powers. -/
 private theorem log_nat_eq_sum_prime_powers (L : ℕ) (hL : L ≠ 0) :
-    Real.log (L : ℝ) =
-    ∑ q ∈ L.primeFactors, Real.log ((q : ℝ) ^ L.factorization q) := by
+    Real.log (L : ℝ) = ∑ q ∈ L.primeFactors, Real.log ((q : ℝ) ^ L.factorization q) := by
   conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hL]
   rw [Nat.cast_prod, Real.log_prod]
   · simp only [Nat.cast_pow]
@@ -78,16 +74,14 @@ private theorem log_nat_eq_sum_prime_powers (L : ℕ) (hL : L ≠ 0) :
 the logarithm of the Carmichael exponent of their product is at most
 `(z + 1) * log y`. Each maximal prime power occurs in one predecessor. -/
 theorem log_carmichael_prod_le (P : Finset ℕ) {y z : ℝ} (hy : 1 ≤ y) (hz : 0 ≤ z)
-    (hp : ∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y)
-    (hs : ∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ z) :
+    (hp : ∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) (hs : ∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ z) :
     Real.log (ArithmeticFunction.carmichael (P.prod id) : ℝ) ≤ (z + 1) * Real.log y := by
   rw [carmichael_prod_eq_lcm_pred P (fun p hpP ↦ (hp p hpP).1)]
   let L := P.lcm (fun p ↦ p - 1)
-  have hne (p : ℕ) (hpP : p ∈ P) : p - 1 ≠ 0 :=
-    (Nat.sub_pos_of_lt (hp p hpP).1.one_lt).ne'
+  have hne (p : ℕ) (hpP : p ∈ P) : p - 1 ≠ 0 := (Nat.sub_pos_of_lt (hp p hpP).1.one_lt).ne'
   have hL : L ≠ 0 := Finset.lcm_ne_zero_iff.mpr hne
-  have hsupport (q : ℕ) (hq : q ∈ L.primeFactors) :
-      (q : ℝ) ≤ z ∧ (q : ℝ) ^ L.factorization q ≤ y := pred_lcm_prime_power P hp hs hq
+  have hsupport (q : ℕ) (hq : q ∈ L.primeFactors) : (q : ℝ) ≤ z ∧ (q : ℝ) ^ L.factorization q ≤ y :=
+    pred_lcm_prime_power P hp hs hq
   have hc := card_le_of_le_real L.primeFactors hz (fun q hq ↦ (hsupport q hq).1)
   change Real.log (L : ℝ) ≤ _
   rw [log_nat_eq_sum_prime_powers L hL]
@@ -104,14 +98,13 @@ theorem log_carmichael_prod_le (P : Finset ℕ) {y z : ℝ} (hy : 1 ≤ y) (hz :
 have a product with Carmichael exponent at most `exp (ε * (y / log y))`,
 uniformly in the finite prime set for all sufficiently large `y`. The
 logarithm bound reduces this to the domination of `(log y)^2` by `y ^ (1-a)`. -/
-theorem carmichael_smooth_prod_eventually {a ε : ℝ} (ha : 0 ≤ a) (ha₁ : a < 1)
-    (hε : 0 < ε) :
-    ∀ᶠ y : ℝ in Filter.atTop, ∀ P : Finset ℕ,
-      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
-      (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) →
-      (ArithmeticFunction.carmichael (P.prod id) : ℝ) ≤ Real.exp (ε * (y / Real.log y)) := by
-  have h := (isLittleO_log_rpow_rpow_atTop 2 (sub_pos.mpr ha₁)).bound
-    (half_pos hε)
+theorem carmichael_smooth_prod_eventually {a ε : ℝ} (ha : 0 ≤ a) (ha₁ : a < 1) (hε : 0 < ε) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ P : Finset ℕ,
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+          (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) →
+          (ArithmeticFunction.carmichael (P.prod id) : ℝ) ≤ Real.exp (ε * (y / Real.log y)) := by
+  have h := (isLittleO_log_rpow_rpow_atTop 2 (sub_pos.mpr ha₁)).bound (half_pos hε)
   filter_upwards [h, Filter.eventually_ge_atTop (2 : ℝ)] with y hlog hy
   intro P hp hs
   have hy₀ : 0 ≤ y := zero_le_two.trans hy
@@ -124,11 +117,9 @@ theorem carmichael_smooth_prod_eventually {a ε : ℝ} (ha : 0 ≤ a) (ha₁ : a
   refine (log_carmichael_prod_le P hy₁ hpow hp hs).trans ?_
   rw [← mul_div_assoc, le_div_iff₀ hlog₀]
   calc
-    (y ^ a + 1) * Real.log y * Real.log y =
-        (y ^ a + 1) * Real.log y ^ 2 := by ring
+    (y ^ a + 1) * Real.log y * Real.log y = (y ^ a + 1) * Real.log y ^ 2 := by ring
     _ ≤ (2 * y ^ a) * Real.log y ^ 2 :=
-      mul_le_mul_of_nonneg_right
-        (by linarith only [Real.one_le_rpow hy₁ ha]) (sq_nonneg _)
+      mul_le_mul_of_nonneg_right (by linarith only [Real.one_le_rpow hy₁ ha]) (sq_nonneg _)
     _ ≤ (2 * y ^ a) * ((ε / 2) * y ^ (1 - a)) :=
       mul_le_mul_of_nonneg_left hlog (mul_nonneg zero_le_two hpow)
     _ = ε * y := by
@@ -141,8 +132,7 @@ theorem carmichael_smooth_prod_eventually {a ε : ℝ} (ha : 0 ≤ a) (ha₁ : a
 primes lie at or below `2 * κ * y` for all sufficiently large `y`.
 Chebyshev's upper bound applies after rescaling the argument. -/
 private theorem larsen_small_primes_eventually {κ : ℝ} (hκ : 0 < κ) :
-    ∀ᶠ y : ℝ in Filter.atTop,
-      (Nat.primeCounting ⌊2 * κ * y⌋₊ : ℝ) ≤ 16 * κ * (y / Real.log y) := by
+    ∀ᶠ y : ℝ in Filter.atTop, (Nat.primeCounting ⌊2 * κ * y⌋₊ : ℝ) ≤ 16 * κ * (y / Real.log y) := by
   have hc : 0 < 2 * κ := mul_pos zero_lt_two hκ
   have hscale : Filter.Tendsto (fun y : ℝ ↦ 2 * κ * y) Filter.atTop Filter.atTop :=
     (Filter.tendsto_const_mul_atTop_of_pos hc).mpr Filter.tendsto_id
@@ -162,15 +152,14 @@ private theorem larsen_small_primes_eventually {κ : ℝ} (hκ : 0 < κ) :
     _ ≤ (Real.log 4 + 1) * (2 * κ * y) / Real.log (2 * κ * y) := H
     _ ≤ 4 * (2 * κ * y) / (Real.log y / 2) :=
       (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hconst hx₀.le)
-        ((half_pos hlog).le.trans hhalf)).trans
-          (div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) hx₀.le) (half_pos hlog) hhalf)
+            ((half_pos hlog).le.trans hhalf)).trans
+        (div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) hx₀.le) (half_pos hlog) hhalf)
     _ = _ := by ring
 
 /-- In a finite set of primes, discarding primes at most `B` and one
 specified integer loses at most `primeCounting B + 1` elements.
 The loss bound counts small primes and uses the cardinality bound for an erase. -/
-private theorem prime_cutoff_erase_card (P : Finset ℕ) (B e : ℕ)
-    (hp : ∀ p ∈ P, p.Prime) :
+private theorem prime_cutoff_erase_card (P : Finset ℕ) (B e : ℕ) (hp : ∀ p ∈ P, p.Prime) :
     P.card ≤ ((P.filter fun p ↦ B < p).erase e).card + Nat.primeCounting B + 1 := by
   let R := P.filter fun p ↦ B < p
   let S := P.filter fun p ↦ ¬B < p
@@ -196,18 +185,21 @@ private theorem prime_cutoff_erase_card (P : Finset ℕ) (B e : ℕ)
 primes up to `2 * κ * y` and an arbitrary exceptional integer `e`.
 The retained product has Carmichael exponent at most
 `exp (ε * (y / log y))` for all sufficiently large `y`. -/
-theorem larsen_smooth_primes_trim_eventually {a η κ ε : ℝ}
-    (ha : 0 ≤ a) (ha₁ : a < 1) (hη : 0 < η) (hκ : 0 < κ)
-    (hκsmall : κ ≤ η / 64) (hε : 0 < ε) :
-    ∀ᶠ y : ℝ in Filter.atTop, ∀ P : Finset ℕ,
-      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
-      (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) →
-      η * (y / Real.log y) ≤ P.card →
-      ∀ e : ℕ, ∃ Q ⊆ P, e ∉ Q ∧
-        (η / 2) * (y / Real.log y) ≤ Q.card ∧
-        (∀ p ∈ Q, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) ∧
-        (∀ p ∈ Q, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) ∧
-        (ArithmeticFunction.carmichael (Q.prod id) : ℝ) ≤ Real.exp (ε * (y / Real.log y)) := by
+theorem larsen_smooth_primes_trim_eventually {a η κ ε : ℝ} (ha : 0 ≤ a) (ha₁ : a < 1) (hη : 0 < η)
+    (hκ : 0 < κ) (hκsmall : κ ≤ η / 64) (hε : 0 < ε) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ P : Finset ℕ,
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+          (∀ p ∈ P, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) →
+          η * (y / Real.log y) ≤ P.card →
+          ∀ e : ℕ,
+            ∃ Q ⊆ P,
+              e ∉ Q ∧
+                (η / 2) * (y / Real.log y) ≤ Q.card ∧
+                (∀ p ∈ Q, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) ∧
+                (∀ p ∈ Q, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a) ∧
+                (ArithmeticFunction.carmichael (Q.prod id) : ℝ) ≤
+                  Real.exp (ε * (y / Real.log y)) := by
   have hlog := Real.isLittleO_log_id_atTop.bound (div_pos hη (by norm_num only : (0 : ℝ) < 4))
   filter_upwards [larsen_small_primes_eventually hκ, carmichael_smooth_prod_eventually ha ha₁ hε,
     hlog, Filter.eventually_ge_atTop (2 : ℝ)] with y hsmall hexponent hone hy
@@ -226,8 +218,7 @@ theorem larsen_smooth_primes_trim_eventually {a η κ ε : ℝ}
   have hsub : Q ⊆ P := (Finset.erase_subset _ _).trans (Finset.filter_subset _ _)
   have hQ : (P.card : ℝ) ≤ (Q.card : ℝ) + Nat.primeCounting B + 1 := by
     exact_mod_cast prime_cutoff_erase_card P B e (fun p hpP ↦ (hp p hpP).1)
-  have hQs : ∀ p ∈ Q, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a :=
-    fun p hpQ ↦ hs p (hsub hpQ)
+  have hQs : ∀ p ∈ Q, ∀ q ∈ (p - 1).primeFactors, (q : ℝ) ≤ y ^ a := fun p hpQ ↦ hs p (hsub hpQ)
   have hQexp := hexponent Q (fun p hpQ ↦ hp p (hsub hpQ)) hQs
   refine ⟨Q, hsub, Finset.notMem_erase _ _, ?_, ?_, hQs, hQexp⟩
   · change (Nat.primeCounting B : ℝ) ≤ _ at hκy
@@ -238,34 +229,31 @@ theorem larsen_smooth_primes_trim_eventually {a η κ ε : ℝ}
 
 /-- A uniform bound `u` on each local excluded fraction loses at most
 `P.card * u` of the odd residue classes, by Bernoulli's inequality. -/
-private theorem larsen_residue_fraction {P F C : Finset ℕ} {u : ℝ}
-    (hu₁ : u ≤ 1)
+private theorem larsen_residue_fraction {P F C : Finset ℕ} {u : ℝ} (hu₁ : u ≤ 1)
     (hlocal : ∀ p ∈ P, ((F.card : ℝ) + 1) ≤ p * u)
     (hcount : (∏ p ∈ P, (p - (F.card + 1))) ≤ C.card) :
     (∏ p ∈ P, (p : ℝ)) * (1 - (P.card : ℝ) * u) ≤ C.card := by
   have ha (p : ℕ) (hp : p ∈ P) : F.card + 1 ≤ p := by
     have hup := mul_le_of_le_one_right (Nat.cast_nonneg p) hu₁
     exact_mod_cast (hlocal p hp).trans hup
-  have hlocal' (p : ℕ) (hp : p ∈ P) :
-      (p : ℝ) * (1 - u) ≤ ((p - (F.card + 1) : ℕ) : ℝ) := by
+  have hlocal' (p : ℕ) (hp : p ∈ P) : (p : ℝ) * (1 - u) ≤ ((p - (F.card + 1) : ℕ) : ℝ) := by
     rw [Nat.cast_sub (ha p hp), Nat.cast_add, Nat.cast_one, mul_sub, mul_one]
     exact sub_le_sub_left (hlocal p hp) _
   have hbern : 1 - (P.card : ℝ) * u ≤ (1 - u) ^ P.card := by
     have h : (-2 : ℝ) ≤ -u := by linarith only [hu₁]
     simpa only [mul_neg, ← sub_eq_add_neg] using one_add_mul_le_pow h P.card
-  have hprod : (∏ p ∈ P, (p : ℝ)) * (1 - u) ^ P.card ≤
-      (∏ p ∈ P, ((p - (F.card + 1) : ℕ) : ℝ)) := by
+  have hprod : (∏ p ∈ P, (p : ℝ)) * (1 - u) ^ P.card ≤ (∏ p ∈ P, ((p - (F.card + 1) : ℕ) : ℝ)) := by
     rw [← Finset.prod_const, ← Finset.prod_mul_distrib]
-    exact Finset.prod_le_prod₀
-      (fun p _ ↦ mul_nonneg (Nat.cast_nonneg p) (sub_nonneg.mpr hu₁)) hlocal'
+    exact
+      Finset.prod_le_prod₀ (fun p _ ↦ mul_nonneg (Nat.cast_nonneg p) (sub_nonneg.mpr hu₁)) hlocal'
   have hD : 0 ≤ ∏ p ∈ P, (p : ℝ) := Finset.prod_nonneg (fun p _ ↦ Nat.cast_nonneg p)
   exact ((mul_le_mul_of_nonneg_left hbern hD).trans hprod).trans (by exact_mod_cast hcount)
 
 /-- For primes bounded by `y`, Chebyshev's upper bound controls their
 count by `4 * (y / log y)` once `y` is large. -/
 private theorem larsen_prime_card_eventually :
-    ∀ᶠ y : ℝ in Filter.atTop, ∀ P : Finset ℕ,
-      (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) → (P.card : ℝ) ≤ 4 * (y / Real.log y) := by
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ P : Finset ℕ, (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) → (P.card : ℝ) ≤ 4 * (y / Real.log y) := by
   filter_upwards [Chebyshev.eventually_primeCounting_le zero_lt_one,
     Filter.eventually_ge_atTop (2 : ℝ)] with y hπ hy
   intro P hp
@@ -276,21 +264,25 @@ private theorem larsen_prime_card_eventually :
   have hconst : Real.log 4 + 1 ≤ 4 := by
     linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 4)]
   rw [mul_div_assoc] at hπ
-  exact (hc.trans hπ).trans (mul_le_mul_of_nonneg_right hconst
-    (div_nonneg (zero_lt_two.trans_le hy).le (Real.log_nonneg (one_le_two.trans hy))))
+  exact
+    (hc.trans hπ).trans
+      (mul_le_mul_of_nonneg_right hconst
+        (div_nonneg (zero_lt_two.trans_le hy).le (Real.log_nonneg (one_le_two.trans hy))))
 
 /-- For any fixed block size and positive lower cutoff fraction, at least
 half the odd residue classes modulo twice the auxiliary prime product
 are usable for every divisor block once `y` is sufficiently large.
 The auxiliary primes lie strictly above `2 * κ * y` and at most `y`. -/
 theorem larsen_residue_supply_eventually {κ : ℝ} (hκ : 0 < κ) (M : ℕ) :
-    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P F : Finset ℕ) (R : ℕ),
-      (∀ p ∈ P, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) →
-      F.card ≤ M →
-      let D := ∏ p ∈ P, p
-      ∃ C : Finset ℕ, (D : ℝ) / 2 ≤ C.card ∧
-        ∀ c ∈ C, c < 2 * D ∧ Odd c ∧ c.Coprime D ∧
-          ∀ d ∈ F, (2 * R * d * c + 1).Coprime D := by
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ (P F : Finset ℕ) (R : ℕ),
+        (∀ p ∈ P, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) →
+          F.card ≤ M →
+            let D := ∏ p ∈ P, p
+            ∃ C : Finset ℕ,
+              (D : ℝ) / 2 ≤ C.card ∧
+                ∀ c ∈ C,
+                  c < 2 * D ∧ Odd c ∧ c.Coprime D ∧ ∀ d ∈ F, (2 * R * d * c + 1).Coprime D := by
   let m : ℝ := M + 1
   have hm : 0 < m := add_pos_of_nonneg_of_pos (Nat.cast_nonneg M) zero_lt_one
   have hκ₂ : 0 < 2 * κ := mul_pos zero_lt_two hκ
@@ -312,8 +304,7 @@ theorem larsen_residue_supply_eventually {κ : ℝ} (hκ : 0 < κ) (M : ℕ) :
     have hh := (hp 2 h).2.1
     norm_num only [Nat.cast_ofNat] at hh
     nlinarith only [hv, hh]
-  obtain ⟨C, hC, hgood⟩ :=
-    larsen_residue_count P F R (fun p hpP ↦ (hp p hpP).1) h₂
+  obtain ⟨C, hC, hgood⟩ := larsen_residue_count P F R (fun p hpP ↦ (hp p hpP).1) h₂
   let u : ℝ := m / (2 * κ * y)
   have hu₀ : 0 ≤ u := (div_pos hm hκy).le
   have hu₁ : u ≤ 1 := (div_le_one hκy).mpr hmY
@@ -359,8 +350,9 @@ private theorem larsen_log_divisor_gap {d e : ℕ} (he : 0 < e) (hgap : 4 * e �
     (le_div_iff₀ (Nat.cast_pos.mpr he)).mpr (by exact_mod_cast hgap)
   have hlog : (1 : ℝ) < Real.log 4 := by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num only, Real.log_pow, Nat.cast_ofNat]
-    have h := Real.log_lt_sub_one_of_pos (by norm_num only : 0 < (2 : ℝ)⁻¹)
-      (by norm_num only : (2 : ℝ)⁻¹ ≠ 1)
+    have h :=
+      Real.log_lt_sub_one_of_pos (by norm_num only : 0 < (2 : ℝ)⁻¹)
+        (by norm_num only : (2 : ℝ)⁻¹ ≠ 1)
     rw [Real.log_inv] at h
     norm_num only at h
     linarith only [h]
@@ -368,14 +360,12 @@ private theorem larsen_log_divisor_gap {d e : ℕ} (he : 0 < e) (hgap : 4 * e �
 
 /-- Reserving a fixed number of primes costs at most half the logarithmic
 block count, once the available prime set has `η * (y / log y)` elements. -/
-private theorem larsen_block_count_bound {N M : ℕ} {η z : ℝ}
-    (hN : η * z ≤ N) (hM : (M : ℝ) ≤ (η / 2) * z) :
+private theorem larsen_block_count_bound {N M : ℕ} {η z : ℝ} (hN : η * z ≤ N)
+    (hM : (M : ℝ) ≤ (η / 2) * z) :
     M - 1 ≤ N ∧ Real.exp ((η * Real.log 2 / 2) * z) ≤ ((2 ^ (N - (M - 1)) : ℕ) : ℝ) := by
-  have hreserve' : ((M - 1 : ℕ) : ℝ) ≤ (η / 2) * z :=
-    (Nat.cast_le.mpr (Nat.sub_le _ _)).trans hM
+  have hreserve' : ((M - 1 : ℕ) : ℝ) ≤ (η / 2) * z := (Nat.cast_le.mpr (Nat.sub_le _ _)).trans hM
   have hscale : 0 ≤ (η / 2) * z := (Nat.cast_nonneg M).trans hM
-  have hreserve : M - 1 ≤ N :=
-    Nat.cast_le.mp (hreserve'.trans (by linarith only [hN, hscale]))
+  have hreserve : M - 1 ≤ N := Nat.cast_le.mp (hreserve'.trans (by linarith only [hN, hscale]))
   refine ⟨hreserve, ?_⟩
   have hleft : (η / 2) * z ≤ ((N - (M - 1) : ℕ) : ℝ) := by
     rw [Nat.cast_sub hreserve]
@@ -393,18 +383,22 @@ many disjoint blocks of fixed size `M`. For each block, all divisors are
 positive with logarithmic separation greater than one, and at least half of
 the odd residue classes modulo twice the auxiliary product are usable. -/
 theorem larsen_divisor_supply_eventually {κ η : ℝ} (hκ : 0 < κ) (hη : 0 < η) (M : ℕ) :
-    ∀ᶠ y : ℝ in Filter.atTop, ∀ (P : Finset ℕ) (R : ℕ),
-      (∀ p ∈ P, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) →
-      η * (y / Real.log y) ≤ P.card →
-      let D := P.prod id
-      ∃ (I : Finset (Finset ℕ)) (B C : Finset ℕ → Finset ℕ),
-        Real.exp ((η * Real.log 2 / 2) * (y / Real.log y)) ≤ I.card ∧
-        (↑I : Set (Finset ℕ)).PairwiseDisjoint B ∧
-        ∀ i ∈ I, (B i).card = M ∧ (∀ d ∈ B i, 0 < d ∧ d ∣ D) ∧
-          (∀ d ∈ B i, ∀ e ∈ B i, e < d → 1 < Real.log ((d : ℝ) / e)) ∧
-          (D : ℝ) / 2 ≤ (C i).card ∧
-          ∀ c ∈ C i, c < 2 * D ∧ Odd c ∧ c.Coprime D ∧
-            ∀ d ∈ B i, (2 * R * d * c + 1).Coprime D := by
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ (P : Finset ℕ) (R : ℕ),
+        (∀ p ∈ P, p.Prime ∧ 2 * κ * y < (p : ℝ) ∧ (p : ℝ) ≤ y) →
+          η * (y / Real.log y) ≤ P.card →
+            let D := P.prod id
+            ∃ (I : Finset (Finset ℕ)) (B C : Finset ℕ → Finset ℕ),
+              Real.exp ((η * Real.log 2 / 2) * (y / Real.log y)) ≤ I.card ∧
+                (↑I : Set (Finset ℕ)).PairwiseDisjoint B ∧
+                ∀ i ∈ I,
+                  (B i).card = M ∧
+                    (∀ d ∈ B i, 0 < d ∧ d ∣ D) ∧
+                    (∀ d ∈ B i, ∀ e ∈ B i, e < d → 1 < Real.log ((d : ℝ) / e)) ∧
+                    (D : ℝ) / 2 ≤ (C i).card ∧
+                    ∀ c ∈ C i,
+                      c < 2 * D ∧
+                        Odd c ∧ c.Coprime D ∧ ∀ d ∈ B i, (2 * R * d * c + 1).Coprime D := by
   classical
   have hκ₂ := mul_pos zero_lt_two hκ
   have hm : 0 < (M : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg M) zero_lt_one
@@ -427,8 +421,7 @@ theorem larsen_divisor_supply_eventually {κ η : ℝ} (hκ : 0 < κ) (hη : 0 <
     intro p hpP
     refine ⟨(hp p hpP).1, ?_⟩
     have h := (div_le_iff₀ hκ₂).mp ((le_max_right _ _).trans hy)
-    have h' : (4 : ℝ) ≤ p :=
-      (h.trans_eq (mul_comm _ _)).trans (hp p hpP).2.1.le
+    have h' : (4 : ℝ) ≤ p := (h.trans_eq (mul_comm _ _)).trans (hp p hpP).2.1.le
     exact_mod_cast h'
   obtain ⟨I, B, hI, hdisj, hblocks⟩ := larsen_divisor_blocks P M hP₄ hreserve
   have hchoices (i : Finset ℕ) (hi : i ∈ I) := hclasses P (B i) R hp (hblocks i hi).1.le
@@ -437,24 +430,25 @@ theorem larsen_divisor_supply_eventually {κ η : ℝ} (hκ : 0 < κ) (hη : 0 <
   · rwa [hI]
   · intro i hi
     obtain ⟨hcard, hd, hgap⟩ := hblocks i hi
-    refine ⟨hcard, hd, fun d hdB e heB hlt ↦ larsen_log_divisor_gap (hd e heB).1
-      (hgap d hdB e heB hlt), ?_⟩
+    refine
+      ⟨hcard, hd, fun d hdB e heB hlt ↦ larsen_log_divisor_gap (hd e heB).1 (hgap d hdB e heB hlt),
+        ?_⟩
     rw [show C i = Classical.choose (hchoices i hi) from dite_eq_left hi]
     exact Classical.choose_spec (hchoices i hi)
 
 /-- Taking a subset of a finite prime set cannot increase its product,
 because the smaller product divides the positive larger product. -/
-private theorem prime_prod_mono {Q P : Finset ℕ} (hQ : Q ⊆ P)
-    (hP : ∀ p ∈ P, p.Prime) : Q.prod id ≤ P.prod id := by
-  exact Nat.le_of_dvd (Finset.prod_pos fun p hp ↦ (hP p hp).pos)
-    (Finset.prod_dvd_prod_of_subset Q P id hQ)
+private theorem prime_prod_mono {Q P : Finset ℕ} (hQ : Q ⊆ P) (hP : ∀ p ∈ P, p.Prime) :
+    Q.prod id ≤ P.prod id := by
+  exact
+    Nat.le_of_dvd (Finset.prod_pos fun p hp ↦ (hP p hp).pos)
+      (Finset.prod_dvd_prod_of_subset Q P id hQ)
 
 /-- A retained divisor slope is bounded by the original two prime products.
 This allows the exceptional-character search height to be fixed before trimming. -/
-private theorem larsen_slope_le_before_trim {P S Q U : Finset ℕ} {d : ℕ} (hQ : Q ⊆ P)
-    (hU : U ⊆ S) (hP : ∀ p ∈ P, p.Prime) (hS : ∀ p ∈ S, p.Prime)
-    (hd : d ∣ Q.prod id) : 4 * (U.prod id) * (Q.prod id) * d ≤
-      4 * (S.prod id) * (P.prod id) ^ 2 := by
+private theorem larsen_slope_le_before_trim {P S Q U : Finset ℕ} {d : ℕ} (hQ : Q ⊆ P) (hU : U ⊆ S)
+    (hP : ∀ p ∈ P, p.Prime) (hS : ∀ p ∈ S, p.Prime) (hd : d ∣ Q.prod id) :
+    4 * (U.prod id) * (Q.prod id) * d ≤ 4 * (S.prod id) * (P.prod id) ^ 2 := by
   have hD := prime_prod_mono hQ hP
   have hR := prime_prod_mono hU hS
   have hdd := Nat.le_of_dvd (Finset.prod_pos fun p hp ↦ (hP p (hQ hp)).pos) hd
@@ -465,17 +459,27 @@ private theorem larsen_slope_le_before_trim {P S Q U : Finset ℕ} {d : ℕ} (hQ
 choose an odd prime divisor before trimming either auxiliary prime set.
 Every retained slope avoids the full conductor and is bounded by the
 untrimmed products. These are the avoidance and size conditions for the sieve. -/
-theorem larsen_slopes_avoid_conductor {e : ℕ} {χ : DirichletCharacter ℂ e}
-    (hχ : χ.IsQuadratic) (hp : χ.IsPrimitive) (he : 8 < e) {P S : Finset ℕ}
-    (hP : ∀ p ∈ P, p.Prime) (hS : ∀ p ∈ S, p.Prime) :
-    ∃ j, j.Prime ∧ j ≠ 2 ∧ j ∣ e ∧
-      ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
-        (¬ e ∣ 4 * ((S.erase j).prod id) * (Q.prod id) * d) ∧
-          4 * ((S.erase j).prod id) * (Q.prod id) * d ≤ 4 * (S.prod id) * (P.prod id) ^ 2 := by
+theorem larsen_slopes_avoid_conductor {e : ℕ} {χ : DirichletCharacter ℂ e} (hχ : χ.IsQuadratic)
+    (hp : χ.IsPrimitive) (he : 8 < e) {P S : Finset ℕ} (hP : ∀ p ∈ P, p.Prime)
+    (hS : ∀ p ∈ S, p.Prime) :
+    ∃ j,
+      j.Prime ∧
+        j ≠ 2 ∧
+        j ∣ e ∧
+        ∀ Q ⊆ P,
+          j ∉ Q →
+            ∀ d : ℕ,
+              d ∣ Q.prod id →
+                (¬e ∣ 4 * ((S.erase j).prod id) * (Q.prod id) * d) ∧
+                  4 * ((S.erase j).prod id) * (Q.prod id) * d ≤
+                    4 * (S.prod id) * (P.prod id) ^ 2 := by
   obtain ⟨j, hj, hj₂, hje⟩ := NumberTheory.quadratic_primitive_odd_prime hχ hp he
-  refine ⟨j, hj, hj₂, hje, fun Q hQ hjQ d hd ↦
-    ⟨fun h ↦ ?_, larsen_slope_le_before_trim hQ (Finset.erase_subset _ _) hP hS hd⟩⟩
-  exact larsen_slope_avoids_prime hj hj₂ (fun p hpQ ↦ hP p (hQ hpQ))
-    (fun p hpS ↦ hS p (Finset.mem_of_mem_erase hpS)) hjQ (Finset.notMem_erase _ _) hd (hje.trans h)
+  refine
+    ⟨j, hj, hj₂, hje, fun Q hQ hjQ d hd ↦
+      ⟨fun h ↦ ?_, larsen_slope_le_before_trim hQ (Finset.erase_subset _ _) hP hS hd⟩⟩
+  exact
+    larsen_slope_avoids_prime hj hj₂ (fun p hpQ ↦ hP p (hQ hpQ))
+      (fun p hpS ↦ hS p (Finset.mem_of_mem_erase hpS)) hjQ (Finset.notMem_erase _ _) hd
+      (hje.trans h)
 
 end PseudoPrime.AnalyticNumberTheory.AGP

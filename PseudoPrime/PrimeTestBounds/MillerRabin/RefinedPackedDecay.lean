@@ -13,6 +13,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 /-! # Pack verified intervals of spline decay samples -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Pack a block of decay samples and return the first sample after the block. -/
@@ -23,14 +24,16 @@ def refinedPackDecay : ℕ → ℤ → ℕ × ℤ
     ((seed + 2000000000000000).toNat + (2 ^ 128) * next.1, next.2)
 
 /-- A decay block produces the exact packed interval and the seed for the next block. -/
-theorem refined_pack_decay_eq {start n : ℕ}
-    (hStart : 66561 ≤ start + 1) (hEnd : start + n + 1 < 289280) :
+theorem refined_pack_decay_eq {start n : ℕ} (hStart : 66561 ≤ start + 1)
+    (hEnd : start + n + 1 < 289280) :
     refinedPackDecay n (refinedSplineSample (start + 1)) =
       (refinedPackInterval start n, refinedSplineSample (start + n + 1)) := by
   induction n generalizing start with
-  | zero => simp only [refinedPackDecay, refinedPackInterval, List.ofFn_zero,
-      Nat.ofDigits_nil, Nat.add_zero]
-  | succ n ih =>
+  | zero =>
+    simp only [refinedPackDecay, refinedPackInterval, List.ofFn_zero, Nat.ofDigits_nil,
+      Nat.add_zero]
+  | succ n
+    ih =>
     have hNext := refined_spline_sample_decay hStart (by omega : start + 1 + 1 < 289280)
     have hTail := ih (start := start + 1) (by omega) (by omega)
     rw [refinedPackDecay, ← hNext, hTail]
@@ -54,8 +57,7 @@ theorem refined_pack_decay_append (m n : ℕ) (seed : ℤ) :
 /-- The certified cubic samples and the decay samples concatenate to
 the input used by binary convolution. -/
 theorem refined_binary_input_of_intervals {cubic decay : ℕ}
-    (hc : refinedPackInterval 0 66560 = cubic)
-    (hd : refinedPackInterval 66560 222719 = decay) :
+    (hc : refinedPackInterval 0 66560 = cubic) (hd : refinedPackInterval 66560 222719 = decay) :
     refinedBinaryInput = cubic + (2 ^ 128) ^ 66560 * decay := by
   rw [refined_binary_input_eq_interval, show (289279 : ℕ) = 66560 + 222719 by decide,
     refined_pack_interval_add, Nat.zero_add, hc, hd]

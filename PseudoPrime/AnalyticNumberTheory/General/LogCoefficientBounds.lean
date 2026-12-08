@@ -85,15 +85,16 @@ theorem summable_series_and_norm_le_log_majorant {a : ℕ → ℂ} {d : ℝ}
 
 /-- The logarithmic Euler coefficient majorant applies on every line
 strictly to the right of two, with exponent one less than the real part. -/
-theorem norm_series_le_log_majorant {a : ℕ → ℂ} {d : ℝ}
-    (ha : ∀ n, ‖a n‖ ≤ d * n * Real.log n) {s : ℂ} (hs : 2 < s.re) :
-    ‖LSeries a s‖ ≤ d * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (s.re - 1) := by
+theorem norm_series_le_log_majorant {a : ℕ → ℂ} {d : ℝ} (ha : ∀ n, ‖a n‖ ≤ d * n * Real.log n)
+    {s : ℂ} (hs : 2 < s.re) : ‖LSeries a s‖ ≤ d * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (s.re - 1) := by
   let t : ℂ := ((s.re - 1 : ℝ) : ℂ)
   have ht : LSeries.abscissaOfAbsConv 1 < (t.re : EReal) := by
     rw [LSeries.abscissaOfAbsConv_one]
-    exact EReal.coe_lt_coe_iff.mpr (by dsimp only [t, Complex.ofReal_re]; linarith only [hs])
-  have hm : ∀ n, ‖LSeries.term (LSeries.logMul 1) t n‖ =
-      Real.log n / (n : ℝ) ^ (s.re - 1) := by
+    exact
+      EReal.coe_lt_coe_iff.mpr
+        (by
+          dsimp only [t, Complex.ofReal_re]; linarith only [hs])
+  have hm : ∀ n, ‖LSeries.term (LSeries.logMul 1) t n‖ = Real.log n / (n : ℝ) ^ (s.re - 1) := by
     intro n
     by_cases hn : n = 0
     · simp only [hn, LSeries.term_zero, norm_zero, Nat.cast_zero, Real.log_zero, zero_div]
@@ -113,19 +114,16 @@ theorem norm_series_le_log_majorant {a : ℕ → ℂ} {d : ℝ}
       show d * (n : ℝ) * Real.log n = (n : ℝ) * (d * Real.log n) by ring,
       mul_div_mul_left _ _ hp.ne', mul_div_assoc]
   have hnorm := hsum.of_nonneg_of_le (fun n ↦ norm_nonneg _) hb
-  exact (norm_tsum_le_tsum_norm hnorm).trans
-    ((hnorm.tsum_le_tsum hb hsum).trans_eq tsum_mul_left)
+  exact (norm_tsum_le_tsum_norm hnorm).trans ((hnorm.tsum_le_tsum hb hsum).trans_eq tsum_mul_left)
 
 /-- A logarithmic coefficient bound gives the same-exponent scalar
 majorant on every line strictly to the right of one. -/
-theorem norm_series_le_log_coeff {a : ℕ → ℂ} (ha : ∀ n, ‖a n‖ ≤ Real.log n)
-    {s : ℂ} (hs : 1 < s.re) :
-    ‖LSeries a s‖ ≤ ∑' n : ℕ, Real.log n / (n : ℝ) ^ s.re := by
+theorem norm_series_le_log_coeff {a : ℕ → ℂ} (ha : ∀ n, ‖a n‖ ≤ Real.log n) {s : ℂ}
+    (hs : 1 < s.re) : ‖LSeries a s‖ ≤ ∑' n : ℕ, Real.log n / (n : ℝ) ^ s.re := by
   have ht : LSeries.abscissaOfAbsConv 1 < (s.re : EReal) := by
     rw [LSeries.abscissaOfAbsConv_one]
     exact EReal.coe_lt_coe_iff.mpr hs
-  have hm (n : ℕ) : ‖LSeries.term (LSeries.logMul 1) s n‖ =
-      Real.log n / (n : ℝ) ^ s.re := by
+  have hm (n : ℕ) : ‖LSeries.term (LSeries.logMul 1) s n‖ = Real.log n / (n : ℝ) ^ s.re := by
     by_cases hn : n = 0
     · simp only [hn, LSeries.term_zero, norm_zero, Nat.cast_zero, Real.log_zero, zero_div]
     · rw [LSeries.norm_term_eq, ite_eq_right hn]

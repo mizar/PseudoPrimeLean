@@ -191,11 +191,10 @@ theorem leastPassingCarmichael_230131_of_density :
                                     δ
                                 else 12 / 5 * (1 - σ)
                               open PseudoPrime.AnalyticNumberTheory in
-                              (((DirichletLFunction.LogFreeDensity.occurrenceLedger
-                                          n σ J).filter
-                                      (fun o ↦ o.1.val + 1 ∣ n)).card :
-                                  ℝ) ≤
-                                K * ((n : ℝ) * J) ^ e) →
+                                (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                                        (fun o ↦ o.1.val + 1 ∣ n)).card :
+                                    ℝ) ≤
+                                  K * ((n : ℝ) * J) ^ e) →
                   ∃ C > Real.exp (Real.exp 1),
                     ∀ (W : Finset ℕ) (hW : ∀ b ∈ W, 0 < b),
                       (leastPassingCarmichael W hW : ℝ) ≤

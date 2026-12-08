@@ -15,28 +15,23 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.SemiDPData4
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Check the recurrence update when prime 101 is included. -/
-public theorem semi_dp_check101 :
-    weightedPrimeRowCheck 47 253 semiDPRow97 semiDPRow101 = true := by
+public theorem semi_dp_check101 : weightedPrimeRowCheck 47 253 semiDPRow97 semiDPRow101 = true := by
   decide +kernel
 
 /-- Check the recurrence update when prime 103 is included. -/
 public theorem semi_dp_check103 :
-    weightedPrimeRowCheck 47 253 semiDPRow101 semiDPRow103 = true := by
-  decide +kernel
+    weightedPrimeRowCheck 47 253 semiDPRow101 semiDPRow103 = true := by decide +kernel
 
 /-- Check the recurrence update when prime 107 is included. -/
 public theorem semi_dp_check107 :
-    weightedPrimeRowCheck 47 253 semiDPRow103 semiDPRow107 = true := by
-  decide +kernel
+    weightedPrimeRowCheck 47 253 semiDPRow103 semiDPRow107 = true := by decide +kernel
 
 /-- Check the recurrence update when prime 109 is included. -/
 public theorem semi_dp_check109 :
-    weightedPrimeRowCheck 47 253 semiDPRow107 semiDPRow109 = true := by
-  decide +kernel
+    weightedPrimeRowCheck 47 253 semiDPRow107 semiDPRow109 = true := by decide +kernel
 
 /-- Check the recurrence update when prime 113 is included. -/
 public theorem semi_dp_check113 :
-    weightedPrimeRowCheck 48 253 semiDPRow109 semiDPRow113 = true := by
-  decide +kernel
+    weightedPrimeRowCheck 48 253 semiDPRow109 semiDPRow113 = true := by decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

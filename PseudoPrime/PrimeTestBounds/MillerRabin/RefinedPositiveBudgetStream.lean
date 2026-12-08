@@ -27,8 +27,7 @@ private theorem positive_controls_eq (j : ℕ) :
       refinedSplineControls (j + 3) := by
   rw [refined_spline_controls_eq]
   have h (k : ℕ) :
-      (if k + 3 < 3 then 0 else refinedSplineConvCoeff (k + 3 - 3)) =
-        refinedSplineConvCoeff k := by
+    (if k + 3 < 3 then 0 else refinedSplineConvCoeff (k + 3 - 3)) = refinedSplineConvCoeff k := by
     simp only [ite_eq_right (not_lt_of_ge (Nat.le_add_left 3 k)), Nat.add_sub_cancel]
   simp only [positiveControls, Nat.add_right_comm j 3 1, Nat.add_right_comm j 3 2, h]
 
@@ -49,8 +48,7 @@ private theorem positive_budget_curv (a b c : ℤ) (xs : List ℤ) :
 
 /-- The mass projection sums the numerators built from the same coefficients. -/
 private theorem positive_budget_mass (f : ℕ → ℤ) (n : ℕ) :
-    (positiveBudgetFold (f 0) (f 1) (f 2)
-      (List.ofFn fun i : Fin n ↦ f (i.val + 3))).2 =
+    (positiveBudgetFold (f 0) (f 1) (f 2) (List.ofFn fun i : Fin n ↦ f (i.val + 3))).2 =
       ∑ k ∈ Finset.range n,
         refinedPosMassNumerator (positiveControls (f k) (f (k + 1)) (f (k + 2)) (f (k + 3))) := by
   induction n generalizing f with
@@ -68,15 +66,14 @@ public section
 
 /-- Restore one local convolution window and sum both the positive curvature
 and absolute mass numerators for the cells starting at `origin + 3`. -/
-def refinedPosBudgetStream (origin count bits lowBits highBits : ℕ)
-    (lowSeed highSeed : ℤ) : ℤ × ℤ :=
+def refinedPosBudgetStream (origin count bits lowBits highBits : ℕ) (lowSeed highSeed : ℤ) :
+    ℤ × ℤ :=
   match refinedStreamCoefficients (count + 3) origin bits lowBits highBits lowSeed highSeed with
   | a :: b :: c :: tail => positiveBudgetFold a b c tail
   | _ => (0, 0)
 
 /-- Certified digit windows give the two exact numerators for the same cells. -/
-theorem refined_pos_budget_stream_eq {origin count bits lowBits highBits : ℕ}
-    {lowSeed highSeed : ℤ}
+theorem refined_pos_budget_stream_eq {origin count bits lowBits highBits : ℕ} {lowSeed highSeed : ℤ}
     (hSquare : refinedDigitWindow (refinedBinaryInput ^ 2) origin (count + 3) = bits)
     (hLow : refinedDigitWindow refinedBinaryInput (origin - 289278) (count + 3) = lowBits)
     (hHigh : refinedDigitWindow refinedBinaryInput (min origin 289278 + 1) (count + 3) = highBits)
@@ -105,12 +102,10 @@ theorem refined_pos_budget_stream_eq {origin count bits lowBits highBits : ℕ}
       simpa only [Nat.add_zero] using h' 0 (by decide)
     rw [h0, h' 1 (by decide), h' 2 (by decide), h' 3 (by decide), positive_controls_eq]
 
-
 /-- Extract the five inputs of the joint accumulator from the packed samples
 and their square, retaining just the block's needed digits and prefix sums. -/
 def refinedPosBudgetWindow (word square origin count : ℕ) : ℤ × ℤ :=
-  refinedPosBudgetStream origin count
-    (refinedDigitWindow square origin (count + 3))
+  refinedPosBudgetStream origin count (refinedDigitWindow square origin (count + 3))
     (refinedDigitWindow word (origin - 289278) (count + 3))
     (refinedDigitWindow word (min origin 289278 + 1) (count + 3))
     (refinedPrefixFromWord word (origin - 289278))
@@ -129,17 +124,14 @@ theorem refined_pos_budget_window_eq {word square : ℕ} (origin count : ℕ)
 
 /-- A certified residue suffices for windows contained in the known sample prefix. -/
 theorem refined_pos_budget_of_residue {word origin count n : ℕ}
-    (hword : refinedBinaryInput % (2 ^ 128) ^ n = word)
-    (hSquare : origin + (count + 3) ≤ n)
-    (hLow : origin - 289278 + (count + 3) ≤ n)
-    (hHigh : min origin 289278 + 1 + (count + 3) ≤ n) :
+    (hword : refinedBinaryInput % (2 ^ 128) ^ n = word) (hSquare : origin + (count + 3) ≤ n)
+    (hLow : origin - 289278 + (count + 3) ≤ n) (hHigh : min origin 289278 + 1 + (count + 3) ≤ n) :
     refinedPosBudgetWindow word (word ^ 2) origin count =
       (∑ k ∈ Finset.range count, refinedPosCostInt (origin + k + 3),
         ∑ k ∈ Finset.range count,
           refinedPosMassNumerator (refinedSplineControls (origin + k + 3))) :=
   refined_pos_budget_stream_eq (refined_square_window_of_residue hword hSquare)
-    (refined_digit_window_of_residue hword hLow)
-    (refined_digit_window_of_residue hword hHigh)
+    (refined_digit_window_of_residue hword hLow) (refined_digit_window_of_residue hword hHigh)
     (refined_prefix_of_residue hword ((Nat.le_add_right _ _).trans hLow))
     (refined_prefix_of_residue hword ((Nat.le_add_right _ _).trans hHigh))
 
@@ -151,22 +143,20 @@ def refinedPosBudgetSums (start count : ℕ) : ℤ × ℤ :=
 /-- A checked convolution block computes both positive numerators. -/
 theorem refined_pos_budget_of_square {word square j n : ℕ} {v : ℤ × ℤ}
     (hword : refinedBinaryInput = word) (hsquare : word ^ 2 = square)
-    (hBlock : refinedPosBudgetWindow word square j n = v) :
-    refinedPosBudgetSums (j + 3) n = v := by
+    (hBlock : refinedPosBudgetWindow word square j n = v) : refinedPosBudgetSums (j + 3) n = v := by
   unfold refinedPosBudgetSums
   have h (k : ℕ) : j + 3 + k = j + k + 3 := Nat.add_right_comm _ _ _
   simpa only [h] using (refined_pos_budget_window_eq j n hword hsquare).symm.trans hBlock
 
 /-- Consecutive positive windows join by adding their two numerators. -/
 theorem refined_pos_budget_join {start m n : ℕ} {u v : ℤ × ℤ}
-    (hLeft : refinedPosBudgetSums start m = u)
-    (hRight : refinedPosBudgetSums (start + m) n = v) :
+    (hLeft : refinedPosBudgetSums start m = u) (hRight : refinedPosBudgetSums (start + m) n = v) :
     refinedPosBudgetSums start (m + n) = (u.1 + v.1, u.2 + v.2) := by
   have h (j : ℕ) : start + (m + j) = start + m + j := (Nat.add_assoc _ _ _).symm
   simp only [refinedPosBudgetSums, Finset.sum_range_add, h]
-  exact congrArg₂ Prod.mk
-    (congrArg₂ (· + ·) (congrArg Prod.fst hLeft) (congrArg Prod.fst hRight))
-    (congrArg₂ (· + ·) (congrArg Prod.snd hLeft) (congrArg Prod.snd hRight))
+  exact
+    congrArg₂ Prod.mk (congrArg₂ (· + ·) (congrArg Prod.fst hLeft) (congrArg Prod.fst hRight))
+      (congrArg₂ (· + ·) (congrArg Prod.snd hLeft) (congrArg Prod.snd hRight))
 
 end
 

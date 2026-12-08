@@ -19,8 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- At least four prime factors counted with multiplicity supply a two-prime
 divisor whose logarithm is at most half that of the input. -/
 theorem exists_prime_pair_log_half {n : ℕ} (hn : 1 < n) (hf : FourFactors n) :
-    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p * q ∣ n ∧
-      Real.log ((p * q : ℕ) : ℝ) ≤ Real.log n / 2 := by
+    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p * q ∣ n ∧ Real.log ((p * q : ℕ) : ℝ) ≤ Real.log n / 2 := by
   have hk : 4 ≤ n.primeFactorsList.length := hf
   obtain ⟨p, q, hp, hq, hd, hm⟩ :=
     NumberTheory.exists_prime_pair_log_mean (Nat.zero_lt_of_lt hn) ((by decide : 2 ≤ 4).trans hk)

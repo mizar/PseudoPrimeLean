@@ -29,8 +29,8 @@ private theorem refined_packed_digit_eq {k : ℕ} (hk : k < 578557) :
       (refinedPackedSquare.val >>> (200 * k)) &&& (2 ^ 200 - 1) := by
   unfold refinedPackedDigits
   rw [unpack_spline_digits_eq, List.getElem?_toArray, List.getElem?_map, List.getElem?_range hk,
-    Option.map_some, Option.getD_some, Nat.and_two_pow_sub_one_eq_mod,
-    Nat.shiftRight_eq_div_pow, pow_mul]
+    Option.map_some, Option.getD_some, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
+    pow_mul]
 
 /-- Recover one signed convolution coefficient from a table lookup
 and the same offset correction as the individual digit evaluator. -/

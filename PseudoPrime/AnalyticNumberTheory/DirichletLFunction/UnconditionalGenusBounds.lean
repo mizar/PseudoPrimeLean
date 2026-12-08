@@ -191,8 +191,7 @@ theorem truncatedGenus_norm_bound {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : Dir
       (mul_le_mul hfactorA hfactorB
         (Finset.sum_nonneg (fun ρ _ => div_nonneg (by exact_mod_cast hDv_nonneg ρ) (sq_nonneg _)))
         (completedInverseSquareMass_nonneg hne))
-  have hsum_le := genus_sum_le_sqrt (completedInverseSquareMass_nonneg hne)
-    hH2nonneg hδ hCSfull
+  have hsum_le := genus_sum_le_sqrt (completedInverseSquareMass_nonneg hne) hH2nonneg hδ hCSfull
   calc
     ‖completedLFunctionTruncatedGenusSum χ R s‖ ≤ ‖s‖ * ∑ ρ ∈ S, (Dv ρ : ℝ) / (‖ρ‖ * ‖s - ρ‖) :=
       hnorm_le

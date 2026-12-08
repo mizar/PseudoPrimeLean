@@ -22,11 +22,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Evaluate a consecutive block of the mass polynomial from right to
 left, allowing an initial enclosure for the cells beyond the block. -/
-def refinedMassBlock (G : ℤ) (r : Analysis.IntegerInterval)
-    (row : ℕ → Analysis.IntegerInterval) (start len : ℕ)
-    (acc : Analysis.IntegerInterval) : Analysis.IntegerInterval :=
-  (List.range' start len).reverse.foldl
-    (fun a j ↦ (row j).add (Analysis.roundedProduct G r a)) acc
+def refinedMassBlock (G : ℤ) (r : Analysis.IntegerInterval) (row : ℕ → Analysis.IntegerInterval)
+    (start len : ℕ) (acc : Analysis.IntegerInterval) : Analysis.IntegerInterval :=
+  (List.range' start len).reverse.foldl (fun a j ↦ (row j).add (Analysis.roundedProduct G r a)) acc
 
 /-- Adjacent blocks compose with the right block as the initial interval
 of the left block. This supports checking chunks without changing the rounding. -/
@@ -41,16 +39,16 @@ theorem refined_mass_block_append (G : ℤ) (r : Analysis.IntegerInterval)
 Horner interval unchanged. Rows outside the block are never visited. -/
 theorem refined_mass_block_congr (G : ℤ) (r : Analysis.IntegerInterval)
     {row other : ℕ → Analysis.IntegerInterval} {start len : ℕ}
-    (h : ∀ j, start ≤ j → j < start + len → row j = other j)
-    (acc : Analysis.IntegerInterval) :
+    (h : ∀ j, start ≤ j → j < start + len → row j = other j) (acc : Analysis.IntegerInterval) :
     refinedMassBlock G r row start len acc = refinedMassBlock G r other start len acc := by
   induction len generalizing start with
   | zero => simp only [refinedMassBlock, List.range'_zero, List.reverse_nil, List.foldl_nil]
-  | succ n ih =>
-    rw [show n + 1 = 1 + n from Nat.add_comm ..,
-      refined_mass_block_append, refined_mass_block_append]
-    have htail : ∀ j, start + 1 ≤ j → j < start + 1 + n → row j = other j :=
-      fun j hlo hhi ↦ h j ((Nat.le_add_right start 1).trans hlo)
+  | succ n
+    ih =>
+    rw [show n + 1 = 1 + n from Nat.add_comm .., refined_mass_block_append,
+      refined_mass_block_append]
+    have htail : ∀ j, start + 1 ≤ j → j < start + 1 + n → row j = other j := fun j hlo hhi ↦
+      h j ((Nat.le_add_right start 1).trans hlo)
         (by simpa only [Nat.add_assoc, Nat.add_comm 1 n] using hhi)
     rw [ih htail]
     simp only [refinedMassBlock, List.range'_succ, List.range'_zero, List.reverse_cons,
@@ -59,31 +57,34 @@ theorem refined_mass_block_congr (G : ℤ) (r : Analysis.IntegerInterval)
 
 /-- The fixed-point block encloses the weighted polynomial prefix and
 the initial value multiplied by one power of the ratio per cell. -/
-theorem refined_mass_block_contains {G : ℤ} (hG : 0 < G)
-    {r : Analysis.IntegerInterval} {x : ℝ} (hr : r.Contains G x)
-    (row : ℕ → Analysis.IntegerInterval) (c : ℕ → ℝ) (start len : ℕ)
-    (hc : ∀ j < len, (row (start + j)).Contains G (c (start + j)))
-    {acc : Analysis.IntegerInterval} {z : ℝ} (hz : acc.Contains G z) :
+theorem refined_mass_block_contains {G : ℤ} (hG : 0 < G) {r : Analysis.IntegerInterval} {x : ℝ}
+    (hr : r.Contains G x) (row : ℕ → Analysis.IntegerInterval) (c : ℕ → ℝ) (start len : ℕ)
+    (hc : ∀ j < len, (row (start + j)).Contains G (c (start + j))) {acc : Analysis.IntegerInterval}
+    {z : ℝ} (hz : acc.Contains G z) :
     (refinedMassBlock G r row start len acc).Contains G
       ((∑ j ∈ Finset.range len, x ^ j * c (start + j)) + x ^ len * z) := by
   induction len generalizing start with
   | zero =>
     simpa only [refinedMassBlock, List.range'_zero, List.reverse_nil, List.foldl_nil,
       Finset.range_zero, Finset.sum_empty, pow_zero, one_mul, zero_add] using hz
-  | succ n ih =>
+  | succ n
+    ih =>
     have ht : ∀ j < n, (row (start + 1 + j)).Contains G (c (start + 1 + j)) := by
       intro j hj
       simpa only [Nat.add_assoc, Nat.add_comm 1] using hc (j + 1) (Nat.succ_lt_succ hj)
-    have hs := Analysis.IntegerInterval.add_contains
-      (by simpa only [Nat.add_zero] using hc 0 (Nat.zero_lt_succ n))
-      (Analysis.roundedProduct_contains hG hr (ih (start + 1) ht))
-    rw [refinedMassBlock, List.range'_succ, List.reverse_cons, List.foldl_append,
-      List.foldl_cons, List.foldl_nil]
-    change ((row start).add (Analysis.roundedProduct G r
-      (refinedMassBlock G r row (start + 1) n acc))).Contains G _
+    have hs :=
+      Analysis.IntegerInterval.add_contains
+        (by simpa only [Nat.add_zero] using hc 0 (Nat.zero_lt_succ n))
+        (Analysis.roundedProduct_contains hG hr (ih (start + 1) ht))
+    rw [refinedMassBlock, List.range'_succ, List.reverse_cons, List.foldl_append, List.foldl_cons,
+      List.foldl_nil]
+    change
+      ((row start).add
+            (Analysis.roundedProduct G r (refinedMassBlock G r row (start + 1) n acc))).Contains
+        G _
     have hsum :
-        (∑ j ∈ Finset.range n, x ^ (j + 1) * c (start + (j + 1))) =
-          x * ∑ j ∈ Finset.range n, x ^ j * c (start + 1 + j) := by
+      (∑ j ∈ Finset.range n, x ^ (j + 1) * c (start + (j + 1))) =
+        x * ∑ j ∈ Finset.range n, x ^ j * c (start + 1 + j) := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro j _
@@ -113,7 +114,8 @@ Each moment interval is scaled by its signed integer control. -/
 def refinedMassRow (A B C D : Analysis.IntegerInterval) (j : ℕ) : Analysis.IntegerInterval :=
   let (a, b, c, d) := refinedSplineTableControls j
   (((A.scale (refinedMassControl j a)).add (B.scale (refinedMassControl j b))).add
-    (C.scale (refinedMassControl j c))).add (D.scale (refinedMassControl j d))
+        (C.scale (refinedMassControl j c))).add
+    (D.scale (refinedMassControl j d))
 
 /-- The row interval contains the coefficient formed from the actual
 weighted moments and the convolution controls. -/
@@ -123,12 +125,13 @@ private theorem refined_mass_row_contains {G : ℤ} {A B C D : Analysis.IntegerI
     (j : ℕ) : (refinedMassRow A B C D j).Contains G (refinedMassScore j) := by
   rw [refinedMassRow, refined_spline_table_controls_eq, refinedMassScore]
   rcases refinedSplineControls j with ⟨a, b, c, d⟩
-  exact Analysis.IntegerInterval.add_contains
-    (Analysis.IntegerInterval.add_contains
+  exact
+    Analysis.IntegerInterval.add_contains
       (Analysis.IntegerInterval.add_contains
-        (Analysis.IntegerInterval.scale_contains hA) (Analysis.IntegerInterval.scale_contains hB))
-      (Analysis.IntegerInterval.scale_contains hC))
-    (Analysis.IntegerInterval.scale_contains hD)
+        (Analysis.IntegerInterval.add_contains (Analysis.IntegerInterval.scale_contains hA)
+          (Analysis.IntegerInterval.scale_contains hB))
+        (Analysis.IntegerInterval.scale_contains hC))
+      (Analysis.IntegerInterval.scale_contains hD)
 
 /-- The exact coarse cell contribution equals one term of the geometric
 mass polynomial, with its common scale and exponential prefactor. -/
@@ -158,28 +161,32 @@ private theorem refined_mass_score_eq (j : ℕ) :
 bound for the actual untranslated mass. The input intervals enclose the
 four moments, the geometric ratio and the positive prefactor. -/
 private theorem refined_mass_horner_sum_lower {G : ℤ} (hG : 0 < G)
-    {A B C D R E : Analysis.IntegerInterval}
-    (hA : A.Contains G (refinedWeightedMoment 0)) (hB : B.Contains G (refinedWeightedMoment 1))
-    (hC : C.Contains G (refinedWeightedMoment 2)) (hD : D.Contains G (refinedWeightedMoment 3))
-    (hR : R.Contains G (Real.exp (-(1 / 20480 : ℝ)))) (hE : E.Contains G (Real.exp (13 / 4))) :
+    {A B C D R E : Analysis.IntegerInterval} (hA : A.Contains G (refinedWeightedMoment 0))
+    (hB : B.Contains G (refinedWeightedMoment 1)) (hC : C.Contains G (refinedWeightedMoment 2))
+    (hD : D.Contains G (refinedWeightedMoment 3)) (hR : R.Contains G (Real.exp (-(1 / 20480 : ℝ))))
+    (hE : E.Contains G (Real.exp (13 / 4))) :
     ((Analysis.roundedProduct G E
-        (refinedMassBlock G R (refinedMassRow A B C D) 0 578560 ⟨0, 0⟩)).lower : ℝ) /
-      G / (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
+              (refinedMassBlock G R (refinedMassRow A B C D) 0 578560 ⟨0, 0⟩)).lower :
+          ℝ) /
+        G /
+        (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
       (∑ j ∈ Finset.range 66560, refinedBaseCell true j) +
         ∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j) := by
   let x := Real.exp (-(1 / 20480 : ℝ))
   have hz : Analysis.IntegerInterval.Contains ⟨0, 0⟩ G 0 := by
     simp only [Analysis.IntegerInterval.Contains, Int.cast_zero, zero_div, le_refl, and_self]
-  have h := refined_mass_block_contains hG hR (refinedMassRow A B C D) refinedMassScore 0 578560
-    (fun j _ ↦ refined_mass_row_contains hA hB hC hD (0 + j)) hz
+  have h :=
+    refined_mass_block_contains hG hR (refinedMassRow A B C D) refinedMassScore 0 578560
+      (fun j _ ↦ refined_mass_row_contains hA hB hC hD (0 + j)) hz
   simp only [Nat.zero_add, mul_zero, add_zero] at h
-  refine (div_le_div_of_nonneg_right (Analysis.roundedProduct_contains hG hE h).1
-    (by norm_num only)).trans_eq ?_
+  refine
+    (div_le_div_of_nonneg_right (Analysis.roundedProduct_contains hG hE h).1
+          (by norm_num only)).trans_eq
+      ?_
   have hsum :
-      (∑ j ∈ Finset.range 578560,
-        refinedBaseCell (decide (j < 66560)) j) =
-        (∑ j ∈ Finset.range 66560, refinedBaseCell true j) +
-          (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j)) := by
+    (∑ j ∈ Finset.range 578560, refinedBaseCell (decide (j < 66560)) j) =
+      (∑ j ∈ Finset.range 66560, refinedBaseCell true j) +
+        (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j)) := by
     rw [show 578560 = 66560 + 512000 by rfl, Finset.sum_range_add]
     apply congrArg₂ (· + ·)
     · apply Finset.sum_congr rfl
@@ -193,20 +200,22 @@ private theorem refined_mass_horner_sum_lower {G : ℤ} (hG : 0 < G)
 
 /-- Enclosing the moments and geometric weights turns the fixed-point
 polynomial lower endpoint into a lower bound on the untranslated mass. -/
-theorem refined_mass_horner_lower {G : ℤ} (hG : 0 < G)
-    {A B C D R E : Analysis.IntegerInterval}
+theorem refined_mass_horner_lower {G : ℤ} (hG : 0 < G) {A B C D R E : Analysis.IntegerInterval}
     (hA : A.Contains G (refinedWeightedMoment 0)) (hB : B.Contains G (refinedWeightedMoment 1))
     (hC : C.Contains G (refinedWeightedMoment 2)) (hD : D.Contains G (refinedWeightedMoment 3))
     (hR : R.Contains G (Real.exp (-(1 / 20480 : ℝ)))) (hE : E.Contains G (Real.exp (13 / 4))) :
     ((Analysis.roundedProduct G E
-        (refinedMassBlock G R (refinedMassRow A B C D) 0 578560 ⟨0, 0⟩)).lower : ℝ) /
-      G / (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
-      splineTranslatedMass
-        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 :=
+              (refinedMassBlock G R (refinedMassRow A B C D) 0 578560 ⟨0, 0⟩)).lower :
+          ℝ) /
+        G /
+        (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
+      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+        (-13 / 2) 50 0 :=
   (refined_mass_horner_sum_lower hG hA hB hC hD hR hE).trans refined_base_mass_lower
 
 /-- A decimal fixed-point scale large enough to resolve the target margin. -/
-def refinedMassScale : ℤ := 10 ^ 40
+def refinedMassScale : ℤ :=
+  10 ^ 40
 
 /-- Convert comparisons of rational endpoints to a fixed-point interval
 enclosure of a basis moment. -/
@@ -249,8 +258,7 @@ private def refinedMassExp : Analysis.IntegerInterval :=
 remainder at the small negative argument. -/
 private theorem refined_mass_ratio_contains :
     refinedMassRatio.Contains refinedMassScale (Real.exp (-(1 / 20480 : ℝ))) := by
-  have h := Real.exp_bound (x := (-(1 / 20480) : ℝ)) (n := 12)
-    (by norm_num only) (by decide)
+  have h := Real.exp_bound (x := (-(1 / 20480) : ℝ)) (n := 12) (by norm_num only) (by decide)
   obtain ⟨hl, hu⟩ := abs_le.mp h
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial] at hl hu
   constructor <;> norm_num only [refinedMassRatio, refinedMassScale] <;> linarith only [hl, hu]
@@ -295,8 +303,7 @@ def refinedMassFixedInterval : Analysis.IntegerInterval :=
 /-- The concrete interval's lower endpoint bounds the sum of all coarse
 cell integrals before adding the selected-cell refinements. -/
 private theorem refined_mass_fixed_sum_lower :
-    (refinedMassFixedInterval.lower : ℝ) / refinedMassScale /
-      (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
+    (refinedMassFixedInterval.lower : ℝ) / refinedMassScale / (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
       (∑ j ∈ Finset.range 66560, refinedBaseCell true j) +
         ∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j) :=
   refined_mass_horner_sum_lower (by decide +kernel)
@@ -309,42 +316,48 @@ private theorem refined_mass_fixed_sum_lower :
 /-- The concrete interval's lower endpoint certifies the unshifted coarse
 mass once the integer interval evaluation has been checked. -/
 theorem refined_mass_fixed_lower :
-    (refinedMassFixedInterval.lower : ℝ) / refinedMassScale /
-      (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
-      splineTranslatedMass
-        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 :=
+    (refinedMassFixedInterval.lower : ℝ) / refinedMassScale / (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
+      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+        (-13 / 2) 50 0 :=
   refined_mass_fixed_sum_lower.trans refined_base_mass_lower
 
 /-- Add the exact-rational certificate for the selected refinements to
 the concrete Horner lower endpoint for the coarse envelope. -/
 theorem refined_mass_fixed_add_gain :
-    (refinedMassFixedInterval.lower : ℝ) / refinedMassScale /
-        (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) + (refinedSplineMassGain : ℝ) ≤
-      splineTranslatedMass
-        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 :=
+    (refinedMassFixedInterval.lower : ℝ) / refinedMassScale / (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) +
+        (refinedSplineMassGain : ℝ) ≤
+      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+        (-13 / 2) 50 0 :=
   (add_le_add refined_mass_fixed_sum_lower
-    (refined_spline_mass_gain_le.trans refined_spline_gain_le_actual)).trans
-      refined_base_mass_add_gain
+        (refined_spline_mass_gain_le.trans refined_spline_gain_le_actual)).trans
+    refined_base_mass_add_gain
 
 /-- The fixed-point integer lower endpoint and the squared norm upper
 bound suffice for the coarse mass ratio of Appendix A. -/
 theorem refined_coarse_ratio_lower {N : ℝ}
     (hN : N ≤ 10937248049524429650639079311813681 / 5120000000000000000000000000000000)
-    (hI : 51723523545312997465139082311149135573165037202879513383892016714214039770393059 ≤
-      refinedMassFixedInterval.lower) :
+    (hI :
+      51723523545312997465139082311149135573165037202879513383892016714214039770393059 ≤
+        refinedMassFixedInterval.lower) :
     1.2828550359261136745165261 * N <
-      splineTranslatedMass
-        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 := by
+      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+        (-13 / 2) 50 0 := by
   have h := (Int.cast_le (R := ℝ)).mpr hI
   calc
-    _ ≤ 1.2828550359261136745165261 *
-        (10937248049524429650639079311813681 / 5120000000000000000000000000000000) :=
+    _ ≤
+        1.2828550359261136745165261 *
+          (10937248049524429650639079311813681 / 5120000000000000000000000000000000) :=
       mul_le_mul_of_nonneg_left hN (by norm_num only)
-    _ < (51723523545312997465139082311149135573165037202879513383892016714214039770393059 : ℝ) /
-        refinedMassScale / (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) := by
-      norm_num only [refinedMassScale, Int.cast_pow, Int.cast_ofNat]
-    _ ≤ _ := (div_le_div_of_nonneg_right
-      (div_le_div_of_nonneg_right h (by norm_num only [refinedMassScale, Int.cast_pow,
-        Int.cast_ofNat])) (by norm_num only)).trans refined_mass_fixed_lower
+    _ <
+        (51723523545312997465139082311149135573165037202879513383892016714214039770393059 : ℝ) /
+          refinedMassScale /
+          (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) :=
+      by norm_num only [refinedMassScale, Int.cast_pow, Int.cast_ofNat]
+    _ ≤ _ :=
+      (div_le_div_of_nonneg_right
+            (div_le_div_of_nonneg_right h
+              (by norm_num only [refinedMassScale, Int.cast_pow, Int.cast_ofNat]))
+            (by norm_num only)).trans
+        refined_mass_fixed_lower
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

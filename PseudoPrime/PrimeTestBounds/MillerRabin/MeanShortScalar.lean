@@ -54,6 +54,4 @@ theorem short_scalar_gap_three {u L : ℝ} (hu : 0 < u) (huU : u ≤ 38) (hL : 1
       (by norm_num only) (by norm_num only) hu huU (by linarith only [hL]) (by norm_num only)
   linarith only [hL]
 
-
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

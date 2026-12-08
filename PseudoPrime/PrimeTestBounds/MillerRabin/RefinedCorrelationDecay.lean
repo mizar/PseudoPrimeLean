@@ -13,6 +13,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.VariationCert.CubicAbsPrefix
 /-! # Certified Fourier decay of the refined spline correlation -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- For each real frequency, the angular Fourier transform of the refined correlation

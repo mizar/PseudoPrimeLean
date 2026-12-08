@@ -30,23 +30,22 @@ private def refinedKnots : Array ℤ :=
     1306812, 1441328, 1419990, 1231203, 923723, 615128, 178658, -321189, -888351, -1503953,
     -1993984, -2219053, -2286872, -2187750, -1775306, -993308, 39641, 1152509, 2185606, 3010981,
     3604595, 3869920, 3766404, 3224730, 2330107, 1215695, 16044, -1100696, -2015444, -2607441,
-    -2818283, -2651968, -2123553, -1233052, -103905, 1243901, 2726091, 4369018, 5694255,
-    7231492, 8927774, 9827682, 10883463, 9773183, 8961625, 5479974, 328553, -1886040, -1422885,
-    -2579567, -4203693, -1687255, 2069376, 7974688, 14938385, 21773800, 27751343, 32759859,
-    36082241, 37192265, 35724505, 32113428, 27257187, 21798035, 16408937, 12082309, 9760347,
-    10234804, 14314841, 22309237, 34514143, 50965581, 70814897, 93062775, 116364465, 139143109,
-    159728105, 176364251, 187354238, 191167069, 186664747, 173183776, 150206716, 117848564,
-    77522576, 31453106, -17476228, -65343481, -107853856, -140091660, -156714197, -152692467,
-    -123525248, -65468003, 24121786, 146627734, 302083804, 488939567, 704023651, 942484645,
-    1197792824, 1461995593, 1725739757, 1978643453, 2209494309, 2406685202, 2558501319,
-    2653735782, 2681715783, 2632732548, 2498580530, 2273242952, 1951936606, 1533513669,
-    1018715916, 408774257, -291513883, -1075385516, -1934196622, -2857103434, -3831203059,
-    -4842142934, -5873491989, -6907075656, -7922877650, -8899922555, -9816471538, -10649364942,
-    -11374656996, -11968228669, -12406015276, -12664317082, -12720048882, -12550780171,
-    -12134921519, -11451750631, -10481689292, -9206616826, -7609887434, -5676307674,
-    -3392227464, -745715227, 2273612681, 5674257674, 9462128099, 13641478891, 18215666675,
-    23186699574, 28554092144, 34315574720, 40467885565, 47006063384, 53924572074, 61216941496,
-    68874370522, 76886331636, 85241652682, 93928071880, 102931615954, 112237204348,
+    -2818283, -2651968, -2123553, -1233052, -103905, 1243901, 2726091, 4369018, 5694255, 7231492,
+    8927774, 9827682, 10883463, 9773183, 8961625, 5479974, 328553, -1886040, -1422885, -2579567,
+    -4203693, -1687255, 2069376, 7974688, 14938385, 21773800, 27751343, 32759859, 36082241,
+    37192265, 35724505, 32113428, 27257187, 21798035, 16408937, 12082309, 9760347, 10234804,
+    14314841, 22309237, 34514143, 50965581, 70814897, 93062775, 116364465, 139143109, 159728105,
+    176364251, 187354238, 191167069, 186664747, 173183776, 150206716, 117848564, 77522576, 31453106,
+    -17476228, -65343481, -107853856, -140091660, -156714197, -152692467, -123525248, -65468003,
+    24121786, 146627734, 302083804, 488939567, 704023651, 942484645, 1197792824, 1461995593,
+    1725739757, 1978643453, 2209494309, 2406685202, 2558501319, 2653735782, 2681715783, 2632732548,
+    2498580530, 2273242952, 1951936606, 1533513669, 1018715916, 408774257, -291513883, -1075385516,
+    -1934196622, -2857103434, -3831203059, -4842142934, -5873491989, -6907075656, -7922877650,
+    -8899922555, -9816471538, -10649364942, -11374656996, -11968228669, -12406015276, -12664317082,
+    -12720048882, -12550780171, -12134921519, -11451750631, -10481689292, -9206616826, -7609887434,
+    -5676307674, -3392227464, -745715227, 2273612681, 5674257674, 9462128099, 13641478891,
+    18215666675, 23186699574, 28554092144, 34315574720, 40467885565, 47006063384, 53924572074,
+    61216941496, 68874370522, 76886331636, 85241652682, 93928071880, 102931615954, 112237204348,
     121828523340, 131688165978, 141797636572, 152137532821, 162687836383, 173427961949,
     184336864896, 195393251855, 206575727305, 217863112616, 229234607099, 240669725931,
     252148685740, 263652759076, 275164392776, 286667103828, 298145576672, 309586101270,
@@ -146,8 +145,10 @@ theorem refined_round_error_le (n : ℤ) {d : ℕ} (hd : 0 < d) :
   have hle : (a : ℚ) ≤ x := Int.floor_le x
   have hlt : x < (a : ℚ) + 1 := Int.lt_floor_add_one x
   rw [round_quotient_eq n hd]
-  change |(↑(if x - (a : ℚ) < 1 / 2 then a else
-      if 1 / 2 < x - (a : ℚ) then a + 1 else a + a % 2) : ℚ) - x| ≤ 1 / 2
+  change
+    |(↑(if x - (a : ℚ) < 1 / 2 then a else if 1 / 2 < x - (a : ℚ) then a + 1 else a + a % 2) : ℚ) -
+          x| ≤
+      1 / 2
   split
   · rename_i h
     exact abs_le.mpr ⟨by linarith only [h], by linarith only [hle]⟩
@@ -162,8 +163,8 @@ theorem refined_round_error_le (n : ℤ) {d : ℕ} (hd : 0 < d) :
       have hone : ((a % 2 : ℤ) : ℚ) ≤ 1 :=
         Int.cast_le.mpr (Int.le_of_lt_add_one (Int.emod_lt_of_pos a (by decide)))
       rw [Int.cast_add]
-      exact abs_le.mpr ⟨by linarith only [not_lt.mp h', hzero],
-        by linarith only [not_lt.mp h, hone]⟩
+      exact
+        abs_le.mpr ⟨by linarith only [not_lt.mp h', hzero], by linarith only [not_lt.mp h, hone]⟩
 
 /-- Interpolate the four controls selected by the half-step shifted knot
 coordinate. Here `t / 256` is the local coordinate in the Appendix A cubic. -/
@@ -174,8 +175,10 @@ private def refinedCubicNumerator (i : ℕ) : ℤ :=
   let b := refinedKnots[k + 1]?.getD 0
   let c := refinedKnots[k + 2]?.getD 0
   let d := refinedKnots[k + 3]?.getD 0
-  1000 * (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
-      3 * c * t * (t - 256) * (t - 768) + d * t * (t - 256) * (t - 512))
+  1000 *
+    (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
+        3 * c * t * (t - 256) * (t - 768) +
+      d * t * (t - 256) * (t - 512))
 
 /-- Round the cubic numerator at the common denominator of the interpolation. -/
 private def refinedCubicSample (i : ℕ) : ℤ :=
@@ -195,9 +198,12 @@ on the piece index. -/
 theorem refined_cubic_index_of_prefix {i : ℕ} (hi : i ≤ 65536) :
     refinedCubicPieceIndex i = (i + 127) / 128 - 2 := by
   apply min_eq_left
-  exact (Nat.sub_le_sub_right
-    (Nat.div_le_div_right (Nat.add_le_add_right hi 127) : (i + 127) / 128 ≤ (65536 + 127) / 128)
-    2).trans (by decide +kernel)
+  exact
+    (Nat.sub_le_sub_right
+          (Nat.div_le_div_right (Nat.add_le_add_right hi 127) :
+            (i + 127) / 128 ≤ (65536 + 127) / 128)
+          2).trans
+      (by decide +kernel)
 
 /-- Evaluate a cubic piece at a rational local coordinate in knot units.
 The ordinates are in the same height units as the integer samples. -/
@@ -206,15 +212,18 @@ def refinedCubicPiece (k : ℕ) (x : ℚ) : ℚ :=
   let b := (refinedKnots[k + 1]?.getD 0 : ℚ)
   let c := (refinedKnots[k + 2]?.getD 0 : ℚ)
   let d := (refinedKnots[k + 3]?.getD 0 : ℚ)
-  1000 * (-a * (x - 1) * (x - 2) * (x - 3) + 3 * b * x * (x - 2) * (x - 3) -
-    3 * c * x * (x - 1) * (x - 3) + d * x * (x - 1) * (x - 2)) / 6
+  1000 *
+      (-a * (x - 1) * (x - 2) * (x - 3) + 3 * b * x * (x - 2) * (x - 3) -
+          3 * c * x * (x - 1) * (x - 3) +
+        d * x * (x - 1) * (x - 2)) /
+    6
 
 /-- The half-grid shifted sample uses the value of its cubic piece at the
 corresponding rational coordinate. The integer numerator uses scale 256. -/
 theorem refined_cubic_value_eq_piece (i : ℕ) :
     refinedCubicValue i =
-      refinedCubicPiece (refinedCubicPieceIndex i) ((2 * (i : ℚ) - 1) / 256 -
-        refinedCubicPieceIndex i) := by
+      refinedCubicPiece (refinedCubicPieceIndex i)
+        ((2 * (i : ℚ) - 1) / 256 - refinedCubicPieceIndex i) := by
   unfold refinedCubicValue refinedCubicNumerator refinedCubicPiece refinedCubicPieceIndex
   push_cast only [Int.cast_mul, Int.cast_sub, Int.cast_add, Int.cast_neg, Int.cast_ofNat,
     Int.cast_natCast, Int.cast_one, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
@@ -227,37 +236,31 @@ def refinedCubicControls (k : ℕ) (u v : ℚ) : ℚ × ℚ × ℚ × ℚ :=
   let b := refinedCubicPiece k (u + (v - u) / 3)
   let c := refinedCubicPiece k (u + 2 * (v - u) / 3)
   let d := refinedCubicPiece k v
-  ⟨a, (18 * b - 9 * c - 5 * a + 2 * d) / 6,
-    (18 * c - 9 * b + 2 * a - 5 * d) / 6, d⟩
+  ⟨a, (18 * b - 9 * c - 5 * a + 2 * d) / 6, (18 * c - 9 * b + 2 * a - 5 * d) / 6, d⟩
 
 /-- Rational cubic Bernstein evaluation for interval certificates on the
 unrounded sample ordinates. -/
 private def cubicRationalBlend (r : ℚ × ℚ × ℚ × ℚ) (t : ℚ) : ℚ :=
-  (1 - t) ^ 3 * r.1 + 3 * t * (1 - t) ^ 2 * r.2.1 +
-    3 * t ^ 2 * (1 - t) * r.2.2.1 + t ^ 3 * r.2.2.2
+  (1 - t) ^ 3 * r.1 + 3 * t * (1 - t) ^ 2 * r.2.1 + 3 * t ^ 2 * (1 - t) * r.2.2.1 + t ^ 3 * r.2.2.2
 
 /-- Interpolating the four reconstructed controls equals evaluation at the
 corresponding point of the original cubic piece. -/
 private theorem refined_cubic_controls_eq (k : ℕ) (u v t : ℚ) :
-    cubicRationalBlend (refinedCubicControls k u v) t =
-      refinedCubicPiece k (u + t * (v - u)) := by
+    cubicRationalBlend (refinedCubicControls k u v) t = refinedCubicPiece k (u + t * (v - u)) := by
   unfold cubicRationalBlend refinedCubicControls refinedCubicPiece
   ring
 
 /-- On the unit interval each of the four Bernstein weights is nonnegative,
 so comparing the controls compares their evaluations. -/
-private theorem rational_blend_mono {r s : ℚ × ℚ × ℚ × ℚ} {t : ℚ}
-    (h₀ : 0 ≤ t) (h₁ : t ≤ 1)
-    (ha : r.1 ≤ s.1) (hb : r.2.1 ≤ s.2.1)
-    (hc : r.2.2.1 ≤ s.2.2.1) (hd : r.2.2.2 ≤ s.2.2.2) :
+private theorem rational_blend_mono {r s : ℚ × ℚ × ℚ × ℚ} {t : ℚ} (h₀ : 0 ≤ t) (h₁ : t ≤ 1)
+    (ha : r.1 ≤ s.1) (hb : r.2.1 ≤ s.2.1) (hc : r.2.2.1 ≤ s.2.2.1) (hd : r.2.2.2 ≤ s.2.2.2) :
     cubicRationalBlend r t ≤ cubicRationalBlend s t := by
   have h := sub_nonneg.mpr h₁
-  apply add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left ha (pow_nonneg h _)) ?_) ?_)
-    (mul_le_mul_of_nonneg_left hd (pow_nonneg h₀ _))
-  · exact mul_le_mul_of_nonneg_left hb
-      (mul_nonneg (mul_nonneg (by norm_num only) h₀) (sq_nonneg _))
-  · exact mul_le_mul_of_nonneg_left hc
-      (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) h)
+  apply
+    add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left ha (pow_nonneg h _)) ?_) ?_)
+      (mul_le_mul_of_nonneg_left hd (pow_nonneg h₀ _))
+  · exact mul_le_mul_of_nonneg_left hb (mul_nonneg (mul_nonneg (by norm_num only) h₀) (sq_nonneg _))
+  · exact mul_le_mul_of_nonneg_left hc (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) h)
 
 /-- Evaluating four equal Bernstein controls returns their common value. -/
 private theorem rational_blend_const (z t : ℚ) : cubicRationalBlend (z, z, z, z) t = z := by
@@ -266,8 +269,8 @@ private theorem rational_blend_const (z t : ℚ) : cubicRationalBlend (z, z, z, 
 
 /-- For any point between distinct rational endpoints, the four reconstructed
 controls supply a simultaneous lower and upper bound for the cubic piece. -/
-theorem refined_cubic_piece_bounds {k : ℕ} {u v x lo hi : ℚ} (huv : u < v)
-    (hx₀ : u ≤ x) (hx₁ : x ≤ v)
+theorem refined_cubic_piece_bounds {k : ℕ} {u v x lo hi : ℚ} (huv : u < v) (hx₀ : u ≤ x)
+    (hx₁ : x ≤ v)
     (h :
       let r := refinedCubicControls k u v
       (lo ≤ r.1 ∧ lo ≤ r.2.1 ∧ lo ≤ r.2.2.1 ∧ lo ≤ r.2.2.2) ∧
@@ -281,10 +284,8 @@ theorem refined_cubic_piece_bounds {k : ℕ} {u v x lo hi : ℚ} (huv : u < v)
     dsimp only [t]
     rw [div_mul_cancel₀ _ hp.ne', add_comm u, sub_add_cancel]
   rw [← he, ← refined_cubic_controls_eq]
-  have hl := rational_blend_mono (r := (lo, lo, lo, lo)) ht₀ ht₁
-    h.1.1 h.1.2.1 h.1.2.2.1 h.1.2.2.2
-  have hh := rational_blend_mono (s := (hi, hi, hi, hi)) ht₀ ht₁
-    h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
+  have hl := rational_blend_mono (r := (lo, lo, lo, lo)) ht₀ ht₁ h.1.1 h.1.2.1 h.1.2.2.1 h.1.2.2.2
+  have hh := rational_blend_mono (s := (hi, hi, hi, hi)) ht₀ ht₁ h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
   exact ⟨(rational_blend_const lo t) ▸ hl, (rational_blend_const hi t) ▸ hh⟩
 
 /-- The first height after the knot region uses its half-cell offset
@@ -301,8 +302,8 @@ at grid index `i`. The grid starts at `-13/4`, has step `1/10240`,
 and divides the integer numerator by `10^15`. Both endpoints are zero. -/
 def refinedSplineSample (i : ℕ) : ℤ :=
   if i = 0 ∨ 289280 ≤ i then 0
-  else if i ≤ 66560 then refinedCubicSample i
-  else (refinedDecaySample^[i - 66561]) refinedBridgeSample
+  else
+    if i ≤ 66560 then refinedCubicSample i else (refinedDecaySample^[i - 66561]) refinedBridgeSample
 
 /-- At each positive index in the cubic region, the integer sample differs
 from the exact cubic interpolation by at most half a height unit. -/
@@ -348,12 +349,17 @@ theorem refined_spline_first_decay : refinedSplineSample 66562 = 304681469630431
 gives the integer numerator used for each interpolated height. -/
 private theorem refined_cubic_num_eq (a b c d t : ℤ) :
     let z : ℚ := (t : ℚ) / 256
-    ((1000 * (-a * (t - 256) * (t - 512) * (t - 768) +
-      3 * b * t * (t - 512) * (t - 768) - 3 * c * t * (t - 256) * (t - 768) +
-        d * t * (t - 256) * (t - 512)) : ℤ) : ℚ) / (6 * 256 ^ 3) =
-      1000 * (-(a : ℚ) * (z - 1) * (z - 2) * (z - 3) / 6 +
-        (b : ℚ) * z * (z - 2) * (z - 3) / 2 -
-        (c : ℚ) * z * (z - 1) * (z - 3) / 2 + (d : ℚ) * z * (z - 1) * (z - 2) / 6) := by
+    ((1000 *
+              (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
+                  3 * c * t * (t - 256) * (t - 768) +
+                d * t * (t - 256) * (t - 512)) :
+            ℤ) :
+          ℚ) /
+        (6 * 256 ^ 3) =
+      1000 *
+        (-(a : ℚ) * (z - 1) * (z - 2) * (z - 3) / 6 + (b : ℚ) * z * (z - 2) * (z - 3) / 2 -
+            (c : ℚ) * z * (z - 1) * (z - 3) / 2 +
+          (d : ℚ) * z * (z - 1) * (z - 2) / 6) := by
   simp only [Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_neg, Int.cast_ofNat]
   ring
 
@@ -366,9 +372,11 @@ private theorem refined_spline_cubic_spec {i : ℕ} (hi : 0 < i) (hj : i ≤ 665
     let b := (refinedKnots[k + 1]?.getD 0 : ℚ)
     let c := (refinedKnots[k + 2]?.getD 0 : ℚ)
     let d := (refinedKnots[k + 3]?.getD 0 : ℚ)
-    let v := 1000 * (-a * (z - 1) * (z - 2) * (z - 3) / 6 +
-      b * z * (z - 2) * (z - 3) / 2 - c * z * (z - 1) * (z - 3) / 2 +
-      d * z * (z - 1) * (z - 2) / 6)
+    let v :=
+      1000 *
+        (-a * (z - 1) * (z - 2) * (z - 3) / 6 + b * z * (z - 2) * (z - 3) / 2 -
+            c * z * (z - 1) * (z - 3) / 2 +
+          d * z * (z - 1) * (z - 2) / 6)
     refinedSplineSample i =
       let q := ⌊v⌋
       let r := v - q
@@ -381,8 +389,7 @@ private theorem refined_spline_cubic_spec {i : ℕ} (hi : 0 < i) (hj : i ≤ 665
   rw [refined_cubic_num_eq]
   simp only [Int.cast_sub, Int.cast_mul, Int.cast_ofNat, Int.cast_one, Int.cast_natCast]
   have he (k : ℕ) :
-      (2 * (i : ℚ) - 1 - 256 * (k : ℚ)) / 256 =
-        ((i : ℚ) - 1 / 2 - 128 * (k : ℚ)) / 128 := by ring
+    (2 * (i : ℚ) - 1 - 256 * (k : ℚ)) / 256 = ((i : ℚ) - 1 / 2 - 128 * (k : ℚ)) / 128 := by ring
   rw [he]
 
 /-- Integer convolution of the interior refined samples, indexed from zero.
@@ -408,20 +415,18 @@ def refinedSplineControls (j : ℕ) : ℤ × ℤ × ℤ × ℤ :=
 
 /-- The first convolution cell has a single nonzero control, given by
 the square of the first interior sample. -/
-theorem refined_spline_first_controls :
-    refinedSplineControls 0 = (0, 0, 0, 754651876 ^ 2) := by
+theorem refined_spline_first_controls : refinedSplineControls 0 = (0, 0, 0, 754651876 ^ 2) := by
   decide +kernel
 
 /-- An integer numerator between `-H*d` and `(H-1)*d` rounds
 within the symmetric height bound `H`. -/
-private theorem refined_round_abs_le {n H : ℤ} {d : ℕ} (hd : 0 < d)
-    (hlo : -H * (d : ℤ) ≤ n) (hhi : n ≤ (H - 1) * (d : ℤ)) :
-    |refinedRoundQuotient n d| ≤ H := by
+private theorem refined_round_abs_le {n H : ℤ} {d : ℕ} (hd : 0 < d) (hlo : -H * (d : ℤ) ≤ n)
+    (hhi : n ≤ (H - 1) * (d : ℤ)) : |refinedRoundQuotient n d| ≤ H := by
   have hd' : (0 : ℤ) < d := Int.natCast_pos.mpr hd
   have hl := (Int.le_ediv_iff_mul_le hd').mpr hlo
   have hu : n / (d : ℤ) < H :=
-    (Int.ediv_lt_iff_lt_mul hd').mpr (hhi.trans_lt
-      (mul_lt_mul_of_pos_right (sub_lt_self H zero_lt_one) hd'))
+    (Int.ediv_lt_iff_lt_mul hd').mpr
+      (hhi.trans_lt (mul_lt_mul_of_pos_right (sub_lt_self H zero_lt_one) hd'))
   have hup := Int.add_one_le_iff.mpr hu
   have he := Int.emod_two_eq_zero_or_one (n / (d : ℤ))
   dsimp only [refinedRoundQuotient]
@@ -439,20 +444,25 @@ private theorem refined_knot_abs_le (i : ℕ) : |refinedKnots[i]?.getD 0| ≤ 10
   have hall : refinedKnots.toList.all (fun a ↦ decide (|a| ≤ 10 ^ 12)) = true := by decide +kernel
   by_cases hi : i < refinedKnots.size
   · rw [getElem?_pos refinedKnots i hi]
-    exact of_decide_eq_true (List.all_eq_true.mp hall _ (by
-      simp only [Option.getD_some, Array.mem_toList_iff]
-      exact Array.mem_iff_getElem.mpr ⟨i, hi, rfl⟩))
+    exact
+      of_decide_eq_true
+        (List.all_eq_true.mp hall _
+          (by
+            simp only [Option.getD_some, Array.mem_toList_iff]
+            exact Array.mem_iff_getElem.mpr ⟨i, hi, rfl⟩))
   · rw [getElem?_neg refinedKnots i hi, Option.getD_none, abs_zero]
     norm_num only
 
 /-- Multiply a bound for a control by the uniform bounds for three
 integer factors in its Lagrange basis polynomial. -/
-private theorem refined_knot_term_le {a x y z : ℤ}
-    (ha : |a| ≤ 10 ^ 12) (hx : |x| ≤ 200000) (hy : |y| ≤ 200000) (hz : |z| ≤ 200000) :
-    |a * x * y * z| ≤ 10 ^ 28 := by
+private theorem refined_knot_term_le {a x y z : ℤ} (ha : |a| ≤ 10 ^ 12) (hx : |x| ≤ 200000)
+    (hy : |y| ≤ 200000) (hz : |z| ≤ 200000) : |a * x * y * z| ≤ 10 ^ 28 := by
   rw [abs_mul, abs_mul, abs_mul]
-  have h := mul_le_mul (mul_le_mul (mul_le_mul ha hx (abs_nonneg _) (by norm_num only))
-    hy (abs_nonneg _) (by norm_num only)) hz (abs_nonneg _) (by norm_num only)
+  have h :=
+    mul_le_mul
+      (mul_le_mul (mul_le_mul ha hx (abs_nonneg _) (by norm_num only)) hy (abs_nonneg _)
+        (by norm_num only))
+      hz (abs_nonneg _) (by norm_num only)
   exact h.trans (by norm_num only)
 
 /-- The full cubic numerator is uniformly small enough for the
@@ -500,7 +510,8 @@ theorem refined_spline_sample_abs_le (i : ℕ) : |refinedSplineSample i| ≤ 10 
   have hiter (n : ℕ) : |(refinedDecaySample^[n]) refinedBridgeSample| ≤ 10 ^ 27 := by
     induction n with
     | zero => simpa only [Function.iterate_zero_apply] using hbridge
-    | succ n ih => rw [Function.iterate_succ_apply']; exact refined_decay_abs_le ih
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']; exact refined_decay_abs_le ih
   unfold refinedSplineSample
   split_ifs with _ hi
   · norm_num only
@@ -510,8 +521,8 @@ theorem refined_spline_sample_abs_le (i : ℕ) : |refinedSplineSample i| ≤ 10 
 /-- Extend the interior sample cache. After the bridge, the last
 stored height supplies the next value of the rounded recurrence. -/
 private def pushRefinedSample (xs : Array ℤ) (i : ℕ) : Array ℤ :=
-  xs.push (if i < 66561 then refinedSplineSample (i + 1)
-    else refinedDecaySample (xs[i - 1]?.getD 0))
+  xs.push
+    (if i < 66561 then refinedSplineSample (i + 1) else refinedDecaySample (xs[i - 1]?.getD 0))
 
 /-- Generate the first `n` interior heights with one traversal of the grid. -/
 private def refinedSamplePrefix (n : ℕ) : Array ℤ :=
@@ -576,8 +587,7 @@ theorem refined_spline_controls_eq (j : ℕ) :
 /-- In the interior, obtain the next height from the interpolation
 specification until the bridge, then advance the rounded decay. -/
 private def refinedEnergyNext (i : ℕ) (a : ℤ) : ℤ :=
-  if i < 66561 ∨ 289279 ≤ i then refinedSplineSample (i + 1)
-  else refinedDecaySample a
+  if i < 66561 ∨ 289279 ≤ i then refinedSplineSample (i + 1) else refinedDecaySample a
 
 /-- The interpolation and decay branches advance the declared heights
 by one grid point. -/
@@ -587,8 +597,9 @@ private theorem refined_energy_next_eq (i : ℕ) :
   split_ifs with h
   · rfl
   · have hc := not_or.mp h
-    exact (refined_spline_sample_decay (Nat.le_of_not_gt hc.1)
-      (Nat.succ_lt_succ (Nat.lt_of_not_ge hc.2))).symm
+    exact
+      (refined_spline_sample_decay (Nat.le_of_not_gt hc.1)
+          (Nat.succ_lt_succ (Nat.lt_of_not_ge hc.2))).symm
 
 /-- An energy block processes `n` heights starting at index `i`.
 The returned pair contains the partial energy and the next height. -/
@@ -603,8 +614,9 @@ private def refinedEnergyBlock (i : ℕ) (a : ℤ) : ℕ → ℤ × ℤ
 the squared heights, and the returned height starts the next block. -/
 private theorem refined_energy_block_eq (i n : ℕ) :
     refinedEnergyBlock i (refinedSplineSample i) n =
-      ((∑ j ∈ Finset.range n, (2 * refinedSplineSample (i + j) ^ 2 +
-        refinedSplineSample (i + j) * refinedSplineSample (i + j + 1))),
+      ((∑ j ∈ Finset.range n,
+          (2 * refinedSplineSample (i + j) ^ 2 +
+            refinedSplineSample (i + j) * refinedSplineSample (i + j + 1))),
         refinedSplineSample (i + n)) := by
   induction n generalizing i with
   | zero => simp only [refinedEnergyBlock, Finset.sum_range_zero, Nat.add_zero]
@@ -632,7 +644,8 @@ private theorem refined_energy_block_append (i m n : ℕ) (a : ℤ) :
     simp only [refinedEnergyBlock, Nat.add_right_comm i 1, add_assoc]
 
 /-- A certificate row supplies a block length, its energy, and the next height. -/
-private abbrev RefinedEnergyRow := ℕ × ℤ × ℤ
+private abbrev RefinedEnergyRow :=
+  ℕ × ℤ × ℤ
 
 /-- Verify each block independently against its stated energy and next height. -/
 private def checkRefinedEnergy (i : ℕ) (a : ℤ) : List RefinedEnergyRow → Bool
@@ -665,14 +678,14 @@ private theorem check_refined_energy_sound (rows : List RefinedEnergyRow) (i : �
 /-- The first two checked blocks give the exact energy prefix through the
 1024th interior sample, including its product with the next sample. -/
 theorem refined_spline_energy_prefix :
-    (∑ i ∈ Finset.range 1024, (2 * refinedSplineSample (i + 1) ^ 2 +
-      refinedSplineSample (i + 1) * refinedSplineSample (i + 2))) =
-        24138012175468993883457 := by
-  have hc : refinedEnergyBlock 1 754651876 1024 =
-      (24138012175468993883457, -186269327) :=
+    (∑ i ∈ Finset.range 1024,
+        (2 * refinedSplineSample (i + 1) ^ 2 +
+          refinedSplineSample (i + 1) * refinedSplineSample (i + 2))) =
+      24138012175468993883457 := by
+  have hc : refinedEnergyBlock 1 754651876 1024 = (24138012175468993883457, -186269327) :=
     check_refined_energy_sound
-      [(512, 17063315382261879502764, 3082586592), (512, 7074696793207114380693, -186269327)]
-      1 754651876 (by decide +kernel)
+      [(512, 17063315382261879502764, 3082586592), (512, 7074696793207114380693, -186269327)] 1
+      754651876 (by decide +kernel)
   have h := congrArg Prod.fst (refined_energy_block_eq 1 1024)
   rw [refined_spline_first_sample, hc] at h
   simpa only [Nat.add_comm 1, Nat.add_assoc] using h.symm

@@ -119,9 +119,8 @@ theorem UniformFineUpperRow.sound (r : UniformFineUpperRow) (hc : r.check = true
   have hactual : 0 < Analysis.expFixedPointSignedLower r.coordLo 1000000 1000000000 32 :=
     lt_of_lt_of_le hD0 hden'
   have hex :=
-    Analysis.exp_upper_of_signed_fixed_lower (-r.coordLo) 1000000 1000000000 32
-      (by decide) (by decide)
-      hsize (by simpa only [neg_neg] using hactual)
+    Analysis.exp_upper_of_signed_fixed_lower (-r.coordLo) 1000000 1000000000 32 (by decide)
+      (by decide) hsize (by simpa only [neg_neg] using hactual)
   simp only [Int.cast_neg, neg_div, neg_neg, Nat.cast_ofNat] at hex
   have hdenR :
     (r.expDen : ℝ) ≤ (Analysis.expFixedPointSignedLower r.coordLo 1000000 1000000000 32 : ℝ) :=

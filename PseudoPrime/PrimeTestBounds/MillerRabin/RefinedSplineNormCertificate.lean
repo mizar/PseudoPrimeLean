@@ -41,20 +41,19 @@ private def localCoord (k : Fin 511) (i : ℕ) : ℚ :=
   (2 * (i : ℚ) - 1) / 256 - k.val
 
 /-- The integer sample interval selects the same cubic piece at each index. -/
-private theorem index_eq_of_samples (k : Fin 511) {i : ℕ}
-    (hlo : firstSample k ≤ i) (hhi : i ≤ lastSample k) :
-    refinedCubicPieceIndex i = k.val := by
+private theorem index_eq_of_samples (k : Fin 511) {i : ℕ} (hlo : firstSample k ≤ i)
+    (hhi : i ≤ lastSample k) : refinedCubicPieceIndex i = k.val := by
   rw [refined_cubic_index_of_prefix (hhi.trans (last_sample_le k))]
   by_cases hk : k.val = 0
   · have hi : i ≤ 256 := hhi.trans_eq (by simp only [lastSample, hk])
-    have hq : (i + 127) / 128 < 3 :=
-      (Nat.div_lt_iff_lt_mul (by decide)).mpr (by linarith only [hi])
+    have hq : (i + 127) / 128 < 3 := (Nat.div_lt_iff_lt_mul (by decide)).mpr (by linarith only [hi])
     exact (Nat.sub_eq_zero_of_le (Nat.le_of_lt_succ hq)).trans hk.symm
   · have hl : 128 * (k.val + 1) + 1 ≤ i := by simpa only [firstSample, ite_eq_right hk] using hlo
     have hq : (i + 127) / 128 = k.val + 2 :=
-      Nat.div_eq_of_lt_le (by linarith only [hl]) (by
-        dsimp only [lastSample] at hhi
-        linarith only [hhi])
+      Nat.div_eq_of_lt_le (by linarith only [hl])
+        (by
+          dsimp only [lastSample] at hhi
+          linarith only [hhi])
     rw [hq, Nat.add_sub_cancel_right]
 
 /-- Bounds for the cubic on the first-to-last sample interval of the piece. -/
@@ -81,12 +80,13 @@ private theorem row_cells_disjoint :
   intro i ha hb
   have h₁ := Finset.mem_Ico.mp ha
   have h₂ := Finset.mem_Ico.mp hb
-  exact hab (Fin.ext ((index_eq_of_samples a h₁.1 h₁.2.le).symm.trans
-    (index_eq_of_samples b h₂.1 h₂.2.le)))
+  exact
+    hab
+      (Fin.ext
+        ((index_eq_of_samples a h₁.1 h₁.2.le).symm.trans (index_eq_of_samples b h₂.1 h₂.2.le)))
 
 /-- The disjoint union of certified cells is contained in the trial prefix. -/
-private theorem row_cells_subset :
-    Finset.univ.biUnion rowCells ⊆ Finset.range 65536 := by
+private theorem row_cells_subset : Finset.univ.biUnion rowCells ⊆ Finset.range 65536 := by
   apply Finset.biUnion_subset.mpr
   intro k _ i hk
   exact Finset.mem_range.mpr ((Finset.mem_Ico.mp hk).2.trans_le (last_sample_le k))
@@ -103,23 +103,26 @@ private theorem row_height_checked (k : Fin 511) :
   let hi := max r.1 (max r.2.1 (max r.2.2.1 r.2.2.2))
   by_cases hz : rowHeight k = 0
   · exact Or.inl hz
-  have hfloor : 0 ≤ ⌊max lo (-hi) - 1 / 2⌋ :=
-    le_of_not_gt (fun h ↦ hz (max_eq_left h.le))
+  have hfloor : 0 ≤ ⌊max lo (-hi) - 1 / 2⌋ := le_of_not_gt (fun h ↦ hz (max_eq_left h.le))
   have hrow : rowHeight k = ⌊max lo (-hi) - 1 / 2⌋ := max_eq_right hfloor
   have h := (le_sub_iff_add_le).mp (Int.floor_le (max lo (-hi) - 1 / 2))
   rw [← hrow] at h
   rcases le_total lo (-hi) with hneg | hpos
   · rw [max_eq_right hneg] at h
     have hh : hi ≤ -((rowHeight k : ℚ) + 1 / 2) := by linarith only [h]
-    exact Or.inr (Or.inr ⟨(le_max_left _ _).trans hh, (le_max_left _ _).trans
-      ((le_max_right _ _).trans hh), (le_max_left _ _).trans
-      ((le_max_right _ _).trans ((le_max_right _ _).trans hh)), (le_max_right _ _).trans
-      ((le_max_right _ _).trans ((le_max_right _ _).trans hh))⟩)
+    exact
+      Or.inr
+        (Or.inr
+          ⟨(le_max_left _ _).trans hh, (le_max_left _ _).trans ((le_max_right _ _).trans hh),
+            (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hh)),
+            (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hh))⟩)
   · rw [max_eq_left hpos] at h
-    exact Or.inr (Or.inl ⟨h.trans (min_le_left _ _),
-      h.trans ((min_le_right _ _).trans (min_le_left _ _)),
-      h.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))),
-      h.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))⟩)
+    exact
+      Or.inr
+        (Or.inl
+          ⟨h.trans (min_le_left _ _), h.trans ((min_le_right _ _).trans (min_le_left _ _)),
+            h.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))),
+            h.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))⟩)
 
 /-- Energy credit for each numbered row, extended by zero after the last row. -/
 private def rowEnergyNat (k : ℕ) : ℤ :=
@@ -129,8 +132,7 @@ private def rowEnergyNat (k : ℕ) : ℤ :=
 
 /-- Exact energy total after checking the first 16 cubic pieces. -/
 private theorem row_energy_to_16 :
-    (∑ k ∈ Finset.range 16, rowEnergyNat k) = 12070901449950221433258 := by
-  decide +kernel
+    (∑ k ∈ Finset.range 16, rowEnergyNat k) = 12070901449950221433258 := by decide +kernel
 
 /-- Exact energy total after checking the first 32 cubic pieces. -/
 private theorem row_energy_to_32 :
@@ -322,17 +324,18 @@ private theorem row_energy_to_511 :
 private theorem row_energy_checked :
     2 * (3 * 10240 * (10 ^ 15 : ℤ) ^ 2) ≤
       ∑ k : Fin 511, ((lastSample k - firstSample k : ℕ) : ℤ) * (3 * rowHeight k ^ 2) := by
-  have he : (∑ k : Fin 511, rowEnergyNat k.val) =
-      ∑ k ∈ Finset.range 511, rowEnergyNat k := Fin.sum_univ_eq_sum_range rowEnergyNat 511
-  have hf : (∑ k : Fin 511, ((lastSample k - firstSample k : ℕ) : ℤ) *
-      (3 * rowHeight k ^ 2)) = ∑ k : Fin 511, rowEnergyNat k.val := by
+  have he : (∑ k : Fin 511, rowEnergyNat k.val) = ∑ k ∈ Finset.range 511, rowEnergyNat k :=
+    Fin.sum_univ_eq_sum_range rowEnergyNat 511
+  have hf :
+    (∑ k : Fin 511, ((lastSample k - firstSample k : ℕ) : ℤ) * (3 * rowHeight k ^ 2)) =
+      ∑ k : Fin 511, rowEnergyNat k.val := by
     exact Finset.sum_congr rfl (fun k _ ↦ by simp only [rowEnergyNat, dite_eq_left k.isLt])
   rw [hf, he, row_energy_to_511]
   decide +kernel
 
 /-- Exact rational evaluation over a row lies between its extreme controls. -/
-private theorem row_sample_bounds (k : Fin 511) {i : ℕ}
-    (hlo : firstSample k ≤ i) (hhi : i ≤ lastSample k) :
+private theorem row_sample_bounds (k : Fin 511) {i : ℕ} (hlo : firstSample k ≤ i)
+    (hhi : i ≤ lastSample k) :
     let r := controlRow k
     min r.1 (min r.2.1 (min r.2.2.1 r.2.2.2)) ≤ refinedCubicValue i ∧
       refinedCubicValue i ≤ max r.1 (max r.2.1 (max r.2.2.1 r.2.2.2)) := by
@@ -341,8 +344,7 @@ private theorem row_sample_bounds (k : Fin 511) {i : ℕ}
   have ha : (firstSample k : ℚ) ≤ i := Nat.cast_le.mpr hlo
   have hb : (i : ℚ) ≤ lastSample k := Nat.cast_le.mpr hhi
   rw [refined_cubic_value_eq_piece, index_eq_of_samples k hlo hhi]
-  change _ ≤ refinedCubicPiece k.val (localCoord k i) ∧
-    refinedCubicPiece k.val (localCoord k i) ≤ _
+  change _ ≤ refinedCubicPiece k.val (localCoord k i) ∧ refinedCubicPiece k.val (localCoord k i) ≤ _
   have hu : localCoord k (firstSample k) < localCoord k (lastSample k) := by
     dsimp only [localCoord]
     linarith only [hab]
@@ -352,18 +354,20 @@ private theorem row_sample_bounds (k : Fin 511) {i : ℕ}
   have hv' : localCoord k i ≤ localCoord k (lastSample k) := by
     dsimp only [localCoord]
     linarith only [hb]
-  exact refined_cubic_piece_bounds hu hu' hv'
-    ⟨⟨min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
-      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
-      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))⟩,
-     ⟨le_max_left _ _, (le_max_left _ _).trans (le_max_right _ _),
-      (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _)),
-      (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))⟩⟩
+  exact
+    refined_cubic_piece_bounds hu hu' hv'
+      ⟨⟨min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
+          (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
+          (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))⟩,
+        ⟨le_max_left _ _, (le_max_left _ _).trans (le_max_right _ _),
+          (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _)),
+          (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))⟩⟩
 
 /-- Every certified row cell contributes its certified minimum energy. -/
 private theorem row_cell_energy (k : Fin 511) {i : ℕ} (hi : i ∈ rowCells k) :
-    3 * rowHeight k ^ 2 ≤ refinedSplineSample i ^ 2 +
-      refinedSplineSample i * refinedSplineSample (i + 1) + refinedSplineSample (i + 1) ^ 2 := by
+    3 * rowHeight k ^ 2 ≤
+      refinedSplineSample i ^ 2 + refinedSplineSample i * refinedSplineSample (i + 1) +
+        refinedSplineSample (i + 1) ^ 2 := by
   obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hi
   have hp : 0 < firstSample k := by
     unfold firstSample
@@ -377,13 +381,15 @@ private theorem row_cell_energy (k : Fin 511) {i : ℕ} (hi : i ∈ rowCells k) 
   · rw [hzero, zero_pow two_ne_zero, mul_zero]
     exact cell_energy_nonneg (refinedSplineSample i) (refinedSplineSample (i + 1))
   · have hL := le_min hpos.1 (le_min hpos.2.1 (le_min hpos.2.2.1 hpos.2.2.2))
-    exact refined_cell_energy_ge_of_cubic (hp.trans_le hlo)
-      (hnext.trans ((last_sample_le k).trans (by decide))) (le_max_left _ _)
-      (Or.inl ⟨hL.trans ha.1, hL.trans hb.1⟩)
+    exact
+      refined_cell_energy_ge_of_cubic (hp.trans_le hlo)
+        (hnext.trans ((last_sample_le k).trans (by decide))) (le_max_left _ _)
+        (Or.inl ⟨hL.trans ha.1, hL.trans hb.1⟩)
   · have hL := max_le hneg.1 (max_le hneg.2.1 (max_le hneg.2.2.1 hneg.2.2.2))
-    exact refined_cell_energy_ge_of_cubic (hp.trans_le hlo)
-      (hnext.trans ((last_sample_le k).trans (by decide))) (le_max_left _ _)
-      (Or.inr ⟨by linarith only [ha.2, hL], by linarith only [hb.2, hL]⟩)
+    exact
+      refined_cell_energy_ge_of_cubic (hp.trans_le hlo)
+        (hnext.trans ((last_sample_le k).trans (by decide))) (le_max_left _ _)
+        (Or.inr ⟨by linarith only [ha.2, hL], by linarith only [hb.2, hL]⟩)
 
 /-- The refined spline has square norm at least two. The kernel checks
 only 511 cubic-piece bounds and their weighted sum. No sample from the
@@ -392,20 +398,22 @@ theorem refined_spline_norm_ge_two : 2 ≤ ∫ u : ℝ, refinedSplineLinear u ^ 
   let energy (i : ℕ) : ℤ :=
     refinedSplineSample i ^ 2 + refinedSplineSample i * refinedSplineSample (i + 1) +
       refinedSplineSample (i + 1) ^ 2
-  have hrows : (∑ k : Fin 511, ((lastSample k - firstSample k : ℕ) : ℤ) *
-      (3 * rowHeight k ^ 2)) ≤ ∑ i ∈ Finset.univ.biUnion rowCells, energy i := by
+  have hrows :
+    (∑ k : Fin 511, ((lastSample k - firstSample k : ℕ) : ℤ) * (3 * rowHeight k ^ 2)) ≤
+      ∑ i ∈ Finset.univ.biUnion rowCells, energy i := by
     rw [Finset.sum_biUnion row_cells_disjoint]
     apply Finset.sum_le_sum
     intro k _
     rw [← Nat.card_Ico, ← nsmul_eq_mul, ← Finset.sum_const]
     exact Finset.sum_le_sum (fun i hi ↦ row_cell_energy k hi)
-  have hfull : (∑ i ∈ Finset.univ.biUnion rowCells, energy i) ≤
-      ∑ i ∈ Finset.range 65536, energy i :=
+  have hfull :
+    (∑ i ∈ Finset.univ.biUnion rowCells, energy i) ≤ ∑ i ∈ Finset.range 65536, energy i :=
     Finset.sum_le_sum_of_subset_of_nonneg row_cells_subset
       (fun i _ _ ↦ cell_energy_nonneg (refinedSplineSample i) (refinedSplineSample (i + 1)))
   apply refined_spline_norm_ge_of_prefix (m := 65536) (by decide)
   apply (le_div_iff₀ (by norm_num only)).mpr
-  have h : (↑(2 * (3 * 10240 * (10 ^ 15 : ℤ) ^ 2) : ℤ) : ℝ) ≤
+  have h :
+    (↑(2 * (3 * 10240 * (10 ^ 15 : ℤ) ^ 2) : ℤ) : ℝ) ≤
       (↑(∑ i ∈ Finset.range 65536, energy i : ℤ) : ℝ) :=
     Int.cast_le.mpr (row_energy_checked.trans (hrows.trans hfull))
   simpa only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, energy] using h

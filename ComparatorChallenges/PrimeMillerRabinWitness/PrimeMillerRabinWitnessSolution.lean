@@ -120,7 +120,7 @@ theorem prime_millerRabin_025_L679082_criterion (hG : DirichletLZerosOnLine) {n 
           IsStrongMillerRabinProbablePrime n p) ↔
       Nat.Prime n := by
   have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
-  exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_025_L679082_criterion
-    hGRH hn hln ho
+  exact
+    PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_025_L679082_criterion hGRH hn hln ho
 
 end ComparatorChallenges.PrimeMillerRabinWitness

@@ -17,11 +17,14 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 conductor coefficient at 40 with the adopted upper bound 0.134268. -/
 public theorem uniform_conductor_upper40 :
     (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) *
-      (40 : ℝ) ^ (-(27 / 25 : ℝ)) * ((21 / 8 : ℝ) + Real.log 40) ^ 5) ≤ 134268 / 1000000 := by
+        (40 : ℝ) ^ (-(27 / 25 : ℝ)) *
+        ((21 / 8 : ℝ) + Real.log 40) ^ 5) ≤
+      134268 / 1000000 := by
   have hc : Analysis.rationalLogIntervalCheck 40 6 32 0 (184443973 / 50000000) = true := by
     decide +kernel
-  have hp : AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck
-      40 0 (465281 / 25000000) 27 25 = true := by
+  have hp :
+    AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck 40 0 (465281 / 25000000) 27 25 =
+      true := by
     decide +kernel
   have hl := Analysis.rationalLogIntervalCheck_sound hc
   have hw := (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound hp).2

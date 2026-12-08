@@ -25,20 +25,22 @@ private noncomputable def thetaWeight (q a p : ℕ) : ℝ :=
 
 /-- The kernel `1 / (t * (log t)^2)` used in prime-count partial summation.
 On the integration domain `t ≥ 2` it is positive and is the negative derivative of `1/log t`. -/
-@[expose] public noncomputable def logKernel (t : ℝ) : ℝ :=
+@[expose]
+public noncomputable def logKernel (t : ℝ) : ℝ :=
   1 / (t * Real.log t ^ 2)
 
 /-- Express the real cast of the prime count as a sum of indicator weights. -/
 private theorem prime_count_eq_sum (y : ℝ) (q a : ℕ) :
-    (primeCountInProgression ⌊y⌋₊ q a : ℝ) =
-      ∑ p ∈ Finset.Ioc 0 ⌊y⌋₊, countWeight q a p := by
+    (primeCountInProgression ⌊y⌋₊ q a : ℝ) = ∑ p ∈ Finset.Ioc 0 ⌊y⌋₊, countWeight q a p := by
   rw [primeCountInProgression]
-  have h : ((Finset.range (⌊y⌋₊ + 1)).filter (fun p ↦ p.Prime ∧ p % q = a % q)) =
+  have h :
+    ((Finset.range (⌊y⌋₊ + 1)).filter (fun p ↦ p.Prime ∧ p % q = a % q)) =
       (Finset.Ioc 0 ⌊y⌋₊).filter (fun p ↦ p.Prime ∧ p % q = a % q) := by
     ext p
     simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ioc]
-    exact ⟨fun hp ↦ ⟨⟨hp.2.1.pos, Nat.le_of_lt_succ hp.1⟩, hp.2⟩,
-      fun hp ↦ ⟨Nat.lt_succ_of_le hp.1.2, hp.2⟩⟩
+    exact
+      ⟨fun hp ↦ ⟨⟨hp.2.1.pos, Nat.le_of_lt_succ hp.1⟩, hp.2⟩, fun hp ↦
+        ⟨Nat.lt_succ_of_le hp.1.2, hp.2⟩⟩
   rw [h, Finset.card_filter]
   simp only [countWeight, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
 
@@ -46,12 +48,14 @@ private theorem prime_count_eq_sum (y : ℝ) (q a : ℕ) :
 private theorem theta_eq_weight_prefix (t : ℝ) (q a : ℕ) :
     thetaInProgressionReal t q a = ∑ p ∈ Finset.Icc 0 ⌊t⌋₊, thetaWeight q a p := by
   rw [thetaInProgressionReal, Finset.filter_filter]
-  have h : (Finset.Ioc 0 ⌊t⌋₊).filter (fun p ↦ p % q = a % q ∧ p.Prime) =
+  have h :
+    (Finset.Ioc 0 ⌊t⌋₊).filter (fun p ↦ p % q = a % q ∧ p.Prime) =
       (Finset.Icc 0 ⌊t⌋₊).filter (fun p ↦ p.Prime ∧ p % q = a % q) := by
     ext p
     simp only [Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Icc]
-    exact ⟨fun hp ↦ ⟨⟨hp.1.1.le, hp.1.2⟩, hp.2.2, hp.2.1⟩,
-      fun hp ↦ ⟨⟨hp.2.1.pos, hp.1.2⟩, hp.2.2, hp.2.1⟩⟩
+    exact
+      ⟨fun hp ↦ ⟨⟨hp.1.1.le, hp.1.2⟩, hp.2.2, hp.2.1⟩, fun hp ↦
+        ⟨⟨hp.2.1.pos, hp.1.2⟩, hp.2.2, hp.2.1⟩⟩
   rw [h, Finset.sum_filter]
   rfl
 
@@ -67,20 +71,22 @@ private theorem hasDerivAt_inv_log {t : ℝ} (ht : 1 < t) :
 private theorem continuousOn_log_kernel {u v : ℝ} (hu : 2 ≤ u) :
     ContinuousOn logKernel (Set.Icc u v) := by
   have hlog : ContinuousOn Real.log (Set.Icc u v) :=
-    Real.continuousOn_log.mono fun t ht ↦ show t ≠ 0 from
-      ((by norm_num only : (0 : ℝ) < 2).trans_le (hu.trans ht.1)).ne'
-  exact continuousOn_const.div (continuousOn_id.mul (hlog.pow 2)) fun t ht ↦
-    mul_ne_zero ((by norm_num only : (0 : ℝ) < 2).trans_le (hu.trans ht.1)).ne'
-      (pow_ne_zero _ (Real.log_pos ((by norm_num only : (1 : ℝ) < 2).trans_le (hu.trans ht.1))).ne')
+    Real.continuousOn_log.mono fun t ht ↦
+      show t ≠ 0 from ((by norm_num only : (0 : ℝ) < 2).trans_le (hu.trans ht.1)).ne'
+  exact
+    continuousOn_const.div (continuousOn_id.mul (hlog.pow 2)) fun t ht ↦
+      mul_ne_zero ((by norm_num only : (0 : ℝ) < 2).trans_le (hu.trans ht.1)).ne'
+        (pow_ne_zero _
+          (Real.log_pos ((by norm_num only : (1 : ℝ) < 2).trans_le (hu.trans ht.1))).ne')
 
 /-- The reciprocal logarithm is continuous on a closed interval above one. -/
 private theorem continuousOn_inv_log {u v : ℝ} (hu : 2 ≤ u) :
     ContinuousOn (fun t : ℝ ↦ (Real.log t)⁻¹) (Set.Icc u v) := by
   apply ContinuousOn.inv₀
-  · exact Real.continuousOn_log.mono fun t ht ↦ show t ≠ 0 from
-      ((by norm_num only : (0 : ℝ) < 2).trans_le (hu.trans ht.1)).ne'
-  · exact fun t ht ↦
-      (Real.log_pos ((by norm_num only : (1 : ℝ) < 2).trans_le (hu.trans ht.1))).ne'
+  · exact
+      Real.continuousOn_log.mono fun t ht ↦
+        show t ≠ 0 from ((by norm_num only : (0 : ℝ) < 2).trans_le (hu.trans ht.1)).ne'
+  · exact fun t ht ↦ (Real.log_pos ((by norm_num only : (1 : ℝ) < 2).trans_le (hu.trans ht.1))).ne'
 
 /-- The logarithmic integral on `[u,v]` is at least its length divided
 by the logarithm of any upper endpoint `X ≥ v`. This gives a lower
@@ -98,8 +104,9 @@ public theorem log_integral_ge_length {u v X : ℝ} (hu : 2 ≤ u) (huv : u ≤ 
       refine intervalIntegral.integral_mono_on huv intervalIntegrable_const hi (fun t ht ↦ ?_)
       have ht₁ : 1 < t := one_lt_two.trans_le (hu.trans ht.1)
       rw [← one_div, ← one_div]
-      exact one_div_le_one_div_of_le (Real.log_pos ht₁)
-        (Real.log_le_log (zero_lt_one.trans ht₁) (ht.2.trans hv))
+      exact
+        one_div_le_one_div_of_le (Real.log_pos ht₁)
+          (Real.log_le_log (zero_lt_one.trans ht₁) (ht.2.trans hv))
 
 /-- The kernel is nonnegative on nonnegative real arguments. -/
 private theorem log_kernel_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ logKernel t :=
@@ -114,45 +121,51 @@ private theorem log_kernel_integrable {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v)
 
 /-- Multiplying the finite theta prefix by the kernel preserves interval integrability. -/
 public theorem theta_kernel_integrable {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (q a : ℕ) :
-    IntervalIntegrable (fun t ↦ logKernel t * thetaInProgressionReal t q a)
-      MeasureTheory.volume u v := by
+    IntervalIntegrable (fun t ↦ logKernel t * thetaInProgressionReal t q a) MeasureTheory.volume u
+      v := by
   rw [intervalIntegrable_iff_integrableOn_Icc_of_le huv]
   simp only [theta_eq_weight_prefix]
-  exact integrableOn_mul_sum_Icc (thetaWeight q a) ((by norm_num only : (0 : ℝ) ≤ 2).trans hu)
-    ((intervalIntegrable_iff_integrableOn_Icc_of_le huv).mp (log_kernel_integrable hu huv))
+  exact
+    integrableOn_mul_sum_Icc (thetaWeight q a) ((by norm_num only : (0 : ℝ) ≤ 2).trans hu)
+      ((intervalIntegrable_iff_integrableOn_Icc_of_le huv).mp (log_kernel_integrable hu huv))
 
 /-- Apply Abel summation with reciprocal logarithmic weight to count primes in `(u,v]`. -/
 private theorem count_abel {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (q a : ℕ) :
     (primeCountInProgression ⌊v⌋₊ q a : ℝ) - (primeCountInProgression ⌊u⌋₊ q a : ℝ) =
       (Real.log v)⁻¹ * thetaInProgressionReal v q a -
-        (Real.log u)⁻¹ * thetaInProgressionReal u q a +
-          ∫ t in u..v, logKernel t * thetaInProgressionReal t q a := by
+          (Real.log u)⁻¹ * thetaInProgressionReal u q a +
+        ∫ t in u..v, logKernel t * thetaInProgressionReal t q a := by
   have hd (t : ℝ) (ht : t ∈ Set.Icc u v) :
-      HasDerivAt (fun x : ℝ ↦ (Real.log x)⁻¹) (-logKernel t) t :=
+    HasDerivAt (fun x : ℝ ↦ (Real.log x)⁻¹) (-logKernel t) t :=
     hasDerivAt_inv_log ((by norm_num only : (1 : ℝ) < 2).trans_le (hu.trans ht.1))
-  have hi := ((intervalIntegrable_iff_integrableOn_Icc_of_le huv).mp
-    (log_kernel_integrable hu huv).neg).congr_fun
+  have hi :=
+    ((intervalIntegrable_iff_integrableOn_Icc_of_le huv).mp
+          (log_kernel_integrable hu huv).neg).congr_fun
       (fun t ht ↦ (hd t ht).deriv.symm) measurableSet_Icc
-  have h := sum_mul_eq_sub_sub_integral_mul (thetaWeight q a)
-    ((by norm_num only : (0 : ℝ) ≤ 2).trans hu) huv (fun t ht ↦ (hd t ht).differentiableAt) hi
+  have h :=
+    sum_mul_eq_sub_sub_integral_mul (thetaWeight q a) ((by norm_num only : (0 : ℝ) ≤ 2).trans hu)
+      huv (fun t ht ↦ (hd t ht).differentiableAt) hi
   rw [← intervalIntegral.integral_of_le huv] at h
   simp only [← theta_eq_weight_prefix] at h
-  have he : (∫ t in u..v, deriv (fun x : ℝ ↦ (Real.log x)⁻¹) t * thetaInProgressionReal t q a) =
+  have he :
+    (∫ t in u..v, deriv (fun x : ℝ ↦ (Real.log x)⁻¹) t * thetaInProgressionReal t q a) =
       -(∫ t in u..v, logKernel t * thetaInProgressionReal t q a) := by
     rw [← intervalIntegral.integral_neg]
     apply intervalIntegral.integral_congr
     intro t ht
-    change deriv (fun x : ℝ ↦ (Real.log x)⁻¹) t * thetaInProgressionReal t q a =
-      -(logKernel t * thetaInProgressionReal t q a)
+    change
+      deriv (fun x : ℝ ↦ (Real.log x)⁻¹) t * thetaInProgressionReal t q a =
+        -(logKernel t * thetaInProgressionReal t q a)
     rw [(hd t (Set.uIcc_of_le huv ▸ ht)).deriv, neg_mul]
   rw [he, sub_neg_eq_add] at h
-  rw [← h, prime_count_eq_sum, prime_count_eq_sum, ← Finset.sum_Ioc_consecutive
-    (countWeight q a) (Nat.zero_le _) (Nat.floor_le_floor huv), add_sub_cancel_left]
+  rw [← h, prime_count_eq_sum, prime_count_eq_sum, ←
+    Finset.sum_Ioc_consecutive (countWeight q a) (Nat.zero_le _) (Nat.floor_le_floor huv),
+    add_sub_cancel_left]
   apply Finset.sum_congr rfl
   intro p _
   by_cases hp : p.Prime ∧ p % q = a % q
-  · simp only [countWeight, thetaWeight, ite_eq_left hp, inv_mul_cancel₀
-      (Real.log_pos (Nat.one_lt_cast.mpr hp.1.one_lt)).ne']
+  · simp only [countWeight, thetaWeight, ite_eq_left hp,
+      inv_mul_cancel₀ (Real.log_pos (Nat.one_lt_cast.mpr hp.1.one_lt)).ne']
   · simp only [countWeight, thetaWeight, ite_eq_right hp, mul_zero]
 
 /-- Integrate the reciprocal logarithm by parts, using the same kernel as in the count. -/
@@ -167,13 +180,15 @@ private theorem log_integral_abel {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) :
     apply ContinuousOn.intervalIntegrable
     rw [Set.uIcc_of_le huv]
     exact (continuousOn_log_kernel hu).mul continuousOn_id
-  have h : (∫ t in u..v, (Real.log t)⁻¹ - logKernel t * t) =
-      (Real.log v)⁻¹ * v - (Real.log u)⁻¹ * u := by
+  have h :
+    (∫ t in u..v, (Real.log t)⁻¹ - logKernel t * t) = (Real.log v)⁻¹ * v - (Real.log u)⁻¹ * u := by
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt _ (hf.sub hg)
     intro t ht
     have ht' : t ∈ Set.Icc u v := Set.uIcc_of_le huv ▸ ht
-    convert (hasDerivAt_inv_log ((by norm_num only : (1 : ℝ) < 2).trans_le
-      (hu.trans ht'.1))).mul (hasDerivAt_id t) using 1
+    convert
+      (hasDerivAt_inv_log ((by norm_num only : (1 : ℝ) < 2).trans_le (hu.trans ht'.1))).mul
+        (hasDerivAt_id t) using
+      1
     · rfl
     · change (Real.log t)⁻¹ - logKernel t * t = -logKernel t * t + (Real.log t)⁻¹ * 1
       ring
@@ -182,8 +197,8 @@ private theorem log_integral_abel {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) :
 
 /-- The centered theta error multiplied by the kernel is integrable on the count interval. -/
 public theorem kernel_error_integrable {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (q a : ℕ) :
-    IntervalIntegrable (fun t ↦ logKernel t *
-      (thetaInProgressionReal t q a - t / (q.totient : ℝ))) MeasureTheory.volume u v := by
+    IntervalIntegrable (fun t ↦ logKernel t * (thetaInProgressionReal t q a - t / (q.totient : ℝ)))
+      MeasureTheory.volume u v := by
   simp only [mul_sub]
   apply (theta_kernel_integrable hu huv q a).sub
   apply ContinuousOn.intervalIntegrable
@@ -195,13 +210,14 @@ Subtract the logarithmic integral divided by the totient. The centered theta err
 at the endpoints and their kernel integral give the exact result. -/
 public theorem prime_count_interval_error_eq {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (q a : ℕ) :
     (primeCountInProgression ⌊v⌋₊ q a : ℝ) - (primeCountInProgression ⌊u⌋₊ q a : ℝ) -
-      (∫ t in u..v, (Real.log t)⁻¹) / (q.totient : ℝ) =
+        (∫ t in u..v, (Real.log t)⁻¹) / (q.totient : ℝ) =
       (Real.log v)⁻¹ * (thetaInProgressionReal v q a - v / (q.totient : ℝ)) -
-        (Real.log u)⁻¹ * (thetaInProgressionReal u q a - u / (q.totient : ℝ)) +
-          ∫ t in u..v, logKernel t * (thetaInProgressionReal t q a - t / (q.totient : ℝ)) := by
+          (Real.log u)⁻¹ * (thetaInProgressionReal u q a - u / (q.totient : ℝ)) +
+        ∫ t in u..v, logKernel t * (thetaInProgressionReal t q a - t / (q.totient : ℝ)) := by
   rw [count_abel hu huv, log_integral_abel hu huv]
-  have hg : IntervalIntegrable (fun t : ℝ ↦ logKernel t * (t / (q.totient : ℝ)))
-      MeasureTheory.volume u v := by
+  have hg :
+    IntervalIntegrable (fun t : ℝ ↦ logKernel t * (t / (q.totient : ℝ))) MeasureTheory.volume u
+      v := by
     apply ContinuousOn.intervalIntegrable
     rw [Set.uIcc_of_le huv]
     exact (continuousOn_log_kernel hu).mul (continuousOn_id.div_const _)
@@ -214,7 +230,7 @@ public theorem prime_count_interval_error_eq {u v : ℝ} (hu : 2 ≤ u) (huv : u
 private theorem log_kernel_integral {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) :
     (∫ t in u..v, logKernel t) = (Real.log u)⁻¹ - (Real.log v)⁻¹ := by
   have hd (t : ℝ) (ht : t ∈ Set.uIcc u v) :
-      HasDerivAt (fun z : ℝ ↦ (Real.log z)⁻¹) (-logKernel t) t := by
+    HasDerivAt (fun z : ℝ ↦ (Real.log z)⁻¹) (-logKernel t) t := by
     have htu : t ∈ Set.Icc u v := Set.uIcc_of_le huv ▸ ht
     exact hasDerivAt_inv_log ((by norm_num only : (1 : ℝ) < 2).trans_le (hu.trans htu.1))
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hd (log_kernel_integrable hu huv).neg
@@ -227,40 +243,42 @@ private theorem inv_log_le_two {t : ℝ} (ht : 2 ≤ t) : (Real.log t)⁻¹ ≤ 
     (show (1 / 2 : ℝ) ≤ Real.log 2 by linarith only [Real.log_two_gt_d9]).trans
       (Real.log_le_log (by norm_num only : (0 : ℝ) < 2) ht)
   rw [← one_div]
-  exact (one_div_le_one_div_of_le (by norm_num only : (0 : ℝ) < 1 / 2) h).trans_eq
-    (by norm_num only)
+  exact
+    (one_div_le_one_div_of_le (by norm_num only : (0 : ℝ) < 1 / 2) h).trans_eq (by norm_num only)
 
 /-- Uniform centered theta error at most `B` on a closed interval above two
 bounds the corresponding prime-count error by `4 * B`. Partial summation combines
 the endpoint weights and the integral of the nonnegative kernel. -/
-public theorem prime_count_error_of_theta {u v B : ℝ} (hu : 2 ≤ u) (huv : u ≤ v)
-    (q a : ℕ) (hB : ∀ t ∈ Set.Icc u v,
-      |thetaInProgressionReal t q a - t / (q.totient : ℝ)| ≤ B) :
+public theorem prime_count_error_of_theta {u v B : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (q a : ℕ)
+    (hB : ∀ t ∈ Set.Icc u v, |thetaInProgressionReal t q a - t / (q.totient : ℝ)| ≤ B) :
     |(primeCountInProgression ⌊v⌋₊ q a : ℝ) - (primeCountInProgression ⌊u⌋₊ q a : ℝ) -
-      (∫ t in u..v, (Real.log t)⁻¹) / (q.totient : ℝ)| ≤ 4 * B := by
+          (∫ t in u..v, (Real.log t)⁻¹) / (q.totient : ℝ)| ≤
+      4 * B := by
   let E (t : ℝ) := thetaInProgressionReal t q a - t / (q.totient : ℝ)
   have h₀ : 0 ≤ B := (abs_nonneg _).trans (hB u ⟨le_rfl, huv⟩)
   have hinv {t : ℝ} (h : 2 ≤ t) : 0 ≤ (Real.log t)⁻¹ :=
     inv_nonneg.mpr (Real.log_nonneg (one_le_two.trans h))
-  have hI : |∫ t in u..v, logKernel t * E t| ≤
-      ((Real.log u)⁻¹ - (Real.log v)⁻¹) * B := by
+  have hI : |∫ t in u..v, logKernel t * E t| ≤ ((Real.log u)⁻¹ - (Real.log v)⁻¹) * B := by
     rw [← log_kernel_integral hu huv, ← intervalIntegral.integral_mul_const]
-    refine (intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume)
-      (f := fun t ↦ logKernel t * E t) huv |>.trans ?_)
-    refine intervalIntegral.integral_mono_on huv (kernel_error_integrable hu huv q a).norm
-      ((log_kernel_integrable hu huv).mul_const B) (fun t ht ↦ ?_)
+    refine
+      (intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume) (f := fun t ↦
+          logKernel t * E t) huv |>.trans
+        ?_)
+    refine
+      intervalIntegral.integral_mono_on huv (kernel_error_integrable hu huv q a).norm
+        ((log_kernel_integrable hu huv).mul_const B) (fun t ht ↦ ?_)
     have hk := log_kernel_nonneg (zero_le_two.trans (hu.trans ht.1))
     simpa only [Real.norm_eq_abs, abs_mul, abs_of_nonneg hk] using
       mul_le_mul_of_nonneg_left (hB t ht) hk
   rw [prime_count_interval_error_eq hu huv q a]
   change |(Real.log v)⁻¹ * E v - (Real.log u)⁻¹ * E u + _| ≤ _
-  have hp : |(Real.log v)⁻¹ * E v - (Real.log u)⁻¹ * E u| ≤
-      (Real.log v)⁻¹ * B + (Real.log u)⁻¹ * B := by
+  have hp :
+    |(Real.log v)⁻¹ * E v - (Real.log u)⁻¹ * E u| ≤ (Real.log v)⁻¹ * B + (Real.log u)⁻¹ * B := by
     refine (abs_sub _ _).trans ?_
     rw [abs_mul, abs_mul, abs_of_nonneg (hinv (hu.trans huv)), abs_of_nonneg (hinv hu)]
-    exact add_le_add
-      (mul_le_mul_of_nonneg_left (hB v ⟨huv, le_rfl⟩) (hinv (hu.trans huv)))
-      (mul_le_mul_of_nonneg_left (hB u ⟨le_rfl, huv⟩) (hinv hu))
+    exact
+      add_le_add (mul_le_mul_of_nonneg_left (hB v ⟨huv, le_rfl⟩) (hinv (hu.trans huv)))
+        (mul_le_mul_of_nonneg_left (hB u ⟨le_rfl, huv⟩) (hinv hu))
   refine (abs_add_le _ _).trans ((add_le_add hp hI).trans ?_)
   calc
     _ = (2 * (Real.log u)⁻¹) * B := by ring
@@ -268,46 +286,45 @@ public theorem prime_count_error_of_theta {u v B : ℝ} (hu : 2 ≤ u) (huv : u 
 
 /-- The norm of the kernel-weighted theta error integral on a subinterval is bounded
 by the absolute error integral on the common interval `[2,X]`. -/
-private theorem weighted_error_integral_le {u v X : ℝ}
-    (hu : 2 ≤ u) (huv : u ≤ v) (hv : v ≤ X) (e : ℝ → ℝ)
-    (hi : IntervalIntegrable (fun t ↦ logKernel t * e t) MeasureTheory.volume 2 X) :
+private theorem weighted_error_integral_le {u v X : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (hv : v ≤ X)
+    (e : ℝ → ℝ) (hi : IntervalIntegrable (fun t ↦ logKernel t * e t) MeasureTheory.volume 2 X) :
     |∫ t in u..v, logKernel t * e t| ≤ ∫ t in 2..X, |logKernel t * e t| := by
   simpa only [Real.norm_eq_abs] using
-    (intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume)
-      (f := fun t ↦ logKernel t * e t) huv).trans
+    (intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume) (f := fun t ↦
+          logKernel t * e t) huv).trans
       (intervalIntegral.integral_mono_interval hu huv hv
-        (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
-        hi.norm)
+        (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _) hi.norm)
 
 /-- Bound one unweighted error by the two absolute theta endpoint errors and the
 common positive integral with the triangle inequality. -/
-private theorem prime_count_interval_error_le {u v X d : ℝ}
-    (hu : 2 ≤ u) (huv : u ≤ v) (hv : v ≤ X) (e : ℝ → ℝ)
-    (hi : IntervalIntegrable (fun t ↦ logKernel t * e t) MeasureTheory.volume 2 X)
-    (hd : d = (Real.log v)⁻¹ * e v - (Real.log u)⁻¹ * e u +
-      ∫ t in u..v, logKernel t * e t) :
+private theorem prime_count_interval_error_le {u v X d : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (hv : v ≤ X)
+    (e : ℝ → ℝ) (hi : IntervalIntegrable (fun t ↦ logKernel t * e t) MeasureTheory.volume 2 X)
+    (hd : d = (Real.log v)⁻¹ * e v - (Real.log u)⁻¹ * e u + ∫ t in u..v, logKernel t * e t) :
     |d| ≤ 2 * |e v| + 2 * |e u| + ∫ t in 2..X, |logKernel t * e t| := by
   rw [hd]
-  refine (abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans ?_)
-    (weighted_error_integral_le hu huv hv e hi))
+  refine
+    (abs_add_le _ _).trans
+      (add_le_add ((abs_sub _ _).trans ?_) (weighted_error_integral_le hu huv hv e hi))
   rw [abs_mul, abs_mul,
-    abs_of_nonneg (inv_nonneg.mpr (Real.log_nonneg ((by norm_num only :
-      (1 : ℝ) ≤ 2).trans (hu.trans huv)))),
+    abs_of_nonneg
+      (inv_nonneg.mpr (Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 2).trans (hu.trans huv)))),
     abs_of_nonneg (inv_nonneg.mpr (Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 2).trans hu)))]
-  exact add_le_add (mul_le_mul_of_nonneg_right (inv_log_le_two (hu.trans huv)) (abs_nonneg _))
-    (mul_le_mul_of_nonneg_right (inv_log_le_two hu) (abs_nonneg _))
+  exact
+    add_le_add (mul_le_mul_of_nonneg_right (inv_log_le_two (hu.trans huv)) (abs_nonneg _))
+      (mul_le_mul_of_nonneg_right (inv_log_le_two hu) (abs_nonneg _))
 
 /-- Bound the sum of unweighted interval errors by six times a uniform theta mean.
 The two endpoint sums and the integral over the common interval each cost at most twice
 the theta bound. -/
 public theorem prime_interval_mean_le {S : Finset ℕ} {X B : ℝ} (hX : 2 ≤ X) (hB : 0 ≤ B)
-    (u v F : ℕ → ℝ) (E : ℕ → ℝ → ℝ)
-    (h : ∀ q ∈ S, 2 ≤ u q ∧ u q ≤ v q ∧ v q ≤ X)
+    (u v F : ℕ → ℝ) (E : ℕ → ℝ → ℝ) (h : ∀ q ∈ S, 2 ≤ u q ∧ u q ≤ v q ∧ v q ≤ X)
     (hi : ∀ q, IntervalIntegrable (fun t ↦ logKernel t * E q t) MeasureTheory.volume 2 X)
-    (hF : ∀ q ∈ S, F q = (Real.log (v q))⁻¹ * E q (v q) -
-      (Real.log (u q))⁻¹ * E q (u q) + ∫ t in u q..v q, logKernel t * E q t)
-    (hθ : ∀ y : ℕ → ℝ, (∀ q ∈ S, 2 ≤ y q ∧ y q ≤ X) →
-      (∑ q ∈ S, |E q (y q)|) ≤ B) :
+    (hF :
+      ∀ q ∈ S,
+        F q =
+          (Real.log (v q))⁻¹ * E q (v q) - (Real.log (u q))⁻¹ * E q (u q) +
+            ∫ t in u q..v q, logKernel t * E q t)
+    (hθ : ∀ y : ℕ → ℝ, (∀ q ∈ S, 2 ≤ y q ∧ y q ≤ X) → (∑ q ∈ S, |E q (y q)|) ≤ B) :
     (∑ q ∈ S, |F q|) ≤ 6 * B := by
   let W (q : ℕ) (t : ℝ) := |logKernel t * E q t|
   have hW (q : ℕ) : IntervalIntegrable (W q) MeasureTheory.volume 2 X := by
@@ -322,47 +339,52 @@ public theorem prime_interval_mean_le {S : Finset ℕ} {X B : ℝ} (hX : 2 ≤ X
     refine (intervalIntegral.integral_mono_on hX hi (hk.mul_const B) (fun t ht ↦ ?_)).trans ?_
     · have ht₀ : 0 ≤ t := (by norm_num only : (0 : ℝ) ≤ 2).trans ht.1
       simp only [W, abs_mul, abs_of_nonneg (log_kernel_nonneg ht₀), ← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (hθ (fun _ ↦ t) (fun _ _ ↦ ht))
-        (log_kernel_nonneg ht₀)
+      exact mul_le_mul_of_nonneg_left (hθ (fun _ ↦ t) (fun _ _ ↦ ht)) (log_kernel_nonneg ht₀)
     · rw [intervalIntegral.integral_mul_const, log_kernel_integral le_rfl hX]
       have h₂ : (Real.log 2)⁻¹ - (Real.log X)⁻¹ ≤ 2 :=
-        (sub_le_self _ (inv_nonneg.mpr (Real.log_nonneg
-          ((by norm_num only : (1 : ℝ) ≤ 2).trans hX)))).trans (inv_log_le_two le_rfl)
+        (sub_le_self _
+              (inv_nonneg.mpr (Real.log_nonneg ((by norm_num only : (1 : ℝ) ≤ 2).trans hX)))).trans
+          (inv_log_le_two le_rfl)
       exact mul_le_mul_of_nonneg_right h₂ hB
-  have hu : (∑ q ∈ S, |E q (u q)|) ≤ B := hθ u (fun q hq ↦
-    ⟨(h q hq).1, (h q hq).2.1.trans (h q hq).2.2⟩)
-  have hv : (∑ q ∈ S, |E q (v q)|) ≤ B := hθ v (fun q hq ↦
-    ⟨(h q hq).1.trans (h q hq).2.1, (h q hq).2.2⟩)
+  have hu : (∑ q ∈ S, |E q (u q)|) ≤ B :=
+    hθ u (fun q hq ↦ ⟨(h q hq).1, (h q hq).2.1.trans (h q hq).2.2⟩)
+  have hv : (∑ q ∈ S, |E q (v q)|) ≤ B :=
+    hθ v (fun q hq ↦ ⟨(h q hq).1.trans (h q hq).2.1, (h q hq).2.2⟩)
   calc
     _ ≤ ∑ q ∈ S, (2 * |E q (v q)| + 2 * |E q (u q)| + ∫ t in 2..X, W q t) :=
-      Finset.sum_le_sum fun q hq ↦ prime_count_interval_error_le
-        (h q hq).1 (h q hq).2.1 (h q hq).2.2 (E q) (hi q) (hF q hq)
+      Finset.sum_le_sum fun q hq ↦
+        prime_count_interval_error_le (h q hq).1 (h q hq).2.1 (h q hq).2.2 (E q) (hi q) (hF q hq)
     _ ≤ _ := by
       simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-      exact (add_le_add (add_le_add (mul_le_mul_of_nonneg_left hv (by norm_num only))
-        (mul_le_mul_of_nonneg_left hu (by norm_num only))) hmass).trans_eq (by ring)
+      exact
+        (add_le_add
+              (add_le_add (mul_le_mul_of_nonneg_left hv (by norm_num only))
+                (mul_le_mul_of_nonneg_left hu (by norm_num only)))
+              hmass).trans_eq
+          (by ring)
 
 /-- Count prime values of a positive-slope affine form on parameters in `(L,U]`
 with one residue modulo `d`. The image is the corresponding prime progression
 at modulus `A*d`, between the two affine endpoints. -/
-public theorem affine_prime_interval_count_eq {A B L U d r : ℕ}
-    (hA : 0 < A) (hLU : L ≤ U) :
-    (((Finset.Ioc L U).filter
-        (fun t ↦ (A * t + B).Prime ∧ t % d = r % d)).card : ℝ) =
+public theorem affine_prime_interval_count_eq {A B L U d r : ℕ} (hA : 0 < A) (hLU : L ≤ U) :
+    (((Finset.Ioc L U).filter (fun t ↦ (A * t + B).Prime ∧ t % d = r % d)).card : ℝ) =
       (primeCountInProgression (A * U + B) (A * d) (A * r + B) : ℝ) -
         (primeCountInProgression (A * L + B) (A * d) (A * r + B) : ℝ) := by
   let S := (Finset.Ioc L U).filter (fun t ↦ (A * t + B).Prime ∧ t % d = r % d)
-  let T := (Finset.Ioc (A * L + B) (A * U + B)).filter
-    (fun p ↦ p.Prime ∧ p % (A * d) = (A * r + B) % (A * d))
+  let T :=
+    (Finset.Ioc (A * L + B) (A * U + B)).filter
+      (fun p ↦ p.Prime ∧ p % (A * d) = (A * r + B) % (A * d))
   have hcard : S.card = T.card := by
     refine Finset.card_bij (fun t _ ↦ A * t + B) ?_ ?_ ?_
     · intro t ht
       obtain ⟨hI, hp, hm⟩ := Finset.mem_filter.mp ht
       obtain ⟨hl, hu⟩ := Finset.mem_Ioc.mp hI
-      exact Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr
-        ⟨Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_left hl hA) _,
-          Nat.add_le_add_right (Nat.mul_le_mul_left A hu) _⟩,
-        hp, (Nat.ModEq.mul_left' A hm).add_right B⟩
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_Ioc.mpr
+              ⟨Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_left hl hA) _,
+                Nat.add_le_add_right (Nat.mul_le_mul_left A hu) _⟩,
+            hp, (Nat.ModEq.mul_left' A hm).add_right B⟩
     · intro t _ s _ h
       exact Nat.eq_of_mul_eq_mul_left hA (Nat.add_right_cancel h)
     · intro p hp
@@ -389,11 +411,14 @@ public theorem affine_prime_interval_count_eq {A B L U d r : ℕ}
       refine ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨htL, htU⟩, ?_, ?_⟩, he⟩
       · rwa [he]
       · exact Nat.ModEq.mul_left_cancel' hA.ne' (ht.symm ▸ hm')
-  have hf (t : ℕ) : (primeCountInProgression t (A * d) (A * r + B) : ℝ) =
+  have hf (t : ℕ) :
+    (primeCountInProgression t (A * d) (A * r + B) : ℝ) =
       ∑ p ∈ Finset.Ioc 0 t, countWeight (A * d) (A * r + B) p := by
     simpa only [Nat.floor_natCast] using prime_count_eq_sum (t : ℝ) (A * d) (A * r + B)
-  rw [hf, hf, ← Finset.sum_Ioc_consecutive (countWeight (A * d) (A * r + B))
-    (Nat.zero_le _) (Nat.add_le_add_right (Nat.mul_le_mul_left A hLU) B), add_sub_cancel_left]
+  rw [hf, hf, ←
+    Finset.sum_Ioc_consecutive (countWeight (A * d) (A * r + B)) (Nat.zero_le _)
+      (Nat.add_le_add_right (Nat.mul_le_mul_left A hLU) B),
+    add_sub_cancel_left]
   change (S.card : ℝ) = _
   rw [hcard]
   simp only [countWeight, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one, T]
@@ -403,18 +428,20 @@ with totient normalization. Abel summation expresses the difference using the
 theta error centered at the same modulus-one reference. -/
 public theorem prime_count_relative_error_eq {u v : ℝ} (hu : 2 ≤ u) (huv : u ≤ v) (q a : ℕ) :
     (primeCountInProgression ⌊v⌋₊ q a : ℝ) - (primeCountInProgression ⌊u⌋₊ q a : ℝ) -
-      ((primeCountInProgression ⌊v⌋₊ 1 0 : ℝ) - (primeCountInProgression ⌊u⌋₊ 1 0 : ℝ)) /
-        (q.totient : ℝ) =
-      (Real.log v)⁻¹ * (thetaInProgressionReal v q a -
-        thetaInProgressionReal v 1 0 / (q.totient : ℝ)) -
-      (Real.log u)⁻¹ * (thetaInProgressionReal u q a -
-        thetaInProgressionReal u 1 0 / (q.totient : ℝ)) +
-        ∫ t in u..v, logKernel t * (thetaInProgressionReal t q a -
-          thetaInProgressionReal t 1 0 / (q.totient : ℝ)) := by
+        ((primeCountInProgression ⌊v⌋₊ 1 0 : ℝ) - (primeCountInProgression ⌊u⌋₊ 1 0 : ℝ)) /
+          (q.totient : ℝ) =
+      (Real.log v)⁻¹ *
+            (thetaInProgressionReal v q a - thetaInProgressionReal v 1 0 / (q.totient : ℝ)) -
+          (Real.log u)⁻¹ *
+            (thetaInProgressionReal u q a - thetaInProgressionReal u 1 0 / (q.totient : ℝ)) +
+        ∫ t in u..v,
+          logKernel t *
+            (thetaInProgressionReal t q a - thetaInProgressionReal t 1 0 / (q.totient : ℝ)) := by
   rw [count_abel hu huv q a, count_abel hu huv 1 0]
   simp only [mul_sub, ← mul_div_assoc]
   rw [intervalIntegral.integral_sub (theta_kernel_integrable hu huv q a)
-    ((theta_kernel_integrable hu huv 1 0).div_const _), intervalIntegral.integral_div]
+      ((theta_kernel_integrable hu huv 1 0).div_const _),
+    intervalIntegral.integral_div]
   ring
 
 end PseudoPrime.AnalyticNumberTheory.AGP

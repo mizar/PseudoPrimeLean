@@ -14,6 +14,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 /-! # Verify a decay interval by computing its terminal sample alone -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Advance the rounded decay recurrence without constructing packed digits. -/
@@ -34,8 +35,7 @@ theorem refined_pack_decay_terminal (n : ℕ) (seed : ℤ) :
 /-- The terminal sample for two adjacent intervals is obtained by passing
 the first interval's terminal sample to the second. -/
 theorem refined_decay_terminal_append (m n : ℕ) (seed : ℤ) :
-    refinedDecayTerminal (m + n) seed =
-      refinedDecayTerminal n (refinedDecayTerminal m seed) := by
+    refinedDecayTerminal (m + n) seed = refinedDecayTerminal n (refinedDecayTerminal m seed) := by
   induction m generalizing seed with
   | zero => simp only [Nat.zero_add, refinedDecayTerminal]
   | succ m ih =>

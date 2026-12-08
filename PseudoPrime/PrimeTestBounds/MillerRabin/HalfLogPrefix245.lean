@@ -32,23 +32,27 @@ private theorem half_log_bound_to_32 {T : ℕ → Prop}
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at ha hb ⊢
   rcases shape hn ho ht with hd | ⟨m, hm, hd, hl, H, hH, hpass⟩
   · have hs := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 20) ha 2
-    exact ⟨3, Nat.prime_three, by nlinarith only [hs],
-      PrimeTest.strongMillerRabinPass_not_of_prime_dvd hn ho Nat.prime_three hd⟩
+    exact
+      ⟨3, Nat.prime_three, by nlinarith only [hs],
+        PrimeTest.strongMillerRabinPass_not_of_prime_dvd hn ho Nat.prime_three hd⟩
   · let : NeZero m := ⟨Nat.ne_of_gt hm⟩
-    exact HasRejectingPrime.mono
-      (exists_prime_reject_local_eight hn ho hd H hH hpass hg hl) (half_shift_sq_le ha hb)
+    exact
+      HasRejectingPrime.mono (exists_prime_reject_local_eight hn ho hd H hH hpass hg hl)
+        (half_shift_sq_le ha hb)
 
 /-- Join the local cells and radius-eight shift for inputs with at least
 four prime factors, giving coefficient 0.16 over [8, 24.5]. -/
 public theorem four_bound_eight_to_245 : BoundOn FourFactors (4 / 25) 8 (49 / 2) := by
-  exact four_bound_eight_to_twenty.join
-    ((half_log_bound_to_32 four_half_log).restrict le_rfl (by norm_num only)) le_rfl
+  exact
+    four_bound_eight_to_twenty.join
+      ((half_log_bound_to_32 four_half_log).restrict le_rfl (by norm_num only)) le_rfl
 
 /-- Join the local cells and radius-eight shift for the nonuniform squarefree
 three-factor class, giving coefficient 0.16 over [8, 24.5]. -/
 public theorem three_bound_eight_to_245 : BoundOn ThreeNonUKT (4 / 25) 8 (49 / 2) := by
-  exact three_nonuniform_8_to20.join
-    ((half_log_bound_to_32 three_nonuniform_half_log).restrict le_rfl (by norm_num only)) le_rfl
+  exact
+    three_nonuniform_8_to20.join
+      ((half_log_bound_to_32 three_nonuniform_half_log).restrict le_rfl (by norm_num only)) le_rfl
 
 /-- The four-factor class retains coefficient 0.16 through logarithm 32
 using the radius-eight correction above its initial interval. -/

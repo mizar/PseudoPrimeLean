@@ -18,18 +18,17 @@ import Mathlib.Tactic.Ring
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Group a weighted pair sum by its first index on a fixed diagonal. -/
-private theorem convolution_fiber {R : Type*} [CommSemiring R]
-    (f : ℕ → R) (x : R) (N k : ℕ) :
-    (∑ p ∈ (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter
-      (fun p ↦ p.1 + p.2 = k), (f p.1 * x ^ p.1) * (f p.2 * x ^ p.2)) =
+private theorem convolution_fiber {R : Type*} [CommSemiring R] (f : ℕ → R) (x : R) (N k : ℕ) :
+    (∑ p ∈ (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter (fun p ↦ p.1 + p.2 = k),
+        (f p.1 * x ^ p.1) * (f p.2 * x ^ p.2)) =
       (∑ i ∈ Finset.Icc (k - N) (min k N), f i * f (k - i) * x ^ k) := by
-  have hmem {a b : ℕ} (hp : (a, b) ∈
-      (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter (fun p ↦ p.1 + p.2 = k)) :
-      a ≤ N ∧ b ≤ N ∧ a + b = k := by
+  have hmem {a b : ℕ}
+    (hp : (a, b) ∈ (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter (fun p ↦ p.1 + p.2 = k)) :
+    a ≤ N ∧ b ≤ N ∧ a + b = k := by
     rcases Finset.mem_filter.mp hp with ⟨hp, hk⟩
     rcases Finset.mem_product.mp hp with ⟨ha, hb⟩
-    exact ⟨Nat.le_of_lt_succ (Finset.mem_range.mp ha),
-      Nat.le_of_lt_succ (Finset.mem_range.mp hb), hk⟩
+    exact
+      ⟨Nat.le_of_lt_succ (Finset.mem_range.mp ha), Nat.le_of_lt_succ (Finset.mem_range.mp hb), hk⟩
   refine Finset.sum_bij (fun p _ ↦ p.1) ?_ ?_ ?_ ?_
   · rintro ⟨a, b⟩ hp
     rcases hmem hp with ⟨ha, hb, rfl⟩
@@ -45,8 +44,11 @@ private theorem convolution_fiber {R : Type*} [CommSemiring R]
     rcases Finset.mem_Icc.mp hi with ⟨hlo, hhi⟩
     refine ⟨(i, k - i), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩, rfl⟩
     · exact Finset.mem_range.mpr (Nat.lt_succ_of_le (hhi.trans (min_le_right k N)))
-    · exact Finset.mem_range.mpr (Nat.lt_succ_of_le
-        (Nat.sub_le_iff_le_add.mpr ((Nat.sub_le_iff_le_add.mp hlo).trans_eq (Nat.add_comm i N))))
+    · exact
+        Finset.mem_range.mpr
+          (Nat.lt_succ_of_le
+            (Nat.sub_le_iff_le_add.mpr
+              ((Nat.sub_le_iff_le_add.mp hlo).trans_eq (Nat.add_comm i N))))
     · exact Nat.add_sub_of_le (hhi.trans (min_le_left k N))
   · rintro ⟨a, b⟩ hp
     have hk := (hmem hp).2.2
@@ -55,17 +57,18 @@ private theorem convolution_fiber {R : Type*} [CommSemiring R]
     exact mul_mul_mul_comm _ _ _ _
 
 /-- Regroup the two finite weighted sums along the convolution diagonals. -/
-private theorem weighted_conv_eq {R : Type*} [CommSemiring R] (f : ℕ → R)
-    (x : R) (N : ℕ) :
+private theorem weighted_conv_eq {R : Type*} [CommSemiring R] (f : ℕ → R) (x : R) (N : ℕ) :
     (∑ k ∈ Finset.range (N + N + 1),
-      (∑ i ∈ Finset.Icc (k - N) (min k N), f i * f (k - i)) * x ^ k) =
+        (∑ i ∈ Finset.Icc (k - N) (min k N), f i * f (k - i)) * x ^ k) =
       (∑ i ∈ Finset.range (N + 1), f i * x ^ i) ^ 2 := by
   have hmaps (p : ℕ × ℕ) (hp : p ∈ Finset.range (N + 1) ×ˢ Finset.range (N + 1)) :
-      p.1 + p.2 ∈ Finset.range (N + N + 1) := by
+    p.1 + p.2 ∈ Finset.range (N + N + 1) := by
     rcases Finset.mem_product.mp hp with ⟨h₁, h₂⟩
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le
-      (Nat.add_le_add (Nat.le_of_lt_succ (Finset.mem_range.mp h₁))
-        (Nat.le_of_lt_succ (Finset.mem_range.mp h₂))))
+    exact
+      Finset.mem_range.mpr
+        (Nat.lt_succ_of_le
+          (Nat.add_le_add (Nat.le_of_lt_succ (Finset.mem_range.mp h₁))
+            (Nat.le_of_lt_succ (Finset.mem_range.mp h₂))))
   rw [pow_two, Finset.sum_mul_sum, ← Finset.sum_product']
   rw [← Finset.sum_fiberwise_of_maps_to (g := fun p : ℕ × ℕ ↦ p.1 + p.2) hmaps]
   exact Finset.sum_congr rfl (fun k _ ↦ by rw [Finset.sum_mul, convolution_fiber])
@@ -82,8 +85,8 @@ theorem refined_weighted_conv_eq {R : Type*} [CommRing R] (x : R) :
 
 /-- Inserting zeros ahead of a supported coefficient sequence multiplies
 its geometric sum by the corresponding power of the weight. -/
-private theorem sum_padded_coeff {R : Type*} [CommSemiring R] (f : ℕ → R)
-    (x : R) (n l r : ℕ) (hzero : ∀ k, n ≤ k → f k = 0) :
+private theorem sum_padded_coeff {R : Type*} [CommSemiring R] (f : ℕ → R) (x : R) (n l r : ℕ)
+    (hzero : ∀ k, n ≤ k → f k = 0) :
     (∑ j ∈ Finset.range (l + n + r), (if j < l then 0 else f (j - l)) * x ^ j) =
       x ^ l * (∑ j ∈ Finset.range n, f j * x ^ j) := by
   rw [Nat.add_assoc, Finset.sum_range_add]
@@ -91,14 +94,14 @@ private theorem sum_padded_coeff {R : Type*} [CommSemiring R] (f : ℕ → R)
     Finset.sum_eq_zero (fun j hj ↦ by rw [ite_eq_left (Finset.mem_range.mp hj), zero_mul])
   rw [hlead, zero_add, Finset.sum_range_add, Finset.mul_sum]
   have hterm (j : ℕ) :
-      (if l + j < l then 0 else f (l + j - l)) * x ^ (l + j) =
-        x ^ l * (f j * x ^ j) := by
+    (if l + j < l then 0 else f (l + j - l)) * x ^ (l + j) = x ^ l * (f j * x ^ j) := by
     rw [ite_eq_right (Nat.not_lt.mpr (Nat.le_add_right l j)), Nat.add_sub_cancel_left, pow_add]
     ac_rfl
-  have htrail : (∑ j ∈ Finset.range r,
-      (if l + (n + j) < l then 0 else f (l + (n + j) - l)) * x ^ (l + (n + j))) = 0 :=
-    Finset.sum_eq_zero (fun j _ ↦ by rw [hterm, hzero _ (Nat.le_add_right n j),
-      zero_mul, mul_zero])
+  have htrail :
+    (∑ j ∈ Finset.range r,
+        (if l + (n + j) < l then 0 else f (l + (n + j) - l)) * x ^ (l + (n + j))) =
+      0 :=
+    Finset.sum_eq_zero (fun j _ ↦ by rw [hterm, hzero _ (Nat.le_add_right n j), zero_mul, mul_zero])
   rw [htrail, add_zero]
   exact Finset.sum_congr rfl (fun j _ ↦ hterm j)
 
@@ -113,24 +116,21 @@ private theorem refined_conv_coeff_zero {k : ℕ} (hk : 578557 ≤ k) :
 
 /-- Shifting the padded coefficient word by up to three columns gives the
 same one-dimensional sample sum squared, with the shift in the prefactor. -/
-theorem refined_weighted_padded_eq {R : Type*} [CommRing R] (x : R)
-    {i : ℕ} (hi : i ≤ 3) :
+theorem refined_weighted_padded_eq {R : Type*} [CommRing R] (x : R) {i : ℕ} (hi : i ≤ 3) :
     (∑ j ∈ Finset.range 578560,
-      ((if j + i < 3 then 0 else refinedSplineConvCoeff (j + i - 3)) : R) * x ^ j) =
+        ((if j + i < 3 then 0 else refinedSplineConvCoeff (j + i - 3)) : R) * x ^ j) =
       x ^ (3 - i) * (∑ j ∈ Finset.range 289279, (refinedSplineSample (j + 1) : R) * x ^ j) ^ 2 := by
   let f (j : ℕ) := (refinedSplineConvCoeff j : R)
   have hzero (k : ℕ) (hk : 578557 ≤ k) : f k = 0 := by
     simp only [f, refined_conv_coeff_zero hk, Int.cast_zero]
-  have hlen : 3 - i + 578557 + i = 578560 := by
-    rw [Nat.add_right_comm, Nat.sub_add_cancel hi]
+  have hlen : 3 - i + 578557 + i = 578560 := by rw [Nat.add_right_comm, Nat.sub_add_cancel hi]
   rw [← refined_weighted_conv_eq]
   have h := sum_padded_coeff f x 578557 (3 - i) i hzero
   rw [hlen] at h
   rw [← h]
   apply Finset.sum_congr rfl
   intro j _
-  have hlt : j + i < 3 ↔ j < 3 - i := by
-    rw [← Nat.lt_sub_iff_add_lt]
+  have hlt : j + i < 3 ↔ j < 3 - i := by rw [← Nat.lt_sub_iff_add_lt]
   have hsub : j + i - 3 = j - (3 - i) := by
     calc
       _ = j + i - (3 - i + i) := congrArg (fun k ↦ j + i - k) (Nat.sub_add_cancel hi).symm
@@ -170,9 +170,9 @@ noncomputable def refinedUnclippedMass : ℝ :=
   let x := Real.exp (-(1 / 20480 : ℝ))
   Real.exp (13 / 4) / (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) *
     ((refinedWeightedMoment 0 * (x ^ 3 + 4 * x ^ 2 + x) +
-      refinedWeightedMoment 1 * (4 * x ^ 2 + 2 * x) +
-      refinedWeightedMoment 2 * (2 * x ^ 2 + 4 * x) +
-      refinedWeightedMoment 3 * (x ^ 2 + 4 * x + 1)) *
+        refinedWeightedMoment 1 * (4 * x ^ 2 + 2 * x) +
+        refinedWeightedMoment 2 * (2 * x ^ 2 + 4 * x) +
+        refinedWeightedMoment 3 * (x ^ 2 + 4 * x + 1)) *
       (∑ j ∈ Finset.range 289279, (refinedSplineSample (j + 1) : ℝ) * x ^ j) ^ 2)
 
 /-- The unmodified mass of all cells is the weighted convolution factorization. -/
@@ -182,8 +182,10 @@ theorem refined_unclipped_mass_eq :
   let weight (j : ℕ) : ℝ :=
     let (a, b, c, d) := refinedSplineControls j
     (a : ℝ) * refinedWeightedMoment 0 + (b : ℝ) * refinedWeightedMoment 1 +
-      (c : ℝ) * refinedWeightedMoment 2 + (d : ℝ) * refinedWeightedMoment 3
-  have h (j : ℕ) : refinedBaseCell false j =
+      (c : ℝ) * refinedWeightedMoment 2 +
+      (d : ℝ) * refinedWeightedMoment 3
+  have h (j : ℕ) :
+    refinedBaseCell false j =
       Real.exp (13 / 4) / (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) * (weight j * x ^ j) := by
     rw [refined_base_cell_eval, refined_base_moments_eq, refined_conv_knot_exp]
     unfold weight x
@@ -198,22 +200,21 @@ theorem refined_unclipped_mass_eq :
 on the negative part of the convolution grid. -/
 theorem refined_coarse_mass_factorized :
     (∑ j ∈ Finset.range 66560, refinedBaseCell true j) +
-      (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j)) =
+        (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j)) =
       refinedUnclippedMass -
         ∑ j ∈ Finset.range 66560, (refinedBaseCell false j - refinedBaseCell true j) := by
-  rw [← refined_unclipped_mass_eq, show 578560 = 66560 + 512000 from rfl,
-    Finset.sum_range_add, Finset.sum_sub_distrib]
+  rw [← refined_unclipped_mass_eq, show 578560 = 66560 + 512000 from rfl, Finset.sum_range_add,
+    Finset.sum_sub_distrib]
   ring
 
 /-- A lower bound for the sample factorization and an upper bound for
 the clipping correction suffice for the untranslated mass with refinements. -/
-theorem refined_mass_gain_of_factors {lower correction : ℝ}
-    (hbase : lower ≤ refinedUnclippedMass)
-    (hclip : (∑ j ∈ Finset.range 66560,
-      (refinedBaseCell false j - refinedBaseCell true j)) ≤ correction) :
+theorem refined_mass_gain_of_factors {lower correction : ℝ} (hbase : lower ≤ refinedUnclippedMass)
+    (hclip :
+      (∑ j ∈ Finset.range 66560, (refinedBaseCell false j - refinedBaseCell true j)) ≤ correction) :
     lower - correction + (refinedSplineMassGain : ℝ) ≤
-      splineTranslatedMass
-        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 := by
+      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+        (-13 / 2) 50 0 := by
   have hmass := (sub_le_sub hbase hclip).trans_eq refined_coarse_mass_factorized.symm
   have hgain := refined_spline_mass_gain_le.trans refined_spline_gain_le_actual
   exact (add_le_add hmass hgain).trans refined_base_mass_add_gain

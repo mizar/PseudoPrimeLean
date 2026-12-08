@@ -18,8 +18,7 @@ public section
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Compare the endpoints to restrict the log-679.082 results to log 663. -/
-private theorem log663_le_log679082 : (663 : ℝ) ≤ 679.082 := by
-  norm_num only
+private theorem log663_le_log679082 : (663 : ℝ) ≤ 679.082 := by norm_num only
 
 /-- Under GRH, the quarter-square cutoff supplies a prime witness through
 log 663 and for every nonuniform odd composite. Restrict the witness bound
@@ -29,8 +28,7 @@ theorem quarter_witness_to663 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prim
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hrange : Real.log n ≤ 663 ∨ ¬UniformKorseltTriple n) :
     HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) :=
-  hrange.elim
-    (fun hln ↦ quarter_witness_to679082 hn ho hc hGRH (hln.trans log663_le_log679082))
+  hrange.elim (fun hln ↦ quarter_witness_to679082 hn ho hc hGRH (hln.trans log663_le_log679082))
     (fun hu ↦ quarter_nonuniform_witness hn ho hc hu hGRH)
 
 /-- Under GRH, prime bases through the quarter-square cutoff characterize

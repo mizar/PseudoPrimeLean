@@ -13,6 +13,7 @@ public import Mathlib.Tactic
 /-! # Block certificates for spline variation and absolute heights -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Advance one grid point, using the rounded recurrence on the decay region. -/
@@ -27,8 +28,9 @@ theorem refined_abs_next_eq (i : ℕ) :
   split_ifs with h
   · rfl
   · have hc := not_or.mp h
-    exact (refined_spline_sample_decay (Nat.le_of_not_gt hc.1)
-      (Nat.succ_lt_succ (Nat.lt_of_not_ge hc.2))).symm
+    exact
+      (refined_spline_sample_decay (Nat.le_of_not_gt hc.1)
+          (Nat.succ_lt_succ (Nat.lt_of_not_ge hc.2))).symm
 
 /-- Evaluate the two absolute sums on consecutive cells and return the next
 height for the adjoining block. -/
@@ -44,9 +46,8 @@ and returns the declared height at the next block boundary. -/
 theorem refined_abs_block_eq (i n : ℕ) :
     refinedAbsBlock i (refinedSplineSample i) n =
       (∑ j ∈ Finset.range n, |refinedSplineSample (i + j + 1) - refinedSplineSample (i + j)|,
-       ∑ j ∈ Finset.range n,
-         (|refinedSplineSample (i + j)| + |refinedSplineSample (i + j + 1)|),
-       refinedSplineSample (i + n)) := by
+        ∑ j ∈ Finset.range n, (|refinedSplineSample (i + j)| + |refinedSplineSample (i + j + 1)|),
+        refinedSplineSample (i + n)) := by
   induction n generalizing i with
   | zero => simp only [refinedAbsBlock, Finset.sum_range_zero, Nat.add_zero]
   | succ n ih =>
@@ -65,15 +66,14 @@ theorem refined_abs_block_append (i m n : ℕ) (a : ℤ) :
   induction m generalizing i a with
   | zero => simp only [refinedAbsBlock, Nat.add_zero, zero_add]
   | succ m ih =>
-    rw [show m + 1+n = (m + n)+1 by omega, refinedAbsBlock, refinedAbsBlock]
+    rw [show m + 1 + n = (m + n) + 1 by omega, refinedAbsBlock, refinedAbsBlock]
     dsimp only
     rw [ih]
     simp only [Nat.add_right_comm i 1, add_assoc]
 
 /-- Join two evaluated blocks using their common endpoint height. -/
 theorem refined_abs_block_join {i m n : ℕ} {a b c v w s t : ℤ}
-    (h₁ : refinedAbsBlock i a m = (v, s, b))
-    (h₂ : refinedAbsBlock (i + m) b n = (w, t, c)) :
+    (h₁ : refinedAbsBlock i a m = (v, s, b)) (h₂ : refinedAbsBlock (i + m) b n = (w, t, c)) :
     refinedAbsBlock i a (m + n) = (v + w, s + t, c) := by
   rw [refined_abs_block_append, h₁]
   dsimp only

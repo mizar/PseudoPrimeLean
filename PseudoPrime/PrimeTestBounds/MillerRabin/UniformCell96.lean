@@ -31,22 +31,25 @@ together with the certified corrections, give coefficient 0.16.
 The prime gap rounds the cutoff down to 89. -/
 public theorem uniform_bound_2365_to_245 :
     BoundOn UniformKorseltTriple (4 / 25) (473 / 20) (49 / 2) := by
-  apply BoundOn.uniform_of_cutoff (X := 96) (B := 89) (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  apply
+    BoundOn.uniform_of_cutoff (X := 96) (B := 89) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
   intro n hn ho hu hg hU
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
-  have hH := uniform_reflected_upper96
-    (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
-  have hb : quarterUniformBudget 96 (49 / 2) (19654 / 10000) (32560 / 10000) (7584 / 10000) -
-      3 * quarterGammaFirstCorrection (Real.log 96 + 21 / 8) -
-      4 * ∑ k ∈ Finset.Ioc 0 31, refinedDualWeight 96 k ≤ 4 * (23938 / 10000 : ℝ) :=
-    uniform_finite_budget_le (by norm_num only) uniform_conductor_upper96
-      uniform_gamma_lower96 uniform_reflected_lower96
-      (by norm_num only)
-  have hw := uniform_bounds_prefix_raw (X := (96 : ℝ)) hn ho hu hg (by norm_num only) hH hU
-    (Finset.Ioc 0 31) prefix31_le96
-    (by simpa only [Nat.floor_ofNat] using uniform_principal_lower96)
-    (by simpa only [Nat.floor_ofNat] using uniform_euler_lower96) uniform_principal_upper96 hb
+  have hH :=
+    uniform_reflected_upper96
+      (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
+  have hb :
+    quarterUniformBudget 96 (49 / 2) (19654 / 10000) (32560 / 10000) (7584 / 10000) -
+        3 * quarterGammaFirstCorrection (Real.log 96 + 21 / 8) -
+        4 * ∑ k ∈ Finset.Ioc 0 31, refinedDualWeight 96 k ≤
+      4 * (23938 / 10000 : ℝ) :=
+    uniform_finite_budget_le (by norm_num only) uniform_conductor_upper96 uniform_gamma_lower96
+      uniform_reflected_lower96 (by norm_num only)
+  have hw :=
+    uniform_bounds_prefix_raw (X := (96 : ℝ)) hn ho hu hg (by norm_num only) hH hU (Finset.Ioc 0 31)
+      prefix31_le96 (by simpa only [Nat.floor_ofNat] using uniform_principal_lower96)
+      (by simpa only [Nat.floor_ofNat] using uniform_euler_lower96) uniform_principal_upper96 hb
   simpa only [Nat.cast_ofNat] using hw
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

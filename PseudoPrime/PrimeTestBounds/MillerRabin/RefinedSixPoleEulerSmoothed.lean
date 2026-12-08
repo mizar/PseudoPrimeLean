@@ -91,7 +91,7 @@ private theorem refinedSmooth_total_eq (i : Fin 16) :
 theorem refined_smooth_rational_lower :
     (24659 / 25 : ℚ) < ∑ n ∈ refinedEulerPrefixSet, refinedSmoothLower n (refinedEulerData n) := by
   rw [refined_euler_sum_eq_totals refinedSmoothLower refinedSmoothContribution
-    (fun _ _ hp ↦ ite_eq_left hp) refinedSmoothTotals refinedSmooth_total_eq]
+      (fun _ _ hp ↦ ite_eq_left hp) refinedSmoothTotals refinedSmooth_total_eq]
   decide +kernel
 
 /-- The smoothed Mangoldt sum at 1000 exceeds 24659/25. -/

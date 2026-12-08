@@ -18,9 +18,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The index-four Gaussian comparison contradicts the profile budget above its entrance.
 The conductor sum and the certified ambient error provide the comparison constants. -/
 theorem reducedGaussian_indexFalse (f : ReducedGaussianProfile) {n : ℕ} [NeZero n]
-    (H : Subgroup (ZMod n)ˣ)
-    (hi : H.index = 4) (hC : LLS.PaperStatements.subgroupConductorLogSum H ≤ 2 * Real.log n)
-    (hL : f.T ≤ Real.log n)
+    (H : Subgroup (ZMod n)ˣ) (hi : H.index = 4)
+    (hC : LLS.PaperStatements.subgroupConductorLogSum H ≤ 2 * Real.log n) (hL : f.T ≤ Real.log n)
     (hcmp :
       ((H.index : ℝ) *
               (∫ u in (0 : ℝ)..(21 / 10 : ℝ),
@@ -55,24 +54,19 @@ theorem reducedGaussian_indexFalse (f : ReducedGaussianProfile) {n : ℕ} [NeZer
 /-- Under GRH, an index-four subgroup containing MR passes yields a rejecting prime
 within the profile cutoff. The strict Gaussian budget contradicts universal passing. -/
 theorem reducedGaussian_indexWitness (f : ReducedGaussianProfile) {n : ℕ} [NeZero n]
-    (hnlarge : 20000 ≤ n) (hnOdd : Odd n)
-    (H : Subgroup (ZMod n)ˣ) (hi : H.index = 4)
+    (hnlarge : 20000 ≤ n) (hnOdd : Odd n) (H : Subgroup (ZMod n)ˣ) (hi : H.index = 4)
     (hHpass :
       ∀ z : ZMod n, PrimeTest.StrongMillerRabinPass n z → ∃ u : (ZMod n)ˣ, u ∈ H ∧ (u : ZMod n) = z)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hC : LLS.PaperStatements.subgroupConductorLogSum H ≤ 2 * Real.log n)
-    (hL : f.T ≤ Real.log n) :
+    (hC : LLS.PaperStatements.subgroupConductorLogSum H ≤ 2 * Real.log n) (hL : f.T ≤ Real.log n) :
     ∃ r : ℕ,
       r.Prime ∧
-        (r : ℝ) ≤ f.C * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
+        (r : ℝ) ≤ f.C * (Real.log n) ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
   classical
   by_contra hnone
   have hx : 4 ≤ reducedGaussianScale f (Real.log n) :=
     (by norm_num only : (4 : ℝ) ≤ 3 ^ 16).trans (reducedGaussian_ge_three f hL)
-  have hcut :
-    (21 / 10 : ℝ) * reducedGaussianScale f (Real.log n) =
-      f.C * (Real.log n) ^ 2 := by
+  have hcut : (21 / 10 : ℝ) * reducedGaussianScale f (Real.log n) = f.C * (Real.log n) ^ 2 := by
     dsimp only [reducedGaussianScale]
     ring
   have hpass :
@@ -91,17 +85,15 @@ theorem reducedGaussian_indexWitness (f : ReducedGaussianProfile) {n : ℕ} [NeZ
 
 /-- Under GRH, a uniform Korselt product of three odd primes has a rejecting prime
 within the profile cutoff above its entrance. Its index-four subgroup supplies the input. -/
-theorem reducedGaussian_tripleWitness (f : ReducedGaussianProfile) {n p q r : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
-    (hpOdd : Odd p) (hqOdd : Odd q) (hrOdd : Odd r) (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
-    (hn : n = p * q * r) (hpdiv : p - 1 ∣ n - 1) (hqdiv : q - 1 ∣ n - 1) (hrdiv : r - 1 ∣ n - 1)
-    (hpv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
+theorem reducedGaussian_tripleWitness (f : ReducedGaussianProfile) {n p q r : ℕ} (hp : p.Prime)
+    (hq : q.Prime) (hr : r.Prime) (hpOdd : Odd p) (hqOdd : Odd q) (hrOdd : Odd r) (hpq : p ≠ q)
+    (hpr : p ≠ r) (hqr : q ≠ r) (hn : n = p * q * r) (hpdiv : p - 1 ∣ n - 1) (hqdiv : q - 1 ∣ n - 1)
+    (hrdiv : r - 1 ∣ n - 1) (hpv : padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
     (hprv : padicValNat 2 (p - 1) = padicValNat 2 (r - 1))
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : f.T ≤ Real.log n) :
     ∃ s : ℕ,
       s.Prime ∧
-        (s : ℝ) ≤ f.C * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (s : ZMod n) := by
+        (s : ℝ) ≤ f.C * (Real.log n) ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (s : ZMod n) := by
   have hnOdd : Odd n := hn ▸ (hpOdd.mul hqOdd).mul hrOdd
   have hn1 : 1 < n :=
     hn ▸
@@ -125,8 +117,7 @@ theorem reducedGaussian_cardWitness (f : ReducedGaussianProfile) {n : ℕ} (hnOd
     (hK : ∀ p : ℕ, p.Prime → p ∣ n → p - 1 ∣ n - 1)
     (hU :
       ∀ p q : ℕ, p.Prime → q.Prime → p ∣ n → q ∣ n → padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : f.T ≤ Real.log n) :
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : f.T ≤ Real.log n) :
     ∃ s : ℕ,
       s.Prime ∧
         (s : ℝ) ≤ (f.C * Real.log n ^ 2) ∧ ¬PrimeTest.StrongMillerRabinPass n (s : ZMod n) := by
@@ -151,6 +142,5 @@ theorem reducedGaussian_cardWitness (f : ReducedGaussianProfile) {n : ℕ} (hnOd
       (hq.odd_of_ne_two (hnOdd.ne_two_of_dvd_nat hqn))
       (hr.odd_of_ne_two (hnOdd.ne_two_of_dvd_nat hrn)) hpq hpr hqr hnprod (hK p hp hpn)
       (hK q hq hqn) (hK r hr hrn) (hU p q hp hq hpn hqn) (hU p r hp hr hpn hrn) hGRH hL
-
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

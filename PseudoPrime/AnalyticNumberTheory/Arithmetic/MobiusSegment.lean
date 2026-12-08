@@ -50,30 +50,28 @@ private theorem strip_zero {s : ℕ × ℤ} (h : s.2 = 0) (p : ℕ) : (strip s p
   · simp only [strip, ite_eq_right hd, h]
 
 /-- If the residual still contains the stripped factor, the sign is zero. -/
-private theorem strip_repeat {s : ℕ × ℤ} {p : ℕ} (h : p ∣ (strip s p).1) :
-    (strip s p).2 = 0 := by
+private theorem strip_repeat {s : ℕ × ℤ} {p : ℕ} (h : p ∣ (strip s p).1) : (strip s p).2 = 0 := by
   have hd := h.trans (strip_dvd s p)
   rw [strip, ite_eq_left hd] at h ⊢
   exact ite_eq_left h
 
 /-- Stripping a whole list preserves divisibility of the residual. -/
-private theorem fold_strip_dvd (ps : List ℕ) (s : ℕ × ℤ) :
-    (ps.foldl strip s).1 ∣ s.1 := by
+private theorem fold_strip_dvd (ps : List ℕ) (s : ℕ × ℤ) : (ps.foldl strip s).1 ∣ s.1 := by
   induction ps generalizing s with
   | nil => exact dvd_rfl
   | cons p ps ih => exact (ih (strip s p)).trans (strip_dvd s p)
 
 /-- Stripping a list of primes preserves the sign times the residual
 Möbius value. -/
-private theorem fold_strip_weight (ps : List ℕ) (s : ℕ × ℤ)
-    (h : ∀ p ∈ ps, Nat.Prime p) :
+private theorem fold_strip_weight (ps : List ℕ) (s : ℕ × ℤ) (h : ∀ p ∈ ps, Nat.Prime p) :
     (ps.foldl strip s).2 * ArithmeticFunction.moebius (ps.foldl strip s).1 =
       s.2 * ArithmeticFunction.moebius s.1 := by
   induction ps generalizing s with
   | nil => rfl
   | cons p ps ih =>
-    exact (ih (strip s p) (fun q hq ↦ h q (List.mem_cons_of_mem p hq))).trans
-      (strip_weight s (h p List.mem_cons_self))
+    exact
+      (ih (strip s p) (fun q hq ↦ h q (List.mem_cons_of_mem p hq))).trans
+        (strip_weight s (h p List.mem_cons_self))
 
 /-- A zero sign remains zero after stripping any list of factors. -/
 private theorem fold_strip_zero (ps : List ℕ) {s : ℕ × ℤ} (h : s.2 = 0) :
@@ -83,8 +81,8 @@ private theorem fold_strip_zero (ps : List ℕ) {s : ℕ × ℤ} (h : s.2 = 0) :
   | cons p ps ih => exact ih (strip_zero h p)
 
 /-- Any listed factor still dividing the final residual forces a zero sign. -/
-private theorem fold_strip_repeat (ps : List ℕ) (s : ℕ × ℤ) {p : ℕ}
-    (hp : p ∈ ps) (hd : p ∣ (ps.foldl strip s).1) : (ps.foldl strip s).2 = 0 := by
+private theorem fold_strip_repeat (ps : List ℕ) (s : ℕ × ℤ) {p : ℕ} (hp : p ∈ ps)
+    (hd : p ∣ (ps.foldl strip s).1) : (ps.foldl strip s).2 = 0 := by
   induction ps generalizing s with
   | nil => exact False.elim (List.not_mem_nil hp)
   | cons q ps ih =>
@@ -94,7 +92,8 @@ private theorem fold_strip_repeat (ps : List ℕ) (s : ℕ × ℤ) {p : ℕ}
     · exact ih (strip s q) h hd
 
 /-- Read the accumulated sign, negating it for a residual other than one. -/
-private def finish (s : ℕ × ℤ) : ℤ := if s.1 = 1 then s.2 else -s.2
+private def finish (s : ℕ × ℤ) : ℤ :=
+  if s.1 = 1 then s.2 else -s.2
 
 /-- Below `(limit + 1)^2`, a nonzero sign after stripping all primes at
 most `limit` leaves a residual of one or a single prime. -/
@@ -119,8 +118,8 @@ private theorem finish_fold_strip (ps : List ℕ) {limit n : ℕ} (hn : 0 < n)
     have hsq := (Nat.minFac_sq_le_self hpos hc).trans (Nat.le_of_dvd hn hd)
     have hle : s.1.minFac ≤ limit := by
       by_contra hb
-      exact (not_lt_of_ge (pow_le_pow_left' (Nat.succ_le_of_lt (lt_of_not_ge hb)) 2))
-        (hsq.trans_lt hnB)
+      exact
+        (not_lt_of_ge (pow_le_pow_left' (Nat.succ_le_of_lt (lt_of_not_ge hb)) 2)) (hsq.trans_lt hnB)
     have hm := (hps _).mpr ⟨Nat.minFac_prime h1, hle⟩
     exact hh (fold_strip_repeat ps (n, 1) hm (Nat.minFac_dvd _))
   rw [ArithmeticFunction.moebius_apply_prime hp, mul_neg_one] at hs
@@ -136,16 +135,14 @@ private def mark (a p lo : ℕ) : ℕ → Array (ℕ × ℤ) → Array (ℕ × �
 
 /-- Each queried index is updated exactly when its multiplier is in the
 scanned range. Positivity of the base makes the multiplier unique. -/
-private theorem read_mark {a n p lo count : ℕ} {xs : Array (ℕ × ℤ)}
-    (ha : a ≤ n) (hp : 0 < p) :
+private theorem read_mark {a n p lo count : ℕ} {xs : Array (ℕ × ℤ)} (ha : a ≤ n) (hp : 0 < p) :
     (mark a p lo count xs)[n - a]? =
-      if lo ≤ n / p ∧ n / p < lo + count ∧ p ∣ n then
-        xs[n - a]?.map (fun s ↦ strip s p)
+      if lo ≤ n / p ∧ n / p < lo + count ∧ p ∣ n then xs[n - a]?.map (fun s ↦ strip s p)
       else xs[n - a]? := by
   induction count generalizing xs with
-  | zero => simp only [mark, Nat.add_zero,
-      show ¬(lo ≤ n / p ∧ n / p < lo ∧ p ∣ n) from fun h ↦ (not_lt_of_ge h.1) h.2.1,
-      ite_false]
+  | zero =>
+    simp only [mark, Nat.add_zero,
+      show ¬(lo ≤ n / p ∧ n / p < lo ∧ p ∣ n) from fun h ↦ (not_lt_of_ge h.1) h.2.1, ite_false]
   | succ k ih =>
     rw [mark, ih]
     by_cases he : (lo + k) * p = n
@@ -153,23 +150,23 @@ private theorem read_mark {a n p lo count : ℕ} {xs : Array (ℕ × ℤ)}
       have hm : a ≤ (lo + k) * p := he ▸ ha
       have hidx : (lo + k) * p - a = n - a := congrArg (fun x : ℕ ↦ x - a) he
       have hd : p ∣ n := he ▸ dvd_mul_left p (lo + k)
-      simp only [hq, Nat.le_add_right, Nat.lt_irrefl, Nat.add_succ, Nat.lt_succ_self, hd,
-        and_false, and_true, ite_true, ite_false, ite_eq_left hm,
-        Array.getElem?_modify, hidx]
+      simp only [hq, Nat.le_add_right, Nat.lt_irrefl, Nat.add_succ, Nat.lt_succ_self, hd, and_false,
+        and_true, ite_true, ite_false, ite_eq_left hm, Array.getElem?_modify, hidx]
     · have hstay :
-          (if a ≤ (lo + k) * p then xs.modify ((lo + k) * p - a) (fun s ↦ strip s p)
-            else xs)[n - a]? = xs[n - a]? := by
+        (if a ≤ (lo + k) * p then xs.modify ((lo + k) * p - a) (fun s ↦ strip s p)
+            else xs)[n - a]? =
+          xs[n - a]? := by
         by_cases hm : a ≤ (lo + k) * p
         · have hd : (lo + k) * p - a ≠ n - a := by
             intro hh
             apply he
-            exact (Nat.sub_add_cancel hm).symm.trans
-              ((congrArg (· + a) hh).trans (Nat.sub_add_cancel ha))
+            exact
+              (Nat.sub_add_cancel hm).symm.trans
+                ((congrArg (· + a) hh).trans (Nat.sub_add_cancel ha))
           rw [ite_eq_left hm, Array.getElem?_modify, ite_eq_right hd]
         · rw [ite_eq_right hm]
       have hcond :
-          (lo ≤ n / p ∧ n / p < lo + (k + 1) ∧ p ∣ n) ↔
-            (lo ≤ n / p ∧ n / p < lo + k ∧ p ∣ n) := by
+        (lo ≤ n / p ∧ n / p < lo + (k + 1) ∧ p ∣ n) ↔ (lo ≤ n / p ∧ n / p < lo + k ∧ p ∣ n) := by
         constructor
         · rintro ⟨hl, hb, hd⟩
           rw [Nat.add_succ, Nat.lt_succ_iff, Nat.le_iff_lt_or_eq] at hb
@@ -183,8 +180,8 @@ private def strike (a b : ℕ) (xs : Array (ℕ × ℤ)) (p : ℕ) : Array (ℕ 
   mark a p (a / p) (b / p + 1 - a / p) xs
 
 /-- For a queried index in the segment, the range checks reduce to divisibility. -/
-private theorem read_strike {a b n p : ℕ} {xs : Array (ℕ × ℤ)}
-    (ha : a ≤ n) (hb : n < b) (hp : 0 < p) :
+private theorem read_strike {a b n p : ℕ} {xs : Array (ℕ × ℤ)} (ha : a ≤ n) (hb : n < b)
+    (hp : 0 < p) :
     (strike a b xs p)[n - a]? =
       if p ∣ n then xs[n - a]?.map (fun s ↦ strip s p) else xs[n - a]? := by
   have hlow : a / p ≤ n / p := Nat.div_le_div_right ha
@@ -194,13 +191,13 @@ private theorem read_strike {a b n p : ℕ} {xs : Array (ℕ × ℤ)}
 
 /-- Folding the segment updates agrees with stripping each queried residual
 directly. A base not dividing the original integer cannot divide its residual. -/
-private theorem read_fold {a b n : ℕ} (ha : a ≤ n) (hb : n < b)
-    (ps : List ℕ) {xs : Array (ℕ × ℤ)} {s : ℕ × ℤ}
-    (hps : ∀ p ∈ ps, 0 < p) (hs : s.1 ∣ n) (hx : xs[n - a]? = some s) :
+private theorem read_fold {a b n : ℕ} (ha : a ≤ n) (hb : n < b) (ps : List ℕ) {xs : Array (ℕ × ℤ)}
+    {s : ℕ × ℤ} (hps : ∀ p ∈ ps, 0 < p) (hs : s.1 ∣ n) (hx : xs[n - a]? = some s) :
     (ps.foldl (strike a b) xs)[n - a]? = some (ps.foldl strip s) := by
   induction ps generalizing xs s with
   | nil => exact hx
-  | cons p ps ih =>
+  | cons p ps
+    ih =>
     have hnext : (strike a b xs p)[n - a]? = some (strip s p) := by
       rw [read_strike ha hb (hps p List.mem_cons_self), hx]
       by_cases hd : p ∣ n
@@ -226,16 +223,16 @@ private theorem seed_flag_iff {s p : ℕ} (hlim : p < (s + 1) ^ 2) :
   by_contra hp
   have h1 : 1 < p := (le_max_left 1 s).trans_lt hlo
   have hmin := (Nat.coprime_factorial_iff h1.ne').mp hc
-  exact (not_lt_of_ge (Nat.pow_le_pow_left (Nat.succ_le_of_lt hmin) 2))
-    ((Nat.minFac_sq_le_self (Nat.zero_lt_of_lt h1) hp).trans_lt hlim)
+  exact
+    (not_lt_of_ge (Nat.pow_le_pow_left (Nat.succ_le_of_lt hmin) 2))
+      ((Nat.minFac_sq_le_self (Nat.zero_lt_of_lt h1) hp).trans_lt hlim)
 
 /-- Check an individual Möbius recurrence using an untrusted factor hint.
 Zero denotes a prime, checked by the seed factorial. A nonzero hint
 must be a prime divisor and the lookup is tested at its quotient. -/
 private def factorFlag (limit fact n p : ℕ) (mu : ℕ → ℤ) : Bool :=
   if p = 0 then seedFlag limit fact n && decide (mu n = -1)
-  else decide p.Prime && decide (p ∣ n) &&
-    decide (mu n = if p ∣ n / p then 0 else -mu (n / p))
+  else decide p.Prime && decide (p ∣ n) && decide (mu n = if p ∣ n / p then 0 else -mu (n / p))
 
 /-- A successful hint gives an exact factor step for the proposed values. -/
 private theorem factor_flag_step {limit n p : ℕ} {mu : ℕ → ℤ} (hlim : n < (limit + 1) ^ 2)
@@ -244,8 +241,7 @@ private theorem factor_flag_step {limit n p : ℕ} {mu : ℕ → ℤ} (hlim : n 
   by_cases hp : p = 0
   · simp only [factorFlag, ite_eq_left hp, Bool.and_eq_true, decide_eq_true_eq] at h
     have hn := (seed_flag_iff hlim).mp h.1
-    exact ⟨n, 1, hn, (Nat.mul_one n).symm,
-      by rw [ite_eq_right hn.not_dvd_one, hone, h.2]⟩
+    exact ⟨n, 1, hn, (Nat.mul_one n).symm, by rw [ite_eq_right hn.not_dvd_one, hone, h.2]⟩
   · simp only [factorFlag, ite_eq_right hp, Bool.and_eq_true, decide_eq_true_eq] at h
     exact ⟨p, n / p, h.1.1, (Nat.mul_div_cancel' h.1.2).symm, h.2⟩
 
@@ -253,25 +249,29 @@ private theorem factor_flag_step {limit n p : ℕ} {mu : ℕ → ℤ} (hlim : n 
 Supplying the factorial as an integer avoids repeated reduction in
 the numerical checker. -/
 public def mobiusFactorBlockCheck (limit fact a b : ℕ) (factor : ℕ → ℕ) (mu : ℕ → ℤ) : Bool :=
-  (List.range (b - a)).all (fun i ↦
-    let n := a + 1 + i
-    factorFlag limit fact n (factor n) mu)
+  (List.range (b - a)).all
+    (fun i ↦
+      let n := a + 1 + i
+      factorFlag limit fact n (factor n) mu)
 
 /-- Independently tested blocks certify all Mertens prefixes through the
 last endpoint. The hints themselves are verified by divisibility and
 primality, and the prefix table supplies its Möbius values by differences. -/
 public theorem mobius_prefix_of_factor_blocks {limit fact count : ℕ} (edge : ℕ → ℕ)
-    (hfact : fact = limit.factorial) (hfirst : edge 0 = 1)
-    (hbound : edge count < (limit + 1) ^ 2) (factor : ℕ → ℕ) (values : ℕ → ℤ)
-    (hzero : values 0 = 0) (hone : values 1 = 1)
-    (hcheck : ∀ j < count,
-      mobiusFactorBlockCheck limit fact (edge j) (edge (j + 1)) factor
-        (mobiusFromPrefix values) = true) :
+    (hfact : fact = limit.factorial) (hfirst : edge 0 = 1) (hbound : edge count < (limit + 1) ^ 2)
+    (factor : ℕ → ℕ) (values : ℕ → ℤ) (hzero : values 0 = 0) (hone : values 1 = 1)
+    (hcheck :
+      ∀ j < count,
+        mobiusFactorBlockCheck limit fact (edge j) (edge (j + 1)) factor (mobiusFromPrefix values) =
+          true) :
     ∀ m ≤ edge count, values m = mobiusPrefix m := by
   have hμone : mobiusFromPrefix values 1 = 1 := by
     simp only [mobiusFromPrefix, Nat.sub_self, hone, hzero, sub_zero]
-  have hall : ∀ m ≤ count, ∀ n, 2 ≤ n → n ≤ edge m →
-      factorFlag limit fact n (factor n) (mobiusFromPrefix values) = true := by
+  have hall :
+    ∀ m ≤ count,
+      ∀ n,
+        2 ≤ n →
+          n ≤ edge m → factorFlag limit fact n (factor n) (mobiusFromPrefix values) = true := by
     intro m
     induction m with
     | zero =>
@@ -283,12 +283,12 @@ public theorem mobius_prefix_of_factor_blocks {limit fact count : ℕ} (edge : �
       by_cases h : n ≤ edge j
       · exact ih (Nat.le_of_succ_le hj) n hn h
       have hlt := lt_of_not_ge h
-      have he : edge j + 1 + (n - (edge j + 1)) = n :=
-        Nat.add_sub_of_le (Nat.succ_le_of_lt hlt)
+      have he : edge j + 1 + (n - (edge j + 1)) = n := Nat.add_sub_of_le (Nat.succ_le_of_lt hlt)
       have hidx : n - (edge j + 1) < edge (j + 1) - edge j := by
         rw [Nat.sub_succ]
-        exact (Nat.sub_lt (Nat.sub_pos_of_lt hlt) (by decide : 0 < 1)).trans_le
-          (Nat.sub_le_sub_right hle _)
+        exact
+          (Nat.sub_lt (Nat.sub_pos_of_lt hlt) (by decide : 0 < 1)).trans_le
+            (Nat.sub_le_sub_right hle _)
       have hs := List.all_eq_true.mp (hcheck j hj) _ (List.mem_range.mpr hidx)
       exact he ▸ hs
   refine mobius_prefix_of_small_checks (mobiusFromPrefix values) values ?_ hzero ?_
@@ -308,8 +308,8 @@ private def bases (limit : ℕ) : List ℕ :=
 /-- Membership in the generated base list means being prime and within its limit. -/
 private theorem mem_bases (limit p : ℕ) : p ∈ bases limit ↔ p.Prime ∧ p ≤ limit := by
   simp only [bases, List.mem_filter, List.mem_range, Nat.lt_succ_iff]
-  exact (and_congr_right (fun h ↦ seed_flag_iff (h.trans_lt (Nat.lt_succ_sqrt' limit)))).trans
-    and_comm
+  exact
+    (and_congr_right (fun h ↦ seed_flag_iff (h.trans_lt (Nat.lt_succ_sqrt' limit)))).trans and_comm
 
 /-- Initialize the residuals to their original integers and strip prime
 factors by marking multiples throughout the segment. -/
@@ -332,8 +332,7 @@ private theorem size_fold (a b : ℕ) (ps : List ℕ) (xs : Array (ℕ × ℤ)) 
     (ps.foldl (strike a b) xs).size = xs.size := by
   induction ps generalizing xs with
   | nil => rfl
-  | cons p ps ih =>
-    exact (ih _).trans (size_mark a p (a / p) (b / p + 1 - a / p) xs)
+  | cons p ps ih => exact (ih _).trans (size_mark a p (a / p) (b / p + 1 - a / p) xs)
 
 /-- There is one residual entry for each integer in the segment. -/
 private theorem size_residuals (a b limit : ℕ) : (residuals a b limit).size = b - a := by
@@ -346,13 +345,13 @@ private def entry (xs : Array (ℕ × ℤ)) (i : ℕ) : ℤ :=
 /-- With enough bases to cover the square root, every positive entry of
 the sieve is the corresponding Möbius value. -/
 private theorem read_residuals {a b limit n : ℕ} (ha : a ≤ n) (hb : n < b) (hn : 0 < n)
-    (hlim : n < (limit + 1) ^ 2) : entry (residuals a b limit) (n - a) =
-      ArithmeticFunction.moebius n := by
-  have hinit : (Array.ofFn fun i : Fin (b - a) ↦ (a + i.val, (1 : ℤ)))[n - a]? =
-      some (n, 1) := by
+    (hlim : n < (limit + 1) ^ 2) :
+    entry (residuals a b limit) (n - a) = ArithmeticFunction.moebius n := by
+  have hinit : (Array.ofFn fun i : Fin (b - a) ↦ (a + i.val, (1 : ℤ)))[n - a]? = some (n, 1) := by
     simp only [Array.getElem?_ofFn, Nat.sub_lt_sub_right ha hb, dite_true, Nat.add_sub_of_le ha]
-  rw [entry, residuals, read_fold ha hb (bases limit)
-    (fun p hp ↦ ((mem_bases limit p).mp hp).1.pos) dvd_rfl hinit, Option.getD_some]
+  rw [entry, residuals,
+    read_fold ha hb (bases limit) (fun p hp ↦ ((mem_bases limit p).mp hp).1.pos) dvd_rfl hinit,
+    Option.getD_some]
   exact finish_fold_strip (bases limit) hn hlim (mem_bases limit)
 
 /-- Sum a function of the index and the computed Möbius value in the half-open
@@ -379,8 +378,8 @@ weighted sum equals the mathematical sum of the exact Möbius values. -/
 public theorem mobius_segment_sum_eq {a b limit : ℕ} (ha : 0 < a) (hb : b ≤ (limit + 1) ^ 2)
     (f : ℕ → ℤ → ℤ) :
     mobiusSegmentSum a b limit f = ∑ n ∈ Finset.Ico a b, f n (ArithmeticFunction.moebius n) := by
-  rw [mobiusSegmentSum, sum_list_offsets, List.length_mapIdx, Array.length_toList,
-    size_residuals, Finset.sum_Ico_eq_sum_range]
+  rw [mobiusSegmentSum, sum_list_offsets, List.length_mapIdx, Array.length_toList, size_residuals,
+    Finset.sum_Ico_eq_sum_range]
   apply Finset.sum_congr rfl
   intro i hi
   have hai : a ≤ a + i := Nat.le_add_right _ _
@@ -398,14 +397,17 @@ public theorem mobius_segment_sum_eq {a b limit : ℕ} (ha : 0 < a) (hb : b ≤ 
 
 /-- A segment with zero mismatches certifies each proposed Möbius value
 in it. The checker returns a scalar rather than exporting the sieve array. -/
-public theorem mobius_segment_of_zero_mismatches {a b limit : ℕ}
-    (ha : 0 < a) (hb : b ≤ (limit + 1) ^ 2) (values : ℕ → ℤ)
+public theorem mobius_segment_of_zero_mismatches {a b limit : ℕ} (ha : 0 < a)
+    (hb : b ≤ (limit + 1) ^ 2) (values : ℕ → ℤ)
     (hcheck : mobiusSegmentSum a b limit (fun i z ↦ if values i = z then 0 else 1) = 0) :
     ∀ n, a ≤ n → n < b → values n = ArithmeticFunction.moebius n := by
   rw [mobius_segment_sum_eq ha hb] at hcheck
-  have hall := (Finset.sum_eq_zero_iff_of_nonneg
-    (fun i _ ↦ show (0 : ℤ) ≤ if values i = ArithmeticFunction.moebius i then 0 else 1 by
-      split <;> decide)).mp hcheck
+  have hall :=
+    (Finset.sum_eq_zero_iff_of_nonneg
+          (fun i _ ↦
+            show (0 : ℤ) ≤ if values i = ArithmeticFunction.moebius i then 0 else 1 by
+              split <;> decide)).mp
+      hcheck
   intro n hn₁ hn₂
   by_contra h
   have hz := hall n (Finset.mem_Ico.mpr ⟨hn₁, hn₂⟩)
@@ -416,8 +418,10 @@ public theorem mobius_segment_of_zero_mismatches {a b limit : ℕ}
 from the left endpoint, independent of its absolute value. -/
 public theorem mobius_prefix_delta_of_segment {a b limit : ℕ} (values : ℕ → ℤ)
     (hb : b + 1 ≤ (limit + 1) ^ 2)
-    (hcheck : mobiusSegmentSum (a + 1) (b + 1) limit
-      (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
+    (hcheck :
+      mobiusSegmentSum (a + 1) (b + 1) limit
+          (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) =
+        0) :
     ∀ n, a ≤ n → n ≤ b → values n - values a = mobiusPrefix n - mobiusPrefix a := by
   have hstep := mobius_segment_of_zero_mismatches (Nat.succ_pos a) hb _ hcheck
   intro n
@@ -433,8 +437,8 @@ public theorem mobius_prefix_delta_of_segment {a b limit : ℕ} (values : ℕ �
     have hd := hstep (n + 1) (Nat.succ_le_succ ha') (Nat.succ_lt_succ hn)
     rw [Nat.add_sub_cancel] at hd
     calc
-      values (n + 1) - values a =
-          (values (n + 1) - values n) + (values n - values a) := (sub_add_sub_cancel _ _ _).symm
+      values (n + 1) - values a = (values (n + 1) - values n) + (values n - values a) :=
+        (sub_add_sub_cancel _ _ _).symm
       _ = mobiusPrefix (n + 1) - mobiusPrefix a := by
         rw [hd, ih ha' ((Nat.le_succ n).trans hn), ← mobius_prefix_adjacent n, sub_add_sub_cancel]
 
@@ -442,8 +446,10 @@ public theorem mobius_prefix_delta_of_segment {a b limit : ℕ} (values : ℕ �
 certifies all Mertens prefixes in the segment. -/
 public theorem mobius_prefix_of_segment_check {a b limit : ℕ} (values : ℕ → ℤ)
     (hb : b + 1 ≤ (limit + 1) ^ 2) (hstart : values a = mobiusPrefix a)
-    (hcheck : mobiusSegmentSum (a + 1) (b + 1) limit
-      (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
+    (hcheck :
+      mobiusSegmentSum (a + 1) (b + 1) limit
+          (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) =
+        0) :
     ∀ n, a ≤ n → n ≤ b → values n = mobiusPrefix n := by
   intro n ha hn
   have h := mobius_prefix_delta_of_segment values hb hcheck n ha hn
@@ -452,12 +458,14 @@ public theorem mobius_prefix_of_segment_check {a b limit : ℕ} (values : ℕ �
 
 /-- Disjoint segment checks certify the complete Mertens table through
 the last endpoint. Each block may choose its own prime basis limit. -/
-public theorem mobius_prefix_of_segment_blocks {count : ℕ} (edge limit : ℕ → ℕ)
-    (h0 : edge 0 = 0) (values : ℕ → ℤ)
-    (hstart : values 0 = mobiusPrefix 0)
+public theorem mobius_prefix_of_segment_blocks {count : ℕ} (edge limit : ℕ → ℕ) (h0 : edge 0 = 0)
+    (values : ℕ → ℤ) (hstart : values 0 = mobiusPrefix 0)
     (hlim : ∀ j < count, edge (j + 1) + 1 ≤ (limit j + 1) ^ 2)
-    (hchecks : ∀ j < count, mobiusSegmentSum (edge j + 1) (edge (j + 1) + 1) (limit j)
-      (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
+    (hchecks :
+      ∀ j < count,
+        mobiusSegmentSum (edge j + 1) (edge (j + 1) + 1) (limit j)
+            (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) =
+          0) :
     ∀ n ≤ edge count, values n = mobiusPrefix n := by
   have hprefix : ∀ m ≤ count, ∀ n ≤ edge m, values n = mobiusPrefix n := by
     intro m
@@ -471,30 +479,31 @@ public theorem mobius_prefix_of_segment_blocks {count : ℕ} (edge limit : ℕ �
       have hprev := ih (Nat.le_of_succ_le hm)
       by_cases h : n ≤ edge m
       · exact hprev n h
-      exact mobius_prefix_of_segment_check values (hlim m hm) (hprev _ le_rfl)
-        (hchecks m hm) n (le_of_lt (lt_of_not_ge h)) hn
+      exact
+        mobius_prefix_of_segment_check values (hlim m hm) (hprev _ le_rfl) (hchecks m hm) n
+          (le_of_lt (lt_of_not_ge h)) hn
   exact hprefix count le_rfl
 
 /-- Check adjacent differences in one Möbius segment, then reuse those
 differences in every logarithm term of a block. Near the final quotient
 the interval of required prefix differences can be short. -/
-public theorem psi_quotient_part_of_segment {n k a b limit : ℕ} (values : ℕ → ℤ)
-    (hk : k ≤ n / b) (hb : n / (a + 1) + 1 ≤ (limit + 1) ^ 2)
-    (hcheck : mobiusSegmentSum (k + 1) (n / (a + 1) + 1) limit
-      (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) = 0) :
+public theorem psi_quotient_part_of_segment {n k a b limit : ℕ} (values : ℕ → ℤ) (hk : k ≤ n / b)
+    (hb : n / (a + 1) + 1 ≤ (limit + 1) ^ 2)
+    (hcheck :
+      mobiusSegmentSum (k + 1) (n / (a + 1) + 1) limit
+          (fun i z ↦ if values i - values (i - 1) = z then 0 else 1) =
+        0) :
     psiQuotientPart n k a b values = psiQuotientPart n k a b mobiusPrefix := by
   apply psi_quotient_part_congr
   intro m hm
   have hm' := Finset.mem_Ioc.mp hm
   have hlo := hk.trans (Nat.div_le_div_left hm'.2 ((Nat.zero_le a).trans_lt hm'.1))
-  have hhi : n / m ≤ n / (a + 1) :=
-    Nat.div_le_div_left (Nat.succ_le_of_lt hm'.1) (Nat.succ_pos a)
+  have hhi : n / m ≤ n / (a + 1) := Nat.div_le_div_left (Nat.succ_le_of_lt hm'.1) (Nat.succ_pos a)
   exact mobius_prefix_delta_of_segment values hb hcheck _ hlo hhi
 
 /-- The weighted sum from just after `a` through `b` is computed by a
 half-open segment with both endpoints shifted by one. -/
-private theorem mobius_segment_Ioc {a b limit : ℕ} (hb : b + 1 ≤ (limit + 1) ^ 2)
-    (f : ℕ → ℤ → ℤ) :
+private theorem mobius_segment_Ioc {a b limit : ℕ} (hb : b + 1 ≤ (limit + 1) ^ 2) (f : ℕ → ℤ → ℤ) :
     mobiusSegmentSum (a + 1) (b + 1) limit f =
       ∑ n ∈ Finset.Ioc a b, f n (ArithmeticFunction.moebius n) := by
   rw [mobius_segment_sum_eq (Nat.succ_pos _) hb]
@@ -504,16 +513,14 @@ private theorem mobius_segment_Ioc {a b limit : ℕ} (hb : b + 1 ≤ (limit + 1)
 
 /-- An unweighted segment supplies the exact increment of the Mertens
 prefix between its two checked endpoints. -/
-public theorem mobius_prefix_segment {a b limit : ℕ} (hab : a ≤ b)
-    (hb : b + 1 ≤ (limit + 1) ^ 2) :
+public theorem mobius_prefix_segment {a b limit : ℕ} (hab : a ≤ b) (hb : b + 1 ≤ (limit + 1) ^ 2) :
     mobiusPrefix b = mobiusPrefix a + mobiusSegmentSum (a + 1) (b + 1) limit (fun _ z ↦ z) := by
   rw [mobius_segment_Ioc hb, ← mobius_prefix_sub hab, add_sub_cancel]
 
 /-- Consecutive independently evaluated segments give the exact weighted
 Möbius sum through their last endpoint. Endpoints may coincide. -/
-public theorem mobius_segment_sum_blocks {limit count : ℕ} (edge : ℕ → ℕ)
-    (hzero : edge 0 = 0) (hmono : Monotone edge) (hlim : edge count + 1 ≤ (limit + 1) ^ 2)
-    (f : ℕ → ℤ → ℤ) :
+public theorem mobius_segment_sum_blocks {limit count : ℕ} (edge : ℕ → ℕ) (hzero : edge 0 = 0)
+    (hmono : Monotone edge) (hlim : edge count + 1 ≤ (limit + 1) ^ 2) (f : ℕ → ℤ → ℤ) :
     (∑ i ∈ Finset.range count, mobiusSegmentSum (edge i + 1) (edge (i + 1) + 1) limit f) =
       ∑ n ∈ Finset.Ioc 0 (edge count), f n (ArithmeticFunction.moebius n) := by
   induction count with
@@ -529,29 +536,30 @@ table proved correct at the smaller quotients. -/
 public theorem psi_mobius_ticks_eq_sparse_blocks {n k limit count : ℕ} (edge : ℕ → ℕ)
     (hzero : edge 0 = 0) (hmono : Monotone edge) (hend : edge count = k)
     (hlim : k + 1 ≤ (limit + 1) ^ 2) (values : ℕ → ℤ)
-    (hquot : ∀ i, 2 ≤ i → values (n / i) = mobiusPrefix (n / i))
-    (hk : values k = mobiusPrefix k) :
+    (hquot : ∀ i, 2 ≤ i → values (n / i) = mobiusPrefix (n / i)) (hk : values k = mobiusPrefix k) :
     psiMobiusLowerTicks n k =
-      (∑ i ∈ Finset.range count, mobiusSegmentSum (edge i + 1) (edge (i + 1) + 1) limit
-        (fun d z ↦ signedLowerTick z (mobiusFactorialTicks (n / d)))) +
-      psiQuotientTicks n k values := by
+      (∑ i ∈ Finset.range count,
+          mobiusSegmentSum (edge i + 1) (edge (i + 1) + 1) limit
+            (fun d z ↦ signedLowerTick z (mobiusFactorialTicks (n / d)))) +
+        psiQuotientTicks n k values := by
   rw [mobius_segment_sum_blocks edge hzero hmono (hend.symm ▸ hlim), hend]
   exact psi_mobius_ticks_eq_sparse ArithmeticFunction.moebius values (fun _ _ _ ↦ rfl) hquot hk
 
 /-- Combine factorial segments with a checked full table of Mertens
 quotients, retaining the original zero term at index one. -/
-public theorem psi_mobius_ticks_eq_blocks {n k limit count : ℕ} (edge : ℕ → ℕ)
-    (hzero : edge 0 = 0) (hmono : Monotone edge) (hend : edge count = k)
-    (hlim : k + 1 ≤ (limit + 1) ^ 2) (values : ℕ → ℤ)
-    (hquot : ∀ i, 0 < i → values (n / i) = mobiusPrefix (n / i))
+public theorem psi_mobius_ticks_eq_blocks {n k limit count : ℕ} (edge : ℕ → ℕ) (hzero : edge 0 = 0)
+    (hmono : Monotone edge) (hend : edge count = k) (hlim : k + 1 ≤ (limit + 1) ^ 2)
+    (values : ℕ → ℤ) (hquot : ∀ i, 0 < i → values (n / i) = mobiusPrefix (n / i))
     (hk : values k = mobiusPrefix k) :
     psiMobiusLowerTicks n k =
-      (∑ i ∈ Finset.range count, mobiusSegmentSum (edge i + 1) (edge (i + 1) + 1) limit
-        (fun d z ↦ signedLowerTick z (mobiusFactorialTicks (n / d)))) +
-      ∑ m ∈ Finset.Ioc 0 (n / (k + 1)),
-        signedLowerTick (values (n / m) - values k) (mobiusLogTicks m) := by
+      (∑ i ∈ Finset.range count,
+          mobiusSegmentSum (edge i + 1) (edge (i + 1) + 1) limit
+            (fun d z ↦ signedLowerTick z (mobiusFactorialTicks (n / d)))) +
+        ∑ m ∈ Finset.Ioc 0 (n / (k + 1)),
+          signedLowerTick (values (n / m) - values k) (mobiusLogTicks m) := by
   rw [psi_mobius_quotient_ticks]
-  exact psi_mobius_ticks_eq_sparse_blocks edge hzero hmono hend hlim values
-    (fun i hi ↦ hquot i ((by decide : 0 < 2).trans_le hi)) hk
+  exact
+    psi_mobius_ticks_eq_sparse_blocks edge hzero hmono hend hlim values
+      (fun i hi ↦ hquot i ((by decide : 0 < 2).trans_le hi)) hk
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

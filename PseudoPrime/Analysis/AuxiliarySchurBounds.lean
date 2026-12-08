@@ -170,15 +170,15 @@ theorem three_frequency_row_saving :
 coefficients and bounding their weighted squared norms. -/
 theorem energy_prefix_le_aux_rows {ι : Type*} (s : Finset ι) (γ m h : ι → ℝ) (a : ι → ℂ) {R : ℝ}
     (hR0 : 0 ≤ R) (hm : ∀ i ∈ s, 0 ≤ m i) (hh : ∀ i ∈ s, 0 < h i)
-    (hR : ∀ i ∈ s, (∑ j ∈ s, m j * h j * gramKernel (γ i - γ j)) ≤ R * h i)
-    (t : ℝ) :
+    (hR : ∀ i ∈ s, (∑ j ∈ s, m j * h j * gramKernel (γ i - γ j)) ≤ R * h i) (t : ℝ) :
     energy (exponentialSum s γ (heightCoefficients γ (fun i ↦ (m i : ℂ) * a i) t)) ≤
       R * ∑ i ∈ s, m i * ‖a i‖ ^ 2 := by
   rw [heightCoefficients_real_mul]
-  have he := energy_le_of_aux_rows s γ m h (heightCoefficients γ a t) hm hh
-    (fun i hi ↦ by
-      apply (div_le_iff₀ (hh i hi)).mpr
-      simpa only [mul_right_comm] using hR i hi)
+  have he :=
+    energy_le_of_aux_rows s γ m h (heightCoefficients γ a t) hm hh
+      (fun i hi ↦ by
+        apply (div_le_iff₀ (hh i hi)).mpr
+        simpa only [mul_right_comm] using hR i hi)
   have hl :=
     Finset.sum_le_sum (s := s)
       (fun i hi ↦
@@ -189,9 +189,8 @@ theorem energy_prefix_le_aux_rows {ι : Type*} (s : Finset ι) (γ m h : ι → 
 
 /-- Auxiliary Gram rows control the actual height block through the Abel
 and Sobolev estimates, using the same budget for every intermediate prefix. -/
-theorem block_point_le_aux_rows {ι : Type*} (s : Finset ι) (γ m h : ι → ℝ) (a : ι → ℂ)
-    {U T R : ℝ} (hU : 0 ≤ U) (hUT : U ≤ T) (hR0 : 0 ≤ R) (hm : ∀ i ∈ s, 0 ≤ m i)
-    (hh : ∀ i ∈ s, 0 < h i)
+theorem block_point_le_aux_rows {ι : Type*} (s : Finset ι) (γ m h : ι → ℝ) (a : ι → ℂ) {U T R : ℝ}
+    (hU : 0 ≤ U) (hUT : U ≤ T) (hR0 : 0 ≤ R) (hm : ∀ i ∈ s, 0 ≤ m i) (hh : ∀ i ∈ s, 0 < h i)
     (hR : ∀ i ∈ s, (∑ j ∈ s, m j * h j * gramKernel (γ i - γ j)) ≤ R * h i) :
     ‖exponentialSum s γ (heightCoefficients γ (fun i ↦ (m i : ℂ) * a i) T) 0 -
             exponentialSum s γ (heightCoefficients γ (fun i ↦ (m i : ℂ) * a i) U) 0‖ ^

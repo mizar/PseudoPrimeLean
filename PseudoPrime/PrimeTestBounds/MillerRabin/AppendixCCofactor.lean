@@ -16,15 +16,15 @@ import Mathlib.Tactic.Ring
 /-! # Appendix C: cofactor consequences of the single-pair estimate -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The quotient determined by the largest Korselt divisor of an ordered
 triple is positive, and its logarithm bounds the pair conductor. -/
-theorem korselt_log_pair_lt {p q r : ℕ} (hp : 1 < p) (hpq : p < q) (hqr : q < r)
-    (hr : r.Prime) (hdiv : r - 1 ∣ p * q * r - 1) :
+theorem korselt_log_pair_lt {p q r : ℕ} (hp : 1 < p) (hpq : p < q) (hqr : q < r) (hr : r.Prime)
+    (hdiv : r - 1 ∣ p * q * r - 1) :
     let k := (p * q - 1) / (r - 1)
-    1 < k ∧ Real.log (p * q : ℝ) <
-      (Real.log (p * q * r : ℝ) + Real.log (k : ℝ)) / 2 := by
+    1 < k ∧ Real.log (p * q : ℝ) < (Real.log (p * q * r : ℝ) + Real.log (k : ℝ)) / 2 := by
   obtain ⟨k, hk, _, he⟩ := korselt_parameter_exists hp hpq hqr hdiv
   have hq := hp.trans hpq
   have hr1 := hq.trans hqr
@@ -33,8 +33,7 @@ theorem korselt_log_pair_lt {p q r : ℕ} (hp : 1 < p) (hpq : p < q) (hqr : q < 
   have hk1 : 1 < k := by
     refine lt_of_le_of_ne hk ?_
     intro h
-    have heq : p * q = r := by
-      simpa only [← h, one_mul, Nat.sub_add_cancel hr1.le] using hre.symm
+    have heq : p * q = r := by simpa only [← h, one_mul, Nat.sub_add_cancel hr1.le] using hre.symm
     exact Nat.not_prime_of_mul_eq heq hp.ne' hq.ne' hr
   have hd : (p * q - 1) / (r - 1) = k := by
     rw [← he, Nat.mul_div_cancel _ (Nat.sub_pos_iff_lt.mpr hr1)]
@@ -61,7 +60,8 @@ theorem korselt_log_pair_lt {p q r : ℕ} (hp : 1 < p) (hpq : p < q) (hqr : q < 
 
 /-- The unnormalized error from the two single-pair estimates. The
 prime-side term keeps the actual squared logarithmic cutoff. -/
-@[expose] noncomputable def pairKernelError (c L : ℝ) : ℝ :=
+@[expose]
+noncomputable def pairKernelError (c L : ℝ) : ℝ :=
   50000000000 + 6000000000 * (Real.log (c * L ^ 2) + 219 / 200) ^ 2 / (8 * Real.pi)
 
 private def pairCofactorTaylor (t : ℚ) : ℚ :=
@@ -78,13 +78,15 @@ private theorem pair_log_ten_le : Real.log 10 ≤ (2.302586 : ℝ) := by
 
 private theorem pair_log_coeff_le {c : ℝ} (hc : 0 < c) (hu : c ≤ 0.2700613) :
     Real.log c ≤ -(13 / 10 : ℝ) := by
-  have h : pairCofactorTaylor (13 / 10) + (13 / 10 : ℚ) ^ 32 /
-      ((32 : ℕ).factorial : ℚ) * 2 ≤ (37 / 10 : ℚ) := by decide +kernel
+  have h :
+    pairCofactorTaylor (13 / 10) + (13 / 10 : ℚ) ^ 32 / ((32 : ℕ).factorial : ℚ) * 2 ≤
+      (37 / 10 : ℚ) := by
+    decide +kernel
   have hc' := (Rat.cast_le (K := ℝ)).mpr h
   simp only [pairCofactorTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
     Rat.cast_ofNat, Rat.cast_add, Rat.cast_mul] at hc'
-  have he := (Analysis.exp_le_taylor_add_two_next (n := 32) (by norm_num only)
-    (by norm_num only)).trans hc'
+  have he :=
+    (Analysis.exp_le_taylor_add_two_next (n := 32) (by norm_num only) (by norm_num only)).trans hc'
   have hi := (inv_le_inv₀ (by norm_num only : (0 : ℝ) < 37 / 10) (Real.exp_pos (13 / 10))).mpr he
   have hle : c ≤ Real.exp (-(13 / 10 : ℝ)) := by
     rw [Real.exp_neg]
@@ -92,8 +94,7 @@ private theorem pair_log_coeff_le {c : ℝ} (hc : 0 < c) (hu : c ≤ 0.2700613) 
   simpa only [Real.log_exp] using Real.log_le_log hc hle
 
 private theorem pair_log_cutoff_le {c L : ℝ} (hc : 0 < c) (hu : c ≤ 0.2700613)
-    (hL : (10 : ℝ) ^ 18 ≤ L) :
-    Real.log (c * L ^ 2) + 219 / 200 ≤ 82.7 * √(L / (10 : ℝ) ^ 18) := by
+    (hL : (10 : ℝ) ^ 18 ≤ L) : Real.log (c * L ^ 2) + 219 / 200 ≤ 82.7 * √(L / (10 : ℝ) ^ 18) := by
   let L₀ : ℝ := 10 ^ 18
   have hLp : 0 < L₀ := by norm_num only [L₀]
   have hL' : L₀ ≤ L := hL
@@ -115,22 +116,23 @@ private theorem pair_log_cutoff_le {c L : ℝ} (hc : 0 < c) (hu : c ≤ 0.270061
 twice the error divided by the height is bounded by a fixed rational.
 The logarithm grows at most like the square root of the height ratio. -/
 theorem pair_kernel_error_le {c L : ℝ} (hc : 1 / 4 ≤ c) (hu : c ≤ 0.2700613)
-    (hL : (10 : ℝ) ^ 18 ≤ L) :
-    2 * pairKernelError c L ≤ (2114587 / 628000000000 : ℝ) * L := by
+    (hL : (10 : ℝ) ^ 18 ≤ L) : 2 * pairKernelError c L ≤ (2114587 / 628000000000 : ℝ) * L := by
   have hp : 0 < L := (by norm_num only : (0 : ℝ) < 10 ^ 18).trans_le hL
   have hcp : 0 < c := (by norm_num only : (0 : ℝ) < 1 / 4).trans_le hc
   have hX : 1 ≤ c * L ^ 2 := by
     have hL2 : (2 : ℝ) ≤ L := (by norm_num only : (2 : ℝ) ≤ 10 ^ 18).trans hL
     have hpow := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 2) hL2 2
-    exact (by norm_num only : (1 : ℝ) ≤ (1 / 4) * 2 ^ 2).trans
-      (mul_le_mul hc hpow (by norm_num only) hcp.le)
+    exact
+      (by norm_num only : (1 : ℝ) ≤ (1 / 4) * 2 ^ 2).trans
+        (mul_le_mul hc hpow (by norm_num only) hcp.le)
   have hs : 0 ≤ Real.log (c * L ^ 2) + 219 / 200 :=
     add_nonneg (Real.log_nonneg hX) (by norm_num only)
   have hsq := pow_le_pow_left₀ hs (pair_log_cutoff_le hcp hu hL) 2
   rw [mul_pow, Real.sq_sqrt (div_nonneg hp.le (by norm_num only))] at hsq
   have hπ : (0 : ℝ) < 8 * Real.pi := mul_pos (by norm_num only) Real.pi_pos
-  have hterm : (6000000000 : ℝ) * (Real.log (c * L ^ 2) + 219 / 200) ^ 2 /
-      (8 * Real.pi) ≤ 6000000000 * ((82.7 : ℝ) ^ 2 * (L / 10 ^ 18)) / (8 * 3.14) :=
+  have hterm :
+    (6000000000 : ℝ) * (Real.log (c * L ^ 2) + 219 / 200) ^ 2 / (8 * Real.pi) ≤
+      6000000000 * ((82.7 : ℝ) ^ 2 * (L / 10 ^ 18)) / (8 * 3.14) :=
     (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq (by norm_num only)) hπ.le).trans
       (div_le_div_of_nonneg_left
         (mul_nonneg (by norm_num only)
@@ -147,13 +149,13 @@ theorem pair_kernel_error_le {c L : ℝ} (hc : 1 / 4 ≤ c) (hu : c ≤ 0.270061
 /-- Convert the combined analytic single-pair estimate of Appendix C
 into a strict cofactor bound. The analytic inequality is the input;
 the quotient, normalization and uniform error bound are proved here. -/
-theorem pair_cofactor_of_estimate {n p q r : ℕ} (hn : n = p * q * r)
-    (hp : 1 < p) (hpq : p < q) (hqr : q < r) (hr : r.Prime)
-    (hdiv : r - 1 ∣ n - 1) {c η : ℝ} (hc : 1 / 4 ≤ c) (hu : c ≤ 0.2700613)
-    (hL : (10 : ℝ) ^ 18 ≤ Real.log n)
+theorem pair_cofactor_of_estimate {n p q r : ℕ} (hn : n = p * q * r) (hp : 1 < p) (hpq : p < q)
+    (hqr : q < r) (hr : r.Prime) (hdiv : r - 1 ∣ n - 1) {c η : ℝ} (hc : 1 / 4 ≤ c)
+    (hu : c ≤ 0.2700613) (hL : (10 : ℝ) ^ 18 ≤ Real.log n)
     (hη : 1 + η + 2114587 / 628000000000 < 2 * 1.146099189168735 * √c)
-    (hPair : (pairKernelMass : ℝ) * pairKernelConstant * √(c * (Real.log n) ^ 2) ≤
-      (pairKernelMass : ℝ) * Real.log ((p : ℝ) * q) + pairKernelError c (Real.log n)) :
+    (hPair :
+      (pairKernelMass : ℝ) * pairKernelConstant * √(c * (Real.log n) ^ 2) ≤
+        (pairKernelMass : ℝ) * Real.log ((p : ℝ) * q) + pairKernelError c (Real.log n)) :
     (n : ℝ) ^ η < (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
   let L := Real.log (n : ℝ)
   let k := (p * q - 1) / (r - 1)
@@ -174,25 +176,28 @@ theorem pair_cofactor_of_estimate {n p q r : ℕ} (hn : n = p * q * r)
   have hDN : D * L ≤ N * (D * L) := by
     simpa only [one_mul] using mul_le_mul_of_nonneg_right hN.le (mul_nonneg hD hLp.le)
   have hS : √(c * L ^ 2) = √c * L := by rw [Real.sqrt_mul hc0, Real.sqrt_sq hLp.le]
-  change N * pairKernelConstant * √(c * L ^ 2) ≤ N * Real.log (p * q : ℝ) +
-    pairKernelError c L at hPair
+  change
+    N * pairKernelConstant * √(c * L ^ 2) ≤ N * Real.log (p * q : ℝ) + pairKernelError c L at hPair
   rw [hS] at hPair
   have hlogN := mul_lt_mul_of_pos_left hlog hNp
-  have hnorm : N * (2 * pairKernelConstant * √c * L) <
-      N * (L + Real.log (k : ℝ) + D * L) := by
+  have hnorm : N * (2 * pairKernelConstant * √c * L) < N * (L + Real.log (k : ℝ) + D * L) := by
     linarith only [hPair, hlogN, hE.trans hDN]
   have hbound := (mul_lt_mul_iff_of_pos_left hNp).mp hnorm
   have hcoeff : 1 + η + D < 2 * pairKernelConstant * √c :=
-    hη.trans_le (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left pair_kernel_constant_lower.le (by norm_num only))
-      (Real.sqrt_nonneg _))
+    hη.trans_le
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left pair_kernel_constant_lower.le (by norm_num only))
+        (Real.sqrt_nonneg _))
   have hηL : Real.log (n : ℝ) * η < Real.log (k : ℝ) := by
     change L * η < _
     linarith only [mul_lt_mul_of_pos_right hcoeff hLp, hbound]
   have hnpos : 0 < (n : ℝ) := by
     rw [hn']
-    exact mul_pos (mul_pos (Nat.cast_pos.mpr (zero_lt_one.trans hp))
-      (Nat.cast_pos.mpr (zero_lt_one.trans (hp.trans hpq)))) (Nat.cast_pos.mpr hr.pos)
+    exact
+      mul_pos
+        (mul_pos (Nat.cast_pos.mpr (zero_lt_one.trans hp))
+          (Nat.cast_pos.mpr (zero_lt_one.trans (hp.trans hpq))))
+        (Nat.cast_pos.mpr hr.pos)
   have hkpos : 0 < (k : ℝ) := Nat.cast_pos.mpr (zero_lt_one.trans hk)
   change (n : ℝ) ^ η < (k : ℝ)
   rw [Real.rpow_def_of_pos hnpos, ← Real.exp_log hkpos]
@@ -200,18 +205,22 @@ theorem pair_cofactor_of_estimate {n p q r : ℕ} (hn : n = p * q * r)
 
 /-- The four coefficient and cofactor-exponent pairs in Appendix C,
 listed in the order of the paper. -/
-@[expose] def pairCounterexampleCutoff (i : Fin 4) : ℚ × ℚ :=
-  (#[(0.25, 0.1460958), (0.27, 0.1910578), (0.27004, 0.1911460),
-    (0.2700612, 0.1911928)] : Array (ℚ × ℚ))[i.val]?.getD (0, 0)
+@[expose]
+def pairCounterexampleCutoff (i : Fin 4) : ℚ × ℚ :=
+  (#[(0.25, 0.1460958), (0.27, 0.1910578), (0.27004, 0.1911460), (0.2700612, 0.1911928)] :
+          Array (ℚ × ℚ))[i.val]?.getD
+    (0, 0)
 
 private def pairSqrtFloor (i : Fin 4) : ℚ :=
   (#[1 / 2, 0.519615242270, 0.519653730863, 0.519674128661] : Array ℚ)[i.val]?.getD 0
 
-private theorem pair_cutoff_checked : ∀ i : Fin 4,
-    1 / 4 ≤ (pairCounterexampleCutoff i).1 ∧ (pairCounterexampleCutoff i).1 ≤ 0.2700613 ∧
-      (pairSqrtFloor i) ^ 2 ≤ (pairCounterexampleCutoff i).1 ∧
-      1 + (pairCounterexampleCutoff i).2 + 2114587 / 628000000000 <
-        2 * 1.146099189168735 * pairSqrtFloor i := by
+private theorem pair_cutoff_checked :
+    ∀ i : Fin 4,
+      1 / 4 ≤ (pairCounterexampleCutoff i).1 ∧
+        (pairCounterexampleCutoff i).1 ≤ 0.2700613 ∧
+        (pairSqrtFloor i) ^ 2 ≤ (pairCounterexampleCutoff i).1 ∧
+        1 + (pairCounterexampleCutoff i).2 + 2114587 / 628000000000 <
+          2 * 1.146099189168735 * pairSqrtFloor i := by
   decide +kernel
 
 /-- All published coefficients are at least one quarter, so the analytic
@@ -224,14 +233,14 @@ theorem pair_cutoff_ge_quarter (i : Fin 4) :
 /-- Each published cofactor exponent follows from the combined analytic
 single-pair estimate at its corresponding cutoff. The four arithmetic
 comparisons and the uniform height bound are part of the proof. -/
-theorem pair_cofactor_cutoff {n p q r : ℕ} (hn : n = p * q * r) (hp : 1 < p)
-    (hpq : p < q) (hqr : q < r) (hr : r.Prime) (hdiv : r - 1 ∣ n - 1)
-    (hL : (10 : ℝ) ^ 18 ≤ Real.log n) (i : Fin 4)
-    (hPair : let c := ((pairCounterexampleCutoff i).1 : ℝ)
+theorem pair_cofactor_cutoff {n p q r : ℕ} (hn : n = p * q * r) (hp : 1 < p) (hpq : p < q)
+    (hqr : q < r) (hr : r.Prime) (hdiv : r - 1 ∣ n - 1) (hL : (10 : ℝ) ^ 18 ≤ Real.log n)
+    (i : Fin 4)
+    (hPair :
+      let c := ((pairCounterexampleCutoff i).1 : ℝ)
       (pairKernelMass : ℝ) * pairKernelConstant * √(c * (Real.log n) ^ 2) ≤
         (pairKernelMass : ℝ) * Real.log ((p : ℝ) * q) + pairKernelError c (Real.log n)) :
-    (n : ℝ) ^ ((pairCounterexampleCutoff i).2 : ℝ) <
-      (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
+    (n : ℝ) ^ ((pairCounterexampleCutoff i).2 : ℝ) < (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
   obtain ⟨_, hu, hs, he⟩ := pair_cutoff_checked i
   have hu' : ((pairCounterexampleCutoff i).1 : ℝ) ≤ 0.2700613 := by
     simpa only [Rat.cast_ofScientific] using (Rat.cast_le (K := ℝ)).mpr hu

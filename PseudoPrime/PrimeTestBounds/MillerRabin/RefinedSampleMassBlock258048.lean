@@ -63,8 +63,7 @@ private def sampleEdge286720 : Analysis.IntegerInterval :=
 
 /-- The candidate outward interval for the suffix starting at index 289279. -/
 private def sampleEdge289279 : Analysis.IntegerInterval :=
-  ⟨0,
-    0⟩
+  ⟨0, 0⟩
 
 -- Unfold the bounded local Horner computation and its digits.
 set_option maxRecDepth 32768 in

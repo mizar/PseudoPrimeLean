@@ -13,6 +13,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 /-! # Check a consecutive partition of the boundary convolution -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- One interval in a boundary convolution partition. Each factor is
@@ -30,21 +31,24 @@ of the resulting consecutive interval. An invalid segment gives no result. -/
 def boundaryPartitionCheck (k start : ℕ) : List BoundarySegment → Option (ℕ × ℤ)
   | [] => some (0, 0)
   | row :: rest =>
-    if start + row.width ≤ k + 1 ∧ k + 1 ≤ 66560 ∧
-      refinedCubicPieceIndex (start + 1) = row.left ∧
-      refinedCubicPieceIndex (start + row.width) = row.left ∧
-      refinedCubicPieceIndex (k + 2 - (start + row.width)) = row.right ∧
-      refinedCubicPieceIndex (k - start + 1) = row.right then
+    if
+        start + row.width ≤ k + 1 ∧
+          k + 1 ≤ 66560 ∧
+          refinedCubicPieceIndex (start + 1) = row.left ∧
+          refinedCubicPieceIndex (start + row.width) = row.left ∧
+          refinedCubicPieceIndex (k + 2 - (start + row.width)) = row.right ∧
+          refinedCubicPieceIndex (k - start + 1) = row.right then
       (boundaryPartitionCheck k (start + row.width) rest).map fun (len, total) ↦
         (row.width + len, boundaryPieceBlock k start row.width row.left row.right + total)
     else none
 
 /-- A successful partition check certifies the exact signed convolution
 sum over the consecutive interval of the returned length. -/
-theorem boundary_partition_check_eq {k start len : ℕ} {total : ℤ}
-    {rows : List BoundarySegment} (h : boundaryPartitionCheck k start rows = some (len, total)) :
-    (∑ i ∈ Finset.range len, refinedSplineSample (start + i + 1) *
-      refinedSplineSample (k - (start + i) + 1)) = total := by
+theorem boundary_partition_check_eq {k start len : ℕ} {total : ℤ} {rows : List BoundarySegment}
+    (h : boundaryPartitionCheck k start rows = some (len, total)) :
+    (∑ i ∈ Finset.range len,
+        refinedSplineSample (start + i + 1) * refinedSplineSample (k - (start + i) + 1)) =
+      total := by
   induction rows generalizing start len total with
   | nil =>
     simp only [boundaryPartitionCheck, Option.some.injEq, Prod.mk.injEq] at h

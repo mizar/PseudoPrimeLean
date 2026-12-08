@@ -28,6 +28,7 @@ structure ReducedGaussianProfile where
   upper : (10 / 21) * C ≤ (289 / 625) ^ 2
   fourth : 0 < v ∧ v ^ 2 ≤ T
   margin : 90 < ((21943 / 10000) * gamma - 161 / 200 - (70 * (17 / 25)) / v) * T
+
 /-- The first Gaussian certificate matches coefficient `39 / 100` at scale
 `2 * 10 ^ 8`; its rational fields certify the three-factor comparison budget. -/
 noncomputable def reducedGaussian039 : ReducedGaussianProfile where

@@ -310,13 +310,18 @@ the normalized completed zero sums obey the width-two Gram prefix bound.
 The conductor cap is taken on the line of real part five halves. -/
 theorem dirichlet_critical_prefix_energy {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hq : 2 ≤ q) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ)
-    (S : Finset ℂ) (b : ℂ → ℂ) {C : ℝ} (hC₀ : 1 ≤ C)
-    (hC : ∀ ρ ∈ S, AnalyticNumberTheory.General.analyticConductor q (ofDirichletCharacter χ).shift
-      (((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I) ≤ C) (t : ℝ) :
+    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) (S : Finset ℂ) (b : ℂ → ℂ) {C : ℝ}
+    (hC₀ : 1 ≤ C)
+    (hC :
+      ∀ ρ ∈ S,
+        AnalyticNumberTheory.General.analyticConductor q (ofDirichletCharacter χ).shift
+            (((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I) ≤
+          C)
+    (t : ℝ) :
     let F := (ofDirichletCharacter χ).completed
-    let B := Real.log C + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
-      2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
+    let B :=
+      Real.log C + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
+        2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
     PseudoPrime.Analysis.ExponentialMeanSquare.energy
         (PseudoPrime.Analysis.ExponentialMeanSquare.exponentialSum S Complex.im
           (PseudoPrime.Analysis.ExponentialMeanSquare.heightCoefficients Complex.im
@@ -327,34 +332,38 @@ theorem dirichlet_critical_prefix_energy {q : ℕ} [NeZero q] (χ : DirichletCha
     AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp
       (inv_ne_one.mpr hne) ((ofDirichletCharacter_completed_eq_zero_iff χ ρ).mp hz)
   have hR₀ : 0 ≤ B := by
-    exact add_nonneg (add_nonneg (Real.log_nonneg hC₀)
-      (tsum_nonneg fun _ ↦ div_nonneg (by norm_num only) (sq_nonneg _)))
-      (mul_nonneg zero_le_two (tsum_nonneg fun n ↦
-        div_nonneg (Real.log_natCast_nonneg n) (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
+    exact
+      add_nonneg
+        (add_nonneg (Real.log_nonneg hC₀)
+          (tsum_nonneg fun _ ↦ div_nonneg (by norm_num only) (sq_nonneg _)))
+        (mul_nonneg zero_le_two
+          (tsum_nonneg fun n ↦
+            div_nonneg (Real.log_natCast_nonneg n) (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
   have hε := AnalyticNumberTheory.DirichletLFunction.rootNumber_ne_zero_of_primitive hp
-  have hright (s : ℂ) (hs : 1 < s.re) : F s ≠ 0 := fun hz ↦ by
-    linarith only [hs, hcrit s hz]
+  have hright (s : ℂ) (hs : 1 < s.re) : F s ≠ 0 := fun hz ↦ by linarith only [hs, hcrit s hz]
   have h0 : F 0 ≠ 0 := fun hz ↦ by
     have h := hcrit 0 hz
     norm_num only [Complex.zero_re] at h
   have hB : 0 ≤ B / 2 := div_nonneg hR₀ zero_le_two
-  have hfinal := AnalyticNumberTheory.General.critical_zero_prefix_energy_le hε
-    (ofDirichletCharacter_functionalEquation χ hp) hright
-    (ofDirichletCharacter_differentiable χ hne) h0
-    (ofDirichletCharacter_hasOrderAtMostOne χ hq hp hne) hcrit S b hB
+  have hfinal :=
+    AnalyticNumberTheory.General.critical_zero_prefix_energy_le hε
+      (ofDirichletCharacter_functionalEquation χ hp) hright
+      (ofDirichletCharacter_differentiable χ hne) h0
+      (ofDirichletCharacter_hasOrderAtMostOne χ hq hp hne) hcrit S b hB
   rw [show B = 2 * (B / 2) by ring]
   refine hfinal (fun ρ hρ ↦ ?_) t
   let s : ℂ := ((5 / 2 : ℝ) : ℂ) + ρ.im * Complex.I
   let κ : Fin 1 → ℂ := fun _ ↦ if χ (-1) = 1 then 0 else 1
-  let P := fun z : ℂ ↦ (q : ℂ) ^ (z / 2) *
-    AnalyticNumberTheory.General.archimedeanGammaFactor κ z * χ.LFunction z
+  let P := fun z : ℂ ↦
+    (q : ℂ) ^ (z / 2) * AnalyticNumberTheory.General.archimedeanGammaFactor κ z * χ.LFunction z
   have hs : s.re = 5 / 2 := by
     norm_num only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
       Complex.I_re, Complex.I_im, mul_zero, sub_zero, add_zero]
   have hs₁ : 1 < s.re := by linarith only [hs]
   have he : F =ᶠ[nhds s] P := by
     filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
-      (zero_lt_one.trans hs₁)] with z hz
+        (zero_lt_one.trans hs₁)] with
+      z hz
     have heq := dirichlet_completed_gamma_product χ hz
     change F z = _ at heq
     rw [heq]
@@ -369,25 +378,22 @@ theorem dirichlet_critical_prefix_energy {q : ℕ} [NeZero q] (χ : DirichletCha
     change -1 < (if χ (-1) = 1 then (0 : ℂ) else 1).re
     split_ifs <;> norm_num only [Complex.zero_re, Complex.one_re]
   have ha (n : ℕ) :
-      ‖AnalyticNumberTheory.DirichletLFunction.twistedMangoldtCoefficient χ n‖ ≤
-        Real.log n := by
+    ‖AnalyticNumberTheory.DirichletLFunction.twistedMangoldtCoefficient χ n‖ ≤ Real.log n := by
     rw [AnalyticNumberTheory.DirichletLFunction.twistedMangoldtCoefficient, norm_mul,
       Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
-    exact (mul_le_mul_of_nonneg_right (χ.norm_le_one n)
-      ArithmeticFunction.vonMangoldt_nonneg).trans
+    exact
+      (mul_le_mul_of_nonneg_right (χ.norm_le_one n) ArithmeticFunction.vonMangoldt_nonneg).trans
         (by simpa only [one_mul] using (ArithmeticFunction.vonMangoldt_le_log (n := n)))
-  have hL : (logDeriv χ.LFunction s).re ≤
-      ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ) := by
+  have hL : (logDeriv χ.LFunction s).re ≤ ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ) := by
     refine (Complex.re_le_norm _).trans ?_
     rw [AnalyticNumberTheory.DirichletLFunction.L_logDeriv_eq_neg_mangoldtSeries χ hs₁, norm_neg]
     simpa only [hs] using AnalyticNumberTheory.General.norm_series_le_log_coeff ha hs₁
-  have h := AnalyticNumberTheory.General.re_logDeriv_le_critical_of_arithmetic
-    ((by decide : 1 ≤ 2).trans hq) 0 κ hκ (F := P)
-    (fun z _ _ ↦ by simp only [P, zpow_zero, one_mul]) hs
-    (χ.LFunction_ne_zero_of_one_le_re (Or.inl hne) hs₁.le)
-    (χ.differentiableAt_LFunction s (Or.inr hne))
-    hL
-    (hC ρ hρ)
+  have h :=
+    AnalyticNumberTheory.General.re_logDeriv_le_critical_of_arithmetic
+      ((by decide : 1 ≤ 2).trans hq) 0 κ hκ (F := P)
+      (fun z _ _ ↦ by simp only [P, zpow_zero, one_mul]) hs
+      (χ.LFunction_ne_zero_of_one_le_re (Or.inl hne) hs₁.le)
+      (χ.differentiableAt_LFunction s (Or.inr hne)) hL (hC ρ hρ)
   dsimp only [B]
   norm_num only [Int.cast_zero, abs_zero, mul_zero, zero_add, Nat.cast_one, one_mul] at h
   linarith only [h]
@@ -396,20 +402,21 @@ theorem dirichlet_critical_prefix_energy {q : ℕ} [NeZero q] (χ : DirichletCha
 Dirichlet conductor cap can be taken to be `q * (H + 13/2)`. -/
 theorem dirichlet_critical_energy_at_height {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hq : 2 ≤ q) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ)
-    (S : Finset ℂ) (b : ℂ → ℂ) {H : ℝ} (hH : 0 ≤ H)
-    (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) (t : ℝ) :
+    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) (S : Finset ℂ) (b : ℂ → ℂ) {H : ℝ}
+    (hH : 0 ≤ H) (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) (t : ℝ) :
     let F := (ofDirichletCharacter χ).completed
-    let B := Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
-      2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
+    let B :=
+      Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
+        2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
     PseudoPrime.Analysis.ExponentialMeanSquare.energy
         (PseudoPrime.Analysis.ExponentialMeanSquare.exponentialSum S Complex.im
           (PseudoPrime.Analysis.ExponentialMeanSquare.heightCoefficients Complex.im
             (fun ρ ↦ ((analyticOrderNatAt F ρ : ℝ) : ℂ) * b ρ) t)) ≤
       B * ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖b ρ‖ ^ 2 := by
   have hq₀ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq)
-  refine dirichlet_critical_prefix_energy χ hq hp hne hRH S b
-    (one_le_mul_of_one_le_of_one_le hq₀ (by linarith only [hH])) ?_ t
+  refine
+    dirichlet_critical_prefix_energy χ hq hp hne hRH S b
+      (one_le_mul_of_one_le_of_one_le hq₀ (by linarith only [hH])) ?_ t
   intro ρ hρ
   unfold AnalyticNumberTheory.General.analyticConductor
   let κ : Fin 1 → ℂ := fun _ ↦ if χ (-1) = 1 then 0 else 1
@@ -427,8 +434,8 @@ theorem dirichlet_critical_energy_at_height {q : ℕ} [NeZero q] (χ : Dirichlet
 
 /-- The normalizing conductor and parity factors do not change the
 zero multiplicities of a nonprincipal completed Dirichlet L-function. -/
-theorem dirichlet_normalized_order_eq {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hne : χ ≠ 1) (z : ℂ) :
+theorem dirichlet_normalized_order_eq {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1)
+    (z : ℂ) :
     analyticOrderNatAt (ofDirichletCharacter χ).completed z =
       analyticOrderNatAt χ.completedLFunction z := by
   let e : ℂ := if χ (-1) = 1 then 1 else ↑(Real.sqrt Real.pi)
@@ -441,13 +448,13 @@ theorem dirichlet_normalized_order_eq {q : ℕ} [NeZero q] (χ : DirichletCharac
   let f := fun w : ℂ ↦ (q : ℂ) ^ (w / 2) * e
   have hfa : AnalyticAt ℂ f z :=
     (analyticAt_const.cpow (analyticAt_id.div_const (c := (2 : ℂ)))
-      (Complex.ofReal_mem_slitPlane.mpr hq)).mul analyticAt_const
+          (Complex.ofReal_mem_slitPlane.mpr hq)).mul
+      analyticAt_const
   have hfn : f z ≠ 0 :=
     mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (NeZero.ne q)))) he
   change (analyticOrderAt (fun w ↦ f w * χ.completedLFunction w) z).toNat = _
   have hχ := (DirichletCharacter.differentiable_completedLFunction hne).analyticAt z
-  rw [analyticOrderAt_fun_mul hfa hχ,
-    analyticOrderAt_eq_zero.mpr (Or.inr hfn), zero_add]
+  rw [analyticOrderAt_fun_mul hfa hχ, analyticOrderAt_eq_zero.mpr (Or.inr hfn), zero_add]
   rfl
 
 /-- Center the frequencies at a chosen ordinate before the Sobolev step.
@@ -455,21 +462,21 @@ The point bound spends the bandwidth, while the analytic conductor still uses
 the absolute height. Gram energy is unchanged by a common frequency shift. -/
 theorem dirichlet_critical_centered_sum_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hq : 2 ≤ q) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ)
-    (S : Finset ℂ) (b : ℂ → ℂ) {H : ℝ} (hH : 0 ≤ H)
-    (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) {c W : ℝ} (hW : 0 ≤ W)
+    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) (S : Finset ℂ) (b : ℂ → ℂ) {H : ℝ}
+    (hH : 0 ≤ H) (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) {c W : ℝ} (hW : 0 ≤ W)
     (hband : ∀ ρ ∈ S, |ρ.im - c| ≤ W) :
-    let B := Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
-      2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
+    let B :=
+      Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
+        2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
     let m := fun ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
     ‖∑ ρ ∈ S, (m ρ : ℂ) * b ρ‖ ^ 2 ≤ (1 + W) * (B * ∑ ρ ∈ S, m ρ * ‖b ρ‖ ^ 2) := by
   intro B m
   let a := fun ρ ↦ (m ρ : ℂ) * b ρ
   let A := B * ∑ ρ ∈ S, m ρ * ‖b ρ‖ ^ 2
   have henergy (v : ℂ → ℂ) :
-      Analysis.ExponentialMeanSquare.energy
+    Analysis.ExponentialMeanSquare.energy
         (Analysis.ExponentialMeanSquare.exponentialSum S Complex.im (fun ρ ↦ (m ρ : ℂ) * v ρ)) ≤
-          B * ∑ ρ ∈ S, m ρ * ‖v ρ‖ ^ 2 := by
+      B * ∑ ρ ∈ S, m ρ * ‖v ρ‖ ^ 2 := by
     have h := dirichlet_critical_energy_at_height χ hq hp hne hRH S v hH hheight H
     dsimp only at h
     simp only [dirichlet_normalized_order_eq χ hne] at h
@@ -482,21 +489,26 @@ theorem dirichlet_critical_centered_sum_le {q : ℕ} [NeZero q] (χ : DirichletC
       ite_eq_left ((le_abs_self _).trans (hheight ρ hρ))]
   let γ := fun ρ : ℂ ↦ ρ.im - c
   have hshift (v : ℂ → ℂ) :
-      Analysis.ExponentialMeanSquare.energy (Analysis.ExponentialMeanSquare.exponentialSum S γ v) =
-        Analysis.ExponentialMeanSquare.energy
-          (Analysis.ExponentialMeanSquare.exponentialSum S Complex.im v) := by
+    Analysis.ExponentialMeanSquare.energy (Analysis.ExponentialMeanSquare.exponentialSum S γ v) =
+      Analysis.ExponentialMeanSquare.energy
+        (Analysis.ExponentialMeanSquare.exponentialSum S Complex.im v) := by
     simp only [Analysis.ExponentialMeanSquare.energy_exponentialSum, γ, sub_sub_sub_cancel_right]
   have hE := (hshift a).le.trans (henergy b)
   have hA : 0 ≤ A := (Analysis.ExponentialMeanSquare.energy_nonneg _).trans hE
   have hD := henergy (fun ρ ↦ Complex.I * ((ρ.im - c : ℝ) : ℂ) * b ρ)
   have hB : 0 ≤ B := by
-    apply add_nonneg (add_nonneg (Real.log_nonneg _) (tsum_nonneg fun _ ↦
-      div_nonneg (by norm_num only) (sq_nonneg _)))
-      (mul_nonneg zero_le_two (tsum_nonneg fun _ ↦
-        div_nonneg (Real.log_natCast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
-    exact one_le_mul_of_one_le_of_one_le
-      (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq)) (by linarith only [hH])
-  have hsum : (∑ ρ ∈ S, m ρ * ‖Complex.I * ((ρ.im - c : ℝ) : ℂ) * b ρ‖ ^ 2) ≤
+    apply
+      add_nonneg
+        (add_nonneg (Real.log_nonneg _)
+          (tsum_nonneg fun _ ↦ div_nonneg (by norm_num only) (sq_nonneg _)))
+        (mul_nonneg zero_le_two
+          (tsum_nonneg fun _ ↦
+            div_nonneg (Real.log_natCast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
+    exact
+      one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq))
+        (by linarith only [hH])
+  have hsum :
+    (∑ ρ ∈ S, m ρ * ‖Complex.I * ((ρ.im - c : ℝ) : ℂ) * b ρ‖ ^ 2) ≤
       W ^ 2 * ∑ ρ ∈ S, m ρ * ‖b ρ‖ ^ 2 := by
     rw [Finset.mul_sum]
     apply Finset.sum_le_sum
@@ -504,17 +516,24 @@ theorem dirichlet_critical_centered_sum_le {q : ℕ} [NeZero q] (χ : DirichletC
     simp only [norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs, one_mul, mul_pow]
     calc
       _ = |ρ.im - c| ^ 2 * (m ρ * ‖b ρ‖ ^ 2) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hband ρ hρ) 2)
-        (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _))
-  have hD' : Analysis.ExponentialMeanSquare.energy
-      (Analysis.ExponentialMeanSquare.exponentialSum S γ
-        (fun ρ ↦ Complex.I * ((ρ.im - c : ℝ) : ℂ) * a ρ)) ≤ W ^ 2 * A := by
+      _ ≤ _ :=
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hband ρ hρ) 2)
+          (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _))
+  have hD' :
+    Analysis.ExponentialMeanSquare.energy
+        (Analysis.ExponentialMeanSquare.exponentialSum S γ
+          (fun ρ ↦ Complex.I * ((ρ.im - c : ℝ) : ℂ) * a ρ)) ≤
+      W ^ 2 * A := by
     rw [hshift]
     simp only [a, mul_left_comm (Complex.I * _)]
-    exact hD.trans ((mul_le_mul_of_nonneg_left hsum hB).trans_eq (by dsimp only [A]; ring))
-  have h := Analysis.ExponentialMeanSquare.exponentialSum_point_le_of_energy S γ a
-    (A := A / 4) (div_nonneg hA (by norm_num only)) hW
-    (hE.trans_eq (by ring)) (hD'.trans_eq (by ring))
+    exact
+      hD.trans
+        ((mul_le_mul_of_nonneg_left hsum hB).trans_eq
+          (by
+            dsimp only [A]; ring))
+  have h :=
+    Analysis.ExponentialMeanSquare.exponentialSum_point_le_of_energy S γ a (A := A / 4)
+      (div_nonneg hA (by norm_num only)) hW (hE.trans_eq (by ring)) (hD'.trans_eq (by ring))
   simpa only [Analysis.ExponentialMeanSquare.exponentialSum, Complex.ofReal_zero, mul_zero,
     Complex.exp_zero, mul_one, a, show 4 * (1 + W) * (A / 4) = (1 + W) * A by ring] using h
 
@@ -522,13 +541,12 @@ theorem dirichlet_critical_centered_sum_le {q : ℕ} [NeZero q] (χ : DirichletC
 the explicit height budget bounds the squared norm of the sum at any
 chosen coefficient phases. A set consisting only of a height block spends
 the coefficient mass of that block. -/
-theorem dirichlet_critical_zero_sum_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hq : 2 ≤ q) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ)
-    (S : Finset ℂ) (b : ℂ → ℂ) {H : ℝ} (hH : 0 ≤ H)
-    (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) :
-    let B := Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
-      2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
+theorem dirichlet_critical_zero_sum_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hq : 2 ≤ q)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ)
+    (S : Finset ℂ) (b : ℂ → ℂ) {H : ℝ} (hH : 0 ≤ H) (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) :
+    let B :=
+      Real.log ((q : ℝ) * (H + 13 / 2)) + AnalyticNumberTheory.Gamma.digammaLogErrorBound +
+        2 * ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ)
     let m := fun ρ ↦ (analyticOrderNatAt χ.completedLFunction ρ : ℝ)
     ‖∑ ρ ∈ S, (m ρ : ℂ) * b ρ‖ ^ 2 ≤ (1 + H) * (B * ∑ ρ ∈ S, m ρ * ‖b ρ‖ ^ 2) :=
   dirichlet_critical_centered_sum_le χ hq hp hne hRH S b hH hheight (c := 0) hH

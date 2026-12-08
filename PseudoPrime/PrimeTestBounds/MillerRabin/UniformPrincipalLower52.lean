@@ -40,8 +40,7 @@ private def rows : List QuarterFineWeightRow :=
     ⟨52, 49, 0, 594, 595, 28993, 70000, 55061749, 13425⟩]
 
 /-- Check the logarithm, exponential, and square-root enclosures. -/
-private theorem rows_checked : rows.all QuarterFineWeightRow.check = true := by
-  decide +kernel
+private theorem rows_checked : rows.all QuarterFineWeightRow.check = true := by decide +kernel
 
 /-- The selected prime-power indices in the checked lower sum. -/
 private def indices : Finset ℕ :=
@@ -52,7 +51,8 @@ private def row (n : ℕ) : QuarterFineWeightRow :=
   (rows.find? (fun r ↦ r.b == n)).getD ⟨52, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The rational lower weight supplied by the selected row. -/
-private def weight (n : ℕ) : ℚ := ((row n).weight : ℚ) / 1000000
+private def weight (n : ℕ) : ℚ :=
+  ((row n).weight : ℚ) / 1000000
 
 /-- Each selected index uses a certified row at the correct cutoff. -/
 private theorem row_mem : ∀ n ∈ indices, row n ∈ rows ∧ (row n).b = n ∧ (row n).cut = 52 := by
@@ -74,11 +74,14 @@ private theorem lower_sum :
 /-- The finite principal sum at cutoff 52 is at least 1.689.
 The reduced rational lower weights leave positive slack in the cell budget. -/
 public theorem uniform_principal_lower52 :
-    (1689 / 1000 : ℝ) ≤ ∑ n ∈ Finset.Ioc 0 52,
-      (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 52 n).re := by
-  have hs := target028_principal_rows_lower (X := 52) (by norm_num only)
-    indices weight (by decide +kernel) (by norm_num only [Nat.floor_ofNat]; decide +kernel)
-    (fun n _ ↦ div_nonneg (Nat.cast_nonneg (row n).weight) (by norm_num only)) weight_sound
+    (1689 / 1000 : ℝ) ≤
+      ∑ n ∈ Finset.Ioc 0 52,
+        (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 52 n).re := by
+  have hs :=
+    target028_principal_rows_lower (X := 52) (by norm_num only) indices weight (by decide +kernel)
+      (by
+        norm_num only [Nat.floor_ofNat]; decide +kernel)
+      (fun n _ ↦ div_nonneg (Nat.cast_nonneg (row n).weight) (by norm_num only)) weight_sound
   have hr := (Rat.cast_le (K := ℝ)).mpr lower_sum
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hr ⊢
   simpa only [Nat.floor_ofNat] using hr.trans hs

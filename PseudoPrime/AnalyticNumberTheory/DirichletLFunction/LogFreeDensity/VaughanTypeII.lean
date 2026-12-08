@@ -22,23 +22,22 @@ private theorem ramanujan_at_one (n : ℕ) : ramanujanSum 1 n = 1 := by
 The coefficients are supported below `N` and the moduli in `Q` are at most `R`.
 Use the level sieve with one conductor per level and complementary modulus one. -/
 public theorem scaled_sieve (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) {R : ℕ} (hR : 0 < R)
-    (hQR : ∀ q ∈ Q, q ≤ R) (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.range N)
-    (a : ℕ → ℂ) :
-    (∑ q ∈ Q.attach, (q.val : ℝ) / (q.val.totient : ℝ) *
-      polyMeanSquare q.val (hQ q.val q.property) S a) ≤
-        (2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+    (hQR : ∀ q ∈ Q, q ≤ R) (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.range N) (a : ℕ → ℂ) :
+    (∑ q ∈ Q.attach,
+        (q.val : ℝ) / (q.val.totient : ℝ) * polyMeanSquare q.val (hQ q.val q.property) S a) ≤
+      (2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   let F (h : ℕ) : Finset ℕ := {h}
   have hmem (h q : ℕ) (hq : q ∈ F h) : q = h := Finset.mem_singleton.mp hq
-  have h := ramanujanLevels_sieve Q hQ F (fun _ _ ↦ 1)
-    (fun h _ q hq ↦ (hmem h q hq).symm ▸ dvd_refl q)
-    (fun h _ q hq ↦ (Nat.mul_one q).trans (hmem h q hq))
-    (fun h hh q hq ↦ (hmem h q hq).symm ▸ hQ h hh) (fun _ _ _ _ ↦ Nat.zero_lt_one)
-    (fun _ _ q _ ↦ Nat.coprime_one_right q) R hR hQR N S hS a
+  have h :=
+    ramanujanLevels_sieve Q hQ F (fun _ _ ↦ 1) (fun h _ q hq ↦ (hmem h q hq).symm ▸ dvd_refl q)
+      (fun h _ q hq ↦ (Nat.mul_one q).trans (hmem h q hq))
+      (fun h hh q hq ↦ (hmem h q hq).symm ▸ hQ h hh) (fun _ _ _ _ ↦ Nat.zero_lt_one)
+      (fun _ _ q _ ↦ Nat.coprime_one_right q) R hR hQR N S hS a
   refine (le_of_eq ?_).trans h
   symm
   apply Finset.sum_congr rfl
   intro t _
-  let s : {q // q ∈ F t.val} := ⟨t.val, Finset.mem_singleton_self _⟩
+  let s : { q // q ∈ F t.val } := ⟨t.val, Finset.mem_singleton_self _⟩
   refine (Finset.sum_eq_single s ?_ ?_).trans ?_
   · intro i _ hi
     exact (hi (Subtype.ext (hmem t.val i.val i.property))).elim
@@ -50,50 +49,53 @@ public theorem scaled_sieve (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) {R : ℕ}
 over a rectangle. Cauchy–Schwarz separates the factors, and the weighted
 large sieve bounds each factor by its coefficient energy. -/
 public theorem rect_mean_sq (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) {R : ℕ} (hR : 0 < R)
-    (hQR : ∀ q ∈ Q, q ≤ R) (N M : ℕ) (S T : Finset ℕ)
-    (hS : S ⊆ Finset.range N) (hT : T ⊆ Finset.range M) (a b : ℕ → ℂ) :
-    (∑ q ∈ Q, (q : ℝ) / (q.totient : ℝ) *
-      ∑ χ ∈ primitiveCharacters q,
-        ‖(∑ n ∈ S, a n * χ n) * (∑ m ∈ T, b m * χ m)‖) ^ 2 ≤
+    (hQR : ∀ q ∈ Q, q ≤ R) (N M : ℕ) (S T : Finset ℕ) (hS : S ⊆ Finset.range N)
+    (hT : T ⊆ Finset.range M) (a b : ℕ → ℂ) :
+    (∑ q ∈ Q,
+          (q : ℝ) / (q.totient : ℝ) *
+            ∑ χ ∈ primitiveCharacters q, ‖(∑ n ∈ S, a n * χ n) * (∑ m ∈ T, b m * χ m)‖) ^
+        2 ≤
       ((2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2) *
         ((2 * (M : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2) := by
   classical
   let P := Q.attach.sigma (fun q ↦ primitiveCharacters q.val)
-  let w (p : Σ q : {q // q ∈ Q}, DirichletCharacter ℂ q.val) :=
+  let w (p : Σ q : { q // q ∈ Q }, DirichletCharacter ℂ q.val) :=
     (p.1.val : ℝ) / (p.1.val.totient : ℝ)
-  let A (p : Σ q : {q // q ∈ Q}, DirichletCharacter ℂ q.val) :=
-    ∑ n ∈ S, a n * p.2 n
-  let B (p : Σ q : {q // q ∈ Q}, DirichletCharacter ℂ q.val) :=
-    ∑ m ∈ T, b m * p.2 m
+  let A (p : Σ q : { q // q ∈ Q }, DirichletCharacter ℂ q.val) := ∑ n ∈ S, a n * p.2 n
+  let B (p : Σ q : { q // q ∈ Q }, DirichletCharacter ℂ q.val) := ∑ m ∈ T, b m * p.2 m
   have hw p : 0 ≤ w p := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-  have hh := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul P
-    (r := fun p ↦ w p * ‖A p * B p‖)
-    (f := fun p ↦ w p * Complex.normSq (A p))
-    (g := fun p ↦ w p * Complex.normSq (B p))
-    (fun p _ ↦ mul_nonneg (hw p) (Complex.normSq_nonneg _))
-    (fun p _ ↦ mul_nonneg (hw p) (Complex.normSq_nonneg _)) (fun p _ ↦ by
-      rw [norm_mul, Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq]
-      ring_nf
-      exact le_rfl)
+  have hh :=
+    Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul P (r := fun p ↦ w p * ‖A p * B p‖) (f := fun p ↦
+      w p * Complex.normSq (A p)) (g := fun p ↦ w p * Complex.normSq (B p))
+      (fun p _ ↦ mul_nonneg (hw p) (Complex.normSq_nonneg _))
+      (fun p _ ↦ mul_nonneg (hw p) (Complex.normSq_nonneg _))
+      (fun p _ ↦ by
+        rw [norm_mul, Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq]
+        ring_nf
+        exact le_rfl)
   simp only [P, Finset.sum_sigma, w, A, B, ← Finset.mul_sum] at hh
-  change _ ≤
-    (∑ q ∈ Q.attach, (q.val : ℝ) / (q.val.totient : ℝ) *
-      polyMeanSquare q.val (hQ q.val q.property) S a) *
-    (∑ q ∈ Q.attach, (q.val : ℝ) / (q.val.totient : ℝ) *
-      polyMeanSquare q.val (hQ q.val q.property) T b) at hh
+  change
+    _ ≤
+      (∑ q ∈ Q.attach,
+          (q.val : ℝ) / (q.val.totient : ℝ) * polyMeanSquare q.val (hQ q.val q.property) S a) *
+        (∑ q ∈ Q.attach,
+          (q.val : ℝ) / (q.val.totient : ℝ) * polyMeanSquare q.val (hQ q.val q.property) T b) at hh
   rw [← Finset.sum_attach Q]
-  exact hh.trans (mul_le_mul (scaled_sieve Q hQ hR hQR N S hS a)
-    (scaled_sieve Q hQ hR hQR M T hT b)
-    (Finset.sum_nonneg fun q _ ↦ mul_nonneg
-      (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-      (polyMeanSquare_nonneg (hQ q.val q.property) T b))
-    (mul_nonneg (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
-      (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)))
-      (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)))
+  exact
+    hh.trans
+      (mul_le_mul (scaled_sieve Q hQ hR hQR N S hS a) (scaled_sieve Q hQ hR hQR M T hT b)
+        (Finset.sum_nonneg fun q _ ↦
+          mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+            (polyMeanSquare_nonneg (hQ q.val q.property) T b))
+        (mul_nonneg
+          (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+            (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)))
+          (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)))
 
 /-- Encode a positive integer by flooring its logarithm multiplied by `2 * (X + 1)`.
 The scale makes sums of two indices determine product cutoffs at integers up to `X`. -/
-@[expose] public noncomputable def logCutoffIndex (X n : ℕ) : ℕ :=
+@[expose]
+public noncomputable def logCutoffIndex (X n : ℕ) : ℕ :=
   ⌊(2 * ((X : ℝ) + 1)) * Real.log n⌋₊
 
 /-- Consecutive positive integers have logarithms separated by at least the reciprocal
@@ -113,8 +115,7 @@ private theorem log_nat_gap {y : ℕ} (hy : 0 < y) :
 
 /-- For positive factors, a product cutoff at `0 < y ≤ X` is exactly an additive cutoff
 on the two indices. The scaled gap from `y` to `y + 1` absorbs both flooring errors. -/
-public theorem log_cutoff_iff {X y m n : ℕ} (hy : 0 < y) (hyX : y ≤ X)
-    (hm : 0 < m) (hn : 0 < n) :
+public theorem log_cutoff_iff {X y m n : ℕ} (hy : 0 < y) (hyX : y ≤ X) (hm : 0 < m) (hn : 0 < n) :
     logCutoffIndex X m + logCutoffIndex X n ≤ logCutoffIndex X y ↔ m * n ≤ y := by
   let K := 2 * ((X : ℝ) + 1)
   have hK : 0 ≤ K := mul_nonneg (by norm_num only) (add_nonneg (Nat.cast_nonneg _) zero_le_one)
@@ -143,13 +144,13 @@ public theorem log_cutoff_iff {X y m n : ℕ} (hy : 0 < y) (hyX : y ≤ X)
     rw [Nat.cast_add]
     refine (add_le_add (Nat.floor_le (hμ m)) (Nat.floor_le (hμ n))).trans ?_
     rw [← mul_add, ← hc]
-    exact mul_le_mul_of_nonneg_left
-      (Real.log_le_log (Nat.cast_pos.mpr (Nat.mul_pos hm hn)) (Nat.cast_le.mpr hab)) hK
+    exact
+      mul_le_mul_of_nonneg_left
+        (Real.log_le_log (Nat.cast_pos.mpr (Nat.mul_pos hm hn)) (Nat.cast_le.mpr hab)) hK
 
 /-- For positive factors bounded by `X`, the sum of their indices is below
 `4 * (X + 1)^2`. This allows an additive cutoff on this cyclic group without wraparound. -/
-public theorem log_index_add_lt {X m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (hmX : m ≤ X) (hnX : n ≤ X) :
+public theorem log_index_add_lt {X m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hmX : m ≤ X) (hnX : n ≤ X) :
     logCutoffIndex X m + logCutoffIndex X n < 4 * (X + 1) ^ 2 := by
   let K := 2 * ((X : ℝ) + 1)
   have hK : 0 ≤ K := mul_nonneg (by norm_num only) (add_nonneg (Nat.cast_nonneg _) zero_le_one)
@@ -159,20 +160,20 @@ public theorem log_index_add_lt {X m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     apply mul_le_mul_of_nonneg_left _ hK
     linarith only [Real.log_le_sub_one_of_pos (Nat.cast_pos.mpr hp),
       (Nat.cast_le.mpr hpX : (p : ℝ) ≤ X)]
-  have h : ((logCutoffIndex X m + logCutoffIndex X n : ℕ) : ℝ) <
-      ((4 * (X + 1) ^ 2 : ℕ) : ℝ) := by
+  have h : ((logCutoffIndex X m + logCutoffIndex X n : ℕ) : ℝ) < ((4 * (X + 1) ^ 2 : ℕ) : ℝ) := by
     push_cast only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one]
     dsimp only [K] at hbound
     nlinarith only [hbound m hm hmX, hbound n hn hnX, Nat.cast_nonneg (α := ℝ) X]
   exact_mod_cast h
 
-
 /-- The indicator of the representatives from zero through `t` in the cyclic group. -/
-@[expose] public noncomputable def cyclicPrefix {D : ℕ} (t : ℕ) (j : ZMod D) : ℂ :=
+@[expose]
+public noncomputable def cyclicPrefix {D : ℕ} (t : ℕ) (j : ZMod D) : ℂ :=
   if j.val ≤ t then 1 else 0
 
 /-- A coefficient of the inverse Fourier expansion of the cyclic prefix. -/
-@[expose] public noncomputable def prefixFourier {D : ℕ} [NeZero D] (t : ℕ) (b : ZMod D) : ℂ :=
+@[expose]
+public noncomputable def prefixFourier {D : ℕ} [NeZero D] (t : ℕ) (b : ZMod D) : ℂ :=
   (D : ℂ)⁻¹ * ZMod.dft (cyclicPrefix t) b
 
 /-- Invert the Fourier transform of the cyclic prefix. -/
@@ -186,16 +187,15 @@ private theorem prefix_fourier_eq {D : ℕ} [NeZero D] (t : ℕ) (k : ZMod D) :
   rw [prefixFourier, smul_eq_mul, mul_comm b k]
   ring
 
-
 /-- Expand the product cutoff as a sum of separated additive phases. Both factors are positive
 and at most `X`. The size bound on the cyclic group prevents their indices from wrapping. -/
-public theorem product_cutoff_dft {D X y m n : ℕ} [NeZero D]
-    (hD : 4 * (X + 1) ^ 2 ≤ D) (hy : 0 < y) (hyX : y ≤ X)
-    (hm : 0 < m) (hn : 0 < n) (hmX : m ≤ X) (hnX : n ≤ X) :
+public theorem product_cutoff_dft {D X y m n : ℕ} [NeZero D] (hD : 4 * (X + 1) ^ 2 ≤ D) (hy : 0 < y)
+    (hyX : y ≤ X) (hm : 0 < m) (hn : 0 < n) (hmX : m ≤ X) (hnX : n ≤ X) :
     (if m * n ≤ y then (1 : ℂ) else 0) =
-      ∑ b : ZMod D, prefixFourier (logCutoffIndex X y) b *
-        (ZMod.stdAddChar ((logCutoffIndex X m : ZMod D) * b) *
-          ZMod.stdAddChar ((logCutoffIndex X n : ZMod D) * b)) := by
+      ∑ b : ZMod D,
+        prefixFourier (logCutoffIndex X y) b *
+          (ZMod.stdAddChar ((logCutoffIndex X m : ZMod D) * b) *
+            ZMod.stdAddChar ((logCutoffIndex X n : ZMod D) * b)) := by
   let k : ZMod D := ((logCutoffIndex X m + logCutoffIndex X n : ℕ) : ZMod D)
   have hk : k.val = logCutoffIndex X m + logCutoffIndex X n := by
     change (((logCutoffIndex X m + logCutoffIndex X n : ℕ) : ZMod D)).val = _
@@ -211,13 +211,14 @@ public theorem product_cutoff_dft {D X y m n : ℕ} [NeZero D]
 /-- Separate the product-truncated bilinear sum into products of two ordinary sums.
 The coefficient of each frequency depends on the cutoff, while the two twisted
 coefficient sequences depend only on the frequency and the common bound `X`. -/
-public theorem bilinear_cutoff_dft {D X y : ℕ} [NeZero D] (hD : 4 * (X + 1) ^ 2 ≤ D)
-    (hy : 0 < y) (hyX : y ≤ X) (S T : Finset ℕ)
-    (hS : S ⊆ Finset.Icc 1 X) (hT : T ⊆ Finset.Icc 1 X) (a c : ℕ → ℂ) :
+public theorem bilinear_cutoff_dft {D X y : ℕ} [NeZero D] (hD : 4 * (X + 1) ^ 2 ≤ D) (hy : 0 < y)
+    (hyX : y ≤ X) (S T : Finset ℕ) (hS : S ⊆ Finset.Icc 1 X) (hT : T ⊆ Finset.Icc 1 X)
+    (a c : ℕ → ℂ) :
     (∑ m ∈ S, ∑ n ∈ T, (if m * n ≤ y then (1 : ℂ) else 0) * (a m * c n)) =
-      ∑ b : ZMod D, prefixFourier (logCutoffIndex X y) b *
-        ((∑ m ∈ S, a m * ZMod.stdAddChar ((logCutoffIndex X m : ZMod D) * b)) *
-          ∑ n ∈ T, c n * ZMod.stdAddChar ((logCutoffIndex X n : ZMod D) * b)) := by
+      ∑ b : ZMod D,
+        prefixFourier (logCutoffIndex X y) b *
+          ((∑ m ∈ S, a m * ZMod.stdAddChar ((logCutoffIndex X m : ZMod D) * b)) *
+            ∑ n ∈ T, c n * ZMod.stdAddChar ((logCutoffIndex X n : ZMod D) * b)) := by
   let A (b : ZMod D) (m : ℕ) := a m * ZMod.stdAddChar ((logCutoffIndex X m : ZMod D) * b)
   let B (b : ZMod D) (n : ℕ) := c n * ZMod.stdAddChar ((logCutoffIndex X n : ZMod D) * b)
   let K (b : ZMod D) := prefixFourier (logCutoffIndex X y) b

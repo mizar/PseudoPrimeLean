@@ -20,8 +20,7 @@ namespace PseudoPrime.AnalyticNumberTheory.Arithmetic
 
 /-- An integer power comparison bounds `psi n` from above without a prime table.
 Taking logarithms and dividing by sixteen gives the bound used at the two small endpoints. -/
-private theorem psi_upper_of_power {n k : ℕ}
-    (h : Nat.lcmUpto n ^ 16 ≤ 2 ^ k) :
+private theorem psi_upper_of_power {n k : ℕ} (h : Nat.lcmUpto n ^ 16 ≤ 2 ^ k) :
     Chebyshev.psi n ≤ k * Real.log 2 / 16 := by
   have hp : (0 : ℝ) < Nat.lcmUpto n := by exact_mod_cast Nat.lcmUpto_pos n
   have hc : (Nat.lcmUpto n : ℝ) ^ 16 ≤ (2 : ℝ) ^ k := by exact_mod_cast h

@@ -15,6 +15,7 @@ import Mathlib.Data.Nat.Bitwise
 /-! # Binary extraction of signed spline convolution coefficients -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Prefix sum of the signed interior samples, with the first interior
@@ -30,30 +31,28 @@ theorem refined_signed_prefix_succ (n : ℕ) :
 /-- Reversing the summation indices leaves the signed sample sum
 in a convolution coefficient window unchanged. -/
 theorem refined_conv_window_reflect (j : ℕ) :
-    (∑ i ∈ Finset.Icc (j-289278) (min j 289278), refinedSplineSample (j-i + 1)) =
-      ∑ i ∈ Finset.Icc (j-289278) (min j 289278), refinedSplineSample (i + 1) := by
-  let s := Finset.Icc (j-289278) (min j 289278)
-  have hmem (i : ℕ) (hi : i ∈ s) : j-i ∈ s := by
+    (∑ i ∈ Finset.Icc (j - 289278) (min j 289278), refinedSplineSample (j - i + 1)) =
+      ∑ i ∈ Finset.Icc (j - 289278) (min j 289278), refinedSplineSample (i + 1) := by
+  let s := Finset.Icc (j - 289278) (min j 289278)
+  have hmem (i : ℕ) (hi : i ∈ s) : j - i ∈ s := by
     change i ∈ Finset.Icc _ _ at hi
-    change j-i ∈ Finset.Icc _ _
+    change j - i ∈ Finset.Icc _ _
     rw [Finset.mem_Icc, le_min_iff] at hi ⊢
     omega
-  have hinv (i : ℕ) (hi : i ∈ s) : j-(j-i) = i := by
+  have hinv (i : ℕ) (hi : i ∈ s) : j - (j - i) = i := by
     exact Nat.sub_sub_self ((Finset.mem_Icc.mp hi).2.trans (min_le_left _ _))
-  exact Finset.sum_bij' (fun i _ ↦ j-i) (fun i _ ↦ j-i) hmem hmem hinv hinv
-    (fun _ _ ↦ rfl)
+  exact Finset.sum_bij' (fun i _ ↦ j - i) (fun i _ ↦ j - i) hmem hmem hinv hinv (fun _ _ ↦ rfl)
 
 /-- Two prefix lookups give the signed offset correction for one digit. -/
 theorem refined_pack_correction_prefix {j : ℕ} (hj : j < 578557) :
     refinedPackCorrection j =
       2 * 2000000000000000 *
-        (refinedSignedPrefix (min j 289278 + 1) -
-          refinedSignedPrefix (j - 289278)) +
-      (min j 289278 + 1 - (j - 289278) : ℕ) * (2000000000000000 : ℤ) ^ 2 := by
+          (refinedSignedPrefix (min j 289278 + 1) - refinedSignedPrefix (j - 289278)) +
+        (min j 289278 + 1 - (j - 289278) : ℕ) * (2000000000000000 : ℤ) ^ 2 := by
   have hlo : j - 289278 ≤ min j 289278 + 1 := by omega
-  have hwindow : (∑ i ∈ Finset.Icc (j-289278) (min j 289278),
-        refinedSplineSample (i + 1)) =
-      refinedSignedPrefix (min j 289278 + 1) - refinedSignedPrefix (j-289278) := by
+  have hwindow :
+    (∑ i ∈ Finset.Icc (j - 289278) (min j 289278), refinedSplineSample (i + 1)) =
+      refinedSignedPrefix (min j 289278 + 1) - refinedSignedPrefix (j - 289278) := by
     unfold refinedSignedPrefix
     rw [← Finset.sum_Ico_eq_sub _ hlo]
     apply Finset.sum_congr
@@ -62,8 +61,8 @@ theorem refined_pack_correction_prefix {j : ℕ} (hj : j < 578557) :
     · intro i _
       rfl
   unfold refinedPackCorrection
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib,
-    refined_conv_window_reflect, hwindow, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib, refined_conv_window_reflect,
+    hwindow, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]
   ring
 
 private def pushSignedPrefix (xs : Array ℤ) (i : ℕ) : Array ℤ :=
@@ -106,34 +105,32 @@ def packNatDigits (b : ℕ) (xs : List ℕ) : ℕ :=
   xs.reverse.foldl (fun acc d ↦ d + b * acc) 0
 
 /-- The tail-recursive pack has the same value as the positional definition. -/
-theorem pack_nat_digits_eq (b : ℕ) (xs : List ℕ) :
-    packNatDigits b xs = Nat.ofDigits b xs := by
+theorem pack_nat_digits_eq (b : ℕ) (xs : List ℕ) : packNatDigits b xs = Nat.ofDigits b xs := by
   induction xs with
   | nil => rfl
-  | cons d xs ih =>
-    rw [packNatDigits, List.reverse_cons, List.foldl_append, List.foldl_cons,
-      List.foldl_nil, Nat.ofDigits_cons]
-    exact congrArg (fun x ↦ d + b*x) ih
+  | cons d xs
+    ih =>
+    rw [packNatDigits, List.reverse_cons, List.foldl_append, List.foldl_cons, List.foldl_nil,
+      Nat.ofDigits_cons]
+    exact congrArg (fun x ↦ d + b * x) ih
 
 /-- Pack digits by splitting the list into two halves at each level.
 Leaf chunks use the tail-recursive packer. -/
 def packNatSplit (b : ℕ) : ℕ → List ℕ → ℕ
   | 0, xs => packNatDigits b xs
-  | depth+1, xs =>
+  | depth + 1, xs =>
     let h := xs.length / 2
-    packNatSplit b depth (xs.take h) + b^h * packNatSplit b depth (xs.drop h)
+    packNatSplit b depth (xs.take h) + b ^ h * packNatSplit b depth (xs.drop h)
 
 /-- Splitting the input preserves the exact integer that it represents. -/
-theorem pack_nat_split_eq (b d : ℕ) (xs : List ℕ) :
-    packNatSplit b d xs = Nat.ofDigits b xs := by
+theorem pack_nat_split_eq (b d : ℕ) (xs : List ℕ) : packNatSplit b d xs = Nat.ofDigits b xs := by
   induction d generalizing xs with
   | zero => exact pack_nat_digits_eq b xs
   | succ d ih =>
     let h := xs.length / 2
-    change packNatSplit b d (xs.take h) + b^h * packNatSplit b d (xs.drop h) = _
+    change packNatSplit b d (xs.take h) + b ^ h * packNatSplit b d (xs.drop h) = _
     rw [ih, ih]
-    have hl : (xs.take h).length = h := by
-      rw [List.length_take, min_eq_left (Nat.div_le_self _ _)]
+    have hl : (xs.take h).length = h := by rw [List.length_take, min_eq_left (Nat.div_le_self _ _)]
     have hpack := Nat.ofDigits_append (b := b) (l1 := xs.take h) (l2 := xs.drop h)
     rw [List.take_append_drop, hl] at hpack
     exact hpack.symm
@@ -158,18 +155,19 @@ theorem refined_binary_pack_square {j : ℕ} (hj : j < 578557) :
     have h := Polynomial.natDegree_mul_le (p := p) (q := p)
     omega
   have hc (i : ℕ) (hi : i < 578557) : (p * p).coeff i < 2 ^ 128 := by
-    have h := packed_mul_coeff_le refinedShiftedSample refinedShiftedSample
-      refined_shifted_sample_le refined_shifted_sample_le i
-    have hh := Nat.mul_le_mul_right (4000000000000000 * 4000000000000000)
-      (show i + 1 ≤ 578557 by omega)
+    have h :=
+      packed_mul_coeff_le refinedShiftedSample refinedShiftedSample refined_shifted_sample_le
+        refined_shifted_sample_le i
+    have hh :=
+      Nat.mul_le_mul_right (4000000000000000 * 4000000000000000) (show i + 1 ≤ 578557 by omega)
     exact h.trans_lt (hh.trans_lt (by decide))
   rw [refined_binary_digit_eq, pow_two, pow_two, packed_ofFn_eval]
   exact packed_poly_mul_coeff (by decide) p p hd hc hj
 
 /-- Split and pack the shifted samples in a binary base. -/
 def refinedBinaryInput : ℕ :=
-  packNatSplit (2 ^ 128) 12 (List.ofFn fun i : Fin 289279 ↦
-    (refinedSplineCachedSample i.val + 2000000000000000).toNat)
+  packNatSplit (2 ^ 128) 12
+    (List.ofFn fun i : Fin 289279 ↦ (refinedSplineCachedSample i.val + 2000000000000000).toNat)
 
 private theorem refined_binary_input_eq :
     refinedBinaryInput = Nat.ofDigits (2 ^ 128) (List.ofFn refinedShiftedSample) := by

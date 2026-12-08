@@ -242,85 +242,65 @@ private theorem cubic_block_63488 :
 
 /-- The checked endpoints enclose the weighted sum on `[65536, 66560)`. -/
 private theorem cubic_block_65536 :
-    RefinedPoleCubicBlock 65536 1024
-      ⟨0, 0⟩
+    RefinedPoleCubicBlock 65536 1024 ⟨0, 0⟩
       ⟨32800717912693169196862305643853985000, 32800717912693169364629840663413970140⟩ :=
   refined_pole_cubic_checked (by decide) checked_cubic_65536
 
 /-- The packed prefix supplies the required lower bound on the cubic moment. -/
-public theorem refined_positive_cubic_moment_certified :
-    5.1794 ≤ refinedPositiveCubicMoment :=
+public theorem refined_positive_cubic_moment_certified : 5.1794 ≤ refinedPositiveCubicMoment :=
   refined_pole_cubic_finish
     (refined_pole_cubic_append (start := 0) (m := 32768) (n := 33792)
       (refined_pole_cubic_append (start := 0) (m := 16384) (n := 16384)
         (refined_pole_cubic_append (start := 0) (m := 8192) (n := 8192)
           (refined_pole_cubic_append (start := 0) (m := 4096) (n := 4096)
-            (refined_pole_cubic_append (start := 0) (m := 2048) (n := 2048)
-              cubic_block_0
+            (refined_pole_cubic_append (start := 0) (m := 2048) (n := 2048) cubic_block_0
               cubic_block_2048)
-            (refined_pole_cubic_append (start := 4096) (m := 2048) (n := 2048)
-              cubic_block_4096
+            (refined_pole_cubic_append (start := 4096) (m := 2048) (n := 2048) cubic_block_4096
               cubic_block_6144))
           (refined_pole_cubic_append (start := 8192) (m := 4096) (n := 4096)
-            (refined_pole_cubic_append (start := 8192) (m := 2048) (n := 2048)
-              cubic_block_8192
+            (refined_pole_cubic_append (start := 8192) (m := 2048) (n := 2048) cubic_block_8192
               cubic_block_10240)
-            (refined_pole_cubic_append (start := 12288) (m := 2048) (n := 2048)
-              cubic_block_12288
+            (refined_pole_cubic_append (start := 12288) (m := 2048) (n := 2048) cubic_block_12288
               cubic_block_14336)))
         (refined_pole_cubic_append (start := 16384) (m := 8192) (n := 8192)
           (refined_pole_cubic_append (start := 16384) (m := 4096) (n := 4096)
-            (refined_pole_cubic_append (start := 16384) (m := 2048) (n := 2048)
-              cubic_block_16384
+            (refined_pole_cubic_append (start := 16384) (m := 2048) (n := 2048) cubic_block_16384
               cubic_block_18432)
-            (refined_pole_cubic_append (start := 20480) (m := 2048) (n := 2048)
-              cubic_block_20480
+            (refined_pole_cubic_append (start := 20480) (m := 2048) (n := 2048) cubic_block_20480
               cubic_block_22528))
           (refined_pole_cubic_append (start := 24576) (m := 4096) (n := 4096)
-            (refined_pole_cubic_append (start := 24576) (m := 2048) (n := 2048)
-              cubic_block_24576
+            (refined_pole_cubic_append (start := 24576) (m := 2048) (n := 2048) cubic_block_24576
               cubic_block_26624)
-            (refined_pole_cubic_append (start := 28672) (m := 2048) (n := 2048)
-              cubic_block_28672
+            (refined_pole_cubic_append (start := 28672) (m := 2048) (n := 2048) cubic_block_28672
               cubic_block_30720))))
       (refined_pole_cubic_append (start := 32768) (m := 16384) (n := 17408)
         (refined_pole_cubic_append (start := 32768) (m := 8192) (n := 8192)
           (refined_pole_cubic_append (start := 32768) (m := 4096) (n := 4096)
-            (refined_pole_cubic_append (start := 32768) (m := 2048) (n := 2048)
-              cubic_block_32768
+            (refined_pole_cubic_append (start := 32768) (m := 2048) (n := 2048) cubic_block_32768
               cubic_block_34816)
-            (refined_pole_cubic_append (start := 36864) (m := 2048) (n := 2048)
-              cubic_block_36864
+            (refined_pole_cubic_append (start := 36864) (m := 2048) (n := 2048) cubic_block_36864
               cubic_block_38912))
           (refined_pole_cubic_append (start := 40960) (m := 4096) (n := 4096)
-            (refined_pole_cubic_append (start := 40960) (m := 2048) (n := 2048)
-              cubic_block_40960
+            (refined_pole_cubic_append (start := 40960) (m := 2048) (n := 2048) cubic_block_40960
               cubic_block_43008)
-            (refined_pole_cubic_append (start := 45056) (m := 2048) (n := 2048)
-              cubic_block_45056
+            (refined_pole_cubic_append (start := 45056) (m := 2048) (n := 2048) cubic_block_45056
               cubic_block_47104)))
         (refined_pole_cubic_append (start := 49152) (m := 8192) (n := 9216)
           (refined_pole_cubic_append (start := 49152) (m := 4096) (n := 4096)
-            (refined_pole_cubic_append (start := 49152) (m := 2048) (n := 2048)
-              cubic_block_49152
+            (refined_pole_cubic_append (start := 49152) (m := 2048) (n := 2048) cubic_block_49152
               cubic_block_51200)
-            (refined_pole_cubic_append (start := 53248) (m := 2048) (n := 2048)
-              cubic_block_53248
+            (refined_pole_cubic_append (start := 53248) (m := 2048) (n := 2048) cubic_block_53248
               cubic_block_55296))
           (refined_pole_cubic_append (start := 57344) (m := 4096) (n := 5120)
-            (refined_pole_cubic_append (start := 57344) (m := 2048) (n := 2048)
-              cubic_block_57344
+            (refined_pole_cubic_append (start := 57344) (m := 2048) (n := 2048) cubic_block_57344
               cubic_block_59392)
-            (refined_pole_cubic_append (start := 61440) (m := 2048) (n := 3072)
-              cubic_block_61440
-              (refined_pole_cubic_append (start := 63488) (m := 2048) (n := 1024)
-                cubic_block_63488
+            (refined_pole_cubic_append (start := 61440) (m := 2048) (n := 3072) cubic_block_61440
+              (refined_pole_cubic_append (start := 63488) (m := 2048) (n := 1024) cubic_block_63488
                 cubic_block_65536))))))
     (by norm_num only [refinedPoleScale, Int.cast_pow, Int.cast_ofNat])
 
 /-- The full positive pole moment includes the analytically bounded decay tail. -/
-public theorem refined_positive_pole_certified :
-    38.83625 ≤ refinedSplineExpSum (1 / 2) :=
+public theorem refined_positive_pole_certified : 38.83625 ≤ refinedSplineExpSum (1 / 2) :=
   refined_positive_pole_of_cubic refined_positive_cubic_moment_certified
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -12,7 +12,6 @@ public import Mathlib.Data.List.Basic
 
 @[expose] public section
 
-
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The 209 integers between 373 and 1849 selected as additional prime

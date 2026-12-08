@@ -16,6 +16,7 @@ import Mathlib.Data.Rat.Cast.Order
 /-! # Weighted height bounds on the cubic and rounded decay grids -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private def refinedSampleWeightEnd (k : ℕ) : ℚ :=
@@ -102,7 +103,8 @@ private theorem weightedControlCap512 : ∀ i : Fin 6, refinedWeightedControlCap
   decide +kernel
 
 private theorem allWeightedControlCaps (k : ℕ) (hk : k < 518) : refinedWeightedControlCap k := by
-  have hr : (0 ≤ k ∧ k < 32) ∨
+  have hr :
+    (0 ≤ k ∧ k < 32) ∨
       (32 ≤ k ∧ k < 64) ∨
       (64 ≤ k ∧ k < 96) ∨
       (96 ≤ k ∧ k < 128) ∨
@@ -115,72 +117,41 @@ private theorem allWeightedControlCaps (k : ℕ) (hk : k < 518) : refinedWeighte
       (320 ≤ k ∧ k < 352) ∨
       (352 ≤ k ∧ k < 384) ∨
       (384 ≤ k ∧ k < 416) ∨
-      (416 ≤ k ∧ k < 448) ∨
-      (448 ≤ k ∧ k < 480) ∨
-      (480 ≤ k ∧ k < 512) ∨
-      (512 ≤ k ∧ k < 518) := by omega
-  rcases hr with ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-    | ⟨hl, hu⟩
-  · exact (show 0 + (k - 0) = k by omega) ▸
-      weightedControlCap0 ⟨k - 0, by omega⟩
-  · exact (show 32 + (k - 32) = k by omega) ▸
-      weightedControlCap32 ⟨k - 32, by omega⟩
-  · exact (show 64 + (k - 64) = k by omega) ▸
-      weightedControlCap64 ⟨k - 64, by omega⟩
-  · exact (show 96 + (k - 96) = k by omega) ▸
-      weightedControlCap96 ⟨k - 96, by omega⟩
-  · exact (show 128 + (k - 128) = k by omega) ▸
-      weightedControlCap128 ⟨k - 128, by omega⟩
-  · exact (show 160 + (k - 160) = k by omega) ▸
-      weightedControlCap160 ⟨k - 160, by omega⟩
-  · exact (show 192 + (k - 192) = k by omega) ▸
-      weightedControlCap192 ⟨k - 192, by omega⟩
-  · exact (show 224 + (k - 224) = k by omega) ▸
-      weightedControlCap224 ⟨k - 224, by omega⟩
-  · exact (show 256 + (k - 256) = k by omega) ▸
-      weightedControlCap256 ⟨k - 256, by omega⟩
-  · exact (show 288 + (k - 288) = k by omega) ▸
-      weightedControlCap288 ⟨k - 288, by omega⟩
-  · exact (show 320 + (k - 320) = k by omega) ▸
-      weightedControlCap320 ⟨k - 320, by omega⟩
-  · exact (show 352 + (k - 352) = k by omega) ▸
-      weightedControlCap352 ⟨k - 352, by omega⟩
-  · exact (show 384 + (k - 384) = k by omega) ▸
-      weightedControlCap384 ⟨k - 384, by omega⟩
-  · exact (show 416 + (k - 416) = k by omega) ▸
-      weightedControlCap416 ⟨k - 416, by omega⟩
-  · exact (show 448 + (k - 448) = k by omega) ▸
-      weightedControlCap448 ⟨k - 448, by omega⟩
-  · exact (show 480 + (k - 480) = k by omega) ▸
-      weightedControlCap480 ⟨k - 480, by omega⟩
-  · exact (show 512 + (k - 512) = k by omega) ▸
-      weightedControlCap512 ⟨k - 512, by omega⟩
+      (416 ≤ k ∧ k < 448) ∨ (448 ≤ k ∧ k < 480) ∨ (480 ≤ k ∧ k < 512) ∨ (512 ≤ k ∧ k < 518) := by
+    omega
+  rcases hr with ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ |
+    ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ |
+    ⟨hl, hu⟩ | ⟨hl, hu⟩
+  · exact (show 0 + (k - 0) = k by omega) ▸ weightedControlCap0 ⟨k - 0, by omega⟩
+  · exact (show 32 + (k - 32) = k by omega) ▸ weightedControlCap32 ⟨k - 32, by omega⟩
+  · exact (show 64 + (k - 64) = k by omega) ▸ weightedControlCap64 ⟨k - 64, by omega⟩
+  · exact (show 96 + (k - 96) = k by omega) ▸ weightedControlCap96 ⟨k - 96, by omega⟩
+  · exact (show 128 + (k - 128) = k by omega) ▸ weightedControlCap128 ⟨k - 128, by omega⟩
+  · exact (show 160 + (k - 160) = k by omega) ▸ weightedControlCap160 ⟨k - 160, by omega⟩
+  · exact (show 192 + (k - 192) = k by omega) ▸ weightedControlCap192 ⟨k - 192, by omega⟩
+  · exact (show 224 + (k - 224) = k by omega) ▸ weightedControlCap224 ⟨k - 224, by omega⟩
+  · exact (show 256 + (k - 256) = k by omega) ▸ weightedControlCap256 ⟨k - 256, by omega⟩
+  · exact (show 288 + (k - 288) = k by omega) ▸ weightedControlCap288 ⟨k - 288, by omega⟩
+  · exact (show 320 + (k - 320) = k by omega) ▸ weightedControlCap320 ⟨k - 320, by omega⟩
+  · exact (show 352 + (k - 352) = k by omega) ▸ weightedControlCap352 ⟨k - 352, by omega⟩
+  · exact (show 384 + (k - 384) = k by omega) ▸ weightedControlCap384 ⟨k - 384, by omega⟩
+  · exact (show 416 + (k - 416) = k by omega) ▸ weightedControlCap416 ⟨k - 416, by omega⟩
+  · exact (show 448 + (k - 448) = k by omega) ▸ weightedControlCap448 ⟨k - 448, by omega⟩
+  · exact (show 480 + (k - 480) = k by omega) ▸ weightedControlCap480 ⟨k - 480, by omega⟩
+  · exact (show 512 + (k - 512) = k by omega) ▸ weightedControlCap512 ⟨k - 512, by omega⟩
 
 private theorem weighted_of_end_bound {u E H : ℝ} (hE₀ : 0 ≤ E) (hE₁ : E < 16) (hu : u ≤ E)
-    (hH : |H| ≤ 2 * (1 - E / 16) ^ 16) :
-    |H| * Real.exp u ≤ 2 := by
+    (hH : |H| ≤ 2 * (1 - E / 16) ^ 16) : |H| * Real.exp u ≤ 2 := by
   have ht : 0 < 1 - E / 16 := by linarith only [hE₁]
   have ht' : 0 < (1 - E / 16) ^ 16 := pow_pos ht _
-  have hex := Real.exp_bound_div_one_sub_of_interval
-    (div_nonneg hE₀ (by norm_num only)) (show E / 16 < 1 by linarith only [hE₁])
+  have hex :=
+    Real.exp_bound_div_one_sub_of_interval (div_nonneg hE₀ (by norm_num only))
+      (show E / 16 < 1 by linarith only [hE₁])
   have hE : Real.exp E ≤ ((1 - E / 16) ^ 16)⁻¹ := by
     have hm := pow_le_pow_left₀ (Real.exp_pos (E / 16)).le hex 16
-    rw [← Real.exp_natCast_mul, show (16 : ℕ) * (E / 16) = E by norm_num only; ring,
+    rw [← Real.exp_natCast_mul,
+      show (16 : ℕ) * (E / 16) = E by
+        norm_num only; ring,
       one_div, inv_pow] at hm
     exact hm
   calc
@@ -188,8 +159,6 @@ private theorem weighted_of_end_bound {u E H : ℝ} (hE₀ : 0 ≤ E) (hE₁ : E
       mul_le_mul hH ((Real.exp_le_exp.mpr hu).trans hE) (Real.exp_pos u).le
         (mul_nonneg (by norm_num only) ht'.le)
     _ = 2 := mul_inv_cancel_right₀ ht'.ne' 2
-
-
 
 /-- The rounded heights in the cubic region obey the exponential weight at their grid points. -/
 theorem refined_weighted_cubic_sample {i : ℕ} (hi : 0 < i) (hmax : i ≤ 66560) :
@@ -214,10 +183,11 @@ theorem refined_weighted_cubic_sample {i : ℕ} (hi : 0 < i) (hmax : i ≤ 66560
   have hC := allWeightedControlCaps k hk
   unfold refinedWeightedControlCap at hC
   obtain ⟨ha, hb, hc, hd⟩ := hC
-  have hv := refined_cubic_piece_bounds (k := k) (lo := -refinedSampleWeightedCap k)
-    (hi := refinedSampleWeightedCap k) (by norm_num only : (0 : ℚ) < 3) hx₀ hx₁
-    ⟨⟨(abs_le.mp ha).1, (abs_le.mp hb).1, (abs_le.mp hc).1, (abs_le.mp hd).1⟩,
-      ⟨(abs_le.mp ha).2, (abs_le.mp hb).2, (abs_le.mp hc).2, (abs_le.mp hd).2⟩⟩
+  have hv :=
+    refined_cubic_piece_bounds (k := k) (lo := -refinedSampleWeightedCap k) (hi :=
+      refinedSampleWeightedCap k) (by norm_num only : (0 : ℚ) < 3) hx₀ hx₁
+      ⟨⟨(abs_le.mp ha).1, (abs_le.mp hb).1, (abs_le.mp hc).1, (abs_le.mp hd).1⟩,
+        ⟨(abs_le.mp ha).2, (abs_le.mp hb).2, (abs_le.mp hc).2, (abs_le.mp hd).2⟩⟩
   have hval : |refinedCubicValue i| ≤ refinedSampleWeightedCap k := by
     rw [refined_cubic_value_eq_piece]
     exact abs_le.mpr hv
@@ -231,39 +201,39 @@ theorem refined_weighted_cubic_sample {i : ℕ} (hi : 0 < i) (hmax : i ≤ 66560
         have hsum := add_le_add (refined_sample_cubic_error_le hi hmax) hval
         dsimp only [refinedSampleWeightedCap, E] at hsum ⊢
         linarith only [hsum]
-  have hreal : |(refinedSplineSample i : ℝ)| ≤
-      2 * 10 ^ 15 * (1 - (E : ℝ) / 16) ^ 16 := by exact_mod_cast hraw
+  have hreal : |(refinedSplineSample i : ℝ)| ≤ 2 * 10 ^ 15 * (1 - (E : ℝ) / 16) ^ 16 := by
+    exact_mod_cast hraw
   have hur : (i : ℝ) / 20480 - 13 / 8 ≤ (E : ℝ) := by
     simpa only [Rat.cast_sub, Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using
       (Rat.cast_le (K := ℝ)).mpr hua
-  refine weighted_of_end_bound (E := (E : ℝ)) (u := (i : ℝ) / 20480 - 13 / 8)
-    (by exact_mod_cast hE₀)
-    (by exact_mod_cast hE₁) hur ?_
+  refine
+    weighted_of_end_bound (E := (E : ℝ)) (u := (i : ℝ) / 20480 - 13 / 8) (by exact_mod_cast hE₀)
+      (by exact_mod_cast hE₁) hur ?_
   rw [abs_div, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 10 ^ 15)]
   apply (div_le_iff₀ (by positivity : (0 : ℝ) < 10 ^ 15)).mpr
   convert hreal using 1
   ring
 
-private theorem decay_ratio_le_exp :
-    (40959 / 40961 : ℝ) ≤ Real.exp (-(1 / 20480 : ℝ)) := by
+private theorem decay_ratio_le_exp : (40959 / 40961 : ℝ) ≤ Real.exp (-(1 / 20480 : ℝ)) := by
   have h := (refined_pole_ratio_contains false).1
   norm_num only [refinedPoleRatio, refinedPoleScale, Bool.false_eq_true, ite_false] at h
-  exact (by norm_num only :
-    (40959 / 40961 : ℝ) ≤ 99995117306707349319 / 100000000000000000000).trans h
+  exact
+    (by norm_num only : (40959 / 40961 : ℝ) ≤ 99995117306707349319 / 100000000000000000000).trans h
 
 private theorem rounded_decay_abs (a : ℤ) :
     |(refinedDecaySample a : ℝ)| ≤ (40959 / 40961 : ℝ) * |(a : ℝ)| + 1 / 2 := by
   have h := refined_round_error_le (40959 * a) (d := 40961) (by decide)
-  have hr :
-      |(refinedDecaySample a : ℝ) - (40959 / 40961 : ℝ) * (a : ℝ)| ≤ 1 / 2 := by
+  have hr : |(refinedDecaySample a : ℝ) - (40959 / 40961 : ℝ) * (a : ℝ)| ≤ 1 / 2 := by
     have hb : |(refinedDecaySample a : ℚ) - (40959 / 40961 : ℚ) * (a : ℚ)| ≤ 1 / 2 := by
       simpa only [refinedDecaySample, Int.cast_mul, Int.cast_ofNat, Nat.cast_ofNat, mul_div_assoc,
         mul_comm] using h
     simpa only [Rat.cast_abs, Rat.cast_sub, Rat.cast_mul, Rat.cast_div, Rat.cast_intCast,
       Rat.cast_ofNat, Rat.cast_one] using (Rat.cast_le (K := ℝ)).mpr hb
   calc
-    _ = |(refinedDecaySample a : ℝ) - (40959 / 40961 : ℝ) * (a : ℝ) +
-        (40959 / 40961 : ℝ) * (a : ℝ)| := congrArg abs (sub_add_cancel _ _).symm
+    _ =
+        |(refinedDecaySample a : ℝ) - (40959 / 40961 : ℝ) * (a : ℝ) +
+            (40959 / 40961 : ℝ) * (a : ℝ)| :=
+      congrArg abs (sub_add_cancel _ _).symm
     _ ≤ _ := abs_add_le _ _
     _ ≤ _ := by
       rw [abs_mul, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 40959 / 40961)]
@@ -277,28 +247,26 @@ private theorem decay_iterate_abs (n : ℕ) :
   | zero =>
     have hb : refinedBridgeSample = 304696347018533 := by decide +kernel
     rw [Function.iterate_zero_apply, hb]
-    norm_num only [Int.cast_ofNat, abs_of_nonneg, Nat.cast_zero, neg_zero, zero_div,
-      Real.exp_zero, mul_one]
+    norm_num only [Int.cast_ofNat, abs_of_nonneg, Nat.cast_zero, neg_zero, zero_div, Real.exp_zero,
+      mul_one]
   | succ n ih =>
     rw [Function.iterate_succ_apply']
     have hr := rounded_decay_abs ((refinedDecaySample^[n]) refinedBridgeSample)
     have hstep := mul_le_mul_of_nonneg_left ih (by norm_num only : (0 : ℝ) ≤ 40959 / 40961)
-    have hex : (40959 / 40961 : ℝ) * (304696347018533 * Real.exp (-(n : ℝ) / 20480)) ≤
+    have hex :
+      (40959 / 40961 : ℝ) * (304696347018533 * Real.exp (-(n : ℝ) / 20480)) ≤
         304696347018533 * Real.exp (-(↑(n + 1) : ℝ) / 20480) := by
       calc
         _ ≤ Real.exp (-(1 / 20480 : ℝ)) * (304696347018533 * Real.exp (-(n : ℝ) / 20480)) :=
           mul_le_mul_of_nonneg_right decay_ratio_le_exp
             (mul_nonneg (by norm_num only) (Real.exp_pos (-(n : ℝ) / 20480)).le)
-        _ = (304696347018533 : ℝ) *
-            (Real.exp (-(1 / 20480 : ℝ)) * Real.exp (-(n : ℝ) / 20480)) := by
-          ring
+        _ = (304696347018533 : ℝ) * (Real.exp (-(1 / 20480 : ℝ)) * Real.exp (-(n : ℝ) / 20480)) :=
+          by ring
         _ = _ := by
           rw [← Real.exp_add, Nat.cast_succ]
           congr 2
           ring
     exact hr.trans (by linarith only [hstep, hex])
-
-
 
 /-- The accumulated rounding allowance in the decay region is uniformly bounded.
 The leading term decays at the exact exponential rate of the weight. -/
@@ -311,21 +279,23 @@ theorem refined_decay_sample_exp_bound {i : ℕ} (hi : 66561 ≤ i) (hmax : i < 
 
 /-- The weighted rounded samples in the decay region are bounded by 2.1. -/
 theorem refined_weighted_decay_sample {i : ℕ} (hi : 66561 ≤ i) (hmax : i < 289280) :
-    |(refinedSplineSample i : ℝ) / 10 ^ 15| *
-      Real.exp ((i : ℝ) / 20480 - 13 / 8) ≤ 2.1 := by
+    |(refinedSplineSample i : ℝ) / 10 ^ 15| * Real.exp ((i : ℝ) / 20480 - 13 / 8) ≤ 2.1 := by
   let b : ℝ := 66561 / 20480 - 13 / 8
   let t : ℝ := (i : ℝ) / 20480 - 13 / 8
   let v : ℝ := -((i : ℝ) - 66561) / 20480
   have hstart : (304696347018533 / 10 ^ 15 : ℝ) * Real.exp b ≤ 2 := by
-    have hb := weighted_of_end_bound (E := b) (u := b)
-      (H := 304696347018533 / 10 ^ 15) (by norm_num only [b]) (by norm_num only [b])
-      le_rfl (by norm_num only [b])
+    have hb :=
+      weighted_of_end_bound (E := b) (u := b) (H := 304696347018533 / 10 ^ 15)
+        (by norm_num only [b]) (by norm_num only [b]) le_rfl (by norm_num only [b])
     rw [abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 304696347018533 / 10 ^ 15)] at hb
     exact hb
   have hlarge : Real.exp t ≤ 3 ^ 13 := by
     have hir : (i : ℝ) ≤ 289280 := by exact_mod_cast hmax.le
     calc
-      Real.exp t ≤ Real.exp 13 := Real.exp_le_exp.mpr (by dsimp only [t]; linarith only [hir])
+      Real.exp t ≤ Real.exp 13 :=
+        Real.exp_le_exp.mpr
+          (by
+            dsimp only [t]; linarith only [hir])
       _ = (Real.exp 1) ^ 13 := by
         rw [← Real.exp_natCast_mul]
         norm_num only
@@ -333,15 +303,17 @@ theorem refined_weighted_decay_sample {i : ℕ} (hi : 66561 ≤ i) (hmax : i < 2
   have hErr : (10241 / 10 ^ 15 : ℝ) * Real.exp t ≤ 0.1 :=
     (mul_le_mul_of_nonneg_left hlarge (by norm_num only)).trans (by norm_num only)
   have habs :
-      |(refinedSplineSample i : ℝ) / 10 ^ 15| ≤
-        (304696347018533 / 10 ^ 15) * Real.exp v + 10241 / 10 ^ 15 := by
+    |(refinedSplineSample i : ℝ) / 10 ^ 15| ≤
+      (304696347018533 / 10 ^ 15) * Real.exp v + 10241 / 10 ^ 15 := by
     rw [abs_div, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 10 ^ 15)]
-    have hd := div_le_div_of_nonneg_right (refined_decay_sample_exp_bound hi hmax)
-      (by norm_num only : (0 : ℝ) ≤ 10 ^ 15)
+    have hd :=
+      div_le_div_of_nonneg_right (refined_decay_sample_exp_bound hi hmax)
+        (by norm_num only : (0 : ℝ) ≤ 10 ^ 15)
     convert hd using 1
     dsimp only [v]
     ring
-  have hsum : v + t = b := by dsimp only [v, t, b]; ring
+  have hsum : v + t = b := by
+    dsimp only [v, t, b]; ring
   calc
     _ ≤ ((304696347018533 / 10 ^ 15) * Real.exp v + 10241 / 10 ^ 15) * Real.exp t :=
       mul_le_mul_of_nonneg_right habs (Real.exp_pos _).le
@@ -363,9 +335,10 @@ theorem refined_weighted_sample (i : ℕ) :
 /-- The checked weighted heights give the global Appendix A remainder bound
 once the boundary controls fix the jump. -/
 theorem refined_remainder_certified_of_boundary
-    (hcontrols : refinedSplineControls 66559 =
-      (63133706173457548083536370178480405, 63135521918439741270570670135080546,
-        63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
+    (hcontrols :
+      refinedSplineControls 66559 =
+        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+          63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
     ∀ u : ℝ, |refinedAppendixRemainder u| ≤ 150 * Real.exp (-u / 2) :=
   refined_remainder_le_of_weighted_samples hcontrols refined_weighted_sample
 

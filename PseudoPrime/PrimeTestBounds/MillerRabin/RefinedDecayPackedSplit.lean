@@ -12,6 +12,7 @@ import Mathlib.Data.Nat.Bitwise
 /-! # Balanced packing for the decay part of the spline input -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Pack a decay range by dividing it in half at each level. The final
@@ -30,7 +31,8 @@ theorem refined_decay_packed_split_eq (depth n : ℕ) (seed : ℤ) :
     refinedDecayPackedSplit depth n seed = refinedPackDecay n seed := by
   induction depth generalizing n seed with
   | zero => rfl
-  | succ depth ih =>
+  | succ depth
+    ih =>
     have h : n / 2 + (n - n / 2) = n := Nat.add_sub_of_le (Nat.div_le_self _ _)
     have he := refined_pack_decay_append (n / 2) (n - n / 2) seed
     rw [h] at he

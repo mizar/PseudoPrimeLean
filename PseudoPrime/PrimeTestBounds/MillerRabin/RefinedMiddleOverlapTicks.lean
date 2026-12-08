@@ -46,79 +46,58 @@ def overlapWeight : ℕ → ℕ
 private def overlapBlock (k : ℕ) : ℕ :=
   ∑ j ∈ Finset.range 20, overlapCap (k * 20 + j)
 
-private theorem overlapBlock0 : overlapBlock 0 = 989 := by
-  decide +kernel
+private theorem overlapBlock0 : overlapBlock 0 = 989 := by decide +kernel
 
-private theorem overlapBlock1 : overlapBlock 1 = 431 := by
-  decide +kernel
+private theorem overlapBlock1 : overlapBlock 1 = 431 := by decide +kernel
 
-private theorem overlapBlock2 : overlapBlock 2 = 855 := by
-  decide +kernel
+private theorem overlapBlock2 : overlapBlock 2 = 855 := by decide +kernel
 
-private theorem overlapBlock3 : overlapBlock 3 = 3626 := by
-  decide +kernel
+private theorem overlapBlock3 : overlapBlock 3 = 3626 := by decide +kernel
 
-private theorem overlapBlock4 : overlapBlock 4 = 18438 := by
-  decide +kernel
+private theorem overlapBlock4 : overlapBlock 4 = 18438 := by decide +kernel
 
-private theorem overlapBlock5 : overlapBlock 5 = 73380 := by
-  decide +kernel
+private theorem overlapBlock5 : overlapBlock 5 = 73380 := by decide +kernel
 
-private theorem overlapBlock6 : overlapBlock 6 = 514256 := by
-  decide +kernel
+private theorem overlapBlock6 : overlapBlock 6 = 514256 := by decide +kernel
 
-private theorem overlapBlock7 : overlapBlock 7 = 2183079 := by
-  decide +kernel
+private theorem overlapBlock7 : overlapBlock 7 = 2183079 := by decide +kernel
 
-private theorem overlapBlock8 : overlapBlock 8 = 11368941 := by
-  decide +kernel
+private theorem overlapBlock8 : overlapBlock 8 = 11368941 := by decide +kernel
 
-private theorem overlapBlock9 : overlapBlock 9 = 49410904 := by
-  decide +kernel
+private theorem overlapBlock9 : overlapBlock 9 = 49410904 := by decide +kernel
 
-private theorem overlapBlock10 : overlapBlock 10 = 92991244 := by
-  decide +kernel
+private theorem overlapBlock10 : overlapBlock 10 = 92991244 := by decide +kernel
 
-private theorem overlapBlock11 : overlapBlock 11 = 130372992 := by
-  decide +kernel
+private theorem overlapBlock11 : overlapBlock 11 = 130372992 := by decide +kernel
 
-private theorem overlapBlock12 : overlapBlock 12 = 161094817 := by
-  decide +kernel
+private theorem overlapBlock12 : overlapBlock 12 = 161094817 := by decide +kernel
 
-private theorem overlapBlock13 : overlapBlock 13 = 183517933 := by
-  decide +kernel
+private theorem overlapBlock13 : overlapBlock 13 = 183517933 := by decide +kernel
 
-private theorem overlapBlock14 : overlapBlock 14 = 196471203 := by
-  decide +kernel
+private theorem overlapBlock14 : overlapBlock 14 = 196471203 := by decide +kernel
 
-private theorem overlapBlock15 : overlapBlock 15 = 199716572 := by
-  decide +kernel
+private theorem overlapBlock15 : overlapBlock 15 = 199716572 := by decide +kernel
 
-private theorem overlapBlock16 : overlapBlock 16 = 194015469 := by
-  decide +kernel
+private theorem overlapBlock16 : overlapBlock 16 = 194015469 := by decide +kernel
 
-private theorem overlapBlock17 : overlapBlock 17 = 178639449 := by
-  decide +kernel
+private theorem overlapBlock17 : overlapBlock 17 = 178639449 := by decide +kernel
 
-private theorem overlapBlock18 : overlapBlock 18 = 158392907 := by
-  decide +kernel
+private theorem overlapBlock18 : overlapBlock 18 = 158392907 := by decide +kernel
 
-private theorem overlapBlock19 : overlapBlock 19 = 139514358 := by
-  decide +kernel
+private theorem overlapBlock19 : overlapBlock 19 = 139514358 := by decide +kernel
 
-private theorem overlapBlock20 : overlapBlock 20 = 123175908 := by
-  decide +kernel
+private theorem overlapBlock20 : overlapBlock 20 = 123175908 := by decide +kernel
 
 private theorem overlap_regroup (w : ℕ → ℕ) (n : ℕ) :
     (∑ j ∈ Finset.range (n * 20), overlapCap j * w (j / 20)) =
       ∑ k ∈ Finset.range n, overlapBlock k * w k := by
   induction n with
   | zero => simp only [zero_mul, Finset.sum_range_zero]
-  | succ n ih =>
+  | succ n
+    ih =>
     rw [Nat.succ_mul, Finset.sum_range_add, ih,
       Finset.sum_range_succ (fun k ↦ overlapBlock k * w k) n]
-    have hb : overlapBlock n * w n =
-        ∑ j ∈ Finset.range 20, overlapCap (n * 20 + j) * w n := by
+    have hb : overlapBlock n * w n = ∑ j ∈ Finset.range 20, overlapCap (n * 20 + j) * w n := by
       unfold overlapBlock
       rw [Finset.sum_mul]
     rw [hb]
@@ -132,9 +111,9 @@ private theorem overlap_regroup (w : ℕ → ℕ) (n : ℕ) :
     rw [h]
 
 private def overlapBlockValues : Array ℕ :=
-  #[989, 431, 855, 3626, 18438, 73380, 514256, 2183079, 11368941, 49410904,
-    92991244, 130372992, 161094817, 183517933, 196471203, 199716572, 194015469,
-    178639449, 158392907, 139514358, 123175908]
+  #[989, 431, 855, 3626, 18438, 73380, 514256, 2183079, 11368941, 49410904, 92991244, 130372992,
+    161094817, 183517933, 196471203, 199716572, 194015469, 178639449, 158392907, 139514358,
+    123175908]
 
 private theorem overlap_block_eq (i : Fin 21) :
     overlapBlock i.val = overlapBlockValues[i.val]?.getD 0 := by
@@ -177,8 +156,7 @@ theorem overlap_ticks_le :
 /-- The same height blocks also bound the increasing exponential weight.
 Reversing the index uses the certified exponential ticks at the right endpoints. -/
 theorem overlap_positive_ticks_le :
-    (∑ j ∈ Finset.range 420, overlapCap j * overlapWeight (25 - j / 20)) ≤
-      283200000000000000 := by
+    (∑ j ∈ Finset.range 420, overlapCap j * overlapWeight (25 - j / 20)) ≤ 283200000000000000 := by
   rw [show (420 : ℕ) = 21 * 20 from rfl, overlap_regroup (fun k ↦ overlapWeight (25 - k))]
   calc
     _ = ∑ k ∈ Finset.range 21, overlapBlockValues[k]?.getD 0 * overlapWeight (25 - k) := by

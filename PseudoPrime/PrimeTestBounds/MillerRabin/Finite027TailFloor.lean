@@ -26,9 +26,11 @@ private def lateMass (j : ℕ) : ℕ :=
 
 /-- Bound on the loss from a partial slice, using the negative mass directly in slice eight. -/
 private def lateCellLoss (j : ℕ) : ℚ :=
-  if j = 8 then 34545747550355 else
+  if j = 8 then 34545747550355
+  else
     ((prefixSliceData j).2 * Analysis.gammaExpTaylorUpper ((j : ℚ) / 8) -
-      ((prefixSliceData j).1 : ℚ) / 10000000000000000) / 2
+        ((prefixSliceData j).1 : ℚ) / 10000000000000000) /
+      2
 
 /-- Normalized signed prefix floor shared by each group of long-lag slices. -/
 private def lateSignedFloor (j : ℕ) : ℚ :=
@@ -41,14 +43,13 @@ private def lateMassCap (j : ℕ) : ℚ :=
 private theorem late_numerics :
     ∀ j : Fin 21,
       lateSignedFloor j * (1280 * 10 ^ 15) ≤ lateSigned j - lateCellLoss j ∧
-      (lateMass (j + 1) : ℚ) ≤ lateMassCap j * (1280 * 10 ^ 15) ∧
-      (-66 / 10000 : ℚ) ≤
-        min ((7856 / 1000 : ℚ) * lateSignedFloor j) ((787 / 100 : ℚ) * lateSignedFloor j) -
-          (16 / 1000 : ℚ) * lateMassCap j := by
+        (lateMass (j + 1) : ℚ) ≤ lateMassCap j * (1280 * 10 ^ 15) ∧
+        (-66 / 10000 : ℚ) ≤
+          min ((7856 / 1000 : ℚ) * lateSignedFloor j) ((787 / 100 : ℚ) * lateSignedFloor j) -
+            (16 / 1000 : ℚ) * lateMassCap j := by
   decide +kernel
 
-private theorem late_cubic_index {j i : ℕ} (hj : j < 21) (hi : i < 320) :
-    320 * j + i < 8320 := by
+private theorem late_cubic_index {j i : ℕ} (hj : j < 21) (hi : i < 320) : 320 * j + i < 8320 := by
   have h₁ := Nat.mul_le_mul_left 320 (Nat.le_of_lt_succ hj)
   have h₂ := Nat.le_of_lt_succ hi
   have h₃ := Nat.add_le_add h₁ h₂
@@ -56,11 +57,11 @@ private theorem late_cubic_index {j i : ℕ} (hj : j < 21) (hi : i < 320) :
 
 private theorem late_slice_signed {j : ℕ} (hj : j < 21) :
     ((prefixSliceData j).1 : ℝ) / 10000000000000000 ≤
-      ∑ i ∈ Finset.range 320, rawStairHeight (320 * j + i) *
-        Real.exp (-((320 * j + i : ℕ) : ℝ) / 2560) := by
+      ∑ i ∈ Finset.range 320,
+        rawStairHeight (320 * j + i) * Real.exp (-((320 * j + i : ℕ) : ℝ) / 2560) := by
   let u := prefixScan (320 * j) 320
-  have hd : (u.signed, u.mass, u.lateNegative) =
-      ((prefixSliceData j).1, (prefixSliceData j).2, 0) :=
+  have hd :
+    (u.signed, u.mass, u.lateNegative) = ((prefixSliceData j).1, (prefixSliceData j).2, 0) :=
     prefix_slice_matches ⟨j, hj.trans (by decide)⟩
   have hs := congrArg (fun p : ℤ × ℕ × ℕ ↦ p.1) hd
   change u.signed = (prefixSliceData j).1 at hs
@@ -76,8 +77,8 @@ private theorem late_slice_signed {j : ℕ} (hj : j < 21) :
 private theorem late_slice_mass {j : ℕ} (hj : j < 21) :
     (∑ i ∈ Finset.range 320, |rawStairHeight (320 * j + i)|) = ((prefixSliceData j).2 : ℝ) := by
   let u := prefixScan (320 * j) 320
-  have hd : (u.signed, u.mass, u.lateNegative) =
-      ((prefixSliceData j).1, (prefixSliceData j).2, 0) :=
+  have hd :
+    (u.signed, u.mass, u.lateNegative) = ((prefixSliceData j).1, (prefixSliceData j).2, 0) :=
     prefix_slice_matches ⟨j, hj.trans (by decide)⟩
   have hs := congrArg (fun p : ℤ × ℕ × ℕ ↦ p.2.1) hd
   change u.mass = (prefixSliceData j).2 at hs
@@ -91,15 +92,18 @@ private theorem late_slice_mass {j : ℕ} (hj : j < 21) :
     Nat.cast_natAbs, Int.cast_abs]
 
 private theorem late_slice_radial {j : ℕ} (hj : j < 21) :
-    (∑ i ∈ Finset.range 320, |rawStairHeight (320 * j + i)| *
-        Real.exp (-((320 * j + i : ℕ) : ℝ) / 2560)) ≤
+    (∑ i ∈ Finset.range 320,
+        |rawStairHeight (320 * j + i)| * Real.exp (-((320 * j + i : ℕ) : ℝ) / 2560)) ≤
       ((prefixSliceData j).2 : ℝ) * (Analysis.gammaExpTaylorUpper ((j : ℚ) / 8) : ℝ) := by
-  have he := Analysis.gamma_exp_taylor_upper_valid (t := (j : ℚ) / 8)
-    (div_nonneg (Nat.cast_nonneg _) (by norm_num only))
+  have he :=
+    Analysis.gamma_exp_taylor_upper_valid (t := (j : ℚ) / 8)
+      (div_nonneg (Nat.cast_nonneg _) (by norm_num only))
   simp only [Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] at he
   calc
-    _ ≤ ∑ i ∈ Finset.range 320, |rawStairHeight (320 * j + i)| *
-        (Analysis.gammaExpTaylorUpper ((j : ℚ) / 8) : ℝ) := by
+    _ ≤
+        ∑ i ∈ Finset.range 320,
+          |rawStairHeight (320 * j + i)| * (Analysis.gammaExpTaylorUpper ((j : ℚ) / 8) : ℝ) :=
+      by
       apply Finset.sum_le_sum
       intro i hi
       apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
@@ -109,20 +113,24 @@ private theorem late_slice_radial {j : ℕ} (hj : j < 21) :
     _ = _ := by rw [← Finset.sum_mul, late_slice_mass hj]
 
 private theorem late_partial_signed {j r : ℕ} (hj : j < 21) (hr : r ≤ 320) :
-    -(lateCellLoss j : ℝ) ≤ ∑ i ∈ Finset.range r, rawStairHeight (320 * j + i) *
-      Real.exp (-((320 * j + i : ℕ) : ℝ) / 2560) := by
+    -(lateCellLoss j : ℝ) ≤
+      ∑ i ∈ Finset.range r,
+        rawStairHeight (320 * j + i) * Real.exp (-((320 * j + i : ℕ) : ℝ) / 2560) := by
   by_cases h : j = 8
   · subst j
-    have hn : ∑ i ∈ Finset.range 320, (-staircaseCubic (320 * 8 + i)).toNat =
-        34545747550355 := by decide +kernel
-    have hpart := Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hr)
-      (fun i _ _ ↦ Nat.zero_le (-staircaseCubic (320 * 8 + i)).toNat)
+    have hn : ∑ i ∈ Finset.range 320, (-staircaseCubic (320 * 8 + i)).toNat = 34545747550355 := by
+      decide +kernel
+    have hpart :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hr)
+        (fun i _ _ ↦ Nat.zero_le (-staircaseCubic (320 * 8 + i)).toNat)
     rw [hn] at hpart
-    have hticks : (∑ i ∈ Finset.range r, ((-staircaseCubic (320 * 8 + i)).toNat : ℝ)) ≤
-        34545747550355 := by exact_mod_cast hpart
-    have hterms : (∑ i ∈ Finset.range r, -((-staircaseCubic (320 * 8 + i)).toNat : ℝ)) ≤
-        ∑ i ∈ Finset.range r, rawStairHeight (320 * 8 + i) *
-          Real.exp (-((320 * 8 + i : ℕ) : ℝ) / 2560) := by
+    have hticks :
+      (∑ i ∈ Finset.range r, ((-staircaseCubic (320 * 8 + i)).toNat : ℝ)) ≤ 34545747550355 := by
+      exact_mod_cast hpart
+    have hterms :
+      (∑ i ∈ Finset.range r, -((-staircaseCubic (320 * 8 + i)).toNat : ℝ)) ≤
+        ∑ i ∈ Finset.range r,
+          rawStairHeight (320 * 8 + i) * Real.exp (-((320 * 8 + i : ℕ) : ℝ) / 2560) := by
       apply Finset.sum_le_sum
       intro i hi
       have hs := late_cubic_index (by decide : 8 < 21) ((Finset.mem_range.mp hi).trans_le hr)
@@ -134,19 +142,20 @@ private theorem late_partial_signed {j r : ℕ} (hj : j < 21) (hr : r ≤ 320) :
       rcases le_total 0 c with hc | hc
       · exact (neg_nonpos.mpr (Nat.cast_nonneg _)).trans (mul_nonneg (by exact_mod_cast hc) he)
       · have hcast : -(((-c).toNat : ℕ) : ℝ) = (c : ℝ) := by
-          exact_mod_cast (congrArg Neg.neg (Int.toNat_of_nonneg (neg_nonneg.mpr hc))).trans
-            (neg_neg c)
+          exact_mod_cast
+            (congrArg Neg.neg (Int.toNat_of_nonneg (neg_nonneg.mpr hc))).trans (neg_neg c)
         rw [hcast]
-        exact (mul_one (c : ℝ)).symm.le.trans (mul_le_mul_of_nonpos_left
-          (Real.exp_le_one_iff.mpr (by linarith only [Nat.cast_nonneg (α := ℝ) (320 * 8 + i)]))
-          (by exact_mod_cast hc))
+        exact
+          (mul_one (c : ℝ)).symm.le.trans
+            (mul_le_mul_of_nonpos_left
+              (Real.exp_le_one_iff.mpr (by linarith only [Nat.cast_nonneg (α := ℝ) (320 * 8 + i)]))
+              (by exact_mod_cast hc))
     rw [Finset.sum_neg_distrib] at hterms
     simp only [lateCellLoss]
     exact (neg_le_neg hticks).trans hterms
   · let f (i : ℕ) := rawStairHeight (320 * j + i) * Real.exp (-((320 * j + i : ℕ) : ℝ) / 2560)
     let g (i : ℕ) := |rawStairHeight (320 * j + i)| * Real.exp (-((320 * j + i : ℕ) : ℝ) / 2560)
-    have hg (i : ℕ) : f i ≤ g i :=
-      mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le
+    have hg (i : ℕ) : f i ≤ g i := mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le
     have ht : ∑ i ∈ Finset.range r, (g i - f i) ≤ ∑ i ∈ Finset.range 320, (g i - f i) :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hr)
         (fun i _ _ ↦ sub_nonneg.mpr (hg i))
@@ -166,11 +175,11 @@ private theorem late_partial_signed {j r : ℕ} (hj : j < 21) (hr : r ≤ 320) :
     change _ ≤ ∑ i ∈ Finset.range r, f i
     linarith only [ht, hu, h₁, h₂]
 
-private theorem late_prefix_bounds {m j : ℕ} (hj : j < 21)
-    (hlo : 320 * j ≤ m) (hhi : m ≤ 320 * (j + 1)) :
+private theorem late_prefix_bounds {m j : ℕ} (hj : j < 21) (hlo : 320 * j ≤ m)
+    (hhi : m ≤ 320 * (j + 1)) :
     (lateSignedFloor j : ℝ) * (1280 * 10 ^ 15) ≤
-      (∑ i ∈ Finset.range m, rawStairHeight i * Real.exp (-(i : ℝ) / 2560)) ∧
-    (∑ i ∈ Finset.range m, |rawStairHeight i|) ≤ (lateMassCap j : ℝ) * (1280 * 10 ^ 15) := by
+        (∑ i ∈ Finset.range m, rawStairHeight i * Real.exp (-(i : ℝ) / 2560)) ∧
+      (∑ i ∈ Finset.range m, |rawStairHeight i|) ≤ (lateMassCap j : ℝ) * (1280 * 10 ^ 15) := by
   have h := late_numerics ⟨j, hj⟩
   have h₁ := (Rat.cast_le (K := ℝ)).mpr h.1
   have h₂ := (Rat.cast_le (K := ℝ)).mpr h.2.1
@@ -183,15 +192,16 @@ private theorem late_prefix_bounds {m j : ℕ} (hj : j < 21)
       exact (Nat.sub_le_iff_le_add).2 (hhi.trans_eq (Nat.add_comm _ _))
     have he : 320 * j + t = m := Nat.add_sub_of_le hlo
     have hs := prefix_cubic_signed_le (hj.le.trans (by decide : 21 ≤ 26))
-    have hs' : (lateSigned j : ℝ) ≤
+    have hs' :
+      (lateSigned j : ℝ) ≤
         ∑ i ∈ Finset.range (320 * j), rawStairHeight i * Real.exp (-(i : ℝ) / 2560) := by
       unfold lateSigned rawStairHeight
       simpa only [Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat] using hs
     have hp := late_partial_signed hj ht
     rw [← he, Finset.sum_range_add]
     linarith only [h₁, hs', hp]
-  · have hmass : (∑ i ∈ Finset.range (320 * (j + 1)), |rawStairHeight i|) =
-        (lateMass (j + 1) : ℝ) := by
+  · have hmass :
+      (∑ i ∈ Finset.range (320 * (j + 1)), |rawStairHeight i|) = (lateMass (j + 1) : ℝ) := by
       unfold lateMass
       rw [← prefix_mass_sum_eq (hj.trans_le (by decide : 21 ≤ 26)), Nat.cast_sum]
       apply Finset.sum_congr rfl
@@ -209,15 +219,17 @@ private theorem late_exp_cap {k : ℕ} (hk : k < 36160) : Real.exp ((k : ℝ) / 
   have hR : (k : ℝ) ≤ 36160 := by exact_mod_cast hk.le
   calc
     _ ≤ Real.exp 15 := Real.exp_le_exp.mpr (by linarith only [hR])
-    _ = Real.exp 1 ^ 15 := by rw [← Real.exp_natCast_mul]; norm_num only
-    _ ≤ (11 / 4 : ℝ) ^ 15 := pow_le_pow_left₀ (Real.exp_pos _).le
-      (Real.exp_one_lt_d9.le.trans (by norm_num only)) _
+    _ = Real.exp 1 ^ 15 := by
+      rw [← Real.exp_natCast_mul]; norm_num only
+    _ ≤ (11 / 4 : ℝ) ^ 15 :=
+      pow_le_pow_left₀ (Real.exp_pos _).le (Real.exp_one_lt_d9.le.trans (by norm_num only)) _
     _ ≤ _ := by norm_num only
 
 private theorem late_scale_upper :
     304665448000000 * Real.exp (8320 / 2560 : ℝ) ≤ (7.87 : ℝ) * 10 ^ 15 :=
   (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by norm_num only))
-    (by norm_num only : (0 : ℝ) ≤ 304665448000000)).trans staircase_tail_constant
+        (by norm_num only : (0 : ℝ) ≤ 304665448000000)).trans
+    staircase_tail_constant
 
 private theorem late_grid_floor {k : ℕ} (hl : 29440 ≤ k) (hk : k < 36160) :
     (-0.0066 : ℝ) ≤ Real.exp ((k : ℝ) / 2560) * finite027StairCorrelation ((k : ℝ) / 1280) := by
@@ -228,7 +240,8 @@ private theorem late_grid_floor {k : ℕ} (hl : 29440 ≤ k) (hk : k < 36160) :
   have hlo : 320 * j ≤ m := by
     calc
       _ ≤ 320 * (m / 320) := Nat.mul_le_mul_left _ (min_le_left _ _)
-      _ ≤ _ := by rw [Nat.mul_comm]; exact Nat.div_mul_le_self _ _
+      _ ≤ _ := by
+        rw [Nat.mul_comm]; exact Nat.div_mul_le_self _ _
   have hhi : m ≤ 320 * (j + 1) := by
     by_cases h : m / 320 ≤ 20
     · dsimp only [j]
@@ -246,12 +259,14 @@ private theorem late_grid_floor {k : ℕ} (hl : 29440 ≤ k) (hk : k < 36160) :
   have ha : 0 ≤ A := mul_nonneg (by norm_num only) (Real.exp_pos _).le
   have hc : min ((7.856 : ℝ) * w) ((7.87 : ℝ) * w) * 10 ^ 15 ≤ A * w := by
     by_cases h : 0 ≤ w
-    · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) (by norm_num only)).trans
-        ((by ring : 7.856 * w * 10 ^ 15 = (7.856 * 10 ^ 15) * w).trans_le
-          (mul_le_mul_of_nonneg_right finite027_lag_scale_lower h))
-    · exact (mul_le_mul_of_nonneg_right (min_le_right _ _) (by norm_num only)).trans
-        ((by ring : 7.87 * w * 10 ^ 15 = (7.87 * 10 ^ 15) * w).trans_le
-          (mul_le_mul_of_nonpos_right late_scale_upper (le_of_not_ge h)))
+    · exact
+        (mul_le_mul_of_nonneg_right (min_le_left _ _) (by norm_num only)).trans
+          ((by ring : 7.856 * w * 10 ^ 15 = (7.856 * 10 ^ 15) * w).trans_le
+            (mul_le_mul_of_nonneg_right finite027_lag_scale_lower h))
+    · exact
+        (mul_le_mul_of_nonneg_right (min_le_right _ _) (by norm_num only)).trans
+          ((by ring : 7.87 * w * 10 ^ 15 = (7.87 * 10 ^ 15) * w).trans_le
+            (mul_le_mul_of_nonpos_right late_scale_upper (le_of_not_ge h)))
   have hsv : min ((7.856 : ℝ) * w) ((7.87 : ℝ) * w) ≤ A * S / (1280 * 10 ^ 30) := by
     have h₁ := mul_le_mul_of_nonneg_right hc (by norm_num only : 0 ≤ (1280 : ℝ) * 10 ^ 15)
     have h₂ := mul_le_mul_of_nonneg_left hs ha
@@ -270,11 +285,11 @@ private theorem late_grid_floor {k : ℕ} (hl : 29440 ≤ k) (hk : k < 36160) :
       _ = 4000000 * (Real.exp ((k : ℝ) / 2560) * M) := by ring
       _ ≤ 4000000 * (4000000 * (b * (1280 * 10 ^ 15))) := h₂
       _ = _ := by ring
-  have he := (abs_le.mp (finite027_stair_lag_error
-    ((by decide : 8320 ≤ 29440).trans hl) hk)).1
-  change -((4000000 * Real.exp ((k : ℝ) / 2560)) * M / (1280 * 10 ^ 30)) ≤
-    Real.exp ((k : ℝ) / 2560) * finite027StairCorrelation ((k : ℝ) / 1280) -
-      A * S / (1280 * 10 ^ 30) at he
+  have he := (abs_le.mp (finite027_stair_lag_error ((by decide : 8320 ≤ 29440).trans hl) hk)).1
+  change
+    -((4000000 * Real.exp ((k : ℝ) / 2560)) * M / (1280 * 10 ^ 30)) ≤
+      Real.exp ((k : ℝ) / 2560) * finite027StairCorrelation ((k : ℝ) / 1280) -
+        A * S / (1280 * 10 ^ 30) at he
   have h₃ := (Rat.cast_le (K := ℝ)).mpr (late_numerics ⟨j, hj⟩).2.2
   have hnum : (-0.0066 : ℝ) ≤ min (7.856 * w) (7.87 * w) - 0.016 * b := by
     norm_num only [Rat.cast_min, Rat.cast_mul, Rat.cast_sub, Rat.cast_div, Rat.cast_neg,
@@ -282,8 +297,7 @@ private theorem late_grid_floor {k : ℕ} (hl : 29440 ≤ k) (hk : k < 36160) :
     exact h₃
   linarith only [hsv, hmv, he, hnum]
 
-private theorem late_corr_zero {y : ℝ} (hy : 28.25 ≤ y) :
-    finite027StairCorrelation y = 0 := by
+private theorem late_corr_zero {y : ℝ} (hy : 28.25 ≤ y) : finite027StairCorrelation y = 0 := by
   have hrad : (36160 : ℝ) * (1 / 1280) ≤ |y| := by
     rw [abs_of_nonneg ((by norm_num only : (0 : ℝ) ≤ 28.25).trans hy)]
     exact (by norm_num only : (36160 : ℝ) * (1 / 1280) = 28.25).le.trans hy
@@ -298,19 +312,19 @@ private theorem late_grid_closed {k : ℕ} (hl : 29440 ≤ k) (hk : k ≤ 36160)
   norm_num only
 
 private theorem late_exp_shift {x d u : ℝ} (hd : d ≤ 1 / 2560)
-    (hu : (-0.0066 : ℝ) ≤ Real.exp x * u) :
-    (-0.0067 : ℝ) ≤ Real.exp (x + d) * u := by
-  have h := (Real.exp_le_exp.mpr hd).trans
-    ((Real.exp_bound_div_one_sub_of_interval (by norm_num only : (0 : ℝ) ≤ 1 / 2560)
-      (by norm_num only)).trans (by norm_num only : (1 : ℝ) / (1 - 1 / 2560) ≤ 1.01))
+    (hu : (-0.0066 : ℝ) ≤ Real.exp x * u) : (-0.0067 : ℝ) ≤ Real.exp (x + d) * u := by
+  have h :=
+    (Real.exp_le_exp.mpr hd).trans
+      ((Real.exp_bound_div_one_sub_of_interval (by norm_num only : (0 : ℝ) ≤ 1 / 2560)
+            (by norm_num only)).trans
+        (by norm_num only : (1 : ℝ) / (1 - 1 / 2560) ≤ 1.01))
   have he := mul_le_mul_of_nonpos_right h (by norm_num only : (-0.0066 : ℝ) ≤ 0)
   calc
     _ ≤ Real.exp d * (-0.0066 : ℝ) := by linarith only [he]
     _ ≤ Real.exp d * (Real.exp x * u) := mul_le_mul_of_nonneg_left hu (Real.exp_pos _).le
     _ = _ := by rw [← mul_assoc, ← Real.exp_add, add_comm d x]
 
-private theorem late_grid_interpolate {k : ℕ} {t : ℝ} (hk : k < 36160)
-    (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
+private theorem late_grid_interpolate {k : ℕ} {t : ℝ} (hk : k < 36160) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
     finite027StairCorrelation ((1 / 1280 : ℝ) * ((k : ℝ) + t)) =
       (1 - t) * finite027StairCorrelation ((k : ℝ) / 1280) +
         t * finite027StairCorrelation (((k : ℝ) + 1) / 1280) := by
@@ -352,11 +366,15 @@ public theorem finite027_weighted_corr_tail_floor {y : ℝ} (hy : 23 ≤ y) :
   simp only [Nat.cast_succ] at h₁
   have b₀ := late_exp_shift (d := t / 2560) (by linarith only [ht₁]) h₀
   have b₁ := late_exp_shift (d := (t - 1) / 2560) (by linarith only [ht₁]) h₁
-  rw [show (k : ℝ) / 2560 + t / 2560 = y / 2 by dsimp only [t]; ring] at b₀
-  rw [show ((k : ℝ) + 1) / 2560 + (t - 1) / 2560 = y / 2 by dsimp only [t]; ring] at b₁
-  have h := add_le_add (mul_le_mul_of_nonneg_left b₀ (sub_nonneg.mpr ht₁))
-    (mul_le_mul_of_nonneg_left b₁ ht₀)
-  have he : y = (1 / 1280 : ℝ) * ((k : ℝ) + t) := by dsimp only [t]; ring
+  rw [show (k : ℝ) / 2560 + t / 2560 = y / 2 by
+      dsimp only [t]; ring] at b₀
+  rw [show ((k : ℝ) + 1) / 2560 + (t - 1) / 2560 = y / 2 by
+      dsimp only [t]; ring] at b₁
+  have h :=
+    add_le_add (mul_le_mul_of_nonneg_left b₀ (sub_nonneg.mpr ht₁))
+      (mul_le_mul_of_nonneg_left b₁ ht₀)
+  have he : y = (1 / 1280 : ℝ) * ((k : ℝ) + t) := by
+    dsimp only [t]; ring
   rw [he, late_grid_interpolate hkb ht₀ ht₁, ← he]
   nlinarith only [h]
 

@@ -34,10 +34,11 @@ private theorem extended_seed_flag_iff {p : ℕ} (hp : p < 1265) :
     intro hc
     by_contra hpr
     have hs := Nat.minFac_sq_le_self ((by decide : 0 < 35).trans hlt) hpr
-    have hf := (Nat.coprime_factorial_iff (show p ≠ 1 from
-      ((by decide : 1 < 35).trans hlt).ne')).mp hc
-    exact (by decide : ¬36^2 < 1265) ((Nat.pow_le_pow_left (Nat.succ_le_of_lt hf) 2).trans_lt
-      (hs.trans_lt hp))
+    have hf :=
+      (Nat.coprime_factorial_iff (show p ≠ 1 from ((by decide : 1 < 35).trans hlt).ne')).mp hc
+    exact
+      (by decide : ¬36 ^ 2 < 1265)
+        ((Nat.pow_le_pow_left (Nat.succ_le_of_lt hf) 2).trans_lt (hs.trans_lt hp))
 
 private def extendedBases : Array ℕ :=
   ((List.range 1265).filter extendedSeedFlag).toArray
@@ -158,19 +159,19 @@ public theorem extended_power_spec {a b n : ℕ} (ha : a ≤ n) (hb : n < b) (hu
 
 private def extendedPrimeFlag (a b : ℕ) : ℕ → Bool :=
   if b ≤ 1265 then extendedSeedFlag
-  else if 1264 < a then
-    let product := extendedBases.toList.prod
-    fun n ↦ decide (n.gcd product = 1)
   else
-    let flags := extendedSieve a b
-    fun n ↦ decide (flags[n - a]? = some true)
+    if 1264 < a then
+      let product := extendedBases.toList.prod
+      fun n ↦ decide (n.gcd product = 1)
+    else
+      let flags := extendedSieve a b
+      fun n ↦ decide (flags[n - a]? = some true)
 
 private theorem extended_prime_flag_iff {a b n : ℕ} (ha : a ≤ n) (hb : n < b) (hu : n ≤ 1600000) :
     extendedPrimeFlag a b n = true ↔ n.Prime := by
   unfold extendedPrimeFlag
   split
-  next h =>
-    exact extended_seed_flag_iff (hb.trans_le h)
+  next h => exact extended_seed_flag_iff (hb.trans_le h)
   next _ =>
     split
     next h =>

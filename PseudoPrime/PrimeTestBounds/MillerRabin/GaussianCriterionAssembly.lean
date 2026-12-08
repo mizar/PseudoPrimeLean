@@ -31,8 +31,8 @@ theorem gaussian_quarter_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.P
     (hrange : Real.log n ≤ 663 ∨ ¬UniformKorseltTriple n) :
     HasRejectingPrime n (gaussianWitnessCutoff (Real.log n)) :=
   (quarter_witness_of_ukt hn ho hc hGRH fun hu ↦
-    quarter_ukt_witness_to663 hn ho hc hu hGRH (hrange.resolve_right (not_not_intro hu))).mono
-      (quarter_max_le_gaussian (Real.log n))
+        quarter_ukt_witness_to663 hn ho hc hu hGRH (hrange.resolve_right (not_not_intro hu))).mono
+    (quarter_max_le_gaussian (Real.log n))
 
 private theorem gaussian_prime_pass {n p : ℕ} (ho : Odd n) (hn : n.Prime) (hp : p.Prime)
     (hb : (p : ℝ) ≤ gaussianWitnessCutoff (Real.log n)) :

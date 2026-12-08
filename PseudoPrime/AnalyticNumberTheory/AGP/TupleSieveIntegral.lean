@@ -27,8 +27,7 @@ private theorem maynard_profile_sq_lipschitz {ι : Type*} [Fintype ι] :
   rw [Real.norm_eq_abs] at hxy
   rw [Real.norm_eq_abs, sq_sub_sq, abs_mul, NNReal.coe_mul, NNReal.coe_ofNat]
   calc
-    _ ≤ 2 * ((C : ℝ) * ‖x - y‖) :=
-      mul_le_mul hsum hxy (abs_nonneg _) (by norm_num only)
+    _ ≤ 2 * ((C : ℝ) * ‖x - y‖) := mul_le_mul hsum hxy (abs_nonneg _) (by norm_num only)
     _ = _ := by ring
 
 /-- Clipping nonnegative coordinates at one preserves the profile:
@@ -38,13 +37,14 @@ private theorem maynard_profile_clamp {ι : Type*} [Fintype ι] (x : ι → ℝ)
   classical
   by_cases h : x ≤ 1
   · exact congrArg maynardProfile (funext fun i ↦ min_eq_left (h i))
-  · obtain ⟨i, hi⟩ : ∃ i, ¬ x i ≤ 1 := not_forall.mp h
+  · obtain ⟨i, hi⟩ : ∃ i, ¬x i ≤ 1 := not_forall.mp h
     have hl : (1 : ℝ) ≤ ∑ j, x j :=
       (le_of_not_ge hi).trans (Finset.single_le_sum (fun j _ ↦ hx j) (Finset.mem_univ i))
     have hr : (1 : ℝ) ≤ ∑ j, min (x j) 1 := by
       have h1 : min (x i) 1 = 1 := min_eq_right (le_of_not_ge hi)
-      exact h1.symm.trans_le
-        (Finset.single_le_sum (fun j _ ↦ le_min (hx j) zero_le_one) (Finset.mem_univ i))
+      exact
+        h1.symm.trans_le
+          (Finset.single_le_sum (fun j _ ↦ le_min (hx j) zero_le_one) (Finset.mem_univ i))
     simp only [maynardProfile, maynard_cutoff_zero hl, maynard_cutoff_zero hr, zero_mul]
 
 /-- The profile is Lipschitz on the nonnegative orthant with a constant
@@ -61,12 +61,13 @@ public theorem maynard_profile_lipschitz_nonneg {ι : Type*} [Fintype ι] :
   have hd : ‖c x - c y‖ ≤ ‖x - y‖ := by
     refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun i ↦ ?_
     change ‖min (x i) 1 - min (y i) 1‖ ≤ _
-    have hi : ‖(x - y) i‖ ≤ ‖x - y‖ :=
-      (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mp le_rfl i
+    have hi : ‖(x - y) i‖ ≤ ‖x - y‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mp le_rfl i
     rw [Real.norm_eq_abs]
-    exact (abs_min_sub_min_le_max _ _ _ _).trans
-      (max_le (by simpa only [Pi.sub_apply, Real.norm_eq_abs] using hi) (by
-        rw [sub_self, abs_zero]; exact norm_nonneg _))
+    exact
+      (abs_min_sub_min_le_max _ _ _ _).trans
+        (max_le (by simpa only [Pi.sub_apply, Real.norm_eq_abs] using hi)
+          (by
+            rw [sub_self, abs_zero]; exact norm_nonneg _))
   have h := lipschitzOnWith_iff_norm_sub_le.mp hK (hc x hx) (hc y hy)
   rw [maynard_profile_clamp x hx, maynard_profile_clamp y hy] at h
   exact h.trans (mul_le_mul_of_nonneg_left hd K.coe_nonneg)
@@ -75,16 +76,17 @@ public theorem maynard_profile_lipschitz_nonneg {ι : Type*} [Fintype ι] :
 on the nonnegative orthant. Clipping a coordinate at one preserves the
 value because the profile vanishes at the boundary of the simplex. -/
 public theorem maynard_profile_sq_l1 {ι : Type*} [Fintype ι] :
-    ∃ K : NNReal, ∀ (x y : ι → ℝ), 0 ≤ x → 0 ≤ y →
-      |maynardProfile x ^ 2 - maynardProfile y ^ 2| ≤ K * ∑ i, |x i - y i| := by
+    ∃ K : NNReal,
+      ∀ (x y : ι → ℝ),
+        0 ≤ x → 0 ≤ y → |maynardProfile x ^ 2 - maynardProfile y ^ 2| ≤ K * ∑ i, |x i - y i| := by
   obtain ⟨K, hK⟩ := maynard_profile_sq_lipschitz (ι := ι)
   refine ⟨K, fun x y hx hy ↦ ?_⟩
   let c (z : ι → ℝ) (i : ι) := min (z i) 1
   have hc (z : ι → ℝ) (hz : 0 ≤ z) : c z ∈ Set.Icc 0 1 :=
     ⟨fun i ↦ le_min (hz i) zero_le_one, fun i ↦ min_le_right _ _⟩
   have hd : ‖c x - c y‖ ≤ ∑ i, |x i - y i| := by
-    refine (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg (x i - y i))).mpr
-      fun i ↦ ?_
+    refine
+      (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg (x i - y i))).mpr fun i ↦ ?_
     change |min (x i) 1 - min (y i) 1| ≤ _
     refine (abs_min_sub_min_le_max _ _ _ _).trans ((max_le le_rfl ?_).trans ?_)
     · rw [sub_self, abs_zero]
@@ -96,32 +98,37 @@ public theorem maynard_profile_sq_l1 {ι : Type*} [Fintype ι] :
 
 /-- The integral of the squared profile over its nonnegative unit cube.
 The profile vanishes outside its simplex in the cube. -/
-@[expose] public noncomputable def maynardProfileIntegral (ι : Type*) [Fintype ι] : ℝ :=
+@[expose]
+public noncomputable def maynardProfileIntegral (ι : Type*) [Fintype ι] : ℝ :=
   ∫ x in (Set.Icc 0 1 : Set (ι → ℝ)), maynardProfile x ^ 2
 
 /-- The arithmetically unrestricted diagonal box sum approximates the
 squared-profile integral. The product cutoff can be inserted because
 the profile vanishes when the total logarithmic coordinate reaches one. -/
 public theorem maynard_base_harmonic_integral {ι : Type*} [Fintype ι] [DecidableEq ι] :
-    ∃ K : NNReal, ∀ N : ℕ, 0 < N →
-      let R := N + 1
-      let δ := 1 / Real.log (R : ℝ)
-      |(∑ r ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 N) with (∏ i, r i) ≤ R,
-          maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ)) / (Real.log R) ^ Fintype.card ι -
-        maynardProfileIntegral ι| ≤
-          ((1 + δ) ^ Fintype.card ι - 1) + (K : ℝ) * δ := by
+    ∃ K : NNReal,
+      ∀ N : ℕ,
+        0 < N →
+          let R := N + 1
+          let δ := 1 / Real.log (R : ℝ)
+          |(∑ r ∈ Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 N) with (∏ i, r i) ≤ R,
+                    maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ)) /
+                  (Real.log R) ^ Fintype.card ι -
+                maynardProfileIntegral ι| ≤
+            ((1 + δ) ^ Fintype.card ι - 1) + (K : ℝ) * δ := by
   obtain ⟨K, hK⟩ := maynard_profile_sq_lipschitz (ι := ι)
   refine ⟨K, fun N hN ↦ ?_⟩
   intro R δ
   let D := Fintype.piFinset (fun _ : ι ↦ Finset.Icc 1 N)
-  have hf (r : ι → ℕ) (hr : r ∈ D) (h : ¬ (∏ i, r i) ≤ R) :
-      maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ) = 0 := by
-    rw [maynardLogSample, maynard_profile_eq_zero_of_prod (Nat.succ_lt_succ hN)
-      (fun i ↦ (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hr i)).1) (le_of_lt (lt_of_not_ge h)),
+  have hf (r : ι → ℕ) (hr : r ∈ D) (h : ¬(∏ i, r i) ≤ R) :
+    maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ) = 0 := by
+    rw [maynardLogSample,
+      maynard_profile_eq_zero_of_prod (Nat.succ_lt_succ hN)
+        (fun i ↦ (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hr i)).1) (le_of_lt (lt_of_not_ge h)),
       zero_pow (by decide : 2 ≠ 0), zero_div]
   have hbox :
-      (∑ r ∈ D with (∏ i, r i) ≤ R, maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ)) =
-        ∑ r ∈ D, maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ) := by
+    (∑ r ∈ D with (∏ i, r i) ≤ R, maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ)) =
+      ∑ r ∈ D, maynardLogSample R r ^ 2 / ((∏ i, r i : ℕ) : ℝ) := by
     rw [Finset.sum_filter]
     refine Finset.sum_congr rfl fun r hr ↦ ?_
     by_cases h : (∏ i, r i) ≤ R
@@ -140,9 +147,8 @@ private theorem sieve_local_denom_prod {ι : Type*} (I : Finset ι) (ω : ℕ �
     (hr : Squarefree (∏ i ∈ I, r i)) :
     sieveLocalDenom ω (∏ i ∈ I, r i) = ∏ i ∈ I, sieveLocalDenom ω (r i) := by
   classical
-  induction I using Finset.induction_on with
-  | empty =>
-    simp only [Finset.prod_empty, sieveLocalDenom, Nat.primeFactors_one]
+    induction I using Finset.induction_on with
+  | empty => simp only [Finset.prod_empty, sieveLocalDenom, Nat.primeFactors_one]
   | insert i I hi ih =>
     rw [Finset.prod_insert hi] at hr
     have hsq : Squarefree (∏ j ∈ I, r j) := hr.squarefree_of_dvd (dvd_mul_left _ _)
@@ -152,8 +158,8 @@ private theorem sieve_local_denom_prod {ι : Type*} (I : Finset ι) (ω : ℕ �
 /-- The diagonal weight factors by coordinate on the actual affine
 input. This exposes the coordinate multiplicative weights to the
 comparison with unrestricted product harmonic sums. -/
-public theorem maynard_diagonal_weight_coords {ι : Type*} [Fintype ι]
-    {A B r : ι → ℕ} {W R : ℕ} (hr : r ∈ maynardAffineInput A B W R) :
+public theorem maynard_diagonal_weight_coords {ι : Type*} [Fintype ι] {A B r : ι → ℕ} {W R : ℕ}
+    (hr : r ∈ maynardAffineInput A B W R) :
     let ω := affineSieveRootCount Finset.univ A B
     maynardLogSample R r ^ 2 / (sieveLocalDenom ω (∏ i, r i) : ℝ) =
       maynardLogSample R r ^ 2 * ∏ i, (1 : ℝ) / sieveLocalDenom ω (r i) := by
@@ -166,9 +172,8 @@ public theorem maynard_diagonal_weight_coords {ι : Type*} [Fintype ι]
 /-- If two affine forms vanish at the same residue, their cross products
 agree modulo the prime. Eliminating the common parameter proves the
 congruence without any invertibility assumption. -/
-public theorem affine_cross_modEq_of_root {p a b c d t : ℕ}
-    (h₁ : p ∣ a * t + b) (h₂ : p ∣ c * t + d) :
-    a * d ≡ c * b [MOD p] := by
+public theorem affine_cross_modEq_of_root {p a b c d t : ℕ} (h₁ : p ∣ a * t + b)
+    (h₂ : p ∣ c * t + d) : a * d ≡ c * b [MOD p] := by
   have h₁' := (Nat.modEq_zero_iff_dvd.mpr h₁).mul_left c
   have h₂' := (Nat.modEq_zero_iff_dvd.mpr h₂).mul_left a
   have h := h₂'.trans h₁'.symm
@@ -179,17 +184,17 @@ public theorem affine_cross_modEq_of_root {p a b c d t : ℕ}
 products differ, every coordinate gets its own root. This identifies the
 local diagonal factor at primes away from the slope and determinant
 divisors. -/
-public theorem sieve_prime_choices_of_nondeg {ι : Type*} (I : Finset ι) (A B : ι → ℕ)
-    {p : ℕ} (hp : p.Prime) (hA : ∀ i ∈ I, (A i).Coprime p)
-    (hsep : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ¬ A i * B j ≡ A j * B i [MOD p]) :
+public theorem sieve_prime_choices_of_nondeg {ι : Type*} (I : Finset ι) (A B : ι → ℕ) {p : ℕ}
+    (hp : p.Prime) (hA : ∀ i ∈ I, (A i).Coprime p)
+    (hsep : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ¬A i * B j ≡ A j * B i [MOD p]) :
     sievePrimeChoices I A B p = I := by
   classical
   refine Finset.Subset.antisymm (Finset.filter_subset _ _) fun i hi ↦ ?_
   obtain ⟨t, ht⟩ := affine_root_exists (B := B i) hp.ne_zero (hA i hi)
   have hm := (Nat.mod_modEq t p).mul_left (A i) |>.add_right (B i)
   have hu := Nat.modEq_zero_iff_dvd.mp (hm.trans (Nat.modEq_zero_iff_dvd.mpr ht))
-  obtain ⟨j, hj, hju, hs⟩ := sieve_root_index_exists (I := I)
-    (L := fun i n ↦ A i * n + B i) ⟨i, hi, hu⟩
+  obtain ⟨j, hj, hju, hs⟩ :=
+    sieve_root_index_exists (I := I) (L := fun i n ↦ A i * n + B i) ⟨i, hi, hu⟩
   have hji : j = i := by
     by_contra h
     exact hsep i hi j hj (Ne.symm h) (affine_cross_modEq_of_root hu hju)
@@ -197,25 +202,22 @@ public theorem sieve_prime_choices_of_nondeg {ι : Type*} (I : Finset ι) (A B :
 
 /-- Away from the degeneracy congruences, the local root count is the
 number of forms. The root-count denominator then uses `p - k`. -/
-public theorem affine_sieve_root_count_of_nondeg {ι : Type*} (I : Finset ι) (A B : ι → ℕ)
-    {p : ℕ} (hp : p.Prime) (hA : ∀ i ∈ I, (A i).Coprime p)
-    (hB : ∀ i ∈ I, (A i).Coprime (B i))
-    (hsep : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ¬ A i * B j ≡ A j * B i [MOD p]) :
+public theorem affine_sieve_root_count_of_nondeg {ι : Type*} (I : Finset ι) (A B : ι → ℕ) {p : ℕ}
+    (hp : p.Prime) (hA : ∀ i ∈ I, (A i).Coprime p) (hB : ∀ i ∈ I, (A i).Coprime (B i))
+    (hsep : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ¬A i * B j ≡ A j * B i [MOD p]) :
     affineSieveRootCount I A B p = I.card := by
   rw [← sieve_prime_choices_card I A B hp hB, sieve_prime_choices_of_nondeg I A B hp hA hsep]
 
 /-- The product of slopes and non-diagonal absolute cross differences.
 All primes at which the generic root count can fail divide this product. -/
-@[expose] public def affineRootBadProduct {ι : Type*} [DecidableEq ι]
-    (I : Finset ι) (A B : ι → ℕ) : ℕ :=
-  (∏ i ∈ I, A i) *
-    ∏ u ∈ I.offDiag, Nat.dist (A u.1 * B u.2) (A u.2 * B u.1)
+@[expose]
+public def affineRootBadProduct {ι : Type*} [DecidableEq ι] (I : Finset ι) (A B : ι → ℕ) : ℕ :=
+  (∏ i ∈ I, A i) * ∏ u ∈ I.offDiag, Nat.dist (A u.1 * B u.2) (A u.2 * B u.1)
 
 /-- Positive slopes and distinct cross products give a positive bad-prime
 product, so its exceptional prime set is finite. -/
-public theorem affine_root_bad_product_pos {ι : Type*} [DecidableEq ι]
-    (I : Finset ι) (A B : ι → ℕ) (hA : ∀ i ∈ I, 0 < A i)
-    (hsep : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → A i * B j ≠ A j * B i) :
+public theorem affine_root_bad_product_pos {ι : Type*} [DecidableEq ι] (I : Finset ι) (A B : ι → ℕ)
+    (hA : ∀ i ∈ I, 0 < A i) (hsep : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → A i * B j ≠ A j * B i) :
     0 < affineRootBadProduct I A B := by
   refine Nat.mul_pos (Finset.prod_pos hA) (Finset.prod_pos fun u hu ↦ ?_)
   obtain ⟨hi, hj, hij⟩ := Finset.mem_offDiag.mp hu
@@ -224,10 +226,9 @@ public theorem affine_root_bad_product_pos {ι : Type*} [DecidableEq ι]
 /-- At every prime outside the bad-prime product the diagonal uses the
 generic root count `I.card`. The assertion is uniform in the size of
 the coefficients and identifies the arithmetic exceptional set. -/
-public theorem affine_root_count_of_not_dvd {ι : Type*} [DecidableEq ι]
-    (I : Finset ι) (A B : ι → ℕ) {p : ℕ} (hp : p.Prime)
-    (hB : ∀ i ∈ I, (A i).Coprime (B i)) (hbad : ¬ p ∣ affineRootBadProduct I A B) :
-    affineSieveRootCount I A B p = I.card := by
+public theorem affine_root_count_of_not_dvd {ι : Type*} [DecidableEq ι] (I : Finset ι) (A B : ι → ℕ)
+    {p : ℕ} (hp : p.Prime) (hB : ∀ i ∈ I, (A i).Coprime (B i))
+    (hbad : ¬p ∣ affineRootBadProduct I A B) : affineSieveRootCount I A B p = I.card := by
   refine affine_sieve_root_count_of_nondeg I A B hp (fun i hi ↦ ?_) hB (fun i hi j hj hij h ↦ ?_)
   · apply (hp.coprime_iff_not_dvd.mpr fun h ↦ ?_).symm
     exact hbad ((h.trans (Finset.dvd_prod_of_mem A hi)).trans (dvd_mul_right _ _))
@@ -237,9 +238,9 @@ public theorem affine_root_count_of_not_dvd {ι : Type*} [DecidableEq ι]
         exact (Nat.modEq_iff_dvd' hle).mp h
       · rw [Nat.dist_eq_sub_of_le_right hle]
         exact (Nat.modEq_iff_dvd' hle).mp h.symm
-    have he := Finset.dvd_prod_of_mem
-      (fun u : ι × ι ↦ Nat.dist (A u.1 * B u.2) (A u.2 * B u.1))
-      ((Finset.mem_offDiag (x := (i, j))).mpr ⟨hi, hj, hij⟩)
+    have he :=
+      Finset.dvd_prod_of_mem (fun u : ι × ι ↦ Nat.dist (A u.1 * B u.2) (A u.2 * B u.1))
+        ((Finset.mem_offDiag (x := (i, j))).mpr ⟨hi, hj, hij⟩)
     exact hbad ((hd.trans he).trans (dvd_mul_left _ _))
 
 end PseudoPrime.AnalyticNumberTheory.AGP

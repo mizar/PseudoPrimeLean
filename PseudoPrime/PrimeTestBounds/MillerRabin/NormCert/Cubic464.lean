@@ -24,12 +24,14 @@ private theorem check464 :
   decide_cbv
 
 private theorem row464 :
-    (∑ j ∈ Finset.range 128, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 128,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       70460873238980399541020148653995 :=
   ((refined_cubic_energy_diff_eq 464 59521 128 _).trans
-    (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
-      (by decide +kernel))).symm.trans check464
+        (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
+          (by decide +kernel))).symm.trans
+    check464
 
 -- The kernel evaluates a whole integer block before composing adjacent certificates.
 set_option maxRecDepth 4096 in
@@ -40,19 +42,21 @@ private theorem check465 :
   decide_cbv
 
 private theorem row465 :
-    (∑ j ∈ Finset.range 128, (2 * refinedSplineSample (59649 + j) ^ 2 +
-      refinedSplineSample (59649 + j) * refinedSplineSample (59649 + j + 1))) =
+    (∑ j ∈ Finset.range 128,
+        (2 * refinedSplineSample (59649 + j) ^ 2 +
+          refinedSplineSample (59649 + j) * refinedSplineSample (59649 + j + 1))) =
       69585593182250107228706136742568 :=
   ((refined_cubic_energy_diff_eq 465 59649 128 _).trans
-    (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
-      (by decide +kernel))).symm.trans check465
+        (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
+          (by decide +kernel))).symm.trans
+    check465
 
 private theorem through465 :
-    (∑ j ∈ Finset.range 256, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 256,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       140046466421230506769726285396563 := by
-  rw [show (256 : ℕ) = 128 + 128 from rfl, Finset.sum_range_add,
-    row464]
+  rw [show (256 : ℕ) = 128 + 128 from rfl, Finset.sum_range_add, row464]
   simp only [← Nat.add_assoc, Nat.reduceAdd, row465]
   rfl
 
@@ -65,19 +69,21 @@ private theorem check466 :
   decide_cbv
 
 private theorem row466 :
-    (∑ j ∈ Finset.range 128, (2 * refinedSplineSample (59777 + j) ^ 2 +
-      refinedSplineSample (59777 + j) * refinedSplineSample (59777 + j + 1))) =
+    (∑ j ∈ Finset.range 128,
+        (2 * refinedSplineSample (59777 + j) ^ 2 +
+          refinedSplineSample (59777 + j) * refinedSplineSample (59777 + j + 1))) =
       68721185378906164441075373098310 :=
   ((refined_cubic_energy_diff_eq 466 59777 128 _).trans
-    (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
-      (by decide +kernel))).symm.trans check466
+        (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
+          (by decide +kernel))).symm.trans
+    check466
 
 private theorem through466 :
-    (∑ j ∈ Finset.range 384, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 384,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       208767651800136671210801658494873 := by
-  rw [show (384 : ℕ) = 256 + 128 from rfl, Finset.sum_range_add,
-    through465]
+  rw [show (384 : ℕ) = 256 + 128 from rfl, Finset.sum_range_add, through465]
   simp only [← Nat.add_assoc, Nat.reduceAdd, row466]
   rfl
 
@@ -90,19 +96,21 @@ private theorem check467 :
   decide_cbv
 
 private theorem row467 :
-    (∑ j ∈ Finset.range 128, (2 * refinedSplineSample (59905 + j) ^ 2 +
-      refinedSplineSample (59905 + j) * refinedSplineSample (59905 + j + 1))) =
+    (∑ j ∈ Finset.range 128,
+        (2 * refinedSplineSample (59905 + j) ^ 2 +
+          refinedSplineSample (59905 + j) * refinedSplineSample (59905 + j + 1))) =
       67867514888701988143660282566259 :=
   ((refined_cubic_energy_diff_eq 467 59905 128 _).trans
-    (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
-      (by decide +kernel))).symm.trans check467
+        (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
+          (by decide +kernel))).symm.trans
+    check467
 
 private theorem through467 :
-    (∑ j ∈ Finset.range 512, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 512,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       276635166688838659354461941061132 := by
-  rw [show (512 : ℕ) = 384 + 128 from rfl, Finset.sum_range_add,
-    through466]
+  rw [show (512 : ℕ) = 384 + 128 from rfl, Finset.sum_range_add, through466]
   simp only [← Nat.add_assoc, Nat.reduceAdd, row467]
   rfl
 
@@ -115,19 +123,21 @@ private theorem check468 :
   decide_cbv
 
 private theorem row468 :
-    (∑ j ∈ Finset.range 128, (2 * refinedSplineSample (60033 + j) ^ 2 +
-      refinedSplineSample (60033 + j) * refinedSplineSample (60033 + j + 1))) =
+    (∑ j ∈ Finset.range 128,
+        (2 * refinedSplineSample (60033 + j) ^ 2 +
+          refinedSplineSample (60033 + j) * refinedSplineSample (60033 + j + 1))) =
       67024448790301905427918294465117 :=
   ((refined_cubic_energy_diff_eq 468 60033 128 _).trans
-    (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
-      (by decide +kernel))).symm.trans check468
+        (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
+          (by decide +kernel))).symm.trans
+    check468
 
 private theorem through468 :
-    (∑ j ∈ Finset.range 640, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 640,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       343659615479140564782380235526249 := by
-  rw [show (640 : ℕ) = 512 + 128 from rfl, Finset.sum_range_add,
-    through467]
+  rw [show (640 : ℕ) = 512 + 128 from rfl, Finset.sum_range_add, through467]
   simp only [← Nat.add_assoc, Nat.reduceAdd, row468]
   rfl
 
@@ -140,19 +150,21 @@ private theorem check469 :
   decide_cbv
 
 private theorem row469 :
-    (∑ j ∈ Finset.range 128, (2 * refinedSplineSample (60161 + j) ^ 2 +
-      refinedSplineSample (60161 + j) * refinedSplineSample (60161 + j + 1))) =
+    (∑ j ∈ Finset.range 128,
+        (2 * refinedSplineSample (60161 + j) ^ 2 +
+          refinedSplineSample (60161 + j) * refinedSplineSample (60161 + j + 1))) =
       66191855841976198491344918448109 :=
   ((refined_cubic_energy_diff_eq 469 60161 128 _).trans
-    (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
-      (by decide +kernel))).symm.trans check469
+        (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
+          (by decide +kernel))).symm.trans
+    check469
 
 private theorem through469 :
-    (∑ j ∈ Finset.range 768, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 768,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       409851471321116763273725153974358 := by
-  rw [show (768 : ℕ) = 640 + 128 from rfl, Finset.sum_range_add,
-    through468]
+  rw [show (768 : ℕ) = 640 + 128 from rfl, Finset.sum_range_add, through468]
   simp only [← Nat.add_assoc, Nat.reduceAdd, row469]
   rfl
 
@@ -165,19 +177,21 @@ private theorem check470 :
   decide_cbv
 
 private theorem row470 :
-    (∑ j ∈ Finset.range 128, (2 * refinedSplineSample (60289 + j) ^ 2 +
-      refinedSplineSample (60289 + j) * refinedSplineSample (60289 + j + 1))) =
+    (∑ j ∈ Finset.range 128,
+        (2 * refinedSplineSample (60289 + j) ^ 2 +
+          refinedSplineSample (60289 + j) * refinedSplineSample (60289 + j + 1))) =
       65369606281398017278844001158554 :=
   ((refined_cubic_energy_diff_eq 470 60289 128 _).trans
-    (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
-      (by decide +kernel))).symm.trans check470
+        (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
+          (by decide +kernel))).symm.trans
+    check470
 
 private theorem through470 :
-    (∑ j ∈ Finset.range 896, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 896,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       475221077602514780552569155132912 := by
-  rw [show (896 : ℕ) = 768 + 128 from rfl, Finset.sum_range_add,
-    through469]
+  rw [show (896 : ℕ) = 768 + 128 from rfl, Finset.sum_range_add, through469]
   simp only [← Nat.add_assoc, Nat.reduceAdd, row470]
   rfl
 
@@ -190,19 +204,21 @@ private theorem check471 :
   decide_cbv
 
 private theorem row471 :
-    (∑ j ∈ Finset.range 128, (2 * refinedSplineSample (60417 + j) ^ 2 +
-      refinedSplineSample (60417 + j) * refinedSplineSample (60417 + j + 1))) =
+    (∑ j ∈ Finset.range 128,
+        (2 * refinedSplineSample (60417 + j) ^ 2 +
+          refinedSplineSample (60417 + j) * refinedSplineSample (60417 + j + 1))) =
       64557572178523116020601225566235 :=
   ((refined_cubic_energy_diff_eq 471 60417 128 _).trans
-    (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
-      (by decide +kernel))).symm.trans check471
+        (refined_cubic_energy_eq (by decide) (by decide) (by decide +kernel)
+          (by decide +kernel))).symm.trans
+    check471
 
 private theorem through471 :
-    (∑ j ∈ Finset.range 1024, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 1024,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       539778649781037896573170380699147 := by
-  rw [show (1024 : ℕ) = 896 + 128 from rfl, Finset.sum_range_add,
-    through470]
+  rw [show (1024 : ℕ) = 896 + 128 from rfl, Finset.sum_range_add, through470]
   simp only [← Nat.add_assoc, Nat.reduceAdd, row471]
   rfl
 
@@ -210,8 +226,9 @@ public section
 
 /-- Exact energy of the cubic cells in the specified consecutive block. -/
 theorem refined_cubic_certificate_464 :
-    (∑ j ∈ Finset.range 1024, (2 * refinedSplineSample (59521 + j) ^ 2 +
-      refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
+    (∑ j ∈ Finset.range 1024,
+        (2 * refinedSplineSample (59521 + j) ^ 2 +
+          refinedSplineSample (59521 + j) * refinedSplineSample (59521 + j + 1))) =
       539778649781037896573170380699147 :=
   through471
 

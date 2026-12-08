@@ -14,16 +14,17 @@ namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- The indices eligible to receive a prime. An index is eligible if it is
 the designated representative of some root residue modulo that prime. -/
-@[expose] public noncomputable def sievePrimeChoices {ι : Type*} (I : Finset ι)
-    (A B : ι → ℕ) (p : ℕ) : Finset ι := by
+@[expose]
+public noncomputable def sievePrimeChoices {ι : Type*} (I : Finset ι) (A B : ι → ℕ) (p : ℕ) :
+    Finset ι := by
   classical
-  exact I.filter fun i ↦ ∃ u ∈ Finset.range p,
-    sieveRootIndex I (fun j t ↦ A j * t + B j) p u = some i
+    exact
+    I.filter fun i ↦ ∃ u ∈ Finset.range p, sieveRootIndex I (fun j t ↦ A j * t + B j) p u = some i
 
 /-- A selected index really belongs to the family and its form vanishes
 at the specified residue. -/
-public theorem sieve_root_index_spec {ι : Type*} {I : Finset ι} {L : ι → ℕ → ℕ}
-    {p u : ℕ} {i : ι} (h : sieveRootIndex I L p u = some i) : i ∈ I ∧ p ∣ L i u := by
+public theorem sieve_root_index_spec {ι : Type*} {I : Finset ι} {L : ι → ℕ → ℕ} {p u : ℕ} {i : ι}
+    (h : sieveRootIndex I L p u = some i) : i ∈ I ∧ p ∣ L i u := by
   classical
   by_cases h' : ∃ j ∈ I, p ∣ L j u
   · rw [sieveRootIndex, dite_eq_left h'] at h
@@ -34,27 +35,27 @@ public theorem sieve_root_index_spec {ι : Type*} {I : Finset ι} {L : ι → �
 /-- The eligible indices are in bijection with the root residues.
 A primitive form has at most one root, so the choice of representative
 identifies one index per root. -/
-public theorem sieve_prime_choices_card {ι : Type*} (I : Finset ι)
-    (A B : ι → ℕ) {p : ℕ} (hp : p.Prime) (hAB : ∀ i ∈ I, (A i).Coprime (B i)) :
+public theorem sieve_prime_choices_card {ι : Type*} (I : Finset ι) (A B : ι → ℕ) {p : ℕ}
+    (hp : p.Prime) (hAB : ∀ i ∈ I, (A i).Coprime (B i)) :
     (sievePrimeChoices I A B p).card = affineSieveRootCount I A B p := by
   classical
   let U := (Finset.range p).filter fun u ↦ ∃ i ∈ I, p ∣ A i * u + B i
   let f := sieveRootIndex I (fun i t ↦ A i * t + B i) p
   have hinj : Set.InjOn f (↑U : Set ℕ) := by
     intro u hu v hv h
-    obtain ⟨i, hi, hru, hui⟩ := sieve_root_index_exists (I := I)
-      (L := fun i t ↦ A i * t + B i) (Finset.mem_filter.mp hu).2
+    obtain ⟨i, hi, hru, hui⟩ :=
+      sieve_root_index_exists (I := I) (L := fun i t ↦ A i * t + B i) (Finset.mem_filter.mp hu).2
     have hrv := (sieve_root_index_spec (h.symm.trans hui)).2
-    exact affine_root_unique hp (hAB i hi)
-      (Finset.mem_range.mp (Finset.mem_filter.mp hu).1)
-      (Finset.mem_range.mp (Finset.mem_filter.mp hv).1) hru hrv
+    exact
+      affine_root_unique hp (hAB i hi) (Finset.mem_range.mp (Finset.mem_filter.mp hu).1)
+        (Finset.mem_range.mp (Finset.mem_filter.mp hv).1) hru hrv
   have himg : U.image f = (sievePrimeChoices I A B p).image Option.some := by
     ext x
     simp only [Finset.mem_image]
     constructor
     · rintro ⟨u, hu, hux⟩
-      obtain ⟨i, hi, _, hui⟩ := sieve_root_index_exists (I := I)
-        (L := fun i t ↦ A i * t + B i) (Finset.mem_filter.mp hu).2
+      obtain ⟨i, hi, _, hui⟩ :=
+        sieve_root_index_exists (I := I) (L := fun i t ↦ A i * t + B i) (Finset.mem_filter.mp hu).2
       exact ⟨i, Finset.mem_filter.mpr ⟨hi, u, (Finset.mem_filter.mp hu).1, hui⟩, hui.symm.trans hux⟩
     · rintro ⟨i, hi, rfl⟩
       obtain ⟨hi', u, hu, hui⟩ := Finset.mem_filter.mp hi
@@ -66,31 +67,33 @@ public theorem sieve_prime_choices_card {ι : Type*} (I : Finset ι)
 /-- On any fixed product, the coordinate of a prime in an admissible input
 is one of the eligible indices. This extracts the local choice from the
 support used by the concrete Maynard coefficients. -/
-public theorem maynard_input_prime_choice {ι : Type*} [Fintype ι]
-    {A B r : ι → ℕ} {W R p : ℕ} {i : ι} (hr : r ∈ maynardAffineInput A B W R)
-    (hi : p ∈ (r i).primeFactors) : i ∈ sievePrimeChoices Finset.univ A B p := by
+public theorem maynard_input_prime_choice {ι : Type*} [Fintype ι] {A B r : ι → ℕ} {W R p : ℕ}
+    {i : ι} (hr : r ∈ maynardAffineInput A B W R) (hi : p ∈ (r i).primeFactors) :
+    i ∈ sievePrimeChoices Finset.univ A B p := by
   classical
   have hp := (Nat.mem_primeFactors.mp hi).1
-  have hA : (A i).Coprime p := (((Finset.mem_filter.mp hr).2.2.2.2 i).2.1).symm.of_dvd_right
-    (Nat.dvd_of_mem_primeFactors hi)
+  have hA : (A i).Coprime p :=
+    (((Finset.mem_filter.mp hr).2.2.2.2 i).2.1).symm.of_dvd_right (Nat.dvd_of_mem_primeFactors hi)
   obtain ⟨u, hu⟩ := affine_root_exists (B := B i) hp.ne_zero hA
   have hm : u % p ≡ u [MOD p] := Nat.mod_modEq u p
-  have hu' := Nat.modEq_zero_iff_dvd.mp (((hm.mul_left (A i)).add_right (B i)).trans
-    (Nat.modEq_zero_iff_dvd.mpr hu))
-  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, u % p, Finset.mem_range.mpr (Nat.mod_lt u hp.pos),
-    ((Finset.mem_filter.mp hr).2.2.2.2 i).2.2 p hi _
-      (Finset.mem_range.mpr (Nat.mod_lt u hp.pos)) hu'⟩
+  have hu' :=
+    Nat.modEq_zero_iff_dvd.mp
+      (((hm.mul_left (A i)).add_right (B i)).trans (Nat.modEq_zero_iff_dvd.mpr hu))
+  exact
+    Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, u % p, Finset.mem_range.mpr (Nat.mod_lt u hp.pos),
+        ((Finset.mem_filter.mp hr).2.2.2.2 i).2.2 p hi _
+          (Finset.mem_range.mpr (Nat.mod_lt u hp.pos)) hu'⟩
 
 /-- The local signed factor on a fixed prime support. It is `p-1`
 for two equal coordinate choices and `-1` otherwise. -/
-@[expose] public noncomputable def sieveAssignmentFactor {ι : Type*} (p : ℕ) (i j : ι) : ℝ := by
-  classical
-  exact if i = j then (p : ℝ) - 1 else -1
+@[expose]
+public noncomputable def sieveAssignmentFactor {ι : Type*} (p : ℕ) (i j : ι) : ℝ := by
+  classical exact if i = j then (p : ℝ) - 1 else -1
 
 /-- Summing the local factor over all possible coordinates gives the local
 denominator `p - ω(p)` when the original coordinate is eligible. -/
-public theorem sieve_assignment_factor_sum {ι : Type*} (J : Finset ι) {i : ι}
-    (hi : i ∈ J) (p : ℕ) :
+public theorem sieve_assignment_factor_sum {ι : Type*} (J : Finset ι) {i : ι} (hi : i ∈ J) (p : ℕ) :
     (∑ j ∈ J, sieveAssignmentFactor p i j) = (p : ℝ) - J.card := by
   classical
   have hf (j : ι) : sieveAssignmentFactor p i j = (if j = i then (p : ℝ) else 0) - 1 := by
@@ -102,17 +105,16 @@ public theorem sieve_assignment_factor_sum {ι : Type*} (J : Finset ι) {i : ι}
 
 /-- The absolute local row sum is `p + ω(p) - 2`. This factor controls the
 change of the sampled profile under reassignment of selected primes. -/
-public theorem sieve_assignment_abs_sum {ι : Type*} (J : Finset ι) {i : ι}
-    (hi : i ∈ J) {p : ℕ} (hp : 1 ≤ p) :
-    (∑ j ∈ J, |sieveAssignmentFactor p i j|) = (p : ℝ) + J.card - 2 := by
+public theorem sieve_assignment_abs_sum {ι : Type*} (J : Finset ι) {i : ι} (hi : i ∈ J) {p : ℕ}
+    (hp : 1 ≤ p) : (∑ j ∈ J, |sieveAssignmentFactor p i j|) = (p : ℝ) + J.card - 2 := by
   classical
   have hf (j : ι) : |sieveAssignmentFactor p i j| = (if j = i then (p : ℝ) - 2 else 0) + 1 := by
     by_cases h : j = i
     · rw [sieveAssignmentFactor, h, ite_eq_left rfl, ite_eq_left rfl,
         abs_of_nonneg (sub_nonneg.mpr (Nat.one_le_cast.mpr hp))]
       ring
-    · rw [sieveAssignmentFactor, ite_eq_right (Ne.symm h), ite_eq_right h, zero_add,
-        abs_neg, abs_one]
+    · rw [sieveAssignmentFactor, ite_eq_right (Ne.symm h), ite_eq_right h, zero_add, abs_neg,
+        abs_one]
   simp only [hf, Finset.sum_add_distrib, Finset.sum_ite_eq', hi, ite_true, Finset.sum_const,
     nsmul_eq_mul, mul_one]
   ring
@@ -123,8 +125,7 @@ public theorem sieve_assignment_moved_sum {ι : Type*} [DecidableEq ι] (J : Fin
     (hi : i ∈ J) (p : ℕ) :
     (∑ j ∈ J, if i = j then (0 : ℝ) else |sieveAssignmentFactor p i j|) = J.card - 1 := by
   have hf (j : ι) :
-      (if i = j then (0 : ℝ) else |sieveAssignmentFactor p i j|) =
-        1 - (if j = i then 1 else 0) := by
+    (if i = j then (0 : ℝ) else |sieveAssignmentFactor p i j|) = 1 - (if j = i then 1 else 0) := by
     by_cases h : j = i
     · rw [h, ite_eq_left rfl, ite_eq_left rfl, sub_self]
     · rw [ite_eq_right (Ne.symm h), ite_eq_right h, sieveAssignmentFactor, ite_eq_right (Ne.symm h),
@@ -135,8 +136,8 @@ public theorem sieve_assignment_moved_sum {ι : Type*} [DecidableEq ι] (J : Fin
 /-- The signed row sum over all prime assignments factors as the product
 of the local denominators. Replacing the profile at each variable
 assignment by the original profile therefore collapses the row. -/
-public theorem sieve_assignment_row_sum {ι κ : Type*} [Fintype κ] [DecidableEq κ]
-    (J : κ → Finset ι) (p : κ → ℕ) (a : κ → ι) (ha : ∀ k, a k ∈ J k) :
+public theorem sieve_assignment_row_sum {ι κ : Type*} [Fintype κ] [DecidableEq κ] (J : κ → Finset ι)
+    (p : κ → ℕ) (a : κ → ι) (ha : ∀ k, a k ∈ J k) :
     (∑ b ∈ Fintype.piFinset J, ∏ k, sieveAssignmentFactor (p k) (a k) (b k)) =
       ∏ k, ((p k : ℝ) - (J k).card) := by
   rw [← Finset.prod_univ_sum J (fun k b ↦ sieveAssignmentFactor (p k) (a k) b)]
@@ -146,38 +147,38 @@ public theorem sieve_assignment_row_sum {ι κ : Type*} [Fintype κ] [DecidableE
 absolute row sums away from that coordinate and the number of strict moves
 at the marked coordinate. This is the local moment used with a logarithmic
 bound on the variation of the sampled profile. -/
-public theorem sieve_assignment_marked_sum {ι κ : Type*} [Fintype κ]
-    [DecidableEq κ] [DecidableEq ι] (J : κ → Finset ι) (p : κ → ℕ) (a : κ → ι)
-    (ha : ∀ k, a k ∈ J k) (hp : ∀ k, 1 ≤ p k) (j : κ) :
-    (∑ b ∈ Fintype.piFinset J, if a j = b j then 0 else
-      ∏ k, |sieveAssignmentFactor (p k) (a k) (b k)|) =
-        ((J j).card - 1 : ℝ) * ∏ k ∈ Finset.univ.erase j, ((p k : ℝ) + (J k).card - 2) := by
+public theorem sieve_assignment_marked_sum {ι κ : Type*} [Fintype κ] [DecidableEq κ] [DecidableEq ι]
+    (J : κ → Finset ι) (p : κ → ℕ) (a : κ → ι) (ha : ∀ k, a k ∈ J k) (hp : ∀ k, 1 ≤ p k) (j : κ) :
+    (∑ b ∈ Fintype.piFinset J,
+        if a j = b j then 0 else ∏ k, |sieveAssignmentFactor (p k) (a k) (b k)|) =
+      ((J j).card - 1 : ℝ) * ∏ k ∈ Finset.univ.erase j, ((p k : ℝ) + (J k).card - 2) := by
   let f (k : κ) (i : ι) :=
     if k = j ∧ a k = i then (0 : ℝ) else |sieveAssignmentFactor (p k) (a k) i|
-  have hb (b : κ → ι) : (if a j = b j then 0 else
-      ∏ k, |sieveAssignmentFactor (p k) (a k) (b k)|) = ∏ k, f k (b k) := by
+  have hb (b : κ → ι) :
+    (if a j = b j then 0 else ∏ k, |sieveAssignmentFactor (p k) (a k) (b k)|) = ∏ k, f k (b k) := by
     by_cases hh : a j = b j
     · rw [ite_eq_left hh]
-      exact (Finset.prod_eq_zero (f := fun k ↦ f k (b k)) (Finset.mem_univ j)
-        (ite_eq_left (And.intro rfl hh))).symm
+      exact
+        (Finset.prod_eq_zero (f := fun k ↦ f k (b k)) (Finset.mem_univ j)
+            (ite_eq_left (And.intro rfl hh))).symm
     · rw [ite_eq_right hh]
       refine Finset.prod_congr rfl fun k _ ↦ ?_
-      have hn : ¬ (k = j ∧ a k = b k) := fun ⟨h, hab⟩ ↦ hh (h ▸ hab)
+      have hn : ¬(k = j ∧ a k = b k) := fun ⟨h, hab⟩ ↦ hh (h ▸ hab)
       exact (ite_eq_right hn).symm
   simp only [hb]
   rw [← Finset.prod_univ_sum J f, ← Finset.mul_prod_erase _ _ (Finset.mem_univ j)]
   congr 1
   · simpa only [f, and_true, true_and] using sieve_assignment_moved_sum (J j) (ha j) (p j)
-  · exact Finset.prod_congr rfl fun k hk ↦ by
-      simp only [f, (Finset.mem_erase.mp hk).1, false_and, ite_false]
-      exact sieve_assignment_abs_sum (J k) (ha k) (hp k)
+  · exact
+      Finset.prod_congr rfl fun k hk ↦ by
+        simp only [f, (Finset.mem_erase.mp hk).1, false_and, ite_false]
+        exact sieve_assignment_abs_sum (J k) (ha k) (hp k)
 
 /-- Assign each prime in `P` to one coordinate and multiply the primes
 assigned to each coordinate. -/
-@[expose] public noncomputable def primeAssignmentTuple {ι : Type*} {P : Finset ℕ}
-    (a : ↥P → ι) (i : ι) : ℕ := by
-  classical
-  exact ∏ p ∈ P.attach.filter (fun p ↦ a p = i), p.val
+@[expose]
+public noncomputable def primeAssignmentTuple {ι : Type*} {P : Finset ℕ} (a : ↥P → ι) (i : ι) :
+    ℕ := by classical exact ∏ p ∈ P.attach.filter (fun p ↦ a p = i), p.val
 
 /-- The product of a reconstructed assignment is the product of all the
 primes, since each prime appears in exactly one coordinate. -/
@@ -198,8 +199,10 @@ public theorem prime_assignment_mem_factors {ι : Type*} {P : Finset ℕ} (a : �
   have ht : primeAssignmentTuple a i = ∏ q ∈ T.image Subtype.val, q := by
     change (∏ q ∈ T, (id : ℕ → ℕ) q.val) = ∏ q ∈ T.image Subtype.val, id q
     exact (Finset.prod_image hinj).symm
-  rw [ht, Nat.primeFactors_prod (fun q h ↦
-    hP q ((Finset.mem_image.mp h).choose_spec.2 ▸ (Finset.mem_image.mp h).choose.property)),
+  rw [ht,
+    Nat.primeFactors_prod
+      (fun q h ↦
+        hP q ((Finset.mem_image.mp h).choose_spec.2 ▸ (Finset.mem_image.mp h).choose.property)),
     Finset.mem_image]
   refine ⟨fun ⟨q, hq, h⟩ ↦ ?_, fun ⟨hp, ha⟩ ↦ ?_⟩
   · subst p
@@ -210,45 +213,50 @@ public theorem prime_assignment_mem_factors {ι : Type*} {P : Finset ℕ} (a : �
 an input tuple. The initial modulus, cutoff and large-prime constraints
 depend only on the product, and each chosen coordinate satisfies the local
 root and slope constraints. -/
-public theorem maynard_input_of_assignment {ι : Type*} [Fintype ι]
-    (A B : ι → ℕ) (hAB : ∀ i, (A i).Coprime (B i)) {W R n : ℕ}
-    (hn : Squarefree n) (hnR : n ≤ R) (hW : W.Coprime n)
-    (hp : ∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p) {a : ↥n.primeFactors → ι}
+public theorem maynard_input_of_assignment {ι : Type*} [Fintype ι] (A B : ι → ℕ)
+    (hAB : ∀ i, (A i).Coprime (B i)) {W R n : ℕ} (hn : Squarefree n) (hnR : n ≤ R)
+    (hW : W.Coprime n) (hp : ∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p) {a : ↥n.primeFactors → ι}
     (ha : ∀ p, a p ∈ sievePrimeChoices Finset.univ A B p.val) :
     primeAssignmentTuple a ∈ maynardAffineInput A B W R := by
   classical
   let r := primeAssignmentTuple a
-  have hprod : (∏ i, r i) = n := (prime_assignment_prod a).trans
-    (Nat.prod_primeFactors_of_squarefree hn)
+  have hprod : (∏ i, r i) = n :=
+    (prime_assignment_prod a).trans (Nat.prod_primeFactors_of_squarefree hn)
   have hdiv (i : ι) : r i ∣ n := hprod ▸ Finset.dvd_prod_of_mem r (Finset.mem_univ i)
   have hpos (i : ι) : 0 < r i := Nat.pos_of_dvd_of_pos (hdiv i) (Nat.pos_of_ne_zero hn.ne_zero)
   have hroot (i : ι) (p : ℕ) (hpi : p ∈ (r i).primeFactors) :
-      ∃ u ∈ Finset.range p, sieveRootIndex Finset.univ (fun j t ↦ A j * t + B j) p u = some i := by
-    obtain ⟨hp', hi'⟩ := (prime_assignment_mem_factors a
-      (fun _ h ↦ (Nat.mem_primeFactors.mp h).1)).mp hpi
+    ∃ u ∈ Finset.range p, sieveRootIndex Finset.univ (fun j t ↦ A j * t + B j) p u = some i := by
+    obtain ⟨hp', hi'⟩ :=
+      (prime_assignment_mem_factors a (fun _ h ↦ (Nat.mem_primeFactors.mp h).1)).mp hpi
     have h : i ∈ sievePrimeChoices Finset.univ A B p := hi' ▸ ha ⟨p, hp'⟩
     exact (Finset.mem_filter.mp h).2
-  refine Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr
-    (fun i ↦ Finset.mem_Icc.mpr ⟨hpos i, (Nat.le_of_dvd (Nat.pos_of_ne_zero hn.ne_zero)
-      (hdiv i)).trans hnR⟩), ?_⟩
+  refine
+    Finset.mem_filter.mpr
+      ⟨Fintype.mem_piFinset.mpr
+          (fun i ↦
+            Finset.mem_Icc.mpr
+              ⟨hpos i, (Nat.le_of_dvd (Nat.pos_of_ne_zero hn.ne_zero) (hdiv i)).trans hnR⟩),
+        ?_⟩
   rw [hprod]
   refine ⟨hn, hnR, hp, fun i ↦ ⟨hW.of_dvd_right (hdiv i), ?_, ?_⟩⟩
   · refine Nat.coprime_of_dvd fun p hpp hpd hpa ↦ ?_
     have hpi := Nat.mem_primeFactors.mpr ⟨hpp, hpd, (hpos i).ne'⟩
     obtain ⟨u, _, hu⟩ := hroot i p hpi
-    exact (hpp.coprime_iff_not_dvd.mp
-      (affine_root_coprime_slope hpp (hAB i) (sieve_root_index_spec hu).2)) hpa
+    exact
+      (hpp.coprime_iff_not_dvd.mp
+          (affine_root_coprime_slope hpp (hAB i) (sieve_root_index_spec hu).2))
+        hpa
   · intro p hpi u hu hru
     obtain ⟨v, hv, hrv⟩ := hroot i p hpi
-    have hu_eq := affine_root_unique (Nat.mem_primeFactors.mp hpi).1 (hAB i)
-      (Finset.mem_range.mp hu) (Finset.mem_range.mp hv) hru (sieve_root_index_spec hrv).2
+    have hu_eq :=
+      affine_root_unique (Nat.mem_primeFactors.mp hpi).1 (hAB i) (Finset.mem_range.mp hu)
+        (Finset.mem_range.mp hv) hru (sieve_root_index_spec hrv).2
     exact hu_eq.symm ▸ hrv
 
 /-- Recover one eligible coordinate assignment from an input tuple of
 specified squarefree product, with the tuple itself recovered by multiplication. -/
-public theorem maynard_input_assignment {ι : Type*} [Fintype ι]
-    {A B s : ι → ℕ} {W R n : ℕ} (hs : s ∈ maynardAffineInput A B W R)
-    (hn : Squarefree n) (hsn : (∏ i, s i) = n) :
+public theorem maynard_input_assignment {ι : Type*} [Fintype ι] {A B s : ι → ℕ} {W R n : ℕ}
+    (hs : s ∈ maynardAffineInput A B W R) (hn : Squarefree n) (hsn : (∏ i, s i) = n) :
     ∃ a : ↥n.primeFactors → ι,
       (∀ p, a p ∈ sievePrimeChoices Finset.univ A B p.val) ∧ primeAssignmentTuple a = s := by
   classical
@@ -256,49 +264,51 @@ public theorem maynard_input_assignment {ι : Type*} [Fintype ι]
   have hss : Squarefree (∏ i, s i) := hsn ▸ hn
   have h0 (i : ι) := Finset.prod_ne_zero_iff.mp hss.ne_zero i (Finset.mem_univ i)
   have hrs (p : ↥n.primeFactors) : ∃ i, p.val ∈ (s i).primeFactors := by
-    have h := (congrArg (fun m : ℕ ↦ p.val ∣ m) hsn).mpr
-      (Nat.mem_primeFactors.mp p.property).2.1
+    have h := (congrArg (fun m : ℕ ↦ p.val ∣ m) hsn).mpr (Nat.mem_primeFactors.mp p.property).2.1
     obtain ⟨i, _, hi⟩ := ((hP p p.property).prime.dvd_finsetProd_iff _).mp h
     exact ⟨i, Nat.mem_primeFactors.mpr ⟨hP p p.property, hi, h0 i⟩⟩
   let a (p : ↥n.primeFactors) := (hrs p).choose
   have hass (i : ι) : Squarefree (primeAssignmentTuple a i) :=
-    hn.squarefree_of_dvd (by
-      have h := Finset.dvd_prod_of_mem (primeAssignmentTuple a) (Finset.mem_univ i)
-      rw [prime_assignment_prod a, Nat.prod_primeFactors_of_squarefree hn] at h
-      exact h)
+    hn.squarefree_of_dvd
+      (by
+        have h := Finset.dvd_prod_of_mem (primeAssignmentTuple a) (Finset.mem_univ i)
+        rw [prime_assignment_prod a, Nat.prod_primeFactors_of_squarefree hn] at h
+        exact h)
   refine ⟨a, (fun p ↦ maynard_input_prime_choice hs (hrs p).choose_spec), ?_⟩
   funext i
-  rw [← Nat.prod_primeFactors_of_squarefree (hass i),
-    ← Nat.prod_primeFactors_of_squarefree
+  rw [← Nat.prod_primeFactors_of_squarefree (hass i), ←
+    Nat.prod_primeFactors_of_squarefree
       (hss.squarefree_of_dvd (Finset.dvd_prod_of_mem s (Finset.mem_univ i)))]
   congr 1
   ext p
   rw [prime_assignment_mem_factors a hP]
   refine ⟨fun ⟨hp', hi⟩ ↦ hi ▸ (hrs ⟨p, hp'⟩).choose_spec, fun hi ↦ ?_⟩
-  have hp' : p ∈ n.primeFactors := hsn ▸ Nat.primeFactors_mono
-    (Finset.dvd_prod_of_mem s (Finset.mem_univ i)) hss.ne_zero hi
+  have hp' : p ∈ n.primeFactors :=
+    hsn ▸ Nat.primeFactors_mono (Finset.dvd_prod_of_mem s (Finset.mem_univ i)) hss.ne_zero hi
   refine ⟨hp', Option.some.inj ?_⟩
-  exact (tuple_prime_coordinate_eq hss (hrs ⟨p, hp'⟩).choose_spec).symm.trans
-    (tuple_prime_coordinate_eq hss hi)
+  exact
+    (tuple_prime_coordinate_eq hss (hrs ⟨p, hp'⟩).choose_spec).symm.trans
+      (tuple_prime_coordinate_eq hss hi)
 
 /-- The set of tuples of a given admissible product is enumerated by the
 independent eligible choices for each prime of the product. This is the
 finite reindexing that turns a fibre of the moment into an assignment sum. -/
-public theorem sum_maynard_product_fibre {ι : Type*} [Fintype ι]
-    (A B : ι → ℕ) (hAB : ∀ i, (A i).Coprime (B i)) {W R n : ℕ}
-    (hn : Squarefree n) (hnR : n ≤ R) (hW : W.Coprime n)
-    (hp : ∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p) (f : (ι → ℕ) → ℝ) :
+public theorem sum_maynard_product_fibre {ι : Type*} [Fintype ι] (A B : ι → ℕ)
+    (hAB : ∀ i, (A i).Coprime (B i)) {W R n : ℕ} (hn : Squarefree n) (hnR : n ≤ R)
+    (hW : W.Coprime n) (hp : ∀ p ∈ n.primeFactors, 2 * Fintype.card ι < p) (f : (ι → ℕ) → ℝ) :
     (∑ s ∈ maynardAffineInput A B W R with (∏ i, s i) = n, f s) =
-      ∑ a ∈ Fintype.piFinset (fun p : ↥n.primeFactors ↦
-        sievePrimeChoices Finset.univ A B p.val), f (primeAssignmentTuple a) := by
+      ∑ a ∈ Fintype.piFinset (fun p : ↥n.primeFactors ↦ sievePrimeChoices Finset.univ A B p.val),
+        f (primeAssignmentTuple a) := by
   classical
   have hP : ∀ p ∈ n.primeFactors, p.Prime := fun _ h ↦ (Nat.mem_primeFactors.mp h).1
   symm
-  refine Finset.sum_bij (fun a _ ↦ primeAssignmentTuple a)
-    (fun a ha ↦ ?_) (fun a _ b _ hab ↦ ?_) (fun s hs ↦ ?_) (fun _ _ ↦ rfl)
-  · exact Finset.mem_filter.mpr ⟨maynard_input_of_assignment A B hAB hn hnR hW hp
-      (Fintype.mem_piFinset.mp ha),
-      (prime_assignment_prod a).trans (Nat.prod_primeFactors_of_squarefree hn)⟩
+  refine
+    Finset.sum_bij (fun a _ ↦ primeAssignmentTuple a) (fun a ha ↦ ?_) (fun a _ b _ hab ↦ ?_)
+      (fun s hs ↦ ?_) (fun _ _ ↦ rfl)
+  · exact
+      Finset.mem_filter.mpr
+        ⟨maynard_input_of_assignment A B hAB hn hnR hW hp (Fintype.mem_piFinset.mp ha),
+          (prime_assignment_prod a).trans (Nat.prod_primeFactors_of_squarefree hn)⟩
   · funext p
     have h := (prime_assignment_mem_factors a hP).mpr ⟨p.property, rfl⟩
     rw [hab] at h
@@ -311,7 +321,8 @@ public theorem sum_maynard_product_fibre {ι : Type*} [Fintype ι]
 /-- The local sum for two input tuples. For two assigned coordinates this
 is the factor on their fixed-support fibre. The remaining cases record
 whether a prime is absent from both or from only one tuple. -/
-@[expose] public noncomputable def maynardPrimeRow {ι : Type*} (r s : ι → ℕ) (p : ℕ) : ℝ :=
+@[expose]
+public noncomputable def maynardPrimeRow {ι : Type*} (r s : ι → ℕ) (p : ℕ) : ℝ :=
   match tuplePrimeCoordinate r p, tuplePrimeCoordinate s p with
   | none, none => 1
   | none, some _ | some _, none => 0
@@ -320,7 +331,7 @@ whether a prime is absent from both or from only one tuple. -/
 /-- The row factor agrees with the one-prime sum in the Euler product. -/
 public theorem maynard_prime_row_eq {ι : Type*} [DecidableEq ι] (r s : ι → ℕ) (p : ℕ) :
     (∑ d ∈ ({none, tuplePrimeCoordinate r p} : Finset (Option ι)),
-      ∑ e ∈ ({none, tuplePrimeCoordinate s p} : Finset (Option ι)), maynardLocalPair p d e) =
+        ∑ e ∈ ({none, tuplePrimeCoordinate s p} : Finset (Option ι)), maynardLocalPair p d e) =
       maynardPrimeRow r s p := by
   rw [maynard_local_pair_sum, maynardPrimeRow]
   cases tuplePrimeCoordinate r p <;> cases tuplePrimeCoordinate s p
@@ -336,12 +347,11 @@ public theorem maynard_prime_row_eq {ι : Type*} [DecidableEq ι] (r s : ι → 
 /-- The unweighted row of the actual Euler kernel on a fixed product is
 exactly the local denominator. This is the term obtained by freezing the
 profile on an input tuple while varying the prime assignments on the other side. -/
-public theorem maynard_input_row_sum {ι : Type*} [Fintype ι]
-    {A B r : ι → ℕ} {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
-    (hr : r ∈ maynardAffineInput A B W R) :
+public theorem maynard_input_row_sum {ι : Type*} [Fintype ι] {A B r : ι → ℕ} {W R : ℕ}
+    (hAB : ∀ i, (A i).Coprime (B i)) (hr : r ∈ maynardAffineInput A B W R) :
     let n := ∏ i, r i
     (∑ s ∈ maynardAffineInput A B W R with (∏ i, s i) = n,
-      ∏ p ∈ n.primeFactors, maynardPrimeRow r s p) =
+        ∏ p ∈ n.primeFactors, maynardPrimeRow r s p) =
       sieveLocalDenom (affineSieveRootCount Finset.univ A B) n := by
   classical
   intro n
@@ -351,14 +361,16 @@ public theorem maynard_input_row_sum {ι : Type*} [Fintype ι]
   let J (p : ↥n.primeFactors) := sievePrimeChoices Finset.univ A B p.val
   have hP (p : ℕ) (hp' : p ∈ n.primeFactors) := (Nat.mem_primeFactors.mp hp').1
   have hrs (p : ↥n.primeFactors) : ∃ i, p.val ∈ (r i).primeFactors := by
-    obtain ⟨i, _, hi⟩ := ((hP p p.property).prime.dvd_finsetProd_iff _).mp
-      (Nat.dvd_of_mem_primeFactors p.property)
-    exact ⟨i, Nat.mem_primeFactors.mpr ⟨hP p p.property, hi,
-      Finset.prod_ne_zero_iff.mp hn.ne_zero i (Finset.mem_univ i)⟩⟩
+    obtain ⟨i, _, hi⟩ :=
+      ((hP p p.property).prime.dvd_finsetProd_iff _).mp (Nat.dvd_of_mem_primeFactors p.property)
+    exact
+      ⟨i,
+        Nat.mem_primeFactors.mpr
+          ⟨hP p p.property, hi, Finset.prod_ne_zero_iff.mp hn.ne_zero i (Finset.mem_univ i)⟩⟩
   let a (p : ↥n.primeFactors) := (hrs p).choose
   calc
-    _ = ∑ b ∈ Fintype.piFinset J, ∏ p : ↥n.primeFactors,
-        sieveAssignmentFactor p.val (a p) (b p) := by
+    _ = ∑ b ∈ Fintype.piFinset J, ∏ p : ↥n.primeFactors, sieveAssignmentFactor p.val (a p) (b p) :=
+      by
       refine Finset.sum_congr rfl fun b _ ↦ ?_
       rw [← Finset.prod_coe_sort n.primeFactors (maynardPrimeRow r (primeAssignmentTuple b))]
       refine Finset.prod_congr rfl fun p _ ↦ ?_
@@ -368,27 +380,27 @@ public theorem maynard_input_row_sum {ι : Type*} [Fintype ι]
       rw [maynardPrimeRow, tuple_prime_coordinate_eq hn (hrs p).choose_spec,
         tuple_prime_coordinate_eq hb ((prime_assignment_mem_factors b hP).mpr ⟨p.property, rfl⟩)]
     _ = ∏ p : ↥n.primeFactors, ((p.val : ℝ) - (J p).card) :=
-      sieve_assignment_row_sum J Subtype.val a (fun p ↦
-        maynard_input_prime_choice hr (hrs p).choose_spec)
+      sieve_assignment_row_sum J Subtype.val a
+        (fun p ↦ maynard_input_prime_choice hr (hrs p).choose_spec)
     _ = _ := by
       rw [Finset.prod_coe_sort n.primeFactors
-        (fun p ↦ (p : ℝ) - (sievePrimeChoices Finset.univ A B p).card),
+          (fun p ↦ (p : ℝ) - (sievePrimeChoices Finset.univ A B p).card),
         sieveLocalDenom, Nat.cast_prod]
-      exact Finset.prod_congr rfl fun p hp' ↦ by
-        have hc := sieve_prime_choices_card Finset.univ A B (hP p hp') (fun i _ ↦ hAB i)
-        have hω := affine_sieve_root_count_le Finset.univ A B (hP p hp') (fun i _ ↦ hAB i)
-        rw [Finset.card_univ] at hω
-        have hcard : Fintype.card ι ≤ 2 * Fintype.card ι :=
-          Nat.le_mul_of_pos_left _ (by decide : 0 < 2)
-        have hle := hω.trans (hcard.trans (hp p hp').le)
-        rw [hc, Nat.cast_sub hle]
+      exact
+        Finset.prod_congr rfl fun p hp' ↦ by
+          have hc := sieve_prime_choices_card Finset.univ A B (hP p hp') (fun i _ ↦ hAB i)
+          have hω := affine_sieve_root_count_le Finset.univ A B (hP p hp') (fun i _ ↦ hAB i)
+          rw [Finset.card_univ] at hω
+          have hcard : Fintype.card ι ≤ 2 * Fintype.card ι :=
+            Nat.le_mul_of_pos_left _ (by decide : 0 < 2)
+          have hle := hω.trans (hcard.trans (hp p hp').le)
+          rw [hc, Nat.cast_sub hle]
 
 /-- Split the weighted row at the reference input. The frozen profile
 term has the exact local denominator. The remaining term contains a
 difference of profiles on the same total product, as in (9.7). -/
-public theorem maynard_input_row_split {ι : Type*} [Fintype ι]
-    {A B r : ι → ℕ} {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
-    (hr : r ∈ maynardAffineInput A B W R) (y : (ι → ℕ) → ℝ) :
+public theorem maynard_input_row_split {ι : Type*} [Fintype ι] {A B r : ι → ℕ} {W R : ℕ}
+    (hAB : ∀ i, (A i).Coprime (B i)) (hr : r ∈ maynardAffineInput A B W R) (y : (ι → ℕ) → ℝ) :
     let n := ∏ i, r i
     let U := (maynardAffineInput A B W R).filter fun s ↦ (∏ i, s i) = n
     (∑ s ∈ U, y s * ∏ p ∈ n.primeFactors, maynardPrimeRow r s p) =
@@ -396,20 +408,22 @@ public theorem maynard_input_row_split {ι : Type*} [Fintype ι]
         ∑ s ∈ U, (y s - y r) * ∏ p ∈ n.primeFactors, maynardPrimeRow r s p := by
   intro n U
   rw [← maynard_input_row_sum hAB hr, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun s _ ↦ by
-    rw [← add_mul]
-    ring
+  exact
+    Finset.sum_congr rfl fun s _ ↦ by
+      rw [← add_mul]
+      ring
 
 /-- If profile variation is bounded by a sum of costs of moved primes,
 the absolute error of freezing a row is bounded by the marked absolute
 row sums. This retains the cost of the single marked prime separately. -/
-public theorem sieve_assignment_profile_error {ι κ : Type*} [Fintype κ]
-    [DecidableEq κ] [DecidableEq ι] (J : κ → Finset ι) (p : κ → ℕ) (a : κ → ι)
-    (ha : ∀ k, a k ∈ J k) (hp : ∀ k, 1 ≤ p k) (y : (κ → ι) → ℝ) (cost : κ → ℝ)
+public theorem sieve_assignment_profile_error {ι κ : Type*} [Fintype κ] [DecidableEq κ]
+    [DecidableEq ι] (J : κ → Finset ι) (p : κ → ℕ) (a : κ → ι) (ha : ∀ k, a k ∈ J k)
+    (hp : ∀ k, 1 ≤ p k) (y : (κ → ι) → ℝ) (cost : κ → ℝ)
     (hy : ∀ b ∈ Fintype.piFinset J, |y b - y a| ≤ ∑ j, if a j = b j then 0 else cost j) :
     |∑ b ∈ Fintype.piFinset J, (y b - y a) * ∏ k, sieveAssignmentFactor (p k) (a k) (b k)| ≤
-      ∑ j, cost j * (((J j).card - 1 : ℝ) *
-        ∏ k ∈ Finset.univ.erase j, ((p k : ℝ) + (J k).card - 2)) := by
+      ∑ j,
+        cost j *
+          (((J j).card - 1 : ℝ) * ∏ k ∈ Finset.univ.erase j, ((p k : ℝ) + (J k).card - 2)) := by
   let K (b : κ → ι) := ∏ k, sieveAssignmentFactor (p k) (a k) (b k)
   change |∑ b ∈ Fintype.piFinset J, (y b - y a) * K b| ≤ _
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
@@ -432,13 +446,12 @@ public theorem sieve_assignment_profile_error {ι κ : Type*} [Fintype κ]
 /-- The absolute row on a fixed squarefree input product has local
 mass `q + ω(q) - 2` at every prime. This controls quadratic main terms
 for profiles bounded in absolute value, including after fixing a root. -/
-public theorem maynard_input_abs_row_sum {ι : Type*} [Fintype ι]
-    {A B r : ι → ℕ} {W R : ℕ} (hAB : ∀ i, (A i).Coprime (B i))
-    (hr : r ∈ maynardAffineInput A B W R) :
+public theorem maynard_input_abs_row_sum {ι : Type*} [Fintype ι] {A B r : ι → ℕ} {W R : ℕ}
+    (hAB : ∀ i, (A i).Coprime (B i)) (hr : r ∈ maynardAffineInput A B W R) :
     let n := ∏ i, r i
     let ω := affineSieveRootCount Finset.univ A B
     (∑ s ∈ maynardAffineInput A B W R with (∏ i, s i) = n,
-      |∏ p ∈ n.primeFactors, maynardPrimeRow r s p|) =
+        |∏ p ∈ n.primeFactors, maynardPrimeRow r s p|) =
       ∏ p ∈ n.primeFactors, ((p : ℝ) + ω p - 2) := by
   classical
   intro n ω
@@ -455,8 +468,9 @@ public theorem maynard_input_abs_row_sum {ι : Type*} [Fintype ι]
       have hb : Squarefree (∏ i, primeAssignmentTuple b i) := by
         rw [prime_assignment_prod b, Nat.prod_primeFactors_of_squarefree hn]
         exact hn
-      rw [Finset.abs_prod, ← Finset.prod_coe_sort n.primeFactors
-        (fun p ↦ |maynardPrimeRow r (primeAssignmentTuple b) p|)]
+      rw [Finset.abs_prod, ←
+        Finset.prod_coe_sort n.primeFactors
+          (fun p ↦ |maynardPrimeRow r (primeAssignmentTuple b) p|)]
       refine Finset.prod_congr rfl fun p _ ↦ ?_
       have hi : p.val ∈ (r (a p)).primeFactors := by
         rw [← hea]
@@ -472,24 +486,21 @@ public theorem maynard_input_abs_row_sum {ι : Type*} [Fintype ι]
 
 /-- The affine input is already closed under taking coordinatewise
 divisors. The coefficient support can therefore use the input itself. -/
-public theorem maynard_affine_divisors_eq {ι : Type*} [Fintype ι]
-    (A B : ι → ℕ) (W R : ℕ) :
+public theorem maynard_affine_divisors_eq {ι : Type*} [Fintype ι] (A B : ι → ℕ) (W R : ℕ) :
     maynardDivisorTuples (maynardAffineInput A B W R) R = maynardAffineInput A B W R := by
   classical
   let S := maynardAffineInput A B W R
   have hS (r : ι → ℕ) (hr : r ∈ S) := Finset.mem_filter.mp hr
   ext d
-  rw [mem_maynard_divisor_tuples
-    (fun r hr ↦ Nat.pos_of_ne_zero (hS r hr).2.1.ne_zero)
-    (fun r hr ↦ (hS r hr).2.2.1)]
-  exact ⟨fun ⟨r, hr, hd⟩ ↦ maynard_affine_input_of_dvd hr hd,
-    fun hd ↦ ⟨d, hd, fun _ ↦ dvd_refl _⟩⟩
+  rw [mem_maynard_divisor_tuples (fun r hr ↦ Nat.pos_of_ne_zero (hS r hr).2.1.ne_zero)
+      (fun r hr ↦ (hS r hr).2.2.1)]
+  exact ⟨fun ⟨r, hr, hd⟩ ↦ maynard_affine_input_of_dvd hr hd, fun hd ↦ ⟨d, hd, fun _ ↦ dvd_refl _⟩⟩
 
 /-- Erasing a prime from every coordinate moves the input into the
 family for the refined modulus, preserving the cutoff and the remaining
 root assignments. -/
-public theorem maynard_input_erase_prime {ι : Type*} [Fintype ι] {A B d : ι → ℕ}
-    {W R p : ℕ} (hp : p.Prime) (hd : d ∈ maynardAffineInput A B W R) :
+public theorem maynard_input_erase_prime {ι : Type*} [Fintype ι] {A B d : ι → ℕ} {W R p : ℕ}
+    (hp : p.Prime) (hd : d ∈ maynardAffineInput A B W R) :
     (fun k ↦ eraseSievePrime p (d k)) ∈ maynardAffineInput A B (W * p) R := by
   classical
   have h : (fun k ↦ eraseSievePrime p (d k)) ∈ maynardAffineInput A B W R :=
@@ -497,24 +508,24 @@ public theorem maynard_input_erase_prime {ι : Type*} [Fintype ι] {A B d : ι �
   obtain ⟨hb, hsq, hR, hlarge, hlocal⟩ := Finset.mem_filter.mp h
   have hs := (Finset.mem_filter.mp hd).2.1
   refine Finset.mem_filter.mpr ⟨hb, hsq, hR, hlarge, fun k ↦ ?_⟩
-  exact ⟨(hlocal k).1.mul_left
-      (erase_sieve_prime_coprime hp (hs.squarefree_of_dvd
-        (Finset.dvd_prod_of_mem d (Finset.mem_univ k)))), (hlocal k).2⟩
+  exact
+    ⟨(hlocal k).1.mul_left
+        (erase_sieve_prime_coprime hp
+          (hs.squarefree_of_dvd (Finset.dvd_prod_of_mem d (Finset.mem_univ k)))),
+      (hlocal k).2⟩
 
 /-- An input for a refined modulus is also allowed for the original
 modulus. The initial coprimality condition is the only change. -/
-public theorem maynard_input_of_modulus_dvd {ι : Type*} [Fintype ι] {A B d : ι → ℕ}
-    {W M R : ℕ} (hW : W ∣ M) (hd : d ∈ maynardAffineInput A B M R) :
-    d ∈ maynardAffineInput A B W R := by
+public theorem maynard_input_of_modulus_dvd {ι : Type*} [Fintype ι] {A B d : ι → ℕ} {W M R : ℕ}
+    (hW : W ∣ M) (hd : d ∈ maynardAffineInput A B M R) : d ∈ maynardAffineInput A B W R := by
   classical
   obtain ⟨hb, hsq, hR, hlarge, hlocal⟩ := Finset.mem_filter.mp hd
-  exact Finset.mem_filter.mpr
-    ⟨hb, hsq, hR, hlarge, fun k ↦ ⟨(hlocal k).1.of_dvd_left hW, (hlocal k).2⟩⟩
+  exact
+    Finset.mem_filter.mpr ⟨hb, hsq, hR, hlarge, fun k ↦ ⟨(hlocal k).1.of_dvd_left hW, (hlocal k).2⟩⟩
 
 /-- A refined input has no marked prime in any of its coordinates. -/
-public theorem maynard_refined_input_no_prime {ι : Type*} [Fintype ι] {A B d : ι → ℕ}
-    {W R p : ℕ} (hp : p.Prime) (hd : d ∈ maynardAffineInput A B (W * p) R)
-    (k : ι) : ¬ p ∣ d k := by
+public theorem maynard_refined_input_no_prime {ι : Type*} [Fintype ι] {A B d : ι → ℕ} {W R p : ℕ}
+    (hp : p.Prime) (hd : d ∈ maynardAffineInput A B (W * p) R) (k : ι) : ¬p ∣ d k := by
   classical
   have h := ((Finset.mem_filter.mp hd).2.2.2.2 k).1
   exact hp.coprime_iff_not_dvd.mp (h.of_dvd_left (dvd_mul_left p W))
@@ -522,17 +533,21 @@ public theorem maynard_refined_input_no_prime {ι : Type*} [Fintype ι] {A B d :
 /-- Over a prime-free tuple, the compatible divisor lifts at a fixed
 root are the tuple itself and, if allowed by the cutoff, that tuple
 with the prime inserted at the chosen coordinate. -/
-public theorem maynard_erase_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A B u : ι → ℕ} {W R p : ℕ} {i : ι} (hp : p.Prime)
-    (hu : u ∈ maynardAffineInput A B (W * p) R) (c : (ι → ℕ) → ℝ) :
-    (by classical exact
-      ∑ d ∈ maynardAffineInput A B W R with
-        (∀ k, p ∣ d k → k = i) ∧ (fun k ↦ eraseSievePrime p (d k)) = u, c d) =
-      c u + (by
+public theorem maynard_erase_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq ι] {A B u : ι → ℕ}
+    {W R p : ℕ} {i : ι} (hp : p.Prime) (hu : u ∈ maynardAffineInput A B (W * p) R)
+    (c : (ι → ℕ) → ℝ) :
+    (by
         classical
-        exact if (fun k ↦ if k = i then p * u k else u k) ∈ maynardAffineInput A B W R then
-          c (fun k ↦ if k = i then p * u k else u k)
-        else 0) := by
+          exact
+          ∑ d ∈ maynardAffineInput A B W R with
+            (∀ k, p ∣ d k → k = i) ∧ (fun k ↦ eraseSievePrime p (d k)) = u, c d) =
+      c u +
+        (by
+          classical
+            exact
+            if (fun k ↦ if k = i then p * u k else u k) ∈ maynardAffineInput A B W R then
+              c (fun k ↦ if k = i then p * u k else u k)
+            else 0) := by
   classical
   let S := maynardAffineInput A B W R
   let f (d : ι → ℕ) (k : ι) := eraseSievePrime p (d k)
@@ -558,29 +573,30 @@ public theorem maynard_erase_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq ι
       · subst k
         simp only [f, eraseSievePrime, ite_eq_left hdi] at hk
         simp only [w, ite_eq_left rfl, ← hk, Nat.mul_div_cancel' hdi]
-      · have hdk : ¬ p ∣ d k := fun h' ↦ hki (h k h')
+      · have hdk : ¬p ∣ d k := fun h' ↦ hki (h k h')
         simpa only [f, w, ite_eq_right hki, eraseSievePrime, ite_eq_right hdk] using hk
     · left
       funext k
-      have hdk : ¬ p ∣ d k := fun h' ↦ hdi (h k h' ▸ h')
+      have hdk : ¬p ∣ d k := fun h' ↦ hdi (h k h' ▸ h')
       simpa only [f, eraseSievePrime, ite_eq_right hdk] using congrFun he k
-  have hset : S.filter (fun d ↦ (∀ k, p ∣ d k → k = i) ∧ f d = u) =
-      insert u ({w} ∩ S) := by
+  have hset : S.filter (fun d ↦ (∀ k, p ∣ d k → k = i) ∧ f d = u) = insert u ({w} ∩ S) := by
     ext d
     rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_inter, Finset.mem_singleton]
     refine ⟨fun h ↦ (ht d h.2.1 h.2.2).elim Or.inl (fun he ↦ Or.inr ⟨he, h.1⟩), ?_⟩
     rintro (rfl | ⟨rfl, hd⟩)
-    · exact ⟨maynard_input_of_modulus_dvd (dvd_mul_right W p) hu,
-        fun k h ↦ (hnp k h).elim, hfu⟩
+    · exact ⟨maynard_input_of_modulus_dvd (dvd_mul_right W p) hu, fun k h ↦ (hnp k h).elim, hfu⟩
     · refine ⟨hd, fun k h ↦ ?_, hfw⟩
       by_contra hn
       simp only [w, ite_eq_right hn] at h
       exact hnp k h
-  change (∑ d ∈ S.filter (fun d ↦ (∀ k, p ∣ d k → k = i) ∧ f d = u), c d) =
-    c u + (if w ∈ S then c w else 0)
-  rw [hset, Finset.sum_insert (by
-    intro h
-    exact hw (Finset.mem_singleton.mp (Finset.mem_inter.mp h).1).symm)]
+  change
+    (∑ d ∈ S.filter (fun d ↦ (∀ k, p ∣ d k → k = i) ∧ f d = u), c d) =
+      c u + (if w ∈ S then c w else 0)
+  rw [hset,
+    Finset.sum_insert
+      (by
+        intro h
+        exact hw (Finset.mem_singleton.mp (Finset.mem_inter.mp h).1).symm)]
   by_cases h : w ∈ S
   · rw [Finset.inter_eq_left.mpr (Finset.singleton_subset_iff.mpr h), Finset.sum_singleton,
       ite_eq_left h]
@@ -591,9 +607,9 @@ public theorem maynard_erase_fibre_sum {ι : Type*} [Fintype ι] [DecidableEq ι
 the ordinary main term on the refined affine input. The new coefficient
 at each divisor is the sum of its two possible compatible lifts. A lift
 outside the support contributes zero by divisor closure. -/
-public theorem maynard_factor_main_two_lifts {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A B : ι → ℕ) (W v R Y : ℕ) (j : ι) {p r : ℕ} {i : ι} (hp : p.Prime)
-    (hWp : W.Coprime p) (hr : affineFactorRoot (A j) (B j) W v p = some r)
+public theorem maynard_factor_main_two_lifts {ι : Type*} [Fintype ι] [DecidableEq ι] (A B : ι → ℕ)
+    (W v R Y : ℕ) (j : ι) {p r : ℕ} {i : ι} (hp : p.Prime) (hWp : W.Coprime p)
+    (hr : affineFactorRoot (A j) (B j) W v p = some r)
     (hroot : sieveRootIndex Finset.univ (fun k u ↦ A k * u + B k) p r = some i)
     (hi : p ∣ A i * r + B i) :
     let S := maynardAffineInput A B W R
@@ -602,9 +618,11 @@ public theorem maynard_factor_main_two_lifts {ι : Type*} [Fintype ι] [Decidabl
     let coeff := maynardAffineCoeff A B W R
     let c (u : ι → ℕ) := coeff u + coeff (fun k ↦ if k = i then p * u k else u k)
     dyadicTupleFactorMain D A B coeff W v Y j p =
-      ∑ d ∈ E, ∑ e ∈ E, c d * c e *
-        ((tuplePairRoot Finset.univ A B d e (W * p) r).elim 0
-          (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ (W * p) d e)) := by
+      ∑ d ∈ E,
+        ∑ e ∈ E,
+          c d * c e *
+            ((tuplePairRoot Finset.univ A B d e (W * p) r).elim 0
+              (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ (W * p) d e)) := by
   classical
   intro S D E coeff c
   have hd (d : ι → ℕ) (hd' : d ∈ D) :=
@@ -613,12 +631,13 @@ public theorem maynard_factor_main_two_lifts {ι : Type*} [Fintype ι] [Decidabl
   have hmap (d : ι → ℕ) (h : d ∈ D) : (fun k ↦ eraseSievePrime p (d k)) ∈ E := by
     rw [hsupport] at h
     exact maynard_input_erase_prime hp h
-  rw [dyadic_factor_main_grouped D E A B coeff W v Y j hp hr hroot hi
-    (fun d h ↦ (hd d h).2.1) (fun d h k ↦ ((hd d h).2.2 k).1) (fun d h _ ↦ hmap d h)]
+  rw [dyadic_factor_main_grouped D E A B coeff W v Y j hp hr hroot hi (fun d h ↦ (hd d h).2.1)
+      (fun d h k ↦ ((hd d h).2.2 k).1) (fun d h _ ↦ hmap d h)]
   rw [hWp.lcm_eq_mul, hsupport]
   have hfibre (u : ι → ℕ) (hu : u ∈ E) :
-      (∑ d ∈ (S.filter fun d ↦ ∀ k, p ∣ d k → k = i) with
-        (fun k ↦ eraseSievePrime p (d k)) = u, coeff d) = c u := by
+    (∑ d ∈ (S.filter fun d ↦ ∀ k, p ∣ d k → k = i) with (fun k ↦ eraseSievePrime p (d k)) = u,
+        coeff d) =
+      c u := by
     rw [Finset.filter_filter]
     rw [maynard_erase_fibre_sum hp hu coeff (i := i)]
     let w (k : ι) := if k = i then p * u k else u k
@@ -628,13 +647,17 @@ public theorem maynard_factor_main_two_lifts {ι : Type*} [Fintype ι] [Decidabl
     · have hz : coeff w = 0 := by
         change maynardAffineCoeff A B W R w = 0
         rw [maynardAffineCoeff]
-        exact maynard_tuple_coeff_eq_zero _ _ _ _ fun r hr h ↦
-          hw (maynard_affine_input_of_dvd hr h)
+        exact maynard_tuple_coeff_eq_zero _ _ _ _ fun r hr h ↦ hw (maynard_affine_input_of_dvd hr h)
       rw [ite_eq_right hw, hz]
   refine Finset.sum_congr rfl fun d hd' ↦ Finset.sum_congr rfl fun e he' ↦ ?_
-  convert congrArg (fun x : ℝ ↦ x * ((tuplePairRoot Finset.univ A B d e (W * p) r).elim 0
-    (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ (W * p) d e)))
-    (congrArg₂ (· * ·) (hfibre d hd') (hfibre e he')) using 4
+  convert
+    congrArg
+      (fun x : ℝ ↦
+        x *
+          ((tuplePairRoot Finset.univ A B d e (W * p) r).elim 0
+            (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ (W * p) d e)))
+      (congrArg₂ (· * ·) (hfibre d hd') (hfibre e he')) using
+    4
   all_goals
     ext x
     simp only [Finset.mem_filter]
@@ -646,8 +669,8 @@ public theorem sieve_insert_prod {ι : Type*} [Fintype ι] (p : ℕ) (u : ι →
   classical
   let r (k : ι) := if k = j then p * u k else u k
   change (∏ k, r k) = p * (∏ k, u k)
-  rw [← Finset.mul_prod_erase _ r (Finset.mem_univ j),
-    ← Finset.mul_prod_erase _ u (Finset.mem_univ j)]
+  rw [← Finset.mul_prod_erase _ r (Finset.mem_univ j), ←
+    Finset.mul_prod_erase _ u (Finset.mem_univ j)]
   have h : (∏ k ∈ Finset.univ.erase j, r k) = ∏ k ∈ Finset.univ.erase j, u k :=
     Finset.prod_congr rfl fun k hk ↦ ite_eq_right (Finset.ne_of_mem_erase hk)
   rw [h]
@@ -656,13 +679,11 @@ public theorem sieve_insert_prod {ι : Type*} [Fintype ι] (p : ℕ) (u : ι →
 /-- Inserting the marked prime into one coordinate of a refined seed
 preserves admissibility when the total product is within the cutoff and
 the coordinate is eligible for that prime. -/
-public theorem maynard_input_insert_prime {ι : Type*} [Fintype ι]
-    {A B u : ι → ℕ} {W R p : ℕ} {j : ι} (hp : p.Prime) (hWp : W.Coprime p)
-    (hlarge : 2 * Fintype.card ι < p) (hAB : ∀ k, (A k).Coprime (B k))
-    (hu : u ∈ maynardAffineInput A B (W * p) R)
+public theorem maynard_input_insert_prime {ι : Type*} [Fintype ι] {A B u : ι → ℕ} {W R p : ℕ}
+    {j : ι} (hp : p.Prime) (hWp : W.Coprime p) (hlarge : 2 * Fintype.card ι < p)
+    (hAB : ∀ k, (A k).Coprime (B k)) (hu : u ∈ maynardAffineInput A B (W * p) R)
     (hj : j ∈ sievePrimeChoices Finset.univ A B p) (hcut : p * (∏ k, u k) ≤ R) :
-    (by classical exact (fun k ↦ if k = j then p * u k else u k) ∈
-      maynardAffineInput A B W R) := by
+    (by classical exact (fun k ↦ if k = j then p * u k else u k) ∈ maynardAffineInput A B W R) := by
   classical
   let r (k : ι) := if k = j then p * u k else u k
   let n := ∏ k, u k
@@ -675,8 +696,9 @@ public theorem maynard_input_insert_prime {ι : Type*} [Fintype ι]
     rw [hprod, Nat.squarefree_mul hpN]
     exact ⟨hp.squarefree, hsq⟩
   have hR : (∏ k, r k) ≤ R := hprod ▸ hcut
-  have hpos (k : ι) : 0 < r k := Nat.pos_of_dvd_of_pos
-    (Finset.dvd_prod_of_mem r (Finset.mem_univ k)) (Nat.pos_of_ne_zero hsqr.ne_zero)
+  have hpos (k : ι) : 0 < r k :=
+    Nat.pos_of_dvd_of_pos (Finset.dvd_prod_of_mem r (Finset.mem_univ k))
+      (Nat.pos_of_ne_zero hsqr.ne_zero)
   have hroots : ∀ k, p ∈ (r k).primeFactors → k = j := by
     intro k hk
     by_contra hn
@@ -686,8 +708,12 @@ public theorem maynard_input_insert_prime {ι : Type*} [Fintype ι]
   obtain ⟨s, hs, hsj⟩ := (Finset.mem_filter.mp hj).2
   have hs' := (sieve_root_index_spec hsj).2
   refine Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun k ↦ ?_, hsqr, hR, ?_, ?_⟩
-  · exact Finset.mem_Icc.mpr ⟨hpos k, (Nat.le_of_dvd (Nat.pos_of_ne_zero hsqr.ne_zero)
-      (Finset.dvd_prod_of_mem r (Finset.mem_univ k))).trans hR⟩
+  · exact
+      Finset.mem_Icc.mpr
+        ⟨hpos k,
+          (Nat.le_of_dvd (Nat.pos_of_ne_zero hsqr.ne_zero)
+                (Finset.dvd_prod_of_mem r (Finset.mem_univ k))).trans
+            hR⟩
   · intro q hq
     rw [hprod, hpN.primeFactors_mul, hp.primeFactors] at hq
     rcases Finset.mem_union.mp hq with h | h
@@ -709,43 +735,48 @@ public theorem maynard_input_insert_prime {ι : Type*} [Fintype ι]
     · subst q
       have hk := hroots k hq
       subst k
-      have he := affine_root_unique hp (hAB j) (Finset.mem_range.mp ht)
-        (Finset.mem_range.mp hs) hd hs'
+      have he :=
+        affine_root_unique hp (hAB j) (Finset.mem_range.mp ht) (Finset.mem_range.mp hs) hd hs'
       exact he.symm ▸ hsj
     · refine (hlocal k).2.2 q ?_ t ht hd
       by_cases hk : k = j
       · have hh : q ∣ p * u k := by
           simpa only [r, ite_eq_left hk] using (Nat.mem_primeFactors.mp hq).2.1
         have hq' := (Nat.mem_primeFactors.mp hq).1
-        exact Nat.mem_primeFactors.mpr ⟨hq', (hq'.dvd_mul.mp hh).resolve_left
-          (fun h' ↦ h ((Nat.prime_dvd_prime_iff_eq hq' hp).mp h')),
-          Nat.ne_of_gt (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hbox k)).1⟩
+        exact
+          Nat.mem_primeFactors.mpr
+            ⟨hq',
+              (hq'.dvd_mul.mp hh).resolve_left
+                (fun h' ↦ h ((Nat.prime_dvd_prime_iff_eq hq' hp).mp h')),
+              Nat.ne_of_gt (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hbox k)).1⟩
       · simpa only [r, ite_eq_right hk] using hq
 
 /-- The preimage of a refined seed consists of that seed and all
 eligible insertions of the marked prime that meet the product cutoff.
 This reindexing splits the coefficient transform into absent and inserted
 prime contributions. -/
-public theorem maynard_seed_erase_fibre {ι : Type*} [Fintype ι]
-    {A B u : ι → ℕ} {W R p : ℕ} (hp : p.Prime) (hWp : W.Coprime p)
-    (hlarge : 2 * Fintype.card ι < p) (hAB : ∀ k, (A k).Coprime (B k))
-    (hu : u ∈ maynardAffineInput A B (W * p) R) (F : (ι → ℕ) → ℝ) :
-    (by classical exact ∑ d ∈ maynardAffineInput A B W R with
-      (fun k ↦ eraseSievePrime p (d k)) = u, F d) =
-      F u + (by
+public theorem maynard_seed_erase_fibre {ι : Type*} [Fintype ι] {A B u : ι → ℕ} {W R p : ℕ}
+    (hp : p.Prime) (hWp : W.Coprime p) (hlarge : 2 * Fintype.card ι < p)
+    (hAB : ∀ k, (A k).Coprime (B k)) (hu : u ∈ maynardAffineInput A B (W * p) R) (F : (ι → ℕ) → ℝ) :
+    (by
         classical
-        exact if p * (∏ k, u k) ≤ R then ∑ j ∈ sievePrimeChoices Finset.univ A B p,
-          F (fun k ↦ if k = j then p * u k else u k)
-        else 0) := by
+          exact ∑ d ∈ maynardAffineInput A B W R with (fun k ↦ eraseSievePrime p (d k)) = u, F d) =
+      F u +
+        (by
+          classical
+            exact
+            if p * (∏ k, u k) ≤ R then
+              ∑ j ∈ sievePrimeChoices Finset.univ A B p, F (fun k ↦ if k = j then p * u k else u k)
+            else 0) := by
   classical
   let S := maynardAffineInput A B W R
   let U := sievePrimeChoices Finset.univ A B p
   let r (j k : ι) := if k = j then p * u k else u k
   let f (d : ι → ℕ) (k : ι) := eraseSievePrime p (d k)
   let I := S.filter (fun d ↦ f d = u)
-  have hnp (k : ι) : ¬ p ∣ u k :=
-    hp.coprime_iff_not_dvd.mp (((Finset.mem_filter.mp hu).2.2.2.2 k).1.of_dvd_left
-      (dvd_mul_left p W))
+  have hnp (k : ι) : ¬p ∣ u k :=
+    hp.coprime_iff_not_dvd.mp
+      (((Finset.mem_filter.mp hu).2.2.2.2 k).1.of_dvd_left (dvd_mul_left p W))
   have hfu : f u = u := funext fun k ↦ ite_eq_right (hnp k)
   have hfr (j : ι) : f (r j) = u := by
     funext k
@@ -753,8 +784,7 @@ public theorem maynard_seed_erase_fibre {ι : Type*} [Fintype ι]
     · simp only [f, r, ite_eq_left h, eraseSievePrime, ite_eq_left (dvd_mul_right p (u k)),
         Nat.mul_div_cancel_left _ hp.pos]
     · simp only [f, r, ite_eq_right h, eraseSievePrime, ite_eq_right (hnp k)]
-  have hpdiv (j : ι) : p ∣ r j j := by
-    simpa only [r, ite_eq_left rfl] using dvd_mul_right p (u j)
+  have hpdiv (j : ι) : p ∣ r j j := by simpa only [r, ite_eq_left rfl] using dvd_mul_right p (u j)
   have hinj : Function.Injective r := by
     intro j k he
     by_contra hn
@@ -778,21 +808,25 @@ public theorem maynard_seed_erase_fibre {ι : Type*} [Fintype ι]
         have hh := congrFun he j
         simp only [f, eraseSievePrime, ite_eq_left hj] at hh
         simp only [r, ite_eq_left rfl, ← hh, Nat.mul_div_cancel' hj]
-      · have hdk : ¬ p ∣ d k := by
+      · have hdk : ¬p ∣ d k := by
           intro hk'
-          have hmem' := Nat.mem_primeFactors.mpr
-            ⟨hp, hk', Finset.prod_ne_zero_iff.mp hs.ne_zero k (Finset.mem_univ _)⟩
-          exact (Finset.disjoint_left.mp
-            (tuple_prime_support_disjoint hs (Set.mem_univ k) (Set.mem_univ j) hk) hmem' hmem)
-        exact (by
-          simpa only [r, ite_eq_right hk, f, eraseSievePrime, ite_eq_right hdk] using
-            (congrFun he k).symm)
-    · exact Or.inl (funext fun k ↦ by
-        simpa only [f, eraseSievePrime, ite_eq_right (fun h ↦ hex ⟨k, h⟩)] using congrFun he k)
-  have huI : u ∈ I := Finset.mem_filter.mpr
-    ⟨maynard_input_of_modulus_dvd (dvd_mul_right W p) hu, hfu⟩
-  change (∑ d ∈ I, F d) = F u +
-    if p * (∏ k, u k) ≤ R then ∑ j ∈ U, F (r j) else 0
+          have hmem' :=
+            Nat.mem_primeFactors.mpr
+              ⟨hp, hk', Finset.prod_ne_zero_iff.mp hs.ne_zero k (Finset.mem_univ _)⟩
+          exact
+            (Finset.disjoint_left.mp
+              (tuple_prime_support_disjoint hs (Set.mem_univ k) (Set.mem_univ j) hk) hmem' hmem)
+        exact
+          (by
+            simpa only [r, ite_eq_right hk, f, eraseSievePrime, ite_eq_right hdk] using
+              (congrFun he k).symm)
+    · exact
+        Or.inl
+          (funext fun k ↦ by
+            simpa only [f, eraseSievePrime, ite_eq_right (fun h ↦ hex ⟨k, h⟩)] using congrFun he k)
+  have huI : u ∈ I :=
+    Finset.mem_filter.mpr ⟨maynard_input_of_modulus_dvd (dvd_mul_right W p) hu, hfu⟩
+  change (∑ d ∈ I, F d) = F u + if p * (∏ k, u k) ≤ R then ∑ j ∈ U, F (r j) else 0
   by_cases hcut : p * (∏ k, u k) ≤ R
   · have hset : I = insert u (U.image r) := by
       ext d
@@ -800,8 +834,7 @@ public theorem maynard_seed_erase_fibre {ι : Type*} [Fintype ι]
       refine ⟨hclass d, ?_⟩
       rintro (rfl | ⟨j, hj, rfl⟩)
       · exact huI
-      · exact Finset.mem_filter.mpr
-          ⟨maynard_input_insert_prime hp hWp hlarge hAB hu hj hcut, hfr j⟩
+      · exact Finset.mem_filter.mpr ⟨maynard_input_insert_prime hp hWp hlarge hAB hu hj hcut, hfr j⟩
     rw [hset, Finset.sum_insert hnu, Finset.sum_image hinj.injOn, ite_eq_left hcut]
   · have hset : I = {u} := by
       ext d
@@ -816,19 +849,22 @@ public theorem maynard_seed_erase_fibre {ι : Type*} [Fintype ι]
 /-- Sum a function of affine seeds by first erasing the marked prime.
 For each refined seed the prime can be omitted or inserted at any
 eligible coordinate provided the full product meets the cutoff. -/
-public theorem maynard_seed_erase_sum {ι : Type*} [Fintype ι]
-    (A B : ι → ℕ) (W R : ℕ) {p : ℕ} (hp : p.Prime) (hWp : W.Coprime p)
-    (hlarge : 2 * Fintype.card ι < p) (hAB : ∀ k, (A k).Coprime (B k))
-    (F : (ι → ℕ) → ℝ) :
+public theorem maynard_seed_erase_sum {ι : Type*} [Fintype ι] (A B : ι → ℕ) (W R : ℕ) {p : ℕ}
+    (hp : p.Prime) (hWp : W.Coprime p) (hlarge : 2 * Fintype.card ι < p)
+    (hAB : ∀ k, (A k).Coprime (B k)) (F : (ι → ℕ) → ℝ) :
     (∑ d ∈ maynardAffineInput A B W R, F d) =
-      ∑ u ∈ maynardAffineInput A B (W * p) R, (F u + (by
-        classical
-        exact if p * (∏ k, u k) ≤ R then ∑ j ∈ sievePrimeChoices Finset.univ A B p,
-          F (fun k ↦ if k = j then p * u k else u k)
-        else 0)) := by
+      ∑ u ∈ maynardAffineInput A B (W * p) R,
+        (F u +
+          (by
+            classical
+              exact
+              if p * (∏ k, u k) ≤ R then
+                ∑ j ∈ sievePrimeChoices Finset.univ A B p,
+                  F (fun k ↦ if k = j then p * u k else u k)
+              else 0)) := by
   classical
   have hf (d : ι → ℕ) (hd : d ∈ maynardAffineInput A B W R) :
-      (fun k ↦ eraseSievePrime p (d k)) ∈ maynardAffineInput A B (W * p) R :=
+    (fun k ↦ eraseSievePrime p (d k)) ∈ maynardAffineInput A B (W * p) R :=
     maynard_input_erase_prime hp hd
   rw [← Finset.sum_fiberwise_of_maps_to hf F]
   exact Finset.sum_congr rfl fun u hu ↦ maynard_seed_erase_fibre hp hWp hlarge hAB hu F

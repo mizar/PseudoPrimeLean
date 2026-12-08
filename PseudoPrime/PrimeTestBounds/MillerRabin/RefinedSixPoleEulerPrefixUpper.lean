@@ -82,15 +82,14 @@ theorem refined_euler_upper_atom_sound {n : ℕ} {r : RefinedEulerAtom}
           simpa only [neg_div, refinedEulerUpperCheck, Rat.cast_add, Rat.cast_div, Rat.cast_one,
             Rat.cast_ofNat] using hv.2)
     simpa only [refinedEulerAtomUpper, ite_eq_left hn, refinedEulerUpperContribution, Rat.cast_mul,
-      Rat.cast_add, Rat.cast_natCast, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Rat.cast_pow]
-      using he
+      Rat.cast_add, Rat.cast_natCast, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat,
+      Rat.cast_pow] using he
   · have hz := ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hn
     simp only [refinedEulerAtomUpper, ite_eq_right hn, Rat.cast_zero, hz, zero_mul, le_refl]
 
 /-- Verify the extra upper power enclosure on the raw rows of each bucket. -/
 private theorem refined_euler_upper_buckets (i : Fin 16) :
-    refinedEulerBucketCheck refinedEulerUpperCheck i = true := by
-  fin_cases i <;> decide +kernel
+    refinedEulerBucketCheck refinedEulerUpperCheck i = true := by fin_cases i <;> decide +kernel
 
 /-- The 193 stored rows pass their upper negative-power checks. -/
 theorem refined_euler_upper_check :
@@ -133,7 +132,7 @@ theorem refined_euler_prefix_rational_upper :
     ∑ n ∈ refinedEulerPrefixSet, refinedEulerAtomUpper n (refinedEulerData n) <
       (13107 / 5000 : ℚ) := by
   rw [refined_euler_sum_eq_totals refinedEulerAtomUpper refinedEulerUpperContribution
-    (fun _ _ hp ↦ ite_eq_left hp) refinedUpperTotals refinedUpper_total_eq]
+      (fun _ _ hp ↦ ite_eq_left hp) refinedUpperTotals refinedUpper_total_eq]
   decide +kernel
 
 /-- All stored prefix indices lie in the interval from one to 1000. -/

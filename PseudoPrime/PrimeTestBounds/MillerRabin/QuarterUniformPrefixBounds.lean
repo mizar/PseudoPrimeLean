@@ -68,8 +68,7 @@ theorem quarter_uniform_cell_prefix {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
     (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
     (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1)) {X U S P F H : ℝ} (hX : 1 ≤ X)
     (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H) (t : Finset ℕ)
-    (ht : ∀ k ∈ t, (k : ℝ) ≤ X) (hU : Real.log n ≤ U)
-    (hcut : X ≤ (1 / 4 : ℝ) * Real.log n ^ 2)
+    (ht : ∀ k ∈ t, (k : ℝ) ≤ X) (hU : Real.log n ≤ U) (hcut : X ≤ (1 / 4 : ℝ) * Real.log n ^ 2)
     (hS :
       S ≤
         ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re)
@@ -83,16 +82,17 @@ theorem quarter_uniform_cell_prefix {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
       l.Prime ∧
         (l : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
-  obtain ⟨l, hl, hlX, hf⟩ := uniform_cell_prefix_raw hsq hnprod hGRH hn ho hp hq hr hpn hqn hrn
-    hpqn hprn hqrn hpK hqK hrK hvq hvr hX hH t ht hU hS hP hF hcert
+  obtain ⟨l, hl, hlX, hf⟩ :=
+    uniform_cell_prefix_raw hsq hnprod hGRH hn ho hp hq hr hpn hqn hrn hpqn hprn hqrn hpK hqK hrK
+      hvq hvr hX hH t ht hU hS hP hF hcert
   exact ⟨l, hl, hlX.trans hcut, hf⟩
 
 /-- The corrected finite budget yields a rejecting prime at most the cutoff for any
 uniform Korselt triple. Extract its three distinct odd prime factors. -/
-theorem uniform_bounds_prefix_raw {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    {X U S P F H : ℝ} (hX : 1 ≤ X) (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H)
-    (hU : Real.log n ≤ U) (t : Finset ℕ) (ht : ∀ k ∈ t, (k : ℝ) ≤ X)
+theorem uniform_bounds_prefix_raw {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X U S P F H : ℝ} (hX : 1 ≤ X)
+    (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H) (hU : Real.log n ≤ U)
+    (t : Finset ℕ) (ht : ∀ k ∈ t, (k : ℝ) ≤ X)
     (hS :
       S ≤
         ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re)

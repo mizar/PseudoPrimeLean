@@ -95,8 +95,8 @@ theorem circleAverage_circleMonomial (k : ℤ) :
     circleAverage (circleMonomial k) = if k = 0 then 1 else 0 := by
   rw [circleAverage_apply]
   have he :
-      (fun t : AddCircle (1 : ℝ) => circleMonomial k (AddCircle.toCircle t)) =
-        AddCircle.fourier k := by
+    (fun t : AddCircle (1 : ℝ) => circleMonomial k (AddCircle.toCircle t)) =
+      AddCircle.fourier k := by
     funext t
     change (AddCircle.toCircle t : ℂ) ^ k = AddCircle.fourier k t
     rw [AddCircle.fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]

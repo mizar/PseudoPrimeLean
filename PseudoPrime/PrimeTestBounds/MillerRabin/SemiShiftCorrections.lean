@@ -16,8 +16,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 with a rational logarithm enclosure at scale eight. -/
 public theorem local_correction_8184 :
     (328665 / 100000 : ℝ) < LLS.PaperStatements.fullEndpointEvenGapCorrection (8184 / 1000) := by
-  have h := localCorrectionCheck_sound
-    (show localCorrectionCheck (8184 / 1000) (3286651 / 1000000) 3 = true by decide +kernel)
+  have h :=
+    localCorrectionCheck_sound
+      (show localCorrectionCheck (8184 / 1000) (3286651 / 1000000) 3 = true by decide +kernel)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
   linarith only [h]
 
@@ -25,8 +26,9 @@ public theorem local_correction_8184 :
 with a rational logarithm enclosure at scale eight. -/
 public theorem local_correction_8425 :
     (333343 / 100000 : ℝ) < LLS.PaperStatements.fullEndpointEvenGapCorrection (8425 / 1000) := by
-  have h := localCorrectionCheck_sound
-    (show localCorrectionCheck (8425 / 1000) (3333431 / 1000000) 3 = true by decide +kernel)
+  have h :=
+    localCorrectionCheck_sound
+      (show localCorrectionCheck (8425 / 1000) (3333431 / 1000000) 3 = true by decide +kernel)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
   linarith only [h]
 
@@ -34,8 +36,9 @@ public theorem local_correction_8425 :
 with a rational logarithm enclosure at scale eight. -/
 public theorem local_correction_8543 :
     (335569 / 100000 : ℝ) < LLS.PaperStatements.fullEndpointEvenGapCorrection (8543 / 1000) := by
-  have h := localCorrectionCheck_sound
-    (show localCorrectionCheck (8543 / 1000) (3355691 / 1000000) 3 = true by decide +kernel)
+  have h :=
+    localCorrectionCheck_sound
+      (show localCorrectionCheck (8543 / 1000) (3355691 / 1000000) 3 = true by decide +kernel)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
   linarith only [h]
 
@@ -43,8 +46,9 @@ public theorem local_correction_8543 :
 with a rational logarithm enclosure at scale eight. -/
 public theorem local_correction_8887 :
     (341835 / 100000 : ℝ) < LLS.PaperStatements.fullEndpointEvenGapCorrection (8887 / 1000) := by
-  have h := localCorrectionCheck_sound
-    (show localCorrectionCheck (8887 / 1000) (3418351 / 1000000) 3 = true by decide +kernel)
+  have h :=
+    localCorrectionCheck_sound
+      (show localCorrectionCheck (8887 / 1000) (3418351 / 1000000) 3 = true by decide +kernel)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
   linarith only [h]
 
@@ -52,8 +56,9 @@ public theorem local_correction_8887 :
 with a rational logarithm enclosure at scale eight. -/
 public theorem local_correction_9109 :
     (345713 / 100000 : ℝ) < LLS.PaperStatements.fullEndpointEvenGapCorrection (9109 / 1000) := by
-  have h := localCorrectionCheck_sound
-    (show localCorrectionCheck (9109 / 1000) (3457131 / 1000000) 3 = true by decide +kernel)
+  have h :=
+    localCorrectionCheck_sound
+      (show localCorrectionCheck (9109 / 1000) (3457131 / 1000000) 3 = true by decide +kernel)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
   linarith only [h]
 
@@ -61,8 +66,9 @@ public theorem local_correction_9109 :
 with a rational logarithm enclosure at scale eight. -/
 public theorem local_correction_9432 :
     (351143 / 100000 : ℝ) < LLS.PaperStatements.fullEndpointEvenGapCorrection (9432 / 1000) := by
-  have h := localCorrectionCheck_sound
-    (show localCorrectionCheck (9432 / 1000) (3511431 / 1000000) 3 = true by decide +kernel)
+  have h :=
+    localCorrectionCheck_sound
+      (show localCorrectionCheck (9432 / 1000) (3511431 / 1000000) 3 = true by decide +kernel)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
   linarith only [h]
 
@@ -70,8 +76,9 @@ public theorem local_correction_9432 :
 with a rational logarithm enclosure at scale eight. -/
 public theorem local_correction_9847 :
     (357779 / 100000 : ℝ) < LLS.PaperStatements.fullEndpointEvenGapCorrection (9847 / 1000) := by
-  have h := localCorrectionCheck_sound
-    (show localCorrectionCheck (9847 / 1000) (3577791 / 1000000) 3 = true by decide +kernel)
+  have h :=
+    localCorrectionCheck_sound
+      (show localCorrectionCheck (9847 / 1000) (3577791 / 1000000) 3 = true by decide +kernel)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
   linarith only [h]
 

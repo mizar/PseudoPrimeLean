@@ -29,8 +29,9 @@ theorem exists_prime_reject_local_round {n q : ℕ} [NeZero q] (hn : 1 < n) (ho 
     (hq : Real.log q ≤ lowRoundLevel) :
     ∃ p : ℕ,
       p.Prime ∧ (p : ℝ) ≤ lowRoundRadius ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  exact exists_prime_reject_local_pointwise hn ho hqn H hH hpass hGRH
-    (by norm_num only [lowRoundRadius]) (lowRound_pointwise_gap hq)
+  exact
+    exists_prime_reject_local_pointwise hn ho hqn H hH hpass hGRH
+      (by norm_num only [lowRoundRadius]) (lowRound_pointwise_gap hq)
 
 /-- A two-prime divisor with bounded logarithm yields a rounded-radius rejecting
 prime under GRH. If three divides the input it is a direct witness; otherwise

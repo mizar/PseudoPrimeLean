@@ -14,13 +14,13 @@ import Mathlib.Data.Nat.Factorization.Induction
 /-! # Appendix C cofactor bounds for uniform Korselt triples -/
 
 public section
+
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Triviality on the primes through a real cutoff gives triviality on
 every positive integer through the same cutoff by multiplicativity. -/
 theorem pair_character_one_through {d : ℕ} {X : ℝ} {χ : DirichletCharacter ℂ d}
-    (hp : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → χ l = 1)
-    (m : ℕ) : 0 < m → (m : ℝ) ≤ X → χ m = 1 := by
+    (hp : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → χ l = 1) (m : ℕ) : 0 < m → (m : ℝ) ≤ X → χ m = 1 := by
   induction m using Nat.recOnMul with
   | zero => exact fun hm _ ↦ (lt_irrefl 0 hm).elim
   | one => exact fun _ _ ↦ by rw [Nat.cast_one, map_one]
@@ -36,8 +36,8 @@ theorem pair_character_one_through {d : ℕ} {X : ℝ} {χ : DirichletCharacter 
 /-- A prime divisor of an odd modulus cannot be among the prime bases
 that all pass strong Miller–Rabin testing through a cutoff. A passing
 base is a unit, whereas the divisor is not coprime to the modulus. -/
-theorem prime_factor_gt_pass_cutoff {n p : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd n)
-    (hp : p.Prime) (hpn : p ∣ n) {X : ℝ}
+theorem prime_factor_gt_pass_cutoff {n p : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hpn : p ∣ n) {X : ℝ}
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
     X < (p : ℝ) := by
   apply lt_of_not_ge
@@ -54,19 +54,25 @@ for a primitive even quadratic character is supplied. The twist is
 constructed at the original pair level `p * q`, and its values through
 the cutoff are derived from the passage hypothesis. -/
 theorem pair_cofactor_of_uniform_pass (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    {n p q r : ℕ} (hprod : n = p * q * r) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r)
-    (hL : (10 : ℝ) ^ 18 ≤ Real.log n) (i : Fin 4)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ ((pairCounterexampleCutoff i).1 : ℝ) * (Real.log n) ^ 2 →
-      PrimeTest.StrongMillerRabinPass n (l : ZMod n))
-    (hupper : let X := ((pairCounterexampleCutoff i).1 : ℝ) * (Real.log n) ^ 2
+    {n p q r : ℕ} (hprod : n = p * q * r) (ho : Odd n) (hu : UniformKorseltTriple n) (hp : p.Prime)
+    (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r) (hL : (10 : ℝ) ^ 18 ≤ Real.log n)
+    (i : Fin 4)
+    (hpass :
+      ∀ l : ℕ,
+        l.Prime →
+          (l : ℝ) ≤ ((pairCounterexampleCutoff i).1 : ℝ) * (Real.log n) ^ 2 →
+          PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (hupper :
+      let X := ((pairCounterexampleCutoff i).1 : ℝ) * (Real.log n) ^ 2
       ∀ [NeZero (p * q)] (χ : DirichletCharacter ℂ (p * q)),
-        χ.IsPrimitive → χ.Even → χ ≠ 1 → χ⁻¹ = χ →
-        AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ →
-        pairPrimeSum X (fun m ↦ (χ m).re) ≤
-          (pairKernelMass : ℝ) * Real.log ((p : ℝ) * q) + 50000000000) :
-    (n : ℝ) ^ ((pairCounterexampleCutoff i).2 : ℝ) <
-      (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
+        χ.IsPrimitive →
+          χ.Even →
+          χ ≠ 1 →
+          χ⁻¹ = χ →
+          AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ →
+          pairPrimeSum X (fun m ↦ (χ m).re) ≤
+            (pairKernelMass : ℝ) * Real.log ((p : ℝ) * q) + 50000000000) :
+    (n : ℝ) ^ ((pairCounterexampleCutoff i).2 : ℝ) < (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
   let X := ((pairCounterexampleCutoff i).1 : ℝ) * (Real.log n) ^ 2
   have hpqn : p * q ∣ n := ⟨r, hprod⟩
   have hpn := (dvd_mul_right p q).trans hpqn
@@ -94,24 +100,26 @@ theorem pair_cofactor_of_uniform_pass (hGRH : AnalyticNumberTheory.GRH.Generaliz
   have hχnorm (m : ℕ) : -1 ≤ (χ m).re :=
     (abs_le.mp ((Complex.abs_re_le_norm (χ m)).trans (DirichletCharacter.norm_le_one χ _))).1
   have hχsmall (m : ℕ) (hm : 1 ≤ m) (hmX : (m : ℝ) ≤ X) : (χ m).re = 1 := by
-    rw [pair_character_one_through (fun l hl hlX ↦ (hχp l hl hlX).1)
-      m (zero_lt_one.trans_le hm) hmX, Complex.one_re]
-  exact pair_cofactor_of_prime_upper hGRH.riemann hprod hp.one_lt hpq hqr hr
-    (hu.2.2.1 r hr hrn) hL i (fun m ↦ (χ m).re) hχnorm hχsmall
-    (hupper χ hprim heven hne hinv (hGRH _ χ hprim))
+    rw [pair_character_one_through (fun l hl hlX ↦ (hχp l hl hlX).1) m (zero_lt_one.trans_le hm)
+        hmX,
+      Complex.one_re]
+  exact
+    pair_cofactor_of_prime_upper hGRH.riemann hprod hp.one_lt hpq hqr hr (hu.2.2.1 r hr hrn) hL i
+      (fun m ↦ (χ m).re) hχnorm hχsmall (hupper χ hprim heven hne hinv (hGRH _ χ hprim))
 
 /-- Under GRH, passage of every prime base through any of the four
 Appendix C cutoffs forces its strict cofactor lower bound for an odd
 uniform Korselt triple. The analytical upper bound is proved internally. -/
 theorem pair_cofactor_of_uniform_pass_grh
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    {n p q r : ℕ} (hprod : n = p * q * r) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r)
-    (hL : (10 : ℝ) ^ 18 ≤ Real.log n) (i : Fin 4)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ ((pairCounterexampleCutoff i).1 : ℝ) * (Real.log n) ^ 2 →
-      PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    (n : ℝ) ^ ((pairCounterexampleCutoff i).2 : ℝ) <
-      (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ}
+    (hprod : n = p * q * r) (ho : Odd n) (hu : UniformKorseltTriple n) (hp : p.Prime) (hq : q.Prime)
+    (hr : r.Prime) (hpq : p < q) (hqr : q < r) (hL : (10 : ℝ) ^ 18 ≤ Real.log n) (i : Fin 4)
+    (hpass :
+      ∀ l : ℕ,
+        l.Prime →
+          (l : ℝ) ≤ ((pairCounterexampleCutoff i).1 : ℝ) * (Real.log n) ^ 2 →
+          PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
+    (n : ℝ) ^ ((pairCounterexampleCutoff i).2 : ℝ) < (((p * q - 1) / (r - 1) : ℕ) : ℝ) := by
   apply pair_cofactor_of_uniform_pass hGRH hprod ho hu hp hq hr hpq hqr hL i hpass
   intro _ _ χ hprim heven hne _ hRH
   have hle : p * q ≤ n := hprod ▸ Nat.le_mul_of_pos_right (p * q) hr.pos

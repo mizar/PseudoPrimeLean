@@ -23,9 +23,11 @@ public theorem rat_log_sq_ne_nat {n : ℕ} (hn : 2 ≤ n) {c : ℚ} (hc : c ≠ 
   have hq : q ≠ 0 := by
     intro hz
     have ht := congrArg (fun f : Polynomial ℚ ↦ f.coeff 2) hz
-    exact hc (by
-      simpa only [q, Polynomial.coeff_sub, Polynomial.coeff_monomial_same, Polynomial.coeff_C,
-        Nat.reduceEqDiff, ite_false, sub_zero, Polynomial.coeff_zero] using ht)
+    exact
+      hc
+        (by
+          simpa only [q, Polynomial.coeff_sub, Polynomial.coeff_monomial_same, Polynomial.coeff_C,
+            Nat.reduceEqDiff, ite_false, sub_zero, Polynomial.coeff_zero] using ht)
   apply PseudoPrime.Transcendence.transcendental_log_nat hn
   refine ⟨q, hq, ?_⟩
   simp only [q, map_sub, Polynomial.aeval_monomial, Polynomial.aeval_C]
@@ -36,8 +38,9 @@ public theorem rat_log_sq_ne_nat {n : ℕ} (hn : 2 ≤ n) {c : ℚ} (hc : c ≠ 
 logarithmic cutoff belongs to its strict interior. -/
 public theorem HasRejectingPrime.exists_strict_rat {n : ℕ} (hn : 2 ≤ n) {c : ℚ} (hc : c ≠ 0)
     (h : HasRejectingPrime n ((c : ℝ) * Real.log n ^ 2)) :
-    ∃ p : ℕ, p.Prime ∧ (p : ℝ) < (c : ℝ) * Real.log n ^ 2 ∧
-      ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
+    ∃ p : ℕ,
+      p.Prime ∧
+        (p : ℝ) < (c : ℝ) * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   obtain ⟨p, hp, hcut, hreject⟩ := h
   exact ⟨p, hp, lt_of_le_of_ne hcut (rat_log_sq_ne_nat hn hc p).symm, hreject⟩
 

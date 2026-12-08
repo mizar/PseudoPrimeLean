@@ -30,22 +30,25 @@ together with the certified corrections, give coefficient 0.16.
 The prime gap rounds the cutoff to 59. -/
 public theorem uniform_bound_1921_to_twenty :
     BoundOn UniformKorseltTriple (4 / 25) (1921 / 100) (20) := by
-  apply BoundOn.uniform_of_cutoff (X := 59) (B := 59) (by norm_num only) (by norm_num only)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
+  apply
+    BoundOn.uniform_of_cutoff (X := 59) (B := 59) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
   intro n hn ho hu hg hU
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
-  have hH := uniform_reflected_upper59
-    (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
-  have hb : quarterUniformBudget 59 (20) (8967 / 5000) (24891 / 10000) (1036 / 1000) -
-      3 * quarterGammaFirstCorrection (Real.log 59 + 21 / 8) -
-      4 * ∑ k ∈ Finset.Ioc 0 31, refinedDualWeight 59 k ≤ 4 * (18359 / 10000 : ℝ) :=
-    uniform_finite_budget_le (by norm_num only) uniform_conductor_upper59
-      uniform_gamma_lower59 uniform_reflected_lower59
-      (by norm_num only)
-  have hw := uniform_bounds_prefix_raw (X := (59 : ℝ)) hn ho hu hg (by norm_num only) hH hU
-    (Finset.Ioc 0 31) prefix31_le59
-    quarter_principal_lower59_explicit quarter_euler_lower59_explicit
-    quarter_principal_upper59_explicit hb
+  have hH :=
+    uniform_reflected_upper59
+      (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
+  have hb :
+    quarterUniformBudget 59 (20) (8967 / 5000) (24891 / 10000) (1036 / 1000) -
+        3 * quarterGammaFirstCorrection (Real.log 59 + 21 / 8) -
+        4 * ∑ k ∈ Finset.Ioc 0 31, refinedDualWeight 59 k ≤
+      4 * (18359 / 10000 : ℝ) :=
+    uniform_finite_budget_le (by norm_num only) uniform_conductor_upper59 uniform_gamma_lower59
+      uniform_reflected_lower59 (by norm_num only)
+  have hw :=
+    uniform_bounds_prefix_raw (X := (59 : ℝ)) hn ho hu hg (by norm_num only) hH hU (Finset.Ioc 0 31)
+      prefix31_le59 quarter_principal_lower59_explicit quarter_euler_lower59_explicit
+      quarter_principal_upper59_explicit hb
   simpa only [Nat.cast_ofNat] using hw
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
