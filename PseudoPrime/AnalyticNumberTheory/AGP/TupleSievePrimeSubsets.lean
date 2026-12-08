@@ -14,7 +14,7 @@ namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /-- The coordinate prime supports are disjoint when the whole tuple
 product is squarefree. A prime in two coordinates would divide it twice. -/
-private theorem tuple_prime_support_disjoint {ι : Type*} [Fintype ι] {r : ι → ℕ}
+public theorem tuple_prime_support_disjoint {ι : Type*} [Fintype ι] {r : ι → ℕ}
     (hr : Squarefree (∏ i, r i)) : Set.PairwiseDisjoint Set.univ (fun i ↦ (r i).primeFactors) := by
   classical
   intro i _ j _ hij

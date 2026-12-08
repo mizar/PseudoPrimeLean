@@ -374,4 +374,240 @@ public theorem maynard_factor_root_error {ι : Type*} [DecidableEq ι]
       exact mul_le_mul_of_nonneg_left (hf j hj) (abs_nonneg _)
     _ ≤ _ := by rw [← Finset.sum_mul]; exact mul_le_mul_of_nonneg_right hC hD
 
+/-- Remove one occurrence of a marked prime from a sieve divisor, leaving
+divisors coprime to that prime unchanged. Squarefree inputs ensure that
+there is no further occurrence to remove. -/
+@[expose] public def eraseSievePrime (p d : ℕ) : ℕ :=
+  if p ∣ d then d / p else d
+
+/-- Erasing the marked prime gives a divisor of the original input. -/
+public theorem erase_sieve_prime_dvd (p d : ℕ) : eraseSievePrime p d ∣ d := by
+  unfold eraseSievePrime
+  split
+  · exact ⟨p, (Nat.div_mul_cancel ‹p ∣ d›).symm⟩
+  · exact dvd_refl _
+
+/-- For a squarefree divisor the remaining part is coprime to the marked
+prime. This permits using the refined base modulus after erasure. -/
+public theorem erase_sieve_prime_coprime {p d : ℕ} (hp : p.Prime) (hd : Squarefree d) :
+    p.Coprime (eraseSievePrime p d) := by
+  unfold eraseSievePrime
+  split
+  · apply Nat.coprime_of_squarefree_mul
+    rwa [Nat.mul_div_cancel' ‹p ∣ d›]
+  · exact hp.coprime_iff_not_dvd.mpr ‹¬ p ∣ d›
+
+/-- On multiples of the marked prime, erasure preserves a squarefree
+divisor test. The two coprime parts of an erased divisor can be restored. -/
+public theorem erase_sieve_prime_dvd_iff {p d m : ℕ} (hp : p.Prime) (hd : Squarefree d)
+    (hm : p ∣ m) : eraseSievePrime p d ∣ m ↔ d ∣ m := by
+  refine ⟨fun h ↦ ?_, fun h ↦ (erase_sieve_prime_dvd p d).trans h⟩
+  by_cases hh : p ∣ d
+  · have hc := erase_sieve_prime_coprime hp hd
+    rw [eraseSievePrime, ite_eq_left hh] at hc h
+    have h' := hc.mul_dvd_of_dvd_of_dvd hm h
+    rwa [Nat.mul_div_cancel' hh] at h'
+  · rwa [eraseSievePrime, ite_eq_right hh] at h
+
+/-- Once the initial modulus contains the marked prime, erasing it
+from both squarefree divisor tuples preserves the common modulus. -/
+public theorem tuple_pair_modulus_erase {ι : Type*} (I : Finset ι)
+    (d e : ι → ℕ) {p M : ℕ} (hp : p.Prime) (hM : p ∣ M)
+    (hd : ∀ i ∈ I, Squarefree (d i)) (he : ∀ i ∈ I, Squarefree (e i)) :
+    tuplePairModulus I M (fun i ↦ eraseSievePrime p (d i)) (fun i ↦ eraseSievePrime p (e i)) =
+      tuplePairModulus I M d e := by
+  unfold tuplePairModulus
+  apply Nat.dvd_antisymm
+  · refine Nat.lcm_dvd (Nat.dvd_lcm_left _ _) (Finset.lcm_dvd fun i hi ↦ ?_)
+    have h := (Finset.dvd_lcm (f := fun j ↦ Nat.lcm (d j) (e j)) hi).trans
+      (Nat.dvd_lcm_right M _)
+    exact Nat.lcm_dvd ((erase_sieve_prime_dvd p (d i)).trans ((Nat.dvd_lcm_left _ _).trans h))
+      ((erase_sieve_prime_dvd p (e i)).trans ((Nat.dvd_lcm_right _ _).trans h))
+  · refine Nat.lcm_dvd (Nat.dvd_lcm_left _ _) (Finset.lcm_dvd fun i hi ↦ ?_)
+    have h := (Finset.dvd_lcm
+      (f := fun j ↦ Nat.lcm (eraseSievePrime p (d j)) (eraseSievePrime p (e j))) hi).trans
+      (Nat.dvd_lcm_right M _)
+    have hp' := hM.trans (Nat.dvd_lcm_left M
+      (I.lcm fun j ↦ Nat.lcm (eraseSievePrime p (d j)) (eraseSievePrime p (e j))))
+    exact Nat.lcm_dvd
+      ((erase_sieve_prime_dvd_iff hp (hd i hi) hp').mp ((Nat.dvd_lcm_left _ _).trans h))
+      ((erase_sieve_prime_dvd_iff hp (he i hi) hp').mp ((Nat.dvd_lcm_right _ _).trans h))
+
+/-- In a refined residue class, every supported divisor using the
+marked prime must place it at the representative root. Once this
+condition is imposed, all remaining divisibility tests use erased divisors. -/
+public theorem tuple_divisibility_at_root {ι : Type*} (I : Finset ι)
+    (A B d : ι → ℕ) {p M v t : ℕ} {i : ι} (hp : p.Prime) (hM : p ∣ M)
+    (ht : t ≡ v [MOD M])
+    (hroot : sieveRootIndex I (fun j u ↦ A j * u + B j) p v = some i)
+    (hi : p ∣ A i * v + B i)
+    (hd : UsesSieveRoots I (fun j u ↦ A j * u + B j) d)
+    (hs : ∀ j ∈ I, Squarefree (d j)) :
+    (∀ j ∈ I, d j ∣ A j * t + B j) ↔
+      (∀ j ∈ I, p ∣ d j → j = i) ∧
+        (∀ j ∈ I, eraseSievePrime p (d j) ∣ A j * t + B j) := by
+  have hmod (j : ι) : A j * t + B j ≡ A j * v + B j [MOD p] :=
+    ((ht.of_dvd hM).mul_left (A j)).add_right (B j)
+  constructor
+  · intro h
+    refine ⟨fun j hj hpd ↦ ?_, fun j hj ↦ (erase_sieve_prime_dvd p (d j)).trans (h j hj)⟩
+    have hjv := Nat.modEq_zero_iff_dvd.mp
+      ((hmod j).symm.trans (Nat.modEq_zero_iff_dvd.mpr (hpd.trans (h j hj))))
+    exact Option.some.inj ((hd j hj p hp hpd v hjv).symm.trans hroot)
+  · rintro ⟨hkeep, h⟩ j hj
+    by_cases hpd : p ∣ d j
+    · have hjv : p ∣ A j * v + B j := (hkeep j hj hpd).symm ▸ hi
+      have hjt := Nat.modEq_zero_iff_dvd.mp
+        ((hmod j).trans (Nat.modEq_zero_iff_dvd.mpr hjv))
+      exact (erase_sieve_prime_dvd_iff hp (hs j hj) hjt).mp (h j hj)
+    · simpa only [eraseSievePrime, ite_eq_right hpd] using h j hj
+
+/-- The per-pair main term on a refined class is unchanged by erasure
+when both tuples place the marked prime at the chosen root. Incompatible
+placements make the pair contribute zero. -/
+public theorem tuple_pair_main_at_root {ι : Type*} (I : Finset ι) (A B d e : ι → ℕ)
+    {p M v Y : ℕ} {i : ι} (hp : p.Prime) (hM : p ∣ M)
+    (hroot : sieveRootIndex I (fun j u ↦ A j * u + B j) p v = some i)
+    (hi : p ∣ A i * v + B i)
+    (hd : UsesSieveRoots I (fun j u ↦ A j * u + B j) d)
+    (he : UsesSieveRoots I (fun j u ↦ A j * u + B j) e)
+    (hsd : ∀ j ∈ I, Squarefree (d j)) (hse : ∀ j ∈ I, Squarefree (e j)) :
+    let d' (j : ι) := eraseSievePrime p (d j)
+    let e' (j : ι) := eraseSievePrime p (e j)
+    (tuplePairRoot I A B d e M v).elim 0 (fun _ ↦ (Y : ℝ) / tuplePairModulus I M d e) =
+      (by
+        classical
+        exact if (∀ j ∈ I, p ∣ d j → j = i) ∧ (∀ j ∈ I, p ∣ e j → j = i) then
+          (tuplePairRoot I A B d' e' M v).elim 0 (fun _ ↦ (Y : ℝ) / tuplePairModulus I M d' e')
+        else 0) := by
+  classical
+  intro d' e'
+  let ok (f : ι → ℕ) : Prop := ∀ j ∈ I, p ∣ f j → j = i
+  let root (d e : ι → ℕ) : Prop :=
+    ∃ t : ℕ, t ≡ v [MOD M] ∧ (∀ j ∈ I, d j ∣ A j * t + B j) ∧
+      (∀ j ∈ I, e j ∣ A j * t + B j)
+  have hiff : root d e ↔ (ok d ∧ ok e) ∧ root d' e' := by
+    constructor
+    · rintro ⟨t, ht, hdt, het⟩
+      have h₁ := (tuple_divisibility_at_root I A B d hp hM ht hroot hi hd hsd).mp hdt
+      have h₂ := (tuple_divisibility_at_root I A B e hp hM ht hroot hi he hse).mp het
+      exact ⟨⟨h₁.1, h₂.1⟩, t, ht, h₁.2, h₂.2⟩
+    · rintro ⟨⟨h₁, h₂⟩, t, ht, hdt, het⟩
+      exact ⟨t, ht, (tuple_divisibility_at_root I A B d hp hM ht hroot hi hd hsd).mpr ⟨h₁, hdt⟩,
+        (tuple_divisibility_at_root I A B e hp hM ht hroot hi he hse).mpr ⟨h₂, het⟩⟩
+  unfold tuplePairRoot
+  by_cases h : ok d ∧ ok e
+  · rw [ite_eq_left h]
+    by_cases ht : root d' e'
+    · rw [dite_eq_left (hiff.mpr ⟨h, ht⟩), dite_eq_left ht, Option.elim_some, Option.elim_some,
+        tuple_pair_modulus_erase I d e hp hM hsd hse]
+    · rw [dite_eq_right (fun hr ↦ ht (hiff.mp hr).2), dite_eq_right ht, Option.elim_none,
+        Option.elim_none]
+  · rw [ite_eq_right h, dite_eq_right (fun hr ↦ h (hiff.mp hr).1), Option.elim_none]
+
+/-- In the small-factor main term, a compatible refined residue permits
+erasing the marked prime from all contributing divisor tuples. Keep the
+original coefficients while restricting both sums to the allowed placements. -/
+public theorem dyadic_factor_main_erase {ι : Type*} [Fintype ι]
+    (D : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ)
+    (W v Y : ℕ) (j : ι) {p r : ℕ} {i : ι} (hp : p.Prime)
+    (hr : affineFactorRoot (A j) (B j) W v p = some r)
+    (hroot : sieveRootIndex Finset.univ (fun k u ↦ A k * u + B k) p r = some i)
+    (hi : p ∣ A i * r + B i)
+    (hd : ∀ d ∈ D, UsesSieveRoots Finset.univ (fun k u ↦ A k * u + B k) d)
+    (hs : ∀ d ∈ D, ∀ k, Squarefree (d k)) :
+    let D' := by
+      classical
+      exact D.filter (fun d ↦ ∀ k, p ∣ d k → k = i)
+    let M := Nat.lcm W p
+    let f (d : ι → ℕ) (k : ι) := eraseSievePrime p (d k)
+    dyadicTupleFactorMain D A B coeff W v Y j p =
+      ∑ d ∈ D', ∑ e ∈ D', coeff d * coeff e *
+        ((tuplePairRoot Finset.univ A B (f d) (f e) M r).elim 0
+          (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ M (f d) (f e))) := by
+  classical
+  intro D' M f
+  rw [dyadicTupleFactorMain, hr, Option.elim_some]
+  simp only [D', Finset.sum_filter]
+  refine Finset.sum_congr rfl fun d hd' ↦ ?_
+  by_cases h : ∀ k, p ∣ d k → k = i
+  · rw [ite_eq_left h]
+    refine Finset.sum_congr rfl fun e he' ↦ ?_
+    rw [tuple_pair_main_at_root Finset.univ A B d e hp (Nat.dvd_lcm_right W p)
+      hroot hi (hd d hd') (hd e he') (fun k _ ↦ hs d hd' k) (fun k _ ↦ hs e he' k)]
+    by_cases he : ∀ k, p ∣ e k → k = i
+    · have hh : (∀ k ∈ (Finset.univ : Finset ι), p ∣ d k → k = i) ∧
+          (∀ k ∈ (Finset.univ : Finset ι), p ∣ e k → k = i) :=
+        ⟨fun k _ ↦ h k, fun k _ ↦ he k⟩
+      rw [ite_eq_left he, ite_eq_left hh]
+    · have hh : ¬ ((∀ k ∈ (Finset.univ : Finset ι), p ∣ d k → k = i) ∧
+          (∀ k ∈ (Finset.univ : Finset ι), p ∣ e k → k = i)) :=
+        fun hh ↦ he (fun k ↦ hh.2 k (Finset.mem_univ k))
+      rw [ite_eq_right he, ite_eq_right hh, mul_zero]
+  · rw [ite_eq_right h]
+    refine Finset.sum_eq_zero fun e he' ↦ ?_
+    have hh : ¬ ((∀ k ∈ (Finset.univ : Finset ι), p ∣ d k → k = i) ∧
+        (∀ k ∈ (Finset.univ : Finset ι), p ∣ e k → k = i)) :=
+      fun hh ↦ h (fun k ↦ hh.1 k (Finset.mem_univ k))
+    rw [tuple_pair_main_at_root Finset.univ A B d e hp (Nat.dvd_lcm_right W p)
+      hroot hi (hd d hd') (hd e he') (fun k _ ↦ hs d hd' k) (fun k _ ↦ hs e he' k),
+      ite_eq_right hh, mul_zero]
+
+/-- Group a quadratic sum by the images of both indices, summing
+the original weights over each preimage. The target set may also
+contain indices with empty preimage. -/
+private theorem quadratic_sum_by_fibres {σ τ : Type*} [DecidableEq τ]
+    (D : Finset σ) (E : Finset τ) (f : σ → τ) (c : σ → ℝ) (K : τ → τ → ℝ)
+    (hf : ∀ d ∈ D, f d ∈ E) :
+    (∑ d ∈ D, ∑ e ∈ D, c d * c e * K (f d) (f e)) =
+      ∑ u ∈ E, ∑ v ∈ E, (∑ d ∈ D with f d = u, c d) *
+        (∑ e ∈ D with f e = v, c e) * K u v := by
+  classical
+  calc
+    _ = ∑ u ∈ E, ∑ d ∈ D with f d = u, ∑ e ∈ D, c d * c e * K (f d) (f e) := by
+      rw [Finset.sum_fiberwise_of_maps_to hf]
+    _ = _ := by
+      refine Finset.sum_congr rfl fun u _ ↦ ?_
+      have h (d : σ) (hd : d ∈ D.filter (fun d ↦ f d = u)) :
+          (∑ e ∈ D, c d * c e * K (f d) (f e)) =
+            ∑ v ∈ E, c d * (∑ e ∈ D with f e = v, c e) * K u v := by
+        rw [(Finset.mem_filter.mp hd).2, ← Finset.sum_fiberwise_of_maps_to hf]
+        refine Finset.sum_congr rfl fun v _ ↦ ?_
+        rw [Finset.mul_sum, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun e he ↦ by rw [(Finset.mem_filter.mp he).2]
+      rw [Finset.sum_congr rfl h, Finset.sum_comm]
+      exact Finset.sum_congr rfl fun v _ ↦ by rw [Finset.sum_mul, Finset.sum_mul]
+
+/-- Group the marked-prime main term by erased divisor tuples. Each
+new coefficient sums the old coefficients of the compatible lifts.
+The result uses the ordinary progression kernel on the refined class. -/
+public theorem dyadic_factor_main_grouped {ι : Type*} [Fintype ι]
+    (D E : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ)
+    (W v Y : ℕ) (j : ι) {p r : ℕ} {i : ι} (hp : p.Prime)
+    (hr : affineFactorRoot (A j) (B j) W v p = some r)
+    (hroot : sieveRootIndex Finset.univ (fun k u ↦ A k * u + B k) p r = some i)
+    (hi : p ∣ A i * r + B i)
+    (hd : ∀ d ∈ D, UsesSieveRoots Finset.univ (fun k u ↦ A k * u + B k) d)
+    (hs : ∀ d ∈ D, ∀ k, Squarefree (d k))
+    (hf : ∀ d ∈ D, (∀ k, p ∣ d k → k = i) → (fun k ↦ eraseSievePrime p (d k)) ∈ E) :
+    let D' := by
+      classical
+      exact D.filter (fun d ↦ ∀ k, p ∣ d k → k = i)
+    let M := Nat.lcm W p
+    let f (d : ι → ℕ) (k : ι) := eraseSievePrime p (d k)
+    let c (u : ι → ℕ) := by
+      classical
+      exact ∑ d ∈ D' with f d = u, coeff d
+    dyadicTupleFactorMain D A B coeff W v Y j p =
+      ∑ d ∈ E, ∑ e ∈ E, c d * c e *
+        ((tuplePairRoot Finset.univ A B d e M r).elim 0
+          (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ M d e)) := by
+  classical
+  intro D' M f c
+  rw [dyadic_factor_main_erase D A B coeff W v Y j hp hr hroot hi hd hs]
+  let K (d e : ι → ℕ) := (tuplePairRoot Finset.univ A B d e M r).elim 0
+    (fun _ ↦ (Y : ℝ) / tuplePairModulus Finset.univ M d e)
+  exact quadratic_sum_by_fibres D' E f coeff K fun d hd ↦
+    hf d (Finset.mem_filter.mp hd).1 (Finset.mem_filter.mp hd).2
+
 end PseudoPrime.AnalyticNumberTheory.AGP
