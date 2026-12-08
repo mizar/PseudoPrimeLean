@@ -118,6 +118,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenDistribution
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenPrimeDistribution
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSieveDistribution
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSieveGRH
+public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmoothPrimes
 public import PseudoPrime.AnalyticNumberTheory.PrimeSums.PsiLogPower
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalTotientMean
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmallConductor
