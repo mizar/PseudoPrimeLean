@@ -644,23 +644,26 @@ private theorem seed_local_mass {ι : Type*} [Fintype ι] [DecidableEq ι] (α :
     exact add_zero 1
   · exact Finset.sum_congr rfl fun i _ ↦ squarefree_euler_weight_unit α i
 
-/-- Removing the product cutoff lets each prime be absent or occupy one
-coordinate independently. The resulting Euler product bounds the
-reciprocal denominator mass of the affine input. -/
-public theorem maynard_seed_mass_le_euler {ι : Type*} [Fintype ι]
+/-- Bound a weighted reciprocal seed mass by independent prime choices.
+The extra factor `β p` is charged only when the prime occupies a coordinate.
+The nonnegativity hypothesis permits dropping the total-product cutoff. -/
+public theorem maynard_weighted_seed_mass_le {ι : Type*} [Fintype ι]
     (A B : ι → ℕ) (W R : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
     (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (hcover : ∀ p, p.Prime → p ≤ R → p ∈ P) :
+    (hcover : ∀ p, p.Prime → p ≤ R → p ∈ P)
+    (β : ℕ → ℝ) (hβ : ∀ p ∈ P, 0 ≤ β p) :
     (∑ r ∈ maynardAffineInput A B W R,
-      (1 : ℝ) / sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i)) ≤
-      ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) := by
+      (∏ p ∈ (∏ i, r i : ℕ).primeFactors, β p) /
+        sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i)) ≤
+      ∏ p ∈ P, (1 + ∑ i, β p * maynardEulerAlpha A B W p i) := by
   classical
   let S := maynardAffineInput A B W R
   let α := maynardEulerAlpha A B W
+  let a (p : ℕ) (i : ι) := β p * α p i
   let ω := affineSieveRootCount Finset.univ A B
   let f (r : ι → ℕ) (p : ↥P) (i : ι) := (r i).factorization p.val
   let D := insert (0 : ι → ℕ) (Finset.univ.image fun (i : ι) j ↦ if j = i then 1 else 0)
-  let w (v : ↥P → ι → ℕ) := ∏ p : ↥P, squarefreeEulerWeight (α p.val) (v p)
+  let w (v : ↥P → ι → ℕ) := ∏ p : ↥P, squarefreeEulerWeight (a p.val) (v p)
   have hb (r : ι → ℕ) (hr : r ∈ S) := Finset.mem_filter.mp hr
   have h0 (r : ι → ℕ) (hr : r ∈ S) (i : ι) : r i ≠ 0 :=
     Nat.ne_of_gt (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp (hb r hr).1 i)).1
@@ -682,15 +685,17 @@ public theorem maynard_seed_mass_le_euler {ι : Type*} [Fintype ι]
     · exact congrFun (congrFun h ⟨p, hp⟩) i
     · exact (hzero r hr (fun h ↦ hp (hP' r hr h)) i).trans
         (hzero s hs (fun h ↦ hp (hP' s hs h)) i).symm
+  have hnonzero (r : ι → ℕ) (hr : r ∈ S) (p : ↥P)
+      (hp : p.val ∈ (∏ i, r i : ℕ).primeFactors) : f r p ≠ 0 := by
+    intro hz
+    obtain ⟨hpp, hd, _⟩ := Nat.mem_primeFactors.mp hp
+    obtain ⟨i, _, hi⟩ := (hpp.prime.dvd_finsetProd_iff _).mp hd
+    exact (hpp.factorization_pos_of_dvd (h0 r hr i) hi).ne' (congrFun hz i)
   have hsub : S.image f ⊆ Fintype.piFinset (fun _ : ↥P ↦ D) := by
     refine Finset.image_subset_iff.mpr fun r hr ↦ Fintype.mem_piFinset.mpr fun p ↦ ?_
     by_cases hp : p.val ∈ (∏ i, r i : ℕ).primeFactors
     · obtain ⟨i, he, _⟩ := squarefree_euler_weight_support (α p.val)
-        (v := f r p) (by
-          intro hz
-          obtain ⟨hpp, hdiv, _⟩ := Nat.mem_primeFactors.mp hp
-          obtain ⟨i, _, hi⟩ := (hpp.prime.dvd_finsetProd_iff _).mp hdiv
-          exact (hpp.factorization_pos_of_dvd (h0 r hr i) hi).ne' (congrFun hz i)) (by
+        (v := f r p) (hnonzero r hr p hp) (by
           rw [maynard_euler_weight_on_input hr hp]
           refine one_div_ne_zero (sub_pos.mpr (Nat.cast_lt.mpr ?_)).ne'
           have hh := affine_sieve_root_count_le Finset.univ A B (hP p p.property) (fun i _ ↦ hAB i)
@@ -703,26 +708,52 @@ public theorem maynard_seed_mass_le_euler {ι : Type*} [Fintype ι]
     refine Finset.prod_nonneg fun p _ ↦ ?_
     rw [squarefree_euler_weight_eq]
     exact add_nonneg (ite_nonneg zero_le_one le_rfl) (Finset.sum_nonneg fun i _ ↦
-      ite_nonneg (maynard_euler_alpha_bounds A B W (hP p p.property) hAB i).1 le_rfl)
-  change (∑ r ∈ S, (1 : ℝ) / sieveLocalDenom ω (∏ i, r i)) ≤ _
+      ite_nonneg (mul_nonneg (hβ p p.property)
+        (maynard_euler_alpha_bounds A B W (hP p p.property) hAB i).1) le_rfl)
+  change (∑ r ∈ S, (∏ p ∈ (∏ i, r i : ℕ).primeFactors, β p) /
+    sieveLocalDenom ω (∏ i, r i)) ≤ _
   calc
     _ = ∑ v ∈ S.image f, w v := by
       rw [Finset.sum_image hf]
       refine Finset.sum_congr rfl fun r hr ↦ ?_
-      rw [show w (f r) = ∏ p ∈ P, squarefreeEulerWeight (α p)
-        (fun i ↦ (r i).factorization p) from
-          Finset.prod_coe_sort P (fun p ↦ squarefreeEulerWeight (α p)
-            (fun i ↦ (r i).factorization p))]
-      rw [maynard_euler_weight_eq_ite hAB (h0 r hr) (hb r hr).2.2.1 (hP' r hr),
-        ite_eq_left hr]
+      have he (p : ℕ) (hp : p ∈ P) :
+          squarefreeEulerWeight (a p) (f r ⟨p, hp⟩) =
+            (if p ∈ (∏ i, r i : ℕ).primeFactors then β p else 1) *
+              squarefreeEulerWeight (α p) (f r ⟨p, hp⟩) := by
+        by_cases h : p ∈ (∏ i, r i : ℕ).primeFactors
+        · have hm := Fintype.mem_piFinset.mp (hsub (Finset.mem_image_of_mem f hr)) ⟨p, hp⟩
+          have hn := hnonzero r hr ⟨p, hp⟩ h
+          obtain ⟨i, _, hi⟩ := Finset.mem_image.mp ((Finset.mem_insert.mp hm).resolve_left hn)
+          rw [← hi, squarefree_euler_weight_unit, squarefree_euler_weight_unit, ite_eq_left h]
+        · rw [ite_eq_right h, one_mul, euler_weight_eq_one_off (h0 r hr) h,
+            euler_weight_eq_one_off (h0 r hr) h]
+      have hc : w (f r) =
+          (∏ p ∈ P, if p ∈ (∏ i, r i : ℕ).primeFactors then β p else 1) *
+            ∏ p ∈ P, squarefreeEulerWeight (α p) (fun i ↦ (r i).factorization p) := by
+        rw [← Finset.prod_mul_distrib, ← Finset.prod_coe_sort]
+        exact Finset.prod_congr rfl fun p _ ↦ he p p.property
+      rw [hc, Finset.prod_ite_mem, Finset.inter_eq_right.mpr (hP' r hr),
+        maynard_euler_weight_eq_ite hAB (h0 r hr) (hb r hr).2.2.1 (hP' r hr),
+        ite_eq_left hr, mul_one_div]
     _ ≤ ∑ v ∈ Fintype.piFinset (fun _ : ↥P ↦ D), w v :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub fun v _ _ ↦ hw v
     _ = _ := by
       unfold w
       rw [← Finset.prod_univ_sum]
       calc
-        _ = ∏ p : ↥P, (1 + ∑ i, α p.val i) :=
-          Finset.prod_congr rfl fun p _ ↦ seed_local_mass (α p.val)
-        _ = _ := Finset.prod_coe_sort P (fun p ↦ 1 + ∑ i, α p i)
+        _ = ∏ p : ↥P, (1 + ∑ i, a p.val i) :=
+          Finset.prod_congr rfl fun p _ ↦ seed_local_mass (a p.val)
+        _ = _ := Finset.prod_coe_sort P (fun p ↦ 1 + ∑ i, a p i)
+
+/-- Bound the reciprocal seed mass by the Euler product of its local choices. -/
+public theorem maynard_seed_mass_le_euler {ι : Type*} [Fintype ι]
+    (A B : ι → ℕ) (W R : ℕ) (hAB : ∀ i, (A i).Coprime (B i))
+    (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (hcover : ∀ p, p.Prime → p ≤ R → p ∈ P) :
+    (∑ r ∈ maynardAffineInput A B W R,
+      (1 : ℝ) / sieveLocalDenom (affineSieveRootCount Finset.univ A B) (∏ i, r i)) ≤
+      ∏ p ∈ P, (1 + ∑ i, maynardEulerAlpha A B W p i) := by
+  simpa only [Finset.prod_const_one, one_mul] using
+    maynard_weighted_seed_mass_le A B W R hAB P hP hcover (fun _ ↦ 1) (fun _ _ ↦ zero_le_one)
 
 end PseudoPrime.AnalyticNumberTheory.AGP
