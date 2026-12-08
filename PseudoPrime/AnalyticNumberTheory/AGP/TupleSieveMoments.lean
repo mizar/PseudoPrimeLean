@@ -10,6 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.AGP.PrimeTupleSieveFinite
 public import Mathlib.Algebra.GCDMonoid.FinsetLemmas
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Nat.Squarefree
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.DivisorReciprocal
 import Mathlib.Analysis.Real.Sqrt
 
 /-! # Congruence classes in multidimensional Selberg sieve moments -/
@@ -427,6 +428,137 @@ public theorem tuple_sieve_squarefree_error {ι : Type*} [Fintype ι]
         calc
           _ = ∑ q ∈ Q, err q := Finset.sum_congr rfl fun q hq ↦ Real.sq_sqrt (herr q hq).1
           _ ≤ E := havg
+
+/-- Sum the reciprocal modulus weights through the largest admissible modulus. -/
+private theorem tuple_reciprocal_budget_le (k : ℕ) {N : ℕ} {Q : Finset ℕ} {K : ℝ}
+    (hN : 1 ≤ N) (hQ : Q ⊆ Finset.Icc 1 N) (hK : 0 ≤ K) :
+    (∑ q ∈ Q, ((2 : ℝ) ^ (q.primeFactors.card * k)) ^ 4 *
+      ((2 : ℝ) ^ q.primeFactors.card * (K / (q : ℝ)))) ≤
+    K * (1 + Real.log N) ^ (2 ^ (4 * k + 1) : ℕ) := by
+  calc
+    _ = K * ∑ q ∈ Q, (((2 ^ (4 * k + 1) : ℕ) : ℝ) ^ q.primeFactors.card) / q := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro q _
+      let w := q.primeFactors.card
+      change ((2 : ℝ) ^ (w * k)) ^ 4 * ((2 : ℝ) ^ w * (K / q)) =
+        K * (((2 ^ (4 * k + 1) : ℕ) : ℝ) ^ w / q)
+      rw [← mul_assoc, ← pow_mul, ← pow_add, Nat.cast_pow, Nat.cast_ofNat, ← pow_mul]
+      have he : w * k * 4 + w = (4 * k + 1) * w := by ring
+      rw [he]
+      ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (Arithmetic.prime_factor_weight_recip_sum_le hN hQ (2 ^ (4 * k + 1))) hK
+
+/-- The squarefree tuple moment has an explicit logarithmic error bound if the
+combined moduli are at most `N`. The average error enters as `sqrt E`; the
+pointwise error bound and the number of forms determine the other factor. -/
+public theorem tuple_sieve_log_error {ι : Type*} [Fintype ι]
+    (D : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ)
+    (W v : ℕ) (T Q : Finset ℕ) (f : ℕ → ℝ) (main : ℕ → ℕ → ℝ) (err : ℕ → ℝ)
+    {N : ℕ} {C K E : ℝ} (hN : 1 ≤ N) (hcut : Q ⊆ Finset.Icc 1 N)
+    (hC : 0 ≤ C) (hK : 0 ≤ K) (hc : ∀ d ∈ D, |coeff d| ≤ C)
+    (hD : ∀ d ∈ D, ∀ i, Squarefree (d i))
+    (hA : ∀ d ∈ D, ∀ i, (d i).Coprime (A i))
+    (hQ : ∀ d ∈ D, ∀ e ∈ D, tuplePairModulus Finset.univ W d e ∈ Q)
+    (herr : ∀ q ∈ Q, 0 ≤ err q ∧ err q ≤ K / (q.totient : ℝ))
+    (havg : ∑ q ∈ Q, err q ≤ E)
+    (hE : ∀ d ∈ D, ∀ e ∈ D, ∀ r, tuplePairRoot Finset.univ A B d e W v = some r →
+      let q := tuplePairModulus Finset.univ W d e
+      |(∑ t ∈ T with t ≡ r [MOD q], f t) - main q r| ≤ err q) :
+    |(∑ t ∈ T with t ≡ v [MOD W],
+      tupleSieveWeight Finset.univ D (fun i n ↦ A i * n + B i) coeff t * f t) -
+      ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+        ((tuplePairRoot Finset.univ A B d e W v).elim 0
+          (main (tuplePairModulus Finset.univ W d e)))|
+      ≤ C ^ 2 * Real.sqrt (K * (1 + Real.log N) ^ (2 ^ (4 * Fintype.card ι + 1) : ℕ)) *
+        Real.sqrt E := by
+  refine (tuple_sieve_squarefree_error D A B coeff W v T Q f main err hC hK hc hD hA hQ
+    (fun q hq ↦ (Finset.mem_Icc.mp (hcut hq)).1) herr havg hE).trans ?_
+  have hb := Real.sqrt_le_sqrt (tuple_reciprocal_budget_le (Fintype.card ι) hN hcut hK)
+  simpa only [mul_assoc] using
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hb (sq_nonneg C)) (Real.sqrt_nonneg E)
+
+/-- Convert the two square-root factors to a prescribed logarithmic saving.
+The bound on the coefficient and the logarithmic cost determine the required
+exponent in the unweighted distribution estimate. -/
+private theorem sieve_log_factor_le {Y : ℝ} {N d a m : ℕ} {C : ℝ}
+    (hN : 1 ≤ N) (hNY : (N : ℝ) ≤ Y) (hY : 0 < Y) (hlog : 2 ≤ Real.log Y)
+    (hC : 0 ≤ C) (hc : C ≤ Real.log Y ^ a) :
+    C ^ 2 * Real.sqrt (2 * Y * (1 + Real.log N) ^ d) *
+      Real.sqrt (Y / Real.log Y ^ (2 * (2 * a + d + m + 1))) ≤ Y / Real.log Y ^ m := by
+  let L := Real.log Y
+  have hL : 0 < L := (by norm_num only : (0 : ℝ) < 2).trans_le hlog
+  have hLsq : (2 : ℝ) ≤ L ^ 2 := by
+    have h := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 2) hlog 2
+    exact (by norm_num only : (2 : ℝ) ≤ (2 : ℝ) ^ 2).trans h
+  have hcut : 1 + Real.log N ≤ L ^ 2 := by
+    have hlogN := Real.log_le_log (Nat.cast_pos.mpr (Nat.zero_lt_one.trans_le hN)) hNY
+    have hm := mul_le_mul_of_nonneg_right (show 2 ≤ L from hlog) hL.le
+    rw [← pow_two] at hm
+    linarith only [hlogN, hm, hlog]
+  have hpow := pow_le_pow_left₀
+    (add_nonneg zero_le_one (Real.log_nonneg (Nat.one_le_cast.mpr hN))) hcut d
+  have hroot : Real.sqrt (2 * Y * (1 + Real.log N) ^ d) ≤ Real.sqrt Y * L ^ (d + 1) := by
+    apply (Real.sqrt_le_iff).mpr
+    refine ⟨mul_nonneg (Real.sqrt_nonneg _) (pow_nonneg hL.le _), ?_⟩
+    rw [mul_pow, Real.sq_sqrt hY.le, pow_succ L d, mul_pow,
+      ← pow_mul L d 2, Nat.mul_comm d 2, pow_mul L 2 d]
+    calc
+      _ ≤ 2 * Y * (L ^ 2) ^ d := mul_le_mul_of_nonneg_left hpow (mul_nonneg zero_le_two hY.le)
+      _ = Y * ((L ^ 2) ^ d * 2) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left hLsq (pow_nonneg (pow_nonneg hL.le _) _)) hY.le
+  have hE : Real.sqrt (Y / L ^ (2 * (2 * a + d + m + 1))) =
+      Real.sqrt Y / L ^ (2 * a + d + m + 1) := by
+    rw [Real.sqrt_div hY.le, mul_comm 2, pow_mul, Real.sqrt_sq (pow_nonneg hL.le _)]
+  have hC₂ := pow_le_pow_left₀ hC hc 2
+  rw [← show L = Real.log Y from rfl, hE]
+  calc
+    _ ≤ (L ^ a) ^ 2 * (Real.sqrt Y * L ^ (d + 1)) *
+        (Real.sqrt Y / L ^ (2 * a + d + m + 1)) :=
+      mul_le_mul_of_nonneg_right
+        (mul_le_mul hC₂ hroot (Real.sqrt_nonneg _) (sq_nonneg _))
+        (div_nonneg (Real.sqrt_nonneg _) (pow_nonneg hL.le _))
+    _ = Y * L ^ (2 * a + (d + 1)) / L ^ (2 * a + d + m + 1) := by
+      rw [← mul_div_assoc, ← pow_mul, mul_comm a 2, pow_add L (2 * a) (d + 1)]
+      congr 1
+      have hs : Real.sqrt Y * Real.sqrt Y = Y := by rw [← pow_two, Real.sq_sqrt hY.le]
+      calc
+        _ = (Real.sqrt Y * Real.sqrt Y) * (L ^ (2 * a) * L ^ (d + 1)) := by ring
+        _ = _ := by rw [hs]
+    _ = Y / L ^ m := by
+      have he : 2 * a + d + m + 1 = (2 * a + (d + 1)) + m := by ring
+      rw [he, pow_add L (2 * a + (d + 1)) m,
+        mul_comm Y, mul_div_mul_left _ _ (pow_ne_zero _ hL.ne')]
+
+/-- A squarefree tuple moment on moduli up to `N ≤ Y` has error at most
+`Y / (log Y)^m` if its coefficients have size at most `(log Y)^a`.
+For the chosen saving, the pointwise class error uses the dyadic bound
+`2 * Y / q.totient` and the unweighted sum uses the indicated larger exponent. -/
+public theorem tuple_sieve_error_le_log_pow {ι : Type*} [Fintype ι]
+    (D : Finset (ι → ℕ)) (A B : ι → ℕ) (coeff : (ι → ℕ) → ℝ)
+    (W v : ℕ) (T Q : Finset ℕ) (f : ℕ → ℝ) (main : ℕ → ℕ → ℝ) (err : ℕ → ℝ)
+    {N : ℕ} {Y C : ℝ} (a m : ℕ) (hN : 1 ≤ N) (hNY : (N : ℝ) ≤ Y) (hlog : 2 ≤ Real.log Y)
+    (hcut : Q ⊆ Finset.Icc 1 N) (hC : 0 ≤ C) (hCa : C ≤ Real.log Y ^ a)
+    (hc : ∀ d ∈ D, |coeff d| ≤ C) (hD : ∀ d ∈ D, ∀ i, Squarefree (d i))
+    (hA : ∀ d ∈ D, ∀ i, (d i).Coprime (A i))
+    (hQ : ∀ d ∈ D, ∀ e ∈ D, tuplePairModulus Finset.univ W d e ∈ Q)
+    (herr : ∀ q ∈ Q, 0 ≤ err q ∧ err q ≤ 2 * Y / (q.totient : ℝ))
+    (havg : ∑ q ∈ Q, err q ≤
+      Y / Real.log Y ^ (2 * (2 * a + 2 ^ (4 * Fintype.card ι + 1) + m + 1)))
+    (hE : ∀ d ∈ D, ∀ e ∈ D, ∀ r, tuplePairRoot Finset.univ A B d e W v = some r →
+      let q := tuplePairModulus Finset.univ W d e
+      |(∑ t ∈ T with t ≡ r [MOD q], f t) - main q r| ≤ err q) :
+    |(∑ t ∈ T with t ≡ v [MOD W],
+      tupleSieveWeight Finset.univ D (fun i n ↦ A i * n + B i) coeff t * f t) -
+      ∑ d ∈ D, ∑ e ∈ D, coeff d * coeff e *
+        ((tuplePairRoot Finset.univ A B d e W v).elim 0
+          (main (tuplePairModulus Finset.univ W d e)))| ≤ Y / Real.log Y ^ m := by
+  have hY : 0 < Y := (Nat.cast_pos.mpr (Nat.zero_lt_one.trans_le hN)).trans_le hNY
+  refine (tuple_sieve_log_error D A B coeff W v T Q f main err hN hcut hC
+    (mul_nonneg zero_le_two hY.le) hc hD hA hQ herr havg hE).trans ?_
+  exact sieve_log_factor_le hN hNY hY hlog hC hCa
 
 /-- A bound on the squarefree tuple coefficients and the number of prime
 divisors per affine value gives a pointwise upper bound for the weight.
