@@ -18,12 +18,12 @@ namespace PseudoPrime.AnalyticNumberTheory.AGP
 /-- For a distribution endpoint `X`, this cutoff bounds both the conductor and the
 height in the small-conductor Landau–Page rectangle. It is the natural floor of
 `exp (sqrt (log X))`, the scale used in the effective Bombieri–Vinogradov estimate. -/
-public noncomputable def larsenPageCutoff (X : ℝ) : ℕ :=
+@[expose] public noncomputable def larsenPageCutoff (X : ℝ) : ℕ :=
   ⌊Real.exp (Real.sqrt (Real.log X))⌋₊
 
 /-- The small-conductor cutoff eventually exceeds every fixed natural bound.
 Compose the limits of the logarithm, square root, exponential and natural floor. -/
-private theorem pageCutoff_tendsto :
+public theorem larsenPageCutoff_tendsto :
     Filter.Tendsto larsenPageCutoff Filter.atTop Filter.atTop :=
   tendsto_nat_floor_atTop.comp
     (Real.tendsto_exp_atTop.comp (Real.tendsto_sqrt_atTop.comp Real.tendsto_log_atTop))
@@ -42,8 +42,8 @@ public theorem larsen_bv_exception_eventually :
         ∀ Q ⊆ P, j ∉ Q → ∀ d : ℕ, d ∣ Q.prod id →
           ∀ q : ℕ, j.Coprime q → ∀ e ∈ E,
             ¬ e ∣ (4 * (S.erase j).prod id * Q.prod id * d) * q := by
-  refine ((pageCutoff_tendsto.eventually larsen_page_exception_eventually).and
-    (pageCutoff_tendsto.eventually_ge_atTop 2)).mono ?_
+  refine ((larsenPageCutoff_tendsto.eventually larsen_page_exception_eventually).and
+    (larsenPageCutoff_tendsto.eventually_ge_atTop 2)).mono ?_
   intro X ⟨h, hT⟩ T σ E
   refine ⟨hT, fun P S hP hS ↦ ?_⟩
   obtain ⟨j, hj, hempty, hex, _⟩ := h P S hP hS
