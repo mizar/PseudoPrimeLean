@@ -4,7 +4,7 @@
   "theorem_names": [
     "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_log_nine_criterion",
     "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion",
-    "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_criterion",
+    "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_0270061275890754_criterion",
     "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L679082_criterion"
   ],
   "definition_names": [],

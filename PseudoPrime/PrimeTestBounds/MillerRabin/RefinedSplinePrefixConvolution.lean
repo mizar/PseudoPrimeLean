@@ -24,33 +24,56 @@ private def refinedPrefixWord (m : ℕ) : ℕ :=
 /-- The balanced word has the mathematical digit expansion of the
 requested prefix. -/
 private theorem refined_prefix_word_eq (m : ℕ) :
-    refinedPrefixWord m = ∑ i ∈ Finset.range m,
-      (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i := by
+    refinedPrefixWord m =
+      ∑ i ∈ Finset.range m, (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i := by
   unfold refinedPrefixWord
   rw [pack_spline_tree_eq, pack_spline_digits_eq]
 
-/-- Sum the signed heights used in the offset correction for a coefficient
-in the prefix. -/
+/-- Sum a consecutive block of signed heights. Balanced subdivision
+keeps the kernel evaluator's list recursion local to each leaf. -/
+private def refinedHeightSumTree : ℕ → ℕ → ℕ → ℤ
+  | 0, start, len => ((List.range len).map (fun i ↦ refinedSplineSample (start + i + 1))).sum
+  | depth + 1, start, len =>
+    let left := len / 2
+    refinedHeightSumTree depth start left + refinedHeightSumTree depth (start + left) (len - left)
+
+/-- The tree evaluates the sum over the specified interval at every
+subdivision depth. -/
+private theorem refined_height_sum_tree_eq (depth start len : ℕ) :
+    refinedHeightSumTree depth start len =
+      ∑ i ∈ Finset.range len, refinedSplineSample (start + i + 1) := by
+  induction depth generalizing start len with
+  | zero =>
+    change ((List.range len).map (fun i ↦ refinedSplineSample (start + i + 1))).sum = _
+    induction len with
+    | zero => rfl
+    | succ n ih =>
+      rw [List.range_succ, List.map_append, List.sum_append, List.map_cons, List.map_nil,
+        List.sum_cons, List.sum_nil, add_zero, Finset.sum_range_succ, ih]
+  | succ depth ih =>
+    let left := len / 2
+    have h : left + (len - left) = len := Nat.add_sub_of_le (Nat.div_le_self _ _)
+    calc
+      refinedHeightSumTree (depth + 1) start len =
+          ∑ i ∈ Finset.range (left + (len - left)), refinedSplineSample (start + i + 1) :=
+        by simp only [refinedHeightSumTree, ih, Finset.sum_range_add, Nat.add_assoc, left]
+      _ = _ := by rw [h]
+
+/-- Sum the signed heights for the offset correction, subdividing at
+the same depth as the packed word. -/
 private def refinedPrefixHeightSum (m : ℕ) : ℤ :=
-  ((List.range m).map (fun i ↦ refinedSplineSample (i + 1))).sum
+  refinedHeightSumTree 12 0 m
 
 /-- The executable height sum visits precisely the requested prefix. -/
 private theorem refined_prefix_height_sum_eq (m : ℕ) :
     refinedPrefixHeightSum m = ∑ i ∈ Finset.range m, refinedSplineSample (i + 1) := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [refinedPrefixHeightSum, List.range_succ, List.map_append, List.sum_append,
-      List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, Finset.sum_range_succ]
-    change refinedPrefixHeightSum m + _ = _
-    rw [ih]
+  simp only [refinedPrefixHeightSum, refined_height_sum_tree_eq, Nat.zero_add]
 
 /-- Decode one digit and remove the known offset from all terms with
 index sum `k`. The caller supplies the square so several digits can share it. -/
 private def refinedPrefixDecode (square k : ℕ) : ℤ :=
   let digit : ℕ := (square >>> (200 * k)) &&& (2 ^ 200 - 1)
-  (digit : ℤ) - (2 * 10 ^ 27 * refinedPrefixHeightSum (k + 1) +
-    ((k + 1 : ℕ) : ℤ) * (10 ^ 27) ^ 2)
+  (digit : ℤ) - (2 * 10 ^ 27 * refinedPrefixHeightSum (k + 1) + ((k + 1 : ℕ) : ℤ) * (10 ^ 27) ^ 2)
 
 /-- Decode a coefficient below the length of a packed prefix. The
 correction uses only the first `k + 1` heights, since no pair with sum `k`
@@ -73,7 +96,7 @@ theorem refined_prefix_coeff_eq {m k : ℕ} (hk : k < m) (hm : m ≤ 289279) :
   have hlo (i : ℕ) (_ : i < n + 1) : 0 ≤ refinedSplineSample (i + 1) + 10 ^ 27 :=
     neg_le_iff_add_nonneg.mp (abs_le.mp (refined_spline_sample_abs_le (i + 1))).1
   have hhi (i : ℕ) (_ : i < n + 1) :
-      (refinedSplineSample (i + 1) + 10 ^ 27).toNat ≤ 2 * 10 ^ 27 := by
+    (refinedSplineSample (i + 1) + 10 ^ 27).toNat ≤ 2 * 10 ^ 27 := by
     apply Int.toNat_le.mpr
     have h := (abs_le.mp (refined_spline_sample_abs_le (i + 1))).2
     norm_num only at h ⊢
@@ -103,8 +126,8 @@ convolution. The statement includes the leading zero padding. -/
 theorem refined_prefix_controls_eq {m j : ℕ} (hj : j < m) (hm : m ≤ 289279) :
     refinedPrefixControls m j = refinedSplineControls j := by
   have hcoeff (i : ℕ) (hi : i ≤ j + 3) :
-      (if i < 3 then 0 else refinedPrefixDecode (refinedPrefixWord m ^ 2) (i - 3)) =
-        (if i < 3 then 0 else refinedSplineConvCoeff (i - 3)) := by
+    (if i < 3 then 0 else refinedPrefixDecode (refinedPrefixWord m ^ 2) (i - 3)) =
+      (if i < 3 then 0 else refinedSplineConvCoeff (i - 3)) := by
     by_cases h : i < 3
     · rw [ite_eq_left h, ite_eq_left h]
     · rw [ite_eq_right h, ite_eq_right h]

@@ -58,9 +58,8 @@ for the base-nine logarithmic cutoff; its proof is supplied by the comparator so
 theorem prime_millerRabin_log_nine_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
     (ho : Odd n) :
     (∀ p : ℕ,
-        Nat.Prime p →
-          (p : ℝ) ≤ (2 * ((Real.logb 9 n) ^ 2)) → IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
+        p.Prime → (p : ℝ) ≤ (2 * ((Real.logb 9 n) ^ 2)) → IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
   sorry
 
 /-- Assume GRH in the form `DirichletLZerosOnLine`. An odd natural number
@@ -72,44 +71,35 @@ them with the nonuniform and small-input bounds. -/
 theorem prime_millerRabin_027007_gaussian_criterion (hG : DirichletLZerosOnLine) {n : ℕ}
     (hn : 1 < n) (ho : Odd n) :
     (∀ p : ℕ,
-        Nat.Prime p →
+        p.Prime →
           (p : ℝ) ≤
             (max 2
               (max ((1 / 4 : ℝ) * ((Real.log n) ^ 2))
                 ((9090 / 33659 : ℝ) * ((Real.log n) ^ 2) -
                   (53 / 4 : ℝ) * (Real.log n) * (Real.exp (-((Real.log n) / 11000) ^ 2))))) →
           IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
+      n.Prime := by
   sorry
 
-/-- Assume GRH in the form `DirichletLZerosOnLine`. An odd natural number
-`n > 1` is prime exactly when it passes the strong Miller–Rabin test for every
-prime base at most `max 2 ((9090 / 33659) * (log n)^2)`.
-The proof uses the Gaussian criterion and bounds its cutoff by this
-quadratic expression. -/
-theorem prime_millerRabin_027007_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
-    (ho : Odd n) :
+/-- Under open-critical-strip GRH, an odd natural number `n > 1` is prime exactly
+when it passes the strong Miller–Rabin test for every prime base up to
+`max 2 (0.270061275890754 * (log n)^2)`. The solution combines the refined
+global witness with the quarter-square bound for small inputs. -/
+theorem prime_millerRabin_0270061275890754_criterion (hG : DirichletLZerosOnLine) {n : ℕ}
+    (hn : 1 < n) (ho : Odd n) :
     (∀ p : ℕ,
-        Nat.Prime p →
-          (p : ℝ) ≤ (max 2 ((9090 / 33659 : ℝ) * ((Real.log n) ^ 2))) →
+        p.Prime →
+          (p : ℝ) ≤ max 2 (0.270061275890754 * Real.log n ^ 2) →
           IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
+      n.Prime := by
   sorry
 
 theorem prime_millerRabin_025_L679082_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
     (hln : Real.log n ≤ 679.082) (ho : Odd n) :
     (∀ p : ℕ,
-        Nat.Prime p →
+        p.Prime →
           (p : ℝ) ≤ (max 2 ((1 / 4 : ℝ) * ((Real.log n) ^ 2))) →
           IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
-  sorry
-
-theorem prime_millerRabin_027006149813_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
-    (ho : Odd n) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ max 2 (0.27006149813 * Real.log n ^ 2) → IsStrongMillerRabinProbablePrime n p) ↔
       n.Prime := by
   sorry
 

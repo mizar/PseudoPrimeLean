@@ -162,8 +162,7 @@ theorem spline_margin_pos {C d N : ℝ} (hC : 0 < C) (hN : 0 < N) (hd : 4 / (9 *
 margin forces a rejecting prime. This form uses an error comparison at the
 actual cutoff and supplies the weak bound needed at numerical endpoints. -/
 theorem spline_witness_of_scaled_gap {n : ℕ} {d A N J P E : ℝ} (hd : 0 < d)
-    (hmargin : A ≤ J - 2 * N / (3 * Real.sqrt d))
-    (hL₀ : 0 < Real.log n)
+    (hmargin : A ≤ J - 2 * N / (3 * Real.sqrt d)) (hL₀ : 0 < Real.log n)
     (herror :
       let S := Real.log (d * Real.log n ^ 2)
       E * Real.exp (-S / 2) < A)
@@ -195,7 +194,7 @@ theorem spline_witness_of_scaled_gap {n : ℕ} {d A N J P E : ℝ} (hd : 0 < d)
   rw [sub_mul, he] at hscale
   by_contra hn
   have hp (p : ℕ) (hp : p.Prime) (hle : (p : ℝ) ≤ X) :
-      PrimeTest.StrongMillerRabinPass n (p : ZMod n) := not_not.mp (fun hf ↦ hn ⟨p, hp, hle, hf⟩)
+    PrimeTest.StrongMillerRabinPass n (p : ZMod n) := not_not.mp (fun hf ↦ hn ⟨p, hp, hle, hf⟩)
   obtain ⟨hu, hl⟩ := hBounds hp
   linarith only [hu, hl, hscale, hgap']
 
@@ -216,8 +215,9 @@ theorem spline_witness_of_explicit_tail {n : ℕ} {d c A N J P E : ℝ} (hd : 0 
       p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   have hL₀ : 0 < Real.log (n : ℝ) :=
     (by norm_num only : (0 : ℝ) < 8).trans_le ((le_max_left _ _).trans hL)
-  have hw := spline_witness_of_scaled_gap hd hmargin hL₀
-    (herror.trans_le (spline_explicit_tail_gap hA (spline_log_ge_entry hd hL)).2) hBounds
+  have hw :=
+    spline_witness_of_scaled_gap hd hmargin hL₀
+      (herror.trans_le (spline_explicit_tail_gap hA (spline_log_ge_entry hd hL)).2) hBounds
   obtain ⟨p, hp, hle, hreject⟩ := hw
   exact ⟨p, hp, hle.trans_lt (mul_lt_mul_of_pos_right hdc (sq_pos_of_pos hL₀)), hreject⟩
 
@@ -556,9 +556,37 @@ private def refinedCellGain : ℕ → ℚ :=
   fun j ↦
   let (a, b, c, d) := controls j
   let gain :=
-    ((List.range 128).map
-        (fun i : ℕ ↦ cubicRefinementGain a b c d ((i : ℚ) / 128) (((i : ℚ) + 1) / 128))).sum
+    (((List.range 128).map (fun i : ℕ ↦ cubicRefinementNumerator a b c d i)).sum : ℚ) /
+      (3 * 128 ^ 3)
   splineExpTaylor (13 / 4 - ((j : ℚ) + 1) / 20480) 31 * gain
+
+/-- Summing the integer numerators before scaling gives the same total
+as summing the individual rational subcell gains. -/
+private theorem refined_gain_numerator_sum (a b c d : ℤ) (cells : List ℕ) :
+    (((cells.map fun (i : ℕ) ↦ cubicRefinementNumerator a b c d (i : ℤ)).sum : ℤ) : ℚ) /
+        (3 * 128 ^ 3) =
+      (cells.map
+          (fun (i : ℕ) ↦
+            cubicRefinementGain a b c d ((i : ℚ) / 128) (((i : ℚ) + 1) / 128))).sum := by
+  induction cells with
+  | nil => simp only [List.map_nil, List.sum_nil, Int.cast_zero, zero_div]
+  | cons i cells ih =>
+    simp only [List.map_cons, List.sum_cons, Int.cast_add]
+    rw [add_div, ih, cubic_refinement_numerator_eq, Int.cast_natCast]
+
+/-- The executable integer accumulation equals the weighted rational
+sum used in the subcell integration proof. -/
+private theorem refined_cell_gain_eq (j : ℕ) :
+    refinedCellGain j =
+      let (a, b, c, d) := refinedPrefixControls 66560 j
+      splineExpTaylor (13 / 4 - ((j : ℚ) + 1) / 20480) 31 *
+        ((List.range 128).map
+            (fun (i : ℕ) ↦
+              cubicRefinementGain a b c d ((i : ℚ) / 128) (((i : ℚ) + 1) / 128))).sum := by
+  unfold refinedCellGain
+  rcases refinedPrefixControls 66560 j with ⟨a, b, c, d⟩
+  dsimp only
+  rw [refined_gain_numerator_sum]
 
 /-- Rational lower estimate for the contribution of the selected refinements
 to the main weighted integral, with the grid width and control scale applied. -/
@@ -598,8 +626,7 @@ theorem refined_subcell_clip_le {j i : ℕ} (hj : j < 66560) (hi : i < 128) {t :
         splineLowerControl (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)) := by
   have hi' : (i : ℝ) + 1 ≤ 128 := by exact_mod_cast Nat.succ_le_of_lt hi
   have hi₀ : (0 : ℝ) ≤ i := Nat.cast_nonneg _
-  have hx : (i : ℝ) / 128 ∈ Set.Icc (0 : ℝ) 1 :=
-    ⟨by linarith only [hi₀], by linarith only [hi']⟩
+  have hx : (i : ℝ) / 128 ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith only [hi₀], by linarith only [hi']⟩
   have hy : ((i : ℝ) + 1) / 128 ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨by linarith only [hi₀], by linarith only [hi']⟩
   have hs₀ : 0 ≤ ((i : ℝ) + t) / 128 := by linarith only [hi₀, ht.1]
@@ -608,17 +635,19 @@ theorem refined_subcell_clip_le {j i : ℕ} (hj : j < 66560) (hi : i < 128) {t :
   rcases hctrl : refinedSplineControls j with ⟨a, b, c, d⟩
   rw [hctrl] at hcell
   dsimp only at hcell ⊢
-  rw [show -13 / 2 + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240 =
-    ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240 - 13 / 2 by ring, hcell]
+  rw [show
+      -13 / 2 + ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240 =
+        ((j : ℝ) + ((i : ℝ) + t) / 128) / 10240 - 13 / 2
+      by ring,
+    hcell]
   let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
-  have hq : 0 < q := by dsimp [q]; norm_num only
+  have hq : 0 < q := by
+    dsimp [q]; norm_num only
   have hclip (z : ℝ) : q * splineLowerControl (z / q) = splineLowerControl z := by
-    rw [splineLowerControl, splineLowerControl,
-      show -(z / q) / 3 = (-z / 3) / q by ring, min_div_div_right hq.le,
-      mul_comm q, div_mul_cancel₀ _ hq.ne']
+    rw [splineLowerControl, splineLowerControl, show -(z / q) / 3 = (-z / 3) / q by ring,
+      min_div_div_right hq.le, mul_comm q, div_mul_cancel₀ _ hq.ne']
   rw [hclip]
-  have he : (1 - t) * ((i : ℝ) / 128) + t * (((i : ℝ) + 1) / 128) =
-      ((i : ℝ) + t) / 128 := by ring
+  have he : (1 - t) * ((i : ℝ) / 128) + t * (((i : ℝ) + 1) / 128) = ((i : ℝ) + t) / 128 := by ring
   simpa only [he] using (cubic_bernstein_refined_lower a b c d _ _ t hx hy ht).2
 
 /-- Weighted excess of the clipped self-convolution over the original
@@ -629,8 +658,9 @@ private noncomputable def refinedActualSubcell (j i : ℕ) : ℝ :=
     let s := ((i : ℝ) + t) / 128
     let u := -13 / 2 + ((j : ℝ) + s) / 10240
     let F := ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)
-    let H := cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
-      (splineLowerControl d) s
+    let H :=
+      cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+        (splineLowerControl d) s
     Real.exp (-u / 2) * ((6 * 10240 * (10 ^ 15 : ℝ) ^ 2) * splineLowerControl F - H)
 
 /-- On a negative-side subcell the weighted excess of the actual clipped
@@ -640,17 +670,18 @@ private theorem refined_subcell_integral_le_actual {j i : ℕ} (hj : j < 66560) 
   unfold refinedSubcellIntegral refinedActualSubcell
   rcases hctrl : refinedSplineControls j with ⟨a, b, c, d⟩
   dsimp only
-  have hs (t : ℝ) : (1 - t) * ((i : ℝ) / 128) + t * (((i : ℝ) + 1) / 128) =
-      ((i : ℝ) + t) / 128 := by ring
+  have hs (t : ℝ) :
+    (1 - t) * ((i : ℝ) / 128) + t * (((i : ℝ) + 1) / 128) = ((i : ℝ) + t) / 128 := by ring
   simp only [hs]
   have h01 : (0 : ℝ) ≤ 1 := zero_le_one
   let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
   let s (t : ℝ) := ((i : ℝ) + t) / 128
   let u (t : ℝ) := -13 / 2 + ((j : ℝ) + s t) / 10240
-  let H (t : ℝ) := cubicBernstein (splineLowerControl a) (splineLowerControl b)
-    (splineLowerControl c) (splineLowerControl d) (s t)
-  let G (t : ℝ) := Real.exp (-(u t) / 2) *
-    (q * splineLowerControl (cubicBernstein a b c d (s t) / q) - H t)
+  let H (t : ℝ) :=
+    cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+      (splineLowerControl d) (s t)
+  let G (t : ℝ) :=
+    Real.exp (-(u t) / 2) * (q * splineLowerControl (cubicBernstein a b c d (s t) / q) - H t)
   have hG : Continuous G := by
     simp only [G, H, u, s, splineLowerControl, cubicBernstein]
     fun_prop
@@ -664,15 +695,21 @@ private theorem refined_subcell_integral_le_actual {j i : ℕ} (hj : j < 66560) 
       exact ⟨ht.1.le, ht.2⟩
     have hi' : (i : ℝ) + 1 ≤ 128 := by exact_mod_cast Nat.succ_le_of_lt hi
     have hi₀ : (0 : ℝ) ≤ i := Nat.cast_nonneg _
-    have hcell := integral_refined_spline_cell (hj.trans (by decide))
-      (show 0 ≤ s t by dsimp only [s]; linarith only [hi₀, ht'.1])
-      (show s t ≤ 1 by dsimp only [s]; linarith only [hi', ht'.2])
+    have hcell :=
+      integral_refined_spline_cell (hj.trans (by decide))
+        (show 0 ≤ s t by
+          dsimp only [s]; linarith only [hi₀, ht'.1])
+        (show s t ≤ 1 by
+          dsimp only [s]; linarith only [hi', ht'.2])
     rw [hctrl] at hcell
     dsimp only at hcell
-    have hu : u t = ((j : ℝ) + s t) / 10240 - 13 / 2 := by dsimp only [u]; ring
-    change G t = Real.exp (-(u t) / 2) *
-      (q * splineLowerControl (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u t - v)) -
-        H t)
+    have hu : u t = ((j : ℝ) + s t) / 10240 - 13 / 2 := by
+      dsimp only [u]; ring
+    change
+      G t =
+        Real.exp (-(u t) / 2) *
+          (q * splineLowerControl (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u t - v)) -
+            H t)
     unfold G
     rw [hu, hcell]
   · intro t ht
@@ -692,17 +729,20 @@ private theorem refined_actual_subcell_eq (j i : ℕ) :
       ∫ u in lo..hi,
         let s := 10240 * (u + 13 / 2) - (j : ℝ)
         let F := ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)
-        let H := cubicBernstein (splineLowerControl a) (splineLowerControl b)
-          (splineLowerControl c) (splineLowerControl d) s
+        let H :=
+          cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+            (splineLowerControl d) s
         Real.exp (-u / 2) * (splineLowerControl F - H / q) := by
   let lo : ℝ := -13 / 2 + ((j : ℝ) + (i : ℝ) / 128) / 10240
   let δ : ℝ := 1 / (128 * 10240)
   let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
   rcases hctrl : refinedSplineControls j with ⟨a, b, c, d⟩
-  let f (u : ℝ) := Real.exp (-u / 2) *
-    (splineLowerControl (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)) -
-      cubicBernstein (splineLowerControl a) (splineLowerControl b)
-        (splineLowerControl c) (splineLowerControl d) (10240 * (u + 13 / 2) - j) / q)
+  let f (u : ℝ) :=
+    Real.exp (-u / 2) *
+      (splineLowerControl (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)) -
+        cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+            (splineLowerControl d) (10240 * (u + 13 / 2) - j) /
+          q)
   change refinedActualSubcell j i / (128 * 10240 * q) = ∫ u in lo..lo + δ, f u
   have h := intervalIntegral.smul_integral_comp_add_mul (a := (0 : ℝ)) (b := 1) f δ lo
   simp only [mul_zero, mul_one, add_zero, smul_eq_mul] at h
@@ -738,7 +778,7 @@ private theorem rational_sum_map_range (f : ℕ → ℚ) (n : ℕ) :
 /-- For a selected parent cell the weighted rational gain cannot be negative:
 the control gains are nonnegative and all Taylor terms have positive argument. -/
 private theorem refined_cell_gain_nonneg {j : ℕ} (hj : j < 66560) : 0 ≤ refinedCellGain j := by
-  unfold refinedCellGain
+  rw [refined_cell_gain_eq]
   rcases refinedPrefixControls 66560 j with ⟨a, b, c, d⟩
   apply mul_nonneg
   · have h : (j : ℚ) + 1 ≤ 66560 := by
@@ -771,30 +811,36 @@ private theorem refined_gain_eight_controls :
 /-- The 128 refinement gains in parent cell eight reduce to the two
 same-sign blocks and the sign-changing cell between them. -/
 private theorem refined_gain_eight_subcells :
-    let f (i : ℕ) := cubicRefinementGain
-      342569432541374352 (-590587104653646176) (-1605783985935454054)
-      (-2680655179983928471) ((i : ℚ) / 128) (((i : ℚ) + 1) / 128)
+    let f (i : ℕ) :=
+      cubicRefinementGain 342569432541374352 (-590587104653646176) (-1605783985935454054)
+        (-2680655179983928471) ((i : ℚ) / 128) (((i : ℚ) + 1) / 128)
     (∑ i ∈ Finset.range 128, f i) = 271882476520242197520341 / 6144 := by
-  let f (i : ℕ) := cubicRefinementGain
-    342569432541374352 (-590587104653646176) (-1605783985935454054)
-    (-2680655179983928471) ((i : ℚ) / 128) (((i : ℚ) + 1) / 128)
+  let f (i : ℕ) :=
+    cubicRefinementGain 342569432541374352 (-590587104653646176) (-1605783985935454054)
+      (-2680655179983928471) ((i : ℚ) / 128) (((i : ℚ) + 1) / 128)
   change (∑ i ∈ Finset.range 128, f i) = _
-  have h₁ := cubic_gain_dyadic_block (a := 342569432541374352) (b := -590587104653646176)
-    (c := -1605783985935454054) (d := -2680655179983928471) (sign := 1) (slope := -(1 / 3))
-    0 15 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (Or.inl ⟨rfl, rfl⟩)
-  have h₂ := cubic_gain_dyadic_block (a := 342569432541374352) (b := -590587104653646176)
-    (c := -1605783985935454054) (d := -2680655179983928471) (sign := -1) (slope := 1)
-    16 112 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (Or.inr ⟨rfl, rfl⟩)
-  have hleft : (∑ i ∈ Finset.range 15, f i) =
-      15 * cubicRefinementGain 342569432541374352 (-590587104653646176) (-1605783985935454054)
-        (-2680655179983928471) 0 (15 / 128) := by
-    simpa only [f, Nat.zero_add, Nat.cast_ofNat, Nat.cast_add, Nat.cast_one,
-      Nat.cast_zero, zero_div] using h₁
-  have hright : (∑ i ∈ Finset.range 112, f (16 + i)) =
-      112 * cubicRefinementGain 342569432541374352 (-590587104653646176) (-1605783985935454054)
-        (-2680655179983928471) (16 / 128) (128 / 128) := by
+  have h₁ :=
+    cubic_gain_dyadic_block (a := 342569432541374352) (b := -590587104653646176) (c :=
+      -1605783985935454054) (d := -2680655179983928471) (sign := 1) (slope := -(1 / 3)) 0 15
+      (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (Or.inl ⟨rfl, rfl⟩)
+  have h₂ :=
+    cubic_gain_dyadic_block (a := 342569432541374352) (b := -590587104653646176) (c :=
+      -1605783985935454054) (d := -2680655179983928471) (sign := -1) (slope := 1) 16 112 (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (Or.inr ⟨rfl, rfl⟩)
+  have hleft :
+    (∑ i ∈ Finset.range 15, f i) =
+      15 *
+        cubicRefinementGain 342569432541374352 (-590587104653646176) (-1605783985935454054)
+          (-2680655179983928471) 0 (15 / 128) := by
+    simpa only [f, Nat.zero_add, Nat.cast_ofNat, Nat.cast_add, Nat.cast_one, Nat.cast_zero,
+      zero_div] using h₁
+  have hright :
+    (∑ i ∈ Finset.range 112, f (16 + i)) =
+      112 *
+        cubicRefinementGain 342569432541374352 (-590587104653646176) (-1605783985935454054)
+          (-2680655179983928471) (16 / 128) (128 / 128) := by
     convert h₂ using 1
     apply Finset.sum_congr rfl
     intro i _
@@ -809,9 +855,9 @@ on the entire rational mass gain. All remaining selected gains are nonnegative. 
 theorem refined_spline_mass_gain_ge_eight : (3 / 10 ^ 21 : ℚ) ≤ refinedSplineMassGain := by
   let scale : ℚ := 4 * 128 * 10240 * (6 * 10240 * (10 ^ 15 : ℚ) ^ 2)
   have h₈ : (3 / 10 ^ 21 : ℚ) ≤ refinedCellGain 8 / scale := by
-    unfold refinedCellGain scale
-    rw [refined_prefix_controls_eq (by decide : 8 < 66560) (by decide),
-      refined_gain_eight_controls]
+    rw [refined_cell_gain_eq]
+    unfold scale
+    rw [refined_prefix_controls_eq (by decide : 8 < 66560) (by decide), refined_gain_eight_controls]
     dsimp only
     rw [rational_sum_map_range]
     simp only [Int.cast_ofNat, Int.cast_neg]
@@ -879,7 +925,7 @@ theorem refined_spline_mass_gain_le : (refinedSplineMassGain : ℝ) ≤ refinedS
     exact of_decide_eq_true (List.all_eq_true.mp hb j h)
   have hcell (j : ℕ) (hj' : j ∈ refinedGainCells) :
     (refinedCellGain j : ℝ) / 4 ≤ ((List.range 128).map (refinedSubcellIntegral j)).sum := by
-    unfold refinedCellGain
+    rw [refined_cell_gain_eq]
     rcases he : refinedPrefixControls 66560 j with ⟨a, b, c, d⟩
     simp only [Rat.cast_mul, Rat.cast_list_sum, List.map_map]
     apply refined_sum_gain
@@ -901,8 +947,7 @@ theorem refined_spline_mass_gain_le : (refinedSplineMassGain : ℝ) ≤ refinedS
 
 /-- The certified positive rational gain also bounds the actual weighted
 integral gain, with the physical grid and control normalization included. -/
-theorem refined_spline_gain_integral_ge_eight :
-    (3 / 10 ^ 21 : ℝ) ≤ refinedSplineGainIntegral := by
+theorem refined_spline_gain_integral_ge_eight : (3 / 10 ^ 21 : ℝ) ≤ refinedSplineGainIntegral := by
   have h := (Rat.cast_le (K := ℝ)).mpr refined_spline_mass_gain_ge_eight
   simp only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] at h
   exact h.trans refined_spline_mass_gain_le
@@ -910,7 +955,8 @@ theorem refined_spline_gain_integral_ge_eight :
 /-- The difference from the coarse envelope integrated over the subcells
 of one negative-side parent cell. -/
 private noncomputable def refinedActualCell (j : ℕ) : ℝ :=
-      ((List.range 128).map (fun i : ℕ ↦
+  ((List.range 128).map
+      (fun i : ℕ ↦
         let lo : ℝ := -13 / 2 + ((j : ℝ) + (i : ℝ) / 128) / 10240
         let hi : ℝ := lo + 1 / (128 * 10240)
         let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
@@ -918,8 +964,9 @@ private noncomputable def refinedActualCell (j : ℕ) : ℝ :=
         ∫ u in lo..hi,
           let s := 10240 * (u + 13 / 2) - (j : ℝ)
           let F := ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v)
-          let H := cubicBernstein (splineLowerControl a) (splineLowerControl b)
-            (splineLowerControl c) (splineLowerControl d) s
+          let H :=
+            cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+              (splineLowerControl d) s
           Real.exp (-u / 2) * (splineLowerControl F - H / q))).sum
 
 /-- The total weighted excess of the actual clipped convolution over
@@ -931,7 +978,8 @@ noncomputable def refinedSplineActualGain : ℝ :=
 over the selected subcells. -/
 private theorem refined_spline_actual_gain_eq :
     (refinedGainCells.map (fun j ↦ ((List.range 128).map (refinedActualSubcell j)).sum)).sum /
-      (128 * 10240 * (6 * 10240 * (10 ^ 15 : ℝ) ^ 2)) = refinedSplineActualGain := by
+        (128 * 10240 * (6 * 10240 * (10 ^ 15 : ℝ) ^ 2)) =
+      refinedSplineActualGain := by
   unfold refinedSplineActualGain
   let den : ℝ := 128 * 10240 * (6 * 10240 * (10 ^ 15 : ℝ) ^ 2)
   rw [div_eq_mul_inv _ den, ← List.sum_map_mul_right]
@@ -986,28 +1034,33 @@ private theorem refined_actual_cell_eq (j : ℕ) :
   let F (u : ℝ) := ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)
   let f (u : ℝ) := Real.exp (-u / 2) * splineLowerControl (F u)
   have hF : Continuous F := continuous_refined_self_convolution
-  have hf : Continuous f := by simp only [f, splineLowerControl]; fun_prop
+  have hf : Continuous f := by
+    simp only [f, splineLowerControl]; fun_prop
   unfold refinedActualCell refinedBaseCell refinedNegativeCell
   rcases refinedSplineControls j with ⟨a, b, c, d⟩
-  let H (u : ℝ) := cubicBernstein (splineLowerControl a) (splineLowerControl b)
-    (splineLowerControl c) (splineLowerControl d) (10240 * (u + 13 / 2) - j)
+  let H (u : ℝ) :=
+    cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
+      (splineLowerControl d) (10240 * (u + 13 / 2) - j)
   let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
   let g (u : ℝ) := Real.exp (-u / 2) * (H u / q)
   let dfg (u : ℝ) := Real.exp (-u / 2) * (splineLowerControl (F u) - H u / q)
-  have hg : Continuous g := by simp only [g, H, cubicBernstein]; fun_prop
+  have hg : Continuous g := by
+    simp only [g, H, cubicBernstein]; fun_prop
   have hd : Continuous dfg := by
     have he : dfg = fun u ↦ f u - g u := by
       funext u
       simp only [dfg, f, g, mul_sub]
     rw [he]
     exact hf.sub hg
-  change ((List.range 128).map (fun i ↦ ∫ u in p i..p i + 1 / (128 * 10240), dfg u)).sum =
-    (∫ u in refinedConvKnot j..refinedConvKnot (j + 1), f u) -
-      ∫ u in refinedConvKnot j..refinedConvKnot (j + 1), g u
+  change
+    ((List.range 128).map (fun i ↦ ∫ u in p i..p i + 1 / (128 * 10240), dfg u)).sum =
+      (∫ u in refinedConvKnot j..refinedConvKnot (j + 1), f u) -
+        ∫ u in refinedConvKnot j..refinedConvKnot (j + 1), g u
   simp only [hstep]
   rw [← List.sum_toFinset _ List.nodup_range, List.toFinset_range,
     intervalIntegral.sum_integral_adjacent_intervals
-      (fun i _ ↦ hd.intervalIntegrable (p i) (p (i + 1))), hp₀, hp₁]
+      (fun i _ ↦ hd.intervalIntegrable (p i) (p (i + 1))),
+    hp₀, hp₁]
   rw [← intervalIntegral.integral_sub (hf.intervalIntegrable _ _) (hg.intervalIntegrable _ _)]
   apply intervalIntegral.integral_congr
   intro u _
@@ -1017,27 +1070,31 @@ private theorem refined_actual_cell_eq (j : ℕ) :
 The remaining negative cells have nonnegative excess and can be discarded. -/
 theorem refined_base_mass_add_gain :
     ((∑ j ∈ Finset.range 66560, refinedBaseCell true j) +
-        (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j))) +
-      refinedSplineActualGain ≤
-      splineTranslatedMass
-        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 := by
+          (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j))) +
+        refinedSplineActualGain ≤
+      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+        (-13 / 2) 50 0 := by
   let F (u : ℝ) := ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)
   let g (u : ℝ) := Real.exp (-u / 2) * splineLowerControl (F u)
   let f (u : ℝ) := Real.exp (-u / 2) * F u
   let p (j : ℕ) := refinedConvKnot (66560 + j)
   let S := refinedGainCells.toFinset
   have hF : Continuous F := continuous_refined_self_convolution
-  have hg : Continuous g := by simp only [g, splineLowerControl]; fun_prop
-  have hf : Continuous f := by dsimp only [f]; fun_prop
+  have hg : Continuous g := by
+    simp only [g, splineLowerControl]; fun_prop
+  have hf : Continuous f := by
+    dsimp only [f]; fun_prop
   have h₀ : refinedConvKnot 0 = -13 / 2 := by norm_num only [refinedConvKnot, Nat.cast_zero]
   have hz : refinedConvKnot 66560 = 0 := by norm_num only [refinedConvKnot, Nat.cast_ofNat]
   have hp₀ : p 0 = 0 := hz
   have hp₁ : p 512000 = 50 := by norm_num only [p, refinedConvKnot, Nat.reduceAdd, Nat.cast_ofNat]
-  have hl := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
-    (a := refinedConvKnot) (n := 66560)
+  have hl :=
+    intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume) (a :=
+      refinedConvKnot) (n := 66560)
       (fun j _ ↦ hg.intervalIntegrable (refinedConvKnot j) (refinedConvKnot (j + 1)))
-  have hr := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
-    (a := p) (n := 512000) (fun j _ ↦ hf.intervalIntegrable (p j) (p (j + 1)))
+  have hr :=
+    intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume) (a := p) (n :=
+      512000) (fun j _ ↦ hf.intervalIntegrable (p j) (p (j + 1)))
   rw [h₀, hz] at hl
   rw [hp₀, hp₁] at hr
   have hsub : S ⊆ Finset.range 66560 := by
@@ -1045,7 +1102,8 @@ theorem refined_base_mass_add_gain :
     apply Finset.mem_range.mpr
     have hb : refinedGainCells.all (fun k ↦ decide (k < 66560)) = true := by decide +kernel
     exact of_decide_eq_true (List.all_eq_true.mp hb j (List.mem_toFinset.mp hj))
-  have hgain : refinedSplineActualGain ≤
+  have hgain :
+    refinedSplineActualGain ≤
       ∑ j ∈ Finset.range 66560, (refinedNegativeCell j - refinedBaseCell true j) := by
     unfold refinedSplineActualGain
     rw [← List.sum_toFinset _ (by decide +kernel : refinedGainCells.Nodup)]
@@ -1053,15 +1111,16 @@ theorem refined_base_mass_add_gain :
     apply Finset.sum_le_sum_of_subset_of_nonneg hsub
     intro j hj _
     exact sub_nonneg.mpr (refined_base_cell_le true ((Finset.mem_range.mp hj).trans (by decide)))
-  have hneg : (∑ j ∈ Finset.range 66560, refinedBaseCell true j) + refinedSplineActualGain ≤
+  have hneg :
+    (∑ j ∈ Finset.range 66560, refinedBaseCell true j) + refinedSplineActualGain ≤
       ∫ u in (-13 / 2 : ℝ)..0, g u := by
     rw [← hl]
     change _ ≤ ∑ j ∈ Finset.range 66560, refinedNegativeCell j
     rw [Finset.sum_sub_distrib] at hgain
     rw [add_comm (∑ j ∈ Finset.range 66560, refinedBaseCell true j)]
     exact le_sub_iff_add_le.mp hgain
-  have hpos : (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j)) ≤
-      ∫ u in (0 : ℝ)..50, f u := by
+  have hpos :
+    (∑ j ∈ Finset.range 512000, refinedBaseCell false (66560 + j)) ≤ ∫ u in (0 : ℝ)..50, f u := by
     rw [← hr]
     apply Finset.sum_le_sum
     intro j hj
@@ -1076,8 +1135,7 @@ theorem refined_base_mass_add_gain :
 /-- For a logarithmic cutoff of at least 80, the refined explicit-formula
 and Chebyshev errors together fit below the quadratic scalar tail bound. -/
 private theorem refined_tail_error_lt {S : ℝ} (hS : 80 ≤ S) :
-    0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi) <
-      S ^ 2 := by
+    0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi) < S ^ 2 := by
   have h₀ : 0 ≤ S := by linarith only [hS]
   have hlog := Real.log_nonneg (show 1 ≤ S by linarith only [hS])
   have hexp := Real.exp_le_one_iff.mpr (show -S / 2 ≤ 0 by linarith only [h₀])
@@ -1085,22 +1143,22 @@ private theorem refined_tail_error_lt {S : ℝ} (hS : 80 ≤ S) :
   have hcoeff : 1.371 / (8 * Real.pi) ≤ (1 : ℝ) / 10 := by
     apply (div_le_iff₀ hπ).mpr
     linarith only [Real.pi_gt_three]
-  have hterm := mul_le_mul_of_nonneg_left (show S - Real.log S ≤ S by linarith only [hlog])
-    (show 0 ≤ 1.371 * S by positivity)
+  have hterm :=
+    mul_le_mul_of_nonneg_left (show S - Real.log S ≤ S by linarith only [hlog])
+      (show 0 ≤ 1.371 * S by positivity)
   have hdiv := div_le_div_of_nonneg_right hterm hπ.le
   have hprod := mul_le_mul_of_nonneg_right hcoeff (sq_nonneg S)
   rw [show 1.371 / (8 * Real.pi) * S ^ 2 = 1.371 * S * S / (8 * Real.pi) by ring] at hprod
   have hsq : 6400 ≤ S ^ 2 := by
     nlinarith only [mul_nonneg (show 0 ≤ S - 80 by linarith only [hS])
-      (show 0 ≤ S + 80 by linarith only [h₀])]
+        (show 0 ≤ S + 80 by linarith only [h₀])]
   linarith only [hexp, hdiv, hprod, hsq]
 
 /-- A lower bound on the mass-to-norm ratio and the refined prime-sum
 estimates imply a strict witness bound past the explicit logarithmic entry point.
 The upper prime-sum estimate may discard any nonpositive correction. -/
-theorem refined_spline_tail_witness {n : ℕ} {C d c N J P : ℝ}
-    (hC : 0 < C) (hN : 0 < N) (hd : 4 / (9 * C ^ 2) < d) (hdc : d < c)
-    (hJ : N * C ≤ J)
+theorem refined_spline_tail_witness {n : ℕ} {C d c N J P : ℝ} (hC : 0 < C) (hN : 0 < N)
+    (hd : 4 / (9 * C ^ 2) < d) (hdc : d < c) (hJ : N * C ≤ J)
     (hL : splineTailEntry d (N * (C - 2 / (3 * Real.sqrt d))) ≤ Real.log n)
     (hBounds :
       let X := d * Real.log n ^ 2
@@ -1108,7 +1166,8 @@ theorem refined_spline_tail_witness {n : ℕ} {C d c N J P : ℝ}
       (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
         P ≤ 2 * N * Real.log n / 3 ∧
           J * Real.sqrt X -
-            (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P) :
+              (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤
+            P) :
     ∃ p : ℕ,
       p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   have hd₀ : 0 < d := (show 0 ≤ 4 / (9 * C ^ 2) by positivity).trans_lt hd
@@ -1117,8 +1176,9 @@ theorem refined_spline_tail_witness {n : ℕ} {C d c N J P : ℝ}
   have hmargin : N * (C - 2 / (3 * Real.sqrt d)) ≤ J - 2 * N / (3 * Real.sqrt d) := by
     rw [mul_sub, ← mul_div_assoc, mul_comm N 2]
     exact sub_le_sub_right hJ _
-  exact spline_witness_of_explicit_tail hd₀ hdc (spline_margin_pos hC hN hd) hmargin hL
-    (mul_lt_mul_of_pos_right (refined_tail_error_lt hS) (Real.exp_pos _)) hBounds
+  exact
+    spline_witness_of_explicit_tail hd₀ hdc (spline_margin_pos hC hN hd) hmargin hL
+      (mul_lt_mul_of_pos_right (refined_tail_error_lt hS) (Real.exp_pos _)) hBounds
 
 /-- The logarithmic entry point for a target coefficient `c` and a certified
 mass-to-norm lower bound `C`. The comparison uses the midpoint of `c` and the
@@ -1130,9 +1190,8 @@ noncomputable def refinedSplineTailEntry (C N c : ℝ) : ℝ :=
 /-- For every real coefficient above the critical value, the midpoint
 comparison gives a strict rejecting-prime bound at the explicit entry point.
 The prime-sum estimates are required only at the midpoint cutoff. -/
-theorem refined_spline_witness_above_threshold {n : ℕ} {C c N J P : ℝ}
-    (hC : 0 < C) (hN : 0 < N) (hc : 4 / (9 * C ^ 2) < c) (hJ : N * C ≤ J)
-    (hL : refinedSplineTailEntry C N c ≤ Real.log n)
+theorem refined_spline_witness_above_threshold {n : ℕ} {C c N J P : ℝ} (hC : 0 < C) (hN : 0 < N)
+    (hc : 4 / (9 * C ^ 2) < c) (hJ : N * C ≤ J) (hL : refinedSplineTailEntry C N c ≤ Real.log n)
     (hBounds :
       let d := (c + 4 / (9 * C ^ 2)) / 2
       let X := d * Real.log n ^ 2
@@ -1140,11 +1199,13 @@ theorem refined_spline_witness_above_threshold {n : ℕ} {C c N J P : ℝ}
       (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
         P ≤ 2 * N * Real.log n / 3 ∧
           J * Real.sqrt X -
-            (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P) :
+              (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤
+            P) :
     ∃ p : ℕ,
       p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  exact refined_spline_tail_witness (d := (c + 4 / (9 * C ^ 2)) / 2) hC hN
-    (by linarith only [hc]) (by linarith only [hc]) hJ hL hBounds
+  exact
+    refined_spline_tail_witness (d := (c + 4 / (9 * C ^ 2)) / 2) hC hN (by linarith only [hc])
+      (by linarith only [hc]) hJ hL hBounds
 
 /-- Increasing a positive margin can only decrease the logarithmic entry.
 The inverse margin decreases, and the formula is increasing in the capped logarithm. -/
@@ -1152,35 +1213,38 @@ private theorem spline_log_entry_antitone {A B : ℝ} (hA : 0 < A) (hAB : A ≤ 
     splineTailLogEntry B ≤ splineTailLogEntry A := by
   have hB := hA.trans_le hAB
   have hy : max 20 (Real.log B⁻¹) ≤ max 20 (Real.log A⁻¹) :=
-    max_le_max le_rfl
-      (Real.log_le_log (inv_pos.mpr hB) (inv_anti₀ hA hAB))
+    max_le_max le_rfl (Real.log_le_log (inv_pos.mpr hB) (inv_anti₀ hA hAB))
   have hw : 0 < 4 * max 20 (Real.log B⁻¹) :=
     mul_pos (by norm_num only) ((by norm_num only : (0 : ℝ) < 20).trans_le (le_max_left _ _))
-  exact max_le_max le_rfl (add_le_add (mul_le_mul_of_nonneg_left hy (by norm_num only))
-    (mul_le_mul_of_nonneg_left
-      (Real.log_le_log hw (mul_le_mul_of_nonneg_left hy (by norm_num only))) (by norm_num only)))
+  exact
+    max_le_max le_rfl
+      (add_le_add (mul_le_mul_of_nonneg_left hy (by norm_num only))
+        (mul_le_mul_of_nonneg_left
+          (Real.log_le_log hw (mul_le_mul_of_nonneg_left hy (by norm_num only)))
+          (by norm_num only)))
 
 /-- A smaller positive lower bound on the norm gives a sufficient entry point.
 The midpoint stays fixed, and the actual norm improves its positive margin. -/
-theorem refined_spline_entry_of_norm_lower {C c N₀ N : ℝ}
-    (hC : 0 < C) (hN₀ : 0 < N₀) (hN : N₀ ≤ N) (hc : 4 / (9 * C ^ 2) < c) :
-    refinedSplineTailEntry C N c ≤ refinedSplineTailEntry C N₀ c := by
+theorem refined_spline_entry_of_norm_lower {C c N₀ N : ℝ} (hC : 0 < C) (hN₀ : 0 < N₀) (hN : N₀ ≤ N)
+    (hc : 4 / (9 * C ^ 2) < c) : refinedSplineTailEntry C N c ≤ refinedSplineTailEntry C N₀ c := by
   let d := (c + 4 / (9 * C ^ 2)) / 2
-  have hd : 4 / (9 * C ^ 2) < d := by dsimp only [d]; linarith only [hc]
+  have hd : 4 / (9 * C ^ 2) < d := by
+    dsimp only [d]; linarith only [hc]
   have hm := spline_margin_pos hC (show (0 : ℝ) < 1 by norm_num only) hd
   rw [one_mul] at hm
-  have hmargin := spline_log_entry_antitone (mul_pos hN₀ hm)
-    (mul_le_mul_of_nonneg_right hN hm.le)
-  exact max_le_max le_rfl (div_le_div_of_nonneg_right
-    (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right hmargin (by norm_num only)))
-    (Real.sqrt_nonneg d))
+  have hmargin := spline_log_entry_antitone (mul_pos hN₀ hm) (mul_le_mul_of_nonneg_right hN hm.le)
+  exact
+    max_le_max le_rfl
+      (div_le_div_of_nonneg_right
+        (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right hmargin (by norm_num only)))
+        (Real.sqrt_nonneg d))
 
 /-- A certified lower bound on the norm suffices in the entry formula for an
 arbitrary coefficient above the critical value. The comparison at the
 midpoint still uses the actual norm and mass of the trial function. -/
-theorem refined_spline_witness_of_norm_lower {n : ℕ} {C c N₀ N J P : ℝ}
-    (hC : 0 < C) (hN₀ : 0 < N₀) (hN : N₀ ≤ N) (hc : 4 / (9 * C ^ 2) < c)
-    (hJ : N * C ≤ J) (hL : refinedSplineTailEntry C N₀ c ≤ Real.log n)
+theorem refined_spline_witness_of_norm_lower {n : ℕ} {C c N₀ N J P : ℝ} (hC : 0 < C) (hN₀ : 0 < N₀)
+    (hN : N₀ ≤ N) (hc : 4 / (9 * C ^ 2) < c) (hJ : N * C ≤ J)
+    (hL : refinedSplineTailEntry C N₀ c ≤ Real.log n)
     (hBounds :
       let d := (c + 4 / (9 * C ^ 2)) / 2
       let X := d * Real.log n ^ 2
@@ -1188,7 +1252,8 @@ theorem refined_spline_witness_of_norm_lower {n : ℕ} {C c N₀ N J P : ℝ}
       (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
         P ≤ 2 * N * Real.log n / 3 ∧
           J * Real.sqrt X -
-            (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P) :
+              (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤
+            P) :
     ∃ p : ℕ,
       p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) :=
   refined_spline_witness_above_threshold hC (hN₀.trans_le hN) hc hJ
@@ -1201,8 +1266,7 @@ theorem refined_spline_critical_interval :
       4 / (9 * (1.28285503593182889755 : ℝ) ^ 2) < 0.2700612758898217516115 := by
   constructor <;> norm_num only
 
-private theorem refined_endpoint_exp :
-    Real.exp (-(113 : ℝ) / 2) ≤ 3 / 10 ^ 25 := by
+private theorem refined_endpoint_exp : Real.exp (-(113 : ℝ) / 2) ≤ 3 / 10 ^ 25 := by
   have heq : Real.exp (-(113 : ℝ) / 2) ^ 2 = (Real.exp 1)⁻¹ ^ 113 := by
     rw [← Real.exp_neg, ← Real.exp_natCast_mul, ← Real.exp_natCast_mul]
     norm_num only
@@ -1211,50 +1275,58 @@ private theorem refined_endpoint_exp :
   have hinv := inv_anti₀ (by norm_num only : (0 : ℝ) < 2.718) hlow
   apply (pow_le_pow_iff_left₀ (Real.exp_nonneg _) (by norm_num only) (by decide : 2 ≠ 0)).mp
   rw [heq]
-  exact (pow_le_pow_left₀ (inv_nonneg.mpr (Real.exp_nonneg _)) hinv 113).trans
-    (by norm_num only)
+  exact (pow_le_pow_left₀ (inv_nonneg.mpr (Real.exp_nonneg _)) hinv 113).trans (by norm_num only)
 
 private theorem refined_endpoint_margin :
     (23 / 10 ^ 23 : ℝ) <
       1.2828550359318288975508 - 2 / (3 * Real.sqrt 0.2700612758898217516112) := by
   let r : ℝ := 0.51967420167814926043568745542799242099
-  have hr : r ≤ Real.sqrt 0.2700612758898217516112 :=
-    Real.le_sqrt_of_sq_le (by norm_num only [r])
-  have hdiv := div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 2)
-    (by norm_num only [r] : 0 < 3 * r)
-    (mul_le_mul_of_nonneg_left hr (by norm_num only : (0 : ℝ) ≤ 3))
-  exact (by norm_num only [r] : (23 / 10 ^ 23 : ℝ) <
-    1.2828550359318288975508 - 2 / (3 * r)).trans_le (sub_le_sub_left hdiv _)
+  have hr : r ≤ Real.sqrt 0.2700612758898217516112 := Real.le_sqrt_of_sq_le (by norm_num only [r])
+  have hdiv :=
+    div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 2) (by norm_num only [r] : 0 < 3 * r)
+      (mul_le_mul_of_nonneg_left hr (by norm_num only : (0 : ℝ) ≤ 3))
+  exact
+    (by norm_num only [r] : (23 / 10 ^ 23 : ℝ) < 1.2828550359318288975508 - 2 / (3 * r)).trans_le
+      (sub_le_sub_left hdiv _)
 
 private theorem refined_endpoint_scalar_gap {S N : ℝ} (hS : 113 ≤ S) (hN : 2 ≤ N) :
     (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) *
-      Real.exp (-S / 2) <
+        Real.exp (-S / 2) <
       N * (1.2828550359318288975508 - 2 / (3 * Real.sqrt 0.2700612758898217516112)) := by
-  have he := (Real.exp_le_exp.mpr (by linarith only [hS] :
-    -S / 2 ≤ -(113 : ℝ) / 2)).trans refined_endpoint_exp
-  have hquad := (sq_exp_tail_le (a := 113) (by norm_num only) hS).trans
-    (mul_le_mul_of_nonneg_left refined_endpoint_exp (sq_nonneg _))
+  have he :=
+    (Real.exp_le_exp.mpr (by linarith only [hS] : -S / 2 ≤ -(113 : ℝ) / 2)).trans
+      refined_endpoint_exp
+  have hquad :=
+    (sq_exp_tail_le (a := 113) (by norm_num only) hS).trans
+      (mul_le_mul_of_nonneg_left refined_endpoint_exp (sq_nonneg _))
   have hS₀ : 0 ≤ S := by linarith only [hS]
   have hlog := Real.log_nonneg (by linarith only [hS] : 1 ≤ S)
   have hπ : 0 < 8 * Real.pi := by linarith only [Real.pi_gt_three]
   have hc : 1.371 / (8 * Real.pi) ≤ (1.371 : ℝ) / 24 :=
     div_le_div_of_nonneg_left (by norm_num only) (by norm_num only)
       (by linarith only [Real.pi_gt_three])
-  have hweight := mul_le_mul_of_nonneg_left
-    (show S - Real.log S ≤ S by linarith only [hlog]) hS₀
-  have ht := mul_le_mul_of_nonneg_right hweight
-    (mul_nonneg (div_nonneg (by norm_num only : (0 : ℝ) ≤ 1.371) hπ.le) (Real.exp_nonneg (-S / 2)))
-  have hbound := mul_le_mul hc hquad (mul_nonneg (sq_nonneg _) (Real.exp_nonneg _))
-    (by norm_num only : (0 : ℝ) ≤ 1.371 / 24)
+  have hweight := mul_le_mul_of_nonneg_left (show S - Real.log S ≤ S by linarith only [hlog]) hS₀
+  have ht :=
+    mul_le_mul_of_nonneg_right hweight
+      (mul_nonneg (div_nonneg (by norm_num only : (0 : ℝ) ≤ 1.371) hπ.le)
+        (Real.exp_nonneg (-S / 2)))
+  have hbound :=
+    mul_le_mul hc hquad (mul_nonneg (sq_nonneg _) (Real.exp_nonneg _))
+      (by norm_num only : (0 : ℝ) ≤ 1.371 / 24)
   have hsq := pow_le_pow_left₀ (Real.exp_nonneg _) he 2
-  have hm := mul_le_mul_of_nonneg_right hN
-    ((by norm_num only : (0 : ℝ) ≤ 23 / 10 ^ 23).trans refined_endpoint_margin.le)
+  have hm :=
+    mul_le_mul_of_nonneg_right hN
+      ((by norm_num only : (0 : ℝ) ≤ 23 / 10 ^ 23).trans refined_endpoint_margin.le)
   have hm' := mul_lt_mul_of_pos_left refined_endpoint_margin (by norm_num only : (0 : ℝ) < 2)
   simp only [add_mul]
-  rw [show 1.371 * S * (S - Real.log S) / (8 * Real.pi) * Real.exp (-S / 2) =
-      S * (S - Real.log S) * (1.371 / (8 * Real.pi) * Real.exp (-S / 2)) by ring]
-  rw [show S * S * (1.371 / (8 * Real.pi) * Real.exp (-S / 2)) =
-      1.371 / (8 * Real.pi) * (S ^ 2 * Real.exp (-S / 2)) by ring] at ht
+  rw [show
+      1.371 * S * (S - Real.log S) / (8 * Real.pi) * Real.exp (-S / 2) =
+        S * (S - Real.log S) * (1.371 / (8 * Real.pi) * Real.exp (-S / 2))
+      by ring]
+  rw [show
+      S * S * (1.371 / (8 * Real.pi) * Real.exp (-S / 2)) =
+        1.371 / (8 * Real.pi) * (S ^ 2 * Real.exp (-S / 2))
+      by ring] at ht
   nlinarith only [he, ht, hbound, hsq, hm, hm']
 
 private theorem refined_endpoint_log_cutoff {L : ℝ} (hL : 10 ^ 25 ≤ L) :
@@ -1267,47 +1339,49 @@ private theorem refined_endpoint_log_cutoff {L : ℝ} (hL : 10 ^ 25 ≤ L) :
     norm_num only
   rw [he]
   calc
-    _ ≤ (2.72 : ℝ) ^ 113 := pow_le_pow_left₀ (Real.exp_nonneg _)
-      (Real.exp_one_lt_d9.le.trans (by norm_num only)) 113
+    _ ≤ (2.72 : ℝ) ^ 113 :=
+      pow_le_pow_left₀ (Real.exp_nonneg _) (Real.exp_one_lt_d9.le.trans (by norm_num only)) 113
     _ ≤ 0.2700612758898217516112 * (10 ^ 25 : ℝ) ^ 2 := by norm_num only
     _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num only) hL 2) hd.le
 
 /-- With an input logarithm at least `10^25`, the Appendix A mass ratio and the
 two prime-sum bounds imply a rejecting prime at the smaller rational endpoint.
 The proof compares the numerical error directly at logarithmic cutoff 113. -/
-theorem refined_endpoint_witness {n : ℕ} {N J P : ℝ}
-    (hN : 2 ≤ N) (hJ : N * 1.2828550359318288975508 ≤ J)
-    (hL : 10 ^ 25 ≤ Real.log n)
+theorem refined_endpoint_witness {n : ℕ} {N J P : ℝ} (hN : 2 ≤ N)
+    (hJ : N * 1.2828550359318288975508 ≤ J) (hL : 10 ^ 25 ≤ Real.log n)
     (hBounds :
       let X := 0.2700612758898217516112 * Real.log n ^ 2
       let S := Real.log X
       (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
         P ≤ 2 * N * Real.log n / 3 ∧
           J * Real.sqrt X -
-            (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P) :
+              (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤
+            P) :
     HasRejectingPrime n (0.2700612758898217516112 * Real.log n ^ 2) := by
   let d : ℝ := 0.2700612758898217516112
   let C : ℝ := 1.2828550359318288975508
   have hmargin : N * (C - 2 / (3 * Real.sqrt d)) ≤ J - 2 * N / (3 * Real.sqrt d) := by
     rw [mul_sub, ← mul_div_assoc, mul_comm N 2]
     exact sub_le_sub_right hJ _
-  exact spline_witness_of_scaled_gap (by norm_num only [d]) hmargin
-    ((by norm_num only : (0 : ℝ) < 10 ^ 25).trans_le hL)
-    (refined_endpoint_scalar_gap (refined_endpoint_log_cutoff hL) hN) hBounds
+  exact
+    spline_witness_of_scaled_gap (by norm_num only [d]) hmargin
+      ((by norm_num only : (0 : ℝ) < 10 ^ 25).trans_le hL)
+      (refined_endpoint_scalar_gap (refined_endpoint_log_cutoff hL) hN) hBounds
 
 /-- Under RH, the Lee–Nosal bound absorbs the Chebyshev jump at the
 Appendix A endpoint. The hypotheses supply the jump size and the two
 estimates for the same signed prime sum before the jump is absorbed. -/
-theorem refined_endpoint_witness_of_jump {n : ℕ} {N J P j : ℝ}
-    (hRH : RiemannHypothesis) (hN : 2 ≤ N) (hJ : N * 1.2828550359318288975508 ≤ J)
-    (hj₀ : 0 ≤ j) (hj : j ≤ 1.371) (hL : 10 ^ 25 ≤ Real.log n)
+theorem refined_endpoint_witness_of_jump {n : ℕ} {N J P j : ℝ} (hRH : RiemannHypothesis)
+    (hN : 2 ≤ N) (hJ : N * 1.2828550359318288975508 ≤ J) (hj₀ : 0 ≤ j) (hj : j ≤ 1.371)
+    (hL : 10 ^ 25 ≤ Real.log n)
     (hBounds :
       let X := 0.2700612758898217516112 * Real.log n ^ 2
       let S := Real.log X
       (∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
         P ≤ 2 * N * Real.log n / 3 ∧
           J * Real.sqrt X + j * ((Chebyshev.psi X - X) / Real.sqrt X) -
-            (0.38 + 156 * Real.exp (-S / 2)) ≤ P) :
+              (0.38 + 156 * Real.exp (-S / 2)) ≤
+            P) :
     HasRejectingPrime n (0.2700612758898217516112 * Real.log n ^ 2) := by
   apply refined_endpoint_witness hN hJ hL (P := P)
   dsimp only
@@ -1329,11 +1403,15 @@ theorem refined_endpoint_witness_of_jump {n : ℕ} {N J P j : ℝ}
   have hscale := mul_le_mul_of_nonneg_right hj hE
   obtain ⟨hupper, hlower⟩ := hBounds hpass
   refine ⟨hupper, ?_⟩
-  change J * Real.sqrt X + j * ((Chebyshev.psi X - X) / Real.sqrt X) -
-    (0.38 + 156 * Real.exp (-S / 2)) ≤ P at hlower
-  change J * Real.sqrt X -
-    (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤ P
-  rw [show 1.371 * S * (S - Real.log S) / (8 * Real.pi) = 1.371 * E by dsimp only [E]; ring]
+  change
+    J * Real.sqrt X + j * ((Chebyshev.psi X - X) / Real.sqrt X) - (0.38 + 156 * Real.exp (-S / 2)) ≤
+      P at hlower
+  change
+    J * Real.sqrt X -
+        (0.38 + 156 * Real.exp (-S / 2) + 1.371 * S * (S - Real.log S) / (8 * Real.pi)) ≤
+      P
+  rw [show 1.371 * S * (S - Real.log S) / (8 * Real.pi) = 1.371 * E by
+      dsimp only [E]; ring]
   rw [mul_neg] at hjump
   linarith only [hlower, hjump, hscale]
 

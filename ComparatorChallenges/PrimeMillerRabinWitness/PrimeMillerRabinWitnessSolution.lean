@@ -10,7 +10,7 @@ import PseudoPrime.AnalyticNumberTheory.GRH.EquivalentForms
 import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineBridge
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStair679
 import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
-import PseudoPrime.PrimeTestBounds.MillerRabin.Criterion027006149813
+import PseudoPrime.PrimeTestBounds.MillerRabin.Criterion0270061275890754
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
@@ -54,9 +54,8 @@ for the base-nine logarithmic cutoff; its proof is supplied by the comparator so
 theorem prime_millerRabin_log_nine_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
     (ho : Odd n) :
     (∀ p : ℕ,
-        Nat.Prime p →
-          (p : ℝ) ≤ (2 * ((Real.logb 9 n) ^ 2)) → IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
+        p.Prime → (p : ℝ) ≤ (2 * ((Real.logb 9 n) ^ 2)) → IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
   have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
   exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_log_nine_criterion hGRH hn ho
 
@@ -69,44 +68,32 @@ them with the nonuniform and small-input bounds. -/
 theorem prime_millerRabin_027007_gaussian_criterion (hG : DirichletLZerosOnLine) {n : ℕ}
     (hn : 1 < n) (ho : Odd n) :
     (∀ p : ℕ,
-        Nat.Prime p →
+        p.Prime →
           (p : ℝ) ≤
             (max 2
               (max ((1 / 4 : ℝ) * ((Real.log n) ^ 2))
                 ((9090 / 33659 : ℝ) * ((Real.log n) ^ 2) -
                   (53 / 4 : ℝ) * (Real.log n) * (Real.exp (-((Real.log n) / 11000) ^ 2))))) →
           IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
+      n.Prime := by
   have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
   exact
     PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_027007_gaussian_criterion hGRH hn ho
 
-/-- Assume GRH in the form `DirichletLZerosOnLine`. An odd natural number
-`n > 1` is prime exactly when it passes the strong Miller–Rabin test for every
-prime base at most `max 2 ((9090 / 33659) * (log n)^2)`.
-The proof uses the Gaussian criterion and bounds its cutoff by this
-quadratic expression. -/
-theorem prime_millerRabin_027007_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
-    (ho : Odd n) :
-    (∀ p : ℕ,
-        Nat.Prime p →
-          (p : ℝ) ≤ (max 2 ((9090 / 33659 : ℝ) * ((Real.log n) ^ 2))) →
-          IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
-  have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
-  exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_027007_criterion hGRH hn ho
-
-/-- Under open-critical-strip GRH, testing all prime bases through
-`max 2 (0.27006149813 * (log n)^2)` characterizes primality for odd `n > 1`.
-Convert the GRH hypothesis and apply the library criterion at the same cutoff. -/
-theorem prime_millerRabin_027006149813_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
-    (ho : Odd n) :
+/-- Under open-critical-strip GRH, an odd natural number `n > 1` is prime exactly
+when it passes the strong Miller–Rabin test for every prime base up to
+`max 2 (0.270061275890754 * (log n)^2)`. Convert the GRH hypothesis and apply
+the library criterion at the same cutoff. -/
+theorem prime_millerRabin_0270061275890754_criterion (hG : DirichletLZerosOnLine) {n : ℕ}
+    (hn : 1 < n) (ho : Odd n) :
     (∀ p : ℕ,
         p.Prime →
-          (p : ℝ) ≤ max 2 (0.27006149813 * Real.log n ^ 2) → IsStrongMillerRabinProbablePrime n p) ↔
+          (p : ℝ) ≤ max 2 (0.270061275890754 * Real.log n ^ 2) →
+          IsStrongMillerRabinProbablePrime n p) ↔
       n.Prime := by
   have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
-  exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_027006149813_criterion hGRH hn ho
+  exact
+    PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_0270061275890754_criterion hGRH hn ho
 
 /-- Under GRH, an odd natural number `n > 1` with `log n ≤ 679.082` is prime
 if and only if it passes the strong Miller–Rabin test for every prime base
@@ -115,10 +102,10 @@ and apply the certified library criterion. -/
 theorem prime_millerRabin_025_L679082_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
     (hln : Real.log n ≤ 679.082) (ho : Odd n) :
     (∀ p : ℕ,
-        Nat.Prime p →
+        p.Prime →
           (p : ℝ) ≤ (max 2 ((1 / 4 : ℝ) * ((Real.log n) ^ 2))) →
           IsStrongMillerRabinProbablePrime n p) ↔
-      Nat.Prime n := by
+      n.Prime := by
   have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
   exact
     PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_025_L679082_criterion hGRH hn hln ho

@@ -4,7 +4,7 @@ theme: default
 size: 16:9
 math: mathjax
 paginate: false
-title: "Miller–Rabin under GRH: base-nine and 9090/33659 criteria"
+title: "Miller–Rabin under GRH: base-nine and 0.270061275890754 criteria"
 description: "Abbreviated and fully expanded forms of the prime-base Miller–Rabin criterion."
 style: |
   section {
@@ -181,7 +181,7 @@ $\mathbb P$: primes. $\ln$: natural logarithm. The odd-part decomposition unique
 <div class="heading">
 <div class="eyebrow">PSEUDOPRIME · PRIME-BASE PRIMALITY CRITERION</div>
 
-# Miller–Rabin under GRH: $p\le\max\left(2, \frac{9090}{33659}(\ln n)^2\right)$
+# Miller–Rabin under GRH: $p\le\max\left(2, 0.270061275890754(\ln n)^2\right)$
 
 <div class="subtitle">Comparator solution using the library proof</div>
 </div>
@@ -198,7 +198,7 @@ Assume GRH; let $n > 1$ be an odd integer.
 
 $$
 \boxed{
-\text{every prime }p \le \max\left(2, \frac{9090}{33659}(\ln n)^2\right)\text{ passes the strong Miller–Rabin conditions for }n \iff n\text{ is prime}.
+\text{every prime }p \le \max\left(2, 0.270061275890754(\ln n)^2\right)\text{ passes the strong Miller–Rabin conditions for }n \iff n\text{ is prime}.
 }
 $$
 
@@ -256,7 +256,7 @@ $$
 \left[
 \begin{gathered}
 \left(\forall p\in\mathbb P,\quad
-p \le \max\left(2, \frac{9090}{33659}(\ln n)^2\right) \Longrightarrow\right.\\[4pt]
+p \le \max\left(2, 0.270061275890754(\ln n)^2\right) \Longrightarrow\right.\\[4pt]
 \left.\left(
 \begin{gathered}
 p^d\equiv1\pmod n\\[2pt]
@@ -282,10 +282,10 @@ $n-1=2^s d$ with $d$ odd.
 
 <div class="proof-note">
 
-`ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_criterion`
+`ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_0270061275890754_criterion`
 
-The proof uses `prime_millerRabin_027007_criterion` in
-[`Gaussian027007.lean`](../../PseudoPrime/PrimeTestBounds/MillerRabin/Gaussian027007.lean).
+The proof uses `prime_millerRabin_0270061275890754_criterion` in
+[`Criterion0270061275890754.lean`](../../PseudoPrime/PrimeTestBounds/MillerRabin/Criterion0270061275890754.lean).
 
 </div>
 

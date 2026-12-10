@@ -721,46 +721,6 @@ private theorem k141_reflected_last_bound {x : ℝ} (hl : 23 ≤ x) (hh : x ≤ 
     (mul_le_mul hw hB (middle_k141_tail_sign 0 (by linarith only [hl])) (by norm_num only)).trans
       (by norm_num only)
 
-/-- A common reflected conductor cap suffices for small translations on the
-whole K141 interval. The unscaled profile is increasing up to the upper endpoint. -/
-private theorem k141_reflected_full_bound {x : ℝ} (hl : 20 ≤ x) (hh : x ≤ 25) :
-    (middleK141Norm : ℝ) * Real.exp (-2 * (x + 7 / 2)) *
-        (middleK141Profile.map (Rat.castHom ℝ)).eval (x + 7 / 2) ≤
-      1 := by
-  let B := middleK141Profile.map (Rat.castHom ℝ)
-  have h29 : middleK141Profile.eval 29 ≤ (10 : ℚ) ^ 22 := by
-    rw [Polynomial.eval_eq_sum_range' (n := 32) (Nat.lt_succ_of_le middle_k141_comp_profile.1),
-      middleK141Profile]
-    simp only [BData.poly_coeff_all 31 (by decide +kernel)]
-    decide +kernel
-  have hcast := (Rat.cast_le (K := ℝ)).mpr h29
-  change (Rat.castHom ℝ) (middleK141Profile.eval 29) ≤ _ at hcast
-  rw [← Polynomial.eval_map_apply] at hcast
-  norm_num only [Rat.coe_castHom, Rat.cast_pow, Rat.cast_ofNat] at hcast
-  have hB : B.eval (x + 7 / 2) ≤ (10 : ℝ) ^ 22 :=
-    (k141_profile_mono (by linarith only [hl] : 20 ≤ x + 7 / 2) (by norm_num only : (20 : ℝ) ≤ 29)
-          (by linarith only [hh])).trans
-      (by
-        norm_num only; exact hcast)
-  have he : Real.exp (-2 * (x + 7 / 2)) ≤ 1 / 10 ^ 20 := by
-    apply (Real.exp_le_exp.mpr (show -2 * (x + 7 / 2) ≤ -47 by linarith only [hl])).trans
-    have h := middle_le_exp (x := 47 / 4) (V := 100000) (by decide +kernel) (by decide +kernel)
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
-    have h47 : (10 : ℝ) ^ 20 ≤ Real.exp 47 := by
-      calc
-        _ = (100000 : ℝ) ^ 4 := by norm_num only
-        _ ≤ Real.exp (47 / 4) ^ 4 := pow_le_pow_left₀ (by norm_num only) h 4
-        _ = _ := by
-          rw [← Real.exp_natCast_mul]; norm_num only [Nat.cast_ofNat]
-    rw [Real.exp_neg, one_div]
-    exact (inv_le_inv₀ (Real.exp_pos _) (by norm_num only)).mpr h47
-  have hk : (middleK141Norm : ℝ) ≤ 7 / 1000 := by
-    norm_num only [middleK141Norm, Rat.cast_div, Rat.cast_ofNat]
-  have hw := mul_le_mul hk he (Real.exp_nonneg _) (by norm_num only)
-  exact
-    (mul_le_mul hw hB (middle_k141_tail_sign 0 (by linarith only [hl])) (by norm_num only)).trans
-      (by norm_num only)
-
 /-- Passage at a translated radius forces the K141 residual inequality
 with the extra linear and reflected conductor costs. -/
 private theorem k141_witness_of_shift_adaptive
@@ -1778,27 +1738,5 @@ public theorem middle_k141_shifted_transition
   exact
     middle_k141_shifted_next hGRH hn ho hu hprod hp hq hr ⟨hL.1, hL.2.trans (by norm_num only)⟩
       (by norm_num only) (by norm_num only)
-
-/-- A translation by one hundredth is available throughout the K141
-input interval above the low-range bridge through log 42410. -/
-public theorem middle_k141_shifted_full
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n p q r : ℕ} [NeZero p]
-    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
-    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hL : Real.log n ∈ Set.Icc (42411 : ℝ) 400000) :
-    ∃ l : ℕ,
-      l.Prime ∧
-        (l : ℝ) ≤ (gaussianDirectScale * (Real.log n - 1 / 100)) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
-  have hL' : Real.log n - 1 / 100 ∈ Set.Icc (42410 : ℝ) 400000 :=
-    ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
-  have hx := gaussian_k141_log_range hL'
-  let x := Real.log ((gaussianDirectScale * (Real.log n - 1 / 100)) ^ 2)
-  exact
-    k141_witness_of_shift hGRH hn ho hu hprod hp hq hr (by norm_num only) (by linarith only [hL.1])
-      hx.1 hx.2 (middle_k141_residual_ge hx) (k141_reflected_full_bound hx.1 hx.2) (g := 0)
-      (add_nonneg (by positivity) (sub_nonneg.mpr (k141_tail_cap_le x)))
-      (by linarith only [k141_gamma_cap_le (x + 7 / 2)])
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
