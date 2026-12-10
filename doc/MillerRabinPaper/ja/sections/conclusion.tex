@@ -1,0 +1,36 @@
+\section{結論}\label{ux7d50ux8ad6}
+
+GRH の下で、奇合成数 \(n\) の最小素数底証人に対する全域上界として、
+Gaussian 補正付きの \(F(\log n)\) と二次上界 \(B_d(\log n)\) を得た。
+これらは任意の奇数 \(n>1\) を対象とする決定的素数判定の検査上限を与える
+（系~\ref{thm:I}・\ref{thm:J}）。四分の一上界 \(B_{1/4}(\log n)\) は、
+\(\log n\le\MRQuarterLimit{}\) の全奇合成数と、非例外型の全域に適用できる
+（\hyperref[thm:mr-main-witness]{主定理}）。
+非減少な点ごとの上界は、累積最大値 \(Q_{\mathrm{MR}}(N)\) にも適用できる
+（系~\ref{thm:mr-cumulative}、証明は第~\ref{proof:cumulative-bound}節）。
+
+非例外型では、通過底の像が真部分群に入る小さい法を選ぶことで証人の探索範囲を
+縮めた。一様 Korselt 三素数積では単一素因子への通過底の射影が全射となるため、
+三つの素因子対に対応する指標を用い、
+対数の区間に応じた重み付き明示公式と有理比較を組み合わせた。
+
+K186の Abel 残差を改善すると、有限区間の比較差は \(49/50\) だけ増える。
+曲率上界は同じなので、既存の区間証明書で改善後の正値性も示せる
+（\hyperref[sec:k186-sharp-abel]{第~\ref*{sec:k186-sharp-abel}節の Abel 残差の改善}）。
+
+比較課題の全域二次係数 \(d=\MRQuadraticCoefficient{}\) は、ライブラリの改良スプライン評価と小入力の四分の一上界を接続して得る。
+係数 \(0.27\) については、切断点での片側 Chebyshev 評価を有限認証から供給し、
+\(L\le300000\) の判定を単独で検証した（第~\ref{sec:mr-spline-global}節）。
+現在の K186 の評価では、前向き和の主項の下界と対指標側の主項の上界を
+比較すると、係数 \(0.27\) に対応する切断値で差の線形係数が負になる
+（第~\ref{sec:gaussian-coefficient-barrier}節）。
+素数側の符号を各点で最悪化し、零点和を指標別に絶対評価する固定核の比較では、
+核を変えても均衡した導手配分で同じ制約が残る
+（第~\ref{sec:fixed-kernel-coefficient-barrier}節）。
+四分の一上界を全域に延長するには、\(\log n>\MRQuarterLimit{}\) の一様 Korselt
+三素数積について同じ上限以下の棄却素数底を得ることが残る。
+素因子数に応じた係数と、有限区間での追加評価は
+付録~\ref{app:additional-coefficients}に示す。
+有限底集合については、共通通過数の最小値と累積最大値の関係を整理し、
+AGP 型の存在結果を構造的なサイズ上界と有限候補の積の証明書につないだ
+（第~\ref{sec:agp-finite-bases}節、付録~\ref{app:agp-product-certificate}）。

@@ -4,8 +4,8 @@
 \paragraph{Mellin kernel and absolute-mass polynomial}
 Take \(a=11/4\) and \(d=40\). Read the integers
 \(v_0,\ldots,v_{40}\) in order from the K186 branch of
-\lean|coefficientTicks| in the pinned
-\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{kernel data}.
+\lean|coefficientTicks| in the
+\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{kernel data}.
 Set \(S=\sum_{j=0}^d v_j=813989428426\).
 The common fixed-point denominator \(10^{12}\) cancels in
 the ratios
@@ -640,36 +640,20 @@ Under RH, insert these two and the shared estimate in
 At \(M=11/50\) this is \(42833/200000<11/50\),
 giving the stated lower bound.
 \end{proof}
-In the pinned
-\href{https://github.com/mizar/PseudoPrimeLean/blob/f773138ba4a7606dc452163afa1c289a59c72db3/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelBudget.lean}{source for the Abel budget},
+In the
+\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelBudget.lean}{source for the Abel budget},
 the lemmas \lean|k186_abel_residual_of_moment| and
 \lean|k186_abel_residual_sharp| give these bounds.
 
-If \(g\) is the earlier gap, Lemma~\ref{lem:k186-abel-moment}
-gives the improved gap
+Write \(g\) for the certified gap. With the remainder bound \(-11/50\) from Lemma~\ref{lem:k186-abel-moment}, the comparison with the forward sum has gap
 \begin{equation}\label{eq:k186-sharp-gap}
-g_{\mathrm{sharp}}=g+\frac{49}{50}.
+ g_{\mathrm{sharp}}=g+\frac{49}{50}.
 \end{equation}
-An existing certificate for \(g>0\) therefore proves the
-improved positivity, and adding a constant preserves curvature.
-The updated connections are in the
-\href{https://github.com/mizar/PseudoPrimeLean/blob/f773138ba4a7606dc452163afa1c289a59c72db3/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186FiniteGap.lean}{comparison gap}
-and the
-\href{https://github.com/mizar/PseudoPrimeLean/blob/f773138ba4a7606dc452163afa1c289a59c72db3/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186FiniteEnvelope.lean}{finite forward estimate}.
-Below we describe the connection at the paper's reference
-version using the earlier gap.
+The theorem \lean|k186_finite_gap_pos_grouped| certifies \(g>0\), hence \(g_{\mathrm{sharp}}>0\).\cite{MRK186CheckedBudget}
 
 \paragraph{From the positive comparison gap to the forward sum}
 \hypertarget{proof:gaussian-k186-gap-to-budget}{}
-The gap \(g(x)\) is the
-\hyperlink{proof:gaussian-k186-finite-forward}{forward lower bound}
-with remainder \(-6/5\) minus
-\(3L/8+\mathrm{k186FiniteLoss}(L,x)\).
-Its \hyperlink{proof:gaussian-k186-gap-cells}{finite positivity}
-makes the quantity including losses strictly smaller than the
-forward lower bound. Since RH gives remainder at least \(-6/5\),
-\lean|k186_finite_budget_of_square| transfers the strict
-inequality to \lean|k186FiniteForward|.
+The theorem \lean|k186_finite_budget| supplies \(g>0\) to \lean|k186_budget_of_positive_gap|. The theorem \lean|k186_budget_of_sharp_envelope| combines the remainder bound \(-11/50\) and the loss envelope to prove that \(3L/8+\mathrm{k186FiniteLoss}(L,x)\) is strictly below \lean|k186FiniteForward|.
 
 Take \(\rho_{186}=5196744155/10^{10}\) and
 \(X=(\rho_{186}L)^2\).

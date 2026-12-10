@@ -1,29 +1,98 @@
 {
-  "shared": "e2e2bca941d6336a988a04629eeedce78ce9adf28c1c531ae99ed347e66477ba",
+  "shared": "7001737d8bd78bb3fe69b52f5ede77a3f8685c94098ba2e6d2029806e91fcb97",
   "comparator_excerpts": "b4dc9dfb57b4583b97fe309ebfca5796354718a12738eb50f2ebcf8f26499a5d",
   "sections": {
-    "abstract": "b260fed542c64846a9ccfdcf5f5ae60f0b26df08d723bc3e09d7bb95b15e9341",
-    "sections/opening-results": "79248bd8a8d0f5eda129d8daf8b15338ecd6c0ee3b28860ec8b45209753c0502",
-    "sections/introduction": "006d997ab973221f19d9b2fc98da474a476960f1d21caec3123caffc275680c1",
-    "sections/grh": "b3d8b9c9121f23ddf0d6aa33d5f8ea62a6f09788daefaf2cc931516d4a996ad3",
-    "sections/definitions": "b8905402bc9f06bf5d17d59d5aa79a91a2ef2a9dd43bdd9911405b5bef6a4fa4",
-    "sections/main-results": "5ea7f7fdfb4b8a6a43d273177ce19da6716aabf6de12fd2cec48b3f05af773a2",
-    "sections/local-obstructions": "2bd9655c92486dae28a3e35383e42fba8e986180d1d0c2639ec2667f75a691ac",
-    "sections/gaussian-target": "a24103d20a45b5d40b9e45f799e6c3ac5ba06762f97122d4e1f910186ba7bf0c",
-    "sections/global-bounds": "6b1b750ca6cc90926aa3aed06ad39e8b9b0caf28ee9d5ffeb9d01f08a305b0d5",
-    "sections/prior-work": "a1e00710ae1726773b08d00f69af9d24de3568821f1b655630c6d6fcfca30573",
-    "sections/formalization": "12171d374216261682dd5ab445f8c1d08dec33c1e230ab1bf0f62d2018d2cadf",
-    "sections/conclusion": "17bbc7e0ca558161e9d609e282316e51e9b57b7e94a12c5925b79c214971734f",
-    "appendices/additional-coefficients": "5e7c9d25e9c0529acd98b2ccfa60ab4e24f8d2984aaf44db5df87f44e1ca835b",
-    "appendices/rational-comparison": "581f776eef98c58cfc278f8e784eb13c97d69b7339cab3b07f06279b79087ea5",
-    "appendices/correction-certificate": "d1d754e76fac40c82ff9b494fc98af712babd697e2bcfa904ceb145f910572da",
-    "appendices/sequence-checks": "33ba89d510452b4b52734c3e485fc387aee88e0644f4dc138c33d3bef239f34e",
-    "appendices/gaussian-lean-target": "2317a8eb2991e9ba1cb484a57420b1f4d175df599b1050f4b45067a445bf9545",
-    "appendices/lls-proof-audit": "04ec60e9de91c4ff820069cc7cab878480e4ccb203f1580908c90d5a76615eed",
-    "appendices/primitive-reciprocal-correction": "ced7695ebc8a56b71cd9d749c1ab9083741fa285c7383bfbcf9a3547fbb8ff7c",
-    "appendices/chebyshev-reference": "7e0f6ad372de6ed505eea0baed173a12814fa2481b805b983c528fd1d85a8332",
-    "appendices/terminology": "f2fe40800530c644c3a83a11cab7e1ed2b9e2cde9e73b0211a1103c54d33b0bc",
-    "appendices/quarter-certificates": "1b8ca654d2a6299537bb66598cf6e0c92bc15a2b491fcbf125ecf4bee1edd6e5",
-    "appendices/fourier-dual-certificate": "6eea11a33d847972ab86bd02043722c3ba70908d9c0b270af62e917550ebb6a3"
+    "abstract": {
+      "ja": "5784c3be096b198a0e93ee4396c9acbb73a725ba2b4ab6475662e77a2edee1a0",
+      "en": "dc919734d452681318588a85d839274b757f61803eb9d98a88c164b09c827b27"
+    },
+    "sections/opening-results": {
+      "ja": "9c3b990e8abba5ef5117c24825f68e5854d2e51b208f11a84b3be53290154dfc",
+      "en": "afa83311902eeaa19e3667e8cfa3fd16d08ff33b64d727341a0b11e0486cf108"
+    },
+    "sections/introduction": {
+      "ja": "e931a325b5559f29303f44e9a11f2cfe4b636341449f4cd44eaa47e1d8804593",
+      "en": "1383c14d5501fc6daf2e7bfae95d5b738eef4f9971b63fc516dd3223eaad2200"
+    },
+    "sections/grh": {
+      "ja": "fb15f868d2fe39c60754d76dd1f6d715dd6eee15f851a79cdac74604240a02ce",
+      "en": "09f133b41ecce128057d98ff80dc78fa267682d0989c9ba5743bc4c6434db6f2"
+    },
+    "sections/definitions": {
+      "ja": "46c2a773cbe47cf41502ca0f103d18f5e93e01b7d249cdf2d157193a5ee7e653",
+      "en": "cb148b333bbd2efc3057e3be410366eebd69ca80a296a219f40cfe2675768e15"
+    },
+    "sections/main-results": {
+      "ja": "9a09aa8e530bd17cd7d6d4919d5478546bc4f281fd8bff6992f571631821fbbc",
+      "en": "13e9947556c9569baa20b9befce00b774b5dba79d3defb950c2ec614efe72faf"
+    },
+    "sections/local-obstructions": {
+      "ja": "7f1742647f3bd58beb4c5172b8fba38e522aab3d1e3729af3b6695a76a8fcd8f",
+      "en": "5249c370113d00cb5224daa8ae309f6c91b780d84779da7cc3ed593a2e6fe7da"
+    },
+    "sections/gaussian-target": {
+      "ja": "8dbfe2b1cffcf2a81ddd34c479add8948ff80c0d0de785f6c84a9fc3bef8e989",
+      "en": "d71e38715874f94d944f85af8bb7013883c2c1dbfb8ca63599ad77aa20113914"
+    },
+    "sections/global-bounds": {
+      "ja": "9baa0b315dbb49d2b9634fa86813ba0c093de4fc9649a99d5320f8d4ceb33f54",
+      "en": "4cded14442e7045936967d31b6114629b94b2a433138aa50b8cd6e743edacd93"
+    },
+    "sections/prior-work": {
+      "ja": "ab1649e232640dd6fc6280d71f47f602976ee466f73d2d62b0a24cadf02aac0f",
+      "en": "68bf9374a98152620b9d5845220beb0f21b57dc4c5a48e3863220f42e76ae3db"
+    },
+    "sections/formalization": {
+      "ja": "e1e7c1b4aa2f58af86a22f9f925aa4e1b805e9848c1a6b2d85844f42609607de",
+      "en": "2aee96689a19783aac84093c6880ecc7ba6a36f14ea1a902f978238709bcda12"
+    },
+    "sections/conclusion": {
+      "ja": "203976ca79bf8708f164af754d71ad7891a6b246316846b3ca4aa2519a4ed133",
+      "en": "7680400f201f2418bb45423dbe1b57e6c7ef5b0723577a3f20e2d4143fa53fb5"
+    },
+    "appendices/additional-coefficients": {
+      "ja": "109fc7c1b5b38ea532565eb00908978798dce63765d7760065fc8dd7998d016c",
+      "en": "8e5546475e83082f241fb624d9ff5752849fec2b171600447a4b00dda00b5479"
+    },
+    "appendices/rational-comparison": {
+      "ja": "ed603fd25eaed0edbd1f55e505ad9fd4e7f360a74d4830464a8889fd17ca2a03",
+      "en": "1a605b2ea73d13442a1833d00b462c46c0fff06dac00802756e3686e39f13338"
+    },
+    "appendices/correction-certificate": {
+      "ja": "6d31308370bec9100f003878a3a29cf8612da06ac827955322d292ed39efd826",
+      "en": "985dc24c0811a04fb4adffa67392e2b6effc22e0db57db17a6d32986beda9b5f"
+    },
+    "appendices/sequence-checks": {
+      "ja": "936853d384c1eee90898815a6e63f32b8abda74defc2d70cd1098594bc54a6e1",
+      "en": "4e9e933eeb6c7049cd469a2bb9be662d7a425f9b1c6177842b9b4c2fec9d4ad7"
+    },
+    "appendices/gaussian-lean-target": {
+      "ja": "a0e800143eac65b5ba2ca36fcf1f6478fe25f5bfe49db6e24c3854055c6039cf",
+      "en": "b5885934ff8bae978bf4fb763df25a8fc01b6dfdbb8082408842796941cc9c0c"
+    },
+    "appendices/lls-proof-audit": {
+      "ja": "4afd3599b0082a595daa27373dbf6de05c61dba53e315f457e17204f55e98850",
+      "en": "e28503b8cc4fa2a072c954b41d5d7a1f0c8cc67149d7b091979a0cb64c674c74"
+    },
+    "appendices/primitive-reciprocal-correction": {
+      "ja": "2c50f532d902afcfe7ebf2d0e05c4e7e72e4c02cb096d99de576e50c5c8aa2dc",
+      "en": "203dbc6de1629790ce7389e622a642eeba611ebb78dd4b030932850ab1e150c4"
+    },
+    "appendices/chebyshev-reference": {
+      "ja": "ddf4b565167cf83c5b5212465c7d21b202c1a8947e95cb1ab0662e12b981de4e",
+      "en": "a521d9c3195ef9edca93590dc47514a38287933ccd413c656f837d6a0d89fd60"
+    },
+    "appendices/terminology": {
+      "ja": "13e5f4abc880b244373d2526989171955f80143149ddfabc5fdfe337ca8c6970",
+      "en": "5a9f7851be70cb7d6106d58f17458227987665d10ee99bdd8d5e50e4919f65bc"
+    },
+    "appendices/quarter-certificates": {
+      "ja": "93f777127b7076ee0a6aff1a3782942a2671fbd67fe38bcd627e2973f8dc398e",
+      "en": "7f9866a629912e2cd5e06553ac4ff53082c54ec89f03d5bafe6099833d671780"
+    },
+    "appendices/fourier-dual-certificate": {
+      "ja": "cd143cc8a489c0cce82d7916c38cae66a19464630cb86835865e93ca31bbd439",
+      "en": "e2a51a71d2aa5bea504a9cf8f28cd4f087e0c9cdb3d1effaf43c88b8d3db5503"
+    }
   }
 }

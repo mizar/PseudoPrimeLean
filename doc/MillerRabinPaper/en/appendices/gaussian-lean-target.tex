@@ -5,14 +5,14 @@
 The four proofs are excerpts from the current Comparator solution in
 source order. Each uses \lean|zeros_on_line_iff_grh| to convert the
 open-strip GRH hypothesis to the library formulation, then applies
-the corresponding primality theorem.\cite{MRCurrent}
+the corresponding primality theorem.\cite{R13}
 
 \subsection{Definitions in the public Comparator challenge}
 \hypertarget{proof:opening-lean-statements}{}
 The challenge and solution share the GRH assumption and the strong
 Miller--Rabin passing predicate. In the four criteria,
 \lean|p.Prime| is the prime-base condition and \lean|n.Prime|
-is primality of the input.\cite{MRCurrent}
+is primality of the input.\cite{MRDefinition}
 
 \PaperLeanSnippet{DirichletLZerosOnLine}
 \PaperLeanSnippet{DirichletLZerosOnLine.riemann}
@@ -81,7 +81,7 @@ The module is
 These commands inspect the dependencies of the four current
 criteria. The first tests the cutoff \(2(\log_9 n)^2\); the other
 three are the main criteria of this paper. See
-Section~\ref{sec:formalization} for the earlier audits.\cite{MRCurrent}
+Section~\ref{sec:formalization} for the axiom dependencies and build scope.\cite{R13}
 
 \begin{leancode}
 import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution
@@ -102,21 +102,21 @@ which are inputs to the final interpolation.
 
 \begin{longtable}{@{}p{0.22\linewidth}p{0.49\linewidth}p{0.22\linewidth}@{}}
 \toprule
-Item & Input and role & Pinned source \\
+Item & Input and role & Lean source \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
 K141 and K156 weights & Coefficients of \(Q\) in ascending powers, with the normalization multiplying the weight externally. &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 coefficients}, \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 coefficients} \\
+ \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 coefficients}, \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 coefficients} \\
 K186 \(B\) & Form \(Q\) from \(v_0,\ldots,v_{40}\) and invert the ascending coefficients of \(Q^2\). Include the normalization in \(B\). &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{Kernel integer sequence} \\
+ \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{Kernel integer sequence} \\
 K186 \(M_{\mathrm{mass}}\) & Compute absolute mass from \(|Q(a+it)|^2\) and a rational recurrence. &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighMassTransform.lean}{Absolute-mass transform} \\
+ \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighMassTransform.lean}{Absolute-mass transform} \\
 K186 \(P_{\mathrm{Abel}}\) & Bound the square moment of \((9/4-d/dv)^2B\) for the finite and high Abel errors. &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelSquare.lean}{Square-moment certificate} \\
+ \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelSquare.lean}{Square-moment certificate} \\
 K186 \(P_9,P_{11}\) & Group the comparison gap by decay rate. Certify lower bounds at 21 endpoints and curvature upper bounds for the 23 subdivided intervals. &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapEndpointCert.lean}{Endpoint certificate}, \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapCurvCert.lean}{Curvature certificate} \\
+ \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapEndpointCert.lean}{Endpoint certificate}, \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapCurvCert.lean}{Curvature certificate} \\
 \end{longtable}
 
 \subsection{Carmichael numbers passing a fixed initial set of bases}

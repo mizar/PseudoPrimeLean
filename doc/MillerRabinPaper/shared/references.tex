@@ -1,4 +1,8 @@
-\begin{thebibliography}{G4T}
+\newcommand{\MRReferenceRevision}{68c542ee6adf06ac81be7f2c17692e57b18f3384}
+\newcommand{\MRReferenceFile}[1]{\href{https://github.com/mizar/PseudoPrimeLean/blob/\MRReferenceRevision/#1}{\nolinkurl{#1}}}
+\newcommand{\MRReferenceRepo}{\href{https://github.com/mizar/PseudoPrimeLean/tree/\MRReferenceRevision}{PseudoPrimeLean}}
+
+\begin{thebibliography}{MR-Larsen}
 \ifPaperJapanese
 \item[] \textbf{学術文献}
 \else
@@ -27,11 +31,11 @@ International Mathematics Research Notices (2023), no.~15, pp.~13072--13098.
 
 \bibitem[O3]{O3}
 \ifPaperJapanese
-Yupeng Jiang and Yingpu Deng，\emph{Strong pseudoprimes to the first 9 prime bases}．arXiv:1207.0063，2012年．Claim~1．
+Yupeng Jiang and Yingpu Deng，\emph{Strong pseudoprimes to the first 9 prime bases}．arXiv:1207.0063v1，2012年．Claim~1．
 \else
-Yupeng Jiang and Yingpu Deng, \emph{Strong pseudoprimes to the first 9 prime bases}. arXiv:1207.0063, 2012. Claim~1.
+Yupeng Jiang and Yingpu Deng, \emph{Strong pseudoprimes to the first 9 prime bases}. arXiv:1207.0063v1, 2012. Claim~1.
 \fi
-\par\noindent\url{https://arxiv.org/abs/1207.0063}
+\par\noindent\url{https://arxiv.org/abs/1207.0063v1}
 
 \bibitem[O4]{O4}
 \ifPaperJapanese
@@ -43,11 +47,11 @@ Jonathan P. Sorenson and Jonathan Webster, \emph{Strong pseudoprimes to twelve p
 
 \bibitem[O4P]{O4P}
 \ifPaperJapanese
-Jonathan P. Sorenson and Jonathan Webster，文献~\cite{O4} の arXiv 版．arXiv:1509.00864．
+Jonathan P. Sorenson and Jonathan Webster，文献~\cite{O4} の arXiv 版．arXiv:1509.00864v1．
 \else
-Jonathan P. Sorenson and Jonathan Webster, arXiv version of \cite{O4}. arXiv:1509.00864.
+Jonathan P. Sorenson and Jonathan Webster, arXiv version of \cite{O4}. arXiv:1509.00864v1.
 \fi
-\par\noindent\url{https://arxiv.org/abs/1509.00864}
+\par\noindent\url{https://arxiv.org/abs/1509.00864v1}
 
 \bibitem[B1]{B1}
 \ifPaperJapanese
@@ -110,18 +114,18 @@ Michael O. Rabin, \textit{Probabilistic Algorithm for Testing Primality}. Journa
 
 \bibitem[G1]{G1}
 \ifPaperJapanese
-Alpöge の公開形式化．RH と Dirichlet $L$ 関数の GRH の定式化、公開証明項、および同版の検証資料．\texttt{leanprover-community/riemann-hypothesis}，固定コミット \texttt{ab0b7522}．
+Alpöge の公開形式化．RH と Dirichlet $L$ 関数の GRH の定式化、公開証明項、およびComparatorの検査設定．\texttt{leanprover-community/riemann-hypothesis}．
 \else
-Alpöge's public formalization of RH and GRH for Dirichlet \(L\)-functions. Includes the public proof terms and verification records for the same revision. \texttt{leanprover-community/riemann-hypothesis}, commit \texttt{ab0b7522}.
+Alpöge's public formalization of RH and GRH for Dirichlet \(L\)-functions. Includes the public proof terms and the Comparator configuration. \texttt{leanprover-community/riemann-hypothesis}.
 \fi
 \ifPaperJapanese
 \par\noindent\url{https://github.com/leanprover-community/riemann-hypothesis}（2026年11月29日閲覧）
 \else
 \par\noindent\url{https://github.com/leanprover-community/riemann-hypothesis} (accessed November 29, 2026).
 \fi
-\par\noindent\url{https://github.com/leanprover-community/riemann-hypothesis/blob/ab0b7522a5ccc9b8530edf475af5088f8f6464aa/src/Statements.lean}
-\par\noindent\url{https://github.com/leanprover-community/riemann-hypothesis/blob/ab0b7522a5ccc9b8530edf475af5088f8f6464aa/src/Main.lean}
-\par\noindent\url{https://github.com/leanprover-community/riemann-hypothesis/blob/ab0b7522a5ccc9b8530edf475af5088f8f6464aa/verification/NOTES.md}
+\par\noindent\url{https://github.com/leanprover-community/riemann-hypothesis/blob/b658792497a90b549d198a41154a073a0ebd3b08/src/Statements.lean}
+\par\noindent\url{https://github.com/leanprover-community/riemann-hypothesis/blob/b658792497a90b549d198a41154a073a0ebd3b08/src/Main.lean}
+\par\noindent\url{https://github.com/leanprover-community/riemann-hypothesis/tree/b658792497a90b549d198a41154a073a0ebd3b08/comparator}
 
 \bibitem[G3]{G3}
 \ifPaperJapanese
@@ -129,7 +133,7 @@ PseudoPrimeLean プロジェクト，\texttt{EquivalentForms.lean}．開臨界�
 \else
 PseudoPrimeLean. \texttt{EquivalentForms.lean}. Equivalence of the open-strip, primitive-character, and right-half-plane nonvanishing formulations of GRH.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/GRH/EquivalentForms.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/GRH/EquivalentForms.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/GRH/EquivalentForms.lean}
 
 \bibitem[G4]{G4}
 \ifPaperJapanese
@@ -137,7 +141,7 @@ PseudoPrimeLean プロジェクト，\texttt{Definition.lean}．原始 Dirichlet
 \else
 PseudoPrimeLean. \texttt{Definition.lean}. Definition of GRH using primitive Dirichlet characters.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/GRH/Definition.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/GRH/Definition.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/GRH/Definition.lean}
 
 \bibitem[G4T]{G4T}
 \ifPaperJapanese
@@ -145,24 +149,24 @@ PseudoPrimeLean プロジェクト，\texttt{TrivialZeros.lean}．原始指標�
 \else
 PseudoPrimeLean. \texttt{TrivialZeros.lean}. Definition and classification of the trivial zeros for primitive characters.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/GRH/TrivialZeros.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/GRH/TrivialZeros.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/GRH/TrivialZeros.lean}
 
 \bibitem[G5]{G5}
 \ifPaperJapanese
-Mathlib，\texttt{Nonvanishing.lean}．Dirichlet $L$ 関数の非消滅と Riemann ゼータ関数の左半平面の零点分類．固定コミット \texttt{31ce06ea}．
+Mathlib，\texttt{Nonvanishing.lean}．Dirichlet $L$ 関数の非消滅と Riemann ゼータ関数の左半平面の零点分類．
 \else
-Mathlib, \texttt{Nonvanishing.lean}. Nonvanishing of Dirichlet \(L\)-functions and classification of zeta zeros in the left half-plane. Commit \texttt{31ce06ea}.
+Mathlib, \texttt{Nonvanishing.lean}. Nonvanishing of Dirichlet \(L\)-functions and classification of zeta zeros in the left half-plane.
 \fi
-\par\noindent\url{https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/NumberTheory/LSeries/Nonvanishing.lean}
+\par\noindent\url{https://github.com/leanprover-community/mathlib4/blob/0c200c9b54fe785fbaeea52be8f47c60245788bc/Mathlib/NumberTheory/LSeries/Nonvanishing.lean}
 
 \bibitem[G6]{G6}
 \ifPaperJapanese
-Mizar および PseudoPrimeLean 開発者，\emph{PseudoPrimeLean}．Apache License 2.0．本稿はコミット \texttt{5b396959} を参照する。Lean の版は \texttt{lean-toolchain}、Mathlib の版は \texttt{lake-manifest.json} が指定する。
+Mizar および PseudoPrimeLean 開発者，\emph{PseudoPrimeLean}．Apache License 2.0．Lean の版は \texttt{lean-toolchain}、Mathlib の版は \texttt{lake-manifest.\allowbreak{}json} が指定する。
 \else
-Mizar and the PseudoPrimeLean developers, \emph{PseudoPrimeLean}, Apache License 2.0. The paper cites commit \texttt{5b396959}. The Lean and Mathlib versions are specified in \texttt{lean-toolchain} and \texttt{lake-manifest.json}, respectively.
+Mizar and the PseudoPrimeLean developers, \emph{PseudoPrimeLean}, Apache License 2.0. The Lean and Mathlib versions are specified in \texttt{lean-toolchain} and \texttt{lake-manifest.\allowbreak{}json}, respectively.
 \fi
-\par\noindent\url{https://github.com/mizar/PseudoPrimeLean/tree/5b39695955153619b0464e8c94a66ff344622372}
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/lake-manifest.json}{\nolinkurl{lake-manifest.json}}
+\par\noindent\MRReferenceRepo
+\par\noindent\MRReferenceFile{lake-manifest.json}
 
 \bibitem[R1]{R1}
 \ifPaperJapanese
@@ -170,7 +174,7 @@ PseudoPrimeLean プロジェクト，\texttt{UniformKorseltTriple.lean}．Unifor
 \else
 PseudoPrimeLean. \texttt{UniformKorseltTriple.lean}. Definition of \texttt{UniformKorseltTriple}.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/UniformKorseltTriple.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/UniformKorseltTriple.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/UniformKorseltTriple.lean}
 
 \bibitem[R2]{R2}
 \ifPaperJapanese
@@ -178,7 +182,7 @@ PseudoPrimeLean プロジェクト，\texttt{TotalFactorWitnessBounds.lean}．$\
 \else
 PseudoPrimeLean. \texttt{TotalFactorWitnessBounds.lean}. Witness bounds in terms of \(\Omega\).
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/TotalFactorWitnessBounds.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/TotalFactorWitnessBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/TotalFactorWitnessBounds.lean}
 
 \bibitem[R3]{R3}
 \ifPaperJapanese
@@ -186,7 +190,7 @@ PseudoPrimeLean プロジェクト，\texttt{PrimePairLogSquareBounds.lean}．�
 \else
 PseudoPrimeLean. \texttt{PrimePairLogSquareBounds.lean}. Bounds using a pair of prime factors as the modulus.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/PrimePairLogSquareBounds.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/PrimePairLogSquareBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/PrimePairLogSquareBounds.lean}
 
 \bibitem[R4]{R4}
 \ifPaperJapanese
@@ -194,7 +198,7 @@ PseudoPrimeLean プロジェクト，\texttt{MixedTwoAdicLogBounds.lean}．2進�
 \else
 PseudoPrimeLean. \texttt{MixedTwoAdicLogBounds.lean}. Improved coefficients from unequal 2-adic valuations or failure of Korselt divisibility.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/MixedTwoAdicLogBounds.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/MixedTwoAdicLogBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/MixedTwoAdicLogBounds.lean}
 
 \bibitem[R5]{R5}
 \ifPaperJapanese
@@ -202,7 +206,7 @@ PseudoPrimeLean プロジェクト，\texttt{QuarterNonuniformLog8.lean}．非�
 \else
 PseudoPrimeLean. \texttt{QuarterNonuniformLog8.lean}. Quarter-square bound for nonexceptional inputs with \(L\ge8\).
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/QuarterNonuniformLog8.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/QuarterNonuniformLog8.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/QuarterNonuniformLog8.lean}
 
 \bibitem[R6]{R6}
 \ifPaperJapanese
@@ -210,7 +214,7 @@ PseudoPrimeLean プロジェクト，\texttt{LocalEvenAnchors.lean}．認証済�
 \else
 PseudoPrimeLean. \texttt{LocalEvenAnchors.lean}. Certified local anchors.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenAnchors.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenAnchors.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenAnchors.lean}
 
 \bibitem[R7]{R7}
 \ifPaperJapanese
@@ -218,7 +222,7 @@ PseudoPrimeLean プロジェクト，\texttt{LocalEvenWitness.lean}．局所群�
 \else
 PseudoPrimeLean. \texttt{LocalEvenWitness.lean}. Transfer from local subgroups to even characters.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenWitness.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenWitness.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenWitness.lean}
 
 \bibitem[R8]{R8}
 \ifPaperJapanese
@@ -226,7 +230,7 @@ PseudoPrimeLean プロジェクト，\texttt{LocalFullEnvelope.lean}．共通局
 \else
 PseudoPrimeLean. \texttt{LocalFullEnvelope.lean}. Definition of the common local envelope.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/LocalFullEnvelope.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/LocalFullEnvelope.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/LocalFullEnvelope.lean}
 
 \bibitem[R9]{R9}
 \ifPaperJapanese
@@ -234,7 +238,7 @@ PseudoPrimeLean プロジェクト，\texttt{PrimePairLocalEnvelope.lean}．素�
 \else
 PseudoPrimeLean. \texttt{PrimePairLocalEnvelope.lean}. Local envelope for pairs of prime factors.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/PrimePairLocalEnvelope.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/PrimePairLocalEnvelope.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/PrimePairLocalEnvelope.lean}
 
 \bibitem[R10]{R10}
 \ifPaperJapanese
@@ -242,85 +246,103 @@ PseudoPrimeLean プロジェクト，\texttt{LocalFactorEnvelope.lean}．非Kors
 \else
 PseudoPrimeLean. \texttt{LocalFactorEnvelope.lean}. Local envelope for factors violating Korselt divisibility.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/LocalFactorEnvelope.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/LocalFactorEnvelope.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/LocalFactorEnvelope.lean}
 
+\bibitem[MR-Def]{MRDefinition}
 \ifPaperJapanese
-\bibitem[MR新版]{MRCurrent}
+PseudoPrimeLeanプロジェクト．比較課題のGRHと強Miller--Rabinテストの定義．
 \else
-\bibitem[MR current]{MRCurrent}
+PseudoPrimeLean. GRH and strong Miller--Rabin definitions in the Comparator challenge.
 \fi
-\ifPaperJapanese
-PseudoPrimeLean プロジェクト．比較課題の解答と更新後の証人定理。下のリンクは、更新後の証人定理を含む固定版を指す。比較課題の掲載抜粋は作業ツリーに従う。
-\else
-PseudoPrimeLean. Comparator solution and updated witness theorem. The links below point to the fixed revision containing the updated theorem. The excerpts from the Comparator challenge follow the working tree.
-\fi
-\ifPaperJapanese
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean}{比較課題の解答}
-\else
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean}{Comparator challenge solution}
-\fi
-\ifPaperJapanese
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTestBounds/MillerRabin/QuarterStair679.lean}{四分の一判定（QuarterStair679.lean）}
-\else
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTestBounds/MillerRabin/QuarterStair679.lean}{Quarter-square criterion (\texttt{QuarterStair679.lean})}
-\fi
-\ifPaperJapanese
-\par\noindent 作業ツリーの全域二次判定は \nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/Criterion0270061275890754.lean} にある。
-\else
-\par\noindent The global quadratic criterion in the working tree is in \nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/Criterion0270061275890754.lean}.
-\fi
-\ifPaperJapanese
-\par\noindent 係数 \(0.27\) の条件付き有限域は、同じディレクトリの \nolinkurl{Finite027Witness.lean} を参照する。
-\else
-\par\noindent For the conditional finite range with coefficient \(0.27\), see \nolinkurl{Finite027Witness.lean} in the same directory.
-\fi
+\par\noindent\MRReferenceFile{ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean}
 
+\bibitem[MR-Q679]{MRQuarter679}
 \ifPaperJapanese
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTest/MillerRabin/AGP/LarsenGRHConstruction.lean}{Larsen 型の構成（LarsenGRHConstruction.lean）}
+PseudoPrimeLeanプロジェクト．階段核による四分の一上界と素数判定．
 \else
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTest/MillerRabin/AGP/LarsenGRHConstruction.lean}{Larsen-type construction (\texttt{LarsenGRHConstruction.lean})}
+PseudoPrimeLean. Quarter-square witness bound and primality criterion using the staircase kernel.
 \fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/QuarterStair679.lean}
 
+\bibitem[MR-Quad]{MRQuadratic}
 \ifPaperJapanese
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTestBounds/MillerRabin/RefinedGlobalWitness.lean}{改良スプラインによる全域評価（RefinedGlobalWitness.lean）}
+PseudoPrimeLeanプロジェクト．改良係数による全域二次判定．
 \else
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTestBounds/MillerRabin/RefinedGlobalWitness.lean}{Global bound from the refined spline (\texttt{RefinedGlobalWitness.lean})}
+PseudoPrimeLean. Global quadratic primality criterion with the refined coefficient.
 \fi
-\ifPaperJapanese
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFixedTail.lean}{高域の厳密上界（RefinedFixedTail.lean）}
-\else
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFixedTail.lean}{Strict large-range bound (\texttt{RefinedFixedTail.lean})}
-\fi
-\ifPaperJapanese
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFiniteEndpoints.lean}{有限域の厳密上界（RefinedFiniteEndpoints.lean）}
-\else
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/515413ea01f427acc48a1a8756b2d6565a75e4d9/PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFiniteEndpoints.lean}{Strict finite-range bound (\texttt{RefinedFiniteEndpoints.lean})}
-\fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/Criterion0270061275890754.lean}
 
-\bibitem[Q663]{Q663}
+\bibitem[MR-Larsen]{MRLarsen}
 \ifPaperJapanese
-PseudoPrimeLean プロジェクト，\texttt{QuarterCriterionTo663.lean} および \texttt{QuarterUniformTo663.lean}．基準版における対数663までの証人上界と素数判定同値．
+PseudoPrimeLeanプロジェクト．GRHの下でのLarsen型構成．
 \else
-PseudoPrimeLean. \texttt{QuarterCriterionTo663.lean}; \texttt{QuarterUniformTo663.lean}. Witness bound and primality criterion through logarithm 663 in the baseline version.
+PseudoPrimeLean. Larsen-type construction under GRH.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean}}
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/QuarterUniformTo663.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/QuarterUniformTo663.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTest/MillerRabin/AGP/LarsenGRHConstruction.lean}
 
-\bibitem[R12]{R12}
+\bibitem[MR-Spline]{MRGlobalSpline}
 \ifPaperJapanese
-PseudoPrimeLean プロジェクト，\texttt{MillerRabinBoundGrh.md}．点ごとの上界と累積上界を区別した旧版の資料。判定定理の更新版は \cite{MRCurrent} を参照。
+PseudoPrimeLeanプロジェクト．改良スプラインによる全域の証人上界と判定．
 \else
-PseudoPrimeLean. \texttt{MillerRabinBoundGrh.md}. Earlier account distinguishing pointwise and cumulative bounds. See \cite{MRCurrent} for the updated criterion.
+PseudoPrimeLean. Global witness bound and primality criterion from the refined spline.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/doc/MillerRabinBoundGrh.md}{\nolinkurl{doc/MillerRabinBoundGrh.md}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/RefinedGlobalWitness.lean}
 
-\bibitem[R13]{R13}
+\bibitem[MR-Tail]{MRFixedTail}
+\ifPaperJapanese
+PseudoPrimeLeanプロジェクト．相関核の極の下界と高域の厳密証人上界．
+\else
+PseudoPrimeLean. Pole bound for the correlation kernel and strict tail witness bound.
+\fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFixedTail.lean}
+
+\bibitem[MR-End]{MRFiniteEndpoints}
+\ifPaperJapanese
+PseudoPrimeLeanプロジェクト．改良スプラインによる有限域の厳密証人上界．
+\else
+PseudoPrimeLean. Strict finite-range witness bounds from the refined spline.
+\fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFiniteEndpoints.lean}
+
+\bibitem[MR-Dual]{MRRefinedDual}
+\ifPaperJapanese
+PseudoPrimeLeanプロジェクト．固定核法の限界を与えるFourier双対評価．
+\else
+PseudoPrimeLean. Fourier dual bound for the fixed-kernel method.
+\fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/RefinedDualCertified.lean}
+
+\bibitem[MR-K186]{MRK186CheckedBudget}
+\ifPaperJapanese
+PseudoPrimeLeanプロジェクト．Gaussian核K186の補間による正値性の認証．
+\else
+PseudoPrimeLean. Certified positivity by interpolation for the K186 Gaussian kernel.
+\fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186CheckedBudget.lean}
+
+\bibitem[Q663-C]{MRQuarterCriterion663}
+\ifPaperJapanese
+PseudoPrimeLeanプロジェクト．対数663までの全型の四分の一上界と素数判定．
+\else
+PseudoPrimeLean. All-type quarter-square bound and primality criterion through logarithm 663.
+\fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/QuarterCriterionTo663.lean}
+
+\bibitem[Q663-U]{MRQuarterUniform663}
+\ifPaperJapanese
+PseudoPrimeLeanプロジェクト．対数663までの一様型の四分の一上界．
+\else
+PseudoPrimeLean. Uniform-triple quarter-square witness bound through logarithm 663.
+\fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/QuarterUniformTo663.lean}
+
+\bibitem[MR-Sol]{R13}
 \ifPaperJapanese
 PseudoPrimeLean プロジェクト，\texttt{PrimeMillerRabinWitnessSolution.lean}．公開素数判定定理．
 \else
 PseudoPrimeLean. \texttt{PrimeMillerRabinWitnessSolution.lean}. Public primality criterion.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean}{\nolinkurl{ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean}}
+\par\noindent\MRReferenceFile{ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean}
 
 \bibitem[R15]{R15}
 \ifPaperJapanese
@@ -328,7 +350,7 @@ PseudoPrimeLean プロジェクト，\texttt{FullEndpointEvenPolynomial.lean}．
 \else
 PseudoPrimeLean. \texttt{FullEndpointEvenPolynomial.lean}. Polynomial formulas for the correction function and its derivative.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/FullEndpointEvenPolynomial.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/FullEndpointEvenPolynomial.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/FullEndpointEvenPolynomial.lean}
 
 \bibitem[R16]{R16}
 \ifPaperJapanese
@@ -336,7 +358,7 @@ PseudoPrimeLean プロジェクト，\texttt{EndpointCorrectionIntervals.lean}�
 \else
 PseudoPrimeLean. \texttt{EndpointCorrectionIntervals.lean}. Rational formulas and interval estimates for the correction function.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/EndpointCorrectionIntervals.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/EndpointCorrectionIntervals.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/EndpointCorrectionIntervals.lean}
 
 \bibitem[R17]{R17}
 \ifPaperJapanese
@@ -344,7 +366,7 @@ PseudoPrimeLean プロジェクト，\texttt{LocalEvenNumerics.lean}．局所補
 \else
 PseudoPrimeLean. \texttt{LocalEvenNumerics.lean}. Rational checker for local corrections and its soundness theorem.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenNumerics.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenNumerics.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenNumerics.lean}
 
 \bibitem[R18]{R18}
 \ifPaperJapanese
@@ -352,7 +374,7 @@ PseudoPrimeLean プロジェクト，\texttt{LogTaylorBounds.lean}．二進尺�
 \else
 PseudoPrimeLean. \texttt{LogTaylorBounds.lean}. Rational bounds on logarithms using binary scaling.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/Analysis/LogTaylorBounds.lean}{\nolinkurl{PseudoPrime/Analysis/LogTaylorBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/Analysis/LogTaylorBounds.lean}
 
 \bibitem[R21]{R21}
 \ifPaperJapanese
@@ -360,7 +382,7 @@ PseudoPrimeLean プロジェクト，\texttt{SmallPointwiseBounds.lean}．小さ
 \else
 PseudoPrimeLean. \texttt{SmallPointwiseBounds.lean}. Pointwise Miller--Rabin witness bounds for small inputs.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean}
 
 \bibitem[R25]{R25}
 \ifPaperJapanese
@@ -368,7 +390,7 @@ PseudoPrimeLean プロジェクト，\texttt{LocalInterpolatedGuard.lean}．局�
 \else
 PseudoPrimeLean. \texttt{LocalInterpolatedGuard.lean}. Local interpolation weight \(w\), definition of the candidate common envelope \(J\), and witness bound.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/LocalInterpolatedGuard.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/LocalInterpolatedGuard.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/LocalInterpolatedGuard.lean}
 
 \bibitem[R26]{R26}
 \ifPaperJapanese
@@ -376,7 +398,7 @@ PseudoPrimeLean プロジェクト，\texttt{AdaptiveReciprocalRadius.lean}．�
 \else
 PseudoPrimeLean. \texttt{AdaptiveReciprocalRadius.lean}. Explicit local search radius from a bound on the loss in the reciprocal-weighted sum.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/Analysis/AdaptiveReciprocalRadius.lean}{\nolinkurl{PseudoPrime/Analysis/AdaptiveReciprocalRadius.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/Analysis/AdaptiveReciprocalRadius.lean}
 
 \bibitem[R27]{R27}
 \ifPaperJapanese
@@ -384,7 +406,7 @@ PseudoPrimeLean プロジェクト，\texttt{FinerPart2CutoffBounds.lean}．補�
 \else
 PseudoPrimeLean. \texttt{FinerPart2CutoffBounds.lean}. Definition and validity range of the auxiliary radius \(u-2\log u+45571/10000\).
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/Analysis/FinerPart2CutoffBounds.lean}{\nolinkurl{PseudoPrime/Analysis/FinerPart2CutoffBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/Analysis/FinerPart2CutoffBounds.lean}
 
 \bibitem[L1]{L1}
 \ifPaperJapanese
@@ -392,7 +414,7 @@ PseudoPrimeLean プロジェクト，\texttt{LLSPaperStatements.md}．LLS 原文
 \else
 PseudoPrimeLean. \texttt{LLSPaperStatements.md}. Correspondence with the original LLS paper, corrections, and ranges without a proof.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/doc/LLSPaperStatements.md}{\nolinkurl{doc/LLSPaperStatements.md}}
+\par\noindent\MRReferenceFile{doc/LLSPaperStatements.md}
 
 \bibitem[L2]{L2}
 \ifPaperJapanese
@@ -400,7 +422,7 @@ PseudoPrimeLean プロジェクト，\texttt{PaperStatements.lean}．番号付�
 \else
 PseudoPrimeLean. \texttt{PaperStatements.lean}. Definitions of numbered propositions. The proofs are supplied separately.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/PaperStatements.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/PaperStatements.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/PaperStatements.lean}
 
 \bibitem[L3]{L3}
 \ifPaperJapanese
@@ -408,7 +430,7 @@ PseudoPrimeLean プロジェクト，\texttt{PaperProofs.lean}．公開証明。
 \else
 PseudoPrimeLean. \texttt{PaperProofs.lean}. Public proofs, including Theorem~1.3 restricted to index at least 7.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/PaperProofs.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/PaperProofs.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/PaperProofs.lean}
 
 \bibitem[L4]{L4}
 \ifPaperJapanese
@@ -416,7 +438,7 @@ PseudoPrimeLean プロジェクト，\texttt{MellinKernelLeftBounds.lean}．左�
 \else
 PseudoPrimeLean. \texttt{MellinKernelLeftBounds.lean}. Bounds for the left residual integral that retain conductor dependence.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/MellinKernelLeftBounds.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/MellinKernelLeftBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/MellinKernelLeftBounds.lean}
 
 \bibitem[L5]{L5}
 \ifPaperJapanese
@@ -424,7 +446,7 @@ PseudoPrimeLean プロジェクト，\texttt{PrimePowerEvenComparison.lean}．�
 \else
 PseudoPrimeLean. \texttt{PrimePowerEvenComparison.lean}. Case split needed for the finite even-power tail in Lemma~5.1.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/PrimePowerEvenComparison.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/PrimePowerEvenComparison.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/PrimePowerEvenComparison.lean}
 
 \bibitem[L6]{L6}
 \ifPaperJapanese
@@ -432,7 +454,7 @@ PseudoPrimeLean プロジェクト，\texttt{ReciprocalLevelChange.lean}．原�
 \else
 PseudoPrimeLean. \texttt{ReciprocalLevelChange.lean}. Signed finite correction for passage to a primitive character and its absorption into the conductor term.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/Arithmetic/ReciprocalLevelChange.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/Arithmetic/ReciprocalLevelChange.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/Arithmetic/ReciprocalLevelChange.lean}
 
 \bibitem[L7]{L7}
 \ifPaperJapanese
@@ -440,7 +462,7 @@ PseudoPrimeLean プロジェクト，\texttt{PaperDefinitions.lean}．非負性�
 \else
 PseudoPrimeLean. \texttt{PaperDefinitions.lean}. Mellin kernel conditions, including nonnegativity and nonvanishing.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/PaperDefinitions.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/PaperDefinitions.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/PaperDefinitions.lean}
 
 \bibitem[L8]{L8}
 \ifPaperJapanese
@@ -448,7 +470,7 @@ PseudoPrimeLean プロジェクト，\texttt{TheoreticalPrimeBounds.lean}．定�
 \else
 PseudoPrimeLean. \texttt{TheoreticalPrimeBounds.lean}. Proof of Theorem~1.3 for large indices and a separate argument for indices 7--27.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/TheoreticalPrimeBounds.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/TheoreticalPrimeBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/TheoreticalPrimeBounds.lean}
 
 \bibitem[L9]{L9}
 \ifPaperJapanese
@@ -456,7 +478,7 @@ PseudoPrimeLean プロジェクト，\texttt{SmallIndex.lean}．共通核・法�
 \else
 PseudoPrimeLean. \texttt{SmallIndex.lean}. The \(60/121\) obstruction for the common-kernel method using the logarithm of the modulus.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/MellinKernel/SmallIndex.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/MellinKernel/SmallIndex.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/MellinKernel/SmallIndex.lean}
 
 \bibitem[L10]{L10}
 \ifPaperJapanese
@@ -464,7 +486,7 @@ PseudoPrimeLean プロジェクト，\texttt{ParameterizedReciprocalWeightedBoun
 \else
 PseudoPrimeLean. \texttt{ParameterizedReciprocalWeightedBounds.lean}. Reciprocal-weighted sum for primitive even characters. The integral on the left is removed by taking a limit.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/ParameterizedReciprocalWeightedBounds.lean}{\nolinkurl{PseudoPrime/LLS/ParameterizedReciprocalWeightedBounds.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/ParameterizedReciprocalWeightedBounds.lean}
 
 \bibitem[L11]{L11}
 \ifPaperJapanese
@@ -472,7 +494,7 @@ PseudoPrimeLean プロジェクト，\texttt{EvenLogWeightedUpper.lean}．原始
 \else
 PseudoPrimeLean. \texttt{EvenLogWeightedUpper.lean}. Log-weighted sum for primitive even characters, retaining the conductor term and even-character error.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/DirichletLFunction/EvenLogWeightedUpper.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/DirichletLFunction/EvenLogWeightedUpper.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/DirichletLFunction/EvenLogWeightedUpper.lean}
 
 \bibitem[L12]{L12}
 \ifPaperJapanese
@@ -480,17 +502,31 @@ PseudoPrimeLean プロジェクト，\texttt{LocalEvenEnvelope.lean}．有限ア
 \else
 PseudoPrimeLean. \texttt{LocalEvenEnvelope.lean}. Transfer from finite anchors to the general local shift theorem.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenEnvelope.lean}{\nolinkurl{PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenEnvelope.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTestBounds/MillerRabin/LocalEvenEnvelope.lean}
 
-\bibitem[L13]{L13}
+\bibitem[L13-M]{LLSTriangularMellin}
 \ifPaperJapanese
-PseudoPrimeLean プロジェクト，\texttt{TriangularMellin.lean}，\texttt{TriangularKernelIdentities.lean} および \texttt{TriangularKernel.lean}．三角形型 Mellin 核，その逆変換，質量 $2\alpha$，および許容核の条件を満たすことの証明．
+PseudoPrimeLeanプロジェクト．三角形型Mellin核と逆変換．
 \else
-PseudoPrimeLean. \texttt{TriangularMellin.lean}; \texttt{TriangularKernelIdentities.lean}; \texttt{TriangularKernel.lean}. Triangular Mellin kernel, its inverse transform, its mass \(2\alpha\), and proof that it satisfies the admissibility conditions.
+PseudoPrimeLean. Triangular Mellin kernel and inverse transform.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/Analysis/TriangularMellin.lean}{\nolinkurl{PseudoPrime/Analysis/TriangularMellin.lean}}
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/TriangularKernelIdentities.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/TriangularKernelIdentities.lean}}
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/LLS/PaperStatements/TriangularKernel.lean}{\nolinkurl{PseudoPrime/LLS/PaperStatements/TriangularKernel.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/Analysis/TriangularMellin.lean}
+
+\bibitem[L13-I]{LLSTriangularIdentities}
+\ifPaperJapanese
+PseudoPrimeLeanプロジェクト．三角形型核の逆変換と質量の恒等式．
+\else
+PseudoPrimeLean. Inverse transform and mass identities for the triangular kernel.
+\fi
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/TriangularKernelIdentities.lean}
+
+\bibitem[L13-K]{LLSTriangularKernel}
+\ifPaperJapanese
+PseudoPrimeLeanプロジェクト．三角形型核の許容条件．
+\else
+PseudoPrimeLean. Admissibility of the triangular kernel.
+\fi
+\par\noindent\MRReferenceFile{PseudoPrime/LLS/PaperStatements/TriangularKernel.lean}
 
 \bibitem[L14]{L14}
 \ifPaperJapanese
@@ -498,7 +534,7 @@ PseudoPrimeLean プロジェクト，\texttt{FejerConvexSums.lean}．Fejér の�
 \else
 PseudoPrimeLean. \texttt{FejerConvexSums.lean}. Fejér's sum-of-squares expansion and lower bound for the reciprocal weight.
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/Arithmetic/FejerConvexSums.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/Arithmetic/FejerConvexSums.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/Arithmetic/FejerConvexSums.lean}
 
 \bibitem[AGPLean]{AGPLean}
 \ifPaperJapanese
@@ -518,20 +554,13 @@ and the proof notes \texttt{AGPInitialBasesUnboundedProof.md}.
 \fi
 
 
-\item[]
-\ifPaperJapanese
-旧版の公開資料の参照日：2026年11月25日．比較課題の更新版は \cite{MRCurrent} を参照。
-\else
-Earlier public materials accessed November 25, 2026. See \cite{MRCurrent} for the updated Comparator challenge.
-\fi
-
 \bibitem[P1]{P1}
 \ifPaperJapanese
 PseudoPrimeLean プロジェクト，\texttt{ChebyshevSqrt1423toMillion.lean}．実数区間 $1423\le x\le10^6$ における無条件の Chebyshev $\psi$ 誤差評価 $|\psi(x)-x|\le(4/5)\sqrt{x}$．
 \else
 PseudoPrimeLean. \texttt{ChebyshevSqrt1423toMillion.lean}. Unconditional Chebyshev bound \(|\psi(x)-x|\le(4/5)\sqrt{x}\) for \(1423\le x\le10^6\).
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt1423toMillion.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt1423toMillion.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt1423toMillion.lean}
 
 \bibitem[P2]{P2}
 \ifPaperJapanese
@@ -539,7 +568,7 @@ PseudoPrimeLean プロジェクト，\texttt{ChebyshevSqrt81Million.lean}．実�
 \else
 PseudoPrimeLean. \texttt{ChebyshevSqrt81Million.lean}. Unconditional Chebyshev bound \(|\psi(x)-x|\le(81/100)\sqrt{x}\) for \(17\le x\le10^6\).
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt81Million.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt81Million.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt81Million.lean}
 
 \bibitem[P3]{P3}
 \ifPaperJapanese
@@ -547,7 +576,7 @@ PseudoPrimeLean プロジェクト，\texttt{ChebyshevSqrt94Million.lean}．実�
 \else
 PseudoPrimeLean. \texttt{ChebyshevSqrt94Million.lean}. Unconditional Chebyshev bound \(|\psi(x)-x|\le(47/50)\sqrt{x}\) for \(11\le x\le10^6\).
 \fi
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt94Million.lean}{\nolinkurl{PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt94Million.lean}}
+\par\noindent\MRReferenceFile{PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt94Million.lean}
 
 \ifPaperJapanese
 \item[] \textbf{数列データ}
@@ -633,34 +662,13 @@ E. Carneiro, M. B. Milinovich, E. Quesada-Herrera and A. P. Ramos,
 arXiv:2404.08380v2, 2025.
 \par\noindent\url{https://arxiv.org/abs/2404.08380v2}
 
-\bibitem[KA]{MRKernelAudit}
-\ifPaperJapanese
-PseudoPrimeWork，\path{20261116_MR/MR_Global_Quarter_Alternative_Methods.md}，
-\else
-PseudoPrimeWork, \path{20261116_MR/MR_Global_Quarter_Alternative_Methods.md},
-\fi
-\ifPaperJapanese
-第141.8節、第454.4–454.10節および収録の \path{Legacy141_Dual_Certificate.py}．
-\else
-Sections 141.8 and 454.4--454.10, and the accompanying \path{Legacy141_Dual_Certificate.py}.
-\fi
-
 \bibitem[AGP-Q]{AGPQuantLean}
 \ifPaperJapanese
 PseudoPrimeLean，有限底集合を通過する Carmichael 数の定量的上界．
 \else
 PseudoPrimeLean. Quantitative upper bounds for Carmichael numbers passing finite sets of bases.
 \fi
-\ifPaperJapanese
-固定版 \texttt{22aeaafc8f8f37df338a972e0380d9269a820cd6}．
-\else
-Fixed revision \texttt{22aeaafc8f8f37df338a972e0380d9269a820cd6}.
-\fi
-\ifPaperJapanese
-\href{https://github.com/mizar/PseudoPrimeLean/blob/22aeaafc8f8f37df338a972e0380d9269a820cd6/PseudoPrime/PrimeTest/MillerRabin/AGP/LeastPassingCarmichael.lean}{\texttt{LeastPassingCarmichael.lean}}．
-\else
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/blob/22aeaafc8f8f37df338a972e0380d9269a820cd6/PseudoPrime/PrimeTest/MillerRabin/AGP/LeastPassingCarmichael.lean}{Least common passing Carmichael number}
-\fi
+\par\noindent\MRReferenceFile{PseudoPrime/PrimeTest/MillerRabin/AGP/LeastPassingCarmichael.lean}
 
 \bibitem[AGP-MR]{AGPMRNext}
 \ifPaperJapanese
@@ -668,10 +676,6 @@ PseudoPrimeLean，有限底に対する条件付き上界と MR 証人の有限�
 \else
 PseudoPrimeLean. Conditional upper bounds for finite base sets and finite-range Miller--Rabin witness bounds.
 \fi
-\ifPaperJapanese
-\href{https://github.com/mizar/PseudoPrimeLean/tree/46a987e35765df9d23db1cdcb0aa0452c7435c8f}{固定版 \texttt{46a987e35765df9d23db1cdcb0aa0452c7435c8f}}．
-\else
-\par\noindent\href{https://github.com/mizar/PseudoPrimeLean/tree/46a987e35765df9d23db1cdcb0aa0452c7435c8f}{Fixed revision \texttt{46a987e35765df9d23db1cdcb0aa0452c7435c8f}}
-\fi
+\par\noindent\MRReferenceRepo
 
 \end{thebibliography}

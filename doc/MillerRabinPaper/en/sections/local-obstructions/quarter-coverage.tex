@@ -2,13 +2,13 @@
 \label{ux56dbux5206ux306eux4e00ux4e0aux754cux306eux6b63ux78baux306aux9069ux7528ux57df}
 \label{proof:main-4}
 
-The public formalization gives the quarter-square estimate of
-Theorem~\ref{thm:F} through \(L=663\) as follows.
+The quarter-square estimate in Theorem~\ref{thm:F} splits by input type.\cite{MRQuarter679}
 
 \begin{proof}
-Passing the range hypothesis to \lean|quarter_witness_to663| gives
-a rejecting prime base within the cutoff, hence an upper bound on the
-least rejecting prime base.\cite{Q663}
+For uniform Korselt triples, \lean|quarter_ukt_witness_to663| covers \(L\le663\).\cite{MRQuarterUniform663}
+The staircase kernel in Section~\ref{proof:main-10} covers \(663<L\le\MRQuarterLimit\).
+For non-uniform inputs, apply the unrestricted \lean|quarter_nonuniform_witness| described below.
+The theorem \lean|quarter_witness_to679082| combines these cases to give a rejecting prime base within the cutoff.
 \end{proof}
 
 In particular, \(q_{\mathrm{MR}}(n)\le L^2/4\) for every type on

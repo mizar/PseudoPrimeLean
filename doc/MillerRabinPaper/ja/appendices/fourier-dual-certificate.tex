@@ -1,0 +1,7 @@
+\section{固定核の係数閾値を与える双対証明書}\label{app:fixed-kernel-dual}
+
+\lean|refinedDualFourierWeight| は \(u=\pi t\) の変数で幅 \(3/100\) の区間を使う。\lean|refinedDualJump| の跳躍値から指数付き余弦和を作り、Fourier変換の絶対値の二乗を評価する。
+
+\lean|refinedDualForest| は \([0,105]\) を105個の単位区間に分け、各区間を二分木で細分する。各末端区間で余弦の4次Taylor多項式を使い、5次の剰余を含めても目標値 \(320717/250000\) に対する二乗の比較に \(1/4000000\) の余裕があることを有理演算で検査する。\lean|refined_dual_band_of_dyadic| が各区間の比較を \([0,\pi/(3/100)]\) にまとめ、余弦和の偶性と周期性を使って全周波数の評価に移す。
+
+\lean|refined_dual_certified_transform| はある \(B<320717/250000\) に対して、すべての実数 \(x\) で \(2\pi|\widehat h(x)|\le B\) を与える。\lean|refined_dual_certified_bound| はこの上界を極値問題へ適用し、式~\eqref{eq:fixed-kernel-leading-threshold}の係数閾値を得る。\cite{MRRefinedDual}

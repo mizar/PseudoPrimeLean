@@ -1,0 +1,276 @@
+\section{LLS の証明における中間評価の破綻・修正と適用範囲}\label{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2}
+
+\subsection{旧版訂正、v3 の修正点、未証明範囲を分ける}\label{ux65e7ux7248ux8a02ux6b63v3-ux306eux4feeux6b63ux70b9ux672aux8a3cux660eux7bc4ux56f2ux3092ux5206ux3051ux308b}
+
+本節では、LLS の番号はすべて arXiv:1309.3595v3 を指す。著者が告知した旧版の補題6.1の訂正は既知の履歴として引用する。一方、以下の補題5.1・6.1の中間評価、核条件、定理1.3の小指数の問題は、v3 の本文と本プロジェクトの公開文書・ソースを照合した事項である。これらを著者が公表した同じ訂正として扱わない。\cite{B3,B3P,L1}
+
+以下では、最終命題と中間評価を区別し、成立しない式の量化条件と、修正後に維持される結論を明示する。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3600}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+箇所
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+問題の内容
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+結論と本稿での扱い
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+旧版の補題6.1 & 著者が誤りと、定理1.2・1.3への影響を告知 & v3 を引用し、旧版の定数を混在させない \\
+v3 補題5.1の証明 & 有限偶数冪尾部を無限和に置換した後の非負性は、\(x=p\) では成立しない & \(p^2\le x\) と \(p\le x<p^2\) を分ける。補題の結論は維持 \\
+v3 補題6.1の証明 & 左側残積分を法・指標に一様に評価すると、導手の対数因子が欠ける & 導手依存性を保持して最終誤差へ吸収。補題の結論は維持 \\
+v3 §3.1、式(3.3)の直後 & 原始化した逆数加重和の置換で、法と導手の差による有限補正が抜ける & 符号付き補正を残し、導手項と合わせて法の項へ吸収 \\
+v3 §6 冒頭と §6.2 & すべての正の引数での狭義正値性と、台の外で0となる三角形型変換が不整合 & 非負性・非零性・積分条件を明示した核クラスを用いる \\
+v3 定理1.3、§6.2 & 簡略化した分母が \(4\le h\le27\) で負になり、その除算から上界を導けない & 直接の経路は \(h\ge28\)。別経路で \(7\le h\le27\) を補う。一般の \(h=4,5,6\) はプロジェクトの公開証明範囲外 \\
+\end{longtable}
+
+公開ソースには \texttt{lls\_\allowbreak{}lemma51\_\allowbreak{}proof}、\texttt{lls\_\allowbreak{}lemma61\_\allowbreak{}proof}、\texttt{lls\_\allowbreak{}proposition61\_\allowbreak{}proof} がある。これに対し、\texttt{lls\_\allowbreak{}theorem13} は全範囲の命題の定義であり、その名前だけで証明済みとは判断しない。公開証明は \texttt{lls\_\allowbreak{}theorem13\_\allowbreak{}of\_\allowbreak{}index\_\allowbreak{}ge\_\allowbreak{}seven\_\allowbreak{}proof} である。\cite{L2,L3}
+
+\subsection{補題5.1：中間下界が負になる具体例}\label{ux88dcux984c5.1ux4e2dux9593ux4e0bux754cux304cux8ca0ux306bux306aux308bux5177ux4f53ux4f8b}
+
+奇素数 \(p\) の寄与を比較する原文の式では、次の括弧内を非負としている。
+
+\begin{equation}
+\frac{1}{p\log p}
+-\frac{1}{x\log x}
+-\sum_{j=1}^{\infty}
+\frac{(2j)^2}{p^{2j}\log(p^{2j})}.
+\end{equation}
+
+ここで \(p=101\)、\(x=p\) とすれば、補題の条件 \(x\ge100\) は満たされるが、最初の二項は相殺し、残る量は厳密に負となる。原文で掛けられる因子も、例えば \(\chi(p)=1\) となる指標では正に取れるため、最後の非負性の主張はこの場合には成立しない。実際の有限和には一次項しかなく、その重みも0であるから、これは補題の結論への反例ではない。\cite{B3P,L1}
+
+修復は、\(p^2\le x\) でのみ偶数冪の無限尾部による評価を使い、\(p\le x<p^2\) では一次項の非負性を直接使うことである。\texttt{prime\_\allowbreak{}odd\_\allowbreak{}head\_\allowbreak{}even\_\allowbreak{}tail\_\allowbreak{}nonneg\_\allowbreak{}of\_\allowbreak{}cutoff} は、有限偶数尾部が非空なら \(p^2\le x\) を導き、空なら一次項だけを扱う。この場合分けによって元の結論を証明する。\cite{L5}
+
+\subsection{補題6.1：残積分の一様評価に導手依存性が必要}\label{ux88dcux984c6.1ux6b8bux7a4dux5206ux306eux4e00ux69d8ux8a55ux4fa1ux306bux5c0eux624bux4f9dux5b58ux6027ux304cux5fc5ux8981}
+
+\textbf{核と積分の記法。} \(K(s)\) は複素変数 \(s\) の関数であり、平滑化に用いる核と呼ぶ。\(\int_{(c)}\) は垂直線 \(\Re s=c\) を下から上へたどる積分を表す。正の実数の複素冪は \(u^{-s}=\exp(-s\log u)\)、\(x^s=\exp(s\log x)\) とする。逆 Mellin 変換は
+
+\[
+\widetilde K(u)=\frac1{2\pi i}\int_{(c)}K(s)u^{-s}\,ds
+=\frac1{2\pi}\int_{\mathbb R}K(c+it)u^{-c-it}\,dt
+\qquad(u>0)
+\]
+
+である。本節の許容核は、ある \(\delta>0\) に対して次を満たすものとする。\(K\) は帯域 \(-1/2-\delta<\Re s\le1/2+\delta\) を含む開集合で、\(s=-1/2\) を除いて正則であり、その点には高々単純極を許す。極から正の距離を保つ部分では \(|K(s)|\le C/(1+|s|^2)\) であり、定数 \(C\) はその距離と核に依存してよい。上の逆変換は \(-1/2<c\le1/2+\delta\) の各線で絶対収束し、その値は \(c\) によらない。さらに \(\widetilde K(u)\) は実数値で、すべての \(u>0\) で非負、少なくとも一点で非零とする。これが公開定義 \texttt{Mellin\allowbreak{}Kernel} の条件である。\cite{L7}
+
+核の質量を
+
+\[
+M_K=\frac1{2\pi}\int_{\mathbb R}|K(it)|\,dt
+\]
+
+と定める。これは虚軸上の核の絶対値積分である。\cite{L7} 以下の \(O_K\) では、固定した核、その帯域幅および積分線への依存を許すが、法・導手・指標への依存は含めない。残積分の左線 \(c_-=-1/2-\delta/2\) は逆変換の線とは区別する。一般には \(s=-1/2\) の極を横切るため、積分線の独立性をこの左線まで無条件には延長できない。
+
+原始非主指標 \(\chi\) の導手を \(f\)、偶奇を \(a=(1-\chi(-1))/2\in\{0,1\}\) とする。\(\Gamma\) を Euler のガンマ関数とし、原文の完備関数を
+
+\[
+\xi_{\mathrm{LLS}}(s,\chi)
+=\left(\frac f\pi\right)^{s/2}\Gamma\left(\frac{s+a}{2}\right)L(s,\chi)
+\]
+
+と書く。固定した許容左線 \(c_-=-1/2-\delta/2\) において、\(x>0\) に対する残積分を
+
+\begin{equation}
+\mathcal R_{f,\chi,K}(x)
+=
+\frac{1}{2\pi i}
+\int_{(c_-)}
+-\frac{\xi_{\mathrm{LLS}}'}{\xi_{\mathrm{LLS}}}
+\left(\frac12+s,\chi\right)K(s)x^s\,ds
+\end{equation}
+
+と置く。式(6.3)の後に記された \(O_K(x^{-1/2-\delta/2})\) を法・指標に一様な評価として読むと、その評価は成立しない。固定した指標について定数への依存を許す評価と、法を動かす一様評価を区別する必要がある。\cite{B3P,L1}
+
+\hypertarget{proof:lls-conductor-normalization}{}本文の\hyperlink{proof:completed-l-normalization}{Mathlibの正規化}と同じ完備関数を
+
+\begin{equation}
+F_\chi(s)=
+\pi^{-(s+a)/2}\Gamma\left(\frac{s+a}{2}\right)L(s,\chi),
+\qquad a=\frac{1-\chi(-1)}2
+\end{equation}
+
+とすると、\(\xi_{\mathrm{LLS}}(s,\chi)=\pi^{a/2}f^{s/2}F_\chi(s)\) である。関数等式から、左線上では
+
+\begin{equation}
+-\frac{\xi_{\mathrm{LLS}}'}{\xi_{\mathrm{LLS}}}
+\left(\frac12+s,\chi\right)
+=
+\frac12\log f+
+\frac{F_{\overline\chi}'}{F_{\overline\chi}}
+\left(\frac12-s\right)
+\end{equation}
+
+となる。右辺第2項は、実部が1より大きい固定線上で、Euler 級数とガンマ因子を使って法・指標に一様に評価できる。しかし第1項の \(\frac12\log f\) は残る。
+
+具体的に \(K(s)=\Gamma(s+1)\)、\(\delta=1/4\)、\(c_-=-5/8\) とする。この核は必要な帯で正則で、逆 Mellin 変換は \(\widetilde K(u)=u e^{-u}>0\) である。核の極を越えずに積分線を移せるので、
+
+\begin{equation}
+\mathcal R_{f,\chi,K}(x)
+=
+\frac{\log f}{2x}e^{-1/x}
++O_K(x^{-5/8}).
+\end{equation}
+
+奇素数法 \(q=f\to\infty\) について原始非主指標を選び、\(x=(\log q)^2\) と置けば、
+
+\begin{equation}
+\sqrt x\,\mathcal R_{q,\chi,K}(x)
+=
+\frac12e^{-1/x}+O_K(x^{-1/8})
+\longrightarrow\frac12.
+\end{equation}
+
+したがって、残積分全体を法に一様な \(O_K(x^{-5/8})\) とすることはできない。これは当該中間評価への解析的な反証であり、小さい素数がすべて部分群に入る数論的配置や、補題6.1の最終結論の反例を構成するものではない。この具体的な反証計算自体は、参照文書でも Lean 未形式化とされている。\cite{L1}
+
+修正後は、固定した左線について
+
+\begin{equation}
+\mathcal R_{f,\chi,K}(x)
+=O_K\bigl((1+\log f)x^{c_-}\bigr)
+=O_K\left(\frac{\log q}{\sqrt x}\right)
+\end{equation}
+
+と評価する。第2の評価では \(2\le f\le q\)、\(x\ge1\) を用いる。\(x\ge2\) なら、これは補題の最終誤差 \(O_K(1+\log q\log x/\sqrt x)\) に吸収できる。公開ソースの \texttt{exists\_\allowbreak{}left\allowbreak{}Completed\_\allowbreak{}log\_\allowbreak{}rpow} と \texttt{exists\_\allowbreak{}left\allowbreak{}Completed\_\allowbreak{}log\_\allowbreak{}sqrt} は、mathlib の完備関数を用い、導手の対数を保持する対応評価を証明している。正規化を原文へ戻す際にも、その定数項を保持する。\cite{L4}
+
+\subsection{定理1.3：除算前の正値性と回復できる指数範囲}\label{ux5b9aux74061.3ux9664ux7b97ux524dux306eux6b63ux5024ux6027ux3068ux56deux5fa9ux3067ux304dux308bux6307ux6570ux7bc4ux56f2}
+
+\(G_q=(\mathbb Z/q\mathbb Z)^\times\)、\(H<G_q\) とし、\(h=[G_q:H]\) を部分群の指数とする。\textbf{この \(h\) は合成数の素因子数 \(\Omega(n)\) とも、補正関数 \(h_{\mathrm{end}}\) とも別の量である。} \(\widehat{G_q}\) を \(G_q\) から \(\mathbb C^\times\) への群準同型全体の群とし、\(H\) 上で自明な指標の集合を
+
+\[
+H^\perp=\{\chi\in\widehat{G_q}:\chi(u)=1\text{ for every }u\in H\}
+\]
+
+と書く。これを消去指標群と呼び、\(|H^\perp|=h\) である。主指標を \(\chi_0\)、\(\chi\) の導手を \(f_\chi=\operatorname{cond}(\chi)\) とすると、導手対数和は
+
+\[
+S_H=\sum_{\chi\in H^\perp\setminus\{\chi_0\}}\log f_\chi
+\]
+
+である。\(f_\chi\mid q\) なので常に \(S_H\le(h-1)\log q\) となる。「導手和の節約」は、追加の算術条件によって、ある固定した \(r<1\) に対する \(S_H\le r(h-1)\log q\) を得ることを指す。\cite{L1,L2} 定理1.3の係数を
+
+\begin{equation}
+C_h(\varepsilon)=
+\left(\frac14+\varepsilon\right)
+\left(1-\frac1h\right)^2
+\left(\frac{\log(2h)}{\log(2h)-4}\right)^2
+\end{equation}
+
+と書く。命題は固定した \(h\) と任意の \(\varepsilon>0\) に対し、十分大きい法で最小の部分群外素数が \(C_h(\varepsilon)(\log q)^2\) より小さい、という形である。閾値は \(h,\varepsilon\) に依存してよい。同じ指数の法・部分群には一様だが、\(h\) を法とともに増大させたときの一様性まで主張しない。\cite{L2}
+
+ここで \(X>0\) は、\(p\nmid q\) を満たすすべての素数 \(p\le X\) が \(H\) に入ると仮定する範囲の上端、\(\lambda>0\) は平滑化の尺度を調節する固定パラメータである。\(\alpha>0\) に対する三角形型核は
+
+\[
+K_\alpha(s)=\left(\frac{e^{\alpha s}-e^{-\alpha s}}s\right)^2\quad(s\ne0),
+\qquad K_\alpha(0)=4\alpha^2
+\]
+
+であり、原点の値は連続延長による。この核の逆変換と質量は
+
+\[
+\widetilde K_\alpha(u)=\max\{0,2\alpha-|\log u|\},
+\qquad M_{K_\alpha}=2\alpha
+\]
+
+である。\cite{LLSTriangularMellin,LLSTriangularIdentities,LLSTriangularKernel} 原文 §6.2 のこの核と \(\lambda=1\) による比較では、
+
+\begin{equation}
+\label{eq:lls-triangular-kernel}
+D_h(\alpha)\sqrt X
+\le(1+o(1))\,2\alpha(h-1)\log q,
+\quad
+D_h(\alpha)=h(4\alpha-4+4e^{-\alpha})
+-4(e^{\alpha/2}-e^{-\alpha/2})^2
+\end{equation}
+
+を得る。\(\alpha=\log(2h)/2\) を代入した後、表示された最終係数を導く簡略下界は
+
+\begin{equation}
+B_h=2h(\log(2h)-4)
+\end{equation}
+
+である。\(B_h\) で割って \(\sqrt X\) の上界を得るには \(B_h>0\) が必要で、整数指数では \(h\ge28\) に相当する。\(4\le h\le27\) では \(B_h<0\) であり、負の下界で置換した不等式を除算・二乗しても上界は導けない。これは実際の \(D_h(\alpha)\) が非正だという主張ではない。例えば \(h=4\) では、実際の係数は \(D_4\approx1.56446>0\) だが、簡略下界は \(B_4\approx-15.36447\) となる。\cite{B3P,L1,L8}
+
+\(7\le h\le27\) は別の経路で補える。この範囲で \(21/8<\log(2h)<4\) を使うと、
+
+\begin{equation}
+\label{eq:lls-index-coefficient}
+C_h(0)>
+\frac14\left(\frac67\right)^2
+\left(\frac{21}{11}\right)^2
+=\frac{81}{121}
+>\frac{33}{50}.
+\end{equation}
+
+従って、定理1.2の係数 \(33/50\) に十分小さい誤差を加えて定理1.3の結論へ移せる。公開証明は、この経路と \(h\ge28\) の三角形型核の経路を合わせている。\cite{L3,L8}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.3300}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.6700}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+範囲
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+公開証明の状態
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(h\ge28\) & 分母の正値性を示した三角形型核の証明 \\
+\(7\le h\le27\) & 定理1.2と式\eqref{eq:lls-index-coefficient}の係数比較による別証明 \\
+\(h=4,5,6\)、一般の法・部分群 & 全範囲の公開証明はない \\
+\(h=4,5,6\)、追加条件を満たす族 & 奇素数の真の冪の法、導手和の節約などの部分定理がある \\
+\end{longtable}
+
+例えば、\(S_H\le(h-1)\log q/2\) の下での部分定理がある。さらに公開されている別の部分定理では、\(S_H\le r(h-1)\log q\) の比率を、\(h=4,5,6\) に対してそれぞれ \(r=51/100,5/7,23/25\) まで緩めた結果がある。いずれも十分大きい法に対する結果で、数値的な有限入口や、すべての法・部分群を覆う主張ではない。\cite{L1}
+
+\textbf{共通核による方法自体の障害。} 付録 F.3で定義した許容核 \(K\) とその質量 \(M_K\) を用いて、
+
+\begin{equation}
+\label{eq:lls-common-kernel-bound}
+\begin{aligned}
+D_h(K,\lambda)&=
+h\int_0^\lambda \widetilde K(u)\frac{du}{\sqrt u}
+-\Re K(1/2),\\
+c_h(K,\lambda)&=
+\lambda\left(\frac{(h-1)M_K}{D_h(K,\lambda)}\right)^2
+\end{aligned}
+\end{equation}
+
+と置く。式\eqref{eq:lls-triangular-kernel}の \(D_h(\alpha)\) は \(D_h(K_\alpha,1)\) である。「共通核」とは、消去指標群の非主指標すべてに同じ \(K\) を適用することをいう。各指標の明示公式に現れる零点和を絶対値で評価し、その主要項を共通の \(M_K\log q\) で抑えると、任意の固定した \(\varepsilon>0\) に対して、十分大きい \(q\) で
+
+\[
+D_h(K,\lambda)\sqrt X
+\le(1+\varepsilon)\sqrt\lambda\,(h-1)M_K\log q
+\]
+
+を得る。閾値は \(K,h,\lambda,\varepsilon\) に依存してよいが、同じ条件を満たす \(H\) と正の \(X\) には一様である。\cite{L2,L3} \(D_h(K,\lambda)>0\) のとき、この式を除算・二乗した \(X/(\log q)^2\) の主要係数が \(c_h(K,\lambda)\) である。
+
+公開定理 \texttt{ambient\allowbreak{}Method\allowbreak{}Coefficient\_\allowbreak{}ge} と \texttt{no\_\allowbreak{}small\_\allowbreak{}index\_\allowbreak{}mellin\_\allowbreak{}certificate} は、\(4\le h\le6\)、\(\lambda>0\)、\(D_h(K,\lambda)>0\) の下で
+
+\begin{equation}
+c_h(K,\lambda)\ge\frac{60}{121}
+>C_h(1/200)
+\end{equation}
+
+を示す。これは候補核の数値探索が失敗したという記録ではなく、付録 F.3の条件を満たす許容核全体に対する解析的な制限である。\cite{L9}
+
+この結果の対象は式\eqref{eq:lls-common-kernel-bound}の方法である。指標ごとの導手を保持する方法、法の縮約、別の比較方法まで排除するものではない。また、定理1.3の数論的結論の反例でもない。\(C_4(0)\approx0.16485454<1/4\) という値は原論文 §6.1 の方法の限界とも整合しないが、そこから「最小の部分群外素数が実際にこの上界を超える」と結論することはできない。\cite{L1,L9}
+
+\subsection{三角形型核の正値性条件}\label{ux6838ux6761ux4ef6ux3068ux539fux59cbux5316ux306eux6709ux9650ux88dcux6b63}
+
+原文 §6 冒頭では逆 Mellin 変換の狭義正値性をすべての正の引数に要求するが、式\eqref{eq:lls-triangular-kernel}で用いた三角形型核 \(K_\alpha\) の逆変換
+
+\begin{equation}
+\widetilde K_\alpha(u)=\max(0,\,2\alpha-|\log u|)
+\end{equation}
+
+は台の外で0となる。付録 F.3で定義した \texttt{Mellin\allowbreak{}Kernel} の条件は、実数値で非負、少なくとも一点で非零、という条件を使い、可積分性と許容された積分線の間での独立性も明示している。尾部を捨てる箇所には非負性で足り、質量の正値性には非零条件を使う。原文の条件を字句どおりに写した形式化とは区別して説明する。\cite{L1,L7}
+
+原始化の際に残る有限補正と導手項への吸収は、付録~\ref{app:primitive-reciprocal-correction}で示す。 定理1.1の証明では、この評価を\hyperlink{proof:lls-part1-reciprocal-absorption}{零点質量の上界}に用いる。

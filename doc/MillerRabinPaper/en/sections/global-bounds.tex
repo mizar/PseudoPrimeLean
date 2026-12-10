@@ -25,7 +25,7 @@ For \(L\le\MRQuarterLimit\), apply \lean|quarter_witness_to679082|. For a
 nonexceptional input, apply \lean|quarter_nonuniform_witness|. Both give
 a rejecting prime base up to \(\max\{2,L^2/4\}\).
 For the remaining uniform Korselt triples with \(L>\MRQuarterLimit\), use
-the all-range bound of Theorem~\ref{thm:G}.\cite{MRCurrent}
+the all-range bound of Theorem~\ref{thm:G}.\cite{MRQuarter679,MRGlobalSpline}
 \end{proof}
 
 \subsection{The library's global refined spline bound}
@@ -34,12 +34,12 @@ the all-range bound of Theorem~\ref{thm:G}.\cite{MRCurrent}
 Under GRH, \lean|refined_global_witness| gives a rejecting prime base
 \(p<dL^2\), where \(d=\MRQuadraticCoefficient\), for odd composites
 with \(L\ge8\). The corresponding primality equivalence with cutoff
-\(dL^2\) is \lean|refined_global_prime_criterion|.\cite{MRCurrent}
+\(dL^2\) is \lean|refined_global_prime_criterion|.\cite{MRGlobalSpline}
 
 For \(L\le\MRLowLimit\), the witness is at most
 \(\max\{2,\MRLowCoefficient L^2\}\) by \lean|witness_2699999999_to245354|.
 For \(L\ge\MRTailLimit\), the strict coefficient is
-\(\MRTailCoefficient\) by \lean|refined_tail_witness_strict|.
+\(\MRTailCoefficient\) by \lean|refined_tail_witness_strict|.\cite{MRFixedTail}
 In the intervening range the
 non-UKT case uses the quarter-square bound. For the UKT case, put
 \(X=dL^2\) and \(S=\log X\). Assume that all prime bases through \(X\)
@@ -48,7 +48,7 @@ with a switch at \(S=28.251\).
 The lower bounds come from \lean|refined_prime_lower_log23| and
 \lean|refined_prime_lower_log28|, respectively. The upper bounds use
 Fourier decay of the correlation kernel and a lower bound on its pole
-term. The upper branch also uses a gamma-term estimate.\cite{MRCurrent}
+term. The upper branch also uses a gamma-term estimate.\cite{MRGlobalSpline}
 
 \paragraph{Scalar inequality for the middle-range contradiction}
 \label{sec:mr-spline-scalar}
@@ -59,7 +59,17 @@ The sample sum and clipping correction in
 \[
 J>1.2828550359318288975508\,N.
 \]
-Let \(P\) denote \lean|refinedMidPrimeSum|. Write \(E_{\mathrm{env}}(S)\)
+Write \(p,q,r\) for the three prime factors and \(T(m)\) for the average
+of the pairwise Jacobi characters \(\chi_{pq},\chi_{pr},\chi_{qr}\).
+For \(\delta=155/10^8\), define the translated kernel and signed sum by
+\[
+F_\delta(u)=\int_{\mathbb R}w(v)w(u-\delta-v)\,dv,\qquad
+P=\sum_{1\le m\le \lfloor e^{S+13/2-\delta}\rfloor}
+     \frac{\Lambda(m)}{\sqrt m}\,T(m)F_\delta(S-\log m).
+\]
+At unramified primes in the all-passing range this normalization gives
+\(T(m)=1\). The sum \(P\) is \lean|refinedMidPrimeSum|.
+Write \(E_{\mathrm{env}}(S)\)
 and \(E_{\mathrm{sgn}}(S)\) for the Lean errors
 \lean|refinedMidEnvelopeError| and \lean|refinedMidSignedError|, respectively.
 The code uses the corrected value \(P'=P+E_{\mathrm{env}}(S)+0.5\) for
@@ -78,15 +88,20 @@ E(S)e^{-S/2}
 <N\left(1.28285503593182889755-\frac{2}{3\sqrt d}\right)
 \le J-\frac{2N}{3\sqrt d}.
 \]
+For \(S\ge23\), \lean|refined_mid_scalar_lt| bounds the left-hand side
+by \(4.722681\cdot10^{-12}\). Substituting the rational lower bound
+\(\sqrt d\ge0.51967420167904621509092024155\) in the expression with
+the norm gives a lower bound strictly above \(4.7299332802179\cdot10^{-12}\).
+The gap exceeds \(7.25228\cdot10^{-15}\).
 The contradiction supplies the rejecting prime base in
-\lean|refined_global_middle_witness|.\cite{MRCurrent}
+\lean|refined_global_middle_witness|.\cite{MRGlobalSpline}
 
 For \(L<8\), the small-input estimate of
 Section~\ref{proof:main-10} and \(d>1/4\) give
 \(q_{\mathrm{MR}}(n)\le B_d(L)\). Thus \(B_d\) applies on the whole
 range. On the finite range \(8\le L\le\MRRefinedFiniteLimit\),
 \lean|refined_finite_2700612758898| gives the smaller strict
-coefficient \(\MRRefinedFiniteCoefficient\).\cite{MRCurrent}
+coefficient \(\MRRefinedFiniteCoefficient\).\cite{MRFiniteEndpoints}
 
 \paragraph{Pole lower bound common to the middle and high ranges}
 \label{sec:mr-spline-pole}
@@ -111,16 +126,21 @@ one to obtain
 \]
 The declaration \lean|refined_correlation_pole_certified| supplies this
 comparison to the upper bound on the middle-range signed prime sum and
-to the large-input witness theorem.\cite{MRCurrent}
+to the large-input witness theorem.\cite{MRFixedTail}
 
 \paragraph{Finite range for the coefficient \(0.27\)}
 Under GRH, for \(L\le\MRLowLimit\) the witness bound with coefficient
 \(\MRLowCoefficient\) also gives the criterion with coefficient \(0.27\).
-For UKT inputs with \(\MRLowLimit\le L\le\MRConditionalFiniteLimit\),
-\lean|witness_027_to300000_of_signed_sums| gives the join from two
-additional inputs. At \(X=0.27L^2\), it assumes the one-sided estimate
-\(\psi(X)\ge X-1.17\sqrt X\), and it assumes the upper and lower bounds
-on the signed prime sum under the all-passing hypothesis.\cite{MRCurrent}
+For the remaining interval \(\MRLowLimit\le L\le\MRConditionalFiniteLimit\),
+\lean|refined_prime_027_of_psi| in the working tree uses the one-sided
+estimate \(\psi(X)\ge X-4\sqrt X\) at \(X=0.27L^2\).
+It compares the signed prime sum by splitting the correlation overlap
+into four intervals, then joins the low-range witness bound.
+\lean|refined_strict_witness_027_of_psi| gives the strict bound for
+\(8\le L\le\MRConditionalFiniteLimit\) under the same assumption.
+Both results were checked separately by supplying a previously verified
+finite certificate for the one-sided estimate. The library exposes
+the results with the one-sided estimate as a hypothesis.
 
 \subsection{Passing from witnesses to primality}
 \label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}
@@ -201,14 +221,14 @@ passing at all prime bases up to \(\max\{2,L^2/4\}\) is equivalent
 to primality. The declaration
 \lean|prime_millerRabin_025_L679082_criterion| gives this equivalence.
 Its Comparator statement appears in Appendix~\ref{app:mr-quarter-679082}.
-\cite{MRCurrent}
+\cite{MRQuarter679,R13}
 
 The solution applies the forward direction of \lean|zeros_on_line_iff_grh|,
 corresponding to \(\mathcal S\Rightarrow\mathcal G\) in
 Section~\ref{sec:grh-equivalences}, then invokes the library theorem of
 the same name. Expanding the Comparator's
 \lean|IsStrongMillerRabinProbablePrime| and the library's
-\lean|StrongMillerRabinPass| yields the same predicate.\cite{G3,MRCurrent}
+\lean|StrongMillerRabinPass| yields the same predicate.\cite{G3,R13}
 
 \paragraph{Finite classification for odd inputs below 3000}
 \hypertarget{proof:small-mr-finite-classification}{}
@@ -241,7 +261,7 @@ If a composite passed all the bases up to the cutoff,
 within it. The theorem \lean|quarter_witness_of_ukt| dispatches UKT
 inputs to \lean|quarter_ukt_witness_to679082| and the remaining inputs
 to \lean|quarter_nonuniform_witness|. The latter theorem covers the
-whole range, including the following small-input branch.\cite{MRCurrent}
+whole range, including the following small-input branch.\cite{MRQuarter679,R5}
 
 \hypertarget{proof:quarter-small-inputs}{}
 For \(L\le8\), \lean|lt_3000_of_log_le_eight| applies the
@@ -259,7 +279,7 @@ For \(L>8\), the
 \hyperlink{proof:quarter-nonuniform-dispatch}{nonexceptional branch}
 uses \lean|quarter_nonuniform_log8|. Uniform inputs up to \(L=663\) use
 \lean|quarter_ukt_witness_to663|, whose interval partition is in
-Section~\ref{sec:quarter-uniform-intervals}.\cite{Q663,MRCurrent}
+Section~\ref{sec:quarter-uniform-intervals}.\cite{MRQuarterUniform663,R5}
 
 \paragraph{Uniform triples with \texorpdfstring{\(663<L\le\MRQuarterLimit\)}{663 < L <= 679.082}}
 With \(y=L/2\), we have \(331.5<y\le339.541\).
@@ -278,14 +298,14 @@ with \(4\cdot339.541+643.5854733039\). Between consecutive primes the
 sum is constant, and \(4y+643.5854733039\) increases. The crossing
 checks and the right endpoint therefore cover the entire real
 interval. The explicit-formula comparison then gives a rejecting prime
-base \(p<L^2/4\).\cite{MRCurrent}
+base \(p<L^2/4\).\cite{MRQuarter679}
 
 For prime inputs, use \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) and
 \lean|prime_pass_of_log_sq|. The lemma uses the same two branches as the
 \hyperlink{proof:mr-prime-direction}{prime direction of the global criterion}.
 For all types with \(8\le L\le\MRQuarterLimit\),
 \lean|quarter_stair_witness_679082| uses the transcendence of \(L^2/4\)
-to make the witness bound strict.\cite{MRCurrent}
+to make the witness bound strict.\cite{MRQuarter679}
 
 \subsection{Upper bounds for the cumulative maximum}
 \label{ux7d2fux7a4dux6700ux5927ux5024ux3068ux5207ux66ffux70b9ux4ee5ux524dux306eux5165ux529b}
@@ -330,3 +350,15 @@ Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}\qquad(N\ge9).
 \]
 Appendix~\ref{proof:main-12} gives the baseline from the finite
 classification and the cumulative values for small inputs.
+
+\paragraph{Using the smaller coefficient in the tail}
+Let \(B(L)\) be the existing cumulative bound, and use the pointwise
+quadratic coefficient \(a_\infty=\MRTailCoefficient\) from \(T=\MRTailLimit\) onward.
+For \(L=\log N\ge T\), the bound \(B(T)\) covers inputs with \(\log n<T\).
+For \(T\le\log n\le L\), use \(a_\infty(\log n)^2\le a_\infty L^2\). Thus
+\[
+ Q_{\mathrm{MR}}(N)\le \min\{B(L),\max\{B(T),a_\infty L^2\}\}.
+\]
+Lean expresses this step as \lean|quadraticHistoryStep|. For real \(N\ge0\),
+the conditions \(n\le N\) and \(n\le\lfloor N\rfloor\) are equivalent for integer \(n\),
+so \(Q_{\mathrm{MR}}(N)\) equals Lean's \lean|cumulativeLeastPrime| evaluated at \(\lfloor N\rfloor\).

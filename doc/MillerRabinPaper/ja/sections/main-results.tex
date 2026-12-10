@@ -1,0 +1,195 @@
+\section{主結果と証明の概要}\label{ux4e3bux7d50ux679c}
+
+
+\subsection{主要な証人上界}\label{sec:mr-main-bounds}
+
+三つの上界で用いる関数を定める。\(L\ge0\) に対して
+
+\[
+\begin{aligned}
+c&=(\MRGaussianCoefficient{}),&
+a&=(\MRGaussianAmplitude{}),&
+b&=\MRGaussianScale{},\\
+G(L)&=cL^2-aL\exp\!\left(-\left(\frac{L}{b}\right)^2\right),\\
+F(L)&=\max\left\{2,\frac14L^2,G(L)\right\}
+\end{aligned}
+\]
+
+と置く。改良スプラインによる二次係数を \(d=\MRQuadraticCoefficient{}<c\) とし、\(B_a(L)=\max\{2,aL^2\}\) と書く。
+
+\[
+B_{1/4}(L)=\max\left\{2,\frac14L^2\right\},
+\qquad
+B_{d}(L)=\max\left\{2,d L^2\right\},\qquad B_c(L)=\max\left\{2,cL^2\right\}.
+\]
+
+
+
+\begin{mainwitnesstheorem}[最小素数底証人の上界]\label{thm:mr-main-witness}
+Dirichlet \(L\) 関数に対する GRH を仮定する。奇合成数 \(n>1\) と \(L=\log n\) に対して
+\[
+q_{\mathrm{MR}}(n)\le\min\{F(L),B_d(L)\}
+\]
+が成り立つ。さらに
+\[
+L\le\MRQuarterLimit{}\ \text{または}\ \neg\operatorname{UniformKorseltTriple}(n)
+\quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le B_{1/4}(L)
+\]
+である。
+\end{mainwitnesstheorem}
+
+四分の一上界は、\(L\le\MRQuarterLimit{}\) では定理~\ref{thm:F}、非例外型では全域の証人定理に従う。定理~\ref{thm:C}は後者の \(L\ge8\) の評価を与える。
+残る一様型を第~\ref{sec:gaussian-target}節で扱い、全域の上界を第~\ref{proof:main-11}節で得る。
+二次上限を得るライブラリの証明は第~\ref{sec:mr-spline-global}節で扱う。証人上界から素数判定同値を導く（系~\ref{thm:I}・\ref{thm:J}）。
+累積最大値への適用は系~\ref{thm:mr-cumulative}に示す。
+
+\subsection{非例外型の四分の一評価}\label{ux975eux4f8bux5916ux578bux306eux56dbux5206ux306eux4e00ux8a55ux4fa1}
+
+\setcounter{maintheorem}{2}
+\begin{maintheorem}\label{thm:C}
+
+GRH を仮定する。\(n>1\) を奇合成数とし、\(L\ge8\) および \(\neg\operatorname{UniformKorseltTriple}(n)\) を満たすとき、次の上界が成り立つ。
+
+\begin{equation}
+q_{\mathrm{MR}}(n)\le \frac14L^2
+\end{equation}
+
+\end{maintheorem}
+
+\noindent\textbf{証明の参照先。} 非例外型の分岐と四分の一上界の適用域は第~\ref{proof:main-4}節で説明する。
+
+これは公開ソース \texttt{Quarter\allowbreak{}Nonuniform\allowbreak{}Log8.\allowbreak{}lean} の定理である。\cite{R5}
+
+これにより、\(\Omega=2\)、非平方自由 \(\Omega=3\)、非例外の平方自由 \(\Omega=3\)、\(\Omega\ge4\) を一つの系にまとめられる。
+
+\subsection{一様 Korselt 三素数積での評価}
+
+一様 Korselt 三素数積では、定理Fにより \(L\le\MRQuarterLimit{}\) で \(q_{\mathrm{MR}}(n)\le L^2/4\) が成り立つ。相異なる三つの奇素数の積なので \(n\ge105\) となり、最大値付き上界から2を除ける。\(L>\MRQuarterLimit{}\) では定理Gから \(q_{\mathrm{MR}}(n)\le d L^2\) を得る。
+
+\noindent\textbf{証明の参照先。} 一様型の通過条件と対指標への帰着は第~\ref{proof:main-14}節以降、対数\MRQuarterLimit{}までの区間接続は第~\ref{proof:main-10}節で説明する。
+
+\subsection{証人上界の接続と素数判定}\label{ux578bux3068ux533aux9593ux3092ux5408ux308fux305bux305fux65e2ux77e5ux306eux4e0aux754c}
+
+まず全型に共通する有限範囲と全域の上界を示す。次いで、定理~\ref{thm:C}の型別上界と合わせて、各入力に使える係数をまとめる。
+
+\setcounter{maintheorem}{5}
+\begin{maintheorem}\label{thm:F}
+
+GRH を仮定する。\(n>1\) が奇合成数で \(L\le\MRQuarterLimit{}\) ならば
+
+\begin{equation}
+q_{\mathrm{MR}}(n)\le\max\left\{2,\frac14L^2\right\}.
+\end{equation}
+
+\end{maintheorem}
+
+\noindent\textbf{証明の参照先。} 対数\MRQuarterLimit{}までの区間接続は第~\ref{proof:main-10}節で説明する。
+
+この定理には \(L\ge8\) という下端条件はない。現行の証人定理は \lean|quarter_witness_to679082| である。\cite{MRQuarter679}
+
+
+\setcounter{maintheorem}{6}
+\begin{maintheorem}\label{thm:G}
+
+GRH を仮定する。任意の奇合成数 \(n>1\) に対して
+
+\begin{equation}
+q_{\mathrm{MR}}(n)\le\max\left\{2,\MRQuadraticCoefficient{}L^2\right\}.
+\end{equation}
+
+\end{maintheorem}
+
+\noindent\textbf{証明の参照先。} 全域上界を得る解析入力と区間接続は第~\ref{proof:main-11}節に示す。
+
+\lean|refined_global_witness| と小入力の四分の一上界を接続する。公開解答との対応は第~\ref{sec:formalization}節に示す。
+
+
+\setcounter{maintheorem}{7}
+\begin{maincorollary}\label{thm:H}
+
+\begin{equation}
+c_{\mathrm{known}}(n)=
+\begin{cases}
+1/4,& L\le\MRQuarterLimit{}\text{ または }\neg\operatorname{UniformKorseltTriple}(n),\\
+d,& L>\MRQuarterLimit{}\text{ かつ }\operatorname{UniformKorseltTriple}(n)
+\end{cases}
+\end{equation}
+
+とおく。GRH の下で、すべての奇合成数について
+
+\begin{equation}
+q_{\mathrm{MR}}(n)\le\max\{2,c_{\mathrm{known}}(n)L^2\}.
+\end{equation}
+
+\end{maincorollary}
+
+\noindent\textbf{証明の参照先。} 本系の証明は第~\ref{proof:combined-bounds}節に示す。有限区間と高域をさらに接続する方法は付録~\ref{proof:main-12}で扱う。
+
+
+
+一様 Korselt 三素数積は相異なる三つの奇素数の積なので \(n\ge3\cdot5\cdot7=105\)、従って \(L>4\) である。この型では最大値の2を除いて
+
+\begin{equation}
+q_{\mathrm{MR}}(n)\le
+\begin{cases}
+L^2/4,&L\le\MRQuarterLimit{},\\
+d L^2,&L>\MRQuarterLimit{}
+\end{cases}
+\end{equation}
+
+と書ける。全型の全域四分の一評価に残る対象は、一様 Korselt 三素数積の \(L>\MRQuarterLimit{}\) である。
+
+低域の有限分類と定理~\ref{thm:F}・\ref{thm:G}を用いた点ごとの上界は付録~\ref{proof:main-12}、累積上界は第~\ref{proof:cumulative-bound}節に示す。
+
+\subsubsection{素数底を用いた決定的判定}\label{ux7d20ux6570ux5e95ux3092ux7528ux3044ux305fux6c7aux5b9aux7684ux5224ux5b9a}
+
+定理~\ref{thm:G} の全域上界を検査底の上限に使うと、次の判定同値が得られる。
+
+\setcounter{maintheorem}{8}
+\begin{maincorollary}\label{thm:I}
+
+GRH を仮定し、\(n>1\) を奇数とする。このとき
+
+\begin{equation}
+\label{eq:quadratic-mr-criterion}
+\left(\forall\text{ 素数 }p\le\max\left\{2,\MRQuadraticCoefficient{}(\log n)^2\right\},\
+\operatorname{Pass}(n,p)\right)
+\quad\Longleftrightarrow\quad n\text{ は素数}.
+\end{equation}
+
+\end{maincorollary}
+
+\noindent\textbf{証明の参照先。} 判定同値の両方向は第~\ref{proof:main-13}節、対数\MRQuarterLimit{}までの強化は第~\ref{proof:main-10}節の\hyperlink{proof:quarter-criterion-composite}{証人定理から素数性を導く箇所}で説明する。
+
+\(L\le\MRQuarterLimit{}\) では係数 \(\MRQuadraticCoefficient{}\) を \(1/4\) に置き換えられる。合成数方向は上界内の素数証人の存在から従う。素数方向では検査底が \(n\) より小さいことを確認して Fermat の小定理を用いる。因数分解は上界の証明に用いるものであり、全域判定 \eqref{eq:quadratic-mr-criterion} の実行時に因数分解を要求するわけではない。
+
+\setcounter{maintheorem}{9}
+\paragraph{四分の一判定を適用できるビット長}
+奇数 \(n>1\) が \(k\le979\) ビットなら、\(n<2^k\) なので
+\[
+ L<k\log 2\le979\frac{6931471808}{10^{10}}=678.5910900032<\MRQuarterLimit{}.
+\]
+従って GRH の下で、979ビット以下の奇数には四分の一上限
+\(\max\{2,L^2/4\}\) による素数判定を適用できる。980ビットでも、
+入力が \(\log n\le\MRQuarterLimit{}\) を満たせば同じ判定を使える。
+
+\begin{maincorollary}\label{thm:J}
+GRH を仮定し、\(n>1\) を奇数とする。\(L=\log n\) とし、検査上限を第~\ref{sec:mr-main-bounds}節の \(F(L)\) とする。この上限以下の全素数底を強 Miller--Rabin テストで通過することと、\(n\) が素数であることは同値である。
+\end{maincorollary}
+
+\noindent\textbf{証明の参照先。} 判定同値の両方向は第~\ref{proof:main-13}節、\(\log n\le42410\) までの版は\hyperlink{proof:gaussian-criterion-to42410}{有限域の判定}に示す。現行の宣言は付録~\ref{app:mr-comparator}に掲載する。
+
+公開解答では \lean|prime_millerRabin_027007_gaussian_criterion| に対応する。\cite{R13} 一様型に対する追加の証人上界は\hyperlink{proof:gaussian-uniform-ranges}{Gaussian 補正形の区間接続}で説明する。奇合成数には \(F(L)\) 以下の棄却素数底が存在する。
+
+\begin{maincorollary}[累積最大値の上界]\label{thm:mr-cumulative}
+GRH の下で、任意の実数 \(N\ge9\) に対して
+\[
+Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}
+\]
+が成り立つ。
+\end{maincorollary}
+
+主定理の点ごとの上界と \(F\)、\(B_d\) の非減少性から従う
+（第~\ref{proof:cumulative-bound}節）。
+追加の型別評価と有限区間での係数改善は付録~\ref{app:additional-coefficients}にまとめる。
+\PaperInput{sections/interval-proofs}

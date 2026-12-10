@@ -143,7 +143,7 @@ After setting \(\alpha=\log(2h)/2\), the simplified lower bound used to obtain t
 \begin{equation}
  B_h=2h(\log(2h)-4).
 \end{equation}
-Dividing by \(B_h\) to bound \(\sqrt X\) above requires \(B_h>0\), which for integer indices means \(h\ge28\). For \(4\le h\le27\) the lower bound is negative, so using it and then dividing and squaring cannot yield the upper bound. The actual \(D_h(\alpha)\) can still be positive. For example at \(h=4\) it is \(D_4\approx1.56446>0\), while \(B_4\approx-15.36447\). \cite{L13,B3P,L1,L8}
+Dividing by \(B_h\) to bound \(\sqrt X\) above requires \(B_h>0\), which for integer indices means \(h\ge28\). For \(4\le h\le27\) the lower bound is negative, so using it and then dividing and squaring cannot yield the upper bound. The actual \(D_h(\alpha)\) can still be positive. For example at \(h=4\) it is \(D_4\approx1.56446>0\), while \(B_4\approx-15.36447\). \cite{LLSTriangularMellin,LLSTriangularIdentities,LLSTriangularKernel,B3P,L1,L8}
 
 For \(7\le h\le27\) another route works. The inequalities \(21/8<\log(2h)<4\) give
 \begin{equation}
@@ -156,7 +156,7 @@ Adding a sufficiently small error to \(33/50\) in Theorem 1.2 therefore gives th
 
 \begin{longtable}{@{}p{.31\linewidth}p{.61\linewidth}@{}}
 \toprule
-Range & Public proof at the fixed revision\\
+Range & Public Lean proof\\
 \midrule
 \endhead
 \(h\ge28\) & Triangular-kernel proof with positivity of the denominator established\\

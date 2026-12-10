@@ -24,9 +24,10 @@ margin (Section~\ref{sec:k186-sharp-abel}).
 
 The Comparator's global quadratic coefficient
 \(d=\MRQuadraticCoefficient\) follows by joining the library's refined
-spline estimate to the quarter-square bound for small inputs. The
-coefficient \(0.27\) holds through \(L=\MRLowLimit\). Extending it further
-for uniform Korselt triples requires additional analysis
+spline estimate to the quarter-square bound for small inputs. For the
+coefficient \(0.27\), we checked the criterion through
+\(L=\MRConditionalFiniteLimit\) separately, supplying the one-sided
+Chebyshev estimate at the cutoff from a finite certificate
 (Section~\ref{sec:mr-spline-global}). In the current K186 comparison, the
 difference between the lower bound for the leading forward-sum term and
 the upper bound from the pair characters has a negative linear

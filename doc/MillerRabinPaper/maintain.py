@@ -83,12 +83,28 @@ def generated_files():
     return generated
 
 
-def source_files(path, seen):
+def source_files(edition, path, seen):
     if path in seen:
         return
     seen.add(path)
-    for name in re.findall(r"\\input\{((?:sections|appendices)/[^}]+)\}", read(path)):
-        source_files(ROOT / (name if name.endswith(".tex") else name + ".tex"), seen)
+    for name in re.findall(r"\\PaperInput\{((?:sections|appendices)/[^}]+)\}", read(path)):
+        source = name if name.endswith(".tex") else name + ".tex"
+        source_files(edition, ROOT / edition / source, seen)
+
+
+def section_revision(edition, name):
+    if name == "abstract":
+        entries = (
+            ["ja/MR_Paper_JA.tex"] if edition == "ja"
+            else ["MR_Paper_EN.tex", "en/abstract.tex"]
+        )
+        entries += [f"{edition}/fonts.tex", f"{edition}/names.tex"]
+    else:
+        entries = [f"{edition}/{name}.tex"]
+    files = set()
+    for entry in entries:
+        source_files(edition, ROOT / entry, files)
+    return digest(files)
 
 
 def digest(files):
@@ -105,7 +121,7 @@ def revisions(generated):
     inputs = re.findall(r"\\PaperInput\{([^}]+)\}", read(CONTENTS))
     names = ["abstract", *inputs]
     shared_revision = digest([
-        *SHARED.glob("*.tex"), SHARED / "bounds.json",
+        *SHARED.glob("*.tex"), *SHARED.glob("*.py"), SHARED / "bounds.json",
         *ROOT.glob("figures/*.py"), *ROOT.glob("figures/*.csv"),
         *ROOT.glob("figures/*.pdf"),
     ])
@@ -114,16 +130,9 @@ def revisions(generated):
     ).hexdigest()
     result = {"shared": shared_revision, "comparator_excerpts": lean_revision, "sections": {}}
     for name in names:
-        files = set()
-        if name == "abstract":
-            source_files(ROOT / "MR_Paper_JA.tex", files)
-            if not (ROOT / "en/abstract.tex").is_file():
-                raise ValueError("Missing English abstract")
-        else:
-            source_files(ROOT / (name + ".tex"), files)
-            if not (ROOT / "en" / (name + ".tex")).is_file():
-                raise ValueError(f"Missing English section: {name}")
-        result["sections"][name] = digest(files)
+        result["sections"][name] = {
+            edition: section_revision(edition, name) for edition in ("ja", "en")
+        }
     return result
 
 
@@ -162,12 +171,17 @@ def main():
         return
     previous = json.loads(read(STATUS))
     changes = [name for name in ("shared", "comparator_excerpts") if previous.get(name) != current[name]]
-    changes.extend(
-        name for name, revision in current["sections"].items()
-        if previous.get("sections", {}).get(name) != revision
-    )
+    previous_sections = previous.get("sections", {})
+    for name, revision in current["sections"].items():
+        recorded = previous_sections.get(name)
+        changed_editions = [
+            edition for edition, value in revision.items()
+            if not isinstance(recorded, dict) or recorded.get(edition) != value
+        ]
+        if changed_editions:
+            changes.append(f"{name} ({', '.join(changed_editions)})")
     if changes:
-        parser.exit(1, "English edition needs review: " + ", ".join(changes) + "\n")
+        parser.exit(1, "Paper inputs need review: " + ", ".join(changes) + "\n")
     print(f"Generated inputs and review baselines agree for {len(current['sections'])} units.")
 
 

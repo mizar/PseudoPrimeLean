@@ -114,7 +114,7 @@ To obtain a strong Miller--Rabin witness, prove arithmetically that a residue ou
 
 Suppose \(n\ge3000\). A prime \(p<(\log n)^2\) dividing \(n\) rejects directly since it is a nonunit. In particular this covers \(3\mid n\). Otherwise \(3\nmid n\), and apply the second half of the cited theorem with \(q=n\) and \(H\) above. The prime \(\ell\) is a witness whether it is a nonunit or a unit outside \(H\). Hence under GRH there is a prime witness at most \((\log n)^2\). For \(9\le n<3000\), the finite check gives a witness at base 2 or 3, and \(3<(\log9)^2\). The small-input argument supplements the range of LLS Theorem 1.1. \cite{R21}
 
-With \(q=n\), the coefficient relative to the log input is 1. If a proper subgroup modulo a smaller divisor \(m\mid n\) contains the passing residues, \eqref{eq:local-log-ratio} reduces the coefficient of the local \((\log m)^2\) bound to \(\beta_{\mathrm{loc}}^2\). For example, with four or more factors the product of the two smallest prime factors counted with multiplicity has \(\beta_{\mathrm{loc}}\le1/2\), yielding \(1/4\) by Section~\ref{proof:main-2}. A uniform Korselt triple requires considering the three pair characters together. The global quadratic coefficient \(\MRQuadraticCoefficient\) in Theorem~\ref{thm:G} combines that estimate with the witness bounds for the other types. \cite{R3,R5,MRCurrent}
+With \(q=n\), the coefficient relative to the log input is 1. If a proper subgroup modulo a smaller divisor \(m\mid n\) contains the passing residues, \eqref{eq:local-log-ratio} reduces the coefficient of the local \((\log m)^2\) bound to \(\beta_{\mathrm{loc}}^2\). For example, with four or more factors the product of the two smallest prime factors counted with multiplicity has \(\beta_{\mathrm{loc}}\le1/2\), yielding \(1/4\) by Section~\ref{proof:main-2}. A uniform Korselt triple requires considering the three pair characters together. The global quadratic coefficient \(\MRQuadraticCoefficient\) in Theorem~\ref{thm:G} combines that estimate with the witness bounds for the other types. \cite{R3,R5,MRGlobalSpline}
 
 LLS Theorems 1.2 and 1.3 are asymptotic in the modulus at a given subgroup index. Using them for finite intervals requires an effective range. Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2} discusses the proof and scope of Theorem 1.3. The \hyperlink{proof:lls-part1-reciprocal-absorption}{public proof retaining the finite correction for primitive induction} preserves the conclusion and constants of Theorem 1.1. \cite{L1,L3,L6}
 
@@ -232,7 +232,7 @@ A candidate \(C\) known to pass the first \(k\) bases gives \(M_k\le C\). To use
 
 For a finite set \(A\) of positive integers, let \(m(A)\) be the least odd composite satisfying \(\operatorname{Pass}(n,a)\) for every \(a\in A\), and \(m_{\mathrm C}(A)\) the least Carmichael number with the same property.
 
-For any natural numbers \(B,C\), there exists a Carmichael number greater than \(C\) passing all integer bases \(1,\ldots,B\). This unconditional theorem is formalized at the fixed version in Appendix~\ref{app:agp-initial-bases}. It gives existence of every \(M_k\) from Section~\ref{sec:sequence-comparison} and implies \(Q_{\mathrm{MR}}(N)\to\infty\). \cite{AGP94,AGPLean}
+For any natural numbers \(B,C\), there exists a Carmichael number greater than \(C\) passing all integer bases \(1,\ldots,B\). This unconditional theorem is formalized in the Lean sources cited in Appendix~\ref{app:agp-initial-bases}. It gives existence of every \(M_k\) from Section~\ref{sec:sequence-comparison} and implies \(Q_{\mathrm{MR}}(N)\to\infty\). \cite{AGP94,AGPLean}
 
 By the same theorem both minima are defined, with \(m(A)\le m_{\mathrm C}(A)\), and both are nondecreasing under \(A\subseteq A'\). The inequality \(m_{\mathrm C}(A)\le X\) is equivalent to existence of a Carmichael number up to \(X\) that passes every base. Passing depends on the residue of the base modulo \(n\). For example, \(n\mid a\) forces rejection.
 
@@ -244,9 +244,9 @@ Search domain & Existence or nonexistence condition\\
 Positive finite bases, unbounded input & Unconditionally, arbitrarily large inputs pass every base.\\
 Odd composites up to \(X\) & Existence means \(m(A)\le X\), and nonexistence means \(m(A)>X\).\\
 Carmichael numbers up to \(X\) & Use the same comparison with \(m_{\mathrm C}(A)\).\\
-Specified candidate prime factors & Test the Korselt conditions and local signs for each subset (Appendix~\ref{app:agp-product-certificate}).\\
-Fixed finite catalogue & Check coprimality and local signs for each candidate. Lemma~\ref{lem:agp-catalogue-colouring} tests a uniform guarantee.\\
-Group construction at a fixed modulus & A subproduct equal to 1 is sufficient for existence.\\
+Specified candidate prime factors & For each subset, test the Korselt conditions, coprimality with the bases, and agreement of the 2-adic valuations of the local orders. When all prime factors are \(3\bmod4\), compare the local Legendre symbols (Appendix~\ref{app:agp-product-certificate}).\\
+Fixed finite catalogue & Check coprimality and the local conditions for each candidate. Lemma~\ref{lem:agp-catalogue-colouring} tests a uniform guarantee for catalogues governed by local signs.\\
+Group construction at a fixed modulus & Under the candidate hypotheses of Appendix~\ref{app:agp-product-certificate}, remove singletons with product 1 from candidates of a common passing signature. A nonempty subproduct equal to 1 then gives a Carmichael number.\\
 Fixed family of three linear forms & Congruence conditions and simultaneous primality give existence. A base rejecting all parameters gives nonexistence (Appendix~\ref{app:agp-three-prime-families}).\\
 \bottomrule
 \end{tabular}
@@ -277,7 +277,7 @@ Assume GRH and let \(\phi=(1+\sqrt5)/2\). For every \(\gamma>1/\log\phi\), some 
  \exp\!\left(H_{C_\gamma}(A)^{\gamma\log\log H_{C_\gamma}(A)}\right).
 \]
 \end{prooflemma}
-We cite \lean|leastPassingCarmichael_le_golden_GRH| at the fixed version. The theorem supplies an existential constant \(C_\gamma\), uniform in \(A\). Appendix~\ref{app:agp-product-certificate} gives product bounds from concrete candidate primes. \cite{AGPQuantLean}
+We cite \lean|leastPassingCarmichael_le_golden_GRH|. The theorem supplies an existential constant \(C_\gamma\), uniform in \(A\). Appendix~\ref{app:agp-product-certificate} gives product bounds from concrete candidate primes. \cite{AGPQuantLean}
 
 \begin{prooflemma}[Quantitative lower bound for the cumulative maximum]\label{cor:cumulative-agp-lower}
 For all sufficiently large integers \(X\), unconditionally,

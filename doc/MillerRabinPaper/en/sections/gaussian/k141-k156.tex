@@ -6,16 +6,16 @@ K(s)=\kappa e^{bs}\frac{Q(a+s)^2}{(a+s)^{2m}},\qquad b=7/2.
 \]
 For K141 take \((a,m)=(2,16)\), and for K156 take
 \((a,m)=(49/20,26)\). The rational coefficients of \(Q\) come from
-\lean|poleData| in the pinned
-\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 data}
+\lean|poleData| in the
+\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 data}
 and
-\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 data}.
+\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 data}.
 The integer at index \(j=0,\ldots,m-2\), divided by its row's
 common denominator, is \([u^j]Q(u)\). The denominators are
 \(10^{12}\) for K141 and \(55172288022\cdot10^{24}\) for K156.
 The normalization \(\kappa\) is \lean|middleK141Norm| or
-\lean|middleK156Norm| from the pinned
-\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianMiddleScale.lean}{normalization data}.
+\lean|middleK156Norm| from the
+\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianMiddleScale.lean}{normalization data}.
 The real inverse weight is \(\kappa e^{-av}B(v)\) for
 \(0<t\le e^b\), with \(v=b-\log t\), and zero beyond the right
 endpoint. The polynomial from \lean|middlePoleProfile| is

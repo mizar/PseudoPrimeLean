@@ -1,0 +1,83 @@
+\paragraph{K141・K156 の比較差}\hypertarget{proof:gaussian-k141-k156-residual}{}
+二つの核は、中心化した輪郭変数 \(s\) に対して
+\[
+ K(s)=\kappa e^{bs}\frac{Q(a+s)^2}{(a+s)^{2m}},\qquad b=7/2
+\]
+の形を取る。K141 は \((a,m)=(2,16)\)、K156 は \((a,m)=(49/20,26)\) とする。
+分子 \(Q\) の有理係数は現行の
+\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 データ}と
+\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 データ}
+の \lean|poleData| から読む。添字 \(j=0,\ldots,m-2\) の整数を行の共通分母で割った値が \([u^j]Q(u)\) である。共通分母は K141 が \(10^{12}\)、K156 が \(55172288022\cdot10^{24}\) である。
+\(\kappa\) は現行の
+\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianMiddleScale.lean}{正規化定数}
+にある \lean|middleK141Norm| と \lean|middleK156Norm| を使う。
+逆変換の実数重みは \(0<t\le e^b\) で \(v=b-\log t\) とおいた \(\kappa e^{-av}B(v)\) であり、支持の右端を超えると0である。多項式 \(B\) は \lean|middlePoleProfile| により
+\[
+ B(v)=\sum_{\ell=0}^{2m-1}\frac{[u^{2m-1-\ell}]Q(u)^2}{\ell!}\,v^\ell
+\]
+と求められる。
+
+\(\rho_{\mathrm{mid}}=519674416/10^9\)、\(X=(\rho_{\mathrm{mid}} L)^2\)、\(x=\log X\) とする。一様 Korselt 三素数積で \(X\) 以下の全素数底が通過すると仮定し、\hyperref[proof:uniform-pair-characters]{三つの対指標}を使う。\lean|middle_k141_rat_ceiling| と \lean|middle_k156_rat_ceiling| は、核ごとの比較差を共通の形
+\[
+ R(x)=\left(\alpha-\frac{3}{8\rho_{\mathrm{mid}}}\right)e^{x/2}
+      -\frac{61}{4000}x^2-\sum_i e^{-r_i x}P_i(x)
+\]
+にまとめて上から抑える。\(\alpha\) は前向き和の主係数であり、\(3L/8=3e^{x/2}/(8\rho_{\mathrm{mid}})\) は指標側の導手の寄与である。\hyperlink{proof:gaussian-middle-rational-ceiling}{解析的な比較を有理係数の比較差に移す手順}は両核に共通する。
+
+\lean|gaussian_k141_log_range| は\hyperlink{proof:gaussian-middle-log-range}{切断値の端点比較}により、K141 の入力範囲を \(20\le x\le25\) に移す。\lean|middle_k141_residual_ge| は \(20,45/2,25\) での下界と各区間での \(R''\le2\) を \lean|Analysis.cell_lower_of_curvature| に渡し、\(R(x)\ge-20\) を得る。全通過時の上界 \(-118/5\) と両立しない。
+
+K156 では \lean|gaussian_k156_log_range| が\hyperlink{proof:gaussian-middle-log-range}{同じ端点比較}により \(24\le x\le121/4\) を与える。\lean|middle_k156_residual_gt| も\hyperlink{proof:gaussian-middle-residual-cert}{端点と曲率の認証}から、\(x<29\) で \(R(x)>-4407/100\)、\(x\ge29\) で \(R(x)>-901/20\) を得る。\lean|middle_k156_rat_ceiling| はそれぞれ同じ定数を上界とするため矛盾する。二つの核が与える棄却素数底は、以下の\hyperlink{proof:gaussian-cutoff-scales}{切断値の比較}を経て\hyperlink{proof:gaussian-through-middle}{中域の区間接続}に入る。
+
+\paragraph{中域の切断値の対数範囲}\hypertarget{proof:gaussian-middle-log-range}{}
+\(\rho_{\mathrm{mid}}>0\) なので、区間 \(L_-\le L\le L_+\) を \(a\le x=2\log(\rho_{\mathrm{mid}} L)\le b\) に移すには、\(e^{a/2}\le\rho_{\mathrm{mid}} L_-\) と \(\rho_{\mathrm{mid}} L_+\le e^{b/2}\) を示せばよい。\lean|gaussian_k141_log_range| と \lean|gaussian_k156_log_range| が使う端点比較は
+\[
+\begin{aligned}
+ e^{10}&\le22027\le\rho_{\mathrm{mid}}\cdot42410,&
+ \rho_{\mathrm{mid}}\cdot400000&\le268337\le e^{25/2},\\
+ e^{12}&\le162755\le\rho_{\mathrm{mid}}\cdot400000,&
+ \rho_{\mathrm{mid}}\cdot7000000&\le3704281\le e^{121/8}.
+\end{aligned}
+\]
+指数関数の上側には \lean|middle_exp_le| の Taylor 和と剰余評価、下側には \lean|middle_le_exp| の Taylor 和を使う。\lean|middle_log_sq_mem| が対数の単調性と \(\log((\rho_{\mathrm{mid}} L)^2)=2\log(\rho_{\mathrm{mid}} L)\) を適用する。こうして得た二つの範囲を\hyperlink{proof:gaussian-k141-k156-residual}{比較差と全通過時の上界を照合する箇所}で使う。
+
+\paragraph{中域の端点と曲率の認証}\hypertarget{proof:gaussian-middle-residual-cert}{}
+\hyperlink{proof:gaussian-k141-k156-residual}{中域の比較差}の端点下界は、指数と多項式の評価を分けて得る。\lean|middle_endpoint_lower_le| は \(\alpha-3/(8\rho_{\mathrm{mid}})\le0\) を使うため、\(e^{x/2}\) には上界を代入する。減算される \(e^{-r_i x}P_i(x)\) では、\lean|middle_row_upper_le| で多項式を非負の有理上界に置き換え、指数は \(e^{r_i x}\) の正の下界の逆数で抑える。これらの符号に沿った代入で、実数の比較差を有理数で下から抑えられる。
+
+曲率の評価では \lean|gaussian_mid_curv_le_decay| により、指数主項と二次項の非正な寄与を落とす。残る各項では、\(e^{-r_i x}P_i(x)\) の二階導関数に現れる \(P_i''-2r_iP_i'+r_i^2P_i\) を使う。\lean|middle_row_decay_curv_le| は、その負号付き多項式を区間上で有理数により上から抑え、減衰因子の上界を左端で取る。曲率上界を\hyperlink{proof:gaussian-cell-reserve}{弦からの損失を抑える補題}に渡す。K141 では三つの端点下界が \(-18\)、各区間の幅が \(5/2\)、曲率上界が2なので、\(R(x)\ge-18-2(5/2)^2/8=-313/16>-20\) となる。
+
+K156 では \([24,26]\)、\([26,27]\)、\([27,28]\)、\([28,29]\) に共通の端点下界 \(-40\) を使い、曲率上界を順に \(8,2,3,4\) とする。最初の区間で弦からの損失が最大の4となるので、全区間で \(R(x)\ge-44\) である。\([29,30]\)、\([30,121/4]\) では端点下界 \(-44\) と曲率上界 \(6,2\) を使い、\(R(x)\ge-179/4\) を得る。従って \(x<29\) では \(-44>-4407/100\)、\(x\ge29\) では \(-179/4>-901/20\) により、\hyperlink{proof:gaussian-k141-k156-residual}{全通過時の上界}と矛盾する。
+
+\paragraph{全通過時の解析的な比較と有理化}\hypertarget{proof:gaussian-middle-rational-ceiling}{}
+\lean|middle_k141_direct_residual_of_pass| と \lean|middle_k156_direct_residual_of_pass| は、前向き和と三指標の評価を比較し、\(e^{x/2}=\rho_{\mathrm{mid}} L\) で整理する。\hyperlink{proof:gaussian-middle-half-point}{半点での核の寄与}には、K141 で \(24469/1000\)、K156 で \(45174/1000\) の下界を使う。この寄与は上界の式に減算で入る。\lean|middle_k141_residual_ceiling| と \lean|middle_k156_residual_ceiling| は、これらの下界を代入し、減算される他の平方項を非負性により省く。K141 で残る定数の和は
+\[
+ \frac{76739}{10^6}
+ +3\left(\frac{23}{100}+\frac1{10^6}\right)
+ +3\frac{30}{10^6}
+ -\frac{24469}{1000}+\frac1{10}
+ \le-\frac{118}{5}.
+\]
+K156 では
+\[
+ \frac{94703}{10^6}
+ +3\left(\frac1{1000}+\frac2{10^6}\right)
+ +3\frac{45}{10^6}
+ -\frac{45174}{1000}+U(x)
+\]
+となる。ここで Euler 尾部の上界 \(U(x)\) は \(x<29\) で1、\(x\ge29\) で \(1/60\) である。代入すると、それぞれ \(-4407/100\)、\(-901/20\) 以下となる。この二つの上界を\hyperlink{proof:gaussian-middle-residual-cert}{残差の区間下界}と比較する。
+
+\lean|middle_rat_residual_le| は、解析的な残差以下になる認証用の残差を作る。\(z=x+b\)、\(d=a-1/2\)、\(k=\kappa e^{-ab}\) とし、\(p\) を \(k\) の有理上界とする。前向きモーメントを \(M\) とすると、\lean|middle_rat_endpoint_le| は RH の下で解析的な下端項 \(E(z)\) を
+\[
+ E_{\mathrm{rat}}(z)=-3M(z)-3(839/1000+d)B(z)
+\]
+で下から抑える。ここでは \(B(z),B'(z)\ge0\) を使う。\(M(z),B(z)\ge0\) なので \(E_{\mathrm{rat}}(z)\le0\) であり、\(pE_{\mathrm{rat}}(z)\le kE_{\mathrm{rat}}(z)\le kE(z)\) となる。導手項は減算で入るため、\(-2pB(z)/\rho_{\mathrm{mid}}\le-2kB(z)/\rho_{\mathrm{mid}}\) である。
+
+以上の二つの比較を、正の指数因子 \(e^{-ax}\)、\(e^{-(a-1/2)x}\) を掛けて合算する。反射 Euler 項は両方の残差に共通するので、この操作で \(R_{\mathrm{rat}}(x)\le R_{\mathrm{analytic}}(x)\) を得る。全通過から得た解析的な上界は従って有理係数の残差にも適用でき、\hyperlink{proof:gaussian-middle-residual-cert}{端点と曲率で認証した下界}と比較できる。
+
+\paragraph{半点での核の寄与}\hypertarget{proof:gaussian-middle-half-point}{}
+中心を移した輪郭変数を \(s\)、核の分子の有理多項式を \(Q\) とする。\lean|middle_mass_extension_product| は質量核を \(Q(a+s)Q(a-s)/(a^2-s^2)^m\) と表す。従って \lean|middle_half_point_re| により、全通過時の上界から差し引く寄与は \(s=1/2\) で
+\[
+ 6\kappa\,\frac{Q(a+1/2)Q(a-1/2)}{(a^2-1/4)^m}
+\]
+となる。ここで \(\kappa\) は核の正規化定数である。虚軸上では分子の二因子は共役だが、半点ではそれぞれ異なる実引数での評価になる。
+
+K141 では \((a,m)=(2,16)\) なので引数は \(5/2,3/2\)、K156 では \((a,m)=(49/20,26)\) なので \(59/20,39/20\) である。\lean|middle_k141_half_point_lower| と \lean|middle_k156_half_point_lower| は有理係数列の Horner 評価で分子を求め、正の分母のもとで下界を認証する。この下界を\hyperlink{proof:gaussian-middle-rational-ceiling}{全通過時の残差の上界}に代入する。

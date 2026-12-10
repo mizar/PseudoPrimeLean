@@ -116,7 +116,7 @@ def main():
     wide.axhline(QUADRATIC_COEFFICIENT, color="#454545", ls=":", lw=1.2,
                  label="$" + BOUNDS["QuadraticCoefficient"] + "$")
     wide.axhline(0.25, color=PURPLE, ls="--", lw=1.2, label=r"$1/4$")
-    wide.set(xscale="log", xlim=(wide_min, wide_max), ylim=(0, 0.283),
+    wide.set(xscale="log", xlim=(wide_min, wide_max), ylim=(0, 0.43),
              xlabel=r"$L=\log N$ (log scale)", ylabel="Normalized bound",
              title="(c) Cumulative upper bound through $L=10^5$")
     wide.legend(loc="lower right", frameon=False, fontsize=9)
@@ -127,6 +127,9 @@ def main():
         ax.spines[["right", "top"]].set_visible(False)
 
     fig.savefig(DIRECTORY / "low_mr_envelope.pdf", metadata={"CreationDate": None})
+    with plt.rc_context({"svg.hashsalt": "mr-paper-low-mr-envelope"}):
+        fig.savefig(DIRECTORY / "low_mr_envelope.svg", metadata={"Date": None})
+    plt.close(fig)
 
 
 if __name__ == "__main__":

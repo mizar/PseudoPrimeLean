@@ -1,0 +1,78 @@
+\section{形式化との対応と再現性}\label{ux5f62ux5f0fux5316ux3068ux306eux5bfeux5fdcux3068ux518dux73feux6027}\label{sec:formalization}
+
+ソースリンクは現行のPseudoPrimeLeanを参照する。LeanとMathlibの版は \texttt{lean-toolchain} と \texttt{lake-manifest.json} で指定する。\cite{G6}
+
+\subsection{数学的証明と実装状態}\label{ux6570ux5b66ux7684ux8a3cux660eux3068ux5b9fux88c5ux72b6ux614b}
+
+対応表では宣言名の名前空間を省略する。GRH の同値定理と比較課題の名前空間は順に次の二つである。
+\begin{quote}
+\texttt{PseudoPrime.AnalyticNumberTheory.GRH}\\
+\texttt{ComparatorChallenges.PrimeMillerRabinWitness}
+\end{quote}
+
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2300}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3900}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3800}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+本稿の結果
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+対応するソース・宣言
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+この草稿での扱い
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+GRH の同値形 & \lean|zeros_on_line_iff_grh|、\lean|primitive_zeros_on_line_iff_grh|、\lean|nonvanishing_right_iff_grh| \cite{G3} & 同値性と法1への特殊化を第~\ref{sec:grh}節で説明する \\
+定理 C & \lean|quarter_nonuniform_log8|、\lean|quarter_nonuniform_witness| \cite{R5} & \(L\ge8\) の形と小入力を含む全域形 \\
+定理 F & \lean|quarter_witness_to679082| \cite{MRQuarter679} & UKT の低域・階段比較と非 UKT の全域証明 \\
+\hyperref[thm:mr-main-witness]{主定理} & 定理 F、G と Gaussian 側の証人抽出 \cite{MRQuarter679,MRGlobalSpline} & 証人上界を第~\ref{proof:main-11}節で接続する \\
+系 H、I & \lean|prime_millerRabin_0270061275890754_criterion| \cite{MRQuadratic,R13} & 型による上界の選択と二次上限での判定 \\
+系~\ref{thm:mr-cumulative}の全域累積上界 & 全域の判定 \cite{R13} & 点ごとの評価を非減少な \(\min\{F,B_d\}\) によって累積化する \\
+付録~\ref{app:low-mr-envelope}の低域改善 & 16係数、四分の一上界 \cite{MRQuarterCriterion663}、有限分類 \cite{R21} & 追加係数を組み合わせた包絡の単調性を紙上で示す \\
+有限底の存在上界（補題~\ref{prop:structural-agp-bound}） & \lean|leastPassingCarmichael_le_golden_GRH| \cite{AGPQuantLean} & 現行の定理を引用する。補題~\ref{prop:finite-base-duality}・\ref{cor:cumulative-agp-lower}は紙上の帰結 \\
+改良スプラインの判定 & \lean|refined_global_prime_criterion|、\lean|refined_global_witness| \cite{MRGlobalSpline} & \(L\ge8\) の厳密上界。小入力の評価との接続は第~\ref{sec:mr-spline-global}節 \\
+系 J & \lean|prime_millerRabin_027007_gaussian_criterion| \cite{R13} & 全域の Gaussian 補正形の判定同値 \\
+\end{longtable}
+
+2026年12月10日の作業ツリーでは比較課題の解答を対象ビルドし、四つの判定定理の公理依存を調べた。四定理はいずれも \lean|propext|、\lean|Classical.choice|、\lean|Quot.sound| に依存する。改良スプラインの全域判定、有限域と高域の厳密上界についても、既存のビルド成果物への公理検査は同じ三公理を報告した。
+
+\paragraph{素因子構造の被覆}
+\lean|CompositeFactorPartition.lean| の \lean|composite_factor_cases| は、
+合成数を五つの条件で覆う。例えば \(81=3^4\) は
+\lean|SquareFactor| と、重複度込みで四因子以上を数える \lean|FourFactors| の両方を満たす。
+証明では一様型、平方因子、四因子以上の順に分岐し、それ以外を相異なる二素因子または三素因子の場合に帰着する。
+
+\paragraph{改良スプラインの数値認証}
+\lean|refined_correlation_pole_certified| は標本重み、正側の三次補間部、減衰部の評価を合わせ、中域と高域が共有する極の下界を与える（第~\ref{sec:mr-spline-pole}節）。\cite{MRFixedTail}
+
+\paragraph{有限認証の規模}
+K186 では \lean|k186_finite_gap_pos_grouped| が18端点の下界と閉区間の曲率上界を使い、17区間の補間で \(30\le x\le61\) の正値性を示す。\lean|k186_finite_budget| はこの正値性を使う。最小補間余裕は \(307974121379/8192000000000\) で、\([635/16,1363/32]\) で得られる。\cite{MRK186CheckedBudget}
+
+四つの判定定理の公理依存を調べるコマンドを付録~\ref{app:mr-audit-target}に示す。
+
+\subsection{Larsen 型の Carmichael 数構成}
+現行の \lean|larsen_mr_bounds_of_GRH| は、Dirichlet の GRH の下で、固定した \(p>2\)、\(K>0\) と十分大きい各実数 \(X\) に対し、
+\[
+\left(X,X+\frac{X}{(\log X)^{1/p}}\right)
+\]
+内に Carmichael 数の有限集合を与える。その個数の下界は
+\[
+ \exp\!\left(\frac{\log X}{(\log\log X)^p}\right)
+\]
+である。各 \(n\) は \(K\log\log n\,\log\log\log n\) 以下の正整数底をすべて通過する。
+篩では、小素因子を持つ添字の寄与を引いた後の重み付き余裕を使い、
+五つの素数値を与える添字の個数を下から評価する。
+\lean|LarsenGRHConstruction.lean| の
+\lean|larsen_uniform_five_of_GRH| がこの個数下界を各補助集合と使用可能な剰余類に一様に与え、短区間構成に渡す。\cite{MRLarsen,Larsen2023}
+
+\subsection{短い数値証明書と有限計算}\label{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97}
+
+付録~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}のコードは、掲載された A014233 の13項と A382791 の初項10個を対象に、素因数分解、Korselt 条件、2進付値、指定された底の通過・不通過を検算する。各閾値の最小性は既存の有限計算定理に依拠し、本稿の個別整数の再確認から導かない。
+
+RH の定義と GRH からの特殊化は第~\ref{sec:grh}節に示す。付録~\ref{app:mr-comparator}には、現行の比較課題の解答にある四つの判定定理を掲載する。
+

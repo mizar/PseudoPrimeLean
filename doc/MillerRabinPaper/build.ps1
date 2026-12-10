@@ -32,10 +32,11 @@ try {
         } else { $outputRoot }
         $null = New-Item -ItemType Directory -Path $output -Force
         $name = "MR_Paper_$edition"
+        $source = if ($edition -eq 'JA') { "ja/$name.tex" } else { "$name.tex" }
         $previousState = $null
         $stable = $false
         for ($pass = 1; $pass -le 5; $pass++) {
-            & $lualatex -interaction=nonstopmode -halt-on-error -file-line-error "-output-directory=$output" "$name.tex"
+            & $lualatex -interaction=nonstopmode -halt-on-error -file-line-error "-output-directory=$output" "$source"
             if ($LASTEXITCODE -ne 0) {
                 throw "$edition LuaLaTeX pass $pass failed with exit code $LASTEXITCODE."
             }
