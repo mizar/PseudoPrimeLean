@@ -1005,6 +1005,87 @@ public theorem larsen_small_factor_moment_eventually {ι : Type*} [Fintype ι] (
       (fun u hu ↦ (AnalyticNumberTheory.AGP.maynard_affine_divisor_spec hu).1)
   exact hmain.trans (add_le_add_right herr _)
 
+/-- Choose the coefficient of the small-factor loss before choosing the relative
+cutoff exponent. For each ensuing cutoff the error is at most this constant
+times its square and the common Larsen scale, plus the progression error. -/
+public theorem larsen_small_factor_loss_uniform {ι : Type*} [Fintype ι] (b : ℕ) {s ρ : ℝ}
+    (hs : 2 ≤ s) (hρ : 0 < ρ) (hρ' : ρ < 1 / 9) :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ {ε : ℝ},
+          0 ≤ ε →
+            ε ≤ 1 →
+              ρ * ε ≤ 1 / 24 →
+                ∀ᶠ y : ℝ in Filter.atTop,
+                  ∀ (P S : Finset ℕ),
+                    let Y := larsenSieveLength s y
+                    let D := ∏ p ∈ P, p
+                    let R := ∏ p ∈ S, p
+                    let Z := ⌊(Y : ℝ) ^ ρ⌋₊ + 1
+                    let z := ⌊(Y : ℝ) ^ (ρ * ε)⌋₊
+                    let Q := (Finset.Icc 1 z).filter Nat.Prime
+                    ∀ (d : ι ↪ ℕ) (c W v : ℕ),
+                      (∀ i, (2 * R * d i * c + 1).Coprime D) →
+                        0 < W →
+                          (W : ℝ) ≤ (Y : ℝ) ^ (1 / 24 : ℝ) →
+                            let A (i : ι) := 4 * R * D * d i
+                            let B (i : ι) := 2 * R * d i * c + 1
+                            let k := Fintype.card ι
+                            let PZ := (Finset.range (Z + 1)).filter Nat.Prime
+                            let J :=
+                              ∏ p ∈ PZ,
+                                (1 + ∑ i, AnalyticNumberTheory.AGP.maynardEulerAlpha A B W p i) *
+                                  (1 - 1 / (p : ℝ)) ^ k
+                            let V := ((Y : ℝ) / W) * (Real.log Z ^ k * J)
+                            let U :=
+                              AnalyticNumberTheory.AGP.maynardDivisorTuples
+                                (AnalyticNumberTheory.AGP.maynardAffineInput A B W Z) Z
+                            let coeff := AnalyticNumberTheory.AGP.maynardAffineCoeff A B W Z
+                            let L (i : ι) (t : ℕ) := A i * t + B i
+                            let w := AnalyticNumberTheory.AGP.tupleSieveWeight Finset.univ U L coeff
+                            let T := (Finset.Ico Y (2 * Y)).filter (fun t ↦ t ≡ v [MOD W])
+                            (∀ i, (A i * v + B i).Coprime W) →
+                              (∀ p, p.Prime → p ≤ 2 * k → p ∣ W) →
+                              (∑ t ∈ T with ∃ i ∈ (Finset.univ : Finset ι), ∃ p ∈ Q, p ∣ L i t,
+                                  w t) ≤
+                                C * ε ^ 2 * V + (Y : ℝ) / Real.log Y ^ b := by
+  obtain ⟨C, hC, hmain⟩ := AnalyticNumberTheory.AGP.maynard_factor_main_sum_le (ι := ι)
+  refine ⟨C, hC, fun {ε} hε hε' hγ ↦ ?_⟩
+  have hZ := (Filter.tendsto_add_atTop_nat 1).comp (larsen_divisor_floor_tendsto hs hρ)
+  have hY : Filter.Tendsto (fun y : ℝ ↦ (larsenSieveLength s y : ℝ)) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_mono (fun _ ↦ Nat.le_ceil _)
+      (Real.tendsto_exp_atTop.comp (tendsto_rpow_atTop (zero_lt_two.trans_le hs)))
+  filter_upwards [hZ.eventually hmain, hY.eventually_ge_atTop 1,
+    larsen_small_factor_moment_eventually (ι := ι) b hs hρ hρ' hγ] with y hmain hY₁ hcount
+  intro P S Y D R Z z Q d c W v hcop hW hW' A B k PZ J V U coeff L w T hv hWsmall
+  have hAB (i : ι) : (A i).Coprime (B i) := AnalyticNumberTheory.AGP.larsen_form_coprime (hcop i)
+  have hY₀ : 0 ≤ (Y : ℝ) := Nat.cast_nonneg _
+  have hZ' : (Y : ℝ) ^ ρ ≤ (Z : ℝ) := by
+    change _ ≤ ((⌊(Y : ℝ) ^ ρ⌋₊ + 1 : ℕ) : ℝ)
+    rw [Nat.cast_add, Nat.cast_one]
+    exact (Nat.lt_floor_add_one _).le
+  have hz : 0 < z :=
+    Nat.le_floor
+      (by
+        rw [Nat.cast_one]
+        exact Real.one_le_rpow hY₁ (mul_nonneg hρ.le hε))
+  have hz' : (z : ℝ) ≤ (Y : ℝ) ^ (ρ * ε) := Nat.floor_le (Real.rpow_nonneg hY₀ _)
+  have hzZ : z ≤ Z :=
+    Nat.cast_le.mp
+      (hz'.trans
+        ((Real.rpow_le_rpow_of_exponent_le hY₁ (mul_le_of_le_one_right hρ.le hε')).trans hZ'))
+  have hzpow : (z : ℝ) ≤ (Z : ℝ) ^ ε := by
+    rw [Real.rpow_mul hY₀] at hz'
+    exact hz'.trans (Real.rpow_le_rpow (Real.rpow_nonneg hY₀ _) hZ' hε)
+  have hQ (p : ℕ) (hp : p ∈ Q) : p.Prime ∧ p ≤ z :=
+    ⟨(Finset.mem_filter.mp hp).2, (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).2⟩
+  have hm := hmain A B W v Y hAB hv hWsmall hz hzZ hzpow Q hQ
+  have hc :=
+    (hcount P S d c W v hcop hW hW').trans (add_le_add hm (le_refl ((Y : ℝ) / Real.log Y ^ b)))
+  refine (AnalyticNumberTheory.AGP.tuple_small_factor_mass_le Finset.univ U L coeff T Q).trans ?_
+  simp only [T, Finset.filter_filter]
+  exact hc
+
 /-- The total weight at parameters with a tested small prime factor is
 bounded by a constant times the squared relative cutoff exponent and
 the common Larsen scale, plus the progression counting error. The
@@ -1045,42 +1126,83 @@ public theorem larsen_small_factor_loss_eventually {ι : Type*} [Fintype ι] (b 
                       (∀ p, p.Prime → p ≤ 2 * k → p ∣ W) →
                       (∑ t ∈ T with ∃ i ∈ (Finset.univ : Finset ι), ∃ p ∈ Q, p ∣ L i t, w t) ≤
                         C * ε ^ 2 * V + (Y : ℝ) / Real.log Y ^ b := by
-  obtain ⟨C, hC, hmain⟩ := AnalyticNumberTheory.AGP.maynard_factor_main_sum_le (ι := ι)
-  refine ⟨C, hC, ?_⟩
-  have hZ := (Filter.tendsto_add_atTop_nat 1).comp (larsen_divisor_floor_tendsto hs hρ)
-  have hY : Filter.Tendsto (fun y : ℝ ↦ (larsenSieveLength s y : ℝ)) Filter.atTop Filter.atTop :=
-    Filter.tendsto_atTop_mono (fun _ ↦ Nat.le_ceil _)
-      (Real.tendsto_exp_atTop.comp (tendsto_rpow_atTop (zero_lt_two.trans_le hs)))
-  filter_upwards [hZ.eventually hmain, hY.eventually_ge_atTop 1,
-    larsen_small_factor_moment_eventually (ι := ι) b hs hρ hρ' hγ] with y hmain hY₁ hcount
-  intro P S Y D R Z z Q d c W v hcop hW hW' A B k PZ J V U coeff L w T hv hWsmall
-  have hAB (i : ι) : (A i).Coprime (B i) := AnalyticNumberTheory.AGP.larsen_form_coprime (hcop i)
-  have hY₀ : 0 ≤ (Y : ℝ) := Nat.cast_nonneg _
-  have hZ' : (Y : ℝ) ^ ρ ≤ (Z : ℝ) := by
-    change _ ≤ ((⌊(Y : ℝ) ^ ρ⌋₊ + 1 : ℕ) : ℝ)
-    rw [Nat.cast_add, Nat.cast_one]
-    exact (Nat.lt_floor_add_one _).le
-  have hz : 0 < z :=
-    Nat.le_floor
-      (by
-        rw [Nat.cast_one]
-        exact Real.one_le_rpow hY₁ (mul_nonneg hρ.le hε))
-  have hz' : (z : ℝ) ≤ (Y : ℝ) ^ (ρ * ε) := Nat.floor_le (Real.rpow_nonneg hY₀ _)
-  have hzZ : z ≤ Z :=
-    Nat.cast_le.mp
-      (hz'.trans
-        ((Real.rpow_le_rpow_of_exponent_le hY₁ (mul_le_of_le_one_right hρ.le hε')).trans hZ'))
-  have hzpow : (z : ℝ) ≤ (Z : ℝ) ^ ε := by
-    rw [Real.rpow_mul hY₀] at hz'
-    exact hz'.trans (Real.rpow_le_rpow (Real.rpow_nonneg hY₀ _) hZ' hε)
-  have hQ (p : ℕ) (hp : p ∈ Q) : p.Prime ∧ p ≤ z :=
-    ⟨(Finset.mem_filter.mp hp).2, (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).2⟩
-  have hm := hmain A B W v Y hAB hv hWsmall hz hzZ hzpow Q hQ
-  have hc :=
-    (hcount P S d c W v hcop hW hW').trans (add_le_add hm (le_refl ((Y : ℝ) / Real.log Y ^ b)))
-  refine (AnalyticNumberTheory.AGP.tuple_small_factor_mass_le Finset.univ U L coeff T Q).trans ?_
-  simp only [T, Finset.filter_filter]
-  exact hc
+  obtain ⟨C, hC, h⟩ := larsen_small_factor_loss_uniform (ι := ι) b hs hρ hρ'
+  exact ⟨C, hC, h hε hε' hγ⟩
+
+/-- Choose a positive cutoff exponent after the loss coefficient and margin
+are fixed, so the quadratic loss consumes at most a quarter of the margin. -/
+private theorem larsen_choose_cutoff {k C ξ ρ : ℝ} (hk : 0 ≤ k) (hC : 0 ≤ C) (hξ : 0 < ξ)
+    (hρ : ρ ≤ 1) : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ρ * ε ≤ 1 / 24 ∧ k * (C * ε ^ 2) ≤ ξ / 4 := by
+  let scale := 4 * (k + 1) * (C + 1)
+  have hscale : 0 < scale := mul_pos (mul_pos (by norm_num only) (by positivity)) (by positivity)
+  have hsmall : 0 < min (1 / 24 : ℝ) (ξ / scale) := lt_min (by norm_num only) (div_pos hξ hscale)
+  obtain ⟨ε, hε, hu⟩ := exists_between hsmall
+  have ha := hu.le.trans (min_le_left (1 / 24 : ℝ) (ξ / scale))
+  have hb := hu.le.trans (min_le_right (1 / 24 : ℝ) (ξ / scale))
+  have hε₁ : ε ≤ 1 := ha.trans (by norm_num only)
+  have he := (le_div_iff₀ hscale).mp hb
+  refine ⟨ε, hε, hε₁, (mul_le_of_le_one_left hε.le hρ).trans ha, ?_⟩
+  have hε₂ : ε ^ 2 ≤ ε := by
+    rw [pow_two]
+    exact mul_le_of_le_one_right hε.le hε₁
+  have hkC : k * C ≤ (k + 1) * (C + 1) :=
+    mul_le_mul (le_add_of_nonneg_right zero_le_one) (le_add_of_nonneg_right zero_le_one) hC
+      (by positivity)
+  calc
+    _ ≤ k * C * ε := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_left hε₂ (mul_nonneg hk hC)
+    _ ≤ (k + 1) * (C + 1) * ε := mul_le_mul_of_nonneg_right hkC hε.le
+    _ ≤ _ := by
+      dsimp only [scale] at he
+      linarith only [show ε * (4 * (k + 1) * (C + 1)) = 4 * ((k + 1) * (C + 1) * ε) by ring, he]
+
+/-- A fixed positive sieve exponent makes the rounded parameter length
+unbounded. This supplies the common threshold for all auxiliary blocks. -/
+private theorem larsen_length_tendsto {s : ℝ} (hs : 2 ≤ s) :
+    Filter.Tendsto (fun y : ℝ ↦ (larsenSieveLength s y : ℝ)) Filter.atTop Filter.atTop :=
+  Filter.tendsto_atTop_mono (fun _ ↦ Nat.le_ceil _)
+    (Real.tendsto_exp_atTop.comp (tendsto_rpow_atTop (zero_lt_two.trans_le hs)))
+
+/-- On a sufficiently large sieve window all the affine values are positive
+and bounded by the cube of the common sieve length, uniformly in the block. -/
+private theorem larsen_form_values_eventually {s : ℝ} (hs : 2 ≤ s) :
+    ∀ᶠ y : ℝ in Filter.atTop,
+      ∀ (P S : Finset ℕ),
+        (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
+          (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
+            let Y := larsenSieveLength s y
+            let D := ∏ p ∈ P, p
+            let R := ∏ p ∈ S, p
+            ∀ {c d t : ℕ},
+              c < 2 * D →
+                d ∣ D →
+                t < 2 * Y →
+                0 < AnalyticNumberTheory.AGP.larsenForm D R c d t ∧
+                  AnalyticNumberTheory.AGP.larsenForm D R c d t ≤ Y ^ 3 := by
+  filter_upwards [larsen_max_slope_subpower hs (show (0 : ℝ) < 1 by exact zero_lt_one),
+    (larsen_length_tendsto hs).eventually_ge_atTop 3] with y hsize hY
+  intro P S hP hS Y D R c d t hc hd ht
+  have hD : 0 < D := Finset.prod_pos fun p hp ↦ (hP p hp).1.pos
+  have hR : 0 < R := Finset.prod_pos fun p hp ↦ (hS p hp).1.pos
+  have hY₃ : 3 ≤ Y := Nat.cast_le.mp (by simpa only [Nat.cast_ofNat] using hY)
+  have hcoef : 4 * R * D ^ 2 ≤ Y := by
+    have h := hsize P S hP hS
+    rw [← Nat.cast_prod, ← Nat.cast_prod, Real.rpow_one] at h
+    change 4 * (∏ p ∈ S, p) * (∏ p ∈ P, p) ^ 2 ≤ larsenSieveLength s y
+    exact_mod_cast h
+  obtain ⟨hA, hB⟩ :=
+    AnalyticNumberTheory.AGP.larsen_form_coeff_le hR (Nat.pos_of_dvd_of_pos hd hD)
+      (Nat.le_of_dvd hD hd) hc
+  have hy : Y ≤ Y * Y := Nat.le_mul_of_pos_right Y (Nat.lt_of_lt_of_le (by decide) hY₃)
+  refine ⟨Nat.succ_pos _, ?_⟩
+  rw [AnalyticNumberTheory.AGP.larsen_form_affine]
+  calc
+    _ ≤ Y * (2 * Y) + Y := Nat.add_le_add (Nat.mul_le_mul (hA.trans hcoef) ht.le) (hB.trans hcoef)
+    _ ≤ Y * (2 * Y) + Y * Y := Nat.add_le_add_left hy _
+    _ = 3 * (Y * Y) := by ring
+    _ ≤ Y * (Y * Y) := Nat.mul_le_mul_right _ hY₃
+    _ = _ := by ring
 
 /-- The remaining sieve input for the GRH short-interval construction.
 At every fixed sieve exponent `s ≥ 2`, a common block size and positive
@@ -1097,6 +1219,169 @@ public def LarsenUniformFiveSieve : Prop :=
               (∀ p ∈ P, p.Prime ∧ (p : ℝ) ≤ y) →
                 (∀ p ∈ S, p.Prime ∧ (p : ℝ) ≤ y) →
                 LarsenFiveSieveAt M ξ (larsenSieveLength s y) (P.prod id) (S.prod id)
+
+/-- The logarithmic counting error consumes at most a quarter of the margin
+when the common sieve length is sufficiently large. -/
+private theorem larsen_loss_error_le {Y ξ : ℝ} {k : ℕ} (hY : 1 < Y) (hξ : 0 < ξ)
+    (hlog : 4 * (k : ℝ) / ξ ≤ Real.log Y) :
+    (k : ℝ) * (Y / Real.log Y ^ (k + 1)) ≤ ξ / 4 * (Y / Real.log Y ^ k) := by
+  have hl := Real.log_pos hY
+  have h := (div_le_iff₀ hξ).mp hlog
+  have hdiv : (k : ℝ) / Real.log Y ≤ ξ / 4 :=
+    (div_le_iff₀ hl).mpr
+      (by linarith only [h, show ξ / 4 * Real.log Y = Real.log Y * ξ / 4 by ring])
+  rw [pow_succ, ← div_div]
+  exact
+    (mul_le_mul_of_nonneg_right hdiv
+          (div_nonneg (zero_le_one.trans hY.le) (pow_nonneg hl.le _))).trans_eq'
+      (by ring)
+
+/-- Under Dirichlet GRH, a common block size and a positive density work
+uniformly for all sufficiently large Larsen sieve windows and usable residues.
+Subtract the small-factor loss from the signed hit moment before applying the
+weight cap to the surviving parameters. -/
+public theorem larsen_uniform_five_of_GRH
+    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) : LarsenUniformFiveSieve := by
+  intro s hs
+  let ρ : ℝ := 1 / 12
+  have hρ : 0 < ρ := by norm_num only [ρ]
+  have hρ' : ρ < 1 / 9 := by norm_num only [ρ]
+  obtain ⟨n, hn, ξ, hξ, hmargin⟩ := larsen_hit_margin_log_lower hG hs hρ hρ'
+  let k := Fintype.card (Fin n)
+  let W := ∏ p ∈ (Finset.range (2 * k + 1)).filter Nat.Prime, p
+  have hW : 0 < W := Finset.prod_pos fun _ hp ↦ (Finset.mem_filter.mp hp).2.pos
+  have hk : 0 < k := by simpa only [k, Fintype.card_fin] using hn
+  obtain ⟨C, hC, hloss⟩ := larsen_small_factor_loss_uniform (ι := Fin n) (k + 1) hs hρ hρ'
+  obtain ⟨ε, hε, hε₁, hγ, hcut⟩ :=
+    larsen_choose_cutoff (k := (k : ℝ)) (Nat.cast_nonneg k) hC hξ (show ρ ≤ 1 by norm_num only [ρ])
+  obtain ⟨b, hb⟩ := exists_nat_ge (3 / (ρ * ε))
+  have hpowb : (3 : ℝ) ≤ (ρ * ε) * b := by
+    rw [mul_comm]
+    exact (div_le_iff₀ (mul_pos hρ hε)).mp hb
+  obtain ⟨δ, hδ, hcount⟩ :=
+    AnalyticNumberTheory.AGP.maynard_five_count_of_margin (ι := Fin n) b (b * k) W hk hW
+      (half_pos hξ)
+  refine ⟨n, δ, hδ, ?_⟩
+  have hYlim := larsen_length_tendsto hs
+  have hWlim := (tendsto_rpow_atTop (show (0 : ℝ) < 1 / 24 by norm_num only)).comp hYlim
+  have hlog := (tendsto_rpow_atTop (zero_lt_two.trans_le hs)).eventually_ge_atTop (4 * (k : ℝ) / ξ)
+  have hZlim := (Filter.tendsto_add_atTop_nat 1).comp (larsen_divisor_floor_tendsto hs hρ)
+  filter_upwards [hmargin, hloss hε.le hε₁ hγ, hZlim.eventually hcount,
+    larsen_divisor_cube_eventually hs hρ hρ', larsen_form_values_eventually hs,
+    hWlim.eventually_ge_atTop (W : ℝ), hYlim.eventually_gt_atTop 1, hlog,
+    Filter.eventually_ge_atTop (0 : ℝ)] with y hm hl hc hZ hvalue hWY hY hlog hy
+  intro P S hP hS block c hcard hdiv hres _ _ hcop
+  let e : Fin n ≃ ↥block := (Fintype.equivFinOfCardEq ((Fintype.card_coe block).trans hcard)).symm
+  let d : Fin n ↪ ℕ := e.toEmbedding.trans (Function.Embedding.subtype _)
+  let Y := larsenSieveLength s y
+  let D := ∏ p ∈ P, p
+  let R := ∏ p ∈ S, p
+  let Z := ⌊(Y : ℝ) ^ ρ⌋₊ + 1
+  let z := (Y : ℝ) ^ (ρ * ε)
+  let Q := (Finset.Icc 1 ⌊z⌋₊).filter Nat.Prime
+  let A (i : Fin n) := 4 * R * D * d i
+  let B (i : Fin n) := 2 * R * d i * c + 1
+  let L (i : Fin n) (t : ℕ) := A i * t + B i
+  let bad (t : ℕ) := ∃ i ∈ (Finset.univ : Finset (Fin n)), ∃ p ∈ Q, p ∣ L i t
+  let hits (t : ℕ) := (Finset.univ.filter fun i : Fin n ↦ (L i t).Prime).card
+  let J :=
+    ∏ p ∈ (Finset.range (Z + 1)).filter Nat.Prime,
+      (1 + ∑ i, AnalyticNumberTheory.AGP.maynardEulerAlpha A B W p i) * (1 - 1 / (p : ℝ)) ^ k
+  let V := ((Y : ℝ) / W) * (Real.log Z ^ k * J)
+  let w :=
+    AnalyticNumberTheory.AGP.tupleSieveWeight Finset.univ
+      (AnalyticNumberTheory.AGP.maynardDivisorTuples
+        (AnalyticNumberTheory.AGP.maynardAffineInput A B W Z) Z)
+      L (AnalyticNumberTheory.AGP.maynardAffineCoeff A B W Z)
+  have hmem (i : Fin n) : d i ∈ block := (e i).property
+  have hcop' (i : Fin n) : (B i).Coprime D := hcop (d i) (hmem i)
+  have hAB (i : Fin n) : (A i).Coprime (B i) :=
+    AnalyticNumberTheory.AGP.larsen_form_coprime (hcop' i)
+  have hform (i : Fin n) (t : ℕ) : AnalyticNumberTheory.AGP.larsenForm D R c (d i) t = L i t :=
+    AnalyticNumberTheory.AGP.larsen_form_affine D R c (d i) t
+  obtain ⟨v, _, hv, hM⟩ := hm P S hP hS d hres (fun i ↦ hdiv _ (hmem i)) hcop'
+  let T := (Finset.Ico Y (2 * Y)).filter (fun t ↦ t ≡ v [MOD W])
+  have hM' :
+    max (ξ * ((Y : ℝ) / Real.log Y ^ k)) (ξ * V) ≤ (∑ t ∈ T, w t * hits t) - 4 * ∑ t ∈ T, w t := by
+    simpa only [hits, L, A, B, AnalyticNumberTheory.AGP.larsen_form_affine] using hM
+  have hsmall (p : ℕ) (hp : p.Prime) (hpk : p ≤ 2 * k) : p ∣ W :=
+    Finset.dvd_prod_of_mem (fun p : ℕ ↦ p)
+      (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hpk), hp⟩)
+  have hl' : (∑ t ∈ T with bad t, w t) ≤ C * ε ^ 2 * V + (Y : ℝ) / Real.log Y ^ (k + 1) := by
+    simpa only [bad, T, w, V, J, L, A, B, Z, Y, Q, z, k] using
+      (hl P S d c W v hcop' hW hWY hv hsmall)
+  have hV : 0 ≤ V :=
+    mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+      (mul_nonneg (pow_nonneg (Real.log_natCast_nonneg _) _)
+        (larsen_euler_nonneg A B W _ (fun _ hp ↦ (Finset.mem_filter.mp hp).2) hAB))
+  have he := larsen_loss_error_le hY hξ (hlog.trans (larsen_sieve_log_bounds hy).1)
+  have hpen :
+    (k : ℝ) * (∑ t ∈ T with bad t, w t) ≤ ξ / 4 * V + ξ / 4 * ((Y : ℝ) / Real.log Y ^ k) := by
+    refine (mul_le_mul_of_nonneg_left hl' (Nat.cast_nonneg k)).trans ?_
+    rw [mul_add, ← mul_assoc]
+    exact add_le_add (mul_le_mul_of_nonneg_right hcut hV) he
+  have hmoment :
+    ξ / 2 * V + 4 * (∑ t ∈ T, w t) + (k : ℝ) * (∑ t ∈ T with bad t, w t) ≤
+      ∑ t ∈ T, w t * hits t := by
+    have h₁ := (le_max_right _ _).trans hM'
+    have h₂ := (le_max_left _ _).trans hM'
+    linarith only [h₁, h₂, hpen]
+  have hY₀ : 0 ≤ (Y : ℝ) := Nat.cast_nonneg _
+  have hz : 1 < z := Real.one_lt_rpow hY (mul_pos hρ hε)
+  have hb' : (Y : ℝ) ^ (3 : ℕ) ≤ z ^ b := by
+    rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hY₀]
+    exact Real.rpow_le_rpow_of_exponent_le hY.le hpowb
+  have hL (t : ℕ) (ht : t ∈ T) (i : Fin n) : 0 < L i t ∧ (L i t : ℝ) ≤ z ^ b := by
+    obtain ⟨hpos, hle⟩ :=
+      hvalue P S hP hS hres (hdiv _ (hmem i)) (Finset.mem_Ico.mp (Finset.mem_filter.mp ht).1).2
+    rw [AnalyticNumberTheory.AGP.larsen_form_affine] at hpos hle
+    exact ⟨hpos, (by exact_mod_cast hle : (L i t : ℝ) ≤ (Y : ℝ) ^ (3 : ℕ)).trans hb'⟩
+  have hrough {t : ℕ} (hn : ¬bad t) (i : Fin n) (p : ℕ) (hp : p ∈ (L i t).primeFactors) :
+    z ≤ (p : ℝ) := by
+    obtain ⟨hprime, hdvd, _⟩ := Nat.mem_primeFactors.mp hp
+    by_contra! hlt
+    exact
+      hn
+        ⟨i, Finset.mem_univ _, p,
+          Finset.mem_filter.mpr
+            ⟨Finset.mem_Icc.mpr ⟨hprime.one_lt.le, Nat.le_floor hlt.le⟩, hprime⟩,
+          hdvd⟩
+  have hcard' (t : ℕ) (ht : t ∈ T) (hn : ¬bad t) : (∏ i, L i t : ℕ).primeFactors.card ≤ b * k := by
+    have hpos : 0 < ∏ i, L i t := Finset.prod_pos fun i _ ↦ (hL t ht i).1
+    have hle : ((∏ i, L i t : ℕ) : ℝ) ≤ z ^ (b * k) := by
+      rw [Nat.cast_prod, pow_mul]
+      exact
+        (Finset.prod_le_prod₀ (fun i _ ↦ Nat.cast_nonneg (L i t))
+              (fun i _ ↦ (hL t ht i).2)).trans_eq
+          (Finset.prod_const _)
+    refine AnalyticNumberTheory.AGP.rough_prime_factors_card hpos hz hle (fun p hp ↦ ?_)
+    obtain ⟨hprime, hdvd, _⟩ := Nat.mem_primeFactors.mp hp
+    obtain ⟨i, _, hi⟩ := (hprime.prime.dvd_finsetProd_iff (L · t)).mp hdvd
+    exact hrough hn i p (Nat.mem_primeFactors.mpr ⟨hprime, hi, (hL t ht i).1.ne'⟩)
+  have hsuccess :=
+    hc A B hAB T bad (Y := Y) (Nat.cast_le.mp hZ.1) hz hL (fun _ _ ↦ hrough) hcard'
+      (by simpa only [V, J, w, hits, L, k, Z, Y, Function.comp_apply, mul_assoc] using hmoment)
+  rw [Fintype.card_fin] at hsuccess
+  rw [← mul_div_assoc] at hsuccess
+  refine hsuccess.trans (Nat.cast_le.mpr (Finset.card_le_card ?_))
+  intro t ht
+  obtain ⟨ht, hfive⟩ := Finset.mem_filter.mp ht
+  refine Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp ht).1, hfive.trans_eq ?_⟩
+  refine
+    Finset.card_bij (fun i _ ↦ d i) (fun i hi ↦ ?_) (fun i _ j _ hij ↦ d.injective hij)
+      (fun j hj ↦ ?_)
+  · exact Finset.mem_filter.mpr ⟨hmem i, (hform i t).symm ▸ (Finset.mem_filter.mp hi).2⟩
+  · let j' : ↥block := ⟨j, (Finset.mem_filter.mp hj).1⟩
+    let i := e.symm j'
+    have he : d i = j := congrArg Subtype.val (e.apply_symm_apply j')
+    exact
+      ⟨i,
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, by
+            change (L i t).Prime
+            rw [← hform, he]
+            exact (Finset.mem_filter.mp hj).2⟩,
+        he⟩
 
 /-- Under GRH and the uniform five-prime sieve input, every sufficiently large
 real target has the Larsen count of Carmichael numbers in its right-hand open
@@ -1242,5 +1527,24 @@ public theorem larsen_five_sieve_of_tuple_moments {M U D R : ℕ} {ξ : ℝ} (hM
       Finset.sum_attach block
         (fun i ↦ if (AnalyticNumberTheory.AGP.larsenForm D R c i t).Prime then 1 else 0)
   simpa only [he] using hcount
+
+/-- Under Dirichlet GRH, every sufficiently large real target has the stated
+number of Carmichael numbers in its right-hand open interval. Every positive
+integer base through the growing cutoff passes the strong Miller–Rabin test.
+The window exponent `p > 2` and cutoff multiplier `K > 0` are arbitrary. -/
+public theorem larsen_mr_bounds_of_GRH (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {p K : ℝ} (hp : 2 < p) (hK : 0 < K) :
+    ∀ᶠ X : ℝ in Filter.atTop,
+      ∃ R : Finset ℕ,
+        Real.exp (Real.log X / Real.log (Real.log X) ^ p) ≤ (R.card : ℝ) ∧
+          ∀ n ∈ R,
+            X < (n : ℝ) ∧
+              (n : ℝ) < X + X / (Real.log X) ^ p⁻¹ ∧
+              Nat.IsCarmichael n ∧
+              ∀ a : ℕ,
+                0 < a →
+                  (a : ℝ) ≤ K * Real.log (Real.log n) * Real.log (Real.log (Real.log n)) →
+                  StrongMillerRabinPass n (a : ZMod n) :=
+  larsen_mr_bounds_of_GRH_five hG (larsen_uniform_five_of_GRH hG) hp hK
 
 end PseudoPrime.PrimeTest.MillerRabin.AGP

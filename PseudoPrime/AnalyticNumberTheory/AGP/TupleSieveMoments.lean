@@ -440,7 +440,7 @@ public theorem tuple_sieve_moment_error {ι : Type*} (I : Finset ι) (D : Finset
 
 /-- A positive integer whose prime divisors are at least `z > 1`
 and whose value is at most `z^b` has at most `b` distinct prime divisors. -/
-private theorem rough_prime_factors_card {n b : ℕ} {z : ℝ} (hn : 0 < n) (hz : 1 < z)
+public theorem rough_prime_factors_card {n b : ℕ} {z : ℝ} (hn : 0 < n) (hz : 1 < z)
     (hval : (n : ℝ) ≤ z ^ b) (hrough : ∀ p ∈ n.primeFactors, z ≤ (p : ℝ)) :
     n.primeFactors.card ≤ b := by
   have hlo : z ^ n.primeFactors.card ≤ ∏ p ∈ n.primeFactors, (p : ℝ) := by
