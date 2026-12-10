@@ -124,6 +124,17 @@ theorem refined_appendix_jump_bounds
   simpa only [refinedAppendixJump, refinedSplineTranslatedKernel, hzero] using
     refined_translated_jump_bounds hcontrols
 
+/-- The rational evaluation at the same boundary gives a tighter jump cap
+for scalar comparisons close to the maximum error. -/
+theorem refined_appendix_jump_sharp
+    (hcontrols :
+      refinedSplineControls 66559 =
+        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+          63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
+    0 < refinedAppendixJump ∧ refinedAppendixJump < 1.37021 := by
+  simpa only [refinedAppendixJump, refinedSplineTranslatedKernel, zero_sub] using
+    refined_translated_jump_sharp hcontrols
+
 /-- Remove the right-sided exponential with the same height as the
 Appendix A jump. The remainder is the function used in the zeta test. -/
 noncomputable def refinedAppendixRemainder (u : ℝ) : ℝ :=

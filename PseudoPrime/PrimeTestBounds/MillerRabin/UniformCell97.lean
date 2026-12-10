@@ -26,15 +26,12 @@ private theorem prefix31_le97 (k : ℕ) (hk : k ∈ Finset.Ioc 0 31) : (k : ℝ)
   have hk31 : (k : ℝ) ≤ (31 : ℕ) := Nat.cast_le.mpr (Finset.mem_Ioc.mp hk).2
   exact hk31.trans (by norm_num only [Nat.cast_ofNat])
 
-/-- The finite-support principal bounds and Euler input at cutoff 97,
-together with the certified corrections, give coefficient 0.17.
-The prime gap rounds the cutoff to 97. -/
-public theorem uniform_bound_245_to_255 :
-    BoundOn UniformKorseltTriple (17 / 100) (49 / 2) (51 / 2) := by
-  apply
-    BoundOn.uniform_of_cutoff (X := 97) (B := 97) (by norm_num only) (by norm_num only)
-      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
-  intro n hn ho hu hg hU
+/-- An odd uniform Korselt triple through logarithm 25.5 has a rejecting prime
+at most 97 under GRH. The finite-support principal and Euler bounds absorb the
+certified corrections at this fixed cutoff. -/
+public theorem uniform_witness_97 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hU : Real.log n ≤ ((51 / 2 : ℚ) : ℝ)) : HasRejectingPrime n 97 := by
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
   have hH :=
     uniform_reflected_upper97
@@ -51,5 +48,14 @@ public theorem uniform_bound_245_to_255 :
       prefix31_le97 (by simpa only [Nat.floor_ofNat] using uniform_principal_lower97)
       (by simpa only [Nat.floor_ofNat] using uniform_euler_lower97) uniform_principal_upper97 hb
   simpa only [Nat.cast_ofNat] using hw
+
+/-- On the interval from log 24.5 to 25.5, the fixed cutoff 97 fits
+coefficient 0.17 for uniform Korselt triples. -/
+public theorem uniform_bound_245_to_255 :
+    BoundOn UniformKorseltTriple (17 / 100) (49 / 2) (51 / 2) := by
+  exact
+    BoundOn.of_fixed (B := 97) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (fun _ hn ho _ hu hg hU ↦ uniform_witness_97 hn ho hu hg hU)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

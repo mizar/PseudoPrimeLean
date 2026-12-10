@@ -120,14 +120,14 @@ theorem refined_translated_ratio_lower {N : ℝ} (hN : 0 ≤ N) (hNmax : N ≤ 2
 /-- The four certified controls at the translated clipping point imply that
 the jump `F(-e) - (-F(-e)/3)` lies strictly between zero and the Appendix A
 error coefficient. The check evaluates the Bernstein cubic at a rational point. -/
-theorem refined_translated_jump_bounds
+theorem refined_translated_jump_sharp
     (hcontrols :
       refinedSplineControls 66559 =
         (63133706173457548083536370178480405, 63135521918439741270570670135080546,
           63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
     let F (u : ℝ) := ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)
     let e : ℝ := 155 / 10 ^ 8
-    0 < 4 / 3 * F (-e) ∧ 4 / 3 * F (-e) < 1.371 := by
+    0 < 4 / 3 * F (-e) ∧ 4 / 3 * F (-e) < 1.37021 := by
   let u : ℝ := -(155 / 10 ^ 8)
   let s : ℝ := 1 + 10240 * u
   have h :=
@@ -138,8 +138,21 @@ theorem refined_translated_jump_bounds
   dsimp only at h
   change
     0 < 4 / 3 * (∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) ∧
-      4 / 3 * (∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) < 1.371
+      4 / 3 * (∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) < 1.37021
   rw [h]
   constructor <;> norm_num only [cubicBernstein, s, u, Int.cast_ofNat]
+
+/-- The sharp boundary comparison gives the jump bound used by the
+existing Chebyshev envelope. -/
+theorem refined_translated_jump_bounds
+    (hcontrols :
+      refinedSplineControls 66559 =
+        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+          63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
+    let F (u : ℝ) := ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)
+    let e : ℝ := 155 / 10 ^ 8
+    0 < 4 / 3 * F (-e) ∧ 4 / 3 * F (-e) < 1.371 :=
+  ⟨(refined_translated_jump_sharp hcontrols).1,
+    (refined_translated_jump_sharp hcontrols).2.trans (by norm_num only)⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

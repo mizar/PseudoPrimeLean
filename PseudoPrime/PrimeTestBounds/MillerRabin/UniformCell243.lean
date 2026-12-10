@@ -19,14 +19,11 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformCell243
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Under GRH the cutoff-243 budget supplies coefficient 0.21 on this
-closed interval. The prime gap gives a witness at most 241. -/
-public theorem uniform_bound_346_to_375 :
-    BoundOn UniformKorseltTriple (21 / 100) (173 / 5) (75 / 2) := by
-  apply
-    BoundOn.uniform_of_cutoff (X := 243) (B := 241) (by norm_num only) (by norm_num only)
-      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
-  intro n hn ho hu hg hU
+/-- Under GRH the cutoff-243 budget supplies a rejecting prime for odd uniform
+Korselt triples through logarithm 37.5. -/
+public theorem uniform_witness_243 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hU : Real.log n ≤ ((75 / 2 : ℚ) : ℝ)) : HasRejectingPrime n 243 := by
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
   have hH :=
     uniform_reflected_upper243
@@ -45,5 +42,13 @@ public theorem uniform_bound_346_to_375 :
       (Finset.Ioc 0 31) ht quarter_principal_lower243_explicit quarter_euler_lower243_explicit
       (uniform_abel_upper243 hg.riemann) hb
   simpa only [Nat.cast_ofNat] using hw
+
+/-- The cutoff 243 and the prime gap to 241 give coefficient 0.21
+on logarithms from 34.6 through 37.5 under GRH. -/
+public theorem uniform_bound_346_to_375 :
+    BoundOn UniformKorseltTriple (21 / 100) (173 / 5) (75 / 2) := by
+  exact
+    BoundOn.uniform_of_cutoff (X := 243) (B := 241) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by decide +kernel) uniform_witness_243
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

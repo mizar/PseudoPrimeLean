@@ -171,21 +171,20 @@ private theorem refined_mid_deficit_support {n p q r : ℕ} [NeZero n] [NeZero p
     refined_spline_correlation_zero (hl.le.trans (le_abs_self _))
   rw [hzero, mul_zero, mul_zero]
 
-/-- A weighted height bound of `3.36` for the correlation on the uncovered
-logarithmic interval gives a multiple of the reciprocal Mangoldt sum. -/
-theorem refined_mid_corr_deficit_le {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+/-- A pointwise bound for the weighted correlation height on the uncovered
+logarithmic interval bounds the deficit by a weighted reciprocal Mangoldt sum. -/
+theorem refined_mid_corr_deficit_weighted {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
     [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
     (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p)
-    (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 0 < X)
+    (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 0 < X) {height : ℝ → ℝ}
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
     (hheight :
       ∀ u ∈ Set.Ioc (Real.log X) (113 / 4),
-        Real.exp (u / 2) * |refinedSplineCorrelation u| ≤ 3.36) :
+        Real.exp (u / 2) * |refinedSplineCorrelation u| ≤ height u) :
     refinedMidCorrDeficit hp hq hr ≤
-      4.48 *
-        ∑ m ∈ Finset.Ioc ⌊X⌋₊ ⌊Real.exp (113 / 4)⌋₊,
-          ArithmeticFunction.vonMangoldt m / (m : ℝ) := by
-  rw [refined_mid_deficit_support hn ho hu hprod hp hq hr hX hpass, Finset.mul_sum]
+      ∑ m ∈ Finset.Ioc ⌊X⌋₊ ⌊Real.exp (113 / 4)⌋₊,
+        (4 / 3 * height (Real.log m)) * (ArithmeticFunction.vonMangoldt m / (m : ℝ)) := by
+  rw [refined_mid_deficit_support hn ho hu hprod hp hq hr hX hpass]
   apply Finset.sum_le_sum
   intro m hm
   obtain ⟨hmlo, hmhi⟩ := Finset.mem_Ioc.mp hm
@@ -198,20 +197,42 @@ theorem refined_mid_corr_deficit_le {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
   have hroot : Real.exp (Real.log m / 2) = Real.sqrt m := by
     rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hmpos, div_eq_mul_one_div]
   rw [hroot, mul_comm] at hrho
-  have hρ : |refinedSplineCorrelation (Real.log m)| ≤ 3.36 / Real.sqrt m :=
+  have hρ : |refinedSplineCorrelation (Real.log m)| ≤ height (Real.log m) / Real.sqrt m :=
     (le_div_iff₀ (Real.sqrt_pos.mpr hmpos)).mpr hrho
   obtain ⟨hlo, hhi⟩ := spline_pair_trace_bounds hp hq hr m
   have hA := mul_le_mul_of_nonneg_left ((le_abs_self _).trans hρ) (sub_nonneg.mpr hhi)
   have hB :=
     mul_le_mul_of_nonneg_right (show 1 - splinePairTrace hp hq hr m ≤ 4 / 3 by linarith only [hlo])
-      (div_nonneg (by norm_num only : (0 : ℝ) ≤ 3.36) (Real.sqrt_nonneg (m : ℝ)))
+      ((abs_nonneg _).trans hρ)
   calc
-    _ ≤ (ArithmeticFunction.vonMangoldt m / Real.sqrt m) * ((4 / 3) * (3.36 / Real.sqrt m)) :=
+    _ ≤
+        (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
+          ((4 / 3) * (height (Real.log m) / Real.sqrt m)) :=
       mul_le_mul_of_nonneg_left (hA.trans hB)
         (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg _))
-    _ = (4.48 * ArithmeticFunction.vonMangoldt m) / (Real.sqrt m * Real.sqrt m) := by
+    _ =
+        (4 / 3 * height (Real.log m) * ArithmeticFunction.vonMangoldt m) /
+          (Real.sqrt m * Real.sqrt m) :=
+      by
       simp only [div_eq_mul_inv, mul_inv_rev]
       ring
     _ = _ := by rw [Real.mul_self_sqrt hmpos.le, mul_div_assoc]
+
+/-- A constant weighted height bound of 3.36 gives the existing deficit
+bound with coefficient 4.48 on the reciprocal Mangoldt sum. -/
+theorem refined_mid_corr_deficit_le {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p)
+    (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 0 < X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (hheight :
+      ∀ u ∈ Set.Ioc (Real.log X) (113 / 4),
+        Real.exp (u / 2) * |refinedSplineCorrelation u| ≤ 3.36) :
+    refinedMidCorrDeficit hp hq hr ≤
+      4.48 *
+        ∑ m ∈ Finset.Ioc ⌊X⌋₊ ⌊Real.exp (113 / 4)⌋₊,
+          ArithmeticFunction.vonMangoldt m / (m : ℝ) := by
+  rw [Finset.mul_sum, show (4.48 : ℝ) = 4 / 3 * 3.36 by norm_num only]
+  exact refined_mid_corr_deficit_weighted hn ho hu hprod hp hq hr hX hpass hheight
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

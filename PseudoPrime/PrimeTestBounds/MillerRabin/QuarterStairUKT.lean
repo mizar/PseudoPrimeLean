@@ -11,6 +11,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformTo663
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairLowMass
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairMomentChecksLow
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairMomentChecksHigh
+import PseudoPrime.PrimeTestBounds.MillerRabin.CompactPairBound
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairDrops
@@ -151,13 +152,47 @@ private theorem quarter_stair_ukt_679082 {n : ℕ} (hn : 1 < n) (ho : Odd n)
       quarter_low_mass quarter_large_mass
   exact ⟨p, hp, hb.le, hfail⟩
 
-/-- Join the existing UKT intervals to the certified staircase at logarithm
-663, yielding a quarter-square witness through 679.082 for UKT composites. -/
-public theorem quarter_ukt_witness_to679082 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬n.Prime)
+/-- The certified final prefix gives a rejecting prime through 115288
+for an odd UKT input under GRH with logarithm at most 679.09025. -/
+private theorem quarter_stair_fixed_cutoff {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hln : Real.log n ≤ 679.082) : HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
-  by_cases h : Real.log n ≤ 663
-  · exact quarter_ukt_witness_to663 hn ho hnp hu hGRH h
-  exact (quarter_stair_ukt_679082 hn ho hu hGRH (le_of_not_ge h) hln).mono (le_max_right _ _)
+    (hL : Real.log n ≤ 679.09025) : HasRejectingPrime n 115288 := by
+  obtain ⟨hmass, hinit⟩ :=
+    quarter_stair_bounds_of_bands (by decide) (by decide) quarter_low_mass quarter_large_mass
+  have hprefix := quarter_stair_final_prefix hinit
+  have hbudget := quarter_stair_budget_of_mass hmass
+  obtain ⟨he, hc, hs, h0, hnn, hR, hpos, K, hK, hF⟩ := quarter_stair_test_regular
+  apply
+    uniform_witness_of_compact_mass (N := 1202610) hn ho hu hGRH he hc hs h0 hnn hR
+      (fun _ ↦ quarter_stair_test_tail) hK hF hpos
+  change
+    2 * Real.log n + 3 * compactEvenGamma quarterStairTest +
+        (∑ m ∈ Finset.range 1202610, quarterStairWeight m) <
+      4 * (∑ m ∈ Finset.range 1202610 with (m.minFac : ℝ) ≤ 115288, quarterStairWeight m)
+  have hfilter (m : ℕ) : ((m.minFac : ℝ) ≤ 115288) ↔ m.minFac < 115289 := by
+    have hcast : ((m.minFac : ℝ) ≤ ((115288 : ℕ) : ℝ)) ↔ m.minFac ≤ 115288 := Nat.cast_le
+    exact hcast.trans Nat.lt_succ_iff.symm
+  simpa only [hfilter] using
+    (show
+      2 * Real.log n + 3 * compactEvenGamma quarterStairTest +
+          (∑ m ∈ Finset.range 1202610, quarterStairWeight m) <
+        4 * (∑ m ∈ Finset.range 1202610 with m.minFac < 115289, quarterStairWeight m)
+      by linarith only [hL, hbudget, hprefix])
+
+/-- Extend the UKT quarter-square bound to log 679.09025 under GRH.
+The low interval, the staircase interval, and the final fixed cutoff
+cover the whole range. -/
+public theorem quarter_ukt_witness_to67909025 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hnp : ¬n.Prime)
+    (hu : UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hL : Real.log n ≤ 679.09025) : HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2)) := by
+  by_cases h₀ : Real.log n ≤ 663
+  · exact quarter_ukt_witness_to663 hn ho hnp hu hGRH h₀
+  rcases le_or_gt (Real.log n) 679.082 with hlo | hhi
+  · exact (quarter_stair_ukt_679082 hn ho hu hGRH (le_of_not_ge h₀) hlo).mono (le_max_right _ _)
+  have hs := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 679.082) hhi.le 2
+  exact
+    (quarter_stair_fixed_cutoff hn ho hu hGRH hL).mono
+      ((show (115288 : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 by linarith only [hs]).trans
+        (le_max_right _ _))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

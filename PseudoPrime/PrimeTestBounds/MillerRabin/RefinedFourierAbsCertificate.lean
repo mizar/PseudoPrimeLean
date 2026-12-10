@@ -123,22 +123,29 @@ private theorem refined_fourier_totals_of_prefix
     linarith only [hs, refined_abs_tail_bounds.2]
   exact ⟨hV', hA'⟩
 
+/-- The prefix totals bound the frequency-weighted Fourier transform of
+the spline using the certified variation of its cells. -/
+theorem refined_fourier_variation_of_prefix (hv : (refinedAbsBlock 0 0 66561).1 ≤ 1735303652981467)
+    (hs : (refinedAbsBlock 0 0 66561).2.1 ≤ 56946532925212473307) (t : ℝ) :
+    |t| * ‖splineAngularFourier refinedSplineLinear t‖ ≤ 2.04 := by
+  have hV := (refined_fourier_totals_of_prefix hv hs).1
+  refine (refined_fourier_le_variation t).trans ?_
+  have h : (refinedSplineVariation : ℝ) ≤ 2040000000000000 := by exact_mod_cast hV
+  linarith only [h]
+
 /-- Given upper bounds on both absolute totals through the bridge, obtain Fourier
 decay with coefficient 7.44 at every real frequency by bounding the remaining cells
 analytically. The numerical certificate can stop at the bridge. -/
 theorem refined_correlation_decay_of_prefix (hv : (refinedAbsBlock 0 0 66561).1 ≤ 1735303652981467)
     (hs : (refinedAbsBlock 0 0 66561).2.1 ≤ 56946532925212473307) :
     ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ 7.44 / (1 / 4 + t ^ 2) := by
-  obtain ⟨hV', hA'⟩ := refined_fourier_totals_of_prefix hv hs
+  have hA' := (refined_fourier_totals_of_prefix hv hs).2
   apply refined_correlation_decay_of_bounds
   · intro t
     refine (refined_fourier_le_abs_heights t).trans ?_
     have h : (refinedSplineAbsHeights : ℝ) ≤ 69427200000000000000 := by exact_mod_cast hA'
     linarith only [h]
-  · intro t
-    refine (refined_fourier_le_variation t).trans ?_
-    have h : (refinedSplineVariation : ℝ) ≤ 2040000000000000 := by exact_mod_cast hV'
-    linarith only [h]
+  · exact refined_fourier_variation_of_prefix hv hs
 
 /-- Telescope the differences of a nondecreasing integer sequence over a grid interval.
 The absolute height sum is bounded by twice the number of cells times the larger endpoint norm. -/

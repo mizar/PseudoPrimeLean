@@ -33,10 +33,10 @@ theorem quadraticHistory_absorbed {B : ℝ → ℝ} {T C U L : ℝ} (hC : 0 ≤ 
   have hh := habs.trans (mul_le_mul_of_nonneg_left hs hC)
   exact (min_le_right _ _).trans (max_le hh le_rfl)
 
-/-- Under GRH, an actual witness above the entrance extends any common-scale least-witness
-bound. The earlier bound covers inputs below the entrance. -/
+/-- An actual witness above the entrance extends any common-scale least-witness bound.
+The unconditional least-witness property compares it with the supplied witness,
+and the earlier bound covers inputs below the entrance. -/
 theorem quadraticHistory_bound {B : ℝ → ℝ} {T C : ℝ} (hT : 0 ≤ T) (hC : 0 ≤ C)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hprev :
       ∀ {n : ℕ}, 1 < n → Odd n → ¬n.Prime → ∀ L, Real.log n ≤ L → (compositeLeastPrime n : ℝ) ≤ B L)
     (hwit :
@@ -53,7 +53,7 @@ theorem quadraticHistory_bound {B : ℝ → ℝ} {T C : ℝ} (hT : 0 ≤ T) (hC 
   refine le_min (hprev hn ho hc L hlog) ?_
   by_cases hhigh : T ≤ Real.log n
   · obtain ⟨p, hp, hb, hr⟩ := hwit hn ho hc hhigh
-    have hm := (compositeLeastPrime_spec hGRH hn ho hc).2.2 p hp hr
+    have hm := (compositeLeastPrime_spec_unconditional hn ho hc).2.2 p hp hr
     have hs := pow_le_pow_left₀ (hT.trans hhigh) hlog 2
     exact
       ((Nat.cast_le.mpr hm).trans hb).trans

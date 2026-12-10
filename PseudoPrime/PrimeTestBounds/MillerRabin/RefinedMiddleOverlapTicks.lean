@@ -140,6 +140,27 @@ private theorem overlap_block_eq (i : Fin 21) :
   · exact overlapBlock19
   · exact overlapBlock20
 
+/-- The certified block sums also give integer upper bounds for the three
+shorter overlap intervals ending at log coordinates `-1`, `0`, and `1`. -/
+theorem overlap_prefix_ticks_le :
+    (∑ j ∈ Finset.range 180, overlapCap j * overlapWeight (j / 20)) ≤ 3000000000000000 ∧
+      (∑ j ∈ Finset.range 260, overlapCap j * overlapWeight (j / 20)) ≤ 60500000000000000 ∧
+      (∑ j ∈ Finset.range 340, overlapCap j * overlapWeight (j / 20)) ≤ 126000000000000000 := by
+  have h (n : ℕ) (hn : n ≤ 21) :
+    (∑ j ∈ Finset.range (n * 20), overlapCap j * overlapWeight (j / 20)) =
+      ∑ k ∈ Finset.range n, overlapBlockValues[k]?.getD 0 * overlapWeight k := by
+    rw [overlap_regroup]
+    apply Finset.sum_congr rfl
+    intro k hk
+    rw [overlap_block_eq ⟨k, (Finset.mem_range.mp hk).trans_le hn⟩]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [show (180 : ℕ) = 9 * 20 from rfl, h 9 (by decide)]
+    decide +kernel
+  · rw [show (260 : ℕ) = 13 * 20 from rfl, h 13 (by decide)]
+    decide +kernel
+  · rw [show (340 : ℕ) = 17 * 20 from rfl, h 17 (by decide)]
+    decide +kernel
+
 /-- The sum of the 420 height ticks times their exponential ticks is below the
 integer threshold for the absolute overlap mass bound. Each block of 20 height
 ticks is checked independently with exact integer Bernstein controls. -/

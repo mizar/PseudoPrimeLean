@@ -212,6 +212,23 @@ private theorem quarter_end_prefix :
   have hm : (m.minFac : ℝ) ≤ 115288 := by exact_mod_cast Nat.le_of_lt_succ h
   exact hm.trans (by norm_num only)
 
+/-- The initial prefix supplies the certified total through base 115288.
+Reuse the final crossing block for the fixed-cutoff extension. -/
+public theorem quarter_stair_final_prefix
+    (hinit :
+      492.738393716373 ≤ ∑ m ∈ Finset.range 1202610 with m.minFac < 109893, quarterStairWeight m) :
+    500.441494278694 ≤ ∑ m ∈ Finset.range 1202610 with m.minFac < 115289, quarterStairWeight m := by
+  have hscale : (quarterLogScale : ℝ) = 1000000000000 := by
+    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
+      Int.cast_natCast, Nat.cast_ofNat]
+  have hi : ((492738393716373 : ℤ) : ℝ) / quarterLogScale = 492.738393716373 := by
+    rw [hscale, Int.cast_ofNat]
+    norm_num only
+  have he := (quarter_cross_checked (hi.symm ▸ hinit)).1
+  rw [hscale, Int.cast_ofNat] at he
+  change 500.441494278694 ≤ quarterPrefix 115289
+  linarith only [he]
+
 /-- The initial prime-power prefix implies all real margin comparisons
 at the in-range prime crossings and at the right endpoint of the quarter extension. -/
 public theorem quarter_stair_crossings
@@ -258,6 +275,24 @@ public theorem quarter_stair_ukt_witness_of_mass {n : ℕ} (hn : 1 < n) (ho : Od
   exact
     quarter_stair_ukt_witness hn ho hu hGRH hlower hL (quarter_stair_budget_of_mass hmass) h.1 h.2
 
+/-- Convert the two certified bands into the total mass upper bound and the
+initial prime-power prefix lower bound for the staircase witness proofs. -/
+public theorem quarter_stair_bounds_of_bands {l u v : ℤ} (hl : 492537470908892 ≤ l)
+    (hupper : u + v ≤ 655722273897600) (hsmall : QuarterMassBand 0 109893 l u)
+    (hrest : QuarterMassBand 109893 1202610 0 v) :
+    (∑ m ∈ Finset.range 1202610, quarterStairWeight m) ≤ 655.7222738976 ∧
+      492.738393716373 ≤
+        ∑ m ∈ Finset.range 1202610 with m.minFac < 109893, quarterStairWeight m := by
+  have hinit := hsmall.lower_le
+  have hmass := (quarter_mass_band_join (by decide) (by decide) hsmall hrest).le_upper
+  have hscale : (quarterLogScale : ℝ) = 1000000000000 := by
+    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
+      Int.cast_natCast, Nat.cast_ofNat]
+  rw [hscale, ← Finset.range_eq_Ico] at hinit hmass
+  have h' : (492537470908892 : ℝ) ≤ l := by exact_mod_cast hl
+  have h'' : ((u + v : ℤ) : ℝ) ≤ 655722273897600 := by exact_mod_cast hupper
+  exact ⟨by linarith only [hmass, h''], quarter_initial_from_small (by linarith only [hinit, h'])⟩
+
 /-- Mass bands before and after the first crossing suffice for the strict
 UKT quarter-square witness bound. The sparse higher powers supply the rest of
 the initial prefix. -/
@@ -270,16 +305,7 @@ public theorem quarter_stair_ukt_witness_of_bands {n : ℕ} (hn : 1 < n) (ho : O
       p.Prime ∧
         (p : ℝ) < (1 / 4 : ℝ) * Real.log n ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  have hinit := hsmall.lower_le
-  have hmass := (quarter_mass_band_join (by decide) (by decide) hsmall hrest).le_upper
-  have hscale : (quarterLogScale : ℝ) = 1000000000000 := by
-    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
-      Int.cast_natCast, Nat.cast_ofNat]
-  rw [hscale, ← Finset.range_eq_Ico] at hinit hmass
-  have h' : (492537470908892 : ℝ) ≤ l := by exact_mod_cast hl
-  have h'' : ((u + v : ℤ) : ℝ) ≤ 655722273897600 := by exact_mod_cast hupper
-  exact
-    quarter_stair_ukt_witness_of_mass hn ho hu hGRH hlower hL (by linarith only [hmass, h''])
-      (quarter_initial_from_small (by linarith only [hinit, h']))
+  obtain ⟨hmass, hinit⟩ := quarter_stair_bounds_of_bands hl hupper hsmall hrest
+  exact quarter_stair_ukt_witness_of_mass hn ho hu hGRH hlower hL hmass hinit
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -73,6 +73,57 @@ private theorem log_pair_conductors {p q r n : ℕ} [NeZero p] [NeZero q] [NeZer
 
 /-- Under GRH and the all-pass hypothesis, compare the signed test to its correlation.
 The certified numerical zero budget and the supplied pole bound leave a strict margin
+of `153.995` from the sharper correlation zero estimate. The conductor,
+signed Gamma, mirror and correlation terms are displayed separately. -/
+private theorem refined_mid_prime_upper_terms_sharp {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
+    [Fact (2 < r)] (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n)
+    (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q)
+    (hr : Odd r) {X : ℝ}
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (hF : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ 7.44 / (1 / 4 + t ^ 2))
+    (hpole :
+      (154.19 : ℝ) <
+        2 *
+          (AnalyticNumberTheory.General.fourierLaplace (fun x ↦ (refinedSplineCorrelation x : ℂ))
+              (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ))).re) :
+    let S := Real.log X
+    let e : ℝ := 155 / 10 ^ 8
+    let f := splineSignedTest (fun u ↦ refinedSplineLinear (u - e / 2)) S
+    refinedMidPrimeSum hp hq hr X <
+      2 * (∫ u : ℝ, refinedSplineLinear u ^ 2) * Real.log n / 3 +
+              (2 * Real.log n / 3) * refinedSplineTranslatedKernel e S +
+              ((1 / (2 * Real.pi) : ℝ) •
+                  AnalyticNumberTheory.RiemannXi.zetaGammaPair (fun x ↦ (f x : ℂ)) (1 / 2)).re -
+            refinedMidMirrorSum hp hq hr X +
+          2 * refinedMidCorrDeficit hp hq hr -
+        153.995 := by
+  obtain ⟨hpq, hpr, hqr, ha, hb, hc, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
+  let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
+  let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
+  let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
+  let e : ℝ := 155 / 10 ^ 8
+  let S := Real.log X
+  have hK : (0 : ℝ) ≤ 7.44 := by norm_num only
+  have za := refined_character_zero_compare hpq (hGRH (p * q) a ha.1) ha.1 ha.2.1 e S hF
+  have zb := refined_character_zero_compare hpr (hGRH (p * r) b hb.1) hb.1 hb.2.1 e S hF
+  have zc := refined_character_zero_compare hqr (hGRH (q * r) c hc.1) hc.1 hc.2.1 e S hF
+  have hsig :=
+    refined_signed_pair_with_origin hp hq hr hpq hpr hqr hGRH (e := e) (S := S) hK hF
+      ⟨ha.2.2.2, ha.1, ha.2.1⟩ ⟨hb.2.2.2, hb.1, hb.2.1⟩ ⟨hc.2.2.2, hc.1, hc.2.1⟩
+  have hcorr := refined_corr_ukt_formula hn ho hu hprod hp hq hr hGRH hK hF hpass
+  have hzeta := refined_correlation_zeta_real hGRH.riemann hK hF
+  have hzero := refined_correlation_zero_sharp hGRH.riemann
+  have hdef := refined_mid_corr_deficit_eq hp hq hr
+  dsimp only at hcorr
+  dsimp only [a, b, c, S, e] at za zb zc hsig
+  rw [refined_mid_even_arithmetic hp hq hr X, log_pair_conductors hprod,
+    refined_mid_test_origin] at hsig
+  dsimp only
+  linarith only [za, zb, zc, hsig, hcorr, hzeta, hzero, hdef, hpole]
+
+/-- Under GRH and the all-pass hypothesis, compare the signed test to its correlation.
+The certified numerical zero budget and the supplied pole bound leave a strict margin
 of `153.846`. The conductor term, signed Gamma term, mirror sum and correlation deficit
 are displayed separately at the actual cutoff. -/
 theorem refined_mid_prime_upper_with_terms {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
@@ -98,29 +149,9 @@ theorem refined_mid_prime_upper_with_terms {n p q r : ℕ} [NeZero p] [NeZero q]
             refinedMidMirrorSum hp hq hr X +
           2 * refinedMidCorrDeficit hp hq hr -
         153.846 := by
-  obtain ⟨hpq, hpr, hqr, ha, hb, hc, _⟩ := pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
-  let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-  let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-  let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-  let e : ℝ := 155 / 10 ^ 8
-  let S := Real.log X
-  have hK : (0 : ℝ) ≤ 7.44 := by norm_num only
-  have za := refined_character_zero_compare hpq (hGRH (p * q) a ha.1) ha.1 ha.2.1 e S hF
-  have zb := refined_character_zero_compare hpr (hGRH (p * r) b hb.1) hb.1 hb.2.1 e S hF
-  have zc := refined_character_zero_compare hqr (hGRH (q * r) c hc.1) hc.1 hc.2.1 e S hF
-  have hsig :=
-    refined_signed_pair_with_origin hp hq hr hpq hpr hqr hGRH (e := e) (S := S) hK hF
-      ⟨ha.2.2.2, ha.1, ha.2.1⟩ ⟨hb.2.2.2, hb.1, hb.2.1⟩ ⟨hc.2.2.2, hc.1, hc.2.1⟩
-  have hcorr := refined_corr_ukt_formula hn ho hu hprod hp hq hr hGRH hK hF hpass
-  have hzeta := refined_correlation_zeta_real hGRH.riemann hK hF
-  have hzero := refined_correlation_zero_le_budget hGRH.riemann hF
-  have hdef := refined_mid_corr_deficit_eq hp hq hr
-  dsimp only at hcorr
-  dsimp only [a, b, c, S, e] at za zb zc hsig
-  rw [refined_mid_even_arithmetic hp hq hr X, log_pair_conductors hprod,
-    refined_mid_test_origin] at hsig
-  dsimp only
-  linarith only [za, zb, zc, hsig, hcorr, hzeta, hzero, hdef, hpole]
+  have h := refined_mid_prime_upper_terms_sharp hGRH hn ho hu hprod hp hq hr hpass hF hpole
+  dsimp only at h ⊢
+  linarith only [h]
 
 /-- The upper-bound terms other than the pole, the correlation zeros and the trace deficit.
 At cutoff `X` these are the conductor contribution, the signed Gamma term and the negative
@@ -270,22 +301,22 @@ theorem refined_mid_decay_weighted_le {u : ℝ} (hu : 3.2501 ≤ u) :
     |refinedSplineLinear u| * Real.exp (u / 2) ≤ 1.6 :=
   (refined_decay_weighted_le_sharp hu).trans (by norm_num only)
 
-/-- At correlation arguments at least `23`, the overlap lies in `[-13/4, 2]`
-and the shifted factor lies in the exponential tail. A weighted absolute mass
-at most `2.1` on the overlap gives the required correlation height `3.36`. -/
-theorem refined_mid_corr_height_of_mass
-    (hMass : (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 2.1)
-    {u : ℝ} (hu : 23 ≤ u) : Real.exp (u / 2) * |refinedSplineCorrelation u| ≤ 3.36 := by
-  let I : Set ℝ := Set.Icc (-(13 / 4)) 2
+/-- At correlation arguments at least 23 the shifted factor lies in the
+exponential tail. A right endpoint beyond its support bounds the weighted
+correlation height by 1.6 times the weighted mass up to that endpoint. -/
+theorem refined_corr_height_on_prefix {u b M : ℝ} (hu : 23 ≤ u) (hb : 25 ≤ u + b)
+    (hMass : (∫ v in Set.Icc (-(13 / 4) : ℝ) b, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ M) :
+    Real.exp (u / 2) * |refinedSplineCorrelation u| ≤ 1.6 * M := by
+  let I : Set ℝ := Set.Icc (-(13 / 4)) b
   let f (v : ℝ) := Real.exp (u / 2) * (refinedSplineLinear v * refinedSplineLinear (u + v))
   let w (v : ℝ) := |refinedSplineLinear v| * Real.exp (-v / 2)
   have hzero (v : ℝ) (hv : v ∉ I) : f v = 0 := by
-    have h : ¬(-(13 / 4) : ℝ) ≤ v ∨ ¬v ≤ 2 := not_and_or.mp hv
+    have h : ¬(-(13 / 4) : ℝ) ≤ v ∨ ¬v ≤ b := not_and_or.mp hv
     rcases h with h | h
     · have hleft : refinedSplineLinear v = 0 :=
         refined_spline_linear_zero (Or.inl (by linarith only [lt_of_not_ge h]))
       simp only [f, hleft, zero_mul, mul_zero]
-    · have hright : 25 ≤ u + v := by linarith only [hu, lt_of_not_ge h]
+    · have hright : 25 ≤ u + v := by linarith only [hb, lt_of_not_ge h]
       simp only [f, refined_spline_linear_zero (Or.inr hright), mul_zero]
   have hρ : Real.exp (u / 2) * refinedSplineCorrelation u = ∫ v in I, f v := by
     rw [MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero hzero,
@@ -321,7 +352,14 @@ theorem refined_mid_corr_height_of_mass
             mul_le_mul_of_nonneg_left (refined_mid_decay_weighted_le htail)
               (mul_nonneg (abs_nonneg _) (Real.exp_nonneg _))
     _ = 1.6 * ∫ v in I, w v := MeasureTheory.integral_const_mul _ _
-    _ ≤ _ := (mul_le_mul_of_nonneg_left hMass (by norm_num only)).trans_eq (by norm_num only)
+    _ ≤ _ := mul_le_mul_of_nonneg_left hMass (by norm_num only)
+
+/-- At correlation arguments at least 23, the mass bound 2.1 on
+`[-13/4,2]` yields the weighted correlation height 3.36. -/
+theorem refined_mid_corr_height_of_mass
+    (hMass : (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 2.1)
+    {u : ℝ} (hu : 23 ≤ u) : Real.exp (u / 2) * |refinedSplineCorrelation u| ≤ 3.36 := by
+  exact (refined_corr_height_on_prefix hu (by linarith only [hu]) hMass).trans_eq (by norm_num only)
 
 /-- The signed prime-sum upper bound used in the global witness proof follows from
 the weighted absolute overlap mass and the two bounds on the
@@ -450,11 +488,11 @@ private theorem refined_mid_gamma_band {S y : ℝ} (hy : 1 / 2 ≤ y) :
 /-- Above the cutoff 28.251 both factors in the translated convolution's overlap
 lie in the rounded exponential tail, so the product is bounded by the
 square of the weighted tail height times the exact overlap length. -/
-theorem refined_mid_weighted_kernel_edge {S : ℝ} (hS : 28.251 ≤ S) :
+private theorem refined_mid_weighted_kernel_edge_sharp {S : ℝ} (hS : 28.251 ≤ S) :
     |refinedSplineTranslatedKernel (155 / 10 ^ 8) S| * Real.exp ((S - 155 / 10 ^ 8) / 2) ≤
-      2.56 * max (50 + 155 / 10 ^ 8 - S) 0 := by
+      2.4649 * max (50 + 155 / 10 ^ 8 - S) 0 := by
   let e : ℝ := 155 / 10 ^ 8
-  change |refinedSplineTranslatedKernel e S| * Real.exp ((S - e) / 2) ≤ 2.56 * max (50 + e - S) 0
+  change |refinedSplineTranslatedKernel e S| * Real.exp ((S - e) / 2) ≤ 2.4649 * max (50 + e - S) 0
   rcases le_or_gt (50 + e) S with hfar | hnear
   · rw [refined_spline_translated_kernel_zero (Or.inr (by linarith only [hfar])), abs_zero,
       zero_mul, max_eq_right (sub_nonpos.mpr hfar), mul_zero]
@@ -468,7 +506,7 @@ theorem refined_mid_weighted_kernel_edge {S : ℝ} (hS : 28.251 ≤ S) :
       simp only [f, refined_spline_linear_zero (Or.inr hw), mul_zero]
     · have hv' : 25 ≤ v := (not_le.mp h).le
       simp only [f, refined_spline_linear_zero (Or.inr hv'), zero_mul, mul_zero]
-  have hi (v : ℝ) (hv : v ∈ I) : ‖f v‖ ≤ 2.56 := by
+  have hi (v : ℝ) (hv : v ∈ I) : ‖f v‖ ≤ 2.4649 := by
     have ha : 3.2501 ≤ v := by
       have hl := (Set.mem_Icc.mp hv).1
       dsimp only [e] at hl
@@ -486,8 +524,8 @@ theorem refined_mid_weighted_kernel_edge {S : ℝ} (hS : 28.251 ≤ S) :
           (|refinedSplineLinear v| * Real.exp (v / 2)) *
             (|refinedSplineLinear (S - e - v)| * Real.exp ((S - e - v) / 2)) :=
         by ring
-      _ ≤ (1.6 : ℝ) * 1.6 :=
-        mul_le_mul (refined_mid_decay_weighted_le ha) (refined_mid_decay_weighted_le hb)
+      _ ≤ (1.57 : ℝ) * 1.57 :=
+        mul_le_mul (refined_decay_weighted_le_sharp ha) (refined_decay_weighted_le_sharp hb)
           (mul_nonneg (abs_nonneg _) (Real.exp_nonneg _)) (by norm_num only)
       _ = _ := by norm_num only
   have hint :=
@@ -502,6 +540,14 @@ theorem refined_mid_weighted_kernel_edge {S : ℝ} (hS : 28.251 ≤ S) :
     rw [Real.volume_real_Icc, show (25 : ℝ) - (S - e - 25) = 50 + e - S by ring]
   rw [hmeasure] at hint
   exact hint
+
+/-- The weighted translated kernel is at most 2.56 times its overlap length
+at logarithmic cutoffs of at least 28.251. -/
+theorem refined_mid_weighted_kernel_edge {S : ℝ} (hS : 28.251 ≤ S) :
+    |refinedSplineTranslatedKernel (155 / 10 ^ 8) S| * Real.exp ((S - 155 / 10 ^ 8) / 2) ≤
+      2.56 * max (50 + 155 / 10 ^ 8 - S) 0 :=
+  (refined_mid_weighted_kernel_edge_sharp hS).trans
+    (mul_le_mul_of_nonneg_right (by norm_num only) (le_max_right _ _))
 
 private theorem refined_mid_gamma_band_at_origin {S y : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S) (hy : 0 < y)
     (hy₁ : y ≤ 1 / 2) :
@@ -607,10 +653,37 @@ private theorem refined_mid_gamma_tail_small {S : ℝ} (hS : 50 + 155 / 10 ^ 8 �
       _ ≤ _ := one_div_le_one_div_of_le (by norm_num only) he24
   exact hb.trans_lt (by linarith only [hE])
 
-/-- Beyond the right support endpoint the signed prime sum satisfies the upper bound
-of the global comparison. The conductor and mirror terms vanish, and
-the weighted kernel bound makes the remaining Gamma correction smaller than
-the margin between the certified pole and zero bounds. -/
+/-- Beyond the right support endpoint, the conductor and mirror terms vanish.
+The Gamma bound and the sharper correlation zero estimate then save 153.949
+in the signed prime sum. -/
+theorem refined_prime_upper_past_support {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {X : ℝ} (hX : 0 < X) (hS : 50 + 155 / 10 ^ 8 ≤ Real.log X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (hF : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ 7.44 / (1 / 4 + t ^ 2))
+    (hpole :
+      (154.19 : ℝ) <
+        2 *
+          (AnalyticNumberTheory.General.fourierLaplace (fun x ↦ (refinedSplineCorrelation x : ℂ))
+              (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ))).re) :
+    refinedMidPrimeSum hp hq hr X ≤
+      2 * (∫ u : ℝ, refinedSplineLinear u ^ 2) * Real.log n / 3 - 153.949 := by
+  have hmain := refined_mid_prime_upper_terms_sharp hGRH hn ho hu hprod hp hq hr hpass hF hpole
+  have hdef :=
+    refined_mid_corr_deficit_zero hn ho hu hprod hp hq hr hX
+      ((by norm_num only : (113 / 4 : ℝ) ≤ 50 + 155 / 10 ^ 8).trans hS) hpass
+  have hkernel : refinedSplineTranslatedKernel (155 / 10 ^ 8) (Real.log X) = 0 :=
+    refined_spline_translated_kernel_zero (Or.inr (by linarith only [hS]))
+  dsimp only at hmain
+  rw [hkernel, mul_zero, add_zero, refined_mid_mirror_zero hp hq hr hS, sub_zero,
+    refined_signed_gamma_pair_spatial hS (by norm_num only) hF, hdef, mul_zero, add_zero] at hmain
+  have hγ := (abs_lt.mp (refined_mid_gamma_tail_small hS)).1
+  linarith only [hmain, hγ]
+
+/-- Beyond the right support endpoint the sharper upper bound implies the
+original signed prime-sum envelope. -/
 theorem refined_mid_prime_upper_past_support {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
     [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
     [Fact (2 < r)] (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n)
@@ -626,19 +699,11 @@ theorem refined_mid_prime_upper_past_support {n p q r : ℕ} [NeZero p] [NeZero 
     refinedMidPrimeSum hp hq hr X ≤
       2 * (∫ u : ℝ, refinedSplineLinear u ^ 2) * Real.log n / 3 +
         refinedMidSignedError (Real.log X) := by
-  apply
-    refined_mid_prime_upper_certified_mass hGRH hn ho hu hprod hp hq hr hX
-      ((by norm_num only : (23 : ℝ) ≤ 50 + 155 / 10 ^ 8).trans hS) hpass hF hpole
-  have hS₀ : 50 + 155 / 10 ^ 8 ≤ Real.log X := by linarith only [hS]
-  have hkernel : refinedSplineTranslatedKernel (155 / 10 ^ 8) (Real.log X) = 0 :=
-    refined_spline_translated_kernel_zero (Or.inr (by linarith only [hS₀]))
-  dsimp only [refinedMidArchCorrection, refinedMidArchBudget]
-  rw [hkernel, mul_zero, zero_add, refined_mid_mirror_zero hp hq hr hS₀, sub_zero,
-    refined_signed_gamma_pair_spatial hS₀ (by norm_num only) hF]
-  have hγ := (abs_lt.mp (refined_mid_gamma_tail_small hS)).1
+  have h := refined_prime_upper_past_support hGRH hn ho hu hprod hp hq hr hX hS hpass hF hpole
+  unfold refinedMidSignedError
   rw [ite_eq_right (by linarith only [hS]), max_eq_right (by linarith only [hS]), mul_zero,
     add_zero]
-  linarith only [hγ]
+  linarith only [h]
 
 /-- At logarithmic cutoffs at least 51 the signed prime sum satisfies the upper
 bound of the global comparison. The conductor and mirror terms vanish, and
@@ -665,11 +730,11 @@ theorem refined_mid_prime_upper_log51 {n p q r : ℕ} [NeZero p] [NeZero q] [NeZ
 
 /-- For logarithmic cutoffs at least 28.251, the conductor correction is
 bounded by the main positive-part term and a translation allowance of 0.001. -/
-theorem refined_mid_conductor_edge {L c : ℝ} (hL : 0 < L) (hc : 0.2699 ≤ c)
+private theorem refined_mid_conductor_edge_sharp {L c : ℝ} (hL : 0 < L) (hc : 0.2699 ≤ c)
     (hS : 28.251 ≤ Real.log (c * L ^ 2)) :
     let S := Real.log (c * L ^ 2)
     (2 * L / 3) * refinedSplineTranslatedKernel (155 / 10 ^ 8) S ≤
-      (5.12 / (3 * Real.sqrt 0.2699)) * max (50 - S) 0 + 0.001 := by
+      3.164 * max (50 - S) 0 + 0.001 := by
   let e : ℝ := 155 / 10 ^ 8
   let S := Real.log (c * L ^ 2)
   let M := max (50 - S) 0
@@ -696,34 +761,34 @@ theorem refined_mid_conductor_edge {L c : ℝ} (hL : 0 < L) (hc : 0.2699 ≤ c)
       _ ≤ _ := by
         have h := mul_le_mul_of_nonneg_right hM (by norm_num only [e] : 0 ≤ e)
         nlinarith only [h]
-  have hK := refined_mid_weighted_kernel_edge hS
-  change |refinedSplineTranslatedKernel e S| * Real.exp ((S - e) / 2) ≤ 2.56 * D at hK
+  have hK := refined_mid_weighted_kernel_edge_sharp hS
+  change |refinedSplineTranslatedKernel e S| * Real.exp ((S - e) / 2) ≤ 2.4649 * D at hK
   have hF :
-    |refinedSplineTranslatedKernel e S| * Real.exp (S / 2) ≤ 2.56 * (M + (23 * e + e ^ 2)) := by
+    |refinedSplineTranslatedKernel e S| * Real.exp (S / 2) ≤ 2.4649 * (M + (23 * e + e ^ 2)) := by
     rw [show S / 2 = (S - e) / 2 + e / 2 by ring, Real.exp_add, ← mul_assoc]
     refine (mul_le_mul_of_nonneg_right hK (Real.exp_nonneg _)).trans ?_
     rw [mul_assoc, mul_comm D]
     exact mul_le_mul_of_nonneg_left hprod (by norm_num only)
-  let K : ℝ := 5.12 / (3 * Real.sqrt 0.2699)
-  have hKc : (5.12 : ℝ) / (3 * Real.sqrt c) ≤ K :=
+  let K : ℝ := 4.9298 / (3 * Real.sqrt 0.2699)
+  have hKc : (4.9298 : ℝ) / (3 * Real.sqrt c) ≤ K :=
     div_le_div_of_nonneg_left (by norm_num only)
       (mul_pos (by norm_num only) (Real.sqrt_pos.mpr (by norm_num only)))
       (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hc) (by norm_num only))
-  have hroot : (0.519 : ℝ) ≤ Real.sqrt 0.2699 :=
+  have hroot : (0.5195 : ℝ) ≤ Real.sqrt 0.2699 :=
     (Real.le_sqrt (by norm_num only) (by norm_num only)).mpr (by norm_num only)
-  have hK0 : K ≤ 3.3 :=
+  have hK0 : K ≤ 3.164 :=
     (div_le_iff₀
           (mul_pos (by norm_num only)
             (Real.sqrt_pos.mpr (by norm_num only : (0 : ℝ) < 0.2699)))).mpr
       (by linarith only [hroot])
-  change (2 * L / 3) * refinedSplineTranslatedKernel e S ≤ K * M + 0.001
+  change (2 * L / 3) * refinedSplineTranslatedKernel e S ≤ 3.164 * M + 0.001
   calc
     _ ≤ (2 * L / 3) * |refinedSplineTranslatedKernel e S| :=
       mul_le_mul_of_nonneg_left (le_abs_self _) (by linarith only [hL])
     _ = (2 / (3 * Real.sqrt c)) * (|refinedSplineTranslatedKernel e S| * Real.exp (S / 2)) := by
       rw [hexp]
       field_simp [hr.ne']
-    _ ≤ (5.12 / (3 * Real.sqrt c)) * (M + (23 * e + e ^ 2)) := by
+    _ ≤ (4.9298 / (3 * Real.sqrt c)) * (M + (23 * e + e ^ 2)) := by
       have h :=
         mul_le_mul_of_nonneg_left hF
           (by exact div_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hr.le) :
@@ -732,10 +797,28 @@ theorem refined_mid_conductor_edge {L c : ℝ} (hL : 0 < L) (hc : 0.2699 ≤ c)
       ring
     _ ≤ K * (M + (23 * e + e ^ 2)) :=
       mul_le_mul_of_nonneg_right hKc (add_nonneg (le_max_right _ _) (by norm_num only [e]))
+    _ ≤ 3.164 * (M + (23 * e + e ^ 2)) :=
+      mul_le_mul_of_nonneg_right hK0 (add_nonneg (le_max_right _ _) (by norm_num only [e]))
     _ ≤ _ := by
-      have h := mul_le_mul_of_nonneg_right hK0 (by norm_num only [e] : 0 ≤ 23 * e + e ^ 2)
-      dsimp only [e] at h ⊢
-      linarith only [h]
+      dsimp only [e]
+      linarith only
+
+/-- The conductor term above cutoff 28.251 fits the original weighted
+overlap budget and its translation allowance. -/
+theorem refined_mid_conductor_edge {L c : ℝ} (hL : 0 < L) (hc : 0.2699 ≤ c)
+    (hS : 28.251 ≤ Real.log (c * L ^ 2)) :
+    let S := Real.log (c * L ^ 2)
+    (2 * L / 3) * refinedSplineTranslatedKernel (155 / 10 ^ 8) S ≤
+      (5.12 / (3 * Real.sqrt 0.2699)) * max (50 - S) 0 + 0.001 := by
+  have hRoot : Real.sqrt 0.2699 ≤ 0.52 := by
+    rw [← Real.sqrt_sq (by norm_num only : (0 : ℝ) ≤ 0.52)]
+    exact Real.sqrt_le_sqrt (by norm_num only)
+  have hK : (3.164 : ℝ) ≤ 5.12 / (3 * Real.sqrt 0.2699) :=
+    (le_div_iff₀ (mul_pos (by norm_num only) (Real.sqrt_pos.mpr (by norm_num only)))).mpr
+      (by linarith only [hRoot])
+  exact
+    (refined_mid_conductor_edge_sharp hL hc hS).trans
+      (add_le_add (mul_le_mul_of_nonneg_right hK (le_max_right _ _)) le_rfl)
 
 /-- Above logarithmic cutoff 28.251, a Gamma-minus-mirror bound of 0.045
 suffices for the archimedean budget at the global coefficients. The conductor
@@ -870,5 +953,42 @@ theorem refined_mid_arch_of_gamma {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero 
     hX ▸ mul_pos ((by norm_num only : (0 : ℝ) < 0.2699).trans_le hc) (sq_pos_of_pos hL)
   have hm := refined_mid_mirror_nonneg hn ho hu hprod hp hq hr hX₀ hS hpass
   exact refined_mid_arch_of_gamma_mirror hp hq hr hX hL hc hS ((sub_le_self _ hm).trans hΓ)
+
+/-- Above logarithmic cutoff 28.251, the certified tail and Gamma bound
+give a signed prime-sum correction of `-153.949 + 3.164 max (50 - log X) 0`.
+The mirror is nonnegative and the correlation deficit vanishes. -/
+theorem refined_mid_prime_upper_high_sharp {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
+    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+    {X c : ℝ} (hX : X = c * Real.log n ^ 2) (hL : 0 < Real.log n) (hc : 0.2699 ≤ c)
+    (hS : 28.251 ≤ Real.log X)
+    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
+    (hF : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ 7.44 / (1 / 4 + t ^ 2))
+    (hpole :
+      (154.19 : ℝ) <
+        2 *
+          (AnalyticNumberTheory.General.fourierLaplace (fun x ↦ (refinedSplineCorrelation x : ℂ))
+              (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ))).re)
+    (hΓ :
+      let f := splineSignedTest (fun u ↦ refinedSplineLinear (u - (155 / 10 ^ 8) / 2)) (Real.log X)
+      ((1 / (2 * Real.pi) : ℝ) •
+            AnalyticNumberTheory.RiemannXi.zetaGammaPair (fun x ↦ (f x : ℂ)) (1 / 2)).re ≤
+        0.045) :
+    refinedMidPrimeSum hp hq hr X ≤
+      2 * (∫ u : ℝ, refinedSplineLinear u ^ 2) * Real.log n / 3 - 153.949 +
+        3.164 * max (50 - Real.log X) 0 := by
+  have hX₀ : 0 < X :=
+    hX ▸ mul_pos ((by norm_num only : (0 : ℝ) < 0.2699).trans_le hc) (sq_pos_of_pos hL)
+  have hm := refined_mid_mirror_nonneg hn ho hu hprod hp hq hr hX₀ hS hpass
+  have hd :=
+    refined_mid_corr_deficit_zero hn ho hu hprod hp hq hr hX₀
+      ((by norm_num only : (113 / 4 : ℝ) ≤ 28.251).trans hS) hpass
+  have hk := refined_mid_conductor_edge_sharp hL hc (hX ▸ hS)
+  dsimp only at hk hΓ
+  rw [← hX] at hk
+  have hmain := refined_mid_prime_upper_terms_sharp hGRH hn ho hu hprod hp hq hr hpass hF hpole
+  dsimp only at hmain
+  linarith only [hmain, hm, hd, hk, hΓ]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

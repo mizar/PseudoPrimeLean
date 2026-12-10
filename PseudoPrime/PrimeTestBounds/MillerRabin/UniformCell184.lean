@@ -25,14 +25,11 @@ private theorem prefix_le (k : ℕ) (hk : k ∈ Finset.Ioc 0 31) : (k : ℝ) ≤
   have h : (k : ℝ) ≤ (31 : ℕ) := Nat.cast_le.mpr (Finset.mem_Ioc.mp hk).2
   exact h.trans (by norm_num only [Nat.cast_ofNat])
 
-/-- The certified finite budget and the prime gap to 181 give the
-stated coefficient on this closed interval for uniform Korselt triples under GRH. -/
-public theorem uniform_bound_306_to_346 :
-    BoundOn UniformKorseltTriple (1 / 5) (153 / 5) (173 / 5) := by
-  apply
-    BoundOn.uniform_of_cutoff (X := 184) (B := 181) (by norm_num only) (by norm_num only)
-      (by norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]) (by decide +kernel)
-  intro n hn ho hu hg hU
+/-- The cutoff-184 budget gives a prime rejecting base for odd uniform
+Korselt triples with log at most 34.6 under GRH. -/
+public theorem uniform_witness_184 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hU : Real.log n ≤ ((173 / 5 : ℚ) : ℝ)) : HasRejectingPrime n 184 := by
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hU
   have hH :=
     uniform_reflected_upper184
@@ -49,5 +46,13 @@ public theorem uniform_bound_306_to_346 :
       (Finset.Ioc 0 31) prefix_le quarter_principal_lower184_explicit
       quarter_euler_lower184_explicit quarter_principal_upper184_explicit hb
   simpa only [Nat.cast_ofNat] using hw
+
+/-- The cutoff 184 and the prime gap to 181 give coefficient 0.20 on the
+closed logarithmic interval from 30.6 through 34.6 for uniform Korselt triples. -/
+public theorem uniform_bound_306_to_346 :
+    BoundOn UniformKorseltTriple (1 / 5) (153 / 5) (173 / 5) := by
+  exact
+    BoundOn.uniform_of_cutoff (X := 184) (B := 181) (by norm_num only) (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by decide +kernel) uniform_witness_184
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

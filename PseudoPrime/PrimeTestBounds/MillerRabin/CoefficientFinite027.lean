@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianThroughMiddle
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027Correlation
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027Cutoff
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseCorrelation
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseMass
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseErrors
@@ -17,7 +18,6 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrtBound
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalMangoldtIntervalRH
 import PseudoPrime.Analysis.GammaExpRationalBounds
-import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.Analysis.UniformGridCover
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -78,56 +78,6 @@ private theorem finite027_overlap_band (hRH : RiemannHypothesis) {a b cap : ℝ}
     _ ≤ _ := by
       rw [← Finset.mul_sum]
       exact mul_le_mul_of_nonneg_left (by linarith only [hsum]) (mul_nonneg (by norm_num only) hcap)
-
-private theorem finite027_log_final :
-    (23.913741 : ℝ) ≤ Real.log (0.27 * 300000 ^ 2) ∧ Real.log (0.27 * 300000 ^ 2) ≤ 23.914 := by
-  have h :=
-    Analysis.rationalLogIntervalCheck_sound
-      (show
-        Analysis.rationalLogIntervalCheck 24300000000 35 24 (23913741 / 1000000) (23914 / 1000) =
-          true
-        by decide +kernel)
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-  exact h
-
-private theorem finite027_log_first : (23.51 : ℝ) ≤ Real.log (0.27 * 245354 ^ 2) := by
-  have h :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show
-          Analysis.rationalLogIntervalCheck (406340450883 / 25) 34 18 (2351 / 100) (2352 / 100) =
-            true
-          by decide +kernel)).1
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-  exact h
-
-/-- The prime cutoff range for the extension beyond the Gaussian endpoint. -/
-public theorem finite027_cutoff_band {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 300000) :
-    0.27 * L ^ 2 ∈ Set.Icc (406340450883 / 25 : ℝ) 24300000000 := by
-  have hL₀ : (0 : ℝ) < L := (by norm_num only : (0 : ℝ) < 245354).trans_le hL.1
-  have hm : (0.27 : ℝ) * 245354 ^ 2 ≤ 0.27 * L ^ 2 :=
-    mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num only) hL.1 2) (by norm_num only)
-  have hM : 0.27 * L ^ 2 ≤ (0.27 : ℝ) * 300000 ^ 2 :=
-    mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hL₀.le hL.2 2) (by norm_num only)
-  constructor
-  · norm_num only at hm ⊢
-    exact hm
-  · norm_num only at hM ⊢
-    exact hM
-
-/-- The new cutoff lies within the first overlap band of the staircase
-comparison throughout the additional logarithmic interval. -/
-public theorem finite027_log_band {L : ℝ} (hL : L ∈ Set.Icc (245354 : ℝ) 300000) :
-    Real.log (0.27 * L ^ 2) ∈ Set.Icc (23.51 : ℝ) 23.914 := by
-  obtain ⟨hm, hM⟩ := finite027_cutoff_band hL
-  have hlo : (406340450883 / 25 : ℝ) = 0.27 * 245354 ^ 2 := by norm_num only
-  have hhi : (24300000000 : ℝ) = 0.27 * 300000 ^ 2 := by norm_num only
-  rw [hlo] at hm
-  rw [hhi] at hM
-  have hmin : (0 : ℝ) < 0.27 * 245354 ^ 2 := by norm_num only
-  have hX := hmin.trans_le hm
-  exact
-    ⟨finite027_log_first.trans (Real.log_le_log hmin hm),
-      (Real.log_le_log hX hM).trans finite027_log_final.2⟩
 
 /-- A grid of certified fixed-point lower bounds for psi supplies the one-sided
 estimate needed at the witness cutoff. Each cell uses psi at its left endpoint

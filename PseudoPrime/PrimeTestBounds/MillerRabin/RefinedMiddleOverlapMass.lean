@@ -220,24 +220,25 @@ private theorem overlap_height_le {j : ℕ} (hj : j < 420) {v : ℝ}
             (mul_le_mul_of_nonneg_left hb ht₀)).trans_eq
         (by ring))
 
-/-- The 420 certified heights bound the integral of any continuous
+/-- A prefix of the certified heights bounds the integral of any continuous
 nonnegative weight controlled on each open cell by an integer tick. -/
-private theorem overlap_mass_of_ticks {w : ℝ → ℝ} {tick : ℕ → ℕ} {M : ℝ} (hcw : Continuous w)
+private theorem overlap_mass_of_ticks {w : ℝ → ℝ} {tick : ℕ → ℕ} {M U : ℝ} {count : ℕ}
+    (hcount : count ≤ 420) (hU : (count : ℝ) / 80 - 13 / 4 = U) (hcw : Continuous w)
     (hn : ∀ v, 0 ≤ w v)
     (ht :
       ∀ (j : ℕ),
-        j < 420 →
+        j < count →
           ∀ v ∈ Set.Ioo ((j : ℝ) / 80 - 13 / 4) (((j + 1 : ℕ) : ℝ) / 80 - 13 / 4),
             w v ≤ (tick j : ℝ) / 10 ^ 8)
-    (hB : ((∑ j ∈ Finset.range 420, overlapCap j * tick j : ℕ) : ℝ) ≤ M * (80 * 10 ^ 15)) :
-    (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * w v) ≤ M := by
+    (hB : ((∑ j ∈ Finset.range count, overlapCap j * tick j : ℕ) : ℝ) ≤ M * (80 * 10 ^ 15)) :
+    (∫ v in Set.Icc (-(13 / 4) : ℝ) U, |refinedSplineLinear v| * w v) ≤ M := by
   let a (j : ℕ) : ℝ := (j : ℝ) / 80 - 13 / 4
   let f (v : ℝ) := |refinedSplineLinear v| * w v
   have hc : Continuous f := continuous_refined_spline_linear.abs.mul hcw
   have hsum :=
-    intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume) (a := a) (n := 420)
-      (fun j _ ↦ hc.intervalIntegrable (a j) (a (j + 1)))
-  have hcell (j : ℕ) (hj : j < 420) :
+    intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume) (a := a) (n :=
+      count) (fun j _ ↦ hc.intervalIntegrable (a j) (a (j + 1)))
+  have hcell (j : ℕ) (hj : j < count) :
     (∫ v in a j..a (j + 1), f v) ≤ ((overlapCap j * tick j : ℕ) : ℝ) / (80 * 10 ^ 15) := by
     let B : ℝ := (overlapCap j : ℝ) / 10 ^ 7 * ((tick j : ℝ) / 10 ^ 8)
     have hab : a j ≤ a (j + 1) := by
@@ -249,20 +250,19 @@ private theorem overlap_mass_of_ticks {w : ℝ → ℝ} {tick : ℕ → ℕ} {M 
             intervalIntegrable_const
         intro v hv
         exact
-          mul_le_mul (overlap_height_le hj hv) (ht j hj v hv) (hn v)
+          mul_le_mul (overlap_height_le (hj.trans_le hcount) hv) (ht j hj v hv) (hn v)
             (div_nonneg (Nat.cast_nonneg _) (by norm_num only))
       _ = _ := by
         rw [intervalIntegral.integral_const, smul_eq_mul, Nat.cast_mul]
         simp only [a, B, Nat.cast_succ]
         ring
-  change (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, f v) ≤ _
-  rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ←
-    intervalIntegral.integral_of_le (by norm_num only : (-(13 / 4) : ℝ) ≤ 2)]
+  have hab : (-(13 / 4) : ℝ) ≤ U := by linarith only [hU, Nat.cast_nonneg (α := ℝ) count]
+  change (∫ v in Set.Icc (-(13 / 4) : ℝ) U, f v) ≤ _
+  rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
   have ha₀ : a 0 = -(13 / 4 : ℝ) := by norm_num only [a]
-  have ha₁ : a 420 = 2 := by norm_num only [a]
-  rw [← ha₀, ← ha₁, ← hsum]
+  rw [← ha₀, ← hU, ← hsum]
   calc
-    _ ≤ ∑ j ∈ Finset.range 420, ((overlapCap j * tick j : ℕ) : ℝ) / (80 * 10 ^ 15) :=
+    _ ≤ ∑ j ∈ Finset.range count, ((overlapCap j * tick j : ℕ) : ℝ) / (80 * 10 ^ 15) :=
       Finset.sum_le_sum (fun j hj ↦ hcell j (Finset.mem_range.mp hj))
     _ ≤ _ := by
       rw [← Finset.sum_div, ← Nat.cast_sum]
@@ -273,8 +273,9 @@ with the negative half-weight is at most 2.1. -/
 theorem refined_mid_overlap_mass_certified :
     (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 2.1 := by
   refine
-    overlap_mass_of_ticks (tick := fun j ↦ overlapWeight (j / 20))
-      (Real.continuous_exp.comp (continuous_neg.div_const 2)) (fun _ ↦ Real.exp_nonneg _) ?_ ?_
+    overlap_mass_of_ticks (count := 420) (tick := fun j ↦ overlapWeight (j / 20)) (by decide)
+      (by norm_num only) (Real.continuous_exp.comp (continuous_neg.div_const 2))
+      (fun _ ↦ Real.exp_nonneg _) ?_ ?_
   · intro j _ v hv
     exact (Real.exp_le_exp.mpr (by linarith only [hv.1])).trans (overlap_weight_le j)
   · have h :
@@ -282,6 +283,33 @@ theorem refined_mid_overlap_mass_certified :
         168000000000000000 := by
       exact_mod_cast overlap_ticks_le
     exact h.trans_eq (by norm_num only)
+
+/-- With the negative half-weight, shorter overlap intervals have smaller
+certified masses. The three cutoffs are used when the correlation argument
+is at least 24, 25, or 26, respectively. -/
+theorem refined_overlap_prefix_masses :
+    (∫ v in Set.Icc (-(13 / 4) : ℝ) 1, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 1.575 ∧
+      (∫ v in Set.Icc (-(13 / 4) : ℝ) 0, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 0.75625 ∧
+      (∫ v in Set.Icc (-(13 / 4) : ℝ) (-1), |refinedSplineLinear v| * Real.exp (-v / 2)) ≤
+        0.0375 := by
+  have h (k : ℕ) {U M : ℝ} (hk : k ≤ 420) (hU : (k : ℝ) / 80 - 13 / 4 = U)
+    (hB :
+      ((∑ j ∈ Finset.range k, overlapCap j * overlapWeight (j / 20) : ℕ) : ℝ) ≤
+        M * (80 * 10 ^ 15)) :
+    (∫ v in Set.Icc (-(13 / 4) : ℝ) U, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ M :=
+    overlap_mass_of_ticks hk hU (Real.continuous_exp.comp (continuous_neg.div_const 2))
+      (fun _ ↦ Real.exp_nonneg _)
+      (fun j _ _ hv ↦ (Real.exp_le_exp.mpr (by linarith only [hv.1])).trans (overlap_weight_le j))
+      hB
+  refine
+    ⟨h 340 (by decide) (by norm_num only) ?_, h 260 (by decide) (by norm_num only) ?_,
+      h 180 (by decide) (by norm_num only) ?_⟩
+  · rw [show (1.575 : ℝ) * (80 * 10 ^ 15) = 126000000000000000 by norm_num only]
+    exact_mod_cast overlap_prefix_ticks_le.2.2
+  · rw [show (0.75625 : ℝ) * (80 * 10 ^ 15) = 60500000000000000 by norm_num only]
+    exact_mod_cast overlap_prefix_ticks_le.2.1
+  · rw [show (0.0375 : ℝ) * (80 * 10 ^ 15) = 3000000000000000 by norm_num only]
+    exact_mod_cast overlap_prefix_ticks_le.1
 
 /-- At the right edge of each block, the positive half-weight equals
 one of the exponential weights already certified in reverse order. -/
@@ -307,8 +335,9 @@ positive half-weight, used when one convolution factor is in the decay tail. -/
 theorem refined_mid_positive_mass_certified :
     (∫ v in Set.Icc (-(13 / 4) : ℝ) 2, |refinedSplineLinear v| * Real.exp (v / 2)) ≤ 3.54 := by
   refine
-    overlap_mass_of_ticks (tick := fun j ↦ overlapWeight (25 - j / 20))
-      (Real.continuous_exp.comp (continuous_id.div_const 2)) (fun _ ↦ Real.exp_nonneg _) ?_ ?_
+    overlap_mass_of_ticks (count := 420) (tick := fun j ↦ overlapWeight (25 - j / 20)) (by decide)
+      (by norm_num only) (Real.continuous_exp.comp (continuous_id.div_const 2))
+      (fun _ ↦ Real.exp_nonneg _) ?_ ?_
   · intro j hj v hv
     exact overlap_positive_weight_le hj hv.2.le
   · have h :
