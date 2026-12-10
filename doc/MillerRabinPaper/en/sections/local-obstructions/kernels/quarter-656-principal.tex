@@ -1,0 +1,174 @@
+\paragraph{Principal explicit formula and boundary term}
+\hypertarget{proof:bridge663-principal}{}
+Set \(W(t)=w_X(t)\) and \(U=Xe^{21/8}\).
+The weighted prime-power sum is
+\(S_W(Y)=\sum_{m\le Y}\Lambda(m)W(m)\).
+Since the kernel vanishes at \(U\), the principal comparison
+quantity is \(4S_W(X)-S_W(U)\). Abel summation writes it as
+\[
+\begin{aligned}
+&4\int_1^X W(t)\,dt-\int_1^U W(t)\,dt
+ +4W(X)(\psi(X)-X)+3W(1)\\
+&\quad-4\int_1^X(\psi(t)-t)W'(t)\,dt
+ +\int_1^U(\psi(t)-t)W'(t)\,dt.
+\end{aligned}
+\]
+Only the inner sum ends at \(X\), so the signed error \(\psi(X)-X\)
+remains. The finite sum is constant between integers, and
+\(\psi(X)\) uses the floor of \(X\) at the boundary.
+
+\hypertarget{proof:bridge663-abel-atom}{}
+Lean obtains the same formula starting with each summand.
+Put \(P(t)=tW'(t)\) and let \(1\le v\le b\le U\).
+The lemma \lean|quarter_log_atom_656| uses
+\lean|Analysis.log_variation_integral| to get
+\[
+W(v)=\int_v^b\log(t/v)P'(t)\,dt-\log(b/v)P(b)+W(b).
+\]
+The primitive is \(\log(t/v)P(t)-W(t)\): the product rule
+cancels \(P(t)/t=W'(t)\). Subtracting its endpoint values
+with \lean|intervalIntegral.integral_eq_sub_of_hasDerivAt|
+gives the identity. With \(v=m\), multiply by \(\Lambda(m)\)
+and sum. The endpoint terms on the right are
+\(-P(b)\sum_{m\le b}\Lambda(m)\log(b/m)+W(b)\psi(b)\).
+The last sum uses the finite-sum form for \(\psi\) in
+Section~\ref{sec:chebyshev}.
+The lemmas \lean|quarter_second_abel_656| and
+\lean|quarter_log_integral_656| turn the finite sum of integrals
+starting at each \(m\) into one integral over contributions of
+integers \(m\le t\). At \(b=U\), the kernel has a fifth-order
+factor at its support endpoint, so
+\lean|quarter_support_jet_656| gives \(W(U)=P(U)=0\).
+
+The theorem \lean|quarter_centered_difference_656| uses this
+formula at \(b=X\) and \(b=U\) and separates the integral main
+term. Put
+\[
+F(t)=\sum_{m\le t}\Lambda(m)\log(t/m)-t+\log(2\pi)\log t.
+\]
+Outside integral points, \(tF'(t)=\psi(t)-t+\log(2\pi)\).
+With \(P(t)=tW'(t)\), the integral and boundary functional
+acting on \(F\) is
+\[
+\mathcal A_X(F)=4\int_1^X F(t)P'(t)\,dt
+ -\int_1^U F(t)P'(t)\,dt-4P(X)F(X)+3P(1)F(1).
+\]
+The lemma \lean|quarter_abel_zero_split_656| uses the zeta
+explicit formula for the logarithmically weighted Mangoldt sum
+to split \(F\) into nontrivial zeros, trivial zeros and a constant.
+The theorem \lean|quarter_centered_zero_eq_644| uses
+\lean|log_weighted_exact| for \(t>1\) and
+\lean|log_weighted_exact_one| at the lower endpoint.
+For a constant \(F(t)=c\), evaluating the integrals gives
+\(\mathcal A_X(F)=-cP(U)=0\), leaving the difference of
+the two zero contributions. This is
+\lean|quarter_principal_explicit_656|.
+In particular the cutoff boundary becomes
+\(4W(X)(\psi(X)-X+\log(2\pi))\), and
+\(-3\log(2\pi)W(1)\) is added at the lower end.
+
+Substituting \(t=Xu\) turns the principal integral into
+a kernel mass difference with leading term \(0.71780481\,r\)
+in \lean|quarter_integral_difference_656|.
+Deduct the missing lower range separately, use the
+\hyperlink{proof:bridge663-zeros}{nontrivial-zero action bound}
+\lean|quarter_bridge_zero_abel_lower| of at least \(-0.003117\)
+under RH, and include the trivial-zero and logarithmic
+endpoint estimates. The result is \lean|quarter_bridge_principal_lower|,
+the principal-side lower bound in the
+\hyperlink{proof:bridge663-compare}{rational comparison}.
+
+\paragraph{Constant corrections in the final principal comparison}
+\hypertarget{proof:bridge663-principal-constant}{}
+The theorem \lean|quarter_bridge_principal_lower| takes
+a signed boundary lower bound \(B\) from each branch.
+It retains the positive logarithmic boundary term using
+\lean|bridge_log_boundary|,
+\(4W_X(X)\log(2\pi)\ge0.002065\).
+Insert \(c\ge0.09319731\), \(r\le663/2\), and
+\(\log(2\pi)\ge1.837\) in the
+\hyperlink{proof:kernel656-cutoff-weight}{cutoff weight}.
+
+The \hyperlink{proof:kernel656-principal-mass}{principal integral's lower-end correction}
+is at most \((400/124-3)W_X(1)\).
+The lemma \lean|bridge_weight_one| bounds \(W_X(1)\)
+by \(0.0014\). Add the
+\hyperlink{proof:kernel656-trivial-zeros}{trivial-zero loss}
+\(0.000012\) and the
+\hyperlink{proof:bridge663-zeros}{nontrivial-zero loss}
+\(0.003117\), and credit the positive boundary:
+\[
+(400/124-3)\cdot0.0014+0.000012+0.003117-0.002065<0.001384.
+\]
+The principal lower bound is consequently
+\(0.71780481r+B-0.001384-(0.8+3\log(2\pi))W_X(1)\),
+used in the \hyperlink{proof:bridge663-common-constants}{common constants}.
+
+\paragraph{Tail of zeta zeros above height 100}
+\hypertarget{proof:zero-tail-100}{}
+Substituting the count 58 at height 100 in the
+\hyperlink{proof:ordinate-tail-abel}{inverse-square tail bound},
+\lean|section104_ordinate_tail_le| bounds the sum of
+\(1/|\Im\rho|^2\), with multiplicity, by \(0.0128\).
+The rational intervals for the logarithm and for \(\pi\) are
+used in this last substitution. The pointwise estimate
+\(|C(\gamma)|\le0.51506148/|\gamma|^2\) from
+\lean|quarter_phase_high_656| gives tail mass at most
+\(0.006592787\). Since the phase factor has modulus one,
+this is uniform in the argument. The
+\hyperlink{proof:bridge663-zeros}{finite zero-sum lower bound}
+deducts this tail from the low-height bound.
+
+\paragraph{Lower bound for the nontrivial zero sum}
+\hypertarget{proof:bridge663-zeros}{}
+The proof \lean|quarter_bridge_phase_trunc| uses the
+\hyperlink{proof:zero-count-100}{rational brackets for the 29 positive ordinates}
+\(g_i\) from \lean|low_zero_100_exists|.
+Pairing conjugates, the low part is
+\[
+Z(r)=2\sum_{i=1}^{29}\Re\bigl(e^{2ig_i\log r}C(g_i)\bigr),
+\qquad C=\texttt{quarterPhaseKernel656}.
+\]
+Join the endpoints \(r=328,329,330,331.5\) by a curvature
+bound in \(2\log r\).
+On \(r\in[l,u]\) with both endpoints bounded below by \(v\),
+\lean|quarter_bridge_phase_between| gives
+\[
+Z(r)\ge v-\frac{29(u-l)^2}{2l^2}.
+\]
+The factor 29 comes from \(2\sum_i g_i^2|C(g_i)|\le29\).
+The finite endpoint estimates thus give \(Z(r)\ge0.00371\)
+throughout the entire interval.
+
+The rational lower bounds at \(r=328,329,330,663/2\)
+are \(0.004706101,0.0045,0.00432,0.00402\), in that order.
+The first reuses the
+\hyperlink{proof:kernel656-zero-abel}{preceding interval certificate}.
+Take the smaller endpoint bound in each branch. In the last
+branch, for instance,
+\(0.00402-29(3/2)^2/(2\cdot330^2)>0.00371\);
+the other two give the same lower bound.
+
+Under RH, \lean|quarter_phase_truncation_lower_656| deducts
+at most \(0.006592787\) for the
+\hyperlink{proof:zero-tail-100}{tail above 100}.
+The finite zero sum through height \(T\ge100\) is therefore
+uniformly at least \(-0.002883\).
+When passing to the Abel action at the physical cutoff,
+\lean|zero_abel_of_phase| sums absolute lower-end corrections
+and deducts a further \(0.000234\).
+The lemma \lean|bridge_correction_sum| uses the
+\hyperlink{proof:kernel656-zero-abel}{same per-zero correction} as the preceding interval.
+For the needed bound \(W_X(1)\le0.0014\),
+\lean|bridge_weight_one| uses
+\(W_X(1)=\Re\widehat W(X^{-1})\) and
+\(4r\Re\widehat W(X^{-1})\le1.659189\)
+from \lean|quarter_main_conductor_box_663|.
+Since \(r\ge328\),
+\(W_X(1)\le1.659189/(4\cdot328)<0.0014\).
+This transfers the inverse-square correction bound \(0.000234\)
+to the final interval. Apply
+\lean|quarter_zero_integral_limit_656| on heights tending to
+infinity to retain the lower bound \(-0.003117\), used for the
+nontrivial-zero term in the
+\hyperlink{proof:bridge663-principal}{principal explicit formula}.

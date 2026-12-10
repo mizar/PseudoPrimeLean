@@ -1,0 +1,137 @@
+\paragraph{The first K197 comparison}\hypertarget{proof:gaussian-k197-first}{}
+On \(2657/4\le L\le2659/4\), use
+\(y=(500186760939/500000000000)L/2\) and \(X=y^2\).
+The theorem \lean|gaussian_k197_first_principal| uses the
+\hyperlink{proof:gaussian-k137-first}{principal kernel shared with K137}
+\lean|quarterKernel656|, combining the Chebyshev boundary estimate
+with gamma and logarithmic deductions. Write
+\(S_X(T)=\sum_{m\le T}W_X(m)\) for the principal weighted sum,
+where \(W_X(m)\) is its summand at modulus one.
+The quantity \(4S_X(X)-S_X(\infty)\) after deducting the three
+central gamma contributions exceeds \(0.71780481y-0.063502\).
+
+On the character side, \lean|early_pair_false| combines the
+\hyperlink{proof:gaussian-k197-shift}{forward terms from the auxiliary K197 shifts}
+with the terms at \(s=1/2\).
+For conductors, use \(t=L/2\le y\) and the sum \(4t\) of
+the three log conductors. Add the prime-power recovery from
+\lean|gaussian_fixed_power_comparison_197|, the tail from
+\lean|gaussian_abel_tail_early_197|, and the reflected Euler term.
+The lemma \lean|first_pair_false| inserts the rational bounds
+for the first interval to contradict the strict principal lower
+bound under passing. The theorem \lean|gaussian_k197_first_witness|
+turns this contradiction into a rejecting prime and passes it
+via the \hyperlink{proof:gaussian-prefix-cutoff-cert}{cutoff certificate}
+to the \hyperlink{proof:gaussian-low-prefix}{low-range join}.
+
+\paragraph{The K197 auxiliary shifts}\hypertarget{proof:gaussian-k197-shift}{}
+Put \(y=s_iL/2\) and take the
+\hyperlink{proof:bridge663-shift-data}{same six frequencies} \(f_j\)
+as in the comparison through \(L=663\). The coefficients
+of \lean|gaussianCoeff197| in that order are
+\[
+\begin{aligned}
+(c_j)_j=10^{-12}(&497455957549,-521243909418,-48079634860,\\
+ &-43374900824,132162470714,-117623471120).
+\end{aligned}
+\]
+The theorem \lean|gaussian_single_forward_197| applies the
+\hyperlink{proof:kernel656-seven-frequency}{finite Gram inequality}
+with cosine bound \(H\), giving
+\[
+\frac12\sum_{j,k}c_jc_kH(f_j-f_k)-\sum_jc_jH(f_j).
+\]
+The forward correction for each \(j\) subtracts the principal
+weighted sum at cutoff \(y^2e^{-f_j}\) from the contour remainder
+at the same cutoff, then multiplies by \(c_j\).
+Write \(A_\chi(y)\) for the sum of these corrections for \(\chi\).
+
+The theorem \lean|gaussian_scaled_shift_mix_197| applies the
+\hyperlink{proof:bridge663-shift-mix}{shifted explicit formula}
+to the three pair characters. With \(h_j=f_j-21/8\), the
+linear coefficient from the positive half-point is
+\[
+C_+=\frac{3(11/10)^5}{(8/5)^6}\sum_jc_je^{-h_j/2}.
+\]
+The log-conductor sum is \(2L=4y/s_i\).
+The expression \(\sum_\chi A_\chi(y)+C_+y\) splits into the
+conductor term \(\Theta_{197}(y)/s_i\), the negative pole term
+\(C_-/y\), three times the zeta zero sum, and the
+\hyperlink{proof:gaussian-k197-joint-reflection}{combined reflected Euler sum}.
+It is the conductor term that is divided by \(s_i\).
+The lower bound from the expansion is used in the
+\hyperlink{proof:gaussian-k197-first}{first comparison}
+and the \hyperlink{proof:gaussian-k197-later}{later intervals}.
+
+\paragraph{The K197 reflected Euler sum}
+\hypertarget{proof:gaussian-k197-joint-reflection}{}
+Write \(\tau(m)\) for the sum of real parts of the three
+characters and put \(d(m)=3-\tau(m)\), so \(0\le d(m)\le4\).
+Via the \hyperlink{proof:bridge663-euler}{transfer from primes to powers},
+\lean|shift_forward_of_refl| gives \(d(m)=0\) when
+\(m\le X=y^2\) and \(\Lambda(m)\ne0\).
+Using absolute convergence to exchange the six shifts and the
+Mangoldt series, \lean|gaussian_joint_reflection_eq_197| gives
+\[
+-\frac{(11/10)^5}{120}y^{-11/5}
+\sum_{m>X}\frac{d(m)\Lambda(m)}{m^{8/5}}J_{197}(2\log y+\log m),
+\]
+where \(J_{197}(v)=-\sum_jc_je^{(11/10)h_j}(v-h_j)^5\).
+
+The theorem \lean|gaussian_joint_reflection_lower_197| puts
+\(t=\log(m/X)\ge0\) and bounds \(J_{197}(4\log y+t)\) by a
+nonnegative upper estimate. The outer negative sign turns this
+and \(d(m)\le4\) into a lower bound.
+Under RH, \lean|gaussian_joint_to1000| gives \(-0.0011\)
+for \(332.15\le y\le1000\). Combine it with the zeta zero loss
+\(0.000009\) in the
+\hyperlink{proof:gaussian-k197-later}{auxiliary-shift bounds for later intervals}.
+
+\paragraph{Boundary terms on later K197 intervals}
+\hypertarget{proof:gaussian-k197-later}{}
+After the \hyperlink{proof:gaussian-k197-first}{first comparison},
+we bound the principal boundary term at \(X=y^2\) with
+\(y=s_iL/2\). The lemma \lean|local_boundary_of_cell| verifies
+\(y\ge a>0\) and \(A\le X\le B\) throughout the row, and uses
+\(\psi(X)-X\ge-E\) on \([A,B]\).
+Since \(W_X(X)\le0.09319732/y\),
+\[
+-4(\psi(X)-X)W_X(X)\le\frac{4E\cdot0.09319732}{a}.
+\]
+This is also the
+\hyperlink{proof:bridge663-boundary-transfer}{final quarter-square boundary method}.
+
+For example, \lean|gaussian_k197_cell133_witness| on
+\(6415/4\le L\le6543/4\) takes \(a=820.8\),
+\([A,B]=[673799,700957]\), and \(E=379\), bounding the loss by
+\(0.17214\). The theorem \lean|witness_below1000_of_boundary|
+uses this in the principal lower bound and adds the conductor
+and auxiliary-shift estimates. In a row with fixed radius scale,
+if the linear slope \lean|k197Slope| is nonpositive,
+\lean|wide_linear_lower| uses the right endpoint for its lower
+bound. Then \lean|mid_pair_false_with_abel| uses that bound
+and the reflection and tail estimates to rule out passing.
+The row witnesses transfer to the common cutoff by the
+\hyperlink{proof:gaussian-prefix-cutoff-cert}{cutoff certificate}.
+
+\paragraph{Last K197 interval and the join to K131}
+\hypertarget{proof:gaussian-k197-last}{}
+The theorem \lean|gaussian_k197_row163_witness| splits
+\([9039/4,9055/4]\) at \(9047/4\), with the same scale
+\(s=514237612213/500000000000\) on both sides.
+The cutoff \(X=(sL/2)^2\) lies in \([1350356,1352748]\)
+and \([1352747,1355142]\) respectively. The signed bounds are
+\(\psi(X)-X\ge-283\) and \(\psi(X)-X\ge-275\).
+With radius lower endpoints \(1162\) and \(1163\), the
+\hyperlink{proof:gaussian-k197-later}{boundary comparison}
+gives losses at most \(0.0908\) and \(0.08815\).
+Together with the conductor and auxiliary-shift lower bounds,
+\lean|witness_below1165| rules out passing.
+
+The \hyperlink{proof:gaussian-prefix-cutoff-cert}{cutoff certificate}
+is checked once at the shared scale and left endpoint \(9039/4\),
+so both witnesses lie below \(F(L)\).
+The shared endpoint \(9055/4\) is in the final K197 range
+and in the \hyperlink{proof:gaussian-k131-bridge}{K131 concavity range}.
+The \hyperlink{proof:gaussian-low-prefix}{low-range join}
+uses K197 through this endpoint and K131 thereafter.

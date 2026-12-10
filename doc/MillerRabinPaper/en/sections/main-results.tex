@@ -1,0 +1,193 @@
+\section{Main results and proof outline}\label{ux4e3bux7d50ux679c}
+\subsection{Main witness bounds}\label{sec:mr-main-bounds}
+
+For \(L\ge0\), define
+\[
+\begin{aligned}
+c&=\MRGaussianCoefficient, & a&=\MRGaussianAmplitude, & b&=\MRGaussianScale,\\
+G(L)&=cL^2-aL\exp\!\left(-\left(\frac{L}{b}\right)^2\right),\\
+F(L)&=\max\left\{2,\frac14L^2,G(L)\right\}.
+\end{aligned}
+\]
+Write \(d=\MRQuadraticCoefficient<c\) for the refined spline coefficient
+and \(B_t(L)=\max\{2,tL^2\}\) for a general coefficient \(t\). In particular,
+\[
+B_{1/4}(L)=\max\{2,L^2/4\},\qquad
+B_d(L)=\max\{2,dL^2\},\qquad B_c(L)=\max\{2,cL^2\}.
+\]
+
+\begin{mainwitnesstheorem}[Upper bounds on the least prime witness]\label{thm:mr-main-witness}
+Assume GRH for Dirichlet \(L\)-functions. For an odd composite \(n>1\)
+and \(L=\log n\),
+\[
+q_{\mathrm{MR}}(n)\le\min\{F(L),B_d(L)\}.
+\]
+Moreover,
+\[
+L\le\MRQuarterLimit\ \text{or}\ \neg\operatorname{UniformKorseltTriple}(n)
+\quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le B_{1/4}(L).
+\]
+\end{mainwitnesstheorem}
+
+Theorem~\ref{thm:F} gives the quarter-square bound up to \(\MRQuarterLimit\).
+For nonexceptional inputs, the all-range witness theorem gives this bound
+and Theorem~\ref{thm:C} gives its \(L\ge8\) form. Section~\ref{sec:gaussian-target}
+treats the remaining uniform triples. Section~\ref{proof:main-11} joins the
+ranges, and Section~\ref{sec:mr-spline-global} explains the library proof of
+the quadratic cutoff. Corollaries~\ref{thm:I} and \ref{thm:J} turn the
+witness bounds into primality criteria, while
+Corollary~\ref{thm:mr-cumulative} applies them to the cumulative maximum.
+
+\subsection{The quarter-square bound outside the exceptional class}
+\label{ux975eux4f8bux5916ux578bux306eux56dbux5206ux306eux4e00ux8a55ux4fa1}
+
+\setcounter{maintheorem}{2}
+\begin{maintheorem}\label{thm:C}
+Assume GRH. Let \(n>1\) be an odd composite with \(L\ge8\) and
+\(\neg\operatorname{UniformKorseltTriple}(n)\). Then
+\[
+q_{\mathrm{MR}}(n)\le L^2/4.
+\]
+\end{maintheorem}
+
+Section~\ref{proof:main-4} describes the nonexceptional branches and the
+range of the bound. The theorem is formalized in
+\texttt{Quarter\allowbreak{}Nonuniform\allowbreak{}Log8.\allowbreak{}lean}.\cite{R5}
+It covers \(\Omega=2\), the nonsquarefree cases with \(\Omega=3\), the
+nonexceptional squarefree cases with \(\Omega=3\), and \(\Omega\ge4\).
+
+\subsection{Bounds for uniform Korselt triples}
+
+For uniform Korselt triples, Theorem~\ref{thm:F} gives
+\(q_{\mathrm{MR}}(n)\le L^2/4\) up to \(\MRQuarterLimit\). The product of
+three distinct odd primes is at least \(105\), so the maximum with \(2\)
+can be dropped. Above \(\MRQuarterLimit\), Theorem~\ref{thm:G} gives
+\(q_{\mathrm{MR}}(n)\le dL^2\). Section~\ref{proof:main-14} and the
+subsequent sections give the passing conditions and the reduction to pair
+characters. Section~\ref{proof:main-10} joins the ranges through
+\(\MRQuarterLimit\).
+
+\subsection{Combining the witness bounds and deriving primality criteria}
+\label{ux578bux3068ux533aux9593ux3092ux5408ux308fux305bux305fux65e2ux77e5ux306eux4e0aux754c}
+
+The finite and all-range bounds below apply to every factorization type.
+Together with Theorem~\ref{thm:C}, they give a coefficient for each input.
+
+\setcounter{maintheorem}{5}
+\begin{maintheorem}\label{thm:F}
+Assume GRH. If \(n>1\) is an odd composite and \(L\le\MRQuarterLimit\), then
+\[
+q_{\mathrm{MR}}(n)\le\max\{2,L^2/4\}.
+\]
+\end{maintheorem}
+The theorem has no lower endpoint \(L\ge8\). Its current library
+declaration is \lean|quarter_witness_to679082|. Section~\ref{proof:main-10}
+explains how the ranges are joined.\cite{MRCurrent}
+
+\begin{maintheorem}\label{thm:G}
+Assume GRH. For every odd composite \(n>1\),
+\[
+q_{\mathrm{MR}}(n)\le\max\{2,\MRQuadraticCoefficient L^2\}.
+\]
+\end{maintheorem}
+The proof combines \lean|refined_global_witness| with the quarter-square
+bound for small inputs. Section~\ref{proof:main-11} gives the analytic inputs
+and joins the ranges, and Section~\ref{sec:formalization} identifies the
+corresponding public solution.
+
+\begin{maincorollary}\label{thm:H}
+Define
+\[
+c_{\mathrm{known}}(n)=
+\begin{cases}
+1/4,& L\le\MRQuarterLimit\ \text{or}\ \neg\operatorname{UniformKorseltTriple}(n),\\
+d,& L>\MRQuarterLimit\ \text{and}\ \operatorname{UniformKorseltTriple}(n).
+\end{cases}
+\]
+Under GRH, \(q_{\mathrm{MR}}(n)\le\max\{2,c_{\mathrm{known}}(n)L^2\}\)
+for every odd composite~\(n\).
+\end{maincorollary}
+
+Section~\ref{proof:combined-bounds} proves the corollary.
+Appendix~\ref{proof:main-12} gives the finite classification at small inputs
+and the further pointwise bounds obtained by combining Theorems~\ref{thm:F}
+and \ref{thm:G}. Section~\ref{proof:cumulative-bound} gives the cumulative
+bound.
+
+A uniform Korselt triple satisfies \(n\ge3\cdot5\cdot7=105\), hence \(L>4\).
+The bound then reduces to
+\[
+q_{\mathrm{MR}}(n)\le
+\begin{cases}
+L^2/4,&L\le\MRQuarterLimit,\\
+dL^2,&L>\MRQuarterLimit.
+\end{cases}
+\]
+The uniform triples above \(\MRQuarterLimit\) are the remaining inputs
+for an all-range quarter-square bound.
+
+\subsubsection{Deterministic primality with prime bases}
+\label{ux7d20ux6570ux5e95ux3092ux7528ux3044ux305fux6c7aux5b9aux7684ux5224ux5b9a}
+
+\begin{maincorollary}\label{thm:I}
+Assume GRH and let \(n>1\) be odd. Then
+\begin{equation}
+\label{eq:quadratic-mr-criterion}
+\begin{aligned}
+\bigl(\forall\text{ prime }p\le
+ \max\{2,\MRQuadraticCoefficient(\log n)^2\},\ 
+ \operatorname{Pass}(n,p)\bigr)
+\quad\Longleftrightarrow\quad n\text{ is prime}.
+\end{aligned}
+\end{equation}
+\end{maincorollary}
+
+Section~\ref{proof:main-13} proves both directions.
+For \(L\le\MRQuarterLimit\), the coefficient can be replaced by \(1/4\),
+as shown in the
+\hyperlink{proof:quarter-criterion-composite}{derivation of primality from the witness theorem}
+in Section~\ref{proof:main-10}. A composite input has a prime witness
+within the stated bound. For a prime input, the tested bases are less than
+\(n\), and Fermat's little theorem gives the passing condition. The proof
+uses factorization to establish the witness bound. The test in
+\eqref{eq:quadratic-mr-criterion} uses only the input and the cutoff.
+
+\paragraph{Bit lengths covered by the quarter-square criterion}
+If an odd \(n>1\) has \(k\le979\) bits, then \(n<2^k\) and
+\[
+L<k\log 2\le979\frac{6931471808}{10^{10}}
+=678.5910900032<\MRQuarterLimit.
+\]
+Thus under GRH the quarter-square primality test applies to every odd
+input of at most 979 bits. It also applies to a 980-bit input whenever
+\(\log n\le\MRQuarterLimit\).
+
+\begin{maincorollary}\label{thm:J}
+Assume GRH and let \(n>1\) be odd. With \(L=\log n\) and \(F\) as in
+Section~\ref{sec:mr-main-bounds}, \(n\) passes the strong Miller--Rabin
+test at every prime base up to \(F(L)\) if and only if \(n\) is prime.
+\end{maincorollary}
+
+Section~\ref{proof:main-13} proves both directions.
+The \hyperlink{proof:gaussian-criterion-to42410}{finite-range criterion}
+covers \(\log n\le42410\). The current declaration is
+\lean|prime_millerRabin_027007_gaussian_criterion|, reproduced in
+Appendix~\ref{app:mr-comparator}.\cite{MRCurrent}
+The \hyperlink{proof:gaussian-uniform-ranges}{Gaussian joins for uniform triples}
+give the extra witness bounds for this class. Every odd composite has
+a rejecting prime base at most \(F(L)\).
+
+\begin{maincorollary}[Upper bound for the cumulative maximum]
+\label{thm:mr-cumulative}
+Assume GRH. For every real \(N\ge9\),
+\[
+Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}.
+\]
+\end{maincorollary}
+
+This follows from the pointwise bounds and the monotonicity of \(F\)
+and \(B_d\), as shown in Section~\ref{proof:cumulative-bound}.
+Appendix~\ref{app:additional-coefficients} gives additional factorization
+classes and finite-range coefficient improvements.
+
+\PaperInput{sections/interval-proofs}

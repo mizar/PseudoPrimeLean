@@ -1,0 +1,69 @@
+
+零点計数の上界から重複度込みの逆二乗和を評価する。この和は\hyperlink{proof:zero-tail-100}{位相和の高い零点の寄与}を抑えるために用いる。
+
+\subsubsection{低い零点の逆数和}\hypertarget{proof:ordinate-reciprocal-abel}{}
+\(N_{\pm}(t)\) を虚部の絶対値が \(t\) 以下の非自明零点の個数とし、重複度を含める。\(a=2\pi e\)、\(T\ge a\) とすると、Abel 部分和により
+\[
+ \sum_{a<|\Im\rho|\le T}\frac1{|\Im\rho|}
+ =\frac{N_{\pm}(T)}{T}-\frac{N_{\pm}(a)}a
+   +\int_a^T\frac{N_{\pm}(t)}{t^2}\,dt
+\]
+となる。RH の下では \(|\rho|\ge|\Im\rho|\) なので、この重みで明示公式の低い零点を抑えられる。
+
+\hyperlink{proof:zero-count-budget}{正の虚部の零点計数}を共役対で倍にし、誤差の上界を \(2\log t\) とする。主項は \(M(t)=t(\log(t/(2\pi))-1)/\pi+7/4\) である。\(M(T)/T+\int_a^T M(t)/t^2\,dt\) では、\(-1/t\) の積分に由来する対数が上端項の対数と相殺し、\(\log^2(T/(2\pi))/(2\pi)\) が残る。\lean|reciprocal_sum_of_count_error| は計数誤差の積分と \(a\) 以下の有限部分を抑え、\lean|zeroReciprocal_of_positive_count| が両側の逆数和全体を
+\[
+ \sum_{0<|\Im\rho|\le T}\frac1{|\Im\rho|}
+ \le \frac{\log^2(T/(2\pi))}{2\pi}+1
+\]
+と評価する。この上界を\hyperlink{proof:psi-smoothing-zero-split}{積分した明示公式の低い零点の寄与}に用いる。
+
+\subsubsection{高さ1000以上での逆二乗和}\hypertarget{proof:ordinate-tail-coarse}{}
+\(a\ge1000\) とする。\lean|ordinateTail_of_coarse_count| は\hyperlink{proof:zero-count-budget}{正の虚部の零点計数}の誤差 \(\log t\) を共役対で倍にする。両側の計数主項を \(M(t)=t(\log t-\log(2\pi)-1)/\pi+7/4\) とすると、\hyperlink{proof:ordinate-tail-abel}{逆二乗和の部分和公式}の上端と積分には \(M(t)+2\log t\)、下端には \(M(a)-2\log a\) を代入する。\lean|finite_tail_of_log_error| で上端を含む式を積分し、\lean|ordinateTail_of_log_error| で有限和の上端を無限大へ送ると
+\[
+ \sum_{|\Im\rho|>a}\frac1{|\Im\rho|^2}
+ \le\frac{\log a-\log(2\pi)+1}{\pi a}
+       +\frac{4\log a+1}{a^2}
+\]
+となる。零点は重複度込みで数える。
+
+\lean|zero_tail_of_preliminary| は \(a\ge1000\) で後者の誤差を \((\log(2\pi)-1)/(\pi a)\) 以下に抑える。従って全体は \(\log a/(\pi a)\) 以下である。\hyperlink{proof:psi-smoothing-zero-split}{積分した明示公式}では、零点和の分割高さを \(a=T\) としてこの評価を用いる。
+
+\subsubsection{零点計数から逆二乗和へ}\hypertarget{proof:ordinate-tail-abel}{}
+\(N_{\pm}(t)\) を虚部の絶対値が \(t\) 以下の非自明零点の個数とし、重複度を含める。Lean の \lean|finite_tail_log_retain_count| では、まず有限区間 \(a<|\Im\rho|\le b\) の和を Abel の部分和公式で書く。
+\[
+\sum_{a<|\Im\rho|\le b}\frac{1}{|\Im\rho|^2}
+=\frac{N_{\pm}(b)}{b^2}-\frac{N_{\pm}(a)}{a^2}
++2\int_a^b \frac{N_{\pm}(t)}{t^3}\,dt .
+\]
+この和では零点を重複度の回数だけ数える。次に、RH の下で\hyperlink{proof:zero-count-budget}{零点計数の誤差評価} \lean|zero_count_budget_of_RH| が与える不等式
+\[
+\left|N_{\pm}(t)-\left(\frac{t}{\pi}
+  (\log t-\log(2\pi)-1)+\frac74\right)\right|
+\le \frac34\log t+\frac{16}{5}+\frac{2}{5t}
+\qquad(t\ge40)
+\]
+を上端と積分に使う。下端の \(-N_{\pm}(a)/a^2\) には実際の個数を残す。
+
+\(b\to\infty\) では、計数上界が \(O(b\log b)\) なので \(N_{\pm}(b)/b^2\to0\) となる。和の各項は非負であり、上端を伸ばした有限和の極限が尾部全体の和になる。積分では、主項のうち \(t\) に比例する部分について
+\[
+ \int_a^\infty \frac{\log t}{t^2}\,dt=\frac{\log a+1}{a}
+\]
+を使う。ここで生じる \(1/a\) は主項の \(-t/\pi\) から来る項と相殺する。誤差上界の対数には \(\int_a^\infty t^{-3}\log t\,dt=(\log a+1/2)/(2a^2)\) を使う。これらはいずれも\hyperref[proof:log-power-tail-integral]{対数冪の尾部積分}の一次の場合である。残る定数項と \(1/t\) の項も積分すると、\lean|ordinateTail_retain_count| の上界
+\[
+-\frac{N_{\pm}(a)}{a^2}
++\frac{2}{\pi a}(\log a-\log(2\pi))
++\frac{7/4+(3/4)(\log a+1/2)+16/5}{a^2}
++\frac{4}{15a^3}
+\]
+を得る。\(a=100\) では\hyperlink{proof:zero-count-100}{零点計数の証明}から \(N_{\pm}(100)=58\) を代入する。これが\hyperlink{proof:zero-tail-100}{位相和の尾部評価}で使う逆二乗和の上界である。
+
+
+\paragraph{高さ100での有理上界}\hypertarget{proof:ordinate-tail-hundred}{}
+\lean|ordinateTail_hundred_le| は \(N_{\pm}(100)=58\) と \(\log100\le463/100\) を\hyperlink{proof:ordinate-tail-abel}{零点数を残した上界}に代入する。\lean|Analysis.log_two_mul_pi_gt| の下界 \(1837/1000\) により \(\log100-\log(2\pi)\le2793/1000\) となり、Mathlib の \lean|Real.pi_gt_d4| から \(2/\pi\le20000/31415\) を得る。従って
+\[
+ -\frac{58}{100^2}
+ +\frac{20000}{31415}\frac{2793}{1000\cdot100}
+ +\frac{7/4+(3/4)(463/100+1/2)+16/5}{100^2}
+ +\frac{4}{15\cdot100^3}\le\frac{13}{1000}
+\]
+という有理比較で逆二乗和を抑えられる。\lean|finite_ordinate_tail_le| は各項の非負性から、同じ上界が有限部分和にも成り立つことを示す。この値を\hyperlink{proof:zero-tail-100}{位相和の尾部}と\hyperlink{proof:gaussian-k186-xi-mass}{K186 の零点質量}に用いる。

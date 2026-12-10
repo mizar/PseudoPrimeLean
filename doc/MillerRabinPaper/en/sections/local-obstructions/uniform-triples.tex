@@ -1,0 +1,397 @@
+\subsection{Uniform Korselt triples}
+\label{ux4e00ux69d8-korselt-ux4e09ux7d20ux6570ux7a4d-1}
+
+\subsubsection{Exact passing condition in terms of orders}
+\label{ux4f4dux6570ux306bux3088ux308bux5408ux683cux6761ux4ef6ux306eux5b8cux5168ux306aux8a18ux8ff0}
+\label{proof:main-14}
+
+Let \(n=p_1p_2p_3\) be a product of distinct odd primes such that
+each \(p_i-1\) divides \(n-1\) and \(v_2(p_i-1)=t\) is common
+to all three. This is a uniform Korselt triple.\cite{R1}
+Write \(p_i=1+2^tu_i\) with \(u_i\) odd. Then
+\[
+n\equiv1+2^t\pmod{2^{t+1}},
+\]
+so \(v_2(n-1)=t\). The
+\hyperlink{proof:uniform-triple-predecessor-valuation}{product expansion}
+is given below. Put \(n-1=2^td\). The Korselt condition gives
+\(u_i\mid d\) for every \(i\).
+
+\textbf{Proposition (Passing condition for a uniform triple).}
+If \(\gcd(a,n)=1\), then
+\[
+\operatorname{Pass}(n,a)
+\quad\Longleftrightarrow\quad \nu_{p_1}(a)=\nu_{p_2}(a)=\nu_{p_3}(a).
+\]
+
+\begin{proof}
+Necessity follows from synchronization in Section~\ref{proof:local-order-sync}.
+For sufficiency use the
+\hyperlink{proof:local-signature-iff}{equivalence between valuation and sign at an odd prime}.
+Write \(r\) for the common valuation. The odd part of each
+local order divides \(u_i\), hence divides \(d\).
+If \(r=0\), then \(a^d=1\) modulo each \(p_i\), hence modulo \(n\) by
+\hyperlink{proof:mr-factor-signature-crt}{Chinese remaindering}.
+If \(1\le r\le t\), then \(a^{2^{r-1}d}\) has order two in
+each prime field's multiplicative group. Its unique element of
+order two is \(-1\), so the power is simultaneously \(-1\)
+modulo \(n\). Since \(r-1<t=v_2(n-1)\), the base passes.
+\end{proof}
+
+The projection of the passing bases to any one factor \(p_i\)
+is all of \((\mathbb Z/p_i\mathbb Z)^\times\). If a prescribed
+component has valuation \(r\), select components of the
+\hyperlink{proof:uniform-local-signature-count}{same valuation}
+at the other two factors and combine them by the Chinese remainder
+theorem. This surjectivity prevents a proper subgroup at a single
+prime factor from containing all passing bases, so the preceding
+choice between a single factor and a complementary pair does not
+apply to the uniform case.
+
+\paragraph{Two-adic valuation of the predecessor of the product}
+\hypertarget{proof:uniform-triple-predecessor-valuation}{}
+The theorem \lean|twoAdic_triple_pred_eq_of_pred_valuations|
+uses \lean|odd_sub_canonical_decomp| for each odd factor to write
+\(p_i=1+2^tu_i\), where \(t>0\) and the \(u_i\) are odd.
+The expansion in \lean|twoAdic_triple_pred_of_odd_parts| is
+\[
+n-1=2^t\bigl(u_1+u_2+u_3+2^t(u_1u_2+u_1u_3+u_2u_3)
+  +2^{2t}u_1u_2u_3\bigr).
+\]
+The factor in parentheses is the sum of three odd integers and
+even terms, so it is odd. The lemma
+\lean|NumberTheory.TwoAdic.val_pow_mul_odd| gives \(v_2(n-1)=t\).
+The Korselt condition gives \(2^tu_i\mid2^td\), hence \(u_i\mid d\).
+Section~\ref{proof:main-14} uses these facts to place the squaring
+index in the permitted range.
+
+\paragraph{From the local congruences to the product modulus}
+\hypertarget{proof:mr-factor-signature-crt}{}
+For a list of pairwise coprime odd primes,
+\lean|strongMR_factors_iff_fermat_signature| proves that Fermat
+congruences at each prime and equality of the order valuations
+are equivalent to passing the strong test at the product modulus.
+If the common valuation is zero, \(a^d=1\) at each factor.
+If it is \(t>0\), then \(a^{2^{t-1}d}=-1\) at each factor by the
+\hyperlink{proof:local-signature-iff}{valuation-sign equivalence}.
+
+The lemmas \lean|pow_mod_list_prod_eq_one_iff| and
+\lean|pow_mod_list_prod_eq_neg_one_iff| transfer these equalities
+to the product modulus. Coprimality of the head prime \(p\) and
+the product \(m\) of the remaining list follows from Mathlib's
+\lean|Nat.coprime_list_prod_right_iff|. For two factors the
+ring isomorphism \lean|ZMod.chineseRemainder| preserves powers
+and signs, and injectivity gives the equality modulo \(pm\).
+Induction on the list gives the passing condition modulo \(n\).
+
+\subsubsection{Necessary conditions expressed by quadratic characters}
+\label{proof:uniform-pair-characters}
+\label{ux4e8cux6b21ux6307ux6a19ux304cux8868ux3059ux5fc5ux8981ux6761ux4ef6}
+
+Apply the \hyperlink{proof:pair-sign-kernel}{two-factor sign criterion}
+to all three pairs. Let \(\chi_i\) be the Legendre character
+modulo \(p_i\). The cyclic group order \(2^tu_i\) gives
+\[
+\chi_i(a)=-1\quad\Longleftrightarrow\quad\nu_{p_i}(a)=t
+\]
+for units. Every passing base therefore has the same character sign
+at all three factors. With the pair characters
+\[
+\chi_{12}=\chi_1\chi_2,\qquad
+\chi_{13}=\chi_1\chi_3,\qquad
+\chi_{23}=\chi_2\chi_3
+\]
+at their natural product moduli, a passing base satisfies
+\[
+\chi_{12}(a)=\chi_{13}(a)=\chi_{23}(a)=1.
+\]
+Pulled back to the common unit group modulo \(n\), the characters
+satisfy \(\chi_{12}\chi_{13}=\chi_{23}\), so two conditions are
+independent. By the Chinese remainder theorem, the three Legendre
+signs can be chosen independently, and the equal-sign subgroup
+has index four in \((\mathbb Z/n\mathbb Z)^\times\).
+The \hyperlink{proof:uniform-sign-index-four}{power-map calculation below}
+gives the Lean proof of the index.
+
+\hypertarget{proof:uniform-pair-pass-one}{}
+In \lean|pair_character_nat_eq_one| the lemma
+\lean|canonical_sign_exponent_local_half| expresses the common
+exponent \(E\) as an odd multiple of each local half-exponent
+using the Korselt divisibilities and common valuation.
+The common sign equality \(a^E=\sigma\), \(\sigma\in\{1,-1\}\),
+from Section~\ref{proof:main-1} transfers to each prime modulus
+by \lean|ZMod.castHom|.
+The lemma \lean|legendre_unit_eq_sign_of_prime_factor_power|
+uses Euler's criterion and that an odd power preserves a sign
+to identify each Legendre symbol with \(\sigma\).
+By \lean|legendre_pair_mul_eq_one_on_signSubgroup| the pair product
+is \(\sigma^2=1\). Mathlib's
+\lean|jacobiSym.legendreSym.to_jacobiSym| and
+\lean|jacobiSym.mul_right| convert it into the Jacobi symbol
+modulo \(p_ip_j\). Passing back from the residue modulo \(n\)
+to a natural-number base uses \(p_ip_j\mid n\) and
+\lean|ZMod.cast_natCast|.
+
+\hypertarget{proof:uniform-pair-even}{}
+All three pair characters are even.
+The theorem \lean|pair_character_even_of_korselt| obtains the
+common exponent as follows. Write \(p_i-1=2^tu_i\).
+The lemma \lean|odd_part_korselt| gives \(d=u_i k_i\), with
+\(k_i\) odd since both \(d,u_i\) are odd. Then
+\lean|canonical_sign_exponent_local_half| uses
+\(E=2^{t-1}d=((p_i-1)/2)k_i\), the same for every factor.
+The unit \(-1\) belongs to the sign subgroup by
+\lean|neg_one_pow_eq_or|. The proof \lean|pair_character_even_of_sign|
+applies the \hyperlink{proof:uniform-pair-pass-one}{common-sign lemma}
+to get \(\chi_{ij}(-1)=1\).
+The \hyperlink{proof:gaussian-uniform-ranges}{uniform-range comparison}
+uses evenness in the gamma estimate.
+
+\hypertarget{proof:uniform-pair-conductor}{}
+Primitivity is \lean|pair_character_primitive|.
+Use \lean|Squarefree.squarefree_of_dvd| with \(p_ip_j\mid n\);
+then apply \lean|NumberTheory.complexJacobiNumeratorCharacter_isPrimitive|
+for an odd squarefree modulus. If the Jacobi character at
+\(m=p_ip_j\) had a proper conductor divisor \(c\mid m\), a factor
+of \(m\) would be missing from \(c\). By the Chinese remainder
+theorem choose a unit that is a quadratic nonsquare there and
+one at the other factor. It is one modulo \(c\) but its Jacobi
+value is minus one. Mathlib's
+\lean|DirichletCharacter.factorsThrough_conductor| and
+\lean|DirichletCharacter.conductor_dvd_level| would give value
+one, a contradiction. For a general odd squarefree modulus,
+\lean|exists_odd_modEq_jacobi_neg_one_coprime| gives the unit and
+\lean|factorsThrough_apply_eq_one_of_one_modEq| gives the
+factorization contradiction. By
+\lean|DirichletCharacter.eq_one_iff_conductor_eq_one|, a principal
+character has conductor one. The lemma \lean|pair_character_ne_one|
+therefore gives nonprincipality from conductor \(p_ip_j>1\).
+The \hyperlink{proof:gaussian-uniform-ranges}{uniform comparisons}
+use these properties. The three primitive conductors are
+\(p_1p_2,p_1p_3,p_2p_3\), so
+\[
+\log(p_1p_2)+\log(p_1p_3)+\log(p_2p_3)=2L.
+\]
+If one takes a single pair with log conductor at most the mean
+\(2L/3\), the plain local log-square estimate yields coefficient
+\(4/9\). Reaching a quarter or less requires treating the pair
+characters simultaneously. The index four alone does not justify
+a finite-scale substitution into the asymptotic theorem of LLS.
+
+\hypertarget{proof:uniform-triangle-indicator}{}
+For a base coprime to all factors, put
+\(\varepsilon_i=\chi_i(a)\in\{1,-1\}\).
+By a sign case split, \lean|triangle_pair_indicator| gives
+\[
+1+\varepsilon_1\varepsilon_2+\varepsilon_1\varepsilon_3+
+\varepsilon_2\varepsilon_3
+=4\,\mathbf1_{\varepsilon_1=\varepsilon_2=\varepsilon_3}.
+\]
+All pair products are one for equal signs. Otherwise one is one
+and two are minus one. Multiplying by weights on a finite set and
+summing gives four times the equal-sign weight as the total weight
+plus the three character-weighted sums. The finite-sum form is
+\lean|triangle_pair_indicator_sum|. Its application in
+Section~\ref{proof:kernel644} requires that the finite weighted
+set consist of bases coprime to all three factors.
+
+\hypertarget{proof:uniform-pair-sum-all-integers}{}
+The Euler sums also contain integers sharing a factor with \(n\).
+The theorem \lean|pair_character_sum_ge_neg_one| uses
+\lean|complexJacobiNumeratorCharacter_apply_int| and
+\lean|jacobiSym.mul_right| to express the sum of the three real
+character values as \(xy+xz+yz\), for the local Jacobi values
+\(x,y,z\). Each belongs to \(\{-1,0,1\}\) by
+\lean|jacobiSym.trichotomy|. With no zero, the indicator identity
+gives sum three or minus one. With a zero, at most one product
+survives, again giving a lower bound of minus one.
+The \hyperlink{proof:gaussian-uniform-ranges}{range comparisons}
+use this lower bound.
+
+At \(t=1\), the sign \(+1\) corresponds to valuation zero and
+\(-1\) to valuation one. Equal signs then characterize passing.
+At \(t\ge2\), sign \(+1\) combines valuations \(0,\ldots,t-1\),
+so equal signs alone do not suffice.
+
+\textbf{Example.} The uniform Korselt triple \(29341=13\cdot37\cdot61\)
+has common valuation two. Base three has local orders \(3,18,10\)
+and all its Legendre signs are one, but the valuations are
+\(0,1,1\). In fact \(29340=4\cdot7335\) and
+\[
+3^{7335}\equiv22569\pmod{29341},\qquad
+3^{14670}\equiv1\pmod{29341}.
+\]
+Thus base three rejects. Since \(2^{14670}\equiv-1\pmod{29341}\),
+base two passes and \(q_{\mathrm{MR}}(29341)=3\).
+This second term of A382791 separates the quadratic character
+condition from the strong test.\cite{O5}
+
+\paragraph{Counting the sign-subgroup index by the power map}
+\hypertarget{proof:uniform-sign-index-four}{}
+The theorem \lean|signSubgroup_index_three_primes_eq_four| applies
+when the common exponent \(E\) is an odd multiple of all three
+local half-exponents. Each
+\hyperlink{proof:pair-half-power-arithmetic}{local power-map image}
+has two elements. Choose a preimage of \(-1\) locally by
+\lean|exists_neg_one_root_of_local_half_odd|, and combine two
+preimages at modulus \(pq\) by
+\lean|NumberTheory.exists_unit_pow_eq_neg_one_coprime_mul|.
+
+The lemma \lean|NumberTheory.card_unitPowerImage_coprime_mul|
+multiplies the image sizes at coprime moduli, so the images modulo
+\(pq\) and \(r\) have sizes four and two.
+The lemma \lean|two_mul_index_signSubgroup_coprime_mul| uses
+the two admissible common signs at the product modulus to show
+that twice the sign-subgroup index is \(4\cdot2\), giving four
+as used in Section~\ref{proof:uniform-pair-characters}.
+
+\subsubsection{Number of passing bases}
+\label{ux5408ux683cux5e95ux306eux500bux6570}
+
+Euler's totient \(\varphi(n)\) counts the integers \(1\le a<n\)
+coprime to \(n\), the size of the unit group.
+Set \(U=u_1u_2u_3\).
+\hypertarget{proof:uniform-local-signature-count}{}
+Each local unit group is cyclic of order \(2^tu_i\).
+Mathlib's \lean|isCyclic_iff_exists_orderOf_eq_natCard| gives a
+generator \(g_i\), and \lean|orderOf_pow| gives order \(2^r\)
+for \(g_i^{2^{t-r}u_i}\) for every \(0\le r\le t\).
+Thus every required valuation in the projection argument of
+Section~\ref{proof:main-14} occurs. For \(0\le k<2^tu_i\),
+the valuation of the order of \(g_i^k\) is at most \(r\) exactly
+when \(2^{t-r}\mid k\). There are \(2^ru_i\) such indices.
+Hence \(u_i\) elements have valuation zero, and for \(r\ge1\)
+there are \(2^{r-1}u_i\) of exact valuation \(r\).
+The passing-unit count is
+\[
+\#\{a\in(\mathbb Z/n\mathbb Z)^\times:\operatorname{Pass}(n,a)\}
+=U\left(1+\sum_{r=1}^t2^{3(r-1)}\right)=\frac{8^t+6}{7}U.
+\]
+Dividing by \(\varphi(n)=8^tU\) gives a passing fraction
+\[
+\frac17+\frac6{7\cdot8^t}.
+\]
+It is \(1/4\) at \(t=1\) and \(5/32\) at \(t=2\).
+This group-theoretic fraction concerns units, while a finite cutoff
+for finding a prime witness requires analytic bounds on character sums.
+
+\subsubsection{Quarter-square and \texorpdfstring{\(9090/33659\)}{9090/33659} bounds for uniform triples}
+\label{ux4e00ux69d8ux578bux306bux9069ux7528ux3059ux308bux56dbux5206ux306eux4e00ux304aux3088ux3073ux4fc2ux6570-311-ux306eux4e0aux754c}
+
+For a uniform Korselt triple under GRH, we use
+\[
+L\le663\quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le\frac14L^2,
+\qquad
+q_{\mathrm{MR}}(n)\le\frac{9090}{33659}L^2.
+\]
+\cite{Q663,R13}
+The Gaussian-corrected bound is in Section~\ref{sec:gaussian-target}.
+The input to the first statement, \lean|quarter_witness_to663|,
+actually gives \(q_{\mathrm{MR}}(n)\le\max\{2,L^2/4\}\) for
+every odd composite with \(L\le663\).\cite{Q663}
+A uniform triple is at least \(3\cdot5\cdot7=105\); since \(e<3\)
+we have \(\log105>4\), so \(L^2/4>2\) and can drop the maximum
+with two. The second statement similarly drops two from the
+global theorem with a maximum. We use the global coefficient
+\(9090/33659\) for uniform triples beyond 663.
+Section~\ref{proof:main-4} summarizes the quarter-square range.
+
+\subsection{Choice and parameters of rational-pole kernels}
+\label{sec:kernel-parameters}
+
+For the uniform-triple comparisons the following sections specify
+the principal kernel \(K(s)\), its range, and its role. Here \(s\)
+is the complex Mellin variable. Set \(L=\log n\), \(r=L/2\), and
+\(X=r^2\), the cutoff for prime bases.
+\begin{description}
+\item[Pole at \(-\alpha\), of order six]
+Here \(\alpha>0\), with denominator \((s+\alpha)^6\).
+The inverse transform weight contains \((\beta-\log u)^5\)
+and exponential decay. The numerator factor \(\alpha^5\)
+agrees with the Lean normalization.
+\item[Exponential shift \(\beta\)]
+The numerator factor \(e^{\beta s}\) shifts the upper endpoint
+to \(u=e^\beta\). Since \(u=t/X\), the weight vanishes for
+\(t>Xe^\beta\). Prime powers in \(X<t\le Xe^\beta\)
+whose prime base is at most \(X\) can be recovered.
+\item[Range and role in the comparison]
+Each stated interval of \(L\) gives a witness by combining the
+kernel with auxiliary estimates. The principal coefficient
+\(\Delta=4I_1-K(1/2)\) enters the principal-character integral.
+The interval estimate also needs boundary, zero, reflection, and
+recovery terms.
+\end{description}
+The Lean parameters \((a,c)\) correspond to
+\(\alpha=(2a)^{-1}\) and \(\beta=2c\).
+See Section~\ref{proof:rational-pole-common} and the
+\hyperlink{proof:rational-pole-mass}{cutoff integral} for the weight
+formula and principal coefficient.
+
+\subsubsection{Joining intervals through \texorpdfstring{\(L=663\)}{L = 663}}
+\label{sec:quarter-uniform-intervals}
+
+Under GRH, every uniform Korselt triple with \(8\le L\le663\)
+has a rejecting prime base at most \(X=(L/2)^2\).
+Each row assumes passing at all prime bases through \(X\) and
+compares the three-character upper bound to the principal lower bound.
+
+The uniform proof tests the upper endpoints in
+Table~\ref{tab:quarter-uniform-intervals} in order. Once an earlier
+endpoint is exceeded, the lower hypothesis of the next closed
+interval follows. The first theorem
+\lean|uniform_witness_through533| has no lower hypothesis and covers
+\(L=8\). The last branch uses \(L>656\) and the global \(L\le663\).
+Together the branches cover the whole interval including shared endpoints.
+
+\begin{longtable}{@{}p{.16\linewidth}p{.41\linewidth}p{.36\linewidth}@{}}
+\caption{Uniform-triple intervals for the quarter-square bound}
+\label{tab:quarter-uniform-intervals}\\
+Range of \(L\) & Lean witness theorem & Proof reference \\ \hline
+\endfirsthead
+\caption[]{Uniform-triple intervals for the quarter-square bound (continued)}\\
+Range of \(L\) & Lean witness theorem & Proof reference \\ \hline
+\endhead
+\([8,533]\) & \lean|uniform_witness_through533| &
+ Section~\ref{proof:quarter-early}, \hyperlink{proof:quarter-533}{initial interval} \\
+\((533,556]\) & \lean|uniform_witness_533_to556| &
+ Section~\ref{proof:quarter-early}, \hyperlink{proof:quarter-556}{recovery of squares} \\
+\((556,570]\) & \lean|uniform_witness_570| &
+ Section~\ref{proof:kernel570}, \hyperlink{proof:kernel570-gamma-contradiction}{gamma comparison} \\
+\((570,574]\) & \lean|uniform_witness_574| &
+ Section~\ref{proof:kernel570}, \hyperlink{proof:kernel570-comparison574}{three-character comparison} \\
+\((574,576]\) & \lean|uniform_witness_576| &
+ Section~\ref{proof:kernel570}, \hyperlink{proof:kernel570-comparison584}{prime-power recovery} \\
+\((576,584]\) & \lean|uniform_witness_584| &
+ Section~\ref{proof:kernel570}, \hyperlink{proof:quarter-584}{556 to 584} \\
+\((584,600]\) & \lean|uniform_witness_600| &
+ Section~\ref{proof:kernel570}, \hyperlink{proof:quarter-600}{584 to 600} \\
+\((600,626]\) & \lean|uniform_witness_626| &
+ Section~\ref{proof:kernel570}, \hyperlink{proof:quarter-626}{600 to 626} \\
+\((626,628]\) & \lean|uniform_witness_628| &
+ Section~\ref{proof:kernel570}, \hyperlink{proof:quarter-628-two-shift}{two shifts} \\
+\((628,632]\) & \lean|uniform_witness_632| &
+ Section~\ref{proof:kernel570}, \hyperlink{proof:quarter-632-three-shift}{three shifts} \\
+\((632,644]\) & \lean|uniform_witness_644| &
+ Section~\ref{proof:kernel644}, \hyperlink{proof:kernel644-witness}{632 to 644} \\
+\((644,656]\) & \lean|uniform_witness_656| &
+ Section~\ref{proof:kernel656}, \hyperlink{proof:quarter-656}{644 to 656} \\
+\((656,663]\) & \lean|uniform_witness_656_to663| &
+ Section~\ref{proof:bridge663}, \hyperlink{proof:bridge663-witness}{witness theorem} \\
+\end{longtable}
+
+On \((626,632]\), insert each interval's phase lower bound in the
+\hyperlink{proof:quarter-632}{common comparison}.
+For the last branch, \lean|uniform_witness_656_to663| assumes all
+prime bases at most \(X=(L/2)^2\) pass, decomposes the input into
+ordered prime factors, and reduces to the pair-character theorem
+\lean|pair_impossible_bridge663|. Its closed-interval form also
+allows \(L=656\), which the join assigns to \lean|uniform_witness_656|.
+Section~\ref{proof:bridge663} gives the
+\hyperlink{proof:bridge663-euler}{common Euler coefficient and reflected truncation}
+and the \hyperlink{proof:bridge663-compare}{final rational comparison}.
+
+\PaperInput{sections/local-obstructions/kernels/refined-six-pole}
+\PaperInput{sections/local-obstructions/kernels/quarter-570}
+\PaperInput{sections/local-obstructions/kernels/triangular-prime-window}
+\PaperInput{sections/local-obstructions/kernels/quarter-644}
+\PaperInput{sections/local-obstructions/kernels/quarter-656}

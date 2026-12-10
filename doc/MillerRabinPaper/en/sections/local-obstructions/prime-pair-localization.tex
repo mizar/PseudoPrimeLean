@@ -1,0 +1,320 @@
+\subsection{Local reduction and cases with few prime factors}
+\label{ux5c40ux6240ux5316ux306eux57faux672cux539fux7406ux3068ux5c11ux6570ux7d20ux56e0ux5b50ux306eux5834ux5408}
+
+The conditions on orders imposed by a passing Miller--Rabin base give
+a proper subgroup modulo a divisor of the input. A prime outside the
+subgroup then gives the local prime-pair bound used in Theorem~\ref{thm:A}.
+
+\subsubsection{Common order conditions for passing bases}
+\label{proof:local-order-sync}\label{ux5408ux683cux5e95ux306eux4f4dux6570ux306bux95a2ux3059ux308bux5171ux901aux6761ux4ef6}
+
+Write \(n-1=2^sd\) with \(d\) odd. For a prime \(p\mid n\) and an
+integer \(a\) coprime to \(n\), write \(\operatorname{ord}_p(a)\) for
+the multiplicative order of \(a\bmod p\), the least positive integer
+\(k\) with \(a^k\equiv1\pmod p\).
+
+\hypertarget{proof:mr-pass-unit}{}
+A passing residue \(x=a\bmod n\) is a unit. The lemma
+\lean|strongMillerRabinPass_pow| raises the passing equality \(x^d=1\)
+to \(2^s\), or \(x^{2^jd}=-1\) to the even power \(2^{s-j}\), to
+obtain \(x^{n-1}=1\) in either case. Since \(n>1\),
+\(n-2+1=n-1\), so \(x^{n-2}\) is an inverse of \(x\).
+The lemma \lean|strongMillerRabinPass_isUnit| applies Mathlib's
+\lean|isUnit_iff_exists|. We use the two conclusions to synchronize
+orders and \hyperlink{proof:local-fermat-reduction}{pass to power kernels modulo divisors}.
+
+\textbf{Lemma (Synchronization of local orders).}
+If \(a\) passes the strong Miller--Rabin test for \(n\), then for
+every prime \(p\mid n\), the odd part of \(\operatorname{ord}_p(a)\)
+divides \(d\), and
+\[
+\nu_p(a)=v_2\bigl(\operatorname{ord}_p(a)\bigr)
+\]
+is independent of \(p\).
+
+\begin{proof}
+If \(a^d\equiv1\pmod n\), all local orders divide the odd integer
+\(d\), and all valuations are zero. Otherwise there is a \(j<s\)
+with \(a^{2^jd}\equiv-1\pmod n\). Reducing modulo each \(p\),
+the order divides \(2^{j+1}d\) but not \(2^jd\), so every
+\(\nu_p(a)=j+1\). In both cases the odd part divides \(d\).
+\end{proof}
+
+\hypertarget{proof:local-signature-iff}{}
+For a residue \(x\) modulo an odd prime satisfying the Fermat
+congruence, \lean|local_minus_one_iff_signature| proves that
+\(x^{2^jd}=-1\) is equivalent to \(v_2(\operatorname{ord}(x))=j+1\).
+In the forward direction, squaring and
+\lean|orderOf_dvd_iff_pow_eq_one| bound the valuation by \(j+1\).
+If the valuation were at most \(j\), the odd part of the order
+dividing \(d\) would give
+\(x^{2^jd}=1\), contradicting \lean|ZMod.neg_one_ne_one|.
+In the reverse direction, \(x^{2^jd}\) squares to one and is
+distinct from one, so \lean|mul_self_eq_one_iff| gives \(-1\).
+Section~\ref{proof:main-14} uses the reverse direction in the
+passing condition for uniform triples.
+
+The 2-adic parts of the orders at different factors therefore
+cannot be selected independently. Also, every passing base satisfies
+\(a^{n-1}\equiv1\pmod n\), so for each divisor \(m\mid n\) its image
+lies in
+\[
+F_m(n)=\{u\in(\mathbb Z/m\mathbb Z)^\times:u^{n-1}=1\}.
+\]
+Reduction of the modulus preserves powers.
+Mathlib's \lean|orderOf_dvd_iff_pow_eq_one| relates the order dividing
+an exponent to the corresponding power being one. We use
+synchronization for the prime pairs below, the unequal-valuation
+triples in Section~\ref{proof:nonuniform-two-adic}, and the uniform
+triples in Section~\ref{proof:main-14}.
+
+\subsubsection{Localization at a prime pair}
+\label{ux7d20ux6570ux5bfeux306bux3088ux308bux5c40ux6240ux5316}\label{proof:main-1}
+
+The two primes selected for this reduction may coincide.\cite{R3}
+
+\textbf{Proposition (Prime-pair bound).}
+Assume GRH and let \(n>1\) be odd. If odd primes \(p,q\) satisfy
+\(pq\mid n\), then
+\[
+q_{\mathrm{MR}}(n)\le\log^2(pq).
+\]
+
+\begin{proof}
+If \(p=3\) or \(q=3\), base three rejects \(n\) and
+\(3<\log^2(pq)\) since \(pq\ge9\). Henceforth let \(p,q\ge5\).
+
+\hypertarget{proof:pair-square-kernel}{}
+If \(p=q\), then \(p\mid n\) and \(p\nmid n-1\).
+By \lean|Subgroup.index_ker|, the index of \(F_{p^2}(n)\) is the
+size of the image of the \((n-1)\)-st power map. The unit group
+modulo \(p^2\) is cyclic of order \(\varphi(p^2)=p(p-1)\).
+Using \lean|IsCyclic.card_powMonoidHom_range| for the image size
+and \(\gcd(p(p-1),n-1)=\gcd(p-1,n-1)\) gives
+\[
+[(\mathbb Z/p^2\mathbb Z)^\times:F_{p^2}(n)]
+=p\frac{p-1}{\gcd(p-1,n-1)}\ge p.
+\]
+The lemma \lean|card_unitPowerImage_prime_pow_of_not_dvd| handles
+general odd prime powers, and \lean|prime_le_local_square_powerKernel_index|
+specializes to \(p^2\). The
+\hyperlink{proof:local-fermat-reduction}{reduction modulo a divisor}
+places the passing bases in this kernel. The
+\hyperlink{proof:prime-pair-witness-dispatch}{prime-pair witness construction}
+uses its properness. The
+\hyperlink{proof:quarter-finite-index-structure}{choice of local modulus for small index}
+uses the index bound.
+
+\hypertarget{proof:local-fermat-reduction}{}
+The lemma \lean|strongMR_local_divisorKernel| applies to every nonzero
+divisor \(m\mid n\). Reduce the
+\hyperlink{proof:mr-pass-unit}{unit and power equality from the passing condition}
+modulo \(m\) by Mathlib's \lean|ZMod.castHom|. The homomorphism
+preserves units and powers, giving a unit representative \(u\) whose
+power equality \(u^{n-1}=1\) in the unit group follows by
+\lean|Units.ext|. This is used at modulus \(p^2\) and at the prime
+modulus of Section~\ref{proof:nonkorselt-local-kernel}.
+
+Suppose \(p\ne q\). If \(p-1\nmid n-1\), the power map
+\(u\mapsto u^{n-1}\) on the cyclic unit group modulo \(p\) has
+proper kernel \(F_p(n)\). The same holds for \(q\) if
+\(q-1\nmid n-1\). If both divisibilities hold and
+\(v_2(p-1)<v_2(q-1)\), synchronization gives a valuation of the
+passing base's order modulo \(q\) smaller than \(v_2(q-1)\).
+Such residues are squares modulo \(q\), so the images lie in
+the square subgroup of index two. The inequality in the other
+direction is symmetric.
+
+Finally suppose \(v_2(p-1)=v_2(q-1)\). Let \(\chi_p\) and
+\(\chi_q\) be the Legendre characters. Thus \(\chi_p(a)\) is zero
+if \(p\mid a\), one for a nonzero square modulo \(p\), and minus
+one otherwise, and likewise for \(q\). If the synchronized
+order valuation equals the common maximum, both characters equal
+minus one. If it is smaller, both equal one. Hence the images
+of the passing bases lie in
+\[
+H_{p,q}=\{u\in(\mathbb Z/pq\mathbb Z)^\times:\chi_p(u)=\chi_q(u)\}.
+\]
+The Chinese remainder theorem allows the two quadratic character
+values to be selected independently. Thus \(H_{p,q}\) is a proper
+subgroup of index two.
+
+\hypertarget{proof:pair-sign-kernel}{}
+The subgroup used in Lean for equal valuations is as follows.
+Set \(t=v_2(p-1)=v_2(q-1)\) and \(E=2^{t-1}d\).
+For each \(r=p,q\), Korselt divisibility implies
+\((r-1)/2^t\mid d\), so
+\[
+E=\frac{r-1}{2}\cdot\frac{d}{(r-1)/2^t},
+\]
+with an odd quotient on the right. This is
+\lean|canonical_sign_exponent_local_half|. For a generator \(g\)
+of the cyclic unit group modulo \(r\), \(g^{(r-1)/2}=-1\), hence
+\((g^k)^E=(-1)^k=\chi_r(g^k)\). Under the Chinese remainder
+isomorphism, the condition \(u^E\in\{1,-1\}\) of
+\lean|signSubgroup| is exactly equality of signs on the two factors.
+The lemma \lean|signSubgroup_pair_ne_top_of_local_half_odd|
+gives properness. The lemmas \lean|strongMillerRabinPass_mem_signSubgroup|
+and \lean|signSubgroup_unitsMap_mem| establish membership and transfer
+it to modulus \(pq\). This subgroup enters the local estimate below.
+Section~\ref{proof:main-14} gives the pair characters for a uniform
+Korselt triple.
+
+Theorem~\ref{thm:A} uses the proposition for its factor-count bound.
+The following \hyperlink{proof:local-log-square}{local logarithmic-square estimate}
+transfers the divisor-modulus witness to the original input.
+
+In each case we found a divisor \(5\le m\le pq\) of \(n\) and a
+proper subgroup \(H\subsetneq(\mathbb Z/m\mathbb Z)^\times\) containing
+all images of passing bases. The cyclicity and Chinese remainder
+decomposition correspond to \lean|ZMod.isCyclic_units_of_prime_pow|
+and \lean|ZMod.chineseRemainder| respectively.
+
+\hypertarget{proof:local-log-square}{}
+The remaining argument follows \lean|exists_prime_witness_le_local_log_sq|.
+If a prime \(\ell\mid m\) satisfies \(\ell<(\log m)^2\), then
+\(\ell\mid n\), and its positive powers are zero modulo \(\ell\).
+They cannot reach either passing residue. If there is no such prime,
+use the following subgroup exit estimate.
+
+\hypertarget{proof:lls-subgroup-exit}{}
+Apply \lean|llsTheorem11S2_from_five_of_grh| as in the preceding
+local estimate. For \(5\le m<3000\) the project uses a finite proof.
+For \(m\ge3000\), let \(G_m\) be the unit group. Since \(H\) is
+proper, the finite abelian group \(G_m/H\) is nontrivial. Choose a
+complex character taking a value other than one at some nonidentity
+element. Mathlib's \lean|MulChar.exists_apply_ne_one_of_hasEnoughRootsOfUnity|
+provides the separation. Pulling back along the quotient map defines
+a character \(\chi\) on units by their cosets and gives zero on
+nonunits. Its nonprincipality follows from surjectivity by
+\lean|pullbackCharacter_ne_one_of_ne_one|. Its value is one on
+\(H\) by \lean|pullbackCharacter_eq_one_of_mem|.
+
+The analytic input is the character estimate corresponding to
+Theorem 1.1 of LLS. Under GRH, \lean|exists_prime_not_one_le_log_sq|
+gives a prime \(\ell\le(\log m)^2\) with \(\chi(\ell)\ne1\).
+Appendix~\ref{app:primitive-reciprocal-correction} explains the
+\hyperlink{proof:lls-part1-reciprocal-absorption}{finite correction in the zero-mass bound}.
+\cite{B3,L6}
+The prime may attain the cutoff. If it passed for the original
+modulus \(n\), its image modulo \(m\) would be represented by a
+unit \(u\in H\), giving \(\chi(\ell)=\chi(u)=1\). This argument
+also covers the possibility that an endpoint prime divides \(m\);
+it needs no separate unit hypothesis on \(\ell\).
+Finally \(m\le pq\) and monotonicity give
+\((\log m)^2\le(\log(pq))^2\).
+\end{proof}
+
+The pair need not account for all the prime factors of \(n\).
+Any two factors, counted with multiplicity, suffice, which is useful
+for inputs with at least four factors.
+
+\paragraph{Half-power kernel for unequal valuations}
+\hypertarget{proof:pair-unequal-half-kernel}{}
+Let \(t=v_2(q-1)<v_2(p-1)\) and let \(d\) be the odd part of
+\(n-1=2^sd\). For a passing unit \(u\),
+\lean|strongPass_mem_local_half_kernel_of_twoAdic_lt| uses the
+factor \(q\) with the smaller valuation to obtain \(u^E=\pm1\)
+with \(E=2^{t-1}d\). Squaring gives \(u^{2E}=1\), and its image
+\(v\) modulo \(p\) under \lean|ZMod.unitsMap| satisfies \(v^{2E}=1\).
+
+The lemma \lean|unit_half_pow_eq_one_of_twoAdic_lt| uses
+\lean|orderOf_dvd_of_pow_eq_one| and
+\lean|ZMod.units_pow_card_sub_one_eq_one| to get
+\(\operatorname{ord}(v)\mid\gcd(2E,p-1)\). Because
+\(v_2(2E)=t<v_2(p-1)\), the
+\hyperlink{proof:pair-half-power-arithmetic}{half-exponent divisibility}
+\lean|gcd_dvd_half_of_twoAdic_lt| shows that this greatest common
+divisor divides \((p-1)/2\), so \(v^{(p-1)/2}=1\).
+The proof \lean|local_half_powerKernel_ne_top| computes the index
+as the image size by \lean|Subgroup.index_ker|. The image has two
+elements, so the kernel is proper. This is the kernel for the
+\hyperlink{proof:prime-pair-witness-dispatch}{unequal-valuation branch}.
+
+\paragraph{Half-exponent divisibility and the power-map image}
+\hypertarget{proof:pair-half-power-arithmetic}{}
+Let \(N,E>0\), and set \(g=\gcd(N,E)\). Since \(g\mid E\),
+\(v_2(g)\le v_2(E)\). If \(v_2(E)<v_2(N)\), apply
+\lean|Nat.multiplicity_div_of_dvd| to \(g\mid N\) to obtain
+\(v_2(N/g)=v_2(N)-v_2(g)\ge1\).
+This evenness is \lean|NumberTheory.two_dvd_div_gcd_of_twoAdic_lt|.
+With \(N/g=2k\), we have \(N/2=gk\), as proved by
+\lean|gcd_dvd_half_of_twoAdic_lt|.
+
+For an odd prime \(p\), put \(h=(p-1)/2\). The unit group is
+cyclic of order \(p-1\), so \lean|IsCyclic.card_powMonoidHom_range|
+gives the image size \((p-1)/\gcd(p-1,hk)\) for power \(hk\).
+When \(k\) is odd, \(\gcd(2h,hk)=h\) and the image size is two.
+The case \(k=1\) of \lean|card_unitPowerImage_eq_two_of_local_half_odd|
+gives the index of the
+\hyperlink{proof:pair-unequal-half-kernel}{half-power kernel for unequal valuations}.
+The general odd \(k\) gives the local image in the
+\hyperlink{proof:pair-sign-kernel}{sign subgroup for equal valuations}.
+
+\paragraph{From the local witness to the prime-pair bound}
+\hypertarget{proof:prime-pair-witness-dispatch}{}
+The theorem \lean|exists_prime_witness_le_prime_pair_log_sq| first
+uses base three if \(p=3\) or \(q=3\).
+Apply \lean|three_le_log_sq_of_nine_le| to \(pq\ge9\) to obtain
+\(3\le(\log(pq))^2\). For the remaining pairs, \(p,q\ge5\).
+A repeated pair uses the \hyperlink{proof:pair-square-kernel}{power kernel modulo \(p^2\)}.
+For a distinct pair, failure of a Korselt divisibility uses the
+kernel of Section~\ref{proof:nonkorselt-local-kernel}. When both
+divisibilities hold, unequal valuations use the
+\hyperlink{proof:pair-unequal-half-kernel}{half-power kernel at the larger valuation};
+equal valuations use the \hyperlink{proof:pair-sign-kernel}{sign subgroup modulo \(pq\)}.
+
+Except when taking base three directly, the local modulus \(m\)
+satisfies \(5\le m\le pq\) and \(m\mid n\). Apply
+\lean|local_log_sq_mono| to the
+\hyperlink{proof:local-log-square}{local witness bound} \(r\le(\log m)^2\)
+to conclude \(r\le(\log(pq))^2\). This witness rejects the
+original input \(n\). Section~\ref{proof:main-2} and the appendix
+Theorem~\ref{thm:A} use this version.
+
+\subsubsection{Two prime factors and nonsquarefree inputs with three factors}
+\label{ux4e8cux7d20ux56e0ux5b50ux6570ux3068ux975eux5e73ux65b9ux81eaux7531ux306aux4e09ux7d20ux56e0ux5b50ux6570}
+
+The types with \(\Omega(n)=2\) are \(p^2\) and \(pq\); the
+nonsquarefree types with \(\Omega(n)=3\) are \(p^3\) and \(p^2q\).
+Distinct letters denote distinct odd primes.
+
+If \(p^2\mid n\), the \hyperlink{proof:pair-square-kernel}{kernel modulo \(p^2\)}
+is proper even when every prime factor satisfies \(p-1\mid n-1\).
+For squarefree Korselt inputs every unit satisfies the Fermat
+condition. At a repeated factor, the Fermat condition excludes
+the local component of order \(p\).
+
+For distinct prime factors \(n=pq\) with \(p<q\), the larger
+factor fails Korselt divisibility:
+\[
+n-1=p(q-1)+(p-1),\qquad 0<p-1<q-1.
+\]
+Thus \(q-1\nmid n-1\) and there is a proper Fermat subgroup
+modulo \(q\). But \(q>\sqrt n\), so this observation does not
+yield \(\log^2 q\le L^2/4\). The quarter-square result for two
+factors instead uses the subgroup index, a finite-scale character
+sum, and the branch taking a small prime factor directly as a witness.
+
+\textbf{Cited theorem (Quarter-square bound for nonexceptional inputs).}
+Assume GRH. If \(n>1\) is odd and composite, is outside the uniform
+Korselt class, and satisfies \(L\ge8\), then
+\[
+q_{\mathrm{MR}}(n)\le\frac14L^2.
+\]
+\cite{R5,Q663}
+
+The public proof covers squared factors, products of two primes,
+products of three primes, and at least four factors for \(8\le L\le200\).
+For \(L\ge200\), it combines two estimates according to the
+index of the Fermat subgroup. The high-index branch compares an
+explicit formula at cutoff radius \(r=L/2\) with an Abel integral
+estimate. The low-index branch uses the local structure of the
+nonexceptional types. The declaration \lean|quarter_nonuniform_log8|
+combines these conclusions.\cite{R5}
+
+Thus the coefficient \(1/4\) applies to \(p^2,pq,p^3,p^2q\) for
+\(L\ge8\). This conclusion does not use the single-factor versus
+complementary-pair choice for squarefree triples. For example,
+if \(n=p^3\), the squared-factor modulus is \(p^2=n^{2/3}\), which
+exceeds \(\sqrt n\).

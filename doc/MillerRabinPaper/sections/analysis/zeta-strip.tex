@@ -1,0 +1,28 @@
+
+ゼータ関数の帯内評価を両端の境界値から導き、Backlund の補助関数の\hyperlink{proof:backlund-circle}{円周平均}を評価する。
+
+\paragraph{帯の左右での境界評価}\hypertarget{proof:backlund-strip-boundaries}{}
+\(f(s)=(s-1)\zeta(s)/(s+2)^2\) と書く。右端 \(\Re s=3/2\) では、Dirichlet 級数を絶対値で評価すると \(|\zeta(s)|\le\zeta(3/2)<14/5\) となる。また \(|s-1|\le|s+2|\) かつ \(|s+2|\ge7/2\) なので、\(|f(s)|\le(14/5)/(7/2)=4/5\) である。これは \lean|norm_zeta_strip_right| の証明である。
+
+左端 \(\Re s=-1/2\) では、まず \lean|norm_zeta_left_reflection| がゼータ関数の関数等式と Gamma 因子の評価から
+\[
+|\zeta(s)|=\frac{|s|}{2\pi}|\zeta(1-s)|
+\]
+を与える。\(1-s\) は右端にあるため \(|\zeta(1-s)|<14/5\) であり、\((14/5)/(2\pi)\le4/5\) を用いて \(|\zeta(s)|\le(4/5)|s|\) を得る。この直線では \(|s-1|=|s+2|\) かつ \(|s|\le|s+2|\) なので、\lean|norm_zeta_strip_left| の \(|f(s)|\le4/5\) が従う。この二つの境界評価を次の\hyperlink{proof:backlund-strip}{帯内補間}に渡す。
+
+\paragraph{ゼータ関数の帯内評価}\hypertarget{proof:backlund-strip}{}
+\(\zeta_1(s)\) を \((s-1)\zeta(s)\) の正則延長とし、\(f(s)=\zeta_1(s)/(s+2)^2\) とおく。極 \(s=1\) は分子で除いてあり、分母は閉帯 \(-1/2\le\Re s\le3/2\) で消えない。Lean の \lean|norm_zeta_strip_aux| は、\hyperlink{proof:backlund-strip-boundaries}{左右の境界での上界} \(4/5\) と、鋸歯関数の剰余評価から得る多項式増大条件を Mathlib の \lean|PhragmenLindelof.vertical_strip| に渡す。従って閉帯全体で \(|f(s)|\le4/5\) であり、\(s\ne1\) なら
+\[
+|\zeta(s)|\le\frac45\frac{|s+2|^2}{|s-1|}.
+\]
+\lean|norm_zeta_le_strip_exp| は、\(|s+2|^2-|s-1|^2=6\Re s+3\le12\) を使う。\(d\le |s-1|\)、\(d>0\) なら、平方根と指数関数の初等不等式から \(|s+2|/|s-1|\le\exp(6/d^2)\) となる。高さ \(T\ge17\) の円周では \(d=T-2\) と取れ、\(|s+2|\le T+3\) と \((4/5)(T+3)\le T\) を合わせる。これが\hyperlink{proof:backlund-circle}{左半円の上界}に用いる \lean|norm_zeta_le_height| である。
+
+\paragraph{Jensen の円周平均の上界}\hypertarget{proof:backlund-circle}{}
+中心を \(c=3/2\)、半径を2とする。円周上では \(|\Im z|\le2\) だから、\(z\pm iT\) の虚部の絶対値は \([T-2,T+2]\) に入る。右半円では \(\Re z\ge3/2\) なので、絶対収束する Dirichlet 級数の項別評価により \(|\zeta(z\pm iT)|\le14/5\) である。左半円では \(-1/2\le\Re z\le3/2\) であり、Lean の \lean|norm_zeta_le_height| は\hyperlink{proof:backlund-strip}{帯内の評価} に \(|z\pm iT-1|\ge T-2\) を使い、\(|\zeta(z\pm iT)|\le T\exp(6/(T-2)^2)\) を得る。
+
+補助関数を \(H_N=\texttt{backlundAux}\,T\,N\) と書く。回転因子の絶対値は1なので、右・左の上界をそれぞれ \(N\) 乗して \(|H_N|\) の上界とする。Lean の \lean|backlundAux_circleAverage_le| は、円上の \(z\) と \(2c-z\) を対にする。二点は左右の半円に分かれるので、対数の円周平均は
+\[
+\frac{N}{2}\left(\log(14/5)+\log T+\frac{6}{(T-2)^2}\right)
+\]
+以下である。一方、中心の回転は \(|H_N(c)|=|\zeta(c+iT)|^N\) となるように選ぶ。Euler 積からの逆数評価 \lean|five_fourteenths_le_norm_zeta| を適用すると、\(|H_N(c)|\ge(5/14)^N\) である。円周平均から中心の対数を引くと、\hyperlink{proof:backlund-jensen}{Jensen の零点重みの和}に用いる上界が得られる。
+

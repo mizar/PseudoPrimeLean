@@ -1,0 +1,132 @@
+\subsection{Local corrections and witness bounds}\label{proof:interval-details}
+
+\subsubsection{Local witness bounds}
+\label{ux5c40ux6240ux7684ux306aux8a3cux4ebaux4e0aux754c}\label{proof:interval-local}
+
+Assume GRH, let \(n>1\) be odd and composite, and fix a divisor
+\(m\mid n\). A local statement is one at modulus \(m\).
+Suppose a proper subgroup
+\begin{equation}
+H< (\mathbb Z/m\mathbb Z)^\times
+\end{equation}
+contains the images of all strong Miller--Rabin passing bases.
+In other words, if \(\operatorname{Pass}(n,a)\) for \(a\in\mathbb N\),
+then \(a\bmod m\) is a unit in \(H\). A prime coprime to \(m\)
+and outside \(H\) is therefore a witness for the original input.
+Write \(s\) for an upper bound on \(\log m\).
+
+For real \(y\ge8\) and \(z\ge0\), define the correction by
+\[
+D_{\mathrm{loc}}(y,z)=(y-1)\bigl((y+1)^2+2yz\bigr),
+\]
+\[
+\begin{aligned}
+N_{\mathrm{loc}}(y,z)={}&36620000(3y+1)(y-1)z^2\\
+&+(36620000y^3+73100099y^2-1528140y-177204180)z\\
+&-56749471y^3+10777809y^2+2824690y-94877470,
+\end{aligned}
+\]
+\[
+h_{\mathrm{end}}(y)
+=\frac{N_{\mathrm{loc}}(y,\log y)}{18310000D_{\mathrm{loc}}(y,\log y)}.
+\]
+The denominator factor \(D_{\mathrm{loc}}(y,z)\) is positive in this
+domain. This is the public definition
+\texttt{full\allowbreak{}Endpoint\allowbreak{}Even\allowbreak{}Gap\allowbreak{}Correction}.
+\cite{R15,R16}
+Appendix~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}
+gives the derivative and the rational estimates. The local subscripts
+distinguish these functions from the coefficients in the preceding
+piecewise bounds.
+
+Let \(\mathcal A\) be the set of pairs \((b,d)\) from the twenty rows
+of Appendix~\ref{proof:even-anchors}, dropping the third column.
+Each pair satisfies \(b\ge8\) and \(d<h_{\mathrm{end}}(b)\) and is called
+a local anchor. The auxiliary integer \(j\) in the table is the
+scaling used to estimate the logarithm by Taylor expansion at
+\(b/2^j\). It does not occur in the witness bound itself.
+A certified anchor here is one whose finite rational computation
+gives the stronger inequality \(d+10^{-7}\le h_{\mathrm{end}}(b)\)
+via the public declarations
+\texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound}
+and \texttt{local\allowbreak{}Even\allowbreak{}Anchors\_\allowbreak{}checked}.
+The latter uses \texttt{decide +kernel}. The term refers to those
+source declarations.\cite{R6,R17}
+
+Under \(\log m\le s\), the public theorem
+\texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}anchor}
+gives, for every \((b,d)\in\mathcal A\),
+\begin{equation}
+q_{\mathrm{MR}}(n)\le\max\{b,s-d\}^2.
+\end{equation}
+Here \(b\) is the lower endpoint of the search radius and \(d\)
+is the correction subtracted from the log modulus. Writing
+\(y=\max\{b,s-d\}\), the cutoff for prime bases is \(y^2\).
+\cite{R6}
+
+The theorem needs no additional assumption about an even character.
+Because base \(n-1\) passes, \(-1\in H\), which gives the needed
+even character. The lemma
+\texttt{neg\_\allowbreak{}one\_\allowbreak{}mem\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}pass}
+in \texttt{Local\allowbreak{}Even\allowbreak{}Witness.\allowbreak{}lean}
+makes this implication explicit.\cite{R7}
+
+Define the smallest bound from the finite anchors by
+\[
+E_{\mathrm{even}}(s)=\min_{(b,d)\in\mathcal A}\max\{b,s-d\}^{2}.
+\]
+This is the public function \lean|localEvenEnvelope|. In Lean the
+minimum of the nonempty finite set of twenty anchors is formed with
+\lean|Finset.inf'|. The lemma \lean|Finset.inf'_le| bounds it by each
+candidate, as used in \eqref{eq:one-fifth-anchor-bound}.\cite{L12}
+For real \(u\ge7\), define
+\[
+T_{\mathrm{loc}}(u)=u-2\log u+\frac{45571}{10000},
+\]
+\[
+\begin{aligned}
+A_{\mathrm{loc}}(u)={}&T_{\mathrm{loc}}(u)-\frac{31551}{10000}\\
+&+2\left(\frac{78861}{50000}
++\frac{231}{5000\bigl(T_{\mathrm{loc}}(u)-1\bigr)}
+-\frac{16033}{9000T_{\mathrm{loc}}(u)^2}\right).
+\end{aligned}
+\]
+Here \(T_{\mathrm{loc}}\) is the existing explicit radius and
+\(A_{\mathrm{loc}}\) retains the correction from the reciprocally
+weighted sum. The corresponding names are
+\texttt{finer\allowbreak{}Part2\allowbreak{}Cutoff\allowbreak{}Root}
+and \texttt{adaptive\allowbreak{}Part2\allowbreak{}Cutoff\allowbreak{}Root}.
+\cite{R26,R27}
+For each real \(s\), define
+\[
+w_{\mathrm{loc}}(s)=\min\{1,\max\{0,s-25\}\},
+\]
+\[
+J_{\mathrm{loc}}(s)=\max\left\{61,
+(1-w_{\mathrm{loc}}(s))\frac{81}{100}s^2
++w_{\mathrm{loc}}(s)A_{\mathrm{loc}}(\max\{7,s\})^2\right\}.
+\]
+The weight is zero for \(s\le25\) and one for \(s\ge26\).
+The bound \(J_{\mathrm{loc}}\) joins the bounds for intermediate
+logarithmic scales and is defined by
+\texttt{local\allowbreak{}Interpolated\allowbreak{}Guard s}.\cite{R25}
+The common local envelope is
+\[
+E_{\mathrm{loc}}(s)=\min\left\{
+s^2,A_{\mathrm{loc}}(\max\{7,s\})^2,
+J_{\mathrm{loc}}(s),E_{\mathrm{even}}(s)\right\}.
+\]
+In \texttt{Local\allowbreak{}Full\allowbreak{}Envelope.\allowbreak{}lean}
+this function is
+\texttt{local\allowbreak{}Full\allowbreak{}Envelope}. If \(m\ge5\)
+and the local hypotheses hold, the public theorem
+\texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}local\_\allowbreak{}full}
+gives \(q_{\mathrm{MR}}(n)\le E_{\mathrm{loc}}(s)\).\cite{R8}
+For each \((b,d)\in\mathcal A\), the finite minimum also gives
+\begin{equation}
+\label{eq:local-envelope-bound}
+E_{\mathrm{loc}}(s)\le E_{\mathrm{even}}(s)\le\max\{b,s-d\}^2.
+\end{equation}
+A real pair \(b\ge8\), \(d<h_{\mathrm{end}}(b)\) need not belong to
+this finite set. For such pairs use the general local theorem in
+Section~\ref{proof:main-5} directly.

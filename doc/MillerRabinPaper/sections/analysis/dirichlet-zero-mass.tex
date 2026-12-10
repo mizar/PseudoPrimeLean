@@ -1,0 +1,26 @@
+\subsubsection{原始 Dirichlet 指標の零点質量}\label{proof:dirichlet-zero-mass}
+
+原始非主指標 \(\chi\) の法を \(q\)、完備 \(L\) 関数を \(F_\chi\) とし、\(D_\chi=F_\chi'/F_\chi\) とおく。Lean の \lean|primitiveBRe| は \(b_\chi=\Re D_\chi(0)+\tfrac12\log q\) を表す。GRH の下で、完備 \(L\) 関数の零点を重複度 \(m_\chi(\rho)\) で数え、
+\[
+ Z_\chi=\sum_\rho m_\chi(\rho)\Re(1/\rho)
+\]
+とおく。
+
+\hypertarget{proof:dirichlet-zero-weight-summability}{}
+絶対収束には、先に重み \(m_\chi(\rho)/(1+|\rho|^2)\) の和を評価する。\lean|finsum_divisor_completedLFunction_le| は Jensen の公式で半径 \(R\) の円板内の零点を重複度込みで数える。完備 \(L\) 関数の半径 \(2R\) での増大度を使うと、固定した指標についてその個数は \(O_\chi(R\log R)\) である。\lean|sum_completedZeroWeight_shell_le| は \(2^k\le|\rho|<2^{k+1}\) で分母を \(4^k\) 以上とし、殻ごとの和を \(O_\chi((k+1)2^{-k})\) で抑える。内側の円板には有限個の零点しかなく、外側の評価は \(k\) について可和なので、\lean|summable_completedZeroWeight| が全和の収束を得る。
+
+\hypertarget{proof:dirichlet-hadamard-endpoints}{}
+\lean|completedLogDeriv_one_sub_zero_eq| は、零点を避ける半径列に沿って中心化した対数微分 \(D_\chi(1)-D_\chi(0)\) を近似する。\lean|centeredLogDeriv_truncatedGenus_le| の誤差は半径を大きくすると消え、\lean|tendsto_truncatedGenusSum_one| により有限和は絶対収束する零点和に移る。従って
+\[
+ D_\chi(1)-D_\chi(0)=\sum_\rho\frac{m_\chi(\rho)}{\rho(1-\rho)}
+\]
+となる。\lean|summable_completedGenusOneTerm_one| は、\(|\rho|\ge2\) では被加数の絶対値が \hyperlink{proof:dirichlet-zero-weight-summability}{先に評価した重み}の定数倍以下となることから絶対収束を示す。
+
+\lean|BRe_add_inv_eq_neg_zeroMass_RH| は、この\hyperlink{proof:dirichlet-hadamard-endpoints}{端点の差の表示}と、\lean|completedLogDeriv_functionalEq_zero| の端点関係
+\( -D_\chi(1)=\log q+D_{\chi^{-1}}(0)\) を組み合わせる。臨界線上では \(1-\rho=\overline{\rho}\) なので、零点和の各項 \(1/(1-\rho)+1/\rho\) は \(2\Re(1/\rho)\) となる。従って \(b_\chi+b_{\chi^{-1}}=-2Z_\chi\) である。\lean|primitiveBRe_inv_eq| により実部の定数は逆指標で等しく、\(b_\chi=-Z_\chi\) となる。さらに \(\Re(1/\rho)=1/(2|\rho|^2)\) だから
+\[
+ |b_\chi|=Z_\chi,\qquad \sum_\rho \frac{m_\chi(\rho)}{|\rho|^2}=2|b_\chi|.
+\]
+この等式を \lean|tsum_invNormSq_eq_abs_BRe_GRH| が与える。
+
+\lean|completedLogDeriv_deriv_mass_GRH| は、零点を避ける半径列での有限半径の導関数評価から誤差を極限で消し、\(\lvert D_\chi'(0)\rvert\le 2Z_\chi\) を得る。逆二乗和とこの原点での評価は、\hyperlink{proof:even-gap-character-residues}{逆数重みと対数重みの留数評価}で用いる。

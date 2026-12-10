@@ -1,0 +1,70 @@
+\subsubsection{完備化 \(L\) 関数の輪郭移動}\label{proof:completed-mellin-contour}
+
+\hypertarget{proof:completed-l-normalization}{}
+原始非主指標 \(\chi\) の導手を \(f_\chi\)、偶奇を \(\epsilon_\chi=(1-\chi(-1))/2\) とする。Mathlib の \lean|DirichletCharacter.completedLFunction| に合わせ、完備化を
+\[
+ L^*_\chi(s)=\pi^{-(s+\epsilon_\chi)/2}\Gamma\!\left(\frac{s+\epsilon_\chi}{2}\right)L(s,\chi)
+\]
+と書く。この表示は各因子が正則な点で用い、それ以外では解析接続で解釈する。導手因子付きの完備関数 \(f_\chi^{(s+\epsilon_\chi)/2}L^*_\chi(s)\) の対数微分には \(\tfrac12\log f_\chi\) が加わる。LLS の正規化との差は \(s\) に依存しない因子であり、同じ対数微分の差が\hyperlink{proof:lls-conductor-normalization}{左側残積分の導手項}に入る。
+
+この指標について、核 \(K\)、尺度 \(x\ge1\) に対し \(F(z)=-(L^*_\chi)'(z+1/2)K(z)x^z/L^*_\chi(z+1/2)\) とおく。左右の直線の実部を \(\sigma_-\)、\(\sigma_+\)、核の許容幅を \(\delta_K\) とし、
+\[
+ -\frac32\le\sigma_-<-\frac12,\qquad \frac12<\sigma_+\le\frac32,
+ \qquad -\frac12-\delta_K<\sigma_-,\qquad \sigma_+\le\frac12+\delta_K
+\]
+を仮定する。\lean|completed_vertical_difference_eq_residues| は
+\[
+ \frac1{2\pi}\int_{\mathbb R}\bigl(F(\sigma_++it)-F(\sigma_-+it)\bigr)\,dt
+ =R_K(-1/2)-\sum_\rho m_\chi(\rho)K(i\operatorname{Im}\rho)x^{i\operatorname{Im}\rho}
+\]
+を与える。ここで \(R_K(-1/2)\) は核の極に対する \lean|weightedResidue| である。GRHの下では \(\rho=1/2+i\operatorname{Im}\rho\) なので、零点での対数微分の留数は重複度になり、\(F\) の負号が零点和の符号に残る。
+
+矩形の高さには、後述の\hyperlink{proof:completed-mellin-heights}{零点を避ける列} \lean|primitiveHorizontalHeightSeq| を使う。\lean|tendsto_completed_residueSum| は水平辺の寄与が消え、垂直辺が絶対収束する積分に収束することを使う。一方、\lean|tendsto_completed_weightedResidueSum| は\hyperlink{proof:completed-mellin-residue-series}{留数の絶対収束}と、寄与する各点がやがて矩形に含まれることから、有限留数和を右辺の級数につなぐ。\lean|completed_contour_zero_identity| はこの二つの極限を一致させ、垂直辺の微分 \(dz=i\,dt\) と留数定理の係数 \(2\pi i\) から上の正規化を得る。
+
+\paragraph{零点を避ける高さと水平辺の極限}\hypertarget{proof:completed-mellin-heights}{}
+尺度 \(n\ge1\) を固定し、半径 \(16n\) の円板に含まれる零点の虚部と、その符号を反転した値を集める。\lean|card_primitiveOrdinates_symm_le| は、Jensenの公式から得る零点数の上界 \(B\) を用いて、この集合の要素数を \(2B\) 以下に抑える。\(\delta=n/(8(B+1))\) とすると、各値の周りに半径 \(\delta\) の区間を除いても、除外区間の長さの和は \(4B\delta<n\) である。\lean|Analysis.exists_avoiding_point_length| によって \([n,2n]\) に残る高さを選ぶ。これが \lean|exists_goodHeightRadius_twoSided| であり、一つの高さで上下両側を扱える。
+
+\(n=k+1\) として選んだ高さを \(T_k\) とする。\lean|horizontalHeight_logDeriv_bound_GRH| は \(|\sigma|\le2\) で、上下の点 \(\sigma\pm iT_k\) における完備化対数微分と原点での値との差を \(\varepsilon_kT_k^2\) 以下に抑える。\lean|tendsto_horizontalStripEpsilon_GRH| により \(\varepsilon_k\to0\) である。固定した実部区間で \(x^z\) は有界で、核は \(O(T_k^{-2})\) で減衰するため、水平辺の積分は定数倍の
+\[
+ \varepsilon_k+\frac{|(L^*_\chi)'(0)/L^*_\chi(0)|}{T_k^2}
+\]
+で抑えられる。\lean|tendsto_completed_horizontalIntegral| はこの上界が零に収束することを使い、\hyperref[proof:completed-mellin-contour]{垂直積分の差と留数和の等式}から水平辺を除く。
+
+\paragraph{有限留数和から絶対収束する零点和へ}\hypertarget{proof:completed-mellin-residue-series}{}
+完備化 \(L\) 関数の種数1の正準積では、対数微分の補正付き零点項が絶対収束する。\lean|summable_completedGenusOneTerm_one| を評価点 \(1\) で用い、GRHから \(\operatorname{Re}\rho=1/2\) として実部を取ると、
+\[
+ \operatorname{Re}\!\left(\frac1{1-\rho}+\frac1{\rho}\right)=\frac1{|\rho|^2}.
+\]
+この項に重複度を掛けて足すのが \lean|summable_divisor_div_normSq| である。虚軸上の核を \(C/(1+t^2)\) で抑えると、\(t=\operatorname{Im}\rho\) において \(1+t^2\ge|\rho|^2\) である。\lean|summable_kernelZeroTerm| はこの比較で零点和の絶対収束を得る。尺度 \(x>0\) の位相 \(x^{it}\) の絶対値は1なので、\lean|summable_oscillatingZeroTerm| により位相を含む和も絶対収束する。
+
+\lean|hasSum_completed_weightedResidue| は \(\rho\mapsto\rho-1/2\) で添字を移し、零点の寄与に \(z=-1/2\) の核の項を加える。高さが発散すれば寄与する各点がやがて矩形に含まれる。そこで有限和を矩形の外で零として拡張し、各留数の絶対値を優関数とする。\lean|Analysis.tendsto_sum_of_eventually_mem_support| は Mathlibの \lean|tendsto_tsum_of_dominated_convergence| を適用し、\hyperref[proof:completed-mellin-contour]{輪郭移動の式}に現れる全留数和への収束を示す。
+
+\paragraph{Euler半平面での対数微分}\hypertarget{proof:completed-mellin-logderiv}{}
+\(\operatorname{Re}w>1\) では、Mathlibの \lean|DirichletCharacter.LSeries_twist_vonMangoldt_eq| により、\(\chi(n)\Lambda(n)\) のDirichlet級数は \(\chi(n)\) のDirichlet級数の負の対数微分に等しい。各素数 \(\ell\) のEuler因子を対数微分すると、負の対数微分に \((\log\ell)\sum_{j\ge1}\chi(\ell)^j\ell^{-jw}\) が現れる。この係数は \(\Lambda(\ell^j)=\log\ell\) と指標の乗法性に対応する。\lean|LSeries_mangoldt_eq_neg_logDeriv| はさらに、Mathlibの \lean|DirichletCharacter.LFunction_eq_LSeries| と \lean|DirichletCharacter.deriv_LFunction_eq_deriv_LSeries| を使い、級数とその導関数を解析接続した \(L_\chi\) とその導関数に置き換える。得られた等式を次の\hyperlink{proof:completed-mellin-euler}{右側の積分}で \(w=c+1/2+it\) に適用する。
+
+\paragraph{右側の積分と重み付きMangoldt和}\hypertarget{proof:completed-mellin-euler}{}
+\(s=c+it\)、\(c>1/2\)、\(x>0\) とし、核の許容範囲内で積分する。逆Mellin変換を \(w_K\) とすると、\lean|arithmeticMellinTerm_integral| は \(n\ge1\) ごとに
+\[
+ \frac{1}{2\pi}\int_{\mathbb R}
+   \frac{\chi(n)\Lambda(n)}{\sqrt n}\,K(s)(x/n)^s\,dt
+ =\frac{\chi(n)\Lambda(n)}{\sqrt n}\,w_K(n/x)
+\]
+を与える。被積分関数の絶対値積分は
+\[
+ x^c\frac{|\chi(n)\Lambda(n)|}{n^{c+1/2}}
+ \int_{\mathbb R}|K(c+it)|\,dt
+\]
+である。核の縦線上の可積分性と、Mathlibの \lean|DirichletCharacter.LSeriesSummable_twist_vonMangoldt| を \(c+1/2>1\) で使うと、この量は \(n\) に関して可和となる。従って \lean|MeasureTheory.hasSum_integral_of_summable_integral_norm| によって積分と和を交換できる。\(n=0\) の項はLeanでは零である。
+
+交換後の級数は、指数の \(1/2\) を分母の \(\sqrt n\) に対応させれば、\(K(s)x^s\) と \(\sum_{n\ge1}\chi(n)\Lambda(n)n^{-(s+1/2)}\) の積となる。直前の\hyperlink{proof:completed-mellin-logderiv}{Euler半平面での等式}はこの級数を \(-L_\chi'(s+1/2)/L_\chi(s+1/2)\) と同定する。これが \lean|tsum_summand_eq_integral_logDeriv| であり、以下の明示公式で用いる。
+
+\paragraph{完備化とGamma因子の分離}\hypertarget{proof:completed-mellin-gamma}{}
+\(G_\chi(w)\) をMathlibの \lean|DirichletCharacter.gammaFactor| とする。偶指標では \(\Gamma_{\mathbb R}(w)\)、奇指標では \(\Gamma_{\mathbb R}(w+1)\) である。非主指標の通常の \(L\) 関数と完備化は、Mathlibの \lean|DirichletCharacter.LFunction_eq_completed_div_gammaFactor| により \(L_\chi=L_\chi^*/G_\chi\) で結ばれる。\(\operatorname{Re}w\ge1\) では \lean|completed_ne_zero_of_one_le_re| と \lean|gammaFactor_ne_zero_of_re_pos| により分子と分母がともに非零であり、Gamma因子は \lean|analyticAt_gammaFactor_of_re_pos| により正則である。このため、\lean|L_logDeriv_sub_gamma_of_regular| はMathlibの \lean|logDeriv_div| を適用できる。負号を付けると
+\[
+ -\frac{L_\chi'(w)}{L_\chi(w)}
+ =-\frac{(L_\chi^*)'(w)}{L_\chi^*(w)}
+   +\frac{G_\chi'(w)}{G_\chi(w)}
+\]
+となる。\lean|arithmetic_logDeriv_eq_completed_add_gamma| はこの等式に核の重みを掛ける。以下の明示公式では、完備化部分を左に移し、Gamma項を右に残す。
+
+\lean|tsum_summand_eq_completed_residue_formula| では、右側の通常の \(L\) 関数の対数微分を、直前の\hyperlink{proof:completed-mellin-euler}{項別積分}で展開する。核の\hyperlink{proof:rational-pole-inversion}{逆Mellin変換}を用いる \lean|tsum_summand_eq_integral_logDeriv| が、この積分を指標付きMangoldt和に直す。右側で\hyperlink{proof:completed-mellin-gamma}{Gamma因子を分け}、完備化部分だけを左側へ移す。この式を\hyperlink{proof:kernel570-cosine-contour}{二シフトの余弦付き零点和}と第~\ref{proof:kernel656}節の比較に用いる。

@@ -1,0 +1,27 @@
+\begin{abstract}
+Let \(q_{\mathrm{MR}}(n)\) be the least prime base that rejects an odd composite
+\(n\) in the strong Miller--Rabin test, and put \(L=\log n\).
+Assume the generalized Riemann hypothesis (GRH) for Dirichlet \(L\)-functions
+and set \(c=\MRGaussianCoefficient\). Then every odd composite satisfies
+\[
+\begin{aligned}
+q_{\mathrm{MR}}(n)\le \min\Bigl\{&
+ \max\{2,L^2/4,cL^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\},\\
+ &\max\{2,\MRQuadraticCoefficient L^2\}\Bigr\}.
+\end{aligned}
+\]
+For \(L\le\MRQuarterLimit\), or whenever \(n\) is outside the class of
+uniform Korselt triples, the upper bound improves to \(\max\{2,L^2/4\}\).
+A uniform Korselt triple is a product of three distinct primes such that
+\(p-1\mid n-1\) for each prime factor \(p\), with the same \(v_2(p-1)\) for
+all three. The proof for the other types maps the passing bases into a
+proper subgroup modulo a small divisor. For uniform triples, it applies
+weighted explicit formulas to the characters of the three pairs of prime
+factors and combines rational comparisons on finite intervals with a
+large-input bound. These bounds give deterministic primality criteria for
+odd integers and estimates for the cumulative maximum of the least
+witness for \(N\ge9\). The appendices give additional coefficient estimates
+for \(L=\log N\le560\). We also identify the Lean criteria and their GRH
+formulations, compare with the finite OEIS records, and give a correction
+to an intermediate estimate of Lamzouri, Li, and Soundararajan.
+\end{abstract}

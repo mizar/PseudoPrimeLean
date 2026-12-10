@@ -1,0 +1,44 @@
+\section{Code checking individual entries of the listed sequences}
+\label{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}
+
+The short program below checks the prime factorizations, structural
+conditions, and strong Miller--Rabin outcomes for the thirteen listed
+entries of A014233 and the first ten entries of A382791. The program
+checks the listed integers themselves. Minimality of each \(M_k\)
+would require a search of all smaller composites, and completeness of
+the A382791 listing requires a separate argument. We rely on the sources
+in Section~\ref{sec:sequence-comparison} for those properties.
+
+For these examples, trial division verifies the primality of the listed
+factors. This procedure is specific to the check printed here.
+
+\input{shared/sequence-checks-code.tex}
+
+\subsection{Factorizations of the uniform record examples}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6700}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1400}}@{}}
+\caption{Record examples that are uniform Korselt triples}\label{tab:ukt-record-factors}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Index in A014233
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prime factorization of the uniform Korselt triple
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(q_{\mathrm{MR}}\)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\caption[]{Record examples that are uniform Korselt triples (continued)}\\
+\toprule
+Index in A014233 & Prime factorization of the uniform Korselt triple & \(q_{\mathrm{MR}}\)\\
+\midrule
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(M_4\) & \(3215031751=151\cdot751\cdot28351\) & \(11\) \\
+\(M_5\) & \(2152302898747=6763\cdot10627\cdot29947\) & \(13\) \\
+\(M_6\) & \(3474749660383=1303\cdot16927\cdot157543\) & \(17\) \\
+\(M_9=M_{10}=M_{11}\) & \(3825123056546413051=149491\cdot747451\cdot34233211\) & \(37\) \\
+\end{longtable}

@@ -1,0 +1,19 @@
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+from fractions import Fraction as F
+
+alpha = F(559, 1250)
+rows = [
+    (18, 60, 8, F(324969, 100000)),
+    (60, 80, 16, F(85669, 20000)),
+    (80, 99, 32, F(65379, 12500)),
+]
+
+assert F(1, 5) - alpha**2 == F(19, 1562500)
+
+for a, u, b, d in rows:
+    left_margin = alpha * a - b
+    right_margin = d - (F(1, 2) - alpha) * u
+    assert left_margin > 0
+    assert right_margin > 0
+    print((a, u), left_margin, right_margin)
+\end{Verbatim}

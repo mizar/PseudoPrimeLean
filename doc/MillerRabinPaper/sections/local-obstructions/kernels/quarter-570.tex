@@ -1,0 +1,443 @@
+\subsubsection{6位極核（極 −51/50、シフト 14/5）}\label{proof:kernel570}
+
+Lean では \lean|quarterKernel570| として定義する。
+\QuarterKernelOverview{51/50}{14/5}{556\le L\le632}{反射積分と三指標の加重和を比較する。区間に応じて素数冪の回収量を加え、二シフトまたは三シフトで零点の位相を評価する。}
+
+主核の正規化と非負の重みは第~\ref{proof:rational-pole-common}節の共通式による。 主指標側の係数は\hyperlink{proof:rational-pole-mass}{打切り積分と全積分の差}から得る。
+
+\paragraph{556から584}\hypertarget{proof:quarter-584}{}
+\lean|uniform_witness_570| は三指標を構成し、\hyperlink{proof:kernel570-gamma-contradiction}{Gamma 項の上下界比較} \lean|triple_impossible_570|に渡す。\hyperlink{proof:kernel570-principal}{主指標側の入力}は下の表にまとめる。570から574では \hyperlink{proof:kernel570-comparison574}{三指標和の上下界}を \lean|triple_impossible_574| で比較し、\hyperlink{proof:kernel570-comparison584}{574から576}では \lean|power_gain_576| の回収量を加える。576から584では \lean|reflected_integrals_lt_584| の主側の厳密な下界と、\lean|reflected_sum_upper_584| の三指標側の上界を突き合わせる。
+
+\paragraph{対数556から570までの Gamma 項の矛盾}\hypertarget{proof:kernel570-gamma-contradiction}{}
+\(X=r^2\)、\(278\le r\le285\) とする。全素数底が通過すると仮定し、第~\ref{proof:uniform-pair-characters}節の三つの原始偶指標を作る。\lean|even_gamma_positive_570| は\hyperlink{proof:kernel570-principal}{主指標和の下界}と対指標側の比較から、無限素点に由来する項の下界を得る。\lean|central_gamma_positive_570| は \lean|reflected_arch_eq_central_570| と \lean|right_gamma_eq_central_570| を用いて両側の積分を中央線上の形に直し、その実部が \(0.002\) より大きいと示す。
+
+同じ項の上界は \lean|central_gamma_nonpos_570| から得る。
+
+\(y=\log X\) とし、位相を \(P(t)=\mathrm{gammaPhase570}(y,t)\) と書く。\lean|gamma_phase_negative_570| は \(y+14/5\ge13\) の下で
+\[
+\int_{\mathbb R}\bigl(\Re\operatorname{digamma}(1/4+it/2)-\log\pi\bigr)P(t)\,dt
+ +\int_{\mathbb R}\frac{P(t)}{1/4+t^2}\,dt\le0
+\]
+を示す。最初の極の積分は \lean|first_resolvent_nonneg_570| により非負なので、これを引くと Gamma 積分そのものも非正である。\(r\ge278\) から \(\log r\ge5.6\) の有理評価で \(y+14/5\ge13\) を確認できる。\lean|triple_impossible_570| はこの非正性と \(0.002\) の下界を同じ中央 Gamma 項に適用して矛盾を得る。
+
+\paragraph{対数556から584までの主指標和}\hypertarget{proof:kernel570-principal}{}
+\(X=r^2\)、\(U=Xe^{14/5}\) とし、主指標の加重和の差を \(4S_W(X)-S_W(U)\) とする。\lean|quarter_scale_integral_570| で \(t=Xu\) と置くと、打切り積分は \(r\int_{1/X}^1 \Re\widehat W(u)/\sqrt u\,du\) になる。これを全積分と比較する際、\(u<1/X\) の欠損を \lean|quarter_missing_mass_lt_574| が抑える。第~\ref{proof:rational-pole-common}節の質量公式による \lean|quarter_principal_delta_570| と合わせて、物理的な積分差は \(0.717289r-0.012\) より大きくなる。
+
+各区間では、切断点の \(\psi(X)-X+\log(2\pi)\) に掛かる項と中心化誤差を加える。\hyperlink{proof:quarter-square-principal}{先の主指標側と同じ境界項の扱い}を使い、対応する下界は \(4S_W(X)-S_W(U)>0.717289r-C\) となる。
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+半径 \(r\) & \(C\) & Lean の下界\\ \hline
+\([278,285]\) & \(0.21\) & \lean|quarter_principal_lower_570|\\
+\([285,287]\) & \(0.13\) & \lean|principal_lower_tenth_574|\\
+\([287,288]\) & \(0.089\) & \lean|principal_lower_tenth_576|\\
+\([288,292]\) & \(0.133\) & \lean|principal_lower_tenth_584|\\
+\end{tabular}
+\end{center}
+この下界が\hyperlink{proof:quarter-584}{三つの対指標との比較}で主指標側の入力となる。
+
+\paragraph{対数570から574までの三指標和}\hypertarget{proof:kernel570-comparison574}{}
+\(285\le r\le287\) とし、全通過を仮定した三つの対指標の核付き和の合計を \(A\) とする。\hyperlink{proof:kernel570-principal}{主指標側の下界}と \lean|power_gain_574| を合わせると
+\[
+A>0.717289r-0.13+0.10897
+\]
+となる。回収量 \(0.10897\) は平方と奇指数の素数冪を含む。\lean|triple_explicit_upper_574| は \(R=\Re\widehat W(X^{-1})\)、中央 Gamma 項の実部を \(G\) として
+\[
+A<4rR+3G+\frac34r-12.7636-0.02705
+\]
+を与える。導手の係数 \(4r\) は第~\ref{proof:uniform-pair-characters}節の対指標の導手対数和による。\lean|triple_impossible_574| は、\hyperlink{proof:kernel570-gamma-contradiction}{中央 Gamma 項の非正性}と、\lean|conductor_radius_upper_570| の \(rR<0.834\) を使う。下界から上界を引くと少なくとも
+\[
+-0.032711\cdot287-0.13+0.10897-4\cdot0.834+12.7636+0.02705
+=0.045563>0
+\]
+の差があるため、全通過はあり得ない。
+
+\paragraph{対数574から584までの二つの比較}\hypertarget{proof:kernel570-comparison584}{}
+\(574\le L\le576\) では、\hyperlink{proof:kernel570-comparison574}{直前の三指標和の比較}と同様に、\lean|principal_lower_tenth_576| と \lean|power_gain_576| を加えて \(A>0.717289r-0.089+0.10897\) を得る。\lean|triple_explicit_upper_576| では右辺の定数が \(-12.7676-0.02691\) となる。同じ \(G\le0\) と \(rR<0.834\) を使うと、\(r\le288\) において下界は上界を少なくとも \(0.057712\) 上回る。
+
+\(576\le L\le584\) では反射積分の和 \(I=\sum_{\chi=a,b,c}\mathrm{reflectedIntegral570}(\chi,r^2)\) を直接比較する。\lean|reflected_integrals_lt_584| は \lean|reflected_hasSum_570| で積分を級数に直し、\lean|reflected_triple_kernel_584| を適用して \(-I<-0.02\) を得る。一方、\lean|reflected_sum_upper_584| は \(I<0.032711r-9.54657\) を与える。\(r\le292\) では右辺は \(0.005042\) 以下であり、\(I>0.02\) と矛盾する。この比較が \lean|uniform_witness_584| へつながる。
+
+\paragraph{584から600}\hypertarget{proof:quarter-600}{}
+\lean|uniform_witness_600| では \lean|common_triple_mass_upper_600| の質量上界と、全通過が強制する \lean|twoShift_passing_phase_lower| の位相下界を用いる。二つを\hyperlink{proof:kernel570-two-shift600}{零点側の比較} \lean|section99_zero_bounds_contradict| に渡すと、同じ零点側の量に課される条件が両立しない。これらの区間は、\hyperref[proof:quarter-middle]{対数600から644までの評価}と合わせて\hyperref[thm:F]{定理F}に用いる。
+
+\paragraph{対称核と二つの尺度の重み}\hypertarget{proof:kernel570-symmetric-profile}{}
+\(a=51/50\) とする。元の六位極核の虚軸上での絶対値を解析的に延長するため、\lean|twoShiftSymmetricKernel| は
+\[
+ S(z)=\frac{a^5}{((a-z)(a+z))^3},\qquad
+ S(it)=\frac{a^5}{(a^2+t^2)^3}
+\]
+と定める。\lean|twoShift_symmetric_fractions| で分母を払うと \(S(z)=F(a+z)+F(a-z)\) が得られる。ここで
+\[
+ F(w)=\frac{3}{16w}+\frac{3a}{16w^2}+\frac{a^2}{8w^3}.
+\]
+\lean|Analysis.hasMellin_logPowerWeight| のモーメント \(k!/w^{k+1}\) を \(k=0,1,2\) に適用すると、\(F(a+z)\) は \(0<u\le1\) に支持を持つ半分の重みのMellin変換になる。もう半分は \(u\mapsto u^{-1}\) で得られ、Mathlibの \lean|mellin_comp_inv| が \(z\mapsto -z\) に対応させる。従って \(-a<\operatorname{Re}z<a\) では、両者を足した変換が \(S(z)\) となる。
+
+正の軸上では二つの半分を、\(v=|\log u|\) として
+\[
+ \Phi(u)=e^{-av}\left(\frac3{16}+\frac{3a}{16}v+\frac{a^2}{16}v^2\right)
+\]
+と書ける。接合点 \(u=1\) には連続値 \(3/16\) を採る。一点の値は変換に影響せず、虚軸での可積分性と連続性により、\lean|twoShift_profile_inversion| は Mathlibの \lean|mellinInv_mellin_eq| から接合点も含む逆変換を得る。この手順は第~\ref{proof:rational-pole-common}節の\hyperlink{proof:rational-pole-inversion}{逆変換}と共通する。
+
+輪郭積分の右側では指数因子 \(e^{bz}\) により \(\Phi(m/e^b)\) が現れる。反射側では \lean|twoShift_reflected_prime_sum| と \lean|twoShift_reflected_euler_difference| が、尺度 \(e^b\) の逆数に対応する \(\Phi(me^b)\) を与える。\lean|twoShift_even_difference_euler| は二つの尺度の和を保ったまま導手項と極の寄与を分離し、次の\hyperlink{proof:kernel570-euler-prefix}{Euler尾部の帰着}に渡す。
+
+\paragraph{余弦付き零点和と輪郭積分}\hypertarget{proof:kernel570-cosine-contour}{}
+原始非主指標 \(\chi\) に対し、\(\rho\) を完備化 \(L\) 関数の零点、\(\gamma=\operatorname{Im}\rho\) とする。GRHの下で中心を \(1/2\) だけずらすと零点は \(i\gamma\) になる。周波数 \(b\ge0\) に対して \lean|twoShift_symmetric_zero_re| は、重複度 \(m_\chi(\rho)\) を含む零点の項の実部を
+\[
+  m_\chi(\rho)\operatorname{Re}\!\left(S(i\gamma)e^{ib\gamma}\right)
+  =m_\chi(\rho)\frac{a^5}{(a^2+\gamma^2)^3}\cos(b\gamma)
+\]
+と書く。\lean|twoShift_cosine_contour| は、零点項の絶対収束を使い、Mathlibの \lean|Complex.re_tsum| で実部を和の内側に移す。\(b=0\) とすれば余弦は \(1\) となり、\lean|twoShift_mass_eq_zero_contour| が零点の質量を与える。
+
+輪郭の式は \lean|twoShift_symmetric_contour| で得る。まず第~\ref{proof:completed-mellin-contour}節の \lean|tsum_summand_eq_completed_residue_formula| を \(x=e^b\)、中心をずらした左右の実部 \(-9/16,9/16\) に適用する。共通の明示公式は、右側でEuler級数とGamma因子を分け、\lean|completed_vertical_difference_eq_residues| で完備化 \(L\) 関数の対数微分の積分を左側へ移す。対称核には \(z=-1/2\) で極がなく、Leanの \lean|weightedResidue| に現れる \(z+1/2\) が零になるため、その点の項は消える。零点和を左辺に移すと、左側の完備化対数微分と右側のGamma因子の積分の和からEuler和を引いた値が残る。これが \lean|twoShiftContourValue| であり、\hyperlink{proof:kernel570-phase-lower}{位相下界}で四つの周波数を組み合わせる際に用いる。
+
+\paragraph{偶指標とゼータ関数の差で消えるGamma項}\hypertarget{proof:kernel570-gamma-cancel}{}
+\(\chi\) を法 \(q\) の原始非主偶指標とし、\(\chi^{-1}=\chi\) とする。第~\ref{proof:completed-mellin-contour}節の\hyperlink{proof:completed-mellin-gamma}{Gamma因子の分離}では、右側にGamma項が残る。法1の主指標も偶なので、両者の因子は同じ \(\Gamma_{\mathbb R}\) である。\lean|twoShift_even_contour_difference| は同じ核と周波数で指標側から \(\xi\) 側を引き、右側のGamma積分を消す。
+
+左側では \(v=-1/16+it\) を \(w=1-v=17/16-it\) に反射する。\lean|triangular18_completed_left_reflection| が指標の関数等式を対数微分し、\(\chi^{-1}=\chi\) によって反射後にも同じ指標を使える。\(\xi\) には \lean|RiemannXi.logDeriv_one_sub| と \lean|RiemannXi.logDeriv_eq_poles_gamma_zeta_of_re_gt_one| を適用する。反射後も両者のGamma項が一致するため、\lean|twoShift_left_log_difference| は
+\[
+ -\frac{(L_\chi^*)'(v)}{L_\chi^*(v)}+\frac{\xi'(v)}{\xi(v)}
+ =\log q+\frac{L_\chi'(w)}{L_\chi(w)}
+  -\frac{\zeta'(w)}{\zeta(w)}-\frac1w-\frac1{w-1}
+\]
+を得る。最後の二項は \(\xi\) の完備化に含まれる因子 \(w(w-1)\) に由来する。\lean|twoShift_even_difference_eq| は可積分な二つの積分の差にこの等式を適用する。反射後の \(\operatorname{Re}w=17/16>1\) により、残る対数微分を\hyperlink{proof:completed-mellin-logderiv}{Euler級数}で展開できる。これを次の\hyperlink{proof:kernel570-euler-prefix}{Euler尾部の式}に用いる。
+
+\paragraph{導手項と二つの極の寄与}\hypertarget{proof:kernel570-conductor-poles}{}
+\hyperlink{proof:kernel570-gamma-cancel}{Gamma項を消した指標差}で \(x=e^b\) とおく。左側の導手項は \(\log q\) に \(S(z)x^z\) の正規化積分を掛けたものである。\lean|twoShift_left_conductor| は実部 \(-9/16\) の直線で \lean|twoShift_symmetric_line_inversion| を \(u=x^{-1}\) に適用し、この項を \((\log q)\Phi(x^{-1})\) に直す。
+
+極 \(p=\pm1/2\) は実部 \(\pm9/16\) の直線の間にある。\(S(z)x^z/(z-p)\) の留数は \(S(p)x^p\) なので、右側と左側の正規化積分の差は \(S(p)x^p\) である。\lean|twoShift_symmetric_pole_difference| は有限の矩形に \lean|RectangleGeometry.boundaryIntegral_simple_pole| を適用し、\lean|tendsto_pole_horizontalIntegral| で高さを無限大に送る。二つの極項を左側に移して引くと、偶性 \(S(-p)=S(p)\) により、その寄与の和は
+\[
+ -S(-1/2)x^{-1/2}-S(1/2)x^{1/2}
+ =-\frac{2a^5}{(a^2-1/4)^3}\cosh(b/2),
+ \qquad a=51/50
+\]
+となる。\lean|twoShift_three_cosine_tail| はこれを三指標分足し、導手の対数和 \(2\log n\) と合わせる。次の\hyperlink{proof:kernel570-phase-lower}{位相下界}では四つの周波数で得た値を組み合わせる。
+
+\paragraph{素数底の通過から Euler 尾部への帰着}\hypertarget{proof:kernel570-euler-prefix}{}
+\(\Phi\) は直前の\hyperlink{proof:kernel570-symmetric-profile}{対称核の逆変換}である。\hyperlink{proof:kernel570-gamma-cancel}{Gamma項を消した後}、\lean|twoShift_even_difference_profile| は周波数 \(b\ge0\) の指標差に現れる Euler 項を、互いに逆数の二つの尺度 \(y=e^b,e^{-b}\) における実数の重み付き和に直す。各尺度で法1の指標と \(\chi\) の差は
+\[
+  \sum_{m>\lfloor X\rfloor}
+  (1-\operatorname{Re}\chi(m))\frac{\Lambda(m)}{\sqrt m}\Phi(m/y)
+\]
+になる。実際、\(\Lambda(m)=0\) なら項は消える。\(\Lambda(m)\ne0\) なら、Mathlib の \lean|ArithmeticFunction.vonMangoldt_ne_zero_iff| と \lean|isPrimePow_nat_iff| により \(m=\ell^k\)（\(\ell\) は素数、\(k\ge1\)）と書ける。\(m\le X\) なら \(\ell\le X\) なので、通過仮定から \(\chi(\ell)=1\) を得て、乗法性から \(\chi(m)=1\) となる。ここが \lean|character_apply_one_of_mangoldt_ne_zero| である。第~\ref{sec:chebyshev}節の \(\Lambda\) と共通の台の性質を使っている。
+
+\lean|twoShift_profile_tail_eq| は絶対収束する二つの和を項ごとに差し引き、Mathlib の \lean|tsum_subtype_eq_of_support_subset| で和を \(m>\lfloor X\rfloor\) に制限する。\lean|twoShift_difference_eq_tail| はこれを両尺度に適用する。残る導手項と極の寄与も含めた等式が、次の\hyperlink{proof:kernel570-phase-lower}{位相下界}に渡る。
+
+\paragraph{四つの周波数を合わせたEuler尾部}\hypertarget{proof:kernel570-euler-poly}{}
+\hyperlink{proof:kernel570-euler-prefix}{各周波数の尾部}で \(v=\log m\)、\(a=51/50\) とする。この区間では \(m>X\ge85264\) なので \(v\ge3\) である。周波数 \(0\le s\le3\) に対する二つの尺度の重みは
+\[
+\begin{aligned}
+\Phi(me^{-s})+\Phi(me^s)&=e^{-av}A_s(v),\\
+A_s(v)&=\frac{e^{-as}P(v+s)+e^{as}P(v-s)}2,\\
+P(v)&=\frac38+\frac{3a}{8}v+\frac{a^2}{8}v^2.
+\end{aligned}
+\]
+となる。\(v\pm s\ge0\) を使って \(\Phi\) の絶対値を外すのが \lean|twoShift_profile_pair_eq| である。\lean|twoShift_profile_euler_eq| では、この式から
+\[
+ E(v)=\frac{A_3(v)-A_{14/5}(v)}2+\frac{P(v)-A_{1/5}(v)}4
+\]
+を得る。これが \lean|twoShiftEulerPoly| である。さらに \(m^{-1/2}e^{-av}=m^{-38/25}\) となる。
+
+三指標を \(\chi_1,\chi_2,\chi_3\) とすると、四つの周波数に共通の係数は \(3-\sum_j\operatorname{Re}\chi_j(m)\) である。\lean|twoShift_cosine_tail_combination| は、この係数に \(\Lambda(m)m^{-38/25}E(\log m)\) を掛けた尾部の和に負号を付けたものを、輪郭式の組合せから取り出す。負号は輪郭式での周波数の順序が \(E\) の定義と逆であるために生じる。これを次の\hyperlink{proof:kernel570-phase-lower}{位相下界}に代入する。
+
+\paragraph{Euler尾部の符号と下界}\hypertarget{proof:kernel570-euler-sign}{}
+\hyperlink{proof:kernel570-euler-poly}{Euler 尾部の多項式} \(E(v)\) を \(v-4\) の二次式として展開すると、
+三つの係数が正である。従って \(v\ge4\) で \(E(v)>0\) となる。
+係数の符号に使う指数の有理認証は付録~\ref{app:quarter-two-shift-sign}に示す。
+
+\(m>X\ge85264\) では \(\log m\ge4\) なので、\(w_m=\Lambda(m)m^{-38/25}E(\log m)\) は非負である。\hyperref[proof:uniform-pair-characters]{対指標の局所条件}により \(d_m=3-\sum_j\operatorname{Re}\chi_j(m)\le4\) である。\lean|twoShiftEuler_tail_lower| は絶対収束する和に Mathlibの \lean|hasSum_le| を適用し、\(-\sum_{m>X}d_mw_m\ge-4\sum_{m>X}w_m\) を得る。この向きの比較によって、符号付きの尾部を下から評価できる。
+
+\paragraph{Euler尾部のAbel部分積分}\hypertarget{proof:kernel570-euler-abel}{}
+\hyperlink{proof:kernel570-euler-sign}{符号付き尾部の下界}に残る無指標和に対し、\(f(t)=t^{-38/25}E(\log t)\)、\(R_\psi(t)=\psi(t)-t\) とおく。\lean|twoShiftEuler_abel| は、共通補題 \lean|mangoldt_centered_abel_interval| をこの重みに適用して
+\[
+ \sum_{A<m\le B}\Lambda(m)f(m)-\int_A^B f(t)\,dt
+ =R_\psi(B)f(B)-R_\psi(A)f(A)-\int_A^B R_\psi(t)f'(t)\,dt
+\]
+を得る。左端を開いた和なので、境界項には整数の \(A\) でも \(\psi(A)\) が現れる。
+
+\lean|twoShiftEuler_boundary_zero| は \(f(t)=O(t^{-38/25}(1+\log^2 t))\) と \(\psi(t)-t=O(t)\) を使って上端の項を除く。\lean|twoShiftEulerDensity_deriv_neg| により \(\log t\ge4\) で \(f'(t)<0\) である。第~\ref{sec:chebyshev}節のRH評価 \(|R_\psi(t)|\le\sqrt t\,(\log t)^2/24\) を \(A\ge101\) に適用すると、\lean|twoShiftEuler_tail_closed| は尾部を主積分、左端の上界 \(\sqrt A(\log A)^2 f(A)/24\)、および積分誤差の和で抑える。主積分と誤差は次の\hyperlink{proof:kernel570-euler-moments}{対数冪積分}に帰着する。\lean|twoShiftEuler_cap_box| はこれらを有理数で囲み、後述の\hyperlink{proof:kernel570-phase-lower}{位相下界}のEuler尾部に用いる。
+
+\paragraph{Euler尾部の対数冪積分}\hypertarget{proof:kernel570-euler-moments}{}
+\hyperlink{proof:kernel570-euler-abel}{Abel部分積分}で残る積分は、\(d>0\)、\(A\ge1\) に対する
+\[
+ J_{d,k}(A)=\int_A^\infty t^{-1-d}(\log t)^k\,dt
+            =A^{-d}H_{d,k}(\log A)
+\]
+の線形結合である。\hyperref[proof:log-power-tail-integral]{\lean|Analysis.logPowerTailPoly|} は \(H_{d,0}(z)=1/d\) と
+\[
+ H_{d,k+1}(z)=z^{k+1}/d+(k+1)H_{d,k}(z)/d
+\]
+で定義する。この漸化式から \(H'_{d,k}=dH_{d,k}-z^k\) が従うので、\(-t^{-d}H_{d,k}(\log t)\) は被積分関数の原始関数である。上端では負の冪が対数冪を上回り、原始関数は零に収束する。Leanの \lean|Analysis.log_power_tail_integral| はこの原始関数から積分値を得る。
+
+主積分では \(d=13/25\) として \(E\) の次数 \(0,1,2\) を積分する。RHによる誤差積分では
+\[
+ \frac{\sqrt t(\log t)^2}{24}(-f'(t))
+ = t^{-1-51/50}\frac{(\log t)^2}{24}
+     \left(\frac{38}{25}E(\log t)-E'(\log t)\right)
+\]
+となるので、\(d=51/50\) と次数 \(2,3,4\) を使う。これが \lean|twoShiftEuler_main_interval| と \lean|twoShiftEuler_error_interval| の違いである。\lean|twoShiftEuler_moment_boxes| は上の漸化式による値を有理数で上下から囲み、\hyperlink{proof:kernel570-phase-lower}{位相下界}に残るEuler尾部を評価する際に使う。
+
+\paragraph{二シフトの位相下界の内訳}\hypertarget{proof:kernel570-phase-lower}{}
+\(X=r^2\) とする。全通過を仮定すると、第~\ref{proof:uniform-pair-characters}節の局所条件により、三つの対指標は \(X\) 以下の素数で値 \(1\) を取り、任意の整数における実部の和は \(-1\) 以上となる。前者を使う \lean|twoShift_contour_eq_tail| は、各対指標の輪郭積分を共通のゼータ側の積分、導手項と極の寄与、\hyperlink{proof:kernel570-euler-prefix}{\(X\) を超える Euler 尾部}に分ける。後者は反射側の余りの下界に使う。
+
+\(W(s)\) を三指標の\hyperlink{proof:kernel570-cosine-contour}{余弦付き零点和に対応する輪郭式} \lean|twoShiftContourValue| の和とする。\lean|twoShift_cosine_combination| は
+\[
+  \frac{W(14/5)-W(3)}2-\frac{W(0)-W(1/5)}4
+\]
+を導手項、極の寄与、ゼータ零点の補正、\hyperlink{proof:kernel570-euler-poly}{符号付きのEuler尾部}に分ける。\hyperlink{proof:kernel570-conductor-poles}{導手項の評価}では対指標の導手の積が \(n^2\) となるため、核の逆変換に対応する係数に \(2\log n\) が掛かる。
+
+残差側では \(B=Xe^{-14/5}\)、\(T=Xe^{-3}\) とし、\lean|twoShift_residue_signed_lower| が三指標の留数和の差の半分を下から抑える。具体的には、主項の差の半分から、共通ゼータ零点の誤差 \(24/10^5\) と、\lean|twoShift_dual_density| で \(T\) における重みを換算した反射尾部を引く。ゼータ零点の誤差には \lean|twoShift_zeta_sum_diff_bound| を使う。\lean|twoShift_triple_phase_components| で輪郭積分の組合せと留数和の差を戻し、\lean|twoShift_real_main_difference| で主項を整理すると、\lean|twoShift_passing_phase_lower| が次の\hyperlink{proof:kernel570-two-shift600}{零点和との比較}に必要な位相下界を与える。
+
+\paragraph{二シフトの評価が矛盾する条件}\hypertarget{proof:kernel570-two-shift600}{}
+\(292\le r\le300\) とし、\lean|section99_zero_bounds_contradict| に渡す二量を、三つの対指標 \(\chi=a,b,c\) にわたって
+\[
+ M=\sum_{\chi=a,b,c}\sum_{\rho} m_\chi(\rho)
+       |K(i\Im\rho)|,\qquad
+ Z=\sum_{\chi=a,b,c}\Re\sum_{\rho}
+       \mathrm{oscTerm}_{\chi}(r^2,\rho)
+\]
+と書く。\(K\) は \lean|quarterKernel570.function|、\(m_\chi\) は完備化 \(L\) 関数の零点の重複度、\(\mathrm{oscTerm}_{\chi}\) は \lean|quarterKernel570.oscillatingZeroTerm| である。Lean の \lean|quarterMass570| が各指標の \(M\) の寄与に対応し、\lean|twoShiftZeroPhase| が各指標の質量と位相付き和を足す。\lean|QuarterWitness600| では、\lean|section99_twoShift_lower| と、\hyperlink{proof:kernel570-phase-lower}{位相下界} \lean|twoShift_passing_phase_lower| をつないで \(M+Z\) の下界を得る。\(Z\) 単独の上界は、算術和の下界・反射積分の比較・境界項を合わせる \lean|section99_signed_zero_upper| から得る。三指標の質量評価が \(M<U_M(r)\)、二シフトの位相評価が \(D(r)\le M+Z\) を与える。ここで
+\[
+U_M(r)=\tfrac34r-13.4154+4\,\mathrm{positiveTail570}(r^2)-m,
+\qquad D(r)=0.0014337r-d.
+\]
+別の明示公式の比較は \(Z<U_Z(r)\) を与える。Lean で使う式を整理すると
+\[
+U_Z(r)=\mathrm{section99Conductor}(r)-3g
+ -(0.717289r-0.29136-0.0273+e-1.517f+0.09239+h+k).
+\]
+係数は \(r=299\) を境に次のように選ぶ。
+\[
+\begin{array}{c|rrrrrrr}
+ &m&d&g&e&f&h&k\\\hline
+r\le299&0.02169&0.13&0.03434&0.002237&0.00281&0.01154&0.02549\\
+r>299&0.02179&0.125&0.0364&0.002229&0.002721&0.01232&0.02537
+\end{array}
+\]
+\lean|section99_full_gamma_gap| は、導手項と正の尾部を\hyperlink{proof:kernel570-envelope600}{共通上界} \lean|section99_full_envelope| で抑えて \(D(r)-U_M(r)-U_Z(r)>0\) と示す。従って \(D(r)\le M+Z<U_M(r)+U_Z(r)<D(r)\) となる。この比較が\hyperlink{proof:quarter-600}{対数600までの証人定理}に入る。
+
+\paragraph{2701までの反射 Euler モーメント}\hypertarget{proof:kernel570-reflected-finite-moments}{}
+有限和
+\[
+ M_k=\sum_{1\le m\le2701}\Lambda(m)(\log m)^k m^{-79/50}
+\]
+を考える。Mathlib の \lean|ArithmeticFunction.vonMangoldt_eq_zero_iff| により素数冪だけが寄与する。\lean|centerRowsBelow_sum| は、\hyperlink{proof:center-prime-power-rows}{50000までの認証済みの素数冪の一覧}を \(2701\) 以下に制限し、各素数冪を一度ずつ足す形に書き換える。
+
+\(m=p^e\) の行で \(0\le \ell_m\le\log p\)、\(0\le u_m\le m^{-79/50}\) とする。対数の下端 \(\ell_m\) は \lean|centerRowsBelow_check| が確認した行から取り、冪の下端 \(u_m\) は \hyperlink{proof:rational-power-certificate}{有理冪の認証}で \(u_m^{50}m^{79}\le1\) を確認して得る。\lean|quarter_moment_lower2701_checked| は19ブロックで確認した428行を結合する。\(\Lambda(p^e)=\log p\)、\(\log(p^e)=e\log p\) と各因子の非負性から、\lean|quarter_moment_lower2701| が
+\[
+ \sum_{m=p^e\le2701}\ell_m(e\ell_m)^k u_m\le M_k
+\]
+を与える。左辺の有理和を \(k=0,\ldots,5\) ごとに比較すると、分母が \(1000\) の下界を得る。分子は次数順に
+\[
+ 1222,\quad2662,\quad8498,\quad35559,\quad176804,\quad981502
+\]
+である。\lean|moment_floor| はこれらをまとめ、\hyperlink{proof:bridge663-reflect-credit}{最終区間の反射 Euler 和}でも次数0から4を再利用する。
+
+\paragraph{補完側のEuler尾部}\hypertarget{proof:kernel570-positive-tail}{}
+\lean|positive_tail_upper_570| では、補完側の重みを
+\[
+ g(t)=t^{-38/25}\left(\frac38+\frac{153}{400}\log t+
+                      \frac{2601}{20000}(\log t)^2\right)
+\]
+とする。\(A\in[2701,H]\)、\(H=10^6\) とし、\lean|euler570_abel| を \([A,H]\) と \([H,B]\) に適用する。有限和は半開区間なので整数の \(H\) の項は一度だけ数え、部分積分の境界項 \(R_\psi(H)g(H)\) は相殺する。ここで \(R_\psi(t)=\psi(t)-t\) である。低域では\hyperlink{proof:psi-local-four-fifths}{形式化済みの有限評価} \lean|psi_four_fifths_1423_million| により \(|R_\psi(t)|\le(4/5)\sqrt t\)、高域では \lean|euler570_psi_high| によりRHの下で \(|R_\psi(t)|\le\sqrt t(\log t)^2/24\) を使う。
+
+\lean|finite_tail_upper| は主積分、下端の上界 \((4/5)\sqrt A\,g(A)\)、低域と高域の誤差積分を合わせる。低域の誤差積分は \(A\) からの閉じた上界で抑え、高域の上界は切替点 \(H\) から計算する。残る上端項は \(O(B^{-51/50}(\log B)^4)\) なので \lean|upper_boundary_zero| で消える。こうして得る \lean|positiveTail570| を次の\hyperlink{proof:kernel570-envelope600}{導手項との端点比較}に使う。
+
+\paragraph{導手項と正の尾部の端点評価}\hypertarget{proof:kernel570-envelope600}{}
+\(E(r)=\mathrm{section99Conductor}(r)+4\,\mathrm{positiveTail570}(r^2)\) とおく。\lean|section99_conductor_slope| と \lean|section99_tail_slope| を合わせると、\(r\ge292\) で \(E'(r)\le0\) かつ \(rE'(r)\ge-2.04E(r)\) となる。Mathlib の \lean|antitoneOn_of_deriv_nonpos| から、区間 \([a,b]\) の左端で \(E(a)\le M\) なら \(E(r)\le M\) である。従って \(E'(r)\ge-2.04M/a\) となり、右端での上界 \(E(b)\le U\) と合わせて
+\[
+E(r)\le U+\frac{2.04M}{a}(b-r)
+\]
+を得る。これが \lean|quarter_euler_row| の評価である。
+
+\lean|section99_euler_292|、\lean|section99_euler_299|、\lean|section99_euler_300| は、\(r=292,299,300\) での \(E\) をそれぞれ \(3.88866,3.85168,3.84649\) 以下に抑える。ここでの \lean|positiveTail570| は、直前の\hyperlink{proof:kernel570-positive-tail}{補完側の上界}である。端点では \lean|quarter_conductor_box| と \lean|quarter_tail_box| に、対数と負の冪の有理上界を入れる。これを二つの区間に移した上界の一次補正の傾き \(2.04M/a\) は、どちらも \(0.0312773\) より小さい。従って\hyperlink{proof:kernel570-two-shift600}{二シフトの比較差}の下界は各右端で最小となり、補正項は右端で零となる。\lean|section99_full_gamma_gap| の定数を代入した下界は \(r=299\) で \(0.01525153\)、\(r=300\) で \(0.001231243\) となる。
+
+\paragraph{対数600以降の区間接続}\label{proof:quarter-middle}
+
+第~\ref{proof:main-10}節の \lean|uniform_witness_8_to663| は、素数底がすべて通過するという仮定を、各区間で三つの対指標の比較に帰着する。対指標の値が1になる理由は第~\ref{proof:main-14}節以降に述べた。以下の区間は \(L=\log n\) で表示し、解析側では半径 \(r=L/2\) を使う。
+
+\paragraph{重みを変えた二シフトの位相下界}\hypertarget{proof:kernel570-weighted-phase107}{}
+\hyperlink{proof:kernel570-phase-lower}{四つの周波数での輪郭式}を再利用し、二つの尺度に重み \(u=11/25\)、\(v=91/200\) を付ける。三指標の輪郭式の和を \(W\)、留数値の和を \(J\) とし、\(B=Xe^{-14/5}\)、\(T=Xe^{-3}\) とする。\lean|twoShift_weighted_triple| は三指標の零点の質量と位相付き和を合わせた量を
+\[
+ u\bigl(W(14/5)+J(B)\bigr)-v\bigl(W(3)+J(T)\bigr)
+ -\frac{u^2+v^2}{2}W(0)+uvW(1/5)
+\]
+以上とする。\lean|weighted_passing_phase_107| は、\lean|twoShift_cosine_decompose| と \lean|weighted_residue_decompose| で各項を分ける。\lean|weighted_cosine_tail_lower|、\lean|weighted_reflected_lower|、\lean|section107_zeta_lower| をそれぞれの項に適用し、\lean|phaseSlope107_lower| を使って \(0.0011365r+\mathrm{phaseRemainder107}(r)\) を下界とする。
+
+\lean|phase_closed_le107| は、反射尾部の係数が負であることを利用して、その尾部をRHによる上界 \lean|phaseReflectedCap107| に置き換える。上界の主積分は次数 \(0\) から \(5\)、誤差積分は次数 \(2\) から \(7\) の\hyperlink{proof:kernel570-euler-moments}{対数冪積分}で表す。\lean|closed_passing_phase_107| はこれで \(0.0011365r+\mathrm{phaseClosed107}(r)\) を得る。この式を次の\hyperlink{proof:quarter-626}{対数600から626までの比較}に用いる。
+
+\paragraph{対数600から626までの一次下界}\hypertarget{proof:kernel570-linear107}{}
+\(X=r^2\) とし、\(300\le r\le313\) とする。\lean|section107_linear_lower| は、半径区間を \(304,308,312\) で区切る。\lean|phase_closed_lower107| で各左端から位相の下界を移し、同じ区間の \lean|quarter_psi_boundary_304|、\lean|quarter_psi_boundary_308|、\lean|quarter_psi_boundary_312|、\lean|quarter_psi_boundary_313| をそれぞれ合わせる。四区間で共通に
+\[
+ \mathrm{phaseClosed107}(r)+4W_X(X)(\psi(X)-X)
+ \ge \frac3{200}(r-313)+\frac{239}{10000}
+\]
+が従う。
+
+\lean|section107_euler_row| は、\hyperlink{proof:kernel570-envelope600}{導手項と補完側尾部の和} \(E\) が非増加であることから \(E(r)\le3.84649\) を得る。導手項も非増加なので、右端での下界 \(3\) は全区間で使える。これらを \lean|quarter_euler_slope_sharp| に入れると \(E'(r)\ge-0.0162\) となる。Mathlibの \lean|Convex.mul_sub_le_image_sub_of_le_deriv| と右端の上界 \(E(313)\le3.78087\) によって
+\[
+ E(r)\le3.78087+0.0162(313-r)
+\]
+となる。次の\hyperlink{proof:quarter-626}{比較式}に代入すると、その一次下界の傾きは \(-0.0315745+0.0162+0.015=-0.0003745\) である。右端 \(r=313\) での値 \(0.002456667\) は、Leanが採用する下界 \(0.002045924\) を上回る。
+
+\paragraph{600から626}\hypertarget{proof:quarter-626}{}
+
+\(r=L/2\in[300,313]\)、\(X=r^2\) とする。\lean|pair_impossible_626| は、全通過を仮定した三つの対指標に対し、\lean|section107_principal_budget| と \lean|section107_arithmetic_recovered| で算術和の下界を得て、\lean|section107_triple_signed_upper| に渡す。一方、\lean|common_triple_mass_upper_to632| は零点の質量の和を上から抑え、\hyperlink{proof:kernel570-weighted-phase107}{重み付きの二シフト評価} \lean|closed_passing_phase_107| は質量と位相付き零点和を合わせた量の下界を与える。\lean|section107_reflected_integrals| の反射積分の評価も入れると、全通過の下では次の差が非正でなければならない。
+
+\begin{align*}
+ \Delta_{107}(r)={}&-0.0315745r+13.642245167
+ -\bigl(\mathrm{section99Conductor}(r)+4\,\mathrm{positiveTail570}(X)\bigr)\\
+ &+\mathrm{phaseClosed107}(r)+4W_X(X)(\psi(X)-X).
+\end{align*}
+ここで \(W_X\) は \lean|quarterWeight570| である。\lean|section107_gap_margin| は、\hyperlink{proof:kernel570-linear107}{位相と符号付き境界項の一次下界} \lean|section107_linear_lower|、および\hyperlink{proof:kernel570-envelope600}{端点から導手項と尾部を抑える方法}を引き継ぐ \lean|section107_euler_row| を合わせ、\(\Delta_{107}(r)>0.002045924\) を得る。最後は \(r\le313\) を使う一次式の比較である。この矛盾を \lean|uniform_witness_626| が素数証人の存在に移し、第~\ref{proof:main-10}節の区間接続に渡す。
+
+\paragraph{626から632}\hypertarget{proof:quarter-632}{}\hypertarget{proof:quarter-628-632}{}
+\(r=L/2\) とし、\hyperlink{proof:kernel570-two-shift600}{先の比較}と同じ零点質量 \(M\) と符号付き零点和 \(Z\) を用いる。\hyperlink{proof:kernel570-mass632}{共通の質量評価} \lean|common_triple_mass_upper_to632| は両区間で
+\[
+ M\le \tfrac34r-13.4154+4\,\mathrm{positiveTail570}(r^2)-0.02085
+\]
+を与える。符号付きの上界を \(Z<\mathrm{section99Conductor}(r)-0.717289r-A(r)-B(r)\) と書く。\(A\) は\hyperlink{proof:kernel570-arithmetic632}{算術和の補正} \lean|quarterArithmeticTerm632|、\(B\) は区間ごとの反射積分等の補正である。位相下界 \(D(r)\le M+Z\) と合わせると、全通過の下で
+\[
+ D(r)-0.032711r+13.43625+A(r)+B(r)
+ > \mathrm{section99Conductor}(r)+4\,\mathrm{positiveTail570}(r^2)
+\]
+は成立し得ない。Leanではこの厳密な比較を次の二区間で示す。
+
+\hypertarget{proof:quarter-628-two-shift}{}\(313\le r\le314\) では、\hyperlink{proof:kernel570-weighted-phase107}{重み付き二シフト}を用い、\(D(r)=0.0011365r+\mathrm{phaseClosed107}(r)\) とする。\lean|zero_bounds_contradict_628| は \(r=1568/5\) を境に \(B\) を \(0.12468,0.12450\) に切り替える。各側で \lean|phase_remainder_lower_628| または \lean|phase_remainder_lower_628_right| を使い、\hyperlink{proof:kernel570-envelope600}{端点からの上界} \lean|quarter_euler_row| と一次比較を行う。
+
+\hypertarget{proof:quarter-632-three-shift}{}\(314<r\le316\) では、後述の\hyperlink{proof:kernel570-three-shift117}{三シフトの位相評価} \lean|three_shift_passing_phase_117| に切り替え、\(D(r)=0.00120516r+\mathrm{threeShiftRemainder117}(r)\) とする。\lean|zero_bounds_contradict_632| は \(r=6289/20,315\) を境に、\hyperlink{proof:kernel570-three-remainder}{残差の区間下界} \lean|section117_remainder_lower|、\hyperlink{proof:kernel570-envelope632}{導手項と尾部の上界} \lean|quarter_euler_envelope_632| と算術項の枝を対応させる。\lean|uniform_witness_632| は閉区間 \([628,632]\) を受け取り、\(628<L\) なら \lean|uniform_witness_above_628|、\(L=628\) なら\hyperlink{proof:quarter-628-two-shift}{二シフトの証人定理} \lean|uniform_witness_628| を使う。二区間で得た証人定理 \lean|uniform_witness_628| と \lean|uniform_witness_632| を第~\ref{proof:main-10}節の区間接続に用いる。
+
+
+
+\paragraph{三シフトの位相下界}\hypertarget{proof:kernel570-three-shift117}{}
+\hyperlink{proof:kernel570-weighted-phase107}{重み付き二シフト}と同じ対称核を使い、シフトと係数を
+\[
+ (s_1,s_2,s_3)=(14/5,141/50,39/10),\qquad
+ (c_1,c_2,c_3)=(3.143,-3.124,-0.0374)
+\]
+とする。三指標の輪郭式の和を \(W\)、留数値の和を \(J\) とすると、\lean|three_shift_triple_117| は質量と位相付き零点和の合計を
+\[
+ \sum_i c_i\bigl(W(s_i)+J(Xe^{-s_i})\bigr)
+ -\tfrac12\sum_i c_i^2 W(0)
+ -\sum_{i<j} c_ic_jW(s_j-s_i)
+\]
+以上とする。交差項に現れる周波数は \(1/50,11/10,27/25\) である。各零点の虚部を \(\gamma\)、元の零点項の偏角を \(\vartheta\) とする。\lean|three_frequency_weighted_le| は
+\[
+ 0\le \tfrac12\left|1+e^{i\vartheta}
+                -\sum_j c_je^{is_j\gamma}\right|^2
+\]
+を実部と虚部の二つの平方として展開する。Mathlibの \lean|Real.cos_sub| を使うと、線形項に \(\cos(s_j\gamma)+\cos(\vartheta-s_j\gamma)\)、交差項に \(\cos((s_j-s_i)\gamma)\) が現れる。\lean|three_frequency_weighted_tsum| は各項に零点項の絶対値を掛け、余弦の絶対値が1以下であることと\hyperlink{proof:completed-mellin-residue-series}{零点和の絶対収束}を使って、Mathlibの \lean|hasSum_le| で和の不等式を得る。\lean|quarter_zero_three_frequency| は \lean|Complex.norm_mul_cos_arg| で偏角の余弦を実部に戻し、\lean|shifted_phase_eq_zero_sum| で \(\vartheta-s_j\gamma\) の項を尺度 \(Xe^{-s_j}\) の零点和に直す。\lean|three_shift_contour_117| はこれらを\hyperlink{proof:kernel570-cosine-contour}{余弦付き零点和の輪郭式}と留数値に移す。
+
+\lean|three_shift_passing_phase_117| は、七つの周波数に \lean|twoShift_cosine_decompose|、三つの尺度に \lean|weighted_residue_decompose| を適用する。\hyperlink{proof:kernel570-three-gain}{線形部分}は \lean|three_shift_gain_lower| で \(0.00120516r\) 以上となる。残りには\hyperlink{proof:kernel570-three-euler}{Euler尾部の下界} \lean|three_shift_cosine_tail_lower|、\hyperlink{proof:kernel570-three-reflection}{反射尾部の下界} \lean|three_shift_reflected_lower|、\hyperlink{proof:kernel570-three-zeta}{ゼータ零点の補正} \lean|three_shift_zeta_lower| を使い、\lean|three_shift_real_main_eq| で三つの主項を整理する。これらを合わせた \lean|threeShiftRemainder117| が、直前の\hyperlink{proof:quarter-628-632}{対数628から632の比較}の \(D(r)\) に入る。
+
+
+\paragraph{三つの尺度の主項}\hypertarget{proof:kernel570-three-main}{}
+\(\ell=2\log r\)、\(a=51/50\)、\(y=r^2e^{-(14/5+h)}\) とする。\(L=2r\)、\(r>0\)、\(h\le\ell\) の下で \lean|three_shift_real_main_eq| は
+\[
+ \mathrm{twoShiftRealMain}(n,y)
+ =\frac{a^5}{30}e^{-(13/25)\ell}e^{ah}(\ell-h)^5
+ -\frac{3a^5}{(13/25)^6}\frac{e^{h/2}}r
+ -\frac{3a^5}{(38/25)^6}e^{-h/2}r
+\]
+を与える。\lean|twoShift_main_at_shift| は、第~\ref{proof:rational-pole-common}節の片側の核の重みを \(y^{-1}\) で評価する。対数座標は \(\log y+14/5=\ell-h\) なので、重みには \(a^5(\ell-h)^5e^{-a(\ell-h)}/120\) が現れる。導手の対数和 \(2L=4r\) を掛け、\(re^{-a\ell}=e^{-(13/25)\ell}\) として第一項を得る。残りは極 \(p=\pm1/2\) における核の値に \(y^p\) を掛けた項である。尺度の指数因子 \(e^{\mp7/5}\) と核の指数因子 \(e^{\pm7/5}\) が相殺され、\(r^{-1}e^{h/2}\) と \(re^{-h/2}\) が残る。
+
+三つの \(h=0,1/50,11/10\) にこの式を適用する。第一項と \(1/r\) の項を \lean|threeShiftRemainder117| に残し、\(r\) に比例する項を次の\hyperlink{proof:kernel570-three-gain}{線形係数}に加える。
+
+\paragraph{三シフトの線形係数}\hypertarget{proof:kernel570-three-gain}{}
+三指標の導手の対数和は \(2L=4r\) であるため、\hyperlink{proof:kernel570-conductor-poles}{各周波数の導手項}では \(r\) に掛かる係数が \(G(s)=4\Phi(e^{-s})\) となる。\lean|three_shift_g_eq| は Lean の \lean|threeShiftG| をこの形に直す。三つの尺度の主項を \lean|three_shift_real_main_eq| で分けると、線形係数全体は
+\[
+ \sum_i c_iG(s_i)-\tfrac12\sum_i c_i^2G(0)
+ -\sum_{i<j}c_ic_jG(s_j-s_i)
+ -\frac{3a^5}{(38/25)^6}\sum_i c_i e^{-(s_i-s_1)/2},
+ \qquad a=51/50
+\]
+となる。最後の和は\hyperlink{proof:kernel570-three-main}{三つの尺度の主項}から来る。これは \lean|threeShiftGain| の定義である。
+
+\lean|three_shift_gain_lower| は、固定した正の指数を \lean|shift117_exp_box| で有理上下界に置き換え、負の指数には \lean|shift117_inv_box| で逆数を取る。係数の符号に応じた端点を代入すると線形係数は \(0.00120516\) より大きい。半径 \(r>0\) を掛けた下界を\hyperlink{proof:kernel570-three-shift117}{三シフトの位相評価}に入れ、線形係数以外の項は \lean|threeShiftRemainder117| に残す。
+
+\paragraph{三シフトのEuler尾部}\hypertarget{proof:kernel570-three-euler}{}
+前述の\hyperlink{proof:kernel570-euler-poly}{二つの尺度の重み} \(A_s(v)\) を七つの周波数で組み合わせる。\lean|three_shift_euler_eq| は、三シフトの輪郭式に現れるEuler項の和を
+\[
+ -\sum_{m>X}\left(3-\sum_j\operatorname{Re}\chi_j(m)\right)
+        \frac{\Lambda(m)}{m^{38/25}}P_{117}(\log m)
+\]
+に直す。ここで
+\[
+ P_{117}(v)=-\sum_i c_iA_{s_i}(v)
+    +\tfrac12\sum_i c_i^2 A_0(v)+\sum_{i<j}c_ic_j A_{s_j-s_i}(v)
+\]
+は \lean|threeShiftEulerPoly| である。\lean|three_shift_euler_poly_expand| は \(v-5\) の二次式に展開し、\lean|coeff117_box| の有理数区間で各係数の正値性を確認する。従って \(\log X\ge5\) なら、尾部の無指標重みは非負となる。
+
+\lean|three_shift_cosine_tail_lower| は三指標の係数を \(0\) 以上 \(4\) 以下で抑え、絶対収束を使って上の負の和を無指標尾部の \(-4\) 倍で下から抑える。\lean|three_shift_tail_closed| は\hyperlink{proof:kernel570-euler-abel}{Abel部分積分}とRH下の \(\psi\) 誤差評価から、その尾部の主積分、下端項、誤差積分を求める。この上界に \(-4\) を掛けた値が、\hyperlink{proof:kernel570-three-shift117}{三シフトの位相下界}に入る。
+
+\paragraph{三シフトに共通するゼータ零点の補正}\hypertarget{proof:kernel570-three-zeta}{}
+RHの下で \lean|section101_zeta_mass| は、対称核に対応するゼータ零点項の絶対値の和を \(Q=1/3000000\) 以下に抑える。この上界の内訳は次のとおりである。重みを \(w(t)=a^5/(a^2+t^2)^3\)、\(a=51/50\) とする。\hyperlink{proof:zero-count-100}{高さ100までの零点計数}により、正の高さにある29個の零点とその共役が低域を尽くし、いずれも単純である。\lean|low_mass_bound| は \(w\) が正の軸上で非増加であることを使い、各零点の高さの有理下端を代入して、共役を含む和を \(314/10^9\) 以下に抑える。
+
+\(|t|>100\) なら \(w(t)\le a^5/(100^4t^2)\) である。\lean|section104_ordinate_tail_le| は\hyperlink{proof:ordinate-tail-abel}{零点計数から逆二乗尾部への評価}により、重複度込みの逆二乗和を \(0.0128\) 以下に抑える。従って \lean|finite_weighted_mass| は任意の有限部分和に対して
+\[
+ \frac{314}{10^9}+\frac{a^5}{100^4}\,0.0128 < \frac1{3000000}
+\]
+を得る。\lean|section101_zeta_mass| は Mathlibの \lean|Real.tsum_le_of_sum_le| でこの一様上界を非負級数全体に移す。
+
+\lean|weighted_xi_contour_abs| と \lean|weighted_zeta_osc_abs| によれば、各周波数の \(\xi\) 側の輪郭式と、各尺度のゼータ零点和の実部はともに絶対値が \(Q\) 以下である。前者では余弦の絶対値が1以下であり、後者では正の尺度を虚数乗した位相の絶対値が1である。
+
+\hyperlink{proof:kernel570-three-shift117}{三シフトの組合せ}では、各 \(c_i\) が輪郭式と留数側の零点和の両方に掛かる。定数周波数と差周波数は輪郭式だけに現れる。従って三指標に共通するゼータ補正の絶対値は
+\[
+ 3Q\left(2\sum_i |c_i|+\frac12\sum_i c_i^2+
+                         \sum_{i<j}|c_ic_j|\right)
+ =0.00003248152968
+\]
+以下である。\lean|three_shift_zeta_lower| は係数の符号に応じて各項の上界または下界を代入し、位相下界に入る補正を \(-0.00003249\) 以上とする。
+
+\paragraph{三シフトの反射尾部}\hypertarget{proof:kernel570-three-reflection}{}
+\(a=51/50\)、\(Y_h=Xe^{-(14/5+h)}\) とし、\(D(y)\) を法1の反射積分の3倍から三指標の反射積分の和を引いた量とする。\lean|twoShift_reflected_tail_eq| は、全通過の下でこの差を \(m>X\) の反射重みの和に直す。各指標の係数 \(1-\operatorname{Re}\chi(m)\) は、指標の絶対値が1以下なので非負である。\lean|three_shift_reflected_compare| は、この係数を保って二つの尺度での重みを項ごとに比較し、\(e^{-ah}D(Y_h)\le D(Y_0)\) を得る。
+
+\(h=1/50\) でこの比較を用いると、最初の二項 \(3.143D(Y_0)-3.124D(Y_{1/50})\) は \(-vD(Y_{1/50})\) 以上となる。ここで \(v=3.124-3.143e^{-a/50}\ge0\) であり、符号は Mathlibの \lean|Real.add_one_le_exp| を使って確かめる。\lean|three_shift_reflected_upper| は三指標の共通係数が4以下であることと、RH下の\hyperlink{proof:kernel570-euler-moments}{対数冪積分}を使って、\(D(Y_h)\le4\,\mathrm{threeShiftReflectedCap}(X,h)\) を与える。この上界を \(h=1/50,11/10\) に適用することで、\hyperlink{proof:kernel570-three-shift117}{三シフトの位相下界}の反射項は
+\[
+ -4v\,\mathrm{threeShiftReflectedCap}(X,1/50)
+ -4(0.0374)\,\mathrm{threeShiftReflectedCap}(X,11/10)
+\]
+以上となる。
+
+
+\paragraph{三シフト残差の区間下界}\hypertarget{proof:kernel570-three-remainder}{}
+\lean|section117_remainder_mono| は、\(314\le r\le316\) で \lean|threeShiftRemainder117| が非減少であることを示す。前進側の項には \lean|phase_forward_mono117| を適用する。反射側では \lean|ref_cap_antitone117| により二つの尾部上界がともに非増加であり、\hyperlink{proof:kernel570-three-reflection}{非正の係数}を掛けた寄与は非減少になる。対数座標 \(2\log r\) の順序は Mathlibの \lean|Real.log_le_log| で保つ。
+
+従って \lean|section117_remainder_lower| は左端三点の有理数認証を各区間に移せる。
+\[
+\begin{array}{c|c|c}
+ \text{半径の範囲} & \text{評価点} & \text{厳密な下界}\\ \hline
+ 314\le r\le6289/20 &314&0.007541\\
+ 6289/20<r\le315 &6289/20&0.008023\\
+ 315<r\le316 &315&0.008611
+\end{array}
+\]
+三つの認証は \lean|section117_remainder_314|、\lean|section117_remainder_314_45|、\lean|section117_remainder_315| である。端点では、例えば導手項を \lean|phase_theta_box117| で抑える。正の五次冪と負の五次冪に対数の有理区間の異なる端を代入し、共通の指数因子を掛けて下界を得る。区間下界は\hyperlink{proof:quarter-628-632}{対数628から632までの矛盾}で、同じ切替点を用いる算術項と組み合わせる。
+
+
+\paragraph{三指標に共通する零点質量の上界}\hypertarget{proof:kernel570-mass632}{}
+半径 \(300\le r\le316\) で \(X=r^2\) とする。\lean|common_triple_mass_upper_to632| は、三つの素因子が \(r^4\) より大きい枝で、全通過を仮定して零点質量を評価する。\lean|mass_identity_series_of_recovery| に、対指標の原始性・非主性と、三つの導手の対数和 \(4r\) を渡す。三指標のEuler項には \lean|section99_euler_recovery| を適用し、\(2701\le X\le10^6\) であるため、補完側の尾部は\hyperlink{proof:kernel570-positive-tail}{\(\mathrm{positiveTail570}(X)\) の上界}を使える。
+
+この段階の上界は \((3/4)r-13.4154+4\,\mathrm{positiveTail570}(X)\) から、三指標がともに値1となる素数の寄与 \(4\sum_\ell\mathrm{identityWeight576}(\ell)\) を引いた形である。\hyperlink{proof:kernel570-common-primes632}{同符号の素数を使う評価} \lean|identity_euler_saving_to632| は、\(e^{5/2}\le X\) なので小さい素数底も通過することと、各素因子が \(r^4\) を超えることを使い、この控除量が \(0.02085\) より大きいと示す。従って \hyperlink{proof:quarter-626}{対数600から626まで}と\hyperlink{proof:quarter-628-632}{対数626から632まで}で同じ厳密上界が使える。
+
+\paragraph{素数冪の回収と算術和の下界}\hypertarget{proof:kernel570-arithmetic632}{}
+\(X=r^2\) とする。全通過の仮定では、対指標は素数 \(\ell\le X\) で値1を取る。よって \(\ell^k>X\) でも、乗法性により \(\chi(\ell^k)=1\) である。\lean|quarter_recover_fixed_powers| はそのような素数冪を集めた有限集合を \(\{m\le X\}\) と重複させずに加える。三指標の実部の和を一般には \(-1\) で抑えるため、この集合では真の値 \(3\) との差 \(4\) を回収できる。\lean|fixed_arithmetic_lower_632| がこれを核付き算術和に適用する。
+
+\lean|fixed_power_gain_growth_632| は \(r=313\) での回収量の下界 \(0.1448\) を、\(313\le r\le316\) で \(0.1448(1+1.53(r-313)/316)\) に引き上げる。回収量の対数尺度での増加率を使い、Mathlibの \lean|Real.log_le_sub_one_of_pos| を \(313/r\) に適用して \((r-313)/316\le\log r-\log313\) を得る。続いて \lean|Real.add_one_le_exp| により指数型の増加を一次式で下から抑える。
+
+\lean|quarter_arithmetic_growth_632| は回収量と主指標和の評価を合わせる。\lean|signed_boundary632| は境界項 \(4W_X(X)(\psi(X)-X)\) の符号を保ち、負の下界を掛ける枝では重みの上界を、正の下界を掛ける最後の枝では重みの下界を使う。この境界項、主指標側の中心化誤差、回収量の定数部分などが \lean|quarterArithmeticTerm632| に入る。回収量の一次部分を保つ評価は \(628<L\le632\) で使い、これを落とした \lean|quarter_arithmetic_lower_632| は \(626\le L\le628\) で使う。いずれも\hyperlink{proof:quarter-628-632}{零点側の比較}に渡す。
+
+\paragraph{対数628から632までの端点比較}\hypertarget{proof:kernel570-envelope632}{}
+導手項と補完側の尾部の和を \(E(r)\) とする。\hyperlink{proof:kernel570-envelope600}{先の端点評価}と同様に、\lean|quarter_euler_envelope_632| は半径区間 \([a,b]\) で \(E(r)\le U+(2.04M/a)(b-r)\) を使う。ここで \(M,U\) はそれぞれ左右の端点上界である。表の最後の列は、\hyperlink{proof:kernel570-three-remainder}{残差の下界}と \lean|quarterArithmeticTerm632| などの各枝を合わせた比較差の、右端での有理数下界である。
+\[
+\begin{array}{c|c|c|c}
+ [a,b]&M&U&\text{比較差の下界}\\ \hline
+ {[314,6289/20]}&3.77598&3.77381&0.00005684\\
+ {[6289/20,315]}&3.77381&3.77108&0.00297031\\
+ {[315,316]}&3.77108&3.76622&0.00019712
+\end{array}
+\]
+各枝の比較差の一次下界は、傾き
+\[
+ 0.00120516-0.032711+\frac{2.04M}{a}
+ +\frac{0.1448\cdot1.53}{316}-\frac{3\cdot0.035}{313}
+\]
+が負なので右端で最小となる。丸めた下界はすべて正であり、\lean|zero_bounds_contradict_632| が必要とする\hyperlink{proof:quarter-628-632}{厳密な比較}を保証する。

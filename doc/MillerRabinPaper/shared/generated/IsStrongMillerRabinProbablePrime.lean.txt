@@ -1,0 +1,3 @@
+def IsStrongMillerRabinProbablePrime (n a : ℕ) : Prop :=
+  let (s, d) := Nat.maxPowDvdDiv 2 (n - 1)
+  (a : ZMod n) ^ d = 1 ∨ ∃ j : ℕ, j < s ∧ (a : ZMod n) ^ (2 ^ j * d) = -1

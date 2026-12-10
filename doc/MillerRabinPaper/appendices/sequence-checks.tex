@@ -1,0 +1,36 @@
+\section{掲載された数列の個別例を確認するコード}\label{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}
+
+以下は A014233 の13項と A382791 の初項10個について、掲載整数自身の素因数分解、必要な構造条件、MR の通過・不通過を確認する短い再現コードである。各 \(M_k\) より小さい全合成数の探索を行うものではなく、\(M_k\) の最小性や A382791 の列挙の完全性を証明するコードではない。それらは第~\ref{sec:sequence-comparison}節に挙げた出典に依拠する。
+
+素因子の素数性は掲載例に限って試し割りで確認する。Lean で同じ総当たりを採用するという実装方針は含まない。
+
+\input{shared/sequence-checks-code.tex}
+
+\subsection{一様型の記録例の因数分解}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6700}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1400}}@{}}
+\caption{一様 Korselt 三素数積となる記録例}\label{tab:ukt-record-factors}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+A014233 の位置
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+一様 Korselt 三素数積の素因数分解
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(q_{\mathrm{MR}}\)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\caption[]{一様 Korselt 三素数積となる記録例（続き）}\\
+\toprule
+A014233 の位置 & 一様 Korselt 三素数積の素因数分解 & \(q_{\mathrm{MR}}\)\\
+\midrule
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(M_4\) & \(3215031751=151\cdot751\cdot28351\) & \(11\) \\
+\(M_5\) & \(2152302898747=6763\cdot10627\cdot29947\) & \(13\) \\
+\(M_6\) & \(3474749660383=1303\cdot16927\cdot157543\) & \(17\) \\
+\(M_9=M_{10}=M_{11}\) & \(3825123056546413051=149491\cdot747451\cdot34233211\) & \(37\) \\
+\end{longtable}

@@ -1,0 +1,157 @@
+\subsection{K186 の高域評価}\label{sec:gaussian-k186-far}\hypertarget{proof:gaussian-k186-far}{}
+\(L\ge3\cdot10^{13}\) では同じ切断値 \(X=(\rho_{186}L)^2\) を使う。得られた証人は\hyperlink{proof:k186-cutoff-transfer}{切断値の比較}で \(F(L)\) 以下に移す。\lean|k186_gamma_far_domain| により \(\log X\ge60\) となる。ここでは\hyperlink{proof:gaussian-k186-gap-cells}{有限区間の比較差}に代わり、\hyperlink{proof:gaussian-k186-far-abel}{共通の Abel 残差評価}を用いる。\lean|k186_forward_raw_of_residual| はこの下界を前向き Mangoldt 和の評価に移す。
+
+\paragraph{前向き重みの符号補正}\hypertarget{proof:gaussian-k186-compensation}{}
+\(v=5-\log(t/X)\) とすると、前向き重みの符号を補正する範囲 \(X<t\le Xe^5\) は \(0\le v<5\) に移る。この範囲を固定区間に分け、各区間を \([0,1]\) に移して核の多項式 \(B\) を Bernstein 基底で表す。係数を \(b_i\) とすると、補正多項式 \(C\) の係数を \(\max(0,-b_i)\) とする。基底が非負なので、\lean|high_compensation_cell_nonneg| により \(C\) と \(B+C\) は非負である。指標の和 \(\tau\) が \(-1\le\tau\le3\) を満たすとき、補正が比較に及ぼす最大の損失は \((\tau+1)C\le4C\) である。この係数4が\hyperlink{proof:gaussian-k186-pass-comparison}{全通過時の比較式}に入る。
+
+\lean|high_compensation_abel_bound| は補正重みの Mangoldt 和に Abel 部分和を適用する。\(\psi(t)=t+(\psi(t)-t)\) の主項は変数変換で \(e^{5/2}\sqrt X\) と補正関数の積分 \(I\) の積になり、誤差項は区分ごとの変動 \(V\) に掛かる。内部の境界項は相殺し、両端では補正が消える。RH の下で \(X\ge10^6\) に対し、和の上界は
+\[
+ e^{5/2}\sqrt X\,I+\frac{(\log X+5)^2}{24}V
+\]
+である。\hyperlink{proof:gaussian-k186-comp-moments}{補正項の有理認証} \lean|k186_comp_cert_caps| は各区間で重み付き積分と変動を有理数で上から評価し、\(I\le225981048812301/10^{20}\)、\(V\le74651754289548130/10^{20}\) を得る。\hyperlink{proof:gaussian-k186-finite-forward}{有限区間の前向き和}では、主項の控除を \(\sqrt X\) の係数にまとめ、\(V\le1/1000\) を使う。\lean|uniform_k186_far_of_abel| は同じ認証を\hyperlink{proof:gaussian-k186-far-gap}{高域の比較}に渡す。
+
+\paragraph{補正項の積分と変動の有理認証}\hypertarget{proof:gaussian-k186-comp-moments}{}
+\hyperlink{proof:gaussian-k186-compensation}{符号補正}の一区間を \([l,l+h]\) とし、\(v=l+hu\)、\(0\le u\le1\) とする。核の極のパラメータを \(a\) と書く。主積分では \(e^{-(a+1/2)v}C(u)\) を積分する。変動では \(e^{-av}|R(u)|\) を積分し、\(R=(a-1/2)C-C'/h\) とする。Bernstein 基底 \(\beta_{i,n}(u)=\binom ni u^i(1-u)^{n-i}\) は非負なので、\(R\) の各係数を絶対値に置き換えた多項式は \(|R|\) を上から抑える。
+
+\lean|high_compensation_cell_bounds| は \(e^{-sv}=e^{-sl}e^{-shu}\) と分け、後者を主積分では4次、変動では2次の Taylor 多項式で上から抑える。どちらも偶数次で打ち切るので、非負の引数に対する Taylor 剰余は非正である。\lean|compensationMomentSum| は
+\[
+ \int_0^1 u^j\beta_{i,n}(u)\,du
+ =\frac{\binom ni}{(n+j+1)\binom{n+j}{i+j}}
+\]
+を使って、多項式の積分を有理和に直す。この式は \(u^j\beta_{i,n}\) を次数 \(n+j\) の Bernstein 基底に書き直し、その積分が \(1/(n+j+1)\) であることから従う。左端の指数 \(e^{-sl}\) は \lean|compensation_exp_upper_valid| で有理数に置き換える。\lean|comp_integrals_of_cells| は各区間の上界を足し、\hyperlink{proof:gaussian-k186-compensation}{Abel 部分和で用いる二つの上界}を与える。
+
+\paragraph{高域の Abel 残差}\hypertarget{proof:gaussian-k186-far-abel}{}
+\(x=\log X\ge60\) なので、\hyperlink{proof:gaussian-k186-abel-square-budget}{共通の二乗モーメント評価}を適用できる。\lean|k186_abel_square_le| を \lean|k186_abel_residual_of_square| に渡すと、RH の下で \(\mathrm{k186AbelResidual}(x)\ge-6/5\) となる。従って \lean|uniform_k186_far_of_abel| が要求する \(-19798\) 以上という下界も従う。
+
+\paragraph{高域での主項と誤差の比較}\hypertarget{proof:gaussian-k186-far-gap}{}
+\(\rho_{186}=5196744155/10^{10}\)、\(y=\rho_{186} L\)、\(u=\log y\) とおき、\hyperlink{proof:gaussian-k186-forward-slope}{前向き和の主係数の下界} \(\alpha=0.7216056623106\) を使う。\lean|uniform_k186_far_of_forward| が受け取る前向き和の下界は \(\alpha y-(2u+5)^2/12-19800\) である。\lean|k186_forward_shifted_error| は \((u-50)^2\ge0\) を使い、この下界を \(\alpha y-(7/20)u^2-19850\) に緩める。一方、全通過の下で \lean|uniform_k186_far_of_contour_budget| が使う上界は \(3L/8+150\) である。この損失上界の内訳を\hyperlink{proof:gaussian-k186-far-loss}{以下に示す}。
+
+\hypertarget{proof:gaussian-k186-far-loss}{}導手項を\hyperlink{proof:gaussian-k186-far-conductor}{指数減衰と多項式の評価}で \(200\)、反射項を\hyperlink{proof:gaussian-k186-far-reflected}{符号付きモーメントの評価}で \(2\)、三指標に共通の輪郭項を\hyperlink{proof:gaussian-k186-far-contour}{Gamma 項の幾何的な上界}で \(3/10^6\) 以下とする。零点和側の定数は \(-94173/1250\) であり、加わる \(\xi\) の質量は \hyperlink{proof:gaussian-k186-xi-mass}{ゼータ零点での核の質量評価}により \(3/100\) 以下である。Euler 尾部は \lean|k186_far_tail_anchor| が与える \(e^{53}\le X\) を使い、固定切断値 \(e^{53}\) からの\hyperlink{proof:gaussian-k186-fixed-tail}{Euler 尾部の上界} \(10^{-8}\) を使う。従って全損失は
+\[
+ 200+2+\frac{3}{10^6}-\frac{94173}{1250}+\frac3{100}+\frac1{10^8}<150
+\]
+で抑えられる。この上界を\hyperlink{proof:gaussian-k186-far-gap}{高域での主項との比較}に用いる。
+
+従って必要な不等式は
+\begin{equation}\label{eq:k186-far-gap-positive}
+ (\alpha\rho_{186}-3/8)L-\frac7{20}\bigl(\log(\rho_{186} L)\bigr)^2-20000>0.
+\end{equation}
+となる。\lean|gaussian_k186_far_comparison_anchor| は \(A=3\cdot10^{13}\) を下端とする。\(\rho_{186} A>3>e\) かつ \(\rho_{186} A\le2^{44}\) であり、Mathlib の \lean|Real.log_two_lt_d9| から \(44\log 2<31\) なので \(1\le\log(\rho_{186} A)\le31\) となる。\(s=\alpha\rho_{186}-3/8=7827514344543/10^{22}\) とおくと、有理数の比較は
+\[
+ sA-\tfrac7{20}\cdot31^2-20000=\frac{3146193033629}{10^9}>0,
+ \qquad s>\tfrac7{10}\cdot\frac{31}{A}
+\]
+である。第一の式で下端における差の正値性を得て、\hyperlink{proof:gaussian-far-gap-monotonicity}{差の単調性}には第二の式を用い、下端における導関数 \(s-(7/10)\log(\rho_{186} A)/A\) が正であることを確認する。
+
+線形項の係数 \(s\) は約 \(7.83\times10^{-10}\) と小さい。この入口では \(sA\) が対数二乗の誤差と定数損失を上回る。入口に達するまでの範囲は、前節の有限区間認証で覆う。
+
+\hypertarget{proof:gaussian-far-gap-monotonicity}{}差を \(g(L)\) と書くと、\(\log(\rho_{186} L)\) の導関数は \(1/L\) なので、\(g'(L)=s-(7/10)\log(\rho_{186} L)/L\) である。Mathlib の \lean|Real.log_div_self_antitoneOn| を \(\rho_{186} A\le \rho_{186} L\) に適用し、正の \(\rho_{186}\) を掛けると
+\[
+\frac{\log(\rho_{186} L)}{L}
+\le \frac{\log(\rho_{186} A)}{A}\qquad(L\ge A)
+\]
+を得る。従って \(g'(L)\ge g'(A)>0\) である。\lean|gaussian_far_gap_mono| は \lean|strictMonoOn_of_deriv_pos| を半直線 \([A,\infty)\) に適用し、\lean|gaussian_far_gap_pos| は \(g(L)\ge g(A)>0\) を得る。この正値性と\hyperlink{proof:gaussian-k186-far}{高域の Abel 評価}を合わせると、全通過の仮定に矛盾し、\(X=y^2\) 以下の証人を得る。
+
+\paragraph{高域の反射側の導手項}\hypertarget{proof:gaussian-k186-far-conductor}{}
+有限区間の式と同じ逆 Mellin 変換用多項式 \(B\) を用い、\(z=5+\log X\) とする。\lean|k186_reflected_conductor_eq| は \(L=e^{(z-5)/2}/\rho_{186}\) を代入し、導手項を
+\[
+ \frac{2}{\rho_{186}}e^{-5/2}e^{-9z/4}B(z)
+\]
+と書く。\(L\ge10^{12}\) なら、\lean|k186_far_tail_anchor| は \(e^{53/2}\le4\cdot10^{11}\le\rho_{186} L\) を二乗して \(X\ge e^{53}\) を得る。左の不等式には \(53/2=2120/80\) として \lean|middle_exp_upper_le| の指数上界を使い、右の不等式には \(\rho_{186}\cdot10^{12}=519674415500\) を使う。従って \(z\ge58\) であり、同じ切断値の下界を\hyperlink{proof:gaussian-k186-fixed-tail}{Euler 尾部の評価}にも使う。
+
+\lean|decay_poly_le_shifted| は \(u=z-58\ge0\) として、\(B(58+u)=\sum_i q_i u^i\) の負係数を上界では0に置き換える。\hypertarget{proof:gaussian-far-decay-monomial}{}\lean|decay_monomial_le| では、\(i>0\)、\(u>0\) のとき \(v=4i/9\) とおく。Mathlib の \lean|Real.log_le_sub_one_of_pos| を \(u/v\) に適用すると \(i\log(u/v)\le(9/4)u-i\) となる。両辺を指数に移すと
+\[
+ u^i e^{-9u/4}\le v^i e^{-i}\le(i/6)^i .
+\]
+最後の比較には Mathlib の \lean|Real.exp_one_gt_d9| から得た \(e^{-1}\le3/8\) を使う。\(i>0\)、\(u=0\) では左辺が0であり、\(i=0\) では上界は1である。従って \lean|k186FarConductorCap| は
+\[
+ \frac{2}{\rho_{186}}e^{-133}\sum_i\max(0,q_i)(i/6)^i
+\]
+となる。\lean|k186_conductor_coeff_cap| は \(B(58+u)\) の係数を正の共通分母を持つ整数列で表す。指数因子を除いた重み付き和 \((2/\rho_{186})\sum_i\max(0,q_i)(i/6)^i\) を、\(200e^{133}\) の有理下界と比較する。指数の下界には \(10640/80=133\) に対応する認証値を使う。これにより、\lean|k186_far_conductor_le_200| が\hyperlink{proof:gaussian-k186-far-loss}{高域の損失上界}に導手項の \(200\) を渡す。
+
+\paragraph{高域の反射 Euler 和}\hypertarget{proof:gaussian-k186-far-reflected}{}
+\lean|highReflectedBudget| は、反射和の上界を符号付きモーメントと負の部分の補正に分ける。逆 Mellin 変換用多項式 \(B\) に対し、\(M_j(z)=\int_0^\infty e^{-9u/4}B^{(j)}(z+u)\,du\) とする。\lean|highSignedMoment| は \(B^{(j)}(z+u)\) を \(u\) で展開し、係数ごとに \(\int_0^\infty u^ke^{-9u/4}\,du=k!/(9/4)^{k+1}\) を適用する。符号付きの寄与は \(6e^{-11z/4}((13/4)M_0(z)+M_1(z))\) となる。\lean|k186_reflected_moment_shift| はこの組合せを \(z-58\) の多項式に直す。\hyperlink{proof:gaussian-far-decay-monomial}{導手項と同じ単項式の評価}により固定した係数和で抑え、\lean|k186_reflection_coeff_cap| で \(10^{-6}\) 以下とする。
+
+絶対値を取るときは \(|B^{(j)}|=B^{(j)}+2\max(0,-B^{(j)})\) と分ける。負の部分を積分するときは \(t=z+u\) と置く。外側の指数因子と合わせると \(e^{-11z/4}e^{-9u/4}=e^{-z/2}e^{-9t/4}\) である。補正範囲 \([35,65]\) での \(e^{-9t/4}\max(0,-B^{(j)}(t))\) の積分を \(J_j\) とすれば、反射側の追加項は \(12e^{-z/2}((13/4)J_0+J_1)\) 以下である。係数 \(12\) は符号付きモーメントの係数 \(6\) に、負の部分を補う係数 \(2\) を掛けたものである。\lean|highH30Charge| はこの係数に主指標側の補正も加えた上界である。\hyperlink{proof:gaussian-k186-negative-moments}{負の部分の積分の認証} \lean|k186_coarse_moment_caps| の \(J_0\le2\cdot10^9\)、\(J_1\le5\cdot10^9\)、\(J_2\le10^{10}\) を代入すると、\lean|k186_h30_charge_le_coarse| によりこの定数は \(10^{12}\) 以下となる。\hyperlink{proof:gaussian-k186-far}{高域の切断値}では \(\log X\ge60\) なので \(z=5+\log X\ge65\) である。指数関数の単調性から、この範囲では \(10^{12}e^{-z/2}\le10^{12}e^{-65/2}\) であり、\lean|middle_tail_exp_le| の有理上界を用いると右辺は1以下となる。\lean|k186_far_reflected_le_two| は両項を合わせ、\hyperlink{proof:gaussian-k186-far-loss}{高域の損失上界}に \(2\) を渡す。
+
+\paragraph{多項式の負の部分の積分}\hypertarget{proof:gaussian-k186-negative-moments}{}
+補正範囲 \([35,65]\) を左端 \(\ell_i=35+6i\) の五区間に分ける。各区間で \(B^{(j)}(\ell_i+u)=\sum_k c_{ijk}u^k\) と置くと、\(0\le u\le6\) で負の部分は \(\sum_k\max(0,-c_{ijk})6^k\) 以下である。また \(e\ge27/10\) より、減衰因子は \((10/27)^{\lfloor9\ell_i/4\rfloor}\) 以下となる。従って \lean|k186_negative_moment_cell| は区間での積分を
+\[
+ 6(10/27)^{\lfloor9\ell_i/4\rfloor}\sum_k\max(0,-c_{ijk})6^k
+\]
+で上から抑える。各区間では一つの係数列 \(B(\ell_i+u)=\sum_k a_{ik}u^k\) を使う。平行移動と微分は可換なので、\lean|shifted_derivative_coeff| は Mathlib の \lean|Polynomial.coeff_iterate_derivative| から
+\[
+c_{ijk}=(k+1)(k+2)\cdots(k+j)a_{i,k+j}
+\]
+を得る。\(j=0\) の積は1である。元の多項式の次数は83以下で、微分と平行移動で次数は増えない。従って \(0\le k\le83\) の固定範囲で三つの導関数の上界を検査できる。Lean は正の共通分母を払って整数で比較する。\lean|k186_negative_moment_le_cells| は Mathlib の \lean|intervalIntegral.sum_integral_adjacent_intervals| で五区間を結合する。この和を、\hyperlink{proof:gaussian-k186-far-reflected}{反射 Euler 和の補正}で \(J_0,J_1,J_2\) の上界として使う。
+
+\paragraph{固定した下端からの Euler 尾部評価}\hypertarget{proof:gaussian-k186-fixed-tail}{}
+\(A>0\)、\(A\le X\)、\(\log A\ge30\) とする。Euler 和の係数を \(\alpha(m)\in[0,4]\)、Mangoldt 因子を含む重みを \(W(m)\) とし、\(m>\lfloor X\rfloor\) なら \(\beta(m)=\alpha(m)\)、それ以外なら \(\beta(m)=0\) とおく。Mathlib の \lean|Nat.floor_mono| により \(\lfloor A\rfloor\le\lfloor X\rfloor\) であるから、
+\[
+\sum_{m>\lfloor X\rfloor}\alpha(m)W(m)
+=\sum_{m>\lfloor A\rfloor}\beta(m)W(m).
+\]
+Lean の \lean|euler_weighted_tail_from| は、二つの和を指示関数で自然数全体の級数に拡張し、各項の一致からこの等式を得る。\(\beta\) も値域が \([0,4]\) なので、\lean|k186_weighted_tail_from| は \lean|euler_trace_tail_rh| を \(A\) で適用できる。\hyperlink{proof:gaussian-k186-tail-moments}{主積分と RH 誤差の評価}により得た上界 \(4\,\mathrm{k186TailCost}(A)\) を、\lean|k186_zero_upper_from| は \(X\) での零点和に使う。
+
+\(A=e^{53}\) では \lean|far_tail_row_eq| が残る積分を\hyperref[proof:log-power-tail-integral]{対数冪の尾部積分}で有理数の和に直す。主積分の和は \(3\cdot10^{42}\) 以下、誤差と境界項を合わせた和は \(3\cdot10^{46}\) 以下である。\lean|middle_tail_exp_le| は正の指数関数の有理下界の逆数を取って、\(e^{-(9/4)53}\) と \(e^{-(11/4)53}\) を上から抑える。\(D_j\) を \lean|middleTailExpDen| が与える \(e^{j/80}\) の正の有理下界とする。\((9/4)53=9540/80\)、\((11/4)53=11660/80\) なので、\lean|k186_far_tail_budget| が検査する最後の比較は
+\[
+4\,\mathrm{k186TailCost}(e^{53})
+\le 4\left(\frac{3\cdot10^{42}}{D_{9540}}
+     +\frac{3\cdot10^{46}}{24D_{11660}}\right)
+\le 10^{-8}
+\]
+である。右の不等式は有理数の比較であり、\(X\) の値に依存しない。この固定値を\hyperlink{proof:gaussian-k186-far-loss}{高域の損失上界}に渡す。
+
+\paragraph{高域の共通輪郭項}\hypertarget{proof:gaussian-k186-far-contour}{}
+\(z=5+\log X\ge65\) とする。\lean|k186_common_contour_geometric_le| は、原始・非主・偶で逆指標に等しい指標に \lean|high_common_contour_tail_le| を適用する。補正区間の右端65では、\hyperlink{proof:gaussian-k186-convolution-deficits}{二つの畳み込み積分}について \lean|high_gamma_conv_cutoff_nonneg| と \lean|high_gamma_decay_tail_cap| が不足分を0に抑える。従って \(z\ge65\) の輪郭項には Gamma 係数付きの導関数和だけが上界として残る。
+
+正の次数 \(j\ge1\) では、\lean|k186_gamma_coeff_geometric| は符号付きの反射側の寄与を引いた係数を、順方向の逆冪和の上界で抑える。極との距離 \(7/4\) に対応する離散項と積分による尾部を足すと、
+\[
+ (7/4)^{-(j+1)}+\frac{(7/4)^{-j}}{2j}
+ =\left(\frac47+\frac1{2j}\right)(4/7)^j
+ \le 2(4/7)^j
+\]
+となる。定数項には \lean|high_gamma_zero_bounds| の上界を使う。この幾何上界を代入すると、K186 の実多項式 \(B\) に対し輪郭項は
+\[
+ e^{-11z/4}Q_{\Gamma}(z),\qquad Q_{\Gamma}(z)=\sum_{j=0}^{\deg B}2(4/7)^jB^{(j)}(z)
+\]
+以下となる。\hyperlink{proof:gaussian-k186-gamma-moment}{尾モーメントの有理認証}により、\lean|k186_common_contour_le_millionth| は一指標分を \(10^{-6}\) 以下に抑える。\hyperlink{proof:gaussian-k186-far-loss}{三指標の損失の和}にはその三倍を入れる。
+
+\paragraph{高域の Gamma 多項式を尾モーメントで認証する}\hypertarget{proof:gaussian-k186-gamma-moment}{}
+\(u=z-65\ge0\) とし、\(\sigma=7/4\) の尾モーメント多項式を \(T_\sigma=\sum_{j=0}^{83}B^{(j)}/\sigma^{j+1}\) とする。各導関数の係数が \(2(4/7)^j=(7/2)/\sigma^{j+1}\) に等しいので、\lean|k186_gamma_geometric_translate| は \(Q_{\Gamma}(65+u)=(7/2)T_\sigma(65+u)\) を与える。
+
+\(T_\sigma(65+u)=\sum_i m_i u^i\) と書く。\hyperlink{proof:gaussian-k186-gamma-ray}{半直線上の単項式の評価}から、\lean|k186_gamma_geometric_ray_le| が使う上界は
+\[
+ \frac72 e^{-715/4}\sum_{i=0}^{83}\max(0,m_i)(3i/22)^i
+\]
+となる。\lean|k186_gamma_ray_coeff_cap| は係数を一つの正の共通分母で表し、指数因子を除いた有理和が \(10^{-6}e^{715/4}\) の有理下界以下であることを確認する。これを\hyperlink{proof:gaussian-k186-far-contour}{共通輪郭項の上界}に戻す。
+
+\paragraph{ゼータ零点での K186 の質量}\hypertarget{proof:gaussian-k186-xi-mass}{}
+RH の下で \lean|middle_xi_mass_le| は、核の質量を虚部の絶対値が \(100\) 以下の零点と、それより高い零点に分ける。低い側には\hyperlink{proof:zero-count-100}{高さ100までの零点の完全性}により、共役を合わせて58個の零点がある。\lean|k186_zero_bracket| は正の虚部を囲う29個の有理区間の左端がすべて \(14\) 以上であることを確認する。従って共役側も含め、虚部の絶対値の下界を \(14\) にそろえられる。\lean|middle_mass_height_antitone| により、核の絶対値の上界は高さとともに減少するので、58個分を高さ \(14\) の同じ上界で抑えられる。
+
+極の位置を決めるパラメータを \(a>0\)、核の分子の有理多項式を \(Q\)、その次数上界を \(d\) とする。\(u=a^2+t^2\) とおくと、\lean|polynomial_parts_eval| により \(Q(a+it)=A_Q(u)+itB_Q(u)\) と書ける。従って \lean|norm_sq_polynomial_eval| の分子は \(A_Q(u)^2+(u-a^2)B_Q(u)^2\) であり、これを \(\sum_{j=0}^d c_j u^j\) と書く。\lean|middle_mass_extension_line| は臨界線上でこの分子を \(u^{d+2}\) で割った式を与える。分母が正なので、負の係数を0に置き換えれば上界になる。\hyperlink{proof:gaussian-k186-xi-coeffs}{分子の有理係数表}は、低い側・高い側の両方で使う。規格化前の高さ \(t\) における上界と、高い側で逆二乗を取り出した後の上界は、順に
+\[
+ H(t)=\sum_{j=0}^{d}\frac{\max(0,c_j)}{(a^2+t^2)^{d+2-j}},
+ \qquad
+ R(T)=\sum_{j=0}^{d}\frac{\max(0,c_j)}{T^{2(d+1-j)}} .
+\]
+実際、\(t\ge T>0\) では分母の \(a^2+t^2\) を \(t^2\) に替え、\(t^{-2}\) をくくると \(H(t)\le R(T)/t^2\) となる。\lean|middle_mass_height_le_tail| がこの比較を与える。
+
+K186 の規格化定数を \(\nu>0\) とする。\lean|high_xi_eq_middle| は、各ゼータ零点で K186 の核が共通の有理核の \(\nu\) 倍になることを定義から示し、級数の外へ \(\nu\) を出す。従って \lean|k186_xi_mass_le| は、共通核の低い側と高い側の上界を足した後に規格化し、質量の実部を
+\[
+ \nu\left(58H(14)+\frac{13}{1000}R(100)\right)
+\]
+以下とする。ここで \(13/1000\) は\hyperlink{proof:ordinate-tail-hundred}{高さ100を超える零点の逆二乗和の上界}である。\lean|k186_xi_cap_check| はこの式が \(1/100\) 以下であることを有理数で検査する。この上界の三倍を、\hyperlink{proof:gaussian-k186-pass-comparison}{有限域の零点和の比較}と\hyperlink{proof:gaussian-k186-far-loss}{高域の損失計算}に使う。
+
+\paragraph{零点質量の分子の有理係数表}\hypertarget{proof:gaussian-k186-xi-coeffs}{}
+\((a+it)^k=A_k(u)+itB_k(u)\) とおくと、\(u=a^2+t^2\) に対して \(A_0=1\)、\(B_0=0\) から
+\[
+ A_{k+1}=aA_k-(u-a^2)B_k,\qquad B_{k+1}=A_k+aB_k
+\]
+を得る。核の分子 \(Q\) の係数でこれらの実部と虚部をそれぞれ線形結合すると、\(Q(a+it)=A_Q(u)+itB_Q(u)\) の \(A_Q,B_Q\) が得られる。
+
+\(A,B\) の係数列をそれぞれ \(a_i,b_i\) とする。二列の積を表す畳み込みを \((a*a)_j=\sum_{i=0}^j a_i a_{j-i}\) と書けば、\lean|middleNormTable| の第 \(j\) 項は
+\[
+ c_j=(a*a)_j+(b*b)_{j-1}-a^2(b*b)_j
+\]
+である。\(j=0\) のとき中央の項は0とする。\lean|middle_norm_coeff| は多項式の積の係数公式でこの表が \(\lvert Q(a+it)\rvert^2\) の分子を表すことを示す。同じ表を\hyperlink{proof:gaussian-k186-xi-mass}{高さ100以下とそれを超える零点の質量評価}に使う。

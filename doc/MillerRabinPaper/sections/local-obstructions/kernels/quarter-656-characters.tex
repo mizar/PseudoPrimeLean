@@ -1,0 +1,236 @@
+\paragraph{三指標側の上界}\hypertarget{proof:bridge663-characters}{}
+まず、\hyperlink{proof:bridge663-euler}{対指標の値の制約}を使って、三指標の加重和を下から評価する。\(m\le X\) の素数冪では \(\tau(m)=3\)、すべての \(m\) で \(\tau(m)\ge-1\) である。従って非負の重み \(W\) に対し、三指標側の和は少なくとも \(4S_W(X)-S_W(U)\) である。さらに選んだ有限集合 \(K\) では、\(m=\ell^j\le U=Xe^{21/8}\) かつ \(j\ge2\) なので、\(\ell\le\sqrt U=re^{21/16}<X\) である。その素数底で各指標の値が1となるため、完全乗法性から \(\tau(m)=3\) となる。従って、この集合の分だけ下界を強められる。
+\[
+4S_W(X)-S_W(U)+4\sum_{m\in K}\Lambda(m)W(m)
+\le \sum_{m\le U}\Lambda(m)W(m)\tau(m).
+\]
+この不等式は、\(m\le U\) の各項でまず \(\tau(m)\ge-1\) を使い、\(m\le X\) と \(m\in K\) で \(-1\) を3に置き換えると得られる。\(K\) の要素はすべて \(X\) より大きいので、二つの加算範囲は重ならない。Lean の \lean|quarter_recovered_prefix_663| では \lean|quarter_forward_recovered_663| がこの回収を含む前向き比較を与える。\lean|quarter_forward_quadratic_split_663| で補助核の寄与を分け、\lean|quarter_forward_prefix_663| で \(X\) 以下の寄与を書き換えると、\lean|quarter_scaled_comparison_upper| に渡す比較が得られる。
+
+次に三指標それぞれに重み付き明示公式を適用する。Lean では \lean|quarter_main_arch_split_656| が主核の無限素点側を分け、\lean|quarter_even_level_gamma_656| と \lean|quarter_level_gamma_central_656| が各指標の偶性を使って共通の Gamma 項を取り出す。反射側に掛かる核の値を \(R=\Re\widehat W(X^{-1})\) と書くと、三つの導手の対数が足し合わさり \(4rR\) となる。ここで \(\widehat W\) は \lean|quarterKernel656.transform| を表し、この値は \lean|rationalPole_transform| の閉形式で評価する。
+
+零点項は \lean|quarter_three_cosine_split_656| により共通の主項と残余に分ける。補助シフトを組み込んだ比較では、\hyperlink{proof:bridge663-cosine}{余弦評価の明示公式}で現れる Euler 尾部を前向き比較の同じ項と相殺し、残る主要項を上から抑える。これらを主核の導手項、Gamma 項、Euler 項および核の質量定数と合わせると、\(r\le663/2\) の枝では三指標の補助項と定数 \(14.55079583\) を左辺に含む上界が得られる。この上界を、次の\hyperlink{proof:bridge663-compare}{有理比較}で\hyperlink{proof:bridge663-principal}{主指標側の下界}と組み合わせる。
+
+\paragraph{回収量の端点評価}\hypertarget{proof:bridge663-power-transfer}{}
+有限集合 \(K\) を固定し、半径の下端を \(a>0\) とする。\(a\le r\)、\(r^2<m\) かつ \(\log(m/a^2)\le21/8\) が \(m\in K\) の全点で成り立つと仮定する。第~\ref{proof:rational-pole-common}節の核を \(X=r^2\) で評価すると
+\[
+W(m)=\frac{v_r^5e^{-v_r}}{120\sqrt m},
+\qquad v_r=\frac{11}{10}\left(\frac{21}{8}-\log(m/r^2)\right)
+\]
+となる。対数の単調性から \(0\le v_a\le v_r\le(11/10)(21/8)<5\) である。\(v^5e^{-v}\) の導関数は \(v^4e^{-v}(5-v)\) なので、この範囲で非減少である。\lean|weight_radius_mono| が各項の重みを端点 \(a\) から移し、\lean|bridge_power_transfer| は \(\Lambda(m)\ge0\) を用いて和の下界を移す。
+
+評価用の半径 \(a\) は第一・第二・第三の分岐でそれぞれ \(325,329,330\) である。第一・第三分岐では \lean|fixedPowers656 true| から \(331^2\) を除いた \lean|fixedPowers663| を用いる。第三分岐では \(r\) が331を超え得るため、\(331^2\) を残すと \(r^2<m\) を保証できない。\lean|fixed_power_support_663| が使う \lean|fixed_power_support_lt_337| は、残した集合の全点で \(337^2\le m\) を有限認証する。従って \(r\le663/2<337\) なら \(r^2<m\) である。支持の上端は半径325で \(\log(m/325^2)<21/8\) を確認し、\(r\ge325\) では比 \(m/r^2\) が減少することを使う。第二分岐では\hyperlink{proof:kernel656-power-credit}{前の区間の有限集合} \lean|fixedPowers656 true| をそのまま使う。\lean|quarter_bridge_power_support_660| は、集合の全点で \(m>330^2=108900\) を有限認証するため、\(331^2\) も切断値を超える。支持の上端は半径 \(325\) で既に認証してあり、\(r\ge329\) なら \(\log(m/r^2)\le\log(m/325^2)\le21/8\) となる。これで、同じ集合を使った半径 \(329\) の下界を \([329,330]\) 全体に移せる。
+
+端点での寄与は素数冪 \(m=p^j\) ごとに \(\Lambda(m)=\log p\) として計算する。\hyperlink{proof:kernel656-power-row}{各項の有理認証} \lean|PowerRow656.sound| は対数・指数・平方根の有理評価から各項の下界を得る。半径329と330の総和は \lean|quarter_power_gain_329| と \lean|quarter_power_gain_330|、半径325の再利用は \lean|fixed_power_gain_at_325| に対応する。この補題は既に認証した行から \(p^j=331^2\) の行を除き、残った整数クレジットの和 \(137116529\) を確認する。さらに \(p^j\) による像が \lean|fixedPowers663| に等しく、像と元の行集合の要素数が等しいことを検査する。\lean|Finset.injOn_of_card_image_eq| と \lean|Finset.sum_image| により、同じ素数冪の二重計上なしに各行の下界の和を素数冪の和に移せる。これらの下界を\hyperlink{proof:bridge663-rational-rows}{有理比較表}の \(P\) に代入する。
+
+\paragraph{前向き比較の定数と素数冪の回収}\hypertarget{proof:bridge663-forward-credit}{}
+最終区間で使うのは \lean|quarter_scaled_recovered_prefix| の \(r\le663/2\) の枝である。\lean|quarter_scaled_forward_663| は三指標の核付き和と補助シフトの和を、余弦項・輪郭残余・導手項から評価し、左辺に \(3.64052193\) を与える。これに対して、\lean|quarter_bridge_recovery| は \(d(m)=3-\tau(m)\) とし、支持外で \(W(m)=0\) とおいたとき、
+\[
+\sum_{m>X}\Lambda(m)\bigl((4-d(m))W(m)-d(m)g(m)\bigr)
+\ \ge\
+4\sum_{m\in K}\Lambda(m)W(m)-0.011693
+\]
+を与える。ここで \(g\) は Lean の \lean|quarterDensity663| である。\hyperlink{proof:bridge663-characters}{回収する各素数冪}では \(d(m)=0\) なので、この点の寄与は \(4\Lambda(m)W(m)\) になる。\(0.011693\) は\hyperlink{proof:bridge663-recovery-error}{残余を下から抑える補正}であり、\hyperlink{proof:bridge663-power-transfer}{有限集合 \(K\) 上の回収量}はこの定数と別に保持する。
+
+\lean|quarter_euler_split_above_663| と \lean|quarter_forward_quadratic_split_663| が \(X\) より上の和を核付き和と Euler 尾部に分け、\lean|quarter_forward_prefix_663| が \(X\) 以下で指標値が1であることを使う。これらを前向き比較に代入すると、定数は \(3.64052193-0.011693=3.62882893\) となる。続く余弦評価との結合で、\hyperlink{proof:bridge663-common-constants}{最終比較の共通定数}に入る。
+
+\paragraph{核の和の非負性と項別比較}\hypertarget{proof:bridge663-profile-sign}{}
+反射側の \lean|quarterProfile663| は、単一のシフトとシフト差で評価した対称核を、補助シフトの係数とその積で組み合わせたものである。\lean|profile_expand| は各対称核を展開し、\(F(v)=\mathrm{quarterProfile663}(v)\) を \(v-23/2\) の二次式として表す。\lean|profile_coeff_bounds| は指数因子の有理Taylor近似と誤差評価から、定数項、一次係数、二次係数を順に
+\[
+[-9.917282,-9.917281],\quad[-5.446822,-5.446821],\quad
+[3.549579,3.549580]
+\]
+に囲う。
+
+\(s=\log(t/r^2)\ge0\) とする。\hyperlink{proof:bridge663-profile-sign}{尾部の重みの非負性} \lean|quarter_profile_nonneg_663| は \(0\le s\le1\) では \hyperlink{proof:bridge663-profile-outer}{両端側の評価} \lean|quarter_profile_low_663|、\(1<s\le21/8\) では \lean|quarter_profile_middle_lower| と\hyperlink{proof:bridge663-bernstein}{Bernstein 係数による下界}を使う。支持外 \(s>21/8\) では主核の重みが0であり、\lean|quarter_profile_beyond_663| から反射側の非負性を得る。実際の重みに戻すには正の因子 \(t^{-8/5}\) を掛ける。これで \(W(t)+g(t)\ge0\) が半径 \(r\ge328\) の全尾部で成立する。
+
+\hypertarget{proof:bridge663-profile-outer}{}両端側では、\(z=v-23/2\ge0\) に対して、係数区間の下端から \(F(v)\ge q(z)=-9.917282-5.446822z+3.549579z^2\) を得る。\lean|quarter_profile_gt_neg20_663| は \((z-0.77)^2\ge0\) を使って \(q(z)>-20\) を示す。\(0\le s\le1\) では前向きプロファイルの因子を \(e^{-231/80}\ge0.05\)、\(r^{11/5}\ge328^2\)、\(e^{11s/5}\ge1\)、\(21/8-s\ge13/8\) で下から抑える。その積に \((11/10)^5/120\) を掛けると20を超えるため、\lean|quarter_profile_low_663| の結論が従う。
+
+支持外では \(v=2\log r+s\ge2\cdot5.793+21/8>14.21\) を使う。\(q(z)\) を \(z=14.21-23/2\) のまわりで展開すると、定数項が正で、一次・二次の係数も正である。従って \lean|quarter_profile_pos_663| と \lean|quarter_profile_beyond_663| により、前向きの重みが消えても反射側は正である。この二つの評価と次の中央区間の検査を合わせて \lean|quarter_profile_nonneg_663| を得る。
+
+\hypertarget{proof:bridge663-bernstein}{}中央の範囲では、指数関数を非負の引数に対する7次の Taylor 部分和で下から抑える。\lean|quarter_profile_middle_lower| が用いる有理多項式は
+\[
+P(s)=-9.917282-5.446822(0.086+s)+3.549579(0.086+s)^2
+ +250(21/8-s)^5\sum_{k=0}^{7}\frac{((11/5)s)^k}{k!}.
+\]
+分点は \(1,2,23/10,12/5,49/20,5/2,51/20,21/8\) である。各隣接区間 \([a,b]\) で \(s=a+(b-a)x\) と置き、\lean|middle_power| により \(P(s)=\sum_{j=0}^{12}p_j x^j\) と展開する。Bernstein 基底での係数は
+\[
+b_i=\sum_{j=0}^{i}p_j\frac{\binom{i}{j}}{\binom{12}{j}},
+\qquad 0\le i\le12.
+\]
+この変換は \(x^j=x^j(x+(1-x))^{12-j}\) の二項展開から従う。\lean|bern_check| は七区間の有理係数の非負性を検査する。\(0\le x\le1\) では各基底 \(\binom{12}{i}x^i(1-x)^{12-i}\) が非負なので、\lean|middle_cell| と \lean|middle_nonneg| により \(P(s)\ge0\) が中央の全区間で成立する。
+
+\(0\le d(t)\le4\) なら
+\[
+(4-d(t))W(t)-d(t)g(t)+4g(t)=(4-d(t))(W(t)+g(t))\ge0.
+\]
+これが \lean|quarter_physical_euler_663| の項別下界である。\hyperlink{proof:bridge663-recovery-error}{素数冪を回収する比較}では、回収点の外でこの下界を使う。
+
+\paragraph{符号付き密度の尾部}\hypertarget{proof:bridge663-signed-density}{}
+前向き比較で使う密度は \(g(t)=t^{-8/5}F(\log t)\) である。ここで \(F\) は \lean|quarterProfile663| であり、\(\log t-23/2\) を変数とする二次式である。\hyperlink{proof:bridge663-reflected-moments}{Mangoldt モーメントと同じ部分和公式}を \(g\) に適用すると、
+\[
+\sum_{m>X}\Lambda(m)g(m)
+=\int_X^\infty g(t)\,dt-(\psi(X)-X)g(X)
+ -\int_X^\infty(\psi(t)-t)g'(t)\,dt
+\]
+となる。ここでは主積分で \(g\) の符号を保つ。実際、\lean|quarter_profile_boundary_663| より \(g(t)\le0\) が \(328^2\le t\le(663/2)^2\) で成立する。Mathlib の \lean|intervalIntegral.integral_Ioi_sub_Ioi| で右端までの積分を切り出すと、その部分が非正であるため、右端から先の積分が上界となる。\lean|quarter_main_upper_663| はこの右端の積分を \(0.002285\) 以下と評価する。
+
+境界項は \lean|quarter_profile_radius_upper_663| により \(16X^{-11/10}\) 以下の補正で済み、\(X^{-11/10}\le0.000003\) を使う。誤差積分では \(v=\log t-23/2\) とすると、\(|g'(t)|\) を \(t^{-13/5}(6v^2+16v+11)\) で抑える。\hyperlink{proof:psi-local-four-fifths}{有限 Chebyshev 評価}を使う部分では、正の積分上界を \(X\) から無限大まで延長しても \(0.000084\) 以下である。RH の評価を使う \(10^6\) 以降は、同じ二次式に \((\log t)^2/24\) を掛けたモーメントから \(0.000286\) 以下を得る。両方とも \lean|aux_integral_quad| の閉形式による。従って
+\[
+0.002285+16\cdot0.000003+0.000084+0.000286
+=0.002703\le0.002704.
+\]
+これが \lean|quarter_signed_tail_663| の上界であり、次の\hyperlink{proof:bridge663-recovery-error}{回収補正}に用いる。
+
+\paragraph{回収に伴う補正の上界}\hypertarget{proof:bridge663-recovery-error}{}
+\lean|quarter_power_recovery_of_tail| は、回収した素数冪の寄与を残したまま、尾部の補正を \(4T+E\) で抑える。\(T\) は密度 \(g\) に対する \(\sum_{m>X}\Lambda(m)g(m)\) の上界であり、係数4は \(0\le d(m)\le4\) から来る。\lean|quarter_signed_tail_663| は RH の下で、この和を\hyperlink{proof:bridge663-signed-density}{Chebyshev 関数の符号付き部分和公式}で評価し、\(328\le r\le663/2\) で \(T=0.002704\) を与える。
+
+\(E\) は \lean|quarterCorrectionSet663| 上の \(\sum_m80\Lambda(m)m^{-8/5}\) の上界である。\lean|quarter_power_in_window_663| により、回収集合 \(K\) はこの有限集合に含まれる。\lean|correction_card_sharp| は指数 \(2\le j\le20\) ごとに候補となる素数底を数え、集合の要素数を171以下とする。\lean|correction_atom_cap| では \(\Lambda(p^j)=\log p\le7.2\) と \(m^{-8/5}\le0.0000000089\) を有理区間で認証する。従って \lean|quarter_bridge_correction_upper| の \(E=0.000877\) が得られる。以上より \(4T+E=0.011693\) となり、\hyperlink{proof:bridge663-forward-credit}{前向き比較の定数}から差し引く。
+
+\paragraph{余弦評価と Euler 尾部の相殺}\hypertarget{proof:bridge663-cosine}{}
+\lean|quarter_cosine_zero_tail_663| の名前にある zero はシフト \(0\) を指す。このシフトでは対称化した核の二つの項が一致し、指数因子は \(e^{-(11/10)\log m}/\sqrt m=m^{-8/5}\) となる。従って余弦評価の明示公式で現れる Euler 尾部は
+\[
+\sum_{m>X}(3-\tau(m))\Lambda(m)m^{-8/5}Q(\log m),
+\qquad Q=\text{補助核のプロファイル}
+\]
+である。\(Q\) は Lean の \lean|quarterAuxProfile656| であり、これは \lean|quarter_recovered_prefix_663| に現れる尾部と項ごとに一致する。両辺から共通の和を引くのが \lean|quarter_scaled_comparison_upper| の相殺である。
+
+導手対数の和が \(4r\) のとき、\lean|quarter_cosine_zero_cap_663| はシフト0の主要項を
+\[
+\frac34r+0.000003-
+  6\frac{(11/10)^5}{((11/10)^2-1/4)^3}
+\]
+以下に抑える。\(0.000003\) は RH の下での \lean|quarter_xi_cosine_abs_656| によるゼータ零点項の上界であり、最後の負項は \lean|quarter_cosine_pole_pair_656| で評価した極の寄与である。この評価を\hyperlink{proof:bridge663-characters}{三指標側の上界}に使う。
+
+\paragraph{補助シフトの明示公式}\hypertarget{proof:bridge663-shift-mix}{}
+\hypertarget{proof:bridge663-shift-data}{}
+六つの周波数 \(f_i\) と係数 \(c_i\) は、添字 \(i=0,\ldots,5\) の順に
+\[
+\begin{aligned}
+ (f_i)_i &= \tfrac{21}{8}+(0,\tfrac1{10},\tfrac{185}{100},\tfrac{354}{100},\tfrac{656}{100},\tfrac{666}{100}),\\
+ (c_i)_i &=10^{-9}(493098778,-516255093,-47978520,\\
+ &\hspace{7em}-41881026,154985393,-138841230)
+\end{aligned}
+\]
+である。第一行の加算は各成分に行う。これは \lean|quarterFreq663| と \lean|quarterCoeff663| に対応する。各尺度を \(x_i=r^2e^{-f_i}\)、反射側のシフトを \(h_i=f_i-21/8\) とする。\lean|quarter_shifted_forward_diff_656| は各尺度で三指標側と主指標側の明示公式の差をとり、導手項、負の半点の留数、ゼータ零点和、共通 Euler 係数を用いた反射和に分ける。\lean|quarter_shift_mix_663| は各式に \(c_i\) を掛けて足す。正の半点の寄与を左辺の \lean|quarterAuxHalfCoeff663| にまとめると、右辺には\hyperlink{proof:bridge663-conductor-transfer}{導手項と負の半点の留数}、ゼータ零点和、\hyperlink{proof:bridge663-reflection-tail}{補助反射}が残る。
+
+ゼータ零点和は三指標に共通である。半径 \(r\ge328\) では全ての \(x_i\ge1\) となり、RH の下で \lean|quarter_main_zero_abs_656| が尺度ごとの零点和の絶対値を \(1/2000000\) 以下に抑える。\(|c_i|\le1\) を使い、六つの尺度と三指標について三角不等式を適用すると、\lean|quarter_shift_xi_cap_663| の \(3\cdot6/2000000=0.000009\) が得られる。
+
+\paragraph{反射側の Mangoldt モーメント}\hypertarget{proof:bridge663-reflected-moments}{}
+\lean|aux_reflected_weight_cap| は \(z=2\log r-h\ge0\) とおき、\((z+\log m)^5\) の二項展開によって尾部を六つの和に分ける。\(f_j(t)=t^{-8/5}(\log t)^j\)、\(E(t)=\psi(t)-t\) と書く。\lean|mangoldt_centered_abel_integral| により、
+\[
+\sum_{m>B}\Lambda(m)f_j(m)
+=\int_B^\infty f_j(t)\,dt-E(B)f_j(B)
+ -\int_B^\infty E(t)f_j'(t)\,dt .
+\]
+この式は、有限区間での部分和公式から上端を無限大に送って得られる。RH の下では高域で \(E(t)=O(\sqrt t(\log t)^2)\) なので、上端の積 \(E(t)f_j(t)\) は0へ収束する。主積分は \(t=e^s\) により \(\int_{\log B}^\infty e^{-3s/5}s^j\,ds\) となり、\lean|Analysis.log_power_tail_integral| の多項式表示を使う。
+
+\(t\ge103684\)、\(0\le j\le5\) では、微分公式から \(|f_j'(t)|\le(8/5)t^{-13/5}(\log t)^j\) である。実際、導関数の係数は \(j/\log t-8/5\) で、その絶対値は \(8/5\) 以下になる。誤差積分は \(10^6\) で分ける。低域は\hyperlink{proof:psi-local-four-fifths}{形式化済みの有限評価} \(|E(t)|\le(4/5)\sqrt t\)、高域は \lean|euler570_psi_high| の RH 付き評価 \(|E(t)|\le\sqrt t(\log t)^2/24\) を使う。従って誤差積分は、それぞれ減衰率 \(11/10\)、次数 \(j\) と \(j+2\) の対数モーメントで抑えられる。境界 \(E(B)\) には低域側の評価を用いる。\lean|reflected_tail_cap_from_656| でこれらを合わせ、二項係数と非負の \(z^{5-j}\) を掛けて足すと、次の\hyperlink{proof:bridge663-reflection-tail}{補助反射の尾部上界}になる。
+
+\paragraph{補助反射の尾部}\hypertarget{proof:bridge663-reflection-tail}{}
+実際の半径は \(328\le r\le663/2\) であり、\(663/2\le1329/4\) なので \lean|quarter_reflect_lower_box_663| の認証区間に入る。比較定理では \hyperlink{proof:rational-log-certificate}{有理区間認証}を \(328\) に尺度 \(9\)、展開次数 \(27\) で適用して \(\log328\ge4\) を得る。\lean|Real.log_le_log| により \(2\log r\ge8>7\) となり、同じ下界を尾部の評価 \lean|quarter_reflection_tail_663| にも用いる。
+\hyperlink{proof:bridge663-euler}{共通 Euler 係数}を \(\alpha(m)=3-\tau(m)\) と書く。シフト \(h\le2\log r\) に対し、\lean|quarterAuxReflection656| の和は
+\[
+F(h)=\frac{(11/10)^5}{120}r^{-11/5}e^{11h/10}
+\sum_{m\ge1}\frac{\alpha(m)\Lambda(m)}{m^{8/5}}
+                  (2\log r-h+\log m)^5
+\]
+である。\(m\le103684\) では \(\alpha(m)\Lambda(m)=0\) で、以後も \(0\le\alpha(m)\le4\) である。\lean|quarter_aux_reflect_tail_cap_656| はこの二点から、RH の下で評価した \lean|aux_reflected_weight_cap| の尾部に和を帰着する。収束には \lean|summable_mangoldt_log| を次数0から5まで使う。
+
+\(u\le v\le2\log r\) なら、和の中の5乗はシフト \(u\) の方が大きい。指数因子を戻すと \(F(u)\ge e^{-11(v-u)/10}F(v)\) となる。従って正係数 \(c\) と負係数 \(d\) を持つ二項は \((d+ce^{-11(v-u)/10})F(v)\) 以上である。\lean|quarter_reflection_pairs_663| はこの比較を添字 \((0,1)\) と \((4,5)\) に適用する。残る添字 \(1,2,3,5\) の尾部上界は \lean|quarter_reflect_caps_663| の \(0.002790,0.013363,0.059140,0.851752\) である。これらに符号付きの残存係数を掛けると、\lean|quarter_reflect_lower_box_663| の下界 \(-0.003326\) を得る。\hyperlink{proof:bridge663-rational-rows}{最終比較の共通項}では、この下界に\hyperlink{proof:bridge663-shift-mix}{補助シフトのゼータ零点和}の下界 \(-0.000009\) を加え、\(-0.003335\) を使う。
+
+\paragraph{主指標の Gamma 項}\hypertarget{proof:bridge663-gamma}{}
+\(z=\log(r^2)+21/8\) とおく。\lean|quarter_principal_gamma_upper_656| は主指標の中央 Gamma 項の実部を \(-2.16W(1)-G_1(z)\) 以下に抑える。ここで \(G_1\) は \lean|quarterGammaFirst656|、すなわち最初の極の寄与である。\(328\le r\le332\) では、対数の単調性と両端の有理評価から \(14.211\le z\le14.236\) を得る。
+
+\(T(t)\) を \hyperref[proof:log-power-tail-integral]{\lean|Analysis.logPowerTailPoly|} の減衰率 \(3/5\)、次数5で評価した多項式とする。\lean|quarter_first_interval_lower_656| は、\(l\le z\le u\) に対して
+\[
+G_1(z)\ \ge\
+\frac{(11/10)^5}{120}e^{-u/2}\bigl(T(0)-e^{-3l/5}T(l)\bigr)
+\]
+を与える。右辺の括弧は \(\int_0^l t^5e^{-3t/5}\,dt\) である。従って積分の下界には左端 \(l=14.211\) を、減少する係数の下界には右端 \(u=14.236\) を使う。\hyperlink{proof:rational-log-certificate}{\lean|rationalLogIntervalCheck_sound|} で逆数の対数を囲うと、\(e^{-3l/5}\le0.000199\)、\(0.00081\le e^{-u/2}\) が従う。括弧は \(2189\) 以上なので、残る有理積は \(0.02379\) 以上である。これが \lean|quarter_gamma_bridge_663| の共通上界 \(-2.16W(1)-0.02379\) となり、\hyperlink{proof:bridge663-compare}{最終比較}に入る。
+
+\paragraph{導手項と補助核の端点評価}\hypertarget{proof:bridge663-conductor-transfer}{}
+三指標の導手の対数和 \(4r\) は、主核の反射側の値と掛け合わせて
+\[
+M(r)=4r\Re\widehat W((r^2)^{-1})
+\]
+となる。\lean|main_conductor_factor_656| は第~\ref{proof:rational-pole-common}節の核の閉形式から、これを \(r^{-6/5}(2\log r+21/8)^5\) の正の定数倍と書く。区間の右端を \(u\) とすると、対数因子は \(u\) で上から抑えられる。減少する因子 \(r^{-6/5}\) については、\lean|theta_decay_affine| が右端の値に \(0.00000365(u-r)\) を加えた上界を与える。\lean|main_conductor_box| で二つを合わせると \(M(r)\le C_u+0.007(u-r)\) となる。右端の対数と負の冪の評価は \hyperlink{proof:rational-log-certificate}{\lean|rationalLogIntervalCheck_sound|} と \hyperlink{proof:rational-power-certificate}{\lean|rationalPowerIntervalCheck_sound|} を用いる。
+
+\hypertarget{proof:bridge663-decay-affine}{}一次補正の根拠は、\(t\ge322\) で \(f(t)=t^{-6/5}+0.00000365t\) が非減少であることにある。Mathlib の \lean|Real.hasDerivAt_rpow_const| により \(f'(t)=0.00000365-(6/5)t^{-11/5}\) である。\lean|Real.rpow_le_rpow_of_nonpos| で負の冪を \(322^{-11/5}\) 以下とし、\hyperlink{proof:rational-power-certificate}{\lean|rationalPowerIntervalCheck_sound|} でこれを \(0.000003038905\) 以下と認証する。その \(6/5\) 倍は \(0.00000365\) 以下なので、\lean|monotoneOn_of_deriv_nonneg| から \(f(r)\le f(u)\) が従う。これを整理したものが、上の主核の評価で使う \lean|theta_decay_affine| である。
+
+補助核の導手項と留数項の和を \(A(r)\) とする。\hyperlink{proof:bridge663-theta-poly}{補助核の多項式評価} \lean|theta_pole_lower_663| では、\(2\log r-23/2\) を両端から囲い、補助核の多項式をその区間で上から評価する。これに左端での \(r^{-6/5}\) の上界を掛けて負の寄与を抑え、\hyperlink{proof:bridge663-negative-residue}{負の半点から来る正の留数項}には右端から \(18.29172549/u\) の下界を与える。この結果を \(A(r)\ge a_u\) と書く。
+
+端点認証で使う数値を次に示す。\(y_\pm\) は \(2\log r-23/2\) の上下界、\(P_l,P_u\) はそれぞれ \(l^{-6/5},u^{-6/5}\) の上界である。主核の \(2\log u\) の上界には \(23/2+y_+\) を使う。\(C_u,a_u\) は主核の右端上界と補助核の区間下界である。対数の認証は尺度 \(j=9\) と展開次数 \(27\) を使う。
+\[
+\begin{array}{cc|cc|cc|rr}
+ l&u&y_-&y_+&P_l&P_u&C_u&a_u\\\hline
+ 328&329&0.086027&0.092116&0.000957087&0.000953598&1.656685&-2.46920\\
+ 329&330&0.092115&0.098186&0.000953598&0.000950131&1.654188&-2.46430\\
+ 330&663/2&0.098185&0.107256&0.000950131&0.000944976&1.650466&-2.46157
+\end{array}
+\]
+\lean|bridge_decay| は \(n\le u^2\) となる整数 \(n\) を取り、負の冪の単調性で \(u^{-6/5}\le n^{-3/5}\) とする。端点 \(663/2\) では \(n=109892\) を使い、整数底の有理冪認証に帰着する。有理冪の上端は、端点 \(t=l,u\) ごとに \(N=\lfloor t^2\rfloor\) として \(P_t^5N^3\ge1\) を確認する。主核の三つの端点定理は、\hyperlink{proof:kernel656-conductor-box}{一次上界の式}と\hyperlink{proof:kernel656-conductor-exp}{指数因子の有理上界}を再利用する。
+
+\hypertarget{proof:bridge663-theta-poly}{}ここで使う補助核の多項式は \lean|theta_poly_expand_663| により \(y=2\log r-23/2\) の5次式に展開される。周波数を \(f_i\)、補助核の係数を \(c_i\) とし、\(\delta_i=f_i-21/8\)、\(x_i=(11/10)\delta_i\) とおく。\lean|coeffWeight| と \lean|thetaCoeff663| は二項展開により次数 \(j\) の係数を
+\[
+ w_{ji}=-c_i\binom5j(23/2-\delta_i)^{5-j},
+ \qquad a_j=\sum_{i=0}^{5}w_{ji}e^{x_i}
+\]
+と書く。
+
+\hypertarget{proof:bridge663-theta-coefficients}{}\lean|profile_exp_error| は、\hyperlink{proof:kernel656-conductor-exp}{Mathlib の指数関数の剰余評価}を \(60\) 項に適用する。\(|x|\le11\) なら \( |x|/61\le1/2\) であり、\(T(x)=\sum_{k=0}^{59}x^k/k!\) の誤差は \(2\cdot11^{60}/60!\le10^{-16}\) である。\lean|coeff_error| は \(|w_{ji}|\le10^6\) と \(|x_i|\le11\) を有理数で確認し、三角不等式から
+\[
+ \left|a_j-\sum_{i=0}^{5}w_{ji}T(x_i)\right|\le6/10^{10}
+\]
+を得る。\lean|theta_coeff_upper_663| は各近似和に \(6/10^{10}\) を加え、下記の係数上界との比較を \lean|decide +kernel| で検査する。
+
+\(0\le y_-\le y\le y_+\) では、上界係数が非負の項に \(y_+^j\)、負の項に \(y_-^j\) を使うと多項式全体の上界となる。この符号付き評価が \lean|theta_poly_interval_663| である。具体的には、次数順の係数上界は
+\[
+ (47907.520567,\;13411.802344,\;-421.931434,\;-321.153792,\;
+    -1.404987,\;2.507016)
+\]
+となる。符号に応じて端点を選んだ和を \(B\) とすると、\lean|aux_from_endpoints| に渡す比較は
+\[
+ 0\le B,\qquad
+ a_u\le -\frac{(11/10)^5}{30}P_lB+\frac{18.29172549}{u}
+\]
+である。各行でこれを確認し、\lean|theta_pole_lower_663| から \(A(r)\ge a_u\) を得る。
+
+\hypertarget{proof:bridge663-linear-deficit}{}一次不足分には、導手側の混合和と正の半点の留数係数が入る。\(G(s)=2e^{-(11/10)|s|}Q(|s|)\)、\(Q(t)=3/8+(33/80)t+(121/800)t^2\) とおく。\lean|quarterAuxMix663| と \lean|quarterAuxHalfCoeff663| による両係数の和は
+\[
+ \frac12\sum_{i,j=0}^5 c_ic_jG(f_i-f_j)
+ -\sum_{i=0}^5 c_iG(f_i)
+ +K_+\sum_{i=0}^5 c_i e^{-\delta_i/2},
+ \qquad K_+=\frac{3(11/10)^5}{(8/5)^6}
+\]
+である。\hyperlink{proof:bridge663-theta-coefficients}{指数関数の60項近似}を代入すると、六つの周波数と36個の順序付き周波数差で \(|Q|\le50\) なので、\lean|conductor_error| が \(G\) の各評価の誤差を \(2\cdot50\cdot10^{-16}=10^{-14}\) 以下とする。\(|c_i|\le1\) により、\lean|conductor_mix_error| で混合和の誤差は \((36/2+6)10^{-14}\) 以下となる。留数側の誤差は \lean|half_sum_error| から \(K_+\cdot6/10^{16}\) 以下である。
+
+\lean|quarter_aux_delta_lower_663| は近似後の和が \(-220511101/10^{12}\) より小さいことを有理数で検査する。この上界に両誤差を足しても \(-0.0002205111\) より小さい。従って主部の係数差 \(3/4-0.71780481\) から \(0.0002205111\) を引いた \(0.0319746789\) が、\hyperlink{proof:bridge663-compare}{最終比較}で使う一次不足分の上界となる。
+
+\hypertarget{proof:bridge663-negative-residue}{}負の半点の留数は \(J_-/r\) であり、\lean|quarterAuxNegPole663| はその係数を
+\[
+ J_-=-K_-\sum_{i=0}^{5}c_i e^{\delta_i/2},
+ \qquad K_-=\frac{3(11/10)^5}{(3/5)^6}
+\]
+と書く。正の半点では指数が \(-\delta_i/2\)、前に掛かる係数が \(3(11/10)^5/(8/5)^6\) となる。\lean|half_sum_error| は \(|c_i|\le1\) と\hyperlink{proof:bridge663-theta-coefficients}{60項の指数近似の誤差}から、六項の和の誤差を \(6/10^{16}\) 以下とする。
+
+\lean|quarter_aux_neg_pole_box_663| は \(e^{\delta_i/2}\) を \(T(\delta_i/2)\) に置き換え、\(-K_-\) を掛けた有理近似が \([18.2917254992,18.2917254993]\) に入ることを検査する。この両端を \(K_-\cdot6/10^{16}\) だけ外側へ広げても \([18.29172549,18.29172550]\) に収まる。\hyperlink{proof:bridge663-conductor-transfer}{導手項との比較}では、\(r\le u\) と分子の正値性から \(J_-/r\ge18.29172549/u\) を使う。
+
+\hyperlink{proof:bridge663-linear-deficit}{一次不足分の係数評価} \lean|quarter_aux_deficit_663| により、残る線形の不足分は \(dr\le0.0319746789r\) を満たす。従って、\lean|bridge_conductor_combine| では
+\[
+\begin{aligned}
+-dr+A(r)-M(r)
+&\ge -0.0319746789u+a_u-C_u
+   +(0.0319746789-0.007)(u-r)\\
+&\ge -0.0319746789u+a_u-C_u.
+\end{aligned}
+\]
+となる。端点ごとの定数は次のとおりである。
+\[
+\begin{array}{c|rr}
+u & C_u & a_u\\ \hline
+329 & 1.656685 & -2.46920\\
+330 & 1.654188 & -2.46430\\
+663/2 & 1.650466 & -2.46157
+\end{array}
+\]
+これらを代入した有理下界が、次の\hyperlink{proof:bridge663-rational-rows}{比較表}の \(D\) になる。

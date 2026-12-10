@@ -1,0 +1,763 @@
+\Needspace{9\baselineskip}
+\subsection{The finite-range K186 estimate}\label{sec:gaussian-k186-finite}
+
+\paragraph{Mellin kernel and absolute-mass polynomial}
+Take \(a=11/4\) and \(d=40\). Read the integers
+\(v_0,\ldots,v_{40}\) in order from the K186 branch of
+\lean|coefficientTicks| in the pinned
+\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{kernel data}.
+Set \(S=\sum_{j=0}^d v_j=813989428426\).
+The common fixed-point denominator \(10^{12}\) cancels in
+the ratios
+\[
+Q(u)=\frac1S\sum_{j=0}^d v_j u^{d-j}(u-2a)^j,\qquad
+\kappa=\frac{3a^3S^2}
+ {4(\sum_{j=0}^dv_j^2-\sum_{j=0}^{d-1}v_jv_{j+1})}.
+\]
+In the centered contour variable \(s\), the Mellin kernel
+\lean|highGaussianSquare| is
+\[
+K(s)=\kappa e^{5s}\frac{Q(a+s)^2}{(a+s)^{84}}.
+\]
+Write \(q_j=[u^j]Q(u)^2\) in ascending order. The real polynomial
+for the inverse Mellin transform is
+\[
+B(v)=\kappa\sum_{j=0}^{80}q_j\frac{v^{83-j}}{(83-j)!}.
+\]
+The real weight is \(e^{-av}B(v)\) for \(v=\log(e^5/t)\ge0\)
+and zero for \(v<0\). Here \(B\) includes the normalization \(\kappa\).
+
+The absolute mass uses a different polynomial, \(M_{\mathrm{mass}}\).
+Define the rational polynomial \(N\) by
+\(N(a^2+t^2)=|Q(a+it)|^2\), and compute
+\[
+\begin{gathered}
+D_{0,q}=0,\qquad D_{p,0}(x)=2x^{p-1}/(p-1)!\quad(p\ge1),
+\qquad D_{1,1}=1/a,\\
+D_{p,q}=(D_{p-1,q}+D_{p,q-1})/(2a)
+\quad(p,q\ge1,\ (p,q)\ne(1,1)).
+\end{gathered}
+\]
+The degree-41 polynomial \lean|highGaussianMassPolynomial| is
+\[
+M_{\mathrm{mass}}(x)=\kappa\sum_{j=0}^{40}[u^j]N(u)\,D_{42-j,42-j}(x).
+\]
+The theorem \lean|high_gaussian_mass_transform| gives
+\(\pi e^{-a|x|}M_{\mathrm{mass}}(|x|)\) under the transform convention
+\(\int_{\mathbb R}|K(it)|e^{ixt}\,dt\).
+
+\paragraph{Normalization and test scale}
+By \lean|high_gaussian_mass_polynomial_zero|,
+\(M_{\mathrm{mass}}(0)=3/8\), so
+\((2\pi)^{-1}\int_{\mathbb R}|K(it)|\,dt=3/16\).
+For a uniform triple \(n=p_1p_2p_3\), the three pair conductors
+are \(p_ip_j\), giving the conductor term in the zero upper bound
+\[
+\frac3{16}\sum_{i<j}\log(p_ip_j)=\frac38L.
+\]
+Set the forward leading lower coefficient to
+\(\alpha=7216056623106/10^{13}\) and take
+\(X=(\rho_{186}L)^2\), \(\rho_{186}=5196744155/10^{10}\).
+The leading forward term is \(\alpha\sqrt X=\alpha\rho_{186}L\).
+The chosen constants satisfy
+\[
+\left(\frac3{8\alpha}\right)^2<\rho_{186}^2<c=\frac{9090}{33659}.
+\]
+The left inequality gives a positive linear gap. The right gives
+room below the global quadratic cutoff. For \(X\le F(L)\),
+including the Gaussian correction, use the
+\hyperlink{proof:gaussian-cutoff-ratio}{separate exponential comparison}.
+
+For signed weights, use the compensation identity of
+Section~\ref{sec:uniform-proof-principles}. The K186 compensation
+\(C\) comes from the
+\hyperlink{proof:gaussian-k186-compensation}{compensating-weight estimate}.
+
+\paragraph{K186 comparison under passing}
+\hypertarget{proof:gaussian-k186-pass-comparison}{}
+Use the \hyperlink{proof:uniform-pair-even}{even characters} of
+Section~\ref{proof:uniform-pair-characters}.
+If all primes through \(X\) pass, the three characters sum to
+three on prime powers through \(X\). Over the whole support use
+the \hyperlink{proof:uniform-pair-sum-all-integers}{lower bound \(-1\)}.
+Write \(W_X\) for the forward weight and
+\(S_X(T)=\sum_{m\le T}\Lambda(m)W_X(m)\).
+The definition \lean|k186ForwardValue| takes
+\(4S_X(X)-S_X(Xe^5)\) and deducts four times the compensation
+upper bound \lean|highCompensationBound|.
+
+Write \(Z\) for the negative sum of the real parts of the
+pair-character zero sums. Put \(z=5+\log X\) and
+\(A(z)=e^{-11z/4}B(z)\).
+The theorem \lean|gaussian_high_zero_score_costs| gives
+\[
+\begin{aligned}
+\mathrm{k186ForwardValue}(X)
+&\le Z+2LA(z)+\mathrm{highReflectedBudget}(\mathrm{k186},z)\\
+&\quad+3\,\mathrm{highCommonContour}(\mathrm{k186},X).
+\end{aligned}
+\]
+The log-conductor sum is \(\log(pq)+\log(pr)+\log(qr)=2L\),
+and the common contour term occurs for each of the three characters.
+
+In \lean|high_gaussian_zero_upper_of_pass| the upper bound
+for \(Z\) includes minus six times the kernel pole mass.
+The proof \lean|k186_zero_upper| certifies a pole mass greater
+than \(125564/10000\), giving the upper bound \(-94173/1250\)
+after applying the sign. Below the cutoff the character sum
+is three, so the Euler deficit vanishes. Above the cutoff the
+sum is at least minus one, giving deficit coefficient at most
+four. Together with the
+\hyperlink{proof:gaussian-k186-tail-sign}{RH tail estimate},
+\[
+Z\le\tfrac38L-\tfrac{94173}{1250}
+ +3\Re(\mathrm{xiMass})+4\,\mathrm{k186TailCost}(X).
+\]
+Use the \hyperlink{proof:gaussian-k186-xi-mass}{zeta zero mass bound}
+for \(\Re(\mathrm{xiMass})\).
+The lemma \lean|k186_direct_inequality_of_pass| eliminates \(Z\)
+by substituting this upper bound. The
+\hyperlink{proof:gaussian-k186-finite-loss}{finite-range loss bound}
+puts the direct loss below the certified quantity:
+\[
+\mathrm{k186ForwardValue}(X)\le
+\frac38L+\mathrm{k186DirectLoss}(L,X)\le
+\frac38L+\mathrm{k186FiniteLoss}(L,\log X).
+\]
+The \hyperlink{proof:gaussian-k186-gap-cells}{positive gap}
+gives the strict reverse inequality, so not all tested primes pass.
+
+\paragraph{Right Euler tail and the signs of the weight}
+\hypertarget{proof:gaussian-k186-tail-sign}{}
+Let \(M_{\mathrm{mass}}\) be \lean|k186MassPoly| and set
+\(w(t)=t^{-13/4}M_{\mathrm{mass}}(\log t)\).
+For Abel summation,
+\[
+-w'(t)=t^{-17/4}\bigl[(13/4)M_{\mathrm{mass}}-M_{\mathrm{mass}}'\bigr](\log t).
+\]
+The certificate \lean|k186_mass_poly_signs| checks rationally
+that \(M_{\mathrm{mass}}\) and
+\((13/4)M_{\mathrm{mass}}-M_{\mathrm{mass}}'\) have nonnegative
+coefficients after translation by \(30+u\).
+Thus \(w(t)\ge0\) and \(-w'(t)\ge0\) for \(t\ge X\)
+and \(\log X\ge30\). Pass these signs and deficit range \([0,4]\)
+from \lean|k186_euler_tail_rh| to \lean|euler_trace_tail_rh|.
+The Lee--Nosal estimate of Section~\ref{sec:chebyshev} gives
+\(|\psi(t)-t|\le\sqrt t(\log t)^2/24\). Abel summation then
+bounds the tail by \(4\,\mathrm{k186TailCost}(X)\) in the
+\hyperlink{proof:gaussian-k186-pass-comparison}{finite zero upper bound}.
+The \hyperlink{proof:gaussian-k186-tail-moments}{following calculation}
+gives the boundary and integral terms.
+
+\paragraph{Separating the main integral and RH error}
+\hypertarget{proof:gaussian-k186-tail-moments}{}
+For the weight \(w\) above let \(E(t)=\psi(t)-t\).
+Abel summation in \lean|euler_poly_centered_tail| gives
+\[
+\sum_{m>X}\Lambda(m)w(m)
+=\int_X^\infty w(t)\,dt-E(X)w(X)-\int_X^\infty E(t)w'(t)\,dt.
+\]
+The upper boundary vanishes by power decay of the weight and
+the growth bound on \(\psi\). The lemma \lean|euler_poly_tail_rh|
+uses the Lee--Nosal bound \(|E(t)|\le\sqrt t(\log t)^2/24\)
+in the boundary and error integral. With \(x=\log X\) and
+\(Q_{\mathrm{tail}}(u)=u^2[(13/4)M_{\mathrm{mass}}-M_{\mathrm{mass}}'](u)\),
+the resulting upper bound is
+\[
+\int_X^\infty t^{-13/4}M_{\mathrm{mass}}(\log t)\,dt
++\frac{X^{-11/4}x^2 M_{\mathrm{mass}}(x)
+ +\int_X^\infty t^{-15/4}Q_{\mathrm{tail}}(\log t)\,dt}{24}.
+\]
+Changing variables by \(t=Xe^v\) gives factor \(X^{-9/4}\)
+in the main integral and \(X^{-11/4}\) in the error integral.
+The lemma \lean|euler_poly_tail_rh_moment| uses
+\hyperref[proof:log-power-tail-integral]{logarithmic-power tail integrals}
+to express the rest in finite moments. This is the formula
+\lean|k186TailCost|, also used at the
+\hyperlink{proof:gaussian-k186-fixed-tail}{fixed high-range cutoff}.
+
+\paragraph{Finite-range upper loss bound}
+\hypertarget{proof:gaussian-k186-finite-loss}{}
+Put \(x=\log X\), \(z=5+x\), and \(A(z)=e^{-11z/4}B(z)\).
+For primitive, nonprincipal, even pair characters equal to their
+inverses, \lean|k186_finite_base_loss_le| bounds the common
+contour and compensation terms by
+\[
+\mathrm{highCommonContour}(\mathrm{k186},X)+\tfrac43A(z)\le\tfrac1{16}.
+\]
+On \(35\le z\le65\) use the
+\hyperlink{proof:gaussian-k186-finite-contour}{finite gamma estimate};
+for \(z\ge65\) use cancellation of both convolution corrections
+and the \hyperlink{proof:gaussian-k186-far-contour}{contour tail}.
+Then the conductor term \(2LA(z)\) plus the three contour
+terms is at most \((2L-4)A(z)+3/16\).
+
+Retain the reflected Euler term, the zero-sum constant,
+three times the \(\xi\) mass, and the right Euler tail.
+Add these using \(e^x=X\) to get \lean|k186FiniteLoss|.
+The lemma \lean|k186_direct_loss_le_finite| passes this to
+the \hyperlink{proof:gaussian-k186-pass-comparison}{comparison under passing}.
+
+\paragraph{Common contour and corrections in the finite range}
+\hypertarget{proof:gaussian-k186-finite-contour}{}
+Write \(D(z)=\sum_{j=0}^{\deg B}g_j B^{(j)}(z)\), where
+\(g_j\) comes from \lean|highGammaCoeff|.
+The proof \lean|k186_finite_common_le| inserts bounds for
+the \hyperlink{proof:gaussian-k186-convolution-deficits}{two convolution deficits}
+into the contour expansion \lean|high_common_contour_h33|.
+For \(35\le z\le57\), the first deficit is at most \(1/20\)
+and the second integral is nonnegative.
+For \(57\le z\le65\) the two deficits are at most \(1/20\)
+and \(10^{-6}\), respectively. Hence the contour term is at most
+\(e^{-11z/4}D(z)+1/20+10^{-6}\) throughout.
+
+The \hyperlink{proof:gaussian-k186-gamma-ray}{gamma-polynomial estimate on the half-line}
+\lean|k186_gamma_offset_ray_le| gives
+\(e^{-11z/4}(D(z)+4B(z)/3)\le10^{-7}\) at \(z\ge35\).
+The sum \(1/20+10^{-6}+10^{-7}<1/16\) gives the
+\hyperlink{proof:gaussian-k186-finite-loss}{finite-range upper bound}.
+
+\paragraph{Deficits of the two convolution integrals}
+\hypertarget{proof:gaussian-k186-convolution-deficits}{}
+Put \(I_s(z)=\int_0^z e^{-st}B(t)\,dt\).
+Use the \hyperlink{proof:gaussian-k186-convolution-inputs}{rational coefficient certificates}
+for the signs of the kernel and the initial integral values.
+The contour allowances are \(e^{-5z/2}\max(0,-I_{1/4}(z))\)
+and \(-e^{-z/2}I_{9/4}(z)\).
+On \(0\le t\le35\), \lean|k186_profile_lower_to35|
+gives \(B(t)\ge-10^{35}\), hence
+\(I_{1/4}(35)\ge-35\cdot10^{35}\).
+For the other integral, \lean|k186_gamma_j_prefix_nonneg|
+gives \(I_{9/4}(35)\ge0\).
+Both integrals are nondecreasing on \(35\le t\le57\)
+by \lean|k186_profile_nonneg_35_57|.
+Also \(e^{-5z/2}\le10^{-38}\) for \(z\ge35\).
+The first allowance is at most \(35/1000\) and the second
+at most zero.
+
+For \(57\le z\le65\), \lean|k186_finite_conv_rect| uses
+\(B(t)\ge-10^{61}\) and \(z-57\le8\) to get
+\(I_s(z)-I_s(57)\ge-8\cdot10^{61}e^{-57s}\).
+After the outer exponential factor, each additional loss
+is at most \(8\cdot10^{61}e^{-11\cdot57/4}\le10^{-6}\)
+by a rational exponential bound. Thus the first allowance is
+at most \(35/1000+10^{-6}<1/20\) and the second at most \(10^{-6}\).
+Insert these into the
+\hyperlink{proof:gaussian-k186-finite-contour}{common contour term}.
+
+\paragraph{Polynomial lower bounds and initial integrals}
+\hypertarget{proof:gaussian-k186-convolution-inputs}{}
+On \([a,a+w]\) set \(t=a+wv\) and express \(B(a+wv)\)
+in the degree-83 Bernstein basis on \(0\le v\le1\).
+The basis is nonnegative and sums to one. A common lower
+bound on all coefficients therefore bounds the polynomial
+below, by \lean|Analysis.le_bernstein_sum|.
+Lean clears the positive common denominator and checks that
+all 84 coefficients on each of \([0,35]\), \([35,57]\),
+and \([57,65]\) are at least \(-10^{35},0,-10^{61}\),
+respectively.
+
+For \(I_{9/4}(35)\) use a signed integral bound.
+Take \(s=9/4\). The weighted tail is
+\[
+\int_z^\infty B(t)e^{-st}\,dt=e^{-sz}T_s(z),\qquad
+T_s(z)=\sum_{j=0}^{83}\frac{B^{(j)}(z)}{s^{j+1}}.
+\]
+This follows by setting \(t=z+u\), expanding the polynomial,
+and integrating exponential moments.
+The proof \lean|k186_gamma_j_prefix_nonneg| uses rational
+Horner evaluation for \(T_s(0)\ge5500\) and
+\(T_s(35)\le74\cdot10^{36}\).
+Since \(e^{-35s}\le7/10^{35}\), their tail difference
+\(I_s(35)\) is at least \(5500-5180>0\).
+These estimates enter the
+\hyperlink{proof:gaussian-k186-convolution-deficits}{convolution deficits}.
+
+\paragraph{Gamma-polynomial estimate on the half-line}
+\hypertarget{proof:gaussian-k186-gamma-ray}{}
+Put \(y=z-35\ge0\) and translate \(D(z)+4B(z)/3\) to a
+polynomial in \(y\). Derivatives commute with translation,
+so its degree-\(i\) coefficient is a linear combination of
+coefficients of \(B(35+y)\) and the gamma coefficients.
+The theorem \lean|gamma_window_num_sound| chooses whichever
+endpoint from \lean|high_gamma_grid| gives the larger
+product with the multiplying coefficient, giving rational
+upper coefficients \(U_i\) for indices zero through 83.
+For \(y\ge0\), replacing \(U_i\) by \(\max(0,U_i)\)
+still gives an upper bound.
+
+For \(i\ge1\) the maximum of \(y^ie^{-11y/4}\) occurs at
+\(y=4i/11\), and \(e^{-1}\le3/8\) bounds it by
+\((3i/22)^i\). The constant term has weight one.
+Thus \lean|k186_gamma_offset_le_window| uses the upper bound
+\[
+e^{-385/4}\sum_{i=0}^{83}\max(0,U_i)(3i/22)^i.
+\]
+Lean puts the weighted sum over a common denominator and
+uses one integer comparison to certify that multiplying by
+the rational exponential upper bound \(2/10^{42}\) gives
+at most \(10^{-7}\). This enters the
+\hyperlink{proof:gaussian-k186-finite-contour}{common contour and compensation bound}.
+
+\paragraph{Lower bound on the forward sum}
+\hypertarget{proof:gaussian-k186-finite-forward}{}
+The \hyperlink{proof:gaussian-k186-forward-abel-identity}{Abel identity}
+separates the main integral and error. The
+\hyperlink{proof:gaussian-k186-forward-slope}{kernel moments}
+give the leading coefficient after sign compensation. The
+\hyperlink{proof:gaussian-k186-compensation}{common rational certificate}
+bounds the principal compensation integral and its variation.
+Under RH, \lean|k186_abel_endpoint_sharp| bounds the endpoint
+error, so \lean|k186_finite_forward_le| gives for \(x=\log X\ge20\)
+\[
+\begin{aligned}
+\mathrm{k186ForwardValue}(X)
+&\ge0.7216056623106e^{x/2}-\frac{301}{20000}x^2-\frac{(x+5)^2}{6000}\\
+&\quad-\mathrm{k186ForwardEndpoint}(x+5)+\mathrm{k186AbelResidual}(x).
+\end{aligned}
+\]
+The term \(\mathrm{k186ForwardEndpoint}\) combines the two
+lower-endpoint contributions into one exponentially decaying polynomial.
+
+The theorem \lean|k186_abel_residual_of_square| splits the integral
+at \(e^{14}\) in the original variable. After the change
+\(v=x+5-\log t\), the split is \(b=x+5-14\ge21\) for \(x\ge30\).
+To bound the absolute integrals of the
+\hyperlink{proof:gaussian-k186-abel-weight}{transformed weight}
+by Young's inequality, use the square moment of
+\(P_{\mathrm{Abel}}=\mathrm{k186AbelPoly}\) from differentiation:
+\[
+\int_0^\infty P_{\mathrm{Abel}}(v)^2e^{-5v}\,dv\le\frac{11}{50}.
+\]
+The lemma \lean|k186_abel_square_sum| applies
+\(\int_0^\infty v^ie^{-5v}\,dv=i!/5^{i+1}\) termwise, and
+\lean|k186_abel_square_le| certifies the resulting rational sum.
+This and the
+\hyperlink{proof:gaussian-k186-abel-square-budget}{intervalwise absolute-integral estimates}
+give \(\mathrm{k186AbelResidual}(x)\ge-6/5\).
+The lemma \lean|k186_budget_of_finite_check| inserts this in the
+\hyperlink{proof:gaussian-k186-gap-form}{constant term of the gap}
+and passes positivity to the
+\hyperlink{proof:gaussian-uniform-ranges}{middle-range witness theorem}.
+
+\paragraph{Abel identity for the forward sum}
+\hypertarget{proof:gaussian-k186-forward-abel-identity}{}
+Let \(Y=e^5X\) and \(c=\log(2\pi)\).
+The theorem \lean|middle_centered_anchored| applies partial
+summation twice to the
+\hyperlink{proof:gaussian-k186-abel-weight}{weight \(W_X\)}.
+At \(t=Y\), the kernel polynomial and its first derivative
+vanish at argument zero, so \(W_X(Y)=YW_X'(Y)=0\).
+The decomposition in \lean|k186_forward_abel| is
+\[
+\begin{aligned}
+4S_X(X)-S_X(Y)
+ &=4\int_1^X W_X(t)\,dt-\int_1^Y W_X(t)\,dt
+   +\mathrm{k186AbelResidual}(\log X)\\
+ &\quad +4W_X(X)(\psi(X)-X+c)+3(1-c)W_X(1).
+\end{aligned}
+\]
+Deduct the compensation cost \(4\,\mathrm{highCompensationBound}\)
+from the left side to obtain the forward value.
+For the boundary at \(X\), use
+\(-301(\log X)^2/20000\) from the
+\hyperlink{proof:gaussian-k186-forward-endpoint}{cutoff error estimate}.
+Terms from the lower endpoints in the principal integral and
+\(3(1-c)W_X(1)\) are collected in \lean|k186ForwardEndpoint|.
+This gives the \hyperlink{proof:gaussian-k186-finite-forward}{forward lower bound}.
+
+\paragraph{Leading coefficient of the forward sum}
+\hypertarget{proof:gaussian-k186-forward-slope}{}
+Put \(x=\log X\), \(v=x+5-\log t\). For rate \(\sigma=13/4\)
+write
+\[
+\int_a^\infty B(v)e^{-\sigma v}\,dv=e^{-\sigma a}T_\sigma(a).
+\]
+It is computed by the polynomial expansion used for the
+\hyperlink{proof:gaussian-k186-convolution-inputs}{signed tail integral}.
+The lemma \lean|high_forward_main_integral| maps \([1,X]\)
+and \([1,e^5X]\) to \([5,x+5]\) and \([0,x+5]\).
+After collecting the terms from lower endpoint \(t=1\),
+the coefficient of \(\sqrt X\) is
+\(4e^{-55/4}T_\sigma(5)-e^{5/2}T_\sigma(0)\).
+
+The tail polynomial is
+\(T_\sigma=\sum_{j=0}^{83}B^{(j)}/\sigma^{j+1}\), constructed
+rationally from the coefficients of \(B\).
+The lemma \lean|forward_moment_poly| identifies the common-denominator
+coefficient list with this polynomial.
+The certificate \lean|k186_forward_moment_caps| evaluates its
+endpoints by Horner's method with a positive denominator and gives
+\[
+T_\sigma(5)\ge\frac{249979212898005394200}{10^{15}},\qquad
+T_\sigma(0)\le\frac{28393155821834}{10^{15}}.
+\]
+The first lower bound is on the added term, and the second upper
+bound is on the subtracted term.
+
+Write \(I=e^{5/2}\,\mathrm{highCompensationMain}(\mathrm{k186})\)
+for the principal compensation integral. With the
+\hyperlink{proof:gaussian-k186-comp-moments}{rational compensation certificate},
+\lean|k186_forward_slope| combines the lower bound on
+\(T_\sigma(5)\) and the upper bounds on \(T_\sigma(0),I\) to give
+\[
+4e^{-55/4}T_\sigma(5)-e^{5/2}T_\sigma(0)-4I\ge0.7216056623106.
+\]
+Taylor sums and remainders bound the exponentials above.
+For the lower bound with negative exponent, take a reciprocal.
+This coefficient is shared by the
+\hyperlink{proof:gaussian-k186-finite-forward}{finite forward sum}
+and the \hyperlink{proof:gaussian-k186-far-gap}{high-range comparison}.
+
+\paragraph{Cutoff endpoint error}
+\hypertarget{proof:gaussian-k186-forward-endpoint}{}
+Let \(x=\log X\ge20\). At \(t=X\) the kernel argument is five.
+The \hyperlink{proof:gaussian-k186-abel-weight}{weight definition}
+gives \(W_X(X)=w/\sqrt X\) with \(w=e^{-55/4}B(5)\).
+The lemma \lean|k186_profile_five_le_sharp| certifies the
+upper bound in \(0\le B(5)\le84500\) rationally.
+With \(e^{-55/4}\le1068/10^9\), get \(0\le w\le903/10000\).
+
+Under RH, Lee--Nosal in Section~\ref{sec:chebyshev} gives
+\(|\psi(X)-X|/\sqrt X\le x^2/(8\pi)\le x^2/24\)
+for \(X\ge e^{20}\ge101\), because \(\log x\ge0\) and
+\(\pi>3\). Thus \(4w|\psi(X)-X|/\sqrt X\le(301/20000)x^2\).
+Using \(\log(2\pi)\ge0\), \lean|k186_abel_endpoint_sharp|
+bounds the cutoff term in the
+\hyperlink{proof:gaussian-k186-forward-abel-identity}{Abel identity}
+below by \(-301x^2/20000\).
+
+\paragraph{Transferring the Abel weight to a logarithmic variable}
+\hypertarget{proof:gaussian-k186-abel-weight}{}
+Let \(x=\log X\) and \(v=x+5-\log t\).
+The real kernel polynomial is \(B\).
+Following \lean|middlePrincipalWeight|, for \(t>0\) write
+\(W_X(t)=e^{-11(x+5)/4}t^{9/4}B(v)\).
+As \(dv/dt=-1/t\), the weight \(V(t)=tW_X'(t)\) has the same
+form with \(B\) replaced by \(\tfrac94B-B'\).
+Differentiating again gives
+\[
+V'(t)=e^{-11(x+5)/4}t^{5/4}P_{\mathrm{Abel}}(v),
+\qquad P_{\mathrm{Abel}}=\left(\tfrac94-\tfrac d{dv}\right)^2B .
+\]
+Here \(P_{\mathrm{Abel}}\) is \lean|k186AbelPoly|.
+
+The error integral uses \(\sqrt t\,|V'(t)|\).
+Substitute \(t=e^{x+5-v}\), reversing the endpoints and
+giving absolute Jacobian \(t\).
+Combining \(t^{1/2+5/4+1}=t^{11/4}\) with the exterior
+exponential leaves \(e^{-11v/4}|P_{\mathrm{Abel}}(v)|\).
+The lemma \lean|k186_abel_integral_log| proves this with Mathlib's
+\lean|intervalIntegral.integral_comp_mul_deriv_of_deriv_nonpos|.
+Use it for the
+\hyperlink{proof:gaussian-k186-abel-square-budget}{square-moment error bound}.
+
+\paragraph{Abel remainder from the square moment}
+\hypertarget{proof:gaussian-k186-abel-square-budget}{}
+Write \(M=11/50\) for the square-moment bound.
+For \(r>0\), \lean|abel_abs_le_square_moment| applies
+\(2uv\le ru^2+v^2/r\) to
+\(e^{-v/4}\) and \(|P_{\mathrm{Abel}}(v)|e^{-5v/2}\).
+Integrating on \([a,d]\subseteq[0,\infty)\) gives
+\[
+\int_a^d e^{-11v/4}|P_{\mathrm{Abel}}(v)|\,dv
+\le r e^{-a/2}+\frac M{2r}.
+\]
+Put \(b=x+5-14\ge21\). Use \(r=1/3\) on each of
+\([0,5]\) and \([5,b]\), giving upper bound \(2/3\) each.
+On \([b,x+5]\), use \(r=50\) and
+\(e^{-b/2}\le3/10^5\) to give at most \(1/250\).
+
+Put \(Y=e^5X\), \(V(t)=tW_X'(t)\), and let \(H(t)\) be the
+\hyperlink{proof:psi-anchored-error}{weighted sum error anchored at one}.
+The Abel remainder is
+\begin{equation}\label{eq:k186-abel-split}
+\mathrm{k186AbelResidual}(\log X)
+=-4V(X)H(X)+3\int_1^X HV'-\int_X^Y HV' .
+\end{equation}
+This gives coefficients \(3,3,1\) on the three integrals
+and four at the cutoff term. Use \(|H(t)|\le\sqrt t\)
+through \(T=e^{14}\ge10^6\) and
+\(|H(t)|\le(51/1000)\sqrt t\) thereafter.
+By \(v=x+5-\log t\), \lean|k186_abel_split_profile|
+transfers \([1,T]\), \([T,X]\), and \([X,Y]\) to
+\([b,x+5]\), \([5,b]\), and \([0,5]\), respectively.
+Combining the integral bounds and the cutoff bound gives loss
+\[
+3\cdot\frac1{250}
++\frac{51}{1000}\left(3\cdot\frac23+\frac23+20\right)<\frac65.
+\]
+Thus \lean|k186_abel_residual_of_square| bounds the remainder
+below by \(-6/5\), usable in the constant term of the
+\hyperlink{proof:gaussian-k186-gap-form}{finite gap}.
+
+\paragraph{Terms of the comparison gap}
+\hypertarget{proof:gaussian-k186-gap-form}{}
+With \(x=\log X\) and \(\rho_{186}=5196744155/10^{10}\),
+we have \(L=e^{x/2}/\rho_{186}\).
+The gap \lean|k186FiniteGap| subtracts the passing upper
+bound from the
+\hyperlink{proof:gaussian-k186-finite-forward}{forward lower bound}.
+The lemma \lean|k186_finite_gap_grouped| writes it as
+\[
+\begin{aligned}
+&\left(0.7216056623106-\frac3{8\rho_{186}}\right)e^{x/2}
+ +C-\frac{301}{20000}x^2-\frac{(x+5)^2}{6000}\\
+&\quad-e^{-9x/4}P_9(x)-e^{-11x/4}P_{11}(x)-78548e^{-(x+5)/2}.
+\end{aligned}
+\]
+Here \(C=94173/1250-3/100-3/16-6/5\).
+The polynomial \(P_9\) collects the conductor term proportional
+to \(L\) and the main Euler tail integral.
+The polynomial \(P_{11}\) collects the remaining conductors,
+signed reflection, forward endpoints, and Euler tail error.
+The factor \(e^{x/2}\) multiplying the part proportional
+to \(L\) changes its decay rate from \(11/4\) to \(9/4\).
+
+The lemma \lean|k186_finite_gap_eq_residual| identifies the
+expression with the common residual \lean|gaussianMidResidual|.
+The second derivative of \(e^{-\lambda x}P(x)\) is
+\(e^{-\lambda x}(P''(x)-2\lambda P'(x)+\lambda^2P(x))\),
+used in the
+\hyperlink{proof:gaussian-k186-gap-cells}{endpoint and curvature proof of positivity}.
+
+\paragraph{Positivity of the K186 comparison gap}
+\hypertarget{proof:gaussian-k186-gap-cells}{}
+With \(x=\log X\), call the
+\hyperlink{proof:gaussian-k186-gap-form}{gap}
+\lean|k186FiniteGap| \(g(x)\).
+The theorem \lean|k186_budget_of_positive_gap| takes
+\(g(x)>0\) on \(30\le x\le61\) to the
+\hyperlink{proof:gaussian-k186-gap-to-budget}{strict forward comparison}.
+
+For all points of each interval, use the
+\hyperlink{proof:gaussian-cell-reserve}{common endpoint and curvature lemma}.
+The \hyperlink{proof:gaussian-k186-gap-certificate}{rational certificates}
+\lean|k186_gap_left_checked| and \lean|k186_gap_right_checked|
+give endpoint lower bounds, and \lean|k186_gap_curv_checked|
+gives the \hyperlink{proof:gaussian-k186-gap-curvature}{second derivative upper bound}.
+The theorem \lean|k186_finite_pos_of_cells| checks with rational
+arithmetic that the 20 cells join from 30 to 61 and that
+the lower bound is positive in every row.
+For example the second cell \([271/8,573/16]\) has width \(31/16\),
+smaller endpoint lower bound \(8147793981/10^9\), and curvature
+upper bound \(16557975141/10^9\).
+The certified lower bound after subtracting the largest chord loss is
+\[
+\frac{8147793981}{10^9}
+ -\frac{16557975141}{10^9}\frac{(31/16)^2}{8}
+=\frac{774467962587}{2048000000000}>\frac38.
+\]
+This is the smallest bound across the 20 cells.
+Walk the interval list from the left, moving on whenever the point
+exceeds the current right endpoint. At 61 use the right endpoint
+of the last row. The lemma \lean|k186_budget_of_gap_cells| combines
+these steps.
+
+\paragraph{K186 certificate data}\hypertarget{proof:gaussian-k186-cell-data}{}
+From \lean|k186Cells| in \lean|GaussianK186FiniteCells.lean|,
+the table gives the right endpoint of each cell, its residual
+lower bound, and the upper curvature bound inside that cell.
+The first left endpoint is 30 with lower bound
+\(6503293445/10^9\). Subsequent rows inherit the preceding right
+endpoint and lower bound. Divide the two integer columns by
+\(10^9\). These data allow exact rational evaluation of the
+\hyperlink{proof:gaussian-cell-reserve}{endpoint-curvature bound}.
+
+\begin{longtable}{@{}rrr@{}}
+\caption{K186 endpoint lower bounds and curvature upper bounds}\label{tab:k186-cells}\\
+\toprule
+Right endpoint \(b\) & Endpoint bound times \(10^9\) & Curvature bound times \(10^9\)\\
+\midrule
+\endfirsthead
+\caption[]{K186 endpoint lower bounds and curvature upper bounds (continued)}\\
+\toprule
+Right endpoint \(b\) & Endpoint bound times \(10^9\) & Curvature bound times \(10^9\)\\
+\midrule
+\endhead
+\(271/8\) & 8475235193 & 1628336647\\
+\(573/16\) & 8147793981 & 16557975141\\
+\(151/4\) & 7822676527 & 10012541300\\
+\(1239/32\) & 7457300537 & 2261672168\\
+\(635/16\) & 7290545341 & 6025901189\\
+\(333/8\) & 7983205669 & 2362679123\\
+\(1363/32\) & 7582737401 & 6869715957\\
+\(697/16\) & 8057347463 & 27088038514\\
+\(1425/32\) & 11943228688 & 24384585687\\
+\(91/2\) & 18755860266 & 4702122591\\
+\(759/16\) & 26287913833 & 9528880148\\
+\(1549/32\) & 31140692547 & 75867563214\\
+\(395/8\) & 54065802004 & 180769059545\\
+\(1611/32\) & 112135352815 & 199864072313\\
+\(821/16\) & 217544530265 & 133219853504\\
+\(213/4\) & 612320798507 & 146655101471\\
+\(883/16\) & 1495212496081 & 433102181704\\
+\(457/8\) & 3798670318602 & 1694727035807\\
+\(945/16\) & 10005059112888 & 3621261921333\\
+\(61\) & 26475625976097 & 7095934361887\\
+\bottomrule
+\end{longtable}
+
+\paragraph{Sharing the square moment between adjacent intervals}
+\label{sec:k186-sharp-abel}
+\begin{prooflemma}[K186 Abel remainder bound]\label{lem:k186-abel-moment}
+Assume RH and \(x=\log X\ge30\). If \(P=P_{\mathrm{Abel}}\)
+has square moment \(\int_0^\infty P(v)^2e^{-5v}\,dv\le M\), then
+\[
+\mathrm{k186AbelResidual}(x)\ge
+ -\left(\frac{1481}{8000}+\frac{33}{250}M\right).
+\]
+In particular, the certified \(M=11/50\) gives a remainder
+at least \(-11/50\).
+\end{prooflemma}
+\begin{proof}
+Write the absolute integral as
+\[
+I(a,b)=\int_a^b|P(v)|e^{-11v/4}\,dv.
+\]
+For \(b\ge5\),
+\begin{equation}\label{eq:k186-shared-moment}
+3I(5,b)+I(0,5)\le\frac5{12}+2M.
+\end{equation}
+Indeed use \(uw\le(\varepsilon u^2+\varepsilon^{-1}w^2)/2\)
+for \(u=e^{-v/4}\) and \(w=|P(v)|e^{-5v/2}\).
+On \([5,b]\) take \(\varepsilon=3/4\) and weight the integral
+by three. On \([0,5]\) take \(\varepsilon=1/4\).
+The coefficient of \(w^2\) is two on both intervals, so the
+combined square integral is at most \(2M\).
+The remaining exponential integrals total
+\(1/4+2e^{-5/2}-(9/4)e^{-b/2}\le5/12\).
+
+For \(x\ge30\) and \(b=x-9\), the distant integral is
+\(I(b,x+5)\le3/2000+M/100\), and the endpoint bound is \(25/32\).
+Under RH, insert these two and the shared estimate in
+\eqref{eq:k186-abel-split}. The loss is at most
+\[
+3\left(\frac3{2000}+\frac M{100}\right)
++\frac{51}{1000}\left(\frac5{12}+2M+\frac{25}{8}\right)
+=\frac{1481}{8000}+\frac{33}{250}M .
+\]
+At \(M=11/50\) this is \(42833/200000<11/50\),
+giving the stated lower bound.
+\end{proof}
+In the pinned
+\href{https://github.com/mizar/PseudoPrimeLean/blob/f773138ba4a7606dc452163afa1c289a59c72db3/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelBudget.lean}{source for the Abel budget},
+the lemmas \lean|k186_abel_residual_of_moment| and
+\lean|k186_abel_residual_sharp| give these bounds.
+
+If \(g\) is the earlier gap, Lemma~\ref{lem:k186-abel-moment}
+gives the improved gap
+\begin{equation}\label{eq:k186-sharp-gap}
+g_{\mathrm{sharp}}=g+\frac{49}{50}.
+\end{equation}
+An existing certificate for \(g>0\) therefore proves the
+improved positivity, and adding a constant preserves curvature.
+The updated connections are in the
+\href{https://github.com/mizar/PseudoPrimeLean/blob/f773138ba4a7606dc452163afa1c289a59c72db3/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186FiniteGap.lean}{comparison gap}
+and the
+\href{https://github.com/mizar/PseudoPrimeLean/blob/f773138ba4a7606dc452163afa1c289a59c72db3/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186FiniteEnvelope.lean}{finite forward estimate}.
+Below we describe the connection at the paper's reference
+version using the earlier gap.
+
+\paragraph{From the positive comparison gap to the forward sum}
+\hypertarget{proof:gaussian-k186-gap-to-budget}{}
+The gap \(g(x)\) is the
+\hyperlink{proof:gaussian-k186-finite-forward}{forward lower bound}
+with remainder \(-6/5\) minus
+\(3L/8+\mathrm{k186FiniteLoss}(L,x)\).
+Its \hyperlink{proof:gaussian-k186-gap-cells}{finite positivity}
+makes the quantity including losses strictly smaller than the
+forward lower bound. Since RH gives remainder at least \(-6/5\),
+\lean|k186_finite_budget_of_square| transfers the strict
+inequality to \lean|k186FiniteForward|.
+
+Take \(\rho_{186}=5196744155/10^{10}\) and
+\(X=(\rho_{186}L)^2\).
+The \hyperlink{proof:gaussian-k186-finite-cutoff-log}{cutoff range}
+puts \(x=\log X\) in the certified interval.
+Since \(\rho_{186}L>0\), we have
+\(e^{(\log X)/2}/\rho_{186}=L\) and \(e^x=X\).
+The lemma \lean|k186_finite_budget_of_abel| uses these identities
+to restore the original variables and places the Abel lower
+bound below the actual \(\mathrm{k186ForwardValue}(X)\).
+The resulting
+\hyperlink{proof:gaussian-k186-budget-assembly}{strict inequality for the global criterion}
+contradicts the
+\hyperlink{proof:gaussian-k186-pass-comparison}{reverse inequality under passing}.
+
+\paragraph{Rational certificates for endpoint lower bounds}
+\hypertarget{proof:gaussian-k186-gap-certificate}{}
+The endpoints are integer multiples of \(1/32\).
+Use a \hyperlink{proof:gaussian-k186-exp-grid}{rational exponential interval}
+in each term. The definition \lean|k186GapAt| substitutes these
+intervals into the
+\hyperlink{proof:gaussian-k186-gap-form}{gap formula}.
+At \(x=j/32\), the exponent of \(e^{x/2}\) is \(2j/128\)
+and the three decay exponents are \(-9j/128\), \(-11j/128\),
+and \(-2(j+160)/128\).
+
+Evaluate the quadratic part exactly with rational arithmetic.
+To multiply polynomial and exponential intervals, including
+when signs are unknown, take the four products of endpoints
+and round the minimum and maximum outward. Use the lower end
+for the added leading term and the upper ends for the three
+subtracted terms. With a common positive scale,
+\lean|k186_gap_at_contains| proves containment, and
+\lean|k186_gap_lower_of_compare| verifies the stored endpoint
+lower bound against the lower endpoint of the enclosure.
+These lower bounds are used in the
+\hyperlink{proof:gaussian-k186-gap-cells}{chord estimate for each cell}.
+
+\paragraph{Rational exponential intervals}
+\hypertarget{proof:gaussian-k186-exp-grid}{}
+Put \(h=1/128\) and \(G=10^{88}\), and represent
+\([\ell/G,u/G]\) by the integer pair \((\ell,u)\).
+Let \(T=\sum_{j=0}^{35}h^j/j!\).
+Mathlib's \lean|Real.sum_le_exp_of_nonneg| and
+\lean|Analysis.exp_le_taylor_add_two_next|, with successive
+remainder-term ratio at most \(1/2\), give
+\[
+T\le e^h\le T+2h^{36}/36!.
+\]
+The lemma \lean|exp_seed_contains| verifies rationally that
+these two bounds fit in an initial interval of width \(1/G\).
+
+The function \lean|k186GapExp| encloses \(e^{nh}\) using
+binary exponentiation. Each product rounds the lower bound down
+and the upper bound up. The theorem \lean|k186_gap_exp_contains|
+uses containment at each product to prove the final enclosure.
+For a negative exponent, the lower bound is positive, so swap
+the endpoints, take reciprocals, and round outward on the same
+scale. These intervals certify both
+\hyperlink{proof:gaussian-k186-gap-certificate}{endpoint bounds}
+and \hyperlink{proof:gaussian-k186-gap-curvature}{curvature bounds}.
+
+\paragraph{Upper bounds on the second derivative of the gap}
+\hypertarget{proof:gaussian-k186-gap-curvature}{}
+On \([a,b]\) write \(x=a+(b-a)v\), \(0\le v\le1\).
+Index the decay polynomials as \(P_{9/4}=P_9\) and
+\(P_{11/4}=P_{11}\), and put
+\(Q_\lambda=P_\lambda''-2\lambda P_\lambda'+\lambda^2P_\lambda\).
+The theorem \lean|k186_curv_bounds_of_ticks| uses rational
+lower coefficient bounds for \(Q_\lambda(a+(b-a)v)\).
+To the constant lower coefficient add the minimum of zero
+and each nonconstant lower coefficient. Since \(0\le v^i\le1\),
+the sum \(m_\lambda\) bounds the polynomial throughout the cell.
+
+Write \(s=0.7216056623106-3/(8\rho_{186})>0\) for the leading
+exponential coefficient. The two negative quadratics and
+\(-78548e^{-(x+5)/2}\) have nonpositive second derivatives,
+so can be dropped in an upper bound. For the remaining decay
+terms \(-e^{-\lambda x}Q_\lambda(x)\le
+e^{-\lambda a}\max(0,-m_\lambda)\).
+The lemma \lean|k186_gap_curv_le_of_polys| therefore gives
+\[
+g''(x)\le\frac s4 e^{b/2}
+ +e^{-9a/4}\max(0,-m_{9/4})
+ +e^{-11a/4}\max(0,-m_{11/4}).
+\]
+The proof \lean|k186_curv_le_of_compare| uses
+\hyperlink{proof:gaussian-k186-exp-grid}{rational exponential intervals}
+on the right, rounds products outward, and checks against
+each row's curvature upper bound. This is the input to
+the \hyperlink{proof:gaussian-k186-gap-cells}{chord positivity proof}.

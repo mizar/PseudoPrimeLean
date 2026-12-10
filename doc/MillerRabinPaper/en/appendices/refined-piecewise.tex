@@ -1,0 +1,157 @@
+\section{Proof of the earlier piecewise upper bound}\label{app:refined-piecewise}
+
+This appendix records a separate witness construction based on the subgroup index. The proofs of the primality criterion and cumulative bound in the main text do not use this piecewise bound.
+
+
+We use the least prime witness \(q_{\mathrm{MR}}(n)\) and the cumulative maximum \(Q_{\mathrm{MR}}(N)\), introduced in Section 1.1 and studied in Section 2.1. The former concerns one odd composite and the latter all odd composites at most the real number \(N\ge0\). An envelope selects available upper bounds by input range and takes their minimum where their ranges overlap. No optimality is asserted.
+
+First define the large-input formula. All the following constants are positive.
+
+\[
+T=10000,\qquad
+D=\frac{24439}{50000},\qquad
+A=\frac{3}{8(27/25)^5},\qquad
+V=\frac{53}{500}.
+\]
+
+For \(L\ge0\) and \(K\ge0\), put
+
+\[
+B_K(L)=
+\left(\frac{V+\sqrt{V^2+4D(AL+K)}}{2D}\right)^4
+\]
+
+The quantity inside the parentheses is the positive root of \(Dz^2-Vz-(AL+K)=0\), and its fourth power is the witness cutoff.
+
+The root and cutoff agree with the public definitions \lean|refinedPaperRoot| and \lean|refinedPaperBound|. \cite{R22}
+
+For \(L\ge1000\), set the correction to
+
+\[
+K(L)=
+\begin{cases}
+3 & 1000\le L<3000,\\
+1 & 3000\le L<T,\\
+0 & T\le L
+\end{cases}
+\]
+
+and for \(L\ge8\) define
+
+\[
+C_{\mathrm{ref}}(L)=
+\begin{cases}
+3/10 & 8\le L<1000,\\
+B_{K(L)}(L)/L^2 & 1000\le L
+\end{cases}
+\]
+
+The public theorem \lean|refined_piecewise_branches| unfolds the cases and their endpoints directly from the definition. \cite{R23} The theorem \lean|refined_piecewise_witness| states that, under GRH, an odd composite \(n>1\) with \(L=\log n\ge8\) has a prime witness \(p\) satisfying
+
+\[
+p\le C_{\mathrm{ref}}(L)L^2
+\]
+
+\cite{R24}
+
+\paragraph{Witness theorems behind the piecewise bound}\hypertarget{proof:refined-witness-dispatch}{}
+For \(8\le L<1000\), use Theorem~\ref{thm:G}. Since \(2\le(9090/33659)L^2\) and \(9090/33659<3/10\), its rejecting prime base is at most the low-range bound \((3/10)L^2\).
+For \(L\ge1000\), examine the Fermat subgroup index \(J\). For \(J\le10^{16}\), use the \hyperlink{proof:refined-index16-dispatch}{small-index proof} \lean|refined_index16_witness|. For the remaining cases put \(X=B_{K(L)}(L)\) and apply the \hyperlink{proof:refined-width24-inner}{inner width-24 proof} \lean|refined_24_inner_witness| when \(\log X\le48\), and the \hyperlink{proof:refined-width24-outer}{outer width-24 proof} \lean|refined_24_outer_witness| when \(\log X>48\). Both give \(p\le X\).
+
+\paragraph{Fermat subgroup index at most \texorpdfstring{\(10^{16}\)}{10 to the 16th power}}\hypertarget{proof:refined-index16-dispatch}{}
+For \(L\ge1000\), \lean|pow10_le_of_log_gt| gives \(n\ge10^{48}=(10^{16})^3\). The theorem \lean|refined_index16_witness| passes this and the index bound to the \hyperlink{proof:finite-index-localization}{classification at a divisor modulus} \lean|localSubgroup_or_uniformKorseltTriple|. It gives either a divisor modulus \(q\) with \(q^2\le10^{16}n\) at which the passing bases lie in a proper subgroup, or a uniform Korselt triple.
+
+For a divisor modulus \(q\), \lean|refined_log_local16| takes logarithms of the positive sides of \(q^2\le10^{16}n\) using Mathlib's \lean|Real.log_le_log|. The identities \lean|Real.log_pow| and \lean|Real.log_mul| give \(2\log q\le L+16\log10\). The theorem \lean|refined_local16_witness| passes this bound and the certificate for \((48,579107/100000,6)\) from the \hyperref[proof:even-anchors]{finite anchor table} to \lean|exists_prime_reject_of_local_anchor|. Section~\ref{proof:main-6} gives the same transfer of rejection from a divisor modulus to the original modulus. The \hyperlink{proof:refined-local16-radius}{comparison with the positive root} puts the resulting cutoff below the large-input bound. For a uniform triple, use the \hyperlink{proof:refined-uniform-root-witness}{large-input sixth-order pole kernel theorem}. Both give \(p\le\mathrm{refinedPaperCoefficient}(L)L^2\), supplying the corresponding case of the \hyperlink{proof:refined-witness-dispatch}{piecewise bound}.
+
+\paragraph{Sixth-order pole kernel witness for large uniform triples}\hypertarget{proof:refined-uniform-root-witness}{}
+The theorem \lean|refined_uniform_certified_witness| uses Mathlib's \lean|Finset.card_eq_three| and \lean|Nat.prod_primeFactors_of_squarefree| to obtain three distinct prime factors and their product representation, then passes them to \lean|refined_pair_certified_witness|. The numerical condition in the three-pair-character theorem \lean|refined_pair_piecewise_witness| is, with positive root \(u\) and correction \(K=K(L)\),
+\[
+ \mathrm{refinedPaperResidual}(L,u^2)\le(27/25)^5K
+\]
+The theorem \lean|refined_selected_residual_certified| passes the bounds from \lean|refined_residual_endpoint_bounds| at \(522,1566,5220\) to \lean|refined_selected_residual_of_three|. The \hyperlink{proof:refined-residual-three-entrances}{monotonic extension over three ranges} gives the condition for all \(L\ge1000\). In \lean|refined_pair_root_witness|, the \hyperlink{proof:refined-root-exclusion}{comparison ruling out all bases passing at the root cutoff} gives a witness at most \(u^4\). The theorem \lean|refined_piecewise_high| expresses this as the piecewise bound. This covers the uniform triples in the \hyperlink{proof:refined-index16-dispatch}{small-index case}.
+
+\paragraph{Ruling out all bases passing at the positive root}\hypertarget{proof:refined-root-exclusion}{}
+Put \(u=\mathrm{refinedPaperRoot}(L,K)\), \(R=u^2\), and \(C=(27/25)^5\). For \(L\ge1000\), \(R\ge(261/500)L\ge522\). If all prime bases through \(R^2\) pass, the \hyperlink{proof:refined-paper-scalar}{comparison isolating the residual term} \lean|refined_pair_scalar_necessary| uses the \hyperref[proof:uniform-pair-characters]{three pair characters} to obtain
+\[
+ C\frac{24439}{50000}R
+ <
+ \frac38L+C\frac{53}{500}\sqrt R+\mathrm{refinedPaperResidual}(L,R)
+\]
+The root equation gives the left side exactly as \(3L/8+C(53/500)\sqrt R+CK\) in \lean|refined_root_strict_gap|. The \hyperlink{proof:refined-residual-three-entrances}{residual bounds for the three ranges} give \(\mathrm{refinedPaperResidual}(L,R)\le CK\), contradicting the strict inequality required if all bases pass. The theorem \lean|refined_root_scalar_excludes| performs this comparison and gives the \hyperlink{proof:refined-uniform-root-witness}{uniform-case theorem} a rejecting prime base at most \(R^2=u^4\).
+
+\paragraph{Extracting the residual term in the large-input comparison}\hypertarget{proof:refined-paper-scalar}{}
+Put \(X=R^2\), \(C=(27/25)^5\), and let \(W\) be the sixth-order pole kernel. The coefficient of \(R\) on the principal side of \lean|refined_pair_paper_necessary| is
+\[
+ \Delta=4\int_0^1\frac{\Re\widehat W(v)}{\sqrt v}\,dv-\Re W(1/2)
+\]
+Using the \hyperlink{proof:refined-paper-leading-cert}{rational certificates for the sixth-order pole kernel}, \lean|refined_scalar_from_gap| substitutes \(\Delta>C(24439/50000)\) from \lean|refined_paper_delta_lower| and the square-root coefficient upper bound \(C(53/500)\) from \lean|refined_paper_sqrt_cost|. The conductor term \(3L/8\) for the three characters completes the three main terms in the \hyperlink{proof:refined-root-exclusion}{root comparison}.
+
+The residual collects the decaying conductor term, the reflected Euler sum bound, constant terms, and the variation and boundary errors on the principal side. The principal error splits into an integral and boundary term as in the \hyperlink{proof:quarter-square-centered-error}{centered partial summation formula}. Bound the residual by a function of \(R\) alone and use \hyperlink{proof:refined-residual-three-entrances}{three endpoints to cover the full range}.
+
+\paragraph{Comparing the divisor-modulus bound with the positive root}\hypertarget{proof:refined-local16-radius}{}
+In \lean|refined_local16_witness|, the local comparison gives the witness cutoff
+\[
+ \left(\max\left\{48,\frac{L+16\log 10}{2}-\frac{579107}{100000}\right\}\right)^2
+\]
+For \(L\ge1000\), \lean|log_ten_lt_seven_thirds| bounds both arguments of the maximum by \((261/500)L\). The second uses \(8(7/3)-579107/100000\le ((261/500)-1/2)\cdot1000\).
+
+The positive root satisfies \(Du^2=AL+K+Vu\). Since \(K\ge0\), \(Vu\ge0\), and \(A/D\ge261/500\), \lean|refined_root_lower| gives \(u^2\ge(261/500)L\). Squaring nonnegative quantities in \lean|refined_piecewise_radius_lower| bounds the local cutoff by \(u^4=B_{K(L)}(L)\), as needed for the \hyperlink{proof:refined-index16-dispatch}{divisor-modulus case with index at most \(10^{16}\)}.
+
+\paragraph{Selecting a divisor modulus from the index bound}\hypertarget{proof:finite-index-localization}{}
+The theorem \lean|localSubgroup_or_uniformKorseltTriple| assumes \(H\) lies in the Fermat subgroup, \([(\mathbb Z/n\mathbb Z)^\times:H]\le J\), and \(J^3\le n\). If a prime factor \(p\) violates Korselt divisibility, take the power kernel \(K\) of Section~\ref{proof:nonkorselt-local-kernel}. The \hyperlink{proof:quarter-local-power-index}{prime-modulus bound} \lean|primeFactor_sq_le_powerKernel_index| and the \hyperlink{proof:finite-index-kernel-comap}{comparison of local and global indices} give \(p^2\le[K_{\rm amb}:K]n\le Jn\), with \(K_{\rm amb}=(\mathbb Z/p\mathbb Z)^\times\). If \(p^2\mid n\), the \hyperlink{proof:pair-square-kernel}{power kernel modulo \(p^2\)} has index between \(p\) and \(J\), so \((p^2)^2\le J^4\le Jn\).
+
+For the remaining squarefree Korselt case with unequal valuations, take the \hyperlink{proof:pair-unequal-half-kernel}{half-power kernel at a larger valuation}. By \lean|prime_factor_square_le_of_korselt| its modulus \(p\) satisfies \(p^2\le n\). With equal valuations and at least four factors, \lean|exists_prime_pair_modulus_square_le| supplies a pair with \((pq)^2\le n\), and one uses the \hyperlink{proof:pair-sign-kernel}{sign subgroup modulo \(pq\)}. Otherwise \lean|Nat.isCarmichael_iff_korselt| and \lean|Nat.IsCarmichael.three_le_card_primeFactors| give exactly three factors and hence a uniform triple. The \hyperlink{proof:refined-index16-dispatch}{witness theorem for index at most \(10^{16}\)} uses this classification.
+
+\paragraph{Index of a power kernel at a divisor modulus}\hypertarget{proof:finite-index-kernel-comap}{}
+For a nonzero divisor \(m\mid n\), let \(f:(\mathbb Z/n\mathbb Z)^\times\to(\mathbb Z/m\mathbb Z)^\times\) be reduction. If \(K\) is the kernel of the \((n-1)\)-st power map modulo \(m\), containment of \(H\) in the Fermat subgroup gives \(H\le f^{-1}(K)\): for \(u\in H\), \(f(u)^{n-1}=f(u^{n-1})=1\).
+
+By Mathlib's \lean|Subgroup.index_dvd_of_le|, \lean|local_divisor_powerKernel_index_le_of_le_fermat| gives \([(\mathbb Z/n\mathbb Z)^\times:f^{-1}(K)]\mid[(\mathbb Z/n\mathbb Z)^\times:H]\). By \lean|ZMod.unitsMap_surjective| and \lean|Subgroup.index_comap_of_surjective|, the left index equals \([(\mathbb Z/m\mathbb Z)^\times:K]\). The right index is positive, so divisibility bounds the local index by the global one. The \hyperlink{proof:finite-index-localization}{classification} applies this at \(m=p\) and \(m=p^2\).
+
+\paragraph{Absorbing the principal error using a large index}\hypertarget{proof:refined-width24-large-index-cost}{}
+In the \hyperlink{proof:refined-width24-subgroup-comparison}{common subgroup comparison}, the principal bound contributes once, while the nonprincipal bound is multiplied by \(J-1\). Put \(R=u^2=\sqrt X\). The principal bound estimated by \lean|refined_large_index_cost| is
+\[
+ A(R+R^{-1})+B(\sqrt R+R^{-1/2})+2(A+B),
+ \qquad A=130000000000,\quad B=500000000 .
+\]
+The root bounds \((261/500)L\le R\le(57/100)L\) and \(L\ge1000\) give \(R\ge1\). Bound the two inverse powers by 1 and \(\sqrt R\) by \(R\) to get at most \((A+B)(R+3)\). Using \(R\le(57/100)L\), \(3\le(3/1000)L\), and \(J\ge10^{16}\) gives a bound strictly below \(JL/1000\). After dividing the comparison by \(J\), the principal bound is at most \(L/1000\). Both the \hyperlink{proof:refined-width24-inner}{inner} and \hyperlink{proof:refined-width24-outer}{outer} index comparisons use this bound.
+
+\paragraph{Width-24 kernel when \(\log X\le48\)}\hypertarget{proof:refined-width24-inner}{}
+Use the positive root \(u=\mathrm{refinedPaperRoot}(L,K)\).
+
+The theorem \lean|refined_24_prime_cutoff_inner| sets \(X=u^4\). The hypothesis \(L\ge1000\) gives \(X\ge16\). In the comparison, \(\sqrt X\) and \(X^{1/4}\) become \(u^2,u\), and their reciprocals become \(u^{-2},u^{-1}\). This transfers the \hyperlink{proof:refined-width24-inner-index}{index comparison at the root} in \lean|refined_cutoff_inner_index_all| to a strict inequality at cutoff \(X\).
+
+\hypertarget{proof:refined-width24-inner-index}{}Put \(y=\log X\) and choose upper bounds on \(y\) and \(u\) on either side of \(L=10^6\). For \(1000\le L\le10^6\), \(u^2\le(57/100)L\) gives \(X\le324900000000\), and the \hyperlink{proof:rational-log-certificate}{logarithm certificate} in \lean|refined_cutoff_log_small| gives \(y\le27\). The theorem \lean|refined_root_inner_gap_small| uses \(\sqrt L\le(5/158)L\). For \(L\ge10^6\), pass the inner condition \(y\le48\) and the stronger \(\sqrt L\le L/1000\) to \lean|refined_root_inner_gap_large|. Both cases use \(u^2\ge(261/500)L\). With \(y\le Y\) and \(u\le cL\), subtract \((96-y)L+16000+L/1000\) from the principal-sum lower bound. The difference is at least
+\[
+ \left(\frac{261}{500}(292-4Y)-(96-Y)-\frac{19}{30}\cdot444c-\frac1{1000}\right)L-17600
+\]
+Here \(yu\ge0\) and the coefficient \(1-4(261/500)\) of \(yL\) is negative, so substitute the upper endpoint \(Y\). For \((Y,c)=(27,(151/200)(5/158))\) as in \lean|refined_inner_gap_small|, the quantity in parentheses is \(401487/19750\), and the difference is positive for \(L\ge1000\). For \((48,(151/200)/1000)\) as in \lean|refined_inner_gap_large|, it is \(1993347/500000\) and the difference is positive for \(L\ge10^6\). After multiplying by \(J\), the principal lower bound exceeds the sum of the \hyperlink{proof:refined-width24-large-index-cost}{single principal upper bound} and \((J-1)((96-y)L+16000)\).
+
+The theorem \lean|refined_24_exists_prime_inner| assumes that every prime through \(X\) is coprime to the modulus and belongs to \(H\). In the \hyperlink{proof:refined-width24-subgroup-comparison}{common subgroup comparison}, \(\log X\le48\) lets one replace \(\max\{0,48-\log X\}\) by \(48-\log X\). Using the \hyperlink{proof:refined-width24-joint-lower}{partial summation at two scales}, \lean|refined_24_joint_lower| gives under RH the following lower bound for the principal sum at scale \(X\) plus twice the sum at scale 1:
+\[
+ (292-4\log X)\sqrt X
+ -\frac{19}{30}(444-6\log X)X^{1/4}-1600
+\]
+The root comparison shows that this quantity multiplied by the index of \(H\) strictly exceeds the upper bound, a contradiction. Thus some prime through \(X\) divides the modulus or lies outside \(H\).
+
+Take \(H\) to be the Fermat subgroup in \lean|refined_24_inner_witness|. A prime dividing the modulus contradicts the \hyperlink{proof:mr-pass-unit}{unit condition for passing bases}, and a prime outside \(H\) contradicts the \hyperlink{proof:local-fermat-reduction}{Fermat congruence for passing bases}. The result supplies the \hyperlink{proof:refined-witness-dispatch}{piecewise witness theorem}.
+
+\paragraph{Width-24 kernel when \(\log X\ge48\)}\hypertarget{proof:refined-width24-outer}{}
+The theorem \lean|refined_24_exists_prime_outer| also assumes that every prime through \(X\) is coprime to the modulus and belongs to \(H\). Since \(\log X\ge48\), \(\max\{0,48-\log X\}=0\), so the term multiplied by \(J-1\) in the \hyperlink{proof:refined-width24-subgroup-comparison}{common subgroup comparison} is \((J-1)(48L+16000)\). The principal sum at scale 1 may be omitted from the lower bound because its terms are nonnegative. For the finite principal sum at scale \(X\), \lean|refined_24_outer_lower| gives the following \hyperlink{proof:refined-width24-outer-lower}{estimate from two scales of width 18}:
+\[
+  \frac{9199}{100}\sqrt X -2000X^{1/4}
+\]
+
+
+\hypertarget{proof:refined-width24-outer-scale}{}The cutoff condition implies the \(L\ge10^{10}\) needed for the outer index comparison. Indeed, if \(L\le10^{10}\), \lean|refined_root_upper| gives \(u^2\le(57/100)L\le5.7\cdot10^9\), hence \(X=u^4\le3.249\cdot10^{19}\). By the \hyperlink{proof:rational-log-certificate}{rational logarithm certificate}, \lean|refined_cutoff_outer_scale| gives \(\log(3.249\cdot10^{19})\le45\), contradicting \(48\le\log X\). For \(L\ge10^{10}\), \(\sqrt L\le L/10^5\). Substituting into \(u\le(151/200)\sqrt L\) bounds the deduction \(2000u\) in the principal lower bound by a linear term.
+
+The theorem \lean|refined_24_prime_cutoff_outer| sets \(X=u^4\) by the \hyperlink{proof:refined-width24-inner}{same root substitution as in the inner case}. The theorem \lean|refined_24_outer_index_gap| uses \(u\le(151/200)L/10^5\) from the \hyperlink{proof:refined-width24-outer-scale}{logarithmic cutoff condition}. Subtract \(48L+16000+L/1000\) from the principal lower bound and use \(u^2\ge(261/500)L\). The difference is at least \((67/25000)L-16000>0\) for \(L\ge10^{10}\). The \hyperlink{proof:refined-width24-large-index-cost}{single principal upper bound} is at most \(JL/1000\), so the right side of the subgroup comparison is strictly less than \(J\) times the principal lower bound. Thus some prime through \(X\) divides the modulus or lies outside \(H\). In \lean|refined_24_outer_witness|, taking \(H\) to be the Fermat subgroup gives a rejecting prime in either case and supplies the \hyperlink{proof:refined-witness-dispatch}{piecewise witness theorem}.
+
+The Fermat subgroup and its index used internally in this theorem are
+
+\[
+\mathcal F(n)=\{u\in(\mathbb Z/n\mathbb Z)^\times:u^{n-1}=1\},\qquad
+h_F(n)=[(\mathbb Z/n\mathbb Z)^\times:\mathcal F(n)]
+=\frac{\varphi(n)}{|\mathcal F(n)|}
+\]
+
+The subgroup \(\mathcal F(n)\) contains the unit images of all strong Miller--Rabin passing bases. The published large-input proof combines the cases \(h_F(n)\le10^{16}\) and \(h_F(n)>10^{16}\). The final theorem \lean|refined_piecewise_witness| incorporates both cases without additional assumptions on either the subgroup index or the residual bound. \cite{R24}

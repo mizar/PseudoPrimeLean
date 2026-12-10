@@ -1,0 +1,195 @@
+\paragraph{K137 just above \(L=663\)}\hypertarget{proof:gaussian-k137-first}{}
+K137 and K197 share the principal kernel:
+\lean|gaussianKernel137| equals \lean|quarterKernel656|. With
+\(a=11/10\) and \(b=21/8\), the Mellin kernel is
+\[
+ K(s)=\frac{a^5e^{bs}}{(s+a)^6}.
+\]
+Its inverse transform is \(v^5e^{-v}/5!\) at
+\(v=a(b-\log u)\) for \(0<u\le e^b\), and zero for \(u>e^b\).
+For a prime power \(m\), evaluate the transform at \(u=m/X\)
+and multiply by \(\Lambda(m)/\sqrt m\) to obtain the
+principal weight. The auxiliary shifts are specified by the
+\hyperlink{proof:kernel656-seven-frequency}{seven quarter-square frequencies}
+and the \hyperlink{proof:gaussian-k197-shift}{six K197 frequencies}.
+
+On \(663\le L\le1327/2\), set
+\(y=(250074514713/250000000000)L/2\) and \(X=y^2\).
+The theorem \lean|uniform_witness_of_pair_false| uses the
+fact that all three \hyperref[proof:uniform-pair-characters]{pair characters}
+are one on the primes through \(X\) if those primes all pass.
+The theorem \lean|gaussian_first_cell_abel_false| uses the
+weight \(W_X=\mathrm{quarterWeight656}(X)\) and the prime-power
+recovery of Section~\ref{proof:bridge663} at this cutoff.
+
+The boundary bound \lean|gaussian_first_boundary_le| gives
+\(-4(\psi(X)-X)W_X(X)\le0.007\), and
+\lean|gaussian_first_integral_le| gives
+\[
+ -4\int_X^{Xe^{21/8}}(\psi(t)-t)W_X'(t)\,dt\le0.053.
+\]
+Together the principal-side losses are at most \(0.060\).
+\hypertarget{proof:gaussian-k137-first-boundary}{}
+The boundary proof squares the radius endpoints in rational
+arithmetic to get \(109957\le X\le110124\), then uses the
+\hyperlink{proof:psi-gaussian-first}{signed lower bound}
+\(\psi(X)-X\ge-6\) from \lean|psi_gaussian_first|.
+The \hyperlink{proof:bridge663-boundary-transfer}{same boundary lemma as for the quarter-square bound}
+with \(y\ge663/2\) yields the loss
+\(4\cdot6\cdot0.09319732/(663/2)<0.007\).
+The integral bound follows from the
+\hyperlink{proof:gaussian-k137-first-abel}{signed Abel integral under RH}.
+The theorem \lean|gaussian_k137_first_abel_impossible| compares
+these bounds with the character-side estimate and rules out all
+tested primes passing. By \lean|gaussianCutoff_k137_first|, the
+resulting witness lies at most \(F(L)\).
+
+\hypertarget{proof:gaussian-k137-first-abel}{}
+Set \(E(X)=S_1(X)-X+\log(2\pi)\log X\), where \(S_1\) is the
+\hyperlink{proof:even-gap-weighted-sum-identities}{logarithmically weighted Mangoldt sum}.
+Under RH, \lean|gaussian_log_error_of_credit| adds the real part
+plus the absolute value of each selected zero contribution back
+to a lower bound formed using all absolute values.
+The \hyperlink{proof:zero-count-100}{certified low zero ordinates}
+give improvements at least \(2.55,1.025,0.5,0.425\) from the
+first, second, third and fifth positive zeros respectively.
+The theorem \lean|gaussian_log_error_low_zero_credit| applies the
+same estimates to conjugates, so \lean|gaussian_first_cutoff_lower|
+gives \(E(y^2)\ge2\cdot4.5-y/20-21/20\ge-9\).
+
+Put \(T=Xe^{21/8}\) and \(P(t)=tW_X'(t)\). By integration by
+parts, \lean|gaussian_smoothed_tail_eq| expresses the loss as
+\[
+4\left(\int_X^T E(t)P'(t)\,dt+P(X)E(X)-\log(2\pi)W_X(X)\right).
+\]
+By \lean|cutoff_log_deriv| we have
+\(-P(X)=(137/105)W_X(X)\ge0\), so \(E(X)\ge-C\) implies
+\(P(X)E(X)\le-CP(X)\). In the integral,
+the \hyperlink{proof:kernel656-trivial-density}{second derivative bound for the same kernel}
+gives \(P'(t)\ge0\), permitting \(E(t)\le\sqrt t/20+21/20\).
+Since \(P(T)=0\), \lean|tail_density_mass| gives
+\(\int_X^TP'(t)\,dt=-P(X)\).
+Two integrations by parts and \(W_X(T)=P(T)=0\) give
+\lean|tail_sqrt_moment_eq|,
+\[
+\int_X^T\sqrt t\,P'(t)\,dt
+=y\left(-P(X)+\frac{W_X(X)}2\right)
+ +\frac14\int_X^T\frac{W_X(t)}{\sqrt t}\,dt .
+\]
+The boundary weight satisfies \(yW_X(X)\le0.09319732\).
+The remaining integral is at most \(0.089\) by \(\sqrt t\ge y\)
+and the \hyperlink{proof:gaussian-k137-tail-mass}{kernel tail mass bound}.
+The lemma \lean|gaussian_tail_sqrt_moment_le| bounds the displayed
+right side by \((137/105+1/2)0.09319732+0.089/4<0.191\).
+The square-root term therefore contributes \(4\cdot0.191/20=191/5000\).
+The theorem \lean|gaussian_k137_tail_of_cutoff| combines integral
+and boundary contributions into
+\[
+\frac{191}{5000}
+ +4\left(\frac{21}{20}+C\right)\frac{137}{105}\frac{0.09319732}{y}.
+\]
+Substituting \(C=9\) and \(y\ge663/2\) gives at most \(0.053\)
+in \lean|gaussian_first_tail_of_cutoff|. The
+\hyperlink{proof:gaussian-k137-first}{first comparison}
+combines this with the boundary term.
+
+\hypertarget{proof:gaussian-k137-tail-mass}{}
+Let \(K\) be the principal kernel and put \(w(u)=\Re\widehat K(u)\).
+Changing variables by \(t=Xu\) gives
+\(\int_X^T W_X(t)\,dt=y\int_1^{e^{21/8}}w(u)u^{-1/2}\,du\).
+By support, \lean|tail_mass_split| gives the upper tail mass as
+\(\Re K(1/2)-\int_0^1w(u)u^{-1/2}\,du\).
+The proof \lean|quarter_tail_mass_upper_663| inserts the
+\hyperlink{proof:rational-pole-mass}{full and cutoff integrals}
+and uses a rational upper bound for \(e^{21/16}\) and lower bound
+for \(e^{-231/80}\) to obtain \(0.089\).
+
+Use \lean|k137_later_witness| for both
+\([1327/2,664]\) and \([664,2657/4]\).
+\hypertarget{proof:gaussian-k137-later-boundary}{}
+Take \(y=sL/2\) and \(X=y^2\).
+The lemma \lean|k137_scaled_square_mem| squares the endpoints
+with \(s>0\) and certifies membership in the following intervals:
+\[
+\begin{array}{c|c|c|c}
+L & s & \text{Certified }X & \text{Lower bound for }\psi(X)-X \\ \hline
+{}[1327/2,664]&1000328278743/10^{12}&[110130,110297]&-62\\
+{}[664,2657/4]&125044806547/125000000000&[110303,110387]&-65
+\end{array}
+\]
+The theorems \lean|psi_gaussian_k137_second| and
+\lean|psi_gaussian_k137_third| give the signed bounds by the
+\hyperlink{proof:psi-quarter-bridge}{transfer of integer checks to real intervals}.
+The \hyperlink{proof:bridge663-boundary-transfer}{boundary estimate}
+with \(y\ge663/2\) gives losses \(0.070\) and \(0.074\) in
+\lean|gaussian_second_boundary_le| and \lean|gaussian_third_boundary_le|.
+The shared comparison uses \(0.074\).
+
+In \lean|k137_later_pair_false| the three log conductors sum to
+\(2L=4y/s\). Pass this sum and the support condition of the
+\hyperlink{proof:bridge663-power-transfer}{previous prime-power set}
+\lean|fixedPowers663| to \lean|quarter_scaled_comparison_upper|.
+The lemma \lean|k137_later_power_data| reuses this set on
+\(663/2\le y\le1329/4<337\) to obtain common recovery \(0.137116529\).
+On the principal side, \lean|k137_principal_lower| combines
+the sixth-order-pole principal and gamma terms with boundary
+loss \(0.074\). The reflected term and the
+\hyperlink{proof:gaussian-k137-later-linear}{linear comparison including the conductors}
+then contradict passing. The theorem \lean|gaussian_k137_witness|
+joins the three intervals for the
+\hyperlink{proof:gaussian-low-prefix}{range through 8000}.
+
+\hypertarget{proof:gaussian-k137-later-linear}{}
+Put \(H=\mathrm{quarterAuxHalfCoeff663}\) and
+\(M=\mathrm{quarterAuxMix663}(\mathrm{quarterConductorProfile663})\).
+The lemma \lean|k137_linear_lower| estimates the gap between
+the principal linear term and the three-character conductor terms:
+\[
+(0.71780481-H)y-(3/4+M)L/2.
+\]
+The \hyperlink{proof:bridge663-conductor-transfer}{rational auxiliary-shift bounds}
+are \(-H-M>0.0002205111\) and \(H\le-0.006702\).
+Substituting \(y=sL/2\) writes the gap as
+\[
+\bigl((0.71780481-H)(s-1)+0.71780481-3/4-H-M\bigr)L/2.
+\]
+Because \(s\ge1\) and \(L\ge0\), the gap is at least
+\[
+\bigl((0.71780481+0.006702)(s-1)
+ +0.71780481-3/4+0.0002205111\bigr)L/2.
+\]
+The coefficient in parentheses is negative at both scales.
+Evaluating at right endpoints \(664\) and \(2657/4\) gives
+the common rational lower bound \(-10.537\).
+
+\paragraph{Final comparison for the two later intervals}
+\hypertarget{proof:gaussian-k137-later-contradiction}{}
+The lemma \lean|gaussian_k137_shift_lower| bounds the sum of the
+\hyperlink{proof:bridge663-conductor-transfer}{auxiliary conductor term and residue at the negative half-point}
+by at least \(-2.507+0.055=-2.452\).
+The lemma \lean|gaussian_k137_deficit_prefix| uses
+\hyperlink{proof:bridge663-euler}{vanishing of the common Euler coefficients},
+and \lean|gaussian_k137_reflect_lower| bounds auxiliary reflection
+by at least \(-0.003326\).
+The zero loss is at most \(0.000009\) by \lean|quarter_shift_xi_cap_663|.
+The main reflected difference is at most \(0.000242\) by
+\lean|gaussian_k137_main_reflect|. The principal reflected sum
+is nonnegative.
+
+Insert these bounds, the
+\hyperlink{proof:gaussian-k137-later-linear}{linear lower bound},
+and the \hyperlink{proof:gaussian-k137-later-boundary}{boundary estimate}
+into \lean|k137_later_pair_false|. Passing would make the
+following gap nonpositive:
+\[
+\begin{aligned}
+ &-10.537+0.07155-0.026012-0.074-0.001
+ +0.137116529+14.54795483\\
+ &\qquad -2.452-0.003326-0.000009-0.000242-1.654812
+ =0.008220359>0.
+\end{aligned}
+\]
+The final \(1.654812\) bounds the principal-kernel conductor
+term, by dividing the bound at radius \(y\) by \(s\ge1\).
+The theorem \lean|k137_later_witness| uses the contradiction
+to obtain a rejecting prime.

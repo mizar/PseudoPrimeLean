@@ -1,0 +1,7 @@
+theorem prime_millerRabin_log_nine_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
+    (ho : Odd n) :
+    (∀ p : ℕ,
+        p.Prime → (p : ℝ) ≤ (2 * ((Real.logb 9 n) ^ 2)) → IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
+  have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
+  exact PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_log_nine_criterion hGRH hn ho

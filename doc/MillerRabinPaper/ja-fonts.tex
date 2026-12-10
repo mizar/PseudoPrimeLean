@@ -1,0 +1,19 @@
+\usepackage{luatexja-fontspec}
+\IfFontExistsTF{NotoSerifCJK-Regular.ttc}{%
+  \setmainjfont[FontIndex=0,BoldFont=NotoSerifCJK-Bold.ttc]{NotoSerifCJK-Regular.ttc}
+  \setsansjfont[FontIndex=0,BoldFont=NotoSansCJK-Bold.ttc]{NotoSansCJK-Regular.ttc}
+}{%
+  \IfFontExistsTF{NotoSansCJKjp-VF.ttf}{%
+    \setmainjfont[Renderer=HarfBuzz,UprightFeatures={Weight=500},BoldFont=*,BoldFeatures={Weight=700}]{NotoSansCJKjp-VF.ttf}
+    \setsansjfont[Renderer=HarfBuzz,UprightFeatures={Weight=500},BoldFont=*,BoldFeatures={Weight=600}]{NotoSansCJKjp-VF.ttf}
+  }{%
+    \setmainjfont{HaranoAjiMincho-Regular}
+    \setsansjfont{HaranoAjiGothic-Medium}
+  }
+}
+\IfFontExistsTF{NotoSerifCJKjp-VF.ttf}{%
+  \setmainjfont[Renderer=HarfBuzz,UprightFeatures={Weight=500},BoldFont=*,BoldFeatures={Weight=700}]{NotoSerifCJKjp-VF.ttf}
+}{}
+\IfFontExistsTF{NotoSansMonoCJKjp-VF.ttf}{%
+  \setmonojfont[Renderer=HarfBuzz,UprightFeatures={Weight=500},BoldFont=*,BoldFeatures={Weight=700}]{NotoSansMonoCJKjp-VF.ttf}
+}{}

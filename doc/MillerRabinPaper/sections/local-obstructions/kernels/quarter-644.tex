@@ -1,0 +1,158 @@
+\subsubsection{6位極核（極 −107/100、シフト 2687/1000）}\label{proof:kernel644}
+
+Lean では \lean|quarterKernel644| として定義する。
+\QuarterKernelOverview{107/100}{2687/1000}{632\le L\le644}{既知の初期部分とカットオフ外の素数冪の寄与を同じ比較に入れる。}
+
+主核の正規化と非負の重みは第~\ref{proof:rational-pole-common}節の共通式による。 主指標側の係数は\hyperlink{proof:rational-pole-mass}{打切り積分と全積分の差}から得る。
+
+\paragraph{632から644}\hypertarget{proof:quarter-644}{}
+三指標の偶性と\hyperlink{proof:uniform-pair-conductor}{原始導手の確定}は第~\ref{proof:uniform-pair-characters}節による。\lean|triangle_pair_mass_upper_644| の加重和の計算では、第~\ref{proof:kernel-triangular-window}節の三角核と同様に、\hyperlink{proof:uniform-triangle-indicator}{同符号の指示関数の恒等式}を有限集合に適用する。
+\lean|uniform_witness_644| の解析比較 \lean|quarter_contradiction_of_gain_644| には、99000以下の素数冪上で三指標の和が3になることを渡す。これは \(99000\le316^2\le X\) と指標の完全乗法性があるためである。比較にはこの既知の初期部分に加え、カットオフより上の素数冪から得る回収量も入る。後者を回収できる理由は、最終区間の\hyperlink{proof:bridge663-characters}{三指標側の加重和の不等式}に示す。
+
+
+\paragraph{同符号の素数を使う零点質量の上界}\hypertarget{proof:kernel644-mass}{}
+\(316\le r\le322\)、\(X=r^2\) とする。\lean|triangle_pair_mass_upper_644| は、第~\ref{proof:kernel-triangular-window}節と同じく \(X<\ell\le Xe^5\) の同符号の素数を集合 \(T\) に集める。各素因子が \(r^4\) を超えるので、\lean|triangle_window_gcd_of_large| と\hyperlink{proof:uniform-triangle-indicator}{同符号の指示関数}から \(T\) 上で三指標の実部の和が3となる。\lean|triangle_common_prime_mass_322| は \(T\) 上の三角核付きの和を \(73r/50\) 以上に抑える。素数では \lean|ArithmeticFunction.vonMangoldt_apply_prime| により \(\Lambda(\ell)=\log\ell\) である。
+
+\lean|quarter_wide_mass_upper_644| は、この有限集合を \lean|quarter_even_extra_mass_644| に渡して、\(X\) 以下の既知の寄与に \(T\) の寄与を加える。\hyperlink{proof:kernel644-euler-credit}{控除の認証} \lean|quarter_wide_euler_credit_644| は三角形の重みを、極 \(-107/100\) に対応するEuler重みへ移し、控除量 \(0.0113\) を保証する。これを\hyperlink{proof:kernel644-gain-comparison}{次の矛盾の比較}の零点質量上界に使う。
+
+\paragraph{三角核からの控除 \(0.0113\) の認証}\hypertarget{proof:kernel644-euler-credit}{}
+\(v=2\log r\)、\(x=\log\ell-v\)、\(P=\mathrm{quarterWidePoly644}\) とする。\lean|quarter_wide_transfer_644| は \(0\le v\le231/20\)、\(0\le x\le5\) で
+\[
+ 0.0584\,P(v)\min(2x/5,2(5-x)/5)
+ \le e^{-(107/100)x}P(v+x)
+\]
+を示す。\lean|quarter_wide_poly_lower_644| で多項式の増加分を残し、\lean|quarter_wide_ratio_left_644| と \lean|quarter_wide_ratio_right_644| で三角形の左右を評価する。この項別比較を足し、三角核付きの和の下界 \(73r/50\) を代入すると、Euler和の4倍は
+\[
+ 4(0.0584)(73/50)P(2\log r)\,r^{-57/50}
+\]
+以上となる。\lean|quarter_wide_euler_credit_644| は左端から \(2\log r\ge11.5114\)、右端から \(r^{-57/50}\ge1383/10^6\) を取る。対数と負の冪の有理数認証を使い、積が \(0.0113\) 以上であることを確かめる。この値を\hyperlink{proof:kernel644-mass}{零点質量の上界}から差し引く。
+
+\paragraph{半径316から322までの比較に入る評価}\hypertarget{proof:kernel644-gain-comparison}{}
+\(r=L/2\)、\(X=r^2\) とする。\lean|quarter_contradiction_of_gain_644| は、三指標の\hyperlink{proof:kernel644-mass}{零点質量の和 \(M\)} に対する
+\[
+  M\le \frac34r-11.7421197+4\,\mathrm{positiveTail644}(X)-0.0113
+\]
+を使う。最後の控除を左辺に移し、\(M+0.0113\) を \lean|quarter_comparison_644| の質量入力に渡す。前進側には第~\ref{proof:completed-mellin-contour}節の明示公式を使う \lean|quarter_three_forward_upper_644|、残差には \lean|quarter_main_remainders_644| を用いる。
+
+算術側では、\hyperlink{proof:kernel570-arithmetic632}{通過した素数底から素数冪を回収する方法}を \lean|quarter_fixed_power_credit_644| で適用する。回収量と主指標側の境界項を合わせる際、Leanは半径 \(320,1287/4,1609/5\) で区切る。右の三つの区間で使う回収量の下界は順に \(0.14274902,0.14524702,0.14326402\) である。これらと \lean|quarter_boundary_gain_644| を組み合わせ、\lean|quarter_comparison_644| に必要な下界 \(0.783042,0.809968,0.823698,0.816491\) を各区間で得る。最後に前進側・残差・素数冪の評価を合わせ、\hyperlink{proof:quarter-644}{対数632から644までの証人定理}へ矛盾を渡す。
+
+
+\paragraph{初期部分を残した反射項の上界}\hypertarget{proof:kernel644-reflected}{}
+\(\tau(m)\) を三指標の実部の和とし、\(z=2687/1000+2\log r\) とする。\lean|quarter_reflected_upper_644| は反射項を \(-D(r)\sum_m\tau(m)\Lambda(m)w_z(m)\) と書く。ここで \(D(r)>0\)、\(w_z\) は \lean|quarterReflectedWeight| である。一般の項では \(\tau(m)\ge-1\) を使うが、\(m\le99000\) で \(\Lambda(m)\ne0\) なら \(\tau(m)=3\) である。\lean|signed_prefix_bound| はこの差を残し、\(m\le2701\) では初期和の下界を、\(2701<m\le99000\) では一般上界からの控除を使う。後者の\hyperlink{proof:kernel644-reflected-credit}{有限区間の下界}から、正規化後に少なくとも \(0.0013281\) を差し引ける。
+
+\lean|reflected_weight_tail_644| と \lean|reflected_prefix_lower_644| は、五次の重みを展開して得る六つの対数冪の和を評価する。\lean|reflected_coeff_upper_644| はその上下界を符号付きで合わせる。\hyperlink{proof:kernel644-reflected-monotone}{反射包絡の単調性}により右端 \(u\) の値を使う。\lean|quarter_reflected_endpoint_644| が与える上界は \(\mathrm{reflectedEnvelope644}(u)-0.0013281\) である。\(u=320,1287/4,1609/5,322\) における包絡の上界は順に \(-0.01361249,-0.013498,-0.0134948,-0.0134818\) であり、次の\hyperlink{proof:kernel644-comparison-row}{四区間の比較}に入る。
+
+\paragraph{確定した初期部分による控除}\hypertarget{proof:kernel644-reflected-credit}{}
+\(w_z=\mathrm{quarterReflectedWeight}(z,\cdot)\) とする。一般の上界では \(-\tau(m)\le1\) とするが、\(2701<m\le99000\) の素数冪では \(-\tau(m)=-3\) である。この差により、\lean|quarterRecovery644| が表す
+\[
+ 4D(r)\sum_{2701<m\le99000}\Lambda(m)w_z(m)
+\]
+を差し引ける。\lean|recovery_sum_322| は、\lean|quarter_recovery_moments_644| によって \(r=322\) での和を五次の\hyperlink{proof:kernel570-euler-moments}{対数冪積分}と境界項から下から抑え、\(117190\) 以上であることを有理数で確かめる。
+
+\lean|quarter_recovery_of_sum_644| は正規化した重みを右端の値で下から抑える。\lean|quarter_recovery_lower_644| は指数因子の下界 \(5641106227/10^{11}\) と \(322^{-107/50}\) の下界 \(4297228373/10^{15}\) を使い、
+\[
+ 4\frac{(107/100)^5}{120}
+ \frac{5641106227}{10^{11}}
+ \frac{4297228373}{10^{15}}\cdot117190
+ \ge0.0013281
+\]
+を得る。これが半径全域で\hyperlink{proof:kernel644-reflected}{反射項から差し引く量}となる。
+
+\paragraph{反射包絡の単調性}\hypertarget{proof:kernel644-reflected-monotone}{}
+\(z=2687/1000+2\log r\)、\(a=107/100\) とする。\lean|reflectedEnvelope644| は、各 \(j=0,\ldots,5\) について \(r^{-2a}z^{5-j}\) に二項係数と有理係数 \lean|reflectedCoeff644| を掛けた和を、正の定数で正規化したものである。\(k=5-j\) とおくと
+\[
+ \frac{d}{dr}\left(r^{-2a}z^k\right)
+ = r^{-2a-1}z^k\left(-2a+\frac{2k}{z}\right).
+\]
+\(316\le r\le322\) では \(z>14\) であり、\(0\le k\le5\) だから括弧内は負である。\lean|radius_factor_antitone| がこの因子を非増加とし、\lean|reflected_coeff_neg_644| により六つの有理係数はいずれも負である。よって係数を掛けた各項は非減少となり、\lean|reflected_envelope_mono_644| がその有限和の単調性を得る。これを\hyperlink{proof:kernel644-reflected}{符号付き反射項の上界}に適用する。
+
+\paragraph{主指標側の差と符号付き境界}\hypertarget{proof:kernel644-principal-rows}{}
+調整済みの主指標側の差 \lean|quarterAdjustedGap644| は、\lean|quarterPrincipalGap644| に \(3\log(2\pi)W_X(1)\) を加えた量である。ここで \(X=r^2\)、\(W_X\) は \lean|quarterWeight644| とする。\lean|quarter_principal_weight_rows_644| は \(0.71798235r\) と主指標側の境界項の和から、四区間でそれぞれ \(0.008049,0.004668,0.003481,0.003467\) を引いた下界を与える。
+
+境界項には \lean|quarter_psi_signed_rows_644| の下界 \(\psi(X)-X\ge m\) を入れる。\lean|quarter_cutoff_weight_644| により \(W_X(X)=w(1)/r\) であり、\lean|quarter_unit_weight_644| は \(0\le w(1)\le0.09235072\) を与える。\(m+1.837\le0\) の枝では、負の下界を掛けるために重みの上界を使う。区間左端を \(a\) として \(r\ge a>0\) を使い、\lean|boundary_lower| は調整済みの境界項を
+\[
+ 4\cdot0.09235072\,(m+1.837)/a-0.001308
+\]
+以上とする。\lean|quarter_principal_lower_rows_644| はこれを先の下界に加え、\(0.71798235r-P\) の \(P\) を順に \(0.049387,0.027844,0.040189,0.027439\) と取る。これを次の\hyperlink{proof:kernel644-comparison-row}{矛盾の式}に代入する。
+
+\paragraph{補完側のEuler尾部の導関数}\hypertarget{proof:kernel644-euler-tail-slope}{}
+\lean|positiveTail644| は、\hyperlink{proof:kernel570-positive-tail}{極 \(-51/50\) の場合}と同じく、主積分、下端項、\(10^6\) の前後での誤差積分の上界を足した量である。下端項を符号付きで保つ \lean|signedTail644| では \(-(\psi(X)-X)\mathrm{eulerDensity644}(X)\) となる。質量評価では、\hyperlink{proof:psi-local-four-fifths}{有限Chebyshev評価}を使ってこれを \((4/5)\sqrt X\,\mathrm{eulerDensity644}(X)\) で上から抑える。
+
+\lean|euler644_tail_slope| は、主積分を \(d=57/100\)、低域の誤差積分を \(d=107/100\) の対数冪積分 \(J_{d,k}(r^2)\) で表す。\lean|euler644_boundary_moments| は下端項も \(d=107/100\) の積分の線形結合に直す。いずれも係数は非負であり、高域誤差は切替点 \(10^6\) で固定する。\hyperlink{proof:kernel570-euler-moments}{対数冪積分の式}から
+\[
+ r\frac{d}{dr}J_{d,k}(r^2)
+   =-2r^{-2d}(2\log r)^k
+   \ge -2d\,J_{d,k}(r^2)
+\]
+となる。最後は \(\log r\ge0\) と漸化式の非負の項による。\lean|section99_moment_slope| がこの不等式と導関数の非正性を与える。\(2d\le2.14\) なので、項を足すと\hyperlink{proof:kernel644-euler-rows}{一次上界}に必要な尾部の傾きが得られる。
+
+\paragraph{導手項とEuler尾部の一次上界}\hypertarget{proof:kernel644-euler-rows}{}
+\(H(r)=\mathrm{quarterConductor644}(r)+4\,\mathrm{positiveTail644}(r^2)\) とする。\lean|quarter_conductor_profile_644| は核の逆変換を \(r^{-2}\) で評価して \(4r\) を掛け、導手項を正の定数と \(r^{-57/50}z^5\) の積に直す。ここで \(z=2687/1000+2\log r\) である。\lean|quarter_conductor_644_deriv| の導関数には \(10-(57/50)z\) が現れ、\(r\ge316\) では負である。\lean|quarter_conductor_644_slope| と\hyperlink{proof:kernel644-euler-tail-slope}{尾部の傾き} \lean|euler644_tail_slope| を合わせると \(H'(r)\le0\)、\(rH'(r)\ge-2.14H(r)\) となる。
+
+\hyperlink{proof:kernel570-envelope600}{端点からの一次上界}と同様に、\lean|quarter_euler_row_644| は区間 \([a,b]\) の\hyperlink{proof:kernel644-euler-certificate}{端点上界の認証}で得た \(M,U\) から \(H(r)\le U+(2.14M/a)(b-r)\) を得る。四区間では \(a\ge316\)、左端の上界 \(M\le2.463779\) であるから、\(2.14M/a<0.03138163\) が成り立つ。\lean|quarter_euler_loss_644| はこれを使い
+\[
+ 0.03138163r+H(r)\le0.03138163b+U
+\]
+を得る。\lean|quarter_euler_rows_644| が各区間にこの式を適用し、次の\hyperlink{proof:kernel644-comparison-row}{最終比較}に上界を渡す。
+
+\paragraph{導手項と尾部の端点上界の認証}\hypertarget{proof:kernel644-euler-certificate}{}
+半径の端点を \(u\)、切断値を \(X=u^2\) とする。Lean は \hyperlink{proof:rational-log-certificate}{\lean|Analysis.rationalLogIntervalCheck_sound|} で \(\log X\) の上界を、\hyperlink{proof:rational-power-certificate}{\lean|rationalPowerIntervalCheck_sound|} で \(X^{-57/100}\) と \(X^{-107/100}\) の上界を得る。表の \(a,b,c\) は、それぞれの上界 \(z=a/10^{10}\)、\(m=b/10^{14}\)、\(e=c/10^{15}\) の分子である。対数の認証は全行で尺度 \(j=17\)、展開次数 \(22\)、下端 \(11\) を使う。負の冪の認証では \(m^{100}X^{57}\ge1\)、\(e^{100}X^{107}\ge1\) を確認する。\cite{R18}
+\[
+\begin{array}{r|rrr|r}
+ u&a&b&c&U\\\hline
+316 & 115114844473 & 141369826767 & 4473728697 & 2.463779\\
+320 & 115366420117 & 139357075794 & 4354908620 & 2.448593\\
+1287/4 & 115475497131 & 138493326451 & 4304376892 & 2.442030\\
+1609/5 & 115478604893 & 138468795582 & 4302945793 & 2.441843\\
+322 & 115491031112 & 138370753618 & 4297228375 & 2.441096\\
+\end{array}
+\]
+
+\(P_{q,0}(z)=1/q\)、\(P_{q,k}(z)=(z^k+kP_{q,k-1}(z))/q\) とする。これは \hyperref[proof:log-power-tail-integral]{\lean|Analysis.logPowerTailPoly|} の漸化式である。係数列を
+\[
+ A=(3/8,321/800,11449/80000),\qquad
+ B=(3/20,27499/100000,1797493/10000000)
+\]
+とおく。\lean|conductor_at_square| と \lean|tail_box| が、\hyperlink{proof:kernel644-euler-tail-slope}{尾部の対数モーメント}の式を使い、導手項と尾部をそれぞれ次で抑える。
+\[
+\begin{aligned}
+ C&=\frac{4(107/100)^5}{120}\frac{56411062281}{10^{12}}
+        m(2687/1000+z)^5,\\
+ T&=m\sum_{k=0}^2 A_k P_{57/100,k}(z)
+     +\frac45 e\sum_{k=0}^2 A_k z^k
+     +e\sum_{k=0}^2 B_k P_{107/100,k}(z)
+     +\frac{179}{10^6}.
+\end{aligned}
+\]
+最後の加数は \lean|euler_high_error_644| の上界である。\lean|quarter_euler_644_320| などの端点定理は、各行で \(C+4T\le U\) を有理数の比較で確かめる。これにより \(H(u)\le U\) が従い、\hyperlink{proof:kernel644-euler-rows}{四区間の一次上界}に渡せる。
+
+\paragraph{四区間に共通する矛盾の式}\hypertarget{proof:kernel644-comparison-row}{}
+\(A\) を算術側で確保した下界、\(F\) を符号付き反射項、\(M'\) を控除を左辺へ移した質量とする。全通過の下で \lean|quarter_comparison_644| に渡す不等式は
+\[
+ \mathrm{quarterAdjustedGap644}(r)+0.00063602r+A
+ \le M'+\mathrm{quarterConductor644}(r)+F
+\]
+である。\hyperlink{proof:kernel644-principal-rows}{主指標側の評価} \lean|quarter_principal_lower_rows_644| は調整済みの主指標側の差を \(0.71798235r-P\) より大きく抑える。半径の右端を \(u\) とし、\hyperlink{proof:kernel644-euler-rows}{導手と尾部の上界} \lean|quarter_euler_rows_644| を \(0.03138163u+E\) と書く。これは導手項と補完側尾部の和に \(0.03138163r\) を加えた量の上界である。\hyperlink{proof:kernel644-reflected}{反射項の端点評価} \lean|quarter_reflected_endpoint_644| は \(F\le S-0.0013281\) を与える。ここで \(S\) は右端 \(u\) での反射側の上界である。
+
+質量の上界とこれらを代入すると、\(0.75-0.71798235-0.00063602=0.03138163\) により、\lean|comparison_row| は
+\[
+ A<0.03138163u+E+P-11.7421197+S-0.0013281
+\]
+を得る。右辺を \(U\)、対応する\hyperlink{proof:kernel644-gain-comparison}{算術側の下界}を \(A_0\) とする。\lean|quarter_euler_rows_644| の \(E\) と、前掲の \(P,S\) を有理数として代入すると、次の差を得る。
+\[
+ \begin{array}{c|r|r|r}
+ u&E&U&A_0-U\\ \hline
+ 320&2.448593&0.7830413100&0.0000006900\\
+ 1287/4&2.442030&0.8099676525&0.0000003475\\
+ 1609/5&2.441843&0.8236979340&0.0000000660\\
+ 322&2.441096&0.8164902600&0.0000007400
+ \end{array}
+\]
+全行で \(U<A_0\) なので、全通過から得る \(A<U\) と \(A_0\le A\) は両立しない。最も差が小さいのは右端 \(1609/5\) の行である。
+
+\paragraph{矛盾から素数証人へ}\hypertarget{proof:kernel644-witness}{}
+\(n=pqt\) を一様 Korselt 三素数積とし、\(p<q<t\)、\(r=L/2\)、\(X=r^2\) とする。\lean|uniform_witness_of_gain_644| は \(X\) 以下の全素数底が通過すると仮定する。\lean|uniform_wideWindow_lt_prime| で \(r^4<p\) を得て、\hyperlink{proof:kernel644-mass}{三角核を使う質量評価}の窓に必要な素因子の下界をそろえる。法 \(pq,pt,qt\) の対指標は第~\ref{proof:uniform-pair-characters}節の構成を使う。三導手の対数の和は \(2\log(pqt)=4r\) であり、全通過と \lean|pair_character_nat_eq_one| から \(X\) 以下の素数で三指標の値が1になる。
+
+\lean|pair_impossible_gain_644| は、\lean|character_eq_one_of_ambient_mangoldt| を使い、指標値1を \(99000\) 以下の素数冪に移す。\(\Lambda(m)\ne0\) なら \(m=\ell^k\) であり、\(\ell\le m\le99000\le316^2\le X\) と指標の完全乗法性から \(\chi(m)=\chi(\ell)^k=1\) である。これで初期部分の指標の和が3となる。一般の整数で和が \([-1,3]\) に入ることは、\hyperlink{proof:uniform-triangle-indicator}{対指標の符号関係}と各指標の絶対値が1以下であることから従う。
+
+\lean|uniform_witness_644| は、\(320<r\) の三分岐で \lean|fixed_power_gain_320_644|、\lean|fixed_power_gain_32175_644|、\lean|fixed_power_gain_3218_644| を使って\hyperlink{proof:kernel644-gain-comparison}{残る素数冪の下界}を供給する。\(r\le320\) の分岐ではこの追加仮定を要しない。これらを合わせた\hyperlink{proof:kernel644-comparison-row}{四区間の比較}で全通過に矛盾し、\(X\) 以下に棄却素数底が存在する。第~\ref{proof:main-10}節の区間接続は、この定理を \(632<L\le644\) の枝で用いる。

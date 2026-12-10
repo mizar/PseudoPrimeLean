@@ -1,0 +1,114 @@
+\subsubsection{Mellin transform of the rational-pole kernels}
+\label{proof:rational-pole-common}
+
+We give common formulas for the normalization, the inverse transform
+weight, and its cutoff. They apply to the four principal kernels used
+for uniform Korselt triples.
+
+Let the pole be at \(-\alpha\) and the exponential shift be \(\beta\).
+The Lean parameters \((a,c)\) correspond to \(\alpha=(2a)^{-1}\)
+and \(\beta=2c\). For a positive integer \(m\) and \(\alpha>0\), put
+\[
+K(s)=\frac{\alpha^{2m-1}e^{\beta s}}{(s+\alpha)^{2m}},\qquad
+\Phi(u)=
+\begin{cases}
+\dfrac{[\alpha(\beta-\log u)]^{2m-1}}{(2m-1)!}
+e^{-\alpha(\beta-\log u)},&0<u\le e^\beta,\\
+0,&\text{otherwise}.
+\end{cases}
+\]
+Substituting \(v=\beta-\log u\) gives for \(\Re s>-\alpha\)
+\[
+\int_0^\infty\Phi(u)u^{s-1}\,du
+=\frac{\alpha^{2m-1}e^{\beta s}}{(2m-1)!}
+  \int_0^\infty v^{2m-1}e^{-(s+\alpha)v}\,dv
+=K(s).
+\]
+The final integral is the gamma integral at an integer order.
+In Lean, \lean|inverseMellin_rationalPole_log| uses the shift
+and the inverse transform of the logarithmic power.
+The lemma \lean|inverseMellin_rationalPole| gives the piecewise
+formula, and \lean|rationalPole_transform| connects it to the
+explicit-formula kernel.
+
+We use \(m=3\). Since \(\Phi\ge0\) and \(\Phi(e^\beta)=0\),
+the weight \(W_X(t)=\Phi(t/X)/\sqrt t\) vanishes at \(Xe^\beta\).
+We use it for the
+\hyperlink{proof:bridge663-principal}{principal-character integration by parts}
+and the \hyperlink{proof:bridge663-characters}{prime-power recovery for the three characters}.
+The parameters distinguish the four kernels as follows.
+
+\begin{center}
+\begin{tabular}{lll}
+Kernel proof & \(\alpha\) & \(\beta\) \\
+\hline
+Section~\ref{proof:quarter-early} & \(27/25\) & \(21/8\) \\
+Section~\ref{proof:kernel570} & \(51/50\) & \(14/5\) \\
+Section~\ref{proof:kernel644} & \(107/100\) & \(2687/1000\) \\
+Section~\ref{proof:kernel656} & \(11/10\) & \(21/8\)
+\end{tabular}
+\end{center}
+
+\paragraph{Proof of the inverse transform}
+\hypertarget{proof:rational-pole-inversion}{}
+The Lean proof first takes the logarithmic-power weight \(g_j(u)\)
+equal to \((-\log u)^j\) for \(0<u\le1\) and zero for \(u>1\).
+Substituting \(u=e^{-v}\) gives the Mellin transform
+\(j!/s^{j+1}\) for \(\Re s>0\). For \(j\ge1\) the weight is also
+continuous at \(u=1\), and the transform is integrable on a vertical
+line \(\sigma>0\) by its \(|\sigma+it|^{-j-1}\) decay.
+The lemma \lean|mellinInv_logPowerWeight| passes these facts to
+Mathlib's \lean|mellinInv_mellin_eq|.
+Dividing by the factorial gives \lean|inverseMellin_reciprocal_power|.
+
+Now put \(j=2m-1\). In \lean|inverseMellin_shifted_power| the factor
+\(e^{\beta s}\) replaces the argument by \(ue^{-\beta}\), and the pole
+shift \(s\mapsto s+\alpha\) moves the line to \(\sigma+\alpha>0\).
+Thus the inverse transform is
+\[
+\frac{(ue^{-\beta})^\alpha}{(2m-1)!}\,g_{2m-1}(ue^{-\beta}).
+\]
+Multiplying by \(\alpha^{2m-1}\) recovers \(\Phi\).
+Via \lean|rationalPole_transform| this is used for the
+\hyperlink{proof:rational-pole-mass}{cutoff integral} and the weight
+estimates for the principal kernels.
+
+\paragraph{Cutoff integral and principal-character coefficient}
+\hypertarget{proof:rational-pole-mass}{}
+Take \(m=3\), \(\lambda=\alpha+1/2\), and
+\(I_1=\int_0^1\Phi(u)u^{-1/2}\,du\).
+The full integral is the Mellin transform at \(s=1/2\),
+\(K(1/2)=\alpha^5e^{\beta/2}/\lambda^6\).
+For the cutoff integral the lower endpoint after substituting
+\(v=\beta-\log u\) is \(\beta\). For \(\beta\ge0\),
+\[
+I_1
+=\frac{\alpha^5e^{\beta/2}}{5!}\int_\beta^\infty v^5e^{-\lambda v}\,dv
+=\frac{\alpha^5e^{-\alpha\beta}}{\lambda^6}
+  \sum_{j=0}^5\frac{(\lambda\beta)^j}{j!}.
+\]
+The second equality follows by integration by parts. Exponential
+decay removes the upper boundary term, and summing the lower
+boundary terms down to degree zero gives the finite sum. This is
+\lean|rationalPole_cutoff_moment| and \lean|rationalPole_half_value|.
+
+The principal coefficient is \(\Delta=4I_1-K(1/2)\).
+With \(X=r^2\) and \(U=Xe^\beta\) in the physical variable,
+\[
+4\int_1^X W_X(t)\,dt-\int_1^U W_X(t)\,dt
+=r\Delta-3r\int_0^{1/X}\frac{\Phi(u)}{\sqrt u}\,du.
+\]
+The lower-end correction has coefficient \(4-1=3\) because both
+integrals start at one. In \lean|quarter_integral_difference_656|,
+the omitted integral is nonnegative, so the proof uses the weaker
+lower bound with coefficient four. The
+\hyperlink{proof:bridge663-principal}{principal-character estimate in the final interval}
+bounds the omitted integral separately.
+
+For each kernel the certificate encloses the exponential in the
+finite formula by rational bounds. The lower bounds in
+\lean|quarter_principal_delta_570|, \lean|quarter_principal_delta_644|,
+and \lean|quarter_principal_delta_656| are \(0.717289\),
+\(0.71798235\), and \(0.71780481\), respectively. The proofs
+use the positive exponential series and the remainder estimate
+\lean|exp_le_taylor_add_two_next|.

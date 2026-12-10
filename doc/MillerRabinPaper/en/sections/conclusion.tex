@@ -1,0 +1,49 @@
+\section{Conclusion}\label{ux7d50ux8ad6}
+
+Under GRH, the Gaussian-corrected bound \(F(\log n)\) and the quadratic
+bound \(B_d(\log n)\) bound the least prime witness of every odd composite
+\(n\). They give deterministic primality cutoffs for every odd \(n>1\)
+(Corollaries~\ref{thm:I} and \ref{thm:J}). The quarter-square bound
+\(B_{1/4}(\log n)\) applies to all odd composites with
+\(\log n\le\MRQuarterLimit\) and to nonexceptional inputs over the whole
+range (the \hyperref[thm:mr-main-witness]{main theorem}). The nondecreasing
+pointwise bounds also apply to the cumulative maximum \(Q_{\mathrm{MR}}(N)\)
+(Corollary~\ref{thm:mr-cumulative} and Section~\ref{proof:cumulative-bound}).
+
+For the nonexceptional types, the image of the set of passing bases lies
+in a proper subgroup modulo a small divisor, reducing the witness search
+range. For a uniform Korselt triple, the projection of the passing bases
+onto a single prime factor is surjective. We use the characters attached to
+the three pairs of factors and combine weighted explicit formulas with
+rational comparisons on successive logarithmic intervals.
+
+The improved Abel remainder for K186 raises the finite-interval
+comparison margin by \(49/50\). Its curvature bound is unchanged, so the
+existing interval certificates also prove positivity of the improved
+margin (Section~\ref{sec:k186-sharp-abel}).
+
+The Comparator's global quadratic coefficient
+\(d=\MRQuadraticCoefficient\) follows by joining the library's refined
+spline estimate to the quarter-square bound for small inputs. The
+coefficient \(0.27\) holds through \(L=\MRLowLimit\). Extending it further
+for uniform Korselt triples requires additional analysis
+(Section~\ref{sec:mr-spline-global}). In the current K186 comparison, the
+difference between the lower bound for the leading forward-sum term and
+the upper bound from the pair characters has a negative linear
+coefficient at the cutoff corresponding to \(0.27\)
+(Section~\ref{sec:gaussian-coefficient-barrier}). For a fixed-kernel
+comparison using the worst pointwise signs on the prime side and
+separate absolute bounds on each character's zero sum, the same
+obstruction persists for balanced conductors when the kernel is varied
+(Section~\ref{sec:fixed-kernel-coefficient-barrier}).
+
+An all-range quarter-square estimate still requires a rejecting prime
+base up to the same cutoff for every uniform Korselt triple with
+\(\log n>\MRQuarterLimit\). Appendix~\ref{app:additional-coefficients}
+gives coefficients depending on the number of prime factors and
+additional finite-range estimates. For fixed finite sets of bases, we
+relate the smallest common strong pseudoprime to the cumulative maximum
+and connect AGP-type existence results to a structural size bound and
+product certificates for finite candidate sets
+(Section~\ref{sec:agp-finite-bases} and
+Appendix~\ref{app:agp-product-certificate}).

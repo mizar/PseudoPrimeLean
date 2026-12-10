@@ -1,0 +1,168 @@
+\subsection{Joining the ranges from 663 through seven million}
+\label{sec:gaussian-through-middle}\hypertarget{proof:gaussian-through-middle}{}
+The theorem \lean|uniform_gaussian_through_middle| transfers witnesses
+to the cutoff \(F(L)\) across four ranges.
+\begin{itemize}
+\item On \(663\le L\le8000\), \lean|uniform_gaussian_witness_of_cutoff|
+joins K137 just above 663, the following individual interval estimates,
+and K131 starting at \(9055/4\). The
+\hyperlink{proof:gaussian-low-prefix}{low-range join} transfers each cutoff to \(F(L)\).
+\item On \(8000<L\le42410\), use \lean|uniform_k131_tail_witness| for
+the \hyperlink{proof:gaussian-k131-tail}{later K131 range}.
+Its cutoff includes the branch with coefficient \(9090/33659\)
+and correction \(-8L\exp(-(L/10^6)^2)\). The
+\hyperlink{proof:gaussian-cutoff-k131}{comparison \lean|gaussian_old_cutoff_le|}
+puts this cutoff below \(F(L)\).
+\item On \(42410<L\le400000\), use \lean|middle_k141_direct_witness|;
+on \(400000<L\le7000000\), use \lean|middle_k156_direct_witness|.
+Each gives a \hyperlink{proof:gaussian-k141-k156-residual}{witness from the comparison gap}
+below \(X\) with the common scale \lean|gaussianDirectScale|.
+In both cases \hyperlink{proof:gaussian-cutoff-scales}{\lean|gaussian_direct_cutoff|}
+gives \(X\le F(L)\).
+\end{itemize}
+The theorem \lean|uniform_gaussian_to_k131_cutoff| handles
+\(L\le42410\). Above that, use \lean|uniform_gaussian_witness_middle|
+with upper endpoint \(7\cdot10^6\). It chooses K141 if
+\(L\le400000\) and K156 otherwise. In the K156 branch,
+\lean|uniform_gaussian_witness_from_factors| extracts three distinct
+prime factors from uniformity. Each is odd since it divides the
+odd input. The resulting product is the input to the pair
+characters of Section~\ref{proof:uniform-pair-characters}.
+The lemma \lean|HasRejectingPrime.mono| then transfers the prime
+from \((\rho_{\mathrm{mid}}L)^2\) to \(F(L)\).
+
+The boundaries \(L=42410\), \(L=400000\), and \(L=7\cdot10^6\)
+belong to K131, K141, and K156 respectively.
+The \hyperlink{proof:gaussian-uniform-ranges}{global join}
+moves to K186 once \(L>7\cdot10^6\).
+
+\paragraph{Criterion through \(L=42410\)}
+\hypertarget{proof:gaussian-criterion-to42410}{}
+Under GRH, for odd \(1<n\) with \(\log n\le42410\), passing at
+all primes up to \(F(\log n)\) is equivalent to primality.
+In Lean, \lean|gaussian_criterion_to42410| passes
+\lean|uniform_gaussian_witness_to_k131| to
+\lean|gaussian_criterion_of_uniform_witness|. For composites
+with \(L\le663\) or nonexceptional type, apply the quarter-square
+bound of Section~\ref{proof:main-10}. The remaining uniform
+triples use the \hyperlink{proof:gaussian-low-prefix}{join through 8000}
+and the \hyperlink{proof:gaussian-k131-tail}{later K131 range}.
+The branch \(L>42410\) contradicts the hypothesis.
+The prime direction is the same as in Section~\ref{proof:main-13}.
+
+An additional pinned version gives, under the same GRH and range,
+primality if and only if all prime bases up to
+\(\max\{2,(134933/500000)L^2\}\) pass
+(\lean|criterion_269866_to42410|).
+For odd composites, combining \lean|witness_269866_to42410|
+with the earlier estimate gives
+\[
+q_{\mathrm{MR}}(n)\le\min\{F(L),\max\{2,0.269866L^2\}\},
+\qquad L=\log n\le42410.
+\]
+\cite{AGPMRNext}
+
+The \hyperref[thm:J]{global version} adds K141, K156, and K186
+to the same low range. Its
+\hyperlink{proof:gaussian-uniform-ranges}{global join}
+provides a rejecting prime also in the \(L>42410\) branch
+excluded by the finite hypothesis.
+
+\paragraph{Joining the ranges from 663 through 8000}
+\hypertarget{proof:gaussian-low-prefix}{}
+The theorem \lean|gaussian_k137_witness| uses the boundaries
+\(663,1327/2,664,2657/4\) and applies the
+\hyperlink{proof:gaussian-k137-first}{initial K137 theorem}
+and the \hyperlink{proof:gaussian-k137-later-contradiction}{theorems on the two later intervals}.
+On \(2657/4<L\le9055/4\),
+\lean|uniform_gaussian_witness_of_cutoff| tests successive right
+endpoints and obtains a witness below \(X_i=(s_iL/2)^2\)
+by the \hyperlink{proof:gaussian-k197-later}{individual comparisons}.
+For instance on \(2657/4<L\le2659/4\), the
+\hyperlink{proof:gaussian-k197-first}{first K197 comparison}
+\lean|gaussian_k197_first_witness| uses
+\(s_i=500186760939/500000000000\).
+After the \hyperlink{proof:gaussian-k197-last}{last K197 interval},
+for \(9055/4<L\le8000\) apply the
+\hyperlink{proof:gaussian-k131-bridge}{K131 witness theorem}
+and transfer its cutoff by \lean|gaussian_bridge_bound|.
+Pass the resulting witnesses to the
+\hyperlink{proof:gaussian-through-middle}{low and middle join}.
+
+\hypertarget{proof:gaussian-prefix-cutoff-cert}{}
+The comparison for each \(s_i\) is \lean|gaussian_compressed_cutoff|.
+Dividing the Gaussian branch by \(L^2\) gives
+\[
+\frac{9090}{33659}-\frac{53}{4L}\exp\left(-\left(\frac L{11000}\right)^2\right).
+\]
+The subtracted term decreases for \(L>0\), so a lower bound
+\(s_i^2/4\) at the left endpoint \(a_i\) gives
+\(X_i\le F(L)\) for every \(L\ge a_i\).
+The lemma \lean|gaussian_cutoff_of_mul_cert| bounds
+\(\exp((a_i/11000)^2)\) below by the first seven terms and uses the
+reciprocal to bound the subtracted term above.
+The row certificates check the resulting inequalities on integers
+after clearing denominators. The witness comes from the interval
+theorem; \lean|HasRejectingPrime.mono| transfers its cutoff.
+
+\PaperInput{sections/gaussian/k137}
+\PaperInput{sections/gaussian/k197}
+\PaperInput{sections/gaussian/k131}
+\PaperInput{sections/gaussian/k141-k156}
+
+\paragraph{Monotonicity of the normalized Gaussian cutoff}
+\hypertarget{proof:gaussian-cutoff-ratio}{}
+Let \(c=9090/33659\). For \(L\ge663\) we have
+\((c-1/4)L\ge(c-1/4)663>53/4\) and
+\(e^{-(L/11000)^2}\le1\), so \(G(L)\ge L^2/4\ge2\).
+The lemma \lean|gaussianCutoff_eq_quadratic| gives \(F(L)=G(L)\)
+there, and
+\[
+\frac{F(L)}{L^2}=c-\frac{53}{4}\frac{e^{-(L/11000)^2}}{L}.
+\]
+If \(663\le a\le b\), Mathlib's \lean|Real.exp_le_exp| bounds
+the exponential factor at \(b\) by the one at \(a\).
+The denominator is larger at \(b\) and the numerator is positive.
+First replace the denominator by \(a\), then the exponential by
+its value at \(a\), to show the ratio is nonincreasing.
+Subtracting with positive coefficient in
+\lean|gaussianCutoff_ratio_mono| makes \(F(L)/L^2\) nondecreasing.
+This is used for the \hyperlink{proof:gaussian-cutoff-scales}{fixed-scale cutoffs}.
+
+\hypertarget{proof:gaussian-cutoff-scales}{}
+For a fixed scale \(\rho\), if \(L\ge a>0\) and
+\(e^{-(a/11000)^2}\le E\), then
+\[
+\frac{G(L)}{L^2}\ge\frac{9090}{33659}-\frac{53E}{4a}.
+\]
+In \lean|gaussianCell_cutoff_le|, first use
+Lemma~\ref{lem:gaussian-quarter-crossing} to write \(F(a)=G(a)\)
+when \(a\ge663\), so the right side bounds \(F(a)/a^2\) below.
+The \hyperlink{proof:gaussian-cutoff-ratio}{ratio monotonicity}
+extends this lower bound to \(F(L)/L^2\). With scale argument
+\(2\rho\) in the lemma, comparison to \(\rho^2\) and multiplication
+by \(L^2>0\) give \((\rho L)^2\le F(L)\).
+
+For the K141/K156 scale \(\rho_{\mathrm{mid}}=519674416/10^9\),
+take \(a=42410\), \(E=2^{-21}\) by \(\log2\le7/10\) and
+\(21(7/10)\le(a/11000)^2\). The rational intermediate value gives
+\[
+\rho_{\mathrm{mid}}^2\le\frac{270061499}{10^9}
+\le\frac{9090}{33659}-\frac{53}{4\cdot42410\cdot2^{21}}.
+\]
+This is \lean|gaussian_direct_cutoff|.
+For K186, take \(\rho_{186}=5196744155/10^{10}\),
+\(a=2\cdot10^6\), \(E=1/30000\). The estimate
+\(1+(a/11000)^2\ge30000\) and Mathlib's
+\lean|Real.add_one_le_exp| bound the reciprocal exponential.
+\hypertarget{proof:k186-cutoff-transfer}{}
+The proof \lean|gaussian_k186_far_cutoff| compares directly
+\[
+\rho_{186}^2\le\frac{9090}{33659}
+-\frac{53}{4\cdot(2\cdot10^6)\cdot30000}.
+\]
+This gives \(X=(\rho_{186}L)^2\le F(L)\).
+Both K186 ranges, \hyperlink{proof:gaussian-uniform-ranges}{finite}
+and \hyperlink{proof:gaussian-k186-far}{high}, satisfy
+\(L\ge7\cdot10^6\), so the same comparison transfers a witness
+through \(X\) to one through \(F(L)\).

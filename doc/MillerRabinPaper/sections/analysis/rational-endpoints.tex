@@ -1,0 +1,30 @@
+\subsubsection{対数と負の有理冪の端点認証}\label{proof:rational-analytic-endpoints}
+
+核の区間評価では、実数の対数や負の有理冪を有理数で囲う。Lean は有理数の比較を計算し、次の健全性定理で比較結果を実数の不等式に移す。
+
+\paragraph{対数}\hypertarget{proof:rational-log-certificate}{}
+\(N>0\)、\(x=1-N/2^j\)、\(|x|<1\) とする。\(\log N=j\log2+\log(1-x)\) と書くと、Mathlib の \lean|Real.abs_log_sub_add_sum_range_le| から
+\[
+ \left|\log N-j\log2+\sum_{k=1}^{m}\frac{x^k}{k}\right|
+ \le\frac{|x|^{m+1}}{1-|x|}
+\]
+を得る。\lean|Analysis.rationalLogBounds_sound| は \lean|Real.log_two_gt_d9| と \lean|Real.log_two_lt_d9| で \(\log2\) を \(6931471803/10^{10}\) と \(6931471808/10^{10}\) の間に囲う。下端には左の値と負の剰余上界を、上端には右の値と正の剰余上界を使う。\lean|Analysis.rationalLogIntervalCheck_sound| は、計算した両端が指定区間に入ることを有理数で確認し、実数の対数もその区間に入ると示す。
+
+\paragraph{負の有理冪}\hypertarget{proof:rational-power-certificate}{}
+\(b>0\)、\(p,d\in\mathbb N\)、\(d>0\) とする。\lean|Analysis.negRationalPower_mul_pow| は Mathlib の \lean|Real.rpow_mul_natCast| を用いて \((b^{-p/d})^d b^p=1\) と書く。非負の範囲では \(d\) 乗が狭義単調であり、\(b^p>0\) なので、候補 \(\ell,h\ge0\) について
+\[
+ \ell^d b^p\le1\le h^d b^p
+ \quad\Longrightarrow\quad
+ \ell\le b^{-p/d}\le h
+\]
+となる。\lean|rationalPowerIntervalCheck_sound| は整数冪を含む二つの有理比較をこの不等式に移す。
+
+両方の認証を\hyperlink{proof:kernel570-common-primes632}{三角核でのEuler項の控除}、\hyperlink{proof:kernel644-euler-certificate}{対数644までの導手項と尾部}、\hyperlink{proof:kernel656-conductor-box}{対数656までの導手項}、\hyperlink{proof:bridge663-conductor-transfer}{対数663までの導手項}に用いる。
+
+\paragraph{素数冪に台を持つ有限和}\hypertarget{proof:center-prime-power-rows}{}
+\lean|center50000_weight_rows| は、素数冪以外で消える重みの有限和を、認証済みの行にわたる和へ移す。指数1の部分は \lean|centerPrimes50000_Ioc| が \(50000\) 以下の全素数と同定する。指数2以上の部分は \lean|higher_payload_finset| が \(50000\) 以下の合成素数冪と同定する。\lean|higher_payload_sum| は Mathlib の \lean|Nat.Prime.pow_inj| で素数底と正の指数の組が冪の値から決まることを使い、像の和を重複なく取る。両一覧の重複がないことと \lean|centerRows50000_index_perm| の置換を使うと、数値認証の順序で足した行の和が元の和に等しくなる。\lean|centerRowsBelow_sum| は切断条件 \(m\le B\le50000\) を両辺に入れ、任意の小さい切断値へ移す。
+
+各行は素数底 \(p\)、指数 \(e\)、対数区間 \([\ell,h]\) を持つ。\lean|eulerCenterRowCheck| では、素数性の検査とともに、行ごとの二進尺度と32項の\hyperlink{proof:rational-log-certificate}{対数認証}で \(\ell\le\log p\le h\) を検査する。\lean|centerRows50000_check| は独立に検査したブロックを連結し、\lean|centerRowsBelow_check| は絞り込み後も各行の検査が成立すると示す。\hyperlink{proof:kernel570-reflected-finite-moments}{反射 Euler モーメント}ではこの対数下端と素数冪の添字を再利用し、必要な負の冪の下端を別途認証する。
+
+\paragraph{切断値2701での \(\psi\) の下界}\hypertarget{proof:psi2701-certified-prefix}{}
+\lean|quarter_psi2701_rows_lower| は、\(2701\) 以下の素数冪の各行にある \(\log p\) の有理下端を足し、その和が \(2702944613/10^6\) 以上であることを \lean|decide +kernel| で検査する。\(\Lambda(p^e)=\log p\) なので、\lean|checked_rows_mangoldt_lower| が各行の下端を実際の Mangoldt 項へ移す。\hyperlink{proof:center-prime-power-rows}{素数冪の有限和の恒等式}と \(\psi(2701)=\sum_{1\le m\le2701}\Lambda(m)\) を使えば、\lean|quarter_psi2701_lower| の下界 \(\psi(2701)\ge2702.944613\) を得る。この下界には RH を仮定せず、\hyperlink{proof:quarter-moment-tail}{精密六極核の反射モーメント尾部}で下端の境界補正を抑えるために使う。

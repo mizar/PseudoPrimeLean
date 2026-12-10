@@ -1,0 +1,393 @@
+\Needspace{11\baselineskip}
+\section{The generalized Riemann hypothesis}\label{sec:grh}
+
+\begin{longtable}{@{}p{.08\linewidth}p{.38\linewidth}p{.18\linewidth}p{.28\linewidth}@{}}
+\caption{Four formulations of GRH and their domains}\label{tab:grh-domains}\\
+\toprule
+Symbol & Formulation & Characters & Domain\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\(\mathcal G\) & Nontrivial zeros & Primitive &
+ The whole complex plane \(s\in\mathbb C\)\\
+\(\mathcal P\) & Open-strip zeros & Primitive & \(0<\Re s<1\)\\
+\(\mathcal S\) & Open-strip zeros & All & \(0<\Re s<1\)\\
+\(\mathcal A\) & Nonvanishing to the right of the critical line & All &
+ \(\Re s>1/2\), except \(s=1\) for principal characters\\
+\end{longtable}
+
+The Comparator statements for the Miller--Rabin witnesses assume
+\(\mathcal S\), the open-strip zero formulation for all characters.
+We define the four formulations and prove their equivalence in
+Section~\ref{sec:grh-equivalences}.
+
+\subsection{Open-strip zeros of all characters}
+\label{sec:grh-assumption}
+\label{dirichlet-ux6307ux6a19ux3068ux958bux81e8ux754cux5e2fux5185ux96f6ux70b9ux306bux3088ux308bux4e3bux5b9aux7fa9}
+
+For \(q\ge1\), a complex Dirichlet character modulo \(q\) is a
+homomorphism from \((\mathbb Z/q\mathbb Z)^\times\) to the
+multiplicative group of nonzero complex numbers, extended by zero on
+the integers not coprime to \(q\). It is periodic modulo \(q\) and
+completely multiplicative, and it takes root-of-unity values on the
+units. The principal character \(\chi_0\) takes value one on every unit.
+
+For \(f\mid q\), a character modulo \(f\) induces a character modulo
+\(q\) by reduction on the units and extension by zero on the nonunits.
+A character is primitive if it is not induced from any proper divisor
+of its modulus. Every character \(\chi\) is induced by a unique
+primitive character \(\chi^*\), whose modulus is the conductor
+\(f=\operatorname{cond}(\chi)\). Thus \(f\mid q\), and \(\chi\) and
+\(\chi^*\) agree at integers coprime to \(q\). A character is even
+or odd according as \(\chi(-1)=1\) or \(\chi(-1)=-1\).
+
+For \(\Re s>1\), the Dirichlet \(L\)-function is
+\[
+L(s,\chi)=\sum_{m=1}^{\infty}\frac{\chi(m)}{m^s}.
+\]
+The same notation denotes its meromorphic continuation. For the unique
+character modulo one it is the Riemann zeta function \(\zeta(s)\).
+The open critical strip is \(0<\Re s<1\), and the critical line is
+\(\Re s=1/2\). Our main GRH assumption is
+\begin{equation}\label{eq:grh-all-strip}
+\begin{aligned}
+\mathcal S:\quad&
+\forall N\ge1,\ \forall\chi\pmod N,\ \forall s\in\mathbb C,\\
+&0<\Re s<1,\quad L(s,\chi)=0\quad\Longrightarrow\quad\Re s=\frac12 .
+\end{aligned}
+\end{equation}
+It quantifies over all characters, including the principal character
+modulo one. This gives the same quantifiers as
+\texttt{Dirichlet\allowbreak{}LZeros\allowbreak{}On\allowbreak{}Line}
+in Alpöge's public formalization.\cite{G1,G3}
+In the paper, \(s=1\) for a principal character is a pole and
+is excluded from the zeros throughout.
+
+In the Comparator definition corresponding to \eqref{eq:grh-all-strip},
+\lean|N : ℕ| and \lean|[NeZero N]| encode \(N\ge1\) and
+\lean|DirichletCharacter ℂ N| ranges over all characters of that modulus.
+\PaperLeanSnippet{DirichletLZerosOnLine}
+
+\subsection{Primitive-character and nonvanishing formulations}
+
+In addition to \(\mathcal S\), we use the formulations
+\(\mathcal P\), \(\mathcal A\), and \(\mathcal G\). The open-strip
+condition for primitive characters is
+\begin{equation}
+\begin{aligned}
+\mathcal P:\quad&
+\forall q\ge1,\ \forall\chi\pmod q\text{ primitive},\ \forall s\in\mathbb C,\\
+&0<\Re s<1,\quad L(s,\chi)=0\quad\Longrightarrow\quad\Re s=\frac12 .
+\end{aligned}
+\end{equation}
+Lean assumes primitivity immediately after quantifying over the character.
+
+\begin{leancode}
+def PrimitiveDirichletLZerosOnLine : Prop :=
+  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N),
+    χ.IsPrimitive →
+      ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
+\end{leancode}
+
+Nonvanishing to the right of the critical line is
+\begin{equation}\label{eq:grh-right-nonvanishing}
+\begin{aligned}
+\mathcal A:\quad&
+\forall q\ge1,\ \forall\chi\pmod q,\ \forall s\in\mathbb C,\\
+&\Re s>\frac12,\quad(\chi\ne\chi_0\ \text{or}\ s\ne1)
+\quad\Longrightarrow\quad L(s,\chi)\ne0.
+\end{aligned}
+\end{equation}
+The parenthetical condition excludes the pole \(s=1\) only for the
+principal character.
+
+\begin{leancode}
+def DirichletLNonvanishingRightOfHalf : Prop :=
+  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
+    1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0
+\end{leancode}
+
+The nontrivial-zero formulation for primitive characters replaces the
+strip condition by exclusion of the trivial zeros.
+\begin{equation}\label{eq:grh-nontrivial-zeros}
+\begin{aligned}
+\mathcal G:\quad&
+\forall q\ge1,\ \forall\chi\pmod q\text{ primitive},\ \forall s\in\mathbb C,\\
+&L(s,\chi)=0,\quad s\notin Z_{\mathrm{triv}}(\chi)
+\quad\Longrightarrow\quad\Re s=\frac12,
+\end{aligned}
+\end{equation}
+where
+\begin{equation}\label{eq:dirichlet-trivial-zeros}
+Z_{\mathrm{triv}}(\chi)=
+\begin{cases}
+\{-2,-4,-6,\ldots\},&q=1,\\
+\{0,-2,-4,\ldots\},&q>1,\ \chi(-1)=1,\\
+\{-1,-3,-5,\ldots\},&q>1,\ \chi(-1)=-1.
+\end{cases}
+\end{equation}
+Thus the treatment of \(s=0\) differs between modulus one and
+primitive even characters with modulus greater than one.
+The public Lean declaration for \(\mathcal G\) is
+\lean|GeneralizedRiemannHypothesis|.\cite{G3,G4,G4T}
+
+Write \(\mathcal R_\chi\) for the assertion that each nontrivial zero
+of a fixed character \(\chi\) has real part \(1/2\). In Lean,
+\lean|dirichletTrivialZeros| defines the integer set of trivial zeros.
+The predicate \lean|DirichletRiemannHypothesis χ| expresses
+\(\mathcal R_\chi\) by excluding its image in the complex numbers.
+\lean|GeneralizedRiemannHypothesis| imposes this condition on all
+primitive characters.\cite{G4,G4T}
+
+\begin{leancode}
+noncomputable def dirichletTrivialZeros {q : ℕ} (χ : DirichletCharacter ℂ q) : Set ℤ := by
+  classical
+    exact
+    if q = 1 then {z | ∃ n : ℕ, z = -2 * ((n : ℤ) + 1)}
+    else if χ.Odd then {z | ∃ n : ℕ, z = -2 * (n : ℤ) - 1} else {z | ∃ n : ℕ, z = -2 * (n : ℤ)}
+
+def DirichletRiemannHypothesis {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) : Prop :=
+  ∀ s : ℂ,
+    χ.LFunction s = 0 → s ∉ (Int.cast : ℤ → ℂ) '' dirichletTrivialZeros χ → s.re = (1 : ℝ) / 2
+
+def GeneralizedRiemannHypothesis : Prop :=
+  ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ.IsPrimitive → DirichletRiemannHypothesis χ
+\end{leancode}
+
+\subsection{Equivalence of the four GRH formulations}
+\label{sec:grh-equivalences}
+\label{ux539fux59cbux6307ux6a19ux7248ux304aux3088ux3073ux975eux6d88ux6ec5ux5f62ux3068ux306eux540cux5024ux6027}
+
+\textbf{Proposition 1.2 (Equivalent formulations of GRH).}
+Analytic continuation, the functional equations, and the known
+nonvanishing theory of Dirichlet \(L\)-functions imply
+\begin{equation}
+\boxed{\mathcal S\Longleftrightarrow\mathcal P
+\Longleftrightarrow\mathcal A\Longleftrightarrow\mathcal G}
+\end{equation}
+without assuming GRH. The file \lean|EquivalentForms.lean| starts
+with \lean|primitive_zeros_on_line_iff_grh| for primitive characters,
+then obtains \lean|zeros_on_line_iff_grh| and
+\lean|nonvanishing_right_iff_grh|. The latter uses the
+\hyperlink{proof:grh-right-half-reflection}{reflection argument}.\cite{G1,G3}
+
+\begin{proof}
+To obtain \(\mathcal P\) from \(\mathcal S\), restrict the quantifier to
+primitive characters. Conversely, let \(\chi\) modulo \(q\) be induced
+from the primitive \(\chi^*\). Away from poles,
+\begin{equation}\label{eq:induced-euler-factors}
+L(s,\chi)=L(s,\chi^*)\prod_{p\mid q}\left(1-\chi^*(p)p^{-s}\right).
+\end{equation}
+\hypertarget{proof:grh-open-strip-zero-transfer}{}
+For \(\Re s>0\), the bounds \(|\chi^*(p)|\le1\) and
+\(p^{-\Re s}<1\) imply that the Euler factors are nonzero. Thus an
+open-strip zero transfers to \(L(s,\chi^*)\), and \(\mathcal P\) puts
+it on the line. For nonprincipal characters, the Lean transfer is
+\lean|DirichletLFunction.L_zero_iff_primitive_of_re_pos|. For a
+principal character, the strip condition gives \(s\ne1\). Apply
+Mathlib's \lean|DirichletCharacter.LFunction_changeLevel| at modulus
+one and remove the nonzero Euler factors to obtain \(\zeta(s)=0\).
+Then apply \(\mathcal P\) to the character modulo one.
+The Lean theorem \lean|GeneralizedRiemannHypothesis.zeros_on_line|
+derives \(\mathcal S\) from \(\mathcal G\) with these two branches.
+
+All zeros listed in \eqref{eq:dirichlet-trivial-zeros} have real part
+at most zero, giving \(\mathcal G\Rightarrow\mathcal P\). For the
+reverse, \lean|primitive_zeros_on_line_iff_grh| distinguishes principal
+and nonprincipal characters. For a primitive nonprincipal character,
+the functional equation and nonvanishing at the reflected point
+imply that zeros with real part at most zero come from zeros of the
+reciprocal gamma factor, the poles of the gamma factor. These are the
+trivial zeros. Mathlib's
+\lean|DirichletCharacter.LFunction_ne_zero_of_one_le_re| excludes
+zeros on the other side. Therefore \(\mathcal P\) applies to all
+nontrivial zeros.
+
+The primitive principal character has modulus one. Zeta zeros with
+negative real part are trivial. A zero on the line \(\Re s=0\)
+would reflect under the completed zeta functional equation to a zero
+on \(\Re s=1\), contradicting nonvanishing. Nonvanishing also excludes
+zeros with \(\Re s\ge1\). The remaining zeros are in the open strip
+and satisfy \(\mathcal P\) at modulus one.
+The lemma \lean|dirichletRiemannHypothesis_one_iff| expresses this RH
+statement as the condition on the character modulo one. This proves
+\(\mathcal P\Longleftrightarrow\mathcal G\).
+
+\hypertarget{proof:grh-right-half-nonvanishing}{}
+For nonvanishing to the right of the line, suppose \(\Re s>1/2\) and
+\(L(s,\chi)=0\). If \(\Re s<1\), the
+\hyperlink{proof:grh-open-strip-zero-transfer}{all-character zero condition}
+gives the contradiction \(\Re s=1/2\). If \(\Re s\ge1\), pass the
+condition \(\chi\ne1\) or \(s\ne1\) from
+\eqref{eq:grh-right-nonvanishing} to Mathlib's
+\lean|DirichletCharacter.LFunction_ne_zero_of_one_le_re|.
+This is the argument in
+\lean|GeneralizedRiemannHypothesis.nonvanishing_right| for
+\(\mathcal G\Rightarrow\mathcal A\).
+
+\hypertarget{proof:grh-right-half-reflection}{}
+The lemma \lean|DirichletLNonvanishingRightOfHalf.primitive| proves
+\(\mathcal A\Rightarrow\mathcal P\). An open-strip zero on the
+right half has \(s\ne1\) and contradicts \(\mathcal A\).
+A zero on the left half reflects to \(1-s\), with
+\(\Re(1-s)>1/2\). For a primitive nonprincipal character, the
+gamma factor is nonzero for \(\Re s>0\), so \(L(s,\chi)=0\)
+gives a zero of the completed function. The functional equation in
+\lean|DirichletLFunction.completed_inv_zero_of_one_sub_zero| moves
+the zero to \(1-s\) for \(\chi^{-1}\).
+Dividing out the gamma factor gives \(L(1-s,\chi^{-1})=0\), which
+\(\mathcal A\) excludes since \(\chi^{-1}\) is nonprincipal.
+
+For the primitive principal character, use modulus one and
+\lean|DirichletCharacter.LFunction_modOne_eq| to pass to zeta, then
+\lean|RiemannXi.riemannXi_one_sub| to reflect the zero to \(1-s\).
+Since \(\Re s>0\) gives \(1-s\ne1\), \(\mathcal A\) again excludes it.
+Therefore \(\Re s=1/2\). Composing this implication with the
+primitive-character equivalence gives the forward direction of
+\lean|nonvanishing_right_iff_grh|. The reverse is the
+\hyperlink{proof:grh-right-half-nonvanishing}{nonvanishing argument}
+separating the strip from the region \(\Re s\ge1\).
+\end{proof}
+
+\subsection{Formulation of RH}
+\label{rh-ux306eux5b9aux5f0fux5316ux3068ux6cd51ux3078ux306eux7279ux6b8aux5316}
+
+For the zeta function, write
+\begin{equation}\label{eq:rh-zeta-zeros}
+\begin{aligned}
+\mathcal R_\zeta:\quad&
+\forall s\in\mathbb C,\quad\zeta(s)=0,\quad
+s\notin\{-2,-4,-6,\ldots\},\quad s\ne1\\
+&\Longrightarrow\Re s=\frac12.
+\end{aligned}
+\end{equation}
+The Lean excerpt uses the following Mathlib import.
+
+\begin{leancode}
+import Mathlib.NumberTheory.LSeries.Nonvanishing
+\end{leancode}
+
+Define \(\mathcal R_\zeta\) as in \eqref{eq:rh-zeta-zeros}.
+
+\begin{leancode}
+def RiemannZetaZerosOnLine : Prop :=
+  ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * ((n : ℂ) + 1)) → s ≠ 1 → s.re = 1 / 2
+\end{leancode}
+
+Unfolding the definitions identifies this predicate with Mathlib's
+\lean|RiemannHypothesis|. The classical zeta function has a pole at
+\(s=1\). Lean's \lean|riemannZeta| has a value there, and
+\lean|riemannZeta_one_ne_zero| establishes that it is nonzero. Thus
+the explicitly stated exclusion \(s\ne1\) agrees with the Mathlib
+definition and also follows from the zero condition in Lean.\cite{G5}
+
+\begin{leancode}
+theorem riemannZetaZerosOnLine_iff : RiemannZetaZerosOnLine ↔ RiemannHypothesis :=
+  Iff.rfl
+\end{leancode}
+
+\subsection{Deriving RH from GRH by specialization to modulus one}
+\label{sec:rh-from-grh}
+
+\textbf{Lemma 1.1 (Deriving RH from GRH).} We have
+\begin{equation}
+\mathcal R_\zeta\Longleftrightarrow\mathrm{RH},\qquad
+\mathcal S\Longrightarrow\mathrm{RH}.
+\end{equation}
+\begin{proof}
+The first equivalence is the definition of RH. In Lean,
+\lean|RiemannZetaZerosOnLine| unfolds to Mathlib's
+\lean|RiemannHypothesis| and the equivalence is \lean|Iff.rfl|.
+\cite{G1,G3}
+For the second, Section~\ref{sec:grh-equivalences} gives
+\(\mathcal S\Rightarrow\mathcal G\). Apply \(\mathcal G\) to
+the primitive character modulo one. Its \(L\)-function is zeta,
+and its trivial zeros are the negative even integers, so the
+nontrivial-zero condition is RH.\cite{G3,G4}
+\end{proof}
+
+From any of the four GRH formulations one obtains \(\mathcal G\)
+and hence RH via modulus one. With \(\mathbf 1_1\) denoting the
+unique character modulo one, the route is
+\[
+\mathcal G\Longrightarrow\mathcal R_{\mathbf 1_1}
+\Longleftrightarrow\mathrm{RH}.
+\]
+The first implication uses primitivity. The equivalence uses
+\(L(s,\mathbf 1_1)=\zeta(s)\) and the known trivial zeros.
+For the direction from RH to \(\mathcal R_{\mathbf 1_1}\), Lean
+uses \lean|riemannZeta_one_ne_zero| to establish \(s\ne1\).
+The corresponding declarations are
+\lean|dirichletRiemannHypothesis_one_iff| and
+\lean|GeneralizedRiemannHypothesis.riemann|.\cite{G4}
+
+\subsection{External proofs and the hypotheses of this project}
+\label{sec:grh-external}
+
+In the cited snapshot of
+\texttt{leanprover-community/riemann-hypothesis},
+\texttt{src/Statements.lean} defines the propositions, and
+\texttt{src/Main.lean} publishes Lean theorems and proof terms
+with the following conclusions and no GRH hypothesis.\cite{G1}
+\begin{itemize}
+\item \(\mathcal S\), open-strip zeros of all characters, as
+\lean|LFunction_eq_zero_re|.
+\item \(\mathcal P\), open-strip zeros of primitive characters, as
+\lean|LFunction_eq_zero_re_of_isPrimitive|.
+\item \(\mathcal A\), nonvanishing to the right of the critical line, as
+\lean|LFunction_ne_zero_of_half_lt_re|.
+\end{itemize}
+The equivalences of Section~\ref{sec:grh-equivalences} then also
+give \(\mathcal G\). The external source has \lean|riemannHypothesis|
+for Mathlib's RH and \lean|riemannZeta_eq_zero_re| for
+\(\mathcal R_\zeta\). The verification notes for that snapshot
+contain third-party reports reproducing builds and exports of the
+declarations. The results page in the cited snapshot is still
+awaiting the verifiers' final Comparator output.\cite{G1,G3}
+
+The PseudoPrimeLean Miller--Rabin Comparator statements assume
+\(\mathcal S\) as \lean|DirichletLZerosOnLine|. Internal witness
+bounds and primality criteria assume \(\mathcal G\) as
+\lean|GeneralizedRiemannHypothesis|. The Comparator solution converts
+its hypothesis from \(\mathcal S\) to \(\mathcal G\) with
+\lean|zeros_on_line_iff_grh.mp| and applies the internal theorem.
+The proofs in this paper use this supplied hypothesis and do not
+depend on the external proofs.\cite{G3,G4,R13}
+
+Table~\ref{tab:grh-lean} relates the notation to the Lean
+definitions and theorems.\cite{G3,G4}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4200}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4700}}@{}}
+\caption{GRH and RH formulations and their Lean declarations}\label{tab:grh-lean}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Statement
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lean definition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Equivalence or identifying condition
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\mathcal S\) & \texttt{Dirichlet\allowbreak{}LZeros\allowbreak{}On\allowbreak{}Line} & \texttt{zeros\_\allowbreak{}on\_\allowbreak{}line\_\allowbreak{}iff\_\allowbreak{}grh} \\
+\(\mathcal P\) & \texttt{Primitive\allowbreak{}Dirichlet\allowbreak{}LZeros\allowbreak{}On\allowbreak{}Line} & \texttt{primitive\_\allowbreak{}zeros\_\allowbreak{}on\_\allowbreak{}line\_\allowbreak{}iff\_\allowbreak{}grh} \\
+\(\mathcal G\) & \texttt{Generalized\allowbreak{}Riemann\allowbreak{}Hypothesis} & Common right-hand side of the three GRH equivalences \\
+\(\mathcal A\) & \texttt{Dirichlet\allowbreak{}LNonvanishing\allowbreak{}Right\allowbreak{}Of\allowbreak{}Half} & \texttt{nonvanishing\_\allowbreak{}right\_\allowbreak{}iff\_\allowbreak{}grh} \\
+\(\mathcal R_\chi\) & \texttt{Dirichlet\allowbreak{}Riemann\allowbreak{}Hypothesis} & For modulus one, \texttt{dirichlet\allowbreak{}Riemann\allowbreak{}Hypothesis\allowbreak{}\_one\allowbreak{}\_iff} \\
+\(\mathcal R_\zeta\) & \texttt{Riemann\allowbreak{}Zeta\allowbreak{}Zeros\allowbreak{}On\allowbreak{}Line} & \texttt{riemann\allowbreak{}Zeta\allowbreak{}Zeros\allowbreak{}On\allowbreak{}Line\allowbreak{}\_iff} \\
+RH & \texttt{Riemann\allowbreak{}Hypothesis} & Mathlib's RH \\
+\end{longtable}
+
+Primitivity matters in \eqref{eq:grh-nontrivial-zeros}. For an
+imprimitive character, Euler factors in \eqref{eq:induced-euler-factors}
+can give additional zeros on \(\Re s=0\). Excluding only the listed
+trivial zeros on the whole plane therefore does not extend the
+assertion to every character. The regions in \eqref{eq:grh-all-strip}
+and \eqref{eq:grh-right-nonvanishing} exclude those additional zeros
+and can quantify over all characters.

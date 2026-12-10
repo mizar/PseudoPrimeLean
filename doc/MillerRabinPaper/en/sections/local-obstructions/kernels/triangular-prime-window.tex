@@ -1,0 +1,328 @@
+\subsubsection{Triangular kernel for counting equal-sign primes}\label{proof:kernel-triangular-window}
+For a width parameter \(\alpha>0\), Lean's \lean|triangularMellinKernel| uses
+\[
+ K_\triangle(z)=\left(\frac{e^{\alpha z}-e^{-\alpha z}}z\right)^2,\qquad
+ w_\triangle(u)=\max\{0,2\alpha-|\log u|\}.
+\]
+Give the kernel its continuous value \(4\alpha^2\) at the origin. In this section, take \(\alpha=5/4\) and center the kernel at scale \(Xe^{5/2}\) to count equal-sign primes in \(X<m\le Xe^5\). The zero mass at scale 1 gives an upper bound on the pair-character sums. Comparing with the untwisted sum bounds the weight of equal-sign primes below. This lower bound transfers to the Euler weight of the sixth-order pole kernel and improves the \hyperlink{proof:kernel570-mass632}{zero mass bound from logarithm 600 to 632}.
+
+\paragraph{Inverse Mellin transform for a double pole}\hypertarget{proof:triangle-window-double-pole}{}
+For \(\operatorname{Re}z>0\), the Mellin transform of the indicator of \(0<u\le1\) is \(\int_0^1u^{z-1}\,du=1/z\). The theorem \lean|Analysis.hasMellin_mellinWeightTwo| uses Mathlib's \lean|mellin_hasDerivAt_of_isBigO_rpow|, under which differentiation in \(z\) inserts \(\log u\) into the integral. Taking the negative derivative of \(1/z\) gives \(1/z^2\) as the transform of the weight \(-\log u\) supported on \(0<u\le1\).
+
+The weight is continuous at \(u=1\), and for \(\sigma>0\), \(|(\sigma+it)^{-2}|=(\sigma^2+t^2)^{-1}\) is integrable. The theorem \lean|Analysis.mellinInv_mellinWeightTwo_eq| supplies these conditions to Mathlib's \lean|mellinInv_mellin_eq| to obtain the inverse. The \hyperlink{proof:triangle-window-inversion}{derivation of the triangular weight} uses the identity at three scales.
+
+\paragraph{Inverse Mellin transform of the triangular kernel}\hypertarget{proof:triangle-window-inversion}{}
+Let \(u>0\), \(v=\log u\) and \(y_+=\max(0,y)\). The theorem \lean|mellinInv_triangular_weight_combination| expands the numerator of the kernel as \(e^{2\alpha z}-2+e^{-2\alpha z}\) and applies the \hyperlink{proof:triangle-window-double-pole}{inverse of \(z^{-2}\)} at three scales. By \lean|mellinWeightTwo_eq_max|, the weight for \(z^{-2}\) is \((-\log u)_+\). The factor \(e^{bz}\) transfers it to \((b-v)_+\). Thus the three terms sum to
+\[
+ (2\alpha-v)_+-2(-v)_++(-2\alpha-v)_+
+   =(2\alpha-|v|)_+.
+\]
+The theorem \lean|mellinInv_triangular_of_pos| proves this on a line of positive real part. The theorem \lean|triangular_transform_of_function| uses independence of the inversion line to pass the result to the transform used in the arithmetic sums. The support gives the \hyperlink{proof:kernel570-triangle-characters}{finite pair-character sums} and the \hyperlink{proof:kernel570-triangle-origin}{zero mass at scale 1}.
+
+\paragraph{Nonnegativity on the imaginary axis and kernel mass}\hypertarget{proof:triangle-window-kernel-mass}{}
+Mathlib's \lean|Complex.sinh_mul_I| gives on the imaginary axis
+\[
+ K_\triangle(it)=(2\alpha\,\mathrm{sinc}(\alpha t))^2.
+\]
+The theorem \lean|Analysis.triangularMellinFunction_imaginary| derives the formula for \(t\ne0\) and uses \lean|Real.sinc_zero| and the kernel's continuous value at \(t=0\). Since the imaginary-axis value is nonnegative, \lean|triangular_mass_eq_transform_one| identifies \((2\pi)^{-1}\int_{\mathbb R}|K_\triangle(it)|\,dt\) with the \hyperlink{proof:triangle-window-inversion}{inverse transform} at \(u=1\). The theorem \lean|triangular_mass_of_function| evaluates it as \(2\alpha\) by \(\log1=0\). For \(\alpha=5/4\), the mass \(5/2\) enters the \hyperlink{proof:kernel570-triangle-origin}{mass formula at scale 1} and the \hyperlink{proof:kernel570-triangle-origin-gamma}{constant part of the gamma integral}.
+
+\paragraph{Improving the Euler term with equal-sign primes}\hypertarget{proof:kernel570-common-primes632}{}
+Put \(X=r^2\) and \(300\le r\le316\). Select the primes \(X<\ell\le Xe^5\) for which the three local Jacobi symbols agree. The theorem \lean|triangle_window_gcd_of_large| uses \(Xe^5<r^4\) and that each prime factor exceeds \(r^4\) to show that all positive integers in the window are coprime to every factor. The \hyperlink{proof:uniform-triangle-indicator}{equal-sign indicator identity} now gives value 1 for all three pair characters at the equal-sign primes.
+
+The \hyperlink{proof:kernel570-triangle-mass632}{triangular-kernel lower bound} \lean|triangle_common_prime_mass_316| bounds the sum over equal-sign primes with weight
+\[
+ \frac{\log\ell}{\sqrt\ell}\,
+ \mathrm{shiftedTriangle}\!\left(\frac52,\log\ell-2\log r\right)
+\]
+below. The theorem \lean|common_prime_euler_saving_to632| switches at \(r=313\) between \lean|window_euler_saving_626| and \lean|window_euler_saving_316|. The \hyperlink{proof:kernel570-triangle-euler-transfer}{termwise comparison} transfers the triangular weight to \(\log\ell\,\mathrm{quarterEulerWeight570}(\ell)\). By the \hyperlink{proof:kernel570-triangle-euler-endpoints}{two endpoint comparisons}, four times the resulting sum exceeds \(0.02085\). Mathlib's \lean|ArithmeticFunction.vonMangoldt_apply_prime| lets \lean|identity_euler_saving_of_window| include this finite sum in the series over primes at which all pair characters equal 1. The remaining terms are nonnegative, so the finite-window lower bound gives a deduction in the \hyperlink{proof:kernel570-mass632}{zero-mass upper bound}.
+
+\paragraph{Comparing triangular and Euler weights}\hypertarget{proof:kernel570-triangle-euler-transfer}{}
+Put \(v=2\log r\), \(x=\log\ell-v\), and \(P=\mathrm{eulerLogPoly}\). For \(300\le r\le316\) and \(0\le x\le5\), the bound \(\log316\le144/25\) gives \(v+x\le827/50\). The theorem \lean|euler_poly_growth_wide| verifies that \(P(t)e^{-10t/91}\) has nonnegative derivative in this range. Mathlib's \lean|monotoneOn_of_deriv_nonneg| then gives \(P(v+x)\ge P(v)e^{10x/91}\). Thus the decay rate in the lower bound for \(e^{-51x/50}P(v+x)\) is \(4141/4550\).
+
+The theorem \lean|window_weight_lower_wide| applies \lean|exp_triangle_lower| at that decay rate. The coefficient \(13/200\) obtained by substituting a Taylor upper bound for the exponential gives
+\[
+ \frac{13}{200}P(v)\mathrm{shiftedTriangle}(5/2,x)
+ \le e^{-51x/50}P(v+x).
+\]
+
+The theorem \lean|prime_window_euler_316| multiplies by \(r^{-51/25}/\sqrt\ell\). The right-hand factor becomes \(e^{-51x/50}r^{-51/25}/\sqrt\ell=\ell^{-38/25}\), so the weight becomes \lean|quarterEulerWeight570|. Apply this termwise comparison to the \hyperlink{proof:kernel570-common-primes632}{finite sum over equal-sign primes}.
+
+
+\paragraph{Two endpoint comparisons for the Euler saving}\hypertarget{proof:kernel570-triangle-euler-endpoints}{}
+Sum the \hyperlink{proof:kernel570-triangle-euler-transfer}{termwise weight comparison} and use the lower bound \(73r/50\) for the triangular kernel sum over equal-sign primes. With \(P=\mathrm{eulerLogPoly}\), four times the Euler sum is at least
+\[
+ 4\cdot\frac{13}{200}\cdot\frac{73}{50}\,
+ P(2\log r)\,r^{-26/25}.
+\]
+The theorem \lean|window_factor_endpoint_626| uses the nonnegative coefficients of \(P\) for a lower bound at the left endpoint and Mathlib's \lean|Real.rpow_le_rpow_of_nonpos| for a lower bound on the negative power at the right endpoint. The rational bounds in \lean|window_factor_gt_626| and \lean|window_factor_gt_316| are
+\[
+ \begin{array}{c|c|c}
+ \text{Radius range}&2\log r&r^{-26/25}\\ \hline
+ 300\le r\le313 &57/5&25388/10^7\\
+ 313\le r\le316 &1149/100&25137/10^7
+ \end{array}
+\]
+using \hyperlink{proof:rational-log-certificate}{\lean|Analysis.rationalLogIntervalCheck_sound|} for the logarithm and \hyperlink{proof:rational-power-certificate}{\lean|rationalPowerIntervalCheck_sound|} for the negative power. The product exceeds \(0.02085\) in both rows, giving the \hyperlink{proof:kernel570-common-primes632}{equal-sign prime deduction} throughout.
+
+\paragraph{Triangular-kernel lower bound for equal-sign primes}\hypertarget{proof:kernel570-triangle-mass632}{}
+For \(r^2<m\le r^2e^5\), let \(w(m)\) be the triangular weight times \(\Lambda(m)/\sqrt m\). Write \(S_0\) for the full weighted sum and \(S_1,S_2,S_3\) for the three pair-character sums. The \hyperlink{proof:uniform-triangle-indicator}{equal-sign indicator} gives \(4S_{\mathrm{eq}}=S_0+S_1+S_2+S_3\), where \(S_{\mathrm{eq}}\) sums the weights over the equal-sign integers. Splitting at radius \(313\), \lean|triangle_common_mass_316| uses \lean|triangle_mangoldt_lower_313| and \lean|triangle_mangoldt_lower_316| for the \hyperlink{proof:kernel570-triangle-principal}{untwisted lower bound} \(S_0>(3943/400)r\). On the character side, \lean|triangle_triple_window| gives the \hyperlink{proof:kernel570-triangle-characters}{upper bound for the sum of absolute values}. Using \(S_j\ge-|S_j|\) gives
+\[
+ S_{\mathrm{eq}}>\frac{2343}{1600}r+\frac{4197}{1000}.
+\]
+
+The \hyperlink{proof:kernel570-triangle-nonprime}{nonprime estimate} \lean|triangle_mangoldt_nonprime_316| bounds the nonprime contribution in this window by less than \(5\). The remaining prime contribution therefore exceeds \((2343/1600)r-803/1000\). For \(r\ge287\) this exceeds \((73/50)r\). The theorem \lean|triangle_common_prime_mass_316| does the comparison and passes it to the \hyperlink{proof:kernel570-common-primes632}{Euler saving}.
+
+\paragraph{Nonprime contributions to the triangular kernel}\hypertarget{proof:kernel570-triangle-nonprime}{}
+Using Mathlib's \lean|ArithmeticFunction.vonMangoldt_ne_zero_iff|, \lean|nonprime_mangoldt_reindex| indexes the contributing nonprimes by \(m=p^k\) with \(k\ge2\). The triangular weight is at most 1. For squares, \lean|triangle_square_majorant_316| uses the sum of \(\log p/p\) for \(287<p\le3913\). The theorem \lean|triangle_square_sum_of_sieve| bounds this sum by \(33300/10000\) using an integer sieve to select primes and the bound \(\log p<9\).
+
+For \(k\ge3\), \lean|triangle_power_window_316| gives \(82369<p^k\le15307657\). The theorem \lean|triangle_higher_bound_wide| bounds the contribution by \(333/200\) using a finite sum over integer pairs \(2\le p\le248\), \(3\le k\le23\). The two bounds sum to \(4.995<5\), which \lean|triangle_mangoldt_nonprime_316| subtracts in the \hyperlink{proof:kernel570-triangle-mass632}{passage from equal-sign integers to primes}.
+
+\paragraph{Pair-character sums for the triangular kernel}\hypertarget{proof:kernel570-triangle-characters}{}
+Use \lean|triangularMellinKernel| with parameter \(5/4\) at center scale \(x=r^2e^{5/2}\). Multiplying the weight by \(2/5\) normalizes the triangle to height 1 for the \hyperlink{proof:kernel570-triangle-mass632}{equal-sign comparison}. By the \hyperlink{proof:triangle-window-inversion}{inverse transform formula}, all terms outside \([r^2,r^2e^5]\) and the term at the lower endpoint vanish. The theorem \lean|triangle_window_series| therefore gives the finite kernel sum \(S_j\).
+
+The theorem \lean|triangle_shifted_arithmetic_bound| uses the \hyperref[proof:completed-mellin-contour]{explicit formula} to bound the difference of the arithmetic sum and gamma term by the zero mass. The even-character gamma upper bound in \lean|triangle_gamma_pair_bound| gives a normalized error below \(1/250\). The theorem \lean|triangle_pair_zero_mass| uses the \hyperlink{proof:kernel570-triangle-origin}{estimate at scale 1} and the passing condition at primes through \(e^{5/2}\) to bound the normalized mass by \(\log(p_i p_j)-28/5\). Thus, by \lean|triangle_pair_arithmetic|, \(|S_j|<\log(p_i p_j)-28/5+1/250\). The log conductor sum is \(2L\), so \lean|triangle_triple_window| gives
+\[
+ |S_1|+|S_2|+|S_3|<2L-\frac{84}{5}+\frac3{250}.
+\]
+This upper bound enters the \hyperlink{proof:kernel570-triangle-mass632}{lower bound for the equal-sign weight}.
+
+\paragraph{Triangular-kernel zero mass at scale 1}\hypertarget{proof:kernel570-triangle-origin}{}
+Let \(\chi\) be a primitive nonprincipal even quadratic character modulo \(q\), and let \(K\) be the triangular kernel with parameter \(5/4\). The zero phase factor is 1 at scale 1, so \lean|triangle_origin_zero_mass| gives
+\[
+ \frac25\sum_\rho |K_{\chi,\rho}|
+ =\log q+G_\triangle-\frac45\operatorname{Re}
+       \sum_m \mathrm{summand}_{K,\chi,1}(m).
+\]
+Here \(K_{\chi,\rho}\) is the zero term including multiplicity, and \(G_\triangle\) is \lean|triangleOriginGamma|. The support restricts the arithmetic sum to \(1\le m\le\lfloor e^{5/2}\rfloor\). Using \lean|Nat.recOnMul| and multiplicativity, \lean|character_one_on_initial_interval| shows that value 1 on primes gives value 1 on every positive integer in this range.
+
+The theorem \lean|triangle_origin_sum_lower| uses the \hyperlink{proof:kernel570-triangle-origin-finite}{contributions of eight prime powers} to lower-bound the finite sum, with normalization \(2/5\), by \(1.393\). The \hyperlink{proof:kernel570-triangle-origin-gamma}{gamma upper bound} \lean|triangle_origin_gamma_upper| gives \(G_\triangle<-2.84\), allowing a deduction of \(2.84+2(1.393)=5.626>28/5\) from the log conductor. The theorem \lean|triangle_zero_mass_of_prime_pass| transfers this deduction to the hypothesis on passing prime bases, for use in the \hyperlink{proof:kernel570-triangle-characters}{pair-character sums with shifted kernel}.
+
+
+
+\paragraph{Gamma term at scale 1}\hypertarget{proof:kernel570-triangle-origin-gamma}{}
+For an even character \(G_\chi(w)=\pi^{-w/2}\Gamma(w/2)\), so on the central line \(w=1/2+it\) the real logarithmic derivative is
+\[
+ \operatorname{Re}\frac{G_\chi'(w)}{G_\chi(w)}
+ =\frac{-\log\pi+\operatorname{Re}\mathrm{digamma}(1/4+it/2)}2.
+\]
+The theorem \lean|triangle_even_gamma_integral| uses \lean|gammaLogDeriv_even_eq_digamma|, multiplies by the kernel, and splits the value at \(t=0\) from its increment. The constant part uses the \hyperlink{proof:triangle-window-kernel-mass}{kernel mass} in \lean|triangle_even_baseline|. Writing \(D\) for the digamma function, \lean|Complex.digamma_two_mul| and \lean|Complex.digamma_one_sub| at \(1/4\) give
+\[
+ 2D(1/2)=D(1/4)+D(3/4)+2\log 2,\qquad
+ D(3/4)=D(1/4)+\pi.
+\]
+For the second identity, \(\cot(\pi/4)=1\) follows by Mathlib's \lean|Real.sin_pi_div_four| and \lean|Real.cos_pi_div_four|. Substituting \(-\gamma_{\mathrm E}-2\log2\) from \lean|Complex.digamma_one_half| gives \(D(1/4)=-\gamma_{\mathrm E}-\pi/2-3\log2\) in \lean|triangle_digamma_quarter|. Adding the \(-\log\pi\) from \(\pi^{-w/2}\) gives the constant part of \(G_\triangle\) below. For the increment, apply \lean|digamma_vertical_re_sub_eq_tsum| and exchange the sum and integral by \lean|MeasureTheory.integral_tsum_of_summable_integral_norm|, since the integrals of the absolute values are summable. After \lean|triangle_digamma_pole_exact| evaluates the \hyperlink{proof:kernel570-triangle-pole-integral}{individual pole integrals}, \lean|triangle_even_vertical_series| expresses the central-line correction as \(2\pi\) times the pole series.
+
+Writing \(\gamma_{\mathrm E}\) for Euler's constant, the definition \lean|triangleOriginGamma| expresses the scale-one gamma term as
+\[
+ G_\triangle=-\gamma_{\mathrm E}-\frac{\pi}{2}-3\log2-\log\pi
+    +\frac45\sum_{k\ge0}
+      \frac{1-e^{-(2k+1/2)(5/2)}}{(2k+1/2)^2}.
+\]
+For the summands \(T_k\), \lean|triangle_origin_series_upper| uses \(e^{5/4}\le7/2\) to give \(T_0\le20/7\) and bounds \(T_1\le4/25\). For the remaining terms bound the numerator by 1 and use \lean|originTerm_step| to telescope \(T_{k+2}\le(4k+7)^{-1}-(4k+11)^{-1}\), giving at most \(1/7\). Thus the full series is at most \(79/25\). The theorem \lean|triangle_origin_gamma_upper| combines this with \(\gamma_{\mathrm E}>23/40\), \(\pi>3.141592\), \(\log\pi\ge1.144\) and \lean|Real.log_two_gt_d9| to obtain \(G_\triangle<-2.84\). This upper bound contributes to the deduction in the \hyperlink{proof:kernel570-triangle-origin}{scale-one zero mass}.
+
+\paragraph{Individual pole integrals in the gamma correction}\hypertarget{proof:kernel570-triangle-pole-integral}{}
+Let \(a>0\) be the triangular kernel parameter and \(u>0\) the quantity associated with a pole in the digamma series. The theorem \lean|triangle_digamma_pole| writes the imaginary-axis kernel using a cosine and gives
+\[
+ \int_{\mathbb R}
+ \frac{(t/2)^2|K(it)|}{2u(u^2+(t/2)^2)}\,dt
+ =\frac1u\left(\frac{\pi}{2u}
+    -\int_{\mathbb R}\frac{\cos(2at)}{(2u)^2+t^2}\,dt\right).
+\]
+This step uses \lean|Analysis.triangular_digamma_correction_term_eq_moment| and \lean|triangle_moment_cosine|.
+
+The theorem \lean|triangle_exp_transform| splits \(e^{-c|t|}\) at the origin and computes its transform with Mathlib's \lean|integral_exp_mul_complex_Iic| and \lean|integral_exp_mul_complex_Ioi|. The theorem \lean|triangle_cauchy_cosine| inverts via Mathlib's \lean|Continuous.fourierInv_fourier_eq| to obtain \(\int_{\mathbb R}\cos(bt)/(c^2+t^2)\,dt=(\pi/c)e^{-c|b|}\) for \(c>0\). With \(c=2u\) and \(b=2a\), the displayed integral is \(\pi(1-e^{-4au})/(2u^2)\). For \(a=5/4\) and \(u=k+1/4\), it equals \(2\pi T_k\) in the \hyperlink{proof:kernel570-triangle-origin-gamma}{scale-one gamma correction}.
+
+\paragraph{Eight prime powers at scale 1}\hypertarget{proof:kernel570-triangle-origin-finite}{}
+The theorem \lean|triangle_center_prime_mass| takes \(m=2,3,4,5,7,8,9,11\). For \(m=p^k\), Mathlib's \lean|ArithmeticFunction.vonMangoldt_apply_pow| and \lean|ArithmeticFunction.vonMangoldt_apply_prime| give \(\Lambda(m)=\log p\). Let \(l_p,u_p\) be the rational logarithm bounds and \(d_m\) a positive rational upper bound for \(\sqrt{p^k}\). If \(ku_p\le5/2\), then
+\[
+ \frac{\Lambda(m)}{\sqrt m}\left(1-\frac{\log m}{5/2}\right)
+ \ge \frac{l_p}{d_m}\left(1-\frac{ku_p}{5/2}\right).
+\]
+The theorem \lean|centerPrimePower| certifies the log interval using \hyperlink{proof:rational-log-certificate}{\lean|Analysis.rationalLogIntervalCheck_sound|} and checks the square root upper bound by squaring. The eight rational lower bounds have denominator \(1000\) and numerators \(353,355,154,256,162,40,44,29\) in order. Their sum is \(1393/1000\). The theorem \lean|triangle_center_mass_lower| uses \(\log11\le5/2\) and nonnegativity of all terms to pass this partial-sum lower bound to the \hyperlink{proof:kernel570-triangle-origin}{scale-one zero mass estimate}.
+
+\paragraph{Principal sum for the triangular kernel}\hypertarget{proof:kernel570-triangle-principal}{}
+Let \(v=2\log r\). In the interval \((e^v,e^{v+5}]\), the weight is \((2/5)(\log t-v)/\sqrt t\) below \(t=e^{v+5/2}\) and \((2/5)(v+5-\log t)/\sqrt t\) above. The theorem \lean|triangle_joined_abel| applies partial summation on each half-open interval. The weight is continuous at the joining point and vanishes at both outer endpoints, so the centered boundary terms cancel. The theorem \lean|triangle_joined_main| adds the main integrals to give
+\[
+ \frac85(e^{5/4}-1)^2r>\frac{248}{25}r.
+\]
+The inequality uses the exponential lower bound from Mathlib's \lean|Real.sum_le_exp_of_nonneg|.
+
+The theorem \lean|triangle_joined_error_of_bound| integrates the product of the \(\psi\) error under RH from Section~\ref{sec:chebyshev} and the weight derivative bound. For the error to be below \(r/16\), the condition is
+\[
+ \frac{41}{120}(\log r)^2+\frac{739}{720}\log r+\frac{10631}{11520}<\frac r{16}.
+\]
+The theorems \lean|triangle_mangoldt_lower_313| and \lean|triangle_mangoldt_lower_316| certify this on their radius intervals. For example, the second substitutes \(313\le r\le316\) and \(\log316\le144/25\). Subtracting the error from the main integral lower bound gives \(3943r/400\). This untwisted estimate enters the \hyperlink{proof:kernel570-triangle-mass632}{equal-sign weight lower bound}.
+
+
+
+\paragraph{Principal sum on the lower half of the width-18 support}\hypertarget{proof:refined-width18-lower-support}{}
+For \(e^{-36}x<t\le x\), the weight is \(w_x(t)=(36+\log(t/x))(t/x)^{-1/2}\). Its value is zero at the lower endpoint and 36 at the upper endpoint, so partial summation writes the weighted Mangoldt sum as
+\[
+ 36\psi(x)-\int_{e^{-36}x}^x w_x'(t)\psi(t)\,dt.
+\]
+The theorem \lean|Analysis.triangular18_cutoff_abel_main_term| computes this expression with \(\psi(t)\) replaced by \(t\) to get \(x(68+4e^{-18})\). Under RH, \lean|triangular18_cutoff_mangoldt_error_le_of_rh| applies the \hyperlink{proof:psi-rh-thirteen}{error estimate with coefficient 13} at the endpoint and in the integral. The \hyperlink{proof:refined-width18-abel-variation}{weight variation bound} gives a total error at most \(1456x^{3/4}\).
+
+The theorem \lean|triangular18_level_one_cutoff_sum| divides the weighted sum by \(\sqrt x\) to give the principal sum. Its lower bound is therefore \((68+4e^{-18})\sqrt x-1456x^{1/4}\), used at the original scale \(x=X\) for the \hyperlink{proof:refined-width24-outer-lower}{width-24 lower bound}.
+
+\paragraph{Principal sum on the upper half of the width-18 support}\hypertarget{proof:refined-width18-upper-support}{}
+For scale \(x>0\) and \(x<t\le e^{36}x\), let \(w_x(t)=(36-\log(t/x))(t/x)^{-1/2}\). The theorem \lean|triangular18_level_one_upper_sum| divides the weighted Mangoldt sum by \(\sqrt x\) to obtain the kernel's principal sum. The theorem \lean|Analysis.triangular18_upper_mangoldt_error_le| uses partial summation to write it before division as \(-36\psi(x)-\int_x^{e^{36}x}w_x'(t)\psi(t)\,dt\), then applies \(|\psi(t)-t|\le13t^{3/4}\) from the \hyperlink{proof:psi-rh-thirteen}{RH error estimate with coefficient 13}. The weight is zero at the upper endpoint and 36 at the lower endpoint.
+
+The main term obtained by replacing \(\psi(t)\) with \(t\) is \(x(4e^{18}-76)\) by \lean|Analysis.triangular18_upper_scaled_main_integral|. Adding the lower-end and integral errors using the \hyperlink{proof:refined-width18-abel-variation}{weight variation bound} gives at most \(13(12e^9-48)x^{3/4}\). Thus \lean|refined_18_upper_support_lower| gives
+\[
+ \sqrt x(4e^{18}-76)-13(12e^9-48)x^{1/4}
+\]
+as a lower bound, used at \(x=e^{-36}X\) in the \hyperlink{proof:refined-width24-outer-lower}{width-24 estimate at two scales}.
+
+\paragraph{Error coefficients in partial summation}\hypertarget{proof:refined-width18-abel-variation}{}
+Substituting the \hyperlink{proof:psi-rh-thirteen}{Chebyshev estimate under RH} bounds the error integral by \(13\int |w_x'(t)|t^{3/4}\,dt\). On the \hyperlink{proof:refined-width18-lower-support}{lower half of the support} set \(v=\log(x/t)\). Factoring out \(x^{3/4}\), \lean|Analysis.triangular18_cutoff_original_variation_le| uses
+\[
+ \int_0^{36}|v/2-17|e^{-v/4}\,dv
+ \le\int_0^\infty(v/2+17)e^{-v/4}\,dv=76.
+\]
+With the boundary term \(36(\psi(x)-x)\), the error coefficient is \(13(36+76)=1456\).
+
+On the \hyperlink{proof:refined-width18-upper-support}{upper half of the support} set \(v=\log(t/x)\). Here \(19-v/2\ge0\). Factoring out \(x^{3/4}\), \lean|Analysis.triangular18_upper_psi_error_integral_le| evaluates the integral as
+\[
+ \int_0^{36}(19-v/2)e^{v/4}\,dv
+   =\bigl[(84-2v)e^{v/4}\bigr]_0^{36}=12e^9-84.
+\]
+Including the boundary term \(-36(\psi(x)-x)\) gives error coefficient \(13(12e^9-48)\).
+
+\paragraph{Upper bound on the full sum modulo \(1\) at width 18}\hypertarget{proof:refined-width18-principal-upper}{}
+Let \(S_{18}(x)\) be the full arithmetic sum modulo \(1\). The kernel's support lies in \(e^{-36}x<m\le e^{36}x\), with zero weight at the lower endpoint. The theorem \lean|triangular18_level_one_arithmetic_eq_split| splits the sum at \(m=x\). Under RH, use the upper bounds from the absolute error estimates on the \hyperlink{proof:refined-width18-lower-support}{lower half} and \hyperlink{proof:refined-width18-upper-support}{upper half}. The main coefficients sum to \(4e^{18}+4e^{-18}-8\), and the error coefficients sum to \(1456+13(12e^9-48)=13(12e^9+64)\). The theorem \lean|triangular18_level_one_upper_precise_of_RH| gives
+\[
+ S_{18}(x)\le4(e^9-e^{-9})^2\sqrt x
+             +13(12e^9+64)x^{1/4}.
+\]
+From \(e<68/25\) by Mathlib's \lean|Real.exp_one_lt_d9|, the first coefficient is below \(4(68/25)^{18}<3\cdot10^8\) and the second below \(13(12(68/25)^9+64)<1.3\cdot10^6\). These numerical upper bounds are used for the \hyperlink{proof:refined-width24-principal-upper}{full width-24 sum modulo \(1\)}.
+
+\paragraph{Width-24 lower bound from two scales of width 18}\hypertarget{proof:refined-width24-outer-lower}{}
+For \(e^{-36}\le v\le1\), \lean|refined_24_outer_profile_split| expresses the width-24 weight as \(4/3\) times the width-18 weight plus \(1/3\) times the width-18 weight at \(ve^{36}\). This follows from comparing the piecewise linear formulas of the \hyperlink{proof:triangle-window-inversion}{triangular inverse Mellin transform}. With \(Y=e^{-36}X\), \lean|refined_24_outer_sum_split| applies the identity to the sum over \(Y<m\le X\). The omitted principal terms with \(m\le Y\) are nonnegative, so this sum bounds the full sum below.
+
+Under RH, \lean|refined_24_outer_lower_precise| uses the \hyperlink{proof:refined-width18-lower-support}{lower-half bound} \lean|triangular18_level_one_cutoff_sum_lower_of_rh| at the original scale and the \hyperlink{proof:refined-width18-upper-support}{upper-half bound} \lean|refined_18_upper_support_lower| at the shifted scale. Substituting \(\sqrt Y=e^{-18}\sqrt X\) and \(Y^{1/4}=e^{-9}X^{1/4}\) and adding gives \((92-20e^{-18})\sqrt X-2000X^{1/4}\). Mathlib's \lean|Real.sum_le_exp_of_nonneg| gives \(e^{18}\ge2000\), so \(20e^{-18}\le1/100\). The resulting estimate \lean|refined_24_outer_lower| with the rational coefficient enters \lean|refined_24_outer_witness|.
+
+\paragraph{Width-24 principal sum at two scales}\hypertarget{proof:refined-width24-joint-lower}{}
+Let \(16\le X\le e^{48}\). Add the truncated sum at scale \(X\) to twice the truncated sum at scale 1. By \lean|refined_24_joint_weight| the combined weight for \(1\le t\le X\) is
+\[
+ w_X(t)=t^{-1/2}(144-\log X-\log t).
+\]
+The theorem \lean|refined_24_joint_sum_abel| writes the sum as \(w_X(X)\psi(X)-\int_1^X w_X'(t)\psi(t)\,dt\). Here \(w_X(X)\ge0\) and \(w_X'(t)=t^{-3/2}((\log X+\log t)/2-73)\le0\).
+
+Hence both the boundary term and integral can use the lower bound \lean|LLS.PaperStatements.scaleOne_psi_lower|. The theorem \lean|refined_24_joint_integral_le| uses \(\psi(t)\ge0\) on \(1\le t\le16\) and an antiderivative from 16 to \(X\). The theorem \lean|refined_24_joint_lower| combines the boundary term and the primitive at \(X\), then uses the \hyperlink{proof:refined-width24-primitive-endpoints}{primitive endpoint estimate} at 16. This gives the lower bound for \lean|refined_24_inner_witness|.
+
+\paragraph{Endpoint estimates for the width-24 antiderivative}\hypertarget{proof:refined-width24-primitive-endpoints}{}
+The definition \lean|refined_24_jointPrimitive| uses the width-18 antiderivative at scale \(X/e^{36}\). The theorem \lean|refined_24_jointPrimitive_deriv| substitutes \(\log(X/e^{36})=\log X-36\) and shows that the derivative is \(-w_X'(t)\) times the \(\psi(t)\) lower bound. If \(P_X(t)\) denotes this primitive, the lower bound on the sum at two scales includes \(+P_X(X)-P_X(16)\).
+
+At the lower endpoint, \lean|joint_primitive_sixteen| gives
+\[
+ P_X(16)=\frac{876653}{1000}
+     -\frac{98717}{12000}(\log X-36+\log16)
+ \le1600.
+\]
+The last comparison uses \(X\ge1\) and \(\log16\ge0\). At the upper endpoint, \lean|refined_24_primitive_endpoint| combines \(P_X(X)\) with the lower bound for \(w_X(X)\psi(X)\). The remaining expression \((63/10)(140-2\log X)X^{-1/4}\) is nonnegative for \(\log X\le48\) and can be dropped. The two endpoint estimates give the \hyperlink{proof:refined-width24-joint-lower}{lower bound for the principal sum at two scales}.
+
+
+
+\paragraph{Subgroup comparison at width 24}\hypertarget{proof:refined-width24-subgroup-comparison}{}
+Let \(H\le(\mathbb Z/q\mathbb Z)^\times\) have index \(J\), and let \(A\) be the group of characters that equal 1 on \(H\). The theorem \lean|NumberTheory.card_subgroupAnnihilator| gives \(|A|=J\). If every prime up to the cutoff is coprime to \(q\) and belongs to \(H\) modulo \(q\), complete multiplicativity gives the same property for prime powers up to the cutoff. The theorem \lean|MellinKernel.principal_sum_le_primitive_of_noSmall| uses \hyperlink{proof:primitive-character-average}{transfer to primitive characters} to bound \(J\) times the truncated principal sum by the full sums for the primitive characters inducing those in \(A\). Separating the principal term, \lean|refined_24_finite_principal_bound| applies the analytic estimate for primitive characters to the remaining \(J-1\) terms.
+
+The theorem \lean|refined_24_credited_conductor| uses \hyperlink{proof:refined-width24-oscillating-zeros}{lower bounds for the zero sum and reciprocal-scale arithmetic sum}. Moving the zero lower bound to the right adds 48 to the coefficient of the log conductor for each nonprincipal character and retains the two scale-one arithmetic terms and the deduction 54. In the sum of the primitive character terms at scale 1, \lean|refined_24_credited_principal| uses the \hyperlink{proof:triangle-scale-one-credit}{scale-one character lower bound}, so the truncated sum modulo \(1\) enters twice. Apply the \hyperlink{proof:refined-width24-gamma-budget}{two gamma estimates at reciprocal scales} and the \hyperlink{proof:subgroup-conductor-log-sum}{upper bound on the log conductor sum}.
+
+Write \(S_{24}(x)\) for the full arithmetic sum modulo \(1\) and \(S_{24}(x;X)\) for its truncation at \(m\le X\). For \(x\ge1\) the triangular weight at \(x\) is \((48-\log x)_+=\max\{0,48-\log x\}\). The theorem \lean|refined_24_paper_comparison| gives
+\[
+\begin{aligned}
+ J\bigl(S_{24}(x;X)+2S_{24}(1;X)\bigr)
+ &\le S_{24}(x^{-1})+S_{24}(x)+2S_{24}(1)\\
+ &\quad +(J-1)\bigl((48+(48-\log x)_+)\log q+16000\bigr).
+\end{aligned}
+\]
+The theorem \lean|refined_24_numeric_comparison| uses the \hyperlink{proof:refined-width24-principal-upper}{full sums modulo \(1\) upper bound} at all three scales on the right. With \(x=X\), the result enters \lean|refined_24_inner_witness| and \lean|refined_24_outer_witness|.
+
+\paragraph{Lower bound for character sums at scale 1}\hypertarget{proof:triangle-scale-one-credit}{}
+Assume every prime up to \(X\ge0\) is coprime to \(q\) and has residue in \(H\). Let \(A\) be the group of characters trivial on \(H\) and \(\chi^\ast\) the primitive character inducing \(\chi\in A\). The theorem \lean|MellinKernel.principal_sum_level_one_of_no_divisor| replaces the principal character modulo \(q\) by the one modulo \(1\) in the truncated sum. The \hyperlink{proof:primitive-character-average}{comparison with full primitive character sums} at scale 1 gives \(\sum_{\chi\in A}\operatorname{Re}S_{\chi^\ast}(1)\ge JS_{24}(1;X)\), with \(S_{\chi^\ast}\) the corresponding full arithmetic sum.
+
+Remove the principal term \(S_{24}(1)\). The inverse character has the same real part of its arithmetic sum, so \lean|MellinKernel.scaleOne_pair_lower| at width 24 gives
+\[
+ 2JS_{24}(1;X)-2S_{24}(1)
+ \le\sum_{\chi\in A,\ \chi\ne1}
+   \operatorname{Re}\bigl(S_{\chi^\ast}(1)+S_{(\chi^\ast)^{-1}}(1)\bigr).
+\]
+This gives \(2JS_{24}(1;X)\) on the left and \(2S_{24}(1)\) on the right in the \hyperlink{proof:refined-width24-subgroup-comparison}{subgroup comparison}.
+
+\paragraph{Upper bound on the full sum modulo \(1\) at width 24}\hypertarget{proof:refined-width24-principal-upper}{}
+Let \(S_\alpha(x)\) be the full arithmetic sum modulo \(1\) at width \(\alpha\) and scale \(x>0\). In coordinate \(t=\log(m/x)\), \lean|refined_24_profile_cover| shows
+\[
+ (48-|t|)_+\le (36-|t-12|)_++(36-|t+12|)_+.
+\]
+For \(|t|\ge12\), the triangle whose center has the sign of \(t\) alone covers the left side. For \(|t|\le12\), the right side is 48. Multiplying by the nonnegative weight \(\Lambda(m)/\sqrt m\) and taking the absolutely convergent sum, \lean|refined_24_principal_le_shifted| gives \(S_{24}(x)\le S_{18}(xe^{12})+S_{18}(xe^{-12})\).
+
+Under RH, the \hyperlink{proof:refined-width18-principal-upper}{width-18 bound modulo \(1\)} \lean|triangular18_level_one_arithmetic_upper_of_rh| gives \(S_{18}(y)\le 3\cdot10^8\sqrt y+1.3\cdot10^6 y^{1/4}\). The two scales multiply the coefficients by \(e^6+e^{-6}\) and \(e^3+e^{-3}\), respectively. Using \(e\le68/25\) from Mathlib's \lean|Real.exp_one_lt_d9| and bounding the negative exponentials by 1 gives 410 and 22. Round up to \(1.3\cdot10^{11}\sqrt x+5\cdot10^8x^{1/4}\) in \lean|refined_24_principal_upper| for the \hyperlink{proof:refined-width24-subgroup-comparison}{common subgroup comparison}.
+
+\paragraph{Gamma comparison at width 24}\hypertarget{proof:refined-width24-gamma-budget}{}
+Pair the gamma integrals for \(\chi,\chi^{-1}\) at \(x,x^{-1}\). The theorem \lean|refined_24_central_gamma_norm| bounds each unnormalized integral by \(46464\) in norm via the \hyperlink{proof:refined-width24-gamma-central}{central-line estimate}. With \(1/(2\pi)<1/6\), \lean|refined_24_gamma_norm_le| bounds each normalized term by \(8000\). Bounding each real part by its norm, \lean|refined_24_gamma_pair_le| gives \(16000\) for the real part of one pair.
+
+The theorem \lean|refined_24_credited_conductor| sums this bound for the \(J-1\) nonprincipal characters. The \hyperlink{proof:refined-width24-gamma-scale-one}{deduction from gamma at scale 1} is \(54(J-1)\), leaving at most \(15946(J-1)\) for the gamma terms. The \hyperlink{proof:refined-width24-subgroup-comparison}{common subgroup comparison} rounds this up to \(16000(J-1)\).
+
+\paragraph{Sign of the gamma term at scale 1}\hypertarget{proof:refined-width24-gamma-scale-one}{}
+Write \(G_\chi(1)\) for the normalized gamma integral at scale 1. The theorem \lean|MellinKernel.gammaIntegral_eq_central| shifts the integral from the line of real part \(9/16\) used in the explicit formula to the imaginary axis. The kernel is nonnegative there and its normalized integral is \(2\cdot24=48\) by the \hyperlink{proof:triangle-window-kernel-mass}{kernel-mass formula}.
+
+Use \(b=1/4\) for even characters and \(b=3/4\) for odd characters. The theorem \lean|refined_24_gamma_re_le_neg27| splits the real part of the logarithmic derivative of the gamma factor into the constant \((-\log\pi+\psi_\Gamma(b))/2\) and the height increment \((\operatorname{Re}\psi_\Gamma(b+it/2)-\psi_\Gamma(b))/2\). By the \hyperlink{proof:digamma-euler-series}{Euler series}, \(\psi_\Gamma\) is increasing on the positive real axis, so for \(b\le1\), \(\psi_\Gamma(b)\le\psi_\Gamma(1)=-\gamma\). With \(\log\pi\ge1\) and Mathlib's \lean|Real.one_half_lt_eulerMascheroniConstant|, the constant is at most \(-3/4\). The \hyperlink{proof:triangle-digamma-increment}{height-increment estimate} bounds the normalized integral of the increment by 9. Hence \(\operatorname{Re}G_\chi(1)\le48(-3/4)+9=-27\).
+
+The theorem \lean|refined_24_mass_signed_formula| applies the \hyperref[proof:completed-mellin-contour]{explicit formula} at scale 1 to \(\chi\) and its inverse, using nonnegativity of the kernel on the zeros under GRH. For a primitive nonprincipal character modulo \(q\), the absolute zero mass plus the real parts of the two scale-one arithmetic sums equals \(48\log q+\operatorname{Re}(G_\chi(1)+G_{\chi^{-1}}(1))\). The theorem \lean|refined_24_mass_signed_GRH| deducts 54 on the right and supplies the \hyperlink{proof:refined-width24-gamma-budget}{width-24 gamma comparison}.
+
+\paragraph{Transferring the scale-one zero mass to other scales}\hypertarget{proof:refined-width24-oscillating-zeros}{}
+Let \(S_\chi(x)\) be the full arithmetic sum at width 24 twisted by the primitive character and \(Z_\chi(x)\) the corresponding zero sum. For \(x>0\), the phase \(x^{i\operatorname{Im}\rho}\) at each zero has absolute value 1, so \lean|MellinKernel.norm_oscillatingZeroTerm| preserves the absolute mass from scale 1. Applying the triangle inequality to the absolutely convergent sum and inserting the \hyperlink{proof:refined-width24-gamma-scale-one}{signed upper bound at scale 1}, \lean|refined_24_osc_zero_lower| gives
+\[
+ \operatorname{Re}Z_\chi(x)\ge
+ -48\log q+\operatorname{Re}\bigl(S_\chi(1)+S_{\chi^{-1}}(1)\bigr)+54.
+\]
+Here \(q\) is the modulus of the primitive character \(\chi\).
+
+For the subgroup comparison, sum this lower bound over the primitives corresponding to the nonprincipal characters and bound the arithmetic sum at the reciprocal scale \(x^{-1}\) in the two-scale explicit formula. The theorem \lean|refined_24_inverse_sum_lower| removes the principal term from the \hyperlink{proof:primitive-character-average}{nonnegative average over all primitives}. The inverse character sum is the complex conjugate, so the real part of the remaining sum is at least \(-S_{24}(x^{-1})\). These two lower bounds retain the scale-one arithmetic sums and deduction 54 in the \hyperlink{proof:refined-width24-subgroup-comparison}{common subgroup comparison}.
+
+
+
+\paragraph{Height increment of the digamma function}\hypertarget{proof:triangle-digamma-increment}{}
+Let \(b\ge1/4\) and put \(r=b+n\). Taking real parts of the difference of the \hyperlink{proof:digamma-euler-series}{Euler series} at \(b+it/2\) and \(b\) gives \((t/2)^2/(r(r^2+(t/2)^2))\) in term \(n\). Denote its product with \(|K_\triangle(it)|/2\) by \(F_n(t)\). The \hyperlink{proof:triangle-window-kernel-mass}{imaginary-axis formula} gives \(t^2|K_\triangle(it)|=4\sin^2(\alpha t)\le4\), hence
+\[
+ 0\le F_n(t)=\frac{1}{2r}\frac{t^2|K_\triangle(it)|}{(2r)^2+t^2}
+ \le \frac{2}{r((2r)^2+t^2)}.
+\]
+Integrating the last rational function on the real line gives \(\pi/r^2\). The theorem \lean|triangular_digamma_correction_integral_le_series| uses these summable bounds to exchange the series and integral by Mathlib's \lean|MeasureTheory.integral_tsum_of_summable_integral_norm|. The normalized integral is at most \(\tfrac12\sum_{n\ge0}(b+n)^{-2}\). The first summand before the factor \(1/2\) is at most 16, and the remaining sum is at most 2 by the inverse-square estimate of Section~\ref{proof:digamma-log-error}. This gives the upper bound \(9\) in \lean|Analysis.triangular_digamma_correction_integral_le_nine|, used for the \hyperlink{proof:refined-width24-gamma-scale-one}{sign of the gamma term at scale 1}.
+
+\paragraph{Kernel decay on the central line}\hypertarget{proof:refined-width24-central-decay}{}
+Substitute \(\alpha=24\) in the \hyperlink{proof:triangle-window-kernel-mass}{sinc formula on the imaginary axis}. By Mathlib's \lean|Real.abs_sinc_le_one|, \(|K_\triangle(it)|\le2304\). For \(t\ne0\), \(t^2|K_\triangle(it)|=4\sin^2(24t)\le4\), and the inequality also holds at \(t=0\). Multiplying the latter bound by \(24^2\) and adding it to the former gives the upper bound of \lean|refined_24_central_decay|
+\[
+ |K_\triangle(it)|\le\frac{4608}{1+(24t)^2}.
+\]
+Keeping \(24t\) in the denominator gives a factor of \(1/24\) when changing variables in the \hyperlink{proof:refined-width24-gamma-central}{central-line integral}.
+
+\paragraph{Gamma factor on the central line}\hypertarget{proof:triangle-gamma-central-log}{}
+Let \(s=1/2+it\) and take \(a=0,1\) according to parity. The logarithmic derivative of the gamma factor is \(-\tfrac12\log\pi+\tfrac12\psi_\Gamma((s+a)/2)\), where \(\psi_\Gamma=\Gamma'/\Gamma\) is the digamma function. For \(z=(s+a)/2\), the real part is \(1/4\) or \(3/4\). Apply the \hyperlink{proof:digamma-linear-positive}{linear digamma estimate} with \(\delta=1/4\). Substituting \(|z|\le3/4+|t|/2\), \(\log\pi\le3\) and \(\pi<4\), \lean|gammaLogDeriv_central_linear| bounds the absolute logarithmic derivative by \(10+|t|\), hence by 11 for \(|t|\le1\).
+
+For \(|t|\ge1\), \lean|norm_digamma_central_strip_le_log| uses the recurrence to shift from \(z=(s+a)/2\) to \(z+2\). The two reciprocals contribute at most 4 because \(|\operatorname{Im}z|\ge1/2\). The logarithm approximation error at the shifted point is at most 8 by Section~\ref{proof:digamma-log-error}. Bound the absolute argument by \(\pi\) and use \(|z+2|\le7/2+|t|/2\le4+|t|\). With \(\log\pi\le3\) and \(\pi<4\), the bound \(11+\tfrac12\log(4+|t|)\) in \lean|triangular_gamma_central_log_bound| applies in both ranges. It enters the \hyperlink{proof:refined-width24-gamma-central}{width-24 gamma integral}.
+
+\paragraph{Gamma integral on the central line}\hypertarget{proof:refined-width24-gamma-central}{}
+For \(x>0\), \(|x^{it}|=1\), so the norm estimate on the central line is independent of scale. Multiply the \hyperlink{proof:refined-width24-central-decay}{kernel decay} by the \hyperlink{proof:triangle-gamma-central-log}{logarithmic gamma factor bound} and use \(|t|\le|24t|\). The integrand norm is at most
+\[
+ 11\cdot4608\frac{\log(4+|24t|)+1}{1+(24t)^2}.
+\]
+Integrate by Mathlib's \lean|MeasureTheory.norm_integral_le_of_norm_le| and set \(v=24t\). The integral bound \(22\) from Section~\ref{proof:log-inverse-square-integral} gives \(11\cdot4608\cdot22/24=46464\). This enters the \hyperlink{proof:refined-width24-gamma-budget}{comparison for two reciprocal scales}.
+
+\paragraph{Log conductor sum of nonprincipal characters}\hypertarget{proof:subgroup-conductor-log-sum}{}
+Let \(A\) be the group of characters trivial on \(H\) and \(J\) the index of \(H\). Mathlib's \lean|DirichletCharacter.conductor_dvd_level| gives that the conductor \(f_\chi\) of each \(\chi\in A\) divides \(q\). Thus \(1\le f_\chi\le q\) and \(\log f_\chi\le\log q\). The theorem \lean|NumberTheory.card_subgroupAnnihilator| gives \(|A|=J\), leaving \(J-1\) nonprincipal terms. Hence \lean|subgroupConductorLogSum_le| gives
+\[
+ \sum_{\chi\in A,\ \chi\ne1}\log f_\chi\le(J-1)\log q.
+\]
+This estimate enters the \hyperlink{proof:refined-width24-subgroup-comparison}{width-24 subgroup comparison} and the \hyperlink{proof:quarter-high-abel}{large-exponent case of the quarter-square bound}.
+
+\paragraph{Sign of the sum after transfer to primitive characters}\hypertarget{proof:primitive-character-average}{}
+The theorem \lean|primitive_difference_sum_re_nonneg| uses that the original and primitive characters agree at integers coprime to the original modulus \(q\). On nonunits the original character vanishes. The Mangoldt weight is nonzero only at prime powers \(p^k\), reducing the comparison to a sum of primitive character values at \(p^k\).
+
+The theorem \lean|NumberTheory.sum_primitive_prime_pow_re_nonneg| retains only the characters whose conductors are coprime to \(p\). For the other primitives, the value is zero by \lean|DirichletCharacter.apply_eq_zero_iff|. The remaining characters form a subgroup, and evaluation of the associated primitive at \(p^k\) is a homomorphism by \hyperlink{proof:primitive-evaluation-multiplicative}{evaluation at the level with the \(p\)-part removed}. By character orthogonality the sum is the order of the subgroup for a trivial evaluation and zero otherwise. Since the kernel weight is nonnegative, the real difference after replacing the characters is nonnegative at each integer. The theorem \lean|sum_tsum_re_le_primitive| exchanges the countable sum and finite character sum to transfer this sign to the full sum, for use in the \hyperlink{proof:refined-width24-subgroup-comparison}{width-24 subgroup comparison}.
+
+\paragraph{Evaluation when the conductor is coprime to \(p\)}\hypertarget{proof:primitive-evaluation-multiplicative}{}
+Set \(q'=q/p^{v_p(q)}\). The theorem \lean|NumberTheory.range_changeLevel_ordCompl| identifies the pullbacks from characters modulo \(q'\) to characters modulo \(q\) with those whose conductors are coprime to \(p\). In one direction \lean|DirichletCharacter.conductor_changeLevel| preserves the conductor. In the other, the conductor divides \(q'\), so the primitive character first pulls back to \(q'\). The theorem \lean|DirichletCharacter.changeLevel_trans| shows that the subsequent pullback to \(q\) recovers the original character.
+
+Since \(p\) is a unit modulo \(q'\), \lean|DirichletCharacter.primitiveCharacter_apply_of_isCoprime| gives agreement at \(p\) between the primitive and the pullback. The theorem \lean|NumberTheory.primitive_prime_value_mul| multiplies two characters at level \(q'\) and uses Mathlib's \lean|MulChar.mul_apply| to show that evaluation respects multiplication. Evaluation at \(p^k\) is the \(k\)-th power of evaluation at \(p\) and also respects multiplication. This proves the \hyperlink{proof:primitive-character-average}{nonnegativity of the sum of primitive values}.
+

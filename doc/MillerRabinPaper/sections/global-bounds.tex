@@ -1,0 +1,166 @@
+\section{全域上界の導出と素数判定}\label{ux65e2ux77e5ux306eux4fc2ux6570ux306eux5168ux57dfux63a5ux7d9aux3068ux7d20ux6570ux5224ux5b9a}
+
+\subsection{主定理の証明}\label{proof:main-11}
+GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
+\(L\le663\) または非例外型なら、第~\ref{proof:main-4}節の四分の一上界以下に棄却素数底があり、
+その底は式~\eqref{eq:mr-cutoff-comparison}により Gaussian 上限内にある。
+残る \(L>663\) の一様 Korselt 三素数積では、
+\hyperlink{proof:gaussian-uniform-ranges}{一様型の区間接続}から \(F(L)\) 以下の証人を得る。
+どちらの場合も \(q_{\mathrm{MR}}(n)\le F(L)\) が従う。第~\ref{sec:mr-spline-global}節の独立した二次上界を合わせると、\hyperref[thm:mr-main-witness]{主定理}の全域上界を得る。四分の一上界の適用域は第~\ref{proof:main-10}節で示す。
+この証人上界から素数判定の同値を導く手順は第~\ref{proof:main-13}節、
+非減少な上界を累積最大値に適用する手順は第~\ref{proof:cumulative-bound}節に示す。
+
+\subsection{型と区間による上界の接続}\label{proof:combined-bounds}
+
+系~\ref{thm:H}の上界は、四分の一評価と全域評価を入力の型に応じて選んで得る。
+
+\begin{proof}[証明]
+
+\(L\le\MRQuarterLimit{}\) なら \lean|quarter_witness_to679082| を、非例外型なら \lean|quarter_nonuniform_witness| を適用する。いずれも \(\max\{2,L^2/4\}\) 以下に棄却素数底を与える。残る \(L>\MRQuarterLimit{}\) の一様 Korselt 三素数積には、定理~\ref{thm:G} の全域上界を用いる。\cite{MRCurrent}
+
+\end{proof}
+
+\subsection{改良スプラインによるライブラリの全域評価}\label{sec:mr-spline-global}
+
+\lean|refined_global_witness| は GRH の下で、\(L\ge8\) の奇合成数に対して \(p<dL^2\)、\(d=\MRQuadraticCoefficient{}\) を満たす棄却素数底を与える。\lean|refined_global_prime_criterion| は同じ範囲で上限 \(dL^2\) による素数判定を与える。\cite{MRCurrent}
+証人定理は \(L\le245354\) を \lean|witness_2699999999_to245354| で処理する。この枝は \(\max\{2,0.2699999999L^2\}\) 以下に証人を与える。\(L\ge10^{25}\) は \lean|refined_tail_witness_strict| が与える係数 \(0.2700612758898217516112\) の厳密上界を使う。中間の非 UKT 型には四分の一上界を適用する。
+UKT 型の中域では \(X=dL^2\)、\(S=\log X\) とおく。全素数底が通過すると仮定し、符号付き素数和について、\(S=28.251\) を境に上下界を切り替える。低い側の下界は \lean|refined_prime_lower_log23|、高い側は \lean|refined_prime_lower_log28| から得る。上界には相関核の Fourier 減衰と極の下界を使い、高い側ではガンマ項の評価も使う。補正後の上下界を次の比較に渡す。\cite{MRCurrent}
+
+\paragraph{中域の矛盾に使うスカラー不等式}\label{sec:mr-spline-scalar}
+改良スプラインを \(w\)、その二乗積分を \(N=\int_{\mathbb R}w(u)^2\,du\) とし、平行移動した質量を \(J=\mathrm{refinedAppendixMass}\) と書く。\lean|refined_appendix_mass_certified| は標本和とクリップ補正から
+\[
+ J>1.2828550359318288975508\,N
+\]
+を与える。\(P\) を \lean|refinedMidPrimeSum|、\(P'\) をその補正後の値とする。コードでは \(S<28.251\) で \(P'=P+\mathrm{refinedMidEnvelopeError}(S)+0.5\)、それ以外で \(P'=P-\mathrm{refinedMidSignedError}(S)\) とする。全通過の仮定から得る二つの不等式は
+\[
+ J\sqrt X-E(S)\le P'\le \frac{2NL}{3},
+ \qquad E(S)=\max\{0,\mathrm{refinedMidFactor}(S)\}.
+\]
+従って \(\sqrt X=\sqrt d\,L>0\) を用いると \(J-2N/(3\sqrt d)\le E(S)e^{-S/2}\) となる。一方、\lean|refined_mid_global_log_gap| と \lean|refined_spline_norm_exact| を使った比較では
+\[
+ E(S)e^{-S/2}
+   <N\left(1.28285503593182889755-\frac{2}{3\sqrt d}\right)
+   \le J-\frac{2N}{3\sqrt d}.
+\]
+この矛盾から \lean|refined_global_middle_witness| が棄却素数底を得る。\cite{MRCurrent}
+
+\(L<8\) では第~\ref{proof:main-10}節の小入力評価と \(d>1/4\) から \(q_{\mathrm{MR}}(n)\le B_d(L)\) が従う。従って本稿の全域上界では常に \(B_d(L)\) を使える。また、有限域 \(8\le L\le1.7\cdot10^{12}\) では \lean|refined_finite_2700612758898| が、さらに小さい係数 \(0.2700612758898\) の厳密上界を与える。\cite{MRCurrent}
+
+\paragraph{中域と高域で共通の極の下界}\label{sec:mr-spline-pole}
+整数標本 \(q_i=\mathrm{refinedSplineSample}(i)\) に対し、
+\[
+ M_s=\frac{1}{10240\cdot10^{15}}\sum_{i=0}^{289280}q_i
+        \exp\!\left(s\left(\frac{i}{10240}-\frac{13}{4}\right)\right),
+ \qquad s=\pm\tfrac12
+\]
+と置く。負側は標本重みの認証から \(M_{-1/2}\ge1.98514\) を得る。正側は三次補間部の下界 \(5.1794\) と減衰部の下界 \(33.65685\) を足し、\(M_{1/2}\ge38.83625\) とする。相関核を \(C\)、その Fourier--Laplace 変換を \(\widehat C\) と書く。\lean|refined_correlation_pole_lower| は線形補間の基底関数の指数モーメントが1以上であることから、極での変換値に
+\[
+ 154.19<2\cdot1.98514\cdot38.83625
+ \le 2\operatorname{Re}\widehat C\left(\frac{i}{4\pi}\right)
+\]
+を与える。この比較を \lean|refined_correlation_pole_certified| が中域の符号付き素数和の上界と高域の証人定理へ渡す。\cite{MRCurrent}
+
+\paragraph{係数0.27の有限域}
+GRH の下で \(L\le245354\) なら、上で使った係数 \(0.2699999999\) の証人上界から係数 \(0.27\) の判定も従う。\(245354\le L\le300000\) の UKT 型を扱う \lean|witness_027_to300000_of_signed_sums| には、\(X=0.27L^2\) での片側評価 \(\psi(X)\ge X-1.17\sqrt X\) と、全通過時の符号付き素数和の上下界が仮定として残る。この定理は両入力から棄却素数底を得る接続を与える。\cite{MRCurrent}
+
+\subsection{素数判定同値への移行}\label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}\label{proof:main-13}
+
+\begin{prooflemma}[証人上界から素数判定へ]\label{lem:witness-to-criterion}
+奇数 \(n>1\) と実数 \(T<n\) を取る。\(n\) が合成数なら \(T\) 以下に
+棄却素数底が存在すると仮定する。このとき、\(n\) が素数であることと、
+\(T\) 以下のすべての素数底が強 Miller--Rabin テストを通過することは同値である。
+\end{prooflemma}
+\begin{proof}
+合成数なら仮定の証人で棄却される。素数なら各検査底 \(p\) は \(0<p<n\) なので
+法 \(n\) で非零である。\(n-1=2^sd\) と書くと、Fermat の小定理により
+\((p^d)^{2^s}=1\) である。\(p^d\ne1\) なら、反復平方で初めて1になる直前の値は
+体 \(\mathbb Z/n\mathbb Z\) で \(y^2=1\) と \(y\ne1\) を満たす。\((y-1)(y+1)=0\) より \(y=-1\) である。
+従って各検査底は強 MR 条件を満たす。
+\end{proof}
+
+\(L=\log n\) とする。指数級数より \(n=e^L\ge1+L+L^2/2>cL^2\) であり、奇数 \(n>1\) では \(2<n\) でもある。式~\eqref{eq:mr-cutoff-comparison}と \(1/4<d<c\) を合わせると
+\begin{equation}\label{eq:mr-cutoff-below-input}
+ B_{1/4}(L)\le \min\{F(L),B_{d}(L)\}\le \max\{F(L),B_{d}(L)\}<n.
+\end{equation}
+\(B_{1/4}(L)\le B_d(L)\) なので、これらの上限はいずれも補題の条件を満たす。
+主定理の証人上界を補題~\ref{lem:witness-to-criterion}に入れると、
+\(B_{d}(L)\) では系~\ref{thm:I}、\(F(L)\) では系~\ref{thm:J}が従う。
+\(L\le\MRQuarterLimit{}\) なら \(B_{1/4}(L)\) を使える。
+
+素数側の Lean 証明で使う補題は付録~\ref{app:mr-prime-proof}に示す。
+
+\subsection{素因数分解を使わない判定}\label{sec:mr-integer-cutoff}\hypertarget{proof:mr-rounded-cutoff}{}
+第~\ref{proof:main-13}節の二次上限を使うなら、因数分解による型の判定は不要である。\(n<2\) は素数でなく、\(n=2\) は素数であり、残る偶数は合成数である。奇数 \(n>1\) には、有理区間認証で \(L_+\ge\log n\) を求め、
+\[
+U=\max\{2,\MRQuadraticCoefficient{}L_+^2\},\qquad B=\min\{n-1,\lfloor U\rfloor\}
+\]
+とする。\(B\) 以下の素数を順に底として強テストを行い、棄却があれば合成数、すべて通過すれば GRH の下で素数とする。
+
+定理の実数上限を \(T\) とする。\(p\le T\le U\) を満たす素数 \(p\) は整数なので
+\(p\le\lfloor U\rfloor\) である。さらに \(n\ge3\) では
+\(T\le\max\{2,(\log n)^2\}<n\) だから \(p\le n-1\) でもあり、\(p\le B\) が従う。
+素数入力では \(B<n\) により検査する底はすべて入力と互いに素である。
+検査回数は最大 \(\pi(B)\) 回であり、素数の列挙と上限計算にも時間がかかる。
+
+Gaussian 補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を有理数で認証する。さらに \(0\le E_-\le e^{-(L_+/11000)^2}\) を認証すれば、指数の単調性から \(L_-E_-\le L e^{-(L/11000)^2}\) となる。従って
+\[
+ U=\max\!\left\{2,\frac{L_+^2}{4},
+       \frac{9090}{33659}L_+^2-\frac{53}{4}L_-E_-\right\}
+\]
+は \(F(L)\) の有理上界である。加算される二次項には上端を、差し引く補正項には下端を使う。この \(U\) で同じ \(B\) を計算すれば、検査に必要な素数底をすべて含む。
+
+対数の上端 \(L_+\le\MRQuarterLimit{}\) が認証できた場合は、\(U=\max\{2,L_+^2/4\}\) を使える。
+下端と上端が\MRQuarterLimit{}を挟む場合にも、全域の二次上限または Gaussian 上限で判定できる。
+
+\subsection{対数\MRQuarterLimit{}までの素数判定同値}\label{proof:main-10}
+
+GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たすとき、\(p\le\max\{2,L^2/4\}\) のすべての素数底で強 Miller--Rabin テストを通過することと、\(n\) が素数であることは同値である。現行 Lean ソースの定理 \lean|prime_millerRabin_025_L679082_criterion| がこの同値を与える。\cite{MRCurrent} 比較課題での宣言は付録~\ref{app:mr-quarter-679082}に示す。
+
+比較課題の解答は、第~\ref{sec:grh-equivalences}節の \(\mathcal S\Rightarrow\mathcal G\) に対応する \lean|zeros_on_line_iff_grh| の順方向で仮定を移し、ライブラリの同名定理を呼ぶ。比較課題の \lean|IsStrongMillerRabinProbablePrime| とライブラリの \lean|StrongMillerRabinPass| は定義を展開すると一致するため、この箇所で通過条件の同値補題を別に適用する必要はない。\cite{G3,MRCurrent}
+
+\paragraph{3000未満の奇数に対する有限判定}\hypertarget{proof:small-mr-finite-classification}{}
+\lean|baseTwoClassifyBelow3000| は、奇数を \(n=2k+1\)、\(0\le k<1500\) と書き、\(k\) を256個ずつの5区間と最後の220個に分ける。各区間で \(n=1\)、底2での棄却、素数、\(n=2047\) のいずれかを証明する。棄却の枝では \lean|baseTwoRejectCheck| が \(n-1=2^sd\) の分解と \(d\) の奇性を確かめ、\(2^d\not\equiv1\pmod n\) およびすべての \(0\le j<s\) に対する \(2^{2^jd}\not\equiv-1\pmod n\) を剰余計算で検査する。\lean|baseTwoRejectCheck_sound| は \(2\nmid d\) と \(n-1\ne0\) から Mathlib の \lean|Nat.maxPowDvdDiv_of_pow_mul_eq| を使い、検査した \(s,d\) が強テストの定義で使う分解と一致することを示す。\lean|zmodPow_eq_pow| で実行用の剰余べき乗を \(\mathbb Z/n\mathbb Z\) のべき乗に移せば、検査結果は強テストの二つの通過条件をともに否定する。
+
+従って \(1<n<3000\) の奇合成数のうち \(2047\) 以外は底2で棄却される。\lean|baseThreeRejects_2047| は \(2046=2\cdot1023\) なので \(j=0\) だけを調べ、\(3^{1023}\equiv1565\pmod{2047}\) が \(1\) と \(-1\) のどちらにも等しくないことから底3での棄却を得る。\lean|exists_prime_small_three| は、この二つの場合を \lean|strongMillerRabinWithBase_eq_false_iff_not_pass| で命題としての素数証人に移す。\cite{R21}
+
+\hypertarget{proof:quarter-criterion-composite}{}全通過を仮定した合成数に \lean|quarter_witness_to679082| を適用すると、検査上限以下に棄却素数底が得られて矛盾する。\lean|quarter_witness_of_ukt| は、一様 Korselt 三素数積（UKT）に \lean|quarter_ukt_witness_to679082| を適用し、非 UKT に \lean|quarter_nonuniform_witness| を適用する。後者は全域定理であり、次の小入力の分岐を含む。\cite{MRCurrent}
+
+\hypertarget{proof:quarter-small-inputs}{}\(L\le8\) では、\lean|lt_3000_of_log_le_eight| が\hyperlink{proof:rational-log-certificate}{対数の有理区間認証}を \(3000\) に尺度 \(12\)、展開次数 \(12\) で適用し、\(\log3000\ge8001/1000>8\) を得る。もし \(n\ge3000\) なら Mathlib の \lean|Real.log_le_log| により \(L\ge\log3000>8\) となるので、\(n<3000\) である。\hyperlink{proof:small-mr-finite-classification}{有限判定}を使う \lean|exists_prime_smallInterval| は \(n<2047\) で底2、\(2047\le n<3000\) で底2または3の棄却証人を与える。前者では外側の最大値の枝 \(2\) が底を覆う。後者では \(2047\) に同じ対数認証を尺度 \(11\)、展開次数 \(12\) で適用し、\(\log2047\ge7\) を得る。従って \(L\ge7\) であり、\(3\le7^2/4\le L^2/4\) となる。これが \lean|exists_prime_reject_quarter_small| の小入力分岐である。\(L>8\) の\hyperlink{proof:quarter-nonuniform-dispatch}{非例外型}には \lean|quarter_nonuniform_log8| を適用する。一様型の \(L\le663\) は \lean|quarter_ukt_witness_to663| が扱う。従来の区間分割は第~\ref{sec:quarter-uniform-intervals}節に示す。\cite{Q663,MRCurrent}
+
+\paragraph{一様型の区間 \texorpdfstring{\(663<L\le\MRQuarterLimit{}\)}{663 < L ≤ \MRQuarterLimit{}}}
+\(y=L/2\) と置くと \(331.5< y\le339.541\) となる。固定核の重みを \(w_m=\mathrm{quarterStairWeight}(m)\) と書く。\lean|quarter_stair_ukt_witness_of_bands| は \(109893\) を境とする二つの質量帯と疎な高次素数冪を使い、総和 \(\sum_{m<1202610}w_m\) の上界 \(655.7222738976\) と初期和 \(\sum_{m<1202610,\ \mathrm{minFac}(m)<109893}w_m\) の下界 \(492.738393716373\) を得る。\lean|quarter_stair_crossings| は篩と外側への丸めを使い、\((663/2)^2<p\le339.541^2\) の各素数 \(p\) で、最小素因子が \(p\) 未満の項の和の4倍が \(4\sqrt p+643.5854733039\) より大きいことを検査する。右端では最小素因子が \(339.541^2\) 以下の項も含め、\(4\cdot339.541+643.5854733039\) と比較する。
+隣り合う素数の間では和が一定で、比較先 \(4y+643.5854733039\) は増加する。従って交点と右端の検査で全実区間を覆う。明示公式による比較に渡すと、\(p<L^2/4\) の棄却素数底が得られる。\cite{MRCurrent}
+
+素数方向では \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) と \lean|prime_pass_of_log_sq| を使う。この補題は\hyperlink{proof:mr-prime-direction}{全域判定の素数方向}と同じ二つの枝を使う。\(8\le L\le\MRQuarterLimit{}\) の全型については、\lean|quarter_stair_witness_679082| が \(L^2/4\) の超越性を使い、上限を厳密不等号にできる。\cite{MRCurrent}
+
+\subsection{累積最大値の上界}\label{ux7d2fux7a4dux6700ux5927ux5024ux3068ux5207ux66ffux70b9ux4ee5ux524dux306eux5165ux529b}\label{proof:cumulative-bound}
+
+\(Q_{\mathrm{MR}}(N)\) は、\(9\le n\le N\) を満たす奇合成数についての \(q_{\mathrm{MR}}(n)\) の最大値であり、その集合が空なら0である。従って \(N\) の増大とともに減少しない。この性質に対し、個別の入力における \(q_{\mathrm{MR}}(n)\) や、そのために選んだ点ごとの上界は、前の入力で必要だった底の大きさを保持しない。
+
+\hypertarget{proof:cumulative-from-monotone}{}
+\begin{prooflemma}[点ごとの上界から累積上界へ]\label{lem:monotone-witness-envelope}
+\(U\) を \([\log9,\infty)\) 上の非減少関数とする。すべての奇合成数 \(n\) で
+\(q_{\mathrm{MR}}(n)\le U(\log n)\) なら、任意の実数 \(N\ge9\) に対して
+\(Q_{\mathrm{MR}}(N)\le U(\log N)\) が成り立つ。
+\end{prooflemma}
+\begin{proof}
+範囲内の奇合成数 \(n\) について \(\log n\le\log N\) なので、
+\(q_{\mathrm{MR}}(n)\le U(\log n)\le U(\log N)\) である。
+\(N\ge9\) なら \(9\) が範囲に含まれ、正の証人値が少なくとも一つある。
+従って有限集合の最大値を取れば結論を得る。
+\end{proof}
+
+\paragraph{二つの判定上限を累積最大値に適用する}\hypertarget{proof:gaussian-cumulative-cutoff}{}
+図~\ref{fig:oeis-mr-bounds}では、判定上限を累積最大値と比較する。
+そのために、まず判定上限が非減少であることを示す。二次上限 \(B_d\) は \(L\ge0\) で非減少である。Gaussian 補正を含む式 \(G\) については、\(L>0\) で \(G(L)/L^2=c-(53/4)e^{-(L/11000)^2}/L\) が非減少である（\hyperlink{proof:gaussian-cutoff-ratio}{指数因子と分母の比較}）。従って
+\[
+F(L)=\max\{2,L^2\max\{1/4,G(L)/L^2\}\}
+\]
+は非減少である。内側の最大値が正であり、\(L^2\) も増加するためである。
+主定理の点ごとの上界に補題~\ref{lem:monotone-witness-envelope}を適用すると、GRH の下で
+\[
+Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}\qquad(N\ge9)
+\]
+を得る。
+
+有限分類を使う基準上界と小入力での累積値は付録~\ref{proof:main-12}に示す。

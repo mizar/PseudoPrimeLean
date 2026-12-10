@@ -1,0 +1,135 @@
+\paragraph{Upper and lower bounds and the rational comparison}
+\hypertarget{proof:bridge663-compare}{}
+The theorem \lean|quarter_bridge_all_false| uses the
+\hyperlink{proof:bridge663-principal}{principal explicit formula}
+to bound the principal side below by
+\lean|quarter_bridge_principal_lower| and the three characters
+above by their
+\hyperlink{proof:bridge663-characters}{explicit-formula estimate}.
+Insert the \hyperlink{proof:bridge663-gamma}{gamma term},
+the conductor term, the auxiliary shifts and the reflected estimates.
+The principal side retains the signed boundary
+\(4(\psi(X)-X)w_X(X)\), where \(w_X\) is
+\lean|quarterWeight656|.
+The arithmetic input for this boundary is the same sum as
+in the least-common-multiple expression for \(\psi\) in
+Section~\ref{sec:chebyshev}.
+Each element of the finite set \(K\) is a prime power of
+exponent at least two satisfying \(X<m\) and
+\(\log(m/X)\le21/8\). They recover
+\(4\sum_{m\in K}\Lambda(m)w_X(m)\).
+
+\hypertarget{proof:bridge663-common-constants}{}
+The common constants are obtained as follows.
+\begin{itemize}
+\item The sum \(14.55079583=3.62882893+10.9219669\) combines
+the \hyperlink{proof:bridge663-forward-credit}{forward comparison with recovery}
+and the lower bound from \lean|quarter_mass_constant_656|
+for the \hyperlink{proof:bridge663-cosine}{pole minus zero terms in the cosine bound}.
+\item The term \(-0.001384\) is the
+\hyperlink{proof:bridge663-principal-constant}{principal constant correction}
+in \lean|quarter_bridge_principal_lower|.
+The term \(-0.003335\) is the combined lower bound on the
+\hyperlink{proof:bridge663-reflection-tail}{auxiliary reflection and shifted zeta zero sum}.
+\item Moving the common
+\hyperlink{proof:bridge663-gamma}{gamma contribution}
+to the left adds \(0.07137=3\cdot0.02379\).
+Collecting the coefficients of \(W(1)\) gives
+\(3\cdot2.16-0.8-3\log(2\pi)\ge0.163\).
+Using \lean|Analysis.log_two_mul_pi_lt| and
+\lean|quarter_bridge_weight_one_lower| bounds the contribution
+below by \(0.163\cdot0.001228\).
+\item The
+\hyperlink{proof:bridge663-reflect-credit}{principal reflected Euler estimate}
+\lean|quarter_bridge_reflect_credit| gives three times the
+principal reflected sum at least \(0.009446\), using a
+finite sum through \(2701\).
+The lemmas \lean|quarter_main_reflect_cap_656| and
+\lean|quarter_main_reflect_box_663| bound its difference from
+the reflected sum for the three characters by \(0.000242\).
+They use the \hyperlink{proof:bridge663-reflected-moments}{reflected Mangoldt moments}
+at shift \(-21/8\).
+\end{itemize}
+
+Appendix~\ref{app:quarter-bridge-reflected-certificate} gives the
+rational lower bounds on the reflected sum and on \(W_X(1)\).
+
+\hypertarget{proof:bridge663-rational-rows}{}
+In the Lean comparison, \(B\) is the
+\hyperlink{proof:bridge663-principal}{boundary term},
+\(D\) combines conductor and scale terms, and \(P\) bounds the
+\hyperlink{proof:bridge663-power-transfer}{prime-power recovery}
+below. Collecting common terms gives \(B+D+P+C\le0\)
+under passing, where
+\[
+\begin{aligned}
+C&=14.55079583-0.001384-0.003335+0.07137+0.009446\\
+ &\quad-0.000242+0.163\cdot0.001228=14.626850994.
+\end{aligned}
+\]
+All three inputs to each row are lower bounds on the whole
+interval. For \(B\) use the
+\hyperlink{proof:psi-quarter-bridge}{signed Chebyshev bound}
+covering the row's range of \(X=r^2\).
+For the conductor contribution in \(D\), use the
+\hyperlink{proof:bridge663-conductor-transfer}{endpoint estimate}
+from \lean|quarter_bridge_conductor_lower|.
+For \(P\), sum the
+\hyperlink{proof:bridge663-power-transfer}{lower contributions}
+of prime powers of exponent at least two with \(m>X\)
+and \(\log(m/X)\le21/8\).
+The decimals here are rational, and the last column adds
+the three lower bounds to \(C\).
+\[
+\begin{array}{c|r|r|r|r}
+r&B\text{ bound}&D\text{ bound}&P\text{ bound}& B+D+P+C\text{ bound}\\ \hline
+[328,329]&-0.096204&-14.645555&0.137116529&0.022208523\\
+(329,330]&-0.100726&-14.670133&0.148471687&0.004463681\\
+(330,663/2]&-0.058413&-14.711643&0.143227796&0.000022790
+\end{array}
+\]
+The first row handles 329 and the second handles 330.
+The proof \lean|quarter_bridge_all_false| tests \(r\le329\)
+then \(r\le330\), passing a finite set \(K\) and lower bounds
+\(B,D,P\) to the same local lemma \lean|compare| in each branch.
+The lemma \lean|quarter_scaled_comparison_upper| uses
+the three recovery conditions on \(K\) to give the
+character upper bound. Insert the principal lower bound and
+\(B+D+P+C>0\) to obtain a contradiction.
+The first and third rows use the same finite set, with stronger
+recovery in the third from the left endpoint 330.
+
+\hypertarget{proof:bridge663-boundary-transfer}{}
+For the boundary term, use the
+\hyperlink{proof:psi-quarter-bridge}{signed Chebyshev lower bound}.
+The lemma \lean|quarter_cutoff_weight_656| gives
+\(W(r^2)=c/r\) with \(c=\Re\widehat W(1)\).
+The theorem \lean|quarter_unit_weight_656| gives
+\(0\le c\le0.09319732\).
+Write \(l\) for the left endpoint and assume
+\(-M\le\psi(r^2)-r^2\). Since \(c/r\ge0\), the boundary
+is at least \(-4Mc/r\), hence at least
+\(-4M\cdot0.09319732/l\) by \(r\ge l>0\) and \(M\ge0\).
+This is \lean|quarter_bridge_boundary_lower|.
+The pairs \((l,M)\) are \((328,84.645)\), \((329,88.894)\),
+and \((330,51.708)\), and the ranges of \(X=r^2\) are
+\([107584,108241]\), \([108241,108900]\), and
+\([108900,439569/4]\), respectively.
+Use the common
+\hyperlink{proof:kernel656-cutoff-weight}{rational cutoff-weight certificate}
+and round \(-4M\cdot0.09319732/l\) down to obtain
+\(-0.096204,-0.100726,-0.058413\) for \(B\).
+The three lemmas are \lean|quarter_bridge_boundary_658|,
+\lean|quarter_bridge_boundary_660|, and
+\lean|quarter_bridge_boundary_663|.
+For the recoveries use \lean|fixed_power_gain_663|,
+\lean|quarter_bridge_power_gain_660|, and
+\lean|quarter_bridge_power_gain_663|, respectively.
+The first and third sets are \lean|fixedPowers663|;
+the second is \lean|fixedPowers656 true|.
+Upon clearing the shared denominator \(10^9\), the
+numerators of \(B+D+P+C\) are \(22208523,4463681,22790\).
+In each branch \lean|norm_num only| checks positivity, and
+the local comparison contradicts the upper bound under passing.
+Thus there is a rejecting prime at most \(X\) at the end of
+the uniform range in \hyperref[thm:F]{Theorem F}.

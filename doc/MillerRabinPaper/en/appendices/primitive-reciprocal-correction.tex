@@ -1,0 +1,95 @@
+\section{Finite correction to the reciprocally weighted sum when passing to the inducing character}
+\label{app:primitive-reciprocal-correction}
+
+Let \(\chi^*\) be the primitive character of conductor
+\(f=\operatorname{cond}(\chi)\) inducing a character \(\chi\) modulo
+\(q\). If \(\chi\) takes value one at small primes \(p\nmid q\), the
+same is true of \(\chi^*\) at those primes. To cover all small
+\(p\nmid f\) we must also account for primes dividing \(q\) and
+coprime to \(f\). For \(x>0\), define the reciprocally weighted sum
+and the finite correction by
+\[
+U_\chi(x)=\sum_{1\le r\le x}\frac{\Lambda(r)\chi(r)}r
+ \left(1-\frac r x\right),\qquad
+\Delta_\chi(x)=\sum_{\substack{1\le r\le x\\(r,q/f)>1}}
+\frac{\Lambda(r)\Re\chi^*(r)}r\left(1-\frac r x\right).
+\]
+The notation \((r,q/f)\) means the greatest common divisor.
+The von Mangoldt function vanishes away from prime powers, and
+\(\chi^*(r)=0\) when \(r\) and \(f\) share a factor. Hence only powers
+of primes dividing \(q\) and coprime to \(f\) can contribute.
+The correction may have either sign. The exact relation is
+\begin{equation}\label{eq:lls-primitive-correction}
+\Re U_{\chi^*}(x)=\Re U_\chi(x)+\Delta_\chi(x).
+\end{equation}
+For indices coprime to \(q/f\) the two characters agree. At all
+other indices the character modulo \(q\) vanishes. Splitting the
+finite sum gives \eqref{eq:lls-primitive-correction}.\cite{L6}
+
+Assume \(x\ge2\). Take a prime \(p\le x\) with \(p\mid q/f\),
+\(p\nmid f\), and set \(r=1/p\), \(c=1/x\), and \(z=\chi^*(p)\).
+Let \(p^K\le x<p^{K+1}\). By \(\Lambda(p^k)=\log p\) and
+multiplicativity, the contribution from \(p\) is
+\[
+\log p\sum_{k=1}^K(r^k-c)\Re(z^k).
+\]
+Here \(|z|=1\) and \(r^{K+1}\le c\le r^K\). For the Fejér squares
+\(F_j(z)=|1+z+\cdots+z^j|^2\), the right side of the following
+identity is nonnegative.
+\begin{equation}\label{eq:primitive-correction-fejer}
+\begin{aligned}
+1-c+2\sum_{k=1}^K(r^k-c)\Re(z^k)
+={}&\sum_{j=0}^{K-1}r^j(1-r)^2F_j(z)\\
+ &+(c-r^{K+1})F_{K-1}(z)+(r^K-c)F_K(z).
+\end{aligned}
+\end{equation}
+On the unit circle,
+\(F_j(z)=j+1+2\sum_{k=1}^j(j+1-k)\Re(z^k)\). Taking the second
+differences as weights makes each coefficient of \(\Re(z^k)\)
+telescope to its original value. The Lean theorem
+\lean|fejer_general_identity| includes the endpoint terms.
+Substitute the second differences \(r^j(1-r)^2\) of the geometric
+weights \(r^j-c\) and collect the last terms to get
+\eqref{eq:primitive-correction-fejer}.\cite{L14}
+The Lean theorem
+\texttt{re\_\allowbreak{}sum\_\allowbreak{}reciprocalWeight\_\allowbreak{}ge\_\allowbreak{}neg\_\allowbreak{}half}
+uses the decomposition to bound the contribution of \(p\) below by
+\(-\tfrac12(1-1/x)\log p\). The bound also holds for \(p\mid f\),
+where the contribution is zero.\cite{L6}
+
+Summing the lower bounds and using that the product of the distinct
+prime factors divides \(q/f\) gives
+\(\Delta_\chi(x)\ge-\tfrac12(1-1/x)\log(q/f)\).
+Using \(\log f+\log(q/f)=\log q\) gives
+\begin{equation}\label{eq:primitive-correction-absorption}
+\frac12\left(1-\frac1x\right)\log f-\Delta_\chi(x)
+\le\frac12\left(1-\frac1x\right)\log q.
+\end{equation}
+The Lean declaration
+\texttt{primitive\allowbreak{}Reciprocal\allowbreak{}Conductor\allowbreak{}Absorption}
+gives this comparison.
+
+\paragraph{Application to the upper bound for zero mass}
+\hypertarget{proof:lls-part1-reciprocal-absorption}{}
+The public proof of Theorem 1.1 takes \(x\) to be the square of the
+value given by \lean|llsTheorem11S1RadiusRoot| and assumes that
+there is no small prime witness for the nonprincipal character.
+Using a lower bound on the reciprocally weighted zeta sum,
+\lean|part1ReciprocalLevelChange_of_riemann| gives
+\(\Re U_{\chi^*}(x)\ge A(q)+\Delta_\chi(x)\), where \(A(q)\) is the
+Lean definition \lean|llsAuxiliaryTerm|. With \(a_x=(1-1/x)/2\),
+the terms on the right of the primitive-character explicit formula
+satisfy
+\[
+\begin{aligned}
+ a_x\log(f/\pi)-\Re U_{\chi^*}(x)-\tfrac14
+ &\le a_x\log(f/\pi)-A(q)-\Delta_\chi(x)-\tfrac14\\
+ &\le a_x\log(q/\pi)-A(q)-\tfrac14.
+\end{aligned}
+\]
+The final inequality uses \eqref{eq:primitive-correction-absorption}.
+The theorem \lean|part1ZeroMassFullLevelRaw_of_GRH| applies the two
+inequalities in that order, giving an upper bound in terms of the
+original modulus \(q\).
+Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2}
+discusses the corresponding formula in LLS.\cite{L6,L3}

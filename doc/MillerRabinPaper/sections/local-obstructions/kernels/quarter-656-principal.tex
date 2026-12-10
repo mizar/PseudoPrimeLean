@@ -1,0 +1,62 @@
+\paragraph{主指標側の明示公式と境界項}\hypertarget{proof:bridge663-principal}{}
+\(W(t)=w_X(t)\)、\(U=Xe^{21/8}\) とする。素数冪に対する加重和を \(S_W(Y)=\sum_{m\le Y}\Lambda(m)W(m)\) と書く。核は \(U\) で消えるので、主指標側の比較量は \(4S_W(X)-S_W(U)\) である。Abel の部分和公式を適用すると、この量は
+\[
+\begin{aligned}
+&4\int_1^X W(t)\,dt-\int_1^U W(t)\,dt
++4W(X)(\psi(X)-X)+3W(1)\\
+&\quad-4\int_1^X (\psi(t)-t)W'(t)\,dt
++\int_1^U (\psi(t)-t)W'(t)\,dt.
+\end{aligned}
+\]
+となる。内側の和だけが \(X\) で切れるため、\(\psi(X)-X\) の符号がこのまま残る。有限和の値は整数点間で一定なので、境界 \(X\) では床を取った \(\psi(X)\) を使う。
+
+\hypertarget{proof:bridge663-abel-atom}{}Lean は有限和の各項から同じ式を導く。\(P(t)=tW'(t)\) とし、\(1\le v\le b\le U\) とする。\lean|quarter_log_atom_656| は \lean|Analysis.log_variation_integral| を使い、
+\[
+W(v)=\int_v^b \log(t/v)P'(t)\,dt-\log(b/v)P(b)+W(b)
+\]
+を得る。積分する関数の原始関数は \(\log(t/v)P(t)-W(t)\) である。積の微分では \(P(t)/t=W'(t)\) が打ち消し合うため、Mathlib の \lean|intervalIntegral.integral_eq_sub_of_hasDerivAt| で両端の値を引けばこの等式を得る。\(v=m\) として各辺に \(\Lambda(m)\) を掛けて足すと、右辺の端点は \(-P(b)\sum_{m\le b}\Lambda(m)\log(b/m)+W(b)\psi(b)\) となる。最後の和には第~\ref{sec:chebyshev}節の \(\psi\) の有限和表示を使う。\lean|quarter_second_abel_656| と \lean|quarter_log_integral_656| は、積分の下端を各 \(m\) に置いた有限和を、整数 \(m\le t\) の寄与を足す一つの積分に直す。\(b=U\) では核が支持端で5次の因子を持つため、\lean|quarter_support_jet_656| により \(W(U)=P(U)=0\) となる。
+
+この式を \(b=X\) と \(b=U\) で用い、主項を積分から取り出すのが \lean|quarter_centered_difference_656| である。ここで
+\[
+F(t)=\sum_{m\le t}\Lambda(m)\log(t/m)-t+\log(2\pi)\log t
+\]
+と置けば、整数点を除いて \(tF'(t)=\psi(t)-t+\log(2\pi)\) である。従って \(P(t)=tW'(t)\) として、\(F\) に作用する積分と端点の組合せは
+\[
+\mathcal A_X(F)=4\int_1^X F(t)P'(t)\,dt
+-\int_1^U F(t)P'(t)\,dt-4P(X)F(X)+3P(1)F(1)
+\]
+になる。\lean|quarter_abel_zero_split_656| は、対数重み付き Mangoldt 和のゼータ明示公式から \(F\) を非自明零点和、自明零点和、定数に分ける。\lean|quarter_centered_zero_eq_644| は \(t>1\) では \lean|log_weighted_exact|、下端 \(t=1\) では \lean|log_weighted_exact_one| を適用する。定数関数 \(F(t)=c\) に対しては、積分を評価すると \(\mathcal A_X(F)=-cP(U)=0\) になるため、残るのは二つの零点和の差である。これが \lean|quarter_principal_explicit_656| の恒等式である。特に上の境界項は \(4W(X)(\psi(X)-X+\log(2\pi))\) となり、下端には \(-3\log(2\pi)W(1)\) が加わる。
+
+\(t=Xu\) の置換で主積分を核の質量差に直すと、\lean|quarter_integral_difference_656| の主係数 \(0.71780481\,r\) が得られる。下端の欠損を別に差し引き、非自明零点和の作用を RH の下で \(-0.003117\) 以上に抑える \hyperlink{proof:bridge663-zeros}{\texttt{quarter\_bridge\_zero\_abel\_lower} の評価}と、自明零点側および \(\log(2\pi)\) の端点評価を合わせる。こうして得た \lean|quarter_bridge_principal_lower| が、直後の\hyperlink{proof:bridge663-compare}{上下界の有理比較}で用いる主指標側の下界である。
+
+
+
+
+\paragraph{最終区間の主指標の定数補正}\hypertarget{proof:bridge663-principal-constant}{}
+\lean|quarter_bridge_principal_lower| は、符号付き境界の下界 \(B\) を各枝から受け取る。\(\log(2\pi)\) の正の境界項は別に保ち、\lean|bridge_log_boundary| により \(4W_X(X)\log(2\pi)\ge0.002065\) とする。\hyperlink{proof:kernel656-cutoff-weight}{切断点の重み}に \(c\ge0.09319731\)、\(r\le663/2\)、\(\log(2\pi)\ge1.837\) を代入した下界である。
+
+\hyperlink{proof:kernel656-principal-mass}{主積分の下端補正}は \((400/124-3)W_X(1)\) 以下であり、\lean|bridge_weight_one| の \(W_X(1)\le0.0014\) を使う。\hyperlink{proof:kernel656-trivial-zeros}{自明零点側の上界}から定数損失 \(0.000012\)、\hyperlink{proof:bridge663-zeros}{非自明零点側の下界}から損失 \(0.003117\) を加え、正の境界項を戻すと
+\[
+ (400/124-3)\cdot0.0014+0.000012+0.003117-0.002065<0.001384
+\]
+となる。従って主指標側の下界は \(0.71780481r+B-0.001384-(0.8+3\log(2\pi))W_X(1)\) である。これを\hyperlink{proof:bridge663-common-constants}{最終比較の共通定数}に用いる。
+
+\paragraph{高さ100を超える零点の尾部}\hypertarget{proof:zero-tail-100}{}
+\lean|section104_ordinate_tail_le| は\hyperlink{proof:ordinate-tail-abel}{零点計数から得る逆二乗和の上界}に高さ100での個数58を代入し、重複度込みの \(1/|\Im\rho|^2\) の尾部を \(0.0128\) 以下に抑える。対数と円周率を有理区間で評価するのは、この代入の最後である。\lean|quarter_phase_high_656| の点ごとの評価 \(|C(\gamma)|\le0.51506148/|\gamma|^2\) を掛けると、尾部の絶対値の和は \(0.006592787\) 以下になる。複素位相因子の絶対値は1なので、この評価は位相の引数に一様である。\hyperlink{proof:bridge663-zeros}{有限零点和の下界}では、この値を低域の下界から差し引く。
+
+
+\paragraph{非自明零点和の下界}\hypertarget{proof:bridge663-zeros}{}
+\lean|quarter_bridge_phase_trunc| は、\lean|low_zero_100_exists| が与える\hyperlink{proof:zero-count-100}{29個の正の零点の虚部} \(g_i\) の有理区間を使う。共役な零点を対にして、低い部分を
+\[
+Z(r)=2\sum_{i=1}^{29}\Re\bigl(e^{2i g_i\log r}C(g_i)\bigr),
+\qquad C=\texttt{quarterPhaseKernel656}
+\]
+と書く。\(r=328,329,330,331.5\) の端点評価を \(2\log r\) 上の曲率評価でつなぐ。具体的には \(r\in[l,u]\) で、両端の下界が \(v\) なら \lean|quarter_bridge_phase_between| が
+\[
+Z(r)\ge v-\frac{29(u-l)^2}{2l^2}
+\]
+を与える。係数29は \(2\sum_i g_i^2|C(g_i)|\le29\) から得る。このため、有限の端点評価で区間全体に \(Z(r)\ge0.00371\) が成立する。
+
+半径 \(328,329,330,663/2\) での有理下界は順に \(0.004706101,0.0045,0.00432,0.00402\) である。最初の値は \hyperlink{proof:kernel656-zero-abel}{直前の区間の端点認証}を再利用する。各枝では両端の小さい方を \(v\) に取る。例えば最後の枝では \(0.00402-29(3/2)^2/(2\cdot330^2)>0.00371\) であり、他の二枝でも同じ下界を得る。
+
+\lean|quarter_phase_truncation_lower_656| は、RH の下で\hyperlink{proof:zero-tail-100}{高さ100より上の寄与}を \(0.006592787\) まで差し引く。従って高さ \(T\ge100\) の有限零点和は一様に \(-0.002883\) 以上である。\lean|zero_abel_of_phase| は、この有限和を物理的なカットオフでの Abel 作用に直す際、下端補正を絶対値で合計して、さらに \(0.000234\) を差し引く。\lean|bridge_correction_sum| は、直前の区間と同じ\hyperlink{proof:kernel656-zero-abel}{零点ごとの補正上界}を使う。ここで必要な \(W_X(1)\le0.0014\) は、\lean|bridge_weight_one| が \(W_X(1)=\Re\widehat W(X^{-1})\) と \lean|quarter_main_conductor_box_663| の \(4r\Re\widehat W(X^{-1})\le1.659189\) から得る。実際に \(r\ge328\) なので \(W_X(1)\le1.659189/(4\cdot328)<0.0014\) である。これにより逆二乗和を用いる補正の上界 \(0.000234\) が最終区間へ移る。高さが無限大へ向かう列に沿って \lean|quarter_zero_integral_limit_656| を適用すると、同じ下界が極限へ移り、\(-0.003117\) を得る。これは\hyperlink{proof:bridge663-principal}{主指標側の明示公式}の非自明零点項に用いる。

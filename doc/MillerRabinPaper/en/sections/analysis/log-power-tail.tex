@@ -1,0 +1,59 @@
+\subsubsection{Tail integrals with powers of a logarithm}
+\label{proof:log-power-tail-integral}
+
+Let \(\lambda>0\), \(a\ge1\), and \(k\ge0\) be the decay rate,
+lower endpoint, and degree. The polynomials in
+\lean|Analysis.logPowerTailPoly| are defined by
+\[
+P_{\lambda,0}(z)=1/\lambda,\qquad
+P_{\lambda,k+1}(z)=\frac{z^{k+1}+(k+1)P_{\lambda,k}(z)}{\lambda}.
+\]
+The recurrence gives nonnegative coefficients, so the polynomials
+are nonnegative and nondecreasing for \(z\ge0\).
+Induction on the degree in \lean|Analysis.log_power_tail_poly_deriv|
+gives \(P_{\lambda,k}'=\lambda P_{\lambda,k}-z^k\).
+
+Using Mathlib's \lean|Real.hasDerivAt_rpow_const| and
+\lean|Real.hasDerivAt_log|, the product and chain rules in
+\lean|Analysis.log_power_tail_primitive_deriv| then give
+\[
+\frac{d}{dt}\bigl[-t^{-\lambda}P_{\lambda,k}(\log t)\bigr]
+=t^{-\lambda-1}(\log t)^k\qquad(t>0).
+\]
+Mathlib's \lean|isLittleO_log_rpow_rpow_atTop| gives
+\(t^{-\lambda}(\log t)^j\to0\) for each monomial.
+\lean|Analysis.log_power_tail_integrable| obtains integrability
+from the limiting antiderivative and the nonnegative derivative.
+\lean|Analysis.log_power_tail_integral| integrates by
+\lean|MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto'| to obtain
+\[
+\int_a^\infty t^{-\lambda-1}(\log t)^k\,dt
+=a^{-\lambda}P_{\lambda,k}(\log a).
+\]
+We use this identity for the
+\hyperlink{proof:quarter-moment-tail}{reflected moments of the refined six-pole kernel}
+and the \hyperlink{proof:kernel644-euler-certificate}{Euler tail through \(L=644\)}.
+
+\subsubsection{An inverse-square weighted logarithmic integral}
+\label{proof:log-inverse-square-integral}
+
+The theorem \lean|Analysis.logarithmic_inverseSquare_integral_le_twenty_two|
+gives
+\[
+\int_{\mathbb R}\frac{\log(4+|t|)+1}{1+t^2}\,dt\le22.
+\]
+Mathlib's \lean|Real.log_le_sub_one_of_pos| gives \(\log5\le4\).
+For \(0\le t\le1\), the integrand is therefore at most \(5\).
+For \(t>1\), the bounds \(4+t\le5t\) and \(1+t^2\ge t^2\)
+give the upper bound \((\log t+5)/t^2\).
+
+Taking \(a=\lambda=1\) and \(k=0,1\) in
+Section~\ref{proof:log-power-tail-integral} bounds the tail integral
+by \(1+5=6\), so the integral over the nonnegative half-line is at
+most \(5+6=11\). Lean defines the upper bound on each interval
+using indicator functions. Its sum with the reflected function
+bounds the integrand on the whole line.
+Mathlib's \lean|MeasureTheory.integral_mono| and
+\lean|MeasureTheory.integral_neg_eq_self| give the bound \(2\cdot11\).
+This is used for the
+\hyperlink{proof:refined-width24-gamma-central}{central-line gamma integral of the width-24 triangular kernel}.

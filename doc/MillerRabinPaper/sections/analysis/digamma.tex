@@ -1,0 +1,42 @@
+\subsubsection{ディガンマ関数の一様対数近似}\label{proof:digamma-log-error}
+
+\paragraph{Euler の極限公式から得る級数}\hypertarget{proof:digamma-euler-series}{}
+\(\psi_\Gamma=\Gamma'/\Gamma\) とし、複素対数には主値を使う。\(\operatorname{Re}z>0\) とし、\(c_n(z)=(z-1)/(n+1)+\log(n+1)-\log(z+n)\) とおく。\lean|Gamma_eq_exp_logGammaSeries| は Mathlib の \lean|Complex.GammaSeq_tendsto_Gamma| を使う。Euler の有限積を指数関数で書き、調和数で正規化して極限を取ると、
+\[
+ \Gamma(z)=\exp\left(-\gamma(z-1)+\sum_{n\ge0}c_n(z)\right)
+\]
+となる。ここで \(\gamma\) は Euler 定数である。
+
+各 \(c_n\) は \(c_n(1)=0\) であり、その導関数は \((z-1)/((n+1)(z+n))\) である。右半平面のコンパクトな範囲では導関数を定数倍の \((n+1)^{-2}\) で抑えられる。\lean|logCorrection_summable_and_deriv| はこの可和な上界により項別微分を正当化する。指数関数を微分して \(\Gamma(z)\) で割ると、\lean|digamma_eq_resolventSeries| の式
+\[
+ \psi_\Gamma(z)=-\gamma+\sum_{n\ge0}\left(\frac1{n+1}-\frac1{z+n}\right)
+\]
+を得る。この式を\hyperlink{proof:digamma-log-telescope}{一様対数近似の誤差級数}で使う。
+
+\paragraph{有限和の相殺と誤差上界}\hypertarget{proof:digamma-log-telescope}{}
+\(\operatorname{Re}z\ge1/2\) では \lean|digamma_sub_log_eq_tsum_digammaLogError| が
+\[
+ \psi_\Gamma(z)-\log z
+  =\sum_{n\ge0}\left(\log(z+n+1)-\log(z+n)-\frac1{z+n}\right)
+\]
+を与える。有限和では \(H_N=\sum_{k=1}^N1/k\) とおき、対数差を相殺して
+\[
+ \sum_{n=0}^{N-1}\left(\log(z+n+1)-\log(z+n)-\frac1{z+n}\right)
+ =\log(z+N)-\log z-H_N
+   +\sum_{n=0}^{N-1}\left(\frac1{n+1}-\frac1{z+n}\right)
+\]
+と書く。\lean|tendsto_log_shift_sub_log_nat_add_one| により \(\log(z+N)-\log(N+1)\to0\) である。Mathlib の \lean|Real.tendsto_harmonic_sub_log_add_one| による \(H_N-\log(N+1)\to\gamma\) と、\hyperlink{proof:digamma-euler-series}{Euler 級数}による最後の和の極限 \(\psi_\Gamma(z)+\gamma\) を合わせると、\(\gamma\) が相殺する。
+
+各項を \(w=z+n\) とおいて書くと、\(\int_0^1((w+u)^{-1}-w^{-1})\,du\) である。この水平線分は右半平面にあり、\(|w+u|,|w|\ge(n+1)/2\) が成り立つ。逆数の差は \(-u/(w(w+u))\) なので、\(0\le u\le1\) を使うと各項の絶対値は \(4/(n+1)^2\) 以下になる。\lean|norm_digamma_sub_log_le| はこの可和な上界で級数全体を抑える。Mathlib の Basel 和 \lean|hasSum_zeta_two| と \lean|Real.pi_lt_d2| から
+\[
+ |\psi_\Gamma(z)-\log z|\le 4\sum_{m\ge1}\frac1{m^2}
+ =\frac{2\pi^2}{3}\le8
+\]
+となる。これは \lean|norm_digamma_sub_log_le_eight| であり、\hyperlink{proof:triangle-gamma-central-log}{三角核で使う Gamma 因子の高さ方向の評価}では、漸化式で右に移した引数に適用する。
+
+\paragraph{正の実部をもつ引数での線形上界}\hypertarget{proof:digamma-linear-positive}{}
+\(\operatorname{Re}z\ge\delta>0\) とする。Mathlib の \lean|Complex.digamma_apply_add_one| で \(\psi_\Gamma(z)=\psi_\Gamma(z+1)-1/z\) と書く。\(\operatorname{Re}(z+1)>1\) なので上の対数近似を適用でき、主値の偏角の絶対値は \(\pi\) 以下である。さらに \(\log|z+1|\le |z+1|-1\le |z|\)、\(|1/z|\le1/\delta\) を使うと、\lean|norm_digamma_le_linear_of_re_ge| の上界
+\[
+ |\psi_\Gamma(z)|\le |z|+\pi+8+1/\delta
+\]
+を得る。\(\delta=1/4\) の場合を\hyperlink{proof:triangle-gamma-central-log}{中心線上の Gamma 因子の低い高さでの評価}に使う。

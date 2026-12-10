@@ -1,0 +1,449 @@
+\subsubsection{Chebyshev functions and their estimates}\label{sec:chebyshev}
+
+We define \(\psi\), which counts prime powers, and \(\theta\), which
+counts primes. We give the least-common-multiple identity, unconditional
+finite-interval estimates, and the Lee--Nosal bounds under RH.
+The lower bounds for \(\psi\) enter the principal-character comparisons
+from Section~\ref{proof:quarter-early} onward. The finite sum itself is
+also needed at the
+\hyperlink{proof:bridge663-abel-atom}{endpoint in the final interval's partial summation}.
+
+The von Mangoldt function \(\Lambda(m)\) is \(\log p\) when the
+positive integer \(m\) is a positive power of a prime \(p\) and is
+zero otherwise. For real \(x\ge0\), define
+\(\psi(x)=\sum_{1\le m\le x}\Lambda(m)\) and
+\(\theta(x)=\sum_{p\le x,\ p\text{ prime}}\log p\).
+The same sums extend the functions to all real inputs, where both
+are zero for \(x\le0\) by the empty sum.
+
+\paragraph{The least-common-multiple expression for \texorpdfstring{\(\psi\)}{psi}}
+For real \(x\ge0\), set \(m=\lfloor x\rfloor\). With the empty
+least common multiple equal to one,
+\[
+\psi(x)=\psi(m)=\log\operatorname{lcm}(1,2,\ldots,m).
+\]
+The exponent of \(p\) in the least common multiple equals the
+number of positive integers \(k\) with \(p^k\le m\). Taking a logarithm
+gives \(\log p\) for each prime power, hence the Mangoldt sum.
+The identity permits bounds using the integer least common multiple
+and its logarithm. Mathlib's integer form is
+\lean|Chebyshev.psi_eq_log_lcmUpto|.
+
+\paragraph{The Lee--Nosal bounds under RH}
+Under the Riemann hypothesis, Lee--Nosal Theorem 1.2 gives for real \(x\)
+\[
+\begin{aligned}
+|\psi(x)-x|&\le\frac{\sqrt x\log x\,(\log x-\log\log x)}{8\pi}
+&&(x\ge101),\\
+|\theta(x)-x|&\le\frac{\sqrt x\log x\,(\log x-\log\log x)}{8\pi}
+&&(x\ge2657).
+\end{aligned}
+\]
+\cite{B4}
+For \(x\ge101\), the first right-hand side also bounds
+\(|\log\operatorname{lcm}(1,\ldots,\lfloor x\rfloor)-x|\).
+In the cited PseudoPrimeLean version,
+\lean|psi_lee_nosal_of_RH| and \lean|theta_lee_nosal_of_RH| state
+the corresponding inequalities after dividing by \(\sqrt x\).
+
+\paragraph{Three-quarter-power error under RH}
+\hypertarget{proof:psi-rh-three-quarters}{}
+Under RH, \lean|psi_error_le_three_quarter_sqrt| gives for \(t\ge625\)
+\[
+|\psi(t)-t|\le\sqrt t\sqrt{\sqrt t}=t^{3/4}.
+\]
+The proof uses \lean|logWeightedMangoldtSum_log_shift_error_le|,
+the explicit-formula error for a logarithmically weighted Mangoldt
+sum. The bounds \lean|psi_upper_relative_log_shift| and
+\lean|psi_lower_relative_log_shift| take differences at \(t\) and
+\((1+h)t\), or at \((1-h)t\) and \(t\), using monotonicity of
+\(\psi\) for the two comparisons.
+
+\hypertarget{proof:psi-log-difference}{}
+Put \(J(x)=\sum_{m\le x}\Lambda(m)\log(x/m)\). For \(0<x<y\),
+nonnegativity of \(\Lambda(m)\) gives
+\[
+\psi(x)\log(y/x)\le J(y)-J(x)\le\psi(y)\log(y/x).
+\]
+Each term with \(m\le x\) has difference \(\Lambda(m)\log(y/x)\),
+and each term with \(x<m\le y\) lies between zero and that value.
+The finite-sum comparison is \lean|logWeightedMangoldtSum_difference_bounds|.
+
+Put \(c=\log(2\pi)\) and \(E(x)=\sqrt x/20+21/20\).
+Under RH, \(|J(x)-x+c\log x|\le E(x)\) for \(x>1\), by the
+\hyperlink{proof:psi-log-shift-error}{zeta explicit-formula error below}.
+The same endpoint argument for the formula enters the
+\hyperlink{proof:bridge663-principal}{principal-character comparison}.
+
+For the differences, Mathlib's \lean|Real.one_sub_inv_le_log_of_pos|
+and \lean|Real.log_le_sub_one_of_pos| give
+\((y-x)/y\le\log(y/x)\le(y-x)/x\). Using these,
+\lean|psi_bounds_of_log_shift_error_without_log| proves
+\[
+x-\frac{(E(x)+E(y))x}{y-x}\le\psi(y)+c,\qquad
+\psi(x)+c\le y+\frac{(E(x)+E(y))y}{y-x}.
+\]
+Take \((x,y)=((1-h)t,t)\) on the left and
+\((x,y)=(t,(1+h)t)\) on the right.
+
+\hypertarget{proof:psi-three-quarter-width}{}
+Put \(u=\sqrt{\sqrt t}\) and \(h=1/(3u)\). If \(t\ge625=5^4\),
+two applications of Mathlib's \lean|Real.le_sqrt_of_sq_le| give
+\(u\ge5\), hence \(0<h\le1/2\). For the upper bound on \(\psi(t)\),
+use \(\log(2\pi)\ge0\) to drop the shift from
+\(\psi(t)+\log(2\pi)\). For the lower bound use
+\(\log(2\pi)\le1839/1000\).
+By \lean|Real.sqrt_le_iff| and \((1+h/2)^2\ge1+h\), we have
+\(\sqrt{(1+h)t}\le\sqrt t(1+h/2)\).
+The upper and lower errors are bounded respectively by
+\[
+\begin{aligned}
+&ht+\left(\frac{\sqrt t}{20}
+ +\frac{\sqrt t(1+h/2)}{20}+\frac{21}{10}\right)\frac{1+h}{h},\\
+&ht+\frac{\sqrt t/10+21/10}{h}+\frac{1839}{1000}.
+\end{aligned}
+\]
+Substituting \(t=u^4\), \(\sqrt t=u^2\), and \(h=1/(3u)\) gives
+\[
+\frac{19}{30}u^3+\frac18u^2+\frac{757}{120}u+\frac{21}{10},
+\qquad
+\frac{19}{30}u^3+\frac{63}{10}u+\frac{1839}{1000}.
+\]
+Both are at most \(u^3\) by \(u^2\le u^3/5\), \(u\le u^3/25\),
+and \(1\le u^3/125\). The lemma \lean|quarter_psi_error_rpow|
+rewrites \(u^3\) as \(t^{3/4}\) using \lean|Real.sqrt_eq_rpow|,
+\lean|Real.rpow_mul|, and \lean|Real.rpow_add|.
+The \hyperlink{proof:quarter-moment-tail}{reflected tail integral}
+uses the result as \(\psi(t)\le t+t^{3/4}\).
+
+\paragraph{From finite zeta residue sums to an error estimate}
+\hypertarget{proof:psi-weighted-residue-bound}{}
+The theorem \lean|logWeightedMangoldtSum_eq_integral| expresses
+\(J(x)\) as the Mellin integral of \(-(\zeta'/\zeta)(s)x^s/s^2\)
+on the line of real part two. In \lean|abs_logResidueLedger_error_le|,
+the zeros in a finite rectangle are split into those of negative
+real part and the rest. Under RH, the finite nontrivial-zero residue
+sum has norm at most \(2M\sqrt x\) by the
+\hyperlink{proof:zeta-inverse-square-mass}{inverse-square sum with multiplicities}.
+Writing the constant in the residue at zero in terms of the derivative
+of the logarithmic derivative of the completed zeta function \(\xi\),
+the lemmas \lean|deriv_logDeriv_riemannXi_zero_eq| and
+\lean|norm_deriv_logDeriv_zero_le_two_mass_RH| bound the remaining
+error by \(2M\). The combined absolute error is at most
+\(2M(\sqrt x+1)\).
+
+The lemma \lean|tendsto_zetaLogContourResidueLedger_atTop| takes the
+full residue sum over expanding rectangles to the original vertical
+integral. The lemma \lean|tendsto_logTrivialSum_unified| takes the
+contribution of zeros with negative real part to \(-T(x)\), where
+\(T(x)=\sum_{k\ge1}x^{-2k}/(4k^2)\).
+Mathlib's \lean|le_of_tendsto| preserves the uniform error bound in
+the limit. The resulting explicit formula is used in the
+\hyperlink{proof:psi-weighted-sharp-error}{square-root and logarithmic error estimate}.
+
+\paragraph{Error estimate retaining the logarithmic shift}
+\hypertarget{proof:psi-log-shift-error}{}
+For \(x>1\), each term of \(T(x)=\sum_{k\ge1}x^{-2k}/(4k^2)\) lies
+between zero and \(1/(4k^2)\). The theorem
+\lean|logTrivialSeries_le_pi_sq_div_24| uses Mathlib's
+\lean|hasSum_zeta_two| and termwise comparison to give
+\(0\le T(x)\le\pi^2/24\). Therefore the constant part
+\(-1+\pi^2/24-T(x)\) in the explicit formula is at least \(-1\);
+it is at most zero by \lean|Real.pi_lt_four|.
+Substitute the \hyperlink{proof:zeta-inverse-square-mass}{nontrivial-zero mass}
+\(M\le1/40\) in the
+\hyperlink{proof:psi-weighted-residue-bound}{residue error} \(2M(\sqrt x+1)\):
+\[
+|J(x)-x+\log(2\pi)\log x|
+\le1+2M(\sqrt x+1)\le\sqrt x/20+21/20.
+\]
+The theorem \lean|logWeightedMangoldtSum_log_shift_error_le|
+supplies this bound to the
+\hyperlink{proof:psi-log-difference}{Chebyshev comparison by differences}.
+
+\paragraph{Error measured from the lower endpoint one}
+\hypertarget{proof:psi-anchored-error}{}
+Set \(c=\log(2\pi)\) and \(H(t)=J(t)-t+c\log t+1\).
+The theorem \lean|middle_anchored_explicit| subtracts the value at
+\(t=1\) from the
+\hyperlink{proof:psi-weighted-residue-bound}{weighted explicit formula}.
+Write \(Z(t)\) for the real part of the nontrivial-zero contribution
+and \(T(t)\) for the trivial-zero sum. For \(t\ge1\),
+\[
+H(t)=Z(t)-Z(1)-\bigl(T(t)-T(1)\bigr).
+\]
+Under RH, \(|t^\rho|=\sqrt t\) at every nontrivial zero.
+The theorem \lean|log_zero_sum_le_sqrt| uses the
+\hyperlink{proof:zeta-inverse-square-mass}{inverse-square sum} \(2M\le1/20\)
+to give \(|Z(t)|\le\sqrt t/20\). The
+\hyperlink{proof:psi-log-shift-error}{termwise trivial-zero comparison}
+gives \(0\le T(1)-T(t)\le T(1)=\pi^2/24\le2/3\).
+Thus \lean|anchored_log_error_le| yields
+\[
+|H(t)|\le\frac{\sqrt t}{20}+\frac1{20}+\frac23
+=\frac{\sqrt t}{20}+\frac{43}{60}.
+\]
+For \(t\ge1\), this upper bound is at most \(\sqrt t\) since
+\(\sqrt t\ge1\). For \(t\ge10^6\), use
+\(\sqrt t/1000\ge1\) to get \((51/1000)\sqrt t\).
+The \hyperlink{proof:gaussian-k186-abel-square-budget}{common K186 Abel remainder bound}
+uses both estimates in the integration by parts.
+
+\paragraph{Error of the logarithmically weighted Mangoldt sum}
+\hypertarget{proof:psi-weighted-sharp-error}{}
+Under RH, \lean|refined_log_mangoldt_error| gives for \(x>0\)
+\[
+|J(x)-x|\le\frac{231}{5000}\sqrt x
+ +\frac{1839}{1000}\log(\max\{1,x\})+2.
+\]
+For \(x>1\), let \(T(x)\ge0\) be the trivial-zero series and
+\(M=\mathrm{riemannZeroMass}\). The
+\hyperlink{proof:psi-weighted-residue-bound}{finite residue bound}
+\lean|LLS.abs_logWeightedMangoldtSum_error_le| gives
+\[
+\left|J(x)-\left(x-\log(2\pi)\log x-1+\frac{\pi^2}{24}\right)+T(x)\right|
+\le2M(\sqrt x+1).
+\]
+The upper bound uses \(T(x)\ge0\). The lower bound uses
+\lean|LLS.riemannWeightedLower_of_RH|, which gives
+\(J(x)-x\ge-\log(2\pi)\log x-1-2M(\sqrt x+1)\).
+
+The theorem \lean|riemannZeroMass_le_231_div_10000| inserts rational
+bounds for logarithms and Euler's constant \(\gamma\) into
+\(M=|\tfrac12\log(4\pi)-1-\tfrac12\gamma|\) to get \(M\le231/10000\).
+For the logarithm coefficient in the lower estimate, use
+\lean|Analysis.log_two_mul_pi_lt| with \(1839/1000\).
+The remaining constant terms on both sides are at most two.
+For \(0<x\le1\), \lean|LLS.logWeightedMangoldtSum_eq_zero_of_le_one|
+gives \(J(x)=0\), so the error is \(x\le1\). The
+\hyperlink{proof:quarter-euler-centered-tail}{Euler tail for the sixth-order pole kernel}
+uses the lower estimate.
+
+\paragraph{Square-root-only error for the weighted sum}
+\hypertarget{proof:psi-weighted-two-sqrt}{}
+Let \(x>1\), \(c=\log(2\pi)\), and \(M=\mathrm{riemannZeroMass}\).
+The theorem \lean|logWeightedMangoldtSum_error_le_log_sqrt| combines
+one-sided bounds from the
+\hyperlink{proof:psi-weighted-residue-bound}{zeta explicit formula} to give
+\[
+|J(x)-x|\le c\log x+1+2M(\sqrt x+1)+\frac{\sqrt x}{20}.
+\]
+The theorem \lean|logWeightedMangoldtSum_error_le_two_sqrt| applies
+Mathlib's \lean|Real.log_le_sub_one_of_pos| to \(\sqrt x/2\).
+From \(\log2\le7/10\), we get \(\log x\le\sqrt x-3/5\).
+With \(c\le1839/1000\) and \(M\le1/40\), the right-hand side
+is at most \((1939/1000)\sqrt x-267/5000\le2\sqrt x\).
+This gives \(C=2\) in the
+\hyperlink{proof:psi-short-interval-unshifted}{coefficient calculation by short differences}.
+
+\paragraph{The coefficient \(1+6C\) from short differences}
+\hypertarget{proof:psi-short-interval-unshifted}{}
+Assume \(|J(y)-y|\le C\sqrt y\) for \(y>1\). Combine the
+\hyperlink{proof:psi-log-difference}{difference bounds}
+with \((y-x)/y\le\log(y/x)\le(y-x)/x\), giving for \(1<x<y\)
+\[
+\psi(x)\le y+C(\sqrt x+\sqrt y)\frac{y}{y-x},\qquad
+\psi(y)\ge x-C(\sqrt x+\sqrt y)\frac{x}{y-x}.
+\]
+The theorem \lean|psi_error_pow_four_of_short_intervals| puts
+\(X=u^4\), \(u\ge2\), and uses \((x,y)=(X,X+u^3)\) for the upper
+bound and \((X-u^3,X)\) for the lower one. Each endpoint shift costs
+\(u^3\). On the upper side the sum of square roots is at most
+\(3u^2\) and \(y\le2u^4\), giving error at most \(6Cu^3\).
+On the lower side the sum is at most \(2u^2\) and \(x\le u^4\),
+giving error at most \(2Cu^3\).
+Thus \(|\psi(X)-X|\le(1+6C)u^3\), ready for \(C=2\) in the
+\hyperlink{proof:psi-rh-thirteen}{coefficient-thirteen bound}.
+
+\paragraph{Coefficient thirteen on the nonnegative half-line}
+\hypertarget{proof:psi-rh-thirteen}{}
+Under RH, \lean|LLS.psi_error_le_thirteen| gives
+\(|\psi(x)-x|\le13x^{3/4}\) for \(x\ge0\). For \(0\le x\le16\),
+Mathlib's \lean|Chebyshev.psi_le_const_mul_self| with \(\log4\le2\)
+gives \(0\le\psi(x)\le6x\), so the error is at most \(5x\).
+Since \(x^{1/4}\le2\), this meets the required bound unconditionally.
+
+For \(x\ge16\), the
+\hyperlink{proof:psi-weighted-two-sqrt}{square-root bound}
+\lean|logWeightedMangoldtSum_error_le_two_sqrt| gives
+\(|J(y)-y|\le2\sqrt y\) for \(y>1\) under RH.
+The lemma \lean|psi_error_le_pow_3_4_of_logWeighted_error| derives
+\(|\psi(x)-x|\le(1+6C)\sqrt x\sqrt{\sqrt x}\) by the
+\hyperlink{proof:psi-short-interval-unshifted}{short-interval differences}.
+Set \(C=2\) and use Mathlib's \lean|Real.sqrt_eq_rpow| to write
+the product as \(x^{3/4}\). The width-18 triangular kernel
+uses this in partial summation on the
+\hyperlink{proof:refined-width18-lower-support}{lower half} and
+\hyperlink{proof:refined-width18-upper-support}{upper half} of its support.
+
+\paragraph{One-sided estimate with a squared logarithm}
+\hypertarget{proof:psi-square-twelve}{}
+Under RH, \lean|psi_lower_square_twelve_of_RH| gives for \(x\ge25000000\)
+\[
+\psi(x)\ge x-\frac1{12}\sqrt x(\log x)^2.
+\]
+Take \(h=8\sqrt x\), relative width \(\delta=h/x\), and
+zero-sum split at \(T=2/\delta=\sqrt x/4\). The
+\hyperlink{proof:psi-smoothing-zero-split}{integrated explicit formula}
+\lean|psi_error_normalized_coarse| uses the logarithmic error
+in the \hyperlink{proof:zero-count-budget}{positive ordinate count}
+and the \hyperlink{proof:ordinate-tail-abel}{inverse-square tail bound}
+to bound \(|\psi(x)-x|/\sqrt x\) by
+\[
+\begin{aligned}
+\frac{h}{2\sqrt x}+\frac{\log(2\pi)}{\sqrt x}
+&+(1+\delta/2)\left(\frac{\log^2(T/(2\pi))}{2\pi}+1\right)\\
+&+(1+\delta)\frac{\log T}{\pi}+\frac1{h\sqrt x}.
+\end{aligned}
+\]
+Write \(z=\log x\). Rational certification at the lower endpoint
+gives \(z\ge17\), and we have \(\delta\le1/100\) and
+\(0\le\log(T/(2\pi))\le\log T\le z/2\).
+Using \(\pi>3\), \lean|normalized_square_budget| bounds the
+display by \(6+(101/100)(z^2/24+1+z/6)\).
+Subtracting this from \(z^2/12\) gives a quadratic positive at \(17\),
+with positive linear and quadratic coefficients in \(z-17\).
+This establishes the one-sided bound.
+
+\paragraph{Integrated explicit formula and splitting the zero sum}
+\hypertarget{proof:psi-smoothing-zero-split}{}
+Let \(\Psi_1(u)=\int_1^u\psi(t)\,dt\). By monotonicity of \(\psi\),
+\lean|Arithmetic.psi1_symmetric_squeeze| gives
+\[
+\frac{\Psi_1(x)-\Psi_1(x-h)}{h}\le\psi(x)
+\le\frac{\Psi_1(x+h)-\Psi_1(x)}{h}.
+\]
+For the main term \(u^2/2\), the difference quotients are
+\(x\mp h/2\), giving an error of \(h/2\).
+
+The integrated term at a nontrivial zero \(\rho\) is
+\(u^{\rho+1}/(\rho(\rho+1))\). At low zeros, bounding the numerator
+difference by the integral of its derivative leaves \(1/|\rho|\)
+and a square-root factor. At high zeros, taking the sum of
+absolute values at the two endpoints leaves \(1/|\Im\rho|^2\)
+and \(1/h\). The lemma \lean|psi_error_of_coarse_count| bounds
+these by the
+\hyperlink{proof:ordinate-reciprocal-abel}{low reciprocal sum from the count}
+and the \hyperlink{proof:ordinate-tail-coarse}{high inverse-square sum}.
+
+With \(h=x\delta\), division by \(\sqrt x\) bounds the high part
+by \(2(1+\delta)\log T/(\pi\delta T)\).
+The lemma \lean|psi_error_normalized_raw| sets \(T=2/\delta\)
+to simplify this to \((1+\delta)\log T/\pi\), as used in the
+\hyperlink{proof:psi-square-twelve}{one-sided squared-logarithm bound}.
+
+\paragraph{Unconditional estimates on finite intervals}
+\textbf{Cited theorem (Error of \(\psi\) on finite intervals).}
+For every real \(x\) in the closed interval of each row,
+\[
+|\psi(x)-x|\le c\sqrt x
+\]
+holds unconditionally.\cite{P1,P2,P3}
+
+\begin{longtable}{@{}p{.19\linewidth}p{.35\linewidth}p{.40\linewidth}@{}}
+\toprule
+Coefficient \(c\) & Range of real \(x\) & Public theorem and source \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\(4/5=0.80\) & \(1423\le x\le10^6\) &
+ \texttt{psi\_\allowbreak{}four\_\allowbreak{}fifths\_\allowbreak{}1423\_\allowbreak{}million} \cite{P1} \\
+\(81/100=0.81\) & \(17\le x\le10^6\) &
+ \texttt{psi81\_\allowbreak{}million} \cite{P2} \\
+\(47/50=0.94\) & \(11\le x\le10^6\) &
+ \texttt{psi94\_\allowbreak{}million} \cite{P3} \\
+\end{longtable}
+
+All real points, including both endpoints, are covered.
+The last two public declarations use
+\(|\psi(x)-x|/\sqrt x\le c\), equivalent on those intervals since
+\(\sqrt x>0\). We cite the public theorems that assemble the finite
+certificates. Here \(x\) is the internal kernel variable, distinct from the
+input logarithm \(L=\log n\). Every application checks that the
+substituted \(x\) lies in range. The stated finite inequalities end
+at \(10^6\).
+
+\paragraph{The four-fifths estimate for \(1423\le x\le10^6\)}
+\hypertarget{proof:psi-local-four-fifths}{}
+The formal theorem \lean|psi_four_fifths_1423_million| gives
+\(|\psi(x)-x|\le(4/5)\sqrt x\) unconditionally on that real interval.
+The proof \lean|psi_four_fifths_of_segment| splits at \(2657,3100,3500\)
+using \lean|theta_entry|, \lean|prefix3100|, \lean|prefix3500|,
+and \lean|high_closed| in order. In the last segment,
+\lean|high_million| supplies the certificate from \(3500\) to
+\(10^6\), and the
+\hyperlink{proof:psi-halfopen-certificate}{closed endpoint} is checked
+separately. This estimate enters the
+\hyperlink{proof:kernel570-positive-tail}{complementary Euler tail} and
+the \hyperlink{proof:bridge663-reflected-moments}{reflected tail in the final bridge}.
+Appendix~\ref{app:chebyshev-reference} gives the reference declaration
+\lean|psi_error_le_four_fifths| with a longer interval.
+
+\paragraph{From integer certificates to half-open real intervals}
+\hypertarget{proof:psi-halfopen-certificate}{}
+For integers \(1\le a<b\) and \(a\le x<b\), Mathlib's
+\lean|Chebyshev.psi_eq_psi_coe_floor| and \lean|Chebyshev.psi_mono|
+transfer \(\ell\le\psi(a)\) and \(\psi(b-1)\le h\) to
+\(\ell\le\psi(x)\le h\). For \(0\le c\le2\), if the certificate gives
+\[
+b-c\sqrt b\le\ell,\qquad h\le a+c\sqrt a,
+\]
+then monotonicity of \(t-c\sqrt t\) and \(t+c\sqrt t\) for \(t\ge1\)
+gives \(x-c\sqrt x\le\psi(x)\le x+c\sqrt x\).
+The lemma \lean|psi_cell_of_prefix| passes the scaled-integer
+certificate comparisons to \lean|psi_sqrt_cross_cell| for this step.
+
+At the upper endpoint of the
+\hyperlink{proof:psi-local-four-fifths}{four-fifths bound},
+\(10^6=2^6 5^6\) is not a prime power and \(\Lambda(10^6)=0\).
+The theorem \lean|million_endpoint| uses \lean|prefix_other| to
+transfer the certified sum bounds through \(999999\) to \(10^6\)
+and applies \lean|cellCheck_sound| at \(x=10^6\).
+Thus \lean|high_closed| joins the half-open estimate to its endpoint.
+
+\paragraph{Signed lower bounds in the final bridge}
+\hypertarget{proof:psi-quarter-bridge}{}
+The lemmas \lean|psi_quarter_bridge_658|, \lean|psi_quarter_bridge_660|,
+and \lean|psi_quarter_bridge_663| bound \(\psi(x)-x\) below by
+\(-84.645,-88.894,-51.708\) respectively on the real intervals
+\([107584,108241]\), \([108241,108900]\), and \([108900,439569/4]\).
+These estimates enter the
+\hyperlink{proof:bridge663-boundary-transfer}{boundary term of the quarter-square estimate}.
+
+The finite computation holds a prefix sum just before each integer
+\(j\). At scale \(S=10^{12}\), write \(A_j\) for the integer
+lower bound for the scaled sum through \(j-1\). The invariant gives
+\(A_j/S\le\psi(j-1)\). Starting at a proved initial state,
+\lean|gcdStep| adds a lower bound for the prime-base logarithm
+when the index is a prime or prime power. In the relevant range,
+\lean|gcd_one_iff| uses the existence of a factor at most the
+square root of a composite to test primality. The check \lean|powerAt|
+detects the nonprime prime powers. The theorem \lean|gcdStep_eq|
+identifies this update with the existing invariant-preserving update.
+
+The check \lean|signedWalk| verifies \(c_j+Sj\le A_j\) for the
+integer target \(c_j\). The theorem \lean|signed_walk_sound| uses
+Mathlib's \lean|Chebyshev.psi_mono| to give whenever \(j-1\le x\le j\)
+\[
+\psi(x)-x\ge\psi(j-1)-j\ge A_j/S-j\ge c_j/S.
+\]
+Thus an integer check covers a closed real interval. This bridge
+checks \(3586\) steps from integer \(106539\) using \lean|decide +kernel|.
+For integers \(a<b\) and \(x\in[a,b]\),
+\lean|clipped_bridge_bound| chooses \(j=\min\{\lfloor x\rfloor+1,b\}\),
+which ensures both \(a+1\le j\le b\) and \(j-1\le x\le j\).
+At \(x=b\) it uses \(j=b\), so no bound from a later cell is needed.
+The three lower bounds use indices \(107585\) through \(108241\),
+\(108242\) through \(108900\), and \(108901\) through \(109893\),
+in order. The last includes the real endpoint since
+\(439569/4\le109893\).
+
+\hypertarget{proof:psi-gaussian-first}{}
+The same check uses \(c_j=-6S\) for indices \(109958\) through
+\(110124\). The theorem \lean|psi_gaussian_first| transfers this to
+\(\psi(x)-x\ge-6\) on \([109957,110124]\) for the
+\hyperlink{proof:gaussian-k137-first-boundary}{K137 initial-interval boundary term}.
+
+Appendix~\ref{app:chebyshev-reference} gives literature estimates for
+longer intervals and the proposed Lean statements with open proofs.

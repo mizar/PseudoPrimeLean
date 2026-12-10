@@ -1,0 +1,199 @@
+\paragraph{The K141 and K156 comparison gaps}
+\hypertarget{proof:gaussian-k141-k156-residual}{}
+In the centered contour variable \(s\), both kernels have form
+\[
+K(s)=\kappa e^{bs}\frac{Q(a+s)^2}{(a+s)^{2m}},\qquad b=7/2.
+\]
+For K141 take \((a,m)=(2,16)\), and for K156 take
+\((a,m)=(49/20,26)\). The rational coefficients of \(Q\) come from
+\lean|poleData| in the pinned
+\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 data}
+and
+\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 data}.
+The integer at index \(j=0,\ldots,m-2\), divided by its row's
+common denominator, is \([u^j]Q(u)\). The denominators are
+\(10^{12}\) for K141 and \(55172288022\cdot10^{24}\) for K156.
+The normalization \(\kappa\) is \lean|middleK141Norm| or
+\lean|middleK156Norm| from the pinned
+\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianMiddleScale.lean}{normalization data}.
+The real inverse weight is \(\kappa e^{-av}B(v)\) for
+\(0<t\le e^b\), with \(v=b-\log t\), and zero beyond the right
+endpoint. The polynomial from \lean|middlePoleProfile| is
+\[
+B(v)=\sum_{\ell=0}^{2m-1}\frac{[u^{2m-1-\ell}]Q(u)^2}{\ell!}v^\ell.
+\]
+
+Take \(\rho_{\mathrm{mid}}=519674416/10^9\),
+\(X=(\rho_{\mathrm{mid}}L)^2\), and \(x=\log X\).
+Assume all primes through \(X\) pass for a uniform Korselt triple,
+and use the \hyperref[proof:uniform-pair-characters]{three pair characters}.
+The lemmas \lean|middle_k141_rat_ceiling| and
+\lean|middle_k156_rat_ceiling| give upper bounds for each
+kernel's comparison gap in the common form
+\[
+R(x)=\left(\alpha-\frac3{8\rho_{\mathrm{mid}}}\right)e^{x/2}
+ -\frac{61}{4000}x^2-\sum_i e^{-r_ix}P_i(x).
+\]
+Here \(\alpha\) is the leading forward coefficient and
+\(3L/8=3e^{x/2}/(8\rho_{\mathrm{mid}})\) is the character conductor
+contribution. The
+\hyperlink{proof:gaussian-middle-rational-ceiling}{transfer to rational coefficients}
+is common to both kernels.
+
+By the \hyperlink{proof:gaussian-middle-log-range}{cutoff endpoint comparisons},
+\lean|gaussian_k141_log_range| maps the K141 range into
+\(20\le x\le25\). The theorem \lean|middle_k141_residual_ge|
+passes the lower bounds at \(20,45/2,25\) and \(R''\le2\)
+on each interval to \lean|Analysis.cell_lower_of_curvature|.
+It gives \(R(x)\ge-20\), incompatible with the upper bound
+\(-118/5\) under passing.
+
+For K156, \lean|gaussian_k156_log_range| similarly gives
+\(24\le x\le121/4\). From the
+\hyperlink{proof:gaussian-middle-residual-cert}{endpoint and curvature certificates},
+\lean|middle_k156_residual_gt| gives \(R(x)>-4407/100\)
+for \(x<29\) and \(R(x)>-901/20\) for \(x\ge29\).
+The theorem \lean|middle_k156_rat_ceiling| uses those same
+constants as upper bounds, a contradiction.
+The rejecting primes then pass via the
+\hyperlink{proof:gaussian-cutoff-scales}{cutoff comparisons}
+to the \hyperlink{proof:gaussian-through-middle}{middle-range join}.
+
+\paragraph{Logarithmic cutoff ranges in the middle region}
+\hypertarget{proof:gaussian-middle-log-range}{}
+Since \(\rho_{\mathrm{mid}}>0\), to map
+\(L_-\le L\le L_+\) into \(a\le x=2\log(\rho_{\mathrm{mid}}L)\le b\),
+it is enough to show \(e^{a/2}\le\rho_{\mathrm{mid}}L_-\) and
+\(\rho_{\mathrm{mid}}L_+\le e^{b/2}\).
+The endpoint comparisons for \lean|gaussian_k141_log_range|
+and \lean|gaussian_k156_log_range| are
+\[
+\begin{aligned}
+e^{10}&\le22027\le\rho_{\mathrm{mid}}\cdot42410,&
+\rho_{\mathrm{mid}}\cdot400000&\le268337\le e^{25/2},\\
+e^{12}&\le162755\le\rho_{\mathrm{mid}}\cdot400000,&
+\rho_{\mathrm{mid}}\cdot7000000&\le3704281\le e^{121/8}.
+\end{aligned}
+\]
+For the upper exponential bound use the Taylor sum and remainder
+in \lean|middle_exp_le|, and for the lower bound the Taylor
+sum in \lean|middle_le_exp|. The lemma \lean|middle_log_sq_mem|
+then uses logarithm monotonicity and
+\(\log((\rho_{\mathrm{mid}}L)^2)=2\log(\rho_{\mathrm{mid}}L)\).
+Use the two ranges to
+\hyperlink{proof:gaussian-k141-k156-residual}{compare the gaps to the upper bounds under passing}.
+
+\paragraph{Middle-range endpoint and curvature certificates}
+\hypertarget{proof:gaussian-middle-residual-cert}{}
+For the \hyperlink{proof:gaussian-k141-k156-residual}{middle gap},
+bound exponentials separately from polynomials at the endpoints.
+The proof \lean|middle_endpoint_lower_le| uses
+\(\alpha-3/(8\rho_{\mathrm{mid}})\le0\), so substitute an
+upper bound for \(e^{x/2}\). For the subtracted term
+\(e^{-r_ix}P_i(x)\), \lean|middle_row_upper_le| replaces the
+polynomial by a nonnegative rational upper bound and the
+exponential by the reciprocal of a positive lower bound on
+\(e^{r_ix}\). Those signs give a rational lower bound for
+the real gap.
+
+For curvature, \lean|gaussian_mid_curv_le_decay| drops the
+nonpositive contributions of the leading exponential and the
+quadratic. In each remaining term, differentiation of
+\(e^{-r_ix}P_i(x)\) twice gives
+\(P_i''-2r_iP_i'+r_i^2P_i\) times the exponential.
+The theorem \lean|middle_row_decay_curv_le| bounds the negative
+of this polynomial above by a rational on the interval and
+bounds the decay factor at the left endpoint.
+Transfer the curvature bounds to the
+\hyperlink{proof:gaussian-cell-reserve}{chord-loss lemma}.
+For K141 each of three endpoint bounds is \(-18\), each width
+is \(5/2\), and the curvature bound is two, giving
+\(R(x)\ge-18-2(5/2)^2/8=-313/16>-20\).
+
+For K156, the endpoints of \([24,26]\), \([26,27]\),
+\([27,28]\), and \([28,29]\) have lower bound \(-40\).
+The curvature bounds are \(8,2,3,4\), respectively.
+The maximum chord loss is four in the first interval,
+so throughout this range \(R(x)\ge-44\).
+For \([29,30]\) and \([30,121/4]\), use endpoint bound \(-44\)
+and curvature bounds \(6,2\) to get \(R(x)\ge-179/4\).
+The comparisons \(-44>-4407/100\) for \(x<29\) and
+\(-179/4>-901/20\) for \(x\ge29\) contradict the
+\hyperlink{proof:gaussian-k141-k156-residual}{upper bounds under passing}.
+
+\paragraph{Analytic comparison under passing and its rational form}
+\hypertarget{proof:gaussian-middle-rational-ceiling}{}
+The theorems \lean|middle_k141_direct_residual_of_pass| and
+\lean|middle_k156_direct_residual_of_pass| compare the forward
+sum with the three-character bounds, collecting terms using
+\(e^{x/2}=\rho_{\mathrm{mid}}L\). They use
+\(24469/1000\) for K141 and \(45174/1000\) for K156 as
+lower bounds for the
+\hyperlink{proof:gaussian-middle-half-point}{kernel contribution at the half-point}.
+This contribution is subtracted from the upper bound.
+The proofs \lean|middle_k141_residual_ceiling| and
+\lean|middle_k156_residual_ceiling| insert these lower bounds
+and drop other subtracted square terms by nonnegativity.
+For K141 the remaining constants give
+\[
+\frac{76739}{10^6}
+ +3\left(\frac{23}{100}+\frac1{10^6}\right)
+ +3\frac{30}{10^6}-\frac{24469}{1000}+\frac1{10}
+ \le-\frac{118}{5}.
+\]
+For K156 they give
+\[
+\frac{94703}{10^6}
+ +3\left(\frac1{1000}+\frac2{10^6}\right)
+ +3\frac{45}{10^6}-\frac{45174}{1000}+U(x).
+\]
+The Euler tail allowance \(U(x)\) is one for \(x<29\) and
+\(1/60\) for \(x\ge29\). This gives at most
+\(-4407/100\) and \(-901/20\), respectively. Compare these
+upper bounds with the
+\hyperlink{proof:gaussian-middle-residual-cert}{interval lower bounds}.
+
+The lemma \lean|middle_rat_residual_le| constructs a
+rational-coefficient residual below the analytic one.
+Put \(z=x+b\), \(d=a-1/2\), and \(k=\kappa e^{-ab}\), and let
+\(p\) be a rational upper bound for \(k\).
+For forward moment \(M\), the estimate
+\lean|middle_rat_endpoint_le| bounds the analytic lower-end
+term \(E(z)\) below by
+\[
+E_{\mathrm{rat}}(z)=-3M(z)-3(839/1000+d)B(z)
+\]
+under RH, using \(B(z),B'(z)\ge0\).
+Since \(M(z),B(z)\ge0\), \(E_{\mathrm{rat}}(z)\le0\) and
+\(pE_{\mathrm{rat}}(z)\le kE_{\mathrm{rat}}(z)\le kE(z)\).
+The conductor term is subtracted, giving
+\(-2pB(z)/\rho_{\mathrm{mid}}\le-2kB(z)/\rho_{\mathrm{mid}}\).
+
+Multiply the two comparisons by the positive factors
+\(e^{-ax}\) and \(e^{-(a-1/2)x}\), respectively, and add.
+The reflected Euler term is common to both residuals.
+This gives \(R_{\mathrm{rat}}(x)\le R_{\mathrm{analytic}}(x)\).
+Hence the analytic upper bound under passing also bounds the
+rational residual, which has
+\hyperlink{proof:gaussian-middle-residual-cert}{certified lower bounds from endpoints and curvature}.
+
+\paragraph{Kernel contribution at the half-point}
+\hypertarget{proof:gaussian-middle-half-point}{}
+In the centered contour variable \(s\), the theorem
+\lean|middle_mass_extension_product| expresses the mass kernel as
+\(Q(a+s)Q(a-s)/(a^2-s^2)^m\).
+At \(s=1/2\), \lean|middle_half_point_re| gives the term
+subtracted from the passing upper bound:
+\[
+6\kappa\,\frac{Q(a+1/2)Q(a-1/2)}{(a^2-1/4)^m}.
+\]
+Here \(\kappa\) is the kernel normalization.
+The numerator factors are conjugate on the imaginary axis;
+at the half-point they use two different real arguments.
+K141 has \((a,m)=(2,16)\) with arguments \(5/2,3/2\).
+K156 has \((a,m)=(49/20,26)\) with arguments \(59/20,39/20\).
+The lemmas \lean|middle_k141_half_point_lower| and
+\lean|middle_k156_half_point_lower| evaluate the rational
+coefficient lists by Horner's rule and certify lower bounds
+using the positive denominator. Insert those lower bounds into
+the \hyperlink{proof:gaussian-middle-rational-ceiling}{residual upper bound under passing}.

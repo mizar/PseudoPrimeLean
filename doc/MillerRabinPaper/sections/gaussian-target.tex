@@ -1,0 +1,413 @@
+\section{Gaussian 補正形の証明}\label{gaussian-ux88dcux6b63ux5f62ux306eux7814ux7a76ux76eeux6a19}\label{sec:gaussian-target}
+
+本節では、\hyperref[thm:mr-main-witness]{主定理}のうち \(L>663\) の一様 Korselt 三素数積に対する証人上界を示す。
+
+\subsection{係数、上下界および四分の一の枝が有効な範囲}\label{ux4fc2ux6570ux4e0aux4e0bux754cux304aux3088ux3073ux56dbux5206ux306eux4e00ux306eux679dux304cux6709ux52b9ux306aux7bc4ux56f2}
+
+\textbf{補題（係数の比較と上下界）。} 次の厳密不等式が成り立つ。
+
+\[
+\frac14<\frac{27}{100}<c<\frac12.
+\]
+
+また、すべての \(L\ge0\) に対して
+
+\begin{equation}\label{eq:mr-cutoff-comparison}
+B_{1/4}(L)\le F(L)\le B_c(L)
+\end{equation}
+
+である。
+
+\begin{proof}[証明]
+
+係数の差は
+
+\[
+c-\frac14=\frac{2701}{134636}>0,\qquad
+c-\frac{27}{100}=\frac{207}{3365900}>0,\qquad
+\frac12-c=\frac{15479}{67318}>0
+\]
+
+となる。\(1/4<27/100\) と合わせて係数の比較を得る。
+
+\(F\) の最大値の定義から下界は直ちに従う。上界については、\(L\ge0\) なので補正項 \(aL\exp(-(L/b)^2)\) が非負であり、
+
+\[
+G(L)\le cL^2.
+\]
+
+他の二つの枝 \(2\) と \(L^2/4\) も \(B_c(L)\) 以下である。従って最大値を取ればよい。
+
+\end{proof}
+
+係数は \(c=0.270061499153\ldots\) であり、\(0.27\) より大きい。さらに
+
+\[
+\lim_{L\to\infty}\frac{F(L)}{L^2}=c
+\]
+
+である。実際、最大値の三つの枝を \(L^2\) で割ると、それぞれ \(0\)、\(1/4\)、\(c\) に収束する。従って、この関数を用いる命題を係数 \(0.27\) の全域評価と読み替えることはできない。
+
+\Needspace{9\baselineskip}
+\begin{prooflemma}[四分の一の枝との交点]\label{lem:gaussian-quarter-crossing}
+\(\delta=c-1/4=2701/134636\) とする。方程式
+
+\[
+\delta L_*\exp\!\left(\left(\frac{L_*}{11000}\right)^2\right)
+=\frac{53}{4}
+\]
+
+を満たす \(L_*>0\) がただ一つ存在する。しかも \(656<L_*<663\) であり、\(0\le L\le L_*\) では
+
+\[
+F(L)=B_{1/4}(L)
+\]
+
+が成立する。\(L>L_*\) では \(F(L)=G(L)>B_{1/4}(L)\) である。
+\end{prooflemma}
+
+\begin{proof}[証明]
+
+\(L>0\) について、二つの枝の比較を整理すると
+
+\[
+\begin{aligned}
+G(L)\le\frac14L^2
+&\Longleftrightarrow
+\delta L^2\le aL\exp\!\left(-\left(\frac{L}{b}\right)^2\right)\\
+&\Longleftrightarrow
+\delta L\exp\!\left(\left(\frac{L}{b}\right)^2\right)\le a.
+\end{aligned}
+\]
+
+\(\Phi_{\mathrm G}(L)=\delta L\exp((L/b)^2)\) と置けば、\(\Phi_{\mathrm G}(0)=0\) であり、
+
+\[
+\Phi_{\mathrm G}'(L)=\delta\exp\!\left(\left(\frac{L}{b}\right)^2\right)
+\left(1+2\left(\frac{L}{b}\right)^2\right)>0.
+\]
+
+また \(\Phi_{\mathrm G}(L)\ge\delta L\) なので、\(L\to\infty\) で \(\Phi_{\mathrm G}(L)\to\infty\) である。連続性と狭義単調性から、\(\Phi_{\mathrm G}(L_*)=a\) を満たす正の \(L_*\) が一意に存在する。
+
+\(L_*>656\) は次の有理評価から得られる。\(0\le z<1\) に対して、指数級数と幾何級数の項を比較すると
+
+\[
+e^z=\sum_{k=0}^{\infty}\frac{z^k}{k!}
+\le\sum_{k=0}^{\infty}z^k=\frac1{1-z}.
+\]
+
+一方、通分によって
+
+\[
+\delta<\frac{201}{10000},
+\qquad
+\left(\frac{656}{11000}\right)^2<\frac1{250}
+\]
+
+を確認できる。従って \(0\le L\le656\) なら
+
+\[
+\Phi_{\mathrm G}(L)<
+\frac{201}{10000}\cdot656\cdot\frac{250}{249}
+=\frac{5494}{415}
+=\frac{53}{4}-\frac{19}{1660}
+<\frac{53}{4}.
+\]
+
+この正の余裕により \(\Phi_{\mathrm G}(656)<a\)、従って \(656<L_*\) となる。
+一方、
+\[
+\Phi_{\mathrm G}(663)>\delta\cdot663
+=\frac{53}{4}+\frac{1709}{33659}>\frac{53}{4}
+\]
+なので、\(\Phi_{\mathrm G}\) の狭義単調性から \(L_*<663\) となる。
+
+以上より、\(0<L\le L_*\) では \(G(L)\le L^2/4\) なので、\(F(L)=B_{1/4}(L)\) である。\(L=0\) でも両辺は2に等しい。\(L>L_*\) では \(G(L)>L^2/4\) であり、さらに \(L>656\) から \(L^2/4>2\) である。従ってこの範囲では \(F(L)=G(L)>B_{1/4}(L)\) となる。
+
+\end{proof}
+
+方程式の数値的な解は
+
+\[
+L_*\approx658.109226509479
+\]
+
+である。この近似値は関数の形を説明するためのものであり、上の \(L\le656\) の結論は近似解を用いずに証明した。特に
+
+\[
+0\le L\le656
+\quad\Longrightarrow\quad
+F(L)=\max\left\{2,\frac14L^2\right\}
+\]
+
+は初等的に確定するが、それだけから同区間のすべての合成数に対する四分の一の証人上界が得られるわけではない。
+
+\hypertarget{proof:gaussian-to-quadratic}{}\hypertarget{proof:gaussian-composite-dispatch}{}
+四分の一上界と本節の証人評価を第~\ref{proof:main-11}節で接続し、第~\ref{proof:main-13}節で素数判定同値を導く。
+
+既知の全域評価 \(q_{\mathrm{MR}}(n)\le B_c(L)\) と、初等比較 \(F(L)\le B_c(L)\) だけから、\(q_{\mathrm{MR}}(n)\le F(L)\) は従わない。\cite{R12,R13}
+
+\begin{figure}[!hbp]
+\centering
+\includegraphics[width=\textwidth]{figures/gaussian_bounds.pdf}
+\caption{一様 Korselt 三素数積に対する定理F・Gの上界と、Gaussian 補正形の上界を \(L^2\) で規格化した比較。Gaussian の二次補正枝と \(1/4\) の交点は \(L_*\approx658.1092265\) である。定理Fの適用上端は679.082であり、\(L_*<L\le679.082\) では定理Fの上界の方が小さい。}
+\label{fig:gaussian}
+\end{figure}
+
+\subsection{一様型の証人を得る共通原理}\label{sec:uniform-proof-principles}
+
+切断値 \(X\) 以下の素数底がすべて通過すると仮定する。局所位数の同期により、三つの対指標は \(X\) 以下の素数冪で値1を取る。三指標の導手の対数和は \(2L\) である。これらを重み付き明示公式に入れると、主指標の算術和の下界と、導手項・零点和・補正項を合わせた上界を比較できる。\hyperref[proof:uniform-pair-characters]{対指標の構成}を参照されたい。
+
+核の支持が \(X\) を超える場合は、検査済みの素数底から回収できる素数冪と、尾部として評価する項を分ける。
+
+\begin{prooflemma}[符号付き重みの補償]\label{lem:signed-weight-compensation}
+実数 \(\tau,W,C\) が \(-1\le\tau\le3\)、\(C\ge0\)、\(W+C\ge0\) を満たすなら、
+\(\tau W\ge-W-4C\) である。
+\end{prooflemma}
+\begin{proof}
+\[
+ \tau W+W+4C=(\tau+1)(W+C)+(3-\tau)C\ge0 .
+\]
+\end{proof}
+Abel 部分和の残差は、K186 の有限域と高域で共通の\hyperlink{proof:gaussian-k186-abel-square-budget}{二乗モーメントの評価}に帰着する。
+
+各区間で、全通過時の上界より主指標側の下界が大きければ、\(X\) 以下に棄却素数底が存在する。有限区間では比較差の端点値と二階導関数の上界から区間全体の下界を得る（補題~\ref{lem:cell-curvature}）。以下では各区間の切断値、比較に使う入力、正値性の余裕を示す。
+
+\subsection{一様型の区間接続}
+
+全型の判定で各境界を担当する枝を以下に示す。\(F\) は Gaussian 補正付きの検査上限であり、各枝で実際に使う切断値と \(F\) の比較は証明先に示す。
+
+\begin{longtable}{@{}ll@{}}
+\caption{Gaussian補正形を与える区間接続}\label{tab:gaussian-ranges}\\
+\toprule
+\(L\) の区間 & 証人を与える評価と参照先\\
+\midrule
+\(L\le663\) & \hyperref[thm:F]{四分の一上界のうち従来の接続範囲}\\
+\(663<L\le8000\) & \hyperlink{proof:gaussian-low-prefix}{K137・K197・K131 の接続}（第~\ref{sec:gaussian-through-middle}節）\\
+\(8000<L\le42410\) & \hyperlink{proof:gaussian-k131-tail}{K131 の後半}（第~\ref{sec:gaussian-through-middle}節）\\
+\(42410<L\le400000\) & \hyperlink{proof:gaussian-k141-k156-residual}{K141 の端点・曲率比較}（第~\ref{sec:gaussian-through-middle}節）\\
+\(400000<L\le7\cdot10^6\) & \hyperlink{proof:gaussian-k141-k156-residual}{K156 の端点・曲率比較}（第~\ref{sec:gaussian-through-middle}節）\\
+\(7\cdot10^6<L<3\cdot10^{13}\) & \hyperlink{proof:gaussian-k186-gap-cells}{K186 の有限区間認証}（第~\ref{sec:gaussian-k186-finite}節）\\
+\(3\cdot10^{13}\le L\) & \hyperlink{proof:gaussian-k186-far}{K186 の解析評価}（第~\ref{sec:gaussian-k186-far}節）\\
+\bottomrule
+\end{longtable}
+
+表~\ref{tab:gaussian-ranges}の各枝では GRH を仮定し、主指標側の評価には法1への特殊化で得た RH を用いる。対数663直後の K137 の境界項には第~\ref{sec:chebyshev}節の有限 \(\psi\) 下界を使い、積分項には\hyperlink{proof:zero-count-100}{低いゼータ零点の認証}を使う。K186 の有限区間と高域は、\hyperlink{proof:gaussian-k186-abel-square-budget}{二乗モーメントによる Abel 残差の下界}を共有する。有限区間ではその下界を端点と曲率の認証に、高域では\hyperlink{proof:gaussian-k186-far-abel}{高域の比較}に渡す。
+
+表~\ref{tab:gaussian-reserves}は、核ごとの証明で使う比較の余裕を示す。\(\rho_{\mathrm{mid}}=519674416/10^9\)、\(\rho_{186}=5196744155/10^{10}\) とし、中域以降の認証変数を \(x=\log X\) とする。
+
+\begin{longtable}{@{}lll@{}}
+\caption{Gaussian側の切断値と比較余裕}\label{tab:gaussian-reserves}\\
+\toprule
+評価 & 切断値 \(X\) & 認証した余裕の下界\\
+\midrule
+\hyperlink{proof:gaussian-k131-bridge}{K131 前半} & \(((519674/10^6)L-123/10)^2\) & \(1/200\)\\
+\hyperlink{proof:gaussian-k131-tail}{K131 後半} & \(((519674/10^6)L-8)^2\) & \(27/10000\)\\
+\hyperlink{proof:gaussian-k141-k156-residual}{K141} & \((\rho_{\mathrm{mid}}L)^2\) & \(-20-(-118/5)=18/5\)\\
+\hyperlink{proof:gaussian-middle-residual-cert}{K156、\(x<29\)} & \((\rho_{\mathrm{mid}}L)^2\) & \(-44-(-4407/100)=7/100\)\\
+\hyperlink{proof:gaussian-middle-residual-cert}{K156、\(x\ge29\)} & \((\rho_{\mathrm{mid}}L)^2\) & \(-179/4-(-901/20)=3/10\)\\
+\hyperlink{proof:gaussian-k186-cell-data}{K186 有限区間} & \((\rho_{186}L)^2\) & \(774467962587/2048000000000\)\\
+\bottomrule
+\end{longtable}
+
+\hypertarget{proof:gaussian-uniform-ranges}{}\lean|uniform_gaussian_of_finite_budget| は、まず \(L\le7\cdot10^6\) を調べ、成立すれば\hyperlink{proof:gaussian-through-middle}{低・中域の接続}を使う。次に \(3\cdot10^{13}\le L\) なら\hyperlink{proof:gaussian-k186-far}{高域の Abel 評価}を使う。従って \(7\cdot10^6\) は前者、\(3\cdot10^{13}\) は後者に入る。残る開区間では、両端の不等式を弱めて、閉区間で成立する \lean|uniform_k186_of_finite_budget| に渡す。
+
+有限域では、GRH から第~\ref{sec:rh-from-grh}節の法1への特殊化で RH を取り出し、\hyperlink{proof:gaussian-k186-finite-cutoff-log}{切断値の対数範囲}とともに \lean|K186FiniteBudget| に渡す。一方、\(X\) 以下に棄却素数底がないと仮定すると、\lean|pair_data_of_uniform_pass| で対指標のデータが得られる。GRH はこのデータから\hyperlink{proof:gaussian-k186-pass-comparison}{全通過時の上界}を得るときに使う。その上界を有限域の損失評価で緩めても、\hyperlink{proof:gaussian-k186-gap-to-budget}{RH の下で得た厳密な下界}と矛盾する。こうして得た証人を、\hyperlink{proof:k186-cutoff-transfer}{切断値の比較}で \(F(L)\) 以下に移す。
+
+\paragraph{有限区間での切断値の対数範囲}\hypertarget{proof:gaussian-k186-finite-cutoff-log}{}
+\(\rho_{186}=5196744155/10^{10}\)、\(X=(\rho_{186}L)^2\) とおく。\(L\ge7\cdot10^6\) なら \(\rho_{186}L\ge3300000\) である。\lean|k186_direct_cutoff_domain| は \lean|middle_exp_upper_le| を使って \(e^{15}\le3300000\) を認証し、\(X\ge10^6\) と \(\log X\ge30\) を得る。\(L\le3\cdot10^{13}\) なら \(\rho_{186}L\le15600000000000\) である。Mathlib の \lean|Real.sum_le_exp_of_nonneg| により \(e^{1/2}\ge1+1/2+1/8+1/48=79/48\) であり、有理数の比較 \(15600000000000\le(79/48)^{61}\) から \(\rho_{186}L\le e^{61/2}\) となる。\lean|k186_finite_cutoff_log| は \(\log X=2\log(\rho_{186}L)\) により上端61を得る。この範囲を\hyperlink{proof:gaussian-k186-gap-cells}{K186 の有限区間の認証}に渡す。
+
+\paragraph{有限域の認証から全域判定へ}\hypertarget{proof:gaussian-k186-budget-assembly}{}
+\lean|K186FiniteBudget| では \(\rho_{186}=5196744155/10^{10}\)、\(X=(\rho_{186}L)^2\) とする。
+RH の下で \(L\ge7\cdot10^6\) かつ \(30\le\log X\le61\) なら
+\begin{equation}\label{eq:k186-finite-comparison}
+ \frac38 L+\mathrm{k186FiniteLoss}(L,\log X)<\mathrm{k186ForwardValue}(X)
+\end{equation}
+と主張する。全通過から得る逆向きの不等式には、三つの対指標の導手の対数和が \(2L\) であることを使う。\lean|Gaussian027007.lean| の \lean|k186_finite_budget| は、両端点と二階導関数の三つの認証を \lean|k186_budget_of_gap_cells| に渡してこの不等式を得る。認証から区間全体を覆う手順は\hyperlink{proof:gaussian-k186-gap-cells}{端点と二階導関数による評価}に示す。\lean|gaussian_criterion_of_finite_budget| は一様型の区間接続を\hyperlink{proof:gaussian-composite-dispatch}{合成数側の分岐}に渡し、素数側の証明と合わせて\hyperref[thm:J]{系J}を与える。係数 \(9090/33659\) の判定は検査上限の比較で従う。比較課題で用いる更新後の二次上限は第~\ref{sec:mr-spline-global}節で扱う。
+
+\hypertarget{proof:gaussian-cell-reserve}{}
+\begin{prooflemma}[端点と曲率による下界]\label{lem:cell-curvature}
+閉区間 \([a,b]\) 上で連続な \(g\) が内部で二階微分可能で、\(g(a)\ge A\)、\(g(b)\ge B\)、\(g''(z)\le M\)、\(M\ge0\) を満たすとする。
+\[
+g(z)\ge\min\{A,B\}-\frac{M(b-a)^2}{8}\qquad(a\le z\le b).
+\]
+\end{prooflemma}
+\begin{proof}
+\(g(z)-M(z-a)(z-b)/2\) は凹関数なので両端を結ぶ弦以上となる。補正項の最小値は区間の中点で \(-M(b-a)^2/8\) である。
+\end{proof}
+Lean では \lean|Analysis.cell_lower_of_curvature| と \lean|GaussianResidualCell.reserve_le| がこの比較を与える。
+
+複数の閉区間を使うときは最初の左端、隣り合う区間の接続、最後の右端を確認する。各行の右辺が目標値を真に上回れば、区間全体で同じ厳密不等式が成り立つ。認証に用いる有限小数は正確な有理数とする。実数の評価から行を作るときは、端点値を下に、曲率を上に丸めた値で比較する。
+
+\subsection{有理平方核の逆変換と絶対質量}\label{sec:rational-square-kernels}
+
+一様型の区間評価に用いる K141、K156、K186 は、共通して
+\[
+ K(s)=\kappa e^{bs}\frac{Q(a+s)^2}{(a+s)^{2m}},
+ \qquad a,\kappa>0,\quad b\in\mathbb R,\quad
+ m\in\mathbb Z_{\ge2},\quad Q\in\mathbb R[u],\quad \deg Q\le m-2
+\]
+と書ける。Gaussian 補正は最終上限 \(F\) に現れる。ここでの核は、平行移動を表す
+指数因子と有理式の積である。
+
+\paragraph{逆 Mellin 変換}
+逆変換の変数を \(t>0\) とし、\(q_j=[u^j]Q(u)^2\) とおく。各項の逆変換は
+\((a+s)^{-k}=\int_0^\infty e^{-(a+s)v}v^{k-1}/(k-1)!\,dv\)
+で得られる。ここでは \(k\) は正の整数、\(\Re(a+s)>0\) とする。従って逆 Mellin 変換の重みは、\(v=b-\log t\ge0\) で
+\(e^{-av}B(v)\)、\(v<0\) で0であり、
+\[
+ B(v)=\kappa\sum_{j=0}^{2m-4}q_j\frac{v^{2m-1-j}}{(2m-1-j)!}
+\]
+となる。各項の指数は3以上であるため、\(B(0)=B'(0)=B''(0)=0\) となり、
+支持上端 \(t=e^b\) で重みとその二階までの導関数が消える。
+K141・K156 の個別式では \(\kappa\) を重みの外に置き、K186 では \(B\) に含める。
+逆変換の符号を扱う際は、第~\ref{sec:uniform-proof-principles}節の補償条件を別に確認する。
+
+\paragraph{虚軸上の絶対質量}
+\(Q(a+it)Q(a-it)\) は \(t\) の偶多項式であり、\(a^2+t^2\) の
+次数 \(m-2\) 以下の多項式 \(N\) として表せる。従って
+\[
+ |K(it)|=\kappa\frac{N(a^2+t^2)}{(a^2+t^2)^m}=O(|t|^{-4}).
+\]
+分子を展開すると \((a^2+t^2)^{-k}\) の有限線形結合を得る。
+\(k=1\) の Fourier 変換は \(\pi e^{-a|x|}/a\) であり、
+\((a^2+t^2)^{-k-1}=-(2ka)^{-1}\partial_a(a^2+t^2)^{-k}\) を使うと、
+各変換は \(\pi e^{-a|x|}\) と \(|x|\) の次数 \(k-1\) 以下の多項式の積になる。
+従って
+\[
+ \int_{\mathbb R}|K(it)|e^{ixt}\,dt
+ =\pi e^{-a|x|}M_{\mathrm{mass}}(|x|),
+ \qquad \deg M_{\mathrm{mass}}\le m-1.
+\]
+二つの変換で生じる次数の上界をまとめる。
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+核 & \(m\) & \(\deg Q\) & \(\deg B\) & \(\deg M_{\mathrm{mass}}\)\\
+\midrule
+K141 & 16 & 14 & 31 & 15\\
+K156 & 26 & 24 & 51 & 25\\
+K186 & 42 & 40 & 83 & 41\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\input{sections/gaussian/through-middle}
+\input{sections/gaussian/k186-finite}
+\input{sections/gaussian/k186-far}
+
+\begin{prooflemma}[一様型に対する Gaussian 上界]\label{lem:uniform-gaussian-coverage}
+GRH の下で、一様 Korselt 三素数積 \(n\) が \(L=\log n>663\) を満たすなら
+\(q_{\mathrm{MR}}(n)\le F(L)\) である。
+\end{prooflemma}
+表~\ref{tab:gaussian-ranges}の接続により、低・中域、K186 の有限区間、
+高域の各比較で得た証人は \(F(L)\) 以下に収まり、全範囲を覆う。
+
+\subsection{\texorpdfstring{全域係数 \(0.27\) に対する現行評価の限界}{全域係数 0.27 に対する現行評価の限界}}\label{sec:gaussian-coefficient-barrier}
+
+\(L\ge8\) の全域で \(q_{\mathrm{MR}}(n)\le0.27L^2\) を示すには、
+一様 Korselt 三素数積の高域も覆う必要がある。非例外型と \(L\le663\) では
+四分の一上界がそのまま使える。一様型でも、Gaussian 補正が有効な有限範囲では
+係数 \(0.27\) の上界が従う。例えば \(8\le L\le11000\) では
+\[
+ c-\frac{G(L)}{L^2}
+ =\frac{53}{4L}\exp\bigl(-(L/11000)^2\bigr)
+ >\frac{53}{132000}>c-\frac{27}{100},
+\]
+ここで \(e<3\) を使った。他の二枝は \(2/L^2\le1/32\) と \(1/4\) なので、
+この範囲では \(F(L)\le0.27L^2\) となる。
+
+高域の一様型では、切断値
+\(X=(\rho L)^2\) 以下の素数底がすべて通過すると仮定し、
+前向き Mangoldt 和の下界と三つの対指標から得る上界を比較する。
+前向き和の主項は、重みの符号補正にかかる費用を差し引いて
+\(\alpha\sqrt X\) で下から抑える。ここで \(\alpha=0.7216056623106\) は
+K186 で認証した下界の係数である。対指標側では、導手の対数和が
+\(\log(pq)+\log(pr)+\log(qr)=2L\) であり、核の絶対質量 \(3/16\) を掛けるため、
+上界の線形主項は \(3L/8\) となる。
+
+式~\eqref{eq:k186-far-gap-positive}と同じ比較を固定した \(\rho>0\) で行うと、
+比較差の下界は \((\alpha\rho-3/8)L\) から対数二乗の誤差と定数を引いた形になる。
+従って正の線形係数を得る条件は
+\begin{equation}\label{eq:k186-leading-threshold}
+ \rho^2>\left(\frac{3}{8\alpha}\right)^2,
+ \qquad
+ \frac{27}{100}<\left(\frac{3}{8\alpha}\right)^2<\frac{9090}{33659}.
+\end{equation}
+右の二つの不等式は \(\alpha=3608028311553/5000000000000\) を代入した有理比較である。
+閾値は約 \(0.270061497\) であり、目標の切断値 \(X=0.27L^2\) では
+\(\alpha\sqrt{27/100}-3/8\simeq-4.27\cdot10^{-5}\) となる。
+対数二乗の誤差や Abel 残差の定数を改善しても、比較差の下界を
+\(L\) で割った極限はこの負の値のままである。
+
+式~\eqref{eq:k186-leading-threshold}は、現在の K186 の主項評価を使う比較に対する閾値である。
+
+\subsection{\texorpdfstring{零点和を個別に絶対評価する固定核の限界}{零点和を個別に絶対評価する固定核の限界}}\label{sec:fixed-kernel-coefficient-barrier}
+
+核を変えても残る制約を調べるため、素数側では通過条件が許す符号について
+各点で最悪値を取り、零点側では指標ごとの零点和を個別に絶対値で抑える比較を考える。
+試験関数は \(L\) に依存しない \(f\in L^1(\mathbb R)\) で、
+Fourier 変換が実数値の滑らかなコンパクト台関数となるものを使い、
+切断値 \(X=\kappa L^2\) に移して適用する。
+一様 Korselt 三素数積のうち \(v_2(p_i-1)=1\) で、三素因子の対数比
+\(\log p_i/L\) が \(1/3\) に近づく場合の主項を調べる。
+この均衡した導手配分は比較を全域で一様に成立させる際の検査条件である。
+
+\paragraph{異なる試験関数を許した比較}
+非分岐素数の三つの局所二次符号を \((\mathbb Z/2\mathbb Z)^3\) の元で表す。
+検査範囲内の通過条件では三符号が一致するため、許される値は対角部分群に属する。
+切断値を超えた側では全符号を許す。七つの非自明な二次指標に別々の試験関数を割り当てても、
+対角部分群について平均すれば、その上で自明な三つの対指標だけが残る。
+平均後の各点の最悪値は元の値以上であり、落とした指標の絶対値費用は消える。
+
+三対指標の導手の対数は、均衡した場合にはいずれも \((2/3+o(1))L\) である。
+素数側の最悪値は線形形式の最小値なので凹であり、
+三つの試験関数を置換して平均しても悪化しない。
+一方、零点側の導手費用は \(L^1\) ノルムの和なので、同じ平均で増えない。
+このため、この主項比較の最良値は三指標に一つの共通核を使う場合に帰着する。\cite{MRKernelAudit}
+
+\paragraph{核に共通する主項比の上界}
+共通の試験関数を \(f\in L^1(\mathbb R)\)、その実 Fourier 変換を
+\(g(t)=\int_{\mathbb R}f(u)e^{-2\pi iut}\,du\) とし、
+\(g_+=\max(g,0)\)、\(g_-=\max(-g,0)\) とする。
+対指標の和は切断値の手前で3、先では3または \(-1\) を取るので、
+核を掛けた最悪値は手前で \(3g\)、先で \(-3g_--g_+\) である。
+変数を切断値で正規化すると、素数側の主項は \(3\sqrt X\,I(f)\) となる。ただし
+\[
+ I(f)=\int_{-\infty}^{0} g(t)e^{\pi t}\,dt
+      -\int_{0}^{\infty}\bigl(g_-(t)+g_+(t)/3\bigr)e^{\pi t}\,dt .
+\]
+これに対し、零点側の主項は \(2L\|f\|_1/(2\pi)\) である。
+この正規化では、各固定試験関数について明示公式と素数和の残差は \(o(L)\) となる。
+許容される試験関数について \(2\pi I(f)/\|f\|_1\) の上限を取ると、
+Carneiro、Milinovich、Quesada-Herrera、Ramos の極値問題
+\(\mathcal C(1/3)\) が得られる。同論文の定理4(i)により、
+極値問題を上記の滑らかなコンパクト台の Fourier 変換に制限しても上限は同じである。\cite{CMQR}
+従って、主項比較に正の余裕を得るための係数の閾値は
+\(\bigl(2/(3\mathcal C(1/3))\bigr)^2\) である。
+
+この極値問題の双対側では、\(t>0\) で \(-1\le\eta(\pi t)\le1/3\) を満たす
+区分定数関数を選ぶ。\(h(t)=e^{\pi t}(\mathbf 1_{t<0}-\eta(\pi t)\mathbf 1_{t>0})\)
+とすれば、\(I(f)\le\int g(t)h(t)\,dt\) であり、Fourier 双対性から
+\(\mathcal C(1/3)\le2\pi\|\widehat h\|_\infty\) となる。
+17区分の有理証明書は、この Fourier 変換の絶対値の二乗を有限格子、
+格子間の二階導関数評価、無限尾部の評価で抑える。
+\(\eta\) の区分点、区間外での定義、検証器は付録~\ref{app:fixed-kernel-dual}に示す。\cite{MRKernelAudit}
+丸め前の有理上界から
+\begin{equation}\label{eq:fixed-kernel-leading-threshold}
+ \mathcal C(1/3)^2<\frac{1053489}{640000},
+ \qquad
+ \left(\frac{2}{3\mathcal C(1/3)}\right)^2
+ >\frac{2560000}{9481401}>\frac{27}{100}.
+\end{equation}
+従って、核を取り替えたり指標ごとに別の核を選んだりしても、
+この比較のままでは均衡した場合の高域を係数 \(0.27\) で一様に覆えない。
+固定核に対する下位の誤差評価を改善しても、この主項比は変わらない。
+
+式~\eqref{eq:fixed-kernel-leading-threshold}の射程は、上記の固定核と
+個別絶対値評価による主項比較である。核を \(L\) とともに変える場合は、
+残差の一様性を別に調べる必要がある。実際の証人の大きさはこの比較から決まらない。
+先へ進むには、例えば Korselt の同時整除条件から許される素数符号列をさらに制約するか、
+三指標の符号付き零点和を共同で評価して線形主項の費用を下げる必要がある。
+前者の具体例として、付録~\ref{app:agp-three-prime-families}では、
+特定の三素数族の Korselt 条件から底5の通過を排除する。

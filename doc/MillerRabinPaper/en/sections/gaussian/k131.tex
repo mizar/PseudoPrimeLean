@@ -1,0 +1,134 @@
+\paragraph{K131 interval bound by concavity}
+\hypertarget{proof:gaussian-k131-bridge}{}
+The Mellin kernel has pole \(-a\), \(a=27/16\), and shift \(9/4\).
+Write the inverse polynomial as \(I(x)=\sum_{j=0}^8c_j x^{2j+3}\),
+with coefficients in ascending order:
+\[
+\begin{split}
+(c_0,\ldots,c_8)=\bigl(&1/6,\ 29/120,\ 841/20160,\ 1/15120,\\
+ &19/1663200,\ 29/115315200,\ 1/9081072000,\\
+ &1/274450176000,\ 1/41716426752000\bigr).
+\end{split}
+\]
+With \(\kappa=6461081889226673298932241/45165044758708203983355904\),
+the kernel \lean|k131MellinFn| is
+\[
+K(s)=\kappa e^{9s/4}\sum_{j=0}^8\frac{(2j+3)!\,c_j}{(s+a)^{2j+4}}.
+\]
+The inverse transform is \(\kappa e^{-ax}I(x)\) at
+\(x=9/4-\log t\) for \(0<t\le e^{9/4}\), and zero beyond the
+right support endpoint. Under this normalization the Fourier
+polynomial for absolute mass has constant coefficient \(3/8\).
+
+Take cutoff \(X=y^2\) with \(y=(519674/10^6)L-123/10\).
+The lemma \lean|gaussian_bridge_scale_mem| maps
+\(9055/4\le L\le8000\) to the radius interval
+\[
+[a,b]=[465644807/400000,\ 1036273/250].
+\]
+Assuming all primes through \(X\) pass,
+\lean|uniform_k131_gaussian_witness| uses the
+\hyperref[proof:uniform-pair-characters]{three pair characters}
+to obtain \lean|k131_scalar_comparison_of_pass|.
+The lemma \lean|k131_gap_le_of_comparison| then gives
+\(G_{131}(y)\le0\) for the comparison function of the radius.
+
+With \(z=2\log y\), \lean|gaussianK131Gap| defines
+\[
+G_{131}(y)=\sum_{i=0}^7 y^{-p_i}P_i(z)
+ -c_{\mathrm{RH}}z(z-\log z)-\frac{81}{100}V y^{-1/2}.
+\]
+The exponents are \((-1,0,1,19/8,27/8,5,23/4,27/4)\).
+Take the polynomials \(P_i\) in the order of
+\lean|gaussianK131GapPoly| in the pinned
+\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK131Polynomials.lean}{comparison data}.
+The constants \(c_{\mathrm{RH}}\) and \(V\) are
+\lean|gaussianK131RhCoeff| and \lean|gaussianK131RecoveryVariation|.
+For the curvature calculation in \lean|k131_gap_of_poly_bounds|,
+multiply the second derivative of \(y^{-p}P(2\log y)\) by
+\(y^{p+2}\) to obtain
+\[
+4P''(z)-2(2p+1)P'(z)+p(p+1)P(z).
+\]
+The theorem \lean|k131_comparison_concave| adds the
+\hyperlink{proof:gaussian-k131-curvature}{termwise curvature bounds}
+to prove concavity on \([a,b]\).
+The \hyperlink{proof:gaussian-k131-endpoints}{endpoint lower bounds}
+used in \lean|gaussian_k131_gap| both exceed \(1/200\).
+A concave function is at least its chord, so
+\lean|gaussian_bridge_gap_pos| gives \(G_{131}(y)>1/200\) throughout
+the interval, contradicting passing at all bases.
+
+The lemma \lean|gaussian_bridge_scale_sq_lt| applies
+\(e^{-q}\le(1+q)^{-1}\) to \(q=(L/11000)^2\) and obtains
+\(y^2<F(L)\). Thus the rejecting prime is at most \(F(L)\),
+as required for the \hyperlink{proof:gaussian-low-prefix}{join through 8000}.
+
+\paragraph{K131 curvature and endpoint certificates}
+\hypertarget{proof:gaussian-k131-curvature}{}
+Multiply curvature by the positive factor \(y^2\).
+The polynomial contribution in \lean|k131_gap_of_poly_bounds|
+is at most \(-43/50\). For the principal error,
+\lean|k131_principal_curvature_le| uses \(14\le2\log y\le17\)
+to bound it by \(4/5\). The recovery term has form
+\(-D y^{-1/2}\) with \(D\ge0\), so
+\lean|k131_recovery_curvature_le| gives nonpositive curvature.
+The sum is therefore at most \(-43/50+4/5=-3/50\).
+For the explicit polynomials \lean|gaussian_k131_gap_of_endpoints|
+shifts to \(u=2\log y-14\in[0,3]\) and uses
+\lean|k131_dominant_negative| and \lean|secondary_eval_nonpos|.
+This negative curvature supports the
+\hyperlink{proof:gaussian-k131-bridge}{concavity argument}.
+
+\hypertarget{proof:gaussian-k131-endpoints}{}
+For the endpoints, enclose the logarithm of the radius in a rational
+interval. The lemma \lean|endpoint_variation_of_slopes| bounds
+the variation of the coefficient polynomials used for the tails
+by the rational interval width times an upper derivative bound.
+The latter is certified as four sums of five terms each.
+The theorem \lean|endpoint_gaps_of_variation| gives variation
+upper bounds \(9000\) and \(100000\) for the two tails at the
+right endpoint and uses monotonicity to apply them on the left.
+Add the variation to the reference tail values and use
+\lean|left_gap_of_caps| and \lean|right_gap_of_caps| to get
+a gap greater than \(1/200\) at each endpoint.
+The theorem \lean|k131_endpoint_gaps| passes both bounds to the
+\hyperlink{proof:gaussian-k131-bridge}{concavity comparison}.
+
+\paragraph{K131 from 8000 through 42410}
+\hypertarget{proof:gaussian-k131-tail}{}
+Now take \(y=(519674/10^6)L-8\) and \(X=y^2\).
+For each \(L\in[8000,42410]\), \lean|k131_tail_partition_enclosure|
+gives a certified radius range \(l\le y\le u\).
+The corresponding rational row encloses \(2\log y\) in \([a,b]\).
+It also gives \(r\le y^{1/8}\) from \(r^8\le l\).
+The theorem \lean|k131_rounded_tail_cap_sound| uses both ranges
+to bound the varying main term \(\mathrm{gaussianK131TailMain}(y)\) below.
+
+The theorem \lean|k131_tail_witness_of_main| adds the lower bound
+on the reflected term and passes to a comparison using the
+upper radius \(u\). The theorem \lean|k131_raw_tail_budget_sound|
+uses \(2\log u\le b\) and \(c\le\log(2\log u)\) to give a rational
+lower bound. Each row certifies a margin greater than \(27/10000\),
+so \lean|k131_tail_witness_of_box| contradicts passing at all primes
+and obtains a rejecting prime. The
+\hyperlink{proof:gaussian-cutoff-k131}{cutoff comparison} transfers
+it below \(F(L)\) for the \hyperlink{proof:gaussian-through-middle}{middle-range join}.
+
+\paragraph{Transferring the K131 cutoff to the Gaussian cutoff}
+\hypertarget{proof:gaussian-cutoff-k131}{}
+The K131 and \(F(L)\) cutoffs share the branches two and
+the quarter-square bound. For the remaining branch compare
+the corrections subtracted from the common quadratic term.
+For \(L\ge8000\), \lean|gaussian_old_cutoff_le| uses
+\[
+(L/11000)^2-(L/10^6)^2\ge52/100.
+\]
+Mathlib's \lean|Real.sum_le_exp_of_nonneg| bounds
+\(e^{52/100}\) below by its first four Taylor terms, which are
+at least \(53/32\). Monotonicity of exp and \lean|Real.exp_sub| give
+\[
+8L e^{-(L/10^6)^2}\ge(53/4)L e^{-(L/11000)^2}.
+\]
+This is the comparison for the
+\hyperlink{proof:gaussian-through-middle}{K131 witness transfer}.

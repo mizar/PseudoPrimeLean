@@ -1,0 +1,35 @@
+\section*{主要成果と Lean での定式化}
+\label{sec:opening-results}
+
+奇数 \(n>1\) に対し \(L=\log n\) を自然対数とする。一般化 Riemann 予想（GRH）の下で、次の上限以下のすべての素数底で強 Miller--Rabin テストを通過することと、\(n\) が素数であることは同値である。
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+適用範囲 & 検査する素数底の上限 & 参照先\\
+\midrule
+全域 & \(2(\log_9 n)^2\) & 付録~\ref{app:mr-log-nine}\\
+全域 & \(\max\{2,L^2/4,(9090/33659)L^2-(53/4)L e^{-(L/11000)^2}\}\) & 系~\ref{thm:J}\\
+全域 & \(\max\{2,\MRQuadraticCoefficient{}L^2\}\) & 系~\ref{thm:I}\\
+\(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 第~\ref{proof:main-10}節\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\(L>\MRQuarterLimit{}\) で四分の一上限以下の全素数底が通過した場合、GRH の下で残る可能性は、
+素数と一様 Korselt 三素数積である（定理~\ref{thm:C}）。
+入力の型を調べずに判定を完了するには、Gaussian 上限 \(F(L)\) まで検査を続ければよい
+（系~\ref{thm:J}）。全域の二次上限は、ライブラリの改良スプラインによる判定と小入力の四分の一評価を接続して得る（第~\ref{sec:mr-spline-global}節）。四分の一上限による判定を全域に延長するために残るのは、
+\(L>\MRQuarterLimit{}\) の一様型に対する証人評価である。
+
+比較課題の定義と Lean の判定命題は付録~\ref{app:mr-comparator}に示す。
+実数の上限を整数の検査範囲に移す手順は
+第~\ref{sec:mr-integer-cutoff}節に示す。
+
+\paragraph{各構成要素の参照先}
+\begin{itemize}
+\item 仮定 \lean|DirichletLZerosOnLine| は第~\ref{sec:grh-assumption}節、法1への特殊化による RH の導出は第~\ref{sec:rh-from-grh}節、他の GRH の定式化との同値性は第~\ref{sec:grh-equivalences}節で扱う。
+\item \lean|IsStrongMillerRabinProbablePrime| が表す通過条件と最小証人は第~\ref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}節で定義する。合成数の棄却証人から素数判定の同値を得る手順と、素数が検査を通過する理由は第~\ref{proof:main-13}節で示す。
+\item \hyperref[thm:mr-main-witness]{主定理}の全域上界と四分の一上界は第~\ref{proof:main-11}節で示す。Gaussian補正に必要な評価は第~\ref{sec:gaussian-target}節、\(L\le\MRQuarterLimit{}\) の四分の一上界による判定は第~\ref{proof:main-10}節で扱う。
+\item 素因子の型による場合分けと区間評価の詳細は第~\ref{sec:proof-details}節、判定定理と Lean の公開宣言との対応は第~\ref{sec:formalization}節で扱う。
+\end{itemize}

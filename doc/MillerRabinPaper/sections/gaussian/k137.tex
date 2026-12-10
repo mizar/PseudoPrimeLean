@@ -1,0 +1,82 @@
+\paragraph{対数663直後の K137}\hypertarget{proof:gaussian-k137-first}{}
+K137 と K197 の主核は共通で、\lean|gaussianKernel137| は \lean|quarterKernel656| に等しい。\(a=11/10\)、\(b=21/8\) とすると、Mellin 核は
+\[
+ K(s)=\frac{a^5e^{bs}}{(s+a)^6}.
+\]
+逆変換は \(0<u\le e^b\) で \(v=a(b-\log u)\) とした \(v^5e^{-v}/5!\) であり、\(u>e^b\) で0となる。素数冪 \(m\) に付ける主指標側の重みは、この逆変換を \(u=m/X\) で評価し、\(\Lambda(m)/\sqrt m\) を掛けたものである。補助シフトは\hyperlink{proof:kernel656-seven-frequency}{四分の一評価の七成分}および\hyperlink{proof:gaussian-k197-shift}{K197 の六成分}で指定する。
+
+\(663\le L\le1327/2\) では、\(y=(250074514713/250000000000)L/2\)、\(X=y^2\) とする。\lean|uniform_witness_of_pair_false| は、\(X\) 以下の全素数底が通過するなら\hyperref[proof:uniform-pair-characters]{三つの対指標}がその範囲の素数ですべて1になることを使う。\lean|gaussian_first_cell_abel_false| は、第~\ref{proof:bridge663}節で使った重み \(W_X=\mathrm{quarterWeight656}(X)\) と素数冪の回収をこの切断値に適用する。
+
+主指標側の損失は、\lean|gaussian_first_boundary_le| による \(-4(\psi(X)-X)W_X(X)\le0.007\) と、\lean|gaussian_first_integral_le| による
+\[
+ -4\int_X^{Xe^{21/8}}(\psi(t)-t)W_X'(t)\,dt\le0.053
+\]
+を合わせ、\(0.060\) 以下に抑える。\hypertarget{proof:gaussian-k137-first-boundary}{}前者では、\(y\) の端点を二乗して \(109957\le X\le110124\) を有理数で確認し、\hyperlink{proof:psi-gaussian-first}{\lean|psi_gaussian_first| の符号付き下界} \(\psi(X)-X\ge-6\) を使う。\hyperlink{proof:bridge663-boundary-transfer}{四分の一上界と同じ境界項の補題}に \(y\ge663/2\) を渡すと、損失は \(4\cdot6\cdot0.09319732/(663/2)<0.007\) となる。後者は RH の下での\hyperlink{proof:gaussian-k137-first-abel}{符号付きAbel積分の評価}である。\lean|gaussian_k137_first_abel_impossible| はこれらを指標側の評価と比較し、全通過と矛盾させる。\lean|gaussianCutoff_k137_first| により、得た証人は \(F(L)\) 以下にある。
+
+\hypertarget{proof:gaussian-k137-first-abel}{}
+\(E(X)=S_1(X)-X+\log(2\pi)\log X\) とする。ここで \(S_1\) は\hyperlink{proof:even-gap-weighted-sum-identities}{対数加重Mangoldt和}である。\lean|gaussian_log_error_of_credit| は、RHの下で各零点を絶対値で抑えた下界に、選んだ零点の寄与の実部と絶対値の和を加える。\hyperlink{proof:zero-count-100}{低い零点の虚部の認証}を用い、正の虚部を持つ最初、二番目、三番目、五番目の零点について、その改善量をそれぞれ \(2.55,1.025,0.5,0.425\) 以上と評価する。\lean|gaussian_log_error_low_zero_credit| は共役零点にも同じ評価を適用するため、\lean|gaussian_first_cutoff_lower| は \(E(y^2)\ge 2\cdot4.5-y/20-21/20\ge-9\) を得る。
+
+\(T=Xe^{21/8}\)、\(P(t)=tW_X'(t)\) とおく。\lean|gaussian_smoothed_tail_eq| は部分積分で、求める損失を
+\[
+ 4\left(\int_X^T E(t)P'(t)\,dt+P(X)E(X)-\log(2\pi)W_X(X)\right)
+\]
+と書く。\lean|cutoff_log_deriv| により \(-P(X)=(137/105)W_X(X)\ge0\) なので、\(E(X)\ge-C\) から \(P(X)E(X)\le -CP(X)\) が従う。一方、積分では\hyperlink{proof:kernel656-trivial-density}{同じ核の二階微分の評価}により \(P'(t)\ge0\) なので、平滑化誤差の上界 \(E(t)\le\sqrt{t}/20+21/20\) を使う。
+\lean|tail_density_mass| は支持端で \(P(T)=0\) となるため、\(\int_X^T P'(t)\,dt=-P(X)\) を与える。\lean|tail_sqrt_moment_eq| は、二度の部分積分と \(W_X(T)=P(T)=0\) から
+\[
+ \int_X^T\sqrt{t}\,P'(t)\,dt
+ =y\left(-P(X)+\frac{W_X(X)}2\right)
+   +\frac14\int_X^T\frac{W_X(t)}{\sqrt{t}}\,dt
+\]
+を得る。切断点の重みは \(yW_X(X)\le0.09319732\) であり、積分は \(\sqrt{t}\ge y\) と\hyperlink{proof:gaussian-k137-tail-mass}{核の尾部質量の上界}から \(0.089\) 以下である。\lean|gaussian_tail_sqrt_moment_le| は両方を代入し、右辺を \((137/105+1/2)0.09319732+0.089/4<0.191\) と抑える。従って平方根の項から \(4\cdot0.191/20=191/5000\) が出る。\lean|gaussian_k137_tail_of_cutoff| は、この積分と切断点の項を合わせて損失を
+\[
+ \frac{191}{5000}
+ +4\left(\frac{21}{20}+C\right)\frac{137}{105}\frac{0.09319732}{y}
+\]
+以下に抑える。\lean|gaussian_first_tail_of_cutoff| は \(C=9\) と \(y\ge663/2\) を代入して \(0.053\) 以下とする。この上界を\hyperlink{proof:gaussian-k137-first}{最初の比較}で境界項と合わせる。
+
+\hypertarget{proof:gaussian-k137-tail-mass}{}
+\(K\) を主核、\(w(u)=\Re\widehat K(u)\) とする。\(t=Xu\) と置くと \(\int_X^T W_X(t)\,dt=y\int_1^{e^{21/8}}w(u)u^{-1/2}\,du\) となる。\lean|tail_mass_split| は、支持端以後の重みが0であることから、右側の尾部質量を \(\Re K(1/2)-\int_0^1 w(u)u^{-1/2}\,du\) と書く。\lean|quarter_tail_mass_upper_663| は\hyperlink{proof:rational-pole-mass}{有理極核の全積分と打切り積分}をこの差に代入し、\(e^{21/16}\) の有理上界と \(e^{-231/80}\) の有理下界を使って \(0.089\) 以下と示す。
+
+続く \([1327/2,664]\)、\([664,2657/4]\) では \lean|k137_later_witness| を共通に使う。\hypertarget{proof:gaussian-k137-later-boundary}{}
+半径を \(y=sL/2\)、切断値を \(X=y^2\) とする。\lean|k137_scaled_square_mem| は \(s>0\) で端点を二乗し、次の Chebyshev 認証区間に \(X\) が入ることを示す。
+\[
+\begin{array}{c|c|c|c}
+L & s & X\text{ の認証区間} & \psi(X)-X\text{ の下界}\\ \hline
+{}[1327/2,664] & 1000328278743/10^{12} & [110130,110297] & -62\\
+{}[664,2657/4] & 125044806547/125000000000 & [110303,110387] & -65
+\end{array}
+\]
+\lean|psi_gaussian_k137_second| と \lean|psi_gaussian_k137_third| は、\hyperlink{proof:psi-quarter-bridge}{整数の検査を実区間に移す方法}でこの下界を与える。\hyperlink{proof:bridge663-boundary-transfer}{境界項の評価}に \(y\ge663/2\) と各下界を入れると、\lean|gaussian_second_boundary_le| と \lean|gaussian_third_boundary_le| の損失 \(0.070\)、\(0.074\) を得る。後半二区間の共通比較では \(0.074\) を用いる。
+
+\lean|k137_later_pair_false| では、三つの対指標の導手の対数の和が \(2L=4y/s\) となる。\lean|quarter_scaled_comparison_upper| にこの和と、\hyperlink{proof:bridge663-power-transfer}{前区間で用いた素数冪集合} \lean|fixedPowers663| の支持条件を渡す。\lean|k137_later_power_data| は \(663/2\le y\le1329/4<337\) でこの集合を再利用し、共通の回収量 \(0.137116529\) を得る。主指標側の \lean|k137_principal_lower| は、六重極核の主項とGamma項に境界損失 \(0.074\) を入れる。これらを反射項と\hyperlink{proof:gaussian-k137-later-linear}{導手項を含む一次比較}と合わせて、全通過から矛盾を得る。三つの結果を \lean|gaussian_k137_witness| が結合し、\hyperlink{proof:gaussian-low-prefix}{対数8000までの接続}に渡す。
+
+\hypertarget{proof:gaussian-k137-later-linear}{}
+\(H=\mathrm{quarterAuxHalfCoeff663}\)、\(M=\mathrm{quarterAuxMix663}(\mathrm{quarterConductorProfile663})\) とする。\lean|k137_linear_lower| は、主指標の一次項と三指標側の導手項などの差
+\[
+ (0.71780481-H)y-(3/4+M)L/2
+\]
+を評価する。\hyperlink{proof:bridge663-conductor-transfer}{補助シフトの有理評価}は \(-H-M>0.0002205111\) および \(H\le-0.006702\) である。\(y=sL/2\) を代入すると、差は
+\[
+ \bigl((0.71780481-H)(s-1)+0.71780481-3/4-H-M\bigr)L/2
+\]
+となる。\(s\ge1\) と \(L\ge0\) から、この差は
+\[
+ \bigl((0.71780481+0.006702)(s-1)
+       +0.71780481-3/4+0.0002205111\bigr)L/2
+\]
+以上となる。括弧内は両方の尺度で負なので、各区間の右端 \(664\)、\(2657/4\) を代入すれば、共通下界 \(-10.537\) を有理比較で確認できる。
+
+
+\paragraph{後半二区間の最終比較}\hypertarget{proof:gaussian-k137-later-contradiction}{}
+\lean|gaussian_k137_shift_lower| は、\hyperlink{proof:bridge663-conductor-transfer}{補助シフトの導手項と負の半点の留数}の和を \(-2.507+0.055=-2.452\) 以上に抑える。\lean|gaussian_k137_deficit_prefix| は \hyperlink{proof:bridge663-euler}{共通 Euler 係数の消滅}を利用し、\lean|gaussian_k137_reflect_lower| が補助反射を \(-0.003326\) 以上と示す。\lean|quarter_shift_xi_cap_663| による零点項の損失は \(0.000009\) 以下である。主核の反射の差は \lean|gaussian_k137_main_reflect| で \(0.000242\) 以下となる。主指標側の反射和は非負である。
+
+\hyperlink{proof:gaussian-k137-later-linear}{一次項の下界}と\hyperlink{proof:gaussian-k137-later-boundary}{境界項の評価}を含む上の各評価を \lean|k137_later_pair_false| に入れる。全通過なら次の差が非正でなければならないが、
+\[
+\begin{aligned}
+ &-10.537+0.07155-0.026012-0.074-0.001
+   +0.137116529+14.54795483\\
+ &\qquad -2.452-0.003326-0.000009-0.000242-1.654812
+   =0.008220359>0
+\end{aligned}
+\]
+となる。最後の \(1.654812\) は主核の導手項の上界であり、半径 \(y\) での上界を \(s\ge1\) で割って得る。この矛盾を \lean|k137_later_witness| が棄却素数底の存在に移す。

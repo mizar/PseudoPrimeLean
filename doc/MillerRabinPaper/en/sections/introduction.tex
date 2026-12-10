@@ -1,0 +1,191 @@
+\section{Introduction}
+\label{ux5e8fux8ad6ux3068ux4e00ux822cux5316ux30eaux30fcux30deux30f3ux4e88ux60f3}
+
+The Miller--Rabin (MR) test can prove an input composite by checking
+congruences at one integer base. We study how far the prime bases must
+be searched to guarantee rejection of an odd composite. To analyze the
+criteria stated at the beginning, we define the least witness, its
+cumulative maximum, and the factorization types of the inputs.
+
+\subsection{Inputs, least witnesses, the cumulative maximum, and factorization types}
+\label{ux5bfeux8c61ux6700ux5c0fux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux578bux306eux57faux672cux5b9aux7fa9}
+
+Both \(\log x\) and \(\ln x\) denote the natural logarithm of a positive
+real \(x\). For an integer input \(n>1\), write \(L=\log n=\ln n\).
+The strong passing condition is defined for every odd \(n>1\).
+Write \(n-1=2^sd\) uniquely with integer \(s\ge1\) and positive odd
+\(d\). For an integer base \(a\),
+\[
+\operatorname{Pass}(n,a)
+\iff
+\left(a^d\equiv1\pmod n\right)
+\ \text{or}\ 
+\left(\exists\,j\in\mathbb N,\ 0\le j<s,\ a^{2^jd}\equiv-1\pmod n\right).
+\]
+A failing base is an MR witness. A composite that passes at a specified
+base is a strong pseudoprime to that base. The definition includes
+noncoprime bases, which fail because of a common factor.
+
+\begin{basicdefinition}[Least prime witness]
+For an odd composite \(n\), define
+\[
+q_{\mathrm{MR}}(n)=
+\min\{p\in\mathbb N:\ p\text{ is prime},\ \neg\operatorname{Pass}(n,p)\}.
+\]
+This notation is defined only for odd composites. If \(p<n\) is a prime
+factor, the positive powers of base \(p\) are zero modulo \(p\) and
+thus cannot be \(1\) or \(-1\) modulo \(n\). The set is nonempty, and
+well-ordering gives its least element. Adding \(p<n\) to the set
+leaves its minimum unchanged. The candidate bases include \(2\).
+\end{basicdefinition}
+
+\begin{basicdefinition}[Cumulative maximum]
+For real \(N\ge0\), define
+\[
+Q_{\mathrm{MR}}(N)=\max\left(
+\{0\}\cup
+\{q_{\mathrm{MR}}(n):
+ n\in\mathbb N,\ 9\le n\le N,\ n\text{ is odd and composite}\}
+\right).
+\]
+The smallest odd composite is \(9\). The maximum exists because the
+set is finite and contains zero. For \(0\le N<9\), it is zero.
+The least witness \(q_{\mathrm{MR}}(n)\) belongs to one input, while
+\(Q_{\mathrm{MR}}(N)\) measures the worst case over the specified range.
+The least witness can decrease as \(n\) increases. The cumulative
+maximum is nondecreasing because its defining set grows with \(N\).
+Section~\ref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}
+gives a counterexample to monotonicity of the least witness and shows
+how to pass from pointwise to cumulative bounds, as distinguished in
+the public documentation.\cite{R12}
+\end{basicdefinition}
+
+\begin{basicdefinition}[Prime factor counts and \(p\)-adic valuation]
+For a prime \(p\) and positive integer \(m\), write \(v_p(m)\) for
+the greatest nonnegative integer \(e\) with \(p^e\mid m\), namely
+the exponent of \(p\) in the factorization. For a positive integer
+\(n\), define
+\[
+\omega(n)=\#\{p:\ p\text{ is prime},\ p\mid n\},\qquad
+\Omega(n)=\sum_{\substack{p\mid n\\p\text{ prime}}}v_p(n).
+\]
+In this paper, an input has \(k\) prime factors when \(\Omega(n)=k\).
+\end{basicdefinition}
+
+\begin{basicdefinition}[Squarefree integers]
+A positive integer \(n\) is squarefree if \(p^2\nmid n\) for every
+prime \(p\). We write \(\operatorname{Squarefree}(n)\) for this condition.
+\end{basicdefinition}
+
+\begin{basicdefinition}[The Korselt conditions and the uniform type]
+The Korselt divisibilities are the conditions
+\[
+\forall p\text{ prime},\quad p\mid n\Longrightarrow p-1\mid n-1.
+\]
+We state squarefreeness separately. For an odd composite, the
+conjunction of squarefreeness and these divisibilities is equivalent
+to \(a^{n-1}\equiv1\pmod n\) for every integer \(a\) coprime to \(n\).
+A composite satisfying this congruence condition is a Carmichael number.
+This is Korselt's criterion.\cite{O7}
+
+A \emph{uniform Korselt triple} is a product of distinct odd primes
+\(p_1,p_2,p_3\) with
+\[
+n=p_1p_2p_3,\qquad
+p_i-1\mid n-1\ (i=1,2,3),\qquad
+v_2(p_1-1)=v_2(p_2-1)=v_2(p_3-1).
+\]
+We write \(\operatorname{UniformKorseltTriple}(n)\) and use
+\emph{uniform type} when the context is clear.\cite{R1}
+The term \emph{nonexceptional} covers every odd composite satisfying
+\(\neg\operatorname{UniformKorseltTriple}(n)\).
+A \emph{nonuniform Korselt triple} specifically satisfies the
+Korselt divisibilities with three distinct prime factors whose
+2-adic valuations do not all agree. The nonexceptional types also
+include non-Korselt triples, inputs with squared prime factors, and
+inputs with a number of factors other than three.
+\end{basicdefinition}
+
+\Needspace{12\baselineskip}
+\paragraph{Principal notation}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+\(L=\log n\) & Natural logarithm of the input \(n\)\\
+\(\Omega(n)\) & Number of prime factors counted with multiplicity\\
+\(v_p(m)\) & \(p\)-adic valuation of \(m\)\\
+\(q_{\mathrm{MR}}(n)\) & Least prime base rejecting the odd composite \(n\)\\
+\(Q_{\mathrm{MR}}(N)\) & Cumulative maximum for odd composites up to \(N\)\\
+\(\psi(x),\theta(x)\) & Chebyshev functions defined in Section~\ref{sec:chebyshev}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Main results in analytic context}
+\label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}
+
+We abbreviate the generalized Riemann hypothesis by GRH and take its
+precise assumption from the Dirichlet \(L\)-function zero condition in
+Section~\ref{sec:grh-assumption}.
+
+Miller and Bach studied deterministic primality tests and small
+witnesses under GRH. The bound of Lamzouri, Li, and Soundararajan
+(LLS) for a small prime outside a subgroup is the analytic starting
+point for our local-modulus argument.\cite{B1,B2,B3}
+Section~\ref{sec:mr-prior-work} compares constants with the conditions
+on the modulus and the base made explicit.
+
+We first put the image of the passing bases in a proper subgroup modulo
+a small divisor. This gives the quarter-square witness bound outside
+the exceptional class. If the witness bound modulo \(m\) is
+\(C(\log m)^2\), then \(\log m\le\beta L\) gives the coefficient
+\(C\beta^2\) for the original input. For uniform Korselt triples,
+projection onto a single prime factor is surjective. We use the
+three pair characters, rational certifications on individual
+intervals, and analytic estimates for the high range to obtain the
+global bounds.\cite{R1,R2,R4}
+
+Section~\ref{sec:mr-main-bounds} gives the main theorem, the primality
+equivalences, and the cumulative bound. Section~\ref{sec:formalization}
+identifies the declarations in fixed source versions for the analytic
+inputs, finite certificates, and passage from witnesses to primality.
+Section~\ref{sec:sequence-comparison} gives the least strong pseudoprime
+thresholds used for unconditional bounds at small inputs.
+Appendix~\ref{app:additional-coefficients} gives the general
+factor-count coefficients and further interval bounds.\cite{O1,O2,O3,O4}
+
+GRH in the main text is \(\mathcal S\), the open-strip zero condition
+for all characters. Section~\ref{sec:grh} proves its equivalence with
+the other three formulations and derives RH by specialization to
+modulus one. Section~\ref{sec:grh-external} describes how external
+proofs relate to the assumption in the criteria of this paper.
+
+\subsection{Analytic inputs and the scope of the formalization}
+\label{ux89e3ux6790ux5165ux529bux3068ux5f62ux5f0fux5316ux306eux4f4dux7f6eux3065ux3051}
+
+To apply the internal witness theorems we derive \(\mathcal G\), the
+nontrivial-zero formulation for primitive characters, from
+\(\mathcal S\). The
+\hyperlink{proof:quarter-criterion-composite}{criterion through \(L=679.082\)}
+uses this implication. Section~\ref{sec:formalization} identifies the
+source versions and the Lean declarations for each result.\cite{G3,R2,R7}
+
+The appendices specify the scope of the paper proofs and rational
+certificates used for additional interval estimates. We distinguish
+the public theorems, their paper corollaries, and further implementation
+work. Preparation of the manuscript did not include rebuilding all the
+sources or auditing every transitive axiom dependency. For short Lean
+excerpts involving RH, we checked the statements of the cited lemmas
+against a fixed Mathlib version. The excerpts themselves were not
+independently built.\cite{G5,G6}
+
+For the analytic input from LLS, we discuss the authors' correction of
+the earlier version separately from the audit of intermediate
+estimates, kernel conditions, and ranges of application in the
+corrected v3. The finite-interval MR bounds below use the explicit
+formula for primitive even characters. They do not require the
+small-exponent conclusion of Theorem 1.3. The section on the LLS analytic
+estimates specifies the dependencies and where corrections are
+needed.\cite{B3,L1,R7,R15}

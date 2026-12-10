@@ -1,0 +1,56 @@
+\section*{Main results and their Lean formulations}
+\label{sec:opening-results}
+
+For an odd integer \(n>1\), let \(L=\log n\) denote the natural logarithm.
+Under GRH, \(n\) is prime if and only if it passes the strong Miller--Rabin
+test at every prime base up to the bound in the applicable row.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Range & Upper bound on the tested prime bases & Reference\\
+\midrule
+All \(n\) & \(2(\log_9 n)^2\) & Appendix~\ref{app:mr-log-nine}\\
+All \(n\) &
+ \(\max\{2,L^2/4,(\MRGaussianCoefficient)L^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\}\)
+ & Corollary~\ref{thm:J}\\
+All \(n\) & \(\max\{2,\MRQuadraticCoefficient L^2\}\) & Corollary~\ref{thm:I}\\
+\(L\le\MRQuarterLimit\) & \(\max\{2,L^2/4\}\) & Section~\ref{proof:main-10}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Under GRH, if \(L>\MRQuarterLimit\) and all prime bases up to the
+quarter-square bound pass, then \(n\) is either prime or a uniform Korselt
+triple (Theorem~\ref{thm:C}). One can finish the test in either case by
+continuing to the Gaussian limit \(F(L)\) (Corollary~\ref{thm:J}). The
+all-range quadratic cutoff joins the library's refined spline criterion
+with the quarter-square estimate for small inputs
+(Section~\ref{sec:mr-spline-global}). An all-range quarter-square
+criterion still requires a witness bound for the uniform triples with
+\(L>\MRQuarterLimit\).
+
+Appendix~\ref{app:mr-comparator} gives the Comparator definitions and
+Lean declarations. Section~\ref{sec:mr-integer-cutoff} converts a real
+cutoff into an integer search range.
+
+\paragraph{Where to find each part of the argument}
+\begin{itemize}
+\item Section~\ref{sec:grh-assumption} defines \lean|DirichletLZerosOnLine|.
+Section~\ref{sec:rh-from-grh} derives RH at modulus one, and
+Section~\ref{sec:grh-equivalences} proves the equivalence with the other
+formulations of GRH.
+\item The
+\hyperref[ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea]{section on the strong test}
+defines the predicate \lean|IsStrongMillerRabinProbablePrime| and the
+least witness. Section~\ref{proof:main-13} derives the primality
+equivalence from rejecting witnesses and explains why prime inputs pass.
+\item Section~\ref{proof:main-11} proves the all-range and quarter-square
+bounds of the \hyperref[thm:mr-main-witness]{main theorem}.
+Section~\ref{sec:gaussian-target} gives the estimates needed for the
+Gaussian correction, and Section~\ref{proof:main-10} gives the
+quarter-square criterion up to \(L=\MRQuarterLimit\).
+\item Section~\ref{sec:proof-details} gives the factorization cases and
+the interval estimates. Section~\ref{sec:formalization} relates the
+criteria to the public Lean declarations.
+\end{itemize}

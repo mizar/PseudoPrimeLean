@@ -1,0 +1,48 @@
+\paragraph{K197 の最初の比較}\hypertarget{proof:gaussian-k197-first}{}
+\(2657/4\le L\le2659/4\) では半径 \(y=(500186760939/500000000000)L/2\)、切断値 \(X=y^2\) を使う。\lean|gaussian_k197_first_principal| は\hyperlink{proof:gaussian-k137-first}{K137 と共通の主核} \lean|quarterKernel656| に対し、切断点の Chebyshev 評価、Gamma 項、対数項の控除を組み合わせる。法1の加重和を \(S_X(T)=\sum_{m\le T}W_X(m)\) と書く。ここで \(W_X(m)\) は主核の法1での和の項である。このとき、中心の Gamma 項を三つ分引いた \(4S_X(X)-S_X(\infty)\) は \(0.71780481y-0.063502\) より大きい。
+
+指標側では \lean|early_pair_false| が \hyperlink{proof:gaussian-k197-shift}{K197 の補助シフトによる前向き項}と、\(s=1/2\) の項をまとめる。導手項には \(t=L/2\le y\) と三指標の導手の対数和 \(4t\) を使う。さらに \lean|gaussian_fixed_power_comparison_197| による素数冪の回収、\lean|gaussian_abel_tail_early_197| による尾部、反射 Euler 項を合わせる。\lean|first_pair_false| は最初の区間に対応する有理境界を代入し、全通過から得る不等式と主指標側の厳密な下界を矛盾させる。\lean|gaussian_k197_first_witness| はこの矛盾を棄却素数底の存在に移し、\hyperlink{proof:gaussian-prefix-cutoff-cert}{切断値の認証}を経て\hyperlink{proof:gaussian-low-prefix}{低域の接続}に渡す。
+
+\paragraph{K197 の補助シフト}\hypertarget{proof:gaussian-k197-shift}{}
+半径を \(y=s_iL/2\) とし、周波数 \(f_j\) は\hyperlink{proof:bridge663-shift-data}{対数663までの比較と同じ六成分}を用いる。係数 \(c_j\) は \lean|gaussianCoeff197| に従い、同じ添字順で
+\[
+\begin{aligned}
+(c_j)_j=10^{-12}(&497455957549,-521243909418,-48079634860,\\
+ &-43374900824,132162470714,-117623471120)
+\end{aligned}
+\]
+とする。\lean|gaussian_single_forward_197| は\hyperlink{proof:kernel656-seven-frequency}{有限 Gram 不等式}を適用し、余弦評価 \(H\) に対して
+\[
+ \frac12\sum_{j,k} c_jc_k H(f_j-f_k)-\sum_jc_j H(f_j)
+\]
+を得る。前向きの補正は \(y^2e^{-f_j}\) での輪郭の残差から、同じ切断値での法1の加重和を引き、係数 \(c_j\) で足した量である。これを指標 \(\chi\) ごとに \(A_\chi(y)\) と書く。
+
+\lean|gaussian_scaled_shift_mix_197| は\hyperlink{proof:bridge663-shift-mix}{シフトした明示公式}を三つの対指標に適用する。\(h_j=f_j-21/8\) とすると、正側の半点から来る一次係数は
+\[
+ C_+=\frac{3(11/10)^5}{(8/5)^6}\sum_j c_j e^{-h_j/2}
+\]
+となる。導手の対数和が \(2L=4y/s_i\) なので、\(\sum_\chi A_\chi(y)+C_+y\) は導手の項 \(\Theta_{197}(y)/s_i\)、負側の極の項 \(C_-/y\)、ゼータ零点和の三倍、\hyperlink{proof:gaussian-k197-joint-reflection}{反射 Euler 和の結合}に分かれる。尺度 \(s_i\) で割るのは導手項である。この展開から得る下界を\hyperlink{proof:gaussian-k197-first}{最初の比較}と\hyperlink{proof:gaussian-k197-later}{後続区間の比較}に使う。
+
+\paragraph{K197 の反射 Euler 和}\hypertarget{proof:gaussian-k197-joint-reflection}{}
+三指標の実部の和を \(\tau(m)\)、差を \(d(m)=3-\tau(m)\) とすると \(0\le d(m)\le4\) である。\lean|shift_forward_of_refl| は、\hyperlink{proof:bridge663-euler}{素数での一致を素数冪へ移す補題}により、\(m\le X=y^2\) かつ \(\Lambda(m)\ne0\) なら \(d(m)=0\) とする。\lean|gaussian_joint_reflection_eq_197| は絶対収束を使って六つのシフトの和と Mangoldt 級数を交換し、
+\[
+ -\frac{(11/10)^5}{120}y^{-11/5}
+ \sum_{m>X}\frac{d(m)\Lambda(m)}{m^{8/5}}J_{197}(2\log y+\log m)
+\]
+と書く。ここで \(J_{197}(v)=-\sum_j c_j e^{(11/10)h_j}(v-h_j)^5\) である。
+
+\lean|gaussian_joint_reflection_lower_197| は、\(t=\log(m/X)\ge0\) で \(J_{197}(4\log y+t)\) を非負の上界で抑える。外側の符号が負なので、これと \(d(m)\le4\) を合わせて反射和の下界を得る。\lean|gaussian_joint_to1000| は RH の下で \(332.15\le y\le1000\) における下界 \(-0.0011\) を与える。これをゼータ零点和の損失 \(0.000009\) と合わせた評価が、\hyperlink{proof:gaussian-k197-later}{後続区間の補助シフトの比較}に入る。
+
+\paragraph{K197 の後続区間での境界項}\hypertarget{proof:gaussian-k197-later}{}
+\hyperlink{proof:gaussian-k197-first}{最初の比較}に続く区間でも、切断値 \(X=y^2\)、\(y=s_iL/2\) における主指標側の境界項を評価する。\lean|local_boundary_of_cell| は、区間全体で \(y\ge a>0\)、\(A\le X\le B\) を確かめ、\([A,B]\) での \(\psi(X)-X\ge-E\) を使う。切断点の重みは \(W_X(X)\le0.09319732/y\) なので、
+\[
+ -4(\psi(X)-X)W_X(X)\le \frac{4E\cdot0.09319732}{a}
+\]
+となる。この扱いは\hyperlink{proof:bridge663-boundary-transfer}{四分の一評価の最終区間}と共通する。
+
+例えば \lean|gaussian_k197_cell133_witness| は \(6415/4\le L\le6543/4\) に対して \(a=820.8\)、\([A,B]=[673799,700957]\)、\(E=379\) を用い、境界項を \(0.17214\) 以下とする。\lean|witness_below1000_of_boundary| はこれを主指標側の下界に入れ、導手項と補助シフトの評価を合わせる。半径の尺度が固定された行で一次項の傾き \lean|k197Slope| が非正なら、\lean|wide_linear_lower| はその項の下界を対数区間の右端で取る。\lean|mid_pair_false_with_abel| はその下界と反射・尾部の評価から全通過を排除する。こうして行ごとの証人を得て、\hyperlink{proof:gaussian-prefix-cutoff-cert}{切断値の認証}で共通の上限に移す。
+
+\paragraph{K197 の最終区間と K131 への接続}\hypertarget{proof:gaussian-k197-last}{}
+\lean|gaussian_k197_row163_witness| は \([9039/4,9055/4]\) を \(9047/4\) で分け、両方で尺度 \(s=514237612213/500000000000\) を使う。切断値 \(X=(sL/2)^2\) の範囲を前半は \([1350356,1352748]\)、後半は \([1352747,1355142]\) に囲い、それぞれ \(\psi(X)-X\ge-283\)、\(\psi(X)-X\ge-275\) を使う。\hyperlink{proof:gaussian-k197-later}{境界項の比較}に半径の下界 \(1162\)、\(1163\) を代入すると、損失はそれぞれ \(0.0908\)、\(0.08815\) 以下となる。これらを導手項と補助シフトの下界と合わせ、\lean|witness_below1165| が全通過を排除する。
+
+\hyperlink{proof:gaussian-prefix-cutoff-cert}{切断値の認証}は区間の左端 \(9039/4\) で一度行い、共通の尺度で得た両方の証人を \(F(L)\) 以下に移す。共有端点 \(9055/4\) は K197 の最終区間にも\hyperlink{proof:gaussian-k131-bridge}{K131 の凹性による区間}にも含まれる。\hyperlink{proof:gaussian-low-prefix}{低域の接続}ではこの端点までを K197 で処理し、その先で K131 を使う。

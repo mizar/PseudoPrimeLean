@@ -1,0 +1,157 @@
+\section{先行する区分上界の証明}\label{app:refined-piecewise}
+
+この付録では、部分群指数による別の証人構成を記録する。区分上界は、本文の判定や累積上界を導く証明には使わない。
+
+
+本節では、第1.1節で定義し第2.1節で基本的性質を確認した最小素数底証人 \(q_{\mathrm{MR}}(n)\) と累積最大値 \(Q_{\mathrm{MR}}(N)\) を用いる。前者は一つの奇合成数を、後者は実数 \(N\ge0\) 以下のすべての奇合成数を対象とする。本稿で上界の包絡線と呼ぶものは、利用できる上界を入力範囲に応じて選び、共通の適用域では最小値を取った上界関数である。この名称は、可能な上界の中で最適であることを意味しない。
+
+まず高域の式を定義する。以下の定数はすべて正である。
+
+\[
+T=10000,\qquad
+D=\frac{24439}{50000},\qquad
+A=\frac{3}{8(27/25)^5},\qquad
+V=\frac{53}{500}.
+\]
+
+\(L\ge0\)、\(K\ge0\) に対して
+
+\[
+B_K(L)=
+\left(\frac{V+\sqrt{V^2+4D(AL+K)}}{2D}\right)^4
+\]
+
+とおく。括弧内は二次方程式 \(Dz^2-Vz-(AL+K)=0\) の正の根であり、証人の切断値はその四乗である。
+
+この根と切断値は公開ソースの \texttt{refined\allowbreak{}Paper\allowbreak{}Root} および \texttt{refined\allowbreak{}Paper\allowbreak{}Bound} の定義に一致する。\cite{R22}
+
+\(L\ge1000\) における補正量を
+
+\[
+K(L)=
+\begin{cases}
+3 & 1000\le L<3000,\\
+1 & 3000\le L<T,\\
+0 & T\le L
+\end{cases}
+\]
+
+とし、\(L\ge8\) に対して
+
+\[
+C_{\mathrm{ref}}(L)=
+\begin{cases}
+3/10 & 8\le L<1000,\\
+B_{K(L)}(L)/L^2 & 1000\le L
+\end{cases}
+\]
+
+と定める。公開定理 \texttt{refined\_\allowbreak{}piecewise\_\allowbreak{}branches} は、この区分と端点の取り方を定義から展開している。\cite{R23} \texttt{refined\_\allowbreak{}piecewise\_\allowbreak{}witness} は、GRH の下で \(n>1\) が奇合成数かつ \(L=\log n\ge8\) ならば、素数底証人 \(p\) が存在し、
+
+\[
+p\le C_{\mathrm{ref}}(L)L^2
+\]
+
+となることを述べる。\cite{R24}
+
+\paragraph{区分上界を支える証人定理}\hypertarget{proof:refined-witness-dispatch}{}
+\(8\le L<1000\) では定理~\ref{thm:G}を使う。\(2\le(9090/33659)L^2\) かつ \(9090/33659<3/10\) なので、その棄却素数底は区分上界の低域の枝 \((3/10)L^2\) 以下にある。
+\(L\ge1000\) では Fermat 部分群の指数 \(J\) を調べる。\(J\le10^{16}\) なら\hyperlink{proof:refined-index16-dispatch}{指数が小さい場合の証明} \lean|refined_index16_witness| を使う。残る場合は切断値 \(X=B_{K(L)}(L)\) について \(\log X\le48\) なら\hyperlink{proof:refined-width24-inner}{幅24の内側の証明} \lean|refined_24_inner_witness|、\(\log X>48\) なら\hyperlink{proof:refined-width24-outer}{幅24の外側の証明} \lean|refined_24_outer_witness| を適用する。いずれも \(p\le X\) を返す。
+
+\paragraph{Fermat部分群の指数が \(10^{16}\) 以下の場合}\hypertarget{proof:refined-index16-dispatch}{}
+\(L\ge1000\) なら \lean|pow10_le_of_log_gt| により \(n\ge10^{48}=(10^{16})^3\) である。\lean|refined_index16_witness| はこれと指数の上界を\hyperlink{proof:finite-index-localization}{約数法の分類定理} \lean|localSubgroup_or_uniformKorseltTriple| に渡す。この定理は、通過底が真部分群に入る約数法 \(q\) で \(q^2\le10^{16}n\) を満たすものを与えるか、\(n\) が一様 Korselt 三素数積であることを示す。
+
+約数法 \(q\) が得られた場合、\lean|refined_log_local16| は \(q^2\le10^{16}n\) の両辺が正であることから、Mathlib の \lean|Real.log_le_log| で対数を取る。\lean|Real.log_pow| と \lean|Real.log_mul| で整理すると \(2\log q\le L+16\log10\) となる。\lean|refined_local16_witness| はこの上界と、\hyperref[proof:even-anchors]{有限アンカー表}の \((48,579107/100000,6)\) に対応する認証を \lean|exists_prime_reject_of_local_anchor| に渡す。約数法での棄却から元の法での棄却への移行は、第~\ref{proof:main-6}節の転送と共通する。得た上界は\hyperlink{proof:refined-local16-radius}{正根との比較}で高域の上界以下となる。一様型の場合は\hyperlink{proof:refined-uniform-root-witness}{六位極核による高域の証人定理}を使う。いずれの場合も \(\mathrm{refinedPaperCoefficient}(L)L^2\) 以下の証人を得る。この枝を\hyperlink{proof:refined-witness-dispatch}{区分上界の証人定理}に渡す。
+
+\paragraph{高域の一様型に対する六位極核の証人}\hypertarget{proof:refined-uniform-root-witness}{}
+\lean|refined_uniform_certified_witness| は、Mathlib の \lean|Finset.card_eq_three| と \lean|Nat.prod_primeFactors_of_squarefree| で相異なる三素因子とその積表示を取り出す。これを \lean|refined_pair_certified_witness| に渡す。三つの対指標を使う \lean|refined_pair_piecewise_witness| の数値条件は、正根を \(u\)、補正を \(K=K(L)\) とすると
+\[
+ \mathrm{refinedPaperResidual}(L,u^2)\le(27/25)^5K
+\]
+である。\lean|refined_selected_residual_certified| は \lean|refined_residual_endpoint_bounds| の三つの端点 \(522,1566,5220\) に対する上界を \lean|refined_selected_residual_of_three| に渡し、\hyperlink{proof:refined-residual-three-entrances}{単調性による三範囲の接続}でこの条件を \(L\ge1000\) 全体で得る。\lean|refined_pair_root_witness| では\hyperlink{proof:refined-root-exclusion}{正根で全通過を排除する比較}から切断値 \(u^4\) 以下の証人が従い、\lean|refined_piecewise_high| で区分上界に直す。これが\hyperlink{proof:refined-index16-dispatch}{指数が小さい場合}に残る一様型の証明である。
+
+\paragraph{正根で全通過を排除する比較}\hypertarget{proof:refined-root-exclusion}{}
+\(u=\mathrm{refinedPaperRoot}(L,K)\)、\(R=u^2\)、\(C=(27/25)^5\) とする。\(L\ge1000\) なら \(R\ge(261/500)L\ge522\) である。\(R^2\) 以下の全素数底が通過すると、\hyperlink{proof:refined-paper-scalar}{残差を取り出す比較} \lean|refined_pair_scalar_necessary| は\hyperref[proof:uniform-pair-characters]{三つの対指標}から
+\[
+ C\frac{24439}{50000}R
+ <
+ \frac38L+C\frac{53}{500}\sqrt R+\mathrm{refinedPaperResidual}(L,R)
+\]
+を得る。一方、\lean|refined_root_strict_gap| は正根の方程式から、左辺が \(3L/8+C(53/500)\sqrt R+CK\) に等しいことを示す。\hyperlink{proof:refined-residual-three-entrances}{三範囲の残差評価}により \(\mathrm{refinedPaperResidual}(L,R)\le CK\) なので、全通過が要求する厳密不等式は成立しない。\lean|refined_root_scalar_excludes| がこの比較を行い、\hyperlink{proof:refined-uniform-root-witness}{一様型の証人定理}で \(R^2=u^4\) 以下の棄却素数底を得る。
+
+\paragraph{高域の比較で残差を取り出す手順}\hypertarget{proof:refined-paper-scalar}{}
+\(X=R^2\)、\(C=(27/25)^5\) とし、六位極核を \(W\) とする。\lean|refined_pair_paper_necessary| の主指標側で \(R\) に掛かる係数は
+\[
+ \Delta=4\int_0^1\frac{\Re\widehat W(v)}{\sqrt v}\,dv-\Re W(1/2)
+\]
+である。\lean|refined_scalar_from_gap| は\hyperlink{proof:refined-paper-leading-cert}{六位極核の有理認証}から、\lean|refined_paper_delta_lower| の \(\Delta>C(24439/50000)\) と、\lean|refined_paper_sqrt_cost| の平方根項の係数上界 \(C(53/500)\) を代入する。三指標の導手に由来する一次項 \(3L/8\) を合わせると、\hyperlink{proof:refined-root-exclusion}{正根で全通過を排除する比較}の三つの主要項が得られる。
+
+残差は、導手に掛かる減衰項、反射 Euler 和の上界、定数項、主指標側の変動と境界の誤差を集めたものである。主指標の誤差は\hyperlink{proof:quarter-square-centered-error}{中心化した部分和公式}と同じように積分と境界に分ける。残差の上界を \(R\) だけの関数に移し、\hyperlink{proof:refined-residual-three-entrances}{三つの端点から区間全体を評価する}。
+
+\paragraph{約数法の上界と正根の比較}\hypertarget{proof:refined-local16-radius}{}
+\lean|refined_local16_witness| において、局所比較から得た証人の上界は
+\[
+ \left(\max\left\{48,\frac{L+16\log 10}{2}-\frac{579107}{100000}\right\}\right)^2
+\]
+である。\(L\ge1000\) と \lean|log_ten_lt_seven_thirds| により、最大値の両項は \((261/500)L\) 以下となる。第二項については \(8(7/3)-579107/100000\le ((261/500)-1/2)\cdot1000\) を使う。
+
+一方、正根 \(u\) は \(Du^2=AL+K+Vu\) を満たす。\(K\ge0\)、\(Vu\ge0\)、\(A/D\ge261/500\) なので、\lean|refined_root_lower| により \(u^2\ge(261/500)L\) となる。非負な両側を二乗する \lean|refined_piecewise_radius_lower| から、局所比較の上界は \(u^4=B_{K(L)}(L)\) 以下である。この比較を\hyperlink{proof:refined-index16-dispatch}{指数 \(10^{16}\) 以下の場合の約数法の枝}で使う。
+
+\paragraph{指数の上界による約数法の選択}\hypertarget{proof:finite-index-localization}{}
+\lean|localSubgroup_or_uniformKorseltTriple| は \(H\) が Fermat 部分群に含まれ、\([(\mathbb Z/n\mathbb Z)^\times:H]\le J\)、\(J^3\le n\) と仮定する。Korselt整除条件を破る素因子 \(p\) があれば、第~\ref{proof:nonkorselt-local-kernel}節の冪核 \(K\) を取る。\hyperlink{proof:quarter-local-power-index}{素数法の大きさの評価} \lean|primeFactor_sq_le_powerKernel_index| と\hyperlink{proof:finite-index-kernel-comap}{局所指数と大域指数の比較}から \(p^2\le[K_{\rm amb}:K]n\le Jn\) となる。ここで \(K_{\rm amb}=(\mathbb Z/p\mathbb Z)^\times\) である。反復素因子 \(p^2\mid n\) があれば、\hyperlink{proof:pair-square-kernel}{法 \(p^2\) の冪核}の指数が \(p\) 以上かつ \(J\) 以下なので、\((p^2)^2\le J^4\le Jn\) である。
+
+残る平方自由な Korselt 型で付値が異なれば、\hyperlink{proof:pair-unequal-half-kernel}{付値の大きい側の半冪核}を選ぶ。\lean|prime_factor_square_le_of_korselt| によりその法 \(p\) は \(p^2\le n\) を満たす。付値が等しく、素因子が四つ以上なら、\lean|exists_prime_pair_modulus_square_le| から \((pq)^2\le n\) を満たす対を取り、\hyperlink{proof:pair-sign-kernel}{法 \(pq\) の符号部分群}を使う。残る場合は \lean|Nat.isCarmichael_iff_korselt| と \lean|Nat.IsCarmichael.three_le_card_primeFactors| により素因子がちょうど三つであり、一様型となる。この分類を\hyperlink{proof:refined-index16-dispatch}{指数 \(10^{16}\) 以下の証人定理}に使う。
+
+\paragraph{約数法の冪核の指数}\hypertarget{proof:finite-index-kernel-comap}{}
+\(m\mid n\) を非零の約数とし、単元群の還元を \(f:(\mathbb Z/n\mathbb Z)^\times\to(\mathbb Z/m\mathbb Z)^\times\) とする。法 \(m\) の \(n-1\) 乗写像の核を \(K\) とすれば、\(H\) が Fermat 部分群に含まれることから \(H\le f^{-1}(K)\) である。実際、\(u\in H\) なら \(f(u)^{n-1}=f(u^{n-1})=1\) となる。
+
+\lean|local_divisor_powerKernel_index_le_of_le_fermat| は Mathlib の \lean|Subgroup.index_dvd_of_le| により \([(\mathbb Z/n\mathbb Z)^\times:f^{-1}(K)]\mid[(\mathbb Z/n\mathbb Z)^\times:H]\) を得る。\lean|ZMod.unitsMap_surjective| と \lean|Subgroup.index_comap_of_surjective| により、左の指数は \([(\mathbb Z/m\mathbb Z)^\times:K]\) に等しい。右の指数は正なので、整除関係から局所指数は大域指数以下となる。この比較を\hyperlink{proof:finite-index-localization}{約数法の分類}で \(m=p\) と \(m=p^2\) に適用する。
+
+\paragraph{大きい指数による主指標の誤差の吸収}\hypertarget{proof:refined-width24-large-index-cost}{}
+\hyperlink{proof:refined-width24-subgroup-comparison}{部分群の共通比較}では、主指標の上界は一項分であり、非主指標側には \(J-1\) が掛かる。\(R=u^2=\sqrt X\) とおくと、\lean|refined_large_index_cost| が評価する主指標の上界は
+\[
+ A(R+R^{-1})+B(\sqrt R+R^{-1/2})+2(A+B),
+ \qquad A=130000000000,\quad B=500000000 .
+\]
+正根の評価 \((261/500)L\le R\le(57/100)L\) と \(L\ge1000\) から \(R\ge1\) である。二つの逆数を1以下、\(\sqrt R\) を \(R\) 以下とすれば、上式は \((A+B)(R+3)\) 以下となる。これに \(R\le(57/100)L\) と \(3\le(3/1000)L\) を入れると、\(J\ge10^{16}\) により \(JL/1000\) より小さい。従って \(J\) で割った比較では主指標の上界を \(L/1000\) に抑えられる。これを\hyperlink{proof:refined-width24-inner}{内側}と\hyperlink{proof:refined-width24-outer}{外側}の指数比較に用いる。
+
+\paragraph{幅24の核で \(\log X\le48\) の場合}\hypertarget{proof:refined-width24-inner}{}
+正根 \(u=\mathrm{refinedPaperRoot}(L,K)\) を用いる。
+
+\lean|refined_24_prime_cutoff_inner| では切断値を \(X=u^4\) とおく。\(L\ge1000\) から \(X\ge16\) を得る。比較に現れる \(\sqrt X\) と \(X^{1/4}\) はそれぞれ \(u^2,u\)、逆数に対応する項は \(u^{-2},u^{-1}\) である。この代入により \lean|refined_cutoff_inner_index_all| の\hyperlink{proof:refined-width24-inner-index}{正根での指数比較}を、切断値 \(X\) での厳密不等式に移す。
+
+\hypertarget{proof:refined-width24-inner-index}{}この指数比較では \(y=\log X\) とおき、\(L=10^6\) を境に \(y\) と \(u\) の上界を選ぶ。\(1000\le L\le10^6\) なら \(u^2\le(57/100)L\) から \(X\le324900000000\) で、\lean|refined_cutoff_log_small| の\hyperlink{proof:rational-log-certificate}{対数認証}により \(y\le27\) となる。\lean|refined_root_inner_gap_small| は \(\sqrt L\le(5/158)L\) を使う。\(L\ge10^6\) では内側の条件 \(y\le48\) と、より強い \(\sqrt L\le L/1000\) を \lean|refined_root_inner_gap_large| に渡す。両方で \(u^2\ge(261/500)L\) を使う。\(y\le Y\)、\(u\le cL\) とし、主指標和の下界から \((96-y)L+16000+L/1000\) を引く。その差は
+\[
+ \left(\frac{261}{500}(292-4Y)-(96-Y)-\frac{19}{30}\cdot444c-\frac1{1000}\right)L-17600
+\]
+以上である。ここでは \(yu\ge0\) を使い、\(yL\) の係数 \(1-4(261/500)<0\) に上端 \(Y\) を代入した。\lean|refined_inner_gap_small| に対応する \((Y,c)=(27,(151/200)(5/158))\) では括弧内は \(401487/19750\) で、\(L\ge1000\) なら差は正である。\lean|refined_inner_gap_large| に対応する \((48,(151/200)/1000)\) では \(1993347/500000\) で、\(L\ge10^6\) なら差は正である。これに \(J\) を掛ければ、\hyperlink{proof:refined-width24-large-index-cost}{主指標一項分の上界}と \((J-1)((96-y)L+16000)\) の和を超える。
+
+\lean|refined_24_exists_prime_inner| は \(X\) 以下の素数がどれも法を割らず、すべて部分群 \(H\) に入ると仮定する。\hyperlink{proof:refined-width24-subgroup-comparison}{部分群の共通比較}にその仮定を渡すと、\(\log X\le48\) なので核の比較に入る \(\max\{0,48-\log X\}\) を \(48-\log X\) に直せる。\hyperlink{proof:refined-width24-joint-lower}{二尺度の部分和公式}から、\lean|refined_24_joint_lower| は RH の下で尺度 \(X\) の主指標和と尺度1の主指標和の2倍の合計に
+\[
+ (292-4\log X)\sqrt X
+ -\frac{19}{30}(444-6\log X)X^{1/4}-1600
+\]
+という下界を与える。この値に \(H\) の指数を掛けたものが、正根の比較によって上界を真に超えるため矛盾する。従って \(X\) 以下に法を割るか部分群に入らない素数がある。
+
+\lean|refined_24_inner_witness| では \(H\) を Fermat 部分群とする。法を割る底は\hyperlink{proof:mr-pass-unit}{通過底の単元性}に反し、部分群に入らない底は\hyperlink{proof:local-fermat-reduction}{通過底の \(n-1\) 乗が1になること}に反する。この結論を\hyperlink{proof:refined-witness-dispatch}{区分上界の証人定理}に返す。
+
+\paragraph{幅24の核で \(\log X\ge48\) の場合}\hypertarget{proof:refined-width24-outer}{}
+\lean|refined_24_exists_prime_outer| も \(X\) 以下の素数が法を割らず、すべて \(H\) に入ると仮定する。ただし \(\log X\ge48\) では \(\max\{0,48-\log X\}=0\) となる。このため\hyperlink{proof:refined-width24-subgroup-comparison}{部分群の共通比較}で指数 \(J-1\) に掛かる項は \((J-1)(48L+16000)\) となる。尺度1の主指標和は被加数が非負なので下界の計算から省ける。尺度 \(X\) の有限主指標和には\hyperlink{proof:refined-width24-outer-lower}{幅18の二つの尺度から得た評価} \lean|refined_24_outer_lower| により
+\[
+  \frac{9199}{100}\sqrt X -2000X^{1/4}
+\]
+という下界を使う。
+
+\hypertarget{proof:refined-width24-outer-scale}{}外側の指数比較に必要な \(L\ge10^{10}\) は、切断値の条件から従う。実際、\(L\le10^{10}\) なら \lean|refined_root_upper| により \(u^2\le(57/100)L\le5.7\cdot10^9\) であり、\(X=u^4\le3.249\cdot10^{19}\) となる。\lean|refined_cutoff_outer_scale| は\hyperlink{proof:rational-log-certificate}{有理対数の認証}で \(\log(3.249\cdot10^{19})\le45\) を得るため、\(48\le\log X\) と矛盾する。\(L\ge10^{10}\) では \(\sqrt L\le L/10^5\) となり、正根の上界 \(u\le(151/200)\sqrt L\) に代入して、主指標下界の減算項 \(2000u\) を一次の項で抑えられる。
+
+\lean|refined_24_prime_cutoff_outer| は\hyperlink{proof:refined-width24-inner}{内側の証明と同じ正根の代入}で \(X=u^4\) とし、\lean|refined_24_outer_index_gap| は\hyperlink{proof:refined-width24-outer-scale}{対数の下界}から \(u\le(151/200)L/10^5\) を使う。主指標下界から \(48L+16000+L/1000\) を引き、\(u^2\ge(261/500)L\) と合わせると差は \((67/25000)L-16000\) 以上になり、\(L\ge10^{10}\) で正となる。\hyperlink{proof:refined-width24-large-index-cost}{主指標一項分の上界}は \(JL/1000\) 以下なので、共通比較の右辺は主指標下界の \(J\) 倍を真に下回る。従って \(X\) 以下に法を割るか \(H\) に入らない素数がある。\lean|refined_24_outer_witness| は \(H\) を Fermat 部分群とし、いずれの場合も棄却素数底を得る。この結論を\hyperlink{proof:refined-witness-dispatch}{区分上界の証人定理}に返す。
+
+この定理の内部で用いる Fermat 部分群とその指数は
+
+\[
+\mathcal F(n)=\{u\in(\mathbb Z/n\mathbb Z)^\times:u^{n-1}=1\},\qquad
+h_F(n)=[(\mathbb Z/n\mathbb Z)^\times:\mathcal F(n)]
+=\frac{\varphi(n)}{|\mathcal F(n)|}
+\]
+
+である。\(\mathcal F(n)\) は全強 MR 通過底の単元像を含む。高域の公開証明は、指数 \(h_F(n)\le10^{16}\) の場合と、それより大きい指数の場合について得た評価を統合する。最終的な \texttt{refined\_\allowbreak{}piecewise\_\allowbreak{}witness} はこれらを統合しており、部分群指数や残差の評価を追加の仮定として残していない。\cite{R24}

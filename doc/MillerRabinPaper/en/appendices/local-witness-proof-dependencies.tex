@@ -1,0 +1,122 @@
+\subsection{Proof dependencies for the coefficients \texorpdfstring{\(4/25\) and \(1/5\)}{4/25 and 1/5}}\label{ux672cux7a3fux306e-42515-ux3068ux306eux8a3cux660eux4f9dux5b58ux95a2ux4fc2}
+
+Theorems D and E on finite intervals use local subgroup constructions and explicit formulas for primitive even characters. The analytic inputs connect to the interval bounds as follows.
+
+\begin{center}
+\begin{tabular}{@{}p{0.38\linewidth}p{0.55\linewidth}@{}}
+\toprule
+Analytic or arithmetic input & Role in Theorems D and E\\
+\midrule
+Reciprocal and logarithmic weighted sums for a primitive even character \cite{L10,L11}
+  & Pass to the limit in the finite-contour estimates to remove the left integral, leaving the conductor term and errors in the comparison of the two sums.\\
+Transfer to the conductor \cite{L6,R15}
+  & Prove positivity of the comparison gap at the conductor and transfer the prime witness back to the original modulus.\\
+Proper local subgroup and general radius theorem \cite{R7}
+  & Theorem D supplies a radius chosen on the interval, and Theorem E supplies three finite anchors.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean proof connects the inputs in this order.
+\begin{enumerate}
+\item The theorem \lean|exists_prime_reject_of_local_shift| in \texttt{LocalEvenWitness.lean} turns the radius condition into positivity of the comparison gap \(\mathcal D\).
+\item Theorems \lean|exists_prime_reject_of_local_even_gap| and \lean|exists_prime_outside_of_even_gap| extract a nonprincipal even character from the proper local subgroup.
+\item The theorem \lean|exists_prime_ne_one_of_pos_evenExactGap| moves from the logarithm of the modulus to the logarithm of the primitive conductor. It is in \texttt{FullEndpointEvenPolynomial.lean}.
+\item The primitive version \lean|exists_prime_not_one_of_pos_evenExactGap| \hyperlink{proof:even-gap-weighted-sum-identities}{removes the character from the two weighted sums} and compares them with the lower bounds on the zeta side.
+\end{enumerate}
+
+The final step uses \lean|primitiveReciprocalRaw_even_le_of_mainError|, \lean|logWeighted_upper_even_GRH| and two RH lower bounds. Eliminating the quantity that bounds the explicit formulas' zero sums from the two inequalities contradicts positivity of \(\mathcal D\). In the first two theorems, the proof bounds finite contours and residues for the primitive character, then uses \lean|tendsto_reciprocal_left_integral| or \lean|tendsto_logKernel_left_integral| to remove the left integral in the limit. The conductor term and even-character errors are retained explicitly. \cite{L10,L11,R15}
+
+\paragraph{Eliminating the zero term from two weighted sums}\hypertarget{proof:even-exact-gap-elimination}{}
+\hypertarget{proof:even-gap-weighted-sum-identities}{}
+Put \(x=y^2\) and \(z=\log y\). For a primitive even character \(\chi\), write
+\[
+\begin{aligned}
+U_\chi(x)&=\sum_{1\le m\le\lfloor x\rfloor}
+   \chi(m)\Lambda(m)\frac{1-m/x}{m},\\
+S_\chi(x)&=\sum_{1\le m\le\lfloor x\rfloor}
+   \chi(m)\Lambda(m)\log(x/m).
+\end{aligned}
+\]
+Write \(U_1(x),S_1(x)\) for these sums with the character factor removed.
+Suppose \(\chi(p)=1\) for all primes through \(x\). Whenever \(\Lambda(m)\ne0\), \(m=p^k\) with \(1\le k\) and \(p\le m\le x\). Multiplicativity gives \(\chi(m)=\chi(p)^k=1\). The theorem \lean|weighted_sum_re_eq_of_full_prime_trivial| splits the zero-Mangoldt and prime-power cases and proves equality termwise for any real weight. The specializations \lean|reciprocalSum_re_eq_of_full_prime_trivial| and \lean|logWeightedSum_re_eq_of_full_prime_trivial| give \(\Re U_\chi(x)=U_1(x)\) and \(\Re S_\chi(x)=S_1(x)\). We can therefore compare the \hyperlink{proof:even-gap-zeta-lower-bounds}{untwisted lower bounds} with the \hyperlink{proof:even-gap-character-upper-bounds}{primitive even-character upper bounds}.
+
+\hypertarget{proof:even-gap-zeta-lower-bounds}{}Lean obtains RH from \(\mathcal G\) with \lean|GeneralizedRiemannHypothesis.riemann|. As in the \hyperref[sec:rh-from-grh]{specialization to modulus \(1\)}, the primitive principal \(L\)-function modulo \(1\) equals \(\zeta\). Since \(x=y^2\ge64\), RH gives
+\[
+\begin{aligned}
+U_1(y^2)&\ge 2z-\frac{31551}{20000},\\
+S_1(y^2)&\ge y^2-\frac{y}{20}-\frac{1839}{500}z-\frac{21}{20}.
+\end{aligned}
+\]
+Let \(\gamma\) denote Euler's constant and \(M_\zeta\) the \hyperlink{proof:xi-mass-hadamard}{zero mass from the completed zeta function}. For the reciprocal weight, \lean|reciprocalMangoldtSum_lower_of_RH| combines a lower bound for the Mellin integral with a \hyperlink{proof:even-gap-reciprocal-remainder}{remainder estimate}, giving for \(x\ge2\)
+\[
+  U_1(x)\ge \log x-\left(1+G+\frac{B^2}{P-1/18}\right)
+  \quad
+  \left(\gamma\le G,\quad M_\zeta\le B,\quad 1/18<P\le\log(2\pi)\right).
+\]
+
+\hypertarget{proof:even-gap-reciprocal-remainder}{}The theorem \lean|riemannReciprocalRemainder_ge_of_parameters| estimates the loss. Alongside \(\log x-(1+\gamma)\), the lower bound of \lean|reciprocal_integral_two_re_lower_RH| contains \(\log(2\pi)/x\), the negative of the trivial-zero series, and the nontrivial-zero loss \(-2M_\zeta/\sqrt{x}\). The \(k\)-th trivial-zero term is \(x^{-2k-1}/(2k(2k+1))\) for \(k\ge1\). The theorem \lean|reciprocalTrivialSeries_le_geometric| bounds the denominator below by \(6\) and sums a geometric series. The theorem \lean|geometricTail_le_one_div_eighteen_mul| bounds the resulting \(1/(6x(x^2-1))\) above by \(1/(18x)\) for \(x\ge2\).
+
+The contribution added to \(\log x-(1+G)\) is thus at least \(au^2-2Bu\), where \(a=P-1/18>0\) and \(u=1/\sqrt{x}\). The identity in \lean|quadratic_remainder_lower|
+\[
+ au^2-2Bu=a(u-B/a)^2-B^2/a
+\]
+bounds the loss over \(x\ge2\) by \(1+G+B^2/a\). The theorem \lean|reciprocalMangoldt_ge_log_sub_31551_20000| substitutes \(G=28861/50000\), \(B=231/10000\) and \(P=1837/1000\) to bound the parenthesized loss by \(31551/20000\).
+
+\hypertarget{proof:even-gap-log-zeta-residues}{}
+For the logarithmic weight, \lean|logResidueLedger_unified_re_lower_RH| bounds the residues inside the finite contour. At \(s=1\) the residue is \(x\). At \(s=0\) it contains \(-\log(2\pi)\log x\) and a constant from the derivative of the zeta logarithmic derivative. The theorem \lean|logZeroSum_re_lower_RH| uses RH to place the nontrivial zeros at \(\Re\rho=1/2\). Since \(\lvert x^\rho/\rho^2\rvert=\sqrt{x}/|\rho|^2\), including multiplicities and using the \hyperlink{proof:zeta-inverse-square-mass}{inverse-square sum estimate} bounds their real contribution below by \(-2M_\zeta\sqrt{x}\). The theorem \lean|re_qMinusOne_add_logTrivialZeroSeries_le| bounds the combined loss from the trivial zeros and the residue constant at \(s=0\) by \(1+2M_\zeta\).
+
+The lower bound is independent of the contour. The theorem \lean|logKernel_integral_two_re_lower_RH| takes the limit of the residue sum, and \lean|riemannWeightedLower_of_RH| uses Mellin inversion to transfer the integral on \(\Re s=2\) to the weighted sum for \(x>1\). Thus
+\[
+ S_1(x)\ge x-\log(2\pi)\log x-1-2M_\zeta(\sqrt{x}+1).
+\]
+The theorem \lean|logWeightedMangoldtSum_ge_rational_refined| substitutes \(M_\zeta\le1/40\) and \(\log(2\pi)\le1839/1000\) into the \hyperlink{proof:even-gap-log-zeta-residues}{residue bound}. Then \(2M_\zeta(\sqrt{x}+1)\le(\sqrt{x}+1)/20\) and the constant loss is \(1+1/20\). In both lower bounds substitute \(\sqrt{x}=y\) and \(\log x=2z\) for comparison with the \hyperlink{proof:even-gap-character-upper-bounds}{primitive even-character side}. \cite{L10,L11,R15}
+
+\hypertarget{proof:even-gap-character-upper-bounds}{}Put \(B=|\Re B_\chi|\), \(k=(1-1/y)^2\), \(C=2y+2+2z\), and write \(\ell=\log(q/\pi)\) for conductor \(q\). For the weighted sums \(U_\chi,S_\chi\) of a primitive even character, Lean uses the upper bounds
+\[
+\begin{aligned}
+\Re U_\chi(y^2)
+&\le \tfrac12(1-y^{-2})\ell-\tfrac{1961}{2000}
+ +\frac{2z+103/80}{y^2}-kB,\\
+\Re S_\chi(y^2)
+&\le CB+\ell z+\tfrac{103}{250}-\tfrac{23}{40}z-2z^2.
+\end{aligned}
+\]
+\hypertarget{proof:even-gap-character-residues}{}
+The \hyperref[proof:dirichlet-zero-mass]{total zero mass of the completed \(L\)-function} gives \(2B\) for the inverse-square sum with multiplicities. Apply it to the residues of both weights.
+
+On the finite contour the nontrivial-zero residue factors for the reciprocal and logarithmic weights are \(x^{\rho-1}/(\rho(\rho-1))\) and \(x^\rho/\rho^2\). Their absolute values are \(1/(\sqrt{x}|\rho|^2)\) and \(\sqrt{x}/|\rho|^2\), respectively. The former uses \(|\rho-1|=|\rho|\) on the critical line. The trivial-zero contributions away from the origin are nonpositive. At points where gamma does not vanish, \lean|zeroMultiplicity_divisor_gamma_ne| gives preservation of multiplicity by completion. Thus \lean|reciprocal_erasedResidues_re_le_GRH| and \lean|logResidue_erased_re_sum_le_GRH| bound the nonnegative finite sums by the total \(2B\) to give the respective estimates.
+
+For the reciprocal weight, \lean|primitiveRecipLedger_le_of_parity_errors_GRH| adds the \(-(1+1/x)B\) in the \(s=0,1\) contributions to the remaining residue bound \(2B/\sqrt{x}\). The sum is \(-(1-1/\sqrt{x})^2B\), which is \(-kB\) after substitution of \(x=y^2\).
+
+For the logarithmic weight, \lean|logResidues_even_exact| uses \lean|completedLogDeriv_neg_re_abs_BRe_GRH| in the residue at the origin to give \((2+\log x)B\). The other residues are at most \(2\sqrt{x}B\) by \lean|logResidue_erased_re_sum_le_GRH|. Together they give \(CB\) in the second inequality. These constraints on the same \(B\) allow its elimination in the \hyperlink{proof:even-gap-eliminate-B}{gap sign calculation}.
+
+\hypertarget{proof:even-gap-reciprocal-main-error}{}
+The first inequality uses \lean|primitiveReciprocalRaw_even_le_of_mainError|. Apart from the conductor term and \(-kB\), the error is
+\[
+ -\log 2-\frac{\gamma}{2}(1-y^{-2})+\frac{2z+1}{y^2}.
+\]
+For \(y\ge1\), \(1-y^{-2}\ge0\), so \lean|evenReciprocalError_le_exact| can substitute \(\log2\ge693/1000\) from Mathlib's \lean|Real.log_two_gt_d9| and \(\gamma/2\ge23/80\) from \lean|twentyThree_fortieths_lt_eulerMascheroniConstant|. The constant loss is \(693/1000+23/80=1961/2000\), and the \(y^{-2}\) correction retains \(1+23/80=103/80\). The theorem \lean|reciprocalEvenError_le_exactEnvelope| applies this estimate at \(y\ge8\).
+
+The second inequality substitutes \(\pi^2/24\le103/250\) from Mathlib's \lean|Real.pi_lt_d4| and the same Euler constant bound \(23/40\le\gamma\) into \lean|logWeighted_upper_even_GRH|. Since \(z\ge0\), \(-\gamma z\le-(23/40)z\). Combine the two upper bounds with the \hyperlink{proof:even-gap-zeta-lower-bounds}{zeta lower bounds}. \cite{L10,L11,R15}
+
+\hypertarget{proof:even-gap-eliminate-B}{}Substitute the reciprocal weighted sum lower bound into its \hyperlink{proof:even-gap-reciprocal-main-error}{upper bound} to get \(kB\le U\), where \(U\) is the \(B\)-free part of the upper bound minus the lower bound. In the logarithmic inequality the lower bound minus the \(B\)-free part of the upper bound is \(V\le CB\). Since \(k,C\ge0\), \(kV\le kCB\le CU\). The theorem \lean|fullEndpointEvenExactComparisonGap_nonpos| identifies the gap with \(y^2(kV-CU)\) and hence proves it nonpositive under the hypothesis corresponding to all bases passing.
+
+\hypertarget{proof:even-gap-log-pi}{}
+Let \(\Delta(P)\) be the comparison gap \lean|fullEndpointEvenExactComparisonGap| with \(P\) substituted for \(\log\pi\). The theorem \lean|fullEndpointEvenExactComparisonGap_mono_pi| clears denominators and simplifies to
+\[
+ \Delta(Q)-\Delta(P)=(Q-P)(y-1)\bigl((y+1)^2+2yz\bigr).
+\]
+Since \(y\ge8\) and \(z=\log y\ge0\), this is nonnegative when \(P\le Q\).
+
+The theorem \lean|Analysis.log_pi_ge_2096_div_1831| uses the \hyperlink{proof:rational-log-certificate}{rational logarithm certificate} to give \(\log(392699/125000)\ge2096/1831\), with scale \(2\) and expansion degree \(12\). Mathlib's \lean|Real.pi_gt_d6| and monotonicity of the logarithm give \(2096/1831\le\log\pi\). If the character equals 1 at all small primes, then
+\[
+ \Delta(2096/1831)\le\Delta(\log\pi)\le0.
+\]
+This contradicts the \hyperlink{proof:endpoint-gap-affine}{positive gap from the local radius}. Thus a prime at most \(y^2\) has character value different from 1.
+
+This proof uses the verified even-character inequalities directly. In particular, its application to Theorems D and E is independent of the small-index conclusion of Theorem 1.3 and the original uniform-in-modulus bound on the residual integral in Lemma 6.1. In the \hyperlink{proof:even-gap-conductor-transfer}{transfer to the primitive character}, positivity is checked at the conductor and the resulting prime returns to the original modulus. The sum replacement does not discard the correction in \eqref{eq:lls-primitive-correction}. \cite{R15}
+
+The \(1/5\) estimate of Theorem E follows by applying the general local shift theorem at the three certified anchors. The theorem \lean|exists_prime_reject_of_local_envelope| in \texttt{LocalEvenEnvelope.lean} also selects an anchor attaining the finite minimum and uses the same route. \cite{R6,L12} For the \(4/25\) estimate in Theorem D, reuse the arithmetic construction of the local subgroup and apply the general theorem with \(b=2L/5\) and \(d=L/10\) chosen continuously. Check the shift conditions of Section~\ref{proof:main-5} for the new radius and the witness transfer in Section~\ref{proof:main-6}.
+
+The checking here compares theorem statements and proofs at the fixed Lean version. The revision has not completed a rebuild of all transitive dependencies or an axiom audit. Appendix~\ref{app:additional-formalization} reports the status of the Lean declarations for Theorem D, including the new endpoint certificate and connecting lemmas.

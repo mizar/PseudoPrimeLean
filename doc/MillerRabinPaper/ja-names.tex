@@ -1,0 +1,24 @@
+\renewcommand{\contentsname}{目次}
+\renewcommand{\abstractname}{要旨}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\renewcommand{\keywordsname}{キーワード}
+\renewcommand{\proofname}{証明}
+\newtheoremstyle{japaneseplain}
+  {0.7\baselineskip}{0.7\baselineskip}{\normalfont}{}
+  {\bfseries}{．}{0.6em}{}
+\theoremstyle{japaneseplain}
+\newtheorem{maintheorem}{定理}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{maincorollary}[maintheorem]{系}
+\newtheorem*{mainwitnesstheorem}{主定理}
+\newtheorem{prooflemma}{補題}[section]
+\newtheorem*{basicdefinition}{定義}
+% Select the Japanese sans-serif family in the AMS section headings.
+\patchcmd{\section}{\normalfont}{\normalfont\gtfamily}{}{\PackageError{MRPaper}{Cannot patch section font}{}}
+\patchcmd{\subsection}{\normalfont}{\normalfont\gtfamily}{}{\PackageError{MRPaper}{Cannot patch subsection font}{}}
+\patchcmd{\subsubsection}{\normalfont}{\normalfont\gtfamily}{}{\PackageError{MRPaper}{Cannot patch subsubsection font}{}}
+
+\AtBeginEnvironment{leancode}{\ltjsetparameter{jacharrange={-2,-3}}}
+\AtBeginEnvironment{Verbatim}{\ltjsetparameter{jacharrange={-2,-3}}}

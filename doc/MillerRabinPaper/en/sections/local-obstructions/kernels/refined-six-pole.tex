@@ -1,0 +1,275 @@
+\subsubsection{Sixth-order pole kernel (pole at \texorpdfstring{\(-27/25\)}{−27/25}, shift \texorpdfstring{\(21/8\)}{21/8})}\label{proof:quarter-early}
+
+Lean defines this kernel as \lean|refinedSixPoleKernel|.
+\QuarterKernelOverview{27/25}{21/8}{76\le L\le556}{Finite-range sum estimates give a lower bound for the principal character. From logarithm 533 on, the proof recovers contributions from squares above the cutoff.}
+
+The connection up to logarithm 76 uses other lemmas, which we also describe here.
+
+The common formulas of Section~\ref{proof:rational-pole-common} give the main-kernel normalization and nonnegative weight.
+
+We describe the first part of \lean|uniform_witness_8_to663| with analytic radius \(r=L/2\) and cutoff \(X=r^2\). In each interval the witness is a prime base that rejects the original integer \(n\).
+
+\paragraph{Connection up to logarithm 76}\hypertarget{proof:quarter-low76}{}
+The first branch \(L\le76/5\) of \lean|quarter_uniform_low76| is unconditional. The theorem \lean|le_pow22_of_log_le_152| gives \(n\le2^{22}\), and the \hyperlink{proof:quarter-low-korselt-enumeration}{finite classification} \lean|uniformKorselt_le_pow22_cases| reduces the search to six candidates. For each candidate choose a prime divisor of \(n\). Every positive power of that base is zero modulo the divisor and cannot meet the strong Miller--Rabin condition of \(1\) or \(-1\). Case-specific lower bounds on \(L\) certify that the \hyperlink{proof:quarter-low-korselt-witnesses}{chosen prime divisors} lie below \(L^2/4\).
+
+\hypertarget{proof:quarter-low-korselt-enumeration}{}The theorem \lean|uniformKorselt_search_complete| proves that the finite classification covers all candidates. Squarefreeness gives \(n=pqr\) with \(p<q<r\). Since \(p^3<n\le2^{22}<162^3\), we have \(p\le161\). The Korselt condition \(r-1\mid n-1\) implies \(r-1\mid pq-1\), so write \(pq-1=a(r-1)\). Because \(r>q\) gives \(r-1\ge q\), \(1\le a<p\). In addition \(q-1\mid pr-1\), and modulo \(q-1\) we have \(ar\equiv p+a-1\). Thus
+\[
+q-1\mid a(pr-1)\quad\Longrightarrow\quad q-1\mid(p-1)(p+a).
+\]
+For each \(p\le161\) and \(1\le a<p\), the divisors on the right give candidates for \(q-1\), and \(r=(pq-1)/a+1\) recovers the remaining factor. The theorem \lean|korselt_candidates_all| connects the finite computation that filters candidates by divisibility, primality, the product bound and the valuation condition. The theorem \lean|uniformKorselt_le_pow22_cases| passes the resulting candidates \(8911,314821,29341,1024651,410041,1152271\) to the rejection argument.
+
+\hypertarget{proof:quarter-low-korselt-witnesses}{}The table gives the base \(\ell\) and lower bound \(L_0\) for the logarithm used by Lean. In each row \(\ell\) is prime, \(\ell\mid n\), and \(\ell\le L_0^2/4\).
+\[
+\begin{array}{r|r|r}
+ n & \ell & L_0\\ \hline
+ 8911 & 7 & 8\\
+ 314821 & 13 & 8\\
+ 29341 & 13 & 8\\
+ 1024651 & 19 & 12.9\\
+ 410041 & 41 & 12.9\\
+ 1152271 & 43 & 13.2
+\end{array}
+\]
+The first three rows use \lean|uniformKorselt_log_ge_eight| and \lean|exists_prime_reject_quarter_divisor13|. The next two use \lean|exists_prime_reject_quarter_divisor41|, with a rational certificate of \(\log410041\ge12.9\) and Mathlib's \lean|Real.log_le_log|. The last uses a certificate of \(\log1152271\ge13.2\) by the same method. In each case \lean|strongMillerRabinPass_not_of_prime_dvd| proves rejection by base \(\ell\), and \(\ell\le L_0^2/4\le L^2/4\) gives the conclusion of \lean|uniformKorselt_reject_quarter_low|.
+
+For \(76/5<L\le68\), Lean compares the rational upper endpoints in order and applies the witness theorem of the resulting interval. The first interval \(76/5<L\le9577/625\) uses fixed cutoff \(X=56\). As \(56<(76/5)^2/4\), a witness for this cutoff is within the required bound. The theorem \lean|quarter_uniform_152_153232| bounds the reflected Euler sum by integral bounds for six logarithmic moments and combines it with the finite principal sum for \lean|quarter_uniform_of_bounds|. On the last interval \(68<L\le76\), return to radius \(r=L/2\) and apply \lean|quarter_centered_gap_34_70|, valid on \(34\le r\le70\), through \lean|quarter_uniform_of_residual|. The radii actually used here are \(34<r\le38\). The low-range branch of \lean|uniform_witness_through533| uses this connection.
+
+\paragraph{Connecting the intervals in the low range}\hypertarget{proof:quarter-low76-dispatch}{}
+After the arithmetic branch \(L\le76/5\), \lean|quarter_uniform_low76| compares \(L\) with the upper endpoints in the order shown. Each row starts at the previous upper endpoint and includes its right endpoint only. Thus a shared endpoint is handled once even if both theorems allow it. For \(68<L\le76\), the proof uses the centered comparison at radius \(r=L/2\).
+
+\begin{longtable}{@{}rl@{}}
+ Upper endpoint & Lean witness theorem\\\hline
+ \(9577 / 625\) & \hyperlink{proof:quarter-fixed56}{\lean|quarter_uniform_152_153232|}\\
+ \(154413 / 10000\) & \hyperlink{proof:quarter-fixed58-59}{\lean|quarter_uniform_153232_154413|}\\
+ \(15621 / 1000\) & \hyperlink{proof:quarter-fixed58-59}{\lean|quarter_uniform_154413_159963|}\\
+ \(1131 / 50\) & \hyperlink{proof:quarter-low76-anchor-range}{\lean|quarter_uniform_anchor_range|}\\
+ \(2379 / 100\) & \lean|quarter_uniform_2262_2379|\\
+ \(2717 / 100\) & \lean|quarter_uniform_2379_2717|\\
+ \(38997 / 1250\) & \lean|quarter_uniform_2717_311976|\\
+ \(86153 / 2500\) & \lean|quarter_uniform_311976_344612|\\
+ \(36\) & \lean|quarter_uniform_344612_36|\\
+ \(37\) & \lean|quarter_uniform_36_37|\\
+ \(387 / 10\) & \lean|quarter_uniform_37_387|\\
+ \(404 / 10\) & \lean|quarter_uniform_387_404|\\
+ \(421 / 10\) & \lean|quarter_uniform_404_421|\\
+ \(439 / 10\) & \lean|quarter_uniform_421_439|\\
+ \(462 / 10\) & \lean|quarter_uniform_439_462|\\
+ \(488 / 10\) & \lean|quarter_uniform_462_488|\\
+ \(507 / 10\) & \lean|quarter_uniform_488_507|\\
+ \(529 / 10\) & \lean|quarter_uniform_507_529|\\
+ \(554 / 10\) & \lean|quarter_uniform_529_554|\\
+ \(573 / 10\) & \lean|quarter_uniform_554_573|\\
+ \(596 / 10\) & \lean|quarter_uniform_573_596|\\
+ \(617 / 10\) & \lean|quarter_uniform_596_617|\\
+ \(643 / 10\) & \lean|quarter_uniform_617_643|\\
+ \(659 / 10\) & \lean|quarter_uniform_643_659|\\
+ \(68\) & \lean|quarter_uniform_659_681|\\
+\end{longtable}
+
+\paragraph{Four intervals using an even-character estimate at small moduli}\hypertarget{proof:quarter-low76-anchor-range}{}
+On \(15.621\le L\le22.62\), \lean|quarter_uniform_anchor_range| uses four radii \(b_0\) and corrections \(d_0\). In each row \(P_0\) is the largest prime at most \(b_0^2\).
+\[
+\begin{array}{r|rrr}
+ L\text{ upper endpoint}&b_0&d_0&P_0\\\hline
+ 19.498&8&3.24969&61\\
+ 20.58&9&3.43&79\\
+ 21.6&10&3.6&97\\
+ 22.62&45/4&3.77&113
+\end{array}
+\]
+Squarefreeness and Mathlib's \lean|Nat.squarefree_iff_nodup_primeFactorsList| give three prime factors even counted with multiplicity. The theorem \lean|NumberTheory.exists_prime_pair_log_mean| bounds the logarithm of the product of the two smallest factors by \(2L/3\). The theorem \lean|prime_pair_local_data| gives either rejection at base 3 or a proper subgroup for a modulus at most this product that contains the images of the passing bases. In the latter case the \hyperref[proof:even-anchors]{even-character estimate for the local modulus} gives a prime witness at most \(\max\{b_0,2L/3-d_0\}^2\).
+
+For \(L\le2b_0\), \lean|quarter_variable_anchor| uses \(d_0\ge b_0/3\) to bound the radius by \(b_0\). A finite check that every integer above \(P_0\) and at most \(b_0^2\) is composite then gives a witness at most \(P_0\le L^2/4\). For \(L\ge2b_0\), \(L\le6d_0\) gives \(2L/3-d_0\le L/2\), so both terms in the radius are at most \(L/2\). For the first row, \lean|quarter_local_anchor| splits at \(L=84/5\). The lower branch uses \(2L/3-d_0\le8\), and the upper branch uses \(8\le L/2\). The four intervals together form one row of the \hyperlink{proof:quarter-low76-dispatch}{low-range interval table}.
+
+
+\paragraph{Comparison at cutoff 56}\hypertarget{proof:quarter-fixed56}{}
+Set \(X=56\), \(U=9577/625\) and \(a=27/25\). The four inputs to \lean|quarter_uniform_of_bounds| are as follows. The value \(S=17679/10000\) is a lower bound for the principal kernel sum up to \(X\), \(P=3529/2000\) is a lower bound for the Euler weighted sum up to \(X\), \(F=2415/1000\) is an upper bound for the principal sum over the full support, and \(H=107/100\) is an upper bound for the reflected principal Euler sum. The first three come from \hyperlink{proof:quarter-fixed56-finite-sums}{finite sums restricted to prime powers} in \lean|quarter_principal_fine_lower56_explicit|, \lean|quarter_euler_lower56_explicit| and \lean|quarter_principal_upper56_explicit|. The bound \(H\) follows from the \hyperlink{proof:refined-reflected-moment-transfer}{reflected moments}.
+
+\hypertarget{proof:quarter-fixed56-finite-sums}{}In the finite sums, \(\Lambda(m)=0\) off the prime powers and \(\Lambda(p^j)=\log p\). For \(S\) and \(P\), select the rows \(m\le56\) of the certified Euler table. In \(S\), multiply the lower bounds for the logarithm and the kernel weight. In \(P\), use the same logarithm with the Euler weight. All other terms are nonnegative, so the selected rows give lower bounds for the full sums. The theorems \lean|quarter_fine_rows56_sum| and \lean|quarter_euler_rows56_sum| check the rational sums.
+
+The \hyperlink{proof:quarter-fixed58-59}{comparisons at cutoffs 58 and 59} use the same method. The upper bound \(F\) needs every contribution up to the support endpoint \(56e^{21/8}<784\). The theorems \lean|quarter_rows56_cover| and \lean|quarter_rows56_euler| ensure that every prime power in \(1\le m\le784\) has a kernel-weight and logarithm row. The theorem \lean|QuarterUpperWeightRow.sound| transfers the rational upper bound to the real kernel weight. Multiply by the rational logarithm upper bounds and sum. The theorem \lean|quarter_rows56_sum| certifies that the sum is at most \(2415/1000\), giving \(F\) for the \hyperlink{proof:quarter-fixed56}{comparison at cutoff 56}.
+
+Write the main-kernel value at the reflected point as
+\[
+M(X)=\frac{a^5}{120}e^{-a(21/8)}X^{-a}(21/8+\log X)^5.
+\]
+Under the all-pass hypothesis, the comparison expressed in \lean|quarterUniformBudget| requires the upper bound
+\[
+2UM(X)+\frac{39}{1000}a^2+H+\frac38 U
++\frac{65}{100}a^5-4P+F
+\]
+to exceed \(4S\). However, \lean|quarter_uniform_budget56| substitutes \(\log56\le4.0254\), \(56^{-a}\le0.012941\) and \(e^{-a(21/8)}\le0.0588\), and checks by rational arithmetic that \(4S\) minus the resulting upper bound exceeds \(1/1000\). A rejecting prime base therefore exists up to 56, within the \(L^2/4\) bound required by the \hyperlink{proof:quarter-low76}{low-range connection}.
+
+\paragraph{Comparisons at cutoffs 58 and 59}\hypertarget{proof:quarter-fixed58-59}{}
+Use the following rational data in the \hyperlink{proof:quarter-fixed56}{same comparison as at cutoff 56}. It suffices to check \(X\le l^2/4\) at the left endpoint \(l\), since then the cutoff condition holds for every \(l\le L\le U\).
+\[
+\begin{array}{r|rr|rrrr}
+ X&l&U&S&P&F&H\\\hline
+ 58&15.3232&15.4413&1.7818&1.7645&2.465&1.047\\
+ 59&15.4413&15.9963&1.8359&1.7934&2.4891&1.036
+\end{array}
+\]
+For \(S,P,F\) use the \hyperlink{proof:quarter-fixed56-finite-sums}{same finite sum certificates as at cutoff 56}. The lower bounds sum certified terms through the cutoff and use nonnegativity of the remaining terms. The support lies within \(Xe^{21/8}\le14X\), so \lean|quarter_rows58_cover| and \lean|quarter_rows59_cover| check coverage of every prime power up to \(812\) and \(826\), respectively. The theorems \lean|quarter_rows58_sum| and \lean|quarter_rows59_sum| certify that the sums of the rational termwise upper bounds do not exceed \(F\). The theorems \lean|quarter_reflected58_of_moments| and \lean|quarter_reflected59_of_moments| evaluate the \hyperlink{proof:refined-reflected-moment-transfer}{polynomial of the reflected moments}. Logarithm certificates at scale 6 with 32 terms give \(\log X\) upper bounds \(4.0606\) and \(4.0777\). Use \(1245943/10^8\) and \(76447/6250000\) for the corresponding negative powers \(X^{-27/25}\), and \(588/10000\) for the exponential factor, to obtain \(H\). The theorems \lean|quarter_uniform_budget58| and \lean|quarter_uniform_budget59| substitute the same endpoints in the comparison and check the bounds by \(4S\). These are the second and third rows of the \hyperlink{proof:quarter-low76-dispatch}{low-range interval table}.
+
+\paragraph{Reflected Euler sum at cutoff 56}\hypertarget{proof:quarter-fixed56-reflected}{}
+For each degree \(0\le j\le5\), the reflected side uses
+\[
+ M_j=\sum_{m\ge1}\Lambda(m)m^{-79/50}(\log m)^j .
+\]
+The theorem \lean|quarter_moment_infinite_upper| uses the same \hyperlink{proof:bridge663-reflected-moments}{partial summation method as the later reflected estimate} to split the sum into a finite part through \(2701\), a boundary correction, and a tail integral. With \(f_j(t)=t^{-79/50}(\log t)^j\), the boundary correction is \(f_j(2701)(2701+2701^{3/4}-\psi(2701))\). The theorem \lean|quarter_moment_bounds_of_integrals| combines the \hyperlink{proof:refined-moment-finite-upper}{finite sum and boundary upper bounds} with \lean|quarter_moment_integral_bounds|. The \hyperlink{proof:quarter-moment-tail}{tail integral estimates} then give the six upper bounds \(C_j=1.244,2.856,10.382,54.699,381.081,3295.239\).
+
+\hypertarget{proof:quarter-moment-tail}{}
+The tail upper bound uses the \hyperlink{proof:psi-rh-three-quarters}{three-quarters power estimate under RH} \lean|quarter_psi_error_rpow|. The \hyperlink{proof:psi-three-quarter-width}{calculation for that estimate} gives the difference width and constants. Under RH, for \(t\ge625\) we have \(\psi(t)\le G(t)=t+t^{3/4}\).
+
+\hypertarget{proof:refined-tail-weight-monotone}{}Take \(\sigma=79/50\). Differentiating \(f_j(t)=t^{-\sigma}(\log t)^j\) with Mathlib's \lean|Real.hasDerivAt_rpow_const| and \lean|Real.hasDerivAt_log| gives
+\[
+ f_0'(t)=-\sigma t^{-\sigma-1},\qquad
+ f_j'(t)=t^{-\sigma-1}(\log t)^{j-1}(j-\sigma\log t)\quad(j\ge1).
+\]
+The theorem \lean|quarter_log2701_lower| uses the lower endpoint of \(4\le\log2701\le8\), proved by the \hyperlink{proof:rational-log-certificate}{scale-12, 32-term certificate}. For \(t\ge2701\) and \(j\le5\), \lean|Real.log_le_log| gives \(j\le5\le4\sigma\le\sigma\log t\). The theorem \lean|mangoldt_moment_deriv_nonpos| therefore gives \(f_j'(t)\le0\).
+
+Using Mathlib's \lean|sum_mul_eq_sub_sub_integral_mul|, \lean|mangoldt_moment_finite_abel| gives for \(a=2701\le b\)
+\[
+ \sum_{a<m\le b}\Lambda(m)f_j(m)
+ = f_j(b)\psi(b)-f_j(a)\psi(a)-\int_a^b f_j'(t)\psi(t)\,dt.
+\]
+Since \(f_j(b)\ge0\) and the \hyperlink{proof:refined-tail-weight-monotone}{derivative sign} gives \(-f_j'(t)\ge0\), replace \(\psi\) by \(G\) at the upper endpoint and in the integral. The lower endpoint has negative coefficient, so keep \(-f_j(a)\psi(a)\). The theorem \lean|mangoldt_moment_tail_upper_integral| uses Mathlib's \lean|intervalIntegral.integral_deriv_mul_eq_sub| to obtain
+\[
+ f_j(b)G(b)-\int_a^b f_j'(t)G(t)\,dt
+ = f_j(a)G(a)+\int_a^b f_j(t)G'(t)\,dt.
+\]
+Hence the upper bound in \lean|quarter_moment_tail_envelope| is the \hyperlink{proof:refined-moment-finite-upper}{boundary correction} \(f_j(a)(G(a)-\psi(a))\) plus the integral.
+
+Mathlib's \lean|Real.hasDerivAt_rpow_const| gives \(G'(t)=1+(3/4)t^{-1/4}\). To pass to the infinite sum, first use \lean|quarter_mangoldt_moment_summable|. By Mathlib's \lean|ArithmeticFunction.vonMangoldt_le_log|, the summand for a positive integer \(m\) is at most \((\log m)^{j+1}m^{-79/50}\). The theorem \lean|refined_log_power_summable| uses that the constant sequence \(1\) has a Dirichlet series with abscissa of absolute convergence at most 1, and \lean|LSeries.abscissaOfAbsConv_logPowMul| shows that multiplication by a logarithmic power preserves that abscissa. Thus \(79/50>1\) allows \lean|LSeriesSummable_of_abscissaOfAbsConv_lt_re|.
+
+The theorem \lean|quarter_moment_tail_tendsto| uses Mathlib's \lean|HasSum.tendsto_sum_nat| to send the finite sums to the infinite sum and subtract the fixed sum through \(2701\). Since the integrand on the right is nonnegative, \lean|MeasureTheory.setIntegral_mono_set| bounds the integral for every integer upper limit \(N\) by the integral from \(2701\) to infinity. The theorem \lean|quarter_moment_infinite_upper| transfers this uniform bound to the infinite sum via \lean|le_of_tendsto|.
+
+With \(B=2701\) and \(T_{\lambda,j}\) denoting \hyperref[proof:log-power-tail-integral]{\lean|Analysis.logPowerTailPoly|} at decay rate \(\lambda\) and degree \(j\), the tail integral in \lean|quarter_moment_integral_eq| is
+\[
+ B^{-29/50}T_{29/50,j}(\log B)+
+ \frac34 B^{-83/100}T_{83/100,j}(\log B).
+\]
+The two decay rates follow by putting \(t=e^s\). The theorem \lean|quarter_moment_integral_bounds| substitutes the rational upper bounds
+\[
+ \log B\le7.901377353793,\quad
+ B^{-29/50}\le \frac{10226234353202}{10^{15}},\quad
+ B^{-83/100}\le \frac{1418517164050}{10^{15}}.
+\]
+For the logarithm, \lean|Analysis.preciseLogCheck_sound| uses scale 12 and 64 terms. It replaces the bounds for \(\log2\) in the \hyperlink{proof:rational-log-certificate}{common Taylor estimate} with \(693147180559945/10^{15}\) and \(693147180559946/10^{15}\). The theorem \lean|Analysis.log_two_precise_bounds| first encloses \(\log(1/2)\) at scale 0 with 64 terms, then changes sign by Mathlib's \lean|Real.log_inv|. The two negative powers use \hyperlink{proof:rational-power-certificate}{endpoint certificates by integer powers}.
+
+The polynomials \(T_{\lambda,j}\) have nonnegative coefficients. Substituting the upper endpoints gives rational values at most
+\[
+ (18914,\ 181384,\ 1794125,\ 18441302,\ 198774483,\ 2270274502)/10^6
+\]
+in degrees 0 to 5. The theorem \lean|quarter_moment_cap_arithmetic| checks that adding the \hyperlink{proof:refined-moment-finite-upper}{finite sum and boundary upper bounds} to the integral bounds yields at most \(C_j\).
+
+
+\paragraph{From reflected moments to a kernel upper bound}\hypertarget{proof:refined-reflected-moment-transfer}{}
+For scale \(X\ge1\), put \(z=21/8+\log X\). For \(m\ge1\), the reflected weight of \lean|refined_dual_weight_explicit| contains the factor
+\[
+ m^{-1/2}((mX)^{-1})^{27/25}=X^{-27/25}m^{-79/50}.
+\]
+The theorem \lean|quarter_scaled_mangoldt| rewrites it by the multiplication and reciprocal rules for real powers. Expand the remaining \((z+\log m)^5\) by the binomial theorem. In \lean|quarter_reflected_mangoldt|, summability of each moment justifies exchanging the finite sum over degrees with the infinite sum over \(m\). All coefficients are nonnegative, so substituting the \hyperlink{proof:quarter-moment-tail}{certified upper bounds \(C_j\)} bounds the reflected Euler sum above by
+\[
+ \frac{(27/25)^5}{120}e^{-(27/25)(21/8)}X^{-27/25}
+ \sum_{j=0}^{5}\binom{5}{j}z^{5-j}C_j.
+\]
+
+For \(X=56\), \lean|quarter_reflected56_of_moments| gives \(\log56\le4.0254\) by a \hyperlink{proof:rational-log-certificate}{scale-6, 32-term logarithm certificate}. A \hyperlink{proof:rational-power-certificate}{rational power certificate} gives \(56^{-27/25}\le12941/10^6\). For the exponential factor use \(e^{-567/200}\le588/10000\), from a rational Taylor lower bound for \(e^{567/200}\). Substitution and rational comparison give at most \(1.07\) for the \hyperlink{proof:quarter-fixed56}{comparison at cutoff 56}.
+
+\paragraph{Upper bounds for the finite reflected moments and boundary correction}\hypertarget{proof:refined-moment-finite-upper}{}
+Take the rows \(m=p^e\le2701\) from the \hyperlink{proof:center-prime-power-rows}{certified prime-power list}, using \(\log p\le h_m\) and \(m^{-79/50}\le v_m\). The latter bound uses the \hyperlink{proof:rational-power-certificate}{rational power certificate} to check \(1\le v_m^{50}m^{79}\). The theorem \lean|quarter_moment_prefix2701_upper| sums the row upper bounds \(h_m(eh_m)^k v_m\). For degrees \(0,\ldots,5\), the bounds in \lean|quarter_moment_prefix_cap| have denominator \(10^6\) and numerators
+\[
+ (1223136,\ 2663413,\ 8499304,\ 35560865,\ 176805657,\ 981503921).
+\]
+For lower bounds on the same finite sums, use \hyperlink{proof:kernel570-reflected-finite-moments}{certificates from the lower endpoints of the rows}.
+
+Put \(B=2701\). The theorem \lean|quarter_moment_boundary_upper| uses scale 12 and 32 terms to certify \(\log B\le7.901378\), and integer powers to certify \(B^{-79/50}\le3786092/10^{12}\). Two applications of Mathlib's \lean|Real.sqrt_le_iff| give \(B^{3/4}=\sqrt B\sqrt{\sqrt B}\le51.9711459\cdot7.2091017\). The \hyperlink{proof:psi2701-certified-prefix}{lower bound for \(\psi\) at the cutoff} then bounds the boundary correction by
+\[
+ \frac{3786092}{10^{12}}(7.901378)^k
+ \bigl(2701+51.9711459\cdot7.2091017-2702.944613\bigr).
+\]
+The parenthesized factor is nonnegative, so one can substitute the rational upper bound for the weight. Add this correction and the finite sum upper bound to the \hyperlink{proof:quarter-moment-tail}{tail integral upper bound}.
+
+\paragraph{Centering the Euler tail and its boundary term}\hypertarget{proof:quarter-euler-centered-tail}{}
+Write \(W(t)=\mathrm{refinedEulerRealWeight}(t)\), \(P(t)=tW'(t)\) for the slope and \(V(t)=P'(t)\) for its variation. The weighted sum \(J(t)=\sum_{m\le t}\Lambda(m)\log(t/m)\) also occurs in the \hyperlink{proof:psi-log-difference}{Chebyshev difference estimate}. For \(a\ge3\), \lean|refined_euler_centered_tail| gives
+\[
+ E-E_{\le a}
+ =W(a)(a-\psi(a))+P(a)(J(a)-a)
+  +\int_a^\infty W(t)\,dt
+  +\int_a^\infty (J(t)-t)V(t)\,dt.
+\]
+Lean applies partial summation to the original tail in \lean|refined_euler_infinite_tail| and separates the main term \(t\) of \(J(t)\) in \lean|refined_linear_variation_infinite|.
+
+Under RH, \lean|refined_euler_centered_lower| uses \(J(t)-t\ge-(231/5000)\sqrt t-(1839/1000)\log t-2\) from the \hyperlink{proof:psi-weighted-sharp-error}{logarithmically weighted Mangoldt estimate}. Since \lean|refined_variation_nonneg| gives \(V(t)\ge0\), Mathlib's \lean|MeasureTheory.integral_mono_ae| transfers this lower bound to the integral. In \lean|refined_variation_integral_eq| and \lean|refined_log_variation_integral_eq|, the antiderivatives \(P(t)\) and \(\log(t)P(t)-W(t)\) vanish at infinity. Thus \(\int_a^\infty V(t)\,dt\) and \(\int_a^\infty\log(t)V(t)\,dt\) are \(-P(a)\) and \(W(a)-\log(a)P(a)\), respectively. These enter the \hyperlink{proof:quarter-euler-total-sharp}{boundary correction at cutoff 1000}.
+
+\paragraph{Lower bound for the full Euler sum}\hypertarget{proof:quarter-euler-total-sharp}{}
+Split \(E=\sum_{m\ge1}\Lambda(m)\,\mathrm{refinedSixEulerWeight}(m)\) at \(m=1000\). In \lean|quarter_euler_lower_1000_tails| the finite sum gives \((178404/100000)(27/25)^5\), and the main integral gives \(4758776/10^7\). Under RH, the integral weighting the square-root error is at most \(12414/10^6\) by \lean|quarter_euler_sqrt_tail_upper|. Multiply by \(231/5000\) and subtract. For rational bounds on the main and error integrals, use a closed form as for the \hyperlink{proof:quarter-moment-tail}{logarithmic tail moments}, substituting lower and upper bounds for \(\log1000\) and negative powers of \(1000\).
+
+For the \hyperlink{proof:quarter-euler-centered-tail}{boundary terms from partial summation}, bound \(\psi(1000)\) and the logarithmically weighted Mangoldt sum separately. The weight is nonnegative and the slope nonpositive. Use the lower bound \(33/10\) for \(1000-\psi(1000)\) and the upper bound \(-13637/1000\) for the deviation of \(J(1000)\) from 1000. Then \lean|quarter_euler_boundary_lower| bounds the whole boundary contribution below by \(567/10^8\). Hence
+\[
+ E >
+ \frac{178404}{100000}\left(\frac{27}{25}\right)^5
+ +\frac{4758776}{10^7}
+ -\frac{231}{5000}\frac{12414}{10^6}
+ +\frac{567}{10^8}
+ >
+ \frac{843}{400}\left(\frac{27}{25}\right)^5 .
+\]
+This lower bound \lean|quarter_euler_total_lower_sharp| enters the \hyperlink{proof:quarter-sharp-mass}{zero mass estimate at scale one}.
+
+\paragraph{Zero sum at scale one and constant \(\boldsymbol{3117/400}\)}\hypertarget{proof:quarter-sharp-mass}{}
+Put \(w(m)=\Lambda(m)\,\mathrm{refinedSixEulerWeight}(m)\), and write \(E\) for the full sum and \(E_{\le X}\) for the sum over \(1\le m\le\lfloor X\rfloor\). Let \(Z\) be the total zero mass of the three characters and \(D\) their log conductor sum. When the all-pass hypothesis gives value \(1\) at primes up to \(X\), \lean|refined_three_mass_of_prime_one| transfers value \(1\) to their powers and gives the scale-one comparison
+\[
+  8 Z \le \frac32 D+\sum_{\chi}\mathrm{sixGamma}(\chi)
+               +8E-32E_{\le X}.
+\]
+The theorem \lean|Nat.floor_le| checks that each integer in the finite sum is at most the real cutoff \(X\).
+
+The theorem \lean|quarter_uniform_mass_sharp| writes \(8E-32E_{\le X}=-24E+32(E-E_{\le X})\). For each even character \lean|refined_gamma_even_precise| gives \(\mathrm{sixGamma}(\chi)<-(98/25)(27/25)^5\). Under RH, \lean|quarter_euler_total_lower_sharp| gives \(E>(843/400)(27/25)^5\), the \hyperlink{proof:quarter-euler-total-sharp}{lower bound using the finite sum, tail integral and boundary correction}. The constant deduction after dividing by 8 is
+\[
+  \frac38\cdot\frac{98}{25}+3\cdot\frac{843}{400}
+   =\frac{3117}{400}.
+\]
+The theorem \lean|quarter_euler_tail_clean_upper| bounds the remaining \(4(E-E_{\le X})\), and \lean|quarter_euler_clean_closed_eq| writes the bound in \hyperlink{proof:quarter-psi08-euler-convex}{closed form}. This enters the \hyperlink{proof:quarter-closed-gamma-comparison}{oscillating zero-sum estimate}.
+
+\paragraph{Closed Euler tail and the gamma terms for even characters}\hypertarget{proof:quarter-closed-gamma-comparison}{}
+Let \(d_1,d_2,d_3\) be the conductors of the three primitive even characters and put \(D=\sum_i\log d_i\). Under GRH, \lean|quarter_uniform_phase_closed| uses \lean|refined_oscillating_zero_le_mass| to bound the norm of each oscillating zero sum by the sum of absolute zero terms. The negative real part is at most this norm by Mathlib's \lean|Complex.abs_re_le_norm|. Applying the \hyperlink{proof:quarter-sharp-mass}{scale-one zero estimate} \lean|quarter_uniform_mass_tail_closed| with character value \(1\) for primes up to \(X\) gives the strict upper bound for the sum of negative real parts
+\[
+  \frac3{16}D-\frac{3117}{400}\left(\frac{27}{25}\right)^5
+    +4\,\mathrm{quarterEulerClosedTailCap}(X).
+\]
+The last term uses the \hyperlink{proof:quarter-psi08-euler-convex}{closed Euler-tail upper bound}.
+
+The theorem \lean|quarter_uniform_dual_prefix_closed| uses \lean|quarter_uniform_cutoff_closed| to carry the zero estimate to the arithmetic sum and \lean|refined_contour_prefix| to split the contour remainder into the non-Euler part and the reflected Euler sum. If a selected \(m\le X\) has \(\Lambda(m)\ne0\), it is a power of a prime up to \(X\). Complete multiplicativity in \lean|character_eq_one_of_ambient_mangoldt| gives value \(1\) for all three characters at the power. This permits subtracting four times the reflected weight from each recovered term. The same real-part estimate for the inverse character follows from \lean|refined_inv_char_re|.
+
+The theorem \lean|quarter_uniform_gamma_prefix_closed| splits the non-Euler part into the conductor term and three common gamma terms with \lean|refined_three_nonEuler_even| and \lean|refined_conductor_sum|. Write \(G(X)\) for the common gamma term and \(C(\log X+21/8)\) for the first-pole correction. The theorem \lean|quarter_gamma_central_first_pole| gives \(G(X)+C(\log X+21/8)\le(13/1000)(27/25)^2\). Adding the three contributions gives the coefficient \(39/1000\).
+
+\paragraph{Through logarithm 533}\hypertarget{proof:quarter-533}{}
+The theorem \lean|uniform_witness_through533| passes the \hyperlink{proof:quarter-low76}{range \(L\le76\)} to \lean|quarter_uniform_low76|. For \(76\le L\le533\), \(r\ge38\) gives \(1423\le r^2\le10^6\). The unconditional bound in Section~\ref{sec:chebyshev} gives \(\psi(r^2)-r^2\ge-(4/5)r\), using \(\sqrt{r^2}=r\). This one-sided estimate gives the centered principal-character lower bound in \lean|quarter_combined_of_psi|. The reflected side uses the moments in \lean|quarter_reflected_of_moments| and nonnegativity of the first gamma correction. Together with \hyperlink{proof:quarter-psi08-gap}{positivity of the comparison gap} from \lean|quarter_psi08_gap_positive|, \lean|quarter_uniform_bounds_any| gives a rejecting prime base with an empty recovery set.
+
+\paragraph{Positivity of the comparison gap from logarithm 76 to 533}\hypertarget{proof:quarter-psi08-gap}{}
+Write \(G(r)\) for \lean|quarterPsi08Gap|. This is the centered principal lower bound minus the upper bounds for the conductors, zeros and reflected Euler sum. On \(37\le r\le42\), the \hyperlink{proof:quarter-psi08-left-bounds}{left-range endpoint estimate} \lean|quarter_psi08_gap_box| bounds the logarithms at the right endpoint and the negative powers at the left, proving \(G(r)>2\) throughout the interval. This covers \(38\le r\le42\).
+
+On the remaining interval \(42\le r\le533/2\), use concavity from \lean|quarter_psi08_gap_concave|. For example, with \(z=21/8+2\log r\), the second derivative of \(r^{-p}z^j\) for \(j\ge2\) is
+\[
+ r^{-p-2}z^{j-2}
+ \left(p(p+1)z^2-2j(2p+1)z+4j(j-1)\right).
+\]
+The theorem \lean|quarter_psi08_main_convex| combines lower bounds on logarithms with curvature bounds of this form to prove convexity term by term. The polynomial with the \hyperlink{proof:quarter-fixed56-reflected}{six moment upper bounds} as factors in its coefficients has nonnegative coefficients, so the same estimate applies termwise. Mathlib's \lean|Real.rpow_add| splits the conductor term \((4r+5517/1000)r^{-54/25}z^5\) into powers with \(p=29/25,54/25\).
+
+\hypertarget{proof:quarter-psi08-euler-convex}{}The Euler-tail bound \lean|quarterEulerClosedTailCap| sums three logarithmic moments of degrees \(k=0,1,2\) with positive coefficients \(3/8,81/200,729/5000\). Their integrals use the same decay rates \(29/50,83/100\) as the \hyperlink{proof:quarter-moment-tail}{reflected tail integrals}. Substituting \(X=r^2\), the integrals and boundary terms expand into nonnegative linear combinations of \(r^{-p}(2\log r)^j\) for \(p=29/25\) or \(83/50\) and \(0\le j\le2\). The theorem \lean|tail_poly_convex| uses the integral polynomial recurrence to transfer convexity in each degree. The theorem \lean|quarter_psi08_tail_convex| uses \(2\log r\ge7\) for \(r\ge42\) to check the second derivative sign, and \lean|quarter_psi08_euler_convex| combines the three moments. Finally the convexity of \(1/r\) gives concavity of \(G\), which consists of a linear term minus a sum of convex functions.
+
+The theorems \lean|quarter_psi08_gap_left| and \lean|quarter_psi08_gap_right| give \(G(42)>3.65\) and \(G(533/2)>1/2000\) by rational comparison. A concave function lies above the chord between these positive endpoint values, so it is positive throughout. The theorem \lean|quarter_psi08_gap_positive| thus covers \(76\le L\le533\) by one interval estimate and two endpoint checks.
+
+Appendix~\ref{app:quarter-early-endpoints} gives the constants substituted at the endpoints and the rational comparisons for the negative powers.
+
+\paragraph{From 533 to 556}\hypertarget{proof:quarter-556}{}
+Put \(r=L/2\) and \(X=r^2\). The roots of the recovered squares satisfy \(r<k\le e^{21/16}r\). Then \(X<k^2\le Xe^{21/8}\), so the square lies above the cutoff and inside the main kernel support. If \(\Lambda(k)\ne0\), \(k\) is a prime power with prime base at most \(k\le e^{21/16}r<X\). Under the all-pass hypothesis, complete multiplicativity gives value \(1\) for all three characters at \(k^2\). Since \(\Lambda(k^2)=\Lambda(k)\), one can estimate the sum over the roots. The \hyperlink{proof:quarter-square-moment}{partial summation estimate over the roots} \lean|squareRecovery_sum_lower| proves that this weighted sum exceeds \(21/1000\). The theorems \lean|square_principal_sum_lower| and \lean|square_pair_gap| add four times this amount, \(21/250\), to the comparison. The additional finite set passed to \lean|square_recovery_cell| is empty because the squares already contribute to the weighted sum lower bound.
+
+The weight after passing to roots is \(f(t)=\mathrm{refinedWeight}(t^2/r^2)/r\).
+Partial summation with this weight adds the squares beyond the cutoff to the principal lower bound.
+Appendix~\ref{app:quarter-square-certificate} gives the centered error estimate and endpoint certificates by radius.
+The theorem \lean|uniform_witness_533_to556| splits at \(L=540\), using
+\lean|quarter_uniform_532_540| below and \lean|quarter_uniform_540_556| above.
+

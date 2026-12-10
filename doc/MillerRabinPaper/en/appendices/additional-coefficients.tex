@@ -1,0 +1,316 @@
+\section{Additional coefficient bounds from localization}\label{app:additional-coefficients}
+
+\subsection{General coefficients from prime factor counts and local obstructions}
+
+\subsubsection{General bound from the number of prime factors}\label{ux7d20ux56e0ux5b50ux500bux6570ux306bux3088ux308bux4e00ux822cux8a55ux4fa1}
+
+\setcounter{maintheorem}{0}
+\begin{maintheorem}\label{thm:A}
+Assume GRH. For every odd composite \(n>1\),
+\begin{equation}
+\boxed{
+q_{\mathrm{MR}}(n)\le
+\frac{4}{\Omega(n)^2}(\log n)^2.
+}
+\end{equation}
+\end{maintheorem}
+
+This corresponds to \lean|exists_prime_witness_le_cardFactors_log_sq| and \lean|exists_least_prime_witness_le_cardFactors_log_sq| in the public source \texttt{TotalFactorWitnessBounds.lean}. \cite{R2}
+
+\paragraph{Logarithmic mean with multiplicity}\label{ux91cdux8907ux5ea6ux8fbcux307fux306eux5bfeux6570ux5e73ux5747}
+
+\begin{proof}
+Set \(k=\Omega(n)\ge2\), since \(n>1\) is composite. List the prime factors with multiplicity as \(p_1\le\cdots\le p_k\). Then \(n=\prod_{i=1}^k p_i\) and \(p_1p_2\mid n\). This includes \(p_1=p_2\), since a factor appearing twice gives \(p_1^2\mid n\).
+
+By the \hyperlink{proof:prime-pair-witness-dispatch}{local prime-pair witness theorem} \lean|exists_prime_witness_le_prime_pair_log_sq|, any prime-factor pair \(p,q\) with \(pq\mid n\) gives a rejecting prime base \(r\le(\log(pq))^2\) for the strong Miller--Rabin test modulo \(n\). Hence for the least rejecting prime base,
+\begin{equation}
+\label{eq:factor-pair-witness-bound}
+pq\mid n \quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le(\log(pq))^2.
+\end{equation}
+Base 3 directly rejects an input with a pair containing 3. In the other cases, localization confines the images of the passing bases to a proper subgroup modulo a divisor and supplies a prime outside that subgroup. For a repeated factor, use the kernel of the power map modulo \(p^2\). \cite{R3}
+
+Put \(x_i=\log p_i\). For \(i\ge2\), \(x_i\ge x_2\), so
+\[
+ \log n=\sum_{i=1}^k x_i
+ \ge x_1+(k-1)x_2
+ =\frac{k}{2}(x_1+x_2)+\frac{k-2}{2}(x_2-x_1)
+ \ge\frac{k}{2}(x_1+x_2).
+\]
+The last term of the middle expression is nonnegative by \(k\ge2\) and \(x_1\le x_2\). Thus
+\begin{equation}
+\label{eq:factor-pair-mean}
+0\le\log(p_1p_2)=x_1+x_2\le\frac{2}{k}\log n.
+\end{equation}
+Squaring nonnegative bounds and substituting in \eqref{eq:factor-pair-witness-bound} gives
+\[
+ q_{\mathrm{MR}}(n)\le(\log(p_1p_2))^2
+ \le\left(\frac2k\log n\right)^2
+ =\frac{4}{\Omega(n)^2}(\log n)^2.
+\]
+Lean combines the \hyperlink{proof:factor-log-mean-list}{logarithmic mean over the prime-factor list} with the local prime-pair theorem.
+\end{proof}
+
+\paragraph{Logarithmic mean of the prime-factor list}\hypertarget{proof:factor-log-mean-list}{}
+The theorem \lean|exists_prime_witness_le_cardFactors_log_sq| uses Mathlib's \lean|ArithmeticFunction.cardFactors_pos_iff_one_lt| and \lean|ArithmeticFunction.cardFactors_eq_one_iff_prime| to obtain at least two entries in the prime-factor list of a composite. The theorem \lean|NumberTheory.exists_prime_pair_log_mean| uses \lean|Nat.primeFactorsList_sorted| and \lean|Nat.prime_of_mem_primeFactorsList| for the order and primality of the first two entries \(p,q\). By \lean|Nat.prod_primeFactorsList|, \(n=pq\prod_{\ell\in l}\ell\), and the product of the remaining list \(l\) witnesses divisibility. In \lean|first_pair_log_mean|, \lean|Real.log_le_log| bounds the logarithms of the remaining factors below by \(\log q\), and Mathlib's \lean|Real.log_list_prod| writes their sum as the logarithm of their product. Adding the first two contributions gives the cleared-denominator form of \eqref{eq:factor-pair-mean}. The theorem \lean|ArithmeticFunction.cardFactors_apply| identifies the list length with \(\Omega(n)\). Passing the pair to the \hyperlink{proof:prime-pair-witness-dispatch}{local prime-pair witness theorem} supplies the rejecting prime base for Theorem~\ref{thm:A}.
+
+\paragraph{Least rejecting prime base}\hypertarget{proof:factor-least-witness}{}
+The theorem \lean|exists_least_prime_witness_le_cardFactors_log_sq| uses the witness to show that a natural number \(r\) exists that is prime and rejects \(n\) by the strong Miller--Rabin test. Mathlib's \lean|Nat.find_spec| gives the same property for the least such number, and \lean|Nat.find_min'| places it below the constructed witness. This works with any upper bound on the witness. For a prime witness \(p\le B\) with real \(B\), \(q_{\mathrm{MR}}(n)\le p\le B\). Theorem~\ref{thm:A} and the \hyperref[proof:main-11]{global quadratic bound} use this fact. The minimization includes base 2.
+
+\textbf{Corollary A.1.}
+\begin{equation}
+\Omega(n)=4\Longrightarrow q_{\mathrm{MR}}(n)\le\frac14L^2,
+\end{equation}
+\begin{equation}
+\label{eq:five-factor-bound}
+\Omega(n)\ge5\Longrightarrow q_{\mathrm{MR}}(n)\le\frac4{25}L^2.
+\end{equation}
+Both are unrestricted in \(L\). In particular, five or more prime factors give the coefficient \(4/25=0.16\) throughout.
+
+\subsubsection{Improvement from a prime factor with a local obstruction}\label{ux5c40ux6240ux7684ux306aux969cux5bb3ux3092ux3082ux3064ux7d20ux56e0ux5b50ux306bux3088ux308bux6539ux5584}
+
+\setcounter{maintheorem}{1}
+\begin{maintheorem}\label{thm:B}
+Let \(\omega(n)\ge3\) and suppose at least one of the following conditions holds:
+\begin{equation}
+\exists r,s\mid n\text{ both prime}:\quad v_2(s-1)<v_2(r-1),
+\end{equation}
+\begin{equation}
+\exists r\mid n\text{ prime}:\quad r-1\nmid n-1.
+\end{equation}
+Under GRH,
+\begin{equation}
+\boxed{q_{\mathrm{MR}}(n)\le \frac{4}{(\omega(n)+1)^2}L^2.}
+\end{equation}
+\end{maintheorem}
+
+Section~\ref{proof:main-3} classifies the local obstructions. The \hyperlink{proof:marked-prime-log-mean}{logarithmic mean of the factors} below determines when to take a single prime or a prime pair.
+
+The theorem applies with repeated factors. The public sources are \lean|exists_leastWitness_le_local_factor_coefficient| in \texttt{MixedTwoAdicLogBounds.lean} and the general transfer in \texttt{MarkedFactorLogBounds.lean}. \cite{R4}
+
+In particular, a squarefree product of four primes that is non-Korselt or has unequal 2-adic valuations has coefficient \(4/25=0.16\) throughout. A uniform Korselt quadruple is a product of four distinct odd primes satisfying all Korselt divisibility conditions, with equal \(v_2(p-1)\) at the four factors. It lies outside these extra hypotheses.
+
+\paragraph{Generalization by the number of distinct prime factors}\label{ux76f8ux7570ux306aux308bux7d20ux56e0ux5b50ux6570ux306bux3088ux308bux4e00ux822cux5316}
+Theorem~\ref{thm:B} extends the selection argument to \(k=\omega(n)\ge3\). \hypertarget{proof:marked-prime-log-mean}{}Let \(S\) be the set of distinct prime factors and \(W=\sum_{t\in S}\log t\). Mathlib's \lean|Nat.prod_primeFactors_dvd| gives \(\prod_{t\in S}t\mid n\). The theorem \lean|sum_log_primeFactors_le_log| uses \lean|Real.log_prod| to write the logarithm of that product as a sum and obtains \(W\le L\). This bound remains valid after dropping multiplicities.
+
+Let \(x=\log r\) for a factor \(r\) with an obstruction. If \(x\le2W/(k+1)\), use \(\log r\le2L/(k+1)\) at modulus \(r\). Otherwise take the factors \(p,q\) with the two smallest logarithms in \(S\setminus\{r\}\). The remaining logarithms are at least their average, so
+\[
+ \log(pq)\le\frac{2(W-x)}{k-1}<\frac{2W}{k+1}\le\frac{2L}{k+1}.
+\]
+The primes \(p,q\) are distinct, and \(pq\mid n\) by Mathlib's \lean|Nat.coprime_primes| and divisibility by a product of coprime divisors. Lean proves the selection for a weighted finite set in \lean|marked_or_pair_weight_le_twice_sum| and applies it to the prime-factor logarithms in \lean|marked_prime_or_pair_log_mean|. The theorem \lean|exists_primeWitness_le_marked_factor_coefficient| applies the \hyperlink{proof:local-log-square}{local bound at a single prime} or the prime-pair bound of Section~\ref{proof:main-1}, according to the chosen modulus. Either local log-square bound gives
+\[
+ q_{\mathrm{MR}}(n)\le\frac{4}{(\omega(n)+1)^2}L^2.
+\]
+The gain of one in the factor count comes from comparing one obstructing factor with a pair chosen from its complement. \cite{R4}
+
+\subsubsection{Factorizations with four prime factors and additional bounds}\label{ux56dbux7d20ux56e0ux5b50ux6570}
+The five types with \(\Omega(n)=4\) are \(p^4,p^3q,p^2q^2,p^2qr,pqrs\), with distinct letters denoting distinct odd primes. Corollary A.1 gives the quarter-square bound for every type.
+
+The product of the two smallest factors is at most \(\sqrt n\). Passing the corresponding proper local subgroup to the common local shift theorem gives \(4/25\) for \(20\le L\le44\) and \(1/5\) for \(18\le L\le99\). The direct branch with a factor 3 uses base 3. The remaining branches use a local subgroup for a prime pair.
+
+For a squarefree product of four primes that fails the Korselt condition or has unequal 2-adic valuations, the four distinct factors give, by the generalization using an obstructing factor,
+\[
+ q_{\mathrm{MR}}(n)\le\frac4{25}L^2
+\]
+throughout. This stronger estimate is independent of the finite-interval bounds for \(\Omega(n)=4\). Its global scope requires the additional hypotheses when considering uniform Korselt quadruples or products with repeated primes.
+
+\subsubsection{At least five prime factors}\label{ux4e94ux7d20ux56e0ux5b50ux4ee5ux4e0a}
+For \(\Omega(n)\ge5\),
+\[
+ q_{\mathrm{MR}}(n)\le\frac4{\Omega(n)^2}L^2\le\frac4{25}L^2
+\]
+throughout. The bound takes no squarefreeness, Korselt or valuation conditions. The same log mean with multiplicity handles \(p^5\) and a product of five distinct primes. Keeping the original coefficient \(4/\Omega(n)^2\) records the further decrease as the factor count increases. \cite{R2}
+
+
+
+\subsection{\texorpdfstring{\(4/25\) for at least four factors and nonexceptional squarefree triples}{4/25 for at least four factors and nonexceptional squarefree triples}}\label{ux4fc2ux6570-425-ux306eux533aux9593ux8a55ux4fa1}
+
+\setcounter{maintheorem}{3}
+\Needspace{11\baselineskip}
+\begin{maintheorem}\label{thm:D}
+Assume GRH in the form \(\mathcal S\) of \eqref{eq:grh-all-strip}. Let \(n>1\) be odd composite, put \(L=\log n\), and suppose \(20\le L\le44\). If either
+\begin{enumerate}
+\item \(\Omega(n)\ge4\), or
+\item \(n\) is a squarefree product of three primes outside the uniform Korselt case,
+\end{enumerate}
+then
+\begin{equation}
+\boxed{q_{\mathrm{MR}}(n)\le\frac4{25}L^2.}
+\end{equation}
+\end{maintheorem}
+
+The general local theorem is \eqref{eq:local-shift-witness}, and \eqref{eq:four-twenty-fifths-witness} applies it to \(20\le L\le44\).
+
+The second case includes non-Korselt squarefree triples and nonuniform Korselt triples in the strict sense. The first includes nonsquarefree inputs since \(\Omega(n)\) counts multiplicities.
+
+The proof uses the general local shift theorem, an upper bound for the correction derivative, and a rational certificate at one endpoint. See Sections~\ref{proof:main-5}--\ref{proof:main-6} for the interval proof and Appendix~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8} for the rational certificate. This is a paper corollary of public analytic theorems, with its new Lean declarations and build still pending. The proof passes the local subgroup construction back into the general theorem in order to use the new radius.
+
+Theorem A gives a global bound for \(\Omega(n)\ge5\), so this theorem mainly improves the bound for \(\Omega(n)=4\) and nonexceptional squarefree triples. Its hypotheses exclude two-factor inputs, \(p^3,p^2q\), and uniform Korselt triples.
+
+\subsection{\texorpdfstring{\(1/5\) for at least four factors and nonexceptional squarefree triples}{1/5 for at least four factors and nonexceptional squarefree triples}}\label{ux4fc2ux6570-15-ux306eux533aux9593ux8a55ux4fa1}
+
+\setcounter{maintheorem}{4}
+\Needspace{8\baselineskip}
+\begin{maintheorem}\label{thm:E}
+Assume GRH and \(18\le L\le99\). If either
+\begin{enumerate}
+\item \(\Omega(n)\ge4\), or
+\item \(n\) is a squarefree product of three primes outside the uniform Korselt case,
+\end{enumerate}
+then
+\begin{equation}
+\boxed{q_{\mathrm{MR}}(n)<\frac15L^2.}
+\end{equation}
+\end{maintheorem}
+
+The rational interval comparison is \eqref{eq:one-fifth-anchor-bound}, and Sections~\ref{proof:main-8} and~\ref{proof:main-9} apply it to the two input types.
+
+This is a paper corollary of the published local analytic theorem and certified rational anchors. See Sections~\ref{proof:main-7}--\ref{proof:main-9} for the proof and Appendix~\ref{app:additional-formalization} for its formalization status.
+
+For \(\Omega\ge5\), \eqref{eq:five-factor-bound} is stronger. Thus this result mainly improves the bounds for all four-factor products and the nonexceptional squarefree triples. The proof covers these types, with \(\Omega=2\), \(p^3,p^2q\), and uniform Korselt triples outside its hypotheses.
+
+\PaperInput{appendices/additional-interval-proofs}
+\PaperInput{sections/bounds-summary}
+
+
+
+\subsection{Comparison with finite-search thresholds}
+
+The finite computation theorems cited here give the following low-range corollary for all odd composites.
+\begin{equation}
+\label{eq:finite-four-twenty-fifths}
+8\le L=\log n<\log M_{13}
+\quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le\frac4{25}L^2.
+\end{equation}
+The approximation \(\log M_{13}\approx56.4611162762\) is for orientation, and the exact endpoint is \(\log M_{13}\). Split into two intervals.
+\begin{itemize}
+\item If \(8\le L\le17\), then \(n\le e^{17}<M_3=25326001\), so \(q_{\mathrm{MR}}(n)\le5<(4/25)8^2\le(4/25)L^2\).
+\item If \(17\le L<\log M_{13}\), then \(q_{\mathrm{MR}}(n)\le41<(4/25)17^2\le(4/25)L^2\).
+\end{itemize}
+For \(e^{17}<M_3\), for example, use \(e<\sum_{j=0}^{6}1/j!+(8/7)/7!=31967/11760<68/25\) and the rational comparison \((68/25)^{17}<25326001\). The minimality assertions for \(M_3,M_{13}\) come from the cited finite-search theorems.
+
+On Theorem D's analytic interval \(20\le L\le44\),
+\begin{equation}
+\label{eq:finite-versus-analytic}
+n\le e^{44}<2^{64}<M_{12},
+\qquad q_{\mathrm{MR}}(n)\le37<64\le\frac4{25}L^2.
+\end{equation}
+The available finite results give a smaller numerical witness bound on this interval. Theorem D uses factorization to construct short moduli and proper local subgroups, then derives the coefficient by a common analytic theorem and a small certificate. Its global form by factorization type, reusable analytic input and formal verification cost are relevant alongside the numerical comparison.
+
+Equations~\eqref{eq:oeis-threshold-bound}, \eqref{eq:finite-four-twenty-fifths} and \eqref{eq:finite-versus-analytic} are unconditional consequences of finite computation theorems in the literature. The revision did not rerun the full minimum searches, and the project distinguishes the cited results from Lean kernel verification. Appendix~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9} contains short code to recheck the passes and failures of individual listed integers.
+
+\subsection{Pointwise bound connecting the finite and high ranges}\label{ux6709ux9650ux533aux9593ux3068ux9ad8ux57dfux3092ux63a5ux7d9aux3059ux308bux70b9ux3054ux3068ux306eux4e0aux754c}\label{proof:main-12}
+
+For \(L\ge\log9\), put
+\[
+c_0(L)=
+\begin{cases}
+1/4 & L\le\MRQuarterLimit,\\
+d & L>\MRQuarterLimit.
+\end{cases}
+\]
+For integers \(n\ge9\), connect the finite classification with Theorems~\ref{thm:F} and~\ref{thm:G} by defining the baseline bound, with \(L=\log n\),
+\[
+U_0(n)=
+\begin{cases}
+2 & 9\le n<2047,\\
+3 & 2047\le n<3000,\\
+c_0(L)L^2 & n\ge3000.
+\end{cases}
+\]
+The function \(U_0\) is defined on all integers \(n\ge9\). Its witness bound applies to odd composites.
+
+\textbf{Proposition (baseline bound).} Under GRH, \(q_{\mathrm{MR}}(n)\le U_0(n)\) for every odd composite \(n\ge9\).
+
+\begin{proof}
+For \(n<3000\), the public finite classification gives base 2 as a witness except at \(n=2047\), where there is a prime witness at most 3. Thus one may use the bound 2 for \(n<2047\) and the common bound 3 for \(2047\le n<3000\). This part is unconditional. \cite{R21}
+
+If \(n\ge3000\), then \(L\ge\log3000>8\), for example by \(e<68/25\) and \((68/25)^8<3000\). For \(L\le\MRQuarterLimit\) use the quarter-square theorem. For \(L>\MRQuarterLimit\) use the global theorem with coefficient \(d\). Since \(L\ge8\), the lower floor 2 in the maximum is redundant. \cite{Q663,R13}
+\end{proof}
+
+The common bound on \(2047\le n<3000\) is 3. At each \(n\ne2047\) within the interval, 2 suffices. \cite{R21}
+
+In the example of Section~\ref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}, \(q_{\mathrm{MR}}(2047)=3\) and \(q_{\mathrm{MR}}(2049)=2\), while \(Q_{\mathrm{MR}}(2049)=3\). The pointwise decrease does not lower the cumulative maximum. \cite{R21} For real \(N\) in the small range the cumulative function is explicitly
+\[
+Q_{\mathrm{MR}}(N)=
+\begin{cases}
+0 & 0\le N<9,\\
+2 & 9\le N<2047,\\
+3 & 2047\le N<3000.
+\end{cases}
+\]
+Base 2 rejects 9 at the lower endpoint. Once \(N\ge2047\), 2047 itself attains the maximum 3 in this range.
+
+For \(L\ge\log9\) define the cumulative bound
+\[
+H(L)=\max\{2,c_0(L)L^2\}.
+\]
+Since \(c_0(L)\) increases from \(1/4\) to \(d\) beyond \(L=\MRQuarterLimit\), \(H\) is nondecreasing.
+
+\textbf{Proposition (cumulative bound for all odd composites).} Under GRH, for all real \(L\ge\log9\),
+\[
+ Q_{\mathrm{MR}}(e^L)\le H(L).
+\]
+\begin{proof}
+For every odd composite \(n\) with \(9\le n\le e^L\), Theorems~\ref{thm:F} and~\ref{thm:G} give \(q_{\mathrm{MR}}(n)\le H(\log n)\le H(L)\). Take the maximum over the finite set. \cite{Q663,R13}
+\end{proof}
+
+
+
+\subsection{Low-range envelope and OEIS records}\label{app:low-mr-envelope}
+
+The low-range bounds for all factorization types follow the
+\href{https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/doc/MillerRabinBoundGrh.md}{coefficient table}
+at PseudoPrimeLean revision \texttt{e66c7611}. Each pair \((U,c)\) gives \(q_{\mathrm{MR}}(n)\le cL^2\) under GRH for every odd composite with \(8\le L\le U\). Figure~\ref{fig:low-mr-envelope}(b) shows the 16 successive coefficients and the quarter-square bound that follows.
+
+Table~\ref{tab:low-mr-coefficients} lists the coefficients, endpoints and source files.
+\begin{table}[htbp]
+\centering
+\caption{Low-range coefficients under GRH for \(8\le L\le U\)}\label{tab:low-mr-coefficients}
+\begin{tabular}{rrrrl}
+\toprule
+Endpoint \(U\) & Decimal \(U\) & Coefficient \(c\) & Decimal \(c\) & Source file\\
+\midrule
+\PaperLowRangeRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \(\log3000\le L\le560\), let \(c(L)\) be the smallest coefficient among rows with \(L\le U\). At \(L=U\), use the smaller coefficient from the row that includes that upper endpoint.
+
+Table~\ref{tab:low-mr-coefficients} applies to all types. For inputs of Theorems~\ref{thm:D} and~\ref{thm:E}, the coefficient \(4/25\) of Theorem~\ref{thm:D} is smaller than the table's value for \(24.5<L\le44\). On \(30.6<L\le34.6\), the table and Theorem~\ref{thm:E} both give \(1/5\), with a strict bound from the theorem. For \(34.6<L\le99\), Theorem~\ref{thm:E} also gives a smaller coefficient than the table. On their overlap \(20\le L\le44\), Theorem~\ref{thm:D} is stronger.
+
+Combining the all-type table with the finite classification using bases 2 and 3 and the quarter-square bound through logarithm \(\MRQuarterLimit\) gives the cumulative bound for \(N\ge9\)
+\[
+Q_{\mathrm{MR}}(N)\le H_{\mathrm{low}}(\log N),\qquad
+H_{\mathrm{low}}(L)=
+\begin{cases}
+ 2,&\log9\le L<\log2047,\\
+ 3,&\log2047\le L<\log3000,\\
+ c(L)L^2,&\log3000\le L\le560,\\
+ L^2/4,&560<L\le\MRQuarterLimit,\\
+ \min\{G(L),dL^2\},&L>\MRQuarterLimit.
+\end{cases}
+\]
+For small inputs the upper bound rises from 2 to 3. At \(L=\log3000\), \((4/25)(\log3000)^2>(4/25)8^2>3\). The coefficients in the table increase with the endpoints, and the final coefficient \(4999/20000\) is still below \(1/4\). The function \(G\) from Section~\ref{sec:mr-main-bounds} includes the Gaussian correction. For \(L\ge663\) we have \(G(L)>L^2/4>2\), so \(F(L)=G(L)\). The derivative of \(L\exp(-(L/11000)^2)\) in the correction is at most 1, giving \(G'(L)\ge2(9090/33659)L-53/4>0\). The function \(dL^2\) also increases, and both candidates exceed \(L^2/4\) at \(L=\MRQuarterLimit\). Thus \(H_{\mathrm{low}}\) is nondecreasing, and the cumulative bound follows from Lemma~\ref{lem:monotone-witness-envelope}.
+
+Compared with \(U_0\) of Appendix~\ref{proof:main-12}, \(H_{\mathrm{low}}(\log n)\le U_0(n)\) for \(n\ge9\). For \(3000\le n\) and \(L\le560\), every table coefficient is smaller than \(1/4\). For \(L>\MRQuarterLimit\), \(\min\{G(L),dL^2\}\le dL^2\). The finite classification for small inputs and the quarter-square bound for \(560<L\le\MRQuarterLimit\) are common to both.
+
+Figure~\ref{fig:low-mr-envelope}(a) reaches the last record reproduced here. The teal steps show that the least rejecting prime base at a record remains the cumulative maximum until the next record. Section~\ref{sec:sequence-comparison} explains the \hyperlink{proof:oeis-record-steps}{thresholds behind these steps}. \cite{O1,O2} The vertical axis in (a) is logarithmic, so the separation of the orange and teal curves shows the ratio of the guaranteed bound to the cumulative maximum. Panel (b) shows the changes in the coefficient for \(\log3000\le L\le\MRQuarterLimit\). Panel (c) uses a logarithmic axis for \(L=\ln N\) and shows the bound divided by \(L^2\) over \(\ln9\le L\le10^5\). The same scale compares \(Q_{\mathrm{MR}}(N)/L^2\) and the record values \(q_{\mathrm{MR}}(N)/L^2\) over the OEIS data range.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/low_mr_envelope.pdf}
+\caption{Cumulative bound and OEIS records. (a) Orange shows \(H_{\mathrm{low}}(L)\), teal points are A006945 records and their least rejecting prime bases, teal steps run across the recorded range, and the dashed purple line is \(L^2/4\). (b) Coefficient changes from \(L=\log3000\) through \(\MRQuarterLimit\), with the shaded area corresponding to \(N\ge3000\) in (a). (c) Orange gives \(H_{\mathrm{low}}(L)/L^2\) for \(\ln9\le L\le10^5\). Teal shows \(Q_{\mathrm{MR}}(N)/L^2\) on the A006945 record range, with points for \(q_{\mathrm{MR}}(N)/L^2\) at the individual records. The \(L=\ln N\) axis is logarithmic. The dotted black line gives \(d=\MRQuadraticCoefficient\).}\label{fig:low-mr-envelope}
+\end{figure}
+
+\FloatBarrier
+\PaperInput{appendices/local-witness-proof-dependencies}
+
+\subsection{Formalization status of the additional bounds}\label{app:additional-formalization}
+
+The general coefficients in Theorems A and B correspond to public theorems in the fixed version. \cite{R2,R4} Theorems D and E and the additional interval corollaries follow on paper from a published local shift theorem and rational calculations. \cite{R6,R7,R15}
+
+The 16 pairs in Appendix~\ref{app:low-mr-envelope} were cross-checked between the fixed documentation and the Lean files listed in Table~\ref{tab:low-mr-coefficients}. The envelope \(H_{\mathrm{low}}\) and its cumulative bound are paper consequences of these theorems, the finite classification for small inputs, the quarter-square bound, and the Gaussian-corrected bound. The revision did not rebuild the fixed version or audit its dependencies on axioms.
+
+The extra numerical part of Theorem E is three rational comparisons. The endpoint for Theorem D uses one rational certificate with a 16-term logarithm estimate. Appendices~\ref{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9} and~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8} give short code to reproduce the appendix inequalities. These computations certify the displayed rational comparisons, while the analytic theorems and large-range searches are covered by their cited sources.
+

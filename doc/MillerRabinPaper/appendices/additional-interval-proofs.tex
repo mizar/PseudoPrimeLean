@@ -1,0 +1,256 @@
+\Needspace{6\baselineskip}
+\subsection{有限区間の証明}
+
+\subsubsection{三つの有理区間}\label{ux4e09ux3064ux306eux6709ux7406ux533aux9593}\label{proof:main-7}
+
+各アンカーから元の法の棄却素数底を得る手順は、\hyperlink{proof:even-gap-transfer}{偶指標から証人への転送}を参照する。
+
+\begin{equation}
+\alpha=\frac{559}{1250},\qquad
+\frac12-\alpha=\frac{33}{625},
+\qquad
+\frac15-\alpha^2=\frac{19}{1562500}>0.
+\end{equation}
+
+次の三つの認証済みアンカーを選ぶ。\cite{R6}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+L の区間 {[}a,u{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+b
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+d
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\alpha a-b\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(d-(33/625)u\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[}18,60{]} & 8 & 324969/100000 & 31/625 & 8169/100000 \\
+{[}60,80{]} & 16 & 85669/20000 & 1354/125 & 1189/20000 \\
+{[}80,99{]} & 32 & 65379/12500 & 472/125 & 39/12500 \\
+\end{longtable}
+
+すべての余裕が正である。\(a\le L\le u\) なら、
+
+\begin{equation}
+b\le\alpha a\le\alpha L,
+\end{equation}
+
+\begin{equation}
+\frac L2-d
+\le\frac L2-\frac{33}{625}u
+\le\frac L2-\frac{33}{625}L
+=\alpha L.
+\end{equation}
+
+よって、
+
+\begin{equation}
+\label{eq:one-fifth-anchor-bound}
+\max\left\{b,\frac L2-d\right\}^2
+\le\alpha^2L^2
+<\frac15L^2.
+\end{equation}
+
+各行で \(b>0\) かつ \(\alpha L>0\) なので、最大値の両候補を比較した後に二乗できる。さらに \(s=L/2\) で、\(E_{\mathrm{even}}(s)\) はこの行の候補以下であり、共通の局所包絡線も \(E_{\mathrm{even}}(s)\) 以下である。従って、どの候補が最小になるかを求めずに、式~\eqref{eq:one-fifth-anchor-bound}を第~\ref{proof:main-8}節と第~\ref{proof:main-9}節の局所証人へ適用できる。三つの閉区間は \([18,99]\) を覆う。端点60と80で重なるので、切替点の取り落としはない。新たな根号・対数・指数関数の数値評価は不要である。必要な数値比較は3区間の有理不等式である。
+
+\subsubsection{\texorpdfstring{\(\Omega(n)\ge4\) への適用}{\textbackslash Omega(n)\textbackslash ge4 への適用}}\label{omegange4-ux3078ux306eux9069ux7528}\label{proof:main-8}
+
+重複度込みの最小二素因子 \(p,q\) を取ると、
+
+\begin{equation}
+\log(pq)\le\frac{2L}{\Omega(n)}\le\frac L2.
+\end{equation}
+
+\texttt{Prime\allowbreak{}Pair\allowbreak{}Local\allowbreak{}Envelope.\allowbreak{}lean} の \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}pair\_\allowbreak{}local} は、\(p=q\) の場合も含めて、
+
+\begin{equation}
+\label{eq:four-factor-local-witness}
+q_{\mathrm{MR}}(n)
+\le E_{\mathrm{loc}}(L/2)
+\end{equation}
+
+を与える。\cite{R9} \eqref{eq:local-envelope-bound}、\eqref{eq:one-fifth-anchor-bound} を適用する。
+
+\(p\) または \(q\) が3なら、同じ既存定理は底3を直接証人として処理する。\(L\ge18\) では \(3<L^2/5\) である。
+
+\textbf{重複素因子の補足。} \(p=q\) では法 \(p^2\) の群を使う。すべての MR 通過底は \(u^{n-1}=1\) を満たす。一方、\(1+p\) の位数は \(p\) で、\(p\nmid n-1\) なのでこの核は真部分群である。従って、重複素因子の場合も同じ局所定理の仮定が満たされる。
+
+\subsubsection{非例外の平方自由三素数積への適用}\label{ux975eux4f8bux5916ux306eux5e73ux65b9ux81eaux7531ux4e09ux7d20ux6570ux7a4dux3078ux306eux9069ux7528}\label{proof:main-9}
+
+\(n=rpq\) を相異なる奇素数の積とし、一様 Korselt 三素数積でないとする。次のいずれかによって、単独の素因子 \(r\) の法で局所的な真部分群が得られる。
+
+\begin{itemize}
+\tightlist
+\item
+  \(r-1\nmid n-1\) なら第~\ref{proof:nonkorselt-local-kernel}節の核 \(H=\ker(u\mapsto u^{n-1})\) を使う。
+\item
+  \(v_2(r-1)>v_2(s-1)\) となる別の素因子 \(s\) があれば、第~\ref{proof:nonuniform-two-adic}節の法 \(r\) における平方剰余部分群を使う。
+\end{itemize}
+
+前者は \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}non\allowbreak{}Korselt\_\allowbreak{}local}、後者の局所群の真性と包含は \texttt{Mixed\allowbreak{}Two\allowbreak{}Adic\allowbreak{}Log\allowbreak{}Bounds.\allowbreak{}lean} とその引用補題にある。\cite{R10,R4}
+
+ここで、
+
+\begin{equation}
+\log r\le\frac L2
+\quad\text{または}\quad
+\log(pq)=L-\log r<\frac L2
+\end{equation}
+
+である。前者では法 \(r\)、後者では素因子対 \(pq\) の局所包絡線定理を使う。したがって再び \eqref{eq:four-factor-local-witness} を得て、\eqref{eq:one-fifth-anchor-bound} により結論が従う。□
+
+この証明では、既知の \(q_{\mathrm{MR}}\le\log^2 r\) という結論だけを別の上界に置き換えているのではない。局所群 H の構成を強い解析定理へ入力し直している。
+
+\subsubsection{\texorpdfstring{係数 \(4/25\) のための一般局所定理}{係数 4/25 のための一般局所定理}}\label{ux4fc2ux6570-425-ux306eux305fux3081ux306eux4e00ux822cux5c40ux6240ux5b9aux7406}\label{proof:main-5}
+
+ここから定理 D を証明する。公開定理 \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}shift} は、実数 \(b,d,s\) が
+
+\begin{equation}
+b\ge8,\qquad d<h_{\mathrm{end}}(b),\qquad \log m\le s
+\end{equation}
+
+を満たし、法 \(m\mid n\) における真部分群 \(H\) がすべての MR 通過底の像を含むとき、
+
+\begin{equation}
+\label{eq:local-shift-witness}
+q_{\mathrm{MR}}(n)\le\max\{b,s-d\}^2
+\end{equation}
+
+を与える。\cite{R7} \(h_{\mathrm{end}}\) は第~\ref{proof:interval-local}節で定義した補正関数である。\(b\) は任意の実数であり、有限アンカー一覧への所属を仮定しない。公開名の shift は、法の対数の上界 \(s\) を \(s-d\) へ移すことを指す。
+
+この条件の解析的な意味を明示する。実数 \(t\) と \(y\ge8\) に対し、比較差を
+
+\[
+\mathcal D(t,y)=D_{\mathrm{loc}}(y,\log y)
+\bigl(y+h_{\mathrm{end}}(y)-t\bigr)
+\]
+
+と定義する。\hypertarget{proof:endpoint-gap-affine}{}\lean|fullEvenExactGap_eq_denominator_correction| は、これが公開ソースの \lean|fullEndpointEvenExactComparisonGap| に、尺度 \(2096/1831\) と \(z=\log y\) を代入した式に等しいことを示す。まず \(t=y\) での比較差を \(D_{\mathrm{loc}}(y,\log y)\) で割ったものが \(h_{\mathrm{end}}(y)\) である。次に \(t\) に関する係数は \(-D_{\mathrm{loc}}(y,\log y)\) なので、\(t=y\) の値から \(D_{\mathrm{loc}}(y,\log y)(y-t)\) だけ変化する。この二つを足すと上の式になる。\(D_{\mathrm{loc}}(y,\log y)>0\) なので、\(\mathcal D(t,y)>0\) は \(y+h_{\mathrm{end}}(y)>t\) と同値である。この比較差は、小さい素数で指標値がすべて1であると仮定した場合の、二つの加重 Mangoldt 和の上下評価から得られる。その仮定の下で\hyperlink{proof:even-gap-log-pi}{\(\log\pi\) を下から有理化した比較差も非正となる}。従って \(\mathcal D(\log m,y)>0\) は素数証人の存在を強制する。\cite{R15}
+
+\hypertarget{proof:endpoint-correction-increasing}{}補正関数 \(h_{\mathrm{end}}\) は \([8,\infty)\) 上で狭義増加する。\lean|fullEndpointEvenGapCorrection_deriv_pos| では、導関数の分母は \(y\) と正の分母の二乗の積なので、分子の符号を調べればよい。\(z=\log y\) とし、\lean|log_sq_le_self_of_eight_le| から \(y-z^2\ge0\) を得る。\lean|fullEvenCorrectionDerivNumerator_pos| は分子を、\(y-z^2\) の非負倍、\(z^2\) と \(z\) の非負倍、および正の残項に分ける。従って導関数は正であり、Mathlib の \lean|strictMonoOn_of_deriv_pos| を適用できる。
+
+\hyperlink{proof:endpoint-correction-increasing}{補正関数の単調性}により、\(y=\max\{b,s-d\}\)、\(t\le s\) と置くと、\(y\ge b\ge8\) であり、
+
+\[
+y+h_{\mathrm{end}}(y)-t
+\ge(s-d)+h_{\mathrm{end}}(b)-s
+=h_{\mathrm{end}}(b)-d>0
+\]
+
+となる。\lean|even_gap_pos_of_shift| は、この不等式に\hyperlink{proof:endpoint-gap-affine}{比較差の因数分解}と分母の正値性を合わせ、\(\mathcal D(t,y)>0\) を得る。この結論を\hyperlink{proof:even-gap-transfer}{偶指標から証人への転送}に渡す。\cite{R7,R15}
+
+
+\paragraph{偶指標から元の法の証人へ}
+\hypertarget{proof:even-gap-transfer}{}
+奇数 \(n>1\) では \(n-1=2^s d\) の \(s\) は1以上、\(d\) は奇数である。底 \(n-1\) は法 \(n\) で \(-1\) に等しく、その \(d\) 乗も \(-1\) なので、強テストの \(j=0\) の枝を通過する。Lean の \lean|neg_one_mem_of_local_pass| は Mathlib の \lean|ZMod.natCast_eq_zero_iff| で \(m\mid n\) から法 \(m\) の像も \(-1\) と示し、\lean|Units.ext| で \(H\) 内の単元代表と同一視する。従って \(-1\in H\) である。\hyperlink{proof:lls-subgroup-exit}{商群の指標分離}と同じく、\((\mathbb Z/m\mathbb Z)^\times/H\) の非自明な指標を引き戻す。引き戻した指標は \(H\) 上で1なので、\(\chi(-1)=1\) となり偶指標である。
+
+\hypertarget{proof:even-gap-conductor-transfer}{}\lean|exists_prime_ne_one_of_pos_evenExactGap| は、この非主偶指標 \(\chi\) を導手 \(f\) の原始指標 \(\chi^*\) へ移す。Mathlib の \lean|DirichletCharacter.eq_one_iff_conductor_eq_one| によれば導手1の指標は主指標なので、ここでは \(f\ge2\) である。\lean|primitiveCharacter_ne_one| は、\lean|DirichletCharacter.changeLevel_primitiveCharacter| で \(\chi^*\) の法を \(m\) に戻すと \(\chi\) になることから、\(\chi^*\) も非主指標だと示す。\lean|reciprocalGap_primitiveCharacter_even| は、\(-1\) と \(m\) が互いに素であることを \lean|DirichletCharacter.primitiveCharacter_apply_of_isCoprime| に渡し、\(\chi^*(-1)=\chi(-1)=1\) を得る。
+
+\lean|DirichletCharacter.conductor_dvd_level| から \(f\le m\) が従う。\lean|fullEvenExactGap_antitone_level| は、\hyperlink{proof:even-gap-log-pi}{\(\log\pi\) に関する単調性}と同じ因数分解から、法の対数 \(t\) に関する傾きが \(-(y-1)((y+1)^2+2y\log y)\) になることを使う。このため \(\mathcal D(\log f,y)\ge\mathcal D(\log m,y)>0\) となる。\lean|exists_prime_not_one_of_pos_evenExactGap| は、この正値性と原始・非主・偶という条件を受け取り、\(p\le y^2\) かつ \(\chi^*(p)\ne1\) を満たす素数を与える。\lean|primitiveCharacter_apply_one_of_apply_one| によれば、\(\chi(p)=1\) なら \lean|MulChar.apply_ne_zero_iff| により \(p\) は法 \(m\) の単元を表し、その点で \(\chi^*(p)=\chi(p)=1\) となる。対偶を取ると \(\chi^*(p)\ne1\) から \(\chi(p)\ne1\) が従う。\lean|exists_prime_outside_of_even_gap| は、もし \(p\bmod m\) を表す単元 \(u\in H\) があれば \(\chi(p)=\chi(u)=1\) となることから、そのような代表を排除する。\lean|exists_prime_reject_of_local_even_gap| は、法 \(n\) での通過がその代表の存在を強制することを使い、\(p\) が元の入力を棄却すると結論する。比較差の具体式と正の分母は付録~\ref{proof:even-correction}、明示公式に現れる零点項の消去は、付録の\hyperlink{proof:even-exact-gap-elimination}{二つの加重和の比較}に示す。\cite{R15}
+
+この転送と比較差の正値性を組み合わせるのが \lean|exists_prime_reject_of_local_shift| であり、\hyperref[thm:D]{定理D}の \(4/25\) 評価に用いる。有限アンカー版 \lean|exists_prime_reject_of_local_anchor| は、付録~\ref{proof:even-anchors}の有理証明書から \(b\ge8\) と \(d<h_{\mathrm{end}}(b)\) を取り出し、同じ転送定理に渡す。この経路が\hyperref[thm:E]{定理E}の \(1/5\) 評価につながる。
+
+\subsubsection{補正関数の二つの評価}\label{ux88dcux6b63ux95a2ux6570ux306eux4e8cux3064ux306eux8a55ux4fa1}
+
+\textbf{補題4.1。} 次が成立する。
+
+\begin{equation}
+\label{eq:endpoint-shift-derivative}
+h_{\mathrm{end}}'(y)<\frac14\qquad(y\ge8),
+\end{equation}
+
+\begin{equation}
+\label{eq:endpoint-shift-value}
+h_{\mathrm{end}}\!\left(\frac{88}{5}\right)
+\ge\frac{44000001}{10000000}
+>\frac{22}{5}.
+\end{equation}
+
+\begin{proof}[証明]
+
+\eqref{eq:endpoint-shift-derivative} は、公開の導関数式において \(u=y-8\)、\(v=\log y-2\) と置いたとき、必要な差が25項すべて正係数の多項式となることによる。\(u\ge0\)、\(v>0\)、定数項が正であるから、差は正である。展開恒等式と全係数は付録~\ref{ux5c0eux95a2ux6570ux4e0aux754cux306eux6b63ux4fc2ux6570ux6052ux7b49ux5f0f}に記す。
+
+\eqref{eq:endpoint-shift-value} は、\(88/5\) の対数を二進尺度4、16項の Taylor 級数で有理数の上下端点に挟み、公開の \texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound} の条件を確認することで得る。\cite{R17,R18} 付録~\ref{ux7aefux70b9-885-ux306eux6709ux7406ux6570ux8a3cux660eux66f8}に上下端点と正のクロス積を示す。浮動小数点近似は証明に用いない。
+
+\end{proof}
+
+したがって
+
+\begin{equation}
+g(y)=h_{\mathrm{end}}(y)-\frac y4
+\end{equation}
+
+は \([8,\infty)\) 上で狭義減少する。\(8\le y\le88/5\) に対し、
+
+\begin{equation}
+h_{\mathrm{end}}(y)-\frac y4
+=g(y)\ge g(88/5)
+\ge\frac1{10000000}>0.
+\end{equation}
+
+\subsubsection{区間全体と型別の証人への転送}\label{ux533aux9593ux5168ux4f53ux3068ux578bux5225ux306eux8a3cux4ebaux3078ux306eux8ee2ux9001}\label{proof:main-6}
+
+定理Dと同じ対象、すなわち \(\Omega(n)\ge4\) または一様 Korselt 型でない平方自由三素数積を考える。\(0<\alpha\le2/5\)、\(U\ge8/\alpha\) とし、\(h_{\mathrm{end}}(\alpha U)>(1/2-\alpha)U\) と仮定する。このとき
+\begin{equation}
+\label{eq:four-twenty-fifths-witness}
+ 8/\alpha\le L\le U
+ \quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le\alpha^2L^2
+\end{equation}
+が成立する。
+
+実際、\(\beta=1/(2\alpha)-1\ge1/4\) と置くと、式~\eqref{eq:endpoint-shift-derivative}により \(h_{\mathrm{end}}(y)-\beta y\) は \(y\ge8\) で減少する。\(8\le\alpha L\le\alpha U\) だから \(h_{\mathrm{end}}(\alpha L)-(1/2-\alpha)L\) は上端での正の値以上である。そこで
+\begin{equation}
+\label{eq:interval-shift-parameters}
+ b=\alpha L,\qquad d=(1/2-\alpha)L,\qquad s=L/2
+\end{equation}
+を式~\eqref{eq:local-shift-witness}に入れる。\(\log m\le L/2\) となる局所法が取れれば、\(b\ge8\)、\(d<h_{\mathrm{end}}(b)\) および \(s-d=b\) から結論が従う。底3で直接棄却する枝では \(3\le b^2\) を用いる。
+
+\(\alpha=2/5\)、\(U=44\) では式~\eqref{eq:endpoint-shift-value}から定理Dを得る。同じ議論で、次の三つの紙上の系も得られる。
+\[
+\begin{array}{c|c|c|c}
+ \alpha^2 & L\text{ の区間} & y=\alpha U & h_{\mathrm{end}}(y)\text{ の下界}\\ \hline
+ 4/25 &[20,221/5]&442/25&44200001/10^7\\
+ 9/64 &[64/3,30]&45/4&37500001/10^7\\
+ 81/625 &[200/9,24]&216/25&33600001/10^7
+\end{array}
+\]
+各端点で二進尺度4、Taylor展開16項を使い、対数の上下端 \(z_-,z_+\) を得る。補正関数の分子を \(z_-\)、分母を \(z_+\) で評価し、正の分母を払った有理不等式で下界を確認した。いずれも必要な値 \((1/2-\alpha)U\) を \(10^{-7}\) 上回る。追加三行は有理数で検算した紙上の系であり、対応する新規Lean宣言の検査は行っていない。
+
+必要な法と部分群は、第~\ref{proof:main-8}節および第~\ref{proof:main-9}節で用いた算術的な構成から得る。ただし、そこで得た \texttt{local\allowbreak{}Full\allowbreak{}Envelope} 以下という最終結論を使うのではなく、部分群を選ぶ段階を再利用して \eqref{eq:local-shift-witness} に入力する。\cite{R9,R10,R4}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3600}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+対象
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(\log m\le L/2\) を得る選択
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+局所真部分群
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\Omega(n)\ge4\) & 最小二素因子の積 \(pq\) 以下の法 & 重複時は法 \(p^2\) の冪核、非 Korselt 因子の冪核、付値不一致の半冪核、または法 \(pq\) の符号部分群 \\
+平方自由三素数積・非 Korselt & 障害をもつ素因子 \(r\) と補完積 \(pq\) のうち小さい側 & 法 \(r\) の \(\ker(u\mapsto u^{n-1})\)、または素因子対の局所群 \\
+非一様 Korselt 三素数積 & より大きい \(v_2(r-1)\) をもつ \(r\) と補完積 \(pq\) のうち小さい側 & 法 \(r\) の \(\ker(u\mapsto u^{(r-1)/2})\)、または素因子対の局所群 \\
+\end{longtable}
+
+二素因子の一方が3である直接分岐では、素数底3を証人とする。\(L\ge20\) なら \(3<(4/25)L^2\) なので同じ結論が成り立つ。これですべての分岐を覆い、定理 D が従う。□
+
+この議論では新しい GRH 仮定、追加の零点データ、大きな整数範囲の総当たり検証を必要としない。各区間につき端点1個の短い有理数計算を行う。Lean で新たに実装する対象は、\eqref{eq:endpoint-shift-derivative} の正係数証明、\eqref{eq:endpoint-shift-value} の既存チェッカーによる認証、\eqref{eq:interval-shift-parameters} の代入、および局所群の構成からの転送である。

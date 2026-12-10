@@ -1,0 +1,21 @@
+\section{Reference Lean declarations for long finite ranges of Chebyshev's function}
+\label{app:chebyshev-reference}
+
+Büthe proved that \(|\psi(x)-x|\le(47/50)\sqrt{x}\) for
+\(11<x\le10^{19}\).\cite{Buthe1511}
+The following three Lean declarations are proposed reference statements with
+open proofs in this project. The proofs in this paper use the public
+theorems in Section~\ref{sec:chebyshev}. The first two upper endpoints
+are those specified in the proposed statements. The third statement adds
+the endpoint \(x=11\) to the range in the literature.
+
+\begin{leancode}
+theorem psi_error_le_four_fifths {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 36076580711678) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (4 / 5 : ℝ) := by sorry
+
+theorem psi_error_le_eighty_one_percent {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 36076729684088) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by sorry
+
+theorem psi_buthe_bound {x : ℝ} (hx : 11 ≤ x) (hx' : x ≤ 10 ^ 19) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (47 / 50 : ℝ) := by sorry
+\end{leancode}

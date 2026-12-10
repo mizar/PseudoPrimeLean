@@ -1,0 +1,40 @@
+\paragraph{上下界と有理比較}\hypertarget{proof:bridge663-compare}{}
+\lean|quarter_bridge_all_false| は、\hyperlink{proof:bridge663-principal}{主指標側の明示公式}に基づき、主指標側を \lean|quarter_bridge_principal_lower| で下から、三指標側を\hyperlink{proof:bridge663-characters}{明示公式から得た上界}で抑える。ここに \hyperlink{proof:bridge663-gamma}{Gamma 項}、導手項、補助シフトと反射の評価を入れる。主指標側には符号付き境界 \(4(\psi(X)-X)w_X(X)\) が残る。ここで \(w_X\) は Lean の \lean|quarterWeight656| である。境界項の算術入力は第~\ref{sec:chebyshev}節の \(\psi\) の最小公倍数表示と同じ算術和を扱う。有限集合 \(K\) の各点は \(X<m\)、\(\log(m/X)\le21/8\)、かつ指数2以上の素数冪であり、\(4\sum_{m\in K}\Lambda(m)w_X(m)\) を回収する。
+
+\hypertarget{proof:bridge663-common-constants}{}共通定数の由来は次のとおりである。
+\begin{itemize}
+\item \(14.55079583=3.62882893+10.9219669\) である。前者は\hyperlink{proof:bridge663-forward-credit}{前向き比較と回収の組合せ}、後者は \lean|quarter_mass_constant_656| による\hyperlink{proof:bridge663-cosine}{余弦評価の極と零点項の差}の下界である。
+\item \(-0.001384\) は \lean|quarter_bridge_principal_lower| の\hyperlink{proof:bridge663-principal-constant}{主指標側の定数補正}である。\(-0.003335\) は\hyperlink{proof:bridge663-reflection-tail}{補助反射と補助シフトのゼータ零点和}を合わせた下界である。
+\item \(0.07137=3\cdot0.02379\) は三指標に共通する\hyperlink{proof:bridge663-gamma}{Gamma 項}を比較式の左辺へ移して得る。\(W(1)\) の係数も同時に整理すると \(3\cdot2.16-0.8-3\log(2\pi)\ge0.163\) となる。\lean|Analysis.log_two_mul_pi_lt| と \lean|quarter_bridge_weight_one_lower| により、この寄与は \(0.163\cdot0.001228\) 以上である。
+\item \hyperlink{proof:bridge663-reflect-credit}{法1の反射Euler和の評価} \lean|quarter_bridge_reflect_credit| は \(2701\) 以下の有限和から、主指標の反射 Euler 和の三倍を \(0.009446\) 以上と評価する。\lean|quarter_main_reflect_cap_656| と \lean|quarter_main_reflect_box_663| は、そこから三指標の反射 Euler 和への差を \(0.000242\) 以下に抑える。この差には\hyperlink{proof:bridge663-reflected-moments}{反射側の Mangoldt モーメント}をシフト \(-21/8\) で使う。
+\end{itemize}
+
+反射 Euler 和と \(W_X(1)\) の有理下界は、付録~\ref{app:quarter-bridge-reflected-certificate}で求める。
+
+\hypertarget{proof:bridge663-rational-rows}{}Lean 内部の比較では \(B\) を\hyperlink{proof:bridge663-principal}{境界項}、\(D\) を導手と尺度に依存する項の組合せ、\(P\) を\hyperlink{proof:bridge663-power-transfer}{回収した素数冪の寄与}の下界とする。共通項を整理すると、全通過の仮定の下で \(B+D+P+C\le0\) が従う。ここで
+\[
+\begin{aligned}
+C&=14.55079583-0.001384-0.003335+0.07137+0.009446\\
+ &\quad-0.000242+0.163\cdot0.001228\\
+ &=14.626850994.
+\end{aligned}
+\]
+表の三つの入力は、いずれも区間全体で成り立つ下界である。
+境界項 \(B\) には、各行の \(X=r^2\) の範囲を覆う
+\hyperlink{proof:psi-quarter-bridge}{符号付き Chebyshev 下界}を使う。
+導手項を含む \(D\) は \lean|quarter_bridge_conductor_lower| の
+\hyperlink{proof:bridge663-conductor-transfer}{端点評価}で抑える。
+回収量 \(P\) には、\(m>X\)、\(\log(m/X)\le21/8\)、指数2以上の素数冪という条件を
+満たす各 \(m\) の\hyperlink{proof:bridge663-power-transfer}{寄与の下界}を足す。
+表の小数はすべて有理数であり、最終列は三つの下界と \(C\) の和である。
+\[
+\begin{array}{c|r|r|r|r}
+r & B\text{ の下界} & D\text{ の下界} & P\text{ の下界} & B+D+P+C\text{ の下界}\\ \hline
+[328,329] & -0.096204 & -14.645555 & 0.137116529 & 0.022208523\\
+(329,330] & -0.100726 & -14.670133 & 0.148471687 & 0.004463681\\
+(330,663/2] & -0.058413 & -14.711643 & 0.143227796 & 0.000022790
+\end{array}
+\]
+端点 \(329\) は第一行、\(330\) は第二行で処理する。Lean の \lean|quarter_bridge_all_false| は \(r\le329\)、続いて \(r\le330\) を判定し、各枝で同じ局所補題 \lean|compare| に有限集合 \(K\) と下界 \(B,D,P\) を渡す。集合の条件は \(m>X\)、\(\log(m/X)\le21/8\)、指数2以上の素数冪であることの三つであり、\lean|quarter_scaled_comparison_upper| がこれらを使って回収項を含む上界を返す。これに主指標側の下界と \(B+D+P+C>0\) を代入すると矛盾する。第一行と第三行は同じ集合を使うが、第三行では左端 \(330\) から得る強い回収量を使う。
+
+\hypertarget{proof:bridge663-boundary-transfer}{}境界項には \hyperlink{proof:psi-quarter-bridge}{符号付き Chebyshev 下界}を使う。\lean|quarter_cutoff_weight_656| により \(W(r^2)=c/r\)、ただし \(c=\Re\widehat W(1)\) であり、\lean|quarter_unit_weight_656| により \(0\le c\le0.09319732\) である。区間の左端を \(l\) とし、\(-M\le\psi(r^2)-r^2\) とする。\(c/r\ge0\) なので境界項は \(-4Mc/r\) 以上であり、\(r\ge l>0\) と \(M\ge0\) からさらに \(-4M\cdot0.09319732/l\) 以上となる。これが \lean|quarter_bridge_boundary_lower| の比較である。三つの認証で使う \((l,M)\) は順に \((328,84.645)\)、\((329,88.894)\)、\((330,51.708)\) である。\(X=r^2\) の範囲はそれぞれ \([107584,108241]\)、\([108241,108900]\)、\([108900,439569/4]\) となる。\hyperlink{proof:kernel656-cutoff-weight}{切断点の重みの有理認証}を共通に使い、\(-4M\cdot0.09319732/l\) を下向きに丸めると、表の \(B\) の三行 \(-0.096204,-0.100726,-0.058413\) を得る。境界項の三行は \lean|quarter_bridge_boundary_658|、\lean|quarter_bridge_boundary_660|、\lean|quarter_bridge_boundary_663| による。回収量は第一行で \lean|fixed_power_gain_663|、第二行で \lean|quarter_bridge_power_gain_660|、第三行で \lean|quarter_bridge_power_gain_663| を用いる。第一・第三行の有限集合は \lean|fixedPowers663|、第二行は \lean|fixedPowers656 true| である。各行を共通分母 \(10^9\) でそろえると、\(B+D+P+C\) の分子は順に \(22208523\)、\(4463681\)、\(22790\) である。\lean|quarter_bridge_all_false| の各枝では \lean|norm_num only| がこの正値性を確認し、比較の局所補題が主指標側の下界と三指標側の上界を合わせて矛盾を得る。従って \(X\) 以下に棄却素数底が存在し、\hyperref[thm:F]{定理F}の一様型の上端を覆う。

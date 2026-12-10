@@ -1,0 +1,320 @@
+\subsubsection{同符号の素数を数える三角核}\label{proof:kernel-triangular-window}
+Leanの \lean|triangularMellinKernel| は、幅のパラメータ \(\alpha>0\) に対して
+\[
+ K_\triangle(z)=\left(\frac{e^{\alpha z}-e^{-\alpha z}}z\right)^2,\qquad
+ w_\triangle(u)=\max\{0,2\alpha-|\log u|\}
+\]
+を用いる。原点では核に連続値 \(4\alpha^2\) を入れる。本節では \(\alpha=5/4\) とし、中心尺度 \(Xe^{5/2}\) に置いた核で \(X<m\le Xe^5\) の同符号の素数を数える。尺度1で求める零点質量を対指標付き和の上界に使い、無指標和との比較から同符号の素数の重みを下から抑える。得られた下界を六位極核のEuler重みに移し、\hyperlink{proof:kernel570-mass632}{対数600から632までの零点質量の上界}を改善する。
+
+\paragraph{二位極の逆Mellin変換}\hypertarget{proof:triangle-window-double-pole}{}
+\(\operatorname{Re}z>0\) では、区間 \(0<u\le1\) の指示関数のMellin変換は \(\int_0^1 u^{z-1}\,du=1/z\) である。\lean|Analysis.hasMellin_mellinWeightTwo| は Mathlibの \lean|mellin_hasDerivAt_of_isBigO_rpow| により、変換を \(z\) で微分すると積分内に \(\log u\) が掛かることを使う。\(1/z\) の微分の負を取れば、重み \(-\log u\) を \(0<u\le1\) に制限した関数の変換が \(1/z^2\) になる。
+
+この重みは \(u=1\) でも連続である。また \(\sigma>0\) で \(|(\sigma+it)^{-2}|=(\sigma^2+t^2)^{-1}\) は可積分である。\lean|Analysis.mellinInv_mellinWeightTwo_eq| はこの条件をそろえ、Mathlibの \lean|mellinInv_mellin_eq| から逆変換を得る。この等式を次の\hyperlink{proof:triangle-window-inversion}{三角形の導出}で三つの尺度に適用する。
+
+\paragraph{三角形の逆Mellin変換}\hypertarget{proof:triangle-window-inversion}{}
+\(u>0\)、\(v=\log u\)、\(y_+=\max(0,y)\) とする。\lean|mellinInv_triangular_weight_combination| は、核の分子を \(e^{2\alpha z}-2+e^{-2\alpha z}\) と展開し、\hyperlink{proof:triangle-window-double-pole}{\(z^{-2}\) の逆変換}を三つの尺度に適用する。\lean|mellinWeightTwo_eq_max| による \(z^{-2}\) の重みは \((-\log u)_+\) なので、指数因子 \(e^{bz}\) はこれを \((b-v)_+\) に移す。従って三項の和は
+\[
+ (2\alpha-v)_+-2(-v)_++(-2\alpha-v)_+
+   =(2\alpha-|v|)_+
+\]
+となる。\lean|mellinInv_triangular_of_pos| はこの式を正の実部の直線で示し、\lean|triangular_transform_of_function| は核の逆変換の直線独立性を使って、その結果を算術和の変換に移す。この重みの支持を、\hyperlink{proof:kernel570-triangle-characters}{対指標付き和の有限化}と\hyperlink{proof:kernel570-triangle-origin}{尺度1の零点質量}で使う。
+
+\paragraph{虚軸上の正値性と核の質量}\hypertarget{proof:triangle-window-kernel-mass}{}
+Mathlibの \lean|Complex.sinh_mul_I| を用いると、虚軸上では
+\[
+ K_\triangle(it)=(2\alpha\,\mathrm{sinc}(\alpha t))^2.
+\]
+\lean|Analysis.triangularMellinFunction_imaginary| は \(t\ne0\) でこの式を導き、\(t=0\) では \lean|Real.sinc_zero| と核の連続値を使う。虚軸上の値は非負なので、\lean|triangular_mass_eq_transform_one| により \((2\pi)^{-1}\int_{\mathbb R}|K_\triangle(it)|\,dt\) は \(u=1\) における\hyperlink{proof:triangle-window-inversion}{逆変換}に等しい。\lean|triangular_mass_of_function| は \(\log1=0\) から質量を \(2\alpha\) と求める。\(\alpha=5/4\) での質量 \(5/2\) は、\hyperlink{proof:kernel570-triangle-origin}{尺度1の質量の式}と\hyperlink{proof:kernel570-triangle-origin-gamma}{Gamma積分の定数部分}で使う。
+
+\paragraph{同符号の素数によるEuler項の改善}\hypertarget{proof:kernel570-common-primes632}{}
+\(X=r^2\)、\(300\le r\le316\) とし、\(X<\ell\le Xe^5\) にある素数のうち、三つの局所Jacobi記号が等しいものを集める。\lean|triangle_window_gcd_of_large| は \(Xe^5<r^4\) と各素因子が \(r^4\) より大きいことから、この区間の整数が各素因子と互いに素であると示す。従って\hyperlink{proof:uniform-triangle-indicator}{同符号の指示関数の恒等式}を適用でき、同符号の素数では三つの対指標がともに値1を取る。
+
+\hyperlink{proof:kernel570-triangle-mass632}{三角核による下界} \lean|triangle_common_prime_mass_316| は、同符号の素数に対する重み
+\[
+ \frac{\log\ell}{\sqrt\ell}\,
+ \mathrm{shiftedTriangle}\!\left(\frac52,\log\ell-2\log r\right)
+\]
+の和を下から抑える。\lean|common_prime_euler_saving_to632| は \(r=313\) を境に \lean|window_euler_saving_626| と \lean|window_euler_saving_316| を適用し、\hyperlink{proof:kernel570-triangle-euler-transfer}{重みの比較}で三角形の重みを \(\log\ell\,\mathrm{quarterEulerWeight570}(\ell)\) に移す。\hyperlink{proof:kernel570-triangle-euler-endpoints}{二つの端点評価}により、得られた和の4倍は \(0.02085\) より大きい。\lean|identity_euler_saving_of_window| は Mathlibの \lean|ArithmeticFunction.vonMangoldt_apply_prime| でこの有限和を指標がともに1となる素数の級数に含める。残りの項は非負なので、有限区間の下界を\hyperlink{proof:kernel570-mass632}{零点質量の上界}の控除に使える。
+
+\paragraph{三角形の重みからEuler重みへの比較}\hypertarget{proof:kernel570-triangle-euler-transfer}{}
+\(v=2\log r\)、\(x=\log\ell-v\)、\(P=\mathrm{eulerLogPoly}\) とおく。\(300\le r\le316\) かつ \(0\le x\le5\) なら、\(\log316\le144/25\) により \(v+x\le827/50\) である。\lean|euler_poly_growth_wide| は \(P(t)e^{-10t/91}\) の導関数がこの範囲で非負であることを確かめ、Mathlibの \lean|monotoneOn_of_deriv_nonneg| から \(P(v+x)\ge P(v)e^{10x/91}\) を得る。従って \(e^{-51x/50}P(v+x)\) の下界に現れる減衰率は \(4141/4550\) となる。
+
+\lean|window_weight_lower_wide| は \lean|exp_triangle_lower| をこの減衰率で使う。指数関数のTaylor上界を代入して得た係数 \(13/200\) により
+\[
+ \frac{13}{200}P(v)\mathrm{shiftedTriangle}(5/2,x)
+ \le e^{-51x/50}P(v+x)
+\]
+となる。
+
+両辺に \(r^{-51/25}/\sqrt\ell\) を掛けるのが \lean|prime_window_euler_316| である。右辺では \(e^{-51x/50}r^{-51/25}/\sqrt\ell=\ell^{-38/25}\) となり、重みが \lean|quarterEulerWeight570| に一致する。この項別比較を\hyperlink{proof:kernel570-common-primes632}{同符号の素数の有限和}に適用する。
+
+\paragraph{Euler項の改善を保証する二つの端点評価}\hypertarget{proof:kernel570-triangle-euler-endpoints}{}
+\hyperlink{proof:kernel570-triangle-euler-transfer}{重みの項別比較}を足し、同符号素数の三角核付きの和の下界 \(73r/50\) を代入する。\(P=\mathrm{eulerLogPoly}\) とすると、Euler和の4倍は
+\[
+ 4\cdot\frac{13}{200}\cdot\frac{73}{50}\,
+ P(2\log r)\,r^{-26/25}
+\]
+以上となる。\lean|window_factor_endpoint_626| は \(P\) の非負の係数により多項式を左端から、Mathlibの \lean|Real.rpow_le_rpow_of_nonpos| により負の冪を右端から下から抑える。\lean|window_factor_gt_626| と \lean|window_factor_gt_316| が使う有理下界は次のとおりである。
+\[
+ \begin{array}{c|c|c}
+ \text{半径の範囲}&2\log r&r^{-26/25}\\ \hline
+ 300\le r\le313 &57/5&25388/10^7\\
+ 313\le r\le316 &1149/100&25137/10^7
+ \end{array}
+\]
+対数には \hyperlink{proof:rational-log-certificate}{\lean|Analysis.rationalLogIntervalCheck_sound|}、負の冪には \hyperlink{proof:rational-power-certificate}{\lean|rationalPowerIntervalCheck_sound|} を使う。どちらの行でも上の積は \(0.02085\) より大きく、\hyperlink{proof:kernel570-common-primes632}{同符号の素数による控除}が全半径で成立する。
+
+\paragraph{三角核で同符号の素数を数える下界}\hypertarget{proof:kernel570-triangle-mass632}{}
+区間 \(r^2<m\le r^2e^5\) で、三角核に \(\Lambda(m)/\sqrt m\) を掛けた重みを \(w(m)\) とする。重みの全体和を \(S_0\)、三つの対指標付きの和を \(S_1,S_2,S_3\) とすると、\hyperlink{proof:uniform-triangle-indicator}{同符号の指示関数}から、同符号の整数にわたる重みの和 \(S_{\mathrm{eq}}\) は \(4S_{\mathrm{eq}}=S_0+S_1+S_2+S_3\) を満たす。\lean|triangle_common_mass_316| は、半径 \(313\) を境に \lean|triangle_mangoldt_lower_313| と \lean|triangle_mangoldt_lower_316| を使って \hyperlink{proof:kernel570-triangle-principal}{無指標和の下界} \(S_0>(3943/400)r\) を得る。対指標側は\hyperlink{proof:kernel570-triangle-characters}{絶対値の和の上界} \lean|triangle_triple_window| を使い、\(S_j\ge-|S_j|\) として
+\[
+ S_{\mathrm{eq}}>\frac{2343}{1600}r+\frac{4197}{1000}
+\]
+を導く。
+
+\hyperlink{proof:kernel570-triangle-nonprime}{非素数項の評価} \lean|triangle_mangoldt_nonprime_316| は、この窓の寄与が \(5\) 未満であると示す。従って残る素数の寄与は \((2343/1600)r-803/1000\) より大きい。\(r\ge287\) ではこの値が \((73/50)r\) を上回る。\lean|triangle_common_prime_mass_316| がこの比較を行い、\hyperlink{proof:kernel570-common-primes632}{Euler項の改善}に渡す。
+
+\paragraph{三角核の非素数項}\hypertarget{proof:kernel570-triangle-nonprime}{}
+\lean|nonprime_mangoldt_reindex| は Mathlibの \lean|ArithmeticFunction.vonMangoldt_ne_zero_iff| を使い、非素数で寄与する項を \(m=p^k\)、\(k\ge2\) で添字付けする。三角形の重みは1以下である。\lean|triangle_square_majorant_316| は平方の場合に \(287<p\le3913\) での \(\log p/p\) の和を上界とし、\lean|triangle_square_sum_of_sieve| が素数を選ぶ整数の篩と \(\log p<9\) により、この和を \(33300/10000\) 以下に抑える。
+
+\(k\ge3\) では \lean|triangle_power_window_316| により \(82369<p^k\le15307657\) となる。\lean|triangle_higher_bound_wide| は \(2\le p\le248\)、\(3\le k\le23\) の整数対の有限和で寄与を \(333/200\) 以下に抑える。二つの上界の和は \(4.995<5\) なので、\lean|triangle_mangoldt_nonprime_316| により\hyperlink{proof:kernel570-triangle-mass632}{同符号の整数から素数だけを取り出す比較}で差し引けばよい。
+
+\paragraph{三角核の対指標付き和}\hypertarget{proof:kernel570-triangle-characters}{}
+中心尺度 \(x=r^2e^{5/2}\) に \lean|triangularMellinKernel| のパラメータ \(5/4\) を用いる。この核の重みに \(2/5\) を掛けると、\hyperlink{proof:kernel570-triangle-mass632}{同符号の比較}で使う高さ1の三角形となる。\lean|triangle_window_series| は\hyperlink{proof:triangle-window-inversion}{逆変換の式}により、支持 \([r^2,r^2e^5]\) の外と下端の項が零になることから、核付き級数を有限和 \(S_j\) に移す。
+
+\lean|triangle_shifted_arithmetic_bound| は、\hyperref[proof:completed-mellin-contour]{明示公式}に基づき、算術和とGamma項との差を零点質量で抑える。\lean|triangle_gamma_pair_bound| の偶指標での上界を加え、正規化後の誤差は \(1/250\) 未満となる。\lean|triangle_pair_zero_mass| は\hyperlink{proof:kernel570-triangle-origin}{尺度1の評価}を用い、\(e^{5/2}\) 以下の素数底の通過条件から、正規化した質量を \(\log(p_i p_j)-28/5\) 以下に抑える。従って \lean|triangle_pair_arithmetic| により \(|S_j|<\log(p_i p_j)-28/5+1/250\) である。導手の対数和が \(2L\) なので、\lean|triangle_triple_window| が
+\[
+ |S_1|+|S_2|+|S_3|<2L-\frac{84}{5}+\frac3{250}
+\]
+を与える。この上界を\hyperlink{proof:kernel570-triangle-mass632}{同符号の重みの下界}に使う。
+
+\paragraph{尺度1での三角核の零点質量}\hypertarget{proof:kernel570-triangle-origin}{}
+法 \(q\) の原始非主偶二次指標を \(\chi\) とし、\(K\) をパラメータ \(5/4\) の三角核とする。\lean|triangle_origin_zero_mass| は、尺度1で零点の位相因子が1となることを使い、
+\[
+ \frac25\sum_\rho |K_{\chi,\rho}|
+ =\log q+G_\triangle-\frac45\operatorname{Re}
+       \sum_m \mathrm{summand}_{K,\chi,1}(m)
+\]
+を与える。ここで \(K_{\chi,\rho}\) は重複度付き零点項、\(G_\triangle\) は \lean|triangleOriginGamma| である。核の支持により、右辺の算術和は \(1\le m\le\lfloor e^{5/2}\rfloor\) に限られる。\lean|character_one_on_initial_interval| は \lean|Nat.recOnMul| と指標の乗法性を使い、その範囲の素数で値1ならすべての正の整数で値1となることを示す。
+
+\lean|triangle_origin_sum_lower| は\hyperlink{proof:kernel570-triangle-origin-finite}{八つの素数冪の寄与}から、この有限和を、正規化 \(2/5\) を含めて \(1.393\) 以上とする。\hyperlink{proof:kernel570-triangle-origin-gamma}{Gamma項の上界} \lean|triangle_origin_gamma_upper| は \(G_\triangle<-2.84\) を与えるので、右辺では導手の対数から \(2.84+2(1.393)=5.626>28/5\) だけ控除できる。\lean|triangle_zero_mass_of_prime_pass| がこれを素数底の通過条件へ移し、\hyperlink{proof:kernel570-triangle-characters}{移動した三角核の対指標付き和}に使う。
+
+\paragraph{尺度1のGamma項}\hypertarget{proof:kernel570-triangle-origin-gamma}{}
+偶指標では \(G_\chi(w)=\pi^{-w/2}\Gamma(w/2)\) なので、中心線 \(w=1/2+it\) で対数微分の実部は
+\[
+ \operatorname{Re}\frac{G_\chi'(w)}{G_\chi(w)}
+ =\frac{-\log\pi+\operatorname{Re}\mathrm{digamma}(1/4+it/2)}2
+\]
+となる。\lean|triangle_even_gamma_integral| は \lean|gammaLogDeriv_even_eq_digamma| を使ってこの式を核に掛け、\(t=0\) の値とそこからの差に分ける。定数部分には\hyperlink{proof:triangle-window-kernel-mass}{核の質量}を掛け、\lean|triangle_even_baseline| で評価する。具体的には、digamma関数を \(D\) と書くと、\lean|Complex.digamma_two_mul| と \lean|Complex.digamma_one_sub| を \(1/4\) で用いて
+\[
+ 2D(1/2)=D(1/4)+D(3/4)+2\log 2,\qquad
+ D(3/4)=D(1/4)+\pi
+\]
+を得る。後者では Mathlibの \lean|Real.sin_pi_div_four| と \lean|Real.cos_pi_div_four| により \(\cot(\pi/4)=1\) となる。\lean|Complex.digamma_one_half| の値 \(-\gamma_{\mathrm E}-2\log2\) を代入すると、\lean|triangle_digamma_quarter| の \(D(1/4)=-\gamma_{\mathrm E}-\pi/2-3\log2\) が従う。Gamma因子の \(\pi^{-w/2}\) から来る \(-\log\pi\) を加えたものが、下の \(G_\triangle\) の定数部分である。差には \lean|digamma_vertical_re_sub_eq_tsum| を適用し、各項の絶対値積分が可和なので \lean|MeasureTheory.integral_tsum_of_summable_integral_norm| で積分と和を交換する。\hyperlink{proof:kernel570-triangle-pole-integral}{各極の積分}を \lean|triangle_digamma_pole_exact| で求めると、\lean|triangle_even_vertical_series| は中心線での補正を \(2\pi\) 倍した極の級数として表す。
+
+\(\gamma_{\mathrm E}\) をEuler定数とする。\lean|triangleOriginGamma| では、尺度1のGamma項を
+\[
+ G_\triangle=-\gamma_{\mathrm E}-\frac{\pi}{2}-3\log2-\log\pi
+    +\frac45\sum_{k\ge0}
+      \frac{1-e^{-(2k+1/2)(5/2)}}{(2k+1/2)^2}
+\]
+と書く。級数の各項を \(T_k\) とすると、\lean|triangle_origin_series_upper| は \(e^{5/4}\le7/2\) から \(T_0\le20/7\) とし、\(T_1\le4/25\) とする。残りは分子を1で抑え、\lean|originTerm_step| の \(T_{k+2}\le(4k+7)^{-1}-(4k+11)^{-1}\) を足すと \(1/7\) 以下となる。従って級数は \(79/25\) 以下である。\lean|triangle_origin_gamma_upper| はこれと \(\gamma_{\mathrm E}>23/40\)、\(\pi>3.141592\)、\(\log\pi\ge1.144\)、\lean|Real.log_two_gt_d9| を組み合わせて \(G_\triangle<-2.84\) を得る。この上界が\hyperlink{proof:kernel570-triangle-origin}{尺度1の零点質量}の控除に入る。
+
+\paragraph{Gamma補正の各極の積分}\hypertarget{proof:kernel570-triangle-pole-integral}{}
+\(a>0\) を三角核のパラメータ、\(u>0\) をdigamma級数の極に対応する量とする。\lean|triangle_digamma_pole| は虚軸上の核を余弦で書き、
+\[
+ \int_{\mathbb R}
+ \frac{(t/2)^2|K(it)|}{2u(u^2+(t/2)^2)}\,dt
+ =\frac1u\left(\frac{\pi}{2u}
+    -\int_{\mathbb R}\frac{\cos(2at)}{(2u)^2+t^2}\,dt\right)
+\]
+を得る。ここは \lean|Analysis.triangular_digamma_correction_term_eq_moment| と \lean|triangle_moment_cosine| による。
+
+\lean|triangle_exp_transform| は \(e^{-c|t|}\) の変換を、原点で二つの半直線に分け、Mathlibの \lean|integral_exp_mul_complex_Iic| と \lean|integral_exp_mul_complex_Ioi| で計算する。\lean|triangle_cauchy_cosine| はその結果をMathlibの \lean|Continuous.fourierInv_fourier_eq| で逆変換し、\(c>0\) に対して余弦積分 \(\int_{\mathbb R}\cos(bt)/(c^2+t^2)\,dt=(\pi/c)e^{-c|b|}\) を得る。\(c=2u\)、\(b=2a\) を代入すると、上の積分は \(\pi(1-e^{-4au})/(2u^2)\) となる。\(a=5/4\)、\(u=k+1/4\) では、これが\hyperlink{proof:kernel570-triangle-origin-gamma}{尺度1のGamma補正}の \(2\pi T_k\) に等しい。
+
+\paragraph{尺度1の八つの素数冪}\hypertarget{proof:kernel570-triangle-origin-finite}{}
+\lean|triangle_center_prime_mass| は \(m=2,3,4,5,7,8,9,11\) を取る。各 \(m=p^k\) について、Mathlibの \lean|ArithmeticFunction.vonMangoldt_apply_pow| と \lean|ArithmeticFunction.vonMangoldt_apply_prime| から \(\Lambda(m)=\log p\) となる。\(\log p\) の有理上下界を \(l_p,u_p\)、\(\sqrt{p^k}\) の正の有理上界を \(d_m\) とすると、\(ku_p\le5/2\) の下で
+\[
+ \frac{\Lambda(m)}{\sqrt m}\left(1-\frac{\log m}{5/2}\right)
+ \ge \frac{l_p}{d_m}\left(1-\frac{ku_p}{5/2}\right).
+\]
+\lean|centerPrimePower| は対数の区間を \hyperlink{proof:rational-log-certificate}{\lean|Analysis.rationalLogIntervalCheck_sound|} で認証し、平方根の上界は二乗で検査する。八項の有理下界の分子は分母を \(1000\) にそろえると順に \(353,355,154,256,162,40,44,29\) で、合計は \(1393\) である。\lean|triangle_center_mass_lower| は \(\log11\le5/2\) と全項の非負性から、この部分和の下界を\hyperlink{proof:kernel570-triangle-origin}{尺度1の零点質量の評価}に移す。
+
+\paragraph{三角核の主指標和}\hypertarget{proof:kernel570-triangle-principal}{}
+\(v=2\log r\) とする。区間 \((e^v,e^{v+5}]\) の三角核の重みは、\(t=e^{v+5/2}\) を境に \((2/5)(\log t-v)/\sqrt t\) と \((2/5)(v+5-\log t)/\sqrt t\) に分かれる。\lean|triangle_joined_abel| はそれぞれの半開区間に部分積分を適用する。接合点で重みが連続し、両端では零になるので、中心化した境界項は相殺する。\lean|triangle_joined_main| は両側の主積分を足し、
+\[
+ \frac85(e^{5/4}-1)^2r>\frac{248}{25}r
+\]
+を得る。最後の不等式は Mathlibの \lean|Real.sum_le_exp_of_nonneg| による指数関数の下界を使う。
+
+\lean|triangle_joined_error_of_bound| は、第~\ref{sec:chebyshev}節のRH下の \(\psi\) 誤差評価を重みの導関数に掛けて積分する。誤差が \(r/16\) 未満となるための条件は
+\[
+ \frac{41}{120}(\log r)^2+\frac{739}{720}\log r+\frac{10631}{11520}<\frac r{16}
+\]
+である。\lean|triangle_mangoldt_lower_313| と \lean|triangle_mangoldt_lower_316| はこの条件を各半径区間で認証する。例えば後者では \(313\le r\le316\) と \(\log316\le144/25\) を代入する。主積分の下界から誤差を引くと \(3943r/400\) となる。これが\hyperlink{proof:kernel570-triangle-mass632}{同符号の重みの下界}に入る無指標和の評価である。
+
+
+\paragraph{幅18の支持の下半分における主指標和}\hypertarget{proof:refined-width18-lower-support}{}
+\(e^{-36}x<t\le x\) では重みは \(w_x(t)=(36+\log(t/x))(t/x)^{-1/2}\) である。下端で重みが0、上端で36になるので、部分和公式は重み付きMangoldt和を
+\[
+ 36\psi(x)-\int_{e^{-36}x}^x w_x'(t)\psi(t)\,dt
+\]
+に直す。\lean|Analysis.triangular18_cutoff_abel_main_term| は \(\psi(t)\) を \(t\) に置き換えた値を \(x(68+4e^{-18})\) と計算する。\lean|triangular18_cutoff_mangoldt_error_le_of_rh| は RH の下で\hyperlink{proof:psi-rh-thirteen}{係数13の誤差評価}を上端と積分に適用し、誤差を\hyperlink{proof:refined-width18-abel-variation}{重みの変動の評価}により \(1456x^{3/4}\) 以下に抑える。
+
+\lean|triangular18_level_one_cutoff_sum| は重み付き和を \(\sqrt x\) で割って主指標和に直す。従って下界は \((68+4e^{-18})\sqrt x-1456x^{1/4}\) となり、\hyperlink{proof:refined-width24-outer-lower}{幅24の下界}で元の尺度 \(x=X\) に使う。
+
+\paragraph{幅18の支持の上半分における主指標和}\hypertarget{proof:refined-width18-upper-support}{}
+尺度 \(x>0\) に対して \(x<t\le e^{36}x\) 上の重みを \(w_x(t)=(36-\log(t/x))(t/x)^{-1/2}\) とする。\lean|triangular18_level_one_upper_sum| により、この重みのMangoldt和を \(\sqrt x\) で割ると核の主指標和になる。\lean|Analysis.triangular18_upper_mangoldt_error_le| は部分和公式で \(-36\psi(x)-\int_x^{e^{36}x}w_x'(t)\psi(t)\,dt\) に直し、RHの下で\hyperlink{proof:psi-rh-thirteen}{係数13の誤差評価}の \(|\psi(t)-t|\le13t^{3/4}\) を使う。上端では重みが0であり、下端の重みは36である。
+
+\(\psi(t)\) を \(t\) に置き換えた主項は \lean|Analysis.triangular18_upper_scaled_main_integral| により \(x(4e^{18}-76)\) となる。下端と積分の誤差を\hyperlink{proof:refined-width18-abel-variation}{重みの変動の評価}で足すと、合計は \(13(12e^9-48)x^{3/4}\) 以下である。従って \lean|refined_18_upper_support_lower| が与える下界は
+\[
+ \sqrt x(4e^{18}-76)-13(12e^9-48)x^{1/4}.
+\]
+この下界を\hyperlink{proof:refined-width24-outer-lower}{幅24の核を二つの尺度で評価する証明}で \(x=e^{-36}X\) に適用する。
+
+\paragraph{部分和公式の誤差係数}\hypertarget{proof:refined-width18-abel-variation}{}
+\hyperlink{proof:psi-rh-thirteen}{RH の下での Chebyshev 関数の評価}を代入すると、部分和公式の積分の誤差は \(13\int |w_x'(t)|t^{3/4}\,dt\) 以下になる。\hyperlink{proof:refined-width18-lower-support}{支持の下半分}では \(v=\log(x/t)\) と置く。\lean|Analysis.triangular18_cutoff_original_variation_le| は、\(x^{3/4}\) をくくった後の積分を
+\[
+ \int_0^{36}|v/2-17|e^{-v/4}\,dv
+ \le\int_0^\infty (v/2+17)e^{-v/4}\,dv=76
+\]
+で抑える。境界項 \(36(\psi(x)-x)\) を加えると、誤差係数は \(13(36+76)=1456\) になる。
+
+\hyperlink{proof:refined-width18-upper-support}{支持の上半分}では \(v=\log(t/x)\) と置く。この範囲で \(19-v/2\ge0\) となり、\lean|Analysis.triangular18_upper_psi_error_integral_le| は \(x^{3/4}\) をくくった後の積分を
+\[
+ \int_0^{36}(19-v/2)e^{v/4}\,dv
+   =\bigl[(84-2v)e^{v/4}\bigr]_0^{36}=12e^9-84
+\]
+と評価する。境界項 \(-36(\psi(x)-x)\) も加えると、誤差係数は \(13(12e^9-48)\) になる。
+
+\paragraph{幅18の法1の全和の上界}\hypertarget{proof:refined-width18-principal-upper}{}
+\(S_{18}(x)\) を法1での全算術和とする。核の支持は \(e^{-36}x<m\le e^{36}x\) に収まり、下端の重みは0である。\lean|triangular18_level_one_arithmetic_eq_split| はこの和を \(m=x\) を境に分ける。RH の下で、\hyperlink{proof:refined-width18-lower-support}{支持の下半分}と\hyperlink{proof:refined-width18-upper-support}{上半分}の絶対誤差評価から、両方の上側を取る。主項の係数を足すと \(4e^{18}+4e^{-18}-8\)、誤差係数を足すと \(1456+13(12e^9-48)=13(12e^9+64)\) になり、\lean|triangular18_level_one_upper_precise_of_RH| は
+\[
+ S_{18}(x)\le 4(e^9-e^{-9})^2\sqrt x
+             +13(12e^9+64)x^{1/4}
+\]
+を与える。Mathlib の \lean|Real.exp_one_lt_d9| から \(e<68/25\) とし、第一係数を \(4(68/25)^{18}<3\cdot10^8\)、第二係数を \(13(12(68/25)^9+64)<1.3\cdot10^6\) で抑える。この数値上界を\hyperlink{proof:refined-width24-principal-upper}{幅24の法1の全和の評価}に使う。
+
+\paragraph{幅18の二つの尺度による幅24の下界}\hypertarget{proof:refined-width24-outer-lower}{}
+\lean|refined_24_outer_profile_split| は \(e^{-36}\le v\le1\) において、幅24の重みを幅18の重みの \(4/3\) 倍と、引数を \(ve^{36}\) に移した幅18の重みの \(1/3\) 倍の和で表す。これは\hyperlink{proof:triangle-window-inversion}{三角形の逆Mellin変換}の区分一次式を比較して得られる。\(Y=e^{-36}X\) とおくと、\lean|refined_24_outer_sum_split| はこの等式を \(Y<m\le X\) の和に使う。省いた \(m\le Y\) の幅24の主指標項は非負なので、得られた和は全体の下界になる。
+
+RHの下で、\lean|refined_24_outer_lower_precise| は元の尺度に\hyperlink{proof:refined-width18-lower-support}{支持の下半分での下界} \lean|triangular18_level_one_cutoff_sum_lower_of_rh| を、移した尺度に\hyperlink{proof:refined-width18-upper-support}{支持の上半分での下界} \lean|refined_18_upper_support_lower| を使う。\(\sqrt Y=e^{-18}\sqrt X\)、\(Y^{1/4}=e^{-9}X^{1/4}\) を代入して加えると、下界は \((92-20e^{-18})\sqrt X-2000X^{1/4}\) となる。Mathlib の \lean|Real.sum_le_exp_of_nonneg| で \(e^{18}\ge2000\) を得るので、\(20e^{-18}\le1/100\) である。この有理係数を使った \lean|refined_24_outer_lower| を\lean|refined_24_outer_witness|に渡す。
+
+\paragraph{幅24の二尺度の主指標和}\hypertarget{proof:refined-width24-joint-lower}{}
+\(16\le X\le e^{48}\) とする。尺度 \(X\) の切断和と尺度1の切断和の2倍を足すと、\lean|refined_24_joint_weight| により \(1\le t\le X\) での合成重みは
+\[
+ w_X(t)=t^{-1/2}(144-\log X-\log t)
+\]
+となる。\lean|refined_24_joint_sum_abel| はこの和を \(w_X(X)\psi(X)-\int_1^X w_X'(t)\psi(t)\,dt\) に直す。ここで \(w_X(X)\ge0\) であり、\(w_X'(t)=t^{-3/2}((\log X+\log t)/2-73)\le0\) である。
+
+従って境界項と積分にはともに \lean|LLS.PaperStatements.scaleOne_psi_lower| の下界を使える。\lean|refined_24_joint_integral_le| は \(1\le t\le16\) では \(\psi(t)\ge0\) を使い、\(16\) から \(X\) までを原始関数で評価する。\lean|refined_24_joint_lower| は \(X\) での境界項と原始関数を合わせ、16での端点を\hyperlink{proof:refined-width24-primitive-endpoints}{原始関数の端点評価}で抑える。この結果が\lean|refined_24_inner_witness|で用いる下界である。
+
+\paragraph{幅24の原始関数の端点評価}\hypertarget{proof:refined-width24-primitive-endpoints}{}
+\lean|refined_24_jointPrimitive| は、幅18の原始関数の尺度を \(X/e^{36}\) に替えたものである。\lean|refined_24_jointPrimitive_deriv| は \(\log(X/e^{36})=\log X-36\) を代入し、導関数が \(-w_X'(t)\) に \(\psi(t)\) の下界を掛けた式に等しいことを示す。従って、この原始関数を \(P_X(t)\) と書くと、二尺度の和の下界には \(+P_X(X)-P_X(16)\) が入る。
+
+下端では \lean|joint_primitive_sixteen| により
+\[
+ P_X(16)=\frac{876653}{1000}
+     -\frac{98717}{12000}(\log X-36+\log16)
+ \le 1600
+\]
+となる。最後の比較には \(X\ge1\) と \(\log16\ge0\) を使う。上端では \lean|refined_24_primitive_endpoint| が \(P_X(X)\) と \(w_X(X)\psi(X)\) の下界を合わせる。その結果に残る \((63/10)(140-2\log X)X^{-1/4}\) は \(\log X\le48\) で非負なので省ける。これら二つの端点評価が\hyperlink{proof:refined-width24-joint-lower}{二尺度の主指標和の下界}を与える。
+
+\paragraph{幅24の部分群比較}\hypertarget{proof:refined-width24-subgroup-comparison}{}
+\(H\le(\mathbb Z/q\mathbb Z)^\times\) の指数を \(J\) とし、\(H\) 上で値1を取る指標の群を \(A\) とする。\lean|NumberTheory.card_subgroupAnnihilator| により \(|A|=J\) である。切断値以下の素数が法を割らずすべて \(H\) に入るなら、完全乗法性によって同じ性質が切断値以下の素数冪にも移る。\lean|MellinKernel.principal_sum_le_primitive_of_noSmall| は、\hyperlink{proof:primitive-character-average}{原始指標への移行}を用い、この条件から切断した主指標和の \(J\) 倍を、\(A\) の各指標を誘導する原始指標の全和で抑える。\lean|refined_24_finite_principal_bound| は主指標を一項分離し、残る \(J-1\) 個に原始指標の解析評価を適用する。
+
+\lean|refined_24_credited_conductor| は、\hyperlink{proof:refined-width24-oscillating-zeros}{零点和と逆尺度の算術和の下界}を使う。零点和の下界を右辺に移すと、非主指標ごとに導手の対数の係数へ48が加わり、尺度1の算術和の二項と控除54が残る。原始指標付きの尺度1の和を指標族全体で足す際には、\lean|refined_24_credited_principal| が\hyperlink{proof:triangle-scale-one-credit}{尺度1での指標和の下界}を使い、切断した法1の和を二回比較に入れる。Gamma 項には\hyperlink{proof:refined-width24-gamma-budget}{逆尺度の二項の評価}を、導手の和には\hyperlink{proof:subgroup-conductor-log-sum}{導手の対数和の上界}を使う。
+
+法1での全算術和を \(S_{24}(x)\)、\(m\le X\) で切断した和を \(S_{24}(x;X)\) と書く。\(x\ge1\) では三角形の値が \((48-\log x)_+=\max\{0,48-\log x\}\) なので、\lean|refined_24_paper_comparison| は
+\[
+\begin{aligned}
+ J\bigl(S_{24}(x;X)+2S_{24}(1;X)\bigr)
+ &\le S_{24}(x^{-1})+S_{24}(x)+2S_{24}(1)\\
+ &\quad +(J-1)\bigl((48+(48-\log x)_+)\log q+16000\bigr)
+\end{aligned}
+\]
+を与える。\lean|refined_24_numeric_comparison| は右辺の三つの尺度に\hyperlink{proof:refined-width24-principal-upper}{法1の全和の上界}を代入する。その結果を \(x=X\) として、\lean|refined_24_inner_witness|と\lean|refined_24_outer_witness|の証明へ渡す。
+
+\paragraph{尺度1での指標和の下界}\hypertarget{proof:triangle-scale-one-credit}{}
+切断値 \(X\ge0\) 以下のすべての素数が \(q\) と互いに素で、剰余類が \(H\) に属すると仮定する。\(A\) を \(H\) 上で自明な指標群、\(\chi^\ast\) を \(\chi\in A\) を誘導する原始指標とする。\lean|MellinKernel.principal_sum_level_one_of_no_divisor| により、切断和では法 \(q\) の主指標を法1の主指標に置き換えられる。\hyperlink{proof:primitive-character-average}{原始指標付きの全和との比較}を尺度1に適用すると、\(\sum_{\chi\in A}\operatorname{Re}S_{\chi^\ast}(1)\) は \(JS_{24}(1;X)\) 以上になる。ここで \(S_{\chi^\ast}\) は対応する原始指標付きの全算術和である。
+
+この和から主指標一項 \(S_{24}(1)\) を除く。逆指標の算術和の実部は元の算術和の実部に等しいため、\lean|MellinKernel.scaleOne_pair_lower| を幅24に適用すると
+\[
+ 2JS_{24}(1;X)-2S_{24}(1)
+ \le\sum_{\chi\in A,\ \chi\ne1}
+   \operatorname{Re}\bigl(S_{\chi^\ast}(1)+S_{(\chi^\ast)^{-1}}(1)\bigr)
+\]
+となる。これが\hyperlink{proof:refined-width24-subgroup-comparison}{部分群比較}の左辺に現れる \(2JS_{24}(1;X)\) と右辺に残る \(2S_{24}(1)\) の由来である。
+
+\paragraph{幅24の法1の全和の上界}\hypertarget{proof:refined-width24-principal-upper}{}
+\(S_\alpha(x)\) を法1での幅 \(\alpha\)、尺度 \(x>0\) の全算術和とする。\lean|refined_24_profile_cover| は対数座標 \(t=\log(m/x)\) で
+\[
+ (48-|t|)_+\le (36-|t-12|)_++(36-|t+12|)_+
+\]
+を示す。\(|t|\ge12\) では中心を \(t\) と同符号の側に置いた一方の三角形だけで左辺を覆い、\(|t|\le12\) では右辺が48になる。非負の重み \(\Lambda(m)/\sqrt m\) を掛け、絶対収束する和を取ると、\lean|refined_24_principal_le_shifted| により \(S_{24}(x)\le S_{18}(xe^{12})+S_{18}(xe^{-12})\) となる。
+
+RH の下で\hyperlink{proof:refined-width18-principal-upper}{幅18の法1の上界} \lean|triangular18_level_one_arithmetic_upper_of_rh| は \(S_{18}(y)\le 3\cdot10^8\sqrt y+1.3\cdot10^6 y^{1/4}\) を与える。二つの尺度を代入すると、係数にそれぞれ \(e^6+e^{-6}\) と \(e^3+e^{-3}\) が掛かる。Mathlib の \lean|Real.exp_one_lt_d9| から \(e\le68/25\) とし、負の指数の項は1以下とすれば、それぞれ410と22で抑えられる。これを \lean|refined_24_principal_upper| の \(1.3\cdot10^{11}\sqrt x+5\cdot10^8x^{1/4}\) に丸め、\hyperlink{proof:refined-width24-subgroup-comparison}{部分群の共通比較}に使う。
+
+\paragraph{幅24の Gamma 項の比較}\hypertarget{proof:refined-width24-gamma-budget}{}
+尺度 \(x\) と \(x^{-1}\) での指標 \(\chi\) と \(\chi^{-1}\) の Gamma 積分を組にする。\lean|refined_24_central_gamma_norm| は\hyperlink{proof:refined-width24-gamma-central}{中心線上の評価}から、正規化前の各積分のノルムを \(46464\) 以下とする。\lean|refined_24_gamma_norm_le| は \(1/(2\pi)<1/6\) を使って正規化した各項を \(8000\) 以下に抑える。実部はノルム以下なので、\lean|refined_24_gamma_pair_le| により一組の実部は \(16000\) 以下になる。
+
+\lean|refined_24_credited_conductor| は、非主指標 \(J-1\) 個についてこの上界を足す。\hyperlink{proof:refined-width24-gamma-scale-one}{尺度1の Gamma 項から得る控除} \(54(J-1)\) を合わせると、Gamma 項の上界は \(15946(J-1)\) となる。この定数を\hyperlink{proof:refined-width24-subgroup-comparison}{部分群の共通比較}に戻すときは \(16000(J-1)\) に緩める。
+
+\paragraph{尺度1における Gamma 項の符号}\hypertarget{proof:refined-width24-gamma-scale-one}{}
+尺度1の正規化した Gamma 積分を \(G_\chi(1)\) と書く。\lean|MellinKernel.gammaIntegral_eq_central| は明示公式で使う実部 \(9/16\) の直線から虚軸へ積分を移す。虚軸上の核は非負で、\hyperlink{proof:triangle-window-kernel-mass}{核の質量の式}により正規化した積分は \(2\cdot24=48\) である。
+
+偶指標では \(b=1/4\)、奇指標では \(b=3/4\) とする。\lean|refined_24_gamma_re_le_neg27| は Gamma 因子の対数微分の実部を、定数 \((-\log\pi+\psi_\Gamma(b))/2\) と高さによる増分 \((\operatorname{Re}\psi_\Gamma(b+it/2)-\psi_\Gamma(b))/2\) に分ける。\hyperlink{proof:digamma-euler-series}{Euler 級数}から実軸上の \(\psi_\Gamma\) は正の引数で単調増加なので、\(b\le1\) では \(\psi_\Gamma(b)\le\psi_\Gamma(1)=-\gamma\) である。\(\log\pi\ge1\) と Mathlib の \lean|Real.one_half_lt_eulerMascheroniConstant| を使うと定数は \(-3/4\) 以下になる。\hyperlink{proof:triangle-digamma-increment}{高さによる増分の評価}で、正規化積分を9以下に抑える。従って \(\operatorname{Re}G_\chi(1)\le48(-3/4)+9=-27\) となる。
+
+\lean|refined_24_mass_signed_formula| は\hyperref[proof:completed-mellin-contour]{明示公式}を尺度1で指標 \(\chi\) と逆指標に適用し、GRH の下で零点上の核の値が非負であることを使う。法 \(q\) の原始非主指標について、零点の絶対質量と二つの尺度1の算術和の実部の合計は \(48\log q+\operatorname{Re}(G_\chi(1)+G_{\chi^{-1}}(1))\) に等しい。\lean|refined_24_mass_signed_GRH| は右辺から54を控除し、この評価を\hyperlink{proof:refined-width24-gamma-budget}{幅24の Gamma 項の比較}に渡す。
+
+\paragraph{尺度1の零点質量を他の尺度に移す比較}\hypertarget{proof:refined-width24-oscillating-zeros}{}
+\(S_\chi(x)\) を幅24の原始指標付き全算術和、\(Z_\chi(x)\) を対応する零点和と書く。\(x>0\) で零点 \(\rho\) ごとに掛かる位相 \(x^{i\operatorname{Im}\rho}\) の絶対値は1であり、\lean|MellinKernel.norm_oscillatingZeroTerm| により尺度1と同じ絶対質量を使える。絶対収束した和に三角不等式を適用し、\hyperlink{proof:refined-width24-gamma-scale-one}{尺度1での符号付き上界}を代入すると、\lean|refined_24_osc_zero_lower| は
+\[
+ \operatorname{Re}Z_\chi(x)\ge
+ -48\log q+\operatorname{Re}\bigl(S_\chi(1)+S_{\chi^{-1}}(1)\bigr)+54
+\]
+を与える。ここで \(q\) は原始指標 \(\chi\) の法である。
+
+部分群の比較では、各非主指標に対応する原始指標についてこの下界を足し、二尺度の明示公式に現れる逆尺度 \(x^{-1}\) の算術和も処理する。\lean|refined_24_inverse_sum_lower| は\hyperlink{proof:primitive-character-average}{原始指標の全平均の非負性}から主指標一項を除く。逆指標の算術和は複素共役なので、残る和の実部は法1の全和 \( -S_{24}(x^{-1})\) 以上になる。この二つの下界により、尺度1の算術和と控除54を残したまま\hyperlink{proof:refined-width24-subgroup-comparison}{部分群の共通比較}に移れる。
+
+\paragraph{高さによるディガンマ関数の増分}\hypertarget{proof:triangle-digamma-increment}{}
+\(b\ge1/4\) とし、\(r=b+n\) とおく。\hyperlink{proof:digamma-euler-series}{Euler 級数}を \(b+it/2\) と \(b\) で引き、実部を取ると、第 \(n\) 項は \((t/2)^2/(r(r^2+(t/2)^2))\) となる。これに \(|K_\triangle(it)|/2\) を掛けた項を \(F_n(t)\) と書く。\hyperlink{proof:triangle-window-kernel-mass}{虚軸上の核の式}から \(t^2|K_\triangle(it)|=4\sin^2(\alpha t)\le4\) なので、
+\[
+ 0\le F_n(t)=\frac{1}{2r}\frac{t^2|K_\triangle(it)|}{(2r)^2+t^2}
+ \le \frac{2}{r((2r)^2+t^2)}.
+\]
+最後の有理関数を全直線で積分すると \(\pi/r^2\) を得る。\lean|triangular_digamma_correction_integral_le_series| はこの可和な上界を使い、Mathlib の \lean|MeasureTheory.integral_tsum_of_summable_integral_norm| で和と積分を交換する。正規化した積分は \(\tfrac12\sum_{n\ge0}(b+n)^{-2}\) 以下である。最初の項は16以下で、残りは第~\ref{proof:digamma-log-error}節の逆二乗和の評価により2以下となる。従って \lean|Analysis.triangular_digamma_correction_integral_le_nine| の上界 \(9\) が得られ、\hyperlink{proof:refined-width24-gamma-scale-one}{尺度1での Gamma 項の符号}の評価に使える。
+
+\paragraph{中心線での核の減衰}\hypertarget{proof:refined-width24-central-decay}{}
+\hyperlink{proof:triangle-window-kernel-mass}{虚軸上の sinc 表示}に \(\alpha=24\) を代入する。Mathlib の \lean|Real.abs_sinc_le_one| から \(|K_\triangle(it)|\le2304\) である。また \(t\ne0\) では \(t^2|K_\triangle(it)|=4\sin^2(24t)\le4\) であり、\(t=0\) でも不等式は成り立つ。後者を \(24^2\) 倍して前者に加えると、\lean|refined_24_central_decay| の上界
+\[
+ |K_\triangle(it)|\le\frac{4608}{1+(24t)^2}
+\]
+を得る。分母に \(24t\) を残すことで、\hyperlink{proof:refined-width24-gamma-central}{中心線上の積分}の変数変換から \(1/24\) が得られる。
+
+\paragraph{中心線での Gamma 因子}\hypertarget{proof:triangle-gamma-central-log}{}
+\(s=1/2+it\) とする。偶奇に応じて \(a=0,1\) を選ぶと、Gamma 因子の対数微分は \(-\tfrac12\log\pi+\tfrac12\psi_\Gamma((s+a)/2)\) となる。ここで \(\psi_\Gamma=\Gamma'/\Gamma\) はディガンマ関数である。\(z=(s+a)/2\) の実部は \(1/4\) または \(3/4\) なので、\hyperlink{proof:digamma-linear-positive}{ディガンマ関数の線形上界}を \(\delta=1/4\) で適用する。\(|z|\le3/4+|t|/2\)、\(\log\pi\le3\)、\(\pi<4\) を代入して、\lean|gammaLogDeriv_central_linear| は対数微分の絶対値を \(10+|t|\) 以下とする。従って \(|t|\le1\) では上界 \(11\) を使える。
+
+\(|t|\ge1\) では \lean|norm_digamma_central_strip_le_log| が \(z=(s+a)/2\) を漸化式で \(z+2\) に移す。二つの逆数項は \(|\operatorname{Im}z|\ge1/2\) より合わせて4以下である。移した点での対数近似の誤差を第~\ref{proof:digamma-log-error}節の評価で8、偏角の絶対値を \(\pi\) で抑え、\(|z+2|\le7/2+|t|/2\le4+|t|\) を使う。\(\log\pi\le3\)、\(\pi<4\) を加えると、\lean|triangular_gamma_central_log_bound| の上界 \(11+\tfrac12\log(4+|t|)\) が両方の範囲で成り立つ。この上界を\hyperlink{proof:refined-width24-gamma-central}{幅24の Gamma 積分}に渡す。
+
+\paragraph{中心線上の Gamma 積分}\hypertarget{proof:refined-width24-gamma-central}{}中心線では \(x>0\) に対して \(|x^{it}|=1\) なので、積分の絶対値を取ると尺度が消える。\hyperlink{proof:refined-width24-central-decay}{三角核の減衰}と\hyperlink{proof:triangle-gamma-central-log}{Gamma 因子の対数上界}を掛け合わせ、\(|t|\le|24t|\) を使うと、被積分関数のノルムは
+\[
+ 11\cdot4608\frac{\log(4+|24t|)+1}{1+(24t)^2}
+\]
+以下である。Mathlib の \lean|MeasureTheory.norm_integral_le_of_norm_le| で積分し、\(v=24t\) と置く。第~\ref{proof:log-inverse-square-integral}節の積分上界 \(22\) により、\(11\cdot4608\cdot22/24=46464\) を得る。この値を\hyperlink{proof:refined-width24-gamma-budget}{逆尺度の二項を足す比較}に使う。
+
+\paragraph{非主指標の導手の対数和}\hypertarget{proof:subgroup-conductor-log-sum}{}
+\(A\) を \(H\) 上で自明な指標群、\(J\) を \(H\) の指数とする。各 \(\chi\in A\) の導手 \(f_\chi\) は Mathlib の \lean|DirichletCharacter.conductor_dvd_level| により \(q\) を割る。\(1\le f_\chi\le q\) なので \(\log f_\chi\le\log q\) である。\lean|NumberTheory.card_subgroupAnnihilator| の \(|A|=J\) から、主指標を除いた個数は \(J-1\) となる。従って \lean|subgroupConductorLogSum_le| は
+\[
+ \sum_{\chi\in A,\ \chi\ne1}\log f_\chi\le(J-1)\log q
+\]
+を与える。この評価を\hyperlink{proof:refined-width24-subgroup-comparison}{幅24の部分群比較}と\hyperlink{proof:quarter-high-abel}{四分の一評価の大指数の場合}で使う。
+
+\paragraph{原始指標へ移したときの和の符号}\hypertarget{proof:primitive-character-average}{}
+\lean|primitive_difference_sum_re_nonneg| は、元の法 \(q\) と互いに素な整数では元の指標と原始指標が一致することを使う。非単元では元の指標は0である。Mangoldt重みが非零になるのは素数冪 \(p^k\) のときだけなので、残る比較は原始指標の \(p^k\) での値の和に帰着する。
+
+\lean|NumberTheory.sum_primitive_prime_pow_re_nonneg| は、導手が \(p\) と互いに素な指標だけを残す。他の原始指標では \lean|DirichletCharacter.apply_eq_zero_iff| により値が0になる。残った指標は部分群をなし、その原始指標の \(p^k\) での評価は\hyperlink{proof:primitive-evaluation-multiplicative}{導手から \(p\) を除いた法での評価}により群準同型になる。従って指標の直交性により、和は評価が自明なら部分群の位数、そうでなければ0になる。核の重みも非負なので、指標の置き換えによる差の実部は各整数で非負である。\lean|sum_tsum_re_le_primitive| は可算和と有限指標和の交換によりこの符号を全和に移す。この結果を\hyperlink{proof:refined-width24-subgroup-comparison}{幅24の部分群比較}に使う。
+
+\paragraph{導手が \(p\) と互いに素な指標の評価}\hypertarget{proof:primitive-evaluation-multiplicative}{}
+\(q'=q/p^{v_p(q)}\) とする。\lean|NumberTheory.range_changeLevel_ordCompl| は、法 \(q'\) の指標を法 \(q\) に引き戻して得られる指標が、導手と \(p\) が互いに素な指標全体に一致すると示す。一方向では \lean|DirichletCharacter.conductor_changeLevel| により導手が変わらず、逆方向では導手が \(q'\) を割るので原始指標をまず法 \(q'\) に引き戻せる。\lean|DirichletCharacter.changeLevel_trans| で、これを法 \(q\) まで引き戻した指標が出発点に一致することを確認する。
+
+法 \(q'\) では \(p\) が単元なので、\lean|DirichletCharacter.primitiveCharacter_apply_of_isCoprime| で原始指標と引き戻した指標の \(p\) での値が一致する。\lean|NumberTheory.primitive_prime_value_mul| は二つの指標をこの法で掛け合わせ、Mathlibの \lean|MulChar.mul_apply| から評価が乗法を保つことを得る。\(p^k\) での評価も \(p\) での値の \(k\) 乗なので乗法を保つ。この事実を\hyperlink{proof:primitive-character-average}{原始指標の値の和の非負性}に使う。

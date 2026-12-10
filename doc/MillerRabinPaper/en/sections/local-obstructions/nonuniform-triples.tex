@@ -1,0 +1,85 @@
+\subsection{Nonexceptional squarefree triples}
+\label{ux975eux4f8bux5916ux306eux5e73ux65b9ux81eaux7531ux4e09ux7d20ux6570ux7a4d}
+\label{proof:main-3}
+
+Failure of a Korselt divisibility or a mismatch in 2-adic valuations
+provides a small divisor modulus. This yields the quarter-square
+bound for nonexceptional squarefree triples.
+
+Let \(n=rpq\) be a product of distinct odd primes. We treat triples
+that fail a Korselt divisibility and triples that satisfy all the
+divisibilities but have unequal valuations. In
+\lean|exists_prime_reject_quarter_nonuniform_three|, the absence of the
+first obstruction gives all the Korselt divisibilities. The absence
+of a strict valuation inequality in either ordering of each pair
+forces equality. Squarefreeness and the three factors would then
+make the triple uniform, contradicting the hypothesis. The obstruction
+is passed to \lean|exists_prime_reject_quarter_local_factor|.\cite{R4,R10}
+
+\subsubsection{Failure of a Korselt divisibility}
+\label{proof:nonkorselt-local-kernel}\label{korselt-ux6761ux4ef6ux304cux7834ux308cux308bux5834ux5408}
+
+Suppose \(r-1\nmid n-1\) for a prime factor \(r\).
+In the cyclic group \((\mathbb Z/r\mathbb Z)^\times\),
+\[
+F_r(n)=\ker\bigl(u\mapsto u^{n-1}\bigr)
+\]
+is a proper subgroup. If the kernel were the whole group,
+\lean|Monoid.exponent_dvd_of_forall_pow_eq_one| would imply that its
+exponent, the least common multiple of all element orders, divides
+\(n-1\). Mathlib's \lean|IsCyclic.exponent_eq_card| and
+\lean|ZMod.card_units_eq_totient| identify the exponent with
+\(\varphi(r)=r-1\), a contradiction. This is
+\lean|local_prime_powerKernel_ne_top_of_not_dvd|.
+The lemma \lean|strongMR_local_primeKernel| specializes the
+\hyperlink{proof:local-fermat-reduction}{power-kernel reduction at an arbitrary divisor}
+to a prime modulus. Apply the
+\hyperlink{proof:local-log-square}{local logarithmic-square estimate}
+at modulus \(r\). The
+\hyperlink{proof:quarter-local-power-index}{local modulus calculation}
+also finds the index of the power kernel. The prime \(r=3\)
+would contradict the failure of divisibility since \(n-1\) is even.
+Hence \(r\ge5\).
+
+\subsubsection{Unequal 2-adic valuations}
+\label{proof:nonuniform-two-adic}\label{ux9032ux4ed8ux5024ux304cux7570ux306aux308bux5834ux5408}
+
+Suppose two prime factors \(r,s\) satisfy \(v_2(s-1)<v_2(r-1)\).
+For a passing base \(a\), the synchronization of local orders in
+Section~\ref{proof:local-order-sync} gives
+\[
+v_2\bigl(\operatorname{ord}_r(a)\bigr)
+=v_2\bigl(\operatorname{ord}_s(a)\bigr)
+\le v_2(s-1)<v_2(r-1).
+\]
+In the cyclic group \((\mathbb Z/r\mathbb Z)^\times\), an element
+is a square exactly when the 2-adic valuation of its order is
+less than \(v_2(r-1)\). Thus all passing bases map into the square
+subgroup. If \(g\) is a generator, \(g^k\) is a square exactly when
+\(k\) is even, equivalently \((g^k)^{(r-1)/2}=1\). The power kernel
+has index two. Its properness is
+\lean|local_half_powerKernel_ne_top|, and membership of passing
+bases is \lean|strongPass_mem_local_half_kernel_of_twoAdic_lt|.
+Since \(s\) is odd, \(v_2(s-1)\ge1\) so the factor \(r\) with
+larger valuation cannot be three. Again \(r\ge5\). This argument works
+without squarefreeness or the Korselt conditions.\cite{R4}
+
+\subsubsection{Choosing between a single factor and the complementary pair}
+\label{proof:marked-factor-choice}
+\label{ux5358ux4e00ux7d20ux56e0ux5b50ux3068ux88dcux5b8cux7a4dux306eux9078ux629e}
+
+Suppose Section~\ref{proof:nonkorselt-local-kernel} or
+\ref{proof:nonuniform-two-adic} gives a proper subgroup at a single
+factor \(r\). Since \(n=rpq\),
+\[
+\min\{r,pq\}\le\sqrt n.
+\]
+Use modulus \(r\) if \(r\le\sqrt n\). Otherwise localize at the pair
+\(p,q\) as in Section~\ref{proof:main-1}. If the complementary product
+has a factor three, base three is a witness and
+\(3<\log^2(pq)\le L^2/4\). Each analytic local-radius theorem thus
+receives a modulus with \(\log m\le L/2\). The local logarithmic-square
+estimate gives \(q_{\mathrm{MR}}(n)\le L^2/4\). This conclusion
+for triples holds without assuming \(L\ge8\).
+Appendix~\ref{app:additional-coefficients} gives finite-interval
+improvements using the same local groups.

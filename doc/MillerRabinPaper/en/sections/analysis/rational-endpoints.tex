@@ -1,0 +1,85 @@
+\subsubsection{Endpoint certificates for logarithms and negative rational powers}
+\label{proof:rational-analytic-endpoints}
+
+The kernel estimates use rational intervals for real logarithms and
+negative rational powers. Lean computes the rational comparisons and
+uses the following soundness theorems to obtain real inequalities.
+
+\paragraph{Logarithms}\hypertarget{proof:rational-log-certificate}{}
+Let \(N>0\) and \(x=1-N/2^j\) with \(|x|<1\). Write
+\(\log N=j\log2+\log(1-x)\). Mathlib's
+\lean|Real.abs_log_sub_add_sum_range_le| gives
+\[
+\left|\log N-j\log2+\sum_{k=1}^{m}\frac{x^k}{k}\right|
+\le\frac{|x|^{m+1}}{1-|x|}.
+\]
+The theorem \lean|Analysis.rationalLogBounds_sound| uses
+\lean|Real.log_two_gt_d9| and \lean|Real.log_two_lt_d9| to enclose
+\(\log2\) between \(6931471803/10^{10}\) and \(6931471808/10^{10}\).
+The lower endpoint uses the lower value and subtracts the remainder
+bound, and the upper endpoint uses the higher value and adds the
+remainder bound. The theorem
+\lean|Analysis.rationalLogIntervalCheck_sound| verifies rationally
+that the computed endpoints lie in the prescribed interval and
+deduces that the real logarithm does as well.
+
+\paragraph{Negative rational powers}\hypertarget{proof:rational-power-certificate}{}
+For \(b>0\) and \(p,d\in\mathbb N\) with \(d>0\), the theorem
+\lean|Analysis.negRationalPower_mul_pow| uses
+\lean|Real.rpow_mul_natCast| to get \((b^{-p/d})^d b^p=1\).
+The \(d\)-th power is strictly increasing on nonnegative numbers
+and \(b^p>0\). Thus for candidate bounds \(\ell,h\ge0\),
+\[
+\ell^d b^p\le1\le h^d b^p
+\quad\Longrightarrow\quad \ell\le b^{-p/d}\le h.
+\]
+The theorem \lean|rationalPowerIntervalCheck_sound| transfers the
+two rational comparisons with integer powers to this inequality.
+
+Both certificates enter the
+\hyperlink{proof:kernel570-common-primes632}{Euler deduction for the triangular kernel},
+the \hyperlink{proof:kernel644-euler-certificate}{conductor term and tail through \(L=644\)},
+the \hyperlink{proof:kernel656-conductor-box}{conductor term through \(L=656\)},
+and the \hyperlink{proof:bridge663-conductor-transfer}{conductor term through \(L=663\)}.
+
+\paragraph{Finite sums supported on prime powers}
+\hypertarget{proof:center-prime-power-rows}{}
+The lemma \lean|center50000_weight_rows| transfers a finite sum with
+weights vanishing away from prime powers to a sum over certified
+rows. The exponent-one part is identified with all primes through
+\(50000\) by \lean|centerPrimes50000_Ioc|, and the part with exponents
+at least two is identified with composite prime powers through
+\(50000\) by \lean|higher_payload_finset|. The lemma
+\lean|higher_payload_sum| uses Mathlib's \lean|Nat.Prime.pow_inj|
+to recover the prime and positive exponent from the power, so
+that the image sum has no duplication. The two lists are disjoint,
+and the permutation \lean|centerRows50000_index_perm| shows that
+the row sum in certificate order equals the original sum.
+The lemma \lean|centerRowsBelow_sum| restricts both sides to
+\(m\le B\le50000\) for any smaller cutoff.
+
+Each row records a prime \(p\), exponent \(e\), and logarithm interval
+\([\ell,h]\). Alongside its primality check,
+\lean|eulerCenterRowCheck| uses the row's binary scale and a 32-term
+\hyperlink{proof:rational-log-certificate}{logarithm certificate}
+to verify \(\ell\le\log p\le h\).
+The theorem \lean|centerRows50000_check| joins independently
+checked blocks, and \lean|centerRowsBelow_check| preserves the
+row checks after restricting the cutoff. For the
+\hyperlink{proof:kernel570-reflected-finite-moments}{reflected Euler moments},
+we reuse the logarithm lower bounds and the prime-power indices, and
+separately certify the negative-power lower bounds needed there.
+
+\paragraph{A lower bound for \(\psi\) at cutoff 2701}
+\hypertarget{proof:psi2701-certified-prefix}{}
+The theorem \lean|quarter_psi2701_rows_lower| adds the rational
+logarithm lower bounds over all prime-power rows through \(2701\),
+checking that the sum is at least \(2702944613/10^6\) by
+\lean|decide +kernel|. Since \(\Lambda(p^e)=\log p\),
+\lean|checked_rows_mangoldt_lower| compares each row lower bound with
+its Mangoldt term. The
+\hyperlink{proof:center-prime-power-rows}{finite prime-power sum identity}
+and \(\psi(2701)=\sum_{1\le m\le2701}\Lambda(m)\) give
+\(\psi(2701)\ge2702.944613\) in \lean|quarter_psi2701_lower|.
+This bound is unconditional and controls the lower-end correction in
+the \hyperlink{proof:quarter-moment-tail}{reflected moment tail of the refined six-pole kernel}.

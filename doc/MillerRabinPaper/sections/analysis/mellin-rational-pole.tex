@@ -1,0 +1,68 @@
+\subsubsection{有理極核のMellin変換}\label{proof:rational-pole-common}
+
+有理極核の正規化、逆変換の重み、打切り位置を共通の式で示す。この式を、一様 Korselt 三素数積の証明で使う四つの主核に適用する。
+
+
+極の位置を \(-\alpha\)、指数シフトを \(\beta\) とする。Lean のパラメータ \((a,c)\) との対応は \(\alpha=(2a)^{-1}\)、\(\beta=2c\) である。正整数 \(m\) に対し、\(\alpha>0\) として核と重みを
+\[
+K(s)=\frac{\alpha^{2m-1}e^{\beta s}}{(s+\alpha)^{2m}},\qquad
+\Phi(u)=
+\begin{cases}
+\dfrac{[\alpha(\beta-\log u)]^{2m-1}}{(2m-1)!}
+ e^{-\alpha(\beta-\log u)},&0<u\le e^\beta,\\
+0,&\text{その他}
+\end{cases}
+\]
+とする。\(v=\beta-\log u\) と置換すると、\(\Re s>-\alpha\) では
+\[
+\int_0^\infty \Phi(u)u^{s-1}\,du
+=\frac{\alpha^{2m-1}e^{\beta s}}{(2m-1)!}
+ \int_0^\infty v^{2m-1}e^{-(s+\alpha)v}\,dv
+=K(s).
+\]
+最後の積分はGamma積分の整数次数の場合である。Lean では \lean|inverseMellin_rationalPole_log| が平行移動と対数冪の逆変換を使い、\lean|inverseMellin_rationalPole| がこの区分表示を得る。\lean|rationalPole_transform| はそれを明示公式の核に接続する。
+
+以下では \(m=3\) を用いる。\(\Phi\ge0\) であり、\(\Phi(e^\beta)=0\) なので、\(W_X(t)=\Phi(t/X)/\sqrt t\) は \(Xe^\beta\) で消える。この重みを\hyperlink{proof:bridge663-principal}{主指標側の部分積分}と\hyperlink{proof:bridge663-characters}{三指標側の素数冪回収}に使う。四つの主核は以下のパラメータで区別する。
+
+\begin{center}
+\begin{tabular}{lll}
+核の証明 & \(\alpha\) & \(\beta\) \\
+\hline
+第~\ref{proof:quarter-early}節 & \(27/25\) & \(21/8\) \\
+第~\ref{proof:kernel570}節 & \(51/50\) & \(14/5\) \\
+第~\ref{proof:kernel644}節 & \(107/100\) & \(2687/1000\) \\
+第~\ref{proof:kernel656}節 & \(11/10\) & \(21/8\)
+\end{tabular}
+\end{center}
+
+
+
+\paragraph{逆変換の証明}\hypertarget{proof:rational-pole-inversion}{}
+Lean の証明は、まず \(0<u\le1\) で \((-log u)^j\)、\(u>1\) で0となる対数冪の重み \(g_j(u)\) を扱う。\(u=e^{-v}\) で置換すると、その Mellin 変換は \(\Re s>0\) で \(j!/s^{j+1}\) となる。\(j\ge1\) なら \(u=1\) でも重みは連続であり、\(\sigma>0\) の垂直線上では変換が \(|\sigma+it|^{-j-1}\) で減衰するため可積分である。\lean|mellinInv_logPowerWeight| はこれらを Mathlib の \lean|mellinInv_mellin_eq| に渡す。階乗を割ると \lean|inverseMellin_reciprocal_power| を得る。
+
+次に \(j=2m-1\) と置く。\lean|inverseMellin_shifted_power| は、指数因子 \(e^{\beta s}\) によって引数を \(u e^{-\beta}\) に移し、極の平行移動 \(s\mapsto s+\alpha\) によって積分線を \(\sigma+\alpha>0\) へ移す。従って逆変換は
+\[
+\frac{(u e^{-\beta})^\alpha}{(2m-1)!}\,
+g_{2m-1}(u e^{-\beta})
+\]
+となる。正規化 \(\alpha^{2m-1}\) を掛ければ、上で定義した \(\Phi\) に一致する。これが \lean|rationalPole_transform| を通じ、以下の\hyperlink{proof:rational-pole-mass}{打切り積分}と、各主核の重みの評価に用いられる。
+
+\paragraph{打切り積分と主指標側の係数}\hypertarget{proof:rational-pole-mass}{}
+\(m=3\) とし、\(\lambda=\alpha+1/2\)、\(I_1=\int_0^1\Phi(u)u^{-1/2}\,du\) とおく。全積分は前述の Mellin 恒等式に \(s=1/2\) を代入した \(K(1/2)=\alpha^5e^{\beta/2}/\lambda^6\) である。打切り積分では \(v=\beta-\log u\) の下端が \(\beta\) となる。従って \(\beta\ge0\) なら
+\[
+I_1
+=\frac{\alpha^5e^{\beta/2}}{5!}\int_{\beta}^\infty v^5 e^{-\lambda v}\,dv
+=\frac{\alpha^5 e^{-\alpha\beta}}{\lambda^6}
+  \sum_{j=0}^{5}\frac{(\lambda\beta)^j}{j!}.
+\]
+最後の等号は部分積分による漸化式から従う。上端の指数減衰で境界項が消え、下端で生じる項を次数0まで足す。Lean では \lean|rationalPole_cutoff_moment| と \lean|rationalPole_half_value| に対応する。
+
+主係数は \(\Delta=4I_1-K(1/2)\) である。物理変数で \(X=r^2\)、\(U=Xe^\beta\) とすると、
+\[
+4\int_1^X W_X(t)\,dt-\int_1^U W_X(t)\,dt
+=r\Delta-3r\int_0^{1/X}\frac{\Phi(u)}{\sqrt u}\,du .
+\]
+下端補正の係数は、二つの積分が同じ下端1をもつため \(4-1=3\) である。\lean|quarter_integral_difference_656| では、欠損積分の非負性を使い、係数4で引いた弱い下界を採用する。\hyperlink{proof:bridge663-principal}{最終区間の主指標側の評価}では、その欠損を別の補題で抑える。
+
+各核の係数評価では、この有限式の指数関数を有理数で挟む。\lean|quarter_principal_delta_570|、\lean|quarter_principal_delta_644|、\lean|quarter_principal_delta_656| の下界はそれぞれ \(0.717289\)、\(0.71798235\)、\(0.71780481\) である。これらの証明では指数関数の正項級数と、残りを抑える \lean|exp_le_taylor_add_two_next| を使う。
+

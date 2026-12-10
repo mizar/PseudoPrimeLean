@@ -1,0 +1,204 @@
+\Needspace{6\baselineskip}
+\subsection{Proofs for the finite intervals}
+
+\subsubsection{Three rational intervals}\label{ux4e09ux3064ux306eux6709ux7406ux533aux9593}\label{proof:main-7}
+
+For the passage from each anchor to a rejecting prime base for the original modulus, see the \hyperlink{proof:even-gap-transfer}{transfer from an even character to a witness}.
+\begin{equation}
+\alpha=\frac{559}{1250},\qquad
+\frac12-\alpha=\frac{33}{625},\qquad
+\frac15-\alpha^2=\frac{19}{1562500}>0.
+\end{equation}
+Use the following three certified anchors. \cite{R6}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+Interval \([a,u]\) for \(L\) & \(b\) & \(d\) & \(\alpha a-b\) & \(d-(33/625)u\)\\
+\midrule
+\([18,60]\) & 8 & \(324969/100000\) & \(31/625\) & \(8169/100000\)\\
+\([60,80]\) & 16 & \(85669/20000\) & \(1354/125\) & \(1189/20000\)\\
+\([80,99]\) & 32 & \(65379/12500\) & \(472/125\) & \(39/12500\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+All margins are positive. For \(a\le L\le u\),
+\begin{equation}
+b\le\alpha a\le\alpha L,
+\end{equation}
+and
+\begin{equation}
+\frac L2-d
+\le\frac L2-\frac{33}{625}u
+\le\frac L2-\frac{33}{625}L
+=\alpha L.
+\end{equation}
+Hence
+\begin{equation}
+\label{eq:one-fifth-anchor-bound}
+\max\left\{b,\frac L2-d\right\}^2
+\le\alpha^2L^2
+<\frac15L^2.
+\end{equation}
+In each row \(b>0\) and \(\alpha L>0\), so the comparison of the maximum with \(\alpha L\) can be squared. At \(s=L/2\), \(E_{\mathrm{even}}(s)\) is bounded above by the candidate in that row, and the common local envelope is at most \(E_{\mathrm{even}}(s)\). Thus \eqref{eq:one-fifth-anchor-bound} applies to the local witnesses of Sections~\ref{proof:main-8} and~\ref{proof:main-9} using any row that contains \(L\). The closed intervals cover \([18,99]\), including the switch points 60 and 80. This stage requires only the three rational comparisons in the table.
+
+\subsubsection{\texorpdfstring{Application to \(\Omega(n)\ge4\)}{Application to Omega(n) at least four}}\label{omegange4-ux3078ux306eux9069ux7528}\label{proof:main-8}
+
+Take the two smallest prime factors \(p,q\), counted with multiplicity. Then
+\begin{equation}
+\log(pq)\le\frac{2L}{\Omega(n)}\le\frac L2.
+\end{equation}
+The theorem \lean|exists_prime_reject_pair_local| in \texttt{PrimePairLocalEnvelope.lean} gives, also for \(p=q\),
+\begin{equation}
+\label{eq:four-factor-local-witness}
+q_{\mathrm{MR}}(n)
+\le E_{\mathrm{loc}}(L/2).
+\end{equation}
+Apply \eqref{eq:local-envelope-bound} and \eqref{eq:one-fifth-anchor-bound}. \cite{R9}
+
+When \(p\) or \(q\) is 3, the same theorem handles base 3 directly as a witness. For \(L\ge18\), \(3<L^2/5\).
+
+\textbf{Repeated prime factors.} For \(p=q\), use the group modulo \(p^2\). Every passing MR base satisfies \(u^{n-1}=1\). The element \(1+p\) has order \(p\), and \(p\nmid n-1\), so the kernel is a proper subgroup. Thus the same local theorem applies to a repeated prime factor.
+
+\subsubsection{Application to nonexceptional squarefree products of three primes}\label{ux975eux4f8bux5916ux306eux5e73ux65b9ux81eaux7531ux4e09ux7d20ux6570ux7a4dux3078ux306eux9069ux7528}\label{proof:main-9}
+
+Let \(n=rpq\) be a product of distinct odd primes and assume that it is outside the uniform Korselt case. One of the following constructions gives a proper subgroup modulo a single factor \(r\).
+\begin{itemize}
+\item If \(r-1\nmid n-1\), use the kernel \(H=\ker(u\mapsto u^{n-1})\) in Section~\ref{proof:nonkorselt-local-kernel}.
+\item If a different prime factor \(s\) satisfies \(v_2(r-1)>v_2(s-1)\), use the subgroup of squares modulo \(r\) in Section~\ref{proof:nonuniform-two-adic}.
+\end{itemize}
+For the first case see \lean|exists_prime_reject_nonKorselt_local|. For the second, the properness and containment of the local subgroup are in \texttt{MixedTwoAdicLogBounds.lean} and the lemmas cited there. \cite{R10,R4}
+
+Since
+\begin{equation}
+\log r\le\frac L2
+\quad\text{or}\quad
+\log(pq)=L-\log r<\frac L2,
+\end{equation}
+apply the local envelope theorem to the modulus \(r\) in the first case and to \(pq\) in the second. This gives \eqref{eq:four-factor-local-witness} again, and the claim follows from \eqref{eq:one-fifth-anchor-bound}.
+
+The proof feeds the construction of the local subgroup \(H\) into the stronger analytic theorem, which gives the new bound in place of the earlier conclusion \(q_{\mathrm{MR}}\le\log^2 r\).
+
+
+\subsubsection{General local theorem for the coefficient \texorpdfstring{\(4/25\)}{4/25}}\label{ux4fc2ux6570-425-ux306eux305fux3081ux306eux4e00ux822cux5c40ux6240ux5b9aux7406}\label{proof:main-5}
+
+We now prove Theorem D. Suppose \(b,d,s\) satisfy
+\begin{equation}
+b\ge8,\qquad d<h_{\mathrm{end}}(b),\qquad \log m\le s,
+\end{equation}
+and a proper subgroup \(H\) modulo \(m\mid n\) contains the images of all passing MR bases. The public theorem \lean|exists_prime_reject_of_local_shift| gives
+\begin{equation}
+\label{eq:local-shift-witness}
+q_{\mathrm{MR}}(n)\le\max\{b,s-d\}^2.
+\end{equation}
+The function \(h_{\mathrm{end}}\) is the correction function of Section~\ref{proof:interval-local}. The theorem accepts any real \(b\) satisfying the hypotheses. The shift in the theorem name refers to replacing the log modulus upper bound \(s\) by \(s-d\). \cite{R7}
+
+For real \(t\) and \(y\ge8\), define the comparison gap
+\[
+\mathcal D(t,y)=D_{\mathrm{loc}}(y,\log y)
+\bigl(y+h_{\mathrm{end}}(y)-t\bigr).
+\]
+\hypertarget{proof:endpoint-gap-affine}{}The theorem \lean|fullEvenExactGap_eq_denominator_correction| identifies this with the public \lean|fullEndpointEvenExactComparisonGap| at scale \(2096/1831\) and \(z=\log y\). At \(t=y\), dividing the gap by \(D_{\mathrm{loc}}(y,\log y)\) gives \(h_{\mathrm{end}}(y)\). Its coefficient in \(t\) is \(-D_{\mathrm{loc}}(y,\log y)\), so changing \(t\) from \(y\) adds \(D_{\mathrm{loc}}(y,\log y)(y-t)\) to the gap, giving the displayed formula. Since \(D_{\mathrm{loc}}(y,\log y)>0\), the condition \(\mathcal D(t,y)>0\) is equivalent to \(y+h_{\mathrm{end}}(y)>t\). The gap comes from upper and lower estimates for two weighted Mangoldt sums under the hypothesis that the character is \(1\) at all small primes. Under that hypothesis the \hyperlink{proof:even-gap-log-pi}{gap after using a rational lower bound for \(\log\pi\)} is also nonpositive. Thus \(\mathcal D(\log m,y)>0\) forces a prime witness. \cite{R15}
+
+\hypertarget{proof:endpoint-correction-increasing}{}The correction \(h_{\mathrm{end}}\) is strictly increasing on \([8,\infty)\). In \lean|fullEndpointEvenGapCorrection_deriv_pos| the derivative denominator is \(y\) times the square of a positive denominator, so it suffices to check the sign of the numerator. For \(z=\log y\), \lean|log_sq_le_self_of_eight_le| gives \(y-z^2\ge0\). The theorem \lean|fullEvenCorrectionDerivNumerator_pos| splits the numerator into a nonnegative multiple of \(y-z^2\), nonnegative multiples of \(z^2\) and \(z\), and a positive remainder. Thus the derivative is positive, and Mathlib's \lean|strictMonoOn_of_deriv_pos| applies.
+
+By \hyperlink{proof:endpoint-correction-increasing}{monotonicity of the correction}, putting \(y=\max\{b,s-d\}\) and \(t\le s\) gives \(y\ge b\ge8\) and
+\[
+y+h_{\mathrm{end}}(y)-t
+\ge(s-d)+h_{\mathrm{end}}(b)-s
+=h_{\mathrm{end}}(b)-d>0.
+\]
+The theorem \lean|even_gap_pos_of_shift| combines this with the \hyperlink{proof:endpoint-gap-affine}{gap factorization} and positivity of the denominator to give \(\mathcal D(t,y)>0\). This enters the \hyperlink{proof:even-gap-transfer}{witness transfer for even characters}. \cite{R7,R15}
+
+\paragraph{From an even character to a witness for the original modulus}
+\hypertarget{proof:even-gap-transfer}{}
+For odd \(n>1\), the decomposition \(n-1=2^s d\) has \(s\ge1\) and \(d\) odd. Base \(n-1\) represents \(-1\bmod n\), and its \(d\)-th power is \(-1\), so it passes at the \(j=0\) branch of the strong test. The theorem \lean|neg_one_mem_of_local_pass| uses Mathlib's \lean|ZMod.natCast_eq_zero_iff| and \(m\mid n\) to show that the image modulo \(m\) is also \(-1\), then uses \lean|Units.ext| to identify it with its unit representative in \(H\). Thus \(-1\in H\). As in \hyperlink{proof:lls-subgroup-exit}{character separation on a quotient group}, pull back a nontrivial character of \((\mathbb Z/m\mathbb Z)^\times/H\). The pullback is \(1\) on \(H\), hence \(\chi(-1)=1\) and the character is even.
+
+\hypertarget{proof:even-gap-conductor-transfer}{}The theorem \lean|exists_prime_ne_one_of_pos_evenExactGap| replaces this nonprincipal even \(\chi\) by its primitive character \(\chi^*\) of conductor \(f\). By Mathlib's \lean|DirichletCharacter.eq_one_iff_conductor_eq_one|, a character of conductor 1 is principal, so \(f\ge2\). The theorem \lean|primitiveCharacter_ne_one| uses \lean|DirichletCharacter.changeLevel_primitiveCharacter| to recover \(\chi\) at level \(m\) and thereby prove that \(\chi^*\) is nonprincipal as well. The theorem \lean|reciprocalGap_primitiveCharacter_even| passes coprimality of \(-1\) and \(m\) to \lean|DirichletCharacter.primitiveCharacter_apply_of_isCoprime| to give \(\chi^*(-1)=\chi(-1)=1\).
+
+By \lean|DirichletCharacter.conductor_dvd_level| we have \(f\le m\). The theorem \lean|fullEvenExactGap_antitone_level| uses the same factorization as the \hyperlink{proof:even-gap-log-pi}{monotonicity in \(\log\pi\)} to get slope \(-(y-1)((y+1)^2+2y\log y)\) in the log modulus \(t\). Hence \(\mathcal D(\log f,y)\ge\mathcal D(\log m,y)>0\). The theorem \lean|exists_prime_not_one_of_pos_evenExactGap| takes this positivity and the primitive, nonprincipal and even conditions and produces a prime \(p\le y^2\) with \(\chi^*(p)\ne1\). By \lean|primitiveCharacter_apply_one_of_apply_one|, if \(\chi(p)=1\), then \lean|MulChar.apply_ne_zero_iff| gives that \(p\) represents a unit modulo \(m\), and there \(\chi^*(p)=\chi(p)=1\). Contraposition shows \(\chi(p)\ne1\). The theorem \lean|exists_prime_outside_of_even_gap| excludes a unit representative \(u\in H\) for \(p\bmod m\), since such a representative would give \(\chi(p)=\chi(u)=1\). The theorem \lean|exists_prime_reject_of_local_even_gap| uses that passing modulo \(n\) would force such a representative to conclude that \(p\) rejects the original input. Appendix~\ref{proof:even-correction} gives the explicit gap and its positive denominator, and its \hyperlink{proof:even-exact-gap-elimination}{comparison of two weighted sums} explains the elimination of the zero terms. \cite{R15}
+
+The theorem \lean|exists_prime_reject_of_local_shift| combines this transfer with positivity of the gap to obtain the \(4/25\) estimate of \hyperref[thm:D]{Theorem D}. The finite-anchor version \lean|exists_prime_reject_of_local_anchor| extracts \(b\ge8\) and \(d<h_{\mathrm{end}}(b)\) from the rational certificates in Appendix~\ref{proof:even-anchors} and uses the same transfer theorem. That route gives the \(1/5\) estimate of \hyperref[thm:E]{Theorem E}.
+
+
+\subsubsection{Two estimates for the correction function}\label{ux88dcux6b63ux95a2ux6570ux306eux4e8cux3064ux306eux8a55ux4fa1}
+
+\textbf{Lemma 4.1.} The following inequalities hold.
+\begin{equation}
+\label{eq:endpoint-shift-derivative}
+h_{\mathrm{end}}'(y)<\frac14\qquad(y\ge8),
+\end{equation}
+\begin{equation}
+\label{eq:endpoint-shift-value}
+h_{\mathrm{end}}\!\left(\frac{88}{5}\right)
+\ge\frac{44000001}{10000000}
+>\frac{22}{5}.
+\end{equation}
+
+\begin{proof}
+In the public derivative formula, substitute \(u=y-8\) and \(v=\log y-2\). The difference required for \eqref{eq:endpoint-shift-derivative} is a polynomial whose 25 coefficients are all positive. Since \(u\ge0\), \(v>0\) and the constant term is positive, so is the difference. Appendix~\ref{ux5c0eux95a2ux6570ux4e0aux754cux306eux6b63ux4fc2ux6570ux6052ux7b49ux5f0f} gives the identity and its full coefficients.
+
+For \eqref{eq:endpoint-shift-value}, enclose the logarithm of \(88/5\) by rational endpoints with binary scale 4 and a 16-term Taylor series, then verify the hypotheses of the public theorem \lean|localCorrectionCheck_sound|. Appendix~\ref{ux7aefux70b9-885-ux306eux6709ux7406ux6570ux8a3cux660eux66f8} lists both endpoints and the positive cross-product check. The proof uses rational arithmetic. \cite{R17,R18}
+\end{proof}
+
+It follows that
+\begin{equation}
+g(y)=h_{\mathrm{end}}(y)-\frac y4
+\end{equation}
+is strictly decreasing on \([8,\infty)\). For \(8\le y\le88/5\),
+\begin{equation}
+h_{\mathrm{end}}(y)-\frac y4
+=g(y)\ge g(88/5)
+\ge\frac1{10000000}>0.
+\end{equation}
+
+\subsubsection{Transfer across an interval to witnesses by factorization type}\label{ux533aux9593ux5168ux4f53ux3068ux578bux5225ux306eux8a3cux4ebaux3078ux306eux8ee2ux9001}\label{proof:main-6}
+
+Consider the inputs of Theorem D, namely \(\Omega(n)\ge4\) or a squarefree product of three primes outside the uniform Korselt case. Let \(0<\alpha\le2/5\) and \(U\ge8/\alpha\), and suppose \(h_{\mathrm{end}}(\alpha U)>(1/2-\alpha)U\). Then
+\begin{equation}
+\label{eq:four-twenty-fifths-witness}
+ 8/\alpha\le L\le U
+ \quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le\alpha^2L^2.
+\end{equation}
+
+Indeed, put \(\beta=1/(2\alpha)-1\ge1/4\). By \eqref{eq:endpoint-shift-derivative}, \(h_{\mathrm{end}}(y)-\beta y\) decreases for \(y\ge8\). Since \(8\le\alpha L\le\alpha U\), the expression \(h_{\mathrm{end}}(\alpha L)-(1/2-\alpha)L\) is at least its positive value at the upper endpoint. Substitute
+\begin{equation}
+\label{eq:interval-shift-parameters}
+ b=\alpha L,\qquad d=(1/2-\alpha)L,\qquad s=L/2
+\end{equation}
+in \eqref{eq:local-shift-witness}. When the local modulus satisfies \(\log m\le L/2\), the conclusion follows from \(b\ge8\), \(d<h_{\mathrm{end}}(b)\) and \(s-d=b\). In the branch with base 3 as a direct witness, use \(3\le b^2\).
+
+Taking \(\alpha=2/5\) and \(U=44\) gives Theorem D from \eqref{eq:endpoint-shift-value}. The same argument gives the following three corollaries on paper.
+\[
+\begin{array}{c|c|c|c}
+ \alpha^2 & L\text{ interval} & y=\alpha U & h_{\mathrm{end}}(y)\text{ lower bound}\\ \hline
+ 4/25 &[20,221/5]&442/25&44200001/10^7\\
+ 9/64 &[64/3,30]&45/4&37500001/10^7\\
+ 81/625 &[200/9,24]&216/25&33600001/10^7
+\end{array}
+\]
+At each endpoint use binary scale 4 and 16 Taylor terms to obtain logarithm bounds \(z_-,z_+\). Evaluate the numerator of the correction at \(z_-\) and its denominator at \(z_+\), then verify the lower bound by clearing the positive denominator in a rational inequality. Each bound exceeds the required value \((1/2-\alpha)U\) by \(10^{-7}\). The three additional rows are paper corollaries checked by rational arithmetic. No corresponding new Lean declarations were checked.
+
+Sections~\ref{proof:main-8} and~\ref{proof:main-9} supply the arithmetic constructions of the moduli and subgroups. Feed the subgroups from the selection step directly into \eqref{eq:local-shift-witness}, which gives a bound in place of the final \lean|localFullEnvelope| estimate in those sections. \cite{R9,R10,R4}
+
+\begin{longtable}{@{}p{.20\linewidth}p{.31\linewidth}p{.40\linewidth}@{}}
+\toprule
+Input type & Choice giving \(\log m\le L/2\) & Proper local subgroup\\
+\midrule
+\endhead
+\(\Omega(n)\ge4\) &
+Modulus at most the product \(pq\) of the two smallest prime factors &
+Power kernel modulo \(p^2\) for repetition, power kernel for a non-Korselt factor,
+half-power kernel for unequal valuations, or sign subgroup modulo \(pq\)\\
+Squarefree product of three primes, non-Korselt &
+Smaller of the obstructed factor \(r\) and complementary product \(pq\) &
+\(\ker(u\mapsto u^{n-1})\) modulo \(r\), or the local subgroup for the prime pair\\
+Nonuniform Korselt triple &
+Smaller of a factor \(r\) with greater \(v_2(r-1)\) and complementary product \(pq\) &
+\(\ker(u\mapsto u^{(r-1)/2})\) modulo \(r\), or the local subgroup for the prime pair\\
+\bottomrule
+\end{longtable}
+
+If one of the two prime factors is 3, the direct branch takes prime base 3 as the witness. For \(L\ge20\), \(3<(4/25)L^2\). This covers the final branch of Theorem D.
+
+The argument uses the existing GRH hypotheses and zero data and requires a short rational calculation at one endpoint per interval. The Lean implementation consists of the positive-coefficient proof of \eqref{eq:endpoint-shift-derivative}, the existing checker for \eqref{eq:endpoint-shift-value}, substitution of \eqref{eq:interval-shift-parameters}, and the transfer from the constructed local subgroup.
+

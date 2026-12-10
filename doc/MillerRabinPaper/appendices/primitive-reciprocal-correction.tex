@@ -1,0 +1,54 @@
+\section{原始化に伴う逆数加重和の有限補正}\label{app:primitive-reciprocal-correction}
+
+法 \(q\) の指標 \(\chi\) を誘導する導手 \(f=\operatorname{cond}(\chi)\) の原始指標を \(\chi^*\) とする。\(\chi\) が小さい素数 \(p\nmid q\) で1となることから、\(\chi^*\) が、同じ小さい素数の範囲に属するすべての \(p\nmid f\) で1となるとは言えない。\(p\mid q\) かつ \(p\nmid f\) の寄与が残る。\(x>0\) に対して逆数加重和と有限補正を
+
+\[
+U_\chi(x)=\sum_{1\le r\le x}\frac{\Lambda(r)\chi(r)}r\left(1-\frac r x\right),
+\]
+
+\[
+\Delta_\chi(x)=
+\sum_{\substack{1\le r\le x\\(r,q/f)>1}}
+\frac{\Lambda(r)\Re\chi^*(r)}r\left(1-\frac r x\right)
+\]
+
+と定義する。ここで \((r,q/f)\) は最大公約数である。\(\Lambda(r)\) は素数冪以外で0となるので、補正に非零の寄与をもち得るのは \(p\mid q\), \(p\nmid f\) を満たす素数の冪である。\(f\) と共通因子を持つ \(r\) では \(\chi^*(r)=0\) となる。この補正は一般に符号を持ち、正確な関係は
+
+\begin{equation}
+\label{eq:lls-primitive-correction}
+\Re U_{\chi^*}(x)
+=
+\Re U_\chi(x)+\Delta_\chi(x)
+\end{equation}
+
+である。商 \(q/f\) と互いに素な添字では両指標が一致し、それ以外では法 \(q\) の指標が消える。有限和をこの二つに分けると式~\eqref{eq:lls-primitive-correction}を得る。\cite{L6}
+
+\(x\ge2\) とし、\(p\mid q/f\)、\(p\nmid f\) を満たす素数 \(p\le x\) を取る。\(\Lambda(p^k)=\log p\) と指標の乗法性から、補正への \(p\) の寄与は
+\[
+\log p\sum_{k=1}^K(r^k-c)\Re(z^k)
+\]
+である。ここで \(r=1/p\)、\(c=1/x\)、\(z=\chi^*(p)\)、\(p^K\le x<p^{K+1}\) とした。\(|z|=1\) かつ \(r^{K+1}\le c\le r^K\) なので、Fejér の平方和 \(F_j(z)=|1+z+\cdots+z^j|^2\) を用いた次の恒等式の右辺は非負である。
+\begin{equation}
+\label{eq:primitive-correction-fejer}
+1-c+2\sum_{k=1}^K(r^k-c)\Re(z^k)
+=\sum_{j=0}^{K-1}r^j(1-r)^2F_j(z)
+ +(c-r^{K+1})F_{K-1}(z)+(r^K-c)F_K(z).
+\end{equation}
+\(|z|=1\) では \(F_j(z)=j+1+2\sum_{k=1}^j(j+1-k)\Re(z^k)\) である。二階差分を係数に取れば、各 \(\Re(z^k)\) の係数は望遠鏡和で元の値に戻る。Leanの \lean|fejer_general_identity| は端点の項も含めてこの恒等式を示す。幾何重み \(r^j-c\) の二階差分 \(r^j(1-r)^2\) を代入し、末尾をまとめると式~\eqref{eq:primitive-correction-fejer}になる。\cite{L14}Leanの \texttt{re\_\allowbreak{}sum\_\allowbreak{}reciprocalWeight\_\allowbreak{}ge\_\allowbreak{}neg\_\allowbreak{}half} はこの分解を使って、素数 \(p\) の寄与を \(-\frac12(1-1/x)\log p\) で下から抑える。\(p\mid f\) では寄与が0なので、同じ下界が成り立つ。\cite{L6}
+
+式~\eqref{eq:primitive-correction-fejer}から得た下界を足し、相異なる素因子の積が \(q/f\) を割ることを使うと、\(\Delta_\chi(x)\ge-\frac12(1-1/x)\log(q/f)\) を得る。最後に \(\log f+\log(q/f)=\log q\) を用いると、
+\begin{equation}
+\label{eq:primitive-correction-absorption}
+\frac12\left(1-\frac1x\right)\log f-\Delta_\chi(x)
+\le\frac12\left(1-\frac1x\right)\log q
+\end{equation}
+となる。Leanの \texttt{primitive\allowbreak{}Reciprocal\allowbreak{}Conductor\allowbreak{}Absorption} がこの不等式を与える。
+
+\paragraph{零点質量の上界への適用}\hypertarget{proof:lls-part1-reciprocal-absorption}{}
+定理1.1の公開証明では \(x\) を \lean|llsTheorem11S1RadiusRoot| が与える値の二乗に取り、非主指標に小さい素数証人が存在しないと仮定する。\lean|part1ReciprocalLevelChange_of_riemann| はゼータ側の逆数加重和の下界を使い、\(\Re U_{\chi^*}(x)\ge A(q)+\Delta_\chi(x)\) を与える。\(A(q)\) は Lean の \lean|llsAuxiliaryTerm| である。\(a_x=(1-1/x)/2\) と書くと、原始指標の明示公式の右辺に現れる部分は
+\[
+a_x\log(f/\pi)-\Re U_{\chi^*}(x)-\tfrac14
+\le a_x\log(f/\pi)-A(q)-\Delta_\chi(x)-\tfrac14
+\le a_x\log(q/\pi)-A(q)-\tfrac14 .
+\]
+最後の不等号で式~\eqref{eq:primitive-correction-absorption}を使う。\lean|part1ZeroMassFullLevelRaw_of_GRH| はこの順に二つの評価を適用し、法 \(q\) による零点質量の上界を得る。LLS原文の式の扱いは付録~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2}を参照。\cite{L6,L3}

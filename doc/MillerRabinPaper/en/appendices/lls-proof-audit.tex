@@ -1,0 +1,207 @@
+\section{Intermediate estimates in the LLS proof: failures, repairs and scope}\label{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2}
+
+\subsection{Earlier correction, issues in v3 and proof coverage}\label{ux65e7ux7248ux8a02ux6b63v3-ux306eux4feeux6b63ux70b9ux672aux8a3cux660eux7bc4ux56f2ux3092ux5206ux3051ux308b}
+
+All LLS numbering in this section refers to arXiv:1309.3595v3. The authors' announcement concerning Lemma 6.1 in an earlier version is part of the publication history. The issues below in the intermediate estimates in Lemmas 5.1 and 6.1, the kernel conditions and the small-index argument for Theorem 1.3 come from comparing the v3 text with the project's public documentation and source. \cite{B3,B3P,L1}
+
+The table gives the hypotheses under which the intermediate estimates fail and the conclusions retained by the repairs.
+
+\begin{longtable}{@{}p{.22\linewidth}p{.33\linewidth}p{.37\linewidth}@{}}
+\toprule
+Location & Issue & Conclusion and treatment here\\
+\midrule
+\endhead
+Earlier Lemma 6.1 & The authors announced an error and its effect on Theorems 1.2 and 1.3. & Use v3 and its constants.\\
+Proof of Lemma 5.1 in v3 & The claimed nonnegativity after replacing the finite even-power tail by an infinite series can fail at \(x=p\). & Split \(p^2\le x\) from \(p\le x<p^2\). The lemma still holds.\\
+Proof of Lemma 6.1 in v3 & A bound on the left residual integral uniform in modulus and character omits a logarithmic conductor factor. & Carry the conductor dependence into the final error. The lemma still holds.\\
+v3, Section 3.1 just after (3.3) & Replacing the character in the reciprocal sum by its primitive inducing character omits the finite correction for the modulus and conductor difference. & Retain the signed correction and absorb it together with the conductor term into the modulus bound.\\
+v3, start of Section 6 and Section 6.2 & Strict positivity at all positive arguments conflicts with a triangular inverse transform vanishing off its support. & Use a kernel class with explicit nonnegativity, nonvanishing and integrability conditions.\\
+v3, Theorem 1.3 and Section 6.2 & The simplified denominator is negative for \(4\le h\le27\), so division cannot give the asserted upper bound. & The direct route covers \(h\ge28\). Another route covers \(7\le h\le27\). General \(h=4,5,6\) are outside the project's published proofs.\\
+\bottomrule
+\end{longtable}
+
+The public source contains \lean|lls_lemma51_proof|, \lean|lls_lemma61_proof| and \lean|lls_proposition61_proof|. The declaration \lean|lls_theorem13| defines the full-range proposition. The published proof is \lean|lls_theorem13_of_index_ge_seven_proof|. \cite{L2,L3}
+
+\subsection{Lemma 5.1: an intermediate lower bound can be negative}\label{ux88dcux984c5.1ux4e2dux9593ux4e0bux754cux304cux8ca0ux306bux306aux308bux5177ux4f53ux4f8b}
+
+In comparing the contribution of an odd prime \(p\), the original argument treats the following expression as nonnegative:
+\begin{equation}
+\frac{1}{p\log p}
+-\frac{1}{x\log x}
+-\sum_{j=1}^{\infty}\frac{(2j)^2}{p^{2j}\log(p^{2j})}.
+\end{equation}
+Take \(p=101\) and \(x=p\). The lemma's condition \(x\ge100\) holds, the first two terms cancel, and the remaining expression is strictly negative. The multiplier in the original argument can also be positive, for example for a character with \(\chi(p)=1\), so the resulting nonnegativity claim fails for this case. The actual finite sum contains only the first power, whose weight is zero, so the conclusion of the lemma still holds in this example. \cite{B3P,L1}
+
+Use an infinite even-power tail only when \(p^2\le x\). For \(p\le x<p^2\), use the nonnegativity of the first-power contribution directly. The theorem \lean|prime_odd_head_even_tail_nonneg_of_cutoff| deduces \(p^2\le x\) when the finite even tail is nonempty, and handles just the first power otherwise. These two branches give the original conclusion. \cite{L5}
+
+\subsection{Lemma 6.1: the uniform residual-integral estimate needs conductor dependence}\label{ux88dcux984c6.1ux6b8bux7a4dux5206ux306eux4e00ux69d8ux8a55ux4fa1ux306bux5c0eux624bux4f9dux5b58ux6027ux304cux5fc5ux8981}
+
+The smoothing kernel is a function \(K(s)\) of a complex variable, and \(\int_{(c)}\) integrates upward on the vertical line \(\Re s=c\). Positive real bases use \(u^{-s}=\exp(-s\log u)\) and \(x^s=\exp(s\log x)\). The inverse Mellin transform is
+\[
+\widetilde K(u)=\frac1{2\pi i}\int_{(c)}K(s)u^{-s}\,ds
+=\frac1{2\pi}\int_{\mathbb R}K(c+it)u^{-c-it}\,dt
+\qquad(u>0).
+\]
+The admissible kernels here satisfy the following conditions for some \(\delta>0\). The kernel is holomorphic on an open set containing \(-1/2-\delta<\Re s\le1/2+\delta\), with at most a simple pole at \(s=-1/2\). Away from that point it satisfies \(|K(s)|\le C/(1+|s|^2)\), where \(C\) may depend on the kernel and distance from the possible pole. The inverse transform is absolutely convergent and independent of the line for \(-1/2<c\le1/2+\delta\). It is real-valued, nonnegative for all \(u>0\) and nonzero at some \(u\). These are the conditions in the public definition \lean|MellinKernel|. \cite{L7}
+
+Define the kernel mass by
+\[
+ M_K=\frac1{2\pi}\int_{\mathbb R}|K(it)|\,dt.
+\]
+This integrates the absolute kernel value on the imaginary axis. \cite{L7} In \(O_K\), constants may depend on the fixed kernel, its strip width and the integration line, with uniformity in the modulus, conductor and character. The left residual line \(c_-=-1/2-\delta/2\) lies outside the above inversion range. Moving the line that far left can cross the pole at \(s=-1/2\), so independence of the inversion line need not extend there.
+
+For a primitive nonprincipal character \(\chi\) with conductor \(f\) and parity \(a=(1-\chi(-1))/2\in\{0,1\}\), the completed function of LLS is
+\[
+ \xi_{\mathrm{LLS}}(s,\chi)
+ =\left(\frac f\pi\right)^{s/2}\Gamma\left(\frac{s+a}{2}\right)L(s,\chi),
+\]
+where \(\Gamma\) is Euler's gamma function. On the fixed left line \(c_-=-1/2-\delta/2\), define for \(x>0\)
+\begin{equation}
+\mathcal R_{f,\chi,K}(x)
+=\frac{1}{2\pi i}\int_{(c_-)}
+-\frac{\xi_{\mathrm{LLS}}'}{\xi_{\mathrm{LLS}}}
+ \left(\frac12+s,\chi\right)K(s)x^s\,ds.
+\end{equation}
+The \(O_K(x^{-1/2-\delta/2})\) bound following (6.3) fails when interpreted uniformly in modulus and character. For a fixed character the constant may depend on it. \cite{B3P,L1}
+
+\hypertarget{proof:lls-conductor-normalization}{}Using the \hyperlink{proof:completed-l-normalization}{Mathlib normalization} of the completed function, put
+\begin{equation}
+ F_\chi(s)=\pi^{-(s+a)/2}
+ \Gamma\left(\frac{s+a}{2}\right)L(s,\chi),
+ \qquad a=\frac{1-\chi(-1)}{2}.
+\end{equation}
+Then \(\xi_{\mathrm{LLS}}(s,\chi)=\pi^{a/2}f^{s/2}F_\chi(s)\). By the functional equation the left line gives
+\begin{equation}
+-\frac{\xi_{\mathrm{LLS}}'}{\xi_{\mathrm{LLS}}}
+\left(\frac12+s,\chi\right)
+=\frac12\log f+
+\frac{F_{\overline\chi}'}{F_{\overline\chi}}\left(\frac12-s\right).
+\end{equation}
+The second term lies on a fixed line with real part above 1 and is uniformly bounded by the Euler series and the gamma factor. The first term retains \(\tfrac12\log f\).
+
+For example, take \(K(s)=\Gamma(s+1)\), \(\delta=1/4\) and \(c_-=-5/8\). The kernel is holomorphic in the required strip, with inverse Mellin transform \(\widetilde K(u)=ue^{-u}>0\). Shift the integration line without crossing a kernel pole to get
+\begin{equation}
+\mathcal R_{f,\chi,K}(x)=
+\frac{\log f}{2x}e^{-1/x}+O_K(x^{-5/8}).
+\end{equation}
+Choose primitive nonprincipal characters at odd prime moduli \(q=f\to\infty\) and put \(x=(\log q)^2\). Then
+\begin{equation}
+\sqrt x\,\mathcal R_{q,\chi,K}(x)
+=\frac12e^{-1/x}+O_K(x^{-1/8})\longrightarrow\frac12.
+\end{equation}
+Therefore the whole residual integral cannot be \(O_K(x^{-5/8})\) uniformly in \(q\). This calculation tests the analytic intermediate estimate, independently of the number-theoretic hypothesis that all small primes lie in a subgroup. The cited documentation records that this explicit counterexample calculation has not been formalized in Lean. \cite{L1}
+
+The repaired bound on a fixed left line is
+\begin{equation}
+\mathcal R_{f,\chi,K}(x)
+=O_K\bigl((1+\log f)x^{c_-}\bigr)
+=O_K\left(\frac{\log q}{\sqrt x}\right).
+\end{equation}
+The second bound uses \(2\le f\le q\) and \(x\ge1\). For \(x\ge2\) it is absorbed into the lemma's final error \(O_K(1+\log q\log x/\sqrt x)\). The public source theorems \lean|exists_leftCompleted_log_rpow| and \lean|exists_leftCompleted_log_sqrt| prove the corresponding estimates with conductor dependence for Mathlib's completed function. The constant term is retained when converting back to the LLS normalization. \cite{L4}
+
+
+
+\subsection{Theorem 1.3: positivity before division and the index ranges recovered}\label{ux5b9aux74061.3ux9664ux7b97ux524dux306eux6b63ux5024ux6027ux3068ux56deux5fa9ux3067ux304dux308bux6307ux6570ux7bc4ux56f2}
+
+Let \(G_q=(\mathbb Z/q\mathbb Z)^\times\), \(H<G_q\), and \(h=[G_q:H]\) be the subgroup index. Write \(\widehat{G_q}\) for the group of homomorphisms from \(G_q\) to \(\mathbb C^\times\). The annihilator is
+\[
+ H^\perp=\{\chi\in\widehat{G_q}:\chi(u)=1\text{ for every }u\in H\},
+ \qquad |H^\perp|=h.
+\]
+Writing \(\chi_0\) for the principal character and \(f_\chi=\operatorname{cond}(\chi)\), define the log conductor sum
+\[
+ S_H=\sum_{\chi\in H^\perp\setminus\{\chi_0\}}\log f_\chi.
+\]
+Since \(f_\chi\mid q\) we always have \(S_H\le(h-1)\log q\). A saving in the conductor sum means that an extra arithmetic condition gives \(S_H\le r(h-1)\log q\) for some fixed \(r<1\). \cite{L1,L2} Write the coefficient of Theorem 1.3 as
+\begin{equation}
+C_h(\varepsilon)=
+\left(\frac14+\varepsilon\right)
+\left(1-\frac1h\right)^2
+\left(\frac{\log(2h)}{\log(2h)-4}\right)^2.
+\end{equation}
+For fixed \(h\) and any \(\varepsilon>0\), the claim is that the least prime outside the subgroup is smaller than \(C_h(\varepsilon)(\log q)^2\) for sufficiently large \(q\). The threshold may depend on \(h,\varepsilon\). It is uniform over moduli and subgroups of the same index, with \(h\) fixed. \cite{L2}
+
+Here \(X>0\) is the endpoint to which all primes \(p\le X\) with \(p\nmid q\) are assumed to lie in \(H\). The fixed parameter \(\lambda>0\) controls the smoothing scale. For \(\alpha>0\), the triangular kernel is
+\[
+ K_\alpha(s)=\left(\frac{e^{\alpha s}-e^{-\alpha s}}s\right)^2\quad(s\ne0),
+ \qquad K_\alpha(0)=4\alpha^2,
+\]
+with the value at the origin given by continuity. Its inverse transform and mass are
+\[
+ \widetilde K_\alpha(u)=\max\{0,2\alpha-|\log u|\},
+ \qquad M_{K_\alpha}=2\alpha.
+\]
+With this kernel and \(\lambda=1\), the comparison in Section 6.2 gives
+\begin{equation}
+\label{eq:lls-triangular-kernel}
+D_h(\alpha)\sqrt X
+\le(1+o(1))\,2\alpha(h-1)\log q,\quad
+D_h(\alpha)=h(4\alpha-4+4e^{-\alpha})
+-4(e^{\alpha/2}-e^{-\alpha/2})^2.
+\end{equation}
+After setting \(\alpha=\log(2h)/2\), the simplified lower bound used to obtain the final coefficient is
+\begin{equation}
+ B_h=2h(\log(2h)-4).
+\end{equation}
+Dividing by \(B_h\) to bound \(\sqrt X\) above requires \(B_h>0\), which for integer indices means \(h\ge28\). For \(4\le h\le27\) the lower bound is negative, so using it and then dividing and squaring cannot yield the upper bound. The actual \(D_h(\alpha)\) can still be positive. For example at \(h=4\) it is \(D_4\approx1.56446>0\), while \(B_4\approx-15.36447\). \cite{L13,B3P,L1,L8}
+
+For \(7\le h\le27\) another route works. The inequalities \(21/8<\log(2h)<4\) give
+\begin{equation}
+\label{eq:lls-index-coefficient}
+ C_h(0)>
+ \frac14\left(\frac67\right)^2\left(\frac{21}{11}\right)^2
+ =\frac{81}{121}>\frac{33}{50}.
+\end{equation}
+Adding a sufficiently small error to \(33/50\) in Theorem 1.2 therefore gives the conclusion of Theorem 1.3. The public proof combines this route with the triangular kernel for \(h\ge28\). \cite{L3,L8}
+
+\begin{longtable}{@{}p{.31\linewidth}p{.61\linewidth}@{}}
+\toprule
+Range & Public proof at the fixed revision\\
+\midrule
+\endhead
+\(h\ge28\) & Triangular-kernel proof with positivity of the denominator established\\
+\(7\le h\le27\) & Theorem 1.2 and the coefficient comparison \eqref{eq:lls-index-coefficient}\\
+\(h=4,5,6\), general moduli and subgroups & The general range remains open in the public proofs.\\
+\(h=4,5,6\), families with additional conditions & Partial results for proper powers of odd primes, savings in the conductor sum, and related hypotheses\\
+\bottomrule
+\end{longtable}
+
+For instance, one partial result assumes \(S_H\le(h-1)\log q/2\). Further public results allow \(S_H\le r(h-1)\log q\) for \(r=51/100,5/7,23/25\) at \(h=4,5,6\), respectively. These results apply for sufficiently large moduli, without explicit finite cutoffs, and to the stated families. \cite{L1}
+
+\textbf{Limitation of the common-kernel method.}
+For an admissible kernel \(K\) as in Section~\ref{ux88dcux984c6.1ux6b8bux7a4dux5206ux306eux4e00ux69d8ux8a55ux4fa1ux306bux5c0eux624bux4f9dux5b58ux6027ux304cux5fc5ux8981} and its mass \(M_K\), put
+\begin{equation}
+\label{eq:lls-common-kernel-bound}
+\begin{aligned}
+D_h(K,\lambda)&=
+h\int_0^\lambda \widetilde K(u)\frac{du}{\sqrt u}
+-\Re K(1/2),\\
+c_h(K,\lambda)&=
+\lambda\left(\frac{(h-1)M_K}{D_h(K,\lambda)}\right)^2.
+\end{aligned}
+\end{equation}
+The \(D_h(\alpha)\) of \eqref{eq:lls-triangular-kernel} is \(D_h(K_\alpha,1)\). A common kernel uses the same \(K\) for every nonprincipal character in the annihilator. Bound each explicit-formula zero sum in absolute value with common main term \(M_K\log q\). For any fixed \(\varepsilon>0\) and sufficiently large \(q\), the resulting inequality is
+\[
+ D_h(K,\lambda)\sqrt X
+ \le(1+\varepsilon)\sqrt\lambda\,(h-1)M_K\log q.
+\]
+The threshold may depend on \(K,h,\lambda,\varepsilon\), uniformly over the eligible \(H\) and positive \(X\). If \(D_h(K,\lambda)>0\), division and squaring give \(c_h(K,\lambda)\) as the leading coefficient for \(X/(\log q)^2\). \cite{L2,L3}
+
+The public theorems \lean|ambientMethodCoefficient_ge| and \lean|no_small_index_mellin_certificate| show that for \(4\le h\le6\), \(\lambda>0\) and \(D_h(K,\lambda)>0\),
+\begin{equation}
+ c_h(K,\lambda)\ge\frac{60}{121}>C_h(1/200).
+\end{equation}
+This analytic bound applies to the entire class of admissible kernels. \cite{L9}
+
+The conclusion is about the method of \eqref{eq:lls-common-kernel-bound}. Methods retaining individual conductors, reducing the modulus, or using other comparisons remain possible. Although \(C_4(0)\approx0.16485454<1/4\) is also below the limit of the method in LLS Section 6.1, these restrictions on proof methods leave the actual least prime outside the subgroup undetermined. \cite{L1,L9}
+
+\subsection{Positivity condition for the triangular kernel}\label{ux6838ux6761ux4ef6ux3068ux539fux59cbux5316ux306eux6709ux9650ux88dcux6b63}
+
+At the start of Section 6, LLS requires the inverse Mellin transform to be strictly positive at all positive arguments. For the triangular kernel \(K_\alpha\) in \eqref{eq:lls-triangular-kernel}, the inverse transform is
+\begin{equation}
+ \widetilde K_\alpha(u)=\max(0,\,2\alpha-|\log u|).
+\end{equation}
+It vanishes off its support. The public \lean|MellinKernel| definition above requires a real-valued nonnegative transform that is nonzero at some point, with explicit integrability and independence of the admissible integration line. Nonnegativity suffices when dropping a tail, and nonvanishing is used for strictly positive mass. \cite{L1,L7}
+
+Appendix~\ref{app:primitive-reciprocal-correction} gives the finite correction for inducing characters and describes how it is absorbed into the conductor term. The proof of Theorem 1.1 uses the estimate in the \hyperlink{proof:lls-part1-reciprocal-absorption}{zero-mass upper bound}.
+

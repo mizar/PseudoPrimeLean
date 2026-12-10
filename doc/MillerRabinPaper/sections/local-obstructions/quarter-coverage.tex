@@ -1,0 +1,79 @@
+\subsection{四分の一上界の正確な適用域}\label{ux56dbux5206ux306eux4e00ux4e0aux754cux306eux6b63ux78baux306aux9069ux7528ux57df}\label{proof:main-4}
+
+定理~\ref{thm:F} の四分の一上界は、公開形式化から次のように得られる。
+
+\begin{proof}[証明]
+
+範囲条件を \lean|quarter_witness_to663| に渡すと、上限内の棄却素数底が得られる。その底は最小棄却素数底の上界を与える。\cite{Q663}
+
+\end{proof}
+
+特に \(8\le L\le663\) では、型によらず \(q_{\mathrm{MR}}(n)\le L^2/4\) となる。非例外型では \(L\ge8\) の上端を制限しない。小入力まで一律に述べるときは最大値の2が必要であり、例えば \(n=9\) では最小証人は2だが \(\log^2(9)/4<2\) である。底2・3による小入力の有限分類は \cite{R21} に対応する。
+
+\paragraph{非例外型の四分の一上界}\hypertarget{proof:quarter-nonuniform-dispatch}{}
+\lean|quarter_nonuniform_log8| は \(8\le L\le200\) で \lean|quarter_nonuniform_8_200|、\(200<L\) で \lean|quarter_nonuniform_high| を使う。前者の \lean|quarter_of_factor_cases| は、平方因子 \(p^2\mid n\) があれば \lean|quarter_square_8_200| に渡す。重複度込みで四因子以上なら、第~\ref{proof:main-2}節の四分の一上界を使う。残りは平方自由であり、\lean|Nat.squarefree_iff_prime_squarefree| と \lean|Nat.squarefree_iff_nodup_primeFactorsList| から相異なる素因子数が重複度込みの個数に一致する。合成数なので残る個数は2または3である。二因子積は \lean|quarter_semiprime_8_200|、非例外の三因子積は第~\ref{proof:main-3}節の局所障害の評価に渡す。
+
+高域では \lean|quarter_common_nonuniform| に尺度 \(T=L\) を渡す。\(T\ge300\) ではFermat部分群の指数を \(\lfloor(T/2)^2\rfloor\) と比較する。\(200\le T<300\) では指数を \(33000\) と比較する。いずれも\hyperlink{proof:quarter-small-index}{小さい指数の枝}では局所構造に応じた評価を使い、\hyperlink{proof:quarter-high-index}{大きい指数の枝}では \lean|quarter_high_index_witness| を適用する。後者の範囲では \(\lfloor(T/2)^2\rfloor\le33000\) なので、同じ大指数定理の条件を満たす。\(L\le8\) の場合は\hyperlink{proof:quarter-small-inputs}{小入力の判定}につなぐ。
+
+\paragraph{Fermat部分群の指数が小さい場合}\hypertarget{proof:quarter-small-index}{}
+指数の上界を \(J\) とする。尺度 \(T\ge300\) では \lean|quarter_common_floor_index| が \(J=\lfloor(T/2)^2\rfloor\) を使い、\(200\le T<300\) では \lean|quarter_common_index_le| が \(J=33000\) を使う。どちらも \(n\ge J^3\) なら\hyperlink{proof:quarter-finite-index-structure}{有限指数の構造定理} \lean|localSubgroup_or_uniformKorseltTriple| に帰着する。一様 Korselt 三素数積の可能性は仮定で除かれるので、\(q\mid n\)、\(q\ge2\)、\(q^2\le Jn\) である局所法 \(q\) と、通過底の像を含む真部分群が得られる。
+
+\hyperlink{proof:quarter-local-index-log}{局所法の大きさ}は \(2\log q\le\log J+\log n\) に移す。固定指数の枝では \lean|quarter_common_local_log| と \lean|quarter_common_local| を、可変指数の枝では \lean|quarter_variable_local_log| と \lean|quarter_local_variable| を使い、局所部分群の外にある素数を \(T^2/4\) 以下で得る。\(n<J^3\) なら、\hyperlink{proof:quarter-index-small-input}{既存の上界を使う比較} \lean|quarter_common_small| または \lean|quarter_variable_small_log_sq| により、既存の \(L^2\) 以下の証人が尺度 \(T\) の四分の一上界に収まる。この二経路を\hyperlink{proof:quarter-nonuniform-dispatch}{非例外型の高域分岐}で使う。
+
+\paragraph{有限指数から局所法を選ぶ手順}\hypertarget{proof:quarter-finite-index-structure}{}
+\lean|localSubgroup_or_uniformKorseltTriple| は \(H\le\mathrm{fermatSubgroup}(n)\)、\([(\mathbb Z/n\mathbb Z)^\times:H]\le J\)、\(J^3\le n\) の下で、次の順に局所法 \(m\) を選ぶ。
+\begin{itemize}
+\item \(p-1\nmid n-1\) となる素因子 \(p\) があれば \(m=p\) とし、\((n-1)\) 乗写像の核を取る。\hyperlink{proof:quarter-local-power-index}{局所核の指数評価} \lean|primeFactor_sq_le_powerKernel_index| と \lean|local_powerKernel_index_le_of_le_fermat| により \(p^2\le Jn\) となる。
+\item 平方因子 \(p^2\mid n\) があれば \(m=p^2\) とする。\lean|prime_le_local_square_powerKernel_index| が局所核の指数を \(p\) 以上とし、大域の指数から \(p\le J\) を得る。従って \(m^2=p^4\le J^4\le Jn\) である。
+\item 素因子の \(v_2(p-1)\) がそろわなければ、付値の大きい素因子 \(p\) を取る。第~\ref{proof:nonuniform-two-adic}節の半冪の核に通過底が入り、Korselt整除条件から \(p^2\le n\le Jn\) となる。
+\item 相異なる素因子が四つ以上なら、\lean|exists_prime_pair_modulus_square_le| が \((pq)^2\le n\) の素数対を選ぶ。第~\ref{proof:local-order-sync}節の符号の一致条件を対積 \(m=pq\) に移し、\lean|signSubgroup_pair_ne_top_of_local_half_odd| で真部分群を得る。
+\end{itemize}
+どの枝も通らなければ、平方自由でKorselt整除条件と付値の一致を満たす。\lean|Nat.isCarmichael_iff_korselt| からCarmichael数となり、素因子は三つ以上である。四つ以上の枝は処理済みなので一様 Korselt 三素数積となる。この選択を\hyperlink{proof:quarter-small-index}{小指数分岐}で使う。
+
+\paragraph{冪写像の核の指数と局所法の大きさ}\hypertarget{proof:quarter-local-power-index}{}
+\(n=pm\)、\(m>1\) とする。素数法の単元群は位数 \(p-1\) の巡回群なので、\lean|Subgroup.index_ker| と \lean|IsCyclic.card_powMonoidHom_range| によって、\((n-1)\) 乗写像の核の指数は \(k=(p-1)/\gcd(p-1,n-1)\) である。自然数の恒等式 \(pm-1=(m-1)+m(p-1)\) に Mathlib の \lean|Nat.gcd_add_mul_right_right| を適用すると、\lean|NumberTheory.gcd_predecessor_product| により分母を \(g=\gcd(p-1,m-1)\) と書ける。\(kg=p-1\) かつ \(g\mid m-1\) なので、\(p-1\mid k(m-1)\) である。\(k\ge1\)、\(m>1\) から右辺は正であり、\(p-1\le k(m-1)\) を得る。従って \(p\le km\)、すなわち \(p^2\le kn\) となる。
+
+\lean|local_divisor_powerKernel_index_le_of_le_fermat| は、約数法への単元群の還元が全射であり、大域部分群 \(H\) が局所核の逆像に含まれることを使う。このため局所核の指数は \([(\mathbb Z/n\mathbb Z)^\times:H]\le J\) 以下で、素数法では \(k\le J\) を得る。平方因子 \(p^2\mid n\) の場合、\(p\nmid n-1\) なので \lean|card_unitPowerImage_prime_pow_of_not_dvd| によって、局所核の指数は \(p\cdot(p-1)/\gcd(p-1,n-1)\) となり、少なくとも \(p\) である。これらを\hyperlink{proof:quarter-finite-index-structure}{局所法の選択}の最初の二枝に使う。
+
+\paragraph{既存の対数二乗上界を使う場合}\hypertarget{proof:quarter-index-small-input}{}
+\(n<J^3\) の枝では \lean|exists_prime_millerRabin_witness_le_log_sq| の素数証人を使う。固定指数 \(J=33000\) では、\lean|log_small_index_le| の有理上界を三倍すると \(L\le32\) が従う。尺度 \(T\ge68\) なら \(32\le T/2\) なので、\lean|quarter_common_small| により \(p\le L^2\le T^2/4\) となる。
+
+可変指数の場合は \(r=T/2\ge150\)、\(J\le r^2\) なので \(n\le r^6\)、従って \(L\le6\log r\) である。\lean|quarter_variable_small_log_sq| は、\(\log150\le51/10\) の有理認証と \lean|Analysis.log_le_mul_of_anchor| を使い、\(\log r\le(17/500)r\) を得る。この評価は、点150での対数の接線上界を原点を通る直線で抑えるものである。よって \(0\le L\le(51/250)r\le r\) となり、既存の証人が \(r^2\) 以下に入る。この比較を\hyperlink{proof:quarter-small-index}{小指数分岐}に用いる。
+
+\paragraph{局所法の対数と偶指標の補正}\hypertarget{proof:quarter-local-index-log}{}
+\(r=T/2\) とする。可変指数の枝では \(J\le r^2\) なので、\lean|quarter_variable_local_log| が \(\log q\le(\log J+L)/2\le r+\log r\) を得る。\lean|quarter_local_variable| は \(r\ge150\) で\hyperlink{proof:quarter-even-log-correction}{対数を上回る補正} \lean|log_lt_even_correction| を使い、\(\log r\) を偶指標の補正量で吸収する。\lean|even_gap_pos_of_shift| に渡す半径は \(\max\{r,r+\log r-\log r\}=r\) となる。この正の差を \lean|exists_prime_reject_of_local_even_gap| に渡し、局所法の真部分群の外に出る \(p\le r^2\) を得る。
+
+固定指数の枝では \(\log33000\le 2\cdot65379/12500\) の有理認証から \(\log q\le r+65379/12500\) を得る。\lean|log_small_index_le| は尺度 \(j=16\)、展開のパラメータ32でこの対数上界を認証する。一方、\lean|quarter_common_local| は\hyperref[proof:even-anchors]{有限アンカー表}の \((32,65379/12500,5)\) を \lean|exists_prime_reject_of_local_anchor| に渡す。ここで \(r=T/2\ge32\) なので、局所法の対数上界から補正 \(65379/12500\) を引いた後の半径は \(\max\{32,r+65379/12500-65379/12500\}=r\) である。従ってこの枝でも証人は \(r^2\) 以下に収まる。二つの対数評価は、\hyperlink{proof:quarter-small-index}{有限指数から得た局所法}に適用する。
+
+\paragraph{偶指標の補正が対数を上回る理由}\hypertarget{proof:quarter-even-log-correction}{}
+第~\ref{proof:interval-local}節の補正 \(h_{\mathrm{end}}(y)\) を、\lean|endpointCorrection_eq| により \(z=\log y\) を代入した有理式 \(N(y,z)/D(y,z)\) と書く。\hyperlink{proof:rational-log-certificate}{\lean|rationalLogIntervalCheck_sound|} は \(\log150\ge5\) を認証し、\lean|Real.log_le_log| により \(y\ge150\) で \(z\ge5\) となる。この範囲で分母は正である。
+
+\lean|quarter_correction_num_pos| は、差 \(N-zD\) を次の四項に展開する。
+\[
+\begin{aligned}
+ &y^3(18310000z-56749471)
+   +36620000(2y^2-y-1)z^2\\
+ &\quad +(54790099y^2+16781860y-158894180)z\\
+ &\quad +10777809y^2+2824690y-94877470 .
+\end{aligned}
+\]
+\(y\ge150\)、\(z\ge5\) なら第一項が正で、残る各項も非負である。\lean|log_lt_even_correction| は分母を掛けたこの比較から \(\log y<h_{\mathrm{end}}(y)\) を得る。これを\hyperlink{proof:quarter-local-index-log}{可変指数での局所法の評価}に用いる。
+
+\paragraph{Fermat部分群の指数が大きい場合}\hypertarget{proof:quarter-high-index}{}
+\(r=T/2\ge100\)、\(X=r^2\)、\(a=\log r\) とする。指数が \(\lfloor X\rfloor\) を超え、\(X\) 以下の全素数底が通過すると仮定する。\hyperlink{proof:quarter-high-abel}{三角核から得る上界} \lean|quarter_high_abel_cost|に、\lean|LLS.PaperStatements.scaleOne_psi_lower| の RH 下の下界 \(V(t)=t-(19/30)t^{3/4}-(63/10)t^{1/4}-1839/1000\) を代入する。積分では \([16,X]\) での下界を使い、\lean|quarter_high_elementary_cost| は次の量が \(2aT+31\) 未満だと示す。
+\[
+ 2aX^{-1/2}V(X)+\int_{16}^{X} t^{-3/2}(2a+1-\tfrac12\log t)V(t)\,dt.
+\]
+
+\lean|quarter_joint_integral_eq| は積分を \lean|quarterJointPrimitive| の端点差に直す。この原始関数は \(V(t)\) の四項に対応する、対数の一次式と \(t^{1/2},t^{1/4},t^{-1/4},t^{-1/2}\) の積の和である。\lean|quarter_joint_endpoint_gap| は \(4\le\log r\le\sqrt r/5+2.63\) を使い、同じ量が \(2a(2r)+31\) より大きいことを示す。対数上界は \lean|Analysis.log_le_log_add_sub_div| を \(\sqrt r\) に点10で適用して得る。\(T=2r\) なので上下界は両立せず、\lean|quarter_high_index_witness| により \(X\) 以下の棄却素数底が存在する。この定理を\hyperlink{proof:quarter-nonuniform-dispatch}{非例外型の高域分岐}で使う。
+
+\paragraph{三角核による大指数分岐の上界}\hypertarget{proof:quarter-high-abel}{}
+\(H\) を法 \(n\) のFermat部分群とし、\(h=[(\mathbb Z/n\mathbb Z)^\times:H]\) とする。Lean は \(H\) 上で自明な指標の群 \lean|NumberTheory.subgroupAnnihilator| を取り、その非主指標を誘導する原始指標で解析評価を行う。\lean|quarter_forward_principal_le| と \lean|quarter_scale_one_pair_lower| は、全通過の仮定の下で尺度 \(X\) の有限和と尺度1の和を主指標側から評価する。逆指標の和の実部は \lean|MellinKernel.tsum_summand_inv_re_eq| により元の指標と一致する。これを \lean|quarter_triangular_annihilator_bound| と合わせるのが \lean|quarter_high_principal_comparison| である。
+
+三角核の主指標について、尺度 \(X\) の有限和を \(Q\)、全和を \(S\)、尺度1の全和を \(P\) と書く。\hyperlink{proof:subgroup-conductor-log-sum}{非主指標の導手対数の総和}は \lean|subgroupConductorLogSum_le| により \((h-1)\log n\le(h-1)T\) 以下である。\lean|NumberTheory.card_subgroupAnnihilator| から \(h\ge1\) を得て比較式を \(h\) で割ると
+\[
+ Q+2P\le 2aT+18+\frac{S+2P}{h}
+\]
+となる。\lean|quarter_forward_principal_upper| と \lean|quarter_scale_one_principal_le| は、三角核にAbelの部分和公式と無条件のChebyshev上界を適用して \(S\le12X\)、\(P\le12\sqrt X\) を得る。\lean|quarter_high_index_cost| では \lean|Nat.lt_floor_add_one| と \(h\ge\lfloor X\rfloor+1\) から \(h>X\) とする。従って \(r=\sqrt X\ge100\) なら \((S+2P)/h\le12+24/r<13\) となる。
+
+\lean|quarter_joint_principal_weight| は、\(Q+2P\) を \(m\le X\) での重み \(w(m)=(4a-\log m)m^{-1/2}\) と \(\Lambda(m)\) の積の和に直す。ここで \(\log X=2a\) なので \(w(X)=2aX^{-1/2}\)、\(-w'(t)=t^{-3/2}(2a+1-\tfrac12\log t)\) である。\lean|quarter_joint_principal_abel| はこれをAbelの部分和公式に代入し、\(\psi(X)\) の境界項と \([1,X]\) 上の加重積分を得る。これが\hyperlink{proof:quarter-high-index}{大指数分岐の矛盾}で使う \(2aT+31\) 未満の上界である。

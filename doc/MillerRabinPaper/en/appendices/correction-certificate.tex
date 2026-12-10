@@ -1,0 +1,304 @@
+\section{Theorem D's correction function and exact certificates}
+\label{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}
+
+The correction formula and finite anchors also enter the local bounds
+for nonexceptional inputs in the main results. The finite anchors
+are in Appendix~\ref{proof:even-anchors}.
+
+\subsection{Complete formula for the correction}
+\label{ux88dcux6b63ux95a2ux6570ux306eux5b8cux5168ux306aux5f0f}
+\label{proof:even-correction}
+
+We repeat the formulas of Section~\ref{proof:interval-local} to
+identify the quantities in the certificate. Put \(z=\log y\), with
+
+\begin{equation}
+D_{\mathrm{loc}}(y,z)=(y-1)\bigl((y+1)^2+2yz\bigr),
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+N_{\mathrm{loc}}(y,z)={}&36620000(3y+1)(y-1)z^2\\
+&+(36620000y^3+73100099y^2-1528140y-177204180)z\\
+&-56749471y^3+10777809y^2+2824690y-94877470.
+\end{aligned}
+\end{equation}
+
+The public correction is
+
+\begin{equation}
+\label{eq:local-correction-rational}
+h_{\mathrm{end}}(y)=\frac{N_{\mathrm{loc}}(y,\log y)}{18310000D_{\mathrm{loc}}(y,\log y)}
+\end{equation}
+
+The declaration
+\texttt{endpoint\allowbreak{}Correction\_\allowbreak{}eq}
+gives this identity.\cite{R16}
+For \(y\ge8\) and \(z\ge0\), \(D_{\mathrm{loc}}(y,z)>0\).
+
+\subsection{Positive-coefficient identity for the derivative bound}
+\label{ux5c0eux95a2ux6570ux4e0aux754cux306eux6b63ux4fc2ux6570ux6052ux7b49ux5f0f}
+
+The public theorem
+\texttt{deriv\_\allowbreak{}full\allowbreak{}Endpoint\allowbreak{}Even\allowbreak{}Gap\allowbreak{}Correction}
+gives, for \(y\ge8\),
+
+\begin{equation}
+\label{eq:local-correction-derivative}
+h_{\mathrm{end}}'(y)=\frac{U(y,\log y)}{yD_{\mathrm{loc}}(y,\log y)^2},
+\end{equation}
+
+where
+
+\begin{equation}
+U(y,z)=\bigl(2y^5+4y(y-1)^2z\bigr)(y-z^2)
++Q_2(y)z^2+Q_1(y)z+Q_0(y),
+\end{equation}
+
+\begin{equation}
+Q_2(y)=12y^4-\frac{119089}{5000}y^3
++\frac{4339}{125}y^2-\frac{3339}{250}y,
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+Q_1(y)={}&\frac{38089}{10000}y^5+\frac{21411}{2500}y^4
++\frac{16393}{10000}y^3\\
+&+\frac{100491}{5000}y^2-\frac{3979}{500}y+4,
+\end{aligned}
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+Q_0(y)={}&\frac{85031}{10000}y^5+\frac{4231}{10000}y^4
++\frac{92153}{10000}y^3\\
+&+\frac{62713}{10000}y^2-\frac{2969}{500}y+\frac{4839}{500}.
+\end{aligned}
+\end{equation}
+
+With \(u=y-8\) and \(v=z-2\), the following rational-coefficient
+polynomial identity holds.
+
+\begin{equation}
+\label{eq:local-correction-positive-expansion}
+2500\bigl(yD_{\mathrm{loc}}(y,z)^2-4U(y,z)\bigr)
+=P_3(u)v^3+P_2(u)v^2+P_1(u)v+P_0(u),
+\end{equation}
+
+\begin{equation}
+P_3(u)=40000u^3+880000u^2+6440000u+15680000,
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+P_2(u)={}&30000u^5+1060000u^4+15208178u^3\\
+&+110729152u^2+408549816u+609599936,
+\end{aligned}
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+P_1(u)={}&10000u^6+561911u^5+12170796u^4+133778751u^3\\
+&+797109218u^2+2453254044u+3045402144,
+\end{aligned}
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+P_0(u)={}&2500u^7+145000u^6+3556291u^5+46986121u^4\\
+&+355274905u^3+1501109019u^2+3121413952u+2110300852.
+\end{aligned}
+\end{equation}
+
+For \(y\ge8\) and \(z=\log y\), we have \(u\ge0\) and \(v>0\)
+by \(\log8=3\log2>2\). All 25 coefficients are positive, including
+the constant coefficient of \(P_0\), so the right side of
+\eqref{eq:local-correction-positive-expansion} is positive.
+Since \(yD_{\mathrm{loc}}(y,\log y)^2>0\), this gives
+
+\begin{equation}
+4U(y,\log y)<yD_{\mathrm{loc}}(y,\log y)^2,
+\qquad h_{\mathrm{end}}'(y)<\frac14
+\end{equation}
+
+Applying the chain rule to \eqref{eq:local-correction-rational}
+also gives \eqref{eq:local-correction-derivative} as a rational identity.
+
+\subsection{Rational certificate at the endpoint \texorpdfstring{\(88/5\)}{88/5}}
+\label{ux7aefux70b9-885-ux306eux6709ux7406ux6570ux8a3cux660eux66f8}
+
+The public check \texttt{local\allowbreak{}Correction\allowbreak{}Check}
+verifies \(q\ge8\), \(|1-q/2^j|<1\), nonnegative rational lower
+logarithm endpoint \(\ell\) and target \(a\), and
+
+\begin{equation}
+a\,18310000D_{\mathrm{loc}}(q,u_{\log})\le N_{\mathrm{loc}}(q,\ell)
+\end{equation}
+
+The soundness theorem then yields \(a\le h_{\mathrm{end}}(q)\).\cite{R17}
+We choose
+
+\begin{equation}
+q=\frac{88}{5},\quad
+a=\frac{44000001}{10000000},\quad
+j=4,\quad x=1-\frac{q}{2^j}=-\frac1{10}
+\end{equation}
+
+The finite logarithm sum and remainder are
+
+\begin{equation}
+S_{16}(x)=\sum_{i=1}^{16}\frac{x^i}{i},
+\qquad
+R_{16}(x)=\frac{|x|^{17}}{1-|x|}
+\end{equation}
+
+Using the public rational lower and upper bounds on \(\log2\) gives
+
+\begin{equation}
+\ell=4\frac{6931471803}{10^{10}}-S_{16}(x)-R_{16}(x)
+=\frac{459322687984852667719}{160160000000000000000},
+\end{equation}
+
+\begin{equation}
+u_{\log}=4\frac{6931471808}{10^{10}}-S_{16}(x)+R_{16}(x)
+=\frac{4133904194746554041503}{1441440000000000000000}.
+\end{equation}
+
+By \texttt{rational\allowbreak{}Log\allowbreak{}Bounds\_\allowbreak{}sound},
+we have \(\ell\le\log(88/5)\le u_{\log}\).\cite{R18}
+The difference of cross-products is exactly
+
+\begin{equation}
+\begin{aligned}
+&N_{\mathrm{loc}}(88/5,\ell)-a\,18310000D_{\mathrm{loc}}(88/5,u_{\log})\\
+&\qquad=
+\frac{68303688804257921704916813795178882159022282257}
+{32064032000000000000000000000000000000}>0.
+\end{aligned}
+\end{equation}
+
+The other sign conditions also hold, yielding
+
+\begin{equation}
+h_{\mathrm{end}}(88/5)\ge\frac{44000001}{10000000}
+=\frac{22}{5}+\frac1{10000000}
+\end{equation}
+
+\subsection{Code reproducing the endpoint calculation}
+\label{ux7aefux70b9ux306eux6709ux7406ux8a08ux7b97ux3092ux518dux73feux3059ux308bux30b3ux30fcux30c9}
+
+The code reproduces the public checker's 16-term calculation by
+exact rational arithmetic. It checks the stated endpoints. In the
+code, \texttt{D} and \texttt{N} denote \(D_{\mathrm{loc}}\) and
+\(N_{\mathrm{loc}}\).
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+from fractions import Fraction as F
+
+q, a, j, terms = F(88, 5), F(44000001, 10000000), 4, 16
+x = 1 - q / 2**j
+series = sum((x**i / i for i in range(1, terms + 1)), F(0))
+remainder = abs(x)**(terms + 1) / (1 - abs(x))
+ell = j * F(6931471803, 10**10) - series - remainder
+upper = j * F(6931471808, 10**10) - series + remainder
+
+def D(y, z):
+    return (y - 1) * ((y + 1)**2 + 2 * y * z)
+
+def N(y, z):
+    return (
+        36620000 * (3*y + 1) * (y - 1) * z**2
+        + (36620000*y**3 + 73100099*y**2 - 1528140*y - 177204180)*z
+        - 56749471*y**3 + 10777809*y**2 + 2824690*y - 94877470
+    )
+
+margin = N(q, ell) - a * 18310000 * D(q, upper)
+assert q >= 8 and abs(x) < 1 and ell >= 0 and a >= 0
+assert ell == F(459322687984852667719, 160160000000000000000)
+assert upper == F(4133904194746554041503, 1441440000000000000000)
+assert margin == F(
+    68303688804257921704916813795178882159022282257,
+    32064032000000000000000000000000000000,
+)
+assert margin > 0
+assert a - F(22, 5) == F(1, 10000000)
+
+# Additional endpoints in the parameterized version of Theorem D.
+for alpha, limit in [(F(2, 5), F(221, 5)), (F(3, 8), F(30)), (F(9, 25), F(24))]:
+    q = alpha * limit
+    required = (F(1, 2) - alpha) * limit
+    a = required + F(1, 10**7)
+    x = 1 - q / 2**j
+    assert q >= 8 and abs(x) < 1
+    series = sum((x**i / i for i in range(1, terms + 1)), F(0))
+    remainder = abs(x)**(terms + 1) / (1 - abs(x))
+    ell = j * F(6931471803, 10**10) - series - remainder
+    upper = j * F(6931471808, 10**10) - series + remainder
+    assert ell >= 0
+    assert N(q, ell) > a * 18310000 * D(q, upper)
+print("All rational endpoint conditions hold.")
+\end{Verbatim}
+
+The corresponding proposed Lean check is
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+localCorrectionCheck (88 / 5) (44000001 / 10000000) 4 = true
+\end{Verbatim}
+
+This revision does not kernel-certify the proposed check with the
+existing checker or pass it to
+\texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound}.
+
+\subsection{Finite anchors for the common local envelope}
+\label{ux5171ux901aux5c40ux6240ux5305ux7d61ux7ddaux306bux7528ux3044ux308bux6709ux9650ux30a2ux30f3ux30abux30fc}
+\label{proof:even-anchors}
+
+The set \(\mathcal A\) of Section~\ref{proof:interval-local} consists of
+the rational pairs \((b,d)\) in these twenty rows. The auxiliary integer
+\(j\) specifies the scale of the logarithm estimate. The public source
+checks \(b\ge8\) and \(d+10^{-7}\le h_{\mathrm{end}}(b)\) for each row,
+giving the strict inequality required by the general local theorem.
+\cite{R6,R17}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3600}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\(b\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(d\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(j\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(8\) & \(324969/100000\) & \(3\) \\
+\(12\) & \(193673/50000\) & \(4\) \\
+\(16\) & \(85669/20000\) & \(4\) \\
+\(24\) & \(241969/50000\) & \(5\) \\
+\(32\) & \(65379/12500\) & \(5\) \\
+\(48\) & \(579107/100000\) & \(6\) \\
+\(64\) & \(310121/50000\) & \(6\) \\
+\(96\) & \(680743/100000\) & \(7\) \\
+\(128\) & \(725627/100000\) & \(7\) \\
+\(160\) & \(76157/10000\) & \(8\) \\
+\(192\) & \(158329/20000\) & \(8\) \\
+\(208\) & \(402521/50000\) & \(8\) \\
+\(216\) & \(811399/100000\) & \(8\) \\
+\(220\) & \(814499/100000\) & \(8\) \\
+\(222\) & \(81603/10000\) & \(8\) \\
+\(224\) & \(204387/25000\) & \(8\) \\
+\(256\) & \(420161/50000\) & \(8\) \\
+\(320\) & \(879033/100000\) & \(9\) \\
+\(512\) & \(192591/20000\) & \(9\) \\
+\(1024\) & \(1091423/100000\) & \(10\) \\
+\end{longtable}
+
+The table gives the finite set used in the envelope.
+For the continuously chosen pairs in Section~\ref{proof:main-6},
+the general theorem applies directly to \(b\ge8\) and
+\(d<h_{\mathrm{end}}(b)\).

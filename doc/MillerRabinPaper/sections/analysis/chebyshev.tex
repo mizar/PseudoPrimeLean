@@ -1,0 +1,215 @@
+\subsubsection{Chebyshev 関数とその評価}\label{sec:chebyshev}
+
+素数冪を数える \(\psi\) と素数だけを数える \(\theta\) の定義から、最小公倍数表示、無条件の有限区間評価、RH の下での Lee--Nosal 評価を示す。\(\psi\) の下界は第~\ref{proof:quarter-early}節以降の主指標側の比較に用いる。有限和そのものは、最終区間の\hyperlink{proof:bridge663-abel-atom}{部分和公式で現れる端点}にも使う。
+
+
+フォン・マンゴルト関数 \(\Lambda(m)\) は、正整数 \(m\) が素数 \(p\) の正の冪なら \(\log p\)、それ以外なら0となる関数である。実数 \(x\ge0\) に対する Chebyshev 関数を \(\psi(x)=\sum_{1\le m\le x}\Lambda(m)\) と定義する。もう一つの Chebyshev 関数を、実数 \(x\ge0\) に対し \(\theta(x)=\sum_{p\le x,\ p\text{ 素数}}\log p\) と定義する。
+両関数を実数全体に同じ和で定めると、\(x\le0\) では和の対象が空なので \(\psi(x)=\theta(x)=0\) である。
+
+\paragraph{最小公倍数による \texorpdfstring{\(\psi\)}{psi} の評価}
+実数 \(x\ge0\) に対し、\(m=\lfloor x\rfloor\) とおく。空列の最小公倍数を1と約束すると、
+\[
+\psi(x)=\psi(m)=\log\operatorname{lcm}(1,2,\ldots,m)
+\]
+である。最小公倍数に現れる素数 \(p\) の指数は、\(p^k\le m\) を満たす正整数 \(k\) の個数に等しい。対数を取ると各素数冪が \(\log p\) を寄与し、フォン・マンゴルト関数の和が得られる。この恒等式により、整数の最小公倍数とその対数の評価から \(\psi\) の値を評価できる。整数版はMathlibの \lean|Chebyshev.psi_eq_log_lcmUpto| である。
+
+\paragraph{RHの下でのLee--Nosal評価}
+リーマン予想を仮定すると、Lee--Nosal の定理1.2は実数 \(x\) に対し
+\[
+\begin{aligned}
+|\psi(x)-x|&\le \frac{\sqrt{x}\log x\,(\log x-\log\log x)}{8\pi}
+  &&(x\ge101),\\
+|\theta(x)-x|&\le \frac{\sqrt{x}\log x\,(\log x-\log\log x)}{8\pi}
+  &&(x\ge2657)
+\end{aligned}
+\]
+を与える。\cite{B4}
+従って \(x\ge101\) では同じ右辺で \(\lvert\log\operatorname{lcm}(1,\ldots,\lfloor x\rfloor)-x\rvert\) を抑えられる。現行のPseudoPrimeLeanでは、この二つの評価を \lean|psi_lee_nosal_of_RH| と \lean|theta_lee_nosal_of_RH| が \(\sqrt{x}\) で割った形で述べる。
+
+\paragraph{RHの下での四分の三乗評価}\hypertarget{proof:psi-rh-three-quarters}{}
+\lean|psi_error_le_three_quarter_sqrt| は、RH の下で \(t\ge625\) なら
+\[
+|\psi(t)-t|\le\sqrt t\sqrt{\sqrt t}=t^{3/4}
+\]
+を与える。証明では対数重み付き Mangoldt 和の明示公式による誤差評価 \lean|logWeightedMangoldtSum_log_shift_error_le| を使う。\lean|psi_upper_relative_log_shift| と \lean|psi_lower_relative_log_shift| は、その和の \(t\) と \((1+h)t\)、または \((1-h)t\) と \(t\) での差を取り、\(\psi\) の単調性により上下から挟む。
+
+\hypertarget{proof:psi-log-difference}{}対数重み付き和を \(J(x)=\sum_{m\le x}\Lambda(m)\log(x/m)\) と書く。\(0<x<y\) では \(\Lambda(m)\ge0\) により
+\[
+\psi(x)\log(y/x)\le J(y)-J(x)\le\psi(y)\log(y/x).
+\]
+実際、\(m\le x\) の各項の差は \(\Lambda(m)\log(y/x)\) であり、\(x<m\le y\) の各項は0とその値の間にある。\lean|logWeightedMangoldtSum_difference_bounds| がこの有限和の比較を与える。
+
+\(c=\log(2\pi)\)、\(E(x)=\sqrt x/20+21/20\) とすると、RH の下で \(x>1\) に対して \(|J(x)-x+c\log x|\le E(x)\) である。\hyperlink{proof:psi-log-shift-error}{ゼータ明示公式の誤差の評価}をここで使う。明示公式の端点処理は\hyperlink{proof:bridge663-principal}{主指標の比較}でも使う。
+
+差分に戻ると、Mathlib の \lean|Real.one_sub_inv_le_log_of_pos| と \lean|Real.log_le_sub_one_of_pos| により \((y-x)/y\le\log(y/x)\le(y-x)/x\) である。これを使って \lean|psi_bounds_of_log_shift_error_without_log| は
+\[
+x-\frac{(E(x)+E(y))x}{y-x}\le\psi(y)+c,
+\qquad
+\psi(x)+c\le y+\frac{(E(x)+E(y))y}{y-x}
+\]
+を導く。左辺の評価に \((x,y)=((1-h)t,t)\)、右辺の評価に \((x,y)=(t,(1+h)t)\) を代入する。
+
+\hypertarget{proof:psi-three-quarter-width}{}\(u=\sqrt{\sqrt t}\)、\(h=1/(3u)\) とおく。\(t\ge625=5^4\) なら Mathlib の \lean|Real.le_sqrt_of_sq_le| を二度適用して \(u\ge5\) となり、\(0<h\le1/2\) を満たす。上側では \(\log(2\pi)\ge0\) を使って \(\psi(t)+\log(2\pi)\) から \(\psi(t)\) の上界を得る。下側では \(\log(2\pi)\le1839/1000\) を使う。さらに \lean|Real.sqrt_le_iff| と \((1+h/2)^2\ge1+h\) から \(\sqrt{(1+h)t}\le\sqrt t(1+h/2)\) とする。これにより上側と下側の誤差はそれぞれ
+\[
+ ht+\left(\frac{\sqrt t}{20}
+       +\frac{\sqrt t(1+h/2)}{20}+\frac{21}{10}\right)\frac{1+h}{h},
+ \qquad
+ ht+\frac{\sqrt t/10+21/10}{h}+\frac{1839}{1000}
+\]
+以下となる。\(t=u^4\)、\(\sqrt t=u^2\)、\(h=1/(3u)\) を代入すると、これらは順に
+\[
+ \frac{19}{30}u^3+\frac18u^2+\frac{757}{120}u+\frac{21}{10},
+ \qquad
+ \frac{19}{30}u^3+\frac{63}{10}u+\frac{1839}{1000}
+\]
+となる。\(u\ge5\) から \(u^2\le u^3/5\)、\(u\le u^3/25\)、\(1\le u^3/125\) なので、どちらも \(u^3\) 以下である。\lean|quarter_psi_error_rpow| は \lean|Real.sqrt_eq_rpow|、\lean|Real.rpow_mul|、\lean|Real.rpow_add| で右辺を \(t^{3/4}\) に直す。\hyperlink{proof:quarter-moment-tail}{反射側の尾部積分}では、この評価を \(\psi(t)\le t+t^{3/4}\) として用いる。
+
+\paragraph{ゼータ関数の有限留数和から誤差評価へ}\hypertarget{proof:psi-weighted-residue-bound}{}
+\lean|logWeightedMangoldtSum_eq_integral| は、実部2の直線で \(-(\zeta'/\zeta)(s)x^s/s^2\) のMellin積分を \(J(x)\) に直す。\lean|abs_logResidueLedger_error_le| では、有限矩形に入る零点を実部が負のものとそれ以外に分ける。RHの下で非自明零点の留数の有限和は\hyperlink{proof:zeta-inverse-square-mass}{重複度付きの零点逆二乗和の評価}により \(2M\sqrt{x}\) 以下のノルムを持つ。原点の留数に含まれる定数を完備ゼータ関数 \(\xi\) の対数微分の導関数で書くと、\lean|deriv_logDeriv_riemannXi_zero_eq| と \lean|norm_deriv_logDeriv_zero_le_two_mass_RH| により残る誤差は \(2M\) 以下になる。従って二つの誤差の絶対値の和は \(2M(\sqrt{x}+1)\) 以下である。
+
+\lean|tendsto_zetaLogContourResidueLedger_atTop| は矩形を広げたときの留数全体を元の直線積分へ移し、\lean|tendsto_logTrivialSum_unified| は実部が負の零点の寄与を \(-T(x)\) に移す。\(T(x)=\sum_{k\ge1}x^{-2k}/(4k^2)\) である。Mathlib の \lean|le_of_tendsto| により有限矩形で一様な誤差上界を極限でも保てる。この明示公式の評価は\hyperlink{proof:psi-weighted-sharp-error}{平方根項と対数項の評価}に用いる。
+
+\paragraph{対数項を残した誤差評価}\hypertarget{proof:psi-log-shift-error}{}
+\(x>1\) では、自明零点の級数 \(T(x)=\sum_{k\ge1}x^{-2k}/(4k^2)\) の各項が \(0\) と \(1/(4k^2)\) の間にある。\lean|logTrivialSeries_le_pi_sq_div_24| は Mathlib の \lean|hasSum_zeta_two| と級数の項別比較で \(0\le T(x)\le\pi^2/24\) を得る。従って、明示公式の定数部分 \(-1+\pi^2/24-T(x)\) は \(-1\) 以上であり、\lean|Real.pi_lt_four| から \(0\) 以下でもある。\hyperlink{proof:zeta-inverse-square-mass}{非自明零点の質量} \(M\le1/40\) を\hyperlink{proof:psi-weighted-residue-bound}{有限留数和から得た誤差} \(2M(\sqrt x+1)\) に代入すれば、
+\[
+ |J(x)-x+\log(2\pi)\log x|
+ \le 1+2M(\sqrt x+1)\le\sqrt{x}/20+21/20
+\]
+となる。\lean|logWeightedMangoldtSum_log_shift_error_le| はこの形を\hyperlink{proof:psi-log-difference}{差分を取る Chebyshev 評価}に渡す。
+
+\paragraph{下端1を基準とする誤差}\hypertarget{proof:psi-anchored-error}{}
+\(c=\log(2\pi)\) とし、\(H(t)=J(t)-t+c\log t+1\) とおく。\lean|middle_anchored_explicit| は\hyperlink{proof:psi-weighted-residue-bound}{対数重み付き和の明示公式}から \(t=1\) での値を引く。非自明零点の寄与の実部を \(Z(t)\)、自明零点の級数を \(T(t)\) と書くと、\(t\ge1\) で
+\[
+ H(t)=Z(t)-Z(1)-\bigl(T(t)-T(1)\bigr).
+\]
+RH の下で、各非自明零点 \(\rho\) について \(\lvert t^\rho\rvert=\sqrt t\) である。\lean|log_zero_sum_le_sqrt| は\hyperlink{proof:zeta-inverse-square-mass}{重複度付きの逆二乗和} \(2M\le1/20\) を使い、\(\lvert Z(t)\rvert\le\sqrt t/20\) を得る。一方、\hyperlink{proof:psi-log-shift-error}{自明零点級数の項別比較}から \(0\le T(1)-T(t)\le T(1)=\pi^2/24\le2/3\) となる。従って \lean|anchored_log_error_le| は
+\[
+ |H(t)|\le\frac{\sqrt t}{20}+\frac1{20}+\frac23
+ =\frac{\sqrt t}{20}+\frac{43}{60}
+\]
+を与える。
+
+\(t\ge1\) では \(\sqrt t\ge1\) なので、この上界は \(\sqrt t\) 以下である。\(t\ge10^6\) では \(\sqrt t/1000\ge1\) だから、上界は \((51/1000)\sqrt t\) 以下となる。\hyperlink{proof:gaussian-k186-abel-square-budget}{K186 の共通 Abel 残差評価}では、この二つの評価を部分和の積分に適用する。
+
+\paragraph{対数重み付きMangoldt和の誤差}\hypertarget{proof:psi-weighted-sharp-error}{}
+上で定義した \(J(x)\) について、\lean|refined_log_mangoldt_error| は RH の下で \(x>0\) なら
+\[
+ |J(x)-x|\le\frac{231}{5000}\sqrt{x}
+           +\frac{1839}{1000}\log(\max\{1,x\})+2
+\]
+を与える。\(x>1\) の場合、\(T(x)\ge0\) を自明零点の級数、\(M=\mathrm{riemannZeroMass}\) とおく。\hyperlink{proof:psi-weighted-residue-bound}{有限留数和から得た評価} \lean|LLS.abs_logWeightedMangoldtSum_error_le| は
+\[
+ \left|J(x)-\left(x-\log(2\pi)\log x-1+\frac{\pi^2}{24}\right)+T(x)\right|
+ \le 2M(\sqrt x+1)
+\]
+を与える。上側では \(T(x)\) の非負性を使い、下側では \lean|LLS.riemannWeightedLower_of_RH| が与える \(J(x)-x\ge-\log(2\pi)\log x-1-2M(\sqrt x+1)\) を用いる。
+
+\lean|riemannZeroMass_le_231_div_10000| は \(M=|\tfrac12\log(4\pi)-1-\tfrac12\gamma|\) に対数とEuler定数 \(\gamma\) の有理境界を代入して \(M\le231/10000\) を得る。下側の対数係数には \lean|Analysis.log_two_mul_pi_lt| の上界 \(1839/1000\) を用いる。残る定数項は上下とも2で抑えられる。\(0<x\le1\) では \lean|LLS.logWeightedMangoldtSum_eq_zero_of_le_one| で \(J(x)=0\) となり、誤差は \(x\le1\) である。この評価の下側を\hyperlink{proof:quarter-euler-centered-tail}{六位極核のEuler尾部}に使う。
+
+\paragraph{平方根だけで抑える対数重み付き和の誤差}\hypertarget{proof:psi-weighted-two-sqrt}{}
+\(x>1\) とする。\lean|logWeightedMangoldtSum_error_le_log_sqrt| は\hyperlink{proof:psi-weighted-residue-bound}{ゼータ関数の明示公式}に基づく片側評価をまとめ、\(c=\log(2\pi)\)、\(M=\mathrm{riemannZeroMass}\) として
+\[
+ \lvert J(x)-x\rvert
+ \le c\log x+1+2M(\sqrt x+1)+\frac{\sqrt x}{20}
+\]
+を与える。\lean|logWeightedMangoldtSum_error_le_two_sqrt| では Mathlib の \lean|Real.log_le_sub_one_of_pos| を \(\sqrt x/2\) に適用する。\(\log2\le7/10\) より \(\log x\le\sqrt x-3/5\) となる。さらに \(c\le1839/1000\)、\(M\le1/40\) を代入すると、右辺は \((1939/1000)\sqrt x-267/5000\le2\sqrt x\) である。この結果は\hyperlink{proof:psi-short-interval-unshifted}{短区間の差分による係数の計算}で \(C=2\) を与える。
+
+\paragraph{短区間の差分から得る係数 \(1+6C\)}\hypertarget{proof:psi-short-interval-unshifted}{}
+\(\lvert J(y)-y\rvert\le C\sqrt y\) が \(y>1\) で成り立つとする。\hyperlink{proof:psi-log-difference}{差分の上下界}と \( (y-x)/y\le\log(y/x)\le(y-x)/x \) を合わせると、\(1<x<y\) で
+\[
+ \psi(x)\le y+C(\sqrt x+\sqrt y)\frac{y}{y-x},
+ \qquad
+ \psi(y)\ge x-C(\sqrt x+\sqrt y)\frac{x}{y-x}
+\]
+となる。\lean|psi_error_pow_four_of_short_intervals| は \(X=u^4\)、\(u\ge2\) とし、上側には \((x,y)=(X,X+u^3)\)、下側には \((X-u^3,X)\) を使う。両側とも端点を動かした分は \(u^3\) である。上側では平方根の和が \(3u^2\) 以下、\(y\le2u^4\) なので誤差項は \(6Cu^3\) 以下となる。下側では平方根の和が \(2u^2\) 以下、\(x\le u^4\) なので誤差項は \(2Cu^3\) 以下である。従って \(\lvert\psi(X)-X\rvert\le(1+6C)u^3\) となり、\hyperlink{proof:psi-rh-thirteen}{係数13の評価}で \(C=2\) を代入できる。
+
+\paragraph{非負の全域で使う係数13}\hypertarget{proof:psi-rh-thirteen}{}
+\lean|LLS.psi_error_le_thirteen| は RH の下で \(x\ge0\) なら \(\lvert\psi(x)-x\rvert\le13x^{3/4}\) を与える。\(0\le x\le16\) では Mathlib の \lean|Chebyshev.psi_le_const_mul_self| と \(\log4\le2\) から \(0\le\psi(x)\le6x\) を得る。従って誤差は \(5x\) 以下であり、\(x^{1/4}\le2\) により所期の上界に収まる。この枝は無条件である。
+
+\(x\ge16\) では \hyperlink{proof:psi-weighted-two-sqrt}{平方根による上界} \lean|logWeightedMangoldtSum_error_le_two_sqrt| が、RH の下で \(y>1\) に対する \(\lvert J(y)-y\rvert\le2\sqrt y\) を与える。\lean|psi_error_le_pow_3_4_of_logWeighted_error| は\hyperlink{proof:psi-short-interval-unshifted}{短区間での差分評価}から、\(\lvert\psi(x)-x\rvert\le(1+6C)\sqrt x\sqrt{\sqrt x}\) を導く。\(C=2\) を代入し、Mathlib の \lean|Real.sqrt_eq_rpow| で積を \(x^{3/4}\) に直す。幅18の三角核では、これを\hyperlink{proof:refined-width18-lower-support}{支持の下半分}と\hyperlink{proof:refined-width18-upper-support}{上半分}の部分和公式に使う。
+
+\paragraph{対数二乗を伴う片側評価}\hypertarget{proof:psi-square-twelve}{}
+RH の下で、\lean|psi_lower_square_twelve_of_RH| は \(x\ge25000000\) なら
+\[
+ \psi(x)\ge x-\frac{1}{12}\sqrt{x}(\log x)^2
+\]
+を与える。幅 \(h=8\sqrt{x}\)、相対幅 \(\delta=h/x\)、零点和を分ける高さ \(T=2/\delta=\sqrt{x}/4\) を取る。\hyperlink{proof:psi-smoothing-zero-split}{積分した明示公式から得る} \lean|psi_error_normalized_coarse| は、\hyperlink{proof:zero-count-budget}{正の虚部の零点計数}の誤差を \(\log T\) 型で抑え、\hyperlink{proof:ordinate-tail-abel}{逆二乗和の尾部評価}と合わせて、\(|\psi(x)-x|/\sqrt{x}\) の上界を
+\[
+ \frac h{2\sqrt{x}}+\frac{\log(2\pi)}{\sqrt{x}}
+ +(1+\delta/2)\left(\frac{\log^2(T/(2\pi))}{2\pi}+1\right)
+ +(1+\delta)\frac{\log T}{\pi}+\frac1{h\sqrt{x}}
+\]
+とする。
+
+\(z=\log x\) とおく。下端の有理認証から \(z\ge17\) であり、\(\delta\le1/100\)、\(0\le\log(T/(2\pi))\le\log T\le z/2\) も成り立つ。\lean|normalized_square_budget| は \(\pi>3\) を使い、上式を \(6+(101/100)(z^2/24+1+z/6)\) 以下とする。これを \(z^2/12\) から引いた二次式は \(z=17\) で正であり、\(z-17\) の一次と二次の係数も正である。従って必要な片側下界が従う。
+
+\paragraph{積分した明示公式と零点和の分割}\hypertarget{proof:psi-smoothing-zero-split}{}
+\(\Psi_1(u)=\int_1^u\psi(t)\,dt\) とする。\lean|Arithmetic.psi1_symmetric_squeeze| は、\(\psi\) の単調性から
+\[
+ \frac{\Psi_1(x)-\Psi_1(x-h)}h\le\psi(x)
+ \le\frac{\Psi_1(x+h)-\Psi_1(x)}h
+\]
+を得る。\(\Psi_1\) の主項 \(u^2/2\) の差商は \(x\mp h/2\) なので、誤差に \(h/2\) が入る。
+
+非自明零点 \(\rho\) の積分した項には \(u^{\rho+1}/(\rho(\rho+1))\) が現れる。低い零点では分子の差を微分の積分で評価すると、\(1/|\rho|\) と平方根の因子が残る。高い零点では両端の絶対値の和を取るため、\(1/|\Im\rho|^2\) と \(1/h\) が残る。\lean|psi_error_of_coarse_count| は\hyperlink{proof:ordinate-reciprocal-abel}{零点計数から得る低域の逆数和}と、\hyperlink{proof:ordinate-tail-coarse}{高域の逆二乗和}をこの二つの評価に使う。
+
+\(h=x\delta\) として \(\sqrt x\) で割ると、高域の寄与は \(2(1+\delta)\log T/(\pi\delta T)\) 以下となる。\lean|psi_error_normalized_raw| は \(T=2/\delta\) でこの因子を \((1+\delta)\log T/\pi\) に整理し、\hyperlink{proof:psi-square-twelve}{対数二乗型の片側下界}に渡す。
+
+\paragraph{無条件の有限区間評価}
+\textbf{引用定理（有限区間における \(\psi\) 誤差評価）.} 表の各行に記された実数 \(x\) の閉区間で、無条件に
+
+\[
+|\psi(x)-x|\le c\sqrt{x}
+\]
+
+が成立する。\cite{P1,P2,P3}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3600}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+係数 \(c\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+実数入力 \(x\) の有効域
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+公開定理と出典
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(4/5=0.80\) & \(1423\le x\le10^6\) & \texttt{psi\_\allowbreak{}four\_\allowbreak{}fifths\_\allowbreak{}1423\_\allowbreak{}million} \cite{P1} \\
+\(81/100=0.81\) & \(17\le x\le10^6\) & \texttt{psi81\_\allowbreak{}million} \cite{P2} \\
+\(47/50=0.94\) & \(11\le x\le10^6\) & \texttt{psi94\_\allowbreak{}million} \cite{P3} \\
+\end{longtable}
+
+各区間は両端点を含み、整数点だけでなく区間内のすべての実数を対象とする。後二つの公開宣言は \(|\psi(x)-x|/\sqrt{x}\le c\) の形で述べられており、対象区間では \(\sqrt{x}>0\) なので上式と同値である。証明は有限区間の証明書を接続した公開定理を引用する。
+
+この \(x\) は解析核の内部に現れる変数であり、入力整数の対数 \(L=\log n\) とは異なる。これらを用いる評価は、代入した \(x\) が対応する有効域に入る場合に限られる。同じ係数による平方根型評価を \(x>10^6\) へ延長する主張は含まない。
+
+\paragraph{\(1423\le x\le10^6\) の五分の四評価}\hypertarget{proof:psi-local-four-fifths}{}
+形式化済みの \lean|psi_four_fifths_1423_million| は、この実区間で \(|\psi(x)-x|\le(4/5)\sqrt x\) を無条件に与える。\lean|psi_four_fifths_of_segment| は \(2657,3100,3500\) を境に、順に \lean|theta_entry|、\lean|prefix3100|、\lean|prefix3500|、\lean|high_closed| を適用する。最後の区間では \lean|high_million| が \(3500\) から \(10^6\) までの証明書を供給し、\hyperlink{proof:psi-halfopen-certificate}{閉じた上端 \(x=10^6\) の確認}も行う。この有限評価を\hyperlink{proof:kernel570-positive-tail}{補完側のEuler尾部}と\hyperlink{proof:bridge663-reflected-moments}{最終接続区間の反射側の尾部}に使う。付録~\ref{app:chebyshev-reference}の参考宣言 \lean|psi_error_le_four_fifths| は、さらに長い区間を対象とする。
+
+\paragraph{整数の証明書から半開実区間への移行}\hypertarget{proof:psi-halfopen-certificate}{}
+整数 \(1\le a<b\) に対して \(a\le x<b\) とする。Mathlibの \lean|Chebyshev.psi_eq_psi_coe_floor| と \lean|Chebyshev.psi_mono| により、整数の上下界 \(\ell\le\psi(a)\)、\(\psi(b-1)\le h\) は \(\ell\le\psi(x)\le h\) を与える。係数 \(0\le c\le2\) に対し、証明書が
+\[
+ b-c\sqrt b\le\ell,\qquad h\le a+c\sqrt a
+\]
+を保証すれば、\(t-c\sqrt t\) と \(t+c\sqrt t\) が \(t\ge1\) で非減少なので、\(x-c\sqrt x\le\psi(x)\le x+c\sqrt x\) となる。\lean|psi_cell_of_prefix| は整数に尺度を掛けた証明書の比較を \lean|psi_sqrt_cross_cell| に渡して、この実区間の評価を得る。
+
+\hyperlink{proof:psi-local-four-fifths}{五分の四評価}の上端 \(10^6=2^6 5^6\) は素数冪でないため、\(\Lambda(10^6)=0\) である。\lean|million_endpoint| は、証明書が保持する \(999999\) までの和の上下界を \lean|prefix_other| で \(10^6\) まで移し、\lean|cellCheck_sound| を \(x=10^6\) に適用する。これで \lean|high_closed| は半開区間の評価と上端の評価を接続できる。
+
+\paragraph{最終接続区間の符号付き下界}\hypertarget{proof:psi-quarter-bridge}{}
+\lean|psi_quarter_bridge_658|、\lean|psi_quarter_bridge_660|、\lean|psi_quarter_bridge_663| は順に、実数 \(x\) の区間 \([107584,108241]\)、\([108241,108900]\)、\([108900,439569/4]\) で \(\psi(x)-x\) を \(-84.645,-88.894,-51.708\) 以上と評価する。これらは \hyperlink{proof:bridge663-boundary-transfer}{四分の一上界の境界項}に用いる。
+
+有限計算の各状態は、整数 \(j\) の直前までの加算結果を保持する。尺度を \(S=10^{12}\)、\(\psi(j-1)\) の整数下界を \(A_j\) と書くと、状態の妥当性から \(A_j/S\le\psi(j-1)\) である。証明済みの初期状態から \lean|gcdStep| を進め、素数または素数冪ならその素数底の対数の下界を加える。対象域の素数判定には、合成数が平方根以下の素因子を持つことを使う \lean|gcd_one_iff| を用いる。素数以外の素数冪は \lean|powerAt| で判別する。\lean|gcdStep_eq| がこの更新と妥当性を保つ既存の更新との一致を与える。
+
+\lean|signedWalk| は整数 \(c_j\) と \(A_j\) に対して \(c_j+Sj\le A_j\) を検査する。\lean|signed_walk_sound| では Mathlib の \lean|Chebyshev.psi_mono| を使い、\(j-1\le x\le j\) なら
+\[
+\psi(x)-x\ge\psi(j-1)-j\ge A_j/S-j\ge c_j/S
+\]
+と示す。そのため整数の検査から両端を含む実区間が覆われる。この接続では整数106539から3586回の検査を \lean|decide +kernel| で認証する。\lean|clipped_bridge_bound| は整数 \(a<b\) に対し \(x\in[a,b]\) なら \(j=\min\{\lfloor x\rfloor+1,b\}\) と選ぶ。これで \(a+1\le j\le b\) と \(j-1\le x\le j\) が同時に成り立つ。特に整数の右端 \(x=b\) では \(j=b\) となり、次の区間の下界を使う必要がない。三つの \(\psi\) 下界が使う検査番号は順に \(107585\) から \(108241\)、\(108242\) から \(108900\)、\(108901\) から \(109893\) である。最後は \(439569/4\le109893\) を使って実数の右端まで覆う。\hypertarget{proof:psi-gaussian-first}{}同じ検査は番号 \(109958\) から \(110124\) に対して \(c_j=-6S\) を使う。\lean|psi_gaussian_first| はこれを \([109957,110124]\) の下界 \(\psi(x)-x\ge-6\) に移し、\hyperlink{proof:gaussian-k137-first-boundary}{K137の初期区間の境界項}に渡す。
+
+より長い区間に関する文献の評価と未証明の宣言案は付録~\ref{app:chebyshev-reference}にまとめる。

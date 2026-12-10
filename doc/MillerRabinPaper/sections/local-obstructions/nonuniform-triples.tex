@@ -1,0 +1,46 @@
+\subsection{非例外の平方自由三素数積}\label{ux975eux4f8bux5916ux306eux5e73ux65b9ux81eaux7531ux4e09ux7d20ux6570ux7a4d}\label{proof:main-3}
+
+Korselt 条件の不成立または2進付値の不一致から、短い約数法を選ぶ。この選択から、非例外の平方自由三素数積に対する四分の一上界を導く。
+
+
+\(n=rpq\) を相異なる奇素数の積とする。本節では、非 Korselt 型と、Korselt 条件を満たすが付値が非一様な型を扱う。Lean の \lean|exists_prime_reject_quarter_nonuniform_three| では、両方の障害がないと仮定すると、すべての素因子で Korselt 条件が成立する。さらに、順序を入れ替えたどちらの向きにも付値の狭義不等式がないため、付値が一致する。平方自由性と素因子数3を合わせると一様型となり、仮定に反する。得られた障害を \lean|exists_prime_reject_quarter_local_factor| に渡す。\cite{R4,R10}
+
+\subsubsection{Korselt 条件が破れる場合}\label{proof:nonkorselt-local-kernel}\label{korselt-ux6761ux4ef6ux304cux7834ux308cux308bux5834ux5408}
+
+ある素因子 \(r\) について \(r-1\nmid n-1\) とする。巡回群 \((\mathbb Z/r\mathbb Z)^\times\) において
+
+\[
+F_r(n)=\ker\bigl(u\mapsto u^{n-1}\bigr)
+\]
+
+は真部分群である。Lean の \lean|local_prime_powerKernel_ne_top_of_not_dvd| は、核が全体なら群の指数（全要素の位数の最小公倍数）が \(n-1\) を割ることを \lean|Monoid.exponent_dvd_of_forall_pow_eq_one| から得る。Mathlib の \lean|IsCyclic.exponent_eq_card| と \lean|ZMod.card_units_eq_totient| により、素数法 \(r\) の単元群の指数は \(\varphi(r)=r-1\) なので、仮定に反する。また、\lean|strongMR_local_primeKernel| は、任意の約数法に対する\hyperlink{proof:local-fermat-reduction}{冪核への移行}を素数法に適用する。従って、法 \(r\) に対して\hyperlink{proof:local-log-square}{局所対数二乗評価}を適用できる。\hyperlink{proof:quarter-local-power-index}{局所法の大きさの評価}では、この冪核の部分群指数も求める。\(r=3\) は奇数 \(n\) の \(n-1\) が偶数であることに反するので、この分岐では \(r\ge5\) である。
+
+\subsubsection{2進付値が異なる場合}\label{proof:nonuniform-two-adic}\label{ux9032ux4ed8ux5024ux304cux7570ux306aux308bux5834ux5408}
+
+素因子 \(r,s\) が \(v_2(s-1)<v_2(r-1)\) を満たすとする。通過底 \(a\) について、第~\ref{proof:local-order-sync}節の局所位数の同期から
+
+\[
+v_2\bigl(\operatorname{ord}_r(a)\bigr)
+=v_2\bigl(\operatorname{ord}_s(a)\bigr)
+\le v_2(s-1)<v_2(r-1)
+\]
+
+である。巡回群 \((\mathbb Z/r\mathbb Z)^\times\) の元が平方となる必要十分条件は、その位数の2進付値が \(v_2(r-1)\) より小さいことである。従って全通過底は法 \(r\) の平方部分群へ写る。実際、生成元 \(g\) を用いると、\(g^k\) が平方であること、\(k\) が偶数であること、\((g^k)^{(r-1)/2}=1\) が同値である。この冪写像の核は指数2であり、Lean では \lean|local_half_powerKernel_ne_top| で真部分群性を、\lean|strongPass_mem_local_half_kernel_of_twoAdic_lt| で通過底の所属を得る。また \(s\) は奇素数なので \(v_2(s-1)\ge1\) であり、付値がそれより大きい \(r\) は3になり得ない。従ってこの分岐でも \(r\ge5\) である。この議論には、平方自由性も Korselt 条件も必要ない。\cite{R4}
+
+\subsubsection{単一素因子と補完積の選択}\label{proof:marked-factor-choice}\label{ux5358ux4e00ux7d20ux56e0ux5b50ux3068ux88dcux5b8cux7a4dux306eux9078ux629e}
+
+第~\ref{proof:nonkorselt-local-kernel}節または第~\ref{proof:nonuniform-two-adic}節により、素因子 \(r\) 単独の法で真部分群が得られたとする。\(n=rpq\) から
+
+\[
+\min\{r,pq\}\le\sqrt n
+\]
+
+である。\(r\le\sqrt n\) なら法 \(r\) を使い、そうでなければ素数対 \(p,q\) を使う。後者には第~\ref{proof:main-1}節の素数対による局所化を適用する。補完積に因子3が現れる場合は底3が証人であり、\(3<\log^2(pq)\le L^2/4\) である。これによって、各解析的な局所半径定理に対し \(\log m\le L/2\) という同じ入力が得られる。
+
+局所対数二乗定理を適用すれば
+
+\[
+q_{\mathrm{MR}}(n)\le\frac14L^2
+\]
+
+となる。この三素数積の結論は \(L\ge8\) を仮定しない。同じ局所群から得る有限区間の改善は付録~\ref{app:additional-coefficients}に示す。

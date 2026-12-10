@@ -1,0 +1,28 @@
+\documentclass[a4paper,11pt,reqno]{amsart}
+\newif\ifPaperJapanese
+\PaperJapanesefalse
+\newcommand{\PaperLanguageDir}{en}
+\newcommand{\PaperFontFile}{en/fonts.tex}
+\newcommand{\PaperNamesFile}{en/names.tex}
+\input{shared/preamble}
+
+\hypersetup{pdftitle={Bounds for the least prime Miller--Rabin witness under GRH},pdfsubject={English manuscript on factorization types, explicit interval bounds, and the Gaussian-corrected primality criterion},pdfkeywords={Miller-Rabin, GRH, Korselt, pseudoprime, explicit bounds}}
+\title[Least prime Miller--Rabin witnesses under GRH]{Bounds for the least prime\\Miller--Rabin witness under GRH\\[0.5ex]Factorization types, explicit interval bounds,\\and a Gaussian-corrected criterion}
+\date{English manuscript\quad First draft November 25, 2026, revised December 10, 2026}
+\keywords{Analytic number theory, computational number theory, Miller--Rabin, GRH, uniform Korselt triples, least prime witness, cumulative maximum}
+
+\newcommand{\QuarterKernelOverview}[4]{%
+  \[
+  K(s)=\frac{\alpha^5e^{\beta s}}{(s+\alpha)^6},
+  \qquad (\alpha,\beta)=\left(#1,#2\right).
+  \]
+  \noindent\textbf{Range.} \(#3\), where \(L=\log n\).\par
+  \noindent\textbf{Role in the comparison.} #4\par
+}
+
+\begin{document}
+\input{en/abstract}
+\maketitle
+\input{shared/contents}
+\input{shared/references}
+\end{document}

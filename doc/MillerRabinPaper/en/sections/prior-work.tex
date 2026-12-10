@@ -1,0 +1,317 @@
+\section{Earlier work, finite computations and the analytic inputs}\label{ux5148ux884cux7814ux7a76ux6709ux9650ux8a08ux7b97ux3068ux306eux6bd4ux8f03ux3068ux89e3ux6790ux5165ux529bux306eux70b9ux691c}\label{sec:mr-prior-work}
+
+This work builds on Miller's conditional deterministic primality test, Bach's explicit bounds and the small-prime bounds outside a subgroup of Lamzouri--Li--Soundararajan (LLS). \cite{B1,B2,B3}
+
+A comparison must specify the quantity bounded, whether bases are integers or primes, the coprimality convention, the scope of GRH and whether the bound is global, interval-specific or asymptotic. We use arXiv:1309.3595v3, revised December 8, 2016, for LLS. The authors announced that an error in Lemma 6.1 of an earlier version affected the asymptotic bounds in Theorems 1.2 and 1.3. The project's observations on the intermediate estimates, kernel conditions and small-index derivation in v3 are described with their repairs and surviving conclusions in Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2}. \cite{B3,B3P,L1}
+
+To compare the LLS asymptotic coefficient with ours, relate the analytic modulus or conductor \(m\) to the composite input \(n\). Choose a real \(\beta_{\mathrm{loc}}>0\) that bounds the log ratio obtained by localization:
+\begin{equation}
+\label{eq:local-log-ratio}
+\log m\le\beta_{\mathrm{loc}}\log n.
+\end{equation}
+Then \(C(\log m)^2\) transfers to \(C\beta_{\mathrm{loc}}^2(\log n)^2\). The comparison also needs the lower-order terms and validity ranges on the same footing.
+
+See Section~\ref{sec:chebyshev} for the Chebyshev functions and the Lee--Nosal estimates.
+
+\subsection{Conditional tests and witness bounds of Miller, Bach and LLS}\label{millerbachlls-ux306bux3088ux308bux6761ux4ef6ux4ed8ux304dux5224ux5b9aux3068ux8a3cux4ebaux8a55ux4fa1}
+
+Sections~\ref{ux5bfeux8c61ux6700ux5c0fux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux578bux306eux57faux672cux5b9aux7fa9} and~\ref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea} define the passing condition at one base for strong Miller--Rabin, its computation and the unconditional probabilistic version. The analytic bounds below explain how testing a small number of bases yields deterministic primality testing and how that argument connects to the present bounds.
+
+\subsubsection{Miller's conditional deterministic test}\label{miller-ux306eux6761ux4ef6ux4ed8ux304dux6c7aux5b9aux7684ux5224ux5b9a}
+
+In 1976 Miller gave a deterministic primality test under ERH for Dirichlet \(L\)-functions that runs in polynomial time in the binary length of the input. The base cutoff in his proof is \(Cb^2=O((\log n)^2)\) for binary length \(b\) and an absolute constant \(C>0\). It supplies no numerical coefficient for implementation. \cite[pp. 301, 304--306]{B1}
+
+The original algorithm detects and removes perfect powers \(n=u^v\) with integers \(u,v>1\). Its initial version uses Fermat congruences and gcd tests. The later refinement enumerates only small prime bases and uses a chain of squarings. At a base \(a\) it checks \(a^{n-1}\equiv1\pmod n\). It passes when \(a^d\equiv1\), or when the last value different from \(1\) in the squaring chain is \(-1\). This agrees with the strong test above, and the original full algorithm also includes the perfect-power preprocessing. \cite[pp. 302--303, 308--309]{B1}
+
+Theorem 2 of the original paper states \(O(b^4\log\log b)\) steps on a deterministic Turing machine. The separate \(O((\log n)^2)\) estimate describes the maximum base. The hypothesis called ERH there is formulated for the family of Dirichlet characters used in the paper. Dirichlet GRH in Section~\ref{sec:grh-assumption} includes the zero hypothesis for this family. We use the latter formulation throughout. \cite[pp. 301, 308, 316]{B1}
+
+\subsubsection{Bach's explicit coefficient 2}\label{bach-ux306eux660eux793aux7684ux306aux4fc2ux65702}
+
+Bach bounds the least positive integer outside a proper subgroup of the multiplicative group. Let \(m\ge3\), \(G_m=(\mathbb Z/m\mathbb Z)^\times\) and \(H<G_m\), viewing \(H\) as a subset of the residue ring by the natural embedding. Define
+\[
+ \ell(H,m)=\min\{a\in\mathbb N:a\ge1,\ a\bmod m\notin H\}.
+\]
+This convention includes integers with a nontrivial gcd with \(m\) among those outside \(H\). Under Dirichlet GRH, Bach's Theorem 2 gives
+\[
+ \ell(H,m)<2(\log m)^2.
+\]
+The original statement is that if every positive integer \(a<x\) belongs to \(H\) modulo \(m\), then \(x<2(\log m)^2\). The explicit bound includes small moduli. \cite[Section 6, Theorem 2]{B2}
+
+When the search is restricted to integers coprime to \(m\), Theorem 3 of the same paper gives coefficient 3. Our witness definition includes rejection by a nonunit base, matching the convention for the coefficient 2. Bach's paper treats ERH for Hecke \(L\)-functions over number fields, and Section 6, containing these two theorems, specializes to the rationals and Dirichlet characters. \cite[pp. 356, 360, 369, 372--373]{B2}
+
+The least integer \(\ell(H,m)\) is prime. If \(\ell(H,m)=uv\) with \(1<u,v<\ell(H,m)\), minimality puts both factors in \(H\) modulo \(m\), and closure under multiplication puts \(uv\) there too, a contradiction. This argument uses closure of the subgroup \(H\).
+
+\textbf{Lemma (proper subgroup containing the passing bases).} For every odd composite \(n\), there is a proper subgroup \(H<G_n\) that contains the residue class of every base with \(\operatorname{Pass}(n,a)\).
+
+\begin{proof}
+Write \(n-1=2^s d\) with \(d\) odd. The group of units satisfying the Fermat congruence is
+\[
+ \mathcal F(n)=\{u\in G_n:u^{n-1}=1\}.
+\]
+It contains every passing base, and suffices if \(\mathcal F(n)\ne G_n\). Otherwise \(n\) is Carmichael. By Korselt's criterion, \(n=\prod_{i=1}^r p_i\) with distinct odd primes \(p_i\) and \(p_i-1\mid n-1\) for every \(i\). Let \(t_i=v_2(p_i-1)\).
+
+The Legendre symbol \((a/p_i)\) is \(\chi_{p_i}(a)\) from Section~\ref{proof:main-1}. For a passing base \(a\), the valuations
+\[
+ \nu_i=v_2\bigl(\operatorname{ord}_{p_i}(a)\bigr)
+\]
+of the multiplicative orders have a common value \(\nu\). In the branch \(a^d\equiv1\pmod n\) they are all 0, and in the branch \(a^{2^j d}\equiv-1\pmod n\) they are all \(j+1\). Also \(\nu\le\min_i t_i\).
+
+\begin{itemize}
+\item If the \(t_i\) differ, take \(j\) with \(t_j>\min_i t_i\). A passing base has \(\nu<t_j\), hence is a square modulo \(p_j\) and lies in the kernel of \(a\mapsto\left(\frac a{p_j}\right)\).
+\item If all \(t_i\) are equal, take distinct prime factors \(p_i,p_j\). Their Legendre symbols are \(-1\) precisely when \(\nu=t_i,t_j\), respectively. Thus the signs agree for a passing base. Its residue lies in the kernel of \(a\mapsto\left(\frac a{p_i}\right)\left(\frac a{p_j}\right)\).
+\end{itemize}
+Both characters are nontrivial by selecting squares and nonsquares at the individual primes and applying the Chinese remainder theorem. Their kernels are therefore proper in \(G_n\).
+\end{proof}
+
+Apply Bach's Theorem 2 to this \(H\). The prime \(\ell(H,n)\) lies outside \(H\), hence is a witness. The least prime divisor of \(n\) also lies outside \(H\), so \(\ell(H,n)<n\). It follows that
+\[
+ q_{\mathrm{MR}}(n)<2(\log n)^2
+ \qquad(n\text{ odd composite}).
+\]
+Consequently for odd \(n>1\), under GRH, deterministic testing can use
+\[
+ n\text{ is prime}
+ \quad\Longleftrightarrow\quad
+ \left[
+ \begin{gathered}
+ \forall p\in\mathbb N,\\
+ \bigl(p\text{ prime}\ \land\ p<n\ \land\ p\le2(\log n)^2\bigr)
+ \ \Longrightarrow\ \operatorname{Pass}(n,p)
+ \end{gathered}
+ \right].
+\]
+Testing all integer bases up to the same cutoff is also correct. The subgroup argument proves that testing just the prime bases suffices.
+
+
+
+\subsubsection{LLS bounds for primes outside a subgroup and the transfer to witnesses}\label{lls-ux306eux90e8ux5206ux7fa4ux5916ux7d20ux6570ux8a55ux4fa1ux3068ux8a3cux4ebaux3078ux306eux79fbux884c}
+
+LLS supplies a small prime outside a proper subgroup of the units. As in the original paper, write \(q\) for the modulus and \(n\) for the primality-test input. Let \(G_q=(\mathbb Z/q\mathbb Z)^\times\), \(H\subsetneq G_q\), and \(\overline H\) be the image of \(H\) in \(\mathbb Z/q\mathbb Z\). Nonunit classes always lie outside \(\overline H\).
+
+\textbf{Cited theorem (LLS, Theorem 1.1).} Assume GRH and \(q\ge3000\). With \(\omega(q)\) the number of distinct prime factors, let
+\[
+\begin{aligned}
+A_{\mathrm{LLS}}(q)
+&=\max\left\{0,\ 2\log\log q-\frac85
+ -\sum_{p\mid q}\frac{\log p}{p-1}\right\},\\
+B_{\mathrm{LLS}}(q)
+&=\max\left\{0,\ 2\log\log q+3
+ +\frac{2\omega(q)(\log\log q)^2}{\log q}
+ -2A_{\mathrm{LLS}}(q)\right\},
+\end{aligned}
+\]
+where the sum is over distinct prime factors. There is a prime \(\ell\nmid q\) with \(\ell\bmod q\notin\overline H\), and the least such prime satisfies
+\[
+ \ell\le\bigl(\log q+B_{\mathrm{LLS}}(q)\bigr)^2.
+\]
+If every prime \(p<(\log q)^2\) fails to divide \(q\), there is a prime \(\ell\) with
+\[
+ \ell\le(\log q)^2,\qquad\ell\bmod q\notin\overline H.
+\]
+Here the hypothesis is strict and the conclusion weak. The latter prime can be a nonunit. \cite{B3P,L2}
+
+To obtain a strong Miller--Rabin witness, prove arithmetically that a residue outside the subgroup signifies rejection. For an odd composite \(n\) with \(3\nmid n\), pull back the local subgroup of Section~\ref{proof:main-1} under reduction on units to get a proper subgroup \(H\subsetneq G_n\) containing all strong MR passing bases. The reduction to a divisor modulus is surjective, which preserves properness of the inverse image. \cite{R3}
+
+Suppose \(n\ge3000\). A prime \(p<(\log n)^2\) dividing \(n\) rejects directly since it is a nonunit. In particular this covers \(3\mid n\). Otherwise \(3\nmid n\), and apply the second half of the cited theorem with \(q=n\) and \(H\) above. The prime \(\ell\) is a witness whether it is a nonunit or a unit outside \(H\). Hence under GRH there is a prime witness at most \((\log n)^2\). For \(9\le n<3000\), the finite check gives a witness at base 2 or 3, and \(3<(\log9)^2\). The small-input argument supplements the range of LLS Theorem 1.1. \cite{R21}
+
+With \(q=n\), the coefficient relative to the log input is 1. If a proper subgroup modulo a smaller divisor \(m\mid n\) contains the passing residues, \eqref{eq:local-log-ratio} reduces the coefficient of the local \((\log m)^2\) bound to \(\beta_{\mathrm{loc}}^2\). For example, with four or more factors the product of the two smallest prime factors counted with multiplicity has \(\beta_{\mathrm{loc}}\le1/2\), yielding \(1/4\) by Section~\ref{proof:main-2}. A uniform Korselt triple requires considering the three pair characters together. The global quadratic coefficient \(\MRQuadraticCoefficient\) in Theorem~\ref{thm:G} combines that estimate with the witness bounds for the other types. \cite{R3,R5,MRCurrent}
+
+LLS Theorems 1.2 and 1.3 are asymptotic in the modulus at a given subgroup index. Using them for finite intervals requires an effective range. Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2} discusses the proof and scope of Theorem 1.3. The \hyperlink{proof:lls-part1-reciprocal-absorption}{public proof retaining the finite correction for primitive induction} preserves the conclusion and constants of Theorem 1.1. \cite{L1,L3,L6}
+
+\begin{longtable}{@{}p{.18\linewidth}p{.23\linewidth}p{.25\linewidth}p{.25\linewidth}@{}}
+\toprule
+Result & Hypotheses & Guarantee and range & Role here\\
+\midrule
+\endhead
+Probabilistic strong MR \cite{B6} &
+Unconditional &
+Error at most \(4^{-r}\) for \(r\) independent uniform draws from the stated set of integer bases &
+Separates the passing proportion from the size of the least prime witness\\
+Miller \cite{B1} &
+Original ERH, with the required character family covered by Dirichlet GRH &
+Conditional polynomial-time test using perfect-power preprocessing and bases up to \(O((\log n)^2)\) &
+Deterministic primality from testing a bounded range\\
+Bach \cite{B2} &
+Dirichlet GRH &
+Bound \(2(\log m)^2\) when nonunits count as outside the subgroup, coefficient 3 for coprime witnesses &
+Explicit subgroup bound and transfer to prime bases\\
+LLS Theorem 1.1 \cite{B3P} &
+Dirichlet GRH, \(q\ge3000\) &
+Corrected bound for coprime primes outside the subgroup, \((\log q)^2\) when there are no small prime factors &
+Connects direct witnesses from prime factors to local subgroup estimates\\
+\bottomrule
+\end{longtable}
+
+
+
+\subsection{Low-range finite computations: A006945 and A014233}\label{ux4f4eux57dfux306eux6709ux9650ux8a08ux7b97ux3068ux306eux6bd4ux8f03a006945-ux3068-a014233}\label{sec:sequence-comparison}
+
+Use OEIS A006945 and A014233 for low-range numerical comparison. Let \(p_k\) be the \(k\)-th prime. We write \(M_k\) for the threshold denoted by \(\psi_k\) in the literature, reserving \(\psi(x)\) for the Chebyshev function. \cite{O1,O2}
+\begin{equation}
+M_k=\min\left\{n:\begin{array}{l}
+ n\text{ is odd composite},\\
+ \operatorname{Pass}(n,p_i)\quad(1\le i\le k)
+\end{array}\right\}
+=\mathrm{A014233}(k).
+\end{equation}
+A006945 gives the least odd composite requiring \emph{at least} the specified number of prime-base tests, using \(2,3,5,\ldots\) in order. The qualification accounts for repeated entries. The relation is
+\begin{equation}
+ \mathrm{A006945}(1)=9,\qquad
+ \mathrm{A006945}(k+1)=M_k\quad(k\ge1).
+\end{equation}
+Thus the two sequences record the same thresholds with a shift in indexing. \cite{O1,O2}
+
+\textbf{Guaranteed finite-range bounds.} Once the minimality of \(M_k\) is known, the following holds unconditionally:
+\begin{equation}
+\label{eq:oeis-threshold-bound}
+n\text{ odd composite},\qquad n<M_k
+\quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le p_k.
+\end{equation}
+For the cumulative maximum, for \(k\ge1\) and \(N\ge0\),
+\[
+ Q_{\mathrm{MR}}(N)\le p_k\quad\Longleftrightarrow\quad N<M_k.
+\]
+For \(N<M_k\) apply \eqref{eq:oeis-threshold-bound} to every input in the finite set. At \(N<9\), the empty-set convention gives the inequality. Conversely, if \(N\ge M_k\), then \(M_k\) itself passes the first \(k\) bases and \(Q_{\mathrm{MR}}(N)\ge q_{\mathrm{MR}}(M_k)>p_k\).
+
+Section~\ref{sec:agp-finite-bases} gives existence of \(M_k\) for all \(k\ge1\). Put \(M_0=9\). For \(N\ge9\),
+\[
+ Q_{\mathrm{MR}}(N)=p_{1+\max\{k\ge0:M_k\le N\}}.
+\]
+Indeed \(M_k>p_k\), since if \(M_k\le p_k\) then a proper prime divisor of \(M_k\) is among the first \(k\) primes and rejects as a nonunit. Thus the maximum index is finite. If it is \(j\), \(N<M_{j+1}\) gives \(Q_{\mathrm{MR}}(N)\le p_{j+1}\). For \(j\ge1\), \(M_j\le N\) gives \(Q_{\mathrm{MR}}(N)>p_j\). For \(j=0\), \(Q_{\mathrm{MR}}(N)\ge q_{\mathrm{MR}}(9)=2\). This determines the \hyperlink{proof:oeis-record-steps}{steps shown in the figure} even if thresholds repeat.
+
+\begin{figure}[!hbp]
+\centering
+\includegraphics[width=\textwidth]{figures/oeis_mr_bounds.pdf}
+\caption{Cumulative maximum \(Q_{\mathrm{MR}}(N)\) from OEIS A006945 and A014233, compared with the GRH bounds \(F(L)\) with a Gaussian correction and the quadratic bound \(B_d(L)\). The horizontal axis is \(L=\ln N\), and the comparison extends to the last published OEIS value. In this range \(F(L)=B_{1/4}(L)\) by Lemma~\ref{lem:gaussian-quarter-crossing}. Figure~\ref{fig:gaussian} shows the range where the Gaussian-corrected branch is active.}
+\label{fig:oeis-mr-bounds}
+\end{figure}
+
+\hypertarget{proof:oeis-record-steps}{}The steps in Figure~\ref{fig:oeis-mr-bounds} are determined by the least rejecting prime base \(p_j\) of each record \(m\). For \(m\le N\), \(Q_{\mathrm{MR}}(N)\ge p_j\). The smallest odd composite passing all prime bases through \(p_j\) is \(M_j\), so for \(N<M_j\) the bound \eqref{eq:oeis-threshold-bound} gives \(Q_{\mathrm{MR}}(N)\le p_j\). Thus \(Q_{\mathrm{MR}}(N)=p_j\) on \(m\le N<M_j\). At the last recorded input, combine its least rejecting prime base with the upper bound just below it to obtain the value at that point. The two test cutoffs shown are the Gaussian-corrected bound in Section~\ref{sec:gaussian-target} and the quadratic bound in Section~\ref{sec:mr-spline-global}. Both are nondecreasing as the scale grows, so they give \hyperlink{proof:gaussian-cumulative-cutoff}{cumulative upper bounds}.
+
+The strict threshold \(n<M_k\) is essential because \(n=M_k\) passes every one of the first \(k\) prime bases. To state an equivalence for primality testing, first handle the small primes up to the tested bases.
+
+The A014233 data consulted on November 25, 2026, cover \(k=1,\ldots,13\). The minimality of the listed \(M_k\) comes from the literature. The least rejecting prime bases and factorization types of these specific integers were also checked by individual computations for this paper. \cite{O2,O3,O4}
+
+\begin{longtable}{@{}rrlrp{.31\linewidth}@{}}
+\caption{Least odd composites passing the first prime bases}\label{tab:mr-thresholds}\\
+\toprule
+\(k\)&\(p_k\)&\(M_k\)&\(q_{\mathrm{MR}}(M_k)\)&Factorization type\\
+\midrule
+\endfirsthead
+\caption[]{Least odd composites passing the first prime bases (continued)}\\
+\toprule
+\(k\)&\(p_k\)&\(M_k\)&\(q_{\mathrm{MR}}(M_k)\)&Factorization type\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\(1\)&\(2\)&\(2047\)&\(3\)&Product of two primes\\
+\(2\)&\(3\)&\(1373653\)&\(5\)&Product of two primes\\
+\(3\)&\(5\)&\(25326001\)&\(7\)&Product of two primes\\
+\(4\)&\(7\)&\(3215031751\)&\(11\)&Uniform Korselt triple (\(t=1\))\\
+\(5\)&\(11\)&\(2152302898747\)&\(13\)&Uniform Korselt triple (\(t=1\))\\
+\(6\)&\(13\)&\(3474749660383\)&\(17\)&Uniform Korselt triple (\(t=1\))\\
+\(7\)&\(17\)&\(341550071728321\)&\(23\)&Product of two primes\\
+\(8\)&\(19\)&\(341550071728321\)&\(23\)&Product of two primes\\
+\(9\)&\(23\)&\(3825123056546413051\)&\(37\)&Uniform Korselt triple (\(t=1\))\\
+\(10\)&\(29\)&\(3825123056546413051\)&\(37\)&Uniform Korselt triple (\(t=1\))\\
+\(11\)&\(31\)&\(3825123056546413051\)&\(37\)&Uniform Korselt triple (\(t=1\))\\
+\(12\)&\(37\)&\(318665857834031151167461\)&\(41\)&Product of two primes\\
+\(13\)&\(41\)&\(3317044064679887385961981\)&\(43\)&Product of two primes\\
+\end{longtable}
+
+Some thresholds repeat, as in \(M_7=M_8\) and \(M_9=M_{10}=M_{11}\). The least failing prime bases of \(341550071728321\) and \(3825123056546413051\) are 23 and 37, respectively. Thus an A006945 index on a repeated entry can differ from the prime index of its actual least witness.
+
+\textbf{Sources of minimality.} Earlier finite searches for strong pseudoprimes establish the small entries. Jiang--Deng establish \(M_9=M_{10}=M_{11}\), while Theorem 1.1 of Sorenson--Webster establishes \(M_{12},M_{13}\). The heuristic assumptions in the latter work concern the computational complexity of the search. Its reported minima are unconditional. \cite{O3,O4}
+
+A candidate \(C\) known to pass the first \(k\) bases gives \(M_k\le C\). To use \eqref{eq:oeis-threshold-bound} for every input \(n<C\), a lower bound \(C\le M_k\) is needed. The comparison here uses established minima or independently proved lower bounds \(B\le M_k\).
+
+
+
+\subsection{Composites passing a finite set of bases and bounds on their size}\label{sec:agp-finite-bases}
+
+For a finite set \(A\) of positive integers, let \(m(A)\) be the least odd composite satisfying \(\operatorname{Pass}(n,a)\) for every \(a\in A\), and \(m_{\mathrm C}(A)\) the least Carmichael number with the same property.
+
+For any natural numbers \(B,C\), there exists a Carmichael number greater than \(C\) passing all integer bases \(1,\ldots,B\). This unconditional theorem is formalized at the fixed version in Appendix~\ref{app:agp-initial-bases}. It gives existence of every \(M_k\) from Section~\ref{sec:sequence-comparison} and implies \(Q_{\mathrm{MR}}(N)\to\infty\). \cite{AGP94,AGPLean}
+
+By the same theorem both minima are defined, with \(m(A)\le m_{\mathrm C}(A)\), and both are nondecreasing under \(A\subseteq A'\). The inequality \(m_{\mathrm C}(A)\le X\) is equivalent to existence of a Carmichael number up to \(X\) that passes every base. Passing depends on the residue of the base modulo \(n\). For example, \(n\mid a\) forces rejection.
+
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
+\toprule
+Search domain & Existence or nonexistence condition\\
+\midrule
+Positive finite bases, unbounded input & Unconditionally, arbitrarily large inputs pass every base.\\
+Odd composites up to \(X\) & Existence means \(m(A)\le X\), and nonexistence means \(m(A)>X\).\\
+Carmichael numbers up to \(X\) & Use the same comparison with \(m_{\mathrm C}(A)\).\\
+Specified candidate prime factors & Test the Korselt conditions and local signs for each subset (Appendix~\ref{app:agp-product-certificate}).\\
+Fixed finite catalogue & Check coprimality and local signs for each candidate. Lemma~\ref{lem:agp-catalogue-colouring} tests a uniform guarantee.\\
+Group construction at a fixed modulus & A subproduct equal to 1 is sufficient for existence.\\
+Fixed family of three linear forms & Congruence conditions and simultaneous primality give existence. A base rejecting all parameters gives nonexistence (Appendix~\ref{app:agp-three-prime-families}).\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{prooflemma}[Bounded existence and the cumulative maximum]\label{prop:finite-base-duality}
+For an integer \(X\ge9\) and real \(B\ge0\), put \(P_B=\{p\le B:p\text{ prime}\}\). Then
+\[
+ m(P_B)\le X\quad\Longleftrightarrow\quad Q_{\mathrm{MR}}(X)>B.
+\]
+Consequently, under GRH, \(B\ge F(\log X)\) implies \(m(P_B)>X\).
+\end{prooflemma}
+\begin{proof}
+An odd composite \(n\) passes every base in \(P_B\) exactly when \(q_{\mathrm{MR}}(n)>B\). Quantifying over odd composites up to \(X\) gives the equivalence. Under GRH, Corollary~\ref{thm:mr-cumulative} gives \(Q_{\mathrm{MR}}(X)\le F(\log X)\).
+\end{proof}
+
+Thus under GRH, if \(A\) contains every prime up to \(F(\log X)\), then \(m(A)>X\). The largest base alone does not decide coverage. For \(A=\{19\}\), the input 9 passes since \(19\equiv1\pmod9\).
+
+In particular, under GRH let \(B\ge2\) and let an odd composite \(n\) pass all bases in \(P_B\). From \(B<q_{\mathrm{MR}}(n)\le\max\{2,d(\log n)^2\}\) we get \(n>\exp(\sqrt{B/d})\). For a nonexceptional type, or when \(\log n\le\MRQuarterLimit\), the quarter-square bound gives \(n>\exp(2\sqrt B)\). The bound retaining the Gaussian correction is \(B<F(\log n)\).
+
+\paragraph{Structural existence upper bound under GRH}
+Let \(r(A)\) be the \(\mathbb F_2\)-dimension spanned by \(A\) in the square-class group of the positive rationals. Let \(\nu_3(A)\) count primes congruent to \(3\bmod4\) that divide some member of \(A\), and put \(H_C(A)=C+r(A)+\log(\nu_3(A)+2)\).
+
+\begin{prooflemma}[Upper bound for a Carmichael number passing all bases]\label{prop:structural-agp-bound}
+Assume GRH and let \(\phi=(1+\sqrt5)/2\). For every \(\gamma>1/\log\phi\), some \(C_\gamma>e^e\) satisfies, for every finite set \(A\) of positive integers,
+\[
+ m_{\mathrm C}(A)\le
+ \exp\!\left(H_{C_\gamma}(A)^{\gamma\log\log H_{C_\gamma}(A)}\right).
+\]
+\end{prooflemma}
+We cite \lean|leastPassingCarmichael_le_golden_GRH| at the fixed version. The theorem supplies an existential constant \(C_\gamma\), uniform in \(A\). Appendix~\ref{app:agp-product-certificate} gives product bounds from concrete candidate primes. \cite{AGPQuantLean}
+
+\begin{prooflemma}[Quantitative lower bound for the cumulative maximum]\label{cor:cumulative-agp-lower}
+For all sufficiently large integers \(X\), unconditionally,
+\[
+ Q_{\mathrm{MR}}(X)>(\log X)^{1/(3\log\log\log X)}.
+\]
+Under GRH, for any \(\kappa>1/\log\phi\), the 3 in the denominator can be replaced by \(\kappa\) for sufficiently large \(X\).
+\end{prooflemma}
+\begin{proof}
+Unconditionally, write \(h_3(X)\) for the right side and apply AGP Theorem 3 to the first \(k=\lfloor h_3(X)\rfloor\) prime bases. A Carmichael number up to \(X\) passes them all, so \(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1>h_3(X)\). \cite{AGP94}
+
+Under GRH choose \(1/\log\phi<\gamma<\kappa\) and fix \(C_\gamma\) of Lemma~\ref{prop:structural-agp-bound}. Put \(T=\log\log X\) and \(k=\lfloor\exp(T/(\kappa\log T))\rfloor\). The first \(k\) prime bases have independent square classes, and at most \(k\) are \(3\bmod4\). Thus the structural parameter is at most \(h=C_\gamma+k+\log(k+2)\). As \(\log h\sim T/(\kappa\log T)\) and \(\log\log h\sim\log T\), \(\gamma\log h\log\log h<T\) for sufficiently large \(X\). Hence \(\exp(h^{\gamma\log\log h})<X\), and \(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1\) again gives the result.
+\end{proof}
+
+\paragraph{Number of bases needed in an arbitrary prime set}
+Put \(h_\kappa(X)=(\log X)^{1/(\kappa\log\log\log X)}\). For sufficiently large \(X\), any prime-base set \(A\) rejecting every odd composite up to \(X\) must have \(|A|>h_3(X)\) unconditionally, by applying AGP Theorem 3 to \(A\). Under GRH, for each \(\kappa>1/\log\phi\), it must have \(|A|>h_\kappa(X)\). Indeed, if \(|A|\le\lfloor h_\kappa(X)\rfloor=k\), independence of prime square classes gives \(r(A)=|A|\le k\), and \(\nu_3(A)\le k\). The inversion of the structural parameter above is uniform over the selection of bases, giving \(m_{\mathrm C}(A)<X\). \cite{AGP94}
+
+More generally, under GRH and for fixed \(\kappa>1/\log\phi\), there is \(X_0(\kappa)\) independent of \(A\). For every integer \(X\ge X_0(\kappa)\) and finite set \(A\) of positive integers, \(r(A)+\log(\nu_3(A)+2)\le h_\kappa(X)\) implies \(m_{\mathrm C}(A)<X\). In Lemma~\ref{prop:structural-agp-bound}, choose \(1/\log\phi<\gamma<\kappa\). The structural parameter is at most \(C_\gamma+h_\kappa(X)\) and the same inversion applies. Rejecting all odd composites up to \(X\) therefore requires this structural quantity to exceed \(h_\kappa(X)\).
+
+\subsection{Uniform Korselt triples among Miller--Rabin records}\label{ux4e00ux69d8-korselt-ux4e09ux91cdux7a4dux3068-mr-ux306eux8a18ux9332ux4f8bux306eux63a5ux70b9}
+
+For a Carmichael number \(n\) that is a product of three primes all \(3\bmod4\), a coprime base passes exactly when its local Legendre symbols agree. Noncoprime bases reject. For a general uniform Korselt triple with common valuation at least 2, one must compare the 2-adic valuations of the local orders. In the family \((m+1)(5m+1)(13m+1)\), base 5 rejects when \(m\equiv2\pmod4\). In the family \((m+1)(5m+1)(9m+1)\), congruence conditions can align the local signs at initial integer bases. Lemma~\ref{lem:agp-conditional-ukt} uses a uniform prime-tuple hypothesis for simultaneous primality and a size bound. Appendix~\ref{app:agp-three-prime-families} gives the calculations and examples for the two families.
+
+Many early terms of A382791 are detected by small prime bases. The same factorization type also occurs among finite thresholds in A014233. Four distinct integers attaining \(M_4,M_5,M_6,M_9=M_{10}=M_{11}\) are uniform Korselt triples. Their factorizations are in Table~\ref{tab:ukt-record-factors}.
+
+They satisfy all Korselt conditions and have common valuation \(t=1\), connecting the arithmetic type in A382791 to the finite-range Miller--Rabin records in A014233. Their individual ratios \(q_{\mathrm{MR}}(n)/(\log n)^2\) serve as record examples. The global and quarter-square coefficients are upper bounds with separate scope.
+
+The numerical comparisons use A006945 and A014233 as finite thresholds for all odd composites, and A382791 as a sample of uniform Korselt triples. The overall worst-case records and records restricted to a type are distinguished in comparisons with analytic bounds.
+
+\subsection{Reduction to prime bases}\label{ux7d20ux6570ux5e95ux3078ux306eux9084ux5143ux306bux95a2ux3059ux308bux6ce8ux610f}
+
+A rejecting integer base can have only passing prime factors. For example, at \(n=85\), the bases 13 and 47 pass while their product 611 rejects.
+
+Indeed \(n-1=4\cdot21\) and \(13^2\equiv47^2\equiv-1\pmod{85}\), so 13 and 47 pass. For the product, \(611\equiv16\pmod{85}\), while \(16^2\equiv1\) and \(16\ne\pm1\), so it rejects.
+
+To obtain a prime base, use a theorem supplying a prime outside the local subgroup, or use multiplicativity of a character to transfer a nontrivial value to a prime factor and then to a witness.
+

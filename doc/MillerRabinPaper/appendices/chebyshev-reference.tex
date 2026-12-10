@@ -1,0 +1,14 @@
+\section{Chebyshev 関数の長い有限区間に関する参考宣言}\label{app:chebyshev-reference}
+Büthe は \(11<x\le10^{19}\) で \(|\psi(x)-x|\le(47/50)\sqrt{x}\) を得た。\cite{Buthe1511}
+次の三つの Lean 宣言はいずれも本プロジェクトでは未証明であり、参考情報として掲載する。本稿の証明には第~\ref{sec:chebyshev}節に示した既存の公開定理を用いる。各宣言案の証明は \lean|sorry| としている。最初の二つの上端は宣言案で指定した値である。第三の宣言案は文献の範囲に端点 \(x=11\) を加えている。
+
+\begin{leancode}
+theorem psi_error_le_four_fifths {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 36076580711678) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (4 / 5 : ℝ) := by sorry
+
+theorem psi_error_le_eighty_one_percent {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 36076729684088) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by sorry
+
+theorem psi_buthe_bound {x : ℝ} (hx : 11 ≤ x) (hx' : x ≤ 10 ^ 19) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (47 / 50 : ℝ) := by sorry
+\end{leancode}

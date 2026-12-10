@@ -1,0 +1,79 @@
+\subsubsection{Uniform logarithmic approximation to the digamma function}
+\label{proof:digamma-log-error}
+
+\paragraph{Series from Euler's limit formula}
+\hypertarget{proof:digamma-euler-series}{}
+Write \(\psi_\Gamma=\Gamma'/\Gamma\) and use the principal branch of
+the complex logarithm. For \(\Re z>0\), define
+\(c_n(z)=(z-1)/(n+1)+\log(n+1)-\log(z+n)\).
+The theorem \lean|Gamma_eq_exp_logGammaSeries| uses Mathlib's
+\lean|Complex.GammaSeq_tendsto_Gamma|. Write Euler's finite product
+as an exponential, normalize by the harmonic numbers, and take the
+limit to get
+\[
+\Gamma(z)=\exp\left(-\gamma(z-1)+\sum_{n\ge0}c_n(z)\right),
+\]
+where \(\gamma\) is Euler's constant.
+
+Each \(c_n\) satisfies \(c_n(1)=0\) and has derivative
+\((z-1)/((n+1)(z+n))\). On compact subsets of the right half-plane,
+these derivatives are bounded by a constant times \((n+1)^{-2}\).
+The summable bound justifies termwise differentiation in
+\lean|logCorrection_summable_and_deriv|. Differentiating the exponential
+and dividing by \(\Gamma(z)\) gives \lean|digamma_eq_resolventSeries|,
+\[
+\psi_\Gamma(z)=-\gamma+\sum_{n\ge0}\left(\frac1{n+1}-\frac1{z+n}\right).
+\]
+This leads to the \hyperlink{proof:digamma-log-telescope}{uniform error series}.
+
+\paragraph{Telescoping the partial sums and bounding the error}
+\hypertarget{proof:digamma-log-telescope}{}
+For \(\Re z\ge1/2\), \lean|digamma_sub_log_eq_tsum_digammaLogError| gives
+\[
+\psi_\Gamma(z)-\log z=
+\sum_{n\ge0}\left(\log(z+n+1)-\log(z+n)-\frac1{z+n}\right).
+\]
+Putting \(H_N=\sum_{k=1}^N1/k\), the finite logarithmic differences
+telescope to give
+\[
+\begin{aligned}
+&\sum_{n=0}^{N-1}\left(\log(z+n+1)-\log(z+n)-\frac1{z+n}\right)\\
+&\qquad=\log(z+N)-\log z-H_N+
+\sum_{n=0}^{N-1}\left(\frac1{n+1}-\frac1{z+n}\right).
+\end{aligned}
+\]
+The theorem \lean|tendsto_log_shift_sub_log_nat_add_one| gives
+\(\log(z+N)-\log(N+1)\to0\). The limits
+\(H_N-\log(N+1)\to\gamma\) from
+\lean|Real.tendsto_harmonic_sub_log_add_one| and
+\(\psi_\Gamma(z)+\gamma\) for the last sum from the
+\hyperlink{proof:digamma-euler-series}{Euler series} cancel the constants.
+
+For \(w=z+n\), each term is
+\(\int_0^1((w+u)^{-1}-w^{-1})\,du\) along the horizontal segment in
+the right half-plane. We have \(|w+u|,|w|\ge(n+1)/2\). The
+difference is \(-u/(w(w+u))\), of absolute value at most
+\(4/(n+1)^2\) for \(0\le u\le1\). The theorem
+\lean|norm_digamma_sub_log_le| sums this bound. Mathlib's
+\lean|hasSum_zeta_two| and \lean|Real.pi_lt_d2| give
+\[
+|\psi_\Gamma(z)-\log z|\le4\sum_{m\ge1}\frac1{m^2}
+=\frac{2\pi^2}{3}\le8.
+\]
+This is \lean|norm_digamma_sub_log_le_eight|, used after shifting the
+argument to the right in the
+\hyperlink{proof:triangle-gamma-central-log}{height estimate for the triangular kernel's gamma factor}.
+
+\paragraph{Linear bound at a positive real part}
+\hypertarget{proof:digamma-linear-positive}{}
+For \(\Re z\ge\delta>0\), use Mathlib's \lean|Complex.digamma_apply_add_one|
+to write \(\psi_\Gamma(z)=\psi_\Gamma(z+1)-1/z\).
+The logarithmic approximation applies since \(\Re(z+1)>1\).
+The principal argument has absolute value at most \(\pi\).
+Combining \(\log|z+1|\le|z+1|-1\le|z|\) and \(|1/z|\le1/\delta\)
+gives \lean|norm_digamma_le_linear_of_re_ge|,
+\[
+|\psi_\Gamma(z)|\le |z|+\pi+8+1/\delta.
+\]
+The case \(\delta=1/4\) is used for the
+\hyperlink{proof:triangle-gamma-central-log}{low-height central-line gamma bound}.

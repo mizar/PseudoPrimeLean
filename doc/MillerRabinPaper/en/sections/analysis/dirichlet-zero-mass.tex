@@ -1,0 +1,66 @@
+\subsubsection{Zero mass of a primitive Dirichlet character}
+\label{proof:dirichlet-zero-mass}
+
+Let \(q\) be the modulus of a primitive nonprincipal character \(\chi\),
+let \(F_\chi\) be its completed \(L\)-function, and set
+\(D_\chi=F_\chi'/F_\chi\). The Lean definition \lean|primitiveBRe|
+denotes \(b_\chi=\Re D_\chi(0)+\tfrac12\log q\).
+Under GRH, put
+\[
+Z_\chi=\sum_\rho m_\chi(\rho)\Re(1/\rho),
+\]
+where \(m_\chi(\rho)\) is the multiplicity of a zero of the completed
+function.
+
+\hypertarget{proof:dirichlet-zero-weight-summability}{}
+For absolute convergence, first consider the weights
+\(m_\chi(\rho)/(1+|\rho|^2)\).
+The theorem \lean|finsum_divisor_completedLFunction_le| counts zeros
+with multiplicity in the disc of radius \(R\) using Jensen's formula.
+Growth of the completed \(L\)-function at radius \(2R\) gives
+\(O_\chi(R\log R)\) zeros for a fixed character.
+On the shell \(2^k\le|\rho|<2^{k+1}\),
+\lean|sum_completedZeroWeight_shell_le| uses the denominator
+\(4^k\) to bound the shell sum by \(O_\chi((k+1)2^{-k})\).
+The inner disc has finitely many zeros, and the outer bounds are
+summable in \(k\), so \lean|summable_completedZeroWeight| gives
+convergence of the whole sum.
+
+\hypertarget{proof:dirichlet-hadamard-endpoints}{}
+The theorem \lean|completedLogDeriv_one_sub_zero_eq| approximates
+the centered difference \(D_\chi(1)-D_\chi(0)\) along a sequence of
+radii avoiding the zeros. The error in
+\lean|centeredLogDeriv_truncatedGenus_le| tends to zero and
+\lean|tendsto_truncatedGenusSum_one| sends the finite sums to the
+absolutely convergent zero series. Thus
+\[
+D_\chi(1)-D_\chi(0)=\sum_\rho\frac{m_\chi(\rho)}{\rho(1-\rho)}.
+\]
+For \(|\rho|\ge2\), each summand is bounded in absolute value by
+a constant times the
+\hyperlink{proof:dirichlet-zero-weight-summability}{previously bounded weight}.
+The proof of absolute convergence is
+\lean|summable_completedGenusOneTerm_one|.
+
+The theorem \lean|BRe_add_inv_eq_neg_zeroMass_RH| combines this
+\hyperlink{proof:dirichlet-hadamard-endpoints}{formula for the endpoint difference}
+with the functional-equation relation from
+\lean|completedLogDeriv_functionalEq_zero|,
+\(-D_\chi(1)=\log q+D_{\chi^{-1}}(0)\).
+On the critical line, \(1-\rho=\overline\rho\), so
+\(1/(1-\rho)+1/\rho=2\Re(1/\rho)\). Hence
+\(b_\chi+b_{\chi^{-1}}=-2Z_\chi\).
+The real constants agree for inverse characters by
+\lean|primitiveBRe_inv_eq|, giving \(b_\chi=-Z_\chi\).
+As \(\Re(1/\rho)=1/(2|\rho|^2)\), we have
+\[
+|b_\chi|=Z_\chi,\qquad
+\sum_\rho\frac{m_\chi(\rho)}{|\rho|^2}=2|b_\chi|.
+\]
+These are the identities in \lean|tsum_invNormSq_eq_abs_BRe_GRH|.
+
+The theorem \lean|completedLogDeriv_deriv_mass_GRH| passes a
+finite-radius derivative estimate to the limit along radii avoiding the
+zeros, giving \(|D_\chi'(0)|\le2Z_\chi\). The inverse-square sum and
+the bound at zero enter the
+\hyperlink{proof:even-gap-character-residues}{residue bounds for the reciprocal and logarithmic weights}.

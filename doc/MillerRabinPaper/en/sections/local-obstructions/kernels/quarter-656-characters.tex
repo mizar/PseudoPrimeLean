@@ -1,0 +1,238 @@
+\paragraph{Upper bound on the three-character side}\hypertarget{proof:bridge663-characters}{}
+First use the \hyperlink{proof:bridge663-euler}{constraints on the pair character values} to bound the weighted sum for the three characters below. At prime powers \(m\le X\) we have \(\tau(m)=3\), and at all \(m\) we have \(\tau(m)\ge-1\). Thus for a nonnegative weight \(W\), the sum for the three characters is at least \(4S_W(X)-S_W(U)\). For a chosen finite set \(K\) of powers \(m=\ell^j\le U=Xe^{21/8}\) with \(j\ge2\), we also have \(\ell\le\sqrt U=re^{21/16}<X\). Each character has value \(1\) at the prime base, so complete multiplicativity gives \(\tau(m)=3\) on \(K\). Its contribution strengthens the lower bound:
+\[
+4S_W(X)-S_W(U)+4\sum_{m\in K}\Lambda(m)W(m)
+\le \sum_{m\le U}\Lambda(m)W(m)\tau(m).
+\]
+Start with \(\tau(m)\ge-1\) in every term \(m\le U\), then replace \(-1\) by 3 for \(m\le X\) and \(m\in K\). Every element of \(K\) is above \(X\), so the two ranges are disjoint. Within \lean|quarter_recovered_prefix_663|, \lean|quarter_forward_recovered_663| gives the forward comparison with this recovery. The theorem \lean|quarter_forward_quadratic_split_663| separates the contribution of the auxiliary kernel and \lean|quarter_forward_prefix_663| rewrites the contribution up to \(X\), giving the comparison used by \lean|quarter_scaled_comparison_upper|.
+
+Next apply the weighted explicit formula to each of the three characters. In Lean, \lean|quarter_main_arch_split_656| splits the infinite-place contribution of the main kernel. The theorems \lean|quarter_even_level_gamma_656| and \lean|quarter_level_gamma_central_656| use evenness to extract the common gamma term. If \(R=\Re\widehat W(X^{-1})\) is the kernel value on the reflected side, the three log conductors sum to give \(4rR\). Here \(\widehat W\) is \lean|quarterKernel656.transform|, evaluated by the closed form in \lean|rationalPole_transform|.
+
+The theorem \lean|quarter_three_cosine_split_656| separates the zero term into a common main term and a remainder. With the auxiliary shifts included, the Euler tail in the \hyperlink{proof:bridge663-cosine}{cosine explicit formula} cancels the same term in the forward comparison, and the remaining main terms are bounded above. Combining these with the conductor, gamma and Euler terms of the main kernel and the kernel mass constant gives an upper bound with the three-character auxiliary term and \(14.55079583\) on the left in the case \(r\le663/2\). The \hyperlink{proof:bridge663-compare}{rational comparison} combines it with the \hyperlink{proof:bridge663-principal}{lower bound for the principal character}.
+
+\paragraph{Endpoint estimates for the recovered contribution}\hypertarget{proof:bridge663-power-transfer}{}
+Fix a finite set \(K\) and a lower radius \(a>0\). Assume \(a\le r\), and for every \(m\in K\) assume \(r^2<m\) and \(\log(m/a^2)\le21/8\). At \(X=r^2\), the kernel from Section~\ref{proof:rational-pole-common} gives
+\[
+W(m)=\frac{v_r^5e^{-v_r}}{120\sqrt m},
+\qquad v_r=\frac{11}{10}\left(\frac{21}{8}-\log(m/r^2)\right).
+\]
+Monotonicity of the logarithm gives \(0\le v_a\le v_r\le(11/10)(21/8)<5\). The derivative \(v^4e^{-v}(5-v)\) of \(v^5e^{-v}\) is nonnegative in this range. The theorem \lean|weight_radius_mono| transfers the weight for each term from \(a\), and \lean|bridge_power_transfer| uses \(\Lambda(m)\ge0\) to transfer the lower bound on the sum.
+
+The evaluation radii \(a\) in the three cases are \(325,329,330\), respectively. The first and third cases use \lean|fixedPowers663|, obtained by removing \(331^2\) from \lean|fixedPowers656 true|. This ensures \(r^2<m\) in the third case, where \(r\) can exceed 331. The theorem \lean|fixed_power_support_lt_337|, used by \lean|fixed_power_support_663|, certifies \(337^2\le m\) throughout the remaining set. Thus \(r\le663/2<337\) gives \(r^2<m\). The upper end of the support follows by checking \(\log(m/325^2)<21/8\) at radius 325 and using that \(m/r^2\) decreases for \(r\ge325\). The second case retains the \hyperlink{proof:kernel656-power-credit}{finite set from the earlier interval}, \lean|fixedPowers656 true|. The theorem \lean|quarter_bridge_power_support_660| certifies \(m>330^2=108900\) throughout that set, so \(331^2\) also lies beyond the cutoff. The upper support endpoint was certified at radius \(325\), and for \(r\ge329\) we have \(\log(m/r^2)\le\log(m/325^2)\le21/8\). The lower bound at radius \(329\) with the same set therefore holds on all of \([329,330]\).
+
+At each endpoint the contribution of \(m=p^j\) uses \(\Lambda(m)=\log p\). The \hyperlink{proof:kernel656-power-row}{rational term certificate} \lean|PowerRow656.sound| obtains a lower bound using rational enclosures of the logarithm, exponential and square root. The sums at 329 and 330 are \lean|quarter_power_gain_329| and \lean|quarter_power_gain_330|, and reuse at 325 is \lean|fixed_power_gain_at_325|. The last lemma discards the already certified row for \(p^j=331^2\) and checks the remaining integer credit \(137116529\). It checks that the index image under \(p^j\) equals \lean|fixedPowers663| and that the image has the same cardinality as the set of rows. By \lean|Finset.injOn_of_card_image_eq| and \lean|Finset.sum_image|, the sum of row bounds transfers to the prime-power sum with each power counted once. These bounds supply \(P\) in the \hyperlink{proof:bridge663-rational-rows}{rational comparison table}.
+
+\paragraph{Forward comparison constant and recovered prime powers}\hypertarget{proof:bridge663-forward-credit}{}
+The final interval uses the case \(r\le663/2\) of \lean|quarter_scaled_recovered_prefix|. The theorem \lean|quarter_scaled_forward_663| bounds the weighted sum for the three characters and the auxiliary shifts using the cosine terms, the contour remainder and the conductor terms. It gives \(3.64052193\) on the left. With \(d(m)=3-\tau(m)\) and \(W(m)=0\) off its support, \lean|quarter_bridge_recovery| gives
+\[
+\sum_{m>X}\Lambda(m)\bigl((4-d(m))W(m)-d(m)g(m)\bigr)
+\ \ge\
+4\sum_{m\in K}\Lambda(m)W(m)-0.011693.
+\]
+Here \(g\) is \lean|quarterDensity663|. At every \hyperlink{proof:bridge663-characters}{recovered prime power} we have \(d(m)=0\), so the contribution is \(4\Lambda(m)W(m)\). The \hyperlink{proof:bridge663-recovery-error}{lower-bound correction for the remainder} is \(0.011693\). The \hyperlink{proof:bridge663-power-transfer}{recovered sum over \(K\)} is kept as a separate term.
+
+The theorems \lean|quarter_euler_split_above_663| and \lean|quarter_forward_quadratic_split_663| split the sum above \(X\) into a kernel sum and an Euler tail. The theorem \lean|quarter_forward_prefix_663| uses the value \(1\) of the characters up to \(X\). Substitution into the forward comparison gives \(3.64052193-0.011693=3.62882893\). The subsequent cosine estimate incorporates it into the \hyperlink{proof:bridge663-common-constants}{common constant for the final comparison}.
+
+\paragraph{Nonnegativity of the combined kernel and termwise comparison}\hypertarget{proof:bridge663-profile-sign}{}
+The reflected profile \lean|quarterProfile663| combines the symmetric kernels at individual shifts and at shift differences using the auxiliary shift coefficients and their products. The theorem \lean|profile_expand| expands the symmetric kernels and expresses \(F(v)=\mathrm{quarterProfile663}(v)\) as a quadratic in \(v-23/2\). From rational Taylor approximations and error bounds for the exponential factors, \lean|profile_coeff_bounds| encloses the constant, linear and quadratic coefficients respectively in
+\[
+[-9.917282,-9.917281],\quad[-5.446822,-5.446821],\quad
+[3.549579,3.549580].
+\]
+
+Set \(s=\log(t/r^2)\ge0\). The \hyperlink{proof:bridge663-profile-sign}{nonnegativity of the tail weight} in \lean|quarter_profile_nonneg_663| uses the \hyperlink{proof:bridge663-profile-outer}{outer-range estimate} \lean|quarter_profile_low_663| for \(0\le s\le1\). For \(1<s\le21/8\) it uses \lean|quarter_profile_middle_lower| and a \hyperlink{proof:bridge663-bernstein}{lower bound from Bernstein coefficients}. Off the support, for \(s>21/8\), the main kernel vanishes and \lean|quarter_profile_beyond_663| gives the sign of the reflected kernel. Multiplying by the positive factor \(t^{-8/5}\) returns the actual weight. This gives \(W(t)+g(t)\ge0\) on the whole tail for \(r\ge328\).
+
+\hypertarget{proof:bridge663-profile-outer}{}On the outer ranges, the lower endpoints of the coefficient enclosures give \(F(v)\ge q(z)=-9.917282-5.446822z+3.549579z^2\) for \(z=v-23/2\ge0\). The theorem \lean|quarter_profile_gt_neg20_663| uses \((z-0.77)^2\ge0\) to prove \(q(z)>-20\). For \(0\le s\le1\), the forward profile has lower bounds \(e^{-231/80}\ge0.05\), \(r^{11/5}\ge328^2\), \(e^{11s/5}\ge1\) and \(21/8-s\ge13/8\) for its factors. Their product with the last bound raised to the fifth power and with \((11/10)^5/120\) is greater than 20, giving \lean|quarter_profile_low_663|.
+
+Outside the support, use \(v=2\log r+s\ge2\cdot5.793+21/8>14.21\). Expanding \(q(z)\) about \(z=14.21-23/2\) gives a positive constant and positive linear and quadratic coefficients. The theorems \lean|quarter_profile_pos_663| and \lean|quarter_profile_beyond_663| give positivity on the reflected side where the forward weight vanishes. These two estimates and the middle-range checks below yield \lean|quarter_profile_nonneg_663|.
+
+\hypertarget{proof:bridge663-bernstein}{}On the middle range, a Taylor polynomial of degree 7 bounds the exponential below at nonnegative arguments. The rational polynomial used in \lean|quarter_profile_middle_lower| is
+\[
+P(s)=-9.917282-5.446822(0.086+s)+3.549579(0.086+s)^2
+ +250(21/8-s)^5\sum_{k=0}^{7}\frac{((11/5)s)^k}{k!}.
+\]
+The subdivision points are \(1,2,23/10,12/5,49/20,5/2,51/20,21/8\). On each adjacent interval \([a,b]\), put \(s=a+(b-a)x\) and expand \(P(s)=\sum_{j=0}^{12}p_j x^j\) by \lean|middle_power|. The Bernstein coefficients are
+\[
+b_i=\sum_{j=0}^{i}p_j\frac{\binom{i}{j}}{\binom{12}{j}},
+\qquad 0\le i\le12.
+\]
+This conversion follows by expanding \(x^j=x^j(x+(1-x))^{12-j}\). The theorem \lean|bern_check| checks nonnegativity of the rational coefficients on all seven intervals. Each basis polynomial \(\binom{12}{i}x^i(1-x)^{12-i}\) is nonnegative for \(0\le x\le1\), so \lean|middle_cell| and \lean|middle_nonneg| give \(P(s)\ge0\) on the whole middle range.
+
+For \(0\le d(t)\le4\) we have
+\[
+(4-d(t))W(t)-d(t)g(t)+4g(t)=(4-d(t))(W(t)+g(t))\ge0.
+\]
+This is the termwise lower bound of \lean|quarter_physical_euler_663|. The \hyperlink{proof:bridge663-recovery-error}{prime-power recovery comparison} uses it away from the recovered points.
+
+
+\paragraph{Tail of the signed density}\hypertarget{proof:bridge663-signed-density}{}
+The density for the forward comparison is \(g(t)=t^{-8/5}F(\log t)\), where \(F\) is \lean|quarterProfile663|, a quadratic in \(\log t-23/2\). Applying the \hyperlink{proof:bridge663-reflected-moments}{same partial summation formula as for the Mangoldt moments} to \(g\) gives
+\[
+\sum_{m>X}\Lambda(m)g(m)
+=\int_X^\infty g(t)\,dt-(\psi(X)-X)g(X)
+ -\int_X^\infty(\psi(t)-t)g'(t)\,dt.
+\]
+Retain the sign of \(g\) in the main integral. By \lean|quarter_profile_boundary_663|, \(g(t)\le0\) for \(328^2\le t\le(663/2)^2\). Mathlib's \lean|intervalIntegral.integral_Ioi_sub_Ioi| splits off the nonpositive part up to the right endpoint, so the integral from that endpoint onward is an upper bound. The theorem \lean|quarter_main_upper_663| bounds that integral by \(0.002285\).
+
+The theorem \lean|quarter_profile_radius_upper_663| bounds the boundary correction by \(16X^{-11/10}\), with \(X^{-11/10}\le0.000003\). In the error integral put \(v=\log t-23/2\) and bound \(|g'(t)|\) by \(t^{-13/5}(6v^2+16v+11)\). In the range of the \hyperlink{proof:psi-local-four-fifths}{finite Chebyshev estimate}, even extending the positive integrand bound from \(X\) to infinity gives at most \(0.000084\). For \(t\ge10^6\), where the RH estimate applies, the moments with the same quadratic multiplied by \((\log t)^2/24\) give at most \(0.000286\). Both use the closed form in \lean|aux_integral_quad|. Hence
+\[
+0.002285+16\cdot0.000003+0.000084+0.000286
+=0.002703\le0.002704.
+\]
+This is the bound in \lean|quarter_signed_tail_663|, used in the \hyperlink{proof:bridge663-recovery-error}{recovery correction}.
+
+\paragraph{Upper bound for the recovery correction}\hypertarget{proof:bridge663-recovery-error}{}
+The theorem \lean|quarter_power_recovery_of_tail| retains the recovered prime powers and bounds the tail correction by \(4T+E\), with \(T\) an upper bound for \(\sum_{m>X}\Lambda(m)g(m)\) and factor 4 from \(0\le d(m)\le4\). Under RH, \lean|quarter_signed_tail_663| applies the \hyperlink{proof:bridge663-signed-density}{signed partial summation formula for the Chebyshev function} and gives \(T=0.002704\) for \(328\le r\le663/2\).
+
+Here \(E\) bounds \(\sum_m80\Lambda(m)m^{-8/5}\) over \lean|quarterCorrectionSet663|. By \lean|quarter_power_in_window_663|, that finite set contains the recovered set \(K\). The theorem \lean|correction_card_sharp| counts candidate prime bases for each exponent \(2\le j\le20\) and gives at most 171 elements. The theorem \lean|correction_atom_cap| certifies \(\Lambda(p^j)=\log p\le7.2\) and \(m^{-8/5}\le0.0000000089\) with rational intervals. This gives \(E=0.000877\) in \lean|quarter_bridge_correction_upper|. The sum \(4T+E=0.011693\) is deducted from the \hyperlink{proof:bridge663-forward-credit}{forward comparison constant}.
+
+\paragraph{Cosine estimate and Euler-tail cancellation}\hypertarget{proof:bridge663-cosine}{}
+In \lean|quarter_cosine_zero_tail_663|, zero denotes shift \(0\). At that shift the two terms of the symmetrized kernel coincide, with exponential factor \(e^{-(11/10)\log m}/\sqrt m=m^{-8/5}\). Thus the Euler tail in the cosine explicit formula is
+\[
+\sum_{m>X}(3-\tau(m))\Lambda(m)m^{-8/5}Q(\log m),
+\qquad Q=\text{auxiliary kernel profile}.
+\]
+Here \(Q\) is \lean|quarterAuxProfile656| in Lean, so the tail agrees termwise with the one in \lean|quarter_recovered_prefix_663|. The theorem \lean|quarter_scaled_comparison_upper| subtracts the common sum from both sides.
+
+For log conductor sum \(4r\), \lean|quarter_cosine_zero_cap_663| bounds the main terms at shift zero above by
+\[
+\frac34r+0.000003-
+  6\frac{(11/10)^5}{((11/10)^2-1/4)^3}.
+\]
+The term \(0.000003\) is the upper bound for the zeta-zero contribution under RH from \lean|quarter_xi_cosine_abs_656|. The last, negative term is the pole contribution evaluated in \lean|quarter_cosine_pole_pair_656|. This enters the \hyperlink{proof:bridge663-characters}{upper bound for three characters}.
+
+\paragraph{Explicit formula for the auxiliary shifts}\hypertarget{proof:bridge663-shift-mix}{}
+\hypertarget{proof:bridge663-shift-data}{}
+The six frequencies \(f_i\) and coefficients \(c_i\), with indices \(i=0,\ldots,5\), are
+\[
+\begin{aligned}
+ (f_i)_i &= \tfrac{21}{8}+(0,\tfrac1{10},\tfrac{185}{100},\tfrac{354}{100},\tfrac{656}{100},\tfrac{666}{100}),\\
+ (c_i)_i &=10^{-9}(493098778,-516255093,-47978520,\\
+ &\hspace{7em}-41881026,154985393,-138841230).
+\end{aligned}
+\]
+The addition in the first line is componentwise. These are \lean|quarterFreq663| and \lean|quarterCoeff663|. Write \(x_i=r^2e^{-f_i}\) for each scale and \(h_i=f_i-21/8\) for each reflected shift. At each scale, \lean|quarter_shifted_forward_diff_656| takes the difference of the explicit formulas for the three characters and the principal character and splits it into the conductor term, the residue at the negative half point, the zeta-zero sum and the reflected sum with the common Euler coefficient. The theorem \lean|quarter_shift_mix_663| multiplies each equation by \(c_i\) and adds. Collecting the positive half-point contribution in \lean|quarterAuxHalfCoeff663| on the left leaves the \hyperlink{proof:bridge663-conductor-transfer}{conductor and negative half-point residue}, the zeta-zero sum and the \hyperlink{proof:bridge663-reflection-tail}{auxiliary reflection} on the right.
+
+The zeta-zero sum is common to all three characters. For \(r\ge328\), every \(x_i\ge1\), and under RH \lean|quarter_main_zero_abs_656| bounds the absolute zero sum at each scale by \(1/2000000\). Using \(|c_i|\le1\), the triangle inequality over six scales and three characters gives the bound \(3\cdot6/2000000=0.000009\) in \lean|quarter_shift_xi_cap_663|.
+
+\paragraph{Mangoldt moments on the reflected side}\hypertarget{proof:bridge663-reflected-moments}{}
+The theorem \lean|aux_reflected_weight_cap| sets \(z=2\log r-h\ge0\) and splits the tail into six sums by expanding \((z+\log m)^5\). Write \(f_j(t)=t^{-8/5}(\log t)^j\) and \(E(t)=\psi(t)-t\). The theorem \lean|mangoldt_centered_abel_integral| gives
+\[
+\sum_{m>B}\Lambda(m)f_j(m)
+=\int_B^\infty f_j(t)\,dt-E(B)f_j(B)
+ -\int_B^\infty E(t)f_j'(t)\,dt.
+\]
+This follows from finite-interval partial summation by sending the upper endpoint to infinity. Under RH, \(E(t)=O(\sqrt t(\log t)^2)\) at large \(t\), so the upper-end product \(E(t)f_j(t)\) tends to zero. The substitution \(t=e^s\) turns the main integral into \(\int_{\log B}^\infty e^{-3s/5}s^j\,ds\), evaluated by the polynomial formula in \lean|Analysis.log_power_tail_integral|.
+
+For \(t\ge103684\) and \(0\le j\le5\), differentiation gives \(|f_j'(t)|\le(8/5)t^{-13/5}(\log t)^j\), since the derivative coefficient \(j/\log t-8/5\) has absolute value at most \(8/5\). Split the error at \(10^6\). The lower range uses the \hyperlink{proof:psi-local-four-fifths}{formalized finite estimate} \(|E(t)|\le(4/5)\sqrt t\). The upper range uses the RH estimate \(|E(t)|\le\sqrt t(\log t)^2/24\) in \lean|euler570_psi_high|. The resulting logarithmic moments have decay rate \(11/10\) and degrees \(j\) and \(j+2\), respectively. The lower-range estimate also bounds \(E(B)\). The theorem \lean|reflected_tail_cap_from_656| combines these estimates, then sums with the binomial coefficients and nonnegative \(z^{5-j}\) to give the \hyperlink{proof:bridge663-reflection-tail}{auxiliary reflection bound} below.
+
+
+\paragraph{Auxiliary reflected tail}\hypertarget{proof:bridge663-reflection-tail}{}
+The radius satisfies \(328\le r\le663/2\). Since \(663/2\le1329/4\), it lies within the certificate interval of \lean|quarter_reflect_lower_box_663|. The comparison theorem applies the \hyperlink{proof:rational-log-certificate}{rational interval certificate} at \(328\) with scale \(9\) and expansion degree \(27\) to prove \(\log328\ge4\). By \lean|Real.log_le_log| we get \(2\log r\ge8>7\), which also supplies the lower bound for the tail estimate \lean|quarter_reflection_tail_663|.
+
+Write \(\alpha(m)=3-\tau(m)\) for the \hyperlink{proof:bridge663-euler}{common Euler coefficient}. For a shift \(h\le2\log r\), the sum in \lean|quarterAuxReflection656| is
+\[
+F(h)=\frac{(11/10)^5}{120}r^{-11/5}e^{11h/10}
+\sum_{m\ge1}\frac{\alpha(m)\Lambda(m)}{m^{8/5}}
+                  (2\log r-h+\log m)^5.
+\]
+For \(m\le103684\) we have \(\alpha(m)\Lambda(m)=0\), and for the remaining terms \(0\le\alpha(m)\le4\). The theorem \lean|quarter_aux_reflect_tail_cap_656| uses these facts to reduce the sum to the tail bounded under RH by \lean|aux_reflected_weight_cap|. Convergence uses \lean|summable_mangoldt_log| in degrees 0 through 5.
+
+For \(u\le v\le2\log r\), the fifth power in the sum is larger for shift \(u\). Restoring the exponential factor gives \(F(u)\ge e^{-11(v-u)/10}F(v)\). A pair with positive coefficient \(c\) at \(u\) and negative coefficient \(d\) at \(v\) is therefore at least \((d+ce^{-11(v-u)/10})F(v)\). The theorem \lean|quarter_reflection_pairs_663| applies this to index pairs \((0,1)\) and \((4,5)\). Upper bounds for the remaining indices \(1,2,3,5\) are \(0.002790,0.013363,0.059140,0.851752\) from \lean|quarter_reflect_caps_663|. Multiplying by the remaining signed coefficients gives the lower bound \(-0.003326\) in \lean|quarter_reflect_lower_box_663|. For the \hyperlink{proof:bridge663-rational-rows}{common terms in the final comparison}, add the lower bound \(-0.000009\) for the \hyperlink{proof:bridge663-shift-mix}{auxiliary zeta-zero sum} to obtain \(-0.003335\).
+
+\paragraph{Principal gamma term}\hypertarget{proof:bridge663-gamma}{}
+Put \(z=\log(r^2)+21/8\). The theorem \lean|quarter_principal_gamma_upper_656| bounds the real part of the central gamma term of the principal character above by \(-2.16W(1)-G_1(z)\). Here \(G_1\) is \lean|quarterGammaFirst656|, the first pole contribution. For \(328\le r\le332\), monotonicity of the logarithm and rational bounds at the two endpoints give \(14.211\le z\le14.236\).
+
+Let \(T(t)\) be the polynomial \hyperref[proof:log-power-tail-integral]{\lean|Analysis.logPowerTailPoly|} at decay rate \(3/5\) and degree 5. For \(l\le z\le u\), \lean|quarter_first_interval_lower_656| gives
+\[
+G_1(z)\ \ge\
+\frac{(11/10)^5}{120}e^{-u/2}\bigl(T(0)-e^{-3l/5}T(l)\bigr).
+\]
+The term in parentheses equals \(\int_0^l t^5e^{-3t/5}\,dt\). Use \(l=14.211\) for its lower bound and \(u=14.236\) for the lower bound on the decreasing coefficient. Enclosing the logarithms of the reciprocals with \hyperlink{proof:rational-log-certificate}{\lean|rationalLogIntervalCheck_sound|} gives \(e^{-3l/5}\le0.000199\) and \(0.00081\le e^{-u/2}\). The parenthesized term is at least \(2189\), so the rational product is at least \(0.02379\). The theorem \lean|quarter_gamma_bridge_663| gives the common upper bound \(-2.16W(1)-0.02379\) for the \hyperlink{proof:bridge663-compare}{final comparison}.
+
+\paragraph{Endpoint estimates for the conductor term and auxiliary kernel}\hypertarget{proof:bridge663-conductor-transfer}{}
+The log conductor sum \(4r\) for the three characters multiplies the reflected value of the main kernel, giving
+\[
+M(r)=4r\Re\widehat W((r^2)^{-1}).
+\]
+From the closed form in Section~\ref{proof:rational-pole-common}, \lean|main_conductor_factor_656| writes \(M(r)\) as a positive constant times \(r^{-6/5}(2\log r+21/8)^5\). With \(u\) the right endpoint, bound the log factor above at \(u\). For the decreasing factor \(r^{-6/5}\), \lean|theta_decay_affine| gives an upper bound equal to its right endpoint value plus \(0.00000365(u-r)\). Combining the bounds, \lean|main_conductor_box| gives \(M(r)\le C_u+0.007(u-r)\). The endpoint logarithm and negative power estimates use \hyperlink{proof:rational-log-certificate}{\lean|rationalLogIntervalCheck_sound|} and \hyperlink{proof:rational-power-certificate}{\lean|rationalPowerIntervalCheck_sound|}.
+
+\hypertarget{proof:bridge663-decay-affine}{}The affine correction follows from monotonicity of \(f(t)=t^{-6/5}+0.00000365t\) for \(t\ge322\). Mathlib's \lean|Real.hasDerivAt_rpow_const| gives \(f'(t)=0.00000365-(6/5)t^{-11/5}\). The negative power is bounded above by \(322^{-11/5}\) using \lean|Real.rpow_le_rpow_of_nonpos|, and by \(0.000003038905\) using \hyperlink{proof:rational-power-certificate}{\lean|rationalPowerIntervalCheck_sound|}. Multiplying by \(6/5\) gives at most \(0.00000365\), so \lean|monotoneOn_of_deriv_nonneg| gives \(f(r)\le f(u)\). Rearrangement gives \lean|theta_decay_affine|, used for the main-kernel bound above.
+
+Write \(A(r)\) for the sum of the auxiliary conductor and residue terms. The \hyperlink{proof:bridge663-theta-poly}{auxiliary polynomial estimate} \lean|theta_pole_lower_663| encloses \(2\log r-23/2\) and bounds the auxiliary polynomial above over that interval. Multiplying by the upper bound for \(r^{-6/5}\) at the left endpoint bounds the negative contribution. The \hyperlink{proof:bridge663-negative-residue}{positive contribution from the negative half point} has lower bound \(18.29172549/u\) from the right endpoint. Write the resulting bound as \(A(r)\ge a_u\).
+
+The following endpoint data give the bounds \(y_\pm\) for \(2\log r-23/2\), and \(P_l,P_u\) for \(l^{-6/5},u^{-6/5}\) respectively. The main kernel uses \(23/2+y_+\) as an upper bound for \(2\log u\). The quantities \(C_u,a_u\) are the main-kernel right endpoint upper bound and the auxiliary interval lower bound. The logarithm certificate uses scale \(j=9\) and expansion degree \(27\).
+\[
+\begin{array}{cc|cc|cc|rr}
+ l&u&y_-&y_+&P_l&P_u&C_u&a_u\\\hline
+ 328&329&0.086027&0.092116&0.000957087&0.000953598&1.656685&-2.46920\\
+ 329&330&0.092115&0.098186&0.000953598&0.000950131&1.654188&-2.46430\\
+ 330&663/2&0.098185&0.107256&0.000950131&0.000944976&1.650466&-2.46157
+\end{array}
+\]
+The theorem \lean|bridge_decay| takes an integer \(n\le u^2\) and uses monotonicity of the negative power to get \(u^{-6/5}\le n^{-3/5}\). For \(663/2\) it uses \(n=109892\), reducing the bound to the rational power certificate at an integer base. At each endpoint \(t=l,u\), set \(N=\lfloor t^2\rfloor\) and check \(P_t^5N^3\ge1\). The three main-kernel endpoint results reuse the \hyperlink{proof:kernel656-conductor-box}{affine upper bound} and the \hyperlink{proof:kernel656-conductor-exp}{rational upper bound for the exponential factor}.
+
+\hypertarget{proof:bridge663-theta-poly}{}The theorem \lean|theta_poly_expand_663| writes the auxiliary polynomial as a quintic in \(y=2\log r-23/2\). Let \(f_i\) denote the frequencies, \(c_i\) the auxiliary kernel coefficients, \(\delta_i=f_i-21/8\) and \(x_i=(11/10)\delta_i\). The definitions \lean|coeffWeight| and \lean|thetaCoeff663| express the degree-\(j\) coefficient by binomial expansion:
+\[
+ w_{ji}=-c_i\binom5j(23/2-\delta_i)^{5-j},
+ \qquad a_j=\sum_{i=0}^{5}w_{ji}e^{x_i}.
+\]
+
+\hypertarget{proof:bridge663-theta-coefficients}{}The theorem \lean|profile_exp_error| uses 60 terms in the \hyperlink{proof:kernel656-conductor-exp}{Mathlib exponential remainder estimate}. For \(|x|\le11\) we have \(|x|/61\le1/2\), so the error of \(T(x)=\sum_{k=0}^{59}x^k/k!\) is at most \(2\cdot11^{60}/60!\le10^{-16}\). The theorem \lean|coeff_error| checks \(|w_{ji}|\le10^6\) and \(|x_i|\le11\) by rational arithmetic. The triangle inequality gives
+\[
+ \left|a_j-\sum_{i=0}^{5}w_{ji}T(x_i)\right|\le6/10^{10}.
+\]
+The theorem \lean|theta_coeff_upper_663| adds \(6/10^{10}\) to each approximate sum and uses \lean|decide +kernel| to check the upper bounds below.
+
+For \(0\le y_-\le y\le y_+\), multiplying nonnegative coefficient bounds by \(y_+^j\) and negative ones by \(y_-^j\) gives an upper bound for the polynomial. This signed estimate is \lean|theta_poly_interval_663|. In order of degree, the coefficient bounds are
+\[
+ (47907.520567,\;13411.802344,\;-421.931434,\;-321.153792,\;
+    -1.404987,\;2.507016).
+\]
+If \(B\) is the sum after choosing endpoints by sign, the comparisons supplied to \lean|aux_from_endpoints| are
+\[
+ 0\le B,\qquad
+ a_u\le -\frac{(11/10)^5}{30}P_lB+\frac{18.29172549}{u}.
+\]
+Check them in each row and apply \lean|theta_pole_lower_663| to obtain \(A(r)\ge a_u\).
+
+\hypertarget{proof:bridge663-linear-deficit}{}The linear deficit includes the conductor combination and the positive half-point residue coefficient. Put \(G(s)=2e^{-(11/10)|s|}Q(|s|)\), with \(Q(t)=3/8+(33/80)t+(121/800)t^2\). By \lean|quarterAuxMix663| and \lean|quarterAuxHalfCoeff663|, the two coefficients sum to
+\[
+ \frac12\sum_{i,j=0}^5 c_ic_jG(f_i-f_j)
+ -\sum_{i=0}^5 c_iG(f_i)
+ +K_+\sum_{i=0}^5 c_i e^{-\delta_i/2},
+ \qquad K_+=\frac{3(11/10)^5}{(8/5)^6}.
+\]
+Use the \hyperlink{proof:bridge663-theta-coefficients}{60-term exponential approximation}. At the six frequencies and 36 ordered differences, \(|Q|\le50\), so \lean|conductor_error| bounds the error of each value of \(G\) by \(2\cdot50\cdot10^{-16}=10^{-14}\). With \(|c_i|\le1\), \lean|conductor_mix_error| bounds the error of the combination by \((36/2+6)10^{-14}\). The residue error is at most \(K_+\cdot6/10^{16}\) by \lean|half_sum_error|.
+
+The theorem \lean|quarter_aux_delta_lower_663| checks that the approximated sum is less than \(-220511101/10^{12}\). Adding both error bounds still gives a value below \(-0.0002205111\). Subtracting \(0.0002205111\) from the main coefficient difference \(3/4-0.71780481\) gives \(0.0319746789\) as the upper bound for the linear deficit in the \hyperlink{proof:bridge663-compare}{final comparison}.
+
+\hypertarget{proof:bridge663-negative-residue}{}The negative half-point residue is \(J_-/r\), with coefficient in \lean|quarterAuxNegPole663| given by
+\[
+ J_-=-K_-\sum_{i=0}^{5}c_i e^{\delta_i/2},
+ \qquad K_-=\frac{3(11/10)^5}{(3/5)^6}.
+\]
+At the positive half point the exponential has exponent \(-\delta_i/2\) and the factor is \(3(11/10)^5/(8/5)^6\). The theorem \lean|half_sum_error| uses \(|c_i|\le1\) and the \hyperlink{proof:bridge663-theta-coefficients}{60-term approximation error} to bound the error of the six-term sum by \(6/10^{16}\).
+
+The theorem \lean|quarter_aux_neg_pole_box_663| replaces \(e^{\delta_i/2}\) by \(T(\delta_i/2)\) and checks that the rational approximation after multiplication by \(-K_-\) lies in \([18.2917254992,18.2917254993]\). Expanding both endpoints outward by \(K_-\cdot6/10^{16}\) still leaves the interval inside \([18.29172549,18.29172550]\). The \hyperlink{proof:bridge663-conductor-transfer}{comparison with the conductor term} uses \(J_-/r\ge18.29172549/u\), since \(r\le u\) and the numerator is positive.
+
+By the \hyperlink{proof:bridge663-linear-deficit}{linear coefficient estimate} \lean|quarter_aux_deficit_663|, the remaining deficit satisfies \(dr\le0.0319746789r\). Hence \lean|bridge_conductor_combine| gives
+\[
+\begin{aligned}
+-dr+A(r)-M(r)
+&\ge -0.0319746789u+a_u-C_u
+   +(0.0319746789-0.007)(u-r)\\
+&\ge -0.0319746789u+a_u-C_u.
+\end{aligned}
+\]
+The endpoint constants are
+\[
+\begin{array}{c|rr}
+u & C_u & a_u\\ \hline
+329 & 1.656685 & -2.46920\\
+330 & 1.654188 & -2.46430\\
+663/2 & 1.650466 & -2.46157
+\end{array}
+\]
+and substitution gives the rational lower bound \(D\) in the \hyperlink{proof:bridge663-rational-rows}{comparison table}.
+

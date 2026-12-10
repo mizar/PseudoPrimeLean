@@ -1,0 +1,57 @@
+% Japanese research manuscript based on amsart. Compile with LuaLaTeX.
+% A4 margins are for this Japanese draft; adapt them to the chosen journal.
+\documentclass[a4paper,11pt,reqno]{amsart}
+
+\newif\ifPaperJapanese
+\PaperJapanesetrue
+\newcommand{\PaperLanguageDir}{.}
+\newcommand{\PaperFontFile}{ja-fonts.tex}
+\newcommand{\PaperNamesFile}{ja-names.tex}
+\input{shared/preamble}
+\hypersetup{pdftitle={GRHの下でのMiller--Rabin最小素数底証人の上界},pdfsubject={日本語論文草稿：型別上界、有限区間評価、Gaussian補正形の素数判定},pdfauthor={},pdfkeywords={Miller-Rabin, GRH, Korselt, pseudoprime, explicit bounds}}
+\title[GRH と Miller--Rabin 最小素数底証人]{GRH の下での Miller--Rabin 最小素数底証人の上界\\素因子構造による分類、明示的区間評価、Gaussian 補正形への帰着}
+\author{}
+\date{日本語論文草稿\quad 初稿 2026年11月25日，改訂 2026年12月10日}
+\keywords{解析的数論，計算数論，Miller--Rabin，GRH，一様 Korselt 三素数積，最小素数底証人，累積最大値}
+
+% Shared opening for the four sixth-order rational-pole kernels.
+\newcommand{\QuarterKernelOverview}[4]{%
+  \[
+  K(s)=\frac{\alpha^5 e^{\beta s}}{(s+\alpha)^6},
+  \qquad (\alpha,\beta)=\left(#1,#2\right).
+  \]
+  \noindent\textbf{適用範囲。} \(#3\)（\(L=\log n\)）。\par
+  \noindent\textbf{比較での役割。} #4\par
+}
+
+\begin{document}
+\begin{abstract}
+奇合成数 \(n\) を強 Miller--Rabin テストで棄却する最小の素数底を
+\(q_{\mathrm{MR}}(n)\) とし、\(L=\log n\) とおく。
+Dirichlet \(L\) 関数に関する一般化 Riemann 予想（GRH）の下で、
+\(c=\MRGaussianCoefficient{}\) とすると、すべての奇合成数に対して
+\[
+q_{\mathrm{MR}}(n)
+\le\min\left\{
+  \max\left\{2,\frac{L^2}{4},cL^2-(\MRGaussianAmplitude{})Le^{-(L/\MRGaussianScale{})^2}\right\},
+  \max\{2,\MRQuadraticCoefficient{}L^2\}\right\}
+\]
+が成り立つ。\(L\le\MRQuarterLimit\) または一様 Korselt 三素数積以外では、上限は
+\(\max\{2,L^2/4\}\) まで下がる。一様型とは、相異なる三素数の積で、
+すべての素因子 \(p\) が \(p-1\mid n-1\) を満たし、\(v_2(p-1)\) が一致する型をいう。
+非例外型の証明では、通過底の像を小さい約数法の真部分群に含める。
+一様型では三つの素因子対に対応する指標に重み付き明示公式を適用し、
+区間ごとの有理比較と高域評価を組み合わせる。
+これらの上界から、奇数の決定的素数判定と、\(N\ge9\) での
+最小証人の累積最大値の上界を得る。付録では \(L=\log N\le560\) の低域に
+追加の係数評価を与える。併せて、Lean の判定命題と GRH の定式化の
+対応、OEIS の有限記録との比較、および Lamzouri--Li--Soundararajan の
+中間評価に対する修正を示す。
+\end{abstract}
+\maketitle
+\input{shared/contents}
+\input{shared/references}
+
+
+\endgroup
+\end{document}

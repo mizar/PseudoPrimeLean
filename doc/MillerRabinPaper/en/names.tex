@@ -1,0 +1,10 @@
+\newtheoremstyle{paperplain}
+  {0.7\baselineskip}{0.7\baselineskip}{\normalfont}{}
+  {\bfseries}{.}{0.6em}{}
+\theoremstyle{paperplain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{maincorollary}[maintheorem]{Corollary}
+\newtheorem*{mainwitnesstheorem}{Main theorem}
+\newtheorem{prooflemma}{Lemma}[section]
+\newtheorem*{basicdefinition}{Definition}

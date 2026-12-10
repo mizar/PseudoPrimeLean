@@ -1,0 +1,30 @@
+\subsubsection{対数冪を含む尾部積分}\label{proof:log-power-tail-integral}
+
+減衰率 \(\lambda>0\)、下端 \(a\ge1\)、次数 \(k\ge0\) とする。\lean|Analysis.logPowerTailPoly| は
+\[
+ P_{\lambda,0}(z)=1/\lambda,\qquad
+ P_{\lambda,k+1}(z)=\frac{z^{k+1}+(k+1)P_{\lambda,k}(z)}{\lambda}
+\]
+で定まる。この漸化式から各係数は非負であり、\(z\ge0\) で多項式は非負かつ非減少である。\lean|Analysis.log_power_tail_poly_deriv| は次数について帰納し、\(P_{\lambda,k}'=\lambda P_{\lambda,k}-z^k\) を得る。
+
+\lean|Analysis.log_power_tail_primitive_deriv| は Mathlib の \lean|Real.hasDerivAt_rpow_const| と \lean|Real.hasDerivAt_log| を使う。積と合成の微分に上の恒等式を代入すると
+\[
+ \frac{d}{dt}\bigl[-t^{-\lambda}P_{\lambda,k}(\log t)\bigr]
+ =t^{-\lambda-1}(\log t)^k\qquad(t>0)
+\]
+となる。Mathlib の \lean|isLittleO_log_rpow_rpow_atTop| により、各単項式の \(t^{-\lambda}(\log t)^j\) は無限大で0へ収束する。\lean|Analysis.log_power_tail_integrable| は原始関数の極限と導関数の非負性から可積分性を得る。\lean|Analysis.log_power_tail_integral| が Mathlib の \lean|MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto'| で積分すると、
+\[
+ \int_a^\infty t^{-\lambda-1}(\log t)^k\,dt
+ =a^{-\lambda}P_{\lambda,k}(\log a)
+\]
+となる。この式を\hyperlink{proof:quarter-moment-tail}{精密六極核の反射モーメント}、\hyperlink{proof:kernel644-euler-certificate}{対数644までのEuler尾部}で使う。
+
+\subsubsection{逆二乗重み付き対数積分}\label{proof:log-inverse-square-integral}
+
+\lean|Analysis.logarithmic_inverseSquare_integral_le_twenty_two| は
+\[
+ \int_{\mathbb R}\frac{\log(4+|t|)+1}{1+t^2}\,dt\le22
+\]
+を与える。Mathlib の \lean|Real.log_le_sub_one_of_pos| より \(\log 5\le4\) である。これを使うと、\(0\le t\le1\) では被積分関数は5以下になる。\(t>1\) では \(4+t\le5t\) と \(1+t^2\ge t^2\) から \((\log t+5)/t^2\) 以下になる。
+
+第~\ref{proof:log-power-tail-integral}節の式に \(a=\lambda=1\)、\(k=0,1\) を代入すると、尾部の上界の積分は \(1+5=6\) となる。従って非負半直線上の上界は \(5+6=11\) である。Lean では区間ごとの上界を指示関数で定義し、その関数と反転した関数の和を全直線上の上界とする。Mathlib の \lean|MeasureTheory.integral_mono| と \lean|MeasureTheory.integral_neg_eq_self| を使って \(2\cdot11\) を得る。この評価を\hyperlink{proof:refined-width24-gamma-central}{幅24の三角核の中心線上の Gamma 積分}に使う。

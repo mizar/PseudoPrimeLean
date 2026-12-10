@@ -1,0 +1,196 @@
+\subsubsection{Contour shift for the completed \texorpdfstring{\(L\)}{L}-function}
+\label{proof:completed-mellin-contour}
+
+\hypertarget{proof:completed-l-normalization}{}
+For a primitive nonprincipal character \(\chi\), let \(f_\chi\)
+be its conductor and put \(\epsilon_\chi=(1-\chi(-1))/2\).
+Following Mathlib's \lean|DirichletCharacter.completedLFunction|,
+write
+\[
+L^*_\chi(s)=\pi^{-(s+\epsilon_\chi)/2}
+\Gamma\!\left(\frac{s+\epsilon_\chi}{2}\right)L(s,\chi).
+\]
+Use this formula where the factors are regular and interpret it
+elsewhere by continuation. The logarithmic derivative of
+\(f_\chi^{(s+\epsilon_\chi)/2}L^*_\chi(s)\) adds
+\(\tfrac12\log f_\chi\). The remaining difference from the LLS
+normalization is independent of \(s\), and the same difference
+of logarithmic derivatives enters the
+\hyperlink{proof:lls-conductor-normalization}{conductor term of the remaining left integral}.
+
+For this character, a kernel \(K\), and \(x\ge1\), put
+\[
+F(z)=-\frac{(L^*_\chi)'(z+1/2)}{L^*_\chi(z+1/2)}K(z)x^z.
+\]
+Let \(\sigma_-\), \(\sigma_+\) be the real parts of the left and
+right lines, and \(\delta_K\) the width allowed by the kernel.
+Assume
+\[
+-\frac32\le\sigma_-<-\frac12,\qquad
+\frac12<\sigma_+\le\frac32,\qquad
+-\frac12-\delta_K<\sigma_-,\qquad
+\sigma_+\le\frac12+\delta_K.
+\]
+The theorem \lean|completed_vertical_difference_eq_residues| gives
+\[
+\frac1{2\pi}\int_{\mathbb R}\bigl(F(\sigma_++it)-F(\sigma_-+it)\bigr)\,dt
+=R_K(-1/2)-\sum_\rho m_\chi(\rho)K(i\operatorname{Im}\rho)
+  x^{i\operatorname{Im}\rho}.
+\]
+Here \(R_K(-1/2)\) is the \lean|weightedResidue| at the kernel
+pole. Under GRH \(\rho=1/2+i\operatorname{Im}\rho\).
+The residue of the logarithmic derivative at a zero is its
+multiplicity, and the minus sign in \(F\) leads to the negative
+zero sum.
+
+For the rectangles use the
+\hyperlink{proof:completed-mellin-heights}{height sequence avoiding zeros}
+\lean|primitiveHorizontalHeightSeq|.
+The proof \lean|tendsto_completed_residueSum| uses the vanishing
+horizontal contributions and the convergence of the vertical sides
+to absolutely convergent integrals. The proof
+\lean|tendsto_completed_weightedResidueSum| uses the
+\hyperlink{proof:completed-mellin-residue-series}{absolute convergence of residues}
+and the fact that every contributing point is eventually inside
+the rectangle. The lemma \lean|completed_contour_zero_identity|
+equates the limits and uses \(dz=i\,dt\) on a vertical side and the
+residue-theorem factor \(2\pi i\) to obtain the displayed normalization.
+
+\paragraph{Heights avoiding zeros and the limit on the horizontal sides}
+\hypertarget{proof:completed-mellin-heights}{}
+Fix a scale \(n\ge1\) and collect the ordinates of zeros in the
+disc of radius \(16n\) and their negatives.
+The lemma \lean|card_primitiveOrdinates_symm_le| uses the
+Jensen bound \(B\) on the zero count to show that the set has
+at most \(2B\) elements. Put \(\delta=n/(8(B+1))\).
+Removing intervals of radius \(\delta\) around all these values
+removes total length at most \(4B\delta<n\).
+The theorem \lean|Analysis.exists_avoiding_point_length| thus
+selects a remaining height in \([n,2n]\). This is the construction
+in \lean|exists_goodHeightRadius_twoSided|, which works with
+the same height above and below.
+
+For \(n=k+1\), let \(T_k\) be the selected height.
+For \(|\sigma|\le2\), \lean|horizontalHeight_logDeriv_bound_GRH|
+bounds the difference of the completed logarithmic derivative at
+\(\sigma\pm iT_k\) from its value at zero by \(\varepsilon_k T_k^2\).
+The lemma \lean|tendsto_horizontalStripEpsilon_GRH| gives
+\(\varepsilon_k\to0\).
+On a fixed real interval \(x^z\) is bounded and
+the kernel is \(O(T_k^{-2})\), so the horizontal integrals are
+bounded by a constant times
+\[
+\varepsilon_k+\frac{|(L^*_\chi)'(0)/L^*_\chi(0)|}{T_k^2}.
+\]
+The theorem \lean|tendsto_completed_horizontalIntegral| takes
+this bound to zero, removing the horizontal sides from the
+\hyperref[proof:completed-mellin-contour]{vertical integral identity}.
+
+\paragraph{From finite residues to the absolutely convergent zero sum}
+\hypertarget{proof:completed-mellin-residue-series}{}
+For the genus-one canonical product of the completed \(L\)-function,
+the corrected zero terms of the logarithmic derivative are
+absolutely summable. Apply \lean|summable_completedGenusOneTerm_one|
+at one and take real parts under \(\operatorname{Re}\rho=1/2\):
+\[
+\operatorname{Re}\!\left(\frac1{1-\rho}+\frac1\rho\right)
+=\frac1{|\rho|^2}.
+\]
+Summing with multiplicities gives
+\lean|summable_divisor_div_normSq|. If the kernel on the imaginary
+axis is bounded by \(C/(1+t^2)\), then at \(t=\Im\rho\) the
+denominator satisfies \(1+t^2\ge|\rho|^2\).
+The comparison gives \lean|summable_kernelZeroTerm|.
+Since \(|x^{it}|=1\) for \(x>0\),
+\lean|summable_oscillatingZeroTerm| also covers the oscillating sum.
+
+The proof \lean|hasSum_completed_weightedResidue| reindexes by
+\(\rho\mapsto\rho-1/2\) and adds the kernel term at \(z=-1/2\).
+Each contributing point eventually belongs to the growing rectangles.
+Extend each finite sum by zero outside its rectangle and dominate
+it termwise by the absolute residues. The theorem
+\lean|Analysis.tendsto_sum_of_eventually_mem_support| applies Mathlib's
+\lean|tendsto_tsum_of_dominated_convergence| to obtain the complete
+residue sum in the \hyperref[proof:completed-mellin-contour]{contour identity}.
+
+\paragraph{Logarithmic derivative in the Euler half-plane}
+\hypertarget{proof:completed-mellin-logderiv}{}
+For \(\operatorname{Re}w>1\), Mathlib's
+\lean|DirichletCharacter.LSeries_twist_vonMangoldt_eq| identifies the
+Dirichlet series of \(\chi(n)\Lambda(n)\) with the negative logarithmic
+derivative of the series of \(\chi(n)\).
+Logarithmically differentiating the Euler factor at a prime \(\ell\)
+contributes
+\((\log\ell)\sum_{j\ge1}\chi(\ell)^j\ell^{-jw}\) to this negative
+derivative, by \(\Lambda(\ell^j)=\log\ell\) and multiplicativity.
+The lemma \lean|LSeries_mangoldt_eq_neg_logDeriv| also uses
+Mathlib's \lean|DirichletCharacter.LFunction_eq_LSeries| and
+\lean|DirichletCharacter.deriv_LFunction_eq_deriv_LSeries| to pass
+to the analytically continued function and derivative. The
+\hyperlink{proof:completed-mellin-euler}{right integral} applies
+the result at \(w=c+1/2+it\).
+
+\paragraph{Right integral and the weighted Mangoldt sum}
+\hypertarget{proof:completed-mellin-euler}{}
+Let \(s=c+it\), \(c>1/2\), and \(x>0\), with the line in the
+allowed range of the kernel. If \(w_K\) is its inverse Mellin
+transform, \lean|arithmeticMellinTerm_integral| gives for each
+\(n\ge1\)
+\[
+\frac{1}{2\pi}\int_{\mathbb R}
+\frac{\chi(n)\Lambda(n)}{\sqrt n}K(s)(x/n)^s\,dt
+=\frac{\chi(n)\Lambda(n)}{\sqrt n}\,w_K(n/x).
+\]
+The integral of the absolute value of the integrand is
+\[
+x^c\frac{|\chi(n)\Lambda(n)|}{n^{c+1/2}}
+\int_{\mathbb R}|K(c+it)|\,dt.
+\]
+This is summable in \(n\) by vertical integrability of the kernel and
+\lean|DirichletCharacter.LSeriesSummable_twist_vonMangoldt| at
+\(c+1/2>1\). Thus
+\lean|MeasureTheory.hasSum_integral_of_summable_integral_norm|
+exchanges sum and integral. The term at \(n=0\) is zero in Lean.
+
+After the exchange, the series is the product of \(K(s)x^s\) and
+\(\sum_{n\ge1}\chi(n)\Lambda(n)n^{-(s+1/2)}\), using the \(1/2\)
+in the exponent to account for the square root in the denominator.
+The preceding \hyperlink{proof:completed-mellin-logderiv}{Euler half-plane identity}
+gives \(-L'_\chi(s+1/2)/L_\chi(s+1/2)\) for this series.
+This is \lean|tsum_summand_eq_integral_logDeriv|, used in the
+explicit formula below.
+
+\paragraph{Separating the completion and the gamma factor}
+\hypertarget{proof:completed-mellin-gamma}{}
+Let \(G_\chi(w)\) denote Mathlib's \lean|DirichletCharacter.gammaFactor|.
+For even characters it is \(\Gamma_{\mathbb R}(w)\); for odd ones
+it is \(\Gamma_{\mathbb R}(w+1)\).
+For nonprincipal characters the identity
+\lean|DirichletCharacter.LFunction_eq_completed_div_gammaFactor|
+gives \(L_\chi=L^*_\chi/G_\chi\).
+For \(\operatorname{Re}w\ge1\), the numerator and denominator are
+nonzero by \lean|completed_ne_zero_of_one_le_re| and
+\lean|gammaFactor_ne_zero_of_re_pos|, and the gamma factor is
+analytic by \lean|analyticAt_gammaFactor_of_re_pos|.
+The lemma \lean|L_logDeriv_sub_gamma_of_regular| therefore uses
+Mathlib's \lean|logDeriv_div|. With the negative sign,
+\[
+-\frac{L_\chi'(w)}{L_\chi(w)}
+=-\frac{(L_\chi^*)'(w)}{L_\chi^*(w)}
+ +\frac{G_\chi'(w)}{G_\chi(w)}.
+\]
+The lemma \lean|arithmetic_logDeriv_eq_completed_add_gamma|
+multiplies this by the kernel weight. The explicit formula moves
+the completed term to the left and retains the gamma term on the right.
+
+The theorem \lean|tsum_summand_eq_completed_residue_formula|
+expands the ordinary logarithmic derivative on the right line using the
+\hyperlink{proof:completed-mellin-euler}{termwise integral}.
+The lemma \lean|tsum_summand_eq_integral_logDeriv| uses
+\hyperlink{proof:rational-pole-inversion}{Mellin inversion} to turn
+this integral into a character-weighted Mangoldt sum.
+It \hyperlink{proof:completed-mellin-gamma}{separates the gamma factor}
+on the right and moves just the completed term to the left.
+This is used in the
+\hyperlink{proof:kernel570-cosine-contour}{two-shift cosine zero sum}
+and the comparison in Section~\ref{proof:kernel656}.

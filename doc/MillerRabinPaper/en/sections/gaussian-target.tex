@@ -1,0 +1,504 @@
+\section{Proof of the Gaussian-corrected bound}
+\label{gaussian-ux88dcux6b63ux5f62ux306eux7814ux7a76ux76eeux6a19}\label{sec:gaussian-target}
+
+We prove the part of the \hyperref[thm:mr-main-witness]{main theorem}
+that bounds the witness for uniform Korselt triples with \(L>663\).
+
+\subsection{Coefficients, bounds, and the range of the quarter-square branch}
+\label{ux4fc2ux6570ux4e0aux4e0bux754cux304aux3088ux3073ux56dbux5206ux306eux4e00ux306eux679dux304cux6709ux52b9ux306aux7bc4ux56f2}
+
+\textbf{Lemma (Coefficient comparison and elementary bounds).}
+We have \(1/4<27/100<c<1/2\) and for every \(L\ge0\),
+\begin{equation}\label{eq:mr-cutoff-comparison}
+B_{1/4}(L)\le F(L)\le B_c(L).
+\end{equation}
+
+\begin{proof}
+The coefficient differences are
+\[
+c-\frac14=\frac{2701}{134636}>0,\qquad
+c-\frac{27}{100}=\frac{207}{3365900}>0,\qquad
+\frac12-c=\frac{15479}{67318}>0.
+\]
+Together with \(1/4<27/100\), these give the strict comparisons.
+The lower bound follows from the definition of the maximum in
+\(F\). For the upper bound, \(L\ge0\) makes the correction
+\(aL\exp(-(L/b)^2)\) nonnegative, so \(G(L)\le cL^2\).
+The other two branches, two and \(L^2/4\), are also at most
+\(B_c(L)\). Taking the maximum proves the upper bound.
+\end{proof}
+
+The coefficient is \(c=0.270061499153\ldots>0.27\).
+Moreover,
+\[
+\lim_{L\to\infty}\frac{F(L)}{L^2}=c,
+\]
+since the three branches after division by \(L^2\) tend to zero,
+\(1/4\), and \(c\), respectively. Thus a global bound by \(F\)
+does not give the global coefficient \(0.27\).
+
+\Needspace{9\baselineskip}
+\begin{prooflemma}[Crossing of the quarter-square branch]
+\label{lem:gaussian-quarter-crossing}
+Let \(\delta=c-1/4=2701/134636\). The equation
+\[
+\delta L_*\exp\!\left((L_*/11000)^2\right)=\frac{53}{4}
+\]
+has exactly one positive solution \(L_*\), with \(656<L_*<663\).
+For \(0\le L\le L_*\), \(F(L)=B_{1/4}(L)\).
+For \(L>L_*\), \(F(L)=G(L)>B_{1/4}(L)\).
+\end{prooflemma}
+
+\begin{proof}
+For \(L>0\), the comparison is
+\[
+\begin{aligned}
+G(L)\le L^2/4
+&\Longleftrightarrow\delta L^2\le aL\exp(-(L/b)^2)\\
+&\Longleftrightarrow\delta L\exp((L/b)^2)\le a.
+\end{aligned}
+\]
+Put \(\Phi_{\mathrm G}(L)=\delta L\exp((L/b)^2)\).
+It vanishes at zero and has derivative
+\[
+\Phi_{\mathrm G}'(L)=\delta\exp((L/b)^2)\bigl(1+2(L/b)^2\bigr)>0.
+\]
+It is at least \(\delta L\), hence tends to infinity. Continuity
+and strict increase give the unique positive solution.
+
+For \(0\le z<1\), comparing the exponential and geometric series
+gives \(e^z\le1/(1-z)\). Cross multiplication gives
+\[
+\delta<\frac{201}{10000},\qquad (656/11000)^2<\frac1{250}.
+\]
+Thus for \(0\le L\le656\),
+\[
+\Phi_{\mathrm G}(L)<
+\frac{201}{10000}\cdot656\cdot\frac{250}{249}
+=\frac{5494}{415}=\frac{53}{4}-\frac{19}{1660}<\frac{53}{4}.
+\]
+In particular \(L_*>656\). At 663 we have
+\[
+\Phi_{\mathrm G}(663)>\delta\cdot663
+=\frac{53}{4}+\frac{1709}{33659}>\frac{53}{4}.
+\]
+Strict increase yields \(L_*<663\).
+
+For \(0<L\le L_*\), \(G(L)\le L^2/4\), so \(F=B_{1/4}\).
+The equality at zero is immediate since both are two.
+For \(L>L_*\), \(G(L)>L^2/4>2\) since \(L>656\).
+This gives the asserted strict comparison.
+\end{proof}
+
+Numerically \(L_*\approx658.109226509479\).
+The approximation illustrates the shape. The proof that
+\[
+0\le L\le656\quad\Longrightarrow\quad
+ F(L)=\max\{2,L^2/4\}
+\]
+used only elementary comparisons. The shape of \(F\) by itself
+does not establish a witness cutoff for the composites in that range.
+
+\hypertarget{proof:gaussian-to-quadratic}{}
+\hypertarget{proof:gaussian-composite-dispatch}{}
+Section~\ref{proof:main-11} joins the quarter-square and Gaussian
+witness bounds, and Section~\ref{proof:main-13} turns them into
+primality criteria. The known bound \(q_{\mathrm{MR}}(n)\le B_c(L)\)
+and \(F(L)\le B_c(L)\) alone do not imply \(q_{\mathrm{MR}}(n)\le F(L)\).
+\cite{R12,R13}
+
+\begin{figure}[!hbp]
+\centering
+\includegraphics[width=\textwidth]{figures/gaussian_bounds.pdf}
+\caption{Bounds in Theorems F and G for uniform Korselt triples
+and the Gaussian-corrected bound, divided by \(L^2\). The Gaussian
+quadratic branch crosses \(1/4\) at \(L_*\approx658.1092265\).
+Theorem F applies up to \(\MRQuarterLimit\) and gives the smaller
+bound for \(L_*<L\le\MRQuarterLimit\).}
+\label{fig:gaussian}
+\end{figure}
+
+\subsection{Common principles for obtaining uniform-triple witnesses}
+\label{sec:uniform-proof-principles}
+
+Assume all prime bases through the cutoff \(X\) pass. Order
+synchronization makes the three pair characters equal to one
+at prime powers through \(X\). Their log conductors sum to \(2L\).
+Applying the weighted explicit formulas gives a comparison between
+the principal arithmetic lower bound and an upper bound consisting
+of the conductor term, zero sum, and corrections. See the
+\hyperref[proof:uniform-pair-characters]{construction of the pair characters}.
+
+When the kernel extends beyond \(X\), separate the prime powers
+recoverable from tested prime bases from the terms estimated as a tail.
+
+\begin{prooflemma}[Compensation for a signed weight]
+\label{lem:signed-weight-compensation}
+For reals \(\tau,W,C\), if \(-1\le\tau\le3\), \(C\ge0\), and
+\(W+C\ge0\), then \(\tau W\ge-W-4C\).
+\end{prooflemma}
+\begin{proof}
+\[
+\tau W+W+4C=(\tau+1)(W+C)+(3-\tau)C\ge0.
+\]
+\end{proof}
+The Abel remainder reduces to a common
+\hyperlink{proof:gaussian-k186-abel-square-budget}{square-moment estimate}
+for the finite and high K186 ranges.
+
+If the principal lower bound exceeds the upper bound under passing
+on a given range, a prime base at most \(X\) rejects. On finite
+intervals, endpoint values and a second derivative upper bound
+give a lower bound throughout each interval (Lemma~\ref{lem:cell-curvature}).
+The following comparisons give the cutoff, inputs, and positivity
+margin for each range.
+
+\subsection{Joining the uniform ranges}
+
+The table shows which branch handles each boundary of the
+all-type criterion. Here \(F\) is the Gaussian-corrected cutoff.
+Each proof compares its actual cutoff with \(F\).
+
+\begin{longtable}{@{}p{.32\linewidth}p{.60\linewidth}@{}}
+\caption{Range joins for the Gaussian-corrected form}\label{tab:gaussian-ranges}\\
+\toprule
+Interval in \(L\) & Witness estimate and proof reference\\
+\midrule
+\(L\le663\) & \hyperref[thm:F]{Earlier range of the quarter-square bound}\\
+\(663<L\le8000\) & \hyperlink{proof:gaussian-low-prefix}{K137, K197 and K131 joins}
+ (Section~\ref{sec:gaussian-through-middle})\\
+\(8000<L\le42410\) & \hyperlink{proof:gaussian-k131-tail}{Later K131 range}
+ (Section~\ref{sec:gaussian-through-middle})\\
+\(42410<L\le400000\) & \hyperlink{proof:gaussian-k141-k156-residual}{K141 endpoints and curvature}
+ (Section~\ref{sec:gaussian-through-middle})\\
+\(400000<L\le7\cdot10^6\) & \hyperlink{proof:gaussian-k141-k156-residual}{K156 endpoints and curvature}
+ (Section~\ref{sec:gaussian-through-middle})\\
+\(7\cdot10^6<L<3\cdot10^{13}\) & \hyperlink{proof:gaussian-k186-gap-cells}{K186 finite cells}
+ (Section~\ref{sec:gaussian-k186-finite})\\
+\(3\cdot10^{13}\le L\) & \hyperlink{proof:gaussian-k186-far}{K186 analytic estimate}
+ (Section~\ref{sec:gaussian-k186-far})\\
+\bottomrule
+\end{longtable}
+
+Assume GRH in each branch of Table~\ref{tab:gaussian-ranges}.
+For the principal side use RH from specialization to modulus one.
+The K137 boundary just above 663 uses the finite \(\psi\) lower bound
+of Section~\ref{sec:chebyshev}, and its integral uses the
+\hyperlink{proof:zero-count-100}{certificate for low zeta zeros}.
+The finite and high K186 ranges share the
+\hyperlink{proof:gaussian-k186-abel-square-budget}{Abel remainder estimate from a square moment}.
+It enters the endpoint and curvature checks on the finite range and the
+\hyperlink{proof:gaussian-k186-far-abel}{high-range comparison}.
+
+Table~\ref{tab:gaussian-reserves} gives the margins used for each
+kernel. Put \(\rho_{\mathrm{mid}}=519674416/10^9\),
+\(\rho_{186}=5196744155/10^{10}\); in the middle and later ranges
+the certificate variable is \(x=\log X\).
+
+\begin{longtable}{@{}p{.32\linewidth}p{.29\linewidth}p{.33\linewidth}@{}}
+\caption{Gaussian cutoffs and comparison margins}\label{tab:gaussian-reserves}\\
+\toprule
+Comparison & Cutoff \(X\) & Certified lower margin\\
+\midrule
+\hyperlink{proof:gaussian-k131-bridge}{Early K131} & \(((519674/10^6)L-123/10)^2\) & \(1/200\)\\
+\hyperlink{proof:gaussian-k131-tail}{Late K131} & \(((519674/10^6)L-8)^2\) & \(27/10000\)\\
+\hyperlink{proof:gaussian-k141-k156-residual}{K141} & \((\rho_{\mathrm{mid}}L)^2\) & \(-20-(-118/5)=18/5\)\\
+\hyperlink{proof:gaussian-middle-residual-cert}{K156, \(x<29\)} & \((\rho_{\mathrm{mid}}L)^2\) & \(-44-(-4407/100)=7/100\)\\
+\hyperlink{proof:gaussian-middle-residual-cert}{K156, \(x\ge29\)} & \((\rho_{\mathrm{mid}}L)^2\) & \(-179/4-(-901/20)=3/10\)\\
+\hyperlink{proof:gaussian-k186-cell-data}{K186 finite cells} & \((\rho_{186}L)^2\) & \(774467962587/2048000000000\)\\
+\bottomrule
+\end{longtable}
+
+\hypertarget{proof:gaussian-uniform-ranges}{}
+The theorem \lean|uniform_gaussian_of_finite_budget| first tests
+\(L\le7\cdot10^6\), using the
+\hyperlink{proof:gaussian-through-middle}{low and middle joins}
+when it holds. If \(3\cdot10^{13}\le L\), it uses the
+\hyperlink{proof:gaussian-k186-far}{high-range Abel bound}.
+Thus \(7\cdot10^6\) belongs to the first branch and
+\(3\cdot10^{13}\) to the second. In the remaining open interval,
+weaken both inequalities and apply the closed-range theorem
+\lean|uniform_k186_of_finite_budget|.
+
+In the finite range obtain RH from GRH by specializing to modulus
+one as in Section~\ref{sec:rh-from-grh}. Pass it with the
+\hyperlink{proof:gaussian-k186-finite-cutoff-log}{log-cutoff interval}
+to \lean|K186FiniteBudget|.
+If no prime at most \(X\) rejected, \lean|pair_data_of_uniform_pass|
+would supply the pair-character data. GRH with those data gives the
+\hyperlink{proof:gaussian-k186-pass-comparison}{upper bound under passing}.
+The finite-range loss estimate weakens the upper bound but it still
+contradicts the \hyperlink{proof:gaussian-k186-gap-to-budget}{strict RH lower bound}.
+The prime witness then lies below \(F(L)\) by the
+\hyperlink{proof:k186-cutoff-transfer}{cutoff comparison}.
+
+\paragraph{Log-cutoff range for the finite interval}
+\hypertarget{proof:gaussian-k186-finite-cutoff-log}{}
+Set \(\rho_{186}=5196744155/10^{10}\) and \(X=(\rho_{186}L)^2\).
+For \(L\ge7\cdot10^6\), \(\rho_{186}L\ge3300000\).
+The proof \lean|k186_direct_cutoff_domain| uses
+\lean|middle_exp_upper_le| to certify \(e^{15}\le3300000\),
+giving \(X\ge10^6\) and \(\log X\ge30\).
+For \(L\le3\cdot10^{13}\), \(\rho_{186}L\le15600000000000\).
+Mathlib's \lean|Real.sum_le_exp_of_nonneg| gives
+\(e^{1/2}\ge1+1/2+1/8+1/48=79/48\).
+The rational comparison \(15600000000000\le(79/48)^{61}\)
+gives \(\rho_{186}L\le e^{61/2}\).
+The theorem \lean|k186_finite_cutoff_log| uses
+\(\log X=2\log(\rho_{186}L)\) to get the upper endpoint 61 for the
+\hyperlink{proof:gaussian-k186-gap-cells}{finite K186 certificate}.
+
+\paragraph{From finite certification to the global criterion}
+\hypertarget{proof:gaussian-k186-budget-assembly}{}
+The proposition \lean|K186FiniteBudget| uses
+\(\rho_{186}=5196744155/10^{10}\) and \(X=(\rho_{186}L)^2\).
+Under RH with \(L\ge7\cdot10^6\) and \(30\le\log X\le61\), it asserts
+\begin{equation}\label{eq:k186-finite-comparison}
+\frac38 L+\mathrm{k186FiniteLoss}(L,\log X)<\mathrm{k186ForwardValue}(X).
+\end{equation}
+The reversed inequality under passing uses the log-conductor sum
+\(2L\) of the three characters. The proof \lean|k186_finite_budget|
+in \lean|Gaussian027007.lean| passes the two endpoint and
+second-derivative certificates to \lean|k186_budget_of_gap_cells|.
+The \hyperlink{proof:gaussian-k186-gap-cells}{endpoint and curvature argument}
+explains coverage of the whole interval.
+The theorem \lean|gaussian_criterion_of_finite_budget| combines
+the uniform join with the
+\hyperlink{proof:gaussian-composite-dispatch}{composite branch}
+and the prime direction to give \hyperref[thm:J]{Corollary J}.
+The criterion with coefficient \(9090/33659\) follows by comparing
+cutoffs. Section~\ref{sec:mr-spline-global} gives the updated
+quadratic cutoff in the Comparator.
+
+\hypertarget{proof:gaussian-cell-reserve}{}
+\begin{prooflemma}[Lower bound from endpoints and curvature]
+\label{lem:cell-curvature}
+Let \(g\) be continuous on \([a,b]\), twice differentiable inside,
+with \(g(a)\ge A\), \(g(b)\ge B\), \(g''(z)\le M\), and \(M\ge0\).
+Then
+\[
+g(z)\ge\min\{A,B\}-\frac{M(b-a)^2}{8}\qquad(a\le z\le b).
+\]
+\end{prooflemma}
+\begin{proof}
+The function \(g(z)-M(z-a)(z-b)/2\) is concave and is at least
+its chord. The correction term has minimum \(-M(b-a)^2/8\)
+at the midpoint.
+\end{proof}
+The corresponding Lean lemmas are \lean|Analysis.cell_lower_of_curvature|
+and \lean|GaussianResidualCell.reserve_le|.
+
+For several closed intervals, check the first left endpoint,
+the joins of neighbors, and the final right endpoint. If the
+right-hand bound in each row is strictly above the target, the
+strict inequality holds throughout the union. Finite decimals in
+the certificates are exact rationals. When deriving the rows from
+real estimates, round endpoint values downward and curvature
+bounds upward.
+
+\subsection{Inverse transforms and absolute mass of rational-square kernels}
+\label{sec:rational-square-kernels}
+
+The K141, K156 and K186 kernels for uniform triples all have form
+\[
+\begin{gathered}
+K(s)=\kappa e^{bs}\frac{Q(a+s)^2}{(a+s)^{2m}},\\
+a,\kappa>0,\quad b\in\mathbb R,\quad m\in\mathbb Z_{\ge2},
+\quad Q\in\mathbb R[u],\quad \deg Q\le m-2.
+\end{gathered}
+\]
+The Gaussian correction enters the final cutoff \(F\). These kernels
+are products of an exponential shift and a rational function.
+
+\paragraph{Inverse Mellin transform}
+Let \(t>0\) and \(q_j=[u^j]Q(u)^2\).
+For positive integers \(k\) and \(\Re(a+s)>0\),
+\((a+s)^{-k}=\int_0^\infty e^{-(a+s)v}v^{k-1}/(k-1)!\,dv\).
+Hence the inverse weight is \(e^{-av}B(v)\) for
+\(v=b-\log t\ge0\) and zero for \(v<0\), where
+\[
+B(v)=\kappa\sum_{j=0}^{2m-4}q_j\frac{v^{2m-1-j}}{(2m-1-j)!}.
+\]
+Every exponent is at least three, so
+\(B(0)=B'(0)=B''(0)=0\), and the weight and its first two
+derivatives vanish at \(t=e^b\). In the individual K141 and K156
+formulas \(\kappa\) is outside the weight. For K186 it is included
+in \(B\). For a signed inverse weight, check the compensation
+conditions of Section~\ref{sec:uniform-proof-principles} separately.
+
+\paragraph{Absolute mass on the imaginary axis}
+The product \(Q(a+it)Q(a-it)\) is even in \(t\), so it equals a
+polynomial \(N\) of degree at most \(m-2\) in \(a^2+t^2\).
+Therefore
+\[
+|K(it)|=\kappa\frac{N(a^2+t^2)}{(a^2+t^2)^m}=O(|t|^{-4}).
+\]
+Expanding the numerator gives a finite linear combination of
+\((a^2+t^2)^{-k}\).
+At \(k=1\) the Fourier transform is \(\pi e^{-a|x|}/a\).
+Using \((a^2+t^2)^{-k-1}=-(2ka)^{-1}\partial_a(a^2+t^2)^{-k}\)
+shows that each transform is \(\pi e^{-a|x|}\) times a polynomial
+in \(|x|\) of degree at most \(k-1\).
+Consequently
+\[
+\int_{\mathbb R}|K(it)|e^{ixt}\,dt
+=\pi e^{-a|x|}M_{\mathrm{mass}}(|x|),
+\qquad\deg M_{\mathrm{mass}}\le m-1.
+\]
+The two transforms give the following degree limits.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Kernel & \(m\) & \(\deg Q\) & \(\deg B\) & \(\deg M_{\mathrm{mass}}\)\\
+\midrule
+K141 & 16 & 14 & 31 & 15\\
+K156 & 26 & 24 & 51 & 25\\
+K186 & 42 & 40 & 83 & 41\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\PaperInput{sections/gaussian/through-middle}
+\PaperInput{sections/gaussian/k186-finite}
+\PaperInput{sections/gaussian/k186-far}
+
+\begin{prooflemma}[Gaussian bound for uniform triples]
+\label{lem:uniform-gaussian-coverage}
+Under GRH, if \(n\) is a uniform Korselt triple with \(L=\log n>663\),
+then \(q_{\mathrm{MR}}(n)\le F(L)\).
+\end{prooflemma}
+The joins in Table~\ref{tab:gaussian-ranges} cover the whole range:
+the low and middle comparisons, the finite K186 certificate,
+and the high K186 comparison each give a witness at most \(F(L)\).
+
+\subsection{Limitation of the current estimate for coefficient 0.27}
+\label{sec:gaussian-coefficient-barrier}
+
+A bound \(q_{\mathrm{MR}}(n)\le0.27L^2\) throughout \(L\ge8\)
+must also cover the high range for uniform triples. For
+nonexceptional types and \(L\le663\), the quarter-square bound
+already applies. For uniform triples the Gaussian correction
+also gives coefficient \(0.27\) on a finite range. For example,
+for \(8\le L\le11000\),
+\[
+c-\frac{G(L)}{L^2}
+=\frac{53}{4L}\exp(-(L/11000)^2)
+>\frac{53}{132000}>c-\frac{27}{100},
+\]
+using \(e<3\). The other branches are \(2/L^2\le1/32\)
+and \(1/4\) after normalization, so \(F(L)\le0.27L^2\) here.
+
+For a high-range uniform triple, assume all primes at most
+\(X=(\rho L)^2\) pass. Compare the lower bound on the forward
+Mangoldt sum to the upper bound from the three pair characters.
+After deducting the sign compensation, the principal term of the
+forward sum is at least \(\alpha\sqrt X\), where
+\(\alpha=0.7216056623106\) is the certified K186 coefficient.
+On the character side the log-conductor sum is \(2L\); the
+kernel's absolute mass \(3/16\) gives the linear term \(3L/8\).
+
+For a fixed \(\rho>0\), the comparison as in
+\eqref{eq:k186-far-gap-positive} gives a lower margin of
+\((\alpha\rho-3/8)L\) minus squared-logarithmic error and
+constants. Thus a positive linear coefficient requires
+\begin{equation}\label{eq:k186-leading-threshold}
+\rho^2>\left(\frac3{8\alpha}\right)^2,qquad
+\frac{27}{100}<\left(\frac3{8\alpha}\right)^2<\frac{9090}{33659}.
+\end{equation}
+The last comparisons are rational at
+\(\alpha=3608028311553/5000000000000\).
+The threshold is approximately \(0.270061497\).
+At the target \(X=0.27L^2\), the linear coefficient is
+\(\alpha\sqrt{27/100}-3/8\simeq-4.27\cdot10^{-5}\).
+Improving squared-logarithmic errors or constants in the Abel
+remainder leaves this negative limit of the lower margin divided
+by \(L\) unchanged. Equation~\eqref{eq:k186-leading-threshold}
+is the threshold for the comparison using the present K186
+principal-term bound.
+
+\subsection{Limitation of fixed kernels with separate absolute zero bounds}
+\label{sec:fixed-kernel-coefficient-barrier}
+
+To see which limitations survive a change of kernel, minimize
+pointwise over the signs permitted by passing on the prime side
+and bound each character's zero sum absolutely on the zero side.
+Use an \(L\)-independent test function \(f\in L^1(\mathbb R)\) with
+real smooth compactly supported Fourier transform, shifted to
+the cutoff \(X=\kappa L^2\). Consider the leading terms for uniform
+Korselt triples with \(v_2(p_i-1)=1\) and with the ratios
+\(\log p_i/L\) tending to \(1/3\). This balanced conductor
+allocation is a test for uniformity over the whole range.
+
+\paragraph{Allowing different test functions}
+The three local quadratic signs of an unramified prime form an
+element of \((\mathbb Z/2\mathbb Z)^3\).
+Passing in the test range forces equal signs, hence values in the
+diagonal subgroup. Beyond the cutoff all signs are allowed.
+Assigning different functions to the seven nontrivial quadratic
+characters and averaging over the diagonal subgroup retains only
+the three pair characters that are trivial there. The pointwise
+minimum after averaging is at least the original one, and the
+absolute-value costs of the omitted characters vanish.
+
+In the balanced case the three log conductors are
+\((2/3+o(1))L\). The minimum of linear forms on the prime side is
+concave, so averaging the test functions over permutations of
+the three characters does not worsen this side. The conductor
+cost on the zero side is a sum of \(L^1\) norms, which does not
+increase under the same average. The best leading-term comparison
+therefore reduces to a common kernel.\cite{MRKernelAudit}
+
+\paragraph{A bound on the leading-term ratio for all such kernels}
+Write \(g(t)=\int_{\mathbb R}f(u)e^{-2\pi iut}\,du\) for the real
+Fourier transform, \(g_+=\max(g,0)\), and \(g_-=\max(-g,0)\).
+The sum of pair characters is three before the cutoff and is
+three or minus one beyond it. The worst weighted values are
+\(3g\) before the cutoff and \(-3g_--g_+\) after it.
+Normalizing the prime variable by the cutoff gives a principal
+term \(3\sqrt X\,I(f)\), where
+\[
+I(f)=\int_{-\infty}^0 g(t)e^{\pi t}\,dt
+-\int_0^\infty\bigl(g_-(t)+g_+(t)/3\bigr)e^{\pi t}\,dt.
+\]
+The principal zero-side term is \(2L\|f\|_1/(2\pi)\).
+With this normalization the explicit-formula and prime-sum
+remainders are \(o(L)\) for each fixed function.
+The supremum of \(2\pi I(f)/\|f\|_1\) over admissible functions is
+the extremal problem \(\mathcal C(1/3)\) of Carneiro, Milinovich,
+Quesada-Herrera, and Ramos. Their Theorem 4(i) shows that the
+supremum is unchanged by restricting the Fourier transform to
+smooth compact support.\cite{CMQR}
+Hence the threshold coefficient for a positive leading margin
+is \(\bigl(2/(3\mathcal C(1/3))\bigr)^2\).
+
+For the dual bound, take a step function with
+\(-1\le\eta(\pi t)\le1/3\) when \(t>0\), and set
+\(h(t)=e^{\pi t}(\mathbf 1_{t<0}-\eta(\pi t)\mathbf 1_{t>0})\).
+Then \(I(f)\le\int g(t)h(t)\,dt\). Fourier duality gives
+\(\mathcal C(1/3)\le2\pi\|\widehat h\|_\infty\).
+The 17-piece rational certificate bounds the squared absolute
+Fourier transform on a finite grid, between grid points by a
+second derivative estimate, and on the infinite tail.
+Appendix~\ref{app:fixed-kernel-dual} gives the steps of \(\eta\),
+its exterior values, and the verifier.\cite{MRKernelAudit}
+The rational estimates give
+\begin{equation}\label{eq:fixed-kernel-leading-threshold}
+\mathcal C(1/3)^2<\frac{1053489}{640000},\qquad
+\left(\frac2{3\mathcal C(1/3)}\right)^2>
+ \frac{2560000}{9481401}>\frac{27}{100}.
+\end{equation}
+Thus varying the kernel, including separate kernels for each
+character, cannot make this comparison cover the balanced high
+range uniformly at coefficient \(0.27\). Refining lower-order
+errors for fixed kernels leaves the leading ratio unchanged.
+
+Equation~\eqref{eq:fixed-kernel-leading-threshold} concerns the
+leading-term comparison using fixed kernels and separate absolute
+bounds. For kernels depending on \(L\), one must check uniformity
+of the remainders separately. The comparison does not determine
+the size of the actual witness. Possible ways to reduce the
+leading cost are to use simultaneous Korselt divisibilities to
+restrict the allowed prime signs further or to estimate the
+three signed zero sums jointly. As an example of the former,
+Appendix~\ref{app:agp-three-prime-families} excludes passing at
+base five in certain Korselt families with three prime factors.

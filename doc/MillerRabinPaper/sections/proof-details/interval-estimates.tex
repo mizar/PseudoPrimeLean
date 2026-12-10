@@ -1,0 +1,94 @@
+\subsection{局所補正と証人上界}\label{proof:interval-details}
+
+\subsubsection{局所的な証人上界}\label{ux5c40ux6240ux7684ux306aux8a3cux4ebaux4e0aux754c}\label{proof:interval-local}
+
+GRH を仮定し、\(n>1\) を奇合成数、\(m\mid n\) とする。局所とは、元の入力 \(n\) の約数 \(m\) を法として考えることをいう。すべての強 MR 通過底の像を含む真部分群
+
+\begin{equation}
+H<(\mathbb Z/m\mathbb Z)^\times
+\end{equation}
+
+があるとする。「通過底の像を含む」とは、任意の \(a\in\mathbb N\) に対して、\(\operatorname{Pass}(n,a)\) なら \(a\bmod m\) は単元であり \(H\) に属する、という条件である。従って、\(m\) と互いに素な部分群外の素数は、元の入力 \(n\) への素数証人になる。\(\log m\) の上界を \(s\) と書く。
+
+まず、後で使う補正関数を完全に定義する。実数 \(y\ge8\)、\(z\ge0\) に対し
+
+\[
+D_{\mathrm{loc}}(y,z)=(y-1)\bigl((y+1)^2+2yz\bigr),
+\]
+
+\[
+\begin{aligned}
+N_{\mathrm{loc}}(y,z)={}&36620000(3y+1)(y-1)z^2\\
+&+(36620000y^3+73100099y^2-1528140y-177204180)z\\
+&-56749471y^3+10777809y^2+2824690y-94877470,
+\end{aligned}
+\]
+
+\[
+h_{\mathrm{end}}(y)
+=\frac{N_{\mathrm{loc}}(y,\log y)}{18310000D_{\mathrm{loc}}(y,\log y)}
+\]
+
+と置く。この範囲では \(D_{\mathrm{loc}}(y,z)>0\) である。\(h_{\mathrm{end}}\) は公開ソースの \texttt{full\allowbreak{}Endpoint\allowbreak{}Even\allowbreak{}Gap\allowbreak{}Correction} と一致する。\cite{R15,R16} 付録~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}では、この式の微分と有理数による評価を示す。局所添字は、先行する区分上界で使う係数との混同を避けるために付けた。
+
+付録~\ref{proof:even-anchors}の20行から第3列を除いた有理数対 \((b,d)\) の集合を \(\mathcal A\) と定義する。各組は \(b\ge8\) と \(d<h_{\mathrm{end}}(b)\) を満たし、局所アンカーと呼ぶ。表の補助整数 \(j\) は、\(b/2^j\) を用いる対数の Taylor 評価の尺度であり、証人上界自体には現れない。本稿の「認証済みアンカー」は、より強い不等式 \(d+10^{-7}\le h_{\mathrm{end}}(b)\) を導く有理数の有限計算が、公開ソースの \texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound} と \texttt{local\allowbreak{}Even\allowbreak{}Anchors\_\allowbreak{}checked} に接続されていることを指す。後者の証明は \texttt{decide +kernel} による。この呼称は、本改訂で新たに全体を再ビルドしたという意味ではない。\cite{R6,R17}
+
+公開定理 \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}anchor} は、\(\log m\le s\) の下で、各 \((b,d)\in\mathcal A\) に対して
+
+\begin{equation}
+q_{\mathrm{MR}}(n)\le\max\{b,s-d\}^2
+\end{equation}
+
+を与える。\cite{R6} ここで \(b\) は探索半径の下端、\(d\) は法の対数から差し引く補正量である。\(y=\max\{b,s-d\}\) と置くと、素数底の探索上限が \(y^2\) となる。
+
+この定理に指標の偶性という追加仮定はない。底 \(n-1\) が MR を通過するため \(-1\in H\) が導かれ、必要な偶指標が得られる。\texttt{Local\allowbreak{}Even\allowbreak{}Witness.\allowbreak{}lean} の \texttt{neg\_\allowbreak{}one\_\allowbreak{}mem\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}pass} がこの接続を明示している。\cite{R7}
+
+有限アンカーから得られる最小の上界を
+
+\[
+E_{\mathrm{even}}(s)=\min_{(b,d)\in\mathcal A}\max\{b,s-d\}^{2}
+\]
+
+とする。これが公開関数 \lean|localEvenEnvelope| である。Lean では20個のアンカーからなる非空有限集合の最小値を Mathlib の \lean|Finset.inf'| で取り、\lean|Finset.inf'_le| で各候補以下であることを得る。この片側の比較を式~\eqref{eq:one-fifth-anchor-bound}で使う。\cite{L12} さらに実数 \(u\ge7\) に対し
+
+\[
+T_{\mathrm{loc}}(u)=u-2\log u+\frac{45571}{10000},
+\]
+
+\[
+\begin{aligned}
+A_{\mathrm{loc}}(u)={}&T_{\mathrm{loc}}(u)-\frac{31551}{10000}\\
+&+2\left(\frac{78861}{50000}
++\frac{231}{5000\bigl(T_{\mathrm{loc}}(u)-1\bigr)}
+-\frac{16033}{9000T_{\mathrm{loc}}(u)^2}\right)
+\end{aligned}
+\]
+
+と定める。\(T_{\mathrm{loc}}\) は既存の明示半径、\(A_{\mathrm{loc}}\) は逆数加重和の補正を保持して得られる半径であり、それぞれ \texttt{finer\allowbreak{}Part2\allowbreak{}Cutoff\allowbreak{}Root}、\texttt{adaptive\allowbreak{}Part2\allowbreak{}Cutoff\allowbreak{}Root} に対応する。\cite{R26,R27} 任意の実数 \(s\) に対して
+
+\[
+w_{\mathrm{loc}}(s)=\min\{1,\max\{0,s-25\}\},
+\]
+
+\[
+J_{\mathrm{loc}}(s)=\max\left\{61,
+(1-w_{\mathrm{loc}}(s))\frac{81}{100}s^2
++w_{\mathrm{loc}}(s)A_{\mathrm{loc}}(\max\{7,s\})^2\right\}
+\]
+
+と置く。\(w_{\mathrm{loc}}\) は \(s\le25\) で0、\(s\ge26\) で1となり、\(J_{\mathrm{loc}}\) は中程度の対数尺度で使う上界を接続する。これは \texttt{local\allowbreak{}Interpolated\allowbreak{}Guard s} の式である。\cite{R25} 共通の局所包絡線を
+
+\[
+E_{\mathrm{loc}}(s)=\min\left\{
+s^2,A_{\mathrm{loc}}(\max\{7,s\})^2,
+J_{\mathrm{loc}}(s),E_{\mathrm{even}}(s)\right\}
+\]
+
+と定義する。\texttt{Local\allowbreak{}Full\allowbreak{}Envelope.\allowbreak{}lean} はファイル名、\texttt{local\allowbreak{}Full\allowbreak{}Envelope} は \(E_{\mathrm{loc}}\) を定義する関数名である。法 \(m\ge5\) で上記の局所条件を満たすとき、公開定理 \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}local\_\allowbreak{}full} は \(q_{\mathrm{MR}}(n)\le E_{\mathrm{loc}}(s)\) を与える。\cite{R8} また、各 \((b,d)\in\mathcal A\) について、有限最小値の定義から
+
+\begin{equation}
+\label{eq:local-envelope-bound}
+E_{\mathrm{loc}}(s)\le E_{\mathrm{even}}(s)\le\max\{b,s-d\}^2
+\end{equation}
+
+である。一般の実数対 \(b\ge8\), \(d<h_{\mathrm{end}}(b)\) が自動的にこの有限最小値の候補になるとは限らない。そのような対には、第~\ref{proof:main-5}節の一般局所定理を直接適用する。

@@ -1,0 +1,414 @@
+\subsubsection{Zeta zero counts and general estimates}
+
+We use a finite certificate to identify the zeros up to height 100
+and a height-dependent estimate for the count error. The former
+determines the finite part of the oscillating sum, and the latter
+enters the \hyperlink{proof:ordinate-tail-abel}{integral estimate for inverse squares}.
+
+\begin{longtable}{@{}p{0.30\linewidth}p{0.64\linewidth}@{}}
+\toprule
+Use of zero data & Information used \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\hyperlink{proof:bridge663-zeros}{Improvement using phases} &
+The certified interval for each zero bounds its phase contribution
+on each interval. The sum through height 100 requires completeness
+and multiplicities. \\
+\hyperlink{proof:gaussian-k186-xi-mass}{Absolute mass bound for K186} &
+Through height 100 use a count of 58 with multiplicity and a common
+lower bound of 14 on the absolute ordinate. Above height 100 use the
+inverse-square tail bound from zero counting. \\
+\end{longtable}
+
+\paragraph{A zero-free circle and the finite approximation error}
+\hypertarget{proof:xi-good-radius-genus}{}
+The theorem \lean|exists_riemannXi_zeroFree_radius| uses the
+finite set of absolute values of zeros in the closed disc of
+radius \(n+1\). Choose a radius in \((n,n+1)\) avoiding that
+set. Then \(\xi\) is nonzero on the circle and the radii can
+tend to infinity.
+
+For \(R>2\) the lemma \lean|norm_centeredLogDeriv_one_genus_error_le|
+bounds the finite approximation error by the sum of a term from
+the growth of \(\xi\) and a term from the total multiplicity:
+\[
+\frac{192}{R^2}\bigl(C+2(R+4)\log(R+4)-\log|\xi(0)|+1\bigr),
+\qquad
+\frac2{R^2}\sum_{|\rho|\le R}m(\rho).
+\]
+Here \(C\) is \lean|xiOrderOneGrowthConstant|.
+The first term vanishes along the chosen radii by
+\lean|tendsto_shift4_log_growth_div_sq|, the second by the
+\hyperlink{proof:xi-multiplicity-div-square}{total multiplicity estimate}.
+The lemma \lean|tendsto_goodRadius_logDeriv_genus_error| combines the
+two limits to remove the error of the
+\hyperlink{proof:xi-mass-hadamard}{finite approximation to the difference of logarithmic derivatives}.
+
+\paragraph{From the Dirichlet series to the integral formula}
+\hypertarget{proof:zeta-sawtooth-continuation}{}
+For \(s\ne0,1\), \lean|sum_cpow_eq_sawtoothFormula_finite| applies
+partial summation to \(\sum_{k=1}^N k^{-s}\).
+Insert \(\lfloor t\rfloor=t-\tfrac12-(\{t\}-\tfrac12)\).
+The first two terms give power integrals, and the last gives
+\(-s\int_1^N t^{-s-1}(\{t\}-\tfrac12)\,dt\).
+Between integers \(u(t)=\{t\}(\{t\}-1)/2\) has derivative
+\(\{t\}-\tfrac12\), and it vanishes at integer endpoints.
+Integration by parts on each interval turns the remainder into
+\(-s(s+1)\int_1^N t^{-s-2}u(t)\,dt\).
+
+The theorem \lean|riemannZeta_eq_sawtoothFormula_of_one_lt_re|
+lets \(N^{1-s}\) and \(N^{-s}\) tend to zero for \(\Re s>1\).
+Mathlib's \lean|Complex.summable_one_div_nat_cpow| and the zeta
+series identify the left side with \(\zeta(s)\). The integral
+remainder is analytic for \(\Re s>-1\) by
+\hyperlink{proof:zeta-sawtooth-mellin}{Mellin differentiability}.
+The lemma \lean|analyticOnNhd_sawtoothFormula_punctured| verifies
+analyticity on the right. Mathlib's
+\lean|AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq|
+extends equality near \(s=2\) throughout \(\Re s>-1\) with
+\(1\) removed. The resulting formula gives the
+\hyperlink{proof:zeta-sawtooth-remainder}{integral remainder bound}.
+
+\paragraph{Analyticity of the remainder by Mellin transformation}
+\hypertarget{proof:zeta-sawtooth-mellin}{}
+Let \(f\) equal \(u(t)=\{t\}(\{t\}-1)/2\) for \(t>1\)
+and zero for \(t\le1\). It is locally integrable, bounded by
+\(1/8\) at infinity, and identically zero near the origin, so
+there \(f(t)=O(t^b)\) for every real \(b\).
+The lemma \lean|differentiableAt_mellin_sawtooth| applies Mathlib's
+\lean|mellin_differentiableAt_of_isBigO_rpow| with exponent zero
+at infinity and \(\Re w-1\) at the origin to obtain complex
+differentiability of \(\mathcal M f(w)\) for \(\Re w<0\).
+
+For \(w=-s-1\), \lean|mellin_zetaSawtoothIndicator_eq| gives
+\(\mathcal M f(w)=\int_1^\infty t^{-s-2}u(t)\,dt\).
+If \(\Re s>-1\) then \(\Re w<0\), and this identity also holds
+in a neighborhood of \(s\). The lemma
+\lean|differentiableAt_sawtoothRemainder| uses the identity to
+transfer differentiability of the composition to the integral.
+This verifies the analyticity for the
+\hyperlink{proof:zeta-sawtooth-continuation}{identity theorem on the half-plane}.
+
+\paragraph{Integral remainder for zeta}
+\hypertarget{proof:zeta-sawtooth-remainder}{}
+Put \(u(t)=\{t\}(\{t\}-1)/2\), with \(\{t\}\) denoting the
+fractional part. The
+\hyperlink{proof:zeta-sawtooth-continuation}{continued integral formula}
+\lean|eq_sawtoothFormula_punctured| gives for \(\Re s>-1\), \(s\ne1\),
+\[
+\zeta(s)=\frac{s}{s-1}-\frac12
+-s(s+1)\int_1^\infty t^{-s-2}u(t)\,dt.
+\]
+From \(0\le\{t\}<1\), \lean|abs_zetaSawtooth_le| gives
+\(|u(t)|\le1/8\). For \(t>0\), Mathlib's
+\lean|Complex.norm_cpow_eq_rpow_re_of_pos| gives
+\(|t^{-s-2}|=t^{-\Re s-2}\), and
+\lean|MeasureTheory.norm_integral_le_integral_norm| bounds the
+absolute integral. This is \lean|sawtoothRemainderBound|,
+\[
+B(\sigma)=\frac18\int_1^\infty t^{-\sigma-2}\,dt
+=\frac1{8(\sigma+1)}\qquad(\sigma>-1).
+\]
+The lemma \lean|norm_zeta_le_of_reGt_neg_one_diff_one| uses the
+triangle inequality, including \(|s+1|\le|s|+1\), to bound
+\(\zeta(s)\) itself. This gives the
+\hyperlink{proof:zeta-jensen-growth}{bound on the Jensen disc}.
+
+\paragraph{Zeta growth on the Jensen disc}
+\hypertarget{proof:zeta-jensen-growth}{}
+Let \(T\ge8\). In the closed disc with center \(z_T=3+iT\)
+and radius \(39/10\) we have \(|s|\le T+69/10\),
+\(|s-1|\ge T-39/10\), and \(\Re s\ge-9/10\).
+The lemma \lean|jensen_f_bound| inserts these into the
+\hyperlink{proof:zeta-sawtooth-remainder}{integral remainder estimate}.
+With \(B=\mathrm{sawtoothRemainderBound}(-9/10)\), the bound is
+\[
+M_T=\frac{T+69/10}{T-39/10}+\frac12
++(T+69/10)(T+79/10)B.
+\]
+The lemma \lean|jensenM_le| bounds the ratio by four and each
+linear factor of the last term by \(2T\), so
+\(M_T\le(9/2+4B)T^2\). The center has real part three, whence
+\(|\zeta(z_T)|\ge1/2\) by \lean|norm_riemannZeta_ge|.
+
+The boundary-to-center ratio in the
+\hyperlink{proof:zeta-strip-jensen-bound}{strip count} is therefore
+at most \((9+8B)T^2\). Using \(\log(T+2)\ge\log10\) to absorb
+\(\log(9+8B)\) gives the coefficient \lean|jensenLogConst|,
+\(\bigl(2+\log(9+8B)/\log10\bigr)/\log(39/37)\).
+
+\paragraph{Jensen's bound in a unit-height strip}
+\hypertarget{proof:zeta-strip-jensen-bound}{}
+For \(T\ge8\), center at \(z_T=3+iT\) with inner radius
+\(37/10\) and outer radius \(39/10\).
+If \(0\le\Re\rho\le1\) and \(T\le\Im\rho<T+1\), then
+\(|\rho-z_T|\le\sqrt{10}<37/10\). The outer disc excludes the
+pole \(s=1\), so zeta is analytic there.
+Each inner-disc zero contributes at least \(\log(39/37)\)
+per unit of multiplicity in Jensen's formula. The total
+multiplicity times this factor is thus bounded by the logarithmic
+upper bound on the outer circle minus \(\log|\zeta(z_T)|\).
+
+The theorem \lean|finsum_divisor_riemannZeta_le| applies Mathlib's
+\lean|AnalyticOnNhd.sum_divisor_le|. The explicit theorem
+\lean|finsum_divisor_riemannZeta_le_explicit| uses the
+\hyperlink{proof:zeta-jensen-growth}{boundary and center estimates}
+to bound total multiplicity by \(\mathrm{jensenLogConst}\log(T+2)\).
+The lemma \lean|exists_jensen_zeroLedger_multiplicity| applies
+\lean|zeroMultiplicity_eq_divisor_toNat| to identify the divisor
+order on the disc with global multiplicity.
+For negative heights, \lean|exists_jensen_neg_zeroLedger_multiplicity|
+gives the same bound with \(|T|\). We use these bounds on each
+strip of the \hyperlink{proof:zeta-vertical-weight-summability}{ordinate-weighted sum}.
+
+\paragraph{Convergence of the ordinate-weighted sum}
+\hypertarget{proof:zeta-vertical-weight-summability}{}
+Weight a nontrivial zero by \(m(\rho)/(1+(\Im\rho)^2)\).
+The lemmas \lean|summable_nontrivialZeroWeight| and
+\lean|summable_nontrivialZeroWeightNeg| separate the finite part
+with absolute ordinate less than eight and divide the rest into
+unit-height strips. At height \(j\), the zeros fit in the disc
+of radius \(37/10\). The
+\hyperlink{proof:zeta-strip-jensen-bound}{Jensen bound} in
+\lean|sum_zeroMultiplicity_le_jensen| and its negative-height
+counterpart bounds total multiplicity by \(C\log(j+2)\) with
+\(C=\mathrm{jensenLogConst}\). The bound is the same on both sides.
+The strip contributes at most \(C\log(j+2)/(1+j^2)\),
+summable by \lean|summable_jensenLogConst_mul_log_div_sq|.
+
+The lemma \lean|summable_nontrivialZeroWeightFull| combines the
+nonnegative and negative ordinates. The lemma
+\lean|summable_riemannXiZeroMultiplicityWeight| transfers summability
+to completed zeta using \lean|zeroWeight_le_zetaFullWeight| and
+\lean|Summable.of_nonneg_of_le|. It supplies the domination for the
+\hyperlink{proof:xi-multiplicity-div-square}{total multiplicity in a disc}.
+
+\paragraph{Total multiplicity in a disc}
+\hypertarget{proof:xi-multiplicity-div-square}{}
+The lemma \lean|tendsto_goodRadius_multiplicity_div_sq| expresses
+each term as \(\mathbf 1_{|\rho|<R}m(\rho)/R^2\).
+For fixed \(\rho\) this tends to zero as \(R\to\infty\) and,
+for \(R>2\), is bounded by \(2m(\rho)/(1+|\rho|^2)\).
+Using \((\Im\rho)^2\le|\rho|^2\),
+\lean|zeroNormWeight_le_zeroWeight| bounds half of the dominating
+term by the
+\hyperlink{proof:zeta-vertical-weight-summability}{summable ordinate weight}
+\(m(\rho)/(1+(\Im\rho)^2)\).
+Via Mathlib's \lean|Summable.of_nonneg_of_le|, the lemma
+\lean|summable_riemannXiZeroMultiplicityNormWeight| gives summability.
+Dominated convergence by \lean|tendsto_tsum_of_dominated_convergence|
+takes the total multiplicity divided by \(R^2\) to zero.
+This is used in the \hyperlink{proof:xi-good-radius-genus}{finite approximation error}.
+
+\paragraph{Logarithmic derivative of completed zeta and the full zero sum}
+\hypertarget{proof:xi-mass-hadamard}{}
+Put \(D(s)=\xi'(s)/\xi(s)\). The theorem
+\lean|centeredLogDeriv_one_eq_tsum_invNormSq_RH| approximates
+\(D(1)-D(0)\) by the finite Hadamard sums along radii avoiding
+zeros. The \hyperlink{proof:xi-good-radius-genus}{circle and multiplicity estimates}
+take the approximation error to zero. Under RH, \(1-\rho=\overline\rho\),
+so \lean|genusSumOne_eq_invNormSq_RH| rewrites each term as
+\[
+m(\rho)\left(\frac1{1-\rho}+\frac1\rho\right)=\frac{m(\rho)}{|\rho|^2}.
+\]
+The lemma \lean|tendsto_goodRadius_invNormSqSum_of_RH| lets the
+radii tend to infinity and identifies \(D(1)-D(0)\) with
+the inverse-square sum with multiplicities.
+
+Differentiating \(\xi(s)=\xi(1-s)\) gives \(D(1)=-D(0)\).
+Substitute \lean|logDeriv_riemannXi_zero_eq| to find that the
+difference is \(2+\gamma-\log(4\pi)\). The sum has nonnegative
+terms, so the difference is nonnegative. For
+\(M=|\tfrac12\log(4\pi)-1-\tfrac12\gamma|\), it therefore equals
+\(2M\). We use this identity for the
+\hyperlink{proof:zeta-inverse-square-mass}{finite zero sums}.
+
+\paragraph{The inverse-square sum with multiplicities}
+\hypertarget{proof:zeta-inverse-square-mass}{}
+The \hyperlink{proof:xi-mass-hadamard}{logarithmic-derivative identity}
+\lean|tsum_multiplicityInvSq_eq_two_mass_RH| gives, under RH,
+\(\sum_\rho m(\rho)/|\rho|^2=2M\) over zeros of \(\xi\), where
+\(M=\mathrm{riemannZeroMass}\).
+For a finite set \(S\) of zeta zeros with nonnegative real part,
+\lean|sum_zetaZeroMultiplicity_invNormSq_le| transfers them to
+zeros of \(\xi\) by \lean|xi_zero_of_zeta_zero_of_re_nonneg|
+and preserves multiplicities by
+\lean|zeroMultiplicity_eq_zetaMultiplicity_of_zero|.
+Nonnegativity then lets \lean|Summable.sum_le_tsum|
+bound the finite sum by the full one.
+
+The residue \(-m(\rho)x^\rho/\rho^2\) of the logarithmic kernel
+has absolute value \(m(\rho)\sqrt x/|\rho|^2\) on the critical line.
+The theorem \lean|norm_sum_riemannZetaLogZeroContribution_le|
+uses Mathlib's \lean|norm_sum_le| and the inverse-square bound
+to get \(2M\sqrt x\).
+This is the height-independent error for finite rectangles in the
+\hyperlink{proof:psi-weighted-residue-bound}{weighted Mangoldt explicit formula}.
+
+\paragraph{Existence and count of zeros through height 100}
+\hypertarget{proof:zero-count-100}{}
+The theorem \lean|low_zero_100_of_signs| uses a certificate giving
+opposite endpoint signs for a continuous real-valued function on the
+critical line on each of 29 disjoint rational intervals.
+The intermediate value theorem gives at least one zero of positive
+ordinate inside each interval, unconditionally.
+
+A separate count proves completeness. The theorem
+\lean|zero_count_100_le_58_of_RH| certifies positive real part
+of zeta along a horizontal segment by a finite Euler--Maclaurin
+evaluation at nine points and a second derivative bound.
+The resulting \hyperlink{proof:zero-count-phase}{argument estimate}
+gives under RH at most 58 zeros with multiplicities on both sides.
+The 29 distinct positive zeros and their conjugates already give 58,
+so \lean|count_100_eq_58_of_RH| gives exactly 58 and all are simple.
+Completeness reduces the low part of the
+\hyperlink{proof:bridge663-zeros}{oscillating sum} to a finite sum
+over conjugate pairs. The same 29 intervals enter the
+\hyperlink{proof:gaussian-k186-xi-mass}{K186 zero mass}.
+
+\paragraph{The argument formula and the horizontal segment}
+\hypertarget{proof:zero-count-phase}{}
+Under RH at a height \(T\) that is not an ordinate of a zero,
+\lean|euler_riemann_von_mangoldt_of_RH| gives the
+Riemann--von Mangoldt count using a continuous argument.
+Let \(N_+(T)\) count positive ordinates with multiplicity and
+let \(\phi_T\) be the argument normalized from the Euler product
+on the right. Then
+\[
+N_+(T)=1+\frac{\vartheta_\zeta(T)}{\pi}
++\frac{\phi_T(1/2)}{\pi},\qquad
+\vartheta_\zeta(T)=\Im\log\Gamma(1/4+iT/2)-\frac T2\log\pi.
+\]
+The branch of log gamma is real on the positive real axis.
+In Lean, \lean|count_eq_central_phase| relates the count to the
+argument of completed zeta, and \lean|central_factor_phase| separates
+the argument of the completing factor.
+The theorem \lean|positive_zero_count_budget_of_RH| combines the
+\hyperlink{proof:zero-count-budget}{argument bound and the gamma remainder},
+then \lean|zero_count_budget_of_RH| counts the conjugate pairs.
+The latter enters the
+\hyperlink{proof:ordinate-tail-abel}{inverse-square partial summation}.
+
+At height 100, \lean|count_100_le_58_of_grid8| uses
+\(\Re\zeta(\sigma+100i)\ge1\) at the nine points
+\(\sigma=1/2+j/8\), \(0\le j\le8\).
+The \hyperlink{proof:zero-count-100-grid-interpolation}{second derivative interpolation}
+gives positivity along the whole horizontal segment. In particular
+the critical-line endpoint is not a zero, and the cosine of the
+continuous argument is positive along the segment.
+The lemma \lean|count_100_le_58_of_positive_line| uses this and the
+Euler-product normalization on the right. The argument cannot cross
+the boundary \(\pi/2\), so it stays below \(\pi/2\) at the line.
+With the gamma phase at height 100, this gives \(N_+(100)<30\),
+hence the upper bound 58 used to
+\hyperlink{proof:zero-count-100}{certify completeness of the 29 pairs}.
+
+\paragraph{From the grid at height 100 to the horizontal segment}
+\hypertarget{proof:zero-count-100-grid-interpolation}{}
+Put \(f(\sigma)=\Re\zeta(\sigma+100i)\).
+The lemma \lean|norm_deriv2_zeta_100_le| bounds the norm of the
+complex second derivative by \(511\), hence \(f''\le511\) on the
+segment. \hypertarget{proof:quadratic-chord-lower}{}
+In general, if \(f''\le M\), then \(f(\sigma)-M\sigma^2/2\) is
+concave. In \lean|Analysis.concaveOn_quadratic_correction| this follows
+from the nonpositive corrected second derivative by Mathlib's
+\lean|concaveOn_of_hasDerivWithinAt2_nonpos|.
+Bounding the concave function below by its chord and restoring the
+quadratic gives the original chord minus
+\(M(\sigma-a)(b-\sigma)/2\). The product is largest at the midpoint.
+If both endpoints have \(f\ge c\), then the whole interval has
+\(f\ge c-M(b-a)^2/8\). The same interpolation is used in the
+\hyperlink{proof:gaussian-k186-gap-cells}{finite K186 comparison}.
+
+For neighbors at height 100, \(b-a=1/8\), \(M=511\), and \(c=1\), so
+\[
+f(\sigma)\ge1-\frac{511}{2}(\sigma-a)(b-\sigma)
+\ge1-\frac{511}{8}(b-a)^2=\frac1{512}>0.
+\]
+In Lean, \lean|zeta_100_positive_of_grid| invokes
+\lean|Analysis.lower_bound_on_interval_of_second_deriv_le|.
+The eight closed intervals cover the endpoints as well and pass
+positivity to the \hyperlink{proof:zero-count-phase}{argument-based count}.
+
+\paragraph{Jensen's formula for the argument difference}
+\hypertarget{proof:backlund-jensen}{}
+Backlund's method converts variations of the horizontal argument into
+counts of zeros of an analytic auxiliary function.
+The definition \lean|backlundAux| averages rotated copies of
+\(\zeta(z+iT)^N\) and \(\zeta(z-iT)^N\).
+The rotations are aligned at the center \(3/2\), so a crossing
+by the argument of an evenly spaced threshold on the real axis
+gives a real zero of the auxiliary function.
+The lemma \lean|zeta_horizontal_arg_deriv| expresses the derivative
+of the argument as \(\Im(\zeta'/\zeta)\).
+The bound \lean|zeta_reflected_logDeriv_im| from the functional
+equation controls the discrepancy when pairing zeros across
+the critical line.
+
+The theorem \lean|backlundAux_jensen| applies Mathlib's
+\lean|AnalyticOnNhd.circleAverage_log_norm| at center \(3/2\) and
+radius two. The circular average of the logarithm of the absolute
+value minus the logarithm at the center is a sum of weights
+\(\log(2/|3/2-u|)\) at zeros \(u\), counted with multiplicity.
+Combining the \hyperlink{proof:backlund-circle}{circle and center estimates},
+\lean|backlundAux_jensen_budget| bounds the sum by
+\[
+N\left(\frac32\log(14/5)+\frac12\log T+\frac{3}{(T-2)^2}\right).
+\]
+The lemma \lean|backlund_partial_pair_count_budget| uses that for a
+right zero \(1/2+u\) and its paired left zero \(1/2-v\) with
+\(0<v\le u<1\), we have \((1-u)(1+v)\le1\), so their Jensen
+weights sum to at least \(2\log2\). The two-sided count and the
+unpaired argument variation combine in
+\lean|backlund_phase_bound_good|, used in the
+\hyperlink{proof:zero-count-budget}{zero-count error estimate}.
+
+\PaperInput{sections/analysis/zeta-strip}
+
+\paragraph{Error constants for zero counting}
+\hypertarget{proof:zero-count-budget}{}
+Split the error in the \hyperlink{proof:zero-count-phase}{argument formula}
+into the zeta argument and the gamma phase.
+First \lean|euler_normalized_arg_bound| gives
+\(|\phi_T(3/2)|\le\log(14/5)\) from the Euler product.
+Apply the \hyperlink{proof:backlund-jensen}{Backlund variation bound}
+on the horizontal segment. The triangle inequality at a height
+\(T\ge17\) avoiding zeros gives
+\[
+\frac{|\phi_T(1/2)|}{\pi}
+\le\frac{\log(14/5)}{\pi}
++\frac{(3/2)\log(14/5)+(1/2)\log T+3/(T-2)^2}{2\log2}
++\frac1{2\pi T}
+\le\frac38\log T+\frac85 .
+\]
+The last step is \lean|backlund_phase_budget_le|.
+
+For gamma, take \(z=1/4+iT/2\).
+The lemma \lean|backlund_gamma_finite_identity| splits the imaginary
+part of a finite logarithmic sum minus its Stirling main term into
+unit-interval integrals and endpoint terms.
+The limiting identity \lean|backlund_gamma_complex_identity|
+and signed integral bounds \lean|gamma_remainder_bounds_of_integral|
+put the phase remainder in \([-1/(4T),0]\) for \(T\ge2\pi e\).
+Dividing by \(\pi\) for zero counting permits the bound \(1/(5T)\)
+in \lean|theta_error_le_of_phase|.
+
+Add the errors to get the positive ordinate count.
+At a zero height, take a right limit from heights avoiding zeros.
+The theorem \lean|positiveZeroCount_bound_of_good| uses
+right-continuity of the count and continuity of the error bound.
+For the two-sided count \lean|zeroCount_eq_two_positive| gives
+\(N_{\pm}(T)=2N_+(T)\), using conjugate pairing, the absence of
+real zeros, and equality of multiplicities within a pair.
+The positive-side constant \(7/8\) doubles to \(7/4\), and both
+errors double. For \(T\ge2\pi e\), the theorem
+\lean|zero_count_budget_of_RH| gives
+\[
+\left|N_{\pm}(T)-\left[\frac T\pi
+\bigl(\log T-\log(2\pi)-1\bigr)+\frac74\right]\right|
+\le\frac34\log T+\frac{16}{5}+\frac2{5T}.
+\]
+The \hyperlink{proof:ordinate-tail-abel}{inverse-square integral}
+uses this upper bound.

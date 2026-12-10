@@ -1,0 +1,53 @@
+\section{Proof details}
+\label{sec:proof-details}\label{ux5408ux6210ux6570ux306eux578bux3068ux5c40ux6240ux7684ux306aux969cux5bb3}
+
+Let \(n>1\) be an odd composite and put \(L=\log n\). Write
+\(\Omega(n)\) for the number of prime factors counted with
+multiplicity and \(\omega(n)\) for the number of distinct prime
+factors. The least prime base \(q_{\mathrm{MR}}(n)\) rejecting \(n\)
+includes candidates that share a factor with \(n\). We use the
+factorization structure to find a proper subgroup containing the
+passing bases at a small modulus, then bound the logarithm of that
+modulus in terms of \(L\).
+
+\PaperInput{sections/local-obstructions/prime-pair-localization}
+\PaperInput{sections/local-obstructions/nonuniform-triples}
+
+\subsection{Quarter-square bound for four or more prime factors}
+\label{ux56dbux7d20ux56e0ux5b50ux304aux3088ux3073ux4e94ux7d20ux56e0ux5b50ux4ee5ux4e0a}
+\label{proof:main-2}
+
+Suppose \(\Omega(n)\ge4\) and take the first four factors in
+nondecreasing order \(p_1\le p_2\le p_3\le p_4\), counting
+multiplicity. Then \(p_1p_2p_3p_4\mid n\), and
+\[
+(p_1p_2)^2\le p_1p_2p_3p_4\le n.
+\]
+Thus \(p_1p_2\mid n\) and \(\log(p_1p_2)\le L/2\). Under GRH,
+Section~\ref{proof:main-1} gives
+\[
+q_{\mathrm{MR}}(n)\le(\log(p_1p_2))^2\le L^2/4.
+\]
+There is no assumption \(L\ge8\) here. Appendix~\ref{ux91cdux8907ux5ea6ux8fbcux307fux306eux5bfeux6570ux5e73ux5747}
+gives the general coefficient depending on the number of factors.
+
+\PaperInput{sections/proof-details/interval-estimates}
+
+\subsection{Common analytic estimates}\label{sec:shared-analysis}
+
+The subsequent comparisons for uniform triples use arithmetic sums
+over primes and prime powers, zero counts and zero sums for zeta,
+and transforms of the kernels in the explicit formula.
+
+\PaperInput{sections/analysis/rational-endpoints}
+\PaperInput{sections/analysis/log-power-tail}
+\PaperInput{sections/analysis/digamma}
+\PaperInput{sections/analysis/chebyshev}
+\PaperInput{sections/analysis/zeta-zero-count}
+\PaperInput{sections/analysis/zeta-zero-tail}
+\PaperInput{sections/analysis/mellin-rational-pole}
+\PaperInput{sections/analysis/dirichlet-zero-mass}
+\PaperInput{sections/analysis/mellin-explicit-formula}
+
+\PaperInput{sections/local-obstructions/uniform-triples}
+\PaperInput{sections/local-obstructions/quarter-coverage}

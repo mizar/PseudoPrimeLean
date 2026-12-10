@@ -1,0 +1,280 @@
+\subsection{Exact range of the quarter-square bound}
+\label{ux56dbux5206ux306eux4e00ux4e0aux754cux306eux6b63ux78baux306aux9069ux7528ux57df}
+\label{proof:main-4}
+
+The public formalization gives the quarter-square estimate of
+Theorem~\ref{thm:F} through \(L=663\) as follows.
+
+\begin{proof}
+Passing the range hypothesis to \lean|quarter_witness_to663| gives
+a rejecting prime base within the cutoff, hence an upper bound on the
+least rejecting prime base.\cite{Q663}
+\end{proof}
+
+In particular, \(q_{\mathrm{MR}}(n)\le L^2/4\) for every type on
+\(8\le L\le663\). For nonexceptional types there is no upper bound on
+\(L\). A statement including small inputs needs the maximum with two.
+For example \(q_{\mathrm{MR}}(9)=2\) but \(\log^2(9)/4<2\).
+The finite classification of small inputs by bases two and three
+is from \cite{R21}. Section~\ref{proof:main-10} joins the extension
+from 663 to \(\MRQuarterLimit\).
+
+\paragraph{Quarter-square bound for nonexceptional types}
+\hypertarget{proof:quarter-nonuniform-dispatch}{}
+The declaration \lean|quarter_nonuniform_log8| uses
+\lean|quarter_nonuniform_8_200| on \(8\le L\le200\) and
+\lean|quarter_nonuniform_high| on \(200<L\).
+In the first branch \lean|quarter_of_factor_cases| sends a squared
+factor \(p^2\mid n\) to \lean|quarter_square_8_200|.
+Four or more factors with multiplicity use Section~\ref{proof:main-2}.
+For the remaining squarefree inputs, the lemmas
+\lean|Nat.squarefree_iff_prime_squarefree| and
+\lean|Nat.squarefree_iff_nodup_primeFactorsList| identify the count
+with multiplicities with the count of distinct factors.
+Compositeness leaves two or three factors. Two factors use
+\lean|quarter_semiprime_8_200|, and the nonexceptional triples
+use the local obstructions of Section~\ref{proof:main-3}.
+
+In the high range, use \lean|quarter_common_nonuniform| with scale
+\(T=L\). For \(T\ge300\), compare the Fermat subgroup index with
+\(\lfloor(T/2)^2\rfloor\). For \(200\le T<300\), compare it with
+\(33000\). In each branch use the local structure at
+\hyperlink{proof:quarter-small-index}{small index} and
+\lean|quarter_high_index_witness| at
+\hyperlink{proof:quarter-high-index}{large index}.
+In the fixed-index range \(\lfloor(T/2)^2\rfloor\le33000\), so
+large index there also satisfies the same theorem's condition.
+For \(L\le8\), join to the
+\hyperlink{proof:quarter-small-inputs}{small-input test}.
+
+\paragraph{Small index of the Fermat subgroup}
+\hypertarget{proof:quarter-small-index}{}
+Write \(J\) for the index upper bound.
+For \(T\ge300\), \lean|quarter_common_floor_index| uses
+\(J=\lfloor(T/2)^2\rfloor\).
+For \(200\le T<300\), \lean|quarter_common_index_le| uses \(J=33000\).
+If \(n\ge J^3\), both reduce to the
+\hyperlink{proof:quarter-finite-index-structure}{finite-index structure theorem}
+\lean|localSubgroup_or_uniformKorseltTriple|.
+The nonexceptional hypothesis excludes a uniform Korselt triple, so
+we get a local modulus \(q\mid n\) with \(q\ge2\) and \(q^2\le Jn\),
+and a proper subgroup containing the passing images.
+
+The \hyperlink{proof:quarter-local-index-log}{modulus size bound}
+gives \(2\log q\le\log J+\log n\). For fixed index, the estimates
+are \lean|quarter_common_local_log| and \lean|quarter_common_local|.
+For variable index they are \lean|quarter_variable_local_log| and
+\lean|quarter_local_variable|. Each gives a prime outside the
+local subgroup at most \(T^2/4\).
+For \(n<J^3\), the
+\hyperlink{proof:quarter-index-small-input}{comparison with the existing bound}
+in \lean|quarter_common_small| or \lean|quarter_variable_small_log_sq|
+puts an existing witness at most \(L^2\) within \(T^2/4\).
+These are the two small-index branches in the
+\hyperlink{proof:quarter-nonuniform-dispatch}{nonexceptional high range}.
+
+\paragraph{Choosing the local modulus at finite index}
+\hypertarget{proof:quarter-finite-index-structure}{}
+The theorem \lean|localSubgroup_or_uniformKorseltTriple| assumes
+\(H\le\mathrm{fermatSubgroup}(n)\),
+\([(\mathbb Z/n\mathbb Z)^\times:H]\le J\), and \(J^3\le n\).
+It chooses the local modulus in the following order.
+\begin{itemize}
+\item If a prime factor \(p\) has \(p-1\nmid n-1\), take \(m=p\)
+and the kernel of the \((n-1)\)-st power map. The
+\hyperlink{proof:quarter-local-power-index}{kernel index bounds}
+\lean|primeFactor_sq_le_powerKernel_index| and
+\lean|local_powerKernel_index_le_of_le_fermat| give \(p^2\le Jn\).
+\item If \(p^2\mid n\), take \(m=p^2\).
+The lemma \lean|prime_le_local_square_powerKernel_index| gives a
+local index at least \(p\), so the global index forces \(p\le J\).
+Thus \(m^2=p^4\le J^4\le Jn\).
+\item If the \(v_2(p-1)\) are unequal, take a factor \(p\) with
+larger valuation. Section~\ref{proof:nonuniform-two-adic} places
+passing bases in the half-power kernel, and Korselt divisibility
+gives \(p^2\le n\le Jn\).
+\item If there are at least four distinct factors,
+\lean|exists_prime_pair_modulus_square_le| chooses a pair with
+\((pq)^2\le n\). Transfer the equality of signs from
+Section~\ref{proof:local-order-sync} to \(m=pq\).
+The lemma \lean|signSubgroup_pair_ne_top_of_local_half_odd| gives
+properness.
+\end{itemize}
+If none applies, the input is squarefree, satisfies Korselt divisibility,
+and has equal valuations. It is Carmichael by
+\lean|Nat.isCarmichael_iff_korselt| and has at least three prime factors.
+Four or more have already been covered, so this is a uniform Korselt
+triple. This selection is used in the
+\hyperlink{proof:quarter-small-index}{small-index branch}.
+
+\paragraph{Index of the power kernel and size of the local modulus}
+\hypertarget{proof:quarter-local-power-index}{}
+Write \(n=pm\) with \(m>1\). The prime-modulus unit group is cyclic of
+order \(p-1\). The lemmas \lean|Subgroup.index_ker| and
+\lean|IsCyclic.card_powMonoidHom_range| give the kernel index
+\(k=(p-1)/\gcd(p-1,n-1)\). Apply Mathlib's
+\lean|Nat.gcd_add_mul_right_right| to
+\(pm-1=(m-1)+m(p-1)\). The lemma
+\lean|NumberTheory.gcd_predecessor_product| rewrites the denominator
+as \(g=\gcd(p-1,m-1)\). Then \(kg=p-1\) and \(g\mid m-1\)
+give \(p-1\mid k(m-1)\). As \(k\ge1\) and \(m>1\), we have
+\(p-1\le k(m-1)\), so \(p\le km\) and \(p^2\le kn\).
+
+The lemma \lean|local_divisor_powerKernel_index_le_of_le_fermat|
+uses surjectivity of unit reduction and containment of \(H\) in
+the inverse image of the local kernel. Thus the local index is
+at most \([(\mathbb Z/n\mathbb Z)^\times:H]\le J\), and \(k\le J\)
+at a prime modulus. If \(p^2\mid n\) then \(p\nmid n-1\), so
+\lean|card_unitPowerImage_prime_pow_of_not_dvd| gives the local
+index \(p(p-1)/\gcd(p-1,n-1)\ge p\). These are the first two
+branches in the \hyperlink{proof:quarter-finite-index-structure}{modulus selection}.
+
+\paragraph{Using the existing squared-logarithm bound}
+\hypertarget{proof:quarter-index-small-input}{}
+For \(n<J^3\) use \lean|exists_prime_millerRabin_witness_le_log_sq|.
+For fixed \(J=33000\), triple the rational bound
+\lean|log_small_index_le| to get \(L\le32\).
+If the scale satisfies \(T\ge68\), then \(32\le T/2\), so
+\lean|quarter_common_small| gives \(p\le L^2\le T^2/4\).
+
+For variable index, \(r=T/2\ge150\) and \(J\le r^2\). Thus
+\(n\le r^6\) and \(L\le6\log r\).
+The theorem \lean|quarter_variable_small_log_sq| uses the
+certificate \(\log150\le51/10\) and
+\lean|Analysis.log_le_mul_of_anchor| to obtain
+\(\log r\le(17/500)r\). It bounds the tangent to the logarithm at
+150 by a line through the origin. Consequently
+\(0\le L\le(51/250)r\le r\), and the existing witness is at most
+\(r^2\). This enters the \hyperlink{proof:quarter-small-index}{small-index branch}.
+
+\paragraph{Logarithm of the local modulus and the even-character correction}
+\hypertarget{proof:quarter-local-index-log}{}
+Set \(r=T/2\). For variable index \(J\le r^2\), so
+\lean|quarter_variable_local_log| gives
+\(\log q\le(\log J+L)/2\le r+\log r\).
+For \(r\ge150\), \lean|quarter_local_variable| uses
+\lean|log_lt_even_correction|, the
+\hyperlink{proof:quarter-even-log-correction}{correction exceeding the logarithm},
+to absorb \(\log r\). The radius passed to
+\lean|even_gap_pos_of_shift| is \(\max\{r,r+\log r-\log r\}=r\).
+Apply \lean|exists_prime_reject_of_local_even_gap| with this
+positive gap, giving a prime outside the local subgroup at most
+\(r^2\).
+
+For fixed index the certificate
+\(\log33000\le2\cdot65379/12500\) gives
+\(\log q\le r+65379/12500\).
+The theorem \lean|log_small_index_le| certifies this with binary
+scale \(j=16\) and expansion parameter 32.
+The theorem \lean|quarter_common_local| supplies the entry
+\((32,65379/12500,5)\) of the
+\hyperref[proof:even-anchors]{finite anchor table} to
+\lean|exists_prime_reject_of_local_anchor|. Since \(r\ge32\),
+subtracting the correction leaves the radius
+\(\max\{32,r+65379/12500-65379/12500\}=r\).
+Again the witness is at most \(r^2\).
+Both bounds apply to the
+\hyperlink{proof:quarter-small-index}{local modulus from finite index}.
+
+\paragraph{Why the even-character correction exceeds the logarithm}
+\hypertarget{proof:quarter-even-log-correction}{}
+Write the correction \(h_{\mathrm{end}}(y)\) of
+Section~\ref{proof:interval-local} as \(N(y,z)/D(y,z)\) at
+\(z=\log y\) by \lean|endpointCorrection_eq|.
+The \hyperlink{proof:rational-log-certificate}{rational logarithm check}
+\lean|rationalLogIntervalCheck_sound| certifies \(\log150\ge5\).
+With \lean|Real.log_le_log| this gives \(z\ge5\) at \(y\ge150\),
+where the denominator is positive.
+
+The lemma \lean|quarter_correction_num_pos| expands \(N-zD\) as
+\[
+\begin{aligned}
+ &y^3(18310000z-56749471)+36620000(2y^2-y-1)z^2\\
+ &\qquad +(54790099y^2+16781860y-158894180)z
+       +10777809y^2+2824690y-94877470.
+\end{aligned}
+\]
+For \(y\ge150\) and \(z\ge5\), the first term is positive and
+the remaining terms are nonnegative. After clearing denominators,
+\lean|log_lt_even_correction| gives \(\log y<h_{\mathrm{end}}(y)\).
+The \hyperlink{proof:quarter-local-index-log}{variable-index local estimate}
+uses this inequality.
+
+\paragraph{Large index of the Fermat subgroup}
+\hypertarget{proof:quarter-high-index}{}
+Set \(r=T/2\ge100\), \(X=r^2\), and \(a=\log r\).
+Assume the index exceeds \(\lfloor X\rfloor\) and that all prime
+bases through \(X\) pass. In the
+\hyperlink{proof:quarter-high-abel}{triangular-kernel upper bound}
+\lean|quarter_high_abel_cost|, insert the RH lower bound from
+\lean|LLS.PaperStatements.scaleOne_psi_lower|,
+\[
+V(t)=t-(19/30)t^{3/4}-(63/10)t^{1/4}-1839/1000.
+\]
+Use it on \([16,X]\) in the integral. The theorem
+\lean|quarter_high_elementary_cost| bounds the following by
+\(2aT+31\), strictly:
+\[
+2aX^{-1/2}V(X)+\int_{16}^{X}
+t^{-3/2}(2a+1-\tfrac12\log t)V(t)\,dt.
+\]
+
+The theorem \lean|quarter_joint_integral_eq| writes the integral
+as an endpoint difference of \lean|quarterJointPrimitive|.
+This primitive sums four terms from \(V(t)\), with a linear
+logarithmic factor times each of
+\(t^{1/2},t^{1/4},t^{-1/4},t^{-1/2}\).
+The theorem \lean|quarter_joint_endpoint_gap| uses
+\(4\le\log r\le\sqrt r/5+2.63\) to show that the same expression
+exceeds \(2a(2r)+31\). The upper bound on the logarithm follows by applying
+\lean|Analysis.log_le_log_add_sub_div| to \(\sqrt r\) at the
+anchor ten. Since \(T=2r\), the comparisons contradict each other.
+Thus \lean|quarter_high_index_witness| gives a rejecting prime
+base through \(X\), as used in the
+\hyperlink{proof:quarter-nonuniform-dispatch}{nonexceptional high range}.
+
+\paragraph{Triangular-kernel upper bound at large index}
+\hypertarget{proof:quarter-high-abel}{}
+Let \(H\) be the Fermat subgroup modulo \(n\), with
+\(h=[(\mathbb Z/n\mathbb Z)^\times:H]\).
+Lean uses the group \lean|NumberTheory.subgroupAnnihilator| of
+characters trivial on \(H\) and estimates the primitive characters
+inducing its nonprincipal characters.
+The lemmas \lean|quarter_forward_principal_le| and
+\lean|quarter_scale_one_pair_lower| bound the finite sum at
+scale \(X\) and a sum at scale one from the principal side,
+assuming all tested bases pass.
+By \lean|MellinKernel.tsum_summand_inv_re_eq| the inverse character
+has the same real sum as the original.
+The theorem \lean|quarter_high_principal_comparison| combines
+these facts with \lean|quarter_triangular_annihilator_bound|.
+
+For the principal character write \(Q\) for the finite sum at
+scale \(X\), \(S\) for its full sum, and \(P\) for the full sum at
+scale one. The \hyperlink{proof:subgroup-conductor-log-sum}{sum of nonprincipal log conductors}
+is at most \((h-1)\log n\le(h-1)T\) by
+\lean|subgroupConductorLogSum_le|. The theorem
+\lean|NumberTheory.card_subgroupAnnihilator| gives \(h\ge1\).
+Dividing the comparison by \(h\) gives
+\[
+Q+2P\le2aT+18+\frac{S+2P}{h}.
+\]
+The lemmas \lean|quarter_forward_principal_upper| and
+\lean|quarter_scale_one_principal_le| apply Abel summation with
+unconditional Chebyshev upper bounds to the triangular kernel
+to give \(S\le12X\) and \(P\le12\sqrt X\).
+The proof \lean|quarter_high_index_cost| uses
+\lean|Nat.lt_floor_add_one| and \(h\ge\lfloor X\rfloor+1\) to get
+\(h>X\). Thus for \(r=\sqrt X\ge100\),
+\((S+2P)/h\le12+24/r<13\).
+
+The lemma \lean|quarter_joint_principal_weight| rewrites \(Q+2P\)
+as a Mangoldt sum for \(m\le X\) with weight
+\(w(m)=(4a-\log m)m^{-1/2}\). Since \(\log X=2a\),
+\(w(X)=2aX^{-1/2}\) and
+\(-w'(t)=t^{-3/2}(2a+1-\tfrac12\log t)\).
+The theorem \lean|quarter_joint_principal_abel| inserts these in the
+Abel formula to obtain the boundary term with \(\psi(X)\) and the
+weighted integral over \([1,X]\). This proves the strict upper bound
+\(2aT+31\) used in the
+\hyperlink{proof:quarter-high-index}{large-index contradiction}.

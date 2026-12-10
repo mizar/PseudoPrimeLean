@@ -1,0 +1,259 @@
+\subsubsection{Sixth-order pole kernel (pole at \texorpdfstring{\(-11/10\)}{−11/10}, shift \texorpdfstring{\(21/8\)}{21/8})}\label{proof:kernel656}
+
+Lean defines this kernel as \lean|quarterKernel656|.
+\QuarterKernelOverview{11/10}{21/8}{644\le L\le663}{Compare a principal-character lower bound that retains signed boundary terms with an upper bound for the three characters. The final interval uses a common Euler coefficient and auxiliary shifts.}
+
+The common formulas in Section~\ref{proof:rational-pole-common} give the main kernel's normalization and nonnegative weight. The principal-character coefficient comes from the \hyperlink{proof:rational-pole-mass}{difference between the truncated and full integrals}.
+
+\paragraph{From 644 to 656}\hypertarget{proof:quarter-656}{}
+The theorem \lean|uniform_witness_656| splits the radius interval at \(r=325\) and applies the \hyperlink{proof:kernel656-broad-comparison}{final comparison} \lean|quarter_broad_impossible_656| on both \([322,325]\) and \([325,328]\). The inputs are the three characters' primitivity, nonprincipality, quadraticity and evenness, the sum of their log conductors, the range of the sum of their real parts, and their value \(1\) at primes up to \(r^2\). Applying the interval theorems in sequence connects the uniform-case proof of \hyperref[thm:F]{Theorem F} to the \hyperref[proof:bridge663]{final interval from logarithm 656 to 663}.
+
+\paragraph{Assembling the comparison for three characters}\hypertarget{proof:kernel656-broad-inputs}{}
+Write \(f(m)\) for the summand of the weighted sum for the character modulo \(1\). By \lean|quarter_summand_656|, \(f(m)=\Lambda(m)W_X(m)\) on the kernel's support and \(f(m)=0\) outside it. Put \(P_X=\sum_{m\le X}f(m)\) and \(P_\infty=\sum_{m\ge1}f(m)\). If \(\tau(m)\) is the sum of the real parts of the three characters, their weighted sum \(\sum_m\tau(m)f(m)\) equals
+\[
+ 4P_X-P_\infty+\sum_{m>X}\bigl(\tau(m)+1\bigr)f(m).
+\]
+Indeed, \(\tau(m)=3\) at prime powers \(m\le X\). Each term of the remaining sum is nonnegative since \(\tau(m)\ge-1\). The theorem \lean|quarter_endpoint_power_credit_656| selects the \hyperlink{proof:kernel656-power-credit}{prime powers with base at most \(X\)} and bounds their contribution below by \lean|fixedPowerGain656| for the left endpoints \(l=322,325\). The respective lower bounds in \lean|fixed_power_gain_322_656| and \lean|fixed_power_gain_325_656| are \(0.139723189\) and \(0.143458466\).
+
+The \hyperlink{proof:kernel656-principal-lower}{principal-character lower bound} \lean|quarter_principal_trivial_lower_656| bounds \(4P_X-P_\infty\) below using the initial-sum estimate \lean|quarter_principal_mass_lower_656| and the trivial-zero estimate \lean|quarter_trivial_bound_656|. It retains \(-(0.8+3\log(2\pi))W_X(1)\) for later cancellation against the common part of the gamma term. The theorem \lean|quarter_forward_mass_gain_656| compares the weighted three-character sum plus the contribution of the auxiliary kernel against the \hyperlink{proof:kernel656-zero-mass}{zero mass}, conductor term, signed Euler tail, gamma term and reflected term. The theorem \lean|quarter_broad_comparison_656| substitutes the two lower bounds into this inequality and passes it to the \hyperlink{proof:kernel656-broad-comparison}{final comparison on the two intervals}.
+
+\paragraph{Prime-power contributions beyond the cutoff}\hypertarget{proof:kernel656-power-credit}{}
+The definition \lean|fixedPowers656| includes the squares of prime powers \(t\) with \(325<t\le1196\) on \([322,325]\) and \(328<t\le1207\) on \([325,328]\). It adds the cubes of primes from \(53\) through \(109\), together with \(11^5,13^5,17^5,7^7,3^{11},2^{17},2^{19}\). The right interval also includes \(113^3\). By \lean|fixed_power_prime_base_656|, every selected \(m\) is a prime power with base at most \(322^2\). Thus \(\tau(m)+1=4\) under the assumption that all the tested bases pass.
+
+Write \(l,u\) for the left and right endpoints and \(c\) for the upper bound on the square roots of the selected powers. The theorem \lean|fixed_power_support_656| checks \(u^2<m\le c^2\) on the finite set and proves \(c^2<e^{21/8}l^2\) by the exponential partial-sum lower bound \lean|Real.sum_le_exp_of_nonneg| from Mathlib. It follows that \(r^2<m<e^{21/8}r^2\) on the whole interval. Here the kernel variable \(v=(11/10)(21/8-\log(m/r^2))\) satisfies \(0<v<5\) and increases with the radius. Since \(v^5e^{-v}\) is nondecreasing in this range, \lean|fixed_power_gain_mono_656| bounds the sum of contributions below by its value at the left endpoint.
+
+The theorems \lean|fixed_power_gain_322_656| and \lean|fixed_power_gain_325_656| sum the \hyperlink{proof:kernel656-power-row}{rational lower bounds for individual terms} at the left endpoints using \lean|power_rows_sum|. Dividing the certified integer sums \(139723189\) and \(143458466\) by the scale \(10^9\) supplies the \hyperlink{proof:kernel656-broad-inputs}{three-character comparison}. The set of powers and the weights used for the lower bound are fixed on each radius interval.
+
+\paragraph{A rational lower bound for one prime power}\hypertarget{proof:kernel656-power-row}{}
+Evaluate \(m=p^k\) at the left endpoint \(r\). The predicate \lean|PowerRow656.Valid| checks the conditions for enclosing \(\log p\) in \([\ell,h]\) and using \(L_0\le\log r\) to obtain \(\log(m/r^2)\le kh-2L_0\). This gives a nonnegative rational lower bound \(z\) for the kernel variable \(v\). The conditions \(m\le s^2\) and \(s\ge0\) give \(\sqrt m\le s\).
+
+For \(0\le z\) and \(z/17\le1/2\), \lean|Analysis.exp_le_taylor_add_two_next| gives
+\[
+ e^z\le U(z),\qquad U(z)=\sum_{i=0}^{15}\frac{z^i}{i!}+2\frac{z^{16}}{16!}.
+\]
+The rational check \(e_0 U(z)\le1\) implies \(e_0\le e^{-z}\). The theorem \lean|quarter_power_row_lower_656| uses \(\Lambda(p^k)=\log p\) and monotonicity of \(v^5e^{-v}\) on \([0,5]\) to bound the quadrupled term below by \(4(\ell/s)z^5e_0/120\). The theorem \lean|PowerRow656.sound| converts this bound into an integer score \(c\) and guarantees \(c/10^9\). For example, the row \(m=337^2\) at radius \(325\) uses \(\ell=5.820082928\), \(h=5.820082933\), \(L_0=5.783825180\), and \(s=337\). The values \(z=2.807732943\) and \(e_0=0.060341633\) satisfy the rational inequalities and give \(4(\ell/s)z^5e_0/120\ge6061415/10^9\). This row is also used for the \hyperlink{proof:bridge663-power-transfer}{prime-power contribution from logarithm 656 to 663}.
+
+The theorem \lean|power_rows_sum| checks that the indices \(p^k\) belong to the \hyperlink{proof:kernel656-power-credit}{selected finite set} and that their image has the same cardinality as the set of rows. Applying \lean|Finset.injOn_of_card_image_eq| then rules out duplicate contributions. The remaining terms are nonnegative, so the integer sum of the checked rows yields a lower bound for the full contribution.
+
+\paragraph{Weighted principal-character sum and boundary term}\hypertarget{proof:kernel656-principal-lower}{}
+\hypertarget{proof:kernel656-cutoff-weight}{}The theorem \lean|quarter_cutoff_weight_656| substitutes \(t=X\) in the closed form of the kernel and gives \(W_X(X)=c/r\), where \(c=(231/80)^5 e^{-231/80}/120\). For \(y=231/80\), \lean|quarter_unit_weight_656| bounds \(e^y\) below by a 20-term sum using Mathlib's \lean|Real.sum_le_exp_of_nonneg| and above by the sum of 24 terms plus \(2y^{24}/24!\) using \lean|Analysis.exp_le_taylor_add_two_next|. Reciprocating these positive bounds and multiplying by \(y^5/120\) gives \(0.09319731<c<0.09319732\). The \hyperlink{proof:bridge663-boundary-transfer}{boundary estimate for the final interval} uses the same certificate.
+
+The cutoff term in the \hyperlink{proof:bridge663-principal}{explicit formula for the principal character} is \(4W_X(X)(\psi(X)-X+\log(2\pi))\). The theorem \lean|quarter_cutoff_boundary_656| combines the one-sided finite estimate \(\psi(X)-X\ge-70.4\) and \(\log(2\pi)\ge1.837\) with the rational bounds for \(rW_X(X)\). Using the left and right endpoints \(l,u\), the boundary term is bounded below by
+\[
+ -4\cdot0.09319732\,\frac{70.4}{l}
+ +4\cdot0.09319731\,\frac{1.837}{u}.
+\]
+The negative contribution uses the upper bound for the weight, and the positive contribution uses the lower bound.
+
+The theorem \lean|quarter_principal_mass_lower_656| subtracts the lower-end loss \(0.00032\) and the \hyperlink{proof:kernel656-zero-abel}{nontrivial-zero loss \(0.002594\)} from the \hyperlink{proof:kernel656-principal-mass}{kernel mass difference} \(0.71780481r\). The \hyperlink{proof:kernel656-trivial-zeros}{trivial-zero estimate} \lean|quarter_trivial_bound_656| obtains \(14\le(11/10)(21/8+\log X)\le16.05\) from the certified logarithms of the radius endpoints and bounds the trivial-zero action above by \(0.8W_X(1)+0.000012\). The three constants sum to \(0.002926\). Together with the lower-end term \(-3\log(2\pi)W_X(1)\), \lean|quarter_principal_trivial_lower_656| passes these contributions to the \hyperlink{proof:kernel656-broad-inputs}{three-character comparison}.
+
+\paragraph{The principal mass difference and the lower endpoint of integration}\hypertarget{proof:kernel656-principal-mass}{}
+Put \(K(v)=\Re\widehat W(v)/\sqrt v\). The theorem \lean|quarter_principal_delta_656| applies the \hyperlink{proof:rational-pole-mass}{closed forms for the truncated and full integrals} to the pole parameter \(11/10\) and shift \(21/8\). Rational Taylor upper bounds for \(e^{231/80}\) and \(e^{21/16}\) give \(4\int_0^1 K(v)\,dv-\Re G(1/2)>0.71780481\), where \(G(1/2)\) is the Mellin-side value of the kernel.
+
+With \(t=Xv\), \lean|quarter_integral_difference_656| bounds the difference of the two principal integrals below by \(0.71780481r\) minus the missing mass \(4r\int_0^{1/X}K(v)\,dv\). The theorem \lean|quarter_missing_mass_ratio_656| integrates \(W_X(t)\le W_X(1)t^{24/100}\) for \(0<t\le1\) and bounds the missing mass by \(4(100/124)W_X(1)\). The theorem \lean|quarter_integral_endpoint_656| restores the \(+3W_X(1)\) term of the explicit formula, leaving a loss at most \((400/124-3)W_X(1)\). Substituting \(W_X(1)\le0.0014\) from \lean|correction_weight| gives a loss below \(0.00032\). The \hyperlink{proof:kernel656-principal-lower}{weighted principal-character estimate} uses this bound.
+
+\paragraph{Lower bound for the nontrivial-zero sum}\hypertarget{proof:kernel656-zero-abel}{}
+The theorem \lean|quarter_phase_head_656| certifies the phase sum for the 29 pairs of conjugate zeros up to height 100 at radii \(322,322.75,324.25,326.25,328\). A bound of 29 for the absolute second derivative in \(2\log r\) covers each pair of adjacent endpoints by the \hyperlink{proof:bridge663-zeros}{curvature estimate} also used on the final interval. The theorem \lean|quarter_phase_truncations_656| combines this with the \hyperlink{proof:zero-tail-100}{tail bound \(0.006592787\) for zeros above height 100}. For height \(T\ge100\), the phase sum is at least \(-201/40000+0.002665=-0.00236\).
+
+The theorem \lean|quarter_corrected_truncation_656| adds the lower-end correction for the actual Abel action. The theorem \lean|quarter_correction_sum_656| bounds the absolute correction at a zero \(\rho\) of multiplicity \(m_\rho\) by \((33/10)W_X(1)m_\rho/|\Im\rho|^2\). With \(W_X(1)\le0.0014\) and the inverse-square sum estimate, the full correction has absolute value at most \(0.000234\). The finite truncated Abel action is therefore at least \(-0.00236-0.000234=-0.002594\). Sending the height to infinity in \lean|quarter_zero_integral_limit_656| gives the same lower bound in \lean|quarter_zero_abel_bound_656| for use in the \hyperlink{proof:kernel656-principal-lower}{principal-character estimate}.
+
+\paragraph{Upper bound for the trivial-zero term}\hypertarget{proof:kernel656-trivial-zeros}{}
+Write \(T(t)\) for the trivial-zero series, \(P(t)=tW_X'(t)\), and \(U=Xe^{21/8}\) for the support endpoint. The theorem \lean|section99_trivial_envelope| gives \(0\le T(t)\le(5/12)t^{-2}\) for \(t\ge1\). Splitting the integral in the \hyperlink{proof:bridge663-abel-atom}{Abel action} at \(X\) gives coefficients 3 on the inside and \(-1\) on the outside. The \hyperlink{proof:kernel656-trivial-density}{weight derivative estimate} \lean|inner_density_upper| gives \(P'(t)\le0.37W_X(1)\) inside, so the inner contribution is at most \(3\cdot0.37\cdot(5/12)W_X(1)=0.4625W_X(1)\). Outside, \lean|outer_density_nonneg| gives \(P'(t)\ge0\), so the outer contribution is nonpositive.
+
+At the lower endpoint \(1\), \(W_X'(1)\le dW_X(1)\) and \(T(1)\le5/12\) give \(3P(1)T(1)\le1.25dW_X(1)\). At the cutoff, \(-P(X)T(X)\le3/10^6\) leaves \(0.000012\) after multiplication by 4. The theorem \lean|deriv_one_le| gives \(d=0.27\) when \(14\le(11/10)(21/8+\log X)\le16.05\). The resulting coefficient is \(0.4625+1.25\cdot0.27=0.8\). The theorem \lean|quarter_trivial_bound_656| passes this upper bound to the \hyperlink{proof:kernel656-principal-lower}{weighted principal-character estimate}.
+
+\paragraph{Weight derivatives used in the trivial-zero term}\hypertarget{proof:kernel656-trivial-density}{}
+Set \(v(t)=(11/10)(21/8-\log(t/X))\) and \(F(t)=e^{-v(t)}/(120\sqrt t)\), so that \(W_X(t)=F(t)v(t)^5\). The theorems \lean|coord_deriv| and \lean|factor_deriv| differentiate the logarithm and square root to get \(tv'(t)=-11/10\) and \(tF'(t)=(3/5)F(t)\). Applying the product rule twice yields the formula in \lean|second_density|
+\[
+ (tW_X'(t))'=\frac{F(t)}{t}\,v(t)^3
+ \left((3/5)^2v(t)^2-10(11/10)(3/5)v(t)+20(11/10)^2\right).
+\]
+
+Outside the cutoff, \(X\le t\le Xe^{21/8}\) gives \(0\le v(t)\le231/80\), so the polynomial in parentheses is nonnegative. Inside, \(1\le t\le X\) gives \(0\le v(t)\le v(1)\) and \(F(t)/t=F(1)t^{-2/5}\le F(1)\). For \(v(t)\le4\), bound the cubic factor by \(4^3\). For \(v(t)>4\), the linear and constant terms in parentheses sum to a nonpositive number. With \(v(1)\ge14\), either case gives \(P'(t)\le0.37W_X(1)\). At the lower endpoint, \(W_X'(1)/W_X(1)=3/5-5(11/10)/v(1)\), which is at most \(0.27\) by \(v(1)\le16.05\). These bounds enter the \hyperlink{proof:kernel656-trivial-zeros}{integral and boundary contributions of the trivial zeros}.
+
+
+\paragraph{A square over the zeros using seven frequencies}\hypertarget{proof:kernel656-seven-frequency}{}
+The frequencies are \(f_i=21/8+h_i\). The two lists are indexed by \(i=0,\ldots,6\) in the displayed order:
+\[
+\begin{aligned}
+(10h_i)_{i=0}^6 &= (0,1,21,22,43,63,64),\\
+(10^9c_i)_{i=0}^6
+ &= (553471189,-583719420,121190904,-188329077,\\
+ &\hphantom{{}=(}\,-12744582,149546417,-133968795).
+\end{aligned}
+\]
+These rational data correspond to \lean|quarterAuxShift656| and \lean|quarterAuxCoeffRat656|.
+
+Let \(Z_\rho\) be the oscillating term at \(\rho\) and \(\phi_\rho\) its argument. The pointwise inequality used by \lean|finite_frequency_weighted_le| is
+\[
+ \frac12\left|1+e^{i\phi_\rho}-\sum_i c_i e^{i\theta_i}\right|^2\ge0,\qquad
+ \theta_i=f_i\Im\rho.
+\]
+Expansion gives \(\cos\theta_i\) and \(\cos(\phi_\rho-\theta_i)\) in the linear terms and \(\cos(\theta_i-\theta_j)\) for all ordered pairs in the quadratic terms. The theorem \lean|quarter_seven_frequency_656| multiplies these terms by the nonnegative \(|Z_\rho|\) and sums over the zeros, using absolute convergence from \lean|MellinKernel.summable_oscillatingZeroTerm|.
+
+By the \hyperlink{proof:kernel656-phase-shift}{phase formula for changes of scale} \lean|shifted_phase_eq|, the terms involving \(\cos(\phi_\rho-\theta_i)\) sum to the real part of the oscillating terms at scale \(Xe^{-f_i}\). The theorem \lean|quarter_seven_forward_656| passes the prime character values of \(1\) under the all-pass hypothesis to \lean|quarter_shifted_forward_656| and \hyperlink{proof:kernel656-shifted-support}{replaces the arithmetic sums at those scales by the sums for the character modulo \(1\)}. Replacing the remaining \hyperlink{proof:kernel656-cosine-contour}{cosine sums} by contour expressions via \lean|quarter_cosine_contour_656| gives \lean|quarter_seven_contour_656|. The single-character bound \lean|quarter_single_core_bound| then enters the \hyperlink{proof:kernel656-residue-gain}{forward comparison for three characters}.
+
+\paragraph{Change of scale and zero phase}\hypertarget{proof:kernel656-phase-shift}{}
+The scale factor in the oscillating term \(Z_\rho(X)\) is \(X^{i\Im\rho}\). The theorem \lean|zero_term_shift| uses \(X>0\) and \(\log(Xe^{-s})=\log X-s\) to show that
+\[
+ Z_\rho(Xe^{-s})=Z_\rho(X)e^{-is\Im\rho}.
+\]
+The exponential on the right has absolute value \(1\), so the amplitude is preserved. The identity follows from the definition of the oscillating term and applies for any real part of \(\rho\).
+
+The theorem \lean|shifted_phase_eq| uses GRH for absolute convergence at the auxiliary scales and takes the real part term by term with Mathlib's \lean|Complex.re_tsum|. By \lean|Complex.norm_mul_cos_arg| and \lean|Complex.norm_mul_sin_arg|, the real part of each term is \(|Z_\rho(X)|\cos(\arg Z_\rho(X)-s\Im\rho)\). This relates the phase sums in the \hyperlink{proof:kernel656-seven-frequency}{seven-frequency inequality} to the zero sums at the auxiliary scales.
+
+\paragraph{Contour formula for the cosine-weighted zero sum}\hypertarget{proof:kernel656-cosine-contour}{}
+The definition \lean|quarterSymmetricKernel656| sets \(K_{\rm sym}(z)=\alpha^5/((\alpha-z)(\alpha+z))^3\) for \(\alpha=11/10\). On the imaginary axis \(K_{\rm sym}(i\gamma)=\alpha^5/(\alpha^2+\gamma^2)^3\), which equals the absolute value of the main kernel there by \lean|quarter_zero_norm_656|. For a nonprincipal character, the multiplicities of the zeros of the completed \(L\)-function are nonnegative. The theorem \lean|kernel_zero_norm| therefore gives the same relation for the absolute value of the main kernel's oscillating term.
+
+The theorem \lean|symmetric_zero_re| uses scale \(e^b\) in the symmetric kernel and takes the real part of \(e^{ib\gamma}\) at each zero. This gives the absolute value of the main kernel's zero term multiplied by \(\cos(b\gamma)\). The theorem \lean|quarter_cosine_contour_656| applies the \hyperlink{proof:completed-mellin-residue-series}{Mellin residue formula and absolute convergence for the completed \(L\)-function} to express the real part of the symmetric-kernel zero sum as a contour formula. For a negative difference of frequencies, \lean|quarter_cosine_abs_contour_656| takes its absolute value using Mathlib's \lean|Real.cos_neg|. Shift zero gives the sum of the zero masses. The general frequencies and their differences enter the \hyperlink{proof:kernel656-seven-frequency}{seven-frequency comparison}.
+
+\paragraph{Decomposition of the symmetric-kernel contour formula}\hypertarget{proof:kernel656-cosine-split}{}
+The theorem \lean|quarter_cosine_even_diff_656| subtracts the zeta contour formula from the formula for a primitive even quadratic character. The left line of integration has real part \(-9/16\). Restoring the center \(1/2\) and reflecting by the functional equation gives logarithmic derivative argument \(17/16-it\), where the Euler series converges absolutely. Evenness cancels the common gamma factor. The character is its own inverse, so the same character occurs on the reflected side.
+
+Put \(y=e^b\) and \(H(s)=\Re(K_{\rm sym}(s)y^s)\). Combining \lean|quarter_cosine_even_euler_656| with \lean|quarter_cosine_decompose_656| expresses the cosine-weighted zero sum as the zeta contour formula plus the conductor term \(\log q\,\Phi_{\rm sym}(y^{-1})\) and the difference of the paired Euler sums, with \(H(-1/2)+H(1/2)\) subtracted. Here \(\Phi_{\rm sym}\) is the inverse transform of the symmetric kernel. At each scale \(y,y^{-1}\), the Euler difference subtracts the sum twisted by the character from the sum modulo \(1\), then adds the two results. The theorem \lean|quarter_three_cosine_split_656| sums these formulas over the three characters and uses their value \(1\) on prime powers up to \(X\) to give a common Euler tail. It is used for the \hyperlink{proof:kernel656-zero-mass}{zero mass at shift zero} and the \hyperlink{proof:kernel656-aux-euler}{Euler tail of the seven auxiliary shifts}.
+
+\paragraph{Agreement of arithmetic sums at the auxiliary scales}\hypertarget{proof:kernel656-shifted-support}{}
+The seven frequencies are \(f_i=21/8+h_i\), with offsets \(0,1/10,21/10,22/10,43/10,63/10,64/10\) in \lean|quarterAuxShift656|. Put \(Y_i=Xe^{-f_i}\). The theorem \lean|quarter_aux_scale_ge_one_656| uses \(f_i\le10\) and Mathlib's \lean|Real.exp_one_lt_three| to show \(e^{f_i}\le e^{10}<3^{10}\le322^2\le X\). Thus \(Y_i\ge1\), so \lean|zero_re_eq_contour| applies at this scale.
+
+The theorem \lean|quarter_shifted_forward_656| compares each term twisted by the character with the principal term modulo \(1\). For \(m>X\), \(Y_ie^{21/8}=Xe^{-h_i}\le X<m\), so the kernel weight vanishes by \lean|Analysis.rationalPoleProfile_eq_zero|. For \(m\le X\) and \(\Lambda(m)\ne0\), complete multiplicativity transfers the character value \(1\) from the prime base to \(m\). The weighted sums therefore agree term by term. The equality is substituted in the \hyperlink{proof:kernel656-seven-frequency}{seven-frequency comparison}.
+
+
+\paragraph{Combined Euler tail of the seven auxiliary shifts}\hypertarget{proof:kernel656-aux-euler}{}
+The theorem \lean|quarter_cosine_tail_eq_656| combines the seven auxiliary shifts and their differences into one weight \(\mathrm{quarterAuxPoly656}(\log m)\) at each \(m>X\). Given \(X\ge322^2\) and \(0\le3-\tau(m)\le4\), \lean|quarter_aux_euler_tail_656| bounds the tail by \(4\sum_{m\ge A}\Lambda(m)D(m)\). Here \(A=e^{119/10}\), \(y=\log t-119/10\), and for \(t\ge A\) the weight is
+\[
+ D(t)=t^{-8/5}(6.19661190y+3.305751637y^2).
+\]
+To bound the quadratic, \lean|quarter_aux_coeff_boxes_656| encloses the exponentials from the shifts and their differences in rational Taylor bounds and certifies the coefficients of \(\mathrm{quarterAuxPoly656}(v)=a_2v^2+a_1v+a_0\). The quadratic coefficient is positive. The respective coefficient upper bounds are \(3.305751637,-72.480277075,394.266144949\). The theorem \lean|quarter_aux_euler_tail_point_656| uses \(\log m\ge2\log322\ge11.549\). At the endpoints of \([11.549,11.9]\) the upper bound is nonpositive, so convexity gives the same sign throughout. For \(v\ge11.9\), expand in \(y=v-11.9\ge0\), discard the constant term and bound the linear and quadratic coefficients above to get \(D(t)\). Using \lean|summable_mangoldt_log| in degrees 0 through 2 to obtain absolute convergence, \lean|quarter_aux_euler_tail_656| sums this pointwise bound.
+
+Since \(D(A)=0\), the lower-end term vanishes in Abel summation.
+
+The theorem \lean|quarter_aux_trace_abel_656| splits the main integral from the integrals of the Chebyshev error. It uses the \hyperlink{proof:psi-local-four-fifths}{formalized finite estimate} for the error in the lower range and the conditional estimate under RH in the upper range, switching at \(10^6\). The integrals reduce to \hyperlink{proof:kernel570-euler-moments}{logarithmic moments}. The theorems \lean|aux_main_integral_bound|, \lean|aux_finite_integral_bound| and \lean|aux_high_integral_bound| give rational upper bounds \(0.0379106914,0.00004501581,0.000219845\), respectively, with sum at most \(0.038175553\). Restoring the factor 4 gives the Euler contribution to the \hyperlink{proof:kernel656-residue-gain}{constant in the forward comparison}.
+
+\paragraph{Constant term of the forward comparison}\hypertarget{proof:kernel656-residue-gain}{}
+Under GRH, \lean|quarter_three_forward_euler_656| sums the \hyperlink{proof:kernel656-seven-frequency}{character-by-character forward comparisons} \lean|quarter_single_core_bound| and splits the cosine terms for the seven auxiliary shifts into the \hyperlink{proof:bridge663-cosine}{conductor, zeta and residue terms, plus the Euler tail}. By the \hyperlink{proof:kernel656-aux-euler}{auxiliary Euler-tail bound} \lean|quarter_cosine_euler_cap_656|, the tail adds at most \(4\cdot0.038175553\). The factor 4 bounds \(3-\tau(m)\), with \(\tau(m)\) the sum of the real parts of the three characters.
+
+The \hyperlink{proof:kernel656-residue-box}{residue and zeta estimate} \lean|quarter_cosine_core_cap_656| retains the conductor term. The zeta upper bound \lean|quarter_seven_xi_cap_656| and residue lower bound \lean|quarter_aux_residue_lower_656| give a deduction of \(3.8261323\) from the main part. The theorem \lean|quarter_forward_residue_gain_656| combines both estimates to give \(3.8261323-4\cdot0.038175553=3.673430088\), which enters the \hyperlink{proof:kernel656-forward-aux}{forward comparison with auxiliary shifts}.
+
+\paragraph{Residues and zeta terms in the cosine formula}\hypertarget{proof:kernel656-residue-box}{}
+The theorem \lean|quarter_cosine_pole_pair_656| expresses the residues at the two half points for shift \(t\) as \(M R(t)\), where \(M=(11/10)^5/((11/10)^2-1/4)^3\) and \(R(t)=e^{-|t|/2}+e^{|t|/2}\). The combination \lean|quarterAuxMix656| sums the values at the frequencies with coefficient \(-c_i\) and the values at ordered frequency differences with coefficient \(c_ic_j/2\). Since \(\sum_i|c_i|\le2\), \lean|quarter_aux_mix_bound_656| bounds the total error by \((2+2^2/2)e=4e\) if each value has error at most \(e\).
+
+The theorem \lean|residue_taylor_error| uses rational Taylor sums for both exponentials in \(R(t)\) with error at most \(2/10^{16}\). The approximate combination is at least \(70063265/10^8\). Subtracting the error \(8/10^{16}\) and multiplying by \(3M\) gives the lower bound \(3.8261443\) of \lean|quarter_aux_residue_lower_656|. Applying the same combination estimate to the pointwise bound \(10^{-6}\) of \lean|quarter_xi_cosine_abs_656| gives an upper bound of \(0.000012\) for the three characters in \lean|quarter_seven_xi_cap_656|. Thus the deduction from the main part is at least \(3.8261443-0.000012=3.8261323\). This feeds the \hyperlink{proof:kernel656-residue-gain}{constant in the forward comparison}.
+
+\paragraph{Linear coefficient in the forward comparison}\hypertarget{proof:kernel656-aux-slope}{}
+Let \(h_i\) be the offsets and \(c_i\) the coefficients of the auxiliary shifts. The theorem \lean|quarter_shifted_half_pole_656| writes the residue at \(s=1/2\) as \(((11/10)^5/(8/5)^6)r e^{-h_i/2}\). The linear coefficient after summing over the three characters is \(\mathrm{quarterAuxHalfCoeff656}=3((11/10)^5/(8/5)^6)\sum_i c_i e^{-h_i/2}\). The conductor contribution multiplies \(\mathrm{quarterAuxConductor656}\), from the \hyperlink{proof:bridge663-cosine}{cosine combination}, by the sum of log conductors \(4r\).
+
+The theorem \lean|quarter_aux_delta_lower_656| bounds the exponentials from the symmetric kernel and the residues by rational Taylor polynomials. The respective approximate upper bounds are \(62799021/10^{10}\) for the conductor combination and \(-65075076/10^{10}\) for the residue combination. After adding the errors via \lean|quarter_aux_mix_bound_656| and \lean|half_sum_error|, the sum is below \(-0.00022760\). Thus \(-4\,\mathrm{quarterAuxConductor656}-\mathrm{quarterAuxHalfCoeff656}>0.00022760\). The theorem \lean|quarter_forward_linear_gain_656| multiplies this by the positive radius \(r\) for use in the \hyperlink{proof:kernel656-forward-aux}{forward comparison}.
+
+
+\paragraph{Auxiliary shifts in the forward comparison}\hypertarget{proof:kernel656-forward-aux}{}
+The theorem \lean|quarter_forward_linear_gain_656| supplies \(3.673430088+0.00022760r\) when the main-kernel sum for three characters is combined with the auxiliary shift corrections. The \hyperlink{proof:kernel656-residue-gain}{constant} comes from the main part of the cosine terms and the Euler tail. The \hyperlink{proof:kernel656-aux-slope}{linear certificate} uses the conductors and the positive-pole residues. Using the \hyperlink{proof:bridge663-shift-mix}{explicit formula for auxiliary shifts}, \lean|quarter_corrected_shift_lower_656| decomposes the correction into the conductor term, the negative pole, the zeta-zero sum and the reflected term. On this interval, \lean|quarter_aux_reflection_lower_656| bounds the reflected term below by \(-0.00327\). Theorem \lean|quarter_main_xi_mix_lower_656| bounds the zeta-zero sum for the three characters below by \(-0.000003\). The constant in \lean|quarter_forward_aux_gain_656| is thus \(3.673430088-0.00327-0.000003=3.670157088\).
+
+The theorem \lean|quarter_forward_main_gain_656| uses \lean|quarter_main_arch_split_656| to split the remaining main-kernel contour contribution into the conductor, gamma and reflected Euler terms. The log conductors sum to \(4r\). The gamma term is common to the even characters by \lean|quarter_even_level_gamma_656|. Move the reflected Euler term to the left. Substituting the upper bound for the \hyperlink{proof:kernel656-zero-mass}{zero mass of the three characters} on the right transfers its deduction \(10.9219669\) to the left and gives the constant \(14.592123988\) in the \hyperlink{proof:kernel656-broad-inputs}{three-character comparison}.
+
+\paragraph{Upper bound for the three-character zero mass}\hypertarget{proof:kernel656-zero-mass}{}
+Use the \hyperlink{proof:kernel656-cosine-split}{cosine decomposition} \lean|quarter_three_cosine_split_656| at shift zero. The conductor main term is the log conductor sum \(4r\) for the pair characters times the unit-point kernel value \(3/16\), hence \(3r/4\). The residue deduction from \lean|quarter_cosine_pole_pair_656| is \(6(11/10)^5/((11/10)^2-1/4)^3\). Even after allowing the error \(3\cdot10^{-6}\) for the three zeta terms from \lean|quarter_xi_cosine_abs_656|, \lean|quarter_mass_constant_656| gives a deduction greater than \(10.9219669\).
+
+Every remaining tail term is multiplied by \(3-\tau(m)\in[0,4]\). The theorem \lean|quarter_mass_weight_eq_656| expresses the symmetric-kernel weight at shift zero as \(\mathrm{eulerDensity656}(m)\). The theorem \lean|quarter_mass_tail_cap_656| compares the nonnegative convergent series term by term to obtain the upper bound \hyperlink{proof:kernel656-signed-tail}{\(4\,\mathrm{signedTail656}(X)\)}. Combining these estimates, \lean|quarter_even_mass_upper_656| bounds the sum of the three zero masses by \(3r/4-10.9219669+4\,\mathrm{signedTail656}(X)\). The theorem \lean|quarter_forward_mass_gain_656| substitutes this bound in the forward comparison and passes it to the \hyperlink{proof:kernel656-broad-inputs}{three-character comparison}.
+
+\paragraph{Final comparison on the two intervals}\hypertarget{proof:kernel656-broad-comparison}{}
+The theorem \lean|quarter_broad_gamma_comparison_656| combines the \hyperlink{proof:kernel656-broad-inputs}{three-character comparison} with the \hyperlink{proof:kernel656-gamma-rows}{principal gamma interval bounds} \lean|quarter_principal_gamma_rows_656|, the \hyperlink{proof:kernel656-main-reflect}{reflected upper bound} \lean|quarter_main_reflect_box_656|, and the \hyperlink{proof:kernel656-signed-tail}{signed tail upper bounds} \lean|signed_tail_rows_656|. The reflected term uses \(103684=322^2\le X\) to apply the character values from the all-pass hypothesis up to the fixed cutoff. It also uses the \hyperlink{proof:kernel656-principal-reflect}{lower bound for the Euler sum modulo \(1\)}. The tail upper bounds at \(322,325\) are \(0.053504,0.053045\), respectively. The \hyperlink{proof:kernel656-aux-theta}{auxiliary conductor term} is replaced by an affine lower bound from the right endpoint via \lean|theta_affine_325_656| and \lean|theta_affine_328_656|.
+
+Let \(l,u\) be the left and right endpoints. The theorem \lean|quarter_broad_impossible_656| bounds the contribution of the negative pole below by \(19.24138528/u\). The \hyperlink{proof:kernel656-conductor-box}{affine estimate from the right endpoint} bounds the main-kernel conductor term above by \(M_u+0.007(u-r)\), with \(M_{325}=1.666766\) and \(M_{328}=1.659189\). The principal weight \(W_X(1)\) is nonnegative, and \lean|broad_weight_coeff_656| gives \(0.8+3\log(2\pi)\le6.48\), allowing cancellation of the common term \(-6.48W_X(1)\).
+
+The remaining inequality requires the left side minus the right side to be at most \(0\). After substitution the difference is affine in \(r\), with slope \(0.71780481+0.00022760-3/4+0.01+0.007=-0.01496759\). Its minimum is at the right endpoint. Rational comparisons there give differences greater than \(0.07306\) on \([322,325]\) and \(0.00160\) on \([325,328]\). Lean uses \lean|linarith only| to derive the contradiction in each branch. The \hyperlink{proof:quarter-656}{prime witness theorem} uses this contradiction.
+
+\paragraph{First gamma pole for the principal character}\hypertarget{proof:kernel656-gamma-rows}{}
+Set \(z=2\log r+21/8\). The theorem \lean|first_log_box_656| certifies rational bounds for the logarithms of \(322,325,328\), then uses \lean|Real.log_le_log| to map each radius interval into the following interval \([a,b]\) for \(z\). By the \hyperlink{proof:bridge663-gamma}{integral formula for the first pole}, bounding the contribution \(G_1(z)\) below uses lower bounds for \(e^{-b/2}\) and \(\int_0^a t^5 e^{-3t/5}\,dt\). The theorem \lean|first_moment_lower_of_exp| computes the latter by subtracting the tail from the full logarithmic moment.
+\[
+\begin{array}{c|cc|rrr|r}
+\text{Radius}&a&b&
+ e^{-3a/5}\text{ upper}&e^{-b/2}\text{ lower}&
+ \text{Integral lower}&G_1(z)\text{ lower}\\\hline
+{[322,325]}&14.1741&14.19266&0.00020257&0.00082813&2188&0.02431\\
+{[325,328]}&14.19264&14.21103&0.00020033&0.00082055&2190&0.02411
+\end{array}
+\]
+The rational exponential bounds follow by enclosing the logarithm of each reciprocal candidate with \hyperlink{proof:rational-log-certificate}{\lean|rationalLogIntervalCheck_sound|}. The final column compares the result of multiplying \((11/10)^5/120\) by the exponential lower bound and the integral lower bound with the quoted rational value. The theorem \lean|quarter_principal_gamma_rows_656| subtracts this final column from \(-2.16W_X(1)\) and passes the principal gamma upper bound to the \hyperlink{proof:kernel656-broad-comparison}{final comparison on the two intervals}.
+
+\paragraph{Lower bound for the reflected Euler sum modulo \(1\)}\hypertarget{proof:kernel656-principal-reflect}{}
+The theorem \lean|principal_reflect_prefix_656| bounds the reflected Euler sum below by its sum over \(1\le m\le2701\), since the character modulo \(1\) is \(1\) on every integer and every summand is nonnegative. With \(z=21/8+\log(r^2)\), the weight is \(m^{-8/5}(z+\log m)^5\). The left endpoint logarithm certificate at radius \(322\) gives \(z\ge14.17\). From \(\log2701\le8\) and Mathlib's \lean|Real.add_one_le_exp| we have
+\[
+ m^{-1/50}=\exp(-\log m/50)\ge1-\log m/50\ge0.84.
+\]
+The theorem \lean|reflected_power_lower_656| uses this to turn the existing finite moments with decay rate \(79/50\) into lower bounds for decay rate \(8/5\).
+
+The theorem \lean|reflected_prefix_lower_656| expands \((14.17+\log m)^5\) by the binomial theorem and uses the six certificates in \lean|moment_floor| to give a weighted sum at least \(0.84\cdot1561402\). For \(r\le328\), \lean|principal_reflect_decay_656| proves \(e^{-11z/10}\ge0.00000016\) from the logarithm of the reciprocal candidate and \lean|Real.log_le_iff_le_exp|. Combining these estimates with the kernel constant \((11/10)^5/120\) bounds three times the reflected Euler sum modulo \(1\) below by \(0.00844\). This bound in \lean|principal_reflect_credit_656| gives the term \(-0.00844\) on the right side of the \hyperlink{proof:kernel656-broad-comparison}{final comparison}.
+
+
+\paragraph{Reflected main-kernel term at the fixed cutoff}\hypertarget{proof:kernel656-main-reflect}{}
+Write \(\tau(m)\) for the sum of the real parts of the three characters and put \(\alpha(m)=3-\tau(m)\). Substituting \(h=-21/8\) in \lean|quarter_shift_euler_deficit_656| gives the \hyperlink{proof:bridge663-reflection-tail}{reflected weighted sum} \(F(h)\) as three times the Euler sum modulo \(1\) minus the sum for the three characters. Here the shift rescales the cutoff by \(e^{-(21/8+h)}=1\).
+
+The theorem \lean|quarter_main_reflect_cap_656| obtains \(0\le\alpha(m)\le4\) from \(\tau(m)\in[-1,3]\). Up to the fixed cutoff \(B=322^2=103684\), \lean|character_apply_one_of_mangoldt_ne_zero| gives \(\alpha(m)\Lambda(m)=0\). Indeed, if \(\Lambda(m)\ne0\), \(m\) is a prime power with base at most \(B\le r^2\). Complete multiplicativity transfers the value \(1\) at the base, obtained from the all-pass hypothesis, to its powers. Thus a factor of 4 times the \hyperlink{proof:bridge663-reflected-moments}{six Mangoldt moments under RH} bounds the remaining sum above.
+
+The theorem \lean|quarter_main_reflect_box_656| obtains \(r^{-11/5}\le0.000003038905\) and \(2\log r\le11.5861\) at the left and right radius endpoints respectively. The rational certificate \(\log(1/0.0558)\le2.8875=231/80\) and \lean|Real.le_log_iff_exp_le| give the exponential estimate \(e^{-231/80}\le0.0558\). The theorem \lean|cap_rectangle| substitutes these bounds using the nonnegative binomial coefficients and gives \(F(-21/8)\le0.000242\). This constant enters the right side of the \hyperlink{proof:kernel656-broad-comparison}{final comparison on the two intervals}.
+
+\paragraph{Signed Euler tail at the left endpoint}\hypertarget{proof:kernel656-signed-tail}{}
+Put \(T(X)=\mathrm{signedTail656}(X)\) and \(f(t)=\mathrm{eulerDensity656}(t)\). The bound \(T(X)\) adds the signed boundary term \(-(\psi(X)-X)f(X)\) to upper bounds for the main and error integrals. For \(2701\le a\le b\le10^6\), \lean|signed_tail_drop_656| gives
+\[
+ T(a)-T(b)\ge\sum_{\lfloor a\rfloor<m\le\lfloor b\rfloor}\Lambda(m)f(m).
+\]
+Decomposing the sum by \lean|euler656_abel| into endpoint terms and an integral and subtracting the error bound in \lean|euler656_error_million| expresses the main integral and the low-range error integral as differences of tails at \(a,b\). The high-range error is fixed at the switch point \(10^6\) and cancels. Since every summand is nonnegative, \lean|signed_tail_antitone_656| gives that \(T\) is nonincreasing even across jumps of \(\psi\). Thus \(T(r^2)\le T(l^2)\) on a radius interval \([l,u]\).
+
+At the left endpoint use \(\psi(X)-X\ge-70.4\) from \lean|quarter_psi_signed_656| to bound the boundary term by \(70.4f(X)\). This one-sided estimate covers \(103684\le X\le107584\). The theorem \lean|signed_walk_sound| transfers certificates on the integer grid to real inputs. The theorem \lean|signed_tail_box_656| substitutes rational upper bounds for \(\log X\), \(X^{-3/5}\), \(X^{-11/10}\) and \(X^{-8/5}\) into the main integral, the low-range error and the boundary density. Evaluate the integrals by \hyperlink{proof:kernel570-euler-moments}{logarithmic moments} and add \(123/10^6\) from \lean|euler_high_error_656| for the high-range error. The bounds in \lean|quarter_signed_tail_322_656| and \lean|quarter_signed_tail_325_656| enter the \hyperlink{proof:kernel656-broad-comparison}{final comparison on the two intervals}.
+
+\paragraph{Affine lower bound on the auxiliary conductor term}\hypertarget{proof:kernel656-aux-theta}{}
+Put \(v=2\log r\). The theorem \lean|theta_poly_expand_656| expands the sum \(-\sum_i c_i e^{11h_i/10}(v-h_i)^5\), where \(h_i\) are the auxiliary shifts and \(c_i\) the coefficients, as a quintic in \(v-23/2\). Each coefficient uses rational Taylor approximations to the seven exponentials. The theorem \lean|coeff_error| multiplies the error \(10^{-16}\) of each exponential by \(10^6\), an absolute bound for its rational multiplier, giving total error at most \(7\cdot10^{-10}\). Adding this error, \lean|theta_coeff_upper_656| gives rational upper bounds for all six coefficients.
+
+The theorem \lean|theta_poly_radius_box| uses \(23/2\le2\log r\le2\log u\) and the nonnegativity of the coefficient upper bounds to evaluate the polynomial at the upper log bound for the right endpoint. The \hyperlink{proof:kernel656-conductor-box}{common endpoint certificates for the main kernel} give upper bounds \(P_u=47094.6\) at \(u=325\) and \(P_u=47388.86\) at \(u=328\). The auxiliary conductor term multiplies the polynomial by \(-((11/10)^5/30)r^{-6/5}\). Using the \hyperlink{proof:bridge663-decay-affine}{affine upper bound for the negative power} and reversing the sign gives
+\[
+ C_u-0.01(u-r)\le\mathrm{quarterAuxTheta656}(r),\qquad
+ C_{325}=-2.446546,\quad C_{328}=-2.434837
+\]
+on each interval. The slope bound comes from the rational comparison \(((11/10)^5/30)\cdot0.00000365P_u\le0.01\). The theorems \lean|theta_affine_325_656| and \lean|theta_affine_328_656| pass these lower bounds to the \hyperlink{proof:kernel656-broad-comparison}{final comparison on the two intervals}.
+
+\paragraph{Endpoint certificates for the main conductor term}\hypertarget{proof:kernel656-conductor-box}{}
+The theorem \lean|main_conductor_factor_656| writes the conductor term using the closed form of the main kernel as
+\[
+ D(r)=\frac{(11/10)^5}{30}
+      r^{-6/5}e^{-231/80}(2\log r+21/8)^5.
+\]
+At the right endpoint \(u\), the certificates \hyperlink{proof:rational-log-certificate}{\lean|rationalLogIntervalCheck_sound|} and \hyperlink{proof:rational-power-certificate}{\lean|rationalPowerIntervalCheck_sound|} establish \(2\log u\le z\) and \(u^{-6/5}\le P\). Both rows use scale \(j=9\), expansion degree \(27\), lower endpoint \(5\) and upper endpoint \(z/2\) for the logarithm. The negative power certificate checks \(P^5u^6\ge1\).
+\[
+\begin{array}{r|rrr}
+ u&z&P&M_u\\\hline
+ 325&11.567651&0.0009676983&1.666766\\
+ 328&11.586028&0.000957087&1.659189
+\end{array}
+\]
+
+\hypertarget{proof:kernel656-conductor-exp}{}The theorem \lean|aux_exp_error_656| applies Mathlib's \lean|Complex.exp_bound'| to the embedding of a real \(x\) into the complex numbers. For \(|x|\le10\), \(|x|/55\le1/2\) gives
+\[
+ \left|e^x-\sum_{j=0}^{53}\frac{x^j}{j!}\right|
+ \le\frac{2|x|^{54}}{54!}\le\frac{1}{10^{16}}.
+\]
+At \(x=-231/80\), \lean|main_conductor_exp_656| proves by rational comparison that the finite sum plus \(10^{-16}\) is at most \(0.055715328\). This exponential upper bound enters \(K_z\) below.
+
+The theorem \lean|main_conductor_box| bounds the logarithmic factor by its right endpoint upper bound using \lean|Real.log_le_log|. The \hyperlink{proof:bridge663-decay-affine}{affine bound from Mathlib's derivative results} gives \(r^{-6/5}\le P+0.00000365(u-r)\). Substituting both bounds gives
+\[
+ D(r)\le K_z P + K_z\cdot0.00000365(u-r),
+ \qquad K_z=\frac{(11/10)^5}{30}\,0.055715328(z+21/8)^5.
+\]
+For both endpoints the rational checks are \(K_zP\le M_u\) and \(K_z\cdot0.00000365\le0.007\). The theorems \lean|main_conductor_325_656| and \lean|main_conductor_328_656| pass these bounds to the \hyperlink{proof:kernel656-broad-comparison}{final comparison on the two intervals}.
+
+\paragraph{Comparison from logarithm 656 to 663}\label{proof:bridge663}
+
+This is the last interval of the criterion in Section~\ref{proof:main-10}. Let \(n=pqk\) be a uniform Korselt triple, \(r=(\log n)/2\), \(X=r^2\), and \(328\le r\le663/2\). Assume that all prime bases up to \(X\) pass. Let \(a,b,c\) be the three Jacobi characters modulo \(pq,pk,qk\), constructed in Section~\ref{proof:uniform-pair-characters}. The theorem \lean|pair_character_nat_eq_one| gives value \(1\) for each character at every prime \(\ell\le X\). Primitivity, nonprincipality, quadraticity and evenness follow respectively from \hyperlink{proof:uniform-pair-conductor}{\lean|pair_character_primitive|}, \lean|pair_character_ne_one|, \lean|complexJacobiNumeratorCharacter_isQuadratic| and \lean|pair_character_even_of_korselt|. These are the character hypotheses for \lean|quarter_bridge_all_false|. The log conductor sum is \(\log(pq)+\log(pk)+\log(qk)=4r\).
+
+\hypertarget{proof:bridge663-witness}{}The theorem \lean|uniform_witness_656_to663| assumes that there is no witness and obtains the all-pass hypothesis. It uses \lean|uniformKorselt_ordered_factors| to select the three distinct prime factors, then passes the divisibility of \(n\) by each factor and pair product, the Korselt divisibility conditions, and the equal 2-adic valuations to \lean|pair_impossible_bridge663|. The theorem \lean|pair_character_sum_ge_neg_one| bounds the sum of real parts below by \(-1\). Mathlib's \lean|Complex.re_le_norm| and the absolute bound \(1\) for each character give the upper bound 3. This interval and the value \(1\) on primes supply the \hyperlink{proof:bridge663-compare}{three-case comparison}, giving a contradiction and hence a rejecting prime base up to \(X\).
+
+\paragraph{Common Euler coefficient}\hypertarget{proof:bridge663-euler}{}
+Set \(\tau(m)=\Re(a(m)+b(m)+c(m))\) and \(d(m)=3-\tau(m)\). Let \(x,y,z\) denote the three local Jacobi values at the same integer \(m\). By Mathlib's \lean|jacobiSym.trichotomy| and \lean|jacobiSym.mul_right|, \(x,y,z\in\lbrace-1,0,1\rbrace\) and \(\tau(m)=xy+xz+yz\). If none is zero, the \hyperlink{proof:uniform-triangle-indicator}{equal-sign identity} gives a sum of 3 or \(-1\). When at least one is zero, at most one product is nonzero, so the sum lies in \([-1,1]\). Lean proves the lower bound by cases in \lean|pair_character_sum_ge_neg_one| and the upper bound by the absolute bound 1 for each character. Thus \(0\le d(m)\le4\) at every integer. This extends the indicator computation for coprime bases to Euler sums that include nonunits. By complete multiplicativity, the value \(1\) at small primes holds at their powers. Here the fixed cutoff \(103684=322^2\) lies below \(328^2\le X\), so \lean|character_apply_one_of_mangoldt_ne_zero| gives \(d(m)=0\) for \(m\le103684\) and \(\Lambda(m)\ne0\). The theorem \lean|quarter_reflection_tail_663| uses this vanishing to estimate the \hyperlink{proof:bridge663-reflection-tail}{auxiliary reflection} on the remaining range. The main-kernel reflected term uses the same cutoff via \hyperlink{proof:kernel656-main-reflect}{\lean|quarter_main_reflect_cap_656|}. Its radius condition \(r\ge322\) follows from \(r\ge328\), and \lean|quarter_main_reflect_box_663| gives the conductor bound for the current interval.
+
+The proof bounds the \hyperlink{proof:bridge663-principal}{weighted principal sum} below and the \hyperlink{proof:bridge663-characters}{weighted three-character sum} above. The first uses the cutoff boundary term and a \hyperlink{proof:bridge663-zeros}{lower bound for the zeta-zero sum}. The second uses the \hyperlink{proof:bridge663-power-transfer}{prime-power contributions} and \hyperlink{proof:bridge663-cosine}{Euler-tail cancellation}. Substitution into the \hyperlink{proof:bridge663-compare}{three-case rational comparison} gives the contradiction to the all-pass hypothesis in \lean|quarter_bridge_all_false|. This is the conclusion used to connect the intervals in Section~\ref{proof:main-10}.
+
+The contour representation for the three characters uses the common explicit formula of Section~\ref{proof:completed-mellin-contour}.
+
+\PaperInput{sections/local-obstructions/kernels/quarter-656-principal}
+\PaperInput{sections/local-obstructions/kernels/quarter-656-characters}
+\PaperInput{sections/local-obstructions/kernels/quarter-656-comparison}
+

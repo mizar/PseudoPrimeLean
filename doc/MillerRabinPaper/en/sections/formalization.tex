@@ -1,0 +1,197 @@
+\section{Correspondence with the formalization and reproducibility}
+\label{ux5f62ux5f0fux5316ux3068ux306eux5bfeux5fdcux3068ux518dux73feux6027}
+\label{sec:formalization}
+
+For the principal criteria we refer to the working tree of
+10 December 2026.\cite{MRCurrent} The earlier analytic lemmas are
+pinned to the reference version. The Appendix A coefficients, the
+improved K186 Abel remainder, and the quantitative existence bound
+for a finite base set each have their own pinned version.
+
+\begin{center}
+\begin{tabular}{@{}p{.40\linewidth}p{.55\linewidth}@{}}
+\toprule
+Reference item & PseudoPrimeLean commit \\
+\midrule
+Reference for the updated witness theorem & \texttt{515413ea01f427acc48a1a8756b2d6565a75e4d9} \\
+Earlier analytic lemmas and criteria & \texttt{5b39695955153619b0464e8c94a66ff344622372} \\
+The 16 coefficients of Appendix~\ref{app:low-mr-envelope} & \texttt{e66c7611a8ce9feb224a3137a29d32c3d446dca1} \\
+\hyperref[sec:k186-sharp-abel]{Improved K186 Abel remainder} & \texttt{f773138ba4a7606dc452163afa1c289a59c72db3} \\
+Quantitative existence bound for finite base sets & \texttt{22aeaafc8f8f37df338a972e0380d9269a820cd6} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Mathlib version of the baseline is the
+\texttt{31ce06ea\allowbreak{}adf4a200\allowbreak{}c0e1407c\allowbreak{}5f10953c\allowbreak{}f606b8f8}
+revision specified in \texttt{lake-manifest.\allowbreak{}json}.
+\cite{G6} The bibliography links to fixed revisions and displays
+repository-relative paths.
+
+\subsection{Mathematical proofs and implementation status}
+\label{ux6570ux5b66ux7684ux8a3cux660eux3068ux5b9fux88c5ux72b6ux614b}
+
+The table omits namespaces. For the GRH equivalences and the
+Comparator challenge respectively, these are
+\begin{quote}
+\texttt{PseudoPrime.AnalyticNumberTheory.GRH}\\
+\texttt{ComparatorChallenges.PrimeMillerRabinWitness}.
+\end{quote}
+Each cited declaration refers to the indicated reference version.
+
+\begin{longtable}{@{}p{.21\linewidth}p{.38\linewidth}p{.35\linewidth}@{}}
+\toprule
+Result & Source or declaration & Treatment in this draft \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+GRH equivalences &
+\lean|zeros_on_line_iff_grh|, \lean|primitive_zeros_on_line_iff_grh|,
+\lean|nonvanishing_right_iff_grh| \cite{G3} &
+Section~\ref{sec:grh} explains the equivalences and specialization to modulus one. \\
+Theorem C &
+\lean|quarter_nonuniform_log8|, \lean|quarter_nonuniform_witness|
+\cite{R5,MRCurrent} &
+The \(L\ge8\) form and the global form covering small inputs. \\
+Theorem F &
+\lean|quarter_witness_to679082| \cite{MRCurrent} &
+The low range and staircase for UKT, and the global proof for non-UKT. \\
+\hyperref[thm:mr-main-witness]{Main theorem} &
+Theorems F and G and the Gaussian witness extraction \cite{MRCurrent} &
+Section~\ref{proof:main-11} combines the witness bounds. \\
+Corollaries H and I &
+\lean|prime_millerRabin_0270061275890754_criterion| \cite{MRCurrent} &
+Selection by type and the primality criterion with the quadratic cutoff. \\
+Global cumulative bound of Corollary~\ref{thm:mr-cumulative} &
+Global criterion \cite{R13} &
+The nondecreasing \(\min\{F,B_d\}\) transfers pointwise bounds to the cumulative bound. \\
+Low-range improvement in Appendix~\ref{app:low-mr-envelope} &
+16 coefficients from the pinned version above, quarter-square
+bound \cite{Q663}, and finite classification \cite{R21} &
+We prove monotonicity of the combined envelope on paper. \\
+Existence bound for finite bases (Lemma~\ref{prop:structural-agp-bound}) &
+\lean|leastPassingCarmichael_le_golden_GRH| \cite{AGPQuantLean} &
+The theorem comes from the pinned version.
+Lemmas~\ref{prop:finite-base-duality} and \ref{cor:cumulative-agp-lower}
+are consequences on paper. \\
+Refined spline criterion &
+\lean|refined_global_prime_criterion|, \lean|refined_global_witness| \cite{MRCurrent} &
+Strict bound for \(L\ge8\). See Section~\ref{sec:mr-spline-global}
+for the connection to the small-input estimate. \\
+Corollary J &
+\lean|prime_millerRabin_027007_gaussian_criterion| \cite{MRCurrent} &
+Global primality equivalence with the Gaussian correction. \\
+\end{longtable}
+
+This draft uses the theorem statements and proof paths in the
+pinned sources. The \texttt{lean-toolchain} of the earlier pinned
+reference specifies Lean 4.37.0-rc1, and the current working tree
+specifies Lean 4.37.0-rc2. A rebuild of all dependencies and the
+\texttt{\#print axioms} audit of all main theorems at the pinned
+reference version are still outstanding.
+
+On 10 December 2026, the focused build of the Comparator solution
+succeeded and the axiom dependencies of the four criteria were checked.
+All four depend on \lean|propext|, \lean|Classical.choice|, and
+\lean|Quot.sound|. Audits of existing build artifacts for the global
+refined spline criterion and the strict finite-range and high-range
+bounds reported the same three axioms.
+
+\paragraph{Numerical certification for the refined spline}
+The pole lower bound shared by the middle and high ranges uses
+three estimates for the sample weights, the cubic interpolation in
+the positive range, and the decay range (Section~\ref{sec:mr-spline-pole}).
+The working tree removes the alternative \texttt{PoleCert/} route
+through a global Horner computation, along with its assembly module.
+The current criterion uses \lean|refined_correlation_pole_certified|.
+\cite{MRCurrent}
+
+\paragraph{Size of the finite certification}
+The final K186 interpolation in the reference version uses
+\hyperlink{proof:gaussian-k186-cell-data}{20 rows of rational data}.
+The endpoint lower bounds in \lean|GaussianK186GapEndpointCert.lean|
+are certified at 21 shared endpoints. The curvature bounds in
+\lean|GaussianK186GapCurvCert.lean| split three of the 20 intervals
+into two, for 23 intervals in total. In the current Gaussian proof,
+\lean|k186_finite_gap_pos_grouped| reduces the endpoint set to 18
+and interpolates across 17 intervals using inherited curvature
+bounds on closed intervals. This proves positivity for
+\(30\le x\le61\) and passes it to \lean|k186_finite_budget|.
+\cite{MRCurrent}
+
+A Windows working-tree record shows a successful focused build of
+the public solution in 16,089 jobs. The command was
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+lake build ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean
+\end{Verbatim}
+Table~\ref{tab:mr-windows-verification} summarizes the verification
+records. Times are Japan Standard Time on 29 November 2026.
+The HEAD values were identified by matching the timestamps in the
+saved records against the local reflog.
+
+\begin{table}[htbp]
+\centering
+\caption{Recorded Windows checks and source versions}
+\label{tab:mr-windows-verification}
+\begin{tabular}{@{}p{.25\linewidth}p{.17\linewidth}p{.48\linewidth}@{}}
+\toprule
+Check & HEAD or reference & Record or source \\
+\midrule
+Axiom check at 07:26 & \texttt{712275a5} &
+Reported \lean|propext|, \lean|Classical.choice|, and \lean|Quot.sound|
+for the four criteria in the public solution. \\
+Focused build at 19:35 & \texttt{4d8dd01d} &
+Succeeded in 16,089 jobs. The subsequent axiom check failed because
+of duplicate declarations on import. \\
+Main theorem at the time & \texttt{5b396959} &
+The theorem statement and proof path are from this pinned version. \\
+16 coefficients of Appendix A & \texttt{e66c7611} &
+The pinned documentation and declarations were compared
+(Appendix~\ref{app:low-mr-envelope}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 07:26 audit used \lean|lake env lean .tmp/MRWithoutThreeEleventhsAxioms.lean|.
+Appendix~\ref{app:mr-audit-target} gives the command for auditing
+the current four criteria. Both working times had the same
+toolchain and Mathlib pin as the baseline.
+The public solution file at 19:35 matches the reference; the 07:26
+HEAD differs. The uncommitted changes and the provenance of the then
+existing artifacts cannot be determined. The table records the
+outcome of each actual run in its working tree.
+The pinned Comparator configuration allows the three axioms shown
+in the table.\cite{R13}
+
+\subsection{A Larsen-type construction of Carmichael numbers}
+
+Under GRH and the uniform five-prime sieve hypothesis
+\lean|LarsenUniformFiveSieve|, the current
+\lean|larsen_mr_bounds_of_GRH_five| gives, for fixed \(p>2\), \(K>0\),
+and all sufficiently large \(X\), at least
+\(\exp(\log X/(\log\log X)^p)\) Carmichael numbers in
+\[
+\left(X,X+\frac{X}{(\log X)^{1/p}}\right).
+\]
+Each passes all positive integer bases up to
+\(K\log\log n\,\log\log\log n\).
+The implementation includes an estimate of the sieve loss from
+small prime factors. The final construction still assumes the
+five-prime sieve. This is an existence result for passing composites.
+\cite{Larsen2023,MRCurrent}
+
+\subsection{Short numerical certificates and finite computations}
+\label{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97}
+
+The code in
+Appendix~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}
+checks the factorizations, Korselt divisibilities, 2-adic valuations,
+and passing and failing tests at the specified bases for the 13
+listed A014233 terms and the first 10 terms of A382791.
+Minimality of each threshold uses the existing finite-computation
+theorems. The code only checks the individual integers.
+
+Section~\ref{sec:grh} gives RH and its derivation by specializing GRH.
+Appendix~\ref{app:mr-comparator} prints the four criteria from the
+current Comparator solution.

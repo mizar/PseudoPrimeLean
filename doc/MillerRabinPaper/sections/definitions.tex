@@ -1,0 +1,255 @@
+\section{証人の基本性質と合成数の分類}\label{ux8a3cux4ebaux306eux57faux672cux6027ux8ceaux3068ux5408ux6210ux6570ux306eux5206ux985e}
+
+\subsection{強 MR 判定と証人・累積最大値の基本性質}\label{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}
+
+序論の定義を用いて、証人の存在と累積値への移行を確認する。\(n>1\) を奇数とし、\(n-1=2^s d\)、\(s\ge1\)、\(d\) は正の奇数、と書く。通過条件は
+
+\begin{equation}
+\label{eq:strong-mr-pass}
+\operatorname{Pass}(n,a)
+\iff
+a^d\equiv1\pmod n
+\quad\text{または}\quad
+\exists\,0\le j<s,\quad a^{2^j d}\equiv-1\pmod n
+\end{equation}
+
+である。底 \(a\) と \(n\) が共通の素因子 \(r\) をもつとき、どの正の冪も法 \(r\) で0となり、\(1\) にも \(-1\) にも一致しない。従って非互素な底は必ず MR 証人となる。
+
+Leanでは、強Miller--Rabinテストの通過条件を次のように定義する。
+
+\PaperLeanSnippet{IsStrongMillerRabinProbablePrime}
+
+ここで \lean|Nat.maxPowDvdDiv 2 (n - 1)| が組 \((s,d)\) を与え、\lean|ZMod n| の等式が式~\eqref{eq:strong-mr-pass}の合同式に対応する。公開判定では \lean|p.Prime| を満たす自然数 \(p\) を底に取り、指定の上限以下の全素数底がこの条件を満たすことと \lean|n.Prime| の同値を述べる。現行の宣言は付録~\ref{app:mr-comparator}に掲載する。
+
+奇合成数 \(n\) の最小素数底証人は
+
+\begin{equation}
+q_{\mathrm{MR}}(n)
+=
+\min\{p:\ p\text{ は素数},\ \neg\operatorname{Pass}(n,p)\}
+\end{equation}
+
+である。\(n\) の任意の素因子 \(p<n\) が証人となるので、この集合は空でなく、最小値の存在が保証される。この議論は解析的な仮定を必要としない。
+
+素数 \(n\) では、\(1\le a<n\) のすべての底が \eqref{eq:strong-mr-pass} を満たす。実際、Fermat の小定理から \(a^{2^s d}\equiv1\pmod n\) である。\(a^d\not\equiv1\) なら、最初に平方して1に達する直前の値は、体 \(\mathbb Z/n\mathbb Z\) における \(1\) の平方根のうち \(1\) でないもの、すなわち \(-1\) である。このことが \eqref{eq:strong-mr-pass} の第二の条件を与える。従って素数判定の同値を述べる際には、試験する素数底が \(n\) 未満にあることを別途確認する。\(n=2\)、偶合成数、\(n\le1\) は前処理として扱う。
+
+\textbf{最小証人の非単調性。} \(q_{\mathrm{MR}}(n)\) は \(n\) とともに増加するとは限らない。例えば \(2047=23\cdot89\) では \(2046=2\cdot1023\) であり、
+
+\[
+2^{1023}\equiv1\pmod{2047},
+\qquad
+3^{1023}\equiv1565\not\equiv\pm1\pmod{2047}
+\]
+
+から \(q_{\mathrm{MR}}(2047)=3\) である。一方、\(2049=3\cdot683\) では \(2048=2^{11}\) なので奇数部分は1である。底2の最初の値は \(1\) でも \(-1\) でもなく、一回以上平方した値は法3で1となるため、法2049で \(-1\) にはならない。従って底2は不合格となり、\(q_{\mathrm{MR}}(2049)=2\) である。
+
+\textbf{累積値の単調性と上界。} \(0\le N_1\le N_2\) なら、\(Q_{\mathrm{MR}}(N_1)\) の定義で最大値を取る集合は \(Q_{\mathrm{MR}}(N_2)\) の集合に含まれる。従って
+
+\[
+Q_{\mathrm{MR}}(N_1)\le Q_{\mathrm{MR}}(N_2).
+\]
+
+また、\(b:[9,\infty)\to[0,\infty)\) が単調非減少で、すべての奇合成数 \(n\) に対し \(q_{\mathrm{MR}}(n)\le b(n)\) が成立すれば、\(N\ge9\) について \(Q_{\mathrm{MR}}(N)\le b(N)\) が成り立つ。実際、定義に現れるすべての \(n\le N\) に対して \(q_{\mathrm{MR}}(n)\le b(n)\le b(N)\) である。区分的な点ごとの上界が途中で小さくなる場合には、この単調性を自動的に仮定できず、それ以前の入力を含めた上界を保持して累積値を評価する必要がある。
+
+\textbf{強 MR の計算手順と確率版。} 既定義の \(\operatorname{Pass}(n,a)\) は、次の手順で計算できる。入力 \(n\le1\) は素数でないとし、\(n=2,3\) は素数、\(n\ge4\) が偶数なら合成数と判定する。残る奇数 \(n\ge5\) について、既述の分解 \(n-1=2^s d\) を一度求めて用いる。各底 \(2\le a\le n-2\) に対して、次を行う。
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(g=\gcd(a,n)\) を計算する。\(g>1\) なら \(1<g<n\) であり、\textbf{composite（合成数）} として停止する。
+\item
+  \(x_0=a^d\bmod n\) を計算する。\(x_0=1\) または \(x_0=n-1\) なら、その底での検査は合格である。
+\item
+  それ以外では、\(j=1,\ldots,s-1\) の順に \(x_j=x_{j-1}^2\bmod n\) を計算する。\(x_j=n-1\) に達すれば合格とする。その前に \(x_j=1\) に達した場合、または最後まで \(n-1\) に達しなかった場合は、\textbf{composite} として停止する。
+\end{enumerate}
+
+この反復平方は \eqref{eq:strong-mr-pass} の判定条件を計算するものであり、棄却底が得られれば合成性は確定する。選んだ底がすべて合格した段階での出力は \textbf{probable prime（素数候補）} とする。
+
+確率版では、各回の底を整数集合 \(\{2,\ldots,n-2\}\) から独立に一様抽出する。Rabin の Theorem 1 による四分の一評価は、各固定した奇合成数 \(n\) に対する
+
+\[
+\#\{1\le a<n:\operatorname{Pass}(n,a)\}
+\le\frac{n-1}{4}
+\]
+
+という全整数底の個数評価である。\cite{B6} \(1\) と \(n-1\) は常に通過する。
+この二つを除くと、通過する底の個数は高々 \((n-1)/4-2\)、抽出候補は \(n-3\) 個になる。
+従って一回の通過確率は \(\bigl((n-1)/4-2\bigr)/(n-3)\le1/4\) である。
+\(r\) 回の独立な検査をすべて通過する確率は
+
+\[
+\Pr_{a_1,\ldots,a_r}\!\left[
+\bigwedge_{i=1}^r\operatorname{Pass}(n,a_i)\right]
+\le4^{-r}
+\qquad(n\text{ は固定した奇合成数})
+\]
+
+である。これは Rabin の Theorem 2 と同じ独立反復の議論である。これらの個数評価と確率評価は、GRH を仮定しない。この確率は底の乱択に関するものであり、入力の分布を仮定せずに受理後の合成数確率を与えるものではない。\cite{B6}
+
+ここで、単元群 \((\mathbb Z/n\mathbb Z)^\times\) の位数を \(\varphi(n)\) とする。四分の一評価の分母 \(n-1\) を無条件に \(\varphi(n)\) へ置き換えてはいけない。例えば \(n=9\) の通過底は \(1,8\) であり、全整数底では \(2/8=1/4\)、単元群では \(2/\varphi(9)=2/6=1/3\) となる。小さい素数底だけから抽出する場合にも、この四分の一評価をそのまま適用することはできない。
+
+\textbf{GRH を用いる決定的版との接続。} 全整数底 \(2,\ldots,n-2\) を列挙すれば、合成数ではその素因子のいずれかが棄却底となるので、無条件の決定的判定になる。本稿では、GRH の下で素数証人の上界を与え、その上界以下の\textbf{すべての素数底}を列挙する。例えば \(\max\{2,(9090/33659)(\log n)^2\}\) 以下を調べれば、合成数なら必ず素数証人が現れる。素数入力では検査底が \(n\) 未満であることも確認することで、素数判定の同値が得られる（系 I、第~\ref{proof:main-13}節）。確率版は抽出する底のうち合格する割合を評価し、本稿の上界は最初の不合格素数底までの探索範囲を評価する。
+
+以下では、素数入力の議論を明記する場合を除き、\(n\) を奇合成数、\(L=\log n\) とする。
+
+\subsection{重複度込みの素因子数と相異なる素因子数}\label{ux91cdux8907ux5ea6ux8fbcux307fux306eux7d20ux56e0ux5b50ux6570ux3068ux76f8ux7570ux306aux308bux7d20ux56e0ux5b50ux6570}
+
+素因数分解で相異なる素数 \(p\) の指数を \(v_p(n)\) とすると、序論の二種類の個数は
+
+\begin{equation}
+\omega(n)=\#\{p:\ p\text{ は素数},\ p\mid n\},
+\qquad
+\Omega(n)=\sum_{p\mid n}v_p(n)
+\end{equation}
+
+と表される。\(\Omega(n)\) は素因子を指数の回数だけ数え、\(\omega(n)\) はそれぞれ一度だけ数える。従って平方自由な場合は一致し、平方因子をもつ場合には \(\Omega(n)>\omega(n)\) となる。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.3300}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.6700}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+主分類
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+含まれる形
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\Omega(n)=2\) & \(p^2,\ pq\) \\
+\(\Omega(n)=3\) & \(p^3,\ p^2q,\ pqr\) \\
+\(\Omega(n)\ge4\) & 平方自由・非平方自由のすべての型 \\
+\end{longtable}
+
+異なる文字は相異なる奇素数を表す。\(\Omega(n)\ge4\) の群には素数冪も含まれる。
+この群には共通の四分の一上界を適用し、四素因子の分解型と追加の係数評価は
+付録~\ref{app:additional-coefficients}で扱う。
+
+\subsection{一様 Korselt 三素数積}\label{ux4e00ux69d8-korselt-ux4e09ux7d20ux6570ux7a4d}
+
+序論の一様型の定義を、順序を付けた相異なる奇素数 \(p_1<p_2<p_3\) を用いて書けば、
+
+\begin{equation}
+\label{eq:korselt-triple}
+n=p_1p_2p_3,\qquad
+p_i-1\mid n-1\quad(i=1,2,3),
+\end{equation}
+
+\begin{equation}
+\label{eq:uniform-two-adic}
+v_2(p_1-1)=v_2(p_2-1)=v_2(p_3-1)
+\end{equation}
+
+となる。これは公開ソースの UniformKorseltTriple と同じ条件である。\cite{R1} \eqref{eq:korselt-triple} は平方自由な三素数積に対する Korselt 条件、\eqref{eq:uniform-two-adic} は素因子間の2進構造の一致を表す。
+
+一様 Korselt 三素数積のLeanでの定義を示す。
+
+\begin{leancode}
+def UniformKorseltTriple (n : ℕ) : Prop :=
+  Squarefree n ∧
+    n.primeFactors.card = 3 ∧
+    (∀ p : ℕ, p.Prime → p ∣ n → p - 1 ∣ n - 1) ∧
+    (∀ p q : ℕ, p.Prime → q.Prime → p ∣ n → q ∣ n → padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
+\end{leancode}
+
+Korselt 条件を満たすが \eqref{eq:uniform-two-adic} を満たさない場合を、非一様 Korselt 三素数積と呼ぶ。一様 Korselt 型以外の三素因子数全体は、これより広い。\(\Omega(n)=3\) の分類は次の四つに分かれる。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.3300}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.6700}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+分類
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+条件
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+非平方自由な三素因子数 & \(p^3\) または \(p^2q\) \\
+非 Korselt な平方自由三素数積 & \(pqr\) で、少なくとも一つの素因子 \(r\) に対し \(r-1\nmid n-1\) \\
+非一様 Korselt 三素数積 & \(pqr\)、すべての Korselt 条件が成立し、\(v_2\) が不一致 \\
+一様 Korselt 三素数積 & \(pqr\)、すべての Korselt 条件が成立し、\(v_2\) が一致 \\
+\end{longtable}
+
+非平方自由な型と、平方自由で局所障害をもつ型は、異なる還元を用いる。
+
+\subsection{一様 Korselt 三素数積の数列}\label{ux4e00ux69d8-korselt-ux4e09ux91cdux7a4dux306eux6570ux5217}
+
+一様 Korselt 三素数積を増加順に並べた数列は、OEIS A382791 に対応する。同数列は、三つの相異なる素数の積である Carmichael 数のうち、各素因子 \(p\) に対する \(v_2(p-1)\) が一致するものとして定義される。Korselt の判定条件によって、この定義は \eqref{eq:korselt-triple}、\eqref{eq:uniform-two-adic} と一致する。\cite{O5,O7} 従って
+
+\begin{equation}
+\{n:\operatorname{UniformKorseltTriple}(n)\}
+=\{n:n\text{ は A382791 の項}\}.
+\end{equation}
+
+初項10個とその性質は次のとおりである。数列の初項は OEIS による。表の素因数分解、Korselt 条件、共通付値および最小素数底証人は、付録の整数演算による計算で個別に照合した。共通付値を \(t=v_2(p_1-1)=v_2(p_2-1)=v_2(p_3-1)\) と書く。
+
+\begin{center}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+\(n\) & 素因数分解 & \(t\) & \(q_{\mathrm{MR}}(n)\)\\
+\midrule
+\(8911\) & \(7\cdot19\cdot67\) & \(1\) & \(2\) \\
+\(29341\) & \(13\cdot37\cdot61\) & \(2\) & \(3\) \\
+\(314821\) & \(13\cdot61\cdot397\) & \(2\) & \(3\) \\
+\(410041\) & \(41\cdot73\cdot137\) & \(3\) & \(2\) \\
+\(1024651\) & \(19\cdot199\cdot271\) & \(1\) & \(2\) \\
+\(1152271\) & \(43\cdot127\cdot211\) & \(1\) & \(2\) \\
+\(5481451\) & \(31\cdot151\cdot1171\) & \(1\) & \(2\) \\
+\(10267951\) & \(67\cdot331\cdot463\) & \(1\) & \(2\) \\
+\(14913991\) & \(43\cdot127\cdot2731\) & \(1\) & \(2\) \\
+\(15247621\) & \(61\cdot181\cdot1381\) & \(2\) & \(3\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\(8911\)、\(29341\)、\(410041\) は、それぞれ共通付値1、2、3の例を与える。一様性は \(t\ge1\) のいずれも許すので、すべての素因子が \(3\bmod4\) である場合に限定されない。また、これらの初項が底2または3で検出されることは、この型に対して別の解析的評価を必要とすることと矛盾しない。A382791 は算術的な型の列挙であり、A006945・A014233 が与える、先頭の複数の素数底を通過する最小反例の閾値とは異なる対象を記録している。
+
+OEIS には A382791 の \(2^{64}\) 未満の12,071項を収録した表が公開されている。\cite{O5,O6} この件数と掲載範囲は出典の記述であり、本稿の個別例の照合は、この全件の完全列挙を独立に再実行したことを意味しない。
+
+関連する数列 A087788 は、三素因子の Carmichael 数全体を扱う。A329799 は、奇平方自由合成数 \(n\) で、各素因子 \(p\) に対し
+
+\begin{equation}
+\label{eq:carmichael-half-exponent}
+p-1\mid n-1,\qquad p-1\nmid\frac{n-1}{2}
+\end{equation}
+
+を満たすものを扱い、素因子数を3に限定しない。\cite{O7,O8}
+
+\textbf{命題（一様 Korselt 三素数積の数列の集合表示）。} 数列を項の集合として見ると、A382791 は A087788 と A329799 の共通部分である。
+
+\begin{proof}[証明]
+
+Korselt 条件 \(p-1\mid n-1\) の下では、\(p-1\) の奇数部分は \((n-1)/2\) も割り切る。従って \eqref{eq:carmichael-half-exponent} の第二の条件は、\(v_2(p-1)=v_2(n-1)\) と同値である。
+
+一様 Korselt 三素数積について \(p_i=1+2^t u_i\)、\(u_i\) は奇数、と書く。\(t\ge1\) なので、積を展開した二次以上の項は \(2^{t+1}\) で割り切れる。また \(u_1+u_2+u_3\) は奇数である。従って
+
+\begin{equation}
+n=\prod_{i=1}^3(1+2^t u_i)
+\equiv1+2^t\pmod{2^{t+1}},
+\qquad v_2(n-1)=t.
+\end{equation}
+
+各 \(p_i\) に \eqref{eq:carmichael-half-exponent} が成立するため、一様 Korselt 三素数積は A087788 と A329799 の双方に属する。逆に、三素因子の Carmichael 数が A329799 に属すれば、すべての \(p_i\) に対して \(v_2(p_i-1)=v_2(n-1)\) となり、共通付値をもつ。従って
+
+\begin{equation}
+\mathrm{A382791}
+=\mathrm{A087788}\cap\mathrm{A329799}.
+\end{equation}
+
+が得られる。
+
+\end{proof}
+
+\(561=3\cdot11\cdot17\) は A087788 に属するが、付値が \((1,1,4)\) のため A382791 には属さない。他方、A329799 の第36項 \(1419339691=7\cdot11\cdot19\cdot103\cdot9419\) は共通付値1をもつ五素因子数であり、素因子数の条件により A382791 には属さない。\cite{O5,O8}
+
+Chebyshev 関数の定義と解析評価は、第~\ref{sec:chebyshev}節にまとめる。
+
+\subsection{有限解析入力の有効域}\label{ux6709ux9650ux89e3ux6790ux5165ux529bux306eux6709ux52b9ux57df}
+
+本稿の GRH を要する解析的主張の仮定は \(\mathcal S\) に統一する。RH を要するゼータ関数側の評価には補題1.1を、原始指標版の GRH を要する評価には命題1.2を用いる。
+

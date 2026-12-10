@@ -1,0 +1,73 @@
+\subsection{Coefficients and ranges of validity}
+\label{ux4fc2ux6570ux3068ux9069ux7528ux7bc4ux56f2ux306eux4e00ux89a7}
+
+Put \(L=\log n\). The following table combines the public theorems
+with Theorems D and E. An unrestricted range does not require the
+additional condition \(L\ge8\).
+
+\begin{longtable}{@{}p{.22\linewidth}p{.25\linewidth}p{.22\linewidth}p{.22\linewidth}@{}}
+\toprule
+Type & Basic bound for \(L\ge8\) & Range for coefficient \(4/25\) &
+Range for coefficient at most \(1/5\) \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\(\Omega=2\): \(p^2,pq\) & \(L^2/4\) &
+ Unsettled by this method & Unsettled by this method \\
+\(\Omega=3\): \(p^3,p^2q\) & \(L^2/4\) &
+ Unsettled by this method & Unsettled by this method \\
+\(\Omega=3\): squarefree, non-Korselt & \(L^2/4\) &
+ \(20\le L\le44\) & \(18\le L\le99\) \\
+\(\Omega=3\): nonuniform Korselt & \(L^2/4\) &
+ \(20\le L\le44\) & \(18\le L\le99\) \\
+\(\Omega=3\): uniform Korselt &
+ \(L^2/4\) for \(L\le\MRQuarterLimit\), and
+ \(\MRQuadraticCoefficient L^2\) for \(L>\MRQuarterLimit\) &
+ Unsettled by this method & Unsettled by this method \\
+\(\Omega=4\): all types & \(L^2/4\) &
+ \(20\le L\le44\) & \(18\le L\le99\) \\
+\(\Omega=4\): squarefree, non-Korselt or unequal valuations &
+ \((4/25)L^2\) & Unrestricted & Unrestricted \\
+\(\Omega\ge5\) & \(4L^2/\Omega^2\le(4/25)L^2\) &
+ Unrestricted & Unrestricted \\
+\end{longtable}
+
+In particular, a common coefficient for nonexceptional squarefree
+triples and all inputs with \(\Omega=4\) is
+\begin{equation}
+\begin{gathered}
+q_{\mathrm{MR}}(n)\le c(L)L^2,\\[3pt]
+c(L)=
+\begin{cases}
+\dfrac4{25},&20\le L\le44,\\
+\dfrac15,&18\le L<20\ \text{or}\ 44<L\le99,\\
+\dfrac14,&8\le L<18\ \text{or}\ 99<L.
+\end{cases}
+\end{gathered}
+\end{equation}
+On \(18\le L\le99\), Theorem E itself gives the strict inequality
+\(q_{\mathrm{MR}}(n)<L^2/5\).
+For the subfamily of four-factor inputs with an unrestricted
+coefficient \(4/25\), use that stronger bound.
+
+For the same types as Theorem D,
+\eqref{eq:four-twenty-fifths-witness} extends the coefficient \(4/25\)
+to \(20\le L\le221/5\). One can use \(9/64\) for
+\(64/3\le L\le30\) and \(81/625\) for \(200/9\le L\le24\).
+These are corollaries on paper with exact rational endpoint comparisons.
+
+Section~\ref{sec:sequence-comparison} tabulates the known unconditional
+finite results for low inputs. In particular, \([20,44]\) lies
+within the range of the existing finite search.
+
+The intervals in the table are established ranges, with optimal
+endpoints left open. An unsettled row leaves the corresponding
+coefficient open for that method. The bound with coefficient \(4/25\)
+on \(20\le L\le44\) is type-specific. Uniform Korselt triples are among
+the types requiring a separate estimate.
+
+Theorem F's quarter-square estimate and the global coefficient
+\(9090/33659\) also apply explicitly to uniform triples.
+Corollary~\ref{thm:J} gives the Gaussian-corrected form and the
+coefficient \(9090/33659\) for all types.

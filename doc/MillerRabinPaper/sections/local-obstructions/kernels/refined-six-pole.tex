@@ -1,0 +1,275 @@
+\subsubsection{6位極核（極 −27/25、シフト 21/8）}\label{proof:quarter-early}
+
+Lean では \lean|refinedSixPoleKernel| として定義する。
+\QuarterKernelOverview{27/25}{21/8}{76\le L\le556}{有限範囲の和の評価から主指標側の下界を得る。対数533以降の接続ではカットオフ外の平方の寄与を回収する。}
+
+対数76以下の接続には別の補題を使うため、以下ではその入口も併記する。
+
+主核の正規化と非負の重みは第~\ref{proof:rational-pole-common}節の共通式による。
+
+\lean|uniform_witness_8_to663| の前半を、解析側の半径 \(r=L/2\) とカットオフ \(X=r^2\) を用いて説明する。どの区間でも証人は元の整数 \(n\) を棄却する素数底である。
+
+\paragraph{対数76以下の接続}\hypertarget{proof:quarter-low76}{}
+\lean|quarter_uniform_low76| の最初の分岐 \(L\le76/5\) は無条件である。\lean|le_pow22_of_log_le_152| で \(n\le2^{22}\) を得て、\hyperlink{proof:quarter-low-korselt-enumeration}{有限分類} \lean|uniformKorselt_le_pow22_cases| で六つの候補に絞る。各候補では実際に \(n\) を割る素数を選ぶ。底の正の冪は、その素数法で0になるので、強 Miller--Rabin の \(1\) または \(-1\) の条件を満たせない。\hyperlink{proof:quarter-low-korselt-witnesses}{各候補で選んだ素因子}が \(L^2/4\) 以下であることは、候補ごとの下界で確認する。
+
+\hypertarget{proof:quarter-low-korselt-enumeration}{}有限分類が全候補を覆う理由は \lean|uniformKorselt_search_complete| にある。平方自由性から \(n=pqr\) とし、\(p<q<r\) と並べる。\(p^3<n\le2^{22}<162^3\) だから \(p\le161\) である。Korselt 条件 \(r-1\mid n-1\) より \(r-1\mid pq-1\) なので、\(pq-1=a(r-1)\) と書ける。\(r>q\) より \(r-1\ge q\) であるため \(1\le a<p\) となる。また \(q-1\mid pr-1\) であり、法 \(q-1\) では \(ar\equiv p+a-1\) となる。従って
+\[
+q-1\mid a(pr-1)\quad\Longrightarrow\quad q-1\mid(p-1)(p+a).
+\]
+このため \(p\le161\)、\(1\le a<p\) ごとに、右辺の約数から \(q-1\) の候補を取り、\(r=(pq-1)/a+1\) で残る素因子を復元できる。候補を整除・素数性・積の上限・付値の条件で絞る有限計算を \lean|korselt_candidates_all| が接続する。\lean|uniformKorselt_le_pow22_cases| は、こうして得た候補 \(8911,314821,29341,1024651,410041,1152271\) を次の棄却に渡す。
+
+\hypertarget{proof:quarter-low-korselt-witnesses}{}各候補で Lean が使う底 \(\ell\) と対数の下界 \(L_0\) を示す。表の全行で \(\ell\mid n\)、\(\ell\) は素数、かつ \(\ell\le L_0^2/4\) である。
+\[
+\begin{array}{r|r|r}
+ n & \ell & L_0\\ \hline
+ 8911 & 7 & 8\\
+ 314821 & 13 & 8\\
+ 29341 & 13 & 8\\
+ 1024651 & 19 & 12.9\\
+ 410041 & 41 & 12.9\\
+ 1152271 & 43 & 13.2
+\end{array}
+\]
+最初の三行には \lean|uniformKorselt_log_ge_eight| と \lean|exists_prime_reject_quarter_divisor13| を使う。次の二行は \lean|exists_prime_reject_quarter_divisor41| が、\(\log410041\ge12.9\) の有理認証と Mathlib の \lean|Real.log_le_log| で処理する。最後は \(\log1152271\ge13.2\) を同じ対数の認証で得る。いずれも \lean|strongMillerRabinPass_not_of_prime_dvd| で底 \(\ell\) が棄却することを示し、\(\ell\le L_0^2/4\le L^2/4\) により \lean|uniformKorselt_reject_quarter_low| の結論を得る。
+
+\(76/5<L\le68\) では、Lean は有理数の上端を順に比較して各区間の証人定理に渡す。最初の \(76/5<L\le9577/625\) では切断値を \(X=56\) に固定する。\(56<(76/5)^2/4\) なので、この切断値で得た証人は求める上界内にある。\lean|quarter_uniform_152_153232| は、六つの対数モーメントの積分上界から反射 Euler 和を抑え、有限の主指標和と合わせて \lean|quarter_uniform_of_bounds| に渡す。最後の \(68<L\le76\) では半径 \(r=L/2\) に戻し、\(34\le r\le70\) で成立する \lean|quarter_centered_gap_34_70| を \lean|quarter_uniform_of_residual| に適用する。ここで実際に使う半径は \(34<r\le38\) である。この接続を次の \lean|uniform_witness_through533| の低域分岐が受け取る。
+
+\paragraph{低域での区間の接続}\hypertarget{proof:quarter-low76-dispatch}{}
+\lean|quarter_uniform_low76| は、算術的に処理する \(L\le76/5\) に続き、下表の順に \(L\) と上端を比較する。各行の下端は直前の上端であり、右端だけを含む。個別定理が下端を含む場合にも、この選択で境界点は一度だけ処理される。最後の \(68<L\le76\) は半径 \(r=L/2\) による中心化比較に渡す。
+
+\begin{center}
+\begin{longtable}{r l}
+ 上端 & Lean の証人定理\\\hline
+ \(9577 / 625\) & \hyperlink{proof:quarter-fixed56}{\lean|quarter_uniform_152_153232|}\\
+ \(154413 / 10000\) & \hyperlink{proof:quarter-fixed58-59}{\lean|quarter_uniform_153232_154413|}\\
+ \(15621 / 1000\) & \hyperlink{proof:quarter-fixed58-59}{\lean|quarter_uniform_154413_159963|}\\
+ \(1131 / 50\) & \hyperlink{proof:quarter-low76-anchor-range}{\lean|quarter_uniform_anchor_range|}\\
+ \(2379 / 100\) & \lean|quarter_uniform_2262_2379|\\
+ \(2717 / 100\) & \lean|quarter_uniform_2379_2717|\\
+ \(38997 / 1250\) & \lean|quarter_uniform_2717_311976|\\
+ \(86153 / 2500\) & \lean|quarter_uniform_311976_344612|\\
+ \(36\) & \lean|quarter_uniform_344612_36|\\
+ \(37\) & \lean|quarter_uniform_36_37|\\
+ \(387 / 10\) & \lean|quarter_uniform_37_387|\\
+ \(404 / 10\) & \lean|quarter_uniform_387_404|\\
+ \(421 / 10\) & \lean|quarter_uniform_404_421|\\
+ \(439 / 10\) & \lean|quarter_uniform_421_439|\\
+ \(462 / 10\) & \lean|quarter_uniform_439_462|\\
+ \(488 / 10\) & \lean|quarter_uniform_462_488|\\
+ \(507 / 10\) & \lean|quarter_uniform_488_507|\\
+ \(529 / 10\) & \lean|quarter_uniform_507_529|\\
+ \(554 / 10\) & \lean|quarter_uniform_529_554|\\
+ \(573 / 10\) & \lean|quarter_uniform_554_573|\\
+ \(596 / 10\) & \lean|quarter_uniform_573_596|\\
+ \(617 / 10\) & \lean|quarter_uniform_596_617|\\
+ \(643 / 10\) & \lean|quarter_uniform_617_643|\\
+ \(659 / 10\) & \lean|quarter_uniform_643_659|\\
+ \(68\) & \lean|quarter_uniform_659_681|\\
+\end{longtable}
+\end{center}
+
+\paragraph{小さい法の偶指標評価を使う四区間}\hypertarget{proof:quarter-low76-anchor-range}{}
+\lean|quarter_uniform_anchor_range| は \(15.621\le L\le22.62\) で、次の四つの半径 \(b_0\) と補正 \(d_0\) を使う。各行の \(P_0\) は \(b_0^2\) 以下の最大素数である。
+\[
+\begin{array}{r|rrr}
+ L\text{ の上端}&b_0&d_0&P_0\\\hline
+ 19.498&8&3.24969&61\\
+ 20.58&9&3.43&79\\
+ 21.6&10&3.6&97\\
+ 22.62&45/4&3.77&113
+\end{array}
+\]
+平方自由性と Mathlib の \lean|Nat.squarefree_iff_nodup_primeFactorsList| から、重複度込みでも素因子数は3である。\lean|NumberTheory.exists_prime_pair_log_mean| は最小の素因子対の積の対数を \(2L/3\) 以下に抑える。\lean|prime_pair_local_data| は、底3による棄却か、この積以下の法で通過底の像を含む真部分群を与える。後者では\hyperref[proof:even-anchors]{局所法に対する偶指標の評価}から、\(\max\{b_0,2L/3-d_0\}^2\) 以下に素数証人を得る。
+
+\lean|quarter_variable_anchor| では \(L\le2b_0\) の場合に \(d_0\ge b_0/3\) を使って半径を \(b_0\) 以下とする。\(P_0\) より大きく \(b_0^2\) 以下の整数が合成数であることを有限検査し、証人を \(P_0\le L^2/4\) へ移す。\(L\ge2b_0\) では \(L\le6d_0\) から \(2L/3-d_0\le L/2\) となり、半径の両項が \(L/2\) 以下である。第一行の \lean|quarter_local_anchor| では \(L=84/5\) で枝を分ける。下側で \(2L/3-d_0\le8\)、上側で \(8\le L/2\) を使う。こうして得た四区間を\hyperlink{proof:quarter-low76-dispatch}{低域の区間表}の一行に接続する。
+
+\paragraph{切断値56における比較}\hypertarget{proof:quarter-fixed56}{}
+\(X=56\)、\(U=9577/625\)、\(a=27/25\) とする。\lean|quarter_uniform_of_bounds| に渡す数値は次の四つである。\(S=17679/10000\) は \(X\) 以下の主指標の核付き和の下界、\(P=3529/2000\) は \(X\) 以下の Euler 加重和の下界、\(F=2415/1000\) は支持全体の主指標和の上界、\(H=107/100\) は主指標の反射 Euler 和の上界である。前三者は \hyperlink{proof:quarter-fixed56-finite-sums}{素数冪に限った有限和} \lean|quarter_principal_fine_lower56_explicit|、\lean|quarter_euler_lower56_explicit|、\lean|quarter_principal_upper56_explicit| による。\(H\) は\hyperlink{proof:refined-reflected-moment-transfer}{反射モーメントを用いる評価}で得る。
+
+\hypertarget{proof:quarter-fixed56-finite-sums}{}有限和では \(\Lambda(m)=0\) となる非素数冪を除き、\(m=p^j\) では \(\Lambda(m)=\log p\) を使う。下界 \(S\) と \(P\) は認証済みの Euler 表から \(m\le56\) の行を選ぶ。\(S\) では対数の下界と核の重みの下界を掛け、\(P\) では同じ対数を Euler 側の重みで評価する。どちらも残りの項は非負なので、選んだ行の和が全体の下界になる。\lean|quarter_fine_rows56_sum| と \lean|quarter_euler_rows56_sum| は対応する有理和を検査する。
+
+この下界と上界の取り方は\hyperlink{proof:quarter-fixed58-59}{切断値58・59の比較}でも使う。上界 \(F\) には、支持の終点 \(56e^{21/8}<784\) までの全寄与が必要となる。\lean|quarter_rows56_cover| と \lean|quarter_rows56_euler| は \(1\le m\le784\) のすべての素数冪について核の重みの行と対数の行がそろうことを保証する。\lean|QuarterUpperWeightRow.sound| で核の有理上界を実数の重みへ移し、対数の有理上界を掛けて足す。\lean|quarter_rows56_sum| がその和を \(2415/1000\) 以下と認証し、\hyperlink{proof:quarter-fixed56}{切断値56の比較}で使う \(F\) を与える。
+
+主核の反射点での値を
+\[
+M(X)=\frac{a^5}{120}e^{-a(21/8)}X^{-a}(21/8+\log X)^5
+\]
+とおく。全通過を仮定すると、\lean|quarterUniformBudget| が与える上界
+\[
+2UM(X)+\frac{39}{1000}a^2+H+\frac38 U
++\frac{65}{100}a^5-4P+F
+\]
+は、証人が存在しない場合の比較から \(4S\) より大きくなければならない。一方、\lean|quarter_uniform_budget56| は \(\log56\le4.0254\)、\(56^{-a}\le0.012941\)、\(e^{-a(21/8)}\le0.0588\) を代入し、\(4S\) から代入後の上界を引いた差が \(1/1000\) より大きいことを有理数で確認できる。従って \(56\) 以下に棄却素数底が存在し、\hyperlink{proof:quarter-low76}{低域の接続}で必要な \(L^2/4\) の上界が得られる。
+
+\paragraph{切断値58と59の比較}\hypertarget{proof:quarter-fixed58-59}{}
+\hyperlink{proof:quarter-fixed56}{切断値56と同じ比較式}に、次の有理数を渡す。下端 \(l\) で \(X\le l^2/4\) を示せば、\(l\le L\le U\) の全域で切断条件を満たす。
+\[
+\begin{array}{r|rr|rrrr}
+ X&l&U&S&P&F&H\\\hline
+ 58&15.3232&15.4413&1.7818&1.7645&2.465&1.047\\
+ 59&15.4413&15.9963&1.8359&1.7934&2.4891&1.036
+\end{array}
+\]
+表の \(S,P,F\) には\hyperlink{proof:quarter-fixed56-finite-sums}{切断値56と共通の有限和の認証}を使う。下界では各切断値以下の認証済みの項を足し、残る項の非負性を使う。上界では核の支持が \(Xe^{21/8}\le14X\) に収まるので、\lean|quarter_rows58_cover| と \lean|quarter_rows59_cover| が、それぞれ \(812\)、\(826\) 以下の全素数冪を覆うことを確認する。\lean|quarter_rows58_sum| と \lean|quarter_rows59_sum| は各項の有理上界の和を表の \(F\) 以下と示す。\lean|quarter_reflected58_of_moments| と \lean|quarter_reflected59_of_moments| は\hyperlink{proof:refined-reflected-moment-transfer}{反射モーメントの多項式}を評価する。尺度6、32項の対数認証で \(\log X\) の上界を順に \(4.0606,4.0777\) とし、負の冪 \(X^{-27/25}\) の上界には \(1245943/10^8,76447/6250000\) を使う。指数因子の上界 \(588/10000\) も代入すると表の \(H\) を得る。\lean|quarter_uniform_budget58| と \lean|quarter_uniform_budget59| は同じ端点を比較式に代入して \(4S\) 以下と確認する。この二行が\hyperlink{proof:quarter-low76-dispatch}{低域の区間表}の第2・第3行を与える。
+
+\paragraph{切断値56における反射 Euler 和}\hypertarget{proof:quarter-fixed56-reflected}{}
+反射側では、次数 \(0\le j\le5\) ごとに次の和を評価する。
+\[
+ M_j=\sum_{m\ge1}\Lambda(m)m^{-79/50}(\log m)^j .
+\]
+\lean|quarter_moment_infinite_upper| は \hyperlink{proof:bridge663-reflected-moments}{後の反射側でも使う部分和法}と同様に、\(2701\) までの有限和、境界補正、尾部積分に分ける。ここで重みを \(f_j(t)=t^{-79/50}(\log t)^j\) とすると、境界補正は \(f_j(2701)(2701+2701^{3/4}-\psi(2701))\) である。\hyperlink{proof:refined-moment-finite-upper}{有限和と境界補正の上界}、\lean|quarter_moment_integral_bounds| を合わせる \lean|quarter_moment_bounds_of_integrals| から、\hyperlink{proof:quarter-moment-tail}{尾部積分の評価}を通じて六つの上界 \(C_j=1.244,2.856,10.382,54.699,381.081,3295.239\) を得る。
+
+\hypertarget{proof:quarter-moment-tail}{}
+尾部の上界には\hyperlink{proof:psi-rh-three-quarters}{RHの下での四分の三乗評価} \lean|quarter_psi_error_rpow| を使う。この評価で用いる差分の幅と定数は\hyperlink{proof:psi-three-quarter-width}{四分の三乗評価の計算}に示す。RH の下で \(t\ge625\) なら \(\psi(t)\le G(t)=t+t^{3/4}\) である。
+
+\hypertarget{proof:refined-tail-weight-monotone}{}\(\sigma=79/50\) とする。Mathlib の \lean|Real.hasDerivAt_rpow_const| と \lean|Real.hasDerivAt_log| で \(f_j(t)=t^{-\sigma}(\log t)^j\) を微分すると、
+\[
+ f_0'(t)=-\sigma t^{-\sigma-1},\qquad
+ f_j'(t)=t^{-\sigma-1}(\log t)^{j-1}(j-\sigma\log t)\quad(j\ge1)
+\]
+となる。\lean|quarter_log2701_lower| は\hyperlink{proof:rational-log-certificate}{尺度12・32項の認証}で \(4\le\log2701\le8\) を確認し、その下端を使う。従って \(t\ge2701\)、\(j\le5\) なら、\lean|Real.log_le_log| から \(j\le5\le4\sigma\le\sigma\log t\) となる。\lean|mangoldt_moment_deriv_nonpos| はこの条件を使って \(f_j'(t)\le0\) を得る。
+
+Mathlib の \lean|sum_mul_eq_sub_sub_integral_mul| を用いる \lean|mangoldt_moment_finite_abel| は、\(a=2701\le b\) で
+\[
+ \sum_{a<m\le b}\Lambda(m)f_j(m)
+ = f_j(b)\psi(b)-f_j(a)\psi(a)-\int_a^b f_j'(t)\psi(t)\,dt
+\]
+を与える。\(f_j(b)\ge0\) と\hyperlink{proof:refined-tail-weight-monotone}{重みの導関数の符号} \(-f_j'(t)\ge0\) から、上端と積分では \(\psi\) を \(G\) で置き換えられる。下端には負の係数が掛かるため、\(-f_j(a)\psi(a)\) を保持する。\lean|mangoldt_moment_tail_upper_integral| は Mathlib の \lean|intervalIntegral.integral_deriv_mul_eq_sub| で
+\[
+ f_j(b)G(b)-\int_a^b f_j'(t)G(t)\,dt
+ = f_j(a)G(a)+\int_a^b f_j(t)G'(t)\,dt
+\]
+と整理する。従って \lean|quarter_moment_tail_envelope| の上界は、\hyperlink{proof:refined-moment-finite-upper}{境界補正} \(f_j(a)(G(a)-\psi(a))\) と積分の和になる。
+
+Mathlib の \lean|Real.hasDerivAt_rpow_const| で \(G'(t)=1+(3/4)t^{-1/4}\) を得る。無限和への移行には、まず \lean|quarter_mangoldt_moment_summable| を使う。Mathlib の \lean|ArithmeticFunction.vonMangoldt_le_log| により、正の整数 \(m\) で被加数は \((\log m)^{j+1}m^{-79/50}\) 以下である。\lean|refined_log_power_summable| は、定数列1の Dirichlet 級数の絶対収束横座標が1以下であり、\lean|LSeries.abscissaOfAbsConv_logPowMul| により対数冪を掛けても横座標が変わらないことを使う。従って \(79/50>1\) で \lean|LSeriesSummable_of_abscissaOfAbsConv_lt_re| を適用できる。
+
+\lean|quarter_moment_tail_tendsto| は、Mathlib の \lean|HasSum.tendsto_sum_nat| で有限部分和を無限和へ送り、固定の \(2701\) 以下の和を引く。右辺の積分は被積分関数が非負なので、\lean|MeasureTheory.setIntegral_mono_set| により整数上端 \(N\) によらず \(2701\) から無限大までの積分で抑えられる。\lean|quarter_moment_infinite_upper| は \lean|le_of_tendsto| でこの一様上界を無限和へ移す。
+
+\(B=2701\)、\(T_{\lambda,j}\) を \hyperref[proof:log-power-tail-integral]{\lean|Analysis.logPowerTailPoly|} の減衰率 \(\lambda\)、次数 \(j\) での値とすると、\lean|quarter_moment_integral_eq| の尾部積分は
+\[
+ B^{-29/50}T_{29/50,j}(\log B)+
+ \frac34 B^{-83/100}T_{83/100,j}(\log B)
+\]
+である。二つの減衰率は \(t=e^s\) と置くと得られる。\lean|quarter_moment_integral_bounds| はこの閉形式に次の有理上界を代入する。
+\[
+ \log B\le7.901377353793,\quad
+ B^{-29/50}\le \frac{10226234353202}{10^{15}},\quad
+ B^{-83/100}\le \frac{1418517164050}{10^{15}}.
+\]
+対数には \lean|Analysis.preciseLogCheck_sound| を尺度12、64項で使う。これは\hyperlink{proof:rational-log-certificate}{共通の Taylor 評価}の \(\log2\) の上下端を \(693147180559945/10^{15}\)、\(693147180559946/10^{15}\) に替えたものである。\lean|Analysis.log_two_precise_bounds| は \(\log(1/2)\) を尺度0、64項で囲い、Mathlib の \lean|Real.log_inv| で符号を反転してこの区間を得る。二つの負の冪には\hyperlink{proof:rational-power-certificate}{整数冪による端点認証}を使う。
+
+\(T_{\lambda,j}\) は非負係数の多項式なので、これらの上端を代入して得た有理数を、次数0から5の順に
+\[
+ (18914,\ 181384,\ 1794125,\ 18441302,\ 198774483,\ 2270274502)/10^6
+\]
+で抑える。\lean|quarter_moment_cap_arithmetic| は、この積分上界に\hyperlink{proof:refined-moment-finite-upper}{有限和と境界補正の上界}を足して \(C_j\) 以下になることを確認する。
+
+\paragraph{反射モーメントを核の上界へ移す}\hypertarget{proof:refined-reflected-moment-transfer}{}
+尺度 \(X\ge1\) に対し \(z=21/8+\log X\) とする。\lean|refined_dual_weight_explicit| の反射重みに含まれる因子は、\(m\ge1\) で
+\[
+ m^{-1/2}((mX)^{-1})^{27/25}=X^{-27/25}m^{-79/50}
+\]
+となる。\lean|quarter_scaled_mangoldt| は実数冪の積と逆数の法則でこれを整理する。残る \((z+\log m)^5\) を二項展開し、\lean|quarter_reflected_mangoldt| は各モーメントの可和性から有限の次数和と無限の \(m\) の和を交換する。各係数は非負なので、\hyperlink{proof:quarter-moment-tail}{認証済みの上界 \(C_j\)} を代入して反射 Euler 和を
+\[
+ \frac{(27/25)^5}{120}e^{-(27/25)(21/8)}X^{-27/25}
+ \sum_{j=0}^{5}\binom{5}{j}z^{5-j}C_j
+\]
+以下とできる。
+
+\(X=56\) では \lean|quarter_reflected56_of_moments| が尺度6、32項の\hyperlink{proof:rational-log-certificate}{対数認証}で \(\log56\le4.0254\) を得る。\hyperlink{proof:rational-power-certificate}{有理冪の認証}で \(56^{-27/25}\le12941/10^6\) を得て、指数因子には有理 Taylor 下界から得る \(e^{-567/200}\le588/10000\) を使う。これらを上式へ代入すると有理数の比較で \(1.07\) 以下となり、\hyperlink{proof:quarter-fixed56}{切断値56の比較}に渡せる。
+
+\paragraph{反射モーメントの有限和と境界補正の上界}\hypertarget{proof:refined-moment-finite-upper}{}
+\hyperlink{proof:center-prime-power-rows}{素数冪の認証済み一覧}で \(m=p^e\le2701\) の行を取り、\(\log p\le h_m\) と \(m^{-79/50}\le v_m\) を使う。後者は \hyperlink{proof:rational-power-certificate}{有理冪の認証}で \(1\le v_m^{50}m^{79}\) を検査する。\lean|quarter_moment_prefix2701_upper| は各行の上界 \(h_m(eh_m)^k v_m\) を合計する。\lean|quarter_moment_prefix_cap| が使う次数 \(0,\ldots,5\) の上界は、分母 \(10^6\) にそろえると
+\[
+ (1223136,\ 2663413,\ 8499304,\ 35560865,\ 176805657,\ 981503921)
+\]
+である。同じ有限和の下界には、\hyperlink{proof:kernel570-reflected-finite-moments}{各行の下端を用いる認証}を使う。
+
+\(B=2701\) とする。\lean|quarter_moment_boundary_upper| は、\(\log B\le7.901378\) を尺度12・32項で、\(B^{-79/50}\le3786092/10^{12}\) を整数冪で認証する。また Mathlib の \lean|Real.sqrt_le_iff| を二度使い、\(B^{3/4}=\sqrt B\sqrt{\sqrt B}\le51.9711459\cdot7.2091017\) とする。\hyperlink{proof:psi2701-certified-prefix}{切断値での \(\psi\) の下界}と合わせ、境界補正を
+\[
+ \frac{3786092}{10^{12}}(7.901378)^k
+ \bigl(2701+51.9711459\cdot7.2091017-2702.944613\bigr)
+\]
+以下とする。括弧内は非負なので、重みも有理上界へ置き換えられる。この補正と有限和の上界を\hyperlink{proof:quarter-moment-tail}{尾部積分の上界}と足す。
+
+\paragraph{Euler尾部の中心化と境界項}\hypertarget{proof:quarter-euler-centered-tail}{}
+重みを \(W(t)=\mathrm{refinedEulerRealWeight}(t)\)、傾きを \(P(t)=tW'(t)\)、変動を \(V(t)=P'(t)\) とする。対数重み付き和 \(J(t)=\sum_{m\le t}\Lambda(m)\log(t/m)\) は\hyperlink{proof:psi-log-difference}{Chebyshev関数の差分評価}でも使った。\(a\ge3\) で、\lean|refined_euler_centered_tail| は
+\[
+ E-E_{\le a}
+ =W(a)(a-\psi(a))+P(a)(J(a)-a)
+  +\int_a^\infty W(t)\,dt
+  +\int_a^\infty (J(t)-t)V(t)\,dt
+\]
+を与える。Leanでは \lean|refined_euler_infinite_tail| で元の尾部を部分和公式に直し、\lean|refined_linear_variation_infinite| で \(J(t)\) の主項 \(t\) の寄与を分ける。
+
+\lean|refined_euler_centered_lower| は RH の下で\hyperlink{proof:psi-weighted-sharp-error}{対数重み付きMangoldt和の評価}の下界 \(J(t)-t\ge-(231/5000)\sqrt t-(1839/1000)\log t-2\) を使う。\lean|refined_variation_nonneg| により \(V(t)\ge0\) なので、Mathlib の \lean|MeasureTheory.integral_mono_ae| で下界を積分へ移せる。\lean|refined_variation_integral_eq| と \lean|refined_log_variation_integral_eq| では、原始関数 \(P(t)\) と \(\log(t)P(t)-W(t)\) が無限遠で0に収束することを使う。従って二つの積分 \(\int_a^\infty V(t)\,dt\) と \(\int_a^\infty \log(t)V(t)\,dt\) はそれぞれ \(-P(a)\) と \(W(a)-\log(a)P(a)\) になる。これらが\hyperlink{proof:quarter-euler-total-sharp}{切断点1000での境界補正}に入る。
+
+\paragraph{Euler全和の下界}\hypertarget{proof:quarter-euler-total-sharp}{}
+\(E=\sum_{m\ge1}\Lambda(m)\,\mathrm{refinedSixEulerWeight}(m)\) を \(m=1000\) で切る。\lean|quarter_euler_lower_1000_tails| では、有限和から \((178404/100000)(27/25)^5\)、主積分から \(4758776/10^7\) を得る。RHの下で平方根型誤差に掛かる積分は \lean|quarter_euler_sqrt_tail_upper| で \(12414/10^6\) 以下であり、係数 \(231/5000\) を掛けて差し引く。主積分と誤差積分の有理評価では、\hyperlink{proof:quarter-moment-tail}{対数冪の尾部積分}と同様の閉形式に、\(\log1000\) と \(1000\) の負の冪の上下界を入れる。
+
+\hyperlink{proof:quarter-euler-centered-tail}{部分和公式から得た境界項}では、\(\psi(1000)\) と対数重み付きMangoldt和を別々に抑える。重みは非負、傾きは非正なので、前者から得る \(1000-\psi(1000)\) には下界 \(33/10\) を、後者の \(1000\) からの偏差には上界 \(-13637/1000\) を用いる。すると \lean|quarter_euler_boundary_lower| が境界項全体を \(567/10^8\) 以上とする。従って
+\[
+ E >
+ \frac{178404}{100000}\left(\frac{27}{25}\right)^5
+ +\frac{4758776}{10^7}
+ -\frac{231}{5000}\frac{12414}{10^6}
+ +\frac{567}{10^8}
+ >
+ \frac{843}{400}\left(\frac{27}{25}\right)^5 .
+\]
+この下界 \lean|quarter_euler_total_lower_sharp| を\hyperlink{proof:quarter-sharp-mass}{尺度1の零点質量の評価}に用いる。
+
+\paragraph{尺度1の零点和と定数 \(3117/400\)}\hypertarget{proof:quarter-sharp-mass}{}
+\(w(m)=\Lambda(m)\,\mathrm{refinedSixEulerWeight}(m)\) とし、全和を \(E\)、\(1\le m\le\lfloor X\rfloor\) の和を \(E_{\le X}\) と書く。三指標の零点質量の和を \(Z\)、導手の対数和を \(D\) とする。全通過から三指標の値が \(X\) 以下の素数で1になると、\lean|refined_three_mass_of_prime_one| は素数冪にも値1を移し、尺度1の比較
+\[
+  8 Z \le \frac32 D+\sum_{\chi}\mathrm{sixGamma}(\chi)
+               +8E-32E_{\le X}
+\]
+を与える。ここで \lean|Nat.floor_le| により、有限和の各整数が実数の切断値 \(X\) 以下であることを確認する。
+
+\lean|quarter_uniform_mass_sharp| は \(8E-32E_{\le X}=-24E+32(E-E_{\le X})\) と分ける。各偶指標について \lean|refined_gamma_even_precise| が \(\mathrm{sixGamma}(\chi)<-(98/25)(27/25)^5\) を与え、RHの下で \lean|quarter_euler_total_lower_sharp| が \(E>(843/400)(27/25)^5\) を与える。後者は\hyperlink{proof:quarter-euler-total-sharp}{有限和、尾部積分、境界補正を用いた下界}である。8で割った定数の控除は
+\[
+  \frac38\cdot\frac{98}{25}+3\cdot\frac{843}{400}
+   =\frac{3117}{400}
+\]
+となる。残る \(4(E-E_{\le X})\) は \lean|quarter_euler_tail_clean_upper| で抑え、\lean|quarter_euler_clean_closed_eq| で\hyperlink{proof:quarter-psi08-euler-convex}{閉形式}に直す。この結果を\hyperlink{proof:quarter-closed-gamma-comparison}{振動する零点和の評価}に渡す。
+
+\paragraph{閉じたEuler尾部と偶指標のGamma項}\hypertarget{proof:quarter-closed-gamma-comparison}{}
+三つの原始偶指標の導手を \(d_1,d_2,d_3\) とし、\(D=\sum_i\log d_i\) とおく。\lean|quarter_uniform_phase_closed| は GRH の下で、各指標の振動する零点和のノルムを \lean|refined_oscillating_zero_le_mass| により絶対値付き零点和で抑える。負の実部がこのノルム以下であることは Mathlib の \lean|Complex.abs_re_le_norm| から従う。\hyperlink{proof:quarter-sharp-mass}{尺度1の零点和の評価} \lean|quarter_uniform_mass_tail_closed| に三指標の値が \(X\) 以下の素数で1になる条件を渡すと、負の実部の和の厳密上界は
+\[
+  \frac3{16}D-\frac{3117}{400}\left(\frac{27}{25}\right)^5
+    +4\,\mathrm{quarterEulerClosedTailCap}(X)
+\]
+となる。最後の項には\hyperlink{proof:quarter-psi08-euler-convex}{閉形式のEuler尾部上界}を用いる。
+
+\lean|quarter_uniform_dual_prefix_closed| は \lean|quarter_uniform_cutoff_closed| でこの零点評価を算術和に移し、\lean|refined_contour_prefix| で輪郭の残差を非Euler項と反射Euler和に分ける。選んだ \(m\le X\) で \(\Lambda(m)\ne0\) なら、\(m\) は \(X\) 以下の素数の冪である。\lean|character_eq_one_of_ambient_mangoldt| は完全乗法性で三指標の値1をその冪まで移すので、回収集合の各項から反射重みの4倍を差し引ける。逆指標にも \lean|refined_inv_char_re| で同じ実部の評価が成り立つ。
+
+\lean|quarter_uniform_gamma_prefix_closed| は \lean|refined_three_nonEuler_even| と \lean|refined_conductor_sum| で非Euler項を導手項と三つの共通Gamma項に分ける。共通Gamma項を \(G(X)\)、第一極の補正を \(C(\log X+21/8)\) と書くと、\lean|quarter_gamma_central_first_pole| は \(G(X)+C(\log X+21/8)\le(13/1000)(27/25)^2\) を与える。三項分を足して係数 \(39/1000\) を得る。
+
+\paragraph{対数533まで}\hypertarget{proof:quarter-533}{}
+\lean|uniform_witness_through533| は \hyperlink{proof:quarter-low76}{\(L\le76\) の範囲}を \lean|quarter_uniform_low76| に渡す。\(76\le L\le533\) では \(r\ge38\) なので \(1423\le r^2\le10^6\) となり、第~\ref{sec:chebyshev}節の無条件評価から \(\psi(r^2)-r^2\ge-(4/5)r\) を得る。ここでは \(\sqrt{r^2}=r\) を使う。この片側評価を \lean|quarter_combined_of_psi| に渡して中心化した主指標側の下界を作る。一方、反射側は \lean|quarter_reflected_of_moments| によりモーメントから評価し、第一 Gamma 補正の非負性を使う。\hyperlink{proof:quarter-psi08-gap}{比較差の正値性} \lean|quarter_psi08_gap_positive|を合わせ、\lean|quarter_uniform_bounds_any| から空の回収集合でも棄却素数底が得られる。
+
+\paragraph{対数76から533までの比較差の正値性}\hypertarget{proof:quarter-psi08-gap}{}
+\lean|quarterPsi08Gap| を \(G(r)\) と書く。これは、中心化した主指標側の下界から、導手、零点、反射 Euler 和などの上界を差し引いた比較差である。\hyperlink{proof:quarter-psi08-left-bounds}{左側の端点評価} \lean|quarter_psi08_gap_box| は \(37\le r\le42\) で、対数を右端、負の冪を左端で抑え、区間全体で \(G(r)>2\) と示す。従って必要な \(38\le r\le42\) が覆われる。
+
+残る \(42\le r\le533/2\) では、\lean|quarter_psi08_gap_concave| による凹性を使う。例えば \(z=21/8+2\log r\) とすると、\(r^{-p}z^j\) の二階導関数は \(j\ge2\) のとき
+\[
+ r^{-p-2}z^{j-2}
+ \left(p(p+1)z^2-2j(2p+1)z+4j(j-1)\right)
+\]
+である。\lean|quarter_psi08_main_convex| は対数の下界とこの種の曲率評価から各項の凸性を示す。\hyperlink{proof:quarter-fixed56-reflected}{六つのモーメントの上界}を係数に持つ多項式にも、各係数の非負性からこの評価を項別に適用できる。導手項の \((4r+5517/1000)r^{-54/25}z^5\) も、Mathlib の \lean|Real.rpow_add| によって指数 \(p=29/25,54/25\) の二つの項に分けられる。
+
+\hypertarget{proof:quarter-psi08-euler-convex}{}Euler 尾部の上界 \lean|quarterEulerClosedTailCap| は、次数 \(k=0,1,2\) の三つの対数モーメントを正係数 \(3/8,81/200,729/5000\) で足したものである。各モーメントの積分には、\hyperlink{proof:quarter-moment-tail}{反射側の尾部積分}と同じ減衰率 \(29/50,83/100\) が現れる。\(X=r^2\) を代入すると、積分と境界項は \(r^{-p}(2\log r)^j\) の非負線形結合に展開でき、\(p\) は \(29/25\) または \(83/50\)、\(0\le j\le2\) である。\lean|tail_poly_convex| は積分の多項式の漸化式を使ってこの凸性を次数ごとに移す。\lean|quarter_psi08_tail_convex| は \(r\ge42\) で \(2\log r\ge7\) として二階導関数の符号を確認し、\lean|quarter_psi08_euler_convex| が三つのモーメントを結合する。最後に \(1/r\) の凸性を合わせ、線形項と凸関数の負の和から \(G\) の凹性を得る。
+
+\lean|quarter_psi08_gap_left| と \lean|quarter_psi08_gap_right| は有理評価から \(G(42)>3.65\)、\(G(533/2)>1/2000\) を与える。凹関数は両端を結ぶ弦以上なので、この間の値も正である。従って \lean|quarter_psi08_gap_positive| は \(76\le L\le533\) の全域を、一つの区間評価と二つの端点評価で覆う。
+
+端点に代入する定数と負の冪の有理比較は、付録~\ref{app:quarter-early-endpoints}に示す。
+
+\paragraph{533から556}\hypertarget{proof:quarter-556}{}
+\(r=L/2\)、\(X=r^2\) とする。回収する平方の根は \(r<k\le e^{21/16}r\) にある。この範囲では \(X<k^2\le Xe^{21/8}\) なので、平方は切断値を超えても主核の支持内にある。\(\Lambda(k)\ne0\) なら \(k\) は素数冪であり、その素数底は \(k\le e^{21/16}r<X\) を満たす。全通過の仮定の下では完全乗法性により三指標が \(k^2\) でも1となり、\(\Lambda(k^2)=\Lambda(k)\) なので根の上の和で評価できる。\hyperlink{proof:quarter-square-moment}{根の上の部分和評価} \lean|squareRecovery_sum_lower| はこの加重和を \(21/1000\) より大きいと示し、\lean|square_principal_sum_lower| と \lean|square_pair_gap| で四倍の \(21/250\) を比較に加える。\lean|square_recovery_cell| に渡す追加の有限集合は空であり、この平方からの寄与は加重和の下界として既に入っている。
+
+平方の根に移した後の重みを \(f(t)=\mathrm{refinedWeight}(t^2/r^2)/r\) とする。
+この重みで部分和を取り、切断値より上の平方の寄与を主指標側の下界に加える。
+中心化誤差の評価と半径ごとの端点認証は付録~\ref{app:quarter-square-certificate}に示す。
+\lean|uniform_witness_533_to556| は \(L=540\) で分け、下側に
+\lean|quarter_uniform_532_540|、上側に \lean|quarter_uniform_540_556| を用いる。

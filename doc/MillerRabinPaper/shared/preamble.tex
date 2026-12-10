@@ -1,0 +1,59 @@
+\usepackage[margin=25mm,headheight=14pt,headsep=8mm]{geometry}
+% Preserve AMS math fonts when fontspec loads after the class.
+\PassOptionsToPackage{no-math}{fontspec}
+\input{\PaperFontFile}
+\setmainfont[SmallCapsFont=lmromancaps10-regular.otf]{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.85]{DejaVu Sans Mono}}{\setmonofont{Latin Modern Mono}}
+% amsart already loads amsmath and the AMS theorem machinery.
+\usepackage{amssymb}
+\numberwithin{equation}{section}
+\usepackage{graphicx,booktabs,longtable,array,calc,placeins}
+\usepackage{fvextra,etoolbox,enumitem,xcolor}
+\usepackage{minted}
+\newfontfamily{\leanmonofont}[BoldFont=FreeMonoBold.otf]{FreeMono.otf}
+\usemintedstyle{tango}
+\newcommand{\PaperInlineLeanFont}{%
+  \ifPaperJapanese\ltjsetparameter{jacharrange={-2,-3}}\fi\leanmonofont}
+\newmintinline[lean]{lean4}{formatcom=\PaperInlineLeanFont,breaklines,breakanywhere}
+\newminted[leancode]{lean4}{
+  fontsize=\footnotesize,breaklines,breakanywhere,formatcom=\leanmonofont}
+
+
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[unicode,bookmarksnumbered=true,colorlinks=true,linkcolor=black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{bookmark}
+\usepackage{needspace}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.16em}
+\setlength{\emergencystretch}{3em}
+\linespread{1.12}
+\setlist{topsep=0.3em,itemsep=0.2em,parsep=0em}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=3}
+\input{\PaperNamesFile}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\AtBeginEnvironment{longtable}{\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}}
+\setlength{\LTpre}{0.6em}
+\setlength{\LTpost}{0.8em}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\fvset{baselinestretch=1.05,frame=single,rulecolor=\color{black!18},framesep=5pt,xleftmargin=2pt,xrightmargin=2pt,breaksymbolleft={},breaksymbolright={}}
+% Lean's Greek letters and mathematical symbols use the monospaced Latin font.
+
+\pagestyle{headings}
+
+\newcommand{\PaperInput}[1]{\input{\PaperLanguageDir/#1.tex}}
+\input{shared/generated-results.tex}
+\input{shared/low-range-rows.tex}
+
+\newcommand{\PaperLeanSnippet}[1]{%
+  \begingroup
+  \ifPaperJapanese\ltjsetparameter{jacharrange={-2,-3}}\fi
+  \inputminted[fontsize=\footnotesize,breaklines,breakanywhere,formatcom=\leanmonofont]
+    {lean4}{shared/generated/#1.lean.txt}%
+  \endgroup
+}

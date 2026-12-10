@@ -1,0 +1,387 @@
+\subsubsection{Sixth-order pole kernel (pole at \texorpdfstring{\(-107/100\)}{−107/100}, shift \texorpdfstring{\(2687/1000\)}{2687/1000})}
+\label{proof:kernel644}
+
+The Lean definition is \lean|quarterKernel644|.
+\QuarterKernelOverview{107/100}{2687/1000}{632\le L\le644}{The same comparison includes the known initial range and recoverable prime powers beyond the cutoff.}
+
+For the normalization and nonnegative principal weight, use the
+common formulas in Section~\ref{proof:rational-pole-common}.
+The principal coefficient is the
+\hyperlink{proof:rational-pole-mass}{difference of cutoff and full integrals}.
+
+\paragraph{From 632 through 644}\hypertarget{proof:quarter-644}{}
+Section~\ref{proof:uniform-pair-characters} gives evenness
+and the \hyperlink{proof:uniform-pair-conductor}{primitive conductors}.
+The weighted sum in \lean|triangle_pair_mass_upper_644| applies
+the \hyperlink{proof:uniform-triangle-indicator}{equal-sign indicator identity}
+to a finite set, as for the triangular kernel in
+Section~\ref{proof:kernel-triangular-window}.
+The analytic comparison \lean|quarter_contradiction_of_gain_644|
+in \lean|uniform_witness_644| takes the sum of the three characters
+to be three on prime powers through 99000, using
+\(99000\le316^2\le X\) and complete multiplicativity.
+The comparison adds recovery from prime powers beyond the cutoff
+to this known initial range. The
+\hyperlink{proof:bridge663-characters}{three-character weighted inequality}
+in the final interval explains why that recovery is valid.
+
+\paragraph{Zero mass upper bound from equal-sign primes}
+\hypertarget{proof:kernel644-mass}{}
+Take \(316\le r\le322\), \(X=r^2\).
+As in Section~\ref{proof:kernel-triangular-window},
+\lean|triangle_pair_mass_upper_644| takes the finite set \(T\)
+of equal-sign primes \(X<\ell\le Xe^5\).
+All prime factors of the input exceed \(r^4\), so
+\lean|triangle_window_gcd_of_large| and the
+\hyperlink{proof:uniform-triangle-indicator}{indicator}
+give sum of real character values three on \(T\).
+The theorem \lean|triangle_common_prime_mass_322| bounds
+the triangular-kernel sum over \(T\) below by \(73r/50\).
+On primes, \(\Lambda(\ell)=\log\ell\) by
+\lean|ArithmeticFunction.vonMangoldt_apply_prime|.
+
+The proof \lean|quarter_wide_mass_upper_644| passes this set
+to \lean|quarter_even_extra_mass_644| to add its contribution
+to the known one through \(X\).
+The \hyperlink{proof:kernel644-euler-credit}{deduction certificate}
+\lean|quarter_wide_euler_credit_644| transfers the triangular
+weight to the Euler weight for pole \(-107/100\) and supplies
+a deduction of \(0.0113\), used in the
+\hyperlink{proof:kernel644-gain-comparison}{next comparison}.
+
+\paragraph{Certifying the triangular-kernel deduction \(0.0113\)}
+\hypertarget{proof:kernel644-euler-credit}{}
+Write \(v=2\log r\), \(x=\log\ell-v\), and
+\(P=\mathrm{quarterWidePoly644}\).
+The lemma \lean|quarter_wide_transfer_644| gives for
+\(0\le v\le231/20\), \(0\le x\le5\),
+\[
+0.0584\,P(v)\min(2x/5,2(5-x)/5)\le e^{-(107/100)x}P(v+x).
+\]
+It retains the polynomial increment by
+\lean|quarter_wide_poly_lower_644|, then estimates the two sides
+of the triangle with \lean|quarter_wide_ratio_left_644| and
+\lean|quarter_wide_ratio_right_644|.
+Summing this comparison and inserting the triangular-kernel
+lower bound \(73r/50\) gives four times the Euler sum at least
+\[
+4(0.0584)(73/50)P(2\log r)r^{-57/50}.
+\]
+Using the left endpoint for \(2\log r\ge11.5114\) and the
+right endpoint for \(r^{-57/50}\ge1383/10^6\), the proof
+\lean|quarter_wide_euler_credit_644| checks with rational
+logarithm and negative power bounds that the product is at least
+\(0.0113\). Deduct it from the
+\hyperlink{proof:kernel644-mass}{zero mass upper bound}.
+
+\paragraph{Inputs to the comparison for radii 316 through 322}
+\hypertarget{proof:kernel644-gain-comparison}{}
+Set \(r=L/2\) and \(X=r^2\).
+The theorem \lean|quarter_contradiction_of_gain_644| uses
+the following bound on the
+\hyperlink{proof:kernel644-mass}{three-character zero mass \(M\)}:
+\[
+M\le\frac34r-11.7421197+4\,\mathrm{positiveTail644}(X)-0.0113.
+\]
+Move the deduction to the left. Pass \(M+0.0113\) as the
+mass input of \lean|quarter_comparison_644|.
+For the forward side use \lean|quarter_three_forward_upper_644|,
+which applies the formula of Section~\ref{proof:completed-mellin-contour};
+for remaining terms use \lean|quarter_main_remainders_644|.
+
+On the arithmetic side, \lean|quarter_fixed_power_credit_644|
+applies the \hyperlink{proof:kernel570-arithmetic632}{prime-power recovery from passing primes}.
+When combining recovery with the principal boundary term, Lean
+splits the radius range at \(320,1287/4,1609/5\).
+The lower recoveries for the last three intervals are
+\(0.14274902,0.14524702,0.14326402\).
+Combining them with \lean|quarter_boundary_gain_644| gives
+arithmetic lower bounds \(0.783042,0.809968,0.823698,0.816491\)
+for \lean|quarter_comparison_644|.
+The forward, remainder, and prime-power bounds yield the
+contradiction for the \hyperlink{proof:quarter-644}{witness on 632 through 644}.
+
+\paragraph{Reflected upper bound retaining the initial range}
+\hypertarget{proof:kernel644-reflected}{}
+Let \(\tau(m)\) be the sum of real parts of the three characters
+and \(z=2687/1000+2\log r\).
+The lemma \lean|quarter_reflected_upper_644| writes reflection as
+\(-D(r)\sum_m\tau(m)\Lambda(m)w_z(m)\), with \(D(r)>0\)
+and \(w_z\) the weight \lean|quarterReflectedWeight|.
+In general \(\tau(m)\ge-1\), but \(\tau(m)=3\) on prime
+powers through 99000. The lemma \lean|signed_prefix_bound|
+retains this difference. It uses the initial lower sum
+through \(2701\) and deducts from the general upper bound on
+\(2701<m\le99000\). The
+\hyperlink{proof:kernel644-reflected-credit}{finite range lower bound}
+gives a normalized deduction at least \(0.0013281\).
+
+The lemmas \lean|reflected_weight_tail_644| and
+\lean|reflected_prefix_lower_644| estimate six logarithmic
+moments from expanding the fifth-degree weight.
+The lemma \lean|reflected_coeff_upper_644| combines these bounds
+with signs. By \hyperlink{proof:kernel644-reflected-monotone}{monotonicity},
+use the reflected envelope at the right endpoint \(u\).
+The upper bound in \lean|quarter_reflected_endpoint_644| is
+\(\mathrm{reflectedEnvelope644}(u)-0.0013281\).
+At \(u=320,1287/4,1609/5,322\), the envelope is at most
+\(-0.01361249,-0.013498,-0.0134948,-0.0134818\),
+respectively, for the
+\hyperlink{proof:kernel644-comparison-row}{four-interval comparison}.
+
+\paragraph{Deduction from the certified initial range}
+\hypertarget{proof:kernel644-reflected-credit}{}
+Write \(w_z=\mathrm{quarterReflectedWeight}(z,\cdot)\).
+The generic bound is \(-\tau(m)\le1\), while on prime powers
+in \(2701<m\le99000\) the value is \(-3\).
+Thus deduct \lean|quarterRecovery644|,
+\[
+4D(r)\sum_{2701<m\le99000}\Lambda(m)w_z(m).
+\]
+The proof \lean|recovery_sum_322| uses
+\lean|quarter_recovery_moments_644| to bound the sum at \(r=322\)
+from below using fifth-degree
+\hyperlink{proof:kernel570-euler-moments}{logarithmic moments}
+and boundary terms. Rational comparison gives at least \(117190\).
+
+The lemma \lean|quarter_recovery_of_sum_644| bounds the
+normalized weight below by its value at the right endpoint.
+The lemma \lean|quarter_recovery_lower_644| uses exponential
+lower bound \(5641106227/10^{11}\) and
+lower bound \(4297228373/10^{15}\) on \(322^{-107/50}\), giving
+\[
+4\frac{(107/100)^5}{120}\frac{5641106227}{10^{11}}
+ \frac{4297228373}{10^{15}}\cdot117190\ge0.0013281.
+\]
+This is the \hyperlink{proof:kernel644-reflected}{reflected deduction}
+over the entire radius range.
+
+\paragraph{Monotonicity of the reflected envelope}
+\hypertarget{proof:kernel644-reflected-monotone}{}
+Set \(z=2687/1000+2\log r\) and \(a=107/100\).
+The envelope \lean|reflectedEnvelope644| is a positively
+normalized sum over \(j=0,\ldots,5\) of
+\(r^{-2a}z^{5-j}\) times a binomial factor and the rational
+coefficient \lean|reflectedCoeff644|.
+For \(k=5-j\),
+\[
+\frac{d}{dr}(r^{-2a}z^k)=
+r^{-2a-1}z^k\left(-2a+\frac{2k}{z}\right).
+\]
+On \(316\le r\le322\), \(z>14\) and \(0\le k\le5\),
+so the parenthetical factor is negative.
+The lemma \lean|radius_factor_antitone| thus gives nonincrease,
+and \lean|reflected_coeff_neg_644| makes all six coefficients
+negative. Multiplication makes each term nondecreasing,
+as summed by \lean|reflected_envelope_mono_644| for the
+\hyperlink{proof:kernel644-reflected}{signed reflected upper bound}.
+
+\paragraph{Principal gap and signed boundary}
+\hypertarget{proof:kernel644-principal-rows}{}
+The adjusted principal gap \lean|quarterAdjustedGap644| adds
+\(3\log(2\pi)W_X(1)\) to \lean|quarterPrincipalGap644|.
+Here \(X=r^2\) and \(W_X\) is \lean|quarterWeight644|.
+The proof \lean|quarter_principal_weight_rows_644| bounds it
+below by \(0.71798235r\) plus the boundary term, less
+\(0.008049,0.004668,0.003481,0.003467\) in the four intervals.
+
+For the boundary, use \(\psi(X)-X\ge m\) from
+\lean|quarter_psi_signed_rows_644|.
+The lemma \lean|quarter_cutoff_weight_644| gives
+\(W_X(X)=w(1)/r\), and \lean|quarter_unit_weight_644| gives
+\(0\le w(1)\le0.09235072\).
+In the branch \(m+1.837\le0\), multiplying a negative lower
+bound requires the upper weight bound. With left endpoint
+\(a\le r\), \lean|boundary_lower| gives the adjusted
+boundary lower bound
+\[
+4\cdot0.09235072\,(m+1.837)/a-0.001308.
+\]
+Adding to the preceding bound, \lean|quarter_principal_lower_rows_644|
+gets \(0.71798235r-P\) with
+\(P=0.049387,0.027844,0.040189,0.027439\) in order.
+Insert these in the
+\hyperlink{proof:kernel644-comparison-row}{contradiction}.
+
+\paragraph{Derivative of the complementary Euler tail}
+\hypertarget{proof:kernel644-euler-tail-slope}{}
+The definition \lean|positiveTail644| sums the principal integral,
+the lower endpoint, and error integral bounds on the two sides
+of \(10^6\), as for the \hyperlink{proof:kernel570-positive-tail}{pole \(-51/50\)}.
+The signed definition \lean|signedTail644| retains
+\(- (\psi(X)-X)\mathrm{eulerDensity644}(X)\) at the lower endpoint.
+The mass bound uses the
+\hyperlink{proof:psi-local-four-fifths}{finite Chebyshev estimate}
+to bound it above by \((4/5)\sqrt X\,\mathrm{eulerDensity644}(X)\).
+
+The lemma \lean|euler644_tail_slope| expresses the principal
+integral and low error integral by logarithmic moments
+\(J_{d,k}(r^2)\) with \(d=57/100\) and \(107/100\).
+The lemma \lean|euler644_boundary_moments| also writes the
+boundary as a linear combination at \(d=107/100\).
+All coefficients are nonnegative. The high-range error is
+fixed at \(10^6\). From the
+\hyperlink{proof:kernel570-euler-moments}{moment formula},
+\[
+r\frac d{dr}J_{d,k}(r^2)=-2r^{-2d}(2\log r)^k
+\ge-2d\,J_{d,k}(r^2).
+\]
+The last inequality uses \(\log r\ge0\) and the nonnegative
+terms of the recurrence. The lemma \lean|section99_moment_slope|
+gives this bound and nonpositivity of the derivative.
+Because \(2d\le2.14\), summation gives the tail slope for
+the \hyperlink{proof:kernel644-euler-rows}{linear upper bound}.
+
+\paragraph{Linear upper bound on conductors and Euler tail}
+\hypertarget{proof:kernel644-euler-rows}{}
+Set \(H(r)=\mathrm{quarterConductor644}(r)+4\,\mathrm{positiveTail644}(r^2)\).
+The lemma \lean|quarter_conductor_profile_644| evaluates the
+inverse transform at \(r^{-2}\), multiplies by \(4r\), and
+writes conductors as a positive constant times \(r^{-57/50}z^5\),
+where \(z=2687/1000+2\log r\).
+The derivative in \lean|quarter_conductor_644_deriv| contains
+\(10-(57/50)z\), which is negative for \(r\ge316\).
+Combining \lean|quarter_conductor_644_slope| with
+\hyperlink{proof:kernel644-euler-tail-slope}{the tail slope}
+gives \(H'(r)\le0\) and \(rH'(r)\ge-2.14H(r)\).
+
+As with the \hyperlink{proof:kernel570-envelope600}{linear endpoint envelope},
+\lean|quarter_euler_row_644| uses the
+\hyperlink{proof:kernel644-euler-certificate}{endpoint bounds}
+\(M,U\) on \([a,b]\) to get
+\(H(r)\le U+(2.14M/a)(b-r)\).
+Here \(a\ge316\) and \(M\le2.463779\), whence
+\(2.14M/a<0.03138163\).
+The lemma \lean|quarter_euler_loss_644| gives
+\[
+0.03138163r+H(r)\le0.03138163b+U.
+\]
+The theorem \lean|quarter_euler_rows_644| applies this to each
+interval for the \hyperlink{proof:kernel644-comparison-row}{final comparison}.
+
+\paragraph{Endpoint certificates for the conductors and tail}
+\hypertarget{proof:kernel644-euler-certificate}{}
+At radius endpoint \(u\), put \(X=u^2\).
+The \hyperlink{proof:rational-log-certificate}{logarithm check}
+\lean|Analysis.rationalLogIntervalCheck_sound| bounds \(\log X\)
+above. The \hyperlink{proof:rational-power-certificate}{power check}
+\lean|rationalPowerIntervalCheck_sound| bounds \(X^{-57/100}\)
+and \(X^{-107/100}\) above.
+The numerators \(a,b,c\) in the table give bounds
+\(z=a/10^{10}\), \(m=b/10^{14}\), and \(e=c/10^{15}\), respectively.
+The logarithm uses scale \(j=17\), expansion through 22, and
+lower bound 11 in every row. The negative powers are certified
+by \(m^{100}X^{57}\ge1\) and \(e^{100}X^{107}\ge1\).\cite{R18}
+\[
+\begin{array}{r|rrr|r}
+u&a&b&c&U\\\hline
+316&115114844473&141369826767&4473728697&2.463779\\
+320&115366420117&139357075794&4354908620&2.448593\\
+1287/4&115475497131&138493326451&4304376892&2.442030\\
+1609/5&115478604893&138468795582&4302945793&2.441843\\
+322&115491031112&138370753618&4297228375&2.441096
+\end{array}
+\]
+
+Put \(P_{q,0}(z)=1/q\) and \(P_{q,k}(z)=(z^k+kP_{q,k-1}(z))/q\),
+the recurrence in \hyperref[proof:log-power-tail-integral]{\lean|Analysis.logPowerTailPoly|}.
+Take coefficient lists
+\[
+A=(3/8,321/800,11449/80000),\qquad
+B=(3/20,27499/100000,1797493/10000000).
+\]
+The lemmas \lean|conductor_at_square| and \lean|tail_box|
+use the \hyperlink{proof:kernel644-euler-tail-slope}{tail moment formulas}
+to obtain conductor and tail upper bounds
+\[
+\begin{aligned}
+C&=\frac{4(107/100)^5}{120}\frac{56411062281}{10^{12}}
+ m(2687/1000+z)^5,\\
+T&=m\sum_{k=0}^2 A_k P_{57/100,k}(z)
+ +\frac45 e\sum_{k=0}^2 A_k z^k
+ +e\sum_{k=0}^2 B_k P_{107/100,k}(z)+\frac{179}{10^6}.
+\end{aligned}
+\]
+The last addend is from \lean|euler_high_error_644|.
+Endpoint theorems such as \lean|quarter_euler_644_320|
+check \(C+4T\le U\) rationally in each row.
+This gives \(H(u)\le U\) for the
+\hyperlink{proof:kernel644-euler-rows}{four linear upper bounds}.
+
+\paragraph{Common contradiction on the four intervals}
+\hypertarget{proof:kernel644-comparison-row}{}
+Write \(A\) for the arithmetic lower contribution, \(F\)
+for the signed reflected term, and \(M'\) for the mass after
+moving the deduction to the left.
+Under passing, the input to \lean|quarter_comparison_644| is
+\[
+\mathrm{quarterAdjustedGap644}(r)+0.00063602r+A
+\le M'+\mathrm{quarterConductor644}(r)+F .
+\]
+The \hyperlink{proof:kernel644-principal-rows}{principal bound}
+\lean|quarter_principal_lower_rows_644| gives the strict lower
+bound \(0.71798235r-P\).
+For right endpoint \(u\), write the
+\hyperlink{proof:kernel644-euler-rows}{conductor and tail comparison}
+\lean|quarter_euler_rows_644| as \(0.03138163u+E\).
+It bounds conductors plus complementary tail plus
+\(0.03138163r\). The
+\hyperlink{proof:kernel644-reflected}{reflected endpoint estimate}
+gives \(F\le S-0.0013281\), with \(S\) the reflected upper
+bound at \(u\).
+
+Insert these estimates and the mass bound.
+Using \(0.75-0.71798235-0.00063602=0.03138163\),
+the lemma \lean|comparison_row| yields
+\[
+ A<0.03138163u+E+P-11.7421197+S-0.0013281.
+\]
+Let the right side be \(U\) and the corresponding
+\hyperlink{proof:kernel644-gain-comparison}{arithmetic lower bound}
+be \(A_0\). Rational substitution of \(E,P,S\) gives
+\[
+\begin{array}{c|r|r|r}
+u&E&U&A_0-U\\ \hline
+320&2.448593&0.7830413100&0.0000006900\\
+1287/4&2.442030&0.8099676525&0.0000003475\\
+1609/5&2.441843&0.8236979340&0.0000000660\\
+322&2.441096&0.8164902600&0.0000007400
+\end{array}
+\]
+Every row has \(U<A_0\), contradicting \(A<U\) and
+\(A_0\le A\). The tightest margin is at \(1609/5\).
+
+\paragraph{From the contradiction to a prime witness}
+\hypertarget{proof:kernel644-witness}{}
+Let \(n=pqt\) be a uniform Korselt triple, with \(p<q<t\),
+\(r=L/2\), and \(X=r^2\).
+The proof \lean|uniform_witness_of_gain_644| assumes all
+prime bases through \(X\) pass.
+The lemma \lean|uniform_wideWindow_lt_prime| gives \(r^4<p\),
+as required by the
+\hyperlink{proof:kernel644-mass}{triangular mass estimate}.
+The pair characters modulo \(pq,pt,qt\) come from
+Section~\ref{proof:uniform-pair-characters}. Their log conductors
+sum to \(2\log(pqt)=4r\). Under passing,
+\lean|pair_character_nat_eq_one| gives value one for each on
+primes through \(X\).
+
+The lemma \lean|pair_impossible_gain_644| uses
+\lean|character_eq_one_of_ambient_mangoldt| to transfer this
+value to prime powers through 99000. If \(\Lambda(m)\ne0\),
+then \(m=\ell^k\), and \(\ell\le m\le99000\le316^2\le X\)
+gives \(\chi(m)=\chi(\ell)^k=1\).
+The initial sum is therefore three. For general integers
+it lies in \([-1,3]\) by the
+\hyperlink{proof:uniform-triangle-indicator}{pair sign relation}
+and the character absolute bound one.
+
+For the three branches with \(320<r\),
+\lean|uniform_witness_644| uses
+\lean|fixed_power_gain_320_644|, \lean|fixed_power_gain_32175_644|,
+and \lean|fixed_power_gain_3218_644| to supply the
+\hyperlink{proof:kernel644-gain-comparison}{remaining prime-power bounds}.
+The branch \(r\le320\) needs no extra recovery hypothesis.
+The \hyperlink{proof:kernel644-comparison-row}{four-interval comparison}
+contradicts passing and gives a rejecting prime at most \(X\).
+Section~\ref{proof:main-10} uses it on \(632<L\le644\).

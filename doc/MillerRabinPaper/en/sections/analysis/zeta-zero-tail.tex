@@ -1,0 +1,120 @@
+The zero-count upper bound gives estimates for sums of inverse squares
+with multiplicities. We use the resulting bound for the
+\hyperlink{proof:zero-tail-100}{high zeros in the oscillating sum}.
+
+\subsubsection{Reciprocal sum for low zeros}\hypertarget{proof:ordinate-reciprocal-abel}{}
+Write \(N_{\pm}(t)\) for the number of nontrivial zeros with
+\(|\Im\rho|\le t\), counted with multiplicity. For \(a=2\pi e\)
+and \(T\ge a\), Abel summation gives
+\[
+\sum_{a<|\Im\rho|\le T}\frac1{|\Im\rho|}
+=\frac{N_{\pm}(T)}{T}-\frac{N_{\pm}(a)}{a}
+ +\int_a^T\frac{N_{\pm}(t)}{t^2}\,dt.
+\]
+Under RH, \(|\rho|\ge|\Im\rho|\), so these weights bound the low
+zeros in the explicit formula.
+
+Double the \hyperlink{proof:zero-count-budget}{count for positive ordinates}
+using conjugate pairs, with error at most \(2\log t\). The main term is
+\(M(t)=t(\log(t/(2\pi))-1)/\pi+7/4\). In
+\(M(T)/T+\int_a^T M(t)/t^2\,dt\), the logarithm from integrating
+\(-1/t\) cancels the logarithm at the upper endpoint, leaving
+\(\log^2(T/(2\pi))/(2\pi)\).
+The lemma \lean|reciprocal_sum_of_count_error| bounds the integrated
+count error and the finite part below \(a\). The theorem
+\lean|zeroReciprocal_of_positive_count| gives
+\[
+\sum_{0<|\Im\rho|\le T}\frac1{|\Im\rho|}
+\le\frac{\log^2(T/(2\pi))}{2\pi}+1.
+\]
+This bounds the
+\hyperlink{proof:psi-smoothing-zero-split}{low-zero contribution in the integrated explicit formula}.
+
+\subsubsection{Inverse-square sum beyond a height of at least 1000}
+\hypertarget{proof:ordinate-tail-coarse}{}
+Let \(a\ge1000\). The proof \lean|ordinateTail_of_coarse_count|
+doubles the \(\log t\) error from the
+\hyperlink{proof:zero-count-budget}{positive ordinate count}.
+Write \(M(t)=t(\log t-\log(2\pi)-1)/\pi+7/4\) for the two-sided
+main term. In the
+\hyperlink{proof:ordinate-tail-abel}{partial summation formula for inverse squares},
+use \(M(t)+2\log t\) at the upper endpoint and in the integral,
+and \(M(a)-2\log a\) at the lower endpoint.
+The lemma \lean|finite_tail_of_log_error| integrates the finite
+expression, and \lean|ordinateTail_of_log_error| takes the upper
+endpoint to infinity. This gives
+\[
+\sum_{|\Im\rho|>a}\frac1{|\Im\rho|^2}
+\le\frac{\log a-\log(2\pi)+1}{\pi a}+\frac{4\log a+1}{a^2},
+\]
+with multiplicities throughout.
+
+For \(a\ge1000\), \lean|zero_tail_of_preliminary| bounds the second
+term by \((\log(2\pi)-1)/(\pi a)\), so the sum is at most
+\(\log a/(\pi a)\). The
+\hyperlink{proof:psi-smoothing-zero-split}{integrated explicit formula}
+uses this with \(a=T\) at the splitting height.
+
+\subsubsection{From zero counts to the inverse-square sum}
+\hypertarget{proof:ordinate-tail-abel}{}
+The Lean proof \lean|finite_tail_log_retain_count| first writes the
+finite sum using Abel summation:
+\[
+\sum_{a<|\Im\rho|\le b}\frac1{|\Im\rho|^2}
+=\frac{N_{\pm}(b)}{b^2}-\frac{N_{\pm}(a)}{a^2}
++2\int_a^b\frac{N_{\pm}(t)}{t^3}\,dt.
+\]
+Here each zero is counted according to its multiplicity.
+Under RH the \hyperlink{proof:zero-count-budget}{zero-count error bound}
+\lean|zero_count_budget_of_RH| gives
+\[
+\left|N_{\pm}(t)-\left(\frac{t}{\pi}
+(\log t-\log(2\pi)-1)+\frac74\right)\right|
+\le\frac34\log t+\frac{16}{5}+\frac{2}{5t}\qquad(t\ge40).
+\]
+Use it at the upper endpoint and in the integral, retaining the
+actual count in the lower term \(-N_{\pm}(a)/a^2\).
+
+As \(b\to\infty\), the count bound \(O(b\log b)\) gives
+\(N_{\pm}(b)/b^2\to0\). Nonnegativity makes the increasing finite
+sums converge to the whole tail. For the terms proportional to \(t\)
+in the main term, use
+\[
+\int_a^\infty\frac{\log t}{t^2}\,dt=\frac{\log a+1}{a}.
+\]
+The resulting \(1/a\) cancels the term from \(-t/\pi\). For the
+logarithm in the error use
+\(\int_a^\infty t^{-3}\log t\,dt=(\log a+1/2)/(2a^2)\).
+Both follow from the degree-one case of
+Section~\ref{proof:log-power-tail-integral}. After integrating the
+remaining constant and \(1/t\) terms, \lean|ordinateTail_retain_count|
+gives the upper bound
+\[
+-\frac{N_{\pm}(a)}{a^2}
++\frac{2}{\pi a}(\log a-\log(2\pi))
++\frac{7/4+(3/4)(\log a+1/2)+16/5}{a^2}
++\frac{4}{15a^3}.
+\]
+For \(a=100\), insert \(N_{\pm}(100)=58\) from the
+\hyperlink{proof:zero-count-100}{zero-count proof}.
+This gives the inverse-square bound in the
+\hyperlink{proof:zero-tail-100}{oscillating tail estimate}.
+
+\paragraph{Rational bound at height 100}\hypertarget{proof:ordinate-tail-hundred}{}
+The theorem \lean|ordinateTail_hundred_le| substitutes
+\(N_{\pm}(100)=58\) and \(\log100\le463/100\) into the
+\hyperlink{proof:ordinate-tail-abel}{bound retaining the count}.
+The lower bound \(1837/1000\) from \lean|Analysis.log_two_mul_pi_gt|
+gives \(\log100-\log(2\pi)\le2793/1000\). Mathlib's
+\lean|Real.pi_gt_d4| gives \(2/\pi\le20000/31415\). Thus the tail is
+bounded by the rational comparison
+\[
+-\frac{58}{100^2}
++\frac{20000}{31415}\frac{2793}{1000\cdot100}
++\frac{7/4+(3/4)(463/100+1/2)+16/5}{100^2}
++\frac{4}{15\cdot100^3}\le\frac{13}{1000}.
+\]
+By nonnegativity, \lean|finite_ordinate_tail_le| applies the same
+bound to finite partial sums. This value enters the
+\hyperlink{proof:zero-tail-100}{oscillating tail} and
+\hyperlink{proof:gaussian-k186-xi-mass}{K186 zero mass}.

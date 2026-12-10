@@ -1,0 +1,267 @@
+\section{定理 D の補正関数と厳密証明書}\label{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}
+
+補正関数の式と有限アンカーは、主結果の非例外型で用いる局所評価にも参照する。有限アンカーは付録~\ref{proof:even-anchors}に示す。
+
+\subsection{補正関数の完全な式}\label{ux88dcux6b63ux95a2ux6570ux306eux5b8cux5168ux306aux5f0f}\label{proof:even-correction}
+
+第~\ref{proof:interval-local}節で定義した式を、証明書と対応させるため再掲する。\(z=\log y\) とし、
+
+\begin{equation}
+D_{\mathrm{loc}}(y,z)=(y-1)\bigl((y+1)^2+2yz\bigr),
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+N_{\mathrm{loc}}(y,z)={}&36620000(3y+1)(y-1)z^2\\
+&+(36620000y^3+73100099y^2-1528140y-177204180)z\\
+&-56749471y^3+10777809y^2+2824690y-94877470.
+\end{aligned}
+\end{equation}
+
+このとき公開の補正関数は、
+
+\begin{equation}
+\label{eq:local-correction-rational}
+h_{\mathrm{end}}(y)=\frac{N_{\mathrm{loc}}(y,\log y)}{18310000D_{\mathrm{loc}}(y,\log y)}
+\end{equation}
+
+である。\texttt{endpoint\allowbreak{}Correction\_\allowbreak{}eq} がこの同一性を与える。\cite{R16} \(y\ge8\)、\(z\ge0\) なら \(D_{\mathrm{loc}}(y,z)>0\) である。
+
+\subsection{導関数上界の正係数恒等式}\label{ux5c0eux95a2ux6570ux4e0aux754cux306eux6b63ux4fc2ux6570ux6052ux7b49ux5f0f}
+
+公開の \texttt{deriv\_\allowbreak{}full\allowbreak{}Endpoint\allowbreak{}Even\allowbreak{}Gap\allowbreak{}Correction} により、\(y\ge8\) で
+
+\begin{equation}
+\label{eq:local-correction-derivative}
+h_{\mathrm{end}}'(y)=\frac{U(y,\log y)}{yD_{\mathrm{loc}}(y,\log y)^2},
+\end{equation}
+
+\begin{equation}
+U(y,z)=\bigl(2y^5+4y(y-1)^2z\bigr)(y-z^2)
++Q_2(y)z^2+Q_1(y)z+Q_0(y),
+\end{equation}
+
+\begin{equation}
+Q_2(y)=12y^4-\frac{119089}{5000}y^3
++\frac{4339}{125}y^2-\frac{3339}{250}y,
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+Q_1(y)={}&\frac{38089}{10000}y^5+\frac{21411}{2500}y^4
++\frac{16393}{10000}y^3\\
+&+\frac{100491}{5000}y^2-\frac{3979}{500}y+4,
+\end{aligned}
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+Q_0(y)={}&\frac{85031}{10000}y^5+\frac{4231}{10000}y^4
++\frac{92153}{10000}y^3\\
+&+\frac{62713}{10000}y^2-\frac{2969}{500}y+\frac{4839}{500}.
+\end{aligned}
+\end{equation}
+
+ここで \(u=y-8\)、\(v=z-2\) と置くと、次の有理係数の多項式恒等式が成り立つ。
+
+\begin{equation}
+\label{eq:local-correction-positive-expansion}
+2500\bigl(yD_{\mathrm{loc}}(y,z)^2-4U(y,z)\bigr)
+=P_3(u)v^3+P_2(u)v^2+P_1(u)v+P_0(u),
+\end{equation}
+
+\begin{equation}
+P_3(u)=40000u^3+880000u^2+6440000u+15680000,
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+P_2(u)={}&30000u^5+1060000u^4+15208178u^3\\
+&+110729152u^2+408549816u+609599936,
+\end{aligned}
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+P_1(u)={}&10000u^6+561911u^5+12170796u^4+133778751u^3\\
+&+797109218u^2+2453254044u+3045402144,
+\end{aligned}
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+P_0(u)={}&2500u^7+145000u^6+3556291u^5+46986121u^4\\
+&+355274905u^3+1501109019u^2+3121413952u+2110300852.
+\end{aligned}
+\end{equation}
+
+\(y\ge8\)、\(z=\log y\) なら \(u\ge0\) であり、\(\log8=3\log2>2\) から \(v>0\) である。25個の係数はすべて正で、\(P_0\) の定数項も正なので、\eqref{eq:local-correction-positive-expansion} の右辺は正である。\(yD_{\mathrm{loc}}(y,\log y)^2>0\) により
+
+\begin{equation}
+4U(y,\log y)<yD_{\mathrm{loc}}(y,\log y)^2,
+\qquad h_{\mathrm{end}}'(y)<\frac14
+\end{equation}
+
+を得る。\eqref{eq:local-correction-derivative} は \eqref{eq:local-correction-rational} の通常の連鎖律による微分とも、有理式の恒等式として一致する。
+
+\subsection{\texorpdfstring{端点 \(88/5\) の有理数証明書}{端点 88/5 の有理数証明書}}\label{ux7aefux70b9-885-ux306eux6709ux7406ux6570ux8a3cux660eux66f8}
+
+公開の \texttt{local\allowbreak{}Correction\allowbreak{}Check} は、\(q\ge8\)、\(|1-q/2^j|<1\)、有理な対数下端点 \(\ell\ge0\)、目標下界 \(a\ge0\)、および
+
+\begin{equation}
+a\,18310000D_{\mathrm{loc}}(q,u_{\log})\le N_{\mathrm{loc}}(q,\ell)
+\end{equation}
+
+を確認する。\cite{R17} その健全性定理は、これらから \(a\le h_{\mathrm{end}}(q)\) を与える。
+
+今回は
+
+\begin{equation}
+q=\frac{88}{5},\quad
+a=\frac{44000001}{10000000},\quad
+j=4,\quad x=1-\frac{q}{2^j}=-\frac1{10}
+\end{equation}
+
+を選ぶ。対数の有限和と余項を
+
+\begin{equation}
+S_{16}(x)=\sum_{i=1}^{16}\frac{x^i}{i},
+\qquad
+R_{16}(x)=\frac{|x|^{17}}{1-|x|}
+\end{equation}
+
+とし、公開の有理な \(\log2\) の上下界を使うと、
+
+\begin{equation}
+\ell=4\frac{6931471803}{10^{10}}-S_{16}(x)-R_{16}(x)
+=\frac{459322687984852667719}{160160000000000000000},
+\end{equation}
+
+\begin{equation}
+u_{\log}=4\frac{6931471808}{10^{10}}-S_{16}(x)+R_{16}(x)
+=\frac{4133904194746554041503}{1441440000000000000000}.
+\end{equation}
+
+\texttt{rational\allowbreak{}Log\allowbreak{}Bounds\_\allowbreak{}sound} により \(\ell\le\log(88/5)\le u_{\log}\) である。\cite{R18} クロス積の差は正確に
+
+\begin{equation}
+\begin{aligned}
+&N_{\mathrm{loc}}(88/5,\ell)-a\,18310000D_{\mathrm{loc}}(88/5,u_{\log})\\
+&\qquad=
+\frac{68303688804257921704916813795178882159022282257}
+{32064032000000000000000000000000000000}>0.
+\end{aligned}
+\end{equation}
+
+ほかの符号条件も成立するため、
+
+\begin{equation}
+h_{\mathrm{end}}(88/5)\ge\frac{44000001}{10000000}
+=\frac{22}{5}+\frac1{10000000}
+\end{equation}
+
+を得る。
+
+\subsection{端点の有理計算を再現するコード}\label{ux7aefux70b9ux306eux6709ux7406ux8a08ux7b97ux3092ux518dux73feux3059ux308bux30b3ux30fcux30c9}
+
+以下は浮動小数点を使わず、公開チェッカーの16項計算を再現する。数値表の全域探索は行わない。コード中の \texttt{D} と \texttt{N} は、本文の \(D_{\mathrm{loc}}\) と \(N_{\mathrm{loc}}\) に対応する。
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+from fractions import Fraction as F
+
+q, a, j, terms = F(88, 5), F(44000001, 10000000), 4, 16
+x = 1 - q / 2**j
+series = sum((x**i / i for i in range(1, terms + 1)), F(0))
+remainder = abs(x)**(terms + 1) / (1 - abs(x))
+ell = j * F(6931471803, 10**10) - series - remainder
+upper = j * F(6931471808, 10**10) - series + remainder
+
+def D(y, z):
+    return (y - 1) * ((y + 1)**2 + 2 * y * z)
+
+def N(y, z):
+    return (
+        36620000 * (3*y + 1) * (y - 1) * z**2
+        + (36620000*y**3 + 73100099*y**2 - 1528140*y - 177204180)*z
+        - 56749471*y**3 + 10777809*y**2 + 2824690*y - 94877470
+    )
+
+margin = N(q, ell) - a * 18310000 * D(q, upper)
+assert q >= 8 and abs(x) < 1 and ell >= 0 and a >= 0
+assert ell == F(459322687984852667719, 160160000000000000000)
+assert upper == F(4133904194746554041503, 1441440000000000000000)
+assert margin == F(
+    68303688804257921704916813795178882159022282257,
+    32064032000000000000000000000000000000,
+)
+assert margin > 0
+assert a - F(22, 5) == F(1, 10000000)
+
+# Additional endpoints in the parameterized version of Theorem D.
+for alpha, limit in [(F(2, 5), F(221, 5)), (F(3, 8), F(30)), (F(9, 25), F(24))]:
+    q = alpha * limit
+    required = (F(1, 2) - alpha) * limit
+    a = required + F(1, 10**7)
+    x = 1 - q / 2**j
+    assert q >= 8 and abs(x) < 1
+    series = sum((x**i / i for i in range(1, terms + 1)), F(0))
+    remainder = abs(x)**(terms + 1) / (1 - abs(x))
+    ell = j * F(6931471803, 10**10) - series - remainder
+    upper = j * F(6931471808, 10**10) - series + remainder
+    assert ell >= 0
+    assert N(q, ell) > a * 18310000 * D(q, upper)
+print("All rational endpoint conditions hold.")
+\end{Verbatim}
+
+Lean で対応させる新しい有限チェックの命題は
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
+localCorrectionCheck (88 / 5) (44000001 / 10000000) 4 = true
+\end{Verbatim}
+
+である。この命題を既存チェッカーでカーネル認証し、\texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound} に渡す実装は本改訂では行っていない。
+
+\subsection{共通局所包絡線に用いる有限アンカー}\label{ux5171ux901aux5c40ux6240ux5305ux7d61ux7ddaux306bux7528ux3044ux308bux6709ux9650ux30a2ux30f3ux30abux30fc}\label{proof:even-anchors}
+
+第~\ref{proof:interval-local}節の \(\mathcal A\) は、次の20行の有理数対 \((b,d)\) の集合である。補助整数 \(j\) は対数評価の尺度を指定する。公開ソースでは各行について \(b\ge8\) と \(d+10^{-7}\le h_{\mathrm{end}}(b)\) を確認し、一般局所定理に必要な狭義不等式を得ている。\cite{R6,R17}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3600}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\(b\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(d\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(j\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(8\) & \(324969/100000\) & \(3\) \\
+\(12\) & \(193673/50000\) & \(4\) \\
+\(16\) & \(85669/20000\) & \(4\) \\
+\(24\) & \(241969/50000\) & \(5\) \\
+\(32\) & \(65379/12500\) & \(5\) \\
+\(48\) & \(579107/100000\) & \(6\) \\
+\(64\) & \(310121/50000\) & \(6\) \\
+\(96\) & \(680743/100000\) & \(7\) \\
+\(128\) & \(725627/100000\) & \(7\) \\
+\(160\) & \(76157/10000\) & \(8\) \\
+\(192\) & \(158329/20000\) & \(8\) \\
+\(208\) & \(402521/50000\) & \(8\) \\
+\(216\) & \(811399/100000\) & \(8\) \\
+\(220\) & \(814499/100000\) & \(8\) \\
+\(222\) & \(81603/10000\) & \(8\) \\
+\(224\) & \(204387/25000\) & \(8\) \\
+\(256\) & \(420161/50000\) & \(8\) \\
+\(320\) & \(879033/100000\) & \(9\) \\
+\(512\) & \(192591/20000\) & \(9\) \\
+\(1024\) & \(1091423/100000\) & \(10\) \\
+\end{longtable}
+
+この一覧は有限包絡線の定義に用いる集合であり、\(b\ge8\)、\(d<h_{\mathrm{end}}(b)\) を満たすすべての実数対を列挙したものではない。第~\ref{proof:main-6}節の連続的に選ぶ組には、一般局所定理を直接適用する。
+

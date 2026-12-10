@@ -1,0 +1,138 @@
+\section{序論}\label{ux5e8fux8ad6ux3068ux4e00ux822cux5316ux30eaux30fcux30deux30f3ux4e88ux60f3}
+
+Miller--Rabin（以下 MR）テストは、一つの整数を底として合同式を調べ、与えられた入力が合成数であることを証明し得る。本稿では、奇合成数を必ず棄却するために、素数を底としてどこまで調べれば十分かを研究する。冒頭で示した判定を分析するため、最小証人、累積最大値、合成数の分類を定義する。
+
+\subsection{対象・最小証人・累積最大値・型の基本定義}\label{ux5bfeux8c61ux6700ux5c0fux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux578bux306eux57faux672cux5b9aux7fa9}
+
+本稿の \(\log x\) と \(\ln x\) は、ともに正の実数 \(x\) の自然対数を表す。入力整数を \(n>1\) とし、その対数を \(L=\log n=\ln n\) と書く。まず、強 Miller--Rabin テストの通過条件は、素数・合成数のいずれにも適用できるよう、任意の奇数 \(n>1\) に対して定義する。\(n-1=2^s d\) を \(s\ge1\) が整数、\(d\) が正の奇数となるよう一意に分解し、整数底 \(a\) に対して
+
+\[
+\operatorname{Pass}(n,a)
+\iff
+\left(a^d\equiv1\pmod n\right)
+\ \text{または}\
+\left(\exists\,j\in\mathbb N,\ 0\le j<s,\ a^{2^jd}\equiv-1\pmod n\right)
+\]
+
+とする。通過しない底を MR 証人という。合成数がある指定された底を通過する場合、その底に対する強擬素数という。底と入力の互いに素を通過条件の前提に加えず、共通因子のために不合格となる底も証人に含める。
+
+\begin{basicdefinition}[最小素数底証人]
+
+\(n\) が奇合成数の場合に限って
+
+\[
+q_{\mathrm{MR}}(n)
+=\min\{p\in\mathbb N:\ p\text{ は素数},\
+\neg\operatorname{Pass}(n,p)\}
+\]
+
+と定義する。素数 \(n\) には、この記号を定義しない。奇合成数の真の素因子 \(p<n\) を取ると、底 \(p\) の正の冪は法 \(p\) で0となるため、通過条件の \(1\) または \(-1\) にはなれない。従って候補の集合は空でなく、自然数の整列性により最小値が存在する。定義に \(p<n\) を追加しても同じ最小値となり、素数底2も候補に含まれる。
+
+\end{basicdefinition}
+
+\begin{basicdefinition}[累積最大値]
+
+実数 \(N\ge0\) に対して
+
+\[
+Q_{\mathrm{MR}}(N)
+=\max\left(
+\{0\}\cup
+\{q_{\mathrm{MR}}(n):
+n\in\mathbb N,\ 9\le n\le N,\ n\text{ は奇合成数}\}
+\right)
+\]
+
+と定義する。奇合成数の最小値は9であり、上の集合は有限かつ0を含むので、最大値は常に存在する。特に \(0\le N<9\) なら \(Q_{\mathrm{MR}}(N)=0\) である。\(q_{\mathrm{MR}}(n)\) は一つの入力の最小証人、\(Q_{\mathrm{MR}}(N)\) は指定範囲内の最悪値を表す。\(q_{\mathrm{MR}}(n)\) は入力順に単調とは限らないが、\(N\) を増やすと最大値を取る集合が広がるので、\(Q_{\mathrm{MR}}(N)\) は単調非減少である。非単調な最小証人の具体例と、上界を累積値へ移す際の性質は第~\ref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}節で示す。この区別は公開文書の点ごとの上界と累積上界の区別に対応する。\cite{R12}
+
+\end{basicdefinition}
+
+\begin{basicdefinition}[素因子数と \(p\) 進付値]
+
+素数 \(p\) と正整数 \(m\) に対し、\(v_p(m)\) は \(p^e\mid m\) を満たす非負整数 \(e\) の最大値、すなわち素因数分解に現れる \(p\) の指数を表す。正整数 \(n\) の相異なる素因子数を \(\omega(n)\)、重複度込みの素因子数を \(\Omega(n)\) と書き、次の式で定義する。
+
+\[
+\omega(n)=\#\{p:\ p\text{ は素数},\ p\mid n\},
+\qquad
+\Omega(n)=\sum_{\substack{p\mid n\\p\text{ 素数}}}v_p(n)
+\]
+
+本稿の「\(k\) 素因子」は \(\Omega(n)=k\) を意味する。
+
+\end{basicdefinition}
+
+\begin{basicdefinition}[平方自由性]
+
+正整数 \(n\) は、どの素数 \(p\) に対しても \(p^2\nmid n\) であるとき平方自由という。この条件を \(\operatorname{Squarefree}(n)\) と書く。
+
+\end{basicdefinition}
+
+\begin{basicdefinition}[Korselt 条件と一様型]
+
+本稿で Korselt の整除条件というときは、
+
+\[
+\forall p\text{ 素数},\quad p\mid n\Longrightarrow p-1\mid n-1
+\]
+
+を指し、平方自由性とは別の条件として扱う。奇合成数が平方自由でこの整除条件を満たすことは、すべての \(n\) と互いに素な整数 \(a\) に対して \(a^{n-1}\equiv1\pmod n\) が成立することと同値である。後者を満たす合成数を Carmichael 数という。これは Korselt の判定条件である。\cite{O7}
+
+相異なる三つの奇素数 \(p_1,p_2,p_3\) を用いて
+
+\[
+n=p_1p_2p_3,\qquad
+p_i-1\mid n-1\ (i=1,2,3),\qquad
+v_2(p_1-1)=v_2(p_2-1)=v_2(p_3-1)
+\]
+
+と書ける整数を、一様 Korselt 三素数積と呼ぶ。この条件を \(\operatorname{UniformKorseltTriple}(n)\) と記し、文脈が明らかな場合には「一様型」と略す。\cite{R1} \textbf{非例外型}とは、一様型でない奇合成数全体、すなわち \(\neg\operatorname{UniformKorseltTriple}(n)\) を満たす奇合成数をいう。一方、\textbf{非一様 Korselt 三素数積}は、相異なる三素数の積で Korselt 条件を満たすが三つの2進付値が一致しないものを指す。非例外型には、このほか非 Korselt な三素数積、平方因子をもつ数、素因子数が3以外の数も含まれる。
+
+\end{basicdefinition}
+
+\Needspace{12\baselineskip}
+\paragraph{主な記号}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+記号 & 意味\\
+\midrule
+\(L=\log n\) & 入力 \(n\) の自然対数\\
+\(\Omega(n)\) & 重複度込みの素因子数\\
+\(v_p(m)\) & \(m\) の \(p\) 進付値\\
+\(q_{\mathrm{MR}}(n)\) & 奇合成数 \(n\) を棄却する最小の素数底\\
+\(Q_{\mathrm{MR}}(N)\) & \(N\) 以下の奇合成数に対する最小証人の累積最大値\\
+\(\psi(x),\theta(x)\) & 第~\ref{sec:chebyshev}節で定義する Chebyshev 関数\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{主結果と解析的な位置づけ}\label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}
+
+以下、一般化 Riemann 予想を GRH と略し、その具体的な仮定は第~\ref{sec:grh-assumption}節の Dirichlet \(L\) 関数の零点条件に固定する。
+
+Miller と Bach は GRH に基づく決定的素数判定と小さい証人を研究した。
+Lamzouri--Li--Soundararajan（以下 LLS）の部分群外の小素数に対する評価は、
+本稿で局所法を用いる際の解析的な出発点となる。\cite{B1,B2,B3}
+法と底の条件をそろえた定数比較は第~\ref{sec:mr-prior-work}節に示す。
+
+本稿ではまず、MR の通過底の像を小さい約数法の真部分群に含め、
+非例外型の証人を四分の一上界以下に取る。法 \(m\) の証人上界が \(C(\log m)^2\) なら、
+\(\log m\le\beta L\) のもとで元の入力に対する係数は \(C\beta^2\) になる。
+一様 Korselt 三素数積では単一素因子への射影が全射となるため、
+三つの対指標を使い、区間ごとの有理認証と高域の解析評価から全域上界を得る。\cite{R1,R2,R4}
+
+主定理と、そこから従う判定同値および累積上界は第~\ref{sec:mr-main-bounds}節に示す。
+形式化との対応では、解析入力、有限証明書、棄却証人から判定同値への移行を、
+それぞれ固定版の宣言と対応づける（第~\ref{sec:formalization}節）。
+低域の無条件上界に用いる最小強擬素数の閾値は第~\ref{sec:sequence-comparison}節、
+素因子数による一般係数と追加の区間評価は付録~\ref{app:additional-coefficients}に示す。\cite{O1,O2,O3,O4}
+
+本文の GRH は、全指標の開臨界帯内零点形 \(\mathcal S\) を指す。第~\ref{sec:grh}節では四つの定式化の同値性を示し、法1への特殊化によって RH を導く。外部の証明と本稿の判定定理で使う仮定の関係は第~\ref{sec:grh-external}節に示す。
+
+\subsection{解析入力と形式化の位置づけ}\label{ux89e3ux6790ux5165ux529bux3068ux5f62ux5f0fux5316ux306eux4f4dux7f6eux3065ux3051}
+
+内部の証人定理を適用する際は、\(\mathcal S\) から原始指標の非自明零点形 \(\mathcal G\) を導く。この向きの含意を、例えば\hyperlink{proof:quarter-criterion-composite}{対数679.082までの素数判定}で用いる。参照版と各結果に対応する Lean 宣言は第~\ref{sec:formalization}節に示す。\cite{G3,R2,R7}
+
+本稿では、公開ソースの定理、そこから導く紙上の系、および追加実装の状態を区別する。追加の区間評価に用いた紙上の証明と有理証明書の範囲は、対応する付録に記す。本稿の作成に際してソースの再ビルドと全推移的公理依存の監査は実施していない。RH を含む短い Lean 記述についても、使用する補題の定理文を固定 Mathlib 版と照合したが、その提示コード自体のビルドを確認済みとはしていない。\cite{G5,G6}
+
+LLS からの解析入力については、著者による旧版訂正と、訂正版 v3 の中間評価・核条件・適用範囲の点検を区別する。後述する MR の有限区間上界は、定理1.3の小指数の結論を用いず、原始偶指標の具体的な明示公式に基づく。この依存関係と修正を要する箇所は、LLS の解析評価を扱う節で詳述する。\cite{B3,L1,R7,R15}

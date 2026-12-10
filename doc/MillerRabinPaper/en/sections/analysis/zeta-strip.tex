@@ -1,0 +1,66 @@
+The zeta bound in the strip follows from the two boundary bounds and
+is used for the \hyperlink{proof:backlund-circle}{circle average of Backlund's auxiliary function}.
+
+\paragraph{Bounds on the two sides of the strip}
+\hypertarget{proof:backlund-strip-boundaries}{}
+Write \(f(s)=(s-1)\zeta(s)/(s+2)^2\). On \(\Re s=3/2\), the
+Dirichlet series gives \(|\zeta(s)|\le\zeta(3/2)<14/5\). Since
+\(|s-1|\le|s+2|\) and \(|s+2|\ge7/2\),
+\(|f(s)|\le(14/5)/(7/2)=4/5\). This proves \lean|norm_zeta_strip_right|.
+
+On \(\Re s=-1/2\), \lean|norm_zeta_left_reflection| uses the zeta
+functional equation and the gamma factor to obtain
+\[
+|\zeta(s)|=\frac{|s|}{2\pi}|\zeta(1-s)|.
+\]
+The point \(1-s\) lies on the right boundary, where
+\(|\zeta(1-s)|<14/5\). Since \((14/5)/(2\pi)\le4/5\), we have
+\(|\zeta(s)|\le(4/5)|s|\). Here \(|s-1|=|s+2|\) and
+\(|s|\le|s+2|\), so \lean|norm_zeta_strip_left| gives \(|f(s)|\le4/5\).
+Both boundary bounds enter the
+\hyperlink{proof:backlund-strip}{interpolation in the strip}.
+
+\paragraph{Zeta bound in the strip}\hypertarget{proof:backlund-strip}{}
+Let \(\zeta_1(s)\) be the holomorphic extension of \((s-1)\zeta(s)\)
+and set \(f(s)=\zeta_1(s)/(s+2)^2\). The numerator removes the pole
+at \(s=1\), while the denominator is nonzero on the closed strip
+\(-1/2\le\Re s\le3/2\). The Lean theorem \lean|norm_zeta_strip_aux|
+uses the boundary bound \(4/5\) and the polynomial-growth bound
+from the sawtooth remainder in Mathlib's
+\lean|PhragmenLindelof.vertical_strip|. Thus \(|f(s)|\le4/5\) throughout
+the strip, and for \(s\ne1\),
+\[
+|\zeta(s)|\le\frac45\frac{|s+2|^2}{|s-1|}.
+\]
+Since \(|s+2|^2-|s-1|^2=6\Re s+3\le12\),
+\lean|norm_zeta_le_strip_exp| uses the elementary square-root and
+exponential bounds to obtain \(|s+2|/|s-1|\le\exp(6/d^2)\) when
+\(|s-1|\ge d>0\). At height \(T\ge17\) on the relevant circle take
+\(d=T-2\), use \(|s+2|\le T+3\), and observe
+\((4/5)(T+3)\le T\). This is \lean|norm_zeta_le_height| for the
+\hyperlink{proof:backlund-circle}{left semicircle}.
+
+\paragraph{Upper bound on the Jensen circle average}
+\hypertarget{proof:backlund-circle}{}
+Take center \(c=3/2\) and radius two. On the circle \(|\Im z|\le2\),
+so the imaginary parts of \(z\pm iT\) have absolute values in
+\([T-2,T+2]\). On the right semicircle \(\Re z\ge3/2\), the absolutely
+convergent Dirichlet series gives \(|\zeta(z\pm iT)|\le14/5\).
+On the left semicircle \(-1/2\le\Re z\le3/2\).
+The theorem \lean|norm_zeta_le_height| uses \(|z\pm iT-1|\ge T-2\)
+with the strip bound to obtain
+\(|\zeta(z\pm iT)|\le T\exp(6/(T-2)^2)\).
+
+Write \(H_N=\texttt{backlundAux}\,T\,N\) for the auxiliary function.
+The rotation has absolute value one, so raising the semicircle bounds
+to the \(N\)-th power bounds \(|H_N|\). In
+\lean|backlundAux_circleAverage_le|, pair \(z\) with \(2c-z\).
+One point is on each semicircle, so the logarithmic average is at most
+\[
+\frac{N}{2}\left(\log(14/5)+\log T+\frac{6}{(T-2)^2}\right).
+\]
+The rotation at the center gives \(|H_N(c)|=|\zeta(c+iT)|^N\).
+The Euler-product lower bound \lean|five_fourteenths_le_norm_zeta|
+gives \(|H_N(c)|\ge(5/14)^N\). Subtracting the logarithm at the
+center from the circle average gives the upper bound used in
+\hyperlink{proof:backlund-jensen}{Jensen's sum of zero weights}.

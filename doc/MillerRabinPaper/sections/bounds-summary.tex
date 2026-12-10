@@ -1,0 +1,56 @@
+\subsection{係数と適用範囲の一覧}\label{ux4fc2ux6570ux3068ux9069ux7528ux7bc4ux56f2ux306eux4e00ux89a7}
+
+\(L=\log n\) とする。公開定理、定理 D、定理 E を組み合わせた掲載表は次のとおりである。「全域」は \(\log n\ge8\) の追加条件も不要であることを表す。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2800}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2400}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+型
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(L\ge8\) の基本上界
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+係数 \(4/25\) を保証する範囲
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+係数 \(1/5\) 以下を保証する範囲
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\Omega=2\)：\(p^2,pq\) & \(L^2/4\) & この解析経路では未確定 & この解析経路では未確定 \\
+\(\Omega=3\)：\(p^3,p^2q\) & \(L^2/4\) & この解析経路では未確定 & この解析経路では未確定 \\
+\(\Omega=3\)：平方自由、非 Korselt & \(L^2/4\) & \(20\le L\le44\) & \(18\le L\le99\) \\
+\(\Omega=3\)：非一様 Korselt & \(L^2/4\) & \(20\le L\le44\) & \(18\le L\le99\) \\
+\(\Omega=3\)：一様 Korselt & \(L\le679.082\) では \(L^2/4\)、\(L>679.082\) では \(0.270061275890754L^2\) & この解析経路では未確定 & この解析経路では未確定 \\
+\(\Omega=4\)：全体 & \(L^2/4\) & \(20\le L\le44\) & \(18\le L\le99\) \\
+\(\Omega=4\)：平方自由、非 Korselt または付値非一様 & \((4/25)L^2\) & 全域 & 全域 \\
+\(\Omega\ge5\) & \(4L^2/\Omega^2\le(4/25)L^2\) & 全域 & 全域 \\
+\end{longtable}
+
+特に、非例外の平方自由三素数積と \(\Omega=4\) 全体に共通する、\(L\ge8\) で定義する表示用の係数関数として
+
+\begin{equation}
+\begin{gathered}
+q_{\mathrm{MR}}(n)\le c(L)L^2,\\[3pt]
+c(L)=
+\begin{cases}
+\dfrac4{25},&20\le L\le44,\\
+\dfrac15,&18\le L<20\ \text{または}\ 44<L\le99,\\
+\dfrac14,&8\le L<18\ \text{または}\ 99<L
+\end{cases}
+\end{gathered}
+\end{equation}
+
+を得る。\(18\le L\le99\) の定理 E 自体は厳密な不等号 \(q_{\mathrm{MR}}(n)<L^2/5\) を与える。四素因子のうち全域 \(4/25\) が使える部分族では、その強い上界を優先する。
+
+定理Dと同じ型には、式~\eqref{eq:four-twenty-fifths-witness}から係数 \(4/25\) を \(20\le L\le221/5\) まで適用できる。さらに \(64/3\le L\le30\) では係数 \(9/64\)、\(200/9\le L\le24\) では係数 \(81/625\) が使える。これらは端点を厳密な有理比較で確かめた紙上の系である。
+
+低域での既知の無条件有限結果は第~\ref{sec:sequence-comparison}節に別表で示す。特に \([20,44]\) の範囲は既存有限探索の保証範囲に含まれる。
+
+この表は最適な全区間の確定を意味しない。「未確定」の欄はその係数の評価が偽という意味でもない。また、\(20\le L\le44\) の \(4/25\) を、全奇合成数に対する一律の係数と読まない。一様 Korselt 三素数積など、別の評価が必要な型が残る。
+
+一様三素数積にも、定理 F の四分の一評価と定理 G の全域 \(9090/33659\) 評価を明示的に適用する。全型に対する Gaussian 補正形と係数 \(9090/33659\) の上界は系~\ref{thm:J}に示す。

@@ -1,0 +1,88 @@
+\section{判定定理の Lean 宣言と有限底集合の構成}\label{gaussian-ux88dcux6b63ux5f62ux306eux672aux8a3cux660eux306e-lean-ux76eeux6a19}\label{app:mr-comparator}
+
+現行の比較課題の解答から四つの判定定理の証明を抜粋する。各定理は開臨界帯内零点形の仮定を \lean|zeros_on_line_iff_grh| でライブラリの GRH に変換し、対応する判定定理を適用する。掲載順は現行ソースに従う。\cite{MRCurrent}
+
+\subsection{公開比較課題における定義}\hypertarget{proof:opening-lean-statements}{}
+出題と解答が共通に用いる GRH の仮定と強 Miller--Rabin テストの通過条件を示す。続く四つの定理では、素数底の条件を \lean|p.Prime|、入力の素数性を \lean|n.Prime| と書く。\cite{MRCurrent}
+
+\PaperLeanSnippet{DirichletLZerosOnLine}
+\PaperLeanSnippet{DirichletLZerosOnLine.riemann}
+\PaperLeanSnippet{IsStrongMillerRabinProbablePrime}
+
+\subsection{底9の対数による全域判定}\label{app:mr-log-nine}
+
+\PaperLeanSnippet{prime_millerRabin_log_nine_criterion}
+
+\subsection{Gaussian 補正形による全域判定（第~\ref{sec:gaussian-target}節）}\label{app:mr-gaussian}
+
+\PaperLeanSnippet{prime_millerRabin_027007_gaussian_criterion}
+
+\subsection{係数 0.270061275890754 による全域判定（系~\ref{thm:I}）}\label{app:mr-quadratic}
+
+\PaperLeanSnippet{prime_millerRabin_0270061275890754_criterion}
+
+\subsection{対数679.082までの四分の一判定}\label{app:mr-quarter-679082}
+
+\PaperLeanSnippet{prime_millerRabin_025_L679082_criterion}
+
+\Needspace{8\baselineskip}
+\begingroup\small
+
+\subsection{素数入力が各底を通過することの形式化}\label{app:mr-prime-proof}
+\hypertarget{proof:mr-prime-direction}{}Lean の \lean|criterion_027007_of_gaussian| は素数側で \lean|prime_pass_of_log_sq| を使う。この補題は上限を \lean|le_max_iff| で分ける。\(p\le2\) の枝では素数の下界から \(p=2\) として \lean|PrimeTest.strongMillerRabinBase2_of_prime_of_ne_two| を適用する。もう一方の枝では \(p\le L^2\) とし、\lean|no_prime_millerRabin_witness_le_log_sq_of_prime| を使う。この補題では\hyperlink{proof:mr-prime-support}{対数二乗の上界} \lean|log_sq_lt_of_odd_prime| により \(p<n\) となる。Mathlibの \lean|Nat.Prime.coprime_iff_not_dvd| から \(p\) と \(n\) の互いに素性を得て、\lean|PrimeTest.strongMillerRabinWithBase_of_prime| に渡す。
+
+\paragraph{素数方向を支える二つの補題}\hypertarget{proof:mr-prime-support}{}
+\lean|log_sq_lt_of_odd_prime| は \(n<9\) の奇素数 \(3,5,7\) について、それぞれ \(\log n<11/10,161/100,21/10\) を使い、二乗して \(n\) 未満と示す。\(n\ge9\) では \(e^2<9\) と Mathlib の \lean|Real.log_div_sqrt_antitoneOn| を使う。\(\log x/\sqrt x\) は \(x\ge e^2\) で非増加であり、左端では \(2/e<1\) だから \(\log n<\sqrt n\) となる。
+
+\lean|PrimeTest.strongMillerRabinWithBase_of_prime| は、互いに素な底 \(a\) が \(\mathbb Z/n\mathbb Z\) で非零であることを \lean|ZMod.natCast_eq_zero_iff| で確認する。Mathlib の \lean|ZMod.pow_card_sub_one_eq_one| で \(a^{n-1}=1\) を得て、\lean|Nat.divMaxPow_mul_pow_padicValNat| で \(n-1=2^sd\) に分解する。すると \((a^d)^{2^s}=1\) であり、\hyperlink{proof:mr-prime-repeated-squaring}{反復平方の補題} \lean|pow_two_adic_eq_one_or_neg_one| が \(a^d=1\) またはある \(j<s\) で \((a^d)^{2^j}=-1\) を与える。この結論を\hyperlink{proof:mr-prime-direction}{素数判定の素数方向}に用いる。
+
+\paragraph{体での反復平方}\hypertarget{proof:mr-prime-repeated-squaring}{}
+\lean|pow_two_adic_eq_one_or_neg_one| は、体の元 \(x\) が \(x^{2^s}=1\) を満たすとき、\(x=1\) か、ある \(j<s\) で \(x^{2^j}=-1\) になることを \(s\) の帰納法で示す。\(s=0\) なら \(x=1\) である。\(s+1\) の段階では \(y=x^{2^s}\) とおくと \(y^2=1\) となる。Mathlib の \lean|mul_self_eq_one_iff| により \(y=1\) または \(y=-1\) である。\(y=1\) の枝は \(s\) の帰納法の仮定を使い、\(y=-1\) の枝は \(j=s\) を選ぶ。Leanでは \lean|List.mem_range| で反復回数の条件を \(j<s\) の形に直す。この補題を\hyperlink{proof:mr-prime-support}{互いに素な底の通過証明}で \(x=a^d\) に適用する。
+
+
+\subsection{公理依存の検査対象}\label{app:mr-audit-target}
+
+対象モジュールは \lean|ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution| である。現行の四定理の公理依存を調べるコマンドを以下に示す。先頭の定理は、底を9とする対数を用いた上限 \(2(\log_9 n)^2\) による判定であり、続く三つが本稿の主要な判定定理である。旧版の検査記録は第~\ref{sec:formalization}節に示す。\cite{MRCurrent}
+
+\begin{leancode}
+import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution
+
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_log_nine_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L679082_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_0270061275890754_criterion
+\end{leancode}
+
+\subsection{核の多項式と認証入力}\label{app:gaussian-certificates}
+
+係数列の規約と、本文の比較に渡す認証を次に示す。端点・曲率の認証は最後の補間に用いる入力であり、その前に主指標和、導手項、零点和と尾部を個別に評価する。
+
+\begin{longtable}{@{}p{0.22\linewidth}p{0.49\linewidth}p{0.22\linewidth}@{}}
+\toprule
+対象 & 入力と役割 & 固定ソース \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+K141・K156 の重み & 昇冪順の \(Q\) の係数。規格化係数は重みの外に掛ける。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141の係数}、\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156の係数} \\
+K186 の \(B\) & \(v_0,\ldots,v_{40}\) から \(Q\) を作り、\(Q^2\) の昇冪係数を逆変換する。規格化は \(B\) に含める。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{核の整数列} \\
+K186 の \(M_{\mathrm{mass}}\) & \(\lvert Q(a+it)\rvert^2\) と有理漸化式から絶対質量を求める。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighMassTransform.lean}{絶対質量の変換} \\
+K186 の \(P_{\mathrm{Abel}}\) & \((9/4-d/dv)^2B\) の二乗モーメントを評価し、有限域と高域の Abel 誤差に渡す。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelSquare.lean}{二乗モーメント認証} \\
+K186 の \(P_9,P_{11}\) & 比較差を減衰率ごとにまとめ、21端点の下界と細分後の23区間の曲率上界を認証する。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapEndpointCert.lean}{端点認証}、\href{https://github.com/mizar/PseudoPrimeLean/blob/5b39695955153619b0464e8c94a66ff344622372/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapCurvCert.lean}{曲率認証} \\
+\end{longtable}
+
+\subsection{固定した初期底を通過する Carmichael 数}\label{app:agp-initial-bases}
+\begin{leancode}
+def AGPInitialBasesUnbounded : Prop :=
+  ∀ B C : ℕ,
+    ∃ a : ℕ,
+      C < a ∧
+        Nat.IsCarmichael a ∧
+          ∀ b : ℕ,
+            0 < b →
+              b ≤ B →
+                let (s, d) := Nat.maxPowDvdDiv 2 (a - 1)
+                (b : ZMod a) ^ d = 1 ∨ ∃ j < s, (b : ZMod a) ^ (2 ^ j * d) = -1
+\end{leancode}
+
+\input{appendices/agp-finite-bases}

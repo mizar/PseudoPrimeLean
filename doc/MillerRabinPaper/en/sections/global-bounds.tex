@@ -1,0 +1,332 @@
+\section{Deriving the global bounds and primality criteria}
+\label{ux65e2ux77e5ux306eux4fc2ux6570ux306eux5168ux57dfux63a5ux7d9aux3068ux7d20ux6570ux5224ux5b9a}
+
+\subsection{Proof of the main theorem}\label{proof:main-11}
+
+Assume GRH and let \(n>1\) be an odd composite with \(L=\log n\).
+If \(L\le663\) or the input is nonexceptional, the quarter-square
+bound of Section~\ref{proof:main-4} supplies a rejecting prime base.
+By \eqref{eq:mr-cutoff-comparison}, the base is within the Gaussian
+cutoff. For a uniform Korselt triple with \(L>663\), the
+\hyperlink{proof:gaussian-uniform-ranges}{joins for uniform triples} give
+a witness at most \(F(L)\). This proves \(q_{\mathrm{MR}}(n)\le F(L)\) in
+both cases. The independent quadratic bound of
+Section~\ref{sec:mr-spline-global} completes the global part of the
+\hyperref[thm:mr-main-witness]{main theorem}. Section~\ref{proof:main-10}
+establishes the range of the quarter-square bound.
+Sections~\ref{proof:main-13} and \ref{proof:cumulative-bound} obtain the
+primality equivalence and apply the nondecreasing bounds to the cumulative
+maximum, respectively.
+
+\subsection{Combining bounds by type and interval}\label{proof:combined-bounds}
+
+\begin{proof}[Proof of Corollary~\ref{thm:H}]
+For \(L\le\MRQuarterLimit\), apply \lean|quarter_witness_to679082|. For a
+nonexceptional input, apply \lean|quarter_nonuniform_witness|. Both give
+a rejecting prime base up to \(\max\{2,L^2/4\}\).
+For the remaining uniform Korselt triples with \(L>\MRQuarterLimit\), use
+the all-range bound of Theorem~\ref{thm:G}.\cite{MRCurrent}
+\end{proof}
+
+\subsection{The library's global refined spline bound}
+\label{sec:mr-spline-global}
+
+Under GRH, \lean|refined_global_witness| gives a rejecting prime base
+\(p<dL^2\), where \(d=\MRQuadraticCoefficient\), for odd composites
+with \(L\ge8\). The corresponding primality equivalence with cutoff
+\(dL^2\) is \lean|refined_global_prime_criterion|.\cite{MRCurrent}
+
+For \(L\le\MRLowLimit\), the witness is at most
+\(\max\{2,\MRLowCoefficient L^2\}\) by \lean|witness_2699999999_to245354|.
+For \(L\ge\MRTailLimit\), the strict coefficient is
+\(\MRTailCoefficient\) by \lean|refined_tail_witness_strict|.
+In the intervening range the
+non-UKT case uses the quarter-square bound. For the UKT case, put
+\(X=dL^2\) and \(S=\log X\). Assume that all prime bases through \(X\)
+pass. The signed prime sum has two sets of upper and lower bounds,
+with a switch at \(S=28.251\).
+The lower bounds come from \lean|refined_prime_lower_log23| and
+\lean|refined_prime_lower_log28|, respectively. The upper bounds use
+Fourier decay of the correlation kernel and a lower bound on its pole
+term. The upper branch also uses a gamma-term estimate.\cite{MRCurrent}
+
+\paragraph{Scalar inequality for the middle-range contradiction}
+\label{sec:mr-spline-scalar}
+Let \(w\) be the refined spline, write \(N=\int_{\mathbb R}w(u)^2\,du\),
+and let \(J=\mathrm{refinedAppendixMass}\) be its translated mass.
+The sample sum and clipping correction in
+\lean|refined_appendix_mass_certified| give
+\[
+J>1.2828550359318288975508\,N.
+\]
+Let \(P\) denote \lean|refinedMidPrimeSum|. Write \(E_{\mathrm{env}}(S)\)
+and \(E_{\mathrm{sgn}}(S)\) for the Lean errors
+\lean|refinedMidEnvelopeError| and \lean|refinedMidSignedError|, respectively.
+The code uses the corrected value \(P'=P+E_{\mathrm{env}}(S)+0.5\) for
+\(S<28.251\), and \(P'=P-E_{\mathrm{sgn}}(S)\) otherwise.
+The all-passing hypothesis gives
+\[
+J\sqrt X-E(S)\le P'\le\frac{2NL}{3},
+\qquad E(S)=\max\{0,\mathrm{refinedMidFactor}(S)\}.
+\]
+As \(\sqrt X=\sqrt d\,L>0\), this implies
+\(J-2N/(3\sqrt d)\le E(S)e^{-S/2}\). The comparison using
+\lean|refined_mid_global_log_gap| and \lean|refined_spline_norm_exact|
+gives
+\[
+E(S)e^{-S/2}
+<N\left(1.28285503593182889755-\frac{2}{3\sqrt d}\right)
+\le J-\frac{2N}{3\sqrt d}.
+\]
+The contradiction supplies the rejecting prime base in
+\lean|refined_global_middle_witness|.\cite{MRCurrent}
+
+For \(L<8\), the small-input estimate of
+Section~\ref{proof:main-10} and \(d>1/4\) give
+\(q_{\mathrm{MR}}(n)\le B_d(L)\). Thus \(B_d\) applies on the whole
+range. On the finite range \(8\le L\le\MRRefinedFiniteLimit\),
+\lean|refined_finite_2700612758898| gives the smaller strict
+coefficient \(\MRRefinedFiniteCoefficient\).\cite{MRCurrent}
+
+\paragraph{Pole lower bound common to the middle and high ranges}
+\label{sec:mr-spline-pole}
+Write \(q_i=\mathrm{refinedSplineSample}(i)\) for the integer samples
+and set
+\[
+M_s=\frac{1}{10240\cdot10^{15}}\sum_{i=0}^{289280}q_i
+  \exp\!\left(s\left(\frac{i}{10240}-\frac{13}{4}\right)\right),
+\qquad s=\pm\tfrac12.
+\]
+Certification of the sample weights gives \(M_{-1/2}\ge1.98514\).
+On the positive side, adding the lower bound \(5.1794\) from the
+cubic interpolation to the lower bound \(33.65685\) from the decay
+range gives \(M_{1/2}\ge38.83625\). If \(C\) is the correlation kernel
+and \(\widehat C\) its Fourier--Laplace transform,
+\lean|refined_correlation_pole_lower| uses the fact that the
+exponential moments of the linear interpolation basis are at least
+one to obtain
+\[
+154.19<2\cdot1.98514\cdot38.83625
+\le2\operatorname{Re}\widehat C\left(\frac{i}{4\pi}\right).
+\]
+The declaration \lean|refined_correlation_pole_certified| supplies this
+comparison to the upper bound on the middle-range signed prime sum and
+to the large-input witness theorem.\cite{MRCurrent}
+
+\paragraph{Finite range for the coefficient \(0.27\)}
+Under GRH, for \(L\le\MRLowLimit\) the witness bound with coefficient
+\(\MRLowCoefficient\) also gives the criterion with coefficient \(0.27\).
+For UKT inputs with \(\MRLowLimit\le L\le\MRConditionalFiniteLimit\),
+\lean|witness_027_to300000_of_signed_sums| gives the join from two
+additional inputs. At \(X=0.27L^2\), it assumes the one-sided estimate
+\(\psi(X)\ge X-1.17\sqrt X\), and it assumes the upper and lower bounds
+on the signed prime sum under the all-passing hypothesis.\cite{MRCurrent}
+
+\subsection{Passing from witnesses to primality}
+\label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}
+\label{proof:main-13}
+
+\begin{prooflemma}[From a witness cutoff to a primality test]
+\label{lem:witness-to-criterion}
+Let \(n>1\) be odd and let \(T<n\) be real. Suppose that if \(n\) is
+composite, there is a rejecting prime base at most \(T\). Then \(n\) is
+prime if and only if it passes the strong Miller--Rabin test at every
+prime base at most \(T\).
+\end{prooflemma}
+\begin{proof}
+For a composite, the assumed witness rejects \(n\). For a prime,
+each tested base satisfies \(0<p<n\), so it is nonzero modulo \(n\).
+Write \(n-1=2^sd\). Fermat's little theorem gives \((p^d)^{2^s}=1\).
+If \(p^d\ne1\), the value just before the first occurrence of \(1\)
+under repeated squaring satisfies \(y^2=1\) and \(y\ne1\) in the field
+\(\mathbb Z/n\mathbb Z\). Since \((y-1)(y+1)=0\), it is \(y=-1\).
+Thus each tested base passes the strong test.
+\end{proof}
+
+By the exponential series, \(n=e^L\ge1+L+L^2/2>cL^2\). Also \(2<n\)
+for odd \(n>1\). Substituting \(1/4<d<c\) and
+\eqref{eq:mr-cutoff-comparison} gives
+\begin{equation}\label{eq:mr-cutoff-below-input}
+ B_{1/4}(L)\le\min\{F(L),B_d(L)\}
+ \le\max\{F(L),B_d(L)\}<n.
+\end{equation}
+All three cutoffs satisfy the lemma. Apply
+Lemma~\ref{lem:witness-to-criterion} to the main witness theorem to
+obtain Corollary~\ref{thm:I} with cutoff \(B_d(L)\) and
+Corollary~\ref{thm:J} with cutoff \(F(L)\).
+For \(L\le\MRQuarterLimit\), use \(B_{1/4}(L)\).
+Appendix~\ref{app:mr-prime-proof} lists the Lean lemmas for prime inputs.
+
+\subsection{A test without factorization}
+\label{sec:mr-integer-cutoff}\hypertarget{proof:mr-rounded-cutoff}{}
+The quadratic cutoff of Section~\ref{proof:main-13} gives a test without
+classifying the factorization of \(n\). Integers below \(2\) are
+nonprime, \(2\) is prime, and all higher even integers are composite.
+For odd \(n>1\), certify a rational upper bound \(L_+\ge\log n\)
+and set
+\[
+U=\max\{2,\MRQuadraticCoefficient L_+^2\},\qquad
+B=\min\{n-1,\lfloor U\rfloor\}.
+\]
+Run the strong test at all primes up to \(B\). A rejection proves
+compositeness, while under GRH passing them all proves primality.
+
+Let \(T\) be the real cutoff in the theorem. A prime \(p\le T\le U\)
+is an integer, so \(p\le\lfloor U\rfloor\). For \(n\ge3\) we also
+have \(T\le\max\{2,(\log n)^2\}<n\), so \(p\le n-1\) and hence
+\(p\le B\). If \(n\) is prime, \(B<n\) guarantees that every tested
+base is coprime to it. There are at most \(\pi(B)\) tests, in addition
+to the cost of enumerating the primes and computing the cutoff.
+
+For the Gaussian cutoff, certify rational bounds
+\(0\le L_-\le\log n\le L_+\) and
+\(0\le E_-\le e^{-(L_+/\MRGaussianScale)^2}\). Monotonicity gives
+\(L_-E_-\le Le^{-(L/\MRGaussianScale)^2}\), so
+\[
+U=\max\!\left\{2,\frac{L_+^2}{4},
+  \frac{9090}{33659}L_+^2-\frac{53}{4}L_-E_-\right\}
+\]
+is a rational upper bound for \(F(L)\). Use the upper endpoint for
+the positive quadratic term and the lower bounds for the correction
+being subtracted. The same formula for \(B\) includes every required
+prime base. If \(L_+\le\MRQuarterLimit\), one can use
+\(U=\max\{2,L_+^2/4\}\). If the interval straddles
+\(\MRQuarterLimit\), either global cutoff still applies.
+
+\subsection{The primality criterion through \texorpdfstring{\(L=\MRQuarterLimit\)}{L = 679.082}}
+\label{proof:main-10}
+
+Under GRH, for every odd \(n>1\) with \(L=\log n\le\MRQuarterLimit\),
+passing at all prime bases up to \(\max\{2,L^2/4\}\) is equivalent
+to primality. The declaration
+\lean|prime_millerRabin_025_L679082_criterion| gives this equivalence.
+Its Comparator statement appears in Appendix~\ref{app:mr-quarter-679082}.
+\cite{MRCurrent}
+
+The solution applies the forward direction of \lean|zeros_on_line_iff_grh|,
+corresponding to \(\mathcal S\Rightarrow\mathcal G\) in
+Section~\ref{sec:grh-equivalences}, then invokes the library theorem of
+the same name. Expanding the Comparator's
+\lean|IsStrongMillerRabinProbablePrime| and the library's
+\lean|StrongMillerRabinPass| yields the same predicate.\cite{G3,MRCurrent}
+
+\paragraph{Finite classification for odd inputs below 3000}
+\hypertarget{proof:small-mr-finite-classification}{}
+The theorem \lean|baseTwoClassifyBelow3000| writes \(n=2k+1\),
+\(0\le k<1500\), and splits the indices into five blocks of \(256\)
+and a final block of \(220\). For every block it proves that \(n=1\),
+base two rejects, \(n\) is prime, or \(n=2047\).
+The rejection branch \lean|baseTwoRejectCheck| checks the decomposition
+\(n-1=2^sd\), the oddness of \(d\), and the modular conditions
+\(2^d\not\equiv1\pmod n\) and \(2^{2^jd}\not\equiv-1\pmod n\)
+for all \(0\le j<s\). Using \(2\nmid d\) and \(n-1\ne0\),
+\lean|baseTwoRejectCheck_sound| applies Mathlib's
+\lean|Nat.maxPowDvdDiv_of_pow_mul_eq| to identify the checked \(s,d\)
+with the decomposition in the strong test. The lemma
+\lean|zmodPow_eq_pow| moves executable modular exponentiation to
+exponentiation in \(\mathbb Z/n\mathbb Z\), where the checks rule out
+both passing conditions.
+
+Thus base two rejects every odd composite \(1<n<3000\) except \(2047\).
+For \(2047\), \lean|baseThreeRejects_2047| uses \(2046=2\cdot1023\),
+so only \(j=0\) needs checking. The residue
+\(3^{1023}\equiv1565\pmod{2047}\) is neither \(1\) nor \(-1\), so
+base three rejects. The theorem \lean|exists_prime_small_three| uses
+\lean|strongMillerRabinWithBase_eq_false_iff_not_pass| to turn these
+executable checks into a prime witness for the proposition.\cite{R21}
+
+\hypertarget{proof:quarter-criterion-composite}{}
+If a composite passed all the bases up to the cutoff,
+\lean|quarter_witness_to679082| would give a rejecting prime base
+within it. The theorem \lean|quarter_witness_of_ukt| dispatches UKT
+inputs to \lean|quarter_ukt_witness_to679082| and the remaining inputs
+to \lean|quarter_nonuniform_witness|. The latter theorem covers the
+whole range, including the following small-input branch.\cite{MRCurrent}
+
+\hypertarget{proof:quarter-small-inputs}{}
+For \(L\le8\), \lean|lt_3000_of_log_le_eight| applies the
+\hyperlink{proof:rational-log-certificate}{rational logarithm certificate}
+to \(3000\), with scale \(12\) and expansion order \(12\), giving
+\(\log3000\ge8001/1000>8\). If \(n\ge3000\), Mathlib's
+\lean|Real.log_le_log| would give \(L\ge\log3000>8\), hence \(n<3000\).
+Applying the finite classification, \lean|exists_prime_smallInterval|
+gives base two for \(n<2047\) and base two or three for
+\(2047\le n<3000\). The outer maximum with \(2\) covers the first
+branch. For the second, certifying \(\log2047\ge7\) with scale \(11\)
+and expansion order \(12\) gives \(3\le7^2/4\le L^2/4\). This is the
+small-input branch of \lean|exists_prime_reject_quarter_small|.
+For \(L>8\), the
+\hyperlink{proof:quarter-nonuniform-dispatch}{nonexceptional branch}
+uses \lean|quarter_nonuniform_log8|. Uniform inputs up to \(L=663\) use
+\lean|quarter_ukt_witness_to663|, whose interval partition is in
+Section~\ref{sec:quarter-uniform-intervals}.\cite{Q663,MRCurrent}
+
+\paragraph{Uniform triples with \texorpdfstring{\(663<L\le\MRQuarterLimit\)}{663 < L <= 679.082}}
+With \(y=L/2\), we have \(331.5<y\le339.541\).
+Write \(w_m=\mathrm{quarterStairWeight}(m)\) for the fixed-kernel
+weight. The theorem \lean|quarter_stair_ukt_witness_of_bands| uses
+two mass bands separated at \(109893\) and sparse higher prime powers
+to bound \(\sum_{m<1202610}w_m\) above by \(655.7222738976\) and
+\(\sum_{m<1202610,\ \mathrm{minFac}(m)<109893}w_m\) below by
+\(492.738393716373\).
+The theorem \lean|quarter_stair_crossings| uses a sieve and outward
+rounding. At every prime \(p\) with \((663/2)^2<p\le339.541^2\),
+four times the sum of weights with least prime factor less than \(p\)
+exceeds \(4\sqrt p+643.5854733039\). At the right endpoint, it includes
+the terms with least prime factor at most \(339.541^2\) and compares
+with \(4\cdot339.541+643.5854733039\). Between consecutive primes the
+sum is constant, and \(4y+643.5854733039\) increases. The crossing
+checks and the right endpoint therefore cover the entire real
+interval. The explicit-formula comparison then gives a rejecting prime
+base \(p<L^2/4\).\cite{MRCurrent}
+
+For prime inputs, use \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) and
+\lean|prime_pass_of_log_sq|. The lemma uses the same two branches as the
+\hyperlink{proof:mr-prime-direction}{prime direction of the global criterion}.
+For all types with \(8\le L\le\MRQuarterLimit\),
+\lean|quarter_stair_witness_679082| uses the transcendence of \(L^2/4\)
+to make the witness bound strict.\cite{MRCurrent}
+
+\subsection{Upper bounds for the cumulative maximum}
+\label{ux7d2fux7a4dux6700ux5927ux5024ux3068ux5207ux66ffux70b9ux4ee5ux524dux306eux5165ux529b}
+\label{proof:cumulative-bound}
+
+The function \(Q_{\mathrm{MR}}(N)\) is the maximum of
+\(q_{\mathrm{MR}}(n)\) over odd composites \(9\le n\le N\), with value
+zero for an empty range. Therefore it is nondecreasing in \(N\).
+At a single input, the least witness and the chosen pointwise bound
+can fall below values required at earlier inputs.
+
+\hypertarget{proof:cumulative-from-monotone}{}
+\begin{prooflemma}[From a pointwise bound to a cumulative bound]
+\label{lem:monotone-witness-envelope}
+Let \(U\) be nondecreasing on \([\log9,\infty)\). If
+\(q_{\mathrm{MR}}(n)\le U(\log n)\) for every odd composite \(n\),
+then \(Q_{\mathrm{MR}}(N)\le U(\log N)\) for every real \(N\ge9\).
+\end{prooflemma}
+\begin{proof}
+For every odd composite in the range we have \(\log n\le\log N\),
+hence \(q_{\mathrm{MR}}(n)\le U(\log n)\le U(\log N)\).
+If \(N\ge9\), the range includes \(9\) and has at least one positive
+witness value. Take the maximum over the finite set.
+\end{proof}
+
+\paragraph{Applying the two primality cutoffs to the cumulative maximum}
+\hypertarget{proof:gaussian-cumulative-cutoff}{}
+Figure~\ref{fig:oeis-mr-bounds} compares the primality cutoffs with the
+cumulative maximum. The quadratic cutoff \(B_d\) is nondecreasing
+for \(L\ge0\). For \(L>0\), the Gaussian ratio
+\(G(L)/L^2=c-(53/4)e^{-(L/11000)^2}/L\) is nondecreasing by the
+\hyperlink{proof:gaussian-cutoff-ratio}{comparison of the exponential and denominator}.
+Consequently
+\[
+F(L)=\max\{2,L^2\max\{1/4,G(L)/L^2\}\}
+\]
+is nondecreasing, since the inner maximum is positive and \(L^2\)
+is increasing. Applying Lemma~\ref{lem:monotone-witness-envelope}
+to the main theorem gives, under GRH,
+\[
+Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}\qquad(N\ge9).
+\]
+Appendix~\ref{proof:main-12} gives the baseline from the finite
+classification and the cumulative values for small inputs.

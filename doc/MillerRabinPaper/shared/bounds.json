@@ -1,0 +1,151 @@
+{
+  "QuarterCoefficient": "1/4",
+  "QuarterLimit": "679.082",
+  "QuadraticCoefficient": "0.270061275890754",
+  "GaussianCoefficient": "9090/33659",
+  "GaussianAmplitude": "53/4",
+  "GaussianScale": "11000",
+  "RefinedFiniteCoefficient": "0.2700612758898",
+  "RefinedFiniteLimit": "1.7\\cdot10^{12}",
+  "LowCoefficient": "0.2699999999",
+  "LowLimit": "245354",
+  "TailCoefficient": "0.2700612758898217516112",
+  "TailLimit": "10^{25}",
+  "ConditionalFiniteLimit": "300000",
+  "ComparatorTheorems": [
+    "prime_millerRabin_log_nine_criterion",
+    "prime_millerRabin_027007_gaussian_criterion",
+    "prime_millerRabin_0270061275890754_criterion",
+    "prime_millerRabin_025_L679082_criterion"
+  ],
+  "LowRange": [
+    [
+      "49/2",
+      "24.5",
+      "4/25",
+      "0.16",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix245.lean#L31",
+      "CoefficientPrefix245.lean"
+    ],
+    [
+      "137/5",
+      "27.4",
+      "17/100",
+      "0.17",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix274.lean#L32",
+      "CoefficientPrefix274.lean"
+    ],
+    [
+      "153/5",
+      "30.6",
+      "9/50",
+      "0.18",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix346.lean#L31",
+      "CoefficientPrefix346.lean"
+    ],
+    [
+      "173/5",
+      "34.6",
+      "1/5",
+      "0.20",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix346.lean#L55",
+      "CoefficientPrefix346.lean"
+    ],
+    [
+      "233/5",
+      "46.6",
+      "21/100",
+      "0.21",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix466.lean#L30",
+      "CoefficientPrefix466.lean"
+    ],
+    [
+      "70",
+      "70",
+      "43/200",
+      "0.215",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix70.lean#L46",
+      "CoefficientPrefix70.lean"
+    ],
+    [
+      "99",
+      "99",
+      "11/50",
+      "0.22",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix99.lean#L47",
+      "CoefficientPrefix99.lean"
+    ],
+    [
+      "138",
+      "138",
+      "9/40",
+      "0.225",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix138.lean#L47",
+      "CoefficientPrefix138.lean"
+    ],
+    [
+      "197",
+      "197",
+      "23/100",
+      "0.23",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix197.lean#L47",
+      "CoefficientPrefix197.lean"
+    ],
+    [
+      "283",
+      "283",
+      "47/200",
+      "0.235",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix283.lean#L47",
+      "CoefficientPrefix283.lean"
+    ],
+    [
+      "1712/5",
+      "342.4",
+      "6/25",
+      "0.24",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix3424.lean#L41",
+      "CoefficientPrefix3424.lean"
+    ],
+    [
+      "2117/5",
+      "423.4",
+      "49/200",
+      "0.245",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix4234.lean#L41",
+      "CoefficientPrefix4234.lean"
+    ],
+    [
+      "522",
+      "522",
+      "249/1000",
+      "0.249",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix522.lean#L41",
+      "CoefficientPrefix522.lean"
+    ],
+    [
+      "1093/2",
+      "546.5",
+      "499/2000",
+      "0.2495",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix5465.lean#L42",
+      "CoefficientPrefix5465.lean"
+    ],
+    [
+      "5587/10",
+      "558.7",
+      "2499/10000",
+      "0.2499",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix5587.lean#L42",
+      "CoefficientPrefix5587.lean"
+    ],
+    [
+      "560",
+      "560",
+      "4999/20000",
+      "0.24995",
+      "https://github.com/mizar/PseudoPrimeLean/blob/e66c7611a8ce9feb224a3137a29d32c3d446dca1/PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix560.lean#L41",
+      "CoefficientPrefix560.lean"
+    ]
+  ]
+}

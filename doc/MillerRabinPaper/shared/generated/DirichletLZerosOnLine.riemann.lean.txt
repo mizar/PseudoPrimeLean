@@ -1,0 +1,6 @@
+theorem DirichletLZerosOnLine.riemann (h : DirichletLZerosOnLine) : RiemannHypothesis := by
+  intro s hz ht _
+  exact
+    h 1 1 s (lt_of_not_ge fun hs ↦ ht ((riemannZeta_eq_zero_iff_of_re_nonpos hs).mp hz))
+      (lt_of_not_ge fun hs ↦ riemannZeta_ne_zero_of_one_le_re hs hz)
+      (DirichletCharacter.LFunction_modOne_eq.symm ▸ hz)

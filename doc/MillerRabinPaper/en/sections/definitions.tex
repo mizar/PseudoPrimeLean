@@ -1,0 +1,311 @@
+\section{Basic properties of witnesses and classification of composites}
+\label{ux8a3cux4ebaux306eux57faux672cux6027ux8ceaux3068ux5408ux6210ux6570ux306eux5206ux985e}
+
+\subsection{The strong test, witnesses, and the cumulative maximum}
+\label{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}
+
+Let \(n>1\) be odd and write \(n-1=2^s d\), where \(s\ge1\) and
+\(d\) is positive and odd. The passing condition is
+\begin{equation}
+\label{eq:strong-mr-pass}
+\operatorname{Pass}(n,a)
+\iff a^d\equiv1\pmod n
+\quad\text{or}\quad
+\exists\,0\le j<s,\quad a^{2^j d}\equiv-1\pmod n.
+\end{equation}
+If \(a\) and \(n\) have a common prime factor \(r\), every positive
+power of \(a\) is zero modulo \(r\), distinct from both \(1\) and
+\(-1\). Hence a noncoprime base is always a witness.
+
+Lean defines the passing condition as follows.
+\PaperLeanSnippet{IsStrongMillerRabinProbablePrime}
+
+The expression \lean|Nat.maxPowDvdDiv 2 (n - 1)| gives the pair \((s,d)\).
+Equalities in \lean|ZMod n| express the congruences in
+\eqref{eq:strong-mr-pass}. The public criteria quantify over natural
+numbers \(p\) satisfying \lean|p.Prime| and assert that passing at all
+such bases up to the specified bound is equivalent to \lean|n.Prime|.
+Appendix~\ref{app:mr-comparator} gives the current declarations.
+
+For an odd composite, the least prime witness is
+\begin{equation}
+q_{\mathrm{MR}}(n)=
+\min\{p:\ p\text{ is prime},\ \neg\operatorname{Pass}(n,p)\}.
+\end{equation}
+Every prime factor \(p<n\) of \(n\) is a witness, so this set is
+nonempty and the minimum exists without analytic assumptions.
+
+When \(n\) is prime, every base \(1\le a<n\) passes. Fermat's little
+theorem gives \(a^{2^sd}\equiv1\pmod n\). If \(a^d\not\equiv1\), the
+value just before the first occurrence of \(1\) under repeated squaring
+is a square root of \(1\) different from \(1\) in the field
+\(\mathbb Z/n\mathbb Z\). It is therefore \(-1\), as required by the
+second condition in \eqref{eq:strong-mr-pass}. To obtain a primality
+equivalence we must check separately that the tested bases are less
+than \(n\). Preprocessing handles \(n=2\), even composites and \(n\le1\).
+
+\paragraph{Nonmonotonicity of the least witness}
+For \(2047=23\cdot89\), we have \(2046=2\cdot1023\) and
+\[
+2^{1023}\equiv1\pmod{2047},\qquad
+3^{1023}\equiv1565\not\equiv\pm1\pmod{2047}.
+\]
+Thus \(q_{\mathrm{MR}}(2047)=3\). But for \(2049=3\cdot683\) we have
+\(2048=2^{11}\), whose odd part is \(1\). The initial power of
+base two is neither \(1\) nor \(-1\); after one or more squarings
+the value is \(1\) modulo \(3\), so it cannot be \(-1\) modulo
+\(2049\). Thus \(q_{\mathrm{MR}}(2049)=2\).
+
+\paragraph{Monotonicity and bounds for the cumulative maximum}
+If \(0\le N_1\le N_2\), the set in the definition of
+\(Q_{\mathrm{MR}}(N_1)\) is contained in the set for
+\(Q_{\mathrm{MR}}(N_2)\), so
+\[
+Q_{\mathrm{MR}}(N_1)\le Q_{\mathrm{MR}}(N_2).
+\]
+If \(b:[9,\infty)\to[0,\infty)\) is nondecreasing and bounds
+\(q_{\mathrm{MR}}(n)\) for every odd composite, then for \(N\ge9\)
+we have \(Q_{\mathrm{MR}}(N)\le b(N)\). Indeed, each composite
+\(n\le N\) satisfies \(q_{\mathrm{MR}}(n)\le b(n)\le b(N)\).
+If a piecewise pointwise bound decreases at any join, the cumulative
+estimate must retain a bound valid for all the earlier inputs.
+
+\paragraph{Computing the strong test and its randomized version}
+Reject \(n\le1\) as nonprime, accept \(n=2,3\) as prime and
+reject even \(n\ge4\) as composite. For any remaining odd \(n\ge5\),
+compute \(n-1=2^sd\) once. For each base \(2\le a\le n-2\), do the
+following.
+\begin{enumerate}
+\item Compute \(g=\gcd(a,n)\). If \(g>1\), then \(1<g<n\).
+Return \textbf{composite}.
+\item Compute \(x_0=a^d\bmod n\). Accept the base if \(x_0=1\) or
+\(x_0=n-1\).
+\item Otherwise compute \(x_j=x_{j-1}^2\bmod n\) for
+\(j=1,\ldots,s-1\). Accept the base upon reaching \(n-1\). If \(1\)
+occurs first, or if the sequence ends without reaching \(n-1\), return
+\textbf{composite}.
+\end{enumerate}
+The squaring chain evaluates \eqref{eq:strong-mr-pass}. Rejection
+proves compositeness. If all selected bases pass, the output is
+\textbf{probable prime}.
+
+The randomized version draws each base uniformly and independently
+from \(\{2,\ldots,n-2\}\). Rabin's Theorem 1 gives the bound
+\[
+\#\{1\le a<n:\operatorname{Pass}(n,a)\}\le\frac{n-1}{4}
+\]
+for each fixed odd composite \(n\), counting all integer bases.\cite{B6}
+The bases \(1\) and \(n-1\) always pass. Removing them leaves at most
+\((n-1)/4-2\) passing bases among \(n-3\) candidates. The one-run
+passing probability is at most \(\bigl((n-1)/4-2\bigr)/(n-3)\le1/4\).
+For \(r\) independent runs,
+\[
+\Pr_{a_1,\ldots,a_r}\!\left[
+\bigwedge_{i=1}^r\operatorname{Pass}(n,a_i)\right]\le4^{-r}
+\qquad(n\text{ a fixed odd composite}).
+\]
+This is the independent repetition argument of Rabin's Theorem 2.
+The count and probability bounds hold unconditionally. The randomness
+is in the bases. A posterior probability of compositeness requires
+a distribution on inputs.\cite{B6}
+
+The unit group \((\mathbb Z/n\mathbb Z)^\times\) has order
+\(\varphi(n)\). The quarter bound cannot in general be divided by
+\(\varphi(n)\) in place of \(n-1\): for \(n=9\), the passing bases
+are \(1,8\), giving \(2/8=1/4\) among integer bases and
+\(2/\varphi(9)=2/6=1/3\) among units. The quarter bound also gives no
+such guarantee when sampling only from small prime bases.
+
+\paragraph{Connection to the GRH-based deterministic test}
+Enumerating every integer base from \(2\) to \(n-2\) is an
+unconditional deterministic test, since a prime factor of a composite
+input provides a rejecting base. The bounds proved here under GRH let
+us enumerate just the prime bases up to a certified cutoff. For instance,
+\(\max\{2,(\MRGaussianCoefficient)(\log n)^2\}\) covers a prime witness
+for every odd composite. For a prime input, checking that all the
+tested bases are below \(n\) completes the primality equivalence
+(Corollary~\ref{thm:I} and Section~\ref{proof:main-13}).
+The randomized bound controls the fraction of passing sampled bases.
+The deterministic bound controls how far the search must go to find
+the first rejecting prime base.
+
+In what follows, \(n\) denotes an odd composite and \(L=\log n\),
+except in explicitly stated arguments for prime inputs.
+
+\subsection{Prime factors with and without multiplicity}
+\label{ux91cdux8907ux5ea6ux8fbcux307fux306eux7d20ux56e0ux5b50ux6570ux3068ux76f8ux7570ux306aux308bux7d20ux56e0ux5b50ux6570}
+
+For a prime exponent \(v_p(n)\) in the factorization of \(n\), the two
+counts are
+\begin{equation}
+\omega(n)=\#\{p:\ p\text{ is prime},\ p\mid n\},\qquad
+\Omega(n)=\sum_{p\mid n}v_p(n).
+\end{equation}
+The second count includes multiplicity. The counts agree for
+squarefree inputs, while \(\Omega(n)>\omega(n)\) in the presence of
+a squared prime factor.
+
+\begin{longtable}{@{}ll@{}}
+\toprule
+Class & Factorization types \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\(\Omega(n)=2\) & \(p^2,\ pq\) \\
+\(\Omega(n)=3\) & \(p^3,\ p^2q,\ pqr\) \\
+\(\Omega(n)\ge4\) & All squarefree and nonsquarefree types \\
+\end{longtable}
+
+Different letters denote distinct odd primes. The class
+\(\Omega(n)\ge4\) includes prime powers and has a common quarter-square
+bound. Appendix~\ref{app:additional-coefficients} gives the four-factor
+types and further coefficient estimates.
+
+\subsection{Uniform Korselt triples}
+\label{ux4e00ux69d8-korselt-ux4e09ux7d20ux6570ux7a4d}
+
+Using distinct odd primes ordered as \(p_1<p_2<p_3\), write the
+definition from the introduction as
+\begin{equation}
+\label{eq:korselt-triple}
+n=p_1p_2p_3,\qquad p_i-1\mid n-1\quad(i=1,2,3),
+\end{equation}
+\begin{equation}
+\label{eq:uniform-two-adic}
+v_2(p_1-1)=v_2(p_2-1)=v_2(p_3-1).
+\end{equation}
+These are the conditions in the public \lean|UniformKorseltTriple|
+definition. Equation~\eqref{eq:korselt-triple} is the Korselt condition
+for a squarefree triple. Equation~\eqref{eq:uniform-two-adic} requires
+the same 2-adic structure at each prime factor.\cite{R1}
+
+\begin{leancode}
+def UniformKorseltTriple (n : ℕ) : Prop :=
+  Squarefree n ∧
+    n.primeFactors.card = 3 ∧
+    (∀ p : ℕ, p.Prime → p ∣ n → p - 1 ∣ n - 1) ∧
+    (∀ p q : ℕ, p.Prime → q.Prime → p ∣ n → q ∣ n → padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
+\end{leancode}
+
+A \emph{nonuniform Korselt triple} satisfies
+\eqref{eq:korselt-triple} and fails \eqref{eq:uniform-two-adic}.
+The full class of nonexceptional inputs with \(\Omega(n)=3\) is
+larger. The four classes are as follows.
+
+\begin{longtable}{@{}p{.33\linewidth}p{.61\linewidth}@{}}
+\toprule
+Class & Conditions \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Nonsquarefree with three factors & \(p^3\) or \(p^2q\) \\
+Squarefree non-Korselt triple & \(pqr\), with \(r-1\nmid n-1\) for at least one factor \(r\) \\
+Nonuniform Korselt triple & \(pqr\), all Korselt divisibilities hold and the valuations differ \\
+Uniform Korselt triple & \(pqr\), all Korselt divisibilities hold and the valuations agree \\
+\end{longtable}
+
+The nonsquarefree cases and the squarefree cases with local obstructions
+use different reductions.
+
+\subsection{The sequence of uniform Korselt triples}
+\label{ux4e00ux69d8-korselt-ux4e09ux91cdux7a4dux306eux6570ux5217}
+
+The increasing sequence of uniform Korselt triples is OEIS A382791.
+It lists the Carmichael numbers with exactly three distinct prime
+factors and common \(v_2(p-1)\) over the factors. By Korselt's criterion,
+this is precisely \eqref{eq:korselt-triple} and
+\eqref{eq:uniform-two-adic}.\cite{O5,O7} Thus
+\begin{equation}
+\{n:\operatorname{UniformKorseltTriple}(n)\}
+=\{n:n\text{ is a term of A382791}\}.
+\end{equation}
+
+The table gives the first ten entries as listed by OEIS. The integer
+calculations in the appendix check the prime factorization, the
+Korselt conditions, the common valuation
+\(t=v_2(p_1-1)=v_2(p_2-1)=v_2(p_3-1)\), and the least prime witness
+for each entry.
+
+\begin{center}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+\(n\) & Prime factorization & \(t\) & \(q_{\mathrm{MR}}(n)\)\\
+\midrule
+\(8911\) & \(7\cdot19\cdot67\) & \(1\) & \(2\) \\
+\(29341\) & \(13\cdot37\cdot61\) & \(2\) & \(3\) \\
+\(314821\) & \(13\cdot61\cdot397\) & \(2\) & \(3\) \\
+\(410041\) & \(41\cdot73\cdot137\) & \(3\) & \(2\) \\
+\(1024651\) & \(19\cdot199\cdot271\) & \(1\) & \(2\) \\
+\(1152271\) & \(43\cdot127\cdot211\) & \(1\) & \(2\) \\
+\(5481451\) & \(31\cdot151\cdot1171\) & \(1\) & \(2\) \\
+\(10267951\) & \(67\cdot331\cdot463\) & \(1\) & \(2\) \\
+\(14913991\) & \(43\cdot127\cdot2731\) & \(1\) & \(2\) \\
+\(15247621\) & \(61\cdot181\cdot1381\) & \(2\) & \(3\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The numbers \(8911\), \(29341\) and \(410041\) illustrate the common
+valuations \(1,2,3\), respectively. Uniformity allows any \(t\ge1\);
+it covers more than the case where all factors are \(3\bmod4\).
+The small witnesses of these initial entries do not supply a general
+estimate for this class. A382791 enumerates an arithmetic type.
+A006945 and A014233 list thresholds for the first counterexample
+passing the initial prime bases.
+
+The published table associated with A382791 contains \(12{,}071\)
+terms below \(2^{64}\).\cite{O5,O6} The count and range come from the
+source. We check the individual examples above and rely on the source
+for the full enumeration.
+
+A087788 lists all Carmichael numbers with three prime factors.
+A329799 lists the odd squarefree composites \(n\) such that every
+prime factor \(p\) satisfies
+\begin{equation}
+\label{eq:carmichael-half-exponent}
+p-1\mid n-1,\qquad p-1\nmid\frac{n-1}{2}.
+\end{equation}
+The latter sequence allows more than three prime factors.\cite{O7,O8}
+
+\paragraph{Set description of the sequence}
+As sets of entries, A382791 is the intersection of A087788 and A329799.
+
+\begin{proof}
+Under the Korselt divisibility \(p-1\mid n-1\), the odd part of
+\(p-1\) divides \((n-1)/2\). Thus the second condition of
+\eqref{eq:carmichael-half-exponent} is equivalent to
+\(v_2(p-1)=v_2(n-1)\).
+For a uniform Korselt triple, put \(p_i=1+2^t u_i\), with \(u_i\) odd.
+Since \(t\ge1\), terms of degree two and higher in the expansion of the
+product are divisible by \(2^{t+1}\). Also \(u_1+u_2+u_3\) is odd,
+so
+\begin{equation}
+n=\prod_{i=1}^3(1+2^t u_i)\equiv1+2^t\pmod{2^{t+1}},
+\qquad v_2(n-1)=t.
+\end{equation}
+Each \(p_i\) therefore satisfies \eqref{eq:carmichael-half-exponent},
+and the triple belongs to both sequences. Conversely, for a Carmichael
+number with three prime factors in A329799, every factor satisfies
+\(v_2(p_i-1)=v_2(n-1)\), giving the common valuation. Hence
+\begin{equation}
+\mathrm{A382791}=\mathrm{A087788}\cap\mathrm{A329799}.
+\end{equation}
+\end{proof}
+
+The number \(561=3\cdot11\cdot17\) belongs to A087788. Its valuations
+are \((1,1,4)\), so it is outside A382791. The 36th term of A329799,
+\(1419339691=7\cdot11\cdot19\cdot103\cdot9419\), has common valuation
+\(1\) and five prime factors, so it too lies outside A382791.\cite{O5,O8}
+
+Section~\ref{sec:chebyshev} gives the definitions and analytic estimates
+for the Chebyshev functions.
+
+\subsection{Ranges of the finite analytic inputs}
+\label{ux6709ux9650ux89e3ux6790ux5165ux529bux306eux6709ux52b9ux57df}
+
+We use \(\mathcal S\) as the GRH assumption for the analytic claims.
+For zeta estimates that require RH we use Lemma~1.1, and for
+estimates that require GRH for primitive characters we use
+Proposition~1.2.
