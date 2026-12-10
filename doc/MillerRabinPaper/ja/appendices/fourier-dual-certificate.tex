@@ -1,6 +1,6 @@
 \section{固定核の係数閾値を与える双対証明書}\label{app:fixed-kernel-dual}
 
-\lean|refinedDualFourierWeight| は \(u=\pi t\) の変数で幅 \(3/100\) の区間を使う。\lean|refinedDualJump| の跳躍値から指数付き余弦和を作り、Fourier変換の絶対値の二乗を評価する。
+\(u=\pi t\)、\(b=3/100\) とする。階段関数 \(\eta(u)\) の値は \(u\le0\) で1、\((jb,(j+1)b]\) で順に \(a_{j+1}\)、\(240b\) より右で0とする。\(a_1,\dots,a_{240}\) は \lean|dualLevelRuns| の各値をその連長だけ並べ、整数値を \(3000000000\) で割って得る。例えば最初の35区間では \(-1/3\)、次の区間では \(571495891/3000000000\) である。\(a_0=1\)、\(a_{241}=0\) とすれば、\(jb\) での跳躍は \(a_j-a_{j+1}\) である。\lean|refinedDualFourierWeight| は \(h(t)=e^{\pi t}\eta(\pi t)\) を与える。跳躍値から指数付き余弦和を作り、Fourier変換の絶対値の二乗を評価する。\cite{MRRefinedDualData}
 
 \lean|refinedDualForest| は \([0,105]\) を105個の単位区間に分け、各区間を二分木で細分する。各末端区間で余弦の4次Taylor多項式を使い、5次の剰余を含めても目標値 \(320717/250000\) に対する二乗の比較に \(1/4000000\) の余裕があることを有理演算で検査する。\lean|refined_dual_band_of_dyadic| が各区間の比較を \([0,\pi/(3/100)]\) にまとめ、余弦和の偶性と周期性を使って全周波数の評価に移す。
 

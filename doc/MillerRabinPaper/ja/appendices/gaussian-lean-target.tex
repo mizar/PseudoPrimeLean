@@ -64,25 +64,9 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 \endhead
 \bottomrule
 \endlastfoot
-K141・K156 の重み & 昇冪順の \(Q\) の係数。規格化係数は重みの外に掛ける。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141の係数}、\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156の係数} \\
-K186 の \(B\) & \(v_0,\ldots,v_{40}\) から \(Q\) を作り、\(Q^2\) の昇冪係数を逆変換する。規格化は \(B\) に含める。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{核の整数列} \\
-K186 の \(M_{\mathrm{mass}}\) & \(\lvert Q(a+it)\rvert^2\) と有理漸化式から絶対質量を求める。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighMassTransform.lean}{絶対質量の変換} \\
-K186 の \(P_{\mathrm{Abel}}\) & \((9/4-d/dv)^2B\) の二乗モーメントを評価し、有限域と高域の Abel 誤差に渡す。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelSquare.lean}{二乗モーメント認証} \\
-K186 の \(P_9,P_{11}\) & 比較差を減衰率ごとにまとめ、21端点の下界と細分後の23区間の曲率上界を認証する。 & \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapEndpointCert.lean}{端点認証}、\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapCurvCert.lean}{曲率認証} \\
+K141・K156 の重み & 昇冪順の \(Q\) の係数。規格化係数は重みの外に掛ける。 & \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141の係数}、\MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156の係数} \\
+K186 の \(B\) & \(v_0,\ldots,v_{40}\) から \(Q\) を作り、\(Q^2\) の昇冪係数を逆変換する。規格化は \(B\) に含める。 & \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{核の整数列} \\
+K186 の \(M_{\mathrm{mass}}\) & \(\lvert Q(a+it)\rvert^2\) と有理漸化式から絶対質量を求める。 & \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighMassTransform.lean}{絶対質量の変換} \\
+K186 の \(P_{\mathrm{Abel}}\) & \((9/4-d/dv)^2B\) の二乗モーメントを評価し、有限域と高域の Abel 誤差に渡す。 & \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelSquare.lean}{二乗モーメント認証} \\
+K186 の \(P_9,P_{11}\) & 比較差を減衰率ごとにまとめ、21端点の下界と細分後の23区間の曲率上界を認証する。 & \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapEndpointCert.lean}{端点認証}、\MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapCurvCert.lean}{曲率認証} \\
 \end{longtable}
-
-\subsection{固定した初期底を通過する Carmichael 数}\label{app:agp-initial-bases}
-\begin{leancode}
-def AGPInitialBasesUnbounded : Prop :=
-  ∀ B C : ℕ,
-    ∃ a : ℕ,
-      C < a ∧
-        Nat.IsCarmichael a ∧
-          ∀ b : ℕ,
-            0 < b →
-              b ≤ B →
-                let (s, d) := Nat.maxPowDvdDiv 2 (a - 1)
-                (b : ZMod a) ^ d = 1 ∨ ∃ j < s, (b : ZMod a) ^ (2 ^ j * d) = -1
-\end{leancode}
-
-\PaperInput{appendices/agp-finite-bases}

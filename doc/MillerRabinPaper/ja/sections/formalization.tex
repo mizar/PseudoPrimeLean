@@ -35,12 +35,17 @@ GRH の同値形 & \lean|zeros_on_line_iff_grh|、\lean|primitive_zeros_on_line_
 系~\ref{thm:mr-cumulative}の全域累積上界 & 全域の判定 \cite{R13} & 点ごとの評価を非減少な \(\min\{F,B_d\}\) によって累積化する \\
 付録~\ref{app:low-mr-envelope}の低域改善 & 16係数、四分の一上界 \cite{MRQuarterCriterion663}、有限分類 \cite{R21} & 追加係数を組み合わせた包絡の単調性を紙上で示す \\
 有限底の存在上界（補題~\ref{prop:structural-agp-bound}） & \lean|leastPassingCarmichael_le_golden_GRH| \cite{AGPQuantLean} & 現行の定理を引用する。補題~\ref{prop:finite-base-duality}・\ref{cor:cumulative-agp-lower}は紙上の帰結 \\
-改良スプラインの判定 & \lean|refined_prime_criterion_27006127589021|、\lean|refined_global_witness_27006127589021| \cite{MRGlobalSpline} & \(L\ge8\) の厳密上界。小入力の評価との接続は第~\ref{sec:mr-spline-global}節 \\
+改良スプラインの判定 & \lean|refined_prime_criterion_27006127589021|、\lean|refined_global_witness_27006127589021| \cite{MRQuadratic} & \(L\ge8\) の厳密上界。小入力の評価との接続は第~\ref{sec:mr-spline-global}節 \\
+中域の上下界 & \lean|refined_prime_upper_past_support|、\lean|refined_prime_lower_log28_of_psi| \cite{MRRefinedMiddlePrimeUpper,MRRefinedMiddlePrimeLower} & 式~\eqref{eq:mr-spline-upper} と式~\eqref{eq:mr-spline-lower-jump} から導く下界を接続する \\
+係数 \(0.27\) の有限判定 & \lean|refined_prime_027_of_psi|、\lean|refined_strict_witness_027_of_psi| \cite{MRRefinedFinite027} & \(L\le300000\) で GRH と片側 Chebyshev 評価を仮定する \\
 系 J & \lean|prime_millerRabin_027007_gaussian_criterion| \cite{R13} & 全域の Gaussian 補正形の判定同値 \\
 Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|mr_compressed_prefix|、\lean|mr_affine_prefix| & \(L\ge663\) を覆う二次上界の選択。係数と上端は \lean|CoefficientRefinement.lean| にある \\
 \end{longtable}
 
-2026年12月10日の作業ツリーでは比較課題の解答を対象ビルドし、四つの判定定理の公理依存を調べた。四定理はいずれも \lean|propext|、\lean|Classical.choice|、\lean|Quot.sound| に依存する。改良スプラインの全域判定、有限域と高域の厳密上界についても、既存のビルド成果物への公理検査は同じ三公理を報告した。
+\paragraph{四分の一評価を呼び出す}
+\lean|QuarterStair679.lean| を読み込み、目的に応じて \lean|quarter_witness_to67909025|（棄却底）、\lean|quarter_stair_witness_67909025|（\(L\ge8\) での厳密上界）、\lean|prime_millerRabin_025_L67909025_criterion|（素数判定）を使う。いずれも \(L\le679.09025\) を受け取るため、より小さい上端を使う呼び出しでは不等式の推移律で範囲条件を与えられる。~\cite{MRQuarter679}
+
+2026年12月11日（日本時間）に、引用する実装版の比較課題解答を増分ビルドし、四つの判定定理の推移的公理依存を調べた。四定理はいずれも \lean|propext|、\lean|Classical.choice|、\lean|Quot.sound| に依存する。GRH は各定理の明示的な引数として残る。改良スプラインの全域判定、有限域と高域の厳密上界については、別に既存のビルド成果物を検査した際に同じ三公理を確認した。
 
 \paragraph{素因子構造の被覆}
 \lean|CompositeFactorPartition.lean| の \lean|composite_factor_cases| は、
@@ -55,21 +60,6 @@ Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|
 K186 では \lean|k186_finite_gap_pos_grouped| が18端点の下界と閉区間の曲率上界を使い、17区間の補間で \(30\le x\le61\) の正値性を示す。\lean|k186_finite_budget| はこの正値性を使う。最小補間余裕は \(307974121379/8192000000000\) で、\([635/16,1363/32]\) で得られる。\cite{MRK186CheckedBudget}
 
 四つの判定定理の公理依存を調べるコマンドを付録~\ref{app:mr-audit-target}に示す。
-
-\subsection{Larsen 型の Carmichael 数構成}
-現行の \lean|larsen_mr_bounds_of_GRH| は、Dirichlet の GRH の下で、固定した \(p>2\)、\(K>0\) と十分大きい各実数 \(X\) に対し、
-\[
-\left(X,X+\frac{X}{(\log X)^{1/p}}\right)
-\]
-内に Carmichael 数の有限集合を与える。その個数の下界は
-\[
- \exp\!\left(\frac{\log X}{(\log\log X)^p}\right)
-\]
-である。各 \(n\) は \(K\log\log n\,\log\log\log n\) 以下の正整数底をすべて通過する。
-篩では、小素因子を持つ添字の寄与を引いた後の重み付き余裕を使い、
-五つの素数値を与える添字の個数を下から評価する。
-\lean|LarsenGRHConstruction.lean| の
-\lean|larsen_uniform_five_of_GRH| がこの個数下界を各補助集合と使用可能な剰余類に一様に与え、短区間構成に渡す。\cite{MRLarsen,Larsen2023}
 
 \subsection{短い数値証明書と有限計算}\label{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97}
 

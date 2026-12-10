@@ -18,10 +18,6 @@ CONTENTS = SHARED / "contents.tex"
 STATUS = ROOT / "translation-status.json"
 
 
-def tex_url(url):
-    return url.replace("#", r"\#")
-
-
 def read(path):
     return path.read_text(encoding="utf-8")
 
@@ -73,8 +69,8 @@ def generated_files():
     )
     rows = "\\newcommand{\\PaperLowRangeRows}{%\n" + "".join(
         rf"\({endpoint}\) & \({decimal_endpoint}\) & \({coefficient}\) & "
-        rf"\({decimal_coefficient}\) & \href{{{tex_url(url)}}}{{\texttt{{{file}}}}}\\%" + "\n"
-        for endpoint, decimal_endpoint, coefficient, decimal_coefficient, url, file in low_range
+        rf"\({decimal_coefficient}\) & \MRSourceLink{{{path}}}{{\texttt{{{file}}}}}\\%" + "\n"
+        for endpoint, decimal_endpoint, coefficient, decimal_coefficient, path, file in low_range
     ) + "}\n"
     generated = {
         SHARED / "generated-results.tex": macros,
@@ -96,11 +92,12 @@ def source_files(edition, path, seen):
 
 def section_revision(edition, name):
     if name == "abstract":
-        entries = (
-            ["ja/MR_Paper_JA.tex"] if edition == "ja"
-            else ["MR_Paper_EN.tex", "en/abstract.tex"]
-        )
-        entries += [f"{edition}/fonts.tex", f"{edition}/names.tex"]
+        entries = [
+            f"{edition}/MR_Paper_{edition.upper()}.tex",
+            f"{edition}/abstract.tex",
+            f"{edition}/fonts.tex",
+            f"{edition}/names.tex",
+        ]
     else:
         entries = [f"{edition}/{name}.tex"]
     files = set()
@@ -111,7 +108,12 @@ def section_revision(edition, name):
 
 def digest(files):
     combined = hashlib.sha256()
-    for path in sorted(files):
+    # pathlib orders paths differently on Windows and POSIX.
+    def path_order(path):
+        parts = path.relative_to(PROJECT).parts
+        return tuple(part.casefold() for part in parts), parts
+
+    for path in sorted(files, key=path_order):
         key = (path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT)
                else "project/" + path.relative_to(PROJECT).as_posix())
         combined.update(key.encode())

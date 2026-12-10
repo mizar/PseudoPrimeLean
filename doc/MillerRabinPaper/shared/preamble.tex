@@ -48,6 +48,9 @@
 
 \newcommand{\PaperInput}[1]{\input{\PaperLanguageDir/#1.tex}}
 \input{shared/generated-results.tex}
+\newcommand{\MRSourceLink}[2]{\href{https://github.com/mizar/PseudoPrimeLean/blob/\MRReferenceRevision/#1}{#2}}
+\newcommand{\MRReferenceFile}[1]{\MRSourceLink{#1}{\nolinkurl{#1}}}
+\newcommand{\MRReferenceRepo}{\href{https://github.com/mizar/PseudoPrimeLean/tree/\MRReferenceRevision}{PseudoPrimeLean}}
 \input{shared/low-range-rows.tex}
 
 \newcommand{\PaperLeanSnippet}[1]{%

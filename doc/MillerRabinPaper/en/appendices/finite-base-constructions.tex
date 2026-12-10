@@ -1,0 +1,117 @@
+\section{Constructing composites that pass a finite set of bases}\label{app:mr-finite-base-constructions}
+
+The constructions in this appendix give the existence of the thresholds in Section~\ref{sec:sequence-comparison}. We give unconditional existence for a fixed initial set of bases, size bounds and a Larsen-type short-interval construction under GRH, and certificates for finite sets of candidates.
+
+\subsection{Composites passing a finite set of bases and bounds on their size}\label{sec:agp-finite-bases}
+
+For a finite set \(A\) of positive integers, let \(m(A)\) be the least odd composite satisfying \(\operatorname{Pass}(n,a)\) for every \(a\in A\), and \(m_{\mathrm C}(A)\) the least Carmichael number with the same property.
+
+For any natural numbers \(B,C\), there exists a Carmichael number greater than \(C\) passing all integer bases \(1,\ldots,B\). This unconditional theorem is formalized in the Lean sources cited in Appendix~\ref{app:agp-initial-bases}. It gives existence of every \(M_k\) from Section~\ref{sec:sequence-comparison} and implies \(Q_{\mathrm{MR}}(N)\to\infty\). \cite{AGP94,AGPLean}
+
+By the same theorem both minima are defined, with \(m(A)\le m_{\mathrm C}(A)\), and both are nondecreasing under \(A\subseteq A'\). The inequality \(m_{\mathrm C}(A)\le X\) is equivalent to existence of a Carmichael number up to \(X\) that passes every base. Passing depends on the residue of the base modulo \(n\). For example, \(n\mid a\) forces rejection.
+
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
+\toprule
+Search domain & Existence or nonexistence condition\\
+\midrule
+Positive finite bases, unbounded input & Unconditionally, arbitrarily large inputs pass every base.\\
+Odd composites up to \(X\) & Existence means \(m(A)\le X\), and nonexistence means \(m(A)>X\).\\
+Carmichael numbers up to \(X\) & Use the same comparison with \(m_{\mathrm C}(A)\).\\
+Specified candidate prime factors & For each subset, test the Korselt conditions, coprimality with the bases, and agreement of the 2-adic valuations of the local orders. When all prime factors are \(3\bmod4\), compare the local Legendre symbols (Appendix~\ref{app:agp-product-certificate}).\\
+Fixed finite catalogue & Check coprimality and the local conditions for each candidate. Lemma~\ref{lem:agp-catalogue-colouring} tests a uniform guarantee for catalogues governed by local signs.\\
+Group construction at a fixed modulus & Under the candidate hypotheses of Appendix~\ref{app:agp-product-certificate}, remove singletons with product 1 from candidates of a common passing signature. A nonempty subproduct equal to 1 then gives a Carmichael number.\\
+Fixed family of three linear forms & Congruence conditions and simultaneous primality give existence. A base rejecting all parameters gives nonexistence (Appendix~\ref{app:agp-three-prime-families}).\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{prooflemma}[Bounded existence and the cumulative maximum]\label{prop:finite-base-duality}
+For an integer \(X\ge9\) and real \(B\ge0\), put \(P_B=\{p\le B:p\text{ prime}\}\). Then
+\[
+ m(P_B)\le X\quad\Longleftrightarrow\quad Q_{\mathrm{MR}}(X)>B.
+\]
+Consequently, under GRH, \(B\ge F(\log X)\) implies \(m(P_B)>X\).
+\end{prooflemma}
+\begin{proof}
+An odd composite \(n\) passes every base in \(P_B\) exactly when \(q_{\mathrm{MR}}(n)>B\). Quantifying over odd composites up to \(X\) gives the equivalence. Under GRH, Corollary~\ref{thm:mr-cumulative} gives \(Q_{\mathrm{MR}}(X)\le F(\log X)\).
+\end{proof}
+
+Thus under GRH, if \(A\) contains every prime up to \(F(\log X)\), then \(m(A)>X\). The largest base alone does not decide coverage. For \(A=\{19\}\), the input 9 passes since \(19\equiv1\pmod9\).
+
+In particular, under GRH let \(B\ge2\) and let an odd composite \(n\) pass all bases in \(P_B\). From \(B<q_{\mathrm{MR}}(n)\le\max\{2,d(\log n)^2\}\) we get \(n>\exp(\sqrt{B/d})\). For a nonexceptional type, or when \(\log n\le\MRQuarterLimit\), the quarter-square bound gives \(n>\exp(2\sqrt B)\). The bound retaining the Gaussian correction is \(B<F(\log n)\).
+
+\paragraph{Structural existence upper bound under GRH}
+Let \(r(A)\) be the \(\mathbb F_2\)-dimension spanned by \(A\) in the square-class group of the positive rationals. Let \(\nu_3(A)\) count primes congruent to \(3\bmod4\) that divide some member of \(A\), and put \(H_C(A)=C+r(A)+\log(\nu_3(A)+2)\).
+
+\begin{prooflemma}[Upper bound for a Carmichael number passing all bases]\label{prop:structural-agp-bound}
+Assume GRH and let \(\phi=(1+\sqrt5)/2\). For every \(\gamma>1/\log\phi\), some \(C_\gamma>e^e\) satisfies, for every finite set \(A\) of positive integers,
+\[
+ m_{\mathrm C}(A)\le
+ \exp\!\left(H_{C_\gamma}(A)^{\gamma\log\log H_{C_\gamma}(A)}\right).
+\]
+\end{prooflemma}
+We cite \lean|leastPassingCarmichael_le_golden_GRH|. The theorem supplies an existential constant \(C_\gamma\), uniform in \(A\). Appendix~\ref{app:agp-product-certificate} gives product bounds from concrete candidate primes. \cite{AGPQuantLean}
+
+\begin{prooflemma}[Quantitative lower bound for the cumulative maximum]\label{cor:cumulative-agp-lower}
+For all sufficiently large integers \(X\), unconditionally,
+\[
+ Q_{\mathrm{MR}}(X)>(\log X)^{1/(3\log\log\log X)}.
+\]
+Under GRH, for any \(\kappa>1/\log\phi\), the 3 in the denominator can be replaced by \(\kappa\) for sufficiently large \(X\).
+\end{prooflemma}
+\begin{proof}
+Unconditionally, write \(h_3(X)\) for the right side and apply AGP Theorem 3 to the first \(k=\lfloor h_3(X)\rfloor\) prime bases. A Carmichael number up to \(X\) passes them all, so \(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1>h_3(X)\). \cite{AGP94}
+
+Under GRH choose \(1/\log\phi<\gamma<\kappa\) and fix \(C_\gamma\) of Lemma~\ref{prop:structural-agp-bound}. Put \(T=\log\log X\) and \(k=\lfloor\exp(T/(\kappa\log T))\rfloor\). The first \(k\) prime bases have independent square classes, and at most \(k\) are \(3\bmod4\). Thus the structural parameter is at most \(h=C_\gamma+k+\log(k+2)\). As \(\log h\sim T/(\kappa\log T)\) and \(\log\log h\sim\log T\), \(\gamma\log h\log\log h<T\) for sufficiently large \(X\). Hence \(\exp(h^{\gamma\log\log h})<X\), and \(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1\) again gives the result.
+\end{proof}
+
+\paragraph{Number of bases needed in an arbitrary prime set}
+Put \(h_\kappa(X)=(\log X)^{1/(\kappa\log\log\log X)}\). For sufficiently large \(X\), any prime-base set \(A\) rejecting every odd composite up to \(X\) must have \(|A|>h_3(X)\) unconditionally, by applying AGP Theorem 3 to \(A\). Under GRH, for each \(\kappa>1/\log\phi\), it must have \(|A|>h_\kappa(X)\). Indeed, if \(|A|\le\lfloor h_\kappa(X)\rfloor=k\), independence of prime square classes gives \(r(A)=|A|\le k\), and \(\nu_3(A)\le k\). The inversion of the structural parameter above is uniform over the selection of bases, giving \(m_{\mathrm C}(A)<X\). \cite{AGP94}
+
+More generally, under GRH and for fixed \(\kappa>1/\log\phi\), there is \(X_0(\kappa)\) independent of \(A\). For every integer \(X\ge X_0(\kappa)\) and finite set \(A\) of positive integers, \(r(A)+\log(\nu_3(A)+2)\le h_\kappa(X)\) implies \(m_{\mathrm C}(A)<X\). In Lemma~\ref{prop:structural-agp-bound}, choose \(1/\log\phi<\gamma<\kappa\). The structural parameter is at most \(C_\gamma+h_\kappa(X)\) and the same inversion applies. Rejecting all odd composites up to \(X\) therefore requires this structural quantity to exceed \(h_\kappa(X)\).
+
+\subsection{Carmichael numbers passing a fixed initial set of bases}
+\label{app:agp-initial-bases}
+
+\begin{leancode}
+def AGPInitialBasesUnbounded : Prop :=
+  ∀ B C : ℕ,
+    ∃ a : ℕ,
+      C < a ∧
+        Nat.IsCarmichael a ∧
+          ∀ b : ℕ,
+            0 < b →
+              b ≤ B →
+                let (s, d) := Nat.maxPowDvdDiv 2 (a - 1)
+                (b : ZMod a) ^ d = 1 ∨ ∃ j < s, (b : ZMod a) ^ (2 ^ j * d) = -1
+\end{leancode}
+
+For every fixed finite initial interval of positive integer bases, there
+are arbitrarily large Carmichael numbers that pass the strong test at
+all of those bases. The construction supplies a congruence condition on
+the factors that makes the strong conditions agree across the factors.
+The cited formalization relates that construction to the least common
+passing Carmichael number. Its quantitative GRH estimate and the
+Larsen-type conditional construction in Appendix~\ref{app:mr-larsen-construction}
+are separate results. \cite{AGP94,AGPLean,AGPQuantLean,Larsen2023}
+
+\subsection{A Larsen-type construction of Carmichael numbers}\label{app:mr-larsen-construction}
+
+Under Dirichlet GRH, \lean|larsen_mr_bounds_of_GRH| gives, for fixed
+\(p>2\), \(K>0\), and every sufficiently large real \(X\), at least
+\(\exp(\log X/(\log\log X)^p)\) Carmichael numbers in
+\[
+\left(X,X+\frac{X}{(\log X)^{1/p}}\right).
+\]
+Each passes all positive integer bases up to
+\(K\log\log n\,\log\log\log n\).
+The sieve subtracts the weight of parameters with small prime
+factors and uses the remaining margin to bound the number of
+parameters that yield five prime values.
+In \lean|LarsenGRHConstruction.lean|, \lean|larsen_uniform_five_of_GRH|
+supplies this count uniformly over the auxiliary sets and usable
+residue classes for the short-interval construction.
+\cite{MRLarsen,Larsen2023}
+
+\PaperInput{appendices/agp-finite-bases}

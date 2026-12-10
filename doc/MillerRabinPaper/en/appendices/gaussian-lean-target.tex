@@ -108,40 +108,13 @@ Item & Input and role & Lean source \\
 \bottomrule
 \endlastfoot
 K141 and K156 weights & Coefficients of \(Q\) in ascending powers, with the normalization multiplying the weight externally. &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 coefficients}, \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 coefficients} \\
+ \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 coefficients}, \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 coefficients} \\
 K186 \(B\) & Form \(Q\) from \(v_0,\ldots,v_{40}\) and invert the ascending coefficients of \(Q^2\). Include the normalization in \(B\). &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{Kernel integer sequence} \\
+ \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{Kernel integer sequence} \\
 K186 \(M_{\mathrm{mass}}\) & Compute absolute mass from \(|Q(a+it)|^2\) and a rational recurrence. &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighMassTransform.lean}{Absolute-mass transform} \\
+ \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighMassTransform.lean}{Absolute-mass transform} \\
 K186 \(P_{\mathrm{Abel}}\) & Bound the square moment of \((9/4-d/dv)^2B\) for the finite and high Abel errors. &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelSquare.lean}{Square-moment certificate} \\
+ \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelSquare.lean}{Square-moment certificate} \\
 K186 \(P_9,P_{11}\) & Group the comparison gap by decay rate. Certify lower bounds at 21 endpoints and curvature upper bounds for the 23 subdivided intervals. &
- \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapEndpointCert.lean}{Endpoint certificate}, \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapCurvCert.lean}{Curvature certificate} \\
+ \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapEndpointCert.lean}{Endpoint certificate}, \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapCurvCert.lean}{Curvature certificate} \\
 \end{longtable}
-
-\subsection{Carmichael numbers passing a fixed initial set of bases}
-\label{app:agp-initial-bases}
-
-\begin{leancode}
-def AGPInitialBasesUnbounded : Prop :=
-  ∀ B C : ℕ,
-    ∃ a : ℕ,
-      C < a ∧
-        Nat.IsCarmichael a ∧
-          ∀ b : ℕ,
-            0 < b →
-              b ≤ B →
-                let (s, d) := Nat.maxPowDvdDiv 2 (a - 1)
-                (b : ZMod a) ^ d = 1 ∨ ∃ j < s, (b : ZMod a) ^ (2 ^ j * d) = -1
-\end{leancode}
-
-For every fixed finite initial interval of positive integer bases, there
-are arbitrarily large Carmichael numbers that pass the strong test at
-all of those bases. The construction supplies a congruence condition on
-the factors that makes the strong conditions agree across the factors.
-The cited formalization relates that construction to the least common
-passing Carmichael number. Its quantitative GRH estimate and the
-Larsen-type conditional construction in Section~\ref{sec:formalization}
-are separate results. \cite{AGP94,AGPLean,AGPQuantLean,Larsen2023}
-
-\PaperInput{appendices/agp-finite-bases}

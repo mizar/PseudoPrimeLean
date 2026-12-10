@@ -217,7 +217,7 @@ n\text{ は奇合成数},\qquad n<M_k
 \]
 である。\(N<M_k\) なら式~\eqref{eq:oeis-threshold-bound}を有限集合の各入力に適用できる。\(N<9\) では空集合の規約で左辺が成立する。逆に \(N\ge M_k\) なら、\(M_k\) 自身が最初の \(k\) 底を通過するので \(Q_{\mathrm{MR}}(N)\ge q_{\mathrm{MR}}(M_k)>p_k\) となる。
 
-第~\ref{sec:agp-finite-bases}節の定理により、\(M_k\) はすべての \(k\ge1\) で存在する。\(M_0=9\) と置くと、\(N\ge9\) に対して
+付録~\ref{sec:agp-finite-bases}の定理により、\(M_k\) はすべての \(k\ge1\) で存在する。\(M_0=9\) と置くと、\(N\ge9\) に対して
 \[
  Q_{\mathrm{MR}}(N)=p_{1+\max\{k\ge0:M_k\le N\}}.
 \]
@@ -295,122 +295,7 @@ n\text{ は奇合成数},\qquad n<M_k
 
 先頭 \(k\) 底を通過する候補 \(C\) が見つかっただけなら、得られるのは \(M_k\le C\) という上界である。それだけでは \(n<C\) の全入力への \eqref{eq:oeis-threshold-bound} は得られない。本稿の比較には、最小性が確定した項、または独立に証明された下界 \(B\le M_k\) を用いる。
 
-\subsection{有限底集合の共通通過数とサイズ評価}\label{sec:agp-finite-bases}
-
-正整数の有限集合 \(A\) を取る。すべての \(a\in A\) について
-\(\operatorname{Pass}(n,a)\) を満たす最小の奇合成数を \(m(A)\)、
-同じ条件を満たす最小の Carmichael 数を \(m_{\mathrm C}(A)\) とする。
-
-任意の自然数 \(B,C\) に対し、\(C\) より大きく整数底 \(1,\ldots,B\) をすべて通過する Carmichael 数が存在する。この無条件の定理はLeanで形式化されている（付録~\ref{app:agp-initial-bases}）。\cite{AGP94,AGPLean} この存在定理により第~\ref{sec:sequence-comparison}節の各閾値 \(M_k\) が定義でき、\(Q_{\mathrm{MR}}(N)\to\infty\) も従う。
-
-上の無条件存在定理から両者は定義され、\(m(A)\le m_{\mathrm C}(A)\) である。
-\(A\subseteq A'\) なら、どちらの最小値も \(A'\) の方が大きいか等しい。
-また \(m_{\mathrm C}(A)\le X\) は、\(X\) 以下に全底を通過する
-Carmichael 数が存在することと同値である。
-通過条件は法 \(n\) における底の剰余で定まる。例えば \(n\mid a\) ならその底では棄却される。
-
-\begin{center}
-\begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
-\toprule
-対象 & 存在・非存在を判定する条件\\
-\midrule
-上端を設けない正の有限底 & 無条件の存在定理により任意に大きい全底通過数がある。\\
-\(X\) 以下の奇合成数 & 存在は \(m(A)\le X\)、非存在は \(m(A)>X\) に対応する。\\
-\(X\) 以下の Carmichael 数 & 同じ比較を \(m_{\mathrm C}(A)\) に対して行う。\\
-指定した素因子候補 & 各部分集合で Korselt 条件、底との互いに素性、局所位数の2進付値の一致を調べる。全素因子が \(3\bmod4\) なら局所 Legendre 記号の一致に帰着する（付録~\ref{app:agp-product-certificate}）。\\
-固定した有限カタログ & 各候補で底との互いに素性と局所条件を調べる。局所符号で判定できるカタログの一様保証は補題~\ref{lem:agp-catalogue-colouring}で判定する。\\
-固定した法の群構成 & 付録~\ref{app:agp-product-certificate} の候補条件の下で、同じ通過署名を持つ候補から単独で積1になるものを除き、非空の部分積1で Carmichael 数を構成する。\\
-固定した三線形式族 & 合同条件と同時素数性から存在を得る。全パラメータに共通する棄却底があれば非存在となる
-（付録~\ref{app:agp-three-prime-families}）。\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{prooflemma}[上限内の存在と累積最大値]\label{prop:finite-base-duality}
-整数 \(X\ge9\) と実数 \(B\ge0\) に対し、\(P_B=\{p\le B:p\text{ は素数}\}\) とおくと、
-\[
- m(P_B)\le X\quad\Longleftrightarrow\quad Q_{\mathrm{MR}}(X)>B.
-\]
-従って、GRH の下では \(B\ge F(\log X)\) なら \(m(P_B)>X\) である。
-\end{prooflemma}
-\begin{proof}
-奇合成数 \(n\) が \(P_B\) の全底を通過することは
-\(q_{\mathrm{MR}}(n)>B\) と同値である。これを \(X\) 以下の奇合成数について
-量化すれば第一の同値を得る。GRH の下では系~\ref{thm:mr-cumulative}により
-\(Q_{\mathrm{MR}}(X)\le F(\log X)\) である。
-\end{proof}
-
-従って、\(A\) が \(F(\log X)\) 以下のすべての素数を含むなら、
-GRH の下で \(m(A)>X\) である。底の最大値だけではこの条件を判定できない。
-例えば \(A=\{19\}\) では \(19\equiv1\pmod9\) なので9が通過する。
-
-特に GRH の下で \(B\ge2\) とし、\(P_B\) の全底を通過する奇合成数 \(n\) を考える。
-\(B<q_{\mathrm{MR}}(n)\le\max\{2,d(\log n)^2\}\) から
-\(n>\exp(\sqrt{B/d})\) が従う。非例外型または \(\log n\le\MRQuarterLimit{}\) では、
-四分の一上界により \(n>\exp(2\sqrt B)\) となる。
-Gaussian 補正を保つ形では \(B<F(\log n)\) を使う。
-
-\paragraph{GRH 下の構造的存在上界}
-\(r(A)\) を、\(A\) が正の有理数の平方類群に張る \(\mathbb F_2\) 上の次元とする。
-\(\nu_3(A)\) を、\(A\) の元のいずれかを割る \(3\bmod4\) の素数の個数とし、
-\(H_C(A)=C+r(A)+\log(\nu_3(A)+2)\) とおく。
-
-\begin{prooflemma}[共通通過 Carmichael 数の上界]\label{prop:structural-agp-bound}
-GRH を仮定し、\(\phi=(1+\sqrt5)/2\) とする。
-任意の \(\gamma>1/\log\phi\) に対し、ある \(C_\gamma>e^e\) が存在し、
-すべての正整数の有限集合 \(A\) について
-\[
- m_{\mathrm C}(A)\le
- \exp\!\left(H_{C_\gamma}(A)^{\gamma\log\log H_{C_\gamma}(A)}\right)
-\]
-が成り立つ。
-\end{prooflemma}
-現行の \lean|leastPassingCarmichael_le_golden_GRH| を引用する。\cite{AGPQuantLean}
-定数 \(C_\gamma\) は底集合 \(A\) に一様である。引用する定理はその数値を指定していない。
-具体的な候補素数から得られる積上界は付録~\ref{app:agp-product-certificate}に示す。
-
-\begin{prooflemma}[累積最大値の定量的下界]\label{cor:cumulative-agp-lower}
-十分大きい整数 \(X\) に対して、無条件で
-\[
- Q_{\mathrm{MR}}(X)>(\log X)^{1/(3\log\log\log X)}
-\]
-が成り立つ。さらに GRH の下では、任意の \(\kappa>1/\log\phi\) に対して、
-十分大きい \(X\) で右辺の \(3\) を \(\kappa\) に置き換えられる。
-\end{prooflemma}
-\begin{proof}
-無条件の場合は、右辺を \(h_3(X)\) と書き、AGP の定理3を先頭
-\(k=\lfloor h_3(X)\rfloor\) 個の素数底に適用する。\cite{AGP94}
-全底を通過する Carmichael 数が \(X\) 以下に存在するので、
-\(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1>h_3(X)\) である。
-
-GRH の下では \(1/\log\phi<\gamma<\kappa\) を選び、
-補題~\ref{prop:structural-agp-bound}の \(C_\gamma\) を固定する。
-\(T=\log\log X\)、\(k=\lfloor\exp(T/(\kappa\log T))\rfloor\) とする。
-先頭 \(k\) 個の素数底は独立な平方類をなし、そのうち \(3\bmod4\) の素数は
-高々 \(k\) 個なので、構造的高さは \(h=C_\gamma+k+\log(k+2)\) 以下である。
-\(\log h\sim T/(\kappa\log T)\) および \(\log\log h\sim\log T\) より、
-\(\gamma\log h\log\log h<T\) が十分大きい \(X\) で成り立つ。
-従って \(\exp(h^{\gamma\log\log h})<X\) であり、再び
-\(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1\) を使えば結論を得る。
-\end{proof}
-
-\paragraph{任意の素数底集合に必要な底数}
-\(h_\kappa(X)=(\log X)^{1/(\kappa\log\log\log X)}\) とおく。
-十分大きい \(X\) に対し、\(X\) 以下のすべての奇合成数を棄却できる
-素数底集合 \(A\) には、無条件で \(|A|>h_3(X)\) が必要である。
-GRH の下では、任意の \(\kappa>1/\log\phi\) に対して
-\(|A|>h_\kappa(X)\) が必要となる。
-無条件では AGP の定理3に \(A\) を適用する。\cite{AGP94}
-GRH の下で \(|A|\le\lfloor h_\kappa(X)\rfloor=k\) なら、
-素数の平方類は独立なので \(r(A)=|A|\le k\)、また \(\nu_3(A)\le k\) である。
-上の構造的高さの逆算が底の選び方によらず使え、\(m_{\mathrm C}(A)<X\) を得る。
-
-GRH の下で \(\kappa>1/\log\phi\) を固定すると、\(A\) に依存しない \(X_0(\kappa)\)
-が存在する。任意の整数 \(X\ge X_0(\kappa)\) と正整数の有限集合 \(A\) に対して、
-\(r(A)+\log(\nu_3(A)+2)\le h_\kappa(X)\) なら \(m_{\mathrm C}(A)<X\) である。
-実際、補題~\ref{prop:structural-agp-bound}で \(1/\log\varphi<\gamma<\kappa\) を選ぶと、
-構造的高さは \(C_\gamma+h_\kappa(X)\) 以下になり、同じ逆算を適用できる。
-従って \(X\) 以下の全奇合成数を棄却するには、この構造的な量が \(h_\kappa(X)\) を超える必要がある。
+有限個の底を共通に通過する合成数の存在から、MRの記録を定める閾値がすべて存在し、累積最大値が発散することが分かる。構成とサイズ評価は付録~\ref{app:mr-finite-base-constructions}に示す。
 
 \subsection{一様 Korselt 三素数積と MR の記録例の接点}\label{ux4e00ux69d8-korselt-ux4e09ux91cdux7a4dux3068-mr-ux306eux8a18ux9332ux4f8bux306eux63a5ux70b9}
 

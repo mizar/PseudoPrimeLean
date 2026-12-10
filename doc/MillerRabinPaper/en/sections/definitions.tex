@@ -163,10 +163,28 @@ bound. Appendix~\ref{app:additional-coefficients} gives the four-factor
 types and further coefficient estimates.
 
 \subsection{Uniform Korselt triples}
-\label{ux4e00ux69d8-korselt-ux4e09ux7d20ux6570ux7a4d}
+\label{ux4e00ux69d8-korselt-ux4e09ux7d20ux6570ux7a4d}\label{sec:ukt-details}
 
-Using distinct odd primes ordered as \(p_1<p_2<p_3\), write the
-definition from the introduction as
+UKT stands for \emph{Uniform Korselt Triple}. The number \(8911\) illustrates the three conditions.
+\begin{itemize}
+\item \textbf{T (Triple)} means \(n=p_1p_2p_3\) is a product of three distinct odd primes. Here \(8911=7\cdot19\cdot67\).
+\item \textbf{K (Korselt)} means each \(p_i-1\) divides \(n-1\). Dividing \(8910\) by \(6,18,66\) gives the integer quotients \(1485,495,135\), respectively.
+\item \textbf{U (Uniform)} means each \(p_i-1\) can be divided by 2 the same number of times. Since \(6=2\cdot3\), \(18=2\cdot9\), and \(66=2\cdot33\), the three 2-adic valuations are all 1.
+\end{itemize}
+In the example from Section~\ref{sec:roadmap-strong-test}, \(561=3\cdot11\cdot17\), the three numbers \(2,10,16\) all divide \(560\), so T and K hold. Their 2-adic valuations are \(1,1,4\), so U fails. Here we compare one less than each prime factor. The multiplicative orders above depend on the choice of base.
+
+The Korselt divisibilities are the conditions
+\[
+\forall p\text{ prime},\quad p\mid n\Longrightarrow p-1\mid n-1.
+\]
+We state squarefreeness separately. For an odd composite, the
+conjunction of squarefreeness and these divisibilities is equivalent
+to \(a^{n-1}\equiv1\pmod n\) for every integer \(a\) coprime to \(n\).
+A composite satisfying this congruence condition is a Carmichael number.
+This is Korselt's criterion.\cite{O7}
+
+For distinct odd primes ordered as \(p_1<p_2<p_3\), the conditions are
+
 \begin{equation}
 \label{eq:korselt-triple}
 n=p_1p_2p_3,\qquad p_i-1\mid n-1\quad(i=1,2,3),
@@ -188,10 +206,12 @@ def UniformKorseltTriple (n : ℕ) : Prop :=
     (∀ p q : ℕ, p.Prime → q.Prime → p ∣ n → q ∣ n → padicValNat 2 (p - 1) = padicValNat 2 (q - 1))
 \end{leancode}
 
-A \emph{nonuniform Korselt triple} satisfies
-\eqref{eq:korselt-triple} and fails \eqref{eq:uniform-two-adic}.
-The full class of nonexceptional inputs with \(\Omega(n)=3\) is
-larger. The four classes are as follows.
+We use \emph{uniform type} for triples that meet both conditions. The term
+\emph{nonexceptional} covers all odd composites satisfying
+\(\neg\operatorname{UniformKorseltTriple}(n)\). One such class is the
+\emph{nonuniform Korselt triples}, which satisfy \eqref{eq:korselt-triple}
+and fail \eqref{eq:uniform-two-adic}. The table classifies all inputs with
+\(\Omega(n)=3\).
 
 \begin{longtable}{@{}p{.33\linewidth}p{.61\linewidth}@{}}
 \toprule
@@ -208,6 +228,11 @@ Uniform Korselt triple & \(pqr\), all Korselt divisibilities hold and the valuat
 
 The nonsquarefree cases and the squarefree cases with local obstructions
 use different reductions.
+
+\paragraph{Signs of bases that pass the strong test}
+In a UKT, let \(t\) be the common 2-adic valuation. Multiply the three \(p_i=1+2^t u_i\), with \(u_i\) odd, and subtract 1. Dividing the result by \(2^t\) leaves the sum of three odd numbers plus an even number. Thus \(v_2(n-1)=t\), and all the quotients \((n-1)/(p_i-1)\) in K are odd. By Euler's criterion, \(a^{(p_i-1)/2}\) is congruent to the quadratic character value \(\chi_i(a)\) modulo \(p_i\). Raising \(1\) or \(-1\) to an odd power preserves the sign, so \(a^{(n-1)/2}\) gives the same value. If a unit passes the strong test, this last tested value is \(1\) or \(-1\) modulo \(n\), so the three local signs agree.
+
+For \(8911=7\cdot19\cdot67\) at base two the local signs are \((+,-,-)\). A pair character is \(-1\), so this base cannot pass. Indeed \(8910=2\cdot4455\) and \(2^{4455}\equiv6364\not\equiv\pm1\pmod{8911}\). Agreement of the signs is necessary for passing. For instance, base three has all three signs equal to 1 for \(29341=13\cdot37\cdot61\), yet \(3^{7335}\equiv22569\) and \(3^{14670}\equiv1\pmod{29341}\), so it is rejected.
 
 \subsection{The sequence of uniform Korselt triples}
 \label{ux4e00ux69d8-korselt-ux4e09ux91cdux7a4dux306eux6570ux5217}

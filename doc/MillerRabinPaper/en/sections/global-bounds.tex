@@ -33,36 +33,132 @@ the all-range bound of Theorem~\ref{thm:G}.\cite{MRQuarter679,MRGlobalSpline}
 
 Under GRH, \lean|refined_global_witness_27006127589021| gives a rejecting
 prime \(p<dL^2\) for every odd composite with \(L\ge8\), where
-\(d=\MRQuadraticCoefficient\). The finite bound
-\lean|refined_finite_2700612758902| holds through \(L=2\cdot10^{12}\).
-The tail comparison at \(L=4\cdot10^{13}\) holds from there onward by
-monotonicity of the scalar error. The remaining non-UKT inputs use the
-quarter-square bound. For the remaining UKT inputs, put \(X=dL^2\)
+\(d=\MRQuadraticCoefficient\). Adding the small-input branch gives the
+all-range criterion. For UKT inputs in the middle range, put \(X=dL^2\)
 and \(S=\log X\). The proof encloses \(S\) in \([55,62]\).
-\cite{MRQuadratic,MRFiniteEndpoints}
+\cite{MRQuadratic,MRFiniteEndpoints,MRFixedTail}
 
-\paragraph{Scalar inequality for the middle-range contradiction}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Range of \(L\) & Witness coefficient & Proof \\
+\midrule
+\(L<8\) & \(1/4\) (also test base two) & Small-input classification \\
+\([8,2\cdot10^{12}]\) & \(0.2700612758902\) & Finite interval certificates \\
+\((2\cdot10^{12},4\cdot10^{13})\) & \(d\) (\(1/4\) outside UKT) & Middle-range comparison \\
+\([4\cdot10^{13},\infty)\) & \(0.2700612758902\) & Endpoint bound and monotonicity \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The middle-range kernels and signed prime-power sum}
 \label{sec:mr-spline-scalar}
-Let \(w\) be the refined spline, write \(N=\int_{\mathbb R}w(u)^2\,du\),
-and let \(J=\mathrm{refinedAppendixMass}\) be its translated mass.
-The sample sum and clipping correction in
-\lean|refined_appendix_mass_certified| give
+The refined spline \(w\) takes height \(q_i/10^{15}\) at
+\(u_i=-13/4+i/10240\) for \(0\le i\le289280\). Interpolate linearly
+between the grid points and extend by zero. The endpoints have height
+zero. The integer rule \lean|refinedSplineSample| uses rounded cubic
+interpolation, a bridge sample, and rounded decay with ratio
+\(40959/40961\). The same file specifies the initial knots and rounding.%
+\cite{MRRefinedSplineSamples}
+
+With \(\delta=155/10^8\), define the translated convolution and the autocorrelation by
 \[
-J>1.2828550359318288975508\,N.
+ F_\delta(u)=\int_{\mathbb R}w(v)w(u-\delta-v)\,dv,\qquad
+ C(u)=\int_{\mathbb R}w(v)w(u+v)\,dv.
 \]
-Write \(p,q,r\) for the three prime factors and \(T(m)\) for the average
-of the pairwise Jacobi characters \(\chi_{pq},\chi_{pr},\chi_{qr}\).
-For \(\delta=155/10^8\), define the translated kernel and signed sum by
+Their supports lie in \([\delta-13/2,\delta+50]\) and \([-113/4,113/4]\), respectively.
+Write \(N=C(0)\) for the squared norm and \(T(m)\) for the average of the
+pairwise Jacobi characters \(\chi_{pq},\chi_{pr},\chi_{qr}\) of the three
+prime factors \(p,q,r\). For \(X>0\) and \(S=\log X\), set
 \[
-F_\delta(u)=\int_{\mathbb R}w(v)w(u-\delta-v)\,dv,\qquad
-P=\sum_{1\le m\le \lfloor e^{S+13/2-\delta}\rfloor}
-     \frac{\Lambda(m)}{\sqrt m}\,T(m)F_\delta(S-\log m).
+ P=\sum_{m\ge1}\frac{\Lambda(m)}{\sqrt m}\,T(m)F_\delta(S-\log m).
 \]
-At unramified primes in the all-passing range this normalization gives
-\(T(m)=1\). The sum \(P\) is \lean|refinedMidPrimeSum|. On the remaining UKT interval,
-\(S\) lies beyond the support bound for the translated correlation, so the
-correlation deficit and mirror terms vanish. The upper bound for the signed
-sum and the refined lower bound give, with \(P'=P+153.949\),
+The support makes this a finite sum. It is \lean|refinedMidPrimeSum| in Lean.
+
+\paragraph{Analytic upper bound}\label{sec:mr-spline-analytic}
+Let \(f\) be a real even continuous test of compact support, with
+angular Fourier transform \(\widehat f(t)=\int_{\mathbb R}f(u)e^{-itu}\,du\)
+and decay \(O((1+t^2)^{-1})\).
+Put \(P_\chi(f)=\sum_{m\ge1}\Lambda(m)\chi(m)f(\log m)/\sqrt m\),
+and sum \(\widehat f(\Im\rho)\) over nontrivial zeros with multiplicity
+to define \(Z_\chi(f)\). For a primitive nonprincipal real even
+character of conductor \(q_\chi\), GRH gives
+\begin{equation}\label{eq:mr-spline-explicit-formulas}
+\begin{aligned}
+ Z_\chi(f)+2P_\chi(f)&=f(0)\log q_\chi+G_{\mathrm{even}}(f),\\
+ Z_\zeta(f)+2P_1(f)&=\mathcal P(f)+G_{\mathrm{even}}(f).
+\end{aligned}
+\end{equation}
+Here \(P_1\) is the sum with the character factor set to 1 and
+\(\mathcal P(f)=\widehat f(i/2)+\widehat f(-i/2)\) is the zeta pole term,
+with the transform extended to complex arguments by compact support.
+The common Gamma term is
+\[
+ G_{\mathrm{even}}(f)=-f(0)\log\pi+
+ \frac1{2\pi}\int_{\mathbb R}\widehat f(t)\operatorname{Re}
+ \frac{\Gamma'}{\Gamma}\left(\tfrac14+\tfrac{it}{2}\right)\,dt.
+\]
+These are \lean|spline_dirichlet_explicit_formula| and
+\lean|spline_zeta_explicit_formula|. \cite{MRSplineDirichletFormula,MRSplineZetaFormula}
+
+Use the even test \(\phi_S(y)=(F_\delta(S+y)+F_\delta(S-y))/2\).
+Writing \(W=\widehat w\) gives
+\(\widehat{\phi_S}(t)=\operatorname{Re}(e^{it(S-\delta)}W(t)^2)\)
+and \(\widehat C(t)=|W(t)|^2\), so \(-Z_\chi(\phi_S)\le Z_\chi(C)\).
+For \(S\ge50+\delta\), both \(\phi_S(0)\) and the mirror sum using
+\(F_\delta(S+\log m)\) vanish. If also \(S\ge113/4\) and all prime
+bases up to \(X\) pass, \(P_\chi(C)=P_1(C)\) for each pair character.
+Equation~\eqref{eq:mr-spline-explicit-formulas} therefore cancels the
+Gamma terms of the autocorrelation and gives
+\[
+ 2P_\chi(\phi_S)\le N\log q_\chi+G_{\mathrm{even}}(\phi_S)
+                     -\mathcal P(C)+Z_\zeta(C).
+\]
+Averaging over the three pair characters gives \(P\) on the left
+and \(2NL/3\) for the conductor term. The certified pole-minus-zero
+saving \(153.995\) and the bound \(\lvert G_{\mathrm{even}}(\phi_S)\rvert<0.046\)
+then give
+\begin{equation}\label{eq:mr-spline-upper}
+ P+153.949\le 2NL/3.
+\end{equation}
+Lean obtains this inequality in \lean|refined_prime_upper_past_support|.
+\cite{MRRefinedMiddlePrimeUpper}
+
+\paragraph{Arithmetic lower bound}\label{sec:mr-spline-arithmetic}
+If all prime bases up to \(X\) pass, then \(T(m)=1\) on the terms
+with \(\Lambda(m)\ne0\) and \(m\le X\). The global bound
+\(-1/3\le T(m)\le1\) gives
+\(T(m)F_\delta(u)\ge\min\{F_\delta(u),-F_\delta(u)/3\}\)
+for \(u=S-\log m<0\). The lower envelope
+\(H_\delta=\mathrm{refinedAppendixEnvelope}\) equals \(F_\delta\)
+for \(u\ge0\) and uses piecewise cubics below this minimum for \(u<0\).
+Subdividing 32 selected negative cells into 128 parts each sharpens
+the bound. Hence
+\[
+ P\ge\sum_{m\ge1}\frac{\Lambda(m)}{\sqrt m}\,H_\delta(S-\log m).
+\]
+Set \(J=\int_{\mathbb R}e^{-u/2}H_\delta(u)\,du\).
+With \(t=Xe^{-u}\), the support lies in the integration range when \(S\ge50+\delta\), so
+\[
+ \int_1^\infty\frac{H_\delta(S-\log t)}{\sqrt t}\,dt=\sqrt X J.
+\]
+The sample sum and envelope correction in \lean|refined_appendix_mass_certified|
+give \(J>1.2828550359318288975508\,N\). \cite{MRRefinedSplineAppendixEnvelope}
+
+The jump at the origin is \(j=\tfrac43 F_\delta(0)\), with \(0<j<1.371\).
+Subtract \(j e^{-u/2}\mathbf 1_{\{u\ge0\}}\) from \(H_\delta(u)\)
+to obtain a continuous remainder. The subtracted term has prime-power
+sum \(j\psi(X)/\sqrt X\) and exponentially weighted mass \(j\).
+The RH error bound \(0.38+156e^{-S/2}\) for the remainder gives
+\begin{equation}\label{eq:mr-spline-lower-jump}
+ P\ge J\sqrt X+j\frac{\psi(X)-X}{\sqrt X}-0.38-156e^{-S/2}.
+\end{equation}
+Using \(\psi(X)\ge X-D(S)\sqrt X\) and \(D(S)\ge0\) gives the
+arithmetic lower bound in \lean|refined_prime_lower_log28_of_psi|.
+\cite{MRRefinedMiddlePrimeLower}
+
+The middle range \(55\le S\le62\) satisfies both support conditions.
+Putting \(P'=P+153.949\) and combining the bounds gives
 \[
 J\sqrt X-E_{\mathrm{gap}}(S)\le P'\le\frac{2NL}{3},
 \qquad
@@ -80,10 +176,15 @@ Squaring the exponential tangent at \(t=(S-58.81)/4\), where \(1+t>0\),
 gives \(e^{S/2}\ge5894250000000(1+t)^2\).
 The resulting quadratic comparison in \lean|gap_scalar_lt| bounds the
 right-hand side strictly below \(1.960\cdot10^{-12}\).
-Using the exact norm and the rational lower bound
-\(\sqrt d\ge0.519674201678522810236260695\), the mass margin
-\(N(1.28285503593182889755-2/(3\sqrt d))\) is strictly greater
-than \(1.960\cdot10^{-12}\). These inequalities contradict the
+The exact squared norm and the rational lower bound for \(\sqrt d\) are
+\[
+ N=\frac{10937248049524429650639079311813681}
+         {5120000000000000000000000000000000},\qquad
+ r=0.519674201678522810236260695\le\sqrt d.
+\]
+The resulting mass margin \(N(1.28285503593182889755-2/(3r))\) is
+\(1.969849448480718\ldots\cdot10^{-12}\), above the error ceiling
+\(1.960\cdot10^{-12}\). These inequalities contradict the
 all-passing hypothesis. \cite{MRQuadratic}
 
 For \(L<8\), the small-input estimate of
@@ -112,25 +213,37 @@ exponential moments of the linear interpolation basis are at least
 one to obtain
 \[
 154.19<2\cdot1.98514\cdot38.83625
-\le2\operatorname{Re}\widehat C\left(\frac{i}{4\pi}\right).
+\le2\operatorname{Re}\widehat C\left(\frac{i}{2}\right).
 \]
-The declaration \lean|refined_correlation_pole_certified| supplies this
+The corresponding argument is \(i/(4\pi)\) in Lean's \(2\pi\)
+Fourier--Laplace convention. The declaration \lean|refined_correlation_pole_certified| supplies this
 comparison to the upper bound on the middle-range signed prime sum and
 to the large-input witness theorem.\cite{MRFixedTail}
 
 \paragraph{Finite range for the coefficient \(0.27\)}
 Under GRH, for \(L\le\MRLowLimit\) the witness bound with coefficient
 \(\MRLowCoefficient\) also gives the criterion with coefficient \(0.27\).
-For the remaining interval \(\MRLowLimit\le L\le\MRConditionalFiniteLimit\),
-\lean|refined_prime_027_of_psi| in the working tree uses the one-sided
-estimate \(\psi(X)\ge X-4\sqrt X\) at \(X=0.27L^2\).
-It compares the signed prime sum by splitting the correlation overlap
-into four intervals, then joins the low-range witness bound.
+The public theorem \lean|refined_prime_027_of_psi| gives the criterion
+through \(L=\MRConditionalFiniteLimit\) under GRH and the hypothesis
+\[
+ \begin{gathered}
+ \psi(X)\ge X-A(X)\sqrt X
+ \quad\left(\frac{406340450883}{25}\le X\le24300000000\right),\\
+ A(X)=5+\frac{24300000000-X}{1380000000}.
+ \end{gathered}
+\]
+It applies the estimate at \(X=0.27L^2\) and compares the signed prime
+sum by splitting the correlation overlap into four intervals.
 \lean|refined_strict_witness_027_of_psi| gives the strict bound for
-\(8\le L\le\MRConditionalFiniteLimit\) under the same assumption.
-Both results were checked separately by supplying a previously verified
-finite certificate for the one-sided estimate. The library exposes
-the results with the one-sided estimate as a hypothesis.
+\(8\le L\le\MRConditionalFiniteLimit\) under the same hypotheses.%
+\cite{MRRefinedFinite027,MRFinite027Cutoff}
+
+A separate local run supplied a finite certificate for
+\(\psi(X)\ge X-1.55\sqrt X\) on the remaining range and checked
+\lean|prime_millerRabin_027_L300000_criterion| and
+\lean|strict_witness_027_to300000| under GRH. That run used generated
+certificates and logs kept in the working area. Reproducing it requires
+those artifacts in addition to the implementation revision cited here.
 
 \subsection{Passing from witnesses to primality}
 \label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}
@@ -271,6 +384,28 @@ uses \lean|quarter_nonuniform_log8|. Uniform inputs up to \(L=663\) use
 \lean|quarter_ukt_witness_to663|, whose interval partition is in
 Section~\ref{sec:quarter-uniform-intervals}.\cite{MRQuarterUniform663,R5}
 
+\paragraph{The comparison used by the staircase kernel}
+Let \(K\) be a continuous, compactly supported, real even kernel with
+\(K(0)=1\), \(K\ge0\), and \(\widehat K\ge0\). Assume
+\(\lvert\widehat K(t)\rvert=O((1+t^2)^{-1})\) and put
+\(w_m=2\Lambda(m)K(\log m)/\sqrt m\).
+If all prime bases at most \(X\) pass, the sum of the three pair
+characters is 3 at prime powers with least prime factor at most \(X\)
+and at least \(-1\) at other prime powers. Thus the three weighted
+sums together are at least \(4\sum_{\operatorname{minFac}(m)\le X}w_m-\sum_m w_m\).
+Under GRH the three zero contributions in the explicit formula are
+nonnegative, giving an upper bound \(2L+3G_{\mathrm{even}}(K)\), where
+\(G_{\mathrm{even}}(K)\) is the even-character Gamma term in
+\lean|compactEvenGamma|. All-pass therefore requires
+\begin{equation}\label{eq:mr-stair-compact-mass}
+ 4\sum_{\operatorname{minFac}(m)\le X}w_m\le 2L+3G_{\mathrm{even}}(K)+\sum_m w_m.
+\end{equation}
+A strict inequality in the opposite direction yields a rejecting
+prime base at most \(X\) by \lean|uniform_witness_of_compact_mass|.
+The chosen \(K\) is the normalized autocorrelation of a nonnegative
+step function with 700 cells of width \(1/50\), supported on \([-14,14]\)
+after autocorrelation.
+
 \paragraph{Uniform triples with \texorpdfstring{\(663<L\le679.082\)}{663 < L <= 679.082}}
 With \(y=L/2\), we have \(331.5<y\le339.541\).
 Write \(w_m=\mathrm{quarterStairWeight}(m)\) for the fixed-kernel
@@ -292,9 +427,13 @@ base \(p<L^2/4\).\cite{MRQuarter679}
 
 From \(679.082<L\le\MRQuarterLimit\), fix the prime cutoff at \(115288\).
 The certified weight sum over least prime factors below \(115289\) is at least
-\(500.441494278694\). At the upper endpoint,
-\(2\MRQuarterLimit+643.5854733039<4\cdot500.441494278694\).
-The compact-kernel comparison therefore supplies a rejecting prime at most
+\(500.441494278694\), and \(3G_{\mathrm{even}}(K)+\sum_m w_m\le643.5854733039\).
+At the upper endpoint, the margin in the reverse of~\eqref{eq:mr-stair-compact-mass} is
+\[
+ 4\cdot500.441494278694-(2\cdot679.09025+643.5854733039)
+ =0.000003810876>0.
+\]
+This gives a rejecting prime at most
 \(115288\), and \(115288<679.082^2/4<L^2/4\).\cite{MRQuarter679}
 
 For prime inputs, use \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) and
@@ -356,6 +495,7 @@ For \(T\le\log n\le L\), use \(a_\infty(\log n)^2\le a_\infty L^2\). Thus
 \[
  Q_{\mathrm{MR}}(N)\le \min\{B(L),\max\{B(T),a_\infty L^2\}\}.
 \]
+Here a tail bound with threshold \(U\) bounds the least rejecting prime base by \(c(\log n)^2\) for every odd composite \(n\) with \(\log n\ge U\).
 In Lean, \lean|cumulative_refined_bound| starts with
 \(B_0(L)=\max\{2,\MRQuadraticCoefficient L^2\}\) and incorporates nine tail bounds
 in order of increasing entrance. The first coefficient, \(0.2700612758902\),

@@ -1,26 +1,26 @@
 {
-  "shared": "e1f4b5c3d49d68a2bb356fc1babe61bfb3adc049b715686eaa699bdc3dfa80fa",
+  "shared": "1becc04c4aa31838238a6d363c0c44a3337d8d9d39b722c262597323c8c22b4d",
   "comparator_excerpts": "00ff92414e429798a203ce6c5457bea2b718085dc901dbd8f18c5fe750380cf1",
   "sections": {
     "abstract": {
-      "ja": "5784c3be096b198a0e93ee4396c9acbb73a725ba2b4ab6475662e77a2edee1a0",
-      "en": "dc919734d452681318588a85d839274b757f61803eb9d98a88c164b09c827b27"
+      "ja": "e39dfbd61d34a83c7442345eeeca5ed9e49434ba5260f16946962c8f830e23a1",
+      "en": "ea70a5b8acb281e1eb78ccf7f32ecc912f9f99cf50f175bd7cad37e0545087d6"
     },
     "sections/opening-results": {
-      "ja": "9c3b990e8abba5ef5117c24825f68e5854d2e51b208f11a84b3be53290154dfc",
-      "en": "afa83311902eeaa19e3667e8cfa3fd16d08ff33b64d727341a0b11e0486cf108"
+      "ja": "b41d8e0e012b5a4316acb87ac7c80064fff46bf6f20f70a431d6069a0f95e5ec",
+      "en": "6a00a5a498c6cf4c60eaca5f19e0df1d2a0f0bd78707454f25b0a542db418d04"
     },
     "sections/introduction": {
-      "ja": "8cbf77ad5386a2c0ca860987fcd4cb45fe9addf0ab64298a5009c0da75953b97",
-      "en": "03a9b56be77f6933c8961239bf5f952643d6e799731ef607b2b9b8c03509d7b8"
+      "ja": "6d0681f2cbcac9931d2fa1e5030904cb783bbe0287c1333ce0c0aa1c70dbea26",
+      "en": "c22aba4b1de72d11997b363c85aa1678161a8110ad661b6dee9f5e9b039c57c3"
     },
     "sections/grh": {
-      "ja": "fb15f868d2fe39c60754d76dd1f6d715dd6eee15f851a79cdac74604240a02ce",
-      "en": "09f133b41ecce128057d98ff80dc78fa267682d0989c9ba5743bc4c6434db6f2"
+      "ja": "4df4eb16accb07622100b0280f1d45ee41486a0351d3eefa40a8a1221ed1a977",
+      "en": "ac389b8da0e5427ef01c6d3a5d560b1670f4e4e79efd8de8070b8637e2ec417f"
     },
     "sections/definitions": {
-      "ja": "46c2a773cbe47cf41502ca0f103d18f5e93e01b7d249cdf2d157193a5ee7e653",
-      "en": "cb148b333bbd2efc3057e3be410366eebd69ca80a296a219f40cfe2675768e15"
+      "ja": "d02f86b2ae4205361d8cd015d91edc95655e23df612ce24a3a4cfc4b7d5bac13",
+      "en": "54930d4534ccd89910114cf47d11d473a80ab4c90bfd91a762054de3b122f8b5"
     },
     "sections/main-results": {
       "ja": "0b5a0b025f2a1dd66e5570a534af3268046535f1bb01e47eb4b9791fca23bc9c",
@@ -31,28 +31,28 @@
       "en": "922ffa35be55b040acfa3100e857bf875ef2b9e0fbc139dcc7926adb54ee9641"
     },
     "sections/gaussian-target": {
-      "ja": "cc6435e8258d004f8e5af62f7494a172b1da8366ae22cda40648fd6214fa134d",
-      "en": "8e69f1e6cc5a921ada333d8537f9cf85c0257f5434312022188409b461ab8d8b"
+      "ja": "53641ed871a7f4f2a48da096cdbe0d3a11cd4183990a52f21a56f366e73ffdd3",
+      "en": "07642677e2f9e4a84898cb22f503154f0a248082e7415adbf8b5832eaa1ca6bc"
     },
     "sections/global-bounds": {
-      "ja": "52ca87191780b6d5ee240df41a584adc4eaa27641bcb852a90e221b3b54e7b86",
-      "en": "af9ce96f1d469e230fd40737ef85c2b3b379b1bd2ba0dbe98ddf8fb252963029"
+      "ja": "6907a27ade18bf31830754c6e53519259f64693c7cb580234a3513a934abbea1",
+      "en": "3fdda6e93744cea6946ec40b85effbe31d1234e06f79708aa4ba2389a4d7f6db"
     },
     "sections/prior-work": {
-      "ja": "40c93134ed15007d18c2624a53125c007c0624164d56ddeaf491f7587d650aed",
-      "en": "68bf9374a98152620b9d5845220beb0f21b57dc4c5a48e3863220f42e76ae3db"
+      "ja": "46c4c7a38c68bf8973508a64b0cbd43c783398eb28b497b0ce429dd70cb10cc0",
+      "en": "674b2e6912b140e5244439a31f9a0fc42e14d8f67041ca3e826985230bba5b9a"
     },
     "sections/formalization": {
-      "ja": "2f53d855e49bd40ccb039264295b32b14e7d7600f264e7250b3d125b5782da8c",
-      "en": "7a286311623ec09e4ac1b997491644fb3a248695b68baa9e3cc81969c1cc05fa"
+      "ja": "b77898fb8c1449c6ef213df3620f105be7e6426929a3e242f60f7cac902c334f",
+      "en": "2dc9ca39697f482a20a8f22a084e15170c99d742e037202e5fd293cadccb9cad"
     },
     "sections/conclusion": {
-      "ja": "203976ca79bf8708f164af754d71ad7891a6b246316846b3ca4aa2519a4ed133",
-      "en": "7680400f201f2418bb45423dbe1b57e6c7ef5b0723577a3f20e2d4143fa53fb5"
+      "ja": "fa27e657ee44270fee12df4e81b9de2045dbd12c8a5261c60cba9db17a13f153",
+      "en": "d7e08525531f64866260d1c392005d80f147a364db81fcbf03df81ff35df833d"
     },
     "appendices/additional-coefficients": {
-      "ja": "89b733d62abb4b3a7bad24d41a9f94438d5338b1db8eb62105560c0feaca1994",
-      "en": "dad1f5eacfef0bd598d0f88602cc268f238cd570f9852defa5c8e305da40838c"
+      "ja": "10f3f07b51ecde9aeb071a1a7df31ce6ee7d4579412971b29d4513d31332da7c",
+      "en": "56fa32c9720e5b3ce4b1606e2822cece3b7938304a0507918c9113fbd3cfaf79"
     },
     "appendices/rational-comparison": {
       "ja": "ed603fd25eaed0edbd1f55e505ad9fd4e7f360a74d4830464a8889fd17ca2a03",
@@ -67,8 +67,8 @@
       "en": "4e9e933eeb6c7049cd469a2bb9be662d7a425f9b1c6177842b9b4c2fec9d4ad7"
     },
     "appendices/gaussian-lean-target": {
-      "ja": "c7ab7ca322bd7c1f064ccf86efb2ac16c444577e9e02d2c929a07b6b115d0b2d",
-      "en": "347b8588dcc712b8b3614cba3d86e46c0b2e3a702d25727671ad1c1a294c6345"
+      "ja": "70036992d13efc4db4a9c7351d3929caba326e4d1b7acd0a9177309d106907b3",
+      "en": "feb18d26b32518d6f9583869d362d5ce7836961a0192c7d0d30189ca02a4141d"
     },
     "appendices/lls-proof-audit": {
       "ja": "4afd3599b0082a595daa27373dbf6de05c61dba53e315f457e17204f55e98850",
@@ -91,8 +91,16 @@
       "en": "7f9866a629912e2cd5e06553ac4ff53082c54ec89f03d5bafe6099833d671780"
     },
     "appendices/fourier-dual-certificate": {
-      "ja": "cd143cc8a489c0cce82d7916c38cae66a19464630cb86835865e93ca31bbd439",
-      "en": "e2a51a71d2aa5bea504a9cf8f28cd4f087e0c9cdb3d1effaf43c88b8d3db5503"
+      "ja": "6e2375de2112d9ad7477afccc0b6f49e828f3115ad6bb34d9dd293c4fee45a0c",
+      "en": "c91607029a1bc30f7e92e59f462793031e12bc7caade6c9a6374b02442a1be7d"
+    },
+    "sections/proof-roadmap": {
+      "ja": "8f62128e7ef4565c1fda476e59675209bc3ce533d6c8ae8e338e05a3ec39e00e",
+      "en": "44707f643b3163baa9637b5bbbded5372c02e5c9e9538560c182586810a30f2c"
+    },
+    "appendices/finite-base-constructions": {
+      "ja": "4326893740dc6b38172002a39079f4ac4df7f27365733a9875ea0ed60b8e017f",
+      "en": "b71d91f042c638abb19c344d6b1c7e735135cee659dd95dc6d6eda6a5d6b6992"
     }
   }
 }

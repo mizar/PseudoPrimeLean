@@ -16,19 +16,42 @@ All \(n\) &
  & Corollary~\ref{thm:J}\\
 All \(n\) & \(\max\{2,\MRQuadraticCoefficient L^2\}\) & Corollary~\ref{thm:I}\\
 \(L\le\MRQuarterLimit\) & \(\max\{2,L^2/4\}\) & Section~\ref{proof:main-10}\\
+\(L\le\MRLowLimit\) & \(\max\{2,0.27L^2\}\) & Section~\ref{sec:mr-spline-global}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
+The public theorem with coefficient \(0.27\) through
+\(L=\MRConditionalFiniteLimit\) assumes GRH and a one-sided Chebyshev
+estimate on an interval (Section~\ref{sec:mr-spline-global}).
+
+The explicit cutoffs in the table and the envelope selected from the
+coefficient tables give computable test limits. The existence of a
+rational coefficient below \(1/4\) through \(L=\MRQuarterLimit\) does
+not specify its value (Section~\ref{sec:gaussian-target}). For the
+cumulative maximum the envelope must also retain bounds for all
+earlier inputs (Section~\ref{proof:cumulative-bound}).
+
 Under GRH, if \(L>\MRQuarterLimit\) and all prime bases up to the
 quarter-square bound pass, then \(n\) is either prime or a uniform Korselt
-triple (Theorem~\ref{thm:C}). One can finish the test in either case by
+triple (Theorem~\ref{thm:C}). Section~\ref{sec:ukt-details} illustrates the three conditions with a numerical example. One can finish the test in either case by
 continuing to the Gaussian limit \(F(L)\) (Corollary~\ref{thm:J}). The
+Gaussian correction describes how the final cutoff varies with \(L\). The
 all-range quadratic cutoff joins the library's refined spline criterion
 with the quarter-square estimate for small inputs
 (Section~\ref{sec:mr-spline-global}). An all-range quarter-square
 criterion still requires a witness bound for the uniform triples with
 \(L>\MRQuarterLimit\).
+
+The proof assumes that a composite passes at every prime base in the
+test range. For inputs outside the uniform triple case, local conditions
+on the prime factors give a small rejecting base. For uniform triples,
+all-pass forces three quadratic characters to agree, yielding a lower
+bound on a weighted prime sum. The explicit formula under GRH supplies
+an incompatible upper bound for the same sum. Thus every composite has a
+rejecting base, while primes pass at every tested base.
+Section~\ref{sec:mr-proof-roadmap} follows this argument from one strong
+test to the comparison of the two bounds.
 
 Appendix~\ref{app:mr-comparator} gives the Comparator definitions and
 Lean declarations. Section~\ref{sec:mr-integer-cutoff} converts a real

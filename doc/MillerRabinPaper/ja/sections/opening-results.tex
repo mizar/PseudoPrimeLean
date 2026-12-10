@@ -12,15 +12,22 @@
 全域 & \(\max\{2,L^2/4,(9090/33659)L^2-(53/4)L e^{-(L/11000)^2}\}\) & 系~\ref{thm:J}\\
 全域 & \(\max\{2,\MRQuadraticCoefficient{}L^2\}\) & 系~\ref{thm:I}\\
 \(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 第~\ref{proof:main-10}節\\
+\(L\le\MRLowLimit{}\) & \(\max\{2,0.27L^2\}\) & 第~\ref{sec:mr-spline-global}節\\
 \bottomrule
 \end{tabular}
 \end{center}
 
+\(L\le\MRConditionalFiniteLimit{}\) まで係数 \(0.27\) を使う公開定理は、GRH に加えて区間全体の片側 Chebyshev 評価を仮定する（第~\ref{sec:mr-spline-global}節）。
+
+表の上限と係数表の包絡は、具体的な検査上限の計算に使える。\(L\le\MRQuarterLimit{}\) で四分の一より小さい有理係数が存在するという結果は、係数の値を指定しない（第~\ref{sec:gaussian-target}節）。累積最大値には、それ以前の入力に対する上界も保持する（第~\ref{proof:cumulative-bound}節）。
+
 \(L>\MRQuarterLimit{}\) で四分の一上限以下の全素数底が通過した場合、GRH の下で残る可能性は、
-素数と一様 Korselt 三素数積である（定理~\ref{thm:C}）。
+素数と一様 Korselt 三素数積である（定理~\ref{thm:C}）。三素数積の具体例と三つの条件は第~\ref{sec:ukt-details}節で説明する。
 入力の型を調べずに判定を完了するには、Gaussian 上限 \(F(L)\) まで検査を続ければよい
-（系~\ref{thm:J}）。全域の二次上限は、ライブラリの改良スプラインによる判定と小入力の四分の一評価を接続して得る（第~\ref{sec:mr-spline-global}節）。四分の一上限による判定を全域に延長するために残るのは、
+（系~\ref{thm:J}）。Gaussian 補正は最終上限の \(L\) に対する関数形を指す。全域の二次上限は、ライブラリの改良スプラインによる判定と小入力の四分の一評価を接続して得る（第~\ref{sec:mr-spline-global}節）。四分の一上限による判定を全域に延長するために残るのは、
 \(L>\MRQuarterLimit{}\) の一様型に対する証人評価である。
+
+証明では、合成数が検査範囲の全底を通過すると仮定する。一様型以外では素因子の局所条件から小さい棄却底が得られる。一様型では全通過により三つの二次指標がそろうため、重み付き素数和に下界が生じる。GRH の下で零点を扱う明示公式から同じ和の上界を求め、両立しないことを示す。これで合成数には棄却底が存在し、素数側はすべての底で通過する。第~\ref{sec:mr-proof-roadmap}節で一回の強テストからこの比較までをたどる。
 
 比較課題の定義と Lean の判定命題は付録~\ref{app:mr-comparator}に示す。
 実数の上限を整数の検査範囲に移す手順は

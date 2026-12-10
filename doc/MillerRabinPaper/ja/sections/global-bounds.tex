@@ -22,23 +22,80 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 
 \subsection{改良スプラインによるライブラリの全域評価}\label{sec:mr-spline-global}
 
-\lean|refined_global_witness_27006127589021| は、GRHの下で \(L\ge8\) の奇合成数に対し、\(p<dL^2\)、\(d=\MRQuadraticCoefficient{}\) を満たす棄却素数底を与える。有限側は \lean|refined_finite_2700612758902| が \(L\le2\cdot10^{12}\) を覆う。半直線側は \(L=4\cdot10^{13}\) の比較と誤差項の単調性で覆う。残る非UKT型には四分の一上界を適用する。残るUKT型では \(X=dL^2\)、\(S=\log X\) と置き、\(S\in[55,62]\) と囲う。\cite{MRQuadratic,MRFiniteEndpoints}
+\lean|refined_global_witness_27006127589021| は、GRHの下で \(L\ge8\) の奇合成数に対し、\(p<dL^2\)、\(d=\MRQuadraticCoefficient{}\) を満たす棄却素数底を与える。\(L<8\) の評価を加えると全域の判定が得られる。中域のUKT型では \(X=dL^2\)、\(S=\log X\) と置き、\(S\in[55,62]\) と囲う。\cite{MRQuadratic,MRFiniteEndpoints,MRFixedTail}
 
-\paragraph{中域の矛盾に使うスカラー不等式}\label{sec:mr-spline-scalar}
-改良スプラインを \(w\)、その二乗積分を \(N=\int_{\mathbb R}w(u)^2\,du\) とし、平行移動した質量を \(J=\mathrm{refinedAppendixMass}\) と書く。\lean|refined_appendix_mass_certified| は標本和とクリップ補正から
-\[
- J>1.2828550359318288975508\,N
-\]
-を与える。三素因子を \(p,q,r\) とし、対ごとの Jacobi 指標
-\(\chi_{pq},\chi_{pr},\chi_{qr}\) の平均を \(T(m)\) とする。
-\(\delta=155/10^8\) として、素数冪を含む符号付き和を
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\(L\) の範囲 & 証人の上限に使う係数 & 証明 \\
+\midrule
+\(L<8\) & \(1/4\)（底2も含める） & 小入力の有限分類 \\
+\([8,2\cdot10^{12}]\) & \(0.2700612758902\) & 有限区間認証 \\
+\((2\cdot10^{12},4\cdot10^{13})\) & \(d\)（非UKT型は \(1/4\)） & 中域の比較 \\
+\([4\cdot10^{13},\infty)\) & \(0.2700612758902\) & 下端の比較と単調性 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{中域の核と符号付き素数冪和}\label{sec:mr-spline-scalar}
+改良スプライン \(w\) は、\(u_i=-13/4+i/10240\)（\(0\le i\le289280\)）で高さ \(q_i/10^{15}\) を取り、点の間を線形補間し、台の外で0とする。整数 \(q_i\) は \lean|refinedSplineSample| が与える。両端は0で、内部は三次補間の丸め、接続点、比 \(40959/40961\) による丸め付き減衰の順で作る。初期の節点と丸め規則も同じファイルにある。\cite{MRRefinedSplineSamples}
+
+\(\delta=155/10^8\) とし、平行移動した畳み込みと自己相関を
 \[
  F_\delta(u)=\int_{\mathbb R}w(v)w(u-\delta-v)\,dv,\qquad
- P=\sum_{1\le m\le \lfloor e^{S+13/2-\delta}\rfloor}
-       \frac{\Lambda(m)}{\sqrt m}\,T(m)F_\delta(S-\log m)
+ C(u)=\int_{\mathbb R}w(v)w(u+v)\,dv
 \]
-と定める。平均を取るため、全通過域の非分岐素数では \(T(m)=1\) となる。
-\(P\) が \lean|refinedMidPrimeSum| に対応する。残るUKT区間では \(S\) が平行移動後の相関核に対する台の上端を越えるため、相関欠損項と鏡像項が消える。符号付き和の上界と精密な下界を組み合わせ、\(P'=P+153.949\) と置くと
+と定める。台はそれぞれ \([\delta-13/2,\delta+50]\)、\([-113/4,113/4]\) に含まれ、\(N=C(0)\) は \(w\) の二乗積分である。三素因子を \(p,q,r\) とし、対ごとの Jacobi 指標 \(\chi_{pq},\chi_{pr},\chi_{qr}\) の平均を \(T(m)\) とする。\(X>0\)、\(S=\log X\) に対して
+\[
+ P=\sum_{m\ge1}\frac{\Lambda(m)}{\sqrt m}\,T(m)F_\delta(S-\log m)
+\]
+と置く。これは Lean の \lean|refinedMidPrimeSum| に対応し、台の条件で有限和になる。
+
+\paragraph{解析上界}\label{sec:mr-spline-analytic}
+実偶のコンパクト台関数 \(f\) を取り、角周波数の変換を \(\widehat f(t)=\int_{\mathbb R}f(u)e^{-itu}\,du\) とする。以下では \(f\) は連続で、変換が \(O((1+t^2)^{-1})\) で減衰する。\(P_\chi(f)=\sum_{m\ge1}\Lambda(m)\chi(m)f(\log m)/\sqrt m\) とし、\(Z_\chi(f)\) は非自明零点における \(\widehat f(\Im\rho)\) を重複度込みで足した和とする。導手 \(q_\chi\) の原始・非主・実偶指標に対し、GRH の下で
+\begin{equation}\label{eq:mr-spline-explicit-formulas}
+\begin{aligned}
+ Z_\chi(f)+2P_\chi(f)&=f(0)\log q_\chi+G_{\mathrm{even}}(f),\\
+ Z_\zeta(f)+2P_1(f)&=\mathcal P(f)+G_{\mathrm{even}}(f).
+\end{aligned}
+\end{equation}
+ここで \(P_1\) は指標を付けない和、\(\mathcal P(f)=\widehat f(i/2)+\widehat f(-i/2)\) はゼータの極の項であり、変換はコンパクト台を使って複素引数に延長する。共通の Gamma 項は
+\[
+ G_{\mathrm{even}}(f)=-f(0)\log\pi+
+ \frac1{2\pi}\int_{\mathbb R}\widehat f(t)\operatorname{Re}
+ \frac{\Gamma'}{\Gamma}\left(\tfrac14+\tfrac{it}{2}\right)\,dt
+\]
+である。これらは \lean|spline_dirichlet_explicit_formula| と \lean|spline_zeta_explicit_formula| に対応する。\cite{MRSplineDirichletFormula,MRSplineZetaFormula}
+
+偶試験関数 \(\phi_S(y)=(F_\delta(S+y)+F_\delta(S-y))/2\) を使う。\(W=\widehat w\) と書くと \(\widehat{\phi_S}(t)=\operatorname{Re}(e^{it(S-\delta)}W(t)^2)\)、\(\widehat C(t)=|W(t)|^2\) である。従って \(-Z_\chi(\phi_S)\le Z_\chi(C)\) が成り立つ。\(S\ge50+\delta\) なら \(\phi_S(0)=0\) で、\(F_\delta(S+\log m)\) を含む鏡像の和も消える。さらに \(S\ge113/4\) で \(X\) 以下の全素数底が通過すると、相関が拾う素数冪では対指標が1なので \(P_\chi(C)=P_1(C)\) となる。式~\eqref{eq:mr-spline-explicit-formulas} を使うと相関側の Gamma 項が相殺され、
+\[
+ 2P_\chi(\phi_S)\le N\log q_\chi+G_{\mathrm{even}}(\phi_S)
+                      -\mathcal P(C)+Z_\zeta(C)
+\]
+を得る。三対指標で平均すると左辺は \(P\) で、導手項は \(2NL/3\) である。極とゼータ零点から得る差の認証 \(153.995\) と \(\lvert G_{\mathrm{even}}(\phi_S)\rvert<0.046\) を使えば
+\begin{equation}\label{eq:mr-spline-upper}
+ P+153.949\le 2NL/3
+\end{equation}
+となる。Lean では \lean|refined_prime_upper_past_support| がこの上界を与える。\cite{MRRefinedMiddlePrimeUpper}
+
+\paragraph{算術下界}\label{sec:mr-spline-arithmetic}
+\(X\) 以下で全通過なら、\(\Lambda(m)\ne0\) かつ \(m\le X\) の項で \(T(m)=1\) である。全域では \(-1/3\le T(m)\le1\) なので、\(u=S-\log m<0\) で \(T(m)F_\delta(u)\ge\min\{F_\delta(u),-F_\delta(u)/3\}\) となる。下側包絡 \(H_\delta=\mathrm{refinedAppendixEnvelope}\) は \(u\ge0\) では \(F_\delta\) に等しく、\(u<0\) ではこの最小値以下の区分三次関数である。負側の32セルを128分割して下界を詰める。従って
+\[
+ P\ge\sum_{m\ge1}\frac{\Lambda(m)}{\sqrt m}\,H_\delta(S-\log m).
+\]
+\(J=\int_{\mathbb R}e^{-u/2}H_\delta(u)\,du\) とする。\(t=Xe^{-u}\) とおくと、\(S\ge50+\delta\) で包絡の台が積分範囲に入るため、
+\[
+ \int_1^\infty\frac{H_\delta(S-\log t)}{\sqrt t}\,dt=\sqrt X J.
+\]
+標本和と包絡の補正から \lean|refined_appendix_mass_certified| は \(J>1.2828550359318288975508\,N\) を与える。\cite{MRRefinedSplineAppendixEnvelope}
+
+原点での跳躍の大きさを \(j=\tfrac43 F_\delta(0)\) とすると \(0<j<1.371\) である。\(H_\delta(u)\) から \(j e^{-u/2}\mathbf 1_{\{u\ge0\}}\) を引いて連続な剰余を作る。この項の素数冪和は \(j\psi(X)/\sqrt X\)、指数重み付き積分は \(j\) である。連続な剰余に対する RH 下の誤差 \(0.38+156e^{-S/2}\) を加味すると
+\begin{equation}\label{eq:mr-spline-lower-jump}
+ P\ge J\sqrt X+j\frac{\psi(X)-X}{\sqrt X}-0.38-156e^{-S/2}.
+\end{equation}
+\(\psi(X)\ge X-D(S)\sqrt X\)、\(D(S)\ge0\) を入れると、\lean|refined_prime_lower_log28_of_psi| が与える算術下界となる。\cite{MRRefinedMiddlePrimeLower}
+
+中域の \(55\le S\le62\) は両方の台の条件を満たす。上界と下界を組み合わせ、\(P'=P+153.949\) と置くと
 \[
  J\sqrt X-E_{\mathrm{gap}}(S)\le P'\le \frac{2NL}{3},
  \qquad
@@ -53,9 +110,13 @@ D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6)
 指数関数の接線を \(t=(S-58.81)/4\) に適用し、正の両辺を二乗すると
 \(e^{S/2}\ge5894250000000(1+t)^2\) を得る。
 両式を使った二次式の比較により、\lean|gap_scalar_lt| は右辺を
-\(1.960\cdot10^{-12}\) 未満に抑える。二乗積分 \(N\) の正確な値と
-\(\sqrt d\ge0.519674201678522810236260695\) を使うと、質量の余裕
-\(N(1.28285503593182889755-2/(3\sqrt d))\) は \(1.960\cdot10^{-12}\) を超える。
+\(1.960\cdot10^{-12}\) 未満に抑える。二乗積分と \(\sqrt d\) の有理下界は
+\[
+ N=\frac{10937248049524429650639079311813681}
+         {5120000000000000000000000000000000},\qquad
+ r=0.519674201678522810236260695\le\sqrt d
+\]
+である。\(N(1.28285503593182889755-2/(3r))\) は \(1.969849448480718\ldots\cdot10^{-12}\) であり、誤差上限 \(1.960\cdot10^{-12}\) を超える。
 従ってすべての素数底が通過するという仮定に矛盾する。\cite{MRQuadratic}
 
 \(L<8\) では第~\ref{proof:main-10}節の小入力評価と \(d>1/4\) から \(q_{\mathrm{MR}}(n)\le B_d(L)\) が従う。従って本稿の全域上界では常に \(B_d(L)\) を使える。また、有限域 \(8\le L\le1.7\cdot10^{12}\) では \lean|refined_finite_2700612758898| が、さらに小さい係数 \(0.2700612758898\) の厳密上界を与える。\cite{MRFiniteEndpoints}
@@ -70,18 +131,24 @@ D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6)
 と置く。負側は標本重みの認証から \(M_{-1/2}\ge1.98514\) を得る。正側は三次補間部の下界 \(5.1794\) と減衰部の下界 \(33.65685\) を足し、\(M_{1/2}\ge38.83625\) とする。相関核を \(C\)、その Fourier--Laplace 変換を \(\widehat C\) と書く。\lean|refined_correlation_pole_lower| は線形補間の基底関数の指数モーメントが1以上であることから、極での変換値に
 \[
  154.19<2\cdot1.98514\cdot38.83625
- \le 2\operatorname{Re}\widehat C\left(\frac{i}{4\pi}\right)
+\le 2\operatorname{Re}\widehat C\left(\frac{i}{2}\right)
 \]
-を与える。この比較を \lean|refined_correlation_pole_certified| が中域の符号付き素数和の上界と高域の証人定理へ渡す。\cite{MRFixedTail}
+を与える。Lean の Fourier--Laplace 変換は \(2\pi\) を含む周波数規約を使うため、対応する引数は \(i/(4\pi)\) である。この比較を \lean|refined_correlation_pole_certified| が中域の符号付き素数和の上界と高域の証人定理へ渡す。\cite{MRFixedTail}
 
 \paragraph{係数0.27の有限域}
 GRH の下で \(L\le245354\) なら、上で使った係数 \(0.2699999999\) の証人上界から係数 \(0.27\) の判定も従う。
-作業ツリーの \lean|refined_prime_027_of_psi| は、残りの区間 \(245354\le L\le300000\) で
-\(X=0.27L^2\) における片側評価 \(\psi(X)\ge X-4\sqrt X\) を用いる。
-相関の重なりを四区間に分けて符号付き素数和を比較し、低域の証人上界とつなぐ。
-\lean|refined_strict_witness_027_of_psi| は同じ仮定から \(8\le L\le300000\) の厳密上界を与える。
-この片側評価には別途検証済みの有限認証を代入し、判定と厳密上界を単独で検証した。
-通常のライブラリでは片側評価を仮定とする形を公開している。
+公開定理 \lean|refined_prime_027_of_psi| は、\(L\le300000\) の判定に GRH と次の仮定を使う。
+\[
+ \begin{gathered}
+ \psi(X)\ge X-A(X)\sqrt X
+ \quad\left(\frac{406340450883}{25}\le X\le24300000000\right),\\
+ A(X)=5+\frac{24300000000-X}{1380000000}.
+ \end{gathered}
+\]
+この評価を \(X=0.27L^2\) に適用し、相関の重なりを四区間に分けて符号付き素数和を比較する。
+\lean|refined_strict_witness_027_of_psi| は同じ仮定から \(8\le L\le300000\) の厳密上界を与える。~\cite{MRRefinedFinite027,MRFinite027Cutoff}
+
+別のローカル検証では、残る区間に \(\psi(X)\ge X-1.55\sqrt X\) の有限認証を与え、GRH を前提とする \lean|prime_millerRabin_027_L300000_criterion| と \lean|strict_witness_027_to300000| を検査した。検査に使った生成済みの認証とログは作業用の領域にあり、本稿が参照する実装コミットからはその検査を再現できない。
 
 \subsection{素数判定同値への移行}\label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}\label{proof:main-13}
 
@@ -147,11 +214,23 @@ GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たす
 
 \hypertarget{proof:quarter-small-inputs}{}\(L\le8\) では、\lean|lt_3000_of_log_le_eight| が\hyperlink{proof:rational-log-certificate}{対数の有理区間認証}を \(3000\) に尺度 \(12\)、展開次数 \(12\) で適用し、\(\log3000\ge8001/1000>8\) を得る。もし \(n\ge3000\) なら Mathlib の \lean|Real.log_le_log| により \(L\ge\log3000>8\) となるので、\(n<3000\) である。\hyperlink{proof:small-mr-finite-classification}{有限判定}を使う \lean|exists_prime_smallInterval| は \(n<2047\) で底2、\(2047\le n<3000\) で底2または3の棄却証人を与える。前者では外側の最大値の枝 \(2\) が底を覆う。後者では \(2047\) に同じ対数認証を尺度 \(11\)、展開次数 \(12\) で適用し、\(\log2047\ge7\) を得る。従って \(L\ge7\) であり、\(3\le7^2/4\le L^2/4\) となる。これが \lean|exists_prime_reject_quarter_small| の小入力分岐である。\(L>8\) の\hyperlink{proof:quarter-nonuniform-dispatch}{非例外型}には \lean|quarter_nonuniform_log8| を適用する。一様型の \(L\le663\) は \lean|quarter_ukt_witness_to663| が扱う。この区間の分割は第~\ref{sec:quarter-uniform-intervals}節に示す。\cite{MRQuarterUniform663,R5}
 
+\paragraph{階段核で用いる一般比較}
+実偶の連続なコンパクト台核 \(K\) を取り、\(K(0)=1\)、\(K\ge0\)、\(\widehat K\ge0\) とする。変換には \(\lvert\widehat K(t)\rvert=O((1+t^2)^{-1})\) を仮定する。\(w_m=2\Lambda(m)K(\log m)/\sqrt m\) とおく。切断 \(X\) 以下のすべての素数底が通過すれば、最小素因子が \(X\) 以下の素数冪では三対指標の和が3になり、他の素数冪でも \(-1\) 以上である。したがって三つの重み付き和の合計は \(4\sum_{\operatorname{minFac}(m)\le X}w_m-\sum_m w_m\) 以上である。一方、明示公式ではGRHの下で三つの零点項が非負で、合計の上界は \(2L+3G_{\mathrm{even}}(K)\) になる。ここで \(G_{\mathrm{even}}(K)\) は \lean|compactEvenGamma| の偶指標の Gamma 項である。従って全通過には
+\begin{equation}\label{eq:mr-stair-compact-mass}
+ 4\sum_{\operatorname{minFac}(m)\le X}w_m\le 2L+3G_{\mathrm{even}}(K)+\sum_m w_m
+\end{equation}
+が必要である。逆向きの厳密不等式が成立すれば、\lean|uniform_witness_of_compact_mass| により \(X\) 以下に棄却素数底がある。採用した \(K\) は幅 \(1/50\) の700セルからなる非負階段関数の正規化自己相関で、台は \([-14,14]\) に含まれる。
+
 \paragraph{一様型の区間 \texorpdfstring{\(663<L\le679.082\)}{663 < L ≤ 679.082}}
 \(y=L/2\) と置くと \(331.5< y\le339.541\) となる。固定核の重みを \(w_m=\mathrm{quarterStairWeight}(m)\) と書く。\lean|quarter_stair_ukt_witness_of_bands| は \(109893\) を境とする二つの質量帯と疎な高次素数冪を使い、総和 \(\sum_{m<1202610}w_m\) の上界 \(655.7222738976\) と初期和 \(\sum_{m<1202610,\ \mathrm{minFac}(m)<109893}w_m\) の下界 \(492.738393716373\) を得る。\lean|quarter_stair_crossings| は篩と外側への丸めを使い、\((663/2)^2<p\le339.541^2\) の各素数 \(p\) で、最小素因子が \(p\) 未満の項の和の4倍が \(4\sqrt p+643.5854733039\) より大きいことを検査する。右端では最小素因子が \(339.541^2\) 以下の項も含め、\(4\cdot339.541+643.5854733039\) と比較する。
 隣り合う素数の間では和が一定で、比較先 \(4y+643.5854733039\) は増加する。従って交点と右端の検査で全実区間を覆う。明示公式による比較に渡すと、\(p<L^2/4\) の棄却素数底が得られる。\cite{MRQuarter679}
 
-\(679.082<L\le\MRQuarterLimit{}\) では切断値を \(115288\) に固定する。最小素因子が \(115289\) 未満の項の重みの和は \(500.441494278694\) 以上である。上端でも \(2\MRQuarterLimit{}+643.5854733039<4\cdot500.441494278694\) が成り立つため、明示公式の比較から \(115288\) 以下の棄却素数底が得られる。\(115288<679.082^2/4<L^2/4\) なので、その底は四分の一上界に収まる。\cite{MRQuarter679}
+\(679.082<L\le\MRQuarterLimit{}\) では切断値を \(115288\) に固定する。最小素因子が \(115289\) 未満の項の重みの和は \(500.441494278694\) 以上であり、\(3G_{\mathrm{even}}(K)+\sum_m w_m\le643.5854733039\) である。式~\eqref{eq:mr-stair-compact-mass} で上端を代入した比較の余裕は
+\[
+ 4\cdot500.441494278694-(2\cdot679.09025+643.5854733039)
+ =0.000003810876>0
+\]
+となる。従って \(115288\) 以下の棄却素数底が得られる。\(115288<679.082^2/4<L^2/4\) なので、その底は四分の一上界に収まる。\cite{MRQuarter679}
 
 素数方向では \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) と \lean|prime_pass_of_log_sq| を使う。この補題は\hyperlink{proof:mr-prime-direction}{全域判定の素数方向}と同じ二つの枝を使う。\(8\le L\le\MRQuarterLimit{}\) の全型については、\lean|quarter_stair_witness_67909025| が \(L^2/4\) の超越性を使い、上限を厳密不等号にできる。\cite{MRQuarter679}
 
@@ -195,6 +274,7 @@ Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}\qquad(N\ge9)
 \[
  Q_{\mathrm{MR}}(N)\le \min\{B(L),\max\{B(T),a_\infty L^2\}\}.
 \]
+ここで半直線上界とは、入口 \(U\) を定め、\(\log n\ge U\) を満たす奇合成数 \(n\) の最小棄却素数底を \(c(\log n)^2\) 以下に抑える評価をいう。
 Leanの \lean|cumulative_refined_bound| は、\(B_0(L)=\max\{2,\MRQuadraticCoefficient L^2\}\)
 を出発点とし、9件の半直線上界を入口の昇順に接続する。
 最初の係数 \(0.2700612758902\) は \(L\ge4\cdot10^{13}+1\) で入口までの上界を吸収する。

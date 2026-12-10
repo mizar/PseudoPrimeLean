@@ -3,7 +3,7 @@
 
 \paragraph{Mellin 核と絶対質量の多項式}
 \(a=11/4\)、\(d=40\) とする。整数列 \(v_0,\ldots,v_{40}\) は現行の
-\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{核データ}
+\MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianHighKernelData.lean}{核データ}
 の \lean|coefficientTicks| の K186 枝から先頭順に取る。\(S=\sum_{j=0}^d v_j=813989428426\) と置く。元の固定小数の共通分母 \(10^{12}\) は以下の比で相殺される。
 \[
  Q(u)=\frac{1}{S}\sum_{j=0}^d v_j u^{d-j}(u-2a)^j,\qquad
@@ -322,7 +322,7 @@ RH の下で、この二つと隣接区間の評価を式~\eqref{eq:k186-abel-sp
 以下となる。\(M=11/50\) では右辺が \(42833/200000<11/50\) となり、
 Abel 残差の下界 \(-11/50\) が得られる。
 \end{proof}
-\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelBudget.lean}{残差の評価を与える固定ソース}では
+\MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelBudget.lean}{残差の評価を与える固定ソース}では
 \lean|k186_abel_residual_of_moment| と \lean|k186_abel_residual_sharp| がこれらの評価を与える。
 
 認証する比較差を \(g\) とおく。補題~\ref{lem:k186-abel-moment}の残差下界 \(-11/50\) を用いると、前向き和との比較差は

@@ -134,7 +134,25 @@ The theorem \lean|exists_prefix_lt_quarter| gives a common rational coefficient
 the finite set of ratios \(p/L^2\) that lie strictly below one quarter.
 The theorem \lean|exists_prefix_lt_gaussian_from_eight| joins this estimate to
 the result for \(L\ge663\) and gives a bound below \(F(L)\) for every \(L\ge8\).
-The figure and coefficient tables use explicitly evaluated coefficients.
+The figure and coefficient tables use explicitly evaluated coefficients. Table~\ref{tab:coefficient-result-kinds} gives the information available from each result.
+
+\begin{longtable}{@{}p{.25\linewidth}p{.67\linewidth}@{}}
+\caption{What the coefficient bounds provide for the test}\label{tab:coefficient-result-kinds}\\
+\toprule
+Result & How to obtain a cutoff\\
+\midrule
+\endfirsthead
+\toprule
+Result & How to obtain a cutoff\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Explicit coefficient & For \(L\le\MRLowLimit{}\), for example, set the cutoff to \(\max\{2,0.27L^2\}\).\\
+Existence of a coefficient & A common rational \(c<1/4\) exists through \(\MRQuarterLimit{}\). The statement provides no value for \(c\).\\
+Pointwise coefficient selection & Choose the least \(c\) among certified pairs \((c,U)\) with \(L\le U\). Appendix~\ref{app:additional-coefficients} gives the coefficients and ranges.\\
+Cumulative upper bound & Retain the bound at the switch and take its maximum with the bound for subsequent inputs. See Section~\ref{proof:cumulative-bound} for the construction.\\
+\end{longtable}
 
 The quarter-square estimate applies through \(\MRQuarterLimit\).
 The compressed Gaussian cells then cover through \(2263.75\).

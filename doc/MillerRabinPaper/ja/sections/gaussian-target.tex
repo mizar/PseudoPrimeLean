@@ -169,7 +169,25 @@ GRHの下で、\(L\ge663\) の全域において Gaussian 上限 \(F(L)\) より
 有界であり、四分の一を厳密に下回る比 \(p/L^2\) の有限集合を上から抑える
 係数を取る。\lean|exists_prefix_lt_gaussian_from_eight| はこれを
 \(L\ge663\) の結果につなぎ、\(L\ge8\) で \(F(L)\) より小さい上界の存在を示す。
-図と係数表には数値が確定した上界を掲載する。
+図と係数表には数値が確定した上界を掲載する。表~\ref{tab:coefficient-result-kinds} は、これらの結果から得られる情報を示す。
+
+\begin{longtable}{@{}p{.25\linewidth}p{.67\linewidth}@{}}
+\caption{係数評価から得られる検査上限}\label{tab:coefficient-result-kinds}\\
+\toprule
+結果 & 上限の使い方\\
+\midrule
+\endfirsthead
+\toprule
+結果 & 上限の使い方\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+明示係数 & 例えば \(L\le\MRLowLimit{}\) では \(0.27\) を使い、\(\max\{2,0.27L^2\}\) を計算する。\\
+係数の存在 & \(\MRQuarterLimit{}\) まで共通の有理係数 \(c<1/4\) がある。定理文から \(c\) の値は得られない。\\
+点ごとの係数選択 & \(L\le U\) を満たす証明済みの組 \((c,U)\) から最小の \(c\) を選ぶ。係数と適用範囲は付録~\ref{app:additional-coefficients}に示す。\\
+累積最大値の上界 & 係数を切り替える点までの上界を保持して、それ以降の入力の上界と最大を取る。構成は第~\ref{proof:cumulative-bound}節に示す。\\
+\end{longtable}
 
 \(L\le\MRQuarterLimit{}\) では四分の一上界を使う。
 そこから \(2263.75\) までは、圧縮した Gaussian 区間の半径 \(sL/2\) から係数 \((s/2)^2\) を得る。

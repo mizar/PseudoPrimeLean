@@ -55,18 +55,35 @@ The cited theorem gives the structural upper bound.
 Lemmas~\ref{prop:finite-base-duality} and \ref{cor:cumulative-agp-lower}
 are consequences on paper. \\
 Refined spline criterion &
-\lean|refined_prime_criterion_27006127589021|, \lean|refined_global_witness_27006127589021| \cite{MRGlobalSpline} &
+\lean|refined_prime_criterion_27006127589021|, \lean|refined_global_witness_27006127589021| \cite{MRQuadratic} &
 Strict bound for \(L\ge8\). See Section~\ref{sec:mr-spline-global}
 for the connection to the small-input estimate. \\
+Middle-range bounds &
+\lean|refined_prime_upper_past_support|, \lean|refined_prime_lower_log28_of_psi|
+\cite{MRRefinedMiddlePrimeUpper,MRRefinedMiddlePrimeLower} &
+Join \eqref{eq:mr-spline-upper} to the lower bound from \eqref{eq:mr-spline-lower-jump}. \\
+Finite criterion with coefficient \(0.27\) &
+\lean|refined_prime_027_of_psi|, \lean|refined_strict_witness_027_of_psi| \cite{MRRefinedFinite027} &
+Through \(L=300000\) under GRH and a one-sided Chebyshev estimate. \\
 Corollary J &
 \lean|prime_millerRabin_027007_gaussian_criterion| \cite{R13} &
 Global primality equivalence with the Gaussian correction. \\
 \end{longtable}
 
-On 10 December 2026, the focused build of the Comparator solution
-succeeded and the axiom dependencies of the four criteria were checked.
-All four depend on \lean|propext|, \lean|Classical.choice|, and
-\lean|Quot.sound|. Audits of existing build artifacts for the global
+\paragraph{Using the quarter-square API}
+Import \lean|QuarterStair679.lean| and use \lean|quarter_witness_to67909025|
+for a rejecting base, \lean|quarter_stair_witness_67909025| for a strict
+bound when \(L\ge8\), or \lean|prime_millerRabin_025_L67909025_criterion|
+for the primality criterion. Each accepts \(L\le679.09025\), which can
+be supplied by transitivity when a caller has a smaller upper endpoint.%
+\cite{MRQuarter679}
+
+On 11 December 2026 (Japan time), we built the Comparator solution
+incrementally at the cited implementation revision and checked the
+transitive axiom dependencies of the four criteria. All four depend on
+\lean|propext|, \lean|Classical.choice|, and \lean|Quot.sound|.
+GRH remains an explicit argument of each theorem.
+Separate audits of existing build artifacts for the global
 refined spline criterion and the strict finite-range and high-range
 bounds reported the same three axioms.
 
@@ -85,24 +102,6 @@ The theorem \lean|refined_correlation_pole_certified| combines estimates for the
 For K186, \lean|k186_finite_gap_pos_grouped| uses lower bounds at 18 endpoints and curvature bounds on closed intervals. Interpolation across 17 intervals proves positivity for \(30\le x\le61\), which \lean|k186_finite_budget| uses. The minimum interpolation margin is \(307974121379/8192000000000\), attained on \([635/16,1363/32]\).\cite{MRK186CheckedBudget}
 
 Appendix~\ref{app:mr-audit-target} gives the command for auditing the four criteria.
-
-\subsection{A Larsen-type construction of Carmichael numbers}
-
-Under Dirichlet GRH, \lean|larsen_mr_bounds_of_GRH| gives, for fixed
-\(p>2\), \(K>0\), and every sufficiently large real \(X\), at least
-\(\exp(\log X/(\log\log X)^p)\) Carmichael numbers in
-\[
-\left(X,X+\frac{X}{(\log X)^{1/p}}\right).
-\]
-Each passes all positive integer bases up to
-\(K\log\log n\,\log\log\log n\).
-The sieve subtracts the weight of parameters with small prime
-factors and uses the remaining margin to bound the number of
-parameters that yield five prime values.
-In \lean|LarsenGRHConstruction.lean|, \lean|larsen_uniform_five_of_GRH|
-supplies this count uniformly over the auxiliary sets and usable
-residue classes for the short-interval construction.
-\cite{MRLarsen,Larsen2023}
 
 \subsection{Short numerical certificates and finite computations}
 \label{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97}

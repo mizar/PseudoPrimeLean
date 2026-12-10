@@ -5,11 +5,11 @@
 \]
 の形を取る。K141 は \((a,m)=(2,16)\)、K156 は \((a,m)=(49/20,26)\) とする。
 分子 \(Q\) の有理係数は現行の
-\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 データ}と
-\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 データ}
+\MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK141LowerCharge.lean}{K141 データ}と
+\MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK156LowerCharge.lean}{K156 データ}
 の \lean|poleData| から読む。添字 \(j=0,\ldots,m-2\) の整数を行の共通分母で割った値が \([u^j]Q(u)\) である。共通分母は K141 が \(10^{12}\)、K156 が \(55172288022\cdot10^{24}\) である。
 \(\kappa\) は現行の
-\href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/PseudoPrime/PrimeTestBounds/MillerRabin/GaussianMiddleScale.lean}{正規化定数}
+\MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianMiddleScale.lean}{正規化定数}
 にある \lean|middleK141Norm| と \lean|middleK156Norm| を使う。
 逆変換の実数重みは \(0<t\le e^b\) で \(v=b-\log t\) とおいた \(\kappa e^{-av}B(v)\) であり、支持の右端を超えると0である。多項式 \(B\) は \lean|middlePoleProfile| により
 \[

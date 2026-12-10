@@ -32,7 +32,7 @@ try {
         } else { $outputRoot }
         $null = New-Item -ItemType Directory -Path $output -Force
         $name = "MR_Paper_$edition"
-        $source = if ($edition -eq 'JA') { "ja/$name.tex" } else { "$name.tex" }
+        $source = "$($edition.ToLowerInvariant())/$name.tex"
         $previousState = $null
         $stable = $false
         for ($pass = 1; $pass -le 5; $pass++) {

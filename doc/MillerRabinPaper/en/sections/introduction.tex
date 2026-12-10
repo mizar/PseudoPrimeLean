@@ -76,35 +76,6 @@ A positive integer \(n\) is squarefree if \(p^2\nmid n\) for every
 prime \(p\). We write \(\operatorname{Squarefree}(n)\) for this condition.
 \end{basicdefinition}
 
-\begin{basicdefinition}[The Korselt conditions and the uniform type]
-The Korselt divisibilities are the conditions
-\[
-\forall p\text{ prime},\quad p\mid n\Longrightarrow p-1\mid n-1.
-\]
-We state squarefreeness separately. For an odd composite, the
-conjunction of squarefreeness and these divisibilities is equivalent
-to \(a^{n-1}\equiv1\pmod n\) for every integer \(a\) coprime to \(n\).
-A composite satisfying this congruence condition is a Carmichael number.
-This is Korselt's criterion.\cite{O7}
-
-A \emph{uniform Korselt triple} is a product of distinct odd primes
-\(p_1,p_2,p_3\) with
-\[
-n=p_1p_2p_3,\qquad
-p_i-1\mid n-1\ (i=1,2,3),\qquad
-v_2(p_1-1)=v_2(p_2-1)=v_2(p_3-1).
-\]
-We write \(\operatorname{UniformKorseltTriple}(n)\) and use
-\emph{uniform type} when the context is clear.\cite{R1}
-The term \emph{nonexceptional} covers every odd composite satisfying
-\(\neg\operatorname{UniformKorseltTriple}(n)\).
-A \emph{nonuniform Korselt triple} specifically satisfies the
-Korselt divisibilities with three distinct prime factors whose
-2-adic valuations do not all agree. The nonexceptional types also
-include non-Korselt triples, inputs with squared prime factors, and
-inputs with a number of factors other than three.
-\end{basicdefinition}
-
 \Needspace{12\baselineskip}
 \paragraph{Principal notation}
 \begin{center}
@@ -140,7 +111,7 @@ We first put the image of the passing bases in a proper subgroup modulo
 a small divisor. This gives the quarter-square witness bound outside
 the exceptional class. If the witness bound modulo \(m\) is
 \(C(\log m)^2\), then \(\log m\le\beta L\) gives the coefficient
-\(C\beta^2\) for the original input. For uniform Korselt triples,
+\(C\beta^2\) for the original input. For uniform Korselt triples (Section~\ref{sec:ukt-details}),
 projection onto a single prime factor is surjective. We use the
 three pair characters, rational certifications on individual
 intervals, and analytic estimates for the high range to obtain the
@@ -174,11 +145,12 @@ source versions and the Lean declarations for each result.\cite{G3,R2,R7}
 The appendices specify the scope of the paper proofs and rational
 certificates used for additional interval estimates. We distinguish
 the public theorems, their paper corollaries, and further implementation
-work. Preparation of the manuscript did not include rebuilding all the
-sources or auditing every transitive axiom dependency. For short Lean
-excerpts involving RH, we checked the statements of the cited lemmas
-against a fixed Mathlib version. The excerpts themselves were not
-independently built.\cite{G5,G6}
+work. We built the Comparator solution incrementally at the cited source
+revision and checked the transitive axiom dependencies of the four
+criteria. Section~\ref{sec:formalization} records the scope. A clean
+build of all sources and an audit of every declaration remain outstanding.
+For short Lean excerpts involving RH, we checked the statements of the
+cited lemmas against a fixed Mathlib version.\cite{G5,G6}
 
 For the analytic input from LLS, we discuss the authors' correction of
 the earlier version separately from the audit of intermediate
