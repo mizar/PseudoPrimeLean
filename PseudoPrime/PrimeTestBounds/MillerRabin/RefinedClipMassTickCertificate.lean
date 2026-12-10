@@ -308,9 +308,7 @@ private theorem clip_block_63488 :
 
 /-- Prepend the checked weighted window `[65536, 66560)`. -/
 private theorem clip_block_65536 :
-    RefinedMassTickBlock refinedClipWeight 65536 1024
-      ⟨0,
-        0⟩
+    RefinedMassTickBlock refinedClipWeight 65536 1024 ⟨0, 0⟩
       ⟨2410119662264768054322340345678148430440382482095913712256194644034054703847708,
         2410119662264768054322340345678148430565505737788788072731870317992238758682008⟩ :=
   refined_clip_packed_checked (by decide) checked_clip_65536
@@ -322,22 +320,15 @@ private theorem clip_group_0 :
         1600778277176390186791951509231123149070151468881012541820364628395933898963953⟩
       ⟨878525745336074993690284477349940800377033877479123003450778510970301329510965,
         878525745336074993690284477349940805705022226059739833305771167659208112905952⟩ :=
-  (refined_mass_tick_append (start := 0) (m := 6144)
-    (n := 6144) (refined_clip_weight_append _ _ _)
-    (refined_mass_tick_append (start := 0) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_0
-      (refined_mass_tick_append (start := 2048) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_2048
-        clip_block_4096))
-    (refined_mass_tick_append (start := 6144) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_6144
-      (refined_mass_tick_append (start := 8192) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_8192
-        clip_block_10240)))
+  (refined_mass_tick_append (start := 0) (m := 6144) (n := 6144) (refined_clip_weight_append _ _ _)
+    (refined_mass_tick_append (start := 0) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_0
+      (refined_mass_tick_append (start := 2048) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_2048 clip_block_4096))
+    (refined_mass_tick_append (start := 6144) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_6144
+      (refined_mass_tick_append (start := 8192) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_8192 clip_block_10240)))
 
 /-- Compose the weighted windows checked by the module starting at `12288`. -/
 private theorem clip_group_12288 :
@@ -346,22 +337,16 @@ private theorem clip_group_12288 :
         2916808191010099822281744502092778724885295701808293909960306153962254308497366⟩
       ⟨1600778277176390186791951509231123141329056126730843683873091648831968047673957,
         1600778277176390186791951509231123149070151468881012541820364628395933898963953⟩ :=
-  (refined_mass_tick_append (start := 12288) (m := 6144)
-    (n := 6144) (refined_clip_weight_append _ _ _)
-    (refined_mass_tick_append (start := 12288) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_12288
-      (refined_mass_tick_append (start := 14336) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_14336
-        clip_block_16384))
-    (refined_mass_tick_append (start := 18432) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_18432
-      (refined_mass_tick_append (start := 20480) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_20480
-        clip_block_22528)))
+  (refined_mass_tick_append (start := 12288) (m := 6144) (n := 6144)
+    (refined_clip_weight_append _ _ _)
+    (refined_mass_tick_append (start := 12288) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_12288
+      (refined_mass_tick_append (start := 14336) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_14336 clip_block_16384))
+    (refined_mass_tick_append (start := 18432) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_18432
+      (refined_mass_tick_append (start := 20480) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_20480 clip_block_22528)))
 
 /-- Compose the weighted windows checked by the module starting at `24576`. -/
 private theorem clip_group_24576 :
@@ -370,22 +355,16 @@ private theorem clip_group_24576 :
         5314724822975466976762344164196905088048942191602408122446464208732339147249870⟩
       ⟨2916808191010099822281744502092778714364449263543812445696824065527552092399653,
         2916808191010099822281744502092778724885295701808293909960306153962254308497366⟩ :=
-  (refined_mass_tick_append (start := 24576) (m := 6144)
-    (n := 6144) (refined_clip_weight_append _ _ _)
-    (refined_mass_tick_append (start := 24576) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_24576
-      (refined_mass_tick_append (start := 26624) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_26624
-        clip_block_28672))
-    (refined_mass_tick_append (start := 30720) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_30720
-      (refined_mass_tick_append (start := 32768) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_32768
-        clip_block_34816)))
+  (refined_mass_tick_append (start := 24576) (m := 6144) (n := 6144)
+    (refined_clip_weight_append _ _ _)
+    (refined_mass_tick_append (start := 24576) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_24576
+      (refined_mass_tick_append (start := 26624) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_26624 clip_block_28672))
+    (refined_mass_tick_append (start := 30720) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_30720
+      (refined_mass_tick_append (start := 32768) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_32768 clip_block_34816)))
 
 /-- Compose the weighted windows checked by the module starting at `36864`. -/
 private theorem clip_group_36864 :
@@ -394,22 +373,16 @@ private theorem clip_group_36864 :
         9587490353770363348533274536324193825717882745620511739908233027602811047096255⟩
       ⟨5314724822975466976762344164196905075409813112876830552788337353367784817395904,
         5314724822975466976762344164196905088048942191602408122446464208732339147249870⟩ :=
-  (refined_mass_tick_append (start := 36864) (m := 6144)
-    (n := 6144) (refined_clip_weight_append _ _ _)
-    (refined_mass_tick_append (start := 36864) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_36864
-      (refined_mass_tick_append (start := 38912) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_38912
-        clip_block_40960))
-    (refined_mass_tick_append (start := 43008) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_43008
-      (refined_mass_tick_append (start := 45056) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_45056
-        clip_block_47104)))
+  (refined_mass_tick_append (start := 36864) (m := 6144) (n := 6144)
+    (refined_clip_weight_append _ _ _)
+    (refined_mass_tick_append (start := 36864) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_36864
+      (refined_mass_tick_append (start := 38912) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_38912 clip_block_40960))
+    (refined_mass_tick_append (start := 43008) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_43008
+      (refined_mass_tick_append (start := 45056) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_45056 clip_block_47104)))
 
 /-- Compose the weighted windows checked by the module starting at `49152`. -/
 private theorem clip_group_49152 :
@@ -418,37 +391,26 @@ private theorem clip_group_49152 :
         8848325862988447081436712214941500733776096912352639933835313579867162036582278⟩
       ⟨9587490353770363348533274536324193814575572138773445998813992218949880554036447,
         9587490353770363348533274536324193825717882745620511739908233027602811047096255⟩ :=
-  (refined_mass_tick_append (start := 49152) (m := 6144)
-    (n := 6144) (refined_clip_weight_append _ _ _)
-    (refined_mass_tick_append (start := 49152) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_49152
-      (refined_mass_tick_append (start := 51200) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_51200
-        clip_block_53248))
-    (refined_mass_tick_append (start := 55296) (m := 2048)
-      (n := 4096) (refined_clip_weight_append _ _ _)
-      clip_block_55296
-      (refined_mass_tick_append (start := 57344) (m := 2048)
-        (n := 2048) (refined_clip_weight_append _ _ _)
-        clip_block_57344
-        clip_block_59392)))
+  (refined_mass_tick_append (start := 49152) (m := 6144) (n := 6144)
+    (refined_clip_weight_append _ _ _)
+    (refined_mass_tick_append (start := 49152) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_49152
+      (refined_mass_tick_append (start := 51200) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_51200 clip_block_53248))
+    (refined_mass_tick_append (start := 55296) (m := 2048) (n := 4096)
+      (refined_clip_weight_append _ _ _) clip_block_55296
+      (refined_mass_tick_append (start := 57344) (m := 2048) (n := 2048)
+        (refined_clip_weight_append _ _ _) clip_block_57344 clip_block_59392)))
 
 /-- Compose the weighted windows checked by the module starting at `61440`. -/
 private theorem clip_group_61440 :
-    RefinedMassTickBlock refinedClipWeight 61440 5120
-      ⟨0,
-        0⟩
+    RefinedMassTickBlock refinedClipWeight 61440 5120 ⟨0, 0⟩
       ⟨8848325862988447081436712214941500731393377587276125720012654280444943807857964,
         8848325862988447081436712214941500733776096912352639933835313579867162036582278⟩ :=
-  (refined_mass_tick_append (start := 61440) (m := 2048)
-    (n := 3072) (refined_clip_weight_append _ _ _)
-    clip_block_61440
-    (refined_mass_tick_append (start := 63488) (m := 2048)
-      (n := 1024) (refined_clip_weight_append _ _ _)
-      clip_block_63488
-      clip_block_65536))
+  (refined_mass_tick_append (start := 61440) (m := 2048) (n := 3072)
+    (refined_clip_weight_append _ _ _) clip_block_61440
+    (refined_mass_tick_append (start := 63488) (m := 2048) (n := 1024)
+      (refined_clip_weight_append _ _ _) clip_block_63488 clip_block_65536))
 
 /-- The entire weighted sum is contained in the checked fixed-point interval. -/
 public theorem refined_clip_score_certified :
@@ -457,21 +419,15 @@ public theorem refined_clip_score_certified :
         878525745336074993690284477349940805705022226059739833305771167659208112905952⟩
       refinedMassScale (refinedClipWeight 0 66560) :=
   refined_mass_tick_finish
-    (refined_mass_tick_append (start := 0) (m := 36864)
-      (n := 29696) (refined_clip_weight_append _ _ _)
-      (refined_mass_tick_append (start := 0) (m := 12288)
-        (n := 24576) (refined_clip_weight_append _ _ _)
-        clip_group_0
-        (refined_mass_tick_append (start := 12288) (m := 12288)
-          (n := 12288) (refined_clip_weight_append _ _ _)
-          clip_group_12288
-          clip_group_24576))
-      (refined_mass_tick_append (start := 36864) (m := 12288)
-        (n := 17408) (refined_clip_weight_append _ _ _)
-        clip_group_36864
-        (refined_mass_tick_append (start := 49152) (m := 12288)
-          (n := 5120) (refined_clip_weight_append _ _ _)
-          clip_group_49152
-          clip_group_61440)))
+    (refined_mass_tick_append (start := 0) (m := 36864) (n := 29696)
+      (refined_clip_weight_append _ _ _)
+      (refined_mass_tick_append (start := 0) (m := 12288) (n := 24576)
+        (refined_clip_weight_append _ _ _) clip_group_0
+        (refined_mass_tick_append (start := 12288) (m := 12288) (n := 12288)
+          (refined_clip_weight_append _ _ _) clip_group_12288 clip_group_24576))
+      (refined_mass_tick_append (start := 36864) (m := 12288) (n := 17408)
+        (refined_clip_weight_append _ _ _) clip_group_36864
+        (refined_mass_tick_append (start := 49152) (m := 12288) (n := 5120)
+          (refined_clip_weight_append _ _ _) clip_group_49152 clip_group_61440)))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

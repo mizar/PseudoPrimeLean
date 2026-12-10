@@ -652,9 +652,7 @@ private theorem sample_block_282624 :
 
 /-- Prepend the checked weighted window `[286720, 289279)`. -/
 private theorem sample_block_286720 :
-    RefinedMassTickBlock refinedSampleWeight 286720 2559
-      ⟨0,
-        0⟩
+    RefinedMassTickBlock refinedSampleWeight 286720 2559 ⟨0, 0⟩
       ⟨147964305061832427018663183930028250380143908132546602,
         147964305061832427018663183930028250398281721434089203⟩ :=
   refined_sample_packed_checked (by decide) checked_sample_286720
@@ -666,31 +664,22 @@ private theorem sample_group_0 :
         125302317514703669717437817388484247352156762284375744934791⟩
       ⟨40030169571013607249714148986365615983982503830158237744643,
         40030169571013607249714148986365616142102120091431907413057⟩ :=
-  (refined_mass_tick_append (start := 0) (m := 16384)
-    (n := 20480) (refined_sample_weight_append _ _ _)
-    (refined_mass_tick_append (start := 0) (m := 8192)
-      (n := 8192) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 0) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_0
-        sample_block_4096)
-      (refined_mass_tick_append (start := 8192) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_8192
-        sample_block_12288))
-    (refined_mass_tick_append (start := 16384) (m := 8192)
-      (n := 12288) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 16384) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_16384
-        sample_block_20480)
-      (refined_mass_tick_append (start := 24576) (m := 4096)
-        (n := 8192) (refined_sample_weight_append _ _ _)
-        sample_block_24576
-        (refined_mass_tick_append (start := 28672) (m := 4096)
-          (n := 4096) (refined_sample_weight_append _ _ _)
-          sample_block_28672
-          sample_block_32768))))
+  (refined_mass_tick_append (start := 0) (m := 16384) (n := 20480)
+    (refined_sample_weight_append _ _ _)
+    (refined_mass_tick_append (start := 0) (m := 8192) (n := 8192)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 0) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_0 sample_block_4096)
+      (refined_mass_tick_append (start := 8192) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_8192 sample_block_12288))
+    (refined_mass_tick_append (start := 16384) (m := 8192) (n := 12288)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 16384) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_16384 sample_block_20480)
+      (refined_mass_tick_append (start := 24576) (m := 4096) (n := 8192)
+        (refined_sample_weight_append _ _ _) sample_block_24576
+        (refined_mass_tick_append (start := 28672) (m := 4096) (n := 4096)
+          (refined_sample_weight_append _ _ _) sample_block_28672 sample_block_32768))))
 
 /-- Compose the weighted windows checked by the module starting at `36864`. -/
 private theorem sample_group_36864 :
@@ -699,31 +688,22 @@ private theorem sample_group_36864 :
         21987980377942909782258876667203728543838152570360159679596⟩
       ⟨125302317514703669717437817388484247217383761682687297183051,
         125302317514703669717437817388484247352156762284375744934791⟩ :=
-  (refined_mass_tick_append (start := 36864) (m := 16384)
-    (n := 20480) (refined_sample_weight_append _ _ _)
-    (refined_mass_tick_append (start := 36864) (m := 8192)
-      (n := 8192) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 36864) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_36864
-        sample_block_40960)
-      (refined_mass_tick_append (start := 45056) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_45056
-        sample_block_49152))
-    (refined_mass_tick_append (start := 53248) (m := 8192)
-      (n := 12288) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 53248) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_53248
-        sample_block_57344)
-      (refined_mass_tick_append (start := 61440) (m := 4096)
-        (n := 8192) (refined_sample_weight_append _ _ _)
-        sample_block_61440
-        (refined_mass_tick_append (start := 65536) (m := 4096)
-          (n := 4096) (refined_sample_weight_append _ _ _)
-          sample_block_65536
-          sample_block_69632))))
+  (refined_mass_tick_append (start := 36864) (m := 16384) (n := 20480)
+    (refined_sample_weight_append _ _ _)
+    (refined_mass_tick_append (start := 36864) (m := 8192) (n := 8192)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 36864) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_36864 sample_block_40960)
+      (refined_mass_tick_append (start := 45056) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_45056 sample_block_49152))
+    (refined_mass_tick_append (start := 53248) (m := 8192) (n := 12288)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 53248) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_53248 sample_block_57344)
+      (refined_mass_tick_append (start := 61440) (m := 4096) (n := 8192)
+        (refined_sample_weight_append _ _ _) sample_block_61440
+        (refined_mass_tick_append (start := 65536) (m := 4096) (n := 4096)
+          (refined_sample_weight_append _ _ _) sample_block_65536 sample_block_69632))))
 
 /-- Compose the weighted windows checked by the module starting at `73728`. -/
 private theorem sample_group_73728 :
@@ -732,31 +712,22 @@ private theorem sample_group_73728 :
         3634588616074597360448219070390829282997887409988839333010⟩
       ⟨21987980377942909782258876667203728521322461016437804506169,
         21987980377942909782258876667203728543838152570360159679596⟩ :=
-  (refined_mass_tick_append (start := 73728) (m := 16384)
-    (n := 20480) (refined_sample_weight_append _ _ _)
-    (refined_mass_tick_append (start := 73728) (m := 8192)
-      (n := 8192) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 73728) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_73728
-        sample_block_77824)
-      (refined_mass_tick_append (start := 81920) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_81920
-        sample_block_86016))
-    (refined_mass_tick_append (start := 90112) (m := 8192)
-      (n := 12288) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 90112) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_90112
-        sample_block_94208)
-      (refined_mass_tick_append (start := 98304) (m := 4096)
-        (n := 8192) (refined_sample_weight_append _ _ _)
-        sample_block_98304
-        (refined_mass_tick_append (start := 102400) (m := 4096)
-          (n := 4096) (refined_sample_weight_append _ _ _)
-          sample_block_102400
-          sample_block_106496))))
+  (refined_mass_tick_append (start := 73728) (m := 16384) (n := 20480)
+    (refined_sample_weight_append _ _ _)
+    (refined_mass_tick_append (start := 73728) (m := 8192) (n := 8192)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 73728) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_73728 sample_block_77824)
+      (refined_mass_tick_append (start := 81920) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_81920 sample_block_86016))
+    (refined_mass_tick_append (start := 90112) (m := 8192) (n := 12288)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 90112) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_90112 sample_block_94208)
+      (refined_mass_tick_append (start := 98304) (m := 4096) (n := 8192)
+        (refined_sample_weight_append _ _ _) sample_block_98304
+        (refined_mass_tick_append (start := 102400) (m := 4096) (n := 4096)
+          (refined_sample_weight_append _ _ _) sample_block_102400 sample_block_106496))))
 
 /-- Compose the weighted windows checked by the module starting at `110592`. -/
 private theorem sample_group_110592 :
@@ -765,31 +736,22 @@ private theorem sample_group_110592 :
         600792892539422774484226804572327855479227493458799109141⟩
       ⟨3634588616074597360448219070390829279276070383621801468013,
         3634588616074597360448219070390829282997887409988839333010⟩ :=
-  (refined_mass_tick_append (start := 110592) (m := 16384)
-    (n := 20480) (refined_sample_weight_append _ _ _)
-    (refined_mass_tick_append (start := 110592) (m := 8192)
-      (n := 8192) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 110592) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_110592
-        sample_block_114688)
-      (refined_mass_tick_append (start := 118784) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_118784
-        sample_block_122880))
-    (refined_mass_tick_append (start := 126976) (m := 8192)
-      (n := 12288) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 126976) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_126976
-        sample_block_131072)
-      (refined_mass_tick_append (start := 135168) (m := 4096)
-        (n := 8192) (refined_sample_weight_append _ _ _)
-        sample_block_135168
-        (refined_mass_tick_append (start := 139264) (m := 4096)
-          (n := 4096) (refined_sample_weight_append _ _ _)
-          sample_block_139264
-          sample_block_143360))))
+  (refined_mass_tick_append (start := 110592) (m := 16384) (n := 20480)
+    (refined_sample_weight_append _ _ _)
+    (refined_mass_tick_append (start := 110592) (m := 8192) (n := 8192)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 110592) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_110592 sample_block_114688)
+      (refined_mass_tick_append (start := 118784) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_118784 sample_block_122880))
+    (refined_mass_tick_append (start := 126976) (m := 8192) (n := 12288)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 126976) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_126976 sample_block_131072)
+      (refined_mass_tick_append (start := 135168) (m := 4096) (n := 8192)
+        (refined_sample_weight_append _ _ _) sample_block_135168
+        (refined_mass_tick_append (start := 139264) (m := 4096) (n := 4096)
+          (refined_sample_weight_append _ _ _) sample_block_139264 sample_block_143360))))
 
 /-- Compose the weighted windows checked by the module starting at `147456`. -/
 private theorem sample_group_147456 :
@@ -798,31 +760,22 @@ private theorem sample_group_147456 :
         99306981388157895146365840162327575051773416875081088037⟩
       ⟨600792892539422774484226804572327854864023804784897900006,
         600792892539422774484226804572327855479227493458799109141⟩ :=
-  (refined_mass_tick_append (start := 147456) (m := 16384)
-    (n := 20480) (refined_sample_weight_append _ _ _)
-    (refined_mass_tick_append (start := 147456) (m := 8192)
-      (n := 8192) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 147456) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_147456
-        sample_block_151552)
-      (refined_mass_tick_append (start := 155648) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_155648
-        sample_block_159744))
-    (refined_mass_tick_append (start := 163840) (m := 8192)
-      (n := 12288) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 163840) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_163840
-        sample_block_167936)
-      (refined_mass_tick_append (start := 172032) (m := 4096)
-        (n := 8192) (refined_sample_weight_append _ _ _)
-        sample_block_172032
-        (refined_mass_tick_append (start := 176128) (m := 4096)
-          (n := 4096) (refined_sample_weight_append _ _ _)
-          sample_block_176128
-          sample_block_180224))))
+  (refined_mass_tick_append (start := 147456) (m := 16384) (n := 20480)
+    (refined_sample_weight_append _ _ _)
+    (refined_mass_tick_append (start := 147456) (m := 8192) (n := 8192)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 147456) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_147456 sample_block_151552)
+      (refined_mass_tick_append (start := 155648) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_155648 sample_block_159744))
+    (refined_mass_tick_append (start := 163840) (m := 8192) (n := 12288)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 163840) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_163840 sample_block_167936)
+      (refined_mass_tick_append (start := 172032) (m := 4096) (n := 8192)
+        (refined_sample_weight_append _ _ _) sample_block_172032
+        (refined_mass_tick_append (start := 176128) (m := 4096) (n := 4096)
+          (refined_sample_weight_append _ _ _) sample_block_176128 sample_block_180224))))
 
 /-- Compose the weighted windows checked by the module starting at `184320`. -/
 private theorem sample_group_184320 :
@@ -831,31 +784,22 @@ private theorem sample_group_184320 :
         16394669459173331368625771583666339838236155926784599902⟩
       ⟨99306981388157895146365840162327574950119928382739035183,
         99306981388157895146365840162327575051773416875081088037⟩ :=
-  (refined_mass_tick_append (start := 184320) (m := 16384)
-    (n := 20480) (refined_sample_weight_append _ _ _)
-    (refined_mass_tick_append (start := 184320) (m := 8192)
-      (n := 8192) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 184320) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_184320
-        sample_block_188416)
-      (refined_mass_tick_append (start := 192512) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_192512
-        sample_block_196608))
-    (refined_mass_tick_append (start := 200704) (m := 8192)
-      (n := 12288) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 200704) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_200704
-        sample_block_204800)
-      (refined_mass_tick_append (start := 208896) (m := 4096)
-        (n := 8192) (refined_sample_weight_append _ _ _)
-        sample_block_208896
-        (refined_mass_tick_append (start := 212992) (m := 4096)
-          (n := 4096) (refined_sample_weight_append _ _ _)
-          sample_block_212992
-          sample_block_217088))))
+  (refined_mass_tick_append (start := 184320) (m := 16384) (n := 20480)
+    (refined_sample_weight_append _ _ _)
+    (refined_mass_tick_append (start := 184320) (m := 8192) (n := 8192)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 184320) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_184320 sample_block_188416)
+      (refined_mass_tick_append (start := 192512) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_192512 sample_block_196608))
+    (refined_mass_tick_append (start := 200704) (m := 8192) (n := 12288)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 200704) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_200704 sample_block_204800)
+      (refined_mass_tick_append (start := 208896) (m := 4096) (n := 8192)
+        (refined_sample_weight_append _ _ _) sample_block_208896
+        (refined_mass_tick_append (start := 212992) (m := 4096) (n := 4096)
+          (refined_sample_weight_append _ _ _) sample_block_212992 sample_block_217088))))
 
 /-- Compose the weighted windows checked by the module starting at `221184`. -/
 private theorem sample_group_221184 :
@@ -864,61 +808,42 @@ private theorem sample_group_221184 :
         2585009826611158835277573792071097635723431747753192447⟩
       ⟨16394669459173331368625771583666339821592686780965247828,
         16394669459173331368625771583666339838236155926784599902⟩ :=
-  (refined_mass_tick_append (start := 221184) (m := 16384)
-    (n := 20480) (refined_sample_weight_append _ _ _)
-    (refined_mass_tick_append (start := 221184) (m := 8192)
-      (n := 8192) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 221184) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_221184
-        sample_block_225280)
-      (refined_mass_tick_append (start := 229376) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_229376
-        sample_block_233472))
-    (refined_mass_tick_append (start := 237568) (m := 8192)
-      (n := 12288) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 237568) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_237568
-        sample_block_241664)
-      (refined_mass_tick_append (start := 245760) (m := 4096)
-        (n := 8192) (refined_sample_weight_append _ _ _)
-        sample_block_245760
-        (refined_mass_tick_append (start := 249856) (m := 4096)
-          (n := 4096) (refined_sample_weight_append _ _ _)
-          sample_block_249856
-          sample_block_253952))))
+  (refined_mass_tick_append (start := 221184) (m := 16384) (n := 20480)
+    (refined_sample_weight_append _ _ _)
+    (refined_mass_tick_append (start := 221184) (m := 8192) (n := 8192)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 221184) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_221184 sample_block_225280)
+      (refined_mass_tick_append (start := 229376) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_229376 sample_block_233472))
+    (refined_mass_tick_append (start := 237568) (m := 8192) (n := 12288)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 237568) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_237568 sample_block_241664)
+      (refined_mass_tick_append (start := 245760) (m := 4096) (n := 8192)
+        (refined_sample_weight_append _ _ _) sample_block_245760
+        (refined_mass_tick_append (start := 249856) (m := 4096) (n := 4096)
+          (refined_sample_weight_append _ _ _) sample_block_249856 sample_block_253952))))
 
 /-- Compose the weighted windows checked by the module starting at `258048`. -/
 private theorem sample_group_258048 :
-    RefinedMassTickBlock refinedSampleWeight 258048 31231
-      ⟨0,
-        0⟩
+    RefinedMassTickBlock refinedSampleWeight 258048 31231 ⟨0, 0⟩
       ⟨2585009826611158835277573792071097633477789978428231530,
         2585009826611158835277573792071097635723431747753192447⟩ :=
-  (refined_mass_tick_append (start := 258048) (m := 16384)
-    (n := 14847) (refined_sample_weight_append _ _ _)
-    (refined_mass_tick_append (start := 258048) (m := 8192)
-      (n := 8192) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 258048) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_258048
-        sample_block_262144)
-      (refined_mass_tick_append (start := 266240) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_266240
-        sample_block_270336))
-    (refined_mass_tick_append (start := 274432) (m := 8192)
-      (n := 6655) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 274432) (m := 4096)
-        (n := 4096) (refined_sample_weight_append _ _ _)
-        sample_block_274432
-        sample_block_278528)
-      (refined_mass_tick_append (start := 282624) (m := 4096)
-        (n := 2559) (refined_sample_weight_append _ _ _)
-        sample_block_282624
-        sample_block_286720)))
+  (refined_mass_tick_append (start := 258048) (m := 16384) (n := 14847)
+    (refined_sample_weight_append _ _ _)
+    (refined_mass_tick_append (start := 258048) (m := 8192) (n := 8192)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 258048) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_258048 sample_block_262144)
+      (refined_mass_tick_append (start := 266240) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_266240 sample_block_270336))
+    (refined_mass_tick_append (start := 274432) (m := 8192) (n := 6655)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 274432) (m := 4096) (n := 4096)
+        (refined_sample_weight_append _ _ _) sample_block_274432 sample_block_278528)
+      (refined_mass_tick_append (start := 282624) (m := 4096) (n := 2559)
+        (refined_sample_weight_append _ _ _) sample_block_282624 sample_block_286720)))
 
 /-- The entire weighted sum is contained in the checked fixed-point interval. -/
 public theorem sample_weight_certified :
@@ -927,27 +852,19 @@ public theorem sample_weight_certified :
         40030169571013607249714148986365616142102120091431907413057⟩
       refinedMassScale (refinedSampleWeight 0 289279) :=
   refined_mass_tick_finish
-    (refined_mass_tick_append (start := 0) (m := 147456)
-      (n := 141823) (refined_sample_weight_append _ _ _)
-      (refined_mass_tick_append (start := 0) (m := 73728)
-        (n := 73728) (refined_sample_weight_append _ _ _)
-        (refined_mass_tick_append (start := 0) (m := 36864)
-          (n := 36864) (refined_sample_weight_append _ _ _)
-          sample_group_0
-          sample_group_36864)
-        (refined_mass_tick_append (start := 73728) (m := 36864)
-          (n := 36864) (refined_sample_weight_append _ _ _)
-          sample_group_73728
-          sample_group_110592))
-      (refined_mass_tick_append (start := 147456) (m := 73728)
-        (n := 68095) (refined_sample_weight_append _ _ _)
-        (refined_mass_tick_append (start := 147456) (m := 36864)
-          (n := 36864) (refined_sample_weight_append _ _ _)
-          sample_group_147456
-          sample_group_184320)
-        (refined_mass_tick_append (start := 221184) (m := 36864)
-          (n := 31231) (refined_sample_weight_append _ _ _)
-          sample_group_221184
-          sample_group_258048)))
+    (refined_mass_tick_append (start := 0) (m := 147456) (n := 141823)
+      (refined_sample_weight_append _ _ _)
+      (refined_mass_tick_append (start := 0) (m := 73728) (n := 73728)
+        (refined_sample_weight_append _ _ _)
+        (refined_mass_tick_append (start := 0) (m := 36864) (n := 36864)
+          (refined_sample_weight_append _ _ _) sample_group_0 sample_group_36864)
+        (refined_mass_tick_append (start := 73728) (m := 36864) (n := 36864)
+          (refined_sample_weight_append _ _ _) sample_group_73728 sample_group_110592))
+      (refined_mass_tick_append (start := 147456) (m := 73728) (n := 68095)
+        (refined_sample_weight_append _ _ _)
+        (refined_mass_tick_append (start := 147456) (m := 36864) (n := 36864)
+          (refined_sample_weight_append _ _ _) sample_group_147456 sample_group_184320)
+        (refined_mass_tick_append (start := 221184) (m := 36864) (n := 31231)
+          (refined_sample_weight_append _ _ _) sample_group_221184 sample_group_258048)))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

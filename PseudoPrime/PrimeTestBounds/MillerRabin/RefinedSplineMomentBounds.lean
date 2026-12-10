@@ -33,12 +33,17 @@ private theorem odd_taylor_le_exp_decay {s t : ℝ} (ht : 0 ≤ t) (m : ℕ) :
   have hne : (0 : ℝ) ≠ t := ht.ne
   obtain ⟨x, _, hx⟩ :=
     taylor_mean_remainder_lagrange_iteratedDeriv (n := 2 * m + 1) hne (hf.of_le le_top).contDiffOn
-  have hr : 0 ≤ iteratedDeriv (2 * m + 1 + 1) f x * (t - 0) ^ (2 * m + 1 + 1) /
-      (((2 * m + 1 + 1 : ℕ).factorial : ℝ)) := by
+  have hr :
+    0 ≤
+      iteratedDeriv (2 * m + 1 + 1) f x * (t - 0) ^ (2 * m + 1 + 1) /
+        (((2 * m + 1 + 1 : ℕ).factorial : ℝ)) := by
     rw [show iteratedDeriv (2 * m + 1 + 1) f = _ from iteratedDeriv_exp_const_mul _ _, sub_zero,
       show 2 * m + 1 + 1 = 2 * (m + 1) by ring, pow_mul]
-    exact div_nonneg (mul_nonneg (mul_nonneg (pow_nonneg (sq_nonneg _) _) (Real.exp_pos _).le)
-      (pow_nonneg ht.le _)) (Nat.cast_nonneg _)
+    exact
+      div_nonneg
+        (mul_nonneg (mul_nonneg (pow_nonneg (sq_nonneg _) _) (Real.exp_pos _).le)
+          (pow_nonneg ht.le _))
+        (Nat.cast_nonneg _)
   have hb := sub_nonneg.mp (hr.trans_eq hx.symm)
   rw [taylor_within_apply] at hb
   refine (Finset.sum_congr rfl (fun j _ ↦ ?_)).le.trans hb
@@ -50,21 +55,22 @@ private theorem odd_taylor_le_exp_decay {s t : ℝ} (ht : 0 ≤ t) (m : ℕ) :
 
 /-- The exponential moment of Bernstein basis index `i` in a unit cell. -/
 noncomputable def refinedWeightedMoment (i : ℕ) : ℝ :=
-  ∫ t in (0 : ℝ)..1, Real.exp (-(1 / 20480 : ℝ) * t) *
-    ((Nat.choose 3 i : ℝ) * t ^ i * (1 - t) ^ (3 - i))
+  ∫ t in (0 : ℝ)..1,
+    Real.exp (-(1 / 20480 : ℝ) * t) * ((Nat.choose 3 i : ℝ) * t ^ i * (1 - t) ^ (3 - i))
 
 /-- The rational sum obtained by integrating the first `n` exponential
 Taylor terms against Bernstein basis index `i` of degree three. -/
 def refinedMomentTrunc (i n : ℕ) : ℚ :=
-  ∑ j ∈ Finset.range n, ((-1 / 20480 : ℚ) ^ j / (j.factorial : ℚ)) *
-    ((Nat.choose 3 i : ℚ) / ((3 + j).choose (i + j) : ℚ) / ((3 + j : ℕ) + 1))
+  ∑ j ∈ Finset.range n,
+    ((-1 / 20480 : ℚ) ^ j / (j.factorial : ℚ)) *
+      ((Nat.choose 3 i : ℚ) / ((3 + j).choose (i + j) : ℚ) / ((3 + j : ℕ) + 1))
 
 /-- The moment tuple used by the coarse cell evaluation has exactly the
 four basis moments to which the Taylor comparison applies. -/
 theorem refined_base_moments_eq :
     refinedBaseMoments =
-      (refinedWeightedMoment 0, refinedWeightedMoment 1,
-        refinedWeightedMoment 2, refinedWeightedMoment 3) := by
+      (refinedWeightedMoment 0, refinedWeightedMoment 1, refinedWeightedMoment 2,
+        refinedWeightedMoment 3) := by
   simp only [refinedBaseMoments, refinedWeightedMoment]
   norm_num only [Nat.choose, Nat.reduceSub, Nat.cast_ofNat, pow_zero, pow_one, mul_one, one_mul,
     neg_div, neg_mul]
@@ -74,21 +80,25 @@ theorem refined_base_moments_eq :
 Bernstein basis term gives the rational certificate. -/
 private theorem refined_integral_moment_trunc {i : ℕ} (hi : i ≤ 3) (n : ℕ) :
     (∫ t in (0 : ℝ)..1,
-      (∑ j ∈ Finset.range n, ((-1 / 20480 : ℝ) ^ j / (j.factorial : ℝ)) * t ^ j) *
-        ((Nat.choose 3 i : ℝ) * t ^ i * (1 - t) ^ (3 - i))) =
+        (∑ j ∈ Finset.range n, ((-1 / 20480 : ℝ) ^ j / (j.factorial : ℝ)) * t ^ j) *
+          ((Nat.choose 3 i : ℝ) * t ^ i * (1 - t) ^ (3 - i))) =
       (refinedMomentTrunc i n : ℝ) := by
   simp only [Finset.sum_mul, refinedMomentTrunc, Rat.cast_sum, Rat.cast_mul, Rat.cast_div,
     Rat.cast_pow, Rat.cast_natCast, Rat.cast_ofNat, Rat.cast_neg, Rat.cast_one, Rat.cast_add]
-  have hf (j : ℕ) : Continuous (fun t : ℝ ↦
-      ((-1 / 20480 : ℝ) ^ j / (j.factorial : ℝ)) *
-        (t ^ j * ((Nat.choose 3 i : ℝ) * (t ^ i * (1 - t) ^ (3 - i))))) := by fun_prop
+  have hf (j : ℕ) :
+    Continuous
+      (fun t : ℝ ↦
+        ((-1 / 20480 : ℝ) ^ j / (j.factorial : ℝ)) *
+          (t ^ j * ((Nat.choose 3 i : ℝ) * (t ^ i * (1 - t) ^ (3 - i))))) := by
+    fun_prop
   simp only [show ∀ a b c : ℝ, a * b * c = a * (b * c) from mul_assoc]
   rw [intervalIntegral.integral_finsetSum (fun j _ ↦ (hf j).intervalIntegrable _ _)]
   apply Finset.sum_congr rfl
   intro j _
   rw [intervalIntegral.integral_const_mul]
-  exact congrArg (((-1 / 20480 : ℝ) ^ j / (j.factorial : ℝ)) * ·)
-    (by simpa only [mul_assoc] using PseudoPrime.Analysis.bernstein_basis_moment 3 i j hi)
+  exact
+    congrArg (((-1 / 20480 : ℝ) ^ j / (j.factorial : ℝ)) * ·)
+      (by simpa only [mul_assoc] using PseudoPrime.Analysis.bernstein_basis_moment 3 i j hi)
 
 /-- The odd and even truncations used in Appendix A enclose each of the
 four true exponential moments. These are the degree 21 and 20 sums. -/
@@ -96,28 +106,35 @@ theorem refined_weighted_moment_bounds {i : ℕ} (hi : i ≤ 3) (m : ℕ) :
     (refinedMomentTrunc i (2 * m + 2) : ℝ) ≤ refinedWeightedMoment i ∧
       refinedWeightedMoment i ≤ (refinedMomentTrunc i (2 * m + 1) : ℝ) := by
   let P (t : ℝ) := (Nat.choose 3 i : ℝ) * t ^ i * (1 - t) ^ (3 - i)
-  let T (n : ℕ) (t : ℝ) :=
-    ∑ j ∈ Finset.range n, ((-1 / 20480 : ℝ) ^ j / (j.factorial : ℝ)) * t ^ j
+  let T (n : ℕ) (t : ℝ) := ∑ j ∈ Finset.range n, ((-1 / 20480 : ℝ) ^ j / (j.factorial : ℝ)) * t ^ j
   have hp (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : 0 ≤ P t :=
     mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg ht.1 _))
       (pow_nonneg (sub_nonneg.mpr ht.2) _)
-  have hT (n : ℕ) : Continuous (fun t ↦ T n t * P t) := by dsimp only [T, P]; fun_prop
+  have hT (n : ℕ) : Continuous (fun t ↦ T n t * P t) := by
+    dsimp only [T, P]; fun_prop
   have hF : Continuous (fun t ↦ Real.exp (-(1 / 20480 : ℝ) * t) * P t) := by
     dsimp only [P]
     fun_prop
   constructor
   · rw [← refined_integral_moment_trunc hi (2 * m + 2), refinedWeightedMoment]
-    exact intervalIntegral.integral_mono_on zero_le_one ((hT (2 * m + 2)).intervalIntegrable 0 1)
-      (hF.intervalIntegrable 0 1) (fun t ht ↦
-        mul_le_mul_of_nonneg_right (by
-          simpa only [neg_div] using
-            odd_taylor_le_exp_decay (s := 1 / 20480) ht.1 m) (hp t ht))
+    exact
+      intervalIntegral.integral_mono_on zero_le_one ((hT (2 * m + 2)).intervalIntegrable 0 1)
+        (hF.intervalIntegrable 0 1)
+        (fun t ht ↦
+          mul_le_mul_of_nonneg_right
+            (by simpa only [neg_div] using odd_taylor_le_exp_decay (s := 1 / 20480) ht.1 m)
+            (hp t ht))
   · rw [← refined_integral_moment_trunc hi (2 * m + 1), refinedWeightedMoment]
-    exact intervalIntegral.integral_mono_on zero_le_one (hF.intervalIntegrable 0 1)
-      ((hT (2 * m + 1)).intervalIntegrable 0 1) (fun t ht ↦
-        mul_le_mul_of_nonneg_right (by
-          simpa only [neg_div] using PseudoPrime.Analysis.exp_decay_le_even_taylor
-            (s := 1 / 20480) (by norm_num only) ht.1 m) (hp t ht))
+    exact
+      intervalIntegral.integral_mono_on zero_le_one (hF.intervalIntegrable 0 1)
+        ((hT (2 * m + 1)).intervalIntegrable 0 1)
+        (fun t ht ↦
+          mul_le_mul_of_nonneg_right
+            (by
+              simpa only [neg_div] using
+                PseudoPrime.Analysis.exp_decay_le_even_taylor (s := 1 / 20480) (by norm_num only)
+                  ht.1 m)
+            (hp t ht))
 
 /-- The lower endpoint is selected according to the sign of the control.
 Negative controls use the upper moment bound. -/
@@ -140,8 +157,7 @@ theorem refined_moment_product_lower (a : ℚ) {i : ℕ} (hi : i ≤ 3) :
 /-- Left endpoint weights form a geometric sequence. This factors the
 single common weight from the signed sum over the entire grid. -/
 theorem refined_conv_knot_exp (j : ℕ) :
-    Real.exp (-refinedConvKnot j / 2) =
-      Real.exp (13 / 4) * Real.exp (-(1 / 20480 : ℝ)) ^ j := by
+    Real.exp (-refinedConvKnot j / 2) = Real.exp (13 / 4) * Real.exp (-(1 / 20480 : ℝ)) ^ j := by
   rw [← Real.exp_natCast_mul, ← Real.exp_add, refinedConvKnot]
   congr 1
   ring
@@ -152,13 +168,15 @@ def refinedBaseMomentScore (clip : Bool) (j : ℕ) : ℚ :=
   let (a, b, c, d) := refinedSplineControls j
   let C (x : ℚ) := if clip then min x (-x / 3) else x
   refinedMomentProductLower (C a) 0 + refinedMomentProductLower (C b) 1 +
-    refinedMomentProductLower (C c) 2 + refinedMomentProductLower (C d) 3
+    refinedMomentProductLower (C c) 2 +
+    refinedMomentProductLower (C d) 3
 
 /-- Replacing the four moments by sign-aware rational endpoints gives a
 lower bound for each cell integral. -/
 theorem refined_base_moment_score_le (clip : Bool) (j : ℕ) :
     Real.exp (-refinedConvKnot j / 2) * (refinedBaseMomentScore clip j : ℝ) /
-        (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤ refinedBaseCell clip j := by
+        (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
+      refinedBaseCell clip j := by
   have he := refined_base_cell_eval clip j
   rw [refined_base_moments_eq] at he
   unfold refinedBaseMomentScore
@@ -169,10 +187,10 @@ theorem refined_base_moment_score_le (clip : Bool) (j : ℕ) :
   apply div_le_div_of_nonneg_right _ (by norm_num only)
   apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
   let C (x : ℚ) := if clip then min x (-x / 3) else x
-  have hC (x : ℤ) : ((C x : ℚ) : ℝ) =
-      (if clip then splineLowerControl (x : ℝ) else (x : ℝ)) := by
-    cases clip <;> simp only [C, Bool.false_eq_true, ite_false, ite_true, Rat.cast_min,
-      Rat.cast_intCast, Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat, splineLowerControl]
+  have hC (x : ℤ) : ((C x : ℚ) : ℝ) = (if clip then splineLowerControl (x : ℝ) else (x : ℝ)) := by
+    cases clip <;>
+      simp only [C, Bool.false_eq_true, ite_false, ite_true, Rat.cast_min, Rat.cast_intCast,
+        Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat, splineLowerControl]
   have hb (x : ℤ) {i : ℕ} (hi : i ≤ 3) := refined_moment_product_lower (C x) hi
   simp only [Rat.cast_add]
   have h₀ := hb a (by decide : 0 ≤ 3)
@@ -187,8 +205,9 @@ of the rational moment score selects the endpoint for the cell lower bound. -/
 theorem refined_base_cell_rational_le (clip : Bool) (j : ℕ) {lo hi : ℚ}
     (hl : (lo : ℝ) ≤ Real.exp (-refinedConvKnot j / 2))
     (hu : Real.exp (-refinedConvKnot j / 2) ≤ (hi : ℝ)) :
-    (((if 0 ≤ refinedBaseMomentScore clip j then lo else hi) *
-        refinedBaseMomentScore clip j : ℚ) : ℝ) / (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
+    (((if 0 ≤ refinedBaseMomentScore clip j then lo else hi) * refinedBaseMomentScore clip j : ℚ) :
+          ℝ) /
+        (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
       refinedBaseCell clip j := by
   refine le_trans ?_ (refined_base_moment_score_le clip j)
   apply div_le_div_of_nonneg_right _ (by norm_num only)
@@ -212,25 +231,24 @@ theorem refined_base_rational_sum_le (lo hi : ℕ → ℚ)
     (hl : ∀ j < 578560, (lo j : ℝ) ≤ Real.exp (-refinedConvKnot j / 2))
     (hu : ∀ j < 578560, Real.exp (-refinedConvKnot j / 2) ≤ (hi j : ℝ)) :
     (refinedBaseRationalSum lo hi : ℝ) / (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
-      splineTranslatedMass
-        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 := by
+      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+        (-13 / 2) 50 0 := by
   apply le_trans _ refined_base_mass_lower
   unfold refinedBaseRationalSum
-  rw [Rat.cast_sum, Finset.sum_div, show 578560 = 66560 + 512000 by rfl,
-    Finset.sum_range_add]
+  rw [Rat.cast_sum, Finset.sum_div, show 578560 = 66560 + 512000 by rfl, Finset.sum_range_add]
   apply add_le_add
   · apply Finset.sum_le_sum
     intro j hj
     have hj' := Finset.mem_range.mp hj
     have hb : j < 578560 := hj'.trans (by decide)
-    simpa only [decide_eq_true hj'] using refined_base_cell_rational_le
-      (decide (j < 66560)) j (hl j hb) (hu j hb)
+    simpa only [decide_eq_true hj'] using
+      refined_base_cell_rational_le (decide (j < 66560)) j (hl j hb) (hu j hb)
   · apply Finset.sum_le_sum
     intro j hj
     have hb : 66560 + j < 578560 := Nat.add_lt_add_left (Finset.mem_range.mp hj) _
     have he : ¬66560 + j < 66560 := not_lt_of_ge (Nat.le_add_right _ _)
-    simpa only [decide_eq_false he] using refined_base_cell_rational_le
-      (decide (66560 + j < 66560)) (66560 + j) (hl _ hb) (hu _ hb)
+    simpa only [decide_eq_false he] using
+      refined_base_cell_rational_le (decide (66560 + j < 66560)) (66560 + j) (hl _ hb) (hu _ hb)
 
 /-- The left endpoint weight lower bound uses a positive Taylor truncation
 at the first knot and an odd truncation for the geometric ratio. -/
@@ -251,39 +269,39 @@ theorem refined_base_weight_bounds (j : ℕ) :
   have h₀ : (splineExpTaylor (13 / 4) 41 : ℝ) ≤ Real.exp (13 / 4 : ℝ) := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
       spline_exp_taylor_le (v := 13 / 4) (by norm_num only) 41
-  have h₁ : Real.exp (13 / 4 : ℝ) ≤
+  have h₁ :
+    Real.exp (13 / 4 : ℝ) ≤
       ((splineExpTaylor (13 / 4) 41 + (13 / 4) ^ 41 / (41 : ℕ).factorial * 2 : ℚ) : ℝ) := by
     simpa only [splineExpTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
       Rat.cast_ofNat, Rat.cast_add, Rat.cast_mul] using
-      PseudoPrime.Analysis.exp_le_taylor_add_two_next (x := 13 / 4) (n := 41)
-        (by norm_num only) (by norm_num only)
+      PseudoPrime.Analysis.exp_le_taylor_add_two_next (x := 13 / 4) (n := 41) (by norm_num only)
+        (by norm_num only)
   have hr₀ : (splineExpTaylor (-1 / 20480) 22 : ℝ) ≤ Real.exp (-(1 / 20480 : ℝ)) := by
     simpa only [splineExpTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
-      Rat.cast_ofNat, Rat.cast_neg, Rat.cast_one, one_pow, mul_one, neg_div,
-      Nat.reduceMul, Nat.reduceAdd] using
-      odd_taylor_le_exp_decay (s := 1 / 20480)
-        (t := 1) zero_le_one 10
+      Rat.cast_ofNat, Rat.cast_neg, Rat.cast_one, one_pow, mul_one, neg_div, Nat.reduceMul,
+      Nat.reduceAdd] using odd_taylor_le_exp_decay (s := 1 / 20480) (t := 1) zero_le_one 10
   have hr₁ : Real.exp (-(1 / 20480 : ℝ)) ≤ (splineExpTaylor (-1 / 20480) 21 : ℝ) := by
     simpa only [splineExpTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
-      Rat.cast_ofNat, Rat.cast_neg, Rat.cast_one, one_pow, mul_one, neg_div,
-      Nat.reduceMul, Nat.reduceAdd] using
-      PseudoPrime.Analysis.exp_decay_le_even_taylor (s := 1 / 20480) (t := 1)
-        (by norm_num only) zero_le_one 10
+      Rat.cast_ofNat, Rat.cast_neg, Rat.cast_one, one_pow, mul_one, neg_div, Nat.reduceMul,
+      Nat.reduceAdd] using
+      PseudoPrime.Analysis.exp_decay_le_even_taylor (s := 1 / 20480) (t := 1) (by norm_num only)
+        zero_le_one 10
   have hrpos : (0 : ℝ) ≤ (splineExpTaylor (-1 / 20480) 22 : ℝ) :=
     (Rat.cast_nonneg (K := ℝ)).mpr (by decide +kernel)
   rw [refined_conv_knot_exp]
   simp only [refinedBaseWeightLower, refinedBaseWeightUpper, Rat.cast_mul, Rat.cast_pow]
-  exact ⟨mul_le_mul h₀ (pow_le_pow_left₀ hrpos hr₀ _) (pow_nonneg hrpos _) (Real.exp_pos _).le,
-    mul_le_mul h₁ (pow_le_pow_left₀ (Real.exp_pos _).le hr₁ _)
-      (pow_nonneg (Real.exp_pos _).le _) ((Real.exp_pos _).le.trans h₁)⟩
+  exact
+    ⟨mul_le_mul h₀ (pow_le_pow_left₀ hrpos hr₀ _) (pow_nonneg hrpos _) (Real.exp_pos _).le,
+      mul_le_mul h₁ (pow_le_pow_left₀ (Real.exp_pos _).le hr₁ _) (pow_nonneg (Real.exp_pos _).le _)
+        ((Real.exp_pos _).le.trans h₁)⟩
 
 /-- The entire coarse mass has a closed rational lower certificate, with
 the size of its numerical sum left to the computational check. -/
 theorem refined_base_certified_sum_le :
     (refinedBaseRationalSum refinedBaseWeightLower refinedBaseWeightUpper : ℝ) /
         (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
-      splineTranslatedMass
-        (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t)) (-13 / 2) 50 0 :=
+      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
+        (-13 / 2) 50 0 :=
   refined_base_rational_sum_le _ _ (fun j _ ↦ (refined_base_weight_bounds j).1)
     (fun j _ ↦ (refined_base_weight_bounds j).2)
 
