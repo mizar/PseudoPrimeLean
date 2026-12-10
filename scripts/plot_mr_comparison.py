@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the current Miller-Rabin pointwise and cumulative witness bounds.
 
-The curve combines the small-input, finite-prefix, quarter-square and Gaussian bounds.
+The curve combines the small-input, finite-prefix and refined quadratic bounds.
 It is nondecreasing before normalization, so it also bounds the cumulative
 maximum. The coordinates use L = ln(n) and are numerical.
 """
@@ -18,16 +18,16 @@ import numpy as np
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 from plot_qne1_comparison import DATA_DIR, ROOT, power_ticks
+from mr_prefix_profile import ENDPOINTS, QUARTER_END, prefix_coefficient
 
 
 QUADRATIC_COEFFICIENT = 9090 / 33659
-QUARTER_END = 663.0
 PREFIX_ENDS = np.array([
-    24.5, 27.4, 30.6, 34.6, 46.6, 70, 99, 138, 197, 283,
+    24.5, 24.89, 27.4, 27.588, 30.68, 34.6, 36.28, 46.6, 70, 99, 138, 197, 283,
     342.4, 423.4, 522, 546.5, 558.7, 560,
 ])
 PREFIX_COEFFICIENTS = np.array([
-    .16, .17, .18, .20, .21, .215, .22, .225, .23, .235,
+    .16, .165, .17, .175, .18, .195, .205, .21, .215, .22, .225, .23, .235,
     .24, .245, .249, .2495, .2499, .24995, .25,
 ])
 
@@ -38,9 +38,9 @@ def gaussian_upper(L: np.ndarray) -> np.ndarray:
 
 
 def pointwise_upper(L: np.ndarray) -> np.ndarray:
-    """Use the smallest covering prefix, then the quarter-square and Gaussian cutoffs."""
+    """Use the smallest covering prefix, including the refined quadratic cutoffs."""
     coefficients = PREFIX_COEFFICIENTS[np.searchsorted(PREFIX_ENDS, L, side="left")]
-    analytic = np.where(L <= QUARTER_END, coefficients * L**2, gaussian_upper(L))
+    analytic = np.where(L <= QUARTER_END, coefficients, prefix_coefficient(L)) * L**2
     return np.where(L < math.log(2047), 2.0,
                     np.where(L < math.log(3000), 3.0, analytic))
 
@@ -80,7 +80,7 @@ def load_records() -> tuple[list[int], list[int]]:
 
 def samples(lower: float, upper: float, count: int) -> np.ndarray:
     """Include both sides of every discontinuity inside the plotted interval."""
-    switches = np.r_[math.log(2047), math.log(3000), PREFIX_ENDS, QUARTER_END]
+    switches = np.r_[math.log(2047), math.log(3000), PREFIX_ENDS, ENDPOINTS]
     points = np.unique(np.concatenate((np.geomspace(lower, upper, count), switches,
                                       np.nextafter(switches, -np.inf),
                                       np.nextafter(switches, np.inf), [lower, upper])))
@@ -101,10 +101,13 @@ def plot_reference_bounds(
 ) -> None:
     """Draw the two certified quadratic bounds on the selected axis."""
     scale = L**2 if normalized else np.ones_like(L)
+    gaussian = L >= 663
+    ax.plot(x[gaussian], gaussian_upper(L[gaussian]) / scale[gaussian],
+            color="#135c72", linestyle="--", linewidth=1.3, label="Gaussian bound")
     quadratic_label = (r"$9090/33659$" if normalized
                        else r"$\max\{2,\frac{9090}{33659}L^2\}$")
-    quarter_label = (r"$1/4$, $L\leq663$" if normalized
-                     else r"$\max\{2,\frac{1}{4}L^2\}$, $L\leq663$")
+    quarter_label = (rf"$1/4$, $L\leq{QUARTER_END:.5f}$" if normalized
+                     else rf"$\max\{{2,\frac{{1}}{{4}}L^2\}}$, $L\leq{QUARTER_END:.5f}$")
     ax.plot(x, np.maximum(2.0, QUADRATIC_COEFFICIENT * L**2) / scale,
             color="#333333", linestyle=":", linewidth=1.7, zorder=4,
             label=quadratic_label)
@@ -162,7 +165,7 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     top.tick_params(axis="x", colors="#536780", labelsize=10, pad=5)
     ax.legend(loc="upper left", framealpha=.97, fontsize=10)
     ax.set_title("Miller–Rabin: least-prime witness bounds", pad=46)
-    inset = ax.inset_axes([.06, .49, .36, .28])
+    inset = ax.inset_axes([.06, .445, .36, .28])
     inset_L = samples(math.log(3000), QUARTER_END, 2000)
     inset.semilogx(inset_L, pointwise_upper(inset_L) / inset_L**2,
                   color="#d55e00", linewidth=2)
@@ -170,8 +173,10 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     inset.set_xlim(math.log(3000), QUARTER_END)
     inset.set_ylim(.15, .278)
     inset.yaxis.set_major_locator(FixedLocator([.16, .20, .24, .27]))
-    inset.xaxis.set_major_locator(FixedLocator([10, 30, 100, 300, 663]))
-    inset.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}"))
+    inset.xaxis.set_major_locator(FixedLocator([10, 30, 100, 300, QUARTER_END]))
+    inset.xaxis.set_major_formatter(
+        FuncFormatter(lambda x, _: f"{x:.5f}" if x == QUARTER_END else f"{x:g}")
+    )
     inset.xaxis.set_minor_locator(NullLocator())
     inset.tick_params(labelsize=9)
     inset.set_title(r"Finite prefixes: $U_{\mathrm{new}}(n)/L^2$ vs. $L=\ln n$", fontsize=10)
