@@ -1,0 +1,9 @@
+theorem prime_millerRabin_027006127589021_criterion (hG : DirichletLZerosOnLine) {n : ℕ}
+    (hn : 1 < n) (ho : Odd n) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ max 2 (0.27006127589021 * Real.log n ^ 2) →
+          IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
+  have hGRH := PseudoPrime.AnalyticNumberTheory.GRH.zeros_on_line_iff_grh.mp hG
+  exact PseudoPrime.PrimeTestBounds.MillerRabin.refined_prime_criterion_27006127589021 hGRH hn ho

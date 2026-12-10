@@ -22,9 +22,9 @@ is primality of the input.\cite{MRDefinition}
 \subsection{Global Gaussian-corrected criterion (Section~\ref{sec:gaussian-target})}\label{app:mr-gaussian}
 \PaperLeanSnippet{prime_millerRabin_027007_gaussian_criterion}
 \subsection{Global criterion with coefficient \MRQuadraticCoefficient{} (Corollary~\ref{thm:I})}\label{app:mr-quadratic}
-\PaperLeanSnippet{prime_millerRabin_0270061275890754_criterion}
-\subsection{Quarter-square criterion through \texorpdfstring{\(L=\MRQuarterLimit\)}{L = \MRQuarterLimit}}\label{app:mr-quarter-679082}
-\PaperLeanSnippet{prime_millerRabin_025_L679082_criterion}
+\PaperLeanSnippet{prime_millerRabin_027006127589021_criterion}
+\subsection{Quarter-square criterion through \texorpdfstring{\(L=\MRQuarterLimit\)}{L = \MRQuarterLimit}}\label{app:mr-quarter-cutoff}
+\PaperLeanSnippet{prime_millerRabin_025_L67909025_criterion}
 
 \Needspace{8\baselineskip}
 \subsection{Formal proof that each tested base passes for prime inputs}
@@ -87,9 +87,9 @@ Section~\ref{sec:formalization} for the axiom dependencies and build scope.\cite
 import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution
 
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_log_nine_criterion
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L679082_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L67909025_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_0270061275890754_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion
 \end{leancode}
 
 \subsection{Kernel polynomials and certificate inputs}

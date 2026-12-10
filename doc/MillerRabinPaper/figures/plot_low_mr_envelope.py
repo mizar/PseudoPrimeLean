@@ -8,8 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from plot_gaussian_bounds import (
-    BOUNDS, CORRECTION_COEFFICIENT, CORRECTION_SCALE, GAUSSIAN_COEFFICIENT,
-    QUADRATIC_COEFFICIENT, QUARTER_END,
+    BOUNDS, QUADRATIC_COEFFICIENT, QUARTER_END, save_svg, step_plot_data,
 )
 
 
@@ -83,14 +82,10 @@ def main():
                 [3 / log(2047)**2, PREFIXES[0][1]],
                 colors=ORANGE, lw=1, linestyles=":")
     wide.stairs([c for _, c in PREFIXES], edges, baseline=None, color=ORANGE, lw=2)
-    large_input = np.geomspace(edges[-1], wide_max, 500)
-    gaussian_ratio = GAUSSIAN_COEFFICIENT - CORRECTION_COEFFICIENT * np.exp(
-        -(large_input / CORRECTION_SCALE)**2
-    ) / large_input
-    upper_ratio = np.minimum(gaussian_ratio, QUADRATIC_COEFFICIENT)
-    wide.vlines(edges[-1], PREFIXES[-1][1], upper_ratio[0],
+    profile, step_edges = step_plot_data(edges[-1], wide_max)
+    wide.vlines(edges[-1], PREFIXES[-1][1], profile[0],
                 colors=ORANGE, lw=1, linestyles=":")
-    wide.plot(large_input, upper_ratio, color=ORANGE, lw=2)
+    wide.stairs(profile, step_edges, baseline=None, color=ORANGE, lw=2)
     # The cumulative witness is constant between records. Normalize the
     # interval itself so the curve falls as L increases between jumps.
     cumulative_x, cumulative_y = [], []
@@ -128,7 +123,7 @@ def main():
 
     fig.savefig(DIRECTORY / "low_mr_envelope.pdf", metadata={"CreationDate": None})
     with plt.rc_context({"svg.hashsalt": "mr-paper-low-mr-envelope"}):
-        fig.savefig(DIRECTORY / "low_mr_envelope.svg", metadata={"Date": None})
+        save_svg(fig, DIRECTORY / "low_mr_envelope.svg")
     plt.close(fig)
 
 

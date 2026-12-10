@@ -262,6 +262,12 @@ The low-range bounds for all factorization types follow the
 \href{https://github.com/mizar/PseudoPrimeLean/blob/68c542ee6adf06ac81be7f2c17692e57b18f3384/doc/MillerRabinBoundGrh.md}{coefficient table}
 in PseudoPrimeLean. Each pair \((U,c)\) gives \(q_{\mathrm{MR}}(n)\le cL^2\) under GRH for every odd composite with \(8\le L\le U\). Figure~\ref{fig:low-mr-envelope}(b) shows the 16 successive coefficients and the quarter-square bound that follows.
 
+The coefficient grid in increments of \(0.005\), verified by \lean|mr_low_step_bound|,
+gives endpoints \(24.89,27.588,30.68,34.6,36.28\) for coefficients
+\(0.165,0.175,0.180,0.195,0.205\), respectively. The proof for \(0.195\)
+uses semiprime cutoffs 181, 199, 211, and 227 on consecutive intervals,
+and a witness at most 181 for uniform triples.
+
 Table~\ref{tab:low-mr-coefficients} lists the coefficients, endpoints and source files.
 \begin{table}[htbp]
 \centering
@@ -288,12 +294,18 @@ H_{\mathrm{low}}(L)=
  3,&\log2047\le L<\log3000,\\
  c(L)L^2,&\log3000\le L\le560,\\
  L^2/4,&560<L\le\MRQuarterLimit,\\
- \min\{G(L),dL^2\},&L>\MRQuarterLimit.
+ C(L)L^2,&L>\MRQuarterLimit.
 \end{cases}
 \]
-For small inputs the upper bound rises from 2 to 3. At \(L=\log3000\), \((4/25)(\log3000)^2>(4/25)8^2>3\). The coefficients in the table increase with the endpoints, and the final coefficient \(4999/20000\) is still below \(1/4\). The function \(G\) from Section~\ref{sec:mr-main-bounds} includes the Gaussian correction. For \(L\ge663\) we have \(G(L)>L^2/4>2\), so \(F(L)=G(L)\). The derivative of \(L\exp(-(L/11000)^2)\) in the correction is at most 1, giving \(G'(L)\ge2(9090/33659)L-53/4>0\). The function \(dL^2\) also increases, and both candidates exceed \(L^2/4\) at \(L=\MRQuarterLimit\). Thus \(H_{\mathrm{low}}\) is nondecreasing, and the cumulative bound follows from Lemma~\ref{lem:monotone-witness-envelope}.
+The small-input bound rises from 2 to 3, and \((4/25)(\log3000)^2>3\).
+The coefficients in the table increase with their endpoints, ending at \(4999/20000<1/4\).
+Beyond \(\MRQuarterLimit\), use \(C(L)\) from Section~\ref{sec:mr-quadratic-envelope}.
+As \(L\) increases, coefficients whose endpoints have been passed are removed from the
+eligible set. Thus \(C(L)\) is nondecreasing, and all its values are at least \(1/4\).
+Consequently \(H_{\mathrm{low}}\) is nondecreasing and Lemma~\ref{lem:monotone-witness-envelope}
+gives the cumulative bound.
 
-Compared with \(U_0\) of Appendix~\ref{proof:main-12}, \(H_{\mathrm{low}}(\log n)\le U_0(n)\) for \(n\ge9\). For \(3000\le n\) and \(L\le560\), every table coefficient is smaller than \(1/4\). For \(L>\MRQuarterLimit\), \(\min\{G(L),dL^2\}\le dL^2\). The finite classification for small inputs and the quarter-square bound for \(560<L\le\MRQuarterLimit\) are common to both.
+Compared with \(U_0\) of Appendix~\ref{proof:main-12}, \(H_{\mathrm{low}}(\log n)\le U_0(n)\) for \(n\ge9\). For \(3000\le n\) and \(L\le560\), every table coefficient is smaller than \(1/4\). For \(L>\MRQuarterLimit\), \(C(L)L^2\le dL^2\). The finite classification for small inputs and the quarter-square bound for \(560<L\le\MRQuarterLimit\) are common to both.
 
 Figure~\ref{fig:low-mr-envelope}(a) reaches the last record reproduced here. The teal steps show that the least rejecting prime base at a record remains the cumulative maximum until the next record. Section~\ref{sec:sequence-comparison} explains the \hyperlink{proof:oeis-record-steps}{thresholds behind these steps}. \cite{O1,O2} The vertical axis in (a) is logarithmic, so the separation of the orange and teal curves shows the ratio of the guaranteed bound to the cumulative maximum. Panel (b) shows the changes in the coefficient for \(\log3000\le L\le\MRQuarterLimit\). Panel (c) uses a logarithmic axis for \(L=\ln N\) and shows the bound divided by \(L^2\) over \(\ln9\le L\le10^5\). The same scale compares \(Q_{\mathrm{MR}}(N)/L^2\) and the record values \(q_{\mathrm{MR}}(N)/L^2\) over the OEIS data range.
 
@@ -313,7 +325,7 @@ For the types covered by Theorems D and E, \lean|least_rejecting_prime_le_44| gi
 The derivative and single-endpoint argument given here for Theorem D is a paper proof. \cite{R6,R7,R15}
 The three rational anchors of Theorem E also enter the proof of \lean|half_log_shift_to_99| on \([30.6,99]\).
 
-The 16 pairs in Appendix~\ref{app:low-mr-envelope} were cross-checked between the project documentation and the Lean files listed in Table~\ref{tab:low-mr-coefficients}. The envelope \(H_{\mathrm{low}}\) and its cumulative bound are paper consequences of these theorems, the finite classification for small inputs, the quarter-square bound, and the Gaussian-corrected bound. The reproduction instructions identify the main criteria covered by the Lean build and axiom audit.
+The 16 pairs in Appendix~\ref{app:low-mr-envelope} were cross-checked between the project documentation and the Lean files listed in Table~\ref{tab:low-mr-coefficients}. The envelope \(H_{\mathrm{low}}\) and its cumulative bound are paper consequences of these theorems, the finite classification for small inputs, the quarter-square bound, and the quadratic envelope in Section~\ref{sec:mr-quadratic-envelope}. The reproduction instructions identify the main criteria covered by the Lean build and axiom audit.
 
 The extra numerical part of Theorem E is three rational comparisons. The endpoint for Theorem D uses one rational certificate with a 16-term logarithm estimate. Appendices~\ref{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9} and~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8} give short code to reproduce the appendix inequalities. These computations certify the displayed rational comparisons, while the analytic theorems and large-range searches are covered by their cited sources.
 

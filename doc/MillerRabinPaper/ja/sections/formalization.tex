@@ -29,14 +29,15 @@
 \endlastfoot
 GRH の同値形 & \lean|zeros_on_line_iff_grh|、\lean|primitive_zeros_on_line_iff_grh|、\lean|nonvanishing_right_iff_grh| \cite{G3} & 同値性と法1への特殊化を第~\ref{sec:grh}節で説明する \\
 定理 C & \lean|quarter_nonuniform_log8|、\lean|quarter_nonuniform_witness| \cite{R5} & \(L\ge8\) の形と小入力を含む全域形 \\
-定理 F & \lean|quarter_witness_to679082| \cite{MRQuarter679} & UKT の低域・階段比較と非 UKT の全域証明 \\
+定理 F & \lean|quarter_witness_to67909025| \cite{MRQuarter679} & UKT の低域・階段比較と非 UKT の全域証明 \\
 \hyperref[thm:mr-main-witness]{主定理} & 定理 F、G と Gaussian 側の証人抽出 \cite{MRQuarter679,MRGlobalSpline} & 証人上界を第~\ref{proof:main-11}節で接続する \\
-系 H、I & \lean|prime_millerRabin_0270061275890754_criterion| \cite{MRQuadratic,R13} & 型による上界の選択と二次上限での判定 \\
+系 H、I & \lean|prime_millerRabin_027006127589021_criterion| \cite{MRQuadratic,R13} & 型による上界の選択と二次上限での判定 \\
 系~\ref{thm:mr-cumulative}の全域累積上界 & 全域の判定 \cite{R13} & 点ごとの評価を非減少な \(\min\{F,B_d\}\) によって累積化する \\
 付録~\ref{app:low-mr-envelope}の低域改善 & 16係数、四分の一上界 \cite{MRQuarterCriterion663}、有限分類 \cite{R21} & 追加係数を組み合わせた包絡の単調性を紙上で示す \\
 有限底の存在上界（補題~\ref{prop:structural-agp-bound}） & \lean|leastPassingCarmichael_le_golden_GRH| \cite{AGPQuantLean} & 現行の定理を引用する。補題~\ref{prop:finite-base-duality}・\ref{cor:cumulative-agp-lower}は紙上の帰結 \\
-改良スプラインの判定 & \lean|refined_global_prime_criterion|、\lean|refined_global_witness| \cite{MRGlobalSpline} & \(L\ge8\) の厳密上界。小入力の評価との接続は第~\ref{sec:mr-spline-global}節 \\
+改良スプラインの判定 & \lean|refined_prime_criterion_27006127589021|、\lean|refined_global_witness_27006127589021| \cite{MRGlobalSpline} & \(L\ge8\) の厳密上界。小入力の評価との接続は第~\ref{sec:mr-spline-global}節 \\
 系 J & \lean|prime_millerRabin_027007_gaussian_criterion| \cite{R13} & 全域の Gaussian 補正形の判定同値 \\
+Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|mr_compressed_prefix|、\lean|mr_affine_prefix| & \(L\ge663\) を覆う二次上界の選択。係数と上端は \lean|CoefficientRefinement.lean| にある \\
 \end{longtable}
 
 2026年12月10日の作業ツリーでは比較課題の解答を対象ビルドし、四つの判定定理の公理依存を調べた。四定理はいずれも \lean|propext|、\lean|Classical.choice|、\lean|Quot.sound| に依存する。改良スプラインの全域判定、有限域と高域の厳密上界についても、既存のビルド成果物への公理検査は同じ三公理を報告した。

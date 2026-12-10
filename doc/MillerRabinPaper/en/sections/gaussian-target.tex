@@ -110,13 +110,53 @@ and \(F(L)\le B_c(L)\) alone do not imply \(q_{\mathrm{MR}}(n)\le F(L)\).
 \begin{figure}[!hbp]
 \centering
 \includegraphics[width=\textwidth]{figures/gaussian_bounds.pdf}
-\caption{Bounds in Theorems F and G for uniform Korselt triples
-and the Gaussian-corrected bound, divided by \(L^2\). The Gaussian
-quadratic branch crosses \(1/4\) at \(L_*\approx658.1092265\).
-Theorem F applies up to \(\MRQuarterLimit\) and gives the smaller
-bound for \(L_*<L\le\MRQuarterLimit\).}
+\caption{The Gaussian bound, global quadratic bound, and interval-by-interval
+quadratic envelope divided by \(L^2\). Orange uses the coefficients in
+Appendix~\ref{app:low-mr-envelope} and Section~\ref{sec:mr-quadratic-envelope}.
+Values below the vertical display range lie outside the plot.
+The Gaussian quadratic branch crosses \(1/4\) at \(L_*\approx658.1092265\).}
 \label{fig:gaussian}
 \end{figure}
+
+\subsection{Quadratic bounds below the Gaussian envelope}\label{sec:mr-quadratic-envelope}
+
+Under GRH, every logarithm \(L\ge663\) admits a quadratic bound strictly below
+the Gaussian cutoff \(F(L)\). A pair \((c,U)\) gives a prime rejecting base
+at most \(\max\{2,cL^2\}\) for every odd composite with \(L\le U\).
+Let \(C(L)\) be the smallest certified coefficient whose endpoint contains \(L\),
+including the global library coefficient \(0.27006127589021\).
+In \lean|CoefficientRefinement.lean|, the theorem \lean|exists_mr_prefix_lt_gaussian|
+supplies a pair proving \(\max\{2,C(L)L^2\}<F(L)\) for every \(L\ge663\).
+
+The theorem \lean|exists_prefix_lt_quarter| gives a common rational coefficient
+\(c<1/4\) for odd composites with \(L\le\MRQuarterLimit\). The candidate inputs
+\(n\) and bases \(p\) are bounded. A rational coefficient can therefore bound
+the finite set of ratios \(p/L^2\) that lie strictly below one quarter.
+The theorem \lean|exists_prefix_lt_gaussian_from_eight| joins this estimate to
+the result for \(L\ge663\) and gives a bound below \(F(L)\) for every \(L\ge8\).
+The figure and coefficient tables use explicitly evaluated coefficients.
+
+The quarter-square estimate applies through \(\MRQuarterLimit\).
+The compressed Gaussian cells then cover through \(2263.75\).
+A radius \(sL/2\) gives the rational coefficient \((s/2)^2\). The order of the
+multipliers and the joins between cells extend each coefficient to the preceding
+intervals. Another 47 intervals reach \(14000\) using the K131 radius \(aL-b\).
+Here \(a=0.519674\), and an interval with right endpoint \(U\) uses the
+coefficient \((a-b/U)^2\). Take \(b=12.3\) for \(U\le8000\) and \(b=8\)
+thereafter. Rational Taylor lower bounds for the exponential give a strict
+comparison at the left endpoints. The normalized Gaussian cutoff is increasing,
+so the comparison holds across each interval.
+
+From \(14000\) onward, \(0.269866\) covers through \(59637\) and \(0.270\)
+through \(245354\). The coefficients \(0.270061\), \(0.2700612\), and
+\(0.2700612758898\) then reach \(67150000\), \(241000000\), and
+\(1.7\cdot10^{12}\), respectively. The library coefficient
+\(0.27006127589021\) covers the remaining half-line. Between the finite endpoint
+at \(2\cdot10^{12}\) and the tail entrance at \(4\cdot10^{13}\), a squared
+exponential tangent and a linear lower bound on the logarithm keep the signed
+error below \(1.960\cdot10^{-12}\). In Lean,
+\lean|refined_prime_criterion_27006127589021| gives the global criterion at
+this coefficient.\cite{MRFiniteEndpoints,MRQuadratic}
 
 \subsection{Common principles for obtaining uniform-triple witnesses}
 \label{sec:uniform-proof-principles}

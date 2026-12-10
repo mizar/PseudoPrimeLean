@@ -7,14 +7,13 @@ if (!$OutputDirectory) {
 }
 $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 $null = New-Item -ItemType Directory -Path $output -Force
-$target = 'ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean'
-$namespace = 'ComparatorChallenges.PrimeMillerRabinWitness'
-$criteria = @(
-    'prime_millerRabin_log_nine_criterion',
-    'prime_millerRabin_027007_gaussian_criterion',
-    'prime_millerRabin_0270061275890754_criterion',
-    'prime_millerRabin_025_L679082_criterion'
-) | ForEach-Object { "$namespace.$_" }
+$manifestPath = Join-Path $project 'ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.json'
+$challenge = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
+if (!$challenge.solution_module -or !$challenge.theorem_names) {
+    throw 'The Comparator manifest must specify the solution module and the criterion names.'
+}
+$target = $challenge.solution_module.Replace('.', '/') + '.lean'
+$criteria = @($challenge.theorem_names)
 
 Push-Location -LiteralPath $project
 try {
@@ -28,7 +27,7 @@ try {
     $leanVersion = lake env lean --version
     if ($LASTEXITCODE -ne 0) { throw 'Could not read the Lean version.' }
     $auditSource = Join-Path $output 'PaperAxioms.lean'
-    $auditLines = @('module', '', "import $namespace.PrimeMillerRabinWitnessSolution", '') +
+    $auditLines = @('module', '', "import $($challenge.solution_module)", '') +
         @($criteria | ForEach-Object { "#print axioms $_" })
     Set-Content -LiteralPath $auditSource -Value $auditLines -Encoding utf8
 

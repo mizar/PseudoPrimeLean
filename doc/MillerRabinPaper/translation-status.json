@@ -1,6 +1,6 @@
 {
-  "shared": "7001737d8bd78bb3fe69b52f5ede77a3f8685c94098ba2e6d2029806e91fcb97",
-  "comparator_excerpts": "b4dc9dfb57b4583b97fe309ebfca5796354718a12738eb50f2ebcf8f26499a5d",
+  "shared": "e1f4b5c3d49d68a2bb356fc1babe61bfb3adc049b715686eaa699bdc3dfa80fa",
+  "comparator_excerpts": "00ff92414e429798a203ce6c5457bea2b718085dc901dbd8f18c5fe750380cf1",
   "sections": {
     "abstract": {
       "ja": "5784c3be096b198a0e93ee4396c9acbb73a725ba2b4ab6475662e77a2edee1a0",
@@ -11,8 +11,8 @@
       "en": "afa83311902eeaa19e3667e8cfa3fd16d08ff33b64d727341a0b11e0486cf108"
     },
     "sections/introduction": {
-      "ja": "e931a325b5559f29303f44e9a11f2cfe4b636341449f4cd44eaa47e1d8804593",
-      "en": "1383c14d5501fc6daf2e7bfae95d5b738eef4f9971b63fc516dd3223eaad2200"
+      "ja": "8cbf77ad5386a2c0ca860987fcd4cb45fe9addf0ab64298a5009c0da75953b97",
+      "en": "03a9b56be77f6933c8961239bf5f952643d6e799731ef607b2b9b8c03509d7b8"
     },
     "sections/grh": {
       "ja": "fb15f868d2fe39c60754d76dd1f6d715dd6eee15f851a79cdac74604240a02ce",
@@ -23,36 +23,36 @@
       "en": "cb148b333bbd2efc3057e3be410366eebd69ca80a296a219f40cfe2675768e15"
     },
     "sections/main-results": {
-      "ja": "9a09aa8e530bd17cd7d6d4919d5478546bc4f281fd8bff6992f571631821fbbc",
-      "en": "13e9947556c9569baa20b9befce00b774b5dba79d3defb950c2ec614efe72faf"
+      "ja": "0b5a0b025f2a1dd66e5570a534af3268046535f1bb01e47eb4b9791fca23bc9c",
+      "en": "8b41f0be148e9a9b2add3bfbd250d0d87b04d379fc376d718021d4e1f94cd0c6"
     },
     "sections/local-obstructions": {
-      "ja": "7f1742647f3bd58beb4c5172b8fba38e522aab3d1e3729af3b6695a76a8fcd8f",
-      "en": "5249c370113d00cb5224daa8ae309f6c91b780d84779da7cc3ed593a2e6fe7da"
+      "ja": "45cd7c2de4c508b37397f35d96a586e25f542ed91b7ff711e69ab84baac3fc24",
+      "en": "922ffa35be55b040acfa3100e857bf875ef2b9e0fbc139dcc7926adb54ee9641"
     },
     "sections/gaussian-target": {
-      "ja": "8dbfe2b1cffcf2a81ddd34c479add8948ff80c0d0de785f6c84a9fc3bef8e989",
-      "en": "d71e38715874f94d944f85af8bb7013883c2c1dbfb8ca63599ad77aa20113914"
+      "ja": "cc6435e8258d004f8e5af62f7494a172b1da8366ae22cda40648fd6214fa134d",
+      "en": "8e69f1e6cc5a921ada333d8537f9cf85c0257f5434312022188409b461ab8d8b"
     },
     "sections/global-bounds": {
-      "ja": "9baa0b315dbb49d2b9634fa86813ba0c093de4fc9649a99d5320f8d4ceb33f54",
-      "en": "4cded14442e7045936967d31b6114629b94b2a433138aa50b8cd6e743edacd93"
+      "ja": "52ca87191780b6d5ee240df41a584adc4eaa27641bcb852a90e221b3b54e7b86",
+      "en": "af9ce96f1d469e230fd40737ef85c2b3b379b1bd2ba0dbe98ddf8fb252963029"
     },
     "sections/prior-work": {
-      "ja": "ab1649e232640dd6fc6280d71f47f602976ee466f73d2d62b0a24cadf02aac0f",
+      "ja": "40c93134ed15007d18c2624a53125c007c0624164d56ddeaf491f7587d650aed",
       "en": "68bf9374a98152620b9d5845220beb0f21b57dc4c5a48e3863220f42e76ae3db"
     },
     "sections/formalization": {
-      "ja": "e1e7c1b4aa2f58af86a22f9f925aa4e1b805e9848c1a6b2d85844f42609607de",
-      "en": "2aee96689a19783aac84093c6880ecc7ba6a36f14ea1a902f978238709bcda12"
+      "ja": "2f53d855e49bd40ccb039264295b32b14e7d7600f264e7250b3d125b5782da8c",
+      "en": "7a286311623ec09e4ac1b997491644fb3a248695b68baa9e3cc81969c1cc05fa"
     },
     "sections/conclusion": {
       "ja": "203976ca79bf8708f164af754d71ad7891a6b246316846b3ca4aa2519a4ed133",
       "en": "7680400f201f2418bb45423dbe1b57e6c7ef5b0723577a3f20e2d4143fa53fb5"
     },
     "appendices/additional-coefficients": {
-      "ja": "109fc7c1b5b38ea532565eb00908978798dce63765d7760065fc8dd7998d016c",
-      "en": "8e5546475e83082f241fb624d9ff5752849fec2b171600447a4b00dda00b5479"
+      "ja": "89b733d62abb4b3a7bad24d41a9f94438d5338b1db8eb62105560c0feaca1994",
+      "en": "dad1f5eacfef0bd598d0f88602cc268f238cd570f9852defa5c8e305da40838c"
     },
     "appendices/rational-comparison": {
       "ja": "ed603fd25eaed0edbd1f55e505ad9fd4e7f360a74d4830464a8889fd17ca2a03",
@@ -67,8 +67,8 @@
       "en": "4e9e933eeb6c7049cd469a2bb9be662d7a425f9b1c6177842b9b4c2fec9d4ad7"
     },
     "appendices/gaussian-lean-target": {
-      "ja": "a0e800143eac65b5ba2ca36fcf1f6478fe25f5bfe49db6e24c3854055c6039cf",
-      "en": "b5885934ff8bae978bf4fb763df25a8fc01b6dfdbb8082408842796941cc9c0c"
+      "ja": "c7ab7ca322bd7c1f064ccf86efb2ac16c444577e9e02d2c929a07b6b115d0b2d",
+      "en": "347b8588dcc712b8b3614cba3d86e46c0b2e3a702d25727671ad1c1a294c6345"
     },
     "appendices/lls-proof-audit": {
       "ja": "4afd3599b0082a595daa27373dbf6de05c61dba53e315f457e17204f55e98850",

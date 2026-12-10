@@ -16,15 +16,13 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 
 \begin{proof}[証明]
 
-\(L\le\MRQuarterLimit{}\) なら \lean|quarter_witness_to679082| を、非例外型なら \lean|quarter_nonuniform_witness| を適用する。いずれも \(\max\{2,L^2/4\}\) 以下に棄却素数底を与える。残る \(L>\MRQuarterLimit{}\) の一様 Korselt 三素数積には、定理~\ref{thm:G} の全域上界を用いる。\cite{MRQuarter679,MRGlobalSpline}
+\(L\le\MRQuarterLimit{}\) なら \lean|quarter_witness_to67909025| を、非例外型なら \lean|quarter_nonuniform_witness| を適用する。いずれも \(\max\{2,L^2/4\}\) 以下に棄却素数底を与える。残る \(L>\MRQuarterLimit{}\) の一様 Korselt 三素数積には、定理~\ref{thm:G} の全域上界を用いる。\cite{MRQuarter679,MRGlobalSpline}
 
 \end{proof}
 
 \subsection{改良スプラインによるライブラリの全域評価}\label{sec:mr-spline-global}
 
-\lean|refined_global_witness| は GRH の下で、\(L\ge8\) の奇合成数に対して \(p<dL^2\)、\(d=\MRQuadraticCoefficient{}\) を満たす棄却素数底を与える。\lean|refined_global_prime_criterion| は同じ範囲で上限 \(dL^2\) による素数判定を与える。\cite{MRGlobalSpline}
-証人定理は \(L\le245354\) を \lean|witness_2699999999_to245354| で処理する。この枝は \(\max\{2,0.2699999999L^2\}\) 以下に証人を与える。\(L\ge10^{25}\) は \lean|refined_tail_witness_strict| が与える係数 \(0.2700612758898217516112\) の厳密上界を使う。中間の非 UKT 型には四分の一上界を適用する。\cite{MRFixedTail}
-UKT 型の中域では \(X=dL^2\)、\(S=\log X\) とおく。全素数底が通過すると仮定し、符号付き素数和について、\(S=28.251\) を境に上下界を切り替える。低い側の下界は \lean|refined_prime_lower_log23|、高い側は \lean|refined_prime_lower_log28| から得る。上界には相関核の Fourier 減衰と極の下界を使い、高い側ではガンマ項の評価も使う。補正後の上下界を次の比較に渡す。\cite{MRGlobalSpline}
+\lean|refined_global_witness_27006127589021| は、GRHの下で \(L\ge8\) の奇合成数に対し、\(p<dL^2\)、\(d=\MRQuadraticCoefficient{}\) を満たす棄却素数底を与える。有限側は \lean|refined_finite_2700612758902| が \(L\le2\cdot10^{12}\) を覆う。半直線側は \(L=4\cdot10^{13}\) の比較と誤差項の単調性で覆う。残る非UKT型には四分の一上界を適用する。残るUKT型では \(X=dL^2\)、\(S=\log X\) と置き、\(S\in[55,62]\) と囲う。\cite{MRQuadratic,MRFiniteEndpoints}
 
 \paragraph{中域の矛盾に使うスカラー不等式}\label{sec:mr-spline-scalar}
 改良スプラインを \(w\)、その二乗積分を \(N=\int_{\mathbb R}w(u)^2\,du\) とし、平行移動した質量を \(J=\mathrm{refinedAppendixMass}\) と書く。\lean|refined_appendix_mass_certified| は標本和とクリップ補正から
@@ -40,25 +38,25 @@ UKT 型の中域では \(X=dL^2\)、\(S=\log X\) とおく。全素数底が通�
        \frac{\Lambda(m)}{\sqrt m}\,T(m)F_\delta(S-\log m)
 \]
 と定める。平均を取るため、全通過域の非分岐素数では \(T(m)=1\) となる。
-\(P\) が \lean|refinedMidPrimeSum| に対応する。補正後の値 \(P'\) は
-\(S<28.251\) で \(P+\mathrm{refinedMidEnvelopeError}(S)+0.5\)、
-それ以外で \(P-\mathrm{refinedMidSignedError}(S)\) とする。全通過の仮定から得る二つの不等式は
+\(P\) が \lean|refinedMidPrimeSum| に対応する。残るUKT区間では \(S\) が平行移動後の相関核に対する台の上端を越えるため、相関欠損項と鏡像項が消える。符号付き和の上界と精密な下界を組み合わせ、\(P'=P+153.949\) と置くと
 \[
- J\sqrt X-E(S)\le P'\le \frac{2NL}{3},
- \qquad E(S)=\max\{0,\mathrm{refinedMidFactor}(S)\}.
+ J\sqrt X-E_{\mathrm{gap}}(S)\le P'\le \frac{2NL}{3},
+ \qquad
+ E_{\mathrm{gap}}(S)=-153.569+156e^{-S/2}
+       +1.371 D(S).
 \]
-従って \(\sqrt X=\sqrt d\,L>0\) を用いると \(J-2N/(3\sqrt d)\le E(S)e^{-S/2}\) となる。一方、\lean|refined_mid_global_log_gap| と \lean|refined_spline_norm_exact| を使った比較では
 \[
- E(S)e^{-S/2}
-   <N\left(1.28285503593182889755-\frac{2}{3\sqrt d}\right)
-   \le J-\frac{2N}{3\sqrt d}.
+D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6)
 \]
-\lean|refined_mid_scalar_lt| は \(S\ge23\) で左辺を
-\(4.722681\cdot10^{-12}\) 未満に抑える。右のノルムを含む量は、
-\(\sqrt d\ge0.51967420167904621509092024155\) を代入すると
-\(4.7299332802179\cdot10^{-12}\) を超える。
-差は \(7.25228\cdot10^{-15}\) より大きい。この矛盾から
-\lean|refined_global_middle_witness| が棄却素数底を得る。\cite{MRGlobalSpline}
+となる。\(\sqrt X=\sqrt d\,L>0\) で割ると \(J-2N/(3\sqrt d)\le E_{\mathrm{gap}}(S)e^{-S/2}\) が従う。
+\(D(S)\) は既存のChebyshev誤差式の主項に剰余上界 \(1/500\) を足したものである。\(55\le S\le62\) では \(\log(5S/6)\ge3.82501+(S-55)/62\) である。
+指数関数の接線を \(t=(S-58.81)/4\) に適用し、正の両辺を二乗すると
+\(e^{S/2}\ge5894250000000(1+t)^2\) を得る。
+両式を使った二次式の比較により、\lean|gap_scalar_lt| は右辺を
+\(1.960\cdot10^{-12}\) 未満に抑える。二乗積分 \(N\) の正確な値と
+\(\sqrt d\ge0.519674201678522810236260695\) を使うと、質量の余裕
+\(N(1.28285503593182889755-2/(3\sqrt d))\) は \(1.960\cdot10^{-12}\) を超える。
+従ってすべての素数底が通過するという仮定に矛盾する。\cite{MRQuadratic}
 
 \(L<8\) では第~\ref{proof:main-10}節の小入力評価と \(d>1/4\) から \(q_{\mathrm{MR}}(n)\le B_d(L)\) が従う。従って本稿の全域上界では常に \(B_d(L)\) を使える。また、有限域 \(8\le L\le1.7\cdot10^{12}\) では \lean|refined_finite_2700612758898| が、さらに小さい係数 \(0.2700612758898\) の厳密上界を与える。\cite{MRFiniteEndpoints}
 
@@ -136,7 +134,7 @@ Gaussian 補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を
 
 \subsection{対数\MRQuarterLimit{}までの素数判定同値}\label{proof:main-10}
 
-GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たすとき、\(p\le\max\{2,L^2/4\}\) のすべての素数底で強 Miller--Rabin テストを通過することと、\(n\) が素数であることは同値である。現行 Lean ソースの定理 \lean|prime_millerRabin_025_L679082_criterion| がこの同値を与える。\cite{MRQuarter679,R13} 比較課題での宣言は付録~\ref{app:mr-quarter-679082}に示す。
+GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たすとき、\(p\le\max\{2,L^2/4\}\) のすべての素数底で強 Miller--Rabin テストを通過することと、\(n\) が素数であることは同値である。現行 Lean ソースの定理 \lean|prime_millerRabin_025_L67909025_criterion| がこの同値を与える。\cite{MRQuarter679,R13} 比較課題での宣言は付録~\ref{app:mr-quarter-cutoff}に示す。
 
 比較課題の解答は、第~\ref{sec:grh-equivalences}節の \(\mathcal S\Rightarrow\mathcal G\) に対応する \lean|zeros_on_line_iff_grh| の順方向で仮定を移し、ライブラリの同名定理を呼ぶ。比較課題の \lean|IsStrongMillerRabinProbablePrime| とライブラリの \lean|StrongMillerRabinPass| は定義を展開すると一致するため、この箇所で通過条件の同値補題を別に適用する必要はない。\cite{G3,R13}
 
@@ -145,15 +143,17 @@ GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たす
 
 従って \(1<n<3000\) の奇合成数のうち \(2047\) 以外は底2で棄却される。\lean|baseThreeRejects_2047| は \(2046=2\cdot1023\) なので \(j=0\) だけを調べ、\(3^{1023}\equiv1565\pmod{2047}\) が \(1\) と \(-1\) のどちらにも等しくないことから底3での棄却を得る。\lean|exists_prime_small_three| は、この二つの場合を \lean|strongMillerRabinWithBase_eq_false_iff_not_pass| で命題としての素数証人に移す。\cite{R21}
 
-\hypertarget{proof:quarter-criterion-composite}{}全通過を仮定した合成数に \lean|quarter_witness_to679082| を適用すると、検査上限以下に棄却素数底が得られて矛盾する。\lean|quarter_witness_of_ukt| は、一様 Korselt 三素数積（UKT）に \lean|quarter_ukt_witness_to679082| を適用し、非 UKT に \lean|quarter_nonuniform_witness| を適用する。後者は全域定理であり、次の小入力の分岐を含む。\cite{MRQuarter679,R5}
+\hypertarget{proof:quarter-criterion-composite}{}全通過を仮定した合成数に \lean|quarter_witness_to67909025| を適用すると、検査上限以下に棄却素数底が得られて矛盾する。\lean|quarter_witness_of_ukt| は、一様 Korselt 三素数積（UKT）に \lean|quarter_ukt_witness_to67909025| を適用し、非 UKT に \lean|quarter_nonuniform_witness| を適用する。後者は全域定理であり、次の小入力の分岐を含む。\cite{MRQuarter679,R5}
 
 \hypertarget{proof:quarter-small-inputs}{}\(L\le8\) では、\lean|lt_3000_of_log_le_eight| が\hyperlink{proof:rational-log-certificate}{対数の有理区間認証}を \(3000\) に尺度 \(12\)、展開次数 \(12\) で適用し、\(\log3000\ge8001/1000>8\) を得る。もし \(n\ge3000\) なら Mathlib の \lean|Real.log_le_log| により \(L\ge\log3000>8\) となるので、\(n<3000\) である。\hyperlink{proof:small-mr-finite-classification}{有限判定}を使う \lean|exists_prime_smallInterval| は \(n<2047\) で底2、\(2047\le n<3000\) で底2または3の棄却証人を与える。前者では外側の最大値の枝 \(2\) が底を覆う。後者では \(2047\) に同じ対数認証を尺度 \(11\)、展開次数 \(12\) で適用し、\(\log2047\ge7\) を得る。従って \(L\ge7\) であり、\(3\le7^2/4\le L^2/4\) となる。これが \lean|exists_prime_reject_quarter_small| の小入力分岐である。\(L>8\) の\hyperlink{proof:quarter-nonuniform-dispatch}{非例外型}には \lean|quarter_nonuniform_log8| を適用する。一様型の \(L\le663\) は \lean|quarter_ukt_witness_to663| が扱う。この区間の分割は第~\ref{sec:quarter-uniform-intervals}節に示す。\cite{MRQuarterUniform663,R5}
 
-\paragraph{一様型の区間 \texorpdfstring{\(663<L\le\MRQuarterLimit{}\)}{663 < L ≤ \MRQuarterLimit{}}}
+\paragraph{一様型の区間 \texorpdfstring{\(663<L\le679.082\)}{663 < L ≤ 679.082}}
 \(y=L/2\) と置くと \(331.5< y\le339.541\) となる。固定核の重みを \(w_m=\mathrm{quarterStairWeight}(m)\) と書く。\lean|quarter_stair_ukt_witness_of_bands| は \(109893\) を境とする二つの質量帯と疎な高次素数冪を使い、総和 \(\sum_{m<1202610}w_m\) の上界 \(655.7222738976\) と初期和 \(\sum_{m<1202610,\ \mathrm{minFac}(m)<109893}w_m\) の下界 \(492.738393716373\) を得る。\lean|quarter_stair_crossings| は篩と外側への丸めを使い、\((663/2)^2<p\le339.541^2\) の各素数 \(p\) で、最小素因子が \(p\) 未満の項の和の4倍が \(4\sqrt p+643.5854733039\) より大きいことを検査する。右端では最小素因子が \(339.541^2\) 以下の項も含め、\(4\cdot339.541+643.5854733039\) と比較する。
 隣り合う素数の間では和が一定で、比較先 \(4y+643.5854733039\) は増加する。従って交点と右端の検査で全実区間を覆う。明示公式による比較に渡すと、\(p<L^2/4\) の棄却素数底が得られる。\cite{MRQuarter679}
 
-素数方向では \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) と \lean|prime_pass_of_log_sq| を使う。この補題は\hyperlink{proof:mr-prime-direction}{全域判定の素数方向}と同じ二つの枝を使う。\(8\le L\le\MRQuarterLimit{}\) の全型については、\lean|quarter_stair_witness_679082| が \(L^2/4\) の超越性を使い、上限を厳密不等号にできる。\cite{MRQuarter679}
+\(679.082<L\le\MRQuarterLimit{}\) では切断値を \(115288\) に固定する。最小素因子が \(115289\) 未満の項の重みの和は \(500.441494278694\) 以上である。上端でも \(2\MRQuarterLimit{}+643.5854733039<4\cdot500.441494278694\) が成り立つため、明示公式の比較から \(115288\) 以下の棄却素数底が得られる。\(115288<679.082^2/4<L^2/4\) なので、その底は四分の一上界に収まる。\cite{MRQuarter679}
+
+素数方向では \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) と \lean|prime_pass_of_log_sq| を使う。この補題は\hyperlink{proof:mr-prime-direction}{全域判定の素数方向}と同じ二つの枝を使う。\(8\le L\le\MRQuarterLimit{}\) の全型については、\lean|quarter_stair_witness_67909025| が \(L^2/4\) の超越性を使い、上限を厳密不等号にできる。\cite{MRQuarter679}
 
 \subsection{累積最大値の上界}\label{ux7d2fux7a4dux6700ux5927ux5024ux3068ux5207ux66ffux70b9ux4ee5ux524dux306eux5165ux529b}\label{proof:cumulative-bound}
 
@@ -195,7 +195,13 @@ Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}\qquad(N\ge9)
 \[
  Q_{\mathrm{MR}}(N)\le \min\{B(L),\max\{B(T),a_\infty L^2\}\}.
 \]
-Leanでは \lean|quadraticHistoryStep| がこの切替えを表す。
+Leanの \lean|cumulative_refined_bound| は、\(B_0(L)=\max\{2,\MRQuadraticCoefficient L^2\}\)
+を出発点とし、9件の半直線上界を入口の昇順に接続する。
+最初の係数 \(0.2700612758902\) は \(L\ge4\cdot10^{13}+1\) で入口までの上界を吸収する。
+最後の入口 \(T=\MRTailLimit\) では、その一つ前の半直線上界を使うと
+\(B(T)\le0.270061275889821752 T^2\) となる。
+\(L\ge10^{25}+7198367\) では \(a_\infty L^2\) がこの値に達するため、
+その二次式だけで累積最大値を抑えられる（\lean|cumulative_refined_tail_sharp|）。
 実数の上端 \(N\ge0\) に対して \(n\le N\) と \(n\le\lfloor N\rfloor\) は
 整数 \(n\) について同値なので、論文の \(Q_{\mathrm{MR}}(N)\) は
 Leanの \lean|cumulativeLeastPrime| を \(\lfloor N\rfloor\) に適用した値に等しい。

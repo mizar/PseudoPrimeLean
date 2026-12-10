@@ -1,7 +1,7 @@
 {
   "QuarterCoefficient": "1/4",
-  "QuarterLimit": "679.082",
-  "QuadraticCoefficient": "0.270061275890754",
+  "QuarterLimit": "679.09025",
+  "QuadraticCoefficient": "0.27006127589021",
   "GaussianCoefficient": "9090/33659",
   "GaussianAmplitude": "53/4",
   "GaussianScale": "11000",
@@ -15,8 +15,8 @@
   "ComparatorTheorems": [
     "prime_millerRabin_log_nine_criterion",
     "prime_millerRabin_027007_gaussian_criterion",
-    "prime_millerRabin_0270061275890754_criterion",
-    "prime_millerRabin_025_L679082_criterion"
+    "prime_millerRabin_027006127589021_criterion",
+    "prime_millerRabin_025_L67909025_criterion"
   ],
   "LowRange": [
     [

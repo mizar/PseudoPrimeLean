@@ -150,9 +150,44 @@ F(L)=\max\left\{2,\frac14L^2\right\}
 \begin{figure}[!hbp]
 \centering
 \includegraphics[width=\textwidth]{figures/gaussian_bounds.pdf}
-\caption{一様 Korselt 三素数積に対する定理F・Gの上界と、Gaussian 補正形の上界を \(L^2\) で規格化した比較。Gaussian の二次補正枝と \(1/4\) の交点は \(L_*\approx658.1092265\) である。定理Fの適用上端は679.082であり、\(L_*<L\le679.082\) では定理Fの上界の方が小さい。}
+\caption{Gaussian 上界、全域の二次上界、区間ごとに係数を選んだ二次包絡を \(L^2\) で割った比較。橙線には付録~\ref{app:low-mr-envelope}と第~\ref{sec:mr-quadratic-envelope}節の係数を使う。縦軸の表示範囲を下回る部分は図の外にある。Gaussian の二次補正枝と \(1/4\) の交点は \(L_*\approx658.1092265\) である。}
 \label{fig:gaussian}
 \end{figure}
+
+\subsection{Gaussian包絡を下回る二次上界}\label{sec:mr-quadratic-envelope}
+
+GRHの下で、\(L\ge663\) の全域において Gaussian 上限 \(F(L)\) より小さい二次上界を選べる。
+係数 \(c\) と上端 \(U\) の組は、\(L\le U\) の全奇合成数に対して
+\(\max\{2,cL^2\}\) 以下に棄却素数底を与える。
+証明済みの組から、\(L\le U\) を満たす最小の係数を \(C(L)\) とする。
+ライブラリの全域係数 \(0.27006127589021\) も候補に含める。
+\lean|CoefficientRefinement.lean| の \lean|exists_mr_prefix_lt_gaussian| は
+\(\max\{2,C(L)L^2\}<F(L)\) を保証する組が各 \(L\ge663\) に存在することを示す。
+
+\lean|exists_prefix_lt_quarter| は \(L\le\MRQuarterLimit\) の全奇合成数に
+共通の有理係数 \(c<1/4\) が存在することを示す。入力 \(n\) と底 \(p\) の候補は
+有界であり、四分の一を厳密に下回る比 \(p/L^2\) の有限集合を上から抑える
+係数を取る。\lean|exists_prefix_lt_gaussian_from_eight| はこれを
+\(L\ge663\) の結果につなぎ、\(L\ge8\) で \(F(L)\) より小さい上界の存在を示す。
+図と係数表には数値が確定した上界を掲載する。
+
+\(L\le\MRQuarterLimit{}\) では四分の一上界を使う。
+そこから \(2263.75\) までは、圧縮した Gaussian 区間の半径 \(sL/2\) から係数 \((s/2)^2\) を得る。
+倍率の順序と隣接区間の端点を照合し、各係数の定理をそれ以前の区間にも適用する。
+続く \(14000\) までには、K131の半径 \(aL-b\) を使った47区間を加えた。
+\(a=0.519674\) とし、右端を \(U\) とする区間の係数は \((a-b/U)^2\) である。
+\(U\le8000\) では \(b=12.3\)、それより右では \(b=8\) を使う。
+各区間の左端で指数関数のTaylor下界による有理比較を行うと、
+Gaussian 上限を \(L^2\) で割った比の単調性から、区間全体で厳密な改善が従う。
+
+\(14000\) から先は、\(0.269866\) で \(59637\) まで、\(0.270\) で \(245354\) までを覆う。
+さらに係数 \(0.270061\)、\(0.2700612\)、\(0.2700612758898\) を、
+それぞれ \(67150000\)、\(241000000\)、\(1.7\cdot10^{12}\) まで適用し、
+残りにはライブラリの全域係数 \(0.27006127589021\) を使う。
+対数 \(2\cdot10^{12}\) までの有限側と \(4\cdot10^{13}\) からの半直線側の間では、
+指数関数の接線の二乗と対数の一次下界を用いて符号付き誤差を
+\(1.960\cdot10^{-12}\) 未満に抑える。Leanでは \lean|refined_prime_criterion_27006127589021|
+がこの係数による全域判定を与える。\cite{MRFiniteEndpoints,MRQuadratic}
 
 \subsection{一様型の証人を得る共通原理}\label{sec:uniform-proof-principles}
 

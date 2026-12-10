@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent
+PROJECT = ROOT.parents[1]
+MR = PROJECT / "PseudoPrime/PrimeTestBounds/MillerRabin"
 SHARED = ROOT / "shared"
 SOLUTION = (
     ROOT.parents[1]
@@ -110,7 +112,9 @@ def section_revision(edition, name):
 def digest(files):
     combined = hashlib.sha256()
     for path in sorted(files):
-        combined.update(path.relative_to(ROOT).as_posix().encode())
+        key = (path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT)
+               else "project/" + path.relative_to(PROJECT).as_posix())
+        combined.update(key.encode())
         combined.update(b"\0")
         combined.update(path.read_bytes() if path.suffix == ".pdf" else read(path).encode())
         combined.update(b"\0")
@@ -123,7 +127,10 @@ def revisions(generated):
     shared_revision = digest([
         *SHARED.glob("*.tex"), *SHARED.glob("*.py"), SHARED / "bounds.json",
         *ROOT.glob("figures/*.py"), *ROOT.glob("figures/*.csv"),
-        *ROOT.glob("figures/*.pdf"),
+        *ROOT.glob("figures/*.pdf"), *ROOT.glob("figures/*.svg"),
+        PROJECT / "scripts/mr_prefix_profile.py",
+        MR / "CoefficientRefinement.lean", MR / "CoefficientSteps.lean",
+        MR / "GaussianCompressedCutoff.lean",
     ])
     lean_revision = hashlib.sha256(
         "".join(content for path, content in sorted(generated.items()) if path.suffix == ".txt").encode()

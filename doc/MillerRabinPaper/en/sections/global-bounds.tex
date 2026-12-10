@@ -21,7 +21,7 @@ maximum, respectively.
 \subsection{Combining bounds by type and interval}\label{proof:combined-bounds}
 
 \begin{proof}[Proof of Corollary~\ref{thm:H}]
-For \(L\le\MRQuarterLimit\), apply \lean|quarter_witness_to679082|. For a
+For \(L\le\MRQuarterLimit\), apply \lean|quarter_witness_to67909025|. For a
 nonexceptional input, apply \lean|quarter_nonuniform_witness|. Both give
 a rejecting prime base up to \(\max\{2,L^2/4\}\).
 For the remaining uniform Korselt triples with \(L>\MRQuarterLimit\), use
@@ -31,24 +31,15 @@ the all-range bound of Theorem~\ref{thm:G}.\cite{MRQuarter679,MRGlobalSpline}
 \subsection{The library's global refined spline bound}
 \label{sec:mr-spline-global}
 
-Under GRH, \lean|refined_global_witness| gives a rejecting prime base
-\(p<dL^2\), where \(d=\MRQuadraticCoefficient\), for odd composites
-with \(L\ge8\). The corresponding primality equivalence with cutoff
-\(dL^2\) is \lean|refined_global_prime_criterion|.\cite{MRGlobalSpline}
-
-For \(L\le\MRLowLimit\), the witness is at most
-\(\max\{2,\MRLowCoefficient L^2\}\) by \lean|witness_2699999999_to245354|.
-For \(L\ge\MRTailLimit\), the strict coefficient is
-\(\MRTailCoefficient\) by \lean|refined_tail_witness_strict|.\cite{MRFixedTail}
-In the intervening range the
-non-UKT case uses the quarter-square bound. For the UKT case, put
-\(X=dL^2\) and \(S=\log X\). Assume that all prime bases through \(X\)
-pass. The signed prime sum has two sets of upper and lower bounds,
-with a switch at \(S=28.251\).
-The lower bounds come from \lean|refined_prime_lower_log23| and
-\lean|refined_prime_lower_log28|, respectively. The upper bounds use
-Fourier decay of the correlation kernel and a lower bound on its pole
-term. The upper branch also uses a gamma-term estimate.\cite{MRGlobalSpline}
+Under GRH, \lean|refined_global_witness_27006127589021| gives a rejecting
+prime \(p<dL^2\) for every odd composite with \(L\ge8\), where
+\(d=\MRQuadraticCoefficient\). The finite bound
+\lean|refined_finite_2700612758902| holds through \(L=2\cdot10^{12}\).
+The tail comparison at \(L=4\cdot10^{13}\) holds from there onward by
+monotonicity of the scalar error. The remaining non-UKT inputs use the
+quarter-square bound. For the remaining UKT inputs, put \(X=dL^2\)
+and \(S=\log X\). The proof encloses \(S\) in \([55,62]\).
+\cite{MRQuadratic,MRFiniteEndpoints}
 
 \paragraph{Scalar inequality for the middle-range contradiction}
 \label{sec:mr-spline-scalar}
@@ -68,33 +59,32 @@ P=\sum_{1\le m\le \lfloor e^{S+13/2-\delta}\rfloor}
      \frac{\Lambda(m)}{\sqrt m}\,T(m)F_\delta(S-\log m).
 \]
 At unramified primes in the all-passing range this normalization gives
-\(T(m)=1\). The sum \(P\) is \lean|refinedMidPrimeSum|.
-Write \(E_{\mathrm{env}}(S)\)
-and \(E_{\mathrm{sgn}}(S)\) for the Lean errors
-\lean|refinedMidEnvelopeError| and \lean|refinedMidSignedError|, respectively.
-The code uses the corrected value \(P'=P+E_{\mathrm{env}}(S)+0.5\) for
-\(S<28.251\), and \(P'=P-E_{\mathrm{sgn}}(S)\) otherwise.
-The all-passing hypothesis gives
+\(T(m)=1\). The sum \(P\) is \lean|refinedMidPrimeSum|. On the remaining UKT interval,
+\(S\) lies beyond the support bound for the translated correlation, so the
+correlation deficit and mirror terms vanish. The upper bound for the signed
+sum and the refined lower bound give, with \(P'=P+153.949\),
 \[
-J\sqrt X-E(S)\le P'\le\frac{2NL}{3},
-\qquad E(S)=\max\{0,\mathrm{refinedMidFactor}(S)\}.
+J\sqrt X-E_{\mathrm{gap}}(S)\le P'\le\frac{2NL}{3},
+\qquad
+E_{\mathrm{gap}}(S)
+=-153.569+156e^{-S/2}
++1.371 D(S).
 \]
-As \(\sqrt X=\sqrt d\,L>0\), this implies
-\(J-2N/(3\sqrt d)\le E(S)e^{-S/2}\). The comparison using
-\lean|refined_mid_global_log_gap| and \lean|refined_spline_norm_exact|
-gives
 \[
-E(S)e^{-S/2}
-<N\left(1.28285503593182889755-\frac{2}{3\sqrt d}\right)
-\le J-\frac{2N}{3\sqrt d}.
+D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6).
 \]
-For \(S\ge23\), \lean|refined_mid_scalar_lt| bounds the left-hand side
-by \(4.722681\cdot10^{-12}\). Substituting the rational lower bound
-\(\sqrt d\ge0.51967420167904621509092024155\) in the expression with
-the norm gives a lower bound strictly above \(4.7299332802179\cdot10^{-12}\).
-The gap exceeds \(7.25228\cdot10^{-15}\).
-The contradiction supplies the rejecting prime base in
-\lean|refined_global_middle_witness|.\cite{MRGlobalSpline}
+Dividing by \(\sqrt X=\sqrt d\,L>0\) gives
+\(J-2N/(3\sqrt d)\le E_{\mathrm{gap}}(S)e^{-S/2}\).
+The function \(D(S)\) adds the remainder bound \(1/500\) to the explicit Chebyshev main term. For \(55\le S\le62\), use \(\log(5S/6)\ge3.82501+(S-55)/62\).
+Squaring the exponential tangent at \(t=(S-58.81)/4\), where \(1+t>0\),
+gives \(e^{S/2}\ge5894250000000(1+t)^2\).
+The resulting quadratic comparison in \lean|gap_scalar_lt| bounds the
+right-hand side strictly below \(1.960\cdot10^{-12}\).
+Using the exact norm and the rational lower bound
+\(\sqrt d\ge0.519674201678522810236260695\), the mass margin
+\(N(1.28285503593182889755-2/(3\sqrt d))\) is strictly greater
+than \(1.960\cdot10^{-12}\). These inequalities contradict the
+all-passing hypothesis. \cite{MRQuadratic}
 
 For \(L<8\), the small-input estimate of
 Section~\ref{proof:main-10} and \(d>1/4\) give
@@ -213,14 +203,14 @@ prime base. If \(L_+\le\MRQuarterLimit\), one can use
 \(U=\max\{2,L_+^2/4\}\). If the interval straddles
 \(\MRQuarterLimit\), either global cutoff still applies.
 
-\subsection{The primality criterion through \texorpdfstring{\(L=\MRQuarterLimit\)}{L = 679.082}}
+\subsection{The primality criterion through \texorpdfstring{\(L=\MRQuarterLimit\)}{L = \MRQuarterLimit{}}}
 \label{proof:main-10}
 
 Under GRH, for every odd \(n>1\) with \(L=\log n\le\MRQuarterLimit\),
 passing at all prime bases up to \(\max\{2,L^2/4\}\) is equivalent
 to primality. The declaration
-\lean|prime_millerRabin_025_L679082_criterion| gives this equivalence.
-Its Comparator statement appears in Appendix~\ref{app:mr-quarter-679082}.
+\lean|prime_millerRabin_025_L67909025_criterion| gives this equivalence.
+Its Comparator statement appears in Appendix~\ref{app:mr-quarter-cutoff}.
 \cite{MRQuarter679,R13}
 
 The solution applies the forward direction of \lean|zeros_on_line_iff_grh|,
@@ -257,9 +247,9 @@ executable checks into a prime witness for the proposition.\cite{R21}
 
 \hypertarget{proof:quarter-criterion-composite}{}
 If a composite passed all the bases up to the cutoff,
-\lean|quarter_witness_to679082| would give a rejecting prime base
+\lean|quarter_witness_to67909025| would give a rejecting prime base
 within it. The theorem \lean|quarter_witness_of_ukt| dispatches UKT
-inputs to \lean|quarter_ukt_witness_to679082| and the remaining inputs
+inputs to \lean|quarter_ukt_witness_to67909025| and the remaining inputs
 to \lean|quarter_nonuniform_witness|. The latter theorem covers the
 whole range, including the following small-input branch.\cite{MRQuarter679,R5}
 
@@ -281,7 +271,7 @@ uses \lean|quarter_nonuniform_log8|. Uniform inputs up to \(L=663\) use
 \lean|quarter_ukt_witness_to663|, whose interval partition is in
 Section~\ref{sec:quarter-uniform-intervals}.\cite{MRQuarterUniform663,R5}
 
-\paragraph{Uniform triples with \texorpdfstring{\(663<L\le\MRQuarterLimit\)}{663 < L <= 679.082}}
+\paragraph{Uniform triples with \texorpdfstring{\(663<L\le679.082\)}{663 < L <= 679.082}}
 With \(y=L/2\), we have \(331.5<y\le339.541\).
 Write \(w_m=\mathrm{quarterStairWeight}(m)\) for the fixed-kernel
 weight. The theorem \lean|quarter_stair_ukt_witness_of_bands| uses
@@ -300,11 +290,18 @@ checks and the right endpoint therefore cover the entire real
 interval. The explicit-formula comparison then gives a rejecting prime
 base \(p<L^2/4\).\cite{MRQuarter679}
 
+From \(679.082<L\le\MRQuarterLimit\), fix the prime cutoff at \(115288\).
+The certified weight sum over least prime factors below \(115289\) is at least
+\(500.441494278694\). At the upper endpoint,
+\(2\MRQuarterLimit+643.5854733039<4\cdot500.441494278694\).
+The compact-kernel comparison therefore supplies a rejecting prime at most
+\(115288\), and \(115288<679.082^2/4<L^2/4\).\cite{MRQuarter679}
+
 For prime inputs, use \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) and
 \lean|prime_pass_of_log_sq|. The lemma uses the same two branches as the
 \hyperlink{proof:mr-prime-direction}{prime direction of the global criterion}.
 For all types with \(8\le L\le\MRQuarterLimit\),
-\lean|quarter_stair_witness_679082| uses the transcendence of \(L^2/4\)
+\lean|quarter_stair_witness_67909025| uses the transcendence of \(L^2/4\)
 to make the witness bound strict.\cite{MRQuarter679}
 
 \subsection{Upper bounds for the cumulative maximum}
@@ -359,6 +356,13 @@ For \(T\le\log n\le L\), use \(a_\infty(\log n)^2\le a_\infty L^2\). Thus
 \[
  Q_{\mathrm{MR}}(N)\le \min\{B(L),\max\{B(T),a_\infty L^2\}\}.
 \]
-Lean expresses this step as \lean|quadraticHistoryStep|. For real \(N\ge0\),
+In Lean, \lean|cumulative_refined_bound| starts with
+\(B_0(L)=\max\{2,\MRQuadraticCoefficient L^2\}\) and incorporates nine tail bounds
+in order of increasing entrance. The first coefficient, \(0.2700612758902\),
+covers its entrance history at \(L\ge4\cdot10^{13}+1\). At the final entrance
+\(T=\MRTailLimit\), the preceding tail gives \(B(T)\le0.270061275889821752 T^2\).
+The term \(a_\infty L^2\) reaches this value by \(L=10^{25}+7198367\) and bounds
+the cumulative maximum from then on (\lean|cumulative_refined_tail_sharp|).
+For real \(N\ge0\),
 the conditions \(n\le N\) and \(n\le\lfloor N\rfloor\) are equivalent for integer \(n\),
 so \(Q_{\mathrm{MR}}(N)\) equals Lean's \lean|cumulativeLeastPrime| evaluated at \(\lfloor N\rfloor\).

@@ -42,15 +42,19 @@ python $maintain --check
 | --- | --- | --- | --- |
 | `fig:gaussian` | `gaussian_bounds.pdf` | `plot_gaussian_bounds.py` | `shared/bounds.json`、対数尺度の $10 \le L \le 60000$ |
 | `fig:oeis-mr-bounds` | `oeis_mr_bounds.pdf` | `plot_oeis_mr_bounds.py` | `oeis_mr_records.csv`、最初から最後の掲載記録まで |
-| `fig:low-mr-envelope` | `low_mr_envelope.pdf` | `plot_low_mr_envelope.py` | 同じCSVと `shared/bounds.json`。(a) はOEIS掲載範囲、(b) は $\log 3000 \le L \le 679.082$、(c) は $\ln 9 \le L \le 10^5$ |
+| `fig:low-mr-envelope` | `low_mr_envelope.pdf` | `plot_low_mr_envelope.py` | 同じCSVと `shared/bounds.json`。(a) はOEIS掲載範囲、(b) は $\log 3000 \le L \le 679.09025$、(c) は $\ln 9 \le L \le 10^5$ |
 
 `plot_low_mr_envelope.py` は同じ図を `low_mr_envelope.svg` にも出力します。
+
+`plot_gaussian_bounds.py` と `plot_low_mr_envelope.py` が描く二次包絡は、[mr_prefix_profile.py](../../scripts/mr_prefix_profile.py) でLeanの係数と上端を読み取って作ります。全区間の被覆は [CoefficientRefinement.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientRefinement.lean) の `exists_mr_prefix_lt_gaussian` で証明しています。
+
+包絡の証明は `lake build PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientRefinement.lean` で検証できます。`PseudoPrime.PrimeTestBounds` をインポートすると、`#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.exists_mr_prefix_lt_gaussian` で公理依存を確認できます。
 
 CSVは OEIS A006945 と A014233 に基づく原稿用のデータです。
 
 ## Leanの参照先
 
-GRHと強Miller–Rabinテストの定義は作業ツリーの [出題](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean) と [解答](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean) に照合しています。判定定理と証明の抜粋は解答に従います。四分の一上限は `log n ≤ 679.082`、全域の二次上限の係数は `0.270061275890754` です。Gaussian補正形の二次項の係数は `9090/33659` です。全域の二次判定は `log n ≥ 8` の改良スプライン評価と小入力の四分の一評価を接続します。極の下界には [RefinedFixedTail.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFixedTail.lean) の `refined_correlation_pole_certified` を使います。対象宣言と検証の範囲は原稿の「形式化との対応と再現性」を参照してください。
+GRHと強Miller–Rabinテストの定義は作業ツリーの [出題](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean) と [解答](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean) に照合しています。判定定理と証明の抜粋は解答に従います。四分の一上限は `log n ≤ 679.09025`、全域の二次上限の係数は `0.27006127589021` です。Gaussian補正形の二次項の係数は `9090/33659` です。全域の二次判定は `log n ≥ 8` の改良スプライン評価と小入力の四分の一評価を接続します。極の下界には [RefinedFixedTail.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFixedTail.lean) の `refined_correlation_pole_certified` を使います。対象宣言と検証の範囲は原稿の「形式化との対応と再現性」を参照してください。
 
 ## 掲載した四つの判定を検証する
 
