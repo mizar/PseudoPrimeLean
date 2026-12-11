@@ -13,11 +13,12 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-! # Miller–Rabin primality criterion challenges
 
-This file states two GRH-conditional primality criteria independently of the library proofs:
-one with the base-nine logarithmic cutoff and a stronger one with cutoff
-`max 2 ((3 / 11) * (log n)^2)`. The theorems are placeholders for comparison with solutions
-using Lake's built-in comparator. The definitions fix the meanings of GRH and the strong
-Miller–Rabin test for that comparison.
+This file states four GRH-conditional primality criteria for Lake's comparator. They use the
+base-nine logarithmic cutoff, the Gaussian-corrected cutoff, the quadratic cutoff with
+coefficient `0.27006127589021`, and the quarter-square cutoff for `log n ≤ 679.09025`.
+The definitions fix the open-critical-strip form of GRH and the strong Miller–Rabin test
+used in every statement. The comparator checks the statements against the library-backed
+solution.
 -/
 
 @[expose] public section
