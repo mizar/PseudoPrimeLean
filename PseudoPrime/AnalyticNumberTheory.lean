@@ -12,6 +12,7 @@ public import PseudoPrime.AnalyticNumberTheory.Gamma.DyadicResolventIntervals
 public import PseudoPrime.AnalyticNumberTheory.GRH.TrivialZeroExistence
 public import PseudoPrime.AnalyticNumberTheory.GRH.ZeroClassification
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TrivialZeros
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevConverse
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.FiniteSignedResolvent
 public import PseudoPrime.AnalyticNumberTheory.General.MellinEndpointIntegrals
 public import PseudoPrime.AnalyticNumberTheory.General.MellinCompletionGammaIdentity
@@ -52,6 +53,8 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevIntervalPrefi
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPrimorialBounds
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevRHAbel
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiError
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosalEquiv
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevThetaLeeNosal
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.HorizontalLogZetaRH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCountArgumentIntegralRH

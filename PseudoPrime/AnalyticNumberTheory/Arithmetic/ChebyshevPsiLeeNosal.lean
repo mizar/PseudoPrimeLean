@@ -23,4 +23,33 @@ theorem psi_lee_nosal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x)
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
   exact RiemannZeta.psi_lee_nosal_of_signs_RH hRH RiemannZeta.low_zero_100_sign_changes hx
 
+/-- The Lee–Nosal bound on `x ≥ 101` implies an eventual Chebyshev ψ error bound with
+constant `1 / (8 * π)`. For `x ≥ exp 1`, the subtracted logarithm is nonnegative. -/
+theorem psi_error_of_lee_nosal
+    (h :
+      ∀ x : ℝ,
+        101 ≤ x →
+          |Chebyshev.psi x - x| / Real.sqrt x ≤
+            Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi)) :
+    ∃ C : ℝ,
+      0 < C ∧ ∃ X₀ : ℝ, ∀ x ≥ X₀, |Chebyshev.psi x - x| ≤ C * Real.sqrt x * Real.log x ^ 2 := by
+  have hπ : 0 < 8 * Real.pi := mul_pos (by norm_num only) Real.pi_pos
+  refine ⟨1 / (8 * Real.pi), one_div_pos.mpr hπ, max 101 (Real.exp 1), ?_⟩
+  intro x hx
+  have he := (le_max_right (101 : ℝ) (Real.exp 1)).trans hx
+  have hx₀ := (Real.exp_pos 1).trans_le he
+  have hlog := (Real.le_log_iff_exp_le hx₀).mpr he
+  have hnum : Real.log x * (Real.log x - Real.log (Real.log x)) ≤ Real.log x ^ 2 := by
+    rw [pow_two]
+    exact mul_le_mul_of_nonneg_left (sub_le_self _ (Real.log_nonneg hlog)) (zero_le_one.trans hlog)
+  have hbound :=
+    (h x ((le_max_left (101 : ℝ) (Real.exp 1)).trans hx)).trans
+      (div_le_div_of_nonneg_right hnum hπ.le)
+  calc
+    |Chebyshev.psi x - x| ≤ (Real.log x ^ 2 / (8 * Real.pi)) * Real.sqrt x :=
+      (div_le_iff₀ (Real.sqrt_pos.2 hx₀)).mp hbound
+    _ = (1 / (8 * Real.pi)) * Real.sqrt x * Real.log x ^ 2 := by
+      simp only [div_eq_mul_inv, one_mul]
+      ring
+
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
