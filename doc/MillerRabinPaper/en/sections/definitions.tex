@@ -1,7 +1,7 @@
 \section{Basic properties of witnesses and classification of composites}
 \label{ux8a3cux4ebaux306eux57faux672cux6027ux8ceaux3068ux5408ux6210ux6570ux306eux5206ux985e}
 
-\subsection{The strong test, witnesses, and the cumulative maximum}
+\subsection{The MR test, witnesses, and the cumulative maximum}
 \label{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}
 
 Let \(n>1\) be odd and write \(n-1=2^s d\), where \(s\ge1\) and
@@ -45,6 +45,9 @@ equivalence we must check separately that the tested bases are less
 than \(n\). Preprocessing handles \(n=2\), even composites and \(n\le1\).
 
 \paragraph{Nonmonotonicity of the least witness}
+The least witness can decrease as the input increases.
+
+\begin{paperexample}[Testing 2047 at bases two and three]
 For \(2047=23\cdot89\), we have \(2046=2\cdot1023\) and
 \[
 2^{1023}\equiv1\pmod{2047},\qquad
@@ -55,6 +58,7 @@ Thus \(q_{\mathrm{MR}}(2047)=3\). But for \(2049=3\cdot683\) we have
 base two is neither \(1\) nor \(-1\); after one or more squarings
 the value is \(1\) modulo \(3\), so it cannot be \(-1\) modulo
 \(2049\). Thus \(q_{\mathrm{MR}}(2049)=2\).
+\end{paperexample}
 
 \paragraph{Monotonicity and bounds for the cumulative maximum}
 If \(0\le N_1\le N_2\), the set in the definition of
@@ -70,7 +74,7 @@ we have \(Q_{\mathrm{MR}}(N)\le b(N)\). Indeed, each composite
 If a piecewise pointwise bound decreases at any join, the cumulative
 estimate must retain a bound valid for all the earlier inputs.
 
-\paragraph{Computing the strong test and its randomized version}
+\paragraph{Computing the MR test and its randomized version}
 Reject \(n\le1\) as nonprime, accept \(n=2,3\) as prime and
 reject even \(n\ge4\) as composite. For any remaining odd \(n\ge5\),
 compute \(n-1=2^sd\) once. For each base \(2\le a\le n-2\), do the
@@ -111,23 +115,30 @@ a distribution on inputs.\cite{B6}
 
 The unit group \((\mathbb Z/n\mathbb Z)^\times\) has order
 \(\varphi(n)\). The quarter bound cannot in general be divided by
-\(\varphi(n)\) in place of \(n-1\): for \(n=9\), the passing bases
-are \(1,8\), giving \(2/8=1/4\) among integer bases and
-\(2/\varphi(9)=2/6=1/3\) among units. The quarter bound also gives no
+\(\varphi(n)\) in place of \(n-1\). The quarter bound also gives no
 such guarantee when sampling only from small prime bases.
+
+\begin{paperexample}[Fractions of passing bases for 9]
+For \(n=9\), the passing bases
+are \(1,8\), giving \(2/8=1/4\) among integer bases and
+\(2/\varphi(9)=2/6=1/3\) among units.
+\end{paperexample}
 
 \paragraph{Connection to the GRH-based deterministic test}
 Enumerating every integer base from \(2\) to \(n-2\) is an
 unconditional deterministic test, since a prime factor of a composite
 input provides a rejecting base. The bounds proved here under GRH let
-us enumerate just the prime bases up to a certified cutoff. For instance,
-\(\max\{2,(\MRGaussianCoefficient)(\log n)^2\}\) covers a prime witness
-for every odd composite. For a prime input, checking that all the
+us enumerate just the prime bases up to a certified cutoff. For a prime input, checking that all the
 tested bases are below \(n\) completes the primality equivalence
-(Corollary~\ref{thm:I} and Section~\ref{proof:main-13}).
+(Main Theorem~\ref{thm:I} and Section~\ref{proof:main-13}).
 The randomized bound controls the fraction of passing sampled bases.
 The deterministic bound controls how far the search must go to find
 the first rejecting prime base.
+
+\begin{paperexample}[A global cutoff for testing prime bases]
+\(\max\{2,(\MRGaussianCoefficient)(\log n)^2\}\) covers a prime witness
+for every odd composite.
+\end{paperexample}
 
 In what follows, \(n\) denotes an odd composite and \(L=\log n\),
 except in explicitly stated arguments for prime inputs.
@@ -165,13 +176,7 @@ types and further coefficient estimates.
 \subsection{Uniform Korselt triples}
 \label{ux4e00ux69d8-korselt-ux4e09ux7d20ux6570ux7a4d}\label{sec:ukt-details}
 
-UKT stands for \emph{Uniform Korselt Triple}. The number \(8911\) illustrates the three conditions.
-\begin{itemize}
-\item \textbf{T (Triple)} means \(n=p_1p_2p_3\) is a product of three distinct odd primes. Here \(8911=7\cdot19\cdot67\).
-\item \textbf{K (Korselt)} means each \(p_i-1\) divides \(n-1\). Dividing \(8910\) by \(6,18,66\) gives the integer quotients \(1485,495,135\), respectively.
-\item \textbf{U (Uniform)} means each \(p_i-1\) can be divided by 2 the same number of times. Since \(6=2\cdot3\), \(18=2\cdot9\), and \(66=2\cdot33\), the three 2-adic valuations are all 1.
-\end{itemize}
-In the example from Section~\ref{sec:roadmap-strong-test}, \(561=3\cdot11\cdot17\), the three numbers \(2,10,16\) all divide \(560\), so T and K hold. Their 2-adic valuations are \(1,1,4\), so U fails. Here we compare one less than each prime factor. The multiplicative orders above depend on the choice of base.
+UKT stands for \emph{Uniform Korselt Triple}. T denotes a product of three distinct odd primes, K requires each \(p_i-1\) to divide \(n-1\), and U requires the valuations \(v_2(p_i-1)\) to agree. These valuations depend on the prime factors. The multiplicative orders in Section~\ref{sec:roadmap-local} depend on the base.
 
 The Korselt divisibilities are the conditions
 \[
@@ -229,10 +234,31 @@ Uniform Korselt triple & \(pqr\), all Korselt divisibilities hold and the valuat
 The nonsquarefree cases and the squarefree cases with local obstructions
 use different reductions.
 
-\paragraph{Signs of bases that pass the strong test}
-In a UKT, let \(t\) be the common 2-adic valuation. Multiply the three \(p_i=1+2^t u_i\), with \(u_i\) odd, and subtract 1. Dividing the result by \(2^t\) leaves the sum of three odd numbers plus an even number. Thus \(v_2(n-1)=t\), and all the quotients \((n-1)/(p_i-1)\) in K are odd. By Euler's criterion, \(a^{(p_i-1)/2}\) is congruent to the quadratic character value \(\chi_i(a)\) modulo \(p_i\). Raising \(1\) or \(-1\) to an odd power preserves the sign, so \(a^{(n-1)/2}\) gives the same value. If a unit passes the strong test, this last tested value is \(1\) or \(-1\) modulo \(n\), so the three local signs agree.
+\paragraph{Signs of bases that pass the MR test}
+In a UKT, let \(t\) be the common 2-adic valuation. Multiply the three \(p_i=1+2^t u_i\), with \(u_i\) odd, and subtract 1. Dividing the result by \(2^t\) leaves the sum of three odd numbers plus an even number. Thus \(v_2(n-1)=t\), and all the quotients \((n-1)/(p_i-1)\) in K are odd. By Euler's criterion, \(a^{(p_i-1)/2}\) is congruent to the quadratic character value \(\chi_i(a)\) modulo \(p_i\). Raising \(1\) or \(-1\) to an odd power preserves the sign, so \(a^{(n-1)/2}\) gives the same value. If a unit passes the MR test, this last tested value is \(1\) or \(-1\) modulo \(n\), so the three local signs agree.
 
-For \(8911=7\cdot19\cdot67\) at base two the local signs are \((+,-,-)\). A pair character is \(-1\), so this base cannot pass. Indeed \(8910=2\cdot4455\) and \(2^{4455}\equiv6364\not\equiv\pm1\pmod{8911}\). Agreement of the signs is necessary for passing. For instance, base three has all three signs equal to 1 for \(29341=13\cdot37\cdot61\), yet \(3^{7335}\equiv22569\) and \(3^{14670}\equiv1\pmod{29341}\), so it is rejected.
+The pair characters in this case are \(\chi_{ij}=\chi_i\chi_j\) for \(1\le i<j\le3\). Reversing all three signs leaves the products unchanged, so four patterns suffice to describe the possibilities. The mean is 1 when all signs agree and \(-1/3\) when they do not.
+\[
+\begin{array}{c|c|c}
+\text{representative }(\chi_1,\chi_2,\chi_3)&(\chi_{12},\chi_{13},\chi_{23})&\text{mean}\\
+\hline
+(+,+,+)&(+,+,+)&1\\
+(+,+,-)&(+,-,-)&-1/3\\
+(+,-,+)&(-,+,-)&-1/3\\
+(-,+,+)&(-,-,+)&-1/3
+\end{array}
+\]
+If all prime bases in the test range pass, each pair character is 1 at these primes and their powers. These values give a lower bound for the weighted prime sum. The logarithms of the conductors \(p_1p_2,p_1p_3,p_2p_3\) sum to \(2\log n\), which enters the upper bound for the same sum (Section~\ref{sec:mr-spline-scalar}).
+
+\begin{paperexample}[Korselt conditions for 8911 and 561]
+The factorization \(8911=7\cdot19\cdot67\) gives T. Dividing \(8910\) by \(6,18,66\) gives integer quotients \(1485,495,135\), so K holds. The factorizations \(6=2\cdot3\), \(18=2\cdot9\), and \(66=2\cdot33\) give U. For \(561=3\cdot11\cdot17\), T and K hold since \(2,10,16\) divide \(560\), but their valuations \(1,1,4\) violate U.
+\end{paperexample}
+
+\begin{paperexample}[Testing uniform Korselt triples at base two]
+For \(8911=7\cdot19\cdot67\) at base two the local signs are \((+,-,-)\). A pair character is \(-1\), so this base cannot pass. Indeed \(8910=2\cdot4455\) and \(2^{4455}\equiv6364\not\equiv\pm1\pmod{8911}\).
+
+Base three has all three signs equal to 1 for \(29341=13\cdot37\cdot61\), yet \(3^{7335}\equiv22569\) and \(3^{14670}\equiv1\pmod{29341}\), so it is rejected.
+\end{paperexample}
 
 \subsection{The sequence of uniform Korselt triples}
 \label{ux4e00ux69d8-korselt-ux4e09ux91cdux7a4dux306eux6570ux5217}
@@ -270,15 +296,17 @@ for each entry.
 \(15247621\) & \(61\cdot181\cdot1381\) & \(2\) & \(3\) \\
 \bottomrule
 \end{tabular}
-\end{center}
-
-The numbers \(8911\), \(29341\) and \(410041\) illustrate the common
-valuations \(1,2,3\), respectively. Uniformity allows any \(t\ge1\);
+\end{center} Uniformity allows any \(t\ge1\);
 it covers more than the case where all factors are \(3\bmod4\).
 The small witnesses of these initial entries do not supply a general
 estimate for this class. A382791 enumerates an arithmetic type.
 A006945 and A014233 list thresholds for the first counterexample
 passing the initial prime bases.
+
+\begin{paperexample}[Uniform Korselt triples with common valuations one, two and three]
+The numbers \(8911\), \(29341\) and \(410041\) illustrate the common
+valuations \(1,2,3\), respectively.
+\end{paperexample}
 
 The published table associated with A382791 contains \(12{,}071\)
 terms below \(2^{64}\).\cite{O5,O6} The count and range come from the
@@ -294,8 +322,9 @@ p-1\mid n-1,\qquad p-1\nmid\frac{n-1}{2}.
 \end{equation}
 The latter sequence allows more than three prime factors.\cite{O7,O8}
 
-\paragraph{Set description of the sequence}
+\begin{paperproposition}[Set description of the sequence]
 As sets of entries, A382791 is the intersection of A087788 and A329799.
+\end{paperproposition}
 
 \begin{proof}
 Under the Korselt divisibility \(p-1\mid n-1\), the odd part of
@@ -319,18 +348,20 @@ number with three prime factors in A329799, every factor satisfies
 \end{equation}
 \end{proof}
 
+\begin{paperexample}[Valuations of Carmichael numbers in OEIS sequences]
 The number \(561=3\cdot11\cdot17\) belongs to A087788. Its valuations
 are \((1,1,4)\), so it is outside A382791. The 36th term of A329799,
 \(1419339691=7\cdot11\cdot19\cdot103\cdot9419\), has common valuation
 \(1\) and five prime factors, so it too lies outside A382791.\cite{O5,O8}
+\end{paperexample}
 
-Section~\ref{sec:chebyshev} gives the definitions and analytic estimates
+Section~\ref{sec:chebyshev} gives the analytic estimates
 for the Chebyshev functions.
 
 \subsection{Ranges of the finite analytic inputs}
 \label{ux6709ux9650ux89e3ux6790ux5165ux529bux306eux6709ux52b9ux57df}
 
 We use \(\mathcal S\) as the GRH assumption for the analytic claims.
-For zeta estimates that require RH we use Lemma~1.1, and for
+For zeta estimates that require RH we use Lemma~\ref{lem:grh-implies-rh}, and for
 estimates that require GRH for primitive characters we use
-Proposition~1.2.
+Lemma~\ref{lem:grh-four-formulations}.

@@ -57,7 +57,7 @@ A<4rR+3G+\frac34r-12.7636-0.02705
 \(576\le L\le584\) では反射積分の和 \(I=\sum_{\chi=a,b,c}\mathrm{reflectedIntegral570}(\chi,r^2)\) を直接比較する。\lean|reflected_integrals_lt_584| は \lean|reflected_hasSum_570| で積分を級数に直し、\lean|reflected_triple_kernel_584| を適用して \(-I<-0.02\) を得る。一方、\lean|reflected_sum_upper_584| は \(I<0.032711r-9.54657\) を与える。\(r\le292\) では右辺は \(0.005042\) 以下であり、\(I>0.02\) と矛盾する。この比較が \lean|uniform_witness_584| へつながる。
 
 \paragraph{584から600}\hypertarget{proof:quarter-600}{}
-\lean|uniform_witness_600| では \lean|common_triple_mass_upper_600| の質量上界と、全通過が強制する \lean|twoShift_passing_phase_lower| の位相下界を用いる。二つを\hyperlink{proof:kernel570-two-shift600}{零点側の比較} \lean|section99_zero_bounds_contradict| に渡すと、同じ零点側の量に課される条件が両立しない。これらの区間は、\hyperref[proof:quarter-middle]{対数600から644までの評価}と合わせて\hyperref[thm:F]{定理F}に用いる。
+\lean|uniform_witness_600| では \lean|common_triple_mass_upper_600| の質量上界と、全通過が強制する \lean|twoShift_passing_phase_lower| の位相下界を用いる。二つを\hyperlink{proof:kernel570-two-shift600}{零点側の比較} \lean|section99_zero_bounds_contradict| に渡すと、同じ零点側の量に課される条件が両立しない。これらの区間は、\hyperref[proof:quarter-middle]{対数600から644までの評価}と合わせて\hyperref[thm:F]{定理~\ref{thm:F}}に用いる。
 
 \paragraph{対称核と二つの尺度の重み}\hypertarget{proof:kernel570-symmetric-profile}{}
 \(a=51/50\) とする。元の六位極核の虚軸上での絶対値を解析的に延長するため、\lean|twoShiftSymmetricKernel| は

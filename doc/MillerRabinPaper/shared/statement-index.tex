@@ -1,0 +1,63 @@
+% Collect numbered statements through the AMS theorem heading, using the
+% destination created by hyperref when the statement counter is stepped.
+\makeatletter
+\newcommand{\PaperIndexEntry}[2]{%
+  \@ifnotempty{#1}{%
+    \ifcsdef{PaperIndexKind@\@currenvir}{%
+      \addcontentsline{\csuse{PaperIndexKind@\@currenvir}}{statement}
+        {\protect\numberline{#1}#2}%
+    }{}%
+  }%
+}
+\csdef{PaperIndexKind@basicdefinition}{pdef}
+\csdef{PaperIndexKind@mainwitnesstheorem}{pmain}
+\csdef{PaperIndexKind@maintheorem}{pthm}
+\csdef{PaperIndexKind@basictheorem}{pthm}
+\csdef{PaperIndexKind@prooflemma}{plem}
+\csdef{PaperIndexKind@paperproposition}{pprop}
+\csdef{PaperIndexKind@maincorollary}{pcor}
+\csdef{PaperIndexKind@papercorollary}{pcor}
+\csdef{PaperIndexKind@paperexample}{pex}
+\def\PaperIndexedTheorem#1#2[#3]{%
+  % The deferred heading travels with the first line of the statement.
+  \let\PaperOriginalDeferredHead\deferred@thm@head
+  \def\deferred@thm@head##1{%
+    \PaperOriginalDeferredHead{\PaperIndexEntry{#2}{#3}##1}}%
+  \PaperOriginalTheorem{#1}{#2}[#3]%
+  \let\deferred@thm@head\PaperOriginalDeferredHead
+  \ignorespaces
+}
+\AddToHook{begindocument/end}{%
+  \let\PaperOriginalTheorem\@begintheorem
+  \let\@begintheorem\PaperIndexedTheorem
+}
+\newcommand{\l@statement}{\@dottedtocline{1}{0em}{4em}}
+\newcommand{\PaperIndexGroup}[2]{%
+  \par\addvspace{1em}%
+  \noindent\textbf{#2}\par\nobreak
+  \begingroup
+  \@input{\jobname.#1}%
+  \if@filesw
+    \expandafter\newwrite\csname tf@#1\endcsname
+    \immediate\openout\csname tf@#1\endcsname\jobname.#1\relax
+  \fi
+  \endgroup
+}
+\newcommand{\PrintPaperStatementIndex}{%
+  \clearpage
+  \section*{\PaperStatementIndexName}%
+  \begingroup
+  \small
+  \def\@dotsep{4.5}%
+  \PaperIndexGroup{pdef}{\ifPaperJapanese 定義\else Definitions\fi}%
+  \PaperIndexGroup{pmain}{\ifPaperJapanese 主定理\else Main theorems\fi}%
+  \PaperIndexGroup{pthm}{\ifPaperJapanese 定理\else Theorems\fi}%
+  \PaperIndexGroup{plem}{\ifPaperJapanese 補題\else Lemmas\fi}%
+  \PaperIndexGroup{pprop}{\ifPaperJapanese 命題\else Propositions\fi}%
+  \PaperIndexGroup{pcor}{\ifPaperJapanese 系\else Corollaries\fi}%
+  \PaperIndexGroup{pex}{\ifPaperJapanese 例\else Examples\fi}%
+  \endgroup
+}
+\newcommand{\PaperStatementIndexName}{%
+  \ifPaperJapanese 定義・定理等の索引\else Index of statements\fi}
+\makeatother

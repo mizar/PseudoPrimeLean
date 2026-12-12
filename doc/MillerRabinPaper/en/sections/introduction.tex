@@ -1,7 +1,7 @@
 \section{Introduction}
 \label{ux5e8fux8ad6ux3068ux4e00ux822cux5316ux30eaux30fcux30deux30f3ux4e88ux60f3}
 
-The Miller--Rabin (MR) test can prove an input composite by checking
+The strong Miller--Rabin (MR) test can prove an input composite by checking
 congruences at one integer base. We study how far the prime bases must
 be searched to guarantee rejection of an odd composite. To analyze the
 criteria stated at the beginning, we define the least witness, its
@@ -12,19 +12,37 @@ cumulative maximum, and the factorization types of the inputs.
 
 Both \(\log x\) and \(\ln x\) denote the natural logarithm of a positive
 real \(x\). For an integer input \(n>1\), write \(L=\log n=\ln n\).
-The strong passing condition is defined for every odd \(n>1\).
+
+\hypertarget{def:mr-pass}{}
+\begin{basicdefinition}[Passing the MR test, \(\operatorname{Pass}(n,a)\)]
+Let \(n>1\) be odd.
 Write \(n-1=2^sd\) uniquely with integer \(s\ge1\) and positive odd
 \(d\). For an integer base \(a\),
 \[
 \operatorname{Pass}(n,a)
 \iff
 \left(a^d\equiv1\pmod n\right)
-\ \text{or}\ 
+\ \text{or}\
 \left(\exists\,j\in\mathbb N,\ 0\le j<s,\ a^{2^jd}\equiv-1\pmod n\right).
 \]
+\end{basicdefinition}
+
 A failing base is an MR witness. A composite that passes at a specified
 base is a strong pseudoprime to that base. The definition includes
 noncoprime bases, which fail because of a common factor.
+
+\begin{basictheorem}[Passing bases for primes and witnesses for composites]
+Let \(n>1\) be odd. If \(n\) is prime, then \(\operatorname{Pass}(n,a)\) holds for every natural number \(a\) with \(1\le a<n\).
+If \(n\) is composite, then some base \(a\) in the same range fails \(\operatorname{Pass}(n,a)\) and is an MR witness.
+\end{basictheorem}
+
+\begin{proof}
+Write \(n-1=2^s d\). If \(n\) is prime and \(1\le a<n\), Fermat's little theorem gives \(a^{2^s d}\equiv1\pmod n\).
+If \(a^d\equiv1\pmod n\), the base passes. Otherwise, the least \(j\) for which \(a^{2^j d}\equiv1\pmod n\) satisfies \(1\le j\le s\).
+The preceding value \(a^{2^{j-1}d}\) is a square root of 1 modulo \(n\) distinct from 1. The residue field has only the two square roots \(1,-1\), so this value is \(-1\) and the base passes.
+
+If \(n\) is composite, take a proper prime factor \(p<n\) as the base. Every positive power of \(p\) is zero modulo \(p\), so none is congruent to \(1\) or \(-1\) modulo \(n\). Thus \(p\) is an MR witness.
+\end{proof}
 
 \begin{basicdefinition}[Least prime witness]
 For an odd composite \(n\), define
@@ -59,11 +77,15 @@ gives a counterexample to monotonicity of the least witness and shows
 how to pass from pointwise to cumulative bounds.
 \end{basicdefinition}
 
-\begin{basicdefinition}[Prime factor counts and \(p\)-adic valuation]
+\hypertarget{def:mr-p-adic-valuation}{}
+\begin{basicdefinition}[\(p\)-adic valuation]
 For a prime \(p\) and positive integer \(m\), write \(v_p(m)\) for
 the greatest nonnegative integer \(e\) with \(p^e\mid m\), namely
-the exponent of \(p\) in the factorization. For a positive integer
-\(n\), define
+the exponent of \(p\) in the factorization.
+\end{basicdefinition}
+
+\begin{basicdefinition}[Prime factor counts]
+For a positive integer \(n\), define
 \[
 \omega(n)=\#\{p:\ p\text{ is prime},\ p\mid n\},\qquad
 \Omega(n)=\sum_{\substack{p\mid n\\p\text{ prime}}}v_p(n).
@@ -74,6 +96,28 @@ In this paper, an input has \(k\) prime factors when \(\Omega(n)=k\).
 \begin{basicdefinition}[Squarefree integers]
 A positive integer \(n\) is squarefree if \(p^2\nmid n\) for every
 prime \(p\). We write \(\operatorname{Squarefree}(n)\) for this condition.
+\end{basicdefinition}
+
+\hypertarget{def:von-mangoldt}{}
+\begin{basicdefinition}[von Mangoldt function]
+For a positive integer \(m\), set \(\Lambda(m)=\log p\) if \(m\) is a positive power of a prime \(p\), and \(\Lambda(m)=0\) otherwise.
+\end{basicdefinition}
+
+\hypertarget{def:chebyshev-functions}{}
+\begin{basicdefinition}[Chebyshev functions]
+For real \(x\), define \(\psi\) by summing the von Mangoldt function over positive integers \(m\le x\), and \(\theta\) by summing \(\log p\) over primes \(p\le x\).
+\[
+\psi(x)=\sum_{1\le m\le x}\Lambda(m),
+\qquad
+\theta(x)=\sum_{\substack{p\ \mathrm{prime}\\p\le x}}\log p.
+\]
+An empty sum equals zero. In particular, \(\psi(x)=\theta(x)=0\) for \(x\le0\).
+
+For \(x\ge0\), the equivalent least-common-multiple expression is
+\[
+\psi(x)=\log\operatorname{lcm}(1,2,\ldots,\lfloor x\rfloor).
+\]
+The least common multiple of the empty list is 1.
 \end{basicdefinition}
 
 \Needspace{12\baselineskip}
@@ -88,17 +132,58 @@ Symbol & Meaning\\
 \(v_p(m)\) & \(p\)-adic valuation of \(m\)\\
 \(q_{\mathrm{MR}}(n)\) & Least prime base rejecting the odd composite \(n\)\\
 \(Q_{\mathrm{MR}}(N)\) & Cumulative maximum for odd composites up to \(N\)\\
-\(\psi(x),\theta(x)\) & Chebyshev functions defined in Section~\ref{sec:chebyshev}\\
+\(\psi(x),\theta(x)\) & \hyperlink{def:chebyshev-functions}{Chebyshev functions}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \subsection{Main results in analytic context}
-\label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}
+\label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}\label{sec:mr-main-bounds}
 
 We abbreviate the generalized Riemann hypothesis by GRH and take its
 precise assumption from the Dirichlet \(L\)-function zero condition in
 Section~\ref{sec:grh-assumption}.
+
+\begin{basicdefinition}[Witness-bound functions]
+For \(L\ge0\), define
+\[
+\begin{aligned}
+c&=\MRGaussianCoefficient, & a&=\MRGaussianAmplitude, & b&=\MRGaussianScale,\\
+G(L)&=cL^2-aL\exp\!\left(-\left(\frac{L}{b}\right)^2\right),\\
+F(L)&=\max\left\{2,\frac14L^2,G(L)\right\}.
+\end{aligned}
+\]
+\end{basicdefinition}
+
+\begin{mainwitnesstheorem}[Global criterion with a Gaussian correction]\label{thm:J}
+Assume GRH. Let \(n>1\) be odd and put \(L=\log n\).
+\[
+\bigl(\forall\text{ prime }p\le F(L),\ \operatorname{Pass}(n,p)\bigr)
+\quad\Longleftrightarrow\quad n\text{ is prime}.
+\]
+\end{mainwitnesstheorem}
+
+The Lean declaration is \lean|prime_millerRabin_027007_gaussian_criterion|.
+
+\begin{mainwitnesstheorem}[Global criterion with a quadratic cutoff]\label{thm:I}
+Assume GRH. Let \(n>1\) be odd and put \(L=\log n\).
+\begin{equation}\label{eq:quadratic-mr-criterion}
+\bigl(\forall\text{ prime }p\le \max\{2,\MRQuadraticCoefficient{} L^2\},\ \operatorname{Pass}(n,p)\bigr)
+\quad\Longleftrightarrow\quad n\text{ is prime}.
+\end{equation}
+\end{mainwitnesstheorem}
+
+The Lean declaration is \lean|prime_millerRabin_027006127589021_criterion|.
+
+\begin{mainwitnesstheorem}[Finite-range quarter-square criterion]\label{thm:mr-quarter-criterion}
+Assume GRH. Let \(n>1\) be odd and put \(L=\log n\). Assume \(L\le\MRQuarterLimit{}\).
+\[
+\bigl(\forall\text{ prime }p\le \max\{2,L^2/4\},\ \operatorname{Pass}(n,p)\bigr)
+\quad\Longleftrightarrow\quad n\text{ is prime}.
+\]
+\end{mainwitnesstheorem}
+
+The Lean declaration is \lean|prime_millerRabin_025_L67909025_criterion|.
 
 Miller and Bach studied deterministic primality tests and small
 witnesses under GRH. The bound of Lamzouri, Li, and Soundararajan
@@ -108,17 +193,12 @@ Section~\ref{sec:mr-prior-work} compares constants with the conditions
 on the modulus and the base made explicit.
 
 We first put the image of the passing bases in a proper subgroup modulo
-a small divisor. This gives the quarter-square witness bound outside
-the exceptional class. If the witness bound modulo \(m\) is
+a small divisor. This gives the quarter-square witness bound whenever the local-modulus argument applies. If the witness bound modulo \(m\) is
 \(C(\log m)^2\), then \(\log m\le\beta L\) gives the coefficient
-\(C\beta^2\) for the original input. For uniform Korselt triples (Section~\ref{sec:ukt-details}),
-projection onto a single prime factor is surjective. We use the
-three pair characters, rational certifications on individual
-intervals, and analytic estimates for the high range to obtain the
-global bounds.\cite{R1,R2,R4}
+\(C\beta^2\) for the original input. For the remaining case, we use rational certifications on individual
+intervals and analytic estimates for the high range to obtain the global bound.\cite{R1,R2,R4}
 
-Section~\ref{sec:mr-main-bounds} gives the main theorem, the primality
-equivalences, and the cumulative bound. Section~\ref{sec:formalization}
+Section~\ref{ux4e3bux7d50ux679c} connects the witness bounds to the three primality criteria and to the cumulative bound in Corollary~\ref{thm:mr-cumulative}. Section~\ref{sec:formalization}
 identifies the declarations in fixed source versions for the analytic
 inputs, finite certificates, and passage from witnesses to primality.
 Section~\ref{sec:sequence-comparison} gives the least strong pseudoprime

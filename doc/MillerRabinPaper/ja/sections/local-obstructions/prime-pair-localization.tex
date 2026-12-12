@@ -9,13 +9,15 @@ Miller--Rabin の通過が強制する位数条件から、約数法における
 
 \hypertarget{proof:mr-pass-unit}{}通過条件を満たす \(x=a\bmod n\) は単元である。\lean|strongMillerRabinPass_pow| は、\(x^d=1\) なら両辺を \(2^s\) 乗し、\(x^{2^jd}=-1\) なら両辺を偶数 \(2^{s-j}\) 乗して、いずれも \(x^{n-1}=1\) を得る。\(n>1\) なので \(n-2+1=n-1\) である。従って \(x^{n-2}\) が \(x\) の逆元となり、\lean|strongMillerRabinPass_isUnit| は Mathlib の \lean|isUnit_iff_exists| を適用できる。この二つの結論を、局所位数の同期と\hyperlink{proof:local-fermat-reduction}{約数法の冪核への移行}に使う。
 
-\textbf{補題（局所位数の同期）.} \(a\) が \(n\) の強 Miller--Rabin テストを通過するとき、すべての素数 \(p\mid n\) に対して \(\operatorname{ord}_p(a)\) の奇数部分は \(d\) を割り、その2進付値
+\begin{prooflemma}[局所位数の同期]
+\(a\) が \(n\) の強 Miller--Rabin テストを通過するとき、すべての素数 \(p\mid n\) に対して \(\operatorname{ord}_p(a)\) の奇数部分は \(d\) を割り、その2進付値
 
 \[
 \nu_p(a)=v_2\bigl(\operatorname{ord}_p(a)\bigr)
 \]
 
 は \(p\) によらず一定である。
+\end{prooflemma}
 
 \begin{proof}[証明]
 
@@ -37,11 +39,13 @@ F_m(n)=\{u\in(\mathbb Z/m\mathbb Z)^\times:u^{n-1}=1\}
 
 次の局所化は、同じ素数を二回選ぶ場合も含む。\cite{R3}
 
-\textbf{命題（素数対上界）.} GRH を仮定し、\(n>1\) を奇数とする。奇素数 \(p,q\) が \(pq\mid n\) を満たすならば
+\begin{paperproposition}[素数対上界]
+GRH を仮定し、\(n>1\) を奇数とする。奇素数 \(p,q\) が \(pq\mid n\) を満たすならば
 
 \[
 q_{\mathrm{MR}}(n)\le\log^2(pq).
 \]
+\end{paperproposition}
 
 \begin{proof}[証明]
 
@@ -53,7 +57,7 @@ q_{\mathrm{MR}}(n)\le\log^2(pq).
 =p\frac{p-1}{\gcd(p-1,n-1)}\ge p
 \]
 となる。Lean の \lean|card_unitPowerImage_prime_pow_of_not_dvd| はこの計算を奇素数冪一般で行い、\lean|prime_le_local_square_powerKernel_index| が \(p^2\) の場合を適用する。\hyperlink{proof:local-fermat-reduction}{約数法への移行}で通過底の像をこの核へ送る。真部分群性は\hyperlink{proof:prime-pair-witness-dispatch}{素数対の証人の構成}に、指数の下界は\hyperlink{proof:quarter-finite-index-structure}{小指数の場合の局所法の選択}に使う。\par
-\hypertarget{proof:local-fermat-reduction}{}\lean|strongMR_local_divisorKernel| は任意の非零の約数 \(m\mid n\) を扱う。強テストを通過した底 \(a\) は、\(n-1=2^sd\) の分解により \(a^{n-1}=1\) を満たす。\hyperlink{proof:mr-pass-unit}{通過条件から得た単元性と冪の等式}を、Mathlib の \lean|ZMod.castHom| で法 \(m\) に移す。準同型が単元性と冪を保つので、像には単元代表 \(u\) があり、\lean|Units.ext| で \(u^{n-1}=1\) を単元群の等式として得る。この補題を法 \(p^2\) の枝と、第~\ref{proof:nonkorselt-local-kernel}節の素数法の枝で使う。
+\hypertarget{proof:local-fermat-reduction}{}\lean|strongMR_local_divisorKernel| は任意の非零の約数 \(m\mid n\) を扱う。MRテストを通過した底 \(a\) は、\(n-1=2^sd\) の分解により \(a^{n-1}=1\) を満たす。\hyperlink{proof:mr-pass-unit}{通過条件から得た単元性と冪の等式}を、Mathlib の \lean|ZMod.castHom| で法 \(m\) に移す。準同型が単元性と冪を保つので、像には単元代表 \(u\) があり、\lean|Units.ext| で \(u^{n-1}=1\) を単元群の等式として得る。この補題を法 \(p^2\) の枝と、第~\ref{proof:nonkorselt-local-kernel}節の素数法の枝で使う。
 
 \(p\ne q\) とする。\(p-1\nmid n-1\) なら、巡回群 \((\mathbb Z/p\mathbb Z)^\times\) 上の冪写像 \(u\mapsto u^{n-1}\) の核、すなわち1へ写る元の集合 \(F_p(n)\) が真部分群となる。\(q-1\nmid n-1\) の場合も同様である。両方の整除条件が成立し、\(v_2(p-1)<v_2(q-1)\) なら、位数の同期から、通過底の法 \(q\) における位数の2進付値は \(v_2(q-1)\) より小さい。このような元はすべて法 \(q\) の平方剰余であるから、通過底の像は指数2の平方部分群に入る。逆の大小関係も同じである。
 

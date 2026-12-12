@@ -1,32 +1,30 @@
 \section{結論}\label{ux7d50ux8ad6}
 
-MR の通過が課す素因子間の同期条件を、GRH の下での重み付き明示公式と結び付けた。非例外型では小さい法での局所条件から棄却底を取り出せる。一様 Korselt 三素数積では三対指標から算術下界を得て、核ごとの解析上界と矛盾することを示した。これにより、検査範囲の全素数底を通過した奇数を素数と判定できる。
+GRHの下で、奇合成数 \(n\) の最小素数底証人に、Gaussian補正付き上界
+\(F(\log n)\) と係数 \(d=\MRQuadraticCoefficient{}\) の二次上界 \(B_d(\log n)\) を得た。
+両者の小さい方までの素数底を調べれば、入力を因数分解せずに素数かどうかを判定できる
+（主定理~\ref{thm:I}・\ref{thm:J}）。
+四分の一上界 \(B_{1/4}(\log n)\) は、\(\log n\le\MRQuarterLimit{}\) の全奇合成数と、
+一様Korselt三素数積以外の全域に適用できる（\hyperref[thm:mr-main-witness]{証人上界の定理}）。
+非減少な点ごとの上界は累積最大値 \(Q_{\mathrm{MR}}(N)\) にも適用できる
+（系~\ref{thm:mr-cumulative}）。
 
-GRH の下で、奇合成数 \(n\) の最小素数底証人に対する全域上界として、
-Gaussian 補正付きの \(F(\log n)\) と二次上界 \(B_d(\log n)\) を得た。
-これらは任意の奇数 \(n>1\) を対象とする決定的素数判定の検査上限を与える
-（系~\ref{thm:I}・\ref{thm:J}）。四分の一上界 \(B_{1/4}(\log n)\) は、
-\(\log n\le\MRQuarterLimit{}\) の全奇合成数と、非例外型の全域に適用できる
-（\hyperref[thm:mr-main-witness]{主定理}）。
-非減少な点ごとの上界は、累積最大値 \(Q_{\mathrm{MR}}(N)\) にも適用できる
-（系~\ref{thm:mr-cumulative}、証明は第~\ref{proof:cumulative-bound}節）。
+この判定を支えるのは、検査範囲のすべての素数底を通過したと仮定したときに、
+素因子間に生じる条件である。非例外型では、小さい法における局所条件から棄却底を得る。
+一様Korselt三素数積では、三対指標から重み付き素数冪和の算術下界を得る。
+GRHの下で明示公式から導く解析上界がこの下界を下回れば、すべての素数底を通過するという
+仮定と矛盾する。
 
-K186の Abel 残差を改善すると、有限区間の比較差は \(49/50\) だけ増える。
-曲率上界は同じなので、既存の区間証明書で改善後の正値性も示せる
-（\hyperref[sec:k186-sharp-abel]{第~\ref*{sec:k186-sharp-abel}節の Abel 残差の改善}）。
+主要な判定命題に対応するLean宣言は第~\ref{sec:formalization}節に示す。
+係数 \(0.27\) は \(L\le\MRLowLimit{}\) ではGRHから従う。
+\(L\le\MRConditionalFiniteLimit{}\) までの公開定理には片側Chebyshev評価も必要である
+（第~\ref{sec:mr-spline-global}節）。付録では、素因子数に応じた追加上界と、
+有限底集合を通過するCarmichael数の構造的なサイズ上界も示した
+（付録~\ref{app:additional-coefficients}・\ref{sec:agp-finite-bases}）。
 
-比較課題の全域二次係数 \(d=\MRQuadraticCoefficient{}\) は、ライブラリの改良スプライン評価と小入力の四分の一上界を接続して得る。
-係数 \(0.27\) の判定は \(L\le245354\) では GRH から従う。\(L\le300000\) までの公開定理には片側 Chebyshev 評価も必要である（第~\ref{sec:mr-spline-global}節）。
-現在の K186 の評価では、前向き和の主項の下界と対指標側の主項の上界を
-比較すると、係数 \(0.27\) に対応する切断値で差の線形係数が負になる
-（第~\ref{sec:gaussian-coefficient-barrier}節）。
-素数側の符号を各点で最悪化し、零点和を指標別に絶対評価する固定核の比較では、
-核を変えても均衡した導手配分で同じ制約が残る
+四分の一上界を全域に延長するには、\(\log n>\MRQuarterLimit{}\) の一様Korselt三素数積に
+対して同じ上限以下の棄却素数底を得る必要がある。均衡した導手配分では、各指標の零点和を
+個別に絶対評価する固定核の比較に制約がある
 （第~\ref{sec:fixed-kernel-coefficient-barrier}節）。
-四分の一上界を全域に延長するには、\(\log n>\MRQuarterLimit{}\) の一様 Korselt
-三素数積について同じ上限以下の棄却素数底を得ることが残る。
-素因子数に応じた係数と、有限区間での追加評価は
-付録~\ref{app:additional-coefficients}に示す。
-有限底集合については、共通通過数の最小値と累積最大値の関係を整理し、
-AGP 型の存在結果を構造的なサイズ上界と有限候補の積の証明書につないだ
-（付録~\ref{sec:agp-finite-bases}、付録~\ref{app:agp-product-certificate}）。
+有限区間を \(L=\MRConditionalFiniteLimit{}\) まで検証するには、片側Chebyshev評価の
+認証入力から最終宣言までを通して再検査する作業が残る。

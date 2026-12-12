@@ -1,18 +1,18 @@
 \subsection{Proof dependencies for the coefficients \texorpdfstring{\(4/25\) and \(1/5\)}{4/25 and 1/5}}\label{ux672cux7a3fux306e-42515-ux3068ux306eux8a3cux660eux4f9dux5b58ux95a2ux4fc2}
 
-Theorems D and E on finite intervals use local subgroup constructions and explicit formulas for primitive even characters. The analytic inputs connect to the interval bounds as follows.
+Theorems~\ref{thm:D} and~\ref{thm:E} on finite intervals use local subgroup constructions and explicit formulas for primitive even characters. The analytic inputs connect to the interval bounds as follows.
 
 \begin{center}
 \begin{tabular}{@{}p{0.38\linewidth}p{0.55\linewidth}@{}}
 \toprule
-Analytic or arithmetic input & Role in Theorems D and E\\
+Analytic or arithmetic input & Role in Theorems~\ref{thm:D} and~\ref{thm:E}\\
 \midrule
 Reciprocal and logarithmic weighted sums for a primitive even character \cite{L10,L11}
   & Pass to the limit in the finite-contour estimates to remove the left integral, leaving the conductor term and errors in the comparison of the two sums.\\
 Transfer to the conductor \cite{L6,R15}
   & Prove positivity of the comparison gap at the conductor and transfer the prime witness back to the original modulus.\\
 Proper local subgroup and general radius theorem \cite{R7}
-  & Theorem D supplies a radius chosen on the interval, and Theorem E supplies three finite anchors.\\
+  & Theorem~\ref{thm:D} supplies a radius chosen on the interval, and Theorem~\ref{thm:E} supplies three finite anchors.\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -115,8 +115,8 @@ The theorem \lean|Analysis.log_pi_ge_2096_div_1831| uses the \hyperlink{proof:ra
 \]
 This contradicts the \hyperlink{proof:endpoint-gap-affine}{positive gap from the local radius}. Thus a prime at most \(y^2\) has character value different from 1.
 
-This proof uses the verified even-character inequalities directly. In particular, its application to Theorems D and E is independent of the small-index conclusion of Theorem 1.3 and the original uniform-in-modulus bound on the residual integral in Lemma 6.1. In the \hyperlink{proof:even-gap-conductor-transfer}{transfer to the primitive character}, positivity is checked at the conductor and the resulting prime returns to the original modulus. The sum replacement does not discard the correction in \eqref{eq:lls-primitive-correction}. \cite{R15}
+This proof uses the verified even-character inequalities directly. In particular, its application to Theorems~\ref{thm:D} and~\ref{thm:E} is independent of the small-index conclusion of Theorem 1.3 and the original uniform-in-modulus bound on the residual integral in Lemma 6.1. In the \hyperlink{proof:even-gap-conductor-transfer}{transfer to the primitive character}, positivity is checked at the conductor and the resulting prime returns to the original modulus. The sum replacement does not discard the correction in \eqref{eq:lls-primitive-correction}. \cite{R15}
 
-The \(1/5\) estimate of Theorem E follows by applying the general local shift theorem at the three certified anchors. The theorem \lean|exists_prime_reject_of_local_envelope| in \texttt{LocalEvenEnvelope.lean} also selects an anchor attaining the finite minimum and uses the same route. \cite{R6,L12} For the \(4/25\) estimate in Theorem D, reuse the arithmetic construction of the local subgroup and apply the general theorem with \(b=2L/5\) and \(d=L/10\) chosen continuously. Check the shift conditions of Section~\ref{proof:main-5} for the new radius and the witness transfer in Section~\ref{proof:main-6}.
+The \(1/5\) estimate of Theorem~\ref{thm:E} follows by applying the general local shift theorem at the three certified anchors. The theorem \lean|exists_prime_reject_of_local_envelope| in \texttt{LocalEvenEnvelope.lean} also selects an anchor attaining the finite minimum and uses the same route. \cite{R6,L12} For the \(4/25\) estimate in Theorem~\ref{thm:D}, reuse the arithmetic construction of the local subgroup and apply the general theorem with \(b=2L/5\) and \(d=L/10\) chosen continuously. Check the shift conditions of Section~\ref{proof:main-5} for the new radius and the witness transfer in Section~\ref{proof:main-6}.
 
-The checking here compares theorem statements and proofs at the fixed Lean version. The revision has not completed a rebuild of all transitive dependencies or an axiom audit. Appendix~\ref{app:additional-formalization} reports the status of the Lean declarations for Theorem D, including the new endpoint certificate and connecting lemmas.
+The checking here compares theorem statements and proofs at the fixed Lean version. The revision has not completed a rebuild of all transitive dependencies or an axiom audit. Appendix~\ref{app:additional-formalization} reports the status of the Lean declarations for Theorem~\ref{thm:D}, including the new endpoint certificate and connecting lemmas.

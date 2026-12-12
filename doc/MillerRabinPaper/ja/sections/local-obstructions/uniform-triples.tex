@@ -10,13 +10,15 @@ n\equiv1+2^t\pmod{2^{t+1}}
 
 なので \(v_2(n-1)=t\) である。\hyperlink{proof:uniform-triple-predecessor-valuation}{積の展開による証明}は後述する。\(n-1=2^t d\) と書くと、Korselt 条件により各 \(u_i\) は \(d\) を割る。
 
-\textbf{命題（一様型の合格条件）.} \(\gcd(a,n)=1\) とする。このとき
+\begin{paperproposition}[一様型の合格条件]
+\(\gcd(a,n)=1\) とする。このとき
 
 \[
 \operatorname{Pass}(n,a)
 \quad\Longleftrightarrow\quad
 \nu_{p_1}(a)=\nu_{p_2}(a)=\nu_{p_3}(a).
 \]
+\end{paperproposition}
 
 \begin{proof}[証明]
 
@@ -35,7 +37,7 @@ n\equiv1+2^t\pmod{2^{t+1}}
 を得る。括弧内は奇数三つの和に偶数項を加えたものなので奇数である。\lean|NumberTheory.TwoAdic.val_pow_mul_odd| により \(v_2(n-1)=t\) となる。これに Korselt 条件を合わせると、\(2^t u_i\mid2^td\) から \(u_i\mid d\) が従う。以上を第~\ref{proof:main-14}節の通過条件で、反復平方の指数が許容範囲に入ることの確認に使う。
 
 \paragraph{局所合同式から積の法へ}\hypertarget{proof:mr-factor-signature-crt}{}
-\lean|strongMR_factors_iff_fermat_signature| は、相互に素な奇素数リストの積に対して、各素数法の Fermat 合同式と位数の2進付値の一致が強テストの通過と同値であることを示す。共通付値を \(t\) とすると、\(t=0\) では各法で \(a^d=1\)、\(t>0\) では\hyperlink{proof:local-signature-iff}{付値と符号の同値}から各法で \(a^{2^{t-1}d}=-1\) となる。
+\lean|strongMR_factors_iff_fermat_signature| は、相互に素な奇素数リストの積に対して、各素数法の Fermat 合同式と位数の2進付値の一致がMRテストの通過と同値であることを示す。共通付値を \(t\) とすると、\(t=0\) では各法で \(a^d=1\)、\(t>0\) では\hyperlink{proof:local-signature-iff}{付値と符号の同値}から各法で \(a^{2^{t-1}d}=-1\) となる。
 
 \lean|pow_mod_list_prod_eq_one_iff| と \lean|pow_mod_list_prod_eq_neg_one_iff| は、これらの等式を素因子リストの積の法へ戻す。先頭 \(p\) と残りの積 \(m\) の互いに素性は Mathlib の \lean|Nat.coprime_list_prod_right_iff| から従う。二因子の場合は環同型 \lean|ZMod.chineseRemainder| が冪と符号を保ち、その単射性で法 \(pm\) の等式を得る。これをリスト上の帰納法で繰り返すと、上の一様 Korselt 三素数積で必要な法 \(n\) の通過条件になる。
 
@@ -87,7 +89,8 @@ n\equiv1+2^t\pmod{2^{t+1}}
 
 共通付値 \(t=1\) の場合には、同符号条件は MR 合格と同値である。\(\chi_i(a)=1\) なら \(\nu_{p_i}(a)=0\)、\(\chi_i(a)=-1\) なら \(\nu_{p_i}(a)=1\) であり、符号の一致が位数の同期を完全に指定するためである。\(t\ge2\) では、符号 \(+1\) が複数の付値 \(0,\ldots,t-1\) をまとめるので、同符号条件は十分ではない。
 
-\textbf{例.} \(29341=13\cdot37\cdot61\) は一様 Korselt 三素数積で、共通付値は2である。底3の局所位数は順に \(3,18,10\) であり、三つの Legendre 記号はすべて \(1\) だが、位数の2進付値は \(0,1,1\) と一致しない。実際、\(29340=4\cdot7335\) で
+\begin{paperexample}[29341を底3で棄却する局所位数]
+\(29341=13\cdot37\cdot61\) は一様 Korselt 三素数積で、共通付値は2である。底3の局所位数は順に \(3,18,10\) であり、三つの Legendre 記号はすべて \(1\) だが、位数の2進付値は \(0,1,1\) と一致しない。実際、\(29340=4\cdot7335\) で
 
 \[
 3^{7335}\equiv22569\pmod{29341},\qquad
@@ -95,6 +98,7 @@ n\equiv1+2^t\pmod{2^{t+1}}
 \]
 
 なので底3は不合格となる。一方、\(2^{14670}\equiv-1\pmod{29341}\) で底2は合格するから、\(q_{\mathrm{MR}}(29341)=3\) である。この例は A382791 の第2項に当たり、二次指標の条件と強 MR 条件を区別する具体例となる。\cite{O5}
+\end{paperexample}
 
 \paragraph{冪写像で数える符号部分群の指数}\hypertarget{proof:uniform-sign-index-four}{}
 \lean|signSubgroup_index_three_primes_eq_four| は、共通指数 \(E\) が三つの局所半指数の奇数倍であるときに適用できる。\hyperlink{proof:pair-half-power-arithmetic}{局所の冪写像の像}はそれぞれ2元である。各局所法で \(-1\) の原像を \lean|exists_neg_one_root_of_local_half_odd| で取り、\lean|NumberTheory.exists_unit_pow_eq_neg_one_coprime_mul| で二つの原像を中国剰余定理により法 \(pq\) の原像にまとめる。

@@ -77,17 +77,19 @@ and the \hyperlink{proof:gaussian-k137-later-contradiction}{theorems on the two 
 On \(2657/4<L\le9055/4\),
 \lean|uniform_gaussian_witness_of_cutoff| tests successive right
 endpoints and obtains a witness below \(X_i=(s_iL/2)^2\)
-by the \hyperlink{proof:gaussian-k197-later}{individual comparisons}.
-For instance on \(2657/4<L\le2659/4\), the
-\hyperlink{proof:gaussian-k197-first}{first K197 comparison}
-\lean|gaussian_k197_first_witness| uses
-\(s_i=500186760939/500000000000\).
-After the \hyperlink{proof:gaussian-k197-last}{last K197 interval},
+by the \hyperlink{proof:gaussian-k197-later}{individual comparisons}. After the \hyperlink{proof:gaussian-k197-last}{last K197 interval},
 for \(9055/4<L\le8000\) apply the
 \hyperlink{proof:gaussian-k131-bridge}{K131 witness theorem}
 and transfer its cutoff by \lean|gaussian_bridge_bound|.
 Pass the resulting witnesses to the
 \hyperlink{proof:gaussian-through-middle}{low and middle join}.
+
+\begin{paperexample}[Coefficient on the first K197 interval]
+On \(2657/4<L\le2659/4\), the
+\hyperlink{proof:gaussian-k197-first}{first K197 comparison}
+\lean|gaussian_k197_first_witness| uses
+\(s_i=500186760939/500000000000\).
+\end{paperexample}
 
 \hypertarget{proof:gaussian-prefix-cutoff-cert}{}
 The comparison for each \(s_i\) is \lean|gaussian_compressed_cutoff|.

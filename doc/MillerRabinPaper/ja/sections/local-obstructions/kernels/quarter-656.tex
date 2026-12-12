@@ -6,7 +6,7 @@ Lean では \lean|quarterKernel656| として定義する。
 主核の正規化と非負の重みは第~\ref{proof:rational-pole-common}節の共通式による。 主指標側の係数は\hyperlink{proof:rational-pole-mass}{打切り積分と全積分の差}から得る。
 
 \paragraph{644から656}\hypertarget{proof:quarter-656}{}
-\lean|uniform_witness_656| は、\(r=325\) を境に \([322,325]\) と \([325,328]\) に分け、いずれにも\hyperlink{proof:kernel656-broad-comparison}{二区間の最終比較} \lean|quarter_broad_impossible_656| を適用する。入力は三指標の原始性・非主性・二次性・偶性、導手の対数和、三指標の実部の和の範囲、および \(r^2\) 以下の素数での値1である。これらの区間定理を順に使うことで、\hyperref[thm:F]{定理F}の一様型の証明が、\hyperref[proof:bridge663]{対数656から663までの最終区間}につながる。
+\lean|uniform_witness_656| は、\(r=325\) を境に \([322,325]\) と \([325,328]\) に分け、いずれにも\hyperlink{proof:kernel656-broad-comparison}{二区間の最終比較} \lean|quarter_broad_impossible_656| を適用する。入力は三指標の原始性・非主性・二次性・偶性、導手の対数和、三指標の実部の和の範囲、および \(r^2\) 以下の素数での値1である。これらの区間定理を順に使うことで、\hyperref[thm:F]{定理~\ref{thm:F}}の一様型の証明が、\hyperref[proof:bridge663]{対数656から663までの最終区間}につながる。
 
 \paragraph{三指標の比較式の組み立て}\hypertarget{proof:kernel656-broad-inputs}{}
 \(f(m)\) を法1の指標に対する加重和の被加算項とする。\lean|quarter_summand_656| により、核の支持上で \(f(m)=\Lambda(m)W_X(m)\) であり、支持の外では \(f(m)=0\) である。\(P_X=\sum_{m\le X}f(m)\)、\(P_\infty=\sum_{m\ge1}f(m)\) とする。三指標の実部の和を \(\tau(m)\) と書くと、加重和 \(\sum_m\tau(m)f(m)\) は
@@ -31,7 +31,11 @@ Lean では \lean|quarterKernel656| として定義する。
 \[
  e^z\le U(z),\qquad U(z)=\sum_{i=0}^{15}\frac{z^i}{i!}+2\frac{z^{16}}{16!}
 \]
-を与える。\(e_0 U(z)\le1\) を有理数で確認すると \(e_0\le e^{-z}\) となる。\lean|quarter_power_row_lower_656| は \(\Lambda(p^k)=\log p\) と \([0,5]\) での \(v^5 e^{-v}\) の単調性を使い、四倍した一項を \(4(\ell/s)z^5e_0/120\) で下から抑える。\lean|PowerRow656.sound| はこの下界を整数の点数 \(c\) に換算して \(c/10^9\) を保証する。 例えば半径 \(325\) の行 \(m=337^2\) では、\(\ell=5.820082928\)、\(h=5.820082933\)、\(L_0=5.783825180\)、\(s=337\) を使う。\(z=2.807732943\)、\(e_0=0.060341633\) は上の有理不等式を満たし、\(4(\ell/s)z^5e_0/120\ge6061415/10^9\) となる。この行は\hyperlink{proof:bridge663-power-transfer}{対数656から663までの回収量}にも使う。
+を与える。\(e_0 U(z)\le1\) を有理数で確認すると \(e_0\le e^{-z}\) となる。\lean|quarter_power_row_lower_656| は \(\Lambda(p^k)=\log p\) と \([0,5]\) での \(v^5 e^{-v}\) の単調性を使い、四倍した一項を \(4(\ell/s)z^5e_0/120\) で下から抑える。\lean|PowerRow656.sound| はこの下界を整数の点数 \(c\) に換算して \(c/10^9\) を保証する。
+
+\begin{paperexample}[半径325における完全平方の証明書]
+半径 \(325\) の行 \(m=337^2\) では、\(\ell=5.820082928\)、\(h=5.820082933\)、\(L_0=5.783825180\)、\(s=337\) を使う。\(z=2.807732943\)、\(e_0=0.060341633\) は上の有理不等式を満たし、\(4(\ell/s)z^5e_0/120\ge6061415/10^9\) となる。この行は\hyperlink{proof:bridge663-power-transfer}{対数656から663までの回収量}にも使う。
+\end{paperexample}
 
 \lean|power_rows_sum| では、行の添字 \(p^k\) が\hyperlink{proof:kernel656-power-credit}{選んだ有限集合}に属し、添字の像と行集合の濃度が等しいことを確かめる。後者に \lean|Finset.injOn_of_card_image_eq| を適用して、同じ項の重複加算を排除する。残りの項は非負なので、検査した行の整数和だけで全寄与の下界が得られる。
 

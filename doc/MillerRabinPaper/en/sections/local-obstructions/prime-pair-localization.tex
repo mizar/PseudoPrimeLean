@@ -23,7 +23,7 @@ The lemma \lean|strongMillerRabinPass_isUnit| applies Mathlib's
 \lean|isUnit_iff_exists|. We use the two conclusions to synchronize
 orders and \hyperlink{proof:local-fermat-reduction}{pass to power kernels modulo divisors}.
 
-\textbf{Lemma (Synchronization of local orders).}
+\begin{prooflemma}[Synchronization of local orders]
 If \(a\) passes the strong Miller--Rabin test for \(n\), then for
 every prime \(p\mid n\), the odd part of \(\operatorname{ord}_p(a)\)
 divides \(d\), and
@@ -31,6 +31,7 @@ divides \(d\), and
 \nu_p(a)=v_2\bigl(\operatorname{ord}_p(a)\bigr)
 \]
 is independent of \(p\).
+\end{prooflemma}
 
 \begin{proof}
 If \(a^d\equiv1\pmod n\), all local orders divide the odd integer
@@ -73,12 +74,13 @@ triples in Section~\ref{proof:main-14}.
 
 The two primes selected for this reduction may coincide.\cite{R3}
 
-\textbf{Proposition (Prime-pair bound).}
+\begin{paperproposition}[Prime-pair bound]
 Assume GRH and let \(n>1\) be odd. If odd primes \(p,q\) satisfy
 \(pq\mid n\), then
 \[
 q_{\mathrm{MR}}(n)\le\log^2(pq).
 \]
+\end{paperproposition}
 
 \begin{proof}
 If \(p=3\) or \(q=3\), base three rejects \(n\) and
@@ -315,6 +317,9 @@ combines these conclusions.\cite{R5}
 
 Thus the coefficient \(1/4\) applies to \(p^2,pq,p^3,p^2q\) for
 \(L\ge8\). This conclusion does not use the single-factor versus
-complementary-pair choice for squarefree triples. For example,
-if \(n=p^3\), the squared-factor modulus is \(p^2=n^{2/3}\), which
+complementary-pair choice for squarefree triples.
+
+\begin{paperexample}[Squared-factor modulus for a prime cube]
+If \(n=p^3\), the squared-factor modulus is \(p^2=n^{2/3}\), which
 exceeds \(\sqrt n\).
+\end{paperexample}

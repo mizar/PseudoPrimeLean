@@ -1,51 +1,40 @@
 \section{Conclusion}\label{ux7d50ux8ad6}
 
-The passage from Miller--Rabin to primality combines synchronization of
-the prime-factor conditions with weighted explicit formulas under GRH.
-For nonexceptional inputs, local conditions modulo a small divisor
-give a rejecting base. For uniform Korselt triples, the three pair
-characters yield an arithmetic lower bound that conflicts with the
-analytic upper bound from the chosen kernel. This proves that an odd
-input passing every prime base within the test limit is prime.
-
-Under GRH, the Gaussian-corrected bound \(F(\log n)\) and the quadratic
-bound \(B_d(\log n)\) bound the least prime witness of every odd composite
-\(n\). They give deterministic primality cutoffs for every odd \(n>1\)
-(Corollaries~\ref{thm:I} and \ref{thm:J}). The quarter-square bound
-\(B_{1/4}(\log n)\) applies to all odd composites with
-\(\log n\le\MRQuarterLimit\) and to nonexceptional inputs over the whole
-range (the \hyperref[thm:mr-main-witness]{main theorem}). The nondecreasing
+Under GRH, the least prime witness of every odd composite \(n\) is
+bounded by both the Gaussian-corrected bound \(F(\log n)\) and the
+quadratic bound \(B_d(\log n)\) with \(d=\MRQuadraticCoefficient\).
+Testing prime bases up to the smaller bound gives a deterministic
+primality test without factoring the input (Main Theorems~\ref{thm:I}
+and~\ref{thm:J}). The quarter-square bound \(B_{1/4}(\log n)\) applies
+to every odd composite with \(\log n\le\MRQuarterLimit\) and to all
+odd composites outside the uniform Korselt triple case
+(the \hyperref[thm:mr-main-witness]{witness bound theorem}). The nondecreasing
 pointwise bounds also apply to the cumulative maximum \(Q_{\mathrm{MR}}(N)\)
-(Corollary~\ref{thm:mr-cumulative} and Section~\ref{proof:cumulative-bound}).
+(Corollary~\ref{thm:mr-cumulative}).
 
-The improved Abel remainder for K186 raises the finite-interval
-comparison margin by \(49/50\). Its curvature bound is unchanged, so the
-existing interval certificates also prove positivity of the improved
-margin (Section~\ref{sec:k186-sharp-abel}).
+The proof starts with the conditions that passing every prime base up
+to the cutoff imposes on the prime factors of the input. Outside the
+uniform Korselt triple case, local conditions modulo a small divisor
+give a rejecting base. For a uniform Korselt triple, the three pair
+characters give an arithmetic lower bound on a weighted sum over prime
+powers. Under GRH, the explicit formula gives an analytic upper bound
+on the same sum. When the upper bound is smaller than the lower bound,
+some prime base up to the cutoff must reject.
 
-The Comparator's global quadratic coefficient
-\(d=\MRQuadraticCoefficient\) follows by joining the library's refined
-spline estimate to the quarter-square bound for small inputs. The
-criterion with coefficient \(0.27\) follows from GRH through \(L=\MRLowLimit\).
-The public theorem through \(L=\MRConditionalFiniteLimit\) also requires
-a one-sided Chebyshev estimate (Section~\ref{sec:mr-spline-global}).
-In the current K186 comparison, the
-difference between the lower bound for the leading forward-sum term and
-the upper bound from the pair characters has a negative linear
-coefficient at the cutoff corresponding to \(0.27\)
-(Section~\ref{sec:gaussian-coefficient-barrier}). For a fixed-kernel
-comparison using the worst pointwise signs on the prime side and
-separate absolute bounds on each character's zero sum, the same
-obstruction persists for balanced conductors when the kernel is varied
-(Section~\ref{sec:fixed-kernel-coefficient-barrier}).
+Section~\ref{sec:formalization} lists the Lean declarations for the main
+criteria. The coefficient \(0.27\) follows from GRH through
+\(L=\MRLowLimit\). The public theorem through
+\(L=\MRConditionalFiniteLimit\) also assumes a one-sided Chebyshev
+estimate (Section~\ref{sec:mr-spline-global}). The appendices give
+additional bounds by number of prime factors and a structural size
+bound for Carmichael numbers passing a finite set of bases
+(Appendices~\ref{app:additional-coefficients} and~\ref{sec:agp-finite-bases}).
 
-An all-range quarter-square estimate still requires a rejecting prime
-base up to the same cutoff for every uniform Korselt triple with
-\(\log n>\MRQuarterLimit\). Appendix~\ref{app:additional-coefficients}
-gives coefficients depending on the number of prime factors and
-additional finite-range estimates. For fixed finite sets of bases, we
-relate the smallest common strong pseudoprime to the cumulative maximum
-and connect AGP-type existence results to a structural size bound and
-product certificates for finite candidate sets
-(Appendix~\ref{sec:agp-finite-bases} and
-Appendix~\ref{app:agp-product-certificate}).
+To extend the quarter-square bound to all odd composites, it remains
+to find a rejecting prime base within that cutoff for uniform Korselt
+triples with \(\log n>\MRQuarterLimit\). For balanced conductors,
+separate absolute bounds on character zero sums limit the fixed-kernel
+comparison (Section~\ref{sec:fixed-kernel-coefficient-barrier}).
+Verification of the finite range through \(L=\MRConditionalFiniteLimit\)
+still requires a fresh check from the certificate inputs for the
+one-sided Chebyshev estimate through the final Lean declarations.

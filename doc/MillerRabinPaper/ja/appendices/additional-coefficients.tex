@@ -4,8 +4,7 @@
 
 \subsubsection{素因子個数による一般評価}\label{ux7d20ux56e0ux5b50ux500bux6570ux306bux3088ux308bux4e00ux822cux8a55ux4fa1}
 
-\setcounter{maintheorem}{0}
-\begin{maintheorem}\label{thm:A}
+\begin{maintheorem}[重複度付き素因子数による証人上界]\label{thm:A}
 
 GRH を仮定する。任意の奇合成数 \(n>1\) に対して、
 
@@ -62,7 +61,7 @@ q_{\mathrm{MR}}(n)
 \paragraph{最小の棄却素数底}\hypertarget{proof:factor-least-witness}{}
 \lean|exists_least_prime_witness_le_cardFactors_log_sq| は、上の証人を使って「\(r\) は素数で、\(n\) の強 Miller--Rabin テストを棄却する」を満たす自然数が存在することを示す。Mathlib の \lean|Nat.find_spec| により最小元もこの条件を満たし、\lean|Nat.find_min'| により構成した証人以下となる。この移行は構成した証人の上界に依存しない。素数証人 \(p\) が実数の上限 \(B\) 以下なら、\(q_{\mathrm{MR}}(n)\le p\le B\) となる。定理~\ref{thm:A}と\hyperref[proof:main-11]{全域の二次上界}でこの事実を使う。最小化する集合には底2も含まれる。
 
-\textbf{系 A.1。}
+\begin{papercorollary}[素因子数が四と五の場合の証人上界]\label{cor:four-five-factor-bounds}
 
 \begin{equation}
 \Omega(n)=4\Longrightarrow q_{\mathrm{MR}}(n)\le\frac14L^2,
@@ -72,6 +71,7 @@ q_{\mathrm{MR}}(n)
 \label{eq:five-factor-bound}
 \Omega(n)\ge5\Longrightarrow q_{\mathrm{MR}}(n)\le\frac4{25}L^2.
 \end{equation}
+\end{papercorollary}
 
 いずれも \(L\ge8\) を必要としない。特に五素因子以上では、係数 \(4/25=0.16\) が全域で得られる。
 
@@ -79,8 +79,7 @@ q_{\mathrm{MR}}(n)
 
 \subsubsection{局所的な障害をもつ素因子による改善}\label{ux5c40ux6240ux7684ux306aux969cux5bb3ux3092ux3082ux3064ux7d20ux56e0ux5b50ux306bux3088ux308bux6539ux5584}
 
-\setcounter{maintheorem}{1}
-\begin{maintheorem}\label{thm:B}
+\begin{maintheorem}[非一様な局所条件から得られる証人上界]\label{thm:B}
 
 \(\omega(n)\ge3\) とし、次のいずれかが成立するとする。
 
@@ -130,7 +129,7 @@ q_{\mathrm{MR}}(n)\le\frac{4}{(\omega(n)+1)^2}L^2
 \subsubsection{四素因子の分解型と追加評価}\label{ux56dbux7d20ux56e0ux5b50ux6570}
 
 \(\Omega(n)=4\) の分解型は \(p^4,p^3q,p^2q^2,p^2qr,pqrs\) の五つである。
-異なる文字は相異なる奇素数を表す。いずれの型にも系 A.1 の四分の一上界を適用できる。
+異なる文字は相異なる奇素数を表す。いずれの型にも系~\ref{cor:four-five-factor-bounds} の四分の一上界を適用できる。
 
 最小二素因子の積は \(\sqrt n\) 以下なので、その局所真部分群を共通の局所 shift 定理へ渡せば、\(20\le L\le44\) で係数 \(4/25\)、\(18\le L\le99\) で係数 \(1/5\) の改善が得られる。ここで因子3を含む直接分岐では底3を用い、残りでは素数対の局所群を使う。
 
@@ -150,13 +149,16 @@ q_{\mathrm{MR}}(n)\le\frac4{25}L^2
 q_{\mathrm{MR}}(n)\le\frac4{\Omega(n)^2}L^2\le\frac4{25}L^2
 \]
 
-が全域で成立する。\cite{R2} 五素因子という境界では、平方自由性も Korselt 条件も付値の一様性も不要である。例えば \(p^5\) と、相異なる五つの素数の積は、同じ重複度込みの対数平均によって処理される。\(\Omega(n)\) が増えると係数はさらに小さくなるため、固定係数 \(4/25\) に置き換える場合にも \(4/\Omega(n)^2\) という元の形を保持する意義がある。
+が全域で成立する。\cite{R2} 五素因子という境界では、平方自由性も Korselt 条件も付値の一様性も不要である。 \(\Omega(n)\) が増えると係数はさらに小さくなるため、固定係数 \(4/25\) に置き換える場合にも \(4/\Omega(n)^2\) という元の形を保持する意義がある。
+
+\begin{paperexample}[素数の五乗と相異なる五素数の積]
+\(p^5\) と、相異なる五つの素数の積は、同じ重複度込みの対数平均によって処理される。
+\end{paperexample}
 
 \subsection{\texorpdfstring{四素因子以上と非例外の平方自由三素数積の \(4/25\) 評価}{四素因子以上と非例外の平方自由三素数積の 4/25 評価}}\label{ux4fc2ux6570-425-ux306eux533aux9593ux8a55ux4fa1}
 
-\setcounter{maintheorem}{3}
 \Needspace{11\baselineskip}
-\begin{maintheorem}\label{thm:D}
+\begin{maintheorem}[係数 \(4/25\) の有限区間評価]\label{thm:D}
 
 GRH、すなわち式~\eqref{eq:grh-all-strip} の \(\mathcal S\) を仮定する。\(n>1\) を奇合成数、\(L=\log n\) とし、\(20\le L\le44\) とする。次のいずれかが成立するとき、
 
@@ -183,13 +185,12 @@ GRH、すなわち式~\eqref{eq:grh-all-strip} の \(\mathcal S\) を仮定す�
 
 証明は一般局所 shift 定理、補正関数の導関数上界、端点1個の有理数認証による。区間証明は付録~\ref{proof:main-5}–\ref{proof:main-6}に、有理証明書は付録~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}に置く。これは公開解析定理を入力に新しく導く紙上の系であり、新しい Lean 宣言の追加とビルドはまだ行っていない。既存の固定アンカー表の結論だけからこの上界へ進めるわけではなく、局所真部分群の構成を一般局所定理へ渡し直す。
 
-\(\Omega(n)\ge5\) には定理 A の全域上界が使えるため、本定理の主な改善対象は \(\Omega(n)=4\) 全体と、非例外の平方自由三素数積である。二素因子数、\(p^3,p^2q\)、一様 Korselt 三素数積はこの系の対象に加えない。
+\(\Omega(n)\ge5\) には定理~\ref{thm:A} の全域上界が使えるため、本定理の主な改善対象は \(\Omega(n)=4\) 全体と、非例外の平方自由三素数積である。二素因子数、\(p^3,p^2q\)、一様 Korselt 三素数積はこの系の対象に加えない。
 
 \subsection{\texorpdfstring{四素因子以上と非例外の平方自由三素数積の \(1/5\) 評価}{四素因子以上と非例外の平方自由三素数積の 1/5 評価}}\label{ux4fc2ux6570-15-ux306eux533aux9593ux8a55ux4fa1}
 
-\setcounter{maintheorem}{4}
 \Needspace{8\baselineskip}
-\begin{maintheorem}\label{thm:E}
+\begin{maintheorem}[係数 \(1/5\) の有限区間評価]\label{thm:E}
 
 GRH を仮定する。\(18\le L\le99\) で、次のいずれかが成立するとする。
 
@@ -244,7 +245,7 @@ q_{\mathrm{MR}}(n)\le\frac4{25}L^2.
 
 ここで \(e^{17}<M_3\) は、例えば \(e<\sum_{j=0}^{6}1/j!+(8/7)/7!=31967/11760<68/25\) と \((68/25)^{17}<25326001\) という有理比較で確認できる。この系の追加部分に多数の計算区間は必要ない。ただし、引用している \(M_3,M_{13}\) の最小性は、もとの文献の有限探索定理である。
 
-さらに、今回の解析的な定理 D の区間 \(20\le L\le44\) では、
+さらに、今回の解析的な定理~\ref{thm:D} の区間 \(20\le L\le44\) では、
 
 \begin{equation}
 \label{eq:finite-versus-analytic}
@@ -253,7 +254,7 @@ n\le e^{44}<2^{64}<M_{12},
 q_{\mathrm{MR}}(n)\le37<64\le\frac4{25}L^2.
 \end{equation}
 
-従って、\textbf{この有限区間では、既知の有限結果による証人上界の方が数値的に強い。} 定理 D はこの区間での数値記録の更新としてではなく、素因子構造から短い法と局所真部分群を作り、共通の解析定理と小さな証明書で係数を導く結果として位置づける。全域の一般形、型別の改善、解析部分の再利用性、形式化に必要な計算量を、数値比較とともに評価する。
+従って、\textbf{この有限区間では、既知の有限結果による証人上界の方が数値的に強い。} 定理~\ref{thm:D} はこの区間での数値記録の更新としてではなく、素因子構造から短い法と局所真部分群を作り、共通の解析定理と小さな証明書で係数を導く結果として位置づける。全域の一般形、型別の改善、解析部分の再利用性、形式化に必要な計算量を、数値比較とともに評価する。
 
 \eqref{eq:oeis-threshold-bound}、\eqref{eq:finite-four-twenty-fifths}、\eqref{eq:finite-versus-analytic} は既存文献の計算定理を引用する無条件の結果である。今回、これらの最小性を確かめる巨大な有限探索を再実行したわけではなく、プロジェクト内で Lean カーネル検証済みの結果とも区別する。掲載された各整数の通過・不通過を再確認する短いコードは付録~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}に置く。
 
@@ -283,13 +284,15 @@ c_0(L)L^2 & n\ge3000
 
 と定める。\(U_0\) はすべての整数 \(n\ge9\) で定義する。証人上界の対象は奇合成数である。
 
-\textbf{命題（基準上界）.} GRH の下で、任意の奇合成数 \(n\ge9\) に対し
+\begin{paperproposition}[基準上界]
+GRH の下で、任意の奇合成数 \(n\ge9\) に対し
 
 \[
 q_{\mathrm{MR}}(n)\le U_0(n)
 \]
 
 が成立する。
+\end{paperproposition}
 
 \begin{proof}[証明]
 
@@ -320,13 +323,15 @@ H(L)=\max\{2,c_0(L)L^2\}
 \]
 とおく。係数 \(c_0(L)\) は \(L=\MRQuarterLimit{}\) を超えると \(1/4\) から \(d\) に上がるので、\(H\) は非減少である。
 
-\textbf{命題（全奇合成数に対する累積上界）.} GRH の下で、すべての実数 \(L\ge\log9\) に対し
+\begin{paperproposition}[全奇合成数に対する累積上界]
+GRH の下で、すべての実数 \(L\ge\log9\) に対し
 
 \[
 Q_{\mathrm{MR}}(e^L)\le H(L)
 \]
 
 が成立する。
+\end{paperproposition}
 
 \begin{proof}[証明]
 
@@ -413,14 +418,14 @@ H_{\mathrm{low}}(L)=
 
 \subsection{追加評価の形式化の範囲}\label{app:additional-formalization}
 
-定理A・Bの一般係数は現行の公開定理に対応する。\cite{R2,R4}
-定理D・Eが対象とする型では、\lean|least_rejecting_prime_le_44| が \(8\le L\le44\) で係数 \(4/25\) の上界を、\lean|least_rejecting_prime_lt_99| が \(8\le L\le99\) で係数 \(1/5\) の厳密上界を与える。
-本付録に示す定理Dの導関数と端点一つによる導出は紙上の証明である。\cite{R6,R7,R15}
-定理Eの三つの有理アンカーは \lean|half_log_shift_to_99| の \([30.6,99]\) の証明にも使う。
+定理~\ref{thm:A}・\ref{thm:B}の一般係数は現行の公開定理に対応する。\cite{R2,R4}
+定理~\ref{thm:D}・\ref{thm:E}が対象とする型では、\lean|least_rejecting_prime_le_44| が \(8\le L\le44\) で係数 \(4/25\) の上界を、\lean|least_rejecting_prime_lt_99| が \(8\le L\le99\) で係数 \(1/5\) の厳密上界を与える。
+本付録に示す定理~\ref{thm:D}の導関数と端点一つによる導出は紙上の証明である。\cite{R6,R7,R15}
+定理~\ref{thm:E}の三つの有理アンカーは \lean|half_log_shift_to_99| の \([30.6,99]\) の証明にも使う。
 
 付録~\ref{app:low-mr-envelope}の16組は、現行の文書と表~\ref{tab:low-mr-coefficients}に示した
 Lean ファイルを照合した。包絡関数 \(H_{\mathrm{low}}\) とその累積上界は、
 これらの定理、小入力の有限分類、四分の一上界、第~\ref{sec:mr-quadratic-envelope}節の二次包絡を組み合わせると得られる。
 主要な判定定理のビルドと公理検査の対象は再現手順に記載する。
 
-定理 E の追加の数値部分は三つの有理比較であり、定理 D の端点は16項の対数評価による一つの有理証明書である。付録~\ref{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9}・\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}に、付録の不等式を再現する短いコードを添える。これらの計算は、引用する解析定理の証明や大きい整数範囲の完全探索を代替するものではない。
+定理~\ref{thm:E} の追加の数値部分は三つの有理比較であり、定理~\ref{thm:D} の端点は16項の対数評価による一つの有理証明書である。付録~\ref{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9}・\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}に、付録の不等式を再現する短いコードを添える。これらの計算は、引用する解析定理の証明や大きい整数範囲の完全探索を代替するものではない。

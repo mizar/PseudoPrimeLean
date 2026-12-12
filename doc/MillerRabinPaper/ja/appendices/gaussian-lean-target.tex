@@ -1,4 +1,4 @@
-\section{判定定理の Lean 宣言と有限底集合の構成}\label{gaussian-ux88dcux6b63ux5f62ux306eux672aux8a3cux660eux306e-lean-ux76eeux6a19}\label{app:mr-comparator}
+\section{判定定理のLean宣言と認証入力}\label{gaussian-ux88dcux6b63ux5f62ux306eux672aux8a3cux660eux306e-lean-ux76eeux6a19}\label{app:mr-comparator}
 
 現行の比較課題の解答から四つの判定定理の証明を抜粋する。各定理は開臨界帯内零点形の仮定を \lean|zeros_on_line_iff_grh| でライブラリの GRH に変換し、対応する判定定理を適用する。掲載順は現行ソースに従う。\cite{R13}
 
@@ -17,7 +17,7 @@
 
 \PaperLeanSnippet{prime_millerRabin_027007_gaussian_criterion}
 
-\subsection{係数 0.27006127589021 による全域判定（系~\ref{thm:I}）}\label{app:mr-quadratic}
+\subsection{係数 0.27006127589021 による全域判定（主定理~\ref{thm:I}）}\label{app:mr-quadratic}
 
 \PaperLeanSnippet{prime_millerRabin_027006127589021_criterion}
 
@@ -40,7 +40,7 @@
 \lean|pow_two_adic_eq_one_or_neg_one| は、体の元 \(x\) が \(x^{2^s}=1\) を満たすとき、\(x=1\) か、ある \(j<s\) で \(x^{2^j}=-1\) になることを \(s\) の帰納法で示す。\(s=0\) なら \(x=1\) である。\(s+1\) の段階では \(y=x^{2^s}\) とおくと \(y^2=1\) となる。Mathlib の \lean|mul_self_eq_one_iff| により \(y=1\) または \(y=-1\) である。\(y=1\) の枝は \(s\) の帰納法の仮定を使い、\(y=-1\) の枝は \(j=s\) を選ぶ。Leanでは \lean|List.mem_range| で反復回数の条件を \(j<s\) の形に直す。この補題を\hyperlink{proof:mr-prime-support}{互いに素な底の通過証明}で \(x=a^d\) に適用する。
 
 
-\subsection{公理依存の検査対象}\label{app:mr-audit-target}
+\subsection{公理依存と外部カーネルの検査}\label{app:mr-audit-target}
 
 対象モジュールは \lean|ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution| である。現行の四定理の公理依存を調べるコマンドを以下に示す。先頭の定理は、底を9とする対数を用いた上限 \(2(\log_9 n)^2\) による判定であり、続く三つが本稿の主要な判定定理である。第~\ref{sec:formalization}節に公理依存と検証の範囲を示す。\cite{R13}
 
@@ -52,6 +52,21 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion
 \end{leancode}
+
+四定理の定理文を出題と解答の間で照合し、Leanが書き出す証明項を外部カーネルでも検査するには、
+\texttt{bubblewrap} が動作するLinuxまたはWSLで、リポジトリのルートから次を実行する。
+
+\begin{verbatim}
+mkdir -p .tmp
+cfg=ComparatorChallenges/PrimeMillerRabinWitness
+lake comparator --paranoid --json \
+  --config "$cfg/PrimeMillerRabinWitnessCriterion.json" \
+  > .tmp/mr-comparator-report.json
+\end{verbatim}
+
+終了コードとJSONを確認する。JSONには定理文の照合、公理依存、lean4leanとNanodaを含む各検査器の判定が記録される。
+Windowsでは \texttt{leanexport} で解答の証明項と依存宣言を書き出し、同梱の \texttt{lean4lean} と
+\texttt{nanoda\_bin} で検査できる。設定と手順は \nolinkurl{doc/MillerRabinPaper/REPRODUCIBILITY.md} に示す。
 
 \subsection{核の多項式と認証入力}\label{app:gaussian-certificates}
 
@@ -70,3 +85,4 @@ K186 の \(M_{\mathrm{mass}}\) & \(\lvert Q(a+it)\rvert^2\) と有理漸化式�
 K186 の \(P_{\mathrm{Abel}}\) & \((9/4-d/dv)^2B\) の二乗モーメントを評価し、有限域と高域の Abel 誤差に渡す。 & \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186AbelSquare.lean}{二乗モーメント認証} \\
 K186 の \(P_9,P_{11}\) & 比較差を減衰率ごとにまとめ、21端点の下界と細分後の23区間の曲率上界を認証する。 & \MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapEndpointCert.lean}{端点認証}、\MRSourceLink{PseudoPrime/PrimeTestBounds/MillerRabin/GaussianK186GapCurvCert.lean}{曲率認証} \\
 \end{longtable}
+\endgroup

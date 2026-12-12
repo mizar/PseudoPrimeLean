@@ -11,7 +11,11 @@
 
 \end{proof}
 
-特に \(8\le L\le663\) では、型によらず \(q_{\mathrm{MR}}(n)\le L^2/4\) となる。非例外型では \(L\ge8\) の上端を制限しない。小入力まで一律に述べるときは最大値の2が必要であり、例えば \(n=9\) では最小証人は2だが \(\log^2(9)/4<2\) である。底2・3による小入力の有限分類は \cite{R21} に対応する。第~\ref{proof:main-10}節で、663から \(\MRQuarterLimit\) までの延長を接続する。
+特に \(8\le L\le663\) では、型によらず \(q_{\mathrm{MR}}(n)\le L^2/4\) となる。非例外型では \(L\ge8\) の上端を制限しない。小入力まで一律に述べるときは最大値の2が必要である。 底2・3による小入力の有限分類は \cite{R21} に対応する。第~\ref{proof:main-10}節で、663から \(\MRQuarterLimit\) までの延長を接続する。
+
+\begin{paperexample}[9の最小証人と四分の一上界の下限]
+\(n=9\) では最小証人は2だが \(\log^2(9)/4<2\) である。
+\end{paperexample}
 
 \paragraph{非例外型の四分の一上界}\hypertarget{proof:quarter-nonuniform-dispatch}{}
 \lean|quarter_nonuniform_log8| は \(8\le L\le200\) で \lean|quarter_nonuniform_8_200|、\(200<L\) で \lean|quarter_nonuniform_high| を使う。前者の \lean|quarter_of_factor_cases| は、平方因子 \(p^2\mid n\) があれば \lean|quarter_square_8_200| に渡す。重複度込みで四因子以上なら、第~\ref{proof:main-2}節の四分の一上界を使う。残りは平方自由であり、\lean|Nat.squarefree_iff_prime_squarefree| と \lean|Nat.squarefree_iff_nodup_primeFactorsList| から相異なる素因子数が重複度込みの個数に一致する。合成数なので残る個数は2または3である。二因子積は \lean|quarter_semiprime_8_200|、非例外の三因子積は第~\ref{proof:main-3}節の局所障害の評価に渡す。

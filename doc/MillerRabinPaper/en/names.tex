@@ -3,8 +3,11 @@
   {\bfseries}{.}{0.6em}{}
 \theoremstyle{paperplain}
 \newtheorem{maintheorem}{Theorem}
-\renewcommand{\themaintheorem}{\Alph{maintheorem}}
 \newtheorem{maincorollary}[maintheorem]{Corollary}
-\newtheorem*{mainwitnesstheorem}{Main theorem}
+\newtheorem{papercorollary}{Corollary}[section]
 \newtheorem{prooflemma}{Lemma}[section]
-\newtheorem*{basicdefinition}{Definition}
+\newtheorem{basicdefinition}{Definition}[section]
+\newtheorem{basictheorem}{Theorem}[section]
+\newtheorem{mainwitnesstheorem}[basictheorem]{Main theorem}
+\newtheorem{paperproposition}{Proposition}[section]
+\newtheorem{paperexample}{Example}[section]

@@ -21,7 +21,7 @@ Sections~\ref{ux5bfeux8c61ux6700ux5c0fux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024
 
 In 1976 Miller gave a deterministic primality test under ERH for Dirichlet \(L\)-functions that runs in polynomial time in the binary length of the input. The base cutoff in his proof is \(Cb^2=O((\log n)^2)\) for binary length \(b\) and an absolute constant \(C>0\). It supplies no numerical coefficient for implementation. \cite[pp. 301, 304--306]{B1}
 
-The original algorithm detects and removes perfect powers \(n=u^v\) with integers \(u,v>1\). Its initial version uses Fermat congruences and gcd tests. The later refinement enumerates only small prime bases and uses a chain of squarings. At a base \(a\) it checks \(a^{n-1}\equiv1\pmod n\). It passes when \(a^d\equiv1\), or when the last value different from \(1\) in the squaring chain is \(-1\). This agrees with the strong test above, and the original full algorithm also includes the perfect-power preprocessing. \cite[pp. 302--303, 308--309]{B1}
+The original algorithm detects and removes perfect powers \(n=u^v\) with integers \(u,v>1\). Its initial version uses Fermat congruences and gcd tests. The later refinement enumerates only small prime bases and uses a chain of squarings. At a base \(a\) it checks \(a^{n-1}\equiv1\pmod n\). It passes when \(a^d\equiv1\), or when the last value different from \(1\) in the squaring chain is \(-1\). This agrees with the MR test above, and the original full algorithm also includes the perfect-power preprocessing. \cite[pp. 302--303, 308--309]{B1}
 
 Theorem 2 of the original paper states \(O(b^4\log\log b)\) steps on a deterministic Turing machine. The separate \(O((\log n)^2)\) estimate describes the maximum base. The hypothesis called ERH there is formulated for the family of Dirichlet characters used in the paper. Dirichlet GRH in Section~\ref{sec:grh-assumption} includes the zero hypothesis for this family. We use the latter formulation throughout. \cite[pp. 301, 308, 316]{B1}
 
@@ -41,7 +41,9 @@ When the search is restricted to integers coprime to \(m\), Theorem 3 of the sam
 
 The least integer \(\ell(H,m)\) is prime. If \(\ell(H,m)=uv\) with \(1<u,v<\ell(H,m)\), minimality puts both factors in \(H\) modulo \(m\), and closure under multiplication puts \(uv\) there too, a contradiction. This argument uses closure of the subgroup \(H\).
 
-\textbf{Lemma (proper subgroup containing the passing bases).} For every odd composite \(n\), there is a proper subgroup \(H<G_n\) that contains the residue class of every base with \(\operatorname{Pass}(n,a)\).
+\begin{prooflemma}[proper subgroup containing the passing bases]
+For every odd composite \(n\), there is a proper subgroup \(H<G_n\) that contains the residue class of every base with \(\operatorname{Pass}(n,a)\).
+\end{prooflemma}
 
 \begin{proof}
 Write \(n-1=2^s d\) with \(d\) odd. The group of units satisfying the Fermat congruence is
@@ -220,7 +222,11 @@ The A014233 data consulted on November 25, 2026, cover \(k=1,\ldots,13\). The mi
 \(13\)&\(41\)&\(3317044064679887385961981\)&\(43\)&Product of two primes\\
 \end{longtable}
 
-Some thresholds repeat, as in \(M_7=M_8\) and \(M_9=M_{10}=M_{11}\). The least failing prime bases of \(341550071728321\) and \(3825123056546413051\) are 23 and 37, respectively. Thus an A006945 index on a repeated entry can differ from the prime index of its actual least witness.
+An A006945 index on a repeated entry can differ from the prime index of its actual least witness.
+
+\begin{paperexample}[Repeated finite-search thresholds across prime bases]
+Some thresholds repeat, as in \(M_7=M_8\) and \(M_9=M_{10}=M_{11}\). The least failing prime bases of \(341550071728321\) and \(3825123056546413051\) are 23 and 37, respectively.
+\end{paperexample}
 
 \textbf{Sources of minimality.} Earlier finite searches for strong pseudoprimes establish the small entries. Jiang--Deng establish \(M_9=M_{10}=M_{11}\), while Theorem 1.1 of Sorenson--Webster establishes \(M_{12},M_{13}\). The heuristic assumptions in the latter work concern the computational complexity of the search. Its reported minima are unconditional. \cite{O3,O4}
 
@@ -242,9 +248,13 @@ The numerical comparisons use A006945 and A014233 as finite thresholds for all o
 
 \subsection{Reduction to prime bases}\label{ux7d20ux6570ux5e95ux3078ux306eux9084ux5143ux306bux95a2ux3059ux308bux6ce8ux610f}
 
-A rejecting integer base can have only passing prime factors. For example, at \(n=85\), the bases 13 and 47 pass while their product 611 rejects.
+A rejecting integer base can have only passing prime factors.
+
+\begin{paperexample}[Two passing bases for 85 and their rejecting product]
+At \(n=85\), the bases 13 and 47 pass while their product 611 rejects.
 
 Indeed \(n-1=4\cdot21\) and \(13^2\equiv47^2\equiv-1\pmod{85}\), so 13 and 47 pass. For the product, \(611\equiv16\pmod{85}\), while \(16^2\equiv1\) and \(16\ne\pm1\), so it rejects.
+\end{paperexample}
 
 To obtain a prime base, use a theorem supplying a prime outside the local subgroup, or use multiplicativity of a character to transfer a nontrivial value to a prime factor and then to a witness.
 

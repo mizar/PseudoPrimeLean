@@ -13,9 +13,9 @@ Range & Upper bound on the tested prime bases & Reference\\
 All \(n\) & \(2(\log_9 n)^2\) & Appendix~\ref{app:mr-log-nine}\\
 All \(n\) &
  \(\max\{2,L^2/4,(\MRGaussianCoefficient)L^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\}\)
- & Corollary~\ref{thm:J}\\
-All \(n\) & \(\max\{2,\MRQuadraticCoefficient L^2\}\) & Corollary~\ref{thm:I}\\
-\(L\le\MRQuarterLimit\) & \(\max\{2,L^2/4\}\) & Section~\ref{proof:main-10}\\
+ & Main Theorem~\ref{thm:J}\\
+All \(n\) & \(\max\{2,\MRQuadraticCoefficient L^2\}\) & Main Theorem~\ref{thm:I}\\
+\(L\le\MRQuarterLimit\) & \(\max\{2,L^2/4\}\) & Main Theorem~\ref{thm:mr-quarter-criterion}\\
 \(L\le\MRLowLimit\) & \(\max\{2,0.27L^2\}\) & Section~\ref{sec:mr-spline-global}\\
 \bottomrule
 \end{tabular}
@@ -35,7 +35,7 @@ earlier inputs (Section~\ref{proof:cumulative-bound}).
 Under GRH, if \(L>\MRQuarterLimit\) and all prime bases up to the
 quarter-square bound pass, then \(n\) is either prime or a uniform Korselt
 triple (Theorem~\ref{thm:C}). Section~\ref{sec:ukt-details} illustrates the three conditions with a numerical example. One can finish the test in either case by
-continuing to the Gaussian limit \(F(L)\) (Corollary~\ref{thm:J}). The
+continuing to the Gaussian limit \(F(L)\) (Main Theorem~\ref{thm:J}). The
 Gaussian correction describes how the final cutoff varies with \(L\). The
 all-range quadratic cutoff joins the library's refined spline criterion
 with the quarter-square estimate for small inputs
@@ -53,27 +53,35 @@ rejecting base, while primes pass at every tested base.
 Section~\ref{sec:mr-proof-roadmap} follows this argument from one strong
 test to the comparison of the two bounds.
 
-Appendix~\ref{app:mr-comparator} gives the Comparator definitions and
-Lean declarations. Section~\ref{sec:mr-integer-cutoff} converts a real
-cutoff into an integer search range.
-
-\paragraph{Where to find each part of the argument}
-\begin{itemize}
-\item Section~\ref{sec:grh-assumption} defines \lean|DirichletLZerosOnLine|.
-Section~\ref{sec:rh-from-grh} derives RH at modulus one, and
-Section~\ref{sec:grh-equivalences} proves the equivalence with the other
-formulations of GRH.
-\item The
-\hyperref[ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea]{section on the strong test}
-defines the predicate \lean|IsStrongMillerRabinProbablePrime| and the
-least witness. Section~\ref{proof:main-13} derives the primality
-equivalence from rejecting witnesses and explains why prime inputs pass.
-\item Section~\ref{proof:main-11} proves the all-range and quarter-square
-bounds of the \hyperref[thm:mr-main-witness]{main theorem}.
-Section~\ref{sec:gaussian-target} gives the estimates needed for the
-Gaussian correction, and Section~\ref{proof:main-10} gives the
-quarter-square criterion up to \(L=\MRQuarterLimit\).
-\item Section~\ref{sec:proof-details} gives the factorization cases and
-the interval estimates. Section~\ref{sec:formalization} relates the
-criteria to the public Lean declarations.
-\end{itemize}
+\paragraph{Reading by purpose}
+\begin{center}\small
+\begin{tabular}{@{}p{.24\linewidth}p{.70\linewidth}@{}}
+\toprule
+Purpose & Reading order \\
+\midrule
+Apply a test cutoff &
+\hyperref[ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea]{Passing bases and least witnesses}
+\(\to\) \hyperref[sec:mr-main-bounds]{main bounds}
+\(\to\) \hyperref[sec:mr-integer-cutoff]{integer test cutoffs}. Appendix~\ref{app:mr-comparator} gives the Lean declarations.\\
+Understand the proof &
+\hyperref[sec:mr-proof-roadmap]{Worked tests and proof overview}
+\(\to\) \hyperref[sec:grh-assumption]{formulations of GRH}
+\(\to\) \hyperref[sec:ukt-details]{examples and conditions for triples}.\\
+Trace the all-range quadratic coefficient &
+\hyperref[thm:G]{Quadratic bound}
+\(\to\) \hyperref[sec:mr-spline-global]{refined spline across the three ranges}
+\(\to\) \hyperref[sec:formalization]{corresponding Lean declarations}.\\
+Assess the Gaussian correction &
+\hyperref[sec:mr-main-bounds]{Formula for \(F(L)\)}
+\(\to\) \hyperref[sec:gaussian-target]{proof of the corrected bound and its interval estimates}.\\
+Check the quarter-square range &
+\hyperref[thm:C]{All-range bound for nonexceptional inputs}
+\(\to\) \hyperref[sec:quarter-uniform-intervals]{low ranges for uniform triples}
+\(\to\) \hyperref[proof:main-10]{last staircase interval and primality criterion}.\\
+Check what a fixed set of bases can test &
+\hyperref[proof:cumulative-bound]{Least witnesses and the cumulative maximum}
+\(\to\) \hyperref[sec:sequence-comparison]{finite-range records}
+\(\to\) \hyperref[sec:agp-finite-bases]{constructing composites that pass a set of bases}.\\
+\bottomrule
+\end{tabular}
+\end{center}

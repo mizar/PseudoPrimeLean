@@ -1,4 +1,4 @@
-\section{Lean declarations for the primality criteria and constructions for finite base sets}
+\section{Lean declarations for the primality criteria and certificate inputs}
 \label{gaussian-ux88dcux6b63ux5f62ux306eux672aux8a3cux660eux306e-lean-ux76eeux6a19}
 \label{app:mr-comparator}
 
@@ -21,7 +21,7 @@ is primality of the input.\cite{MRDefinition}
 \PaperLeanSnippet{prime_millerRabin_log_nine_criterion}
 \subsection{Global Gaussian-corrected criterion (Section~\ref{sec:gaussian-target})}\label{app:mr-gaussian}
 \PaperLeanSnippet{prime_millerRabin_027007_gaussian_criterion}
-\subsection{Global criterion with coefficient \MRQuadraticCoefficient{} (Corollary~\ref{thm:I})}\label{app:mr-quadratic}
+\subsection{Global criterion with coefficient \MRQuadraticCoefficient{} (Main Theorem~\ref{thm:I})}\label{app:mr-quadratic}
 \PaperLeanSnippet{prime_millerRabin_027006127589021_criterion}
 \subsection{Quarter-square criterion through \texorpdfstring{\(L=\MRQuarterLimit\)}{L = \MRQuarterLimit}}\label{app:mr-quarter-cutoff}
 \PaperLeanSnippet{prime_millerRabin_025_L67909025_criterion}
@@ -73,7 +73,7 @@ Lean uses \lean|List.mem_range| to express the iteration count as
 \(j<s\). The \hyperlink{proof:mr-prime-support}{coprime-base proof}
 applies the lemma to \(x=a^d\).
 
-\subsection{Axiom audit target}
+\subsection{Axiom audit and external kernel checks}
 \label{app:mr-audit-target}
 
 The module is
@@ -91,6 +91,24 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion
 \end{leancode}
+
+To compare the four challenge statements with the solution and check the exported
+proof terms with external kernels, run this command at the repository root on Linux
+or WSL with working \texttt{bubblewrap}.
+
+\begin{verbatim}
+mkdir -p .tmp
+cfg=ComparatorChallenges/PrimeMillerRabinWitness
+lake comparator --paranoid --json \
+  --config "$cfg/PrimeMillerRabinWitnessCriterion.json" \
+  > .tmp/mr-comparator-report.json
+\end{verbatim}
+
+Check the exit status and the JSON report. The report records statement comparison,
+axiom dependencies and each kernel's verdict, including those of lean4lean and Nanoda.
+On Windows, \texttt{leanexport} can export the solution's proof terms and dependencies
+for the bundled \texttt{lean4lean} and \texttt{nanoda\_bin} checkers.
+See \nolinkurl{doc/MillerRabinPaper/REPRODUCIBILITY.md} for the configuration and commands.
 
 \subsection{Kernel polynomials and certificate inputs}
 \label{app:gaussian-certificates}

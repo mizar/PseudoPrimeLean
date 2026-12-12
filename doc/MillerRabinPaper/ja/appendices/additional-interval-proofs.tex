@@ -115,7 +115,7 @@ q_{\mathrm{MR}}(n)
 
 \subsubsection{\texorpdfstring{係数 \(4/25\) のための一般局所定理}{係数 4/25 のための一般局所定理}}\label{ux4fc2ux6570-425-ux306eux305fux3081ux306eux4e00ux822cux5c40ux6240ux5b9aux7406}\label{proof:main-5}
 
-ここから定理 D を証明する。公開定理 \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}shift} は、実数 \(b,d,s\) が
+ここから定理~\ref{thm:D} を証明する。公開定理 \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}shift} は、実数 \(b,d,s\) が
 
 \begin{equation}
 b\ge8,\qquad d<h_{\mathrm{end}}(b),\qquad \log m\le s
@@ -154,17 +154,18 @@ y+h_{\mathrm{end}}(y)-t
 
 \paragraph{偶指標から元の法の証人へ}
 \hypertarget{proof:even-gap-transfer}{}
-奇数 \(n>1\) では \(n-1=2^s d\) の \(s\) は1以上、\(d\) は奇数である。底 \(n-1\) は法 \(n\) で \(-1\) に等しく、その \(d\) 乗も \(-1\) なので、強テストの \(j=0\) の枝を通過する。Lean の \lean|neg_one_mem_of_local_pass| は Mathlib の \lean|ZMod.natCast_eq_zero_iff| で \(m\mid n\) から法 \(m\) の像も \(-1\) と示し、\lean|Units.ext| で \(H\) 内の単元代表と同一視する。従って \(-1\in H\) である。\hyperlink{proof:lls-subgroup-exit}{商群の指標分離}と同じく、\((\mathbb Z/m\mathbb Z)^\times/H\) の非自明な指標を引き戻す。引き戻した指標は \(H\) 上で1なので、\(\chi(-1)=1\) となり偶指標である。
+奇数 \(n>1\) では \(n-1=2^s d\) の \(s\) は1以上、\(d\) は奇数である。底 \(n-1\) は法 \(n\) で \(-1\) に等しく、その \(d\) 乗も \(-1\) なので、MRテストの \(j=0\) の枝を通過する。Lean の \lean|neg_one_mem_of_local_pass| は Mathlib の \lean|ZMod.natCast_eq_zero_iff| で \(m\mid n\) から法 \(m\) の像も \(-1\) と示し、\lean|Units.ext| で \(H\) 内の単元代表と同一視する。従って \(-1\in H\) である。\hyperlink{proof:lls-subgroup-exit}{商群の指標分離}と同じく、\((\mathbb Z/m\mathbb Z)^\times/H\) の非自明な指標を引き戻す。引き戻した指標は \(H\) 上で1なので、\(\chi(-1)=1\) となり偶指標である。
 
 \hypertarget{proof:even-gap-conductor-transfer}{}\lean|exists_prime_ne_one_of_pos_evenExactGap| は、この非主偶指標 \(\chi\) を導手 \(f\) の原始指標 \(\chi^*\) へ移す。Mathlib の \lean|DirichletCharacter.eq_one_iff_conductor_eq_one| によれば導手1の指標は主指標なので、ここでは \(f\ge2\) である。\lean|primitiveCharacter_ne_one| は、\lean|DirichletCharacter.changeLevel_primitiveCharacter| で \(\chi^*\) の法を \(m\) に戻すと \(\chi\) になることから、\(\chi^*\) も非主指標だと示す。\lean|reciprocalGap_primitiveCharacter_even| は、\(-1\) と \(m\) が互いに素であることを \lean|DirichletCharacter.primitiveCharacter_apply_of_isCoprime| に渡し、\(\chi^*(-1)=\chi(-1)=1\) を得る。
 
 \lean|DirichletCharacter.conductor_dvd_level| から \(f\le m\) が従う。\lean|fullEvenExactGap_antitone_level| は、\hyperlink{proof:even-gap-log-pi}{\(\log\pi\) に関する単調性}と同じ因数分解から、法の対数 \(t\) に関する傾きが \(-(y-1)((y+1)^2+2y\log y)\) になることを使う。このため \(\mathcal D(\log f,y)\ge\mathcal D(\log m,y)>0\) となる。\lean|exists_prime_not_one_of_pos_evenExactGap| は、この正値性と原始・非主・偶という条件を受け取り、\(p\le y^2\) かつ \(\chi^*(p)\ne1\) を満たす素数を与える。\lean|primitiveCharacter_apply_one_of_apply_one| によれば、\(\chi(p)=1\) なら \lean|MulChar.apply_ne_zero_iff| により \(p\) は法 \(m\) の単元を表し、その点で \(\chi^*(p)=\chi(p)=1\) となる。対偶を取ると \(\chi^*(p)\ne1\) から \(\chi(p)\ne1\) が従う。\lean|exists_prime_outside_of_even_gap| は、もし \(p\bmod m\) を表す単元 \(u\in H\) があれば \(\chi(p)=\chi(u)=1\) となることから、そのような代表を排除する。\lean|exists_prime_reject_of_local_even_gap| は、法 \(n\) での通過がその代表の存在を強制することを使い、\(p\) が元の入力を棄却すると結論する。比較差の具体式と正の分母は付録~\ref{proof:even-correction}、明示公式に現れる零点項の消去は、付録の\hyperlink{proof:even-exact-gap-elimination}{二つの加重和の比較}に示す。\cite{R15}
 
-この転送と比較差の正値性を組み合わせるのが \lean|exists_prime_reject_of_local_shift| であり、\hyperref[thm:D]{定理D}の \(4/25\) 評価に用いる。有限アンカー版 \lean|exists_prime_reject_of_local_anchor| は、付録~\ref{proof:even-anchors}の有理証明書から \(b\ge8\) と \(d<h_{\mathrm{end}}(b)\) を取り出し、同じ転送定理に渡す。この経路が\hyperref[thm:E]{定理E}の \(1/5\) 評価につながる。
+この転送と比較差の正値性を組み合わせるのが \lean|exists_prime_reject_of_local_shift| であり、\hyperref[thm:D]{定理~\ref{thm:D}}の \(4/25\) 評価に用いる。有限アンカー版 \lean|exists_prime_reject_of_local_anchor| は、付録~\ref{proof:even-anchors}の有理証明書から \(b\ge8\) と \(d<h_{\mathrm{end}}(b)\) を取り出し、同じ転送定理に渡す。この経路が\hyperref[thm:E]{定理~\ref{thm:E}}の \(1/5\) 評価につながる。
 
 \subsubsection{補正関数の二つの評価}\label{ux88dcux6b63ux95a2ux6570ux306eux4e8cux3064ux306eux8a55ux4fa1}
 
-\textbf{補題4.1。} 次が成立する。
+\begin{prooflemma}[補正関数の二つの評価]
+次が成立する。
 
 \begin{equation}
 \label{eq:endpoint-shift-derivative}
@@ -177,6 +178,7 @@ h_{\mathrm{end}}\!\left(\frac{88}{5}\right)
 \ge\frac{44000001}{10000000}
 >\frac{22}{5}.
 \end{equation}
+\end{prooflemma}
 
 \begin{proof}[証明]
 
@@ -202,7 +204,7 @@ h_{\mathrm{end}}(y)-\frac y4
 
 \subsubsection{区間全体と型別の証人への転送}\label{ux533aux9593ux5168ux4f53ux3068ux578bux5225ux306eux8a3cux4ebaux3078ux306eux8ee2ux9001}\label{proof:main-6}
 
-定理Dと同じ対象、すなわち \(\Omega(n)\ge4\) または一様 Korselt 型でない平方自由三素数積を考える。\(0<\alpha\le2/5\)、\(U\ge8/\alpha\) とし、\(h_{\mathrm{end}}(\alpha U)>(1/2-\alpha)U\) と仮定する。このとき
+定理~\ref{thm:D}と同じ対象、すなわち \(\Omega(n)\ge4\) または一様 Korselt 型でない平方自由三素数積を考える。\(0<\alpha\le2/5\)、\(U\ge8/\alpha\) とし、\(h_{\mathrm{end}}(\alpha U)>(1/2-\alpha)U\) と仮定する。このとき
 \begin{equation}
 \label{eq:four-twenty-fifths-witness}
  8/\alpha\le L\le U
@@ -217,7 +219,7 @@ h_{\mathrm{end}}(y)-\frac y4
 \end{equation}
 を式~\eqref{eq:local-shift-witness}に入れる。\(\log m\le L/2\) となる局所法が取れれば、\(b\ge8\)、\(d<h_{\mathrm{end}}(b)\) および \(s-d=b\) から結論が従う。底3で直接棄却する枝では \(3\le b^2\) を用いる。
 
-\(\alpha=2/5\)、\(U=44\) では式~\eqref{eq:endpoint-shift-value}から定理Dを得る。同じ議論で、次の三つの紙上の系も得られる。
+\(\alpha=2/5\)、\(U=44\) では式~\eqref{eq:endpoint-shift-value}から定理~\ref{thm:D}を得る。同じ議論で、次の三つの紙上の系も得られる。
 \[
 \begin{array}{c|c|c|c}
  \alpha^2 & L\text{ の区間} & y=\alpha U & h_{\mathrm{end}}(y)\text{ の下界}\\ \hline
@@ -251,6 +253,6 @@ h_{\mathrm{end}}(y)-\frac y4
 非一様 Korselt 三素数積 & より大きい \(v_2(r-1)\) をもつ \(r\) と補完積 \(pq\) のうち小さい側 & 法 \(r\) の \(\ker(u\mapsto u^{(r-1)/2})\)、または素因子対の局所群 \\
 \end{longtable}
 
-二素因子の一方が3である直接分岐では、素数底3を証人とする。\(L\ge20\) なら \(3<(4/25)L^2\) なので同じ結論が成り立つ。これですべての分岐を覆い、定理 D が従う。□
+二素因子の一方が3である直接分岐では、素数底3を証人とする。\(L\ge20\) なら \(3<(4/25)L^2\) なので同じ結論が成り立つ。これですべての分岐を覆い、定理~\ref{thm:D} が従う。□
 
 この議論では新しい GRH 仮定、追加の零点データ、大きな整数範囲の総当たり検証を必要としない。各区間につき端点1個の短い有理数計算を行う。Lean で新たに実装する対象は、\eqref{eq:endpoint-shift-derivative} の正係数証明、\eqref{eq:endpoint-shift-value} の既存チェッカーによる認証、\eqref{eq:interval-shift-parameters} の代入、および局所群の構成からの転送である。

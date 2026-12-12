@@ -28,17 +28,17 @@
 \bottomrule\noalign{}
 \endlastfoot
 GRH の同値形 & \lean|zeros_on_line_iff_grh|、\lean|primitive_zeros_on_line_iff_grh|、\lean|nonvanishing_right_iff_grh| \cite{G3} & 同値性と法1への特殊化を第~\ref{sec:grh}節で説明する \\
-定理 C & \lean|quarter_nonuniform_log8|、\lean|quarter_nonuniform_witness| \cite{R5} & \(L\ge8\) の形と小入力を含む全域形 \\
-定理 F & \lean|quarter_witness_to67909025| \cite{MRQuarter679} & UKT の低域・階段比較と非 UKT の全域証明 \\
-\hyperref[thm:mr-main-witness]{主定理} & 定理 F、G と Gaussian 側の証人抽出 \cite{MRQuarter679,MRGlobalSpline} & 証人上界を第~\ref{proof:main-11}節で接続する \\
-系 H、I & \lean|prime_millerRabin_027006127589021_criterion| \cite{MRQuadratic,R13} & 型による上界の選択と二次上限での判定 \\
+定理~\ref{thm:C} & \lean|quarter_nonuniform_log8|、\lean|quarter_nonuniform_witness| \cite{R5} & \(L\ge8\) の形と小入力を含む全域形 \\
+定理~\ref{thm:F} & \lean|quarter_witness_to67909025| \cite{MRQuarter679} & UKT の低域・階段比較と非 UKT の全域証明 \\
+\hyperref[thm:mr-main-witness]{証人上界の定理} & 定理~\ref{thm:F}・\ref{thm:G} と Gaussian 側の証人抽出 \cite{MRQuarter679,MRGlobalSpline} & 証人上界を第~\ref{proof:main-11}節で接続する \\
+系~\ref{thm:H}・主定理~\ref{thm:I} & \lean|prime_millerRabin_027006127589021_criterion| \cite{MRQuadratic,R13} & 型による上界の選択と二次上限での判定 \\
 系~\ref{thm:mr-cumulative}の全域累積上界 & 全域の判定 \cite{R13} & 点ごとの評価を非減少な \(\min\{F,B_d\}\) によって累積化する \\
 付録~\ref{app:low-mr-envelope}の低域改善 & 16係数、四分の一上界 \cite{MRQuarterCriterion663}、有限分類 \cite{R21} & 追加係数を組み合わせた包絡の単調性を紙上で示す \\
 有限底の存在上界（補題~\ref{prop:structural-agp-bound}） & \lean|leastPassingCarmichael_le_golden_GRH| \cite{AGPQuantLean} & 現行の定理を引用する。補題~\ref{prop:finite-base-duality}・\ref{cor:cumulative-agp-lower}は紙上の帰結 \\
 改良スプラインの判定 & \lean|refined_prime_criterion_27006127589021|、\lean|refined_global_witness_27006127589021| \cite{MRQuadratic} & \(L\ge8\) の厳密上界。小入力の評価との接続は第~\ref{sec:mr-spline-global}節 \\
 中域の上下界 & \lean|refined_prime_upper_past_support|、\lean|refined_prime_lower_log28_of_psi| \cite{MRRefinedMiddlePrimeUpper,MRRefinedMiddlePrimeLower} & 式~\eqref{eq:mr-spline-upper} と式~\eqref{eq:mr-spline-lower-jump} から導く下界を接続する \\
 係数 \(0.27\) の有限判定 & \lean|refined_prime_027_of_psi|、\lean|refined_strict_witness_027_of_psi| \cite{MRRefinedFinite027} & \(L\le300000\) で GRH と片側 Chebyshev 評価を仮定する \\
-系 J & \lean|prime_millerRabin_027007_gaussian_criterion| \cite{R13} & 全域の Gaussian 補正形の判定同値 \\
+主定理~\ref{thm:J} & \lean|prime_millerRabin_027007_gaussian_criterion| \cite{R13} & 全域の Gaussian 補正形の判定同値 \\
 Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|mr_compressed_prefix|、\lean|mr_affine_prefix| & \(L\ge663\) を覆う二次上界の選択。係数と上端は \lean|CoefficientRefinement.lean| にある \\
 \end{longtable}
 
@@ -49,9 +49,12 @@ Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|
 
 \paragraph{素因子構造の被覆}
 \lean|CompositeFactorPartition.lean| の \lean|composite_factor_cases| は、
-合成数を五つの条件で覆う。例えば \(81=3^4\) は
+合成数を五つの条件で覆う。 証明では一様型、平方因子、四因子以上の順に分岐し、それ以外を相異なる二素因子または三素因子の場合に帰着する。
+
+\begin{paperexample}[二つの入力条件を満たす81]
+\(81=3^4\) は
 \lean|SquareFactor| と、重複度込みで四因子以上を数える \lean|FourFactors| の両方を満たす。
-証明では一様型、平方因子、四因子以上の順に分岐し、それ以外を相異なる二素因子または三素因子の場合に帰着する。
+\end{paperexample}
 
 \paragraph{改良スプラインの数値認証}
 \lean|refined_correlation_pole_certified| は標本重み、正側の三次補間部、減衰部の評価を合わせ、中域と高域が共有する極の下界を与える（第~\ref{sec:mr-spline-pole}節）。\cite{MRFixedTail}
@@ -59,7 +62,7 @@ Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|
 \paragraph{有限認証の規模}
 K186 では \lean|k186_finite_gap_pos_grouped| が18端点の下界と閉区間の曲率上界を使い、17区間の補間で \(30\le x\le61\) の正値性を示す。\lean|k186_finite_budget| はこの正値性を使う。最小補間余裕は \(307974121379/8192000000000\) で、\([635/16,1363/32]\) で得られる。\cite{MRK186CheckedBudget}
 
-四つの判定定理の公理依存を調べるコマンドを付録~\ref{app:mr-audit-target}に示す。
+付録~\ref{app:mr-audit-target}に、公理依存の検査と外部カーネルによる再検査の手順を示す。小規模な定理でlean4leanとNanodaによる検査を確認した。両検査器による本稿の四定理の判定は未確認である。
 
 \subsection{短い数値証明書と有限計算}\label{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97}
 

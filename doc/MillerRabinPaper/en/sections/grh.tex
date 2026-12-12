@@ -1,10 +1,26 @@
 \Needspace{11\baselineskip}
 \section{The generalized Riemann hypothesis}\label{sec:grh}
 
+The generalized Riemann hypothesis (GRH) says that the \textbf{nontrivial zeros}
+of Dirichlet \(L\)-functions lie on a single vertical line, the critical line.
+A zero is a point where the function takes the value zero. The real part
+\(\sigma\) of \(s=\sigma+it\) gives its horizontal position, and the critical
+line is at \(\sigma=1/2\). To distinguish the nontrivial zeros, we first build
+an \(L\)-function from a character and extend it beyond the region where its
+series converges.
+
+The four propositions in this section differ in the characters they quantify
+over, the region of the complex plane they cover, and whether they locate zeros
+or rule them out. They are equivalent, so any one of the four implies the
+other three.\cite{G3,G4}
+
 \subsection{One character and its L-function}\label{sec:grh-characters}
 
-The four propositions used in this paper differ in the characters they quantify over, the region of the complex plane they cover, and whether they locate zeros or rule them out.\cite{G3,G4} Start with one example in which a character supplies the coefficients of an \(L\)-function.
+\begin{basicdefinition}[Dirichlet character as a homomorphism on units]
+A character \(\chi\) modulo \(q\) is a homomorphism from the group of units to the nonzero complex numbers, extended by zero on nonunits.
+\end{basicdefinition}
 
+\begin{paperexample}[Values of the quadratic character modulo five]
 The quadratic character \(\chi_5\) modulo 5 takes value 0 at residue 0, value 1 at the nonzero squares, and value \(-1\) at the other residues. The nonzero squares are 1 and 4, so the period table and the first terms are
 \[
 \begin{array}{c|rrrrr}
@@ -14,13 +30,19 @@ n\bmod 5 &0&1&2&3&4\\ \hline
 \qquad
 L(s,\chi_5)=1-2^{-s}-3^{-s}+4^{-s}+6^{-s}-\cdots .
 \]
-In general, a character \(\chi\) modulo \(q\) is a homomorphism from the group of units to the nonzero complex numbers, extended by zero on nonunits.
+\end{paperexample}
 
 \subsection{From Dirichlet series to analytic continuation}\label{sec:grh-analytic-continuation}
 
 For complex \(s=\sigma+it\) and positive real \(x\), define \(x^{-s}=\exp(-s\log x)\). Its absolute value is \(x^{-\sigma}\). Thus \(\sum_{n\ge1}\chi(n)n^{-s}\) converges absolutely when \(\sigma>1\) and defines a holomorphic, or complex differentiable, function there. GRH concerns zeros in \(0<\sigma<1\), to the left of this region of absolute convergence.
 
-\paragraph{Extending the zeta function explicitly}
+\begin{basicdefinition}[Analytic and meromorphic continuation]
+An \textbf{analytic continuation} agrees with the original function on the overlap and is holomorphic on a larger domain. A continuation that allows poles is \textbf{meromorphic}.
+\end{basicdefinition}
+
+The identity theorem for holomorphic functions gives uniqueness on the connected continuation domain.
+
+\begin{paperexample}[The character modulo one and the Riemann zeta function]
 The unique character modulo one gives \(L(s,\chi)=\zeta(s)=\sum_{n\ge1}n^{-s}\) when \(\sigma>1\). Subtract the integral of \(x^{-s}\) over \([n,n+1]\) from \(n^{-s}\). These nearby values largely cancel. Add back the integrals to obtain
 \begin{equation}\label{eq:grh-zeta-continuation}
  \zeta(s)=\frac{1}{s-1}
@@ -30,17 +52,25 @@ The unique character modulo one gives \(L(s,\chi)=\zeta(s)=\sum_{n\ge1}n^{-s}\) 
 \end{equation}
 The first term is \(\int_1^\infty x^{-s}\,dx\). Using \(\frac{d}{dx}x^{-s}=-s x^{-s-1}\) bounds the absolute value of the difference by \(|s|n^{-\sigma-1}\). The series on the right therefore converges uniformly on every compact subset of \(\sigma>0\), giving a holomorphic function throughout this region away from \(s=1\). The series part is holomorphic near \(s=1\), where \(1/(s-1)\) gives a simple pole.
 
-An \textbf{analytic continuation} agrees with the original function on the overlap and is holomorphic on a larger domain. A continuation that allows poles is \textbf{meromorphic}. At \(s=1/2\), for example, \(\sum n^{-1/2}\) diverges, while the series of differences in \eqref{eq:grh-zeta-continuation} converges and gives \(\zeta(1/2)\) together with the first term. The identity theorem for holomorphic functions gives uniqueness on the connected continuation domain.
+At \(s=1/2\), \(\sum n^{-1/2}\) diverges, while the series of differences in \eqref{eq:grh-zeta-continuation} converges and gives \(\zeta(1/2)\) together with the first term.
+\end{paperexample}
 
 \paragraph{How a character supplies cancellation}
-Consider the character modulo 5 that returns 0 on multiples of 5 and 1 everywhere else. A character that takes value 1 on every unit is called \textbf{principal}. The character \(\chi_5\) above takes value \(-1\) on the unit 2, so it is \textbf{nonprincipal}.
 
-The quadratic character modulo 5 sums to \(0+1-1-1+1=0\) in each period. The same holds for every nonprincipal character \(\chi\). Choose a unit \(u\) with \(\chi(u)\ne1\). Multiplication by \(u\) permutes the residue classes and leaves their sum unchanged, while multiplying every term by \(\chi(u)\). Hence the partial sums \(A_\chi(x)=\sum_{n\le x}\chi(n)\) stay bounded. Partial summation gives
+\begin{basicdefinition}[Principal character]
+A character that takes value 1 on every unit is called \textbf{principal}.
+\end{basicdefinition}
+
+Every nonprincipal character \(\chi\) sums to zero over a full period. Choose a unit \(u\) with \(\chi(u)\ne1\). Multiplication by \(u\) permutes the residue classes and leaves their sum unchanged, while multiplying every term by \(\chi(u)\). Hence the partial sums \(A_\chi(x)=\sum_{n\le x}\chi(n)\) stay bounded. Partial summation gives
 \begin{equation}\label{eq:grh-dirichlet-continuation}
  L(s,\chi)=s\int_1^\infty A_\chi(x)x^{-s-1}\,dx
  \qquad(\Re s>1).
 \end{equation}
 Because \(\lvert A_\chi(x)\rvert\le q\), the absolute value of \(sA_\chi(x)x^{-s-1}\) is at most \(q|s|x^{-\sigma-1}\). The integral therefore converges uniformly on compact subsets of \(\sigma>0\) and gives a holomorphic continuation to the open critical strip.
+
+\begin{paperexample}[Sums of the principal and quadratic characters modulo five]
+The principal character modulo 5 is zero on multiples of 5 and one elsewhere. The quadratic character \(\chi_5\) is nonprincipal since \(\chi_5(2)=-1\), and its period sum is \(0+1-1-1+1=0\).
+\end{paperexample}
 
 To reach the whole plane, one can group terms by residue class and use the Hurwitz zeta function \(\zeta(s,a)=\sum_{j\ge0}(j+a)^{-s}\) for \(0<a\le1\) and \(\Re s>1\). Euler--Maclaurin corrections to the difference between the sum and the integral successively extend the region of convergence to the left. Each \(\zeta(s,a)\) continues meromorphically with a simple pole of residue 1 at \(s=1\). Since
 \[
@@ -49,12 +79,15 @@ To reach the whole plane, one can group terms by residue class and use the Hurwi
 \]
 the zero period sum cancels the pole for nonprincipal characters, giving a holomorphic function on the whole plane. A principal character takes value 1 on every unit, so its period sum is positive and the simple pole remains. In Mathlib, \lean|DirichletCharacter.LFunction_eq_LSeries| gives agreement with the series and \lean|DirichletCharacter.differentiableAt_LFunction| gives holomorphy after continuation.\cite{G5,G6}
 
+\begin{basicdefinition}[Open critical strip and critical line]
 The \textbf{open critical strip} consists of the points \(0<\Re s<1\). Its central line \(\Re s=1/2\) is the \textbf{critical line}.
+\end{basicdefinition}
 
 \subsection{S. Open-strip zeros of all characters}
 \label{sec:grh-assumption}
 \label{dirichlet-ux6307ux6a19ux3068ux958bux81e8ux754cux5e2fux5185ux96f6ux70b9ux306bux3088ux308bux4e3bux5b9aux7fa9}
 
+\begin{basicdefinition}[GRH for all characters \(\mathcal S\)]
 For every positive integer \(q\), consider every character modulo \(q\). The proposition \(\mathcal S\) says that every zero in the open critical strip has real part \(1/2\). The boundary lines \(\Re s=0,1\) are outside this quantifier.
 \begin{equation}\label{eq:grh-all-strip}
 \begin{aligned}
@@ -63,14 +96,20 @@ For every positive integer \(q\), consider every character modulo \(q\). The pro
 &0<\Re s<1,\quad L(s,\chi)=0\quad\Longrightarrow\quad\Re s=\frac12 .
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
 
 \subsection{P. Open-strip zeros of primitive characters}\label{sec:grh-primitive-character}
 
-The units modulo 10 are \(1,3,7,9\). Reducing them modulo 5 gives \(1,3,2,4\). Looking these up in the \(\chi_5\) table in Section~\ref{sec:grh-characters} gives \(1,-1,-1,1\). Assign zero to integers sharing a factor with 10. For example, the value at 2 changes from \(\chi_5(2)=-1\) to \(\chi_{10}(2)=0\). This construction from a smaller modulus is called \textbf{induction}.
+\begin{basicdefinition}[Induction, conductor, and primitive character]
+If \(d\mid q\), reduce each unit modulo \(q\) to a residue modulo \(d\) and look up the character value there. Give value zero to the nonunits modulo \(q\). This induces a character from modulus \(d\) to modulus \(q\). The smallest modulus that can supply the values in this way is the \textbf{conductor}. A character is \textbf{primitive} when its conductor equals its modulus.
+\end{basicdefinition}
+
+\begin{paperexample}[Inducing a quadratic character from modulus five to modulus ten]
+The units modulo 10 are \(1,3,7,9\). Reducing them modulo 5 gives \(1,3,2,4\). Looking these up in the \(\chi_5\) table in Section~\ref{sec:grh-characters} gives \(1,-1,-1,1\). Assign zero to integers sharing a factor with 10. For example, the value at 2 changes from \(\chi_5(2)=-1\) to \(\chi_{10}(2)=0\).
 
 Could an even smaller divisor of 10 supply the same values? Modulo 1 all integers have the same residue. Modulo 2 the integers 1 and 3 have the same residue. But \(\chi_{10}(1)=1\) and \(\chi_{10}(3)=-1\), so a table modulo 1 or 2 cannot give both values. Modulus 5 is the smallest one that determines \(\chi_{10}\) on the units modulo 10.
 
-In general, if \(d\mid q\), reduce each unit modulo \(q\) to a residue modulo \(d\) and look up the character value there. Give value zero to the nonunits modulo \(q\). This induces a character from modulus \(d\) to modulus \(q\). The smallest modulus that can supply the values in this way is the \textbf{conductor}. A character is \textbf{primitive} when its conductor equals its modulus. The character \(\chi_5\) cannot come from modulus one, because 1 and 2 have different character values but the same residue modulo 1. Thus \(\chi_5\) is primitive. The induced \(\chi_{10}\) has the same conductor 5.
+The character \(\chi_5\) cannot come from modulus one, because 1 and 2 have different character values but the same residue modulo 1. Thus \(\chi_5\) is primitive. The induced \(\chi_{10}\) has the same conductor 5.
 
 \begin{center}
 \begin{tabular}{lcccc}
@@ -90,7 +129,11 @@ In this example only the odd terms remain. Complete multiplicativity gives
 L(s,\chi_{10})=L(s,\chi_5)-\chi_5(2)2^{-s}L(s,\chi_5)
              =(1+2^{-s})L(s,\chi_5).
 \]
-The identity first holds by absolute convergence and then by analytic continuation. For \(\Re s>0\), \(|2^{-s}|<1\), so the functions have the same zeros in the open strip. The proposition \(\mathcal P\) restricts the character quantifier in \(\mathcal S\) to primitive characters.
+The identity first holds by absolute convergence and then by analytic continuation. For \(\Re s>0\), \(|2^{-s}|<1\), so the functions have the same zeros in the open strip.
+\end{paperexample}
+
+\begin{basicdefinition}[GRH for primitive characters \(\mathcal P\)]
+The proposition \(\mathcal P\) restricts the character quantifier in \(\mathcal S\) to primitive characters.
 \begin{equation}\label{eq:grh-primitive-strip}
 \begin{aligned}
 \mathcal P:\quad&
@@ -98,10 +141,18 @@ The identity first holds by absolute convergence and then by analytic continuati
 &0<\Re s<1,\quad L(s,\chi)=0\quad\Longrightarrow\quad\Re s=\frac12 .
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
 
 \subsection{G. Nontrivial zeros of primitive characters}
 
-For a primitive character, write \(\chi(-1)=(-1)^a\) with \(a\in\{0,1\}\). To express the symmetry of the functional equation, use the conductor-normalized completion \(\Lambda(s,\chi)=q^{(s+a)/2}L^*_\chi(s)\). The Mathlib normalization \(L^*_\chi(s)=\pi^{-(s+a)/2}\Gamma((s+a)/2)L(s,\chi)\) and the separate conductor term enter Section~\ref{proof:completed-mellin-contour}. The Gamma function has no zeros and has simple poles at the nonpositive integers. Its reciprocal therefore vanishes at \(s=-a,-a-2,\ldots\). For a primitive nonprincipal character, entireness of the completed function gives zeros of \(L\) at those points. For modulus one, \(\zeta(0)=-1/2\), so the list starts at the first negative even integer.
+For a primitive character, write \(\chi(-1)=(-1)^a\) with \(a\in\{0,1\}\). To express the symmetry of the functional equation, use the conductor-normalized completion \(\Lambda(s,\chi)=q^{(s+a)/2}L^*_\chi(s)\). The Mathlib normalization \(L^*_\chi(s)=\pi^{-(s+a)/2}\Gamma((s+a)/2)L(s,\chi)\) and the separate conductor term enter Section~\ref{proof:completed-mellin-contour}.
+
+The Gamma function has no zeros and has simple poles at the nonpositive integers. The reciprocal Gamma factor therefore vanishes at \(s=-a,-a-2,\ldots\). For a primitive nonprincipal character, the completed function is holomorphic throughout the plane. Multiplying by the reciprocal Gamma factor to recover \(L\) gives zeros at those points.
+
+At modulus one, \(L=\zeta\) and \(\zeta(0)=-1/2\), so the list starts at the first negative even integer. The three cases are
+
+\begin{basicdefinition}[Trivial and nontrivial zeros]
+The following set lists the trivial zeros of a primitive character. All other zeros of its L-function are nontrivial.
 \begin{equation}\label{eq:dirichlet-trivial-zeros}
 Z_{\mathrm{triv}}(\chi)=
 \begin{cases}
@@ -110,6 +161,9 @@ Z_{\mathrm{triv}}(\chi)=
 \{-1,-3,-5,\ldots\},&q>1,\ \chi(-1)=-1.
 \end{cases}
 \end{equation}
+\end{basicdefinition}
+
+\begin{basicdefinition}[Nontrivial-zero formulation \(\mathcal G\)]
 The proposition \(\mathcal G\) says that for each primitive character, every zero in the complex plane outside this list of trivial zeros lies on the critical line.
 \begin{equation}\label{eq:grh-nontrivial-zeros}
 \begin{aligned}
@@ -119,11 +173,17 @@ The proposition \(\mathcal G\) says that for each primitive character, every zer
 \quad\Longrightarrow\quad\Re s=\frac12,
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
 
-Primitivity matters at the boundary. In the induced example, set \(s_0=i\pi/\log 2\). Then \(2^{-s_0}=-1\) and \(L(s_0,\chi_{10})=0\). This point has real part zero and is outside the list of real integer trivial zeros. The finite Euler factor produces its zero outside the open strip, so \(\mathcal S\) needs no additional exclusions.
+Primitivity matters at the boundary. The finite Euler factor produces its zero outside the open strip, so \(\mathcal S\) needs no additional exclusions.
+
+\begin{paperexample}[A zero from an Euler factor of an induced character]
+For the character \(\chi_{10}\) induced modulo 10, set \(s_0=i\pi/\log 2\). Then \(2^{-s_0}=-1\) and \(L(s_0,\chi_{10})=0\). This point has real part zero and is outside the list of real integer trivial zeros.
+\end{paperexample}
 
 \subsection{A. Nonvanishing to the right of the critical line}
 
+\begin{basicdefinition}[Nonvanishing formulation \(\mathcal A\)]
 The proposition \(\mathcal A\) requires \(L(s,\chi)\ne0\) to the right of the critical line for every character. Its sole exception is the pole at \(s=1\) for the principal character \(\chi_0\).
 \begin{equation}\label{eq:grh-right-nonvanishing}
 \begin{aligned}
@@ -133,6 +193,8 @@ The proposition \(\mathcal A\) requires \(L(s,\chi)\ne0\) to the right of the cr
 \quad\Longrightarrow\quad L(s,\chi)\ne0.
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
+
 The disjunction \(\chi\ne\chi_0\lor s\ne1\) has the following cases.
 \begin{center}
 \begin{tabular}{lcc}
@@ -200,6 +262,8 @@ Conversely, under \(\mathcal A\) a primitive character cannot have an open-strip
 \subsection{Formulation of RH}
 \label{rh-ux306eux5b9aux5f0fux5316ux3068ux6cd51ux3078ux306eux7279ux6b8aux5316}
 The zeta zero condition is
+
+\begin{basicdefinition}[Riemann hypothesis]
 \begin{equation}\label{eq:rh-zeta-zeros}
 \begin{aligned}
 \mathcal R_\zeta:\quad&
@@ -208,6 +272,76 @@ s\notin\{-2,-4,-6,\ldots\},\quad s\ne1\\
 &\Longrightarrow\Re s=\frac12.
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
+
+\begin{basictheorem}[The \texorpdfstring{\(\psi\)}{psi} error bound and RH]\label{thm:rh-of-psi-error}
+\[
+\left[
+  \exists C>0,\ \exists X_0\in\mathbb R,
+  \forall x\ge X_0,\quad
+  |\psi(x)-x|\le C\sqrt{x}\log^2 x
+\right]\Longleftrightarrow \mathrm{RH}.
+\]
+\end{basictheorem}
+
+\begin{proof}
+Assume RH. For \(x\ge\max\{101,e\}\), the Lee--Nosal estimate in Theorem~\ref{thm:lee-nosal-rh} gives
+\(|\psi(x)-x|\le(8\pi)^{-1}\sqrt{x}\log^2x\), since \(\log\log x\ge0\).
+
+Conversely, assume the error bound. Since \(\log^2 x=O(x^\varepsilon)\) for every \(\varepsilon>0\), the integral
+\[
+M(s)=\int_1^\infty(\psi(x)-x)x^{-s-1}\,dx
+\]
+is holomorphic for \(\Re s>1/2\). For \(\Re s>1\), partial summation of the von Mangoldt series gives
+\(-\zeta'(s)/\zeta(s)=sM(s)+s/(s-1)\).
+Let \(Z(s)\) be the holomorphic extension of \((s-1)\zeta(s)\) at \(s=1\).
+The identity theorem gives \(Z'=(-1-sM)Z\) throughout \(\Re s>1/2\).
+As \(Z(1)=1\), the function \(Z\) is nonzero as a function. At any zero in this half-plane, the derivative would have vanishing order one less than that of \(Z\), while the right-hand side has order at least that of \(Z\). Thus there are no such zeros. The functional equation excludes nontrivial zeros on the other side of the critical line, giving RH.
+\end{proof}
+
+In Lean, \lean|riemannHypothesis_iff_psiError| gives the equivalence, and \lean|riemannHypothesis_of_psiError| derives RH from the error bound.
+
+\subsection{Dedekind zeta, ERH, and the implication to GRH}\label{sec:erh-to-grh}
+
+\begin{basicdefinition}[Dedekind zeta function]\label{def:dedekind-zeta}
+Let \(\mathcal O_K\) be the ring of integers of a number field \(K\), and write
+\(N\mathfrak a=\#(\mathcal O_K/\mathfrak a)\) for the absolute norm of a nonzero integral ideal \(\mathfrak a\).
+For \(\Re s>1\), the Dedekind zeta function is
+\[
+\zeta_K(s)=\sum_{0\ne\mathfrak a\subseteq\mathcal O_K}(N\mathfrak a)^{-s}
+          =\sum_{n\ge1}\frac{\#\{\mathfrak a:N\mathfrak a=n\}}{n^s}.
+\]
+\end{basicdefinition}
+
+\begin{basicdefinition}[Extended Riemann hypothesis]\label{def:erh}
+The extended Riemann hypothesis (ERH) asserts that for every number field \(K\) there is an entire function \(Z_K\) such that
+\[
+Z_K(s)=(s-1)\zeta_K(s)\quad(\Re s>1),
+\qquad
+[\Re s>0\ \text{and}\ Z_K(s)=0]\Longrightarrow\Re s=\tfrac12.
+\]
+\end{basicdefinition}
+
+\begin{basictheorem}[From ERH to Dirichlet GRH]\label{thm:grh-of-erh}
+ERH in Definition~\ref{def:erh} implies GRH for Dirichlet L-functions.
+\end{basictheorem}
+
+\begin{proof}
+Fix a primitive character \(\chi\) of modulus \(q\), and let \(K=\mathbb Q(\zeta_q)\) be the \(q\)-th cyclotomic field.
+On \(\Re s>1\), cyclotomic zeta factorization gives
+\[
+\zeta_K(s)=\prod_{\psi\bmod q}L(s,\psi^{\mathrm{prim}}),
+\]
+where \(\psi^{\mathrm{prim}}\) is the primitive character inducing \(\psi\). This product includes the Euler factors at primes dividing \(q\).\cite[Theorem 19.15]{GERH}
+
+For each rational prime \(p\), write \(q=p^a m\) with \(p\nmid m\). The factors with conductor coprime to \(p\) are indexed by the characters modulo \(m\). If \(f\) is the order of \(p\) in \((\mathbb Z/m\mathbb Z)^\times\), their values at \(p\) take each \(f\)-th root of unity \(\varphi(m)/f\) times. There are also \(\varphi(m)/f\) prime ideals above \(p\), each of norm \(p^f\). Thus both local factors are \((1-p^{-fs})^{-\varphi(m)/f}\).
+
+Both \(Z_K\) and the product multiplied by \(s-1\) are holomorphic on \(\mathbb C\setminus\{1\}\). They agree on \(\Re s>1\), so the identity theorem gives equality throughout \(\mathbb C\setminus\{1\}\).
+If \(L(\rho,\chi)=0\) and \(0<\Re\rho<1\), then \(\chi\) is itself primitive and one factor vanishes, giving \(Z_K(\rho)=0\).
+ERH gives \(\Re\rho=1/2\). This proves the primitive open-strip condition \(\mathcal P\), which is equivalent to \(\mathcal G\).
+\end{proof}
+
+In Lean, \lean|NumberField.dedekindZeta| is the series on its half-plane of convergence, and \lean|ExtendedRiemannHypothesis| expresses Definition~\ref{def:erh}. The theorem \lean|cyclotomicZetaFactorization| proves the product formula by matching the local factors, including the ramified primes. The theorem \lean|grh_of_erh| uses this factorization to transfer the zeros and derive Dirichlet GRH from ERH.
 
 \subsection{Deriving RH from GRH by specialization to modulus one}
 \label{sec:rh-from-grh}
@@ -321,3 +455,15 @@ theorem riemannZetaZerosOnLine_iff : RiemannZetaZerosOnLine ↔ RiemannHypothesi
 
 \subsection{External references and the GRH hypothesis}\label{sec:grh-external}
 The external repository's \texttt{src/Statements.lean} and \texttt{src/Main.lean} are references for comparing formulations of GRH and RH. The GRH used to prove the criteria in this paper is supplied by the Comparator hypothesis.\cite{G1,G3,R13}
+
+\paragraph{From the zero condition to a witness bound}
+The four Comparator criteria assume \(\mathcal S\) and use
+\lean|zeros_on_line_iff_grh| to obtain \(\mathcal G\), the formulation used
+in the library.
+Under \(\mathcal G\), each nontrivial zero of a primitive character's
+\(L\)-function has the form \(\rho=\tfrac12+i\gamma\). The explicit
+formula~\eqref{eq:mr-spline-explicit-formulas} for the refined spline
+sums the Fourier transform of the test function \(f\) at these heights
+\(\gamma\), counting multiplicities. Section~\ref{sec:mr-spline-global}
+chooses weights that control this zero sum and uses the formula to bound
+the corresponding sum over prime powers.

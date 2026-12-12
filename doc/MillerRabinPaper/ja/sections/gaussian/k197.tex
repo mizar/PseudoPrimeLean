@@ -38,9 +38,11 @@
 \[
  -4(\psi(X)-X)W_X(X)\le \frac{4E\cdot0.09319732}{a}
 \]
-となる。この扱いは\hyperlink{proof:bridge663-boundary-transfer}{四分の一評価の最終区間}と共通する。
+となる。この扱いは\hyperlink{proof:bridge663-boundary-transfer}{四分の一評価の最終区間}と共通する。 \lean|witness_below1000_of_boundary| はこれを主指標側の下界に入れ、導手項と補助シフトの評価を合わせる。半径の尺度が固定された行で一次項の傾き \lean|k197Slope| が非正なら、\lean|wide_linear_lower| はその項の下界を対数区間の右端で取る。\lean|mid_pair_false_with_abel| はその下界と反射・尾部の評価から全通過を排除する。こうして行ごとの証人を得て、\hyperlink{proof:gaussian-prefix-cutoff-cert}{切断値の認証}で共通の上限に移す。
 
-例えば \lean|gaussian_k197_cell133_witness| は \(6415/4\le L\le6543/4\) に対して \(a=820.8\)、\([A,B]=[673799,700957]\)、\(E=379\) を用い、境界項を \(0.17214\) 以下とする。\lean|witness_below1000_of_boundary| はこれを主指標側の下界に入れ、導手項と補助シフトの評価を合わせる。半径の尺度が固定された行で一次項の傾き \lean|k197Slope| が非正なら、\lean|wide_linear_lower| はその項の下界を対数区間の右端で取る。\lean|mid_pair_false_with_abel| はその下界と反射・尾部の評価から全通過を排除する。こうして行ごとの証人を得て、\hyperlink{proof:gaussian-prefix-cutoff-cert}{切断値の認証}で共通の上限に移す。
+\begin{paperexample}[K197の第133区間の境界評価]
+\lean|gaussian_k197_cell133_witness| は \(6415/4\le L\le6543/4\) に対して \(a=820.8\)、\([A,B]=[673799,700957]\)、\(E=379\) を用い、境界項を \(0.17214\) 以下とする。
+\end{paperexample}
 
 \paragraph{K197 の最終区間と K131 への接続}\hypertarget{proof:gaussian-k197-last}{}
 \lean|gaussian_k197_row163_witness| は \([9039/4,9055/4]\) を \(9047/4\) で分け、両方で尺度 \(s=514237612213/500000000000\) を使う。切断値 \(X=(sL/2)^2\) の範囲を前半は \([1350356,1352748]\)、後半は \([1352747,1355142]\) に囲い、それぞれ \(\psi(X)-X\ge-283\)、\(\psi(X)-X\ge-275\) を使う。\hyperlink{proof:gaussian-k197-later}{境界項の比較}に半径の下界 \(1162\)、\(1163\) を代入すると、損失はそれぞれ \(0.0908\)、\(0.08815\) 以下となる。これらを導手項と補助シフトの下界と合わせ、\lean|witness_below1165| が全通過を排除する。

@@ -150,8 +150,11 @@ Mathlibの \lean|Complex.sinh_mul_I| を用いると、虚軸上では
 \[
  \frac{41}{120}(\log r)^2+\frac{739}{720}\log r+\frac{10631}{11520}<\frac r{16}
 \]
-である。\lean|triangle_mangoldt_lower_313| と \lean|triangle_mangoldt_lower_316| はこの条件を各半径区間で認証する。例えば後者では \(313\le r\le316\) と \(\log316\le144/25\) を代入する。主積分の下界から誤差を引くと \(3943r/400\) となる。これが\hyperlink{proof:kernel570-triangle-mass632}{同符号の重みの下界}に入る無指標和の評価である。
+である。\lean|triangle_mangoldt_lower_313| と \lean|triangle_mangoldt_lower_316| はこの条件を各半径区間で認証する。 これが\hyperlink{proof:kernel570-triangle-mass632}{同符号の重みの下界}に入る無指標和の評価である。
 
+\begin{paperexample}[半径313から316までの三角重みの下界]
+後者では \(313\le r\le316\) と \(\log316\le144/25\) を代入する。主積分の下界から誤差を引くと \(3943r/400\) となる。
+\end{paperexample}
 
 \paragraph{幅18の支持の下半分における主指標和}\hypertarget{proof:refined-width18-lower-support}{}
 \(e^{-36}x<t\le x\) では重みは \(w_x(t)=(36+\log(t/x))(t/x)^{-1/2}\) である。下端で重みが0、上端で36になるので、部分和公式は重み付きMangoldt和を

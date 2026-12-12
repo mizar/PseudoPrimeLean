@@ -1,28 +1,75 @@
-\section{From the strong test to weighted sums over primes}\label{sec:mr-proof-roadmap}
+\section{The strong Miller--Rabin test and primality testing}\label{sec:mr-proof-roadmap}
 
-If an integer passes the strong Miller--Rabin test at successive prime bases, how far must we go before we can conclude that it is prime? We start with one test by hand and work toward the inequality that rules out a composite passing every base in a given range.
+If an integer passes the strong Miller--Rabin test at successive prime bases, how far must we go before we can conclude that it is prime? We review the passing conditions, explain how weighted sums over primes give a witness bound, and use that bound to choose the prime bases for a primality test.
 
-\subsection{Testing 561 at base two}\label{sec:roadmap-strong-test}
+\subsection{2-adic valuation and conditions for passing the MR test}\label{sec:roadmap-strong-test}
 
-For odd \(n>1\), write \(n-1=2^s d\) with \(d\) odd. A base \(a\) passes if \(a^d\) is 1 modulo \(n\), or if any value obtained from \(a^d\) by at most \(s-1\) squarings is \(-1\) modulo \(n\). A base sharing a prime factor with \(n\) cannot give either residue.
+The 2-adic valuation is the case \(p=2\) of the \hyperlink{def:mr-p-adic-valuation}{\(p\)-adic valuation defined in Section~1}.
+For odd \(n>1\), setting \(s=v_2(n-1)\) gives \(n-1=2^s d\) with \(d\) positive and odd.
+The squaring chain below evaluates the \hyperlink{def:mr-pass}{passing condition \(\operatorname{Pass}(n,a)\) defined in Section~1}.
 
-For \(561=3\cdot11\cdot17\), we have \(560=2^4\cdot35\). At base two the calculation is
+Compute \(a^d\) modulo \(n\), followed by up to \(s-1\) squarings.
+If the base shares a prime factor with \(n\), every positive power is zero
+modulo that factor, so neither condition holds. A chain that ends at 1
+still fails if it starts at another residue and never reaches \(-1\).
+
+\begin{paperexample}[Factorization and valuations of 18]
+\(18=2\cdot3^2\) gives \(v_2(18)=1\) and \(v_3(18)=2\). Since 5 does not divide 18 even once, \(v_5(18)=0\).
+\end{paperexample}
+
+\begin{paperexample}[Base-two MR test for 341]
+For \(n=341=11\cdot31\), the divisions \(340\to170\to85\) give \(s=v_2(340)=2\) and \(d=85\). At base two,
 \[
- 2^{35}\equiv263,\qquad
- 263^2\equiv166,\qquad 166^2\equiv67,\qquad67^2\equiv1
- \pmod{561}.
+ 2^{85}\equiv32,\qquad 32^2\equiv1\pmod{341}.
 \]
-The first value differs from 1, and none of \(263,166,67,1\) is \(-1\). Base two rejects 561. Ending at 1 does not suffice when the chain misses \(-1\) and starts at a different residue.
+The first value differs from 1, and neither of the tested values \(32,1\) is \(-1\). Base two rejects 341.
+\end{paperexample}
 
 \subsection{Compare the squaring chain at each prime factor}\label{sec:roadmap-local}
 
-Successively dividing 560 by 2 gives \(560\to280\to140\to70\to35\), stopping at the odd number 35. We call the count of four divisions the \textbf{2-adic valuation} of 560 and write \(v_2(560)=4\). More generally, for a positive integer \(m\) and a prime \(p\), the \textbf{\(p\)-adic valuation} \(v_p(m)\) counts how many times we can divide \(m\) by \(p\) while keeping an integer quotient. In the prime factorization of \(m\), it is the exponent on \(p\). Equivalently, it is the largest exponent \(k\) for which \(p^k\) divides \(m\). For example, \(18=2\cdot3^2\) gives \(v_2(18)=1\) and \(v_3(18)=2\). Since 5 does not divide 18 even once, \(v_5(18)=0\). We use the 2-adic valuation below.
+If a step gives \(-1\) modulo \(n\), it gives \(-1\) at the same step modulo every prime factor.
 
-If a step gives \(-1\) modulo \(n\), that same step gives \(-1\) modulo every prime factor of \(n\). Here \(67\) is \(1\) modulo 3 and 11 and \(-1\) modulo 17. The next square is 1 at each prime, but the mismatched signs give \(67\not\equiv\pm1\pmod{561}\). The multiplicative order of a unit is the least positive exponent that gives 1. The steps align when the multiplicative orders at the prime factors have the same 2-adic valuation. In the example, the first value \(263\) is \(-1\) modulo 3 and 11. Modulo 17 the chain starts at \(8\) and continues \(8,13,-1\), so it reaches \(-1\) after two squarings. The \(v_2\) values of the three local orders are \(1,1,3\). For many composites this alignment requirement restricts the possible residues of passing bases modulo a small divisor. In the remaining case we compare the signs at three primes together.
+\begin{basicdefinition}[Multiplicative order]
+The multiplicative order of a unit is the least positive exponent that gives 1.
+\end{basicdefinition}
 
-\subsection{Construct a character modulo 5}\label{sec:roadmap-pair-characters}
+In general, a passing base must have the same 2-adic valuation of its order at every prime factor. If the first value is 1, all these valuations are zero. If a step gives \(-1\) at every prime, the common valuation is one plus the number of squarings to that step. Checking this condition at the prime factors restricts which bases can pass.
 
-Modulo 5, \(1^2\equiv4^2\equiv1\) and \(2^2\equiv3^2\equiv4\). Assign 1 to the nonzero squares, \(-1\) to the other units, and 0 to multiples of 5. This gives the quadratic character
+\begin{paperexample}[Local behavior of base two at the prime factors of 341]
+In the preceding subsection, testing \(n=341\) at base two gave the first value 32, which is \(-1\) modulo 11 and 1 modulo 31. The next square is 1 at both primes, but the first signs disagree. For base two, the orders modulo 11 and 31 are 10 and 5, with 2-adic valuations 1 and 0.
+\end{paperexample}
+
+\subsection{Dirichlet characters and quadratic characters}\label{sec:roadmap-pair-characters}
+
+A Dirichlet character assigns values to integers according to their residues. We write \(\chi\), the Greek letter chi, for the character. In \(\chi(a)\), the integer \(a\) in parentheses is the input, and the entire expression gives the character value at that input.
+
+\begin{basicdefinition}[Dirichlet character]
+A Dirichlet character modulo a positive integer \(Q\) is a function \(\chi\) from integers to complex numbers that satisfies all three conditions below.
+\begin{enumerate}
+\item \textbf{Periodicity.} For every integer \(a\), \(\chi(a+Q)=\chi(a)\). Thus integers with the same remainder modulo \(Q\) have the same character value.
+\item \textbf{Multiplicativity and the value at 1.} For every pair of integers \(a,b\), \(\chi(ab)=\chi(a)\chi(b)\). Also \(\chi(1)=1\).
+\item \textbf{When the value is zero.} The value \(\chi(a)\) is zero exactly when \(a\) and \(Q\) have a common divisor greater than 1.
+\end{enumerate}
+\end{basicdefinition}
+
+Residue classes coprime to \(Q\) are called units. Some positive integer power of a unit \(a\) is congruent to 1 modulo \(Q\). By periodicity and multiplicativity, raising \(\chi(a)\) to that power gives \(\chi(1)=1\). A number with some positive integer power equal to 1 is called a root of unity.
+
+To work with the signs \(1\) and \(-1\) that appear in the MR test, we use the quadratic character modulo an odd prime \(p\). We write it as \(\chi_p\), with the modulus \(p\) in the subscript.
+
+\begin{basicdefinition}[Quadratic character]
+Assign 0 to multiples of \(p\), 1 to the nonzero squares (the nonzero residues of integer squares), and \(-1\) to the remaining residues.
+\end{basicdefinition}
+
+Why does multiplying the character values give the same result as first multiplying the inputs? Modulo an odd prime \(p\), each nonzero square has exactly two square roots, \(x\) and \(-x\). Thus exactly half the nonzero residues are squares. Choose a nonzero nonsquare \(b\). If \(bx^2\) were a square, dividing by \(x^2\) would make \(b\) a square. Thus multiplying the nonzero squares by \(b\) gives distinct nonsquares and accounts for the other half.
+
+A product of two squares is a square. A product of two nonsquares is also a square, because each is \(b\) times a square and their product contains the square \(b^2\). If just one factor is a nonsquare, the product is a nonsquare. A product with a factor divisible by \(p\) has character value zero. Together these rules give \(\chi_p(ab)=\chi_p(a)\chi_p(b)\), a property called \textbf{multiplicativity}.
+
+The assignment by residues gives periodicity and the condition for a zero value. The product calculation gives multiplicativity, and \(\chi_p(1)=1\) because 1 is a square. In the next subsection we use this quadratic character to compare signs at prime factors.
+
+A single modulus can have different characters.
+
+\begin{paperexample}[Table of quadratic residues modulo five]
+Take \(p=5\). Then \(1^2\equiv4^2\equiv1\) and \(2^2\equiv3^2\equiv4\), giving the table
 \[
 \begin{array}{c|rrrrr}
 a\bmod5&0&1&2&3&4\\
@@ -30,28 +77,42 @@ a\bmod5&0&1&2&3&4\\
 \chi_5(a)&0&1&-1&-1&1.
 \end{array}
 \]
-It satisfies \(\chi_5(ab)=\chi_5(a)\chi_5(b)\). For example, \(2\cdot3\equiv1\pmod5\), so the two signs \(-1\) multiply to 1. A Dirichlet character is a multiplicative function of this kind. On units, the residue classes coprime to the modulus, it takes roots of unity as values. It is zero on integers with a common factor with the modulus. Section~\ref{sec:grh-characters} uses this character and its induction to modulus 10 to explain the formulations of GRH.
+The top row gives the remainder of \(a\) upon division by 5. The bottom row gives the value for that remainder. For example, \(\chi_5(2)=-1\) means that the quadratic character modulo 5 returns \(-1\) at input 2. The remainder of 7 upon division by 5 is also 2, so \(\chi_5(7)=-1\). Adding 5 to the input leaves the value unchanged. The zero in the table marks inputs that share a factor with 5. In the table for modulus 5, for instance, \(2\cdot3\equiv1\pmod5\) corresponds to \((-1)\cdot(-1)=1\).
+\end{paperexample}
 
-\subsection{Compare three signs}\label{sec:roadmap-ukt}
+\begin{paperexample}[A Dirichlet character of order four modulo five]
+Modulo 5 the powers of 2 cycle through \(1,2,4,3,1\). Assigning the values \(1,i,-1,-i\), where \(i^2=-1\), to the residues \(1,2,4,3\) and assigning zero to multiples of 5 also gives a Dirichlet character. Multiplying powers of 2 adds their exponents, and the corresponding powers of \(i\) multiply by the same rule.
+\end{paperexample}
 
-Consider a class of composites with three prime factors for which a passing base has the same quadratic character sign at all three. Write \(\chi_1,\chi_2,\chi_3\) for the quadratic characters at these primes. Section~\ref{sec:ukt-details} defines the class and derives the sign condition.
+Section~\ref{sec:grh-characters} uses the quadratic character in the table and its induction to modulus 10 to explain the formulations of GRH.
 
-Put \(\chi_{ij}=\chi_i\chi_j\) and average the three pair characters. Reversing all three local signs leaves the pair characters unchanged.
-\[
-\begin{array}{c|c|c}
-\text{representative }(\chi_1,\chi_2,\chi_3)&(\chi_{12},\chi_{13},\chi_{23})&\text{mean}\\
-\hline
-(+,+,+)&(+,+,+)&1\\
-(+,+,-)&(+,-,-)&-1/3\\
-(+,-,+)&(-,+,-)&-1/3\\
-(-,+,+)&(-,-,+)&-1/3
-\end{array}
-\]
-Agreement of the signs is necessary for passing. Assuming that every small prime base passes determines the signs at those primes and at their powers. Those signs enter the next sum.
+\subsection{Compare signs at the prime factors}\label{sec:roadmap-ukt}
+
+If a base \(a\) passes the MR test, the last tested value \(a^{(n-1)/2}\) is \(1\) or \(-1\) modulo \(n\). A chain that starts at 1 stays at 1. If it reaches \(-1\) before the last step, the next square is 1. The last tested value has the same sign modulo every prime factor.
+
+In some cases this common sign can be read from a quadratic character. For an odd prime \(p\) and a base \(a\) coprime to \(p\), Euler's criterion gives the character value \(\chi_p(a)\) by computing \(a^{(p-1)/2}\) modulo \(p\). If \((n-1)/(p-1)\) is an odd integer, raising the result to that power preserves the sign. Thus \(\chi_p(a)\) is the sign of \(a^{(n-1)/2}\) modulo \(p\).
+
+Suppose two distinct prime factors \(p,q\) satisfy this condition. Apply both characters to the same base \(a\) and multiply their values. The resulting function \(\chi_p\chi_q\) is a pair character modulo \(pq\). Its value at \(a\) is \(\chi_p(a)\chi_q(a)\), which equals 1 when the base passes. Its modulus depends on the prime factors \(p,q\) of the input \(n\). The product is 1 for either common sign and \(-1\) if the signs disagree. Once a pair character is 1 at a prime base, multiplicativity gives the same value at every power of that prime. These known values give a lower bound for a weighted sum over prime powers. Section~\ref{sec:ukt-details} gives a specific application.
 
 \subsection{Dirichlet L-functions and the Euler product}\label{sec:roadmap-euler-product}
 
-Start with \(s=2\), assigning the weight \(1/m^2\) to each integer \(m=1,2,3,\ldots\). Adding these weights gives the Riemann zeta value \(\zeta(2)\). Multiplying them by the quadratic character \(\chi_5\) makes the weights for 2 and 3 negative and the weights for multiples of 5 zero. The first five terms are
+\begin{basicdefinition}[Dirichlet L-function]
+The Dirichlet \(L\)-function weights each term \(m^{-s}\) by a Dirichlet character \(\chi(m)\). For \(s\) with real part greater than 1, it is
+\[
+ L(s,\chi)=\sum_{m\ge1}\frac{\chi(m)}{m^s}.
+\]
+\end{basicdefinition}
+
+A character-weighted term has absolute value at most \(m^{-\Re s}\), so the sum converges absolutely there. Section~\ref{sec:grh-analytic-continuation} defines the complex power and shows how to extend the function beyond this region.
+
+For a prime \(\ell\), the terms from powers of \(\ell\) form \(1+\chi(\ell)\ell^{-s}+\chi(\ell)^2\ell^{-2s}+\cdots\). This is a geometric series with first term 1 and ratio \(\chi(\ell)\ell^{-s}\). Multiplying one series for each prime produces each integer term once by unique factorization. Summing each geometric series gives the Euler product
+\[
+ L(s,\chi)=\prod_{\ell\ \mathrm{prime}}(1-\chi(\ell)\ell^{-s})^{-1}.
+\]
+The next section uses this product to extract just the prime-power terms.
+
+\begin{paperexample}[Inverse-square sum twisted by a character]
+Start with \(s=2\), assigning the weight \(1/m^2\) to each integer \(m=1,2,3,\ldots\). Adding these weights gives the Riemann zeta value \(\zeta(2)\). Now multiply them by the quadratic character \(\chi_5\) modulo 5. This makes the weights for 2 and 3 negative and the weights for multiples of 5 zero. Write this sum as \(L(2,\chi_5)\). The 2 in parentheses is the exponent in the denominator \(m^2\), and \(\chi_5\) is the character used to weight each term. The first five terms are
 \[
 \begin{aligned}
  \zeta(2)&=1+\tfrac14+\tfrac19+\tfrac1{16}+\tfrac1{25}+\cdots,\\
@@ -60,17 +121,8 @@ Start with \(s=2\), assigning the weight \(1/m^2\) to each integer \(m=1,2,3,\ld
 \]
 The character values at 2 and 3 are both \(-1\), so their product gives value 1 at 6. The next term, \(1/36\), is therefore positive.
 
-The Dirichlet \(L\)-function uses the same sum with other exponents. For complex \(s\) with real part greater than 1, it is
-\[
- L(s,\chi)=\sum_{m\ge1}\frac{\chi(m)}{m^s}.
-\]
-A character-weighted term has absolute value at most \(m^{-\Re s}\), so the sum converges absolutely there. Section~\ref{sec:grh-analytic-continuation} defines the complex power and shows how to extend the function beyond this region.
-
-For a prime \(\ell\), the terms from powers of \(\ell\) form \(1+\chi(\ell)\ell^{-s}+\chi(\ell)^2\ell^{-2s}+\cdots\). This is a geometric series with first term 1 and ratio \(\chi(\ell)\ell^{-s}\). Multiplying one series for each prime produces each integer term once by unique factorization. For example, taking the first-degree terms for 2 and 3 produces the term for 6. Summing each geometric series gives the Euler product
-\[
- L(s,\chi)=\prod_{\ell\ \mathrm{prime}}(1-\chi(\ell)\ell^{-s})^{-1}.
-\]
-The next section uses this product to extract just the prime-power terms.
+Taking the first-degree terms for 2 and 3 produces the term for 6.
+\end{paperexample}
 
 \subsection{The logarithmic derivative picks out prime powers}\label{sec:roadmap-prime-powers}
 
@@ -81,88 +133,128 @@ The logarithmic derivative \(L'/L\) turns the product into a sum. Each prime fac
    \frac{(\log\ell)\chi(\ell)^k}{\ell^{ks}}
  =\sum_{m\ge1}\frac{\Lambda(m)\chi(m)}{m^s}.
 \]
-We set \(\Lambda(\ell^k)=\log\ell\) for \(k\ge1\) and \(\Lambda(m)=0\) at other integers. This identity accounts for the prime powers. For example, if \(\chi(\ell)=1\), then \(\chi(\ell^k)=1\), so testing a base \(\ell\le X\) also determines the sign at terms with \(\ell^k>X\). The unmarked sum \(\psi(X)=\sum_{m\le X}\Lambda(m)\) is Chebyshev's function. Later, estimating its difference from \(X\) gives a lower bound for the prime-side mass.
+The \hyperlink{def:von-mangoldt}{von Mangoldt function} \(\Lambda\) from Section~1 picks out the prime-power terms. If \(\chi(\ell)=1\), then \(\chi(\ell^k)=1\), so testing a base \(\ell\le X\) also determines the sign at terms with \(\ell^k>X\). Without the character, the sum \(\psi(X)=\sum_{m\le X}\Lambda(m)\) gives the \hyperlink{def:chebyshev-functions}{Chebyshev function} from Section~1. Later, estimating its difference from \(X\) gives a lower bound for the prime-side mass.
 
 \subsection{Choose which terms to count by weighting}\label{sec:roadmap-transforms}
 
+\begin{basicdefinition}[Weighted sum over prime powers]
 To give more weight to terms near a cutoff \(X>0\), use the ratio \(m/X\):
 \[
- A_\chi(X)=\sum_{m\ge1}\frac{\Lambda(m)\chi(m)}{\sqrt m}\,\Phi(m/X).
+ P_\chi(X;\Phi)=\sum_{m\ge1}\frac{\Lambda(m)\chi(m)}{\sqrt m}\,\Phi(m/X).
 \]
-For illustration, take \(\Phi(x)=x(1-x)\) for \(0<x\le1\) and zero for \(x>1\). The ratios \(m/X=1/4,1/2,3/4\) then receive weights \(3/16,1/4,3/16\), and \(m\ge X\) receives weight zero. In the proof, the choice of weight controls both how much prime-power mass remains and the size of the errors from zeros. The support of the weight is the closure of the region where it is nonzero.
+\end{basicdefinition}
+
+In the proof, the choice of weight controls both how much prime-power mass remains and the size of the errors from zeros. The support of the weight is the closure of the region where it is nonzero.
 
 Next we express the same weight in a form suitable for complex integration.
 
+\begin{paperexample}[Values of a compactly supported quadratic weight]
+Take \(\Phi(x)=x(1-x)\) for \(0<x\le1\) and zero for \(x>1\). The ratios \(m/X=1/4,1/2,3/4\) then receive weights \(3/16,1/4,3/16\), and \(m\ge X\) receives weight zero.
+\end{paperexample}
+
 \subsection{Use the Mellin transform for ratios}\label{sec:roadmap-mellin}
 
-The weight \(\Phi(x)=x(1-x)\) in the preceding section assigns weight to ratios \(0<x\le1\). There are two totals to compare.
+\begin{basicdefinition}[Mellin transform]
+The \textbf{Mellin transform} multiplies the weight \(\Phi(x)\) by \(x^{z-1}\) and integrates the result for each exponent \(z\):
+\[
+ K(z)=\int_0^\infty\Phi(x)x^{z-1}\,dx
+\]
+where the integral converges.
+\end{basicdefinition}
+
+The useful feature here is that a power of the ratio \(m/X\) separates as \((m/X)^{-z}=m^{-z}X^z\). In Section~\ref{sec:roadmap-zeros}, \(m^{-z}\) goes into the prime-power sum, while \(X^z\) can be taken outside.
+
+\begin{paperexample}[Area and first moment of the quadratic weight]
+The weight \(\Phi(x)=x(1-x)\) from the preceding example assigns weight to ratios \(0<x\le1\). There are two totals to compare.
 \[
  \int_0^1\Phi(x)\,dx=\frac16,\qquad
  \int_0^1 x\Phi(x)\,dx=\frac1{12}.
 \]
 The first integral is the area under the weight. In the second, the extra factor \(x\) reduces the weight more at smaller ratios before we take the area.
 
-The \textbf{Mellin transform} makes the extra factor \(x^{z-1}\) and records the total for each exponent \(z\):
-\[
- K(z)=\int_0^\infty\Phi(x)x^{z-1}\,dx
-\]
-where the integral converges. The two totals above are \(K(1)\) and \(K(2)\). For this weight and \(\Re z>-1\),
+The two totals above are \(K(1)\) and \(K(2)\). For this weight and \(\Re z>-1\),
 \[
  K(z)=\int_0^1(x^z-x^{z+1})\,dx=\frac1{(z+1)(z+2)}.
 \]
-The useful feature here is that a power of the ratio \(m/X\) separates as \((m/X)^{-z}=m^{-z}X^z\). In Section~\ref{sec:roadmap-zeros}, \(m^{-z}\) goes into the prime-power sum, while \(X^z\) can be taken outside. The two factors in the denominator also show that, for fixed real part, \(K(z)\) decays like the inverse square of the absolute imaginary part.
+The two factors in the denominator also show that, for fixed real part, \(K(z)\) decays like the inverse square of the absolute imaginary part.
+\end{paperexample}
 
 \subsection{Take logarithms to connect with Fourier transforms}\label{sec:roadmap-fourier}
 
-Let \(h(u)=1\) on the interval \([-1,1]\) and zero elsewhere. Integrating \(h\) gives 2. If we first multiply \(h\) by \(\cos(\pi u)\), the positive area at the center equals the negative area in magnitude at the two ends, so the integral is zero. Multiplying by \(\sin(\pi u)\) also gives zero, because the left and right halves have opposite signs and equal areas in magnitude.
-
-The \textbf{Fourier transform} repeats this calculation at each angular frequency \(\gamma\). It collects the cosine and sine integrals into one complex number.
+\begin{basicdefinition}[Fourier transform]
+The \textbf{Fourier transform} takes a function \(h\) and, at each angular frequency \(\gamma\), combines the cosine and sine integrals into one complex number.
 \[
  \widehat h(\gamma)=\int_{\mathbb R}h(u)e^{-i\gamma u}\,du,\qquad
  e^{-i\gamma u}=\cos(\gamma u)-i\sin(\gamma u).
 \]
-In the example, \(\gamma=0\) gives no oscillation and \(\widehat h(0)=2\). At \(\gamma=\pi\), the oscillation makes one full turn over the interval of length 2, giving \(\widehat h(\pi)=0\). These values show which oscillations cancel when integrated against the constant weight.
+\end{basicdefinition}
 
-To connect this to Mellin, replace the ratio \(x\) by its logarithm \(u=\log x\). For example, the ratio \(m=X/2\) becomes the position \(\log m-\log X=-\log 2\) on the log axis. Using \(dx/x=du\) and \(x^{\sigma+i\gamma}=e^{\sigma u}e^{i\gamma u}\) gives
+To connect this to Mellin, replace the ratio \(x\) by its logarithm \(u=\log x\). Using \(dx/x=du\) and \(x^{\sigma+i\gamma}=e^{\sigma u}e^{i\gamma u}\) gives
 \[
  h_\sigma(u)=\Phi(e^u)e^{\sigma u},\qquad K(\sigma+i\gamma)=\widehat h_\sigma(-\gamma).
 \]
 The parameter \(\sigma\) changes the weight, and \(\gamma\) determines the frequency on the log axis. With the convention \(e^{-2\pi i\xi u}\), the frequency on the right is \(-\gamma/(2\pi)\). Later we use this relation to compare the weights attached to the oscillations at the zeros.
 
+\begin{paperexample}[Oscillatory integrals of an interval indicator]
+Let \(h(u)=1\) on the interval \([-1,1]\) and zero elsewhere. Integrating \(h\) gives 2. If we first multiply \(h\) by \(\cos(\pi u)\), the positive area at the center equals the negative area in magnitude at the two ends, so the integral is zero. Multiplying by \(\sin(\pi u)\) also gives zero, because the left and right halves have opposite signs and equal areas in magnitude.
+
+At \(\gamma=0\) there is no oscillation and \(\widehat h(0)=2\). At \(\gamma=\pi\), the oscillation makes one full turn over the interval of length 2, giving \(\widehat h(\pi)=0\). These values show which oscillations cancel when integrated against the constant weight.
+\end{paperexample}
+
+\begin{paperexample}[Converting a ratio to a log coordinate]
+The ratio \(m=X/2\) becomes the position \(\log m-\log X=-\log 2\) on the log axis.
+\end{paperexample}
+
 \subsection{Why zeros enter the explicit formula}\label{sec:roadmap-zeros}
 
 The forward Mellin transform takes the weight \(\Phi(x)\) to \(K(z)\). The inverse transform recovers the weight by integrating \(K(z)x^{-z}\) along a vertical line with real part \(c\). At \(x=m/X\), this introduces \(m^{-z}\) into the prime-power sum and a factor \(X^z\) common to all terms. With the existing \(m^{-1/2}\), the power of \(m\) becomes \(m^{-(1/2+z)}\), so the series in Section~\ref{sec:roadmap-prime-powers} is evaluated at \(s=1/2+z\). Under suitable convergence conditions, this gives
 \[
- A_\chi(X)=\frac1{2\pi i}\int_{\operatorname{Re}z=c}
+ P_\chi(X;\Phi)=\frac1{2\pi i}\int_{\operatorname{Re}z=c}
     -\frac{L'}{L}\!\left(\tfrac12+z,\chi\right)K(z)X^z\,dz,\qquad c>\tfrac12.
 \]
 To move the line of integration to the left, we first need \(L(s,\chi)\) beyond the convergence region of its defining series. Section~\ref{sec:grh-analytic-continuation} works through this analytic continuation for the zeta function.
 
-To see how a zero affects the integral, take \(F(s)=(s-\rho)^2\). The function vanishes at \(\rho\), but its logarithmic derivative \(F'(s)/F(s)=2/(s-\rho)\) has a pole there. Near a zero of multiplicity \(m_\rho\), \(L(s,\chi)\) likewise factors into \((s-\rho)^{m_\rho}\) times a function that is nonzero at \(\rho\). The polar part of \(L'/L\) is therefore \(m_\rho/(s-\rho)\). When the integration line crosses the pole, the residue theorem picks out the coefficient of \(1/(s-\rho)\). If \(K\) is regular at \(z=\rho-\tfrac12\), the resulting contribution is
+Near a zero of multiplicity \(m_\rho\), \(L(s,\chi)\) factors into \((s-\rho)^{m_\rho}\) times a function that is nonzero at \(\rho\). The polar part of \(L'/L\) is therefore \(m_\rho/(s-\rho)\). When the integration line crosses the pole, the residue theorem picks out the coefficient of \(1/(s-\rho)\). If \(K\) is regular at \(z=\rho-\tfrac12\), the resulting contribution is
 \[
  -m_\rho K(\rho-\tfrac12)X^{\rho-\tfrac12}.
 \]
 The explicit formula includes the contributions of the other poles and the Gamma factor. Section~\ref{proof:completed-mellin-contour} gives the contour and convergence details.
 
+\begin{paperexample}[Pole of the logarithmic derivative at a double zero]
+Take \(F(s)=(s-\rho)^2\). The function vanishes at \(\rho\), but its logarithmic derivative \(F'(s)/F(s)=2/(s-\rho)\) has a pole there.
+\end{paperexample}
+
 \subsection{Use GRH to bound the contribution of zeros}\label{sec:roadmap-grh-effect}
 
 Under GRH, every zero in the open critical strip has the form \(\rho=\tfrac12+i\gamma\). The factor \(X^{\rho-1/2}=e^{i\gamma\log X}\) then has absolute value 1, leaving \(\lvert K(i\gamma)\rvert\) and the multiplicity to bound the magnitude of a zero term. A zero with real part \(\beta>1/2\) would leave the factor \(X^{\beta-1/2}\). The number of zeros, the decay of the kernel, and the phase still enter the estimates under GRH.
 
-A character can sometimes take its values on the units from a smaller modulus. The smallest such modulus is the conductor. Section~\ref{sec:grh-primitive-character} gives the example from modulus 5 to modulus 10. The completed function \(L_\chi^*\), in the Mathlib convention, includes the Gamma factor. The conductor power is handled separately and contributes \((\log f_\chi)/2\) to the logarithmic derivative. We call the logarithmic derivative of Gamma the digamma function. Chebyshev's \(\psi\) denotes the prime-power sum defined above.
+A character can sometimes take its values on the units from a smaller modulus. The smallest such modulus is the conductor. Section~\ref{sec:grh-primitive-character} gives the example from modulus 5 to modulus 10. The completed function \(L_\chi^*\), in the Mathlib convention, includes the Gamma factor. The conductor power is handled separately and contributes \((\log f_\chi)/2\) to the logarithmic derivative. We call the logarithmic derivative of Gamma the digamma function. Chebyshev's \(\psi\) denotes the prime-power sum defined in Section~1.
 
-\subsection{Compute the triangular kernel}\label{sec:roadmap-autocorrelation}
+\subsection{Autocorrelation and the triangular kernel}\label{sec:roadmap-autocorrelation}
 
+\begin{basicdefinition}[Autocorrelation]
+The autocorrelation of a real-valued weight \(h\) integrates the product of the weight and a copy shifted by \(v\).
+\end{basicdefinition}
+
+When the integrals and Fourier transforms exist, its transform is \(\lvert\widehat h\rvert^2\), which is nonnegative.
+The support determines which terms enter the weighted sum, and nonnegativity helps bound the contribution of zeros.
+Translating the resulting weight introduces a phase in its transform.
+
+\begin{paperexample}[Autocorrelation of an interval indicator]
 Let \(h_T\) be the indicator of \([-T/2,T/2]\), with \(T>0\). The overlap with a copy shifted by \(v\) is the integral of the product of the two indicators:
 \[
  C_T(v)=\int_{\mathbb R}h_T(u)h_T(u+v)\,du
        =\max\{0,T-|v|\}.
 \]
-At \(v=0,T/2,T\), the overlap is \(T,T/2,0\), respectively. This is the autocorrelation of \(h_T\). In the angular-frequency convention,
+This is the autocorrelation of \(h_T\). In the angular-frequency convention,
 \[
  \widehat C_T(\gamma)=\lvert\widehat h_T(\gamma)\rvert^2
  =\left(\frac{2\sin(T\gamma/2)}{\gamma}\right)^2\ge0,
 \]
-with continuous value \(T^2\) at \(\gamma=0\). The weight \(C_T(\log m)/T\) vanishes for \(m>e^T\), and its transform has the sign needed for the zero-side comparison. Translating a weight introduces a phase in its transform, so nonnegativity must be checked after incorporating the translation.
+with continuous value \(T^2\) at \(\gamma=0\). The weight \(C_T(\log m)/T\) vanishes for \(m>e^T\), and its transform has the sign needed for the zero-side comparison.
+
+At \(v=0,T/2,T\), the overlap is \(T,T/2,0\), respectively.
+\end{paperexample}
 
 \subsection{Use autocorrelation to bound the spline transform}\label{sec:roadmap-spline}
 
@@ -175,15 +267,19 @@ The convolution \(F=w*w\) transforms to \(\widehat w^2\), while the autocorrelat
 
 \subsection{Why the cutoff is proportional to log squared}\label{sec:roadmap-quadratic}
 
-The three pair characters have conductors \(p_1p_2,p_1p_3,p_2p_3\), whose logarithms sum to \(2\log n=2L\). If all prime bases up to \(X\) pass, the middle-range spline comparison gives bounds for the same weighted sum \(P'\):
-\[
- J\sqrt X-E_{\mathrm{gap}}(S)\le P'\le 2NL/3,\qquad S=\log X.
-\]
-Here \(J>0\) measures the prime-side weight, and \(N=C(0)=\int_{\mathbb R}w(u)^2\,du\) is the value of the autocorrelation at the origin. Section~\ref{sec:mr-spline-scalar} gives the definitions and the estimate for \(E_{\mathrm{gap}}(S)\).
+Write \(L=\log n\) and suppose every prime base up to \(X\) passes. We compare two bounds on the same weighted prime sum. On the arithmetic side the lower bound has a leading term proportional to \(\sqrt X\). Over a range of size comparable to \(X\) near the cutoff, the sum of \(\Lambda(m)\) is on the scale of \(X\), while each term is multiplied by \(1/\sqrt m\). On the analytic side, the explicit formula in this proof gives an upper bound with a term proportional to \(L\), coming from the moduli that define the characters.
 
-The scale \(\sqrt X\) comes from the prime side. Over a range of size comparable to \(X\) near the cutoff, the sum of \(\Lambda(m)\) is on the scale of \(X\), while each term is multiplied by \(1/\sqrt m\). Partial summation makes this estimate precise, giving the main term \(J\sqrt X\) and an error.
-The leading terms balance when \(\sqrt X\) is proportional to \(L\). Taking \(X=dL^2\), all-pass requires \((J\sqrt d-2N/3)L\le E_{\mathrm{gap}}(S)\). If the left-hand side exceeds the right-hand side, some prime base up to \(X\) rejects the input. Combining the interval comparisons with the bound for small inputs gives a log-squared cutoff.
+The scales match if \(X=dL^2\), so that \(\sqrt X\) is proportional to \(L\). If the lower bound exceeds the upper bound, some prime base up to \(X\) rejects the input. The proof estimates the coefficients and errors in each range and combines the resulting inequalities with the bound for small inputs. Section~\ref{sec:mr-spline-scalar} gives the spline comparison in full.
 
 \subsection{Use the witness bound to test primality}\label{sec:roadmap-criterion}
 
-To implement the test, take a rational upper bound \(L_+\) on \(\log n\). For the quadratic cutoff one can test every prime up to \(\min\{n-1,\lfloor\max\{2,dL_+^2\}\rfloor\}\). Any rejection proves compositeness. If every test passes, GRH gives primality. Capping the range at \(n-1\) ensures that a prime input is never tested at itself. Section~\ref{proof:main-13} proves both directions, and Section~\ref{sec:mr-integer-cutoff} gives the integer cutoff in detail.
+Suppose GRH gives a bound \(B(n)\) for the least prime witness of each odd composite \(n\).
+Compute an integer cutoff \(U\ge\lfloor B(n)\rfloor\) and test every prime up to \(\min\{n-1,U\}\).
+A composite input has a prime factor below \(n\), which is itself a witness, so the least witness lies in this range.
+Any rejection proves compositeness. If every base passes, GRH gives primality.
+Capping the range at \(n-1\) excludes the prime input itself as a base.
+Section~\ref{proof:main-13} proves both directions, and Section~\ref{sec:mr-integer-cutoff} gives the integer cutoff in detail.
+
+\begin{paperexample}[Integer testing cutoff from a rational upper bound]
+For \(B(n)=\max\{2,d(\log n)^2\}\) with \(d>0\), take a rational upper bound \(L_+\) on \(\log n\) and use \(U=\lfloor\max\{2,dL_+^2\}\rfloor\). The least witness is an integer, so rounding down still covers it.
+\end{paperexample}

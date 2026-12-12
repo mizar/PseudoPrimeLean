@@ -9,9 +9,9 @@
 適用範囲 & 検査する素数底の上限 & 参照先\\
 \midrule
 全域 & \(2(\log_9 n)^2\) & 付録~\ref{app:mr-log-nine}\\
-全域 & \(\max\{2,L^2/4,(9090/33659)L^2-(53/4)L e^{-(L/11000)^2}\}\) & 系~\ref{thm:J}\\
-全域 & \(\max\{2,\MRQuadraticCoefficient{}L^2\}\) & 系~\ref{thm:I}\\
-\(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 第~\ref{proof:main-10}節\\
+全域 & \(\max\{2,L^2/4,(9090/33659)L^2-(53/4)L e^{-(L/11000)^2}\}\) & 主定理~\ref{thm:J}\\
+全域 & \(\max\{2,\MRQuadraticCoefficient{}L^2\}\) & 主定理~\ref{thm:I}\\
+\(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 主定理~\ref{thm:mr-quarter-criterion}\\
 \(L\le\MRLowLimit{}\) & \(\max\{2,0.27L^2\}\) & 第~\ref{sec:mr-spline-global}節\\
 \bottomrule
 \end{tabular}
@@ -24,19 +24,40 @@
 \(L>\MRQuarterLimit{}\) で四分の一上限以下の全素数底が通過した場合、GRH の下で残る可能性は、
 素数と一様 Korselt 三素数積である（定理~\ref{thm:C}）。三素数積の具体例と三つの条件は第~\ref{sec:ukt-details}節で説明する。
 入力の型を調べずに判定を完了するには、Gaussian 上限 \(F(L)\) まで検査を続ければよい
-（系~\ref{thm:J}）。Gaussian 補正は最終上限の \(L\) に対する関数形を指す。全域の二次上限は、ライブラリの改良スプラインによる判定と小入力の四分の一評価を接続して得る（第~\ref{sec:mr-spline-global}節）。四分の一上限による判定を全域に延長するために残るのは、
+（主定理~\ref{thm:J}）。Gaussian 補正は最終上限の \(L\) に対する関数形を指す。全域の二次上限は、ライブラリの改良スプラインによる判定と小入力の四分の一評価を接続して得る（第~\ref{sec:mr-spline-global}節）。四分の一上限による判定を全域に延長するために残るのは、
 \(L>\MRQuarterLimit{}\) の一様型に対する証人評価である。
 
-証明では、合成数が検査範囲の全底を通過すると仮定する。一様型以外では素因子の局所条件から小さい棄却底が得られる。一様型では全通過により三つの二次指標がそろうため、重み付き素数和に下界が生じる。GRH の下で零点を扱う明示公式から同じ和の上界を求め、両立しないことを示す。これで合成数には棄却底が存在し、素数側はすべての底で通過する。第~\ref{sec:mr-proof-roadmap}節で一回の強テストからこの比較までをたどる。
+証明では、合成数が検査範囲の全底を通過すると仮定する。一様型以外では素因子の局所条件から小さい棄却底が得られる。一様型では全通過により三つの二次指標がそろうため、重み付き素数和に下界が生じる。GRH の下で零点を扱う明示公式から同じ和の上界を求め、両立しないことを示す。これで合成数には検査範囲内の棄却素数底が存在する。素数入力では、検査する素数底が入力より小さいことを確認できるため、そのすべてを通過する。第~\ref{sec:mr-proof-roadmap}節で一回のMRテストからこの比較までをたどる。
 
-比較課題の定義と Lean の判定命題は付録~\ref{app:mr-comparator}に示す。
-実数の上限を整数の検査範囲に移す手順は
-第~\ref{sec:mr-integer-cutoff}節に示す。
-
-\paragraph{各構成要素の参照先}
-\begin{itemize}
-\item 仮定 \lean|DirichletLZerosOnLine| は第~\ref{sec:grh-assumption}節、法1への特殊化による RH の導出は第~\ref{sec:rh-from-grh}節、他の GRH の定式化との同値性は第~\ref{sec:grh-equivalences}節で扱う。
-\item \lean|IsStrongMillerRabinProbablePrime| が表す通過条件と最小証人は第~\ref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}節で定義する。合成数の棄却証人から素数判定の同値を得る手順と、素数が検査を通過する理由は第~\ref{proof:main-13}節で示す。
-\item \hyperref[thm:mr-main-witness]{主定理}の全域上界と四分の一上界は第~\ref{proof:main-11}節で示す。Gaussian補正に必要な評価は第~\ref{sec:gaussian-target}節、\(L\le\MRQuarterLimit{}\) の四分の一上界による判定は第~\ref{proof:main-10}節で扱う。
-\item 素因子の型による場合分けと区間評価の詳細は第~\ref{sec:proof-details}節、判定定理と Lean の公開宣言との対応は第~\ref{sec:formalization}節で扱う。
-\end{itemize}
+\paragraph{目的別の読み方}
+\begin{center}\small
+\begin{tabular}{@{}p{.24\linewidth}p{.70\linewidth}@{}}
+\toprule
+目的 & 読む順序 \\
+\midrule
+判定上限を使う &
+\hyperref[ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea]{通過条件と最小証人}
+\(\to\) \hyperref[sec:mr-main-bounds]{主要な上界}
+\(\to\) \hyperref[sec:mr-integer-cutoff]{整数の検査上限}。Leanの宣言は付録~\ref{app:mr-comparator}。\\
+証明の仕組みを学ぶ &
+\hyperref[sec:mr-proof-roadmap]{検査の実例と証明の見取り図}
+\(\to\) \hyperref[sec:grh-assumption]{GRHの定式化}
+\(\to\) \hyperref[sec:ukt-details]{三素数積の実例と条件}。\\
+全域二次係数の導出を追う &
+\hyperref[thm:G]{二次上界}
+\(\to\) \hyperref[sec:mr-spline-global]{改良スプラインによる三つの区間の接続}
+\(\to\) \hyperref[sec:formalization]{Leanの宣言との対応}。\\
+Gaussian補正の効果を調べる &
+\hyperref[sec:mr-main-bounds]{上限 \(F(L)\) の式}
+\(\to\) \hyperref[sec:gaussian-target]{補正形の証明と区間ごとの評価}。\\
+四分の一上界の適用域を調べる &
+\hyperref[thm:C]{非例外型の全域上界}
+\(\to\) \hyperref[sec:quarter-uniform-intervals]{一様型の低域の接続}
+\(\to\) \hyperref[proof:main-10]{最後の階段区間と判定同値}。\\
+有限底集合で判定できる範囲を調べる &
+\hyperref[proof:cumulative-bound]{最小証人と累積最大値の上界}
+\(\to\) \hyperref[sec:sequence-comparison]{有限範囲の記録との比較}
+\(\to\) \hyperref[sec:agp-finite-bases]{底集合を通過する合成数の構成}。\\
+\bottomrule
+\end{tabular}
+\end{center}

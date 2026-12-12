@@ -6,7 +6,7 @@ Lean defines this kernel as \lean|quarterKernel656|.
 The common formulas in Section~\ref{proof:rational-pole-common} give the main kernel's normalization and nonnegative weight. The principal-character coefficient comes from the \hyperlink{proof:rational-pole-mass}{difference between the truncated and full integrals}.
 
 \paragraph{From 644 to 656}\hypertarget{proof:quarter-656}{}
-The theorem \lean|uniform_witness_656| splits the radius interval at \(r=325\) and applies the \hyperlink{proof:kernel656-broad-comparison}{final comparison} \lean|quarter_broad_impossible_656| on both \([322,325]\) and \([325,328]\). The inputs are the three characters' primitivity, nonprincipality, quadraticity and evenness, the sum of their log conductors, the range of the sum of their real parts, and their value \(1\) at primes up to \(r^2\). Applying the interval theorems in sequence connects the uniform-case proof of \hyperref[thm:F]{Theorem F} to the \hyperref[proof:bridge663]{final interval from logarithm 656 to 663}.
+The theorem \lean|uniform_witness_656| splits the radius interval at \(r=325\) and applies the \hyperlink{proof:kernel656-broad-comparison}{final comparison} \lean|quarter_broad_impossible_656| on both \([322,325]\) and \([325,328]\). The inputs are the three characters' primitivity, nonprincipality, quadraticity and evenness, the sum of their log conductors, the range of the sum of their real parts, and their value \(1\) at primes up to \(r^2\). Applying the interval theorems in sequence connects the uniform-case proof of Theorem~\ref{thm:F} to the \hyperref[proof:bridge663]{final interval from logarithm 656 to 663}.
 
 \paragraph{Assembling the comparison for three characters}\hypertarget{proof:kernel656-broad-inputs}{}
 Write \(f(m)\) for the summand of the weighted sum for the character modulo \(1\). By \lean|quarter_summand_656|, \(f(m)=\Lambda(m)W_X(m)\) on the kernel's support and \(f(m)=0\) outside it. Put \(P_X=\sum_{m\le X}f(m)\) and \(P_\infty=\sum_{m\ge1}f(m)\). If \(\tau(m)\) is the sum of the real parts of the three characters, their weighted sum \(\sum_m\tau(m)f(m)\) equals
@@ -31,7 +31,11 @@ For \(0\le z\) and \(z/17\le1/2\), \lean|Analysis.exp_le_taylor_add_two_next| gi
 \[
  e^z\le U(z),\qquad U(z)=\sum_{i=0}^{15}\frac{z^i}{i!}+2\frac{z^{16}}{16!}.
 \]
-The rational check \(e_0 U(z)\le1\) implies \(e_0\le e^{-z}\). The theorem \lean|quarter_power_row_lower_656| uses \(\Lambda(p^k)=\log p\) and monotonicity of \(v^5e^{-v}\) on \([0,5]\) to bound the quadrupled term below by \(4(\ell/s)z^5e_0/120\). The theorem \lean|PowerRow656.sound| converts this bound into an integer score \(c\) and guarantees \(c/10^9\). For example, the row \(m=337^2\) at radius \(325\) uses \(\ell=5.820082928\), \(h=5.820082933\), \(L_0=5.783825180\), and \(s=337\). The values \(z=2.807732943\) and \(e_0=0.060341633\) satisfy the rational inequalities and give \(4(\ell/s)z^5e_0/120\ge6061415/10^9\). This row is also used for the \hyperlink{proof:bridge663-power-transfer}{prime-power contribution from logarithm 656 to 663}.
+The rational check \(e_0 U(z)\le1\) implies \(e_0\le e^{-z}\). The theorem \lean|quarter_power_row_lower_656| uses \(\Lambda(p^k)=\log p\) and monotonicity of \(v^5e^{-v}\) on \([0,5]\) to bound the quadrupled term below by \(4(\ell/s)z^5e_0/120\). The theorem \lean|PowerRow656.sound| converts this bound into an integer score \(c\) and guarantees \(c/10^9\).
+
+\begin{paperexample}[Perfect-square certificate at radius 325]
+the row \(m=337^2\) at radius \(325\) uses \(\ell=5.820082928\), \(h=5.820082933\), \(L_0=5.783825180\), and \(s=337\). The values \(z=2.807732943\) and \(e_0=0.060341633\) satisfy the rational inequalities and give \(4(\ell/s)z^5e_0/120\ge6061415/10^9\). This row is also used for the \hyperlink{proof:bridge663-power-transfer}{prime-power contribution from logarithm 656 to 663}.
+\end{paperexample}
 
 The theorem \lean|power_rows_sum| checks that the indices \(p^k\) belong to the \hyperlink{proof:kernel656-power-credit}{selected finite set} and that their image has the same cardinality as the set of rows. Applying \lean|Finset.injOn_of_card_image_eq| then rules out duplicate contributions. The remaining terms are nonnegative, so the integer sum of the checked rows yields a lower bound for the full contribution.
 

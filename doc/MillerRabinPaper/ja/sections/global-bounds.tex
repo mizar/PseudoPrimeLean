@@ -6,7 +6,7 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 その底は式~\eqref{eq:mr-cutoff-comparison}により Gaussian 上限内にある。
 残る \(L>663\) の一様 Korselt 三素数積では、
 \hyperlink{proof:gaussian-uniform-ranges}{一様型の区間接続}から \(F(L)\) 以下の証人を得る。
-どちらの場合も \(q_{\mathrm{MR}}(n)\le F(L)\) が従う。第~\ref{sec:mr-spline-global}節の独立した二次上界を合わせると、\hyperref[thm:mr-main-witness]{主定理}の全域上界を得る。四分の一上界の適用域は第~\ref{proof:main-10}節で示す。
+どちらの場合も \(q_{\mathrm{MR}}(n)\le F(L)\) が従う。第~\ref{sec:mr-spline-global}節の独立した二次上界を合わせると、\hyperref[thm:mr-main-witness]{証人上界の定理}の全域上界を得る。四分の一上界の適用域は第~\ref{proof:main-10}節で示す。
 この証人上界から素数判定の同値を導く手順は第~\ref{proof:main-13}節、
 非減少な上界を累積最大値に適用する手順は第~\ref{proof:cumulative-bound}節に示す。
 
@@ -67,7 +67,9 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 \]
 である。これらは \lean|spline_dirichlet_explicit_formula| と \lean|spline_zeta_explicit_formula| に対応する。\cite{MRSplineDirichletFormula,MRSplineZetaFormula}
 
-偶試験関数 \(\phi_S(y)=(F_\delta(S+y)+F_\delta(S-y))/2\) を使う。\(W=\widehat w\) と書くと \(\widehat{\phi_S}(t)=\operatorname{Re}(e^{it(S-\delta)}W(t)^2)\)、\(\widehat C(t)=|W(t)|^2\) である。従って \(-Z_\chi(\phi_S)\le Z_\chi(C)\) が成り立つ。\(S\ge50+\delta\) なら \(\phi_S(0)=0\) で、\(F_\delta(S+\log m)\) を含む鏡像の和も消える。さらに \(S\ge113/4\) で \(X\) 以下の全素数底が通過すると、相関が拾う素数冪では対指標が1なので \(P_\chi(C)=P_1(C)\) となる。式~\eqref{eq:mr-spline-explicit-formulas} を使うと相関側の Gamma 項が相殺され、
+偶試験関数 \(\phi_S(y)=(F_\delta(S+y)+F_\delta(S-y))/2\) を使う。\(W=\widehat w\) と書くと \(\widehat{\phi_S}(t)=\operatorname{Re}(e^{it(S-\delta)}W(t)^2)\)、\(\widehat C(t)=|W(t)|^2\) である。従って \(-Z_\chi(\phi_S)\le Z_\chi(C)\) が成り立つ。\(S\ge50+\delta\) なら \(\phi_S(0)=0\) であり、\(\log m\ge0\) なので \(F_\delta(S+\log m)=0\) となって鏡像の和も消える。
+
+自己相関の和には \(S\ge113/4\) を使う。\(m>X\) では \(\log m>S\) が自己相関の台を越えるので寄与は0である。\(m\le X\) の素数冪では、\(X\) 以下の全素数底が通過するという仮定から対指標が1になる。従って \(P_\chi(C)=P_1(C)\) が成り立つ。Lean の \lean|refined_mid_mirror_zero| と \lean|refined_mid_corr_deficit_zero| が、それぞれ鏡像和と相関差の消滅を与える。式~\eqref{eq:mr-spline-explicit-formulas} を使うと相関側の Gamma 項が相殺され、
 \[
  2P_\chi(\phi_S)\le N\log q_\chi+G_{\mathrm{even}}(\phi_S)
                       -\mathcal P(C)+Z_\zeta(C)
@@ -89,11 +91,29 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 \]
 標本和と包絡の補正から \lean|refined_appendix_mass_certified| は \(J>1.2828550359318288975508\,N\) を与える。\cite{MRRefinedSplineAppendixEnvelope}
 
-原点での跳躍の大きさを \(j=\tfrac43 F_\delta(0)\) とすると \(0<j<1.371\) である。\(H_\delta(u)\) から \(j e^{-u/2}\mathbf 1_{\{u\ge0\}}\) を引いて連続な剰余を作る。この項の素数冪和は \(j\psi(X)/\sqrt X\)、指数重み付き積分は \(j\) である。連続な剰余に対する RH 下の誤差 \(0.38+156e^{-S/2}\) を加味すると
+原点での跳躍の大きさを \(j=\tfrac43 F_\delta(0)\) とすると \(0<j<1.371\) である。\(H_\delta(u)\) から \(j e^{-u/2}\mathbf 1_{\{u\ge0\}}\) を引いた連続関数を \(R(u)\) と置く。分離した指数項の素数冪和は \(j\psi(X)/\sqrt X\)、指数重み付き積分は \(j\) である。
+
+明示公式には偶試験関数 \(f_S(y)=R(S-|y|)\) を入れる。\(R(u)\) は \(u<\delta-13/2\) で消えるので、中域の \(S\ge55\) では \(f_S\) の台は \([-S-13/2+\delta,S+13/2-\delta]\) に含まれる。正整数 \(m\) では \(\log m\ge0\) なので、\(f_S(\log m)=R(S-\log m)\) となり、剰余の素数冪和が得られる。\lean|refinedAppendixZetaTest| の連続性とFourier減衰を用い、ゼータ関数の明示公式の極項、Gamma項、零点和を評価すると、RHの下で誤差 \(0.38+156e^{-S/2}\) を得る。\cite{MRRefinedSplineAppendixEnvelope,MRRefinedMiddlePrimeLower} 分離した指数項を足し戻せば
 \begin{equation}\label{eq:mr-spline-lower-jump}
  P\ge J\sqrt X+j\frac{\psi(X)-X}{\sqrt X}-0.38-156e^{-S/2}.
 \end{equation}
 \(\psi(X)\ge X-D(S)\sqrt X\)、\(D(S)\ge0\) を入れると、\lean|refined_prime_lower_log28_of_psi| が与える算術下界となる。\cite{MRRefinedMiddlePrimeLower}
+
+零点和の評価では、実際のゼータ零点の高さ \(\gamma\) で \(\lvert\widehat C(\gamma)\rvert\le4.2/(1/4+\gamma^2)\) を使う。重複度込みの逆二乗和の上界 \(0.0462\) を掛けると \(Z_\zeta(C)\le0.19404<0.195\) となる。全実数周波数で使う係数は \(7.44\) である。\lean|refined_correlation_zero_sharp| は零点の高さに絞った評価を与える。\cite{MRRefinedMiddlePrimeUpper}
+
+\begin{center}\small
+\begin{tabular}{@{}p{.30\linewidth}p{.61\linewidth}@{}}
+\toprule
+量 & 比較での役割と由来 \\
+\midrule
+\(N\)、\(J>1.2828550359318288975508N\) & 導手項の二乗積分と、包絡の質量の認証。\\
+\(154.19\)、\(0.195\) & 指数モーメントから得る極の下界と、零点の高さでのFourier評価から得る零点和の上界。\\
+\(153.995\)、\(0.046\)、\(153.949\) & 極から零点和を引いた余裕、その余裕から差し引くGamma項の絶対値上限、差し引いた後の余裕。\\
+\(1.371\)、\(0.38+156e^{-S/2}\) & \(\psi\) の不足量に掛ける跳躍の上限と、反射した剰余への明示公式の誤差。\\
+\(1.960\cdot10^{-12}\) & 二次式による比較から得る、規格化した中域誤差の上限。\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 中域の \(55\le S\le62\) は両方の台の条件を満たす。上界と下界を組み合わせ、\(P'=P+153.949\) と置くと
 \[
@@ -105,7 +125,20 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 \[
 D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6)
 \]
-となる。\(\sqrt X=\sqrt d\,L>0\) で割ると \(J-2N/(3\sqrt d)\le E_{\mathrm{gap}}(S)e^{-S/2}\) が従う。
+となる。切断値を \(X=dL^2\) としたとき、誤差を除いた下界と上界の差は
+\[
+ J\sqrt X-\frac{2NL}{3}
+   =NL\left(\frac JN\sqrt d-\frac23\right).
+\]
+\(\kappa_0=1.2828550359318288975508\) と置く。認証済みの \(J/N>\kappa_0\)
+だけからも、この差が正になる比較値として
+\[
+ \left(\frac{2}{3\kappa_0}\right)^2\simeq0.2700612758898217516111
+\]
+が得られる。この値は、認証済みの質量比の下界を使い、誤差を入れる前の比較に対応する。
+実際には係数 \(d=\MRQuadraticCoefficient{}\) を使い、正の差が誤差を上回ることを確かめる。
+全通過の仮定から得た不等式を \(\sqrt X=\sqrt d\,L>0\) で割ると、
+\(J-2N/(3\sqrt d)\le E_{\mathrm{gap}}(S)e^{-S/2}\) が従う。
 \(D(S)\) は既存のChebyshev誤差式の主項に剰余上界 \(1/500\) を足したものである。\(55\le S\le62\) では \(\log(5S/6)\ge3.82501+(S-55)/62\) である。
 指数関数の接線を \(t=(S-58.81)/4\) に適用し、正の両辺を二乗すると
 \(e^{S/2}\ge5894250000000(1+t)^2\) を得る。
@@ -116,7 +149,12 @@ D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6)
          {5120000000000000000000000000000000},\qquad
  r=0.519674201678522810236260695\le\sqrt d
 \]
-である。\(N(1.28285503593182889755-2/(3r))\) は \(1.969849448480718\ldots\cdot10^{-12}\) であり、誤差上限 \(1.960\cdot10^{-12}\) を超える。
+である。証明では有限小数を厳密な有理数として扱い、
+\[
+ N\left(1.28285503593182889755-\frac2{3r}\right)
+    >1.9698\cdot10^{-12}>1.960\cdot10^{-12}
+\]
+と比較する。左辺は \(r\le\sqrt d\) により \(J-2N/(3\sqrt d)\) の下界である。
 従ってすべての素数底が通過するという仮定に矛盾する。\cite{MRQuadratic}
 
 \(L<8\) では第~\ref{proof:main-10}節の小入力評価と \(d>1/4\) から \(q_{\mathrm{MR}}(n)\le B_d(L)\) が従う。従って本稿の全域上界では常に \(B_d(L)\) を使える。また、有限域 \(8\le L\le1.7\cdot10^{12}\) では \lean|refined_finite_2700612758898| が、さらに小さい係数 \(0.2700612758898\) の厳密上界を与える。\cite{MRFiniteEndpoints}
@@ -148,8 +186,6 @@ GRH の下で \(L\le245354\) なら、上で使った係数 \(0.2699999999\) の
 この評価を \(X=0.27L^2\) に適用し、相関の重なりを四区間に分けて符号付き素数和を比較する。
 \lean|refined_strict_witness_027_of_psi| は同じ仮定から \(8\le L\le300000\) の厳密上界を与える。~\cite{MRRefinedFinite027,MRFinite027Cutoff}
 
-別のローカル検証では、残る区間に \(\psi(X)\ge X-1.55\sqrt X\) の有限認証を与え、GRH を前提とする \lean|prime_millerRabin_027_L300000_criterion| と \lean|strict_witness_027_to300000| を検査した。検査に使った生成済みの認証とログは作業用の領域にあり、本稿が参照する実装コミットからはその検査を再現できない。
-
 \subsection{素数判定同値への移行}\label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}\label{proof:main-13}
 
 \begin{prooflemma}[証人上界から素数判定へ]\label{lem:witness-to-criterion}
@@ -171,7 +207,7 @@ GRH の下で \(L\le245354\) なら、上で使った係数 \(0.2699999999\) の
 \end{equation}
 \(B_{1/4}(L)\le B_d(L)\) なので、これらの上限はいずれも補題の条件を満たす。
 主定理の証人上界を補題~\ref{lem:witness-to-criterion}に入れると、
-\(B_{d}(L)\) では系~\ref{thm:I}、\(F(L)\) では系~\ref{thm:J}が従う。
+\(B_{d}(L)\) では主定理~\ref{thm:I}、\(F(L)\) では主定理~\ref{thm:J}が従う。
 \(L\le\MRQuarterLimit{}\) なら \(B_{1/4}(L)\) を使える。
 
 素数側の Lean 証明で使う補題は付録~\ref{app:mr-prime-proof}に示す。
@@ -181,7 +217,7 @@ GRH の下で \(L\le245354\) なら、上で使った係数 \(0.2699999999\) の
 \[
 U=\max\{2,\MRQuadraticCoefficient{}L_+^2\},\qquad B=\min\{n-1,\lfloor U\rfloor\}
 \]
-とする。\(B\) 以下の素数を順に底として強テストを行い、棄却があれば合成数、すべて通過すれば GRH の下で素数とする。
+とする。\(B\) 以下の素数を順に底としてMRテストを行い、棄却があれば合成数、すべて通過すれば GRH の下で素数とする。
 
 定理の実数上限を \(T\) とする。\(p\le T\le U\) を満たす素数 \(p\) は整数なので
 \(p\le\lfloor U\rfloor\) である。さらに \(n\ge3\) では
@@ -206,7 +242,7 @@ GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たす
 比較課題の解答は、第~\ref{sec:grh-equivalences}節の \(\mathcal S\Rightarrow\mathcal G\) に対応する \lean|zeros_on_line_iff_grh| の順方向で仮定を移し、ライブラリの同名定理を呼ぶ。比較課題の \lean|IsStrongMillerRabinProbablePrime| とライブラリの \lean|StrongMillerRabinPass| は定義を展開すると一致するため、この箇所で通過条件の同値補題を別に適用する必要はない。\cite{G3,R13}
 
 \paragraph{3000未満の奇数に対する有限判定}\hypertarget{proof:small-mr-finite-classification}{}
-\lean|baseTwoClassifyBelow3000| は、奇数を \(n=2k+1\)、\(0\le k<1500\) と書き、\(k\) を256個ずつの5区間と最後の220個に分ける。各区間で \(n=1\)、底2での棄却、素数、\(n=2047\) のいずれかを証明する。棄却の枝では \lean|baseTwoRejectCheck| が \(n-1=2^sd\) の分解と \(d\) の奇性を確かめ、\(2^d\not\equiv1\pmod n\) およびすべての \(0\le j<s\) に対する \(2^{2^jd}\not\equiv-1\pmod n\) を剰余計算で検査する。\lean|baseTwoRejectCheck_sound| は \(2\nmid d\) と \(n-1\ne0\) から Mathlib の \lean|Nat.maxPowDvdDiv_of_pow_mul_eq| を使い、検査した \(s,d\) が強テストの定義で使う分解と一致することを示す。\lean|zmodPow_eq_pow| で実行用の剰余べき乗を \(\mathbb Z/n\mathbb Z\) のべき乗に移せば、検査結果は強テストの二つの通過条件をともに否定する。
+\lean|baseTwoClassifyBelow3000| は、奇数を \(n=2k+1\)、\(0\le k<1500\) と書き、\(k\) を256個ずつの5区間と最後の220個に分ける。各区間で \(n=1\)、底2での棄却、素数、\(n=2047\) のいずれかを証明する。棄却の枝では \lean|baseTwoRejectCheck| が \(n-1=2^sd\) の分解と \(d\) の奇性を確かめ、\(2^d\not\equiv1\pmod n\) およびすべての \(0\le j<s\) に対する \(2^{2^jd}\not\equiv-1\pmod n\) を剰余計算で検査する。\lean|baseTwoRejectCheck_sound| は \(2\nmid d\) と \(n-1\ne0\) から Mathlib の \lean|Nat.maxPowDvdDiv_of_pow_mul_eq| を使い、検査した \(s,d\) がMRテストの定義で使う分解と一致することを示す。\lean|zmodPow_eq_pow| で実行用の剰余べき乗を \(\mathbb Z/n\mathbb Z\) のべき乗に移せば、検査結果はMRテストの二つの通過条件をともに否定する。
 
 従って \(1<n<3000\) の奇合成数のうち \(2047\) 以外は底2で棄却される。\lean|baseThreeRejects_2047| は \(2046=2\cdot1023\) なので \(j=0\) だけを調べ、\(3^{1023}\equiv1565\pmod{2047}\) が \(1\) と \(-1\) のどちらにも等しくないことから底3での棄却を得る。\lean|exists_prime_small_three| は、この二つの場合を \lean|strongMillerRabinWithBase_eq_false_iff_not_pass| で命題としての素数証人に移す。\cite{R21}
 

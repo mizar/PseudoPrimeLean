@@ -1,18 +1,18 @@
 \subsection{\texorpdfstring{係数 \(4/25\)・\(1/5\) の証明依存関係}{係数 4/25・1/5 の証明依存関係}}\label{ux672cux7a3fux306e-42515-ux3068ux306eux8a3cux660eux4f9dux5b58ux95a2ux4fc2}
 
-本稿の有限区間における定理 D・E は、局所部分群の構成と原始偶指標の具体的な明示公式を使う。解析入力から区間上界までの接続を次に示す。
+本稿の有限区間における定理~\ref{thm:D}・\ref{thm:E} は、局所部分群の構成と原始偶指標の具体的な明示公式を使う。解析入力から区間上界までの接続を次に示す。
 
 \begin{center}
 \begin{tabular}{@{}p{0.38\linewidth}p{0.55\linewidth}@{}}
 \toprule
-解析・算術入力 & 定理 D・E での役割\\
+解析・算術入力 & 定理~\ref{thm:D}・\ref{thm:E} での役割\\
 \midrule
 原始偶指標の逆数加重和と対数加重和 \cite{L10,L11}
   & 有限輪郭上の評価から左辺積分を極限で除き、二つの加重和の比較に導手項と誤差を残す。\\
 導手への移行 \cite{L6,R15}
   & 導手で比較差の正値性を示し、そこで得た素数証人を元の法に戻す。\\
 局所真部分群と半径の一般定理 \cite{R7}
-  & 定理 D では区間に応じて選ぶ半径を、定理 E では三つの有限アンカーを入力する。\\
+  & 定理~\ref{thm:D} では区間に応じて選ぶ半径を、定理~\ref{thm:E} では三つの有限アンカーを入力する。\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -127,6 +127,6 @@ S_1(y^2)&\ge y^2-\frac{y}{20}-\frac{1839}{500}z-\frac{21}{20}
 
 この確認した経路には、定理1.3の小指数の結論や、補題6.1の原文にある法に一様な残積分評価の適用はない。\hyperlink{proof:even-gap-conductor-transfer}{非主偶指標から原始指標への移行}では、導手での比較差も正であることを示し、得られた素数証人を元の法に戻す。式~\eqref{eq:lls-primitive-correction}の補正を無視した和の置換も使わない。\cite{R15}
 
-定理 E の \(1/5\) は、三つの認証済みアンカーを同じ一般局所 shift 定理へ入れれば導ける。\texttt{Local\allowbreak{}Even\allowbreak{}Envelope.\allowbreak{}lean} の \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}local\_\allowbreak{}envelope} も、有限最小値を達成するアンカーを選んで同じ経路へ戻る。\cite{R6,L12} 定理 D の \(4/25\) では、局所部分群の算術構成を再使用し、連続的に選んだ \(b=2L/5\)、\(d=L/10\) を一般定理へ適用する。新しい半径を使うには、第~\ref{proof:main-5}節の局所 shift の条件と、第~\ref{proof:main-6}節の証人転送を確認する。
+定理~\ref{thm:E} の \(1/5\) は、三つの認証済みアンカーを同じ一般局所 shift 定理へ入れれば導ける。\texttt{Local\allowbreak{}Even\allowbreak{}Envelope.\allowbreak{}lean} の \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}local\_\allowbreak{}envelope} も、有限最小値を達成するアンカーを選んで同じ経路へ戻る。\cite{R6,L12} 定理~\ref{thm:D} の \(4/25\) では、局所部分群の算術構成を再使用し、連続的に選んだ \(b=2L/5\)、\(d=L/10\) を一般定理へ適用する。新しい半径を使うには、第~\ref{proof:main-5}節の局所 shift の条件と、第~\ref{proof:main-6}節の証人転送を確認する。
 
-従って、今回指摘した原文の箇所を引用して定理 D・E を正当化する必要はない。ただし、以上は現行の定理文と証明本体の照合による説明である。本改訂で全推移的依存関係の再ビルドや公理依存検査を完了したとは主張しない。定理 D の新しい端点認証・接続補題を含む Lean 宣言の完成状態も、付録~\ref{app:additional-formalization}に記す。
+従って、今回指摘した原文の箇所を引用して定理~\ref{thm:D}・\ref{thm:E} を正当化する必要はない。ただし、以上は現行の定理文と証明本体の照合による説明である。本改訂で全推移的依存関係の再ビルドや公理依存検査を完了したとは主張しない。定理~\ref{thm:D} の新しい端点認証・接続補題を含む Lean 宣言の完成状態も、付録~\ref{app:additional-formalization}に記す。

@@ -1,10 +1,14 @@
 \section{序論}\label{ux5e8fux8ad6ux3068ux4e00ux822cux5316ux30eaux30fcux30deux30f3ux4e88ux60f3}
 
-Miller--Rabin（以下 MR）テストは、一つの整数を底として合同式を調べ、与えられた入力が合成数であることを証明し得る。本稿では、奇合成数を必ず棄却するために、素数を底としてどこまで調べれば十分かを研究する。冒頭で示した判定を分析するため、最小証人、累積最大値、合成数の分類を定義する。
+強Miller--Rabinテスト（以下、MRテスト）は、一つの整数を底として合同式を調べ、与えられた入力が合成数であることを証明し得る。本稿では、奇合成数を必ず棄却するために、素数を底としてどこまで調べれば十分かを研究する。冒頭で示した判定を分析するため、最小証人、累積最大値、合成数の分類を定義する。
 
 \subsection{対象・最小証人・累積最大値・型の基本定義}\label{ux5bfeux8c61ux6700ux5c0fux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux578bux306eux57faux672cux5b9aux7fa9}
 
-本稿の \(\log x\) と \(\ln x\) は、ともに正の実数 \(x\) の自然対数を表す。入力整数を \(n>1\) とし、その対数を \(L=\log n=\ln n\) と書く。まず、強 Miller--Rabin テストの通過条件は、素数・合成数のいずれにも適用できるよう、任意の奇数 \(n>1\) に対して定義する。\(n-1=2^s d\) を \(s\ge1\) が整数、\(d\) が正の奇数となるよう一意に分解し、整数底 \(a\) に対して
+本稿の \(\log x\) と \(\ln x\) は、ともに正の実数 \(x\) の自然対数を表す。入力整数を \(n>1\) とし、その対数を \(L=\log n=\ln n\) と書く。
+
+\hypertarget{def:mr-pass}{}
+\begin{basicdefinition}[MRテストの通過条件 \(\operatorname{Pass}(n,a)\)]
+奇数 \(n>1\) を取る。\(n-1=2^s d\) を \(s\ge1\) が整数、\(d\) が正の奇数となるよう一意に分解し、整数底 \(a\) に対して
 
 \[
 \operatorname{Pass}(n,a)
@@ -14,7 +18,23 @@ Miller--Rabin（以下 MR）テストは、一つの整数を底として合同�
 \left(\exists\,j\in\mathbb N,\ 0\le j<s,\ a^{2^jd}\equiv-1\pmod n\right)
 \]
 
-とする。通過しない底を MR 証人という。合成数がある指定された底を通過する場合、その底に対する強擬素数という。底と入力の互いに素を通過条件の前提に加えず、共通因子のために不合格となる底も証人に含める。
+とする。
+\end{basicdefinition}
+
+通過しない底を MR 証人という。合成数がある指定された底を通過する場合、その底に対する強擬素数という。底と入力の互いに素を通過条件の前提に加えず、共通因子のために不合格となる底も証人に含める。
+
+\begin{basictheorem}[素数入力の通過と合成数入力の証人]
+\(n>1\) を奇数とする。\(n\) が素数なら、\(1\le a<n\) を満たすすべての自然数 \(a\) について \(\operatorname{Pass}(n,a)\) が成り立つ。
+\(n\) が合成数なら、同じ範囲に \(\operatorname{Pass}(n,a)\) が成り立たない底 \(a\)、すなわちMR証人が存在する。
+\end{basictheorem}
+
+\begin{proof}
+\(n-1=2^s d\) と書く。\(n\) が素数で \(1\le a<n\) なら、Fermatの小定理により \(a^{2^s d}\equiv1\pmod n\) である。
+\(a^d\equiv1\pmod n\) なら通過する。それ以外では、\(a^{2^j d}\equiv1\pmod n\) となる最小の \(j\) は \(1\le j\le s\) を満たす。
+直前の値 \(a^{2^{j-1}d}\) は法 \(n\) で1の平方根であり、1とは異なる。法 \(n\) の剰余体で1の平方根は \(1,-1\) に限られるので、直前の値は \(-1\) となり、通過条件を満たす。
+
+\(n\) が合成数なら、真の素因子 \(p<n\) を底に取る。\(p\) の正の冪はすべて法 \(p\) で0なので、法 \(n\) では \(1\) にも \(-1\) にも合同にならない。よって底 \(p\) はMR証人である。
+\end{proof}
 
 \begin{basicdefinition}[最小素数底証人]
 
@@ -47,9 +67,14 @@ n\in\mathbb N,\ 9\le n\le N,\ n\text{ は奇合成数}\}
 
 \end{basicdefinition}
 
-\begin{basicdefinition}[素因子数と \(p\) 進付値]
+\hypertarget{def:mr-p-adic-valuation}{}
+\begin{basicdefinition}[\(p\) 進付値]
 
-素数 \(p\) と正整数 \(m\) に対し、\(v_p(m)\) は \(p^e\mid m\) を満たす非負整数 \(e\) の最大値、すなわち素因数分解に現れる \(p\) の指数を表す。正整数 \(n\) の相異なる素因子数を \(\omega(n)\)、重複度込みの素因子数を \(\Omega(n)\) と書き、次の式で定義する。
+素数 \(p\) と正整数 \(m\) に対し、\(v_p(m)\) は \(p^e\mid m\) を満たす非負整数 \(e\) の最大値、すなわち素因数分解に現れる \(p\) の指数を表す。
+\end{basicdefinition}
+
+\begin{basicdefinition}[素因子数]
+正整数 \(n\) の相異なる素因子数を \(\omega(n)\)、重複度込みの素因子数を \(\Omega(n)\) と書き、次の式で定義する。
 
 \[
 \omega(n)=\#\{p:\ p\text{ は素数},\ p\mid n\},
@@ -67,6 +92,28 @@ n\in\mathbb N,\ 9\le n\le N,\ n\text{ は奇合成数}\}
 
 \end{basicdefinition}
 
+\hypertarget{def:von-mangoldt}{}
+\begin{basicdefinition}[フォン・マンゴルト関数]
+正整数 \(m\) が素数 \(p\) の正の冪なら \(\Lambda(m)=\log p\) とし、それ以外では \(\Lambda(m)=0\) とする。
+\end{basicdefinition}
+
+\hypertarget{def:chebyshev-functions}{}
+\begin{basicdefinition}[Chebyshev 関数]
+実数 \(x\) に対し、\(\psi\) はフォン・マンゴルト関数を正整数 \(m\le x\) について足し、\(\theta\) は素数 \(p\le x\) について \(\log p\) を足して定める。
+\[
+\psi(x)=\sum_{1\le m\le x}\Lambda(m),
+\qquad
+\theta(x)=\sum_{\substack{p\ \mathrm{prime}\\p\le x}}\log p.
+\]
+和の対象が空なら値は0とする。特に \(x\le0\) では \(\psi(x)=\theta(x)=0\) である。
+
+また、\(x\ge0\) では、最小公倍数を使って
+\[
+\psi(x)=\log\operatorname{lcm}(1,2,\ldots,\lfloor x\rfloor)
+\]
+とも表せる。空列の最小公倍数は1とする。
+\end{basicdefinition}
+
 \Needspace{12\baselineskip}
 \paragraph{主な記号}
 \begin{center}
@@ -79,14 +126,60 @@ n\in\mathbb N,\ 9\le n\le N,\ n\text{ は奇合成数}\}
 \(v_p(m)\) & \(m\) の \(p\) 進付値\\
 \(q_{\mathrm{MR}}(n)\) & 奇合成数 \(n\) を棄却する最小の素数底\\
 \(Q_{\mathrm{MR}}(N)\) & \(N\) 以下の奇合成数に対する最小証人の累積最大値\\
-\(\psi(x),\theta(x)\) & 第~\ref{sec:chebyshev}節で定義する Chebyshev 関数\\
+\(\psi(x),\theta(x)\) & \hyperlink{def:chebyshev-functions}{Chebyshev 関数}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{主結果と解析的な位置づけ}\label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}
+\subsection{主結果と解析的な位置づけ}\label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}\label{sec:mr-main-bounds}
 
 以下、一般化 Riemann 予想を GRH と略し、その具体的な仮定は第~\ref{sec:grh-assumption}節の Dirichlet \(L\) 関数の零点条件に固定する。
+
+\begin{basicdefinition}[証人上界の関数]
+主定理で用いる上界を定める。\(L\ge0\) に対して
+
+\[
+\begin{aligned}
+c&=(\MRGaussianCoefficient{}),&
+a&=(\MRGaussianAmplitude{}),&
+b&=\MRGaussianScale{},\\
+G(L)&=cL^2-aL\exp\!\left(-\left(\frac{L}{b}\right)^2\right),\\
+F(L)&=\max\left\{2,\frac14L^2,G(L)\right\}
+\end{aligned}
+\]
+
+と置く。
+\end{basicdefinition}
+
+\begin{mainwitnesstheorem}[Gaussian 補正付きの全域判定]\label{thm:J}
+GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。このとき次の同値が成り立つ。
+\[
+\left(\forall\text{ 素数 }p\le F(L),\ \operatorname{Pass}(n,p)\right)
+\quad\Longleftrightarrow\quad n\text{ は素数}.
+\]
+\end{mainwitnesstheorem}
+
+Lean の宣言は \lean|prime_millerRabin_027007_gaussian_criterion| である。
+
+\begin{mainwitnesstheorem}[二次上限による全域判定]\label{thm:I}
+GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。このとき次の同値が成り立つ。
+\begin{equation}\label{eq:quadratic-mr-criterion}
+\left(\forall\text{ 素数 }p\le \max\{2,\MRQuadraticCoefficient{} L^2\},\ \operatorname{Pass}(n,p)\right)
+\quad\Longleftrightarrow\quad n\text{ は素数}.
+\end{equation}
+\end{mainwitnesstheorem}
+
+Lean の宣言は \lean|prime_millerRabin_027006127589021_criterion| である。
+
+\begin{mainwitnesstheorem}[有限範囲の四分の一判定]\label{thm:mr-quarter-criterion}
+GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。\(L\le\MRQuarterLimit{}\) を仮定する。このとき次の同値が成り立つ。
+\[
+\left(\forall\text{ 素数 }p\le \max\{2,L^2/4\},\ \operatorname{Pass}(n,p)\right)
+\quad\Longleftrightarrow\quad n\text{ は素数}.
+\]
+\end{mainwitnesstheorem}
+
+Lean の宣言は \lean|prime_millerRabin_025_L67909025_criterion| である。
 
 Miller と Bach は GRH に基づく決定的素数判定と小さい証人を研究した。
 Lamzouri--Li--Soundararajan（以下 LLS）の部分群外の小素数に対する評価は、
@@ -94,12 +187,11 @@ Lamzouri--Li--Soundararajan（以下 LLS）の部分群外の小素数に対す�
 法と底の条件をそろえた定数比較は第~\ref{sec:mr-prior-work}節に示す。
 
 本稿ではまず、MR の通過底の像を小さい約数法の真部分群に含め、
-非例外型の証人を四分の一上界以下に取る。法 \(m\) の証人上界が \(C(\log m)^2\) なら、
+この方法が適用できる型では、証人を四分の一上界以下に取る。法 \(m\) の証人上界が \(C(\log m)^2\) なら、
 \(\log m\le\beta L\) のもとで元の入力に対する係数は \(C\beta^2\) になる。
-一様 Korselt 三素数積（第~\ref{sec:ukt-details}節）では単一素因子への射影が全射となるため、
-三つの対指標を使い、区間ごとの有理認証と高域の解析評価から全域上界を得る。\cite{R1,R2,R4}
+残る型には、区間ごとの有理認証と高域の解析評価を使い、全域上界を得る。\cite{R1,R2,R4}
 
-主定理と、そこから従う判定同値および累積上界は第~\ref{sec:mr-main-bounds}節に示す。
+第~\ref{ux4e3bux7d50ux679c}節では、証人上界を用いて三つの素数判定を導き、系~\ref{thm:mr-cumulative}の累積上界を得る。
 形式化との対応では、解析入力、有限証明書、棄却証人から判定同値への移行を、
 それぞれ現行の宣言と対応づける（第~\ref{sec:formalization}節）。
 低域の無条件上界に用いる最小強擬素数の閾値は第~\ref{sec:sequence-comparison}節、

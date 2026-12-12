@@ -8,7 +8,7 @@ For a finite set \(A\) of positive integers, let \(m(A)\) be the least odd compo
 
 For any natural numbers \(B,C\), there exists a Carmichael number greater than \(C\) passing all integer bases \(1,\ldots,B\). This unconditional theorem is formalized in the Lean sources cited in Appendix~\ref{app:agp-initial-bases}. It gives existence of every \(M_k\) from Section~\ref{sec:sequence-comparison} and implies \(Q_{\mathrm{MR}}(N)\to\infty\). \cite{AGP94,AGPLean}
 
-By the same theorem both minima are defined, with \(m(A)\le m_{\mathrm C}(A)\), and both are nondecreasing under \(A\subseteq A'\). The inequality \(m_{\mathrm C}(A)\le X\) is equivalent to existence of a Carmichael number up to \(X\) that passes every base. Passing depends on the residue of the base modulo \(n\). For example, \(n\mid a\) forces rejection.
+By the same theorem both minima are defined, with \(m(A)\le m_{\mathrm C}(A)\), and both are nondecreasing under \(A\subseteq A'\). The inequality \(m_{\mathrm C}(A)\le X\) is equivalent to existence of a Carmichael number up to \(X\) that passes every base. Passing depends on the residue of the base modulo \(n\). If \(n\mid a\), every positive power is zero modulo \(n\), so the base rejects.
 
 \begin{center}
 \begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
@@ -37,7 +37,11 @@ Consequently, under GRH, \(B\ge F(\log X)\) implies \(m(P_B)>X\).
 An odd composite \(n\) passes every base in \(P_B\) exactly when \(q_{\mathrm{MR}}(n)>B\). Quantifying over odd composites up to \(X\) gives the equivalence. Under GRH, Corollary~\ref{thm:mr-cumulative} gives \(Q_{\mathrm{MR}}(X)\le F(\log X)\).
 \end{proof}
 
-Thus under GRH, if \(A\) contains every prime up to \(F(\log X)\), then \(m(A)>X\). The largest base alone does not decide coverage. For \(A=\{19\}\), the input 9 passes since \(19\equiv1\pmod9\).
+Thus under GRH, if \(A\) contains every prime up to \(F(\log X)\), then \(m(A)>X\). The largest base alone does not decide coverage.
+
+\begin{paperexample}[The input 9 passes base 19]
+For \(A=\{19\}\), the input 9 passes since \(19\equiv1\pmod9\).
+\end{paperexample}
 
 In particular, under GRH let \(B\ge2\) and let an odd composite \(n\) pass all bases in \(P_B\). From \(B<q_{\mathrm{MR}}(n)\le\max\{2,d(\log n)^2\}\) we get \(n>\exp(\sqrt{B/d})\). For a nonexceptional type, or when \(\log n\le\MRQuarterLimit\), the quarter-square bound gives \(n>\exp(2\sqrt B)\). The bound retaining the Gaussian correction is \(B<F(\log n)\).
 
@@ -52,6 +56,15 @@ Assume GRH and let \(\phi=(1+\sqrt5)/2\). For every \(\gamma>1/\log\phi\), some 
 \]
 \end{prooflemma}
 We cite \lean|leastPassingCarmichael_le_golden_GRH|. The theorem supplies an existential constant \(C_\gamma\), uniform in \(A\). Appendix~\ref{app:agp-product-certificate} gives product bounds from concrete candidate primes. \cite{AGPQuantLean}
+
+\paragraph{Applying AGP Theorem 3 to prime bases}
+AGP requires \(n\nmid a\) as well as failure of the strong Miller--Rabin
+condition for a base \(a\) to be a witness for a composite \(n\).
+A composite \(n\) cannot divide a prime base \(p\), so the absence of
+witnesses in a set of prime bases means that \(n\) passes our test at
+every base in the set. For a general integer base, \(n\mid a\) is
+possible. AGP excludes such a base from its witnesses, and our test
+rejects at that base. \cite[definition preceding Theorem~3]{AGP94}
 
 \begin{prooflemma}[Quantitative lower bound for the cumulative maximum]\label{cor:cumulative-agp-lower}
 For all sufficiently large integers \(X\), unconditionally,
@@ -88,7 +101,7 @@ def AGPInitialBasesUnbounded : Prop :=
 \end{leancode}
 
 For every fixed finite initial interval of positive integer bases, there
-are arbitrarily large Carmichael numbers that pass the strong test at
+are arbitrarily large Carmichael numbers that pass the MR test at
 all of those bases. The construction supplies a congruence condition on
 the factors that makes the strong conditions agree across the factors.
 The cited formalization relates that construction to the least common

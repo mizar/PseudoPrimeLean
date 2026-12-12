@@ -1,10 +1,6 @@
 \subsubsection{Chebyshev 関数とその評価}\label{sec:chebyshev}
 
-素数冪を数える \(\psi\) と素数だけを数える \(\theta\) の定義から、最小公倍数表示、無条件の有限区間評価、RH の下での Lee--Nosal 評価を示す。\(\psi\) の下界は第~\ref{proof:quarter-early}節以降の主指標側の比較に用いる。有限和そのものは、最終区間の\hyperlink{proof:bridge663-abel-atom}{部分和公式で現れる端点}にも使う。
-
-
-フォン・マンゴルト関数 \(\Lambda(m)\) は、正整数 \(m\) が素数 \(p\) の正の冪なら \(\log p\)、それ以外なら0となる関数である。実数 \(x\ge0\) に対する Chebyshev 関数を \(\psi(x)=\sum_{1\le m\le x}\Lambda(m)\) と定義する。もう一つの Chebyshev 関数を、実数 \(x\ge0\) に対し \(\theta(x)=\sum_{p\le x,\ p\text{ 素数}}\log p\) と定義する。
-両関数を実数全体に同じ和で定めると、\(x\le0\) では和の対象が空なので \(\psi(x)=\theta(x)=0\) である。
+第1節で定義した\hyperlink{def:chebyshev-functions}{Chebyshev 関数}について、最小公倍数表示、無条件の有限区間評価、RH の下での Lee--Nosal 評価を示す。\(\psi\) の下界は第~\ref{proof:quarter-early}節以降の主指標側の比較に用いる。有限和そのものは、最終区間の\hyperlink{proof:bridge663-abel-atom}{部分和公式で現れる端点}にも使う。
 
 \paragraph{最小公倍数による \texorpdfstring{\(\psi\)}{psi} の評価}
 実数 \(x\ge0\) に対し、\(m=\lfloor x\rfloor\) とおく。空列の最小公倍数を1と約束すると、
@@ -13,8 +9,8 @@
 \]
 である。最小公倍数に現れる素数 \(p\) の指数は、\(p^k\le m\) を満たす正整数 \(k\) の個数に等しい。対数を取ると各素数冪が \(\log p\) を寄与し、フォン・マンゴルト関数の和が得られる。この恒等式により、整数の最小公倍数とその対数の評価から \(\psi\) の値を評価できる。整数版はMathlibの \lean|Chebyshev.psi_eq_log_lcmUpto| である。
 
-\paragraph{RHの下でのLee--Nosal評価}
-リーマン予想を仮定すると、Lee--Nosal の定理1.2は実数 \(x\) に対し
+\begin{basictheorem}[RHの下でのLee--Nosal評価]\label{thm:lee-nosal-rh}
+リーマン予想を仮定する。実数 \(x\) に対し、次の評価が成り立つ。
 \[
 \begin{aligned}
 |\psi(x)-x|&\le \frac{\sqrt{x}\log x\,(\log x-\log\log x)}{8\pi}
@@ -23,8 +19,26 @@
   &&(x\ge2657)
 \end{aligned}
 \]
-を与える。\cite{B4}
+\end{basictheorem}
+
+Lee--Nosal の定理1.2による。\cite{B4}
 従って \(x\ge101\) では同じ右辺で \(\lvert\log\operatorname{lcm}(1,\ldots,\lfloor x\rfloor)-x\rvert\) を抑えられる。現行のPseudoPrimeLeanでは、この二つの評価を \lean|psi_lee_nosal_of_RH| と \lean|theta_lee_nosal_of_RH| が \(\sqrt{x}\) で割った形で述べる。
+
+\begin{papercorollary}[Lee--Nosal の \(\psi\) 評価とRH]\label{cor:rh-iff-psi-lee-nosal}
+リーマン予想は、すべての実数 \(x\ge101\) に対する次の評価と同値である。
+\[
+\frac{|\psi(x)-x|}{\sqrt{x}}
+\le \frac{\log x\,(\log x-\log\log x)}{8\pi}.
+\]
+\end{papercorollary}
+
+\begin{proof}
+RH からの向きは定理~\ref{thm:lee-nosal-rh}の \(\psi\) 評価から従う。
+逆向きでは \(x\ge \max\{101,e\}\) とすると \(\log x\ge1\) なので、\(\log\log x\ge0\) である。
+従って \(|\psi(x)-x|\le (8\pi)^{-1}\sqrt{x}\log^2 x\) が成り立ち、定理~\ref{thm:rh-of-psi-error}により RH が従う。
+\end{proof}
+
+Leanでは \lean|riemannHypothesis_iff_psi_lee_nosal| がこの同値を与える。
 
 \paragraph{RHの下での四分の三乗評価}\hypertarget{proof:psi-rh-three-quarters}{}
 \lean|psi_error_le_three_quarter_sqrt| は、RH の下で \(t\ge625\) なら

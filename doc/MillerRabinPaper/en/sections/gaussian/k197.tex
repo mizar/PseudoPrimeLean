@@ -100,11 +100,7 @@ Since \(W_X(X)\le0.09319732/y\),
 \]
 This is also the
 \hyperlink{proof:bridge663-boundary-transfer}{final quarter-square boundary method}.
-
-For example, \lean|gaussian_k197_cell133_witness| on
-\(6415/4\le L\le6543/4\) takes \(a=820.8\),
-\([A,B]=[673799,700957]\), and \(E=379\), bounding the loss by
-\(0.17214\). The theorem \lean|witness_below1000_of_boundary|
+The theorem \lean|witness_below1000_of_boundary|
 uses this in the principal lower bound and adds the conductor
 and auxiliary-shift estimates. In a row with fixed radius scale,
 if the linear slope \lean|k197Slope| is nonpositive,
@@ -113,6 +109,13 @@ bound. Then \lean|mid_pair_false_with_abel| uses that bound
 and the reflection and tail estimates to rule out passing.
 The row witnesses transfer to the common cutoff by the
 \hyperlink{proof:gaussian-prefix-cutoff-cert}{cutoff certificate}.
+
+\begin{paperexample}[Boundary estimate on K197 cell 133]
+\lean|gaussian_k197_cell133_witness| on
+\(6415/4\le L\le6543/4\) takes \(a=820.8\),
+\([A,B]=[673799,700957]\), and \(E=379\), bounding the loss by
+\(0.17214\).
+\end{paperexample}
 
 \paragraph{Last K197 interval and the join to K131}
 \hypertarget{proof:gaussian-k197-last}{}

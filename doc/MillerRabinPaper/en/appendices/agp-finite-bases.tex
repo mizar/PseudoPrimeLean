@@ -16,7 +16,11 @@ For Carmichael \(n\) and \(\gcd(a,n)=1\), the base \(a\) passes exactly when \(v
 \begin{proof}
 Each order divides \(n-1=2^sd\), so its odd part divides \(d\). For local valuation \(e_p=0\), \(a^d=1\bmod p\). For \(e_p>0\), stage \(e_p-1\) is the stage at which the chain reaches \(-1\bmod p\). The Chinese remainder theorem gives the passing condition by agreement over all prime factors. \cite{AGP94}
 \end{proof}
-With common valuation \(t=v_2(p-1)\), the test \(a^{(p-1)/2^j}\equiv1\pmod p\) is equivalent to \(e_p\le t-j\), so it suffices to compare the answers for \(1\le j\le t\). For example, \(29341=13\cdot37\cdot61\) has \(t=2\) and local orders \(2,18,15\) at the square base 25. The Legendre symbols are all \(+1\), but the base rejects since the order valuations are \(1,1,0\).
+With common valuation \(t=v_2(p-1)\), the test \(a^{(p-1)/2^j}\equiv1\pmod p\) is equivalent to \(e_p\le t-j\), so it suffices to compare the answers for \(1\le j\le t\).
+
+\begin{paperexample}[Local orders of 29341 at square base 25]
+\(29341=13\cdot37\cdot61\) has \(t=2\) and local orders \(2,18,15\) at the square base 25. The Legendre symbols are all \(+1\), but the base rejects since the order valuations are \(1,1,0\).
+\end{paperexample}
 
 \paragraph{Family rejected by base 5}
 Let \(m>0\), \(m\equiv2\pmod4\), and suppose \(n=(m+1)(5m+1)(13m+1)\) is Carmichael with three prime factors. As \(n-1=m(65m^2+83m+19)\), \(5m\mid n-1\) gives \(m\equiv2\pmod5\). The three factors are \(3,1,2\bmod5\), in order. Quadratic reciprocity gives local signs \((-1,1,-1)\) at base 5, so no member of the family passes a base set containing 5.
@@ -78,12 +82,19 @@ and \(|\Omega(M)|>|J_{\rm eff}|\) suffices. The forms stay admissible. The condi
 \end{equation}
 If \(P_2(h)\) is the least power of 2 exceeding a nonnegative integer \(h\), the explicit bound can use \(M\le P_2(\lfloor e_{\mathrm{eff}}/R(A)\rfloor)\). In particular \(|\mathcal T_q|\ge(q-9)/4\), so any \(q\in S(A)\) with \(q>4|E(A)|+9\) permits \(M=1\). For a specific base set, check \(\Omega(M)\) minus the forbidden values for each basic residue and choose the smallest \(M\) obtained. The traditional choice of residue 0 at every \(q\) is included, so this optimum is at most its \(M\). The averaging bound guarantees some choice, and can be larger than the minimum found directly at the traditional residue.
 
-Primes \(3\bmod4\) that only appear to even exponent affect the count of forbidden parameters. For example, \(A=\{(331\cdot2551)^2\}\) gives \(N_0=180\), \(r_0=150\), \(J=\{1,2\}\). At \(j=1\), \(5m+1=1651=13\cdot127\), and at \(j=2\), \(m+1=511=7\cdot73\). Thus \(J_{\rm eff}=\varnothing\) and one can take \(M=1\), \(N_*=180\) and \(r_*=150\). The free parameter 6 gives \(m=1230\). At the same conjectural constants, compared with \(N_*=540\), the right side of \eqref{eq:agp-ukt-general-size} is multiplied by \(3^{-(9A_3+3)}\). The three factors in the example below are coprime to the original base, so the square base also passes. The same base set passes at \(8911\), giving the separate unconditional bound \(m_{\mathrm C}(A)\le8911\). Reducing the modulus improves the conditional bound from this family. For \(A=\{1231^2\}\), the same basic modulus gives \(J=\{6\}\). All three factors at this value are prime, and the base is divisible by 1231, so the forbidden value remains.
+Primes \(3\bmod4\) that only appear to even exponent affect the count of forbidden parameters.
+
+\begin{paperexample}[Removing forbidden parameters for a square base]
+\(A=\{(331\cdot2551)^2\}\) gives \(N_0=180\), \(r_0=150\), \(J=\{1,2\}\). At \(j=1\), \(5m+1=1651=13\cdot127\), and at \(j=2\), \(m+1=511=7\cdot73\). Thus \(J_{\rm eff}=\varnothing\) and one can take \(M=1\), \(N_*=180\) and \(r_*=150\). The free parameter 6 gives \(m=1230\). At the same conjectural constants, compared with \(N_*=540\), the right side of \eqref{eq:agp-ukt-general-size} is multiplied by \(3^{-(9A_3+3)}\). The three factors in the example below are coprime to the original base, so the square base also passes. The same base set passes at \(8911\), giving the separate unconditional bound \(m_{\mathrm C}(A)\le8911\). Reducing the modulus improves the conditional bound from this family. For \(A=\{1231^2\}\), the same basic modulus gives \(J=\{6\}\). All three factors at this value are prime, and the base is divisible by 1231, so the forbidden value remains.
+\end{paperexample}
 
 For \(A=\{19,57571^2\}\) we have \(N_0=3420\). Choosing residue 0 modulo 19 gives basic residue 2850. The forbidden \(j=16\) gives three primes \(57571,287851,518131\), so it remains. The least additional modulus is \(M=2\) and the construction uses modulus 6840. The basic residues from \(\mathcal T_{19}=\{0,3,14,17\}\) are \(\{150,1230,1770,2850\}\). At 1230 the forbidden set is empty, so \(M=1\) and the modulus is 3420. The product \(1231\cdot6151\cdot11071\) at \(m=1230\) passes both bases. For an initial range containing all primes up to its endpoint, \(E(A)=\varnothing\), so \(M=1\) and the modulus returns to \(N_B=6R_B\).
 
-\paragraph{Individual examples}
-For the \((1,5,13)\) family at \(m=4242\), the prime factors are \(4243,21211,55147\). The product passes bases 2 and 3 and rejects at base 5. For the \((1,5,9)\) family at \(m=1230\), the prime factors are \(1231,6151,11071\), and the product passes every integer base from 1 through 5. This gives the unconditional bound \(m_{\mathrm C}(\{1,\ldots,5\})\le83828294551\). The theorem \lean|initial_bases_3215031751| proves that \(3215031751=151\cdot751\cdot28351\) passes every integer base from 1 through 10, giving a smaller upper bound for the same five bases. The following code uses trial division, the Korselt divisibility conditions and modular exponentiation to check the two families and the finite catalogue examples below.
+\begin{paperexample}[Passing and rejecting base five in two triple families]
+For the \((1,5,13)\) family at \(m=4242\), the prime factors are \(4243,21211,55147\). The product passes bases 2 and 3 and rejects at base 5. For the \((1,5,9)\) family at \(m=1230\), the prime factors are \(1231,6151,11071\), and the product passes every integer base from 1 through 5. This gives the unconditional bound \(m_{\mathrm C}(\{1,\ldots,5\})\le83828294551\). The theorem \lean|initial_bases_3215031751| proves that \(3215031751=151\cdot751\cdot28351\) passes every integer base from 1 through 10, giving a smaller upper bound for the same five bases.
+\end{paperexample}
+
+The following code uses trial division, the Korselt divisibility conditions and modular exponentiation to check the two families and the finite catalogue examples below.
 
 
 \Needspace{5\baselineskip}
@@ -196,13 +207,15 @@ Sometimes a subproduct can be exhibited directly. For \(D=198\), \(k=1\), \(P=\{
 
 The signature determines the sign at a coordinate \(q\) if its square class lies in the span of \(A\). For \(A=\{15,21,35\}\), none of the individual square classes of 3, 5, 7 is in that span. The declaration \lean|sharedSignProducts| handles this case using independent products of symbols. For \(D=105\) and \(S=\{3,5,7\}\), the threshold is 28 for the full group, 6 for the subgroup containing the all-positive signature, and 12 for the subgroup containing the all-negative signature. Both subgroups are cyclic, so candidates of this construction cannot reach their thresholds. The full group threshold 28 also exceeds the seven proper divisors.
 
-For example, at \(k=166\) the candidate primes 167 and 499 have
+\begin{paperexample}[Candidate primes 167 and 499 with the same base signature]
+at \(k=166\) the candidate primes 167 and 499 have
 coordinate signs \((p/q)\) for \(q=3,5,7\) of \((-1,-1,-1)\) and \((1,1,1)\), respectively.
 Both have base signatures \((-1,1,-1)\) from \((a/p)\) for \(a=15,21,35\).
 The threshold 6 applies to the subgroup with all coordinate signs fixed positive.
 With the two product coordinates \(v=((p/15),(p/21))\),
 \lean|product_signs_mod_105| gives order 12 for the preimage of the cyclic subgroup generated by \(v\)
 if \(v\) is the identity, and 24 otherwise. Here the symbols with denominators 15 and 21 are Jacobi symbols.
+\end{paperexample}
 
 \paragraph{Base count and square-class dimension alone are insufficient}
 For general positive integer bases, the cardinality and square-class dimension do not give a uniform upper bound for \(m(A)\). For arbitrary integer \(M\ge9\), choose \(A=\{(M!)^2\}\). Then \(\lvert A\rvert=1\), \(r(A)=0\), and for every odd composite \(n\le M\) this base is zero modulo \(n\), hence rejects. Thus \(m(A)>M\) and \(m_{\mathrm C}(A)>M\). The prime-divisor term in the structural parameter takes this difference between bases into account.
@@ -241,9 +254,11 @@ For \(r\ge1\) this guarantee needs at least \((s+1)4^r+1\) candidates. Write \(q
 As \(|P_i|\ge3\), the mean monochromatic count first gives \(tq^{-2}\ge s+1\). Then \(t>s+1\) and the displayed inequality implies \(tq^{-2}>s+1\). Adding only candidates with pairwise disjoint factor sets cannot give this guarantee for \(r\ge1\), since they can each be colored nonmonochromatically.
 
 \paragraph{Exclusion on a restricted range by generating square classes}
-Suppose the square class of a prime \(q\) is in the span of the square classes of \(A\). A Carmichael number with all prime factors \(3\bmod4\) passing every base in \(A\) then also passes \(q\). Indeed, \(q\) divides some base and so is coprime to the input. At each factor, the symbol of \(q\) is a product of symbols of the original bases, which agree across factors. For example \(A=\{6,10,30\}\) generates the square classes of \(2,3,5\), and conversely. The prime supports are the same, so passing all bases of either set is equivalent in this family. For an integer \(X\ge9\), if the square classes of all primes through \(F(\log X)\) are generated by \(A\), then under GRH Lemma~\ref{prop:finite-base-duality} excludes common passing Carmichael numbers up to \(X\) with every prime factor \(3\bmod4\).
+Suppose the square class of a prime \(q\) is in the span of the square classes of \(A\). A Carmichael number with all prime factors \(3\bmod4\) passing every base in \(A\) then also passes \(q\). Indeed, \(q\) divides some base and so is coprime to the input. At each factor, the symbol of \(q\) is a product of symbols of the original bases, which agree across factors. For an integer \(X\ge9\), if the square classes of all primes through \(F(\log X)\) are generated by \(A\), then under GRH Lemma~\ref{prop:finite-base-duality} excludes common passing Carmichael numbers up to \(X\) with every prime factor \(3\bmod4\).
 
-
+\begin{paperexample}[Square classes generated by a base set]
+\(A=\{6,10,30\}\) generates the square classes of \(2,3,5\), and conversely. The prime supports are the same, so passing all bases of either set is equivalent in this family.
+\end{paperexample}
 
 \subsection{Lean declarations for finite base sets}\label{app:agp-quantitative-lean}
 

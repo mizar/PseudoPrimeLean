@@ -30,7 +30,10 @@ In comparing the contribution of an odd prime \(p\), the original argument treat
 -\frac{1}{x\log x}
 -\sum_{j=1}^{\infty}\frac{(2j)^2}{p^{2j}\log(p^{2j})}.
 \end{equation}
+
+\begin{paperexample}[Failure of the sign condition at the endpoint 101]
 Take \(p=101\) and \(x=p\). The lemma's condition \(x\ge100\) holds, the first two terms cancel, and the remaining expression is strictly negative. The multiplier in the original argument can also be positive, for example for a character with \(\chi(p)=1\), so the resulting nonnegativity claim fails for this case. The actual finite sum contains only the first power, whose weight is zero, so the conclusion of the lemma still holds in this example. \cite{B3P,L1}
+\end{paperexample}
 
 Use an infinite even-power tail only when \(p^2\le x\). For \(p\le x<p^2\), use the nonnegativity of the first-power contribution directly. The theorem \lean|prime_odd_head_even_tail_nonneg_of_cutoff| deduces \(p^2\le x\) when the finite even tail is nonempty, and handles just the first power otherwise. These two branches give the original conclusion. \cite{L5}
 
@@ -143,7 +146,11 @@ After setting \(\alpha=\log(2h)/2\), the simplified lower bound used to obtain t
 \begin{equation}
  B_h=2h(\log(2h)-4).
 \end{equation}
-Dividing by \(B_h\) to bound \(\sqrt X\) above requires \(B_h>0\), which for integer indices means \(h\ge28\). For \(4\le h\le27\) the lower bound is negative, so using it and then dividing and squaring cannot yield the upper bound. The actual \(D_h(\alpha)\) can still be positive. For example at \(h=4\) it is \(D_4\approx1.56446>0\), while \(B_4\approx-15.36447\). \cite{LLSTriangularMellin,LLSTriangularIdentities,LLSTriangularKernel,B3P,L1,L8}
+Dividing by \(B_h\) to bound \(\sqrt X\) above requires \(B_h>0\), which for integer indices means \(h\ge28\). For \(4\le h\le27\) the lower bound is negative, so using it and then dividing and squaring cannot yield the upper bound. The actual \(D_h(\alpha)\) can still be positive.
+
+\begin{paperexample}[Signs of the two coefficients at \(h=4\)]
+At \(h=4\) the actual coefficient is \(D_4\approx1.56446>0\), while \(B_4\approx-15.36447\). \cite{LLSTriangularMellin,LLSTriangularIdentities,LLSTriangularKernel,B3P,L1,L8}
+\end{paperexample}
 
 For \(7\le h\le27\) another route works. The inequalities \(21/8<\log(2h)<4\) give
 \begin{equation}

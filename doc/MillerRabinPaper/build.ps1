@@ -41,7 +41,7 @@ try {
                 throw "$edition LuaLaTeX pass $pass failed with exit code $LASTEXITCODE."
             }
 
-            $state = @('aux', 'toc', 'out') | ForEach-Object {
+            $state = @('aux', 'toc', 'out', 'pdef', 'pmain', 'pthm', 'plem', 'pprop', 'pcor', 'pex') | ForEach-Object {
                 $path = Join-Path $output "$name.$_"
                 if (Test-Path -LiteralPath $path) {
                     (Get-FileHash -LiteralPath $path).Hash

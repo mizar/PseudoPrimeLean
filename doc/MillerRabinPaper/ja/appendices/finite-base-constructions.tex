@@ -14,7 +14,7 @@
 \(A\subseteq A'\) なら、どちらの最小値も \(A'\) の方が大きいか等しい。
 また \(m_{\mathrm C}(A)\le X\) は、\(X\) 以下に全底を通過する
 Carmichael 数が存在することと同値である。
-通過条件は法 \(n\) における底の剰余で定まる。例えば \(n\mid a\) ならその底では棄却される。
+通過条件は法 \(n\) における底の剰余で定まる。\(n\mid a\) なら、正の冪がすべて法 \(n\) で0になるため、その底では棄却される。
 
 \begin{center}
 \begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
@@ -49,7 +49,10 @@ Carmichael 数が存在することと同値である。
 
 従って、\(A\) が \(F(\log X)\) 以下のすべての素数を含むなら、
 GRH の下で \(m(A)>X\) である。底の最大値だけではこの条件を判定できない。
-例えば \(A=\{19\}\) では \(19\equiv1\pmod9\) なので9が通過する。
+
+\begin{paperexample}[底19を通過する9]
+\(A=\{19\}\) では \(19\equiv1\pmod9\) なので9が通過する。
+\end{paperexample}
 
 特に GRH の下で \(B\ge2\) とし、\(P_B\) の全底を通過する奇合成数 \(n\) を考える。
 \(B<q_{\mathrm{MR}}(n)\le\max\{2,d(\log n)^2\}\) から
@@ -75,6 +78,13 @@ GRH を仮定し、\(\phi=(1+\sqrt5)/2\) とする。
 現行の \lean|leastPassingCarmichael_le_golden_GRH| を引用する。\cite{AGPQuantLean}
 定数 \(C_\gamma\) は底集合 \(A\) に一様である。引用する定理はその数値を指定していない。
 具体的な候補素数から得られる積上界は付録~\ref{app:agp-product-certificate}に示す。
+
+\paragraph{AGPの定理3を素数底に適用する理由}
+AGPの定義では、底 \(a\) が合成数 \(n\) の証人となるには、\(n\nmid a\) であり、
+強MR条件に失敗することが必要である。合成数 \(n\) は素数底 \(p\) を割れないため、
+素数底の集合に対し「証人がない」という定理3の結論は、すべての底が本稿の強MR条件を
+通過することを意味する。任意の整数底では \(n\mid a\) があり得る。この場合、AGPの
+定義では証人にならず、本稿の規約では棄却となる。 \cite[定理3の直前]{AGP94}
 
 \begin{prooflemma}[累積最大値の定量的下界]\label{cor:cumulative-agp-lower}
 十分大きい整数 \(X\) に対して、無条件で

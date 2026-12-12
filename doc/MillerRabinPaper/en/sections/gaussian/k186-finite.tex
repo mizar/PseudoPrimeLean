@@ -538,8 +538,13 @@ give endpoint lower bounds, and \lean|k186_gap_curv_checked|
 gives the \hyperlink{proof:gaussian-k186-gap-curvature}{second derivative upper bound}.
 The theorem \lean|k186_finite_pos_of_cells| checks with rational
 arithmetic that the 20 cells join from 30 to 61 and that
-the lower bound is positive in every row.
-For example the second cell \([271/8,573/16]\) has width \(31/16\),
+the lower bound is positive in every row. Walk the interval list from the left, moving on whenever the point
+exceeds the current right endpoint. At 61 use the right endpoint
+of the last row. The lemma \lean|k186_budget_of_gap_cells| combines
+these steps.
+
+\begin{paperexample}[Endpoints and curvature on the second K186 cell]
+the second cell \([271/8,573/16]\) has width \(31/16\),
 smaller endpoint lower bound \(8147793981/10^9\), and curvature
 upper bound \(16557975141/10^9\).
 The certified lower bound after subtracting the largest chord loss is
@@ -549,10 +554,26 @@ The certified lower bound after subtracting the largest chord loss is
 =\frac{774467962587}{2048000000000}>\frac38.
 \]
 This is the smallest bound across the 20 cells.
-Walk the interval list from the left, moving on whenever the point
-exceeds the current right endpoint. At 61 use the right endpoint
-of the last row. The lemma \lean|k186_budget_of_gap_cells| combines
-these steps.
+\end{paperexample}
+
+\paragraph{Interval counts in the certificate}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Stage & Intervals and endpoints \\
+\midrule
+Original residual cell table & 20 intervals, 21 endpoints \\
+Certification of second-derivative bounds & 23 subintervals \\
+Grouped proof used for the final theorem & 17 intervals, 18 endpoints \\
+\bottomrule
+\end{tabular}
+\end{center}
+With zero-based cell indices, the grouped proof joins \((3,4),(5,6),(9,10)\).
+It uses the lower bounds at the outer endpoints and the larger of the
+two curvature bounds, skipping the endpoint evaluations at
+\(1239/32,333/8,91/2\). The minimum grouped margin is
+\(307974121379/8192000000000>0\). The theorem \lean|k186_finite_budget|
+uses \lean|k186_finite_gap_pos_grouped|.\cite{MRK186CheckedBudget}
 
 \paragraph{K186 certificate data}\hypertarget{proof:gaussian-k186-cell-data}{}
 From \lean|k186Cells| in \lean|GaussianK186FiniteCells.lean|,
@@ -649,6 +670,7 @@ Write \(g\) for the certified gap. With the remainder bound \(-11/50\) from Lemm
 \begin{equation}\label{eq:k186-sharp-gap}
  g_{\mathrm{sharp}}=g+\frac{49}{50}.
 \end{equation}
+The added term is constant, so the second derivative is unchanged.
 The theorem \lean|k186_finite_gap_pos_grouped| certifies \(g>0\), hence \(g_{\mathrm{sharp}}>0\).\cite{MRK186CheckedBudget}
 
 \paragraph{From the positive comparison gap to the forward sum}

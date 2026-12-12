@@ -12,7 +12,7 @@ cutoff. For a uniform Korselt triple with \(L>663\), the
 a witness at most \(F(L)\). This proves \(q_{\mathrm{MR}}(n)\le F(L)\) in
 both cases. The independent quadratic bound of
 Section~\ref{sec:mr-spline-global} completes the global part of the
-\hyperref[thm:mr-main-witness]{main theorem}. Section~\ref{proof:main-10}
+\hyperref[thm:mr-main-witness]{witness bound theorem}. Section~\ref{proof:main-10}
 establishes the range of the quarter-square bound.
 Sections~\ref{proof:main-13} and \ref{proof:cumulative-bound} obtain the
 primality equivalence and apply the nondecreasing bounds to the cumulative
@@ -105,9 +105,16 @@ Use the even test \(\phi_S(y)=(F_\delta(S+y)+F_\delta(S-y))/2\).
 Writing \(W=\widehat w\) gives
 \(\widehat{\phi_S}(t)=\operatorname{Re}(e^{it(S-\delta)}W(t)^2)\)
 and \(\widehat C(t)=|W(t)|^2\), so \(-Z_\chi(\phi_S)\le Z_\chi(C)\).
-For \(S\ge50+\delta\), both \(\phi_S(0)\) and the mirror sum using
-\(F_\delta(S+\log m)\) vanish. If also \(S\ge113/4\) and all prime
-bases up to \(X\) pass, \(P_\chi(C)=P_1(C)\) for each pair character.
+For \(S\ge50+\delta\), \(\phi_S(0)\) vanishes. Since \(\log m\ge0\),
+\(F_\delta(S+\log m)=0\) as well, so the mirror sum vanishes.
+
+For the autocorrelation sum, take \(S\ge113/4\). When \(m>X\),
+\(\log m>S\) lies outside the autocorrelation support, so the term
+vanishes. When \(m\le X\) is a prime power, its pair character equals 1
+because all prime bases up to \(X\) pass. Thus \(P_\chi(C)=P_1(C)\) for
+each pair character. In Lean, \lean|refined_mid_mirror_zero| gives the
+vanishing of the mirror sum, and \lean|refined_mid_corr_deficit_zero|
+gives the vanishing of the autocorrelation difference.
 Equation~\eqref{eq:mr-spline-explicit-formulas} therefore cancels the
 Gamma terms of the autocorrelation and gives
 \[
@@ -146,16 +153,49 @@ The sample sum and envelope correction in \lean|refined_appendix_mass_certified|
 give \(J>1.2828550359318288975508\,N\). \cite{MRRefinedSplineAppendixEnvelope}
 
 The jump at the origin is \(j=\tfrac43 F_\delta(0)\), with \(0<j<1.371\).
-Subtract \(j e^{-u/2}\mathbf 1_{\{u\ge0\}}\) from \(H_\delta(u)\)
-to obtain a continuous remainder. The subtracted term has prime-power
-sum \(j\psi(X)/\sqrt X\) and exponentially weighted mass \(j\).
-The RH error bound \(0.38+156e^{-S/2}\) for the remainder gives
+Write \(R(u)\) for the continuous function obtained by subtracting
+\(j e^{-u/2}\mathbf 1_{\{u\ge0\}}\) from \(H_\delta(u)\). The separated
+term has prime-power sum \(j\psi(X)/\sqrt X\) and exponentially weighted
+mass \(j\).
+
+Use the even test \(f_S(y)=R(S-|y|)\) in the explicit formula. Since
+\(R(u)=0\) for \(u<\delta-13/2\), the support of \(f_S\) lies in
+\([-S-13/2+\delta,S+13/2-\delta]\) in the middle range \(S\ge55\).
+For positive integers \(m\), \(\log m\ge0\) gives
+\(f_S(\log m)=R(S-\log m)\), the weight needed in the remainder sum.
+Using continuity and Fourier decay for \lean|refinedAppendixZetaTest|,
+the estimates of the pole, Gamma term, and zero sum in the zeta explicit
+formula give the error \(0.38+156e^{-S/2}\) under RH.
+\cite{MRRefinedSplineAppendixEnvelope,MRRefinedMiddlePrimeLower}
+Adding back the separated exponential term gives
 \begin{equation}\label{eq:mr-spline-lower-jump}
  P\ge J\sqrt X+j\frac{\psi(X)-X}{\sqrt X}-0.38-156e^{-S/2}.
 \end{equation}
 Using \(\psi(X)\ge X-D(S)\sqrt X\) and \(D(S)\ge0\) gives the
 arithmetic lower bound in \lean|refined_prime_lower_log28_of_psi|.
 \cite{MRRefinedMiddlePrimeLower}
+
+At the actual zeta zero ordinates \(\gamma\), the Fourier estimate is
+\(\lvert\widehat C(\gamma)\rvert\le4.2/(1/4+\gamma^2)\).
+Multiplying by the upper bound \(0.0462\) for the reciprocal-square
+sum with multiplicities gives \(Z_\zeta(C)\le0.19404<0.195\).
+The estimate over all real frequencies uses the constant \(7.44\).
+The restricted estimate is \lean|refined_correlation_zero_sharp|.
+\cite{MRRefinedMiddlePrimeUpper}
+
+\begin{center}\small
+\begin{tabular}{@{}p{.30\linewidth}p{.61\linewidth}@{}}
+\toprule
+Quantity & Role and source \\
+\midrule
+\(N\), \(J>1.2828550359318288975508N\) & Squared norm in the conductor term and certified mass of the lower envelope.\\
+\(154.19\), \(0.195\) & Lower bound for the pole from exponential moments and upper bound for the zero sum from Fourier estimates at zero ordinates.\\
+\(153.995\), \(0.046\), \(153.949\) & Pole-minus-zero saving, the Gamma term's absolute upper bound, and the saving after that deduction.\\
+\(1.371\), \(0.38+156e^{-S/2}\) & Upper bound on the jump multiplying the Chebyshev deficit and the explicit-formula error for the reflected remainder.\\
+\(1.960\cdot10^{-12}\) & Upper bound for the normalized middle-range error from the quadratic comparison.\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 The middle range \(55\le S\le62\) satisfies both support conditions.
 Putting \(P'=P+153.949\) and combining the bounds gives
@@ -169,7 +209,20 @@ E_{\mathrm{gap}}(S)
 \[
 D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6).
 \]
-Dividing by \(\sqrt X=\sqrt d\,L>0\) gives
+At the cutoff \(X=dL^2\), the difference between the two leading terms is
+\[
+ J\sqrt X-\frac{2NL}{3}
+   =NL\left(\frac JN\sqrt d-\frac23\right).
+\]
+With \(\kappa_0=1.2828550359318288975508\), the certified lower bound
+\(J/N>\kappa_0\) yields the comparison value
+\[
+ \left(\frac{2}{3\kappa_0}\right)^2\simeq0.2700612758898217516111.
+\]
+This value uses the lower bound on the mass ratio before accounting for
+errors. At the chosen \(d=\MRQuadraticCoefficient\), we check that the
+positive difference exceeds the error. Dividing the inequalities implied
+by the all-passing hypothesis by \(\sqrt X=\sqrt d\,L>0\) gives
 \(J-2N/(3\sqrt d)\le E_{\mathrm{gap}}(S)e^{-S/2}\).
 The function \(D(S)\) adds the remainder bound \(1/500\) to the explicit Chebyshev main term. For \(55\le S\le62\), use \(\log(5S/6)\ge3.82501+(S-55)/62\).
 Squaring the exponential tangent at \(t=(S-58.81)/4\), where \(1+t>0\),
@@ -182,10 +235,14 @@ The exact squared norm and the rational lower bound for \(\sqrt d\) are
          {5120000000000000000000000000000000},\qquad
  r=0.519674201678522810236260695\le\sqrt d.
 \]
-The resulting mass margin \(N(1.28285503593182889755-2/(3r))\) is
-\(1.969849448480718\ldots\cdot10^{-12}\), above the error ceiling
-\(1.960\cdot10^{-12}\). These inequalities contradict the
-all-passing hypothesis. \cite{MRQuadratic}
+With the terminating decimals interpreted as exact rationals, the comparison is
+\[
+ N\left(1.28285503593182889755-\frac2{3r}\right)
+    >1.9698\cdot10^{-12}>1.960\cdot10^{-12}.
+\]
+Since \(r\le\sqrt d\), the left side is a lower bound on
+\(J-2N/(3\sqrt d)\). This contradicts the all-passing hypothesis.
+\cite{MRQuadratic}
 
 For \(L<8\), the small-input estimate of
 Section~\ref{proof:main-10} and \(d>1/4\) give
@@ -238,13 +295,6 @@ sum by splitting the correlation overlap into four intervals.
 \(8\le L\le\MRConditionalFiniteLimit\) under the same hypotheses.%
 \cite{MRRefinedFinite027,MRFinite027Cutoff}
 
-A separate local run supplied a finite certificate for
-\(\psi(X)\ge X-1.55\sqrt X\) on the remaining range and checked
-\lean|prime_millerRabin_027_L300000_criterion| and
-\lean|strict_witness_027_to300000| under GRH. That run used generated
-certificates and logs kept in the working area. Reproducing it requires
-those artifacts in addition to the implementation revision cited here.
-
 \subsection{Passing from witnesses to primality}
 \label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}
 \label{proof:main-13}
@@ -263,7 +313,7 @@ Write \(n-1=2^sd\). Fermat's little theorem gives \((p^d)^{2^s}=1\).
 If \(p^d\ne1\), the value just before the first occurrence of \(1\)
 under repeated squaring satisfies \(y^2=1\) and \(y\ne1\) in the field
 \(\mathbb Z/n\mathbb Z\). Since \((y-1)(y+1)=0\), it is \(y=-1\).
-Thus each tested base passes the strong test.
+Thus each tested base passes the MR test.
 \end{proof}
 
 By the exponential series, \(n=e^L\ge1+L+L^2/2>cL^2\). Also \(2<n\)
@@ -275,8 +325,8 @@ for odd \(n>1\). Substituting \(1/4<d<c\) and
 \end{equation}
 All three cutoffs satisfy the lemma. Apply
 Lemma~\ref{lem:witness-to-criterion} to the main witness theorem to
-obtain Corollary~\ref{thm:I} with cutoff \(B_d(L)\) and
-Corollary~\ref{thm:J} with cutoff \(F(L)\).
+obtain Main Theorem~\ref{thm:I} with cutoff \(B_d(L)\) and
+Main Theorem~\ref{thm:J} with cutoff \(F(L)\).
 For \(L\le\MRQuarterLimit\), use \(B_{1/4}(L)\).
 Appendix~\ref{app:mr-prime-proof} lists the Lean lemmas for prime inputs.
 
@@ -291,7 +341,7 @@ and set
 U=\max\{2,\MRQuadraticCoefficient L_+^2\},\qquad
 B=\min\{n-1,\lfloor U\rfloor\}.
 \]
-Run the strong test at all primes up to \(B\). A rejection proves
+Run the MR test at all primes up to \(B\). A rejection proves
 compositeness, while under GRH passing them all proves primality.
 
 Let \(T\) be the real cutoff in the theorem. A prime \(p\le T\le U\)
@@ -345,7 +395,7 @@ The rejection branch \lean|baseTwoRejectCheck| checks the decomposition
 for all \(0\le j<s\). Using \(2\nmid d\) and \(n-1\ne0\),
 \lean|baseTwoRejectCheck_sound| applies Mathlib's
 \lean|Nat.maxPowDvdDiv_of_pow_mul_eq| to identify the checked \(s,d\)
-with the decomposition in the strong test. The lemma
+with the decomposition in the MR test. The lemma
 \lean|zmodPow_eq_pow| moves executable modular exponentiation to
 exponentiation in \(\mathbb Z/n\mathbb Z\), where the checks rule out
 both passing conditions.

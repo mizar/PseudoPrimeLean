@@ -4,8 +4,7 @@
 
 \subsubsection{General bound from the number of prime factors}\label{ux7d20ux56e0ux5b50ux500bux6570ux306bux3088ux308bux4e00ux822cux8a55ux4fa1}
 
-\setcounter{maintheorem}{0}
-\begin{maintheorem}\label{thm:A}
+\begin{maintheorem}[Witness bound by prime-factor count with multiplicity]\label{thm:A}
 Assume GRH. For every odd composite \(n>1\),
 \begin{equation}
 \boxed{
@@ -56,7 +55,7 @@ The theorem \lean|exists_prime_witness_le_cardFactors_log_sq| uses Mathlib's \le
 \paragraph{Least rejecting prime base}\hypertarget{proof:factor-least-witness}{}
 The theorem \lean|exists_least_prime_witness_le_cardFactors_log_sq| uses the witness to show that a natural number \(r\) exists that is prime and rejects \(n\) by the strong Miller--Rabin test. Mathlib's \lean|Nat.find_spec| gives the same property for the least such number, and \lean|Nat.find_min'| places it below the constructed witness. This works with any upper bound on the witness. For a prime witness \(p\le B\) with real \(B\), \(q_{\mathrm{MR}}(n)\le p\le B\). Theorem~\ref{thm:A} and the \hyperref[proof:main-11]{global quadratic bound} use this fact. The minimization includes base 2.
 
-\textbf{Corollary A.1.}
+\begin{papercorollary}[Witness bounds for four and five prime factors]\label{cor:four-five-factor-bounds}
 \begin{equation}
 \Omega(n)=4\Longrightarrow q_{\mathrm{MR}}(n)\le\frac14L^2,
 \end{equation}
@@ -64,12 +63,13 @@ The theorem \lean|exists_least_prime_witness_le_cardFactors_log_sq| uses the wit
 \label{eq:five-factor-bound}
 \Omega(n)\ge5\Longrightarrow q_{\mathrm{MR}}(n)\le\frac4{25}L^2.
 \end{equation}
+\end{papercorollary}
+
 Both are unrestricted in \(L\). In particular, five or more prime factors give the coefficient \(4/25=0.16\) throughout.
 
 \subsubsection{Improvement from a prime factor with a local obstruction}\label{ux5c40ux6240ux7684ux306aux969cux5bb3ux3092ux3082ux3064ux7d20ux56e0ux5b50ux306bux3088ux308bux6539ux5584}
 
-\setcounter{maintheorem}{1}
-\begin{maintheorem}\label{thm:B}
+\begin{maintheorem}[Witness bound from nonuniform local conditions]\label{thm:B}
 Let \(\omega(n)\ge3\) and suppose at least one of the following conditions holds:
 \begin{equation}
 \exists r,s\mid n\text{ both prime}:\quad v_2(s-1)<v_2(r-1),
@@ -103,7 +103,7 @@ The primes \(p,q\) are distinct, and \(pq\mid n\) by Mathlib's \lean|Nat.coprime
 The gain of one in the factor count comes from comparing one obstructing factor with a pair chosen from its complement. \cite{R4}
 
 \subsubsection{Factorizations with four prime factors and additional bounds}\label{ux56dbux7d20ux56e0ux5b50ux6570}
-The five types with \(\Omega(n)=4\) are \(p^4,p^3q,p^2q^2,p^2qr,pqrs\), with distinct letters denoting distinct odd primes. Corollary A.1 gives the quarter-square bound for every type.
+The five types with \(\Omega(n)=4\) are \(p^4,p^3q,p^2q^2,p^2qr,pqrs\), with distinct letters denoting distinct odd primes. Corollary~\ref{cor:four-five-factor-bounds} gives the quarter-square bound for every type.
 
 The product of the two smallest factors is at most \(\sqrt n\). Passing the corresponding proper local subgroup to the common local shift theorem gives \(4/25\) for \(20\le L\le44\) and \(1/5\) for \(18\le L\le99\). The direct branch with a factor 3 uses base 3. The remaining branches use a local subgroup for a prime pair.
 
@@ -124,9 +124,8 @@ throughout. The bound takes no squarefreeness, Korselt or valuation conditions. 
 
 \subsection{\texorpdfstring{\(4/25\) for at least four factors and nonexceptional squarefree triples}{4/25 for at least four factors and nonexceptional squarefree triples}}\label{ux4fc2ux6570-425-ux306eux533aux9593ux8a55ux4fa1}
 
-\setcounter{maintheorem}{3}
 \Needspace{11\baselineskip}
-\begin{maintheorem}\label{thm:D}
+\begin{maintheorem}[Finite-interval bound with coefficient \(4/25\)]\label{thm:D}
 Assume GRH in the form \(\mathcal S\) of \eqref{eq:grh-all-strip}. Let \(n>1\) be odd composite, put \(L=\log n\), and suppose \(20\le L\le44\). If either
 \begin{enumerate}
 \item \(\Omega(n)\ge4\), or
@@ -144,13 +143,12 @@ The second case includes non-Korselt squarefree triples and nonuniform Korselt t
 
 The proof uses the general local shift theorem, an upper bound for the correction derivative, and a rational certificate at one endpoint. See Sections~\ref{proof:main-5}--\ref{proof:main-6} for the interval proof and Appendix~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8} for the rational certificate. This is a paper corollary of public analytic theorems, with its new Lean declarations and build still pending. The proof passes the local subgroup construction back into the general theorem in order to use the new radius.
 
-Theorem A gives a global bound for \(\Omega(n)\ge5\), so this theorem mainly improves the bound for \(\Omega(n)=4\) and nonexceptional squarefree triples. Its hypotheses exclude two-factor inputs, \(p^3,p^2q\), and uniform Korselt triples.
+Theorem~\ref{thm:A} gives a global bound for \(\Omega(n)\ge5\), so this theorem mainly improves the bound for \(\Omega(n)=4\) and nonexceptional squarefree triples. Its hypotheses exclude two-factor inputs, \(p^3,p^2q\), and uniform Korselt triples.
 
 \subsection{\texorpdfstring{\(1/5\) for at least four factors and nonexceptional squarefree triples}{1/5 for at least four factors and nonexceptional squarefree triples}}\label{ux4fc2ux6570-15-ux306eux533aux9593ux8a55ux4fa1}
 
-\setcounter{maintheorem}{4}
 \Needspace{8\baselineskip}
-\begin{maintheorem}\label{thm:E}
+\begin{maintheorem}[Finite-interval bound with coefficient \(1/5\)]\label{thm:E}
 Assume GRH and \(18\le L\le99\). If either
 \begin{enumerate}
 \item \(\Omega(n)\ge4\), or
@@ -188,13 +186,13 @@ The approximation \(\log M_{13}\approx56.4611162762\) is for orientation, and th
 \end{itemize}
 For \(e^{17}<M_3\), for example, use \(e<\sum_{j=0}^{6}1/j!+(8/7)/7!=31967/11760<68/25\) and the rational comparison \((68/25)^{17}<25326001\). The minimality assertions for \(M_3,M_{13}\) come from the cited finite-search theorems.
 
-On Theorem D's analytic interval \(20\le L\le44\),
+On Theorem~\ref{thm:D}'s analytic interval \(20\le L\le44\),
 \begin{equation}
 \label{eq:finite-versus-analytic}
 n\le e^{44}<2^{64}<M_{12},
 \qquad q_{\mathrm{MR}}(n)\le37<64\le\frac4{25}L^2.
 \end{equation}
-The available finite results give a smaller numerical witness bound on this interval. Theorem D uses factorization to construct short moduli and proper local subgroups, then derives the coefficient by a common analytic theorem and a small certificate. Its global form by factorization type, reusable analytic input and formal verification cost are relevant alongside the numerical comparison.
+The available finite results give a smaller numerical witness bound on this interval. Theorem~\ref{thm:D} uses factorization to construct short moduli and proper local subgroups, then derives the coefficient by a common analytic theorem and a small certificate. Its global form by factorization type, reusable analytic input and formal verification cost are relevant alongside the numerical comparison.
 
 Equations~\eqref{eq:oeis-threshold-bound}, \eqref{eq:finite-four-twenty-fifths} and \eqref{eq:finite-versus-analytic} are unconditional consequences of finite computation theorems in the literature. The revision did not rerun the full minimum searches, and the project distinguishes the cited results from Lean kernel verification. Appendix~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9} contains short code to recheck the passes and failures of individual listed integers.
 
@@ -219,7 +217,9 @@ c_0(L)L^2 & n\ge3000.
 \]
 The function \(U_0\) is defined on all integers \(n\ge9\). Its witness bound applies to odd composites.
 
-\textbf{Proposition (baseline bound).} Under GRH, \(q_{\mathrm{MR}}(n)\le U_0(n)\) for every odd composite \(n\ge9\).
+\begin{paperproposition}[baseline bound]
+Under GRH, \(q_{\mathrm{MR}}(n)\le U_0(n)\) for every odd composite \(n\ge9\).
+\end{paperproposition}
 
 \begin{proof}
 For \(n<3000\), the public finite classification gives base 2 as a witness except at \(n=2047\), where there is a prime witness at most 3. Thus one may use the bound 2 for \(n<2047\) and the common bound 3 for \(2047\le n<3000\). This part is unconditional. \cite{R21}
@@ -246,10 +246,13 @@ H(L)=\max\{2,c_0(L)L^2\}.
 \]
 Since \(c_0(L)\) increases from \(1/4\) to \(d\) beyond \(L=\MRQuarterLimit\), \(H\) is nondecreasing.
 
-\textbf{Proposition (cumulative bound for all odd composites).} Under GRH, for all real \(L\ge\log9\),
+\begin{paperproposition}[cumulative bound for all odd composites]
+Under GRH, for all real \(L\ge\log9\),
 \[
  Q_{\mathrm{MR}}(e^L)\le H(L).
 \]
+\end{paperproposition}
+
 \begin{proof}
 For every odd composite \(n\) with \(9\le n\le e^L\), Theorems~\ref{thm:F} and~\ref{thm:G} give \(q_{\mathrm{MR}}(n)\le H(\log n)\le H(L)\). Take the maximum over the finite set. \cite{MRQuarter679,R13}
 \end{proof}
@@ -320,12 +323,12 @@ Figure~\ref{fig:low-mr-envelope}(a) reaches the last record reproduced here. The
 
 \subsection{Formalization status of the additional bounds}\label{app:additional-formalization}
 
-The general coefficients in Theorems A and B correspond to public theorems in the current sources. \cite{R2,R4}
-For the types covered by Theorems D and E, \lean|least_rejecting_prime_le_44| gives the coefficient \(4/25\) on \(8\le L\le44\), and \lean|least_rejecting_prime_lt_99| gives a strict bound with coefficient \(1/5\) on \(8\le L\le99\).
-The derivative and single-endpoint argument given here for Theorem D is a paper proof. \cite{R6,R7,R15}
-The three rational anchors of Theorem E also enter the proof of \lean|half_log_shift_to_99| on \([30.6,99]\).
+The general coefficients in Theorems~\ref{thm:A} and~\ref{thm:B} correspond to public theorems in the current sources. \cite{R2,R4}
+For the types covered by Theorems~\ref{thm:D} and~\ref{thm:E}, \lean|least_rejecting_prime_le_44| gives the coefficient \(4/25\) on \(8\le L\le44\), and \lean|least_rejecting_prime_lt_99| gives a strict bound with coefficient \(1/5\) on \(8\le L\le99\).
+The derivative and single-endpoint argument given here for Theorem~\ref{thm:D} is a paper proof. \cite{R6,R7,R15}
+The three rational anchors of Theorem~\ref{thm:E} also enter the proof of \lean|half_log_shift_to_99| on \([30.6,99]\).
 
 The 16 pairs in Appendix~\ref{app:low-mr-envelope} were cross-checked between the project documentation and the Lean files listed in Table~\ref{tab:low-mr-coefficients}. The envelope \(H_{\mathrm{low}}\) and its cumulative bound are paper consequences of these theorems, the finite classification for small inputs, the quarter-square bound, and the quadratic envelope in Section~\ref{sec:mr-quadratic-envelope}. The reproduction instructions identify the main criteria covered by the Lean build and axiom audit.
 
-The extra numerical part of Theorem E is three rational comparisons. The endpoint for Theorem D uses one rational certificate with a 16-term logarithm estimate. Appendices~\ref{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9} and~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8} give short code to reproduce the appendix inequalities. These computations certify the displayed rational comparisons, while the analytic theorems and large-range searches are covered by their cited sources.
+The extra numerical part of Theorem~\ref{thm:E} is three rational comparisons. The endpoint for Theorem~\ref{thm:D} uses one rational certificate with a 16-term logarithm estimate. Appendices~\ref{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9} and~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8} give short code to reproduce the appendix inequalities. These computations certify the displayed rational comparisons, while the analytic theorems and large-range searches are covered by their cited sources.
 

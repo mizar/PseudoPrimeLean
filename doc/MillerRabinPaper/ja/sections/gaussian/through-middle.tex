@@ -25,7 +25,11 @@ GRH の下で、\(1<n\) が奇数かつ \(\log n\le42410\) なら、\(F(\log n)\
 \hyperref[thm:J]{全域版}では、同じ低域に K141・K156 と K186 の評価を加える。\hyperlink{proof:gaussian-uniform-ranges}{全域の区間接続}では、有限版で仮定に反していた \(L>42410\) の枝にも棄却素数底を与える。
 
 \paragraph{対数663から8000までの接続}\hypertarget{proof:gaussian-low-prefix}{}
-\lean|gaussian_k137_witness| は \(663,1327/2,664,2657/4\) を境に\hyperlink{proof:gaussian-k137-first}{K137の初期区間の証人定理}と\hyperlink{proof:gaussian-k137-later-contradiction}{後半二区間の証人定理}を適用する。続く \(2657/4<L\le9055/4\) では、\lean|uniform_gaussian_witness_of_cutoff| が各区間の右端を順に比較し、\hyperlink{proof:gaussian-k197-later}{区間ごとの比較}から切断値 \(X_i=(s_iL/2)^2\) 以下の証人を得る。例えば \(2657/4<L\le2659/4\) では\hyperlink{proof:gaussian-k197-first}{K197 の最初の比較} \lean|gaussian_k197_first_witness| を適用し、\(s_i=500186760939/500000000000\) を使う。\hyperlink{proof:gaussian-k197-last}{K197 の最終区間}を終え、\(9055/4<L\le8000\) に進むと \hyperlink{proof:gaussian-k131-bridge}{K131 の証人定理}を適用し、\lean|gaussian_bridge_bound| で切断値を移す。こうして得た証人を\hyperlink{proof:gaussian-through-middle}{低・中域の結合}に渡す。
+\lean|gaussian_k137_witness| は \(663,1327/2,664,2657/4\) を境に\hyperlink{proof:gaussian-k137-first}{K137の初期区間の証人定理}と\hyperlink{proof:gaussian-k137-later-contradiction}{後半二区間の証人定理}を適用する。続く \(2657/4<L\le9055/4\) では、\lean|uniform_gaussian_witness_of_cutoff| が各区間の右端を順に比較し、\hyperlink{proof:gaussian-k197-later}{区間ごとの比較}から切断値 \(X_i=(s_iL/2)^2\) 以下の証人を得る。 \hyperlink{proof:gaussian-k197-last}{K197 の最終区間}を終え、\(9055/4<L\le8000\) に進むと \hyperlink{proof:gaussian-k131-bridge}{K131 の証人定理}を適用し、\lean|gaussian_bridge_bound| で切断値を移す。こうして得た証人を\hyperlink{proof:gaussian-through-middle}{低・中域の結合}に渡す。
+
+\begin{paperexample}[K197の最初の区間で用いる係数]
+\(2657/4<L\le2659/4\) では\hyperlink{proof:gaussian-k197-first}{K197 の最初の比較} \lean|gaussian_k197_first_witness| を適用し、\(s_i=500186760939/500000000000\) を使う。
+\end{paperexample}
 
 \hypertarget{proof:gaussian-prefix-cutoff-cert}{}各定数 \(s_i\) に対する上限の比較は \lean|gaussian_compressed_cutoff| が行う。Gaussian 枝を \(L^2\) で割ると
 \[

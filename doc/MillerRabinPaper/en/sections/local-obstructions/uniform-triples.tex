@@ -17,12 +17,13 @@ so \(v_2(n-1)=t\). The
 is given below. Put \(n-1=2^td\). The Korselt condition gives
 \(u_i\mid d\) for every \(i\).
 
-\textbf{Proposition (Passing condition for a uniform triple).}
+\begin{paperproposition}[Passing condition for a uniform triple]
 If \(\gcd(a,n)=1\), then
 \[
 \operatorname{Pass}(n,a)
 \quad\Longleftrightarrow\quad \nu_{p_1}(a)=\nu_{p_2}(a)=\nu_{p_3}(a).
 \]
+\end{paperproposition}
 
 \begin{proof}
 Necessity follows from synchronization in Section~\ref{proof:local-order-sync}.
@@ -70,7 +71,7 @@ index in the permitted range.
 For a list of pairwise coprime odd primes,
 \lean|strongMR_factors_iff_fermat_signature| proves that Fermat
 congruences at each prime and equality of the order valuations
-are equivalent to passing the strong test at the product modulus.
+are equivalent to passing the MR test at the product modulus.
 If the common valuation is zero, \(a^d=1\) at each factor.
 If it is \(t>0\), then \(a^{2^{t-1}d}=-1\) at each factor by the
 \hyperlink{proof:local-signature-iff}{valuation-sign equivalence}.
@@ -213,7 +214,8 @@ At \(t=1\), the sign \(+1\) corresponds to valuation zero and
 At \(t\ge2\), sign \(+1\) combines valuations \(0,\ldots,t-1\),
 so equal signs alone do not suffice.
 
-\textbf{Example.} The uniform Korselt triple \(29341=13\cdot37\cdot61\)
+\begin{paperexample}[Local orders that make base three reject 29341]
+The uniform Korselt triple \(29341=13\cdot37\cdot61\)
 has common valuation two. Base three has local orders \(3,18,10\)
 and all its Legendre signs are one, but the valuations are
 \(0,1,1\). In fact \(29340=4\cdot7335\) and
@@ -224,7 +226,8 @@ and all its Legendre signs are one, but the valuations are
 Thus base three rejects. Since \(2^{14670}\equiv-1\pmod{29341}\),
 base two passes and \(q_{\mathrm{MR}}(29341)=3\).
 This second term of A382791 separates the quadratic character
-condition from the strong test.\cite{O5}
+condition from the MR test.\cite{O5}
+\end{paperexample}
 
 \paragraph{Counting the sign-subgroup index by the power map}
 \hypertarget{proof:uniform-sign-index-four}{}

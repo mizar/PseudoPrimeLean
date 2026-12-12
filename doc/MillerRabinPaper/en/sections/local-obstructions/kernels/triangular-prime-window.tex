@@ -151,9 +151,11 @@ The theorem \lean|triangle_joined_error_of_bound| integrates the product of the 
 \[
  \frac{41}{120}(\log r)^2+\frac{739}{720}\log r+\frac{10631}{11520}<\frac r{16}.
 \]
-The theorems \lean|triangle_mangoldt_lower_313| and \lean|triangle_mangoldt_lower_316| certify this on their radius intervals. For example, the second substitutes \(313\le r\le316\) and \(\log316\le144/25\). Subtracting the error from the main integral lower bound gives \(3943r/400\). This untwisted estimate enters the \hyperlink{proof:kernel570-triangle-mass632}{equal-sign weight lower bound}.
+The theorems \lean|triangle_mangoldt_lower_313| and \lean|triangle_mangoldt_lower_316| certify this on their radius intervals. This untwisted estimate enters the \hyperlink{proof:kernel570-triangle-mass632}{equal-sign weight lower bound}.
 
-
+\begin{paperexample}[Triangular-weight lower bound for radii 313 through 316]
+The second certificate substitutes \(313\le r\le316\) and \(\log316\le144/25\). Subtracting the error from the main integral lower bound gives \(3943r/400\).
+\end{paperexample}
 
 \paragraph{Principal sum on the lower half of the width-18 support}\hypertarget{proof:refined-width18-lower-support}{}
 For \(e^{-36}x<t\le x\), the weight is \(w_x(t)=(36+\log(t/x))(t/x)^{-1/2}\). Its value is zero at the lower endpoint and 36 at the upper endpoint, so partial summation writes the weighted Mangoldt sum as

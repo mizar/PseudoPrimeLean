@@ -81,7 +81,7 @@ The proof feeds the construction of the local subgroup \(H\) into the stronger a
 
 \subsubsection{General local theorem for the coefficient \texorpdfstring{\(4/25\)}{4/25}}\label{ux4fc2ux6570-425-ux306eux305fux3081ux306eux4e00ux822cux5c40ux6240ux5b9aux7406}\label{proof:main-5}
 
-We now prove Theorem D. Suppose \(b,d,s\) satisfy
+We now prove Theorem~\ref{thm:D}. Suppose \(b,d,s\) satisfy
 \begin{equation}
 b\ge8,\qquad d<h_{\mathrm{end}}(b),\qquad \log m\le s,
 \end{equation}
@@ -111,18 +111,19 @@ The theorem \lean|even_gap_pos_of_shift| combines this with the \hyperlink{proof
 
 \paragraph{From an even character to a witness for the original modulus}
 \hypertarget{proof:even-gap-transfer}{}
-For odd \(n>1\), the decomposition \(n-1=2^s d\) has \(s\ge1\) and \(d\) odd. Base \(n-1\) represents \(-1\bmod n\), and its \(d\)-th power is \(-1\), so it passes at the \(j=0\) branch of the strong test. The theorem \lean|neg_one_mem_of_local_pass| uses Mathlib's \lean|ZMod.natCast_eq_zero_iff| and \(m\mid n\) to show that the image modulo \(m\) is also \(-1\), then uses \lean|Units.ext| to identify it with its unit representative in \(H\). Thus \(-1\in H\). As in \hyperlink{proof:lls-subgroup-exit}{character separation on a quotient group}, pull back a nontrivial character of \((\mathbb Z/m\mathbb Z)^\times/H\). The pullback is \(1\) on \(H\), hence \(\chi(-1)=1\) and the character is even.
+For odd \(n>1\), the decomposition \(n-1=2^s d\) has \(s\ge1\) and \(d\) odd. Base \(n-1\) represents \(-1\bmod n\), and its \(d\)-th power is \(-1\), so it passes at the \(j=0\) branch of the MR test. The theorem \lean|neg_one_mem_of_local_pass| uses Mathlib's \lean|ZMod.natCast_eq_zero_iff| and \(m\mid n\) to show that the image modulo \(m\) is also \(-1\), then uses \lean|Units.ext| to identify it with its unit representative in \(H\). Thus \(-1\in H\). As in \hyperlink{proof:lls-subgroup-exit}{character separation on a quotient group}, pull back a nontrivial character of \((\mathbb Z/m\mathbb Z)^\times/H\). The pullback is \(1\) on \(H\), hence \(\chi(-1)=1\) and the character is even.
 
 \hypertarget{proof:even-gap-conductor-transfer}{}The theorem \lean|exists_prime_ne_one_of_pos_evenExactGap| replaces this nonprincipal even \(\chi\) by its primitive character \(\chi^*\) of conductor \(f\). By Mathlib's \lean|DirichletCharacter.eq_one_iff_conductor_eq_one|, a character of conductor 1 is principal, so \(f\ge2\). The theorem \lean|primitiveCharacter_ne_one| uses \lean|DirichletCharacter.changeLevel_primitiveCharacter| to recover \(\chi\) at level \(m\) and thereby prove that \(\chi^*\) is nonprincipal as well. The theorem \lean|reciprocalGap_primitiveCharacter_even| passes coprimality of \(-1\) and \(m\) to \lean|DirichletCharacter.primitiveCharacter_apply_of_isCoprime| to give \(\chi^*(-1)=\chi(-1)=1\).
 
 By \lean|DirichletCharacter.conductor_dvd_level| we have \(f\le m\). The theorem \lean|fullEvenExactGap_antitone_level| uses the same factorization as the \hyperlink{proof:even-gap-log-pi}{monotonicity in \(\log\pi\)} to get slope \(-(y-1)((y+1)^2+2y\log y)\) in the log modulus \(t\). Hence \(\mathcal D(\log f,y)\ge\mathcal D(\log m,y)>0\). The theorem \lean|exists_prime_not_one_of_pos_evenExactGap| takes this positivity and the primitive, nonprincipal and even conditions and produces a prime \(p\le y^2\) with \(\chi^*(p)\ne1\). By \lean|primitiveCharacter_apply_one_of_apply_one|, if \(\chi(p)=1\), then \lean|MulChar.apply_ne_zero_iff| gives that \(p\) represents a unit modulo \(m\), and there \(\chi^*(p)=\chi(p)=1\). Contraposition shows \(\chi(p)\ne1\). The theorem \lean|exists_prime_outside_of_even_gap| excludes a unit representative \(u\in H\) for \(p\bmod m\), since such a representative would give \(\chi(p)=\chi(u)=1\). The theorem \lean|exists_prime_reject_of_local_even_gap| uses that passing modulo \(n\) would force such a representative to conclude that \(p\) rejects the original input. Appendix~\ref{proof:even-correction} gives the explicit gap and its positive denominator, and its \hyperlink{proof:even-exact-gap-elimination}{comparison of two weighted sums} explains the elimination of the zero terms. \cite{R15}
 
-The theorem \lean|exists_prime_reject_of_local_shift| combines this transfer with positivity of the gap to obtain the \(4/25\) estimate of \hyperref[thm:D]{Theorem D}. The finite-anchor version \lean|exists_prime_reject_of_local_anchor| extracts \(b\ge8\) and \(d<h_{\mathrm{end}}(b)\) from the rational certificates in Appendix~\ref{proof:even-anchors} and uses the same transfer theorem. That route gives the \(1/5\) estimate of \hyperref[thm:E]{Theorem E}.
+The theorem \lean|exists_prime_reject_of_local_shift| combines this transfer with positivity of the gap to obtain the \(4/25\) estimate of Theorem~\ref{thm:D}. The finite-anchor version \lean|exists_prime_reject_of_local_anchor| extracts \(b\ge8\) and \(d<h_{\mathrm{end}}(b)\) from the rational certificates in Appendix~\ref{proof:even-anchors} and uses the same transfer theorem. That route gives the \(1/5\) estimate of Theorem~\ref{thm:E}.
 
 
 \subsubsection{Two estimates for the correction function}\label{ux88dcux6b63ux95a2ux6570ux306eux4e8cux3064ux306eux8a55ux4fa1}
 
-\textbf{Lemma 4.1.} The following inequalities hold.
+\begin{prooflemma}[Two estimates for the correction function]
+The following inequalities hold.
 \begin{equation}
 \label{eq:endpoint-shift-derivative}
 h_{\mathrm{end}}'(y)<\frac14\qquad(y\ge8),
@@ -133,6 +134,7 @@ h_{\mathrm{end}}\!\left(\frac{88}{5}\right)
 \ge\frac{44000001}{10000000}
 >\frac{22}{5}.
 \end{equation}
+\end{prooflemma}
 
 \begin{proof}
 In the public derivative formula, substitute \(u=y-8\) and \(v=\log y-2\). The difference required for \eqref{eq:endpoint-shift-derivative} is a polynomial whose 25 coefficients are all positive. Since \(u\ge0\), \(v>0\) and the constant term is positive, so is the difference. Appendix~\ref{ux5c0eux95a2ux6570ux4e0aux754cux306eux6b63ux4fc2ux6570ux6052ux7b49ux5f0f} gives the identity and its full coefficients.
@@ -153,7 +155,7 @@ h_{\mathrm{end}}(y)-\frac y4
 
 \subsubsection{Transfer across an interval to witnesses by factorization type}\label{ux533aux9593ux5168ux4f53ux3068ux578bux5225ux306eux8a3cux4ebaux3078ux306eux8ee2ux9001}\label{proof:main-6}
 
-Consider the inputs of Theorem D, namely \(\Omega(n)\ge4\) or a squarefree product of three primes outside the uniform Korselt case. Let \(0<\alpha\le2/5\) and \(U\ge8/\alpha\), and suppose \(h_{\mathrm{end}}(\alpha U)>(1/2-\alpha)U\). Then
+Consider the inputs of Theorem~\ref{thm:D}, namely \(\Omega(n)\ge4\) or a squarefree product of three primes outside the uniform Korselt case. Let \(0<\alpha\le2/5\) and \(U\ge8/\alpha\), and suppose \(h_{\mathrm{end}}(\alpha U)>(1/2-\alpha)U\). Then
 \begin{equation}
 \label{eq:four-twenty-fifths-witness}
  8/\alpha\le L\le U
@@ -167,7 +169,7 @@ Indeed, put \(\beta=1/(2\alpha)-1\ge1/4\). By \eqref{eq:endpoint-shift-derivativ
 \end{equation}
 in \eqref{eq:local-shift-witness}. When the local modulus satisfies \(\log m\le L/2\), the conclusion follows from \(b\ge8\), \(d<h_{\mathrm{end}}(b)\) and \(s-d=b\). In the branch with base 3 as a direct witness, use \(3\le b^2\).
 
-Taking \(\alpha=2/5\) and \(U=44\) gives Theorem D from \eqref{eq:endpoint-shift-value}. The same argument gives the following three corollaries on paper.
+Taking \(\alpha=2/5\) and \(U=44\) gives Theorem~\ref{thm:D} from \eqref{eq:endpoint-shift-value}. The same argument gives the following three corollaries on paper.
 \[
 \begin{array}{c|c|c|c}
  \alpha^2 & L\text{ interval} & y=\alpha U & h_{\mathrm{end}}(y)\text{ lower bound}\\ \hline
@@ -198,7 +200,7 @@ Smaller of a factor \(r\) with greater \(v_2(r-1)\) and complementary product \(
 \bottomrule
 \end{longtable}
 
-If one of the two prime factors is 3, the direct branch takes prime base 3 as the witness. For \(L\ge20\), \(3<(4/25)L^2\). This covers the final branch of Theorem D.
+If one of the two prime factors is 3, the direct branch takes prime base 3 as the witness. For \(L\ge20\), \(3<(4/25)L^2\). This covers the final branch of Theorem~\ref{thm:D}.
 
 The argument uses the existing GRH hypotheses and zero data and requires a short rational calculation at one endpoint per interval. The Lean implementation consists of the positive-coefficient proof of \eqref{eq:endpoint-shift-derivative}, the existing checker for \eqref{eq:endpoint-shift-value}, substitution of \eqref{eq:interval-shift-parameters}, and the transfer from the constructed local subgroup.
 

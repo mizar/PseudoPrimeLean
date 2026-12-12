@@ -1,10 +1,21 @@
 \Needspace{11\baselineskip}
 \section{一般化リーマン予想}\label{sec:grh}
 
+一般化リーマン予想（GRH）は、Dirichlet \(L\) 関数の\textbf{非自明零点}が臨界線という
+一本の縦線上にあるという予想である。零点とは関数の値が0になる点で、複素数 \(s=\sigma+it\)
+の実部 \(\sigma\) が横の位置を表す。臨界線は \(\sigma=1/2\) にある。非自明零点を区別するため、
+まず指標から \(L\) 関数を作り、級数が収束する範囲の外へ関数を延長する。
+
+本節で扱う四つの命題は、調べる指標、複素平面上の範囲、零点を位置づけるか非消滅を述べるかが異なる。
+互いに同値なので、四つのうちどれを仮定しても残りの三つを導ける。\cite{G3,G4}
+
 \subsection{一つの指標とその L 関数}\label{sec:grh-characters}
 
-論文~\cite{G3,G4} で使う四つの命題は、調べる指標、複素平面上で調べる範囲、零点を指定するか非消滅を示すかの三点が異なる。まず一つの例で、指標が \(L\) 関数の係数になる様子を確かめる。
+\begin{basicdefinition}[単元群の準同型によるDirichlet指標]
+法 \(q\) の指標 \(\chi\) は単元群から複素数の乗法群への準同型を非単元で0に延長したものである。
+\end{basicdefinition}
 
+\begin{paperexample}[法5の二次指標の値]
 法5の二次指標 \(\chi_5\) は、剰余0で0、非零平方剰余で1、残りの剰余で \(-1\) を取る。法5では非零平方剰余は1と4なので、次の周期表を得る。
 \[
 \begin{array}{c|rrrrr}
@@ -14,13 +25,19 @@ n\bmod 5 &0&1&2&3&4\\ \hline
 \qquad
 L(s,\chi_5)=1-2^{-s}-3^{-s}+4^{-s}+6^{-s}-\cdots .
 \]
-一般に、法 \(q\) の指標 \(\chi\) は単元群から複素数の乗法群への準同型を非単元で0に延長したものである。
+\end{paperexample}
 
 \subsection{級数から解析接続へ}\label{sec:grh-analytic-continuation}
 
 複素数 \(s=\sigma+it\) に対し、正の実数 \(x\) のべきを \(x^{-s}=\exp(-s\log x)\) と定める。絶対値は \(x^{-\sigma}\) である。このため \(\sum_{n\ge1}\chi(n)n^{-s}\) は \(\sigma>1\) で絶対収束し、その半平面で正則、すなわち複素微分可能な関数を定める。GRH が零点を調べる \(0<\sigma<1\) は、この絶対収束域の左にある。
 
-\paragraph{ゼータ関数を具体的に延長する}
+\begin{basicdefinition}[解析接続と有理型接続]
+このように、重なる範囲で同じ値を取り、より広い範囲でも正則となる式を求めることを\textbf{解析接続}という。極を許す場合は\textbf{有理型接続}という。
+\end{basicdefinition}
+
+正則関数の一致定理により、重なりを持つ連結な領域への接続は一意である。
+
+\begin{paperexample}[法1の指標とRiemannゼータ関数]
 法1の唯一の指標では、\(\sigma>1\) で \(L(s,\chi)=\zeta(s)=\sum_{n\ge1}n^{-s}\) となる。\(n^{-s}\) から区間 \([n,n+1]\) での \(x^{-s}\) の積分を引くと、近い値どうしが相殺される。引いた積分を足し戻して
 \begin{equation}\label{eq:grh-zeta-continuation}
  \zeta(s)=\frac{1}{s-1}
@@ -30,17 +47,25 @@ L(s,\chi_5)=1-2^{-s}-3^{-s}+4^{-s}+6^{-s}-\cdots .
 \end{equation}
 を得る。最初の項は \(\int_1^\infty x^{-s}\,dx\) である。導関数 \(\frac{d}{dx}x^{-s}=-s x^{-s-1}\) を使うと、差の絶対値は \(|s|n^{-\sigma-1}\) 以下と評価できる。従って右辺の級数は \(\sigma>0\) の各コンパクト部分集合で一様に収束し、この範囲で \(s=1\) を除いて正則な関数を定める。\(s=1\) の近くでは級数部分は正則で、\(1/(s-1)\) が単純極を与える。
 
-このように、重なる範囲で同じ値を取り、より広い範囲でも正則となる式を求めることを\textbf{解析接続}という。極を許す場合は\textbf{有理型接続}という。例えば \(s=1/2\) では \(\sum n^{-1/2}\) は発散するが、式~\eqref{eq:grh-zeta-continuation} の差の級数は収束し、\(\zeta(1/2)\) を求められる。正則関数の一致定理により、重なりを持つ連結な領域への接続は一意である。
+\(s=1/2\) では \(\sum n^{-1/2}\) は発散するが、式~\eqref{eq:grh-zeta-continuation} の差の級数は収束し、\(\zeta(1/2)\) を求められる。
+\end{paperexample}
 
 \paragraph{指標の符号がある場合}
-法5で、5の倍数なら0、それ以外ならいつも1を返す指標を考える。このように単元をすべて1に写す指標を\textbf{主指標}と呼ぶ。先ほどの \(\chi_5\) は単元2で \(-1\) を取るため、\textbf{非主指標}である。
 
-法5の二次指標は、各周期の和が \(0+1-1-1+1=0\) である。一般に非主指標 \(\chi\) の各周期の和も0になる。実際、\(\chi(u)\ne1\) となる単元 \(u\) を一つ選ぶと、剰余類を \(u\) 倍して並べ替えても和は同じであり、各項は \(\chi(u)\) 倍される。従って部分和 \(A_\chi(x)=\sum_{n\le x}\chi(n)\) は有界である。部分和分を使うと
+\begin{basicdefinition}[主指標]
+単元をすべて1に写す指標を\textbf{主指標}と呼ぶ。
+\end{basicdefinition}
+
+非主指標 \(\chi\) の周期和は0になる。実際、\(\chi(u)\ne1\) となる単元 \(u\) を一つ選ぶと、剰余類を \(u\) 倍して並べ替えても和は同じであり、各項は \(\chi(u)\) 倍される。従って部分和 \(A_\chi(x)=\sum_{n\le x}\chi(n)\) は有界である。部分和分を使うと
 \begin{equation}\label{eq:grh-dirichlet-continuation}
  L(s,\chi)=s\int_1^\infty A_\chi(x)x^{-s-1}\,dx
  \qquad(\Re s>1)
 \end{equation}
 となる。右辺は \(\lvert A_\chi(x)\rvert\le q\) より、被積分関数の絶対値は \(q|s|x^{-\sigma-1}\) 以下である。従って \(\sigma>0\) の各コンパクト部分集合で一様に収束し、開臨界帯まで正則に接続できる。
+
+\begin{paperexample}[法5の主指標と二次指標の和]
+法5の主指標は5の倍数で0、それ以外で1を取る。二次指標 \(\chi_5\) は単元2で \(-1\) を取る非主指標であり、周期和は \(0+1-1-1+1=0\) となる。
+\end{paperexample}
 
 複素平面全体への接続には、例えば剰余類ごとに整理して得られる Hurwitz ゼータ関数 \(\zeta(s,a)=\sum_{j\ge0}(j+a)^{-s}\)（\(0<a\le1\)、\(\Re s>1\)）を使う。級数と積分の差に対し、Euler--Maclaurin 公式でさらに補正を加えると、収束域を順次左へ広げられる。各 \(\zeta(s,a)\) は \(s=1\) に留数1の単純極を持つ有理型関数に接続される。\(\Re s>1\) で
 \[
@@ -48,10 +73,13 @@ L(s,\chi_5)=1-2^{-s}-3^{-s}+4^{-s}+6^{-s}-\cdots .
 \]
 だから、非主指標では周期和が0となって極が打ち消され、複素平面全体で正則となる。主指標では単元上で常に1を取るので、周期和は正であり \(s=1\) の単純極が残る。Mathlibでは級数との一致を \lean|DirichletCharacter.LFunction_eq_LSeries|、接続後の正則性を \lean|DirichletCharacter.differentiableAt_LFunction| が与える。\cite{G5,G6}
 
+\begin{basicdefinition}[開臨界帯と臨界線]
 \textbf{開臨界帯}は \(0<\Re s<1\) の点全体で、\textbf{臨界線}はその中央にある \(\Re s=1/2\) の点全体である。
+\end{basicdefinition}
 
 \subsection{S. 全指標の開臨界帯内零点形}\label{sec:grh-assumption}\label{dirichlet-ux6307ux6a19ux3068ux958bux81e8ux754cux5e2fux5185ux96f6ux70b9ux306bux3088ux308bux4e3bux5b9aux7fa9}
 
+\begin{basicdefinition}[GRH の全指標形 \(\mathcal S\)]
 全ての正整数 \(q\) に対し、法 \(q\) の指標を調べる。開臨界帯に零点があれば、その実部は \(1/2\) であるという命題を \(\mathcal S\) と書く。境界 \(\Re s=0,1\) はこの量化の範囲外にある。
 \begin{equation}
 \label{eq:grh-all-strip}
@@ -62,14 +90,20 @@ L(s,\chi_5)=1-2^{-s}-3^{-s}+4^{-s}+6^{-s}-\cdots .
 \Longrightarrow \Re s=\frac12.
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
 
 \subsection{P. 原始指標の開臨界帯内零点}\label{sec:grh-primitive-character}
 
-法10で10と互いに素な剰余類は \(1,3,7,9\) である。それぞれを法5に移すと \(1,3,2,4\) となる。第~\ref{sec:grh-characters}節の \(\chi_5\) の表を引けば、値は \(1,-1,-1,1\) と決まる。法10で10と共通因子を持つ整数には0を割り当てる。例えば2の値は、法5の \(\chi_5(2)=-1\) から、法10では \(\chi_{10}(2)=0\) に変わる。このように、小さい法の表から大きい法の指標を作ることを\textbf{誘導}という。
+\begin{basicdefinition}[誘導・導手・原始指標]
+\(d\mid q\) のとき、法 \(q\) の単元を法 \(d\) に移して指標の値を読み、法 \(q\) の非単元に0を置くと、法 \(d\) から法 \(q\) に誘導した指標を得る。こうして指標を作れる最小の法を\textbf{導手}と呼ぶ。導手がその指標の法と等しいものが\textbf{原始指標}である。
+\end{basicdefinition}
+
+\begin{paperexample}[法5から法10への二次指標の誘導]
+法10で10と互いに素な剰余類は \(1,3,7,9\) である。それぞれを法5に移すと \(1,3,2,4\) となる。第~\ref{sec:grh-characters}節の \(\chi_5\) の表を引けば、値は \(1,-1,-1,1\) と決まる。法10で10と共通因子を持つ整数には0を割り当てる。例えば2の値は、法5の \(\chi_5(2)=-1\) から、法10では \(\chi_{10}(2)=0\) に変わる。
 
 法10の表が法5より小さな約数からも作れるかを確かめる。法1では全ての整数が同じ剰余類になり、法2では1と3が同じ剰余類になる。ところが \(\chi_{10}(1)=1\)、\(\chi_{10}(3)=-1\) なので、どちらの法の表でも両方の値を再現できない。従って \(\chi_{10}\) の単元上の値を決める最小の法は5である。
 
-一般に \(d\mid q\) のとき、法 \(q\) の単元を法 \(d\) に移して指標の値を読み、法 \(q\) の非単元に0を置くと、法 \(d\) から法 \(q\) に誘導した指標を得る。こうして指標を作れる最小の法を\textbf{導手}と呼ぶ。導手がその指標の法と等しいものが\textbf{原始指標}である。法5の \(\chi_5\) は法1から作れない。1と2の指標値は違うが、法1では同じ剰余類になるからである。従って \(\chi_5\) は原始指標であり、法10へ誘導した \(\chi_{10}\) の導手も同じ5である。
+法5の \(\chi_5\) は法1から作れない。1と2の指標値は違うが、法1では同じ剰余類になるからである。従って \(\chi_5\) は原始指標であり、法10へ誘導した \(\chi_{10}\) の導手も同じ5である。
 
 \begin{center}
 \begin{tabular}{lcccc}
@@ -89,7 +123,11 @@ L(s,\chi_5)=1-2^{-s}-3^{-s}+4^{-s}+6^{-s}-\cdots .
 L(s,\chi_{10})=L(s,\chi_5)-\chi_5(2)2^{-s}L(s,\chi_5)
              =(1+2^{-s})L(s,\chi_5)
 \]
-となる。最初は絶対収束域で導き、解析接続で延長する。\(\Re s>0\) では \(|2^{-s}|<1\) となるため、開臨界帯では両者の零点が一致する。\(\mathcal P\) は \(\mathcal S\) の量化を原始指標に絞った命題である。
+となる。最初は絶対収束域で導き、解析接続で延長する。\(\Re s>0\) では \(|2^{-s}|<1\) となるため、開臨界帯では両者の零点が一致する。
+\end{paperexample}
+
+\begin{basicdefinition}[GRH の原始指標形 \(\mathcal P\)]
+\(\mathcal P\) は \(\mathcal S\) の量化を原始指標に絞った命題である。
 \begin{equation}\label{eq:grh-primitive-strip}
 \begin{aligned}
 \mathcal P:\quad&
@@ -98,10 +136,18 @@ L(s,\chi_{10})=L(s,\chi_5)-\chi_5(2)2^{-s}L(s,\chi_5)
 \Longrightarrow\Re s=\frac12
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
 
 \subsection{G. 原始指標の非自明零点}
 
-原始指標 \(\chi\) では、\(\chi(-1)=(-1)^a\) で偶奇を \(a\in\{0,1\}\) と書く。関数等式の対称性を表すため、ここでは導手因子付きの完備関数 \(\Lambda(s,\chi)=q^{(s+a)/2}L^*_\chi(s)\) を使う。Mathlib に合わせた \(L^*_\chi(s)=\pi^{-(s+a)/2}\Gamma((s+a)/2)L(s,\chi)\) の定義と導手項の扱いは第~\ref{proof:completed-mellin-contour}節で用いる。Gamma関数は零点を持たず、非正整数に単純極を持つ。このため逆Gamma因子は \(s=-a,-a-2,\ldots\) で消える。原始非主指標では、完備 \(L\) 関数の整性により、この消滅が \(L\) 関数の零点を与える。法1では \(\zeta(0)=-1/2\) なので、0は含まれず、負の偶整数から始まる。
+原始指標 \(\chi\) では、\(\chi(-1)=(-1)^a\) で偶奇を \(a\in\{0,1\}\) と書く。関数等式の対称性を表すため、ここでは導手因子付きの完備関数 \(\Lambda(s,\chi)=q^{(s+a)/2}L^*_\chi(s)\) を使う。Mathlib に合わせた \(L^*_\chi(s)=\pi^{-(s+a)/2}\Gamma((s+a)/2)L(s,\chi)\) の定義と導手項の扱いは第~\ref{proof:completed-mellin-contour}節で用いる。
+
+Gamma関数は零点を持たず、非正整数に単純極を持つ。このため逆Gamma因子は \(s=-a,-a-2,\ldots\) で消える。原始非主指標の完備関数は複素平面全体で正則なので、これに逆Gamma因子を掛けて \(L\) 関数に戻すと、その点が零点になる。
+
+法1では \(L=\zeta\) であり、\(\zeta(0)=-1/2\) である。従って法1で除外する自明零点は負の偶整数から始まる。三つの場合をまとめると次のようになる。
+
+\begin{basicdefinition}[自明零点と非自明零点]
+原始指標の自明零点の集合を次で定める。これに属さない零点を非自明零点と呼ぶ。
 \begin{equation}
 \label{eq:dirichlet-trivial-zeros}
 Z_{\mathrm{triv}}(\chi)=
@@ -111,6 +157,9 @@ Z_{\mathrm{triv}}(\chi)=
 \{-1,-3,-5,\ldots\},&q>1,\ \chi(-1)=-1
 \end{cases}
 \end{equation}
+\end{basicdefinition}
+
+\begin{basicdefinition}[GRH の非自明零点形 \(\mathcal G\)]
 \(\mathcal G\) は、各原始指標について、これらの自明零点を除いた全平面の零点が臨界線上にあるとする。
 \begin{equation}
 \label{eq:grh-nontrivial-zeros}
@@ -121,11 +170,17 @@ Z_{\mathrm{triv}}(\chi)=
 \Longrightarrow\Re s=\frac12
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
 
-原始性の条件は境界で効く。誘導例で \(s_0=i\pi/\log 2\) と置くと \(2^{-s_0}=-1\) なので \(L(s_0,\chi_{10})=0\) となる。これは \(\Re s=0\) にあり、上に列挙した実整数の自明零点には含まれない。有限Euler因子による零点は開臨界帯の外にあるため、\(\mathcal S\) では例外を増やす必要がない。
+原始性の条件は境界で効く。 有限Euler因子による零点は開臨界帯の外にあるため、\(\mathcal S\) では例外を増やす必要がない。
+
+\begin{paperexample}[誘導指標のEuler因子が生む零点]
+法10へ誘導した \(\chi_{10}\) について、\(s_0=i\pi/\log 2\) と置くと \(2^{-s_0}=-1\) なので \(L(s_0,\chi_{10})=0\) となる。これは \(\Re s=0\) にあり、上に列挙した実整数の自明零点には含まれない。
+\end{paperexample}
 
 \subsection{A. 臨界線より右での非消滅}
 
+\begin{basicdefinition}[GRH の非消滅形 \(\mathcal A\)]
 \(\mathcal A\) は全指標について、臨界線より右で \(L(s,\chi)\ne0\) とする。唯一の除外は主指標 \(\chi_0\) の極 \(s=1\) である。
 \begin{equation}
 \label{eq:grh-right-nonvanishing}
@@ -136,6 +191,8 @@ Z_{\mathrm{triv}}(\chi)=
 \Longrightarrow L(s,\chi)\ne0
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
+
 条件式 \(\chi\ne\chi_0\lor s\ne1\) の意味は次の表で確認できる。
 \begin{center}
 \begin{tabular}{lcc}
@@ -203,6 +260,8 @@ L(s,\chi)=L(s,\chi^*)\prod_{p\mid q}
 \end{proof}
 
 \subsection{RH の定式化}\label{rh-ux306eux5b9aux5f0fux5316ux3068ux6cd51ux3078ux306eux7279ux6b8aux5316}
+
+\begin{basicdefinition}[リーマン予想]
 \begin{equation}
 \label{eq:rh-zeta-zeros}
 \begin{aligned}
@@ -213,6 +272,80 @@ s\notin\{-2,-4,-6,\ldots\},\quad s\ne1\\
 &\Longrightarrow\Re s=\frac12.
 \end{aligned}
 \end{equation}
+\end{basicdefinition}
+
+\begin{basictheorem}[\texorpdfstring{\(\psi\)}{psi} の誤差評価とRH]\label{thm:rh-of-psi-error}
+\[
+\left[
+  \exists C>0,\ \exists X_0\in\mathbb R,
+  \forall x\ge X_0,\quad
+  |\psi(x)-x|\le C\sqrt{x}\log^2 x
+\right]\Longleftrightarrow \mathrm{RH}.
+\]
+\end{basictheorem}
+
+\begin{proof}
+RHを仮定する。定理~\ref{thm:lee-nosal-rh}の Lee--Nosal 評価を使うと、
+\(x\ge\max\{101,e\}\) では \(\log\log x\ge0\) なので、
+\(|\psi(x)-x|\le(8\pi)^{-1}\sqrt{x}\log^2x\) が成り立つ。
+
+逆に、誤差評価を仮定する。任意の \(\varepsilon>0\) に対して \(\log^2 x=O(x^\varepsilon)\) なので、
+\[
+M(s)=\int_1^\infty(\psi(x)-x)x^{-s-1}\,dx
+\]
+は \(\Re s>1/2\) で正則である。\(\Re s>1\) では、フォン・マンゴルト級数を部分和分すると
+\(-\zeta'(s)/\zeta(s)=sM(s)+s/(s-1)\) を得る。
+従って、\(Z(s)=(s-1)\zeta(s)\) を \(s=1\) に正則に延長した関数は、
+一致定理により \(\Re s>1/2\) の全域で \(Z'=(-1-sM)Z\) を満たす。
+\(Z(1)=1\) なので \(Z\) は恒等的に0ではない。もしこの領域で零点があれば、
+その点における \(Z'\) の零点の位数は \(Z\) より1だけ小さいが、右辺の位数は \(Z\) 以上であり矛盾する。
+関数等式で臨界線より左にある非自明零点も排除できるので、RHが従う。
+\end{proof}
+
+Leanでは \lean|riemannHypothesis_iff_psiError| がこの同値を、\lean|riemannHypothesis_of_psiError| が誤差評価からRHを導く向きを与える。
+
+\subsection{Dedekindゼータ関数とERHからGRHへの帰着}\label{sec:erh-to-grh}
+
+\begin{basicdefinition}[Dedekindゼータ関数]\label{def:dedekind-zeta}
+数体 \(K\) の整数環を \(\mathcal O_K\) とする。非零整イデアル \(\mathfrak a\) の絶対ノルムを
+\(N\mathfrak a=\#(\mathcal O_K/\mathfrak a)\) と書く。\(\Re s>1\) におけるDedekindゼータ関数は
+\[
+\zeta_K(s)=\sum_{0\ne\mathfrak a\subseteq\mathcal O_K}(N\mathfrak a)^{-s}
+          =\sum_{n\ge1}\frac{\#\{\mathfrak a:N\mathfrak a=n\}}{n^s}
+\]
+である。
+\end{basicdefinition}
+
+\begin{basicdefinition}[拡張Riemann予想]\label{def:erh}
+拡張Riemann予想（ERH）とは、任意の数体 \(K\) に対して整関数 \(Z_K\) が存在し、
+\[
+Z_K(s)=(s-1)\zeta_K(s)\quad(\Re s>1),
+\qquad
+[\Re s>0\ \text{かつ}\ Z_K(s)=0]\Longrightarrow\Re s=\tfrac12
+\]
+を満たすという主張である。
+\end{basicdefinition}
+
+\begin{basictheorem}[ERHからDirichlet GRHへの帰着]\label{thm:grh-of-erh}
+定義~\ref{def:erh}のERHが成り立つならば、Dirichlet L関数に対するGRHが成り立つ。
+\end{basictheorem}
+
+\begin{proof}
+法 \(q\) の原始指標 \(\chi\) を固定し、\(K=\mathbb Q(\zeta_q)\) を第 \(q\) 円分体とする。
+円分体のゼータ因子分解により、\(\Re s>1\) で
+\[
+\zeta_K(s)=\prod_{\psi\bmod q}L(s,\psi^{\mathrm{prim}})
+\]
+となる。ここで \(\psi^{\mathrm{prim}}\) は \(\psi\) を誘導する原始指標である。この形では法 \(q\) を割る素数のEuler因子も含まれる。\cite[定理19.15]{GERH}
+
+有理素数 \(p\) ごとに \(q=p^a m\) と分けると、\(p\) と互いに素な導手を持つ因子は法 \(m\) の指標に対応する。\(f=\operatorname{ord}_{(\mathbb Z/m\mathbb Z)^\times}(p)\) とすると、指標値は \(f\) 個の1の \(f\) 乗根をそれぞれ \(\varphi(m)/f\) 回ずつ取る。\(p\) の上にある素イデアルも \(\varphi(m)/f\) 個で、各ノルムは \(p^f\) である。従って両辺の局所因子は \((1-p^{-fs})^{-\varphi(m)/f}\) に一致する。
+
+\(\mathbb C\setminus\{1\}\) 上で、右辺に \(s-1\) を掛けた関数と \(Z_K\) はともに正則で、\(\Re s>1\) において一致する。恒等定理により両者は \(\mathbb C\setminus\{1\}\) 全体で一致する。
+\(0<\Re\rho<1\) で \(L(\rho,\chi)=0\) ならば、\(\chi\) 自身が原始なので積の一因子が消え、\(Z_K(\rho)=0\) となる。
+ERHから \(\Re\rho=1/2\) が従い、原始指標に対する開臨界帯の条件 \(\mathcal P\) が得られる。既出の同値 \(\mathcal P\Longleftrightarrow\mathcal G\) によりGRHが従う。
+\end{proof}
+
+Leanでは \lean|NumberField.dedekindZeta| が収束半平面での級数を、\lean|ExtendedRiemannHypothesis| が定義~\ref{def:erh}を表す。\lean|cyclotomicZetaFactorization| は分岐素数を含めて局所因子を照合し、円分体のゼータ因子分解を証明する。\lean|grh_of_erh| はこの分解と零点の移送を接続し、ERHからDirichlet GRHを導く。
 
 \subsection{法1への特殊化による GRH から RH の導出}\label{sec:rh-from-grh}
 \begin{prooflemma}[法1における RH]\label{lem:grh-implies-rh}
@@ -226,6 +359,7 @@ s\notin\{-2,-4,-6,\ldots\},\quad s\ne1\\
 
 Comparatorの出題は \(\mathcal S\) を仮定し、ライブラリの証人上界と判定は \(\mathcal G\) を仮定する。解答は \lean|zeros_on_line_iff_grh.mp| で前者から後者を得て、ライブラリの定理を適用する。四定式化の同値性は GRH を仮定せずに証明できる。Miller--Rabin の判定は引き続き GRH を仮定する。\cite{G3,G4,R13}
 
+\Needspace{18\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1100}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4200}}
@@ -325,3 +459,12 @@ theorem riemannZetaZerosOnLine_iff : RiemannZetaZerosOnLine ↔ RiemannHypothesi
 
 \subsection{外部資料と GRH の仮定}\label{sec:grh-external}
 外部リポジトリの \texttt{src/Statements.lean} と \texttt{src/Main.lean} は、GRH と RH の定式化を比較するための参考資料である。本稿の判定に必要な GRH は、Comparator の定理文が受け取る仮定である。\cite{G1,G3,R13}
+
+\paragraph{零点条件を証人の上界に使う}
+Comparatorの四つの判定定理は \(\mathcal S\) を仮定に取る。
+同値定理 \mbox{\texttt{zeros\_on\_line\_iff\_grh}} を使って、ライブラリが用いる \(\mathcal G\) を導く。
+原始指標について \(\mathcal G\) を用いると、非自明零点を \(\rho=\tfrac12+i\gamma\) と書ける。
+改良スプラインの明示公式~\eqref{eq:mr-spline-explicit-formulas} では、試験関数 \(f\) の
+Fourier変換を高さ \(\gamma\) で評価し、零点の重複度を数えて足し合わせる。
+第~\ref{sec:mr-spline-global}節では、この零点和を抑える重みを選び、同じ明示公式に現れる
+素数冪和の上界を導く。

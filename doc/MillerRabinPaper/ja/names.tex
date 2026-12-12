@@ -10,11 +10,14 @@
   {\bfseries}{．}{0.6em}{}
 \theoremstyle{japaneseplain}
 \newtheorem{maintheorem}{定理}
-\renewcommand{\themaintheorem}{\Alph{maintheorem}}
 \newtheorem{maincorollary}[maintheorem]{系}
-\newtheorem*{mainwitnesstheorem}{主定理}
+\newtheorem{papercorollary}{系}[section]
 \newtheorem{prooflemma}{補題}[section]
-\newtheorem*{basicdefinition}{定義}
+\newtheorem{basicdefinition}{定義}[section]
+\newtheorem{basictheorem}{定理}[section]
+\newtheorem{mainwitnesstheorem}[basictheorem]{主定理}
+\newtheorem{paperproposition}{命題}[section]
+\newtheorem{paperexample}{例}[section]
 % Select the Japanese sans-serif family in the AMS section headings.
 \patchcmd{\section}{\normalfont}{\normalfont\gtfamily}{}{\PackageError{MRPaper}{Cannot patch section font}{}}
 \patchcmd{\subsection}{\normalfont}{\normalfont\gtfamily}{}{\PackageError{MRPaper}{Cannot patch subsection font}{}}
