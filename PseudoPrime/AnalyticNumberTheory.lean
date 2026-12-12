@@ -381,7 +381,9 @@ public import PseudoPrime.AnalyticNumberTheory.General.GoodHeight
 public import PseudoPrime.AnalyticNumberTheory.General.HorizontalLogDerivative
 public import PseudoPrime.AnalyticNumberTheory.General.QuadraticGoodHeights
 public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShiftedGammaResidues
+public import PseudoPrime.AnalyticNumberTheory.GRH.CyclotomicEuler
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
+public import PseudoPrime.AnalyticNumberTheory.GRH.FromERH
 public import PseudoPrime.AnalyticNumberTheory.GRH.EquivalentForms
 public import PseudoPrime.AnalyticNumberTheory.GRH.QuasiRiemannHypothesis
 public import PseudoPrime.AnalyticNumberTheory.GRH.QuasiRiemannConsequences
@@ -490,7 +492,12 @@ public import PseudoPrime.AnalyticNumberTheory.Gamma.UniformDigamma
 public import PseudoPrime.AnalyticNumberTheory.Gamma.NumericalDigammaBounds
 public import PseudoPrime.AnalyticNumberTheory.Gamma.RationalResolventApproximation
 public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.VerticalLimits
+public import PseudoPrime.AnalyticNumberTheory.NumberField.CyclotomicPrimeNorm
 public import PseudoPrime.AnalyticNumberTheory.NumberField.DedekindLFunction
+public import PseudoPrime.AnalyticNumberTheory.NumberField.DedekindZetaConvergence
+public import PseudoPrime.AnalyticNumberTheory.NumberField.DedekindZetaPrimeSeries
+public import PseudoPrime.AnalyticNumberTheory.NumberField.ERH
+public import PseudoPrime.AnalyticNumberTheory.NumberField.RatDedekindZeta
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimeSumBounds
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbel
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.MangoldtDirichletBounds
