@@ -1,5 +1,15 @@
 # Miller–Rabin論文の再現手順
 
+## 検証する範囲を選ぶ
+
+| 確認したいこと | 手順 | 得られる証拠 |
+| --- | --- | --- |
+| 原稿と配布物の整合 | [配布ファイルと検査記録を照合する](#配布ファイルと検査記録を照合する) | `maintain.py --check` で日英原稿と共通入力を確認し、`check-verification.py --paper-only` で配布物のハッシュと保存済みの公理検査記録を照合する。 |
+| 掲載した四つの判定を手元で検査 | [掲載した四つの判定を検証する](#掲載した四つの判定を検証する) | 解答の増分ビルドと、その環境で取得した推移的公理依存。 |
+| 四定理の出題と解答の照合・外部カーネルの検査 | [Linuxで定理文と証明を照合する](#linuxで定理文と証明を照合する) | クリーンビルド、定理文の照合、公理依存の検査、各カーネルによる判定。 |
+
+個別の経過時間の合計、並列実行の開始から終了までの時間、単一プロセスのピーク私有メモリは、それぞれ別の指標です。実測値の対象は [verification.json](verification.json) で確認できます。
+
 ## 原稿の組版
 
 組版の入口は [ja/MR_Paper_JA.tex](ja/MR_Paper_JA.tex) と [en/MR_Paper_EN.tex](en/MR_Paper_EN.tex) です。両版の要旨（`abstract.tex`）、本文（`sections/`）、付録（`appendices/`）は、各言語のディレクトリにあります。[英語版PDF](MR_Paper_EN.pdf) は日本語版の本文と付録を収録した英訳版です。原稿を更新したときは両版の対応箇所を照合し、配布PDFを組み直します。
@@ -54,6 +64,8 @@ CSVは OEIS A006945 と A014233 に基づく原稿用のデータです。
 
 ## Leanの参照先
 
+日英のPDFが参照する自プロジェクトの93ファイルについて、固定コミットにパスが存在することを確認しました。固定コミットは照合時点の公開ブランチの履歴に含まれます。全域二次上界の証明を含む `RefinedGapClosure.lean` は、公開URLから取得した内容が対応するGitオブジェクトと一致しました。照合した版は [verification.json](verification.json) に記録しています。
+
 GRHと強Miller–Rabinテストの定義は作業ツリーの [出題](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean) と [解答](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean) に照合しています。判定定理と証明の抜粋は解答に従います。四分の一上限は `log n ≤ 679.09025`、全域の二次上限の係数は `0.27006127589021` です。Gaussian補正形の二次項の係数は `9090/33659` です。全域の二次判定は `log n ≥ 8` の改良スプライン評価と小入力の四分の一評価を接続します。極の下界には [RefinedFixedTail.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFixedTail.lean) の `refined_correlation_pole_certified` を使います。対象宣言と検証の範囲は原稿の「形式化との対応と再現性」を参照してください。
 
 ## 配布ファイルと検査記録を照合する
@@ -64,7 +76,7 @@ PseudoPrimeリポジトリのルートで実行します。
 python ./doc/MillerRabinPaper/check-verification.py
 ~~~
 
-配布PDFと図のPDFはファイルのバイト列を照合します。原稿などのテキストは、チェックアウト時に改行コードだけが変わった場合も照合できます。コマンドは、保存した公理検査の出力を記録中の対象宣言と照合し、隣接する `PseudoPrimeWork` にある係数0.27の再現用ソースをSHA-256で確認します。論文のリポジトリだけを取得した場合は `--paper-only` を指定してください。Leanを起動して公理依存を確かめる手順は次節にあります。
+配布PDFと図のPDFはファイルのバイト列を照合します。原稿などのテキストは、チェックアウト時に改行コードだけが変わった場合も照合できます。このコマンドは保存した公理検査の出力を記録中の対象宣言と照合します。有限認証の入力を取得した後は、入力ディレクトリを引数に渡してSHA-256を照合できます。Leanを起動して公理依存を確かめる手順は次節にあります。
 
 ## 掲載した四つの判定を検証する
 
@@ -80,123 +92,71 @@ PseudoPrimeリポジトリのルートで次のコマンドを実行すると、
 
 GRH節については、四つの定式化をつなぐ三同値、法1とRHの同値、ゼータ関数によるRHの同値、GRHからRHへの帰着を型検査しました。対応する既存宣言6件の公理依存も確認し、Leanの入力と出力を同じ検査記録に保存しました。
 
-## 係数0.27の有限区間を確認する
+四定理の証明はPseudoPrimeとMathlibのソースを使ってLeanでビルドします。外部カーネルにはLeanが書き出した証明項と依存宣言を渡して再検査します。[外部Leanライブラリの利用方針](../ReviewPolicy/architecture/placement-imports.md)
 
-公開ソースの [RefinedFinite027.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFinite027.lean) には、GRHと区間全体の片側Chebyshev評価を仮定した、$L\le 300000$ の判定と $8\le L\le 300000$ の厳密な証人上界があります。必要な誤差の関数は [Finite027Cutoff.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/Finite027Cutoff.lean) の `finite027PsiAllowance` にあります。GRHだけを仮定する公開結果は $L\le 245354$ までです。
+### Linuxで定理文と証明を照合する
 
-保存済みのローカル認証では、片側評価 $\psi(X)\ge X-1.55\sqrt X$ を使っています。接続のLeanソースは `PseudoPrimeWork/20261129_MR/Finite027Criterion.lean` にあり、素数計数と格子証明の生成スクリプトは同じディレクトリの `generate_psi_prime_counts.py` と `build_psi_grid_blocks.py` です。生成した認証と検査記録はローカルの作業領域に保存しています。以下の実行には、生成済みの認証と対応するLean成果物を備えた作業領域が必要です。
+`bubblewrap` が使えるLinuxで、対象のコミットを新規にチェックアウトし、ビルド前に一般ユーザーで次を実行します。`lake comparator` は、設定に列挙した四定理について、問題側と解答側の定理文を照合し、解答の公理依存と証明項を検査します。`--paranoid` を付けると、標準のLeanカーネルに加え、ツールチェーン付属の検査器すべてが証明を検査します。[Lakeの検証コマンド](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
 
-~~~powershell
-python .tmp/psi155-final-audit/audit_receipts.py
-pwsh -NoProfile -File .tmp/psi155-final-audit/verify.ps1 -Phase Final
+~~~sh
+mkdir -p .tmp/mr-paper-comparator
+lake comparator --paranoid --json \
+  --config ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.json \
+  > .tmp/mr-paper-comparator/report.json
 ~~~
 
-1行目では、残区間の741ブロックと51結合のソースおよびLean成果物について、SHA-256を検査記録と照合します。2行目では、保存済みの成果物を読み込んで最終接続を型検査し、判定と証人上界の公理依存を表示します。
+終了コードが0であることを確かめ、`report.json` と実行時のコミット、`lean --version` の出力を保存します。JSONには定理文の照合、公理依存、カーネルごとの判定が記録されます。
 
-### 残区間のソースを生成する
+次のコマンドで、JSONの対象が掲載した四定理と一致すること、隔離実行、定理文の照合、公理依存、六つの検査器の判定を確認できます。
 
-元の記録と同じブロックを生成するため、素数計数器とLeanソース生成器の版を以下のように固定します。PseudoPrimeリポジトリのルートから実行します。隣接するPseudoPrimeWorkリポジトリから、必要なファイルだけを一時領域に展開します。
-
-~~~powershell
-$replay = (New-Item -ItemType Directory -Path .tmp/psi027-replay -Force).FullName
-$work = '20261129_MR'
-git -C ../PseudoPrimeWork archive --format=tar --output="$replay/count.tar" 164a0e1ad8b050d7aeeda46773131761052b62cd "$work/Psi027CountGridAudit.cpp"
-git -C ../PseudoPrimeWork archive --format=tar --output="$replay/tools.tar" dca340aca44c23460f35776e6735f3e2415126de "$work/build_psi_grid_blocks.py" "$work/generate_psi_prime_counts.py" "$work/generate_mertens_prefix_certificate.py"
-tar -xf "$replay/count.tar" -C $replay
-tar -xf "$replay/tools.tar" -C $replay
-& ../g++-static.cmd -std=c++17 -O3 "$replay/$work/Psi027CountGridAudit.cpp" -o "$replay/grid-audit.exe"
-& "$replay/grid-audit.exe" "$replay/splits.txt" "$replay/grid.csv"
-
-python "$replay/$work/build_psi_grid_blocks.py" "$replay/grid.csv" "$replay/modules" 16562487296 24300000000 `
-  --deficit-hundredths 155 --coarsen-after 16270393344 --coarsened-output "$replay/grid155.csv" `
-  --cells-per-block 64 --max-candidates-per-block 535000 --inline-count-piece-width 65536 `
-  --join-fanout 16 --join-order "$replay/join-order.txt"
+~~~sh
+python ./doc/MillerRabinPaper/check-verification.py --paper-only \
+  --comparator-report .tmp/mr-paper-comparator/report.json
 ~~~
 
-Windowsで生成した `grid.csv` のSHA-256は `97c8c978a2d7f281f4f9fc6ac6a2b8f8f4f0d3f85ece32927d5b523544e3c138` です。分割表と51件の結合だけを生成する場合は、Pythonのコマンドに `--joins-only` を付けます。
+Windowsでも、WSLのLinux環境で `bubblewrap` が動作すれば、この手順を実行できます。WSL上のUbuntuで、論文と同じLean 4.37.0-rc2を使って自然数の加法の交換法則を検査しました。定理文と公理依存の検査が通り、標準のLeanカーネルと同梱の五つの検査器が証明を受理しました。同じ名前で別の命題を証明した解答は、定理文の照合で不合格になりました。
 
-741ブロックと51結合をすべて生成した場合は、次のコマンドでソースを照合できます。モジュール名の昇順でファイルを読み、改行をLFにそろえて照合するため、WindowsとUnix系OSの両方で同じ集約ハッシュを使えます。
+### Windowsで同梱の検査器を使う
 
-~~~powershell
-@'
-import sys
-from hashlib import sha256
-from pathlib import Path
+Windowsでは、上の `verify-lean.ps1` で解答をビルドして公理依存を調べた後、四定理の証明項とその依存宣言を `leanexport` でNDJSONに書き出せます。次の例はPowerShell 7.4以降で実行します。Leanとは別の実装であるlean4leanとNanodaが、同じエクスポートを読み込んで検査します。この手順の対象は解答側の証明項です。問題側との定理文の照合には、上のLinux手順を使います。[Lean配布の外部カーネル](https://lean-lang.org/doc/reference/latest/External-Kernels/)
 
-root = Path(sys.argv[1])
-blocks = list(root.glob("Psi027GridBlock*.lean"))
-joins = list(root.glob("Psi027GridJoin*.lean"))
-assert (len(blocks), len(joins)) == (741, 51)
-digest = sha256()
-for path in sorted(blocks + joins, key=lambda p: p.name):
-    source = path.read_bytes().replace(b"\r\n", b"\n")
-    digest.update(path.name.encode("ascii") + b"\0" + sha256(source).digest())
-assert digest.hexdigest() == "bb752ac5de8b450d7fa88ae57a34717fa7023f58a3935ecc2cc30baef0b57dec"
-print("Matched all 792 Lean sources.")
-'@ | python - "$replay/modules"
-~~~
+Windowsで小さな定理 `Nat.add_comm` を書き出し、lean4leanとNanodaの両方が受理することを確認しました。本論文の四定理をまとめた試験と、底9の判定だけを対象にした試験では、いずれも `leanexport` の私有メモリが19 GiBを超えたため途中で停止しました。本論文の四定理を外部カーネルで検査した場合の判定は未確認です。
 
-ここで生成するのは整数端点16562487296より後の区間です。この端点までの片側下界、候補検査器、結合に必要なLean成果物を用意し、各ブロックをLeanで検査してから `join-order.txt` の順に結合を検査します。先行区間の構成と実測費用は `PseudoPrimeWork/20261129_MR/MR_GRH_Gap_Closure_Implementation_Plan_20261207.md` に記録しています。C++とPythonの出力はLeanの入力です。片側下界の証明は、これらの入力を受け取るLeanの検査器に依拠します。
-
-### 始点から先行区間を再検証する
-
-次の手順で、Mertens表から始点の認証に必要な99モジュールを生成できます。C++が候補値を出し、Leanが表の再帰式と重み付き和を検査します。始点の定理は `Finite027AnchorReplay.lean` の `finite027_psi_anchor` です。
+WindowsのLean 4.37.0-rc2で生成した `.olean` を、WSL上のLean 4.37.0-rc2で読み込む方法も試しました。仮想アドレス空間を12 GiBに制限した試験は、依存ファイルをメモリにマップできずに終了しました。制限を調整した再試験は、証明項を書き出す前にスレッド生成エラーで終了しました。再試験で観測した常駐メモリのピークは3.76 GiBでした。[検証記録](verification.json)
 
 ~~~powershell
-$workSource = '../PseudoPrimeWork/20261129_MR'
-& ../g++-static.cmd -std=c++17 -O3 "$workSource/psi_mobius_anchor.cpp" -o "$replay/anchor-table.exe"
-if ($LASTEXITCODE -ne 0) { throw 'Could not build the table generator' }
-& "$replay/anchor-table.exe" --compact-tables > "$replay/mertens.csv"
-if ($LASTEXITCODE -ne 0) { throw 'Could not generate the Mertens table' }
-python "$workSource/prepare_mertens_anchor_replay.py" "$replay/mertens.csv" "$replay/anchor"
-if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the anchor sources' }
+$configPath = './ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.json'
+$config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
+$out = (New-Item -ItemType Directory -Force .tmp/mr-paper-kernel-audit).FullName
+$export = Join-Path $out 'solution.ndjson'
+$theorems = @($config.theorem_names)
+lake env leanexport $config.solution_module -- @theorems > $export
+if ($LASTEXITCODE -ne 0) { throw 'leanexport failed' }
+Get-FileHash -LiteralPath $export
+
+lake env lean4lean --import $export 2>&1 |
+  Tee-Object -FilePath (Join-Path $out 'lean4lean.log')
+if ($LASTEXITCODE -ne 0) { throw 'lean4lean failed' }
+
+$nanoda = Join-Path $out 'nanoda.json'
+@{
+  use_stdin = $false
+  export_file_path = $export
+  permitted_axioms = @($config.permitted_axioms)
+  unpermitted_axiom_hard_error = $true
+  num_threads = 1
+  nat_extension = $true
+  string_extension = $true
+} | ConvertTo-Json | Set-Content -LiteralPath $nanoda -Encoding utf8
+lake env nanoda_bin $nanoda 2>&1 |
+  Tee-Object -FilePath (Join-Path $out 'nanoda.log')
+if ($LASTEXITCODE -ne 0) { throw 'Nanoda failed' }
 ~~~
 
-残区間の生成で得た `grid155.csv` から、整数端点16253616128と16562487296の間を33ブロックと3結合に分けます。先行区間と残区間は、境界で同じ有理数の下界を使います。
+## 係数0.27の公開結果と認証費用
 
-~~~powershell
-python "$replay/$work/build_psi_grid_blocks.py" "$replay/grid155.csv" "$replay/prefix" 16253616128 16562487296 `
-  --deficit-hundredths 155 --cells-per-block 64 --max-candidates-per-block 535000 `
-  --inline-count-piece-width 65536 --join-fanout 16 --join-order "$replay/prefix-order.txt"
-if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the prefix sources' }
-~~~
+[RefinedFinite027.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFinite027.lean) の判定と厳密な証人上界は、対数300000までの範囲でGRHと片側Chebyshev評価を仮定します。GRHだけを仮定する公開結果の上端は対数245354です。
 
-素数計数の共通検査器を生成し、公開ライブラリの依存先をLakeでビルドします。
+片側評価を有限認証で証明する作業用のLean定理は `PseudoPrimeWork/20261129_MR/Finite027CriterionReplay.lean` にあります。先行区間と残区間のブロックおよび結合の個別ビルド時間を合計すると110059.2秒（約30時間34分）でした。この合計に素数計数、ソース生成、始点のビルド、最終接続は含まれません。成果物を再利用した残区間の再開実行は16647.2秒でした。共通検査器を変更した場合の再検査範囲は、importをたどった見積もりで830件です。[検証記録](verification.json)
 
-~~~powershell
-$support = (New-Item -ItemType Directory -Path "$replay/support" -Force).FullName
-$common = @('Finite027GridSpan', 'ChebyshevBatchCounts', 'ChebyshevPrimeGapList', 'ChebyshevFactorModulus')
-foreach ($name in $common) { Copy-Item -LiteralPath "$workSource/$name.lean" -Destination $support }
-python "$workSource/generate_psi_prime_modulus.py" $support
-if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the prime modulus sources' }
-
-lake build `
-  PseudoPrime/Analysis/LogAtanhTicks.lean `
-  PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevMobius.lean `
-  PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPrimeBatch.lean `
-  PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrtBound.lean `
-  PseudoPrime/AnalyticNumberTheory/Arithmetic/MertensExtension.lean `
-  PseudoPrime/AnalyticNumberTheory/Arithmetic/MobiusSegment.lean `
-  PseudoPrime/PrimeTestBounds/MillerRabin/Finite027Chebyshev.lean `
-  PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFinite027.lean
-if ($LASTEXITCODE -ne 0) { throw 'Could not build the library imports' }
-~~~
-
-検査対象は最終宣言からたどれる946モジュールです。依存先から順に検査します。`--plan` を付けると、Leanを起動せずに順序だけを表示します。`LEAN_NUM_THREADS` を1にすると各Leanプロセス内の処理が直列になります。設定は任意です。
-
-~~~powershell
-Copy-Item -LiteralPath "$workSource/Finite027CriterionReplay.lean" -Destination $replay
-python ./doc/MillerRabinPaper/check-verification.py --replay-dir $replay
-if ($LASTEXITCODE -ne 0) { throw 'The generated Lean sources differ from the recorded inputs' }
-python "$workSource/verify_psi027_replay.py" $replay
-~~~
-
-`lean-replay-logs/` にモジュールごとのログと検査記録を保存します。中断後は同じコマンドで再開できます。Leanのバージョン、プロジェクトのLeanソースと設定、各モジュールのソース、依存先の検査記録、成果物とログが前回と一致する場合は検査記録を再利用します。判定と厳密な証人上界の公理依存が標準の3公理と一致したことを最後に確認します。
-
-再生成した先行区間の33ブロックと3結合はLeanの検査を通過しました。各検査の経過時間の合計は3428.3秒で、単一プロセスのピーク私有メモリは5.00 GiBでした。この先行区間と、保存済みの始点および残区間の成果物をつないだ試験では、最終宣言2件が標準の3公理だけに依存することを確認しました。この記録と再現用ソースのSHA-256も [verification.json](verification.json) に収録しています。始点と残区間を含む通し検査は継続中です。
-
-### 再現用ZIPの内容
-
-`psi027-replay-inputs.zip` のSHA-256は [verification.json](verification.json) の `source_archive` に記録しています。ZIPを展開すると、`PseudoPrimeWork/20261129_MR/` に始点と共通検査器の生成用ソースがあり、`pinned/` に残区間の生成に使う固定版があります。固定版を取り出せば、残区間の生成手順にある `git archive` を省略できます。
-
-ZIPから始点の99モジュールと共通検査器の18モジュールを生成し、上の照合コマンドでハッシュの一致を確認しました。Leanでの再検査には、上の手順でビルドしたPseudoPrimeとMathlibの成果物を使います。
+この方式はビルド費用が [BUILD-02](../ReviewPolicy/quality/build-cost.md) に適合しないため、公開ライブラリへの採用を見送りました。

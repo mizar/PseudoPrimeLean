@@ -3,8 +3,8 @@
   "publication": {
     "implementation_revision": "e74c091c7568826b6fc85779912392843098d99a",
     "edition_pages": {
-      "ja": 190,
-      "en": 207
+      "ja": 195,
+      "en": 209
     },
     "project_source_links_per_edition": {
       "ja": 93,
@@ -12,31 +12,31 @@
     },
     "file_sha256_algorithm": "SHA-256 of exact file bytes for the recorded build",
     "file_sha256": {
-      "MR_Paper_EN.pdf": "431bb5310c763b153f5626d8459fe53094ab0cf51dad2831868d7e5ccd3ed0de",
-      "MR_Paper_JA.pdf": "c7b5e4dbb64ea101f878c0fc7b4b37e7e27c980c0442c575b8ca29714288709a",
-      "REPRODUCIBILITY.md": "8e9a8ab60ce17c5b8458f111122dd295000a7241d5b06c890a4ed12cfa26be8c",
+      "MR_Paper_EN.pdf": "ebdaebb7f861309c5a2c0f0de6fdffbeb2300453884596dc1c7e2e3805e5c02e",
+      "MR_Paper_JA.pdf": "e60ddb244ea44629e0cb2e9561929aee96cf601aca186af1f98eeb310868b721",
+      "REPRODUCIBILITY.md": "dbfaa2ab3d97348590314fb8565e7cd6344a06c48d11c6a517243c2ef27ef18e",
       "build.ps1": "e3fa6c1b0db053a37153aa15b34f3f4b15a8037e4305c2f9c35d4af54079337c",
-      "check-verification.py": "4e640730230eaeebf0d94e020efc3baafa0d8e8d8219e8a9e6a3c06c792127f2",
+      "check-verification.py": "92cfeeeeef398c77ccd3ed1c84928d8e40be4afb245340684358aafd26038033",
       "en/MR_Paper_EN.tex": "077e15fafafa7916dd19ae1c29822d2af68b260efddece3e8f6e7366109d0366",
       "en/abstract.tex": "62264ddcc90247fd88a5277b0666ed5bde2e9e2ea7c0c51223de384a3e9a45d6",
-      "en/appendices/additional-coefficients.tex": "7565a0e95fb4f5105d96a6d0f6b96af88ed9c46f2aea9e64ac12c699b5fe6828",
-      "en/appendices/additional-interval-proofs.tex": "56622022282b919069239c6ef5e2da09304e47405145855acbaf9010480ddb2b",
+      "en/appendices/additional-coefficients.tex": "4baae929f3c3e474876062474432ac2a7ab1cf3a56e33d78e7761f1da8039571",
+      "en/appendices/additional-interval-proofs.tex": "d0534c2881c1a9a32e2aa51cb69a2bca16d5e5db64f317f6198e1fbfe8fe510f",
       "en/appendices/agp-finite-bases.tex": "521747e214eec8fc6050fbb657892c61021146d6bc5b18a69df00c6fe162893d",
       "en/appendices/chebyshev-reference.tex": "f11b5fb1fc8f4f0f0f47ef38f30514d64a503272f3e6c1484ed166537a7fae00",
-      "en/appendices/correction-certificate.tex": "84fa9ed61b8f1120cc262f36396929e4a3115c144519b676b27795e4169388dd",
-      "en/appendices/finite-base-constructions.tex": "7b0893aa7f96cb5d0f1c46b8e24075d47819ea7ae0d2156ea74c857631ac4370",
+      "en/appendices/correction-certificate.tex": "4139cfe33ce78bd019f61c46afd114e307a25b8ee9bd2b9115d29fea996eeb31",
+      "en/appendices/finite-base-constructions.tex": "34385b18fe9809695d046c1ab6d642861f9c349c53c78028504c4a6fa82fbaf0",
       "en/appendices/fourier-dual-certificate.tex": "f3af25e8c7cd870a2aa42b6fa32d8b6e5fbcfcc66b4156d17a93992362b37383",
-      "en/appendices/gaussian-lean-target.tex": "ef391dadf5a6214f4c8069ebdfac0deef8fe3ca9f05a427671d4bc988dbe47a2",
+      "en/appendices/gaussian-lean-target.tex": "001cee14d56b444c9729ebaed1298efb169b57f3c287855ace8ac5f076fbc120",
       "en/appendices/lls-proof-audit.tex": "02204ea417ffb51ebf8aefb885583adad4c0f8dd11801cc23122e922fc2a8f2d",
-      "en/appendices/local-witness-proof-dependencies.tex": "48349d859d0658fa92d6c33ba3f72e47115169a40fd62aafeb1c0a208140708b",
+      "en/appendices/local-witness-proof-dependencies.tex": "b0ccbb8537688ba84d8a80d2442d1136b4a42fd4c74235ea71a4e7336883adbd",
       "en/appendices/primitive-reciprocal-correction.tex": "bda5bbdf83c79015079520bc72a641ac73a0836a945b2870661256696bc0c377",
       "en/appendices/quarter-certificates.tex": "6dda8a73b0294e9027adf5b86b1f13d32e202475f906af80ec76ed8024c527f6",
-      "en/appendices/rational-comparison.tex": "4e0778e2b56302f5e6b74ef8c60da178a2c39f87975f61ed8f1faf4068cc8993",
+      "en/appendices/rational-comparison.tex": "8578653844991caf9e5c64cf9840669693b0679c3367a54e78768d3e5e4302fe",
       "en/appendices/refined-piecewise.tex": "1bc32de218917b49858a71208f8e74df56479234ce1db3e22507a48feb772787",
       "en/appendices/sequence-checks.tex": "2895c93cb6bbb744a4001792be3f13b4c7713461617e399f71c26885f298cdc9",
       "en/appendices/terminology.tex": "954f8cbc0d314d5fbf8494bf21cccbf2b455b209f3d8e15d457de80355ddd8e9",
       "en/fonts.tex": "937f3483a2cd86355e8f46b88b8d8cc9c961dcbb169437167c5961580f3059bd",
-      "en/names.tex": "1a86295881746c998a3d4ee00274f7d291b4e7b2d5ebe04f712944cb2ef6aabf",
+      "en/names.tex": "0a712740f325efc8315fc80096b04333ccb9fbb90046374760eae08d1661f0d0",
       "en/sections/analysis/chebyshev.tex": "c1090566f00a30f52241da8191d370bad8e840a22592818e385229a4b2169aee",
       "en/sections/analysis/digamma.tex": "5237be84e777e4f845019b376783e8eac317d08355eb8b32f3eeaddaa8fcb055",
       "en/sections/analysis/dirichlet-zero-mass.tex": "73dc8ba432b67840ce85477715b23719d9ff2d604b197979da56dc623eff104e",
@@ -47,40 +47,40 @@
       "en/sections/analysis/zeta-strip.tex": "691cf6c59903548fd25bd4ef2f7ffaf485e45756501ef14c0ba2a4461961e2e7",
       "en/sections/analysis/zeta-zero-count.tex": "1ca2d1c36f797c4f55f4bf3c6193d49ebbcebe2bff356d5b21de2eccc8e63ef4",
       "en/sections/analysis/zeta-zero-tail.tex": "e006dce9c4d4108c7997b5329ca70ff24a16591f9751c987b8068a6a1693eb1f",
-      "en/sections/bounds-summary.tex": "47196b91ad68d705482d3d2aab08caafb9941cf5d1c457588c5afd388da7844a",
-      "en/sections/conclusion.tex": "f661cfe81af5214e8c487d8a9e1e412d8db56765942eaae3fe8c578cd8d27a99",
-      "en/sections/definitions.tex": "2cd9ec3fe3f1e0d11e4fb04432079ed3ba17222651d5d3e4b1cb1c819a760638",
-      "en/sections/formalization.tex": "067dc2017552ec72e3937e822cf072582e26ec3eae9f2f5289b4d235b434d102",
-      "en/sections/gaussian-target.tex": "d040c543ebefc47fb508a2425bbcb9260c1c092a99b5173534a43983a9fbe626",
+      "en/sections/bounds-summary.tex": "825d2e8fa172a8af1cd58c551af5194aa4df12de3d09c93df6c565f37ec9de37",
+      "en/sections/conclusion.tex": "07202dd8a58aaa703e04be3ecdfdc085da79a91a9c373c6c353b750539a0dc7d",
+      "en/sections/definitions.tex": "85944e533cabadc6695b92cdcc949e1ee81acd9bb9497a608a2f5b712b6e9206",
+      "en/sections/formalization.tex": "2ba314db262a3f70906d1fd96283258dd39cafaf72961b918b6b126b81079ab5",
+      "en/sections/gaussian-target.tex": "2e0bde2170a6901741b94aa00d3aebc18de894e7f2d622107af77bf2203b91bb",
       "en/sections/gaussian/k131.tex": "cd1b8be8552055792d4aa96e7b02ae2ca4f737b95ab1a2a95711f76f3b20e1da",
       "en/sections/gaussian/k137.tex": "df73b43d8ba4bd3ee49124bbf92b0d34db184a68271da498a0e956a7b87632f5",
       "en/sections/gaussian/k141-k156.tex": "05f9a62eca1851a213f31d5a8c327846d0b4cfe1acf833f34cb569ce20378b67",
       "en/sections/gaussian/k186-far.tex": "066050fa73a5fbb120bb7b1dbc96781fc0ebb96df2933d1f5e170da487a8c6d5",
-      "en/sections/gaussian/k186-finite.tex": "a0be53d9c58fc3a1b4d45402232a72de5d230340ea5b340ee7280e5ee9d91a7f",
+      "en/sections/gaussian/k186-finite.tex": "89cab738ebdf0cc95ec1efaf0ec9f8c4ecaf2be53e5501df70af1e21d7f3cace",
       "en/sections/gaussian/k197.tex": "00ee85ae413b08266f9e86ad95984f8daa0f287c7526c14ce6360d5c8fa06d3b",
       "en/sections/gaussian/through-middle.tex": "4984079b46465b3712650ac166df16f17fda96aae45337258305d92d9b088053",
-      "en/sections/global-bounds.tex": "062e11f4d4b739e76f8c4dfc24f875f47540baf0169b37ca9a6d2c5292bec620",
-      "en/sections/grh.tex": "fe429660c0e7f4cef6f7c59478af69972405e8a55b7900734bc869ea4c051982",
-      "en/sections/interval-proofs.tex": "3f32a6180d14913de7fdaf2229719272b5991f8863c232032ae3bb43c2629c40",
+      "en/sections/global-bounds.tex": "1b790ff5a47bb2fe41c887fb28999806f9e762e1bc9d98ed4189ea6eee7bcd60",
+      "en/sections/grh.tex": "a28215e38bfbc67d07bffa049744dfd742b63fe07f3471d4977827284033ed35",
+      "en/sections/interval-proofs.tex": "5affd615f63487cc6b784a1406544abc3092cc81269715c32f121cdd0bef9876",
       "en/sections/introduction.tex": "aa569827764aeabb3dec686cbcb7a99d19483672d991cbb69e9cbfb313e4ce8c",
       "en/sections/local-obstructions.tex": "1bd1d36e6f1f940af1d30472efa20ff440ffc1a3ff6b3a9651ecf46f5e780a1b",
-      "en/sections/local-obstructions/kernels/quarter-570.tex": "4073c48632b5d43dd2ee9fda32bcd3ee73a87cc64cd9481f16a4e3d650e3922c",
+      "en/sections/local-obstructions/kernels/quarter-570.tex": "7b6e38c9f1f86462973a12dbfa12c2a0e4abcecf04bf43bb9faeb2fb2da6ee2b",
       "en/sections/local-obstructions/kernels/quarter-644.tex": "9ff8739852c90e9e13cbc3c09ce73b02e711dd9703a72dbe0d69ce31d94e8f59",
       "en/sections/local-obstructions/kernels/quarter-656-characters.tex": "49187b5a7423a05e64a7515f81f67ca4156271361be8f174fb17e0384edf65da",
-      "en/sections/local-obstructions/kernels/quarter-656-comparison.tex": "d34a426d39e038ebd6551299568e537868a8d19d79e25a664de7db35ff7e6a3f",
+      "en/sections/local-obstructions/kernels/quarter-656-comparison.tex": "2b280ee60c5f7bdbb38efbbe0c27b5aec40da581d7bdfd8364b445656b5c0dfe",
       "en/sections/local-obstructions/kernels/quarter-656-principal.tex": "1cea210d6b7703dd2356eac350c223f6ba3b590d856b1f5bcfda1d2bd7bdf39f",
-      "en/sections/local-obstructions/kernels/quarter-656.tex": "a2f87650ead5bdaafda766af5991bf2c82c95ada315adf76201a336ee86140a5",
+      "en/sections/local-obstructions/kernels/quarter-656.tex": "beff3ebe043ab0cd2ca1b6cbd4490592ab738b0edd643d0b347ec8afda35b844",
       "en/sections/local-obstructions/kernels/refined-six-pole.tex": "56700630ae79efdafc1f9e4e931fd7488b94e16bf32f4c6d9915ea42443eca83",
       "en/sections/local-obstructions/kernels/triangular-prime-window.tex": "d8bb66f6177a851323fe28d314a93654dd7a5726f7168246ef57a10ead7c1889",
       "en/sections/local-obstructions/nonuniform-triples.tex": "0fbf163d23f4dcafd04e78969fc9308b815621601016169457744e1ea00fa0c3",
       "en/sections/local-obstructions/prime-pair-localization.tex": "eda6317f252f3154eba5e9add11d46df9bf87b63d6289727ba830f3359288769",
       "en/sections/local-obstructions/quarter-coverage.tex": "0948b35a102592d7b5748ee9ade629e4399a4a4f6dd0c37b3890e05ca6ea3fe3",
       "en/sections/local-obstructions/uniform-triples.tex": "59895d67b2ad584afd496d6c43b7b499541460de7fc05890218a11e2f5accec2",
-      "en/sections/main-results.tex": "49c660b98fad62abad24178899094a9d25d2b44bfd2d00e64aad893d28ea4bf5",
-      "en/sections/opening-results.tex": "448773bfb824ba64299bfcbecbda2d206405e797c3b362d26222f0083413e8ed",
+      "en/sections/main-results.tex": "dbc607e3f0a4dcd6f14cfcb2364e15c17b2f4bd465e30379ab0903f9ef700bed",
+      "en/sections/opening-results.tex": "01a2f48ad00097c8b657e6d89547e0456845518c29078daa42f3a9ba2099e256",
       "en/sections/prior-work.tex": "3b0d0cff22a18c493b3f790fd7e495d3fc13e4110bdd6c3fc1aa949470c96feb",
       "en/sections/proof-details/interval-estimates.tex": "045b7b55b0502097216a96fdfc13eb4f74d58af17f9ebd4f8d7c813a9b9b1723",
-      "en/sections/proof-roadmap.tex": "61731739393194cda154f1d6b7c9c3b2c85eb1ca7873f302799b540164aa9e6e",
+      "en/sections/proof-roadmap.tex": "f22b8bbcba0384f61392b55443621b07b2d3650ec458497f5e40d300d1c88fa9",
       "figures/gaussian_bounds.pdf": "b68060905059c01b1435768ce608bdff6d0df9f075ad9061b97018219464a692",
       "figures/gaussian_bounds.svg": "6470ff10986a23caa300b613276a21f0e3a997e641b21517fdc70d06b045cab7",
       "figures/low_mr_envelope.pdf": "fefddaed1f98d6f47c1998ec9fa4dc1221291bdc6dcfe7f4c3367f41aac61cef",
@@ -91,27 +91,27 @@
       "figures/plot_gaussian_bounds.py": "a0554d94fded004e68cc52cae45c5772c1e26a0f17c4ecb8fbf3fa4357741e3d",
       "figures/plot_low_mr_envelope.py": "213e7de8d60e54f0fc8a3aabde9517ff24710632dccd159d6a93a74d623f0b99",
       "figures/plot_oeis_mr_bounds.py": "412229df4176855ab14137ef3d4f4106a0177945d2905a91d76635e9bf9b0100",
-      "ja/MR_Paper_JA.tex": "b3da744b2ff2b60555de526c8cc039686244a1b6125f42f7f22b988b570691d0",
+      "ja/MR_Paper_JA.tex": "f00c4bb6bb6e6cdf10167ded2c866aeeb2a1c5b3b13655112ac473e588aecdcf",
       "ja/abstract.tex": "7773b33ed12125e1d394b3f4087bdfe737d6ea6758951b0367400d3599d0baeb",
-      "ja/appendices/additional-coefficients.tex": "9fb1cc66fe5216ab35754fef621a389ba2b060a439c6c6ba43254486f374b540",
-      "ja/appendices/additional-interval-proofs.tex": "5daaffe81175c16d3c1d7f0b558f81a3abd62c917a47be15458ad9d4c9031960",
+      "ja/appendices/additional-coefficients.tex": "ea6b13c0e5517157fac840b3d6f2816db8dac390bced00feb05419b8ad89e95f",
+      "ja/appendices/additional-interval-proofs.tex": "d98021223b6d04dca3e15dac5a377f7743203f81626bbf09ae48e3502593a121",
       "ja/appendices/agp-finite-bases.tex": "709ca09b6fcdb64bd1ca87de2df5b2e5f9abdb25e478d2c3fd8e3f37e7fd9bb5",
       "ja/appendices/chebyshev-reference.tex": "48fb168cb1b1e679e63d4115b41837cbc4ef9c799d2e57855f67fe7b9015d27f",
-      "ja/appendices/correction-certificate.tex": "a18ce8d686a3b19bf90516687e6435086c2b74057dab38ce289eab8f15508d6b",
-      "ja/appendices/finite-base-constructions.tex": "e30bae4d2f0504714b2f6d8186aabc17e8f8c3ee55a956d06ab86211c3281c3e",
+      "ja/appendices/correction-certificate.tex": "c9ebc4a691579aac650cf71bccd7240d57e62a1b671ca0744da892350920e4bd",
+      "ja/appendices/finite-base-constructions.tex": "0bc415ac010a2a3446f4e68de3448ce183ec082ad49a30ba0daa7b9f98639d89",
       "ja/appendices/fourier-dual-certificate.tex": "22700d21601686c744e7645289a53f8f12aa89a6e80b3dc840bef467f1b49ec2",
       "ja/appendices/fourier-dual-steps.tex": "ae3a7502a19cdc7c13964115dd7fd6dc46a17e88a25df3a1c15a93c7223382f4",
-      "ja/appendices/gaussian-lean-target.tex": "fa214ed4f50f5b2b79cd7c39965c8cea3b25264caebeeaabeb220ee9e25e5602",
+      "ja/appendices/gaussian-lean-target.tex": "4012ca4cd75052e4e84a58a05010300627bb357efb1fae818e37af9b0cf8b52d",
       "ja/appendices/lls-proof-audit.tex": "20dd97ce5a62361dad9b9a59df17b6dc0a0c75dbb1a0f10cce268f06ecccebaa",
-      "ja/appendices/local-witness-proof-dependencies.tex": "c5e9f1f36445bbf23b3034e136b754eb425e13e2f4ae9da8e6d2393936e99c8b",
+      "ja/appendices/local-witness-proof-dependencies.tex": "d4b25375be0a88637f1df04267ccd07879f3a33847927a9dbe5262cd7a6db0a8",
       "ja/appendices/primitive-reciprocal-correction.tex": "839a04dd003eb10085a679c634b181a9e144c618c38939e09c84861a90a07183",
       "ja/appendices/quarter-certificates.tex": "93d88f0c4cfb4cba49b8202b66b9ea3d58d732867affbb2e6cf7ac7c0e0228f2",
-      "ja/appendices/rational-comparison.tex": "d6902e2426500a4127e558bbcdad3fa182b2a3c100547f60b34eb1d3e2c96c06",
+      "ja/appendices/rational-comparison.tex": "7126cef8c1fb68cf598d80f28dcc64d80a7b76e59453d98802a6a3e77c10b2c2",
       "ja/appendices/refined-piecewise.tex": "4705604b9195bdf4c9e407656a1ed8d65ddea01a4086508afa2228b09dd56f88",
       "ja/appendices/sequence-checks.tex": "b8cd5ea3672ebfab00abe2adc1b7ae617aa948cc18afce18f39718aecffcabab",
       "ja/appendices/terminology.tex": "38eb61fa55f54a3fec0f51f36232edc4d2543463b7317d68b74cd9f3522d8cb0",
       "ja/fonts.tex": "8a69373e235380cccd8d216d5783cc8aa833886dd2df4f25699c76bbb799c843",
-      "ja/names.tex": "ce063a501f3e97122082fbe306e208112208f789e3a11fbe4d5b86fe3dd0be9a",
+      "ja/names.tex": "3ce22d6fac69f173cd62676c64efc425c079ab0f3d6dd3014aafdd2d6a450c9d",
       "ja/sections/analysis/chebyshev.tex": "e702817e0d1e33a752c87baab42a1735df57f068191b652b37cfe4367d03cfd6",
       "ja/sections/analysis/digamma.tex": "309ea3f53f73b099471c0561b0c5e58e5caf378563ca2e624d5a5e431181c220",
       "ja/sections/analysis/dirichlet-zero-mass.tex": "5ce9d8322e05ca8685656ee31a52099a997ee0affdcc8b924a59626bd1cdb10e",
@@ -122,46 +122,46 @@
       "ja/sections/analysis/zeta-strip.tex": "09a33df1950c862353548d5059e982adc0c525f543a2e176f9be1fa34218846b",
       "ja/sections/analysis/zeta-zero-count.tex": "637ecdd097607e309915df6f3a6f45da94e665f5fb35227d035c44796d7dbb2d",
       "ja/sections/analysis/zeta-zero-tail.tex": "76f75c62b79f48438bcbc536ba1cc63c2f02e7fd47b507cdd8fd815f3cfac319",
-      "ja/sections/bounds-summary.tex": "7192175c5e6a594d1d6d7f3409097fc997c04e2d7bc8fc702b141ec9ed941c27",
-      "ja/sections/conclusion.tex": "a906fc3619284b3069b74ad7cc39b04aea7e99f3bde2abfcb5db92667c3af68d",
-      "ja/sections/definitions.tex": "9c495c92d41f3940c8d4346d5bdea6cf29dff7967b6e371c17033652eedc7c10",
-      "ja/sections/formalization.tex": "37350e5cfc53ff4fe8c3dbecc75e62720034c7c721b264f42ae03dd47eb5239e",
-      "ja/sections/gaussian-target.tex": "56ea9a4c1d5dc2a9c57dabc936e88db7124a98733352179739616d0b0706a741",
+      "ja/sections/bounds-summary.tex": "efcd89adbc661402683afad7c9c23e540a7596e3d9d4efdf21a8627810456e5f",
+      "ja/sections/conclusion.tex": "81771160c433a62617724ff71121464ec327fd7b3756ca9263ec661352780790",
+      "ja/sections/definitions.tex": "998da3b017b32bd62d03a98e0ab3fbc27ee3e3ed393c4e5169efc7e82599c111",
+      "ja/sections/formalization.tex": "15f3f7e675e7065ed6ab6c45442d7c65f16a82a585a35dff0d9633b10aabe340",
+      "ja/sections/gaussian-target.tex": "ad8c42beffb2b9f2875ea302b431d9068041306c046e3f2e7b7ca5977fc81225",
       "ja/sections/gaussian/k131.tex": "60bc2923a1e9892129b1b41b43721d5f56aa1c71c0c4514c7a2195a936ecdf56",
       "ja/sections/gaussian/k137.tex": "8db655201cbf6107edc1aab964f4a329b861967c97f9764cabd4922f11802d0e",
       "ja/sections/gaussian/k141-k156.tex": "d1f423d5cf6ec8ef555bb427174972bc00907fd85e9fb7d80916809e20cf0bbd",
       "ja/sections/gaussian/k186-far.tex": "9bcb3a33a6d8c71adcbdee60054db27467ddd6336bc591dc99b85d8f686a9dd3",
-      "ja/sections/gaussian/k186-finite.tex": "8381b48080f149639ba8b7d678bd9a4f758023b8fe6c91ee140bd24f8542d348",
+      "ja/sections/gaussian/k186-finite.tex": "b685ddc2451955af9786d2fe54f0c31f4e0f9c858cabffc0ebd01d657d433120",
       "ja/sections/gaussian/k197.tex": "3b9c894265340fe05bd93db210586d27d0047df703adec514f0fc71232ed8ea5",
       "ja/sections/gaussian/through-middle.tex": "9ac97221016bd3748145519322d48f4b854666699b936903a8d28388ded58685",
-      "ja/sections/global-bounds.tex": "4d1f482530e064b3118103d45eb1f22d5d6d374c180e42512b820a7c961a3a12",
-      "ja/sections/grh.tex": "7fc45cdb42947e204a38d562204f070ea163eab691fb9b9b307eab813ffda63d",
-      "ja/sections/interval-proofs.tex": "ae8a74cc9fe9f494e159a1d575e8b3ccf5ad181f5670c9ecba95ce927fac310c",
+      "ja/sections/global-bounds.tex": "358730f7aefd056897b87fa9b16cc089b03fe4f69ba8c55760733ce37911457e",
+      "ja/sections/grh.tex": "8cf65c9c4483db1495ef54cc5525a72decb210a114a98a546f0175e2bea3b9c4",
+      "ja/sections/interval-proofs.tex": "8c745c366c0e2409f0e254daf34c524d029d0793f63f0f8c1959d48705938702",
       "ja/sections/introduction.tex": "3596ab4f932071bf0d60cbadc8af4aa590314770f4f6f8000f868a2ca40a02e4",
       "ja/sections/local-obstructions.tex": "e3cac053b10edbfac81546c7dc0257fe1cce23c00201d794f4601ac6330d9038",
-      "ja/sections/local-obstructions/kernels/quarter-570.tex": "a855786b9d9ba2650ce8d3d35ff67fbfc25531294aff052c505d1c4a2e442e4c",
+      "ja/sections/local-obstructions/kernels/quarter-570.tex": "9c31c8e62076c4bc80db550d0f443fbaa4c49e48f35edf28f6437dcded518370",
       "ja/sections/local-obstructions/kernels/quarter-644.tex": "520eb55f8603d83839bf2be438f0e91eb08a05cdc1aa85d68acbd12d5ecf06b8",
       "ja/sections/local-obstructions/kernels/quarter-656-characters.tex": "f3b998adb95358d5a7eb81e3b31b4f7e51bd1e981a3f3162268b43ae953bd5a0",
-      "ja/sections/local-obstructions/kernels/quarter-656-comparison.tex": "c1e02d92b261172be4b0edf9e6f9bf2cef7f36b5409249b40ce3223e3bd97cde",
+      "ja/sections/local-obstructions/kernels/quarter-656-comparison.tex": "f1920466ba5fb8fce3db50bd3692f8a7107c88fa87c96c8d7a3efd4cdc7fc5b9",
       "ja/sections/local-obstructions/kernels/quarter-656-principal.tex": "9bf218fcae8ab2fc4a6b37e18d335cc953d63e065cd2d57f3df03dfa32b261d7",
-      "ja/sections/local-obstructions/kernels/quarter-656.tex": "26de1959c3832df65d9a44b6f7ffa6fdd2775a3062b033530e3ad214bee17d82",
+      "ja/sections/local-obstructions/kernels/quarter-656.tex": "8c5b30528ea0d82b549607c26bb99a0e12c65c903122287ae83e753aaa0b4af2",
       "ja/sections/local-obstructions/kernels/refined-six-pole.tex": "bc86728bbe4bd80772fa02ea637da29bed3f7322ea547c9fba746e38f2fa22ee",
       "ja/sections/local-obstructions/kernels/triangular-prime-window.tex": "f6ad7df5b68a5918507be89a2d051123a9b40ddfed13579ff76ea0819de13b62",
       "ja/sections/local-obstructions/nonuniform-triples.tex": "0a5e2a58998bee42440506e39c96d173f04739b63ec9a1db9f1da2542891e355",
       "ja/sections/local-obstructions/prime-pair-localization.tex": "7331ae37beada8178688343aec014476831b38ff03d12dfb59f417385f69d797",
       "ja/sections/local-obstructions/quarter-coverage.tex": "d09d1666cac668f0031e170faa090df990c6e6a9a2c4209afe9be7aac38cc574",
       "ja/sections/local-obstructions/uniform-triples.tex": "9af0a5ff5cfe9faf9088543c966d575f3a972998a93917190128d445dc23e84c",
-      "ja/sections/main-results.tex": "32cc3254aeec736714316bae0ceedd0311a1a57de158f8aee935a56538bd02c4",
-      "ja/sections/opening-results.tex": "4603821bb8bbe7eec684a1cdeb8f58d382a4c39d1f26a4be553127d0350f1aba",
+      "ja/sections/main-results.tex": "37d46c2e91d0cca6d7792363d04e096edac4b68bde9d138ca6cd8968249434ae",
+      "ja/sections/opening-results.tex": "c673dfdd47e4884c585f865e4c8b7d5124bd528f69ab9ef8a86eb0b08054ede9",
       "ja/sections/prior-work.tex": "ba05bbbc9361db11dee7549683965eaa3ee6183817e0e853c4282cd8581474f1",
       "ja/sections/proof-details/interval-estimates.tex": "179c14b10579a2d39f5e24a01e657fdcf281501d4959d69ea78ae5e30adf3b53",
-      "ja/sections/proof-roadmap.tex": "c6e16e23315772fcff1eadeda1fa1dc87ad600f5b6d2eb46b027ee00f5a8c633",
+      "ja/sections/proof-roadmap.tex": "4dc61ddd4cbf67b0f669fcefc6e36efcef3a01bdb43584e8e743b95a39755133",
       "maintain.py": "904f807b2a3dc480631f169dfbd4b141f37b2b8e751344234e482eb06b3bb576",
       "shared/Legacy141_Dual_Certificate.py": "e1312339bfb7ccf1a168dc8c9a0c7791f7e9c84de364a68d3c8860f000b5a159",
-      "shared/bounds.json": "890d81e5318f41a627773faa0749e948a58d7b138a5113c248166404b38ca051",
+      "shared/bounds.json": "ee49cdfbd1368404c8eb26dfb09be22fea911e0a57097c1daa9ff99165b23ef2",
       "shared/contents.tex": "0b577a0d610d51f5a15bd8b2ea7d30d266a7e7ce6ac1a8a317d8bf951d5d5d37",
       "shared/fourier-dual-steps.tex": "f094a24ecd5afc384233b5ad9fd14b147079777791b204f0b6be06460599feb0",
-      "shared/generated-results.tex": "3ab9ed1ced8d3a549aff3f968777daa1a32155016cfdbd22647489481a539cdf",
+      "shared/generated-results.tex": "6f21b4acdb15dc96e98820b1dc0ceeeb5567d750da7d1ee0210809cefcc304dd",
       "shared/generated/DirichletLZerosOnLine.lean.txt": "20bfe7eddcbda6a1507b9094604d58514eebf5ba658ca2a90e898b7082225406",
       "shared/generated/DirichletLZerosOnLine.riemann.lean.txt": "d8f13915d6df212829ef69710008f052d7e6c7480556a0c255c1558aa5404c8d",
       "shared/generated/IsStrongMillerRabinProbablePrime.lean.txt": "73eeafa6bead3bbcec8c3138112cf75f37f4e1d35133854cef6e7dc3a3b2b57d",
@@ -174,7 +174,7 @@
       "shared/rational-comparison-code.tex": "1632d01f020eef5f491a47f783a82cd46746c41c9c0fc6e9e903554c858aa32d",
       "shared/references.tex": "ecc2c0da76856c1039de82360115ad0ee59f97add5cff17649143c7c7067e522",
       "shared/sequence-checks-code.tex": "3c75b765a2794ba32329cb32afe605cf52e56f338ebd551b7aa193c3ea8948b7",
-      "translation-status.json": "36f2b2fc7513c4c881ec47615cecae0c683366ee7829230a6b86656884c712db",
+      "translation-status.json": "adbcf0d33000190cb6753de2181167f622156d1ebbd6c0838d9afdf1d9aa2bd6",
       "verify-lean.ps1": "6173ece00af95b792c5359d337dc63fb42182d0e7be168953c61a93be27e3d57"
     },
     "text_sha256_lf_overrides": {
@@ -185,7 +185,7 @@
       "en/appendices/correction-certificate.tex": "3dc677368d2236ef2b7b65c0e618abe06ab261b329ce77ae82d9905a3594bd52",
       "en/appendices/finite-base-constructions.tex": "054ad88891030bf934033387a4f7a65c219be782f0891f19ecbe22a45ea8e99c",
       "en/appendices/fourier-dual-certificate.tex": "e747b9ba84d2edf9eee09886c78fb822d34fec494a54bbc3accadae1bfbdc886",
-      "en/appendices/gaussian-lean-target.tex": "38c94230d678e3f1a9507968becc47a7e67aceba12cf87532dd9522145891bf0",
+      "en/appendices/gaussian-lean-target.tex": "6f59c8f152c88bf24f92b8091e780c7229d3051b57b6b8a3d53fa33a61e8053d",
       "en/appendices/lls-proof-audit.tex": "83af985dd71cd090cd00af5aa0bd5e6c04a32eee14f71a7f546d2ac2c17fb841",
       "en/appendices/primitive-reciprocal-correction.tex": "231eff8f513d0c96123823d130350a1a02ed33f3114887e47ee6d0b5069db865",
       "en/appendices/quarter-certificates.tex": "e88e9a535d981576a100d8c34963cc842a7208fff88fc889a20117d719932a61",
@@ -205,7 +205,7 @@
       "en/sections/analysis/zeta-zero-tail.tex": "cdf97259102db00dce1f534d913b9ac020a8497dd1064545b54b73e672aeb025",
       "en/sections/bounds-summary.tex": "d67918b8b47891c04fdae3112eac2f1677c10eba93d613e5111a00029a6d1ed9",
       "en/sections/conclusion.tex": "f551b15437c2a98309d7b881482304a9a46cfe396799974dbbeff8a6e00a2523",
-      "en/sections/formalization.tex": "380a5f825c055bad92cf7d39e70399728e89b2bc71c68b0fb33045819b40abe5",
+      "en/sections/formalization.tex": "ed40e452bb656b5b2887687abc3665332349e63ec36fdc5fd5e2187017e585b6",
       "en/sections/gaussian/k137.tex": "06efa533663079b922a9bc229326ef0350947c783230d532525f2cde6178ad40",
       "en/sections/gaussian/k186-far.tex": "a0610595486d67289c2530407e1d3c9bcac46d5831191f8f0e835fdfbb16c2f1",
       "en/sections/gaussian/k197.tex": "b7697ee9215fc945b70b9078787cda9d3dd9d0dc5a756407aa9377472f38c291",
@@ -227,12 +227,12 @@
       "figures/plot_gaussian_bounds.py": "ca7345e3fb6fa1e0b5d57e4eca0e8a86e48998cadf59ba7ee549790ee38ac521",
       "figures/plot_low_mr_envelope.py": "3010cd2c7290c9f6a23f08200a92217b3a5ad8aee49369b64ec08147564934da",
       "figures/plot_oeis_mr_bounds.py": "b7f2af52b094de41ba37207fdb8cb3aceec8e6e535c152b199b40413bfee84e6",
-      "ja/MR_Paper_JA.tex": "d3113deac171e4fa3e7b1b2fa41f604eee9e735e62e947c7f167af7aae9d404e",
+      "ja/MR_Paper_JA.tex": "5828e4162ae35e048e44dbf44c908f038645ce6efa6a8e290870be3a3c409592",
       "ja/abstract.tex": "c78158c8b9f21c54efe7230f68d59864eb7020ba7d45b67946a8093ff76d29db",
       "ja/appendices/chebyshev-reference.tex": "0e92f86c675313fc7e7a30e1b8f04d2c3f945dfaa40aa154942de5e1d18a0478",
       "ja/appendices/correction-certificate.tex": "3fefd557889f626d5927b3fe1ddf868faebab92ba8f468bce9355f4142168135",
       "ja/appendices/finite-base-constructions.tex": "fec462e90c37e78ca3eea2e462ca22f470bc58b93d83797fa4e8cef8d4015eb9",
-      "ja/appendices/gaussian-lean-target.tex": "a6fa069c73656f74e7abdcf0062beba9bec8d37cd2d5d78cb0e4418d2d8f1ab8",
+      "ja/appendices/gaussian-lean-target.tex": "06edc408a9bf76d94072b79309f6484e5906a1c25cf1c31dca9ea582492c1ffb",
       "ja/sections/analysis/chebyshev.tex": "af13ec1face458933269f13e8d0c2a835e440d6876243d47428198a2b0fd352e",
       "ja/sections/analysis/digamma.tex": "9489d97802cb8c48c074cb6faa543c77a491bf7775523a49c9f96a342b659134",
       "ja/sections/analysis/log-power-tail.tex": "b63b64bc85aa1ddbd9d8944e693d9fc0c98ccc969bdf2b04ca985d939f4bc17d",
@@ -243,7 +243,7 @@
       "ja/sections/analysis/zeta-zero-count.tex": "8f81d309a93ebb06d2420ff943ac6eae4dd67abfc70ecacd02f199035c535ed8",
       "ja/sections/analysis/zeta-zero-tail.tex": "1cbcf4b88ddf769c72328c1ec3c565c676c9114ad921e4e2a8a2b59381bb9ef0",
       "ja/sections/conclusion.tex": "689c9c7e30e13023b2f446af86c3d0f18409164eb7a333e9d280fcdd5e22f181",
-      "ja/sections/formalization.tex": "318bac0944b434e0dd1158a40d660ac2661de6254dd7ac5ccd965821fb7d9c1a",
+      "ja/sections/formalization.tex": "22e6be6a3b7b13eb0fb81a47413ae3f4dd1567ce9c3809a7dae2ef1a816929f1",
       "ja/sections/gaussian/k137.tex": "a84c796784eea0c37af124b24845dc764f691a3e58bb22af56ef3023eaa8d63b",
       "ja/sections/gaussian/k186-far.tex": "8abbc3dfc9e8347d040e4509962c162f1bfd2080c7880a3c014b807f121e2955",
       "ja/sections/gaussian/k197.tex": "b323856fd9eed649026471f5011186c5be14eb6106f678af15ac79a8d54a6178",
@@ -255,8 +255,9 @@
       "ja/sections/local-obstructions/uniform-triples.tex": "335cbab23b22a7604f3f651f7041a64ae40781cd7a8fd471d1d47abd22b6c489",
       "ja/sections/prior-work.tex": "9e924ab53ef517bace52247ab28f1109638e7fa0c815641c647d3493b2c1eaba",
       "maintain.py": "c5e254e2a617291cf97cd93801757aaf7d00e2565b30554ee6c4ed63020016d6",
-      "translation-status.json": "b90d1e927bf4a4cb2bd728a83d1dbcd65a35cbfee64461a37976f79cff748a08"
-    }
+      "translation-status.json": "20de3f0e7bc14de84135bcfdea8103bdec8572cfaacaef934edff7019b6afe1e"
+    },
+    "reference_revision": "2aba7f59c4813122bcf5a2ba3d82cd3584e8d4a9"
   },
   "comparator_incremental_build": {
     "started_utc": "2026-12-10T19:24:20.0867083+00:00",
@@ -308,6 +309,21 @@
     "axiom_log": "'PseudoPrime.PrimeTestBounds.MillerRabin.refined_global_witness_27006127589021' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTestBounds.MillerRabin.refined_prime_criterion_27006127589021' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTestBounds.MillerRabin.refined_strict_witness_027_of_psi' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTestBounds.MillerRabin.refined_prime_027_of_psi' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTestBounds.MillerRabin.exists_prefix_lt_quarter' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTestBounds.MillerRabin.exists_mr_prefix_lt_gaussian' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTestBounds.MillerRabin.refined_dual_certified_bound' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTest.MillerRabin.AGP.larsen_mr_bounds_of_GRH' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]"
   },
   "finite027_replay_checkpoint": {
+    "adoption_review": {
+      "status": "excluded_from_public_proof_route",
+      "policy": "BUILD-02",
+      "prefix_build_seconds_sum": 3428.3,
+      "tail_block_build_seconds_sum": 106318.3,
+      "tail_join_build_seconds_sum": 312.6,
+      "measured_block_and_join_seconds_sum": 110059.2,
+      "scope": "Historical individual Lean build times, summed across blocks and joins. The sum excludes source generation, the starting certificate and final composition. No clean end-to-end elapsed time was measured.",
+      "worktree_extraction_probe": {
+        "sources_checked": 37,
+        "extraction_and_hash_check_seconds": 2.023,
+        "grid_counter_compilation_and_counting_seconds": 6.459,
+        "remaining_generation": "stopped during source generation, before any Lean build"
+      }
+    },
     "scope": "The prefix was checked from regenerated sources. The final composition used previously checked anchor and tail artifacts.",
     "regenerated_prefix_blocks": 33,
     "regenerated_prefix_joins": 3,
@@ -319,7 +335,6 @@
       "propext"
     ],
     "final_composition_log": "'PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_027_L300000_replay' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTestBounds.MillerRabin.strict_witness_027_L300000_replay' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 7.3 s; peak private memory of any single process 5.67 GiB\nLean process tree peak private memory: 6.73 GiB (limit 9 GiB)",
-    "open": "A complete replay with newly checked anchor and tail artifacts is still in progress.",
     "worktree_source_root": "PseudoPrimeWork/20261129_MR",
     "available_source_files": {
       "AnchorFurtherExtended.lean": "cbfeca52c6c7d46350a8d6e56dad1a02d9d69a0c43aa40a26ca48e500f07a444",
@@ -333,7 +348,7 @@
       "MertensBalancedRow.lean": "78c6ef0b75ac185e6233f64e976f81dbddbc8ede4de11d4a460a4abe4748e9e9",
       "MertensFastMuRows.lean": "90a82f9466e630526f1958bdababc083f512b40d04f62429d863b780c51c9949",
       "MertensFastRowEval.lean": "bf95c24ace57b9ff7610051a3348789b25eb86e61fccaaffb57a77921d76857f",
-      "generate_mertens_anchor_arithmetic.py": "5fd7af235471616c946bcaf804a1d638353cb210795bbf5afac533c7611466df",
+      "generate_mertens_anchor_arithmetic.py": "a628b0ff27a7f8062b0ed526786f65d0b0092dd1867b59118fa68d884d4095d3",
       "generate_mertens_anchor_band.py": "c33219a104c84beb4137dad34f2a4713f75b00280524bc0d22a0e62b7905e961",
       "generate_mertens_extension_certificate.py": "6fe6308a8d7b1beb72ca69961ea6a05f5358d35a098e509a479ec75e86b72e9d",
       "generate_mertens_extension_shards.py": "a1cb9cd83dc2f710dd3896df446a79ddeed681bc12c7ff84714fcfc3dacd999d",
@@ -344,7 +359,7 @@
       "generate_mertens_wide_rows.py": "fb1317120c1539f9d5d3693204669012925584c7dc03eede88d17828a0e400aa",
       "generate_psi_prime_counts.py": "0779b2ef0716aab3869cd08b92f2f8a92aa40650b1261b429db1aa1b577a761a",
       "generate_psi_prime_modulus.py": "73e875bb672d7bc2b18f8d7ca6498ea264928b9a0e103de6f3b87305d157aba8",
-      "prepare_mertens_anchor_replay.py": "0218726fe116346185405d3523dace19765b79a2fef04bdc51f1ec395dc5ac0a",
+      "prepare_mertens_anchor_replay.py": "84d08c387f8341f7be4139367fd35e4e43684333c9ca484b1b2b09124829ebd8",
       "psi027_anchor/AnchorExtendedAssembly.lean": "30bd3d477b3e6f47e52ef1809948528b314aaa586ceaedc7693bcddd6b75b9a0",
       "psi027_anchor/Finite027AnchorReplay.lean": "884e83162d3c9c219a07805e2802754a67c33ca81a992d4807fc53ee77ba9bc6",
       "psi027_anchor/MertensBalancedPackedPilot.lean": "e0895c5e69126de1f1d0f041b3340651324a8d3d854db8395d720ff762161ad0",
@@ -354,7 +369,7 @@
       "psi027_anchor/MertensCheckedTail7000.lean": "6551de12e79e4399de6b2b327e9140924fddcdc53f1a8d366c3163a488c479b7",
       "psi027_anchor/MertensReducedRowPilot.lean": "e90298b8ab1cc374cf12b2a8fc075a28801936543d03ff133eb3c22ab9fcffe5",
       "psi_mobius_anchor.cpp": "b43defdd467272f792fe465027027a6b9ef10ec09ad8d06a9c60119c845a4611",
-      "verify_psi027_replay.py": "f074a156a16fec14aeb90c90ea16d536b5e736548778f258833e2c902718cca1"
+      "verify_psi027_replay.py": "03382c9dc33f24816b0703ee24cc9d873fecfc1e0ccec52e7ed142aaa8ae45c5"
     },
     "available_source_sha256_algorithm": "SHA-256 of source bytes with LF line endings",
     "prefix_measurements": {
@@ -381,19 +396,6 @@
       }
     },
     "generated_source_group_algorithm": "SHA-256 of sorted concatenated entries: ASCII filename, NUL, 32-byte SHA-256 of source with LF line endings",
-    "source_archive": {
-      "filename": "psi027-replay-inputs.zip",
-      "sha256": "1f1425a0978da845f61cff82debfb9b03628fb4fe420510df876c765bd5e4fe4",
-      "entries": 38,
-      "scope": "Lean inputs and generators; includes pinned historical generator versions and the Windows compiler wrapper."
-    },
-    "source_archive_regeneration": {
-      "mertens_csv_lf_sha256": "e1c958aaba71491dabb0c14a3dd6b13aade2cf7a1cd423b9d0c1102ffcbec857",
-      "anchor_modules": 99,
-      "earlier_anchor_aggregate_sha256": "1d101ae3df6b5a1cdb42268967ab7238d7ccc49e90afdb51ee4b248700161ff5",
-      "anchor_source_difference_from_earlier_snapshot": "The current Finite027AnchorReplay.lean has one fewer blank line at EOF.",
-      "support_modules": 18
-    },
     "independent_tail_sample": {
       "scope": "A regenerated leaf from the end of the interval. The separate probe imports its newly built artifact from the main replay directory.",
       "module": "Psi027GridBlock24297897984To24300000000",
@@ -435,6 +437,194 @@
           "receipt_sha256": "77f11a4a96e575c1db77775826665e156aeed257e0dbfad67510721f55c5b8e0"
         }
       ]
+    },
+    "worktree_source_revision": "4c5c76808e7797be7b72bfb39278c8a1b5c03313",
+    "fresh_tail_join_example": {
+      "module": "Psi027GridJoin24247369728To24300000000",
+      "leaf_count": 5,
+      "receipt": {
+        "inputs": {
+          "source": "fe601db44bc8cc073584f7f71a149f72a3e614389baf075cb7de05ee8a5de0fa",
+          "support": "712c13a21b8cb1fb5fe56f1538266396d52cfe873a8e347bf89c3a8b9a3bc5e4",
+          "toolchain": {
+            "lean_toolchain": "dd887f346b2068798cec33dc94cd7c82c7c461a4e01f57dcc353f35f8a565c24",
+            "lake_manifest": "09135c9f4856b587922d95bd6411a6cba2b5ed418b0b7fccf0232fb8b94992cb",
+            "project_commit": "e74c091c7568826b6fc85779912392843098d99a",
+            "workspace_diff": "9cdcb2ce5c7361a24213d71772fb894e3b9d07419f50e7d99e31afc81e50ef4b"
+          },
+          "dependencies": {
+            "Psi027GridBlock24247369728To24259952640": "eaf698200f8489054b3ac2170925fa51b59d90d7dfa0a8a0fdd4ce4c66628c58",
+            "Psi027GridBlock24259952640To24272732160": "87957681bcb2d8b65a4e3947c96a44fb16bde58a7e1da0b80bea4582924db405",
+            "Psi027GridBlock24272732160To24285315072": "4e36c29ae98021ab8f3f0b687729d2a9ff03bd73255220b6fe3b61c25cc66079",
+            "Psi027GridBlock24285315072To24297897984": "4c5af4598bc3e2a1fa3819133baca118d61f11d15d9c845b65fa8b84c8be653a",
+            "Psi027GridBlock24297897984To24300000000": "28f3cbd50e6fcf0e8d165dabc4c1a123ef48c181a16fa7f3533ee3b992f6ecb1"
+          }
+        },
+        "artifacts": {
+          "Psi027GridJoin24247369728To24300000000.olean": "5993fc96e63ef83d15e10f16c36573bd6c93fc0b5663f15fb003ee06b3de5e82",
+          "Psi027GridJoin24247369728To24300000000.olean.private": "9c3701d23fb810dde061d84e809c83a1b413664217f59fee8084000d38482b3d",
+          "Psi027GridJoin24247369728To24300000000.olean.server": "561f2a072c35706c36fa2552cd27198741511ee7a58661bd3bf561387104322f"
+        },
+        "seconds": 8.9,
+        "timing_scope": "Lake elapsed, from measured join log"
+      },
+      "log": "'PseudoPrime.PrimeTestBounds.MillerRabin.psi027_join_24247369728_24300000000' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 8.9 s; peak private memory of any single process 3.51 GiB\nLean process tree peak private memory: 4.57 GiB (limit 9 GiB)"
+    },
+    "source_preparation_regeneration": {
+      "mertens_csv_lf_sha256": "e1c958aaba71491dabb0c14a3dd6b13aade2cf7a1cd423b9d0c1102ffcbec857",
+      "anchor_modules": 99,
+      "earlier_anchor_aggregate_sha256": "1d101ae3df6b5a1cdb42268967ab7238d7ccc49e90afdb51ee4b248700161ff5",
+      "anchor_source_difference_from_earlier_snapshot": "The current Finite027AnchorReplay.lean has one fewer blank line at EOF.",
+      "support_modules": 18
+    },
+    "additional_fresh_tail_joins": [
+      {
+        "module": "Psi027GridJoin16562487296To16752672768",
+        "dependencies": 16,
+        "receipt_sha256": "2b9a3a522a8bb49cbab92f8319c52a6fb449f8a841514637d79346778e777752",
+        "log": "'PseudoPrime.PrimeTestBounds.MillerRabin.psi027_join_16562487296_16752672768' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 9.0 s; peak private memory of any single process 3.64 GiB\nLean process tree peak private memory: 4.70 GiB (limit 9 GiB)"
+      },
+      {
+        "module": "Psi027GridJoin16752672768To16953802752",
+        "dependencies": 16,
+        "receipt_sha256": "c091451be1db517bf7dad5aedc5f583330d403c8077e17e8fbcaccc0543dc11f",
+        "log": "'PseudoPrime.PrimeTestBounds.MillerRabin.psi027_join_16752672768_16953802752' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 9.4 s; peak private memory of any single process 3.65 GiB\nLean process tree peak private memory: 4.71 GiB (limit 9 GiB)"
+      },
+      {
+        "module": "Psi027GridJoin16953802752To17155129344",
+        "dependencies": 16,
+        "receipt_sha256": "21e5180d369dbfecda43285d2eca86dc43484754de605d6ee8de948a617ec8cc",
+        "log": "'PseudoPrime.PrimeTestBounds.MillerRabin.psi027_join_16953802752_17155129344' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 8.4 s; peak private memory of any single process 3.65 GiB\nLean process tree peak private memory: 4.72 GiB (limit 9 GiB)"
+      },
+      {
+        "module": "Psi027GridJoin17155129344To17356455936",
+        "dependencies": 16,
+        "receipt_sha256": "d52058e18aaaaa5e26c2b3dbd1753896a3277b6e9aa828c464e3b13963dab9e9",
+        "log": "'PseudoPrime.PrimeTestBounds.MillerRabin.psi027_join_17155129344_17356455936' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 14.7 s; peak private memory of any single process 3.65 GiB\nLean process tree peak private memory: 4.72 GiB (limit 9 GiB)"
+      },
+      {
+        "module": "Psi027GridJoin17356455936To17525473280",
+        "dependencies": 16,
+        "receipt_sha256": "b1e7a31c0e67627e72e7cbd8d8b42f28acd10a64e9e3c4462fcb6425d09fee24",
+        "log": "'PseudoPrime.PrimeTestBounds.MillerRabin.psi027_join_17356455936_17525473280' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 11.1 s; peak private memory of any single process 3.64 GiB\nLean process tree peak private memory: 4.70 GiB (limit 9 GiB)"
+      },
+      {
+        "module": "Psi027GridJoin24045584384To24247369728",
+        "dependencies": 16,
+        "receipt_sha256": "1952b61753b8fecdf78ff33fa27e4624ce5e2e77b8843a3b659435a80183597a",
+        "log": "'PseudoPrime.PrimeTestBounds.MillerRabin.psi027_join_24045584384_24247369728' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 13.6 s; peak private memory of any single process 3.63 GiB\nLean process tree peak private memory: 4.70 GiB (limit 9 GiB)"
+      }
+    ],
+    "grid_counter_revision": "164a0e1ad8b050d7aeeda46773131761052b62cd",
+    "grid_generators_revision": "dca340aca44c23460f35776e6735f3e2415126de",
+    "grid_source_files": {
+      "Psi027CountGridAudit.cpp": "52a473c27f9b7c5bfb931363347da7e316108b2238633a342df88c87fe20eb61",
+      "build_psi_grid_blocks.py": "2d5fd685ef19e163add0ec918df9cffe5b279b20701e7c9f8d15075e67efaa62",
+      "generate_mertens_prefix_certificate.py": "6d7734bfe46e7bdd113fa8054fb89b9cec5f4cd6ac413bcaeecad872af7a024b",
+      "generate_psi_prime_counts.py": "73b90961ce0bea4cd4d07e9a27d3ea34234a8d60121f1566a1a82c3f38d5b138"
+    },
+    "grid_csv_sha256": "97c8c978a2d7f281f4f9fc6ac6a2b8f8f4f0d3f85ece32927d5b523544e3c138",
+    "bundled_source_regeneration": {
+      "source_files": 37,
+      "source_bytes_with_lf_line_endings": 195951,
+      "generated_lean_sources": 946,
+      "scope": "Regenerated the sources from the paper checkout in a directory without PseudoPrimeWork. The grid CSV and generated Lean sources matched their recorded SHA-256 values, and the plan ended at Finite027CriterionReplay."
+    },
+    "bundled_source_resume_check": {
+      "scope": "The first actual Lean module in the regenerated 946-module dependency order on Windows. The test harness stopped after the first recorded outcome of each run.",
+      "module": "Finite027GridSpan",
+      "statuses": [
+        "checked",
+        "reused",
+        "checked",
+        "reused"
+      ],
+      "changed_input": "Appended text to the stored log before the third run."
+    },
+    "regenerated_tail": {
+      "scope": "Lean checked the regenerated blocks and joins from 16562487296 through 24300000000.",
+      "checked_blocks": 741,
+      "checked_joins": 51,
+      "block_measurements": {
+        "measured": 741,
+        "sum_seconds": 106318.3,
+        "peak_private_gib": 5.07
+      },
+      "available_join_measurements": {
+        "measured": 10,
+        "sum_seconds": 93.9,
+        "peak_private_gib": 3.65
+      },
+      "final_join_log": "'PseudoPrime.PrimeTestBounds.MillerRabin.psi027_join_16562487296_24300000000' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 6.0 s; peak private memory of any single process 3.46 GiB\nLean process tree peak private memory: 4.53 GiB (limit 9 GiB)",
+      "final_join_receipt": {
+        "input_joins": {
+          "Psi027GridJoin16562487296To19025985536.lean": "1c6c270302bf4fb016c581fdfb7761de00615b23cc71aa7ca37e8eea8ba92b34",
+          "Psi027GridJoin16562487296To19025985536.olean": "c72945450d1487526e6a5ed6a7a4d02bbd04163f470b4721c242bc32800fa3e0",
+          "Psi027GridJoin16562487296To19025985536.olean.private": "b760cdab18bb149c3b5b0177cf7d040c1d2614ed2967fa34b158f76a1a95c569",
+          "Psi027GridJoin16562487296To19025985536.olean.server": "d004c803710dc998289828ac97a8e44742c6a936060c0d98f86f648e464175bc",
+          "Psi027GridJoin16562487296To19025985536.log": "50d7a209625e8b49d834aef887ee3ab99b2680d8971d20da41356483040b3b0e",
+          "Psi027GridJoin19025985536To21466808320.lean": "1a2f4d29a783923300661e5bfa969973441400c778b4ea488660b64b372f59d5",
+          "Psi027GridJoin19025985536To21466808320.olean": "97b794a32b931f55df921fd715440d3ab361a3de52036796627cdaa4bc5d0227",
+          "Psi027GridJoin19025985536To21466808320.olean.private": "78bb4605fac26ceb5fc8fee61a8c88034877adbcc729b8bfc0fd9e205653a6d5",
+          "Psi027GridJoin19025985536To21466808320.olean.server": "6467df25d6c250e2a3393e6a5a5d18cd2857933308cd3c28a04ee46a9e5d8860",
+          "Psi027GridJoin19025985536To21466808320.log": "69c0ea76a7c6fdc12af6ac2b3af5eb8d98eac9440c34c3b4b8021d13fee27cfb",
+          "Psi027GridJoin21466808320To24300000000.lean": "c408d586bff89bd871bb85204ec01f02520ea35d1ba361582931a8edb41f85c1",
+          "Psi027GridJoin21466808320To24300000000.olean": "e6660d1fec75263940d2ceb3835821e2dd9201554820cd92fd221cc064aa3d14",
+          "Psi027GridJoin21466808320To24300000000.olean.private": "dfc9f7daa66687e5a6426816ad647e699701636a6c565105a5c4cc86c5c4794e",
+          "Psi027GridJoin21466808320To24300000000.olean.server": "efa1ca7d08d60d98ef47cca956bdc6fe02ea3d971f6baaab4678db297a09b03c",
+          "Psi027GridJoin21466808320To24300000000.log": "3c67576184ff5847f90b426e0e22798f90c494ec61459ffd47e6418e42add3fc"
+        },
+        "outputs": {
+          "Psi027GridJoin16562487296To24300000000.lean": "9508a59f9253fa16c3b8db4838bb289e7803b9a43107e7523933500959d31405",
+          "Psi027GridJoin16562487296To24300000000.olean": "955546d8c6b08eb7f4c036668fa17900fc43d2bbd05811039972cb339ef49694",
+          "Psi027GridJoin16562487296To24300000000.olean.private": "ca7b27bb9689dbb78e194c18ec131a9cd7d51fbcda7904d48ea7a2c6e69dfd93",
+          "Psi027GridJoin16562487296To24300000000.olean.server": "c40996929f6267c9dd623001666de5dd8ca49492fcbfb14ee74351ed601c8f6e",
+          "Psi027GridJoin16562487296To24300000000.log": "394c38a02040ef306dc55a66b0d0128c8bcd79e836c8d094afc8f1d4b5672524"
+        }
+      },
+      "resumed_forward_run": {
+        "scope": "Elapsed time covers the final resumed run; module totals include the time recorded for reused artifacts.",
+        "join_metrics_count": 51,
+        "join_seconds_sum": 312.6,
+        "join_peak_gib": 3.65,
+        "resumed_elapsed_seconds": 16647.2,
+        "checked_blocks": 268,
+        "reused_blocks": 473,
+        "checked_joins": 44,
+        "reused_joins": 7
+      }
+    },
+    "full_regenerated_composition": {
+      "scope": "Lean checked the final composition with the regenerated anchor and both regenerated interval proofs.",
+      "anchor_modules": 99,
+      "anchor_log": "'PseudoPrime.PrimeTestBounds.MillerRabin.finite027_psi_anchor' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 5.6 s; peak private memory of any single process 5.66 GiB\nLean process tree peak private memory: 6.72 GiB (limit 9 GiB)",
+      "composition_log": "'PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_027_L300000_replay' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'PseudoPrime.PrimeTestBounds.MillerRabin.strict_witness_027_L300000_replay' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nLake elapsed time 5.7 s; peak private memory of any single process 5.67 GiB\nLean process tree peak private memory: 6.73 GiB (limit 9 GiB)",
+      "composition_receipt": {
+        "inputs": {
+          "assembled-Finite027AnchorReplay.log": "a689affbc02e2f07f874786af09b133600949d824382af94d2343ceba3c658c0",
+          "ready-tail-joins/Psi027GridJoin16562487296To24300000000.aggregate.json": "a381691aeb3be60ffe447e9f731230a56c11190d646694530d79ca04ec78865b",
+          "mertens-anchor-replay/Finite027AnchorReplay.lean": "884e83162d3c9c219a07805e2802754a67c33ca81a992d4807fc53ee77ba9bc6",
+          "mertens-anchor-replay/Finite027AnchorReplay.olean": "52f59abc41d81b56d08da3e4cc5f58db5656e8bfd7fe60688bd0432eb0cca76d",
+          "mertens-anchor-replay/Finite027AnchorReplay.olean.private": "82b6df0d3eb2dddfada4c1e4cd141bbc12064c41b250aa1a9fb142cf3d7aaa0f",
+          "mertens-anchor-replay/Finite027AnchorReplay.olean.server": "8288e7c05e928d82da655c18ac446b3435837e3696de90bdf18422ae1c153e82",
+          "ready-tail-joins/Psi027GridJoin16562487296To24300000000.lean": "9508a59f9253fa16c3b8db4838bb289e7803b9a43107e7523933500959d31405",
+          "ready-tail-joins/Psi027GridJoin16562487296To24300000000.olean": "955546d8c6b08eb7f4c036668fa17900fc43d2bbd05811039972cb339ef49694",
+          "ready-tail-joins/Psi027GridJoin16562487296To24300000000.olean.private": "ca7b27bb9689dbb78e194c18ec131a9cd7d51fbcda7904d48ea7a2c6e69dfd93",
+          "ready-tail-joins/Psi027GridJoin16562487296To24300000000.olean.server": "c40996929f6267c9dd623001666de5dd8ca49492fcbfb14ee74351ed601c8f6e",
+          "prefix-grid-replay/Psi027GridJoin16253616128To16562487296.lean": "a900339e0d5a856a1a730e167e123034522e78dbc92143e502d2b241376b6f00",
+          "prefix-grid-replay/Psi027GridJoin16253616128To16562487296.olean": "04adb405e34e82827532e6f60b8bdfc3aa007940148b9bb4e1829bc6dd4a86ef",
+          "prefix-grid-replay/Psi027GridJoin16253616128To16562487296.olean.private": "14983f221fc25d339c1dfd94afc09986604687d78ec92331d5ed17ec31b3c5c7",
+          "prefix-grid-replay/Psi027GridJoin16253616128To16562487296.olean.server": "3537c0310531a64ba1cc9180a5d15bd98ece9543dbb2fd77c56a3e06531ab1f7",
+          "fully-replayed-finite-consumer/Finite027CriterionReplay.lean": "e2d47651092ee03432c9b0583e84aed46d400508a07cfdcdd728a58fbca93a70"
+        },
+        "artifacts": {
+          "Finite027CriterionReplay.lean": "e2d47651092ee03432c9b0583e84aed46d400508a07cfdcdd728a58fbca93a70",
+          "Finite027CriterionReplay.olean": "5ad22d5c935237e2c745cfa082545efa3195694c275aa23e64f635cac98cc37f",
+          "Finite027CriterionReplay.olean.private": "8688cb003309c77d04f8dedb9aad928ca64cd646b474ee925d2a40f12ca3ad9f",
+          "Finite027CriterionReplay.olean.server": "bc952dad1bd755f50f453df7ccb06f47a4a10612f5af1ca5e8e684738c1550dc",
+          "Finite027CriterionReplay.log": "75fc0d6237d8667e83ccb8744a97dd9dfdaccf681523f8a872c40a3a9db95bdd"
+        }
+      }
     }
   },
   "archived_tail_measurements": {
@@ -459,5 +649,568 @@
     "denominator": 3000000000,
     "level_source_sha256_lf": "385a337516abcfc7745705d185f369cac564e18cd553d0698e5abc2459548f3f",
     "threshold_gap_at_cap": "670373418139/92573454680100000000000000000000"
+  },
+  "spline_interval_audit": {
+    "scope": "Read the existing Lean declaration types and checked the published rational comparison independently. The finite and high-range certificates were not rebuilt for this audit.",
+    "input": "module\n\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedGapClosure\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedFiniteEndpoints\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedExplicitTail\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeLower\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeUpper\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedFixedTail\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineExactNorm\nimport PseudoPrime.PrimeTestBounds.MillerRabin.QuarterNonuniformLog8\n\nnamespace PseudoPrime.PrimeTestBounds.MillerRabin\n\n#check refined_finite_2700612758902\n#check refined_tail_2700612758902\n#check quarter_nonuniform_log8\n#check refined_global_witness_27006127589021\n#check refined_prime_lower_log28_of_psi\n#check refined_prime_upper_past_support\n#check refined_appendix_mass_certified\n#check refined_spline_norm_exact\n\nend PseudoPrime.PrimeTestBounds.MillerRabin",
+    "output": "PseudoPrime.PrimeTestBounds.MillerRabin.refined_finite_2700612758902 {n : ℕ}\n  (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hc : ¬Nat.Prime n)\n  (hL : 8 ≤ Real.log ↑n) (hU : Real.log ↑n ≤ 2 * 10 ^ 12) :\n  ∃ p, Nat.Prime p ∧ ↑p < 0.2700612758902 * Real.log ↑n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n ↑p\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_tail_2700612758902 {n : ℕ}\n  (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hc : ¬Nat.Prime n)\n  (hL : 4 * 10 ^ 13 ≤ Real.log ↑n) :\n  ∃ p, Nat.Prime p ∧ ↑p < 0.2700612758902 * Real.log ↑n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n ↑p\nPseudoPrime.PrimeTestBounds.MillerRabin.quarter_nonuniform_log8 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬Nat.Prime n)\n  (hu : ¬UniformKorseltTriple n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 8 ≤ Real.log ↑n) :\n  ∃ p, Nat.Prime p ∧ ↑p ≤ 1 / 4 * Real.log ↑n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n ↑p\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_global_witness_27006127589021 {n : ℕ}\n  (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hc : ¬Nat.Prime n)\n  (hL : 8 ≤ Real.log ↑n) :\n  ∃ p, Nat.Prime p ∧ ↑p < 0.27006127589021 * Real.log ↑n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n ↑p\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_prime_lower_log28_of_psi {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]\n  [NeZero n] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] [Fact (Nat.Prime r)] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]\n  (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p)\n  (hq : Odd q) (hr : Odd r) {X B : ℝ} (hX : 0 < X) (hS : 28.251 ≤ Real.log X) (hB : 0 ≤ B)\n  (hpsi : X - B * √X ≤ Chebyshev.psi X)\n  (hpass : ∀ (l : ℕ), Nat.Prime l → ↑l ≤ X → PrimeTest.StrongMillerRabinPass n ↑l) :\n  refinedAppendixMass * √X - (0.38 + 156 * Real.exp (-Real.log X / 2) + 1.371 * B) ≤ refinedMidPrimeSum hp hq hr X\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_prime_upper_past_support {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]\n  [NeZero n] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] [Fact (Nat.Prime r)] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]\n  (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)\n  (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 0 < X)\n  (hS : 50 + 155 / 10 ^ 8 ≤ Real.log X) (hpass : ∀ (l : ℕ), Nat.Prime l → ↑l ≤ X → PrimeTest.StrongMillerRabinPass n ↑l)\n  (hF : ∀ (t : ℝ), ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ 7.44 / (1 / 4 + t ^ 2))\n  (hpole :\n    154.19 <\n      2 *\n        (AnalyticNumberTheory.General.fourierLaplace (fun x => ↑(refinedSplineCorrelation x))\n            (Complex.I * ↑(1 / (4 * Real.pi)))).re) :\n  refinedMidPrimeSum hp hq hr X ≤ (2 * ∫ (u : ℝ), refinedSplineLinear u ^ 2) * Real.log ↑n / 3 - 153.949\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_appendix_mass_certified :\n  1.2828550359318288975508 * ∫ (u : ℝ), refinedSplineLinear u ^ 2 < refinedAppendixMass\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_spline_norm_exact :\n  ∫ (u : ℝ), refinedSplineLinear u ^ 2 = 10937248049524429650639079311813681 / 5120000000000000000000000000000000\nLake elapsed time 8.8 s; peak private memory of any single process 4.51 GiB\nLean process tree peak private memory: 5.58 GiB (limit 9 GiB)",
+    "arithmetical_checks": {
+      "middle_log_cutoff_band": [
+        55,
+        62
+      ],
+      "lower_log_n_endpoint": 2000000000000,
+      "upper_log_n_endpoint": 40000000000000,
+      "scalar_polynomial_minimum": "117062027006330523398933423/3438882797600000000000000000",
+      "scalar_error_cap": "49/25000000000000",
+      "rational_mass_lower_bound": "20964965162313638948172643367340903741913063532028643852596179932709/10642927650376147153638619033600000000000000000000000000000000000000000000000000",
+      "rational_mass_excess_over_cap": "104826967576390527040950061484903741913063532028643852596179932709/10642927650376147153638619033600000000000000000000000000000000000000000000000000"
+    }
+  },
+  "coefficient_profile_audit": {
+    "scope": "Checked the types of the low-range bounds, inspected the existence and cumulative interfaces, independently checked selection and absorption arithmetic, and regenerated both figures in a separate directory.",
+    "lean_input": "module\n\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix245\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix274\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix346\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix466\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix70\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix99\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix138\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix197\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix283\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix3424\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix4234\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix522\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix5465\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix5587\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix560\nimport PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientRefinement\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedQuadraticHistory\n\nnamespace PseudoPrime.PrimeTestBounds.MillerRabin\n\nexample : BoundOn (fun _ ↦ True) (4/25) 8 (49/2) := bound_eight_to_245\nexample : BoundOn (fun _ ↦ True) (17/100) 8 (137/5) := bound_eight_to_274\nexample : BoundOn (fun _ ↦ True) (9/50) 8 (153/5) := bound_eight_to_306\nexample : BoundOn (fun _ ↦ True) (1/5) 8 (173/5) := bound_eight_to_346\nexample : BoundOn (fun _ ↦ True) (21/100) 8 (233/5) := bound_eight_to_466\nexample : BoundOn (fun _ ↦ True) (43/200) 8 (70) := bound_eight_to_70\nexample : BoundOn (fun _ ↦ True) (11/50) 8 (99) := bound_eight_to_99\nexample : BoundOn (fun _ ↦ True) (9/40) 8 (138) := bound_eight_to_138\nexample : BoundOn (fun _ ↦ True) (23/100) 8 (197) := bound_eight_to_197\nexample : BoundOn (fun _ ↦ True) (47/200) 8 (283) := bound_eight_to_283\nexample : BoundOn (fun _ ↦ True) (6/25) 8 (1712/5) := bound_eight_to_3424\nexample : BoundOn (fun _ ↦ True) (49/200) 8 (2117/5) := bound_eight_to_4234\nexample : BoundOn (fun _ ↦ True) (249/1000) 8 (522) := bound_eight_to_522\nexample : BoundOn (fun _ ↦ True) (2495/10000) 8 (1093/2) := bound_eight_to_5465\nexample : BoundOn (fun _ ↦ True) (2499/10000) 8 (5587/10) := bound_eight_to_5587\nexample : BoundOn (fun _ ↦ True) (4999/20000) 8 (560) := bound_eight_to_560\n\n#check exists_prefix_lt_quarter\n#check exists_mr_prefix_lt_gaussian\n#check cumulative_refined_bound\n#check cumulative_refined_tail_sharp\n\nend PseudoPrime.PrimeTestBounds.MillerRabin",
+    "lean_output": "PseudoPrime.PrimeTestBounds.MillerRabin.exists_prefix_lt_quarter : ∃ c, ↑c < 1 / 4 ∧ MRPrefixBound c 679.09025\nPseudoPrime.PrimeTestBounds.MillerRabin.exists_mr_prefix_lt_gaussian {L : ℝ} (hL : 663 ≤ L) :\n  ∃ c U, L ≤ ↑U ∧ MRPrefixBound c U ∧ max 2 (↑c * L ^ 2) < gaussianWitnessCutoff L\nPseudoPrime.PrimeTestBounds.MillerRabin.cumulative_refined_bound\n  (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {N : ℕ} {L : ℝ} (hL : Real.log ↑N ≤ L) :\n  ↑(cumulativeLeastPrime N) ≤ refinedCumulativeBound L\nPseudoPrime.PrimeTestBounds.MillerRabin.cumulative_refined_tail_sharp\n  (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {N : ℕ} {L : ℝ} (hL : Real.log ↑N ≤ L)\n  (hU : 10 ^ 25 + 7198367 ≤ L) : ↑(cumulativeLeastPrime N) ≤ 0.2700612758898217516112 * L ^ 2\nLake elapsed time 10.2 s; peak private memory of any single process 4.48 GiB\nLean process tree peak private memory: 5.55 GiB (limit 9 GiB)",
+    "entries": [
+      {
+        "declaration": "bound_eight_to_245",
+        "coefficient": "4/25",
+        "endpoint": "49/2"
+      },
+      {
+        "declaration": "bound_eight_to_274",
+        "coefficient": "17/100",
+        "endpoint": "137/5"
+      },
+      {
+        "declaration": "bound_eight_to_306",
+        "coefficient": "9/50",
+        "endpoint": "153/5"
+      },
+      {
+        "declaration": "bound_eight_to_346",
+        "coefficient": "1/5",
+        "endpoint": "173/5"
+      },
+      {
+        "declaration": "bound_eight_to_466",
+        "coefficient": "21/100",
+        "endpoint": "233/5"
+      },
+      {
+        "declaration": "bound_eight_to_70",
+        "coefficient": "43/200",
+        "endpoint": "70"
+      },
+      {
+        "declaration": "bound_eight_to_99",
+        "coefficient": "11/50",
+        "endpoint": "99"
+      },
+      {
+        "declaration": "bound_eight_to_138",
+        "coefficient": "9/40",
+        "endpoint": "138"
+      },
+      {
+        "declaration": "bound_eight_to_197",
+        "coefficient": "23/100",
+        "endpoint": "197"
+      },
+      {
+        "declaration": "bound_eight_to_283",
+        "coefficient": "47/200",
+        "endpoint": "283"
+      },
+      {
+        "declaration": "bound_eight_to_3424",
+        "coefficient": "6/25",
+        "endpoint": "1712/5"
+      },
+      {
+        "declaration": "bound_eight_to_4234",
+        "coefficient": "49/200",
+        "endpoint": "2117/5"
+      },
+      {
+        "declaration": "bound_eight_to_522",
+        "coefficient": "249/1000",
+        "endpoint": "522"
+      },
+      {
+        "declaration": "bound_eight_to_5465",
+        "coefficient": "499/2000",
+        "endpoint": "1093/2"
+      },
+      {
+        "declaration": "bound_eight_to_5587",
+        "coefficient": "2499/10000",
+        "endpoint": "5587/10"
+      },
+      {
+        "declaration": "bound_eight_to_560",
+        "coefficient": "4999/20000",
+        "endpoint": "560"
+      }
+    ],
+    "figure_and_arithmetic": {
+      "files": {
+        "gaussian_bounds.pdf": {
+          "regenerated_sha256": "b68060905059c01b1435768ce608bdff6d0df9f075ad9061b97018219464a692",
+          "same_bytes_as_distribution": true
+        },
+        "gaussian_bounds.svg": {
+          "regenerated_sha256": "6470ff10986a23caa300b613276a21f0e3a997e641b21517fdc70d06b045cab7",
+          "same_bytes_as_distribution": true
+        },
+        "low_mr_envelope.pdf": {
+          "regenerated_sha256": "fefddaed1f98d6f47c1998ec9fa4dc1221291bdc6dcfe7f4c3367f41aac61cef",
+          "same_bytes_as_distribution": true
+        },
+        "low_mr_envelope.svg": {
+          "regenerated_sha256": "81ed123c7aec615b12d9fda62a56e156e22f77619acd98ba737ae0665bbebea1",
+          "same_bytes_as_distribution": true
+        }
+      },
+      "prefix_endpoint_and_interior_comparisons": 389,
+      "cumulative_steps": 9,
+      "final_absorption_shift": 7198367
+    }
+  },
+  "spline_support_audit": {
+    "scope": "Checked the types of the five existing support and cancellation lemmas and the translated kernel endpoint, using installed Lean artifacts.",
+    "input": "module\n\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineClipEnvelope\nimport PseudoPrime.PrimeTestBounds.MillerRabin.SplineSignedFourier\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddlePrimeSum\n\nnamespace PseudoPrime.PrimeTestBounds.MillerRabin\n\nexample {e u : ℝ} (h : 50 ≤ u - e) : refinedSplineTranslatedKernel e u = 0 :=\n  refined_spline_translated_kernel_zero (Or.inr h)\n\n#check refined_signed_test_eq_half\n#check refined_spline_correlation_zero\n#check refined_correlation_prime_correction_zero\n#check refined_mid_mirror_zero\n#check refined_mid_corr_deficit_zero\n\nend PseudoPrime.PrimeTestBounds.MillerRabin",
+    "output": "PseudoPrime.PrimeTestBounds.MillerRabin.refined_signed_test_eq_half {e S y : ℝ} (hS : 50 + e ≤ S) (hy : 0 ≤ y) :\n  splineSignedTest (fun u => refinedSplineLinear (u - e / 2)) S y = refinedSplineTranslatedKernel e (S - y) / 2\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_spline_correlation_zero {x : ℝ} (hx : 113 / 4 ≤ |x|) :\n  ∫ (y : ℝ), refinedSplineLinear (-y) * refinedSplineLinear (x - y) = 0\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_correlation_prime_correction_zero {n p q r : ℕ} [NeZero n] [NeZero p]\n  [NeZero q] [NeZero r] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] [Fact (Nat.Prime r)] [Fact (2 < p)] [Fact (2 < q)]\n  [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p)\n  (hq : Odd q) (hr : Odd r) {X : ℝ} (hpos : 0 < X) (hX : 113 / 4 ≤ Real.log X)\n  (hpass : ∀ (l : ℕ), Nat.Prime l → ↑l ≤ X → PrimeTest.StrongMillerRabinPass n ↑l) :\n  ∑' (m : ℕ),\n      ArithmeticFunction.vonMangoldt m / √↑m * (1 - splinePairTrace hp hq hr m) *\n        ∫ (y : ℝ), refinedSplineLinear (-y) * refinedSplineLinear (Real.log ↑m - y) =\n    0\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_mid_mirror_zero {p q r : ℕ} (hp : Odd p) (hq : Odd q) (hr : Odd r)\n  {X : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ Real.log X) : refinedMidMirrorSum hp hq hr X = 0\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_mid_corr_deficit_zero {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q]\n  [NeZero r] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] [Fact (Nat.Prime r)] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]\n  (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)\n  {X : ℝ} (hX : 0 < X) (hS : 113 / 4 ≤ Real.log X)\n  (hpass : ∀ (l : ℕ), Nat.Prime l → ↑l ≤ X → PrimeTest.StrongMillerRabinPass n ↑l) : refinedMidCorrDeficit hp hq hr = 0\nLake elapsed time 8.7 s; peak private memory of any single process 4.34 GiB\nLean process tree peak private memory: 5.40 GiB (limit 9 GiB)"
+  },
+  "finite027_interface_audit": {
+    "scope": "Checked the published input types and the implication from a uniform deficit bound, using existing Lean artifacts. Dependency impact is a static graph count, not an elapsed rebuild measurement.",
+    "input": "module\n\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedFinite027\nimport PseudoPrime.PrimeTestBounds.MillerRabin.Finite027Cutoff\n\nnamespace PseudoPrime.PrimeTestBounds.MillerRabin\n\nexample {L : ℝ} (h : L ∈ Set.Icc (245354 : ℝ) 300000) :\n    0.27 * L ^ 2 ∈ Set.Icc (406340450883 / 25 : ℝ) 24300000000 :=\n  finite027_cutoff_band h\n\nexample {X : ℝ} (hX : X ≤ 24300000000) (hc : (1.55 : ℝ) ≤ 5)\n    (hcert : X - 1.55 * Real.sqrt X ≤ Chebyshev.psi X) :\n    X - finite027PsiAllowance X * Real.sqrt X ≤ Chebyshev.psi X :=\n  (finite027_deficit_le hX (hc.trans (finite027_psi_allowance_ge le_rfl))).trans hcert\n\n#check finite027_cutoff_band\n#check finite027_psi_allowance_anti\n#check finite027_deficit_le\n#check refined_prime_027_of_psi\n#check refined_strict_witness_027_of_psi\n\nend PseudoPrime.PrimeTestBounds.MillerRabin",
+    "output": "PseudoPrime.PrimeTestBounds.MillerRabin.finite027_cutoff_band {L : ℝ} (hL : L ∈ Set.Icc 245354 300000) :\n  0.27 * L ^ 2 ∈ Set.Icc (406340450883 / 25) 24300000000\nPseudoPrime.PrimeTestBounds.MillerRabin.finite027_psi_allowance_anti : Antitone finite027PsiAllowance\nPseudoPrime.PrimeTestBounds.MillerRabin.finite027_deficit_le {X b c : ℝ} (hX : X ≤ b)\n  (hc : c ≤ finite027PsiAllowance b) : X - finite027PsiAllowance X * √X ≤ X - c * √X\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_prime_027_of_psi {n : ℕ} (hn : 1 < n) (ho : Odd n)\n  (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log ↑n ≤ 300000)\n  (hpsi : ∀ X ∈ Set.Icc (406340450883 / 25) 24300000000, X - finite027PsiAllowance X * √X ≤ Chebyshev.psi X) :\n  (∀ (p : ℕ), Nat.Prime p → ↑p ≤ max 2 (0.27 * Real.log ↑n ^ 2) → PrimeTest.StrongMillerRabinPass n ↑p) ↔ Nat.Prime n\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_strict_witness_027_of_psi {n : ℕ} (hn : 1 < n) (ho : Odd n)\n  (hc : ¬Nat.Prime n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 8 ≤ Real.log ↑n)\n  (hU : Real.log ↑n ≤ 300000)\n  (hpsi : ∀ X ∈ Set.Icc (406340450883 / 25) 24300000000, X - finite027PsiAllowance X * √X ≤ Chebyshev.psi X) :\n  ∃ p, Nat.Prime p ∧ ↑p < 0.27 * Real.log ↑n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n ↑p\nLake elapsed time 6.9 s; peak private memory of any single process 4.22 GiB\nLean process tree peak private memory: 5.29 GiB (limit 9 GiB)",
+    "cutoff_endpoints": [
+      "406340450883/25",
+      "24300000000"
+    ],
+    "allowance_at_endpoints": [
+      "124553183039/11500000000",
+      "5"
+    ],
+    "static_revalidation_impact": {
+      "replay_modules": 946,
+      "examples": {
+        "Finite027GridSpan": {
+          "direct_consumers": 829,
+          "including_changed_module": 830
+        },
+        "ChebyshevBatchCounts": {
+          "direct_consumers": 775,
+          "including_changed_module": 831
+        },
+        "MertensExt1048575Data": {
+          "direct_consumers": 77,
+          "including_changed_module": 87
+        },
+        "Finite027AnchorReplay": {
+          "direct_consumers": 1,
+          "including_changed_module": 2
+        },
+        "Psi027GridBlock24297897984To24300000000": {
+          "direct_consumers": 1,
+          "including_changed_module": 5
+        }
+      }
+    }
+  },
+  "reflected_spline_test_audit": {
+    "scope": "Checked continuity, evenness, compact support and the evaluation at log m against existing Lean artifacts.",
+    "input": "module\n\nimport PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineAppendixEnvelope\n\nnamespace PseudoPrime.PrimeTestBounds.MillerRabin\n\nexample (S : ℝ) {m : ℕ} (hm : 0 < m) :\n    refinedAppendixZetaTest S (Real.log m) = refinedAppendixRemainder (S - Real.log m) :=\n  refined_appendix_zeta_test_nat_log S hm\n\n#check continuous_refined_appendix_zeta_test\n#check refined_appendix_zeta_test_even\n#check compact_support_refined_appendix_zeta_test\n#check refined_appendix_zeta_test_nat_log\n\nend PseudoPrime.PrimeTestBounds.MillerRabin",
+    "output": "PseudoPrime.PrimeTestBounds.MillerRabin.continuous_refined_appendix_zeta_test (S : ℝ)\n  (hcontrols :\n    refinedSplineControls 66559 =\n      (63133706173457548083536370178480405, 63135521918439741270570670135080546, 63137337658093746726095595679475616,\n        63139153392409262845109844402159978)) :\n  Continuous (refinedAppendixZetaTest S)\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_appendix_zeta_test_even (S : ℝ) :\n  Function.Even (refinedAppendixZetaTest S)\nPseudoPrime.PrimeTestBounds.MillerRabin.compact_support_refined_appendix_zeta_test (S : ℝ) :\n  HasCompactSupport (refinedAppendixZetaTest S)\nPseudoPrime.PrimeTestBounds.MillerRabin.refined_appendix_zeta_test_nat_log (S : ℝ) {m : ℕ} (hm : 0 < m) :\n  refinedAppendixZetaTest S (Real.log ↑m) = refinedAppendixRemainder (S - Real.log ↑m)\nLake elapsed time 19.7 s; peak private memory of any single process 4.32 GiB\nLean process tree peak private memory: 5.39 GiB (limit 9 GiB)"
+  },
+  "second_review_edition_check": {
+    "scope": "Checked revised editorial references, reflected test, K186 explanation and external kernel instructions in the rebuilt editions.",
+    "label_pages": {
+      "ja": {
+        "sec:mr-proof-roadmap": 4,
+        "sec:grh": 9,
+        "lem:grh-four-formulations": 12,
+        "lem:grh-implies-rh": 13,
+        "sec:mr-spline-arithmetic": 133,
+        "sec:mr-spline-pole": 135,
+        "app:mr-comparator": 168,
+        "app:mr-audit-target": 170,
+        "app:agp-initial-bases": 182
+      },
+      "en": {
+        "sec:mr-proof-roadmap": 6,
+        "sec:grh": 11,
+        "lem:grh-four-formulations": 14,
+        "lem:grh-implies-rh": 15,
+        "sec:mr-spline-arithmetic": 145,
+        "sec:mr-spline-pole": 146,
+        "app:mr-comparator": 180,
+        "app:mr-audit-target": 182,
+        "app:agp-initial-bases": 196
+      }
+    }
+  },
+  "windows_external_kernel_smoke": {
+    "scope": "Fresh export and independent proof checks for Nat.add_comm on Windows.",
+    "lean_version": "Lean (version 4.37.0-rc2, x86_64-w64-windows-gnu, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)",
+    "module": "Init.Data.Nat.Basic",
+    "theorem": "Nat.add_comm",
+    "export_sha256": "bc06de45fdff0b2acd0cc1c6ee94b1f259655e014a3858d13dd3cbdce052d2de",
+    "exit_codes": {
+      "leanexport": 0,
+      "lean4lean": 0,
+      "nanoda": 0
+    },
+    "lean4lean_output": "checked 37 declarations",
+    "nanoda_output": ""
+  },
+  "wsl_comparator_smoke": {
+    "scope": "A standalone natural-number addition theorem in two Lean modules.",
+    "environment": {
+      "platform": "Ubuntu 26.04 on WSL",
+      "lean_toolchain": "leanprover/lean4:v4.37.0-rc2",
+      "bubblewrap_version": "0.11.1",
+      "lean_num_threads": 1
+    },
+    "arguments": [
+      "lake",
+      "comparator",
+      "--paranoid",
+      "--json",
+      "--config",
+      "comparator.json"
+    ],
+    "inputs": {
+      "lean-toolchain": "leanprover/lean4:v4.37.0-rc2\n",
+      "lakefile.toml": "name = \"KernelProbe\"\n[[lean_lib]]\nname = \"Probe\"\nglobs = [\"Probe.+\"]\n",
+      "lake-manifest.json": "{\"version\":\"1.2.0\",\"packagesDir\":\".lake/packages\",\"packages\":[],\"name\":\"KernelProbe\",\"lakeDir\":\".lake\"}\n",
+      "comparator.json": "{\"challenge_module\":\"Probe.Challenge\",\"solution_module\":\"Probe.Solution\",\"theorem_names\":[\"probe_add_comm\"],\"permitted_axioms\":[\"propext\",\"Classical.choice\",\"Quot.sound\"]}\n",
+      "Probe/Challenge.lean": "/-\nCopyright (c) 2026 Mizar. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Mizar\n-/\n\n/-- The probe theorem asks for commutativity of natural-number addition. -/\ntheorem probe_add_comm (a b : Nat) : a + b = b + a :=\n  sorry\n",
+      "Probe/Solution.lean": "/-\nCopyright (c) 2026 Mizar. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Mizar\n-/\n\n/-- The probe theorem proves commutativity of natural-number addition. -/\ntheorem probe_add_comm (a b : Nat) : a + b = b + a :=\n  Nat.add_comm a b\n"
+    },
+    "report": {
+      "version": "0.1.0",
+      "sandboxed": true,
+      "report": {
+        "resolve_dependencies": {
+          "output": {
+            "proc": {
+              "stdout": "",
+              "stderr": ""
+            }
+          },
+          "judgement": "success"
+        },
+        "kernel_reports": {
+          "nanoda": {
+            "output": {
+              "proc": {
+                "stdout": "",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          },
+          "lean4lean": {
+            "output": {
+              "proc": {
+                "stdout": "checked 455 declarations\n",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          },
+          "con-ron": {
+            "output": {
+              "proc": {
+                "stdout": "con-ron: accepted 458 declarations (--verified)\n",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          },
+          "con-leche": {
+            "output": {
+              "proc": {
+                "stdout": "con-leche: accepted 458 declarations (--verified)\n",
+                "stderr": "con-leche: stats: phases: parse 0.0s (index 0.0s), check 0.0s\ncon-leche: stats: check pool: 0.048s wall, 12 workers, 459 records, busy 0.382s (66.2%); tail 0.023s after the last start, 12 busy then, 0.101s worker-time in it (35.7%)\ncon-leche: stats: peak RSS 0.05 GiB\n"
+              }
+            },
+            "judgement": "success"
+          },
+          "Lean paranoid": {
+            "output": {
+              "proc": {
+                "stdout": "",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          },
+          "Lean default": {
+            "output": {
+              "proc": {
+                "stdout": "",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          }
+        },
+        "export_solution": {
+          "output": {
+            "proc": {
+              "stdout": "",
+              "stderr": ""
+            }
+          },
+          "judgement": "success"
+        },
+        "export_challenge": {
+          "output": {
+            "proc": {
+              "stdout": "",
+              "stderr": ""
+            }
+          },
+          "judgement": "success"
+        },
+        "config": {
+          "theorem_names": [
+            "probe_add_comm"
+          ],
+          "solution_module": "Probe.Solution",
+          "permitted_axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "definition_names": null,
+          "challenge_module": "Probe.Challenge"
+        },
+        "compare_statements": {
+          "output": {
+            "str": {
+              "string": ""
+            }
+          },
+          "judgement": "success"
+        },
+        "check_axioms": {
+          "output": {
+            "str": {
+              "string": ""
+            }
+          },
+          "judgement": "success"
+        },
+        "build_solution": {
+          "output": {
+            "proc": {
+              "stdout": "✔ [3/4] Built Probe.Solution (5.7s)\nBuild completed successfully (4 jobs).\n",
+              "stderr": ""
+            }
+          },
+          "judgement": "success"
+        },
+        "build_challenge": {
+          "output": {
+            "proc": {
+              "stdout": "⚠ [3/4] Built Probe.Challenge (7.5s)\nwarning: Probe/Challenge.lean:8:8: declaration uses `sorry`\nBuild completed successfully (4 jobs).\n",
+              "stderr": ""
+            }
+          },
+          "judgement": "success"
+        }
+      },
+      "judgement": "accepted"
+    },
+    "statement_mismatch": {
+      "solution_input": "/-\nCopyright (c) 2026 Mizar. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Mizar\n-/\n\n/-- A deliberately different statement for the Comparator's rejection check. -/\ntheorem probe_add_comm (a b : Nat) : a + b = a + b :=\n  rfl\n",
+      "exit_code": 1,
+      "report": {
+        "version": "0.1.0",
+        "sandboxed": true,
+        "report": {
+          "resolve_dependencies": {
+            "output": {
+              "proc": {
+                "stdout": "",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          },
+          "kernel_reports": {
+            "nanoda": {
+              "output": {
+                "str": {
+                  "string": ""
+                }
+              },
+              "judgement": "skipped"
+            },
+            "lean4lean": {
+              "output": {
+                "str": {
+                  "string": ""
+                }
+              },
+              "judgement": "skipped"
+            },
+            "con-ron": {
+              "output": {
+                "str": {
+                  "string": ""
+                }
+              },
+              "judgement": "skipped"
+            },
+            "con-leche": {
+              "output": {
+                "str": {
+                  "string": ""
+                }
+              },
+              "judgement": "skipped"
+            },
+            "Lean paranoid": {
+              "output": {
+                "str": {
+                  "string": ""
+                }
+              },
+              "judgement": "skipped"
+            },
+            "Lean default": {
+              "output": {
+                "str": {
+                  "string": ""
+                }
+              },
+              "judgement": "skipped"
+            }
+          },
+          "export_solution": {
+            "output": {
+              "proc": {
+                "stdout": "",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          },
+          "export_challenge": {
+            "output": {
+              "proc": {
+                "stdout": "",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          },
+          "config": {
+            "theorem_names": [
+              "probe_add_comm"
+            ],
+            "solution_module": "Probe.Solution",
+            "permitted_axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "definition_names": null,
+            "challenge_module": "Probe.Challenge"
+          },
+          "compare_statements": {
+            "output": {
+              "str": {
+                "string": "Challenge and solution theorem statement do not match: 'probe_add_comm'"
+              }
+            },
+            "judgement": "failure"
+          },
+          "check_axioms": {
+            "output": {
+              "str": {
+                "string": ""
+              }
+            },
+            "judgement": "skipped"
+          },
+          "build_solution": {
+            "output": {
+              "proc": {
+                "stdout": "✔ [3/4] Built Probe.Solution (3.2s)\nBuild completed successfully (4 jobs).\n",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          },
+          "build_challenge": {
+            "output": {
+              "proc": {
+                "stdout": "⚠ [3/4] Built Probe.Challenge (6.9s)\nwarning: Probe/Challenge.lean:8:8: declaration uses `sorry`\nBuild completed successfully (4 jobs).\n",
+                "stderr": ""
+              }
+            },
+            "judgement": "success"
+          }
+        },
+        "judgement": "failure"
+      }
+    }
+  },
+  "published_reference_audit": {
+    "scope": "Checked both distributed PDFs against the published master revision, including every project target, unchanged rendered text and pagination, and versioned arXiv links.",
+    "reference_revision": "2aba7f59c4813122bcf5a2ba3d82cd3584e8d4a9",
+    "published_master_at_check": "2aba7f59c4813122bcf5a2ba3d82cd3584e8d4a9",
+    "distinct_project_paths_per_edition": {
+      "ja": 93,
+      "en": 93
+    },
+    "versioned_arxiv_urls_per_edition": {
+      "ja": [
+        "https://arxiv.org/abs/1207.0063v1",
+        "https://arxiv.org/abs/1309.3595v3",
+        "https://arxiv.org/abs/1509.00864v1",
+        "https://arxiv.org/abs/1511.02032v2",
+        "https://arxiv.org/abs/2111.06963v2",
+        "https://arxiv.org/abs/2312.05628v4",
+        "https://arxiv.org/abs/2404.08380v2",
+        "https://arxiv.org/pdf/1309.3595v3"
+      ],
+      "en": [
+        "https://arxiv.org/abs/1207.0063v1",
+        "https://arxiv.org/abs/1309.3595v3",
+        "https://arxiv.org/abs/1509.00864v1",
+        "https://arxiv.org/abs/1511.02032v2",
+        "https://arxiv.org/abs/2111.06963v2",
+        "https://arxiv.org/abs/2312.05628v4",
+        "https://arxiv.org/abs/2404.08380v2",
+        "https://arxiv.org/pdf/1309.3595v3"
+      ]
+    },
+    "public_download_checked": {
+      "path": "PseudoPrime/PrimeTestBounds/MillerRabin/RefinedGapClosure.lean",
+      "sha256": "58cc4ce5e58c769299c07eb2a41479643b690564c056ff2ebcd60754059705b5"
+    }
+  },
+  "wsl_windows_artifact_import": {
+    "scope": "Read-only import of the already built Windows solution in the corresponding WSL Lean toolchain. No proof export or external kernel result was produced.",
+    "first_attempt": {
+      "address_space_limit_gib": 12,
+      "exit_code": 1,
+      "log": "/mnt/d/git/lean4/pseudo-prime/PseudoPrime/.tmp/mr-paper-review-e74c091-audit/wsl-read-windows-objects/ReadWindowsObjects.lean:1:0: error: failed to allocate 48792632 bytes for file '/mnt/d/git/lean4/pseudo-prime/PseudoPrime/.lake/build/lib/lean/PseudoPrime/PrimeTestBounds/MillerRabin/NormCert/Cubic064.olean.private' after mapping it failed: Cannot allocate memory; the process may have reached its memory mapping limit, which can be raised with `sysctl vm.max_map_count=1048576`"
+    },
+    "second_attempt": {
+      "address_space_limit_gib": 32,
+      "data_limit_gib": 24,
+      "rss_stop_threshold_gib": 11,
+      "measurements": "Exit -6; elapsed 139.4 s; observed RSS peak 3.76 GiB; observed address-space peak 22.83 GiB",
+      "log": "libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread: Resource temporarily unavailable"
+    }
   }
 }
