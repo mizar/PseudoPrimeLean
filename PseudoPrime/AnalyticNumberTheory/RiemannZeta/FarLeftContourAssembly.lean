@@ -15,7 +15,7 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.HorizontalEdgeBound
 
 This file combines the horizontal far-left limit and the left-vertical limit along their common
 height sequence.  The signs and the factor `I` are those of
-`RectangleGeometry.rectangleBoundaryIntegral`: an upper
+`Rectangles.rectangleBoundaryIntegral`: an upper
 horizontal edge is subtracted, and a left vertical edge contributes with `-I`.
 -/
 

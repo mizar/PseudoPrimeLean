@@ -279,8 +279,7 @@ theorem boundaryRegular_unified_tau {τ : ℝ} (hτ : 1 < τ) (m : ℕ) :
       linarith only [hUpos, himag]
   exfalso
   apply hs.2
-  exact
-    RectangleGeometry.mem_openBox_of_closed_of_ne_sides hre him hsbox hsleft hsright hslower hsupper
+  exact Rectangles.mem_openBox_of_closed_of_ne_sides hre him hsbox hsleft hsright hslower hsupper
 
 /-- A point with real part in `[-(2m+1),τ]` and imaginary part in `[-H_m,H_m]`
 belongs to the corresponding unified rectangle. No separate assumption `τ > 1` is needed. -/

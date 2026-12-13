@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalNormalizedSign
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PreciseRotatedBounds
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PreciseChecks.Node029
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PreciseChecksNode029
 
 /-! # Margin at the twenty-ninth low-zero lower endpoint -/
 

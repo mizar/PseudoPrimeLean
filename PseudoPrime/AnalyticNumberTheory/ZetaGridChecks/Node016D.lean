@@ -1,0 +1,26 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridSumArithmetic
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.GridCachedInputs
+
+/-! # Kernel-checked finite grid-sum block -/
+
+public section
+
+namespace PseudoPrime.AnalyticNumberTheory.ZetaGridChecks
+
+/-- The specified rational lower bound for this finite grid-sum block. -/
+theorem node016D :
+    (39 / 200 : ℚ) ≤
+      ∑ n ∈ Finset.Ico (385 : ℕ) 512,
+        (RiemannZeta.gridPowerApprox 16 (RiemannZeta.gridLogApprox n)).1 := by
+  rw [← grid_cached_block_eq 16 (a := 385) (b := 512) (by decide) (by decide)]
+  decide +kernel
+
+end PseudoPrime.AnalyticNumberTheory.ZetaGridChecks

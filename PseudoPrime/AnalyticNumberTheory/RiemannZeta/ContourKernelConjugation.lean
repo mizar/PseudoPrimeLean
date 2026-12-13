@@ -35,7 +35,7 @@ theorem intervalIntegrable_kernels_unified_upper {x a b : ℝ} (hx : 0 < x) (m :
         MeasureTheory.volume a b := by
   have hUpos : 0 < unifiedContourHeightSeq m :=
     (farLeftHeightSeq_pos m).trans_le (farLeftHeightSeq_le_unifiedContourHeightSeq m)
-  constructor <;> apply RectangleGeometry.intervalIntegrable_horizontal_cont <;> intro σ _
+  constructor <;> apply Rectangles.intervalIntegrable_horizontal_cont <;> intro σ _
   · apply (differentiableAt_reciprocalKernel hx ?_ ?_ ?_).continuousAt
     · intro hs
       have him := congrArg Complex.im hs
@@ -75,7 +75,7 @@ theorem intervalIntegrable_kernels_unified_lower {x a b : ℝ} (hx : 0 < x) (m :
     (farLeftHeightSeq_pos m).trans_le (farLeftHeightSeq_le_unifiedContourHeightSeq m)
   constructor
   · convert
-      RectangleGeometry.intervalIntegrable_horizontal_cont (riemannZetaReciprocalContourKernel x)
+      Rectangles.intervalIntegrable_horizontal_cont (riemannZetaReciprocalContourKernel x)
         (-(unifiedContourHeightSeq m)) a b ?_ using
       1
     · funext σ
@@ -104,7 +104,7 @@ theorem intervalIntegrable_kernels_unified_lower {x a b : ℝ} (hx : 0 < x) (m :
         rw [heq]
         exact riemannZeta_ne_zero_on_unified_lower m σ
   · convert
-      RectangleGeometry.intervalIntegrable_horizontal_cont (riemannZetaLogContourKernel x)
+      Rectangles.intervalIntegrable_horizontal_cont (riemannZetaLogContourKernel x)
         (-(unifiedContourHeightSeq m)) a b ?_ using
       1
     · funext σ
@@ -570,13 +570,13 @@ noncomputable def riemannZetaReciprocalUnifiedBoundaryError (x τ : ℝ) (m : �
 /-- The logarithmic boundary at `τ` is the finite-contour boundary error plus its truncated
 right edge. -/
 theorem boundaryIntegral_log_unified_tau_eq {x τ : ℝ} (hx : 0 < x) (m : ℕ) :
-    RectangleGeometry.rectangleBoundaryIntegral (riemannZetaLogContourKernel x)
-        (unifiedRectangleLower m) (unifiedTauRectangleUpper τ m) =
+    Rectangles.rectangleBoundaryIntegral (riemannZetaLogContourKernel x) (unifiedRectangleLower m)
+        (unifiedTauRectangleUpper τ m) =
       riemannZetaLogUnifiedBoundaryError x τ m +
         Complex.I •
           (∫ t in (-(unifiedContourHeightSeq m))..(unifiedContourHeightSeq m),
             riemannZetaLogContourKernel x ((τ : ℂ) + (t : ℂ) * Complex.I)) := by
-  unfold RectangleGeometry.rectangleBoundaryIntegral
+  unfold Rectangles.rectangleBoundaryIntegral
   simp only [unifiedRectangleLower, unifiedTauRectangleUpper]
   have hbottom :
     (∫ σ in (-(2 * (m : ℝ) + 1))..τ,
@@ -607,13 +607,13 @@ theorem boundaryIntegral_log_unified_tau_eq {x τ : ℝ} (hx : 0 < x) (m : ℕ) 
 /-- The reciprocal boundary at `τ` is the finite-contour boundary error plus its truncated
 right edge. -/
 theorem boundaryIntegral_reciprocal_unified_tau_eq {x τ : ℝ} (hx : 0 < x) (m : ℕ) :
-    RectangleGeometry.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x)
+    Rectangles.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x)
         (unifiedRectangleLower m) (unifiedTauRectangleUpper τ m) =
       riemannZetaReciprocalUnifiedBoundaryError x τ m +
         Complex.I •
           (∫ t in (-(unifiedContourHeightSeq m))..(unifiedContourHeightSeq m),
             riemannZetaReciprocalContourKernel x ((τ : ℂ) + (t : ℂ) * Complex.I)) := by
-  unfold RectangleGeometry.rectangleBoundaryIntegral
+  unfold Rectangles.rectangleBoundaryIntegral
   simp only [unifiedRectangleLower, unifiedTauRectangleUpper]
   have hbottom :
     (∫ σ in (-(2 * (m : ℝ) + 1))..τ,

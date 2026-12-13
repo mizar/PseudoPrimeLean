@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.FinerLLSConstants
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.PointwiseReciprocalLowerBound2
 public import PseudoPrime.Analysis.PointwiseReciprocalLowerBound
 
 /-! # Pointwise reciprocal losses retaining the scale-dependent terms -/

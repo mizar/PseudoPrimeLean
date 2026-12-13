@@ -94,7 +94,7 @@ theorem moment_kernel_integrable {σ a : ℝ} (hσ : 1 < σ) (ha : 1 ≤ a) (k :
     MeasureTheory.IntegrableOn (fun t ↦ Arithmetic.mangoldtMomentWeightDeriv σ k t * E t)
       (Set.Ioi c) := by
     apply hg.mono'
-    · exact (hF.mono (fun t ht ↦ hac.trans ht.le)).aestronglyMeasurable measurableSet_Ioi
+    · exact (hF.mono (Set.Ioi_subset_Ici hac)).aestronglyMeasurable measurableSet_Ioi
     · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
       have ht1 : 1 ≤ t := hc1.trans ht.le
       have hEt := hd t (hdc.trans ht.le)
@@ -102,9 +102,9 @@ theorem moment_kernel_integrable {σ a : ℝ} (hσ : 1 < σ) (ha : 1 ≤ a) (k :
   have hlocal :
     MeasureTheory.IntegrableOn (fun t ↦ Arithmetic.mangoldtMomentWeightDeriv σ k t * E t)
       (Set.Ioc a c) := by
-    exact ((hF.mono (fun t ht ↦ ht.1)).integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self
+    exact (hF.mono Set.Icc_subset_Ici_self).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
   have hu := hlocal.union htail
-  rw [Set.Ioc_union_Ioi (show c ≤ max a c from le_max_right _ _), min_eq_left hac] at hu
+  rw [Set.Ioc_union_Ioi_eq_Ioi hac] at hu
   exact hu
 
 /-- For `σ > 1` and `log a ≥ 43`, both Chebyshev envelope kernels are

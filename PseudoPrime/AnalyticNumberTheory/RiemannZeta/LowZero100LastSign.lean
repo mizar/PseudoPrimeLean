@@ -8,8 +8,8 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100NormalizedApprox
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100RotatedBounds
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PhaseChecks.Node029Finite
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PhaseChecks.Node029Log
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PhaseChecksNode029Finite
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PhaseChecksNode029Log
 
 /-! # The last low-zero lower endpoint -/
 

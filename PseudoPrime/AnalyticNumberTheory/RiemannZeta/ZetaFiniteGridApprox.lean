@@ -14,15 +14,15 @@ import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridPowerArithmetic
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridLogArithmetic
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridSumArithmetic
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridLogCert
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node000
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node016
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node032
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node048
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node064
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node080
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node096
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node112
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridChecks.Node128
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node000
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node016
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node032
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node048
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node064
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node080
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node096
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node112
+import PseudoPrime.AnalyticNumberTheory.ZetaGridChecks.Node128
 
 /-! # Soundness bounds for the height-100 finite grid -/
 

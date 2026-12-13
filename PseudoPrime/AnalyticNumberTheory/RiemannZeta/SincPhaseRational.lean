@@ -13,12 +13,12 @@ public import PseudoPrime.Analysis.ScaledRationalPhase
 
 public section
 
-namespace PseudoPrime.Analysis
+namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
 /-- For phases up to 4096, 24 Taylor terms and twelve rounded squares on the
 decimal grid of denominator 10^20 enclose both real trigonometric components. -/
 theorem scaledPhase_trig_bounds (v : ℚ) (hv : |(v : ℝ)| ≤ 4096) :
-    let w := rationalScaledPhase (10 ^ 20) v 24 12
+    let w := Analysis.rationalScaledPhase (10 ^ 20) v 24 12
     let ε : ℝ := 2125763 / 10 ^ 20
     |Real.cos (v : ℝ) - (w.1 : ℝ)| ≤ ε ∧ |Real.sin (v : ℝ) - (w.2 : ℝ)| ≤ ε := by
   have hred : |((v / (2 : ℚ) ^ 12 : ℚ) : ℝ)| ≤ 1 := by
@@ -26,7 +26,7 @@ theorem scaledPhase_trig_bounds (v : ℚ) (hv : |(v : ℝ)| ≤ 4096) :
     linarith only [hv]
   have hp := pow_le_pow_left₀ (abs_nonneg _) hred 24
   have h :=
-    norm_scaled_phase_error (by norm_num only : 0 < 10 ^ 20) v 24 12
+    Analysis.norm_scaled_phase_error (by norm_num only : 0 < 10 ^ 20) v 24 12
       (by
         norm_num only; linarith only [hred])
       (by
@@ -34,24 +34,20 @@ theorem scaledPhase_trig_bounds (v : ℚ) (hv : |(v : ℝ)| ≤ 4096) :
       (by
         intro j hj
         interval_cases j <;>
-          norm_num only [roundedSquareBudget, Rat.cast_div, Rat.cast_sub, Rat.cast_mul,
+          norm_num only [Analysis.roundedSquareBudget, Rat.cast_div, Rat.cast_sub, Rat.cast_mul,
             Rat.cast_pow, Rat.cast_ofNat, Rat.cast_natCast])
-  norm_num only [roundedSquareBudget, Rat.cast_div, Rat.cast_sub, Rat.cast_mul, Rat.cast_pow,
-    Rat.cast_ofNat, Rat.cast_natCast] at h
+  norm_num only [Analysis.roundedSquareBudget, Rat.cast_div, Rat.cast_sub, Rat.cast_mul,
+    Rat.cast_pow, Rat.cast_ofNat, Rat.cast_natCast] at h
   have hr := (Complex.abs_re_le_norm _).trans h
   have hi := (Complex.abs_im_le_norm _).trans h
   rw [mul_comm Complex.I, Complex.exp_mul_I] at hr hi
   simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im, Complex.mul_I_re,
     Complex.mul_I_im, ← Complex.ofReal_ratCast, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
     Complex.ofReal_re, Complex.ofReal_im, zero_add, neg_zero, add_zero,
-    rationalComplexCast] at hr hi
+    Analysis.rationalComplexCast] at hr hi
   dsimp only
   norm_num only
   exact ⟨hr, hi⟩
-
-end PseudoPrime.Analysis
-
-namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
 /-- Compute the upper value and absolute slope enclosures from a single rational phase
 evaluation. Both are inputs to the Taylor estimate on the ordinate bracket. -/
@@ -70,7 +66,7 @@ every input in the supported phase range. -/
 theorem centerPhaseBudget_sound (v g : ℚ) (hphase : |((g * v : ℚ) : ℝ)| ≤ 4096) :
     ordinateTerm (v : ℝ) (g : ℝ) ≤ ((centerPhaseBudget v g).1 : ℝ) ∧
       |ordinateTermFirst (v : ℝ) (g : ℝ)| ≤ ((centerPhaseBudget v g).2 : ℝ) := by
-  have ht := Analysis.scaledPhase_trig_bounds (g * v) hphase
+  have ht := scaledPhase_trig_bounds (g * v) hphase
   rw [Rat.cast_mul] at ht
   let ε : ℝ := 2125763 / 10 ^ 20
   have inside {x y : ℝ} (h : |x - y| ≤ ε) : x ∈ Set.Icc (y - ε) (y + ε) :=
