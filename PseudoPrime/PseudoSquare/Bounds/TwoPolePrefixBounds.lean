@@ -145,7 +145,7 @@ theorem exists_odd_prime_neg_one_of_twoPolePrefixGap {n A : ℕ} (hn : Odd n) (h
   let : NeZero (4 * n) := ⟨Nat.mul_ne_zero (by norm_num only) hn.pos.ne'⟩
   let χ := NumberTheory.complexQuadraticCharacter n hn
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr
         (NumberTheory.complexQuadraticCharacter_isEven n hn))
   obtain ⟨p, hp, hd, hb, hv⟩ :=
@@ -201,7 +201,7 @@ theorem exists_odd_prime_neg_one_of_jointPrincipalGap {n A : ℕ} (hn : Odd n) (
   have hx0 : 0 < x := by linarith only [hx]
   have hs : 5 ≤ Real.sqrt x := by nlinarith only [Real.sq_sqrt hx0.le, Real.sqrt_nonneg x, hx]
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr
         (NumberTheory.complexQuadraticCharacter_isEven n hn))
   have hY : ∀ k ∈ Finset.Ioc 0 ⌊(13 : ℝ)⌋₊, (k : ℝ) ≤ (99 / 40 : ℝ) * x := by

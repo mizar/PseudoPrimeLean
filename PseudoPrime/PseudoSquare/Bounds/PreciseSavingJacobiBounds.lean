@@ -7,7 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PreciseSavingTheorem11S1
-public import PseudoPrime.PseudoSquare.Bounds.RefinedElementaryBounds
+public import PseudoPrime.NumberTheory.JacobiCharacterPrimeEvaluation
+public import PseudoPrime.NumberTheory.JacobiWitness.Basic
 
 /-! # Factor-aware negative Jacobi witnesses from precise reciprocal saving
 

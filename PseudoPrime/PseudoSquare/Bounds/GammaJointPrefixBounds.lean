@@ -34,7 +34,7 @@ theorem exists_negOneWitness_of_joint_prefix_separation {n Q : ℕ} (hn : Odd n)
   have hp :=
     (NumberTheory.primitiveCharacter_even_iff (NumberTheory.complexQuadraticCharacter n hn)).mpr
       (NumberTheory.complexQuadraticCharacter_isEven n hn)
-  have hA := AnalyticNumberTheory.DirichletLFunction.gammaResolvent_gammaFactor_0_le hp
+  have hA := AnalyticNumberTheory.DirichletL.gammaResolvent_gammaFactor_0_le hp
   have hne := NumberTheory.complexQuadraticCharacter_ne_one_of_not_square n hn hns
   by_contra hnone
   have hsmall :

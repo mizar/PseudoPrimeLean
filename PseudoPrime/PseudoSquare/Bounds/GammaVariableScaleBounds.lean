@@ -149,7 +149,7 @@ theorem exists_prime_negOne_variableScalePoly_GRH {n : ℕ} (hn : Odd n) (hns : 
               LLS.gammaVariableDyadicAllowance x +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (L + 7 / 5) x C) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (99 / 40 : ℝ) * x ∧ jacobiSym n p = -1 := by
@@ -172,7 +172,7 @@ theorem exists_neOneWitness_of_variable_scale_polynomial {n : ℕ} (hn : Odd n) 
               LLS.gammaVariableDyadicAllowance x +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (L + 7 / 5) x C) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (99 / 40 : ℝ) * x ∧ jacobiSym n p ≠ 1 := by
@@ -194,7 +194,7 @@ theorem negOneWitness_le_of_variable_scale_polynomial {n : ℕ} (hn : Odd n) (hn
               LLS.gammaVariableDyadicAllowance x +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (L + 7 / 5) x C)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
@@ -215,7 +215,7 @@ theorem neOneWitness_le_of_variable_scale_polynomial {n : ℕ} (hn : Odd n) (hns
               LLS.gammaVariableDyadicAllowance x +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (L + 7 / 5) x C)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
@@ -238,7 +238,7 @@ theorem QNegOne_le_of_variable_scale_polynomial {B : ℕ}
               LLS.gammaVariableDyadicAllowance x +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget (Real.log B) x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
     (QNegOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
@@ -265,7 +265,7 @@ theorem QNeOne_le_of_variable_scale_polynomial {B : ℕ}
               LLS.gammaVariableDyadicAllowance x +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget (Real.log B) x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
     (QNeOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
@@ -282,7 +282,7 @@ theorem Q_maxima_variableAsymmetricPoly_GRH {B a b : ℕ} {x C D P s t : ℝ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hB : 10 ≤ Real.log B)
     (hx : 2 ≤ x) (hab : a ≤ b) (hs : 1 < s) (hsb : s < b) (ha : (1 : ℝ) < a) (hat : (a : ℝ) < t)
     (hbx : (b : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j)
+    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j)
     (hcredit :
       C +
           ((LLS.gammaVariableSquareMass x - 11783423 / 25000000) * (Real.log B + 7 / 5) +
@@ -300,7 +300,7 @@ theorem Q_maxima_variableAsymmetricPoly_GRH {B a b : ℕ} {x C D P s t : ℝ}
             LLS.gammaVariableDyadicAllowance x +
             D) /
           2 ≤
-      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
     simpa only [Nat.floor_natCast] using hcredit.trans hg
   have habR : (a : ℝ) ≤ b := Nat.cast_le.mpr hab
   have hbR : (1 : ℝ) ≤ b := (ha.trans_le habR).le
@@ -317,7 +317,7 @@ theorem Q_maxima_leadingVariableAsymmetric_GRH {B a b : ℕ} {x C D P s t : ℝ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hB : 10 ≤ Real.log B)
     (hx : 2 ≤ x) (hab : a ≤ b) (hs : 1 < s) (hsb : s < b) (ha : 3 ≤ a) (hat : (a : ℝ) < t)
     (hbx : (b : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j)
+    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j)
     (hcredit :
       C +
           ((LLS.gammaVariableSquareMass x - 11783423 / 25000000) * (Real.log B + 7 / 5) +
@@ -337,7 +337,7 @@ theorem Q_maxima_leadingVariableAsymmetric_GRH {B a b : ℕ} {x C D P s t : ℝ}
             LLS.gammaVariableDyadicAllowance x +
             D) /
           2 ≤
-      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
     simpa only [Nat.floor_natCast] using hcredit.trans hg
   have habR : (a : ℝ) ≤ b := Nat.cast_le.mpr hab
   have haR : (3 : ℝ) ≤ a := Nat.cast_le.mpr ha

@@ -34,7 +34,7 @@ theorem exists_odd_prime_ne_one_of_logShift_gap {n B : ℕ} (hn : Odd n) (hns : 
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (99 / 40 : ℝ) * x ∧ jacobiSym n p ≠ 1 := by
   let : NeZero (4 * n) := ⟨Nat.mul_ne_zero (by norm_num only) hn.pos.ne'⟩
   have hC :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even
       (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff _).mpr
         (NumberTheory.complexQuadraticCharacter_isEven n hn))
@@ -85,7 +85,7 @@ theorem exists_odd_prime_neg_one_of_logShift_gap {n B : ℕ} (hn : Odd n) (hns :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (99 / 40 : ℝ) * x ∧ jacobiSym n p = -1 := by
   let : NeZero (4 * n) := ⟨Nat.mul_ne_zero (by norm_num only) hn.pos.ne'⟩
   have hC :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even
       (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff _).mpr
         (NumberTheory.complexQuadraticCharacter_isEven n hn))

@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.PseudoSquare.Bounds.RefinedElementaryBounds
 public import PseudoPrime.PseudoSquare.Bounds.PreciseSavingJacobiBounds
 public import PseudoPrime.LLS.PreciseSavingScaleBounds
 

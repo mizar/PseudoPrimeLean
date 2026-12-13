@@ -104,12 +104,6 @@ theorem fourPole_reduced_le_common (B : ℕ) : fourPoleReducedBound B ≤ fourPo
     mul_le_mul_of_nonneg_left ((sq_le_sq₀ hz (hz.trans hm)).mpr hm)
       (by norm_num only : (0 : ℝ) ≤ 777 / 1000)
 
-/-- The reduced candidate also preserves the former history-based bound.
-Input: any endpoint. Claim: neither entrance improvement worsens the legacy candidate.
-Proof: compose the two comparisons. Role: a direct legacy compatibility certificate. -/
-theorem fourPole_reduced_le_legacy (B : ℕ) : fourPoleReducedBound B ≤ fourPoleCumulativeBound B :=
-  (fourPole_reduced_le_common B).trans (fourPole_scale_le_legacy B)
-
 /-- Above the earliest reduced entrance, the new candidate strictly beats coefficient four fifths.
 Input: an endpoint logarithm at least nine hundred million.
 Claim: the reduced bound is strictly below four fifths times the logarithm squared.

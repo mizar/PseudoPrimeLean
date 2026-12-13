@@ -134,7 +134,7 @@ theorem QNeOne_le_classicalNeOneMaximum (B : ℕ) :
   apply Finset.sup_mono_fun
   intro n _
   have hn := NumberTheory.mem_admissibleFinset_iff.mp n.property
-  exact (PrimeTest.neOneWitness_classicalStop_bounds hn.pos hn.odd hn.not_isSquare _ _).1
+  exact PrimeTest.primeNeOneWitness_le_classicalFirstStop hn.odd _ _
 
 /-- The classical `≠ 1` maximum is at most `max 15 PseudoPrime.PseudoSquare.QNeOne`. -/
 theorem classicalNeOneMaximum_le_max_fifteen_QNeOne (B : ℕ) :
@@ -145,11 +145,11 @@ theorem classicalNeOneMaximum_le_max_fifteen_QNeOne (B : ℕ) :
   intro n _
   have hn := NumberTheory.mem_admissibleFinset_iff.mp n.property
   have hpoint :=
-    PrimeTest.neOneWitness_classicalStop_bounds hn.pos hn.odd hn.not_isSquare
+    PrimeTest.classicalNeOne_le_max15_witness hn.pos hn.odd hn.not_isSquare
       (PrimeTest.primeNeOneWitnessSet_nonempty_of_negOne
         (PrimeTest.primeNegOneWitnessSet_nonempty_of_odd_nonsquare hn.odd hn.not_isSquare))
       (PrimeTest.classicalNeOneSet_nonempty_of_odd_nonsquare hn.odd hn.not_isSquare)
-  exact hpoint.2.trans (max_le_max_left 15 (PseudoSquare.primeNeOneWitness_le_QNeOne n.property))
+  exact hpoint.trans (max_le_max_left 15 (PseudoSquare.primeNeOneWitness_le_QNeOne n.property))
 
 /-- Once `PseudoSquare.QNeOne` exceeds `15`, the classical maximum agrees with it permanently. -/
 theorem classicalNeOneMaximum_eq_QNeOne_of_fifteen_lt {B : ℕ} (hB : 15 < PseudoSquare.QNeOne B) :
@@ -173,7 +173,7 @@ theorem QNegOne_le_classicalNegOneMaximum (B : ℕ) :
   apply Finset.sup_mono_fun
   intro n _
   have hn := NumberTheory.mem_admissibleFinset_iff.mp n.property
-  exact (PrimeTest.primeNegOneWitness_le_classicalFirstStop_le_max hn.odd _ _).1
+  exact PrimeTest.primeNegOneWitness_le_classicalFirstStop hn.odd _ _
 
 /-- The classical pure `-1` maximum is at most `max 27 PseudoPrime.PseudoSquare.QNegOne`. -/
 theorem classicalNegOneMaximum_le_max_27_QNegOne (B : ℕ) :
@@ -184,10 +184,10 @@ theorem classicalNegOneMaximum_le_max_27_QNegOne (B : ℕ) :
   intro n _
   have hn := NumberTheory.mem_admissibleFinset_iff.mp n.property
   have hpoint :=
-    PrimeTest.primeNegOneWitness_le_classicalFirstStop_le_max hn.odd
+    PrimeTest.classicalFirstNegOne_le_max_27_primeWitness hn.odd
       (PrimeTest.primeNegOneWitnessSet_nonempty_of_odd_nonsquare hn.odd hn.not_isSquare)
       (PrimeTest.classicalNegOneSet_nonempty_of_odd_nonsquare hn.odd hn.not_isSquare)
-  exact hpoint.2.trans (max_le_max_left 27 (PseudoSquare.primeNegOneWitness_le_QNegOne n.property))
+  exact hpoint.trans (max_le_max_left 27 (PseudoSquare.primeNegOneWitness_le_QNegOne n.property))
 
 /-- Once `PseudoSquare.QNegOne` exceeds `27`, the classical and Wheel30 pure maxima equal it. -/
 theorem classicalNegOneMax_eq_QNegOne_of_gt_27 {B : ℕ} (hB : 27 < PseudoSquare.QNegOne B) :

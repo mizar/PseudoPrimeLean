@@ -6,7 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.RefinedTheorem11S1
+import PseudoPrime.LLS.PreciseSavingScaleBounds
+import PseudoPrime.PseudoSquare.Bounds.PreciseSavingJacobiBounds
 public import PseudoPrime.PseudoSquare.Bounds.ElementaryOmegaFinal
 
 /-! # The refined elementary envelope for least quadratic witnesses -/
@@ -16,7 +17,7 @@ public import PseudoPrime.PseudoSquare.Bounds.ElementaryOmegaFinal
 namespace PseudoPrime.PseudoSquare
 
 /-- The refined root log(4n)+(24/5)log(log(4n))+2.
-The elementary prime-factor bound controls the refined LLS correction by its final two terms.
+The precise elementary bound has a smaller additive constant and implies this estimate.
 Its square is the uniform real radius for least quadratic witnesses. -/
 noncomputable def refinedElementaryRoot (n : ℕ) : ℝ :=
   Real.log (4 * (n : ℝ)) + (24 / 5 : ℝ) * Real.log (Real.log (4 * (n : ℝ))) + 2
@@ -61,59 +62,28 @@ theorem refinedElementaryRoot_mono {n B : ℕ} (hn : 3 ≤ n) (hnB : n ≤ B) :
   unfold refinedElementaryRoot
   linarith only [hl, hll]
 
-/-- For odd n≥750, the refined LLS correction at level 4n is at most
-(24/5)log(log(4n))+2. Use the unconditional elementary prime-factor estimate
-and nonnegativity of the refined reciprocal saving. This is the large-input radius comparison. -/
-theorem refinedCorrectionTerm_le_elementary {n : ℕ} (hn : Odd n) (hn750 : 750 ≤ n) :
-    LLS.refinedCorrectionTerm (NumberTheory.characterModulus n) ≤
-      (24 / 5 : ℝ) * Real.log (Real.log (NumberTheory.characterModulus n)) + 2 := by
-  have hq : 3000 ≤ NumberTheory.characterModulus n := by
-    unfold NumberTheory.characterModulus
-    exact Nat.mul_le_mul_left 4 hn750
-  have hy := (AnalyticNumberTheory.Arithmetic.log_log_pos_of_le hq).2
-  have hc :=
-    AnalyticNumberTheory.Arithmetic.elementary_prime_count_term_le
-      AnalyticNumberTheory.Arithmetic.elementaryOmegaStatement hn hn750
-  have ha : 0 ≤ LLS.refinedAuxiliaryTerm (NumberTheory.characterModulus n) := le_max_left _ _
-  norm_num only [AnalyticNumberTheory.Arithmetic.elementaryOmegaConstant] at hc
-  unfold LLS.refinedCorrectionTerm
-  apply max_le
-  · linarith only [hy]
-  · linarith only [hc, ha]
-
-/-- Under GRH, an odd nonsquare n≥750 has its least odd-prime negative Jacobi
-witness within the refined elementary radius. Apply the refined LLS character theorem at 4n,
-convert the character value to a negative Jacobi witness, and bound the correction.
-This supplies the large-input branch without dropping the modulus or odd-prime conditions. -/
+/-- Under GRH the least negative Jacobi witness of an odd nonsquare n ≥ 750
+lies within the refined elementary radius. Apply the precise-saving bound
+at level 4n and increase the additive constant from 7031/5000 to two.
+This supplies the large-input branch of the cumulative bound. -/
 theorem negOneWitness_le_refinedElementary_large_GRH {n : ℕ} (hn : Odd n) (hns : ¬IsSquare n)
     (hn750 : 750 ≤ n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤ refinedElementaryRadius n := by
-  let _ : NeZero (4 * n) := ⟨Nat.mul_ne_zero (by norm_num only) (Odd.pos hn).ne'⟩
   have hq : 3000 ≤ 4 * n := Nat.mul_le_mul_left 4 hn750
-  obtain ⟨p, hp, hd, hv, hb⟩ :=
-    LLS.exists_prime_character_ne_one_le_refinedRadius (NumberTheory.complexQuadraticCharacter n hn)
-      hq (NumberTheory.complexQuadraticCharacter_ne_one_of_not_square n hn hns) hGRH
-  have hm := NumberTheory.negOneWitness_mem_of_quadratic_ne_one n hn hp hd hv
-  have hleast : (NumberTheory.primeNegOneWitness n hw : ℝ) ≤ p :=
-    Nat.cast_le.mpr (NumberTheory.primeNegOneWitness_le n hw hm)
-  have hc := refinedCorrectionTerm_le_elementary hn hn750
-  simp only [NumberTheory.characterModulus, Nat.cast_mul, Nat.cast_ofNat] at hc
-  have hbase : LLS.refinedRadiusRoot (4 * n) ≤ refinedElementaryRoot n := by
-    unfold LLS.refinedRadiusRoot refinedElementaryRoot
-    simp only [Nat.cast_mul, Nat.cast_ofNat]
-    linarith only [hc]
-  have hnonneg : 0 ≤ LLS.refinedRadiusRoot (4 * n) :=
-    (Analysis.eight_lt_log_level hq).le.trans (le_add_of_nonneg_right (le_max_left _ _)) |>.trans'
-      (by norm_num only)
-  have hright : 0 ≤ refinedElementaryRoot n :=
-    (by norm_num only : (0 : ℝ) ≤ 172 / 25).trans
-      (refinedElementaryRoot_gt ((by norm_num only : 3 ≤ 750).trans hn750)).le
-  exact hleast.trans (hb.trans ((sq_le_sq₀ hnonneg hright).mpr hbase))
+  have hpos : 0 ≤ LLS.preciseSavingRadiusRoot (4 * n) :=
+    (show 0 ≤ Real.log (4 * n : ℕ) by linarith only [Analysis.eight_lt_log_level hq]).trans
+      (le_add_of_nonneg_right (le_max_left _ _))
+  have hroot : LLS.preciseElementaryRoot (4 * n) ≤ refinedElementaryRoot n := by
+    simp only [LLS.preciseElementaryRoot, refinedElementaryRoot, Nat.cast_mul, Nat.cast_ofNat]
+    exact add_le_add le_rfl (by norm_num only)
+  exact
+    (leastWitness_le_preciseSaving hn hns hn750 hGRH hw).trans
+      (pow_le_pow_left₀ hpos ((LLS.preciseSavingRoot_le_elementary hn hn750).trans hroot) 2)
 
 /-- Under GRH, every odd nonsquare n≥3 has its least negative Jacobi witness
 within the refined elementary radius. Inputs below 750 reuse the existing bound 31;
-larger inputs use the refined LLS theorem. This is the full pointwise input to the maximum. -/
+larger inputs use the precise-saving theorem. This is the full pointwise input to the maximum. -/
 theorem primeNegOneWitness_le_refinedElementaryRadius {n : ℕ} (hn3 : 3 ≤ n) (hn : Odd n)
     (hns : ¬IsSquare n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :

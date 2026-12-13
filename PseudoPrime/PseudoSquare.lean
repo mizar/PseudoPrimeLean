@@ -142,6 +142,7 @@ public import PseudoPrime.PseudoSquare.Bounds.FourPoleLegacyComparison
 public import PseudoPrime.PseudoSquare.Bounds.GammaCommonBounds
 public import PseudoPrime.PseudoSquare.Bounds.GammaLegacyComparison
 public import PseudoPrime.PseudoSquare.Bounds.FourPoleAbelComparison
+public import PseudoPrime.PseudoSquare.Bounds.ConcaveFitting
 
 /-!
 # PseudoSquare umbrella module

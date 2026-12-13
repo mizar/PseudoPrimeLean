@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.Selfridge.LogBounds
+import PseudoPrime.PrimeTestBounds.Selfridge.WitnessTransfer
 public import PseudoPrime.PseudoSquare.Bounds.QNeOneLogSq
 public import PseudoPrime.PseudoSquare.Bounds.ElementaryOmegaFinal
 
@@ -28,20 +29,12 @@ theorem classicalFirstStopNeOne_cast_le_log_sq_of_49_le
           (PrimeTest.classicalNeOneSet_nonempty_of_odd_nonsquare hn hns) :
         ℝ) ≤
       Real.log (n : ℝ) ^ 2 := by
-  let hs := PrimeTest.classicalNeOneSet_nonempty_of_odd_nonsquare hn hns
   obtain ⟨hw, hqR⟩ :=
     PseudoSquare.exists_neOneWitness_le_log_sq_of_odd_nonsquare hGRH hn hns
       ((by decide : 11 ≤ 49).trans hn49)
-  have hmax := PrimeTest.neOneWitness_classicalStop_bounds hn.pos hn hns hw hs
-  have hmaxR :
-    (PrimeTest.firstStopNeOne PrimeTest.isClassicalCandidate n hs : ℝ) ≤
-      ((max 15 (NumberTheory.primeNeOneWitness n hw) : ℕ) : ℝ) := by
-    exact_mod_cast hmax.2
-  have hlog : (15 : ℝ) ≤ Real.log (n : ℝ) ^ 2 := (fifteen_lt_log_sq_of_forty_nine_le hn49).le
-  have hmaxlog :
-    ((max 15 (NumberTheory.primeNeOneWitness n hw) : ℕ) : ℝ) ≤ Real.log (n : ℝ) ^ 2 := by
-    simpa only [Nat.cast_max, Nat.cast_ofNat] using (max_le hlog hqR)
-  exact hmaxR.trans hmaxlog
+  simpa only [PrimeTest.selfridgeD_natAbs] using
+    classicalD_ne_natAbs_le_of_primeWitness hn hns hw (fifteen_lt_log_sq_of_forty_nine_le hn49).le
+      hqR
 
 /-- Under GRH, the absolute classical discriminant at the factor-detecting first stop is at most
 `(log n)²` for odd nonsquares `n ≥ 49`. Rewrite its absolute value as the stopping index and reuse

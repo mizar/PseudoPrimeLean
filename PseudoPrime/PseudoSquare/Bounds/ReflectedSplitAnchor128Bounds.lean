@@ -43,7 +43,7 @@ theorem exists_odd_prime_neg_one_of_anchor128_gap {n B : ℕ} (hn : Odd n) (hns 
   have hcost :=
     div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hcard hlog) (Real.sqrt_nonneg x)
   have hC :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even
       (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff _).mpr
         (NumberTheory.complexQuadraticCharacter_isEven n hn))

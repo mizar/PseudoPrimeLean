@@ -154,13 +154,4 @@ theorem QNegOne_le_nearSquare_gamma_log_700 {B : ℕ} (hB : 700 ≤ Real.log B)
       (Real.log_le_log hn0 hnB)
       (NumberTheory.primeNegOneWitnessSet_nonempty_of_odd_nonsquare ha.odd ha.not_isSquare)
 
-/-- Under GRH and log B ≥ 1000, the finite maximum of least negative
-odd-prime Jacobi witnesses through B is at most (99/100)(log B)².
-The common endpoint theorem covers every admissible input, including those
-below the original analytic level gate. No finite enumeration is used. -/
-theorem QNegOne_le_nearSquare_gamma_log_1000 {B : ℕ} (hB : 1000 ≤ Real.log B)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    (QNegOne B : ℝ) ≤ (99 / 100 : ℝ) * (Real.log B) ^ 2 := by
-  exact QNegOne_le_nearSquare_gamma_log_700 (by linarith only [hB]) hGRH
-
 end PseudoPrime.PseudoSquare
