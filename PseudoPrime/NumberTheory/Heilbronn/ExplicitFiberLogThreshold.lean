@@ -157,19 +157,6 @@ theorem le_log_log_3084000000_10_19 {p : ℕ}
   have hmono := Real.log_le_log (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hP)) (Nat.cast_le.mpr hlarge)
   exact hbase.trans (Real.log_le_log hlogbase hmono)
 
-/-- The refined 3.084-billion estimate implies the former 3.08-billion bound. -/
-theorem le_log_log_3080000000_10_19 {p : ℕ}
-    (hlarge : explicitFiniteFiberPrimeThreshold 4449271510 ≤ p) :
-    (3080000000 : ℝ) ≤ Real.log (Real.log p) := by
-  exact le_trans (by norm_num only) (le_log_log_3084000000_10_19 hlarge)
-
-/-- The explicit 3.08-billion double-log estimate also implies the coarser
-3-billion estimate used by the scale budget. -/
-theorem le_log_log_3000000000_10_19 {p : ℕ}
-    (hlarge : explicitFiniteFiberPrimeThreshold 4449271510 ≤ p) :
-    (3000000000 : ℝ) ≤ Real.log (Real.log p) := by
-  exact le_trans (by norm_num only) (le_log_log_3080000000_10_19 hlarge)
-
 /-- Every p≥P(76598623) satisfies log log p≥53,000,000. This lower
 bound supports the reduced starting parameter at scale 19/10. -/
 theorem le_log_log_53000000 {p u : ℕ} (hu : 76598623 ≤ u)

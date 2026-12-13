@@ -26,7 +26,7 @@ all its multiples starting at p squared must store a factor at most p.
 The conditions imply that the table agrees with Nat.minFac; no independent primality
 test for each diagonal entry is required. Values outside the certified range are irrelevant.
 A finite sieve checker can provide these conditions for shared prime-membership proofs. -/
-structure SmallestPrimeFactorTableCertificate (bound : ℕ) (factor : ℕ → ℕ) : Prop where
+structure LeastPrimeFactorTable (bound : ℕ) (factor : ℕ → ℕ) : Prop where
   /-- Every certified factor is at least two. -/
   two_le_factor : ∀ n, 2 ≤ n → n ≤ bound → 2 ≤ factor n
   /-- Every certified factor divides its index. -/
@@ -34,13 +34,13 @@ structure SmallestPrimeFactorTableCertificate (bound : ℕ) (factor : ℕ → �
   /-- A diagonal candidate bounds the stored factors of its multiples from p squared. -/
   multiples_le : ∀ p n, 2 ≤ p → p ^ 2 ≤ n → n ≤ bound → factor p = p → p ∣ n → factor n ≤ p
 
-namespace SmallestPrimeFactorTableCertificate
+namespace LeastPrimeFactorTable
 
 /-- A prime in the certified interval is a diagonal entry.
 The stored factor divides the prime and is at least two, so it must equal the prime.
 This establishes the diagonal premise for the smallest prime factor of a composite. -/
 theorem factor_eq_self_of_prime {bound : ℕ} {factor : ℕ → ℕ}
-    (h : SmallestPrimeFactorTableCertificate bound factor) {p : ℕ} (hp : p.Prime) (hb : p ≤ bound) :
+    (h : LeastPrimeFactorTable bound factor) {p : ℕ} (hp : p.Prime) (hb : p ≤ bound) :
     factor p = p := by
   exact (Nat.dvd_prime_two_le hp (h.two_le_factor p hp.two_le hb)).mp (h.factor_dvd p hp.two_le hb)
 
@@ -49,9 +49,8 @@ The divisibility conditions give the lower bound. At a composite index, its smal
 prime factor is a diagonal entry and its square is at most the index, so the multiples
 condition gives the reverse bound. Prime indices are diagonal directly.
 This proves table correctness without a separate primality check for each candidate. -/
-theorem factor_eq_minFac {bound : ℕ} {factor : ℕ → ℕ}
-    (h : SmallestPrimeFactorTableCertificate bound factor) {n : ℕ} (hn : 2 ≤ n) (hb : n ≤ bound) :
-    factor n = n.minFac := by
+theorem factor_eq_minFac {bound : ℕ} {factor : ℕ → ℕ} (h : LeastPrimeFactorTable bound factor)
+    {n : ℕ} (hn : 2 ≤ n) (hb : n ≤ bound) : factor n = n.minFac := by
   have hn0 : 0 < n := Nat.zero_lt_two.trans_le hn
   have hlo := Nat.minFac_le_of_dvd (h.two_le_factor n hn hb) (h.factor_dvd n hn hb)
   by_cases hp : n.Prime
@@ -69,10 +68,10 @@ theorem factor_eq_minFac {bound : ℕ} {factor : ℕ → ℕ}
 stored factor equals itself. Rewrite the table entry as Nat.minFac and apply the
 prime characterization. This gives the shared membership theorem for finite witnesses. -/
 theorem prime_iff_factor_eq_self {bound : ℕ} {factor : ℕ → ℕ}
-    (h : SmallestPrimeFactorTableCertificate bound factor) {n : ℕ} (hn : 2 ≤ n) (hb : n ≤ bound) :
+    (h : LeastPrimeFactorTable bound factor) {n : ℕ} (hn : 2 ≤ n) (hb : n ≤ bound) :
     n.Prime ↔ factor n = n := by
   rw [h.factor_eq_minFac hn hb, Nat.prime_def_minFac, and_iff_right hn]
 
-end SmallestPrimeFactorTableCertificate
+end LeastPrimeFactorTable
 
 end PseudoPrime.NumberTheory

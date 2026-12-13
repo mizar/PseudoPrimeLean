@@ -75,7 +75,7 @@ Reflect both Boolean components and assemble their divisor and multiples fields.
 The certificate then identifies all table entries with Nat.minFac. -/
 theorem smallestPrimeFactorTableCheck_sound {bound : ℕ} {factor : ℕ → ℕ}
     (h : smallestPrimeFactorTableCheck bound factor = true) :
-    SmallestPrimeFactorTableCertificate bound factor := by
+    LeastPrimeFactorTable bound factor := by
   have hc := Bool.and_eq_true_iff.mp h
   have hf := smallestPrimeFactorDivisorCheck_sound hc.1
   exact
@@ -92,7 +92,7 @@ def smallestPrimeFactorPrimeListCheck (bound : ℕ) (factor : ℕ → ℕ) (ps :
 Reflect its interval and diagonal conditions and apply the certified table's
 prime characterization. This shares the table proof across residue witnesses. -/
 theorem smallestPrimeFactorPrimeListCheck_sound {bound : ℕ} {factor : ℕ → ℕ} {ps : List ℕ}
-    (ht : SmallestPrimeFactorTableCertificate bound factor)
+    (ht : LeastPrimeFactorTable bound factor)
     (hc : smallestPrimeFactorPrimeListCheck bound factor ps = true) : ∀ p ∈ ps, p.Prime := by
   intro p hp
   have hb : 2 ≤ p ∧ p ≤ bound ∧ factor p = p := of_decide_eq_true ((List.all_eq_true.mp hc) p hp)

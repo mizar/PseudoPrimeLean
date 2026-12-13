@@ -52,7 +52,8 @@ theorem eventually_log_power_le_card_coprime_primes {b A : ℝ} (hb : 1 < b) (hb
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hpi :=
     hL.eventually (eventually_rpow_le_primeCounting_floor (C := 4) (zero_lt_one.trans hb) hbA)
-  have hsmall := hL.eventually (eventually_const_mul_rpow_le_rpow (b := 1) (C := 1 / Real.log 2) hb)
+  have hsmall :=
+    hL.eventually (Analysis.eventually_const_mul_rpow_le_rpow (b := 1) (C := 1 / Real.log 2) hb)
   filter_upwards [hpi, hsmall, Filter.eventually_gt_atTop (0 : ℕ)] with q hpiq hs hq
   have homega := primeFactors_card_le_log_div_log_two hq
   rw [Real.rpow_one] at hs

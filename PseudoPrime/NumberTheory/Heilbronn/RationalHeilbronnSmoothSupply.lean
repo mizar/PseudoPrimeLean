@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.Combinatorics.ChoosePowerBounds
 public import PseudoPrime.NumberTheory.Heilbronn.SmoothPrimeProductCount
+public import PseudoPrime.NumberTheory.PrimeCountPowerLower
 public import PseudoPrime.Analysis.RationalHeilbronnSmoothBudget
 public import PseudoPrime.NumberTheory.Heilbronn.RationalEnergyScales
 
@@ -43,11 +44,10 @@ theorem eventually_smooth_count_at_rational_cutoff {a t : ℕ} {A : ℝ} (ha : 0
     hL.eventually
       (NumberTheory.eventually_rpow_le_primeCounting_floor (C := 2) (zero_lt_one.trans hb) hbA)
   have hBfloor :=
-    hL.eventually (NumberTheory.eventually_rpow_le_nat_floor_rpow (b := 0) (by norm_num only) hAp)
+    hL.eventually (Analysis.eventually_rpow_le_nat_floor_rpow (b := 0) (by norm_num only) hAp)
   have hCfloor :=
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
-      (NumberTheory.eventually_rpow_le_nat_floor_rpow (b := 0) (A := beta) (by norm_num only)
-        hbetap)
+      (Analysis.eventually_rpow_le_nat_floor_rpow (b := 0) (A := beta) (by norm_num only) hbetap)
   have hlogc := hL.eventually (Real.tendsto_log_atTop.eventually_ge_atTop (2 * c))
   filter_upwards [hM, hBfloor, hCfloor, hlogc, hL.eventually hgap, hL.eventually_ge_atTop 2,
     Filter.eventually_gt_atTop (0 : ℕ),
