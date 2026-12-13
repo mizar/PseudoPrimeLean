@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrincipalUpperRows
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalUpperRows
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper82Block0
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper82Block1
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper82Block2
@@ -19,51 +19,27 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper82Block8
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper82Block9
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper82Block10
 
-/-! # Full principal upper bound at cutoff 82 -/
+/-! # Principal upper bound at cutoff 82 -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Combine the independently checked numerical blocks at cutoff 82. -/
-private def rows : List UniformFineUpperRow :=
-  uniformUpper82Block0 ++ uniformUpper82Block1 ++ uniformUpper82Block2 ++ uniformUpper82Block3 ++
-    uniformUpper82Block4 ++
-    uniformUpper82Block5 ++
-    uniformUpper82Block6 ++
-    uniformUpper82Block7 ++
-    uniformUpper82Block8 ++
-    uniformUpper82Block9 ++
-    uniformUpper82Block10
-
-/-- Every row passes the numerical upper weight checker. -/
-private theorem rows_checked : rows.all UniformFineUpperRow.check = true := by
-  simp only [rows, List.all_append, uniform_upper82_check0, uniform_upper82_check1,
-    uniform_upper82_check2, uniform_upper82_check3, uniform_upper82_check4, uniform_upper82_check5,
-    uniform_upper82_check6, uniform_upper82_check7, uniform_upper82_check8, uniform_upper82_check9,
-    uniform_upper82_check10, Bool.and_self]
-
-/-- Each supported prime power selects a row at the correct cutoff. -/
-private theorem row_covered :
-    ∀ n ∈ Finset.Ioc 0 1148,
-      IsPrimePow n →
-        uniformUpperLookup 82 rows n ∈ rows ∧
-          (uniformUpperLookup 82 rows n).index = n ∧ (uniformUpperLookup 82 rows n).cut = 82 := by
-  decide +kernel
-
-/-- The exact rational sum of the checked upper inputs has the stated cap. -/
-private theorem sum_checked :
-    (∑ n ∈ Finset.Ioc 0 1148,
-          quarterPsiUpper n (uniformEulerAtom n) * uniformUpperWeight 82 rows n :
-        ℚ) ≤
-      29835 / 10000 := by
-  decide +kernel
-
-/-- The full principal series at cutoff 82 is bounded by the rational certificate. -/
+/-- The full principal series at cutoff 82 is at most 29835 / 10000. Join the checked
+intervals through 1148, apply finite support, and compare rational bounds. -/
 public theorem uniform_principal_upper82 :
     (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 82 n).re ≤
       29835 / 10000 := by
-  have h :=
-    uniform_principal_upper_of_rows (X := 82) (N := 1148) (by decide) (by decide) (by decide) rows
-      rows_checked row_covered sum_checked
-  simpa only [Rat.cast_ofNat, Rat.cast_div, Nat.cast_ofNat] using h
+  have h0 := uniform_segment82_0
+  have h1 := principalSegment_join (by decide) (by decide) h0 uniform_segment82_1
+  have h2 := principalSegment_join (by decide) (by decide) h1 uniform_segment82_2
+  have h3 := principalSegment_join (by decide) (by decide) h2 uniform_segment82_3
+  have h4 := principalSegment_join (by decide) (by decide) h3 uniform_segment82_4
+  have h5 := principalSegment_join (by decide) (by decide) h4 uniform_segment82_5
+  have h6 := principalSegment_join (by decide) (by decide) h5 uniform_segment82_6
+  have h7 := principalSegment_join (by decide) (by decide) h6 uniform_segment82_7
+  have h8 := principalSegment_join (by decide) (by decide) h7 uniform_segment82_8
+  have h9 := principalSegment_join (by decide) (by decide) h8 uniform_segment82_9
+  have h10 := principalSegment_join (by decide) (by decide) h9 uniform_segment82_10
+  have h := principal_upper_of_segment (v := 29835 / 10000) (by decide) h10 (by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat] using h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

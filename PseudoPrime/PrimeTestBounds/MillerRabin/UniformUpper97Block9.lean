@@ -6,16 +6,14 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformFineUpperCertificate
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrincipalUpperRows
 
-/-! # Principal upper rows at cutoff 97 -/
-
-@[expose] public section
+/-! # Principal upper bound at 97 on (971, 1097] -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Rational upper rows for cutoff 97, part 10. -/
-def uniformUpper97Block9 : List UniformFineUpperRow :=
+/-- Logarithm, coordinate, root and exponential inputs for the local weight check. -/
+private def rows : List (UpperRow 1000000 100000000) :=
   [⟨97, 977, 3, 2309774, 2309777, 340440, 340445, 31256999, 1405565900, 87⟩,
     ⟨97, 983, 3, 2315897, 2315900, 333828, 333832, 31352830, 1396302954, 79⟩,
     ⟨97, 991, 3, 2324002, 2324005, 325074, 325078, 31480152, 1384133065, 70⟩,
@@ -38,8 +36,12 @@ def uniformUpper97Block9 : List UniformFineUpperRow :=
     ⟨97, 1093, 3, 2421969, 2421972, 219270, 219274, 33060550, 1245167423, 11⟩,
     ⟨97, 1097, 3, 2425622, 2425625, 215325, 215329, 33120990, 1240264914, 10⟩]
 
-/-- The logarithm, exponential, and square-root endpoints in this block are valid. -/
-theorem uniform_upper97_check9 : uniformUpper97Block9.all UniformFineUpperRow.check = true := by
-  decide +kernel
+/-- The principal sum at 97 on (971, 1097] is at most the rational sum of
+the checked logarithm and weight products. Only the left interval includes a shared endpoint. -/
+public theorem uniform_segment97_9 :
+    principalSegment 97 971 1097 ≤ ((5151410836991 / 100000000000000000 : ℚ) : ℝ) := by
+  exact
+    principalSegment_lookup_le (by decide) (by decide) rows (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

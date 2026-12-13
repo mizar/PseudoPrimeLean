@@ -76,4 +76,28 @@ theorem quarter_principal_rows_upper {X : ℝ} (hX : 0 < X) (N : ℕ) (hN : ⌊1
   · have hz := ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpow
     simp only [hz, quarterPsiUpper, ite_eq_right hpow, Rat.cast_zero, zero_mul, le_refl]
 
+/-- The real principal sum at cutoff X over indices a < n ≤ b. The endpoints let
+independent certificates specify their contributions without exporting their input rows. -/
+noncomputable def principalSegment (X a b : ℕ) : ℝ :=
+  ∑ n ∈ Finset.Ioc a b, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re
+
+/-- For ordered endpoints a ≤ b ≤ c, add rational upper bounds on the two adjacent
+principal sums. The shared endpoint occurs in the left interval only. -/
+theorem principalSegment_join {X a b c : ℕ} {u v : ℚ} (hab : a ≤ b) (hbc : b ≤ c)
+    (hu : principalSegment X a b ≤ (u : ℝ)) (hv : principalSegment X b c ≤ (v : ℝ)) :
+    principalSegment X a c ≤ ((u + v : ℚ) : ℝ) := by
+  unfold principalSegment at hu hv ⊢
+  rw [← Finset.sum_Ioc_consecutive _ hab hbc, Rat.cast_add]
+  exact add_le_add hu hv
+
+/-- At a positive integer cutoff X, an upper bound on the range through 14X suffices
+for the full series. Apply the support theorem, then round up to the requested rational cap. -/
+theorem principal_upper_of_segment {X : ℕ} {u v : ℚ} (hX : 0 < X)
+    (h : principalSegment X 0 (14 * X) ≤ (u : ℝ)) (hu : u ≤ v) :
+    (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re ≤ (v : ℝ) := by
+  have hp := quarter_principal_support_upper (Nat.cast_pos.mpr hX)
+  rw [show 14 * (X : ℝ) = ((14 * X : ℕ) : ℝ) by simp only [Nat.cast_mul, Nat.cast_ofNat],
+    Nat.floor_natCast] at hp
+  exact hp.trans (h.trans (Rat.cast_le.mpr hu))
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

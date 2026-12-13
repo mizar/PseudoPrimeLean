@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrincipalUpperRows
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalUpperRows
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper96Block0
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper96Block1
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper96Block2
@@ -20,52 +20,28 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper96Block9
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper96Block10
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper96Block11
 
-/-! # Full principal upper bound at cutoff 96 -/
+/-! # Principal upper bound at cutoff 96 -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Combine the independently checked numerical blocks at cutoff 96. -/
-private def rows : List UniformFineUpperRow :=
-  uniformUpper96Block0 ++ uniformUpper96Block1 ++ uniformUpper96Block2 ++ uniformUpper96Block3 ++
-    uniformUpper96Block4 ++
-    uniformUpper96Block5 ++
-    uniformUpper96Block6 ++
-    uniformUpper96Block7 ++
-    uniformUpper96Block8 ++
-    uniformUpper96Block9 ++
-    uniformUpper96Block10 ++
-    uniformUpper96Block11
-
-/-- Every row passes the numerical upper weight checker. -/
-private theorem rows_checked : rows.all UniformFineUpperRow.check = true := by
-  simp only [rows, List.all_append, uniform_upper96_check0, uniform_upper96_check1,
-    uniform_upper96_check2, uniform_upper96_check3, uniform_upper96_check4, uniform_upper96_check5,
-    uniform_upper96_check6, uniform_upper96_check7, uniform_upper96_check8, uniform_upper96_check9,
-    uniform_upper96_check10, uniform_upper96_check11, Bool.and_self]
-
-/-- Each supported prime power selects a row at the correct cutoff. -/
-private theorem row_covered :
-    ∀ n ∈ Finset.Ioc 0 1344,
-      IsPrimePow n →
-        uniformUpperLookup 96 rows n ∈ rows ∧
-          (uniformUpperLookup 96 rows n).index = n ∧ (uniformUpperLookup 96 rows n).cut = 96 := by
-  decide +kernel
-
-/-- The exact rational sum of the checked upper inputs has the stated cap. -/
-private theorem sum_checked :
-    (∑ n ∈ Finset.Ioc 0 1344,
-          quarterPsiUpper n (uniformEulerAtom n) * uniformUpperWeight 96 rows n :
-        ℚ) ≤
-      32560 / 10000 := by
-  decide +kernel
-
-/-- The full principal series at cutoff 96 is bounded by the rational certificate. -/
+/-- The full principal series at cutoff 96 is at most 32560 / 10000. Join the checked
+intervals through 1344, apply finite support, and compare rational bounds. -/
 public theorem uniform_principal_upper96 :
     (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 96 n).re ≤
       32560 / 10000 := by
-  have h :=
-    uniform_principal_upper_of_rows (X := 96) (N := 1344) (by decide) (by decide) (by decide) rows
-      rows_checked row_covered sum_checked
-  simpa only [Rat.cast_ofNat, Rat.cast_div, Nat.cast_ofNat] using h
+  have h0 := uniform_segment96_0
+  have h1 := principalSegment_join (by decide) (by decide) h0 uniform_segment96_1
+  have h2 := principalSegment_join (by decide) (by decide) h1 uniform_segment96_2
+  have h3 := principalSegment_join (by decide) (by decide) h2 uniform_segment96_3
+  have h4 := principalSegment_join (by decide) (by decide) h3 uniform_segment96_4
+  have h5 := principalSegment_join (by decide) (by decide) h4 uniform_segment96_5
+  have h6 := principalSegment_join (by decide) (by decide) h5 uniform_segment96_6
+  have h7 := principalSegment_join (by decide) (by decide) h6 uniform_segment96_7
+  have h8 := principalSegment_join (by decide) (by decide) h7 uniform_segment96_8
+  have h9 := principalSegment_join (by decide) (by decide) h8 uniform_segment96_9
+  have h10 := principalSegment_join (by decide) (by decide) h9 uniform_segment96_10
+  have h11 := principalSegment_join (by decide) (by decide) h10 uniform_segment96_11
+  have h := principal_upper_of_segment (v := 32560 / 10000) (by decide) h11 (by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat] using h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

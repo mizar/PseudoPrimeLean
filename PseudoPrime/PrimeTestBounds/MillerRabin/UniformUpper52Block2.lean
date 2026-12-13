@@ -6,16 +6,14 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformFineUpperCertificate
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrincipalUpperRows
 
-/-! # Principal upper rows at cutoff 52 -/
-
-@[expose] public section
+/-! # Principal upper bound at 52 on (125, 227] -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Rational upper rows for cutoff 52, part 3. -/
-def uniformUpper52Block2 : List UniformFineUpperRow :=
+/-- Logarithm, coordinate, root and exponential inputs for the local weight check. -/
+private def rows : List (UpperRow 1000000 100000000) :=
   [⟨52, 127, 1, 892942, 892945, 1870619, 1870623, 11269427, 6492313887, 260885⟩,
     ⟨52, 128, 1, 900785, 900788, 1862148, 1862153, 11313708, 6437549776, 256195⟩,
     ⟨52, 131, 1, 923952, 923955, 1837128, 1837132, 11445523, 6278480536, 242678⟩,
@@ -38,8 +36,12 @@ def uniformUpper52Block2 : List UniformFineUpperRow :=
     ⟨52, 223, 2, 1455927, 1455930, 1262595, 1262599, 14933184, 3534581830, 50659⟩,
     ⟨52, 227, 2, 1473705, 1473708, 1243395, 1243399, 15066519, 3467365202, 47409⟩]
 
-/-- The logarithm, exponential, and square-root endpoints in this block are valid. -/
-theorem uniform_upper52_check2 : uniformUpper52Block2.all UniformFineUpperRow.check = true := by
-  decide +kernel
+/-- The principal sum at 52 on (125, 227] is at most the rational sum of
+the checked logarithm and weight products. Only the left interval includes a shared endpoint. -/
+public theorem uniform_segment52_2 :
+    principalSegment 52 125 227 ≤ ((3295669534896297 / 25000000000000000 : ℚ) : ℝ) := by
+  exact
+    principalSegment_lookup_le (by decide) (by decide) rows (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

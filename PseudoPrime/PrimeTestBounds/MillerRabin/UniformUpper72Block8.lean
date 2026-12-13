@@ -6,16 +6,14 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformFineUpperCertificate
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrincipalUpperRows
 
-/-! # Principal upper rows at cutoff 72 -/
-
-@[expose] public section
+/-! # Principal upper bound at 72 on (829, 971] -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Rational upper rows for cutoff 72, part 9. -/
-def uniformUpper72Block8 : List UniformFineUpperRow :=
+/-- Logarithm, coordinate, root and exponential inputs for the local weight check. -/
+private def rows : List (UpperRow 1000000 100000000) :=
   [⟨72, 839, 4, 2455543, 2455546, 183010, 183014, 28965496, 1200826413, 5⟩,
     ⟨72, 841, 4, 2457924, 2457927, 180438, 180443, 29000000, 1197741855, 5⟩,
     ⟨72, 853, 4, 2472092, 2472095, 165137, 165141, 29206163, 1179554704, 3⟩,
@@ -38,8 +36,12 @@ def uniformUpper72Block8 : List UniformFineUpperRow :=
     ⟨72, 967, 4, 2597531, 2597534, 29663, 29667, 31096623, 1030107328, 1⟩,
     ⟨72, 971, 4, 2601659, 2601662, 25205, 25209, 31160872, 1025525330, 1⟩]
 
-/-- The logarithm, exponential, and square-root endpoints in this block are valid. -/
-theorem uniform_upper72_check8 : uniformUpper72Block8.all UniformFineUpperRow.check = true := by
-  decide +kernel
+/-- The principal sum at 72 on (829, 971] is at most the rational sum of
+the checked logarithm and weight products. Only the left interval includes a shared endpoint. -/
+public theorem uniform_segment72_8 :
+    principalSegment 72 829 971 ≤ ((14833065663 / 6250000000000000 : ℚ) : ℝ) := by
+  exact
+    principalSegment_lookup_le (by decide) (by decide) rows (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

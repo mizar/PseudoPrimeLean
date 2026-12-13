@@ -6,16 +6,14 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterWeightUpperCertificate
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalEulerUpper
 
-/-! # Upper principal rows at cutoff 184, block 1 -/
-
-@[expose] public section
+/-! # Principal upper bound at 184 on (59, 157] -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Rational weight certificates for a block of prime powers. -/
-def quarterUpperRows184Block1 : List QuarterUpperWeightRow :=
+/-- Logarithm, coordinate, root and exponential inputs for the local weight check. -/
+private def rows : List (UpperRow 1000 1000000) :=
   [⟨184, 61, 2, 1103, 1106, 4026, 4030, 7810, 56036317074, 20241⟩,
     ⟨184, 64, 2, 1055, 1058, 3974, 3978, 8000, 53196893387, 19506⟩,
     ⟨184, 67, 1, 1009, 1012, 3924, 3928, 8185, 50602450282, 18815⟩,
@@ -42,8 +40,12 @@ def quarterUpperRows184Block1 : List QuarterUpperWeightRow :=
     ⟨184, 151, 0, 196, 199, 3046, 3050, 12288, 21031051729, 8511⟩,
     ⟨184, 157, 0, 157, 160, 3004, 3008, 12529, 20166039957, 8123⟩]
 
-/-- Each listed row satisfies its rational weight checks. -/
-theorem quarter_upper_rows184_block1_check :
-    quarterUpperRows184Block1.all QuarterUpperWeightRow.check = true := by decide +kernel
+/-- The principal sum at 184 on (59, 157] is at most the rational sum of
+the checked logarithm and weight products. Only the left interval includes a shared endpoint. -/
+public theorem quarter_segment184_1 :
+    principalSegment 184 59 157 ≤ ((1594723679057970981069 / 1250000000000000000000 : ℚ) : ℝ) := by
+  exact
+    principalSegment_euler_le (by decide) (by decide) rows (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrincipalUpperRows
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalUpperRows
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper66Block0
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper66Block1
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper66Block2
@@ -17,47 +17,25 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper66Block6
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper66Block7
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformUpper66Block8
 
-/-! # Full principal upper bound at cutoff 66 -/
+/-! # Principal upper bound at cutoff 66 -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Combine the independently checked numerical blocks at cutoff 66. -/
-private def rows : List UniformFineUpperRow :=
-  uniformUpper66Block0 ++ uniformUpper66Block1 ++ uniformUpper66Block2 ++ uniformUpper66Block3 ++
-    uniformUpper66Block4 ++
-    uniformUpper66Block5 ++
-    uniformUpper66Block6 ++
-    uniformUpper66Block7 ++
-    uniformUpper66Block8
-
-/-- Every row passes the numerical upper weight checker. -/
-private theorem rows_checked : rows.all UniformFineUpperRow.check = true := by
-  simp only [rows, List.all_append, uniform_upper66_check0, uniform_upper66_check1,
-    uniform_upper66_check2, uniform_upper66_check3, uniform_upper66_check4, uniform_upper66_check5,
-    uniform_upper66_check6, uniform_upper66_check7, uniform_upper66_check8, Bool.and_self]
-
-/-- Each supported prime power selects a row at the correct cutoff. -/
-private theorem row_covered :
-    ∀ n ∈ Finset.Ioc 0 924,
-      IsPrimePow n →
-        uniformUpperLookup 66 rows n ∈ rows ∧
-          (uniformUpperLookup 66 rows n).index = n ∧ (uniformUpperLookup 66 rows n).cut = 66 := by
-  decide +kernel
-
-/-- The exact rational sum of the checked upper inputs has the stated cap. -/
-private theorem sum_checked :
-    (∑ n ∈ Finset.Ioc 0 924, quarterPsiUpper n (uniformEulerAtom n) * uniformUpperWeight 66 rows n :
-        ℚ) ≤
-      26397 / 10000 := by
-  decide +kernel
-
-/-- The full principal series at cutoff 66 is bounded by the rational certificate. -/
+/-- The full principal series at cutoff 66 is at most 26397 / 10000. Join the checked
+intervals through 924, apply finite support, and compare rational bounds. -/
 public theorem uniform_principal_upper66 :
     (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 66 n).re ≤
       26397 / 10000 := by
-  have h :=
-    uniform_principal_upper_of_rows (X := 66) (N := 924) (by decide) (by decide) (by decide) rows
-      rows_checked row_covered sum_checked
-  simpa only [Rat.cast_ofNat, Rat.cast_div, Nat.cast_ofNat] using h
+  have h0 := uniform_segment66_0
+  have h1 := principalSegment_join (by decide) (by decide) h0 uniform_segment66_1
+  have h2 := principalSegment_join (by decide) (by decide) h1 uniform_segment66_2
+  have h3 := principalSegment_join (by decide) (by decide) h2 uniform_segment66_3
+  have h4 := principalSegment_join (by decide) (by decide) h3 uniform_segment66_4
+  have h5 := principalSegment_join (by decide) (by decide) h4 uniform_segment66_5
+  have h6 := principalSegment_join (by decide) (by decide) h5 uniform_segment66_6
+  have h7 := principalSegment_join (by decide) (by decide) h6 uniform_segment66_7
+  have h8 := principalSegment_join (by decide) (by decide) h7 uniform_segment66_8
+  have h := principal_upper_of_segment (v := 26397 / 10000) (by decide) h8 (by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat] using h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
