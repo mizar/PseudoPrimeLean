@@ -12,75 +12,75 @@ import Mathlib.Data.Rat.Cast.Lemmas
 import Mathlib.Tactic.NormNum
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedGain
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedPrefixWindow
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Full
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Full
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block0
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block1024
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block2048
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block3072
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block4096
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block5120
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block6144
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block7168
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block8192
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block9216
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block10240
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block11264
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block12288
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block13312
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block14336
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block15360
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block16384
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block17408
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block18432
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block19456
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block20480
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block21504
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block22528
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block23552
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block24576
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block25600
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block26624
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block27648
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block28672
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block29696
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block30720
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block31744
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block32768
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block33792
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block34816
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block35840
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block36864
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block37888
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block38912
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block39936
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block40960
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block41984
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block43008
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block44032
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block45056
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block46080
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block47104
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block48128
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block49152
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block50176
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block51200
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block52224
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block53248
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block54272
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block55296
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block56320
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block57344
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block58368
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block59392
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block60416
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block61440
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block62464
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block63488
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block64512
-import all PseudoPrime.PrimeTestBounds.MillerRabin.CubicCert.Block65536
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block0
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block1024
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block2048
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block3072
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block4096
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block5120
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block6144
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block7168
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block8192
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block9216
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block10240
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block11264
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block12288
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block13312
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block14336
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block15360
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block16384
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block17408
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block18432
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block19456
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block20480
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block21504
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block22528
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block23552
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block24576
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block25600
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block26624
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block27648
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block28672
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block29696
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block30720
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block31744
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block32768
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block33792
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block34816
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block35840
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block36864
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block37888
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block38912
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block39936
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block40960
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block41984
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block43008
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block44032
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block45056
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block46080
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block47104
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block48128
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block49152
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block50176
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block51200
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block52224
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block53248
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block54272
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block55296
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block56320
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block57344
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block58368
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block59392
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block60416
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block61440
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block62464
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block63488
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block64512
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block65536
 
 /-! # Kernel certificate for the selected spline refinements -/
 
@@ -272,8 +272,8 @@ private theorem grouped_chunk_check (controls : ℕ → ℤ × ℤ × ℤ × ℤ
   exact decide_eq_true (gain_check_grouped_sound controls row (List.all_eq_true.mp hg row hrow))
 
 /-- The existing exact cubic certificate supplies the input word for every check below. -/
-private theorem cubic_word_eq : refinedBinaryInput % (2 ^ 128) ^ 66560 = CubicCert.cubicWord := by
-  exact (refined_input_low_digits (n := 66560) (by decide)).trans CubicCert.cubic_interval_full
+private theorem cubic_word_eq : refinedBinaryInput % (2 ^ 128) ^ 66560 = Cubic.cubicWord := by
+  exact (refined_input_low_digits (n := 66560) (by decide)).trans Cubic.cubic_interval_full
 
 /-- Cell indices, integer lower bounds, and split positions for one group of eight. -/
 private def splits0 : List (ℕ × ℤ × ℕ) :=
@@ -287,7 +287,7 @@ private def rows0 : List (ℕ × ℤ) :=
 
 /-- Check the grouped gains and lower bounds against the certified cubic word. -/
 private theorem check0 :
-    refinedGainChunkCheck (refinedControlsFromPrefix CubicCert.cubicWord) 0 rows0 = true := by
+    refinedGainChunkCheck (refinedControlsFromPrefix Cubic.cubicWord) 0 rows0 = true := by
   apply grouped_chunk_check _ _ splits0
   decide +kernel
 
@@ -297,7 +297,7 @@ private theorem gain_chunk_0 : (448738029840064245859759 : ℚ) ≤ refinedGainC
   calc
     (448738029840064245859759 : ℚ) ≤ (((rows0.map Prod.snd).sum : ℤ) : ℚ) := by decide +kernel
     _ ≤ refinedGainChunk 0 rows0.length :=
-      @refined_gain_chunk_of_prefix CubicCert.cubicWord 0 rows0 cubic_word_eq check0
+      @refined_gain_chunk_of_prefix Cubic.cubicWord 0 rows0 cubic_word_eq check0
 
 /-- Cell indices, integer lower bounds, and split positions for one group of eight. -/
 private def splits8 : List (ℕ × ℤ × ℕ) :=
@@ -311,7 +311,7 @@ private def rows8 : List (ℕ × ℤ) :=
 
 /-- Check the grouped gains and lower bounds against the certified cubic word. -/
 private theorem check8 :
-    refinedGainChunkCheck (refinedControlsFromPrefix CubicCert.cubicWord) 8 rows8 = true := by
+    refinedGainChunkCheck (refinedControlsFromPrefix Cubic.cubicWord) 8 rows8 = true := by
   apply grouped_chunk_check _ _ splits8
   decide +kernel
 
@@ -321,7 +321,7 @@ private theorem gain_chunk_8 : (3471155443529061724195408 : ℚ) ≤ refinedGain
   calc
     (3471155443529061724195408 : ℚ) ≤ (((rows8.map Prod.snd).sum : ℤ) : ℚ) := by decide +kernel
     _ ≤ refinedGainChunk 8 rows8.length :=
-      @refined_gain_chunk_of_prefix CubicCert.cubicWord 8 rows8 cubic_word_eq check8
+      @refined_gain_chunk_of_prefix Cubic.cubicWord 8 rows8 cubic_word_eq check8
 
 /-- Cell indices, integer lower bounds, and split positions for one group of eight. -/
 private def splits16 : List (ℕ × ℤ × ℕ) :=
@@ -335,7 +335,7 @@ private def rows16 : List (ℕ × ℤ) :=
 
 /-- Check the grouped gains and lower bounds against the certified cubic word. -/
 private theorem check16 :
-    refinedGainChunkCheck (refinedControlsFromPrefix CubicCert.cubicWord) 16 rows16 = true := by
+    refinedGainChunkCheck (refinedControlsFromPrefix Cubic.cubicWord) 16 rows16 = true := by
   apply grouped_chunk_check _ _ splits16
   decide +kernel
 
@@ -345,7 +345,7 @@ private theorem gain_chunk_16 : (29259544838911666523605835 : ℚ) ≤ refinedGa
   calc
     (29259544838911666523605835 : ℚ) ≤ (((rows16.map Prod.snd).sum : ℤ) : ℚ) := by decide +kernel
     _ ≤ refinedGainChunk 16 rows16.length :=
-      @refined_gain_chunk_of_prefix CubicCert.cubicWord 16 rows16 cubic_word_eq check16
+      @refined_gain_chunk_of_prefix Cubic.cubicWord 16 rows16 cubic_word_eq check16
 
 /-- Cell indices, integer lower bounds, and split positions for one group of eight. -/
 private def splits24 : List (ℕ × ℤ × ℕ) :=
@@ -359,7 +359,7 @@ private def rows24 : List (ℕ × ℤ) :=
 
 /-- Check the grouped gains and lower bounds against the certified cubic word. -/
 private theorem check24 :
-    refinedGainChunkCheck (refinedControlsFromPrefix CubicCert.cubicWord) 24 rows24 = true := by
+    refinedGainChunkCheck (refinedControlsFromPrefix Cubic.cubicWord) 24 rows24 = true := by
   apply grouped_chunk_check _ _ splits24
   decide +kernel
 
@@ -370,7 +370,7 @@ private theorem gain_chunk_24 : (3463133453402400331049038463009 : ℚ) ≤ refi
     (3463133453402400331049038463009 : ℚ) ≤ (((rows24.map Prod.snd).sum : ℤ) : ℚ) := by
       decide +kernel
     _ ≤ refinedGainChunk 24 rows24.length :=
-      @refined_gain_chunk_of_prefix CubicCert.cubicWord 24 rows24 cubic_word_eq check24
+      @refined_gain_chunk_of_prefix Cubic.cubicWord 24 rows24 cubic_word_eq check24
 
 /-- The selected subcells contribute at least this rational amount to the weighted mass.
 The four checked integer sums are joined before applying the grid and control scales. -/

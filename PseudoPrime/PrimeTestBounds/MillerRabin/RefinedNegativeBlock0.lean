@@ -22,7 +22,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCurvatureWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
-import PseudoPrime.PrimeTestBounds.MillerRabin.NegativeCostCert.Block0
+import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativePrefix
 
 /-! # Certify a contiguous interval of negative spline parents -/
 
@@ -727,8 +727,8 @@ public theorem refined_negative_block_0 :
         (refined_neg_budget_join (start := 0) (m := 2707) (n := 2616)
           (refined_neg_budget_join (start := 0) (m := 1726) (n := 981)
             (refined_neg_budget_join (start := 0) (m := 1675) (n := 51)
-              (refined_neg_budget_join (start := 0) (m := 1024) (n := 651)
-                NegativeCostCert.negative_prefix_1024 negative_ordinary_1024)
+              (refined_neg_budget_join (start := 0) (m := 1024) (n := 651) negative_prefix_1024
+                negative_ordinary_1024)
               (refined_neg_budget_join (start := 1675) (m := 1) (n := 50) negative_exception_1675
                 negative_ordinary_1676))
             (refined_neg_budget_join (start := 1726) (m := 838) (n := 143)

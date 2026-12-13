@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineFourierBounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedFourierAbsCertificate
-import PseudoPrime.PrimeTestBounds.MillerRabin.VariationCert.CubicAbsPrefix
+import PseudoPrime.PrimeTestBounds.MillerRabin.VarBound.CubicAbsPrefix
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -24,10 +24,9 @@ private theorem refined_fourier_prefix_bounds :
       (refinedAbsBlock 0 0 66561).2.1 ≤ 56946532925212473307 := by
   constructor
   · simpa only [refined_spline_start_zero] using
-      VariationCert.abs_prefix_bounds.1.trans
-        (by decide : (1726950275098929 : ℤ) ≤ 1735303652981467)
+      VarBound.abs_prefix_bounds.1.trans (by decide : (1726950275098929 : ℤ) ≤ 1735303652981467)
   · simpa only [refined_spline_start_zero] using
-      VariationCert.abs_prefix_bounds.2.trans
+      VarBound.abs_prefix_bounds.2.trans
         (by decide : (56905768017384759887 : ℤ) ≤ 56946532925212473307)
 
 /-- For each real frequency, the angular Fourier transform of the refined correlation
