@@ -20,7 +20,7 @@ abelian groups, using the character orthogonality formula from mathlib.
 
 @[expose] public section
 
-namespace PseudoPrime.Combinatorics.Additive.FiniteAbelianZeroSum
+namespace PseudoPrime.Combinatorics.AbelianZeroSum
 
 /--
 Purpose: encode the sums of all subsets of a finite indexed family in the
@@ -1069,4 +1069,4 @@ theorem exists_killing_eval_ne_zero {G : Type} [AddCommGroup G] [Finite G] (S : 
   have hprod : ∏ i ∈ S, a i ≠ 0 := Finset.prod_ne_zero_iff.mpr ha
   exact hprod hc
 
-end PseudoPrime.Combinatorics.Additive.FiniteAbelianZeroSum
+end PseudoPrime.Combinatorics.AbelianZeroSum

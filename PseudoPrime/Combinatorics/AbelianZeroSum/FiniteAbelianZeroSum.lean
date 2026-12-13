@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import PseudoPrime.Data.Finset.FiniteCounting
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-public import PseudoPrime.Combinatorics.Additive.FiniteAbelianFourier
+public import PseudoPrime.Combinatorics.AbelianZeroSum.FiniteAbelianFourier
 
 /-! # Finite abelian zero-sum bounds from character coefficients
 
@@ -21,7 +21,7 @@ Fourier coefficient identities.
 
 @[expose] public section
 
-namespace PseudoPrime.Combinatorics.Additive.FiniteAbelianZeroSum
+namespace PseudoPrime.Combinatorics.AbelianZeroSum
 
 /--
 Inputs: finite sets whose cardinalities are ordered.
@@ -1339,4 +1339,4 @@ theorem prod_one_of_add_sum_zero {I M : Type} [CommMonoid M] (s : Finset I) (f :
   rw [hsum] at hprod
   exact hprod.symm
 
-end PseudoPrime.Combinatorics.Additive.FiniteAbelianZeroSum
+end PseudoPrime.Combinatorics.AbelianZeroSum

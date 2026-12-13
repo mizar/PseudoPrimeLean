@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.Carmichael
-public import PseudoPrime.Combinatorics.Additive.FiniteAbelianZeroSum
+public import PseudoPrime.Combinatorics.AbelianZeroSum.FiniteAbelianZeroSum
 
 /-! # Prime subsets with product one in a modular unit group
 
@@ -19,7 +19,6 @@ an integer, using the Carmichael function to bound the exponent.
 
 namespace PseudoPrime.PrimeTest.MillerRabin.AGP
 
-open PseudoPrime.Combinatorics.Additive.FiniteAbelianZeroSum in
 /--
 Inputs: `L > 2`, a finite set `P` of integers coprime to `L`, and
 `#P > λ(L) log L`.
@@ -50,10 +49,10 @@ theorem exists_nonempty_unitProd_one_of_size (L : ℕ) [NeZero L] (hL : 2 < L)
   have hLpos : 0 < L := Nat.lt_trans (by decide : 0 < 2) hL
   let m := ArithmeticFunction.carmichael L
   have hmpos : 0 < m := by
-    dsimp [m]
+    dsimp only [m]
     exact Nat.lt_of_lt_of_le (by decide : 0 < 3) hlambda
   have hmN : m ≤ L := by
-    dsimp [m]
+    dsimp only [m]
     exact
       Nat.le_trans
         (Nat.le_of_dvd (Nat.totient_pos.mpr hLpos) (ArithmeticFunction.carmichael_dvd_totient L))
@@ -62,7 +61,7 @@ theorem exists_nonempty_unitProd_one_of_size (L : ℕ) [NeZero L] (hL : 2 < L)
   have hzero : ∀ x : G, m • x = 0 := by
     intro x
     rw [show m = AddMonoid.exponent G by
-        dsimp [m, G]
+        dsimp only [m, G]
         exact
           (ArithmeticFunction.carmichael_eq_exponent' L).trans
             (AddMonoid.exponent_additive (G := Units (ZMod L))).symm]
@@ -82,9 +81,9 @@ theorem exists_nonempty_unitProd_one_of_size (L : ℕ) [NeZero L] (hL : 2 < L)
   let unitMap : ℕ → Units (ZMod L) := fun p =>
     if h : Nat.Coprime p L then ZMod.unitOfCoprime p h else 1
   obtain ⟨U, hUNe, hUP, hsum⟩ :=
-    exists_nonempty_labels_list m L L hm3 hmN (by rfl) hzero hchars P.toList (Finset.nodup_toList P)
-      (fun p => Additive.ofMul (unitMap p)) hlen
-  have hprod := prod_one_of_add_sum_zero U (fun p => unitMap p) hsum
+    Combinatorics.AbelianZeroSum.exists_nonempty_labels_list m L L hm3 hmN (by rfl) hzero hchars
+      P.toList (Finset.nodup_toList P) (fun p => Additive.ofMul (unitMap p)) hlen
+  have hprod := Combinatorics.AbelianZeroSum.prod_one_of_add_sum_zero U (fun p => unitMap p) hsum
   refine ⟨U, ?_, hUNe, ?_, ?_, ?_⟩
   · intro p hp
     have hpin : p ∈ P.toList.toFinset := hUP p hp
@@ -96,14 +95,14 @@ theorem exists_nonempty_unitProd_one_of_size (L : ℕ) [NeZero L] (hL : 2 < L)
         by
         apply Finset.prod_congr rfl
         intro p hp
-        dsimp [unitMap]]
+        dsimp only [unitMap]]
     exact hprod'
   · have hval : ∀ p ∈ U, (unitMap p : ZMod L) = (p : ZMod L) := by
       intro p hp
       have hpP : p ∈ P := by
         have hpin : p ∈ P.toList.toFinset := hUP p hp
         simpa only [Finset.toList_toFinset] using hpin
-      dsimp [unitMap]
+      dsimp only [unitMap]
       rw [dite_eq_left (hcoprime p hpP)]
       exact ZMod.coe_unitOfCoprime p (hcoprime p hpP)
     calc
@@ -121,7 +120,6 @@ theorem exists_nonempty_unitProd_one_of_size (L : ℕ) [NeZero L] (hL : 2 < L)
       simpa only [Finset.toList_toFinset] using hpin
     exact hcoprime p hpP
 
-open PseudoPrime.Combinatorics.Additive.FiniteAbelianZeroSum in
 /--
 Inputs: a finite set `P` of integers coprime to `L`, an excluded label `x`,
 and `#P > λ(L) log L`.
@@ -152,7 +150,7 @@ theorem exists_nonempty_unitProd_one_erase (L : ℕ) [NeZero L] (hL : 2 < L)
   have hLpos : 0 < L := Nat.lt_trans (by decide : 0 < 2) hL
   let m := ArithmeticFunction.carmichael L
   have hmN : m ≤ L := by
-    dsimp [m]
+    dsimp only [m]
     exact
       Nat.le_trans
         (Nat.le_of_dvd (Nat.totient_pos.mpr hLpos) (ArithmeticFunction.carmichael_dvd_totient L))
@@ -161,7 +159,7 @@ theorem exists_nonempty_unitProd_one_erase (L : ℕ) [NeZero L] (hL : 2 < L)
   have hzero : ∀ y : G, m • y = 0 := by
     intro y
     rw [show m = AddMonoid.exponent G by
-        dsimp [m, G]
+        dsimp only [m, G]
         exact
           (ArithmeticFunction.carmichael_eq_exponent' L).trans
             (AddMonoid.exponent_additive (G := Units (ZMod L))).symm]
@@ -179,7 +177,8 @@ theorem exists_nonempty_unitProd_one_erase (L : ℕ) [NeZero L] (hL : 2 < L)
     apply (Nat.floor_lt (by positivity)).2
     exact_mod_cast hlarge
   have hneeded : Nat.floor ((m : ℝ) * Real.log ((L : ℝ) / m)) + m ≤ P.card - 1 :=
-    (log_with_tail_le_floor_log m L L hm3 hmN (by rfl)).trans (Nat.le_sub_one_of_lt hfloor)
+    (Combinatorics.AbelianZeroSum.log_with_tail_le_floor_log m L L hm3 hmN (by rfl)).trans
+      (Nat.le_sub_one_of_lt hfloor)
   have herase : P.card - 1 ≤ (P.erase x).card := by
     by_cases hx : x ∈ P
     · rw [Finset.card_erase_of_mem hx]
@@ -191,10 +190,10 @@ theorem exists_nonempty_unitProd_one_erase (L : ℕ) [NeZero L] (hL : 2 < L)
   let unitMap : ℕ → Units (ZMod L) := fun p =>
     if h : Nat.Coprime p L then ZMod.unitOfCoprime p h else 1
   obtain ⟨U, hUNe, hUP, hsum⟩ :=
-    exists_nonempty_labels_segment m L (Nat.lt_of_lt_of_le (by decide : 0 < 3) hm3) hmN hzero hchars
-      (P.erase x).toList (Finset.nodup_toList (P.erase x)) (fun p => Additive.ofMul (unitMap p))
-      hlen
-  have hprod := prod_one_of_add_sum_zero U (fun p => unitMap p) hsum
+    Combinatorics.AbelianZeroSum.exists_nonempty_labels_segment m L
+      (Nat.lt_of_lt_of_le (by decide : 0 < 3) hm3) hmN hzero hchars (P.erase x).toList
+      (Finset.nodup_toList (P.erase x)) (fun p => Additive.ofMul (unitMap p)) hlen
+  have hprod := Combinatorics.AbelianZeroSum.prod_one_of_add_sum_zero U (fun p => unitMap p) hsum
   have hUP' : ∀ p ∈ U, p ∈ P.erase x := by
     intro p hp
     have hpin : p ∈ (P.erase x).toList.toFinset := hUP p hp
@@ -209,12 +208,12 @@ theorem exists_nonempty_unitProd_one_erase (L : ℕ) [NeZero L] (hL : 2 < L)
         by
         apply Finset.prod_congr rfl
         intro p hp
-        dsimp [unitMap]]
+        dsimp only [unitMap]]
     exact hprod'
   · have hval : ∀ p ∈ U, (unitMap p : ZMod L) = (p : ZMod L) := by
       intro p hp
       have hpP : p ∈ P := (Finset.mem_erase.mp (hUP' p hp)).2
-      dsimp [unitMap]
+      dsimp only [unitMap]
       rw [dite_eq_left (hcoprime p hpP)]
       exact ZMod.coe_unitOfCoprime p (hcoprime p hpP)
     calc
@@ -390,10 +389,9 @@ theorem unitProd_one_of_totient_cap (L : ℕ) [NeZero L]
   let unitMap : ℕ → Units (ZMod L) := fun p =>
     if h : Nat.Coprime p L then ZMod.unitOfCoprime p h else 1
   obtain ⟨U, hUNe, hUP, hsum⟩ :=
-    Combinatorics.Additive.FiniteAbelianZeroSum.exists_nonempty_labels_segment m L.totient hmpos hmN
-      hzero hchars Q.toList (Finset.nodup_toList Q) (fun p => Additive.ofMul (unitMap p)) hlen
-  have hprod :=
-    Combinatorics.Additive.FiniteAbelianZeroSum.prod_one_of_add_sum_zero U (fun p => unitMap p) hsum
+    Combinatorics.AbelianZeroSum.exists_nonempty_labels_segment m L.totient hmpos hmN hzero hchars
+      Q.toList (Finset.nodup_toList Q) (fun p => Additive.ofMul (unitMap p)) hlen
+  have hprod := Combinatorics.AbelianZeroSum.prod_one_of_add_sum_zero U (fun p => unitMap p) hsum
   have hUQ : U ⊆ Q := by
     intro p hp
     have hpin : p ∈ Q.toList.toFinset := hUP p hp

@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Order
+public import PseudoPrime.Combinatorics
 public import PseudoPrime.NumberTheory
 public import PseudoPrime.Analysis
 public import PseudoPrime.AnalyticNumberTheory
