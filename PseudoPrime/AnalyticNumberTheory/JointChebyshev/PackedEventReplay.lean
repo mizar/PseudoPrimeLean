@@ -217,41 +217,31 @@ private theorem packed_marker_eq {e a b w n : ℕ} (hee : e ≤ a) (ha : e % 2 =
 private def evenEntrance (a : ℕ) : ℕ :=
   2 * (a / 2)
 
-/-- Prepare both masks, padding the odd-prime window when the left endpoint is odd. -/
-public def packedWalk (a b w : ℕ) : ℕ → Edge → Edge :=
-  let e := evenEntrance a
+/-- Use the original masks and width schedule to check the grouped enclosure. -/
+public def groupedCheck (s t : Edge) (w : ℕ) (extra : ℕ → ℕ) (count : ℕ) : Bool :=
+  let e := evenEntrance s.n
   let odd := liveOdd e w
-  let powers := powerBits a b highPowers
-  eventWalk (packedNext odd powers e a) (packedMarker odd e a b)
+  let powers := powerBits s.n t.n highPowers
+  groupCells (packedNext odd powers e s.n) (packedMarker odd e s.n t.n) extra s.n t count s
 
-/-- The two masks and the power lookup give the original scalar traversal. -/
-private theorem packed_walk_eq {a b w k : ℕ} (s : Edge) (hl : 3500 ≤ a) (hwide : 101 < b)
-    (hu : b ≤ 1000001) (hw : b ≤ 2 * (a / 2) + 2 * w + 1) (hx : a ≤ s.n) (hk : s.n + k ≤ b) :
-    packedWalk a b w k s = walk (gcdStep a b) k s := by
-  have hleft : evenEntrance a ≤ a := Nat.mul_div_le a 2
-  have heven : evenEntrance a % 2 = 0 := Nat.mul_mod_right 2 _
-  have hpos : 1000 < evenEntrance a := by
-    have hsum := Nat.mod_add_div a 2
-    change a % 2 + evenEntrance a = a at hsum
-    have hmod := Nat.mod_lt a (by decide : 0 < 2)
-    linarith only [hsum, hmod, hl]
-  rw [packedWalk]
-  exact
-    event_walk_eq _ _ hwide hu (fun _ _ h₁ h₂ _ h₃ ↦ packed_gap hleft heven hpos hu hw h₁ h₂ h₃)
-      (fun _ h₁ h₂ ↦ packed_marker_eq hleft heven hpos hu hw h₁ h₂) k s hx hk
-
-/-- A checked packed replay supplies the original scalar endpoint and high-range bounds. -/
+/-- On the high band the packed masks cover every prime power. Grouped replay therefore
+proves the same two real estimates and transports the original scalar prefix unchanged. -/
 public theorem packed_high_batch {s t : Edge} {w : ℕ} (lo : 3500 ≤ s.n) (hi : t.n ≤ 1000000)
     (hw : t.n ≤ 2 * (s.n / 2) + 2 * w + 1) (extra : ℕ → ℕ) (count : ℕ)
-    (check :
-      replayWithJump (gcdStep s.n t.n) (packedWalk s.n t.n w) s.n t.n extra (fun _ ↦ (4, 5)) count
-          s =
-        some t) :
-    Segment Valid highEstimate s t := by
-  apply high_batch_of_jump lo hi extra count _ ?_ check
-  intro k e ha hb
-  have hwide : 101 < t.n :=
-    (by decide : 101 < 3500).trans_le (lo.trans (ha.trans ((Nat.le_add_right e.n k).trans hb)))
-  exact packed_walk_eq e lo hwide (hi.trans (by decide)) hw ha hb
+    (check : groupedCheck s t w extra count = true) : Segment Valid highEstimate s t := by
+  have hleft : evenEntrance s.n ≤ s.n := Nat.mul_div_le s.n 2
+  have heven : evenEntrance s.n % 2 = 0 := Nat.mul_mod_right 2 _
+  have hpos : 1000 < evenEntrance s.n := by
+    have hsum := Nat.mod_add_div s.n 2
+    change s.n % 2 + evenEntrance s.n = s.n at hsum
+    have hmod := Nat.mod_lt s.n (by decide : 0 < 2)
+    linarith only [hsum, hmod, lo]
+  have hu := hi.trans (by decide : 1000000 ≤ 1000001)
+  unfold groupedCheck at check
+  apply group_cells_sound lo _ _ count check
+  · exact fun _ _ h₁ h₂ _ h₃ ↦ packed_gap hleft heven hpos hu hw h₁ h₂ h₃
+  · intro x hx hy
+    rw [← packed_marker_eq hleft heven hpos hu hw hx hy]
+    exact markerAt_sound hx hy (hy.le.trans hi)
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev
