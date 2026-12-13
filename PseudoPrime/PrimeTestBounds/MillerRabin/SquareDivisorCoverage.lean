@@ -6,7 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareCoverageData
+public import PseudoPrime.PrimeTestBounds.MillerRabin.CountCandidateLogCheck
+public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareLocalCounting
 
 /-! # Transfer square-coverage certificates to square divisors -/
 
@@ -30,63 +31,6 @@ theorem squareDivisor_candidate {n p B M k : ℕ} (hn : 1 < n) (ho : Odd n) (hp 
     exists_prime_primePow_multichoose_count hn ho hp hp2 (by norm_num only : 0 < 2) hdiv B M k hB
       hpi hs hc
 
-/-- A checked candidate from a certified list gives the square-divisor witness
-on its logarithmic interval, using the original input's local kernel. -/
-theorem squareDivisor_candidate_list {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hp2 : p ≠ 2) (hdiv : p ^ 2 ∣ n) (hRH : RiemannHypothesis) (L : List CandidateLogData)
-    (hL : L.all CandidateLogData.certifiedCheck = true) (d : CandidateLogData) (hd : d ∈ L)
-    (hlo : (d.candidate.upper : ℝ) < Real.log (p ^ 2 : ℕ))
-    (hhi : Real.log (p ^ 2 : ℕ) ≤ 2 * d.candidate.lower) :
-    ∃ r : ℕ, r.Prime ∧ r ≤ d.candidate.bound ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  have h := d.certified_sound hRH (List.all_eq_true.mp hL d hd)
-  exact
-    squareDivisor_candidate hn ho hp hp2 hdiv h.2.1 h.2.2 (d.sound h.1).1 hlo hhi (d.sound h.1).2
-
-/-- A checked coverage chain extends a witness bound for a prime-square divisor
-from the seed to the target. The chain uses the divisor's logarithmic scale,
-while every produced witness rejects the original odd input. -/
-theorem squareDivisor_chain {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hp2 : p ≠ 2)
-    (hdiv : p ^ 2 ∣ n) (hRH : RiemannHypothesis) (L : List CandidateLogData)
-    (hL : L.all CandidateLogData.certifiedCheck = true) (B : ℕ) (ids : List ℕ) (cap target : ℚ)
-    (hcheck : squareChainCheck L B cap target ids = true)
-    (hbase :
-      Real.log (p ^ 2 : ℕ) ≤ (cap : ℝ) →
-        ∃ r : ℕ, r.Prime ∧ r ≤ B ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n))
-    (hlog : Real.log (p ^ 2 : ℕ) ≤ (target : ℝ)) :
-    ∃ r : ℕ, r.Prime ∧ r ≤ B ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  induction ids generalizing cap with
-  | nil =>
-    have htc : target ≤ cap := of_decide_eq_true hcheck
-    exact hbase (hlog.trans ((Rat.cast_le (K := ℝ)).mpr htc))
-  | cons i is ih =>
-    cases heq : L.toArray[i]? with
-    | none => simp only [squareChainCheck, squareChainCheckArray, heq, Bool.false_eq_true] at hcheck
-    | some
-      d =>
-      have hc :
-        (decide (d.candidate.bound ≤ B ∧ d.candidate.upper ≤ cap) &&
-            squareChainCheck L B (max cap (2 * d.candidate.lower)) target is) =
-          true := by
-        simpa only [squareChainCheck, squareChainCheckArray, heq] using hcheck
-      have hparts := Bool.and_eq_true_iff.mp hc
-      have hd : d.candidate.bound ≤ B ∧ d.candidate.upper ≤ cap := of_decide_eq_true hparts.1
-      apply ih (max cap (2 * d.candidate.lower)) hparts.2
-      intro hx
-      by_cases hsmall : Real.log (p ^ 2 : ℕ) ≤ (cap : ℝ)
-      · exact hbase hsmall
-      · have hlo : (d.candidate.upper : ℝ) < Real.log (p ^ 2 : ℕ) :=
-          ((Rat.cast_le (K := ℝ)).mpr hd.2).trans_lt (lt_of_not_ge hsmall)
-        have hhi : Real.log (p ^ 2 : ℕ) ≤ 2 * (d.candidate.lower : ℝ) := by
-          simp only [Rat.cast_max, Rat.cast_mul, Rat.cast_ofNat] at hx
-          exact (le_max_iff.mp hx).resolve_left hsmall
-        obtain ⟨r, hr, hrB, hfail⟩ :=
-          squareDivisor_candidate_list hn ho hp hp2 hdiv hRH L hL d
-            (by
-              have hm := Array.mem_of_getElem? heq
-              simpa only [← Array.mem_toList_iff, List.toList_toArray] using hm)
-            hlo hhi
-        exact ⟨r, hr, hrB.trans hd.1, hfail⟩
-
 /-- Below the seed cap, the prime divisor itself is a bounded rejecting
 witness. Its square divides the original input and determines the logarithm. -/
 theorem squareDivisor_seed {n p B : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
@@ -105,30 +49,91 @@ theorem squareDivisor_seed {n p B : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime
   have hpn : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hdiv
   exact ⟨p, hp, hpB, PrimeTest.strongMillerRabinPass_not_of_prime_dvd hn ho hp hpn⟩
 
-/-- Under RH, a checked square-coverage row applies to any odd input divisible
-by the prime square. The divisor logarithm is bounded by the input logarithm,
-and the local kernel yields a rejecting prime for the original input. -/
-theorem squareCoverage_sound_divisor {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hp2 : p ≠ 2) (hdiv : p ^ 2 ∣ n) (hRH : RiemannHypothesis) (d : SquareCoverageData)
-    (hcheck : d.check = true) (hlog : Real.log n ≤ (d.target : ℝ)) :
-    ∃ r : ℕ, r.Prime ∧ r ≤ d.bound ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  have hc :
-    Analysis.fineLogCheck (d.bound + 1 : ℕ) d.logScale 64 (d.seed / 2 + 1 / 1000000000000000000)
-          (d.seed / 2 + 1) =
-        true ∧
-      squareChainCheck allCountCandidates d.bound d.seed d.target d.chain = true :=
-    of_decide_eq_true hcheck
-  have hs := (Analysis.fineLogCheck_sound hc.1).1
-  simp only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat, Rat.cast_one, Rat.cast_natCast,
-    Nat.cast_add, Nat.cast_one] at hs
-  have hseed : (d.seed : ℝ) < 2 * Real.log (d.bound + 1) := by linarith only [hs]
-  have hpowle : p ^ 2 ≤ n := Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv
-  have hlogpow : Real.log (p ^ 2 : ℕ) ≤ Real.log n :=
-    Real.log_le_log (Nat.cast_pos.mpr (pow_pos hp.pos 2)) (Nat.cast_le.mpr hpowle)
-  apply
-    squareDivisor_chain hn ho hp hp2 hdiv hRH allCountCandidates allCountCandidates_checked d.bound
-      d.chain d.seed d.target hc.2
-  · exact squareDivisor_seed hn ho hp hdiv d.seed hseed
-  · exact hlogpow.trans hlog
+/-- Check a list in order. Each candidate starts no later than the current cap and
+fits the quadratic budget at the first possible input. Twice its lower endpoint
+becomes the next cap. The final cap must cover the requested upper endpoint. -/
+def squareChainCheck (c lo hi : ℚ) : ℚ → List CountRow → Bool
+  | cap, [] => decide (hi ≤ cap)
+  | cap, d :: ds =>
+    decide (d.candidate.upper ≤ cap ∧ (d.candidate.bound : ℚ) ≤ c * max lo cap ^ 2) &&
+      squareChainCheck c lo hi (2 * d.candidate.lower) ds
+
+/-- A rational budget checked at a nonnegative lower endpoint holds at larger inputs.
+This transfers both the seed and each candidate cutoff to the actual logarithm. -/
+private theorem square_budget {B : ℕ} {c x : ℚ} {y : ℝ} (hc : 0 ≤ (c : ℝ)) (hx : 0 ≤ (x : ℝ))
+    (hy : (x : ℝ) ≤ y) (hb : (B : ℚ) ≤ c * x ^ 2) : (B : ℝ) ≤ (c : ℝ) * y ^ 2 := by
+  have h := (Rat.cast_le (K := ℝ)).mpr hb
+  simp only [Rat.cast_natCast, Rat.cast_mul, Rat.cast_pow] at h
+  exact h.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx hy 2) hc)
+
+/-- A certified candidate supplies a rejecting prime when the logarithm of
+the square divisor exceeds the current cap and lies below twice the lower endpoint.
+The input dominates the divisor, so the checked budget applies to its logarithm. -/
+private theorem square_step {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
+    {c lo cap : ℚ} (hc : 0 ≤ (c : ℝ)) (hl : 0 ≤ (lo : ℝ)) (hL : (lo : ℝ) ≤ Real.log n)
+    (hle : Real.log (p ^ 2 : ℕ) ≤ Real.log n) (d : CountRow) (h : d.Valid)
+    (hu : d.candidate.upper ≤ cap) (hb : (d.candidate.bound : ℚ) ≤ c * max lo cap ^ 2)
+    (hx : (cap : ℝ) < Real.log (p ^ 2 : ℕ))
+    (hy : Real.log (p ^ 2 : ℕ) ≤ ((2 * d.candidate.lower : ℚ) : ℝ)) :
+    ∃ r : ℕ,
+      r.Prime ∧
+        (r : ℝ) ≤ (c : ℝ) * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
+  have hp2 := ho.ne_two_of_dvd_nat ((dvd_pow_self p (by decide : 2 ≠ 0)).trans hdiv)
+  simp only [Rat.cast_mul, Rat.cast_ofNat] at hy
+  obtain ⟨r, hr, hrB, hf⟩ :=
+    squareDivisor_candidate hn ho hp hp2 hdiv h.2.1 h.2.2 (d.sound h.1).1
+      (((Rat.cast_le (K := ℝ)).mpr hu).trans_lt hx) hy (d.sound h.1).2
+  have hmax := max_le hL (hx.le.trans hle)
+  have hpos := hl.trans (le_max_left _ (cap : ℝ))
+  rw [← Rat.cast_max] at hmax hpos
+  exact ⟨r, hr, (Nat.cast_le.mpr hrB).trans (square_budget hc hpos hmax hb), hf⟩
+
+/-- For an odd input divisible by a prime square, extend the seed witness through
+a certified list. Induct on the list, passing the witness below each cap
+to the next candidate. This handles both square and square-divisor applications. -/
+theorem squareDivisor_chain {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
+    {c lo hi cap : ℚ} (hc : 0 ≤ (c : ℝ)) (hl : 0 ≤ (lo : ℝ)) (hL : (lo : ℝ) ≤ Real.log n)
+    (hU : Real.log n ≤ (hi : ℝ)) (L : List CountRow) (hLcert : ∀ d ∈ L, d.Valid)
+    (hcheck : squareChainCheck c lo hi cap L = true)
+    (hbase :
+      Real.log (p ^ 2 : ℕ) ≤ (cap : ℝ) →
+        ∃ r : ℕ,
+          r.Prime ∧
+            (r : ℝ) ≤ (c : ℝ) * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n)) :
+    ∃ r : ℕ,
+      r.Prime ∧
+        (r : ℝ) ≤ (c : ℝ) * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
+  have hle :=
+    Real.log_le_log (Nat.cast_pos.mpr (pow_pos hp.pos 2))
+      (Nat.cast_le.mpr (Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv))
+  induction L generalizing cap with
+  | nil =>
+    have he : hi ≤ cap := of_decide_eq_true hcheck
+    exact hbase (hle.trans (hU.trans ((Rat.cast_le (K := ℝ)).mpr he)))
+  | cons d ds ih =>
+    rw [List.forall_mem_cons] at hLcert
+    rw [squareChainCheck, Bool.and_eq_true] at hcheck
+    obtain ⟨hu, hb⟩ := of_decide_eq_true hcheck.1
+    apply ih hLcert.2 hcheck.2
+    intro hy
+    by_cases hx : Real.log (p ^ 2 : ℕ) ≤ (cap : ℝ)
+    · exact hbase hx
+    · exact square_step hn ho hp hdiv hc hl hL hle d hLcert.1 hu hb (lt_of_not_ge hx) hy
+
+/-- A verified logarithmic seed and certified chain give a rejecting prime for any
+odd input with a prime-square divisor and logarithm in the specified interval.
+Use the divisor itself at the seed, then propagate the quadratic budget along the list. -/
+theorem squareCoverage_sound_divisor {n p B : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) {c lo hi cap : ℚ} (hc : 0 ≤ (c : ℝ)) (hl : 0 ≤ (lo : ℝ))
+    (hL : (lo : ℝ) ≤ Real.log n) (hU : Real.log n ≤ (hi : ℝ))
+    (hseed : (cap : ℝ) < 2 * Real.log (B + 1)) (hb : (B : ℚ) ≤ c * lo ^ 2) (L : List CountRow)
+    (hcert : ∀ d ∈ L, d.Valid) (hcheck : squareChainCheck c lo hi cap L = true) :
+    ∃ r : ℕ,
+      r.Prime ∧
+        (r : ℝ) ≤ (c : ℝ) * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
+  apply squareDivisor_chain hn ho hp hdiv hc hl hL hU L hcert hcheck
+  intro hx
+  obtain ⟨r, hr, hrB, hf⟩ := squareDivisor_seed hn ho hp hdiv cap hseed hx
+  exact ⟨r, hr, (Nat.cast_le.mpr hrB).trans (square_budget hc hl hL hb), hf⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

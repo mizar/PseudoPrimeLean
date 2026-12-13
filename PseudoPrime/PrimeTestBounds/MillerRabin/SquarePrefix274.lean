@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrefix245
-import PseudoPrime.PrimeTestBounds.MillerRabin.SquareFactorBound28
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquare425
 
 /-! # The square-factor prefix at coefficient 0.17 -/
 
@@ -22,7 +22,8 @@ private theorem square_bound_245_to_274 : BoundOn SquareFactor (17 / 100) (49 / 
   intro n hn ho _ hs _ hL
   obtain ⟨p, hp, hd⟩ := hs
   exact
-    square_witness_89_to_28 hn ho hp hd (hL.trans (by norm_num only [Rat.cast_div, Rat.cast_ofNat]))
+    square_witness_89_to_425 hn ho hp hd
+      (hL.trans (by norm_num only [Rat.cast_div, Rat.cast_ofNat]))
 
 /-- Join the square-factor prefix at coefficient 0.16 to the cell at
 coefficient 0.17, covering the closed logarithmic interval [8, 27.4]. -/

@@ -11,8 +11,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373
 import PseudoPrime.Analysis.LogTaylorBounds
 
 public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareCommon
-import PseudoPrime.PrimeTestBounds.MillerRabin.SquareSeed89Stage414
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquare63
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373Bounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCountExtend
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed1849
@@ -90,20 +89,6 @@ private theorem bound68 {n p : ℕ} (hn : 1 < n) (hdiv : p ^ 2 ∣ n) (hU : Real
     (Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv).trans hnle
   nlinarith only [hpsq]
 
-/-- A base at least 1000000000001 has square logarithm above budget 552/10.
-A rational logarithm certificate supplies the strict margin. -/
-private theorem budget552 {p : ℕ} (hbig : 1000000000001 ≤ p) :
-    (552 : ℝ) / 10 < Real.log ((p ^ 2 : ℕ) : ℝ) := by
-  have h :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck 1000000000001 40 32 (2761 / 100) 29 = true by
-          decide +kernel)).1
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at h
-  have hl := Real.log_le_log (by norm_num only : (0 : ℝ) < 1000000000001) (Nat.cast_le.mpr hbig)
-  rw [Nat.cast_pow, Real.log_pow]
-  norm_num only [Nat.cast_ofNat]
-  linarith only [h, hl]
-
 /-- A checked weighted count exceeding the square kernel yields a rejecting prime
 at most 991. The budget ensures that the counted products are distinct modulo the square. -/
 private theorem square991_count {n p H : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
@@ -133,19 +118,10 @@ theorem quarter_square_63_68 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime
         (r : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
   have hB : (991 : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 := by nlinarith only [hL]
-  by_cases hlow : p ≤ 1054033525
-  · obtain ⟨r, hr, hb, hf⟩ := square_reject_le1054 hn ho hp hdiv hlow
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans ((by norm_num only : (89 : ℝ) ≤ 991).trans hB), hf⟩
   by_cases hmid : p ≤ 1000000000000
-  · have hc := count991 414 0 1488482619460 primeSeed373_count_414
-    norm_num only [Nat.choose_zero_right, Nat.one_mul, Nat.zero_mul, Nat.add_zero] at hc
-    have hcount : p - 1 < weightedPrimeCount id weights991 414 :=
-      (Nat.sub_lt hp.pos (by decide : 0 < 1)).trans_le
-        (hmid.trans ((by norm_num only : 1000000000000 ≤ 1488482619460).trans hc))
-    obtain ⟨r, hr, hb, hf⟩ :=
-      square991_count hn ho hp hdiv hcount
-        (square_factor_budget_414 (Nat.succ_le_of_lt (Nat.lt_of_not_ge hlow)))
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans hB, hf⟩
+  · exact
+      (square_witness_373_of_le hn ho hp hdiv (hmid.trans (by decide))).mono
+        ((by norm_num only : (373 : ℝ) ≤ 991).trans hB)
   · have hc := count991 476 1 24433960763174 primeSeed373_count_476
     norm_num only [Nat.choose, Nat.add_zero, Nat.one_mul, Nat.zero_mul] at hc
     have hcount : p - 1 < weightedPrimeCount id weights991 552 :=
@@ -153,7 +129,8 @@ theorem quarter_square_63_68 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime
         ((bound68 hn hdiv hU).trans
           ((by norm_num only : 600000000000000 ≤ 94 * 24433960763174).trans hc))
     obtain ⟨r, hr, hb, hf⟩ :=
-      square991_count hn ho hp hdiv hcount (budget552 (Nat.succ_le_of_lt (Nat.lt_of_not_ge hmid)))
+      square991_count hn ho hp hdiv hcount
+        (square_factor_budget_552 (Nat.succ_le_of_lt (Nat.lt_of_not_ge hmid)))
     exact ⟨r, hr, (Nat.cast_le.mpr hb).trans hB, hf⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

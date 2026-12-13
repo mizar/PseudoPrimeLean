@@ -6,7 +6,6 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareFactorBound19
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareSeed43Stage197
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 
@@ -41,30 +40,5 @@ theorem square_witness_43_to_25 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Pr
           exists_prime_reject_square_seed43_197 hn ho hp hdiv (square_factor_le_335463 hn hdiv hU)
             (square_factor_budget_197 hp19640)
         exact ⟨r, hr, Nat.cast_le.mpr hb, hf⟩
-
-/-- A prime-square divisor gives a 0.30 witness on `[13.04, 25]`. Small prime
-factors reject directly; three checked weighted budgets cover the rest. -/
-theorem exists_prime_reject_03_square_25 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hdiv : p ^ 2 ∣ n) (hL : (326 / 25 : ℝ) ≤ Real.log n) (hU : Real.log n ≤ 25) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (3 / 10 : ℝ) * Real.log n ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  have hB : (43 : ℝ) ≤ (3 / 10 : ℝ) * Real.log n ^ 2 := by nlinarith only [hL]
-  exact (square_witness_43_to_25 hn ho hp hdiv hU).mono hB
-
-/-- Under RH, every odd input with a prime-square divisor and logarithm in
-`[8, 25]` has a 0.30 rejecting prime. The three-stage weighted bound extends
-the previously certified initial range. -/
-theorem exists_prime_reject_03_square_8_to_25 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hdiv : p ^ 2 ∣ n) (hRH : RiemannHypothesis) (hL : (8 : ℝ) ≤ Real.log n)
-    (hU : Real.log n ≤ 25) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (3 / 10 : ℝ) * Real.log n ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  by_cases h : Real.log n ≤ 326 / 25
-  · exact exists_prime_reject_03_square_8_to_1304 hn ho hp hdiv hRH hL h
-  · exact exists_prime_reject_03_square_25 hn ho hp hdiv (le_of_not_ge h) hU
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

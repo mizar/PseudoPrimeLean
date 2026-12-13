@@ -7,6 +7,8 @@ Authors: Mizar
 module
 
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373Data
+public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimePowerCount
 
 import PseudoPrime.Analysis.LogTaylorBounds
 
@@ -14,9 +16,10 @@ public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareCommon
 import PseudoPrime.PrimeTestBounds.MillerRabin.SquareSeed89Stage414
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373Bounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCountExtend
 
-/-! # Square-factor witnesses on logarithmic scales 55 to 63 -/
+/-! # Square-factor witnesses on logarithmic scales 42.5 to 63 -/
 
 @[expose] public section
 
@@ -43,7 +46,7 @@ private theorem bound63 {n p : ℕ} (hn : 1 < n) (hdiv : p ^ 2 ∣ n) (hU : Real
 
 /-- A base at least 1000000000001 has square logarithm above budget 552/10.
 A rational logarithm certificate supplies the strict margin. -/
-private theorem budget552 {p : ℕ} (hbig : 1000000000001 ≤ p) :
+theorem square_factor_budget_552 {p : ℕ} (hbig : 1000000000001 ≤ p) :
     (552 : ℝ) / 10 < Real.log ((p ^ 2 : ℕ) : ℝ) := by
   have h :=
     (Analysis.rationalLogIntervalCheck_sound
@@ -55,57 +58,62 @@ private theorem budget552 {p : ℕ} (hbig : 1000000000001 ≤ p) :
   norm_num only [Nat.cast_ofNat]
   linarith only [h, hl]
 
-/-- A checked weighted count exceeding the square kernel yields a rejecting prime
-at most 373. The budget ensures that the counted products are distinct modulo the square. -/
-private theorem square373_count {n p H : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hdiv : p ^ 2 ∣ n) (hcount : p - 1 < weightedPrimeCount id primeSeed373Weights H)
-    (hbudget : (H : ℝ) / 10 < Real.log ((p ^ 2 : ℕ) : ℝ)) :
+-- The weighted count reduces the entire prime seed through 373.
+set_option maxRecDepth 32768 in
+/-- The checked count through 373 yields an original-input rejecting prime
+when its budget is below the prime-square logarithm and its count covers the
+prime divisor. -/
+theorem exists_prime_reject_square_seed373 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) (A C : ℕ) (hC : C ≤ weightedPrimeCount id primeSeed373Weights A)
+    (hpC : p ≤ C) (hbudget : (A : ℝ) / 10 < Real.log ((p ^ 2 : ℕ) : ℝ)) :
     ∃ r : ℕ, r.Prime ∧ r ≤ 373 ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
   have hpn : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hdiv
   have hp2 : p ≠ 2 := ho.ne_two_of_dvd_nat hpn
-  let : NeZero (p ^ 2) := ⟨pow_ne_zero 2 hp.ne_zero⟩
-  let K := (powMonoidHom (n - 1) : (ZMod (p ^ 2))ˣ →* (ZMod (p ^ 2))ˣ).ker
-  have hcard : Nat.card K < weightedPrimeCount id primeSeed373Weights H := by
-    change Nat.card (powMonoidHom (n - 1) : (ZMod (p ^ 2))ˣ →* (ZMod (p ^ 2))ˣ).ker < _
-    rw [NumberTheory.card_local_fermat_kernel_prime_pow hn hp hp2 (by decide : 0 < 2) hdiv]
-    exact (Nat.gcd_le_left (n - 1) (Nat.sub_pos_of_lt hp.one_lt)).trans_lt hcount
+  have hc : p - 1 < C := (Nat.sub_lt hp.pos (by decide : 0 < 1)).trans_le hpC
   exact
-    exists_prime_reject_of_weight_list K primeSeed373Primes primeSeed373Weights 373 H
-      primeSeed373Weight 10 (by norm_num only) (pow_pos hp.pos 2) primeSeed373_labels.1
+    exists_prime_reject_prime_pow_count hn ho hp hp2 (by decide : 0 < 2) hdiv primeSeed373Primes
+      primeSeed373Weights 373 A (C) primeSeed373Weight 10 (by norm_num only) primeSeed373_labels.1
       (fun r hr ↦ (primeSeed373_prime_supply r hr).1)
       (fun r hr ↦ (primeSeed373_prime_supply r hr).2) primeSeed373_labels.2.2
-      primeSeed373_weight_bounds primeSeed373_labels.2.1 hbudget hcard
-      (fun r hr ↦ PrimeTest.strongMR_local_divisorKernel hn ho hdiv hr)
+      primeSeed373_weight_bounds primeSeed373_labels.2.1 hbudget hc hC
 
-/-- An odd input with a prime-square divisor and logarithm between 55 and 63 has
-a quarter-square rejecting prime. Independent count stages cover the divisor sizes. -/
-theorem quarter_square_55_63 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
-    (hL : (55 : ℝ) ≤ Real.log n) (hU : Real.log n ≤ 63) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  have hB : (373 : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 := by nlinarith only [hL]
-  by_cases hlow : p ≤ 1054033525
-  · obtain ⟨r, hr, hb, hf⟩ := square_reject_le1054 hn ho hp hdiv hlow
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans ((by norm_num only : (89 : ℝ) ≤ 373).trans hB), hf⟩
-  by_cases hmid : p ≤ 1000000000000
-  · have hc := primeSeed373_count_414
-    have hcount : p - 1 < weightedPrimeCount id primeSeed373Weights 414 :=
-      (Nat.sub_lt hp.pos (by decide : 0 < 1)).trans_le
-        (hmid.trans ((by norm_num only : 1000000000000 ≤ 1488482619460).trans hc))
-    obtain ⟨r, hr, hb, hf⟩ :=
-      square373_count hn ho hp hdiv hcount
-        (square_factor_budget_414 (Nat.succ_le_of_lt (Nat.lt_of_not_ge hlow)))
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans hB, hf⟩
-  · have hc := primeSeed373_count_500
-    have hc' := hc.trans (weightedPrimeCount_mono id primeSeed373Weights (show 500 ≤ 552 by decide))
-    have hcount : p - 1 < weightedPrimeCount id primeSeed373Weights 552 :=
-      (Nat.sub_lt hp.pos (by decide : 0 < 1)).trans_le
-        ((bound63 hn hdiv hU).trans
-          ((by norm_num only : 60000000000000 ≤ 68854718408873).trans hc'))
-    obtain ⟨r, hr, hb, hf⟩ :=
-      square373_count hn ho hp hdiv hcount (budget552 (Nat.succ_le_of_lt (Nat.lt_of_not_ge hmid)))
-    exact ⟨r, hr, (Nat.cast_le.mpr hb).trans hB, hf⟩
+/-- The count at budget 414 gives a rejecting prime at most 373 for a prime-square
+divisor with base at most a trillion. Use the earlier bound 89 below the budget. -/
+private theorem square_trillion {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) (hb : p ≤ 1000000000000) : HasRejectingPrime n 373 := by
+  by_cases h : p ≤ 1054033525
+  · obtain ⟨r, hr, hrB, hf⟩ := square_reject_le1054 hn ho hp hdiv h
+    exact ⟨r, hr, (Nat.cast_le.mpr hrB).trans (by norm_num only : (89 : ℝ) ≤ 373), hf⟩
+  obtain ⟨r, hr, hrB, hf⟩ :=
+    exists_prime_reject_square_seed373 hn ho hp hdiv 414 1488482619460 primeSeed373_count_414
+      (hb.trans (by decide)) (square_factor_budget_414 (Nat.succ_le_of_lt (Nat.lt_of_not_ge h)))
+  exact ⟨r, hr, Nat.cast_le.mpr hrB, hf⟩
+
+/-- For an odd input with a prime-square divisor of base at most 68854718408873,
+the weighted counts at budgets 414 and 500 give a rejecting prime at most 373.
+Above one trillion the strict budget 552 also suffices for 500. -/
+theorem square_witness_373_of_le {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) (hb : p ≤ 68854718408873) : HasRejectingPrime n 373 := by
+  by_cases h : p ≤ 1000000000000
+  · exact square_trillion hn ho hp hdiv h
+  have hx := square_factor_budget_552 (Nat.succ_le_of_lt (Nat.lt_of_not_ge h))
+  obtain ⟨r, hr, hrB, hf⟩ :=
+    exists_prime_reject_square_seed373 hn ho hp hdiv 500 68854718408873 primeSeed373_count_500 hb
+      (by
+        norm_num only [Nat.cast_ofNat]; linarith only [hx])
+  exact ⟨r, hr, Nat.cast_le.mpr hrB, hf⟩
+
+/-- For logarithms at most 63, the prime-square divisor has base at most
+60000000000000, so the fixed cutoff 373 applies to the original input. -/
+theorem square_witness_373_to_63 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
+    (hdiv : p ^ 2 ∣ n) (hU : Real.log n ≤ 63) : HasRejectingPrime n 373 := by
+  exact square_witness_373_of_le hn ho hp hdiv ((bound63 hn hdiv hU).trans (by decide))
+
+/-- On the closed logarithmic interval [42.5, 63], the fixed cutoff 373 is
+at most one quarter of the squared logarithm for odd inputs with a square divisor. -/
+theorem quarter_square_425_63 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
+    (hL : (85 / 2 : ℝ) ≤ Real.log n) (hU : Real.log n ≤ 63) :
+    HasRejectingPrime n ((1 / 4 : ℝ) * Real.log n ^ 2) := by
+  exact (square_witness_373_to_63 hn ho hp hdiv hU).mono (by nlinarith only [hL])
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

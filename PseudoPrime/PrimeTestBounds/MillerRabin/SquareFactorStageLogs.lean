@@ -14,24 +14,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareFactorLogBounds
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The rational logarithm certificate supplies stage 0's lower bound. -/
-theorem square_factor_stage_log0 : (21 : ℝ) ≤ Real.log (2087485597 : ℝ) := by
-  have h :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck 2087485597 31 32 21 23 = true from by
-          decide +kernel)).1
-  norm_num only [Rat.cast_ofNat] at h
-  exact h
-
-/-- The rational logarithm certificate supplies stage 1's lower bound. -/
-theorem square_factor_stage_log1 : (27 : ℝ) ≤ Real.log (1488482619461 : ℝ) := by
-  have h :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck 1488482619461 41 32 27 30 = true from by
-          decide +kernel)).1
-  norm_num only [Rat.cast_ofNat] at h
-  exact h
-
 /-- The rational logarithm certificate supplies stage 2's lower bound. -/
 theorem square_factor_stage_log2 : (31 : ℝ) ≤ Real.log (68854718408874 : ℝ) := by
   have h :=

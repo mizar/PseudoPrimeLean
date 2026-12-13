@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrefix346
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquare425
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquare55
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquare63
 
 /-! # Square-factor bounds through log 55 -/
 
@@ -30,7 +30,7 @@ private theorem square_425_to_55 : BoundOn SquareFactor (21 / 100) (85 / 2) 55 :
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   intro n hn ho _ hs _ hL
   obtain ⟨p, hp, hd⟩ := hs
-  exact square_witness_373_to_55 hn ho hp hd (by simpa only [Rat.cast_ofNat] using hL)
+  exact square_witness_373_to_63 hn ho hp hd (hL.trans (by norm_num only [Rat.cast_ofNat]))
 
 /-- Odd composites with a square factor admit coefficient 0.21 on [8, 55].
 The prefix uses cutoffs 89 and 373 above log 34.6. -/

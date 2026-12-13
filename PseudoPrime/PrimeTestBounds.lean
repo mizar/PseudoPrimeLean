@@ -135,7 +135,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalModulusArithmetic
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CountElevenWitness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Count131Witness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Count1600Witness
-public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareUniform371
+public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareDivisorBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareFactorBound100
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformTripleConductor
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPiecewiseWitness
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianUniformScalarWitness
@@ -176,6 +177,21 @@ public import PseudoPrime.PrimeTestBounds.Selfridge.FourPoleSharpFiniteBounds
 public import PseudoPrime.PrimeTestBounds.Selfridge.FourPoleCommonBounds
 public import PseudoPrime.PrimeTestBounds.Selfridge.FourPoleReducedBounds
 public import PseudoPrime.PrimeTestBounds.Selfridge.FourPoleAbelComparison
+public import PseudoPrime.PrimeTestBounds.MillerRabin.AppendixCLeastWitness
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighConductorMass
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighGammaBernstein
+public import PseudoPrime.PrimeTestBounds.MillerRabin.MeanCofactorBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeCutoff
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerLogRowsBridge
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBoundaryPartition
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDecayPackedSplit
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedRootComparison
+public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareFactorLogBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.StaircaseCorrApprox
+public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedSemiprimeCount
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastWitnessBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentLogWalk
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformLogSquareWitness
 
 /-!
 # Analytic and conditional bounds applied to primality tests

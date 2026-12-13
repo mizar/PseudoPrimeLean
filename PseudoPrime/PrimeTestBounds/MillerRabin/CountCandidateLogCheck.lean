@@ -18,7 +18,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- A repeated-product candidate and the binary scales used to certify its logarithms.
 The scales normalize the prime cutoff and the multichoose count for the Taylor checker.
 The candidate itself stores the prime supply, degree and desired rational endpoints. -/
-structure CandidateLogData where
+structure CountRow where
   /-- The candidate with its rational product-size and multichoose endpoints. -/
   candidate : SemiprimeCandidate
   /-- Binary scale for the prime cutoff. -/
@@ -29,7 +29,7 @@ structure CandidateLogData where
 /-- Check both logarithm endpoints of a candidate, using 64 Taylor terms and a positive
 `10⁻¹⁸` margin at the multichoose lower endpoint. The positive degree and both Taylor
 interval certificates are checked by rational computation. -/
-def CandidateLogData.check (d : CandidateLogData) : Bool :=
+def CountRow.check (d : CountRow) : Bool :=
   decide
     (0 < d.candidate.degree ∧
       Analysis.fineLogCheck d.candidate.bound d.boundScale 64 0
@@ -42,7 +42,7 @@ def CandidateLogData.check (d : CandidateLogData) : Bool :=
 /-- A successful check proves the product-size upper bound and a strict multichoose
 lower bound. Transfer the two Taylor intervals to the reals and multiply by the positive
 degree. These are the logarithmic hypotheses for both square and semiprime counting. -/
-theorem CandidateLogData.sound (d : CandidateLogData) (h : d.check = true) :
+theorem CountRow.sound (d : CountRow) (h : d.check = true) :
     (d.candidate.degree : ℝ) * Real.log d.candidate.bound ≤ d.candidate.upper ∧
       (d.candidate.lower : ℝ) <
         Real.log (Nat.choose (d.candidate.count + d.candidate.degree) d.candidate.degree : ℝ) := by
@@ -64,5 +64,11 @@ theorem CandidateLogData.sound (d : CandidateLogData) (h : d.check = true) :
   · have hmul := (le_div_iff₀ hd).mp hb
     simpa only [mul_comm] using hmul
   · linarith only [hl]
+
+/-- A row is valid if its logarithm checks pass, its cutoff exceeds one and
+the stated number of primes is available. The divisor induction needs only
+these facts, regardless of the method used to certify the prime supply. -/
+def CountRow.Valid (d : CountRow) : Prop :=
+  d.check = true ∧ 1 < d.candidate.bound ∧ d.candidate.count ≤ d.candidate.bound.primeCounting
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

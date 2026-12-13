@@ -26,7 +26,6 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.SemiDPSound7
 import PseudoPrime.PrimeTestBounds.MillerRabin.SemiDPSound10
 import PseudoPrime.PrimeTestBounds.MillerRabin.SemiPrefix346
 import PseudoPrime.PrimeTestBounds.MillerRabin.SemiShiftedCell449
-import PseudoPrime.PrimeTestBounds.MillerRabin.SquareFactorBound28
 import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrefix346
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformCell97
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformCell141
@@ -146,7 +145,7 @@ public theorem bound_eight_to_2489 : BoundOn (fun _ ↦ True) 0.165 8 24.89 := b
         (by norm_num only [Rat.cast_ofScientific]) ?_
     intro n hn ho _ hs _ hL
     obtain ⟨p, hp, hd⟩ := hs
-    exact square_witness_89_to_28 hn ho hp hd (hL.trans (by norm_num only [Rat.cast_ofScientific]))
+    exact square_witness_89_to_425 hn ho hp hd (hL.trans (by norm_num only [Rat.cast_ofScientific]))
   · exact
       BoundOn.of_fixed (B := 97) (by norm_num only) (by norm_num only)
         (by norm_num only [Rat.cast_ofScientific]) fun _ hn ho _ hu hg hL ↦
