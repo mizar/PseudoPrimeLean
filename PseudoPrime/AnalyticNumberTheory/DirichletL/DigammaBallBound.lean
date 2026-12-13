@@ -6,17 +6,17 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.Growth
-public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorGrowth
+public import PseudoPrime.AnalyticNumberTheory.Gamma.DigammaGrowth
+public import PseudoPrime.AnalyticNumberTheory.Gamma.DigammaShift
 public import PseudoPrime.AnalyticNumberTheory.Gamma.GrowthElementary
 
 /-!
 # Variable-radius Borel–Carathéodory bounds for digamma
 
-The fixed-radius estimate `norm_digamma_shift_add_mul_I_le` in `RiemannZeta.Growth`
+The fixed-radius estimate `norm_digamma_shift_add_mul_I_le` in `Gamma.DigammaGrowth`
 gives a linear bound in the imaginary part. Here a radius proportional to the imaginary part,
 combined with a shift whose cost is bounded by `n / |Im z|`, gives a logarithmic bound.
-The local logarithm and Gamma norm estimates are reused from `RiemannZeta.Growth`.
+The local logarithm and Gamma norm estimates are reused from `Gamma.DigammaGrowth`.
 -/
 
 @[expose] public section
@@ -31,7 +31,7 @@ theorem norm_digamma_le_center {c : ℂ} {R U : ℝ} (hR : 0 < R)
     (hball : ∀ w ∈ Metric.ball c R, 0 < w.re) (hMpos : Real.log ‖Complex.Gamma c‖ < U)
     (hupper : ∀ w ∈ Metric.ball c R, Real.log ‖Complex.Gamma w‖ ≤ U) :
     ‖Complex.digamma c‖ ≤ 2 * (U - Real.log ‖Complex.Gamma c‖) / R := by
-  obtain ⟨g, hg', hgRe⟩ := RiemannZeta.exists_digamma_primitive_re_logGamma hR hball
+  obtain ⟨g, hg', hgRe⟩ := Gamma.exists_digamma_primitive_re_logGamma hR hball
   have hccenter : c ∈ Metric.ball c R := Metric.mem_ball_self hR
   set M : ℝ := U - (g c).re with hM_def
   have hMpos' : 0 < M := by
@@ -98,119 +98,6 @@ theorem norm_digamma_le_of_logGamma_bound {c : ℂ} {R U : ℝ} (hR : 0 < R)
   refine h.trans (div_le_div_of_nonneg_right ?_ hR.le)
   linarith only [hMpos]
 
-/-! ### the left-vertical step: a sharp (`O(1)`-per-unit-shift) digamma shift bound -/
-
-/--
-Input/assumptions: `z : ℂ` with `z.im ≠ 0`, `n : ℕ`.
-Conclusion: `‖digamma (z + n) - digamma z‖ ≤ n / |z.im|`.
-Content: induction on `n` via `digamma_apply_add_one`; each step contributes a correction term
-`(z + k)⁻¹` with `‖(z + k)⁻¹‖ ≤ 1 / |z.im|` (since `‖z + k‖ ≥ |(z + k).im| = |z.im|`), so the
-triangle inequality accumulates `n` terms of size `1 / |z.im|` each — unlike
-`PseudoPrime.AnalyticNumberTheory.DirichletL.norm_digamma_le_shift_nat_add`'s `2 * m`
-(which bounds each correction term by the *constant* `2`,
-requiring `|z.im| ≥ 1/2`), this scales the *shift itself* by `1/|z.im|`, giving an `O(1)` bound
-when `n ≍ |z.im|`.
-Role: the left-vertical step ingredient — combined with a variable radius `R ≍ |t|`
-(`norm_digamma_le_of_logGamma_bound`) and a shift `n ≍ |t|` that pushes `Re (z + n) ≍ |t|`
-into the region where `log Γ` is polynomially bounded, this keeps the shift cost `O(1)` instead of
-`O(|t|)`, which is what turns the final digamma bound sublinear.
--/
-theorem norm_digamma_sub_shift_nat_le {z : ℂ} (n : ℕ) (hz : z.im ≠ 0) :
-    ‖Complex.digamma (z + n) - Complex.digamma z‖ ≤ n / |z.im| := by
-  have hzabs_pos : (0 : ℝ) < |z.im| := abs_pos.mpr hz
-  induction n with
-  | zero => simp only [CharP.cast_eq_zero, add_zero, sub_self, norm_zero, zero_div, Std.le_refl]
-  | succ n
-    ih =>
-    have hzn_im : (z + (n : ℂ)).im = z.im := by
-      simp only [Complex.add_im, Complex.natCast_im, add_zero]
-    have hzm : ∀ m : ℕ, z ≠ -(m : ℂ) := ne_neg_nat_of_im_ne_zero hz
-    have hzn_ne : ∀ m : ℕ, z + (n : ℂ) ≠ -(m : ℂ) := by
-      intro m h
-      apply hzm (m + n)
-      push_cast
-      linear_combination h
-    have hrec :
-      Complex.digamma (z + (n : ℂ) + 1) = Complex.digamma (z + (n : ℂ)) + (z + (n : ℂ))⁻¹ :=
-      Complex.digamma_apply_add_one (z + (n : ℂ)) hzn_ne
-    have heq : z + ((n : ℕ) + 1 : ℕ) = z + (n : ℂ) + 1 := by
-      push_cast
-      ring
-    have hnorm_ge : |z.im| ≤ ‖z + (n : ℂ)‖ := by
-      have h := Complex.abs_im_le_norm (z + (n : ℂ))
-      rwa [hzn_im] at h
-    have hinv_le : ‖(z + (n : ℂ))⁻¹‖ ≤ 1 / |z.im| := by
-      rw [norm_inv, inv_eq_one_div]
-      exact div_le_div_of_nonneg_left (by norm_num only) hzabs_pos hnorm_ge
-    have hrearrange :
-      (Complex.digamma (z + (n : ℂ)) + (z + (n : ℂ))⁻¹) - Complex.digamma z =
-        (Complex.digamma (z + (n : ℂ)) - Complex.digamma z) + (z + (n : ℂ))⁻¹ := by
-      ring
-    calc
-      ‖Complex.digamma (z + ((n : ℕ) + 1 : ℕ)) - Complex.digamma z‖ =
-          ‖(Complex.digamma (z + (n : ℂ)) - Complex.digamma z) + (z + (n : ℂ))⁻¹‖ :=
-        by rw [heq, hrec, hrearrange]
-      _ ≤ ‖Complex.digamma (z + (n : ℂ)) - Complex.digamma z‖ + ‖(z + (n : ℂ))⁻¹‖ := norm_add_le _ _
-      _ ≤ (n : ℝ) / |z.im| + 1 / |z.im| := add_le_add ih hinv_le
-      _ = ((n : ℕ) + 1 : ℕ) / |z.im| := by
-        push_cast
-        ring
-
-/-! ### the left-vertical step: a real-part-separated digamma shift bound (covers `Im z = 0`) -/
-
-/--
-Input/assumptions: `z : ℂ`, `n : ℕ`, `δ > 0`; for every `k < n`, `z + k` avoids every nonpositive
-integer pole (`hpole`) and has `|Re (z + k)| ≥ δ` (`hsep`).
-Conclusion: `‖digamma (z + n) - digamma z‖ ≤ n / δ`.
-Content: the real-part analogue of `norm_digamma_sub_shift_nat_le` — same induction via
-`digamma_apply_add_one`, but bounding `‖(z + k)⁻¹‖ ≤ 1/δ` via `Complex.abs_re_le_norm` instead of
-`Complex.abs_im_le_norm`. Unlike the imaginary-part version (whose single hypothesis `z.im ≠ 0`
-automatically rules out every pole for every shift), pole-avoidance here isn't implied by the real
-part separation alone, so it is a separate explicit hypothesis. Proved by strengthening to `∀ j ≤
-n` on a fresh induction variable `j`, since `hpole`/`hsep` already mention the fixed `n`.
-Role: the left-vertical step shift ingredient that (unlike `norm_digamma_sub_shift_nat_le`)
-covers `Im z = 0`, needed for the left-vertical line's `t = 0` point.
--/
-theorem norm_digamma_shift_le_of_re_sep {z : ℂ} (n : ℕ) {δ : ℝ} (hδ : 0 < δ)
-    (hpole : ∀ k < n, ∀ m : ℕ, z + (k : ℂ) ≠ -(m : ℂ)) (hsep : ∀ k < n, δ ≤ |(z + (k : ℂ)).re|) :
-    ‖Complex.digamma (z + n) - Complex.digamma z‖ ≤ n / δ := by
-  have main : ∀ j : ℕ, j ≤ n → ‖Complex.digamma (z + j) - Complex.digamma z‖ ≤ j / δ := by
-    intro j
-    induction j with
-    | zero =>
-      intro _
-      simp only [CharP.cast_eq_zero, add_zero, sub_self, norm_zero, zero_div, Std.le_refl]
-    | succ j ih =>
-      intro hjn
-      have ihbound := ih (Nat.le_trans (Nat.le_succ j) hjn)
-      have hzj_ne : ∀ m : ℕ, z + (j : ℂ) ≠ -(m : ℂ) := hpole j (Nat.lt_of_succ_le hjn)
-      have hrec :
-        Complex.digamma (z + (j : ℂ) + 1) = Complex.digamma (z + (j : ℂ)) + (z + (j : ℂ))⁻¹ :=
-        Complex.digamma_apply_add_one (z + (j : ℂ)) hzj_ne
-      have heq : z + ((j : ℕ) + 1 : ℕ) = z + (j : ℂ) + 1 := by
-        push_cast
-        ring
-      have hre_sep_j : δ ≤ |(z + (j : ℂ)).re| := hsep j (Nat.lt_of_succ_le hjn)
-      have hnorm_ge : δ ≤ ‖z + (j : ℂ)‖ := le_trans hre_sep_j (Complex.abs_re_le_norm _)
-      have hinv_le : ‖(z + (j : ℂ))⁻¹‖ ≤ 1 / δ := by
-        rw [norm_inv, inv_eq_one_div]
-        exact div_le_div_of_nonneg_left (by norm_num only) hδ hnorm_ge
-      have hrearrange :
-        (Complex.digamma (z + (j : ℂ)) + (z + (j : ℂ))⁻¹) - Complex.digamma z =
-          (Complex.digamma (z + (j : ℂ)) - Complex.digamma z) + (z + (j : ℂ))⁻¹ := by
-        ring
-      calc
-        ‖Complex.digamma (z + ((j : ℕ) + 1 : ℕ)) - Complex.digamma z‖ =
-            ‖(Complex.digamma (z + (j : ℂ)) - Complex.digamma z) + (z + (j : ℂ))⁻¹‖ :=
-          by rw [heq, hrec, hrearrange]
-        _ ≤ ‖Complex.digamma (z + (j : ℂ)) - Complex.digamma z‖ + ‖(z + (j : ℂ))⁻¹‖ :=
-          norm_add_le _ _
-        _ ≤ (j : ℝ) / δ + 1 / δ := add_le_add ihbound hinv_le
-        _ = ((j : ℕ) + 1 : ℕ) / δ := by
-          push_cast
-          ring
-  exact main n le_rfl
-
 /-- Absorb the large-imaginary-part constants with only real inequalities in context. -/
 private theorem largeIm_absorb {M L L₂ : ℝ} (hM : 0 ≤ M) (hL : 0 ≤ L) (hLL : L ≤ L₂) :
     (67 + 32 * M + 80 * Real.pi + 64 * L) + 2 ≤
@@ -239,11 +126,10 @@ Content: shifts `z := a + t i` by `m := ⌈|a| + |t|⌉₊` to `c := z + m` (`c.
 `norm_digamma_le_of_logGamma_bound` on `ball c (|t|/8)` — the upper bound `U` on `log ‖Γ‖`
 over the ball comes from `PseudoPrime.AnalyticNumberTheory.Gamma.log_Gamma_le_of_one_le`
 at the ball's rightmost point `X ≍ |t|`
-(`PseudoPrime.AnalyticNumberTheory.RiemannZeta.Real.Gamma_le_max_of_mem_Icc'` plus
+(`Real.convexOn_Gamma.le_max_of_mem_Icc` plus
 `Real.Gamma_strictMonoOn_Ici` to see `Γ 1 ≤ Γ X`), and the
-center lower bound from `PseudoPrime.AnalyticNumberTheory.RiemannZeta.`
-`exists_neg_log_Gamma_shift_bound` — giving
-`‖digamma c‖ = O(log |t|)`; then undoes the shift via `norm_digamma_sub_shift_nat_le`
+center lower bound from `Gamma.exists_neg_log_Gamma_shift_bound` — giving
+`‖digamma c‖ = O(log |t|)`; then undoes the shift via `Gamma.norm_digamma_sub_shift_nat_le`
 (`≤ m / |t| = O(1)` since `m ≍ |a| + |t|` and the hypothesis `|t| ≥ 4(|a| + 3)` keeps `|a|` from
 dominating). The witness `C` never mentions `a`, so it is pulled outside the `∀ a` — this matters
 because the eventual `A → ∞` limit needs a single constant, not an opaque per-`A` one.
@@ -256,7 +142,7 @@ theorem uniform_digamma_large_im_bound :
         ∀ a t : ℝ,
           4 * (|a| + 3) ≤ |t| →
             ‖Complex.digamma ((a : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C * (1 + Real.log (|t| + 2)) := by
-  obtain ⟨C₁, hC₁⟩ := RiemannZeta.exists_neg_log_Gamma_shift_bound
+  obtain ⟨C₁, hC₁⟩ := Gamma.exists_neg_log_Gamma_shift_bound
   set C : ℝ := 69 + 80 * Real.pi + 32 * max C₁ 0 + 64 + 10 with hC_def
   have hCnonneg : 0 ≤ C := by
     have h1 : (0 : ℝ) ≤ max C₁ 0 := le_max_right _ _
@@ -333,7 +219,8 @@ theorem uniform_digamma_large_im_bound :
     have hwre_le := hupper1 w hw
     have hwre_ge1 := hball_re1 w hw
     have h1 : Real.Gamma w.re ≤ max (Real.Gamma 1) (Real.Gamma X) :=
-      RiemannZeta.Real.Gamma_le_max_of_mem_Icc' (by norm_num only) hX1 ⟨hwre_ge1, hwre_le⟩
+      Real.convexOn_Gamma.le_max_of_mem_Icc (Set.mem_Ioi.mpr zero_lt_one)
+        (Set.mem_Ioi.mpr (zero_lt_one.trans_le hX1)) ⟨hwre_ge1, hwre_le⟩
     have hmax_eq : max (Real.Gamma 1) (Real.Gamma X) = Real.Gamma X := by
       rw [Real.Gamma_one]
       exact max_eq_right hΓX_ge1
@@ -341,7 +228,7 @@ theorem uniform_digamma_large_im_bound :
     calc
       Real.log ‖Complex.Gamma w‖ ≤ Real.log (Real.Gamma w.re) :=
         Real.log_le_log (norm_pos_iff.mpr (Complex.Gamma_ne_zero_of_re_pos hwre_pos))
-          (RiemannZeta.norm_Gamma_le_Gamma_re hwre_pos)
+          (Gamma.norm_Gamma_le_Gamma_re hwre_pos)
       _ ≤ Real.log (Real.Gamma X) :=
         Real.log_le_log (Real.Gamma_pos_of_pos (by linarith only [hwre_pos])) h1
       _ ≤ X * Real.log X := Gamma.log_Gamma_le_of_one_le hX1
@@ -421,25 +308,18 @@ theorem uniform_digamma_large_im_bound :
     rw [hzim]
     exact abs_pos.mp htabs_pos
   have hshift : ‖Complex.digamma c - Complex.digamma z‖ ≤ (m : ℝ) / |t| := by
-    have hb := norm_digamma_sub_shift_nat_le m hzim_ne
+    have hb := Gamma.norm_digamma_sub_shift_nat_le m hzim_ne
     rw [hzim] at hb
     rwa [hc_def]
   have hshift_le : (m : ℝ) / |t| ≤ 2 := by
     rw [div_le_iff₀ htabs_pos]
     nlinarith only [hm_lt.le, h4B3, hBnn]
-  have htri :
-    ‖Complex.digamma z‖ ≤ ‖Complex.digamma c‖ + ‖Complex.digamma c - Complex.digamma z‖ := by
-    have heq : Complex.digamma z = Complex.digamma c - (Complex.digamma c - Complex.digamma z) := by
-      ring
-    calc
-      ‖Complex.digamma z‖ = ‖Complex.digamma c - (Complex.digamma c - Complex.digamma z)‖ := by
-        rw [← heq]
-      _ ≤ ‖Complex.digamma c‖ + ‖Complex.digamma c - Complex.digamma z‖ := norm_sub_le _ _
   have hlogt2_ge : Real.log |t| ≤ Real.log (|t| + 2) :=
     Real.log_le_log (by linarith only [htabs_pos]) (by linarith only [])
   have hMnn : (0 : ℝ) ≤ max C₁ 0 := le_max_right _ _
   calc
-    ‖Complex.digamma z‖ ≤ ‖Complex.digamma c‖ + ‖Complex.digamma c - Complex.digamma z‖ := htri
+    ‖Complex.digamma z‖ ≤ ‖Complex.digamma c‖ + ‖Complex.digamma c - Complex.digamma z‖ :=
+      norm_le_norm_add_norm_sub _ _
     _ ≤ (67 + 32 * max C₁ 0 + 80 * Real.pi + 64 * Real.log |t|) + 2 := by
       linarith only [hfinal_c, hshift, hshift_le, hMnn, Real.pi_pos, hlogt_nonneg]
     _ ≤ C * (1 + Real.log (|t| + 2)) := by

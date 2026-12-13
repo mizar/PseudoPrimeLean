@@ -85,12 +85,12 @@ Conclusion: there is `C ≥ 0` such that for every `A : ℕ` with `2 ≤ A`, eve
 `|a| ≤ A + 2` and `∀ q : ℕ, 1/4 ≤ |a + q|`, and every `u` with `|u| ≤ 4(A + 5)`,
 `‖digamma (a + u i)‖ ≤ C (A + 5)²`.
 Content: shifts `z := a + u i` by `n := A + 5` to `z + n` (real part `≥ 3`, so `r := (z + n).re - 1
-≥ 2`); bounds `‖digamma (z + n)‖` via `RiemannZeta.norm_digamma_shift_add_mul_I_le` (valid at any
+≥ 2`); bounds `‖digamma (z + n)‖` via `Gamma.norm_digamma_shift_add_mul_I_le` (valid at any
 `u`), using
 `Real.Gamma_strictMonoOn_Ici` directly (no `Icc`-convexity needed since `r + 1/2, r + 3/2 ≥ 2`
 already) to get `Γ (r + 1/2), Γ (r + 3/2) ≤ Γ (X)` for `X := 2(A + 5) ≥ r + 3/2`, then the crude
 `log Γ (X) ≤ X log X ≤ X² = 4(A + 5)²`; undoes the shift via
-`norm_digamma_shift_le_of_re_sep` with `δ := 1/4`, where pole-avoidance is derived
+`Gamma.norm_digamma_shift_le` with `δ := 1/4`, where pole-avoidance is derived
 *directly from the separation hypothesis itself*
 (if `z + k = -m` then `a + (k + m) = 0`, contradicting `1/4 ≤ |a + (k + m)|` — no need for a
 separate quarter-lattice argument at this level of generality).
@@ -108,7 +108,7 @@ theorem uniform_digamma_small_im_bound :
                 (∀ q : ℕ, (1 : ℝ) / 4 ≤ |a + (q : ℝ)|) →
                 |u| ≤ 4 * ((A : ℝ) + 5) →
                 ‖Complex.digamma ((a : ℂ) + (u : ℂ) * Complex.I)‖ ≤ C * ((A : ℝ) + 5) ^ 2 := by
-  obtain ⟨C₁, hC₁⟩ := RiemannZeta.exists_neg_log_Gamma_shift_bound
+  obtain ⟨C₁, hC₁⟩ := Gamma.exists_neg_log_Gamma_shift_bound
   set C : ℝ := 8 * max C₁ 0 + 32 + 80 * Real.pi + 24 with hC_def
   have hCnonneg : 0 ≤ C := by
     have h1 : (0 : ℝ) ≤ max C₁ 0 := le_max_right _ _
@@ -140,7 +140,7 @@ theorem uniform_digamma_small_im_bound :
     · simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re, Complex.I_im,
         mul_one, Complex.I_re, mul_zero, add_zero, zero_add, Complex.natCast_im, Complex.ofReal_add,
         Complex.ofReal_one, Complex.one_im]
-  have hshift_bound := RiemannZeta.norm_digamma_shift_add_mul_I_le r (by linarith only [hr2]) u
+  have hshift_bound := Gamma.norm_digamma_shift_add_mul_I_le r (by linarith only [hr2]) u
   set X : ℝ := 2 * (A : ℝ) + 10 with hX_def
   have hX2 : (2 : ℝ) ≤ X := by
     rw [hX_def]
@@ -235,7 +235,8 @@ theorem uniform_digamma_small_im_bound :
     rw [hre_eq]
     exact hsepQ k
   have hshiftback :=
-    norm_digamma_shift_le_of_re_sep n (by norm_num only : (0 : ℝ) < 1 / 4) hpole hsep
+    Gamma.norm_digamma_shift_le n (by norm_num only : (0 : ℝ) < 1 / 4) hpole
+      (fun k hk ↦ (hsep k hk).trans (Complex.abs_re_le_norm _))
   have hshiftback_le : (n : ℝ) / (1 / 4) ≤ 4 * ((A : ℝ) + 5) := by
     rw [hn_def]
     push_cast

@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.VerticalBounds
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.Growth
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaEntireGrowth
 public import PseudoPrime.AnalyticNumberTheory.Gamma.GrowthElementary
@@ -82,7 +83,7 @@ theorem one_le_xiOrderOneBound {x : ℝ} (hx : 0 ≤ x) : 1 ≤ xiOrderOneBound 
 /-- **The order-1 growth bound on `Re s ≥ 1/2`.** Assembles the closed form
 `AnalyticNumberTheory.RiemannXi.riemannXi_eq_gamma_mul_riemannZeta₁`
 with the three factor-wise bounds `norm_cpow_eq_rpow_re_of_pos`
-(for `π^{-s/2}`), `AnalyticNumberTheory.RiemannZeta.norm_Gamma_le_Gamma_re` +
+(for `π^{-s/2}`), `AnalyticNumberTheory.Gamma.norm_Gamma_le_Gamma_re` +
 `AnalyticNumberTheory.Gamma.log_Gamma_le_of_one_le` (for `Γ(s/2+1)`), and
 `AnalyticNumberTheory.RiemannZeta.norm_riemannZeta₁_le_of_reGt_neg_one` +
 `AnalyticNumberTheory.RiemannZeta.sawtoothRemainderBound_antitone`
@@ -122,7 +123,7 @@ theorem norm_xi_le_xiOrderOneBound_of_one_half_le_re {s : ℂ} (hs : 1 / 2 ≤ s
       have hre2_eq : (s / 2 + 1).re = s.re / 2 + 1 := by
         simp only [Complex.add_re, Complex.div_ofNat_re, Complex.one_re]
       have hstep1 : ‖Complex.Gamma (s / 2 + 1)‖ ≤ Real.Gamma ((s / 2 + 1).re) :=
-        RiemannZeta.norm_Gamma_le_Gamma_re
+        Gamma.norm_Gamma_le_Gamma_re
           (by
             rw [hre2_eq]
             exact hre_half_pos)

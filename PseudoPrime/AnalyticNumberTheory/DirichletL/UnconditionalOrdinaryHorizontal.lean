@@ -86,7 +86,7 @@ theorem exists_ordinaryHorizontalHeightSeq {q : ℕ} [NeZero q] (hq : 2 ≤ q)
                   χ.completedLFunction ((σ : ℂ) + T k * Complex.I) ≠ 0 ∧
                   χ.completedLFunction ((σ : ℂ) - T k * Complex.I) ≠ 0 := by
   obtain ⟨T, ε, hT, hε, hspec⟩ := exists_horizontalHeightSeq hq hp hne hinv
-  obtain ⟨G, hG, hgamma⟩ := gammaLogDeriv_horizontal_bound
+  obtain ⟨G, hG, hgamma⟩ := gammaLogDeriv_fixed_strip_bound 2
   let η := fun k : ℕ ↦
     ε k + ‖logDeriv χ.completedLFunction 0‖ / (T k) ^ 2 + G * (T k + 1) / (T k) ^ 2
   have hrest :=
@@ -119,7 +119,11 @@ theorem exists_ordinaryHorizontalHeightSeq {q : ℕ} [NeZero q] (hq : 2 ≤ q)
       rw [hz, abs_zero] at ht
       exact hTpos.ne' ht.symm
     have hgbound :=
-      hgamma χ σ t hσ
+      hgamma χ σ t
+        (by
+          rw [Nat.cast_ofNat]; linarith only [(abs_le.mp hσ).1])
+        (by
+          rw [Nat.cast_ofNat]; linarith only [(abs_le.mp hσ).2])
         (by
           rw [ht]; exact hTge)
     rw [ht] at hgbound

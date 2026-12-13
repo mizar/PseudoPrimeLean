@@ -7,7 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.Basic
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.Growth
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.Calculus.LogDeriv
 
 /-!
 # Completed-`L` to ordinary-`L` log-derivative bridge

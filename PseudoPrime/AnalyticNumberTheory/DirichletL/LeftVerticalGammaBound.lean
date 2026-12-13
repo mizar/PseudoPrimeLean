@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.LeftVerticalDigammaBound
 
 /-!

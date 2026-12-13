@@ -17,21 +17,6 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
-/-- Elementary bound: on a vertical line, `Γ` is dominated in norm by its value at the real
-part, via the triangle inequality applied to the Euler integral. -/
-theorem norm_Gamma_le_Gamma_re {s : ℂ} (hs : 0 < s.re) : ‖Complex.Gamma s‖ ≤ Real.Gamma s.re := by
-  rw [Complex.Gamma_eq_integral hs, Complex.GammaIntegral]
-  have hbound :
-    ‖∫ x in Set.Ioi (0 : ℝ), ((-x).exp : ℂ) * (x : ℂ) ^ (s - 1)‖ ≤
-      ∫ x in Set.Ioi (0 : ℝ), ‖((-x).exp : ℂ) * (x : ℂ) ^ (s - 1)‖ :=
-    MeasureTheory.norm_integral_le_integral_norm _
-  refine hbound.trans_eq ?_
-  rw [Real.Gamma_eq_integral hs]
-  refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi (fun x hx => ?_)
-  simp only [Set.mem_Ioi] at hx
-  rw [norm_mul, Complex.norm_of_nonneg (Real.exp_pos _).le, Complex.norm_cpow_eq_rpow_re_of_pos hx]
-  congr 1
-
 /-- If `Re w > 1`, then `w` avoids every pole of `Γ` and the point `1`, which is what
 `riemannZeta_one_sub` needs as side conditions. -/
 theorem side_conditions_of_one_lt_re {w : ℂ} (hw : 1 < w.re) : (∀ n : ℕ, w ≠ -n) ∧ w ≠ 1 := by

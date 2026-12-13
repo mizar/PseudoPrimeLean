@@ -35,7 +35,7 @@ theorem exists_logDeriv_farLeft_bound :
                     1) +
               20 * Real.pi * |t| +
               Real.pi / 2 * Real.sqrt (1 + 1 / Real.sinh (Real.pi * t / 2) ^ 2) := by
-  obtain ⟨C₁, hC₁⟩ := exists_neg_log_Gamma_shift_bound
+  obtain ⟨C₁, hC₁⟩ := Gamma.exists_neg_log_Gamma_shift_bound
   refine
     ⟨Real.log (2 * Real.pi) + 8 * C₁ +
         ∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (3 / 2 : ℝ),
@@ -50,11 +50,11 @@ theorem exists_logDeriv_farLeft_bound :
   -- Step (A): the `log(Gbound(r))` term is bounded uniformly in `σ` by `log(M0 + 1)`.
   have hmnn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
   have hGamma1_le : Real.Gamma (-σ + 1 / 2) ≤ max (Real.Gamma 1) (Real.Gamma (2 * m + 3 / 2)) :=
-    Real.Gamma_le_max_of_mem_Icc' (by norm_num only) (by linarith only [hσhi])
-      (by constructor <;> linarith only [hσhi, hσlo])
+    Real.convexOn_Gamma.le_max_of_mem_Icc (by norm_num only [Set.mem_Ioi])
+      (Set.mem_Ioi.mpr (by linarith only [hmnn])) (by constructor <;> linarith only [hσhi, hσlo])
   have hGamma2_le : Real.Gamma (-σ + 3 / 2) ≤ max (Real.Gamma 2) (Real.Gamma (2 * m + 5 / 2)) :=
-    Real.Gamma_le_max_of_mem_Icc' (by norm_num only) (by linarith only [hσhi])
-      (by constructor <;> linarith only [hσhi, hσlo])
+    Real.convexOn_Gamma.le_max_of_mem_Icc (by norm_num only [Set.mem_Ioi])
+      (Set.mem_Ioi.mpr (by linarith only [hmnn])) (by constructor <;> linarith only [hσhi, hσlo])
   have hΓ1M0 : Real.Gamma 1 ≤ M0 := le_trans (le_max_left _ _) (le_max_left _ _)
   have hΓ2M0 : Real.Gamma 2 ≤ M0 := le_trans (le_max_right _ _) (le_max_left _ _)
   have hΓ3M0 : Real.Gamma (2 * m + 3 / 2) ≤ M0 := le_trans (le_max_left _ _) (le_max_right _ _)

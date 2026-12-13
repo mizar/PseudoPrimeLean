@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import Mathlib.Analysis.Real.Pi.Bounds
 public import PseudoPrime.AnalyticNumberTheory.Gamma.RealDigammaTrapezoid
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 

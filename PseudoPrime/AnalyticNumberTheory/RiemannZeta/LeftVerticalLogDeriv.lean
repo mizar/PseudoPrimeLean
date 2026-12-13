@@ -23,7 +23,7 @@ theorem exists_logDeriv_neg_odd_uniform_bound :
       ∀ (m : ℕ) (t : ℝ),
         ‖logDeriv riemannZeta (-(2 * m + 1 : ℂ) + (t : ℂ) * Complex.I)‖ ≤
           C + 4 * Real.pi * |t| + (2 * (m : ℝ) + 1) := by
-  obtain ⟨C₀, hC₀⟩ := exists_neg_log_Gamma_one_linear_bound
+  obtain ⟨C₀, hC₀⟩ := Gamma.exists_neg_log_Gamma_one_linear_bound
   refine
     ⟨Real.log (2 * Real.pi) + 8 * Real.log (Real.sqrt Real.pi) + 8 * C₀ + Real.pi / 2 +
         ∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (2 : ℝ),

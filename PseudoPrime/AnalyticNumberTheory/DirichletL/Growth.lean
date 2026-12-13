@@ -9,7 +9,7 @@ module
 public import Mathlib.NumberTheory.AbelSummation
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import PseudoPrime.AnalyticNumberTheory.Gamma.GrowthElementary
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.Growth
+public import PseudoPrime.AnalyticNumberTheory.Gamma.VerticalBounds
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.VerticalGrowth
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
@@ -1055,7 +1055,7 @@ reduces `Γ(z)` to `Γ(z+1)/z` (`Complex.Gamma_add_one`) first. -/
 
 /-- Elementary bound `‖Γ(z)‖ ≤ 4 · exp((‖z‖+1)·log(‖z‖+1))` for `Re z ≥ 1/4`, via
 `Γ(z) = Γ(z+1)/z` reducing to the `Re ≥ 1` regime where
-`PseudoPrime.AnalyticNumberTheory.RiemannZeta.norm_Gamma_le_Gamma_re` and
+`PseudoPrime.AnalyticNumberTheory.Gamma.norm_Gamma_le_Gamma_re` and
 `PseudoPrime.AnalyticNumberTheory.Gamma.log_Gamma_le_of_one_le` apply,
 and `‖z‖ ≥ Re z ≥ 1/4` making `1/‖z‖ ≤ 4` a crude but
 sufficient bound on the extra factor. -/
@@ -1078,7 +1078,7 @@ theorem norm_Gamma_le_of_one_quarter_le_re {z : ℂ} (hz : 1 / 4 ≤ z.re) :
     linarith only [hz, hzre_le_norm]
   have hb : ‖Complex.Gamma (z + 1)‖ ≤ Real.exp ((‖z‖ + 1) * Real.log (‖z‖ + 1)) := by
     have hstep1 : ‖Complex.Gamma (z + 1)‖ ≤ Real.Gamma (z + 1).re :=
-      RiemannZeta.norm_Gamma_le_Gamma_re hz1pos
+      Gamma.norm_Gamma_le_Gamma_re hz1pos
     have hpos : 0 < Real.Gamma (z + 1).re := Real.Gamma_pos_of_pos hz1pos
     have hstep2 : Real.Gamma (z + 1).re ≤ Real.exp ((z + 1).re * Real.log (z + 1).re) := by
       calc

@@ -35,7 +35,7 @@ logDeriv (gammaFactor χ) s` (valid since `T k ≥ k + 1 ≥ 1 > 0` gives `s.im 
 triangle inequality against
 `horizontalHeight_logDeriv_bound_GRH`'s difference-from-`0` bound `ε k`
 plus the constant `‖logDeriv (completedLFunction χ) 0‖ / (T k)²`, and the second term via
-`DirichletL.gammaLogDeriv_horizontal_bound`'s `C_Γ (T k + 1) / (T k)²`. The
+`DirichletL.gammaLogDeriv_fixed_strip_bound 2`'s `C_Γ (T k + 1) / (T k)²`. The
 resulting envelope
 `η k := ε k + ‖logDeriv (completedLFunction χ) 0‖ / (T k)² + C_Γ (T k + 1) / (T k)²` tends to `0`
 since `ε k → 0` and `T k → ∞` makes both the constant-over-square and the linear-over-square terms
@@ -66,7 +66,7 @@ theorem horizontal_L_logDeriv_envelope_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
                             Complex.I)‖ /
                     (primitiveHorizontalHeightSeq hN2 hGRH hprimitive hne hinv k) ^ 2 ≤
                   η k := by
-  obtain ⟨CΓ, hCΓnonneg, hCΓ⟩ := gammaLogDeriv_horizontal_bound
+  obtain ⟨CΓ, hCΓnonneg, hCΓ⟩ := gammaLogDeriv_fixed_strip_bound 2
   set T : ℕ → ℝ := primitiveHorizontalHeightSeq hN2 hGRH hprimitive hne hinv with hT_def
   set ε : ℕ → ℝ := primitiveHorizontalStripEpsilon hN2 hGRH hprimitive hne hinv with hε_def
   set η : ℕ → ℝ := fun k =>
@@ -150,7 +150,13 @@ theorem horizontal_L_logDeriv_envelope_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
         rw [h] at hTreal_ge1
         norm_num only at hTreal_ge1
       have hbridge := L_logDeriv_eq_completed_sub_gamma hne hFne hsim_ne
-      have hgamma_bound := hCΓ χ σ Treal hσ hTreal_ge1
+      have hgamma_bound :=
+        hCΓ χ σ Treal
+          (by
+            rw [Nat.cast_ofNat]; linarith only [(abs_le.mp hσ).1])
+          (by
+            rw [Nat.cast_ofNat]; linarith only [(abs_le.mp hσ).2])
+          hTreal_ge1
       rw [habs] at hgamma_bound
       have hcompleted_diff_le :
         ‖logDeriv (DirichletCharacter.completedLFunction χ) ((σ : ℂ) + (Treal : ℂ) * Complex.I) -
