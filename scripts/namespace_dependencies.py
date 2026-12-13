@@ -24,6 +24,7 @@ LAYERS = {
     'PseudoPrime.AnalyticNumberTheory': 7,
     'PseudoPrime.NumberTheory': 8,
     'PseudoPrime.Analysis': 9,
+    'PseudoPrime.Order': 9,
     'PseudoPrime.Combinatorics': 9,
     'PseudoPrime.Data': 10,
 }
