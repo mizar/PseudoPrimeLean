@@ -79,9 +79,9 @@ private theorem tick_coeff_nonneg (i : Fin 10) :
 
 /-- The integer dot product decodes to the existing rational lower endpoint. -/
 private theorem tick_lower_decode (ticks : Fin 10 → ℕ) :
-    Analysis.gammaFiniteEulerLower (eulerTickRatios ticks) =
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerLower (eulerTickRatios ticks) =
       (eulerTickLower ticks : ℚ) / (100000000 * (eulerTickScale : ℚ)) := by
-  rw [Analysis.gammaFiniteEulerLower, tick_coefficients, List.map_map]
+  rw [AnalyticNumberTheory.Gamma.gammaFiniteEulerLower, tick_coefficients, List.map_map]
   simp only [Function.comp_def, eulerTickRatios, index_of_node, tick_coeff_nonneg]
   simp only [eulerTickLower, Int.cast_list_sum, List.map_map, Function.comp_def, div_eq_mul_inv]
   rw [← List.sum_map_mul_right]
@@ -95,9 +95,9 @@ private theorem tick_lower_decode (ticks : Fin 10 → ℕ) :
 
 /-- The integer dot product decodes to the existing rational upper endpoint. -/
 theorem tick_upper_decode (ticks : Fin 10 → ℕ) :
-    Analysis.gammaFiniteEulerUpper (eulerTickRatios ticks) =
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper (eulerTickRatios ticks) =
       (eulerTickUpper ticks : ℚ) / (100000000 * (eulerTickScale : ℚ)) := by
-  rw [Analysis.gammaFiniteEulerUpper, tick_coefficients, List.map_map]
+  rw [AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper, tick_coefficients, List.map_map]
   simp only [Function.comp_def, eulerTickRatios, index_of_node, tick_coeff_nonneg]
   simp only [eulerTickUpper, Int.cast_list_sum, List.map_map, Function.comp_def, div_eq_mul_inv]
   rw [← List.sum_map_mul_right]
@@ -163,7 +163,8 @@ private theorem tick_ratio_check {m : ℕ} (hm : 0 < m) (ticks : Fin 10 → ℕ)
       ∀ i : Fin 10,
         ticks i ^ 20 * m ^ (eulerTickNode i + 10) ≤ eulerTickScale ^ 20 ∧
           eulerTickScale ^ 20 ≤ (ticks i + 1) ^ 20 * m ^ (eulerTickNode i + 10)) :
-    Analysis.gammaFiniteEulerRatioCheck (m : ℚ) (eulerTickRatios ticks) = true := by
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck (m : ℚ) (eulerTickRatios ticks) =
+      true := by
   apply decide_eq_true
   refine ⟨Nat.cast_pos.mpr hm, List.forall_iff_forall_mem.mpr ?_⟩
   intro ab hab
@@ -202,14 +203,14 @@ def eulerTickUpperSum (rows : List EulerTickRow) : ℤ :=
 theorem euler_tick_upper_sum_decode (rows : List EulerTickRow)
     (h : ∀ r ∈ rows, (r.hi.den : ℤ) ∣ 10000000000000000) :
     ((rows.map EulerTickRow.toRow).map
-          (fun r ↦ r.hi * Analysis.gammaFiniteEulerUpper r.ratios)).sum =
+          (fun r ↦ r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios)).sum =
       (eulerTickUpperSum rows : ℚ) / (10000000000000000 * (100000000 * (eulerTickScale : ℚ))) := by
   simp only [eulerTickUpperSum, Int.cast_list_sum, List.map_map, Function.comp_def, div_eq_mul_inv]
   rw [← List.sum_map_mul_right]
   congr 1
   apply List.map_congr_left
   intro r hr
-  change r.hi * Analysis.gammaFiniteEulerUpper (eulerTickRatios r.ticks) = _
+  change r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper (eulerTickRatios r.ticks) = _
   calc
     _ =
         ((eulerLogTick r.hi : ℚ) / 10000000000000000) *
@@ -226,7 +227,7 @@ theorem euler_tick_upper_sum_le (rows : List EulerTickRow) (cap : ℚ)
       eulerTickUpperSum rows * (cap.den : ℤ) ≤
         cap.num * (10000000000000000 * (100000000 * (eulerTickScale : ℤ)))) :
     ((rows.map EulerTickRow.toRow).map
-          (fun r ↦ r.hi * Analysis.gammaFiniteEulerUpper r.ratios)).sum ≤
+          (fun r ↦ r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios)).sum ≤
       cap := by
   rw [euler_tick_upper_sum_decode rows hgrid, ← cap.num_div_den]
   have hd : (0 : ℚ) < cap.den := Nat.cast_pos.mpr cap.den_pos
@@ -246,7 +247,7 @@ def eulerTickCapCheck (rows : List EulerTickRow) (cap : ℚ) : Bool :=
 theorem euler_tick_cap_sound {rows : List EulerTickRow} {cap : ℚ}
     (h : eulerTickCapCheck rows cap = true) :
     ((rows.map EulerTickRow.toRow).map
-          (fun r ↦ r.hi * Analysis.gammaFiniteEulerUpper r.ratios)).sum ≤
+          (fun r ↦ r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios)).sum ≤
       cap := by
   obtain ⟨hg, hc⟩ := Bool.and_eq_true_iff.mp h
   exact
@@ -273,8 +274,8 @@ private theorem euler_tick_sound {r : EulerTickRow} (h : eulerTickCheck r = true
   let : Decidable r.p.Prime := Nat.decidablePrime' r.p
   have hprime : r.p.Prime := of_decide_eq_true hp
   have hratio := tick_ratio_check (pow_pos hprime.pos (r.k + 1)) r.ticks (of_decide_eq_true hr)
-  have hnon : 0 ≤ Analysis.gammaFiniteEulerLower r.toRow.ratios := by
-    change 0 ≤ Analysis.gammaFiniteEulerLower (eulerTickRatios r.ticks)
+  have hnon : 0 ≤ AnalyticNumberTheory.Gamma.gammaFiniteEulerLower r.toRow.ratios := by
+    change 0 ≤ AnalyticNumberTheory.Gamma.gammaFiniteEulerLower (eulerTickRatios r.ticks)
     rw [tick_lower_decode]
     have hi : 0 ≤ eulerTickLower r.ticks := of_decide_eq_true hn
     have hq : 0 ≤ (eulerTickLower r.ticks : ℚ) := by exact_mod_cast hi

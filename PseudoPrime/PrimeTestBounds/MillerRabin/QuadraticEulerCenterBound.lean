@@ -23,7 +23,7 @@ All finite numerical inputs are discharged by kernel certificates. -/
 theorem center50000_upper (hRH : RiemannHypothesis) :
     LLS.gammaEulerMassCenter 50000 ≤ (30929 / 2500 : ℝ) := by
   have hU :
-    (∑ m ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight m) ≤
+    (∑ m ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤
       (5805279 / 1000000 : ℝ) := by
     simpa only [Nat.floor_ofNat] using center50000_prefix_upper
   have hc :=
@@ -44,7 +44,7 @@ theorem center50000_upper (hRH : RiemannHypothesis) :
 Add the certified infinite-tail error to the fully certified finite center.
 This removes the numerical Euler-mass premise from the middle-cell route. -/
 theorem euler_mass_le_12372 (hRH : RiemannHypothesis) :
-    (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) ≤ (3093 / 250 : ℝ) :=
+    (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) ≤ (3093 / 250 : ℝ) :=
   euler_mass_le_12372_of_center hRH (center50000_upper hRH)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

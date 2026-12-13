@@ -40,7 +40,8 @@ private theorem cap_check : eulerTickCapCheck capTicks centerRows2500Upper = tru
 
 /-- The integer sum certifies the upper cap for the decoded rational rows. -/
 theorem centerRows2500_upper_check :
-    (centerRows2500.map (fun r ↦ r.hi * Analysis.gammaFiniteEulerUpper r.ratios)).sum ≤
+    (centerRows2500.map
+          (fun r ↦ r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios)).sum ≤
       centerRows2500Upper := by
   exact euler_tick_cap_sound cap_check
 
@@ -48,7 +49,8 @@ theorem centerRows2500_upper_check :
 Apply row soundness and the rational sum certificate. This is the real
 upper-bound contribution of the block to the Euler-center prefix. -/
 theorem centerRows2500_actual_upper :
-    (centerRows2500.map (fun r ↦ Analysis.gammaResolventMangoldtWeight (r.p ^ (r.k + 1)))).sum ≤
+    (centerRows2500.map
+          (fun r ↦ AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (r.p ^ (r.k + 1)))).sum ≤
       (centerRows2500Upper : ℝ) :=
   euler_rows_upper_of_rational_sum centerRows2500 centerRows2500Upper centerRows2500_check
     centerRows2500_upper_check

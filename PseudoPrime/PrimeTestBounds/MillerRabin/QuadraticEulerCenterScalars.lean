@@ -18,7 +18,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 upper bound and integrated main upper bound at 50000. All endpoints are
 rational and the kernel verifies their comparisons. -/
 theorem center50000_scalar_checks :
-    (6716713 / 1000000000000 : ℚ) ≤ Analysis.gammaFiniteEulerLower center50000Ratios ∧
+    (6716713 / 1000000000000 : ℚ) ≤
+        AnalyticNumberTheory.Gamma.gammaFiniteEulerLower center50000Ratios ∧
       LLS.gammaFiniteWeightedUpper LLS.gammaSlopeRationalCoefficient center50000Ratios ≤
         (-7106480 / 1000000000000 : ℚ) ∧
       LLS.gammaFiniteWeightedUpper (LLS.gammaTailRationalCoefficient 50000) center50000Ratios ≤
@@ -28,7 +29,7 @@ theorem center50000_scalar_checks :
 /-- The actual Euler weight at the cutoff exceeds its refined positive
 lower scalar. Transfer the rational endpoint through ratio soundness. -/
 theorem center50000_weight_lower :
-    (6716713 / 1000000000000 : ℝ) ≤ Analysis.gammaResolventEulerWeight 50000 := by
+    (6716713 / 1000000000000 : ℝ) ≤ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 50000 := by
   have h := (Rat.cast_le (K := ℝ)).mpr center50000_scalar_checks.1
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
   exact h.trans center50000_weight_bounds.1

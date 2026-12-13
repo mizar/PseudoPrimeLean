@@ -30,9 +30,10 @@ theorem centerHigherPowers_nodup : centerHigherPowers.Nodup := by decide +kernel
 rows. Use exact support, its distinctness, and the certified permutation.
 No numerical approximation or support hypothesis remains in this identity. -/
 theorem center50000_prefix_rows :
-    (∑ m ∈ Finset.Ioc 0 50000, Analysis.gammaResolventMangoldtWeight m) =
+    (∑ m ∈ Finset.Ioc 0 50000, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) =
       (centerRows50000.map
-          (fun r ↦ Analysis.gammaResolventMangoldtWeight (r.p ^ (r.k + 1)))).sum := by
+          (fun r ↦
+            AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (r.p ^ (r.k + 1)))).sum := by
   rw [center50000_prefix_split, List.sum_toFinset _ centerPrimes50000_nodup,
     List.sum_toFinset _ centerHigherPowers_nodup,
     euler_rows_sum_of_index_perm _ _ centerRows50000_index_perm]
@@ -42,7 +43,8 @@ theorem center50000_prefix_rows :
 /-- Add the real bounds of all independently checked row blocks.
 This bound reuses their scalar certificates without repeating root checks. -/
 theorem center50000_rows_upper :
-    (centerRows50000.map (fun r ↦ Analysis.gammaResolventMangoldtWeight (r.p ^ (r.k + 1)))).sum ≤
+    (centerRows50000.map
+          (fun r ↦ AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (r.p ^ (r.k + 1)))).sum ≤
       (centerRows50000Upper : ℝ) := by
   simp only [centerRows50000, List.map_append, List.sum_append, centerRows50000Upper, Rat.cast_add,
     add_assoc]
@@ -74,7 +76,7 @@ All prime and higher-power terms, logarithm enclosures, root enclosures,
 and rational aggregation are kernel certified. This is the finite-prefix
 input to the signed Gamma center bound. -/
 theorem center50000_prefix_upper :
-    (∑ m ∈ Finset.Ioc 0 50000, Analysis.gammaResolventMangoldtWeight m) ≤
+    (∑ m ∈ Finset.Ioc 0 50000, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤
       (5805279 / 1000000 : ℝ) := by
   rw [center50000_prefix_rows]
   have h := center50000_rows_upper.trans ((Rat.cast_le (K := ℝ)).mpr centerRows50000_upper_check)

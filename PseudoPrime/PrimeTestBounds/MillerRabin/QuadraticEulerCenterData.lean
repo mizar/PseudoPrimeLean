@@ -62,17 +62,18 @@ def center50000Ratios (a : ℚ) : ℚ × ℚ :=
 Kernel evaluation certifies each endpoint. This supplies real-power bounds
 for the finite Euler center without a floating-point oracle. -/
 theorem center50000_ratios_check :
-    Analysis.gammaFiniteEulerRatioCheck 50000 center50000Ratios = true := by decide +kernel
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck 50000 center50000Ratios = true := by
+  decide +kernel
 
 /-- The checked cutoff intervals enclose the actual signed Euler weight at
 50000. Apply the ratio-check soundness theorem. These endpoints bound the
 Chebyshev boundary term of the finite Euler center. -/
 theorem center50000_weight_bounds :
-    (Analysis.gammaFiniteEulerLower center50000Ratios : ℝ) ≤
-        Analysis.gammaResolventEulerWeight 50000 ∧
-      Analysis.gammaResolventEulerWeight 50000 ≤
-        (Analysis.gammaFiniteEulerUpper center50000Ratios : ℝ) :=
-  Analysis.gamma_finite_ratio_check_euler_bounds center50000_ratios_check
+    (AnalyticNumberTheory.Gamma.gammaFiniteEulerLower center50000Ratios : ℝ) ≤
+        AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 50000 ∧
+      AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 50000 ≤
+        (AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper center50000Ratios : ℝ) :=
+  AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_euler_bounds center50000_ratios_check
 
 /-- Signed rational node sums enclose the actual logarithmic Euler slope at
 50000. Apply the weighted interval theorem and the exact slope identity.
