@@ -28,7 +28,7 @@
 | [JacobiWitness/Smaller.lean](../PseudoPrime/NumberTheory/JacobiWitness/Smaller.lean) | 入力より小さい Jacobi $-1$ 証人の構成 |
 | [JacobiWitness/Existence.lean](../PseudoPrime/NumberTheory/JacobiWitness/Existence.lean) | 奇数かつ非平方数についての証人集合の非空性 |
 | [JacobiCharacter.lean](../PseudoPrime/NumberTheory/JacobiCharacter.lean)・[PrimitiveJacobiCharacter.lean](../PseudoPrime/NumberTheory/PrimitiveJacobiCharacter.lean) | 法 $4n$ の Jacobi 指標と原始化 |
-| [JacobiCharacterArithmetic.lean](../PseudoPrime/NumberTheory/JacobiCharacterArithmetic.lean) | 平方自由部分・基本判別式・導手を同定する `JacobiCharacterArithmeticData` |
+| [JacobiCharacterArithmetic.lean](../PseudoPrime/NumberTheory/JacobiCharacterArithmetic.lean) | 平方自由部分・基本判別式・導手を同定する `JacobiCharacterData` |
 | [JacobiCharacterCutoff.lean](../PseudoPrime/NumberTheory/JacobiCharacterCutoff.lean) | 無証人仮定から素数冪 cutoff 内の指標値 $1$ を導く |
 | [JacobiCongruence.lean](../PseudoPrime/NumberTheory/JacobiCongruence.lean)・[DirichletCharacter.lean](../PseudoPrime/NumberTheory/DirichletCharacter.lean) | Jacobi 合同式と一般指標の法変更 |
 | [PrimeIndexing.lean](../PseudoPrime/NumberTheory/PrimeIndexing.lean)・[PrimeTable.lean](../PseudoPrime/NumberTheory/PrimeTable.lean)・[PrimorialCertificates.lean](../PseudoPrime/NumberTheory/PrimorialCertificates.lean) | 素数列、最初の 163 素数の表、累積 primorial の有限証明書 |

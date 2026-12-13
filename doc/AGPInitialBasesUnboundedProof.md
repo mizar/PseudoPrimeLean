@@ -839,7 +839,7 @@ $$\theta(eZ^3;M,r)\ge\frac{eZ^3}{2\varphi(M)}$$
 を得る。例外集合を法や剰余類より先に選ぶ点が、多数の約数を一度に扱うために重要である。
 
 零点密度の入口は、
-[`PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyDensity.lean`](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyDensity.lean#L210) の
+[`PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyDensity.lean`](../PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyDensity.lean#L354) の
 `exists_familyDensity` である。
 ここでは、ある定数 $A_*,C_* > 0$ が存在し、整数 $R\ge2$、 $1/2\le\sigma\le1$ に対して
 
@@ -853,14 +853,14 @@ $\log R\ge2$ となる十分大きい $R$ で $\sigma=1-1/\log R$ とすると�
 右辺は $C_*e^{A_*}$ になる。
 これにより、実部が $1$ に近い零点を持つ導手を、スケールに依存しない個数の例外にまとめられる。
 対応する個数評価は、
-[`PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyExceptionalConductors.lean`](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyExceptionalConductors.lean#L64) の
+[`PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyExceptionalConductors.lean`](../PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyExceptionalConductors.lean#L262) の
 `exists_exceptionalCap` で確認できる。
 
-例外を避けた零点和の評価は [`PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyExceptionalWeightedGap.lean`](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyExceptionalWeightedGap.lean)、
+例外を避けた零点和の評価は [`PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyExceptionalWeightedGap.lean`](../PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyExceptionalWeightedGap.lean)、
 素数下界への接続は [`PseudoPrime/AnalyticNumberTheory/AGP/UniformPolynomialThetaSupply.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/UniformPolynomialThetaSupply.lean#L50) の
 `exists_uniform_polynomial_theta_supply` にある。
 必要な法 $4$ を排除してしまわないため、導手 $4$ の寄与は別途扱う。
-その評価は [`PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyFullHalfScaleBudget.lean`](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyFullHalfScaleBudget.lean) にある。
+その評価は [`PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyFullHalfScaleBudget.lean`](../PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyFullHalfScaleBudget.lean) にある。
 
 最後の整数スケールへの変換は `exists_unconditional_narrow_theta_supply` が担い、
 天井関数を使う高さ選択の評価は [`PseudoPrime/AnalyticNumberTheory/AGP/RoundedPolynomialHeight.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/RoundedPolynomialHeight.lean#L29) の
@@ -966,17 +966,17 @@ $16\cdot2^D c_0=1/8 < 1/4$ となり、例外による損失などを吸収す�
 まず `exists_familyDensity` から依存先へ進む。
 
 **零点数から平均二乗の下界へ：**
-[`PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/GeneralScaleIncidence.lean`](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/GeneralScaleIncidence.lean#L276) の
+[`PseudoPrime/AnalyticNumberTheory/LogFreeDensity/GeneralScaleIncidence.lean`](../PseudoPrime/AnalyticNumberTheory/LogFreeDensity/GeneralScaleIncidence.lean#L321) の
 `exists_scaleGridBound`。
 零点の出現と重複度を保って、共通の族・高さ格子の計数へつなぐ部分である。
 
 **同じ平均二乗の上界：**
-[`PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/HighPrimeIncidence.lean`](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/HighPrimeIncidence.lean#L822) の
+[`PseudoPrime/AnalyticNumberTheory/LogFreeDensity/HighPrimeIncidence.lean`](../PseudoPrime/AnalyticNumberTheory/LogFreeDensity/HighPrimeIncidence.lean#L787) の
 `highEnergy_hybrid_le`。
 族全体の hybrid 大篩評価により上から抑える部分である。
 
 **密度評価への合成：**
-[`PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/GeneralScaleDensity.lean`](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/GeneralScaleDensity.lean)、続いて [`PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyDensity.lean`](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/LogFreeDensity/FamilyDensity.lean)。
+[`PseudoPrime/AnalyticNumberTheory/LogFreeDensity/GeneralScaleDensity.lean`](../PseudoPrime/AnalyticNumberTheory/LogFreeDensity/GeneralScaleDensity.lean)、続いて [`PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyDensity.lean`](../PseudoPrime/AnalyticNumberTheory/LogFreeDensity/FamilyDensity.lean)。
 上の上下評価の比較と、適用範囲外での粗い評価を合わせる。
 
 **明示公式の残りの誤差：**

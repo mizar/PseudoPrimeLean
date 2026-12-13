@@ -233,11 +233,11 @@ $$
 
 | ファイル | 主な証明内容 |
 | --- | --- |
-| [`PseudoPrime/LLS/MethodBarrier/IndexSixNumerics.lean`](../PseudoPrime/LLS/MethodBarrier/IndexSixNumerics.lean) | `dualValue_norm_sq_le`：双対関数の全域ノルム評価。対数評価と有理数の係数差。 |
-| [`PseudoPrime/LLS/MethodBarrier/IndexSixDualIntegral.lean`](../PseudoPrime/LLS/MethodBarrier/IndexSixDualIntegral.lean) | `fourier_dualWeight`、`integral_dualWeight_fourier`、`dual_pairing_le`：重みのFourier変換、積分交換、双対評価。 |
-| [`PseudoPrime/LLS/MethodBarrier/IndexSixFourier.lean`](../PseudoPrime/LLS/MethodBarrier/IndexSixFourier.lean) | `ep1_coefficient_ge`：許容Fourier試験関数全体で $60/121$ の下限。 |
-| [`PseudoPrime/LLS/MethodBarrier/MellinKernel.lean`](../PseudoPrime/LLS/MethodBarrier/MellinKernel.lean) | `indexSixMethodCoefficient_ge`：正規化と可積分性を証明し、Mellin核の係数へ移す。 |
-| [`PseudoPrime/LLS/MethodBarrier/SmallIndex.lean`](../PseudoPrime/LLS/MethodBarrier/SmallIndex.lean) | `ambientMethodCoefficient_ge`、`no_small_index_mellin_certificate`：指数4〜6への拡張と目標係数の不達成。 |
+| [`PseudoPrime/LLS/IndexSixBarrier/IndexSixNumerics.lean`](../PseudoPrime/LLS/IndexSixBarrier/IndexSixNumerics.lean) | `dualValue_norm_sq_le`：双対関数の全域ノルム評価。対数評価と有理数の係数差。 |
+| [`PseudoPrime/LLS/IndexSixBarrier/IndexSixDualIntegral.lean`](../PseudoPrime/LLS/IndexSixBarrier/IndexSixDualIntegral.lean) | `fourier_dualWeight`、`integral_dualWeight_fourier`、`dual_pairing_le`：重みのFourier変換、積分交換、双対評価。 |
+| [`PseudoPrime/LLS/IndexSixBarrier/IndexSixFourier.lean`](../PseudoPrime/LLS/IndexSixBarrier/IndexSixFourier.lean) | `ep1_coefficient_ge`：許容Fourier試験関数全体で $60/121$ の下限。 |
+| [`PseudoPrime/LLS/PaperStatements/MellinKernel/MellinKernel.lean`](../PseudoPrime/LLS/PaperStatements/MellinKernel/MellinKernel.lean) | `indexSixMethodCoefficient_ge`：正規化と可積分性を証明し、Mellin核の係数へ移す。 |
+| [`PseudoPrime/LLS/PaperStatements/MellinKernel/SmallIndex.lean`](../PseudoPrime/LLS/PaperStatements/MellinKernel/SmallIndex.lean) | `ambientMethodCoefficient_ge`、`no_small_index_mellin_certificate`：指数4〜6への拡張と目標係数の不達成。 |
 
 ## 証明済みの部分定理と残る範囲
 

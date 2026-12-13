@@ -401,7 +401,7 @@ $n\bmod8=5$ の場合、$n-1$ の2進付値は2で、底2のJacobi値は−1、�
 
 これらの枝では、一つのLucas状態からStrong条件と最終Vだけを判定する。半指数のQはVを倍加する計算でも必要なため、共有状態のQ更新は残る。Euler用のJacobi値と最終比較を省く実装であり、計算時間が短くなることは未測定である。条件を満たさない入力は従来の強化計算へ渡す。
 
-[ConditionalEuler.lean](../PseudoPrime/PrimeTest/BPSW/ConditionalEuler.lean) は、すべての自然数・整数入力で従来のWheel30 Boolと一致することを証明する。Decisionと段階実行の入口も従来の結果と一致し、強化Boolは論文の5条件の仕様と一致する。追加入口を公開した段階であり、既定の入口とC++・Python実装は変更していない。$n\bmod8=1$ の枝も含めた[符号付き2冪全体の証明](#euler-signed-two-power-proof)は、次の節で示す。
+[ConditionalEuler.lean](../PseudoPrime/PrimeTest/ConditionalEuler.lean) は、すべての自然数・整数入力で従来のWheel30 Boolと一致することを証明する。Decisionと段階実行の入口も従来の結果と一致し、強化Boolは論文の5条件の仕様と一致する。追加入口を公開した段階であり、既定の入口とC++・Python実装は変更していない。$n\bmod8=1$ の枝も含めた[符号付き2冪全体の証明](#euler-signed-two-power-proof)は、次の節で示す。
 
 論文のデータでは、Method A*のLucas-V擬素数は $10^{15}$ 未満で5個、強Lucas擬素数は474971個であった。これは追加検査を採用する動機となる有限計算の結果である。検査間の独立性や、任意の入力に対する誤受理確率はこの個数からは導けない。また、任意のパラメータで複数の条件を同時に満たす合成数があっても、Method A*がそのパラメータを選ばなければ強化BPSWの反例にはならない。
 

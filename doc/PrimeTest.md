@@ -27,9 +27,9 @@ mathlibは `jacobiSym` を実行時に高速算法へ置き換える。記号専
 | [Selfridge](../PseudoPrime/PrimeTest/Selfridge) | 候補、数学的停止値、昇順探索、Method A / `A*`、探索上界 |
 | [Selfridge/MethodALists.lean](../PseudoPrime/PrimeTest/Selfridge/MethodALists.lean) | 因子検出付き古典探索とWheel30のDの一致、Method A/A*の通常Lucas判定とlpsp集合の一致 |
 | [BPSW](../PseudoPrime/PrimeTest/BPSW) | 通常版・強化版の組合せとトップレベル仕様 |
-| [BPSW/EulerModEight.lean](../PseudoPrime/PrimeTest/BPSW/EulerModEight.lean) | n mod 8 = 5のMR受理段階と符号付き2冪のEuler条件 |
-| [BPSW/EulerBaseTwo.lean](../PseudoPrime/PrimeTest/BPSW/EulerBaseTwo.lean) | 奇数のn > 1での底2 Strong MRからEuler条件への帰結と符号付き2冪全体への拡張 |
-| [BPSW/ConditionalEuler.lean](../PseudoPrime/PrimeTest/BPSW/ConditionalEuler.lean) | 底2 MR後の条件付きEuler省略と従来版との全入力一致 |
+| [EulerRedundancy/EulerModEight.lean](../PseudoPrime/PrimeTest/EulerRedundancy/EulerModEight.lean) | n mod 8 = 5のMR受理段階と符号付き2冪のEuler条件 |
+| [EulerRedundancy/EulerBaseTwo.lean](../PseudoPrime/PrimeTest/EulerRedundancy/EulerBaseTwo.lean) | 奇数のn > 1での底2 Strong MRからEuler条件への帰結と符号付き2冪全体への拡張 |
+| [ConditionalEuler.lean](../PseudoPrime/PrimeTest/ConditionalEuler.lean) | 底2 MR後の条件付きEuler省略と従来版との全入力一致 |
 | [Regression.lean](../PseudoPrime/PrimeTest/Regression.lean) | 擬素数、大整数、平方数などの実行回帰 |
 
 Jacobiの一括除去と燃料の数え方、停止と正当性の証明は [FibonacciとJacobiの燃料上界](FibonacciEuclid.md#jacobi記号の燃料上界) を参照する。燃料枯渇は `none` として返し、Jacobi値0と区別する。

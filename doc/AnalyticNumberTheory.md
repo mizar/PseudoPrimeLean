@@ -11,11 +11,11 @@
 | [Arithmetic](../PseudoPrime/AnalyticNumberTheory/Arithmetic) | 重み付き von Mangoldt 和、素因数和、導手・法変更の補正、初等的な素因数個数評価 |
 | [GRH](../PseudoPrime/AnalyticNumberTheory/GRH) | 原始指標に対する GRH の定義、自明零点の除外、GRH から RH への取り出し |
 | [General](../PseudoPrime/AnalyticNumberTheory/General) | Mellin 重み、極・留数、減衰評価、関数の分解と近傍の補助定理 |
-| [RectangleGeometry](../PseudoPrime/AnalyticNumberTheory/RectangleGeometry)・[Rectangle](../PseudoPrime/AnalyticNumberTheory/Rectangle) | 矩形境界、格子分割、特異点分離、有限留数和との対応 |
+| [Rectangles](../PseudoPrime/AnalyticNumberTheory/Rectangles)・[Rectangle](../PseudoPrime/AnalyticNumberTheory/Rectangle) | 矩形境界、格子分割、特異点分離、有限留数和との対応 |
 | [Gamma](../PseudoPrime/AnalyticNumberTheory/Gamma) | Gamma 関数の成長と trigamma 特殊値 |
 | [RiemannZeta](../PseudoPrime/AnalyticNumberTheory/RiemannZeta) | 零点計数・可算和、良い高さ列、平滑化核、水平辺・左辺の評価と極限 |
 | [RiemannXi](../PseudoPrime/AnalyticNumberTheory/RiemannXi) | 整関数 $\xi$ の成長、零点の有限性、Hadamard 型極限、零点質量評価 |
-| [DirichletLFunction](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction) | 一般原始指標の関数等式・共役・零点・明示公式と、二次/偶指標の精密評価 |
+| [DirichletL](../PseudoPrime/AnalyticNumberTheory/DirichletL) | 一般原始指標の関数等式・共役・零点・明示公式と、二次/偶指標の精密評価 |
 
 ## 重み付き和と導手補正
 
@@ -38,9 +38,9 @@ $$
 
 [Definition.lean](../PseudoPrime/AnalyticNumberTheory/GRH/Definition.lean) の `GeneralizedRiemannHypothesis` は、法 $1$ を含むすべての原始複素 Dirichlet 指標について、所定の自明零点以外の L 関数の零点の実部が $1/2$ であるという命題である。 `GeneralizedRiemannHypothesis.riemann` が法 $1$ から RH を導く。したがって後続の GRH 定理に独立した RH 仮定を追加する必要はない。
 
-解析証明では、有限矩形の境界積分を留数和に変換する。次に、適切な高さ列に沿って水平辺の積分を消し、左辺を遠方へ移す。一般指標用の [PrimitiveGenericLogLeftVertical.lean](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/PrimitiveGenericLogLeftVertical.lean) などが、この極限を与える。有限輪郭と極限に必要な条件は、それぞれ個別の定理で確認する。RH・GRH に基づく零点評価は各定理の引数として受け取る。
+解析証明では、有限矩形の境界積分を留数和に変換する。次に、適切な高さ列に沿って水平辺の積分を消し、左辺を遠方へ移す。一般指標用の [PrimitiveGenericLogLeftVertical.lean](../PseudoPrime/AnalyticNumberTheory/DirichletL/PrimitiveGenericLogLeftVertical.lean) などが、この極限を与える。有限輪郭と極限に必要な条件は、それぞれ個別の定理で確認する。RH・GRH に基づく零点評価は各定理の引数として受け取る。
 
-偶原始二次指標については [EvenLogWeightedUpper.lean](../PseudoPrime/AnalyticNumberTheory/DirichletLFunction/EvenLogWeightedUpper.lean) の `logWeighted_upper_even_GRH` が、 $x \ge 64$ で偶指標の誤差項を保持した $\mathrm{Re} S(x,\chi)$ の上界を与える。一般の偶指標すべてを対象とする型ではなく、現状は二次性も要求する。
+偶原始二次指標については [EvenLogWeightedUpper.lean](../PseudoPrime/AnalyticNumberTheory/DirichletL/EvenLogWeightedUpper.lean) の `logWeighted_upper_even_GRH` が、 $x \ge 64$ で偶指標の誤差項を保持した $\mathrm{Re} S(x,\chi)$ の上界を与える。一般の偶指標すべてを対象とする型ではなく、現状は二次性も要求する。
 
 ## 無条件の定量的成果
 

@@ -64,7 +64,7 @@ $$
 =\pi^{a/2}\xi(s,\chi)
 $$
 
-なので、偶指標では一致し、奇指標では非零定数倍だけ異なる。この定数倍は零点・重複度・対数微分を変えないため、以下の $D_\chi$ と $b_\chi$ は原論文と一致する。正規化の対応は [PseudoPrime/LLS/Extensions/DirichletAdmissibility.lean](../PseudoPrime/LLS/Extensions/DirichletAdmissibility.lean) の `ofDirichletCharacter_gammaFactor` でも確認できる。Lean の `primitiveBRe` は
+なので、偶指標では一致し、奇指標では非零定数倍だけ異なる。この定数倍は零点・重複度・対数微分を変えないため、以下の $D_\chi$ と $b_\chi$ は原論文と一致する。正規化の対応は [PseudoPrime/LLS/PaperStatements/DirichletAdmissibility.lean](../PseudoPrime/LLS/PaperStatements/DirichletAdmissibility.lean) の `ofDirichletCharacter_gammaFactor` でも確認できる。Lean の `primitiveBRe` は
 
 $$
 \mathrm{Re}\frac{F_\chi'}{F_\chi}(0)+\frac12\ln\mathrm{cond}(\chi)

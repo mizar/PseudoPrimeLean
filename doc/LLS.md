@@ -334,7 +334,7 @@ $$
 
 Euler定数の上界 $28861/50000=0.57722$ と零点質量の上界 $231/10000=0.0231$ から、
 逆数重み付き和の損失を $31551/20000=1.57755$ 以下へ改善した。
-[FinerLLSConstants.lean](../PseudoPrime/AnalyticNumberTheory/RiemannXi/FinerLLSConstants.lean)
+[FinerLLSConstants.lean](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/FinerLLSConstants.lean)
 がこれらの数値を証明し、
 [FinerPart2CutoffBounds.lean](../PseudoPrime/Analysis/FinerPart2CutoffBounds.lean)
 が半径と開始点の比較を与える。補正4.558の旧定理も保持している。
@@ -1051,7 +1051,7 @@ h\in\mathbb N,\quad h\ge2,\quad
 \quad\Longrightarrow\quad c_K(h,\lambda)\ge\frac14.
 $$
 
-[QuarterCoefficient.lean](../PseudoPrime/LLS/MethodBarrier/QuarterCoefficient.lean) の
+[QuarterCoefficient.lean](../PseudoPrime/LLS/PaperStatements/MellinKernel/QuarterCoefficient.lean) の
 `ambientMethodCoefficient_ge_one_quarter` が対応する。
 $I_K(\lambda)\le E_K$ と $I_K(\lambda)\le2M_K\sqrt\lambda$ を保持し、
 $D_K(h,\lambda)\le2(h-1)M_K\sqrt\lambda$ を得て証明する。
